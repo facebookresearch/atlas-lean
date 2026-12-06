@@ -93,4 +93,16 @@ example : Filter.Tendsto (fun x => artanh x / x) (nhdsWithin 0 {0}ᶜ) (nhds 1) 
     Filter.Tendsto artanh (nhdsWithin 1 (Iio 1)) Filter.atTop :=
   ⟨tendsto_artanh_div_self, tendsto_artanh_nhdsLT_one⟩
 
+/-- `tanh 0 = 0`, and at `x = log 3` half the argument gives
+`tanh (log 3 / 2) = (1 - 1/3) / (1 + 1/3) = 1/2`. -/
+example : tanh (Real.log 3 / 2) = 1 / 2 := by
+  rw [tanh_half_eq, Real.exp_neg, Real.exp_log (by norm_num)]
+  norm_num
+
+/-- The strict upper bound at `1/2`: `artanh (1/2) < (1/2) / (1 - 1/4) = 2/3`. -/
+example : artanh (1 / 2) < 2 / 3 := by
+  have h := artanh_lt_div_one_sub_sq (x := 1 / 2) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  linarith
+
 end MathlibExtTest.Analysis.SpecialFunctions.ArtanhBounds

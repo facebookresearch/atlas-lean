@@ -13,6 +13,9 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import MathlibExt.Algebra.BigOperators.SumAntidiagonalMul
+import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
+import MathlibExt.Analysis.SpecificLimits.GeometricTail
 
 /-!
 # Neutral copy-number distribution under unequal recombination
@@ -28,7 +31,7 @@ independent and uniform on `{1, …, m}` and `{1, …, n}`. Its law is the trape
 ## Main results
 
 * `neutral_copyNumber_distribution`: the recursion keeps the mean copy number, the discrete Gamma
-  kernel `statDist a` of shape `2` is stationary for every recombination probability, its mean
+  kernel `statDist a` of shape `2` is a fixed point of `step r` for every real `r`, its mean
   `coth (a / 2)` determines `a`, and the diploid copy number has a discrete Gamma kernel of shape
   `4`.
 
@@ -53,14 +56,15 @@ when `B₁` and `B₂` are independent and uniform on `{1, …, m}` and `{1, …
 noncomputable def trapezoid (m n y : ℕ) : ℝ :=
   (#{b ∈ Icc 1 m ×ˢ Icc 1 n | b.1 + b.2 - 1 = y} : ℝ) / (m * n)
 
-/-- **Neutral recursion of copy-number frequencies under unequal recombination.** For a
-recombination probability `r` and frequencies `p y` of the chromosomes with `y` copies,
-`step r p y` is the frequency of the chromosomes with `y` copies in the next generation,
+/-- **Neutral recursion of copy-number frequencies under unequal recombination.** For a real `r`,
+`p : ℕ → ℝ` and a natural number `y`,
 
 `step r p y = (1 - r) p y + r ∑ (y₁, y₂), p y₁ p y₂ T(y; y₁, y₂)`,
 
 with `T(y; y₁, y₂) = trapezoid y₁ y₂ y` and the sum over all pairs of natural numbers, read as `0`
-when it does not converge. -/
+when it does not converge. When `0 ≤ r ≤ 1` is the recombination probability and `p y` is the
+frequency of the chromosomes with `y` copies, `step r p y` is read as that frequency in the next
+generation. -/
 noncomputable def step (r : ℝ) (p : ℕ → ℝ) (y : ℕ) : ℝ :=
   (1 - r) * p y + r * ∑' q : ℕ × ℕ, p q.1 * p q.2 * trapezoid q.1 q.2 y
 
@@ -229,21 +233,6 @@ private lemma statDist_eq (a : ℝ) (y : ℕ) :
   have := Real.exp_pos a
   field_simp
 
-private lemma hasSum_geometric_tail {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (k : ℕ) :
-    HasSum (fun n : ℕ => if k ≤ n then x ^ n else 0) (x ^ k / (1 - x)) := by
-  refine (hasSum_nat_add_iff' k).1 ?_
-  have hs : ∑ i ∈ range k, (if k ≤ i then x ^ i else 0) = 0 :=
-    Finset.sum_eq_zero fun i hi => by
-      simp only [mem_range] at hi
-      simp [show ¬ k ≤ i by omega]
-  rw [hs, sub_zero]
-  have h : (fun n => if k ≤ n + k then x ^ (n + k) else 0) = fun n => x ^ k * x ^ n := by
-    funext n
-    simp only [show k ≤ n + k by omega, ↓reduceIte]
-    rw [pow_add, mul_comm]
-  rw [h, div_eq_mul_inv]
-  exact (hasSum_geometric_of_lt_one hx0 hx1).mul_left (x ^ k)
-
 private lemma card_filter_eq_sum (y m n : ℕ) :
     (#{b ∈ Icc 1 m ×ˢ Icc 1 n | b.1 + b.2 - 1 = y} : ℝ) =
       ∑ i ∈ Icc 1 y, if i ≤ m ∧ y + 1 - i ≤ n then (1 : ℝ) else 0 := by
@@ -303,9 +292,10 @@ private lemma hasSum_recomb_statDist {a : ℝ} (ha : 0 < a) (y : ℕ) :
       split_ifs
       · positivity
       · rfl
-    exact (hasSum_geometric_tail hx0.le hx1 i).mul (hasSum_geometric_tail hx0.le hx1 (y + 1 - i))
-      ((hasSum_geometric_tail hx0.le hx1 i).summable.mul_of_nonneg
-        (hasSum_geometric_tail hx0.le hx1 (y + 1 - i)).summable (hu0 i) (hu0 (y + 1 - i)))
+    have hxn : ‖x‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_pos hx0]
+    have ht := hasSum_geometric_tail_of_norm_lt_one hxn
+    exact (ht i).mul (ht (y + 1 - i))
+      ((ht i).summable.mul_of_nonneg (ht (y + 1 - i)).summable (hu0 i) (hu0 (y + 1 - i)))
   convert hsum.mul_left (((1 - x) ^ 2 / x) ^ 2) using 1
   · funext q
     exact hterm q
@@ -346,105 +336,40 @@ private lemma hasSum_mul_statDist {a : ℝ} (ha : 0 < a) :
     field_simp
     ring
 
-private lemma inv_tanh_half {a : ℝ} (ha : 0 < a) :
-    (Real.tanh (a / 2))⁻¹ = (1 + Real.exp (-a)) / (1 - Real.exp (-a)) := by
-  have hu : Real.exp (a / 2) * Real.exp (-(a / 2)) = 1 := by rw [← Real.exp_add]; simp
-  have hx : Real.exp (-a) = Real.exp (-(a / 2)) ^ 2 := by rw [← Real.exp_nat_mul]; ring_nf
-  have hv1 : Real.exp (-(a / 2)) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-  have hu1 : 1 < Real.exp (a / 2) := Real.one_lt_exp_iff.2 (by linarith)
-  have hv0 := Real.exp_pos (-(a / 2))
-  rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, inv_div, hx,
-    div_eq_div_iff (div_pos (sub_pos.2 (by linarith)) two_pos).ne' (sub_pos.2 (by nlinarith)).ne']
-  linear_combination (-Real.exp (-(a / 2))) * hu
-
 private lemma existsUnique_inv_tanh_half {E : ℝ} (hE : 1 < E) :
     ∃! a : ℝ, 0 < a ∧ (Real.tanh (a / 2))⁻¹ = E := by
-  have key : ∀ a, 0 < a → ((Real.tanh (a / 2))⁻¹ = E ↔ Real.exp (-a) = (E - 1) / (E + 1)) := by
-    intro a ha
-    have hx1 : Real.exp (-a) < 1 := Real.exp_lt_one_iff.2 (by linarith)
-    rw [inv_tanh_half ha, div_eq_iff (by linarith), eq_div_iff (by linarith)]
-    constructor <;> intro h <;> linarith
-  have hexp : Real.exp (-Real.log ((E + 1) / (E - 1))) = (E - 1) / (E + 1) := by
-    rw [Real.exp_neg, Real.exp_log (div_pos (by linarith) (by linarith)), inv_div]
-  have hpos : 0 < Real.log ((E + 1) / (E - 1)) :=
-    Real.log_pos ((one_lt_div (by linarith)).2 (by linarith))
-  refine ⟨Real.log ((E + 1) / (E - 1)), ⟨hpos, (key _ hpos).2 hexp⟩, ?_⟩
-  rintro b ⟨hb, hbE⟩
-  have := Real.exp_injective (((key b hb).1 hbE).trans hexp.symm)
-  linarith
+  have hE0 : 0 < E⁻¹ := inv_pos.2 (by linarith)
+  have hE1 : E⁻¹ < 1 := inv_lt_one_of_one_lt₀ hE
+  have hz : E⁻¹ ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith, hE1⟩
+  refine ⟨2 * Real.artanh E⁻¹, ⟨by linarith [Real.artanh_pos ⟨hE0, hE1⟩], ?_⟩, ?_⟩
+  · rw [mul_div_cancel_left₀ _ two_ne_zero, Real.tanh_artanh hz, inv_inv]
+  · rintro b ⟨-, hb⟩
+    have h := Real.tanh_injective (show Real.tanh (b / 2) = Real.tanh (Real.artanh E⁻¹) by
+      rw [Real.tanh_artanh hz, ← hb, inv_inv])
+    linarith
 
 private lemma bounds_of_inv_tanh_half {a E : ℝ} (ha : 0 < a) (hE : (Real.tanh (a / 2))⁻¹ = E) :
     2 / E < a ∧ a < 2 * E / (E ^ 2 - 1) := by
-  set x := Real.exp (-a) with hx
-  have hx0 : 0 < x := Real.exp_pos _
-  have hx1 : x < 1 := Real.exp_lt_one_iff.2 (by linarith)
   set z := Real.tanh (a / 2) with hzdef
-  have hz : z = (1 - x) / (1 + x) := by rw [← inv_inv z, inv_tanh_half ha, ← hx, inv_div]
-  have hz0 : 0 < z := by rw [hz]; exact div_pos (by linarith) (by linarith)
-  have hz1 : z < 1 := by rw [hz, div_lt_one (by linarith)]; linarith
-  have hlog : Real.log (1 + z) - Real.log (1 - z) = a := by
-    rw [← Real.log_div (by linarith) (by linarith)]
-    have hxa : Real.exp a * x = 1 := by rw [hx, ← Real.exp_add]; simp
-    have : (1 + z) / (1 - z) = Real.exp a := by
-      rw [div_eq_iff (by linarith), hz]
-      field_simp
-      linear_combination (-2) * hxa
-    rw [this, Real.log_exp]
-  have hs := Real.hasSum_log_sub_log_of_abs_lt_one (abs_lt.2 ⟨by linarith, hz1⟩)
-  rw [hlog] at hs
-  have hE' : E = z⁻¹ := by rw [← hE]
-  have hz2 : z ^ 2 < 1 := by nlinarith
-  have hg : HasSum (fun k : ℕ => 2 * z ^ (2 * k + 1)) (2 * z / (1 - z ^ 2)) := by
-    convert (hasSum_geometric_of_lt_one (sq_nonneg z) hz2).mul_left (2 * z) using 1
-    · funext k
-      ring
-    · ring
-  have hlow : (fun k : ℕ => if k = 0 then 2 * z else 0) ≤
-      fun k : ℕ => 2 * (1 / (2 * k + 1)) * z ^ (2 * k + 1) := by
-    intro k
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    · simp only [Nat.pos_iff_ne_zero.1 hk, ↓reduceIte]
-      positivity
-  have hup : (fun k : ℕ => 2 * (1 / (2 * k + 1)) * z ^ (2 * k + 1)) ≤
-      fun k : ℕ => 2 * z ^ (2 * k + 1) := by
-    intro k
-    have h1 : (1 : ℝ) / (2 * k + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
-    have h2 : 0 ≤ z ^ (2 * k + 1) := by positivity
-    nlinarith
-  have hz3 : 0 < z ^ 3 := pow_pos hz0 3
-  have hl := hasSum_lt hlow (i := 1) (by norm_num; linarith) (hasSum_ite_eq 0 (2 * z)) hs
-  have hu := hasSum_lt hup (i := 1) (by norm_num; linarith) hs hg
-  rw [hE']
-  constructor
-  · rw [div_inv_eq_mul]
-    linarith
-  · have h3 : (1 : ℝ) - z ^ 2 ≠ 0 := by linarith
-    have h4 : z⁻¹ ^ 2 - 1 ≠ 0 := by
-      rw [inv_pow, sub_ne_zero]
-      exact (one_lt_inv₀ (by positivity)).2 hz2 |>.ne'
-    convert hu using 1
+  have hx1 : Real.exp (-a) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have hz0 : 0 < z := by
+    rw [hzdef, Real.tanh_half_eq]
+    exact div_pos (by linarith) (by positivity)
+  have hz1 : z < 1 := Real.tanh_lt_one _
+  have haz : a = 2 * Real.artanh z := by rw [hzdef, Real.artanh_tanh]; ring
+  have hl := Real.add_pow_three_div_three_le_artanh hz0.le hz1
+  have hu := Real.artanh_lt_div_one_sub_sq hz0 hz1
+  have h3 : 0 < z ^ 3 := pow_pos hz0 3
+  have hz2 : (1 : ℝ) - z ^ 2 ≠ 0 := by nlinarith
+  have hz2' : z⁻¹ ^ 2 - 1 ≠ 0 := by
+    rw [inv_pow, sub_ne_zero]
+    exact ((one_lt_inv₀ (by positivity)).2 (by nlinarith)).ne'
+  rw [← hE, haz]
+  refine ⟨by rw [div_inv_eq_mul]; linarith, ?_⟩
+  have h : 2 * z⁻¹ / (z⁻¹ ^ 2 - 1) = 2 * (z / (1 - z ^ 2)) := by
     field_simp
-
-private lemma sum_antidiagonal_mul (y : ℕ) :
-    ∑ q ∈ antidiagonal y, (q.1 : ℝ) * q.2 = ((y : ℝ) ^ 3 - y) / 6 := by
-  have hT : ∀ n : ℕ, ∑ q ∈ antidiagonal n, (q.2 : ℝ) = n * (n + 1) / 2 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [Finset.Nat.sum_antidiagonal_succ, ih]
-      push_cast
-      ring
-  induction y with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.Nat.sum_antidiagonal_succ]
-    simp only [Nat.cast_add, Nat.cast_one, add_mul, one_mul, Finset.sum_add_distrib, ih, hT]
-    push_cast
-    ring
+  rw [h]
+  linarith
 
 private lemma sum_antidiagonal_statDist (a : ℝ) (y : ℕ) :
     ∑ q ∈ antidiagonal y, statDist a q.1 * statDist a q.2 =
@@ -460,12 +385,13 @@ private lemma sum_antidiagonal_statDist (a : ℝ) (y : ℕ) :
     simp only [statDist]
     rw [← he]
     ring
-  rw [Finset.sum_congr rfl h, ← Finset.mul_sum, sum_antidiagonal_mul]
+  rw [Finset.sum_congr rfl h, ← Finset.mul_sum, Finset.Nat.sum_antidiagonal_natCast_mul]
   ring
 
 /-- **Neutral copy-number distribution under unequal recombination.** Write
-`T(y; m, n) = trapezoid m n y`, `step r` for the neutral recursion with recombination probability
-`r`, `statDist a y = (e^a - 1)² / e^a · y e^(-a y)`, and `coth (a / 2) = (tanh (a / 2))⁻¹`.
+`T(y; m, n) = trapezoid m n y`, `step r` for the neutral recursion with the real parameter `r`
+(the recombination probability when `0 ≤ r ≤ 1`), `statDist a y = (e^a - 1)² / e^a · y e^(-a y)`,
+and `coth (a / 2) = (tanh (a / 2))⁻¹`.
 
 1. For copy numbers `m, n ≥ 1`, `T(·; m, n)` sums to `1` and has mean `(m + n) / 2`.
 2. Let `r ∈ [0, 1]`, and let `p` be nonnegative frequencies on the natural numbers with `p 0 = 0`,
@@ -490,8 +416,8 @@ and that the stationary distribution is the discrete Gamma kernel of shape 2 wit
 `E_{Y'}`, namely equation (5), `y' exp(-2 y' / E_{Y'}) / Z`. The Appendix derives the constant
 mean from the mean `(m + n) / 2` of `T(·; m, n)`, defines `a = 2 / E_{Y'}` and checks that this
 kernel is fixed by the recursion. The diploid law follows Proposition 1 as the convolution
-`(y³ - y) / 6 · exp(-y / E_Y) / Z²`, with `E_Y = 2 E_{Y'}` (as printed). Parts 4 and 5, and the
-mean `coth (a / 2)` in part 3, are derived here. -/
+`(y³ - y) / 6 · exp(-y / E_Y) / Z²`, with `E_Y = 2 E_{Y'}` (as printed). Parts 4 and 5, the mean
+`coth (a / 2)` in part 3 and the exponent `-a y` in part 6 are derived here. -/
 theorem neutral_copyNumber_distribution :
     (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → HasSum (trapezoid m n) 1 ∧
       HasSum (fun y : ℕ => (y : ℝ) * trapezoid m n y) ((m + n) / 2)) ∧
@@ -525,7 +451,7 @@ theorem neutral_copyNumber_distribution :
   · funext y
     rw [step, (hasSum_recomb_statDist ha y).tsum_eq]
     ring
-  · rw [inv_tanh_half ha]
+  · rw [Real.tanh_half_eq, inv_div]
     exact hasSum_mul_statDist ha
 
 end Domains.Biology.PopulationGenetics.UnequalRecombinationCopyNumber
