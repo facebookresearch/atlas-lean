@@ -10,11 +10,11 @@ $$
 
 The matrix $N(q, \dot q) = \dot M(q, \dot q) - 2C(q, \dot q)$ is skew-symmetric ($N^\top = -N$) for every $(q, \dot q) \in \mathbb{R}^n \times \mathbb{R}^n$:
 
-    $$
-    \big(\dot M(q, \dot q) - 2C(q, \dot q)\big)^\top = -\big(\dot M(q, \dot q) - 2C(q, \dot q)\big),
-    $$
+$$
+\big(\dot M(q, \dot q) - 2C(q, \dot q)\big)^\top = -\big(\dot M(q, \dot q) - 2C(q, \dot q)\big),
+$$
 
-    so $w^\top (\dot M - 2C) w = 0$ for every vector $w \in \mathbb{R}^n$.
+so $w^\top (\dot M - 2C) w = 0$ for every vector $w \in \mathbb{R}^n$.
 
 **Proof.** Subtracting $2C_{ij}$ from $\dot M_{ij}$ cancels $\frac{\partial M_{ij}}{\partial q_k}\dot q_k$ identically, leaving
 

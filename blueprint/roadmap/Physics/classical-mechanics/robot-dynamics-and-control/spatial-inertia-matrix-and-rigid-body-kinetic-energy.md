@@ -12,9 +12,9 @@ and for any body twist $\mathcal{V}_b = (\omega_b, v_b) \in \mathbb{R}^6$, defin
 
 $\mathcal{G}_b$ is symmetric positive definite, and the total kinetic energy of the rigid body is
 
-    $$
-    K = \frac{1}{2}\omega_b^\top \mathcal{I}_b \omega_b + \frac{1}{2} m \|v_b\|_2^2 = \frac{1}{2}\mathcal{V}_b^\top \mathcal{G}_b \mathcal{V}_b.
-    $$
+$$
+K = \frac{1}{2}\omega_b^\top \mathcal{I}_b \omega_b + \frac{1}{2} m \|v_b\|_2^2 = \frac{1}{2}\mathcal{V}_b^\top \mathcal{G}_b \mathcal{V}_b.
+$$
 
 **Proof.** This is immediate because $\mathcal{I}_b \succ 0$ and $m I_3 \succ 0$ give a block-diagonal symmetric positive-definite matrix.
 
