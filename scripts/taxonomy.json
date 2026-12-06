@@ -2222,6 +2222,7 @@
   "WantedExt/GraphTheory/UncountableChromaticOddCyclesErdosProblem594Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Dimension of graphs"},
   "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Infinite vertex-transitive graphs"},
+  "WantedExt/GroupTheory/AutomatonGroupWanted": {"to": "GroupTheory/geometric-group-theory/branch-and-thompson-groups", "title": "Finite-state automorphisms of rooted trees"},
   "WantedExt/GroupTheory/CentralExtensionWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/FrobeniusReciprocityCharactersWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
   "WantedExt/GroupTheory/InducedClassFunctionWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
