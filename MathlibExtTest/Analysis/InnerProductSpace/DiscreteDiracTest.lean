@@ -79,6 +79,35 @@ private theorem eigenvalue_neg_one :
     have hz := congrArg (fun ψ : Sequence ↦ ψ 0 0) h
     simp [vector_apply_zero] at hz
 
+-- The first-component impulse at site 0 gives second-component values +1 at site 0 and −1 at site −1.
+private def zeroImpulse : Sequence :=
+  lp.single (E := fun _ : ℤ ↦ Fibre) 2 0 (EuclideanSpace.single 0 1)
+
+private theorem zeroImpulse_apply_zero (n : ℤ) :
+    zeroImpulse n 0 = if n = 0 then 1 else 0 := by
+  by_cases h0 : n = 0 <;> simp [zeroImpulse, lp.single_apply, h0]
+
+private theorem zeroImpulse_apply_one (n : ℤ) : zeroImpulse n 1 = 0 := by
+  by_cases h0 : n = 0 <;> simp [zeroImpulse, lp.single_apply, Pi.single_apply, PiLp.single_apply, h0]
+
+private theorem zeroImpulse_ne_zero : zeroImpulse ≠ 0 := by
+  intro h
+  have hz := congrArg (fun ψ : Sequence ↦ ψ 0 0) h
+  simp [zeroImpulse_apply_zero] at hz
+
+private theorem zeroPotential_bound :
+    ∀ n : ℤ, ‖(0 : Fibre →L[ℂ] Fibre)‖ ≤ (0 : ℝ) := fun n => by simp
+
+private theorem discreteDirac_zero_impulse :
+    lp.discreteDirac 0 (fun _ : ℤ ↦ (0 : Fibre →L[ℂ] Fibre)) zeroPotential_bound zeroImpulse 0 1 = 1 ∧
+      lp.discreteDirac 0 (fun _ : ℤ ↦ (0 : Fibre →L[ℂ] Fibre)) zeroPotential_bound zeroImpulse (-1) 1
+        = -1 := by
+  constructor
+  · rw [lp.discreteDirac_apply_one]
+    simp [zeroImpulse_apply_zero, zeroImpulse_apply_one]
+  · rw [lp.discreteDirac_apply_one]
+    simp [zeroImpulse_apply_zero, zeroImpulse_apply_one]
+
 -- Use the enclosure at an actual eigenvalue with mass at the allowed endpoint.
 example : (3 : ℝ) ≤ 4 * (∑' n : ℤ, ‖potential n‖) ^ 2 := by
   have h := lp.discreteDirac_eigenvalue_bound_of_hasEigenvalue

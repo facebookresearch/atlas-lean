@@ -122,6 +122,15 @@ private theorem constant_not_growth : ¬HasNewtonResistanceGrowth (fun _ => 1) :
   have hr2 : 2 * r < 1 := (lt_div_iff₀ hr).mp hlarge
   linarith [le_max_left 1 (2 / δ)]
 
+-- The zero profile is also a minimizer for the constant integrand: it has the same cost
+-- as the constant profile, and it is admissible on the closed unit disk.
+private theorem zero_minimizer :
+    MinimizesNewtonResistance disk 1 (fun _ => 1) (fun _ => 0) := by
+  refine minimizesNewtonResistance_iff.mpr ⟨isNewtonResistanceAdmissible_iff.mpr ⟨
+    concaveOn_const _ (convex_closedBall _ _), fun _ _ => ⟨le_rfl, zero_le_one⟩⟩, ?_⟩
+  intro v _
+  rw [constant_cost, constant_cost]
+
 -- With the growth hypothesis removed, all other premises can hold at a positive boundary value.
 private theorem positive_disk_minimizer_without_growth :
     ∃ u : ℂ → ℝ, MinimizesNewtonResistance disk 1 (fun _ => 1) u ∧

@@ -25,17 +25,6 @@ local notation "State" n:max => EuclideanSpace ℂ (Fin n)
 local notation "Companion" n:max => WithLp 2 (State n × State n)
 local notation "Block" n:max => WithLp 2 (ℂ × State (2 * n - 1))
 
-private theorem line_projection {n : ℕ} {v : State n} (hv : ‖v‖ = 1) (w : State n) :
-    (ℂ ∙ v).starProjection w = inner ℂ v w • v := by
-  apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero
-  · exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
-  · intro u hu
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hu
-    rw [inner_smul_right, mul_eq_zero]
-    right
-    rw [inner_eq_zero_symm, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hv]
-    simp
-
 section Nondegenerate
 
 private noncomputable def eigenvector : State 2 := EuclideanSpace.single 0 1
@@ -210,14 +199,16 @@ private theorem trial_inner :
 private theorem trial_projection_norm : ‖(ℂ ∙ trialVector).starProjection eigenvector‖ = 3 / 5 := by
   have hinner : inner ℂ trialVector eigenvector = ((3 / 5 : ℝ) : ℂ) := by
     rw [← inner_conj_symm, trial_inner, Complex.conj_ofReal]
-  rw [line_projection trialVector_norm, hinner, norm_smul, trialVector_norm, mul_one,
+  rw [Submodule.starProjection_unit_singleton ℂ trialVector_norm, hinner, norm_smul,
+    trialVector_norm, mul_one,
     Complex.norm_real, Real.norm_eq_abs]
   norm_num
 
 private theorem distance_of_trial : ‖trialVector - (ℂ ∙ eigenvector).starProjection trialVector‖ =
     4 / 5 := by
   have hnorm : ‖(ℂ ∙ eigenvector).starProjection trialVector‖ = 3 / 5 := by
-    rw [line_projection eigenvector_norm, trial_inner, norm_smul, eigenvector_norm, mul_one,
+    rw [Submodule.starProjection_unit_singleton ℂ eigenvector_norm, trial_inner, norm_smul,
+      eigenvector_norm, mul_one,
       Complex.norm_real, Real.norm_eq_abs]
     norm_num
   have h := Submodule.norm_sq_eq_add_norm_sq_starProjection trialVector (ℂ ∙ eigenvector)
@@ -340,5 +331,31 @@ example :
     simp [left, right, hline, htop]
 
 end Erratum
+
+section Scalar
+
+-- With scalar coefficients `D = 3`, `K = 5`, `M = 2`, the companion operators act by
+-- `A (2, 1) = (-11, 2)`, `B (2, 1) = (4, 1)`, and `Q (2) 1 = 19`.
+private theorem scalar_companion_values :
+    quadraticCompanionA ((3 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((5 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        (WithLp.toLp 2 (EuclideanSpace.single 0 2, EuclideanSpace.single 0 1))
+      = WithLp.toLp 2 (EuclideanSpace.single 0 (-11), EuclideanSpace.single 0 2)
+    ∧ quadraticCompanionB ((2 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        (WithLp.toLp 2 (EuclideanSpace.single 0 2, EuclideanSpace.single 0 1))
+      = WithLp.toLp 2 (EuclideanSpace.single 0 4, EuclideanSpace.single 0 1)
+    ∧ quadraticResidual ((2 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((3 : ℂ) • ContinuousLinearMap.id ℂ (State 1))
+        ((5 : ℂ) • ContinuousLinearMap.id ℂ (State 1)) 2 (EuclideanSpace.single 0 1)
+      = EuclideanSpace.single 0 19 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [quadraticCompanionA_apply, quadraticCompanionB_apply, quadraticResidual_apply,
+      EuclideanSpace.single, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
+    ext i <;>
+    fin_cases i <;>
+    simp <;>
+    norm_num
+
+end Scalar
 
 end RefinedRitzTest

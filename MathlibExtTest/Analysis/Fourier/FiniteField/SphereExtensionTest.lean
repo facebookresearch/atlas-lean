@@ -16,25 +16,13 @@ import MathlibExt.Analysis.Fourier.FiniteField.SphereExtension
 open scoped BigOperators ENNReal
 open FiniteField
 
-local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
-
 private theorem primitive_two : IsPrimitiveRoot (2 : ZMod 3) (Fintype.card (ZMod 3) - 1) := by
-  rw [ZMod.card, show 3 - 1 = 2 by decide]
-  constructor
-  · decide
-  · intro l hl
-    have heven : Even l := by
-      by_contra h
-      obtain ⟨n, rfl⟩ := Nat.not_even_iff_odd.mp h
-      have he : (2 : ZMod 3) ^ (2 * n + 1) = 2 := by
-        rw [pow_succ, pow_mul, show (2 : ZMod 3) ^ 2 = 1 by decide, one_pow, one_mul]
-      exact (by decide : (2 : ZMod 3) ≠ 1) (he.symm.trans hl)
-    exact even_iff_two_dvd.mp heven
+  rw [ZMod.card, show 3 - 1 = 2 by decide, show (2 : ZMod 3) = -1 by decide]
+  exact IsPrimitiveRoot.neg_one 3 (by decide)
 
 private theorem stdAddChar_three_ne_one : (ZMod.stdAddChar (N := 3)) ≠ 1 := by
   intro h
-  have he : ZMod.stdAddChar (1 : ZMod 3) = ZMod.stdAddChar (0 : ZMod 3) := by simp [h]
-  exact (by decide : (1 : ZMod 3) ≠ 0) (ZMod.injective_stdAddChar he)
+  exact ZMod.isPrimitive_stdAddChar 3 (a := 1) one_ne_zero (by rw [AddChar.mulShift_one, h])
 
 private def spherePoint : Fin 5 → ZMod 3 := ![1, 1, 0, 0, 0]
 
@@ -92,3 +80,33 @@ private theorem extension_empty :
 
 private theorem lp_norm_empty : sphereLpNorm 2 2 (fun _ : Fin 1 → ZMod 3 => 1) = 0 := by
   simp [sphereLpNorm, show spherePoints 1 (2 : ZMod 3) = ∅ by decide]
+
+-- In dimension one with radius one, the sphere has two points; at zero frequency the
+-- extension of the constant-one function is one, and its `Lᵖ` norm is one.
+private theorem spherePoints_one_card : (spherePoints 1 (1 : ZMod 3)).card = 2 := by decide
+
+private theorem sphereExtension_one_zero :
+    sphereExtension (1 : ZMod 3) ZMod.stdAddChar (fun _ => (1 : ℂ)) (0 : Fin 1 → ZMod 3) = 1 := by
+  rw [sphereExtension_apply_zero]
+  have hsum : ∑ x ∈ spherePoints 1 (1 : ZMod 3), (1 : ℂ) = 2 := by
+    rw [Finset.sum_const, spherePoints_one_card]
+    norm_num
+  rw [hsum, spherePoints_one_card]
+  norm_num
+
+private theorem sphereLpNorm_one_const (p : ℝ) :
+    sphereLpNorm (1 : ZMod 3) p (fun _ : Fin 1 → ZMod 3 => (1 : ℂ)) = 1 := by
+  unfold sphereLpNorm
+  rw [spherePoints_one_card]
+  have hsum : ∑ x ∈ spherePoints 1 (1 : ZMod 3), ‖(1 : ℂ)‖ ^ p = 2 := by
+    rw [Finset.sum_const, spherePoints_one_card]
+    norm_num
+  rw [hsum]
+  norm_num [Real.one_rpow]
+
+-- On an empty sphere the extension vanishes at every frequency.
+private theorem sphereExtension_empty (m : Fin 1 → ZMod 3) :
+    sphereExtension (2 : ZMod 3) ZMod.stdAddChar (fun _ => (1 : ℂ)) m = 0 := by
+  have hcard : (spherePoints 1 (2 : ZMod 3)).card = 0 := by decide
+  have hempty : spherePoints 1 (2 : ZMod 3) = ∅ := Finset.card_eq_zero.mp hcard
+  simp [sphereExtension, hempty]
