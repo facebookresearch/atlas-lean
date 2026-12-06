@@ -96,7 +96,7 @@ noncomputable def doubleCosetMap (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.IsArithmet
 -- `Γ a`, `a ∈ t`. It is stated for any form `f'` whose function is `f ∣[k] α`, so that it serves
 -- both `CuspForm.coe_doubleCosetMap_eq_sum` and `ModularForm.coe_doubleCosetMap_eq_sum`.
 theorem _root_.ModularForm.sum_quotientFunc_translate_eq_sum (Γ : Subgroup (GL (Fin 2) ℝ))
-    [Γ.IsArithmetic] (α : GL (Fin 2) ℚ) {F : Type*} [FunLike F UpperHalfPlane ℂ]
+    (α : GL (Fin 2) ℚ) {F : Type*} [FunLike F UpperHalfPlane ℂ]
     [SlashInvariantFormClass F
       (toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ) k]
     [(toConjAct (GeneralLinearGroup.map (Rat.castHom ℝ) α)⁻¹ • Γ).IsFiniteRelIndex Γ]
