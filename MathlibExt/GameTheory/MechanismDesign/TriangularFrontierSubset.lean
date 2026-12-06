@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundSupport
+public import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveRegular
 public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.ReserveTail
 public import MathlibExt.GameTheory.MechanismDesign.TriangularOptimalAuction
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -67,14 +68,14 @@ been checked.
     `(0, 1)`) or a point mass `Measure.dirac v` with `v ≥ 0`. `TRI(∞)` is not such a law;
   - **nondegenerate class:** every `ν i` is a `triLaw (θ i)`.
 
-  For regular laws `AR < ⊤` (`anonymousReserveBenchmark_ne_top_of_isRegular`), so the
-  denominator `AR.toReal` is positive and finite.
+  For regular laws `AR < ⊤` (`SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular`), so
+  the denominator `AR.toReal` is positive and finite.
 
 ## Results
 
-* `anonymousPricingBenchmark_ne_top_of_isRegular` and
-  `anonymousReserveBenchmark_ne_top_of_isRegular`: `AP` and `AR` are finite for regular
-  probability laws on `[0, ∞)`; `AR` needs at least one buyer.
+* `anonymousPricingBenchmark_ne_top_of_isRegular`: `AP` is finite for regular probability laws on
+  `[0, ∞)`. For `AR`, with at least one buyer, this module uses `main`'s
+  `SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular`.
 * `anonymousPricingBenchmark_le_ofReal_optimalSupportRevenue`: `AP ≤ OPT` in `ℝ≥0∞`, because each
   common price `p ≥ 0` is the mechanism `sequentialPostedPrice 1 (fun _ => p)`.
 * `optimalSupportRevenue_le_four_mul_ar`: `OPT ≤ 4 · AR`. This uses
@@ -98,6 +99,11 @@ been checked.
 the regular classes. This is equality of suprema only: it asks for no single attaining market.
 Jin, Lu, Tang and Xiao's Theorem 3 instance includes `TRI(∞)`, the limit of `TRI(N, 1/N)`, which
 lies in the regular class but not in the finite triangular class.
+
+`TriangularARExtremalityConjecture` is therefore a variant of the question of Jin, Lu, Tang and
+Xiao (*SIAM J. Comput.* 49(5) (2020); arXiv:1804.00480v2, §5, Remark 4), not that question itself:
+their triangular instances include `TRI(∞)`, while the finite triangular class excludes it. The
+`Prop` is neither proved nor assumed in this library.
 -/
 
 @[expose] public section
@@ -113,20 +119,18 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### Support-admissible optimal revenue and benchmark bounds -/
 
-/-- The signed total-payment integrals `∫ t, ∑ i, x t i ∂(Measure.pi ν)` of the mechanisms that
-are `SingleItemPricing.IsSupportAdmissible` on some carriers. Defined for arbitrary measures; the
-integrals are expected revenues when every `ν i` is a probability measure. -/
+/-- The set of total-payment integrals `∫ t, ∑ i, x t i ∂(Measure.pi ν)` of the mechanisms
+`(p, x)` that are `SingleItemPricing.IsSupportAdmissible ν S p x` for some carriers `S`. -/
 def optimalSupportRevenueSet {n : ℕ} (ν : Fin n → Measure ℝ) : Set ℝ :=
   {R | ∃ S p x, IsSupportAdmissible ν S p x ∧ ∫ t, ∑ i, x t i ∂Measure.pi ν = R}
 
-/-- The real `sSup` of `optimalSupportRevenueSet ν`: `0` by convention when that set is empty or
-unbounded above. No attaining mechanism is asserted. -/
+/-- The real `sSup` of `optimalSupportRevenueSet ν`. -/
 noncomputable def optimalSupportRevenue {n : ℕ} (ν : Fin n → Measure ℝ) : ℝ :=
   sSup (optimalSupportRevenueSet ν)
 
 /-- On any finite product of finite triangular laws, `optimalSupportRevenue` equals the revenue of
 posting the tops in nonincreasing order, from `isGreatest_finiteTriangular_supportOptimalRevenue`
-(Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, Lemma 1). -/
+(Jin, Lu, Tang and Xiao, *SIAM J. Comput.* 49(5) (2020), 927–958; arXiv:1804.00480v2, Lemma 1). -/
 theorem optimalSupportRevenue_finiteTriangular_eq {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ)) :
@@ -152,16 +156,6 @@ theorem anonymousPricingBenchmark_ne_top_of_isRegular {n : ℕ} (ν : Fin n → 
   ((anonymousPricingBenchmark_lt_top_iff ν).2
     (bddAbove_expectedAnonymousRevenue_of_isRegular ν h0 hreg)).ne
 
-/-- For at least one buyer and regular probability laws on `[0, ∞)`,
-`anonymousReserveBenchmark` is finite. -/
-theorem anonymousReserveBenchmark_ne_top_of_isRegular {n : ℕ} [Nonempty (Fin n)]
-    (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
-    (hreg : ∀ i, IsRegular (ν i)) :
-    anonymousReserveBenchmark ν ≠ ⊤ :=
-  (lt_of_le_of_lt (anonymousReserveBenchmark_le ν)
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (anonymousPricingBenchmark_ne_top_of_isRegular ν h0 hreg).lt_top)).ne
-
 /-- **`OPT ≤ 4 · AR`** for at least one buyer and regular probability laws on `[0, ∞)`. The set of
 revenues is nonempty and bounded above by `4 · AR`, so the `sSup` is a least upper bound. The
 factor `4` is not sharp. -/
@@ -169,7 +163,7 @@ theorem optimalSupportRevenue_le_four_mul_ar {n : ℕ} [Nonempty (Fin n)] (ν : 
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     optimalSupportRevenue ν ≤ 4 * (anonymousReserveBenchmark ν).toReal := by
-  have hAR_ne := anonymousReserveBenchmark_ne_top_of_isRegular ν h0 hreg
+  have hAR_ne := (SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular ν h0 hreg).ne
   have hbound : ∀ R ∈ optimalSupportRevenueSet ν, R ≤ 4 * (anonymousReserveBenchmark ν).toReal := by
     rintro R ⟨S, p, x, hM, rfl⟩
     refine integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support_of_slices
@@ -190,7 +184,7 @@ theorem anonymousPricingBenchmark_le_ofReal_optimalSupportRevenue {n : ℕ} [Non
     (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     anonymousPricingBenchmark ν ≤ ENNReal.ofReal (optimalSupportRevenue ν) := by
-  have hAR_ne := anonymousReserveBenchmark_ne_top_of_isRegular ν h0 hreg
+  have hAR_ne := (SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular ν h0 hreg).ne
   have hbdd : BddAbove (optimalSupportRevenueSet ν) := by
     refine ⟨4 * (anonymousReserveBenchmark ν).toReal, ?_⟩
     rintro R ⟨S, p, x, hM, rfl⟩
@@ -207,9 +201,9 @@ theorem anonymousPricingBenchmark_le_ofReal_optimalSupportRevenue {n : ℕ} [Non
 
 /-! ### Ratio classes and subset inclusions -/
 
-/-- `OPT / AR` ratios over `n ≥ 1` independent buyers with regular probability laws on `[0, ∞)`
-(not necessarily identical) and `0 < AR`. `AR` is then also finite
-(`anonymousReserveBenchmark_ne_top_of_isRegular`), so the denominator is a positive real. -/
+/-- The set of ratios `optimalSupportRevenue ν / (anonymousReserveBenchmark ν).toReal` over
+`n ≥ 1` buyers whose laws `ν i` are regular probability laws on `[0, ∞)`, not necessarily
+identical, with `0 < anonymousReserveBenchmark ν`. -/
 def regularOptToARRatios : Set ℝ :=
   {r | ∃ (n : ℕ) (_ : Nonempty (Fin n)) (ν : Fin n → ProbabilityMeasure ℝ),
     (∀ i, (ν i : Measure ℝ) (Iio 0) = 0) ∧
@@ -236,12 +230,14 @@ def nondegenerateTriangularOptToARRatios : Set ℝ :=
     r = optimalSupportRevenue (fun i => triLaw (θ i)) /
       (anonymousReserveBenchmark (fun i => triLaw (θ i))).toReal}
 
+/-- Every ratio of the nondegenerate triangular class lies in the finite triangular class. -/
 theorem nondegenerateTriangular_subset_finite :
     nondegenerateTriangularOptToARRatios ⊆ finiteTriangularOptToARRatios := by
   rintro r ⟨n, hne, θ, hpos, rfl⟩
   exact ⟨n, hne, fun i => ⟨triLaw (θ i), inferInstance⟩,
     fun i => (IsFiniteTriangularLawWith.tri (θ i)).isFiniteTriangularLaw, hpos, rfl⟩
 
+/-- Every ratio of the finite triangular class lies in the regular class. -/
 theorem finiteTriangular_subset_regular :
     finiteTriangularOptToARRatios ⊆ regularOptToARRatios := by
   rintro r ⟨n, hne, ν, htri, hpos, rfl⟩
@@ -252,7 +248,9 @@ theorem finiteTriangular_subset_regular :
 theorem bddAbove_regularOptToARRatios : BddAbove regularOptToARRatios := by
   refine ⟨4, ?_⟩
   rintro r ⟨n, hne, ν, h0, hreg, hpos, rfl⟩
-  have hfin := anonymousReserveBenchmark_ne_top_of_isRegular (fun i => (ν i : Measure ℝ)) h0 hreg
+  have hfin :=
+    (SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular (fun i => (ν i : Measure ℝ))
+      h0 hreg).ne
   have hARpos : 0 < (anonymousReserveBenchmark (fun i => (ν i : Measure ℝ))).toReal :=
     ENNReal.toReal_pos hpos.ne' hfin
   rw [div_le_iff₀ hARpos]
@@ -284,11 +282,13 @@ theorem anonymousReserveBenchmark_triLaw_pos {n : ℕ} [Nonempty (Fin n)] (θ : 
     ((ofReal_integral_anonymousReceipt_le_benchmark _ hv.le).trans
       (anonymousPricingBenchmark_le_anonymousReserveBenchmark _))
 
+/-- The nondegenerate triangular class is nonempty. -/
 theorem nondegenerateTriangularOptToARRatios_nonempty :
     nondegenerateTriangularOptToARRatios.Nonempty := by
   let θ : Fin 1 → TriParam := fun _ => ⟨1, 1, one_pos, one_pos⟩
   exact ⟨_, 1, inferInstance, θ, anonymousReserveBenchmark_triLaw_pos θ, rfl⟩
 
+/-- The finite triangular class is nonempty. -/
 theorem finiteTriangularOptToARRatios_nonempty : finiteTriangularOptToARRatios.Nonempty :=
   nondegenerateTriangularOptToARRatios_nonempty.mono nondegenerateTriangular_subset_finite
 
@@ -308,18 +308,16 @@ theorem sSup_finiteTriangularOptToARRatios_le_regular :
 theorem sSup_regularOptToARRatios_le_four : sSup regularOptToARRatios ≤ 4 := by
   refine csSup_le (finiteTriangularOptToARRatios_nonempty.mono finiteTriangular_subset_regular) ?_
   rintro r ⟨n, hne, ν, h0, hreg, hpos, rfl⟩
-  have hfin := anonymousReserveBenchmark_ne_top_of_isRegular
-    (fun i => (ν i : Measure ℝ)) h0 hreg
+  have hfin := (SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular
+    (fun i => (ν i : Measure ℝ)) h0 hreg).ne
   have hARpos : 0 < (anonymousReserveBenchmark (fun i => (ν i : Measure ℝ))).toReal :=
     ENNReal.toReal_pos hpos.ne' hfin
   rw [div_le_iff₀ hARpos]
   exact optimalSupportRevenue_le_four_mul_ar (fun i => (ν i : Measure ℝ)) h0 hreg
 
-/-- **The triangular extremality question as a `Prop`**, after Jin, Lu, Tang and Xiao
-(arXiv:1804.00480v2, §5, Remark 4): the supremum of `OPT / AR` over the finite triangular class
-equals that over the regular class. The regular class admits unbounded regular laws such as
-`TRI(∞)`; the finite triangular class does not contain `TRI(∞)`. Only equality of suprema is
-asked, not attainment by one market. It is neither proved nor assumed in this library. -/
+/-- **The triangular extremality question as a `Prop`**: the supremum of `OPT / AR` over the
+finite triangular class `finiteTriangularOptToARRatios` equals that over the regular class
+`regularOptToARRatios`. -/
 def TriangularARExtremalityConjecture : Prop :=
   sSup finiteTriangularOptToARRatios = sSup regularOptToARRatios
 
