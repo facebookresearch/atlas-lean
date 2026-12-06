@@ -31,7 +31,7 @@ This global convergence theorem combines monotonicity of the optimal capital pol
 
 Decomposing this global turnpike result into self-contained steps requires:
 
-- **Invariant phase-plane regions:** partitioning $(0, \infty)^2$ by the steady-capital locus $c = f(k) - \delta k$ and the line $k = k^*$, proving forward invariance of the explosive northeast and southwest quadrants.
+- **Invariant phase-plane regions:** partitioning $(0, \infty)^2$ by the steady-capital locus $c = f(k) - \delta k$ and the line $k = k^*$, proving forward invariance of the explosive northwest and southeast regions.
 - **Monotone policy convergence:** proving that the optimal capital policy $k_{t+1} = g(k_t)$ is continuous and strictly increasing on $(0, \infty)$ with unique positive fixed point $k^*$, giving monotonic convergence $k_t \to k^*$ from every $k_0 > 0$.
 - **Transversality failure on sub-saddle paths:** proving that any path converging to the maximum sustainable capital stock $\bar{k}$ where $f(\bar{k}) = \delta \bar{k}$ violates $\lim_{t \to \infty} \beta^t u'(c_t) k_{t+1} = 0$.
 
