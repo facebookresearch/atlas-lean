@@ -22665,6 +22665,7 @@
   "WantedExt/Analysis/LittlewoodPolynomialSmallValueErdosProblem525Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Zeros of random sign polynomials"},
   "WantedExt/Analysis/LongCTwoNotBiholomorphicAMR119Problem0014Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
   "WantedExt/Analysis/MandelbarWanted": {"to": "Dynamics/complex-dynamics", "title": "Tricorn"},
+  "WantedExt/Analysis/MatrixPowersWanted": {"to": "Analysis/numerical-analysis", "title": "Stationary iterative methods"},
   "WantedExt/Analysis/MaximumTermRatioLimitErdosProblem227Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Wiman–Valiron theory"},
   "WantedExt/Analysis/MaxwellEquilibriumBoundAMR36Problem0036Wanted": {"to": "Analysis/potential-theory", "title": "Equilibrium points of Newtonian potentials"},
   "WantedExt/Analysis/MilinLogarithmicCoefficientsAMR22Problem6042Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
