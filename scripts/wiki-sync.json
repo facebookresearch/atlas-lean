@@ -50475,6 +50475,8 @@
 "DirectedConfiguration.measurable_holdingTail": "1f79729ab9ed8f26",
 "DirectedConfiguration.meeting_coalescence_consensus": "cad839b045c996b2",
 "DirectedConfiguration.move": "ea69c0ebf0b9e093",
+"DirectionalWidthCoreset.coresetPredicate": "f5bb26e877342c4e",
+"DirectionalWidthCoreset.directionalWidth": "6c66acce3967cef3",
 "DirichletCharacter.PrimitiveInducer": "29a8c6fac96bbb8d",
 "DirichletCharacter.PrimitiveInducer.equivUnitHom": "6a38ea780267ce3a",
 "DirichletCharacter.PrimitiveInducer.equivUnitHom_apply": "2947c4e2df80cc6b",
