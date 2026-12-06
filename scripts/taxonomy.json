@@ -22904,6 +22904,7 @@
   "WantedExt/Biology/StatisticalGenetics/CohenKappaWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/ConditionalLogisticMatchedSetsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/GchromVARWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
+  "WantedExt/Biology/StatisticalGenetics/GenotypeDependentTraitVarianceWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/StatisticalGenetics/GoodTuringWanted": {"to": "Probability/statistical-estimation", "title": "Capture–recapture and species richness"},
   "WantedExt/Biology/StatisticalGenetics/HaploidDosageEmissionWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Lander–Green multipoint pedigree likelihood"},
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
