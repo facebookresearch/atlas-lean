@@ -8,7 +8,9 @@ $$
 
 It is complete if $P = \emptyset$. For $\alpha \in (0, 1]$ it is $\alpha$-EFX if $v_i(X_i) \ge \alpha\, v_i(X_j \setminus \{g\})$ for all such $i, j, g$. Agent $i$ envies the pool if $v_i(P) > v_i(X_i)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Envy-freeness up to any good](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-efx.md)
 
