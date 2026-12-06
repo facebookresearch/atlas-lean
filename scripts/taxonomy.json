@@ -22866,6 +22866,7 @@
   "WantedExt/Biology/ComputationalBiology/GreedyReversalWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Greedy sorting by reversals"},
   "WantedExt/Biology/ComputationalBiology/HannenhalliPevznerWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Signed reversal distance"},
   "WantedExt/Biology/ComputationalBiology/KFlowDecompositionWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
+  "WantedExt/Biology/ComputationalBiology/SharedSplitsWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/TranspositionWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Sorting by transpositions"},
   "WantedExt/Biology/ComputationalBiology/TreeDietWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Tree-diet treewidth reduction"},
   "WantedExt/Biology/ComputationalBiology/WeightedDCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Weighted double-cut-and-join distance"},
