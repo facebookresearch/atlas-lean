@@ -6,13 +6,15 @@ Fix one tumour sample and a mutational motif, for example the APOBEC target $\ma
 - $\mathrm{Mut}_{C}$ the number of all $\mathrm{C}\to\mathrm{T}$ or $\mathrm{C}\to\mathrm{G}$ mutations,
 - $\mathrm{Con}_{TCA}$ and $\mathrm{Con}_{C}$ the numbers of $\mathrm{TCA}$ motifs and of cytosines (both strands) in the 41-mers centred on the mutations of the sample,
 
-with $\mathrm{Mut}_{TCA} > 0$ and $\mathrm{Con}_{TCA}, \mathrm{Mut}_C > 0$. The **enrichment** of mutations at the motif is
+with $\mathrm{Mut}_{TCA}, \mathrm{Mut}_C, \mathrm{Con}_{TCA}, \mathrm{Con}_C > 0$. The **enrichment** of mutations at the motif is
 
 $$E_{TCA} = \frac{\mathrm{Mut}_{TCA}/\mathrm{Con}_{TCA}}{\mathrm{Mut}_{C}/\mathrm{Con}_{C}} = \frac{\mathrm{Mut}_{TCA}\, \mathrm{Con}_{C}}{\mathrm{Mut}_{C}\, \mathrm{Con}_{TCA}},$$
 
 and the **minimal number of motif mutations attributable to the motif-specific process** is
 
 $$\mathrm{Min}_{TCA} = \mathrm{Mut}_{TCA} \cdot \frac{E_{TCA} - 1}{E_{TCA}}.$$
+
+## Remarks
 
 **Proposition.** $\mathrm{Min}_{TCA} = \mathrm{Mut}_{TCA} - \mathrm{Mut}_C \,\dfrac{\mathrm{Con}_{TCA}}{\mathrm{Con}_C}$, the excess of observed motif mutations over the count expected if cytosine mutations fell on motifs in proportion to motif abundance. Hence $\mathrm{Min}_{TCA} > 0$ iff $E_{TCA} > 1$, and $\mathrm{Min}_{TCA} \le \mathrm{Mut}_{TCA}$.
 
@@ -25,3 +27,4 @@ Since $1/E_{TCA} = \mathrm{Mut}_C\,\mathrm{Con}_{TCA}/(\mathrm{Mut}_{TCA}\,\math
 ## Sources
 
 - K. Chan, S. A. Roberts, L. J. Klimczak et al., "An APOBEC3A hypermutation signature is distinguishable from the signature of background mutagenesis by APOBEC3B in human cancers", Nature Genetics 47 (2015), 1067–1072, Online Methods (enrichment, minimal estimate, Y/RTCA and NTCA analyses), <https://doi.org/10.1038/ng.3378>, PMCID: PMC4594173.
+- S. A. Roberts, M. S. Lawrence, L. J. Klimczak et al., "An APOBEC cytidine deaminase mutagenesis pattern is widespread in human cancers", Nature Genetics 45 (2013), 970–976, On-Line Methods, "Detecting an APOBEC mutation pattern" (the enrichment, for the motif $\mathrm{T\underline{C}W}$), <https://doi.org/10.1038/ng.2702>.

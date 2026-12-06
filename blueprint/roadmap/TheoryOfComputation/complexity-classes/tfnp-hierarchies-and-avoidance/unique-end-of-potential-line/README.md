@@ -1,6 +1,8 @@
 # Unique End of Potential Line
 
-- [END-OF-METERED-LINE: an END-OF-LINE instance with an odometer circuit whose miscounts are solutions](end-of-metered-line.md)
+- [END-OF-METERED-LINE instances](instance.md)
+- [END-OF-METERED-LINE: an END-OF-THE-LINE instance with a meter whose miscounts are solutions](end-of-metered-line.md)
+- [END-OF-METERED-LINE is total](exists-is-solution.md)
 - [Hubáček–Yogev: END-OF-METERED-LINE lies in CLS via a staircase embedding into continuous local search](end-of-metered-line-in-cls.md)
 - [END-OF-METERED-LINE and END-OF-POTENTIAL-LINE are polynomial-time equivalent, so EOPL is contained in CLS](end-of-metered-line-equivalent-to-eopl.md)
 - [Hubáček–Yogev: exponential randomized query lower bound and obfuscation-based hardness for continuous local search](continuous-local-search-query-and-crypto-lower-bounds.md)

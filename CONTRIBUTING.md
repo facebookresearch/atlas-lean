@@ -37,14 +37,22 @@ to help:
   (to bring in from Tau Ceti).
 - **Improve the tools and the agent skills.** Pull requests to `scripts/`, the
   workflows, [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`
-  follow the steps below. A maintainer approves a change to `.github/`,
-  `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/` before it is queued:
-  these files steer CI, the automated reviews and the agents that work here.
+  follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
+  change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
+  `REVIEWING.md`, `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`: these
+  files steer CI, the automated reviews and the agents that work here.
+  Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
+  Human-facing skills, which people install with AutoformBot and call by name,
+  such as `/autoform:setup`, go in
+  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
+  skills they call.
 - **Build on the data.** The site publishes
   [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
   [`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
   the ready tasks, and every node of the dependency explorer with its status
-  and its relations. Both are public; their formats can still change.
+  and its relations. Both are public; their formats can still change. The
+  explorer's scope and chapter files, which the index's `data_url` values
+  name, are gzipped (`.json.gz`).
 
 ## Picking a task
 
@@ -58,30 +66,83 @@ each `main` build writes with `autoform work list --json`, together with the
 commit it was computed from. You don't need to build the repository to pick
 one, and people and agents follow the same steps:
 
-1. Take a task from `tasks.json`. `python3 scripts/next_task.py` prints the
-   next ones, with a GitHub token in `GH_TOKEN`; `--json` prints them for
-   agents. It prints the statements to write first, then the tasks by
-   [priority](#which-areas-come-first).
+1. With no specific task or kind of work assigned, run
+   `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
+   `--json` prints the suggestions for agents in **`next`**. No flag is needed
+   for graph work. All `-n` suggestions are alternatives for **one new task
+   of the allocated category**—claim one, not the whole menu.
 2. Skip a task that an open pull request names, by its article id (`af_…`) or
    its Lean declaration, in its title, body or branch. `next_task.py` skips
    those, including those an older pull request names, in its title, branch or
    code, by the end of a declaration's name that no other task shares, and the
    tasks of pull requests merged into `main` since `tasks.json` was computed.
-3. Open a draft pull request early, with the task's article id in its body, so
-   that others see the task is taken. Mark it ready for review when it is done,
-   or close it if you stop.
+   It also skips graph nodes named by their node id or page path, and those
+   whose exact `claim_target` a description gives on a `Nodes:` line.
+3. Open a draft pull request early with the returned **`claim_target`**:
+   an article id for formalization, a node id for graph work. Mark it ready
+   for review when it is done, or close it if you stop. Read a graph node's
+   page and annotation before claiming it; if your launch instructions also
+   ask for an `af_` id, include its annotation's id as well as the node id.
 
-Graph-building tasks are on the same list: `next_task.py --graph` also prints
-the next [nodes still to expand](docs/BLUEPRINT.md#nodes-still-to-expand),
+Graph-building tasks come from the [nodes still to expand](docs/BLUEPRINT.md#nodes-still-to-expand),
 which each `main` build publishes as
 [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
-with `tasks.json`'s commit, and skips those that a pull request names by their
-node id or page path. Take one the same way, with a draft pull request that
-names its node id. Read the page's `## Expansion` section first: a page
-imported from mathgraph may only need a missing link
+with `tasks.json`'s commit and date. Their rows in `next` have **`phase: graph`**
+and a node-id `claim_target`; they are not ready-to-formalize Autoform rows.
+Use the [graph skill](.agents/skills/atlas-graph-pr/SKILL.md), rather than
+filtering them out as non-Lean tasks. Read the page's `## Expansion` section
+first: an imported page may only need a missing link
 ([Pages imported from mathgraph](docs/BLUEPRINT.md#pages-imported-from-mathgraph)),
-and other nodes are expanded as
-[Expanding a node](docs/BLUEPRINT.md#expanding-a-node) says.
+and other nodes follow [Expanding a node](docs/BLUEPRINT.md#expanding-a-node).
+
+The picker targets 1/4 graph work across claiming PRs, not separately for
+one caller. It replays the claiming PRs created since the inventories' commit
+date, each PR once, in order of creation instant and then PR number, as a
+**bounded feedback balance**. The selected domains choose which PRs enter:
+those that take a selected task or node. A PR's category comes from the whole
+inventories: a PR that claims any expansion node anywhere in the graph counts
+as graph work, even with related formalization mentions or a node outside the
+selected domains. Bulk mentions in one PR are still one unit. Starting from
+0, each formalization PR adds 1 and each graph PR subtracts 3, and every
+update is clamped to [-45, 45]; the picker selects graph when the balance is
+at least 0, otherwise formalization. Older PRs still hold their tasks, but do not enter the balance.
+`allocation` reports the balance, its bound, the full counts since the cutoff
+(diagnostics only), the cutoff and the choice.
+
+Fresh sequential claims go graph, formalization, formalization,
+formalization. After a large all-formalization cohort, the clamp limits the
+catch-up: with immediate visibility and no other arrivals, at most 16 graph
+claims come first, and sequential claims then settle into the same rhythm
+without recurring bursts. That is not a maximum streak for one caller:
+formalization-only arrivals from others, simultaneous callers and claim
+visibility lag can still give a caller consecutive graph turns or a longer run.
+The same visible claims choose the same category for every `-n` and returned
+alternative. This is not an atomic reservation or completed-work ledger;
+simultaneous readers can overshoot and collide, and later feedback corrects
+only the observed mix. Few claims cannot realize exactly 1/4; refreshes and
+closed PRs change the replay. Existing work is not cancelled or relabeled.
+
+Valid empty selected pools permit a reported fallback; an invalid empty input
+task list is still refused. Missing, malformed or mismatched graph data stops
+the picker. Publication checks that both pools are disjoint and requires the
+graph list, so failure retains the previous consistent pair.
+
+`--domain Biology` (or a field, `--domain Biology/population-genetics`, repeated
+for several) selects node ids equal to that domain or below it after a slash,
+without regard to case. `--type statement`, `proof`, `formalization` or `graph`
+is for specifically assigned work; `formalization` gives the old statements
+and proofs pool. Do not choose a type merely to evade the default allocation.
+`--type all` and the legacy spelling `--graph` use the same allocation
+as the default. **This changes `--graph`'s old behaviour:** it no longer
+returns N formalization tasks plus N graph nodes. Use `--type graph` when you
+are specifically assigned graph-only work. Matching uses the complete
+inventories before filtering, so short-name ambiguity and taken tasks do not
+change with these options.
+`selection` and `graph.selection` report the selected pools' counts; global
+counts still describe each full pool. Graph suggestions also remain in
+`graph.next` for compatibility, but it is empty on an automatic formalization
+turn. With another `--repo`, the default stays formalization-only; Atlas's
+graph must not be matched against that repository's PRs.
 
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
@@ -106,9 +167,11 @@ a field (`NumberTheory/zeta-l-functions`) of `scripts/taxonomy.json`, named as
 its folder under `blueprint/roadmap/`, which starts the node ids of the tasks
 under it; a field's weight overrides its subject's, and `default` gives the
 others theirs.
+The allocation chooses the work category first. Within formalization,
 `next_task.py` lists the statements to write first, then the proofs; within
-each, the free tasks of higher weight come first, and those of equal weight in
-`tasks.json`'s order. `--priorities` reads another file, or a URL.
+each phase, free tasks of higher weight come first, with ties in
+`tasks.json`'s order. Graph tasks use the same weights, with ties in
+`graph-tasks.json`'s order. `--priorities` reads another file or URL.
 Tools that pick tasks their own way can call its `load_priorities` and
 `priority`. The weights change by pull request, like the code.
 
@@ -129,8 +192,10 @@ piece of work before you start it, so that others can steer around it:
 
 - **Open a draft pull request** when you start, as
   [Picking a task](#picking-a-task) says. Its title names the topic, and its
-  description names each ready task it takes by article id, on a line
-  `Tasks: af_…`. When the work takes on an issue, such as a source-review
+  description names each ready formalization task on a `Tasks: af_…` line,
+  and each graph task by its node-id `claim_target` on a `Nodes: …` line.
+  Include the graph node's annotation id as well when your launch instructions
+  require an article-id claim. When the work takes on an issue, such as a source-review
   issue, a page problem or a target, also comment on the issue that you are
   working on it, with a link to the draft. The draft claims its tasks until it
   is closed: mark it ready for review when it is done, or close it if you stop
@@ -201,9 +266,9 @@ a fresh `main`, one at a time, every one or two hours: a maintainer,
 or an agent a maintainer runs, makes it, and someone else reviews it. When no
 batch has merged for several hours, any maintainer may make one. So `main`'s
 graph trails its Lean by about one batch, plus the batch's review and queue
-time; the site, built from `main` once a day, can trail `main` by up to a day
-more. Pull requests opened before this rule may land with the graph files they
-carry.
+time. The site builds from `main` every six hours, so a merge can wait about
+six hours for the next scheduled run, plus build and publication time. Pull
+requests opened before this rule may land with the graph files they carry.
 
 Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
 25 November 17:04 UTC,
@@ -254,7 +319,10 @@ under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
   Write it as a plain line of the description, as the `Graph:` line is: the
   batch reads only the lines that GitHub shows as plain text, none in a code
   block, a list, a quotation or a comment. A topic is one line of at most 160
-  characters with none of ``<>[]{}|`\@#`` and no address (`://`). Give a line
+  characters with none of ``<>[]{}|`\@#`` and no address (`://`). Its folder is
+  its title's slug cut at 48 characters, unless a placement of that topic in
+  `scripts/taxonomy.json` names a folder that exists right in the field with
+  `"folder"`, as an editor's graph pull request may for a longer title. Give a line
   to each new module that takes no placed module's declarations when you know
   its field, and always to a module in a folder that is no subject, one that
   neither the taxonomy nor `generate_wiki.LIBRARIES` maps to one: it gets no
@@ -469,17 +537,18 @@ whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).
-Neither needs an issue, or a code owner's approval unless GitHub requires one;
-Codex still reviews them, and a batch's reviewer runs `verify` on its exact
-head from an up-to-date checkout of `main`, never from the batch's own branch.
+Neither needs an issue, but both need a code owner's approval, as every change
+to a code-owned path does; Codex still reviews them, and a batch's reviewer
+runs `verify` on its exact head from an up-to-date checkout of `main`, never
+from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
-reports, it needs no issue for them, and they need no code owner's approval
-unless GitHub requires one; Codex still reviews them. Any other code-owned file
-the pull request changes, the sync's own code included, still needs a code
-owner's approval. Any other wiki change, a new place in `scripts/taxonomy.json`
-included, makes it a graph PR in full.
+reports, it needs no issue for them, but they need a code owner's approval, as
+every change to a code-owned path does; Codex still reviews them. Any other
+code-owned file the pull request changes, the sync's own code included, still
+needs a code owner's approval. Any other wiki change, a new place in
+`scripts/taxonomy.json` included, makes it a graph PR in full.
 
 - **Keep it under 3,000 changed files and name its issue** (`Closes #…` or
   `Part of #…`); a pull request whose only wiki changes are the sync's, as
@@ -488,14 +557,14 @@ included, makes it a graph PR in full.
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
-- **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
-  the sync writes, as above, **and Codex reviews it:**
-  automatically for the repository's owners, members and collaborators and for
-  forks on `codex.yml`'s trusted list; on any other fork PR a maintainer
-  comments `@codex` for an advisory review. While Codex's review is not
-  required, [How PRs merge](#how-prs-merge) says what stands in. Agents produce
-  graph changes faster than people can check them, and a poor expansion spreads
-  into every task below it.
+- **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
+  new push dismisses earlier approvals), **and Codex reviews it:**
+  a maintainer comments `@codex` in the PR conversation to request it
+  (automatic reviews are disabled while the review budget is out); on a fork
+  PR outside `codex.yml`'s trusted list the review stays advisory. While
+  Codex's review is not required, [How PRs merge](#how-prs-merge) says what
+  stands in. Agents produce graph changes faster than people can check them,
+  and a poor expansion spreads into every task below it.
 
 ## How PRs merge
 
@@ -506,6 +575,12 @@ queued ahead of it, and adds it to `main` as a merge commit only if the required
 checks pass on that combined tree (**Only merge non-failing pull requests**), so
 each commit the queue adds to `main`'s first-parent history has passed them on
 its own tree.
+
+Once the repository's **Allow auto-merge** setting is on, the Auto-merge
+workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
+into `main` that is not a draft, so that it joins the queue as soon as it has
+its approvals and its required checks pass. A PR that must not merge yet
+carries a change request or stays a draft.
 
 To queue a standalone PR, use one of:
 
@@ -631,7 +706,10 @@ group before it merges:
   the base has its row is `check the cards`'s.
 - `source-diagnostics` (Source diagnostics).
 - `guard` (Bump guard): the Lean and Mathlib pin check. On a merge group it
-  checks a pin change again against the queue's base.
+  checks a pin change again against the queue's base. It also checks that the
+  author of the PR, and on a merge group of every PR in it, has signed the CLA:
+  the CLA app's `CLA Signed` label, or a successful `Meta CLA Check` of that
+  app on the head merged.
 
 The three workflows that report these five checks are configured for
 `pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
@@ -648,7 +726,7 @@ the move ledger's fragments in `scripts/card-moves.d/`,
 and `.github/`, and `.agents/` and `.claude/`), and a skipped required check
 counts as passed. On a PR whose every changed path is graph data, documentation,
 a Lean file of the nine libraries or under `provenance/`, `repository integrity`
-skips the nine tool test suites of `scripts/test_scripts.sh`, whose tests read
+skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
 only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
 pushes to `main` always run every required check, and all of its tests.
 
@@ -663,7 +741,7 @@ link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
 with its own Lean
 ([Maintaining articles](docs/BLUEPRINT.md#maintaining-articles)).
 Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
-Pages builds `main` once a day. On a PR, its first job reads the whole diff and
+Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
 lets the build run only when the PR changes the wiki (`blueprint/`), the import
 map, the card move ledger, the tooling that builds and checks the site, the
 toolchain pins, a path where the build writes or fetches its outputs, Git
@@ -691,6 +769,9 @@ In order to accept your pull request, we need you to submit a CLA. You only need
 to do this once to work on any of Meta's open source projects.
 
 Complete your CLA here: <https://code.facebook.com/cla>
+
+The required check `guard` fails until the CLA app has marked your pull request
+as signed; its label then runs the check again.
 
 ## Issues
 We use GitHub issues to track public bugs and the work listed under

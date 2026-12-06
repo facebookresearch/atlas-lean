@@ -876,12 +876,27 @@ private noncomputable def crkPhiFun (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partiti
       rw [crk_phi_sum _ _ hlen]
       exact crk_omega_add_sum π)
 
+/-- For `π` satisfying `highPartsCond k π` with `1 ≤ k`, the partition `crkPhiFun k L hk π hπ`
+has `phiPivot ω l` ones and non-one parts `phiList ω l`, where `ω` is the number of ones of
+`π` and `l = nonOneParts π`. -/
+private theorem crkPhiFun_decode (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition L)
+    (hπ : highPartsCond k π) :
+    Multiset.count 1 (crkPhiFun k L hk π hπ).parts
+      = phiPivot (Multiset.count 1 π.parts) (nonOneParts π) ∧
+    nonOneParts (crkPhiFun k L hk π hπ)
+      = phiList (Multiset.count 1 π.parts) (nonOneParts π) := by
+  obtain ⟨hlen, -⟩ := crk_phi_index k L hk π hπ
+  exact crk_decode (phiList (Multiset.count 1 π.parts) (nonOneParts π))
+    (crk_phi_sorted _ _ (crk_nonOne_sorted π) hlen)
+    (crk_phi_ge_two _ _ (crk_nonOne_ge_two π))
+    (phiPivot (Multiset.count 1 π.parts) (nonOneParts π)) _
+    (crkMkPartition_parts _ _ _ _ _)
+
 private theorem crkPhiFun_mem (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition L)
     (hπ : highPartsCond k π) :
     partitionCrank (crkPhiFun k L hk π hπ) ≤ -(((k + 1 : ℕ) : ℕ) : ℤ) := by
   obtain ⟨hlen, hbig⟩ := crk_phi_index k L hk π hπ
   have hl_sorted := crk_nonOne_sorted π
-  have h2_sorted := crk_nonOne_ge_two π
   have hpiv : phiPivot (Multiset.count 1 π.parts) (nonOneParts π)
       = (nonOneParts π)[Multiset.count 1 π.parts]'hlen :=
     List.getD_eq_getElem _ _ hlen
@@ -889,17 +904,7 @@ private theorem crkPhiFun_mem (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition L)
       < (nonOneParts π)[Multiset.count 1 π.parts]'hlen := by
     rw [← hpiv]
     exact hbig
-  have hparts : (crkPhiFun k L hk π hπ).parts
-      = ((phiList (Multiset.count 1 π.parts) (nonOneParts π) : Multiset ℕ)
-        + Multiset.replicate
-          (phiPivot (Multiset.count 1 π.parts) (nonOneParts π)) 1) := by
-    unfold crkPhiFun
-    rw [crkMkPartition_parts]
-  have hdec := crk_decode (phiList (Multiset.count 1 π.parts) (nonOneParts π))
-    (crk_phi_sorted _ _ hl_sorted hlen) (crk_phi_ge_two _ _ h2_sorted)
-    (phiPivot (Multiset.count 1 π.parts) (nonOneParts π)) _ hparts
-  have hω := hdec.1
-  have hnon := hdec.2
+  obtain ⟨hω, hnon⟩ := crkPhiFun_decode k L hk π hπ
   have hpivbig := crk_phi_pivot_big k _ _ hlen hbig'
   have hωpos : 1 ≤ phiPivot (Multiset.count 1 π.parts) (nonOneParts π) := by
     omega
@@ -958,6 +963,22 @@ private noncomputable def crkPsiFun (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partiti
       have hωsum := crk_omega_add_sum ν
       omega)
 
+/-- For `ν` with crank at most `-(k + 1)` and `1 ≤ k`, the partition `crkPsiFun k L hk ν hν`
+has `psiCount c m` ones and non-one parts `psiList c m`, where `c` is the number of ones of
+`ν` and `m = nonOneParts ν`. -/
+private theorem crkPsiFun_decode (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
+    (hν : partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ)) :
+    Multiset.count 1 (crkPsiFun k L hk ν hν).parts
+      = psiCount (Multiset.count 1 ν.parts) (nonOneParts ν) ∧
+    nonOneParts (crkPsiFun k L hk ν hν)
+      = psiList (Multiset.count 1 ν.parts) (nonOneParts ν) := by
+  obtain ⟨-, hbig⟩ := crk_psi_index k L hk ν hν
+  exact crk_decode (psiList (Multiset.count 1 ν.parts) (nonOneParts ν))
+    (crk_psi_sorted _ _ (crk_nonOne_sorted ν))
+    (crk_psi_ge_two k _ _ hk (crk_nonOne_sorted ν) (crk_nonOne_ge_two ν) hbig)
+    (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)) _
+    (crkMkPartition_parts _ _ _ _ _)
+
 private theorem crkPsiFun_mem (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
     (hν : partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ)) :
     highPartsCond k (crkPsiFun k L hk ν hν) := by
@@ -965,18 +986,7 @@ private theorem crkPsiFun_mem (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
   have hl_sorted := crk_nonOne_sorted ν
   have hsorted' :=
     crk_psi_sorted (Multiset.count 1 ν.parts) (nonOneParts ν) hl_sorted
-  have hparts : (crkPsiFun k L hk ν hν).parts
-      = (((psiList (Multiset.count 1 ν.parts) (nonOneParts ν) : Multiset ℕ))
-        + Multiset.replicate
-          (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)) 1) := by
-    unfold crkPsiFun
-    rw [crkMkPartition_parts]
-  have hdec := crk_decode (psiList (Multiset.count 1 ν.parts) (nonOneParts ν))
-    hsorted'
-    (crk_psi_ge_two k _ _ hk hl_sorted (crk_nonOne_ge_two ν) hbig)
-    (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)) _ hparts
-  have hω := hdec.1
-  have hnon := hdec.2
+  obtain ⟨hω, hnon⟩ := crkPsiFun_decode k L hk ν hν
   have hlen_b : psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)
       < (psiList (Multiset.count 1 ν.parts) (nonOneParts ν)).length :=
     crk_psi_length (Multiset.count 1 ν.parts) (nonOneParts ν) hl_sorted
@@ -1034,26 +1044,10 @@ private theorem crk_fun_left_inv (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition 
       (crkPhiFun_mem k L hk π hπ) = π := by
   obtain ⟨hlen, -⟩ := crk_phi_index k L hk π hπ
   have hl_sorted := crk_nonOne_sorted π
-  have hpartsΦ : (crkPhiFun k L hk π hπ).parts
-      = ((phiList (Multiset.count 1 π.parts) (nonOneParts π) : Multiset ℕ)
-        + Multiset.replicate
-          (phiPivot (Multiset.count 1 π.parts) (nonOneParts π)) 1) := by
-    unfold crkPhiFun
-    rw [crkMkPartition_parts]
-  have hdecΦ := crk_decode (phiList (Multiset.count 1 π.parts) (nonOneParts π))
-    (crk_phi_sorted _ _ hl_sorted hlen) (crk_phi_ge_two _ _ (crk_nonOne_ge_two π))
-    (phiPivot (Multiset.count 1 π.parts) (nonOneParts π)) _ hpartsΦ
-  have hpartsΨ : (crkPsiFun k L hk (crkPhiFun k L hk π hπ)
-      (crkPhiFun_mem k L hk π hπ)).parts
-      = (((psiList (Multiset.count 1 (crkPhiFun k L hk π hπ).parts)
-          (nonOneParts (crkPhiFun k L hk π hπ)) : Multiset ℕ))
-        + Multiset.replicate
-          (psiCount (Multiset.count 1 (crkPhiFun k L hk π hπ).parts)
-            (nonOneParts (crkPhiFun k L hk π hπ))) 1) := by
-    unfold crkPsiFun
-    rw [crkMkPartition_parts]
+  obtain ⟨hω, hnon⟩ := crkPhiFun_decode k L hk π hπ
   apply Nat.Partition.ext
-  rw [hpartsΨ, hdecΦ.1, hdecΦ.2]
+  unfold crkPsiFun
+  rw [crkMkPartition_parts, hω, hnon]
   have hN9 := crk_psi_phi _ _ hl_sorted hlen
   rw [hN9.1, hN9.2]
   exact (crk_parts_eq_nonOne_add π).symm
@@ -1062,29 +1056,11 @@ private theorem crk_fun_right_inv (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition
     (hν : partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ)) :
     crkPhiFun k L hk (crkPsiFun k L hk ν hν)
       (crkPsiFun_mem k L hk ν hν) = ν := by
-  obtain ⟨-, hbig⟩ := crk_psi_index k L hk ν hν
   have hl_sorted := crk_nonOne_sorted ν
-  have hpartsΨ : (crkPsiFun k L hk ν hν).parts
-      = (((psiList (Multiset.count 1 ν.parts) (nonOneParts ν) : Multiset ℕ))
-        + Multiset.replicate
-          (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)) 1) := by
-    unfold crkPsiFun
-    rw [crkMkPartition_parts]
-  have hdecΨ := crk_decode (psiList (Multiset.count 1 ν.parts) (nonOneParts ν))
-    (crk_psi_sorted (Multiset.count 1 ν.parts) (nonOneParts ν) hl_sorted)
-    (crk_psi_ge_two k _ _ hk hl_sorted (crk_nonOne_ge_two ν) hbig)
-    (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν)) _ hpartsΨ
-  have hpartsΦ : (crkPhiFun k L hk (crkPsiFun k L hk ν hν)
-      (crkPsiFun_mem k L hk ν hν)).parts
-      = (((phiList (Multiset.count 1 (crkPsiFun k L hk ν hν).parts)
-          (nonOneParts (crkPsiFun k L hk ν hν)) : Multiset ℕ))
-        + Multiset.replicate
-          (phiPivot (Multiset.count 1 (crkPsiFun k L hk ν hν).parts)
-            (nonOneParts (crkPsiFun k L hk ν hν))) 1) := by
-    unfold crkPhiFun
-    rw [crkMkPartition_parts]
+  obtain ⟨hω, hnon⟩ := crkPsiFun_decode k L hk ν hν
   apply Nat.Partition.ext
-  rw [hpartsΦ, hdecΨ.1, hdecΨ.2]
+  unfold crkPhiFun
+  rw [crkMkPartition_parts, hω, hnon]
   have hN9 := crk_phi_psi (Multiset.count 1 ν.parts) (nonOneParts ν) hl_sorted
   have hpiv2 : phiPivot (psiCount (Multiset.count 1 ν.parts) (nonOneParts ν))
       (psiList (Multiset.count 1 ν.parts) (nonOneParts ν))
