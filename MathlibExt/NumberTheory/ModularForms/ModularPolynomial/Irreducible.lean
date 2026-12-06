@@ -694,6 +694,12 @@ end Engine
 
 section Dictionary
 
+/-- If `P.natDegree ≤ m`, then the `q ^ (-m)` coefficient of `evalAtJ P` is `P.coeff m`. -/
+private theorem coeff_evalAtJ_neg {P : Polynomial ℤ} {m : ℕ} (hm : P.natDegree ≤ m) :
+    (evalAtJ P).coeff (-(m : ℤ)) = (P.coeff m : ℚ) := by
+  rw [PhiGen.evalAtJ_eq_aeval_map, coeff_aeval_jq_neg _ (Polynomial.natDegree_map_le.trans hm),
+    Polynomial.coeff_map, eq_intCast]
+
 private theorem degree_lt_of_evalAtJ_coeff_eq_zero {P : Polynomial ℤ} {D : ℕ}
     (h : ∀ m : ℕ, D ≤ m → (evalAtJ P).coeff (-(m : ℤ)) = 0) :
     P.degree < (D : WithBot ℕ) := by
@@ -702,22 +708,14 @@ private theorem degree_lt_of_evalAtJ_coeff_eq_zero {P : Polynomial ℤ} {D : ℕ
   rw [← Polynomial.natDegree_lt_iff_degree_lt hP0]
   by_contra hle
   rw [not_lt] at hle
-  have hQdeg : (P.map (Int.castRingHom ℚ)).natDegree = P.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective Int.cast_injective P
-  have hcoeff := coeff_aeval_jq_neg (P.map (Int.castRingHom ℚ)) (m := P.natDegree) hQdeg.le
-  rw [← PhiGen.evalAtJ_eq_aeval_map, h P.natDegree hle, Polynomial.coeff_map,
-    eq_intCast] at hcoeff
-  have hlead : P.coeff P.natDegree = 0 := by exact_mod_cast hcoeff.symm
+  have hlead : P.coeff P.natDegree = 0 := by
+    exact_mod_cast (coeff_evalAtJ_neg le_rfl).symm.trans (h P.natDegree hle)
   exact hP0 (Polynomial.leadingCoeff_eq_zero.mp hlead)
 
 private theorem monic_of_evalAtJ_coeff_eq_one {P : Polynomial ℤ} {D : ℕ}
     (hle : P.natDegree ≤ D) (h1 : (evalAtJ P).coeff (-(D : ℤ)) = 1) :
     P.Monic ∧ P.natDegree = D := by
-  have hQdeg : (P.map (Int.castRingHom ℚ)).natDegree = P.natDegree :=
-    Polynomial.natDegree_map_eq_of_injective Int.cast_injective P
-  have hcoeff := coeff_aeval_jq_neg (P.map (Int.castRingHom ℚ)) (m := D) (hQdeg.le.trans hle)
-  rw [← PhiGen.evalAtJ_eq_aeval_map, h1, Polynomial.coeff_map, eq_intCast] at hcoeff
-  have hPD : P.coeff D = 1 := by exact_mod_cast hcoeff.symm
+  have hPD : P.coeff D = 1 := by exact_mod_cast (coeff_evalAtJ_neg hle).symm.trans h1
   have hge : D ≤ P.natDegree :=
     Polynomial.le_natDegree_of_ne_zero (by rw [hPD]; exact one_ne_zero)
   exact ⟨Polynomial.monic_of_natDegree_le_of_coeff_eq_one D hle hPD, le_antisymm hle hge⟩

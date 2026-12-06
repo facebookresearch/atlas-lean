@@ -106,17 +106,22 @@ private lemma countable_compactDyadics (H : NNReal) : (compactDyadics H).Countab
   change (Subtype.val ⁻¹' dyadicNNReal).Countable
   exact countable_dyadicNNReal.preimage Subtype.val_injective
 
+/-- Every point `t` of `[0, H]` is the limit in `[0, H]` of a sequence in `compactDyadics H`
+whose `n`-th term is the dyadic approximation `dyadicApprox n t`. -/
+private lemma exists_dyadicSeq (H : NNReal) (t : Set.Icc (0 : NNReal) H) :
+    ∃ ad : ℕ → compactDyadics H, (∀ n, (ad n).1.1 = dyadicApprox n t) ∧
+      Tendsto (fun n => (ad n : Set.Icc (0 : NNReal) H)) atTop (𝓝 t) := by
+  refine ⟨fun n => ⟨⟨dyadicApprox n t, zero_le, (dyadicApprox_le n t).trans t.property.2⟩,
+    dyadicApprox_mem n t⟩, fun n => rfl, ?_⟩
+  rw [tendsto_subtype_rng]
+  exact tendsto_dyadicApprox t
+
 private lemma dense_compactDyadics (H : NNReal) : Dense (compactDyadics H) := by
   rw [dense_iff_closure_eq]
   apply Set.eq_univ_of_forall
   intro t
-  let a : ℕ → Set.Icc (0 : NNReal) H := fun n =>
-    ⟨dyadicApprox n t, by
-      exact ⟨by positivity, (dyadicApprox_le n t).trans t.property.2⟩⟩
-  apply mem_closure_of_tendsto (f := a) (b := atTop)
-  · rw [tendsto_subtype_rng]
-    exact tendsto_dyadicApprox t
-  · exact Eventually.of_forall fun n => dyadicApprox_mem n t
+  obtain ⟨ad, -, had⟩ := exists_dyadicSeq H t
+  exact mem_closure_of_tendsto had (Eventually.of_forall fun n => (ad n).2)
 
 private noncomputable def pathLimit {Ω : Type*} (X : NNReal → Ω → ℝ) : NNReal → Ω → ℝ :=
   fun t ω => atTop.limUnder fun n => X (dyadicApprox n t) ω
@@ -317,31 +322,31 @@ private lemma continuous_pathLimit_compact {Ω : Type*} {X : NNReal → Ω → �
   have hE : Continuous E := (D.uniformContinuous_extend hf).continuous
   have hpoint : ∀ t : Set.Icc (0 : NNReal) H, pathLimit X t ω = E t := by
     intro t
-    let a : ℕ → Set.Icc (0 : NNReal) H := fun n =>
-      ⟨dyadicApprox n t, by
-        exact ⟨by positivity, (dyadicApprox_le n t).trans t.property.2⟩⟩
-    let ad : ℕ → compactDyadics H := fun n => ⟨a n, dyadicApprox_mem n t⟩
-    have ha : Tendsto a atTop (𝓝 t) := by
-      rw [tendsto_subtype_rng]
-      exact tendsto_dyadicApprox t
+    obtain ⟨ad, hadv, had⟩ := exists_dyadicSeq H t
     have hseq : Tendsto (fun n => X (dyadicApprox n t) ω) atTop (𝓝 (E t)) := by
-      convert hE.continuousAt.tendsto.comp ha using 1
+      convert hE.continuousAt.tendsto.comp had using 1
       funext n
       have heq := D.extend_eq hf.continuous (ad n)
-      simpa [E, f, a, ad] using heq.symm
+      simpa [E, f, hadv] using heq.symm
     exact hseq.limUnder_eq
   rw [show (fun t : Set.Icc (0 : NNReal) H => pathLimit X t ω) = E from funext hpoint]
   exact hE
+
+/-- If `ω` lies in `goodSet X γ`, then every time `t` lies below some power `2 ^ N` such that
+`ω` lies in the Hölder event `holderEvent X γ N C` for some positive integer constant `C`. -/
+private lemma exists_holderEvent_of_mem_goodSet {Ω : Type*} {X : NNReal → Ω → ℝ}
+    {γ : NNReal} {ω : Ω} (hω : ω ∈ goodSet X γ) (t : NNReal) :
+    ∃ N : ℕ, ∃ C : PositiveNat, t < (2 : NNReal) ^ N ∧ ω ∈ holderEvent X γ N C := by
+  obtain ⟨N, htN⟩ := pow_unbounded_of_one_lt t (by norm_num : (1 : NNReal) < 2)
+  obtain ⟨C, hC⟩ := Set.mem_iUnion.mp (Set.mem_iInter.mp hω N)
+  exact ⟨N, C, htN, hC⟩
 
 private lemma continuous_pathLimit_of_mem_goodSet {Ω : Type*}
     {X : NNReal → Ω → ℝ} {γ : NNReal} (hγ : 0 < γ) {ω : Ω}
     (hω : ω ∈ goodSet X γ) : Continuous (fun t => pathLimit X t ω) := by
   rw [continuous_iff_continuousAt]
   intro t
-  obtain ⟨N, htN⟩ := pow_unbounded_of_one_lt t (by norm_num : (1 : NNReal) < 2)
-  have hN : ω ∈ ⋃ C : PositiveNat, holderEvent X γ N C :=
-    Set.mem_iInter.mp hω N
-  obtain ⟨C, hC⟩ := Set.mem_iUnion.mp hN
+  obtain ⟨N, C, htN, hC⟩ := exists_holderEvent_of_mem_goodSet hω t
   have hrestricted := continuous_pathLimit_compact hγ hC
   have hon : ContinuousOn (fun u => pathLimit X u ω)
       (Set.Icc (0 : NNReal) ((2 : NNReal) ^ N)) := by
@@ -362,27 +367,14 @@ private lemma tendsto_dyadicValues_of_mem_goodSet {Ω : Type*}
     {X : NNReal → Ω → ℝ} {γ : NNReal} (hγ : 0 < γ) {ω : Ω}
     (hω : ω ∈ goodSet X γ) (t : NNReal) :
     Tendsto (fun n => X (dyadicApprox n t) ω) atTop (𝓝 (pathLimit X t ω)) := by
-  obtain ⟨N, htN⟩ := pow_unbounded_of_one_lt t (by norm_num : (1 : NNReal) < 2)
-  let H : NNReal := (2 : NNReal) ^ N
-  have hN : ω ∈ ⋃ C : PositiveNat, holderEvent X γ N C :=
-    Set.mem_iInter.mp hω N
-  obtain ⟨C, hC⟩ := Set.mem_iUnion.mp hN
-  let a : ℕ → Set.Icc (0 : NNReal) H := fun n =>
-    ⟨dyadicApprox n t, by exact ⟨by positivity, (dyadicApprox_le n t).trans htN.le⟩⟩
-  let ad : ℕ → compactDyadics H := fun n => ⟨a n, dyadicApprox_mem n t⟩
-  have ha : Tendsto a atTop (𝓝 ⟨t, ⟨by positivity, htN.le⟩⟩) := by
-    rw [tendsto_subtype_rng]
-    exact tendsto_dyadicApprox t
-  have had : CauchySeq ad := by
-    have hac : CauchySeq a := ha.cauchySeq
-    rw [Metric.cauchySeq_iff] at hac ⊢
-    intro ε hε
-    obtain ⟨K, hK⟩ := hac ε hε
-    refine ⟨K, fun m hm n hn => ?_⟩
-    simpa only [ad, a, Subtype.dist_eq] using hK m hm n hn
-  have hout := (hC.uniformContinuous hγ).comp_cauchySeq had
+  obtain ⟨N, C, htN, hC⟩ := exists_holderEvent_of_mem_goodSet hω t
+  obtain ⟨ad, hadv, had⟩ := exists_dyadicSeq ((2 : NNReal) ^ N) ⟨t, zero_le, htN.le⟩
+  have hadc : CauchySeq ad :=
+    isUniformEmbedding_subtype_val.isUniformInducing.cauchy_map_iff.mp
+      (by rw [Filter.map_map]; exact had.cauchySeq)
+  have hout := (hC.uniformContinuous hγ).comp_cauchySeq hadc
   have hout' : CauchySeq (fun n => X (dyadicApprox n t) ω) := by
-    simpa only [Function.comp_def, ad, a] using hout
+    simpa only [Function.comp_def, hadv] using hout
   exact hout'.tendsto_limUnder
 
 private lemma pathLimit_mem_closed {Ω : Type*} {X : NNReal → Ω → ℝ}
