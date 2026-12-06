@@ -24,13 +24,13 @@ A cumulant vanishes whenever its loci split into two mutually independent groups
 
 **Standardized LD of any order.** Holding $R_\delta$ fixed, let $\eta_A^{\max},\eta_A^{\min}$ be the attainable bounds of $\eta_A$. Set $\delta_A^{\max}=\eta_A^{\max}-R_\delta$ if $\delta_A\ge0$ and $\eta_A^{\min}-R_\delta$ if $\delta_A<0$, and $\delta'_A=\delta_A/\delta_A^{\max}$. For two loci this is Lewontin's $D'$; $|\delta'_A|=1$ means at least one haplotype on those loci is absent.
 
-## Depends on
-
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
-
 ## Expansion
 
 Haplotype frequencies and the moments $\eta_s$ ($s\subseteq A$) determine each other by inclusion–exclusion over $\{0,1\}^M$, and moments and cumulants determine each other by Möbius inversion on the partition lattice, so $\theta\leftrightarrow\delta$ is a bijection onto its image. Because $\delta_s$ involves $\eta_s$ linearly with coefficient one and otherwise only moments of proper subsets, the parameters can be fitted order by order.
+
+Statement prerequisites:
+
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
 
 ## Sources
 
