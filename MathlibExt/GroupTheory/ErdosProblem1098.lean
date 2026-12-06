@@ -5,6 +5,17 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1098.lean` (Formal Conjectures):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+Adapted portions: the definition `nonCommutingGraph` and the statement of `erdos_1098`, as
+`uniformCliqueBound`.
+-/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -21,6 +32,11 @@ and bounds each finite clique by that index.
 Source: Erdos Problems #1098, https://www.erdosproblems.com/1098; formal-conjectures
 ErdosProblems/1098.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1098.lean.
+
+## References
+
+* B. H. Neumann, *A problem of Paul Erdös on groups*, J. Austral. Math. Soc. Ser. A 21
+  (1976), no. 4, 467–472, https://doi.org/10.1017/S1446788700019303
 -/
 
 @[expose] public section
@@ -256,6 +272,6 @@ public theorem uniformCliqueBound_holds : uniformCliqueBound := by
     have hcomm : Commute (x : G) ((x : G)⁻¹ * y) := Subgroup.mem_center_iff.mp hc x
     apply hs x.2 y.2 hne
     simpa using ((Commute.refl (x : G)).mul_right hcomm).eq
-  simpa [Subgroup.index] using Nat.card_le_card_of_injective _ hi
+  simpa [Subgroup.index_eq_card] using Nat.card_le_card_of_injective _ hi
 
 end MathlibExt.GroupTheory.ErdosProblem1098Wanted
