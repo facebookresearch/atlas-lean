@@ -25,7 +25,7 @@ The generator splits as $L=A+B$: $A$ collects the drift and loss terms (death an
 
 These are the branching computation (Section 2), the model definition, and the main theorem with its proof sketch (Section 3) of the source.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Galton–Watson extinction criterion](../../../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
 
