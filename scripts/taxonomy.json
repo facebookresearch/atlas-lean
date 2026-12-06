@@ -25140,6 +25140,7 @@
   "WantedExt/GroupTheory/ZassenhausConjectureKourovka17Problem67Wanted": {"to": "GroupTheory/group-rings", "title": "Zassenhaus conjectures"},
   "WantedExt/InformationTheory/BinaryReedMullerParametersWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/InformationTheory/ChannelSimulationBoundsWanted": {"to": "InformationTheory/channel-simulation", "title": "One-shot channel simulation"},
+  "WantedExt/InformationTheory/ExpanderCodeDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Expander code distance"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/ListDecodingSingletonWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/RandomBinaryGeneratorDistanceWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Asymptotic bounds and linear code existence"},
