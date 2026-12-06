@@ -18,16 +18,19 @@ $$\lim_{N \to \infty} P\bigl(\tau_m > t/(Nr_{0,m})\bigr) = e^{-t}.$$
 
 ## Remarks
 
-This is Theorem 2 of Durrett, Schmidt and Schweinsberg, their (1.2) and (1.3). They explain condition 4,
-$1/r_{1,m} \ll N$, as the condition for the branching process approximation of the mutant families to hold, and
-as ensuring that a type $m$ individual appears before any type $1$ mutation fixes, which for $m = 2$ Iwasa, Michor
-and Nowak called stochastic tunneling; condition 1 makes the waiting time exponential, since otherwise the time
-between the type $1$ mutation that will have a type $m$ descendant and the birth of that descendant is not
-negligible; conditions 2 and 3 are technical, and when all $u_j$ equal $\mu$, condition 2 holds trivially,
-$r_{1,m} = \mu^{1 - 2^{-(m-1)}}$, and conditions 1 and 4 become $N^{-1/(1 - 2^{-(m-1)})} \ll \mu \ll N^{-1}$, which
-imply condition 3 (Section 1). Their Theorem 3 treats the borderline case
-$(Nr_{1,m})^2 \to \gamma > 0$, in which $u_1\tau_m$ converges to an exponential law with a rate $\alpha > 1$, and
-Schweinsberg's Theorem 2, part 3, is the case of equal rates.
+This is Theorem 2 of Durrett, Schmidt and Schweinsberg, their (1.2) and (1.3), whose conditions (i)–(iv) are
+conditions 1–4 here. They write: "condition (iv) which says $1/r_{1,m} \ll N$ is needed for the branching process
+assumption to be valid, and condition (i) is needed for the waiting time to be exponential, because if (i) fails
+then the time between the type 1 mutation that will have a type $m$ descendant and the birth of the type $m$
+descendant cannot be neglected. If $u_j = \mu$ for all $j$, (ii) is trivial. In this case $r_{1,m} = \mu^{a(m)}$,
+where $a(m) = 1 - 2^{-(m-1)}$. Conditions (i) and (iv) become $N^{-1/a(m)} \ll \mu \ll N^{-1}$, and when condition
+(i) is satisfied, (iii) holds." They call conditions (ii) and (iii) "technicalities that allow us to prove the result
+without having to suppose that $u_j \equiv \mu$", and write: "Condition (iv) ensures that an individual of type $m$
+will appear before any type 1 mutation achieves fixation. In the case $m = 2$, Iwasa et al. [13] called this
+stochastic tunneling." (Section 1), their reference [13] being Iwasa, Michor and Nowak (2004). Their Theorem 3
+treats the borderline case $(Nr_{1,m})^2 \to \gamma > 0$, in which $u_1\tau_m$ converges to an exponential law with
+a rate $\alpha > 1$. Schweinsberg writes: "Part 3 of Theorem 2 is the special case of Theorem 2 of [10] in which
+$u_j = \mu$ for all $j$." (p. 1447), his reference [10] being Durrett, Schmidt and Schweinsberg.
 
 ## Proof sketch
 
@@ -40,16 +43,6 @@ mutations occur at rate about $Nu_1$, so those that will have a type $m$ descend
 $Nu_1r_{1,m} = Nr_{0,m}$; a Poisson approximation for the number of such mutations by time $t/(Nr_{0,m})$, from
 Theorem 1 of Arratia, Goldstein and Gordon (Lemma 5.1), with a second moment bound for two mutant families
 (Lemma 5.2) and condition 1 to make the delay before the type $m$ birth negligible, gives the exponential limit.
-
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- For $m = 2$, $r_{1,2} = u_2^{1/2}$ and $r_{0,2} = u_1u_2^{1/2}$, so the conclusion is the case $\lambda = 0$ of the
-  [stochastic tunneling limit for two mutations](stochastic-tunneling-limit-of-the-waiting-time-for-two-mutations.md),
-  which needs neither condition 2 nor condition 3 and only $u_2 \to 0$ beside conditions 1 and 4.
-- For $m = 3$, $r_{1,3} = u_2^{1/2}u_3^{1/4}$, and with $u_1 = u_2 = u_3 = \mu$ the time scale is
-  $1/(N\mu^{7/4})$ and the range is $N^{-4/3} \ll \mu \ll N^{-1}$.
 
 ## Depends on
 
@@ -68,4 +61,4 @@ The following are derived here, not stated in the sources.
   which differs from it only in pagination and typographic detail.
 - J. Schweinsberg, "The waiting time for $m$ mutations", *Electron. J. Probab.* 13 (2008), paper no. 52,
   1442–1478, <https://doi.org/10.1214/EJP.v13-540>, Section 2.1, Theorem 2, part 3, and the remark after it,
-  p. 1446 (the case of equal mutation rates).
+  pp. 1446–1447 (the case of equal mutation rates).
