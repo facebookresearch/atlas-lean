@@ -1,18 +1,16 @@
 # Normal measures extend the club filter
 
-Let $\kappa$ be a [measurable cardinal](../measurable-cardinal.md) and $U$ a [normal measure](normal-ultrafilter.md) on $\kappa$, that is, a normal, nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Then
-
-1. every [club set](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md) of $\kappa$ belongs to $U$; and
-2. $U$ is closed under diagonal intersections: if $X_i \in U$ for every $i < \kappa$, then $\triangle_{i < \kappa} X_i = \{\alpha < \kappa : \alpha \in X_i \text{ for all } i < \alpha\} \in U$.
-
-Consequently every set in $U$ is [stationary](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-stationary.md) in $\kappa$. Both parts follow from normality applied to a regressive function: for a club $C \notin U$ the function $i \mapsto \max(C \cap i)$, and for a diagonal intersection not in $U$ the function sending $j$ to the least $i < j$ with $j \notin X_i$.
+Let $\kappa$ be a measurable cardinal, identified with its initial ordinal, and let $U$ be a normal, nonprincipal, $\kappa$-complete ultrafilter on $\kappa$. Every closed unbounded subset of $\kappa$ belongs to $U$.
 
 ## Depends on
 
-- [Measurable cardinal](../measurable-cardinal.md)
-- [Normal ultrafilter](normal-ultrafilter.md)
-- [Club set](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md)
-- [Stationary set](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-stationary.md)
+- [Measurable cardinal](../measurable-cardinal.md).
+- [Normal ultrafilter](normal-ultrafilter.md).
+- [Club subset of an ordinal](../../infinitary-combinatorics/clubs-and-stationary-sets-in-well-orders/is-club.md).
+
+## Proof depends on
+
+- [Normal ultrafilter](normal-ultrafilter.md). Normality makes a regressive function constant on a measure-one subset. Bounded subsets of $\kappa$ are null for a nonprincipal $\kappa$-complete measure; this allows the argument to discard the initial segment below the first point of the club.
 
 ## Sources
 
