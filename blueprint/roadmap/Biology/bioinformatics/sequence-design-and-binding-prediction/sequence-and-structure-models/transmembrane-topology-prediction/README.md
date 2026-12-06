@@ -9,4 +9,5 @@ Probabilistic sequence models that label signal peptides, membrane-spanning heli
 - [Counter Step](counter-step.md)
 - [Chain Duration](chain-duration.md)
 - [Chain Duration Law](chain-duration-law.md)
+- [Expressiveness of segment-duration models](segment-duration-expressiveness.md)
 - [Segment duration distributions in hidden Markov models](segment-duration-distributions-in-hidden-markov-models.md)
