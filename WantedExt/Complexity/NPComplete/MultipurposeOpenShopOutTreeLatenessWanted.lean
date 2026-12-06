@@ -27,10 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeLatenessDefs
 
 @[expose] public section
 
@@ -60,7 +57,7 @@ defined like MPM flow-shop problems (each job has exactly `r` operations, the `j
 every job is processed by a machine of the same set `μ_j`, and the machine sets are different),
 but with no precedence constraints between the operations of a job. The data are those of
 `FMPM|outtree; p_ij = 1|L_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessWanted`), whose instance,
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessDefs`), whose instance,
 `Job`, `Stage`, `dueDate`, `bound` and well-formedness are reused unchanged: the number `m` of
 machines, the stage machine sets, the due dates (one per job, so the jobs are `Fin n`) and the
 bound as `(positive part, negative part)` pairs, and the pairs `(i, k)` with `i → k`; the machine
@@ -69,7 +66,7 @@ sets), there is at least one job (a maximum over no jobs is undefined), the pair
 partial order on the jobs, and every job has at most one immediate predecessor. That
 well-formedness does not ask for nonempty machine sets; with at least one job an empty set admits
 no schedule, so such instances are no-instances either way. The schedule predicate is
-`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanWanted`
+`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanDefs`
 (`OMPM|prec; p_ij = 1|C_max`): unit operations `(j, s)` with start times `σ j s` and machines
 `a j s ∈ μ_s`, operations of one job and operations on one machine at different times, and, for
 `i → k`, every operation of `k` starting no earlier than `C_i`; `C_j` is
@@ -96,23 +93,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some MPM open-shop schedule of the unit-time jobs obeys the precedence constraints and has
-maximum lateness at most `K`: `C_j - d_j ≤ K` for every job `j`. -/
-def MultipurposeOpenShopOutTreeLatenessFeasible
-    (i : MultipurposeFlowShopOutTreeLatenessInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMOpenShopPrecedenceSchedule i.1 i.2.1 i.2.2.2.1 σ a ∧
-      ∀ j, (completionTime (fun _ _ => 1) σ j : ℤ) - dueDate i j ≤ bound i
-
-open Classical in
-/-- `OMPM|outtree; p_ij = 1|L_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopOutTreeLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopOutTreeLatenessInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopOutTreeLatenessFeasible i)
-  | none => false
 
 /-- **`OMPM|outtree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
