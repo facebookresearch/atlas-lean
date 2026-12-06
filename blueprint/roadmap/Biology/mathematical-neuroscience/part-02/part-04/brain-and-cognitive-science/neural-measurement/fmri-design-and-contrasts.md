@@ -10,14 +10,6 @@ A contrast $c^{\mathsf T}\beta$ is identifiable from the mean signal precisely w
 
 Compare the [EEG or MEG lead field](eeg-meg-lead-field.md): there the unidentified direction changes the sources, whereas here it changes regression coefficients without changing the predicted voxel signal.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. R. Pernet, [“Misconceptions in the use of the General Linear Model applied to functional MRI”](https://doi.org/10.3389/fnins.2014.00001), *Frontiers in Neuroscience* 8 (2014), Introduction, Eqs. (1)–(4), and “Model parameterization, parameter estimates, and T-values,” Fig. 2. The example expresses the rank deficiency there as a null direction.
