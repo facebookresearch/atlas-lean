@@ -1,4 +1,4 @@
 # Squaring Search
 
-An unrestricted-circuit search relation with unique exponentially long answers.
-The input length specifies the number of squarings.
+An unrestricted-circuit search relation: on an input of length `n`, the unique answer is
+the encoding of the output of `squaringCircuit n` at input `2`.

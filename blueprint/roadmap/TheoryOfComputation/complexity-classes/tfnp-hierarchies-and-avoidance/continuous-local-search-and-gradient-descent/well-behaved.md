@@ -1,3 +1,4 @@
 # Well Behaved
 
-The integer path count is bounded by the floor of the base-two logarithm.
+On every directed path ending at an output, at most `⌊log₂ (bitSize c)⌋` gates are true
+multiplications.

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.TheoryOfComputation.SearchProblemsWanted
+public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Data.Nat.Size
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.List.Chain
@@ -126,7 +126,9 @@ local instance : BitstringEncoding Circuit :=
   encodingVia (fun c : Circuit => (c.inputs, (c.gates, c.outputs)))
     (fun p => some ⟨p.1, p.2.1, p.2.2⟩) (by intro c; rfl)
 
-/-- Indices of binary operands must precede their gate. -/
+/-- A circuit is valid when every input gate names an existing input (`j < inputs`), the
+operand indices of every binary gate precede the gate, and every output names an existing
+gate. -/
 def Circuit.Valid (c : Circuit) : Prop :=
   (∀ i : ℕ, ∀ g : Gate, c.gates[i]? = some g →
     match g with
@@ -157,7 +159,8 @@ def Circuit.trueMultiplication (c : Circuit) (i : ℕ) : Bool :=
 def Circuit.OutputPath (c : Circuit) (p : List ℕ) : Prop :=
   p.IsChain c.edge ∧ ∃ i ∈ c.outputs, p.getLast? = some i
 
-/-- The integer path count is bounded by the floor of the base-two logarithm. -/
+/-- On every directed path ending at an output, at most `⌊log₂ (bitSize c)⌋` gates are true
+multiplications. -/
 def Circuit.WellBehaved (c : Circuit) : Prop :=
   ∀ p : List ℕ, c.OutputPath p →
     (p.filter c.trueMultiplication).length ≤ Nat.log 2 c.bitSize
@@ -175,8 +178,7 @@ def Gate.evaluate {F : Type} [Field F] [LinearOrder F]
   | .constant q => (q : F)
   | .binary op i j => op.evaluate (values.getD i 0) (values.getD j 0)
 
-/-- All gate values, including dead gates; invalid references have default zero.
-The defaults never apply to valid circuits with correctly sized inputs. -/
+/-- All gate values, including dead gates; invalid references have default zero. -/
 def Circuit.values {F : Type} [Field F] [LinearOrder F]
     (c : Circuit) (x : List F) : List F :=
   c.gates.foldl (fun values g => values ++ [g.evaluate x values]) []
@@ -208,8 +210,8 @@ def Overflow (c : Circuit) (k : UnaryBound) (x : List ℚ) : Prop :=
 def squaringCircuit (n : ℕ) : Circuit :=
   ⟨1, .input 0 :: (List.range n).map (fun i => .binary .mul i i), [n]⟩
 
-/-- An unrestricted-circuit search relation with unique exponentially long answers.
-The input length specifies the number of squarings. -/
+/-- An unrestricted-circuit search relation: on an input of length `n`, the unique answer is
+the encoding of the output of `squaringCircuit n` at input `2`. -/
 noncomputable def squaringSearch : SearchRel :=
   fun input answer => decide
     (answer = bitEncode ((squaringCircuit input.length).evaluate [(2 : ℚ)]))
@@ -222,7 +224,9 @@ structure ContinuousInstance where
   L : ℚ
   positive : 0 < L
 
-/-- A geometric witness, allowing all real points and using the sup norms. -/
+/-- Points `x`, `y` of the instance's domain (any real points) with
+`‖f x - f y‖ > L * ‖x - y‖` in the sup norms, where `f` is the circuit's real map and `L` the
+purported bound. -/
 def Violation (I : ContinuousInstance)
     (x y : Fin I.circuit.inputs → ℝ) : Prop :=
   x ∈ I.domain ∧ y ∈ I.domain ∧
@@ -268,7 +272,16 @@ structure PromisePreservingReduction (P Q : ContinuousPresentation) where
   violations : ∀ input w : List Bool, EncodedViolation Q (A input) w →
     ∃ z : List Bool, B (input, w) = some z ∧ EncodedViolation P input z
 
-/-- Algorithms and their contracts for the circuit and violation conventions. -/
+/-- Algorithms and their contracts for the circuit and violation conventions: a
+polynomial-time decider of validity together with well-behavedness; a polynomial-time
+evaluator, exact on valid well-behaved circuits with correctly sized rational inputs; real
+evaluation of rational inputs agreeing with rational evaluation on valid circuits; a
+polynomial-time decider of overflow on valid circuits; the squaring-circuit facts (validity,
+the value `x ^ (2 ^ n)`, and the bit length `2 ^ n + 1` of the numerator at `2`) and
+`squaringSearch ∉ FNP`; acceptance of encoded violations; failure of the `L`-Lipschitz bound on
+the domain exactly when a violation exists; promise-preserving reductions being search
+reductions that preserve violations; and `withViolations P` being in TFNP exactly when it is in
+FNP and total. -/
 structure CircuitAlgorithmsAndConventions where
   check : Circuit → Bool
   check_poly : IsPolyTimeWithEncoding
