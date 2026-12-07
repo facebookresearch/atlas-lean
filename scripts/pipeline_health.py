@@ -789,8 +789,8 @@ class Lifecycle:
     def review_state(self, sha: str | None, at: datetime) -> str | None:
         """The review state of the head: `changes` when a reviewer's latest review requests changes on the
         head; `stale-changes` when one requests changes on an earlier head, which blocks the queue until that
-        reviewer looks again or it is dismissed (preflight checks this for every reviewer but Codex, whose
-        earlier-head requests CONTRIBUTING.md leaves to whoever queues); `approved` when a reviewer's latest
+        reviewer looks again or it is dismissed (preflight checks this for every reviewer, Codex's earlier-head
+        requests included while Codex is off); `approved` when a reviewer's latest
         review approves the exact head and none requests changes; otherwise None."""
         standing = self.standing_reviews(at).values()
         if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing):

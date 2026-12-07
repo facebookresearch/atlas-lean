@@ -71,8 +71,10 @@ head (CONTRIBUTING.md, How PRs merge), while a reviewer's change request stands
 until that reviewer reviews again or it is dismissed, on any head, as CONTRIBUTING.md
 asks: on the head it puts the pull request with its author, and on an earlier head it
 holds the pull request in `awaiting-review` until that reviewer looks again.
-`scripts/queue/preflight.py` checks this for every reviewer but Codex, whose
-earlier-head requests it leaves to whoever queues. GitHub takes a merging pull request out of the queue a
+`scripts/queue/preflight.py` checks this for every reviewer; while Codex is off it
+also blocks on each Codex change request on an earlier head until it is dismissed,
+and then lists it as a hand check unless its dismissal record says it requested no
+changes. GitHub takes a merging pull request out of the queue a
 second before it merges it; the pull request stays `in-merge-queue` until the merge.
 
 The current depth of each stage is the open pull requests' live state: draft or

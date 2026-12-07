@@ -603,7 +603,7 @@ whose links `check the graph` checks and whose markers and entries
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).
 Neither needs an issue, but both need a code owner's approval, as every change
-to a code-owned path does; Codex still reviews them, and a batch's reviewer
+to a code-owned path does; Codex also reviews them while it is on, and a batch's reviewer
 runs `verify` on its exact head from an up-to-date checkout of `main`, never
 from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them, nor is
@@ -611,7 +611,7 @@ unlinking a page whose main result a restated declaration no longer states.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
 reports, it needs no issue for them, but they need a code owner's approval, as
-every change to a code-owned path does; Codex still reviews them. Any other
+every change to a code-owned path does; Codex also reviews them while it is on. Any other
 code-owned file the pull request changes, the sync's own code included, still
 needs a code owner's approval. Any other wiki change, a new place in
 `scripts/taxonomy.json` included, makes it a graph PR in full.
@@ -691,11 +691,13 @@ authored and committed none of its commits and is on no side that did (a person
 and the agents acting for them count as one side), besides every other approval
 this file requires. Preflight takes that approval when its reviewer has write
 access, authored and committed none of the pull request's commits, and approved
-after the head was committed; with every other check passing, the pull request
+after GitHub received the head (its earliest check suite); with every other check passing, the pull request
 is READY and `--enqueue` queues it. Preflight cannot see sides, so never approve
 a pull request that your own agents worked on. Preflight never takes an approval
-from an app's or agent's account, or one when a commit's author or committer has
-no GitHub account. Such an approval, or one from a reviewer without write access
+from an app's account (one GitHub marks as a bot) or from an account whose type
+GitHub does not report, or one when a commit's author or committer has no GitHub
+account. It cannot tell an agent's user account from a person's, so nothing it
+checks shows that such an agent's approval names the maintainer who runs it. Such an approval, or one from a reviewer without write access
 whom the maintainers vetted, is a hand check: a maintainer, or an agent a
 maintainer runs, queues such a pull request by hand, pinned to the approved head
 (its merge box, or `enqueuePullRequest` with `expectedHeadOid`), after checking
@@ -706,7 +708,8 @@ maintainers' vetting of its reviewer or the maintainer its app's approval names.
 Codex change request still blocks. One from an earlier head clears when the
 approval at the exact head says how each of its findings was addressed; it may
 then be dismissed with a note that lists them, and once dismissed it no longer
-blocks. Preflight counts it as standing until it is dismissed. A Codex change
+blocks. Preflight counts it as standing until it is dismissed, and then lists it as a
+hand check unless its dismissal record says it requested no changes. A Codex change
 request at the exact head is never dismissed, and one dismissed there still
 blocks until the approval this paragraph requires, at a later head, says how
 each of its findings was addressed. A change to this paragraph or its pointers
