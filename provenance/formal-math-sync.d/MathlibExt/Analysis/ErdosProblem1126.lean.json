@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/ErdosProblem1126.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8cc502a5dc92b176d1cc1172a7fa9d2027c2ce7e56ba5881415e370bc5f49667", "rationale": "Move the statement and proved theorem from WantedExt/Analysis/ErdosProblem1126Wanted.lean, preserving their fully qualified names, types, documented source credit and docstrings. Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

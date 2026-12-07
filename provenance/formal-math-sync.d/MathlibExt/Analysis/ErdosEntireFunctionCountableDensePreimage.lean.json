@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/ErdosEntireFunctionCountableDensePreimage.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01b07cd90e55c9b9e7de25ef1b6a0a83463d3ba9f7e9e583e815d549e1ca7f2b", "rationale": "Moved from WantedExt/Analysis/ErdosEntireFunctionCountableDensePreimageWanted.lean when the wanted statement was proved, preserving the declaration names, statements and docstrings. Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
