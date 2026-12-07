@@ -190,16 +190,22 @@ private theorem sum_one_active [Fintype V] (G : Digraph V) (δ : ℝ) (k : V) (y
     simp [hoff j hj]
   · simp
 
+/-- On a finite admissible digraph with `0 < δ < 1/2`, if `y` is coordinatewise strictly within
+`δ/8` of column `k`, the field at `y` is `-y + column G δ k`. -/
+private theorem field_eq_of_near [Fintype V] {G : Digraph V} (hG : Admissible G) {δ : ℝ}
+    (hd : 0 < δ) (hδ : δ < 1 / 2) (k : V) (y : V → ℝ) (hy : ∀ j, |y j - column G δ k j| < δ / 8)
+    (i : V) : field G δ y i = -y i + column G δ k i := by
+  apply sum_one_active G δ k y
+  · exact activation_high hd (by linarith [(abs_lt.mp (hy k)).1, column_self hG δ k])
+  · exact fun j hj ↦ activation_low hd (by linarith [(abs_lt.mp (hy j)).2, column_off_le hG hδ hj])
+
 /-- For `0 < δ < 1/2` on a finite loopless digraph without opposite edges or transitive triangles,
 each column of the explicit weights is an equilibrium of the input-free presynaptic field. -/
 theorem field_column [Fintype V] {G : Digraph V} (hG : Admissible G) {δ : ℝ}
     (hd : 0 < δ) (hδ : δ < 1 / 2) (k : V) : field G δ (column G δ k) = 0 := by
   funext i
-  have hon := activation_high hd (x := column G δ k k) (by rw [column_self hG]; linarith)
-  have hoff j (hj : j ≠ k) := activation_low hd (x := column G δ k j)
-    (by linarith [column_off_le hG hδ hj])
-  rw [sum_one_active G δ k _ hon hoff]
-  simp
+  simpa using field_eq_of_near hG hd hδ k (column G δ k)
+    (fun _ ↦ by rw [sub_self, abs_zero]; positivity) i
 
 /-- A global Lipschitz bound for the scalar clamped affine activation. This bound also holds
 outside the model range `0 < δ < 1/2`, with division by zero interpreted as zero. -/
@@ -264,18 +270,10 @@ theorem column_exponentially_stable [Fintype V] {G : Digraph V} (hG : Admissible
       rw [distance] at h
       exact lt_of_le_of_lt (h.trans <| mul_le_of_le_one_left dist_nonneg
         (exp_le_one_iff.mpr (neg_nonpos.mpr ht))) hx
-    have hon : activation δ (z t k) = 1 := by
-      have h := (abs_lt.mp (near k)).1
-      change -(δ / 8) < z t k - column G δ k k at h
-      rw [column_self hG] at h
-      exact activation_high hd (by linarith)
-    have hoff (j : V) (hj : j ≠ k) : activation δ (z t j) = 0 := by
-      have h := (abs_lt.mp (near j)).2
-      exact activation_low hd (by dsimp [c] at h; linarith [column_off_le hG hδ hj])
     apply hasDerivWithinAt_pi.mpr
     intro i
     change HasDerivWithinAt _ (field G δ (z t) i) _ _
-    rw [sum_one_active G δ k _ hon hoff]
+    rw [field_eq_of_near hG hd hδ k (z t) near i]
     apply (hasDerivAt_amount 1 (c i) (x i) t).hasDerivWithinAt.congr_deriv
     change c i - 1 * z t i = -z t i + c i
     ring
