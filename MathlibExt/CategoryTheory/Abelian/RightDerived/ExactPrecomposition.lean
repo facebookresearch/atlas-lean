@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionNaturality
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.Precomposition
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.ExactPrecompositionNaturality
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
