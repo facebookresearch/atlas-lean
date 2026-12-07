@@ -6,7 +6,9 @@ At a node with finite sets of integers $P, Q, R$ and a modulus $M \ge 1$, call a
 
 If $p + q + r = 0$ with all three light, then $i = p \bmod M$ and $j = q \bmod M$ satisfy $i + j < 2M$ and $i + j \equiv -r \pmod M$, so $i + j \in \{\rho, \rho + M\}$ and $X[i] + Y[j] = Z[i + j]$. Conversely, a sum involving a filler entry $K$ or $4K$ cannot match, since all real entries have absolute value below $K/3$; so a solution reads $p + q = -r$ for light $p, q, r$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convolution-3SUM](convolution-three-sum.md)
 - [Choosing a hashing modulus with few heavy elements](chan-he-modulus-choice.md)
