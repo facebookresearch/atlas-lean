@@ -1,3 +1,5 @@
 # Long edges in Galton–Watson genealogies
 
-- [Poisson-mixture limits for the longest edges of a Galton–Watson genealogical tree](poisson-mixture-limits-for-the-longest-edges-of-a-galton-watson-tree.md)
+- [Poisson-mixture limit of long-edge counts](poisson-mixture-limit-of-long-edge-counts.md)
+- [Centred limit law of the k-th longest edge](centred-limit-law-of-the-k-th-longest-edge.md)
+- [Almost-sure growth rate of the k-th longest edge](almost-sure-growth-rate-of-the-k-th-longest-edge.md)
