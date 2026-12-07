@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DecreasingLargestPrimeFactorChainErdosProblem648.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "106b3c0c12fb0e50be8636e477249ed1c231e2772e8a0a1a266a33f5e3d97421", "rationale": "Moved `decreasingPrimeFactorChain`, `decreasingPrimeFactorChainOrder` from WantedExt/NumberTheory/DecreasingLargestPrimeFactorChainErdosProblem648Wanted.lean when `decreasingPrimeFactorChainOrder_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
