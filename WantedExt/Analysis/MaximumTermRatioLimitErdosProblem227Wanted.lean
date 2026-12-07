@@ -24,7 +24,8 @@ namespace MathlibExt.Analysis.MaximumTermRatioLimitErdosProblem227Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #227, https://www.erdosproblems.com/227 (status
-DISPROVED). UnsolvedMath record UM-30006779 (`EP-227`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006779 (`EP-227`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An entire function is a power series converging on `ℂ`, and not a polynomial means infinitely many
 nonzero coefficients. The maximum term `μ(r)` and the maximum modulus `M(r)` are real suprema,
