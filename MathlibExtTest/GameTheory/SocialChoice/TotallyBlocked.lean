@@ -50,7 +50,8 @@ example :
     (Finset.univ.filter fun p : (Fin 2 × Fin 3) × (Fin 2 × Fin 3) =>
         (mipeGraph conj).Adj p.1 p.2) =
       {((0, 0), (0, 2)), ((1, 2), (1, 0)), ((0, 1), (0, 2)), ((1, 2), (1, 1)), ((1, 0), (0, 1)),
-        ((1, 0), (1, 2)), ((1, 1), (0, 0)), ((1, 1), (1, 2)), ((0, 2), (0, 0)), ((0, 2), (0, 1))} := by
+        ((1, 0), (1, 2)), ((1, 1), (0, 0)), ((1, 1), (1, 2)), ((0, 2), (0, 0)),
+        ((0, 2), (0, 1))} := by
   decide
 
 -- No arc goes from a `0`-vertex to a `1`-vertex, so `X` is not totally blocked.
