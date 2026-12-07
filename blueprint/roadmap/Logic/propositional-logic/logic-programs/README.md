@@ -8,6 +8,7 @@ Finite ground normal logic programs under the stable model semantics: models and
 - [Models are the pre-fixed points of the immediate-consequence operator](models-are-the-pre-fixed-points-of-t-p.md)
 - [Supported models](supported-models.md)
 - [Supported models are the fixed points of the immediate-consequence operator](supported-models-are-the-fixed-points-of-t-p.md)
+- [To Stable Model Instance](to-stable-model-instance.md)
 - [Stable models are minimal models](stable-models-are-minimal-models.md)
 - [Stable models are supported models](stable-models-are-supported-models.md)
 - [A definite program has exactly one stable model](a-definite-program-has-exactly-one-stable-model.md)
