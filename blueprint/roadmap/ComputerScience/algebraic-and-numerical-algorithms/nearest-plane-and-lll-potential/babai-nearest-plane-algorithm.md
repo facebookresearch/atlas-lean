@@ -10,4 +10,5 @@ The algorithm's guarantees are stated on [Nearest-plane guarantee](babai-nearest
 
 ## Sources
 
+- L. Babai, "On Lovász' lattice reduction and the nearest lattice point problem", *Combinatorica* 6(1) (1986), 1–13, <https://doi.org/10.1007/BF02579403>.
 - O. Regev, "Lattices in Computer Science", Lecture 3, "CVP Algorithm", scribed by E. Kaplan, Tel Aviv University, Fall 2004, §1, step 2.
