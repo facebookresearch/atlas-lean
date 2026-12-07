@@ -19,7 +19,9 @@ $$
 where $\hat H^n(f)$ is the map Mathlib's `tateCohomology` gives a morphism $f$ of representations of $G$. They are
 $k$-linear and natural in $A$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Shapiro's lemma for Tate cohomology](shapiro-s-lemma-for-tate-cohomology.md), for $\mathrm{sh}$
 - [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md),
