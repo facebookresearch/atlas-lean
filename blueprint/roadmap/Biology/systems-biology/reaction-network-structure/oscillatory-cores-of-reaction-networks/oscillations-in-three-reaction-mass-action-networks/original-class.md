@@ -1,3 +1,3 @@
 # Original Class
 
-Positive concentrations on the class `z = y + C`, in `(x,y)` coordinates.
+The points `(x, y)` with `x > 0`, `y > 0` and `y + C > 0`.
