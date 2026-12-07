@@ -77,11 +77,12 @@ private theorem card_permSupp_configFSSet_le {Atom S Q : Type*} [Infinite Atom] 
     FSSet.supports_iff_carrier.mpr (A.configLang_supported c)
   exact (Finset.card_le_card (permSupp_subset hsup)).trans c.card_atoms_le
 
-/-- An upper bound for the number of orbits of configurations of two input automata together. -/
+/-- Upper bound `q₁ * (r₁ + 1) ^ r₁ + q₂ * (r₂ + 1) ^ r₂` on the number of configuration orbits of
+two input automata with `q₁, q₂` control states and `r₁, r₂` registers. -/
 def pairOrbitBound (q₁ r₁ q₂ r₂ : ℕ) : ℕ := q₁ * (r₁ + 1) ^ r₁ + q₂ * (r₂ + 1) ^ r₂
 
-/-- Positive register budget for determinizing a complementary pair with at most `l`
-configuration orbits and at most `d` registers on either side. -/
+/-- Positive register budget `max 1 (splitSupportBound (2 * d) l d)` for determinizing a
+complementary pair with at most `l` configuration orbits and at most `d` registers per side. -/
 def detRegisterBound (l d : ℕ) : ℕ := max 1 (splitSupportBound (2 * d) l d)
 
 /-- **Quantitative determinization.** For concrete no-guessing automata with complementary
