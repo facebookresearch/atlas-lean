@@ -39,8 +39,9 @@ any further point through infinitely many values, ruling out compact identity ne
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.28 (D. M.
-Evans; P. J. Cameron). UnsolvedMath record UM-00700946 (`KOU-13.28`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Evans; P. J. Cameron). UnsolvedMath record UM-00700946 (`KOU-13.28`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The topology of pointwise convergence on `Sym(Ω)` is the shared `Equiv.Perm.pointwiseTopology`
 (induced from the product `Ω → Ω` of discrete spaces); closed means closed in `Sym(Ω)`, and local

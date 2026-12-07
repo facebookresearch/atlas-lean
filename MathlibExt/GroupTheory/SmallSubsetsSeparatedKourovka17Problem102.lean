@@ -23,7 +23,7 @@ one-way infinite path, whose edges join consecutive natural numbers.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.102 (I. V. Protasov). UnsolvedMath
-record UM-00701404 (`KOU-17.102`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701404 (`KOU-17.102`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `XAX` is the pointwise product of sets and cardinalities are `Cardinal.mk`; groups are taken in
 `Type`.

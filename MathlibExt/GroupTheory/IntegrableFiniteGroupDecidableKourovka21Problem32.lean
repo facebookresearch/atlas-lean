@@ -49,7 +49,8 @@ suffices for decidability; the complexity question is not formalized.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.32 (P. J. Cameron). UnsolvedMath record
-UM-00002541 (`KOU-21.32`), dataset ulamai/UnsolvedMath v1.8.0; resolution: S. Kalithasan and V. Z.
+UM-00002541 (`KOU-21.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0; resolution: S. Kalithasan
+and V. Z.
 Thomas, On the decidability of the integrability of finite groups, preprint, arXiv:2602.18829
 (2026), Theorem 3.3 and its Corollary.
 -/

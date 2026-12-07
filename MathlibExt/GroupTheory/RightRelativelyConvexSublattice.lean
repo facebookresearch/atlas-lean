@@ -27,7 +27,8 @@ From `WantedExt/GroupTheory/RightRelativelyConvexSublatticeKourovka21Problem147W
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.147 (V. M. Kopytov, N. Ya. Medvedev; A.
-V. Zenkov). UnsolvedMath record UM-00002656 (`KOU-21.147`), dataset ulamai/UnsolvedMath v1.8.0.
+V. Zenkov). UnsolvedMath record UM-00002656 (`KOU-21.147`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A right ordering is a linear order `o` on `G` with `a ≤ b → a c ≤ b c`; `H` is convex for `o` when
 `h₁ ≤ g ≤ h₂` with `h₁, h₂ ∈ H` forces `g ∈ H` (`IsRightOrderable` of the Kourovka 10.30 entry,

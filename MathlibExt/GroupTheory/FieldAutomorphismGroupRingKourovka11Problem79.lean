@@ -35,7 +35,8 @@ elements?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.79 (K. N.
-Ponomarëv). UnsolvedMath record UM-00700771 (`KOU-11.79`), dataset ulamai/UnsolvedMath v1.8.0.
+Ponomarëv). UnsolvedMath record UM-00700771 (`KOU-11.79`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is a finite subgroup of `RingAut F` and `ξ ∈ ℤG` a finitely supported function `G → ℤ`, acting
 by `x ^ ξ = ∏_g (g x) ^ (ξ g)` on nonzero `x`; `ξ ∉ pℤG` means some coefficient is not divisible by

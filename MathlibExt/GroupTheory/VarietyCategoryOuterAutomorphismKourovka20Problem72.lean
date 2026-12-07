@@ -29,7 +29,7 @@ symmetric group on four letters.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.72 (E. Plotkin). UnsolvedMath record
-UM-00701730 (`KOU-20.72`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701730 (`KOU-20.72`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A variety is given by a set `W` of laws in `x₀, x₁, …` (Birkhoff). Following Plotkin's setting as in
 the resolving paper, `Θ⁰` has as objects the free groups `F_Θ(X)` of the variety for the finite
