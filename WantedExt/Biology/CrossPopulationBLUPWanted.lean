@@ -16,7 +16,6 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 namespace WantedExt.Biology.CrossPopulationBLUPWanted
 
 open Matrix MeasureTheory ProbabilityTheory WithLp
-open MathlibExt.Biology.StatisticalGenetics.LDScore
 open MathlibExt.Biology.StatisticalGenetics.MixedModel
 
 /-- Covariance of the two effects at one SNP, with genetic correlation `ρ`. -/
@@ -52,13 +51,14 @@ variance parameters, the posterior effects are Gaussian with precision `Λ` and 
 The primal and observation-space formulas agree, and predicting new target genetic values
 amounts to applying `Xnew` to the first population block of `μ`.
 
-The joint prior `N(0, Sigma ⊗ I)` encodes independent SNP pairs, each with covariance `Sigma`;
-the block diagonal residual law encodes independent Gaussian noises. The noises are also
-independent of the effects. Both sample sizes and the shared SNP count are positive, and
-all standard deviations are positive. These are the nondegeneracy conditions for the
-inverse formulas. Conditional laws and expectations are stated almost everywhere.
-The response uses the population-major ordering `(β₁, β₂)` and covariate design
-`diag(Z₁, Z₂)`, so its two blocks are `Z₁ ω₁ + X₁ β₁ + ε` and `Z₂ ω₂ + X₂ β₂ + ξ`.
+The joint prior `N(0, Sigma ⊗ I)` encodes independent SNP pairs, each with covariance `Sigma`; the
+block diagonal residual law encodes independent Gaussian noises. The noises are also independent of
+the effects. Both sample sizes and the shared SNP count are positive, all standard deviations are
+positive, and the effect covariance `Sigma` is positive definite (so `|ρ| < 1`). These are the
+nondegeneracy conditions for the inverse formulas. The genotype matrices `X₁` and `X₂` are arbitrary
+real matrices. Conditional laws and expectations are stated almost everywhere. The response uses the
+population-major ordering `(β₁, β₂)` and covariate design `diag(Z₁, Z₂)`, so its two blocks are
+`Z₁ ω₁ + X₁ β₁ + ε` and `Z₂ ω₂ + X₂ β₂ + ξ`.
 
 The conditional-mean identification is the instance of `condExp_mixedModel` with fixed
 design `F`, random-effect design `X`, fixed effects `ω`, and covariances `G` and `R`.
@@ -73,7 +73,6 @@ https://doi.org/10.1016/j.ajhg.2021.03.002. -/
 public theorem_wanted condDistrib_crossPopulation
     (n₁ n₂ p k₁ k₂ nnew : ℕ) (hn₁ : 0 < n₁) (hn₂ : 0 < n₂) (hp : 0 < p)
     (X₁ : Matrix (Fin n₁) (Fin p) ℝ) (X₂ : Matrix (Fin n₂) (Fin p) ℝ)
-    (hX₁ : IsStandardized X₁) (hX₂ : IsStandardized X₂)
     (Z₁ : Matrix (Fin n₁) (Fin k₁) ℝ) (Z₂ : Matrix (Fin n₂) (Fin k₂) ℝ)
     (ω₁ : EuclideanSpace ℝ (Fin k₁)) (ω₂ : EuclideanSpace ℝ (Fin k₂))
     (Xnew : Matrix (Fin nnew) (Fin p) ℝ)
