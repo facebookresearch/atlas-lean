@@ -27595,7 +27595,7 @@
   "WantedExt/ComputerScience/RobustDeclassificationWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
   "WantedExt/ComputerScience/RsjEveryDocumentWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/SearchTreesOnTreesWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
-  "WantedExt/ComputerScience/SecretaryWithAdviceWanted": {"to": "ComputerScience/online-algorithms", "title": "Secretary Problems with Advice"},
+  "MathlibExt/Probability/SecretaryWithAdvice": {"to": "ComputerScience/online-algorithms", "title": "Secretary Problems with Advice"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ShamirSecretSharingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
