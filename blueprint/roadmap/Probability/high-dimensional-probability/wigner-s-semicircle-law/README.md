@@ -34,6 +34,7 @@ concentration then upgrades convergence in expectation to almost sure convergenc
 - [The symmetric matrix of an array is Hermitian](symmetric-matrix-is-hermitian.md)
 - [Concentration of linear spectral statistics](concentration-trace-lipschitz.md)
 - [Stieltjes transform, Marchenko–Pastur, circular law, and Dyson Brownian motion](spectral-laws-and-dyson-bm/README.md)
+- [Characteristic polynomials and log-correlated fields](log-correlated-characteristic-polynomials/README.md)
 
 ## Related topics
 
