@@ -18,7 +18,7 @@ $$\bar{\mathcal Y}_i = \{y \in \mathcal Y : \bar\eta\, v_i(y) \ge k,\ u_i(y) \ge
 The standing assumptions are:
 
 - (A1, monotonicity) $v_1(y) \le \dots \le v_I(y)$ for $y \in \bar{\mathcal Y}$;
-- (A2, local non-satiation) for $j < i$, $y \in \bar{\mathcal Y}_i$ and $\varepsilon > 0$, some $y'$ within $\varepsilon$ of $y$ has $v_i(y') > v_i(y)$ and $u_j(y') \le u_j(y)$;
+- (A2, local non-satiation) for every $i$, every $y \in \bar{\mathcal Y}_i$ and every $\varepsilon > 0$, some $y'$ within $\varepsilon$ of $y$ has $v_i(y') > v_i(y)$ and $u_j(y') \le u_j(y)$ for all $j < i$;
 - (A3, sorting) for $y \in \bar{\mathcal Y}_i$ and $\varepsilon > 0$, some $y'$ within $\varepsilon$ of $y$ has $u_j(y') > u_j(y)$ for all $j \ge i$ and $u_j(y') < u_j(y)$ for all $j < i$.
 
 The *recursive problem* (P): given $\bar U_1, \dots, \bar U_{i-1}$, problem (P-$i$) is

@@ -1,7 +1,7 @@
 
 # The constructed ladder rises with the top hiring probability
 
-Fix $M \ge 2$ and parameters of [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) with $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$. On the interval $1 - (1 + \bar a) e^{-\bar a} < h_M \le 1 - e^{-\bar a}$, every queue length $a_i$ and every wage $w_i$ of the constructed ladder with $2 \le i \le M$ is a differentiable, strictly increasing function of $h_M$.
+Fix $M \ge 2$ and parameters of [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) with $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$. On the interval $1 - (1 + \bar a) e^{-\bar a} < h_M \le 1 - e^{-\bar a}$, every queue length $a_i$ and every wage $w_i$ of the constructed ladder with $2 \le i \le M$ is a differentiable function of $h_M$ with positive derivative.
 
 ## Depends on
 

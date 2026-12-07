@@ -1,7 +1,7 @@
 
 # Single-index representation of multidimensional types
 
-When match output is bilinear in workers' multidimensional skills and jobs' multidimensional attributes, $p(x, y) = (x + a)^\top Q y$, the sets of skills and of attributes have nonempty interiors, and nonemployment income is linear in skills, the flow surplus can be written as a function of one worker index and one job index if and only if the technology matrix $Q$ has rank at most one.
+When match output is bilinear in workers' multidimensional skills and jobs' multidimensional attributes, $p(x, y) = (x + a)^\top Q y$, and nonemployment income is linear in skills, the flow surplus can be written as a function of one worker index and one job index if and only if the technology matrix $Q$ has rank at most one.
 
 ## Idea
 

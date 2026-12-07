@@ -1,16 +1,11 @@
 
-# The tail exponent of the linear bound exceeds one
+# Moments of the linear bound for capital income risk
 
-In the [income fluctuation problem with capital income risk](income-fluctuation-problem-with-capital-income-risk.md), under (A2) and (A3), with $\gamma > 1$, let $\mu = (\beta\, \mathbb E R^{1-\gamma})^{1/\gamma}$. Then $\mu \ge \beta$, and there is a unique $\alpha > 0$ with
-
-$$\mathbb E\bigl[(\mu R)^\alpha\bigr] = 1,$$
-
-and $\alpha > 1$.
+In the [income fluctuation problem with capital income risk](income-fluctuation-problem-with-capital-income-risk.md), under (A2) and (A3), with $\gamma > 1$, let $\mu = (\beta\, \mathbb E R^{1-\gamma})^{1/\gamma}$. Then $\mu \ge \beta$, $\mathbb E[\mu R] < 1$, and $\mathbb E[(\mu R)^\kappa] > 1$ for some $\kappa > 1$.
 
 ## Depends on
 
 - [Income fluctuation problem with capital income risk](income-fluctuation-problem-with-capital-income-risk.md)
-- [The tail exponent equation has a unique positive root](../pareto-tails-of-wealth-from-capital-income-risk/the-tail-exponent-equation-has-a-unique-positive-root.md)
 
 ## Proof depends on
 
@@ -20,7 +15,7 @@ The proof uses Jensen's and Hölder's inequalities and dominated convergence; it
 
 *Properties of $M = \mu R$.* $M \ge \mu \underline R > 0$. All moments of $M$ are finite by (A3), and so is $\mathbb E|\log M|$, because $|\log M| \le |\log(\mu \underline R)| + M$. Jensen's inequality gives $\mathbb E \log M \le \log \mathbb E M < 0$ by (A2). Finally, $\mathbb P(M > 1) \ge \mathbb P(\beta R > 1) > 0$ by $\mu \ge \beta$ and (A3).
 
-*Conclusion.* The function $s \mapsto \mathbb E M^s$ is finite and convex on $[0, \infty)$, equals $1$ at $0$, has right derivative $\mathbb E \log M < 0$ at $0$, and tends to $\infty$ because $\mathbb P(M > 1) > 0$. So there is a unique $\alpha > 0$ with $\mathbb E M^\alpha = 1$, with $\mathbb E M^s < 1$ for $0 < s < \alpha$ and $\mathbb E M^s > 1$ for $s > \alpha$. Since $\mathbb E M = \mu\, \mathbb E R < 1$, $s = 1$ lies below $\alpha$.
+*Conclusion.* By (A2), $\mathbb E[\mu R] < 1$. Because $\mathbb P(\mu R > 1) > 0$, $\mathbb E[(\mu R)^\kappa] \to \infty$ as $\kappa \to \infty$, so $\mathbb E[(\mu R)^\kappa] > 1$ for some $\kappa > 1$.
 
 ## Sources
 - J. Benhabib, A. Bisin and S. Zhu, "The wealth distribution in Bewley economies with capital income risk", *Journal of Economic Theory* 159:489–515, 2015, <https://doi.org/10.1016/j.jet.2015.07.013> (version read: the published article, from the Internet Archive capture of 16 September 2026 of the co-author's former link, <https://shenghaozhu.weebly.com/uploads/2/3/0/5/23050810/benhabibbisinzhu2015.pdf>): Section 4, the bound $a_{t+1} \le \mu R_{t+1} a_t + y_{t+1}$ (p. 496), and the proof of Theorem 4 (pp. 498–500). The proof of the root is written out on this page.

@@ -1,7 +1,7 @@
 
 # Aggregate output is strictly concave in the queues
 
-In the [assignment economy with coordination frictions](assignment-economy-with-coordination-frictions.md), assume that $x_{m,n}$ is strictly increasing in the worker's type $m \in \{0, 1, \dots, M\}$ for every firm type $n$, that is $0 = x_{0,n} < x_{1,n} < \cdots < x_{M,n}$. Then aggregate output $Y$ is strictly concave on $\mathbb R^{M \times N}$: for all $q \ne q'$ in $\mathbb R^{M \times N}$ and all $\lambda \in (0, 1)$,
+In the [assignment economy with coordination frictions](assignment-economy-with-coordination-frictions.md), assume that $x_{m,n}$ is strictly increasing in the worker's type $m \in \{0, 1, \dots, M\}$ for every firm type $n$, that is $0 = x_{0,n} < x_{1,n} < \cdots < x_{M,n}$. Then aggregate output $Y$ is strictly concave on the nonnegative queue arrays $[0, \infty)^{M \times N}$: for all $q \ne q'$ there and all $\lambda \in (0, 1)$,
 
 $$Y\bigl(\lambda q + (1 - \lambda) q'\bigr) > \lambda\, Y(q) + (1 - \lambda)\, Y(q').$$
 

@@ -10,7 +10,7 @@ Then power-law inequality $\eta^* = 1/\xi^*$:
 - strictly increases with $\varphi$;
 - strictly decreases with $\tau$, $\beta$, $\delta$ and $\bar\delta$.
 
-If $\tilde\mu > 0$, then $\xi^* \to \bar\delta/\tilde\mu$ as $\sigma \to 0$ with $\tilde\mu$ held fixed.
+If $\tilde\mu > 0$, then $\xi^* \to \bar\delta/\tilde\mu$ as $\sigma \to 0$ with $\tilde\mu$ held fixed. The page assumes $\tilde\mu > 0$ for the limit; footnote 11 states $\eta^* \to \tilde\mu^*/\bar\delta$ as $\sigma^2 \to 0$.
 
 ## Depends on
 

@@ -5,7 +5,7 @@ Let $s, \delta > 0$, $\Sigma(p) = \tfrac12 s^2 p^2 (1 - p)^2$, $\underline p \in
 
 $$\Sigma(p)\, \tau''(p) - \delta\, \tau(p) = -1 \quad (\underline p < p < 1), \qquad \tau(\underline p) = 0, \qquad \tau \text{ bounded near } 1$$
 
-has the unique solution
+is solved by
 
 $$\tau(p) = \frac{1}{\delta} \Bigl[ 1 - \Bigl(\frac{p}{\underline p}\Bigr)^{a} \Bigl(\frac{1 - p}{1 - \underline p}\Bigr)^{1 - a} \Bigr],$$
 
@@ -17,7 +17,7 @@ None: the statement is about a boundary value problem for real functions; it use
 
 ## Proof depends on
 
-- [Power solutions of the learning equation](power-solutions-of-the-learning-equation.md): the solutions of the homogeneous equation for $c = \delta$ and their shape.
+The proof uses the general solution of the homogeneous equation in Moscarini's Appendix (p. 508).
 
 The constant $1/\delta$ solves the equation, so every solution is $1/\delta + A g_{a_-} + B g_{a_+}$, with $a_- = a$. Boundedness near $1$ forces $B = 0$, because $g_{a_+} \to \infty$ at $1$, and $\tau(\underline p) = 0$ forces $A = -1/(\delta\, g_{a}(\underline p))$. This is the displayed formula. Since $g_a$ is positive, strictly decreasing and strictly convex with $g_a \to 0$ at $1$, the function $\tau = (1 - g_a/g_a(\underline p))/\delta$ is strictly increasing and strictly concave, and tends to $1/\delta$.
 

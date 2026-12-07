@@ -1,7 +1,7 @@
 
 # Slow transitions of top income inequality
 
-Gabaix, Lasry, Lions and Moll show that standard random-growth models of income generate stationary Pareto tails but transitions between them that are far too slow to explain the fast rise of top income inequality, and that the transition is slowest in the far tail. In the Steindl model, where log income grows at a constant rate and resets at a constant rate, the transition after a change in the growth rate is explicit: the old tail is carried outward unchanged behind a traveling discontinuity. The source's general speed-of-convergence results (its Propositions 1–4, for total variation and for the tail) and its models with type and scale dependence that speed up the transition are planned statements of this card, still to break down.
+Gabaix, Lasry, Lions and Moll show that standard random-growth models of income generate stationary Pareto tails but transitions between them that are far too slow to explain the fast rise of top income inequality, and that the transition is slowest in the far tail. In the Steindl model, where log income grows at a constant rate and resets at a constant rate, the transition after a change in the growth rate is explicit: the old tail is carried outward unchanged behind a traveling discontinuity.
 
 ## Idea
 

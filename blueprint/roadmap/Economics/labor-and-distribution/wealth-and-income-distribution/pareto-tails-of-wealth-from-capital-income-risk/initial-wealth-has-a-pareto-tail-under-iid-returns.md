@@ -4,7 +4,7 @@
 In the [intergenerational wealth recursion with random returns](intergenerational-wealth-recursion-with-random-returns.md), let the pairs $(r_n, y_n)$ be independent and identically distributed, taking finitely many values, each with positive probability, so that $(\alpha_n, \beta_n)$ are independent and identically distributed with finitely many values, and $\alpha > 0$ and $\beta > 0$. Suppose:
 
 - $\mathbb E[\alpha] < 1$ and $\mathbb P(\alpha > 1) > 0$;
-- $\mathbb P(\alpha x + \beta = x) < 1$ for every $x \ge 0$, and the logarithms of the values of $\alpha$ are not all integral multiples of one number.
+- $\mathbb P(\alpha x + \beta = x \mid \alpha) < 1$ for every $x \ge 0$, and the logarithms of the values of $\alpha$ are not all integral multiples of one number.
 
 Let $\mu$ be the positive root of $\mathbb E[\alpha^\mu] = 1$, which exists, is unique and exceeds $1$ by [the tail exponent equation](the-tail-exponent-equation-has-a-unique-positive-root.md). Then the recursion has a unique stationary law, and a random variable $W$ with this law satisfies
 

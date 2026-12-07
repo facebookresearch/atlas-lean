@@ -9,7 +9,7 @@ Let $\eta \in (0, 1)$, $\beta \in (0, 1)$, $c \ge 0$, $q \in (0, 1)$, $f \in [0,
 
 Then:
 
-1. for every probability measure $\nu$ on $(R_v, \infty)$, a value of unemployment
+1. with the unemployed worker's average over hiring firms from the source's (A2) (a probability measure $\nu$ supported on $(R_v, \infty)$), a value of unemployment
 
     $$\Upsilon = b + \beta \Bigl[ (1 - f) \Upsilon' + f \int W^h\, d\nu \Bigr]$$
 
@@ -38,4 +38,4 @@ The proof is integration of the three sharing identities; it cites no outside th
 
     $$\int_0^\infty \int_{R_v(n)}^\infty \frac{W(R_v^{-1}(x'), x')}{1 - G(R_v(n))}\, dG\, dH(n);$$
 
-    this page takes any probability measure $\nu$ for that average, which covers that form when $G(R_v(n)) < 1$ and $H$ is a probability distribution. The sharing identities are the source's uses of Nash sharing with the first-order conditions $J = c/q$ in hiring firms and $J = 0$ in shedding firms.
+    The sharing identities are the source's uses of Nash sharing with the first-order conditions $J = c/q$ in hiring firms and $J = 0$ in shedding firms.

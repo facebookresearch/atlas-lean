@@ -1,13 +1,13 @@
 
 # Effective wealth is Pareto with tail inequality equal to the net capital share
 
-In the [task-based economy with dissipation shocks](task-based-economy-with-dissipation-shocks.md), let households follow the [linear saving rule](linear-saving-in-effective-wealth.md) with $0 < g = (r - \rho)/\sigma < \min\{p, r\}$, and let the time $T$ since the last dissipation shock be exponential with rate $p$. Write $\zeta = p/g = p\sigma/(r - \rho) > 1$. Then for a household of type $z$:
+In the [task-based economy with dissipation shocks](task-based-economy-with-dissipation-shocks.md), at the [steady state](automation-raises-the-steady-state-return-to-wealth.md), with return $r^*$ and wages $w^*_z$, write $\zeta = p\sigma/(r^* - \rho)$. Then for a household of type $z$:
 
-$$\mathbb P\bigl(x \ge x_0 \mid z\bigr) = \Bigl(\frac{x_0}{w_z/r}\Bigr)^{-\zeta} \quad (x_0 \ge w_z/r), \qquad \mathbb P(\text{wealth} \ge a \mid z) = \Bigl(\frac{a + w_z/r}{w_z/r}\Bigr)^{-\zeta} \quad (a \ge 0),$$
+$$\mathbb P\bigl(x \ge x_0 \mid z\bigr) = \Bigl(\frac{x_0}{w^*_z/r^*}\Bigr)^{-\zeta} \quad (x_0 \ge w^*_z/r^*), \qquad \mathbb P(\text{wealth} \ge a \mid z) = \Bigl(\frac{a + w^*_z/r^*}{w^*_z/r^*}\Bigr)^{-\zeta} \quad (a \ge 0),$$
 
-$$\mathbb P(\text{income} \ge y \mid z) = \Bigl(\frac{\max\{y, w_z\}}{w_z}\Bigr)^{-\zeta} \quad (y > 0),$$
+$$\mathbb P(\text{income} \ge y \mid z) = \Bigl(\frac{\max\{y, w^*_z\}}{w^*_z}\Bigr)^{-\zeta} \quad (y > 0),$$
 
-where income is $w_z + r a = r x$. The unconditional distributions are the mixtures with weights $\ell_z$. In particular, effective wealth is Pareto with exponent $\zeta$, and its tail inequality $1/\zeta = (r - \rho)/(p\sigma)$ is the inverse of the exponent. At the steady state this equals the net capital share $\alpha^*_{\text{net}}$, so it increases with the capital share $\alpha$.
+where income is $w^*_z + r^* a = r^* x$. The unconditional distributions are the mixtures with weights $\ell_z$. In particular, effective wealth is Pareto with exponent $\zeta$, and its tail inequality $1/\zeta = (r^* - \rho)/(p\sigma)$ equals the net capital share $\alpha^*_{\text{net}}$, so it increases with the capital share $\alpha$.
 
 ## Depends on
 

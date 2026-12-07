@@ -1,6 +1,6 @@
 # A firm's profit increases with its worker's type
 
-In the [assignment economy with coordination frictions](../assignment-with-coordination-frictions/assignment-economy-with-coordination-frictions.md), assume that $x_{m,n}$ is strictly increasing in the worker's type $m \in \{0, 1, \dots, M\}$ for every firm type $n$, that is $0 = x_{0,n} < x_{1,n} < \cdots < x_{M,n}$. Let $q = (q_{m,n})$ be any array of nonnegative queues, fix a firm type $n$, and for every $m$ with $q_{m,n} > 0$ let $w_{m,n}$ be the wage of [the decentralization result](competitive-search-equilibrium-decentralizes-the-social-optimum.md). If $m_1 < m_2$, $q_{m_1,n} > 0$ and $q_{m_2,n} > 0$, then
+In the [assignment economy with coordination frictions](../assignment-with-coordination-frictions/assignment-economy-with-coordination-frictions.md), assume that $x_{m,n}$ is strictly increasing in the worker's type $m \in \{0, 1, \dots, M\}$ for every firm type $n$, that is $0 = x_{0,n} < x_{1,n} < \cdots < x_{M,n}$. Let $q$ be the queues of a competitive search equilibrium, fix a firm type $n$, and for every $m$ with $q_{m,n} > 0$ let $w_{m,n}$ be the wage of [the decentralization result](competitive-search-equilibrium-decentralizes-the-social-optimum.md). If $m_1 < m_2$, $q_{m_1,n} > 0$ and $q_{m_2,n} > 0$, then
 
 $$x_{m_2,n} - w_{m_2,n} > x_{m_1,n} - w_{m_1,n}.$$
 

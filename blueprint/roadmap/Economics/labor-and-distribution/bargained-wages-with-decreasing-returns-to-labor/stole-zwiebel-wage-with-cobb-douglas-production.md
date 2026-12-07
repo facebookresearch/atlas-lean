@@ -5,7 +5,7 @@ In the [Stole–Zwiebel wage equation](stole-zwiebel-wage-equation.md), let $F(n
 
 $$w(n) = \eta \Bigl[ \frac{p x \alpha\, n^{\alpha - 1}}{1 - \eta (1 - \alpha)} + \beta f \frac{c}{q} \Bigr] + (1 - \eta)\, b, \qquad n > 0,$$
 
-solves the Stole–Zwiebel wage equation and satisfies the boundary condition $\lim_{n \to 0^+} w(n)\, n = 0$, and it is the only differentiable $w \colon (0, \infty) \to \mathbb R$ that does both. For $\alpha = 1$ it is the constant wage $\eta (p x + \beta f c / q) + (1 - \eta) b$.
+solves the Stole–Zwiebel wage equation and satisfies the boundary condition $\lim_{n \to 0^+} w(n)\, n = 0$, and it is the only differentiable $w \colon (0, \infty) \to \mathbb R$ that does both.
 
 ## Depends on
 

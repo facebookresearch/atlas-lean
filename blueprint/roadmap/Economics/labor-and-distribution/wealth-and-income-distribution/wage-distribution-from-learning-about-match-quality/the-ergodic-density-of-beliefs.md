@@ -22,11 +22,8 @@ It vanishes at $\underline p$, is positive on $(\underline p, 1)$, and is decrea
 ## Depends on
 
 - [Job-matching economy with learning about match quality](job-matching-economy-with-learning.md)
-- [Power solutions of the learning equation](power-solutions-of-the-learning-equation.md)
 
 ## Proof depends on
-
-- [Power solutions of the learning equation](power-solutions-of-the-learning-equation.md): a proof prerequisite.
 
 The proof is not yet broken down into graph pages; see Expansion.
 
@@ -43,4 +40,4 @@ The proof is not yet broken down into graph pages; it needs:
 
     $$f_i(p) = C_{if}\, p^{-1-\gamma_i} (1 - p)^{\gamma_i - 2} + k_{if}\, p^{\gamma_i - 2} (1 - p)^{-1-\gamma_i}$$
 
-    and the form of $f$ used here. The solutions of (5.1) used here, with $\Sigma(p) = \tfrac12 s^2 p^2 (1 - p)^2$, are derived on this page: $p^{-3/2 \mp q} (1 - p)^{-3/2 \pm q}$, from the power solutions of the learning equation.
+    and the form of $f$ used here. The homogeneous solutions follow from Moscarini's Appendix general solution (pp. 511–512).

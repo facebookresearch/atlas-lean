@@ -1,7 +1,7 @@
 
 # Pareto tails of wealth from capital income risk
 
-Benhabib, Bisin and Zhu show that in an economy of finitely lived households linked by bequests, idiosyncratic returns on wealth across generations generate a Pareto tail of the wealth distribution, whose exponent depends on capital income risk and on fiscal policy but not on labor income risk. Intergenerational wealth follows a linear recursion with a random multiplicative return, and the tail exponent is the positive root of $\mathbb E[\alpha^\mu] = 1$. Here the recursion is defined, the exponent equation is shown to have a unique root, the tail of population wealth is derived from that of initial wealth, and the comparative statics of the exponent are proved: more capital income risk and stronger bequest motives thicken the tail, and estate taxes thin it. The Pareto tail of initial wealth itself (the source's Theorem 1, here in the i.i.d. case) is stated with its proof not yet broken down into graph pages. The source's Markov case, the capital income tax and its results on social mobility (its Propositions 4 and 5) are planned statements of this card, still to break down.
+Benhabib, Bisin and Zhu show that in an economy of finitely lived households linked by bequests, idiosyncratic returns on wealth across generations generate a Pareto tail of the wealth distribution, whose exponent depends on capital income risk and on fiscal policy but not on labor income risk. Intergenerational wealth follows a linear recursion with a random multiplicative return, and the tail exponent is the positive root of $\mathbb E[\alpha^\mu] = 1$.
 
 ## Idea
 

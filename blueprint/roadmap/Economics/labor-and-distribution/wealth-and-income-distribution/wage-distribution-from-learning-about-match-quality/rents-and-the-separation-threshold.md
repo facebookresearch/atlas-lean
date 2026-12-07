@@ -1,7 +1,7 @@
 
 # Rents and the separation threshold
 
-In the [job-matching economy with learning](job-matching-economy-with-learning.md), let $a = \tfrac12 - \sqrt{1/4 + 2(r + \delta)/s^2}$, the negative root for $c = r + \delta$ of the [power solutions of the learning equation](power-solutions-of-the-learning-equation.md). With the [wage under learning](nash-sharing-gives-the-wage-under-learning.md), the firm's rents satisfy
+In the [job-matching economy with learning](job-matching-economy-with-learning.md), let $a = \tfrac12 - \sqrt{1/4 + 2(r + \delta)/s^2}$, the exponent of the source's (3.8). With the [wage under learning](nash-sharing-gives-the-wage-under-learning.md), the firm's rents satisfy
 
 $$(r + \delta)\, J(p) = (1 - \beta)\, [\bar\mu(p) - b] + \Sigma(p)\, J''(p) - \beta \lambda J(p_0).$$
 
@@ -14,7 +14,6 @@ satisfies $J(\underline p) = 0$ and $J'(\underline p+) = 0$, and with them $J$ i
 ## Depends on
 
 - [Job-matching economy with learning about match quality](job-matching-economy-with-learning.md)
-- [Power solutions of the learning equation](power-solutions-of-the-learning-equation.md)
 - [Nash sharing gives the wage under learning](nash-sharing-gives-the-wage-under-learning.md)
 
 ## Proof depends on

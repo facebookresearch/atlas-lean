@@ -1,7 +1,7 @@
 
 # A single-index representation exists exactly when the technology matrix has rank at most one
 
-For the [bilinear flow surplus](bilinear-flow-surplus-with-multidimensional-types.md) $\xi(x, y) = (x + a)^\top Q\,(y - b)$ on $\mathcal X \times \mathcal Y$, where $Q$ is a real $X \times Y$ matrix and $\mathcal X$ and $\mathcal Y$ have nonempty interiors in $\mathbb R^{X}$ and $\mathbb R^{Y}$, a single-index representation of the multidimensional heterogeneity exists if and only if $\operatorname{rank} Q \le 1$.
+For the [bilinear flow surplus](bilinear-flow-surplus-with-multidimensional-types.md) $\xi(x, y) = (x + a)^\top Q\,(y - b)$ on $\mathcal X \times \mathcal Y$, where $Q$ is a real $X \times Y$ matrix, a single-index representation of the multidimensional heterogeneity exists if and only if $\operatorname{rank} Q \le 1$.
 
 With two skills and two attributes, $\operatorname{rank} Q \le 1$ means $\det Q = 0$.
 

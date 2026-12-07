@@ -5,7 +5,7 @@ In the [entrepreneur's problem](entrepreneurs-with-geometric-brownian-productivi
 
 $$e^* = \Omega - \frac{\beta \kappa}{\varphi} > 0.$$
 
-Suppose that $\log \psi_t$ and $V^w(t)$ are affine functions of $t$, as on a balanced growth path. Then, along the balanced growth path, optimal entrepreneurial effort is $e = e^*$, which does not depend on $x$ or $t$.
+Suppose that $\log \psi_t$ and $V^w(t)$ are affine functions of $t$, as on a balanced growth path. Then, along the balanced growth path, optimal entrepreneurial effort is $e = e^*$, which does not depend on $x$ or $t$. The page assumes $e^* > 0$ and that $\log \psi_t$ and $V^w(t)$ are affine in $t$; Proposition 1 states the effort along a balanced growth path.
 
 ## Depends on
 

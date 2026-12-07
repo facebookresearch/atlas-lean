@@ -5,7 +5,7 @@ In the [marriage market with noisy signals](marriage-market-with-noisy-signals.m
 
 $$U_1(\hat\theta \mid y, \hat\omega(\cdot)) = \frac{\int_{\hat\theta}^{\bar\theta} a(\theta, y)\, \gamma(\theta, y)\, m(\theta)\, d\theta}{\delta + \int_{\hat\theta}^{\bar\theta} a(\theta, y)\, m(\theta)\, d\theta}, \qquad U_2(\hat\omega \mid x, \hat\theta(\cdot)) = \frac{\int_{\hat\omega}^{\bar\omega} b(\omega, x)\, \alpha(\omega, x)\, n(\omega)\, d\omega}{\delta + \int_{\hat\omega}^{\bar\omega} b(\omega, x)\, n(\omega)\, d\omega},$$
 
-where $\delta = (1 - \beta)/\beta$, $a$ and $\gamma$ are computed with the acceptance sets $\Lambda_x = [\hat\omega(x), \bar\omega]$, and $b$ and $\alpha$ with $\Xi_y = [\hat\theta(y), \bar\theta]$. A pair of threshold functions $(\hat\theta^*(y), \hat\omega^*(x))$ is a matching equilibrium in reservation-signal strategies if and only if it is a pure strategy equilibrium of this game, that is, $\hat\theta^*(y)$ maximizes $U_1(\cdot \mid y, \hat\omega^*(\cdot))$ for every $y$ and $\hat\omega^*(x)$ maximizes $U_2(\cdot \mid x, \hat\theta^*(\cdot))$ for every $x$.
+where $\delta = (1 - \beta)/\beta$, $a$ and $\gamma$ are computed with the acceptance sets $\Lambda_x = [\hat\omega(x), \bar\omega]$, and $b$ and $\alpha$ with $\Xi_y = [\hat\theta(y), \bar\theta]$. A pair of threshold functions $(\hat\theta^*(y), \hat\omega^*(x))$ is a matching equilibrium in reservation-signal strategies if and only if it is a pure strategy equilibrium of this game, that is, $\hat\theta^*(y)$ maximizes $U_1(\cdot \mid y, \hat\omega^*(\cdot))$ for almost every $y$ and $\hat\omega^*(x)$ maximizes $U_2(\cdot \mid x, \hat\theta^*(\cdot))$ for almost every $x$.
 
 ## Depends on
 

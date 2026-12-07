@@ -5,9 +5,7 @@ There are $M \ge 1$ types of workers and $N \ge 1$ types of firms (jobs); type-$
 
 The planner may only tell all type-$m$ workers to apply to a type-$n$ firm with probability $p_{m,n}$, each worker applying to one firm, and each type-$n$ firm then hires its most productive applicant. The *queue* $q_{m,n} = \mu_m p_{m,n}/\nu_n \ge 0$ is the expected number of type-$m$ applications at a type-$n$ firm; the realized number is Poisson with mean $q_{m,n}$, independently across worker types. Write $Q_{m,n} = \sum_{m'=m}^{M} q_{m',n}$ for the queue of applicants at least as productive as type $m$, with $Q_{M+1,n} = 0$. A type-$n$ firm hires a type-$m$ worker with probability $e^{-Q_{m+1,n}}(1 - e^{-q_{m,n}})$, and *aggregate output* is
 
-$$Y(q) = \sum_{n=1}^{N} \nu_n \sum_{m=1}^{M} e^{-Q_{m+1,n}} \bigl(1 - e^{-q_{m,n}}\bigr)\, x_{m,n},$$
-
-a formula that defines $Y$ for every real array $q = (q_{m,n}) \in \mathbb R^{M \times N}$.
+$$Y(q) = \sum_{n=1}^{N} \nu_n \sum_{m=1}^{M} e^{-Q_{m+1,n}} \bigl(1 - e^{-q_{m,n}}\bigr)\, x_{m,n}.$$
 
 - *Feasibility.* An array $q$ is *feasible* if $q_{m,n} \ge 0$ for all $m, n$ and $\sum_{n=1}^{N} \nu_n\, q_{m,n} = \mu_m$ for every $m$.
 - *Social optimum.* A *social optimum* is a feasible $q$ with $Y(q) \ge Y(q')$ for every feasible $q'$.
