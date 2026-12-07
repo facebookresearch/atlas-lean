@@ -16,6 +16,7 @@ Every hourglass-free BMG is also hexagon-free (Lemma 33). By the binary case of 
 ## Depends on
 
 - [Best match graph of a leaf-colored tree](best-match-graph.md)
+- [Is Best Match Graph](informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
 - [Unambiguous false-positive orthology edges are exactly the hug-edges](unambiguous-false-positive-orthology-edges.md)
 
 ## Expansion
