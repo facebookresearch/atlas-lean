@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch7Entry13Bernoullipolyadd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca2ac133365c272dd0a64e4e7614302da0f944f7da15b478a1b66c93a854dd7b", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ed3fc490cc769eee508e5376065a98d08327b7f083930196e026de98dd51c361"}
+  ]
+}

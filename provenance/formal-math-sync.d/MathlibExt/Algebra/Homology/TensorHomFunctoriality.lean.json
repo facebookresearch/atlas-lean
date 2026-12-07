@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TensorHomFunctoriality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e18feba9bc1227a13c73f1c0b18d063e43ab5f58e74259564befb2192454ee74", "rationale": "Retain the genuine finite-sum tensor-map laws in the original category, grading monoid, shape, sign and universe generality. Remove the unused CochainTensorSummands and CochainBifunctor imports and the redundant remote tensor-zero simp attribute. The native mapBifunctorMap-zero simp laws already apply to the tensorHom abbreviation; preserve the verbatim Tau Ceti tensor-summand port and document where the other laws live. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e9fec24aa32b6703e6940ceecf09444eb8561a2f0fffa5b713ece8d796b47180"}
+  ]
+}
