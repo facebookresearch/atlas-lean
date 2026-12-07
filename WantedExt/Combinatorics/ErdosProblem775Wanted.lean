@@ -98,11 +98,12 @@ $n\geq N$, every $n$-vertex $k$-uniform hypergraph contains no more than $n-C$ d
 cliques.” The second is settled by the paper's abstract: “We prove that for any $k \ge 3$, every
 $k$-uniform hypergraph on $n$ vertices contains at most $n - \omega(1)$ different sizes of cliques
 (maximal complete subgraphs). In particular, the 3-uniform case answers a question of Erdős.” The
-two bounds for graphs are not settled by the sources quoted here. Section 1 of Gao's paper, where
-$\log$ is to the base $2$ and $g(n,k)$ is “the largest possible number of distinct clique sizes in a
-$k$-uniform hypergraph of $n$ vertices”, attributes them to J. W. Moon and L. Moser (1965), who
-proved “$n-\log n-2\log\log n<g(n,2)\leq n-\lfloor\log n\rfloor$”, and to J. H. Spencer (1971), who
-proved “that $g(n,2)>n-\log n-O(1)$”.
+two bounds for graphs are stated in Gao (2026, §1) as results of Spencer (1971) and Moon–Moser
+(1965); those papers were not read here, so this line does not record those parts as settled.
+Section 1 of Gao's paper, where $\log$ is to the base $2$ and $g(n,k)$ is “the largest possible
+number of distinct clique sizes in a $k$-uniform hypergraph of $n$ vertices”, attributes them to J.
+W. Moon and L. Moser (1965), who proved “$n-\log n-2\log\log n<g(n,2)\leq n-\lfloor\log n\rfloor$”,
+and to J. H. Spencer (1971), who proved “that $g(n,2)>n-\log n-O(1)$”.
 
 Source: J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93,
 https://doi.org/10.1016/j.jctb.2026.07.001 (arXiv:2510.14804v3); J. W. Moon and L. Moser, On cliques
