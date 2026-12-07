@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.InformationRetrieval.SortedPostingsIntersection
 
 namespace Cslib.InformationRetrieval
@@ -39,7 +38,7 @@ C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retriev
 (Cambridge University Press, 2008), §1.3, Figure 1.6 and the following paragraph,
 pp. 10–11. The book gives the linear bound; the exact constant follows because
 each comparison advances at least one pointer and the last exhausts an input. -/
-public theorem_wanted invertedIndex_intersection_guarantee
+public theorem invertedIndex_intersection_guarantee
     {N : ℕ} {τ α : Type*} [DecidableEq τ] [LinearOrder α]
     (corpus : Corpus N τ) (xs ys : List α)
     (hxs : xs.Pairwise (· < ·)) (hys : ys.Pairwise (· < ·)) :
@@ -52,6 +51,15 @@ public theorem_wanted invertedIndex_intersection_guarantee
       intersectPostingsTests xs ys ≤ 2 * (xs.length + ys.length - 1)) ∧
     (xs = [] ∨ ys = [] →
       (intersectPostings xs ys).ret = [] ∧
-      (intersectPostings xs ys).time = 0 ∧ intersectPostingsTests xs ys = 0)
+      (intersectPostings xs ys).time = 0 ∧ intersectPostingsTests xs ys = 0) := by
+  refine ⟨fun t => ⟨postings_pairwise_lt corpus t, fun d => ?_⟩,
+    intersectPostings_pairwise_lt hxs,
+    mem_intersectPostings (hxs.imp le_of_lt) (hys.imp le_of_lt),
+    fun _ _ => ⟨intersectPostings_time_le xs ys, ?_⟩, ?_⟩
+  · simp [buildIndex, postings]
+  · have := intersectPostings_time_le xs ys
+    unfold intersectPostingsTests
+    omega
+  · rintro (rfl | rfl) <;> simp [intersectPostingsTests]
 
 end Cslib.InformationRetrieval
