@@ -20,18 +20,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module proves `squareLaw_kinetics`: for `Kd > 0`, `c ≥ 0`, `Imax > 0` and
 the square law `I(t) / Imax = b(t)^2` with `b(t) = c(t) / (Kd + c(t))`, an assumed
-exponential depletion `b(t) = b₀ * Real.exp (-t / τ)` with `0 < τ` and `0 ≤ b₀ < 1`
-gives a current decay with time constant `τ / 2`, and an assumed recovery
-`b(t) = 1 - Real.exp (-t / τ)` with `0 < τ` gives the squared recovery curve,
+exponential depletion `b(t) = b₀ * Real.exp (-t / τ)` for `t ≥ 0` with `0 < τ` and
+`0 ≤ b₀ < 1` gives a current decay with time constant `τ / 2`, and an assumed recovery
+`b(t) = 1 - Real.exp (-t / τ)` for `t ≥ 0` with `0 < τ` gives the squared recovery curve,
 S-shaped with zero initial slope and an inflection point at `t = τ * Real.log 2`.
 
 It provides `boundFraction`, the fast-equilibrium bound fraction
 `b(t) = c(t) / (Kd + c(t))`; `IsInflectionPoint`, which certifies an inflection
 point of a function from its first two derivatives; and `squareLaw_kinetics`,
 the main theorem: for `Kd > 0`, `c ≥ 0`, `Imax > 0` and the square law
-`I(t) / Imax = b(t)^2`, exponential depletion `b(t) = b₀ * Real.exp (-t / τ)` with
-`0 < τ` and `0 ≤ b₀ < 1` yields `I(t) / Imax = b₀ ^ 2 * Real.exp (-2 * t / τ)` for
-`t ≥ 0`, while recovery `b(t) = 1 - Real.exp (-t / τ)` with `0 < τ` yields
+`I(t) / Imax = b(t)^2`, exponential depletion `b(t) = b₀ * Real.exp (-t / τ)` for
+`t ≥ 0` with `0 < τ` and `0 ≤ b₀ < 1` yields `I(t) / Imax = b₀ ^ 2 * Real.exp (-2 * t / τ)`
+for `t ≥ 0`, while recovery `b(t) = 1 - Real.exp (-t / τ)` for `t ≥ 0` with `0 < τ` yields
 `I(t) / Imax = (1 - Real.exp (-t / τ)) ^ 2` for `t ≥ 0`, with
 `fun t => I t / Imax` having one-sided derivative `0` at `0` within `[0, ∞)` and the
 recovery curve `(1 - Real.exp (-t / τ)) ^ 2` having an inflection point at
