@@ -157,6 +157,18 @@ private lemma immersionCompTargetChange_symm_apply {F : Type*}
       e₂ (immersionCompCoordChange (J := J) e e' (e₂.symm z).1, (e₂.symm z).2) := by
   simp [immersionCompTargetChange]
 
+/-- If `φ : E'' → E''` is `C^n` on `s` and `e₂ : E'' × F ≃L[𝕜] E'''` is a continuous linear
+equivalence, then the map `z ↦ e₂ (φ (e₂.symm z).1, (e₂.symm z).2)` is `C^n` on
+`e₂.symm ⁻¹' (s ×ˢ univ)`. -/
+private lemma contDiffOn_conj_prodMap_id {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (e₂ : (E'' × F) ≃L[𝕜] E''') {φ : E'' → E''} {s : Set E''} (hφ : ContDiffOn 𝕜 n φ s) :
+    ContDiffOn 𝕜 n (fun z ↦ e₂ (φ (e₂.symm z).1, (e₂.symm z).2))
+      (e₂.symm ⁻¹' (s ×ˢ Set.univ)) := by
+  have hprod := hφ.prodMap (by fun_prop : ContDiffOn 𝕜 n (id : F → F) Set.univ)
+  have hin := hprod.comp (by fun_prop : ContDiffOn 𝕜 n e₂.symm (e₂.symm ⁻¹' (s ×ˢ Set.univ)))
+    (fun _ hz ↦ hz)
+  exact (by fun_prop : ContDiff 𝕜 n e₂).comp_contDiffOn hin
+
 private lemma immersionCompTargetChange_contDiffOn {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
     (e₂ : (E'' × F) ≃L[𝕜] E''') (e e' : OpenPartialHomeomorph N G)
@@ -165,14 +177,9 @@ private lemma immersionCompTargetChange_contDiffOn {F : Type*}
     ContDiffOn 𝕜 n (immersionCompTargetChange (J := J) e₂ e e')
       (immersionCompTargetChange (J := J) e₂ e e').source := by
   rw [immersionCompTargetChange_source]
-  have hprod := (immersionCompCoordChange_symm_contDiffOn e e' he he').prodMap
-    (by fun_prop : ContDiffOn 𝕜 n (id : F → F) Set.univ)
-  have hin := hprod.comp (by fun_prop : ContDiffOn 𝕜 n e₂.symm
-    (e₂.symm ⁻¹' ((immersionCompCoordChange (J := J) e e').target ×ˢ Set.univ)))
-    (fun _ hz ↦ hz)
-  have hout := (by fun_prop : ContDiff 𝕜 n e₂).comp_contDiffOn hin
-  exact hout.congr fun z _ ↦ by
-    simpa [Function.comp_def, Prod.map] using immersionCompTargetChange_apply e₂ e e' z
+  exact (contDiffOn_conj_prodMap_id e₂
+    (immersionCompCoordChange_symm_contDiffOn e e' he he')).congr fun z _ ↦
+      immersionCompTargetChange_apply e₂ e e' z
 
 private lemma immersionCompTargetChange_symm_contDiffOn {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless]
@@ -182,14 +189,9 @@ private lemma immersionCompTargetChange_symm_contDiffOn {F : Type*}
     ContDiffOn 𝕜 n (immersionCompTargetChange (J := J) e₂ e e').symm
       (immersionCompTargetChange (J := J) e₂ e e').target := by
   rw [immersionCompTargetChange_target]
-  have hprod := (immersionCompCoordChange_contDiffOn e e' he he').prodMap
-    (by fun_prop : ContDiffOn 𝕜 n (id : F → F) Set.univ)
-  have hin := hprod.comp (by fun_prop : ContDiffOn 𝕜 n e₂.symm
-    (e₂.symm ⁻¹' ((immersionCompCoordChange (J := J) e e').source ×ˢ Set.univ)))
-    (fun _ hz ↦ hz)
-  have hout := (by fun_prop : ContDiff 𝕜 n e₂).comp_contDiffOn hin
-  exact hout.congr fun z _ ↦ by
-    simpa [Function.comp_def, Prod.map] using immersionCompTargetChange_symm_apply e₂ e e' z
+  exact (contDiffOn_conj_prodMap_id e₂
+    (immersionCompCoordChange_contDiffOn e e' he he')).congr fun z _ ↦
+      immersionCompTargetChange_symm_apply e₂ e e' z
 
 private def immersionCompModelTargetChange {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless] [J'.Boundaryless]
@@ -267,6 +269,17 @@ private lemma immersionCompCoordChange_mem_source [J.Boundaryless]
   have hye : y ∈ e.source := by simpa using hy
   exact ⟨y, ⟨hye, hsource hye⟩, rfl⟩
 
+omit [ChartedSpace H M] in
+/-- If `g ∘ f ∘ (φ.extend I).symm` agrees with `w` on `(φ.extend I).target`, then
+`g (f p) = w (φ.extend I p)` for every point `p` of `φ.source`. -/
+private lemma apply_eq_of_eqOn_extend_target {Y α : Type*} {φ : OpenPartialHomeomorph M H}
+    {f : M → Y} {g : Y → α} {w : E → α}
+    (h : Set.EqOn (g ∘ f ∘ (φ.extend I).symm) w (φ.extend I).target)
+    {p : M} (hp : p ∈ φ.source) : g (f p) = w (φ.extend I p) := by
+  have hpext := h ((φ.extend I).map_source (by simpa using hp))
+  simp only [Function.comp_apply] at hpext
+  rwa [(φ.extend I).left_inv (by simpa using hp)] at hpext
+
 private lemma immersionComp_adapted_writtenInCharts {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] [J.Boundaryless] [J'.Boundaryless]
     {g : N → N'} {y : N} (hg : IsImmersionAtOfComplement F J J' n g y)
@@ -284,20 +297,9 @@ private lemma immersionComp_adapted_writtenInCharts {F : Type*}
       hg.domChart.extend J ((e.extend J).symm z) := by
     rw [immersionCompCoordChange_apply]
     rfl
-  have hθtarget : immersionCompCoordChange (J := J) e hg.domChart z ∈
-      (hg.domChart.extend J).target := by
-    rw [hθ]
-    exact (hg.domChart.extend J).map_source (by simpa using hp)
-  have hback : (hg.domChart.extend J).symm
-      (immersionCompCoordChange (J := J) e hg.domChart z) = (e.extend J).symm z := by
-    rw [hθ, (hg.domChart.extend J).left_inv (by simpa using hp)]
-  have hnormal : hg.codChart.extend J'
-      (g ((hg.domChart.extend J).symm
-        (immersionCompCoordChange (J := J) e hg.domChart z))) =
-      hg.equiv (immersionCompCoordChange (J := J) e hg.domChart z, 0) := by
-    simpa [Function.comp_def] using hg.writtenInCharts hθtarget
   simp only [Function.comp_apply]
-  rw [immersionCompCodChart_extend_apply, ← hback, hnormal, immersionCompTargetChange_apply]
+  rw [immersionCompCodChart_extend_apply, apply_eq_of_eqOn_extend_target hg.writtenInCharts hp,
+    ← hθ, immersionCompTargetChange_apply]
   simp [hzθ]
 
 omit [ChartedSpace G N] in
@@ -321,29 +323,14 @@ private lemma immersionComp_mem_codChart_source {F : Type*}
     (immersionCompModelTargetChange (J := J) (J' := J') hg.equiv e hg.domChart).source
   rw [immersionCompModelTargetChange_mem_source_iff]
   have hy' : y ∈ hg.domChart.source := hsource hy
-  have hz : e.extend J y ∈ (e.extend J).target :=
-    (e.extend J).map_source (by simpa using hy)
-  have hzθ := immersionCompCoordChange_mem_source e hg.domChart hsource hz
-  have heback : (e.extend J).symm (e.extend J y) = y :=
-    (e.extend J).left_inv (by simpa using hy)
-  have hθ : immersionCompCoordChange (J := J) e hg.domChart (e.extend J y) =
-      hg.domChart.extend J y := by
-    rw [immersionCompCoordChange_apply]
-    change hg.domChart.extend J ((e.extend J).symm (e.extend J y)) = _
-    rw [heback]
-  have hθtarget := (immersionCompCoordChange (J := J) e hg.domChart).map_source hzθ
-  have hnormal : hg.codChart.extend J' (g y) = hg.equiv (hg.domChart.extend J y, 0) := by
-    have h := hg.writtenInCharts ((hg.domChart.extend J).map_source (by simpa using hy'))
-    have hgback : (hg.domChart.extend J).symm (hg.domChart.extend J y) = y :=
-      (hg.domChart.extend J).left_inv (by simpa using hy')
-    simp only [Function.comp_apply] at h
-    rwa [hgback] at h
   change J' (hg.codChart (g y)) ∈ _
   change hg.codChart.extend J' (g y) ∈ _
-  rw [hnormal, immersionCompTargetChange_source]
-  simp only [Set.mem_preimage, ContinuousLinearEquiv.symm_apply_apply, Set.mem_prod,
-    Set.mem_univ, and_true]
-  rwa [← hθ]
+  rw [apply_eq_of_eqOn_extend_target hg.writtenInCharts hy', immersionCompTargetChange_source]
+  simp only [Function.comp_apply, Set.mem_preimage, ContinuousLinearEquiv.symm_apply_apply,
+    Set.mem_prod, Set.mem_univ, and_true]
+  rw [immersionCompCoordChange_target, ← PartialEquiv.symm_source,
+    ModelWithCorners.extendCoordChange_symm, ← OpenPartialHomeomorph.extend_image_source_inter]
+  exact ⟨y, ⟨hy', hy⟩, rfl⟩
 
 set_option maxHeartbeats 800000 in
 -- The nested chart and partial-equivalence calculation needs extra elaboration budget.
@@ -417,26 +404,11 @@ theorem _root_.Manifold.IsImmersionAtOfComplement.comp {F₁ F₂ : Type*}
     change domChart.extend I p = z at h
     rw [← h]
     rfl
-  have hz' : z ∈ (hf.domChart.extend I).target := by
-    rw [← hfz]
-    exact (hf.domChart.extend I).map_source (by simpa using hp)
-  have hfp : hf.codChart.extend J (f p) = hf.equiv (z, 0) := by
-    have h := hf.writtenInCharts hz'
-    have hback : (hf.domChart.extend I).symm z = p := by
-      rw [← hfz, (hf.domChart.extend I).left_inv (by simpa using hp)]
-    simpa only [Function.comp_apply, hback] using h
-  have hpmid : f p ∈ midChart.source := hmap hpdom
   have hw : midChart.extend J (f p) = hf.equiv (z, 0) := by
-    rw [show midChart.extend J (f p) = hf.codChart.extend J (f p) by rfl]
-    exact hfp
-  have hwt : midChart.extend J (f p) ∈ (midChart.extend J).target :=
-    (midChart.extend J).map_source (by simpa using hpmid)
-  have hgp := hgWritten hwt
-  have hback : (midChart.extend J).symm (midChart.extend J (f p)) = f p :=
-    (midChart.extend J).left_inv (by simpa using hpmid)
-  simp only [Function.comp_apply, hback] at hgp
+    rw [show midChart.extend J (f p) = hf.codChart.extend J (f p) by rfl, ← hfz]
+    exact apply_eq_of_eqOn_extend_target hf.writtenInCharts hp
   change codChart.extend J' (g (f p)) = immersionCompEquiv hf.equiv hg.equiv (z, 0)
-  rw [hgp, hw]
+  rw [apply_eq_of_eqOn_extend_target hgWritten (hmap hpdom), Function.comp_apply, hw]
   exact (immersionCompEquiv_apply_zero hf.equiv hg.equiv z).symm
 
 /-- **Composition of immersions at a point over boundaryless models.** Let $\mathbb{K}$ be a
