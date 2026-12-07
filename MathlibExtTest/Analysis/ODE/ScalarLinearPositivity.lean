@@ -21,6 +21,8 @@ import Mathlib.Tactic.NormNum
   the coefficient is singular where `d = -1`, which a nonnegative solution never reaches.
 * A function nonnegative on `[0, ∞)` with derivative `1 - x²` is positive at every `t > 0`: where
   it would vanish, its derivative would be `1`.
+* A function with `u(0) = 1` and derivative `x² - 2 u` on `[0, ∞)`, for any `x`, stays positive,
+  since its derivative is at least `-2 u`.
 -/
 
 namespace MathlibExtTest.Analysis.ODE.ScalarLinearPositivity
@@ -42,5 +44,10 @@ example (d y : ℝ → ℝ) (hy : Continuous y)
 example (x : ℝ → ℝ) (hx : ∀ τ, 0 ≤ τ → 0 ≤ x τ) (hd : ∀ τ, HasDerivAt x (1 - x τ ^ 2) τ) {t : ℝ}
     (ht : 0 < t) : 0 < x t :=
   pos_of_nonneg_of_hasDerivAt hx (hd t) ht fun h0 => by rw [h0]; norm_num
+
+example (u x : ℝ → ℝ) (hu : ∀ t, 0 ≤ t → HasDerivWithinAt u (x t ^ 2 - 2 * u t) (Ici 0) t)
+    (h0 : u 0 = 1) {t : ℝ} (ht : 0 ≤ t) : 0 < u t :=
+  pos_of_neg_mul_le_hasDerivWithinAt (k := 2) hu
+    (fun s _ => by nlinarith [sq_nonneg (x s)]) (by rw [h0]; norm_num) ht
 
 end MathlibExtTest.Analysis.ODE.ScalarLinearPositivity

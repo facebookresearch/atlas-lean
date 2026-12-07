@@ -1,11 +1,10 @@
-# Nagell–Lutz theorem
+# Nagell–Lutz: y^2 divides 4A^3 + 27B^2
 
-Every nonzero rational torsion point on an integral short Weierstrass elliptic curve $y^2 = x^3 + Ax + B$ has integer coordinates, and either $y = 0$ or $y^2$ divides $4A^3 + 27B^2$.
+For a nonzero rational torsion point $(x, y)$ on an integral short Weierstrass elliptic curve $y^2 = x^3 + Ax + B$, either $y = 0$ or $y^2$ divides $4A^3 + 27B^2$.
 
-Let $A, B \in \mathbb{Z}$ satisfy $D = 4A^3 + 27B^2 \ne 0$, so that $E \colon y^2 = x^3 + Ax + B$ is an elliptic curve over $\mathbb{Q}$ with discriminant $\Delta = -16D \ne 0$. If $P = (x, y) \in E(\mathbb{Q}) \setminus \{O\}$ has finite order in the group $E(\mathbb{Q})$, then:
+Let $A, B \in \mathbb{Z}$ satisfy $D = 4A^3 + 27B^2 \ne 0$, so that $E \colon y^2 = x^3 + Ax + B$ is an elliptic curve over $\mathbb{Q}$ with discriminant $\Delta = -16D \ne 0$. If $P = (x, y) \in E(\mathbb{Q}) \setminus \{O\}$ has finite order in the group $E(\mathbb{Q})$, then
 
-1. $x \in \mathbb{Z}$ and $y \in \mathbb{Z}$;
-2. either $y = 0$ (equivalently, $2P = O$) or $y^2 \mid D$ (and in particular $y^2 \mid \Delta$).
+either $y = 0$ (equivalently, $2P = O$) or $y^2 \mid D$ (and in particular $y^2 \mid \Delta$).
 
 ## Proof sketch
 
@@ -26,7 +25,6 @@ shows that $y^2$ divides $D = 4A^3 + 27B^2$.
 ## Depends on
 
 - [Nagell–Lutz integrality](../../../diophantine-equations/higher-degree-equations/generalized-fruit-equation/short-weierstrass-torsion-integral.md), for the integral short Weierstrass curve and integrality clause
-- [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the group $E(\mathbb{Q})$ of rational points
 
 ## Proof depends on
 
@@ -35,4 +33,4 @@ shows that $y^2$ divides $D = 4A^3 + 27B^2$.
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §7, Theorem VIII.7.1 and Corollary VIII.7.2, pp. 239–241.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §7, Theorem VIII.7.1 (p. 240) and Corollary VIII.7.2 (pp. 240–241).

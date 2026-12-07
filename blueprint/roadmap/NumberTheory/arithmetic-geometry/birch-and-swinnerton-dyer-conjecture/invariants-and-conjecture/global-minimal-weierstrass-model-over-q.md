@@ -26,4 +26,4 @@ Over a number field $K$, the obstruction to the existence of a global minimal We
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §8, Proposition VIII.8.2 and Corollary VIII.8.3, pp. 244–245.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §8, Proposition VIII.8.2 and Corollary VIII.8.3, pp. 244–245 (existence), and Chapter VII, Proposition VII.1.3(b), p. 186 (uniqueness at each prime).

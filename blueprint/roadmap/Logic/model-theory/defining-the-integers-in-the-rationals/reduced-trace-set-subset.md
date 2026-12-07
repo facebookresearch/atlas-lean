@@ -1,4 +1,4 @@
-# $S_{a,b}$ lies in $\mathbb{Z}_{(p)}$ for $p \in \Delta_{a,b}$, and in $(-2, 2)$ when $\infty \in \Delta_{a,b}$
+# $S_{a,b}$ lies in $\mathbb{Z}_{(p)}$ for $p \in \Delta_{a,b}$, and in $\lbrack -2, 2 \rbrack$ when $\infty \in \Delta_{a,b}$
 
 **$S_{a,b}$ lies in $\mathbb{Z}_{(p)}$ for $p \in \Delta_{a,b}$, and in $[-2, 2]$ when
 $\infty \in \Delta_{a,b}$.** Let $a, b \in \mathbb{Q}^\times$. Every

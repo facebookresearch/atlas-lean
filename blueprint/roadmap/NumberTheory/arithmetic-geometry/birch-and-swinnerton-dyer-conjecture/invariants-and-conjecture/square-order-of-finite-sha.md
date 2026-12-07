@@ -15,7 +15,6 @@ Cassels's pairing $\langle \cdot, \cdot \rangle$ on $\text{Ш}(E/K) \times \text
 ## Depends on
 
 - [The Shafarevich–Tate group of an elliptic curve over a number field](../../cassels-tate-pairing/elliptic-tate-shafarevich.md), for the Shafarevich–Tate group $\text{Ш}(E/K)$
-- [Cassels' pairing on the Shafarevich–Tate group of an elliptic curve](../../cassels-tate-pairing/cassels-tate-pairing.md), for Cassels's alternating pairing on $\text{Ш}(E/K)$
 
 ## Proof depends on
 

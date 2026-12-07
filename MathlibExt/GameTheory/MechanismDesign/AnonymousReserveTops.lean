@@ -67,6 +67,11 @@ With `TRI(∞)` buyers the best reserve need not be a top:
 * `anonymousReserveBenchmark_eq_tops_max_one`: with exactly one `TRI(∞)` buyer the benchmark is the
   larger of `1` and the supremum of the revenues at the finite tops (`0` if there are none). Whether
   some reserve attains it depends on the instance.
+* `anonymousReserveRevenue_lt_one_of_lt_tops`, `anonymousReserveBenchmark_eq_one_of_tops_le_one`:
+  with exactly one `TRI(∞)` buyer every reserve above every finite top earns less than `1`, and the
+  benchmark is `1` when the revenue at every top is at most `1`.
+
+`reserveTops_nonneg`: every finite top is nonnegative, from the buyer laws alone.
 
 With two `TRI(∞)` buyers a reserve above every top can earn more than `1`: the second bid can exceed
 the reserve. The tests check this at the reserve `3`.
@@ -432,6 +437,28 @@ lemma reserveTops_nonempty (hno : ∀ i, kind i ≠ equalRevenue) : (reserveTops
   | point c => exact ⟨c, Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i, by simp [hk, tops]⟩⟩
   | equalRevenue => exact absurd hk (hno i)
 
+omit [Nonempty (Fin n)] [∀ i, IsProbabilityMeasure (μ i)] in
+/-- **The finite tops are nonnegative.** A triangular top `θ.v` is positive and a point mass `c`
+comes with `0 ≤ c` in `ReserveBuyer.IsLaw`; `TRI(∞)` has no top. -/
+lemma reserveTops_nonneg (hlaw : ∀ i, (kind i).IsLaw (μ i)) : ∀ v ∈ reserveTops kind, 0 ≤ v := by
+  intro v hv
+  obtain ⟨i, -, hi⟩ := Finset.mem_biUnion.1 hv
+  have hl := hlaw i
+  cases hk : kind i with
+  | tri θ =>
+    rw [hk] at hi
+    simp only [tops, Finset.mem_singleton] at hi
+    rw [hi]
+    exact θ.v_pos.le
+  | point c =>
+    rw [hk] at hi hl
+    simp only [tops, Finset.mem_singleton] at hi
+    rw [hi]
+    exact hl.1
+  | equalRevenue =>
+    rw [hk] at hi
+    simp [tops] at hi
+
 /-- **Lemma 9, attainment: some top is a best reserve.** For a nonempty finite set of independent
 buyers whose laws are triangular laws or point masses (no `TRI(∞)` buyer), some finite top earns the
 anonymous-reserve benchmark. Several tops can attain it.
@@ -550,5 +577,28 @@ theorem anonymousReserveBenchmark_eq_tops_max_one (hlaw : ∀ i, (kind i).IsLaw 
       have h2 : 1 / (1 - c') * (1 - c') = 1 := by field_simp
       nlinarith
     nlinarith
+
+/-- **One `TRI(∞)` buyer: reserves above every top earn less than `1`.** For a nonempty finite set
+of independent buyers whose laws are of the given kinds, exactly one of them `TRI(∞)`, a reserve
+`r ≥ 0` above every finite top has expected receipt less than `1`. Its exact value is given by
+`anonymousReserveRevenue_eq_of_lt_tops_of_unique`. -/
+theorem anonymousReserveRevenue_lt_one_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw (μ i))
+    {i₀ : Fin n} (hi₀ : kind i₀ = equalRevenue) (hone : ∀ j, kind j = equalRevenue → j = i₀)
+    {r : ℝ} (hr : 0 ≤ r) (htop : ∀ v ∈ reserveTops kind, v < r) :
+    anonymousReserveRevenue μ r < 1 := by
+  rw [anonymousReserveRevenue_eq_of_lt_tops_of_unique hlaw hi₀ hone hr htop, ← ENNReal.ofReal_one,
+    ENNReal.ofReal_lt_ofReal_iff one_pos, div_lt_one (by linarith)]
+  linarith
+
+/-- **One `TRI(∞)` buyer and revenue at most `1` at every top: the benchmark is `1`.** For a
+nonempty finite set of independent buyers whose laws are of the given kinds, exactly one of them
+`TRI(∞)`, if the revenue at every finite top is at most `1` then the anonymous-reserve benchmark is
+`1`. -/
+theorem anonymousReserveBenchmark_eq_one_of_tops_le_one (hlaw : ∀ i, (kind i).IsLaw (μ i))
+    {i₀ : Fin n} (hi₀ : kind i₀ = equalRevenue) (hone : ∀ j, kind j = equalRevenue → j = i₀)
+    (hle : ∀ v ∈ reserveTops kind, anonymousReserveRevenue μ v ≤ 1) :
+    anonymousReserveBenchmark μ = 1 := by
+  rw [anonymousReserveBenchmark_eq_tops_max_one hlaw (reserveTops_nonneg hlaw) hi₀ hone]
+  exact sup_eq_right.2 (iSup₂_le hle)
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

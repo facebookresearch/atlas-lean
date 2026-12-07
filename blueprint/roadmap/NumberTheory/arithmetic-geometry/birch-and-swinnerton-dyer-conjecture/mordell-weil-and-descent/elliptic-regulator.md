@@ -25,5 +25,4 @@ Any other choice of $\mathbb{Z}$-basis of $E(K)/E(K)_{\mathrm{tors}}$ differs by
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Appendix C, §16.5, pp. 453–454.
-- Andrew Wiles, [*The Birch and Swinnerton-Dyer Conjecture*](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf), in *The Millennium Prize Problems*, Clay Mathematics Institute / AMS, 2006, pp. 31–44, §1.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §9, p. 253 (the regulator, with $R = 1$ for rank $0$, and Corollary VIII.9.7 for its positivity).
