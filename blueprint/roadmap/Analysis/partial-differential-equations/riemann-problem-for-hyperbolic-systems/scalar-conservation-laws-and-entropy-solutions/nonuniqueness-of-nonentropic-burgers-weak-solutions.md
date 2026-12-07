@@ -14,7 +14,7 @@ Then:
 
 1. both $u_{\mathrm{sh}}$ and $u_{\mathrm{rf}}$ are integral weak solutions of the same Cauchy problem;
 2. $u_{\mathrm{sh}}$ violates the Lax entropy condition along $x = t / 2$ because $f'(u_-) = 0 < 1/2 = s < 1 = f'(u_+)$;
-3. $u_{\mathrm{rf}}$ is continuous for $t > 0$ and is the unique Kružkov entropy solution (by direct verification of the Kružkov entropy inequalities and Kružkov's $L^1$-contraction uniqueness theorem).
+3. $u_{\mathrm{rf}}$ is continuous for $t > 0$.
 
 Direct verification checks that $u_{\mathrm{sh}}$ satisfies Rankine–Hugoniot with $s = (1/2 - 0)/(1 - 0) = 1/2$, while $u_{\mathrm{rf}}$ solves $u_t + u u_x = 0$ classically on each of the three open regions with zero jumps across $x = 0$ and $x = t$.
 
@@ -23,13 +23,11 @@ Direct verification checks that $u_{\mathrm{sh}}$ satisfies Rankine–Hugoniot w
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
-- [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
 
 ## Proof depends on
 
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
-- [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
 
 ## Sources
 

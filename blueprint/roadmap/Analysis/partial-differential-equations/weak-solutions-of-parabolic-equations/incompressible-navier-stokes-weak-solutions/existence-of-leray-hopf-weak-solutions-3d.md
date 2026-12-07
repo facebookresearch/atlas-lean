@@ -4,7 +4,7 @@ In dimensions two and three, the incompressible Navier–Stokes initial-boundary
 
 Let $U \subseteq \mathbb{R}^n$ ($n \in \{2, 3\}$) be a bounded open Lipschitz domain, let $\nu > 0$, let $T > 0$, let $u_0 \in H$, and let $f \in L^2(0, T; V')$. Then there exists at least one Leray–Hopf weak solution $u \in L^\infty(0, T; H) \cap L^2(0, T; V)$ of the incompressible Navier–Stokes equations on $U \times (0, T)$ with $u(0) = u_0$. Furthermore, for $n = 3$, the weak time derivative satisfies $u' \in L^{4/3}(0, T; V')$ (for $n = 2$, $u' \in L^2(0, T; V')$).
 
-For forced three-dimensional Navier–Stokes equations on $\mathbb{R}^3$, nonuniqueness of Leray–Hopf weak solutions is known (Albritton–Brué–Colombo 2022), whereas global uniqueness and smoothness for the unforced ($f = 0$) 3D problem remain open.
+For forced three-dimensional Navier–Stokes equations on $\mathbb{R}^3$, nonuniqueness of Leray–Hopf weak solutions is known (Albritton–Brué–Colombo 2022).
 
 ## Depends on
 
