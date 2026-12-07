@@ -38,7 +38,7 @@ def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 
 /-- **Negation of the lower bound of Erdős Problem 753, as a statement.** For each real `c > 0`,
 there exist a positive integer `n` and a simple graph `G` on `Fin n` whose list chromatic number
-plus that of its complement is at most `n ^ (1/2 + c)`, refuting the proposed strict lower bound.
+plus that of its complement is at most `n ^ (1/2 + c)`.
 
 The proof uses Alon's upper bound of order `√(n log n)`, which is below `n ^ (1/2 + c)`
 for all sufficiently large `n` when `c > 0`.
