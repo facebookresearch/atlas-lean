@@ -25398,6 +25398,7 @@
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InducedPartitionTreeWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InfectionAgeHIVEquilibriumWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
+  "WantedExt/Biology/InformationDrivenVaccinationFinalSizeWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "WantedExt/Biology/InnovationWhitenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Change points in switching gene regulatory networks", "folder": "change-points-in-switching-gene-regulatory-networks"},
   "WantedExt/Biology/InteractionRatesReplicatorWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
