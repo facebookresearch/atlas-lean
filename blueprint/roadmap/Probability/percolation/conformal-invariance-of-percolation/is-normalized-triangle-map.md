@@ -1,3 +1,4 @@
 # Is Normalized Triangle Map
 
-The normalization at the first three boundary marks.
+`f` is a conformal closure homeomorphism of `D` onto the open triangle
+(`IsConformalHomeomorph D triangle f`) with `f a = 0`, `f b = 1` and `f c = exp (iπ/3)`.
