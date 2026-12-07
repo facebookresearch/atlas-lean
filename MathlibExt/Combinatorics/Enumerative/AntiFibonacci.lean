@@ -11,7 +11,6 @@ module
 public import Mathlib.Data.Nat.Log
 public import MathlibExt.Combinatorics.Enumerative.AntiBonacci
 import Mathlib.Data.List.Infix
-import all MathlibExt.Combinatorics.Enumerative.AntiBonacci
 
 /-!
 # Anti-Fibonacci numbers and the period-doubling word
@@ -47,7 +46,8 @@ public def periodDoublingWord : ℕ → List ℕ
 at $0$) of the period-doubling word is the letter at index $k$ of the word obtained by applying
 the period-doubling substitution $1 \mapsto 10$, $0 \mapsto 11$ to the one-letter word $1$ a total
 of $\lfloor \log_2 k \rfloor + 1$ times, where $\lfloor \log_2 0 \rfloor$ is taken to be $0$.
-That word has length $2^{\lfloor \log_2 k \rfloor + 1} \le 2k + 2$, so it contains index $k$.
+That word has length $2^{\lfloor \log_2 k \rfloor + 1}$, and
+$k < 2^{\lfloor \log_2 k \rfloor + 1}$, so index $k$ is in bounds.
 
 Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
 Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
@@ -204,8 +204,6 @@ public theorem antiFibonacci_small :
 
 namespace zaslavsky_antiFibonacci
 
-open antiBonacci_mem_Icc_and_modEq
-
 private theorem expanded_get (w : List ℕ) (j : ℕ) (hj : j < w.length) :
     (w.flatMap fun c => if c = 1 then [1, 0] else [1, 1]).getD (2 * j) 0 = 1 ∧
       (w.flatMap fun c => if c = 1 then [1, 0] else [1, 1]).getD (2 * j + 1) 0 =
@@ -240,27 +238,26 @@ private theorem doubling_step (j : ℕ) :
     periodDoublingWord_getD hodd, periodDoublingWord_getD hj] at h
   exact h
 
-private theorem two_gt_one : 1 < (2 : ℕ) := by decide
-
 -- The omitted zero-based position in each five-number interval is 2 or 3.
 -- At even indices it is 2; at odd indices it swaps 2 and 3 from the parent interval.
-private theorem hole_add_doubling (k : ℕ) :
-    hole 2 two_gt_one k + periodDoubling k = 3 := by
+private theorem omitted_add_doubling (omitted : ℕ → ℕ)
+    (bounds : ∀ q, 2 ≤ omitted q ∧ omitted q < 4)
+    (step : ∀ q, omitted q + q % 2 = 2 + min 2 ((q % 2 + 1) * 2 - omitted (q / 2)))
+    (k : ℕ) :
+    omitted k + periodDoubling k = 3 := by
   induction k using Nat.strong_induction_on with
   | ind k ih =>
     let j := k / 2
-    have hb := hole_bounds two_gt_one j
-    change 2 ≤ hole 2 two_gt_one j ∧ hole 2 two_gt_one j < 4 at hb
-    obtain ⟨hl, hu⟩ := hb
-    have hh := hole_step two_gt_one k
-    change hole 2 two_gt_one k + k % 2 =
-      2 + min 2 ((k % 2 + 1) * 2 - hole 2 two_gt_one j) at hh
+    obtain ⟨hl, hu⟩ := bounds j
+    have hh := step k
+    change omitted k + k % 2 =
+      2 + min 2 ((k % 2 + 1) * 2 - omitted j) at hh
     by_cases hrem : k % 2 = 0
     · have hk : k = 2 * j := by dsimp [j]; omega
       have hp : periodDoubling k = 1 := by rw [hk]; exact (doubling_step j).1
-      have hm : min 2 ((k % 2 + 1) * 2 - hole 2 two_gt_one j) = 0 := by
+      have hm : min 2 ((k % 2 + 1) * 2 - omitted j) = 0 := by
         rw [hrem]
-        change min 2 (2 - hole 2 two_gt_one j) = 0
+        change min 2 (2 - omitted j) = 0
         simp [Nat.sub_eq_zero_of_le hl]
       omega
     · have hrem' : k % 2 = 1 := by omega
@@ -270,10 +267,10 @@ private theorem hole_add_doubling (k : ℕ) :
       have hp : periodDoubling k = (if periodDoubling j = 1 then 0 else 1) := by
         rw [hk]
         exact (doubling_step j).2
-      have hm : min 2 ((k % 2 + 1) * 2 - hole 2 two_gt_one j) =
-          4 - hole 2 two_gt_one j := by
+      have hm : min 2 ((k % 2 + 1) * 2 - omitted j) =
+          4 - omitted j := by
         rw [hrem']
-        change min 2 (4 - hole 2 two_gt_one j) = 4 - hole 2 two_gt_one j
+        change min 2 (4 - omitted j) = 4 - omitted j
         exact min_eq_right (by omega)
       rw [hp]
       split <;> omega
@@ -297,28 +294,32 @@ private theorem state_agrees (t : ℕ) :
       simp [or_assoc, or_left_comm, or_comm]
     exact insert_eq _ _ _
 
-private theorem summands (t : ℕ) :
-    antiFibonacciA (t + 1) = entry 2 two_gt_one (2 * t) ∧
-      antiFibonacciB (t + 1) = entry 2 two_gt_one (2 * t + 1) ∧
+private abbrev greedyEntry (omitted : ℕ → ℕ) (i : ℕ) : ℕ :=
+  5 * (i / 4) + (i % 4 + (if omitted (i / 4) ≤ i % 4 then 1 else 0)) + 1
+
+private theorem summands {omitted : ℕ → ℕ}
+    (entries : ∀ t, (antiRecurrenceState [1, 1] (t + 1)).1 =
+      (List.range' (2 * t) 2).map (greedyEntry omitted)) (t : ℕ) :
+    antiFibonacciA (t + 1) = greedyEntry omitted (2 * t) ∧
+      antiFibonacciB (t + 1) = greedyEntry omitted (2 * t + 1) ∧
       antiFibonacciC (t + 1) = antiFibonacciA (t + 1) + antiFibonacciB (t + 1) := by
   obtain ⟨hab, hc, _⟩ := state_agrees t
-  change _ = antiRecurrenceBlock 2 (antiRecurrenceState (List.replicate 2 1) t).2 at hab
-  rw [next_block two_gt_one (state_spec two_gt_one t)] at hab
-  change _ = [entry 2 two_gt_one (2 * t), entry 2 two_gt_one (2 * t + 1)] at hab
+  rw [entries t] at hab
+  change _ = [greedyEntry omitted (2 * t), greedyEntry omitted (2 * t + 1)] at hab
   simp only [List.cons.injEq, and_true] at hab
   exact ⟨by simpa only [antiFibonacciA, Nat.add_sub_cancel] using hab.1,
     by simpa only [antiFibonacciB, Nat.add_sub_cancel] using hab.2,
     by simpa only [antiFibonacciA, antiFibonacciB, antiFibonacciC, Nat.add_sub_cancel] using hc⟩
 
-private theorem entry_at_four (k s : ℕ) (hs : s < 4) :
-    entry 2 two_gt_one (4 * k + s) =
-      5 * k + s + (if hole 2 two_gt_one k ≤ s then 1 else 0) + 1 := by
-  simpa only [width, skip, Nat.add_assoc] using
-    (entry_at two_gt_one k (show s < 2 * 2 from hs))
+private theorem entry_at_four (omitted : ℕ → ℕ) (k s : ℕ) (hs : s < 4) :
+    greedyEntry omitted (4 * k + s) =
+      5 * k + s + (if omitted k ≤ s then 1 else 0) + 1 := by
+  simp only [greedyEntry, show (4 * k + s) / 4 = k by omega,
+    show (4 * k + s) % 4 = s by omega, Nat.add_assoc]
 
 end zaslavsky_antiFibonacci
 
-open zaslavsky_antiFibonacci antiBonacci_mem_Icc_and_modEq in
+open zaslavsky_antiFibonacci in
 /-- **Zaslavsky's formulas for the anti-Fibonacci numbers.** Let $A_1 = 1$, $B_1 = 2$,
 $C_1 = 3$, and for $n \ge 1$ let $A_{n+1} < B_{n+1}$ be the two smallest positive integers not
 among $A_1, B_1, C_1, \ldots, A_n, B_n, C_n$ and $C_{n+1} = A_{n+1} + B_{n+1}$. Let
@@ -344,19 +345,18 @@ public theorem zaslavsky_antiFibonacci (k : ℕ) :
       antiFibonacciA (2 * k + 1) = 5 * k + 1 ∧ antiFibonacciB (2 * k + 1) = 5 * k + 2 ∧
       antiFibonacciA (2 * k + 2) = 5 * k + 3 + periodDoubling k ∧
       antiFibonacciB (2 * k + 2) = 5 * (k + 1) := by
-  obtain ⟨ha₀, hb₀, hc₀⟩ := summands (2 * k)
-  obtain ⟨ha₁, hb₁, hc₁⟩ := summands (2 * k + 1)
-  rw [show 2 * (2 * k) = 4 * k + 0 by omega, entry_at_four k 0 (by decide)] at ha₀
-  rw [show 2 * (2 * k) + 1 = 4 * k + 1 by omega, entry_at_four k 1 (by decide)] at hb₀
-  rw [show 2 * (2 * k + 1) = 4 * k + 2 by omega, entry_at_four k 2 (by decide)] at ha₁
-  rw [show 2 * (2 * k + 1) + 1 = 4 * k + 3 by omega, entry_at_four k 3 (by decide)] at hb₁
-  obtain ⟨hl, hu⟩ := hole_bounds two_gt_one k
-  change 2 ≤ hole 2 two_gt_one k at hl
-  change hole 2 two_gt_one k < 4 at hu
-  have hp := hole_add_doubling k
-  rw [if_neg (by omega : ¬ hole 2 two_gt_one k ≤ 0)] at ha₀
-  rw [if_neg (by omega : ¬ hole 2 two_gt_one k ≤ 1)] at hb₀
-  rw [if_pos (by omega : hole 2 two_gt_one k ≤ 3)] at hb₁
+  obtain ⟨omitted, bounds, step, entries⟩ := antiBonacci_two_omitted_positions
+  obtain ⟨ha₀, hb₀, hc₀⟩ := summands (omitted := omitted) entries (2 * k)
+  obtain ⟨ha₁, hb₁, hc₁⟩ := summands (omitted := omitted) entries (2 * k + 1)
+  rw [show 2 * (2 * k) = 4 * k + 0 by omega, entry_at_four omitted k 0 (by decide)] at ha₀
+  rw [show 2 * (2 * k) + 1 = 4 * k + 1 by omega, entry_at_four omitted k 1 (by decide)] at hb₀
+  rw [show 2 * (2 * k + 1) = 4 * k + 2 by omega, entry_at_four omitted k 2 (by decide)] at ha₁
+  rw [show 2 * (2 * k + 1) + 1 = 4 * k + 3 by omega, entry_at_four omitted k 3 (by decide)] at hb₁
+  obtain ⟨hl, hu⟩ := bounds k
+  have hp := omitted_add_doubling omitted bounds step k
+  rw [if_neg (by omega : ¬ omitted k ≤ 0)] at ha₀
+  rw [if_neg (by omega : ¬ omitted k ≤ 1)] at hb₀
+  rw [if_pos (by omega : omitted k ≤ 3)] at hb₁
   split at ha₁ <;> exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 end
