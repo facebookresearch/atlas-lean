@@ -32,7 +32,8 @@ abbrev State := lp (fun _ : ℕ => ℝ) 1
 def IsProbabilityVector (p : ℕ → ℝ) : Prop :=
   (∀ n, 0 ≤ p n) ∧ HasSum p 1
 
-/-- The weighted absolute summability defining the initial domain of the generator. -/
+/-- The sequence `p` has finite rate moment: the series Σₙ (λₙ + γₙ)|pₙ| converges. This is the
+weighted domain on which the generator is first defined. -/
 def HasFiniteRateMoment (γ lam p : ℕ → ℝ) : Prop :=
   Summable (fun n => (lam n + γ n) * |p n|)
 
@@ -40,12 +41,14 @@ def HasFiniteRateMoment (γ lam p : ℕ → ℝ) : Prop :=
 noncomputable def burstTail (h : ℕ → ℝ) (l : ℕ) : ℝ :=
   ∑' j : ℕ, h (l + j + 1)
 
-/-- The coordinate expression for the degradation and bursting generator. -/
+/-- The `n`-th coordinate of the degradation and bursting generator applied to `p`:
+γ_{n+1} p_{n+1} − γ_n p_n + Σ_{k=1}^{n} h_k λ_{n−k} p_{n−k} − λ_n p_n. -/
 noncomputable def masterRHS (γ lam h p : ℕ → ℝ) (n : ℕ) : ℝ :=
   γ (n + 1) * p (n + 1) - γ n * p n +
     (∑ k ∈ Finset.Icc 1 n, h k * lam (n - k) * p (n - k)) - lam n * p n
 
-/-- The stationary recursion obtained by summing the balance equations through state `n`. -/
+/-- For every `n`, p_{n+1} = γ_{n+1}⁻¹ Σ_{k=0}^{n} burstTail h (n − k) · λ_k p_k, the recursion
+obtained by summing the balance equations through state `n`. -/
 def IsStationaryRecursion (γ lam h p : ℕ → ℝ) : Prop :=
   ∀ n, p (n + 1) = (γ (n + 1))⁻¹ *
     ∑ k ∈ Finset.range (n + 1), burstTail h (n - k) * lam k * p k
