@@ -19,6 +19,8 @@ import Mathlib.Tactic.NormNum
   function, also has two.
 * The two-player field at `x = 1` is `-q`, which is `-1/4` at `q = 1/4`, so `x = 1` is no
   equilibrium there.
+* For two players with the payoffs of a social dilemma, the equilibrium polynomial has constant
+  coefficient `0` and leading coefficient `c 3 = q`.
 -/
 
 namespace DomainsTest.Biology.Dynamics.ReplicatorMutatorEquilibria
@@ -41,5 +43,13 @@ example : replicatorMutatorField 2 (1 / 4) (dilemmaRow (1 / 2)) (dilemmaCol (1 /
     -(1 / 4) := by
   rw [(replicatorMutatorField_two (1 / 4) (1 / 2) (1 / 2) 1).2]
   norm_num
+
+example (q T S : ℝ) : (equilibriumPoly 2 q (dilemmaRow S) (dilemmaCol T)).coeff 0 = 0 := by
+  rw [(coeff_equilibriumPoly 2 le_rfl q _ _).1]
+  simp [dilemmaCol]
+
+example (q T S : ℝ) : (equilibriumPoly 2 q (dilemmaRow S) (dilemmaCol T)).coeff 3 = q := by
+  rw [(coeff_equilibriumPoly 2 le_rfl q _ _).2.2.2.2.1]
+  simp [dilemmaRow]
 
 end DomainsTest.Biology.Dynamics.ReplicatorMutatorEquilibria
