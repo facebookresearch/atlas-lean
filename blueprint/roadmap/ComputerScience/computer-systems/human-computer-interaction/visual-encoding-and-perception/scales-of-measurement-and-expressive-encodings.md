@@ -32,7 +32,7 @@ None.
 
 ## Expansion
 
-Related Stevens-sourced invariance characterizations on the roadmap include [Admissible ratio-scale recodings](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/ratio-scale-admissible-iff.md) and [Affine recodings preserving ratios of values](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/forall-affine-div-affine-eq-div-iff.md).
+Related invariance characterizations on the roadmap include [Admissible ratio-scale recodings](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/ratio-scale-admissible-iff.md) and [Affine recodings preserving ratios of values](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/forall-affine-div-affine-eq-div-iff.md).
 
 ## Sources
 
