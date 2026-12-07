@@ -26,7 +26,7 @@ namespace MathlibExt.Analysis.ParabolicLiouvilleCriticalExponentOWR1050Problem01
 /-!
 Source: P. Quittner, in Topological and Variational Methods for Differential Equations, Oberwolfach
 Reports 2 (2005), no. 3 (Report 29/2005), pp. 1649-1650, Conjecture 1, DOI 10.4171/OWR/2005/29.
-UnsolvedMath record UM-30000261 (`OWR-1050-012`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30000261 (`OWR-1050-012`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A positive classical solution is read as a function `u (x, t) > 0` that is `C²` in `(x, t)` and
 satisfies the equation at every point. Quittner's theorem excludes the larger class of positive

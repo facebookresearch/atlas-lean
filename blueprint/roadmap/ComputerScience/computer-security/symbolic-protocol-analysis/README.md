@@ -63,3 +63,6 @@
 - [Cascade transcript from its first message](transcript-eq-scanl.md)
 - [Membership in the generator set](mem-generators-iff.md)
 - [Security as absence of a cancelling word](secure-iff-no-product.md)
+- [Ping-pong protocols with one message variable per rule](ping-pong-protocols-with-one-variable.md)
+- [Trace inclusion of ping-pong protocols is undecidable](trace-inclusion-of-ping-pong-protocols.md)
+- [Trace inclusion and trace equivalence of security protocols](trace-inclusion-and-trace-equivalence.md)

@@ -32,7 +32,9 @@ $H^n(G, A)$ is the continuous cochain cohomology $H^n_{\mathrm{cts}}(G, A)$ of $
 representation of $G$ over $\mathbb{Z}$ with the discrete topology; Mathlib writes its cochains in the curried
 form $C(G, C(G, \dots, C(G, A)))$, which for the compact group $G$ is $C(G^{n+1}, A)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous Module](../../../not-yet-classified/discrete-gmodules/continuous-module.md), for the discrete
   $G$-modules, the modules with a discrete continuous action (here over $\mathbb{Z}$)
