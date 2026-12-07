@@ -2,7 +2,6 @@
 
 Decidability and complexity of satisfiability of word equations with constants over free monoids, and the reductions between equations, systems and Boolean combinations.
 
-- [Single Equation](single-equation.md)
 - [Encode Symbol](encode-symbol.md)
 - [Encode Equation](encode-equation.md)
 - [Encode System](encode-system.md)
