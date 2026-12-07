@@ -1,4 +1,4 @@
 # Kaplansky Direct Finiteness
 
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Kaplansky's direct finiteness conjecture](conjecture-refuted.md)

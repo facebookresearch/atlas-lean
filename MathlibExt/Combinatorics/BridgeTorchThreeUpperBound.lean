@@ -131,8 +131,7 @@ private theorem closedForm_add_six (m : ℕ) :
     closedForm (m + 6) = closedForm m + (2 * (m + 6) + 6 : ℕ) := by
   have hcos : Real.cos (2 * ((m + 6 : ℕ) : ℝ) * Real.pi / 3) =
       Real.cos (2 * m * Real.pi / 3) := by
-    rw [show 2 * ((m + 6 : ℕ) : ℝ) * Real.pi / 3 = 2 * m * Real.pi / 3 + (2 : ℕ) * (2 * Real.pi)
-      by push_cast; ring, Real.cos_add_nat_mul_two_pi]
+    rw [cos_two_mul_pi_div_three, cos_two_mul_pi_div_three, show (m + 6) % 3 = m % 3 by omega]
   simp only [closedForm, hcos, pow_add]
   push_cast
   ring
