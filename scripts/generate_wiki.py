@@ -1007,8 +1007,10 @@ def module_private_lines(lines: list[str]) -> frozenset[int]:
 
 def visible(match: re.Match, number: int, module_private: frozenset[int]) -> bool:
     """Whether a declaration line declares something public: neither written `private` nor private by module
-    visibility (see module_private_lines). A wanted command is always kept: Batteries makes each one a private
-    placeholder anyway, so its visibility says nothing about the statement it asks for."""
+    visibility (see module_private_lines). A wanted command written `private` is hidden like any other
+    declaration. One not written `private` is kept even where module visibility would make it private:
+    Batteries makes each one a private placeholder anyway, so module visibility says nothing about the
+    statement it asks for."""
     mods = match.group("mods").split()
     if "private" in mods:
         return False
