@@ -116,4 +116,24 @@ example : ∑ k ∈ Finset.range 8, fibStep 3 (2 + k) = 176 := by
   rw [show (8 : ℕ) = 2 * 3 + 2 from rfl, sum_fibStep_window 3 2 (by decide)]
   decide
 
+-- At the smallest order and index, the common convolution value is zero.
+example : ∑ j ∈ Finset.range 2, fibStep 1 j * (fibStep 3 (1 - j) - fibStep 2 (1 - j)) = 0 := by
+  rw [sum_fibStep_sub_eq 3 1 (by decide) (by decide)]
+  decide
+
+-- The 4-, 5- and 6-step sequences give a nonzero value, testing the sign and shift.
+example : ∑ j ∈ Finset.range 11, fibStep 4 j * (fibStep 6 (10 - j) - fibStep 5 (10 - j)) = 9 := by
+  rw [sum_fibStep_sub_eq 6 10 (by decide) (by decide)]
+  decide
+
+-- At the threshold `n = m`, the convolution and the difference are both zero.
+example : fibStep 3 2 - fibStep 2 2 = 0 := by
+  rw [← sum_fibStep_mul_succ 2 2 (by decide) (by decide)]
+  decide
+
+-- The four- and five-step sequences already differ at degree eight.
+example : fibStep 5 8 - fibStep 4 8 = 5 := by
+  rw [← sum_fibStep_mul_succ 4 8 (by decide) (by decide)]
+  decide
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
