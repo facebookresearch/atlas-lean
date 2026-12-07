@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Homology.DerivedTensor.Homology
+import MathlibExt.Algebra.Homology.DerivedTensor.ProjectiveComputation
 import MathlibExt.Algebra.Category.ModuleCat.RegularElementResolution
 import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
 import MathlibExt.CategoryTheory.Abelian.LeftDerivedBifunctor
@@ -34,9 +34,12 @@ Tensoring it with the coefficient module gives a degree-one cycle detected by 2 
 There is no incoming higher differential, so its actual first-Tor class is nonzero. The
 coefficient endomorphism multiplying by two is nonzero, but kills that Tor class.
 
-The projective augmentation supplies an actual quasi-isomorphism for the new computation API.
-Applying that API requires its stated K-flat input for the extended resolution and actual
-functorial K-flat replacement data; these existence inputs are kept explicit.
+The projective augmentation supplies an actual quasi-isomorphism for the computation API.
+Native K-projectivity and the actual replacement augmentation make the extended resolution
+a homotopy retract of its K-flat replacement. This earns its K-flatness from actual data.
+The tensor-with-single and extension comparisons identify the model's H⁻¹ with first Tor,
+transporting the nonzero class and its actual coefficient-map behavior. Only existence of
+the actual functorial replacement data remains a foundational input.
 -/
 
 noncomputable section
@@ -287,28 +290,61 @@ example : cochainResolution.IsKProjective := inferInstance
 
 example : QuasiIso cochainAugmentation := inferInstance
 
-example [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S)
-    [ModuleCat.DerivedTensor.IsKFlat cochainResolution] :
+example [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S) :
     (T.derivedTensorModules.obj Y).obj X ≅
       DerivedCategory.Q.obj (cochainResolution ⊗
         (ModuleCat.DerivedTensor.KFlatReplacement.moduleComplex (R := S)).obj X) :=
-  T.computationIso cochainAugmentation X
+  T.projectiveResolutionComputationIso P X
 
-example [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S)
-    [ModuleCat.DerivedTensor.IsKFlat cochainResolution] :
+example [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S) :
     (T.derivedTensorModules.obj Y).map coefficientStep ≫
-        (T.computationIso cochainAugmentation X).hom =
-      (T.computationIso cochainAugmentation X).hom ≫ DerivedCategory.Q.map
+        (T.projectiveResolutionComputationIso P X).hom =
+      (T.projectiveResolutionComputationIso P X).hom ≫ DerivedCategory.Q.map
         (cochainResolution ◁
           (ModuleCat.DerivedTensor.KFlatReplacement.moduleComplex (R := S)).map
             coefficientStep) :=
-  T.computationIso_coefficient_naturality cochainAugmentation coefficientStep
+  T.projectiveResolutionComputationIso_coefficient_naturality P coefficientStep
 
-example [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S)
-    [ModuleCat.DerivedTensor.IsKFlat cochainResolution] :
-    ((T.tensorHomology (-1)).obj Y).obj X ≅
-      (cochainResolution ⊗
-        (ModuleCat.DerivedTensor.KFlatReplacement.moduleComplex (R := S)).obj X).homology (-1) :=
-  T.homologyComputationIso cochainAugmentation X (-1)
+section ModelTor
+
+variable [HasDerivedCategory C] (T : ModuleCat.DerivedTensor.KFlatReplacement S)
+
+private def modelComparison : ((T.tensorHomology (-1)).obj Y).obj X ≅ TorOne :=
+  (T.projectiveResolutionTorOneNatIso P).app X
+
+private def modelXi : ((T.tensorHomology (-1)).obj Y).obj X :=
+  (modelComparison T).inv.hom xi
+
+private lemma modelComparison_modelXi : (modelComparison T).hom.hom (modelXi T) = xi :=
+  ModuleCat.hom_inv_apply (modelComparison T) xi
+
+private lemma modelXi_ne_zero : modelXi T ≠ 0 := by
+  intro h
+  have hz := congrArg (modelComparison T).hom.hom h
+  rw [map_zero] at hz
+  exact xi_ne_zero ((modelComparison_modelXi T).symm.trans hz)
+
+private lemma modelCoefficientStep_kills_xi :
+    (((T.tensorHomology (-1)).obj Y).map coefficientStep).hom (modelXi T) = 0 := by
+  have hi : Function.Injective (modelComparison T).hom.hom :=
+    (ModuleCat.mono_iff_injective (modelComparison T).hom).mp inferInstance
+  apply hi
+  have h := ConcreteCategory.congr_hom
+    ((T.projectiveResolutionTorOneNatIso P).hom.naturality coefficientStep) (modelXi T)
+  change (modelComparison T).hom.hom
+      ((((T.tensorHomology (-1)).obj Y).map coefficientStep).hom (modelXi T)) =
+    (G.map coefficientStep).hom ((modelComparison T).hom.hom (modelXi T)) at h
+  rw [modelComparison_modelXi, coefficientStep_kills_xi] at h
+  exact h.trans (modelComparison T).hom.hom.map_zero.symm
+
+example : ((T.tensorHomology (-1)).obj Y).obj X ≅ TorOne := modelComparison T
+
+example : modelXi T ≠ 0 ∧ (modelComparison T).hom.hom (modelXi T) = xi :=
+  ⟨modelXi_ne_zero T, modelComparison_modelXi T⟩
+
+example : (((T.tensorHomology (-1)).obj Y).map coefficientStep).hom (modelXi T) = 0 :=
+  modelCoefficientStep_kills_xi T
+
+end ModelTor
 
 end MathlibExtTest.DerivedTensor.IntegralTorOne
