@@ -53,7 +53,6 @@ noncomputable def runProgram {I : Interface.{u}} {α : Type v} {R : Type w}
   | .liftBind (.inr d) k, r =>
       d.2.bind fun a => runProgram O (k a) r
 
-/-- A package's local state is accessible only to its own exported oracle bodies. -/
 /-- A package with state type `S`, exported interface `E` and imported interface `I`: an
 initial distribution of its state, and, for every exported query `q` and state `s`, a
 program that may call the oracles of `I` and draw random values and returns an answer to
