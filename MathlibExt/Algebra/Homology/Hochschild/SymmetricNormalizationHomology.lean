@@ -15,7 +15,7 @@ public import MathlibExt.Algebra.Homology.Hochschild.SymmetricBalancedConvolutio
 /-!
 # Normalization on algebra-linear Hochschild homology and cycle classes
 
-The actual algebra-linear normalization homotopy equivalence gives a homology
+The algebra-linear normalization homotopy equivalence gives a homology
 isomorphism in every degree. It is compatible with semilinear algebra changes
 after restriction of target scalars and intertwines proper convolution operators.
 
@@ -41,18 +41,18 @@ variable (k : Type u) [CommRing k] (A : Type v) [CommRing A] [Algebra k A]
   (M : Type w) [AddCommGroup M] [Module k M] [Module A M]
   [SMulCommClass k A M] [IsScalarTower k A M]
 
-/-- Full algebra-linear normalization induces the homology isomorphism earned by the
-canonical chain-homotopy equivalence, in every degree. -/
+/-- Algebra-linear normalization induces a homology isomorphism in every degree through
+its canonical chain-homotopy equivalence. -/
 def algebraNormalizationHomologyIso (n : ℕ) :
     (algebraRawComplex k A M).homology n ≅ (algebraNormalizedChainComplex k A M).homology n :=
   (algebraNormalizationHomotopyEquiv k A M).toHomologyIso n
 
-/-- The forward homology comparison is induced by the actual factorwise normalization projection. -/
+/-- The forward homology comparison is induced by factorwise normalization. -/
 theorem algebraNormalizationHomologyIso_hom (n : ℕ) :
     (algebraNormalizationHomologyIso k A M n).hom =
       HomologicalComplex.homologyMap (algebraNormalizationProjection k A M) n := rfl
 
-/-- The inverse homology comparison is induced by the actual canonical normalization section. -/
+/-- The inverse homology comparison is induced by the canonical normalization section. -/
 theorem algebraNormalizationHomologyIso_inv (n : ℕ) :
     (algebraNormalizationHomologyIso k A M n).inv =
       HomologicalComplex.homologyMap (algebraNormalizationInverse k A M) n := rfl
@@ -64,13 +64,13 @@ theorem algebraRawNativeNormalizationProjector_homology (n : ℕ) :
   simpa only [HomologicalComplex.homologyMap_id] using
     (algebraRawNativeNormalizationHomotopy k A M).homologyMap_eq n
 
-/-- The normalization homology map is injective on the actual module carriers. -/
+/-- The normalization homology map is injective on the underlying module. -/
 theorem algebraNormalizationHomologyMap_injective (n : ℕ) :
     Function.Injective (HomologicalComplex.homologyMap
       (algebraNormalizationProjection k A M) n).hom :=
   (algebraNormalizationHomologyIso k A M n).toLinearEquiv.injective
 
-/-- The normalization homology map is surjective on the actual module carriers. -/
+/-- The normalization homology map is surjective on the underlying module. -/
 theorem algebraNormalizationHomologyMap_surjective (n : ℕ) :
     Function.Surjective (HomologicalComplex.homologyMap
       (algebraNormalizationProjection k A M) n).hom :=
@@ -163,7 +163,7 @@ theorem algebraPositiveCycleClass_normalization (n : ℕ)
       (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl)) x hxK hyK
 
 /-- A positive raw cycle is a boundary if and only if its normalization is a boundary.
-Injectivity of the earned normalization homology map supplies the reverse implication. -/
+Injectivity of the normalization homology map supplies the reverse implication. -/
 theorem algebraPositiveCycle_boundary_iff_normalized (n : ℕ)
     (x : M ⊗[k] TensorPower k (n + 1) A) (hx : algebraBoundary k A M n x = 0) :
     x ∈ LinearMap.range (algebraBoundary k A M (n + 1)) ↔
@@ -211,7 +211,7 @@ theorem algebraRawDegreeOneClass_ne_zero_of_derivation (δ : Derivation k A A)
   have hb := (algebraRawPositiveCycleClass_eq_zero_iff k A M 0 x hx0).mp h
   exact degreeOneDerivation_not_boundary k A M δ x hx hb
 
-/-- A nonzero normalized derivation value detects a nonzero actual normalized
+/-- A nonzero normalized derivation value detects a nonzero normalized
 Hochschild homology class, including torsion coefficient modules. -/
 theorem algebraNormalizedDegreeOneClass_ne_zero_of_derivation (δ : Derivation k A A)
     (x : M ⊗[k] TensorPower k 1 (ModuleCat.Algebra.Hochschild.quotientCarrier k A))
@@ -223,7 +223,7 @@ theorem algebraNormalizedDegreeOneClass_ne_zero_of_derivation (δ : Derivation k
   have hb := (algebraNormalizedPositiveCycleClass_eq_zero_iff k A M 0 x hx0).mp h
   exact normalizedDegreeOneDerivation_not_boundary k A M δ x hx hb
 
-/-- The earned normalization homology isomorphism intertwines the raw and normalized
+/-- The normalization homology isomorphism intertwines the raw and normalized
 integral proper convolution operators. -/
 @[reassoc]
 theorem algebraNormalizationHomologyIso_properConvolution (n : ℕ) :
@@ -240,9 +240,9 @@ variable {B : Type v'} [CommRing B] [Algebra k B]
   {N : Type w'} [AddCommGroup N] [Module k N] [Module B N]
   [SMulCommClass k B N] [IsScalarTower k B N]
 
-/-- Normalization homology is natural under an actual semilinear algebra change. The
-target comparison is obtained by applying restriction of scalars to its earned homotopy
-equivalence and then taking native homology. -/
+/-- Normalization homology is natural under semilinear algebra changes. The target
+comparison comes from the normalization homotopy equivalence after restriction of
+scalars and passage to homology. -/
 @[reassoc]
 theorem algebraNormalizationHomologyIso_changeMapAt (g : A →ₐ[k] B)
     (f : M →ₛₗ[g.toRingHom] N) (n : ℕ) :

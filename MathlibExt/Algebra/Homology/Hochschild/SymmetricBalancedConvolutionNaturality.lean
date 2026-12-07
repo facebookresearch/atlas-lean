@@ -125,7 +125,7 @@ theorem algebraProperShuffleConvolutionTwo_mkQ (n : ℕ) :
   simpa only [Submodule.ker_mkQ] using
     algebraProperShuffleConvolutionTwo_mem_positiveRelations k A M n x
 
-/-- The convolution regarded as a map into the actual proper relation module. -/
+/-- The convolution regarded as a map into the proper relation module. -/
 def algebraProperConvolutionToRelationsLevel (n : ℕ) :
     M ⊗[k] TensorPower k n A →ₗ[A] algebraPositiveRelations k A M n :=
   (algebraProperShuffleConvolutionTwo k A M n).codRestrict
@@ -209,7 +209,7 @@ theorem algebraProperShuffleConvolutionTwo_normalization (n : ℕ)
   exact (DFunLike.congr_fun h x).symm
 
 /-- The normalized integral convolution commutes with the descended Hochschild boundary.
-Surjectivity of normalization transfers the actual raw chain equation. -/
+Surjectivity of normalization transfers the raw chain equation. -/
 theorem algebraNormalizedProperShuffleConvolutionTwo_boundary (n : ℕ) :
     (algebraNormalizedBoundary k A M n).comp
         (algebraNormalizedProperShuffleConvolutionTwo k A M (n + 1)) =

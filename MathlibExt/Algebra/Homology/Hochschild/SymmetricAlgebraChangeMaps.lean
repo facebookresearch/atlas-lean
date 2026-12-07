@@ -160,7 +160,7 @@ theorem liftAlgebraCoefficientMap_up (g : A →ₐ[k] B) (f : M →ₛₗ[g.toRi
       ULift.up (f m) := rfl
 
 /-- Algebra-linear raw Hochschild chains are covariant under a semilinear coefficient map.
-The target is the B-linear complex restricted along the actual ring homomorphism of g. -/
+The target is the B-linear complex restricted along the ring homomorphism of g. -/
 def algebraRawChangeMapAt (g : A →ₐ[k] B) (f : M →ₛₗ[g.toRingHom] N) :
     algebraRawComplex k A (ULift.{max u v v' w w' z} M) ⟶
       ((ModuleCat.restrictScalars g.toRingHom).mapHomologicalComplex (ComplexShape.down ℕ)).obj
@@ -267,7 +267,7 @@ theorem algebraNormalizationProjection_changeMapAt (g : A →ₐ[k] B)
     (liftAlgebraCoefficientMap.{u, v, v', w, w', z} g f) n x
 
 /-- The canonical A-linear normalization section also commutes strictly with algebra
-change. Restriction of scalars is applied to the actual target section. -/
+change. Restriction of scalars is applied to the target section. -/
 @[reassoc]
 theorem algebraNormalizationInverse_changeMapAt (g : A →ₐ[k] B)
     (f : M →ₛₗ[g.toRingHom] N) :

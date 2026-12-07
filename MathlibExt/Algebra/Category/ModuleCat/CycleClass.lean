@@ -147,8 +147,8 @@ def cycleClassAt (i j k : ι) (hi : c.prev j = i) (hk : c.next j = k)
     (ShortComplex.moduleCycleClass (K.sc' i j k) x hx)
 
 /-- A concrete cycle class is zero exactly when the cycle is in the range of the
-specified incoming differential. The neighbour equations are mathematical shape
-witnesses, rather than assumptions about a homology isomorphism. -/
+specified incoming differential. The incoming and outgoing neighbours are supplied by
+the corresponding equations for the complex shape. -/
 theorem cycleClassAt_eq_zero_iff (i j k : ι) (hi : c.prev j = i) (hk : c.next j = k)
     (x : K.X j) (hx : (K.d j k).hom x = 0) :
     cycleClassAt K i j k hi hk x hx = 0 ↔ x ∈ LinearMap.range (K.d i j).hom := by
