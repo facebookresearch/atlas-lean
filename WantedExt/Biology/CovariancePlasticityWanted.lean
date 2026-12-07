@@ -25,12 +25,15 @@ noncomputable def inputCovariance {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => ProbabilityTheory.covariance (fun ω => u ω i) (fun ω => u ω j) μ
 
-/-- The averaged plasticity drift with mean-centered postsynaptic activity. -/
+/-- The averaged covariance-rule drift `∫ ω, ((w ⬝ᵥ u ω) - ∫ η, w ⬝ᵥ u η ∂μ) • u ω ∂μ`: the
+mean under `μ` of the input `u` times the mean-centered activity of the linear neuron with
+weights `w`. -/
 noncomputable def covarianceDrift {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (w : Fin n → ℝ) : Fin n → ℝ :=
   ∫ ω, ((w ⬝ᵥ u ω) - ∫ η, w ⬝ᵥ u η ∂μ) • u ω ∂μ
 
-/-- A global trajectory of the Oja-normalized covariance rule in physical time. -/
+/-- `w` solves the Oja-normalized covariance rule `τ w'(t) = D (w t) - (w t ⬝ᵥ D (w t)) • w t`
+at every time `t ≥ 0`, where `D = covarianceDrift μ u`. -/
 def IsCovarianceOjaSolution {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (τ : ℝ) (w : ℝ → Fin n → ℝ) : Prop :=
   ∀ t, 0 ≤ t → ∃ d : Fin n → ℝ, HasDerivAt w d t ∧
