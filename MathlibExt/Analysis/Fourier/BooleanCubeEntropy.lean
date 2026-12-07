@@ -33,9 +33,12 @@ namespace BooleanCube
 
 open scoped BigOperators
 
-/-- **Law of the spectral sample of a Boolean function.** For $f : \{-1,1\}^n \to \{-1,1\}$,
-the probability of a coordinate set $S$ is $\hat f(S)^2$, where $\hat f(S)$ is the uniform Fourier
-coefficient in the signed encoding. The squared coefficients sum to one by Parseval. -/
+/-- **Law of the spectral sample of a Boolean function.** Let $f$ be a function on the
+$n$-dimensional Boolean cube with Boolean values. Encode `true` as $1$ and `false` as $-1$,
+both for each input coordinate and for the output. The probability at a subset $S$ of the
+$n$ coordinates is $\hat f(S)^2$, where $\hat f(S)$ is the uniform average of the signed
+output times the product of the signed inputs in $S$. A zero coefficient gives zero mass,
+and Parseval's identity makes the total mass over all subsets one. -/
 noncomputable def spectralSample {n : ℕ} (f : BoolCube n → Bool) : PMF (Finset (Fin n)) :=
   PMF.ofFintype (fun S => ENNReal.ofReal (boolFourierCoeff n (cubeVal ∘ f) S ^ 2)) (by
     have hval (x : BoolCube n) : cubeVal (f x) ^ 2 = 1 := by
@@ -50,16 +53,25 @@ noncomputable def spectralSample {n : ℕ} (f : BoolCube n → Bool) : PMF (Fins
     spectralSample f S = ENNReal.ofReal (boolFourierCoeff n (cubeVal ∘ f) S ^ 2) := by
   simp only [spectralSample, PMF.ofFintype_apply]
 
-/-- **Fourier entropy of a Boolean function.** The Fourier (or spectral) entropy of
-$f : \{-1,1\}^n \to \{-1,1\}$ is the Shannon entropy in bits of its spectral sample, namely
-$\sum_S \hat f(S)^2 \log_2(1/\hat f(S)^2)$, with zero weights contributing zero.
+/-- **Fourier entropy of a Boolean function.** Encode `true` as $1$ and `false` as $-1$ for
+both the inputs and output of a Boolean function on the $n$-dimensional cube. For each
+subset $S$ of the $n$ coordinates let $\hat f(S)$ be the uniform average of the signed
+output times the product of the signed inputs in $S$. The Fourier (or spectral) entropy
+is the Shannon entropy in bits of the distribution with mass $\hat f(S)^2$ at $S$:
+$\sum_{S \subseteq \{i \in \mathbb{N} : i < n\}} \hat f(S)^2 \log_2(1/\hat f(S)^2)$, with zero
+weights contributing zero.
 
 Source: O'Donnell, Wright, and Zhou, *The Fourier Entropy–Influence Conjecture for certain
 classes of Boolean functions*, ICALP 2011, Sections 1, 2, and 2.1. -/
 noncomputable def fourierEntropy {n : ℕ} (f : BoolCube n → Bool) : ℝ :=
   InformationTheory.shannonEntropy (spectralSample f)
 
-/-- The squared-coefficient formula for Fourier entropy, with `Real.logb` in base two. -/
+/-- **Squared-coefficient formula for Fourier entropy.** For a Boolean function on the
+$n$-dimensional cube, encode `true` as $1$ and `false` as $-1$ on both inputs and output.
+For every subset $S$ of the $n$ coordinates let $\hat f(S)$ be the uniform average of the
+signed output times the product of the signed inputs in $S$. Fourier entropy in bits is
+the sum of $\hat f(S)^2\log_2(1/\hat f(S)^2)$ over all such subsets, with a term of zero
+mass contributing zero. -/
 theorem fourierEntropy_eq_sum {n : ℕ} (f : BoolCube n → Bool) :
     fourierEntropy f = ∑ S : Finset (Fin n),
       boolFourierCoeff n (cubeVal ∘ f) S ^ 2 *

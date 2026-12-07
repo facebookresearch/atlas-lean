@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Fourier/BooleanCubeEntropy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f23c177e0751c991ff40f29f7004e0d1e47456a122c876a9b64fbaaafbace20a", "rationale": "Formalise the law of the spectral sample and Boolean Fourier entropy from O’Donnell, Wright, and Zhou using the existing Parseval and Shannon-entropy APIs."}
-  ]
-}

@@ -18,7 +18,26 @@ namespace BooleanCubeEntropyTest
 open BooleanCube
 open scoped BigOperators
 
+-- Dimension zero has one input and one coordinate subset, hence zero entropy.
+example : fourierEntropy (fun _ : BoolCube 0 => true) = 0 := by
+  have hchar : cubeVal ∘ (fun _ : BoolCube 0 => true) = cubeChi 0 ∅ := by
+    funext x
+    simp [Function.comp_def, cubeVal, cubeChi]
+  rw [fourierEntropy_eq_sum]
+  apply Finset.sum_eq_zero
+  intro S _
+  rw [hchar, boolFourierCoeff_cubeChi]
+  by_cases hS : (∅ : Finset (Fin 0)) = S <;> simp [hS, Real.logb]
+
 private def coordinate (x : BoolCube 1) : Bool := x 0
+
+-- The empty-set coefficient of a single coordinate has zero mass.
+example : spectralSample coordinate ∅ = 0 := by
+  have hchar : cubeVal ∘ coordinate = cubeChi 1 {0} := by
+    funext x
+    simp [coordinate, cubeChi]
+  rw [spectralSample_apply, hchar, boolFourierCoeff_cubeChi]
+  simp [show ({0} : Finset (Fin 1)) ≠ ∅ by decide]
 
 -- A single character concentrates all mass at its support and has zero entropy.
 example : fourierEntropy coordinate = 0 := by
