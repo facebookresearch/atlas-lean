@@ -33,7 +33,9 @@ noncomputable def leafDepthSequence {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) : List ℕ :=
   (G.leaves.val.map (leafDepth G r)).sort (· ≤ ·)
 
-/-- The first-order leaf depth metaconcept for a real-valued function on nonnegative reals. -/
+/-- **First-order leaf depth metaconcept.**
+The first-order leaf depth metaconcept of `G` rooted at `r`: the sum, over all leaves `x` of
+`G`, of `f` evaluated at the depth of `x` from `r` (`f : ℝ≥0 → ℝ`). -/
 noncomputable def leafDepthMetaconcept {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) (f : ℝ≥0 → ℝ) : ℝ :=
   ∑ x ∈ G.leaves, f (leafDepth G r x : ℝ≥0)
