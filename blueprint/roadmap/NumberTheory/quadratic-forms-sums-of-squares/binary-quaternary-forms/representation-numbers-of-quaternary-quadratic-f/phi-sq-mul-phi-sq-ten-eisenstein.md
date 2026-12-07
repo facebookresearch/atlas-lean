@@ -13,4 +13,4 @@ $$
 
 ## Sources
 
-- K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25 (2025), Article A24, Lemma 3.3, Equation (3.13).
+- K. R. Vasuki and P. Nagendra, *On Certain Quaternary Quadratic Forms*, INTEGERS 25 (2025), Article A24, Lemma 3.3, Equation (3.13). The printed last term has $4q^2$. Its exponent must be $3$ for the two $q$-expansions to agree.
