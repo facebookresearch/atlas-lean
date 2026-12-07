@@ -4,7 +4,7 @@
 
 $$S_j'=-\beta S_j\sum_{k}D_{jk}I_k,\qquad V_j'=-\varepsilon\beta V_j\sum_{k}D_{jk}I_k,\qquad I_j'=\beta\,(S_j+\varepsilon V_j)\sum_{k}D_{jk}I_k-\gamma I_j,\qquad R_j'=\gamma I_j .$$
 
-Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. The basic reproduction number is the spectral radius of $\frac{\beta}{\gamma}D$, and $R_0$ is varied through $\beta$ with all other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups solve the final size system
+Vaccination happens before the outbreak: an allocation is a vector $\vec v$ with $0\le v_j\le N_j$ and $\sum_j v_j=v$ (total coverage), and $V_j(0)=v_j$. The basic reproduction number $R_0$ is the spectral radius of the next generation matrix $M$, $M_{jk}=\frac{\beta}{\gamma}\sigma_j\eta_kC_{kj}$, and $R_0$ is varied through $\beta$ with all other parameters fixed. In the limit of a vanishing initial infection, the infected fractions $z_j$ of the groups solve the final size system
 
 $$N_j-z_j=(N_j-v_j)\exp\Big(-\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big)+v_j\exp\Big(-\varepsilon\frac{\beta}{\gamma}\sum_{k}D_{jk}z_k\Big),\qquad 1\le j\le n,$$
 
@@ -32,6 +32,10 @@ is nearly optimal: if $\vec v_{\rm opt}$ minimizes $Z(R_0,\cdot)$, then for some
 
 $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})}=O(e^{-cR_0}),\qquad R_0\to\infty .$$
 
+## Remarks
+
+**The source's version.** Gavish and Katriel (2022, §6(a)) write: "A single infected member of group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ individuals of group $k$ throughout its period $\gamma^{-1}$ of infectivity. The matrix $M$ is known as the next generation matrix, and the basic reproductive number $R_0$ is the spectral radius of $M$ [5,35]."
+
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
@@ -43,5 +47,5 @@ At high transmission almost every unvaccinated person is infected, so $z_k\appro
 
 ## Sources
 
-- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, <https://doi.org/10.1098/rspb.2022.1525>. Published version of arXiv:2202.03909, cited next; locators there refer to the arXiv version.
+- Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://doi.org/10.1098/rspb.2022.1525>. Published version of arXiv:2202.03909, cited next; locators there refer to the arXiv version.
 - N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs), <https://doi.org/10.48550/arXiv.2202.03909>.
