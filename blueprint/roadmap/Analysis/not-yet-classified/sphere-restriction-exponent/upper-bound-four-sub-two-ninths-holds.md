@@ -1,6 +1,6 @@
 # Upper Bound Four Sub Two Ninths holds
 
-Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
+The statement that Tao--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/9`.
 
 ## Sources
 

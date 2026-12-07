@@ -6,6 +6,7 @@ Observation and analysis of geophysical data: coordinates and grids on the spher
 - [Area weights of spherical grid cells](area-weights-of-spherical-grid-cells/README.md)
 - [Coordinates, mapping and surveying](coordinates-mapping-and-surveying/README.md)
 - [Geostatistics and spatial prediction](geostatistics-and-spatial-prediction/README.md)
+- [Forestry and forest inventory](forest-inventory/README.md)
 - [GNSS pseudorange positioning](gnss-pseudorange-positioning/README.md)
 - [Normalized difference indices](normalized-difference-indices/README.md)
 - [Null space in travel-time tomography](null-space-in-travel-time-tomography/README.md)
