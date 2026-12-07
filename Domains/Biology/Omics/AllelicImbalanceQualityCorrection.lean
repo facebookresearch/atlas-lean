@@ -304,29 +304,27 @@ theorem pooledMass_symm (θ : AIMixture) {c k : ℕ} (hk : k ≤ 2 * c) :
     pooledMass θ c (2 * c - k) = pooledMass θ c k := by
   simp only [pooledMass, betaBinomialPMF_self_symm hk]
 
+/-- For `α > 0`, the symmetric beta-binomial law `BetaBin(2 c, α, α)` has mean `c`. -/
+private theorem sum_mul_betaBinomialPMF_self (c : ℕ) {α : ℝ} (hα : 0 < α) :
+    ∑ k ∈ range (2 * c + 1), (k : ℝ) * betaBinomialPMF (2 * c) α α k = c := by
+  rw [sum_mul_betaBinomialPMF hα hα]
+  have := hα.ne'
+  push_cast
+  field_simp
+  ring
+
 /-- The mean maternal count of the pooled replicate is `c`, for every `c`; so for `c > 0` the mean
 pooled AI `k / (2 c)` is `1 / 2`. -/
 theorem sum_mul_pooledMass (θ : AIMixture) (c : ℕ) :
     ∑ k ∈ range (2 * c + 1), (k : ℝ) * pooledMass θ c k = c := by
-  have h₁ := sum_mul_betaBinomialPMF (n := 2 * c) θ.shape₁_pos θ.shape₁_pos
-  have h₂ := sum_mul_betaBinomialPMF (n := 2 * c) θ.shape₂_pos θ.shape₂_pos
-  have e₁ : ((2 * c : ℕ) : ℝ) * θ.shape₁ / (θ.shape₁ + θ.shape₁) = c := by
-    have := θ.shape₁_pos.ne'
-    push_cast
-    field_simp
-    ring
-  have e₂ : ((2 * c : ℕ) : ℝ) * θ.shape₂ / (θ.shape₂ + θ.shape₂) = c := by
-    have := θ.shape₂_pos.ne'
-    push_cast
-    field_simp
-    ring
   have hsplit : ∀ k : ℕ, (k : ℝ) * pooledMass θ c k =
       θ.weight * ((k : ℝ) * betaBinomialPMF (2 * c) θ.shape₁ θ.shape₁ k) +
         (1 - θ.weight) * ((k : ℝ) * betaBinomialPMF (2 * c) θ.shape₂ θ.shape₂ k) := fun k => by
     unfold pooledMass
     ring
   simp_rw [hsplit]
-  rw [sum_add_distrib, ← mul_sum, ← mul_sum, h₁, h₂, e₁, e₂]
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum, sum_mul_betaBinomialPMF_self c θ.shape₁_pos,
+    sum_mul_betaBinomialPMF_self c θ.shape₂_pos]
   ring
 
 /-! ### The moment-matching M-step -/
@@ -484,6 +482,11 @@ private theorem integral_pair_betaMeasure {α : ℝ} (hα : 0 < α) {c j₁ j₂
   unfold betaBinomialPMF
   field_simp
 
+/-- The product `C(c, j₁) C(c, j₂)` of binomial coefficients vanishes when `j₁ > c` or `j₂ > c`. -/
+private theorem choose_mul_choose_eq_zero {c j₁ j₂ : ℕ} (h : c < j₁ ∨ c < j₂) :
+    (c.choose j₁ : ℝ) * c.choose j₂ = 0 := by
+  rcases h with h | h <;> simp [Nat.choose_eq_zero_of_lt h]
+
 /-- **The replicate-pair law is the simulated law.** The probability that the two replicates have
 `j₁` and `j₂` maternal reads is that of drawing a success probability `p` from the mixture
 `ω₁ Beta(α₁, α₁) + ω₂ Beta(α₂, α₂)` and then two independent `Bin(c, p)` counts `j₁` and `j₂`,
@@ -501,12 +504,7 @@ theorem replicatePairMass_eq_integral (θ : AIMixture) (c j₁ j₂ : ℕ) :
   · rw [integral_pair_betaMeasure θ.shape₁_pos h.1 h.2,
       integral_pair_betaMeasure θ.shape₂_pos h.1 h.2, replicatePairMass, pooledMass]
     ring
-  · have hz : (c.choose j₁ : ℝ) * c.choose j₂ = 0 := by
-      rcases not_and_or.mp h with h | h
-      · rw [Nat.choose_eq_zero_of_lt (show c < j₁ by omega)]
-        simp
-      · rw [Nat.choose_eq_zero_of_lt (show c < j₂ by omega)]
-        simp
+  · have hz := choose_mul_choose_eq_zero (show c < j₁ ∨ c < j₂ by omega)
     have hz' : ∀ p : ℝ, (c.choose j₁ * p ^ j₁ * (1 - p) ^ (c - j₁)) *
         (c.choose j₂ * p ^ j₂ * (1 - p) ^ (c - j₂)) = 0 := by
       intro p
@@ -553,11 +551,8 @@ theorem sum_replicatePairMass (θ : AIMixture) (c : ℕ) :
   · simp only [mem_filter, mem_product, mem_range] at hj
     exact mem_antidiagonal.mpr hj.2
   · simp only [mem_filter, mem_product, mem_range, mem_antidiagonal] at hj hj'
-    rw [replicatePairMass]
-    have : c < j.1 ∨ c < j.2 := by omega
-    rcases this with h | h
-    · simp [Nat.choose_eq_zero_of_lt h]
-    · simp [Nat.choose_eq_zero_of_lt h]
+    rw [replicatePairMass, choose_mul_choose_eq_zero (show c < j.1 ∨ c < j.2 by omega)]
+    simp
 
 /-- The **expected law of the absolute AI difference** `ΔAI` of a bin with `c` reads per replicate
 and fitted mixture `θ` (Mendelevich et al. 2021, Eqs. (8)–(9)): the law of `|X₁ - X₂| / c` when the

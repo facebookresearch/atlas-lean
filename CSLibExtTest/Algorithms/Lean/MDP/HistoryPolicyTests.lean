@@ -10,7 +10,9 @@ module
 
 import CSLibExt.Algorithms.Lean.MDP.HistoryPolicy
 import MathlibExt.Probability.ProbabilityMassFunction.Uniform
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Probability.ProbabilityMassFunction.Monad
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Regressions for history-dependent randomized policies -/
@@ -107,6 +109,14 @@ private noncomputable def restricted : HistoryPolicy (fun _ : Unit => ({true} : 
   actionLaw _ _ := PMF.pure true
   available_mass _ _ a ha := PMF.pure_apply_of_ne true a (by simpa using ha)
 
+-- The only available action is `true`, so the set of available actions is nonempty.
+example : (({true} : Set Bool)).Nonempty := restricted.available_nonempty ()
+
+-- With no available action there is no policy: an action law is a PMF supported on the
+-- available actions.
+example : IsEmpty (HistoryPolicy (fun _ : Unit => (∅ : Set Bool))) :=
+  ⟨fun π => (π.available_nonempty ()).ne_empty rfl⟩
+
 example : HistoryPolicy.law toy toy_stochastic restricted () 1 ((), false, ()) = 0 := by
   apply HistoryPolicy.law_apply_eq_zero_of_not_legal
   simp [History.Legal]
@@ -118,5 +128,14 @@ example : Summable (fun t : ℕ =>
   · norm_num
   · intro s a
     cases a <;> norm_num [toy]
+
+-- `History.pathEquiv` interleaves states and actions in order: the states `(0, 1, 2)` and the
+-- actions `(false, true)` give the history `((0, (false, 1)), (true, 2))`, and back.
+example : History.pathEquiv ℕ Bool 2 (![0, 1, 2], ![false, true]) = ((0, (false, 1)), (true, 2)) :=
+  rfl
+
+example : (History.pathEquiv ℕ Bool 2).symm ((0, (false, 1)), (true, 2)) =
+    (![0, 1, 2], ![false, true]) := by
+  refine Prod.ext (funext fun i => ?_) (funext fun i => ?_) <;> fin_cases i <;> rfl
 
 end Cslib.Algorithms.Lean.MarkovDecision

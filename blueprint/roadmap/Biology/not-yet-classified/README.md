@@ -2,11 +2,10 @@
 
 Topics added since this subject's fields were last revised.
 
-- [Alignment Score Phase Transition](alignment-score-phase-transition/README.md)
-- [Chen Stein Poisson Approximation](chen-stein-poisson-approximation/README.md)
-- [Hidden Markov MLEConsistency](hidden-markov-mleconsistency/README.md)
-- [Longest Match Shifts](longest-match-shifts/README.md)
-- [Pattern Occurrence Moments](pattern-occurrence-moments/README.md)
-- [Shortest Superstring Greedy](shortest-superstring-greedy/README.md)
-- [String Correlation](string-correlation/README.md)
-- [I.i.d. letters from index 1](iidletters.md)
+- [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)
+- [Crooks Fluctuation Theorem](crooks-fluctuation-theorem/README.md)
+- [Current Fluctuation Bound](current-fluctuation-bound/README.md)
+- [Freely Jointed Chain](freely-jointed-chain/README.md)
+- [Jarzynski Equality](jarzynski-equality/README.md)
+- [Kinetic Proofreading](kinetic-proofreading/README.md)
+- [Worm Like Chain](worm-like-chain/README.md)

@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsTardinessDefs
 
 @[expose] public section
 
@@ -56,7 +53,7 @@ machine set `{M₁}`, it is the single-machine problem `1|chains, p_j = 1|ΣT_j`
 (`ChainsUnitTaskTardinessWanted`), which Leung and Young prove NP-hard in the strong sense; the
 Brucker-Knust classification records this entry as minimal NP-hard in the strong sense for that
 reason. The machines, jobs, machine sets and chains are those of `PMPM2|chains; p_i=1|C_max`
-(`MultipurposeParallelTwoMachinesUnitChainsMakespanWanted`): an instance is that module's
+(`MultipurposeParallelTwoMachinesUnitChainsMakespanDefs`): an instance is that module's
 instance (an MPM job-shop instance with `m = 2` in which every job is one unit operation, its
 bound component being `K`, together with the precedence arcs) and the due dates, one per job,
 listed in job order; `WellFormed` is that module's well-formedness (machine sets nonempty and in
@@ -78,42 +75,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: a `PMPM2|chains; p_i=1|C_max` instance (the MPM job-shop instance, whose bound
-component is `K`, and the precedence arcs) and the due dates, job `j` having the `j`-th listed
-due date `d_j`. -/
-abbrev MultipurposeParallelTwoMachinesUnitChainsTardinessInstance :=
-  MultipurposeParallelTwoMachinesUnitChainsMakespanInstance × List ℕ
-
-/-- The due date `d_j` of job `j`. -/
-def dueDate (i : MultipurposeParallelTwoMachinesUnitChainsTardinessInstance)
-    (j : Fin i.1.1.2.1.length) : ℕ :=
-  i.2.getD j 0
-
-/-- Well-formedness of an instance: a well-formed `PMPM2|chains; p_i=1|C_max` instance (two
-machines, nonempty machine sets in `{1, 2}`, unit single-operation jobs, acyclic arcs naming jobs
-that form chains) and one due date per job. -/
-def WellFormed (i : MultipurposeParallelTwoMachinesUnitChainsTardinessInstance) : Prop :=
-  MultipurposeParallelTwoMachinesUnitChainsMakespan.WellFormed i.1 ∧
-    i.2.length = i.1.1.2.1.length
-
-/-- Some MPM schedule of the jobs obeys the precedence arcs and has total tardiness at most `K`:
-the sum, over the operations `t` (one per job), of `σ t + p_t - d_j` for the job `j` of `t`. -/
-def MultipurposeParallelTwoMachinesUnitChainsTardinessFeasible
-    (i : MultipurposeParallelTwoMachinesUnitChainsTardinessInstance) : Prop :=
-  ∃ a σ : Operation i.1.1 → ℕ, IsMPMJobShopSchedule i.1.1 a σ ∧
-    (∀ t t' : Operation i.1.1, Prec i.1.2 t.1 t'.1 → σ t + opLength i.1.1 t ≤ σ t') ∧
-    (∑ t : Operation i.1.1, (σ t + opLength i.1.1 t - dueDate i t.1)) ≤ i.1.1.2.2
-
-open Classical in
-/-- `PMPM2|chains; p_i=1|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def multipurposeParallelTwoMachinesUnitChainsTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeParallelTwoMachinesUnitChainsTardinessInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultipurposeParallelTwoMachinesUnitChainsTardinessFeasible i)
-  | none => false
 
 /-- **`PMPM2|chains; p_i=1|ΣT_i` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

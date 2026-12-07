@@ -19,6 +19,10 @@ a theory $T$ is a nonempty transitive $W$ with $W \models T$.
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 - [Transitive set](../transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
+## Proof depends on
+
+None for the definition.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,

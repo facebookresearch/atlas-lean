@@ -26,3 +26,6 @@ Directed graphs, orientations of undirected graphs, digraph colorings and tourna
 - [Binary tree partitions](binary-tree-partitions/README.md)
 
 - [Consistent subgraphs of directed acyclic graphs](consistent-subgraphs-of-directed-acyclic-graphs/README.md)
+
+- [Parent-child consensus trees](parent-child-consensus-trees/README.md)
+- [Directed Expander Decompositions and Hierarchies](directed-expander-decompositions/README.md)

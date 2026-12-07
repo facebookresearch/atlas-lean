@@ -135,153 +135,74 @@ private lemma mu0 (x : ℝ) (hx : 0 ≤ x) :
   show ((n : ℝ)-x)^0 * pw x n = pw x n
   rw [pow_zero, one_mul]
 
+/-- Recurrence for the central moments of the Poisson weights: if the `j`-th central
+moment is `T j` for every `j ≤ k`, then the `(k+1)`-th central moment is
+`x * ∑_{j ≤ k} (k choose j) * T j - x * T k`. -/
+private lemma moment_succ (x : ℝ) (k : ℕ) (T : Fin (k+1) → ℝ)
+    (hT : ∀ j : Fin (k+1), HasSum (fun n : ℕ => ((n : ℝ)-x)^(j : ℕ) * pw x n) (T j)) :
+    HasSum (fun n : ℕ => ((n : ℝ)-x)^(k+1) * pw x n)
+      (x * ∑ j : Fin (k+1), (k.choose j : ℝ) * T j - x * T (Fin.last k)) := by
+  -- binomial expansion of `((m+1)-x)^k = ((m-x)+1)^k` in terms of lower moments
+  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^k * pw x m)
+      (∑ j : Fin (k+1), (k.choose j : ℝ) * T j) := by
+    refine (hasSum_sum fun j _ => (hT j).mul_left (k.choose j : ℝ)).congr_fun (fun m => ?_)
+    rw [Fin.sum_univ_eq_sum_range (fun j => (k.choose j : ℝ) * (((m : ℝ)-x)^j * pw x m)),
+      show (((m+1 : ℕ) : ℝ)-x) = ((m : ℝ)-x) + 1 by push_cast; ring, add_pow, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    ring
+  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^k) _ hinner
+  refine (hshift.sub ((hT (Fin.last k)).mul_left x)).congr_fun (fun n => ?_)
+  show ((n : ℝ)-x)^(k+1) * pw x n
+      = (n : ℝ) * (((n : ℝ)-x)^k) * pw x n - x * (((n : ℝ)-x)^k * pw x n)
+  ring
+
 -- Moment 1: mu_1 = 0
 private lemma mu1 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^1 * pw x n) 0 := by
-  have hbase := poisson_base x hx
-  -- inner: g = fun n => 1, terms g(m+1) * pw = pw, sum 1
-  have hinner : HasSum (fun m : ℕ => (1 : ℝ) * pw x m) 1 := by
-    refine hbase.congr_fun (fun m => ?_)
-    show (1 : ℝ) * pw x m = pw x m
-    rw [one_mul]
-  -- shift with g = fun _ => 1
-  have hshift : HasSum (fun n : ℕ => (n : ℝ) * (1 : ℝ) * pw x n) (x * 1) :=
-    shift_HasSum x (fun _ => 1) 1 hinner
-  have hsub := hshift.sub (hbase.mul_left x)
-  -- hsub : HasSum (fun n => n*1*pw - x*pw) (x*1 - x*1)
-  have hval : x * 1 - x * 1 = (0 : ℝ) := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  change ((n : ℝ)-x)^1 * pw x n = (n : ℝ) * 1 * pw x n - x * pw x n
-  ring
+  convert moment_succ x 0 ![1] (fun j => by fin_cases j; exact mu0 x hx) using 1
+  simp
 
 -- Moment 2: mu_2 = x
 private lemma mu2 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^2 * pw x n) x := by
-  have h0 := mu0 x hx
-  have h1 := mu1 x hx
-  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^1 * pw x m) (0 + 1) := by
-    refine (h1.add h0).congr_fun (fun m => ?_)
-    show (((m+1 : ℕ) : ℝ)-x)^1 * pw x m
-        = ((m : ℝ)-x)^1 * pw x m + ((m : ℝ)-x)^0 * pw x m
-    push_cast
-    ring
-  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^1) (0+1) hinner
-  have hsub := hshift.sub (h1.mul_left x)
-  have hval : x * (0+1) - x * 0 = x := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  show ((n : ℝ)-x)^2 * pw x n
-      = (n : ℝ) * (((n : ℝ)-x)^1) * pw x n - x * (((n : ℝ)-x)^1 * pw x n)
-  ring
+  convert moment_succ x 1 ![1, 0]
+    (fun j => by fin_cases j; exacts [mu0 x hx, mu1 x hx]) using 1
+  simp [Fin.sum_univ_succ]
 
 -- Moment 3: mu_3 = x
 private lemma mu3 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^3 * pw x n) x := by
-  have h0 := mu0 x hx
-  have h1 := mu1 x hx
-  have h2 := mu2 x hx
-  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^2 * pw x m) ((x + 2*0) + 1) := by
-    refine ((h2.add (h1.mul_left 2)).add h0).congr_fun (fun m => ?_)
-    show (((m+1 : ℕ) : ℝ)-x)^2 * pw x m
-        = (((m : ℝ)-x)^2 * pw x m + 2 * (((m : ℝ)-x)^1 * pw x m))
-          + ((m : ℝ)-x)^0 * pw x m
-    push_cast
-    ring
-  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^2) ((x + 2*0) + 1) hinner
-  have hsub := hshift.sub (h2.mul_left x)
-  have hval : x * ((x + 2*0) + 1) - x * x = x := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  show ((n : ℝ)-x)^3 * pw x n
-      = (n : ℝ) * (((n : ℝ)-x)^2) * pw x n - x * (((n : ℝ)-x)^2 * pw x n)
+  convert moment_succ x 2 ![1, 0, x]
+    (fun j => by fin_cases j; exacts [mu0 x hx, mu1 x hx, mu2 x hx]) using 1
+  simp [Fin.sum_univ_succ]
   ring
 
 -- Moment 4: mu_4 = 3x^2 + x
 private lemma mu4 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^4 * pw x n) (3*x^2 + x) := by
-  have h0 := mu0 x hx
-  have h1 := mu1 x hx
-  have h2 := mu2 x hx
-  have h3 := mu3 x hx
-  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^3 * pw x m)
-      (((x + 3*x) + 3*0) + 1) := by
-    refine (((h3.add (h2.mul_left 3)).add (h1.mul_left 3)).add h0).congr_fun (fun m => ?_)
-    show (((m+1 : ℕ) : ℝ)-x)^3 * pw x m
-        = ((((m : ℝ)-x)^3 * pw x m + 3 * (((m : ℝ)-x)^2 * pw x m))
-            + 3 * (((m : ℝ)-x)^1 * pw x m))
-          + ((m : ℝ)-x)^0 * pw x m
-    push_cast
-    ring
-  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^3) (((x + 3*x) + 3*0) + 1) hinner
-  have hsub := hshift.sub (h3.mul_left x)
-  have hval : x * (((x + 3*x) + 3*0) + 1) - x * x = 3*x^2 + x := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  show ((n : ℝ)-x)^4 * pw x n
-      = (n : ℝ) * (((n : ℝ)-x)^3) * pw x n - x * (((n : ℝ)-x)^3 * pw x n)
+  convert moment_succ x 3 ![1, 0, x, x]
+    (fun j => by fin_cases j; exacts [mu0 x hx, mu1 x hx, mu2 x hx, mu3 x hx]) using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
   ring
 
 -- Moment 5: mu_5 = 10x^2 + x
 private lemma mu5 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^5 * pw x n) (10*x^2 + x) := by
-  have h0 := mu0 x hx
-  have h1 := mu1 x hx
-  have h2 := mu2 x hx
-  have h3 := mu3 x hx
-  have h4 := mu4 x hx
-  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^4 * pw x m)
-      (((((3*x^2+x) + 4*x) + 6*x) + 4*0) + 1) := by
-    refine ((((h4.add (h3.mul_left 4)).add (h2.mul_left 6)).add
-      (h1.mul_left 4)).add h0).congr_fun (fun m => ?_)
-    show (((m+1 : ℕ) : ℝ)-x)^4 * pw x m
-        = ((((((m : ℝ)-x)^4 * pw x m + 4 * (((m : ℝ)-x)^3 * pw x m))
-            + 6 * (((m : ℝ)-x)^2 * pw x m))
-            + 4 * (((m : ℝ)-x)^1 * pw x m)))
-          + ((m : ℝ)-x)^0 * pw x m
-    push_cast
-    ring
-  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^4)
-    (((((3*x^2+x) + 4*x) + 6*x) + 4*0) + 1) hinner
-  have hsub := hshift.sub (h4.mul_left x)
-  have hval : x * (((((3*x^2+x) + 4*x) + 6*x) + 4*0) + 1) - x * (3*x^2+x)
-      = 10*x^2 + x := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  show ((n : ℝ)-x)^5 * pw x n
-      = (n : ℝ) * (((n : ℝ)-x)^4) * pw x n - x * (((n : ℝ)-x)^4 * pw x n)
+  convert moment_succ x 4 ![1, 0, x, x, 3*x^2 + x]
+    (fun j => by fin_cases j; exacts [mu0 x hx, mu1 x hx, mu2 x hx, mu3 x hx, mu4 x hx])
+    using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
   ring
 
 -- Moment 6: mu_6 = 15x^3 + 25x^2 + x
 private lemma mu6 (x : ℝ) (hx : 0 ≤ x) :
     HasSum (fun n : ℕ => ((n : ℝ)-x)^6 * pw x n) (15*x^3 + 25*x^2 + x) := by
-  have h0 := mu0 x hx
-  have h1 := mu1 x hx
-  have h2 := mu2 x hx
-  have h3 := mu3 x hx
-  have h4 := mu4 x hx
-  have h5 := mu5 x hx
-  have hinner : HasSum (fun m : ℕ => (((m+1 : ℕ) : ℝ)-x)^5 * pw x m)
-      ((((((10*x^2+x) + 5*(3*x^2+x)) + 10*x) + 10*x) + 5*0) + 1) := by
-    refine (((((h5.add (h4.mul_left 5)).add (h3.mul_left 10)).add
-      (h2.mul_left 10)).add (h1.mul_left 5)).add h0).congr_fun (fun m => ?_)
-    show (((m+1 : ℕ) : ℝ)-x)^5 * pw x m
-        = (((((((m : ℝ)-x)^5 * pw x m + 5 * (((m : ℝ)-x)^4 * pw x m))
-            + 10 * (((m : ℝ)-x)^3 * pw x m))
-            + 10 * (((m : ℝ)-x)^2 * pw x m))
-            + 5 * (((m : ℝ)-x)^1 * pw x m)))
-          + ((m : ℝ)-x)^0 * pw x m
-    push_cast
-    ring
-  have hshift := shift_HasSum x (fun n => ((n : ℝ)-x)^5)
-    ((((((10*x^2+x) + 5*(3*x^2+x)) + 10*x) + 10*x) + 5*0) + 1) hinner
-  have hsub := hshift.sub (h5.mul_left x)
-  have hval : x * ((((((10*x^2+x) + 5*(3*x^2+x)) + 10*x) + 10*x) + 5*0) + 1)
-      - x * (10*x^2+x) = 15*x^3 + 25*x^2 + x := by ring
-  rw [hval] at hsub
-  refine hsub.congr_fun (fun n => ?_)
-  show ((n : ℝ)-x)^6 * pw x n
-      = (n : ℝ) * (((n : ℝ)-x)^5) * pw x n - x * (((n : ℝ)-x)^5 * pw x n)
+  convert moment_succ x 5 ![1, 0, x, x, 3*x^2 + x, 10*x^2 + x]
+    (fun j => by
+      fin_cases j
+      exacts [mu0 x hx, mu1 x hx, mu2 x hx, mu3 x hx, mu4 x hx, mu5 x hx])
+    using 1
+  simp [Fin.sum_univ_succ, Nat.choose]
   ring
 
 -- Step 3: expectation of P5(u_n), for x > 0.
