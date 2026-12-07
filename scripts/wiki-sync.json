@@ -167910,6 +167910,7 @@
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.triangleDet": "0a2db41d4f016e3d",
 "WantedExt.Biology.ThreeRegimeDosingWanted.three_regime_pointwise_minimizers": "cdedbdd9848df7c1",
 "WantedExt.Biology.TimeVaryingDynamicNetworkWanted.spectral_solution": "6c4bf7e819cc7c0d",
+"WantedExt.Biology.TotalBiomassBoundWanted.total_biomass_bound": "fccf078742ba391b",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.cateRV": "f40375e7457c8076",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.cateSubRV": "936a38a95df941fb",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.predRisk": "cea47a2d4194239f",
