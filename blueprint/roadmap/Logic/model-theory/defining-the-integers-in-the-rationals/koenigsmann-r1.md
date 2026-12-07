@@ -1,4 +1,4 @@
-# Koenigsmann's $R^{(1)}_{p,q}$
+# Koenigsmann's $R^{\lbrack 1\rbrack}_{p,q}$
 
 For $p, q \in \mathbb{Q}$,
 $R^{[1]}_{p,q} = T_{-2p,q} + T_{2p,q}$.
