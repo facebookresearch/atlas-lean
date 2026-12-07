@@ -130,7 +130,7 @@ theorem Model.wellPosed [Fintype D] (m : Model D Q) {T : ℝ} (hT : 0 ≤ T) (U 
     exact affine_wellPosedOn hT _ _ (continuousOn_const.sub hF)
 
 open MathlibExt.Biology.Biophysics.CompartmentKinetics in
-/-- For constant input rate `R`, let `C` be the one-compartment curve
+/-- For every `T` and constant input rate `R`, let `C` be the one-compartment curve
 `CompartmentKinetics.concentration` with clearance `elim d * volume`, volume `volume` and
 initial amount zero. Then `C(0) = 0` and `C′(t) = −elim d · C(t) + R / volume` within
 `[0,T]`. -/
@@ -149,16 +149,17 @@ theorem Model.solvesOn_concentration (m : Model D Q) (d : D) (R T : ℝ) :
     convert hd using 1
     ring
 
-/-- Euler concentration (equation (12b)): `c(0) = c₀` and
-`c(s+1) = c(s) − h ξ c(s) + U(s)/V`, where `U(s)` is the amount delivered in step `s`,
-not a rate. The source starts from `c₀ = 0`; an arbitrary `c₀` allows initial perturbations. -/
+/-- Euler concentration (equation (12b)) with elimination rate `ξ`, volume `V` and step `h`:
+`c(0) = c₀` and `c(s+1) = c(s) − h ξ c(s) + U(s)/V`, where `U(s)` is the amount delivered in
+step `s`, not a rate. The source starts from `c₀ = 0`; an arbitrary `c₀` allows initial
+perturbations. -/
 noncomputable def concentrationEuler (ξ V h : ℝ) (U : ℕ → ℝ) (c₀ : ℝ) : ℕ → ℝ
   | 0 => c₀
   | s + 1 =>
     let c := concentrationEuler ξ V h U c₀ s
     c - h * ξ * c + U s / V
 
-/-- Euler log-population (equation (15d)): `p(0) = p₀` and
+/-- Euler log-population (equation (15d)) with growth rate `Λ` and step `h`: `p(0) = p₀` and
 `p(s+1) = p(s) + h (Λ (pCap − p(s)) − F(s))`, where `pCap` is the fixed log-capacity and
 `F(s)` is the forcing applied in step `s`. -/
 noncomputable def logEuler (Λ h pCap : ℝ) (F : ℕ → ℝ) (p₀ : ℝ) : ℕ → ℝ
@@ -207,10 +208,11 @@ private theorem forced_stable {a h : ℝ} (ha : 0 < a) (hh : 0 < h) (hstep : h <
       change r * (x z n - x w n) = r * x z n + b n - (r * x w n + b n)
       ring
 
-/-- **Concentration stability** (Theorem 3). If `ξ > 0`, `V > 0`, `0 < h < 2/ξ`, and the
-per-step amounts satisfy `|U(s)| ≤ B` for every `s`, every Euler concentration trajectory is
-bounded. The difference between trajectories with any two initial values and the same `U`
-tends to zero as the step index tends to infinity. -/
+/-- **Concentration stability** (Theorem 3). If the elimination rate satisfies `ξ > 0`, the
+volume `V > 0`, the step `0 < h < 2/ξ`, and the per-step amounts satisfy `|U(s)| ≤ B` for
+every `s`, then every Euler concentration trajectory is bounded. The difference between
+trajectories with any two initial values and the same `U` tends to zero as the step index tends
+to infinity. -/
 theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh : 0 < h)
     (hstep : h < 2 / ξ) {U : ℕ → ℝ} {B : ℝ} (hU : ∀ s, |U s| ≤ B) :
     Stable (concentrationEuler ξ V h U) := by
@@ -223,10 +225,11 @@ theorem concentrationEuler_stable {ξ V h : ℝ} (hξ : 0 < ξ) (hV : 0 < V) (hh
     rw [abs_div, abs_of_pos hV]
     exact div_le_div_of_nonneg_right (hU n) hV.le
 
-/-- **Log-population stability** (Theorem 4). If `Λ > 0`, `0 < h < 2/Λ`, and `|F(s)| ≤ B`
-for every `s`, then for any fixed log-capacity all Euler log-population trajectories are
-bounded. With the same forcing and capacity, the difference between trajectories from any
-two initial values tends to zero. This includes steps with `1/Λ < h < 2/Λ`. -/
+/-- **Log-population stability** (Theorem 4). If the growth rate satisfies `Λ > 0`, the step
+`0 < h < 2/Λ`, and `|F(s)| ≤ B` for every `s`, then for any fixed log-capacity all Euler
+log-population trajectories are bounded. With the same forcing and capacity, the difference
+between trajectories from any two initial values tends to zero. This includes steps with
+`1/Λ < h < 2/Λ`. -/
 theorem logEuler_stable {Λ h : ℝ} (hΛ : 0 < Λ) (hh : 0 < h) (hstep : h < 2 / Λ)
     (pCap : ℝ) {F : ℕ → ℝ} {B : ℝ} (hF : ∀ s, |F s| ≤ B) : Stable (logEuler Λ h pCap F) := by
   apply forced_stable hΛ hh hstep (b := fun s ↦ h * (Λ * pCap - F s))
@@ -248,12 +251,13 @@ noncomputable def Model.logPopulation [Fintype D] (m : Model D Q) (h : ℝ)
     (initial capacity : Q → ℝ) (E : D → ℕ → ℝ) (q : Q) : ℕ → ℝ :=
   logEuler m.growth h (capacity q) (fun s ↦ m.forcing q (s * h) (fun d ↦ E d s)) (initial q)
 
-/-- **Comparison of effective profiles** (Theorem 5). Let `h > 0` and `Λ h ≤ 1`, and suppose
-`E₂(d,s) ≤ E₁(d,s)` for every drug `d` and every `s < S`. In each scenario `k`, let `Pᵢ` be
-the log-population `Model.logPopulation` with step `h`, profile `Eᵢ`, initial values
-`initial k` and log-capacities `capacity k`. Then `P₁(q,S) ≤ P₂(q,S)` for every cell type `q`.
-The source assumes feasible solutions and the order for every `s ≤ S`; the statement without
-these assumptions is derived here. -/
+/-- **Comparison of effective profiles** (Theorem 5). Let the step `h > 0` and the growth rate
+`Λ` satisfy `Λ h ≤ 1`, and suppose `E₂(d,s) ≤ E₁(d,s)` for every drug `d` and every `s < S`.
+In each scenario `k`, let `Pᵢ` be the log-population `Model.logPopulation` with step `h`,
+profile `Eᵢ`, initial values `initial k` and log-capacities `capacity k`. Then
+`P₁(q,S) ≤ P₂(q,S)` for every cell type `q`.
+The source also assumes feasible solutions and the order at `s = S`; this statement needs
+neither. -/
 theorem Model.logPopulation_le_of_profile_le [Fintype D] (m : Model D Q) {K S : ℕ} {h : ℝ}
     (hh : 0 < h) (hstep : m.growth * h ≤ 1) (initial capacity : Fin K → Q → ℝ)
     {E₁ E₂ : D → ℕ → ℝ} (hE : ∀ d s, s < S → E₂ d s ≤ E₁ d s) (k : Fin K) (q : Q) :
