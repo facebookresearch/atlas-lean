@@ -1,3 +1,4 @@
 # Stopped Integrand
 
-An integrand stopped at a stopping time; values at time zero do not affect its integral.
+The integrand `H` cut off after `τ`: `H t ω` when `t ≤ τ ω`, and `0` otherwise (that is,
+`H_t 1_{t ≤ τ}`), for any `τ : Ω → ℝ≥0`.

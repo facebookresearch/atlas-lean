@@ -1,3 +1,4 @@
 # Coefficient₂
 
-The deterministic linear coefficient `A_{0,2}`, by variation of constants.
+The linear coefficient `∫_0^τ κ xbar A(s) exp(∫_s^τ (σx^2/γ A(u) - ρ) du) ds`, with
+`A = coefficient₁ κ σx γ` and `ρ = riccatiRate κ σx γ`.
