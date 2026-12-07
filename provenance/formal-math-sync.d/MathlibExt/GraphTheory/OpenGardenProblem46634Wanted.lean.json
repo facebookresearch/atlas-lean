@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "910344047102dedb432431dd14dfc3f5afdd92e499680fc93eb4fd228ef20ef8", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace."}
+  ]
+}
