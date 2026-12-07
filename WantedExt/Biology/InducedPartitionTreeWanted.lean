@@ -46,8 +46,11 @@ def IsInducedPartitionTree {X : Type} [DecidableEq X] (T : UnrootedBinaryTree X)
       ∃ p : H.Walk (e u).1 (e v).1, p.IsPath ∧
         ∀ w ∈ p.support, w ≠ (e u).1 → w ≠ (e v).1 → H.degree w = 2
 
-/-- The edge-map formula, using actual unoriented graph edges. Nontrivial restrictions are
-the two sides of an edge of `S`; `none` is the formal no-edge symbol. -/
+/-- `f` is the edge map of `T` onto `S` for `Y`. For every edge `u – v` of `T`, its two sides `A`
+and `B`, the taxa on either side of the edge, are nonempty, disjoint and cover `X`. `f` sends the
+edge to `none` exactly when `A ∩ Y` or `B ∩ Y` is empty, and otherwise to the edge of `S` whose
+two sides are `A ∩ Y` and `B ∩ Y`. Edges are unoriented graph edges; `none` is the formal
+no-edge symbol. -/
 def IsPartitionEdgeMap {X : Type} [Fintype X] [DecidableEq X] (T : UnrootedBinaryTree X)
     (Y : Finset X) (S : UnrootedBinaryTree Y)
     (f : T.G.edgeSet → Option S.G.edgeSet) : Prop :=
@@ -87,8 +90,10 @@ def PartialTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
   J.Nonempty ∧ ∀ (j : Fin k) (hj : j ∈ J),
     (D.induced T₁ j (hJ j hj)).Iso (D.induced T₂ j (hJ j hj))
 
-/-- A full terrace uses every partition. Each must have at least two taxa, as required for
-the induced-tree definition. Terrace source: M. J. Sanderson, M. M. McMahon and M. Steel,
+/-- Two species trees lie on a full terrace when their induced trees agree up to
+leaf-label-preserving isomorphism on every partition. Each partition must have at least two
+taxa, as required for the induced-tree definition.
+Terrace source: M. J. Sanderson, M. M. McMahon and M. Steel,
 "Terraces in phylogenetic tree space", Science 333 (2011), 448–450. -/
 def FullTerrace {X : Type} [Fintype X] [DecidableEq X] {k : ℕ}
     {Y : Fin k → Finset X} (D : SupermatrixPartitionTrees X k Y)

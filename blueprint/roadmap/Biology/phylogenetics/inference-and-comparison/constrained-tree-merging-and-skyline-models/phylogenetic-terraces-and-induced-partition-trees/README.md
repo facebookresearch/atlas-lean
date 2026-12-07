@@ -8,6 +8,7 @@ Induced partition trees of a species tree under a supermatrix with missing data,
 - [Supermatrix Partition Trees](supermatrix-partition-trees.md)
 - [Partial Terrace](partial-terrace.md)
 - [Full Terrace](full-terrace.md)
+- [Induced partition trees and the edge map of a supermatrix](induced-partition-trees.md)
 - [Induced partition tree and the edge map of a supermatrix](induced-partition-tree-edge-map.md)
 - [Post-order recursion for the edge map](edge-map-recursion.md)
 - [A nearest-neighbour interchange changes an induced partition tree exactly when all four flanks are represented](nni-changes-partition-tree-criterion.md)
