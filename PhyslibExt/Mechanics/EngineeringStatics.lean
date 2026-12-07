@@ -265,6 +265,19 @@ section TrussSolvability
 
 open Matrix Mechanics.TrussCompatibility Mechanics.TrussEquilibrium
 
+set_option linter.unusedFintypeInType false in
+/-- **At most one balance.** If the equilibrium matrix has injective `mulVec` (full column rank),
+two balancing pairs for the same loads coincide; existence for every load needs more. -/
+lemma jointBalance_unique_of_injective {J M R : Type*} [Fintype J] [DecidableEq J] [Fintype M]
+    [Fintype R] {r : J → (Fin 2 → ℝ)} {a b : M → J} {sj : R → J} {sd : R → (Fin 2 → ℝ)}
+    (hinj : Function.Injective (equilibriumMatrix r a b sj sd).mulVec) {f : J × Fin 2 → ℝ}
+    {N N' : M → ℝ} {ρ ρ' : R → ℝ} (h : JointBalance r a b sj sd f N ρ)
+    (h' : JointBalance r a b sj sd f N' ρ') : N = N' ∧ ρ = ρ' := by
+  have hx := hinj (((jointBalance_iff_mulVec r a b sj sd f N ρ).1 h).trans
+    ((jointBalance_iff_mulVec r a b sj sd f N' ρ').1 h').symm)
+  exact ⟨funext fun m => by simpa using congrFun hx (Sum.inl m),
+    funext fun s => by simpa using congrFun hx (Sum.inr s)⟩
+
 /-- **Square and injective.** If `Fintype.card M + Fintype.card R = 2 * Fintype.card J` (member
 forces plus reaction components equal twice the joints) and the equilibrium matrix has injective
 `mulVec`, every joint load `f` has exactly one balancing pair of member forces and reactions. -/
@@ -289,29 +302,16 @@ lemma jointBalance_existsUnique_of_injective {J M R : Type*} [Fintype J] [Decida
     funext c
     have := congrFun h2 (σ c)
     simpa using this
-  obtain ⟨y, hy, huniq⟩ := Matrix.exists_unique_mulVec_eq hinj' f
+  obtain ⟨y, hy, -⟩ := Matrix.exists_unique_mulVec_eq hinj' f
   have hx₀ : A *ᵥ (y ∘ σ.symm) = f := by
     rw [← hA']
     exact hy
-  have huniqA : ∀ x, A *ᵥ x = f → x = y ∘ σ.symm := fun x hx => by
-    have hcomp : (x ∘ σ) ∘ σ.symm = x := by
-      funext j
-      simp
-    have hxσ : x ∘ σ = y := huniq (x ∘ σ) (show A.submatrix id σ *ᵥ (x ∘ σ) = f by
-      rw [hA', hcomp]
-      exact hx)
-    funext j
-    have := congrFun hxσ (σ.symm j)
-    simpa using this
-  refine ⟨((y ∘ σ.symm) ∘ Sum.inl, (y ∘ σ.symm) ∘ Sum.inr), ?_, ?_⟩
-  · change JointBalance r a b sj sd f ((y ∘ σ.symm) ∘ Sum.inl) ((y ∘ σ.symm) ∘ Sum.inr)
+  have hbal : JointBalance r a b sj sd f ((y ∘ σ.symm) ∘ Sum.inl) ((y ∘ σ.symm) ∘ Sum.inr) := by
     rw [jointBalance_iff_mulVec, Sum.elim_comp_inl_inr]
     exact hx₀
-  · rintro ⟨N, ρ⟩ h
-    have hx := huniqA _ ((jointBalance_iff_mulVec r a b sj sd f N ρ).1 h)
-    refine Prod.ext (funext fun m => ?_) (funext fun s => ?_)
-    · simpa using congrFun hx (Sum.inl m)
-    · simpa using congrFun hx (Sum.inr s)
+  refine ⟨((y ∘ σ.symm) ∘ Sum.inl, (y ∘ σ.symm) ∘ Sum.inr), hbal, fun p hp => ?_⟩
+  obtain ⟨h1, h2⟩ := jointBalance_unique_of_injective hinj hp hbal
+  exact Prod.ext h1 h2
 
 set_option linter.unusedFintypeInType false in
 /-- **Rank test.** A joint load `f` has a balancing pair exactly when the equilibrium matrix and
@@ -331,19 +331,6 @@ lemma exists_jointBalance_iff_rank {J M R : Type*} [Fintype J] [DecidableEq J] [
     refine ⟨x ∘ Sum.inl, x ∘ Sum.inr, ?_⟩
     rw [jointBalance_iff_mulVec, Sum.elim_comp_inl_inr]
     exact hx
-
-set_option linter.unusedFintypeInType false in
-/-- **At most one balance.** If the equilibrium matrix has injective `mulVec` (full column rank),
-two balancing pairs for the same loads coincide; existence for every load needs more. -/
-lemma jointBalance_unique_of_injective {J M R : Type*} [Fintype J] [DecidableEq J] [Fintype M]
-    [Fintype R] {r : J → (Fin 2 → ℝ)} {a b : M → J} {sj : R → J} {sd : R → (Fin 2 → ℝ)}
-    (hinj : Function.Injective (equilibriumMatrix r a b sj sd).mulVec) {f : J × Fin 2 → ℝ}
-    {N N' : M → ℝ} {ρ ρ' : R → ℝ} (h : JointBalance r a b sj sd f N ρ)
-    (h' : JointBalance r a b sj sd f N' ρ') : N = N' ∧ ρ = ρ' := by
-  have hx := hinj (((jointBalance_iff_mulVec r a b sj sd f N ρ).1 h).trans
-    ((jointBalance_iff_mulVec r a b sj sd f N' ρ').1 h').symm)
-  exact ⟨funext fun m => by simpa using congrFun hx (Sum.inl m),
-    funext fun s => by simpa using congrFun hx (Sum.inr s)⟩
 
 /-- **Nonzero member lengths.** An injective equilibrium matrix has noncoincident endpoints for
 every member, the two-force-member domain of `memberLength_pos_of_ne`: coincident endpoints give
