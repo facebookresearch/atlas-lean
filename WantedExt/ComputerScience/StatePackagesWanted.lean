@@ -154,8 +154,9 @@ structure PackageComposition where
     distinguishingAdvantage A G₀ G₁ =
       |(outputDistribution G₀ A true).toReal - (outputDistribution G₁ A true).toReal|
 
-/-- **Packages and composition in state-separating proofs.** Packages are stateful
-probabilistic oracle programs with typed exports and imports and an initial state law.
+/-- **Packages with an initial state law and separate imports, and their composition.**
+Packages are stateful probabilistic oracle programs with typed exports and imports and an
+initial state law.
 Sequential composition answers the first package's imports using the second package's
 exports, retaining both states. Parallel composition tags the interfaces and updates only
 the called component's state. Replication tags both interfaces by session, updates only

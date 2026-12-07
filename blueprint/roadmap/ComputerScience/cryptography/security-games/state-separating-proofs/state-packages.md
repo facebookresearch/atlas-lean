@@ -1,7 +1,7 @@
-# Packages and composition in state-separating proofs
+# Packages with an initial state law and separate imports, and their composition
 
-Packages are stateful
-probabilistic oracle programs with typed exports and imports and an initial state law.
+Packages are stateful probabilistic oracle programs with typed exports and imports and an
+initial state law.
 Sequential composition answers the first package's imports using the second package's
 exports, retaining both states. Parallel composition tags the interfaces and updates only
 the called component's state. Replication tags both interfaces by session, updates only
