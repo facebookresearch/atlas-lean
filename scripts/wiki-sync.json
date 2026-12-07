@@ -164615,6 +164615,7 @@
 "PhyslibExt.BiomedicalImaging.PhotonObservation.transmittedRate": "ea57dedbbd258ec2",
 "PhyslibExt.BiomedicalImaging.PhotonObservation.transmittedRate_coe": "2ef4d3c95e327b59",
 "PhyslibExt.BiomedicalImaging.PhotonObservation.transmittedRate_eq_of_mulVec_eq": "06224d0a508cc0fa",
+"PhyslibExt.BiomedicalImaging.StoppingFractions.geometric_intrinsic_stopping_fractions": "b265fb941c2e2a25",
 "PhyslibExt.Biophysics.EnergyStores.energy_budget": "02469daf920533af",
 "PhyslibExt.Biophysics.EnergyStores.energy_composition_perturbation": "f21a714587a8ee68",
 "PhyslibExt.Biophysics.EnergyStores.energy_composition_witness": "436cd636021dc57f",
