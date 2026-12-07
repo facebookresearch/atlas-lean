@@ -8,6 +8,7 @@ Adjunctions between model categories whose left adjoint preserves cofibrations a
 - [Functors preserving trivial fibrations](preserves-trivial-fibrations.md)
 - [Functors preserving cofibrant objects](preserves-cofibrant-objects.md)
 - [Functors preserving fibrant objects](preserves-fibrant-objects.md)
+- [Preserves Trivial Fibrations of preserves Cofibrations](preserves-trivial-fibrations-of-preserve.md)
 - [Quillen adjunctions](is-quillen-adjunction.md)
 - [The right adjoint of a Quillen adjunction preserves fibrations](preserves-fibrations-2.md)
 - [The right adjoint of a Quillen adjunction preserves trivial fibrations](preserves-trivial-fibrations-2.md)
