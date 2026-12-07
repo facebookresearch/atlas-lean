@@ -45,7 +45,7 @@ def normal {n m : ℕ} (s : BinomialFastSystem n m) : Fin n → ℝ :=
 def normalComponent {n m : ℕ} (s : BinomialFastSystem n m) (v : Fin n → ℝ) : ℝ :=
   ∑ i, normal s i * v i
 
-/-- The affine hyperplane where the two logarithmic monomial magnitudes balance. -/
+/-- The set of logarithmic coordinates `u` where the two logarithmic monomial magnitudes balance, `⟨α - β, u⟩ = log c₂ - log c₁` (an affine hyperplane when `α ≠ β`). -/
 noncomputable def balanceHyperplane {n m : ℕ} (s : BinomialFastSystem n m) :
     Set (Fin n → ℝ) :=
   {u | normalComponent s u = Real.log s.c₂ - Real.log s.c₁}
@@ -81,7 +81,7 @@ noncomputable def smoothFast {n m : ℕ} (s : BinomialFastSystem n m)
       monomial s.c₂ s.β (fun j => Real.exp (u j))) /
     (denominator s u * Real.exp (u i))
 
-/-- The two smooth extensions of the tropical fast field to the switching hyperplane.
+/-- The two extensions of the tropical fast field to the switching hyperplane.
 `true` is the side where the positive monomial dominates, `false` the negative side. -/
 noncomputable def tropicalBranch {n m : ℕ} (s : BinomialFastSystem n m)
     (positive : Bool) (u : Fin n → ℝ) : Fin n → ℝ :=
@@ -131,11 +131,11 @@ noncomputable def exampleBranch (positive : Bool) (u : Fin 2 → ℝ) : Fin 2 �
   fun i => if i = 0 then (if positive then Real.exp (-u 0) else -1)
     else Real.exp (-u 1)
 
-/-- An explicit smooth concentration trajectory starting on `x = 1`. -/
+/-- An explicit smooth concentration trajectory `t ↦ (x, y) = (1 + t/4, 1 + t)` starting on `x = 1`. -/
 noncomputable def exampleSmoothTrace (t : ℝ) : Fin 2 → ℝ :=
   fun i => if i = 0 then 1 + t / 4 else 1 + t
 
-/-- An explicit tropical sliding trajectory, in logarithmic coordinates. -/
+/-- An explicit tropical sliding trajectory, in logarithmic coordinates: `t ↦ u = (0, log (1 + t))`. -/
 noncomputable def exampleSlidingTrace (t : ℝ) : Fin 2 → ℝ :=
   fun i => if i = 0 then 0 else Real.log (1 + t)
 
@@ -159,9 +159,10 @@ departure before that sliding interval ends.
 
 Source: V. Noel, D. Grigoriev, S. Vakulenko and O. Radulescu, "Tropical Geometries and
 Dynamics of Biochemical Networks Application to Hybrid Cell Cycle Models", Electronic Notes
-in Theoretical Computer Science 284 (2012), 75–91, Theorem 1,
-https://doi.org/10.1016/j.entcs.2012.05.016; arXiv:1109.4085,
-https://doi.org/10.48550/arXiv.1109.4085. -/
+in Theoretical Computer Science 284 (2012), 75–91, Theorem 1 (the first two clauses, in the
+source's general QE/QSS setting), https://doi.org/10.1016/j.entcs.2012.05.016;
+arXiv:1109.4085, https://doi.org/10.48550/arXiv.1109.4085. The fast-system formulation and
+the explicit example of the third clause are not in the source. -/
 theorem_wanted binomial_qss_sliding_and_converse_failure
     {n m : ℕ} (s : BinomialFastSystem n m)
     (hc₁ : 0 < s.c₁) (hc₂ : 0 < s.c₂) (hαβ : s.α ≠ s.β)
