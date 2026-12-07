@@ -114,4 +114,72 @@ example : ¬ (1 / Phi (X ^ 2 + C 1) + 1 / Phi (X ^ 2 - C 1) ≤
   rw [hconv, Phi_X_sq, Phi_X_sq_add_C_one]
   simp
 
+-- The degree-3 formula, with the weights `2 / 3` and `1 / 3`: convolving with `(x + 1)³` moves
+-- the roots `-1, 0, 1` of `x³ - x` to `-2, -1, 0`.
+example : finiteAdditiveConvolution 3 (X ^ 3 + C (3 : ℚ) * X ^ 2 + C 3 * X + C 1) (X ^ 3 - X) =
+    X ^ 3 + C 3 * X ^ 2 + C 2 * X := by
+  rw [finiteAdditiveConvolution_three]
+  simp only [coeff_add, coeff_sub, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C]
+  norm_num
+
+private theorem roots_three (a b c : ℝ) :
+    ((X - C a) * (X - C b) * (X - C c)).roots = {a, b, c} := by
+  rw [roots_mul (mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b))
+    (X_sub_C_ne_zero c)), roots_mul (mul_ne_zero (X_sub_C_ne_zero a) (X_sub_C_ne_zero b)),
+    roots_X_sub_C, roots_X_sub_C, roots_X_sub_C]
+  rfl
+
+private theorem monic_three (a b c : ℝ) : ((X - C a) * (X - C b) * (X - C c)).Monic :=
+  ((monic_X_sub_C a).mul (monic_X_sub_C b)).mul (monic_X_sub_C c)
+
+private theorem degree_three (a b c : ℝ) :
+    ((X - C a) * (X - C b) * (X - C c)).degree = ((3 : ℕ) : WithBot ℕ) := by
+  rw [degree_mul, degree_mul, degree_X_sub_C, degree_X_sub_C, degree_X_sub_C]
+  rfl
+
+-- Distinct roots `-1, 0, 1`: `Φ(x³ - x) = 9 / 4 + 0 + 9 / 4`, so `1 / Φ = 2 / 9`.
+example : 1 / Phi ((X - C (-1)) * (X - C 0) * (X - C 1)) = ENNReal.ofReal (2 / 9) := by
+  rw [one_div_Phi_eq_of_roots_eq_three (roots_three _ _ _)]
+  norm_num
+
+-- A double root gives `Φ = ∞`.
+example : Phi ((X - C 0) * (X - C 0) * (X - C 1)) = ⊤ := by
+  have hnd : ¬ ({0, 0, 1} : Multiset ℝ).Nodup := by simp
+  rw [Phi, roots_three]
+  simp only [hnd, ↓reduceIte]
+
+-- The theorem, for the roots `-1, 0, 1` and `-3, 1, 2`.
+example : 1 / Phi ((X - C (-1)) * (X - C 0) * (X - C 1)) +
+    1 / Phi ((X - C (-3)) * (X - C 1) * (X - C 2)) ≤
+    1 / Phi (finiteAdditiveConvolution 3 ((X - C (-1)) * (X - C 0) * (X - C 1))
+      ((X - C (-3)) * (X - C 1) * (X - C 2))) :=
+  fourPropThree_holds _ _ (degree_three _ _ _) (by rw [roots_three]; rfl) (degree_three _ _ _)
+    (by rw [roots_three]; rfl) (monic_three _ _ _) (monic_three _ _ _)
+
+-- Real roots are needed: `x³ + x` has only the real root `0`, so `1 / Φ(x³ + x) = ∞`, while
+-- `(x³ + x) ⊞₃ (x³ - x) = x³` has a triple root, so `1 / Φ` of it is `0`.
+example : ¬ (1 / Phi (X ^ 3 + X) + 1 / Phi (X ^ 3 - X) ≤
+    1 / Phi (finiteAdditiveConvolution 3 (X ^ 3 + X) (X ^ 3 - X))) := by
+  have hroots : (X ^ 3 + X : ℝ[X]).roots = {0} := by
+    rw [show (X ^ 3 + X : ℝ[X]) = X * (X ^ 2 + C 1) by rw [map_one]; ring,
+      roots_mul (mul_ne_zero X_ne_zero (by
+        intro h
+        have := congrArg (eval 0) h
+        simp at this)), roots_X, roots_X_sq_add_C_one, add_zero]
+  have hconv : finiteAdditiveConvolution 3 (X ^ 3 + X : ℝ[X]) (X ^ 3 - X) = X ^ 3 := by
+    rw [finiteAdditiveConvolution_three]
+    simp only [coeff_add, coeff_sub, coeff_X_pow, coeff_X]
+    norm_num
+  have hnd : ¬ (X ^ 3 : ℝ[X]).roots.Nodup := by
+    rw [roots_X_pow, Multiset.nodup_iff_count_le_one]
+    push Not
+    exact ⟨0, by simp⟩
+  have h₁ : Phi (X ^ 3 + X) = 0 := by
+    rw [Phi, hroots]
+    simp
+  have h₃ : Phi (X ^ 3) = ⊤ := by
+    simp only [Phi, hnd, ↓reduceIte]
+  rw [hconv, h₁, h₃]
+  simp
+
 end MathlibExt.Algebra.FiniteAdditiveConvolutionWanted
