@@ -20,26 +20,11 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongru
 public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProduct
 import Mathlib
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/--
-**Congruences modulo 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the number of
-triples of 2-regular partitions (partitions with no even part) whose sizes add up to $n$. If
-$t$ is a positive integer with $\gcd(t, 6) = 1$ and $N \in \{33, 57\}$, then for every natural
-number $n$,
-$$T_2\left(9n + \frac{N t^2 - 1}{8}\right) \equiv 0 \pmod{24}.$$
-Here $N t^2 - 1$ is divisible by $8$, so the fraction is an integer.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Theorem 1, equation
-T29n24.
--/
-public theorem_wanted tripleTwo_mod_twentyFour (t n N : ℕ) (ht : 0 < t)
-    (hcoprime : Nat.gcd t 6 = 1) (hN : N = 33 ∨ N = 57) :
-    Nat.ModEq 24 (tripleRegularPartitionCount 2 (9 * n + (N * t ^ 2 - 1) / 8)) 0
 
 /--
 **Congruences modulo 8 and 24 for triples of 2-regular partitions.** Let $T_2(n)$ be the

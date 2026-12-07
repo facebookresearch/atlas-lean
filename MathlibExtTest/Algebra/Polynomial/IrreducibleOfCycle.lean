@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 The source-shaped consumer copies the statement type from
 Theorems/Thm_Polynomial_irreducible_of_transitive_ringAut.lean in
 fermats-last-theorem at commit 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 No individual authors are named. Only the statement type is copied here;
