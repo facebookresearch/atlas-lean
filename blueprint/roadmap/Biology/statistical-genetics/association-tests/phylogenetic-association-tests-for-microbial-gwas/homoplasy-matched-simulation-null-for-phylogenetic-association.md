@@ -17,7 +17,9 @@
 ## Depends on
 
 - [Fitch's algorithm](../../../phylogenetics/likelihood-and-parsimony/small-parsimony-problem/fitch.md)
-- [Terminal, simultaneous and subsequent association scores on a phylogeny](treewas-terminal-simultaneous-and-subsequent-scores.md)
+- [treeWAS terminal score equals a leaf state count](treewas-terminal-score-equals-a-leaf-state-count.md)
+- [Simultaneous score counts parallel substitutions](simultaneous-score-counts-parallel-substitutions.md)
+- [treeWAS subsequent score as a branch integral](treewas-subsequent-score-as-a-branch-integral.md)
 
 ## Expansion
 
