@@ -10,11 +10,12 @@ module
 public import Mathlib.Topology.Instances.Matrix
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
+import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
+import Mathlib.Dynamics.FixedPoints.Topology
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import all MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 
 /-!
 # Convergence of the classical quintic polar iteration
@@ -86,11 +87,7 @@ private lemma tendsto_classicalQuinticScalar {x : ℝ} (hx : x ∈ Ioc 0 1) :
     simp_rw [classicalQuintic_apply]
     exact (((continuous_id.const_mul 15).sub ((continuous_id.pow 3).const_mul 10)).add
       ((continuous_id.pow 5).const_mul 3)).div_const 8
-  have hshift : Tendsto (fun k => u (k + 1)) atTop (𝓝 L) :=
-    hlim.comp (tendsto_add_atTop_nat 1)
-  have hnext : Tendsto (fun k => u (k + 1)) atTop (𝓝 (p L)) := by
-    simpa only [Function.comp_def, hsucc] using (hp.tendsto L).comp hlim
-  have hfixed : p L = L := tendsto_nhds_unique hnext hshift
+  have hfixed : p L = L := isFixedPt_of_tendsto_iterate hlim hp.continuousAt
   have hL : L = 1 := by
     apply hLle.antisymm
     by_contra! hlt
@@ -105,71 +102,6 @@ private lemma tendsto_classicalQuinticScalar {x : ℝ} (hx : x ∈ Ioc 0 1) :
 
 variable {m n r : ℕ}
 
-open MathlibExt.LinearAlgebra.Matrix.RealSVDWanted in
-private lemma polarFactor_eq_of_compactSVD (X : Matrix (Fin m) (Fin n) ℝ)
-    (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hX : X = U * diagonal s * Vᵀ)
-    (hs : ∀ i, 0 < s i) : X.polarFactor = U * Vᵀ := by
-  -- Use precisely the full SVD chosen in the definition of `polarFactor`.
-  let h := real_singular_value_decomposition m n X
-  let P := h.choose
-  let Q := h.choose_spec.choose
-  let σ := h.choose_spec.choose_spec.choose
-  have hspec : (∀ j, 0 ≤ σ j) ∧ (∀ j, m ≤ j.val → σ j = 0) ∧
-      P ∈ orthogonalGroup (Fin m) ℝ ∧ Q ∈ orthogonalGroup (Fin n) ℝ ∧
-      X = P * polarRectangularDiagonal σ * Qᵀ := h.choose_spec.choose_spec.choose_spec
-  obtain ⟨hσ, hzero, hP, hQ, hfull⟩ := hspec
-  have hQtQ := (mem_orthogonalGroup_iff' (Fin n) ℝ).mp hQ
-  have hQQt := (mem_orthogonalGroup_iff (Fin n) ℝ).mp hQ
-  have hthin : Xᵀ * X = V * diagonal (fun j => s j ^ 2) * Vᵀ := by
-    rw [hX, transpose_mul, transpose_mul, transpose_transpose, diagonal_transpose]
-    calc
-      _ = V * (diagonal s * (Uᵀ * U) * diagonal s) * Vᵀ := by simp only [Matrix.mul_assoc]
-      _ = _ := by simp only [hU, Matrix.mul_one, diagonal_mul_diagonal, pow_two]
-  -- The overlap of the two right singular families couples only equal singular values.
-  have hsquares : diagonal (fun j => σ j ^ 2) * (Qᵀ * V) =
-      (Qᵀ * V) * diagonal (fun j => s j ^ 2) := by
-    calc
-      _ = Qᵀ * (Xᵀ * X) * V := by
-        rw [polarFactor_gram_eq hzero hP hfull, ← Matrix.mul_assoc Qᵀ,
-          ← Matrix.mul_assoc Qᵀ, hQtQ, Matrix.one_mul, Matrix.mul_assoc]
-      _ = _ := by
-        rw [hthin]
-        simp only [Matrix.mul_assoc, hV, Matrix.mul_one]
-  have hinv : diagonal (fun j => (σ j)⁻¹) * (Qᵀ * V) =
-      (Qᵀ * V) * diagonal (fun j => (s j)⁻¹) := by
-    ext i j
-    have hij := congr(($hsquares) i j)
-    simp only [diagonal_mul, mul_diagonal] at hij ⊢
-    by_cases hz : (Qᵀ * V) i j = 0
-    · simp [hz]
-    have heq := mul_right_cancel₀ hz (hij.trans (mul_comm _ _))
-    rw [(sq_eq_sq₀ (hσ i) (hs j).le).mp heq, mul_comm]
-  have hinv_transpose : (Vᵀ * Q) * diagonal (fun j => (σ j)⁻¹) =
-      diagonal (fun j => (s j)⁻¹) * (Vᵀ * Q) := by
-    simpa only [transpose_mul, transpose_transpose, diagonal_transpose] using
-      congrArg Matrix.transpose hinv
-  -- Only `X`, not every ambient matrix, is fixed by right multiplication by `V * Vᵀ`.
-  have hproj : X * V * Vᵀ = X := by
-    rw [hX]
-    simp only [Matrix.mul_assoc, hV, Matrix.one_mul]
-  have hdiag : diagonal s * diagonal (fun j => (s j)⁻¹) = 1 := by
-    rw [diagonal_mul_diagonal, ← diagonal_one]
-    exact congrArg diagonal (funext fun j => mul_inv_cancel₀ (hs j).ne')
-  change P * polarRectangularDiagonal (fun j => if 0 < σ j then 1 else 0) * Qᵀ = _
-  rw [polarFactor_of_svd_eq_mul hσ hQ hfull]
-  calc
-    _ = (X * V * Vᵀ) * (Q * diagonal (fun j => (σ j)⁻¹) * Qᵀ) := by rw [hproj]
-    _ = X * V * ((Vᵀ * Q) * diagonal (fun j => (σ j)⁻¹)) * Qᵀ := by
-      simp only [Matrix.mul_assoc]
-    _ = X * V * diagonal (fun j => (s j)⁻¹) * Vᵀ := by
-      rw [hinv_transpose]
-      simp only [Matrix.mul_assoc, hQQt, Matrix.mul_one]
-    _ = U * (diagonal s * diagonal (fun j => (s j)⁻¹)) * Vᵀ := by
-      rw [hX]
-      simp only [Matrix.mul_assoc, hV, Matrix.one_mul]
-    _ = _ := by rw [hdiag, Matrix.mul_one]
-
 /-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
 positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
 Express*, arXiv:2505.16932v5, §1.2, for the polynomial. Monotone convergence on $(0,1]$
@@ -180,7 +112,10 @@ public theorem tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) (Fin n)
     (hs : ∀ i, s i ∈ Ioc 0 1) :
     Tendsto (fun k : ℕ => (oddPolarPolynomialEval polarClassicalQuintic)^[k] X) atTop
       (𝓝 X.polarFactor) := by
-  rw [polarFactor_eq_of_compactSVD X U V s hU hV hX (fun i => (hs i).1)]
+  have hpolar : X.polarFactor = U * Vᵀ := by
+    rw [hX]
+    exact polarFactor_compact_svd U V s hU hV (fun i => (hs i).1)
+  rw [hpolar]
   have hiter (k : ℕ) : (oddPolarPolynomialEval polarClassicalQuintic)^[k] X =
       U * diagonal (fun i => (oddPolarScalarEval polarClassicalQuintic)^[k] (s i)) * Vᵀ := by
     rw [hX, oddPolarPolynomialEval_iterate_factorization polarClassicalQuintic U V s hU hV]

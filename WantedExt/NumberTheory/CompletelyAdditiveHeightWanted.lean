@@ -15,6 +15,8 @@ The statement `isGreatest_primeIndexHeight_level` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel`.
 The statement `sum_height_asymptotic` is proved in
 `MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic`.
+The statement `matula_isGreatest_level` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel`.
 
 A height function is a completely additive `H : ℕ → ℕ` (on positive integers) with `H(p) ≥ 1`
 for every prime `p` and only finitely many primes at each height `n ≥ 1`. Primes are indexed
@@ -36,25 +38,13 @@ public import MathlibExt.NumberTheory.CompletelyAdditiveHeightExistsHeightFuncti
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter
-
-/-- **Largest number at a given Matula height.** Write $p_i$ for the $i$-th prime, indexed from
-one ($p_1 = 2$), and let $H$ be a function from the natural numbers to themselves that is
-completely additive on the positive integers and satisfies $H(p_i) = H(i) + 1$ for every $i \ge 1$
-(Matula's height function). Then for every $n \ge 4$ the largest positive integer $m$ with
-$H(m) = n$ is the Gutman–Ivić maximal Matula number $P(n)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Proposition 5
-(`integers-2026-A116-prop-5`). -/
-public theorem_wanted matula_isGreatest_level {H : ℕ → ℕ} (hH : IsCompletelyAdditiveNat H)
-    (hM : ∀ i, 1 ≤ i → H (nthPrimeOne i) = H i + 1) {n : ℕ} (hn : 4 ≤ n) :
-    IsGreatest {m : ℕ | 0 < m ∧ H m = n} (matulaMax n)
 
 /-- **Rosser–Schoenfeld bounds for the $k$-th prime.** Write $p_k$ for the $k$-th prime, indexed
 from one ($p_1 = 2$). There is a natural number $k_0$ such that every $k \ge k_0$ satisfies

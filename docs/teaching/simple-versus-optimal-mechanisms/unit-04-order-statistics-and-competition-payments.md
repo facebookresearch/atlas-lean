@@ -83,6 +83,9 @@ law $\mathrm{Beta}(n-1, 2)$, mean $(n-1)/(n+1)$: the no-reserve second-price rev
 **4.1 (short).** Independent $B_1 \in \{0, 1\}$ with $\Pr(B_1 = 1) = 1/2$ and $B_2 \in \{0, 2\}$ with
 $\Pr(B_2 = 2) = 1/3$. Compute $\mathrm{AR}(r)$ for $r \in \{0, 1/2, 1, 2, 3\}$ both by enumerating
 profiles and by Proposition 4.1.
+Lean check: the test file
+[`ReceiptExamples.lean`](../../../MathlibExtTest/GameTheory/MechanismDesign/ReceiptExamples.lean)
+computes these five values, including the ties at $r = 1$ and $r = 2$.
 
 **4.2 (short).** For three i.i.d. uniform $[0,1]$ bidders compute the no-reserve second-price revenue.
 
@@ -94,6 +97,10 @@ counted with multiplicity.
 **4.5 (higher level).** For two independent laws with CDFs $G_1, G_2$, show
 $\Pr(Y_{(2)} > t) = (1 - G_1(t))(1 - G_2(t))$ and use it to compute $\mathrm{AR}(1)$ for
 $G_1 = G_2 = $ equal-revenue law $1 - 1/t$ on $[1,\infty)$.
+Lean check: the same test file
+[`ReceiptExamples.lean`](../../../MathlibExtTest/GameTheory/MechanismDesign/ReceiptExamples.lean)
+computes $\mathrm{AR}(1) = 2$ for two independent laws with tail $1/t$ on $[1, \infty)$ and shows
+that each value has infinite mean.
 
 ## Worked solutions
 
@@ -129,10 +136,8 @@ $\Pr(Y_{(2)} > t) = t^{-2}$ on $[1,\infty)$. $\mathrm{AR}(1) = 1 \cdot 1 + \int_
 
 ### Companion proofs
 
-The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-05 ([link status](README.md#companion-link-status)); an open pull request is linked at a specific revision, not as evidence that its results have
-landed. Read each theorem with its stated hypotheses.
+[Public proof snapshot](README.md#companion-link-status), 2026-12-06 (UTC):
 
-- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/dba722428ed5e446c35b5882e245a6f97d03cb72/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged into `main` on 2026-12-04 as commit `8e1289d5`; the link is the course snapshot of `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.vickreyPrice_finTwo`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_reserveRevenue`. The first theorem holds at every two-bidder bid profile: the Vickrey (no-reserve) payment is the smaller of the two bids. The second is the instance with two bidders whose values are independent and uniform on $[0,1]$: for $0 \le r \le 1$ it computes the expected revenue of the second-price auction with reserve $r$ by integrating the actual winner’s payment under that law.
-- [AnonymousReserveRevenue](https://github.com/facebookresearch/atlas-lean/blob/9e026e66f6687971c37f9a8e418c69e076c2efe5/MathlibExt/GameTheory/MechanismDesign/AnonymousReserveRevenue.lean) ([PR #19319](https://github.com/facebookresearch/atlas-lean/pull/19319), open on 2026-12-05; the link is the revision checked
-  for this course, and the pull request has later commits): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.max_zero_vickreyPrice`. These cover the general class: for finitely many bidders, at least one, with independent values of arbitrary real laws and every reserve $r \ge 0$, the expected receipt of the second-price auction with reserve $r$ is $r\Pr(\text{highest bid} \ge r) + \int_r^\infty \Pr(\text{second-highest bid} > t)\,dt$, with both order statistics clamped below at 0. Revenue is taken in the extended nonnegative reals, so the identity holds even when the second-highest value has infinite mean. The second theorem, at every bid profile of at least one bidder, identifies the second-highest bid with the Vickrey price clamped at 0.
+- [UniformTwoReserve](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/UniformTwoReserve.lean) ([PR #19117](https://github.com/facebookresearch/atlas-lean/pull/19117), merged 2026-12-04 as `8e1289d5`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.vickreyPrice_finTwo`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_reserveRevenue`. The first theorem holds at every two-bidder bid profile: the Vickrey (no-reserve) payment is the smaller of the two bids. The second is the instance with two bidders whose values are independent and uniform on $[0,1]$: for $0 \le r \le 1$ it computes the expected revenue of the second-price auction with reserve $r$ by integrating the actual winner’s payment under that law.
+- [AnonymousReserveRevenue](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/AnonymousReserveRevenue.lean) ([PR #19319](https://github.com/facebookresearch/atlas-lean/pull/19319), merged 2026-12-05 as `0610bd7e`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_eq`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.max_zero_vickreyPrice`. These cover the general class: for finitely many bidders, at least one, with independent values of arbitrary real laws and every reserve $r \ge 0$, the expected receipt of the second-price auction with reserve $r$ is $r\Pr(\text{highest bid} \ge r) + \int_r^\infty \Pr(\text{second-highest bid} > t)\,dt$, with both order statistics clamped below at 0. Revenue is taken in the extended nonnegative reals, so the identity holds even when the second-highest value has infinite mean. The second theorem, at every bid profile of at least one bidder, identifies the second-highest bid with the Vickrey price clamped at 0.
+- [QuantileRankPrice](https://github.com/facebookresearch/atlas-lean/blob/862b178e9b0633e39ae1a324034e3bc94a5f35de/MathlibExt/GameTheory/MechanismDesign/QuantileRankPrice.lean) ([PR #19444](https://github.com/facebookresearch/atlas-lean/pull/19444), merged 2026-12-06 as `8ae58884`): `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.integral_vickreyPrice_eq_weighted_raw`, `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer.integrable_vickreyPrice_of_rawRegular`. For at least two i.i.d. nonnegative values, the first theorem expresses the runner-up payment as a weighted quantile integral, counting ties with multiplicity. The identity alone does not assert integrability. Raw regularity gives integrability even when a single value has infinite mean.
