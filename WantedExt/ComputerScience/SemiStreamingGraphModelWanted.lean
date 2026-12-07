@@ -105,7 +105,8 @@ def HasSemiStreamingSpace {p : ℕ} (A : AlgorithmFamily.{u} p) (factor : ℝ �
           (A.stateBits (Fintype.card V) ε : ℝ) ≤
             C * Fintype.card V * (Real.log (Fintype.card V)) ^ c * factor ε
 
-/-- The three graph-stream models. -/
+/-- The three graph-stream models: insertion-only, dynamic (insertions and deletions) and
+random-order. -/
 inductive StreamModel
   | insertionOnly
   | dynamic
@@ -134,37 +135,6 @@ noncomputable def SucceedsWithHighProbability {p : ℕ} (mode : StreamModel)
     ∀ (V : Type u) [Fintype V], n₀ ≤ Fintype.card V →
       ∀ ε : ℝ, 0 < ε → ε < 1 →
         FailureBound mode A ok V ε ((Fintype.card V : ℝ) ^ (-c'))
-
-/-- The space and success classifiers of the graph-stream model, with exact specifications. -/
-structure SemiStreamingGraphModel (p : ℕ) where
-  semiStreaming : AlgorithmFamily.{u} p → (ℝ → ℝ) → Prop
-  semiStreaming_spec : ∀ (A : AlgorithmFamily.{u} p) (factor : ℝ → ℝ),
-    semiStreaming A factor ↔ HasSemiStreamingSpace A factor
-  highProbability : StreamModel → AlgorithmFamily.{u} p → Correctness.{u} → Prop
-  highProbability_spec : ∀ (mode : StreamModel) (A : AlgorithmFamily.{u} p) (ok : Correctness.{u}),
-    highProbability mode A ok ↔ SucceedsWithHighProbability mode A ok
-
-/-- **Semi-streaming graph model.** The missing model has the space and high-probability
-classifiers specified above. The vertex type `V` is any finite type, with
-`n = Fintype.card V` in both the machine's actual state size and all bounds. Insertion-only
-streams contain each simple undirected edge once in arbitrary order. Random-order streams
-use a uniform permutation, independent of algorithm coins. Dynamic updates are signed
-unordered pairs of distinct vertices, with every prefix multiplicity in `{0, 1}` and
-final graph `finalGraph`.
-
-For a fixed positive pass count `p`, the machine reads the same order on every pass without
-resetting its state. Its memory is `O(n log^c n * factor ε)` bits for absolute constants and
-threshold, uniformly for `0 < ε < 1`; `factor` states all accuracy dependence explicitly.
-High probability means failure at most `n ^ (-c')` for a fixed `c' > 0`, uniformly on valid
-inputs for all sufficiently large `n`. Neither space nor high probability asserts the other.
-Fresh independent coins are consumed and discarded; stored random choices count in the state.
-The prerequisite's seed encodes the fresh coin tape, with access restricted by
-`streamingImplementation`, rather than providing freely accessible stored randomness.
-
-Sources: S. Assadi and A. Bernstein, *Towards a Unified Theory of Sparsification for Matching
-Problems*, SOSA 2019, arXiv:1811.02009; A. Bernstein, *Improved Bounds for Matching in
-Random-Order Streams*, ICALP 2020, arXiv:2005.00417. -/
-def_wanted semiStreamingGraphModel (p : ℕ) : SemiStreamingGraphModel.{u} p
 
 end MathlibExt.Probability.Streaming.Graph
 
