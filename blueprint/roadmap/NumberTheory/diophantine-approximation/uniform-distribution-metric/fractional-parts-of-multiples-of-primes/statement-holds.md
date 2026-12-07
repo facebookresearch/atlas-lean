@@ -11,4 +11,4 @@ proof is due entirely to an internal model at OpenAI".
 
 ## Sources
 
-- Boris Alexeev, Mark Putterman, Mehtaab Sawhney, Mark Sellke, and Gregory Valiant, Short proofs in combinatorics and number theory, arXiv:2603.29961v2 (2026, unrefereed), https://arxiv.org/abs/2603.29961v2; T. F. Bloom, Erdős Problems, Problem #997, https://www.erdosproblems.com/997 (live page, read 7 December 2026).
+- Boris Alexeev, Moe Putterman, Mehtaab Sawhney, Mark Sellke, and Gregory Valiant, Short proofs in combinatorics and number theory, arXiv:2603.29961v2 (2026, unrefereed), https://arxiv.org/abs/2603.29961v2; T. F. Bloom, Erdős Problems, Problem #997, https://www.erdosproblems.com/997 (live page, read 7 December 2026).
