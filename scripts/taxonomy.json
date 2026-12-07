@@ -28884,6 +28884,7 @@
   "Domains/Biology/Biophysics/Absorption/Limit": {"to": "Biology/pharmacokinetics", "title": "First-order oral absorption"},
   "Domains/Biology/Biophysics/BloodBrainBarrier/RenkinCrone": {"to": "Biology/pharmacokinetics", "title": "Blood–brain barrier transport kinetics"},
   "Domains/Biology/Biophysics/CableTimeDependent": {"to": "Biology/mathematical-neuroscience", "title": "Time-dependent passive cable equation"},
+  "Domains/Biology/Biophysics/CombinationIndex": {"to": "Biology/pharmacokinetics", "title": "Drug combination reference models"},
   "Domains/Biology/Biophysics/CompartmentKinetics": {"to": "Biology/pharmacokinetics", "title": "One-compartment linear pharmacokinetics"},
   "Domains/Biology/Biophysics/CompartmentKinetics/Absorption/Budget": {"to": "Biology/pharmacokinetics", "title": "First-order oral absorption"},
   "Domains/Biology/Biophysics/CompartmentKinetics/Absorption/Model": {"to": "Biology/pharmacokinetics", "title": "First-order oral absorption"},
