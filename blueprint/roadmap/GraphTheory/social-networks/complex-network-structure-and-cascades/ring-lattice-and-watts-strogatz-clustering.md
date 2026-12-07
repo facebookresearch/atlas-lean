@@ -1,6 +1,6 @@
 # Clustering coefficient of ring lattices and Watts–Strogatz graphs
 
-For integers $k \ge 1$ and $n > 3k$, the $2k$-regular ring lattice $C(n, 2k)$ has exact local clustering coefficient and global transitivity $C(0) = \frac{3(k - 1)}{2(2k - 1)}$. Under Watts–Strogatz rewiring with fixed $k \ge 1$ and $p \in [0, 1]$, the mean number of links among the $2k$ lattice neighbours of a vertex is $\frac{3}{2} k(k - 1)(1 - p)^3 + O(1/n)$ (Barrat–Weigt).
+For integers $k \ge 1$ and $n > 3k$, the $2k$-regular ring lattice $C(n, 2k)$ has exact local clustering coefficient and global transitivity $C(0) = \frac{3(k - 1)}{2(2k - 1)}$. Under Watts–Strogatz rewiring with fixed $k \ge 1$ and $p \in [0, 1]$, the mean number of links between the neighbours of a vertex is $\frac{3}{2} k(k - 1)(1 - p)^3 + O(1/n)$ (Barrat–Weigt).
 
 ## Statement
 
@@ -14,7 +14,7 @@ Let $k \ge 1$ and $n > 3k$ be integers, and let $p \in [0, 1]$.
 
     In particular, $C(0) = 0$ for $k = 1$ and $C(0) \to 3/4$ as $k \to \infty$. The bound $n > 3k$ matters: for instance, $C(5, 4) = K_5$ has $C(0) = 1 > 1/2$.
 
-2. (**Watts–Strogatz clustering, Barrat–Weigt.**) In $\mathrm{WS}(n, 2k, p)$ with fixed $k \ge 1$ and $p \in [0, 1]$, the mean number of links among the $2k$ lattice neighbours of a vertex is $N_0 (1 - p)^3 + O(1/n)$, with $N_0 = \frac{3}{2} k(k - 1)$. Writing $\tilde{C}(p)$ for that mean divided by $k(2k - 1)$, the number of possible links at the mean degree $2k$,
+2. (**Watts–Strogatz clustering, Barrat–Weigt.**) In $\mathrm{WS}(n, 2k, p)$ with fixed $k \ge 1$ and $p \in [0, 1]$, the mean number of links between the neighbours of a vertex is $N_0 (1 - p)^3 + O(1/n)$, with $N_0 = \frac{3}{2} k(k - 1)$. Writing $\tilde{C}(p)$ for that mean divided by $k(2k - 1)$, the number of possible links at the mean degree $2k$,
 
     $$
     \tilde{C}(p) = \frac{3(k - 1)(1 - p)^3}{2(2k - 1)} + O\!\left(\frac{1}{n}\right) = C(0)(1 - p)^3 + O\!\left(\frac{1}{n}\right).
