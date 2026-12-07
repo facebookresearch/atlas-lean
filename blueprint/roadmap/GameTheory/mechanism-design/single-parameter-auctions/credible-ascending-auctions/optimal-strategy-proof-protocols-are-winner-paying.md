@@ -16,4 +16,4 @@ Losers never pay a positive amount: if $\tilde y(\theta_i, \theta_{-i}) \neq i$ 
 
 ## Sources
 
-- Mohammad Akbarpour and Shengwu Li, "Credible Auctions: A Trilemma", Econometrica 88(2) (2020), 425–467, doi:10.3982/ECTA15925, Appendix B.5.2, Proposition 6 and its proof (p. 455). 
+- Mohammad Akbarpour and Shengwu Li, "Credible Auctions: A Trilemma", Econometrica 88(2) (2020), 425–467, doi:10.3982/ECTA15925, Appendix B.5.2, Proposition 6 and its proof (p. 455).
