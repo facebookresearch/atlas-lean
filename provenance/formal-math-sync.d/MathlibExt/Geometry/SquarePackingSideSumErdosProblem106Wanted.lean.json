@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SquarePackingSideSumErdosProblem106Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a33e920485279ea8b8752717e6d33b58bd6834788cb3b42653e2eee5a105c0a", "rationale": "Moved the definitions and the statement from WantedExt/Geometry/SquarePackingSideSumErdosProblem106Wanted.lean when `squarePackingConjecture_refuted` was proved, preserving their names, definitions and namespace."}
+  ]
+}
