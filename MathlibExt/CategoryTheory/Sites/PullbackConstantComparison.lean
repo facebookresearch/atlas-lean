@@ -14,13 +14,13 @@ public import Mathlib.CategoryTheory.Sites.Pullback
 /-!
 # Constant sheaves and sections under pullback
 
-Let `G : C ⥤ D` be a continuous functor between sites which preserves a terminal
-object, and let `L` be an left adjoint of its sheaf pushforward. Then `L`
-carries constant sheaves to constant sheaves: both functors are left adjoint to evaluation at the image terminal
-object. The inverse of this canonical constant comparison induces the map from
-global sections to global sections after pullback, through the mates
-correspondence. The map is defined from the adjunctions, without a prescribed
-sections comparison.
+Let `G : C ⥤ D` be continuous between sites and preserve a terminal object.
+Let `L` be left adjoint to its sheaf pushforward. The functors
+`constantSheaf J A ⋙ L` and `constantSheaf K A` are left adjoint to evaluation
+at the image terminal object, so they are naturally isomorphic.
+
+The inverse constant-sheaf comparison induces
+`Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A` through the mates correspondence.
 -/
 
 @[expose] public section

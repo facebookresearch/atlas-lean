@@ -164,16 +164,6 @@ theorem exactDerivedDesc_unique (τ : F ⟶ G ⋙ H)
   RF.rightDerived_ext ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) _ _ _
     (hβ.trans (exactDerivedDesc_fac F G H RH ηH RF ηF τ).symm)
 
-/-- For a morphism `f : K ⟶ K′` of derived objects, the comparison
-commutes with `RF.map f` and `(G.mapDerivedCategory ⋙ RH).map f`. -/
-@[reassoc]
-theorem exactDerivedDesc_naturality (τ : F ⟶ G ⋙ H)
-    {K K' : DerivedCategory C} (f : K ⟶ K') :
-    RF.map f ≫ (exactDerivedDesc F G H RH ηH RF ηF τ).app K' =
-      (exactDerivedDesc F G H RH ηH RF ηF τ).app K ≫
-        (G.mapDerivedCategory ⋙ RH).map f :=
-  (exactDerivedDesc F G H RH ηH RF ηF τ).naturality f
-
 /-- The derived transformation induced by `σ : F′ ⟶ F`, followed by the
 comparison for `τ`, equals the comparison for `σ ≫ τ`. -/
 @[reassoc]

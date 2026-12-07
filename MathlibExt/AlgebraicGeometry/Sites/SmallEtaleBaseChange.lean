@@ -163,14 +163,14 @@ is isomorphic to base change along `g` followed by base change along `f`. -/
 def smallEtaleBaseChangeComp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleBaseChange (f ≫ g) ≅
       smallEtaleBaseChange g ⋙ smallEtaleBaseChange f := by
-  letI : MorphismProperty.HasPullbacksAlong
+  let : MorphismProperty.HasPullbacksAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.HasPullbacksAlong
+  let : MorphismProperty.HasPullbacksAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) g := ⟨fun _ _ ↦ inferInstance⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
+  let : MorphismProperty.IsStableUnderBaseChangeAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) f :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  letI : MorphismProperty.IsStableUnderBaseChangeAlong
+  let : MorphismProperty.IsStableUnderBaseChangeAlong
       (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}) g :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
   exact MorphismProperty.Over.pullbackComp (P := @AlgebraicGeometry.Etale) (Q := ⊤) f g

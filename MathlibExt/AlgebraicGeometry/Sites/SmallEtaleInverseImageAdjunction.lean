@@ -55,7 +55,7 @@ instance smallEtaleDirectImageAbelian_preservesLimits.{w} {X Y : Scheme.{u}} (f 
     PreservesLimitsOfSize.{max u w, max u w} (smallEtaleDirectImageAbelian.{u, w} f) := by
   let R := smallEtaleDirectImageAbelian.{u, w} f
   let U := sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}
-  letI : PreservesLimitsOfSize.{max u w, max u w} (R ⋙ U) :=
+  let : PreservesLimitsOfSize.{max u w, max u w} (R ⋙ U) :=
     preservesLimits_of_natIso
       ((smallEtaleBaseChange f).sheafPushforwardContinuousCompSheafToPresheafIso
         AddCommGrpCat.{max u w} Y.smallEtaleTopology X.smallEtaleTopology).symm
@@ -66,14 +66,8 @@ at coefficient universe `max u w`. -/
 instance smallEtaleDirectImageAbelian_isRightAdjoint.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     ((smallEtaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max u w}
       Y.smallEtaleTopology X.smallEtaleTopology).IsRightAdjoint := by
-  let C := Sheaf Y.smallEtaleTopology AddCommGrpCat.{max u w}
   let D := Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}
-  letI : LocallySmall.{max u w} C := inferInstance
-  letI : LocallySmall.{max u w} D := inferInstance
-  letI : HasLimitsOfSize.{max u w, max u w} D := inferInstance
-  letI : WellPowered.{max u w} D := inferInstance
-  letI : HasCoseparator D := inferInstance
-  exact isRightAdjoint_of_preservesLimits_of_isCoseparating
+  exact isRightAdjoint_of_preservesLimits_of_isCoseparating.{max u w}
     (isCoseparator_coseparator D) (smallEtaleDirectImageAbelian.{u, w} f)
 
 /-- The inverse-image functor on abelian sheaves is the left adjoint

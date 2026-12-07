@@ -290,3 +290,36 @@ example {C : Type uC} {D : Type uD} {E : Type uE}
         (DerivedCategory.Qh.obj K) =
       (exactDerivedDescUnit F G H RH ηH τ).app K :=
   NatTrans.congr_app (exactDerivedDesc_fac F G H RH ηH RF ηF τ) K
+
+@[expose] public noncomputable section
+
+universe uC vC uD vD uE vE wC wD wE
+
+namespace CategoryTheory.Functor
+
+variable {C : Type uC} {D : Type uD} {E : Type uE}
+  [Category.{vC} C] [Category.{vD} D] [Category.{vE} E]
+  [Abelian C] [Abelian D] [Abelian E]
+  [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wE} E]
+  (F : C ⥤ E) [F.Additive] (G : C ⥤ D) [G.Additive]
+  [Limits.PreservesFiniteLimits G] [Limits.PreservesFiniteColimits G]
+  (H : D ⥤ E) [H.Additive]
+  (RH : DerivedCategory D ⥤ DerivedCategory E)
+  (ηH : H.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
+    DerivedCategory.Qh ⋙ RH)
+  (RF : DerivedCategory C ⥤ DerivedCategory E)
+  (ηF : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
+    DerivedCategory.Qh ⋙ RF)
+  [RF.IsRightDerivedFunctor ηF (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
+
+/-- For a morphism `f : K ⟶ K′` of derived objects, the comparison
+commutes with `RF.map f` and `(G.mapDerivedCategory ⋙ RH).map f`. -/
+@[reassoc]
+theorem exactDerivedDesc_naturality (τ : F ⟶ G ⋙ H)
+    {K K' : DerivedCategory C} (f : K ⟶ K') :
+    RF.map f ≫ (exactDerivedDesc F G H RH ηH RF ηF τ).app K' =
+      (exactDerivedDesc F G H RH ηH RF ηF τ).app K ≫
+        (G.mapDerivedCategory ⋙ RH).map f :=
+  (exactDerivedDesc F G H RH ηH RF ηF τ).naturality f
+
+end CategoryTheory.Functor

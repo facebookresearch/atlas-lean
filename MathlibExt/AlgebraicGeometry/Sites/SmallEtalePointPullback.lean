@@ -22,7 +22,8 @@ public import Mathlib.CategoryTheory.Category.Cat
 The pullback universal property identifies the geometric fibers before any
 comparison of sheaves. Reindexing the product functor then identifies
 direct images of skyscraper sheaves. The inverse-image stalk comparison
-follows from the two adjunctions and uniqueness of their left adjoints.
+is `sheafFiberComapIso` for `Point.comap`, followed by the point isomorphism
+induced by the geometric fiber comparison.
 All abelian coefficients retain the universe `max u w`.
 
 ## References
@@ -57,8 +58,9 @@ theorem smallEtaleGeometricFiberEquiv_naturality
       (pointSmallEtale (s ≫ f)).fiber.map g (smallEtaleGeometricFiberEquiv f s V x) := by
   exact (Over.mapPullbackAdj f).homEquiv_naturality_right_symm x ((Etale.forget Y).map g)
 
-/-- The same geometric fiber equivalence at the independent coefficient
-universe, with only its type-level lift changed. -/
+/-- The functors `smallEtaleBaseChange f ⋙ (coefficientPointSmallEtale s).fiber`
+and `(coefficientPointSmallEtale (s ≫ f)).fiber` are naturally isomorphic,
+with lifted fibers in coefficient universe `max u w`. -/
 def smallEtaleCoefficientFiberIso.{w} {X Y : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X) :
     smallEtaleBaseChange f ⋙ (coefficientPointSmallEtale.{u, w} s).fiber ≅
@@ -256,8 +258,9 @@ def smallEtaleSkyscraperInverseImageMap.{w}
     ((smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
       f s AddCommGrpCat.{max u w}).inv.app M)
 
-/-- The inverse-image unit followed by the direct image of this
-transpose is the inverse geometric-skyscraper comparison. -/
+/-- The inverse-image unit followed by direct image of
+`smallEtaleSkyscraperInverseImageMap` equals the inverse of
+`smallEtaleSkyscraperDirectImageIso`. -/
 @[reassoc]
 theorem smallEtaleSkyscraperInverseImageMap_unit_fac.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]

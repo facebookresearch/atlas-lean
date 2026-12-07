@@ -54,17 +54,17 @@ Affine refinements prove the required initial smallness. -/
 def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) :
     (smallEtaleTopology S).Point.{max u w} := by
-  haveI : EssentiallySmall.{max u w} S.AffineEtale := by
+  have : EssentiallySmall.{max u w} S.AffineEtale := by
     let e := equivSmallModel.{u} S.AffineEtale
     exact EssentiallySmall.mk'
       (e.trans (AsSmall.equiv : SmallModel.{u} S.AffineEtale ≌
         AsSmall.{w} (SmallModel.{u} S.AffineEtale)))
-  haveI : PreservesFiniteLimits (smallEtaleCoefficientFiber.{u, w} s) := by
+  have : PreservesFiniteLimits (smallEtaleCoefficientFiber.{u, w} s) := by
     dsimp only [smallEtaleCoefficientFiber]
     infer_instance
-  haveI : HasFiniteLimits (smallEtaleCoefficientFiber.{u, w} s).Elements :=
+  have : HasFiniteLimits (smallEtaleCoefficientFiber.{u, w} s).Elements :=
     ⟨fun J _ _ ↦ inferInstance⟩
-  haveI : IsCofiltered (smallEtaleCoefficientFiber.{u, w} s).Elements :=
+  have : IsCofiltered (smallEtaleCoefficientFiber.{u, w} s).Elements :=
     IsCofiltered.of_hasFiniteLimits _
   exact
     { fiber := smallEtaleCoefficientFiber.{u, w} s
@@ -72,14 +72,14 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
       initiallySmall := by
         let affineElements := Functor.Elements.precomp (AffineEtale.Spec S)
           (smallEtaleCoefficientFiber.{u, w} s)
-        haveI : EssentiallySmall.{max u w}
+        have : EssentiallySmall.{max u w}
             ((AffineEtale.Spec S) ⋙ (smallEtaleCoefficientFiber.{u, w} s)).Elements :=
           inferInstance
-        haveI : ObjectProperty.EssentiallySmall.{max u w} affineElements.essImage :=
+        have : ObjectProperty.EssentiallySmall.{max u w} affineElements.essImage :=
           inferInstance
-        haveI : LocallySmall.{max u w}
+        have : LocallySmall.{max u w}
             (smallEtaleCoefficientFiber.{u, w} s).Elements := locallySmall_max
-        haveI : EssentiallySmall.{max u w} affineElements.essImage.FullSubcategory :=
+        have : EssentiallySmall.{max u w} affineElements.essImage.FullSubcategory :=
           inferInstance
         have hP : ∀ x, ∃ y, affineElements.essImage y ∧ Nonempty (y ⟶ x) := by
           intro x
@@ -103,7 +103,7 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
                 ⟨⟨MorphismProperty.Over.homMk j rfl (by trivial), by
                   apply ULift.ext
                   cat_disch⟩⟩⟩
-        haveI : Functor.Initial affineElements.essImage.ι := by
+        have : Functor.Initial affineElements.essImage.ι := by
           apply Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
           intro x
           obtain ⟨y, hy, h⟩ := hP x
@@ -116,14 +116,15 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
         apply ULift.ext
         exact hy }
 
-/-- The underlying geometric fiber is unchanged by lowering the lift. -/
+/-- At an étale object `V`, the coefficient-point fiber is the `ULift`
+of `(pointSmallEtale s).fiber.obj V`. -/
 theorem coefficientPointSmallEtale_fiber_obj.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (V : S.Etale) :
     (coefficientPointSmallEtale.{u, w} s).fiber.obj V =
       ULift.{w} ((pointSmallEtale s).fiber.obj V) := rfl
 
-/-- The lifted geometric fiber still maps to the points above the chosen
-geometric point, by lowering its type-level lift. -/
+/-- A lifted fiber element `t` at `V` maps to a point of `V` above `s₀`,
+by applying `pointSmallEtaleFiberObjToPreimage` to `t.down`. -/
 def coefficientPointSmallEtaleFiberToPreimage.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     {s₀ : S} (hs₀ : s default = s₀) {V : S.Etale}
@@ -143,14 +144,14 @@ theorem coefficientPointSmallEtaleFiberToPreimage_surjective.{w}
 
 private instance coefficientPoints_typeSheafify.{w} (S : Scheme.{u}) :
     HasSheafify S.smallEtaleTopology (Type (max u w)) := by
-  haveI : EssentiallySmall.{max u w} S.AffineEtale := by
+  have : EssentiallySmall.{max u w} S.AffineEtale := by
     let e := equivSmallModel.{u} S.AffineEtale
     exact EssentiallySmall.mk'
       (e.trans (AsSmall.equiv : SmallModel.{u} S.AffineEtale ≌
         AsSmall.{w} (SmallModel.{u} S.AffineEtale)))
-  haveI : HasSheafify (AffineEtale.topology S) (Type (max u w)) :=
+  have : HasSheafify (AffineEtale.topology S) (Type (max u w)) :=
     hasSheafifyEssentiallySmallSite.{u, max u w, u + 1, (max u w) + 1, max u w} _ _
-  haveI : ((AffineEtale.Spec S).sheafPushforwardContinuous (Type (max u w))
+  have : ((AffineEtale.Spec S).sheafPushforwardContinuous (Type (max u w))
       (AffineEtale.topology S) S.smallEtaleTopology).IsEquivalence :=
     Functor.isEquivalence_of_isOneHypercoverDense.{u}
       (AffineEtale.Spec S) (AffineEtale.topology S) S.smallEtaleTopology (Type (max u w))

@@ -29,8 +29,9 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.DerivedSections
 
-/-- The family of geometric stalks, read as one functor into a discrete
-family of abelian groups. -/
+/-- Send an abelian sheaf on `X` to its `Discrete X`-indexed family of
+stalks at `smallEtaleCoefficientPointAt X x`, valued in
+`AddCommGrpCat.{max u w}`. -/
 def smallEtaleCoefficientStalkFamily.{w} (X : Scheme.{u}) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w} ⥤
       Discrete X ⥤ AddCommGrpCat.{max u w} :=
@@ -55,8 +56,8 @@ instance smallEtaleCoefficientStalkFamily_reflectsIsomorphisms.{w} (X : Scheme.{
   have hP : P.IsConservativeFamilyOfPoints :=
     coefficientPointSmallEtale_family_conservative.{u, w} X
   refine ⟨fun {F G} a ha ↦ ?_⟩
-  haveI : IsIso ((smallEtaleCoefficientStalkFamily.{u, w} X).map a) := ha
-  haveI : ∀ p : P.FullSubcategory,
+  have : IsIso ((smallEtaleCoefficientStalkFamily.{u, w} X).map a) := ha
+  have : ∀ p : P.FullSubcategory,
       IsIso ((p.obj.sheafFiber (A := AddCommGrpCat.{max u w})).map a) := by
     intro p
     obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff
@@ -87,7 +88,7 @@ finite limits, as detected by the geometric stalks. -/
 instance smallEtaleInverseImageAbelian_preservesFiniteLimits.{w}
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     PreservesFiniteLimits (smallEtaleInverseImageAbelian.{u, w} f) := by
-  haveI : ReflectsFiniteLimits (smallEtaleCoefficientStalkFamily.{u, w} X) :=
+  have : ReflectsFiniteLimits (smallEtaleCoefficientStalkFamily.{u, w} X) :=
     reflectsFiniteLimits_of_reflectsIsomorphisms (smallEtaleCoefficientStalkFamily.{u, w} X)
   exact preservesFiniteLimits_of_reflects_of_preserves
     (smallEtaleInverseImageAbelian.{u, w} f) (smallEtaleCoefficientStalkFamily.{u, w} X)
