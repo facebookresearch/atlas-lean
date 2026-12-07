@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitNativeDerivedComparison.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "0f68c8e8b4aa2b178f0264d20ace01556c018ab41b98315cbd72c42b226cdc91",
+      "rationale": "Transport the original native derived limit.post transformation through the two earned composed-unit comparisons."
+    }
+  ]
+}

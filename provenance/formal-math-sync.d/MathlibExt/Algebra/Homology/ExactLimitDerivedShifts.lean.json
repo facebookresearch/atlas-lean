@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitDerivedShifts.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "71fa68edf5cf5d4ffe274013731c7b2de73a53202c766d807cc5b778cf38bc3c",
+      "rationale": "Earn native integer-shift compatibility of the full exact-coefficient Rlim comparison from its original units and native shift factors."
+    }
+  ]
+}

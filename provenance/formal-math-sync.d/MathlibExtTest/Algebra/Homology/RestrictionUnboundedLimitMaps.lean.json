@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/RestrictionUnboundedLimitMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "25c13b2cb92b11b6a05a87dc08ffe291b529f47af9e3fc5a4775509c4f5f7baa",
+      "rationale": "Read the actual full derived projector as identity in degree zero and zero in every other degree using the original family map and native unit factors."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitDerivedUnits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "04e024f215231c9ae05a0f91c008ed6db344d61b5198cfb82828270da91e1bb5",
+      "rationale": "Retain actual native exact coefficient factors and original Rlim units in both full unbounded derived orders."
+    }
+  ]
+}

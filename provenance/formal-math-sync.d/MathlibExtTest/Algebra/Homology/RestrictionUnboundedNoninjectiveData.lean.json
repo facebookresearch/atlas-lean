@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/RestrictionUnboundedNoninjectiveData.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d9dce678f93562f7459ded0ab6397b85810b69d72d19679abc21fa627273481d",
+      "rationale": "Use a genuine native injective F2 coefficient and integer multiplication-by-two extension obstruction to earn a noninjective restricted image."
+    }
+  ]
+}

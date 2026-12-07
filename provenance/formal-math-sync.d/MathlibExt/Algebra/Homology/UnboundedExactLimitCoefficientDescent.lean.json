@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedExactLimitCoefficientDescent.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "83a2d1f1a73e964437b961a5cad4e82540c1c1cf9238425680b8597355efafc9",
+      "rationale": "Use native Localization.liftNatTrans and liftNatIso to descend the existing actual Rlim component comparison to all unbounded derived arrows."
+    }
+  ]
+}

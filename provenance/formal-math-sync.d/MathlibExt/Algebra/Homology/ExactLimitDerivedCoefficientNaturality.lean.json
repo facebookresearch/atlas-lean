@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitDerivedCoefficientNaturality.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "47e4e19f51c40cc9a3363eda9fb80e74a10e2c0d469e94844c9be9832226e050",
+      "rationale": "Prove original coefficient-transform naturality on all unbounded derived system objects from actual ordinary and composed-unit squares."
+    }
+  ]
+}
