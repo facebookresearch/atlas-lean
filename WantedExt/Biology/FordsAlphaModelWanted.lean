@@ -73,12 +73,14 @@ def gamma (α : ℝ) : ℕ → ℝ
   | 1 => 1
   | k + 2 => ((k + 1 : ℕ) - α) * gamma α (k + 1)
 
-/-- The binomial factor in Ford's splitting rule, for positive `a` and `b`. -/
+/-- The binomial factor in Ford's splitting rule,
+φα(a, b) = α / 2 * C(a + b, a) + (1 - 2 * α) * C(a + b - 2, a - 1), for positive a and b. -/
 def phi (α : ℝ) (a b : ℕ) : ℝ :=
   α / 2 * (Nat.choose (a + b) a : ℝ) +
     (1 - 2 * α) * (Nat.choose (a + b - 2) (a - 1) : ℝ)
 
-/-- Ford's ordered root-splitting weight, for positive `a`, `b` and `0 ≤ α < 1`. -/
+/-- Ford's ordered root-splitting weight qα(a, b) = Γα(a) * Γα(b) / Γα(a + b) * φα(a, b), for
+positive a, b and 0 ≤ α < 1. -/
 def splitWeight (α : ℝ) (a b : ℕ) : ℝ :=
   gamma α a * gamma α b / gamma α (a + b) * phi α a b
 
@@ -87,7 +89,7 @@ alpha-model: joining shapes with `m` and `n - m` leaves has probability equal
 to their individual probabilities times the root-splitting weight `qα(m, n - m)`.
 The law is defined by insertion histories and uniform distribution over ordered
 preimages. The generalized-factorial recursion includes the cherry case `n = 2`.
-The quotient formula is restricted to `α < 1`, excluding its singular endpoint.
+It is stated for `0 ≤ α < 1`; the quotient formula excludes the singular endpoint `α = 1`.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and
 cladograms under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2,

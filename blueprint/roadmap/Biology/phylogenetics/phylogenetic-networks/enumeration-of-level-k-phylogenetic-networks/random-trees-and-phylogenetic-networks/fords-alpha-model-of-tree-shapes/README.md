@@ -10,5 +10,6 @@ A one-parameter family of random binary tree models interpolating Yule, uniform 
 - [Gamma](gamma.md)
 - [Phi](phi.md)
 - [Split Weight](split-weight.md)
+- [Ordered Shape Probability join](ordered-shape-probability-join.md)
 - [Ford's alpha-model of random binary trees](fords-alpha-model.md)
 - [Probabilities of cladograms and tree shapes under Ford's alpha-model](probabilities-of-cladograms-and-tree-shapes-under-fords-alpha-model.md)
