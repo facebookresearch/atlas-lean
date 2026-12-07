@@ -11,7 +11,6 @@ module
 import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsKPermFixedPointCountUnimodal
 import Mathlib.GroupTheory.Perm.Centralizer
 import Mathlib.Tactic.NormNum
-import Mathlib.Probability.CDF
 
 /-!
 # Concrete peaks of fixed-point counts
@@ -74,7 +73,7 @@ private lemma four_two : kPermFixedPointCount 4 2 0 = 3 := by
     have hb2 : b = 2 := by omega
     subst a b
     rfl)]
-  norm_num [Equiv.Perm.card_of_cycleType]
+  norm_num [Equiv.Perm.card_of_cycleType, Nat.factorial]
 
 private lemma five_two : kPermFixedPointCount 5 2 0 = 20 := by
   rw [count_type 5 2 (2 ::ₘ 3 ::ₘ 0) (by simp) (by simp) (by
@@ -87,7 +86,7 @@ private lemma five_two : kPermFixedPointCount 5 2 0 = 20 := by
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rfl
     · exact Multiset.cons_swap _ _ _)]
-  norm_num [Equiv.Perm.card_of_cycleType]
+  norm_num [Equiv.Perm.card_of_cycleType, Nat.factorial]
 
 private lemma six_three : kPermFixedPointCount 6 3 0 = 15 := by
   rw [count_type 6 3 (2 ::ₘ 2 ::ₘ 2 ::ₘ 0) (by simp) (by simp) (by
@@ -102,7 +101,7 @@ private lemma six_three : kPermFixedPointCount 6 3 0 = 15 := by
     have hc2 : c = 2 := by omega
     subst a b c
     rfl)]
-  norm_num [Equiv.Perm.card_of_cycleType]
+  norm_num [Equiv.Perm.card_of_cycleType, Nat.factorial]
 
 private lemma count_zero (n k j : ℕ)
     (h : ∀ s : Multiset ℕ, s.card + j = k → s.sum + j = n →
@@ -124,7 +123,7 @@ example : MonotoneOn (kPermFixedPointCount 4 2 ·) (Set.Icc 0 1) ∧
   have h0 := four_two
   have h1 : kPermFixedPointCount 4 2 1 = 8 := by
     rw [kPermFixedPointCount_eq_choose_mul_derangement (by decide), one_cycle 3 (by decide)]
-    norm_num
+    norm_num [Nat.factorial]
   have h2 : kPermFixedPointCount 4 2 2 = 0 := by
     apply count_zero
     intro s hc hs _
