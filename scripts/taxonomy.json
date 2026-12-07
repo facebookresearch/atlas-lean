@@ -24929,6 +24929,7 @@
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/RSAHalfPredicateInversionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
+  "WantedExt/ComputerScience/RankingWanted": {"to": "ComputerScience/online-algorithms", "title": "RANKING and AdWords"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "WantedExt/ComputerScience/ReedSolomonProximityGapWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/RegularGraphConstraintsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Metatheory of separation logic", "folder": "separation-logic-metatheory"},
