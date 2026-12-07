@@ -658,6 +658,27 @@ private theorem moments_analysis (hprocess : IsRewardProcess (PB U M) q μ)
     exact tendsto_finsetSum _ fun s' _ => (tendsto_finsetSum _ fun k _ =>
       ((hlim k s').const_mul _).mul_const _).const_mul _
 
+-- The moments of the output collected over the first `n` transitions tend to the lifetime moments.
+theorem tendsto_integral_sum_collectedReward_pow
+    (hprocess : IsRewardProcess (Matrix.fromBlocks U 0 M 1) q μ)
+    (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
+    (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1) (k : ℕ) (j : Fin τ) :
+    Tendsto (fun n => ∫ ω, (∑ t ∈ Finset.range n, collectedReward ω t) ^ k ∂μ j) atTop
+      (𝓝 (lifetimeMoments μ k j)) := by
+  have hU' : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1 := by
+    simpa only [Complex.coe_algebraMap] using hU
+  have hΛ : ∀ k, ∫⁻ ω, absTotal ω ^ k ∂μ j < ∞ := by
+    intro k
+    obtain ⟨C, hC, hCk⟩ := absMoment_bound hprocess hP hU' k
+    exact (lintegral_absTotal_pow_le hprocess j k fun n => hCk k le_rfl n (Sum.inl j)).trans_lt
+      hC.lt_top
+  have hae : ∀ᵐ ω ∂μ j, absTotal ω < ∞ :=
+    ae_lt_top measurable_absTotal (by simpa using (hΛ 1).ne)
+  refine (tendsto_moment hprocess j k (integrable_absTotal_pow (hΛ k)) hae).congr fun n => ?_
+  rw [← map_pathPrefix hprocess j n, integral_map (measurable_pathPrefix n).aemeasurable
+    ((measurable_output n).pow_const k).aestronglyMeasurable]
+  simp_rw [output_pathPrefix]
+
 -- The recursion for the moments, entrywise: for `m ≥ 1`,
 -- `ρ_m j = ∑_{s'} P(s', j) R_m(s', j) + ∑_{k=1}^{m-1} C(m, k) ∑_i U(i, j) R_{m-k}(i, j) ρ_k(i)
 --   + ∑_i U(i, j) ρ_m(i)`.
