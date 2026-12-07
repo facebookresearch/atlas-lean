@@ -26,7 +26,7 @@ namespace WantedExt.Biology.WeakEntropyTumorWanted
 open MeasureTheory Set
 open scoped ContDiff ENNReal
 
-/-- Physical space. -/
+/-- Physical space, the Euclidean space `ℝ³`. -/
 abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 /-- Lebesgue measure on the spatial domain. -/
@@ -56,7 +56,8 @@ noncomputable abbrev SpatialL2 (Ω : Set Space) := Lp ℝ 2 (spatialMeasure Ω)
 noncomputable abbrev GradientGraph (Ω : Set Space) :=
   SpatialL2 Ω × (Fin 3 → SpatialL2 Ω)
 
-/-- The continuous linear functional expressing one weak derivative identity. -/
+/-- The continuous linear functional `(u, g) ↦ ∫ u · df + ∫ gᵢ · f` on the gradient graph; for
+`df = ∂ᵢf` its kernel is the weak derivative identity `∫ u ∂ᵢf + ∫ (∂ᵢu) f = 0`. -/
 noncomputable def derivativeTest (Ω : Set Space) (i : Fin 3)
     (f df : SpatialL2 Ω) : GradientGraph Ω →L[ℝ] ℝ :=
   (innerSL ℝ df).comp (ContinuousLinearMap.fst ℝ _ _) +
@@ -64,8 +65,7 @@ noncomputable def derivativeTest (Ω : Set Space) (i : Fin 3)
       (ContinuousLinearMap.snd ℝ _ _))
 
 /-- The graph of the weak gradient on `Ω`, defined by `∫ u ∂ᵢf + ∫ (∂ᵢu) f = 0`
-for smooth compactly supported spatial tests. The inherited norm is equivalent to the
-usual `H¹(Ω)` norm. No boundary trace is imposed. -/
+for smooth compactly supported spatial tests. No boundary trace is imposed. -/
 noncomputable def sobolevGraph (Ω : Set Space) : Submodule ℝ (GradientGraph Ω) :=
   ⨅ (f : Space → ℝ) (_ : ContDiff ℝ ∞ f ∧ HasCompactSupport f ∧ tsupport f ⊆ Ω)
     (hf : MemLp f 2 (spatialMeasure Ω)) (i : Fin 3)
@@ -150,7 +150,8 @@ def WeakBalance (Ω : Set Space) (T : ℝ) (u : ℝ × Space → ℝ)
     (∫ z, -u z * testTimeDeriv ξ z + fluxTest J ξ z - S z * ξ z
       ∂cylinderMeasure Ω T) = ∫ x, u₀ x * ξ (0, x) ∂spatialMeasure Ω
 
-/-- The chemical-potential identity with the natural Neumann condition for `φ`. -/
+/-- The chemical-potential identity `μ = -Δφ + β(φ) - λφ - θ` with the natural Neumann condition for
+`φ`, in the weak form `∫ (μ ξ - ∇φ·∇ξ - (β(φ) - λφ - θ) ξ) = 0` for every terminal test `ξ`. -/
 def WeakChemicalPotential (Ω : Set Space) (T lam : ℝ) (β : ℝ → ℝ)
     (φ μ θ : SobolevField Ω T) : Prop :=
   ∀ ξ : ℝ × Space → ℝ, IsTerminalTest Ω T ξ →
@@ -162,7 +163,7 @@ def WeakChemicalPotential (Ω : Set Space) (T lam : ℝ) (β : ℝ → ℝ)
       (β (φ.value z) - lam * φ.value z - θ.value z) * ξ z
       ∂cylinderMeasure Ω T) = 0
 
-/-- Conductivity, for a real exponent `q ≥ 2`. -/
+/-- Conductivity `κ(θ) = 1 + θ^q`, for a real exponent `q ≥ 2`. -/
 noncomputable def conductivity (q θ : ℝ) : ℝ := 1 + Real.rpow θ q
 
 /-- Entropy flux `κ(θ) ∇θ / θ`. -/
@@ -170,7 +171,8 @@ noncomputable def entropyFlux (Ω : Set Space) (T q : ℝ) (θ : SobolevField Ω
     (i : Fin 3) (z : ℝ × Space) : ℝ :=
   conductivity q (θ.value z) * θ.gradient i z / θ.value z
 
-/-- The lower bound on entropy production from phase dissipation and heat conduction. -/
+/-- The entropy production `|∇μ|²/θ + κ(θ)|∇θ|²/θ²` from phase dissipation and heat conduction, the
+lower bound in the entropy inequality. -/
 noncomputable def entropyProduction (Ω : Set Space) (T q : ℝ)
     (μ θ : SobolevField Ω T) (z : ℝ × Space) : ℝ :=
   (∑ i, (μ.gradient i z) ^ 2) / θ.value z +
@@ -197,9 +199,12 @@ def EntropyInequality (Ω : Set Space) (T q : ℝ) (φ μ θ : SobolevField Ω T
           fluxTest (entropyFlux Ω T q θ) ξ z - entropyProduction Ω T q μ θ z * ξ z
           ∂cylinderMeasure Ω T
 
-/-- Every regularity and weak formulation in the weak entropy solution concept.
-The phase uses an `H¹` continuous representative; the nutrient uses an `L²` continuous
-representative, so its initial value need not belong to `H¹`. -/
+/-- A weak entropy solution: `φ ∈ C([0,T]; H¹) ∩ H¹(0,T; (H¹)') ∩ L²(0,T; H²)` with `φ(0) = φ₀`,
+`β(φ) ∈ L²(0,T; L²)`, `μ ∈ L²(0,T; H¹)`, `θ ∈ L²(0,T; H¹) ∩ L^∞(0,T; L¹) ∩ L^q(0,T; L^{3q})` with
+`θ > 0` a.e., `σ ∈ C([0,T]; L²) ∩ L²(0,T; H¹) ∩ L^∞` with `σ(0) = σ₀`, the weak phase,
+chemical-potential and nutrient equations, and the entropy inequality. The phase uses an `H¹`
+continuous representative; the nutrient uses an `L²` continuous representative, so its initial value
+need not belong to `H¹`. -/
 structure IsWeakEntropySolution (Ω : Set Space) (T P A B C σB lam q : ℝ)
     (β h : ℝ → ℝ) (φ₀ : H1 Ω) (θ₀ : Space → ℝ) (σ₀ : SpatialL2 Ω)
     (φ μ θ σ : SobolevField Ω T) : Prop where

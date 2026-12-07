@@ -1,3 +1,3 @@
 # Space
 
-Physical space.
+Physical space, the Euclidean space `ℝ³`.

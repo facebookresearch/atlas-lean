@@ -1,3 +1,4 @@
 # Entropy Production
 
-The lower bound on entropy production from phase dissipation and heat conduction.
+The entropy production `|∇μ|²/θ + κ(θ)|∇θ|²/θ²` from phase dissipation and heat conduction, the
+lower bound in the entropy inequality.
