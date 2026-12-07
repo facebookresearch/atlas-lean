@@ -1,6 +1,6 @@
 # Upper Bound Thirteen Fourths holds
 
-Guth's row holds: `C₄₆ ≤ 13/4`.
+The statement that Guth's row holds: `C₄₆ ≤ 13/4`.
 
 ## Sources
 

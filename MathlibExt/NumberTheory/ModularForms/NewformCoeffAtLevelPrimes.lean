@@ -145,7 +145,18 @@ Here `f` is a `CuspForm.IsGamma0Newform` on `Γ₀(N)`, `aₙ` is `ModularFormCl
 `p ∥ N` is `¬ p ^ 2 ∣ N`. `W_p` is the slash `ModularForm.alSlash W 2` by the matrix
 `!![p a, b; N, p]` of an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N p`, with
 `p a - (N / p) b = 1`, and the statement holds for each such datum. That a datum exists when
-`p ∥ N` is not part of this statement. -/
+`p ∥ N` is not part of this statement.
+
+Sources: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003),
+Theorem 11.1.10(2)(b), p. 96 (statement only; here `k = 2` and the character is trivial), for
+`a_p = 0` if `p² ∣ N` and `a_p² = 1` if `p ∥ N`; S. V. Deo and A. Medvedovsky, *Newforms mod p
+in squarefree level with applications to Monsky's Hecke-stable filtration*, arXiv:1808.04588v2
+(2018), §3.3.1(1), p. 6, for `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
+`a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`, that is `a_ℓ = -w_ℓ` in weight `2`, for a new eigenform `f` of
+level `Mℓ` with `ℓ ∤ M` and the matrices `!![ℓ, a; Mℓ, ℓ b]`, `ℓ b - a M = 1`, stated there for
+forms with coefficients in the `p'`-adic integers, `p'` an odd prime. That `a_p = -w_p` holds
+for every newform here, and for the slash by every datum `W` at `p`, is derived here. No source
+cited here states this step. -/
 theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     (p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
       (¬ p ^ 2 ∣ N → (qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
