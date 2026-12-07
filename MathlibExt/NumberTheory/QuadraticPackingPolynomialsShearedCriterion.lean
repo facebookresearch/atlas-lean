@@ -96,6 +96,26 @@ private theorem l_eq {m n : ℕ}
       (n / Nat.gcd (m - 1) n) * (Nat.gcd (m - 1) n / (n / Nat.gcd (m - 1) n)) :=
   by rw [Nat.mul_comm]; exact (Nat.div_mul_cancel hl).symm
 
+/-- For `0 < m`, `0 < n` and integers `X y i`, the staircase equation
+`n * X - (m - 1) * y = gcd (m - 1) n * i` holds iff its quotient by `gcd (m - 1) n` does:
+`(n / gcd (m - 1) n) * X - ((m - 1) / gcd (m - 1) n) * y = i`. -/
+private theorem staircase_eq_iff_div_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {X y i : ℤ} :
+    (n : ℤ) * X - ((m : ℤ) - 1) * y = (Nat.gcd (m - 1) n : ℤ) * i ↔
+      ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * X -
+          (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * y = i := by
+  have hnZ : (n : ℤ) = ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
+    exact_mod_cast n_eq (m := m) (n := n)
+  have hmZ : ((m : ℤ) - 1) =
+      (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
+    rw [← Nat.cast_pred hm]
+    exact_mod_cast msub_eq (m := m) (n := n)
+  have hGne : (Nat.gcd (m - 1) n : ℤ) ≠ 0 := by exact_mod_cast (gcd_pos hn).ne'
+  rw [hnZ, hmZ]
+  constructor
+  · intro h
+    exact mul_left_cancel₀ hGne (by linear_combination h)
+  · intro h
+    linear_combination (Nat.gcd (m - 1) n : ℤ) * h
 
 private theorem mem_staircase_iff {m n i : ℕ} (hm : 0 < m) (hn : 0 < n) {y : ℕ} :
     (∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i) ↔
@@ -114,8 +134,6 @@ private theorem mem_staircase_iff {m n i : ℕ} (hm : 0 < m) (hn : 0 < n) {y : �
       simp only at h
       exact h
     subst hY
-    have hm1 : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by
-      rw [Nat.cast_sub hm]; simp
     have hEqZ : (n : ℤ) * X - ((m : ℤ) - 1) * (y : ℤ) = (Nat.gcd (m - 1) n : ℤ) * i := by
       have h := hx2
       rw [hX] at h
@@ -125,30 +143,7 @@ private theorem mem_staircase_iff {m n i : ℕ} (hm : 0 < m) (hn : 0 < n) {y : �
           (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := by
         exact_mod_cast h'
       exact h2
-    have hdiv : ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * X -
-        (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (y : ℤ) = (i : ℤ) := by
-      have hlpos : (Nat.gcd (m - 1) n : ℤ) ≠ 0 := by
-        exact_mod_cast (gcd_pos hn).ne'
-      have hmul : (Nat.gcd (m - 1) n : ℤ) *
-          (((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * X -
-            (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (y : ℤ)) =
-          (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := by
-        have hnZ : (n : ℤ) = ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          exact_mod_cast n_eq (m := m) (n := n)
-        have hmZ : ((m : ℤ) - 1) =
-            (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          have h := msub_eq (m := m) (n := n)
-          rw [← hm1]
-          exact_mod_cast h
-        calc (Nat.gcd (m - 1) n : ℤ) *
-              (((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * X -
-                (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (y : ℤ))
-            = ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) * X -
-              (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) * (y : ℤ) := by ring
-          _ = (n : ℤ) * X - ((m : ℤ) - 1) * (y : ℤ) := by rw [hnZ, hmZ]
-          _ = (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := hEqZ
-      exact mul_left_cancel₀ hlpos hmul
-    refine ⟨X, hdiv, ?_⟩
+    refine ⟨X, (staircase_eq_iff_div_gcd hm hn).mp hEqZ, ?_⟩
     have hleZ : (m : ℤ) * (y : ℤ) ≤ (n : ℤ) * X := by
       have h := hYle
       push_cast at h
@@ -167,21 +162,10 @@ private theorem mem_staircase_iff {m n i : ℕ} (hm : 0 < m) (hn : 0 < n) {y : �
       exact h4
     exact_mod_cast hle
   · rintro ⟨X, hdiv, hbound⟩
+    have hEqZ : (n : ℤ) * X - ((m : ℤ) - 1) * (y : ℤ) = (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) :=
+      (staircase_eq_iff_div_gcd hm hn).mpr hdiv
     refine ⟨(X : ℝ), ⟨X, (y : ℤ), by simp, by exact_mod_cast Nat.zero_le y, ?_⟩, ?_⟩
-    · have hm1 : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by
-        rw [Nat.cast_sub hm]; simp
-      have hEqZ : (n : ℤ) * X - ((m : ℤ) - 1) * (y : ℤ) =
-          (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := by
-        have hnZ : (n : ℤ) = ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          exact_mod_cast n_eq (m := m) (n := n)
-        have hmZ : ((m : ℤ) - 1) =
-            (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          have h := msub_eq (m := m) (n := n)
-          rw [← hm1]
-          exact_mod_cast h
-        rw [hnZ, hmZ]
-        linear_combination (Nat.gcd (m - 1) n : ℤ) * hdiv
-      have hleZ : (m : ℤ) * (y : ℤ) ≤ (n : ℤ) * X := by
+    · have hleZ : (m : ℤ) * (y : ℤ) ≤ (n : ℤ) * X := by
         have hb : (y : ℤ) ≤ (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := by exact_mod_cast hbound
         have hmZ : (m : ℤ) = ((m : ℤ) - 1) + 1 := by ring
         rw [hmZ]
@@ -194,20 +178,7 @@ private theorem mem_staircase_iff {m n i : ℕ} (hm : 0 < m) (hn : 0 < n) {y : �
       have h2 : (m : ℝ) * (y : ℝ) ≤ (n : ℝ) * (X : ℝ) := by exact_mod_cast hleZ
       push_cast
       linarith [h2]
-    · have hm1 : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by
-        rw [Nat.cast_sub hm]; simp
-      have hEqZ : (n : ℤ) * X - ((m : ℤ) - 1) * (y : ℤ) =
-          (Nat.gcd (m - 1) n : ℤ) * (i : ℤ) := by
-        have hnZ : (n : ℤ) = ((n / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          exact_mod_cast n_eq (m := m) (n := n)
-        have hmZ : ((m : ℤ) - 1) =
-            (((m - 1) / Nat.gcd (m - 1) n : ℕ) : ℤ) * (Nat.gcd (m - 1) n : ℤ) := by
-          have h := msub_eq (m := m) (n := n)
-          rw [← hm1]
-          exact_mod_cast h
-        rw [hnZ, hmZ]
-        linear_combination (Nat.gcd (m - 1) n : ℤ) * hdiv
-      have h' : (n : ℝ) * (X : ℝ) - ((m : ℝ) - 1) * (y : ℝ) =
+    · have h' : (n : ℝ) * (X : ℝ) - ((m : ℝ) - 1) * (y : ℝ) =
           (Nat.gcd (m - 1) n : ℝ) * (i : ℝ) := by
         exact_mod_cast hEqZ
       exact h'
@@ -299,33 +270,6 @@ private theorem ybar_lt {m n i : ℕ} (hm : 0 < m) (hn : 0 < n)
   have hy0mem : y0 ∈ {y : ℕ | ∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i} := hy0
   exact lt_of_le_of_lt (Nat.sInf_le hy0mem) hy0lt
 
-private theorem modEq_ybar_of_mem {m n i y : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
-    (h : ∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i) :
-    y ≡ staircaseFirstHeight m n i [MOD n / Nat.gcd (m - 1) n] := by
-  set D := n / Nat.gcd (m - 1) n with hD
-  set A := (m - 1) / Nat.gcd (m - 1) n with hA
-  have hcop : Nat.Coprime A D := coprime_ad hn
-  have hgcd : Nat.gcd D A = 1 := by rw [Nat.gcd_comm]; exact hcop
-  have hy : i + A * y ≡ 0 [MOD D] := modEq_of_mem hm hn h
-  have hyb : i + A * (staircaseFirstHeight m n i) ≡ 0 [MOD D] :=
-    modEq_of_mem hm hn (ybar_mem hm hn hl)
-  have htrans : i + A * y ≡ i + A * (staircaseFirstHeight m n i) [MOD D] :=
-    hy.trans hyb.symm
-  have hcancel : A * y ≡ A * (staircaseFirstHeight m n i) [MOD D] :=
-    Nat.ModEq.add_left_cancel' i htrans
-  exact Nat.ModEq.cancel_left_of_coprime hgcd hcancel
-
-private theorem mem_mod_eq_ybar {m n i y : ℕ} (hm : 0 < m) (hn : 0 < n)
-    (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
-    (h : ∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i) :
-    y % (n / Nat.gcd (m - 1) n) = staircaseFirstHeight m n i := by
-  have hmod : y % (n / Nat.gcd (m - 1) n) =
-      staircaseFirstHeight m n i % (n / Nat.gcd (m - 1) n) :=
-    modEq_ybar_of_mem hm hn hl h
-  have hlt := ybar_lt hm hn hl (i := i)
-  rwa [Nat.mod_eq_of_lt hlt] at hmod
-
 private theorem modEq_of_mem_of_mem {m n j y₁ y₂ : ℕ} (hm : 0 < m) (hn : 0 < n)
     (h₁ : ∃ x : ℝ, (x, (y₁ : ℝ)) ∈ sectorStaircase m n j)
     (h₂ : ∃ x : ℝ, (x, (y₂ : ℝ)) ∈ sectorStaircase m n j) :
@@ -340,6 +284,22 @@ private theorem modEq_of_mem_of_mem {m n j y₁ y₂ : ℕ} (hm : 0 < m) (hn : 0
   have hcancel : A * y₁ ≡ A * y₂ [MOD D] :=
     Nat.ModEq.add_left_cancel' j htrans
   exact Nat.ModEq.cancel_left_of_coprime hgcd hcancel
+
+private theorem modEq_ybar_of_mem {m n i y : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
+    (h : ∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i) :
+    y ≡ staircaseFirstHeight m n i [MOD n / Nat.gcd (m - 1) n] :=
+  modEq_of_mem_of_mem hm hn h (ybar_mem hm hn hl)
+
+private theorem mem_mod_eq_ybar {m n i y : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
+    (h : ∃ x : ℝ, (x, (y : ℝ)) ∈ sectorStaircase m n i) :
+    y % (n / Nat.gcd (m - 1) n) = staircaseFirstHeight m n i := by
+  have hmod : y % (n / Nat.gcd (m - 1) n) =
+      staircaseFirstHeight m n i % (n / Nat.gcd (m - 1) n) :=
+    modEq_ybar_of_mem hm hn hl h
+  have hlt := ybar_lt hm hn hl (i := i)
+  rwa [Nat.mod_eq_of_lt hlt] at hmod
 
 private theorem ybar_eq_of_candidate {m n i k y' : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n)
@@ -481,16 +441,8 @@ private theorem sheared_mem_iff {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       have hmZ : (m : ℤ) = ((m : ℤ) - 1) + 1 := by ring
       rw [hmZ] at hleZ
       linarith [hleZ, hY0]
-    have hdvdZ : (G : ℤ) ∣ (n : ℤ) * X - ((m : ℤ) - 1) * Y := by
-      have hnZ : (n : ℤ) = (D : ℤ) * (G : ℤ) := by exact_mod_cast n_eq (m := m) (n := n)
-      have hmZ : ((m : ℤ) - 1) = (A : ℤ) * (G : ℤ) := by
-        have hm1 : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by
-          rw [Nat.cast_sub hm]; simp
-        have h := msub_eq (m := m) (n := n)
-        rw [← hm1]
-        exact_mod_cast h
-      rw [hnZ, hmZ]
-      exact ⟨D * X - A * Y, by ring⟩
+    have hdvdZ : (G : ℤ) ∣ (n : ℤ) * X - ((m : ℤ) - 1) * Y :=
+      ⟨D * X - A * Y, (staircase_eq_iff_div_gcd hm hn).mpr rfl⟩
     obtain ⟨qI, hqI⟩ := hdvdZ
     have hqnn : 0 ≤ qI := by
       by_contra hcon
