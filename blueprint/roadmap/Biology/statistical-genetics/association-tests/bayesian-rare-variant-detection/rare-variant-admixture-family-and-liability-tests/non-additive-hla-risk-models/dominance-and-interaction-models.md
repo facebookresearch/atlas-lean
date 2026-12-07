@@ -9,14 +9,12 @@ heterozygote carrying two distinct alleles includes both contributions.
 
 Additive is nested in dominance for all bounded dosages. Dominance is nested
 in interaction on diploid hard calls (dosages in `{0, 1, 2}` summing to two),
-with pair coefficient `d_j + d_h`. This genotype-domain restriction is explicit:
-the displayed dosage bounds alone do not imply dominance-to-interaction nesting.
+with pair coefficient `d_j + d_h`.
 
 The comparison rule uses the upper tail of a chi-square reference law at
 `-2 (ℓ₀ - ℓ₁)`. Its nominal coefficient-count differences are `m` and
 `m (m - 1) / 2 - m`, with subtraction in `ℤ`. Calibration is defined only
-for positive degrees of freedom. These are prescribed reference calibrations,
-not an exact sampling-distribution assertion or a design-rank assertion.
+for positive degrees of freedom.
 
 ## Sources
 
