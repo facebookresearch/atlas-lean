@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CoprimeAutomorphismCentralizerKourovka4Problem2
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.23 (G.
-Glauberman). UnsolvedMath record UM-00700233 (`KOU-4.23`), dataset ulamai/UnsolvedMath v1.8.0.
+Glauberman). UnsolvedMath record UM-00700233 (`KOU-4.23`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Simple is Mathlib's `IsSimpleGroup`; `α` centralizes `C_G(τ)` when it fixes every element commuting
 with `τ`. The refutation is one explicit configuration in the Suzuki group `Sz(8)` of order `29120`;
