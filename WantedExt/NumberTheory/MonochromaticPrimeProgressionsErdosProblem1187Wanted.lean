@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.MonochromaticPrimeProgressionsErdosProblem1187
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1187, https://www.erdosproblems.com/1187 (status
-SOLVED). UnsolvedMath record UM-30007228 (`EP-1187`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007228 (`EP-1187`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite colouring is a map `ℤ → Fin r`. A `k`-term progression is a set of `k` integers in
 arithmetic progression (MathlibExt's `Set.IsAPOfLength`); the first question is read for every `k ≥
