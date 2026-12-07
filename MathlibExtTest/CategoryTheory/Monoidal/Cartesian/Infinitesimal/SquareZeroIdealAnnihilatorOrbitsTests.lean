@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroIdealAnnihilatorOrbits
+import all
+  MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroIdealAnnihilatorOrbits
 import all
   MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroIdealAnnihilatorAction
 import all
@@ -157,6 +158,43 @@ example : Ideal.Quotient.mk I (1 : Unit ⟶ R) ∉
   have hv := congrArg (fun f : Unit ⟶ R ↦ (f ()).2.fst) hsq
   change (1 : ℤ) = 0 at hv
   exact one_ne_zero hv
+
+private theorem quotientRead_embedding_direct (p : Fibre) :
+    quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦p⟧) =
+      reduceFirst (p.val ≫ ι R) := by
+  unfold idealAnnihilatorOrbitEmbedding
+  change quotientRead (Ideal.Quotient.mk I (p.val ≫ ι R)) = _
+  rw [quotientRead, Ideal.Quotient.lift_mk]
+
+private theorem quotientRead_point_direct (m n : ℤ) :
+    quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦point m n⟧) =
+      (0, TrivSqZeroExt.inr n) := by
+  rw [quotientRead_embedding_direct]
+  change reduceFirst (diskAxes m n ≫ ι R) = _
+  rw [diskAxes_coord]
+  rfl
+
+/-- Read the three orbit generators by reducing the native quotient lift. -/
+example : (quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦x⟧)).2.snd = 2 ∧
+    (quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦y⟧)).2.snd = 2 ∧
+    (quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦z⟧)).2.snd = 5 := by
+  rw [quotientRead_point_direct, quotientRead_point_direct, quotientRead_point_direct]
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- The unit residue would force scalar coordinate `1` in the untouched second factor. -/
+example : Ideal.Quotient.mk I (1 : Unit ⟶ R) ∉
+    Set.range (idealAnnihilatorOrbitEmbedding R I squareZero) := by
+  rintro ⟨q, hq⟩
+  obtain ⟨p, rfl⟩ := Quotient.exists_rep q
+  have hread := congrArg (fun r : (Unit ⟶ R) ⧸ I ↦ (quotientRead r).2.fst) hq
+  change (quotientRead (idealAnnihilatorOrbitEmbedding R I squareZero ⟦p⟧)).2.fst =
+    (quotientRead (Ideal.Quotient.mk I (1 : Unit ⟶ R))).2.fst at hread
+  rw [quotientRead_embedding_direct, quotientRead, Ideal.Quotient.lift_mk] at hread
+  change ((p.val ≫ ι R) ()).2.fst = (1 : ℤ) at hread
+  have hsq := congrArg (fun f : Unit ⟶ R ↦ (f ()).2.fst) (comp_ι_mul_comp_ι R p.val)
+  change ((p.val ≫ ι R) ()).2.fst * ((p.val ≫ ι R) ()).2.fst = (0 : ℤ) at hsq
+  rw [hread, one_mul] at hsq
+  exact one_ne_zero hsq
 
 #print axioms idealAnnihilator_isCancelVAdd
 #print axioms idealAnnihilator_orbitRel_iff
