@@ -1,3 +1,4 @@
 # Chain Hamiltonian
 
-On the chain the bond sum ranges over consecutive sites `1, …, N - 1`.
+The chain Hamiltonian: `h₂` on every pair of consecutive sites `(i, i + 1)` for
+`i = 1, …, N - 1`, plus `h₁` on every site.

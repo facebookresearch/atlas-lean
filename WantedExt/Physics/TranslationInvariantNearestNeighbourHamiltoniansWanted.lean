@@ -85,17 +85,21 @@ def hamiltonian {d r : ℕ} (L : ℕ) (h₁ : OnSiteMatrix d)
   (∑ a : Fin r, ∑ p ∈ bonds (L := L) a, onBond (h₂ a) p.1 p.2) +
     ∑ k : FiniteSite r L, onSite h₁ k
 
-/-- Coordinate `0` varies the column within a row; coordinate `1` varies the row within a column. -/
+/-- The square-lattice Hamiltonian: `hRow` on every bond within a row, `hCol` on every bond within
+a column, and `h₁` on every site. Coordinate `0` varies the column within a row; coordinate `1`
+varies the row within a column. -/
 def squareHamiltonian {d : ℕ} (L : ℕ) (h₁ : OnSiteMatrix d)
     (hRow hCol : TwoSiteMatrix d) : SystemMatrix d 2 L :=
   hamiltonian L h₁ ![hRow, hCol]
 
-/-- On the chain the bond sum ranges over consecutive sites `1, …, N - 1`. -/
+/-- The chain Hamiltonian: `h₂` on every pair of consecutive sites `(i, i + 1)` for
+`i = 1, …, N - 1`, plus `h₁` on every site. -/
 def chainHamiltonian {d : ℕ} (N : ℕ) (h₁ : OnSiteMatrix d)
     (h₂ : TwoSiteMatrix d) : SystemMatrix d 1 N :=
   hamiltonian N h₁ (fun _ => h₂)
 
-/-- The square-lattice interaction strength, using Euclidean operator norms. -/
+/-- The square-lattice local interaction strength: the maximum of the Euclidean operator norms of
+`hRow`, `hCol` and `h₁`. -/
 def localInteractionStrength {d : ℕ} (h₁ : OnSiteMatrix d)
     (hRow hCol : TwoSiteMatrix d) : ℝ :=
   max ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin d × Fin d) hRow‖
