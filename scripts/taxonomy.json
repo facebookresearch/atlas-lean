@@ -1123,7 +1123,6 @@
   }
  },
  "placements": {
-  "WantedExt/Biology/PoissonCusumWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/CSP/Backtracking": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Constraint satisfaction: consistency and width"},
@@ -23047,6 +23046,7 @@
   "WantedExt/Biology/PhaseTypeSpeciationWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/PhylogeneticShapleyRankingWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
+  "WantedExt/Biology/PoissonCusumWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PooledProportionWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
