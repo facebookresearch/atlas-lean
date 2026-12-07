@@ -27,7 +27,9 @@ open scoped Matrix
 /-- Lower-triangular coordinates, including the diagonal, of a symmetric trait matrix. -/
 abbrev VechIndex (k : ℕ) := {ij : Fin k × Fin k // ij.2 ≤ ij.1}
 
-/-- Nonredundant genetic covariance estimates. -/
+/-- The half-vectorization of a real `k × k` matrix `S`: the function on `VechIndex k` sending each
+lower-triangular index `(i, j)`, `j ≤ i`, to `S i j`; for a symmetric `S` these are its nonredundant
+entries. -/
 def vech {k : ℕ} (S : Matrix (Fin k) (Fin k) ℝ) : VechIndex k → ℝ :=
   fun ij => S ij.val.1 ij.val.2
 
@@ -43,7 +45,8 @@ structure LDSCInput (k : ℕ) where
   symmetric : S.IsSymm
   positiveDefinite : VS.PosDef
 
-/-- Generalized weighted least squares on the nonredundant covariance estimates. -/
+/-- The generalized weighted least-squares discrepancy between the estimate `D.S` and a model
+covariance `Σ`: `(vech D.S - vech Σ)ᵀ D.VS⁻¹ (vech D.S - vech Σ)`. -/
 noncomputable def discrepancy {k : ℕ} (D : LDSCInput k)
     (modelCov : Matrix (Fin k) (Fin k) ℝ) : ℝ :=
   let d := vech D.S - vech modelCov
@@ -117,7 +120,8 @@ def qSNP {k m : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (j : Fin m) (n : ℕ) (ω : Ω) : ℝ :=
   J.commonChiSquare j n ω - J.independentChiSquare j n ω
 
-/-- Rejection of factor mediation at a specified heterogeneity threshold. -/
+/-- The heterogeneity statistic `qSNP J j n ω` of SNP `j` strictly exceeds `threshold`: the
+common-pathway model is rejected at that threshold. -/
 def flagsHeterogeneity {k m : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {l : Fin k → ℝ} (J : SNPFit k m Ω P l)
     (j : Fin m) (n : ℕ) (ω : Ω) (threshold : ℝ) : Prop :=
@@ -152,7 +156,10 @@ covariances are included by the universally quantified refinement.
 
 Source: A. D. Grotzinger, J. Werme, W. J. Peyrot et al., "Mapping the genetic landscape across
 14 psychiatric disorders", Nature (2025), Methods, "Genomic SEM": "Genome-wide models" and
-"Multivariate GWAS", https://doi.org/10.1038/s41586-025-09820-3. -/
+"Multivariate GWAS", https://doi.org/10.1038/s41586-025-09820-3. The source does not prove the
+generalized weighted-least-squares form, the `p - 1` degrees of freedom of the limiting law of
+`Q_SNP`, the chi-square(1) limit of the factor-effect Wald statistic, or that the rejection
+probability of the large-value rule tends to one. -/
 public theorem_wanted genomicSEM_factorModel_and_snpTests
     (k q c m p : ℕ) (hc : 0 < c) (hm : 0 < m) (T Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (A : ChromosomeFit k q c T)
