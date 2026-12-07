@@ -1,3 +1,4 @@
 # Catoni Inverse
 
-The inverse expression for Catoni's potential, extended to real arguments.
+For real `c,y`, Catoni's inverse expression is `(1 - exp(-c*y))/(1 - exp(-c))`. Division by zero
+returns zero.
