@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleWideBaseChangeCoord
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleWideBaseChangeCoord
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.Category.Ring.Constructions
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
@@ -79,11 +79,15 @@ private abbrev onOld (J : Type) := widePullbackTupleCoordMap 2 2 3 f selectLabel
   (old 2 J) (old 3 J) (oldLimit 3 J)
 private abbrev onChanged (J : Type) := widePullbackTupleCoordMap 2 2 3 d selectLabels
   (changed 2 J) (changed 3 J) (changedLimit 3 J)
+private theorem onOldBase (J : Type) :
+    onOld J ≫ (old 3 J).base = (old 2 J).base ≫ select A 2 selectLabels := by
+  unfold onOld widePullbackTupleCoordMap
+  exact WidePullbackCone.IsLimit.lift_base (oldLimit 3 J) _ _ _
+
 private abbrev onPullback (J : Type) :=
   pullback.map (old 2 J).base (map 2 2 g) (old 3 J).base (map 2 3 g) (onOld J)
     (select B 2 selectLabels) (select A 2 selectLabels)
-    (widePullbackTupleCoordMap_base 2 2 3 f selectLabels (old 2 J) (old 3 J) (oldLimit 3 J)).symm
-    (map_select 2 2 g selectLabels)
+    (onOldBase J).symm (map_select 2 2 g selectLabels)
 
 private def point {X : Type} [CommRing X] (values : Fin 2 → X)
     (cubic : ∀ i j k, values i * values j * values k = 0) : U ⟶ D X 2 :=
@@ -145,11 +149,21 @@ private theorem cmpFactor (n : ℕ) (j : J) :
   change (cmp n J).inv ≫ (changed n J).π j ≫ map 2 n (a j) = _ at h
   rw [← h, ← Category.assoc, (cmp n J).hom_inv_id, Category.id_comp]
 
+private theorem changedSelectorProjection (j : J) :
+    onChanged J ≫ (changed 3 J).π j = (changed 2 J).π j ≫ select S 2 selectLabels := by
+  unfold onChanged widePullbackTupleCoordMap
+  exact WidePullbackCone.IsLimit.lift_π (changedLimit 3 J) _ _ _ j
+
+private theorem oldSelectorProjection (j : J) :
+    onOld J ≫ (old 3 J).π j = (old 2 J).π j ≫ select R 2 selectLabels := by
+  unfold onOld widePullbackTupleCoordMap
+  exact WidePullbackCone.IsLimit.lift_π (oldLimit 3 J) _ _ _ j
+
 private theorem readLeft (j : J) (i : Fin 3) :
     ((selectThenCompare labels ≫ pullback.fst (old 3 J).base (map 2 3 g) ≫
       (old 3 J).π j) ≫ coord R 2 3 i) PUnit.unit = factor (labels j) (selectLabels i) := by
   simp only [selectThenCompare, Category.assoc, reassoc_of% (cmpFactor 3 j),
-    widePullbackTupleCoordMap_π_assoc]
+    reassoc_of% (changedSelectorProjection (J := J) j)]
   rw [← Category.assoc (input labels) ((changed 2 J).π j), input, WidePullbackCone.IsLimit.lift_π]
   rw [map_coord 2 3 (a j), select_coord_assoc, ← Category.assoc]
   change (a j).hom ((inputFactor labels j ≫ coord S 2 2 (selectLabels i)) PUnit.unit) = _
@@ -160,7 +174,7 @@ private theorem readRight (j : J) (i : Fin 3) :
     ((compareThenSelect labels ≫ pullback.fst (old 3 J).base (map 2 3 g) ≫
       (old 3 J).π j) ≫ coord R 2 3 i) PUnit.unit = factor (labels j) (selectLabels i) := by
   simp only [compareThenSelect, Category.assoc, pullback.lift_fst_assoc,
-    widePullbackTupleCoordMap_π_assoc, reassoc_of% (cmpFactor 2 j), select_coord]
+    reassoc_of% (oldSelectorProjection (J := J) j), reassoc_of% (cmpFactor 2 j), select_coord]
   rw [← Category.assoc (input labels) ((changed 2 J).π j), input, WidePullbackCone.IsLimit.lift_π]
   rw [map_coord 2 2 (a j), ← Category.assoc]
   change (a j).hom ((inputFactor labels j ≫ coord S 2 2 (selectLabels i)) PUnit.unit) = _
@@ -198,7 +212,7 @@ example : ((compareThenSelect id ≫ pullback.fst (old 3 Bool).base (map 2 3 g) 
 
 private abbrev empty : Fin 0 → Bool := isEmptyElim
 
-example (i : Fin 3) : ((compareThenSelect empty ≫
+private theorem readEmptyBase (i : Fin 3) : ((compareThenSelect empty ≫
     pullback.snd (old 3 (Fin 0)).base (map 2 3 g)) ≫ coord B 2 3 i) PUnit.unit =
       newBase (selectLabels i) := by
   have h := widePullbackTupleBaseChangeIso_hom_snd 2 2 f g a d square binLimit
@@ -208,6 +222,13 @@ example (i : Fin 3) : ((compareThenSelect empty ≫
   rw [← Category.assoc (input empty) ((changed 2 (Fin 0)).base), input,
     WidePullbackCone.IsLimit.lift_base]
   exact pointCoord _ _ _
+
+example : (fun i : Fin 3 ↦ ((compareThenSelect empty ≫
+    pullback.snd (old 3 (Fin 0)).base (map 2 3 g)) ≫ coord B 2 3 i) PUnit.unit) =
+    ![16, 24, 16] := by
+  funext i
+  rw [readEmptyBase]
+  fin_cases i <;> decide
 
 example : onChanged Bool ≫ (cmp 3 Bool).hom = (cmp 2 Bool).hom ≫ onPullback Bool :=
   widePullbackTupleBaseChangeIso_coord_naturality 2 2 3 f selectLabels
