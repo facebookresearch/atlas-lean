@@ -42,8 +42,8 @@ base open. A history is a function `Fin k → α`, and the definition takes any 
 
 ## References
 
-* T. Schreiber, "Measuring information transfer", Phys. Rev. Lett. 85 (2000) 461–464
-  (arXiv:nlin/0001042): Eqs. (1) and (4).
+* T. Schreiber, "Measuring information transfer", Phys. Rev. Lett. 85 (2000) 461–464, in the
+  numbering of arXiv:nlin/0001042v1 (the version read): Eqs. (1) and (4).
 * O. Stetter, D. Battaglia, J. Soriano and T. Geisel, "Model-free reconstruction of excitatory
   neuronal connectivity from calcium imaging signals", PLoS Comput. Biol. 8 (2012) e1002653:
   Materials and Methods, "Generalized Transfer Entropy", Eq. (9).
@@ -65,21 +65,22 @@ private theorem map_apply_of_injective {δ ε : Type*} (r : PMF δ) {g : δ → 
   simp
 
 /-- **Transfer entropy.** Let `α` and `β` be finite types, `k` a natural number, and `p` a
-probability mass function on `α × (Fin k → α) × (Fin k → β)`, the joint law of
-`(i_{n+1}, i^{(k)}_n, j^{(k)}_n)`, where a history `x : Fin k → α` lists `x m = i_{n-m}`. With
-`p(a | x, y) = p(a, x, y) / p(x, y)` and `p(a | x) = p(a, x) / p(x)` for the marginals of `p`,
-the transfer entropy from `J` to `I` is, in bits,
+probability mass function on `α × (Fin k → α) × (Fin k → β)`, with marginals `p(x, y)`,
+`p(a, x)` and `p(x)`, and with `p(a | x, y) = p(a, x, y) / p(x, y)` and `p(a | x) = p(a, x) / p(x)`.
+Then, in bits,
 
-`TE_{J→I}(p) = ∑_{a, x, y} p(a, x, y) log₂ (p(a | x, y) / p(a | x))`.
+`transferEntropy p = ∑_{a, x, y} p(a, x, y) log₂ (p(a | x, y) / p(a | x))`.
 
 A term with `p(a, x, y) = 0` is `0`.
 
 Source: introduced here, for the transfer entropy of T. Schreiber, Phys. Rev. Lett. 85 (2000)
-461–464 (arXiv:nlin/0001042, Eq. (4)) and of O. Stetter, D. Battaglia, J. Soriano and T. Geisel,
+461–464 (Eq. (4) in the numbering of arXiv:nlin/0001042v1, the version read) and of O. Stetter,
+D. Battaglia, J. Soriano and T. Geisel,
 PLoS Comput. Biol. 8 (2012) e1002653 (Materials and Methods, Eq. (9)), which is stated there for
-two discrete processes, of Markov order `k` in Stetter et al. and approximated by stationary
-Markov processes of order `k` in Schreiber (whose source history has a length `l`), with `p` the
-joint law of their values. -/
+two discrete processes `I` and `J`, of Markov order `k` in Stetter et al. and approximated by
+stationary Markov processes of order `k` in Schreiber (whose source history has a length `l`),
+with `p` the joint law of `(i_{n+1}, i^{(k)}_n, j^{(k)}_n)`, a history `x` listing `x m = i_{n-m}`,
+as the transfer entropy from `J` to `I`. -/
 noncomputable def transferEntropy {k : ℕ} (p : PMF (α × (Fin k → α) × (Fin k → β))) : ℝ :=
   ∑ t, (p t).toReal * logb 2 ((p t).toReal / ((p.map fun s ↦ s.2) t.2).toReal /
     (((p.map fun s ↦ (s.1, s.2.1)) (t.1, t.2.1)).toReal / ((p.map fun s ↦ s.2.1) t.2.1).toReal))
@@ -99,9 +100,10 @@ noncomputable def transferEntropy {k : ℕ} (p : PMF (α × (Fin k → α) × (F
 
 Source: O. Stetter, D. Battaglia, J. Soriano and T. Geisel, PLoS Comput. Biol. 8 (2012)
 e1002653, Materials and Methods, "Generalized Transfer Entropy", the text after Eq. (9), for
-items 1, 3 and 4; T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464 (arXiv:nlin/0001042), Eqs. (1)
-and (4), for item 1. Derived here: item 2, and items 3 and 4 from it through
-`finiteConditionalMutualInformation_nonneg` and `finiteConditionalMutualInformation_eq_zero_iff`. -/
+items 1, 3 and 4; T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464, in the numbering of
+arXiv:nlin/0001042v1 (the version read), Eqs. (1) and (4), for item 1. Derived here: item 2, and
+items 3 and 4 from it through `finiteConditionalMutualInformation_nonneg` and
+`finiteConditionalMutualInformation_eq_zero_iff`. -/
 theorem transferEntropy_eq_cmi {k : ℕ} (p : PMF (α × (Fin k → α) × (Fin k → β))) :
     transferEntropy p = ∑ x, ∑ y, ((p.map fun t ↦ t.2) (x, y)).toReal *
       ∑ a, (p (a, x, y)).toReal / ((p.map fun t ↦ t.2) (x, y)).toReal *
@@ -235,12 +237,17 @@ law at both times, such that, for histories of length `1` and the values `false 
    and of `(j_{n+1}, j_n, i_n)`;
 2. `i_u` and `j_v` are uncorrelated for all `u` and `v` in `{0, 1}`;
 3. some affine predictor `a₀ + b₀ i_n` of `i_{n+1}` has a mean squared error at most that of
-   every affine predictor `a + b i_n + c j_n`: adding the past of `J` does not improve the best
-   affine prediction of `I`, so the linear Granger causality from `J` to `I` is zero.
+   every affine predictor `a + b i_n + c j_n`; equivalently, the least mean squared errors of
+   affine prediction of `i_{n+1}` from `i_n` and from `(i_n, j_n)` agree, which linear Granger
+   causality from `J` to `I` compares.
+
+The proof takes for `w` the two-time window of the jointly stationary processes `i_t = b_t` and
+`j_t = b_t xor b_{t+1}` for independent fair bits `b_t`.
 
 Source: derived here, with `w` the law of `i_n = b₀`, `j_n = b₀ xor b₁`, `i_{n+1} = b₁` and
 `j_{n+1} = b₁ xor b₂` for three fair bits `b₀`, `b₁`, `b₂`, so that `i_{n+1} = i_n xor j_n`.
-T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464 (arXiv:nlin/0001042), notes after Eq. (4) that
+T. Schreiber, Phys. Rev. Lett. 85 (2000) 461–464 (in the numbering of arXiv:nlin/0001042v1, the
+version read), notes after Eq. (4) that
 the transfer entropy is not symmetric, and O. Stetter, D. Battaglia, J. Soriano and T. Geisel,
 PLoS Comput. Biol. 8 (2012) e1002653 (Abstract and Figure 6) contrast it, as a non-linear measure,
 with cross-correlation and Granger causality. -/

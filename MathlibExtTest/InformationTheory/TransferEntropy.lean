@@ -15,9 +15,10 @@ public import MathlibExt.InformationTheory.TransferEntropy
 /-!
 # Tests for transfer entropy
 
-A deterministic law, with histories of length two, has transfer entropy `0`, both through the
-conditional mutual information and through the independence criterion. The existence theorem
-gives a law of two binary processes whose two transfer entropies differ.
+A deterministic law, with histories of length two, has transfer entropy `0`, computed through the
+conditional mutual information, and so meets the independence criterion and the mean-divergence
+formula. The existence theorem gives a law of two binary processes whose two transfer entropies
+differ.
 -/
 
 open InformationTheory
