@@ -113,28 +113,22 @@ public theorem fib_pell_composition_sums (n : ℕ) (hn : 1 ≤ n) :
   have fibStrideThree (k : ℕ) : (Nat.fib (k + 6) : ℚ) = 4 * Nat.fib (k + 3) + Nat.fib k := by
     linear_combination fibStep (k + 4) + fibStep (k + 3) + 2 * fibStep (k + 2) -
       fibStep (k + 1) + fibStep k
-  have step₁ (k : ℕ) : S (fun j => (j : ℚ)) (k + 3) =
-      3 * S (fun j => (j : ℚ)) (k + 2) + (-1) * S (fun j => (j : ℚ)) (k + 1) := by
+  -- For the weight `w j = a * j - b` with `r = a - b + 2`, `s = b - 1` and `b ≠ 1`, the
+  -- composition sums satisfy `S w (k + 3) = r * S w (k + 2) + s * S w (k + 1)` for every
+  -- `k : ℕ` (Horadam's recurrence at `p = b / (b - 1)`, `q = a - b`).
+  have linearWeightRecurrence (a b r s : ℚ) (hr : r = a - b + 2) (hs : s = b - 1) (hb : b ≠ 1)
+      (k : ℕ) : S (fun j => a * (j : ℚ) - b) (k + 3) =
+        r * S (fun j => a * (j : ℚ) - b) (k + 2) + s * S (fun j => a * (j : ℚ) - b) (k + 1) := by
     apply (show Function.Injective (Rat.castHom ℂ) from Rat.cast_injective)
-    simp only [S, map_sum, map_prod, map_natCast, map_mul, map_add, map_neg, map_ofNat, map_one]
-    have h := horadam_composition_sum_recurrence 0 1 3 (-1) (by norm_num) (by norm_num)
+    simp only [S, map_sum, map_prod, map_natCast, map_mul, map_add, map_sub]
+    have hb' : (b : ℂ) - 1 ≠ 0 := by exact_mod_cast sub_ne_zero.2 hb
+    have h := horadam_composition_sum_recurrence ((b / (b - 1) : ℚ) : ℂ) ((a - b : ℚ) : ℂ) r s
+      (by subst hr hs; push_cast; field_simp; ring) (by subst hs; push_cast; field_simp; norm_num)
       (k + 3) (by omega)
-    norm_num at h ⊢
-    exact h
-  have step₂ (k : ℕ) : S (fun j => 4 * (j : ℚ) - 2) (k + 3) =
-      4 * S (fun j => 4 * (j : ℚ) - 2) (k + 2) + 1 * S (fun j => 4 * (j : ℚ) - 2) (k + 1) := by
-    apply (show Function.Injective (Rat.castHom ℂ) from Rat.cast_injective)
-    simp only [S, map_sum, map_prod, map_natCast, map_mul, map_add, map_sub, map_ofNat, map_one]
-    have h := horadam_composition_sum_recurrence 2 2 4 1 (by norm_num) (by norm_num)
-      (k + 3) (by omega)
-    norm_num at h ⊢
-    exact h
-  have step₃ (k : ℕ) : S (fun j => 2 * (j : ℚ) - 2) (k + 3) =
-      2 * S (fun j => 2 * (j : ℚ) - 2) (k + 2) + 1 * S (fun j => 2 * (j : ℚ) - 2) (k + 1) := by
-    apply (show Function.Injective (Rat.castHom ℂ) from Rat.cast_injective)
-    simp only [S, map_sum, map_prod, map_natCast, map_mul, map_add, map_sub, map_ofNat, map_one]
-    have h := horadam_composition_sum_recurrence 2 0 2 1 (by norm_num) (by norm_num)
-      (k + 3) (by omega)
+    have hrq : (r : ℂ) - ((a - b : ℚ) : ℂ) = 2 := by subst hr; push_cast; ring
+    have hp : 2 * ((b / (b - 1) : ℚ) : ℂ) * s / 2 = b := by subst hs; push_cast; field_simp
+    have hq : ((a - b : ℚ) : ℂ) + b = a := by push_cast; ring
+    rw [hrq, hp, hq] at h
     norm_num at h ⊢
     exact h
   have scale (w : ℕ → ℚ) (m : ℕ) (hm : 1 ≤ m) :
@@ -152,19 +146,23 @@ public theorem fib_pell_composition_sums (n : ℕ) (hn : 1 ≤ n) :
     field_simp
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 1 := ⟨n - 1, by omega⟩
   have e₁ := identify (fun j => (j : ℚ)) 3 (-1) (fun i => (Nat.fib (2 * (i + 1)) : ℚ))
-    (by norm_num [Nat.fib_two]) (by norm_num [show Nat.fib 4 = 3 by decide]) step₁ (fun j => by
+    (by norm_num [Nat.fib_two]) (by norm_num [show Nat.fib 4 = 3 by decide]) (fun k => by
+      simpa using linearWeightRecurrence 1 0 3 (-1) (by norm_num) (by norm_num) (by norm_num) k)
+    (fun j => by
       simp only [show 2 * (j + 2 + 1) = 2 * (j + 1) + 4 by omega,
         show 2 * (j + 1 + 1) = 2 * (j + 1) + 2 by omega, neg_one_mul, ← sub_eq_add_neg]
       exact fibStrideTwo _) k
   have e₂ := identify (fun j => 4 * (j : ℚ) - 2) 4 1
     (fun i => 2 * (Nat.fib (3 * i + 2) : ℚ))
-    (by norm_num [Nat.fib_two]) (by norm_num [show Nat.fib 5 = 5 by decide]) step₂ (fun j => by
+    (by norm_num [Nat.fib_two]) (by norm_num [show Nat.fib 5 = 5 by decide])
+    (linearWeightRecurrence 4 2 4 1 (by norm_num) (by norm_num) (by norm_num)) (fun j => by
       simp only [show 3 * (j + 2) + 2 = (3 * j + 2) + 6 by omega,
         show 3 * (j + 1) + 2 = (3 * j + 2) + 3 by omega, one_mul]
       linear_combination 2 * fibStrideThree (3 * j + 2)) k
   have e₃ := identify (fun j => 2 * (j : ℚ) - 2) 2 1
     (fun i => 2 * (pellNumber i : ℚ))
-    (by norm_num [pellNumber_initial.1]) (by norm_num [pellNumber_initial.2]) step₃ (fun j => by
+    (by norm_num [pellNumber_initial.1]) (by norm_num [pellNumber_initial.2])
+    (linearWeightRecurrence 2 2 2 1 (by norm_num) (by norm_num) (by norm_num)) (fun j => by
       rw [pellNumber_succ_succ j, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, one_mul]
       ring) k
   have hscale₂ := scale (fun j => 2 * (j : ℚ) - 1) (k + 1) hn
