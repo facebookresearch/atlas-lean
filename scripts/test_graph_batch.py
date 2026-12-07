@@ -3665,6 +3665,100 @@ class Batches(unittest.TestCase):
         path.write_text("# The hold list.\n" + "".join(f"{article}\n" for article in articles))
         return str(path)
 
+    def withhold_list(self, *names: str) -> str:
+        """A --withhold file naming *names*, each with a comment, under a header and a blank line: its path."""
+        handle, name = tempfile.mkstemp(prefix=f"{self.root.name}-withhold-", suffix=".txt", dir=self.root.parent)
+        os.close(handle)
+        path = Path(name)
+        self.addCleanup(path.unlink, True)
+        path.write_text("# Withheld by request.\n\n" + "".join(f"{name}  # not titled yet\n" for name in names))
+        return str(path)
+
+    def test_a_declaration_withheld_by_request_gets_no_page(self) -> None:
+        # --withhold gives the declarations it names no page and no row, and the batch commit records them in
+        # trailers, from which verify reads them, taking no file; the description names them. A trailer taken away
+        # leaves verify a wiki that is not the sync's.
+        self.lean_only_merges()
+        body = self.root.parent / f"{self.root.name}-withheld.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("make", "--base", self.base, "--withhold",
+                           self.withhold_list("Ext.units_ne_zero", "Ext.fields_domain"), "--body", str(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Withheld by request, so with no page: Ext.fields_domain, Ext.units_ne_zero", result.stdout)
+        credited = self.credited()
+        self.assertTrue({"Ext.fields", "Ext.units"} <= credited, credited)
+        self.assertFalse({"Ext.fields_domain", "Ext.units_ne_zero"} & credited)
+        roadmap = self.root / "blueprint/roadmap/Algebra"
+        self.assertFalse((roadmap / "not-yet-classified/fields/fields-domain.md").exists())
+        self.assertFalse((roadmap / "rings/units-of-a-ring/units-ne-zero.md").exists())
+        message = self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith("\nGraph-sync-withheld: Ext.fields_domain\nGraph-sync-withheld: "
+                                         "Ext.units_ne_zero"), message)
+        self.assertIn("2 declarations are withheld by request and get no page: `Ext.fields_domain`, "
+                      "`Ext.units_ne_zero`.", body.read_text())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("The declarations withheld by request, so with no page: Ext.fields_domain, Ext.units_ne_zero",
+                      result.stdout)
+        self.assertIn(", giving 2 declarations no page by request, as its Graph-sync-withheld trailers say.",
+                      result.stdout)
+        self.git("commit", "-q", "--amend", "-m", message.rsplit("\n", 1)[0])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("the scoped check does not find the batch's wiki exactly the sync's, in step", result.stderr)
+
+    def test_a_withhold_list_names_only_declarations_the_batch_would_give_a_new_page(self) -> None:
+        # make refuses a name that is no declaration, one withheld for a planned page already, one the batch would
+        # give no new page anyway (it has one, or is not documented), and a name given twice.
+        held, _, _ = self.held_pages()
+        wanted = "WantedExt/Algebra/SylowWanted.lean"
+        self.merge(53, lambda: self.add_text(wanted, "theorem undocumented_one : True := trivial"), "Graph: none\n")
+        head = self.git("rev-parse", "HEAD")
+        twice = self.root.parent / f"{self.root.name}-twice.txt"
+        self.addCleanup(twice.unlink, True)
+        twice.write_text("Ext.ot_a\nExt.ot_a\n")
+        stale = ("names {}, which the batch would give no new page anyway: a page stands for it already, it is not "
+                 "documented, or no Lean the batch covers declares it; nothing is committed")
+        cases = [
+            ("no declaration", [self.withhold_list("Ext.nowhere")],
+             "cannot be applied: Ext.nowhere is no declaration where the batch is made; nothing is written"),
+            ("withheld for a planned page", [self.withhold_list("Ext.hd_a"), "--held", self.hold_list(held)],
+             "cannot be applied: Ext.hd_a is withheld for a planned page left for an editor already"),
+            ("a page already", [self.withhold_list("Ext.lagrange")], stale.format("Ext.lagrange")),
+            ("not documented", [self.withhold_list("Ext.undocumented_one")], stale.format("Ext.undocumented_one")),
+            ("twice", [str(twice)], f"the withhold list {twice}, line 2, names Ext.ot_a again, as line 1 does"),
+        ]
+        for name, extra, problem in cases:
+            with self.subTest(case=name):
+                try:
+                    result = self.tool("make", "--base", self.base, "--withhold", *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(problem, result.stderr)
+                    self.assertEqual(self.git("rev-parse", "HEAD"), head)
+                finally:
+                    self.git("reset", "-q", "--hard", head)
+                    self.git("clean", "-q", "-fd", "blueprint")
+
+    def test_a_refresh_keeps_the_declarations_withheld_by_request(self) -> None:
+        # The refresh of a batch that withholds a declaration by request carries no trailer: verify of the refreshed
+        # head reads them from the batch commit, as it reads the hold list.
+        self.lean_only_merges()
+        through = self.git("rev-parse", "HEAD")
+        result = self.tool("make", "--base", self.base, "--withhold", self.withhold_list("Ext.fields_domain"))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.assertNotIn("Graph-sync-withheld", self.git("log", "-1", "--format=%B", refreshed))
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("The declarations withheld by request, so with no page: Ext.fields_domain", result.stdout)
+        self.assertNotIn("Ext.fields_domain", {row["object"][0]["location"]["declaration"]
+                                               for row in map(json.loads, self.shown(refreshed, "blueprint/links/"
+                                                                                                "Algebra.jsonl")
+                                                              .decode().splitlines()) if row.get("object")})
+
     def test_a_held_page_is_left_for_an_editor_and_its_candidate_gets_no_page(self) -> None:
         sylow = "Algebra/groups/sylow-theorems"
         held, other, idle = self.held_pages()

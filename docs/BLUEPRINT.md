@@ -890,11 +890,26 @@ batch left read the hold list from these trailers alone, and `verify` refuses a
 batch whose trailers are not exactly the pages its link plan then holds. An id
 on the list that no such line names, or that names no planned page, changes
 nothing: with none held, the commit, its message and the description are as
-without `--held`. Every batch trailer, base, through, release or held, is read
+without `--held`. Every batch trailer, base, through, release, held or withheld, is read
 from the commit's trailer block, its last paragraph, as git reads it: a line
 that looks like a trailer anywhere else in the message is prose, and a block
 with a `Graph-sync-` key in any other spelling than `make`'s, which git reads
 in any case, holds no trailer.
+
+**Withheld declarations.** `make --withhold FILE` gives some declarations no
+page by request, when their page cannot be written well yet: one Lean
+declaration name a line, maybe followed by a `#` comment, with blank lines and
+`#` comments between. The scoped sync withholds each, as it withholds the
+candidates of a page left for an editor. `make` refuses a name that is no
+declaration on the commit the batch is made on, that the batch withholds for a
+planned page already, that the file names twice, or that the batch would give no
+new page anyway: one a page stands for, or that is not documented. The commit
+records each in a `Graph-sync-withheld:` trailer, in the order of the names, and
+the description names them; `verify`, of the batch or of a refresh of it, reads
+them from these trailers alone and takes no file, and a trailing merge copies
+them with the batch's other trailers. A batch made later with `--base` set to
+this one's base gives them their pages once nothing withholds them, as for the
+candidates of a page left for an editor.
 
 The held file lists the planned pages on the project's hold lists: every page
 id named in the hold sections of the descriptions of pull requests #10721,
