@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/898.lean` (the definition and statement of the inequality):
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
 -/
