@@ -6,7 +6,9 @@ A game $G$ with costs $c_i$ admits an exact potential if and only if $c_i = P + 
 
 If $\Phi$ is an exact potential, set $P = \Phi$ and $d_i = c_i - \Phi$, which is independent of $s_i$ by exactness. Conversely $P$ is an exact potential of $P + d$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Exact potential](../is-exact-potential.md)
 
