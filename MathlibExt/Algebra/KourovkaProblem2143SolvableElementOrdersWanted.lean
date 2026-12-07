@@ -16,7 +16,8 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Mathlib.GroupTheory.IsPerfect
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.Algebra.Group.Pi.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Card
@@ -52,7 +53,9 @@ def conjecture : Prop :=
 abbrev A5 : Type := alternatingGroup (Fin 5)
 
 /-- `A₅` has `60` elements. -/
-theorem card_A5 : Fintype.card A5 = 60 := by decide +kernel
+theorem card_A5 : Fintype.card A5 = 60 := by
+  rw [card_alternatingGroup, Fintype.card_fin]
+  decide
 
 /-- Every element of `A₅` satisfies `a ^ 30 = 1`. -/
 theorem pow30 : ∀ a : A5, a ^ 30 = 1 := by decide +kernel
@@ -66,21 +69,19 @@ theorem cnt10 : Fintype.card {a : A5 // a ^ 10 = 1} = 40 := by decide +kernel
 /-- `A₅` has `36` elements with `a ^ 6 = 1`. -/
 theorem cnt6 : Fintype.card {a : A5 // a ^ 6 = 1} = 36 := by decide +kernel
 
-/-- `A₅` is not solvable: it is simple and not commutative. -/
+/-- `A₅` is not solvable: it is perfect (`commutator_alternatingGroup_eq_top`) and nontrivial. -/
 theorem A5_not_solvable : ¬ Group.IsSolvable A5 := by
-  intro h
-  have hs : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
-  have hc := IsSimpleGroup.comm_iff_isSolvable.2 h
-  have : ∃ a b : A5, a * b ≠ b * a := by decide +kernel
-  obtain ⟨a, b, hab⟩ := this
-  exact hab (hc a b)
+  have : Nontrivial A5 := Fintype.one_lt_card_iff_nontrivial.1 (by rw [card_A5]; norm_num)
+  have : Group.IsPerfect A5 := ⟨commutator_alternatingGroup_eq_top (by simp)⟩
+  exact Group.IsPerfect.not_isSolvable A5
 
 open Classical in
 /-- Counting in a power of a group `A` of order `60` all of whose elements satisfy `a ^ 30 = 1`,
 with `45`, `40` and `36` elements satisfying `a ^ 15 = 1`, `a ^ 10 = 1` and `a ^ 6 = 1`: at
 least half of the `60 ^ 5` elements of `A ^ 5` have order exactly `30`. A tuple has order `30`
-unless all its coordinates satisfy `a ^ 15 = 1`, or all `a ^ 10 = 1`, or all `a ^ 6 = 1`, and the
-three exceptional sets have `45 ^ 5 + 40 ^ 5 + 36 ^ 5` elements, fewer than half of `60 ^ 5`. -/
+unless all its coordinates satisfy `a ^ 15 = 1`, or all `a ^ 10 = 1`, or all `a ^ 6 = 1`, and
+their union has at most `45 ^ 5 + 40 ^ 5 + 36 ^ 5` elements (the identity tuple lies in all three),
+fewer than half of `60 ^ 5`. -/
 theorem count_lemma {A : Type} [Group A] [Fintype A]
     (hcard : Fintype.card A = 60) (h30 : ∀ a : A, a ^ 30 = 1)
     (c15 : Fintype.card {a : A // a ^ 15 = 1} = 45)
