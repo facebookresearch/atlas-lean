@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.HallGroupSelfExtensionKourovka12Problem44Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.44 (P. Hall;
-J. C. Lennox). UnsolvedMath record UM-00700863 (`KOU-12.44`), dataset ulamai/UnsolvedMath v1.8.0.
+J. C. Lennox). UnsolvedMath record UM-00700863 (`KOU-12.44`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Extensions follow Göbel and Shelah's Definition 1.1 of a Hall group: every group `H` with a normal
 subgroup `N ≅ G` and `H ⧸ N ≅ G` is isomorphic to `G`. "Proper" adds nothing for nontrivial `G`

@@ -34,7 +34,8 @@ namespace MathlibExt.ModelTheory.PureSubgroupTheoryDecidableKourovka3Problem21Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.21 (A. I.
-Kokorin). UnsolvedMath record UM-00700175 (`KOU-3.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Kokorin). UnsolvedMath record UM-00700175 (`KOU-3.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Two-sorted sentences (elements, pure subgroups) are coded in prenex form, each quantifier tagged
 with its sort, with a CNF matrix over the atoms `t = 0`, `t ∈ X` and `X ⊆ Y`, where `t` is a term of
