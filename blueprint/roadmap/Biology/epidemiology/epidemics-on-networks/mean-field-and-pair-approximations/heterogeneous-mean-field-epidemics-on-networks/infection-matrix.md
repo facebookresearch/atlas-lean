@@ -1,3 +1,4 @@
 # Infection Matrix
 
-Derivative of the new-infection rates with respect to the infected compartments at `E₀`.
+The matrix with entries `F_kj = a β λ d_k d_j p_j / ((a λ + d_k m₀) ⟨k⟩)`, where
+`d_k = degree k` and `⟨k⟩` is `meanDegree`.
