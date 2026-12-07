@@ -1,0 +1,41 @@
+{
+  "scope": "Native first-page partial-total connecting coordinates and composition-triangle quotient/homology comparisons",
+  "Source": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeCompHomology.lean",
+      "sha256": "c7f43f087937097ea2ec058226d33aef713ea5c6a409ee74f7b0d8565152e008"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCategory/MappingConeCompShortComplex.lean",
+      "sha256": "9fc59bbed5cbc96318c8340db71bcf424843dcca5cf8324ef20b023e02b2c291"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageConnecting.lean",
+      "sha256": "031f787fde9c62f3862ac4398e9ebaaa62e8785a4ee770da70f7fc749ad41044"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/PartialTotalFirstPageConnectingTests.lean",
+      "sha256": "fac64fea2b097b8e6bf69306931859c80c327747f7d4db42caefa45c19d1a4f1"
+    }
+  ],
+  "actual_public_source_history": [
+    {
+      "PR": 8235,
+      "head": "0836ddf5b9709c6b7bcda4234e3b5c6aacea15a3",
+      "blob": "e048106c1977bd28c6f655a7b0fc0bedf1f230cc",
+      "sha256": "320e3897af3c5f346c9ff925eba43d98e08bdd4f0e3aeab8bcbb5265e630ae00",
+      "lines": 3699
+    },
+    {
+      "PR": 7629,
+      "head": "857342bc6db8eb718c6677b93b09ee7c38c1f249",
+      "blob": "526e238cd82928cc01b08a18f20f6abed4f35e78",
+      "sha256": "6f24cef7c0377aed03739cbf950138fb08a0c7ea30324a84d7082e4bef85ec07",
+      "lines": 3804
+    }
+  ],
+  "private_3118_source_sha256": "01787782e0f1503395e4c4eeb459301569e454c3a0214f2579055077af3711c5",
+  "history_preservation": "Whole legitimate public 3699/3804 source and exact public→3118 deltas are retained; remaining signed-row and component/E2 API names are preserved by the following native coordinate facade/generalization. No private variant is described as the public file or as compiled.",
+  "Native": "UNPERFORMED",
+  "actual_public_base": "8f0192d677028b79dd11a6ddbfb184fc5f3166d1"
+}
