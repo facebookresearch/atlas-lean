@@ -28,7 +28,7 @@ transformation reduces the general case to the partially additive one.
 - [Affine processes are Feller processes](affine-processes-are-feller.md)
 - [Partially additive affine process](partially-additive-affine-process.md)
 - [A criterion for partial additivity](criterion-for-partial-additivity.md)
-- [Partially additive affine processes are regular](partially-additive-affine-processes-are-regular.md)
+- [Partially additive affine processes are regular](partially-additive-affine-processes-are-regular.md): the special case to which the proof reduces the general case
 - [The transform of an affine process never vanishes](transform-of-an-affine-process-never-vanishes.md)
 
 ## Background
