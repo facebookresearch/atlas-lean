@@ -34,12 +34,14 @@ noncomputable def jointMGF (m : Measure (ℝ × ℝ)) (u v : ℝ) : ℝ :=
 noncomputable def mixedDerivativeAtZero (g : ℝ → ℝ → ℝ) (a b : ℕ) : ℝ :=
   iteratedDeriv a (fun u => iteratedDeriv b (g u) 0) 0
 
-/-- The contribution of mutations of age `i` to the stationary log-MGF,
-before multiplying by the Poisson mutation mean. -/
+/-- The age-`i` term M_m(u − i, v) − M_m(−i, 0), where M_m is the joint MGF of the mutation law m
+(the contribution of mutations of age i to the stationary log-MGF, before multiplying by the
+Poisson mutation mean). -/
 noncomputable def mutationMGFTerm (m : Measure (ℝ × ℝ)) (i : ℕ) (u v : ℝ) : ℝ :=
   jointMGF m (u - (i : ℝ)) v - jointMGF m (-(i : ℝ)) 0
 
-/-- The integrand of `mutationMGFTerm`, with fitness retention `exp(-i * x)`. -/
+/-- The function (x, z) ↦ exp(−i x)(exp(u x + v z) − 1) of a mutation effect, the integrand of
+the age-i term in equation A7 of Johnson and Barton (2005). -/
 noncomputable def mutationKernel (i : ℕ) (p : ℝ × ℝ) (u v : ℝ) : ℝ :=
   Real.exp (-(i : ℝ) * p.1) * (Real.exp (u * p.1 + v * p.2) - 1)
 
