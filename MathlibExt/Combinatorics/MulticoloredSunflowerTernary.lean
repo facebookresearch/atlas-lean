@@ -251,6 +251,11 @@ $x + y + z = 0$ for every $(x, y, z) \in S$ and with $|S| \ge 3^{(1 - \varepsilo
 multicolored sunflower: triples $(x_1, y_1, z_1), (x_2, y_2, z_2), (x_3, y_3, z_3) \in S$, not all
 three equal, with $x_1 + y_2 + z_3 = 0$.
 
+As of 7 December 2026, the Lean statement `multicoloredSunflowerConjecture_holds` is proved in this
+library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Alon, Shpilka and Umans (CCC 2012, Conjecture 6; read in the authors' copy) state: "There exists
 $\epsilon > 0$ so that for $n > n_0$, every collection
 $F \subseteq \mathbb{Z}_3^n \times \mathbb{Z}_3^n \times \mathbb{Z}_3^n$ of at least

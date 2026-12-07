@@ -375,6 +375,11 @@ and all real numbers $C > 0$ and $C' > C$, there are natural numbers $a$, $b$ an
 $a > \varepsilon n$, $b > \varepsilon n$, $a! \, b! \mid n! \, (a + b - n)!$ and
 $n + C \log n < a + b < n + C' \log n$.
 
+As of 7 December 2026, Erdős Problem 728 is solved in that form only: the Lean statement
+`conjecture_holds`, the disambiguated form stated above, is proved in this library (Lean 4, Mathlib
+commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`, `Classical.choice`,
+`Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 erdosproblems.com/728 poses: "Let $C>0$ and $\epsilon>0$ be sufficiently small. Are there infinitely
 many integers $a,b,n$ with $a\geq \epsilon n$ and $b\geq \epsilon n$ such that
 $a! b! \mid n!(a+b-n)!$ and $a+b>n+C\log n$?" It adds: "This problem is ambiguous, and there are a
