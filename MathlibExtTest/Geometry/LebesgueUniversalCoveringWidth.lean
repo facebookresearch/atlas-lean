@@ -37,3 +37,24 @@ example {Ω : Set Plane} (hne : Ω.Nonempty) (hconv : Convex ℝ Ω)
   refine ⟨⟨0, mem_ball_self (by norm_num)⟩, convex_ball _ _, ?_⟩
   rw [diam_ball_eq _ (by norm_num)]
   norm_num
+
+-- A point has width `0` in every direction.
+example (x u : Plane) : directionalWidth {x} u = 0 := by
+  simp [directionalWidth]
+
+-- Directions are not normalised: the unit segment `[0, e]` has width `2` in direction `2 • e`.
+example : directionalWidth (segment ℝ 0 (EuclideanSpace.single (0 : Fin 2) (1 : ℝ)))
+    ((2 : ℝ) • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) = 2 := by
+  set e : Plane := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+  have hf : (fun x : Plane => inner ℝ ((2 : ℝ) • e) x) =
+      ((innerₛₗ ℝ ((2 : ℝ) • e)).toAffineMap : Plane → ℝ) := by
+    funext x
+    simp [real_inner_smul_left]
+  have h0 : (innerₛₗ ℝ ((2 : ℝ) • e)).toAffineMap 0 = 0 := by simp
+  have h2 : (innerₛₗ ℝ ((2 : ℝ) • e)).toAffineMap e = 2 := by
+    simp [e]
+  have himg : (fun x : Plane => inner ℝ ((2 : ℝ) • e) x) '' segment ℝ 0 e = Icc 0 2 := by
+    rw [hf, image_segment, h0, h2, segment_eq_Icc (by norm_num)]
+  simp only [directionalWidth, himg, csSup_Icc (by norm_num : (0 : ℝ) ≤ 2),
+    csInf_Icc (by norm_num : (0 : ℝ) ≤ 2)]
+  norm_num
