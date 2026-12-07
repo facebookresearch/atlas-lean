@@ -9,7 +9,7 @@ with the nested pairs
 - **M1a (nearly neutral)**: $p_0$ with $0 < \omega_0 < 1$, $p_1 = 1 - p_0$ with $\omega_1 = 1$ (2 free parameters), against **M2a (positive selection)**, which adds a class $p_2$ with $\omega_2 > 1$ (4 free parameters);
 - **M7 (beta)**: $\omega \sim \mathrm{Beta}(p, q)$ on $(0, 1)$, discretized (2 parameters), against **M8 (beta & ω)**: a proportion $p_0$ from the beta and $p_1 = 1 - p_0$ with $\omega_s > 1$ (4 parameters).
 
-Positive selection on some sites is inferred when $2\Delta\ell = 2(\ell_1 - \ell_0)$ exceeds the $\chi^2_2$ critical value, $5.99$ at the $5\%$ level and $9.21$ at the $1\%$ level. The comparison of the one-ratio model M0 with M1a tests variation of $\omega$ among sites, not positive selection.
+Here $\ell_0$ and $\ell_1$ are the suprema of $\ell$ for the null and the alternative model, each taken separately over its $\omega$-distribution parameters, the branch lengths and $\kappa$ (and the codon frequencies when they are estimated), assuming $K \ge 1$ discretization classes and that, under M1a and under M7, some parameter value gives every observed site positive likelihood. Positive selection on some sites is inferred when $2\Delta\ell = 2(\ell_1 - \ell_0)$ exceeds the $\chi^2_2$ critical value, $5.99$ at the $5\%$ level and $9.21$ at the $1\%$ level. The comparison of the one-ratio model M0 with M1a tests variation of $\omega$ among sites, not positive selection.
 
 ## Expansion
 
