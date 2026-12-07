@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ErdosProblem753Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "20f7d510b765af48a16716cf0f7d418f4092ad6159a04651c18911e66a2f1d1c", "rationale": "Re-export the unchanged choice-number and Alon-bound definitions and the proved upper-bound theorem from MathlibExt; retain the remaining wanted declarations and their source context. Present the existing Erdős lower-bound refutation and cite Alon’s comparison precisely. Move the lower-bound claim and companion to the proved module, derive the exact refutation from Alon’s bound, and preserve the old import as a public re-export. Also: The presentation and citation change was in the draft starter; MathlibExt/Combinatorics/SimpleGraph/AlonComplementaryListColoringRefutation.lean now owns the refutation.", "upstream_sha256": "c4ce25c7bb4f08a0efae45f474dafbf7a51a4807f843063d164953cd6d84d237"}
+  ]
+}

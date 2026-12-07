@@ -22,10 +22,15 @@
 - [Fixation probability of the finite Wright–Fisher chain](measure-real-markov-chain-measure-exists.md)
 - [Loss probability of an allele in the finite Wright–Fisher chain](measure-real-markov-chain-measure-exists-2.md)
 
-- [Fixation probability with selection in the finite Wright–Fisher model](fixation-probability-with-selection-in-the-finite-chain.md)
+- [Fixation probabilities of the Wright–Fisher chain with diploid viability selection](fixation-probabilities-of-the-wright-fisher-chain-with-viability-selection.md)
 
 ## Gaussian approximation of multi-locus time series
 
 - [Gaussian-process approximation of multi-locus Wright–Fisher time series](gaussian-process-approximation-of-multi-locus-wright-fisher-time-series/README.md)
 - [Dirichlet approximation of Wright–Fisher stationary laws](dirichlet-approximation-of-wright-fisher-stationary-laws/README.md)
 - [Wright–Fisher kernels](wright-fisher-kernels/README.md)
+- [Effective size beyond the Wright–Fisher model](effective-size-beyond-the-wright-fisher-model/README.md)
+
+## Allele-frequency moments of independent neutral Wright–Fisher chains
+
+- [Neutral Wright–Fisher frequency moments](independent-drift-moments.md)

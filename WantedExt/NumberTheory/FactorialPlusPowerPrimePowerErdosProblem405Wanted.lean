@@ -43,15 +43,15 @@ def finitelyManyFactorialPowerSolutions : Prop :=
   {(a, k, p) : ℕ × ℕ × ℕ | p.Prime ∧ Odd p ∧ Nat.factorial (p - 1) + a ^ (p - 1) = p ^ k}.Finite
 
 /--
-Resolved true: Brindza and Erdős proved that there are only finitely many solutions, and Yu and Liu
-showed that the only ones are `2! + 1² = 3`, `2! + 5² = 3³` and `4! + 1⁴ = 5²`;
-erdosproblems.com/405 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#405, https://www.erdosproblems.com/405 (status PROVED (LEAN)); resolution: B. Brindza and P. Erdős,
-On some Diophantine problems involving powers and factorials, J. Austral. Math. Soc. Ser. A (1991),
-1-7; K. Yu and D. Liu, A complete resolution of a problem of Erdős and Graham, Rocky Mountain J.
-Math. (1996), 1235-1244, Brindza-Erdős, Theorem 2: all solutions in positive integers a, k and
-primes p > 2 are bounded by an effective absolute constant; Yu-Liu: the only ones are 2! + 1² = 3,
-2! + 5² = 3³, 4! + 1⁴ = 5².
+Resolved true: Brindza and Erdős proved that there are only finitely many solutions;
+erdosproblems.com/405 lists the problem as proved. The list of all solutions, `2! + 1² = 3`,
+`2! + 5² = 3³` and `4! + 1⁴ = 5²`, due to Yu and Liu (cited below), is not proved here. Source: T.
+F. Bloom, Erdős Problems, Problem #405, https://www.erdosproblems.com/405 (status PROVED (LEAN));
+resolution: B. Brindza and P. Erdős, On some Diophantine problems involving powers and factorials,
+J. Austral. Math. Soc. Ser. A 51 (1991), 1-7; K. Yu and D. Liu, A complete resolution of a problem
+of Erdős and Graham, Rocky Mountain J. Math. (1996), 1235-1244, Brindza-Erdős, Theorem 2: all
+solutions in positive integers a, k and primes p > 2 are bounded by an effective absolute constant;
+Yu-Liu: the only ones are 2! + 1² = 3, 2! + 5² = 3³, 4! + 1⁴ = 5².
 -/
 public theorem_wanted finitelyManyFactorialPowerSolutions_holds :
     finitelyManyFactorialPowerSolutions

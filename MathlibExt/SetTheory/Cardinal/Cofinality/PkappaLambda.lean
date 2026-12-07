@@ -35,6 +35,13 @@ namespace MetaMathlibExt
 def powersetCardLT.{u} (κ lam : Cardinal.{u}) : Set (Set (Set.Iio lam.ord)) :=
   {x | #x < Cardinal.lift.{u+1} κ}
 
+/-- **Membership in $P_\kappa(\lambda)$.** A subset of the ordinals below $\lambda$ belongs to
+$P_\kappa(\lambda)$ exactly when its cardinality is strictly less than $\kappa$. The bound is
+lifted to the universe of the ordinal segment. -/
+theorem mem_powersetCardLT.{u} {κ lam : Cardinal.{u}} {x : Set (Set.Iio lam.ord)} :
+    x ∈ powersetCardLT κ lam ↔ #x < Cardinal.lift.{u + 1} κ :=
+  Iff.rfl
+
 -- Logic 56: Club in P_κ(λ)
 
 /-- C ⊆ P_κ(λ) is club iff

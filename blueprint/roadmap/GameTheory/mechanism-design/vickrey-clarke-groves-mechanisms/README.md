@@ -37,6 +37,7 @@ Agents with quasi-linear utilities report valuations over a set of alternatives.
 - [Winner of a second-price auction with least-index tie-break](vickrey-winner.md)
 - [Price in a second-price auction](vickrey-price.md)
 - [Utility in a second-price auction](vickrey-utility.md)
+- [Vickrey Winner max](vickrey-winner-max.md)
 - [Truthful bidding is weakly dominant in a second-price auction](vickrey-truthful-dominant.md)
 - [Truthful bidding in a second-price auction is individually rational](vickrey-ir.md)
 

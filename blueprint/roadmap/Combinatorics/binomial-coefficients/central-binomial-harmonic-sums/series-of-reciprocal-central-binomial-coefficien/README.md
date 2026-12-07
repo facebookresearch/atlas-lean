@@ -25,6 +25,7 @@
 - [Reversed coefficients of Zurita's polynomial $T_{n-2}$](zurita-tcoeff-rev.md)
 - [Coefficients of Zurita's polynomial $T_{n-2}$](zurita-tcoeff.md)
 - [Zurita's coefficients $m_k$](zurita-mcoeff.md)
+- [Zurita's coefficient recurrence without denominators](zurita-mcoeff-recurrence.md)
 - [Zurita's constant $d_n$](zurita-d.md)
 - [Coefficients of Zurita's polynomial $N_{n-2}$](zurita-ncoeff.md)
 - [Values from Zurita's Tables 1-4](zurita-table-values.md)

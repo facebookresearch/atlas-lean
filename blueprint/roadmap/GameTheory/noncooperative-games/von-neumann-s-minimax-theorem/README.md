@@ -13,6 +13,26 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 - [Optimal strategies of a zero-sum matrix game form a Nash equilibrium](optimal-strategies-of-a-zero-sum-matrix-game-for/README.md)
 - [Pure best responses in finite zero-sum matrix games](pure-best-responses-in-finite-zero-sum-matrix-ga/README.md)
 
+## Zermelo determinacy of finite two-person win-lose games
+
+- [Alternating win-lose tree](is-alternating-win-lose.md)
+
+## The value of a zero-sum matrix game as a linear program
+
+- [Matrix Game Value](matrix-game-value.md)
+- [Split Objective](split-objective.md)
+- [Split Lift](split-lift.md)
+- [Row LPMatrix](row-lpmatrix.md)
+- [Is Row LPFeasible](is-row-lpfeasible.md)
+- [Is Row LPOptimal](is-row-lpoptimal.md)
+- [Is Col LPFeasible](is-col-lpfeasible.md)
+- [Is Col LPOptimal](is-col-lpoptimal.md)
+- [Rock Paper Scissors](rock-paper-scissors.md)
+
+## Subgame-perfect equilibria of perfect-information games with chance nodes
+
+- [Existence of a pure subgame-perfect equilibrium with chance nodes](exists-is-subgame-perfect.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.

@@ -23,7 +23,9 @@ open scoped Topology
 
 namespace ProbabilityTheory
 
-private theorem survival_eq_one_sub_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
+/-- **Strict survival probability.** For a probability measure `μ` on `ℝ` and every real
+threshold `t`, the mass of $(t,\infty)$ as a real number is $1-F_\mu(t)$. -/
+public theorem survival_eq_one_sub_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (t : ℝ) :
     μ.real (Ioi t) = 1 - cdf μ t := by
   rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, cdf_eq_real]
 
@@ -32,9 +34,9 @@ private theorem cdf_eq_zero_of_lt_zero (μ : Measure ℝ) [IsProbabilityMeasure 
   rw [cdf_eq_real, measureReal_eq_zero_iff]
   exact measure_mono_null (fun _ hy => hy.trans_lt hx) hμ
 
-/-- An additive monotone function on the nonnegative half-line is determined by its value at 1.
-The floor of `n * x` bounds the value at `n * x` between two consecutive integer values. -/
-private theorem eq_mul_of_monotoneOn_of_add (f : ℝ → ℝ) (h0 : f 0 = 0)
+-- An additive monotone function on the nonnegative half-line is determined by its value at 1.
+-- The floor of `n * x` bounds the value at `n * x` between two consecutive integer values.
+public theorem eq_mul_of_monotoneOn_of_add (f : ℝ → ℝ) (h0 : f 0 = 0)
     (hmono : MonotoneOn f (Ici 0))
     (hadd : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → f (x + y) = f x + f y)
     {x : ℝ} (hx : 0 ≤ x) : f x = f 1 * x := by

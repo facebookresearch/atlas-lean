@@ -12,14 +12,6 @@ $$M = \frac{N\mu_0^2}{kT}\, B + O(B^3) \qquad (B \to 0),$$
 
 so the weak-field susceptibility is proportional to $1/T$ (Curie's law). For an electron spin with $g$-factor $g$, $\mu_0 = g\,\mu_B/2$ with $\mu_B = q_e\hbar/(2m)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The two probabilities are $e^{\pm x}/(e^{x} + e^{-x})$ with $x = \mu_0 B/(kT)$, so $\langle\mu\rangle = \mu_0(e^{x} - e^{-x})/(e^{x} + e^{-x})$. The Taylor series of $\tanh$ is odd with linear coefficient $1$. These are the probabilities of a two-state canonical ensemble with energies $\mp\mu_0 B$. For general angular momentum $j$ the weak-field limit becomes $M = N g^2 \frac{j(j+1)}{3}\frac{\mu_B^2 B}{kT}$ (source Eq. (35.24)), and the law at every field strength is given by the Brillouin function.

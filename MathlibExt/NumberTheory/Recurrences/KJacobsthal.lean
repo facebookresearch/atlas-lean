@@ -35,6 +35,12 @@ def kJacobsthalParams (k : ℕ) : LucasSequenceParams where
   q := -2
   q_ne_zero := by decide
 
+/-- **Coefficients of the k-Jacobsthal recurrence.** For natural $k$, the Lucas parameters of
+both k-Jacobsthal sequences are $P=k$ and $Q=-2$. -/
+theorem kJacobsthalParams_p_q (k : ℕ) :
+    (kJacobsthalParams k).p = k ∧ (kJacobsthalParams k).q = -2 :=
+  ⟨rfl, rfl⟩
+
 /-- **The second k-Jacobsthal number.** For every natural number $k$, the $k$-Jacobsthal number
 $J_{k,2} = U_2(k, -2)$ equals $k$.
 

@@ -166,6 +166,46 @@ theorem T5_mills_zero_eq :
   have hinv : ((1 : ℝ) / 2)⁻¹ = (2 : ℝ) := by norm_num
   rw [div_eq_mul_inv, hinv, mul_comm]
 
+/-- The standard normal cdf is positive: `0 < Φ(c)`. -/
+private theorem cdf_pos (c : ℝ) : 0 < cdf (gaussianReal 0 1) c := by
+  have hlam : 0 < inverseMillsRatio c := inverseMillsRatio_pos c
+  unfold inverseMillsRatio at hlam
+  exact (div_pos_iff_of_pos_left (gaussianPDFReal_pos 0 1 c one_ne_zero)).mp hlam
+
+/-- T6: below the threshold `0`, the selection error has mean `-2 φ(0)`. -/
+theorem T6_unselected_mean_zero {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {u : Ω → ℝ}
+    (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
+    ∫ ω, u ω ∂μ[|{ω | u ω < -0}] = -(2 * gaussianPDFReal 0 1 0) := by
+  rw [integral_cond_selectionError_lt_eq hu hu_meas, T5_cdf_zero_eq_half]
+  ring
+
+/-- T6: the means of the selection error on the selected and unselected events, weighted by
+their probabilities `Φ(c)` and `1 - Φ(c)`, add up to `𝔼[u] = 0`. -/
+theorem T6_truncated_means_average_zero {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {u : Ω → ℝ} (c : ℝ)
+    (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
+    cdf (gaussianReal 0 1) c * ∫ ω, u ω ∂μ[|{ω | -c ≤ u ω}] +
+      (1 - cdf (gaussianReal 0 1) c) * ∫ ω, u ω ∂μ[|{ω | u ω < -c}] = 0 := by
+  rw [integral_cond_selectionError_eq hu hu_meas, integral_cond_selectionError_lt_eq hu hu_meas]
+  have h0 : cdf (gaussianReal 0 1) c ≠ 0 := (cdf_pos c).ne'
+  have h1 : 1 - cdf (gaussianReal 0 1) c ≠ 0 := by
+    rw [← cdf_gaussianReal_neg]
+    exact (cdf_pos (-c)).ne'
+  unfold inverseMillsRatio
+  field_simp
+  ring
+
+/-- T7: on positive arguments the inverse Mills ratio stays below its value `2 φ(0)` at zero. -/
+theorem T7_mills_lt_mills_zero {c : ℝ} (hc : 0 < c) :
+    inverseMillsRatio c < 2 * gaussianPDFReal 0 1 0 := by
+  rw [← T5_mills_zero_eq]
+  exact strictAnti_inverseMillsRatio hc
+
+/-- T7: the inverse Mills ratio is injective. -/
+theorem T7_mills_injective : Function.Injective inverseMillsRatio :=
+  strictAnti_inverseMillsRatio.injective
+
 end MathlibExtTest.Probability.Causality.MissingData.GaussianSelection
 
 end

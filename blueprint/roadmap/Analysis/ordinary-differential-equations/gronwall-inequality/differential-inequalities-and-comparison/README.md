@@ -5,3 +5,4 @@
 - [Two-sided decay estimate for a linear differential inequality](abs-le-of-decay.md)
 - [One-sided drift estimate](le-of-drift.md)
 - [Two-sided drift estimate](abs-le-of-drift.md)
+- [Nonvanishing from a divergent reciprocal integral](ne-zero-of-lintegral-one-div-eq-top.md)

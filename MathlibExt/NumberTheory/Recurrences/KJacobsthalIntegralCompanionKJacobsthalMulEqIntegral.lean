@@ -15,6 +15,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -27,9 +29,30 @@ We prove the integral representation of the companion `k`-Jacobsthal numbers at 
 `companionKJacobsthal_mul_eq_integral`, and Theorem 9, `two_mul_companionKJacobsthal`, which the
 integral proof uses.
 
-Statements from Weerayuth Nilsrakoo and Achariya Nilsrakoo, "An Integral Representation of
-k-Jacobsthal and k-Jacobsthal-Lucas Numbers", *INTEGERS* 25 (2025), Article A74
-(<https://math.colgate.edu/~integers/z74/z74.pdf>).
+For natural numbers $k$, $\ell$ and $n$, the integral for $J_{k,\ell n}$ is the specialization
+with companion initial values $(0,1)$, and the integral for $j_{k,\ell n}$ uses $(2,k)$.
+Both formulas also cover $k=0$, which the paper excludes. The exponent $n-1$ is an integer;
+at $n=0$ the integral for $J_{k,\ell n}$ has a vanishing prefactor.
+
+For natural numbers $k$ and $n$, taking $\ell=2$ gives integrals for $j_{k,2n}$ and
+$j_{k,2n+1}$, using $(2,k)$ and $(k,k^2+4)$ respectively. Both formulas also cover $k=0$.
+
+For natural numbers $k$ and $n$, the formulas for $J_{k,2n}$ and $J_{k,2n+1}$ likewise
+follow by taking $\ell=2$, with the odd index using companion initial values $(1,k)$.
+This covers $k=0$ as well as the positive values in the source.
+
+## References
+
+* Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15: Theorem 1, p. 3;
+  Lemma 2 (the Lucas addition formula); Theorem 2, pp. 4–5; Theorem 3, p. 5, equation (9);
+  Theorem 6 (i)–(ii), p. 8;
+  Section 4 (the $(0,1)$ and $(2,k)$ specializations), p. 9; Theorem 9, p. 10; and
+  Theorem 12, p. 12.
+  https://math.colgate.edu/~integers/z74/z74.pdf
+* S. Uygun, *On the k-Jacobsthal Lucas Numbers of Arithmetic Indexes*, International Journal
+  of Contemporary Mathematical Sciences 11 (2016), no. 4, pp. 173–183, cited by Nilsrakoo and
+  Nilsrakoo for Lemma 2(i), the addition formula used for $J_{k,m+1}$.
 
 The Lean proof adapts two existing ones. `integral_kernel` follows
 `jacobsthal_mul_add_eq_integral.integral_kernel` in
@@ -37,6 +60,8 @@ The Lean proof adapts two existing ones. `integral_kernel` follows
 `δ` (its single exceptional point and the local derivative proof of the successor case). The
 characteristic roots `α` and `β` and the Binet formulas in the main proof follow the setup of
 `tendsto_lucasU_kJacobsthal_ratio` in `MathlibExt/NumberTheory/Recurrences/KJacobsthal.lean`.
+The odd-indexed specialization uses `two_mul_lucasV_add` with second index $1$ from
+`LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime.lean`.
 -/
 
 namespace MetaMathlibExt
@@ -179,5 +204,180 @@ public theorem companionKJacobsthal_mul_eq_integral (k ℓ n : ℕ) (a b : ℤ) 
   simp only [pow_add, pow_mul, mul_pow, pow_one]
   field_simp
   ring
+
+/-- **Integral representation of k-Jacobsthal numbers at multiples.** Let $k$, $\ell$ and $n$ be
+natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
+$k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
+$$J_{k,\ell n} = \frac{n J_{k,\ell}}{2^n} \int_{-1}^{1}
+(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 1 (`integers-2025-A74-thm-1`). -/
+public theorem lucasU_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
+    (lucasU (kJacobsthalParams k) (ℓ * n) : ℝ) =
+      n * J[k, ℓ] / 2 ^ n *
+        ∫ x in (-1 : ℝ)..1, (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1) := by
+  have h := companionKJacobsthal_mul_eq_integral k ℓ n 0 1
+  rw [companionKJacobsthal_zero_one] at h
+  simp only [Int.cast_zero, Int.cast_one, zero_mul, zero_add, sub_zero, mul_one, add_zero] at h
+  rw [h, intervalIntegral.integral_const_mul, pow_succ]
+  simp only [div_eq_mul_inv, mul_inv_rev]
+  ring
+
+/-- **Integral representation of k-Jacobsthal–Lucas numbers at multiples.** Let $k$, $\ell$ and
+$n$ be natural numbers, let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the
+$k$-Jacobsthal and $k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$. Then
+$$j_{k,\ell n} = \frac{1}{2^n} \int_{-1}^{1} (j_{k,\ell} + (n+1) \Delta_k J_{k,\ell} x)
+(j_{k,\ell} + \Delta_k J_{k,\ell} x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 3 (`integers-2025-A74-thm-3`). -/
+public theorem lucasV_kJacobsthal_mul_eq_integral (k ℓ n : ℕ) :
+    (lucasV (kJacobsthalParams k) (ℓ * n) : ℝ) =
+      1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
+        (jL[k, ℓ] + (n + 1) * Δ[k] * J[k, ℓ] * x) * (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)
+    := by
+  have hV : companionKJacobsthal k 2 k (ℓ * n) = lucasV (kJacobsthalParams k) (ℓ * n) := by
+    apply mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0)
+    simpa only [sub_self, zero_mul, add_zero] using two_mul_companionKJacobsthal k 2 k (ℓ * n)
+  have h := companionKJacobsthal_mul_eq_integral k ℓ n 2 k
+  rw [hV] at h
+  push_cast at h
+  simp only [sub_self, zero_mul, add_zero] at h
+  calc
+    _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          2 * ((jL[k, ℓ] + (n + 1) * Δ[k] * J[k, ℓ] * x) *
+            (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)) := by
+      rw [h]
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro x _
+      ring
+    _ = _ := by
+      rw [intervalIntegral.integral_const_mul, pow_succ]
+      field_simp
+
+/-- **Integral representation of even- and odd-indexed k-Jacobsthal–Lucas numbers.** Let $k$ and
+$n$ be natural numbers, let $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal–Lucas numbers and let
+$\Delta_k = \sqrt{k^2 + 8}$. Then
+$$j_{k,2n} = \frac{1}{2^n} \int_{-1}^{1} (k^2 + 4 + k(n+1) \Delta_k x)
+(k^2 + 4 + k \Delta_k x)^{n-1} \, dx$$
+and
+$$j_{k,2n+1} = \frac{k}{2^{n+1}} \int_{-1}^{1} (n(k^2 + 8) + k^2 + 4 + k(n+1) \Delta_k x)
+(k^2 + 4 + k \Delta_k x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 6 (`integers-2025-A74-thm-6`). -/
+public theorem lucasV_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
+    (lucasV (kJacobsthalParams k) (2 * n) : ℝ) =
+        1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
+          ((k : ℝ) ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
+            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) ∧
+      (lucasV (kJacobsthalParams k) (2 * n + 1) : ℝ) =
+        k / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          (n * ((k : ℝ) ^ 2 + 8) + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
+            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) := by
+  have hJ : J[k, 2] = k := by exact_mod_cast lucasU_kJacobsthalParams_two k
+  have hV : jL[k, 2] = (k : ℝ) ^ 2 + 4 := by exact_mod_cast lucasV_kJacobsthalParams_two k
+  have hShift (m : ℕ) :
+      2 * jL[k, m + 1] = k * jL[k, m] + ((k : ℝ) ^ 2 + 8) * J[k, m] := by
+    obtain ⟨hp, hq⟩ := kJacobsthalParams_p_q k
+    have h := two_mul_lucasV_add (kJacobsthalParams k) m 1
+    rw [lucasV_one, lucasU_one, hp, hq, mul_one] at h
+    have h' : 2 * jL[k, m + 1] = jL[k, m] * k + ((k : ℝ) ^ 2 - 4 * (-2)) * J[k, m] := by
+      exact_mod_cast h
+    linear_combination h'
+  have hComp (a b : ℤ) (m : ℕ) :
+      2 * (companionKJacobsthal k a b m : ℝ) =
+        a * jL[k, m] + (2 * (b : ℝ) - a * k) * J[k, m] := by
+    exact_mod_cast two_mul_companionKJacobsthal k a b m
+  have hEven (m : ℕ) : (companionKJacobsthal k 2 k m : ℝ) = jL[k, m] := by
+    have h := hComp 2 k m
+    push_cast at h
+    linear_combination h / 2
+  have hOdd (m : ℕ) :
+      (companionKJacobsthal k k ((k : ℤ) ^ 2 + 4) m : ℝ) = jL[k, m + 1] := by
+    have h := hComp k ((k : ℤ) ^ 2 + 4) m
+    push_cast at h
+    linear_combination (h - hShift m) / 2
+  constructor
+  · calc
+      _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          2 * (((k : ℝ) ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
+            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)) := by
+        rw [← hEven, companionKJacobsthal_mul_eq_integral, hJ, hV]
+        push_cast
+        congr 1
+        apply intervalIntegral.integral_congr
+        intro x _
+        rw [mul_comm Δ[k] (k : ℝ)]
+        ring
+      _ = _ := by
+        rw [intervalIntegral.integral_const_mul, pow_succ]
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        ring
+  · calc
+      _ = 1 / (2 : ℝ) ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          k * ((n * ((k : ℝ) ^ 2 + 8) + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
+            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1)) := by
+        rw [← hOdd, companionKJacobsthal_mul_eq_integral, hJ, hV]
+        push_cast
+        congr 1
+        apply intervalIntegral.integral_congr
+        intro x _
+        rw [mul_comm Δ[k] (k : ℝ)]
+        ring
+      _ = _ := by rw [intervalIntegral.integral_const_mul]; ring
+
+open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted in
+private theorem companionKJacobsthal_one_k_eq_succ (k m : ℕ) :
+    companionKJacobsthal k 1 k m = lucasU (kJacobsthalParams k) (m + 1) := by
+  apply mul_left_cancel₀ (a := (2 : ℤ)) (by decide)
+  rw [two_mul_companionKJacobsthal, two_mul_lucasU_add, lucasV_one, lucasU_one,
+    (kJacobsthalParams_p_q k).1]
+  ring
+
+/-- **Integral representation of even- and odd-indexed k-Jacobsthal numbers.** Let $k$ and $n$
+be natural numbers, let $J_{k,n} = U_n(k, -2)$ be the $k$-Jacobsthal numbers and let
+$\Delta_k = \sqrt{k^2 + 8}$. Then
+$$J_{k,2n} = \frac{kn}{2^n} \int_{-1}^{1} (k^2 + 4 + k \Delta_k x)^{n-1} \, dx$$
+and
+$$J_{k,2n+1} = \frac{1}{2^{n+1}} \int_{-1}^{1} (nk^2 + k^2 + 4 + k(n+1) \Delta_k x)
+(k^2 + 4 + k \Delta_k x)^{n-1} \, dx.$$
+Here $n - 1$ is an integer exponent, so for $n = 0$ the power is a reciprocal.
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Theorem 2 (`integers-2025-A74-thm-2`). -/
+public theorem lucasU_kJacobsthal_even_odd_eq_integral (k n : ℕ) :
+    (lucasU (kJacobsthalParams k) (2 * n) : ℝ) =
+        k * n / 2 ^ n * ∫ x in (-1 : ℝ)..1, ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) ∧
+      (lucasU (kJacobsthalParams k) (2 * n + 1) : ℝ) =
+        1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
+          (n * (k : ℝ) ^ 2 + k ^ 2 + 4 + k * (n + 1) * Δ[k] * x) *
+            ((k : ℝ) ^ 2 + 4 + k * Δ[k] * x) ^ ((n : ℤ) - 1) := by
+  constructor
+  · rw [lucasU_kJacobsthal_mul_eq_integral, lucasU_kJacobsthalParams_two,
+      lucasV_kJacobsthalParams_two]
+    push_cast
+    congr 1
+    · ring
+    · apply intervalIntegral.integral_congr
+      intro x _
+      rw [mul_comm Δ[k] (k : ℝ)]
+  · rw [← companionKJacobsthal_one_k_eq_succ, companionKJacobsthal_mul_eq_integral,
+      lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two]
+    push_cast
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro x _
+    rw [mul_comm Δ[k] (k : ℝ)]
+    ring
 
 end MetaMathlibExt

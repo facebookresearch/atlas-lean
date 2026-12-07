@@ -4,4 +4,4 @@ For every integer $c$ and natural number $m$, the constant sequence $w_n = c$ ha
 
 ## Sources
 
-- L. Somer and M. Křížek, Generalization of a theorem of Vélez on uniform distribution in second-order linear recurrences, Integers 25 (2025), Article A1, Section 1.
+- L. Somer and M. Křížek, Generalization of a theorem of Vélez on uniform distribution in second-order linear recurrences, Integers 25 (2025), Article A1, Section 1, for the definition of $\lambda_w(m)$ only (the value for constant sequences is not stated there).

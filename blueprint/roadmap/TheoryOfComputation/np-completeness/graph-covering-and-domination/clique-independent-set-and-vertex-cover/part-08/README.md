@@ -21,4 +21,6 @@
 - [Well-formed instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](well-formed-3.md)
 - [Feasible instances of VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3](vertex-cover-planar-max-degree-three-fea.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](vertex-cover-planar-max-degree-three-dec.md)
+- [VERTEX COVER on planar graphs of maximum degree 3 belongs to NP](vertex-cover-planar-max-degree-three-mem.md)
+- [VERTEX COVER reduces to VERTEX COVER on planar graphs of maximum degree 3](vertex-cover-dec-poly-many-one-red-verte.md)
 - [VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 is NP-complete](vertex-cover-planar-max-degree-three-np.md)

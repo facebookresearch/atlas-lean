@@ -8,6 +8,7 @@ Places, adeles and ideles, ray class groups, Artin map, Hilbert class fields, Ne
 - [Places and completions of the rationals](places-and-completions-of-the-rationals/README.md)
 - [Places of a number field](places-of-a-number-field/README.md)
 - [Ray class groups](ray-class-groups/README.md)
+- [Ring class fields](ring-class-fields/README.md)
 - [The Haar character of ideles with trivial finite part](the-haar-character-of-ideles-with-trivial-finite/README.md)
 - [Artin map](artin-map/README.md)
 - [Bicontinuous ring automorphisms of the adele ring](bicontinuous-ring-automorphisms-of-the-adele-rin/README.md)

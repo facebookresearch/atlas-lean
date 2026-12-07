@@ -60,3 +60,34 @@ example : centralTrinomial 1 0 4 ^ 2 ≡ 1 [ZMOD 5] :=
 
 example : centralTrinomial 1 1 4 ^ 2 ≡ 1 [ZMOD 5] :=
   centralTrinomial_prime_minus_one_sq 1 1 5 (by decide) (by decide)
+
+/-- Count walks from a given height to zero using flat, up and legal down steps. -/
+private def walksToZero : ℕ → ℕ → ℕ
+  | 0, h => if h = 0 then 1 else 0
+  | n + 1, h => walksToZero n h + walksToZero n (h + 1) +
+      (if h = 0 then 0 else walksToZero n (h - 1))
+
+-- Compare the independent path enumeration to the library's Laurent-coefficient values.
+example : (List.range 5).map (fun n => (walksToZero n 0 : ℤ)) =
+    (List.range 5).map (generalizedMotzkin 1 1) := by
+  rw [generalizedMotzkin_one_one_values]
+  decide
+
+-- Prime two is the boundary case. Three, five and seven exercise each class modulo three.
+example : ¬ Int.ModEq 2 (generalizedMotzkin 1 1 0) 0 := by
+  intro h
+  exact (by decide : ¬ Nat.ModEq 3 2 1)
+    ((prime_dvd_motzkin_prime_minus_two_iff 2 (by decide)).mp h)
+
+example : ¬ Int.ModEq 3 (generalizedMotzkin 1 1 1) 0 := by
+  intro h
+  exact (by decide : ¬ Nat.ModEq 3 3 1)
+    ((prime_dvd_motzkin_prime_minus_two_iff 3 (by decide)).mp h)
+
+example : ¬ Int.ModEq 5 (generalizedMotzkin 1 1 3) 0 := by
+  intro h
+  exact (by decide : ¬ Nat.ModEq 3 5 1)
+    ((prime_dvd_motzkin_prime_minus_two_iff 5 (by decide)).mp h)
+
+example : Int.ModEq 7 (generalizedMotzkin 1 1 5) 0 :=
+  (prime_dvd_motzkin_prime_minus_two_iff 7 (by decide)).mpr (by decide)

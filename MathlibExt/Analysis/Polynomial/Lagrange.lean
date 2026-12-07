@@ -47,6 +47,16 @@ Lagrange basis polynomial for these nodes. -/
 noncomputable def evalInterpolant (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin n, f (x k) * Lagrange.evalBasis x k t
 
+/-- **Evaluation of the Lagrange interpolation polynomial.** At any real `t`, evaluating
+Mathlib's interpolating polynomial with data `f (x k)` agrees with `evalInterpolant x f t`.
+The identity of the two formulas does not require the nodes to be distinct. -/
+theorem eval_interpolate_univ_eq_evalInterpolant (f : ℝ → ℝ) (t : ℝ) :
+    (Lagrange.interpolate Finset.univ x (fun k => f (x k))).eval t =
+      Lagrange.evalInterpolant x f t := by
+  classical
+  simp only [Lagrange.interpolate_apply, evalInterpolant, evalBasis,
+    Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C]
+
 /-- **For pairwise distinct nodes, Lagrange basis polynomials equal one at their own node.** If the
 real nodes $x_0, \dots, x_{n-1}$ are pairwise distinct, then $\ell_k(x_k) = 1$ for every $k < n$,
 where $\ell_k$ is the $k$-th evaluated Lagrange basis polynomial for these nodes. -/

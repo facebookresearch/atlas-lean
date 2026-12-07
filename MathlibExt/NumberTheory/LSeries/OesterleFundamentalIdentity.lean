@@ -416,7 +416,7 @@ lemma oesterleIntegrand_lSeries_eq (hd : 0 < d)
         ((s - 1) ^ 3)⁻¹ := by ring
     _ = (d : ℂ)⁻¹ * F₁ s := by rw [← hFs]; field_simp
 
-/-- **Oesterlé's (3.1.1).** Under (C3), for `σ > 3/2` the integral
+/-- **Oesterlé's (3.1.1).** For `d > 0`, under (C3), for `σ > 3/2` the integral
 `∫_{(σ)} d^{s-1} γ(s) Ψ(s) G(s) (s-1)^{-3} ds/(2πi)` vanishes. -/
 theorem oesterleIntegral_lSeries_eq_zero (hd : 0 < d)
     (hFeq : ∀ s : ℂ, 3 / 2 < s.re →
@@ -453,9 +453,9 @@ lemma continuous_eulerFactor_line
   refine Continuous.div (by fun_prop) (by fun_prop) (fun t => ?_)
   exact (eulerFactor_estimate hC2 hp (by simpa using hσ)).1
 
-/-- **Absolute convergence of `J(U)`**, following Oesterlé: under (C2) and (C4), for
-`σ > 3/2` and every real `U`, `G(U, ·)` and `d^{s-1}` are bounded on `Re s = σ` and
-`γΨ(s)(s-1)^{-3}` is integrable there. -/
+/-- **Absolute convergence of `J(U)`**, following Oesterlé: for `d > 0` and `M > 0`, under (C2)
+and (C4), for `σ > 3/2` and every real `U`, the integrand `d^{s-1} γ(s) Ψ(s) G(U, s) (s-1)^{-3}`
+of `J(U)` is integrable on `Re s = σ`. -/
 theorem integrable_oesterleIntegrand_partialEuler (hd : 0 < d) (hM : 0 < M)
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (hC4 : ∃ (V : Set ℂ) (Ψ' : ℂ → ℂ), IsOpen V ∧ {s | 1 ≤ s.re} ⊆ V ∧ DifferentiableOn ℂ Ψ' V ∧
