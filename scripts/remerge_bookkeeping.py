@@ -22,10 +22,11 @@ these files, each by its own rule, and refuses every other conflict:
   the checker's own --retire. No row is ever dropped. A row both sides changed that the rule leaves to a person, a
   synced row the merged file no longer matches, a row several merge bases disagree on that the sides hold differently,
   or a conflict in the shared metadata (such as the upstream pin), is refused;
-- blueprint/links/*.jsonl: merged row by row, keyed by the row's article id, as a three-way merge: a row one side
-  removed and the other left alone goes, and every other row is kept as the side that changed it wrote it, in main's
-  order, a row the head adds going where the sync puts a new row, after the row whose page's path comes last before its
-  own. A row both sides changed differently, or one side changed and the other removed, is refused;
+- the links files of both layouts (scripts/graph_files.py), each merged row by row, keyed by the row's article id, as a
+  three-way merge: a row one side removed and the other left alone goes, and every other row is kept as the side that
+  changed it wrote it, in main's order, a row the head adds going where the sync puts a new row, after the row whose
+  page's path comes last before its own, read in today's frame. A row both sides changed differently, or one side
+  changed and the other removed, is refused;
 - scripts/taxonomy.json: its placements (and Mathlib exclusions) merged entry by entry, keyed by module, a new entry
   going where graph_batch.py puts one, in plain string order; any other part of the file only one side changed;
 - scripts/wiki-sync.json, regenerated: main's file, then the scoped sync of the merged tree (`sync_wiki.py declarations
@@ -114,9 +115,10 @@ ROOT = HERE.parent
 # The checker, the ledger's one reader and writer, and the paths it gives, set by load_scripts once own_code_check has
 # passed.
 fms: types.ModuleType = None  # type: ignore[assignment]
+# Where the graph's shared records are (graph_files): the links files of both layouts, and their rows' frames.
+gf: types.ModuleType = None  # type: ignore[assignment]
 LEDGER: Path = None  # type: ignore[assignment]
 LEDGER_FILE = LEDGER_DIR = ""
-LINKS = re.compile(r"blueprint/links/[^/]+\.jsonl")
 TAXONOMY = "scripts/taxonomy.json"
 WIKI_SYNC = "scripts/wiki-sync.json"
 FOLDER_PAGE = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md")
@@ -250,7 +252,7 @@ def kind_of(path: str) -> str | None:
     """Which bookkeeping file *path* is, or None for any other file."""
     if path == LEDGER_FILE or (path.startswith(LEDGER_DIR) and path.endswith(".json")):
         return "provenance"
-    if LINKS.fullmatch(path):
+    if gf.ROWS.fullmatch(path):
         return "links"
     if path == TAXONOMY:
         return "taxonomy"
@@ -523,7 +525,8 @@ def ledger_proof(repo: Repo, head: str, main: str, tree: str, rerecord: dict[str
 # Links files
 
 def links_rows(text: str, name: str) -> list[tuple[str, str, dict]]:
-    """A links file's rows, one JSON object a line, each with its key (its article id) and its line as written."""
+    """A links file's rows, one JSON object a line, each with its key (its article id), its line as written and its
+    object in today's frame (graph_files.canonical), the links file being *name*, either layout's."""
     if "\r" in text:
         raise Refusal(f"{name}: a links file with carriage returns; merge it by hand")
     rows, keys = [], set()
@@ -536,6 +539,10 @@ def links_rows(text: str, name: str) -> list[tuple[str, str, dict]]:
             raise Refusal(f"{name}: a line that is not JSON: {line[:80]}") from error
         if not isinstance(row, dict):
             raise Refusal(f"{name}: a line that is not a JSON object: {line[:80]}")
+        try:
+            row = gf.canonical(row, name)
+        except gf.LayoutError as error:
+            raise Refusal(f"{error}; merge it by hand") from None
         key = (row["id"] if isinstance(row.get("id"), str)
                else "subject " + json.dumps(row.get("subject"), sort_keys=True))
         if key in keys:
@@ -546,7 +553,8 @@ def links_rows(text: str, name: str) -> list[tuple[str, str, dict]]:
 
 
 def page_order(row: dict) -> tuple[str, ...] | None:
-    """Where a row goes among the others, as the sync orders them (row_order): by its page's path, folder by folder."""
+    """Where a row, in today's frame, goes among the others, as the sync orders them (row_order): by its page's path,
+    folder by folder."""
     subject = row.get("subject")
     uri = subject[0].get("uri") if isinstance(subject, list) and subject and isinstance(subject[0], dict) else None
     if not isinstance(uri, str) or not uri:
@@ -954,11 +962,13 @@ def own_code_check(repo: Repo, main: str) -> dict:
 
 
 def load_scripts() -> None:
-    """Import the checker from this script's folder, once own_code_check has passed, and set the paths it gives."""
-    global fms, LEDGER, LEDGER_FILE, LEDGER_DIR
+    """Import the checker and graph_files from this script's folder, once own_code_check has passed, and set the paths
+    the checker gives."""
+    global fms, gf, LEDGER, LEDGER_FILE, LEDGER_DIR
     sys.path.insert(0, str(HERE))
     try:
         fms = importlib.import_module("check_formal_math_sync")
+        gf = importlib.import_module("graph_files")
     finally:
         off_the_import_path()
     LEDGER = Path(fms.MANIFEST)  # read and written repository-relative, as load_revision reads it

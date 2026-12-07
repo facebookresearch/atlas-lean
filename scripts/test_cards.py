@@ -26,6 +26,7 @@ from unittest.mock import patch
 
 from scripts import card_moves, cards
 from scripts import generate_wiki as wiki
+from scripts.test_graph_files import per_record
 
 THEOREM = {"kind": "theorem", "status": "formalized"}
 DEFINITION = {"kind": "def", "status": "formalized"}
@@ -231,6 +232,21 @@ class ProbeLayout(Vault):
 
     def test_the_probe_is_valid(self) -> None:
         self.assertEqual(self.run_check(), ([], []))
+
+    def test_rows_in_both_layouts_check_and_roll_up_as_in_todays_files(self) -> None:
+        # The cards b and c keep their rows in the per-record layout (graph_files), the others in today's files: the
+        # check and the rollup read them as one set, in today's frame.
+        today = (self.run_check(), self.rollup())
+
+        def write(order=None) -> None:
+            shutil.rmtree(wiki.VAULT / "links" / "roadmap", ignore_errors=True)
+            Vault.write(self, order)
+            per_record(self.tmp, ["Algebra/groups/b", "Algebra/groups/c"])
+
+        self.write = write
+        mixed = (self.run_check(), self.rollup())
+        self.assertTrue((wiki.VAULT / "links/roadmap/Algebra/groups/b/README.jsonl").is_file())
+        self.assertEqual(mixed, today)
 
     def test_uses_keeps_typed_witnesses_and_needs_follows_main_statements(self) -> None:
         result = self.rollup()
@@ -2869,6 +2885,56 @@ class LedgerCheck(Vault):
         status, errors, made = self.check(ledger="")
         self.assertEqual((status, errors, made["ledger_sha256"]),
                          (0, "", hashlib.sha256(b"scripts/card-moves.jsonl\x000\x00").hexdigest()))
+
+    def test_rows_in_both_layouts_get_the_receipt_they_get_in_todays_files(self) -> None:
+        # The receipt's digest of today's files is the digest of the files by name, as before the per-record layout;
+        # with card c's rows in its folder's file (graph_files), the check lists what it lists on today's layout, and
+        # the digest, which names that file by its path below the folder, is the one the hook recomputes.
+        status, errors, today = self.check()
+        self.assertEqual((status, errors), (0, ""))
+        folder = cards.links_dir()
+        by_name = {path.name: path.read_bytes() for path in sorted(folder.glob("*.jsonl"))}
+        by_name["_defaults.json"] = (folder / "_defaults.json").read_bytes()
+        self.assertEqual(today["annotations_sha256"], load_hook().links_digest(folder))
+        digest = hashlib.sha256()
+        for name in sorted(by_name):
+            digest.update(name.encode() + b"\0" + str(len(by_name[name])).encode() + b"\0" + by_name[name])
+        self.assertEqual(today["annotations_sha256"], digest.hexdigest())
+        per_record(self.tmp, [f"{self.g}/c"])
+        self.write = lambda order=None: None
+        status, errors, mixed = self.check()
+        self.assertEqual((status, errors), (0, ""))
+        self.assertIn(f"roadmap/{self.g}/c/README.jsonl", cards.links_snapshot())
+        self.assertEqual({key: value for key, value in mixed.items() if key not in ("commit", "annotations_sha256")},
+                         {key: value for key, value in today.items() if key not in ("commit", "annotations_sha256")})
+        self.assertNotEqual(mixed["annotations_sha256"], today["annotations_sha256"])
+        self.assertEqual(mixed["annotations_sha256"], load_hook().links_digest(folder))
+        self.assertEqual(cards.snapshot_annotations(cards.links_snapshot()), cards.read_annotations())
+        # A row both layouts hold gets no receipt.
+        algebra = folder / "Algebra.jsonl"
+        algebra.write_text(algebra.read_text() + json.dumps(
+            {"subject": [{"type": "generic", "uri": f"../roadmap/{self.g}/c/x.md"}]}) + "\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "twice")
+        errors = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
+            self.assertEqual(cards.run(["moves", str(self.output)]), 1)
+        self.assertIn(f"rows both layouts hold: the page blueprint/roadmap/{self.g}/c/x.md", errors.getvalue())
+
+    def test_a_links_folder_that_is_a_symbolic_link_gets_no_receipt(self) -> None:
+        # Its rows would be read as none (scripts/graph_files.py): the cards stop instead.
+        self.write()
+        (wiki.ROOT / "scripts" / cards.MOVES).write_text("")
+        outside = self.tmp / "elsewhere"
+        cards.links_dir().rename(outside)
+        cards.links_dir().symlink_to(outside)
+        with self.assertRaisesRegex(SystemExit, "blueprint/links: not a regular folder"):
+            cards.read_annotations()
+        with self.assertRaisesRegex(cards.graph_files.LayoutError, "blueprint/links: not a regular folder"):
+            cards.links_snapshot()
+        with self.assertRaisesRegex(SystemExit, "blueprint/links: not a regular folder"):
+            cards.run(["moves", str(self.output)])
+        self.assertFalse(self.output.exists())
 
     def test_a_missing_ledger_gets_no_receipt(self) -> None:
         self.check()

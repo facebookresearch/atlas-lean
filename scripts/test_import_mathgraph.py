@@ -22,8 +22,10 @@ import jsonschema
 
 from scripts import cards
 from scripts import generate_wiki as wiki
+from scripts import graph_files
 from scripts import import_mathgraph as importer
 from scripts import sync_wiki as sync
+from scripts.test_graph_files import per_record
 
 REVISION = "0123456789abcdef0123456789abcdef01234567"
 SOURCE = "A. Author, *A Book on Groups*, Example Press, 2000."
@@ -666,6 +668,52 @@ class LinksRows(Fixture):
         self.links().write_text(json.dumps(lagrange, ensure_ascii=False) + "\n")
         self.applied([planned("alpha")])
         self.assertEqual(self.uris(self.links().read_text()), ["Algebra/groups/alpha.md", "Algebra/groups/lagrange.md"])
+
+    def test_rows_in_both_layouts_import_as_in_todays_files(self) -> None:
+        # The groups' rows in the per-record layout (graph_files): the import writes the same pages and reads the rows
+        # as one set, its own going to their subject's file as the switch is off; with the switch on, each goes to its
+        # folder's file, in that file's frame, where the sync puts a row.
+        rows = [planned("d-page"), planned("sylow-existence")]
+        before = self.snapshot()
+
+        def outcome() -> tuple:
+            out = self.applied(rows)
+            pages = {path: data for path, data in self.snapshot().items() if path.startswith("blueprint/roadmap/")}
+            found = {graph_files.page_of(row.data): row.data
+                     for rows_ in graph_files.read_rows(graph_files.Checkout(self.tmp)).values() for row in rows_}
+            return out, pages, found
+
+        def restore() -> None:
+            shutil.rmtree(self.tmp / "blueprint")
+            (self.tmp / "scripts" / "mathgraph-map.jsonl").unlink(missing_ok=True)
+            for path, data in before.items():
+                if isinstance(data, bytes):
+                    self.write(path, "").write_bytes(data)
+
+        today = outcome()
+        restore()
+        per_record(self.tmp, ["Algebra/groups"])
+        nested = sync.LINKS / "roadmap/Algebra/groups/README.jsonl"
+        kept = nested.read_bytes()
+        self.assertEqual(outcome(), today)
+        self.assertEqual(nested.read_bytes(), kept)
+        self.assertIn("groups/d-page.md", self.links().read_text())
+        restore()
+        per_record(self.tmp, ["Algebra/groups"])
+        with patch.dict(graph_files.NEW_PLACE, rows=True):
+            self.applied(rows)
+        self.assertNotIn("d-page", self.links().read_text())
+        self.assertEqual([graph_files.page_of(graph_files.canonical(json.loads(line), graph_files.LINKS + "/roadmap/"
+                                                                    "Algebra/groups/README.jsonl"))
+                          for line in nested.read_text().splitlines()],
+                         [f"blueprint/roadmap/Algebra/groups/{name}" for name in (
+                             "README.md", "cosets.md", "d-page.md", "lagrange.md", "sylow-existence.md")])
+        self.assertIn('"../../../../roadmap/Algebra/groups/d-page.md"', nested.read_text())
+        # A row both layouts hold refuses the import, which writes nothing.
+        restore()
+        per_record(self.tmp, ["Algebra/groups"])
+        self.annotate("Algebra/groups/cosets.md", id="af_" + "f" * 24)
+        self.refused([planned("d-page")], "rows both layouts hold: the page blueprint/roadmap/Algebra/groups/cosets.md")
 
     def test_taking_the_added_rows_out_gives_back_the_files_bytes(self) -> None:
         # Whatever the file's separators, and with or without one after its last row, as insert_rows keeps them.
@@ -1436,6 +1484,17 @@ class SymbolicLinks(Fixture):
         link.unlink()
         links, _ = self.moved("blueprint/links")
         self.refused_with_link([planned("sylow-existence")], links, "blueprint/links is a symbolic link")
+
+    def test_a_linked_folder_of_the_per_record_layout(self) -> None:
+        # A folder below blueprint/links/roadmap/ that is a link holds no file the reader lists, but a row could be
+        # read or written through it: refused, whatever it holds.
+        elsewhere = self.tmp / "elsewhere" / "far"
+        elsewhere.mkdir(parents=True)
+        link = self.link("blueprint/links/roadmap/Algebra/far", elsewhere)
+        self.refused_with_link([planned("sylow-existence")], link,
+                               "blueprint/links/roadmap/Algebra/far is a symbolic link; the importer reads and writes "
+                               "no path through one")
+        self.assertEqual(list(elsewhere.iterdir()), [])
 
     def test_a_linked_page_is_no_dependency_and_has_no_identity(self) -> None:
         dependency = on_page("Algebra/groups/cosets.md", COSETS)

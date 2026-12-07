@@ -1092,11 +1092,31 @@ def card_data(root: Path) -> object:
     return data
 
 
+def links_files(links: Path) -> list[str]:
+    """The links files of the links folder ``links``, by their path below it, sorted, as scripts/graph_files.py's
+    links_files lists them, which test_card_pages keeps in step: each `*.jsonl` file right in the folder (today's
+    layout), and each README.jsonl at any depth below its roadmap/ folder (the per-record layout); an entry of any kind,
+    a folder that is a symbolic link listed and not entered."""
+    found: list[str] = []
+    if links.is_symlink() or not links.is_dir():
+        return found
+    for directory, folders, names in os.walk(links):
+        here = Path(directory).relative_to(links).as_posix()
+        linked = [name for name in folders if os.path.islink(os.path.join(directory, name))]
+        folders[:] = sorted(name for name in folders if name not in linked)
+        for name in [*names, *linked]:
+            relative = name if here == "." else f"{here}/{name}"
+            if re.fullmatch(r"[^/]+\.jsonl", relative) or re.fullmatch(r"roadmap/(?:[^/]+/)*README\.jsonl", relative):
+                found.append(relative)
+    return sorted(found)
+
+
 def links_digest(links: Path) -> str:
     """The digest of the links folder ``links`` as `scripts/cards.py moves` records it (links_digest there), from the
-    files, unparsed: sha256 over every `*.jsonl` file and the defaults file, in sorted order of name, each as its
-    name, a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
-    files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(links.glob("*.jsonl"))}
+    files, unparsed: sha256 over every links file (links_files) and the defaults file, in sorted order of their paths
+    below the folder, each as that path, a NUL, its length in bytes (`-` for a defaults file that is no regular file),
+    a NUL and its bytes."""
+    files: dict[str, bytes | None] = {name: (links / name).read_bytes() for name in links_files(links)}
     try:
         found = os.lstat(links / LINKS_DEFAULTS)
     except FileNotFoundError:

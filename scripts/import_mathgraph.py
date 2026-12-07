@@ -338,7 +338,12 @@ def input_problems() -> list[str]:
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
     paths = [wiki.ROADMAP, sync.LINKS, wiki.TAXONOMY, wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, MAP]
     if symlink_on(sync.LINKS) is None and sync.LINKS.is_dir():
-        paths += sorted(sync.LINKS.glob("*.jsonl"))
+        # Both layouts' links files, and every entry below the per-record layout's folder that is no regular file or
+        # folder, a symbolic link to a folder among them, whose files a new row could be written through.
+        paths += sync.links_paths()
+        paths += [sync.links_path(name) for name, regular in
+                  sync.links_source().files(f"{sync.graph_files.LINKS}/roadmap").items()
+                  if not regular and not sync.graph_files.ROWS.fullmatch(name)]
     if symlink_on(fragments) is None and fragments.is_dir():
         paths += sorted(fragments.iterdir())
     return [problem for path in paths if (problem := symlink_problem(path))]
@@ -1690,14 +1695,15 @@ def make_plan(manifest: Path, digest: str) -> Plan:
         return (old + b"\n" * bool(old and not old.endswith(b"\n"))
                 + "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in rows_out).encode("utf-8"))
 
-    def inserted(old: bytes, rows_out: list[dict]) -> bytes:
-        """The links file *old* with *rows_out* where the sync puts rows (sync_wiki.inserted), with the links folder's
-        current defaults. On an unchanged, valid checkout the file's content raises no error here: read_wiki has read
-        every links file as the sync does (sync_wiki.read_annotations, which decodes it as UTF-8 and parses each of its
-        rows) and each row's subject (sync_wiki.subject_path, the read_subject that row_order makes), stopping the run
-        otherwise, and the rows the importer adds are its own. A failing stat, open or read, as of the folder's
-        defaults, and a file changed while the importer runs are not covered."""
-        return sync.inserted(old.decode("utf-8"), rows_out).encode("utf-8")
+    def inserted(old: bytes, rows_out: list[dict], path: Path) -> bytes:
+        """The links file *path*, holding *old*, with *rows_out* where the sync puts rows (sync_wiki.inserted), in the
+        file's frame (sync_wiki.frame_name), with the links folder's current defaults. On an unchanged, valid checkout
+        the file's content raises no error here: read_wiki has read every links file as the sync does
+        (sync_wiki.read_annotations, which decodes it as UTF-8 and parses each of its rows) and each row's subject
+        (sync_wiki.subject_path, the read_subject that row_order makes), stopping the run otherwise, and the rows the
+        importer adds are its own. A failing stat, open or read, as of the folder's defaults, and a file changed while
+        the importer runs are not covered."""
+        return sync.inserted(old.decode("utf-8"), rows_out, sync.frame_name(path)).encode("utf-8")
 
     if any(row.data["kind"] == "mathlib" for row in rows):
         problems += written_credit_problems(rows, pages, annotations)
@@ -1706,7 +1712,7 @@ def make_plan(manifest: Path, digest: str) -> Plan:
     for path, rows_out in annotations.items():
         add(path, rows_out, lambda entry: f"the annotation of blueprint/{entry['subject'][0]['uri'][3:]}, right after "
             "the row whose page's path comes last before its own, wherever that row stands, or first if none does",
-            inserted)
+            lambda old, rows_out, path=path: inserted(old, rows_out, path))
     add(MAP, [map_row(row, pages) for row in rows], lambda entry: f"the map row of {entry['key']}, at its end", appended)
     if MAP in creates or MAP in edits:
         written = edits[MAP][1] if MAP in edits else creates[MAP].encode("utf-8")
@@ -2263,6 +2269,10 @@ def main(argv: list[str] | None = None) -> int:
         for problem in refused.problems:
             print(f"error: {problem}", file=sys.stderr)
         print(f"{len(refused.problems)} problems; {refused.outcome}", file=sys.stderr)
+        return 1
+    except sync.graph_files.LayoutError as error:
+        # The links rows read before anything is written (sync_wiki.read_annotations): a row both layouts hold, say.
+        print(f"error: {error}; nothing written", file=sys.stderr)
         return 1
     print_plan(plan, args.apply)
     return 0

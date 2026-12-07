@@ -15,21 +15,34 @@ today's file while the switch is off, as it is until the kind's cutover moves it
 once it is on, where an edited record then moves too. Directory placements and the Mathlib layer's placements stay in
 scripts/taxonomy.json in both layouts.
 
+A row's relative references name files from the file that holds it, as Autoform reads them, and a per-record file is
+deeper than today's: the rows are given to every reader in today's frame, as today's files hold them, and written in the
+frame of the file that holds them (canonical, local). Autoform rebases blueprint/links/_defaults.json to the files below
+it, so the per-record layout has no defaults file of its own.
+
 A source is the files of a checkout (Checkout) or of a commit (Commit), which are read with git, never through a
-checkout. The writers' forms that return bytes (placements_written, digests_written) read a source and write nothing;
-write puts what they return in a checkout. Standard library only, so that every script can import it.
+checkout, or files a tool read itself (Files). The writers' forms that return bytes (placements_written,
+digests_written, replaced_rows, added_rows, removed_rows, placed_rows) read a source and write nothing; write puts what
+they return in a checkout. Standard library only, so that every script can import it.
+
+    python3 scripts/graph_files.py place-rows   move each per-record row to its page's folder file
 """
 
 from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import stat
 import subprocess
+import sys
+from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+from typing import NamedTuple
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -50,6 +63,12 @@ SHARED_PATHSPECS = (TAXONOMY, DIGESTS, LINKS, MODULES, ROADMAP)
 
 OLD_ROWS = re.compile(r"blueprint/links/[^/]+\.jsonl")
 NEW_ROWS = re.compile(r"blueprint/links/roadmap/(?:[^/]+/)*README\.jsonl")
+# A links file of either layout.
+ROWS = re.compile(f"{OLD_ROWS.pattern}|{NEW_ROWS.pattern}")
+# The links folder's defaults file, which Autoform rebases to every file below it, and the one below
+# blueprint/links/roadmap/ that Autoform reads as the mark of its own moved layout, which the per-record layout is not.
+LINKS_DEFAULTS = f"{LINKS}/_defaults.json"
+MOVED_MARKER = f"{LINKS}/roadmap/_defaults.json"
 SIDECAR = re.compile(r"blueprint/modules/(?:%s)(?:/[^/]+)+\.json" % "|".join(LIBRARIES))
 FOLDER_PAGE = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md")
 # The first line of a placement entry of scripts/taxonomy.json: two spaces, then the module as a JSON string.
@@ -158,14 +177,15 @@ class Source:
 @dataclass(frozen=True)
 class Checkout(Source):
     """The files of a checkout at *root*. *taxonomy* and *digests* name scripts/taxonomy.json and
-    scripts/wiki-sync.json elsewhere, and *vault* blueprint/, for a tool that reads them from another place (see
-    sync_wiki.relocated); without *sidecars*, it has no module sidecars (see beside)."""
+    scripts/wiki-sync.json elsewhere, *vault* blueprint/ and *links* blueprint/links/, for a tool that reads them from
+    another place (see sync_wiki.relocated); without *sidecars*, it has no module sidecars (see beside)."""
 
     root: Path = ROOT
     taxonomy: Path | None = None
     digests: Path | None = None
     vault: Path | None = None
     sidecars: bool = True
+    links: Path | None = None
 
     def path(self, name: str) -> Path:
         """Where the file *name* (from the repository's root) is."""
@@ -173,6 +193,8 @@ class Checkout(Source):
             return self.taxonomy
         if name == DIGESTS and self.digests is not None:
             return self.digests
+        if self.links is not None and (name == LINKS or name.startswith(LINKS + "/")):
+            return self.links / name[len(LINKS) + 1:] if name != LINKS else self.links
         if self.vault is not None and (name == "blueprint" or name.startswith("blueprint/")):
             return self.vault / name[len("blueprint/"):] if name != "blueprint" else self.vault
         return self.root / name
@@ -288,6 +310,23 @@ class Commit(Source):
 
 def posix_parent(path: str) -> str:
     return path.rpartition("/")[0]
+
+
+@dataclass(frozen=True)
+class Files(Source):
+    """Files a tool read itself (a snapshot of a folder, the blobs of a commit), by their paths from the repository's
+    root, with their bytes."""
+
+    contents: Mapping[str, bytes]
+
+    def read(self, path: str) -> bytes | None:
+        return self.contents.get(path)
+
+    def files(self, folder: str) -> dict[str, bool]:
+        return {path: True for path in sorted(self.contents) if path.startswith(folder.rstrip("/") + "/")}
+
+    def is_dir(self, path: str) -> bool:
+        return any(name.startswith(path.rstrip("/") + "/") for name in self.contents)
 
 
 # Sidecars.
@@ -676,9 +715,34 @@ def changed(source: Source, written: dict[str, bytes | None]) -> dict[str, bytes
     return {path: data for path, data in written.items() if path not in now or now[path] != data}
 
 
+def unsafe(checkout: Checkout, name: str) -> str | None:
+    """Why *checkout* cannot write the file *name* of blueprint/links/ or blueprint/modules/ in place: that folder, or
+    one between it and the file, is a symbolic link or no folder, or the file is there and is no regular file, so a
+    write would go through a link, perhaps out of the checkout; None when it can."""
+    top = LINKS if name.startswith(LINKS + "/") else MODULES if name.startswith(MODULES + "/") else None
+    if top is None:
+        return None
+    parts = name[len(top) + 1:].split("/")
+    for depth in range(len(parts)):
+        folder = "/".join((top, *parts[:depth]))
+        path = checkout.path(folder)
+        if path.is_symlink() or os.path.lexists(path) and not path.is_dir():
+            return f"{folder}: not a folder (a symbolic link, say), which writing {name} would go through"
+        if not os.path.lexists(path):
+            return None
+    path = checkout.path(name)
+    if os.path.lexists(path) and (path.is_symlink() or not path.is_file()):
+        return f"{name}: not a regular file (a symbolic link, say), which writing it would go through"
+    return None
+
+
 def write(checkout: Checkout, written: Mapping[str, bytes | None]) -> list[Path]:
     """Put *written* (bytes by path, None for a file that goes, as the writers' forms that return bytes give them) in
-    *checkout*; the files written or removed. A sidecar's folder is made as needed, and removed when it is empty."""
+    *checkout*; the files written or removed. A sidecar's or a per-record links file's folder is made as needed, and
+    removed when it is empty. LayoutError, before anything is written, for a file of blueprint/links/ or
+    blueprint/modules/ it would write or remove through a symbolic link (unsafe)."""
+    if problems := [problem for name in sorted(written) if (problem := unsafe(checkout, name))]:
+        raise LayoutError("; ".join(problems) + "; make it a regular folder or file first")
     done = []
     for name, data in sorted(written.items()):
         path = checkout.path(name)
@@ -687,7 +751,7 @@ def write(checkout: Checkout, written: Mapping[str, bytes | None]) -> list[Path]
                 path.unlink()
                 done.append(path)
                 parent = path.parent
-                top = checkout.path(MODULES)
+                top = checkout.path(LINKS if name.startswith(LINKS + "/") else MODULES)
                 while parent != top and parent.is_relative_to(top) and not any(parent.iterdir()):
                     parent.rmdir()
                     parent = parent.parent
@@ -707,3 +771,507 @@ def write_digests(checkout: Checkout, changes: Mapping[str, str | None],
                   module: Callable[[str], str | None] | None = None, *, whole: bool = False) -> list[Path]:
     """digests_written, written in *checkout*."""
     return write(checkout, digests_written(checkout, changes, module, whole=whole))
+
+
+# Rows.
+
+# A relative reference, as literature-links' companion rebase reads one (its _rebased): a nonempty reference that has
+# no scheme and does not start with "/".
+SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
+# What moves each per-record row to its page's folder file (placed_rows).
+PLACE_ROWS = "python3 scripts/graph_files.py place-rows"
+
+
+class Row(NamedTuple):
+    """A row of a links file: the file, by its path from the repository's root; its record's number, from 1, as
+    sync_wiki.records counts the records of a file; the record as the file holds it; and its JSON object in today's
+    frame (canonical)."""
+
+    file: str
+    line: int
+    raw: str
+    data: dict
+
+
+def frame_depth(file: str | None) -> int:
+    """How many folders deeper than blueprint/links/ the links file *file* is, and so how many `../` more each relative
+    reference of its rows has than in today's files: 0 for today's (and for None), 1 for
+    blueprint/links/roadmap/README.jsonl, 3 for blueprint/links/roadmap/A/B/README.jsonl. LayoutError for a path that
+    is no links file."""
+    if file is None or OLD_ROWS.fullmatch(file):
+        return 0
+    if NEW_ROWS.fullmatch(file):
+        return file.count("/") - 2
+    raise LayoutError(f"{file} is no links file")
+
+
+def relative(reference: object) -> bool:
+    """Whether *reference* is a relative reference, as literature-links' companion rebase reads one (its _rebased): a
+    nonempty string that has no scheme (SCHEME) and does not start with "/"."""
+    return (isinstance(reference, str) and bool(reference) and not SCHEME.match(reference)
+            and not reference.startswith("/"))
+
+
+def reframed(data, depth: int, inward: bool):
+    """*data* with each relative reference of a row *depth* folders below blueprint/links/ without (*inward*) or with
+    the `../` that depth adds; *data* itself at depth 0, or when it is no object. The references are those
+    literature-links' companion rebase moves: the row's `$schema`, and each end's `uri` and `location.profile` in its
+    `subject` and `object`, a side being an end or a list of ends. Only the objects that hold them, and the sides, are
+    copied: the rest is shared with *data*, which is left as it is. LayoutError, without the file, for a reference
+    that has no such frame: a fragment or a query alone, which names the file that holds the row, or, inward, one that
+    lacks those `../` and so names a file inside blueprint/links/."""
+    if depth == 0 or not isinstance(data, Mapping):
+        return data
+    prefix = "../" * depth
+
+    def moved(reference: str, key: str) -> str:
+        rest = reference[len(prefix):] if inward and reference.startswith(prefix) else None
+        if reference.startswith(("#", "?")) or rest is not None and (not rest or rest.startswith(("#", "?"))):
+            raise LayoutError(f"its {key} {reference!r} names its own file or folder, which a row of a per-record file "
+                              "may not")
+        if inward and rest is None:
+            raise LayoutError(f"its {key} {reference!r} does not start with the {depth} `../` of its file's depth, so "
+                              "it names a file inside blueprint/links/, which a row may not")
+        return rest if inward else prefix + reference
+
+    def end_moved(end):
+        if not isinstance(end, dict):
+            return end
+        if relative(end.get("uri")):
+            end = {**end, "uri": moved(end["uri"], "uri")}
+        location = end.get("location")
+        if isinstance(location, dict) and relative(location.get("profile")):
+            end = {**end, "location": {**location, "profile": moved(location["profile"], "profile")}}
+        return end
+
+    result = dict(data)
+    if relative(result.get("$schema")):
+        result["$schema"] = moved(result["$schema"], "$schema")
+    for side in ("subject", "object"):
+        ends = result.get(side)
+        if isinstance(ends, list):
+            result[side] = [end_moved(end) for end in ends]
+        elif isinstance(ends, dict):
+            result[side] = end_moved(ends)
+    return result
+
+
+def canonical(data, file: str | None):
+    """The row *data* of the links file *file* in today's frame: each relative reference (references) without the
+    `../` the file's depth adds (frame_depth), so that it names from blueprint/links/ what it names from the file's
+    folder, as Autoform reads it; *data* itself in today's files. LayoutError for a reference that lacks those `../`,
+    and so names a file inside blueprint/links/, or that names the file holding the row by a fragment or a query
+    alone."""
+    try:
+        return reframed(data, frame_depth(file), True)
+    except LayoutError as error:
+        raise LayoutError(f"{file}: {error}") from None
+
+
+def local(data, file: str | None):
+    """The row *data*, in today's frame, as the links file *file* holds it: canonical undone, each relative reference
+    with the `../` the file's depth adds; *data* itself for today's files. LayoutError for a reference that names the
+    file holding the row by a fragment or a query alone."""
+    try:
+        return reframed(data, frame_depth(file), False)
+    except LayoutError as error:
+        raise LayoutError(f"{file}: {error}") from None
+
+
+def subject_pages(data: Mapping) -> dict[str, bool]:
+    """The pages the ends of a row's subject name, in today's frame, by their path from the repository's root, each
+    with whether an end names all of it, as Autoform's reader reads them from the links folder (sync_wiki.subject_of):
+    a Markdown file below blueprint/roadmap/, percent-decoded and without query or fragment, named all of when an end
+    has neither and no location. The links folder's defaults give no subject."""
+    pages: dict[str, bool] = {}
+    subjects = data.get("subject") if isinstance(data, Mapping) else None
+    for end in subjects if isinstance(subjects, list) else []:
+        uri = end.get("uri") if isinstance(end, dict) else None
+        if not isinstance(uri, str) or not uri:
+            continue
+        try:
+            split = urlsplit(uri)
+        except ValueError:
+            continue
+        path = unquote(split.path)
+        if split.scheme or split.netloc or not path or "\\" in path:
+            continue
+        page = posixpath.normpath(posixpath.join(LINKS, path))
+        if page.startswith(ROADMAP + "/") and page.endswith(".md"):
+            pages[page] = pages.get(page, False) or not (split.query or split.fragment or "location" in end)
+    return pages
+
+
+def page_of(data: Mapping) -> str | None:
+    """The page a row in today's frame is about, by its path from the repository's root: the one page its subject names
+    (subject_pages) when an end names all of it, as Autoform's reader reads it; None otherwise."""
+    pages = subject_pages(data)
+    return next(iter(pages)) if len(pages) == 1 and any(pages.values()) else None
+
+
+def row_order(data: Mapping) -> tuple[str, ...]:
+    """Where a row in today's frame goes among the others of a links file, as sync_wiki.row_order puts it: by its
+    page's path below blueprint/roadmap/, folder by folder; a row about no one page by its first subject's uri."""
+    page = page_of(data)
+    if page is not None:
+        return PurePosixPath(page[len(ROADMAP) + 1:]).parts
+    subjects = data.get("subject")
+    first = subjects[0] if isinstance(subjects, list) and subjects else None
+    return PurePosixPath(str(first.get("uri", "?")) if isinstance(first, dict) else "?").parts
+
+
+def links_files(source: Source, *, listed: Iterable[str] | None = None) -> list[str]:
+    """The links files of *source*, by their path from the repository's root, sorted: today's, each `*.jsonl` file
+    right in blueprint/links/, and the per-record layout's, each README.jsonl below blueprint/links/roadmap/. A file of
+    any kind is listed (a symbolic link, say), for a caller that writes to refuse. *listed*, source.files(LINKS) when
+    a caller has it, saves listing the folder again. LayoutError when blueprint/links/ itself is no folder, as a
+    symbolic link is not: its files would be read and written through it, and Source.files does not enter it."""
+    listed = source.files(LINKS) if listed is None else listed
+    if LINKS in listed:
+        raise LayoutError(f"{LINKS}: not a regular folder (a symbolic link, say), which the links rows would be read "
+                          "and written through; make it one")
+    return [path for path in listed if ROWS.fullmatch(path)]
+
+
+def defaults_problems(source: Source, *, listed: Iterable[str] | None = None) -> list[str]:
+    """The defaults files below blueprint/links/ that the per-record layout refuses: the mark of Autoform's moved layout
+    (MOVED_MARKER), and any other below the folder's own, which no row needs, as Autoform rebases that one to every
+    file below it. *listed* as for links_files."""
+    problems = []
+    for path in source.files(LINKS) if listed is None else listed:
+        if path == MOVED_MARKER:
+            problems.append(f"{path}: Autoform reads it as the mark of its own moved layout, which the per-record "
+                            "layout is not: remove it")
+        elif path.endswith("/_defaults.json") and path != LINKS_DEFAULTS:
+            problems.append(f"{path}: a defaults file below {LINKS}/, which no row needs, as Autoform rebases "
+                            f"{LINKS_DEFAULTS} to every file below it: remove it")
+    return problems
+
+
+def split_records(text: str) -> tuple[list[str], list[str]]:
+    """The records of a links file and the separator after each, as sync_wiki.records splits them: at a line feed, a
+    carriage return or both; the last record has none, and is empty when the file ends with a separator."""
+    parts = re.split(r"(\r\n|\r|\n)", text)
+    return parts[0::2], parts[1::2] + [""]
+
+
+def parsed_rows(source: Source, *, placed: bool = True) -> dict[str, list[Row]]:
+    """read_rows; with *placed* false, a per-record row in another folder's file than its page's is read too."""
+    listed = source.files(LINKS)
+    if problems := defaults_problems(source, listed=listed):
+        raise LayoutError("; ".join(problems))
+    found: dict[str, list[Row]] = {}
+    for file, data in source.read_many(links_files(source, listed=listed)).items():
+        if data is None:
+            raise LayoutError(f"{file}: it cannot be read")
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise LayoutError(f"{file}: it is not UTF-8 ({error})") from None
+        rows, depth = [], frame_depth(file)
+        # The records as split_records splits them, without their separators.
+        for number, record in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
+            if not record.strip():
+                continue
+            try:
+                value = json.loads(record)
+            except (ValueError, RecursionError):
+                value = None
+            if not isinstance(value, dict):
+                raise LayoutError(f"{file}:{number}: a line that is no JSON object")
+            if depth:
+                try:
+                    value = reframed(value, depth, True)
+                except LayoutError as error:
+                    raise LayoutError(f"{file}:{number}: {error}") from None
+            rows.append(Row(file, number, record, value))
+        found[file] = rows
+    problems = []
+    nested = [file for file in found if NEW_ROWS.fullmatch(file)]
+    # The pages of each per-record row, read once.
+    pages_of: dict[tuple[str, int], dict[str, bool]] = {}
+    for row in (row for file in nested for row in found[file]):
+        pages = pages_of[(row.file, row.line)] = subject_pages(row.data)
+        if len(pages) != 1:
+            problems.append(f"{row.file}:{row.line}: it is about {'several pages' if pages else 'no page'} of "
+                            f"{ROADMAP}/, so no folder's file holds it")
+        # links_file of a page subject_pages gives, which is a normalized page below blueprint/roadmap/.
+        elif placed and (home := f"{LINKS}/roadmap{posix_parent(next(iter(pages)))[len(ROADMAP):]}/README.jsonl") \
+                != row.file:
+            problems.append(f"{row.file}:{row.line}: it is about {next(iter(pages))}, whose row belongs in {home}: "
+                            f"run `{PLACE_ROWS}`")
+    if problems:
+        raise LayoutError("; ".join(problems))
+    # Only rows of both layouts can be held by both.
+    both = double_records(found, pages_of) if nested and len(nested) < len(found) else []
+    if both:
+        raise DoubleRecord(f"rows both layouts hold: {'; '.join(both)}")
+    return found
+
+
+def double_records(found: Mapping[str, list[Row]], pages_of: Mapping[tuple[str, int], dict] | None = None) -> list[str]:
+    """The pages and article ids that rows of both layouts hold, each with where; *pages_of*, the subject_pages of
+    rows already read, by file and record."""
+    pages_of = pages_of or {}
+    held: dict[tuple[str, str], dict[bool, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for rows in found.values():
+        for row in rows:
+            new = bool(NEW_ROWS.fullmatch(row.file))
+            if isinstance(article := row.data.get("id"), str):
+                held[("the id", article)][new].append(f"{row.file}:{row.line}")
+            pages = pages_of.get((row.file, row.line)) or subject_pages(row.data)
+            if len(pages) == 1:
+                held[("the page", next(iter(pages)))][new].append(f"{row.file}:{row.line}")
+    return [f"{what} {name} ({', '.join(places[False] + places[True])})" for (what, name), places in sorted(
+        held.items(), key=lambda item: (item[0][0] != "the page", item[0][1])) if places[False] and places[True]]
+
+
+def read_rows(source: Source) -> dict[str, list[Row]]:
+    """Every row of *source*'s links files of both layouts (links_files), by file, in path order, each file's rows in
+    its order, as one set: in today's frame (canonical), each with its record (Row). Its lines are split as Autoform
+    splits them, and a blank one holds no row. A file read through a symbolic link is read as source.read reads it.
+    LayoutError for a file that is not UTF-8, a line that holds no JSON object, a reference out of its file's frame, a
+    per-record row in another file than its page's folder file (which Autoform's move of a single page leaves; see
+    placed_rows), one about no page or several, and a defaults file the per-record layout refuses
+    (defaults_problems); DoubleRecord for a page or an article id that rows of both layouts hold."""
+    return parsed_rows(source)
+
+
+def rows_by_id(source: Source) -> dict[str, Row]:
+    """Each row of *source* that has an article id, by its id (read_rows); DoubleRecord for an id two rows hold, in
+    one layout or both."""
+    found: dict[str, list[Row]] = defaultdict(list)
+    for rows in read_rows(source).values():
+        for row in rows:
+            if isinstance(article := row.data.get("id"), str):
+                found[article].append(row)
+    if twice := sorted(article for article, rows in found.items() if len(rows) > 1):
+        raise DoubleRecord("article ids two rows hold: " + "; ".join(
+            f"{article} ({', '.join(f'{row.file}:{row.line}' for row in found[article])})" for article in twice))
+    return {article: rows[0] for article, rows in found.items()}
+
+
+def row_text(data: Mapping, file: str | None) -> str:
+    """The record of the row *data*, in today's frame, in the links file *file*, as the sync writes a row: one line of
+    JSON in the file's frame (local)."""
+    return json.dumps(local(data, file), ensure_ascii=False)
+
+
+def inserted(text: str, rows: list[dict], file: str | None = None,
+             order: Callable[[dict], tuple] = row_order) -> str:
+    """The links file *file* holding *text* with *rows* (in today's frame) added as the sync adds them
+    (sync_wiki.inserted): each as row_text writes it, right after the row whose page's path comes last before its own
+    (*order*, read of each row in today's frame), wherever that row stands, or ahead of every row if none does; every
+    other character of *text* stays as it is, and an empty *text* gives the rows alone. *file* None is a file of
+    today's layout."""
+    return inserted_records(text, [(order(row), row_text(row, file)) for row in rows], file, order)
+
+
+def inserted_records(text: str, records: list[tuple[tuple, str]], file: str | None,
+                     order: Callable[[dict], tuple] = row_order) -> str:
+    """*text* with *records* (each a record as the file *file* holds it, with its place, order's) added as inserted adds
+    rows."""
+    lines, ends = split_records(text)
+    depth = frame_depth(file)
+    placed = [(order(reframed(json.loads(line), depth, True)), number) for number, line in enumerate(lines)
+              if line.strip()]
+    after: dict[int, list[str]] = defaultdict(list)
+    for key, record in sorted(records, key=lambda pair: pair[0]):
+        after[max(((other, number) for other, number in placed if other < key), default=(None, -1))[1]].append(record)
+    # Each record keeps its own separator. A row added after one takes that separator too, or, after the last record
+    # when it has none, follows it after the separator before it (a line feed if none): taking the added rows out
+    # gives back the file's bytes.
+    def separator(number: int) -> str:
+        return ends[number] or next((end for end in reversed(ends[:number]) if end), "\n")
+
+    result = "".join(record + separator(0) for record in after[-1])
+    for number, (line, end) in enumerate(zip(lines, ends)):
+        result += line + (end + "".join(record + end for record in after[number]) if end else
+                          "".join(separator(number) + record for record in after[number]))
+    return result
+
+
+def without_records(text: str, numbers: Iterable[int]) -> str:
+    """*text* without its records *numbers* (from 1, as split_records counts them), each with the separator after it;
+    the record before the last keeps its own when the last goes."""
+    lines, ends = split_records(text)
+    gone = set(numbers)
+    kept = [(line, end) for number, (line, end) in enumerate(zip(lines, ends), 1) if number not in gone]
+    return "".join(line + end for line, end in kept)
+
+
+def home_of(data: Mapping, file: str | None, source: Source) -> str:
+    """The links file a row in today's frame, held by *file* (None for a new row) in *source*, is written to: a
+    per-record file's row in its page's folder file, which is its own unless its page moved; a row of today's files in
+    the file that holds it while the rows' switch is off (new_place), and else in its page's folder file; a new row in
+    its subject's file (subject_file) while the switch is off, and else in its page's folder file. LayoutError for a
+    row about no one page."""
+    switch = new_place("rows", source)
+    if file is not None and OLD_ROWS.fullmatch(file) and not switch:
+        return file
+    page = page_of(data)
+    if page is None:
+        raise LayoutError(f"a row about {'several pages' if subject_pages(data) else 'no page'}, which has no file of "
+                          "its own")
+    if file is None and not switch:
+        return subject_file(page)
+    return links_file(page)
+
+
+def rewritten(source: Source, removed: Mapping[str, set[int]], added: Mapping[str, list[tuple[tuple, str]]],
+              replaced: Mapping[tuple[str, int], str]) -> dict[str, bytes | None]:
+    """The links files that change, with their bytes: records *removed* (by file, their numbers), *replaced* (by file
+    and number, with their new record) and *added* (by file, records with their place, as inserted_records takes
+    them); None for a per-record file left with no row."""
+    texts = source.read_many(sorted(set(removed) | set(added) | {file for file, _ in replaced}))
+    written: dict[str, bytes | None] = {}
+    for file, data in texts.items():
+        text = data.decode("utf-8") if data is not None else ""
+        lines, ends = split_records(text)
+        for (where, number), record in replaced.items():
+            if where == file:
+                lines[number - 1] = record
+        text = without_records("".join(line + end for line, end in zip(lines, ends)), removed.get(file, ()))
+        text = inserted_records(text, added.get(file, []), file)
+        if NEW_ROWS.fullmatch(file) and not any(line.strip() for line in split_records(text)[0]):
+            if data is not None:
+                written[file] = None
+            continue
+        if text.encode("utf-8") != data:
+            written[file] = text.encode("utf-8")
+    return written
+
+
+def replaced_rows(source: Source, rows: Mapping[str, dict]) -> dict[str, bytes | None]:
+    """The links files that change when the rows of *rows* (each by its article id, in today's frame, keeping that id)
+    replace those that hold their ids, by path, with their new bytes, or None for a per-record file left with no row;
+    nothing else changes. A row stays in the file that holds it (home_of): a per-record row in its page's folder file,
+    and a row of today's files there while the rows' switch is off (new_place), its record replaced in place, as
+    row_text writes it; else it goes to its folder file, placed as inserted places a row. LayoutError for an id no row
+    holds, a row whose id is another, or one about no one page that has to move; read_rows' errors."""
+    found = parsed_rows(source)
+    by_id = {row.data["id"]: row for rows_ in found.values() for row in rows_ if isinstance(row.data.get("id"), str)}
+    removed: dict[str, set[int]] = defaultdict(set)
+    added: dict[str, list[tuple[tuple, str]]] = defaultdict(list)
+    replaced: dict[tuple[str, int], str] = {}
+    for article, data in rows.items():
+        if article not in by_id:
+            raise LayoutError(f"no row has the id {article}")
+        if data.get("id") != article:
+            raise LayoutError(f"the row replacing {article} has the id {data.get('id')!r}")
+        old = by_id[article]
+        home = home_of(data, old.file, source)
+        if home == old.file:
+            replaced[(old.file, old.line)] = row_text(data, home)
+        else:
+            removed[old.file].add(old.line)
+            added[home].append((row_order(data), row_text(data, home)))
+    return rewritten(source, removed, added, replaced)
+
+
+def replaced_row(source: Source, article_id: str, data: dict) -> tuple[str, bytes]:
+    """The links file that holds the row *article_id* of *source* and its new bytes, with *data* (in today's frame,
+    keeping that id) in its place, as replaced_rows writes it in place. LayoutError when the row moves to another file
+    (replaced_rows then gives both files), and as replaced_rows gives it."""
+    written = replaced_rows(source, {article_id: data})
+    if len(written) > 1 or any(value is None for value in written.values()):
+        raise LayoutError(f"the row {article_id} moves to another file, which changes two: use replaced_rows")
+    if not written:
+        row = rows_by_id(source)[article_id]
+        return row.file, source.read(row.file) or b""
+    return next(iter(written.items()))
+
+
+def added_rows(source: Source, rows: list[dict]) -> dict[str, bytes]:
+    """The links files that change when *source* gets *rows* (in today's frame), by path, with their new bytes: each
+    in its subject's file while the rows' switch is off (new_place), and else in its page's folder file (home_of), as
+    inserted places it. LayoutError for a row about no one page, or for an article id or a page that a row holds
+    already; read_rows' errors."""
+    found = parsed_rows(source)
+    held_ids = {row.data["id"] for rows_ in found.values() for row in rows_ if isinstance(row.data.get("id"), str)}
+    held_pages = {page for rows_ in found.values() for row in rows_ if (page := page_of(row.data))}
+    added: dict[str, list[tuple[tuple, str]]] = defaultdict(list)
+    for data in rows:
+        page = page_of(data)
+        if isinstance(data.get("id"), str) and data["id"] in held_ids:
+            raise LayoutError(f"a row has the id {data['id']} already")
+        if page in held_pages:
+            raise LayoutError(f"{page} has a row already")
+        home = home_of(data, None, source)
+        added[home].append((row_order(data), row_text(data, home)))
+        held_pages.add(page)
+        if isinstance(data.get("id"), str):
+            held_ids.add(data["id"])
+    return {path: data for path, data in rewritten(source, {}, added, {}).items() if data is not None}
+
+
+def removed_rows(source: Source, ids: Iterable[str]) -> dict[str, bytes | None]:
+    """The links files that change when *source*'s rows with the article ids *ids* go, by path, with their new bytes,
+    or None for a per-record file left with no row; each record goes with its separator, and every other byte stays.
+    LayoutError for an id no row holds; read_rows' errors."""
+    found = parsed_rows(source)
+    by_id = {row.data["id"]: row for rows_ in found.values() for row in rows_ if isinstance(row.data.get("id"), str)}
+    removed: dict[str, set[int]] = defaultdict(set)
+    for article in ids:
+        if article not in by_id:
+            raise LayoutError(f"no row has the id {article}")
+        removed[by_id[article].file].add(by_id[article].line)
+    return rewritten(source, removed, {}, {})
+
+
+def placed_rows(source: Source) -> dict[str, bytes | None]:
+    """The links files that change when each per-record row in another folder's file than its page's, as Autoform's
+    move of a single page leaves its row, goes to its page's folder file (links_file): placed there as inserted places
+    a row, its record as written when both files have one depth and else as row_text writes it, and taken out of its
+    file with its separator, a file left with no row going (None). Every other byte stays. LayoutError for a file it
+    would write that is no regular file; read_rows' other errors."""
+    found = parsed_rows(source, placed=False)
+    removed: dict[str, set[int]] = defaultdict(set)
+    added: dict[str, list[tuple[tuple, str]]] = defaultdict(list)
+    for row in (row for rows in found.values() for row in rows if NEW_ROWS.fullmatch(row.file)):
+        home = links_file(next(iter(subject_pages(row.data))))
+        if home != row.file:
+            removed[row.file].add(row.line)
+            same = frame_depth(home) == frame_depth(row.file)
+            added[home].append((row_order(row.data), row.raw if same else row_text(row.data, home)))
+    listed = source.files(LINKS)
+    if irregular := sorted(path for path in set(removed) | set(added) if path in listed and not listed[path]):
+        raise LayoutError(f"{', '.join(irregular)}: not a regular file (a symbolic link, say), which this would write "
+                          "through; make it one first")
+    return rewritten(source, removed, added, {})
+
+
+def replace_row(checkout: Checkout, article_id: str, data: dict) -> list[Path]:
+    """replaced_rows of the one row, written in *checkout*."""
+    return write(checkout, replaced_rows(checkout, {article_id: data}))
+
+
+def add_rows(checkout: Checkout, rows: list[dict]) -> list[Path]:
+    """added_rows, written in *checkout*."""
+    return write(checkout, added_rows(checkout, rows))
+
+
+def remove_rows(checkout: Checkout, ids: Iterable[str]) -> list[Path]:
+    """removed_rows, written in *checkout*."""
+    return write(checkout, removed_rows(checkout, ids))
+
+
+def main(argv: list[str]) -> int:
+    if argv != ["place-rows"]:
+        print(__doc__.rstrip().rpartition("\n\n")[2], file=sys.stderr)
+        return 2
+    checkout = Checkout()
+    try:
+        written = placed_rows(checkout)
+        done = write(checkout, written)
+    except LayoutError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    for path in done:
+        print(f"{'wrote' if path.exists() else 'removed'} {path.relative_to(checkout.root).as_posix()}")
+    print(f"{len(written)} links files changed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

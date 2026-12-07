@@ -10,6 +10,7 @@ import contextlib
 import copy
 import datetime as dt
 import http.client
+import importlib.util
 import io
 import itertools
 import json
@@ -759,6 +760,20 @@ class CheckCodeTests(unittest.TestCase):
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
         self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
         self.assertTrue(preflight.is_code_change("Makefile", {"000000", "000000"}))  # gone on both sides: by name
+
+    def test_the_links_files_that_are_data_are_graph_files_own(self):
+        """DATA lists the links files of both layouts as scripts/graph_files.py names them (its ROWS), which preflight
+        does not import: a subject's file, and each folder's README.jsonl in the per-record layout."""
+        spec = importlib.util.spec_from_file_location("atlas_graph_files", HERE.parent / "graph_files.py")
+        graph_files = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {spec.name: graph_files}):
+            spec.loader.exec_module(graph_files)
+        for path in ("blueprint/links/Algebra.jsonl", "blueprint/links/roadmap.jsonl", "blueprint/links/.x.jsonl",
+                     "blueprint/links/roadmap/README.jsonl", "blueprint/links/roadmap/A/b/README.jsonl",
+                     "blueprint/links/roadmap/A/x.jsonl", "blueprint/links/A/README.jsonl",
+                     "blueprint/links/roadmap/A/README.json", "blueprint/links/_defaults.json",
+                     "blueprint/links/roadmap/_defaults.json"):
+            self.assertEqual(not preflight.is_check_code(path), bool(graph_files.ROWS.fullmatch(path)), path)
 
     def test_what_the_data_guard_catches(self):
         d = "provenance/formal-math-sync.d/MathlibExt"

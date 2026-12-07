@@ -315,9 +315,70 @@ def digest_module(targets: dict) -> Callable[[str], str | None]:
 
 
 def links_file(path: Path) -> Path:
-    """The annotation file for a page: one per subject, and roadmap.jsonl for the root."""
-    parts = path.relative_to(wiki.ROADMAP).parts
-    return LINKS / f"{parts[0] if len(parts) > 1 else 'roadmap'}.jsonl"
+    """The annotation file a new row of a page goes to (graph_files.home_of): its subject's, one per subject and
+    roadmap.jsonl for the root, while the rows' switch is off (graph_files.new_place), as it is until the rows'
+    cutover, and else the file of the page's folder, blueprint/links/roadmap/<folder>/README.jsonl."""
+    page = f"{graph_files.ROADMAP}/{path.relative_to(wiki.ROADMAP).as_posix()}"
+    return links_path(graph_files.links_file(page) if graph_files.new_place("rows", links_source())
+                      else graph_files.subject_file(page))
+
+
+def links_source(folder: Path | None = None) -> graph_files.Checkout:
+    """The links folder *folder* (LINKS by default, wherever a run reads it from: see relocated) as graph_files reads
+    its files, both layouts'."""
+    return graph_files.Checkout(wiki.ROOT, links=LINKS if folder is None else folder)
+
+
+def links_path(name: str, folder: Path | None = None) -> Path:
+    """Where the links file *name*, as graph_files names it from the repository's root, is in the links folder
+    *folder* (LINKS by default)."""
+    return (LINKS if folder is None else folder) / name[len(graph_files.LINKS) + 1:]
+
+
+def links_name(path: Path, folder: Path | None = None) -> str:
+    """The name graph_files gives the links file *path* of the links folder *folder* (LINKS by default): its path from
+    the repository's root, whatever folder a run reads."""
+    return f"{graph_files.LINKS}/{path.relative_to(LINKS if folder is None else folder).as_posix()}"
+
+
+def frame_name(path: Path) -> str | None:
+    """The name graph_files gives the links file *path* when it is one of LINKS (links_name), which says the frame its
+    rows are written in; None, today's frame, for a file elsewhere, such as a copy."""
+    name = links_name(path) if path.is_relative_to(LINKS) else None
+    return name if name is not None and ROWS_FILE.fullmatch(name) else None
+
+
+def links_paths(folder: Path | None = None) -> list[Path]:
+    """The links files of both layouts in the links folder *folder* (LINKS by default), in path order: each `*.jsonl`
+    file right in it, and each README.jsonl below its roadmap/ (graph_files.links_files)."""
+    return [links_path(name, folder) for name in graph_files.links_files(links_source(folder))]
+
+
+def links_rows(folder: Path | None = None) -> dict[Path, list[dict]]:
+    """The rows of both layouts in the links folder *folder* (LINKS by default), by file in path order, each file's in
+    its order, read as one set in today's frame (graph_files.read_rows): its subject resolved against the links folder,
+    as every reader here resolves it. graph_files.LayoutError for what that refuses, such as a row both layouts hold,
+    one out of its folder's file or a line that is no JSON object."""
+    return {links_path(name, folder): [row.data for row in rows]
+            for name, rows in graph_files.read_rows(links_source(folder)).items()}
+
+
+def framed(row, path: Path):
+    """A row of the links file *path* in today's frame (graph_files.canonical); graph_files.LayoutError for a
+    reference out of the file's frame, which stops a command (see main)."""
+    return graph_files.canonical(row, frame_name(path))
+
+
+def framing(path: Path):
+    """framed for each row of the links file *path*, its frame read once: the row itself in today's files."""
+    name = frame_name(path)
+    return (lambda row: row) if graph_files.frame_depth(name) == 0 else (lambda row: graph_files.canonical(row, name))
+
+
+def file_label(file) -> str:
+    """A links file as a report names it: its path below the links folder, which is its name for today's files."""
+    path = Path(file)
+    return path.relative_to(LINKS).as_posix() if path.is_relative_to(LINKS) and path != LINKS else path.name
 
 
 def reader():
@@ -643,11 +704,13 @@ def mathlib_name(annotation: dict) -> str | None:
 def links_problems() -> list[str]:
     """What blueprint/links/ holds that Autoform and the sync would read differently: a defaults file Autoform cannot
     use, as it then reads no row of the folder, or one that sets a page's `kind` or `status`, which lean-facts derives
-    from the Lean and would not mask; an annotation file Autoform reads that the sync does not (in a
-    subfolder, or named `.json`, `.ndjson` or in capitals), or one the sync reads that Autoform does not (hidden, a
-    symbolic link or not a regular file); and what Autoform's reader leaves out as it reads the files (reader_warnings),
-    such as a line literature-links does not read as one JSON object, which the sync would read. The sync reads
-    blueprint/links/*.jsonl; Autoform, as its reader walks the folder (autoform_cli.annotations._walk)."""
+    from the Lean and would not mask; a defaults file below the folder's own (graph_files.defaults_problems); an
+    annotation file Autoform reads that the sync does not (in another subfolder, or named `.json`, `.ndjson` or in
+    capitals), or one the sync reads that Autoform does not (hidden, a symbolic link or not a regular file); and what
+    Autoform's reader leaves out as it reads the files (reader_warnings), such as a line literature-links does not read
+    as one JSON object, which the sync would read. The sync reads blueprint/links/*.jsonl and the per-record layout's
+    blueprint/links/roadmap/**/README.jsonl (graph_files.links_files); Autoform, as its reader walks the folder
+    (autoform_cli.annotations._walk)."""
     autoform = reader()
     if not LINKS.is_dir():
         return []
@@ -663,9 +726,14 @@ def links_problems() -> list[str]:
     contents, broken = autoform._walk(LINKS, drops)
     theirs = {relative for relative in contents if (name := relative.rpartition("/")[2]) != autoform._DEFAULTS
               and name.lower().endswith(autoform._SUFFIXES)}
-    ours = {path.name for path in LINKS.glob("*.jsonl")}
-    problems = inherited + [f"Autoform reads {where}/{relative}, which the sync does not; keep annotations in "
-                            f"{where}/*.jsonl" for relative in sorted(theirs - ours)]
+    # The sync reads both layouts' files (graph_files.links_files); a defaults file below the folder's own is none
+    # Autoform needs, and the one of its moved layout would make it read the folder as that layout.
+    source = links_source()
+    listed = source.files(graph_files.LINKS)
+    ours = {name[len(graph_files.LINKS) + 1:] for name in graph_files.links_files(source, listed=listed)}
+    problems = inherited + graph_files.defaults_problems(source, listed=listed)
+    problems += [f"Autoform reads {where}/{relative}, which the sync does not; keep annotations in {where}/*.jsonl"
+                 for relative in sorted(theirs - ours)]
     problems += [f"the sync reads {where}/{name}, which Autoform does not: it is hidden, a symbolic link or not a "
                  "regular file" for name in sorted(ours - theirs)]
     return problems + [f"Autoform's reader leaves out what it cannot read: {warning}"
@@ -716,8 +784,8 @@ def credit_problems(files: dict[Path, list[dict]]) -> list[str]:
             read = effective(annotation)
             page, why = subject_of(read)
             if page is None:
-                problems.append(f"a row of {Path(file).name} about {page_name(annotation)} is one Autoform leaves out: "
-                                f"{why}; a row names its page whole")
+                problems.append(f"a row of {file_label(file)} about {page_name(annotation)} is one Autoform leaves "
+                                f"out: {why}; a row names its page whole")
                 continue
             rows_of[page] += 1
             where = os.path.relpath(page, roadmap)
@@ -862,16 +930,17 @@ def synced_rows() -> list[str]:
     which no command that writes committed rows (declarations, ids) may write back. A check of those two fields, not
     of every edit lean-facts makes; a line that is no row is left to the command."""
     found = []
-    for path in sorted(LINKS.glob("*.jsonl")):
+    for path in links_paths():
         for number, line in enumerate(path.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n"), 1):
             try:
                 row = json.loads(line) if line.strip() else None
             except ValueError:
                 continue
             if isinstance(row, dict) and {"kind", "status"} & row.keys():
-                found.append(f"{path.name}, line {number}: the row carries `kind` or `status`, which lean-facts writes "
-                             "at build time, so lean-facts has run on this checkout; run this on one it has not (in a "
-                             "disposable checkout, `git restore --source=HEAD --staged --worktree -- blueprint`)")
+                found.append(f"{file_label(path)}, line {number}: the row carries `kind` or `status`, which "
+                             "lean-facts writes at build time, so lean-facts has run on this checkout; run this on one "
+                             "it has not (in a disposable checkout, `git restore --source=HEAD --staged --worktree -- "
+                             "blueprint`)")
     return found
 
 
@@ -884,7 +953,7 @@ def run_mathlib_names(output: Path) -> int:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)
         return 1
-    files = {"OUTPUT": output, **{f"the links file {path.name}": path for path in sorted(LINKS.glob("*.jsonl"))}}
+    files = {"OUTPUT": output, **{f"the links file {file_label(path)}": path for path in links_paths()}}
     problem = extract.file_problem(files, ("OUTPUT",), {"blueprint/": wiki.VAULT})
     if problem:
         print(f"error: {problem}", file=sys.stderr)
@@ -1074,12 +1143,18 @@ def read_rows(text: str) -> list[dict]:
 
 
 def read_annotations() -> dict[Path, list[dict]]:
-    return {path: read_rows(path.read_text(encoding="utf-8")) for path in sorted(LINKS.glob("*.jsonl"))}
+    """The rows of both layouts' links files, by file, in today's frame (links_rows): graph_files.LayoutError for what
+    graph_files refuses, which stops a command (see main)."""
+    return links_rows()
 
 
 def write_annotations(files: dict[Path, list[dict]]) -> None:
+    """Write each links file of *files* whole, its rows (in today's frame) one JSON object a line in the file's frame
+    (graph_files.row_text)."""
     for path, rows in files.items():
-        path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        name = frame_name(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(graph_files.row_text(row, name) + "\n" for row in rows))
 
 
 def load_titles(path: Path) -> dict[tuple[str, str], list[tuple[str, str]]]:
@@ -2466,38 +2541,24 @@ def records(text: str) -> tuple[list[str], list[str]]:
     return parts[0::2], parts[1::2] + [""]
 
 
-def inserted(text: str, rows: list[dict]) -> str:
+def inserted(text: str, rows: list[dict], file: str | None = None) -> str:
     """The links file *text* with *rows* added, each as declarations writes a row, right after the row whose page's path
     comes last before its own (see row_order), wherever that row stands, as a links file need not be in path order, or
     ahead of every row if none does; every other character of *text* stays as it is, and an empty *text* gives the rows
     alone. It does not read or write the links file *text* comes from, nor change *text* or *rows*, so that a tool that
     stages its writes, as import_mathgraph does, places rows as insert_rows does. Like insert_rows, it reads each row's
     page with the links folder's current defaults (`_defaults.json`, see effective), from which a row may take its
-    subject: the same *text* and *rows* are placed otherwise under other defaults."""
-    lines, ends = records(text)
-    placed = [(row_order(json.loads(line)), number) for number, line in enumerate(lines) if line.strip()]
-    after: dict[int, list[str]] = defaultdict(list)
-    for order, row in sorted(((row_order(row), json.dumps(row, ensure_ascii=False)) for row in rows),
-                             key=lambda pair: pair[0]):
-        after[max(((other, number) for other, number in placed if other < order), default=(None, -1))[1]].append(row)
-    # Each record keeps its own separator. A row added after one takes that separator too, or, after the last record
-    # when it has none, follows it after the separator before it (a line feed if none): taking the added rows out
-    # gives back the file's bytes.
-    def separator(number: int) -> str:
-        return ends[number] or next((end for end in reversed(ends[:number]) if end), "\n")
-
-    result = "".join(row + separator(0) for row in after[-1])
-    for number, (line, end) in enumerate(zip(lines, ends)):
-        result += line + (end + "".join(row + end for row in after[number]) if end else
-                          "".join(separator(number) + row for row in after[number]))
-    return result
+    subject: the same *text* and *rows* are placed otherwise under other defaults. *file*, the links file's name as
+    graph_files gives it (links_name), says its frame: the rows, in today's frame, are written in it, and its own rows
+    are read in today's frame (graph_files.inserted); None, or a file of today's layout, has today's frame."""
+    return graph_files.inserted(text, rows, file, order=row_order)
 
 
 def insert_rows(path: Path, rows: list[dict]) -> None:
     """Add *rows* to the links file *path* where inserted puts them; every other byte of the file stays as it is. A file
     that is not there yet is made of the rows alone. Rows go where their page's path puts them, so pull requests that
     add pages in different places add lines in different places."""
-    text = inserted(path.read_bytes().decode("utf-8") if path.exists() else "", rows)
+    text = inserted(path.read_bytes().decode("utf-8") if path.exists() else "", rows, frame_name(path))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.encode("utf-8"))
 
@@ -2577,7 +2638,7 @@ def apply_ids(write: bool = True) -> tuple[list[str], list[str]]:
     a row lean-facts synced (synced_rows).
     A links file that is not a regular file is a problem too, as writing through a symbolic link would change a file
     outside the folder. With a problem, or with *write* false, nothing is written."""
-    paths = sorted(LINKS.glob("*.jsonl"))
+    paths = links_paths()
     regular = [path for path in paths if path.is_file() and not path.is_symlink()]
     problems = [f"{path.relative_to(wiki.ROOT).as_posix()}: it is not a regular file"
                 for path in paths if path not in regular] + synced_rows()
@@ -3235,7 +3296,9 @@ EXCLUDED = ("v1", "Atlas")
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
                "scripts/mathgraph-map.jsonl")
 GRAPH_FOLDERS = ("scripts/card-moves.d/",)
+# A links file of today's layout (a name graph_batch.py takes), and one of either layout (graph_files).
 LINKS_FILE = re.compile(r"blueprint/links/[^/]+\.jsonl")
+ROWS_FILE = graph_files.ROWS
 UPSTREAM = "https://github.com/facebookresearch/atlas-lean.git"
 
 
@@ -3351,9 +3414,10 @@ def written_by_sync(path: str) -> bool:
 
 
 def replayed(path: str) -> bool:
-    """Whether a check replays the sync on *path* (see sync_output): what written_by_sync names, and a module's
-    sidecar (graph_files), where the baseline may hold digests."""
-    return written_by_sync(path) or graph_files.kind_of(path) == "sidecar"
+    """Whether a check replays the sync on *path* (see sync_output): what written_by_sync names, a module's sidecar
+    (graph_files), where the baseline may hold digests, and a links file of the per-record layout, which may hold
+    rows."""
+    return written_by_sync(path) or graph_files.kind_of(path) in ("sidecar", "rows")
 
 
 def extract_tree(base: str, into: Path, wanted) -> dict[str, str]:
@@ -3421,20 +3485,23 @@ def lean_view(index, targets: list, unindexed: list[str], changed: frozenset[str
 
 
 def numbered_rows() -> list[tuple[Path, int, dict]]:
-    """Every annotation of the links files (see LINKS), with its file and line, its lines split as Autoform splits
-    them (see records); a line that is no JSON object is left to malformed_rows."""
-    found = []
+    """Every annotation of the links files of both layouts (see links_paths), with its file and line, its lines split
+    as Autoform splits them (see records), in today's frame (see framed); a line that is no JSON object is left to
+    malformed_rows."""
+    found, frames = [], {}
     for path, number, line in link_lines():
         row = json_object(line)
         if row is not None:
-            found.append((path, number, row))
+            if path not in frames:
+                frames[path] = framing(path)
+            found.append((path, number, frames[path](row)))
     return found
 
 
 def link_lines() -> list[tuple[Path, int, str]]:
     """Every nonblank line of the links files, with its file and line (see numbered_rows); a byte that is not UTF-8
     is kept as a lone surrogate, which makes its line no row (see json_object)."""
-    return [(path, number, line) for path in sorted(LINKS.glob("*.jsonl"))
+    return [(path, number, line) for path in links_paths()
             for number, line in enumerate(records(path.read_bytes().decode("utf-8", "surrogateescape"))[0], 1)
             if line.strip()]
 
@@ -3554,8 +3621,8 @@ def link_view(index) -> dict:
             page, why = read_subject(row)
             words = None
             if page is None:
-                words = (f"a row of {path.name} about {page_name(row)} is one Autoform leaves out: {why}; a row names "
-                         "its page whole")
+                words = (f"a row of {file_label(path)} about {page_name(row)} is one Autoform leaves out: {why}; a "
+                         "row names its page whole")
             else:
                 rows_of[page] += 1
                 try:
@@ -4243,7 +4310,8 @@ def main(argv: list[str]) -> int:
     try:
         return run_command(argv)
     except graph_files.LayoutError as error:
-        # A record both layouts hold, or a module sidecar that cannot be read (graph_files).
+        # A record both layouts hold, a module sidecar that cannot be read, or a links row out of its file's frame or
+        # its folder's file (graph_files).
         print(f"error: {error}", file=sys.stderr)
         return 2
 

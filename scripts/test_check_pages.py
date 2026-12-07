@@ -20,6 +20,7 @@ from unittest.mock import patch
 from scripts import card_moves, cards, check_pages
 from scripts import generate_wiki as wiki
 from scripts import graph_batch
+from scripts import graph_files
 from scripts import sync_wiki as sync
 
 
@@ -481,6 +482,78 @@ class Rows(Fixture):
     def test_a_page_that_changes_its_id_is_an_error(self) -> None:
         lines = rows_with(b_md=row("Algebra/b.md", af(10)))
         self.assertFound(self.check(self.edit_rows(lines)), "rows", f"which was {af(4)}: an article keeps its id")
+
+
+class PerRecordRows(Fixture):
+    """Rows in both layouts (graph_files): the rows of Algebra/groups/ in their folder's file, read in today's frame."""
+
+    nested = "blueprint/links/roadmap/Algebra/groups/README.jsonl"
+
+    def per_record(self, text: str) -> str:
+        """The rows *text* (today's frame) as the per-record file of Algebra/groups/ holds them."""
+        return "".join(graph_files.row_text(json.loads(line), self.nested) + "\n" for line in text.splitlines())
+
+    def mixed_base(self) -> str:
+        """A base whose Algebra/groups/ rows are in their folder's file, as the rows' cutover leaves them."""
+        lines = BASE["blueprint/links/Algebra.jsonl"].splitlines()
+        return self.repo.commit({"blueprint/links/Algebra.jsonl": "\n".join(lines[:3]) + "\n",
+                                 self.nested: self.per_record("\n".join(lines[3:]))}, "per-record rows")
+
+    def test_moving_rows_between_the_layouts_changes_no_row(self) -> None:
+        # Either way, as the sync writes them: the same rows, so no row is added or removed, and no article is gone.
+        mixed = self.mixed_base()
+        back = self.repo.commit({**BASE, self.nested: None})
+        for base, head in ((self.base, mixed), (mixed, back)):
+            self.assertEqual(self.check(head, base=base), [])
+            with patch.object(wiki, "ROOT", self.repo.root):
+                found = check_pages.Check(check_pages.Git(self.repo.root), base, head, None)
+                self.assertEqual(found.changed_rows(), ([], []))
+        # A row that changes as it moves is added and removed.
+        lines = BASE["blueprint/links/Algebra.jsonl"].splitlines()
+        edited = self.repo.commit({"blueprint/links/Algebra.jsonl": "\n".join(lines[:3]) + "\n",
+                                   self.nested: self.per_record("\n".join(lines[3:]).replace(af(6), af(16)))})
+        with patch.object(wiki, "ROOT", self.repo.root):
+            added, removed = check_pages.Check(check_pages.Git(self.repo.root), self.base, edited, None).changed_rows()
+        self.assertEqual(([row.where for row in added], [row.where for row in removed]),
+                         ([f"{self.nested}:2"], ["blueprint/links/Algebra.jsonl:5"]))
+
+    def test_changes_check_as_in_todays_files(self) -> None:
+        added = {"blueprint/roadmap/Algebra/groups/h.md": "# H\n",
+                 "blueprint/roadmap/Algebra/groups/README.md": "# Groups\n\n- [G](g.md)\n- [H](h.md)\n"}
+        twice = row("Algebra/groups/g.md", af(9))
+        for name in ("today", "mixed"):
+            with self.subTest(base=name):
+                base = self.base if name == "today" else self.mixed_base()
+                algebra = self.repo.git("show", f"{base}:blueprint/links/Algebra.jsonl")
+                # A new page's row goes to its subject's file whichever layout its folder's rows are in.
+                head = self.repo.commit({**added, "blueprint/links/Algebra.jsonl": algebra
+                                         + row("Algebra/groups/h.md", af(8)) + "\n"})
+                self.assertEqual(self.check(head, base=base), [])
+                # A second row for a page, in either layout, is a page with two rows.
+                head = self.repo.commit({"blueprint/links/Algebra.jsonl": algebra + twice + "\n"})
+                self.assertFound(self.check(head, base=base), "rows", "has 2 rows")
+                self.repo.git("reset", "-q", "--hard", self.base)
+
+    def test_what_the_per_record_layout_refuses_is_an_error(self) -> None:
+        mixed = self.mixed_base()
+        text = self.repo.git("show", f"{mixed}:{self.nested}")
+        cases = (({"blueprint/links/roadmap/_defaults.json": "{}\n"}, "blueprint/links/roadmap/_defaults.json",
+                  "the mark of its own moved layout"),
+                 ({"blueprint/links/roadmap/Algebra/_defaults.json": "{}\n"},
+                  "blueprint/links/roadmap/Algebra/_defaults.json", "a defaults file below blueprint/links/"),
+                 ({self.nested: text.replace("../../../../roadmap/Algebra/groups/g.md",
+                                             "../roadmap/Algebra/groups/g.md")},
+                  f"{self.nested}:2", "is out of its file's frame: its uri '../roadmap/Algebra/groups/g.md'"),
+                 ({self.nested: text.replace("../../../../roadmap/Algebra/groups/g.md",
+                                             "../../../../roadmap/Algebra/g.md"),
+                   "blueprint/roadmap/Algebra/g.md": "# G\n"}, f"{self.nested}:2",
+                  "whose row belongs in blueprint/links/roadmap/Algebra/README.jsonl"))
+        for files, where, said in cases:
+            with self.subTest(where=where, said=said):
+                head = self.repo.commit(files)
+                found = self.errors(self.check(head, base=mixed))
+                self.assertTrue(any(said in line and where in line for line in found), found)
+                self.repo.git("reset", "-q", "--hard", mixed)
 
 
 class Ledger(Fixture):

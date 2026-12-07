@@ -182,7 +182,7 @@ class Fixture:
         self.git("init", "-q", "-b", "main")
         (root / "scripts").mkdir()
         # main's copy of the code the script itself runs (rb.own_code), as it must be where it runs from.
-        for name in ("check_formal_math_sync.py", "check_copyright.py", "remerge_bookkeeping.py",
+        for name in ("check_formal_math_sync.py", "check_copyright.py", "graph_files.py", "remerge_bookkeeping.py",
                      "bump/bump_branch.py"):
             (root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(SCRIPTS / name, root / "scripts" / name)
@@ -646,6 +646,33 @@ class RemergeTests(unittest.TestCase):
         stats = report["resolutions"]["links"][0]
         self.assertEqual((stats["rows"], stats["head_added"], stats["main_added"]),
                          ({"base": 3, "head": 4, "main": 4, "result": 5}, 1, 1))
+
+    def test_a_per_record_links_file_merges_as_todays_files_do(self) -> None:
+        # A folder's file of the per-record layout (graph_files) merges row by row as a subject's file, its rows read
+        # in today's frame for their order and written as each side holds them; a row out of its file's frame is left
+        # to a person.
+        path = "blueprint/links/roadmap/Algebra/README.jsonl"
+
+        def row(page: str, number: int, uri: str = "../../../roadmap/Algebra/") -> str:
+            return json.dumps({"subject": [{"type": "generic", "uri": f"{uri}{page}"}], "id": f"af_{number:024x}"})
+
+        self.base_ledger(["A1"])
+        self.repo.write(path, row("README.md", 1) + "\n" + row("a.md", 2) + "\n" + row("d.md", 5) + "\n")
+        self.repo.commit("base")
+        self.repo.checkout("pr", new=True)
+        self.repo.write(path, "\n".join([row("README.md", 1), row("a.md", 2), row("b.md", 3), row("d.md", 5)]) + "\n")
+        self.repo.commit("pr")
+        self.repo.checkout("main")
+        self.repo.write(path, "\n".join([row("README.md", 1), row("a.md", 2), row("c.md", 4), row("d.md", 5)]) + "\n")
+        self.repo.commit("main")
+        status, report = self.run_script()
+        self.assertEqual(status, rb.EXIT_RESOLVED, report.get("reason"))
+        self.assertEqual(self.repo.blob(report["result_tree"], path).split("\n"),
+                         [row("README.md", 1), row("a.md", 2), row("b.md", 3), row("c.md", 4), row("d.md", 5)])
+        self.assertEqual(report["resolutions"]["links"][0]["path"], path)
+        with self.assertRaisesRegex(rb.Refusal, "its uri '../roadmap/Algebra/b.md' does not start with the 2 `../`"):
+            rb.merge_links(path, row("a.md", 2), row("a.md", 2) + "\n" + row("b.md", 3, "../roadmap/Algebra/"),
+                           row("a.md", 2))
 
     def test_a_row_the_head_adds_is_placed_by_the_heads_rows(self) -> None:
         def row(page: str, number: int) -> str:
@@ -1378,6 +1405,8 @@ class UnitTests(unittest.TestCase):
         self.assertEqual(rb.kind_of("provenance/formal-math-sync.d/MathlibExt/Algebra.json"), "provenance")
         self.assertEqual(rb.kind_of("provenance/formal-math-sync.d/MathlibExt/Algebra/X.lean.json"), "provenance")
         self.assertEqual(rb.kind_of("blueprint/links/Algebra.jsonl"), "links")
+        self.assertEqual(rb.kind_of("blueprint/links/roadmap/Algebra/README.jsonl"), "links")
+        self.assertIsNone(rb.kind_of("blueprint/links/roadmap/Algebra/x.jsonl"))
         self.assertEqual(rb.kind_of("blueprint/roadmap/Algebra/rings/README.md"), "folder-page")
         for path in ("MathlibExt/Algebra/X.lean", "blueprint/roadmap/Algebra/page.md", "blueprint/coverage/README.md",
                      "provenance/functional-analysis/source-revisions.json", "scripts/check.sh"):

@@ -253,26 +253,29 @@ def heading_of(page: Path) -> str | None:
 
 
 def folder_rows(folder: str) -> dict[str, tuple[int, dict]]:
-    """The rows of the subject's links file about the pages in *folder* and below, by page below the roadmap, each with
-    its line number."""
-    path = sync.links_file(under(folder) / "README.md")
+    """The rows about the pages in *folder* and below, by page below the roadmap, each with its line number in its
+    file, in today's frame (sync_wiki.framed): those of the subject's links file of today's layout, and those of the
+    per-record layout's files of *folder* and of the folders below it (graph_files)."""
+    page = f"{graph_files.ROADMAP}/{folder}/README.md"
+    subject, own = (sync.links_path(name) for name in (graph_files.subject_file(page), graph_files.links_file(page)))
     found: dict[str, tuple[int, dict]] = {}
-    if not path.is_file():
-        return found
     marker = f"roadmap/{folder}/"
-    lines, _ = sync.records(path.read_text(encoding="utf-8"))
-    for number, line in enumerate(lines):
-        if marker not in unquote(line) or not line.strip():
+    for path in sync.links_paths():
+        if (path != subject and not path.is_relative_to(own.parent)) or not path.is_file():
             continue
-        row = json.loads(line)
-        found[sync.page_key(row)] = (number, row)
+        lines, _ = sync.records(path.read_text(encoding="utf-8"))
+        for number, line in enumerate(lines):
+            if marker not in unquote(line) or not line.strip():
+                continue
+            row = sync.framed(json.loads(line), path)
+            found[sync.page_key(row)] = (number, row)
     return found
 
 
 def taken_ids() -> set[str]:
     """Every article id the links files and the move ledger name, which no new row takes."""
     taken: set[str] = set()
-    for path in sorted(sync.LINKS.glob("*.jsonl")):
+    for path in sync.links_paths():
         taken.update(sync.ARTICLE_ID.findall(path.read_text(encoding="utf-8")))
     try:
         files, _ = card_moves.read_ledger(wiki.ROOT / "scripts")
@@ -375,12 +378,19 @@ def read_folder(folder: str, taxonomy: dict) -> Folder:
 
 
 def shared_files_problem() -> str | None:
-    """Why the files every regroup may read and rewrite whole cannot be: scripts/taxonomy.json and the subjects' links
-    files (blueprint/links/*.jsonl), each judged on the entry itself (os.lstat), must be regular files. One that is a
-    symbolic link would be read through and replaced by a regular file holding its target's bytes."""
+    """Why the files every regroup may read and rewrite whole cannot be: scripts/taxonomy.json and the links files of
+    both layouts (the subjects' blueprint/links/*.jsonl, and blueprint/links/roadmap/**/README.jsonl), each judged on
+    the entry itself (os.lstat), must be regular files, and the folders of the per-record layout regular folders. One
+    that is a symbolic link would be read through and replaced by a regular file holding its target's bytes. And the
+    rows must read as one set (sync_wiki.links_rows): none that both layouts hold, or out of its folder's file."""
     found = [wiki.ROOT / "scripts" / "taxonomy.json"]
     if sync.LINKS.is_dir() and not sync.LINKS.is_symlink():
-        found += sorted(path for path in sync.LINKS.iterdir() if path.name.endswith(".jsonl"))
+        # Both layouts' links files (graph_files.links_files lists them of any kind), and any link among the per-record
+        # layout's folders, which they would be read through.
+        roadmap = f"{graph_files.LINKS}/roadmap"
+        found += [sync.links_path(name) for name, regular in sync.links_source().files(graph_files.LINKS).items()
+                  if graph_files.ROWS.fullmatch(name)
+                  or not regular and (name == roadmap or name.startswith(roadmap + "/"))]
     elif os.path.lexists(sync.LINKS):
         found.append(sync.LINKS)
     for path in found:
@@ -392,6 +402,10 @@ def shared_files_problem() -> str | None:
         if not expected(mode):
             return (f"{path.relative_to(wiki.ROOT)}: not a regular {'folder' if path == sync.LINKS else 'file'} (a "
                     "symbolic link, say), which this would read through and rewrite whole; make it one first")
+    try:
+        sync.links_rows()
+    except graph_files.LayoutError as error:
+        return str(error)
     return None
 
 
@@ -1224,7 +1238,7 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
         for number, line in enumerate(records):
             if not line.strip():
                 continue
-            page = row_page(line)
+            page = row_page(line, f"blueprint/{relative}")
             if number in rebased or (page is not None and f"roadmap/{page}" in pages):
                 picked.append(line)
                 if page is not None:
@@ -1256,9 +1270,10 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     return Scratch(root, vault, snapshot, stubs, chosen)
 
 
-def row_page(line: str) -> str | None:
-    """The page a links file's row names in its first subject, below the roadmap, as written (not merged with the
-    defaults), or None."""
+def row_page(line: str, file: str | None = None) -> str | None:
+    """The page a row of the links file *file* (from the repository's root; None for one of today's layout) names in
+    its first subject, below the roadmap, as written (not merged with the defaults) and read in today's frame
+    (graph_files.canonical), or None."""
     if match := SUBJECT_URI.match(line):
         uri = match.group(1)
     else:
@@ -1269,6 +1284,10 @@ def row_page(line: str) -> str | None:
         subjects = row.get("subject") if isinstance(row, dict) else None
         uri = subjects[0].get("uri") if isinstance(subjects, list) and subjects and isinstance(subjects[0], dict) else None
     if not isinstance(uri, str):
+        return None
+    try:
+        uri = graph_files.canonical({"subject": [{"uri": uri}]}, file)["subject"][0]["uri"]
+    except graph_files.LayoutError:
         return None
     path = os.path.normpath(os.path.join("links", unquote(urlsplit(uri).path)))
     return path[len("roadmap/"):] if path.startswith("roadmap/") else None
@@ -1404,7 +1423,9 @@ def fix_subjects(vault: Path, plan_: Plan, journal: Journal | None = None) -> li
     keeping every other part of the row; the pages fixed."""
     fixed = []
     ids = {article_id: (old, new) for old, new, article_id in plan_.moved}
-    for path in sorted((vault / "links").glob("*.jsonl")):
+    for path in sync.links_paths(vault / "links"):
+        # Each row read and written in its file's frame (graph_files).
+        name = sync.links_name(path, vault / "links")
         base = path.read_bytes()
         records, ends = sync.records(base.decode("utf-8"))
         changed = False
@@ -1414,14 +1435,14 @@ def fix_subjects(vault: Path, plan_: Plan, journal: Journal | None = None) -> li
             match = sync.ARTICLE_ID.search(line)
             if not match:
                 continue
-            row = json.loads(line)
+            row = graph_files.canonical(json.loads(line), name)
             if row.get("id") not in ids:
                 continue
             old, new = ids[row["id"]]
-            if row_page(line) == new:
+            if row_page(line, name) == new:
                 continue
             row["subject"][0]["uri"] = f"../roadmap/{new}"
-            records[number] = json.dumps(row, ensure_ascii=False)
+            records[number] = graph_files.row_text(row, name)
             changed = True
             fixed.append(new)
         if changed:
@@ -2078,11 +2099,11 @@ def moved_rows_problems(plan_: Plan) -> list[str]:
     """Each moved page or folder page whose row, found by its id, the sync does not read as about its new path."""
     found: dict[str, str] = {}
     wanted = {article_id: new for _, new, article_id in plan_.moved}
-    for path in sorted(sync.LINKS.glob("*.jsonl")):
+    for path in sync.links_paths():
         for line in sync.records(path.read_text(encoding="utf-8"))[0]:
             match = sync.ARTICLE_ID.search(line) if line.strip() else None
             if match and match.group() in wanted:
-                row = json.loads(line)
+                row = sync.framed(json.loads(line), path)
                 if row.get("id") in wanted:
                     found[row["id"]] = sync.page_key(row)
     return [f"{new}: its row ({article_id}) " + (f"names {found[article_id]}" if article_id in found else "is gone")
@@ -2097,11 +2118,26 @@ def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
         page = row["subject"][0]["uri"].removeprefix("../roadmap/")
         by_file.setdefault(sync.links_file(under(page)), []).append(row)
     for path, rows in by_file.items():
-        # As sync_wiki.insert_rows writes them, through the journal.
+        # As sync_wiki.insert_rows writes them, through the journal, in the file's frame.
         base = path.read_bytes() if path.exists() else None
-        journal.write(path, sync.inserted(base.decode("utf-8") if base is not None else "", rows).encode("utf-8"),
-                      base=base)
+        journal.write(path, sync.inserted(base.decode("utf-8") if base is not None else "", rows,
+                                          sync.frame_name(path)).encode("utf-8"), base=base)
     return plan_.rows
+
+
+def place_rows(journal: Journal) -> list[str]:
+    """Move each per-record row the moves left in another folder's file than its page's, as `autoform move` leaves the
+    row of a page it moves alone, to its page's folder file (graph_files.placed_rows), through the journal; the links
+    files written or removed, by path from the repository's root."""
+    written = graph_files.placed_rows(sync.links_source())
+    for name, data in sorted(written.items()):
+        path = sync.links_path(name)
+        base = path.read_bytes() if path.exists() else None
+        if data is None:
+            journal.remove(path, base=base)
+        else:
+            journal.write(path, data, base=base)
+    return sorted(written)
 
 
 def base_problem(slug: str, base: str, published: Sources, named: str | None = None,
@@ -2353,6 +2389,8 @@ def main(argv: list[str]) -> int:
         rows = insert_new_rows(plan_, journal)
         for row in rows:
             log(f"row: {json.dumps(row, ensure_ascii=False)}")
+        if placed := place_rows(journal):
+            log(f"rows placed in their pages' folder files: {', '.join(placed)}")
         if problems := moved_rows_problems(plan_):
             raise RuntimeError("rows left behind: " + "; ".join(problems[:10]))
         log(f"rows: the {len(plan_.moved)} moved pages' rows name their new paths, ids kept")
