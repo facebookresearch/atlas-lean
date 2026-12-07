@@ -4,7 +4,7 @@ Deciding whether the White team has a forced win in a team motion-planning game,
 information, is RE-complete already with copies of the locking 2-toggle, and with copies of any interacting-tunnel
 reversible deterministic gadget.
 
-**Theorem.** In the sense of [gadgets and motion-planning games](gadgets-and-motion-planning-games.md):
+**Theorem.** In the sense of [gadgets and motion-planning games](gadgets-and-tunnel-gadgets.md):
 
 1. team motion planning with the locking 2-toggle gadget is RE-complete, and thus undecidable;
 2. for every fixed interacting-$k$-tunnel reversible deterministic gadget, team motion planning with that gadget is
@@ -18,7 +18,15 @@ same gadgets is EXPTIME-complete instead.
 
 ## Depends on
 
-- [Gadgets and motion-planning games](gadgets-and-motion-planning-games.md)
+- [Gadgets and tunnel gadgets](gadgets-and-tunnel-gadgets.md)
+- [Deterministic and reversible gadgets](deterministic-and-reversible-gadgets.md)
+- [Gadgets with interacting tunnels](gadgets-with-interacting-tunnels.md)
+- [The locking 2-toggle](the-locking-2-toggle.md)
+- [Systems of gadgets and motion-planning games](systems-of-gadgets-and-motion-planning-games.md)
+- [Deterministic reversible gadgets are matchings](deterministic-reversible-gadgets-are-matchings.md)
+- [PSPACE-completeness of one-player gadget games](pspace-completeness-of-one-player-gadget-games.md)
+- [EXPTIME-completeness of two-player gadget games](exptime-completeness-of-two-player-gadget-games.md)
+- [Non-interacting gadget games are in NL](non-interacting-gadget-games-are-in-nl.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
