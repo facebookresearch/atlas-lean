@@ -52,3 +52,35 @@ example : (13 : ℤ) ≤ (boundedSubsetSums 1 5 cutoffFixture).card := by
   rw [mixedSignSubsetSumBound_eq_of_cutoff_lt 3 4 1 5
     (by decide) (by decide) (by decide) (by decide)] at h
   exact h
+
+-- Singletons (including zero) and distinct pairs (both with and without zero) give these sums.
+example : boundedSubsetSums 1 1 ({-1, 0, 1} : Finset ℤ) = {-1, 0, 1} := by
+  rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
+  decide
+
+example : ∃ A : Finset ℤ, 0 ∈ A ∧ (A.filter (· < 0)).card = 1 ∧ (A.filter (0 < ·)).card = 1 ∧
+    ((boundedSubsetSums 1 1 A).card : ℤ) = mixedSignZeroSubsetSumBound 1 1 1 1 := by
+  refine ⟨{-1, 0, 1}, by decide, by decide, by decide, ?_⟩
+  rw [mixedSignZeroSubsetSumBound_one_one_one_one,
+    boundedSubsetSums_one_eq_union_offDiag _ _ (by decide)]
+  decide
+
+private def zeroCutoffFixture : Finset ℤ := insert 0 cutoffFixture
+
+-- At height two both ends lose terms. The distinct-pair extrema are -3 + -2 and 3 + 4.
+set_option maxRecDepth 2048 in
+example : boundedSubsetSums 1 6 zeroCutoffFixture = Finset.Icc (-5) 7 ∧
+    ((boundedSubsetSums 1 6 zeroCutoffFixture).card : ℤ) = mixedSignZeroSubsetSumBound 3 4 1 6 := by
+  rw [boundedSubsetSums_one_eq_union_offDiag _ _ (by decide),
+    mixedSignZeroSubsetSumBound_eq_triangular 3 4 1 6
+      (by decide) (by decide) (by decide) (by decide)]
+  decide
+
+-- A client with no upper cut and a lower cut of three: the bound is 3 + 1 + 1 - 1 = 4.
+example : (4 : ℤ) ≤ (boundedSubsetSums 3 0 ({-2, 0, 3, 8} : Finset ℤ)).card := by
+  have h := (card_boundedSubsetSums_ge_mixedSign_zero 1 2 3 0
+    (by decide) (by decide) (by decide) (by decide)).1 {-2, 0, 3, 8}
+    (by decide) (by decide) (by decide)
+  rw [mixedSignZeroSubsetSumBound_eq_triangular 1 2 3 0
+    (by decide) (by decide) (by decide) (by decide)] at h
+  exact h

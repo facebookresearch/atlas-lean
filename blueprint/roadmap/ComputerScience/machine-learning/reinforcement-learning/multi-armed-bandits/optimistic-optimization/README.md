@@ -21,6 +21,8 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
 - [Local smoothness around a maximizer](local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](bounded-diameters.md)
 - [Well-shaped cells](well-shaped-cells.md)
+- [Set of ε-optimal points](epsilon-optimal-points.md)
+- [Near-optimality condition](near-optimality-condition.md)
 - [Near-optimality dimension](near-optimality-dimension.md)
 - [Loss of a returned point](loss.md)
 - [Loss when the maximum is attained](loss-when-the-maximum-is-attained.md)
@@ -34,4 +36,4 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
   in Neural Information Processing Systems 24 (NeurIPS 2011).
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
-  <https://hal.science/hal-00747575v5>), Chapters 3 and 4.
+  [From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning](https://hal.science/hal-00747575v5)), Chapters 3 and 4.

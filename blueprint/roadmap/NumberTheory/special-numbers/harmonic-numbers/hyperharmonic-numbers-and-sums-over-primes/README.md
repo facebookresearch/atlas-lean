@@ -32,6 +32,7 @@
 - [The coefficient $b_1(1, 0, 0, 3)$](li-coeff-b1-one-zero-zero-three.md)
 - [Asymptotic of generalized hyperharmonic numbers](generalized-hyperharmonic-is-equivalent.md)
 - [Explicit formula for type II alternating hyperharmonic numbers](alternating-hyperharmonic-type-ii-eq-sum.md)
+- [Even indices at order two for type III](alternating-hyperharmonic-type-iii-two-e.md)
 - [Explicit formulas for type I and type III alternating hyperharmonic numbers](alternating-hyperharmonic-type-i-type-ii.md)
 - [Asymptotics of type I alternating hyperharmonic numbers](alternating-hyperharmonic-type-i-is-equi.md)
 - [Asymptotic of type II alternating hyperharmonic numbers](alternating-hyperharmonic-type-ii-is-equ.md)

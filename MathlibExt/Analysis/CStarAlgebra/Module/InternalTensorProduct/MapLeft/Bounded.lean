@@ -93,6 +93,17 @@ private theorem leftSquareComplement (L : AdjointableOperator B₁ E₁ F₁) :
     AdjointableOperator.algebraMap_apply,
     RCLike.real_smul_eq_coe_smul (K := ℂ)] using h
 
+/-- Let `B` be a possibly nonunital complex C⋆-algebra with a partial order on `Bᵐᵒᵖ`, and
+let `E` be a complex module with a norm, an action of `Bᵐᵒᵖ` and a `CStarModule Bᵐᵒᵖ E`
+structure. Then the right inner product is linear over real scalars in its second argument:
+`rightInner x (r • y) = r • rightInner x y` for every `r : ℝ` and `x y : E`. -/
+private theorem rightInner_real_smul_right {B : Type*} {E : Type*} [NonUnitalCStarAlgebra B]
+    [PartialOrder Bᵐᵒᵖ] [AddCommGroup E] [Module ℂ E] [SMul Bᵐᵒᵖ E] [Norm E]
+    [CStarModule Bᵐᵒᵖ E] (r : ℝ) (x y : E) :
+    rightInner (B := B) x (r • y) = r • rightInner (B := B) x y :=
+  congrArg (fun a : Bᵐᵒᵖ => a.unop)
+    (CStarModule.inner_smul_right_real (A := Bᵐᵒᵖ) (z := r) (x := x) (y := y))
+
 omit [StarOrderedRing B₁ᵐᵒᵖ] [StarOrderedRing B₂ᵐᵒᵖ]
   [CompleteSpace E₁] [CompleteSpace F₁] [CompleteSpace E₂] in
 private theorem rawLeftMap_squareSplit
@@ -107,59 +118,16 @@ private theorem rawLeftMap_squareSplit
   have hCoeff (x y : E₁) :
       rightInner (B := B₁) (L x) (L y) + rightInner (B := B₁) (S x) (S y) =
         (‖L‖ ^ 2 : ℝ) • rightInner (B := B₁) x y := by
-    rw [L.adjoint_inner, S.adjoint_inner, ← rightInner_add_right, hSquare]
-    calc
-      rightInner (B := B₁) x ((‖L‖ ^ 2 : ℝ) • y) =
-          rightInner (B := B₁) x (((‖L‖ ^ 2 : ℝ) : ℂ) • y) :=
-        congrArg (fun v : E₁ => rightInner (B := B₁) x v)
-          (RCLike.real_smul_eq_coe_smul (K := ℂ) (‖L‖ ^ 2) y)
-      _ = ((‖L‖ ^ 2 : ℝ) : ℂ) • rightInner (B := B₁) x y :=
-        rightInner_smul_right (B := B₁) ((‖L‖ ^ 2 : ℝ) : ℂ) x y
-      _ = (‖L‖ ^ 2 : ℝ) • rightInner (B := B₁) x y :=
-        (RCLike.real_smul_eq_coe_smul (K := ℂ) (‖L‖ ^ 2)
-          (rightInner (B := B₁) x y)).symm
+    rw [L.adjoint_inner, S.adjoint_inner, ← rightInner_add_right, hSquare,
+      rightInner_real_smul_right (‖L‖ ^ 2) x y]
   induction z using TensorProduct.inductionOn with
   | tmul x u =>
     induction w using TensorProduct.inductionOn with
     | tmul y v =>
       simp only [rawLeftMap_tmul, rawInner_tmul_tmul]
-      calc
-        _ = rightInner (B := B₂) u
-            ((φ (rightInner (B := B₁) (L x) (L y)) +
-              φ (rightInner (B := B₁) (S x) (S y))) v) := by
-          rw [AdjointableOperator.add_apply, rightInner_add_right]
-        _ = rightInner (B := B₂) u
-            (φ (rightInner (B := B₁) (L x) (L y) +
-              rightInner (B := B₁) (S x) (S y)) v) := by rw [map_add]
-        _ = rightInner (B := B₂) u
-            (φ (((‖L‖ ^ 2 : ℝ) : ℂ) • rightInner (B := B₁) x y) v) := by
-          exact congrArg (fun a : B₁ => rightInner (B := B₂) u (φ a v))
-            ((hCoeff x y).trans
-              (RCLike.real_smul_eq_coe_smul (K := ℂ) (‖L‖ ^ 2)
-                (rightInner (B := B₁) x y)))
-        _ = (‖L‖ ^ 2 : ℝ) •
-            rightInner (B := B₂) u (φ (rightInner (B := B₁) x y) v) := by
-          calc
-            rightInner (B := B₂) u
-                (φ (((‖L‖ ^ 2 : ℝ) : ℂ) • rightInner (B := B₁) x y) v) =
-                rightInner (B := B₂) u
-                  ((((‖L‖ ^ 2 : ℝ) : ℂ) • φ (rightInner (B := B₁) x y)) v) :=
-              congrArg (fun Q : AdjointableOperator.End B₂ E₂ =>
-                rightInner (B := B₂) u (Q v))
-                (map_smul φ ((‖L‖ ^ 2 : ℝ) : ℂ) (rightInner (B := B₁) x y))
-            _ = rightInner (B := B₂) u
-                (((‖L‖ ^ 2 : ℝ) : ℂ) • (φ (rightInner (B := B₁) x y) v)) :=
-              congrArg (fun w : E₂ => rightInner (B := B₂) u w)
-                (AdjointableOperator.smul_apply ((‖L‖ ^ 2 : ℝ) : ℂ)
-                  (φ (rightInner (B := B₁) x y)) v)
-            _ = ((‖L‖ ^ 2 : ℝ) : ℂ) •
-                rightInner (B := B₂) u (φ (rightInner (B := B₁) x y) v) :=
-              rightInner_smul_right (B := B₂) ((‖L‖ ^ 2 : ℝ) : ℂ) u
-                (φ (rightInner (B := B₁) x y) v)
-            _ = (‖L‖ ^ 2 : ℝ) •
-                rightInner (B := B₂) u (φ (rightInner (B := B₁) x y) v) :=
-              (RCLike.real_smul_eq_coe_smul (K := ℂ) (‖L‖ ^ 2)
-                (rightInner (B := B₂) u (φ (rightInner (B := B₁) x y) v))).symm
+      rw [← rightInner_add_right, ← AdjointableOperator.add_apply, ← map_add, hCoeff x y,
+        LinearMapClass.map_smul_of_tower φ (‖L‖ ^ 2 : ℝ) (rightInner (B := B₁) x y)]
+      exact rightInner_real_smul_right (‖L‖ ^ 2) u (φ (rightInner (B := B₁) x y) v)
     | add w w' hw hw' =>
       simp only [map_add, smul_add]
       rw [add_add_add_comm, hw, hw']

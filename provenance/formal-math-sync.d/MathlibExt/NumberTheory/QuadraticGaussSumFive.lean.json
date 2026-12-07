@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticGaussSumFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "60c5a1c39cc7521beb38a442063991d62199511fb041e3d0265e617a087dc989", "rationale": "ATLAS-side rename in #3965: the scoped `Fact (Nat.Prime 5)` instance is named `instFactPrimeOfNatNat_mathlibExt`, stable under a consumer import prefix. Record the ATLAS-side changes already merged in fcda62f6077471d6f7053cb66bd425e68e5e5ca9 (Merge pull request #1930 from Deicyde/quality/mathlib-dups-numbertheory); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b4635d4625716d3fc74992890728297c81c0724e458b319ba734bdefd9abc17d"}
+  ]
+}

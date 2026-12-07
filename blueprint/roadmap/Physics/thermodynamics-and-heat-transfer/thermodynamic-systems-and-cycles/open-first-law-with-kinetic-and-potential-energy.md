@@ -15,10 +15,6 @@ while its stream kinetic terms are essential. Since $H = U + PV$ gives $H' = U' 
 replacing $U'$ by $H'$ requires $(PV)' = 0$; a constant volume (incompressible contents) leaves $(PV)' = V P'$, which is not zero
 when the pressure changes.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*, 2nd edition, paperback, seventh printing (November 2026), Nob Hill Publishing; freely distributed by the authors at <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/> (page numbers below are the printed ones): Section 6.1, Equations 6.2–6.5 (pp. 273–275), where $\dot W$ is the work done on the system; Section 6.2, the step from Equation 6.7 to Equation 6.8 via $dH = dU + P\,dV + V\,dP$ (p. 276).

@@ -20,7 +20,8 @@ contributes one change of letter regardless of the intervening letter.
 `rhoAbRed_paperfolding_even` shows that at every positive even length exactly three reductions
 remain when counted up to rearrangement. At lengths greater than one and congruent to one
 modulo four, `rhoAbRed_paperfolding_mod_four_one` counts four: one for each neighboring even
-run count and two for the intervening odd run count.
+run count and two for the intervening odd run count. At lengths $8n+1$ with $n \ge 1$,
+`rhoRed_paperfolding_eight_mul_add_one` counts four distinct reductions before rearrangement.
 
 ## References
 
@@ -28,7 +29,9 @@ run count and two for the intervening odd run count.
   [Reduced Complexities for Sequences Over Finite Alphabets](https://math.colgate.edu/~integers/aa34/aa34.pdf),
   INTEGERS 26 (2026), Article A34, pp. 1–15, Lemmas 4–6 and 8 and Theorem 3
   (even and length-one-modulo-four cases). The proof here uses the run analysis and
-  constructs the two extreme run counts by repeatedly halving an even shift.
+  constructs the two extreme run counts by repeatedly halving an even shift. The proof of the
+  $8n+1$ case (Lemma 6, pp. 9–10) reuses `red_odd_length_odd_start` and
+  `paperfoldingSeq_odd_factor_boundaries` from this module.
 * The odd-length proof reuses `rhoRed_paperfolding_two_mul.red_factor_even_start`,
   `rhoRed_paperfolding_two_mul.red_even_length_even_start`, and
   `rhoRed_paperfolding_two_mul.red_factor_succ` from this module.
@@ -324,15 +327,17 @@ private theorem red_odd_length_odd_start (m j : ℕ) (hm : 0 < m) :
     show 2 * j + 1 + 1 = 2 * (j + 1) by omega, paperfoldingSeq_even_add j 1 rfl,
     paperfoldingSeq_odd, show k + right + 1 = 2 * m + right by omega] at hred
 
+private theorem red_odd_length_even_start (m j : ℕ) :
+    redWord (factorList paperfoldingSeq (4 * m + 1) (2 * j)) =
+      List.iterate Bool.not (paperfoldingSeq (2 * j)) (2 * m + 1) := by
+  simpa only [Nat.zero_add, Nat.add_zero, Nat.add_comm 1 (2 * m),
+    show 2 * (2 * m) = 4 * m by omega] using
+    rhoRed_paperfolding_two_mul.red_factor_even_start (2 * m) j 0 1
+      (rhoRed_paperfolding_two_mul.red_factor_one _)
+
 private theorem signatures_mod_four_one (m : ℕ) (hm : 0 < m) :
     (Set.range fun i => signature (redWord (factorList paperfoldingSeq (4 * m + 1) i))) =
       {(2 * m, m), (2 * m + 1, m), (2 * m + 1, m + 1), (2 * (m + 1), m + 1)} := by
-  have heven (j : ℕ) : redWord (factorList paperfoldingSeq (4 * m + 1) (2 * j)) =
-      List.iterate Bool.not (paperfoldingSeq (2 * j)) (2 * m + 1) := by
-    simpa only [Nat.zero_add, Nat.add_zero, Nat.add_comm 1 (2 * m),
-      show 2 * (2 * m) = 4 * m by omega] using
-      rhoRed_paperfolding_two_mul.red_factor_even_start (2 * m) j 0 1
-        (rhoRed_paperfolding_two_mul.red_factor_one _)
   have hlong : 2 * m + 1 + 1 = 2 * (m + 1) := by omega
   have hextreme (b : Bool) : ∃ i, signature (redWord (factorList paperfoldingSeq (4 * m + 1) i)) =
       (2 * (m + b.toNat), m + b.toNat) := by
@@ -345,7 +350,7 @@ private theorem signatures_mod_four_one (m : ℕ) (hm : 0 < m) :
   constructor
   · rintro ⟨i, rfl⟩
     obtain ⟨j, rfl | rfl⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-    · rw [heven, signature_odd]
+    · rw [red_odd_length_even_start, signature_odd]
       cases paperfoldingSeq (2 * j) <;> simp
     · rw [red_odd_length_odd_start m j hm]
       generalize (decide (paperfoldingSeq (2 * j) ≠ paperfoldingSeq (j + 2 * m))) = a
@@ -355,10 +360,10 @@ private theorem signatures_mod_four_one (m : ℕ) (hm : 0 < m) :
           signature_odd, Bool.not_true, Bool.not_false] <;> simp
   · rintro (rfl | rfl | rfl | rfl)
     · simpa using hextreme false
-    · exact ⟨2, by rw [show (2 : ℕ) = 2 * 1 by decide, heven, signature_odd,
-        paperfoldingSeq_even]; simp⟩
-    · exact ⟨0, by rw [show (0 : ℕ) = 2 * 0 by decide, heven, signature_odd,
-        paperfoldingSeq_even]; simp⟩
+    · exact ⟨2, by rw [show (2 : ℕ) = 2 * 1 by decide, red_odd_length_even_start,
+        signature_odd, paperfoldingSeq_even]; simp⟩
+    · exact ⟨0, by rw [show (0 : ℕ) = 2 * 0 by decide, red_odd_length_even_start,
+        signature_odd, paperfoldingSeq_even]; simp⟩
     · simpa using hextreme true
 
 /-- **Reduced abelian complexity of the paperfolding word at lengths 1 mod 4.** Let $f$ be the
@@ -382,5 +387,76 @@ public theorem rhoAbRed_paperfolding_mod_four_one (n : ℕ)
     ?_, ?_, ?_, ?_, ?_, ?_, rfl⟩
   all_goals simp only [ne_eq, Prod.mk.injEq]
   all_goals omega
+
+/-- **Reduced complexity of the paperfolding word at lengths 8n + 1.** Let $f$ be the regular
+paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
+length-$n$ factors of $f$. For every $n \ge 1$, $\rho^{\mathrm{red}}_f(8n+1) = 4$.
+
+Source: John M. Campbell, James D. Currie, and Narad
+Rampersad, "Reduced Complexities for Sequences Over Finite
+Alphabets", Lemma 6. -/
+public theorem rhoRed_paperfolding_eight_mul_add_one (n : ℕ)
+    (hn : 1 ≤ n) :
+    rhoRed paperfoldingSeq (8 * n + 1) = 4 := by
+  have hlen : 4 * (2 * n) + 1 = 8 * n + 1 := by omega
+  have hhalf : 2 * (2 * n) = 4 * n := by omega
+  have heven (j : ℕ) : redWord (factorList paperfoldingSeq (8 * n + 1) (2 * j)) =
+      List.iterate Bool.not (paperfoldingSeq (2 * j)) (4 * n + 1) := by
+    simpa only [hlen, hhalf] using red_odd_length_even_start (2 * n) j
+  have hodd (j : ℕ) := red_odd_length_odd_start (2 * n) j (by omega)
+  simp only [hlen, hhalf] at hodd
+  -- At even indices the two boundary letters, separated by `4 * n`, coincide.
+  have hsame (j : ℕ) (hj : j % 2 = 0) :
+      paperfoldingSeq (j + 4 * n) = paperfoldingSeq j := by
+    obtain ⟨r, rfl⟩ : ∃ r, j = 2 * r := ⟨j / 2, by omega⟩
+    simp only [show 2 * r + 4 * n = 2 * (r + 2 * n) by omega, paperfoldingSeq_even,
+      show (r + 2 * n) % 2 = r % 2 by omega]
+  have hletter (j : ℕ) (hj : j % 2 ≠ 0) : paperfoldingSeq (2 * j) = true := by
+    simp [paperfoldingSeq_even, show j % 2 = 1 by omega]
+  -- The existing boundary witnesses force an odd `j`, and hence the first letter
+  -- determines whether neither or both boundaries add a run.
+  have hextreme (b : Bool) : ∃ i, redWord (factorList paperfoldingSeq (8 * n + 1) i) =
+      List.iterate Bool.not b (4 * n + 2 * b.toNat) := by
+    obtain ⟨j, hj, hj'⟩ := paperfoldingSeq_odd_factor_boundaries (2 * n) (by omega) b
+    rw [hhalf] at hj'
+    have hj0 : j % 2 ≠ 0 := by
+      intro h
+      have heq := (hsame j h).symm.trans hj'
+      cases paperfoldingSeq j <;> simp at heq
+    refine ⟨2 * j + 1, ?_⟩
+    rw [hodd, hj', hj, hletter j hj0]
+    cases b <;> simp [Nat.add_assoc]
+  have length_ne {a b : Bool} {k l : ℕ} (h : k ≠ l) :
+      List.iterate Bool.not a k ≠ List.iterate Bool.not b l := by
+    intro hw
+    apply h
+    simpa only [List.length_iterate] using congrArg List.length hw
+  have middle_ne : List.iterate Bool.not false (4 * n + 1) ≠
+      List.iterate Bool.not true (4 * n + 1) := by
+    intro hw
+    simpa using congrArg List.head? hw
+  rw [rhoRed_eq_ncard_range, Set.ncard_eq_four]
+  refine ⟨List.iterate Bool.not false (4 * n), List.iterate Bool.not false (4 * n + 1),
+    List.iterate Bool.not true (4 * n + 1), List.iterate Bool.not true (4 * n + 2),
+    length_ne (by omega), length_ne (by omega), length_ne (by omega), middle_ne,
+    length_ne (by omega), length_ne (by omega), ?_⟩
+  ext w
+  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, rfl⟩
+    obtain ⟨j, rfl | rfl⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
+    · rw [heven]
+      cases paperfoldingSeq (2 * j) <;> simp
+    · rw [hodd]
+      by_cases hj : j % 2 = 0
+      · rw [hsame j hj]
+        cases paperfoldingSeq j <;> cases paperfoldingSeq (2 * j) <;> simp
+      · rw [hletter j hj]
+        cases paperfoldingSeq j <;> cases paperfoldingSeq (j + 4 * n) <;> simp [Nat.add_assoc]
+  · rintro (rfl | rfl | rfl | rfl)
+    · simpa using hextreme false
+    · exact ⟨0, by rw [show (0 : ℕ) = 2 * 0 by decide, heven, paperfoldingSeq_even]; rfl⟩
+    · exact ⟨2, by rw [show (2 : ℕ) = 2 * 1 by decide, heven, paperfoldingSeq_even]; rfl⟩
+    · simpa using hextreme true
 
 end MathlibExt.Combinatorics.ReducedComplexitiesWanted

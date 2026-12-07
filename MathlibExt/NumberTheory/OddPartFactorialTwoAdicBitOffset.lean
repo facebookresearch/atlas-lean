@@ -23,13 +23,15 @@ the normalized odd double factorials. As in Davis's proof, taking differences at
 indices before summing reduces the calculation to a geometric sum. If $z,w$ satisfy the
 factorial-limit and normalized odd-double-factorial-limit congruences at every $e \ge 3$,
 then $zw$ is congruent to the normalized consecutive factorial difference modulo $2^{e-1}$
-at every such exponent, by the same dyadic step.
+at every such exponent. These same congruences force any $K$ translating the unstable bits to
+satisfy $K = -zw$.
 
 ## References
 
 * Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-  Sequences 29 (2026), Article 26.3.1, pp. 1–10, Theorem 1 (p. 3), proof (pp. 6–7), and
-  Theorem 12 (p. 6), using Lemma 5 (p. 4), Corollary 8 (p. 5), and Definition 11 (p. 6).
+  Sequences 29 (2026), Article 26.3.1, pp. 1–10, Theorem 1 (p. 3), Theorems 12 and 14 (p. 6),
+  and the joint proof of Theorems 1 and 14 (pp. 6–7), using Lemma 5 (p. 4), Corollary 8 (p. 5),
+  and Definition 11 (p. 6).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf
 * Donald M. Davis, *Binomial Coefficients Involving Infinite Powers of Primes*, American
   Mathematical Monthly 121 (2014), pp. 734–737, Corollary 1.2 (the factorial limit).
@@ -105,6 +107,40 @@ private theorem oddFactorial_div_succ (e j : ℕ) (he : 2 ≤ e) :
           normalizedOddDoubleFactorial (e + 1 + j)) by ring,
     Int.add_mul_ediv_left _ _ (by positivity)]
 
+private theorem reduction_eq_iff (d : ℕ) (x y : ℤ_[2]) :
+    PadicInt.toZModPow d x = PadicInt.toZModPow d y ↔ (2 : ℤ_[2]) ^ d ∣ x - y := by
+  rw [← sub_eq_zero, ← map_sub, ← RingHom.mem_ker, PadicInt.ker_toZModPow,
+    Ideal.mem_span_singleton, Nat.cast_ofNat]
+
+-- Both the existence and uniqueness proofs use the same telescope at precision `d`.
+private theorem unstable_add_neg_mul_congr (z w : ℤ_[2]) (d e : ℕ) (he : 2 ≤ e)
+    (ha : ∀ j : ℕ, (oddFactorial (e + j) : ZMod (2 ^ d)) = PadicInt.toZModPow d z)
+    (hb : ∀ j : ℕ, (normalizedOddDoubleFactorial (e + j + 1) : ZMod (2 ^ d)) =
+      PadicInt.toZModPow d w) :
+    (2 : ℤ_[2]) ^ d ∣ (unstableBits e d : ℤ_[2]) + -(z * w) - (stableBits (e + 1) d : ℤ_[2]) := by
+  let c := PadicInt.toZModPow d z * PadicInt.toZModPow d w
+  let q (j : ℕ) : ℤ := (oddFactorial (e + j) : ℤ) / (2 : ℤ) ^ (e + 1)
+  have hq (j : ℕ) : (q j : ZMod (2 ^ d)) = (q 0 : ZMod (2 ^ d)) + (2 ^ j - 1) * c := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      have hs : q (j + 1) =
+          q j + 2 ^ j * oddFactorial (e + j) * normalizedOddDoubleFactorial (e + j + 1) :=
+        oddFactorial_div_succ e j he
+      rw [hs]
+      simp only [Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
+        ha, hb, ih, pow_succ, c]
+      ring
+  have hpow : (2 : ZMod (2 ^ d)) ^ d = 0 := by
+    exact_mod_cast ZMod.natCast_self (2 ^ d)
+  have hcast (j : ℕ) : (q j : ZMod (2 ^ d)) =
+      ((oddFactorial (e + j) / 2 ^ (e + 1) : ℕ) : ZMod (2 ^ d)) := by
+    rw [← Int.cast_natCast, Int.natCast_ediv, Nat.cast_pow, Nat.cast_ofNat]
+  apply (reduction_eq_iff d _ _).mp
+  rw [map_add, map_neg, map_mul, map_natCast, map_natCast, unstableBits_eq, stableBits_eq,
+    show e + 1 + d - 1 = e + d by omega, ZMod.natCast_mod, ZMod.natCast_mod]
+  simpa only [hpow, zero_sub, neg_mul, one_mul, hcast, Nat.add_zero, c] using (hq d).symm
+
 /--
 **A 2-adic constant relating unstable and stable bits.** Write
 $\mathrm{od}(n)$ for the odd part of a natural number $n$, and for natural numbers $d$ and $e$ let
@@ -132,43 +168,16 @@ public theorem exists_twoAdic_unstable_add_eq_stable :
   · subst d
     simp
   have he : 2 ≤ e := by omega
-  let c := PadicInt.toZModPow d z * PadicInt.toZModPow d w
-  let q (j : ℕ) : ℤ := (oddFactorial (e + j) : ℤ) / (2 : ℤ) ^ (e + 1)
-  have ha (j : ℕ) : (oddFactorial (e + j) : ZMod (2 ^ d)) = PadicInt.toZModPow d z := by
+  apply unstable_add_neg_mul_congr z w d e he
+  · intro j
     rw [hz]
     symm
     rw [← Int.cast_natCast, ZMod.intCast_eq_intCast_iff_dvd_sub, Nat.cast_pow, Nat.cast_ofNat]
     exact oddFactorial_dvd_sub (a := max 2 d) (le_max_left _ _) (by omega) (by omega)
-  have reduction_eq_iff (x y : ℤ_[2]) :
-      PadicInt.toZModPow d x = PadicInt.toZModPow d y ↔ (2 : ℤ_[2]) ^ d ∣ x - y := by
-    rw [← sub_eq_zero, ← map_sub, ← RingHom.mem_ker, PadicInt.ker_toZModPow,
-      Ideal.mem_span_singleton, Nat.cast_ofNat]
-  have hb (j : ℕ) : (normalizedOddDoubleFactorial (e + j + 1) : ZMod (2 ^ d)) =
-      PadicInt.toZModPow d w := by
+  · intro j
     have h : (2 : ℤ_[2]) ^ d ∣ w - (normalizedOddDoubleFactorial (e + j + 1) : ℤ_[2]) :=
       (pow_dvd_pow _ (by omega : d ≤ e + j + 1 - 1)).trans (hw _ (by omega))
-    simpa only [map_intCast] using ((reduction_eq_iff _ _).mpr h).symm
-  -- Telescope the normalized increments at precision `d`.
-  have hq (j : ℕ) : (q j : ZMod (2 ^ d)) = (q 0 : ZMod (2 ^ d)) + (2 ^ j - 1) * c := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      have hs : q (j + 1) =
-          q j + 2 ^ j * oddFactorial (e + j) * normalizedOddDoubleFactorial (e + j + 1) :=
-        oddFactorial_div_succ e j he
-      rw [hs]
-      simp only [Int.cast_add, Int.cast_mul, Int.cast_pow, Int.cast_ofNat, Int.cast_natCast,
-        ha, hb, ih, pow_succ, c]
-      ring
-  have hpow : (2 : ZMod (2 ^ d)) ^ d = 0 := by
-    exact_mod_cast ZMod.natCast_self (2 ^ d)
-  have hcast (j : ℕ) : (q j : ZMod (2 ^ d)) =
-      ((oddFactorial (e + j) / 2 ^ (e + 1) : ℕ) : ZMod (2 ^ d)) := by
-    rw [← Int.cast_natCast, Int.natCast_ediv, Nat.cast_pow, Nat.cast_ofNat]
-  apply (reduction_eq_iff _ _).mp
-  rw [map_add, map_neg, map_mul, map_natCast, map_natCast, unstableBits_eq, stableBits_eq,
-    show e + 1 + d - 1 = e + d by omega, ZMod.natCast_mod, ZMod.natCast_mod]
-  simpa only [hpow, zero_sub, neg_mul, one_mul, hcast, Nat.add_zero, c] using (hq d).symm
+    simpa only [map_intCast] using ((reduction_eq_iff d _ _).mpr h).symm
 
 
 /--
@@ -212,5 +221,49 @@ public theorem oddPart_factorial_difference_congr_product
   rw [show (A : ℤ_[2]) * (B : ℤ_[2]) - z * w =
     -((z - (A : ℤ_[2])) * w + (A : ℤ_[2]) * (w - (B : ℤ_[2]))) by ring]
   exact dvd_neg.mpr (dvd_add (dvd_mul_of_dvd_left hz' _) (dvd_mul_of_dvd_right hw' _))
+
+/--
+**The unstable translation constant equals $-zw$.** Write $\operatorname{od}(n)$ for the odd part
+of a natural number $n$, $(2^e-1)!!$ for the product of the odd numbers from $1$ to $2^e-1$,
+$\operatorname{uns}(e,d) = \lfloor \operatorname{od}((2^e)!)/2^{e+1} \rfloor \bmod 2^d$ and
+$\operatorname{stab}(e+1,d) = \lfloor \operatorname{od}((2^{e+d})!)/2^{e+1} \rfloor \bmod 2^d$.
+Let $K$, $z$ and $w$ be $2$-adic integers such that, with congruences in $\mathbb{Z}_2$,
+$\operatorname{uns}(e,d) + K \equiv \operatorname{stab}(e+1,d) \pmod{2^d}$ for all natural
+numbers $d < e$, $z \equiv \operatorname{od}((2^{e-1})!) \pmod{2^e}$ for all $e \ge 3$, and
+$w \equiv \lfloor ((2^e-1)!! - 1)/2^e \rfloor \pmod{2^{e-1}}$ for all $e \ge 3$. Then $K = -zw$.
+
+The three hypotheses are the defining properties of $K$ (Theorem 1), $z$ (Corollary 8) and $w$
+(the definition after Corollary 10).
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Theorem 14.
+-/
+public theorem unstable_translation_eq_neg_product
+    (K z w : ℤ_[2])
+    (hK : ∀ d e : ℕ, d < e →
+      (2 : ℤ_[2]) ^ d ∣ (unstableBits e d : ℤ_[2]) + K - (stableBits (e + 1) d : ℤ_[2]))
+    (hz : ∀ e : ℕ, 3 ≤ e →
+      (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2]))
+    (hw : ∀ e : ℕ, 3 ≤ e →
+      (2 : ℤ_[2]) ^ (e - 1) ∣ w -
+        (↑(((oddDoubleFactorial e : ℤ) - 1) / (2 : ℤ) ^ e) : ℤ_[2])) :
+    K = -z * w := by
+  apply PadicInt.ext_of_toZModPow.mp
+  intro d
+  let e := d + 2
+  have ha (j : ℕ) : (oddFactorial (e + j) : ZMod (2 ^ d)) = PadicInt.toZModPow d z := by
+    have h := (pow_dvd_pow (2 : ℤ_[2]) (show d ≤ e + j + 1 by dsimp [e]; omega)).trans
+      (hz (e + j + 1) (by dsimp [e]; omega))
+    simpa only [map_natCast, Nat.add_sub_cancel] using ((reduction_eq_iff d _ _).mpr h).symm
+  have hb (j : ℕ) : (normalizedOddDoubleFactorial (e + j + 1) : ZMod (2 ^ d)) =
+      PadicInt.toZModPow d w := by
+    have h := (pow_dvd_pow (2 : ℤ_[2]) (show d ≤ e + j + 1 - 1 by dsimp [e]; omega)).trans
+      (hw (e + j + 1) (by dsimp [e]; omega))
+    simpa only [map_intCast] using ((reduction_eq_iff d _ _).mpr h).symm
+  have h₁ := (reduction_eq_iff d _ _).mpr (hK d e (by dsimp [e]; omega))
+  have h₂ := (reduction_eq_iff d _ _).mpr
+    (unstable_add_neg_mul_congr z w d e (by dsimp [e]; omega) ha hb)
+  rw [map_add] at h₁ h₂
+  simpa only [neg_mul] using add_left_cancel (h₁.trans h₂.symm)
 
 end MetaMathlibExt

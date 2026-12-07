@@ -16,4 +16,4 @@ This page gives a definition; there is no proof.
 
 ## Sources
 
-- S. S. Wang, "A universal framework for pricing financial and insurance risks", *ASTIN Bulletin* 32(2):213–234, 2002, <https://doi.org/10.2143/AST.32.2.1027>, equations (1)–(2). The transform first appeared in S. S. Wang, *Journal of Risk and Insurance* 67(1):15–36, 2000.
+- S. S. Wang, "A universal framework for pricing financial and insurance risks", *ASTIN Bulletin* 32(2):213–234, 2002, <https://doi.org/10.2143/AST.32.2.1027>, equations (1)–(2). On printed p. 216 the author attributes the transform to his earlier paper, S. S. Wang, *Journal of Risk and Insurance* 67(1):15–36, 2000.

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/TreeEndomorphismsExtremal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adfc850ac2c85338998198f5ddbf8f3365dbff521612c24503b7325d7a52fed1", "rationale": "Prove the path and star extremal endomorphism bounds and preserve the deferred module’s public declarations and linked statements. Clarify the proved theorem’s docstring to state the original vertex type, path, and star centre exactly."}
+  ]
+}

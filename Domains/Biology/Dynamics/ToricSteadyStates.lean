@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Positive toric steady states of mass-action systems
@@ -24,11 +25,16 @@ concentrations must have a real solution (Condition 3.6). Zero rates encode abse
 self-pairs contribute zero. The proof uses the disjoint supports to compute kernel membership
 directly, the pointwise counterpart of the binomial description in Theorem 3.3.
 
+For a positive reference steady state, `pos_solutions_eq_monomial_image` gives a monomial
+parametrization of the positive binomial solutions assuming Conditions 3.1, 3.4 and 3.6. The
+integer exponent matrix has independent rows and kernel spanned by the within-block exponent
+differences. The parametrization is injective on the positive parameter space.
+
 ## References
 
 * Mercedes Pérez Millán, Alicia Dickenstein, Anne Shiu, and Carsten Conradi,
   *Chemical Reaction Systems with Toric Steady States*, Bulletin of Mathematical Biology
-  74 (2012), 1027–1065, Section 2, Conditions 3.1, 3.4 and 3.6, and Theorems 3.3 and 3.8.
+  74 (2012), 1027–1065, Section 2, Conditions 3.1, 3.4 and 3.6, and Theorems 3.3, 3.8 and 3.11.
 -/
 
 @[expose] public section
@@ -195,4 +201,195 @@ theorem exists_pos_steadyState_iff (y : C → S → ℕ) {κ : C → C → ℝ}
       (div_pos_iff.mpr (mul_pos_iff.mp (h34 i c c' hc hc')))
     simpa only [hwLog hx, x, Real.log_exp] using hv i c c' hc hc'
 
+/-- For finitely many species (`[Fintype S]`), `x` solves the binomial system (3.1):
+`b^i_c x^{y_{c'}} = b^i_{c'} x^{y_c}` for all `c, c'` in the block of `i`, where
+`x^{y_c} = ∏_{s : S} x_s ^ (y_c s)`. -/
+def SolvesBinomials (y : C → S → ℕ) {M : Submodule ℝ (C → ℝ)} {ι : Type*}
+    (b : Module.Basis ι ℝ M) (part : C → ι) (x : S → ℝ) : Prop :=
+  ∀ i c c', part c = i → part c' = i →
+    (b i : C → ℝ) c * ∏ s, x s ^ y c' s = (b i : C → ℝ) c' * ∏ s, x s ^ y c s
+
 end WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
+
+namespace Domains.Biology.Dynamics.ToricSteadyStates
+
+open WantedExt.Biology.Biophysics.ToricSteadyStatesWanted
+
+variable {C S : Type*} [Fintype C] [Fintype S]
+
+omit [Fintype C] in
+/-- **Monomial ratios in a binomial block.** For positive concentrations of finitely many
+species and a nonzero basis coefficient at each complex in its block, the binomial equations
+hold exactly when the ratios of concentration monomials equal the corresponding basis ratios. -/
+theorem solvesBinomials_iff_monomial_ratios (y : C → S → ℕ) {M : Submodule ℝ (C → ℝ)}
+    {ι : Type*} (b : Module.Basis ι ℝ M) (part : C → ι) (x : S → ℝ) (hx : ∀ s, 0 < x s)
+    (hb : ∀ c, (b (part c) : C → ℝ) c ≠ 0) :
+    SolvesBinomials y b part x ↔ ∀ c c', part c = part c' →
+      (∏ s, x s ^ y c' s) / (∏ s, x s ^ y c s) =
+        (b (part c) : C → ℝ) c' / (b (part c) : C → ℝ) c := by
+  have hp (c : C) : (∏ s, x s ^ y c s) ≠ 0 :=
+    (Finset.prod_pos fun s _ => pow_pos (hx s) _).ne'
+  unfold SolvesBinomials
+  constructor
+  · intro h c c' hc
+    apply (div_eq_div_iff (hp c) (hb c)).mpr
+    simpa only [mul_comm] using h (part c) c c' rfl hc.symm
+  · intro h i c c' hc hc'
+    have heq := (div_eq_div_iff (hp c) (hb c)).mp (h c c' (hc.trans hc'.symm))
+    simpa only [hc, mul_comm] using heq
+
+private theorem solvesBinomials_iff_mem_ker (y : C → S → ℕ) {κ : C → C → ℝ} {ι : Type*}
+    (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ))) {part : C → ι}
+    (h31 : Condition31 y κ b part) (x : S → ℝ) :
+    SolvesBinomials y b part x ↔ (fun c => ∏ s, x s ^ y c s) ∈ LinearMap.ker (sigmaMap y κ) := by
+  rw [SolvesBinomials, mem_ker_iff_ratios b h31]
+  constructor <;> intro h i c c' hc hc'
+  · rw [div_eq_div_iff ((h31 i c).mpr hc) ((h31 i c').mpr hc')]
+    simpa only [mul_comm] using (h i c c' hc hc').symm
+  · have h' := (div_eq_div_iff ((h31 i c).mpr hc) ((h31 i c').mpr hc')).mp (h i c c' hc hc')
+    simpa only [mul_comm] using h'.symm
+
+/-- **Monomial parametrization of the positive steady states** (Pérez Millán–Dickenstein–Shiu–
+Conradi 2012, Theorem 3.11). For finitely many complexes (`[Fintype C]`) and species
+(`[Fintype S]`), assume Conditions 3.1, 3.4 and 3.6, let `A : W → S → ℤ`, for a finite index set
+`W` (`[Fintype W]`), have linearly independent rows (rank `w = card W`) and kernel equal to the
+span of the differences `y_{c'} - y_c` for `c, c'` in a common block, and let `x̃` be a positive
+steady state. Then a positive `x` solves the binomial system (3.1) if and only if
+`x = (x̃_s ∏_{w : W} t_w ^ A_{ws})_s` for some positive `t : W → ℝ`, and this monomial map is
+injective on positive `t`.
+
+Source: M. Pérez Millán, A. Dickenstein, A. Shiu, C. Conradi, Bull. Math. Biol. 74 (2012)
+1027–1065, Theorem 3.11. -/
+theorem pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → ℝ}
+    (hκ : ∀ c c', 0 ≤ κ c c') {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
+    (part : C → ι) (h31 : Condition31 y κ b part) (h34 : Condition34 b part)
+    (h36 : Condition36 y b part) {W : Type*} [Fintype W] (A : W → S → ℤ)
+    (hA : LinearIndependent ℝ fun w s => (A w s : ℝ))
+    (hker : ∀ v : S → ℝ, (∀ w, ∑ s, (A w s : ℝ) * v s = 0) ↔
+      v ∈ Submodule.span ℝ {u | ∃ c c', part c = part c' ∧ u = fun s => (y c' s : ℝ) - y c s})
+    {x₀ : S → ℝ} (hx₀ : ∀ s, 0 < x₀ s) (hss : massActionField y κ x₀ = 0) :
+    (∀ x : S → ℝ, (∀ s, 0 < x s) →
+      (SolvesBinomials y b part x ↔
+        ∃ t : W → ℝ, (∀ w, 0 < t w) ∧ x = fun s => x₀ s * ∏ w, t w ^ A w s)) ∧
+    ∀ t t' : W → ℝ, (∀ w, 0 < t w) → (∀ w, 0 < t' w) →
+      (fun s => x₀ s * ∏ w, t w ^ A w s) = (fun s => x₀ s * ∏ w, t' w ^ A w s) → t = t' := by
+  classical
+  -- The positive reference state supplies the ratios used in this argument.
+  have _ := hκ
+  have _ := h34
+  have _ := h36
+  let M : Matrix W S ℝ := fun w s => (A w s : ℝ)
+  let dprod (v : S → ℝ) : Module.Dual ℝ (S → ℝ) := dotProductBilin ℝ ℝ v
+  let rows (u : W → ℝ) (s : S) := ∑ w, u w * (A w s : ℝ)
+  let diff (x : S → ℝ) (s : S) := Real.log (x s) - Real.log (x₀ s)
+  let weight (x : S → ℝ) (c : C) : ℝ := ∏ s, x s ^ y c s
+  let ratio (x : S → ℝ) (c c' : C) := weight x c' / weight x c
+  have hwpos {x : S → ℝ} (hx : ∀ s, 0 < x s) (c : C) : 0 < weight x c :=
+    Finset.prod_pos fun s _ => pow_pos (hx s) _
+  have hratio {x : S → ℝ} (hx : ∀ s, 0 < x s) :
+      SolvesBinomials y b part x ↔ ∀ c c', part c = part c' →
+        ratio x c c' = (b (part c) : C → ℝ) c' / (b (part c) : C → ℝ) c := by
+    exact solvesBinomials_iff_monomial_ratios y b part x hx (fun c => (h31 (part c) c).mpr rfl)
+  have hss' : SolvesBinomials y b part x₀ := by
+    rw [massActionField_eq_sigmaMap, ← LinearMap.mem_ker] at hss
+    exact (solvesBinomials_iff_mem_ker y b h31 x₀).mpr hss
+  have hker' (v : S → ℝ) : v ∈ M.mulVecLin.ker ↔
+      v ∈ Submodule.span ℝ {u | ∃ c c', part c = part c' ∧ u = fun s => (y c' s : ℝ) - y c s} := by
+    rw [LinearMap.mem_ker, funext_iff]
+    change (∀ w, ∑ s, (A w s : ℝ) * v s = 0) ↔ _
+    exact hker v
+  have horth {x : S → ℝ} (hx : ∀ s, 0 < x s) :
+      SolvesBinomials y b part x ↔ dprod (diff x) ∈ M.mulVecLin.ker.dualAnnihilator := by
+    rw [Submodule.mem_dualAnnihilator, hratio hx]
+    simp_rw [hker']
+    have hlog (c c' : C) :
+        dprod (diff x) (fun s => (y c' s : ℝ) - y c s) =
+          Real.log (ratio x c c') - Real.log (ratio x₀ c c') := by
+      rw [show Real.log (ratio x c c') = _ from log_monomial_div hx (y c') (y c),
+        show Real.log (ratio x₀ c c') = _ from log_monomial_div hx₀ (y c') (y c)]
+      change (∑ s, (Real.log (x s) - Real.log (x₀ s)) * ((y c' s : ℝ) - y c s)) = _
+      simp only [sub_mul, Finset.sum_sub_distrib]
+    have href := (hratio hx₀).mp hss'
+    constructor
+    · intro hs v hv
+      refine Submodule.span_induction (p := fun z _ => dprod (diff x) z = 0) ?_ ?_ ?_ ?_ hv
+      · rintro _ ⟨c, c', hc, rfl⟩
+        rw [hlog, hs c c' hc, href c c' hc, sub_self]
+      · simp
+      · intro a b _ _ ha hb
+        rw [map_add, ha, hb, add_zero]
+      · intro r a _ ha
+        rw [map_smul, ha, smul_zero]
+    · intro hs c c' hc
+      have hz := hs _ (Submodule.subset_span ⟨c, c', hc, rfl⟩)
+      rw [hlog, sub_eq_zero] at hz
+      rw [← href c c' hc]
+      exact Real.log_injOn_pos (div_pos (hwpos hx c') (hwpos hx c))
+        (div_pos (hwpos hx₀ c') (hwpos hx₀ c)) hz
+  have hrows (u : W → ℝ) (v : S → ℝ) :
+      dprod (rows u) v = ∑ w, u w * (M.mulVecLin v) w := by
+    change (∑ s, (∑ w, u w * (A w s : ℝ)) * v s) = ∑ w, u w * ∑ s, (A w s : ℝ) * v s
+    simp only [Finset.sum_mul, Finset.mul_sum, mul_assoc]
+    exact Finset.sum_comm
+  let param (t : W → ℝ) (s : S) := x₀ s * ∏ w, t w ^ A w s
+  have hp_pos {t : W → ℝ} (ht : ∀ w, 0 < t w) (s : S) : 0 < param t s :=
+    mul_pos (hx₀ s) (Finset.prod_pos fun w _ => zpow_pos (ht w) _)
+  have hp_log {t : W → ℝ} (ht : ∀ w, 0 < t w) : diff (param t) = rows (Real.log ∘ t) := by
+    funext s
+    dsimp only [diff, param, rows, Function.comp_apply]
+    have hpow (w : W) : 0 < t w ^ A w s := zpow_pos (ht w) _
+    rw [Real.log_mul (hx₀ s).ne' (Finset.prod_pos fun w _ => hpow w).ne',
+      add_sub_cancel_left, Real.log_prod (fun w _ => (hpow w).ne')]
+    simp only [Real.log_zpow, mul_comm (Real.log _)]
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    constructor
+    · intro hs
+      have ha := (horth hx).mp hs
+      rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker] at ha
+      obtain ⟨g, hg⟩ := ha
+      let u (w : W) := g (Pi.single w 1)
+      have hu : diff x = rows u := by
+        funext s
+        have hgs := LinearMap.congr_fun hg (Pi.single s 1)
+        change g (Matrix.mulVec M (Pi.single s 1)) = dotProduct (diff x) (Pi.single s 1) at hgs
+        rw [Matrix.mulVec_single_one, dotProduct_single_one] at hgs
+        rw [← hgs]
+        have hsum : (∑ w, Pi.single w (M.col s w)) = M.col s := Finset.univ_sum_single (M.col s)
+        calc
+          g (M.col s) = g (∑ w, Pi.single w (M.col s w)) := congrArg g hsum.symm
+          _ = rows u s := by
+            rw [map_sum]
+            apply Finset.sum_congr rfl
+            intro w _
+            have hw : Pi.single w (M.col s w) = M.col s w • Pi.single w (1 : ℝ) := by
+              ext k
+              by_cases hk : k = w <;> simp [hk]
+            rw [hw, map_smul]
+            change (A w s : ℝ) * u w = u w * (A w s : ℝ)
+            exact mul_comm _ _
+      let t := Real.exp ∘ u
+      have ht (w : W) : 0 < t w := Real.exp_pos _
+      refine ⟨t, ht, funext fun s => ?_⟩
+      have heq : diff x = diff (param t) := by
+        rw [hu, hp_log ht]
+        simp only [t, Real.log_exp, Function.comp_def]
+      apply Real.log_injOn_pos (hx s) (hp_pos ht s)
+      exact sub_left_inj.mp (congrFun heq s)
+    · rintro ⟨t, ht, rfl⟩
+      refine (horth hx).mpr ((Submodule.mem_dualAnnihilator _).mpr ?_)
+      intro v hv
+      rw [hp_log ht, hrows]
+      rw [LinearMap.mem_ker] at hv
+      simp [hv]
+  · intro t t' ht ht' h
+    have hh : rows (Real.log ∘ t) = rows (Real.log ∘ t') := by
+      rw [← hp_log ht, ← hp_log ht', show param t = param t' from h]
+    have hu : Real.log ∘ t = Real.log ∘ t' := by
+      apply (linearIndependent_iff_injective_fintypeLinearCombination.mp hA)
+      funext s
+      simpa only [Fintype.linearCombination_apply, Finset.sum_apply, Pi.smul_apply,
+        smul_eq_mul, rows] using congrFun hh s
+    exact funext fun w => Real.log_injOn_pos (ht w) (ht' w) (congrFun hu w)
+
+end Domains.Biology.Dynamics.ToricSteadyStates

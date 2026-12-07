@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem1102Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d988534ac6bf76139a38dea38bc092e2719a4d37b6e6dedd7ee5876e45a4e5f0", "rationale": "Move and re-export HasPropertyQ, upperDensityQ, and the proof of upperDensityQ_holds, leaving the remaining targets unchanged. Also: restore the separator blank lines left by the moved declarations. Also: Move the arbitrarily slow growth theorem and its two definitions to their proved module, re-export them, and leave the remaining targets unchanged. Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Retire densityZeroOfP and its proved theorem here and re-export them through the existing property-P import.", "upstream_sha256": "0b230f57dfbfbf36653146f1236b295971a112af9a5f9418042677d2940a8aef"}
+  ]
+}

@@ -10,3 +10,4 @@
 - [Min-entropy leakage of a deterministic channel under the uniform prior](leakage-det-uniform.md)
 - [A channel independent of the secret preserves vulnerability](posterior-const-channel.md)
 - [A channel independent of the secret leaks nothing](leakage-const-channel.md)
+- [Information-theoretic channels](information-theoretic-channels/README.md)

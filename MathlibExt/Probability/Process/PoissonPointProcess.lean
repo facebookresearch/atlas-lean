@@ -41,7 +41,9 @@ which is the same measure because `e^{-μ(E)} μ(E)^n / n! • (μ/μ(E))^{⊗n}
 * `map_apply_pi`: the counts of pairwise disjoint measurable sets are independent Poisson
   variables, so `η` is a Poisson process with intensity `μ` in the sense of Last–Penrose
   Def. 3.1 (their Prop. 3.5).
-* `lintegral_lintegral`: **Campbell's formula** `E ∫ f dη = ∫ f dμ`.
+* `lintegral_lintegral`: **Campbell's formula** `E ∫ f dη = ∫ f dμ` for measurable `f ≥ 0`;
+  `integrable_integral` and `integral_integral`: the same, with the integrability of
+  `η ↦ ∫ f dη`, for bounded measurable real `f`.
 * `integral_exp_neg`: the **Laplace functional** `E exp(-∫ f dη) = exp(-∫ (1 - e^{-f}) dμ)`.
 * `lintegral_lintegral_mecke`: the **Mecke equation**
   `E ∫ h(x, η) η(dx) = ∫ E h(x, η + δ_x) μ(dx)`.
@@ -142,7 +144,7 @@ instance isProbabilityMeasure_poissonPointProcess :
     IsProbabilityMeasure (poissonPointProcess μ) := by
   constructor
   rw [poissonPointProcess, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   simp_rw [Measure.map_apply (measurable_countingMeasure _) MeasurableSet.univ,
     preimage_univ, Measure.pi_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   exact tsum_coeff_mul_pow μ
@@ -159,7 +161,7 @@ private theorem countingMeasure_apply_nat {n : ℕ}
     (x : Fin n → E) {B : Set E} [DecidablePred (· ∈ B)] (hB : MeasurableSet B) :
     countingMeasure x B = ((∑ i, if x i ∈ B then 1 else 0 : ℕ) : ℝ≥0∞) := by
   classical
-  simp only [countingMeasure, Measure.finsetSum_apply, Nat.cast_sum]
+  simp only [countingMeasure, sum_apply, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro i _
   rw [Measure.dirac_apply' _ hB]
@@ -420,6 +422,68 @@ theorem lintegral_lintegral {f : E → ℝ≥0∞} (hf : Measurable f) :
         rw [← mul_assoc, this, mul_assoc]
     _ = ∫⁻ x, f x ∂μ := by rw [ENNReal.tsum_mul_right, tsum_coeff_mul_pow, one_mul]
 
+/-- Almost every configuration of the process has finitely many points. -/
+private theorem ae_measure_univ_lt_top : ∀ᵐ η ∂poissonPointProcess μ, η univ < ∞ := by
+  have h := lintegral_lintegral μ (f := fun _ => (1 : ℝ≥0∞)) measurable_const
+  simp only [lintegral_one] at h
+  exact ae_lt_top (Measure.measurable_coe MeasurableSet.univ) (h ▸ measure_ne_top μ univ)
+
+/-- For bounded measurable `f`, almost surely `∫ f dη` is the difference of the integrals of the
+positive and negative parts, and these have finite mean `∫ f^± dμ`. -/
+private theorem integral_pos_neg {f : E → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, |f x| ≤ C) :
+    ((fun η : Measure E => ∫ x, f x ∂η) =ᵐ[poissonPointProcess μ] fun η =>
+      (∫⁻ x, ENNReal.ofReal (f x) ∂η).toReal - (∫⁻ x, ENNReal.ofReal (-f x) ∂η).toReal) ∧
+    ∫⁻ x, ENNReal.ofReal (f x) ∂μ ≠ ∞ ∧ ∫⁻ x, ENNReal.ofReal (-f x) ∂μ ≠ ∞ := by
+  have hint : ∀ ν : Measure E, ν univ < ∞ → Integrable f ν := fun ν hν => by
+    have : IsFiniteMeasure ν := ⟨hν⟩
+    exact Integrable.of_bound hf.aestronglyMeasurable C
+      (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hC x)
+  have hbd : ∀ g : E → ℝ, (∀ x, g x ≤ C) → ∫⁻ x, ENNReal.ofReal (g x) ∂μ ≠ ∞ := fun g hg =>
+    ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top μ univ))
+      (by rw [← lintegral_const]; exact lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hg x))
+  refine ⟨?_, hbd f fun x => (le_abs_self _).trans (hC x),
+    hbd (fun x => -f x) fun x => (neg_le_abs _).trans (hC x)⟩
+  filter_upwards [ae_measure_univ_lt_top μ] with η hη
+  exact integral_eq_lintegral_pos_part_sub_lintegral_neg_part (hint η hη)
+
+/-- **Campbell's formula, integrability.** For measurable `f : E → ℝ` with `|f x| ≤ C` for all
+`x`, the pairing `η ↦ ∫ f dη` (the finite sum `∑ f(x_i)` for every configuration charged by the
+process) is integrable under the Poisson point process with finite intensity `μ`. -/
+theorem integrable_integral {f : E → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, |f x| ≤ C) :
+    Integrable (fun η : Measure E => ∫ x, f x ∂η) (poissonPointProcess μ) := by
+  obtain ⟨hsplit, hP, hN⟩ := integral_pos_neg μ hf hC
+  have hpos : Measurable fun x => ENNReal.ofReal (f x) := hf.ennreal_ofReal
+  have hneg : Measurable fun x => ENNReal.ofReal (-f x) := hf.neg.ennreal_ofReal
+  refine ((integrable_toReal_of_lintegral_ne_top
+    (Measure.measurable_lintegral hpos).aemeasurable (by rwa [lintegral_lintegral μ hpos])).sub
+    (integrable_toReal_of_lintegral_ne_top (Measure.measurable_lintegral hneg).aemeasurable
+      (by rwa [lintegral_lintegral μ hneg]))).congr hsplit.symm
+
+/-- **Campbell's formula for bounded functions.** For measurable `f : E → ℝ` with `|f x| ≤ C`
+for all `x`, `E ∫ f dη = ∫ f dμ` under the Poisson point process with finite intensity `μ`
+(Last–Penrose Prop. 2.7, which `lintegral_lintegral` states for `f ≥ 0`). -/
+theorem integral_integral {f : E → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ x, |f x| ≤ C) :
+    ∫ η, ∫ x, f x ∂η ∂(poissonPointProcess μ) = ∫ x, f x ∂μ := by
+  obtain ⟨hsplit, hP, hN⟩ := integral_pos_neg μ hf hC
+  have hpos : Measurable fun x => ENNReal.ofReal (f x) := hf.ennreal_ofReal
+  have hneg : Measurable fun x => ENNReal.ofReal (-f x) := hf.neg.ennreal_ofReal
+  have hP' : ∫⁻ η, ∫⁻ x, ENNReal.ofReal (f x) ∂η ∂(poissonPointProcess μ) ≠ ∞ := by
+    rwa [lintegral_lintegral μ hpos]
+  have hN' : ∫⁻ η, ∫⁻ x, ENNReal.ofReal (-f x) ∂η ∂(poissonPointProcess μ) ≠ ∞ := by
+    rwa [lintegral_lintegral μ hneg]
+  have hμ : Integrable f μ := Integrable.of_bound hf.aestronglyMeasurable C
+    (ae_of_all _ fun x => by rw [Real.norm_eq_abs]; exact hC x)
+  rw [integral_congr_ae hsplit,
+    integral_sub (integrable_toReal_of_lintegral_ne_top
+      (Measure.measurable_lintegral hpos).aemeasurable hP')
+      (integrable_toReal_of_lintegral_ne_top (Measure.measurable_lintegral hneg).aemeasurable hN'),
+    integral_toReal (Measure.measurable_lintegral hpos).aemeasurable
+      (ae_lt_top (Measure.measurable_lintegral hpos) hP'),
+    integral_toReal (Measure.measurable_lintegral hneg).aemeasurable
+      (ae_lt_top (Measure.measurable_lintegral hneg) hN'),
+    lintegral_lintegral μ hpos, lintegral_lintegral μ hneg,
+    integral_eq_lintegral_pos_part_sub_lintegral_neg_part hμ]
+
 /-- **Laplace functional.** For measurable `f : E → [0, ∞)`,
 `E exp(-∫ f dη) = exp(-∫ (1 - e^{-f}) dμ)` (Last–Penrose Thm. 3.9). The integral `∫ f dη` is a
 finite sum `∑ f(x_i)` for every configuration charged by the process. -/
@@ -466,7 +530,7 @@ theorem integral_exp_neg {f : E → ℝ≥0} (hf : Measurable f) :
 
 private theorem countingMeasure_univ {n : ℕ}
     (x : Fin n → E) : countingMeasure x univ = n := by
-  simp [countingMeasure, Measure.finsetSum_apply]
+  simp [countingMeasure, sum_apply]
 
 private theorem countingMeasure_split {n : ℕ}
     (x : Fin (n + 1) → E) (i : Fin (n + 1)) :

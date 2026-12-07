@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Category/ModuleCat/TensorHomFinite.lean", "published_sha256": "8ef0289aa976f58450bce02f2dffc7027d9522785ba00078b00465246484a6e1", "rationale": "Keep the finite categorically projective Hom-domain contraction on the original carrier universes without a Small assumption on the scalar ring. Retain the common-annihilator quotient proof, share its factor bounds, and expose the single statement-oriented isomorphism and forward-map lemma; remove the weaker Small variant and redundant inverse-identity wrappers. Use ordinary proof-local let bindings for the same quotient modules, scalar towers, small quotient, projectivity and finite-generation instances.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ce97f4611de7545d3b61b216b617eec31b2ba0dfe5157579fa276ea6d8554169"}
+  ]
+}

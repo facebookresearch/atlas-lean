@@ -30,3 +30,21 @@ example : (Polynomial.bernoulli 3).eval 2 = 3 := by
   have h₃ : bernoulli 3 = 0 := bernoulli_eq_zero_of_odd ⟨1, rfl⟩ (by decide)
   rw [bernoulli_poly_eq, h₃]
   norm_num [Finset.sum_Icc_succ_top, descPochhammer_succ_right, Nat.stirlingSecond_succ_succ]
+
+-- From the Stirling recurrences the two terms are 0 and -1/2.
+example : (∑ i ∈ Finset.Icc 1 2, (Nat.stirlingSecond (2 - 1) (i - 1) : ℚ) *
+    (MetaMathlibExt.signedStirlingFirst i 1 : ℚ) / i) = -1 / 2 := by
+  have hs : MetaMathlibExt.signedStirlingFirst 2 1 = -1 := by
+    rw [MetaMathlibExt.signedStirlingFirst_succ_succ 1 0]
+    simp
+  rw [Finset.sum_Icc_succ_top (by decide : 1 ≤ 1 + 1)]
+  norm_num [hs, Nat.stirlingSecond_self]
+
+-- Independently, B₁ = -1/2 and the binomial coefficient is 2.
+example : (1 / (2 : ℚ)) * (Nat.choose 2 1 : ℚ) * bernoulli (2 - 1) = -1 / 2 := by
+  norm_num [bernoulli_one]
+
+example : (∑ i ∈ Finset.Icc 1 2, (Nat.stirlingSecond (2 - 1) (i - 1) : ℚ) *
+    (MetaMathlibExt.signedStirlingFirst i 1 : ℚ) / i) =
+    (1 / (2 : ℚ)) * (Nat.choose 2 1 : ℚ) * bernoulli (2 - 1) :=
+  sum_stirlingSecond_signed_div 2 1 (by decide) (by decide)

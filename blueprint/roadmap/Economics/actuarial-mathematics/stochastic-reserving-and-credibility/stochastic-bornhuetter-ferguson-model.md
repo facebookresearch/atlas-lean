@@ -19,4 +19,4 @@ This page gives a definition; there is no proof.
 
 ## Sources
 
-- T. Mack, "The prediction error of Bornhuetter/Ferguson", *ASTIN Bulletin* 38(1):87–103, 2008, <https://doi.org/10.2143/AST.38.1.2030404>, Sections 2–3, assumptions (BF1)–(BF3). The author's correction note (*ASTIN Bulletin* 38(2), 2008, <https://doi.org/10.2143/AST.38.2.2033358>) restores a missing square root in the first formula on printed page 99, an estimate entering the aggregate prediction error, which is not stated on this page.
+- T. Mack, "The prediction error of Bornhuetter/Ferguson", *ASTIN Bulletin* 38(1):87–103, 2008, <https://doi.org/10.2143/AST.38.1.2030404>, Sections 2–3, assumptions (BF1)–(BF3). See also the author's correction note (*ASTIN Bulletin* 38(2), 2008, <https://doi.org/10.2143/AST.38.2.2033358>), on the correlation estimate in the aggregate prediction error, which is not part of this page.

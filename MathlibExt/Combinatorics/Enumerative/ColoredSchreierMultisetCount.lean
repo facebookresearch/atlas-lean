@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.Combinatorics.Enumerative.SchreierParentBBinomial
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Vandermonde
 
@@ -21,13 +22,15 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 For positive $s$ and $p$, counting by size after removing the required pair $(n,0)$
 gives the binomial formula for $1 \le n \le sp+1$. For $n \ge sp+2$, Vandermonde's
 identity separates the colors selected at $n-1$ from the remaining choices and gives
-the recurrence directly, without the paper's parent sequence.
+the recurrence directly, without the paper's parent sequence. For positive $s$, $p$ and $n$,
+shifting the index in the binomial sum identifies the count with a term of that parent sequence.
 
 ## References
 
 * Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
   Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
-  [Article A53](https://math.colgate.edu/~integers/aa53/aa53.pdf), Theorem 2 and Section 3.
+  [Article A53](https://math.colgate.edu/~integers/aa53/aa53.pdf), Theorem 2, Section 3,
+  and Lemma 1 (p. 11).
 -/
 
 namespace MetaMathlibExt
@@ -240,5 +243,49 @@ public theorem coloredSchreierMultisetCount_formula_and_recurrence {s p : ℕ} (
       coloredSchreierMultisetCount s p n =
         ∑ i ∈ Finset.range (s + 1), s.choose i * coloredSchreierMultisetCount s p (n - 1 - i * p) :=
   ⟨fun n _ _ => coloredCount_eq_sum_choose s n hs hp, fun _ => coloredCount_recurrence hs hp⟩
+
+/-- **Colored Schreier multiset counts are a subsequence of the parent sequence.** For all
+positive integers $s$, $p$ and $n$, the number $|B^{(s)}_{p,n}|$ of colored Schreier-type
+multisets equals the term $b^{(s)}_{p,ns-s+1}$ of the parent sequence $b^{(s)}_{p,m}$.
+
+Source: Hùng Việt Chu, Yubo Geng, Julian King, Steven J. Miller, Garrett Tresch and Zachary Louis
+Vasseur, *Linear Recurrences from Counting Schreier-Type Multisets*, INTEGERS 26 (2026),
+Article A53, Lemma 1 (`integers-2026-A53-lem-1`). -/
+public theorem coloredSchreierMultisetCount_eq_schreierParentB {s p n : ℕ} (hs : 1 ≤ s)
+    (hp : 1 ≤ p) (hn : 1 ≤ n) :
+    coloredSchreierMultisetCount s p n = schreierParentB s p (n * s - s + 1) := by
+  let m := n * s - s + 1
+  change coloredSchreierMultisetCount s p n = schreierParentB s p m
+  have hm : 1 ≤ m := Nat.succ_pos _
+  rw [coloredCount_eq_sum_choose s n hs hp, schreierParentB_eq_sum_choose hs hp hm]
+  have hns : s ≤ n * s := by simpa only [Nat.one_mul] using Nat.mul_le_mul_right s hn
+  have hps : s * (p - 1) + s = s * p := by
+    simpa only [Nat.mul_add, Nat.mul_one] using congrArg (s * ·) (Nat.sub_add_cancel hp)
+  -- The cutoff becomes the same after shifting the index by one, even when n < p.
+  have hcut (i : ℕ) : (s * p + 1) * i + s * (p - 1) + 1 ≤ m ↔
+      i + 1 ≤ (n * s + 1) / (p * s + 1) := by
+    rw [Nat.le_div_iff_mul_le (Nat.succ_pos _), Nat.mul_comm p s, Nat.mul_comm (i + 1),
+      Nat.mul_succ]
+    simp only [m, Nat.succ_eq_add_one]
+    omega
+  symm
+  refine sum_bij (fun i _ => i + 1) ?_ ?_ ?_ ?_
+  · intro i hi
+    exact mem_Icc.mpr ⟨Nat.succ_pos _, (hcut i).mp (mem_filter.mp hi).2⟩
+  · intro i _ j _ hij
+    exact Nat.succ.inj hij
+  · intro k hk
+    obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (mem_Icc.mp hk).1)
+    have hi := (hcut i).mpr (mem_Icc.mp hk).2
+    have hle : i ≤ (s * p + 1) * i := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+    exact ⟨i, mem_filter.mpr ⟨mem_range.mpr (by omega), hi⟩, rfl⟩
+  · intro i _
+    have hmul : (i + 1) * p * s = s * p * i + s * p := by
+      simp only [Nat.add_mul, Nat.one_mul]
+      ac_rfl
+    rw [Nat.add_sub_cancel, Nat.mul_sub_right_distrib, hmul]
+    congr 1
+    dsimp only [m]
+    omega
 
 end MetaMathlibExt

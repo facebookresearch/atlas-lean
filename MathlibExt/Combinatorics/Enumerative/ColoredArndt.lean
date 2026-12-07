@@ -137,22 +137,19 @@ private lemma count_pair (n k : ℕ) :
         exact ⟨by omega, by omega, by omega, hc⟩
       · intro c hc
         obtain ⟨hs, hv⟩ := mem_filter.mp hc
+        have h : valid c ↔ 0 < c 1 ∧ c 1 < c 0 ∧ valid (Fin.tail (Fin.tail c)) := by
+          have h := valid_cons (a := c 0) (b := Fin.tail c 0) (c := Fin.tail (Fin.tail c))
+          rwa [Fin.cons_self_tail, Fin.cons_self_tail] at h
+        obtain ⟨hb, hba, hvt⟩ := h.mp hv
         rw [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.sum_univ_succ] at hs
-        have hb := hv.1 (Fin.succ 0)
-        have hba := hv.2 0 (Fin.succ 0) rfl rfl
-        change 0 < c 1 at hb
-        change c 1 < c 0 at hba
         change c 0 + (c 1 + ∑ i : Fin k, c i.succ.succ) = n at hs
         apply (mem_pieces _ _ _).mpr
-        refine ⟨by dsimp; omega, by dsimp; omega, rfl, ?_⟩
-        exact ⟨fun i ↦ hv.1 i.succ.succ, fun i j hi hj ↦
-          hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
+        exact ⟨by dsimp; omega, by dsimp; omega, rfl, hvt⟩
       · rintro ⟨⟨s, t⟩, j, c⟩ hz
         obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
         simp [split, join, ht, show j + 1 ≤ s by dsimp at hj; omega]
       · intro c hc
-        have hb := (mem_filter.mp hc).2.1 (Fin.succ 0)
-        change 0 < c 1 at hb
+        have hb : 0 < c 1 := (mem_filter.mp hc).2.1 1
         funext i
         refine Fin.cases ?_ (fun i ↦ Fin.cases ?_ (fun _ ↦ rfl) i) i <;>
           simp [join, split] <;> omega
@@ -306,6 +303,44 @@ public theorem coloredArndtGF_mul :
   linear_combination
     (1 - X) ^ 4 * (1 + X) ^ 3 * h + coloredArndtGF * C Polynomial.X ^ 2 * pair_mul +
       C Polynomial.X * (1 - X) ^ 2 * (1 + X) ^ 3 * single_mul
+
+/-- **Two-step recurrence for fixed-length colored Arndt series.** Let $C_k(x)$ be the
+formal power series over $\mathbb{Z}$ whose coefficient of $x^n$ counts colored Arndt
+compositions of $n$ with $k$ parts. The empty composition gives $C_0 = 1$, and the singleton
+series satisfies $C_1(x)(1-x)^2 = x$. Removing the initial descending pair gives, for every $k$,
+$$C_{k+2}(x)(1-x)^4(1+x)^3 = x^3(x^2+x+2) C_k(x).$$
+
+These are the pair and singleton factors in Theorem 19 of Nadji, Ahmia, Checa, and Ramírez,
+*Arndt Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of
+Integer Sequences 28 (2025), Article 25.3.6. -/
+public theorem coloredArndt_parts_recurrence :
+    let C : ℕ → PowerSeries ℤ := fun k ↦ mk fun n ↦ (coloredArndtCount n k : ℤ)
+    C 0 = 1 ∧ C 1 * (1 - X) ^ 2 = X ∧
+      ∀ k, C (k + 2) * ((1 - X) ^ 4 * (1 + X) ^ 3) = X ^ 3 * (X ^ 2 + X + 2) * C k := by
+  let toInt := PowerSeries.map (Polynomial.constantCoeff (R := ℤ))
+  refine ⟨?_, ?_, ?_⟩
+  · ext n
+    simp [count_zero, coeff_one, Nat.cast_ite]
+  · have hs : (mk fun n ↦ (coloredArndtCount n 1 : ℤ)) = toInt singleSeries := by
+      ext n
+      simp [count_one, singleSeries, coeff_map, toInt]
+    dsimp only
+    rw [hs]
+    simpa only [toInt, map_mul, map_sub, map_one, map_pow, map_X] using
+      congrArg toInt single_mul
+  · intro k
+    have hc : (mk fun n ↦ (coloredArndtCount n (k + 2) : ℤ)) =
+        toInt pairSeries * (mk fun n ↦ (coloredArndtCount n k : ℤ)) := by
+      ext n
+      simp [count_pair, coeff_mul, pairSeries, coeff_map, Nat.cast_sum, Nat.cast_mul, toInt]
+    have hp := congrArg toInt pair_mul
+    simp only [toInt, map_mul, map_sub, map_add, map_one, map_ofNat, map_pow, map_X] at hp
+    dsimp only
+    rw [hc]
+    calc
+      _ = (toInt pairSeries * ((1 - X) ^ 4 * (1 + X) ^ 3)) *
+          (mk fun n ↦ (coloredArndtCount n k : ℤ)) := by ac_rfl
+      _ = _ := by rw [hp]; ac_rfl
 
 end
 

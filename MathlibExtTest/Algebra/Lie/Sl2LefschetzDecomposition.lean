@@ -111,6 +111,19 @@ example : (planeL ^ 1) (1, 0) ≠ 0 := by
     ⟨mem_planeGrade.mpr (Or.inl ⟨rfl, rfl⟩), by simp [planeΛ]⟩ (by norm_num)]
   simp
 
+-- The primitive criterion on the plane (`n = 1`): in degree `0`, `(1, 0)` is primitive, as it is
+-- killed by `L ^ (1 - 0 + 1)`; in degree `2 > n` the exponent is `0`, so the nonzero `(0, 1)` is
+-- not primitive.
+example : (1, 0) ∈ lefschetzPrimitive planeΛ planeGrade 0 := by
+  rw [isLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero
+    (mem_planeGrade.mpr (Or.inl ⟨rfl, rfl⟩))]
+  norm_num [pow_succ, planeL]
+
+example : (0, 1) ∉ lefschetzPrimitive planeΛ planeGrade 2 := by
+  rw [isLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero
+    (mem_planeGrade.mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))]
+  norm_num
+
 /-! ### General statements -/
 
 attribute [local instance] LieRing.ofAssociativeRing in
@@ -131,6 +144,13 @@ example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
     (k : ℤ) (hk : k ≤ n) :
     Module.finrank K (grade k) = Module.finrank K (grade (2 * n - k)) :=
   h.finrank_grade_eq hk
+
+-- The primitive criterion in every degree, with the truncated exponent `max(0, n - k + 1)`.
+example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
+    {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ} (h : IsLefschetzPair L Λ grade n)
+    {k : ℤ} {x : A} (hx : x ∈ grade k) :
+    x ∈ lefschetzPrimitive Λ grade k ↔ (L ^ (n - k + 1).toNat) x = 0 :=
+  h.mem_lefschetzPrimitive_iff_pow_apply_eq_zero hx
 
 -- The decomposition is direct, in every degree.
 example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]

@@ -17,4 +17,4 @@ This page gives a definition; there is no proof.
 
 ## Sources
 
-- S. S. Wang, "A universal framework for pricing financial and insurance risks", *ASTIN Bulletin* 32(2):213–234, 2002, <https://doi.org/10.2143/AST.32.2.1027>, section "A new measure of correlation", printed pp. 217–218.
+- S. S. Wang, "A universal framework for pricing financial and insurance risks", *ASTIN Bulletin* 32(2):213–234, 2002, <https://doi.org/10.2143/AST.32.2.1027>, Part One, printed pp. 217–218 (the paragraphs that define the new measure of correlation).

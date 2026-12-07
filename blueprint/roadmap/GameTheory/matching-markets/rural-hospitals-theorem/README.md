@@ -25,6 +25,28 @@ A matching with singles is a partial bijection $\mu$ between the men $M$ and the
 - [Bridge to the stable marriage model](stable-with-singles-iff-stable-perfect-matching.md)
 - [With complete lists every stable matching is perfect](complete-lists-stable-matchings-are-perfect.md)
 
+## Two-sided matching: exchanging the sides, acceptable partners and complete lists
+
+- [Stability does not depend on which side is called the men](is-stable-symm-iff.md)
+- [Acceptable partner](acceptable.md)
+- [Unacceptable partners are ranked below remaining single](not-acceptable-iff.md)
+- [Complete preference list](is-complete-list.md)
+- [Ranking of the partners](partner-order.md)
+- [The partners keep their ranking when remaining single is ranked last](partner-order-with-single-last.md)
+- [Remaining single ranked last gives a complete list](is-complete-list-with-single-last.md)
+- [Complete lists are the lists with remaining single ranked last](is-complete-list-iff.md)
+- [Stability in terms of acceptability](is-stable-single-iff-acceptable.md)
+- [Stable matchings pair only mutually acceptable partners](acceptable-2.md)
+- [With complete lists and sides of equal size, every man is matched](is-some-of-is-stable-single-of-is-comple.md)
+- [With complete lists and sides of equal size, every woman is matched](is-some-symm-of-is-stable-single-of-is-c.md)
+
+## Responsive Rural Hospitals
+
+- [Is Some assign iff of stable](is-some-assign-iff-of-stable.md)
+- [Roster card eq of stable](roster-card-eq-of-stable.md)
+- [Exists student Optimal stable](exists-student-optimal-stable.md)
+- [Roster eq of stable of lt](roster-eq-of-stable-of-lt.md)
+
 ## Related topics
 
 - [Stable marriage problem](../../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the model without singles, with perfect matchings between sides of equal size.

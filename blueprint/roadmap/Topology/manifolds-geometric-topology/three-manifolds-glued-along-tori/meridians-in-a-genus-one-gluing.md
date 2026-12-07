@@ -36,7 +36,7 @@ In turns of the $z,w$ phases the quotient seam has lattice $\Lambda=\mathbb Z^2+
 
 ## Proof depends on
 
-- [The fundamental group of the circle is infinite cyclic](../../algebraic-topology/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
+- [The fundamental group of the circle is infinite cyclic](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Abelianization of a group](../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
 
 ## Sources

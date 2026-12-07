@@ -30,3 +30,4 @@ $\limsup_n \int F_n \, d\mu \le \int f \, d\mu$.
 ## Sources
 
 - S. Axler, *Measure, Integration & Real Analysis*, result 3.31 (version read: the open-access PDF dated 12 June 2026).
+- [Dominated convergence theorem along a countably generated filter](dominated-convergence-theorem-along-a-countably-generated-filter.md): the general form, for functions with values in a real normed space and convergence along a countably generated filter
