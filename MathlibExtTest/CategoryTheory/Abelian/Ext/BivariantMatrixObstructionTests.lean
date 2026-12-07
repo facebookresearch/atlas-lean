@@ -14,6 +14,7 @@ import MathlibExtTest.CategoryTheory.Abelian.Ext.MatrixCoefficientObstructionMod
 import MathlibExt.CategoryTheory.Abelian.Ext.FunctorImageCokernelBivariantActions
 import MathlibExt.CategoryTheory.Abelian.Ext.FunctorImageCokernelRectangleArrow
 import Mathlib.Algebra.Category.Grp.Kernels
+import Mathlib.Algebra.Category.Grp.Ulift
 meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.NormNum
 
@@ -116,19 +117,19 @@ private abbrev g := (extendRightFamily σ β 0 ≫
   eqToHom (congrArg (fun a => mixedFamily a 0) actual_square.symm)).app P
 private abbrev square := sourceRectangleArrowAt α τ σ β actual_square 0 P
 
-private def integerClass : AddCommGrpCat.of ℤ ⟶ (family F₄ 0).obj P :=
+private def integerClass : AddCommGrpCat.of (ULift.{1} ℤ) ⟶ (family F₄ 0).obj P :=
   AddCommGrpCat.ofHom
-    { toFun k := k • ordinaryB
+    { toFun k := k.down • ordinaryB
       map_zero' := zero_zsmul ordinaryB
       map_add' k l := by simp only [add_zsmul] }
 
 private theorem integerClass_killed : integerClass ≫ f = 0 := by
   apply AddCommGrpCat.ext
   intro k
-  change fromLeft α X X 0 (k • ordinaryB) = 0
+  change fromLeft α X X 0 (k.down • ordinaryB) = 0
   rw [map_zsmul, ordinaryB_killed, zsmul_zero]
 
-private def kernelGenerator : AddCommGrpCat.of ℤ ⟶ kernel f :=
+private def kernelGenerator : AddCommGrpCat.of (ULift.{1} ℤ) ⟶ kernel f :=
   kernel.lift f integerClass integerClass_killed
 
 private theorem kernelGenerator_value : (kernel.ι f).hom (kernelGenerator.hom 1) = ordinaryB := by
@@ -204,9 +205,14 @@ private theorem lower_source_zero (z : Ext.{0} X X 0) :
 private def lowerReader : MixedCokernel α X X 0 →+ R₄ :=
   mixedDesc α X X 0 lowerRawReader lower_source_zero
 
-private theorem lowerReader_kills_f : f ≫ AddCommGrpCat.ofHom lowerReader = 0 := by
+private def lowerReaderLifted : MixedCokernel α X X 0 →+ ULift.{1} R₄ :=
+  (AddEquiv.ulift.symm : R₄ ≃+ ULift.{1} R₄).toAddMonoidHom.comp lowerReader
+
+private theorem lowerReader_kills_f : f ≫ AddCommGrpCat.ofHom lowerReaderLifted = 0 := by
   apply AddCommGrpCat.ext
   intro q
+  apply ULift.ext
+  change lowerReader (fromLeft α X X 0 q) = 0
   refine QuotientAddGroup.induction_on q (fun z => ?_)
   rw [fromLeft_mk, lowerReader, mixedDesc_mk]
   obtain ⟨t, ht⟩ := (Ext.mk₀_bijective (F₄.obj X) (F₄.obj X)).surjective z
@@ -214,14 +220,19 @@ private theorem lowerReader_kills_f : f ≫ AddCommGrpCat.ofHom lowerReader = 0 
   change b * (r * (t.app point).hom b) = 0
   rw [← mul_assoc, b_r_zero, zero_mul]
 
-private def cokernelReader : cokernel f ⟶ AddCommGrpCat.of R₄ :=
-  cokernel.desc f (AddCommGrpCat.ofHom lowerReader) lowerReader_kills_f
+private def cokernelReader : cokernel f ⟶ AddCommGrpCat.of (ULift.{1} R₄) :=
+  cokernel.desc f (AddCommGrpCat.ofHom lowerReaderLifted) lowerReader_kills_f
+
+/-- The coefficient-valued readout of the lifted native cokernel descendant. -/
+private abbrev cokernelReader.hom : cokernel f →+ R₄ :=
+  (AddEquiv.ulift : ULift.{1} R₄ ≃+ R₄).toAddMonoidHom.comp
+    (AddCommGrpCat.Hom.hom cokernelReader)
 
 private def cokernelPoint : cokernel f := (cokernel.π f).hom mixedB
 
 private theorem cokernelPoint_value : cokernelReader.hom cokernelPoint = b := by
-  have h := ConcreteCategory.congr_hom
-    (cokernel.π_desc f (AddCommGrpCat.ofHom lowerReader) lowerReader_kills_f) mixedB
+  have h := congrArg ULift.down (ConcreteCategory.congr_hom
+    (cokernel.π_desc f (AddCommGrpCat.ofHom lowerReaderLifted) lowerReader_kills_f) mixedB)
   change cokernelReader.hom cokernelPoint = lowerReader mixedB at h
   rw [h, lowerReader, mixedDesc_mk, native_mk_read]
   change b * (b * b) = b
@@ -236,9 +247,13 @@ private theorem cokernelPoint_nonzero : cokernelPoint ≠ 0 := by
 private def upperReader : MixedCokernel (α ≫ τ) X X 0 →+ R₄ :=
   (leftMul r).comp thetaReader
 
-private theorem upperReader_kills_g : g ≫ AddCommGrpCat.ofHom upperReader = 0 := by
+private def upperReaderLifted : MixedCokernel (α ≫ τ) X X 0 →+ ULift.{1} R₄ :=
+  (AddEquiv.ulift.symm : R₄ ≃+ ULift.{1} R₄).toAddMonoidHom.comp upperReader
+
+private theorem upperReader_kills_g : g ≫ AddCommGrpCat.ofHom upperReaderLifted = 0 := by
   apply AddCommGrpCat.ext
   intro q
+  apply ULift.ext
   refine QuotientAddGroup.induction_on q (fun z => ?_)
   have ht :
       ((eqToHom (congrArg (fun a => mixedFamily a 0) actual_square.symm)).app P).hom
@@ -254,8 +269,13 @@ private theorem upperReader_kills_g : g ≫ AddCommGrpCat.ofHom upperReader = 0 
   change r * (b * (t.app point).hom b) = 0
   rw [← mul_assoc, r_b_zero, zero_mul]
 
-private def targetCokernelReader : cokernel g ⟶ AddCommGrpCat.of R₄ :=
-  cokernel.desc g (AddCommGrpCat.ofHom upperReader) upperReader_kills_g
+private def targetCokernelReader : cokernel g ⟶ AddCommGrpCat.of (ULift.{1} R₄) :=
+  cokernel.desc g (AddCommGrpCat.ofHom upperReaderLifted) upperReader_kills_g
+
+/-- The target coefficient readout of the lifted native cokernel descendant. -/
+private abbrev targetCokernelReader.hom : cokernel g →+ R₄ :=
+  (AddEquiv.ulift : ULift.{1} R₄ ≃+ R₄).toAddMonoidHom.comp
+    (AddCommGrpCat.Hom.hom targetCokernelReader)
 
 private def cokernelComparison : cokernel f ⟶ cokernel g :=
   cokernel.map f g square.left square.right square.w.symm
@@ -268,9 +288,9 @@ private theorem cokernelComparison_value :
   change cokernelComparison.hom cokernelPoint = (cokernel.π g).hom
     (extendRight α τ X X 0 mixedB) at hv
   rw [hv]
-  have hd := ConcreteCategory.congr_hom
-    (cokernel.π_desc g (AddCommGrpCat.ofHom upperReader) upperReader_kills_g)
-    (extendRight α τ X X 0 mixedB)
+  have hd := congrArg ULift.down (ConcreteCategory.congr_hom
+    (cokernel.π_desc g (AddCommGrpCat.ofHom upperReaderLifted) upperReader_kills_g)
+    (extendRight α τ X X 0 mixedB))
   change targetCokernelReader.hom ((cokernel.π g).hom
     (extendRight α τ X X 0 mixedB)) = upperReader (extendRight α τ X X 0 mixedB) at hd
   rw [hd, extendRight_mk, upperReader, thetaReader, mixedDesc_mk,
