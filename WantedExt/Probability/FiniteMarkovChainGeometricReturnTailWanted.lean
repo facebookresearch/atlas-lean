@@ -33,7 +33,11 @@ value infinity. When started at `y`, `H = 0` and `R` is the first positive-time 
 Source: Levin and Peres, with contributions by Wilmer, *Markov Chains and Mixing
 Times*, second edition (2017), Lemma 1.13 and equations (1.17)–(1.18)
 ([source](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf)). The second-moment conclusion
-follows by summing the tails with consecutive differences of squares. -/
+follows by summing the tails with consecutive differences of squares. Levin and Peres, proof of
+Lemma 1.13: "The definition of irreducibility implies that there exist an integer `r > 0` and a
+real `ε > 0` with the following property: for any states `z, w ∈ 𝒳`, there exists a `j ≤ r`
+with `P^j(z, w) > ε`." and, in (1.18), "Repeated application of (1.17) yields
+`P_x{τ_y^+ > kr} ≤ (1 - ε)^k`." -/
 theorem_wanted exists_uniform_geometric_return_tail
     {M : ℕ} (P : StochasticMatrix M) (hirr : P.IsIrreducible) :
     ∃ L : ℕ, ∃ ε : ℝ, 1 ≤ L ∧ 0 < ε ∧ ε < 1 ∧
