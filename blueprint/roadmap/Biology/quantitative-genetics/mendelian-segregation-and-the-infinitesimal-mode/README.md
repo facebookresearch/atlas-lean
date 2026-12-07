@@ -5,6 +5,7 @@
 - [Variance of the segregation deviation at independent loci](variance-segregation-deviation.md)
 - [Berry–Esseen bound for the segregation deviation](abs-segregation-cdf-sub-le.md)
 - [The Mendelian offspring law puts no mass outside 0 ≤ x ≤ 2](mendel-law-compl-icc.md)
+- [Counts and proportions in a multihybrid cross](counts-and-proportions-in-multihybrid-crosses.md)
 - [Diploid parental counts give a probability measure](is-probability-measure-mendel-law.md)
 - [Integrals against the Mendelian offspring law](integral-mendel-law.md)
 - [Per-locus segregation variance](variance-mendel-law.md)
