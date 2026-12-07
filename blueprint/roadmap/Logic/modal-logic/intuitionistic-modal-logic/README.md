@@ -22,6 +22,7 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 
 ## Box-only theorems
 
+- [Conservativity of CK over the box-only system](ck-box-fragment.md)
 - [Conservativity over the box-only system](box-fragment-conservativity.md)
 
 ## Other characterizations of IK
