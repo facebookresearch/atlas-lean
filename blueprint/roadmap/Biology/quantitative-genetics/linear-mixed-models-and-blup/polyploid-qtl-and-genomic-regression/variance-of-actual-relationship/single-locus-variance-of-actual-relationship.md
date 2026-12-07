@@ -1,6 +1,6 @@
 # Single-locus variance of actual relationship
 
-For two non-inbred individuals and one locus, let $\breve k_m\in\{0,1\}$ indicate that they share exactly $m\in\{0,1,2\}$ pairs of alleles identical by descent, with expectations $k_m=E(\breve k_m)$ determined by the pedigree. Exactly one indicator equals $1$, so
+For two individuals, the second of them not inbred, and one locus, let $\breve k_m\in\{0,1\}$ indicate that they share exactly $m\in\{0,1,2\}$ pairs of alleles identical by descent, with expectations $k_m=E(\breve k_m)$ determined by the pedigree. Exactly one indicator equals $1$, so
 
 $$\operatorname{Var}(\breve k_m)=k_m(1-k_m),\qquad \operatorname{Cov}(\breve k_m,\breve k_{m'})=-k_mk_{m'}\quad(m\ne m').$$
 
