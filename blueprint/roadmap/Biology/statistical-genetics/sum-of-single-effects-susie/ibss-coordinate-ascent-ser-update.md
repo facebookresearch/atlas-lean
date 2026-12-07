@@ -2,7 +2,7 @@
 
 For $r \in \mathbb{R}^n$, let $\operatorname{SER}(X, r; \sigma^2, \sigma_{0}^2)$ denote the posterior law of $b$ in
 the single-effect regression $r = X b + e$, $e \sim \mathcal{N}_n(0, \sigma^2 I_n)$, with $b$ drawn from the SER
-prior of the [SuSiE model](sum-of-single-effects-model.md) with variance $\sigma_0^2$ (selector and effect size
+prior of the [SuSiE model](sum-of-single-effects-susie-regression-model.md) with variance $\sigma_0^2$ (selector and effect size
 independent) and $e$ independent of $b$. When every column $x_j$
 of $X$ is nonzero, this law puts mass $\alpha_j$ on the $j$-th coordinate axis, where $\alpha$ is given by the
 [posterior inclusion probabilities of the single-effect regression](../bayesian-fine-mapping-and-colocalization/ser-posterior-eq-pip.md),
@@ -25,7 +25,10 @@ $$\arg\max_{q_l} F(q_1, \dots, q_L; \sigma^2, \sigma_0^2) = \operatorname{SER}(X
 
 ## Depends on
 
-- [Sum of Single Effects (SuSiE) model and factored variational family](sum-of-single-effects-model.md)
+- [Sum of Single Effects (SuSiE) regression model](sum-of-single-effects-susie-regression-model.md)
+- [SuSiE variational family](susie-variational-family.md)
+- [ELBO for the SuSiE variational family](elbo-for-the-susie-variational-family.md)
+- [Level-rho credible set for multiple regression](level-rho-credible-set-for-multiple-regression.md)
 - [Posterior inclusion probabilities of the single-effect regression](../bayesian-fine-mapping-and-colocalization/ser-posterior-eq-pip.md)
 - [The effect posterior of the single-effect regression](../bayesian-fine-mapping-and-colocalization/cond-distrib-ser-effect.md)
 

@@ -19,7 +19,10 @@ so $\ell(b, \sigma^2; X, y) = \ell_{ss}(b, \sigma^2; R, \tilde z/\sqrt N, 1, N)$
 
 ## Depends on
 
-- [Sum of Single Effects (SuSiE) model and factored variational family](../sum-of-single-effects-susie/sum-of-single-effects-model.md)
+- [Sum of Single Effects (SuSiE) regression model](../sum-of-single-effects-susie/sum-of-single-effects-susie-regression-model.md)
+- [SuSiE variational family](../sum-of-single-effects-susie/susie-variational-family.md)
+- [ELBO for the SuSiE variational family](../sum-of-single-effects-susie/elbo-for-the-susie-variational-family.md)
+- [Level-rho credible set for multiple regression](../sum-of-single-effects-susie/level-rho-credible-set-for-multiple-regression.md)
 - [ELBO monotonicity and KL minimization of IBSS](../sum-of-single-effects-susie/ibss-elbo-monotonicity-and-kl-minimization.md)
 
 ## Expansion
