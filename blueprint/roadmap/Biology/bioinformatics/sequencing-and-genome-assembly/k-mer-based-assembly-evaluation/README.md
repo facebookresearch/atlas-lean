@@ -2,7 +2,8 @@
 
 Reference-free measures of genome-assembly accuracy and completeness computed from k-mer sets of the assembly and of high-accuracy reads from the same individual.
 
-- [k-mer consensus quality value and completeness](k-mer-consensus-quality-value-and-completeness.md)
+- [k-mer consensus quality value](k-mer-consensus-quality-value.md)
+- [k-mer completeness](k-mer-completeness.md)
 - [Card kmer Multiset](card-kmer-multiset.md)
 - [Shared Count add asm Only Count](shared-count-add-asm-only-count.md)
 - [Asm Only Count eq sub](asm-only-count-eq-sub.md)

@@ -1,6 +1,6 @@
 # Query false-positive bound for sequence Bloom trees
 
-**Setting.** A node of a sequence Bloom tree reports a query string $q$ when at least a fraction $\theta \in (0,1)$ of the distinct $k$-mers of $q$ test positive in the node's Bloom filter $U$. Let $q$ contain $\ell$ distinct $k$-mers, none of which is truly in $U$, and let $\xi$ be the false-positive rate of $U$ (for example $\xi = (1/2)^{h^*}$ as in [Union Bloom filter size and optimal hash count](union-bloom-filter-size-and-optimal-hash-count.md)).
+**Setting.** A node of a sequence Bloom tree reports a query string $q$ when at least a fraction $\theta \in (0,1)$ of the distinct $k$-mers of $q$ test positive in the node's Bloom filter $U$. Let $q$ contain $\ell$ distinct $k$-mers, none of which is truly in $U$, and let $\xi$ be the false-positive rate of $U$ (for example $\xi = (1/2)^{h^*}$ as in [Union Bloom filter size and optimal hash count](expected-size-of-a-union-of-k-mer-sets.md)).
 
 **Theorem 2.** If the $\ell$ $k$-mers of $q$ are treated as independent filter queries, the probability that more than $\lfloor\theta\ell\rfloor$ of them are false positives in $U$ is
 
@@ -14,7 +14,8 @@ so it is nearly $0$ when $\xi \ll \theta$ and $\ell$ is large.
 
 ## Depends on
 
-- [Union Bloom filter size and optimal hash count](union-bloom-filter-size-and-optimal-hash-count.md)
+- [Expected size of a union of k-mer sets](expected-size-of-a-union-of-k-mer-sets.md)
+- [Optimal hash count for a union Bloom filter](optimal-hash-count-for-a-union-bloom-filter.md)
 
 ## Proof depends on
 

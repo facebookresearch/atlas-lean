@@ -6,7 +6,9 @@
 
 ## Depends on
 
-- [Minimum walk cover of a bidirected graph by imbalance](minimum-walk-cover-of-a-bidirected-graph-by-imbalance.md)
+- [Imbalance of a bidirected graph is even](imbalance-of-a-bidirected-graph-is-even.md)
+- [Walk endpoints at an unbalanced bigraph node](walk-endpoints-at-an-unbalanced-bigraph-node.md)
+- [Lower bound on unique walk covers by imbalance](lower-bound-on-unique-walk-covers-by-imbalance.md)
 
 ## Proof depends on
 
