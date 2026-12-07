@@ -111,7 +111,7 @@ private theorem injective_lTensor_iff :
       rw [← IsLocalizedModule.map_mk' S GX GY, hmap, AlgebraTensorModule.coe_lTensor, hz]
     obtain ⟨s', hs'⟩ := (IsLocalizedModule.mk'_eq_zero' GY s).mp h1
     have h2 : s'.1 • k ∈ K (B := B) f := by
-      rw [mem_K, ← AlgebraTensorModule.coe_lTensor (A := B), map_smul]
+      rw [mem_K, ← LinearMap.smul_lTensor]
       exact hs'
     obtain ⟨s'', hs''S, hs''⟩ := htors _ h2
     rw [IsLocalizedModule.mk'_eq_zero' GX s]
@@ -463,21 +463,18 @@ private theorem fibre_step (Q : PrimeSpectrum B) [Module.Flat A (Localization.At
   obtain ⟨s, ⟨n, rfl⟩, hs⟩ := (injective_lTensor_iff (Submonoid.powers (algebraMap A B a))
     (Localization.Away (algebraMap A B a)) j).mp hinj _ hkbar
   have h3 : LinearMap.lTensor B π ((algebraMap A B a ^ n) • k) = 0 := by
-    rw [← TensorProduct.AlgebraTensorModule.coe_lTensor (A := B), map_smul,
-      TensorProduct.AlgebraTensorModule.coe_lTensor, hs]
+    rw [← LinearMap.smul_lTensor, hs]
   obtain ⟨y, hy⟩ := (_root_.lTensor_exact B hexact hπsurj _).mp h3
   have hyK : y ∈ K (B := B) p.subtype := by
     rw [mem_K, ← hιsub, LinearMap.lTensor_comp, LinearMap.comp_apply, hy,
-      ← TensorProduct.AlgebraTensorModule.coe_lTensor (A := B), map_smul,
-      TensorProduct.AlgebraTensorModule.coe_lTensor, hk0, smul_zero]
+      ← LinearMap.smul_lTensor, hk0, smul_zero]
   have hby : b • y = 0 := hb y hyK
   refine ⟨b * algebraMap A B a ^ n, ?_, ?_⟩
   · intro hmem
     rcases Q'.2.mem_or_mem hmem with h | h
     · exact hbQ' h
     · exact haQ' (Q'.2.mem_of_pow_mem n h)
-  · rw [mul_smul, ← hy, ← TensorProduct.AlgebraTensorModule.coe_lTensor (A := B), ← map_smul,
-      hby, map_zero]
+  · rw [mul_smul, ← hy, LinearMap.smul_lTensor, hby, map_zero]
 
 end Step
 

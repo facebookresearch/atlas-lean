@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PerrinSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c12f9b4ec1ae2d66d711244df211034c139d9c9f12f3e4dda527ed52323722fe", "rationale": "Move the positive-index Perrin square classification from WantedExt/NumberTheory/PerrinSquaresWanted.lean when proving it. Its public name, statement and docstring are preserved."}
+  ]
+}

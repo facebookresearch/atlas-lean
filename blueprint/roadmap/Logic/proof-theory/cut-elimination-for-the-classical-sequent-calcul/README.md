@@ -1,0 +1,7 @@
+# Cut elimination for the classical sequent calculus
+
+- [A classical sequent calculus for first-order logic with cut](sequent.md)
+- [The cut-free sequent calculus for first-order logic](cut-free-sequent.md)
+- [Cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md)
+
+The sequent calculus of the first two pages is a restricted classical calculus with single-formula succedents, whose left rules act only on the first formula of the context and which has no weakening, exchange or contraction. Cut elimination fails for it: $p, \neg p \Rightarrow \bot$ is derivable with cut but not without ([issue 10491](https://github.com/facebookresearch/atlas-lean/issues/10491)). Gentzen's Hauptsatz for LK is the separate page [cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md).

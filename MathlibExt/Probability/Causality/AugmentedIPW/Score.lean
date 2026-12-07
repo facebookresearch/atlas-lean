@@ -33,10 +33,11 @@ The AIPW score for the average treatment effect `E[Y₁ - Y₀]` (Robins, Rotnit
 
 * `aipwScore_of_mem`, `aipwScore_of_notMem`: the score on treated and on control units.
 * `aipwScore_eq_of_consistency`: under consistency, the score in terms of the potential outcomes.
-* Form when the propensity is correct: `aipwScore_eq_ipw_sub` writes the score as the IPW
-  contrast `1_T Y / e(X) - 1_{Tᶜ} Y / (1 - e(X))` minus the propensity residual `1_T - e(X)`
-  times a function of `X`, and `condExp_propensityResidual_mul` shows that this residual term
-  has conditional mean zero given `X` when `e(X) = P(T | X)`.
+* Form when the propensity is correct: where `e(X) ∉ {0, 1}`, `aipwScore_eq_ipw_sub` writes the
+  score as the IPW contrast `1_T Y / e(X) - 1_{Tᶜ} Y / (1 - e(X))` minus the propensity residual
+  `1_T - e(X)` times a function of `X`. Under a finite measure, with `T`, `X` and `e` measurable,
+  `condExp_propensityResidual_mul` shows that if `e(X) = P(T | X)` almost surely, the residual
+  times any bounded measurable function of `X` has conditional mean zero given `X`, almost surely.
 * Form when the outcome regressions are correct: by definition the score is the regression
   contrast `m₁(X) - m₀(X)` plus inverse-propensity-weighted outcome residuals, and
   `condExp_outcomeResidual_treated`, `condExp_outcomeResidual_control` show that each weighted
@@ -155,10 +156,12 @@ structure AIPWAssumptions (μ : Measure Ω) (T : Set Ω) (X : Ω → 𝒳) (Y Y�
   positivity : ∃ ε : ℝ, 0 < ε ∧ ∀ᵐ ω ∂μ, ε ≤ μ[T.indicator (1 : Ω → ℝ) | m𝒳.comap X] ω ∧
     μ[T.indicator (1 : Ω → ℝ) | m𝒳.comap X] ω ≤ 1 - ε
 
-/-- **Correct propensity: the augmentation has conditional mean zero.** If the candidate
-propensity is the true one, `e(X) = μ[1_T | σ(X)]` a.s., then for every bounded measurable
-`h`, `E[(1_T - e(X)) h(X) | X] = 0`. With `h = m₁ / e + m₀ / (1 - e)` this is the term that
-`aipwScore_eq_ipw_sub` subtracts from the IPW contrast. -/
+/-- **Correct propensity: the augmentation has conditional mean zero.** Under a finite measure,
+for a measurable event `T`, a measurable covariate `X` and a measurable candidate propensity `e`:
+if `e` is the true propensity, `e(X) = μ[1_T | σ(X)]` a.s., then for every bounded measurable
+`h`, `E[(1_T - e(X)) h(X) | X] = 0` almost surely. Where `e(x) ∉ {0, 1}`, with
+`h = m₁ / e + m₀ / (1 - e)` this is the term that `aipwScore_eq_ipw_sub` subtracts from the IPW
+contrast; that theorem assumes `e (X ω) ≠ 0` and `e (X ω) ≠ 1`. -/
 theorem condExp_propensityResidual_mul [IsFiniteMeasure μ] {T : Set Ω} (hT : MeasurableSet T)
     {X : Ω → 𝒳} (hX : Measurable X) {e h : 𝒳 → ℝ} (he : Measurable e) (hh : Measurable h)
     {C : ℝ} (hC : ∀ x, ‖h x‖ ≤ C)
@@ -171,15 +174,14 @@ theorem condExp_propensityResidual_mul [IsFiniteMeasure μ] {T : Set Ω} (hT : M
   have h1 : Integrable (T.indicator (1 : Ω → ℝ)) μ := (integrable_const 1).indicator hT
   have heXi : Integrable (fun ω => e (X ω)) μ := integrable_condExp.congr hprop
   have hg : Integrable (T.indicator 1 - fun ω => e (X ω)) μ := h1.sub heXi
-  have hfg : Integrable ((fun ω => h (X ω)) * (T.indicator 1 - fun ω => e (X ω))) μ :=
-    hg.bdd_mul (hhX.mono hm).aestronglyMeasurable (Eventually.of_forall fun ω => hC _)
   have hcomm : (fun ω => (T.indicator 1 ω - e (X ω)) * h (X ω)) =
       (fun ω => h (X ω)) * (T.indicator 1 - fun ω => e (X ω)) := by
     funext ω; simp [mul_comm]
   rw [hcomm]
   have hsub := condExp_sub h1 heXi (m𝒳.comap X)
   rw [condExp_of_stronglyMeasurable hm heX heXi] at hsub
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hhX hfg hg, hsub, hprop]
+  filter_upwards [condExp_stronglyMeasurable_mul_of_bound hm hhX hg C
+      (Eventually.of_forall fun ω => hC _), hsub, hprop]
     with ω h₁ h₂ h₃
   simp [h₁, h₂, h₃]
 
@@ -212,9 +214,6 @@ theorem condExp_outcomeResidual_treated [IsFiniteMeasure μ] {T : Set Ω} (hT : 
   have hbdd : ∀ᵐ ω ∂μ, ‖(e (X ω))⁻¹‖ ≤ ε⁻¹ := Eventually.of_forall fun ω => by
     rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hε.trans_le (heε _))]
     exact inv_anti₀ hε (heε _)
-  have hfg : Integrable ((fun ω => (e (X ω))⁻¹) *
-      (T.indicator Y₁ - T.indicator fun ω => m₁ (X ω))) μ :=
-    hg.bdd_mul (hfX.mono hm).aestronglyMeasurable hbdd
   have hTm' : (T.indicator fun ω => m₁ (X ω)) = (fun ω => m₁ (X ω)) * T.indicator 1 := by
     funext ω; by_cases h : ω ∈ T <;> simp [h]
   have hpull : μ[T.indicator (fun ω => m₁ (X ω)) | m𝒳.comap X] =ᵐ[μ]
@@ -223,7 +222,7 @@ theorem condExp_outcomeResidual_treated [IsFiniteMeasure μ] {T : Set Ω} (hT : 
     exact condExp_mul_of_stronglyMeasurable_left hmX (hTm' ▸ hTm)
       ((integrable_const 1).indicator hT)
   rw [hpt]
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hfX hfg hg,
+  filter_upwards [condExp_stronglyMeasurable_mul_of_bound hm hfX hg ε⁻¹ hbdd,
     condExp_sub hTY hTm (m𝒳.comap X), hexch, hpull, hout] with ω h₁ h₂ h₃ h₄ h₅
   rw [h₁, Pi.mul_apply, h₂, Pi.sub_apply, h₃, h₄, Pi.mul_apply, Pi.mul_apply, h₅,
     Pi.zero_apply]

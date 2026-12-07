@@ -34,7 +34,8 @@ The integer shift is M(n)_i = M_{i+n}. Extending the natural ring grading by zer
 degrees gives the graded regular module R, and multiplication by a homogeneous element of
 degree m maps R(n) to R(n+m).
 
-Historical formalization credit from the prior source: @junekim623, Muse.
+Reference: Hartshorne, *Algebraic Geometry*, II.5, for graded modules and twists;
+degree-zero homogeneous localization uses arbitrary multiplicative submonoids.
 -/
 
 @[expose] public section
@@ -44,7 +45,7 @@ open CategoryTheory DirectSum
 
 The additive action is n +ᵥ z = z+n for n ∈ ℕ and z ∈ ℤ. -/
 @[instance_reducible]
-def addActionNatInt : AddAction Nat Int where
+def GradedModuleCat.addActionNatInt : AddAction Nat Int where
   vadd n z := z + (n : Int)
   zero_vadd z := by
     change z + ((0 : Nat) : Int) = z
@@ -55,10 +56,13 @@ def addActionNatInt : AddAction Nat Int where
       _ = z + ((n : Int) + (m : Int)) := by rw [add_comm (m : Int) n]
       _ = (z + (n : Int)) + (m : Int) := by rw [add_assoc]
 
-/-- Natural translation for integer-indexed module components.
+/-- Integer degree translation in the graded module category.
 
-The natural-number action on integer degrees uses n +ᵥ z = z+n. -/
-local instance instAddActionNatInt : AddAction Nat Int := addActionNatInt
+Natural degrees act on integer module degrees by n +ᵥ i = i+n. -/
+scoped instance GradedModuleCat.instAddActionNatIntScoped : AddAction Nat Int :=
+  GradedModuleCat.addActionNatInt
+
+open scoped GradedModuleCat
 
 /-- Graded modules over a naturally graded commutative ring.
 
@@ -95,11 +99,6 @@ structure GradedModuleCat {R : Type u} [CommRing R] {σS : Type*} [SetLike σS R
 attribute [instance] GradedModuleCat.addCommGroup GradedModuleCat.module
 
 namespace GradedModuleCat
-
-/-- Integer degree translation in the graded module category.
-
-Natural degrees act on integer module degrees by n +ᵥ i = i+n. -/
-scoped instance instAddActionNatIntScoped : AddAction Nat Int := addActionNatInt
 
 variable {R : Type u} [CommRing R] {σS : Type*} [SetLike σS R] [AddSubgroupClass σS R]
   {𝒜 : ℕ → σS} [GradedRing 𝒜]
@@ -226,7 +225,7 @@ localization descend to these classes.
 
 For a submonoid S ⊆ R, a representative consists of m ∈ M_n and s ∈ 𝒜_n ∩ S for a common n ∈
 ℕ, representing the degree-zero fraction m/s. -/
-structure NumDenSameDegModuleAtPrime {R : Type u} [CommRing R]
+structure HomogeneousFraction {R : Type u} [CommRing R]
     {σS : Type*} [SetLike σS R] [AddSubgroupClass σS R]
     {𝒜 : ℕ → σS} [GradedRing 𝒜]
     (M : GradedModuleCat (𝒜 := 𝒜)) (S : Submonoid R) where
@@ -259,11 +258,11 @@ structure NumDenSameDegModuleAtPrime {R : Type u} [CommRing R]
 
 Representatives m/s and m′/s′ are equivalent when some t ∈ S satisfies t·(s′·m − s·m′) = 0.
 This retains the annihilating multiplier needed for general modules. -/
-def NumDenSameDegModuleAtPrime.setoid {R : Type u} [CommRing R]
+def HomogeneousFraction.setoid {R : Type u} [CommRing R]
     {σS : Type*} [SetLike σS R] [AddSubgroupClass σS R]
     {𝒜 : ℕ → σS} [GradedRing 𝒜]
     {M : GradedModuleCat (𝒜 := 𝒜)} {S : Submonoid R} :
-    Setoid (NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) where
+    Setoid (HomogeneousFraction (𝒜 := 𝒜) M S) where
   r x y := ∃ t ∈ S, t • ((y.s • x.m) - (x.s • y.m)) = 0
   iseqv := {
     refl := by intro x; exact ⟨1, Submonoid.one_mem _, by simp⟩
@@ -307,13 +306,13 @@ def NumDenSameDegModuleAtPrime.setoid {R : Type u} [CommRing R]
 
 For any submonoid S, quotient the same-degree numerator–denominator representatives by
 localization equivalence. -/
-def AtPrimeModuleCarrier {R : Type u} [CommRing R]
+def HomogeneousLocalizationModule {R : Type u} [CommRing R]
     {σS : Type*} [SetLike σS R] [AddSubgroupClass σS R]
     {𝒜 : ℕ → σS} [GradedRing 𝒜]
     (M : GradedModuleCat (𝒜 := 𝒜)) (S : Submonoid R) : Type u :=
-  Quotient (NumDenSameDegModuleAtPrime.setoid (M := M) (S := S))
+  Quotient (HomogeneousFraction.setoid (M := M) (S := S))
 
-namespace AtPrimeModuleCarrier
+namespace HomogeneousLocalizationModule
 
 variable {R : Type u} [CommRing R] {σS : Type*} [SetLike σS R] [AddSubgroupClass σS R]
   {𝒜 : ℕ → σS} [GradedRing 𝒜] {M : GradedModuleCat (𝒜 := 𝒜)} {S : Submonoid R}
@@ -321,13 +320,13 @@ variable {R : Type u} [CommRing R] {σS : Type*} [SetLike σS R] [AddSubgroupCla
 /-- The class of a homogeneous module fraction representative.
 
 Send the data m ∈ M_n and s ∈ 𝒜_n ∩ S to its quotient class m/s. -/
-noncomputable def mk (c : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) :
-    AtPrimeModuleCarrier (𝒜 := 𝒜) M S := Quotient.mk _ c
+noncomputable def mk (c : HomogeneousFraction (𝒜 := 𝒜) M S) :
+    HomogeneousLocalizationModule (𝒜 := 𝒜) M S := Quotient.mk _ c
 
 /-- The zero homogeneous fraction.
 
 Represent zero by 0/1 with common homogeneous degree zero. -/
-noncomputable def zero : AtPrimeModuleCarrier (𝒜 := 𝒜) M S :=
+noncomputable def zero : HomogeneousLocalizationModule (𝒜 := 𝒜) M S :=
   mk (M := M) (S := S) ⟨0, 0, (M.grade 0).zero_mem, 1, SetLike.one_mem_graded _,
     Submonoid.one_mem S⟩
 
@@ -335,11 +334,11 @@ noncomputable def zero : AtPrimeModuleCarrier (𝒜 := 𝒜) M S :=
 
 For representatives m/s and m′/s′, their sum is (s′·m + s·m′)/(ss′), with common degree equal
 to the sum of the two original degrees. -/
-noncomputable def add (x y : AtPrimeModuleCarrier (𝒜 := 𝒜) M S) :
-    AtPrimeModuleCarrier (𝒜 := 𝒜) M S :=
+noncomputable def add (x y : HomogeneousLocalizationModule (𝒜 := 𝒜) M S) :
+    HomogeneousLocalizationModule (𝒜 := 𝒜) M S :=
   Quotient.liftOn₂ x y
-    (fun (a : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S)
-         (b : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) =>
+    (fun (a : HomogeneousFraction (𝒜 := 𝒜) M S)
+         (b : HomogeneousFraction (𝒜 := 𝒜) M S) =>
       mk (M := M) (S := S) ⟨a.deg + b.deg,
         b.s • a.m + a.s • b.m, by
           have := M.gradedSMul
@@ -379,10 +378,10 @@ noncomputable def add (x y : AtPrimeModuleCarrier (𝒜 := 𝒜) M S) :
 /-- Negation of a homogeneous module fraction.
 
 The negative of m/s is represented by (−m)/s at the same homogeneous degree. -/
-noncomputable def neg (x : AtPrimeModuleCarrier (𝒜 := 𝒜) M S) :
-    AtPrimeModuleCarrier (𝒜 := 𝒜) M S :=
+noncomputable def neg (x : HomogeneousLocalizationModule (𝒜 := 𝒜) M S) :
+    HomogeneousLocalizationModule (𝒜 := 𝒜) M S :=
   Quotient.liftOn x
-    (fun (a : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) =>
+    (fun (a : HomogeneousFraction (𝒜 := 𝒜) M S) =>
       mk (M := M) (S := S) ⟨a.deg, -a.m, (M.grade _).neg_mem a.m_mem, a.s, a.s_mem,
         a.s_in_S⟩)
     (by
@@ -397,33 +396,34 @@ noncomputable def neg (x : AtPrimeModuleCarrier (𝒜 := 𝒜) M S) :
 /-- The zero structure on homogeneous fraction classes.
 
 The quotient carrier has zero given by the class 0/1. -/
-noncomputable instance instZero : Zero (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+noncomputable instance instZero : Zero (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   zero := zero (S := S)
 
 /-- The addition structure on homogeneous fraction classes.
 
 The quotient carrier uses the common-denominator addition formula for degree-zero module
 fractions. -/
-noncomputable instance instAdd : Add (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+noncomputable instance instAdd : Add (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   add := add
 
 /-- The negation structure on homogeneous fraction classes.
 
 The additive inverse is induced by negating the numerator. -/
-noncomputable instance instNeg : Neg (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+noncomputable instance instNeg : Neg (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   neg := neg
 
 /-- Subtraction of homogeneous fraction classes.
 
 Subtraction is addition with the negative numerator representative. -/
-noncomputable instance instSub : Sub (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+noncomputable instance instSub : Sub (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   sub x y := x + -y
 
 /-- The additive group of degree-zero homogeneous fractions.
 
 The common-denominator operations make the homogeneous fraction quotient an additive
 commutative group. -/
-noncomputable instance instAddCommGroup : AddCommGroup (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+noncomputable instance instAddCommGroup :
+    AddCommGroup (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   add := add
   zero := zero (S := S)
   neg := neg
@@ -481,8 +481,8 @@ noncomputable instance instAddCommGroup : AddCommGroup (AtPrimeModuleCarrier (�
 For a homogeneous scalar fraction a/b and module fraction m/s, form (a·m)/(bs). Their common
 degree is the sum of the scalar and module representative degrees. -/
 noncomputable def smulDef (r : HomogeneousLocalization.NumDenSameDeg 𝒜 S)
-    (m : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) :
-    NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S :=
+    (m : HomogeneousFraction (𝒜 := 𝒜) M S) :
+    HomogeneousFraction (𝒜 := 𝒜) M S :=
   ⟨r.deg + m.deg,
    (r.num : R) • m.m, by
      have := M.gradedSMul
@@ -500,8 +500,8 @@ noncomputable def smulDef (r : HomogeneousLocalization.NumDenSameDeg 𝒜 S)
 The representative rule (a/b)·(m/s) = (a·m)/(bs) descends to the homogeneous localization ring
 and the module fraction quotient. -/
 noncomputable def smul (r : HomogeneousLocalization 𝒜 S)
-    (x : AtPrimeModuleCarrier (𝒜 := 𝒜) M S) :
-    AtPrimeModuleCarrier (𝒜 := 𝒜) M S :=
+    (x : HomogeneousLocalizationModule (𝒜 := 𝒜) M S) :
+    HomogeneousLocalizationModule (𝒜 := 𝒜) M S :=
   Quotient.liftOn₂ r x
     (fun rND mND => mk (M := M) (S := S) (smulDef (M := M) rND mND))
     (by
@@ -544,7 +544,7 @@ noncomputable def smul (r : HomogeneousLocalization 𝒜 S)
 The ring HomogeneousLocalization 𝒜 S acts by multiplying numerators and denominators of
 representatives. -/
 noncomputable instance instSMul : SMul (HomogeneousLocalization 𝒜 S)
-    (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+    (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   smul := smul
 
 /-- The module over the homogeneous localization ring.
@@ -552,7 +552,7 @@ noncomputable instance instSMul : SMul (HomogeneousLocalization 𝒜 S)
 The additive homogeneous fraction quotient is a module over HomogeneousLocalization 𝒜 S, with
 scalar action induced by (a/b)·(m/s) = (a·m)/(bs). -/
 noncomputable instance instModule : Module (HomogeneousLocalization 𝒜 S)
-    (AtPrimeModuleCarrier (𝒜 := 𝒜) M S) where
+    (HomogeneousLocalizationModule (𝒜 := 𝒜) M S) where
   smul := smul
   one_smul := by
     intro x
@@ -617,9 +617,9 @@ For a degree-preserving linear map f : M → N, the induced function on fraction
 m/s to f(m)/s. -/
 noncomputable def map {M N : GradedModuleCat (𝒜 := 𝒜)} (f : HomStruct M N)
     (S : Submonoid R) :
-    AtPrimeModuleCarrier (𝒜 := 𝒜) M S → AtPrimeModuleCarrier (𝒜 := 𝒜) N S :=
+    HomogeneousLocalizationModule (𝒜 := 𝒜) M S → HomogeneousLocalizationModule (𝒜 := 𝒜) N S :=
   Quotient.lift
-    (fun (c : NumDenSameDegModuleAtPrime (𝒜 := 𝒜) M S) =>
+    (fun (c : HomogeneousFraction (𝒜 := 𝒜) M S) =>
       mk (M := N) (S := S) ⟨c.deg, f.val c.m, f.property _ _ c.m_mem, c.s, c.s_mem, c.s_in_S⟩)
     (by
       intro a b hab
@@ -630,7 +630,7 @@ noncomputable def map {M N : GradedModuleCat (𝒜 := 𝒜)} (f : HomStruct M N)
         simp [map_sub, map_smul]
       rw [hlin, ← map_smul, h, map_zero])
 
-end AtPrimeModuleCarrier
+end HomogeneousLocalizationModule
 
 /-!
 # Integer shifts and the graded regular module
@@ -859,10 +859,8 @@ noncomputable def gradedRingObject : GradedModuleCat (𝒜 := 𝒜) where
             · obtain ⟨n, rfl⟩ : ∃ n : ℕ, Int.ofNat n = z :=
                 ⟨z.toNat, Int.toNat_of_nonneg hz⟩
               have hgrade : gradedRingObjectGrade (𝒜 := 𝒜) (Int.ofNat n) =
-                  AddSubgroup.ofClass (𝒜 n) := by
-                have htn : (Int.ofNat n).toNat = n := by simp
-                unfold gradedRingObjectGrade
-                rw [ite_eq_left hz, htn]
+                  AddSubgroup.ofClass (𝒜 n) :=
+                gradedRingObjectGrade_intOfNat (𝒜 := 𝒜) n
               have hv : (v : R) ∈ AddSubgroup.ofClass (𝒜 n) := hgrade ▸ v.2
               have hv' : (v : R) ∈ 𝒜 n := hv
               have hcoe : DirectSum.coeAddMonoidHom
@@ -930,6 +928,17 @@ noncomputable def gradedRingObject : GradedModuleCat (𝒜 := 𝒜) where
       have hb0 : b = 0 := AddSubgroup.mem_bot.mp (hgrade_neg ▸ hb)
       rw [hb0, smul_zero]
       exact (gradedRingObjectGrade (𝒜 := 𝒜) (i +ᵥ j)).zero_mem
+
+/-- The graded regular module has the original ring as its carrier. -/
+@[simp]
+theorem gradedRingObject_carrier :
+    (gradedRingObject (𝒜 := 𝒜)).carrier = R := rfl
+
+/-- The components of the graded regular module are the canonical extension of the ring
+components to integer degrees, with zero below degree zero. -/
+@[simp]
+theorem gradedRingObject_grade (n : ℤ) :
+    (gradedRingObject (𝒜 := 𝒜)).grade n = gradedRingObjectGrade (𝒜 := 𝒜) n := rfl
 
 omit [GradedRing 𝒜] in
 /-- Nonnegative components of the graded regular ring.

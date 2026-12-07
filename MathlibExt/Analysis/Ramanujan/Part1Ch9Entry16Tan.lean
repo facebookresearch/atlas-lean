@@ -387,50 +387,33 @@ private lemma chap9G_majorant (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1) (n : ℕ) 
           exact pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
       _ = (r ^ 2) ^ n := by ring
 
-private lemma chap9G_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    HasDerivAt chap9G (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n)) y := by
+/-- Termwise differentiation on `(-r, r)` for `0 < r < 1`: if each `f n` has derivative
+`f' n z` at every `z`, `‖f' n z‖ ≤ (r ^ 2) ^ n` for all `z ∈ (-r, r)`, and `∑ f n 0` converges,
+then `t ↦ ∑' n, f n t` has derivative `∑' n, f' n y` at every `y ∈ (-r, r)`. -/
+private lemma chap9_hasDerivAt_tsum_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
+    (hy : y ∈ Set.Ioo (-r) r) {f f' : ℕ → ℝ → ℝ}
+    (hderiv : ∀ (n : ℕ) (z : ℝ), HasDerivAt (f n) (f' n z) z)
+    (hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖f' n z‖ ≤ (r ^ 2) ^ n)
+    (hsum0 : Summable (fun n : ℕ => f n 0)) :
+    HasDerivAt (fun t : ℝ => ∑' n : ℕ, f n t) (∑' n : ℕ, f' n y) y := by
   have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) := by
     apply summable_geometric_of_norm_lt_one
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     nlinarith [hr0, hr1]
   have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
   have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      HasDerivAt (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ))
-        (chap9Fcoeff n * z ^ (2 * n)) z :=
-    fun n z _ => chap9G_term_hasDerivAt n z
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      ‖chap9Fcoeff n * z ^ (2 * n)‖ ≤ (r ^ 2) ^ n :=
-    fun n z hz => chap9G_majorant r hr0 hr1 n z hz
   have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
+  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre (fun n z _ => hderiv n z) hbound hy0
+    hsum0 hy
+
+private lemma chap9G_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
+    (hy : y ∈ Set.Ioo (-r) r) :
+    HasDerivAt chap9G (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n)) y := by
   have hsum0 : Summable (fun n : ℕ =>
       chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-    apply Summable.of_norm
-    have hle : ∀ n : ℕ,
-        ‖chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤
-          (1 : ℝ) / (((n : ℝ) + 1) ^ 2) := by
-      intro n
-      by_cases hn : n = 0
-      · subst hn
-        simp [chap9Fcoeff]
-      · have hz : (0 : ℝ) ^ (2 * n + 1) = 0 := zero_pow (by omega)
-        rw [hz]
-        simp only [mul_zero, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
-          zero_div, norm_zero, one_div, inv_nonneg, ge_iff_le]
-        positivity
-    have haux : Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) := by
-      have h : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-        (Real.summable_one_div_nat_pow (p := 2)).mpr (by norm_num)
-      have hshift : Summable (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) :=
-        (summable_nat_add_iff 1).mpr h
-      have hcongr : (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) =
-          (fun n : ℕ => (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) ^ 2)) := by
-        funext k
-        rw [Nat.cast_add, Nat.cast_one]
-      rwa [hcongr]
-    exact Summable.of_nonneg_of_le (fun k => norm_nonneg _) hle haux
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
+    simp
+  exact chap9_hasDerivAt_tsum_of_mem hr0 hr1 hy chap9G_term_hasDerivAt
+    (chap9G_majorant r hr0 hr1) hsum0
 
 private lemma chap9_mem_Ioo_norm_lt_one (y : ℝ) (hy : y ∈ Set.Ioo (-1 : ℝ) 1) :
     ‖y‖ < 1 := by
@@ -450,20 +433,9 @@ private lemma chap9G_zero : chap9G 0 = 0 := by
 
 private lemma chap9G_hasDerivAt_sqrt {y : ℝ} (hy : ‖y‖ < 1) :
     HasDerivAt chap9G (1 / √(1 - y ^ 2)) y := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have habs : |y| < (‖y‖ + 1) / 2 := by
-    rw [← Real.norm_eq_abs]
-    linarith [hy]
-  rw [abs_lt] at habs
-  have hymem : y ∈ Set.Ioo (-((‖y‖ + 1) / 2)) ((‖y‖ + 1) / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [habs.1, habs.2]
-  have hder := chap9G_hasDerivAt_of_mem hr0 hr1 hymem
+  obtain ⟨r, hyr, hr1⟩ := exists_between hy
+  have hr0 : 0 < r := (norm_nonneg y).trans_lt hyr
+  have hder := chap9G_hasDerivAt_of_mem hr0 hr1 (abs_lt.mp hyr)
   have hsum := chap9_sqrt_hasSum hy
   rw [hsum.tsum_eq] at hder
   exact hder
@@ -498,18 +470,13 @@ private lemma chap9G_eq_arcsin : Set.EqOn chap9G Real.arcsin (Set.Ioo (-1 : ℝ)
 private lemma chap9F_term_hasDerivAt (n : ℕ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2)
       (chap9Fcoeff n * t ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) t := by
-  have hpow : HasDerivAt (fun s : ℝ => s ^ (2 * n + 1))
-      (((2 * n + 1 : ℕ) : ℝ) * t ^ (2 * n)) t := by
-    have h := hasDerivAt_pow (2 * n + 1) t
-    have heq : (2 * n + 1) - 1 = 2 * n := by omega
-    rwa [heq] at h
-  have hmul := hpow.const_mul (chap9Fcoeff n)
-  have hdiv := hmul.div_const (((2 * n + 1 : ℕ) : ℝ) ^ 2)
-  have hsimp : chap9Fcoeff n * (((2 * n + 1 : ℕ) : ℝ) * t ^ (2 * n)) /
-        ((2 * n + 1 : ℕ) : ℝ) ^ 2
-      = chap9Fcoeff n * t ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ) := by
-    field_simp
-  rwa [hsimp] at hdiv
+  have hdiv := (chap9G_term_hasDerivAt n t).div_const ((2 * n + 1 : ℕ) : ℝ)
+  have hfun : (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) /
+        ((2 * n + 1 : ℕ) : ℝ))
+      = (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
+    funext s
+    rw [div_div, ← pow_two]
+  rwa [hfun] at hdiv
 
 private lemma chap9F_term_eq (n : ℕ) (t : ℝ) :
     chap9Fcoeff n * t ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2
@@ -556,61 +523,20 @@ private lemma chap9_one_div_le (n : ℕ) : (1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)
 private lemma chap9F_majorant (r : ℝ) (_hr0 : 0 < r) (_hr1 : r < 1) (n : ℕ) (y : ℝ)
     (hy : y ∈ Set.Ioo (-r) r) :
     ‖chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n := by
-  have hyr : ‖y‖ < r := by
-    rw [Real.norm_eq_abs]
-    rw [Set.mem_Ioo] at hy
-    rw [abs_lt]
-    constructor <;> linarith [hy.1, hy.2]
-  have hc : ‖chap9Fcoeff n‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (chap9Fcoeff_nonneg n)]
-    exact chap9Fcoeff_le_one n
-  have hd : ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact chap9_one_div_le n
-  have hpow_le : ‖y‖ ^ (2 * n) ≤ r ^ (2 * n) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have h1 : ‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n) ≤ 1 * r ^ (2 * n) :=
-    mul_le_mul hc hpow_le (by positivity) (by norm_num)
-  have h2 : (‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤
-      (1 * r ^ (2 * n)) * 1 :=
-    mul_le_mul h1 hd (by positivity) (by positivity)
-  have heq : ‖chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖
-      = (‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ := by
-    rw [div_eq_mul_one_div]
-    simp [norm_mul, norm_pow, mul_assoc]
-  rw [heq]
-  calc (‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n)) * ‖1 / ((2 * n + 1 : ℕ) : ℝ)‖
-        ≤ (1 * r ^ (2 * n)) * 1 := h2
-      _ = (r ^ 2) ^ n := by ring
+  rw [norm_div, Real.norm_natCast, div_eq_mul_one_div]
+  calc ‖chap9Fcoeff n * y ^ (2 * n)‖ * (1 / ((2 * n + 1 : ℕ) : ℝ))
+        ≤ ‖chap9Fcoeff n * y ^ (2 * n)‖ :=
+          mul_le_of_le_one_right (norm_nonneg _) (chap9_one_div_le n)
+      _ ≤ (r ^ 2) ^ n := chap9G_majorant r _hr0 _hr1 n y hy
 
 private lemma chap9F_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     (hy : y ∈ Set.Ioo (-r) r) :
     HasDerivAt chap9F (∑' n : ℕ, chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) y := by
-  have hu : Summable (fun n : ℕ => (r ^ 2) ^ n) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      HasDerivAt (fun s : ℝ => chap9Fcoeff n * s ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2)
-        (chap9Fcoeff n * z ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)) z :=
-    fun n z _ => chap9F_term_hasDerivAt n z
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      ‖chap9Fcoeff n * z ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ (r ^ 2) ^ n :=
-    fun n z hz => chap9F_majorant r hr0 hr1 n z hz
-  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
   have hsum0 : Summable (fun n : ℕ => chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) /
       ((2 * n + 1 : ℕ) : ℝ) ^ 2) := by
-    apply Summable.of_norm
-    have hle : ∀ n : ℕ,
-        ‖chap9Fcoeff n * (0 : ℝ) ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ) ^ 2‖ ≤
-          (1 : ℝ) / (((n : ℝ) + 1) ^ 2) := by
-      intro n
-      have h0 : ‖(0 : ℝ)‖ ≤ 1 := by simp
-      exact chap9F_bound 0 h0 n
-    exact Summable.of_nonneg_of_le (fun k => norm_nonneg _) hle chap9_aux_summable
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
+    simp
+  exact chap9_hasDerivAt_tsum_of_mem hr0 hr1 hy chap9F_term_hasDerivAt
+    (chap9F_majorant r hr0 hr1) hsum0
 
 private lemma chap9_norm_mem_Ioo (y : ℝ) (hy : ‖y‖ < 1) : y ∈ Set.Ioo (-1 : ℝ) 1 := by
   rw [Real.norm_eq_abs, abs_lt] at hy
@@ -619,68 +545,24 @@ private lemma chap9_norm_mem_Ioo (y : ℝ) (hy : ‖y‖ < 1) : y ∈ Set.Ioo (-
 
 private lemma chap9G_summable_at {y : ℝ} (hy : ‖y‖ < 1) :
     Summable (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have hr : ‖y‖ < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hu : Summable (fun n : ℕ => ((((‖y‖ + 1) / 2) ^ 2) ^ n)) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
+  have hdom : Summable (fun n : ℕ => ‖chap9Fcoeff n * y ^ (2 * n)‖) :=
+    (chap9_sqrt_hasSum hy).summable.norm
   apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hu
-  have hyr : ‖y‖ < (‖y‖ + 1) / 2 := hr
-  have hc : ‖chap9Fcoeff n‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (chap9Fcoeff_nonneg n)]
-    exact chap9Fcoeff_le_one n
-  have hd : ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact chap9_one_div_le n
-  have hpow : ‖y‖ ^ (2 * n + 1) ≤ ((‖y‖ + 1) / 2) ^ (2 * n + 1) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have hpow2 : ((‖y‖ + 1) / 2) ^ (2 * n + 1) ≤ ((‖y‖ + 1) / 2) ^ (2 * n) := by
-    have hrr : ((‖y‖ + 1) / 2) ^ (2 * n) * ((‖y‖ + 1) / 2) ≤
-        ((‖y‖ + 1) / 2) ^ (2 * n) * 1 :=
-      mul_le_mul_of_nonneg_left (le_of_lt hr1) (by positivity)
-    rwa [← pow_succ, mul_one] at hrr
+  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_) hdom
+  have hd : ‖y‖ / ((2 * n + 1 : ℕ) : ℝ) ≤ 1 := by
+    rw [div_eq_mul_one_div]
+    exact (mul_le_of_le_one_right (norm_nonneg y) (chap9_one_div_le n)).trans hy.le
   calc ‖chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)‖
-        = (‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n + 1)) * ‖(1 : ℝ) / ((2 * n + 1 : ℕ) : ℝ)‖ := by
-          rw [div_eq_mul_one_div]
-          simp [norm_mul, norm_pow, mul_assoc]
-      _ ≤ (1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1)) * 1 := by
-          have h1 : ‖chap9Fcoeff n‖ * ‖y‖ ^ (2 * n + 1) ≤
-              1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1) :=
-            mul_le_mul hc hpow (by positivity) (by norm_num)
-          exact mul_le_mul h1 hd (by positivity) (by positivity)
-      _ ≤ ((((‖y‖ + 1) / 2) ^ 2) ^ n) := by
-          calc (1 * ((‖y‖ + 1) / 2) ^ (2 * n + 1)) * 1
-                = ((‖y‖ + 1) / 2) ^ (2 * n + 1) := by ring
-            _ ≤ ((‖y‖ + 1) / 2) ^ (2 * n) := hpow2
-            _ = ((((‖y‖ + 1) / 2) ^ 2) ^ n) := by
-              exact pow_mul _ 2 n
+        = ‖chap9Fcoeff n * y ^ (2 * n)‖ * (‖y‖ / ((2 * n + 1 : ℕ) : ℝ)) := by
+          rw [pow_succ, ← mul_assoc, norm_div, norm_mul _ y, Real.norm_natCast, mul_div_assoc]
+      _ ≤ ‖chap9Fcoeff n * y ^ (2 * n)‖ :=
+          mul_le_of_le_one_right (norm_nonneg _) hd
 
 private lemma chap9F_hasDerivAt_arcsin_div {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y ≠ 0) :
     HasDerivAt chap9F (Real.arcsin y / y) y := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have habs : |y| < (‖y‖ + 1) / 2 := by
-    rw [← Real.norm_eq_abs]
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  rw [abs_lt] at habs
-  have hymem : y ∈ Set.Ioo (-((‖y‖ + 1) / 2)) ((‖y‖ + 1) / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [habs.1, habs.2]
-  have hF := chap9F_hasDerivAt_of_mem hr0 hr1 hymem
+  obtain ⟨r, hyr, hr1⟩ := exists_between hy
+  have hr0 : 0 < r := (norm_nonneg y).trans_lt hyr
+  have hF := chap9F_hasDerivAt_of_mem hr0 hr1 (abs_lt.mp hyr)
   have hGsum := chap9G_summable_at hy
   have hterm : (fun n : ℕ => chap9Fcoeff n * y ^ (2 * n) / ((2 * n + 1 : ℕ) : ℝ))
       = (fun n : ℕ => (chap9Fcoeff n * y ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)) * y⁻¹) := by
@@ -993,22 +875,23 @@ private lemma chap9r_tendsto : Filter.Tendsto chap9r Filter.atTop (nhds 1) := by
 private def chap9S (r x : ℝ) : ℝ :=
   ∑' j : ℕ, r ^ (j + 1) * chapter9SineFourierTwoTerm x j
 
+/-- For `0 ≤ r ≤ 1`, the `j`-th term `r ^ (j + 1) * chapter9SineFourierTwoTerm x j` of the
+series `chap9S r x` has norm at most `1 / (j + 1) ^ 2`. -/
+private lemma chap9S_term_norm_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (x : ℝ) (j : ℕ) :
+    ‖r ^ (j + 1) * chapter9SineFourierTwoTerm x j‖ ≤ (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2) := by
+  have hrpow_nonneg : (0 : ℝ) ≤ r ^ (j + 1) := pow_nonneg hr0 _
+  have hrpow_le : r ^ (j + 1) ≤ 1 := pow_le_one₀ hr0 hr1
+  have hfour := aux_fourier_abs x j
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hrpow_nonneg]
+  calc r ^ (j + 1) * |chapter9SineFourierTwoTerm x j|
+      ≤ 1 * (1 / ((((j : ℝ) + 1)) ^ 2)) := by
+        apply mul_le_mul hrpow_le hfour (abs_nonneg _) (by positivity)
+    _ = 1 / ((((j : ℝ) + 1)) ^ 2) := one_mul _
+
 private lemma chap9S_summable {r x : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
-    Summable (fun j : ℕ => r ^ (j + 1) * chapter9SineFourierTwoTerm x j) := by
-  have hle : ∀ j : ℕ,
-      ‖r ^ (j + 1) * chapter9SineFourierTwoTerm x j‖ ≤
-        (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2) := by
-    intro j
-    have hrpow_nonneg : (0 : ℝ) ≤ r ^ (j + 1) := pow_nonneg hr0 _
-    have hrpow_le : r ^ (j + 1) ≤ 1 := pow_le_one₀ hr0 hr1
-    have hfour := aux_fourier_abs x j
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hrpow_nonneg]
-    calc r ^ (j + 1) * |chapter9SineFourierTwoTerm x j|
-        ≤ 1 * (1 / ((((j : ℝ) + 1)) ^ 2)) := by
-          apply mul_le_mul hrpow_le hfour (abs_nonneg _) (by positivity)
-      _ = 1 / ((((j : ℝ) + 1)) ^ 2) := one_mul _
-  exact Summable.of_norm
-    (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hle chap9_aux_summable)
+    Summable (fun j : ℕ => r ^ (j + 1) * chapter9SineFourierTwoTerm x j) :=
+  Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+    (chap9S_term_norm_le hr0 hr1 x) chap9_aux_summable)
 
 private lemma chap9S_zero (r : ℝ) : chap9S r 0 = 0 := by
   unfold chap9S
@@ -1147,20 +1030,8 @@ private lemma chap9S_term_continuous (r : ℝ) (j : ℕ) :
 
 private lemma chap9S_continuous {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
     Continuous (chap9S r) := by
-  have hbound : ∀ j : ℕ, ∀ x : ℝ,
-      ‖r ^ (j + 1) * chapter9SineFourierTwoTerm x j‖ ≤
-        (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2) := by
-    intro j x
-    have hrpow_nonneg : (0 : ℝ) ≤ r ^ (j + 1) := pow_nonneg hr0 _
-    have hrpow_le : r ^ (j + 1) ≤ 1 := pow_le_one₀ hr0 hr1
-    have hfour := aux_fourier_abs x j
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hrpow_nonneg]
-    calc r ^ (j + 1) * |chapter9SineFourierTwoTerm x j|
-          ≤ 1 * (1 / ((((j : ℝ) + 1)) ^ 2)) := by
-            apply mul_le_mul hrpow_le hfour (abs_nonneg _) (by positivity)
-        _ = 1 / ((((j : ℝ) + 1)) ^ 2) := one_mul _
   have h := continuous_tsum (fun j => chap9S_term_continuous r j)
-    chap9_aux_summable hbound
+    chap9_aux_summable (fun j x => chap9S_term_norm_le hr0 hr1 x j)
   exact h
 
 private lemma chap9S_deriv_term_continuous (r : ℝ) (j : ℕ) :
@@ -1356,19 +1227,9 @@ private lemma chap9S_tendsto (x : ℝ) :
     simpa using hmul
   have hbound : ∀ᶠ n : ℕ in Filter.atTop, ∀ j : ℕ,
       ‖(chap9r n) ^ (j + 1) * chapter9SineFourierTwoTerm x j‖ ≤
-        (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2) := by
-    apply Filter.Eventually.of_forall
-    intro n j
-    have hr0 := chap9r_nonneg n
-    have hr1 : chap9r n ≤ 1 := le_of_lt (chap9r_lt_one n)
-    have hrpow_nonneg : (0 : ℝ) ≤ (chap9r n) ^ (j + 1) := pow_nonneg hr0 _
-    have hrpow_le : (chap9r n) ^ (j + 1) ≤ 1 := pow_le_one₀ hr0 hr1
-    have hfour := aux_fourier_abs x j
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hrpow_nonneg]
-    calc (chap9r n) ^ (j + 1) * |chapter9SineFourierTwoTerm x j|
-          ≤ 1 * (1 / ((((j : ℝ) + 1)) ^ 2)) := by
-            apply mul_le_mul hrpow_le hfour (abs_nonneg _) (by positivity)
-        _ = 1 / ((((j : ℝ) + 1)) ^ 2) := one_mul _
+        (1 : ℝ) / ((((j : ℝ) + 1)) ^ 2) :=
+    Filter.Eventually.of_forall fun n j =>
+      chap9S_term_norm_le (chap9r_nonneg n) (le_of_lt (chap9r_lt_one n)) x j
   have htannery := tendsto_tsum_of_dominated_convergence hbound_summ
     hterm_tendsto hbound
   have hfun_eq : (fun n : ℕ => ∑' j : ℕ,

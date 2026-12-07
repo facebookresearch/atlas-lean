@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 import Mathlib.Data.Nat.Choose.Vandermonde
+import MathlibExt.Data.Nat.Choose.HockeyStickConvolution
 
 /-!
 # The hypergeometric distribution
@@ -33,11 +34,18 @@ number of marked items drawn has the hypergeometric law
   `n (n - 1) K (K - 1) / (N (N - 1))` (for `N > 1`).
 * `sum_sq_sub_mean_mul_hypergeometricReal`: the variance is `n K (N - K) (N - n) / (N² (N - 1))`
   (for `N > 1`).
+* `sum_mul_sub_mul_hypergeometricReal`: the mixed moment `E[X (n - X)]` is
+  `n (n - 1) K (N - K) / (N (N - 1))` (for `N > 1`).
+* `sum_hypergeometricReal_marked`: summed over the number `K` of marked items, the probability
+  of drawing `k ≤ n` marked items is `(N + 1) / (n + 1)` (from
+  `Nat.sum_range_choose_mul_choose_sub`, Graham, Knuth and Patashnik's Eq. (5.26)).
 
 ## References
 
 * W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed.,
   Wiley (1968), §II.6.
+* R. L. Graham, D. E. Knuth, O. Patashnik, *Concrete Mathematics*, 2nd ed., Addison-Wesley
+  (1994), Eq. (5.26).
 -/
 
 @[expose] public section
@@ -57,6 +65,16 @@ noncomputable def hypergeometricReal (N K n k : ℕ) : ℝ :=
 theorem hypergeometricReal_nonneg (N K n k : ℕ) : 0 ≤ hypergeometricReal N K n k := by
   unfold hypergeometricReal
   split_ifs <;> positivity
+
+/-- **Binomial formula for the hypergeometric function when $k \le n$.** For natural numbers
+$N, K, n, k$ with $k \le n$, the value of `hypergeometricReal N K n k` is
+$\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}$, with subtraction in $\mathbb N$ and division in
+$\mathbb R$ (where $x/0=0$). When $K \le N$ and $n \le N$, this is the probability of drawing
+exactly $k$ marked items in $n$ draws without replacement from $N$ items, of which $K$ are marked.
+Outside these parameter bounds it is only a numerical extension. -/
+theorem hypergeometricReal_of_le {N K n k : ℕ} (hk : k ≤ n) :
+    hypergeometricReal N K n k = (K.choose k * (N - K).choose (n - k) : ℝ) / N.choose n := by
+  simp only [hypergeometricReal, ite_eq_left hk]
 
 /-- The hypergeometric mass function vanishes above the number of draws. -/
 theorem hypergeometricReal_of_lt {N K n k : ℕ} (h : n < k) : hypergeometricReal N K n k = 0 := by
@@ -223,6 +241,41 @@ theorem sum_sq_sub_mean_mul_hypergeometricReal {N K n : ℕ} (hN : 1 < N) (hK : 
     ← Finset.mul_sum, ← Finset.mul_sum, h0, h1, h2]
   field_simp
   ring
+
+/-- **Mixed moment.** For `1 < N`, `K ≤ N` and `n ≤ N`, the mean product of the numbers of
+marked and unmarked items drawn is `E[X (n - X)] = n (n - 1) K (N - K) / (N (N - 1))`. -/
+theorem sum_mul_sub_mul_hypergeometricReal {N K n : ℕ} (hN : 1 < N) (hK : K ≤ N)
+    (hn : n ≤ N) :
+    ∑ k ∈ range (n + 1), (k : ℝ) * ((n : ℝ) - k) * hypergeometricReal N K n k =
+      n * (n - 1) * (K * ((N : ℝ) - K)) / (N * (N - 1)) := by
+  have h1 := sum_mul_hypergeometricReal (by omega) hK hn
+  have h2 := sum_mul_sub_one_mul_hypergeometricReal hN hK hn
+  have hN0 : (N : ℝ) ≠ 0 := by positivity
+  have hN1 : (N : ℝ) - 1 ≠ 0 := sub_ne_zero.2 (by exact_mod_cast (by omega : N ≠ 1))
+  have hexp : ∀ k ∈ range (n + 1), (k : ℝ) * ((n : ℝ) - k) * hypergeometricReal N K n k =
+      ((n : ℝ) - 1) * ((k : ℝ) * hypergeometricReal N K n k) -
+        (k : ℝ) * ((k : ℝ) - 1) * hypergeometricReal N K n k := fun k _ => by ring
+  rw [Finset.sum_congr rfl hexp, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2]
+  field_simp
+  ring
+
+/-- **Summing over the number of marked items.** For `k ≤ n ≤ N`, the probabilities of drawing
+`k` marked items in `n` draws from `N` items, summed over the number `K` of marked items, give
+`∑_{K ≤ N} C(K, k) C(N - K, n - k) / C(N, n) = (N + 1) / (n + 1)`. -/
+theorem sum_hypergeometricReal_marked {N n k : ℕ} (hk : k ≤ n) (hn : n ≤ N) :
+    ∑ K ∈ range (N + 1), hypergeometricReal N K n k = (N + 1) / (n + 1) := by
+  have hpos : (0 : ℝ) < N.choose n := by exact_mod_cast Nat.choose_pos hn
+  simp_rw [hypergeometricReal_of_le hk, ← Finset.sum_div]
+  have h := Nat.sum_range_choose_mul_choose_sub N k (n - k)
+  rw [show k + (n - k) + 1 = n + 1 by omega] at h
+  have h' : (∑ K ∈ range (N + 1), ((K.choose k : ℕ) : ℝ) * ((N - K).choose (n - k) : ℕ)) =
+      ((N + 1).choose (n + 1) : ℕ) := by exact_mod_cast h
+  rw [h', div_eq_div_iff hpos.ne' (by positivity)]
+  have := Nat.add_one_mul_choose_eq N n
+  have h2 : ((N + 1 : ℕ) : ℝ) * (N.choose n : ℕ) = ((N + 1).choose (n + 1) : ℕ) * (n + 1 : ℕ) := by
+    exact_mod_cast this
+  push_cast at h2 ⊢
+  linarith
 
 /-- The hypergeometric law on `ℕ` with population size `N`, `K ≤ N` marked items, and
 `n ≤ N` draws without replacement. -/

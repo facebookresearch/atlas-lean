@@ -16,7 +16,7 @@ public import MathlibExt.Algebra.Homology.ModelCategory.IntMonoidalPreservesColi
 public import MathlibExt.CategoryTheory.Preadditive.SemisimpleExactFunctor
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.AB
-public import MathlibExt.RingTheory.DifferentialGraded.TensorPowers
+public import MathlibExt.Algebra.Homology.CochainComplex.TensorPowerMaps
 
 /-!
 # Exact integer cochain tensor under global coefficient projectivity
@@ -161,7 +161,7 @@ lemma tensorPowMap_mono_of_allProjective
   | zero => change Mono (𝟙 _); infer_instance
   | succ n ih =>
     let : Mono (tensorPowMap f n) := ih
-    change Mono (HomologicalComplex.tensorHom (tensorPowMap f n) f)
+    rw [tensorPowMap_succ]
     exact tensorHom_mono_of_allProjective _ _
 
 end CochainComplex

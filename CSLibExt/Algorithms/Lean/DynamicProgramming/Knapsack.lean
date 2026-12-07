@@ -13,6 +13,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Basic
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Finset.Max
+import Mathlib.Order.Fin.Basic
 
 /-!
 # Zero-one knapsack
@@ -21,7 +23,9 @@ This module verifies capacity-indexed bottom-up dynamic programming for zero-one
 natural weights and values. The result records a finite set of bounded original item indices and
 its optimum value. Each item is used at most once because every new table row reads only the
 previous row, including for zero-weight items. Equal include/exclude values exclude the current,
-later-indexed item.
+later-indexed item; consequently the returned set comes first among all optimal sets in the
+index-only priority `LaterExcludedFirst` (`solve_laterExcludedFirst`), which determines it
+uniquely (`eq_of_laterExcludedFirst`).
 
 The abstract cost model charges one unit for every item/capacity table cell and one unit for every
 item row inspected during reconstruction. The exact cost is `n * (W + 1) + n`; for positive
@@ -76,7 +80,9 @@ def Feasible (items : List Item) (capacity : Nat)
     (chosen : Finset (Fin items.length)) : Prop :=
   totalWeight items chosen ≤ capacity
 
-private def Within {items : List Item} (chosen : Finset (Fin items.length)) (i : Nat) : Prop :=
+/-- **Selection from a prefix.** A set $S$ of item indices uses only the first $i$ items when
+every index in $S$ is less than $i$. -/
+def Within {items : List Item} (chosen : Finset (Fin items.length)) (i : Nat) : Prop :=
   ∀ j ∈ chosen, j.val < i
 
 private def CellOptimal (items : List Item) (i capacity value : Nat) : Prop :=
@@ -85,7 +91,8 @@ private def CellOptimal (items : List Item) (i capacity value : Nat) : Prop :=
     ∀ chosen : Finset (Fin items.length),
       Within chosen i → Feasible items capacity chosen → totalValue items chosen ≤ value
 
-private theorem within_zero_eq_empty {items : List Item}
+/-- A selection from the empty prefix is empty. -/
+theorem within_zero_eq_empty {items : List Item}
     {chosen : Finset (Fin items.length)} (h : Within chosen 0) : chosen = ∅ := by
   ext j
   constructor
@@ -104,7 +111,8 @@ private theorem optimal_zero (items : List Item) (capacity : Nat) :
     rw [within_zero_eq_empty hwithin]
     simp [totalValue]
 
-private theorem totalWeight_erase_add (items : List Item)
+/-- Removing a selected item $i$ lowers the total weight by $w_i$. -/
+theorem totalWeight_erase_add (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∈ chosen) :
     totalWeight items (chosen.erase i) + (items.get i).weight = totalWeight items chosen := by
   simpa only [totalWeight] using
@@ -116,13 +124,15 @@ private theorem totalValue_erase_add (items : List Item)
   simpa only [totalValue] using
     Finset.sum_erase_add chosen (fun j => (items.get j).value) hi
 
-private theorem totalWeight_insert (items : List Item)
+/-- Adding an unselected item $i$ raises the total weight by $w_i$. -/
+theorem totalWeight_insert (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
     totalWeight items (insert i chosen) = (items.get i).weight + totalWeight items chosen := by
   simpa only [totalWeight] using
     Finset.sum_insert (s := chosen) (a := i) (f := fun j => (items.get j).weight) hi
 
-private theorem totalValue_insert (items : List Item)
+/-- Adding an unselected item $i$ raises the total value by $v_i$. -/
+theorem totalValue_insert (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
     totalValue items (insert i chosen) = (items.get i).value + totalValue items chosen := by
   simpa only [totalValue] using
@@ -133,12 +143,15 @@ private theorem within_erase {items : List Item} {chosen : Finset (Fin items.len
   intro k hk
   exact h k (Finset.mem_of_mem_erase hk)
 
-private theorem not_mem_of_within {items : List Item} {chosen : Finset (Fin items.length)}
+/-- A selection from the first $i$ items contains no index $j \ge i$. -/
+theorem not_mem_of_within {items : List Item} {chosen : Finset (Fin items.length)}
     {i : Nat} (h : Within chosen i) (j : Fin items.length) (hj : i ≤ j.val) : j ∉ chosen := by
   intro hmem
   exact (Nat.not_lt_of_ge hj) (h j hmem)
 
-private theorem within_insert {items : List Item} {chosen : Finset (Fin items.length)}
+/-- Adding index $i$ to a selection from the first $i$ items gives a selection from the first
+$i + 1$. -/
+theorem within_insert {items : List Item} {chosen : Finset (Fin items.length)}
     {i : Nat} (h : Within chosen i) (j : Fin items.length) (hj : j.val = i) :
     Within (insert j chosen) (i + 1) := by
   intro k hk
@@ -146,12 +159,15 @@ private theorem within_insert {items : List Item} {chosen : Finset (Fin items.le
   · omega
   · exact (h k hk).trans (Nat.lt_succ_self i)
 
-private theorem within_mono {items : List Item} {chosen : Finset (Fin items.length)}
+/-- A selection from the first $i$ items is a selection from the first $j \ge i$. -/
+theorem within_mono {items : List Item} {chosen : Finset (Fin items.length)}
     {i j : Nat} (h : Within chosen i) (hij : i ≤ j) : Within chosen j := by
   intro k hk
   exact (h k hk).trans_le hij
 
-private theorem within_of_succ_of_not_mem {items : List Item}
+/-- A selection from the first $i + 1$ items that omits index $i$ is a selection from the first
+$i$. -/
+theorem within_of_succ_of_not_mem {items : List Item}
     {chosen : Finset (Fin items.length)} {i : Nat} (idx : Fin items.length)
     (hidx : idx.val = i) (hwithin : Within chosen (i + 1)) (hnot : idx ∉ chosen) :
     Within chosen i := by
@@ -494,6 +510,138 @@ theorem solve_correct (items : List Item) (capacity : Nat) :
   refine ⟨hr.2.1, hr.2.2.symm, ?_⟩
   intro chosen hfeasible
   exact hopt.2 chosen (fun j _ => by simpa only [List.size_toArray] using j.isLt) hfeasible
+
+/-- **Later-index priority among optimal selections.** A selection `S` precedes `T` when every
+item that `S` selects and `T` does not is outranked by a later-indexed item that `T` selects and
+`S` does not. For distinct finite sets of linearly ordered indices, such as the item positions in
+this solver, this is equivalent to the largest index where the sets differ belonging to `T`. -/
+def LaterExcludedFirst {ι : Type*} [LT ι] (S T : Finset ι) : Prop :=
+  ∀ k ∈ S, k ∉ T → ∃ j ∈ T, j ∉ S ∧ k < j
+
+/-- The priority is preserved by a strictly monotone relabeling of indices. -/
+theorem LaterExcludedFirst.map {ι κ : Type*} [LT ι] [LT κ] {S T : Finset ι} (f : ι ↪ κ)
+    (hf : ∀ a b, a < b → f a < f b) (h : LaterExcludedFirst S T) :
+    LaterExcludedFirst (S.map f) (T.map f) := by
+  intro k hk hkT
+  obtain ⟨k', hk', rfl⟩ := Finset.mem_map.mp hk
+  obtain ⟨j, hjT, hjS, hkj⟩ := h k' hk' (fun h => hkT (Finset.mem_map_of_mem f h))
+  refine ⟨f j, Finset.mem_map_of_mem f hjT, ?_, hf _ _ hkj⟩
+  rw [Finset.mem_map' f]
+  exact hjS
+
+private theorem reconstruct_laterExcludedFirst (items : List Item) (capacity : Nat)
+    (table : Table capacity items.toArray.size)
+    (ho : ∀ p c (hp : p ≤ items.toArray.size) (hc : c ≤ capacity),
+      CellOptimal items p c (cell table p c hp hc))
+    (i c : Nat) (hi : i ≤ items.toArray.size) (hc : c ≤ capacity)
+    (T : Finset (Fin items.length)) (hwithin : Within T i) (hfeasible : Feasible items c T)
+    (hvalue : totalValue items T = cell table i c hi hc) :
+    LaterExcludedFirst
+      (solve.reconstruct items capacity cell items.toArray (by simp) table i c hi hc).ret T := by
+  induction i generalizing c T with
+  | zero =>
+      simp only [solve.reconstruct, TimeM.ret_pure]
+      intro k hk
+      simp at hk
+  | succ i ih =>
+      let idx : Fin items.length :=
+        ⟨i, by simpa using (show i < items.toArray.size from by omega)⟩
+      have hrestWithin : ∀ c' (hc' : c' ≤ capacity),
+          Within (solve.reconstruct items capacity cell items.toArray (by simp) table i c'
+            (by omega) hc').ret i := fun c' hc' =>
+        (reconstruct_correct items capacity table ho i c' (by omega) hc').1
+      simp only [solve.reconstruct, TimeM.ret_bind]
+      split
+      · rename_i heq
+        by_cases hidx : idx ∈ T
+        · intro k hk hkT
+          have hklt : k.val < i := hrestWithin c hc k hk
+          refine ⟨idx, hidx, not_mem_of_within (hrestWithin c hc) idx (by simp [idx]), ?_⟩
+          exact Fin.lt_def.mpr (by simpa [idx] using hklt)
+        · exact ih c (by omega) hc T (within_of_succ_of_not_mem idx (by simp [idx]) hwithin hidx)
+            hfeasible (hvalue.trans heq)
+      · rename_i hne
+        simp only [TimeM.ret_bind, TimeM.ret_pure]
+        have hrec := cell_recurrence items capacity table ho i c hi hc
+        change cell table (i + 1) c hi hc ≠ cell table i c (by omega) hc at hne
+        change cell table (i + 1) c hi hc =
+          if (items.get idx).weight ≤ c then max (cell table i c (by omega) hc)
+            (cell table i (c - (items.get idx).weight) (by omega) (by omega) +
+              (items.get idx).value)
+          else cell table i c (by omega) hc at hrec
+        have hfit : (items.get idx).weight ≤ c := by
+          by_contra hnot
+          simp only [hnot, ↓reduceIte] at hrec
+          exact hne hrec
+        simp only [hfit, ↓reduceIte] at hrec
+        have hbetter : cell table i c (by omega) hc <
+            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
+              (items.get idx).value := by
+          by_contra hnot
+          exact hne (hrec.trans (max_eq_left (Nat.le_of_not_gt hnot)))
+        have hcurrent : cell table (i + 1) c hi hc =
+            cell table i (c - (items.get idx).weight) (by omega) (by omega) +
+              (items.get idx).value := by
+          rw [hrec, max_eq_right hbetter.le]
+        -- Every optimal selection for row `i + 1` uses item `i`.
+        have hidx : idx ∈ T := by
+          by_contra hnot
+          have hle := (ho i c (by omega) hc).2 T
+            (within_of_succ_of_not_mem idx (by simp [idx]) hwithin hnot) hfeasible
+          omega
+        have hweight := totalWeight_erase_add items T idx hidx
+        have hval := totalValue_erase_add items T idx hidx
+        have hrest := ih (c - (items.get idx).weight) (by omega) (by omega) (T.erase idx)
+          (within_of_succ_of_not_mem idx (by simp [idx]) (within_erase hwithin idx) (by simp))
+          (by rw [Feasible] at hfeasible ⊢; omega) (by omega)
+        change LaterExcludedFirst (insert idx (solve.reconstruct items capacity cell items.toArray
+          (by simp) table i (c - (items.get idx).weight) (by omega) (by omega)).ret) T
+        intro k hk hkT
+        have hkidx : k ≠ idx := fun h => hkT (h ▸ hidx)
+        have hk' := (Finset.mem_insert.mp hk).resolve_left hkidx
+        obtain ⟨j, hjT, hjR, hkj⟩ := hrest k hk' (fun h => hkT (Finset.mem_of_mem_erase h))
+        refine ⟨j, Finset.mem_of_mem_erase hjT, ?_, hkj⟩
+        rw [Finset.mem_insert, not_or]
+        exact ⟨Finset.ne_of_mem_erase hjT, hjR⟩
+
+/-- **Tie rule of the knapsack algorithm.** Among all feasible selections of maximum value, the
+returned selection comes first in the later-index exclusion priority: if it selects an item that
+another optimal selection `T` does not, then `T` selects a later item that it does not. The
+priority depends only on item indices, not on weights or values. -/
+theorem solve_laterExcludedFirst (items : List Item) (capacity : Nat)
+    (T : Finset (Fin items.length)) (hfeasible : Feasible items capacity T)
+    (hvalue : totalValue items T = (solve items capacity).ret.value) :
+    LaterExcludedFirst (solve items capacity).ret.chosen T := by
+  let table :=
+    (solve.buildTable capacity items.toArray items.toArray.size (by omega)).ret
+  have ho := buildTable_correct items capacity items.toArray.size (by omega)
+  have h := reconstruct_laterExcludedFirst items capacity table ho items.toArray.size capacity
+    (by omega) (by omega) T (fun j _ => by simpa only [List.size_toArray] using j.isLt)
+    hfeasible
+  simp only [solve, TimeM.ret_bind, TimeM.ret_pure] at hvalue ⊢
+  exact h hvalue
+
+/-- On linearly ordered indices, the later-index exclusion priority is antisymmetric: if each
+selection precedes the other, they are equal. -/
+theorem eq_of_laterExcludedFirst {ι : Type*} [LinearOrder ι] {S T : Finset ι}
+    (hST : LaterExcludedFirst S T) (hTS : LaterExcludedFirst T S) : S = T := by
+  by_contra hne
+  have hnon : (S \ T ∪ T \ S).Nonempty := by
+    by_contra hempty
+    rw [Finset.not_nonempty_iff_eq_empty, Finset.union_eq_empty, Finset.sdiff_eq_empty_iff_subset,
+      Finset.sdiff_eq_empty_iff_subset] at hempty
+    exact hne (Finset.Subset.antisymm hempty.1 hempty.2)
+  have hk := Finset.max'_mem _ hnon
+  rw [Finset.mem_union, Finset.mem_sdiff, Finset.mem_sdiff] at hk
+  rcases hk with ⟨hkS, hkT⟩ | ⟨hkT, hkS⟩
+  · obtain ⟨j, hjT, hjS, hkj⟩ := hST _ hkS hkT
+    have : j ≤ (S \ T ∪ T \ S).max' hnon :=
+      Finset.le_max' _ j (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hjT, hjS⟩))
+    exact absurd hkj (not_lt.mpr this)
+  · obtain ⟨j, hjS, hjT, hkj⟩ := hTS _ hkT hkS
+    have : j ≤ (S \ T ∪ T \ S).max' hnon :=
+      Finset.le_max' _ j (Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hjS, hjT⟩))
+    exact absurd hkj (not_lt.mpr this)
 
 private theorem buildRow_time (capacity : Nat) (item : Item) (up : Row capacity)
     (c : Nat) (hc : c ≤ capacity) :

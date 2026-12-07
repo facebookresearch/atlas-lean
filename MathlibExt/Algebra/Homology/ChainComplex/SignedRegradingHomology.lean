@@ -28,6 +28,9 @@ id), in both directions. In an abelian category this gives cycles and homology i
 between degree k of C^d and degree d−k of C. Their cycle-inclusion and quotient squares
 commute, retaining the identity middle coordinate. The comparisons are natural in chain maps
 for every integer d and k.
+
+The native ChainComplex.cochainComplexEquivalence reindexes by n ↦ -n. This signed transport
+also permits an arbitrary translation and applies its prescribed degree signs.
 -/
 
 @[expose] public section
@@ -224,12 +227,18 @@ private theorem down_regraded_next (d k : ℤ) :
     (ComplexShape.down ℤ).next (d - k) = d - (k + 1) :=
   (ComplexShape.down ℤ).next_eq' (by change (d - (k + 1)) + 1 = d - k; omega)
 
-private def nativeShortComplexIso (C : ChainComplex A ℤ) (d k : ℤ) :
+/-- For an integer chain complex C in a preadditive category A and integers d,k, this
+is the canonical isomorphism from the degree-k short complex of signed regrading to the
+degree-(d−k) short complex of C. After the native index identifications, its middle map is
+the identity and its outer maps have signs (−1)^k and (−1)^(k+1). Both homology and cycles
+comparisons use this same data. -/
+def nativeShortComplexIso (C : ChainComplex A ℤ) (d k : ℤ) :
     (signedRegrading C d).sc k ≅ C.sc (d - k) :=
-  (signedRegrading C d).isoSc' (k - 1) k (k + 1) (up_prev k) (up_next k) ≪≫
+  (signedRegrading C d).isoSc' (k - 1) k (k + 1)
+    (by exact up_prev k) (by exact up_next k) ≪≫
     signedRegradingShortComplexIso C d k ≪≫
       (C.isoSc' (d - (k - 1)) (d - k) (d - (k + 1))
-        (down_regraded_prev d k) (down_regraded_next d k)).symm
+        (by exact down_regraded_prev d k) (by exact down_regraded_next d k)).symm
 
 private theorem nativeShortComplexIso_hom_τ₂ (C : ChainComplex A ℤ) (d k : ℤ) :
     (nativeShortComplexIso C d k).hom.τ₂ = 𝟙 (C.X (d - k)) := by
@@ -296,16 +305,7 @@ variable [Abelian A]
 In an abelian category, the signed three-term comparison gives H^k(C^d) ≅ H_{d−k}(C). -/
 def signedRegradingHomologyIso (C : ChainComplex A ℤ) (d k : ℤ) :
     (signedRegrading C d).homology k ≅ C.homology (d - k) :=
-  ShortComplex.homologyMapIso
-    ((signedRegrading C d).isoSc' (k - 1) k (k + 1)
-      ((ComplexShape.up ℤ).prev_eq' (by change (k - 1) + 1 = k; omega))
-      ((ComplexShape.up ℤ).next_eq' (by rfl)) ≪≫
-      signedRegradingShortComplexIso C d k ≪≫
-        (C.isoSc' (d - (k - 1)) (d - k) (d - (k + 1))
-          ((ComplexShape.down ℤ).prev_eq'
-            (by change (d - k) + 1 = d - (k - 1); omega))
-          ((ComplexShape.down ℤ).next_eq'
-            (by change (d - (k + 1)) + 1 = d - k; omega))).symm)
+  ShortComplex.homologyMapIso (nativeShortComplexIso C d k)
 
 /-- The cycles isomorphism of signed regrading.
 
@@ -313,16 +313,7 @@ In an abelian category, the signed three-term comparison gives Z^k(C^d) ≅ Z_{d
 identity on the middle ambient object. -/
 def signedRegradingCyclesIso (C : ChainComplex A ℤ) (d k : ℤ) :
     (signedRegrading C d).cycles k ≅ C.cycles (d - k) :=
-  ShortComplex.cyclesMapIso
-    ((signedRegrading C d).isoSc' (k - 1) k (k + 1)
-      ((ComplexShape.up ℤ).prev_eq' (by change (k - 1) + 1 = k; omega))
-      ((ComplexShape.up ℤ).next_eq' (by rfl)) ≪≫
-      signedRegradingShortComplexIso C d k ≪≫
-        (C.isoSc' (d - (k - 1)) (d - k) (d - (k + 1))
-          ((ComplexShape.down ℤ).prev_eq'
-            (by change (d - k) + 1 = d - (k - 1); omega))
-          ((ComplexShape.down ℤ).next_eq'
-            (by change (d - (k + 1)) + 1 = d - k; omega))).symm)
+  ShortComplex.cyclesMapIso (nativeShortComplexIso C d k)
 
 /-- The forward signed cycles comparison commutes with inclusion.
 

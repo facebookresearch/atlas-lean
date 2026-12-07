@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/MonteCarloRate.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc2559d2ee46d90945710b4baa50c5e9be905bc4db0dcc32d46bba16ddeb0239", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change b5ba58884 (Probability: variance of sample mean under pairwise independence); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7c1e215f743b3404b61c717acad90493ada1101f076288a5675b3f07057a8374"}
+  ]
+}

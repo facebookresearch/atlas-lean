@@ -448,62 +448,64 @@ noncomputable def frpCrossingWindow (K : FiniteRangeKernel d) (n : ℕ) :
     x ∈ frpCrossingWindow K n ↔ x ∈ box d ((n - 1) + K.range) := by
   rw [frpCrossingWindow, Set.Finite.mem_toFinset]
 
+/-- For `u ∈ S`, if the finite window `W` contains `S` and every outer endpoint of a boundary
+pair of `S`, then `u` connects to `ℤ^d \ S` iff it does so inside `W`. -/
+private lemma frp_exitEvent_eq_of_window (K : FiniteRangeKernel d)
+    (S W : Finset (Site d)) (u : Site d) (huS : u ∈ S) (hSW : S ⊆ W)
+    (hbd : ∀ q ∈ frpBoundaryPairs K S, q.2 ∈ W) :
+    connEvent (frpGraph K) Set.univ u (S : Set (Site d))ᶜ =
+      connEvent (frpGraph K) (W : Set (Site d)) u (S : Set (Site d))ᶜ := by
+  classical
+  apply Set.Subset.antisymm
+  · intro omega homega
+    have hfirst := frp_firstExit_inclusion K Set.univ S
+      (S : Set (Site d))ᶜ u huS (by simp)
+    obtain ⟨q, hq, htriple⟩ := Set.mem_iUnion₂.mp (hfirst homega)
+    have hparts := disjointOccurrence_subset_inter _ _ htriple
+    have htail := disjointOccurrence_subset_inter _ _ hparts.2
+    rcases hparts.1 with ⟨hu, x, hxS, hxeq, hconn⟩
+    simp only [Set.mem_singleton_iff] at hxeq
+    subst x
+    have hqm := (mem_frpBoundaryPairs K S).mp hq
+    have hSsub : (S : Set (Site d)) ⊆ (W : Set (Site d)) := by
+      exact_mod_cast hSW
+    have hconn' := frp_connWithin_mono_set K omega hSsub hconn
+    have hyW : q.2 ∈ W := hbd q hq
+    have hedge : (openSub (frpGraph K) omega).Adj q.1 q.2 :=
+      ⟨hqm.2.2, htail.1⟩
+    have hedge' : ((openSub (frpGraph K) omega).induce (W : Set (Site d))).Adj
+        ⟨q.1, hSW hqm.1⟩ ⟨q.2, hyW⟩ := hedge
+    refine ⟨?_, q.2, ?_, ?_, hconn'.trans hedge'.reachable⟩
+    · exact_mod_cast hSW huS
+    · exact_mod_cast hyW
+    · rw [Set.mem_compl_iff]
+      exact_mod_cast hqm.2.1
+  · rintro omega ⟨hu, z, hz, hzout, hconn⟩
+    exact ⟨Set.mem_univ _, z, Set.mem_univ _, hzout,
+      frp_connWithin_mono_set K omega (Set.subset_univ _) hconn⟩
+
 lemma frpCrossingEvent_eq_finite (K : FiniteRangeKernel d) (n : ℕ) :
     frpCrossingEvent K n =
       connEvent (frpGraph K) (frpCrossingWindow K n : Set (Site d))
         (0 : Site d) (box d (n - 1))ᶜ := by
-  classical
-  apply Set.Subset.antisymm
-  · intro omega homega
-    have h0 : (0 : Site d) ∈ (box_finite d (n - 1)).toFinset := by
-      rw [Set.Finite.mem_toFinset, mem_box]
-      intro i
-      simp
-    have hfirst := frp_firstExit_inclusion K Set.univ
-      (box_finite d (n - 1)).toFinset (box d (n - 1))ᶜ
-      (0 : Site d) h0 (by simp)
-    obtain ⟨q, hq, htriple⟩ := Set.mem_iUnion₂.mp (hfirst homega)
-    have hparts := disjointOccurrence_subset_inter _ _ htriple
-    have htail := disjointOccurrence_subset_inter _ _ hparts.2
-    rcases hparts.1 with ⟨h0S, x, hxS, hxeq, hconn⟩
-    simp only [Set.mem_singleton_iff] at hxeq
-    subst x
-    have hqmem := (mem_frpBoundaryPairs K
-      (box_finite d (n - 1)).toFinset).mp hq
-    have hxbox : q.1 ∈ box d (n - 1) := by
-      simpa [Set.Finite.mem_toFinset] using hqmem.1
-    have hybox : q.2 ∈ box d ((n - 1) + K.range) :=
-      frp_adj_mem_box_add K hxbox hqmem.2.2
-    have hSsub : (box d (n - 1)) ⊆ box d ((n - 1) + K.range) :=
-      box_mono d (Nat.le_add_right _ _)
-    have hSsub' : ((box_finite d (n - 1)).toFinset : Set (Site d)) ⊆
-        (frpCrossingWindow K n : Set (Site d)) := by
-      intro z hz
-      rw [Finset.mem_coe, mem_frpCrossingWindow]
-      apply hSsub
-      simpa [Set.Finite.mem_toFinset] using hz
-    have hconn' := frp_connWithin_mono_set K omega hSsub' hconn
-    have hedge : (openSub (frpGraph K) omega).Adj q.1 q.2 :=
-      ⟨hqmem.2.2, htail.1⟩
-    have hxwin : q.1 ∈ frpCrossingWindow K n :=
-      (mem_frpCrossingWindow K n q.1).mpr (hSsub hxbox)
-    have hywin : q.2 ∈ frpCrossingWindow K n :=
-      (mem_frpCrossingWindow K n q.2).mpr hybox
-    have hedge' : ((openSub (frpGraph K) omega).induce
-        (frpCrossingWindow K n : Set (Site d))).Adj
-        ⟨q.1, hxwin⟩ ⟨q.2, hywin⟩ := hedge
-    have hyout : q.2 ∈ (box d (n - 1))ᶜ := by
-      rw [Set.mem_compl_iff]
-      intro hyin
-      exact hqmem.2.1 (by simpa [Set.Finite.mem_toFinset] using hyin)
-    refine ⟨?_, q.2, ?_, hyout, hconn'.trans hedge'.reachable⟩
-    · rw [Finset.mem_coe, mem_frpCrossingWindow, mem_box]
-      intro i
-      simp
-    · exact_mod_cast hywin
-  · rintro omega ⟨h0, z, hz, hzout, hconn⟩
-    refine ⟨Set.mem_univ _, z, Set.mem_univ _, hzout, ?_⟩
-    exact frp_connWithin_mono_set K omega (Set.subset_univ _) hconn
+  have h0 : (0 : Site d) ∈ (box_finite d (n - 1)).toFinset := by
+    rw [Set.Finite.mem_toFinset, mem_box]
+    intro i
+    simp
+  have hSW : (box_finite d (n - 1)).toFinset ⊆ frpCrossingWindow K n := by
+    intro z hz
+    rw [mem_frpCrossingWindow]
+    exact box_mono d (Nat.le_add_right _ _) ((Set.Finite.mem_toFinset _).mp hz)
+  have hbd : ∀ q ∈ frpBoundaryPairs K (box_finite d (n - 1)).toFinset,
+      q.2 ∈ frpCrossingWindow K n := by
+    intro q hq
+    have hqm := (mem_frpBoundaryPairs K _).mp hq
+    rw [mem_frpCrossingWindow]
+    exact frp_adj_mem_box_add K ((Set.Finite.mem_toFinset _).mp hqm.1) hqm.2.2
+  have h := frp_exitEvent_eq_of_window K (box_finite d (n - 1)).toFinset
+    (frpCrossingWindow K n) 0 h0 hSW hbd
+  rw [Set.Finite.coe_toFinset] at h
+  exact h
 
 lemma frpCrossingEvent_dependsOn (K : FiniteRangeKernel d) (n : ℕ) :
     DependsOn (frpCrossingEvent K n)
@@ -536,41 +538,9 @@ lemma frp_exitEvent_eq_finite (K : FiniteRangeKernel d)
     (S : Finset (Site d)) (u : Site d) (huS : u ∈ S) :
     connEvent (frpGraph K) Set.univ u (S : Set (Site d))ᶜ =
       connEvent (frpGraph K) (frpOneStepClosure K S : Set (Site d))
-        u (S : Set (Site d))ᶜ := by
-  classical
-  apply Set.Subset.antisymm
-  · intro omega homega
-    have hfirst := frp_firstExit_inclusion K Set.univ S
-      (S : Set (Site d))ᶜ u huS (by simp)
-    obtain ⟨q, hq, htriple⟩ := Set.mem_iUnion₂.mp (hfirst homega)
-    have hparts := disjointOccurrence_subset_inter _ _ htriple
-    have htail := disjointOccurrence_subset_inter _ _ hparts.2
-    rcases hparts.1 with ⟨hu, x, hxS, hxeq, hconn⟩
-    simp only [Set.mem_singleton_iff] at hxeq
-    subst x
-    have hqm := (mem_frpBoundaryPairs K S).mp hq
-    have hSsub : (S : Set (Site d)) ⊆
-        (frpOneStepClosure K S : Set (Site d)) := by
-      intro z hz
-      exact_mod_cast frp_subset_oneStepClosure K S hz
-    have hconn' := frp_connWithin_mono_set K omega hSsub hconn
-    have hxcl : q.1 ∈ frpOneStepClosure K S :=
-      frp_subset_oneStepClosure K S hqm.1
-    have hycl : q.2 ∈ frpOneStepClosure K S :=
-      frp_boundary_snd_mem_closure K S hq
-    have hedge : (openSub (frpGraph K) omega).Adj q.1 q.2 :=
-      ⟨hqm.2.2, htail.1⟩
-    have hedge' : ((openSub (frpGraph K) omega).induce
-        (frpOneStepClosure K S : Set (Site d))).Adj
-        ⟨q.1, hxcl⟩ ⟨q.2, hycl⟩ := hedge
-    refine ⟨?_, q.2, ?_, ?_, hconn'.trans hedge'.reachable⟩
-    · exact_mod_cast frp_subset_oneStepClosure K S huS
-    · exact_mod_cast hycl
-    · rw [Set.mem_compl_iff]
-      exact_mod_cast hqm.2.1
-  · rintro omega ⟨hu, z, hz, hzout, hconn⟩
-    exact ⟨Set.mem_univ _, z, Set.mem_univ _, hzout,
-      frp_connWithin_mono_set K omega (Set.subset_univ _) hconn⟩
+        u (S : Set (Site d))ᶜ :=
+  frp_exitEvent_eq_of_window K S (frpOneStepClosure K S) u huS
+    (frp_subset_oneStepClosure K S) (fun _ hq => frp_boundary_snd_mem_closure K S hq)
 
 lemma frp_exitEvent_dependsOn (K : FiniteRangeKernel d)
     (S : Finset (Site d)) (u : Site d) (huS : u ∈ S) :

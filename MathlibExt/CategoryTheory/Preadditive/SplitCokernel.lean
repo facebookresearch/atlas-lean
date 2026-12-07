@@ -113,9 +113,11 @@ theorem cokernelSplitComplementIso_naturality
     _ = r ≫ g := hr
     _ = _ := by simp only [cokernelSplitComplementIso_π_hom_assoc]
 
-/-- In a preadditive category `C`, let two split pairs have complements
-`q`, `q′` and existing cokernels. For maps commuting with the
-complements and retractions, the inverse comparisons satisfy
+/-- In a preadditive category `C`, let `i : Y → X`, `r : X → Y` and
+`i′ : Y′ → X′`, `r′ : X′ → Y′` satisfy `i ≫ r = 𝟙 Y` and `i′ ≫ r′ = 𝟙 Y′`.
+Put `q = 𝟙 X - r ≫ i`, `q′ = 𝟙 X′ - r′ ≫ i′`, and suppose both cokernels exist.
+For `f : X → X′` and `g : Y → Y′` with `q ≫ f = f ≫ q′` and `f ≫ r′ = r ≫ g`,
+the canonical comparisons `e : cokernel q ≅ Y` and `e′ : cokernel q′ ≅ Y′` satisfy
 `g ≫ e′.inv = e.inv ≫ cokernel.map(q,q′,f,f)`. -/
 @[reassoc]
 theorem cokernelSplitComplementIso_inv_naturality
@@ -146,10 +148,10 @@ universe u v
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {X Y X' Y' : C} {i : Y ⟶ X} {r : X ⟶ Y} {i' : Y' ⟶ X'} {r' : X' ⟶ Y'}
 
-/-- In a preadditive category `C`, let `i : Y → X`, `r : X → Y`
-and `i′ : Y′ → X′`, `r′ : X′ → Y′` be maps. If
-`i ≫ f = g ≫ i′` and `f ≫ r′ = r ≫ g`, then `f` commutes
-with the corresponding complements: `f ≫ (1-r′i′) = (1-ri) ≫ f`. -/
+/-- In a preadditive category `C`, let `i : Y → X`, `r : X → Y`,
+`i′ : Y′ → X′` and `r′ : X′ → Y′` be maps. Let `f : X → X′` and `g : Y → Y′`
+satisfy `i ≫ f = g ≫ i′` and `f ≫ r′ = r ≫ g`. Then
+`f ≫ (𝟙 X′ - r′ ≫ i′) = (𝟙 X - r ≫ i) ≫ f`, with composition in the displayed order. -/
 theorem splitComplement_naturality (f : X ⟶ X') (g : Y ⟶ Y')
     (hι : i ≫ f = g ≫ i') (hr : f ≫ r' = r ≫ g) :
     f ≫ (𝟙 X' - r' ≫ i') = (𝟙 X - r ≫ i) ≫ f := by

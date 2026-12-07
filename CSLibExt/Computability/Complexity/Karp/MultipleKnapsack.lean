@@ -396,6 +396,15 @@ private theorem loopCheck_iff (ws vs : List ℕ) (V k : ℕ) :
       refine ⟨by simpa using hall 0 (by simp), fun i hi => ?_, hv⟩
       simpa [hseg] using hall (i + 1) (by simpa using hi)
 
+/-- With all `k` items initially unused, the mask after `m` segments of `w` marks item `j < k`
+exactly when one of the first `m` segments of `w` selects it. -/
+private theorem usedMask_replicate (w : List Bool) (k m : ℕ) :
+    usedMask (List.replicate k true) w k m =
+      (List.range k).map fun j => (List.range m).any fun i => w.getD (i * k + j) false := by
+  refine List.map_congr_left fun j hj => ?_
+  rw [List.getD_replicate true (List.mem_range.mp hj)]
+  simp
+
 /-- **Soundness of the certificate check.** A certificate passing the knapsack loop, started
 with every item unused, yields a feasible assignment: each item goes to the first knapsack
 whose mask selects it. -/
@@ -410,11 +419,6 @@ private theorem feasible_of_loopCheck (items : List (ℕ × ℕ)) (caps : List �
   have hvs : (items.map Prod.snd).length = k := by simp [hk]
   have hcheck (w : List Bool) := loopCheck_iff (items.map Prod.fst) (items.map Prod.snd) V k
     caps w (List.replicate k true) (by simp)
-  have hused (w : List Bool) : usedMask (List.replicate k true) w k m =
-      (List.range k).map fun j => (List.range m).any fun i => w.getD (i * k + j) false := by
-    refine List.map_congr_left fun j hj => ?_
-    rw [List.getD_eq_getElem _ _ (by simpa using List.mem_range.mp hj)]
-    simp
   simp only [MultipleKnapsackFeasible, getD_fst, getD_snd]
   obtain ⟨hcap, hval⟩ := (hcheck w).mp hw
   let sel : ℕ → Prop := fun j => ∃ i, i < m ∧ w.getD (i * k + j) false = true
@@ -458,7 +462,7 @@ private theorem feasible_of_loopCheck (items : List (ℕ × ℕ)) (caps : List �
           rw [← sum_range_getD_eq_pick, hws]
       _ ≤ caps.getD b 0 := hcap b hb
   · refine hval.trans (le_of_eq ?_)
-    rw [hused, ← sum_range_getD_eq_pick, hvs]
+    rw [usedMask_replicate, ← sum_range_getD_eq_pick, hvs]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' := Finset.mem_range.mp hj
     rw [hassign j hj', List.getD_eq_getElem _ _ (by simpa using hj')]
@@ -489,11 +493,6 @@ private theorem exists_loopCheck_of_feasible (items : List (ℕ × ℕ)) (caps :
   have hvs : (items.map Prod.snd).length = k := by simp [hk]
   have hcheck (w : List Bool) := loopCheck_iff (items.map Prod.fst) (items.map Prod.snd) V k
     caps w (List.replicate k true) (by simp)
-  have hused (w : List Bool) : usedMask (List.replicate k true) w k m =
-      (List.range k).map fun j => (List.range m).any fun i => w.getD (i * k + j) false := by
-    refine List.map_congr_left fun j hj => ?_
-    rw [List.getD_eq_getElem _ _ (by simpa using List.mem_range.mp hj)]
-    simp
   simp only [MultipleKnapsackFeasible, getD_fst, getD_snd] at h
   obtain ⟨assign, hlen, hle, hcap, hval⟩ := h
   let w := (List.range (m * k)).map fun n => decide (assign.getD (n % k) 0 = n / k)
@@ -511,7 +510,7 @@ private theorem exists_loopCheck_of_feasible (items : List (ℕ × ℕ)) (caps :
       rw [hw i j hi (List.mem_range.mp hj)]
     rw [hseg, ← hws, ← sum_range_ite_eq_pick, hws]
     exact hcap i hi
-  · rw [hused]
+  · rw [usedMask_replicate]
     have hmask : ((List.range k).map fun j =>
         (List.range m).any fun i => w.getD (i * k + j) false) =
         predMask k fun j => assign.getD j 0 < m := by

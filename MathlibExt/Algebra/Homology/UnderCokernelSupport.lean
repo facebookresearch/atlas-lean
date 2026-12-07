@@ -79,8 +79,8 @@ variable {J : Type w} [Category.{w'} J] [HasColimitsOfShape J C]
 
 /-- Colimit cocones preserve nonnegative cokernel support.
 
-If every object in an under-category diagram has this cokernel support, so does the point of
-an actual colimit cocone. -/
+Let C be abelian and have colimits of shape J. If every object of a diagram in Under I
+has nonnegative cokernel support, then the point of an actual colimit cocone has it too. -/
 theorem underCokernelNonnegativeProperty_of_isColimit
     {D : J ⥤ Under I} {s : Cocone D} (hs : IsColimit s)
     (hD : ∀ j : J, underCokernelNonnegativeProperty I (D.obj j)) :
@@ -96,20 +96,13 @@ theorem underCokernelNonnegativeProperty_of_isColimit
 
 /-- Closure under the stated colimit shape.
 
-The nonnegative under-cokernel property is closed under colimits of shape J. -/
+If the abelian category C has colimits of shape J, then the nonnegative under-cokernel
+property is closed under colimits of shape J. -/
 instance underCokernelNonnegativeProperty_closedUnderColimits :
     (underCokernelNonnegativeProperty I).IsClosedUnderColimitsOfShape J where
   colimitsOfShape_le X hX := by
     rcases hX with ⟨hX⟩
     exact underCokernelNonnegativeProperty_of_isColimit I hX.isColimit hX.prop_diag_obj
-
-/-- The chosen colimit has nonnegative cokernel support.
-
-A diagram whose objects satisfy the support condition has a chosen colimit satisfying it. -/
-theorem underCokernelNonnegativeProperty_colimit (D : J ⥤ Under I) [HasColimit D]
-    (hD : ∀ j : J, underCokernelNonnegativeProperty I (D.obj j)) :
-    underCokernelNonnegativeProperty I (colimit D) :=
-  (underCokernelNonnegativeProperty I).prop_colimit D hD
 
 end Colimits
 
@@ -118,7 +111,7 @@ end Colimits
 The initial under-object's cokernel satisfies the nonnegative support property. -/
 theorem underCokernelNonnegativeProperty_empty_colimit :
     underCokernelNonnegativeProperty I (colimit (Functor.empty.{0} (Under I))) := by
-  apply underCokernelNonnegativeProperty_colimit
+  apply (underCokernelNonnegativeProperty I).prop_colimit
   intro j
   exact isEmptyElim j
 

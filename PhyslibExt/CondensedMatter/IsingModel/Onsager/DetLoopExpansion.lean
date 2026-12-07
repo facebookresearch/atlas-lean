@@ -120,53 +120,24 @@ lemma trace_pow_endo {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensio
 
 /-! ## B. The determinant identity -/
 
+/-- For a multiset `t` of complex numbers of norm less than one, the series
+`∑ₙ ∑_{α ∈ t} α ^ (n + 1) / (n + 1)`, `n` ranging over `ℕ`, sums to `∑_{α ∈ t} -log (1 - α)`. -/
+private lemma hasSum_multiset_neg_log {t : Multiset ℂ} (ht : ∀ α ∈ t, ‖α‖ < 1) :
+    HasSum (fun n : ℕ => (t.map (fun α => α ^ (n + 1) / ((n : ℂ) + 1))).sum)
+      (t.map (fun α => - Complex.log (1 - α))).sum := by
+  induction t using Multiset.induction_on with
+  | empty => simp
+  | cons a t ih =>
+    simp only [Multiset.map_cons, Multiset.sum_cons]
+    exact (Complex.hasSum_taylorSeries_neg_log' (ht a (Multiset.mem_cons_self a t))).add
+      (ih fun α hα => ht α (Multiset.mem_cons_of_mem hα))
+
 lemma ons_det_loop_expansion_of_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Λ : Matrix ι ι ℂ)
     (hspec : ∀ α ∈ Λ.charpoly.roots, ‖α‖ < 1)
     (htrace : ∀ n : ℕ,
         (Λ ^ (n + 1)).trace = (Λ.charpoly.roots.map (fun α => α ^ (n + 1))).sum) :
     (1 - Λ).det = Complex.exp (- ∑' n : ℕ, (Λ ^ (n + 1)).trace / (n + 1)) := by
-  have hsumm_root : ∀ α : ℂ, ‖α‖ < 1 →
-      Summable (fun n : ℕ => α ^ (n + 1) / ((n : ℂ) + 1)) := by
-    intro α ha
-    have h := (Complex.hasSum_taylorSeries_neg_log ha).summable
-    have h2 := (summable_nat_add_iff 1).mpr h
-    refine h2.congr (fun n => ?_)
-    push_cast
-    ring
-  have htsum_root : ∀ α : ℂ, ‖α‖ < 1 →
-      (∑' n : ℕ, α ^ (n + 1) / ((n : ℂ) + 1)) = - Complex.log (1 - α) := by
-    intro α ha
-    have hHS : HasSum (fun n : ℕ => α ^ n / (n : ℂ)) (- Complex.log (1 - α)) :=
-      Complex.hasSum_taylorSeries_neg_log ha
-    have h0 := hHS.summable.tsum_eq_zero_add
-    rw [hHS.tsum_eq] at h0
-    simp only [pow_zero, Nat.cast_zero, div_zero, zero_add] at h0
-    rw [h0]
-    refine tsum_congr (fun n => ?_)
-    push_cast
-    ring
-  have hsumm_multiset : ∀ t : Multiset ℂ, (∀ α ∈ t, ‖α‖ < 1) →
-      Summable (fun n : ℕ => (t.map (fun α => α ^ (n + 1) / ((n : ℂ) + 1))).sum) := by
-    intro t
-    refine Multiset.induction ?_ ?_ t
-    · intro _; simp
-    · intro a t ih ht
-      have ha : ‖a‖ < 1 := ht a (Multiset.mem_cons_self a t)
-      have ht' : ∀ α ∈ t, ‖α‖ < 1 := fun α hα => ht α (Multiset.mem_cons_of_mem hα)
-      simp only [Multiset.map_cons, Multiset.sum_cons]
-      exact (hsumm_root a ha).add (ih ht')
-  have key : ∀ t : Multiset ℂ, (∀ α ∈ t, ‖α‖ < 1) →
-      (∑' n : ℕ, (t.map (fun α => α ^ (n + 1) / ((n : ℂ) + 1))).sum)
-        = (t.map (fun α => ∑' n : ℕ, α ^ (n + 1) / ((n : ℂ) + 1))).sum := by
-    intro t
-    refine Multiset.induction ?_ ?_ t
-    · intro _; simp
-    · intro a t ih ht
-      have ha : ‖a‖ < 1 := ht a (Multiset.mem_cons_self a t)
-      have ht' : ∀ α ∈ t, ‖α‖ < 1 := fun α hα => ht α (Multiset.mem_cons_of_mem hα)
-      simp only [Multiset.map_cons, Multiset.sum_cons]
-      rw [Summable.tsum_add (hsumm_root a ha) (hsumm_multiset t ht'), ih ht']
   have hne1 : ∀ α ∈ Λ.charpoly.roots, (1 : ℂ) - α ≠ 0 := by
     intro α hα h
     have hlt := hspec α hα
@@ -196,12 +167,7 @@ lemma ons_det_loop_expansion_of_trace {ι : Type*} [Fintype ι] [DecidableEq ι]
         = (Λ.charpoly.roots.map (fun α => α ^ (n + 1) / ((n : ℂ) + 1))).sum := by
       intro n
       rw [htrace n, ← Multiset.sum_map_div]
-    rw [tsum_congr e1, key Λ.charpoly.roots hspec]
-    have hmap : (Λ.charpoly.roots.map (fun α => ∑' n : ℕ, α ^ (n + 1) / ((n : ℂ) + 1)))
-          = (Λ.charpoly.roots.map (fun α => Complex.log (1 - α))).map Neg.neg := by
-      rw [Multiset.map_map]
-      exact Multiset.map_congr rfl (fun α hα => htsum_root α (hspec α hα))
-    rw [hmap, Multiset.sum_map_neg']
+    rw [tsum_congr e1, (hasSum_multiset_neg_log hspec).tsum_eq, Multiset.sum_map_neg]
   have hlogsum : - (∑' n : ℕ, (Λ ^ (n + 1)).trace / ((n : ℂ) + 1))
       = (Λ.charpoly.roots.map (fun α => Complex.log (1 - α))).sum := by
     rw [hchain, neg_neg]

@@ -22,7 +22,7 @@ public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 Let C,D be abelian categories and suppose every object of C is projective.
 Every short exact sequence in C splits. An additive functor F:C → D
 preserves its splitting and therefore maps it to a short exact sequence.
-Consequently every such additive functor preserves finite limits.
+Consequently every such additive functor preserves finite limits and finite colimits.
 -/
 
 @[expose] public section
@@ -42,11 +42,20 @@ lemma additive_map_shortExact_of_allProjective (S : ShortComplex C) (hS : S.Shor
     (S.map F).ShortExact :=
   ((hS.splittingOfProjective).map F).shortExact
 
+/-- For abelian categories C,D with every object of C projective, every additive functor
+F : C → D preserves finite limits and finite colimits. -/
+lemma additive_preservesFiniteLimits_and_finiteColimits_of_allProjective :
+    PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
+  ((F.exact_tfae).out 1 4).1 (additive_map_shortExact_of_allProjective F)
+
 /-- For abelian categories C,D with every object of C projective, every
 additive functor F:C → D preserves finite limits. -/
-lemma additive_preservesFiniteLimits_of_allProjective : PreservesFiniteLimits F := by
-  have h : PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
-    ((F.exact_tfae).out 1 4).1 (additive_map_shortExact_of_allProjective F)
-  exact h.1
+lemma additive_preservesFiniteLimits_of_allProjective : PreservesFiniteLimits F :=
+  (additive_preservesFiniteLimits_and_finiteColimits_of_allProjective F).1
+
+/-- For abelian categories C,D with every object of C projective, every
+additive functor F:C → D preserves finite colimits. -/
+lemma additive_preservesFiniteColimits_of_allProjective : PreservesFiniteColimits F :=
+  (additive_preservesFiniteLimits_and_finiteColimits_of_allProjective F).2
 
 end CategoryTheory

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/ModelCategory/IntTensorExact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "575aa70bb20bfdd38cbf8244f7545f0a3ef6339781c3caaf72ec5e3101672f7f", "rationale": "Retain the general tensor, enveloping bialgebra or comonoid API with mathematical Atlas documentation and original author/license notices. Arbitrary-ring hypotheses, coefficient and diagram universes, and actual tensor and functor maps are preserved; this packet changes only the documented set-image and typed client proof boundaries. Reuse the canonical chosen-unit binary power functor through retained cochain power names and its native successor-map equation. Keep every global coefficient-projectivity and graded-tensor hypothesis, integer degree, original statement, author notice and source origin.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "98ba025a75d92f9d86e8edffcdc8ec4c5153ed69f22573041d45b6f7f66c0f85"}
+  ]
+}

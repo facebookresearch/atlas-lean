@@ -47,8 +47,8 @@ variable {B : C}
 private theorem eq_of_isZero_cokernel_ofLE
     (P Q : Subobject B) (h : P ≤ Q) (hz : IsZero (cokernel (Subobject.ofLE P Q h))) :
     P = Q := by
-  letI : Epi (Subobject.ofLE P Q h) := Preadditive.epi_of_isZero_cokernel _ hz
-  letI : IsIso (Subobject.ofLE P Q h) := isIso_of_mono_of_epi _
+  let : Epi (Subobject.ofLE P Q h) := Preadditive.epi_of_isZero_cokernel _ hz
+  let : IsIso (Subobject.ofLE P Q h) := isIso_of_mono_of_epi _
   exact Subobject.eq_of_comm (asIso (Subobject.ofLE P Q h)) (Subobject.ofLE_arrow h)
 
 /-- Let C be abelian, B an object and F:ℤ → Subobject(B) decreasing.
@@ -121,9 +121,9 @@ def finiteFiltrationSingleGradeIso
   have hi : Subobject.ofLE (F (n + 1)) (F n) (hF (by omega)) = 0 := by
     apply (cancel_mono (F n).arrow).1
     rw [Subobject.ofLE_arrow, hbot, Subobject.bot_arrow, zero_comp]
-  letI : IsIso (cokernel.π (Subobject.ofLE (F (n + 1)) (F n) (hF (by omega)))) :=
+  let : IsIso (cokernel.π (Subobject.ofLE (F (n + 1)) (F n) (hF (by omega)))) :=
     cokernel.π_of_zero hi
-  letI : IsIso (F n).arrow := (Subobject.isIso_arrow_iff_eq_top _).mpr htop
+  let : IsIso (F n).arrow := (Subobject.isIso_arrow_iff_eq_top _).mpr htop
   exact (asIso (cokernel.π (Subobject.ofLE (F (n + 1)) (F n) (hF (by omega))))).symm ≪≫
     asIso (F n).arrow
 

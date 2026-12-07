@@ -20,11 +20,9 @@ Annual ACM Symposium on Theory of Computing (1976), 10-22, doi:10.1145/800113.80
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GeometricTravelingSalesmanWanted
-public import WantedExt.Complexity.NPComplete.TspWanted
+public import CSLibExt.Complexity.NPComplete.RectilinearTravelingSalesmanDefs
 
 @[expose] public section
 
@@ -50,48 +48,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The `L₁` ("rectilinear") distance `|x₁ - x₂| + |y₁ - y₂|` between two integer points. -/
-def rectilinearDist (p q : ℤ × ℤ) : ℕ :=
-  (p.1 - q.1).natAbs + (p.2 - q.2).natAbs
+/-- **RECTILINEAR TRAVELING SALESMAN belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted rectilinearTravelingSalesman_mem_NP :
+    rectilinearTravelingSalesmanDec ∈ Cslib.Complexity.NP
 
-/-- The TRAVELING SALESMAN instance with `C = P`, the `L₁` distance, and the bound `B`: the
-number of points, the matrix of pairwise `L₁` distances (row `j`, column `k` holds
-`d(pⱼ, pₖ)`), and `B`. -/
-def toTspInstance (i : GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) :
-    Tsp.TspInstance :=
-  (i.1.length,
-    (i.1.map GeometricTravelingSalesman.point).map fun p =>
-      (i.1.map GeometricTravelingSalesman.point).map fun q => rectilinearDist p q,
-    i.2)
+/-- **SAT reduces to RECTILINEAR TRAVELING SALESMAN.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some tour of the points has `L₁` length at most `B`. -/
-def RectilinearTravelingSalesmanFeasible
-    (i : GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) : Prop :=
-  Tsp.TspFeasible (toTspInstance i)
-
-open Classical in
-/-- RECTILINEAR TRAVELING SALESMAN as a decision problem over bitstrings. -/
-noncomputable def rectilinearTravelingSalesmanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GeometricTravelingSalesman.GeometricTravelingSalesmanInstance) x with
-  | some i =>
-      decide (GeometricTravelingSalesman.WellFormed i ∧ RectilinearTravelingSalesmanFeasible i)
-  | none => false
-
-/-- **RECTILINEAR TRAVELING SALESMAN is NP-complete.** Source: Garey and Johnson (1979),
-[ND23], comment; Garey, Graham, and Johnson (1976). -/
-public theorem_wanted rectilinearTravelingSalesman_npComplete :
-    rectilinearTravelingSalesmanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rectilinearTravelingSalesmanDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND23], comment; Garey, Graham,
+and Johnson (1976). -/
+public theorem_wanted satDec_polyManyOneRed_rectilinearTravelingSalesman :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rectilinearTravelingSalesmanDec
 
 end MetaMathlibExt.Complexity.NPComplete.RectilinearTravelingSalesman

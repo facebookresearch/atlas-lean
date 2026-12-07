@@ -5,6 +5,7 @@ Manifolds with smoothly varying inner products or norms on tangent spaces: conne
 - [Conformal classes of Riemannian metrics](conformal-classes-of-riemannian-metrics/README.md)
 - [Conformal group](conformal-group/README.md)
 - [Covariant derivatives along curves, Jacobi fields and conjugate points](covariant-derivatives-along-curves-jacobi-fields/README.md)
+- [Covariant derivatives and affine connections](covariant-derivatives-and-affine-connections/README.md)
 - [Curvature of Riemannian manifolds](curvature-of-riemannian-manifolds/README.md)
 - [Euclidean bridge for variational eigenvalues](euclidean-bridge-for-variational-eigenvalues/README.md)
 - [Finsler metrics](finsler-metrics/README.md)
@@ -24,6 +25,15 @@ Manifolds with smoothly varying inner products or norms on tangent spaces: conne
 - [Sphere theorem](sphere-theorem/README.md)
 - [The unit tangent bundle](the-unit-tangent-bundle/README.md)
 - [Variational Laplace eigenvalues on Riemannian manifolds](variational-laplace-eigenvalues-on-riemannian-ma/README.md)
-- [Existence of Riemannian metrics](riemannian-metric-existence.md)
 
 - [Hyperboloidal end replacement](hyperboloidal-end-replacement/README.md)
+
+## Sources
+
+- Tau Ceti, *Riemannian Geometry*: the [Ricci identity](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L1066-L1069) uses the torsion of the connection; the [conventions](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L156-L163) assume a smooth positive-definite metric.
+
+- [Geodesics of the round sphere](geodesics-of-the-round-sphere/README.md)
+
+- [Invariant metrics on Lie groups](invariant-metrics-on-lie-groups/README.md)
+
+- [Metrics on smooth vector bundles](metrics-on-smooth-vector-bundles/README.md)

@@ -209,14 +209,16 @@ theorem prev_insert_of_ne {x : ℝ} (hx : x ∈ P) (hxv : x ≠ v) : prev (inser
     · exact (hpv.trans_le (h3 v hv hvx)).le
     · exact h3 z hz hzx
 
-/-- Products over cells before an interior insertion: the cell `(u, v]` with
+/-- Products over cells before an interior insertion: for `p ∉ P`, `v ∈ P` the least element of
+`P` above `p` (so `p < v`), and some element of `P` below `p`, the cell `(u, v]` with
 `u = prev P p` contributes `φ u v`. -/
 theorem prod_cells_eq_erase (φ : ℝ → ℝ → ℝ) :
     ∏ x ∈ P, φ (prev P x) x = (∏ x ∈ P.erase v, φ (prev P x) x) * φ (prev P p) v := by
   rw [← prev_next hp hpv hvmin hlow, prod_erase_mul _ _ hv]
 
-/-- Products over cells after an interior insertion of `p` between `u = prev P p` and `v`:
-the cell `(u, v]` is replaced by the two cells `(u, p]` and `(p, v]`. -/
+/-- Products over cells after an interior insertion of `p ∉ P` between `u = prev P p` and `v`,
+the least element of `P` above `p` (so `v ∈ P` and `p < v`), when some element of `P` lies below
+`p`: the cell `(u, v]` is replaced by the two cells `(u, p]` and `(p, v]`. -/
 theorem prod_cells_insert (φ : ℝ → ℝ → ℝ) :
     ∏ x ∈ insert p P, φ (prev (insert p P) x) x =
       (∏ x ∈ P.erase v, φ (prev P x) x) * (φ (prev P p) p * φ p v) := by

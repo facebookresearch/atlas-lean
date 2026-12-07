@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SquaresTriangularRepresentationsSumOfSquaresRepCountIntegerRoot.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95bb2a6ab6476f7cdcefe69c107e85ba5cf7d4419925d59828b3204c730ae482", "rationale": "Move and prove sumOfTriangularRepCount_integer_root from WantedExt/NumberTheory/SquaresTriangularRepresentationsWanted.lean, preserving its name, statement, and docstring and sharing the counting-polynomial and root-bound proof with the square case."}
+  ]
+}

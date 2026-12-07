@@ -20,9 +20,9 @@ public import MathlibExt.Algebra.Homology.CochainCoaugmentationExact
 In an abelian category, three coaugmentations of nonnegative cochain
 complexes over a short complex, with commuting degree-zero squares,
 give a single coaugmentation into the transposed cochain complex of
-short complexes. If each coaugmentation is a quasi-isomorphism, the
-degree-zero diagram map is mono, its first row is exact, and all
-positive rows are exact in the category of short complexes.
+short complexes. A quasi-isomorphism in degree zero for each coaugmentation
+makes the degree-zero diagram map mono and its first row exact. Full
+quasi-isomorphisms make all positive rows exact in the category of short complexes.
 -/
 @[expose] public section
 noncomputable section
@@ -78,11 +78,11 @@ theorem cochainFlipCoaugmentation_f_zero :
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
 cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`
-whose degree-zero squares commute with both sequence maps. If every `ι_k` is a quasi-isomorphism,
-the degree-zero
+whose degree-zero squares commute with both sequence maps. If every `ι_k` is a
+quasi-isomorphism in degree zero, the degree-zero
 coaugmentation `S → P.flip⁰` is mono in `ShortComplex C`. -/
-theorem cochainFlipCoaugmentation_mono [_root_.QuasiIso ι₁] [_root_.QuasiIso ι₂]
-    [_root_.QuasiIso ι₃] :
+theorem cochainFlipCoaugmentation_mono [_root_.QuasiIsoAt ι₁ 0] [_root_.QuasiIsoAt ι₂ 0]
+    [_root_.QuasiIsoAt ι₃ 0] :
     Mono ((cochainFlipCoaugmentation ι₁ ι₂ ι₃ hf hg).f 0) := by
   rw [cochainFlipCoaugmentation_f_zero]
   exact @mono_of_components C _ _ S (P.flip.X 0)
@@ -94,11 +94,11 @@ theorem cochainFlipCoaugmentation_mono [_root_.QuasiIso ι₁] [_root_.QuasiIso 
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
 cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`
-whose degree-zero squares commute with both sequence maps. If every `ι_k` is a quasi-isomorphism,
-the first row
+whose degree-zero squares commute with both sequence maps. If every `ι_k` is a
+quasi-isomorphism in degree zero, the first row
 `S → P.flip⁰ → P.flip¹` is exact in `ShortComplex C`. -/
-theorem cochainFlipCoaugmentation_exact [_root_.QuasiIso ι₁] [_root_.QuasiIso ι₂]
-    [_root_.QuasiIso ι₃] :
+theorem cochainFlipCoaugmentation_exact [_root_.QuasiIsoAt ι₁ 0] [_root_.QuasiIsoAt ι₂ 0]
+    [_root_.QuasiIsoAt ι₃ 0] :
     (ShortComplex.mk ((cochainFlipCoaugmentation ι₁ ι₂ ι₃ hf hg).f 0)
       (P.flip.d 0 1)
       (by rw [HomologicalComplex.Hom.comm, HomologicalComplex.single_obj_d, zero_comp])).Exact := by
@@ -111,9 +111,8 @@ theorem cochainFlipCoaugmentation_exact [_root_.QuasiIso ι₁] [_root_.QuasiIso
 omit hf hg in
 /-- In an abelian category `C`, let `S : X₁ → X₂ → X₃` be a
 short complex and `P₁ → P₂ → P₃` a short complex of nonnegative
-cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`
-whose degree-zero squares commute with both sequence maps. If every `ι_k` is a quasi-isomorphism,
-the row
+cochain complexes. Choose coaugmentations `ι_k : X_k[0] → P_k`. If every `ι_k` is a
+quasi-isomorphism, the row
 `P.flipⁿ → P.flip^(n+1) → P.flip^(n+2)` is exact at its middle
 object in `ShortComplex C` for every `n`. -/
 theorem cochainFlip_exact_succ [_root_.QuasiIso ι₁] [_root_.QuasiIso ι₂]
