@@ -17,8 +17,8 @@ namespace WantedExt.Probability.GeneralizedExtremeValue
 
 /-- **Generalized extreme-value distribution function.** For real location `μ`, positive scale `σ`,
 and real shape `ξ`, the generalized extreme-value law has a distribution function with the four
-displayed branches, where `z = (x - μ) / σ`. Shape zero is Gumbel, positive shape is Fréchet (a
-heavy right tail), and negative shape is reverse-Weibull (a finite upper endpoint). Endpoint
+displayed branches, where `z = (x - μ) / σ`. Shape zero is Gumbel, positive shape is Fréchet,
+and negative shape is reverse-Weibull. Endpoint
 equality belongs to the constant branches. The Stieltjes bundle supplies monotonicity and right
 continuity, and `IsDistributionFunction` supplies the limits zero and one at the two infinities.
 
