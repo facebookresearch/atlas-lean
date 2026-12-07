@@ -1,0 +1,14 @@
+{
+  "Native": "UNPERFORMED",
+  "frozen2451_packet_sha256": "145a41594fc9c3d917abaea8915053bb0ab99ec40b0c7cdc25e339e64746ca0c",
+  "frozen2056_and_genuine341_and_client44_preserved": true,
+  "canonical_public_directional411_preserved": true,
+  "legacy106_original_history_path": "history/frozen2451/ExactPrecomposition.lean",
+  "legacy_client_names_use_canonical_precomp_iso": true,
+  "actual_public_heads": {
+    "7565": "348a2973ab00fd616cb739d6eb0e0b2e6726a0a3",
+    "25118": "137ba6c945c4f35b996434c686ffed588b2e5f3e",
+    "25027": "f06cd07b7e57cb95bf80751cd4ce640ebc8a2ee8"
+  },
+  "preceding_page_projection_owner_private_at_preparation": "7fc503e621d3b2970fb720e5658e1471c8387552"
+}
