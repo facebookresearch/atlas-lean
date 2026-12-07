@@ -78,7 +78,9 @@ def IsPath (I : Instance) (p : Path) : Prop :=
     ∀ j, p.edge j ∈ I.2.2 ∧ p.vertex j.castSucc ∈ (p.edge j).1 ∧
       p.vertex j.succ ∈ (p.edge j).1
 
-/-- Values at variable occurrences connect the specified endpoints along this path. -/
+/-- Values `v_j` in the domains of the path's variables with `v_0 = a` and `v_last = b`, where each
+consecutive pair `(v_j, v_{j+1})` lies in the binary projection of the intervening constraint (one
+local solution of it takes those two values). -/
 def Connects (I : Instance) (p : Path) (a b : ℕ) : Prop :=
   ∃ v : Fin (p.length + 1) → ℕ,
     (∀ j, v j ∈ domain I (p.vertex j)) ∧ v 0 = a ∧ v (Fin.last p.length) = b ∧
@@ -125,7 +127,9 @@ def Irreducible (I : Instance) : Prop :=
   ∀ J : Instance, ProjectedSubinstance I J →
     Fragmented J ∨ Linked J ∨ SubdirectSolutions J
 
-/-- Strict weakening compares both constraints over the stronger scope's domain product. -/
+/-- The weaker scope is contained in the stronger one; every assignment within the domains that
+satisfies the stronger constraint satisfies the weaker one; and some such assignment satisfies the
+weaker but not the stronger. -/
 def StrictlyWeaker (I : Instance) (weak strong : Constraint) : Prop :=
   (∀ x ∈ weak.1, x ∈ strong.1) ∧
     (∀ f : ℕ → ℕ, (∀ x ∈ strong.1, f x ∈ domain I x) →

@@ -1,3 +1,5 @@
 # Strictly Weaker
 
-Strict weakening compares both constraints over the stronger scope's domain product.
+The weaker scope is contained in the stronger one; every assignment within the domains that
+satisfies the stronger constraint satisfies the weaker one; and some such assignment satisfies the
+weaker but not the stronger.
