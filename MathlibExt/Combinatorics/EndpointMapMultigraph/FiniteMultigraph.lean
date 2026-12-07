@@ -122,8 +122,7 @@ noncomputable def degreePreservingInduce (G : FiniteMultigraph)
       end₂ := Sum.elim (G.induce S).end₂ (fun p => p.1) }
 
 /-- `A` is nearly `φ`-expanding in `G` when `0 < φ ≤ 1` and `φ * volume T ≤ cutSize T` for
-every `T ⊆ A` with `volume T ≤ volume A / 2`. Volumes and cuts are taken in `G`, so edges
-leaving `A` count. -/
+every `T ⊆ A` with `volume T ≤ volume A / 2`, volumes and cuts taken in `G`. -/
 def IsNearlyExpanding (G : FiniteMultigraph) (φ : ℝ) (A : Finset G.Vertex) : Prop :=
   0 < φ ∧ φ ≤ 1 ∧
     ∀ T : Finset G.Vertex, T ⊆ A → G.volume T ≤ G.volume A / 2 →
