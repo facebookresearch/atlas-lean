@@ -11,11 +11,13 @@ At the end, $\varphi$ has become a propositional formula over the original and f
 
 **Proof.** There are at most $|\varphi|$ state subformulas, and each step is one call of a terminating LTL model-checking procedure on a finite structure. Correctness of each replacement step is the [abstraction lemma](replacing-a-ctl-state-subformula-by-a-fresh-atom.md), applied once per step, and induction over the steps gives the result.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [State formulas of CTL$^*$](../ctl/ctl-state-and-path-formulas/state-formula.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Replacing a CTL$^*$ state subformula by a fresh atom](replacing-a-ctl-state-subformula-by-a-fresh-atom.md)
 - [Correctness of the LTL model-checking procedure](../model-checking-for-linear-temporal-logic/check-b-iff.md)
