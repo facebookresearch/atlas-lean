@@ -17,13 +17,13 @@ $$\mu(t_1 - t_2) = \tfrac12(p_{1,0} - p_{0,1}) + (p_{2,0} - p_{0,2}) + \tfrac12(
 
 The seven equations cannot separate $\tau_4$ from $\mu t_1$ and $\mu t_2$, and they have more unknowns than independent equations, so extra assumptions (a constant ancestral size, or an outgroup) are needed for estimation.
 
-## Proof depends on
-
-- [Expected coalescent holding time](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t.md)
-
 ## Expansion
 
 Condition on whether each pair coalesces in its daughter branch (probabilities $1-\alpha_1$, $1-\alpha_2$): two, three or four lineages enter the ancestral population. A configuration then arises either from a mutation on a daughter branch (probability $\mu$ times the branch length) or from the derived count $A_k$ in the ancestral sample of $k$ lineages; the probability of both is second order. Subsampling reduces $P(A_2 = \cdot)$ and $P(A_3 = \cdot)$ to $b_i = P(A_4 = i)$, for example $P(A_3 = 1) = \tfrac34 b_1 + \tfrac12 b_2$, and under a panmictic ancestor $b_1 = \tfrac23\mu E[T_{42}] + 2\mu E[T_{43}] + 4\mu E[T_{44}]$, $b_2 = \tfrac23\mu E[T_{42}] + \mu E[T_{43}]$, $b_3 = \tfrac23\mu E[T_{42}]$. Substituting gives the displayed probabilities, and the difference identity follows by direct combination.
+
+Proof prerequisites:
+
+- [Expected coalescent holding time](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t.md)
 
 ## Sources
 
