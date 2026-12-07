@@ -174,8 +174,8 @@ private theorem le_ncard_odd (N : ℕ) :
           Set ℕ).ncard := (Set.ncard_coe_finset _).symm
     _ ≤ _ := Set.ncard_le_ncard hsub ((Set.finite_Icc 1 N).subset Set.inter_subset_right)
 
-/-- `evenPlaceNumbers` has at least `(1 / 4) √N` elements in `[1, N]` for `N ≥ 4`: it contains
-`spreadBits n` for `1 ≤ n ≤ ⌊√N⌋`, since `spreadBits n ≤ n ^ 2`. -/
+/-- `evenPlaceNumbers` has square-root growth: it contains `spreadBits n` for `1 ≤ n ≤ ⌊√N⌋`,
+since `spreadBits n ≤ n ^ 2`. -/
 theorem hasSqrtGrowth_evenPlaceNumbers : HasSqrtGrowth evenPlaceNumbers := by
   refine ⟨1 / 4, by norm_num, Filter.eventually_atTop.2 ⟨4, fun N hN => ?_⟩⟩
   have hs : 1 ≤ Nat.sqrt N := Nat.sqrt_pos.2 (by omega)
@@ -185,8 +185,8 @@ theorem hasSqrtGrowth_evenPlaceNumbers : HasSqrtGrowth evenPlaceNumbers := by
   calc (1 / 4 : ℝ) * Real.sqrt N ≤ Nat.sqrt N := quarter_sqrt_le hs hlt
     _ ≤ _ := by exact_mod_cast le_ncard_even N
 
-/-- `oddPlaceNumbers` has at least `(1 / 4) √N` elements in `[1, N]` for `N ≥ 4`: it contains
-`2 * spreadBits n` for `1 ≤ n ≤ ⌊√(N / 2)⌋`. -/
+/-- `oddPlaceNumbers` has square-root growth: it contains `2 * spreadBits n` for
+`1 ≤ n ≤ ⌊√(N / 2)⌋`. -/
 theorem hasSqrtGrowth_oddPlaceNumbers : HasSqrtGrowth oddPlaceNumbers := by
   refine ⟨1 / 4, by norm_num, Filter.eventually_atTop.2 ⟨4, fun N hN => ?_⟩⟩
   have hs : 1 ≤ Nat.sqrt (N / 2) := Nat.sqrt_pos.2 (by omega)
@@ -211,9 +211,10 @@ theorem equalDifferenceSolutions_even_odd :
   exact hne (by rw [← hs₁, ← hs₂, (spreadBits_add_two_mul_inj _ _ _ _ _ rfl hsum).1])
 
 /--
-Resolved false: `evenPlaceNumbers` (the values of `spreadBits`) and `oddPlaceNumbers` (twice those
-values) both satisfy `HasSqrtGrowth` (`hasSqrtGrowth_evenPlaceNumbers`,
-`hasSqrtGrowth_oddPlaceNumbers`: at least `(1 / 4) √N` elements in `[1, N]` for `N ≥ 4`), and
+Ruzsa's even- and odd-place sets both have square-root growth but have no common nonzero difference.
+Thus the lower-bound version of Erdős Problem 331 has a negative answer. Here `evenPlaceNumbers`
+(the values of `spreadBits`) and `oddPlaceNumbers` (twice those values) both satisfy `HasSqrtGrowth`
+(`hasSqrtGrowth_evenPlaceNumbers`, `hasSqrtGrowth_oddPlaceNumbers`), and
 `equalDifferenceSolutions evenPlaceNumbers oddPlaceNumbers` is empty
 (`equalDifferenceSolutions_even_odd`): `a₁ - a₂ = b₁ - b₂` gives `a₁ + b₂ = a₂ + b₁`, and a sum
 `a + b` determines `a` and `b` (`spreadBits_add_two_mul_inj`), so `a₁ = a₂`. Hence the solution set
@@ -221,10 +222,10 @@ is not infinite. Not proved here: that every integer is some `a + b` (only the u
 representation is proved, which is all the argument uses), that the two sets have order `√N` (only
 the lower bound that `HasSqrtGrowth` asks for), and any statement about `Nat.digits`: "binary digits
 in even or odd places" describes `spreadBits`, which is defined by its recursion. Source: T. F.
-Bloom, Erdős Problems, Problem #331, https://www.erdosproblems.com/331 (status DISPROVED (LEAN));
-resolution: I. Z. Ruzsa, counterexample recorded on erdosproblems.com/331: `A` the integers whose
-binary digits are nonzero only in even places, `B` the same with odd places; the site records that
-both grow like `N^{1/2}` and that each `n ≥ 1` has exactly one representation `n = a + b`.
+Bloom, Erdős Problems, Problem #331, https://www.erdosproblems.com/331; resolution: I. Z. Ruzsa,
+counterexample recorded on erdosproblems.com/331: `A` the integers whose binary digits are nonzero
+only in even places, `B` the same with odd places; the site records that both grow like `N^{1/2}`
+and that each `n ≥ 1` has exactly one representation `n = a + b`.
 -/
 theorem infinitelyManyEqualDifferences_refuted : ¬ infinitelyManyEqualDifferences := fun h => by
   have := h _ _ hasSqrtGrowth_evenPlaceNumbers hasSqrtGrowth_oddPlaceNumbers
