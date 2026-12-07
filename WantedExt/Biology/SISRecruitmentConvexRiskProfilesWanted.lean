@@ -102,10 +102,18 @@ high-risk set. The seven conclusions are:
   `tanh (L / √dS) ≤ -(√dS * h' L) / (Λ - h L)`, then `Ŝ` is the unique boundary
   profile with contact at `L` and Neumann condition at `0`, `μ [0, L) = 0`, and
   `μ {L} = (Λ * L - ∫ Ŝ) / η L > 0`;
-* (iv) under the strict reverse threshold, the left boundary equation has a unique
-  root `τ₁ ∈ (0, L)`, and the profile is a contact-interval profile on `[τ₁, L]`;
-* (v) and (vi) are the mirror cases for `Θ = {0}`, with the threshold
-  `√dS * h' 0 / (Λ - h 0)` and the right boundary equation;
+* (iv) if `h'` is nondecreasing, `Θ = {L}` and
+  `-(√dS * h' L) / (Λ - h L) < tanh (L / √dS)`, then the left boundary equation has
+  a unique root `τ₁ ∈ (0, L)`, and the profile is a contact-interval profile on
+  `[τ₁, L]`;
+* (v) if `h'` is nondecreasing, `Θ = {0}` and
+  `tanh (L / √dS) ≤ (√dS * h' 0) / (Λ - h 0)`, then `Ŝ` is the unique boundary
+  profile with contact at `0` and Neumann condition at `L`, `μ (0, L] = 0`, and
+  `μ {0} = (Λ * L - ∫ Ŝ) / η 0 > 0`;
+* (vi) if `h'` is nondecreasing, `Θ = {0}` and
+  `(√dS * h' 0) / (Λ - h 0) < tanh (L / √dS)`, then the right boundary equation has
+  a unique root `τ₂ ∈ (0, L)`, and the profile is a contact-interval profile on
+  `[0, τ₂]`;
 * (vii) if `Θ = [ϱ₁, ϱ₂]` with `0 < ϱ₁ < ϱ₂ < L` and `h'` nondecreasing on
   `[0, ϱ₁]` and on `[ϱ₂, L]`, then the boundary equations have unique roots
   `τ₁ ∈ (0, ϱ₁)` and `τ₂ ∈ (ϱ₂, L)`, and the profile is a contact-interval profile
@@ -123,7 +131,7 @@ Endpoint derivatives use `derivWithin` on the closed habitat, as in the
 prerequisite.
 
 Source: R. Peng, Z.-A. Wang, G. Zhang and M. Zhou, Novel spatial profiles of
-some diffusive SIS epidemic models, J. Math. Biol. (2023),
+some diffusive SIS epidemic models, J. Math. Biol. 87, 81 (2023),
 https://doi.org/10.1007/s00285-023-02013-4; arXiv:2301.01012.
 Journal Theorem 2.3 (i)-(iii), equations (2.9)-(2.21), and its symmetric and
 minimum-interval refinements (arXiv equations (2.15)-(2.27)). The interior
