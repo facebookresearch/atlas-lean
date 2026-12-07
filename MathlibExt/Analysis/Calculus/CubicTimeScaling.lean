@@ -172,7 +172,8 @@ private theorem peak_iff {T D v a : ℝ} (hT : 0 < T) (hv : 0 < v) (ha : 0 < a) 
   rw [max_le_iff, Real.sqrt_le_left hT.le]
   apply and_congr <;> field_simp
 
-/-- A positive duration is feasible for this cubic exactly when it is at least
+/-- For a nonempty finite family of coordinates whose speed and acceleration limits are all
+strictly positive, a positive duration is feasible for this cubic exactly when it is at least
 `durationBound`. In particular equality suffices if the bound is positive. -/
 theorem feasible_iff [Fintype ι] [Nonempty ι] {T : ℝ} (hT : 0 < T) (x y v a : ι → ℝ)
     (hv : ∀ i, 0 < v i) (ha : ∀ i, 0 < a i) :
