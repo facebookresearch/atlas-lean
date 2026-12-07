@@ -1,4 +1,4 @@
-# Model-checking algorithms
+# Partial-order reduction and stutter equivalence
 
 - [Independent](independent.md)
 - [Independent has Out Label](independent-has-out-label.md)

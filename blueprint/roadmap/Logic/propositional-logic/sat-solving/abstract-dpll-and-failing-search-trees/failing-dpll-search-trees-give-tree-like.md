@@ -16,7 +16,7 @@ clause, and the labels form a tree-like refutation with fewer nodes than the exp
 
 ## Depends on
 
-- [Tree-like resolution derivation](../resolution-size-and-width/resolution-tree.md)
+- [Tree-like resolution derivation](../../resolution-size-and-width/resolution-tree.md)
 
 ## Sources
 

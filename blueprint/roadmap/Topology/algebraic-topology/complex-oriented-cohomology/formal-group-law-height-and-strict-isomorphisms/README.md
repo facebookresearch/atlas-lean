@@ -1,5 +1,6 @@
-# Complex-oriented cohomology
+# Height and strict isomorphisms of formal group laws
 
+- [Height of a formal group law](formal-group-height.md)
 - [Has Subst n Series](has-subst-n-series.md)
 - [N Series succ](n-series-succ.md)
 - [N Series comm](n-series-comm.md)
@@ -15,3 +16,8 @@
 - [N Series multiplicative char](n-series-multiplicative-char.md)
 - [Height multiplicative](height-multiplicative.md)
 - [Has Height](has-height.md)
+
+## Strict Iso
+
+- [Subst symm](subst-symm.md)
+- [Symm subst](symm-subst.md)
