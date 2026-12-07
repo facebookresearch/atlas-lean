@@ -17,6 +17,7 @@ $$\int_M r \Delta\varphi\,dV_g \le \int_M (n - 1)\frac{\operatorname{sn}'_\kappa
 - [Ricci curvature bounded below](../../curvature-of-riemannian-manifolds/ricci-ge.md)
 - [Laplace–Beltrami operator](../../laplace-beltrami-operator/laplacian.md)
 - [Hopf–Rinow theorem](../../hopf-rinow-theorem/hopf-rinow.md)
+- [Riemannian volume](../riemannian-volume.md)
 
 ## Proof depends on
 
