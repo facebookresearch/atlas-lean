@@ -116,6 +116,7 @@
 - [Is First PC](is-first-pc.md)
 - [Best PValue](best-pvalue.md)
 - [Permutation PValue](permutation-pvalue.md)
+- [PRS-PCA](prs-pc1-representation-and-testing.md)
 - [First principal component of polygenic scores across thresholding settings (PRS-PCA)](first-principal-component-of-thresholded-polygenic-scores.md)
 - [lassosum: the LASSO from summary statistics with a shrunk reference LD matrix](lassosum-summary-statistic-lasso.md)
 - [Posterior mean marker effect under a point-normal prior without linkage disequilibrium](ldpred-point-normal-posterior-mean-without-ld.md)
