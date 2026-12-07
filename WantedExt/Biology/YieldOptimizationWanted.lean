@@ -32,7 +32,8 @@ def positiveFluxes {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → �
 noncomputable def fluxYield {n : ℕ} (c d x : Fin n → ℝ) : ℝ :=
   (c ⬝ᵥ x) / (d ⬝ᵥ x)
 
-/-- The Charnes–Cooper feasible set, including the boundary `t = 0`. -/
+/-- The Charnes–Cooper feasible set: pairs `(y, t)` in `ℝⁿ × ℝ` with `A y ≤ t • b`, `dᵀy = 1` and
+`0 ≤ t` (the boundary `t = 0` included). -/
 def transformedFluxes {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (d : Fin n → ℝ) : Set ((Fin n → ℝ) × ℝ) :=
   {p | A *ᵥ p.1 ≤ p.2 • b ∧ d ⬝ᵥ p.1 = 1 ∧ 0 ≤ p.2}
