@@ -8,12 +8,14 @@ $$
 
 The same indices are used on both sides, in the same order, with no repetition. They need not be increasing: the rule both drops and reorders columns. For each source row, keep its original target witness and read it at the selected positions. This works also for $k=0$; an inhabited source still needs a target row.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Syntax of an inclusion dependency](../ind.md)
 - [Satisfaction of an inclusion dependency](../inclusion-dependencies-and-finite-implication.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A joint witness for a projected row](../holds-in-iff-exists-row.md)
 
