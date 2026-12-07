@@ -94,6 +94,18 @@ private theorem marginal_joint_pos {d K : ℕ} [Nonempty (Fin K)] (θ : ValidPar
     exact joint_pos θ x k
   · exact Finset.univ_nonempty
 
+/-- For valid mixture parameters `θ`, the weight of latent state `k` times the
+locally independent item mass of the pattern `x` at the `k`-th component
+probabilities, read in `ℝ≥0∞`, is the real joint `joint θ x k` read in `ℝ≥0∞`. -/
+private theorem ofReal_weight_mul_localIndepPMF {d K : ℕ} (θ : ValidParams d K)
+    (x : Fin d → Bool) (k : Fin K) :
+    ENNReal.ofReal (θ.1.weight k) * localIndepPMF (θ.1.prob k)
+        (fun j => (θ.2.prob_pos k j).le) (fun j => (θ.2.prob_lt_one k j).le) x
+      = ENNReal.ofReal (joint θ x k) := by
+  rw [← ENNReal.ofReal_toReal (localIndepPMF_ne_top (θ.1.prob k) _ _ x), localIndepPMF_toReal,
+    ← ENNReal.ofReal_mul (θ.2.weight_pos k).le]
+  rfl
+
 /-- The finite item law, the named expectation-maximization joint, and the
 responsibilities agree.
 
@@ -137,35 +149,12 @@ theorem law_objective_posterior_match {d K : ℕ}
   · exact localIndepPMF_toReal _ (fun j => (θ.2.prob_pos k j).le)
       (fun j => (θ.2.prob_lt_one k j).le) x
   · exact joint_sum_one θ
-  · have hB1 : ∀ k' : Fin K, (localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x).toReal
-          = bernPMF (θ.1.prob k') x :=
-      fun k' => localIndepPMF_toReal _ (fun j => (θ.2.prob_pos k' j).le)
-        (fun j => (θ.2.prob_lt_one k' j).le) x
-    have hLtop : ∀ k' : Fin K, localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x ≠ ⊤ :=
-      fun k' => localIndepPMF_ne_top _ (fun j => (θ.2.prob_pos k' j).le)
-        (fun j => (θ.2.prob_lt_one k' j).le) x
-    have hLreal : ∀ k' : Fin K, localIndepPMF (θ.1.prob k')
-          (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x
-          = ENNReal.ofReal (bernPMF (θ.1.prob k') x) := by
-      intro k'
-      have h2 := ENNReal.ofReal_toReal (hLtop k')
-      rw [hB1 k'] at h2
-      exact h2.symm
-    have hden : (∑' k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
+  · have hden : (∑' k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
             (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x)
           = ENNReal.ofReal
             (Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x) := by
-      have hsum : ∀ k' : Fin K, ENNReal.ofReal (θ.1.weight k') * localIndepPMF (θ.1.prob k')
-            (fun j => (θ.2.prob_pos k' j).le) (fun j => (θ.2.prob_lt_one k' j).le) x
-            = ENNReal.ofReal (joint θ x k') := by
-        intro k'
-        rw [hLreal k', ← ENNReal.ofReal_mul (θ.2.weight_pos k').le]
-        have hj : joint θ x k' = θ.1.weight k' * bernPMF (θ.1.prob k') x := rfl
-        rw [hj]
       first | rw [tsum_fintype]
-      rw [Finset.sum_congr rfl (fun k' _ => hsum k'),
+      rw [Finset.sum_congr rfl (fun k' _ => ofReal_weight_mul_localIndepPMF θ x k'),
         ← ENNReal.ofReal_sum_of_nonneg (fun k' _ => (joint_pos θ x k').le)]
       have hmarg : (∑ k' : Fin K, joint θ x k')
             = Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x := rfl
@@ -182,20 +171,14 @@ theorem law_objective_posterior_match {d K : ℕ}
       rw [heq]
       exact Cslib.MachineLearning.Bayesian.bayesPosterior_apply_singleton κ μ x k
     simp_rw [hμ, hκ] at hpost
-    have hnum : ENNReal.ofReal (θ.1.weight k) * localIndepPMF (θ.1.prob k)
-          (fun j => (θ.2.prob_pos k j).le) (fun j => (θ.2.prob_lt_one k j).le) x
-          = ENNReal.ofReal (joint θ x k) := by
-      rw [hLreal k, ← ENNReal.ofReal_mul (θ.2.weight_pos k).le]
-      have hj : joint θ x k = θ.1.weight k * bernPMF (θ.1.prob k) x := rfl
-      rw [hj]
     have hjpos := joint_pos θ x k
     have hjnn := hjpos.le
     have hmpos : 0 < Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal
         joint θ x :=
       marginal_joint_pos θ x
     have hmnn := hmpos.le
-    rw [hpost, hnum, hden, ENNReal.toReal_div, ENNReal.toReal_ofReal hjnn,
-      ENNReal.toReal_ofReal hmnn]
+    rw [hpost, ofReal_weight_mul_localIndepPMF θ x k, hden, ENNReal.toReal_div,
+      ENNReal.toReal_ofReal hjnn, ENNReal.toReal_ofReal hmnn]
     have hr : resp θ x k = joint θ x k
         / Cslib.MachineLearning.LatentVariable.ExpectationMaximization.marginal joint θ x := rfl
     rw [hr]

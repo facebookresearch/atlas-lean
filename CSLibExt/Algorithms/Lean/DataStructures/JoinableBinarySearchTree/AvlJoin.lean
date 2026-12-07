@@ -203,12 +203,14 @@ public theorem avl_node (l r : Tree α Nat) (a : α) (h₁ : avl l) (h₂ : avl 
   refine ⟨hbal, ?_, h₁, h₂⟩
   rw [ht_height l h₁, ht_height r h₂]
 
-/-- `balL` preserves `avl` (book Ch. 9, §9.2.2). The side conditions are
-the book's, with truncated subtraction on `ℕ`. -/
-public theorem balL_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
+/-- `balL` on AVL trees `l`, `r` with `height r - 1 ≤ height l ≤ height r + 2`
+(truncated subtraction on `ℕ`) yields an AVL tree whose height lies between
+`max (height l) (height r)` and one more. -/
+private theorem balL_avl_and_height_bounds (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (havl_l : avl l) (havl_r : avl r)
     (h1 : height r - 1 ≤ height l) (h2 : height l ≤ height r + 2) :
-    avl (balL l a r) := by
+    avl (balL l a r) ∧ max (height l) (height r) ≤ height (balL l a r) ∧
+      height (balL l a r) ≤ max (height l) (height r) + 1 := by
   have ht_l : ht l = height l := ht_height l havl_l
   have ht_r : ht r = height r := ht_height r havl_r
   by_cases hcond : ht l = ht r + 2
@@ -228,8 +230,10 @@ public theorem balL_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
       · rw [show balL (Tree.Node A (a', n) B) a r = node A a' (node B a r) from
           by simp [balL, hcond, hle]]
         have hnodeBC : height (node B a r) = max (height B) (height r) + 1 := rfl
-        exact avl_node A (node B a r) a' hA
-          (avl_node B r a hB havl_r (by omega)) (by omega)
+        refine ⟨avl_node A (node B a r) a' hA
+          (avl_node B r a hB havl_r (by omega)) (by omega), ?_⟩
+        rw [height_node]
+        omega
       · cases B with
         | Leaf =>
           simp only [ht] at hle
@@ -246,17 +250,32 @@ public theorem balL_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
               node (node A a' B1) b (node B2 a r) from by simp [balL, hcond, hle]]
           have hnodeL : height (node A a' B1) = max (height A) (height B1) + 1 := rfl
           have hnodeR : height (node B2 a r) = max (height B2) (height r) + 1 := rfl
-          exact avl_node (node A a' B1) (node B2 a r) b
-            (avl_node A B1 a' hA hB1 (by omega)) (avl_node B2 r a hB2 havl_r (by omega)) (by omega)
+          refine ⟨avl_node (node A a' B1) (node B2 a r) b
+            (avl_node A B1 a' hA hB1 (by omega)) (avl_node B2 r a hB2 havl_r (by omega)) (by omega),
+            ?_⟩
+          rw [height_node]
+          omega
   · rw [show balL l a r = node l a r from by simp [balL, hcond]]
-    refine avl_node l r a havl_l havl_r ?_
+    refine ⟨avl_node l r a havl_l havl_r (by omega), ?_⟩
+    rw [height_node]
     omega
 
-/-- `balR` preserves `avl` (book Ch. 9, §9.2.2). -/
-public theorem balR_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
+/-- `balL` preserves `avl` (book Ch. 9, §9.2.2). The side conditions are
+the book's, with truncated subtraction on `ℕ`. -/
+public theorem balL_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
+    (havl_l : avl l) (havl_r : avl r)
+    (h1 : height r - 1 ≤ height l) (h2 : height l ≤ height r + 2) :
+    avl (balL l a r) :=
+  (balL_avl_and_height_bounds l a r havl_l havl_r h1 h2).1
+
+/-- `balR` on AVL trees `l`, `r` with `height l - 1 ≤ height r ≤ height l + 2`
+(truncated subtraction on `ℕ`) yields an AVL tree whose height lies between
+`max (height l) (height r)` and one more. -/
+private theorem balR_avl_and_height_bounds (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (havl_l : avl l) (havl_r : avl r)
     (h1 : height l - 1 ≤ height r) (h2 : height r ≤ height l + 2) :
-    avl (balR l a r) := by
+    avl (balR l a r) ∧ max (height l) (height r) ≤ height (balR l a r) ∧
+      height (balR l a r) ≤ max (height l) (height r) + 1 := by
   have ht_l : ht l = height l := ht_height l havl_l
   have ht_r : ht r = height r := ht_height r havl_r
   by_cases hcond : ht r = ht l + 2
@@ -276,8 +295,10 @@ public theorem balR_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
       · rw [show balR l a (Tree.Node B (c, n) C) = node (node l a B) c C from
           by simp [balR, hcond, hle]]
         have hnodeLB : height (node l a B) = max (height l) (height B) + 1 := rfl
-        exact avl_node (node l a B) C c
-          (avl_node l B a havl_l hB (by omega)) hC (by omega)
+        refine ⟨avl_node (node l a B) C c
+          (avl_node l B a havl_l hB (by omega)) hC (by omega), ?_⟩
+        rw [height_node]
+        omega
       · cases B with
         | Leaf =>
           simp only [ht] at hle
@@ -294,11 +315,22 @@ public theorem balR_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
               node (node l a B1) b (node B2 c C) from by simp [balR, hcond, hle]]
           have hnodeL : height (node l a B1) = max (height l) (height B1) + 1 := rfl
           have hnodeR : height (node B2 c C) = max (height B2) (height C) + 1 := rfl
-          exact avl_node (node l a B1) (node B2 c C) b
-            (avl_node l B1 a havl_l hB1 (by omega)) (avl_node B2 C c hB2 hC (by omega)) (by omega)
+          refine ⟨avl_node (node l a B1) (node B2 c C) b
+            (avl_node l B1 a havl_l hB1 (by omega)) (avl_node B2 C c hB2 hC (by omega)) (by omega),
+            ?_⟩
+          rw [height_node]
+          omega
   · rw [show balR l a r = node l a r from by simp [balR, hcond]]
-    refine avl_node l r a havl_l havl_r ?_
+    refine ⟨avl_node l r a havl_l havl_r (by omega), ?_⟩
+    rw [height_node]
     omega
+
+/-- `balR` preserves `avl` (book Ch. 9, §9.2.2). -/
+public theorem balR_avl (l : Tree α Nat) (a : α) (r : Tree α Nat)
+    (havl_l : avl l) (havl_r : avl r)
+    (h1 : height l - 1 ≤ height r) (h2 : height r ≤ height l + 2) :
+    avl (balR l a r) :=
+  (balR_avl_and_height_bounds l a r havl_l havl_r h1 h2).1
 
 
 
@@ -366,38 +398,27 @@ public theorem avlJoinR_bst (l : Tree α Nat) (a : α) (r : Tree α Nat)
     obtain ⟨k, k2⟩ := kv
     have hbst_l' : bst l' ∧ bst r' ∧ (∀ x ∈ set_tree l', x < k) ∧ (∀ y ∈ set_tree r', k < y) := hbst_l
     have hk_a : k < a := hl k (by simp [set_tree_node])
-    have hnode_bst : bst (node r' a r) := by
-      refine ⟨hbst_l'.2.1, hbst_r, ?_, ?_⟩
-      · intro y hy
-        exact hl y (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inr hy)
-      · intro y hy
-        exact hr y hy
-    by_cases hb : ht r' ≤ ht r + 1
-    · simp only [avlJoinR, ite_eq_left hb]
-      exact balR_bst l' k (node r' a r) hbst_l'.1 hnode_bst hbst_l'.2.2.1 (by
-        intro y hy
-        rw [set_node] at hy
-        simp only [Set.mem_union, Set.mem_singleton_iff] at hy
-        rcases hy with (hy | rfl) | hy
-        · exact hbst_l'.2.2.2 y hy
-        · exact hk_a
-        · exact lt_trans hk_a (hr y hy))
-    · simp only [avlJoinR, ite_eq_right hb]
-      have hgt' : ht r' > ht r + 1 := by omega
-      have hrec : bst (avlJoinR r' a r) :=
-        ihr r hgt' hbst_l'.2.1 hbst_r (by
-          intro x hx
-          exact hl x (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inr hx)) hr
-      have hrec_set : set_tree (avlJoinR r' a r) = set_tree r' ∪ {a} ∪ set_tree r :=
-        avlJoinR_set r' a r hgt'
-      exact balR_bst l' k (avlJoinR r' a r) hbst_l'.1 hrec hbst_l'.2.2.1 (by
-        intro y hy
-        rw [hrec_set] at hy
-        simp only [Set.mem_union, Set.mem_singleton_iff] at hy
-        rcases hy with (hy | rfl) | hy
-        · exact hbst_l'.2.2.2 y hy
-        · exact hk_a
-        · exact lt_trans hk_a (hr y hy))
+    have hr'_a : ∀ x ∈ set_tree r', x < a := fun x hx =>
+      hl x (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inr hx)
+    -- Whether the descent stops (`node r' a r`) or continues (`avlJoinR r' a r`),
+    -- the new right child `x` of `balR l' k x` is a BST with the same elements.
+    obtain ⟨x, hjoin, hbst_x, hset_x⟩ : ∃ x, avlJoinR (Tree.Node l' (k, k2) r') a r = balR l' k x ∧
+        bst x ∧ set_tree x = set_tree r' ∪ {a} ∪ set_tree r := by
+      by_cases hb : ht r' ≤ ht r + 1
+      · exact ⟨node r' a r, by simp [avlJoinR, hb], ⟨hbst_l'.2.1, hbst_r, hr'_a, hr⟩,
+          set_node r' r a⟩
+      · have hgt' : ht r' > ht r + 1 := by omega
+        exact ⟨avlJoinR r' a r, by simp [avlJoinR, hb], ihr r hgt' hbst_l'.2.1 hbst_r hr'_a hr,
+          avlJoinR_set r' a r hgt'⟩
+    rw [hjoin]
+    exact balR_bst l' k x hbst_l'.1 hbst_x hbst_l'.2.2.1 (by
+      intro y hy
+      rw [hset_x] at hy
+      simp only [Set.mem_union, Set.mem_singleton_iff] at hy
+      rcases hy with (hy | rfl) | hy
+      · exact hbst_l'.2.2.2 y hy
+      · exact hk_a
+      · exact lt_trans hk_a (hr y hy))
 
 /-- `bst` for AVL `joinL` (Isabelle `joinL_bst`). -/
 public theorem avlJoinL_bst (l : Tree α Nat) (a : α) (r : Tree α Nat)
@@ -410,38 +431,27 @@ public theorem avlJoinL_bst (l : Tree α Nat) (a : α) (r : Tree α Nat)
     obtain ⟨k, k2⟩ := kv
     have hbst_r' : bst l' ∧ bst r' ∧ (∀ x ∈ set_tree l', x < k) ∧ (∀ y ∈ set_tree r', k < y) := hbst_r
     have ha_k : a < k := hr k (by simp [set_tree_node])
-    have hnode_bst : bst (node l a l') := by
-      refine ⟨hbst_l, hbst_r'.1, ?_, ?_⟩
-      · intro y hy
-        exact hl y hy
-      · intro y hy
-        exact hr y (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inl (Or.inl hy))
-    by_cases hb : ht l' ≤ ht l + 1
-    · simp only [avlJoinL, ite_eq_left hb]
-      exact balL_bst (node l a l') k r' hnode_bst hbst_r'.2.1 (by
-        intro y hy
-        rw [set_node] at hy
-        simp only [Set.mem_union, Set.mem_singleton_iff] at hy
-        rcases hy with (hy | rfl) | hy
-        · exact lt_trans (hl y hy) ha_k
-        · exact ha_k
-        · exact hbst_r'.2.2.1 y hy) hbst_r'.2.2.2
-    · simp only [avlJoinL, ite_eq_right hb]
-      have hgt' : ht l' > ht l + 1 := by omega
-      have hrec : bst (avlJoinL l a l') :=
-        ihl l hgt' hbst_l hbst_r'.1 hl (by
-          intro x hx
-          exact hr x (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inl (Or.inl hx)))
-      have hrec_set : set_tree (avlJoinL l a l') = set_tree l ∪ {a} ∪ set_tree l' :=
-        avlJoinL_set l a l' hgt'
-      exact balL_bst (avlJoinL l a l') k r' hrec hbst_r'.2.1 (by
-        intro y hy
-        rw [hrec_set] at hy
-        simp only [Set.mem_union, Set.mem_singleton_iff] at hy
-        rcases hy with (hy | rfl) | hy
-        · exact lt_trans (hl y hy) ha_k
-        · exact ha_k
-        · exact hbst_r'.2.2.1 y hy) hbst_r'.2.2.2
+    have ha_l' : ∀ y ∈ set_tree l', a < y := fun y hy =>
+      hr y (by simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]; exact Or.inl (Or.inl hy))
+    -- Whether the descent stops (`node l a l'`) or continues (`avlJoinL l a l'`),
+    -- the new left child `x` of `balL x k r'` is a BST with the same elements.
+    obtain ⟨x, hjoin, hbst_x, hset_x⟩ : ∃ x, avlJoinL l a (Tree.Node l' (k, k2) r') = balL x k r' ∧
+        bst x ∧ set_tree x = set_tree l ∪ {a} ∪ set_tree l' := by
+      by_cases hb : ht l' ≤ ht l + 1
+      · exact ⟨node l a l', by simp [avlJoinL, hb], ⟨hbst_l, hbst_r'.1, hl, ha_l'⟩,
+          set_node l l' a⟩
+      · have hgt' : ht l' > ht l + 1 := by omega
+        exact ⟨avlJoinL l a l', by simp [avlJoinL, hb], ihl l hgt' hbst_l hbst_r'.1 hl ha_l',
+          avlJoinL_set l a l' hgt'⟩
+    rw [hjoin]
+    exact balL_bst x k r' hbst_x hbst_r'.2.1 (by
+      intro y hy
+      rw [hset_x] at hy
+      simp only [Set.mem_union, Set.mem_singleton_iff] at hy
+      rcases hy with (hy | rfl) | hy
+      · exact lt_trans (hl y hy) ha_k
+      · exact ha_k
+      · exact hbst_r'.2.2.1 y hy) hbst_r'.2.2.2
 
 /-- `bst` for AVL `join` (Isabelle `bst_join`). -/
 public theorem bst_avlJoin (l : Tree α Nat) (a : α) (r : Tree α Nat) (b : Nat)
@@ -466,96 +476,16 @@ public theorem balL_height_mem (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (havl_l : avl l) (havl_r : avl r)
     (h1 : height r - 1 ≤ height l) (h2 : height l ≤ height r + 2) :
     max (height l) (height r) ≤ height (balL l a r) ∧
-      height (balL l a r) ≤ max (height l) (height r) + 1 := by
-  have ht_l : ht l = height l := ht_height l havl_l
-  have ht_r : ht r = height r := ht_height r havl_r
-  by_cases hcond : ht l = ht r + 2
-  · cases l with
-    | Leaf =>
-      simp only [ht] at hcond
-      exact absurd hcond (by omega)
-    | Node A kv B =>
-      obtain ⟨a', n⟩ := kv
-      have hA : avl A := havl_l.2.2.1
-      have hB : avl B := havl_l.2.2.2
-      have hAB : ((height A : ℤ) - (height B : ℤ)).natAbs ≤ 1 := havl_l.1
-      have htA : ht A = height A := ht_height A hA
-      have htB : ht B = height B := ht_height B hB
-      have hNode : height (Tree.Node A (a', n) B) = max (height A) (height B) + 1 := rfl
-      by_cases hle : ht B ≤ ht A
-      · rw [show balL (Tree.Node A (a', n) B) a r = node A a' (node B a r) from
-          by simp [balL, hcond, hle]]
-        have hheight : height (node A a' (node B a r)) =
-            max (height A) (max (height B) (height r) + 1) + 1 := rfl
-        exact ⟨by omega, by omega⟩
-      · cases B with
-        | Leaf =>
-          simp only [ht] at hle
-          exact absurd (Nat.zero_le (ht A)) hle
-        | Node B1 kv2 B2 =>
-          obtain ⟨b, n2⟩ := kv2
-          have hB1 : avl B1 := hB.2.2.1
-          have hB2 : avl B2 := hB.2.2.2
-          have hBalB : ((height B1 : ℤ) - (height B2 : ℤ)).natAbs ≤ 1 := hB.1
-          have htB1 : ht B1 = height B1 := ht_height B1 hB1
-          have htB2 : ht B2 = height B2 := ht_height B2 hB2
-          have hNodeB : height (Tree.Node B1 (b, n2) B2) = max (height B1) (height B2) + 1 := rfl
-          rw [show balL (Tree.Node A (a', n) (Tree.Node B1 (b, n2) B2)) a r =
-              node (node A a' B1) b (node B2 a r) from by simp [balL, hcond, hle]]
-          have hheight : height (node (node A a' B1) b (node B2 a r)) =
-              max (max (height A) (height B1) + 1) (max (height B2) (height r) + 1) + 1 := rfl
-          exact ⟨by omega, by omega⟩
-  · rw [show balL l a r = node l a r from by simp [balL, hcond]]
-    have hheight : height (node l a r) = max (height l) (height r) + 1 := rfl
-    exact ⟨by omega, by omega⟩
+      height (balL l a r) ≤ max (height l) (height r) + 1 :=
+  (balL_avl_and_height_bounds l a r havl_l havl_r h1 h2).2
 
 /-- Height of a `balR` result (mirror of `balL_height_mem`). -/
 public theorem balR_height_mem (l : Tree α Nat) (a : α) (r : Tree α Nat)
     (havl_l : avl l) (havl_r : avl r)
     (h1 : height l - 1 ≤ height r) (h2 : height r ≤ height l + 2) :
     max (height l) (height r) ≤ height (balR l a r) ∧
-      height (balR l a r) ≤ max (height l) (height r) + 1 := by
-  have ht_l : ht l = height l := ht_height l havl_l
-  have ht_r : ht r = height r := ht_height r havl_r
-  by_cases hcond : ht r = ht l + 2
-  · cases r with
-    | Leaf =>
-      simp only [ht] at hcond
-      exact absurd hcond (by omega)
-    | Node B kv C =>
-      obtain ⟨c, n⟩ := kv
-      have hB : avl B := havl_r.2.2.1
-      have hC : avl C := havl_r.2.2.2
-      have hBC : ((height B : ℤ) - (height C : ℤ)).natAbs ≤ 1 := havl_r.1
-      have htB : ht B = height B := ht_height B hB
-      have htC : ht C = height C := ht_height C hC
-      have hNode : height (Tree.Node B (c, n) C) = max (height B) (height C) + 1 := rfl
-      by_cases hle : ht B ≤ ht C
-      · rw [show balR l a (Tree.Node B (c, n) C) = node (node l a B) c C from
-          by simp [balR, hcond, hle]]
-        have hheight : height (node (node l a B) c C) =
-            max (max (height l) (height B) + 1) (height C) + 1 := rfl
-        exact ⟨by omega, by omega⟩
-      · cases B with
-        | Leaf =>
-          simp only [ht] at hle
-          exact absurd (Nat.zero_le (ht C)) hle
-        | Node B1 kv2 B2 =>
-          obtain ⟨b, n2⟩ := kv2
-          have hB1 : avl B1 := hB.2.2.1
-          have hB2 : avl B2 := hB.2.2.2
-          have hBalB : ((height B1 : ℤ) - (height B2 : ℤ)).natAbs ≤ 1 := hB.1
-          have htB1 : ht B1 = height B1 := ht_height B1 hB1
-          have htB2 : ht B2 = height B2 := ht_height B2 hB2
-          have hNodeB : height (Tree.Node B1 (b, n2) B2) = max (height B1) (height B2) + 1 := rfl
-          rw [show balR l a (Tree.Node (Tree.Node B1 (b, n2) B2) (c, n) C) =
-              node (node l a B1) b (node B2 c C) from by simp [balR, hcond, hle]]
-          have hheight : height (node (node l a B1) b (node B2 c C)) =
-              max (max (height l) (height B1) + 1) (max (height B2) (height C) + 1) + 1 := rfl
-          exact ⟨by omega, by omega⟩
-  · rw [show balR l a r = node l a r from by simp [balR, hcond]]
-    have hheight : height (node l a r) = max (height l) (height r) + 1 := rfl
-    exact ⟨by omega, by omega⟩
+      height (balR l a r) ≤ max (height l) (height r) + 1 :=
+  (balR_avl_and_height_bounds l a r havl_l havl_r h1 h2).2
 
 
 
@@ -573,107 +503,30 @@ public theorem avlJoinR_height (l : Tree α Nat) (a : α) (r : Tree α Nat)
     have havl_l' : avl l' := havl_l.2.2.1
     have havl_r' : avl r' := havl_l.2.2.2
     have hBal : ((height l' : ℤ) - (height r' : ℤ)).natAbs ≤ 1 := havl_l.1
-    have htL : ht (Tree.Node l' (k, k2) r') = height (Tree.Node l' (k, k2) r') :=
-      ht_height _ havl_l
     have hNode : height (Tree.Node l' (k, k2) r') = max (height l') (height r') + 1 := rfl
     have htL' : ht l' = height l' := ht_height l' havl_l'
     have htR' : ht r' = height r' := ht_height r' havl_r'
     have htR : ht r = height r := ht_height r havl_r
-    by_cases hb : ht r' ≤ ht r + 1
-    · -- Descend stops here: `avlJoinR = balR l' k (node r' a r)`.
-      have hjoin : avlJoinR (Tree.Node l' (k, k2) r') a r = balR l' k (node r' a r) := by
-        simp [avlJoinR, hb]
-      rw [hjoin]
-      have hnode_avl : avl (node r' a r) := avl_node r' r a havl_r' havl_r (by omega)
-      have hnodeH : height (node r' a r) = max (height r') (height r) + 1 := rfl
-      have hside1 : height l' - 1 ≤ height (node r' a r) := by omega
-      have hside2 : height (node r' a r) ≤ height l' + 2 := by omega
-      have havl_bal : avl (balR l' k (node r' a r)) :=
-        balR_avl l' k (node r' a r) havl_l' hnode_avl hside1 hside2
-      refine ⟨havl_bal, ?_⟩
-      by_cases hcond2 : ht (node r' a r) = ht l' + 2
-      · by_cases hle2 : ht r' ≤ ht r
-        · have hheight : height (balR l' k (node r' a r)) =
-              height (Tree.Node l' (k, k2) r') ∨
-              height (balR l' k (node r' a r)) =
-                height (Tree.Node l' (k, k2) r') + 1 := by
-            rw [show balR l' k (node r' a r) = node (node l' k r') a r from by
-              have hnode : node r' a r = Tree.Node r' (a, max (ht r') (ht r) + 1) r := rfl
-              have hmax : max (ht r') (ht r) = ht r := by omega
-              have hcond2'' : ht (Tree.Node r' (a, ht r + 1) r) = ht l' + 2 := by
-                rw [← hmax]
-                exact hcond2
-              rw [hnode]
-              simp [balR, hcond2'', hle2]]
-            simp only [height, node]
-            omega
-          exact hheight
-        · cases r' with
-          | Leaf =>
-            simp only [ht] at hle2
-            exact absurd (Nat.zero_le (ht r)) hle2
-          | Node B1 kv2 B2 =>
-            obtain ⟨b, n2⟩ := kv2
-            have hB1 : avl B1 := havl_r'.2.2.1
-            have hB2 : avl B2 := havl_r'.2.2.2
-            have hBalB : ((height B1 : ℤ) - (height B2 : ℤ)).natAbs ≤ 1 := havl_r'.1
-            have htB1 : ht B1 = height B1 := ht_height B1 hB1
-            have htB2 : ht B2 = height B2 := ht_height B2 hB2
-            have hNodeB : height (Tree.Node B1 (b, n2) B2) = max (height B1) (height B2) + 1 := rfl
-            have hheight : height (balR l' k (node (Tree.Node B1 (b, n2) B2) a r)) =
-                  height (Tree.Node l' (k, k2) (Tree.Node B1 (b, n2) B2)) ∨
-                  height (balR l' k (node (Tree.Node B1 (b, n2) B2) a r)) =
-                    height (Tree.Node l' (k, k2) (Tree.Node B1 (b, n2) B2)) + 1 := by
-              rw [show balR l' k (node (Tree.Node B1 (b, n2) B2) a r) =
-                  node (node l' k B1) b (node B2 a r) from by
-                have hnode : node (Tree.Node B1 (b, n2) B2) a r =
-                    Tree.Node (Tree.Node B1 (b, n2) B2)
-                      (a, max (ht (Tree.Node B1 (b, n2) B2)) (ht r) + 1) r := rfl
-                have hcond2' : ht (Tree.Node (Tree.Node B1 (b, n2) B2)
-                    (a, max (ht (Tree.Node B1 (b, n2) B2)) (ht r) + 1) r) = ht l' + 2 := hcond2
-                rw [hnode]
-                simp [balR, hcond2', hle2]]
-              simp only [height, node]
-              omega
-            exact hheight
-      · have hheight : height (balR l' k (node r' a r)) =
-            height (Tree.Node l' (k, k2) r') ∨
-            height (balR l' k (node r' a r)) =
-              height (Tree.Node l' (k, k2) r') + 1 := by
-          rw [show balR l' k (node r' a r) = node l' k (node r' a r) from
-            by simp [balR, hcond2]]
-          simp only [height, node]
-          omega
-        exact hheight
-    · -- Descend further: `avlJoinR = balR l' k (avlJoinR r' a r)`.
-      have hgt' : height r' > height r + 1 := by omega
-      obtain ⟨havl_rec, hheight_rec⟩ := ihr r havl_r' havl_r hgt'
-      have hjoin : avlJoinR (Tree.Node l' (k, k2) r') a r = balR l' k (avlJoinR r' a r) := by
-        simp [avlJoinR, hb]
-      rw [hjoin]
-      have ht_rec : ht (avlJoinR r' a r) = height (avlJoinR r' a r) :=
-        ht_height _ havl_rec
-      have hside1 : height l' - 1 ≤ height (avlJoinR r' a r) := by
-        rcases hheight_rec with h | h <;> omega
-      have hside2 : height (avlJoinR r' a r) ≤ height l' + 2 := by
-        rcases hheight_rec with h | h <;> omega
-      have havl_bal : avl (balR l' k (avlJoinR r' a r)) :=
-        balR_avl l' k (avlJoinR r' a r) havl_l' havl_rec hside1 hside2
-      refine ⟨havl_bal, ?_⟩
-      by_cases hcond2 : ht (avlJoinR r' a r) = ht l' + 2
-      · obtain ⟨hlo, hhi⟩ := balR_height_mem l' k (avlJoinR r' a r) havl_l' havl_rec hside1 hside2
-        have hmax : max (height l') (height (avlJoinR r' a r)) =
-            height (Tree.Node l' (k, k2) r') := by
-          rcases hheight_rec with h | h <;> omega
+    -- Whether the descent stops (`node r' a r`) or continues (`avlJoinR r' a r`),
+    -- the new right child `x` of `balR l' k x` is AVL of height `height r'` or one more.
+    obtain ⟨x, hjoin, havl_x, hheight_x⟩ : ∃ x, avlJoinR (Tree.Node l' (k, k2) r') a r = balR l' k x ∧
+        avl x ∧ (height x = height r' ∨ height x = height r' + 1) := by
+      by_cases hb : ht r' ≤ ht r + 1
+      · refine ⟨node r' a r, by simp [avlJoinR, hb], avl_node r' r a havl_r' havl_r (by omega), ?_⟩
+        rw [height_node]
         omega
-      · have hheight : height (balR l' k (avlJoinR r' a r)) =
-            height (Tree.Node l' (k, k2) r') ∨
-            height (balR l' k (avlJoinR r' a r)) =
-              height (Tree.Node l' (k, k2) r') + 1 := by
-          rw [show balR l' k (avlJoinR r' a r) = node l' k (avlJoinR r' a r) from
-            by simp [balR, hcond2]]
-          rcases hheight_rec with h | h <;> simp only [height, node] <;> omega
-        exact hheight
+      · obtain ⟨havl_rec, hheight_rec⟩ := ihr r havl_r' havl_r (by omega)
+        exact ⟨avlJoinR r' a r, by simp [avlJoinR, hb], havl_rec, hheight_rec⟩
+    rw [hjoin]
+    have ht_x : ht x = height x := ht_height x havl_x
+    have hside1 : height l' - 1 ≤ height x := by omega
+    have hside2 : height x ≤ height l' + 2 := by omega
+    refine ⟨balR_avl l' k x havl_l' havl_x hside1 hside2, ?_⟩
+    by_cases hcond2 : ht x = ht l' + 2
+    · obtain ⟨hlo, hhi⟩ := balR_height_mem l' k x havl_l' havl_x hside1 hside2
+      omega
+    · rw [show balR l' k x = node l' k x from by simp [balR, hcond2], height_node]
+      omega
 
 
 
@@ -691,109 +544,30 @@ public theorem avlJoinL_height (l : Tree α Nat) (a : α) (r : Tree α Nat)
     have havl_l' : avl l' := havl_r.2.2.1
     have havl_r' : avl r' := havl_r.2.2.2
     have hBal : ((height l' : ℤ) - (height r' : ℤ)).natAbs ≤ 1 := havl_r.1
-    have htR : ht (Tree.Node l' (k, k2) r') = height (Tree.Node l' (k, k2) r') :=
-      ht_height _ havl_r
     have hNode : height (Tree.Node l' (k, k2) r') = max (height l') (height r') + 1 := rfl
     have htL : ht l = height l := ht_height l havl_l
     have htL' : ht l' = height l' := ht_height l' havl_l'
     have htR' : ht r' = height r' := ht_height r' havl_r'
-    by_cases hb : ht l' ≤ ht l + 1
-    · -- Descend stops here: `avlJoinL = balL (node l a l') k r'`.
-      have hjoin : avlJoinL l a (Tree.Node l' (k, k2) r') = balL (node l a l') k r' := by
-        simp [avlJoinL, hb]
-      rw [hjoin]
-      have hnode_avl : avl (node l a l') := avl_node l l' a havl_l havl_l' (by omega)
-      have hnodeH : height (node l a l') = max (height l) (height l') + 1 := rfl
-      have hside1 : height r' - 1 ≤ height (node l a l') := by omega
-      have hside2 : height (node l a l') ≤ height r' + 2 := by omega
-      have havl_bal : avl (balL (node l a l') k r') :=
-        balL_avl (node l a l') k r' hnode_avl havl_r' hside1 hside2
-      refine ⟨havl_bal, ?_⟩
-      by_cases hcond2 : ht (node l a l') = ht r' + 2
-      · by_cases hle2 : ht l' ≤ ht l
-        · have hheight : height (balL (node l a l') k r') =
-              height (Tree.Node l' (k, k2) r') ∨
-              height (balL (node l a l') k r') =
-                height (Tree.Node l' (k, k2) r') + 1 := by
-            rw [show balL (node l a l') k r' = node l a (node l' k r') from by
-              have hnode : node l a l' = Tree.Node l (a, max (ht l) (ht l') + 1) l' := rfl
-              have hmax : max (ht l) (ht l') = ht l := by omega
-              have hcond2'' : ht (Tree.Node l (a, ht l + 1) l') = ht r' + 2 := by
-                rw [← hmax]
-                exact hcond2
-              rw [hnode]
-              simp [balL, hcond2'', hle2]]
-            simp only [height, node]
-            omega
-          exact hheight
-        · cases l' with
-          | Leaf =>
-            simp only [ht] at hle2
-            exact absurd (Nat.zero_le (ht l)) hle2
-          | Node B1 kv2 B2 =>
-            obtain ⟨b, n2⟩ := kv2
-            have hB1 : avl B1 := havl_l'.2.2.1
-            have hB2 : avl B2 := havl_l'.2.2.2
-            have hBalB : ((height B1 : ℤ) - (height B2 : ℤ)).natAbs ≤ 1 := havl_l'.1
-            have htB1 : ht B1 = height B1 := ht_height B1 hB1
-            have htB2 : ht B2 = height B2 := ht_height B2 hB2
-            have hNodeB : height (Tree.Node B1 (b, n2) B2) = max (height B1) (height B2) + 1 := rfl
-            have ht_node : ht (node l a (Tree.Node B1 (b, n2) B2)) =
-                height (node l a (Tree.Node B1 (b, n2) B2)) := ht_height _ hnode_avl
-            have hheight : height (balL (node l a (Tree.Node B1 (b, n2) B2)) k r') =
-                  height (Tree.Node (Tree.Node B1 (b, n2) B2) (k, k2) r') ∨
-                  height (balL (node l a (Tree.Node B1 (b, n2) B2)) k r') =
-                    height (Tree.Node (Tree.Node B1 (b, n2) B2) (k, k2) r') + 1 := by
-              rw [show balL (node l a (Tree.Node B1 (b, n2) B2)) k r' =
-                  node (node l a B1) b (node B2 k r') from by
-                have hnode : node l a (Tree.Node B1 (b, n2) B2) =
-                    Tree.Node l (a, max (ht l) (ht (Tree.Node B1 (b, n2) B2)) + 1)
-                      (Tree.Node B1 (b, n2) B2) := rfl
-                have hcond2' : ht (Tree.Node l
-                    (a, max (ht l) (ht (Tree.Node B1 (b, n2) B2)) + 1)
-                    (Tree.Node B1 (b, n2) B2)) = ht r' + 2 := hcond2
-                rw [hnode]
-                simp [balL, hcond2', hle2]]
-              simp only [height, node]
-              omega
-            exact hheight
-      · have hheight : height (balL (node l a l') k r') =
-            height (Tree.Node l' (k, k2) r') ∨
-            height (balL (node l a l') k r') =
-              height (Tree.Node l' (k, k2) r') + 1 := by
-          rw [show balL (node l a l') k r' = node (node l a l') k r' from
-            by simp [balL, hcond2]]
-          simp only [height, node]
-          omega
-        exact hheight
-    · -- Descend further: `avlJoinL = balL (avlJoinL l a l') k r'`.
-      have hgt' : height l' > height l + 1 := by omega
-      obtain ⟨havl_rec, hheight_rec⟩ := ihl l havl_l havl_l' hgt'
-      have hjoin : avlJoinL l a (Tree.Node l' (k, k2) r') = balL (avlJoinL l a l') k r' := by
-        simp [avlJoinL, hb]
-      rw [hjoin]
-      have ht_rec : ht (avlJoinL l a l') = height (avlJoinL l a l') := ht_height _ havl_rec
-      have hside1 : height r' - 1 ≤ height (avlJoinL l a l') := by
-        rcases hheight_rec with h | h <;> omega
-      have hside2 : height (avlJoinL l a l') ≤ height r' + 2 := by
-        rcases hheight_rec with h | h <;> omega
-      have havl_bal : avl (balL (avlJoinL l a l') k r') :=
-        balL_avl (avlJoinL l a l') k r' havl_rec havl_r' hside1 hside2
-      refine ⟨havl_bal, ?_⟩
-      by_cases hcond2 : ht (avlJoinL l a l') = ht r' + 2
-      · obtain ⟨hlo, hhi⟩ := balL_height_mem (avlJoinL l a l') k r' havl_rec havl_r' hside1 hside2
-        have hmax : max (height (avlJoinL l a l')) (height r') =
-            height (Tree.Node l' (k, k2) r') := by
-          rcases hheight_rec with h | h <;> omega
+    -- Whether the descent stops (`node l a l'`) or continues (`avlJoinL l a l'`),
+    -- the new left child `x` of `balL x k r'` is AVL of height `height l'` or one more.
+    obtain ⟨x, hjoin, havl_x, hheight_x⟩ : ∃ x, avlJoinL l a (Tree.Node l' (k, k2) r') = balL x k r' ∧
+        avl x ∧ (height x = height l' ∨ height x = height l' + 1) := by
+      by_cases hb : ht l' ≤ ht l + 1
+      · refine ⟨node l a l', by simp [avlJoinL, hb], avl_node l l' a havl_l havl_l' (by omega), ?_⟩
+        rw [height_node]
         omega
-      · have hheight : height (balL (avlJoinL l a l') k r') =
-            height (Tree.Node l' (k, k2) r') ∨
-            height (balL (avlJoinL l a l') k r') =
-              height (Tree.Node l' (k, k2) r') + 1 := by
-          rw [show balL (avlJoinL l a l') k r' = node (avlJoinL l a l') k r' from
-            by simp [balL, hcond2]]
-          rcases hheight_rec with h | h <;> simp only [height, node] <;> omega
-        exact hheight
+      · obtain ⟨havl_rec, hheight_rec⟩ := ihl l havl_l havl_l' (by omega)
+        exact ⟨avlJoinL l a l', by simp [avlJoinL, hb], havl_rec, hheight_rec⟩
+    rw [hjoin]
+    have ht_x : ht x = height x := ht_height x havl_x
+    have hside1 : height r' - 1 ≤ height x := by omega
+    have hside2 : height x ≤ height r' + 2 := by omega
+    refine ⟨balL_avl x k r' havl_x havl_r' hside1 hside2, ?_⟩
+    by_cases hcond2 : ht x = ht r' + 2
+    · obtain ⟨hlo, hhi⟩ := balL_height_mem x k r' havl_x havl_r' hside1 hside2
+      omega
+    · rw [show balL x k r' = node x k r' from by simp [balL, hcond2], height_node]
+      omega
 
 
 
