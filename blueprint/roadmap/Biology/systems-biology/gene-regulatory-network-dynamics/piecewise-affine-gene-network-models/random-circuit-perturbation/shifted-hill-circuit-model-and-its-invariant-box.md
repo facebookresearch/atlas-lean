@@ -20,13 +20,13 @@ $G_i$ is the maximal production rate of gene $i$. RACIPE samples $G_i$ in a comm
 2. $\operatorname{dist}(X_i(t), [m_i/k_i, G_i/k_i]) \le e^{-k_i t}\operatorname{dist}(X_i(0), [m_i/k_i, G_i/k_i])$, so $\mathcal B$ attracts all trajectories exponentially;
 3. every equilibrium lies in $\mathcal B$, and at least one exists.
 
-## Depends on
-
-- [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
-
 ## Expansion
 
 Each factor $H^S_{ji}(x)$ is a convex combination of $1$ and $\lambda_{ji}$ with weight $1/(1 + (x/x^0)^n) \in (0, 1]$, so it lies between $\min(1,\lambda_{ji})$ and $\max(1,\lambda_{ji})$. Hence the production term $P_i(X)$ satisfies $m_i \le P_i(X) \le G_i$ on the nonnegative orthant. If $X_i > G_i/k_i$ then $\frac{d}{dt}(X_i - G_i/k_i) \le -k_i(X_i - G_i/k_i)$, and symmetrically below $m_i/k_i$. Grönwall's inequality gives item 2, and items 1 and 3 follow, with existence of an equilibrium from Brouwer's fixed-point theorem applied to $X \mapsto (P_i(X)/k_i)_i$, a continuous map of $\mathcal B$ into itself. In the RACIPE protocol, Hill coefficients are integers from $1$ to $6$, degradation rates lie in $[0.1, 1]$, $G_i \in [1, 100]$, activation fold changes $\lambda^+ \in [1, 100]$, and inhibition fold changes are sampled through $1/\lambda^-$ so that strong repression is common. Thresholds follow the half-functional rule: each is drawn from $[0.02M, 1.98M]$, where $M$ is the median steady-state level of the regulator estimated from a random ensemble, so that every link is active in roughly half of the models. The stable states found across thousands of models then cluster into the circuit's robust phenotypes, such as the two states of the toggle switch.
+
+Statement prerequisites:
+
+- [Hill repression function](../../../regulatory-and-signalling-circuits/genetic-toggle-switch/hill.md)
 
 ## Sources
 
