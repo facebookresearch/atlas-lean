@@ -115,6 +115,9 @@ one nor a trailing merge of one, unless scripts/graph-batch-resolved.txt names i
 merged_batch). Every read of main's
 batches takes a pull request's head as the second parent of the merge that landed it: a batch's pull request lands with
 a merge commit, as the merge queue lands it, never squashed or rebased, which no read of main's batches would see.
+verify takes a trailing head for neither a batch nor a refresh, and refuses it: before one lands, base, run on its
+landing simulated, re-checks each of its trailing merges as it will once the chain has landed, and a code owner
+certifies it (docs/BLUEPRINT.md, "Trailing merges").
 
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
@@ -129,12 +132,14 @@ yet, under a field or subfield the taxonomy has, and an article id only for a pl
 make and verify find those pull requests from the merge queue's merges on main's first-parent history, whose first line
 is `Merge pull request #N from …` (merged_pull_requests). On a main that merges some otherwise, as a squash of one
 parent or within a merge of integrated trees, --merged gives the list of every pull request the batch's range merged,
-each with its commit (read_merged), which adds them: verify needs the list make took. The list can only add: make and
-verify refuse one that leaves out or renumbers a merge queue's merge or a squash, `Squashes #N at <commit>`, on the
-first-parent history, that names a commit outside the range or twice, a merge that is not that pull request's, a
-fix-merge whose second parent is no review fix, a squash that is not that pull request's squash, or that is not oldest
-first; a pull request merged twice is listed twice.
-scripts/merged_list.py writes it from git's history. With --merged, every description comes from --bodies, which make
+each with its commit (read_merged), which adds them: verify needs the list make took. scripts/merged_list.py writes it
+from git's history (merged_list.merged_entries): the first-parent history's merge queue's merges and squashes,
+`Squashes #N at <commit>`, and, for each merge of integrated trees there, those on its second parent's own first-parent
+line, by the same rules; a merge of trees within one stops it. make and verify take the same entries from git and
+refuse a list that is not exactly them, by number, commit and kind (a `fix-squash` may stand for a squash), as well as
+one that names a commit outside the range or twice, a merge that is not that pull request's, a fix-merge whose second
+parent is no review fix, a squash that is not that pull request's squash, or that is not oldest first; a pull request
+merged twice is listed twice. With --merged, every description comes from --bodies, which make
 and verify then require: it gives an entry for every pull request merged in the range, and the rendering of every
 description it does not withhold (merged_bodies). A batch's own pull request lands as a merge queue's merge whose
 second parent is its head, never as a fix-merge, a squash or within a merge of trees: base, make and verify take the
@@ -164,10 +169,12 @@ from types import SimpleNamespace
 if __package__:
     from . import check_blueprint_site as site_check
     from . import generate_wiki as wiki
+    from . import merged_list as listing
     from . import sync_wiki as sync
 else:
     import check_blueprint_site as site_check
     import generate_wiki as wiki
+    import merged_list as listing
     import sync_wiki as sync
 
 TAXONOMY_PATH = "scripts/taxonomy.json"
@@ -251,12 +258,11 @@ REPOSITORY = "facebookresearch/atlas-lean"
 MERGED_SCHEMA = "atlas-merged/v1"
 MERGED_KINDS = frozenset({"merge", "fix-merge", "squash", "fix-squash"})
 # How the message of a review fix starts: a commit of one parent, the pull request's head, that a `fix-merge` merges in
-# its place (read_merged).
-REVIEW_FIX = "review fixes applied by atlas reviewers:"
-MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
-# The first line of a pull request's squash on main (read_merged, merged_list.py): its number, then the head it
-# squashes.
-SQUASH = re.compile(r"Squashes #(\d+) at [0-9a-f]{7,40}")
+# its place (read_merged); the merge queue's merge's first line; and the first line of a pull request's squash on main:
+# its number, then the head it squashes. merged_list.py, whose walk read_merged takes, holds the one copy of each.
+REVIEW_FIX = listing.REVIEW_FIX
+MERGE = listing.MERGE
+SQUASH = listing.SQUASH
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
 GRAPH = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
 # An article id on a `Graph:` line: `af_` and 24 lower-case hexadecimal digits, a word of its own; and one alone.
@@ -332,6 +338,11 @@ class RunnerError(BatchError):
 def git(*args: str, data: bytes | None = None) -> bytes:
     """What a git command run at the repository's root prints (see sync_wiki.git)."""
     return sync.git(*args, data=data)
+
+
+def git_text(*args: str, data: str | None = None) -> str:
+    """git's output as text, its input given as text (merged_list.merged_entries)."""
+    return git(*args, data=None if data is None else data.encode()).decode("utf-8", "replace")
 
 
 def commit_of(rev: str) -> str:
@@ -834,8 +845,9 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
     "head": "<head>", "merged": [{"number": N, "commit": "<commit>", "kind": "merge" | "fix-merge" | "squash" |
     "fix-squash"}, ...]}, oldest first, for a main whose first-parent history merges pull requests in other ways than
     the merge queue's own merges, which merged_pull_requests reads: as squashes, or within merges of integrated trees.
-    It can only add pull requests. BatchError, saying why, unless it is that JSON, with no other member, for *head*
-    itself, and:
+    It adds pull requests to those merged_pull_requests finds, and is exactly what scripts/merged_list.py writes: git's
+    own entries for the range (merged_list.merged_entries). BatchError, saying why, unless it is that JSON, with no
+    other member, for *head* itself, and:
     - every commit it lists is in *head*'s history and not in *base*'s;
     - no commit is listed twice; a number may be, for a pull request merged twice, as main's first-parent history may
       merge one, which merged_pull_requests then gives twice too;
@@ -845,8 +857,11 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
       with the fix; and each `squash` or `fix-squash` is a commit of one parent whose first line is a squash's for its
       number (SQUASH), or the merge queue's merge's, as a pull request landed in one commit;
     - every commit after *base* on *head*'s first-parent history whose first line is the merge queue's for a number
-      (merged_pull_requests), and every commit there of one parent whose first line is a squash's, is listed, with that
-      number;
+      (merged_pull_requests) is listed, with that number;
+    - it lists every entry git's history gives (merged_list.merged_entries: the first-parent history's merges and
+      squashes, and those on the line of trees each merge of integrated trees there merges), with its number and its
+      kind, a `fix-squash` standing for a squash, as git cannot tell the two apart, and no other commit; a merge of
+      trees within another, which no history of main holds, stops the check;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
         data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
@@ -914,11 +929,22 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
             raise refuse(f"leaves out {commit}, which merged #{number} on {head}'s first-parent history")
         if listed[commit][0] != number:
             raise refuse(f"lists {commit} as #{listed[commit][0]}, but it merged #{number}")
-    for line in git("log", "--first-parent", "--format=%H%x09%P%x09%s", f"{base}..{head}").decode(
-            "utf-8", "replace").splitlines():
-        commit, commit_parents, subject = line.split("\t", 2)
-        if len(commit_parents.split()) == 1 and (squashed := SQUASH.match(subject)) and commit not in listed:
-            raise refuse(f"leaves out {commit}, which squashed #{squashed.group(1)} on {head}'s first-parent history")
+    # Git's own entries, by the walk merged_list.py prints.
+    try:
+        found = listing.merged_entries(base, head, run=git_text)
+    except listing.NestedTree as error:
+        raise refuse(f"cannot be checked: {error}") from None
+    for number, commit, kind, trees in found:
+        where = (f"on the line of trees that {trees} merges on {head}'s first-parent history" if trees
+                 else f"on {head}'s first-parent history")
+        if commit not in listed:
+            raise refuse(f"leaves out {commit}, the {kind} of #{number} {where}")
+        given, called = listed[commit]
+        if given != number or called != kind and (called, kind) != ("fix-squash", "squash"):
+            raise refuse(f"lists {commit} as the {called} of #{given}, but it is the {kind} of #{number} {where}")
+    if stray := sorted(listed.keys() - {commit for _, commit, _, _ in found}):
+        raise refuse(f"lists {', '.join(stray[:10])}, which git's history after {base} up to {head} gives as no pull "
+                     "request's merge or squash: the list is what scripts/merged_list.py writes, no more")
     # Each commit's listed ancestors in the range, as bits of their places in the list, oldest commit first.
     place = {commit: index for index, (_, commit, _) in enumerate(entries)}
     reach: dict[str, int] = {}

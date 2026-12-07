@@ -1059,13 +1059,15 @@ declaration may be credited twice once the split merges. A release that does not
 match is a finding: close the batch, and make it again with the release
 corrected.
 
-A batch is never updated but by a refresh. When `verify`, run from an
-up-to-date `main`, fails, or when the merge queue removes the batch, close it
-and make the next one from a fresh `main`: the next batch starts where the last
-merged one ended, so a closed batch loses nothing. Never merge `main` into a
-batch any other way: `verify` refuses anything but one commit on the commit it
-names, or a refresh of it. If a merged batch is reverted, make the next one with
-`--base` set to the reverted batch's base.
+A batch is never updated but by a refresh, or by trailing merges of `main` as
+below. When `verify`, run from an up-to-date `main`, fails, or when the merge
+queue removes the batch, close it and make the next one from a fresh `main`:
+the next batch starts where the last merged one ended, so a closed batch loses
+nothing. Never merge `main` into a batch any other way: `verify` refuses
+anything but one commit on the commit it names, or a refresh of it, and a
+trailing merge is checked before it lands as its paragraph below says. If a
+merged batch is reverted, make the next one with `--base` set to the reverted
+batch's base.
 
 **Refreshing a batch.** A batch writes thousands of lines of
 `scripts/wiki-sync.json`, one a declaration, and of placements in
@@ -1151,14 +1153,22 @@ other changed it, is a real conflict, which no trailing merge resolves. A
 folder page whose entries one side reorders cannot keep both sides' orders, so
 no trailing merge resolves it either: make a new batch then. A batch merged
 through such a chain counts as merged: `base`, `make` and `verify` re-check each
-trailing merge from git alone, and
-stop, naming its merge, on a merged head whose first line is a trailing
-merge's subject but that fails that check, and on one whose message carries
-`Graph-sync-` trailers but that is no batch, refresh or trailing merge, until
-`scripts/graph-batch-resolved.txt` lists that merge, as for a refresh. A
-batch's pull request lands with a merge commit, as the merge queue lands it,
-never squashed or rebased: the tools read a pull request's head as the second
-parent of the merge that landed it.
+trailing merge from git alone, and stop, naming its merge, on a merged head
+whose first line is a trailing merge's subject but that fails that check, and
+on one whose message carries `Graph-sync-` trailers but that is no batch,
+refresh or trailing merge, until `scripts/graph-batch-resolved.txt` lists that
+merge, as for a refresh. A batch's pull request lands with a merge commit, as
+the merge queue lands it, never squashed or rebased: the tools read a pull
+request's head as the second parent of the merge that landed it.
+
+Before a trailing head lands, as batch 6's did, it gets the check `base` runs
+on a landed chain, on its landing simulated: `git merge-tree --write-tree
+origin/main <head>`, then `git commit-tree <tree> -p origin/main -p <head> -m
+'Merge pull request #N from …'`, then `python3 scripts/graph_batch.py base
+<that commit>`, which re-checks each trailing merge exactly three-way against
+its two parents and must print the batch, not the one before it. A code owner
+then certifies the head before it lands. `verify` refuses a trailing head, as
+it is no refresh, so an unchecked trailing head cannot pass as one.
 
 **Merged-PR lists.** `make` and `verify` find the pull requests a batch's range
 merged, whose descriptions give `Place:` lines and `Graph:` claims, from the
@@ -1176,12 +1186,17 @@ of one parent whose first line is `Squashes #N at <commit>`, or `Merge pull
 request #N from …`, for its number. A pull request merged twice is listed
 twice.
 `python3 scripts/merged_list.py <base> <head>` writes the list from git's
-history alone, so that a reviewer can regenerate it and compare. The list can
-only add pull requests: both commands refuse one that leaves out or renumbers
-a merge queue's merge or a squash on the first-parent history, that names a
-commit outside the range or twice, a `merge` or `fix-merge` that is not that
-pull request's merge, a `fix-merge` whose second parent is no review fix, a
-squash that is not that pull request's, or that lists a commit after one of its
+history alone, so that a reviewer can regenerate it and compare: the merges and
+squashes on the first-parent history, a `Merge branch …` merge giving nothing,
+and for any other merge there, a merge of integrated trees, those on its second
+parent's own first-parent line after its first parent, by the same rules; a
+merge of trees on such a line, which no history of `main` holds, stops it.
+Both commands take the same entries from git and refuse a list that is not
+exactly them, by number, commit and kind, a `fix-squash` standing for a squash
+as git cannot tell the two apart; they also refuse one that names a commit
+outside the range or twice, a `merge` or `fix-merge` that is not that pull
+request's merge, a `fix-merge` whose second parent is no review fix, a squash
+that is not that pull request's, or that lists a commit after one of its
 descendants. `verify`
 must be given the list `make` took, and both then read every description from
 `--bodies`: it must give an entry for every pull request the range merged, and
