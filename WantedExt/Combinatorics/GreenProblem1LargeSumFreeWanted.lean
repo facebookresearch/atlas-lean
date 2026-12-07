@@ -23,7 +23,8 @@ namespace MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
 
 open MetaMathlibExt (IsSumFree)
 
-/-! Source record `GREEN-001__92`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GREEN-001`), CC BY 4.0. -/
 
 /-- **Green's Problem 1 on large sum-free subsets.** The statement that there is a function
 $\omega$ from the natural numbers to the real numbers with $\omega(n) \to \infty$ as

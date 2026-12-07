@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.BernoulliProcessBoundednessAMR127Problem0007Wan
 /-!
 Source: R. O'Donnell, Open Problems in Analysis of Boolean Functions (2012), arXiv:1204.6447,
 Problem 8 (Bernoulli Conjecture). UnsolvedMath record UM-00800438 (`AMR-127-0007`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `O(·)` is a universal constant `L` (independent of `n` and `T`). `T` and `T'` are finite nonempty
 subsets of `ℝⁿ` (a maximum over the empty set is undefined); `b(T)` is the average over the `2ⁿ`
