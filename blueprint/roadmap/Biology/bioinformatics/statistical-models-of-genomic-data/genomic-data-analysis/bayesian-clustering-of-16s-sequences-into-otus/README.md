@@ -14,4 +14,5 @@
 - [Is Move](is-move.md)
 - [Otu State](otu-state.md)
 - [Is Sampler](is-sampler.md)
+- [CROP distance-based Gaussian mixture with sequence centers and birth–death sampling](birth-death-sampler.md)
 - [Distance-based Gaussian mixture with sequence centers](distance-based-gaussian-mixture-with-sequence-centers.md)
