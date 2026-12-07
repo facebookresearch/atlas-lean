@@ -14,6 +14,10 @@ $$\mu = \bigl(X^\top X + \Delta \otimes I_p\bigr)^{-1} X^\top (y - Z\omega) = (\
 
 The second form needs only an $(n_1 + n_2)$-dimensional solve. For any $n_{\text{new}} \times p$ matrix $X_1^{\text{new}}$ of new target genotypes, the target-population predictor is $X_1^{\text{new}} \mu_1$; when $\rho \ne 0$ the auxiliary sample enters $\mu_1$ through the off-diagonal block of $\Delta$.
 
+## Remarks
+
+The source's claims beyond the statement above. Cai et al. ("XPA statistical framework" in Material and methods, the sentence before Eq. 1) center each column of $X_1$ and $X_2$ and divide it by its standard deviation times $\sqrt p$, so that each column has mean 0 and variance $1/p$.
+
 ## Expansion
 
 With $D = \operatorname{diag}(\sigma_\varepsilon^2, \sigma_\xi^2) \otimes I_p$ one has $\Lambda = D^{-1}(X^\top X + \Delta \otimes I_p)$ and the Gaussian posterior mean $\Lambda^{-1} D^{-1} X^\top (y - Z\omega)$, giving the first form. The second is the push-through identity $(X^\top X + M)^{-1} X^\top = M^{-1} X^\top (I + X M^{-1} X^\top)^{-1}$ with $M = \Delta \otimes I_p$.
@@ -25,10 +29,6 @@ Statement prerequisites:
 Proof prerequisites:
 
 None beyond the Gaussian posterior of a linear model with a Gaussian prior and the push-through identity, as the Expansion describes.
-
-## Remarks
-
-The source's claims beyond the statement above. Cai et al. ("XPA statistical framework" in Material and methods, the sentence before Eq. 1) center each column of $X_1$ and $X_2$ and divide it by its standard deviation times $\sqrt p$, so that each column has mean 0 and variance $1/p$.
 
 ## Sources
 
