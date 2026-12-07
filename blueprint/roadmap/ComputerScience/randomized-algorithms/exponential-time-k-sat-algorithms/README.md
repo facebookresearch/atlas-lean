@@ -14,3 +14,6 @@
 - [Satisfies of mem walk support](satisfies-of-mem-walk-support.md)
 - [Satisfies of mem trial support](satisfies-of-mem-trial-support.md)
 - [Cnf Sat of mem trial support](cnf-sat-of-mem-trial-support.md)
+- [Extend Assignment](extend-assignment-2.md)
+- [Flip Variable](flip-variable.md)
+- [Trial](trial-2.md)
