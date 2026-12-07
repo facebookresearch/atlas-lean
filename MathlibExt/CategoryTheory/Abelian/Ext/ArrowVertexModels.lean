@@ -68,11 +68,19 @@ abbrev evalTarget : Diagrams C ⥤ C := (evaluation (Fin 2) C).obj 1
 
 instance : (source C).Additive where
   map_add {X Y f g} := by
-    apply ComposableArrows.hom_ext₁ <;> simp [source]
+    apply ComposableArrows.hom_ext₁
+    · change f + g = f + g
+      rfl
+    · change (0 : (0 : C) ⟶ (0 : C)) = 0 + 0
+      simp only [zero_add]
 
 instance : (target C).Additive where
   map_add {X Y f g} := by
-    apply ComposableArrows.hom_ext₁ <;> simp [target]
+    apply ComposableArrows.hom_ext₁
+    · change (0 : (0 : C) ⟶ (0 : C)) = 0 + 0
+      simp only [zero_add]
+    · change f + g = f + g
+      rfl
 
 /-- Evaluation at the source is left adjoint to the source-vertex diagram. -/
 def evalSourceAdjunction : evalSource C ⊣ source C :=
@@ -96,8 +104,7 @@ def evalSourceAdjunction : evalSource C ⊣ source C :=
         intro A B B' f g
         apply ComposableArrows.hom_ext₁
         · rfl
-        · change (0 : A.obj' 1 ⟶ 0) = (0 : A.obj' 1 ⟶ 0) ≫ (0 : 0 ⟶ 0)
-          simp }
+        · exact (Limits.isZero_zero C).eq_of_tgt _ _ }
 
 /-- Evaluation at the target is left adjoint to the diagonal diagram. -/
 def evalTargetAdjunction : evalTarget C ⊣ diagonal C :=
@@ -159,20 +166,38 @@ instance source_preservesColimits : PreservesColimitsOfSize.{w', w} (source C) :
 
 /-- The target-vertex inclusion into the identity diagram. -/
 def inclusion : target C ⟶ diagonal C where
-  app B := ComposableArrows.homMk₁ 0 (𝟙 B) (by simp [target])
+  app B := ComposableArrows.homMk₁ 0 (𝟙 B) (by
+    change (0 : (0 : C) ⟶ B) ≫ 𝟙 B = 0 ≫ 𝟙 B
+    rfl)
   naturality {A B} f := by
-    apply ComposableArrows.hom_ext₁ <;> simp [target]
+    apply ComposableArrows.hom_ext₁
+    · change (0 : (0 : C) ⟶ (0 : C)) ≫ (0 : (0 : C) ⟶ B) =
+        (0 : (0 : C) ⟶ A) ≫ f
+      simp only [zero_comp]
+    · change f ≫ 𝟙 B = 𝟙 A ≫ f
+      simp only [Category.comp_id, Category.id_comp]
 
 /-- The identity diagram projects to the source vertex. -/
 def projection : diagonal C ⟶ source C where
-  app B := ComposableArrows.homMk₁ (𝟙 B) 0 (by simp [source])
+  app B := ComposableArrows.homMk₁ (𝟙 B) 0 (by
+    change 𝟙 B ≫ (0 : B ⟶ (0 : C)) = 𝟙 B ≫ 0
+    rfl)
   naturality {A B} f := by
-    apply ComposableArrows.hom_ext₁ <;> simp [source]
+    apply ComposableArrows.hom_ext₁
+    · change f ≫ 𝟙 B = 𝟙 A ≫ f
+      simp only [Category.comp_id, Category.id_comp]
+    · change f ≫ (0 : B ⟶ (0 : C)) =
+        (0 : A ⟶ (0 : C)) ≫ (0 : (0 : C) ⟶ (0 : C))
+      simp only [comp_zero, zero_comp]
 
 @[reassoc]
 theorem inclusion_projection (B : C) :
     (inclusion C).app B ≫ (projection C).app B = 0 := by
-  apply ComposableArrows.hom_ext₁ <;> simp [inclusion, projection]
+  apply ComposableArrows.hom_ext₁
+  · change (0 : (0 : C) ⟶ B) ≫ 𝟙 B = 0
+    exact Category.comp_id _
+  · change 𝟙 B ≫ (0 : B ⟶ (0 : C)) = 0
+    exact Category.id_comp _
 
 /-- The actual vertex-to-diagonal-to-vertex short complex. -/
 def sequence (B : C) : ShortComplex (Diagrams C) :=
@@ -190,7 +215,8 @@ private theorem sourceComponent_eq_zero {B : C} {X : Diagrams C}
 def kernelLift {B : C} {X : Diagrams C}
     (f : X ⟶ (diagonal C).obj B)
     (hf : f ≫ (projection C).app B = 0) : X ⟶ (target C).obj B :=
-  ComposableArrows.homMk₁ 0 (f.app 1) (by
+  ComposableArrows.homMk₁ (F := X) (G := (target C).obj B) 0 (f.app 1) (by
+    change X.map' 0 1 ≫ f.app 1 = 0
     have h := f.naturality (homOfLE (show (0 : Fin 2) ≤ 1 by decide))
     change X.map' 0 1 ≫ f.app 1 = f.app 0 ≫ 𝟙 B at h
     simpa only [Category.comp_id, sourceComponent_eq_zero C f hf,
@@ -215,7 +241,8 @@ theorem kernelLift_unique {B : C} {X : Diagrams C}
     g = kernelLift C f hf := by
   apply ComposableArrows.hom_ext₁
   · exact (Limits.isZero_zero C).eq_of_tgt _ _
-  · have h := NatTrans.congr_app hg 1
+  · change g.app 1 = f.app 1
+    have h := NatTrans.congr_app hg 1
     change g.app 1 ≫ 𝟙 B = f.app 1 at h
     simpa only [Category.comp_id] using h
 

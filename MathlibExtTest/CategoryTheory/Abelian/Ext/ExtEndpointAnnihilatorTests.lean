@@ -144,7 +144,7 @@ private theorem noncoprimeClass_ne_zero : noncoprimeClass ≠ 0 := by
   have hs : s ≫ quotient22 = 𝟙 Two := by
     apply (Abelian.Ext.mk₀_bijective Two Two).injective
     calc
-      Abelian.Ext.mk₀ (s ≫ quotient22) =
+      (Abelian.Ext.mk₀ (s ≫ quotient22) : Abelian.Ext.{0} Two Two 0) =
           (Abelian.Ext.mk₀ s).comp (Abelian.Ext.mk₀ quotient22) (add_zero 0) :=
         (Abelian.Ext.mk₀_comp_mk₀ s quotient22).symm
       _ = x.comp (Abelian.Ext.mk₀ row22.g) (add_zero 0) := by rw [hsClass]; rfl
@@ -205,7 +205,7 @@ private theorem quotient23_coe (k : ℤ) :
 private def row23 : ShortComplex C := ShortComplex.mk inclusion23 quotient23 (by
   ext x
   change quotient23.hom (inclusion23.hom x) = (0 : ZMod 2)
-  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective x
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective (n := 3) x
   have hk : (k : ZMod 3) = k • (1 : ZMod 3) := by simp
   have hq2 : quotient23.hom (2 : ZMod 6) = (0 : ZMod 2) := by
     rw [show (2 : ZMod 6) = ((2 : ℤ) : ZMod 6) from rfl, quotient23_coe]
