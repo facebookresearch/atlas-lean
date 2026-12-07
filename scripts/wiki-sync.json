@@ -172967,6 +172967,7 @@
 "SimpleGraph.exists_attains_hypercubeTuranNumber": "f31ed67bc0bc1098",
 "SimpleGraph.exists_cliqueFree_intersectionGraph_not_colorable": "6d1aab3edc4e1643",
 "SimpleGraph.exists_cliqueFree_subgraph_of_free": "82e56a7fe3d97443",
+"SimpleGraph.exists_defectiveColoring": "9cbb538f0884bfe3",
 "SimpleGraph.exists_dominating_card_le": "2fcd9065dcfec78d",
 "SimpleGraph.exists_dominationNumber_eq_card": "ef0d635e3c45a374",
 "SimpleGraph.exists_free_copyCount_eq_generalizedExtremalNumber": "827a684ae8363c89",
