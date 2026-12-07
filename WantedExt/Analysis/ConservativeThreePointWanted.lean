@@ -15,8 +15,8 @@ public import Mathlib.Topology.EMetricSpace.Lipschitz
 
 namespace MathlibExt.Analysis.FiniteVolume
 
-/-- The conservative three-point update with numerical flux `F` and mesh ratio `ratio`.
-The indices are integers or a finite periodic grid, with neighbours `j - 1` and `j + 1`. -/
+/-- The updated value at cell `j` is `U j - ratio * (F (U j, U (j + 1)) - F (U (j - 1), U j))`.
+The flux difference is outgoing minus incoming. Integer indices and finite periodic grids are examples. -/
 @[expose] public def threePointUpdate {ι : Type*} [AddGroupWithOne ι]
     (F : ℝ × ℝ → ℝ) (ratio : ℝ) (U : ι → ℝ) (j : ι) : ℝ :=
   U j - ratio * (F (U j, U (j + 1)) - F (U (j - 1), U j))
