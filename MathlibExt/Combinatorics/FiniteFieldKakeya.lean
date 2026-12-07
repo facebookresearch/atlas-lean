@@ -22,6 +22,9 @@ import Mathlib.Tactic.Ring
 Every set containing a line in each direction in a three-dimensional finite vector space
 over a field of order `q` has at least `q ^ 3 / 27` points. The proof uses Dvir's polynomial
 method: evaluation on the set is injective on polynomials of total degree less than `q`.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0245`), CC BY 4.0.
 -/
 
 @[expose] public section

@@ -260,17 +260,19 @@ private theorem exists_mul_mul_eq_of_notMem {e : B} (he : IsIdempotentElem e)
     simpa only [add_mul, mul_assoc] using this
   rwa [h0, mul_zero, add_zero, one_mul] at key
 
+/-- An idempotent `e` fixes every element of its corner submodule `e • M`. -/
+private theorem smul_eq_self_of_mem_cornerSubmodule {e : B} (he : IsIdempotentElem e)
+    (z : cornerSubmodule (M := M) e) : e • (z : M) = z :=
+  (LinearMap.IsIdempotentElem.mem_range_iff (he.map (algebraMap B (Module.End B M)))).mp z.2
+
 private theorem isLocalizedModule_toCorner {e : B} (he : IsIdempotentElem e)
     (𝔪 : Ideal B) [𝔪.IsMaximal] (hem : e ∉ 𝔪)
     (hother : ∀ J : Ideal B, J.IsMaximal → J ≠ 𝔪 → e ∈ J) :
     IsLocalizedModule 𝔪.primeCompl (toCorner (M := M) e) where
   map_units s := by
     obtain ⟨t, ht⟩ := exists_mul_mul_eq_of_notMem he 𝔪 hother s.2
-    have hfix : ∀ z : cornerSubmodule (M := M) e, e • (z : M) = z := by
-      intro z
-      obtain ⟨z0, hz0⟩ := z.2
-      rw [← hz0]
-      simp [LinearMap.smul_apply, smul_smul, he.eq]
+    have hfix : ∀ z : cornerSubmodule (M := M) e, e • (z : M) = z :=
+      smul_eq_self_of_mem_cornerSubmodule he
     have hact : ∀ z : cornerSubmodule (M := M) e,
         ((algebraMap B (Module.End B (cornerSubmodule (M := M) e)) (s : B) z :
           cornerSubmodule e) : M) = (s : B) • (z : M) := fun z => rfl
@@ -302,10 +304,8 @@ private theorem isLocalizedModule_toCorner {e : B} (he : IsIdempotentElem e)
   surj y := by
     refine ⟨((y : M), 1), ?_⟩
     apply Subtype.ext
-    obtain ⟨y0, hy0⟩ := y.2
     simp only [one_smul, toCorner_apply]
-    rw [← hy0]
-    simp [LinearMap.smul_apply, smul_smul, he.eq]
+    exact (smul_eq_self_of_mem_cornerSubmodule he y).symm
   exists_of_eq {x₁ x₂} h := by
     refine ⟨⟨e, hem⟩, ?_⟩
     have := congrArg (fun z : cornerSubmodule (M := M) e => (z : M)) h
@@ -399,11 +399,9 @@ private theorem free_cornerSubmodule {𝒪 : Type*} [CommRing 𝒪] {B : Type*}
   have hsplit : ((toCorner (M := V) e).restrictScalars 𝒪).comp
       ((cornerSubmodule (M := V) e).subtype.restrictScalars 𝒪) = LinearMap.id := by
     ext x
-    obtain ⟨y, hy⟩ := x.2
-    simp only [LinearMap.smul_apply, LinearMap.id_apply] at hy
     simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, Function.comp_apply,
       Submodule.coe_subtype, LinearMap.id_coe, id_eq, toCorner_apply]
-    rw [← hy, smul_smul, he.eq]
+    exact smul_eq_self_of_mem_cornerSubmodule he x
   have : Module.Projective 𝒪 ↥(cornerSubmodule (M := V) e) :=
     Module.Projective.of_split
       ((cornerSubmodule (M := V) e).subtype.restrictScalars 𝒪)
