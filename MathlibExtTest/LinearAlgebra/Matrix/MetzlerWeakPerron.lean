@@ -99,6 +99,12 @@ example (μ : ℂ) (hμ : μ ∈ spectrum ℂ ((!![(0 : ℝ), 0; 1, 0]).map (alg
 /-- A matrix on one index is irreducible. -/
 example : IsSupportIrreducible (!![(5 : ℝ)]) := IsSupportIrreducible.of_subsingleton _
 
+/-- So is one over `ℤ`, and one on no index at all. -/
+example : IsSupportIrreducible (!![(0 : ℤ)]) := IsSupportIrreducible.of_subsingleton _
+
+example (A : Matrix (Fin 0) (Fin 0) ℝ) : IsSupportIrreducible A :=
+  IsSupportIrreducible.of_subsingleton A
+
 /-- The rotation `!![0, -1; 1, 0]` is not Metzler, and no real eigenvalue has a nonzero real
 eigenvector. -/
 example : ¬ (∀ i j : Fin 2, i ≠ j → 0 ≤ !![(0 : ℝ), -1; 1, 0] i j) ∧
