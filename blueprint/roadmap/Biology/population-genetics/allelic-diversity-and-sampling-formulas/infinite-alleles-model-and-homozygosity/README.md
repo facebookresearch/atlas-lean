@@ -10,6 +10,7 @@
 - [Convergence of homozygosity to equilibrium](tendsto-iterate-homozygosity-step.md)
 - [Kimura–Crow limit](tendsto-eq-homozygosity.md)
 - [Limit $\theta/(1+\theta)$ of the equilibrium heterozygosity](tendsto-one-sub-eq-homozygosity.md)
+- [Gene State](gene-state.md)
 
 - [Identity in state of two genes under the stepwise mutation model](identity-in-state-under-stepwise-mutation.md)
 
