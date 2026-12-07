@@ -10,8 +10,10 @@ module
 
 public import Domains.Biology.Ecology.BdDbMoran
 public import Domains.Biology.Ecology.MoranPhaseTransition
+public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Domains.Biology.Ecology.StarGraphMoran
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -41,6 +43,8 @@ uniformly random vertex, the mutants go extinct with probability `ℓ_r(G)`
 ## Main results
 
 * `moranExtinctionProb_lower_bounds`: the three lower bounds.
+* `tendsto_moranExtinctionProb_top_and_starGraph`: `ℓ_r → 1/r` on large cliques and `ℓ_r → 1/r²`
+  on large stars.
 
 ## Implementation notes
 
@@ -57,7 +61,11 @@ uniformly random vertex, the mutants go extinct with probability `ℓ_r(G)`
   arXiv:1611.04209v4). Its Observation 33 fails at a vertex with a loop, whose danger would count
   the loop, so the digraphs here are loopless, as are simple graphs.
 * On a simple graph without isolated vertices, `extinctionProbFrom` agrees with main's
-  `MoranPhaseTransition.extinctionProbFrom` (`extinctionProbFrom_eq_moranPhaseTransition`).
+  `MoranPhaseTransition.extinctionProbFrom` (`extinctionProbFrom_eq_moranPhaseTransition`). On a
+  connected graph, `ℓ_r(G)` is then one minus main's `BirthDeathMoran.fixationProb`, which gives the
+  limits on cliques and stars from main's `StarGraphMoran.fixationProb_starGraph`.
+* Undocumented public parts: the unit arc weights `adjWeight`, used by `moranExtinctionProb`, and
+  `extinctionProbFrom_eq_moranPhaseTransition`.
 
 ## References
 
@@ -87,11 +95,10 @@ def adjWeight : Matrix V V ℝ := fun u v => if adj u v then 1 else 0
 
 /-- **Extinction probability from a mutant set.** For a real matrix `P` indexed by the mutant sets
 of the finite vertex set `V`, `extinctionProbFrom P S` is the limit as `n → ∞` of the entry
-`Pⁿ(S, ∅)` of the `n`-th power of `P` at the state `∅` with no mutant; `limUnder` gives an
-unspecified value where the limit does not exist. When `P` is a stochastic matrix and `∅` is
-absorbing (`P(∅, ∅) = 1`), `Pⁿ(S, ∅)` is the probability that the process started from `S` has
-gone extinct within `n` steps, the limit exists, and it is the probability that the process ever
-goes extinct.
+`Pⁿ(S, ∅)` of the `n`-th power of `P` at the state `∅` with no mutant, with an unspecified value
+where the limit does not exist. When `P` is a stochastic matrix and `∅` is absorbing
+(`P(∅, ∅) = 1`), `Pⁿ(S, ∅)` is the probability that the process started from `S` has gone extinct
+within `n` steps, and the limit is the probability that it ever goes extinct.
 
 Source: introduced here, for the extinction probability `ℓ_r(U)` from a set `U` of mutants of
 L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister, *Asymptotically
@@ -104,13 +111,12 @@ noncomputable def extinctionProbFrom (P : Matrix (Finset V) (Finset V) ℝ) (S :
 /-- **Extinction probability of the Moran process on a digraph.** Let `adj` be the arc relation
 of a digraph on the finite vertex set `V` with `n` vertices, and `P` the matrix
 `Domains.Biology.Ecology.BdDbMoran.bdMatrix` of the unit arc weights with mutant fitness `r`: in
-one step a vertex is chosen with probability proportional to its fitness, `r` for a mutant and `1`
-for a non-mutant, and its type is copied onto a uniformly random out-neighbour. Then
-`moranExtinctionProb adj r = (1/n) ∑_v extinctionProbFrom P {v}`, which is `0` when `V` is empty
-(Lean's `x / 0 = 0`). When `r > 0` and every vertex has an out-neighbour, `P` is stochastic with
-`∅` absorbing, and this is the probability `ℓ_r(G)` that the process started from one mutant at a
-uniformly random vertex reaches the state with no mutant. On one vertex, which has no
-out-neighbour when `adj` is loopless, `P = 0` and the value is `0`.
+one step a vertex is chosen with weight proportional to its fitness, `r` for a mutant and `1` for
+a non-mutant, and its type is copied onto a uniformly random out-neighbour. Then
+`moranExtinctionProb adj r = (1/n) ∑_v extinctionProbFrom P {v}`, which is `0` when `V` is empty,
+with `x/0` read as `0`. When `r > 0` and every vertex has an out-neighbour, this is the probability
+`ℓ_r(G)` that the process started from one mutant at a uniformly random vertex reaches the state
+with no mutant.
 
 Source: introduced here, for the extinction probability `ℓ_r(G) = (1/n) ∑_v ℓ_r(v)` of
 L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister, *Asymptotically
@@ -1495,8 +1501,7 @@ process with mutant fitness `r` on `G`, started from one mutant at a uniformly r
 
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
-73–93, numbering of arXiv:1611.04209v4 (the version read), Theorems 1, 3 and 7; the combined
-statement is derived here. -/
+73–93, numbering of arXiv:1611.04209v4 (the version read), Theorems 1, 3 and 7. -/
 theorem moranExtinctionProb_lower_bounds {r : ℝ} (hr : 1 < r) (hn : 2 ≤ Fintype.card V) :
     (∀ (adj : V → V → Prop) [DecidableRel adj], (∀ v, ¬ adj v v) →
       (∀ u v, Relation.ReflTransGen adj u v) →
@@ -1509,5 +1514,69 @@ theorem moranExtinctionProb_lower_bounds {r : ℝ} (hr : 1 < r) (hn : 2 ≤ Fint
   ⟨fun _ _ hirr hsc => one_div_lt_moranExtinctionProb_of_digraph hirr hsc hn hr,
     fun _ _ hG => one_div_lt_moranExtinctionProb_of_connected hG hn hr,
     fun _ _ hG => le_moranExtinctionProb_of_connected hG hn hr⟩
+
+/-! ### Large cliques and stars -/
+
+section Limits
+
+-- On a connected graph with at least two vertices, `ℓ_r(G)` is one minus the fixation probability
+-- `BirthDeathMoran.fixationProb` with mutant fitness `r` and resident fitness `1`.
+private theorem moranExtinctionProb_eq_one_sub (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hG : G.Connected) (hn : 2 ≤ Fintype.card V) {r : ℝ} (hr : 0 < r) :
+    moranExtinctionProb G.Adj r = 1 - BirthDeathMoran.fixationProb G (fun _ => r) (fun _ => 1) := by
+  have hdeg : ∀ v, G.degree v ≠ 0 := fun v => by
+    obtain ⟨w, hw⟩ := exists_adj_of_reflTransGen (reflTransGen_of_connected hG) hn v
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    exact (Finset.card_pos.2 ⟨w, (G.mem_neighborFinset v w).2 hw⟩).ne'
+  have hn0 : (Fintype.card V : ℝ) ≠ 0 := by
+    have : (2 : ℝ) ≤ Fintype.card V := by exact_mod_cast hn
+    positivity
+  have hsum : ∀ v : V, extinctionProbFrom (bdMatrix (adjWeight G.Adj) r) {v} =
+      1 - BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) {v} := fun v => by
+    rw [extinctionProbFrom_eq_moranPhaseTransition G hdeg r {v}]
+    have := MoranPhaseTransition.extinctionProbFrom_add_fixationProbFrom hG (fun _ => hr)
+      (fun _ => one_pos) {v}
+    linarith
+  rw [moranExtinctionProb, BirthDeathMoran.fixationProb, sum_congr rfl fun v _ => hsum v,
+    sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one]
+  field_simp
+
+/-- **Extinction on large cliques and stars.** Let `r > 1`. Write `ℓ_r(G)` for the extinction
+probability of the Moran process with mutant fitness `r` on `G`, started from one mutant at a
+uniformly random vertex (`moranExtinctionProb`). On the clique `K_{M+1}`, whose `M + 1` vertices
+are pairwise joined, `ℓ_r(K_{M+1}) → 1/r` as `M → ∞`, and on the star `S_{M+1}`, which joins one
+centre to `M` leaves, `ℓ_r(S_{M+1}) → 1/r²`.
+
+Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
+*Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
+73–93, numbering of arXiv:1611.04209v4 (the version read), §1, which states that the extinction
+probability of stars tends to `1/r²` as their size grows; A. Pavlogiannis, J. Tkadlec,
+K. Chatterjee and M. A. Nowak, *Amplification on undirected population structures: Comets beat
+stars*, Sci. Rep. 7 (2017) 82, Introduction, which states the limits `1 - r⁻²` and `1 - r⁻¹` of
+the fixation probabilities on the star and on the clique. -/
+theorem tendsto_moranExtinctionProb_top_and_starGraph {r : ℝ} (hr : 1 < r) :
+    Tendsto (fun M : ℕ => moranExtinctionProb (⊤ : SimpleGraph (Fin (M + 1))).Adj r) atTop
+        (𝓝 (1 / r)) ∧
+      Tendsto (fun M : ℕ => moranExtinctionProb (SimpleGraph.starGraph (0 : Fin (M + 1))).Adj r)
+        atTop (𝓝 (1 / r ^ 2)) := by
+  have hr0 : 0 < r := by linarith
+  obtain ⟨-, -, hS, hK, -⟩ :=
+    (StarGraphMoran.fixationProb_starGraph (0 : Fin 1) hr0).2.2.2.2.1 hr
+  have hcard : ∀ M : ℕ, 1 ≤ M → 2 ≤ Fintype.card (Fin (M + 1)) := fun M hM => by
+    rw [Fintype.card_fin]
+    omega
+  constructor
+  · have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hK
+    rw [show (1 : ℝ) - (1 - r⁻¹) = 1 / r by rw [one_div]; ring] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with M hM
+    rw [moranExtinctionProb_eq_one_sub ⊤ SimpleGraph.connected_top (hcard M hM) hr0]
+  · have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hS
+    rw [show (1 : ℝ) - (1 - r⁻¹ ^ 2) = 1 / r ^ 2 by rw [one_div, inv_pow]; ring] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with M hM
+    rw [moranExtinctionProb_eq_one_sub _ (SimpleGraph.connected_starGraph 0) (hcard M hM) hr0]
+
+end Limits
 
 end Domains.Biology.Ecology.MoranAmplifierBounds

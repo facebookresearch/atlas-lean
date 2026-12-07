@@ -20,11 +20,14 @@ import Mathlib.Tactic.NormNum
   probability exceeds `1 / (5 r √3)`.
 * The complete graph on three vertices is connected with three edges, so its extinction
   probability exceeds `1 / (42 r^{4/3} 3^{1/3})` and is at least `1 / (288 r²)`.
+* For `r = 2`, the extinction probability tends to `1/2` on large cliques and to `1/4` on large
+  stars.
 -/
 
 namespace DomainsTest.Biology.Ecology.MoranAmplifierBounds
 
 open Domains.Biology.Ecology.MoranAmplifierBounds
+open Filter Topology
 
 /-- The arcs `u → u + 1` of the directed cycle on three vertices. -/
 def cycleAdj (u v : Fin 3) : Prop := v = u + 1
@@ -67,5 +70,14 @@ example {r : ℝ} (hr : 1 < r) :
   convert this using 1
   simp only [Fintype.card_fin, Nat.cast_ofNat]
   field_simp
+
+example :
+    Tendsto (fun M : ℕ => moranExtinctionProb (⊤ : SimpleGraph (Fin (M + 1))).Adj 2) atTop
+        (𝓝 (1 / 2)) ∧
+      Tendsto (fun M : ℕ => moranExtinctionProb (SimpleGraph.starGraph (0 : Fin (M + 1))).Adj 2)
+        atTop (𝓝 (1 / 4)) := by
+  have h := tendsto_moranExtinctionProb_top_and_starGraph (r := 2) (by norm_num)
+  norm_num at h
+  exact h
 
 end DomainsTest.Biology.Ecology.MoranAmplifierBounds
