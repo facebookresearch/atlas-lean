@@ -120,4 +120,41 @@ example : firstLeg.app (op T) leftPoint ≠ secondLeg.app (op T) badPoint := by
   rw [point_X, point_X] at hv
   exact (by decide : (2 : ℤ) ≠ 3) hv
 
+private theorem carrierPointCondition (a : W) : leftPoint a ≫ f.hom = rightPoint a ≫ g.hom := by
+  let := PolynomialLocus.scalarAlgebra factor.X (scalar factor) T
+  let l : W →+* (T ⟶ base.X) := ((yonedaCommRing.map f).app (op T)).hom.comp
+    leftPoint.toRingHom
+  let r : W →+* (T ⟶ base.X) := ((yonedaCommRing.map g).app (op T)).hom.comp
+    rightPoint.toRingHom
+  have h : l = r := by
+    apply MvPolynomial.ringHom_ext' (Subsingleton.elim _ _)
+    intro i
+    cases i
+    change leftPoint x ≫ f.hom = rightPoint x ≫ g.hom
+    rw [point_X, point_X]
+    rfl
+  exact DFunLike.congr_fun h a
+
+private abbrev carrierPoint : PointHom (scalar carrier) W T :=
+  pairedPoint W (scalar carrier) (scalar factor) (scalar factor) (scalarCondition p)
+    (scalarCondition q) carrierPullback leftPoint rightPoint carrierPointCondition
+
+/-- The constructed algebra point itself reads the specified pair through the carrier pullback.
+Both computations occur on the original carrier projections of the polynomial generator. -/
+example : (p.hom (carrierPoint x PUnit.unit) : ℤ × ℤ) = (2, 5) ∧
+    (q.hom (carrierPoint x PUnit.unit) : ℤ × ℤ) = (7, 2) := by
+  let := PolynomialLocus.scalarAlgebra factor.X (scalar factor) T
+  have hl : carrierPoint x ≫ p.hom = leftPoint x := by
+    change carrierPullback.lift (leftPoint x) (rightPoint x) (carrierPointCondition x) ≫
+      p.hom = leftPoint x
+    exact carrierPullback.lift_fst _ _ _
+  have hr : carrierPoint x ≫ q.hom = rightPoint x := by
+    change carrierPullback.lift (leftPoint x) (rightPoint x) (carrierPointCondition x) ≫
+      q.hom = rightPoint x
+    exact carrierPullback.lift_snd _ _ _
+  have ha : leftPoint x = (↾fun _ ↦ ((2, 5) : ℤ × ℤ)) := MvPolynomial.aeval_X _ _
+  have hb : rightPoint x = (↾fun _ ↦ ((7, 2) : ℤ × ℤ)) := MvPolynomial.aeval_X _ _
+  exact ⟨congrArg (fun u : T ⟶ factor.X ↦ u PUnit.unit) (hl.trans ha),
+    congrArg (fun u : T ⟶ factor.X ↦ u PUnit.unit) (hr.trans hb)⟩
+
 end WeilSpectrumTargetPullbackTests
