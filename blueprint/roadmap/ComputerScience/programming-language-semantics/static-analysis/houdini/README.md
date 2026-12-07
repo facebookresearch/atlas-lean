@@ -4,7 +4,7 @@ Given a finite set of candidate predicates and exact initiation and preservation
 
 ## Idea
 
-Checking each guess in isolation can lose a valid pair: one conjunct may need the other for its preservation proof. Houdini starts with their conjunction, removes candidates refuted even under that strong hypothesis, and checks again because the hypothesis is now weaker.
+Suppose a loop starts with Boolean variables `x` and `y` both true and swaps them in its body. Testing `x` alone for preservation fails at `(true, false)`; testing `y` alone fails at `(false, true)`. Testing them together succeeds: swapping `(true, true)` leaves both true. Houdini checks each candidate under the whole active conjunction, then repeats after removing refuted candidates because the starting hypothesis has become weaker.
 
 ## Statements
 

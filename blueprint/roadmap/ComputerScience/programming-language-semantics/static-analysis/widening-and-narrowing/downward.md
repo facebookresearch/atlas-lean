@@ -15,7 +15,9 @@ The starting bound can come from widening but need not do so. The decrease follo
 
 ## Proof depends on
 
-- [The least fixed point is a fixed point](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp-eq.md). Apply monotonicity and the narrowing bounds inductively. The images form a descending chain, so the chain condition forces a repeated iterate; the deterministic recurrence then stays there.
+- [The least fixed point is a fixed point](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp-eq.md): write $p=\operatorname{lfp}F$. Maintain $p\le v_n$ and $F(v_n)\le v_n$. Then $p=F(p)\le F(v_n)\le v_{n+1}\le v_n$. Monotonicity also gives $F(v_{n+1})\le F(v_n)\le v_{n+1}$, reestablishing the invariant at the next step.
+
+Use the descending input sequence $x_0=a$, $x_{n+1}=F(v_n)$ for the narrowing chain condition: the first comparison is $F(a)\le a$, and the rest follow from monotonicity. The resulting narrowed sequence is $v_n$. Thus some adjacent iterates coincide; the recurrence then repeats the same value. This stopping test is $v_{n+1}=v_n$, **not** $F(v_n)=v_n$. For example a narrowing that always returns its first argument can leave a strict upper bound unchanged.
 
 ## Sources
 

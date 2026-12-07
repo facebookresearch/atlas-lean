@@ -14,7 +14,7 @@ with $X$ ranging over variables and $\nu X$, $\mu X$ binding $X$.
 
 - $[\![X]\!]_\rho(p)=\rho(X)(p)$;
 - $[\![G\vee H]\!]_\rho(p)=\max([\![G]\!]_\rho(p),[\![H]\!]_\rho(p))$ and $[\![G\wedge H]\!]_\rho(p)=\min([\![G]\!]_\rho(p),[\![H]\!]_\rho(p))$;
-- $[\![\langle a\rangle G]\!]_\rho(p)=\bigsqcup_{p\xrightarrow{a}d}\sum_{q\in\mathrm{supp}(d)}d(q)\,[\![G]\!]_\rho(q)$ and $[\![[a]G]\!]_\rho(p)=\bigsqcap_{p\xrightarrow{a}d}\sum_{q\in\mathrm{supp}(d)}d(q)\,[\![G]\!]_\rho(q)$, suprema and infima taken in $[0,1]$ (so an empty supremum is $0$ and an empty infimum is $1$);
+- $[\![\langle a\rangle G]\!]_\rho(p)=\bigsqcup_{p\xrightarrow{a}d}\sum_{q\in\mathrm{supp}(d)}d(q)\,[\![G]\!]_\rho(q)$ and $[\![[a]G]\!]_\rho(p)=\inf_{p\xrightarrow{a}d}\sum_{q\in\mathrm{supp}(d)}d(q)\,[\![G]\!]_\rho(q)$, suprema and infima taken in $[0,1]$ (so an empty supremum is $0$ and an empty infimum is $1$);
 - $[\![\mu X.G]\!]_\rho=\mathrm{lfp}\,(f\mapsto[\![G]\!]_{\rho[f/X]})$ and $[\![\nu X.G]\!]_\rho=\mathrm{gfp}\,(f\mapsto[\![G]\!]_{\rho[f/X]})$.
 
 Every clause is monotone, so these are the least and greatest fixed points of a monotone map on a complete lattice. A negation on closed formulas is definable by dualizing connectives, with $[\![\neg F]\!](p)=1-[\![F]\!](p)$.
