@@ -11,12 +11,12 @@ For [regular languages](../../regular-languages-and-finite-automata/kleene-s-the
 - [Antichain growth of a language](antichain-growth-of-a-language.md)
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 - [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Whether two context-free languages intersect is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-overlap.md)
-- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
+- [Whether two context-free languages intersect is undecidable](../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-overlap.md)
+- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
 
 ## Expansion
 

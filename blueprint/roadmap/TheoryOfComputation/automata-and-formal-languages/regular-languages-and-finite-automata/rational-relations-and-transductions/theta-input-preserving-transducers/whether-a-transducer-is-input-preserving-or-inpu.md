@@ -14,11 +14,11 @@ As a consequence, for every such $\theta$ it is undecidable, given a transducer 
 ## Depends on
 
 - [Antimorphic permutations and input-preserving transducers](antimorphic-permutations-input-preserving-transd.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The Post correspondence problem is undecidable](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [The θ-Post correspondence problem is undecidable for every antimorphic permutation](theta-post-correspondence-problem-is-undecidable.md)
 
 ## Expansion

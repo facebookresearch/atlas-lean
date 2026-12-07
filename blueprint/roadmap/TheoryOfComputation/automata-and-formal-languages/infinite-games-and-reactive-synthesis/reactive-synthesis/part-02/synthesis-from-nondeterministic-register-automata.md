@@ -11,7 +11,7 @@ For deterministic specification automata with input-driven outputs, in which eve
 ## Depends on
 
 - [Register transducer synthesis from data-word specifications](register-transducer-synthesis-from-data-word.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

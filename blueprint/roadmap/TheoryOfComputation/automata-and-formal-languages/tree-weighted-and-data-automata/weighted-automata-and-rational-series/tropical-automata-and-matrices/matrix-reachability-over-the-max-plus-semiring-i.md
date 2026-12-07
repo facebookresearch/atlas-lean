@@ -21,7 +21,7 @@ the natural numbers, all three reachability problems are decidable.
 
 - [Weighted automata over a semiring](../part-02/weighted-automata-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-02/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ the natural numbers, all three reachability problems are decidable.
 In an arbitrary semiring, the source proves polynomial-time reductions: scalar reachability with $r$ generators of dimension $n$ reduces to scalar reachability with $2$ generators of dimension $rn$, and similarly for vectors and matrices; scalar reachability
 with $r$ generators reduces to vector reachability with $r + 1$ generators, and vector reachability with $r$ generators to matrix reachability with $r + 1$, in slightly larger dimension. Combined with Krob's undecidability of scalar reachability over
 $\mathbb{Z}_{\max}$ for two generators, which Krob derived from Hilbert's tenth problem, these reductions give the theorem. A complete expansion links Krob's scalar reachability theorem; Hilbert's tenth problem is the
-[Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md).
+[Davis–Putnam–Robinson–Matiyasevich theorem](../../../../models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md).
 
 ## Sources
 

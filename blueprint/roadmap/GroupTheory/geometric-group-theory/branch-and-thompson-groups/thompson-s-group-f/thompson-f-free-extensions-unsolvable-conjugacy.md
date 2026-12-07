@@ -12,7 +12,7 @@ The source also shows that $\mathrm{Aut}(F)$ contains orbit undecidable subgroup
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
 - [Quotient group](../../../group-basics/quotient-group.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../../presentations-and-decision-problems/decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -19,11 +19,11 @@ Here two-variable fragments consist of the formulas without constants, function 
 
 - [Quantified intuitionistic logic QInt](../../first-order-logic/intuitionistic-first-order-logic/undecidable-fragments/quantified-intuitionistic-logic-qint.md)
 - [Quantified modal logic QL](quantified-modal-logic-ql.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [The tiling problem is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/wang-tiles/part-02/the-tiling-problem-is-undecidable.md)
 
 ## Expansion
 

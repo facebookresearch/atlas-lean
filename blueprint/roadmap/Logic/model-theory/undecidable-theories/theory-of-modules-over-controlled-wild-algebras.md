@@ -20,7 +20,7 @@ When $k$ is algebraically closed, every local wild $k$-algebra and every wild $k
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Computable subfields](../../../Algebra/polynomials/difference-equations-in-sequences/computable-subfields.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on

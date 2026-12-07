@@ -16,12 +16,12 @@ it, finiteness of the automaton does not guarantee a rational language, and rati
 ## Depends on
 
 - [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Equivalence of context-free grammars is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-eq.md)
-- [Regularity of context-free languages is undecidable](../../../undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
+- [Equivalence of context-free grammars is undecidable](../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-eq.md)
+- [Regularity of context-free languages is undecidable](../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
 
 ## Expansion
 

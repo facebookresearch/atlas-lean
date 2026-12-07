@@ -10,11 +10,11 @@ By the Pavelka-style completeness theorem of continuous logic, $\sup_{\mathcal N
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Deciding whether the commuting-operator value of a nonlocal game is 1 or at most 1/2 is coRE-complete](../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/commuting-operator-value-gap-problem-is-core-complete.md)
 
 ## Expansion

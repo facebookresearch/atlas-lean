@@ -17,7 +17,7 @@ The monoid is fixed and the system of equations is the input. Since the trivial 
 
 - [Group](../../group-basics/group.md)
 - [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Unit: an element with a two-sided inverse](../ring-unit.md)
 
 ## Proof depends on

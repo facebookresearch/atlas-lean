@@ -1,6 +1,6 @@
 # Rewrite games
 
-A *rewrite game* over a finite alphabet $A$ is a finite list $R$ of [rewriting rules](../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/rule.md) $u \to v$ on $A^*$ whose [one-step rewriting](../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/step.md) relation terminates: no infinite chain of rule applications starts from any word. Both players move by the same one-step rewrite relation on words.
+A *rewrite game* over a finite alphabet $A$ is a finite list $R$ of [rewriting rules](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/string-rewriting-systems/rule.md) $u \to v$ on $A^*$ whose [one-step rewriting](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/string-rewriting-systems/step.md) relation terminates: no infinite chain of rule applications starts from any word. Both players move by the same one-step rewrite relation on words.
 
 ## Remarks
 

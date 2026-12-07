@@ -10,7 +10,7 @@ Given thresholds $T_{\mathrm{YES}}<T_{\mathrm{NO}}$, the promise problem $\mathr
 
 ## Depends on
 
-- [Kolmogorov complexity](../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 
 ## Sources
 

@@ -18,14 +18,14 @@ With $\varepsilon$-free transducers and Call depth bounded by $d \ge 2$, the pro
 ## Depends on
 
 - [Nested words and nested word automata](../../../context-free-closure-pumping-and-extensions/visibly-pushdown-languages/nested-words-and-nested-word-automata.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [The halting problem is undecidable by multi-stack machines](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-- [The halting problem is not co-recognizable by multi-stack machines](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [Halting is undecidable](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Expansion
 

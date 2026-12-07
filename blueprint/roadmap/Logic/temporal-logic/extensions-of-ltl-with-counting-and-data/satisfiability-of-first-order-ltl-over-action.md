@@ -15,7 +15,7 @@ The source nevertheless gives a sound monitoring procedure for $\mathrm{LTL}^{\m
 ## Depends on
 
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -17,7 +17,7 @@ The source derives from this, in one sentence, that approximating $\mathrm{optCo
 ## Depends on
 
 - [Finite POMDPs](finite-pomdps.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

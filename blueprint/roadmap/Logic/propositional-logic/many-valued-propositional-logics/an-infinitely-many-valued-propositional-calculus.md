@@ -15,11 +15,11 @@ A formula built from propositional variables with these connectives is *valid* i
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
+- [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
 - [Downward Löwenheim–Skolem theorem](../../model-theory/downward-lowenheim-skolem-theorem.md)
 
 ## Expansion

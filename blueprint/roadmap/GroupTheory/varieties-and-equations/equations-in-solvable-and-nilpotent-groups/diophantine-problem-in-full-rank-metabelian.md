@@ -15,7 +15,7 @@ The case of deficiency one, $|R| = |A| - 1$, is left open in the source; there, 
 
 - [Group](../../group-basics/group.md)
 - [Metabelian groups](../../geometric-group-theory/permutation-stability/metabelian.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Solution set of a system of equations](../equationally-noetherian-groups/solutions-2.md)
 - [Varieties of groups](../axiomatizable-classes-of-groups/is-variety.md)
 - [Free group of a variety on a finite set](../automorphisms-of-categories-of-relatively-free-g/relatively-free-group.md)

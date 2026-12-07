@@ -12,7 +12,7 @@ Chagrov and his coauthors proved these and further properties undecidable in $\m
 
 - [Modal formulas](../kripke-semantics/formula.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Theorems of a normal modal logic](../normal-modal-logics/derivable.md)
 - [Substitution of a formula for an atom](../kripke-semantics/subst.md)
 

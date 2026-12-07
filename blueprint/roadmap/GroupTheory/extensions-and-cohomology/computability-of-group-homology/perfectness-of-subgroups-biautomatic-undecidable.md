@@ -15,7 +15,7 @@ More precisely, the proof constructs a recursive sequence of pairs $(G_n, H_n)$,
 - [Commutator subgroup of a group](../../commutators-and-engel-conditions/commutator-subgroup.md)
 - [Abelianization of a group](../../commutators-and-engel-conditions/abelianization.md)
 - [Residually finite groups](../../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

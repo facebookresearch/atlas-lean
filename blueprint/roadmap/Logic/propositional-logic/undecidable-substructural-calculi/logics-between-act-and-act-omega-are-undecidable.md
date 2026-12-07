@@ -9,7 +9,7 @@ The source also proves the same for the fragments without $\wedge$ and without $
 ## Depends on
 
 - [Action logic and infinitary action logic](action-logic-and-infinitary-action-logic.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

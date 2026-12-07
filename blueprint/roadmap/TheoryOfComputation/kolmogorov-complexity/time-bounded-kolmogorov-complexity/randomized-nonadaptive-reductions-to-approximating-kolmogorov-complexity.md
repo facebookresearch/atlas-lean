@@ -17,7 +17,7 @@ Fix the reduction $M$ and an input $x$, let $\pi(q)$ be the probability over the
 
 ## Depends on
 
-- [Kolmogorov complexity](../k.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 - [The class AM (Arthur–Merlin)](../../complexity-classes/time-and-space-complexity-classes/am.md)
 - [The class coAM](../../complexity-classes/time-and-space-complexity-classes/co-am.md)
 - [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)

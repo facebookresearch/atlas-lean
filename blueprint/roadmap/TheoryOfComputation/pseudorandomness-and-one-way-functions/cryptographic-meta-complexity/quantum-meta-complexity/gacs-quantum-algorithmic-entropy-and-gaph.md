@@ -18,7 +18,7 @@ The smoothing of $H$ takes a maximum, as for smoothed min-entropies: every state
 
 ## Depends on
 
-- [Kolmogorov complexity](../../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 - [Universal gate set](../../../../QuantumInformation/quantum-error-correction/universal-gate-sets/universal-gate-set.md)
 - [Trace norm and trace distance](../../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
 - [Negligible functions](../../../complexity-classes/time-and-space-complexity-classes/negligible.md)

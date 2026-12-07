@@ -16,7 +16,7 @@ A deterministic polynomial-time decider, used as a verifier that ignores its ran
 - [The complexity class P](../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
-- [Polynomial-time functions are closed under composition](../../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
+- [Polynomial-time functions are closed under composition](../../models-of-computation-and-computability/turing-machines/composition-of-multi-stack-machines/comp-2.md)
 
 ## Expansion
 

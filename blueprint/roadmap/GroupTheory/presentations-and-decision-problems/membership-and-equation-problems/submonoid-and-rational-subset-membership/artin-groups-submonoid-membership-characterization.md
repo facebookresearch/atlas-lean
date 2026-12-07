@@ -17,7 +17,7 @@ The source also gives the condition in terms of induced subgraphs of $\Gamma$, e
 - [Rational subset membership problem](rational-subset-membership-problem.md)
 - [Group](../../../group-basics/group.md)
 - [Artin group](../../braid-and-artin/artin-groups/artin-group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Locally subgroup-separable (LERF) group](../../../profinite-and-topological-groups/subgroup-separability-of-baumslag-solitar-groups/is-locally-subgroup-separable.md)
 
 ## Proof depends on

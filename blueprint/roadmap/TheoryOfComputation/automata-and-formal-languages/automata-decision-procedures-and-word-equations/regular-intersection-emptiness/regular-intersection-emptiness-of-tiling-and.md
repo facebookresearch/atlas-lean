@@ -12,14 +12,14 @@ Each of these problems is decidable on single instances: $L_{\mathrm{NL}}$ is NL
 ## Depends on
 
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
-- [Wang tiles and valid tilings](../../../undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
+- [Wang tiles and valid tilings](../../../models-of-computation-and-computability/classical-undecidable-problems/wang-tiles/part-02/wang-tiles-and-valid-tilings.md)
 - [Feasible BOUNDED POST CORRESPONDENCE instances](../../../np-completeness/strings-and-puzzles/bounded-post-correspondence-problem/bounded-post-correspondence-feasible.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-- [Rice's theorem for languages](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-language.md)
+- [The Post correspondence problem is undecidable](../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Rice's theorem for languages](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-language.md)
 
 ## Expansion
 

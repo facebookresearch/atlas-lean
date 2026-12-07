@@ -15,7 +15,7 @@ The automata, the secret and the observable alphabet are all part of the input.
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Timed Büchi automata and timed regular languages](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/timed-automata/part-02/timed-buchi-automata.md)
 
 ## Proof depends on

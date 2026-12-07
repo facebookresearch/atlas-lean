@@ -17,7 +17,7 @@ An LTI system is the discrete-time dynamical system with state set $\mathbb R^d$
 ## Depends on
 
 - [Discrete-time dynamical system](../discrete-time-dynamical-system.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

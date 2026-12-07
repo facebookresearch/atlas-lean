@@ -2,20 +2,20 @@
 
 If a set of sequents lies between action logic and infinitary action logic and is recursively enumerable, it is $\Sigma^0_1$-complete. In particular action logic is $\Sigma^0_1$-complete.
 
-**Theorem (Kuznetsov).** Let $\mathcal{L}$ be a set of sequents in the language of [action logic](action-logic-and-infinitary-action-logic.md) with $\mathbf{ACT} \subseteq \mathcal{L} \subseteq \mathbf{ACT}_\omega$. If $\mathcal{L}$ is recursively enumerable, then $\mathcal{L}$ is [$\Sigma^0_1$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-complete: every recursively enumerable set many-one reduces to it. In particular $\mathbf{ACT}$ is $\Sigma^0_1$-complete.
+**Theorem (Kuznetsov).** Let $\mathcal{L}$ be a set of sequents in the language of [action logic](action-logic-and-infinitary-action-logic.md) with $\mathbf{ACT} \subseteq \mathcal{L} \subseteq \mathbf{ACT}_\omega$. If $\mathcal{L}$ is recursively enumerable, then $\mathcal{L}$ is [$\Sigma^0_1$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-complete: every recursively enumerable set many-one reduces to it. In particular $\mathbf{ACT}$ is $\Sigma^0_1$-complete.
 
 Since $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete (Buszkowski and Palka), the hypothesis that $\mathcal{L}$ is recursively enumerable cannot be dropped.
 
 ## Depends on
 
 - [Action logic and infinitary action logic](action-logic-and-infinitary-action-logic.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
 - [Logics between action logic and infinitary action logic are undecidable](logics-between-act-and-act-omega-are-undecidable.md)
-- [Myhill's characterization of creative sets](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
+- [Myhill's characterization of creative sets](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
 
 ## Expansion
 

@@ -7,17 +7,17 @@ The cut-point emptiness problem for probabilistic automata stays undecidable whe
 1. both problems are undecidable for polynomially ambiguous commutative PFA (with rational entries), and therefore for PFA whose inputs are restricted to letter monotonic languages $L \subseteq a_1^* \cdots a_m^*$;
 2. both problems remain undecidable for polynomially ambiguous PFA over a binary alphabet whose inputs are restricted to a bounded language $L \subseteq w_1^* \cdots w_m^*$.
 
-For general PFA, emptiness is the classical undecidable [emptiness problem for probabilistic automata](../part-01/emptiness-problem-for-probabilistic-automata.md). The [Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/pcp.md), the usual source of such reductions, is decidable over letter monotonic languages, and commuting matrices make many matrix problems decidable, which is why the reduction goes through [Hilbert's tenth problem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) instead.
+For general PFA, emptiness is the classical undecidable [emptiness problem for probabilistic automata](../part-01/emptiness-problem-for-probabilistic-automata.md). The [Post correspondence problem](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/pcp.md), the usual source of such reductions, is decidable over letter monotonic languages, and commuting matrices make many matrix problems decidable, which is why the reduction goes through [Hilbert's tenth problem](../../../../models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) instead.
 
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Stochastic matrix](../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
 ## Expansion
 

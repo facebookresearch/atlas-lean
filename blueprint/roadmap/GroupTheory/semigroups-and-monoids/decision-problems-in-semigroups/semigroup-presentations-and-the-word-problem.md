@@ -14,7 +14,7 @@ A *quasi-identity* is a universal formula $L \to U = V$, where $L$ is a finite c
 
 ## Depends on
 
-- [The word problem of a Thue system](../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/thue-wp.md)
+- [The word problem of a Thue system](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/string-rewriting-systems/thue-wp.md)
 
 ## Proof depends on
 

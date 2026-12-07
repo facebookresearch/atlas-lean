@@ -23,12 +23,12 @@ For semi-symmetry the proof follows the direct-product-generator approach used t
 ## Depends on
 
 - [Probabilistic nondeterministic time-bounded complexity pnK^t](probabilistic-nondeterministic-complexity-pnkt.md)
-- [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](../../probabilistic-kolmogorov-and-symmetry-of-information/pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
+- [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](../../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
 - [Errorless average-case easiness: DistNP ⊆ AvgP, AvgBPP and Heuristica](../symmetry-of-information-and-gap-problems/errorless-average-case-easiness.md)
 
 ## Proof depends on
 
-- [Lu–Oliveira–Zimand: an optimal coding theorem for pK^t over polynomial-time samplable distributions](../../probabilistic-kolmogorov-and-symmetry-of-information/optimal-coding-theorem-for-pkt.md)
+- [Lu–Oliveira–Zimand: an optimal coding theorem for pK^t over polynomial-time samplable distributions](../../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/optimal-coding-theorem-for-pkt.md)
 - [MINKT and MINcKT are in NP](../../time-bounded-kolmogorov-complexity/minkt-is-in-np.md)
 
 ## Sources

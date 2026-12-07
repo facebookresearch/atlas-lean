@@ -14,7 +14,7 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

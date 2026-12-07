@@ -12,7 +12,7 @@ members, not from unbounded memory in the game.
 ## Depends on
 
 - [The team DFA game and its communication variant](the-team-dfa-game-and-its-communication-variant.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

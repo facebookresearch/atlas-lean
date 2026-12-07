@@ -14,7 +14,7 @@ In item 1, a formula $\varphi$ is mapped to $x$ a random string and $y$ a list o
 
 ## Proof depends on
 
-- [Few strings have small complexity](../../kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
+- [Few strings have small complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
 
 ## Sources
 

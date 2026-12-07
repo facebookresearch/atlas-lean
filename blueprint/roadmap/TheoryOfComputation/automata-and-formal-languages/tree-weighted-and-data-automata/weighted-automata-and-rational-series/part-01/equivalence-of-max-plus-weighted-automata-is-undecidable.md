@@ -12,7 +12,7 @@ $(\mathbb{N} \cup \{\infty\}, \min, +, \infty, 0)$. Krob reduced Hilbert's tenth
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Sources
 

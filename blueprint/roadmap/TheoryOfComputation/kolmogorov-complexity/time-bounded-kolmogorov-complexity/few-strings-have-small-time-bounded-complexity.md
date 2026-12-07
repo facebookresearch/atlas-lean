@@ -12,7 +12,7 @@ Each string of complexity below $s$ has a distinct program of length less than $
 
 ## Proof depends on
 
-- [Most strings are incompressible](../incompressible-strings-and-kolmogorov-complexity/card-compressible-lt.md)
+- [Most strings are incompressible](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-compressible-lt.md)
 
 ## Sources
 

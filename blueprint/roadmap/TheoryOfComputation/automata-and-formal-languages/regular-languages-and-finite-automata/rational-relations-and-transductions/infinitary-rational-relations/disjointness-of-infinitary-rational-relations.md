@@ -3,7 +3,7 @@
 Deciding whether two infinitary rational relations, given by Büchi transducers, are disjoint is $\Pi^1_1$-complete.
 
 **Theorem.** The set of pairs $(z, z')$ of (codes of) Büchi transducers such that $R(\mathcal{T}_z) \cap R(\mathcal{T}_{z'}) = \emptyset$,
-in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is [$\Pi^1_1$-complete](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
+in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is [$\Pi^1_1$-complete](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
 
 Equivalently, non-emptiness of the intersection of two infinitary rational relations is $\Sigma^1_1$-complete. The source also
 recalls that universality, equivalence and inclusion of infinitary rational relations are $\Pi^1_2$-complete.
@@ -11,12 +11,12 @@ recalls that universality, equivalence and inclusion of infinitary rational rela
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
+- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
 
 ## Expansion
 

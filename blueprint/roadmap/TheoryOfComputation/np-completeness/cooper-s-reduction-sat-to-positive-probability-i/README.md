@@ -17,7 +17,7 @@
 - [Output probability of a rational Boolean network](out-prob.md)
 
 ## Bit-string encoding (numbers in unary, as in `Cslib.Complexity.Karp.encodeE`)
-- [Unary code of a letter](../../undecidable-problems/post-correspondence-problem/unary-code.md)
+- [Unary code of a letter](../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/unary-code.md)
 - [Code of a table row](encode-row.md)
 - [Code of a node](encode-rat-node.md)
 - [Code of a network](encode-rat-net.md)

@@ -14,11 +14,11 @@ Let $[a_1, b_1], \dots, [a_n, b_n]$ be an instance of the Post correspondence pr
 
 - [Context-free hypergrammars and hyperlanguages](context-free-hypergrammars-and-hyperlanguages.md)
 - [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The Post correspondence problem is undecidable](../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Sources
 

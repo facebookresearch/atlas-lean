@@ -12,11 +12,11 @@ The automata produced by the reduction moreover have all initial weights in $\{0
 
 - [Weighted automata over a semiring](../part-02/weighted-automata-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-02/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion
 

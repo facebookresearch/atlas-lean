@@ -15,7 +15,7 @@ problem is decidable, and [EXPTIME](../../../../complexity-classes/time-and-spac
 - [Modular games on recursive game graphs](modular-games-on-recursive-game-graphs.md)
 - [Pushdown automaton](../../../context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Visibly pushdown automata and visibly pushdown languages](../../../context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -28,7 +28,7 @@ graph has a main module in which player 1 chooses between two nodes labeled $a_1
 which player 0 alone generates a word. A modular strategy in $m$ cannot see which choice player 1 made, so it produces the same word
 in both plays. A deterministic pushdown automaton checks the word after $a_1$ against $L_1$ and after $a_2$ against $L_2$, so player 0 has
 a winning modular strategy exactly when $L_1 \cap L_2$ is nonempty. A good expansion adds and links a page for the undecidability of
-emptiness of the intersection of two deterministic context-free languages; the [reduction from the Post correspondence problem](../../../../undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md) is stated for context-free languages, without the determinism this proof needs.
+emptiness of the intersection of two deterministic context-free languages; the [reduction from the Post correspondence problem](../../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md) is stated for context-free languages, without the determinism this proof needs.
 
 ## Sources
 

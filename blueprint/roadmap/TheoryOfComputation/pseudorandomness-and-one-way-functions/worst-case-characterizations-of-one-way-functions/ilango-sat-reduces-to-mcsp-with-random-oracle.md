@@ -16,7 +16,7 @@ The reduction uses parameter $\lambda=\Theta(\log n)$ and oracles $O_n:[n]\times
 
 - [The random oracle model](../../../ComputerScience/cryptography/public-key/random-oracle-constructions/the-random-oracle-model.md)
 - [GapMCSP[s,c], GapK[s,c] and weak versus strong average-case hardness on a distribution](gap-meta-complexity-and-weak-strong-average-case-hardness.md)
-- [Kolmogorov complexity](../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 
 ## Sources
 

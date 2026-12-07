@@ -14,7 +14,7 @@ Codes, good covers, local goodness and sparsity are as in the linked definitions
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
 - [Locally good neural codes](locally-good-codes.md)
 - [Sparse neural codes](sparse-neural-codes.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

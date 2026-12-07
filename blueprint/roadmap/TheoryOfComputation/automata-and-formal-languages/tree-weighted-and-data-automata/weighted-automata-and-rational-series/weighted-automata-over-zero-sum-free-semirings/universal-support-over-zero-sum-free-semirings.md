@@ -13,11 +13,11 @@ Equivalently, it is undecidable whether $0$ occurs as a value of $\|\mathcal{A}\
 - [Weighted automata over a semiring](../part-02/weighted-automata-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-02/semirings-and-formal-power-series.md)
 - [Commutative ring with identity](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

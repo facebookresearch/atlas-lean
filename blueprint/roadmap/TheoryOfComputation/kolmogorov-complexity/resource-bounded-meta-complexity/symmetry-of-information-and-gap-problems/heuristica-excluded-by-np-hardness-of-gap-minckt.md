@@ -24,7 +24,7 @@ Under SoI, $K^t(x\mid y)$ is approximated by $K(x,y)-K(y)$ with polynomially rel
 - [The promise problem GapMINKT](gap-minkt-promise-problem.md)
 - [Errorless average-case easiness: DistNP ⊆ AvgP, AvgBPP and Heuristica](errorless-average-case-easiness.md)
 - [Computational depth](../../time-bounded-kolmogorov-complexity/computational-depth.md)
-- [Polynomial-time symmetry of information hypothesis for K^t and pK^t](../../probabilistic-kolmogorov-and-symmetry-of-information/polynomial-time-symmetry-of-information-hypothesis.md)
+- [Polynomial-time symmetry of information hypothesis for K^t and pK^t](../../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/polynomial-time-symmetry-of-information-hypothesis.md)
 
 ## Proof depends on
 

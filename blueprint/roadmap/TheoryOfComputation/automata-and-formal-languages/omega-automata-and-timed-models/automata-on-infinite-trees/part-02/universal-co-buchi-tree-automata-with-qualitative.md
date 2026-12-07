@@ -9,7 +9,7 @@ As consequences, the MSO+$\forall^{=1}_{\mathrm{path}}$ theory of the infinite b
 ## Depends on
 
 - [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

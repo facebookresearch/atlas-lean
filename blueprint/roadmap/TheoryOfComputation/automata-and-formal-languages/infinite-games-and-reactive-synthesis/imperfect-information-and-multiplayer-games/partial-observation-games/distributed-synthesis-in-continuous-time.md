@@ -13,11 +13,11 @@ Almost-sure reachability (qualitative existence) is decidable for POMDPs (one pl
 ## Depends on
 
 - [Decentralized POMDPs and joint-policy evaluation](../../../../../ComputerScience/heuristic-search-and-planning/partially-observable-planning/decentralized-pomdps-and-joint-policy-evaluation.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [The emptiness problem for probabilistic automata is undecidable](../../../tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
 - [The value-1 problem for probabilistic automata is undecidable](../../../tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-02/value-1-problem-for-probabilistic-automata.md)
 

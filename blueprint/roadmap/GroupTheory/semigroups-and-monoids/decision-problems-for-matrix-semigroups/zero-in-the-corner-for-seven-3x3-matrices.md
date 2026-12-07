@@ -11,7 +11,7 @@ An earlier construction of Halava and Harju gives the same undecidability for $3
 ## Depends on
 
 - [Zero-in-the-upper-left-corner problem for matrix semigroups](zero-in-the-upper-left-corner-problem.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -11,11 +11,11 @@ Exactly one of the players has a winning strategy (Kalmár), so the question "wh
 - [Finite games with a computable winning function](finite-games-with-a-computable-winning-function.md)
 - [First Wins](first-wins.md)
 - [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

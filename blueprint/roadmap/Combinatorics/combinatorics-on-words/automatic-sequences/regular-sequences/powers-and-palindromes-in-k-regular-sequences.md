@@ -13,7 +13,7 @@ For [$k$-automatic sequences](../automatic-sequences/is-kautomatic.md), which ta
 ## Depends on
 
 - [$k$-regular sequence](is-kregular-sequence.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

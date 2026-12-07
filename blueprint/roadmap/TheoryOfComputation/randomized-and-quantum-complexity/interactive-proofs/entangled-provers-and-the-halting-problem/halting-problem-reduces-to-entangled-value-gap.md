@@ -17,8 +17,8 @@ By the recursion theorem build a normal form verifier $\mathcal{V}^M$ that on in
 ## Proof depends on
 
 - [Gap-preserving compression of normal form verifiers](gap-preserving-compression-of-normal-form-verifiers.md)
-- [The halting problem is undecidable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-- [Parametrized s-m-n theorem](../../../computability/exists-computable-code.md)
+- [The halting problem is undecidable by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Parametrized s-m-n theorem](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/exists-computable-code.md)
 
 ## Sources
 

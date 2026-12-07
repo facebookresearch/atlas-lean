@@ -4,7 +4,7 @@ A **hitting set generator** is a family $H=\{H_n:\{0,1\}^{\ell(n)}\to\{0,1\}^n\}
 
 ## Depends on
 
-- [Kolmogorov complexity](../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 - [Pseudorandom generators against circuits](../derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Sources
