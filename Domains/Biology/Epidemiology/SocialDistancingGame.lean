@@ -162,7 +162,7 @@ namespace DistancingGameParams
 variable (P : DistancingGameParams) (β : ℝ → ℝ) (I κ : ℝ → ℝ)
 
 /-- **Hazard of infection.** For parameters `P`, a relative risk `β`, a prevalence `I` and an
-investment `κ`, the hazard `b β(κ(t)) I(t) / N`.
+investment `κ`, the hazard `b β(κ(t)) I(t) / N`, with `x / 0` read as `0`.
 
 Source: introduced here, for the rate `σ(c) I` at which an individual leaves the susceptible state
 in the transition-rate matrix of T. C. Reluga, "Game theory of social distancing in response to an
@@ -173,7 +173,8 @@ noncomputable def infectionHazard (t : ℝ) : ℝ :=
   P.transmission * β (κ t) * I t / P.size
 
 /-- **Escape from infection up to time `t`.** For parameters `P`, a relative risk `β`, a prevalence
-`I` and an investment `κ`, the value `exp (-∫₀ᵗ b β(κ(s)) I(s) / N ds)`.
+`I` and an investment `κ`, the value `exp (-∫₀ᵗ b β(κ(s)) I(s) / N ds)`, with `x / 0` read as `0`
+and the integral read as `0` when the hazard is not integrable between `0` and `t`.
 
 Source: introduced here, for the probability of the susceptible state in the Markov process of T. C.
 Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6
@@ -182,7 +183,8 @@ individual with the transition-rate matrix of Eq. (8). -/
 noncomputable def escapeProb (t : ℝ) : ℝ :=
   Real.exp (-∫ s in (0 : ℝ)..t, P.infectionHazard β I κ s)
 
-/-- **Value of the infected state.** For parameters `P`, the value `V_I = V_R - c_I / g`.
+/-- **Value of the infected state.** For parameters `P`, the value `V_I = V_R - c_I / g`, with
+`c_I / 0` read as `0`.
 
 Source: introduced here, for the value `V_I` of the infected state of T. C. Reluga, "Game theory of
 social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793,
@@ -192,8 +194,8 @@ noncomputable def infectedValue : ℝ :=
   P.removedValue - P.illnessCost / P.removal
 
 /-- **Payoff rate of the susceptible state.** For parameters `P`, a relative risk `β`, a prevalence
-`I` and an investment `κ`, the value `-κ(t) + b β(κ(t)) I(t) / N · V_I`, where `V_I` is the value of
-the infected state (`infectedValue`).
+`I` and an investment `κ`, the value `-κ(t) + b β(κ(t)) I(t) / N · V_I`, with `x / 0` read as `0`,
+where `V_I` is the value of the infected state (`infectedValue`).
 
 Source: introduced here, for the flow payoff `-c` of the susceptible state and its transition to the
 infected state in T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS
@@ -204,7 +206,8 @@ noncomputable def susceptiblePayoffRate (t : ℝ) : ℝ :=
 
 /-- **Value of the susceptible state.** For parameters `P`, a relative risk `β`, a prevalence `I`
 and an investment `κ`, the value `V_S(t) = ∫_{s > t} exp (-∫_t^s b β(κ(r)) I(r) / N dr) u(s) ds`,
-where `u` is the payoff rate of the susceptible state (`susceptiblePayoffRate`).
+where `u` is the payoff rate of the susceptible state (`susceptiblePayoffRate`), with `x / 0` read
+as `0` and the integral of a function that is not integrable read as `0`.
 
 Source: introduced here, for the expected present value `V_S` of the susceptible state of T. C.
 Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6
@@ -244,8 +247,9 @@ def IsBestInvestment : Prop :=
     ∀ κ', P.IsAdmissibleInvestment β I κ' → P.susceptibleValue β I κ' 0 ≤ P.susceptibleValue β I κ 0
 
 /-- **Value at stake.** For parameters `P`, a relative risk `β`, a prevalence `I` and an investment
-`κ`, the value `Δ(t) = b (I(t) / N) (V_S(t) - V_I)`, where `V_S` is the value of the susceptible
-state (`susceptibleValue`) and `V_I` that of the infected state (`infectedValue`).
+`κ`, the value `Δ(t) = b (I(t) / N) (V_S(t) - V_I)`, with `x / 0` read as `0`, where `V_S` is the
+value of the susceptible state (`susceptibleValue`) and `V_I` that of the infected state
+(`infectedValue`).
 
 Source: introduced here, for the factor `I (1 + V_S)` of Eq. (14) of T. C. Reluga, "Game theory of
 social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793,
@@ -1213,7 +1217,7 @@ variable {P : DistancingGameParams} {β : ℝ → ℝ}
 
 /-- **The epidemic under a population investment.** For parameters `P`, a relative risk `β` and a
 population investment `κ̄`, the functions `(S, I, R)` solve `S' = -b β(κ̄) S I / N`,
-`I' = b β(κ̄) S I / N - g I` and `R' = g I` at every time `t ≥ 0`.
+`I' = b β(κ̄) S I / N - g I` and `R' = g I` at every time `t ≥ 0`, with `x / 0` read as `0`.
 
 Source: introduced here, for the SIR model of T. C. Reluga, "Game theory of social distancing in
 response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, section "Model", Eqs.
