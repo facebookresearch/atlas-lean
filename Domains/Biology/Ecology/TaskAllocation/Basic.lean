@@ -430,7 +430,7 @@ Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numberi
 arXiv:1511.04769v1 (the version read): Section 3, Lemma 3.1.
 
 Source's version: Lemma 3.1 states `N₁⁻ < Nₘ⁻ < Nₘ⁺ ≤ N₁⁺` for every `μ₁ ≤ μₘ`, with the first
-inequality strict also when `μ₁ = μₘ`, where it fails, and places the roots on either side of
+inequality strict also when `μ₁ = μₘ`, and places the roots on either side of
 `N_c(μ₁)` and `N_c(μₘ)`; it does not state that they are the only nonnegative roots. -/
 theorem exists_alleeRoots (hr : 0 < P.r) (hb : 0 < P.b) (hs : 1 < P.s) {μ₁ μₘ : ℝ}
     (hμ₁ : 0 < μ₁) (hμ : μ₁ ≤ μₘ) (hneg : P.alleeGap μₘ (P.criticalSize μₘ) < 0) :
