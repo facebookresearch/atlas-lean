@@ -26,14 +26,6 @@ $$
 
 Hard spheres, $B = r$, satisfy it with $\gamma = 1$, and bounded kernels with $\gamma = 0$. Densities are then taken with $(1 + |v|)^{2 + \gamma} f \in L^1$; the moment $(1 + |v|^2) f \in L^1$ alone does not make the integrals below absolutely convergent when $\gamma > 0$. Without a cutoff (long-range interactions) the gain and loss terms diverge separately and $Q$ needs a weak definition, which is not covered here.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Momentum and energy conservation are direct computations from the formulas for $v'$, $v'_*$. The involution property uses $|v' - v'_*| = |v - v_*|$ and $(v' - v'_*)/|v' - v'_*| = \sigma$, so applying the map twice returns $(v, v_*, \sigma)$, and $\cos\theta$ is unchanged because $\sigma\cdot k = k\cdot\sigma$. The Jacobian of the pre/post-collision change of variables is $1$ in the $\sigma$-representation, as the cited review shows.
