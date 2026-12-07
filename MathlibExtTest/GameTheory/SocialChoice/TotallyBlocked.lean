@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Prod
 import MathlibExt.GameTheory.SocialChoice.TotallyBlocked
 
@@ -38,14 +39,18 @@ example : IsMIPE conj Finset.univ fun j => if j.1 = 2 then 0 else 1 := by decide
 example {K : Finset (Fin 3)} {x : K → Fin 2} (h : IsMIPE conj K x) : 2 ≤ K.card :=
   h.two_le_card (by decide)
 
--- `G_X` has the ten arcs that the source lists.
+-- They are its only ones.
 example :
-    (Finset.univ.filter fun p : (Fin 2 × Fin 3) × (Fin 2 × Fin 3) =>
-      (mipeGraph conj).Adj p.1 p.2).card = 10 := by
+    ∑ K : Finset (Fin 3), (Finset.univ.filter fun x : K → Fin 2 => IsMIPE conj K x).card = 3 := by
   decide
 
-example : (mipeGraph conj).Adj (0, 0) (0, 2) ∧ (mipeGraph conj).Adj (1, 2) (1, 0) ∧
-    (mipeGraph conj).Adj (1, 0) (0, 1) ∧ (mipeGraph conj).Adj (0, 2) (0, 1) := by
+-- `G_X` has exactly the ten arcs that the source lists: `0_1 → 0_3`, `1_3 → 1_1`, `0_2 → 0_3`,
+-- `1_3 → 1_2`, `1_1 → 0_2`, `1_1 → 1_3`, `1_2 → 0_1`, `1_2 → 1_3`, `0_3 → 0_1` and `0_3 → 0_2`.
+example :
+    (Finset.univ.filter fun p : (Fin 2 × Fin 3) × (Fin 2 × Fin 3) =>
+        (mipeGraph conj).Adj p.1 p.2) =
+      {((0, 0), (0, 2)), ((1, 2), (1, 0)), ((0, 1), (0, 2)), ((1, 2), (1, 1)), ((1, 0), (0, 1)),
+        ((1, 0), (1, 2)), ((1, 1), (0, 0)), ((1, 1), (1, 2)), ((0, 2), (0, 0)), ((0, 2), (0, 1))} := by
   decide
 
 -- No arc goes from a `0`-vertex to a `1`-vertex, so `X` is not totally blocked.
