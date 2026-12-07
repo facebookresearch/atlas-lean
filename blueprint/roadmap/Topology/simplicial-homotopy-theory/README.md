@@ -20,6 +20,7 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Right extra degeneracies for augmented simplicial objects](right-extra-degeneracies-for-augmented-simplicia/README.md)
 - [Simplex reversal for simplicial data](simplex-reversal-for-simplicial-data/README.md)
 - [Simplicial data to simplicial objects](simplicial-data-to-simplicial-objects/README.md)
+- [Simplicial sets](simplicial-sets/README.md)
 - [To Simplicial](to-simplicial/README.md)
 - [Data-level left extra degeneracy](extra-degeneracy.md)
 - [Kan complex](kan-complex.md)
