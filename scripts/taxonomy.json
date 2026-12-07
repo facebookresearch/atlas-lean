@@ -23015,6 +23015,7 @@
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
