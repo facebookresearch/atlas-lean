@@ -17,6 +17,8 @@ public import MathlibExt.Algebra.Homology.LinearHomCochainHomologyComparisonModu
 public import MathlibExt.Algebra.Homology.CochainGradedPairingHomologyLaws
 public import MathlibExt.Algebra.Homology.ChainGradedPairingHomology
 import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Data.Rat.Basic
+import Mathlib.Tactic.NormNum
 
 /-!
 # Concrete values of external Hom cross-evaluation
@@ -506,6 +508,247 @@ example : ((((linearHomCochainGradedPairing ℤ
       (((K1.homologyπ 1).hom x1) ⊗ₜ[ℤ] ((K2.homologyπ 3).hom y2))) = 9 := by
   simpa only [HomologicalComplex.homologyMap_id, Category.comp_id] using
     tensorEvaluation_single_factor.trans tensorEvaluation_single_eval
+
+/-!
+## Evaluation through a genuinely one-sided homotopy
+
+The tensor unit tensored with U ⊞ D is identified with U ⊞ D by its left unitor.
+Here U is the rational single in degree zero, and D is the nonzero identity
+complex in degrees one and zero. Projection onto U removes D and is homotopic,
+but not equal, to the identity. The other endpoint is U ⊞ U; the reverse
+composite removes its second summand, which has nonzero homology.
+
+The cochains have value three on the surviving unit cycle. Their evaluation
+after the cross and comparison maps is nine. The representative values are
+computed before applying the cross-evaluation theorem.
+-/
+
+/- Authors of the one-sided importing client: @toskua and Codex. -/
+
+namespace OneSided
+
+private abbrev C := ModuleCat.{0} ℚ
+private abbrev Q : C := ModuleCat.of ℚ ℚ
+private abbrev U : ChainComplex C ℕ := tensorUnit C (.down ℕ)
+
+private def DX : ℕ → C
+  | 0 => Q
+  | 1 => Q
+  | _ + 2 => 0
+
+private def dd : ∀ n : ℕ, DX (n + 1) ⟶ DX n
+  | 0 => 𝟙 Q
+  | _ + 1 => 0
+
+private def D : ChainComplex C ℕ :=
+  ChainComplex.of DX dd (fun n => by cases n <;> simp [dd])
+
+private theorem D_d_one_zero : D.d 1 0 = 𝟙 Q := ChainComplex.of_d DX dd 0
+
+private theorem D_d_succ_zero (n : ℕ) : D.d (n + 2) (n + 1) = 0 := by
+  change ChainComplex.of.d DX dd ((n + 1) + 1) (n + 1) = 0
+  rw [ChainComplex.of_d]
+  rfl
+
+private def D_contracting : _root_.Homotopy (𝟙 D) 0 := by
+  refine _root_.Homotopy.mkInductive (𝟙 D) (𝟙 Q) ?_ 0 ?_ (fun n p => ⟨0, ?_⟩)
+  · rw [HomologicalComplex.id_f, D_d_one_zero, Category.id_comp]
+  · rw [HomologicalComplex.id_f, D_d_one_zero, Category.id_comp, zero_comp, add_zero]
+  · rw [HomologicalComplex.id_f, D_d_succ_zero, zero_comp, zero_comp, zero_add]
+    change (𝟙 (0 : C)) = 0
+    simp
+
+private theorem D_id_ne_zero : (𝟙 D) ≠ 0 := by
+  intro h
+  have hf := congrArg (fun f : D ⟶ D => f.f 0) h
+  have hv := ConcreteCategory.congr_hom hf (1 : Q)
+  change (1 : ℚ) = 0 at hv
+  norm_num at hv
+
+private abbrev K2 : ChainComplex C ℕ := U ⊞ D
+private abbrev K3 : ChainComplex C ℕ := U ⊞ U
+private abbrev T : ChainComplex C ℕ := tensorObj U K2
+private abbrev e : T ≅ K2 := leftUnitor K2
+
+private def sigma : T ⟶ U := e.hom ≫ biprod.fst U D
+private def c : U ⟶ K3 := biprod.inl U U
+private def a : K3 ⟶ T := biprod.fst U U ≫ biprod.inl U D ≫ e.inv
+
+private def projector_homotopy : _root_.Homotopy
+    (biprod.fst U D ≫ biprod.inl U D) (𝟙 K2) := by
+  let h := (D_contracting.symm.compLeft (biprod.snd U D)).compRight (biprod.inr U D)
+  simpa [Category.assoc, biprod.total] using
+    (_root_.Homotopy.refl (biprod.fst U D ≫ biprod.inl U D)).add h
+
+private def forward_homotopy : _root_.Homotopy ((sigma ≫ c) ≫ a) (𝟙 T) := by
+  have h := (projector_homotopy.compLeft e.hom).compRight e.inv
+  simpa [sigma, c, a, Category.assoc] using h
+
+private theorem forward_ne_id : ((sigma ≫ c) ≫ a) ≠ 𝟙 T := by
+  intro h
+  have hK := congrArg (fun f : T ⟶ T => e.inv ≫ f ≫ e.hom) h
+  simp [sigma, c, a, Category.assoc] at hK
+  have hD := congrArg
+    (fun f : K2 ⟶ K2 => biprod.inr U D ≫ f ≫ biprod.snd U D) hK
+  simp [Category.assoc] at hD
+  exact D_id_ne_zero hD.symm
+
+private def reverse : K3 ⟶ K3 := (a ≫ sigma) ≫ c
+
+private theorem reverse_eq : reverse = biprod.fst U U ≫ biprod.inl U U := by
+  simp [reverse, a, sigma, c, Category.assoc]
+
+private abbrev unitCycle : U.cycles 0 :=
+  (singleObjCyclesSelfIso (.down ℕ) 0 Q).inv.hom (1 : Q)
+private abbrev unitClass : U.homology 0 := (U.homologyπ 0).hom unitCycle
+private abbrev unitReader : U.homology 0 ⟶ Q :=
+  (singleObjHomologySelfIso (.down ℕ) 0 Q).hom
+
+private theorem unit_reader_value : unitReader.hom unitClass = (1 : ℚ) := by
+  have h := ConcreteCategory.congr_hom
+    (singleObjCyclesSelfIso_inv_homologyπ (.down ℕ) 0 Q) (1 : Q)
+  change unitClass = (singleObjHomologySelfIso (.down ℕ) 0 Q).inv.hom 1 at h
+  rw [h]
+  exact ConcreteCategory.congr_hom
+    (singleObjHomologySelfIso (.down ℕ) 0 Q).inv_hom_id (1 : Q)
+
+private def WClass : K3.homology 0 :=
+  (homologyMap (biprod.inr U U) 0).hom unitClass
+private def WReader : K3.homology 0 ⟶ Q :=
+  homologyMap (biprod.snd U U) 0 ≫ unitReader
+
+private theorem W_reader_value : WReader.hom WClass = (1 : ℚ) := by
+  have h : homologyMap (biprod.inr U U) 0 ≫ homologyMap (biprod.snd U U) 0 =
+      𝟙 (U.homology 0) := by
+    rw [← homologyMap_comp, biprod.inr_snd, homologyMap_id]
+  have hv := ConcreteCategory.congr_hom h unitClass
+  change (homologyMap (biprod.snd U U) 0).hom WClass = unitClass at hv
+  exact (congrArg unitReader.hom hv).trans unit_reader_value
+
+private theorem reverse_kills_W : (homologyMap reverse 0).hom WClass = 0 := by
+  have h : biprod.inr U U ≫ reverse = 0 := by
+    rw [reverse_eq, ← Category.assoc, biprod.inr_fst, zero_comp]
+  have hm : homologyMap (biprod.inr U U) 0 ≫ homologyMap reverse 0 = 0 := by
+    rw [← homologyMap_comp, h, homologyMap_zero]
+  exact ConcreteCategory.congr_hom hm unitClass
+
+private theorem reverse_not_homotopic_id : ¬ Nonempty (_root_.Homotopy reverse (𝟙 K3)) := by
+  rintro ⟨h⟩
+  have hv := ConcreteCategory.congr_hom (h.homologyMap_eq 0) WClass
+  rw [homologyMap_id] at hv
+  change (homologyMap reverse 0).hom WClass = WClass at hv
+  rw [reverse_kills_W] at hv
+  have hr := congrArg WReader.hom hv
+  rw [map_zero, W_reader_value] at hr
+  norm_num at hr
+
+private abbrev LH (K : ChainComplex C ℕ) : CochainComplex C ℕ :=
+  (linearHomCochainComplexFunctor ℚ C Q).obj (op K)
+private abbrev three : Q ⟶ Q := ModuleCat.ofHom ((3 : ℚ) • LinearMap.id)
+private abbrev phi : U.X 0 ⟶ Q := (singleObjXSelf (.down ℕ) 0 Q).hom ≫ three
+
+private theorem LH_U_g_zero : ((LH U).sc 0).g = 0 := by
+  simp only [shortComplexFunctor_obj_g]
+  change ((linearYoneda ℚ C).obj Q).map
+    (((HomologicalComplex.single C (.down ℕ) 0).obj Q).d _ _).op = 0
+  rw [single_obj_d]
+  simp only [op_zero, Functor.map_zero]
+
+private def zU : (LH U).cycles 0 :=
+  (@asIso _ _ _ _ ((LH U).iCycles 0)
+    (ShortComplex.isIso_iCycles ((LH U).sc 0) LH_U_g_zero)).inv.hom phi
+
+private theorem iCycles_zU : ((LH U).iCycles 0).hom zU = phi :=
+  ConcreteCategory.congr_hom
+    (@asIso _ _ _ _ ((LH U).iCycles 0)
+      (ShortComplex.isIso_iCycles ((LH U).sc 0) LH_U_g_zero)).inv_hom_id phi
+
+private def xK2 : K2.cycles 0 := (cyclesMap (biprod.inl U D) 0).hom unitCycle
+private def pull : LH U ⟶ LH K2 :=
+  (linearHomCochainComplexFunctor ℚ C Q).map (biprod.fst U D).op
+private def zK2 : (LH K2).cycles 0 := (cyclesMap pull 0).hom zU
+
+private theorem phi_unit_value : phi.hom ((U.iCycles 0).hom unitCycle) = (3 : ℚ) := by
+  have h := ConcreteCategory.congr_hom
+    (singleObjCyclesSelfIso_inv_iCycles (.down ℕ) 0 Q) (1 : Q)
+  rw [h, ModuleCat.comp_apply]
+  rw [show (singleObjXSelf (.down ℕ) 0 Q).hom.hom
+      ((singleObjXSelf (.down ℕ) 0 Q).inv.hom 1) = (1 : Q) from
+    ConcreteCategory.congr_hom (singleObjXSelf (.down ℕ) 0 Q).inv_hom_id 1]
+  change (3 : ℚ) * 1 = 3
+  norm_num
+
+private theorem eval_U_value :
+    (linearHomCochainEvaluationHomology ℚ U Q 0).hom
+      (((LH U).homologyπ 0).hom zU ⊗ₜ[ℚ] unitClass) = (3 : ℚ) := by
+  rw [linearHomCochainEvaluationHomology_π_apply, iCycles_zU]
+  exact phi_unit_value
+
+private theorem eval_K2_value :
+    (linearHomCochainEvaluationHomology ℚ K2 Q 0).hom
+      (((LH K2).homologyπ 0).hom zK2 ⊗ₜ[ℚ] (K2.homologyπ 0).hom xK2) = (3 : ℚ) := by
+  have hc := ConcreteCategory.congr_hom (cyclesMap_i pull 0) zU
+  change ((LH K2).iCycles 0).hom zK2 = (pull.f 0).hom (((LH U).iCycles 0).hom zU) at hc
+  rw [iCycles_zU] at hc
+  have hx := ConcreteCategory.congr_hom (cyclesMap_i (biprod.inl U D) 0) unitCycle
+  change (K2.iCycles 0).hom xK2 = ((biprod.inl U D).f 0).hom
+    ((U.iCycles 0).hom unitCycle) at hx
+  have hpi : (biprod.inl U D).f 0 ≫ (biprod.fst U D).f 0 = 𝟙 (U.X 0) := by
+    rw [← HomologicalComplex.comp_f, biprod.inl_fst, HomologicalComplex.id_f]
+  have hval := ConcreteCategory.congr_hom hpi ((U.iCycles 0).hom unitCycle)
+  rw [linearHomCochainEvaluationHomology_π_apply, hc, hx]
+  change ((biprod.fst U D).f 0 ≫ phi).hom
+    (((biprod.inl U D).f 0).hom ((U.iCycles 0).hom unitCycle)) = 3
+  rw [ModuleCat.comp_apply, hval]
+  exact phi_unit_value
+
+private abbrev mu : Q ⊗ Q ⟶ Q := ModuleCat.ofHom (TensorProduct.lid ℚ ℚ)
+private abbrev input :=
+  ((((LH U).homologyπ 0).hom zU ⊗ₜ[ℚ] ((LH K2).homologyπ 0).hom zK2) ⊗ₜ[ℚ]
+    (unitClass ⊗ₜ[ℚ] (K2.homologyπ 0).hom xK2))
+
+private def crossValue :
+    (((LH U).homology 0 ⊗ (LH K2).homology 0) ⊗
+      (U.homology 0 ⊗ K2.homology 0)) ⟶ Q :=
+  (((linearHomCochainGradedPairing ℚ a mu).pairHomology 0 0) ⊗ₘ
+    (ChainGradedPairing.pairHomology sigma
+      (ChainGradedPairing.homologyDescentData sigma) 0 0 ≫ homologyMap c 0)) ≫
+    linearHomCochainEvaluationHomology ℚ K3 Q 0
+
+private theorem transported_value : crossValue.hom input = (9 : ℚ) := by
+  have h := linearHomCochainCrossEvaluation_of_homotopy ℚ sigma c a
+    forward_homotopy Q Q Q mu 0 0
+  have hv := ConcreteCategory.congr_hom h input
+  refine hv.trans ?_
+  simp only [ModuleCat.comp_apply, tensorμ,
+    ModuleCat.MonoidalCategory.associator_hom_apply,
+    ModuleCat.MonoidalCategory.associator_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply,
+    ModuleCat.MonoidalCategory.braiding_hom_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul]
+  rw [eval_U_value, eval_K2_value]
+  change TensorProduct.lid ℚ ℚ ((3 : ℚ) ⊗ₜ[ℚ] (3 : ℚ)) = 9
+  rw [TensorProduct.lid_tmul]
+  norm_num
+
+example : (𝟙 D) ≠ 0 := D_id_ne_zero
+
+example : _root_.Homotopy ((sigma ≫ c) ≫ a) (𝟙 T) := forward_homotopy
+
+example : ((sigma ≫ c) ≫ a) ≠ 𝟙 T := forward_ne_id
+
+example : WReader.hom WClass = (1 : ℚ) := W_reader_value
+
+example : (homologyMap reverse 0).hom WClass = 0 := reverse_kills_W
+
+example : ¬ Nonempty (_root_.Homotopy reverse (𝟙 K3)) := reverse_not_homotopic_id
+
+example : crossValue.hom input = (9 : ℚ) := transported_value
+
+example : crossValue.hom input ≠ 0 := by rw [transported_value]; norm_num
+
+end OneSided
 
 end HomologicalComplex
 
