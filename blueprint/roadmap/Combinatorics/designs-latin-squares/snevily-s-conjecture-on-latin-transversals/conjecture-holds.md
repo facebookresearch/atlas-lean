@@ -1,4 +1,4 @@
-# Snevily's conjecture is true
+# Snevily's conjecture, as a statement
 
 Let $G$ be a finite abelian group of odd order, written
 additively, and let $A, B \subseteq G$ be subsets with $|A| = |B|$. Then there is a bijection
