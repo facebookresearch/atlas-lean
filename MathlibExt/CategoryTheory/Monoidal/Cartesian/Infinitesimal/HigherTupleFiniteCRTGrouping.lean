@@ -29,14 +29,11 @@ namespace CategoryTheory.higherInfinitesimalsTuple
 
 variable {I : Type} [Fintype I] {J : I → Type} [∀ i, Fintype (J i)]
 
-/-- The CRT modulus of a block is the product of its factor moduli, including `1` for an
-empty block. -/
-abbrev finiteCRTBlockModulus (m : Sigma J → ℕ) (i : I) : ℕ := ∏ j : J i, m ⟨i, j⟩
+private abbrev finiteCRTBlockModulus (m : Sigma J → ℕ) (i : I) : ℕ := ∏ j : J i, m ⟨i, j⟩
 
 omit [Fintype I] in
-/-- Pairwise coprimality on the original dependent labels implies pairwise coprimality of
-the block product moduli. -/
-theorem finiteCRTBlockCoprime (m : Sigma J → ℕ) (hc : Pairwise fun s t ↦ (m s).Coprime (m t)) :
+private theorem finiteCRTBlockCoprime (m : Sigma J → ℕ)
+    (hc : Pairwise fun s t ↦ (m s).Coprime (m t)) :
     Pairwise fun i j ↦ (finiteCRTBlockModulus m i).Coprime (finiteCRTBlockModulus m j) := by
   intro i j hij
   apply Nat.coprime_fintype_prod_left_iff.mpr
@@ -75,11 +72,14 @@ private theorem transport_coord {a b : ℕ} (h : a = b) (k r : ℕ) (j : Fin r) 
 
 variable (m : Sigma J → ℕ) (hc : Pairwise fun s t ↦ (m s).Coprime (m t))
   (flatRing : letI := model; ∀ s, IsRingHom red[m,s])
-  (blockRing : letI := model; ∀ i, IsRingHom red[finiteCRTBlockModulus m,i])
+  (blockRing : letI := model
+    ∀ i, IsRingHom red[(fun a : I ↦ ∏ j : J a, m ⟨a, j⟩),i])
   (innerRing : letI := model; ∀ i (j : J i), IsRingHom red[(fun q : J i ↦ m ⟨i, q⟩),j])
 
 /-- Apply the higher-tuple CRT first to the block product moduli, then within each block,
-and flatten the result by the categorical product isomorphism over the dependent sum. -/
+and flatten by the categorical product isomorphism over the dependent sum. A block modulus
+is the product of its factor moduli (`1` for an empty block). Coprimality both within and
+between blocks follows from the given pairwise coprimality on the dependent sum. -/
 @[no_expose] def groupedCRTHigherTupleIso (k r : ℕ) :
     letI := model; D[∏ s, m s,k,r] ≅ ∏ᶜ F[m,k,r] := by
   letI := model
