@@ -14,13 +14,11 @@ When $m = 0$, $\mathrm{CM}_n(\mathbf{0})$ is the empty graph on $n$ vertices. Fo
 
 Every simple graph $G$ with degree sequence $\mathbf{d}$ arises from exactly $\prod_{i=1}^n d_i!$ distinct half-edge pairings, so conditioned on the event that $\mathrm{CM}_n(\mathbf{d})$ is simple (no self-loops or parallel edges), $\mathrm{CM}_n(\mathbf{d})$ is uniformly distributed over all simple graphs on $\{1, \dots, n\}$ with degree sequence $\mathbf{d}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The construction uses only finite sets and uniform random perfect matchings.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
