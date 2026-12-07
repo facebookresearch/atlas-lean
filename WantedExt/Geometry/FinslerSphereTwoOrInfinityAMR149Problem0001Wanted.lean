@@ -31,7 +31,8 @@ Dynam. Systems 41 (2021), 641-684 (arXiv:1308.5417), Section 2.2, Conjecture 2.2
 Problem 15 of J. C. Álvarez Paiva, Some problems on Finsler geometry, 2006), stated right after
 Bangert and Long's theorem that every irreversible Finsler metric on `S²` has at least two distinct
 prime closed geodesics. UnsolvedMath record UM-00800921 (`AMR-149-0001`), dataset
-ulamai/UnsolvedMath v1.8.0; the records `AIM-GEOMETRY-0207` and `AIM-GEOMETRY-0208` state the same
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0; the records `AIM-GEOMETRY-0207` and `AIM-GEOMETRY-0208` state
+the same
 conjecture.
 
 `S²` is the unit sphere of `ℝ³` with its standard smooth structure (charts modelled on `𝓡 2`): a
