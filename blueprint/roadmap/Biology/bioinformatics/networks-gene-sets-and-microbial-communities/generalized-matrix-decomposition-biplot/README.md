@@ -26,3 +26,4 @@ Microbial community data are usually compared through non-Euclidean dissimilarit
 - [Exists gmd of le rank](exists-gmd-of-le-rank.md)
 - [Weighted duality](weighted-duality.md)
 - [Duality](duality.md)
+- [Uniqueness of GMD factors](exists-signed-permutation.md)
