@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.BasicLogCurves
+public import MathlibExt.AlgebraicGeometry.GeometricGhostMap
 public import Mathlib.Basic.Complex.Basic
 
 /-!
@@ -37,11 +38,6 @@ open MathlibExt.AlgebraicGeometry.EtaleLogDiagrams
 open MathlibExt.AlgebraicGeometry.GeometricLogGhosts
 open MathlibExt.AlgebraicGeometry.BasicLogCurves
 open MathlibExt.AlgebraicGeometry.MarkedCurveStabilization
-
-/-- The actual stalk map is fixed on every etale log-section generator. -/
-def_wanted geometricGhostMap [InverseImageTheory.{0}] (X Y : LogScheme.{0})
-    (f : MathlibExt.AlgebraicGeometry.EtaleLogSchemes.Hom X Y) (Ω : Type) [Field Ω] [IsSepClosed Ω]
-    (x : Spec (.of Ω) ⟶ X.scheme) : GhostMap f x
 
 /-- The basic log curve of a marked nodal family: for a Noetherian scheme $T$ of finite type over
 $\mathbb{C}$ (locally of finite type and quasi-compact) and a marked family $F$ over $T$ (proper,
