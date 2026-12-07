@@ -8,3 +8,4 @@
 - [QIP = PSPACE via Matrix Multiplicative Weights](quantum-interactive-proofs-in-polynomial-space/README.md)
 - [Structure of Statistical Zero Knowledge](statistical-zero-knowledge-structure/README.md)
 - [Two-player quantum parallel repetition](two-player-quantum-parallel-repetition/README.md)
+- [Multi-Prover Interactive Proofs (MIP = NEXP) and PCP Bridges](multiprover-interactive-proofs-mip-equals-nexp/README.md)

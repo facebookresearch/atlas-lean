@@ -1,6 +1,6 @@
 # Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions
 
-Let $f = \sum_{n \ge 1} a_n(f) q^n$, $q = e^{2\pi i \tau}$, be a normalized newform of weight $2$ and level $N$:
+Let $f = \sum_{n \ge 1} a_n(f) q^n$, $q = e^{2\pi i \tau}$, be a [normalized newform](oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$:
 a newform of weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the Hecke operators $T_p$ for
 $p \nmid N$, with $a_1(f) = 1$. Let $L(f, s) = \sum_{n \ge 1} a_n(f) n^{-s}$, continued to $\mathbb{C}$ through the
 entire function $\Lambda(f, s) = N^{s/2} (2\pi)^{-s} \Gamma(s) L(f, s)$, and let $\varepsilon(f) \in \{\pm 1\}$ be the sign
@@ -47,43 +47,27 @@ the sign condition holds, $f_1 \otimes \chi = f_0 \otimes \chi_5$, and its coeff
 $a_{139}(f_0) \chi_5(139) = -4$ (the curve $E_0$ has $144$ points over $\mathbb{F}_{139}$), while the coefficient of
 $\zeta(2s - 1)^2$ at $139$ is $0$.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the properties of weight-two newforms recalled in Oesterlé's §2, from which he deduces the statement
-  (Proposition 2 of §4.1: "Cela se déduit aussitôt des propriétés des formes modulaires rappelées au
-  numéro 2"): the Euler product (2.1.1) of $L(f, s)$, the bound $|a_p(f)| \le 2\sqrt p$ and the values of
-  $a_p(f)$ for $p \mid N$; the continuation of $\Lambda(f, s)$ to an entire function of rapid decay in vertical
-  strips with its functional equation, and $\varepsilon(f) = -\prod_{p \mid N} (-a_p(f))$ for squarefree $N$
-  (§2.1, after Birch and Swinnerton-Dyer); for elliptic curves, the bound on $a_p$ is the
-  [Hasse bound](../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md);
-- the [twist $f \otimes \chi$ and its sign](quadratic-twist-of-newform.md) (§2.2, after Vignéras);
-- the symmetric square
-  $L(\mathrm{Sym}^2 f, s) = \prod_{p \nmid N} (1 - p^{1 - s})^{-1} L(f, \tfrac s2) L(f \otimes \lambda, \tfrac s2)$ with
-  (2.3.2), the holomorphy of $\Lambda(\mathrm{Sym}^2 f, s)$ (Shimura; Gelbart–Jacquet), Ogg's formula (2.3.3) for
-  $\Lambda(\mathrm{Sym}^2 f, 2)$ as a Petersson norm, and the functional equation (2.3.4), which give (C4)
-  and the simple zero of $\Psi$ at $s = 1$. Oesterlé states (2.3.4), $\Lambda(\mathrm{Sym}^2 f, 3 - s) = \Lambda(\mathrm{Sym}^2 f, s)$,
-  for squarefree $N$ (Ogg, Invent. Math. 7 (1969), Theorem 6, as Oesterlé cites it; Gelbart–Jacquet
-  for the extension to levels with square factors); for a level with square factors, such as
-  $N = 37 \cdot 139^2$, it holds only after the Euler factors at the primes dividing $N$ are suitably
-  modified (his §2.3), and the expansion must state that version;
-- the verification of (C1)–(C3) from these, the sign of the functional equation of
-  $d^s \gamma(s) \Psi(s) G(s) = \Lambda(f, s) \Lambda(f \otimes \chi, s)$ being $\varepsilon(f) \varepsilon(f \otimes \chi) = +1$;
-- the Euler factor $G_p$ at a prime $p \mid d$ prime to $N$ and the bound on $|G_p(1)|/(1 + p^{-1})$ stated
-  above, from (2.1.1) and the definitions of $f \otimes \chi$ and $L(f \otimes \lambda, s)$ (§§2.2–2.3); the
-  exposé prints only $1 + a_p(f) + p$ and $1 + p - \lfloor 2\sqrt p \rfloor$ (§4.1).
-- the case of discriminants not prime to $N$ (§4.2), with a sourced choice of $\Psi$ at the primes $p$
-  with $p^2 \mid \gcd(N, d^2)$ that satisfies (C1), or a criterion that allows exceptional Euler factors
-  there; the printed choice fails (C1), as the example above shows.
-
 ## Depends on
 
+- [Is Gamma0 Newform](oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 - [Hecke operator](hecke-operators/hecke-operator.md), for the eigenform condition
 - [Kronecker symbol](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi$
 - [Prime number](../../primes-primality/prime-number.md), for $\lambda$ and the Euler factors
 - [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md), for $f \otimes \chi$, its level and $\varepsilon(f \otimes \chi)$
 - [Oesterlé's form of Goldfeld's class number criterion](../../quadratic-forms-sums-of-squares/binary-quaternary-forms/goldfeld-oesterle-class-number-criterion.md), for the conditions (C1)–(C4)
+
+## Proof depends on
+
+- [Euler product, Hecke eigenvalues and Fricke sign of a weight-two newform](newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md), for the properties of §2.1: the Euler product (2.1.1), the bound $|a_p(f)| \le 2\sqrt p$, the values of $a_p(f)$ for $p \mid N$, and the Fricke sign for squarefree $N$
+- [Rapid decay of `Λ(f, ·)` in vertical strips](the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md), for the rapid decay of $\Lambda(f, s)$ in vertical strips
+- [Functional equation of the $L$-function of a newform](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$, whose sign $-\varepsilon$ there is $\varepsilon(f)$ here
+- [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md), for $f \otimes \chi$ and its sign (§2.2)
+- [Coefficientwise bound for $L(f, s) L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/psi-coefficient-bound.md), for (C1) for $\Psi$
+- [Coefficientwise bound for $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/g-coefficient-bound.md), for (C1) for $G$
+- [Euler factors of $L(f \otimes \chi, s) / L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/g-euler-factors.md), for (C2) and the factor $G_p$ at $p \mid d$
+- [Completed product for Goldfeld's condition (C3) from a weight-two newform](newform-goldfeld-oesterle-conditions-proof/completed-product-condition-c3.md), for (C3)
+- [Goldfeld's condition (C4) for $L(f, s) L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/condition-c4-for-newform.md), for (C4)
+- [Bound for the Euler factor `G_p(1)` in Oesterlé's construction](../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-euler-factor-norm-div-ge.md), with $a = a_p(f)$, for the bounds on $|G_p(1)|/(1 + p^{-1})$
 
 ## Sources
 
