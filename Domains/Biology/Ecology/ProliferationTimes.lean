@@ -21,17 +21,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Times of Bernoulli proliferation at the critical parameter for a large fitness
 
-The critical parameter of Bernoulli proliferation tends to `1` as the mutant fitness grows, and the
-ratios of the mean absorption and fixation times of the Moran process and of Bernoulli
-proliferation at the critical parameter have explicit limits on complete graphs, cycles and stars.
+Let `p_c(r)` be, for every large mutant fitness `r`, any parameter in `(0, 1]` at which the mean
+fixation probability of Bernoulli proliferation equals that of the Moran process. Then `p_c(r)`
+tends to `1` as `r → ∞`, and the ratios of the mean absorption and fixation times of the Moran
+process and of Bernoulli proliferation with parameter `p_c(r)` have explicit limits on complete
+graphs, cycles and stars.
 
 ## Main results
 
-* `tendsto_critical_atTop`: on a connected graph with at least two vertices, the critical parameter
-  `p_c(r)` tends to `1` as `r → ∞`.
-* `tendsto_ratio_complete`, `tendsto_ratio_cycle`, `tendsto_ratio_star`: the limits as `r → ∞` of
-  the ratios of the mean absorption times and of the mean fixation times of the Moran process and of
-  Bernoulli proliferation with parameter `p_c(r)`, on complete graphs, cycles and stars.
+* `tendsto_critical_atTop`: on a connected graph with at least two vertices, every such `p_c(r)`
+  tends to `1` as `r → ∞`.
+* `tendsto_ratio_complete`, `tendsto_ratio_cycle`, `tendsto_ratio_star`: for every such `p_c(r)`,
+  the limits as `r → ∞` of the ratios of the mean absorption times and of the mean fixation times
+  of the Moran process and of Bernoulli proliferation with parameter `p_c(r)`, on complete graphs
+  with `N ≥ 2` vertices, and on cycles and stars with `N ≥ 3` vertices.
 
 ## Implementation notes
 
@@ -301,7 +304,8 @@ private theorem eventually_meanFixationProb_bernoulli_lt (hG : G.Connected)
     push Not at hc
     have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr hc
     omega
-  have hdeg0 := degree_ne_zero_of_connected hG huw
+  have : Nontrivial V := nontrivial_of_ne u w huw
+  have hdeg0 : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
   set c : ℝ := (Fintype.card V : ℝ) with hc
   have hc0 : 0 < c := by rw [hc]; exact_mod_cast Fintype.card_pos
   have hdeg : ∀ x y, G.Adj x y → (G.degree y : ℝ) ≤ c * G.degree x := fun x y _ => by
@@ -386,10 +390,12 @@ graph with at least two vertices, and let `p_c(r)` be, for every large `r`, a pa
 placed at a uniformly random vertex under the birth-death Moran process with mutant fitness `r`
 (`BirthDeathMoran.fixationProb`). Then `p_c(r) → 1` as `r → ∞`.
 
-Source: derived here; F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and
-fixation times for evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131,
-arXiv:2601.09737v1 (the version read), Section 3, use the critical value `p_c` as `r → ∞` in
-Propositions 3.1–3.5. -/
+Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 3: the proof of Proposition 3.3 uses that `p_c → 1`
+as `r → ∞` on the cycle, and Section 3.1 gives `p_c = r^{N−2} / (r^{N−2} + ⋯ + r + 1)` on the
+complete graph `K_N`; the statement for every connected graph with at least two vertices is derived
+here. -/
 theorem tendsto_critical_atTop (hG : G.Connected) (hV : 2 ≤ Fintype.card V) {pc : ℝ → ℝ}
     (hpc : ∀ᶠ r in atTop, pc r ∈ Set.Ioc (0 : ℝ) 1 ∧
       meanFixationProb (bernoulliMatrix G r (pc r)) =
@@ -455,7 +461,8 @@ private theorem tendsto_ratio_atTop (hG : G.Connected) (hV : 2 ≤ Fintype.card 
     push Not at hc
     have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr hc
     omega
-  have hdeg0 := degree_ne_zero_of_connected hG huw
+  have : Nontrivial V := nontrivial_of_ne u w huw
+  have hdeg0 : ∀ v, G.degree v ≠ 0 := fun v => (hG.preconnected.degree_pos_of_nontrivial v).ne'
   have hM : ∀ r, Domains.Biology.Ecology.BirthDeathMoran.transitionMatrix G (fun _ => r)
       (fun _ => 1) = transitionMatrix G (moranKernel G) r := fun r =>
     (transitionMatrix_moranKernel hdeg0 r).symm
@@ -742,8 +749,9 @@ parameter `p_c(r)`, and the ratio of their mean fixation times (`meanFixationTim
 `(N - 1) H_{N - 1}`, where `H_n = ∑_{j = 1}^{n} 1 / j` (`harmonic`).
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 3, Propositions 3.1 (absorption times) and 3.2 (fixation times). -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 3, Propositions 3.1 (absorption times) and 3.2
+(fixation times). -/
 theorem tendsto_ratio_complete (hV : 2 ≤ Fintype.card V) {pc : ℝ → ℝ}
     (hpc : ∀ᶠ r in atTop, pc r ∈ Set.Ioc (0 : ℝ) 1 ∧
       meanFixationProb (bernoulliMatrix (⊤ : SimpleGraph V) r (pc r)) =
@@ -1211,9 +1219,9 @@ with parameter `p_c(r)`, and the ratio of their mean fixation times (`meanFixati
 to `2 N (N - 1) / ((N + 1) (N - 2))`.
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 3, Propositions 3.3 (absorption times) and 3.4 (fixation times; its display
-writes `ρ` for the fixation time ratio). -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 3, Propositions 3.3 (absorption times) and 3.4
+(fixation times; its display writes `ρ` for the fixation time ratio). -/
 theorem tendsto_ratio_cycle {N : ℕ} (hN : 3 ≤ N) {pc : ℝ → ℝ}
     (hpc : ∀ᶠ r in atTop, pc r ∈ Set.Ioc (0 : ℝ) 1 ∧
       meanFixationProb (bernoulliMatrix (SimpleGraph.cycleGraph N) r (pc r)) =
@@ -1635,9 +1643,9 @@ to `N / (3 N - 2) · (N - 1) ∑_{i = 1}^{N - 1} H_i`, where `H_i = ∑_{j = 1}^
 (`harmonic`).
 
 Source: F. Alcalde Cuesta, G. Guerberoff and Á. Lozano Rojo, "Absorption and fixation times for
-evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, arXiv:2601.09737v1 (the
-version read), Section 3, Proposition 3.5 (absorption times) and the display after its proof
-(fixation times). -/
+evolutionary processes on graphs", R. Soc. Open Sci. 13 (2026) 260131, numbering of
+arXiv:2601.09737v1 (the version read), Section 3, Proposition 3.5 (absorption times) and the display
+after its proof (fixation times). -/
 theorem tendsto_ratio_star (hV : 3 ≤ Fintype.card V) {pc : ℝ → ℝ}
     (hpc : ∀ᶠ r in atTop, pc r ∈ Set.Ioc (0 : ℝ) 1 ∧
       meanFixationProb (bernoulliMatrix (SimpleGraph.starGraph c) r (pc r)) =
