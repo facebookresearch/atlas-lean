@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/FourCycleProjectivePlaneExtremal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8b5ccb8267d63c2e6c695d90cc1758b381c8e1b06aaf68d0481da8bf3a1f8282", "rationale": "Move the projective-plane extremal theorem from WantedExt/Combinatorics/SimpleGraph/FourCycleExtremalValuesWanted.lean when proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SimpleGraph/FourCycleExtremalValuesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}
