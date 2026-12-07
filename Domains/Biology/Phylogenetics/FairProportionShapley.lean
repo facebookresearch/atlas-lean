@@ -60,12 +60,13 @@ equally between its parts, and `τ₂` (`splitProportionalShare`) gives the part
 * `fairProportion_eq_shapleyFormula`: `FP(ω) = SV(∑_{C ∈ 𝒞} ω(C) g_C) = SV(PD_ω)`.
 * `mem_splitClusters_iff`, `empty_notMem_splitClusters`: for a split system, `𝒞(𝒮)` consists of
   the parts of the splits and does not contain `∅`.
-* `transportedFairProportion_splitEqualShare`: `Ψ_{τ₁}(FP)` is complete,
+* `transportedFairProportion_splitEqualShare`: for a split system, `Ψ_{τ₁}(FP)` is complete,
   `∑_{x ∈ X} Ψ_{τ₁}(FP)(λ)(x) = ∑_{S ∈ 𝒮} λ(S)`, with
   `Ψ_{τ₁}(FP)(λ)(x) = ∑_{A ∈ 𝒞(𝒮), x ∈ A} λ(A|(X \ A)) / (2 |A|)`.
-* `splitPDGame_eq`: `PD_λ = ∑_{C ∈ 𝒞(𝒮)} λ(C|(X \ C)) g_C - (∑_{S ∈ 𝒮} λ(S)) g_X`.
-* `transportedFairProportion_splitProportionalShare`: `FP(τ₂(λ)) = SV(PD_λ)`, with
-  `SV(PD_λ)(x) = ∑_{A ∈ 𝒞(𝒮), x ∈ A} (|X \ A| / (|X| |A|)) λ(A|(X \ A))`.
+* `splitPDGame_eq`: for a split system,
+  `PD_λ = ∑_{C ∈ 𝒞(𝒮)} λ(C|(X \ C)) g_C - (∑_{S ∈ 𝒮} λ(S)) g_X`.
+* `transportedFairProportion_splitProportionalShare`: for a split system, `FP(τ₂(λ)) = SV(PD_λ)`,
+  with `SV(PD_λ)(x) = ∑_{A ∈ 𝒞(𝒮), x ∈ A} (|X \ A| / (|X| |A|)) λ(A|(X \ A))`.
 * `transportedFairProportion_fin_three`: for `X = {a, b, c}` and the split `{a}|{b, c}` of weight
   `1`, the two transported indices are `(1/2, 1/4, 1/4)` and `(2/3, 1/6, 1/6)`.
 
@@ -73,9 +74,9 @@ equally between its parts, and `τ₂` (`splitProportionalShare`) gives the part
 
 * **Weightings** are functions on all subsets of `X` (`Finset X → ℝ`), and split weightings are
   functions on all unordered pairs of subsets (`Sym2 (Finset X) → ℝ`); only their values on `𝒞` and
-  on `𝒮` enter. The reference views the weightings of `𝒞` in the same way, as the functions on
-  `𝒫(X)` vanishing outside `𝒞`, and defines the weightings of `𝒮` as the functions on all splits
-  vanishing outside `𝒮`.
+  on `𝒮` enter. The reference's weightings of `𝒞` are the functions on `𝒫(X)` vanishing outside
+  `𝒞`, and its weightings of `𝒮` the functions on all splits vanishing outside `𝒮`. Here the values
+  outside `𝒞` and `𝒮` are unrestricted and play no role, so the results are equivalent.
 * **Games** are the normalized games `CoopGame X`, with worth `0` at the empty coalition. The games
   `PD_ω`, `g_C` and `PD_λ` are normalized, so `𝕻𝔻(𝒞)` is a subspace of `CoopGame X`, itself a
   subspace of the games `𝒫(X) → ℝ` of the reference. The Shapley value is Shapley's formula
@@ -140,6 +141,9 @@ theorem fairProportion_apply (𝒞 : Finset (Finset X)) (ω : Finset X → ℝ) 
 every weighting `ω`, the fair proportion index (`fairProportion`) satisfies
 `∑_{x ∈ X} FP(ω)(x) = ∑_{C ∈ 𝒞} ω(C)`.
 
+Source's version: for a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite
+set `X`, the fair proportion index is a complete linear index on the weightings of `𝒞`.
+
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, Lemma 2.1. -/
 theorem sum_fairProportion [Fintype X] {𝒞 : Finset (Finset X)} (h𝒞 : ∅ ∉ 𝒞) (ω : Finset X → ℝ) :
@@ -189,6 +193,9 @@ family `𝒞` of subsets of `X` and a weighting `ω`, the game `PD_ω` (`pdGame`
 `∑_{C ∈ 𝒞} ω(C) g_C`, where `g_C` is the game of the coalitions meeting `C`
 (`intersectionGame`).
 
+Source's version: for a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite
+set `X`, `PD_ω = ∑_{C ∈ 𝒞} ω(C) g_C` for every weighting `ω` of `𝒞`.
+
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, proof of Lemma 4.1. -/
 theorem pdGame_eq_sum_smul_intersectionGame (𝒞 : Finset (Finset X)) (ω : Finset X → ℝ) :
@@ -235,6 +242,9 @@ private theorem pdGames_eq_span (𝒞 : Finset (Finset X)) :
 nonempty subsets of `X`, the space `𝕻𝔻(𝒞)` of phylogenetic diversity games (`pdGames`) has
 dimension `|𝒞|`.
 
+Source's version: for a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite
+set `X`, `𝕻𝔻(𝒞)` is a linear subspace of the games on the subsets of `X` of dimension `|𝒞|`.
+
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, Lemma 4.1. -/
 theorem finrank_pdGames [Finite X] {𝒞 : Finset (Finset X)} (h𝒞 : ∅ ∉ 𝒞) :
@@ -247,11 +257,11 @@ theorem finrank_pdGames [Finite X] {𝒞 : Finset (Finset X)} (h𝒞 : ∅ ∉ �
 
 /-! ### The Shapley value on the phylogenetic diversity games -/
 
-/-- **The Shapley value is the unique additive, Pareto efficient and group proportional index on
-`𝕻𝔻(𝒞)`.** For a family `𝒞` of subsets of `X` and a map `Φ` from the space `𝕻𝔻(𝒞)` of
-phylogenetic diversity games (`pdGames`) to `ℝ^X`, `Φ` is additive (`IsAdditiveValue`), Pareto
-efficient (`IsParetoEfficient`) and group proportional (`IsGroupProportional`) exactly when it is
-Shapley's formula (`shapleyFormula`) on `𝕻𝔻(𝒞)`.
+/-- **Characterization of the Shapley value on `𝕻𝔻(𝒞)`.** The Shapley value is the unique additive,
+Pareto efficient and group proportional index on `𝕻𝔻(𝒞)`: for a family `𝒞` of subsets of `X` and a
+map `Φ` from the space `𝕻𝔻(𝒞)` of phylogenetic diversity games (`pdGames`) to `ℝ^X`, `Φ` is additive
+(`IsAdditiveValue`), Pareto efficient (`IsParetoEfficient`) and group proportional
+(`IsGroupProportional`) exactly when it is Shapley's formula (`shapleyFormula`) on `𝕻𝔻(𝒞)`.
 
 Source's version: for a cluster system `𝒞`, a nonempty set of nonempty subsets of a nonempty finite
 set `X`, the Shapley value is the unique index on `𝕻𝔻(𝒞)` that is additive and satisfies Pareto
@@ -381,13 +391,6 @@ theorem mem_splitClusters_iff {𝒮 : Finset (Sym2 (Finset X))} (h𝒮 : IsSplit
     · exact hS
     · rwa [compl_compl, Sym2.eq_swap]
 
--- The parts of a split are distinct.
-private theorem ne_compl_self {A : Finset X} (hA : A.Nonempty) : A ≠ Aᶜ := by
-  obtain ⟨a, ha⟩ := hA
-  intro h
-  have ha' : a ∈ Aᶜ := h ▸ ha
-  exact (Finset.mem_compl.1 ha') ha
-
 /-- **The induced cluster system of a split system has no empty cluster.** For a split system
 `𝒮` (`IsSplitSystem`), the empty set does not lie in the induced cluster system `𝒞(𝒮)`
 (`splitClusters`).
@@ -433,8 +436,11 @@ private theorem sum_splitClusters_ite_mem {𝒮 : Finset (Sym2 (Finset X))}
   rw [sum_splitClusters]
   refine Finset.sum_congr rfl fun S hS => ?_
   obtain ⟨A, hA, -, hSA⟩ := h𝒮 S hS
-  rw [filter_splitClusters_eq hS hSA, Finset.sum_pair (ne_compl_self hA), compl_compl,
-    Sym2.eq_swap (a := Aᶜ), ← hSA]
+  have hne : A ≠ Aᶜ := by
+    have : Nonempty X := ⟨hA.choose⟩
+    exact ne_compl_self
+  rw [filter_splitClusters_eq hS hSA, Finset.sum_pair hne, compl_compl, Sym2.eq_swap (a := Aᶜ),
+    ← hSA]
   by_cases hx : x ∈ A
   · simp [hx]
   · simp [hx, Finset.mem_compl.2 hx]
@@ -489,7 +495,8 @@ noncomputable def splitEqualShare : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finse
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_div_assoc]
 
 /-- **The proportional map `τ₂`.** For a weighting `λ` of the unordered pairs of subsets of `X`, the
-weighting `τ₂(λ)` of the subsets of `X` with `τ₂(λ)(C) = (|X \ C| / |X|) λ(C|(X \ C))`.
+weighting `τ₂(λ)` of the subsets of `X` with `τ₂(λ)(C) = (|X \ C| / |X|) λ(C|(X \ C))`, with the
+quotient read as `0` when `X` is empty.
 
 Source: introduced here, for the map `τ` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
 Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
@@ -510,10 +517,10 @@ and a linear map `τ` from the weightings of these pairs to the weightings of th
 index `Ψ_τ(FP)(λ) = FP(τ(λ))`, where `FP` is the fair proportion index (`fairProportion`) on the
 induced cluster system `𝒞(𝒮)` (`splitClusters`).
 
-Source: introduced here, for the index `τ(Φ)` of V. Moulton, A. Spillner and K. Wicke, "Phylogenetic
-Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical Biology 86
-(2024), 103, Section 6, before Theorem 6.1, which is stated there for a split system `𝒮`, a map `τ`
-from `𝕃(𝒮)` to `𝕃(𝒞(𝒮))` and an index `Φ` on `𝕃(𝒞(𝒮))`. -/
+Source: introduced here, for the index `Ψ_τ(Φ)` of V. Moulton, A. Spillner and K. Wicke,
+"Phylogenetic Diversity Indices from an Affine and Projective Viewpoint", Bulletin of Mathematical
+Biology 86 (2024), 103, Section 6, before Theorem 6.1, which is stated there for a split system `𝒮`,
+a map `τ` from `𝕃(𝒮)` to `𝕃(𝒞(𝒮))` and an index `Φ` on `𝕃(𝒞(𝒮))`. -/
 noncomputable def transportedFairProportion (𝒮 : Finset (Sym2 (Finset X)))
     (τ : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (Finset X → ℝ)) : (Sym2 (Finset X) → ℝ) →ₗ[ℝ] (X → ℝ) :=
   (fairProportion (splitClusters 𝒮)).comp τ
@@ -524,6 +531,10 @@ equal-share map `τ₁` (`transportedFairProportion`, `splitEqualShare`) satisfi
 `∑_{x ∈ X} Ψ_{τ₁}(FP)(λ)(x) = ∑_{S ∈ 𝒮} λ(S)` and
 `Ψ_{τ₁}(FP)(λ)(x) = ∑_{A ∈ 𝒞(𝒮), x ∈ A} λ(A|(X \ A)) / (2 |A|)` for every `x ∈ X`, where `𝒞(𝒮)`
 is the induced cluster system (`splitClusters`).
+
+Source's version: for a split system `𝒮`, a nonempty set of splits of a nonempty finite set `X`, and
+the fair proportion index `Φ` on the weightings of `𝒞(𝒮)`, `Ψ_{τ₁}(Φ)` is a complete linear index
+on the weightings of `𝒮` with `Ψ_{τ₁}(Φ)(λ)(x) = ∑_{A|B ∈ 𝒮, x ∈ A} λ(A|B) / (2 |A|)`.
 
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
 Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, Theorem 6.1 and Corollary
@@ -543,7 +554,7 @@ theorem transportedFairProportion_splitEqualShare {𝒮 : Finset (Sym2 (Finset X
       change lam s(C, Cᶜ) / 2 = lam S / 2
       rw [(Finset.mem_filter.1 hC).2]
     rw [Finset.sum_congr rfl hfib, Finset.sum_const, filter_splitClusters_eq hS hSA,
-      Finset.card_pair (ne_compl_self hA), nsmul_eq_mul]
+      Finset.card_pair (by have : Nonempty X := ⟨hA.choose⟩; exact ne_compl_self), nsmul_eq_mul]
     push_cast
     ring
   · change fairProportion (splitClusters 𝒮) (splitEqualShare lam) x = _
@@ -598,23 +609,28 @@ theorem splitPDGame_eq {𝒮 : Finset (Sym2 (Finset X))} (h𝒮 : IsSplitSystem 
         lam S * (intersectionGame C).charFun M := fun C hC => by
     rw [(Finset.mem_filter.1 hC).2]
   rw [Finset.sum_congr rfl hfib, filter_splitClusters_eq hS hSA,
-    Finset.sum_pair (ne_compl_self hA)]
+    Finset.sum_pair (by have : Nonempty X := ⟨hA.choose⟩; exact ne_compl_self)]
   have h := ite_forall_mem_split A M
   rw [← hSA] at h
   rw [show (if ∀ C ∈ S, (↑C ∩ M).Nonempty then lam S else 0) =
       lam S * (if ∀ C ∈ S, (↑C ∩ M).Nonempty then (1 : ℝ) else 0) by split_ifs <;> ring, h]
   ring
 
-/-- **The fair proportion index transported by `τ₂` is the Shapley value of the split-based
-game.** For a split system `𝒮` (`IsSplitSystem`) and every weighting `λ`, the fair proportion
-index transported by the proportional map `τ₂` (`transportedFairProportion`,
-`splitProportionalShare`) is Shapley's formula (`shapleyFormula`) at the split-based phylogenetic
-diversity game `PD_λ` (`splitPDGame`), and
+/-- **The index transported by `τ₂` is the Shapley value of the split-based game.** For a split
+system `𝒮` (`IsSplitSystem`) and every weighting `λ`, the fair proportion index transported by the
+proportional map `τ₂` (`transportedFairProportion`, `splitProportionalShare`) is Shapley's formula
+(`shapleyFormula`) at the split-based phylogenetic diversity game `PD_λ` (`splitPDGame`), and
 `SV(PD_λ)(x) = ∑_{A ∈ 𝒞(𝒮), x ∈ A} (|X \ A| / (|X| |A|)) λ(A|(X \ A))` for every `x ∈ X`, where
 `𝒞(𝒮)` is the induced cluster system (`splitClusters`).
 
+Source's version: for a split system `𝒮`, a nonempty set of splits of a nonempty finite set `X`,
+`Φ(τ(λ)) = Ψ'(PD_λ)` for the fair proportion index `Φ` on the weightings of `𝒞(𝒮)` and the Shapley
+value `Ψ'` on `𝕻𝔻(𝒮)` (Theorem 5.1), and
+`SV(PD_λ)(x) = ∑_{A|B ∈ 𝒮, x ∈ A} (|B| / (|X| |A|)) λ(A|B)` (Eq. (14)).
+
 Source: V. Moulton, A. Spillner and K. Wicke, "Phylogenetic Diversity Indices from an Affine and
-Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, Section 5, Eq. (14), and
+Projective Viewpoint", Bulletin of Mathematical Biology 86 (2024), 103, Section 5, Eq. (14), which
+they credit to Haake et al. (2008) for trees and to Volkmann et al. (2014) for split systems, and
 Theorem 5.1, Eq. (16). -/
 theorem transportedFairProportion_splitProportionalShare {𝒮 : Finset (Sym2 (Finset X))}
     (h𝒮 : IsSplitSystem 𝒮) (lam : Sym2 (Finset X) → ℝ) :
