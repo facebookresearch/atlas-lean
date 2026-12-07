@@ -137,4 +137,126 @@ example : (((flip.toCokleisliBaseChange.functor ⋙ swap.toCokleisliBaseChange.f
 example := cokleisliToCofreeCoalgebraIso_inv_id env
 example := cokleisliToCofreeCoalgebraIso_inv_comp flip swap
 
+/-! The payload flag is moved and flipped by a carrier 2-cell, independently of the
+strong comparisons, which flip an environment label. -/
+
+private def flagFirst : Type ⥤ Type where
+  obj A := Bool × A
+  map f := ↾fun p ↦ (p.1, f p.2)
+
+private def flagLast : Type ⥤ Type where
+  obj A := A × Bool
+  map f := ↾fun p ↦ (f p.1, p.2)
+
+private def flagFirstIso : env.toFunctor ⋙ flagFirst ≅ flagFirst ⋙ env.toFunctor :=
+  NatIso.ofComponents
+    (fun A ↦
+      { hom := ↾fun p : Bool × (Bits × A) ↦ (flipFirst p.2.1, (p.1, p.2.2))
+        inv := ↾fun p : Bits × (Bool × A) ↦ (p.2.1, (flipFirst.symm p.1, p.2.2))
+        hom_inv_id := by
+          ext p
+          obtain ⟨flag, labels, value⟩ := p
+          exact congrArg (fun b ↦ (flag, (b, value))) (flipFirst.symm_apply_apply labels)
+        inv_hom_id := by
+          ext p
+          obtain ⟨labels, flag, value⟩ := p
+          exact congrArg (fun b ↦ (b, (flag, value))) (flipFirst.apply_symm_apply labels) })
+    (by intro A B f; ext p; rfl)
+
+private def flagLastIso : env.toFunctor ⋙ flagLast ≅ flagLast ⋙ env.toFunctor :=
+  NatIso.ofComponents
+    (fun A ↦
+      { hom := ↾fun p : (Bits × A) × Bool ↦ (flipFirst p.1.1, (p.1.2, p.2))
+        inv := ↾fun p : Bits × (A × Bool) ↦ ((flipFirst.symm p.1, p.2.1), p.2.2)
+        hom_inv_id := by
+          ext p
+          obtain ⟨⟨labels, value⟩, flag⟩ := p
+          exact congrArg (fun b ↦ ((b, value), flag)) (flipFirst.symm_apply_apply labels)
+        inv_hom_id := by
+          ext p
+          obtain ⟨labels, value, flag⟩ := p
+          exact congrArg (fun b ↦ (b, (value, flag))) (flipFirst.apply_symm_apply labels) })
+    (by intro A B f; ext p; rfl)
+
+private def firstChange : StrongCoEMBaseChange env env flagFirst where
+  toCoEMBaseChange :=
+    { comparison := flagFirstIso.hom
+      counit_app A := by ext p; rfl
+      comultiplication_app A := by ext p; rfl }
+  comparison_isIso := inferInstanceAs (IsIso flagFirstIso.hom)
+
+private def lastChange : StrongCoEMBaseChange env env flagLast where
+  toCoEMBaseChange :=
+    { comparison := flagLastIso.hom
+      counit_app A := by ext p; rfl
+      comultiplication_app A := by ext p; rfl }
+  comparison_isIso := inferInstanceAs (IsIso flagLastIso.hom)
+
+private def toggleFlag : flagFirst ⟶ flagLast where
+  app A := ↾fun p ↦ (p.2, !p.1)
+  naturality _ _ f := by ext p; rfl
+
+private def flagCell : CoEMBaseChange.TwoCell firstChange.toCoEMBaseChange
+    lastChange.toCoEMBaseChange where
+  carrier := toggleFlag
+  compatibility_app A := by ext p; rfl
+
+private abbrev flagProbe : Bits × (Bool × ℕ) := ((true, false), (false, 3))
+private abbrev toggleValue : Bits × (ℕ × Bool) := ((true, false), (3, true))
+private abbrev inverseValue : Bool × (Bits × ℕ) := (false, ((false, false), 3))
+private abbrev flagResult : (Bits × ℕ) × Bool := (((false, false), 3), true)
+
+private noncomputable abbrev transportedCell :=
+  Functor.whiskerRight (toCokleisliTwoCell flagCell).natTrans (cokleisliToCofreeCoalgebra env)
+private abbrev liftedCell := (cokleisliToCofreeCoalgebra env).whiskerLeft flagCell.lift
+
+private theorem transported_cell_read : (transportedCell.app X).f flagProbe = toggleValue := rfl
+
+private theorem original_first_inverse_read :
+    (firstChange.cokleisliToCofreeCoalgebraIso.inv.app X).f flagProbe = inverseValue := by
+  have h := congrArg (fun f : Bool × (Bits × ℕ) ⟶ Bool × (Bits × ℕ) ↦ f inverseValue)
+    (firstChange.comparisonIso.hom_inv_id_app ℕ)
+  exact h
+
+private theorem original_last_inverse_read :
+    (lastChange.cokleisliToCofreeCoalgebraIso.inv.app X).f toggleValue = flagResult := by
+  have h := congrArg (fun f : (Bits × ℕ) × Bool ⟶ (Bits × ℕ) × Bool ↦ f flagResult)
+    (lastChange.comparisonIso.hom_inv_id_app ℕ)
+  exact h
+
+private theorem lifted_cell_read : (liftedCell.app X).f inverseValue = flagResult := rfl
+
+/-- The cofree map of the transported 2-cell moves and flips the flag, but leaves the
+first environment label unchanged. The following inverse comparison flips that label. -/
+example : ((transportedCell ≫ lastChange.cokleisliToCofreeCoalgebraIso.inv).app X).f
+    flagProbe = flagResult := by
+  let f : Bits × (ℕ × Bool) → (Bits × ℕ) × Bool :=
+    fun p ↦ (lastChange.cokleisliToCofreeCoalgebraIso.inv.app X).f p
+  change f ((transportedCell.app X).f flagProbe) = flagResult
+  exact (congrArg f transported_cell_read).trans original_last_inverse_read
+
+/-- The other path first flips the environment label by the original inverse and then
+moves and flips the flag by the lifted carrier 2-cell. -/
+example : ((firstChange.cokleisliToCofreeCoalgebraIso.inv ≫ liftedCell).app X).f
+    flagProbe = flagResult := by
+  let f : Bool × (Bits × ℕ) → (Bits × ℕ) × Bool := fun p ↦ (liftedCell.app X).f p
+  change f ((firstChange.cokleisliToCofreeCoalgebraIso.inv.app X).f flagProbe) = flagResult
+  exact (congrArg f original_first_inverse_read).trans lifted_cell_read
+
+/-- Omitting the inverse comparison gives a different environment label. -/
+example : ((transportedCell.app X).f flagProbe).1.1 ≠ flagResult.1.1.1 := by
+  have h := congrArg (fun p : Bits × (ℕ × Bool) ↦ p.1.1) transported_cell_read
+  exact fun eq ↦ (by decide : true ≠ false) (h.symm.trans eq)
+
+/-- Omitting the carrier 2-cell leaves the original flag, not the resulting flag. -/
+example : ((firstChange.cokleisliToCofreeCoalgebraIso.inv.app X).f flagProbe).1 ≠
+    flagResult.2 := by
+  have h := congrArg (fun p : Bool × (Bits × ℕ) ↦ p.1) original_first_inverse_read
+  exact fun eq ↦ (by decide : false ≠ true) (h.symm.trans eq)
+
+/-- The abstract inverse naturality law is applied to the same compatible 2-cell. -/
+example : transportedCell ≫ lastChange.cokleisliToCofreeCoalgebraIso.inv =
+    firstChange.cokleisliToCofreeCoalgebraIso.inv ≫ liftedCell :=
+  cokleisliToCofreeCoalgebraIso_inv_naturality flagCell
+
 end CokleisliCofreeCoherenceTests
