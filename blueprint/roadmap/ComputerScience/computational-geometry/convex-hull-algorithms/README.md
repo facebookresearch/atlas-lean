@@ -2,6 +2,9 @@
 
 Algorithms for the planar convex hull problem beyond the monotone chain scan, and the algebraic decision tree lower bounds that make $O(n \log n)$ and $O(n \log h)$ optimal.
 
+- [Planar Turn](planar-turn.md)
+- [Hull Chain Trace](hull-chain-trace.md)
+- [Planar Hull Vertices](planar-hull-vertices.md)
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 - [Jarvis's march](jarvis-s-march.md)
 - [Divide-and-conquer upper hull](divide-and-conquer-upper-hull.md)
@@ -46,3 +49,10 @@ Algorithms for the planar convex hull problem beyond the monotone chain scan, an
 - [Tangent Test Point](tangent-test-point.md)
 - [Tangent Query](tangent-query.md)
 - [Tangent Oracle](tangent-oracle.md)
+- [Real input vector of integer segments](segment-input.md)
+- [Integer segments of an input](segments-of.md)
+- [Tree deciding the all-good problem](decides-all-good.md)
+- [Tree deciding integer element distinctness](decides-integer-distinctness.md)
+- [Reduction from integer element distinctness](exists-decides-integer-distinctness-of-d.md)
+- [The reduction in the proof of Theorem 2](le-height-of-decides-all-good.md)
+- [Integer element distinctness needs `Ω(n log n)` tests](exists-le-height-of-decides-integer-dist.md)
