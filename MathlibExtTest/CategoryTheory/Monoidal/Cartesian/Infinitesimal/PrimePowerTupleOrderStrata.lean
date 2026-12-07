@@ -126,4 +126,65 @@ example : orderInclusion A 2 (show 2 ≤ 3 by decide) ≫ comparison.hom =
   primePowerTupleIdealIso_orderInclusion (fun _ _ ↦ rfl) (fun _ ↦ rfl) Nat.prime_two
     (by decide) 2 (show 2 ≤ 3 by decide)
 
+private abbrev step : 2 ≤ 3 := by decide
+private def lowerTuple : Fin 2 → A := ![4, 12]
+private theorem lowerWords : ∀ w : Fin 3 → Fin 2, (∏ j, lowerTuple (w j)) = 0 := by decide
+
+private def lower : PUnit ⟶ D 2 :=
+  lift A 2 2 (fun i ↦ ↾fun _ ↦ lowerTuple i) (fun w ↦ ConcreteCategory.ext_apply fun t ↦ by
+    rw [productAt]
+    exact lowerWords w)
+
+private abbrev tupleThenIdeal : D 2 ⟶ Q := orderInclusion A 2 step ≫ comparison.hom
+
+private def includeIdeal (i : Fin 2) : F₂ i ⟶ F i :=
+  ↾Submodule.inclusion (primePowerTupleIdeal_le 2 4 step)
+
+private abbrev idealThenInclusion : D 2 ⟶ Q :=
+  comparison₂.hom ≫ Limits.Pi.map includeIdeal
+
+private theorem readTupleThenIdeal (i : Fin 2) :
+    (Pi.π F i (tupleThenIdeal (lower PUnit.unit))).val = lowerTuple i := by
+  let x := orderInclusion A 2 step (lower PUnit.unit)
+  change (Pi.π F i (comparison.hom x)).val = _
+  unfold comparison primePowerTupleIdealIso
+  rw [Types.pi_lift_π_apply]
+  change coord A 3 2 i x = _
+  have h := ConcreteCategory.congr_hom (orderInclusion_coord A 2 step i) (lower PUnit.unit)
+  exact h.trans (ConcreteCategory.congr_hom (lift_coord A 2 2 _ _ i) PUnit.unit)
+
+private theorem readIdealThenInclusion (i : Fin 2) :
+    (Pi.π F i (idealThenInclusion (lower PUnit.unit))).val = lowerTuple i := by
+  let y := comparison₂.hom (lower PUnit.unit)
+  change (Pi.π F i (Limits.Pi.map includeIdeal y)).val = _
+  have h := ConcreteCategory.congr_hom (Limits.Pi.map_π includeIdeal i) y
+  change Pi.π F i (Limits.Pi.map includeIdeal y) = includeIdeal i (Pi.π F₂ i y) at h
+  rw [h]
+  change (Pi.π F₂ i (comparison₂.hom (lower PUnit.unit))).val = _
+  unfold comparison₂ primePowerTupleIdealIso
+  rw [Types.pi_lift_π_apply]
+  exact ConcreteCategory.congr_hom (lift_coord A 2 2 _ _ i) PUnit.unit
+
+-- The lower tuple retains both residues along each actual order-inclusion path.
+example : (Pi.π F 0 (tupleThenIdeal (lower PUnit.unit))).val = 4 ∧
+    (Pi.π F 1 (tupleThenIdeal (lower PUnit.unit))).val = 12 :=
+  ⟨(readTupleThenIdeal 0).trans (by decide), (readTupleThenIdeal 1).trans (by decide)⟩
+
+example : (Pi.π F 0 (idealThenInclusion (lower PUnit.unit))).val = 4 ∧
+    (Pi.π F 1 (idealThenInclusion (lower PUnit.unit))).val = 12 :=
+  ⟨(readIdealThenInclusion 0).trans (by decide), (readIdealThenInclusion 1).trans (by decide)⟩
+
+private def emptySource : PUnit ⟶ higherInfinitesimalsTuple A 2 0 :=
+  lift A 2 0 (fun i ↦ i.elim0) (fun w ↦ (w 0).elim0)
+
+private def emptyTarget : Bool ⟶ higherInfinitesimalsTuple A 3 0 :=
+  lift A 3 0 (fun i ↦ i.elim0) (fun w ↦ (w 0).elim0)
+
+-- Although the ideal thresholds are different, the target point has the empty source preimage.
+example : orderInclusion A 0 step (emptySource PUnit.unit) = emptyTarget true := by
+  let atTrue : PUnit ⟶ Bool := ↾fun _ ↦ true
+  have h : emptySource ≫ orderInclusion A 0 step = atTrue ≫ emptyTarget :=
+    higherInfinitesimalsTuple.hom_ext A 3 0 (fun i ↦ i.elim0)
+  exact ConcreteCategory.congr_hom h PUnit.unit
+
 end PrimePowerTupleOrderStrataTest
