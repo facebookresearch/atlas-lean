@@ -5,4 +5,4 @@ Erdős Problem 1037 asks whether every graph on $n$ vertices in which every degr
 Source: T. F. Bloom, Erdos
 Problem #1037 (last edited 5 Mar 2026), https://www.erdosproblems.com/1037; Erdos Problems forum
 thread 1037 (Cambie, Hunter, KoishiChan construction),
-https://www.erdosproblems.com/forum/thread/1037
+https://www.erdosproblems.com/forum/thread/1037.

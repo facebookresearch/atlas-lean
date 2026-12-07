@@ -1,6 +1,6 @@
 # Upper Bound BTY2026 holds
 
-Record 8a of Optimization Constants in Mathematics lists the bound $C_8 \le 4.896$, with reference C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown, arXiv:2603.21490 (2026; unrefereed).
+A. Yang's PhD thesis (2025, §1.3, p. 11) states as its Theorem 1.1: "One has ζ(σ + it) ≠ 0 if t ≥ 2 and σ > 1 − 1/(4.862 log t)." (A. Yang, Explicit zero-free regions for the Riemann zeta-function, PhD thesis, The University of New South Wales, Canberra, August 2025, https://doi.org/10.26190/unsworks/31825).
 
 Source: Schoenfeld 1976 Cor. 1 as
 quoted in arXiv:2109.02249 (|π(x) − li(x)| < √x log x/(8π), x ≥ 2657, under RH),

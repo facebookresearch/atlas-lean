@@ -9,4 +9,4 @@ Hypothesis (GRH) for Dirichlet L-functions', https://arxiv.org/abs/2404.08380; E
 arXiv:2411.05095, Theorem 2 (n_p < (61/80) log² p under GRH, p large) and §5 recalling Ankeny
 1952, https://arxiv.org/abs/2411.05095; K. McGown, E. Treviño, 'The least quadratic non-residue'
 (survey): Ankeny under GRH, Bach n_p ≤ 2 log² p,
-https://campus.lakeforest.edu/trevino/SurveyLeastNonResidue.pdf
+https://campus.lakeforest.edu/trevino/SurveyLeastNonResidue.pdf.

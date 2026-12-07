@@ -1,6 +1,6 @@
 # Conjecture holds
 
-The statement that for every Eulerian graph $G$ of minimum degree at least $4$ and every Eulerian tour $W$ of $G$ there is a decomposition of $G$ into cycles none of which contains two consecutive edges of $W$ (Sabidussi's compatibility conjecture) is stated as open in the Open Problem Garden entry "Decomposing an eulerian graph into cycles with no two consecutives edges on a prescribed eulerian tour".
+The statement that for every Eulerian graph $G$ of minimum degree at least $4$ and every Eulerian tour $W$ of $G$ there is a decomposition of $G$ into cycles none of which contains two consecutive edges of $W$ (Sabidussi's compatibility conjecture) is listed as a conjecture of G. Sabidussi in the Open Problem Garden (entry "Decomposing an eulerian graph into cycles with no two consecutives edges on a prescribed eulerian tour", read 7 December 2026).
 
 Source: N. Ulyanov, Graph Puzzles III.1: A Proof of Sabidussi's
 Compatibility Conjecture, arXiv:2607.13225v2, https://arxiv.org/abs/2607.13225;
