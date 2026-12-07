@@ -14,6 +14,9 @@ exactly when $\gcd(d, q - 1) = 1$, and [field extensions and algebraic closure](
 covers [Puiseux's theorem](extensions-and-closure/puiseux-s-theorem/README.md) on the algebraic closure of $K((t))$
 for $K$ algebraically closed of characteristic zero.
 
+For a course sequence with examples and exercises, follow the
+[field theory reading route](extensions-and-closure/field-theory-reading-route.md).
+
 - [Galois theory](galois-theory/README.md)
 - [Finite fields](finite-fields/README.md)
 - [Field extensions and algebraic closure](extensions-and-closure/README.md)

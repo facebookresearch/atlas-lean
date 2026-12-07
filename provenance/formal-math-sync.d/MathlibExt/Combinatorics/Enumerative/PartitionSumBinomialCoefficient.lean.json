@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/PartitionSumBinomialCoefficient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0111096a0049020a348f339f0f944e0086b05ceac28bcc1b08c3df6369897b57", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a8a6812eb5fba15ef278a3e8558a655e316a7daa3714dd12a13c5b06959c9e3b"}
+  ]
+}

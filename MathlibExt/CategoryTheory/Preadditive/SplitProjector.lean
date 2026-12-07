@@ -21,8 +21,9 @@ import Mathlib.Tactic.Abel
 In a preadditive category, the complementary idempotent `1-p` of
 `p : X → X` factors through `kernel p`, making the kernel a retract
 of `X`. This identifies `cokernel p` with `kernel p` when both exist.
-Compatible maps of idempotents restrict to their kernels; additive
-functors preserving the relevant kernels carry these restriction maps.
+Compatible maps restrict to their kernels. Between zero-preserving functors,
+only the target functor must preserve the relevant kernel for the mapped
+restriction map; the source functor need not preserve it.
 -/
 
 @[expose] public section
@@ -150,32 +151,36 @@ universe u₁ u₂ u₃ v₁ v₂ v₃
 
 variable {C₁ : Type u₁} {C₂ : Type u₂} {D : Type u₃}
   [Category.{v₁} C₁] [Category.{v₂} C₂] [Category.{v₃} D]
-  [Preadditive C₁] [Preadditive C₂] [Preadditive D]
-  (F : C₁ ⥤ D) (G : C₂ ⥤ D) [F.Additive] [G.Additive]
+  [HasZeroMorphisms C₁] [HasZeroMorphisms C₂] [HasZeroMorphisms D]
+  (F : C₁ ⥤ D) (G : C₂ ⥤ D)
+  [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
   {X : C₁} {Y : C₂} (p : X ⟶ X) (q : Y ⟶ Y)
   [HasKernel p] [HasKernel q]
-  [PreservesLimit (parallelPair p 0) F] [PreservesLimit (parallelPair q 0) G]
+  [PreservesLimit (parallelPair q 0) G]
   (f : F.obj X ⟶ G.obj Y) (w : F.map p ≫ f = f ≫ G.map q)
 
-/-- Let `C₁`, `C₂`, `D` be preadditive categories, `F : C₁ → D`,
-`G : C₂ → D` additive, and `p : X → X`, `q : Y → Y` have
-kernels preserved by `F` and `G`. If `F(p) ≫ f = f ≫ G(q)`,
-there is a canonical restriction `F(kernel p) → G(kernel q)`. -/
+/-- Let C₁,C₂,D be categories with zero morphisms, F:C₁→D and G:C₂→D
+zero-preserving functors, and p:X→X, q:Y→Y endomorphisms with kernels.
+If G preserves the kernel of q and F(p) ≫ f = f ≫ G(q), the source map
+F(kernel.ι p) ≫ f lifts uniquely to G(kernel q). Source kernel preservation
+and idempotence are not required. -/
 def mappedProjectorKernelMap : F.obj (kernel p) ⟶ G.obj (kernel q) :=
-  (PreservesKernel.iso F p).hom ≫ kernel.map (F.map p) (G.map q) f f w ≫
-    (PreservesKernel.iso G q).inv
+  (KernelFork.ofι (F.map (kernel.ι p)) (by
+    rw [← F.map_comp, kernel.condition, F.map_zero])).mapOfIsLimit
+      (isLimitOfHasKernelOfPreservesLimit G q) (Arrow.homMk f f w.symm)
 
-/-- For additive functors `F : C₁ → D`, `G : C₂ → D` between
-preadditive categories, endomorphisms `p`, `q` with preserved
-kernels, and `F(p) ≫ f = f ≫ G(q)`, the restricted kernel map
-satisfies `restriction ≫ G(kernel.ι q) = F(kernel.ι p) ≫ f`. -/
+/-- Let F : C₁ → D and G : C₂ → D preserve zero morphisms, let p : X → X and q : Y → Y
+have kernels, and let f : F(X) → G(Y) satisfy F(p) ≫ f = f ≫ G(q). If G preserves the kernel
+of q, the induced lift satisfies mappedProjectorKernelMap ≫ G(kernel.ι q) = F(kernel.ι p) ≫ f.
+Neither source-kernel preservation nor idempotence is required. -/
 @[reassoc]
 theorem mappedProjectorKernelMap_ι :
     mappedProjectorKernelMap F G p q f w ≫ G.map (kernel.ι q) =
       F.map (kernel.ι p) ≫ f := by
-  simp only [mappedProjectorKernelMap, Category.assoc, PreservesKernel.iso_inv_ι,
-    kernel.map, kernel.lift_ι]
-  rw [← Category.assoc, PreservesKernel.iso_hom, kernelComparison_comp_ι]
+  exact KernelFork.mapOfIsLimit_ι
+    (KernelFork.ofι (F.map (kernel.ι p)) (by
+      rw [← F.map_comp, kernel.condition, F.map_zero]))
+    (isLimitOfHasKernelOfPreservesLimit G q) (Arrow.homMk f f w.symm)
 
 end MappedKernels
 

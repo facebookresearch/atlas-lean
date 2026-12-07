@@ -104,7 +104,7 @@ object of Q. -/
 theorem mapSource_isZero_above (R : FiniteResolution i X) (F : P ⥤ Q) [F.Additive]
     (e : F ⋙ j ≅ i) (n : ℕ) (hn : R.bound < n) :
     IsZero ((R.mapSource F e).complex.X n) :=
-  F.map_isZero (R.isZero_above n hn)
+  (R.mapSource F e).isZero_above n hn
 
 end CategoryTheory.Abelian.FiniteResolution
 

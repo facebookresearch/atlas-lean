@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/LegendreSymbol/EisensteinJacobiSymbol.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0f68c3b73d062eabdcaf2f9e1d885cf117c05bfdd4e0ed3a424e57fec49f8c7e", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3f0bc397c8bec0fe9a0c3ccd35f2749bc6040f437e748cfae0cbe3853a0ed8ea"}
+  ]
+}

@@ -2,6 +2,22 @@
 
 The decision problem TREEWIDTH ON COCOMPARABILITY GRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [TREEWIDTH OF COCOMPARABILITY GRAPHS belongs to NP](treewidth-cocomparability-mem-np.md), and [SAT reduces to TREEWIDTH OF COCOMPARABILITY GRAPHS](sat-dec-poly-many-one-red-treewidth-coco.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [TREEWIDTH ON COCOMPARABILITY GRAPHS as a decision problem](treewidth-cocomparability-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [TREEWIDTH OF COCOMPARABILITY GRAPHS belongs to NP](treewidth-cocomparability-mem-np.md)
+- [SAT reduces to TREEWIDTH OF COCOMPARABILITY GRAPHS](sat-dec-poly-many-one-red-treewidth-coco.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - H. L. Bodlaender, "A tourist guide through treewidth", Acta Cybernetica 11 (1993), 1-21 (Table 1: TREEWIDTH is NP-complete on cocomparability graphs, citing Arnborg, Corneil and Proskurowski and Habib and Möhring).

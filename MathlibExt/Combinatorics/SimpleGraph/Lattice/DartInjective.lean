@@ -79,20 +79,24 @@ theorem dartNext_left_dir (K : Set (Site 2)) (e : Dart)
     (dartNext K e).dir = -rot90Fun e.dir := by
   rw [dartNext_of_corner K e h1 h2, mkDart_dir]
 
+/-- The tail of a dart is its head minus its direction. -/
+private theorem dart_tail_eq_head_sub_dir (e : Dart) : e.tail = e.head - e.dir := by
+  rw [Dart.dir_def, sub_sub_cancel]
+
 theorem dart_eq_of_head_dir {e₁ e₂ : Dart} (hH : e₁.head = e₂.head)
     (hd : e₁.dir = e₂.dir) : e₁ = e₂ := by
   have hT : e₁.tail = e₂.tail := by
-    have h : e₁.head - e₁.tail = e₂.head - e₂.tail := hd
-    have hrw : e₁.tail = e₁.head - (e₁.head - e₁.tail) := by abel
-    rw [hrw, h, ← hH]; abel
+    rw [dart_tail_eq_head_sub_dir e₁, dart_tail_eq_head_sub_dir e₂, hH, hd]
   exact Dart.ext hT hH
+
+/-- The head of a dart is its tail plus its direction. -/
+private theorem dart_head_eq_tail_add_dir (e : Dart) : e.head = e.tail + e.dir := by
+  rw [Dart.dir_def, add_sub_cancel]
 
 theorem dart_eq_of_tail_dir {e₁ e₂ : Dart} (hT : e₁.tail = e₂.tail)
     (hd : e₁.dir = e₂.dir) : e₁ = e₂ := by
   have hH : e₁.head = e₂.head := by
-    have h : e₁.head - e₁.tail = e₂.head - e₂.tail := hd
-    have hrw : e₁.head = (e₁.head - e₁.tail) + e₁.tail := by abel
-    rw [hrw, h, hT]; abel
+    rw [dart_head_eq_tail_add_dir e₁, dart_head_eq_tail_add_dir e₂, hT, hd]
   exact Dart.ext hT hH
 
 theorem eq_of_dartNext_eq_right (K : Set (Site 2)) (e₁ e₂ : Dart)
@@ -117,8 +121,7 @@ theorem eq_of_dartNext_eq_straight (K : Set (Site 2)) (e₁ e₂ : Dart)
   have ht : e₁.tail = e₂.tail := by
     have := congrArg Dart.tail heq
     rw [dartNext_straight_tail K e₁ a1 a2, dartNext_straight_tail K e₂ b1 b2, hd] at this
-    have hrw : e₁.tail = (e₁.tail + (-rot90Fun e₂.dir)) - (-rot90Fun e₂.dir) := by abel
-    rw [hrw, this]; abel
+    exact add_right_cancel this
   exact dart_eq_of_tail_dir ht hd
 
 theorem eq_of_dartNext_eq_left (K : Set (Site 2)) (e₁ e₂ : Dart)
@@ -147,13 +150,9 @@ theorem not_dartNext_eq_right_straight (K : Set (Site 2)) (e₁ e₂ : Dart)
     have := congrArg Dart.head heq
     rwa [(dartNext_front_head K e₁ hR).1, dartNext_straight_head K e₂ hS1 hS2] at this
   have key : e₂.head = e₁.tail := by
-    have e1t : e₁.tail = e₁.head - e₁.dir := by rw [Dart.dir_def]; abel
     have hsq : rot90Fun (rot90Fun e₁.dir) = -e₁.dir := rot90Fun_rot90Fun e₁.dir
     rw [hdir] at hsq
-    rw [e1t]
-    have hh : e₁.head = e₂.head + (-rot90Fun e₂.dir) := hhead
-    rw [hsq] at hh
-    rw [hh]; abel
+    rw [dart_tail_eq_head_sub_dir e₁, hhead, hsq, neg_neg, add_sub_cancel_right]
   rw [key] at b2h; exact b2h b1t
 
 theorem not_dartNext_eq_right_left (K : Set (Site 2)) (e₁ e₂ : Dart)
@@ -172,9 +171,7 @@ theorem not_dartNext_eq_right_left (K : Set (Site 2)) (e₁ e₂ : Dart)
     apply rot90Fun_injective
     rw [hdir, rot90Fun_neg]
   have key : e₁.tail = e₂.head + (-rot90Fun e₂.dir) := by
-    have e1t : e₁.tail = e₁.head - e₁.dir := by rw [Dart.dir_def]; abel
-    have e2h : e₂.head = e₂.tail + e₂.dir := by rw [Dart.dir_def]; abel
-    rw [e1t, hhead, hd, e2h]; abel
+    rw [dart_tail_eq_head_sub_dir e₁, hhead, hd, dart_head_eq_tail_add_dir e₂]; abel
   rw [key] at b1t; exact hL1 b1t
 
 theorem not_dartNext_eq_straight_left (K : Set (Site 2)) (e₁ e₂ : Dart)
@@ -193,8 +190,7 @@ theorem not_dartNext_eq_straight_left (K : Set (Site 2)) (e₁ e₂ : Dart)
   have hr : rot90Fun e₁.dir = e₂.dir := by
     rw [hdir, rot90Fun_neg, rot90Fun_rot90Fun, neg_neg]
   have key : e₁.tail = e₂.head := by
-    have e2h : e₂.head = e₂.tail + e₂.dir := by rw [Dart.dir_def]; abel
-    rw [e2h, ← htail, hr]; abel
+    rw [dart_head_eq_tail_add_dir e₂, ← htail, hr]; abel
   rw [key] at b1t; exact b2h b1t
 
 theorem dartNext_injOn (K : Set (Site 2)) :

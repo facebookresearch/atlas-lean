@@ -55,8 +55,8 @@ def rightDerivedLinearCoyonedaForgetIso (X : C) (n : ℕ) :
     (((linearCoyoneda R C).obj (Opposite.op X)).rightDerived n) ⋙
         forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v} ≅
       extFunctorObj X n :=
-  ((linearCoyoneda R C).obj (Opposite.op X)).rightDerivedCompIsoOfPreservesHomology
-      (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) n ≪≫
+  (((linearCoyoneda R C).obj (Opposite.op X)).rightDerivedCompIso
+      (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) n).symm ≪≫
     rightDerivedCoyonedaIsoExtFunctorObj X n
 
 /- Linearity follows from naturality at scalar multiples of identity morphisms. -/

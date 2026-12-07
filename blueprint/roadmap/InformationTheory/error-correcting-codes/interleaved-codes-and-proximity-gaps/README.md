@@ -11,3 +11,7 @@
 - [Proximity gaps for Reed-Solomon codes up to the Johnson bound on curves and lines](reed-solomon-proximity-gaps-up-to-the-johnson-bound-on-curves.md)
 - [Proximity gap for Reed-Solomon codes on affine spaces (unique-decoding regime)](reed-solomon-proximity-gap-on-affine-spaces-unique-decoding.md)
 - [Proximity gaps for Reed-Solomon codes up to the Johnson bound on affine spaces](reed-solomon-proximity-gaps-up-to-the-johnson-bound-on-affine-spaces.md)
+- [Membership in the interleaved code](mem-interleave.md)
+- [Linear combinations of rows](sum-smul-rows-mem.md)
+- [Interleaving preserves minimum distance](min-dist-interleave.md)
+- [Minimum distance of an interleaved field code](min-dist-interleave-2.md)

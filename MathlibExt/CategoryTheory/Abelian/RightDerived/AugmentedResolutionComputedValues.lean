@@ -51,13 +51,13 @@ def augmentedComparisonComputedValue
     letI : QuasiIso κ := hκ
     PLift ((B.augmentedResolutionToRightDerivedHom K κ n)
       (HomologicalComplex.homologyMap
-        (CosimplicialCup.complexPrecompositionIso J P B α I ≪≫
+        (((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app I).symm ≪≫
           (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom n z) = v) := by
   letI : QuasiIso κ := hκ
   have hv : (augmentedComplexComparisonArrows J B α I ι hι K κ hκ e n).left z =
       (B.augmentedResolutionToRightDerivedHom K κ n)
         (HomologicalComplex.homologyMap
-          (CosimplicialCup.complexPrecompositionIso J P B α I ≪≫
+          (((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app I).symm ≪≫
             (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom n z) := rfl
   exact PLift.up (hv.symm.trans h)
 

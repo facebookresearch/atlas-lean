@@ -123,8 +123,6 @@ noncomputable def kunnethCEVerticalHomologyPairing
       (fun a =>
         (ChainGradedPairing.pairHomology
             (𝟙 (tensorObj K (P.bicomplex.X a)))
-            (ChainGradedPairing.homologyDescentData
-              (𝟙 (tensorObj K (P.bicomplex.X a))))
             ij.val.1 ij.val.2) ≫
           (homologyIsoOfEq (tensorObj K (P.bicomplex.X a))
             (Finset.mem_antidiagonal.mp ij.property)).hom)
@@ -144,21 +142,19 @@ noncomputable def kunnethCEVerticalHomologyPairing
             (𝟙 K) g (tensorHom (𝟙 K) g)
             (by simp [P₁, P₀]) i j).symm
         have hnat := ChainGradedPairing.pairHomology_naturality
-          P₁ (ChainGradedPairing.homologyDescentData P₁)
-          P₀ (ChainGradedPairing.homologyDescentData P₀)
+          P₁
+          P₀
           (𝟙 K) g (tensorHom (𝟙 K) g) hpair ij.val.1 ij.val.2
         let hij : ij.val.1 + ij.val.2 = q :=
           Finset.mem_antidiagonal.mp ij.property
         change
           ChainGradedPairing.pairHomology P₁
-                (ChainGradedPairing.homologyDescentData P₁)
                 ij.val.1 ij.val.2 ≫
               (homologyIsoOfEq
                 (tensorObj K (P.bicomplex.X (a + 1))) hij).hom ≫
               homologyMap (tensorHom (𝟙 K) g) q =
             (𝟙 (K.homology ij.val.1) ⊗ₘ homologyMap g ij.val.2) ≫
               ChainGradedPairing.pairHomology P₀
-                (ChainGradedPairing.homologyDescentData P₀)
                 ij.val.1 ij.val.2 ≫
               (homologyIsoOfEq (tensorObj K (P.bicomplex.X a)) hij).hom
         rw [← homologyIsoOfEq_hom_naturality
@@ -185,8 +181,6 @@ theorem kunnethCEVerticalHomologyPairing_ι_f
         (kunnethCEVerticalHomologyPairing K P q).f a =
       (ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (P.bicomplex.X a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (P.bicomplex.X a))))
         ij.val.1 ij.val.2) ≫
         (homologyIsoOfEq
           (tensorObj K (P.bicomplex.X a))

@@ -165,15 +165,15 @@ private theorem forgetComparison_hom_naturality_first
   let FM : C ⥤ ModuleCat.{v} R := (linearCoyoneda R C).obj (op M)
   let α : FN ⟶ FM := (linearCoyoneda R C).map f.op
   let U : ModuleCat.{v} R ⥤ AddCommGrpCat.{v} := forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}
-  let cN := FN.rightDerivedCompIsoOfPreservesHomology U n
-  let cM := FM.rightDerivedCompIsoOfPreservesHomology U n
+  let cN := (FN.rightDerivedCompIso U n).symm
+  let cM := (FM.rightDerivedCompIso U n).symm
   let eN := rightDerivedCoyonedaIsoExtFunctorObj N n
   let eM := rightDerivedCoyonedaIsoExtFunctorObj M n
   let a := Functor.whiskerRight (NatTrans.rightDerived α n) U
   let b := NatTrans.rightDerived (preadditiveCoyoneda.map f.op) n
   let d := (extFunctor (C := C) n).map f.op
   have hc : a ≫ cM.hom = cN.hom ≫ b :=
-    Functor.rightDerivedCompIsoOfPreservesHomology_hom_naturality_source FN FM α U n
+    Functor.rightDerivedCompIso_inv_naturality_source FN FM α U n
   have he : b ≫ eM.hom = eN.hom ≫ d :=
     DerivedCoyoneda.comparison_hom_naturality_source f n
   have s₁ : CommSq cN.hom a b cM.hom := ⟨hc.symm⟩

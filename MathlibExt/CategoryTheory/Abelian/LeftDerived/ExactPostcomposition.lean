@@ -325,9 +325,12 @@ theorem leftDerivedCompIsoOfPreservesHomology_hom_LDdelta
     (U.map_comp dF a₁.hom).symm.trans
       ((congrArg U.map hFaug).trans (U.map_comp a₃.hom dH))
   have hMiddle : e₃.inv ≫ dHU = U.map dH ≫ e₁.inv := by
-    have h := ShortComplex.ShortExact.mapHomologyFunctorIso_inv_δ U hF hMU
+    have : U.Additive := Functor.additive_of_preserves_binary_products U
+    have h := hF.delta_mapFunctor U
       (n + 1) n (ComplexShape.down_mk _ _ rfl)
-    exact h
+    change e₃.inv ≫ dHU ≫ e₁.hom = U.map dH at h
+    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
+      congrArg (fun f => f ≫ e₁.inv) h
   have hLast : b₃.inv ≫ dFU = dHU ≫ b₁.inv :=
     (Iso.inv_comp_eq b₃).2 (LeftDerivedDelta.LDdelta_eq (F ⋙ U) n S hS hFU)
   have sa : CommSq (U.map a₃.hom) (U.map dF) (U.map dH) (U.map a₁.hom) :=

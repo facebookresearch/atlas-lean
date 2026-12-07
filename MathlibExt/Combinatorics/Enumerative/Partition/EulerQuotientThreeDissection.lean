@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
@@ -16,7 +18,17 @@ import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 # A three-dissection of the Euler quotient
 
 Splitting the alternating square theta series according to its index modulo three gives
-`qEulerProduct_sq_div_three_dissection` for integer power series.
+`qEulerProduct_sq_div_three_dissection` for integer power series. The underlying analytic identity
+`eulerFunction_sq_mul_three_dissection` holds for nonzero complex $q$ with $|q| < 1$.
+
+## References
+
+- Harishkumar T, Shruthi Menezes, and M. S. Mahadeva Naika, *On [j, k]-Overpartitions with Even
+  Parts Distinct*, INTEGERS 25 (2025), Article A69, Lemma 3, Equation (11).
+  https://math.colgate.edu/~integers/z69/z69.pdf
+- Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions with
+  Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 5, p. 5.
+  https://math.colgate.edu/~integers/aa62/aa62.pdf#page=5
 -/
 
 open PowerSeries
@@ -112,7 +124,14 @@ private def threeClasses : ℤ ⊕ (ℤ ⊕ ℤ) ≃ ℤ where
     dsimp only
     split_ifs <;> simp only [Sum.elim_inl, Sum.elim_inr] <;> omega
 
-private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+end qEulerProduct_sq_div_three_dissection
+
+open qEulerProduct_sq_div_three_dissection in
+/-- **Denominator-cleared three-dissection of $\varphi(-q)$.** For a nonzero complex number $q$ with
+$|q| < 1$, write $f_k$ for `eulerFunction (q ^ k)`. Then
+$f_1^2 f_6 f_9 f_{18} = f_2 f_6 f_9^3 - 2q f_2 f_3 f_{18}^3$.
+This is the three-dissection of $f_1^2/f_2$ with denominators cleared. -/
+public theorem eulerFunction_sq_mul_three_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     eulerFunction q ^ 2 * eulerFunction (q ^ 6) * eulerFunction (q ^ 9) *
       eulerFunction (q ^ 18) =
     eulerFunction (q ^ 2) * eulerFunction (q ^ 6) * eulerFunction (q ^ 9) ^ 3 -
@@ -144,8 +163,6 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   field_simp [ne 2 (by decide), ne 6 (by decide), ne 9 (by decide), ne 18 (by decide)] at he
   linear_combination he
 
-end qEulerProduct_sq_div_three_dissection
-
 local notation "𝔣" => qEulerProduct
 
 /-- **A 3-dissection of a quotient of Euler products.** In the ring of integer power series in
@@ -176,7 +193,7 @@ public theorem qEulerProduct_sq_div_three_dissection :
   have main := (h2.mul h6).mul (h9.pow 3)
   have corr := (((hc.mul hx).mul h2).mul h3).mul (h18.pow 3)
   apply lhs.eq_of_eval (g := fun q ↦ _ - _) _ (fun _ ↦
-    qEulerProduct_sq_div_three_dissection.analytic_dissection)
+    eulerFunction_sq_mul_three_dissection)
   intro τ
   simpa [sub_mul] using (main τ).sub (corr τ)
 

@@ -1,8 +1,8 @@
 # The phenotype of the LD-score model is square integrable
 
-In every [LD-score model](../ld-score-regression/model.md) on a measure space $(\Omega, \mu)$, and
+In every [LD-score model](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md) on a measure space $(\Omega, \mu)$, and
 for every real $N \times M$ genotype matrix $X$, each
-[phenotype](../ld-score-regression/pheno.md)
+[phenotype](../ld-score-regression-and-summary-statistics/ld-score-regression/pheno.md)
 
 $$y_i = \sum_{k=1}^{M} X_{ik} \beta_k + \varepsilon_i$$
 

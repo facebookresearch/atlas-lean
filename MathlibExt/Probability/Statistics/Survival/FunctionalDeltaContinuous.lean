@@ -15,14 +15,14 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 /-!
 # Continuous-time product-integral differentiability and the functional delta theorem
 
-T44 (`MathlibExt.Probability.Statistics.FunctionalDelta`) proves the functional delta theorem and
-the differentiability of the product integral on a **fixed grid** only. T78
-(`MathlibExt.Probability.Statistics.ContinuousProductIntegral`) and
+`MathlibExt.Probability.Statistics.FunctionalDelta` proves the functional delta theorem and the
+differentiability of the product integral on a **fixed grid** only.
+`MathlibExt.Probability.Statistics.ContinuousProductIntegral` and
 `MathlibExt.Probability.Statistics.GillJohansenOuter` treat continuous time, but with the product
 integral and its Duhamel operator as a **hypothesis bundle** (`IsStieltjesProductIntegral`): the
-Lebesgue–Stieltjes construction of T77 (`MathlibExt.Analysis.StieltjesProductIntegral`) was never
+Lebesgue–Stieltjes construction of `MathlibExt.Analysis.StieltjesProductIntegral` was never
 connected to them. This file makes that connection for the end-point value. With no assumed
-product integral, it proves that the **concrete** T77 map
+product integral, it proves that the **concrete** Lebesgue–Stieltjes map
 
 `x ↦ ∏_{(0, τ]} (1 + dx)`, `ℓ^∞([0, τ]) → ℝ`
 
@@ -33,7 +33,8 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
 * `toFun x`: the path `t ↦ x t` of `x ∈ ℓ^∞([0, τ])`, extended by `0` outside `[0, τ]`.
 * `tvBall τ M`: the paths with a monotone control of total increase `≤ M` on `[0, τ]`
   (total variation `≤ M`); `bvPaths τ`: the paths of bounded variation.
-* `prodIntegralEnd x = productIntegral (toFun x) 0 τ`: T77's product integral of the path.
+* `prodIntegralEnd x = productIntegral (toFun x) 0 τ`: the Lebesgue–Stieltjes product integral of
+  the path.
 * `duhamelDerivFun A a b h`: the limit along refinement of the two-tag sums
   `∑ P(A)(a, u] (h x - h u) P(A)(x, b]` (left tag `u`, right tag `x` on each cell `(u, x]`),
   i.e. the Duhamel integral `∫_{(a, b]} P(A)(a, s) dh(s) P(A)(s, b]` of Gill–Johansen (1990);
@@ -61,7 +62,7 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
   `P*(Xₙ ∉ D) → 0`, then `rₙ (P(Xₙ) - P(θ)) ⇝ L ∘ (duhamelDeriv θ)⁻¹`. The outer framework is
   needed because `ℓ^∞([0, τ])` is not separable: Borel measurability of the estimator processes
   fails on the canonical space of the observations for every failure-time law with a non-atomic
-  part (see the module docstrings of `GillJohansenOuter` and of T44's `FunctionalDelta`), so
+  part (see the module docstrings of `GillJohansenOuter` and of `FunctionalDelta`), so
   Mathlib's Borel `TendstoInDistribution` would make the theorem vacuous there.
 
 ## Scope
@@ -71,18 +72,19 @@ is Hadamard differentiable, and derives the continuous-time functional delta the
   process-level CLT transfers). Hadamard differentiability as a map into `ℓ^∞([0, τ])`, uniformly
   in the end point, is not proved.
 * The Duhamel derivative is not a continuous linear map on all of `ℓ^∞([0, τ])` (the two-tag sums
-  need not converge for a non-regulated direction), which is why T78's `IsStieltjesProductIntegral`
+  need not converge for a non-regulated direction), which is why `IsStieltjesProductIntegral`
   is **not** instantiated here. On the tangent set it is Lipschitz (`abs_duhamelDeriv_sub_le`).
-* The identification of the Kaplan–Meier estimator with T77's product integral of the negated
-  Nelson–Aalen path (pure-jump integrators with several jumps) is not proved, so the Kaplan–Meier
-  corollary of `GillJohansenOuter` is not re-derived for the concrete map; the Nelson–Aalen
-  functional CLT remains a hypothesis (`hXL`).
-* The derivative is T44's one-sided directional `HasHadamardDerivWithinAt` (implied by the usual
-  two-sided notion).
+* The identification of the Kaplan–Meier estimator with the Lebesgue–Stieltjes product integral of
+  the negated Nelson–Aalen path (pure-jump integrators with several jumps) is not proved, so the
+  Kaplan–Meier corollary of `GillJohansenOuter` is not re-derived for the concrete map; the
+  Nelson–Aalen functional CLT remains a hypothesis (`hXL`).
+* The derivative is the one-sided directional `HasHadamardDerivWithinAt` of `FunctionalDelta`
+  (implied by the usual two-sided notion).
 
 ## Proof outline
 
-T77's `tendsto_duhamelSum` gives `P(θ + t k) - P(θ) = t · lim T(F_θ, G_{θ + t k}; k)`, where
+`tendsto_duhamelSum` of `StieltjesProductIntegral` gives
+`P(θ + t k) - P(θ) = t · lim T(F_θ, G_{θ + t k}; k)`, where
 `T(F, G; h)` is the two-tag sum, `F_θ = P(θ)(0, ·]` and `G_B = P(B)(·, τ]`. Then
 `T(F_θ, G_B; k) - T(F_θ, G_θ; h) = T(F_θ, G_B; k - h) + T(F_θ, G_B - G_θ; h - g) +
 T(F_θ, G_B - G_θ; g)` for any `g` of bounded variation. The first two terms are bounded through
@@ -92,11 +94,12 @@ same decomposition with `B = θ + t g` shows that the two-tag sums for `h` are a
 
 ## Source receipt (reuse search, 2026-11-14)
 
-Mathlib v4.35.0 has no product integral and no Hadamard derivative. Reused: T77's
-`productIntegral`, `IsControl`, `productIntegral_mul`, `abs_productIntegral_sub_one_add_le`,
-`abs_productIntegral_le_exp`, `tendsto_duhamelSum`; `StieltjesRSIntegralLeftContinuous`'s
-`twoTagSum`, `duhamelSum_eq_twoTagSum`, `abs_twoTagSum_le_of_abs_le`, `abs_sum_cells_mul_le`,
-`abs_le_of_isControl`, `boundedVariationOn_polynomial_eval`; T44's `HasHadamardDerivWithinAt`;
+Mathlib v4.35.0 has no product integral and no Hadamard derivative. Reused:
+`StieltjesProductIntegral`'s `productIntegral`, `IsControl`, `productIntegral_mul`,
+`abs_productIntegral_sub_one_add_le`, `abs_productIntegral_le_exp`, `tendsto_duhamelSum`;
+`StieltjesRSIntegralLeftContinuous`'s `twoTagSum`, `duhamelSum_eq_twoTagSum`,
+`abs_twoTagSum_le_of_abs_le`, `abs_sum_cells_mul_le`, `abs_le_of_isControl`,
+`boundedVariationOn_polynomial_eval`; `FunctionalDelta`'s `HasHadamardDerivWithinAt`;
 `GillJohansenOuter.TendstoInDistributionOuter.functional_delta`; Mathlib's
 `exists_polynomial_near_of_continuousOn` (Weierstrass) and `ContinuousOn.measurable_piecewise`.
 Proved here: the factor controls, the Lipschitz bound, existence of the Duhamel integral for
@@ -360,7 +363,7 @@ noncomputable def duhamelDerivFun (A : ℝ → ℝ) (a b : ℝ) (h : ℝ → ℝ
   limUnder atTop fun s : Finset ℝ =>
     twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h (partitionPts a b s)
 
-/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `c ≥ 0`. -/
+/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `ε > 0` and `c ≥ 0`. -/
 theorem div_four_mul_le {ε c : ℝ} (hε : 0 < ε) (hc : 0 ≤ c) : ε / (4 * (c + 1)) * c ≤ ε / 4 := by
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
@@ -557,7 +560,7 @@ def tvBall (τ M : ℝ) : Set 𝔻[τ] :=
 def bvPaths (τ : ℝ) : Set 𝔻[τ] :=
   {x | ∃ V : ℝ → ℝ, IsControl (toFun x) V 0 τ}
 
-/-- The continuous-time product integral `∏_{(0, τ]} (1 + dx)` of a path (T77). -/
+/-- The continuous-time product integral `∏_{(0, τ]} (1 + dx)` of a path (`productIntegral`). -/
 noncomputable def prodIntegralEnd (x : 𝔻[τ]) : ℝ :=
   productIntegral (toFun x) 0 τ
 
@@ -588,7 +591,7 @@ theorem tendsto_duhamelDeriv (hτ : 0 ≤ τ) {θ h : 𝔻[τ]} {V : ℝ → ℝ
 
 /-- **Hadamard differentiability of the continuous-time product integral** (Gill–Johansen 1990;
 van der Vaart 1998, §20.3). At every path `θ` of total variation `≤ M` on `[0, τ]`, the map
-`x ↦ ∏_{(0, τ]} (1 + dx)` (T77's Lebesgue–Stieltjes product integral, no hypothesis bundle) is
+`x ↦ ∏_{(0, τ]} (1 + dx)` (the Lebesgue–Stieltjes `productIntegral`, no hypothesis bundle) is
 Hadamard differentiable on the total-variation ball `tvBall τ M`, tangentially to the uniform
 closure of the bounded-variation paths, with the Duhamel derivative `duhamelDeriv θ`. The tangent
 set contains every bounded-variation path, jump paths included, and `C[0, τ]`

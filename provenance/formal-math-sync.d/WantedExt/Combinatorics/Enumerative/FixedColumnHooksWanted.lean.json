@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/FixedColumnHooksWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb7ba80d880d2a3b8ed0c9804de3a13c10817f126c6fc585c21b76361d5d4437", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #976). Also: move the proved coefficientwise fixed-hook limit to MathlibExt and re-export it here. Also: prove Cuthbertson's fixed-column hook count by a row-transfer bijection in MathlibExt, retaining the legacy WantedExt exports. Also: Move the proved `fixedFirstColumnHook_part_genFun` to MathlibExt/Combinatorics/Enumerative/FixedFirstColumnHook.lean and re-export it here. Also: Move the proved `fixedColumnHook_hook_odd_genFun` to MathlibExt/Combinatorics/Enumerative/FixedColumnHooksFixedColumnHookHookOddGenFun.lean and re-export it here. Also: Move the proved `fixedColumnHook_hook_distinct_genFun` to MathlibExt/Combinatorics/Enumerative/FixedColumnHooksFixedColumnHookHookDistinctGenFun.lean and re-export it here.", "upstream_sha256": "eabaf9e28c9514a561908984d1e1cf812e1e7b152e4d2b5ff993949ef2e30fee"}
+  ]
+}

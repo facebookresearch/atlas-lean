@@ -5,3 +5,4 @@ Two-strain SIS models of a drug-sensitive and a costly drug-resistant strain com
 - [Competitive exclusion of drug-sensitive and resistant strains under partial treatment](competitive-exclusion-under-partial-treatment.md)
 - [Two-deme model of drug resistance: strain reproductive numbers and coexistence](two-deme-reproductive-numbers-and-coexistence.md)
 - [Deme-network model of drug resistance and robust strain coexistence](deme-network-model-of-drug-resistance.md)
+- [Drug-resistant malaria transmission models](drug-resistant-malaria-transmission-models/README.md)

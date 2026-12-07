@@ -10,7 +10,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingOpposite
-public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingShift
 
 /-!
 # Generalized inverses for integer cochain differentials
@@ -65,8 +64,10 @@ lemma splittingOfDegreeMinusOneHom_hom_succ (K : CochainComplex C ℤ)
     apply Quiver.Hom.unop_inj
     simpa only [K', HomologicalComplex.op_d, unop_comp, Quiver.Hom.unop_op,
       Category.assoc] using hs n
-  change ((ChainComplex.splittingOfDegreeOneHom K' (fun n => (s n).op) hs').hom n (n + 1)).unop = s n
-  exact congrArg Quiver.Hom.unop (ChainComplex.splittingOfDegreeOneHom_hom_succ K' (fun n => (s n).op) hs' n)
+  change ((ChainComplex.splittingOfDegreeOneHom K' (fun n => (s n).op) hs').hom n
+    (n + 1)).unop = s n
+  exact congrArg Quiver.Hom.unop
+    (ChainComplex.splittingOfDegreeOneHom_hom_succ K' (fun n => (s n).op) hs' n)
 
 /--
 Let K be an integer-indexed cochain complex in a category C with zero morphisms, with dₙ : Kⁿ

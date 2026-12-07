@@ -19,6 +19,7 @@ Operations Research 15(3) (1990), 483-495, doi:10.1287/moor.15.3.483.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`; numbers are in binary encoding.
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the setup time `s`, the jobs as pairs `(p_j, d_j)` of
@@ -110,12 +109,17 @@ noncomputable def serialBatchingTotalTardinessDec :
   | some i => decide (WellFormed i ∧ SerialBatchingTotalTardinessFeasible i)
   | none => false
 
-/-- **SERIAL-BATCHING TOTAL TARDINESS is NP-complete.**
-Source: Baptiste and Jouglet (2001); Du and Leung (1990). -/
-public theorem_wanted serialBatchingTotalTardiness_npComplete :
-    serialBatchingTotalTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L serialBatchingTotalTardinessDec
+/-- **SERIAL-BATCHING TOTAL TARDINESS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted serialBatchingTotalTardiness_mem_NP :
+    serialBatchingTotalTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SERIAL-BATCHING TOTAL TARDINESS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Baptiste and Jouglet (2001); Du and Leung (1990). -/
+public theorem_wanted satDec_polyManyOneRed_serialBatchingTotalTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec serialBatchingTotalTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingTotalTardiness

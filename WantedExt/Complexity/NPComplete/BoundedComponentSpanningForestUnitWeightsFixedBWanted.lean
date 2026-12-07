@@ -21,10 +21,9 @@ Theorem 2.1(a).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BoundedComponentSpanningForestWanted
+public import CSLibExt.Complexity.NPComplete.BoundedComponentSpanningForestUnitWeightsFixedBDefs
 
 @[expose] public section
 
@@ -59,43 +58,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance for a fixed bound `B`: vertex count `n` (vertices `Fin n`), edge list, vertex
-weights `[w 0, …, w (n - 1)]`, and the bound `K` on the number of parts. -/
-abbrev FixedBoundInstance := ℕ × List (ℕ × ℕ) × List ℕ × ℕ
+/-- **BOUNDED COMPONENT SPANNING FOREST with unit weights belongs to NP for every fixed `B ≥ 3`.**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedComponentSpanningForestUnitWeightsFixedB_mem_NP (B : ℕ) (hB : 3 ≤ B) :
+    boundedComponentSpanningForestUnitWeightsDec B ∈ Cslib.Complexity.NP
 
-/-- The BOUNDED COMPONENT SPANNING FOREST instance given by `i` and the weight bound `B`. -/
-abbrev withBound (i : FixedBoundInstance) (B : ℕ) : BoundedComponentSpanningForestInstance :=
-  (i.1, i.2.1, i.2.2.1, i.2.2.2, B)
+/-- **SAT reduces to BOUNDED COMPONENT SPANNING FOREST with unit weights for every fixed `B ≥
+3`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance for the bound `B`: the BOUNDED COMPONENT SPANNING FOREST
-instance `withBound i B` is well-formed, and every vertex weight is `1`. -/
-def WellFormed (B : ℕ) (i : FixedBoundInstance) : Prop :=
-  BoundedComponentSpanningForest.WellFormed (withBound i B) ∧ ∀ x ∈ i.2.2.1, x = 1
-
-open Classical in
-/-- BOUNDED COMPONENT SPANNING FOREST with unit weights and the weight bound fixed to `B`, as a
-decision problem over bitstrings. -/
-noncomputable def boundedComponentSpanningForestUnitWeightsDec (B : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FixedBoundInstance) x with
-  | some i => decide (WellFormed B i ∧ BoundedComponentSpanningForestFeasible (withBound i B))
-  | none => false
-
-/-- **BOUNDED COMPONENT SPANNING FOREST with unit weights is NP-complete for every fixed
-`B ≥ 3`.** Source: Garey and Johnson (1979), [ND10], comment; Dyer and Frieze (1985),
-Theorem 2.1(a). -/
-public theorem_wanted boundedComponentSpanningForestUnitWeightsFixedB_npComplete (B : ℕ)
-    (hB : 3 ≤ B) :
-    boundedComponentSpanningForestUnitWeightsDec B ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (boundedComponentSpanningForestUnitWeightsDec B)
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND10], comment; Dyer and Frieze
+(1985), Theorem 2.1(a). -/
+public theorem_wanted satDec_polyManyOneRed_boundedComponentSpanningForestUnitWeightsFixedB
+    (B : ℕ) (hB : 3 ≤ B) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (boundedComponentSpanningForestUnitWeightsDec B)
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedComponentSpanningForestUnitWeightsFixedB

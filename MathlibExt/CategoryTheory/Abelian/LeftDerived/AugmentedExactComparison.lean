@@ -96,7 +96,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasProjectiveResolutions C]
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive, `ρ : Q → Y[0]` a quasi-isomorphism of
-nonnegative chain complexes, and `f : X → Y`. A projective resolution `P` of `X` and an augmented comparison
+nonnegative chain complexes, and `f : X → Y`. A projective resolution `P` of `X` and an augmented
+comparison
 `P → Q` give the map `L_nF(X) → H_n(F(Q))`. -/
 def leftDerivedObjToAugmentedHomWithResolution (F : C ⥤ D) [F.Additive]
     {X Y : C} (P : ProjectiveResolution X) (Q : ChainComplex C ℕ)
@@ -110,7 +111,8 @@ def leftDerivedObjToAugmentedHomWithResolution (F : C ⥤ D) [F.Additive]
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive, `ρ : Q → Y[0]` a quasi-isomorphism of
-nonnegative chain complexes, and `f : X → Y`. For any resolution `P` of `X` and chain map `a : P → Q`
+nonnegative chain complexes, and `f : X → Y`. For any resolution `P` of `X` and chain map `a : P →
+Q`
 over `f`, the comparison is the canonical map to `H_n(F(P))`
 followed by `H_n(F(a))`. -/
 theorem leftDerivedObjToAugmentedHomWithResolution_eq (F : C ⥤ D) [F.Additive]
@@ -131,7 +133,8 @@ theorem leftDerivedObjToAugmentedHomWithResolution_eq (F : C ⥤ D) [F.Additive]
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive, `ρ : Q → Y[0]` a quasi-isomorphism of
-nonnegative chain complexes, and `f : X → Y`. Any two source projective resolutions of `X` give the same
+nonnegative chain complexes, and `f : X → Y`. Any two source projective resolutions of `X` give the
+same
 comparison `L_nF(X) → H_n(F(Q))`. -/
 theorem leftDerivedObjToAugmentedHomWithResolution_independent
     (F : C ⥤ D) [F.Additive] {X Y : C}
@@ -163,7 +166,8 @@ theorem leftDerivedObjToAugmentedHomWithResolution_independent
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive, `ρ : Q → Y[0]` a quasi-isomorphism of
-nonnegative chain complexes, and `f : X → Y`. Using the chosen source resolution defines the canonical
+nonnegative chain complexes, and `f : X → Y`. Using the chosen source resolution defines the
+canonical
 map `L_nF(X) → H_n(F(Q))`. -/
 def leftDerivedObjToAugmentedHom (F : C ⥤ D) [F.Additive]
     {X Y : C} (Q : ChainComplex C ℕ)
@@ -312,7 +316,8 @@ theorem leftDerivedObjToAugmentedHom_naturality_functor
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
 `F : C → D` additive, `ρ : Q → Y[0]` a quasi-isomorphism of
-nonnegative chain complexes, and `f : X → Y`. In degree zero, the comparison followed by the homology
+nonnegative chain complexes, and `f : X → Y`. In degree zero, the comparison followed by the
+homology
 augmentation `H₀(F(Q)) → F(Y)` equals the canonical augmentation
 `L₀F(X) → F(X)` followed by `F(f)`. -/
 theorem leftDerivedObjToAugmentedHom_zero_augmentation (F : C ⥤ D) [F.Additive]

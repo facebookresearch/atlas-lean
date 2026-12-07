@@ -11,7 +11,7 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import MathlibExt.Algebra.Homology.TotalComplexSingleDownNat
-public import MathlibExt.Algebra.Homology.TotalComplexSingleRowUpNat
+public import MathlibExt.Algebra.Homology.TotalComplexSingleColumnUpNat
 public import MathlibExt.Algebra.Homology.TotalComplexUpNat
 
 /-!
@@ -40,7 +40,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
 
 /-- Let C be preadditive with a zero object. The functor singleMapBicomplexFunctorUpNat sends a
-nonnegative cochain complex L to the bicomplex B with outer degree-p row the cochain complex
+nonnegative cochain complex L to the bicomplex B with column at outer degree p the cochain complex
 concentrated on L_p in inner degree zero. Its maps and outer differentials are obtained from
 those of L. -/
 noncomputable abbrev singleMapBicomplexFunctorUpNat :
@@ -50,7 +50,7 @@ noncomputable abbrev singleMapBicomplexFunctorUpNat :
     (ComplexShape.up ℕ)
 
 /-- Let C be preadditive with a zero object. The functor singleMapBicomplexFunctorDownNat sends a
-nonnegative chain complex L to the bicomplex B with outer degree-p row the chain complex
+nonnegative chain complex L to the bicomplex B with column at outer degree p the chain complex
 concentrated on L_p in inner degree zero. Its maps and outer differentials come from L. -/
 noncomputable abbrev singleMapBicomplexFunctorDownNat :
     ChainComplex C ℕ ⥤
@@ -180,41 +180,21 @@ theorem ιTotal_comp_singleMapTotalIsoUpNat_hom
   rw [HomologicalComplex₂.ι_totalDesc]
   rfl
 
-/-- Let C be preadditive with a zero object and finite coproducts. Let L be a nonnegative cochain
-complex, B its componentwise degree-zero bicomplex and e : Tot(B) ≅ L. For j ∈ ℕ, ι_{j,0} ≫
-e.hom_j is the canonical identification from the degree-zero term of the single complex on L_j
-to L_j. -/
-@[reassoc]
-theorem ιTotal_comp_singleMapTotalIsoUpNat_hom_single
-    (L : CochainComplex C ℕ) (j : ℕ) :
-    HomologicalComplex₂.ιTotal
-        (singleMapBicomplexFunctorUpNat.obj L)
-        (ComplexShape.up ℕ) j 0 j (Nat.add_zero j) ≫
-      (singleMapTotalIsoUpNat L).hom.f j =
-        (HomologicalComplex.singleObjXSelf
-          (ComplexShape.up ℕ) 0 (L.X j)).hom := by
-  unfold singleMapTotalIsoUpNat
-  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
-  rw [HomologicalComplex₂.ι_totalDesc]
-  rfl
+/-- Compatibility spelling used by existing single-total clients. The canonical up-shape
+summand rewrite is ιTotal_comp_singleMapTotalIsoUpNat_hom and its one reassociated law. -/
+alias ιTotal_comp_singleMapTotalIsoUpNat_hom_single := ιTotal_comp_singleMapTotalIsoUpNat_hom
 
-/-- Let C be preadditive with a zero object and finite coproducts. Let L be a nonnegative chain
-complex, B its componentwise degree-zero bicomplex and e : Tot(B) ≅ L. For j ∈ ℕ, ι_{j,0} ≫
-e.hom_j is the canonical identification from the degree-zero term of the single complex on L_j
-to L_j. -/
-@[reassoc]
-theorem ιTotal_comp_singleMapTotalIsoDownNat_hom_single
-    (L : ChainComplex C ℕ) (j : ℕ) :
-    HomologicalComplex₂.ιTotal
-        (singleMapBicomplexFunctorDownNat.obj L)
-        (ComplexShape.down ℕ) j 0 j (Nat.add_zero j) ≫
-      (single₀MapTotalIso L).hom.f j =
-        (HomologicalComplex.singleObjXSelf
-          (ComplexShape.down ℕ) 0 (L.X j)).hom := by
-  unfold single₀MapTotalIso
-  dsimp only [HomologicalComplex.Hom.isoOfComponents_hom_f]
-  rw [HomologicalComplex₂.ι_totalDesc]
-  rfl
+/-- Compatibility spelling used by existing single-total clients. The canonical down-shape
+summand rewrite is ιTotal_comp_single₀MapTotalIso_hom and its one reassociated law. -/
+alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single := ιTotal_comp_single₀MapTotalIso_hom
+
+/-- Compatibility for the original reassociated up-shape client spelling. -/
+alias ιTotal_comp_singleMapTotalIsoUpNat_hom_single_assoc :=
+  ιTotal_comp_singleMapTotalIsoUpNat_hom_assoc
+
+/-- Compatibility for the original reassociated down-shape client spelling. -/
+alias ιTotal_comp_singleMapTotalIsoDownNat_hom_single_assoc :=
+  ιTotal_comp_single₀MapTotalIso_hom_assoc
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Let C be preadditive with a zero object and finite coproducts. For a map f : L → L′ of
