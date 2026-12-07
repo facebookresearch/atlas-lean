@@ -25,7 +25,8 @@ namespace MathlibExt.Combinatorics.ErdosProblem863Wanted
 
 open Asymptotics
 
-/-! Source record `EP-863` (dataset id 2349), from ulamai/UnsolvedMath, checked
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-863`),
+CC BY 4.0 (dataset id 2349), from ulamai/UnsolvedMath, checked
 against erdosproblems.com/863 (fetched 2026-09-22). The site text reads "for
 any `n ≥ 1`" in the difference case; the UnsolvedMath record drops the bound.
 The site records the problem as proved in the affirmative. -/

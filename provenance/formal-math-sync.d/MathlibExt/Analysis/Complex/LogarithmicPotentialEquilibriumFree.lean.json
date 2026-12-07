@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/LogarithmicPotentialEquilibriumFree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "914e5bb4cf5155a55aea61cf85a8fe949abcba377b9932996c93fdf0a8dee816", "rationale": "Moved from WantedExt/Analysis/LogarithmicPotentialEquilibriumFreeWanted.lean when the wanted statement was proved; same names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}

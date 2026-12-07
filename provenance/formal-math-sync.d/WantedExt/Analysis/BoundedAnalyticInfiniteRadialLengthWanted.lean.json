@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/BoundedAnalyticInfiniteRadialLengthWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ae30af9542b0afe0042fb446e0307a5b4acf2604148c400b1ef220142768988", "rationale": "ATLAS-side docstring edit not in formal-math: the HasInfiniteRadialLength docstring states the total-derivative convention and, for f holomorphic on the disc, reads the condition as infinite length. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "55e43a22f1436546d1bd95e5e8f9578611e62b5c9e87164ad583ac2c32de9c3e"}
+  ]
+}
