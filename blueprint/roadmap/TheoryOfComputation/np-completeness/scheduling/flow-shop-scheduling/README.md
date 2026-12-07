@@ -5,6 +5,7 @@
 - [Well-formed instances of FLOW-SHOP SCHEDULING](well-formed.md)
 - [Feasible instances of FLOW-SHOP SCHEDULING](flow-shop-scheduling-feasible.md)
 - [FLOW-SHOP SCHEDULING as a decision problem](flow-shop-scheduling-dec.md)
+- [FLOW-SHOP SCHEDULING is in NP](flow-shop-scheduling-is-in-np/README.md)
 - [FLOW-SHOP SCHEDULING is NP-complete](flow-shop-scheduling-np-complete.md)
 - [Instances of multi-purpose machine flow shops](mpmflow-shop-instance.md)
 - [Machine set of a stage of a multi-purpose machine flow shop](machine-set.md)
@@ -27,3 +28,4 @@
 - [MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max) belongs to NP](mpm-open-shop-three-machines-mem-np.md)
 - [SAT reduces to MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max)](sat-dec-poly-many-one-red-mpm-open-shop.md)
 - [THREE-MACHINE MULTI-PURPOSE MACHINE OPEN SHOP is NP-complete](mpm-open-shop-three-machines-np-complete.md)
+- [FLOW-SHOP SCHEDULING is NP-hard](flow-shop-scheduling-np-hard.md)
