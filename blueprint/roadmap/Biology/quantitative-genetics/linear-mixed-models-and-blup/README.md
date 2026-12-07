@@ -53,6 +53,15 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 
 - [Confounding of additive and dominance marker effects with two genotype classes](not-injective-of-two-genotype-classes.md)
 
+## Factor Loading Regression
+
+- [Shrinkage](shrinkage.md)
+- [Loading Mean](loading-mean.md)
+- [Observations](observations.md)
+- [Model](model.md)
+- [Posterior Prediction Law](posterior-prediction-law.md)
+- [Environmental factor-loading regression and prediction](model-2.md)
+
 ## Related topics
 
 - [Random-intercept models and the design effect](../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/README.md): random-intercept and crossed random-intercept designs of a linear mixed model, the intraclass correlation and the design effect.
