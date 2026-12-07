@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AMR-030-0069`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-030-0069`), CC BY 4.0.
 # Vinogradov's least quadratic non-residue conjecture
 
 J. Cooper, *Combinatorial Problems I Like*.
