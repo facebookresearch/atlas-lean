@@ -18,7 +18,9 @@ For $w \approx (x - 1)k$ with $x > 2$, a dynamic program over the same recurrenc
 
 ## Depends on
 
-- [Density of random minimizers via charged contexts](random-minimizer-density-and-charged-contexts.md)
+- [Charged contexts pick a boundary k-mer](charged-contexts-pick-a-boundary-k-mer.md)
+- [Density by counting charged contexts](density-by-counting-charged-contexts.md)
+- [Expected density of random minimizers is 2/(w+1)](expected-density-of-random-minimizers-is-2-w-1.md)
 - [When minimizers can reach density O(1/w)](asymptotic-optimality-condition-for-minimizers.md)
 
 ## Expansion
