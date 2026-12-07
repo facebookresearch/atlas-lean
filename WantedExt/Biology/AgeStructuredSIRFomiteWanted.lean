@@ -37,28 +37,35 @@ def positiveBall (aₘ M : ℝ) : Set (AgeL1 aₘ) :=
 noncomputable def extendedContact (aₘ : ℝ) (r : ℝ → ℝ → ℝ) (a s : ℝ) : ℝ :=
   if a ∈ Ioo 0 aₘ ∧ s ∈ Ioo 0 aₘ then r a s else 0
 
-/-- Survival-weighted contact kernel after eliminating the infected proportion. -/
+/-- The infection kernel K(a, σ) = ∫ over ζ ∈ (σ, aₘ) of r(a, ζ) U(ζ) exp(−∫ over τ ∈ (σ, ζ) of
+b(τ)): the contact kernel weighted by the stationary density U and by survival in the infected class
+from age σ to age ζ. -/
 noncomputable def infectionKernel (aₘ : ℝ) (U b : ℝ → ℝ) (r : ℝ → ℝ → ℝ)
     (a σ : ℝ) : ℝ :=
   ∫ ζ in Ioo σ aₘ, r a ζ * U ζ * Real.exp (-(∫ τ in Ioo σ ζ, b τ))
 
-/-- Susceptible proportion reconstructed from a force of infection. -/
+/-- The susceptible proportion S(a) = exp(−∫ over σ ∈ (0, a) of (ψ(σ) + c(σ))) at age a, for force
+of infection ψ and fomite infection rate c. -/
 noncomputable def susceptible (c ψ : ℝ → ℝ) (a : ℝ) : ℝ :=
   Real.exp (-(∫ σ in Ioo 0 a, ψ σ + c σ))
 
-/-- Infected proportion reconstructed by variation of constants. -/
+/-- The infected proportion I(a) = ∫ over σ ∈ (0, a) of (ψ(σ) + c(σ)) S(σ) exp(−∫ over τ ∈ (σ, a) of
+b(τ)), with S = `susceptible c ψ`: the solution of I′ = (ψ + c)S − bI, I(0) = 0, by variation of
+constants. -/
 noncomputable def infected (b c ψ : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ σ in Ioo 0 a, (ψ σ + c σ) * susceptible c ψ σ *
     Real.exp (-(∫ τ in Ioo σ a, b τ))
 
-/-- The fixed-point operator's integral formula on representatives. -/
+/-- (Φψ)(a) = ∫ over σ ∈ (0, aₘ) of K(a, σ)(ψ(σ) + c(σ)) S(σ), with K = `infectionKernel aₘ U b r`
+and S = `susceptible c ψ`, evaluated on a function ψ. -/
 noncomputable def infectionOperator (aₘ : ℝ) (U b c : ℝ → ℝ)
     (r : ℝ → ℝ → ℝ) (ψ : ℝ → ℝ) (a : ℝ) : ℝ :=
   ∫ σ in Ioo 0 aₘ, infectionKernel aₘ U b r a σ *
     (ψ σ + c σ) * susceptible c ψ σ
 
-/-- The age equations and force-of-infection identity for the reconstructed proportions.
-Derivatives are imposed almost everywhere, as appropriate for essentially bounded rates. -/
+/-- S = `susceptible c ψ` and I = `infected b c ψ` satisfy S(0) = 1, I(0) = 0, S′ = −(ψ + c)S and
+I′ = (ψ + c)S − bI at almost every age in (0, aₘ), and ψ(a) = ∫ over η ∈ (0, aₘ) of
+r(a, η) U(η) I(η) for almost every a ∈ (0, aₘ). -/
 def IsAgeSteadyState (aₘ : ℝ) (U b c : ℝ → ℝ) (r : ℝ → ℝ → ℝ)
     (ψ : ℝ → ℝ) : Prop :=
   susceptible c ψ 0 = 1 ∧ infected b c ψ 0 = 0 ∧
