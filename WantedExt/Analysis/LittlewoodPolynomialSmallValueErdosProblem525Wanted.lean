@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.LittlewoodPolynomialSmallValueErdosProblem525Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #525, https://www.erdosproblems.com/525 (status
-PROVED). UnsolvedMath record UM-30006917 (`EP-525`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006917 (`EP-525`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only the first question is stated; the second asks for a description. A polynomial is its
 coefficient vector in `{±1} ^ (n + 1)`; `o(2 ^ n)` is the exceptional count divided by `2 ^ n`

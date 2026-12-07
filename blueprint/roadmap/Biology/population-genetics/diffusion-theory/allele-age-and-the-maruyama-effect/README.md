@@ -45,6 +45,10 @@
 - [Stronger positive selection, younger alleles](mean-age-lt-mean-age-of-lt.md)
 - [Stronger selection, younger alleles](mean-age-lt-mean-age-of-abs-lt.md)
 - [Mean time as a sum of sojourn times](lintegral-mul-eq-lintegral-sojourn-mul.md)
+- [Mutation Variance](mutation-variance.md)
+- [Mutation Green](mutation-green.md)
+- [Mutation Potential](mutation-potential.md)
+- [Mutation Age Convolution](mutation-age-convolution.md)
 
 - [Process interpretation of allele age via time reversal](process-interpretation-of-allele-age-via-time-re.md)
 - [A one-dimensional diffusion conditioned on loss](diffusion-conditioned-on-loss.md)
