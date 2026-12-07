@@ -25,7 +25,8 @@ Bludov’s presentation at the prime two gives a counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.35 (J. R. J.
-Groves). UnsolvedMath record UM-00701227 (`KOU-16.35`), dataset ulamai/UnsolvedMath v1.8.0.
+Groves). UnsolvedMath record UM-00701227 (`KOU-16.35`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 (Nilpotent-by-nilpotent)-by-finite: some normal subgroup `M` of finite index has a normal nilpotent
 subgroup `N` with `M / N` nilpotent (the reading nilpotent-by-(nilpotent-by-finite) is equivalent,
