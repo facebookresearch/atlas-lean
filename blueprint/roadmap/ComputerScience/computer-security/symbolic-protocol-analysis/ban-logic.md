@@ -1,9 +1,8 @@
-# The BAN logic of authentication
+# BAN analysis with freshness from either input of a secret combination
 
-Construct the many-sorted logic `Logic` on `Formula`,
-up to `Formula.SynEquiv`, with the message-meaning rules for shared keys, public keys and secrets,
-cleartext nonce verification, jurisdiction, component observation and decryption, and forward
-freshness rules.
+Construct the many-sorted logic `Logic` on `Formula`, up to `Formula.SynEquiv`, with the
+message-meaning rules for shared keys, public keys and secrets, cleartext nonce verification,
+jurisdiction, component observation and decryption, and forward freshness rules.
 Ciphertexts carry an originator; encrypted message meaning and decryption require that originator
 to differ from the observer. Secret combinations are already idealized observations. The supplied
 `privateKeyOf` identifies matching private keys. `Logic.hypotheses`, `Logic.postulates` and

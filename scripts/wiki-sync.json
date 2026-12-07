@@ -52902,7 +52902,7 @@
 "Cslib.Security.SymbolicProtocols.BANWanted.IdealizedMessages": "d8c6e5eaad47bb17",
 "Cslib.Security.SymbolicProtocols.BANWanted.Logic": "8e8aa844c64d68cc",
 "Cslib.Security.SymbolicProtocols.BANWanted.Postulates": "989991b166abb762",
-"Cslib.Security.SymbolicProtocols.BANWanted.banLogic": "0b789f13232992fd",
+"Cslib.Security.SymbolicProtocols.BANWanted.banLogic": "46d2183e2ce82da9",
 "Cslib.Security.SymbolicProtocols.CascadeProtocol": "60659359bbc8bc51",
 "Cslib.Security.SymbolicProtocols.CascadeProtocol.Secure": "68f330347cda948e",
 "Cslib.Security.SymbolicProtocols.CascadeProtocol.generators": "4d04ad0c771752fb",

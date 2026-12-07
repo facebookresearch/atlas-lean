@@ -67,7 +67,7 @@
 - [Analysis Context](analysis-context.md)
 - [Idealized Messages](idealized-messages.md)
 - [Logic](logic.md)
-- [The BAN logic of authentication](ban-logic.md)
+- [BAN analysis with freshness from either input of a secret combination](ban-logic.md)
 - [Ping-pong protocols with one message variable per rule](ping-pong-protocols-with-one-variable.md)
 - [Trace inclusion of ping-pong protocols is undecidable](trace-inclusion-of-ping-pong-protocols.md)
 - [Trace inclusion and trace equivalence of security protocols](trace-inclusion-and-trace-equivalence.md)
