@@ -19,7 +19,8 @@ universe u
 
 namespace Cslib.Algorithms.Lean.SplayTree.Dictionary
 
-/-- Dictionary operations on one selected splay tree. -/
+/-- A dictionary operation on one selected splay tree, each at one key: `access key`,
+`insert key`, `delete key` or `split key`. -/
 inductive Operation (α : Type u) where
   | access (key : α)
   | insert (key : α)
@@ -57,7 +58,12 @@ def step {α : Type u} [LinearOrder α] (op : Operation α) (t : BinaryTree α) 
       let lower := if root? s = some x then .node x parts.1 .nil else parts.1
       ([lower, parts.2], rotations x t + 1)
 
-/-- Set semantics of an operation, including the two separate parts of a split. -/
+/-- Set semantics of an operation on a tree `t`, read from the output trees of `step`.
+For `access x`, `contains x t` is true exactly when `x ∈ t`, and the keys of the output
+trees are exactly those of `t`. For `insert x`, the keys of the output trees are those of
+`t` together with `x`; for `delete x`, those of `t` other than `x`. For `split x`, the
+first part holds exactly the keys of `t` that are at most `x`, and the second part exactly
+those greater than `x`. -/
 def Correct {α : Type u} [LinearOrder α] (op : Operation α) (t : BinaryTree α) : Prop :=
   let outputs := (step op t).1
   match op with
