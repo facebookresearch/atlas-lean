@@ -622,7 +622,7 @@ continuous in `x` and lies in `(0, 1)`. For every `ε > 0` there is `N₀` such 
 Source's version: for a continuous incentive and mutation matrix and sufficiently large `N`, local
 maxima and minima of the stationary distribution of the incentive process on two types are local
 minima of `D̂_d(E(ā), ā)` for `0 ≤ d < 1`, and interior extrema are local minima of
-`D̂_1(E(ā), ā)`; its proof shows only that these divergences are small at an extremum.
+`D̂_1(E(ā), ā)`.
 
 Source: derived here, after Lemma 1 and the proof of Theorem 1 of M. Harper and D. Fryer,
 "Stationary stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
