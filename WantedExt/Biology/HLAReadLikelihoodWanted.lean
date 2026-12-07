@@ -9,172 +9,82 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.StatisticalGenetics.ReadMixtureContamination
+public import Domains.Biology.Immunology.HLAReadLikelihood
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Data.Finset.Max
 
-/-! # Read-likelihood posterior and two-pass HLA allele typing -/
+/-! # Q93 fallback and a likelihood-share second pass for HLA allele typing
+
+Statements over the proved read-likelihood model `Domains.Biology.Immunology.HLAReadLikelihood`
+that it does not yet contain: the unaligned-pair fallback is the least probability of any base
+calls at quality 93, and a second pass that weights shared pairs by their share of the pair
+likelihood. -/
 
 @[expose] public section
 
-open scoped BigOperators NNReal
-open Domains.Biology.StatisticalGenetics.ReadMixtureContamination
+open scoped NNReal
+open Domains.Biology.Immunology.HLAReadLikelihood
 
 namespace WantedExt.Biology.HLAReadLikelihoodWanted
 
-/-- Full genomic allele sequences and paired reads for one HLA gene. `t : Fin 2` selects
-the first or second read; an alignment supplies the genomic position of each observed base.
-`runInsertSizes` contains insert sizes from the whole sequencing run. -/
-structure ReadData (A N : ℕ) where
-  genomeLength : Fin A → ℕ
-  allele : (m : Fin A) → Fin (genomeLength m) → Fin 4
-  length : Fin N → Fin 2 → ℕ
-  observed : (k : Fin N) → (t : Fin 2) → Fin (length k t) → Fin 4
-  quality : (k : Fin N) → (t : Fin 2) → Fin (length k t) → ℝ≥0
-  aligns : Fin A → Fin N → Bool
-  position : (m : Fin A) → (k : Fin N) → (t : Fin 2) → aligns m k = true →
-    Fin (length k t) → Fin (genomeLength m)
-  insertSize : Fin N → ℕ
-  runInsertSizes : List ℕ
+variable {A : Type*}
 
-/-- The four-category base-call law, marginalizing the existing sequencing-error indicator. -/
-noncomputable def baseProb (q : ℝ≥0) (a b : Fin 4) : ℝ :=
-  ∑ e : Bool, errorProb q e * alleleCallProb a e b
+/-- The sum of the natural logarithms of the two end likelihoods of a read pair at the reference
+bases of its alignment to candidate `a`, and zero when the pair does not align to `a`.
 
-/-- Base-call probability at an aligned genomic position. -/
-noncomputable def alignedBaseProb {A N : ℕ} (x : ReadData A N) (m : Fin A) (k : Fin N)
-    (t : Fin 2) (h : x.aligns m k = true) (i : Fin (x.length k t)) : ℝ :=
-  baseProb (x.quality k t i) (x.allele m (x.position m k t h i)) (x.observed k t i)
+Source: Shukla et al. (2015), Online Methods, “Allele inference”,
+<https://doi.org/10.1038/nbt.3344>. -/
+noncomputable def baseLog (r : ReadPair A) (a : A) : ℝ :=
+  match r.alignment a with
+  | some (x, y) => Real.log (r.left.likelihood x) + Real.log (r.right.likelihood y)
+  | none => 0
 
-/-- Empirical insert-size frequency in the whole run. -/
-noncomputable def insertFrequency {A N : ℕ} (x : ReadData A N) (k : Fin N) : ℝ :=
-  (x.runInsertSizes.count (x.insertSize k) : ℝ) / x.runInsertSizes.length
+/-- The weight of a read pair in the second pass for candidate `a` after the first allele `w`:
+the share `l_a / (l_a + l_w)` of the candidate's pair likelihood `l_a` when the pair aligns to
+both `a` and `w`, and `1` otherwise. Main's `secondWeight` instead uses shares of centered
+sequence log gains, as in the POLYSOLVER v1.0 script.
 
-/-- Prescribed unaligned-pair fallback: mismatches of quality 93 at every base of both reads. -/
-noncomputable def fallbackProbability {A N : ℕ} (x : ReadData A N) (k : Fin N) : ℝ :=
-  (phredErrorProb 93 / 3) ^ (x.length k 0 + x.length k 1)
-
-/-- Independent base positions in both reads and an independent insert size give the aligned
-likelihood; an unaligned pair receives the prescribed fallback. -/
-noncomputable def pairLikelihood {A N : ℕ} (x : ReadData A N) (m : Fin A) (k : Fin N) : ℝ :=
-  if h : x.aligns m k = true then
-    (∏ t : Fin 2, ∏ i, alignedBaseProb x m k t h i) * insertFrequency x k
-  else fallbackProbability x k
-
-/-- Conditional independence of read pairs gives their product likelihood. -/
-noncomputable def readLikelihood {A N : ℕ} (x : ReadData A N) (m : Fin A) : ℝ :=
-  ∏ k, pairLikelihood x m k
-
-/-- Finite Bayes evidence for ancestry-specific prior frequencies `f`. -/
-noncomputable def evidence {A N : ℕ} (x : ReadData A N) (f : Fin A → ℝ) : ℝ :=
-  ∑ m, f m * readLikelihood x m
-
-/-- Posterior of an allele in the finite independent-read model. -/
-noncomputable def posterior {A N : ℕ} (x : ReadData A N) (f : Fin A → ℝ) (m : Fin A) : ℝ :=
-  f m * readLikelihood x m / evidence x f
-
-/-- The set of read pairs aligned to a candidate allele; its cardinality is `N_m`. -/
-def alignedReads {A N : ℕ} (x : ReadData A N) (m : Fin A) : Finset (Fin N) :=
-  Finset.univ.filter fun k => x.aligns m k = true
-
-/-- Sum of the base-quality log probabilities across both reads of an aligned pair. -/
-noncomputable def baseLog {A N : ℕ} (x : ReadData A N) (m : Fin A) (k : Fin N) : ℝ :=
-  if h : x.aligns m k = true then
-    ∑ t : Fin 2, ∑ i, Real.log (alignedBaseProb x m k t h i)
-  else 0
-
-/-- Sum of the base and insert-size log probabilities for an aligned pair. -/
-noncomputable def alignedLogLikelihood {A N : ℕ} (x : ReadData A N) (m : Fin A)
-    (k : Fin N) : ℝ :=
-  if x.aligns m k = true then
-    baseLog x m k + Real.log (insertFrequency x k)
-  else 0
-
-/-- First-pass score: aligned-pair log likelihoods, unaligned-pair fallbacks, and the log prior. -/
-noncomputable def logScore {A N : ℕ} (x : ReadData A N) (f : Fin A → ℝ) (m : Fin A) : ℝ :=
-  (∑ k ∈ alignedReads x m, alignedLogLikelihood x m k) +
-    (∑ k ∈ Finset.univ \ alignedReads x m, Real.log (fallbackProbability x k)) + Real.log (f m)
-
-/-- Shared aligned pairs are down-weighted by their candidate-versus-winner likelihood ratio;
-all other pairs retain weight one. -/
-noncomputable def secondWeight {A N : ℕ} (x : ReadData A N) (w m : Fin A) (k : Fin N) : ℝ :=
-  if x.aligns m k && x.aligns w k then
-    pairLikelihood x m k / (pairLikelihood x m k + pairLikelihood x w k)
+Source: Shukla et al. (2015), Online Methods, “Allele inference”,
+<https://doi.org/10.1038/nbt.3344>. -/
+noncomputable def likelihoodShareWeight (run : List ℕ) (r : ReadPair A) (w a : A) : ℝ :=
+  if (r.alignment a).isSome && (r.alignment w).isSome then
+    pairLikelihood run r a / (pairLikelihood run r a + pairLikelihood run r w)
   else 1
 
-/-- Second-pass score weights only the base-quality log contribution; insert-size, fallback
-and prior contributions retain their first-pass values. -/
-noncomputable def secondLogScore {A N : ℕ} (x : ReadData A N) (f : Fin A → ℝ)
-    (w m : Fin A) : ℝ :=
-  (∑ k ∈ alignedReads x m,
-    (secondWeight x w m k * baseLog x m k + Real.log (insertFrequency x k))) +
-    (∑ k ∈ Finset.univ \ alignedReads x m, Real.log (fallbackProbability x k)) + Real.log (f m)
+/-- The second-pass score of candidate `a` after the first allele `w`: the log prior of `a`,
+plus, over the read pairs, the weighted `baseLog` and the log insert frequency of each pair
+aligned to `a`, and the log Q93 fallback `unalignedPenalty` of each pair that does not align.
+Only the base-quality log term is weighted.
 
-/-- **Read-likelihood posterior and two-pass HLA allele typing.** For finitely many candidate
-full genomic alleles of one HLA gene and read pairs each aligned to at least one candidate,
-use ancestry-specific population frequencies as priors. The base law is one categorical
-(one-draw multinomial) observation with match probability `1 - 10^(-q/10)` and each mismatch
-probability `10^(-q/10)/3`. Independence of positions, paired reads and insert sizes is encoded
-by `pairLikelihood` and `readLikelihood`; insert sizes use the empirical frequency in the run.
+Source: Shukla et al. (2015), Online Methods, “Allele inference”,
+<https://doi.org/10.1038/nbt.3344>. -/
+noncomputable def shareLogScore (prior : A → ℝ) (run : List ℕ) (reads : List (ReadPair A))
+    (w a : A) : ℝ :=
+  Real.log (prior a) + (reads.map fun r =>
+    if (r.alignment a).isSome then
+      likelihoodShareWeight run r w a * baseLog r a + Real.log (insertFrequency run r.insertSize)
+    else Real.log (unalignedPenalty r.left.length r.right.length)).sum
 
-Unaligned pairs receive `s_k = (10^(-9.3)/3)^(l_k1 + l_k2)`, so their log contribution is exactly
-`(l_k1 + l_k2) * log (10^(-9.3)/3)`, approximately `-22.5` times the total length (rounded to
-`-23` in the source). The fallback is the all-mismatch product at quality 93, rather than a
-lower bound for every possible quality-zero observation or insert-size frequency. For varying
-read lengths, the unaligned contribution is a sum; the page's `(N - N_m) * s'` is its special
-case when all unaligned log fallbacks agree.
-
-The posterior is the prior times the read likelihood divided by the evidence. To use the
-page's product denominator literally, `hEvidenceFactorization` explicitly requires that the
-given positive evidence factors multiply to the finite Bayes evidence. Conditional independence
-of reads given an allele alone does not imply this factorization for unconditional marginals.
-The log posterior differs from `logScore` by the allele-independent log evidence.
-
-A first allele maximizes `logScore`. For the second pass, pairs aligned to both a candidate
-and the first winner receive weight `l_mk / (l_mk + l_wk)`; pairs aligned only to the candidate
-retain weight one. We interpret the source's likelihood "weighted by a factor" as multiplying
-only the base-quality log contribution `baseLog` by this weight. The insert-size, unaligned
-fallback and allele prior contributions retain their first-pass values, as the source specifies
-for insert size and prior probability. A second allele maximizes `secondLogScore`. Ties are
-allowed, and no distinctness restriction on the two chosen alleles is imposed. Nonempty
-candidates and positive priors, aligned base probabilities and observed insert frequencies
-make real logarithms and the weight denominators valid; qualities are bounded by 93.
+/-- **Q93 fallback and likelihood-share second pass for HLA allele typing.** For ends of lengths
+`n` and `m` and any reference bases, the fallback `unalignedPenalty n m = (10^(-9.3)/3)^(n+m)`
+is the least probability that `emission` at quality 93 gives to any base calls on both ends.
+For a nonempty finite panel of candidates, positive priors and positive pair likelihoods, a
+first allele `w` maximizes the posterior; every likelihood-share weight lies in `[0, 1]`; and a
+second allele maximizes `shareLogScore` after `w`. Ties are allowed, and the two alleles need
+not be distinct.
 
 Source: S. A. Shukla, M. S. Rooney, M. Rajasagi, G. Tiao, P. M. Dixon, M. S. Lawrence et al.,
 "Comprehensive analysis of cancer-associated somatic mutations in class I HLA genes",
-Nature Biotechnology (2015), Online Methods, "Allele inference" and "Ethnicity inference and
-prior probability estimation", https://doi.org/10.1038/nbt.3344. -/
-public theorem_wanted readLikelihood_posterior_and_allele_selection {A N : ℕ}
-    (x : ReadData A N) (hA : 0 < A)
-    (hCoverage : ∀ k, ∃ m, x.aligns m k = true)
-    (hRun : x.runInsertSizes ≠ [])
-    (hQuality : ∀ k t i, x.quality k t i ≤ 93)
-    (hBase : ∀ m k t (h : x.aligns m k = true) i, 0 < alignedBaseProb x m k t h i)
-    (hInsert : ∀ k, 0 < insertFrequency x k)
-    (f : Fin A → ℝ) (hPrior : ∀ m, 0 < f m) (hPriorSum : ∑ m, f m = 1)
-    (readEvidence : Fin N → ℝ) (hReadEvidence : ∀ k, 0 < readEvidence k)
-    (hEvidenceFactorization : ∏ k, readEvidence k = evidence x f) :
-    (∀ (q : ℝ≥0) (a b : Fin 4),
-      baseProb q a b = (if b = a then 1 - phredErrorProb q else phredErrorProb q / 3)) ∧
-    (∀ (q : ℝ≥0) (a : Fin 4), (∀ b, 0 ≤ baseProb q a b) ∧ ∑ b, baseProb q a b = 1) ∧
-    (phredErrorProb 93 / 3 = (10 : ℝ) ^ (-9.3 : ℝ) / 3) ∧
-    (∀ (k : Fin N) (a : (t : Fin 2) → Fin (x.length k t) → Fin 4),
-      IsLeast (Set.range fun b : (t : Fin 2) → Fin (x.length k t) → Fin 4 =>
-        ∏ t : Fin 2, ∏ i, baseProb 93 (a t i) (b t i)) (fallbackProbability x k)) ∧
-    (∀ k, Real.log (fallbackProbability x k) =
-      (x.length k 0 + x.length k 1 : ℕ) * Real.log ((10 : ℝ) ^ (-9.3 : ℝ) / 3)) ∧
-    (∀ (m : Fin A) (s' : ℝ),
-      (∀ k ∈ Finset.univ \ alignedReads x m, Real.log (fallbackProbability x k) = s') →
-      (∑ k ∈ Finset.univ \ alignedReads x m, Real.log (fallbackProbability x k)) =
-        (N - (alignedReads x m).card : ℕ) * s') ∧
-    (∀ m, posterior x f m = f m * (∏ k, pairLikelihood x m k) / (∏ k, readEvidence k) ∧
-      Real.log (posterior x f m) = logScore x f m - Real.log (∏ k, readEvidence k)) ∧
-    (∃ w : Fin A, (∀ m, logScore x f m ≤ logScore x f w) ∧
-      (∀ m, posterior x f m ≤ posterior x f w) ∧
-      (∀ m k, secondWeight x w m k =
-        if x.aligns m k = true ∧ x.aligns w k = true then
-          pairLikelihood x m k / (pairLikelihood x m k + pairLikelihood x w k)
-        else 1) ∧
-      ∃ v : Fin A, ∀ m, secondLogScore x f w m ≤ secondLogScore x f w v)
+Nature Biotechnology (2015), Online Methods, "Allele inference",
+https://doi.org/10.1038/nbt.3344. -/
+public theorem_wanted readLikelihood_fallback_and_share_second_pass :
+    (∀ (n m : ℕ) (x : Fin n → Fin 4) (y : Fin m → Fin 4),
+      IsLeast (Set.range fun b : (Fin n → Fin 4) × (Fin m → Fin 4) =>
+        (∏ i, emission 93 (x i) (b.1 i)) * ∏ j, emission 93 (y j) (b.2 j))
+        (unalignedPenalty n m)) ∧
+    ∀ [Fintype A] [Nonempty A] (prior : A → ℝ) (run : List ℕ) (reads : List (ReadPair A)),
+      (∀ a, 0 < prior a) → (∀ a, ∀ r ∈ reads, 0 < pairLikelihood run r a) →
+      ∃ w : A, IsMaxOn (posterior prior run reads) Set.univ w ∧
+        (∀ a, ∀ r ∈ reads, likelihoodShareWeight run r w a ∈ Set.Icc 0 1) ∧
+        ∃ v : A, IsMaxOn (shareLogScore prior run reads w) Set.univ v
 
 end WantedExt.Biology.HLAReadLikelihoodWanted
