@@ -17,10 +17,11 @@ public import Domains.Biology.ProfileLikelihoodPrediction
 /-!
 # Profile-likelihood confidence sets and profile-wise prediction sets
 
-Profile log-likelihoods, profile confidence sets, and profile-wise prediction
-sets. The normalized log-likelihood and the full-likelihood confidence and
-prediction sets are defined in `Domains.Biology.ProfileLikelihoodPrediction`,
-and the coverage-transfer proposition is proved there.
+Profile log-likelihoods, the profile confidence sets, and the profile-wise
+prediction sets. The normalized log-likelihood and the full-likelihood
+confidence and prediction sets are defined in
+`Domains.Biology.ProfileLikelihoodPrediction`, and the coverage-transfer
+proposition is proved there.
 -/
 
 @[expose] public section
