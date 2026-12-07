@@ -17,8 +17,8 @@ namespace Cslib.Crypto.CounterStatefulMAC
 
 open Cslib.Crypto.Framework
 
-/-- Supply successive natural-number nonces to adaptive signing queries, returning the nonce
-with each tag. The initial counter is zero. -/
+/-- Starting at the supplied counter `i`, return `i` with the tag and advance to `i + 1`. The
+counter game starts at zero. -/
 def counterQueries {M T α : Type*} :
     ℕ → OracleComp M (ℕ × T) α → OracleComp (M × ℕ) T α
   | _, .pure a => .pure a
