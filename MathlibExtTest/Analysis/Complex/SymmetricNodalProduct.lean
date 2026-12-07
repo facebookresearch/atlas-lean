@@ -32,9 +32,19 @@ example : 2 ≤ Real.sinh π / π := by
   norm_num at h
   linarith
 
+-- At `z = 3/2`, on the boundary of the disc `‖z - 1‖ ≤ 1/2`, where `‖z‖ ‖z² - 1‖ = 15/8`.
+example : ‖((3 / 2 : ℝ) : ℂ)‖ * ‖((3 / 2 : ℝ) : ℂ) ^ 2 - 1‖ ≤ 2 :=
+  SymmetricNodalProduct.norm_mul_norm_sq_sub_one_le (by
+    rw [show ((3 / 2 : ℝ) : ℂ) - 1 = ((1 / 2 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
+    norm_num [Real.norm_eq_abs])
+
 -- At the centre of the disc `‖z - 1‖ ≤ 1/2`.
 example : ‖(1 : ℂ) ^ 2 - ((3 : ℝ) : ℂ) ^ 2‖ ≤ 3 ^ 2 + 1 :=
   SymmetricNodalProduct.norm_sq_sub_sq_le (by simp) (by norm_num)
+
+-- At the boundary `c = 2` of the hypothesis `2 ≤ c`.
+example : ‖(1 : ℂ) ^ 2 - ((2 : ℝ) : ℂ) ^ 2‖ ≤ 2 ^ 2 + 1 :=
+  SymmetricNodalProduct.norm_sq_sub_sq_le (by simp) le_rfl
 
 -- One affine factor, at `l = 1/4`.
 example : min (1 : ℝ) 3 ≤ (1 - 1 / 4) * 1 + 1 / 4 * 3 := by
