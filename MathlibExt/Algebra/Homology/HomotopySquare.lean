@@ -14,8 +14,8 @@ public import Mathlib.Algebra.Homology.Homotopy
 # Squares of complexes with a chosen homotopy
 
 A square consists of its two vertical maps and a homotopy from the top-right
-composite to the bottom-left composite. Composition retains this homotopy:
-its component is the sum of the two whiskered components.
+composite to the bottom-left composite. The composite witness is the sum of
+the two whiskered homotopies, with components given explicitly below.
 -/
 
 @[expose] public noncomputable section
@@ -29,7 +29,7 @@ namespace HomologicalComplex
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {ι : Type w} {c : ComplexShape ι}
 
-/-- A square of complexes together with its actual commutativity homotopy. -/
+/-- A square of complexes together with a chosen commutativity homotopy. -/
 structure HomotopySquare {K L K' L' : HomologicalComplex C c}
     (f : K ⟶ L) (g : K' ⟶ L') where
   left : K ⟶ K'
@@ -50,7 +50,7 @@ def ofComm (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g) :
 def id (f : K ⟶ L) : HomotopySquare f f :=
   ofComm (𝟙 K) (𝟙 L) (by simp)
 
-/-- The chosen homotopy for composition, with explicit association changes. -/
+/-- The composite witness obtained by whiskering the two commutativity homotopies. -/
 def compWitness (s : HomotopySquare f g) (t : HomotopySquare g k) :
     Homotopy (f ≫ (s.right ≫ t.right)) ((s.left ≫ t.left) ≫ k) :=
   (Homotopy.ofEq (Category.assoc f s.right t.right).symm).trans
@@ -72,7 +72,7 @@ theorem comp_left (s : HomotopySquare f g) (t : HomotopySquare g k) :
 theorem comp_right (s : HomotopySquare f g) (t : HomotopySquare g k) :
     (comp s t).right = s.right ≫ t.right := rfl
 
-/-- The off-diagonal term in composition is the sum of the whiskered witnesses. -/
+/-- The components of the composite witness are the sum of the whiskered components. -/
 @[simp]
 theorem comp_witness_hom (s : HomotopySquare f g) (t : HomotopySquare g k) (i j : ι) :
     (comp s t).witness.hom i j =
@@ -80,7 +80,7 @@ theorem comp_witness_hom (s : HomotopySquare f g) (t : HomotopySquare g k) (i j 
   simp [comp, compWitness, Homotopy.ofEq, Homotopy.trans,
     Homotopy.compRight, Homotopy.compLeft]
 
-/-- A coefficient functor sends the specified homotopy to its image. -/
+/-- Apply an additive coefficient functor to the square and its chosen homotopy. -/
 def mapCoefficients {D : Type u'} [Category.{v'} D] [Preadditive D]
     (F : C ⥤ D) [F.Additive] (s : HomotopySquare f g) :
     HomotopySquare ((F.mapHomologicalComplex c).map f)
@@ -117,7 +117,7 @@ theorem comp_witness_assoc (s : HomotopySquare f g) (t : HomotopySquare g k)
   simp only [comp_witness_hom, comp_left, comp_right, HomologicalComplex.comp_f,
     Preadditive.add_comp, Preadditive.comp_add, Category.assoc, add_assoc]
 
-/-- Identity composition preserves the actual witness components. -/
+/-- Composition with the identity square preserves the witness components. -/
 @[simp]
 theorem id_comp_witness_hom (s : HomotopySquare f g) (i j : ι) :
     (comp (id f) s).witness.hom i j = s.witness.hom i j := by
@@ -128,7 +128,7 @@ theorem comp_id_witness_hom (s : HomotopySquare f g) (i j : ι) :
     (comp s (id g)).witness.hom i j = s.witness.hom i j := by
   simp [comp_witness_hom, id, ofComm, Homotopy.ofEq]
 
-/-- Addition changes the two side maps and retains the sum of their witnesses. -/
+/-- Add the side maps and the commutativity homotopies of two squares. -/
 def add (s t : HomotopySquare f g) : HomotopySquare f g where
   left := s.left + t.left
   right := s.right + t.right
@@ -148,7 +148,7 @@ theorem add_witness_hom (s t : HomotopySquare f g) (i j : ι) :
     (add s t).witness.hom i j = s.witness.hom i j + t.witness.hom i j := by
   simp [add, Homotopy.ofEq, Homotopy.trans, Homotopy.add]
 
-/-- Integral scaling uses the native scalar action on a homotopy. -/
+/-- Multiply the side maps and the commutativity homotopy by an integer. -/
 def zsmul (n : ℤ) (s : HomotopySquare f g) : HomotopySquare f g where
   left := n • s.left
   right := n • s.right
@@ -168,7 +168,7 @@ theorem zsmul_witness_hom (n : ℤ) (s : HomotopySquare f g) (i j : ι) :
     (zsmul n s).witness.hom i j = n • s.witness.hom i j := by
   simp [zsmul, Homotopy.ofEq, Homotopy.trans, Homotopy.smul]
 
-/-- A closed correction keeps both side maps while changing the actual witness. -/
+/-- Add a closed homotopy to the witness without changing the side maps. -/
 def addClosedWitness (s : HomotopySquare f g) (z : Homotopy (0 : K ⟶ L') 0) :
     HomotopySquare f g where
   left := s.left

@@ -15,9 +15,9 @@ public meta import Mathlib.Tactic.Abel
 /-!
 # Higher coherence for mapping-cone square maps
 
-A comparison of two square maps includes homotopies of their side maps and a
-degree-minus-two cochain satisfying the specified boundary equation. The native
-cone homotopy constructor then gives a homotopy between the resulting maps.
+Homotopies of the side maps and a degree-minus-two cochain satisfying the
+required boundary equation compare two homotopy squares. This coherence
+defines a homotopy between the induced cone maps, hence equal maps on homology.
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +31,7 @@ namespace HomologicalComplex.HomotopySquare
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasBinaryBiproducts C]
   {K L K' L' : CochainComplex C ℤ} {f : K ⟶ L} {g : K' ⟶ L'}
 
-/-- The explicit higher datum required to compare two homotopy squares. -/
+/-- Side-map homotopies and a degree-minus-two filler comparing two homotopy squares. -/
 structure Coherence (s t : HomotopySquare f g) where
   left : Homotopy s.left t.left
   right : Homotopy s.right t.right
@@ -45,7 +45,7 @@ namespace Coherence
 
 variable {s t : HomotopySquare f g} (q : Coherence s t)
 
-/-- The source primitive has a minus sign on the left-side homotopy. -/
+/-- The shifted-source primitive includes the negative left-side homotopy. -/
 def sourcePrimitive : Cochain K (mappingCone g) (-2) :=
   -((Cochain.ofHomotopy q.left).comp (mappingCone.inl g) (by decide)) +
     q.filler.comp (Cochain.ofHom (mappingCone.inr g)) (add_zero (-2))
@@ -73,7 +73,7 @@ theorem source_equation :
     Cochain.comp_assoc, Cochain.ofHom_comp]
   abel
 
-/-- The target row follows the actual right-side homotopy. -/
+/-- The target row is the boundary equation for the right-side homotopy. -/
 theorem target_equation :
     Cochain.ofHom (mappingCone.inr f ≫ mappingCone.mapOfHomotopy s.witness) =
       δ (-1) 0 (targetPrimitive q) +
@@ -83,14 +83,14 @@ theorem target_equation :
     Cochain.sub_comp, Cochain.ofHom_comp]
   abel
 
-/-- The native constructor realizes exactly the supplied coherence. -/
+/-- The homotopy between the cone maps induced by the supplied coherence. -/
 def coneHomotopy :
     Homotopy (mappingCone.mapOfHomotopy s.witness)
       (mappingCone.mapOfHomotopy t.witness) :=
   mappingCone.descHomotopy f _ _ (sourcePrimitive q) (targetPrimitive q)
     (source_equation q) (target_equation q)
 
-/-- The induced homology maps agree when the higher coherence is supplied. -/
+/-- Coherent squares induce the same map on cone homology. -/
 theorem homologyMap_eq (i : ℤ) [ (mappingCone f).HasHomology i ]
     [ (mappingCone g).HasHomology i ] :
     homologyMap (mappingCone.mapOfHomotopy s.witness) i =
@@ -114,7 +114,7 @@ def symm : Coherence t s where
     simp only [Cochain.neg_comp, Cochain.comp_neg]
     abel
 
-/-- Shift all supplied coherence data, keeping the degree-minus-two filler unscaled. -/
+/-- Shift a coherence, with no additional scalar sign on its degree-minus-two filler. -/
 def shift (n : ℤ) : Coherence (shiftSquare s n) (shiftSquare t n) where
   left := q.left.shift n
   right := q.right.shift n
@@ -137,7 +137,7 @@ def shiftedConeHomotopy (n : ℤ) :
 
 end Coherence
 
-/-- A boundary relating two witnesses with identical side maps is sufficient. -/
+/-- A degree-minus-two boundary between witnesses defines a coherence with fixed side maps. -/
 def coherenceOfWitnessBoundary (a : K ⟶ K') (b : L ⟶ L')
     (H H' : Homotopy (f ≫ b) (a ≫ g)) (γ : Cochain K L' (-2))
     (hγ : δ (-2) (-1) γ = Cochain.ofHomotopy H - Cochain.ofHomotopy H') :
@@ -147,7 +147,7 @@ def coherenceOfWitnessBoundary (a : K ⟶ K') (b : L ⟶ L')
   filler := γ
   boundary := by simpa using hγ
 
-/-- A witness boundary earns an actual cone-map homotopy. -/
+/-- A degree-minus-two boundary between witnesses gives a homotopy between their cone maps. -/
 def mapOfHomotopy_homotopyOfWitnessBoundary (a : K ⟶ K') (b : L ⟶ L')
     (H H' : Homotopy (f ≫ b) (a ≫ g)) (γ : Cochain K L' (-2))
     (hγ : δ (-2) (-1) γ = Cochain.ofHomotopy H - Cochain.ofHomotopy H') :

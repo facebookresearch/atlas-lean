@@ -14,11 +14,11 @@ public meta import Mathlib.Tactic.Ext
 public meta import Mathlib.Tactic.Abel
 
 /-!
-# Homotopy-cofiber maps from squares with a chosen witness
+# Homotopy-cofiber maps from squares with a chosen homotopy
 
-The map is constructed by the native cofiber universal morphism. On the shifted
-source and target coordinates its matrix is `(a, 0; h, b)`. Composition uses the
-specified sum of whiskered homotopies, including at boundary degrees.
+A chosen commutativity homotopy defines a map of homotopy cofibers via `desc`.
+Its matrix in the shifted-source and target coordinates is `(a, 0; h, b)`.
+The construction requires a predecessor in each degree and respects composition.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +34,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasBinaryBiproducts C]
   {K L K' L' K'' L'' : HomologicalComplex C c}
   {f : K ⟶ L} {g : K' ⟶ L'} {k : K'' ⟶ L''}
 
-/-- The null homotopy used in the native cofiber descent constructor. -/
+/-- The null homotopy defining the map of homotopy cofibers via `desc`. -/
 def cofiberNullHomotopy (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) :
     Homotopy (f ≫ (s.right ≫ homotopyCofiber.inr g)) 0 :=
   (Homotopy.ofEq (Category.assoc f s.right (homotopyCofiber.inr g)).symm).trans
@@ -53,7 +53,7 @@ theorem cofiberNullHomotopy_hom (s : HomotopySquare f g)
     Homotopy.compRight, Homotopy.compLeft, homotopyCofiber.inrCompHomotopy_hom,
     homotopyCofiber.inr_f]
 
-/-- The actual map determined by the side maps and the chosen homotopy. -/
+/-- The map of homotopy cofibers determined by the side maps and the chosen homotopy. -/
 def cofiberMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) :
     homotopyCofiber f ⟶ homotopyCofiber g :=
   homotopyCofiber.desc f (s.right ≫ homotopyCofiber.inr g)
@@ -71,7 +71,7 @@ theorem inrX_cofiberMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) 
   simpa only [HomologicalComplex.comp_f, homotopyCofiber.inr_f] using
     congrArg (fun a => a.f i) (inr_cofiberMap s hc)
 
-/-- The shifted-source column includes the actual off-diagonal witness. -/
+/-- The shifted-source column contains the chosen homotopy as its off-diagonal entry. -/
 @[reassoc (attr := simp)]
 theorem inlX_cofiberMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j)
     (i j : ι) (hji : c.Rel j i) :
@@ -151,7 +151,7 @@ theorem cofiberMap_id (f : K ⟶ L) (hc : ∀ j, ∃ i, c.Rel i j) :
   · apply homotopyCofiber.ext_from_X' f i hi
     simp [id, ofComm, Homotopy.ofEq, Category.assoc]
 
-/-- Strict squares recover the existing native cofiber map. -/
+/-- A strictly commutative square gives the usual map of homotopy cofibers. -/
 theorem cofiberMap_ofComm (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     cofiberMap (ofComm a b w) hc =
@@ -165,7 +165,7 @@ theorem cofiberMap_ofComm (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g)
     simp [cofiberMap, ofComm, cofiberNullHomotopy, homotopyCofiber.mapArrowHom,
       Homotopy.ofEq, Category.assoc]
 
-/-- Coefficient transport uses the native comparison and the mapped witness. -/
+/-- The cofiber comparison intertwines coefficient transport and the mapped witness. -/
 theorem cofiberMap_mapCoefficients {D : Type u'} [Category.{v'} D] [Preadditive D]
     [HasBinaryBiproducts D] (F : C ⥤ D) [F.Additive]
     (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) :
@@ -188,7 +188,7 @@ theorem cofiberMap_mapCoefficients {D : Type u'} [Category.{v'} D] [Preadditive 
       homotopyCofiber.inrX_mapHomologicalComplexObjXIso_inv,
       ← F.map_comp, Category.assoc, HomologicalComplex.comp_f]
 
-/-- The actual cofiber map is additive in all three pieces of square data. -/
+/-- The cofiber map is additive in the side maps and the commutativity homotopy. -/
 theorem cofiberMap_add (s t : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) :
     cofiberMap (add s t) hc = cofiberMap s hc + cofiberMap t hc := by
   ext i
@@ -199,7 +199,7 @@ theorem cofiberMap_add (s t : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j)
   · apply homotopyCofiber.ext_from_X' f i hi
     simp [add_f_apply, Category.assoc, Preadditive.comp_add]
 
-/-- Integral scaling changes the actual map by the same scalar. -/
+/-- Integral scaling of a homotopy square scales its cofiber map by the same integer. -/
 theorem cofiberMap_zsmul (n : ℤ) (s : HomotopySquare f g)
     (hc : ∀ j, ∃ i, c.Rel i j) : cofiberMap (zsmul n s) hc = n • cofiberMap s hc := by
   ext i
@@ -211,7 +211,7 @@ theorem cofiberMap_zsmul (n : ℤ) (s : HomotopySquare f g)
     simp [zsmul_f_apply, Preadditive.zsmul_comp,
       Preadditive.comp_zsmul, Category.assoc]
 
-/-- The four entries describe a map between the actual degreewise biproducts. -/
+/-- The four matrix entries of the cofiber map in the degreewise biproduct coordinates. -/
 theorem cofiberMap_component_matrix (s : HomotopySquare f g)
     (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.Rel i j) :
     (homotopyCofiber.XIsoBiprod f i j hij).inv ≫ (cofiberMap s hc).f i ≫

@@ -18,11 +18,11 @@ public meta import Lean.Elab.Tactic.Omega
 /-!
 # Integer cross terms and triple coherence composition
 
-A preformed four-term integer complex with zero differential supports actual
+An integer complex concentrated in four degrees with zero differential has
 cochains in degrees minus one, minus two and minus three. The horizontal
-coherence operations have nonzero cross terms, and both triple compositions
-read as the same integer. A separate identity-disk control uses nonzero
-endpoint homotopies for vertical composition.
+fillers have nonzero cross terms, and the two triple composites have the same
+integer value. A separate identity-disk example has nonzero endpoint
+homotopies in a vertical composition.
 -/
 
 @[expose] public noncomputable section
@@ -36,7 +36,7 @@ namespace MathlibExtTest.IntegerTripleCoherence
 private abbrev C := ModuleCat.{0} ℤ
 private abbrev Z : C := ModuleCat.of ℤ ℤ
 
-/-- The complex is formed before its cochains and higher coherences. -/
+/-- The four-term integer complex with zero differential. -/
 private def E : CochainComplex C ℤ where
   X i := if i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 then Z else 0
   d _ _ := 0
@@ -94,7 +94,7 @@ private lemma square_cochain (z : Cochain E E (-1)) :
   exact congrArg Subtype.val ((Cochain.equivHomotopy (f ≫ 𝟙 E) ((𝟙 E) ≫ f)).apply_symm_apply
     ⟨z, by rw [all_cochains_closed]; simp [f]⟩)
 
-/-- All input fillers are preformed native cochains with an earned zero boundary. -/
+/-- The degree-minus-two fillers, whose boundaries vanish in the zero-differential complex. -/
 private def coherence (H U V : Cochain E E (-1)) (Γ : Cochain E E (-2)) :
     Coherence (square H) (square H) where
   left := endpointLoop U
@@ -111,7 +111,7 @@ private def t := coherence (e10 17) 0 (e10 19) (e20 23)
 private def leftTriple := horizontal (horizontal q r) t
 private def rightTriple := horizontal q (horizontal r t)
 
-/-- These readers evaluate actual cochain components after canonical object maps. -/
+/-- The coordinate evaluations of the cochain components. -/
 private def read20 (z : Cochain E E (-2)) : ℤ :=
   (σ₂.inv ≫ z.v 2 0 (by omega) ≫ σ₀.hom).hom 1
 
@@ -147,7 +147,7 @@ example : read20 rightTriple.filler = (86 : ℤ) := by
   rw [← horizontal_filler_assoc q r t]
   exact triple_read
 
-/-- The degree-minus-three correction has two independently nonzero products. -/
+/-- The two nonzero products in the degree-minus-three interchange correction. -/
 private def qI := coherence 0 (e32 2) (e32 2) (e31 11)
 private def rI := coherence 0 (e21 3) (e10 7 + e21 7) (e20 13)
 
@@ -168,7 +168,7 @@ example : read30 (interchangeThird qI rI) = (51 : ℤ) := by
     Cochain.single_v, Cochain.single_v_eq_zero, Category.assoc,
     ModuleCat.hom_zsmul, ModuleCat.hom_comp, LinearMap.comp_apply]
 
-/-- The existing identity-disk model supplies nonzero endpoint homotopies. -/
+/-- Vertical composition in the identity-disk model with nonzero endpoint homotopies. -/
 example :
     (vertical MathlibExtTest.IntegerSquareWitnessBoundary.endpointCoherence
       MathlibExtTest.IntegerSquareWitnessBoundary.endpointCoherence.symm).filler = 0 := by
@@ -183,7 +183,7 @@ example :
   (vertical MathlibExtTest.IntegerSquareWitnessBoundary.endpointCoherence
     MathlibExtTest.IntegerSquareWitnessBoundary.endpointCoherence.symm).coneHomotopy
 
-/-- The same preformed filler is transported by an actual additive coefficient functor. -/
+/-- The filler transported by the additive forgetful coefficient functor. -/
 private abbrev F : C ⥤ AddCommGrpCat.{0} := forget₂ C (AddCommGrpCat.{0})
 
 example :

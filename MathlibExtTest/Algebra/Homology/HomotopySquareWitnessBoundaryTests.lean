@@ -15,12 +15,12 @@ public meta import Mathlib.Tactic.Abel
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Integer shear witnesses and an earned higher boundary
+# Integer shear witnesses and a higher boundary
 
-Closed degree-minus-one witnesses on zero arrows induce different shear maps
-on actual cone homology. A second model uses the identity disk: the specified
-degree-minus-two primitive changes the witness by a boundary and supplies an
-actual cone-map homotopy.
+Closed homotopies on zero arrows give shear maps with distinct effects on cone
+homology. In an identity-disk model, a degree-minus-two primitive relates two
+witnesses by a boundary. The primitive defines a homotopy between the
+corresponding cone maps.
 -/
 
 @[expose] public noncomputable section
@@ -30,7 +30,7 @@ open MathlibExtTest.IntegerHomotopySquare
 
 namespace MathlibExtTest.IntegerSquareWitnessBoundary
 
-/-- The closed witness is formed from native single-complex evaluations. -/
+/-- The closed witness defined by the single-complex evaluation maps. -/
 def shearCochain (r : ℤ) : Cochain F G (-1) :=
   Cochain.single (σF.hom ≫ (r • 𝟙 Z) ≫ σG.inv) (-1)
 
@@ -38,7 +38,7 @@ lemma shearCochain_closed (r : ℤ) : δ (-1) 0 (shearCochain r) = 0 := by
   rw [shearCochain, Cochain.δ_single _ (-1) 0 (by decide) 0 1 rfl rfl]
   simp [F_d_zero, G_d_zero]
 
-/-- The witness is chosen before constructing its cone map. -/
+/-- The homotopy square with the specified integer shear witness. -/
 def shearSquare (r : ℤ) : HomologicalComplex.HomotopySquare f f where
   left := 𝟙 F
   right := 𝟙 G
@@ -103,7 +103,7 @@ example : ¬ Nonempty (Homotopy (shearMap 0) (shearMap 2)) := by
   rintro ⟨h⟩
   exact zero_and_two_homology_differ (h.homologyMap_eq 0)
 
-/-- The odd shift acts on the specified homotopy by its actual sign. -/
+/-- An odd shift negates the components of the specified homotopy. -/
 example :
     (σF.inv ≫ (F.shiftFunctorObjXIso 1 0 1 rfl).inv ≫
       (HomologicalComplex.HomotopySquare.shiftSquare (shearSquare 2) 1).witness.hom 0 (-1) ≫
@@ -113,7 +113,7 @@ example :
     ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zsmul,
     Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc]
 
-/-- A second single complex supplies a genuine degree-minus-two primitive. -/
+/-- The second single complex used to define the degree-minus-two primitive. -/
 abbrev F₂ : CochainComplex C ℤ := (HomologicalComplex.single C shape 2).obj Z
 abbrev σ₂ : F₂.X 2 ≅ Z := HomologicalComplex.singleObjXSelf shape 2 Z
 abbrev f₂ : F₂ ⟶ D := 0
@@ -151,7 +151,7 @@ lemma boundarySquare_cochain :
     ⟨boundaryWitness, by simp [f₂, boundaryWitness_closed]⟩
   exact congrArg Subtype.val h
 
-/-- The supplied primitive earns the comparison of these two witnesses. -/
+/-- The coherence defined by the boundary of the specified primitive. -/
 def higherCoherence : HomologicalComplex.HomotopySquare.Coherence zeroSquare boundarySquare :=
   HomologicalComplex.HomotopySquare.coherenceOfWitnessBoundary (𝟙 F₂) (𝟙 D)
     zeroSquare.witness boundarySquare.witness (-primitive) (by
@@ -164,7 +164,7 @@ def zeroMap : mappingCone f₂ ⟶ mappingCone f₂ :=
 def boundaryMap : mappingCone f₂ ⟶ mappingCone f₂ :=
   mappingCone.mapOfHomotopy boundarySquare.witness
 
-/-- Both class and reader are formed directly in the actual cone. -/
+/-- The homology class and coordinate projection in the cone. -/
 def higherGenerator : Z ⟶ (mappingCone f₂).X 1 :=
   σ₂.inv ≫ (mappingCone.inl f₂).v 2 1 (by omega)
 
@@ -237,7 +237,7 @@ example : higherClass.hom 1 ≠ 0 := by
   rw [hr, map_zero] at hp
   norm_num at hp
 
-/-- Both endpoint homotopies are nonzero in this comparison of identity-disk squares. -/
+/-- The nonzero endpoint homotopies comparing the identity-disk squares. -/
 def endpointIdentitySquare : HomologicalComplex.HomotopySquare (𝟙 D) (𝟙 D) :=
   HomologicalComplex.HomotopySquare.ofComm (𝟙 D) (𝟙 D) (by simp)
 
@@ -249,7 +249,7 @@ lemma diskContraction_cochain : Cochain.ofHomotopy diskContraction = diskPrimiti
     ⟨diskPrimitive, by rw [diskPrimitive_boundary]; simp⟩
   exact congrArg Subtype.val h
 
-/-- The same disk contraction on both sides earns a coherence with zero filler. -/
+/-- The disk contraction on both sides defines a coherence with zero filler. -/
 def endpointCoherence :
     HomologicalComplex.HomotopySquare.Coherence endpointIdentitySquare endpointZeroSquare where
   left := diskContraction

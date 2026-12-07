@@ -16,9 +16,9 @@ public meta import Mathlib.Tactic.Abel
 /-!
 # Mapping-cylinder maps of squares with a chosen homotopy
 
-The defining cylinder arrow is `(id,-f)`, so the square homotopy contributes
-with a minus sign on the shifted-source column. Both endpoint maps remain
-strictly natural. Projection naturality is earned by the cylinder deformation.
+The defining cylinder arrow is `(id,-f)`, so the commutativity homotopy enters
+the shifted-source column with a minus sign. The endpoint maps are strictly
+natural, and the deformation retraction gives projection naturality up to homotopy.
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +44,7 @@ lemma cylinderArrow_right (s : HomotopySquare f g) :
       s.left ≫ biprod.inl - (s.left ≫ g) ≫ biprod.inr := by
   simp [mappingCylinder.arrow_eq, Preadditive.comp_sub, Category.assoc]
 
-/-- The original witness is negated in the actual defining cylinder arrow. -/
+/-- The square of defining cylinder arrows uses the negative commutativity homotopy. -/
 def cylinderArrowWitness (s : HomotopySquare f g) :
     Homotopy (mappingCylinder.arrow f ≫ biprod.map s.left s.right)
       (s.left ≫ mappingCylinder.arrow g) :=
@@ -62,12 +62,12 @@ theorem cylinderArrowWitness_hom (s : HomotopySquare f g) (i j : ι) :
   simp [cylinderArrowWitness, Homotopy.ofEq, Homotopy.refl, Homotopy.trans,
     Homotopy.add, Homotopy.smul, Homotopy.compRight]
 
-/-- The actual square between the two defining cylinder arrows. -/
+/-- The homotopy square between the defining cylinder arrows. -/
 def cylinderArrowSquare (s : HomotopySquare f g) :
     HomotopySquare (mappingCylinder.arrow f) (mappingCylinder.arrow g) :=
   ⟨s.left, biprod.map s.left s.right, cylinderArrowWitness s⟩
 
-/-- The native cofiber map applied to the actual cylinder-arrow square. -/
+/-- The cylinder map induced by the homotopy square of defining arrows. -/
 def cylinderMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j) :
     mappingCylinder f ⟶ mappingCylinder g :=
   cofiberMap (cylinderArrowSquare s) hc
@@ -84,7 +84,7 @@ theorem target_cylinderMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i 
     mappingCylinder.target f ≫ cylinderMap s hc = s.right ≫ mappingCylinder.target g := by
   simp [mappingCylinder.target, cylinderMap, cylinderArrowSquare, Category.assoc]
 
-/-- The shifted-source formula displays the actual negative witness correction. -/
+/-- The shifted-source column has the negative commutativity homotopy as its correction. -/
 @[reassoc]
 theorem inlX_cylinderMap (s : HomotopySquare f g) (hc : ∀ j, ∃ i, c.Rel i j)
     (i j : ι) (hji : c.Rel j i) :
@@ -123,7 +123,7 @@ theorem cylinderMap_id (f : K ⟶ L) (hc : ∀ j, ∃ i, c.Rel i j) :
   · apply homotopyCofiber.ext_from_X' (mappingCylinder.arrow f) i hi
     simp [cylinderMap, cylinderArrowSquare, id, ofComm, Category.assoc]
 
-/-- Projection naturality follows the actual cylinder deformation retraction. -/
+/-- The cylinder deformation retraction gives projection naturality up to homotopy. -/
 def cylinderProjectionHomotopy (s : HomotopySquare f g)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     Homotopy (cylinderMap s hc ≫ mappingCylinder.projection g)
@@ -135,7 +135,7 @@ def cylinderProjectionHomotopy (s : HomotopySquare f g)
           simp only [Category.assoc, target_cylinderMap_assoc,
             mappingCylinder.target_projection, Category.comp_id])))
 
-/-- The projection square commutes on actual homology whenever the objects have homology. -/
+/-- The projection square commutes after taking homology. -/
 theorem cylinderProjection_homologyMap (s : HomotopySquare f g)
     (hc : ∀ j, ∃ i, c.Rel i j) (i : ι)
     [(mappingCylinder f).HasHomology i] [(mappingCylinder g).HasHomology i]
@@ -145,7 +145,7 @@ theorem cylinderProjection_homologyMap (s : HomotopySquare f g)
   simpa only [HomologicalComplex.homologyMap_comp] using
     (cylinderProjectionHomotopy s hc).homologyMap_eq i
 
-/-- Strict squares recover the previously defined cylinder map. -/
+/-- A strictly commutative square gives the usual cylinder map. -/
 theorem cylinderMap_ofComm (a : K ⟶ K') (b : L ⟶ L') (w : f ≫ b = a ≫ g)
     (hc : ∀ j, ∃ i, c.Rel i j) :
     cylinderMap (ofComm a b w) hc =

@@ -16,9 +16,9 @@ public meta import Lean.Elab.Tactic.Omega
 /-!
 # Composition and interchange of explicit square coherences
 
-Vertical composition adds the specified primitives. Horizontal composition has
-the two degree-minus-two cross terms `-U J + H' X`. Interchange carries explicit
-second endpoint primitives and a degree-minus-three correction.
+Vertical composition adds the side-map homotopies and fillers. Horizontal
+composition includes two signed cross terms of degree minus two. Interchange
+is expressed by two endpoint primitives and a correction of degree minus three.
 -/
 
 @[expose] public noncomputable section
@@ -61,7 +61,7 @@ private theorem square_comp_cochain (s : HomotopySquare f g) (t : HomotopySquare
   simp [Cochain.ofHomotopy, comp_witness_hom,
     Cochain.comp_zero_cochain_v, Cochain.zero_cochain_comp_v]
 
-/-- Vertical composition adds the actual endpoint homotopies and fillers. -/
+/-- Vertical composition adds the endpoint homotopies and degree-minus-two fillers. -/
 def vertical {s t r : HomotopySquare f g} (q : Coherence s t) (p : Coherence t r) :
     Coherence s r where
   left := q.left.trans p.left
@@ -88,7 +88,7 @@ def horizontalRight {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     Homotopy (comp s t).right (comp s' t').right :=
   (q.right.compRight t.right).trans (r.right.compLeft s'.right)
 
-/-- The two cross terms have signs forced by native differential composition. -/
+/-- The horizontal filler includes the two signed products of side and witness homotopies. -/
 def horizontalFiller {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (q : Coherence s s') (r : Coherence t t') : Cochain K₀ L₂ (-2) :=
   q.filler.comp (Cochain.ofHom t.right) (add_zero (-2)) +
@@ -96,7 +96,7 @@ def horizontalFiller {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (Cochain.ofHomotopy q.left).comp (Cochain.ofHomotopy t.witness) (by decide) +
     (Cochain.ofHomotopy s'.witness).comp (Cochain.ofHomotopy r.right) (by decide)
 
-/-- The cross terms supply the actual boundary for horizontal composition. -/
+/-- The horizontal filler satisfies the boundary equation for the composite squares. -/
 theorem horizontal_boundary {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (q : Coherence s s') (r : Coherence t t') :
     δ (-2) (-1) (horizontalFiller q r) =
@@ -128,7 +128,7 @@ theorem horizontal_filler {s s' : HomotopySquare f g} {t t' : HomotopySquare g k
     (q : Coherence s s') (r : Coherence t t') :
     (horizontal q r).filler = horizontalFiller q r := rfl
 
-/-- The actual cochains of the endpoint paths are their two ordered summands. -/
+/-- The endpoint-path cochains are the sums of their two whiskered components. -/
 theorem horizontalLeft_cochain {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (q : Coherence s s') (r : Coherence t t') :
     Cochain.ofHomotopy (horizontalLeft q r) =
@@ -143,7 +143,7 @@ theorem horizontalRight_cochain {s s' : HomotopySquare f g} {t t' : HomotopySqua
         (Cochain.ofHom s'.right).comp (Cochain.ofHomotopy r.right) (zero_add (-1)) := by
   rw [horizontalRight, ofHomotopy_trans, ofHomotopy_compRight, ofHomotopy_compLeft]
 
-/-- The chosen horizontal filler is associative with the chosen square composition. -/
+/-- The horizontal filler is associative for the specified composite witnesses. -/
 theorem horizontal_filler_assoc {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     {r r' : HomotopySquare k l} (q : Coherence s s') (p : Coherence t t')
     (z : Coherence r r') :
@@ -186,13 +186,13 @@ theorem vertical_filler_mapCoefficients {D : Type u'} [Category.{v'} D] [Preaddi
       (vertical (mapCoefficients F q) (mapCoefficients F p)).filler := by
   simp only [vertical_filler, Cochain.map_add, mapCoefficients]
 
-/-- The native cone homotopy is represented by its two actual source primitives. -/
+/-- The cone-homotopy cochain is given by its shifted-source and target primitives. -/
 theorem coneHomotopy_cochain {s t : HomotopySquare f g} (q : Coherence s t) :
     Cochain.ofHomotopy q.coneHomotopy =
       mappingCone.descCochain f q.sourcePrimitive q.targetPrimitive (by decide) := by
   simp [Coherence.coneHomotopy, mappingCone.descHomotopy, Cochain.equivHomotopy]
 
-/-- The realized cone homotopies compose vertically with the same primitives. -/
+/-- Vertical composition of coherences realizes vertical composition of cone homotopies. -/
 theorem coneHomotopy_vertical {s t r : HomotopySquare f g}
     (q : Coherence s t) (p : Coherence t r) :
     Cochain.ofHomotopy (vertical q p).coneHomotopy =
@@ -204,7 +204,7 @@ theorem coneHomotopy_vertical {s t r : HomotopySquare f g}
     Cochain.comp_add, Cochain.add_comp, neg_add]
   abel
 
-/-- Compose the two realized homotopies in the same chosen horizontal order. -/
+/-- Compose the cone homotopies in the order used by horizontal coherence composition. -/
 def horizontalConeHomotopy {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (q : Coherence s s') (r : Coherence t t') :
     Homotopy (mappingCone.mapOfHomotopy (comp s t).witness)
@@ -214,7 +214,7 @@ def horizontalConeHomotopy {s s' : HomotopySquare f g} {t t' : HomotopySquare g 
       ((r.coneHomotopy.compLeft (mappingCone.mapOfHomotopy s'.witness)).trans
         (Homotopy.ofEq (mapOfHomotopy_comp s' t').symm)))
 
-/-- The cross-term filler realizes exactly the chosen composition of cone homotopies. -/
+/-- Horizontal coherence composition realizes the specified composite cone homotopy. -/
 theorem coneHomotopy_horizontal {s s' : HomotopySquare f g} {t t' : HomotopySquare g k}
     (q : Coherence s s') (r : Coherence t t') :
     Cochain.ofHomotopy (horizontal q r).coneHomotopy =
@@ -237,7 +237,7 @@ theorem coneHomotopy_horizontal {s s' : HomotopySquare f g} {t t' : HomotopySqua
       horizontalRight_cochain, Coherence.targetPrimitive]
     abel
 
-/-- Interchange has an actual second primitive at each endpoint. -/
+/-- The degree-minus-two primitive for interchange at the left endpoint. -/
 def interchangeLeft {s₁ s₂ : HomotopySquare f g} {t₀ t₁ : HomotopySquare g k}
     (q₂ : Coherence s₁ s₂) (r₁ : Coherence t₀ t₁) : Cochain K₀ K₂ (-2) :=
   (Cochain.ofHomotopy q₂.left).comp (Cochain.ofHomotopy r₁.left) (by decide)
@@ -246,7 +246,7 @@ def interchangeRight {s₁ s₂ : HomotopySquare f g} {t₀ t₁ : HomotopySquar
     (q₂ : Coherence s₁ s₂) (r₁ : Coherence t₀ t₁) : Cochain L₀ L₂ (-2) :=
   (Cochain.ofHomotopy q₂.right).comp (Cochain.ofHomotopy r₁.right) (by decide)
 
-/-- The third primitive is forced by the two native differential signs. -/
+/-- The degree-minus-three correction to the horizontal-vertical interchange filler. -/
 def interchangeThird {s₁ s₂ : HomotopySquare f g} {t₀ t₁ : HomotopySquare g k}
     (q₂ : Coherence s₁ s₂) (r₁ : Coherence t₀ t₁) : Cochain K₀ L₂ (-3) :=
   q₂.filler.comp (Cochain.ofHomotopy r₁.right) (by decide) -
@@ -267,7 +267,7 @@ theorem interchange_left_boundary {s₀ s₁ s₂ : HomotopySquare f g}
     Int.negOnePow_neg, Int.negOnePow_one, Units.neg_smul, one_smul]
   abel
 
-/-- The right endpoint has the analogous, separately typed primitive. -/
+/-- The right-endpoint interchange difference is the boundary of its second primitive. -/
 theorem interchange_right_boundary {s₀ s₁ s₂ : HomotopySquare f g}
     {t₀ t₁ t₂ : HomotopySquare g k}
     (q₁ : Coherence s₀ s₁) (q₂ : Coherence s₁ s₂)

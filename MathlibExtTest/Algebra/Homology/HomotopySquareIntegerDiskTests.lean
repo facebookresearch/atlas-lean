@@ -19,10 +19,10 @@ public meta import Lean.Elab.Tactic.Omega
 /-!
 # Integer values for a non-strict homotopy square into a disk
 
-The target disk has identity differential from degree zero to degree one.
-The map from the degree-one single complex is nonzero and null homotopic.
-Its chosen negative homotopy defines a cone map whose raw image `(1,-1)`
-is a nonzero homology class, detected by the first-coordinate reader.
+The identity disk has its nonzero differential from degree zero to degree one.
+The degree-one inclusion is nonzero and has a chosen negative null homotopy.
+The induced cone map sends the source generator to the cycle `(1,-1)`, whose
+nonzero homology class is detected by the first-coordinate projection.
 -/
 
 @[expose] public noncomputable section
@@ -60,7 +60,7 @@ lemma D_d : D.d 0 1 = σD₀.hom ≫ σD₁.inv := by
   simpa only [Category.id_comp] using
     HomologicalComplex.double_d (𝟙 Z) (by rfl : shape.Rel 0 1) (by omega)
 
-/-- The backward map of the actual identity disk. -/
+/-- The backward map of the identity disk. -/
 def diskBackward : D.X 1 ⟶ D.X 0 := σD₁.hom ≫ σD₀.inv
 
 lemma diskBackward_d : diskBackward ≫ D.d 0 1 = 𝟙 (D.X 1) := by
@@ -69,7 +69,7 @@ lemma diskBackward_d : diskBackward ≫ D.d 0 1 = 𝟙 (D.X 1) := by
 lemma d_diskBackward : D.d 0 1 ≫ diskBackward = 𝟙 (D.X 0) := by
   simp only [diskBackward, D_d, Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id]
 
-/-- A contraction cochain formed directly from the disk differential. -/
+/-- The contraction cochain defined by the disk differential. -/
 def diskPrimitive : Cochain D D (-1) := Cochain.single diskBackward (-1)
 
 lemma diskPrimitive_boundary : δ (-1) 0 diskPrimitive = Cochain.ofHom (𝟙 D) := by
@@ -86,7 +86,7 @@ lemma diskPrimitive_boundary : δ (-1) 0 diskPrimitive = Cochain.ofHom (𝟙 D) 
         HomologicalComplex.isZero_double_X (𝟙 Z) (by rfl : shape.Rel 0 1) i h₀ h₁
       exact hz.eq_of_src _ _
 
-/-- Contractibility is earned by the preformed disk primitive. -/
+/-- The disk contraction defines a homotopy from the identity map to zero. -/
 def diskContraction : Homotopy (𝟙 D) 0 :=
   (Cochain.equivHomotopy (𝟙 D) 0).symm
     ⟨diskPrimitive, by rw [diskPrimitive_boundary]; simp⟩
@@ -104,14 +104,14 @@ lemma ψ_read_one : σF.inv ≫ ψ.f 1 ≫ σD₁.hom = 𝟙 Z := by
   simp only [ψ_f_one, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
     Category.comp_id]
 
-/-- The homotopy is obtained from the actual disk contraction. -/
+/-- The null homotopy of the degree-one inclusion induced by the disk contraction. -/
 def inclusionNullHomotopy : Homotopy ψ 0 :=
   (Homotopy.ofEq (Category.comp_id ψ).symm).trans
     ((diskContraction.compLeft ψ).trans (Homotopy.ofEq (by simp)))
 
 abbrev f : F ⟶ G := 0
 
-/-- A genuinely non-strict square: both top-right maps vanish, while `ψ` is nonzero. -/
+/-- A non-strict homotopy square defined by the negative null homotopy of `ψ`. -/
 def diskSquare : HomologicalComplex.HomotopySquare f ψ where
   left := 𝟙 F
   right := 0
@@ -124,11 +124,11 @@ lemma diskSquare_witness : diskSquare.witness.hom 1 0 = -(σF.hom ≫ σD₀.inv
     Homotopy.symm, Homotopy.compLeft, diskContraction, Cochain.equivHomotopy,
     diskPrimitive, Cochain.single_v, ψ_f_one, diskBackward, Category.assoc]
 
-/-- The raw source generator is formed before the cone map. -/
+/-- The source generator defined by the shifted-source cone inclusion. -/
 def sourceGenerator : Z ⟶ (mappingCone f).X 0 :=
   σF.inv ≫ (mappingCone.inl f).v 1 0 (by omega)
 
-/-- The raw target cycle is formed from the two actual cone inclusions. -/
+/-- The target cycle defined by the two cone inclusions. -/
 def targetCycle : Z ⟶ (mappingCone ψ).X 0 :=
   σF.inv ≫ (mappingCone.inl ψ).v 1 0 (by omega) - σD₀.inv ≫ (mappingCone.inr ψ).f 0
 
@@ -143,7 +143,7 @@ lemma targetCycle_cycle : targetCycle ≫ (mappingCone ψ).d 0 1 = 0 := by
   simp only [F_d_zero, zero_comp, sub_zero, ψ_f_one, D_d,
     Category.assoc, Iso.inv_hom_id_assoc, sub_self]
 
-/-- The target reader is an independent actual coordinate projection. -/
+/-- The first-coordinate projection from the target cone. -/
 def targetReader₀ : (mappingCone ψ).X 0 ⟶ Z :=
   (mappingCone.fst ψ).1.v 0 1 rfl ≫ σF.hom
 
@@ -161,7 +161,7 @@ lemma targetCone_negative_zero : IsZero ((mappingCone ψ).X (-1)) := by
     HomologicalComplex.isZero_double_X (𝟙 Z) (by rfl : shape.Rel 0 1) (-1)
       (by omega) (by omega)⟩
 
-/-- Both classes use native cycles and quotients of the actual cone complexes. -/
+/-- The homology classes represented by the specified source and target cycles. -/
 def sourceCycles : Z ⟶ (mappingCone f).cycles 0 :=
   (mappingCone f).liftCycles sourceGenerator 1 (by simp) sourceGenerator_cycle
 
@@ -188,7 +188,7 @@ lemma targetClass_reader : targetClass ≫ targetHomologyReader = 𝟙 Z := by
   rw [targetClass, Category.assoc, targetHomologyReader_π, ← Category.assoc]
   simp only [targetCycles, HomologicalComplex.liftCycles_i, targetCycle_reader]
 
-/-- The supplied nonzero witness defines the actual native cone map. -/
+/-- The cone map defined by the chosen nonzero commutativity homotopy. -/
 def coneMap : mappingCone f ⟶ mappingCone ψ := mappingCone.mapOfHomotopy diskSquare.witness
 
 lemma generator_coneMap : sourceGenerator ≫ coneMap.f 0 = targetCycle := by
@@ -214,7 +214,7 @@ lemma sourceClass_coneMap_reader :
     sourceClass ≫ homologyMap coneMap 0 ≫ targetHomologyReader = 𝟙 Z := by
   rw [← Category.assoc, sourceClass_coneMap, targetClass_reader]
 
-/-- Coordinate probes are evaluated only after composing native structure maps. -/
+/-- Coordinate formulas for the composites of the cone structure maps. -/
 def sourceTargetReader₀ : (mappingCone f).X 0 ⟶ Z :=
   (mappingCone.snd f).v 0 0 (add_zero 0) ≫ σG.hom
 

@@ -15,11 +15,11 @@ public meta import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
 
 /-!
-# The cylinder sign in the actual integer disk square
+# The cylinder sign in the integer disk square
 
 The square with witness `-1` induces the cone vector `(1,-1)` and the cylinder
 vector `(1,1)`. Its projection is a nonzero chain map into the identity disk,
-with an actual null homotopy supplied by the cylinder deformation.
+with a null homotopy given by the cylinder deformation retraction.
 -/
 
 @[expose] public noncomputable section
@@ -35,11 +35,11 @@ private theorem previousDegree : ∀ j : ℤ, ∃ i, shape.Rel i j :=
 def M : mappingCylinder f ⟶ mappingCylinder ψ :=
   HomologicalComplex.HomotopySquare.cylinderMap diskSquare previousDegree
 
-/-- The shifted source generator is preformed using the native cylinder inclusion. -/
+/-- The shifted-source generator defined using the cylinder inclusion. -/
 def generator : Z ⟶ (mappingCylinder f).X 0 :=
   σF.inv ≫ mappingCylinder.inlX f 1 0 (by rfl)
 
-/-- Both coordinate readers use the actual native defining cofiber. -/
+/-- The two coordinate projections of the defining cylinder cofiber. -/
 def shiftedReader : (mappingCylinder ψ).X 0 ⟶ Z :=
   homotopyCofiber.fstX (mappingCylinder.arrow ψ) 0 1 (by rfl) ≫ σF.hom
 
@@ -66,14 +66,14 @@ lemma generator_target_reader : generator ≫ M.f 0 ≫ targetReader = 𝟙 Z :=
   simp [targetReader, mappingCylinder.inlX, mappingCylinder.target,
     Preadditive.add_comp, Category.assoc, HomologicalComplex.comp_f]
 
-/-- The characteristic native projection kills the shifted source and reads the target. -/
+/-- The cylinder projection kills the shifted source and reads the target coordinate. -/
 lemma generator_projection_reader :
     generator ≫ M.f 0 ≫ (mappingCylinder.projection ψ).f 0 ≫ σD₀.hom = 𝟙 Z := by
   rw [← Category.assoc, ← Category.assoc, generator_map]
   simp [mappingCylinder.inlX_projection, mappingCylinder.target_projection,
     Preadditive.add_comp, Category.assoc, HomologicalComplex.comp_f]
 
-/-- Projection naturality supplies the null homotopy without an outcome premise. -/
+/-- The null homotopy given by projection naturality for the integer disk square. -/
 def projectionNullHomotopy : Homotopy (M ≫ mappingCylinder.projection ψ) 0 :=
   (HomologicalComplex.HomotopySquare.cylinderProjectionHomotopy diskSquare previousDegree).trans
     (Homotopy.ofEq (by simp [diskSquare]))

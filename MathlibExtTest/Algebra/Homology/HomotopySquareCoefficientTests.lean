@@ -16,9 +16,9 @@ public meta import Mathlib.Tactic.NormNum
 /-!
 # Coefficient transport of the nonzero integer disk square
 
-The additive forgetful functor carries the preformed integer generator, the
-chosen negative disk homotopy and the independent reader to additive groups.
-The actual native cone comparison gives the same nonzero coordinate value.
+The additive forgetful functor sends the integer generator, the chosen negative
+disk homotopy and the coordinate projection to additive groups. The cone
+comparison preserves the nonzero coordinate value of the induced map.
 -/
 
 @[expose] public noncomputable section
@@ -38,7 +38,7 @@ abbrev mappedSquare := HomologicalComplex.HomotopySquare.mapCoefficients coeffic
 abbrev sourceComparison := homotopyCofiber.mapHomologicalComplexObjIso f coefficientFunctor
 abbrev targetComparison := homotopyCofiber.mapHomologicalComplexObjIso ψ coefficientFunctor
 
-/-- The mapped generator and reader are actual coefficient images followed by native comparisons. -/
+/-- The generator and coordinate projection transported through the cone comparisons. -/
 def mappedGenerator : Z' ⟶ (mappingCone f').X 0 :=
   coefficientFunctor.map sourceGenerator ≫ sourceComparison.hom.f 0
 
