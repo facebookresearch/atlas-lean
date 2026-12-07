@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OddDegreeCharacterFieldsOWR17472Problem006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51b893c929fc0de98005ee6a045f9e5ef09832906b5d58f489fed26b737487d4", "rationale": "ATLAS-side docstring edit not in formal-math: the oddDegreeCharacterFields docstring now states inclusion in some Q(zeta_f) with f >= 1 and defines the conductor as the least such f. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "44b61188b388c40edf4d8031997728ad4885351e459b5e3abaf5e5d1f98bee5b"}
+  ]
+}

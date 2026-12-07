@@ -31,7 +31,7 @@ namespace MathlibExt.GraphTheory.SizeRamseyPathsCyclesErdosProblem720Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #720, https://www.erdosproblems.com/720 (status
-PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006992 (`EP-720`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H` ranges over finite graphs on `Fin N`; a colouring is a red subgraph `R ≤ H` with blue graph `H \
 R`, and a monochromatic copy of `G` is `G ⊑ R` or `G ⊑ H \ R`. The size Ramsey number `R̂(G)` is the

@@ -23,7 +23,7 @@ of pairs directed from the first class to the second. Counting three-set chains 
 remaining pairs by $o(2^n)$ when the family has at most $2 \cdot 2^{n/2}$ members.
 
 Source: T. F. Bloom, Erdős Problems, Problem #777, https://www.erdosproblems.com/777 (status
-SOLVED). UnsolvedMath record UM-30007028 (`EP-777`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007028 (`EP-777`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The edges of `G_F` are the pairs `(A, B)` of members with `A ⊊ B`. Each question is stated as posed:
 (1) for all large `n`; (2) for every `c > 0` some constant `C` bounds `m ≤ C 2^{n/2}` for all `n`;
