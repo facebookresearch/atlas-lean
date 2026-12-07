@@ -17,7 +17,7 @@ $$
     \Delta^{\mathrm{double}} < \Delta^{\mathrm{single}} \iff \alpha > \alpha_{\mathrm{c}}(p).
     $$
 
-In particular, $\alpha \ge 1/2$ (equivalently, drug half-life $t_{\mathrm{half}} \ge \tau$) guarantees $\Delta^{\mathrm{double}} < \Delta^{\mathrm{single}}$ for every $p \in (0, 1)$.
+In particular, $\alpha > 1/2$ (equivalently, drug half-life $t_{\mathrm{half}} > \tau$; and by part 1 also $\alpha = 1/2$) guarantees $\Delta^{\mathrm{double}} < \Delta^{\mathrm{single}}$ for every $p \in (0, 1)$.
 
 ## Depends on
 

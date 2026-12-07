@@ -70,6 +70,7 @@ The elimination half-life $t_{\mathrm{half}} = (\ln 2)/k_e$ relates to $\alpha$ 
 - [Moments of relative exposure for Markov dosing protocols](moments-of-relative-exposure-for-markov-dosing-protocols.md) computes $\mathbb{E}[Z]$ and $\mathbb{E}[Z^2]$ for general protocols.
 - [Mean, deviation, and variability of missed-dose protocols](exposure-statistics-of-single-and-double-dose-protocols-under-random-missed-doses.md) evaluates $\mu$, $\Delta$, and $c_{\mathrm{v}}$ for the five canonical protocols.
 - [Worst-case relative exposure of missed-dose protocols](worst-case-relative-exposure-of-missed-dose-protocols.md) determines $\lambda$ across these protocols.
+- [Large-time drug concentration under random nonadherence](../medication-nonadherence/large-time-drug-concentration-under-random-nonadherence.md) treats the companion model with finite first-order absorption rate and correlated Markov adherence.
 
 ## Sources
 
