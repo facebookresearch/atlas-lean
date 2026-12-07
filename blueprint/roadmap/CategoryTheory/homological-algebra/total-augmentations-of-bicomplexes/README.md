@@ -31,3 +31,12 @@
 - [ΙTotal comp total Augmentation Up Nat zero](total-comp-total-augmentation-up-nat-zer.md)
 - [Total Augmentation Up Nat naturality](total-augmentation-up-nat-naturality.md)
 - [Total Augmentation Nat Trans Up Nat](total-augmentation-nat-trans-up-nat.md)
+
+## Total augmentation of an integer-indexed bicomplex
+
+- [Total Augmentation Component Down Int](total-augmentation-component-down-int.md)
+- [Ι total Augmentation Component Down Int zero](total-augmentation-component-down-int-ze.md)
+- [Ι total Augmentation Component Down Int ne zero](total-augmentation-component-down-int-ne.md)
+- [Total Augmentation Component Down Int comm](total-augmentation-component-down-int-co.md)
+- [Total Augmentation Down Int](total-augmentation-down-int.md)
+- [Total Augmentation Down Int naturality](total-augmentation-down-int-naturality.md)
