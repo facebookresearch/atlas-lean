@@ -18,9 +18,15 @@ namespace WantedExt.Biology.TsodyksMarkramWanted
 open Filter
 open scoped Topology
 
-/-- A right-continuous Tsodyks–Markram trajectory starting at rest. The sequences
-`xMinus` and `uMinus` are its left limits at spikes; the trajectory values at spikes
-are the post-spike values. Utilization is updated before resources are depleted. -/
+/-- A Tsodyks–Markram trajectory `(x, u)` with baseline utilization `U`, depression
+recovery time `τD` and facilitation decay time `τF`, driven by the spike times
+`spike k`, starting at rest: `x 0 = 1` and `u 0 = 0`. Both `x` and `u` are
+right-continuous at every time `t ≥ 0`. At every time `t > 0` that is not a spike
+time, `x` has derivative `(1 - x t) / τD` and `u` has derivative `-u t / τF`. At
+each spike `spike k`, `x` and `u` have left limits `xMinus k` and `uMinus k` and
+take the post-spike values `u (spike k) = uMinus k + U * (1 - uMinus k)` and
+`x (spike k) = (1 - u (spike k)) * xMinus k`: utilization is updated before
+resources are depleted. -/
 def IsRestingSynapticState (U τD τF : ℝ) (spike : ℕ → ℝ)
     (x u : ℝ → ℝ) (xMinus uMinus : ℕ → ℝ) : Prop :=
   x 0 = 1 ∧ u 0 = 0 ∧
