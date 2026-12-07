@@ -18,7 +18,10 @@ The softwired and hardwired scores coincide on trees, but on networks their diff
 
 ## Depends on
 
-- [Hardwired parsimony score as a minimum multiterminal cut](hardwired-parsimony-score-as-a-minimum-multiterminal-cut.md)
+- [Hardwired score as minimum multiterminal cut](hardwired-score-as-minimum-multiterminal-cut.md)
+- [Binary hardwired parsimony is polynomial-time](binary-hardwired-parsimony-is-polynomial-time.md)
+- [Hardwired parsimony NP-hard and APX-hard for p ≥ 3](hardwired-parsimony-np-hard-and-apx-hard-for-p-3.md)
+- [Hardwired parsimony is FPT and approximable](hardwired-parsimony-is-fpt-and-approximable.md)
 
 ## Expansion
 
