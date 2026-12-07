@@ -30,7 +30,7 @@ def IsThermodynamicallyFeasible {M R : Type*} [Fintype M]
 and reactions `R`, the internal reactions are `I` and the exchange reactions are its complement.
 The Gibbs energy is `S.transpose.mulVec μ`, whose coordinates are `∑ m, S m r * μ m`.
 An internal reaction with nonzero flux must have strictly negative flux times Gibbs energy;
-equivalently, negative energy permits nonnegative flux, positive energy permits nonpositive
+equivalently, negative energy forces nonnegative flux, positive energy forces nonpositive
 flux, and zero energy forces zero flux. Inactive and exchange reactions impose no constraint.
 Unqualified feasibility means that some supplied potential vector meets this condition.
 Feasibility is invariant under positive scaling of flux and under `μ ↦ λ • μ + η`, with
