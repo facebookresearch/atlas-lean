@@ -24,7 +24,8 @@ open Set Filter Topology MeasureTheory
 
 namespace WantedExt.Physics
 
-/-- The well has depth `V₀` and half-width `a`; its interface values are immaterial. -/
+/-- The finite square well of depth `V₀` and half-width `a`: `V(x) = -V₀` for `|x| < a` and
+`V(x) = 0` otherwise, including at the interfaces `x = ±a`. -/
 public noncomputable def finiteSquareWellPotential (a V₀ x : ℝ) : ℝ :=
   if |x| < a then -V₀ else 0
 
@@ -44,11 +45,11 @@ public def IsFiniteSquareWellBoundState (m ħ a V₀ E : ℝ) (ψ : ℝ → ℂ)
 public def finiteSquareWellEnergies (m ħ a V₀ : ℝ) : Set ℝ :=
   {E | ∃ ψ : ℝ → ℂ, IsFiniteSquareWellBoundState m ħ a V₀ E ψ}
 
-/-- The dimensionless well depth `z₀`. -/
+/-- The dimensionless well depth `z₀ = a √(2 m V₀) / ħ`. -/
 public noncomputable def finiteSquareWellDepthPhase (m ħ a V₀ : ℝ) : ℝ :=
   a * Real.sqrt (2 * m * V₀) / ħ
 
-/-- The dimensionless interior wave number `z(E)`. -/
+/-- The dimensionless interior wave number `z(E) = a √(2 m (E + V₀)) / ħ`. -/
 public noncomputable def finiteSquareWellPhase (m ħ a V₀ E : ℝ) : ℝ :=
   a * Real.sqrt (2 * m * (E + V₀)) / ħ
 
