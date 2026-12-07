@@ -6,6 +6,7 @@ Cumulative distribution functions and their continuity points, quantile function
 - [Atoms of a distribution function](cumulative-distribution-function/README.md)
 - [Distributional transform](distributional-transform/README.md)
 - [Equipercentile linking](equipercentile-linking/README.md)
+- [Highest and second-highest order statistics](highest-and-second-highest-order-statistics/README.md)
 - [Median of a distribution](median-of-a-distribution/README.md)
 - [Quantile function and inverse transform sampling](quantile-function-and-inverse-transform-sampling/README.md)
 - [Joint law on rectangles](joint-law-of-two-random-variables/README.md)

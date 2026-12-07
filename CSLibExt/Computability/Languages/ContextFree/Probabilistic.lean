@@ -573,6 +573,20 @@ theorem splitTreeAt_disjoint (T : Type*) (g : ContextFreeGrammar T)
         Nat.min_eq_left hk2] at hlen
       exact hne hlen
 
+/-- Let `α` have decidable equality, let the map `(l, r) ↦ node l r` be injective on
+pairs, and let `f (node l r) = c * f l * f r` hold for every `l` and `r`. Then the sum
+of `f` over the image of `L ×ˢ R` under `(l, r) ↦ node l r` factors as
+`c * (∑ l ∈ L, f l) * (∑ r ∈ R, f r)`. -/
+private theorem sum_image_node_mul {α : Type*} [DecidableEq α] (node : α → α → α)
+    (hnode : Function.Injective2 node) (f : α → ℝ) (c : ℝ)
+    (hf : ∀ l r, f (node l r) = c * f l * f r) (L R : Finset α) :
+    ∑ t ∈ (L ×ˢ R).image (fun p => node p.1 p.2), f t =
+      c * (∑ l ∈ L, f l) * (∑ r ∈ R, f r) := by
+  rw [Finset.sum_image (g := fun p : α × α => node p.1 p.2) hnode.uncurry.injOn,
+    Finset.sum_product]
+  simp only [hf]
+  rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+
 /-- One split position contributes the factored product of inside values. -/
 theorem splitTreeAt_sum (T : Type*) (g : ContextFreeGrammar T)
     [DecidableEq T] [DecidableEq g.NT] (q : ContextFreeRule T g.NT → ℝ)
@@ -591,26 +605,13 @@ theorem splitTreeAt_sum (T : Type*) (g : ContextFreeGrammar T)
   · simp only [h, ite_false, splitTreeAt, ite_false]
     rw [hIH B (w.take k), hIH C (w.drop k)]
     simp only [treeSum]
-    have hnode_inj : Function.Injective
-        (fun p : PDerivTree g.NT T × PDerivTree g.NT T =>
-          PDerivTree.node A B C p.1 p.2) := by
-      intro x y hxy
-      obtain ⟨a₁, b₁⟩ := x
-      obtain ⟨a₂, b₂⟩ := y
-      have h2 : PDerivTree.node A B C a₁ b₁ =
-        PDerivTree.node A B C a₂ b₂ := hxy
-      cases h2
-      rfl
-    have hinj : Set.InjOn
-        (fun p : PDerivTree g.NT T × PDerivTree g.NT T =>
-          PDerivTree.node A B C p.1 p.2)
-        ↑((treesUpTo T g d B (w.take k)) ×ˢ
-          (treesUpTo T g d C (w.drop k))) := by
-      intro x _ y _ heq
-      exact hnode_inj heq
-    rw [Finset.sum_image hinj, Finset.sum_product]
-    simp only [PDerivTree.weightOf]
-    rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+    have hnode_inj : Function.Injective2 (PDerivTree.node (T := T) A B C) := by
+      intro _ _ _ _ h
+      cases h
+      exact ⟨rfl, rfl⟩
+    rw [sum_image_node_mul (PDerivTree.node A B C) hnode_inj (PDerivTree.weightOf q)
+      (q ⟨A, [Symbol.nonterminal B, Symbol.nonterminal C]⟩) (fun _ _ => rfl)
+      (treesUpTo T g d B (w.take k)) (treesUpTo T g d C (w.drop k))]
 
 /-- Leaf trees have the expected form. -/
 theorem mem_leafTrees_form (T : Type*) (g : ContextFreeGrammar T)
@@ -1014,26 +1015,16 @@ theorem cgTotal_succ (p q : ℝ) (h : ℕ) :
     subst ht1
     have hEq2 : CGTree.node l r = CGTree.leaf := hEq
     cases hEq2
-  have hnode_inj : Function.Injective
-      (fun p : CGTree × CGTree => CGTree.node p.1 p.2) := by
-    intro x y hxy
-    obtain ⟨a₁, b₁⟩ := x
-    obtain ⟨a₂, b₂⟩ := y
-    have h2 : CGTree.node a₁ b₁ = CGTree.node a₂ b₂ := hxy
-    cases h2
-    rfl
-  have hinj : ∀ x ∈ (cgTrees h) ×ˢ (cgTrees h),
-      ∀ y ∈ (cgTrees h) ×ˢ (cgTrees h),
-      (fun p => CGTree.node p.1 p.2) x =
-        (fun p => CGTree.node p.1 p.2) y → x = y := by
-    intro x _ y _ heq
-    exact hnode_inj heq
+  have hnode_inj : Function.Injective2 CGTree.node := by
+    intro _ _ _ _ h
+    cases h
+    exact ⟨rfl, rfl⟩
   rw [cgTotal, cgTrees_succ h, Finset.sum_union hdisj]
   simp only [Finset.sum_singleton, CGTree.weight]
   congr 1
-  rw [Finset.sum_image hinj, Finset.sum_product]
-  simp only [CGTree.weight, cgTotal]
-  rw [← Finset.sum_mul_sum, ← Finset.mul_sum]
+  rw [sum_image_node_mul CGTree.node hnode_inj (CGTree.weight p q) p (fun _ _ => rfl)
+    (cgTrees h) (cgTrees h)]
+  simp only [cgTotal]
   ring
 
 /-- The Chi-Geman total-weight sequence: `S 0 = S 1 = 0` and the recurrence
