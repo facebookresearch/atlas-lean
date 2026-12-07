@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/BrunTitchmarsh.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c01fecd1b3f7293236d4b43193d471b949e4263900cf1b14c2257a473d6fb6ee", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5187f8d5c84daa048109972c7c261e304e2e835fe84f1dc3f1ba2f7c03133981"}
+  ]
+}

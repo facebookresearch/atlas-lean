@@ -136,6 +136,18 @@ lemma clusterAdaptiveProjection_openAdj_of_explored
       G roots rho hx)]
   exact hxy.2
 
+/-- If `P x` holds, and every `H`-edge from a vertex satisfying `P` is a `K`-edge whose other
+endpoint satisfies `P`, then every vertex `H`-reachable from `x` is `K`-reachable from `x`. -/
+private lemma reachable_of_adj_transfer {H K : SimpleGraph V} (P : V → Prop)
+    (hstep : ∀ ⦃x y : V⦄, P x → H.Adj x y → K.Adj x y ∧ P y) {x v : V}
+    (hx : P x) (h : H.Reachable x v) : K.Reachable x v := by
+  obtain ⟨path⟩ := h
+  induction path with
+  | nil => rfl
+  | cons hxy path ih =>
+      obtain ⟨hK, hy⟩ := hstep hx hxy
+      exact hK.reachable.trans (ih hy)
+
 lemma clusterExploredVertex_projection_of_explored
     (roots : Finset V) (rho : ConfigSpace (Sym2 V)) {v : V}
     (hv : ClusterExploredVertex G rho roots v) :
@@ -143,22 +155,10 @@ lemma clusterExploredVertex_projection_of_explored
       roots v := by
   rcases hv with ⟨r, hr, hreach⟩
   refine ⟨r, hr, ?_⟩
-  let source := r
-  let Gold := openSub G rho
-  let Gnew := openSub G (clusterAdaptiveProjection G roots rho)
-  let liftWalk : ∀ {x y : V}, Gold.Walk x y →
-      Gold.Reachable source x → Gnew.Walk x y := by
-    intro x y path
-    induction path with
-    | nil => intro _; exact SimpleGraph.Walk.nil
-    | @cons x y z hxy path ih =>
-        intro hsx
-        exact SimpleGraph.Walk.cons
-          (clusterAdaptiveProjection_openAdj_of_explored G roots rho
-            ⟨r, hr, hsx⟩ hxy)
-          (ih (hsx.trans hxy.reachable))
-  exact hreach.elim fun path =>
-    ⟨liftWalk path (SimpleGraph.Reachable.refl source)⟩
+  refine reachable_of_adj_transfer ((openSub G rho).Reachable r)
+    (fun x y hrx hxy => ?_) (SimpleGraph.Reachable.refl r) hreach
+  exact ⟨clusterAdaptiveProjection_openAdj_of_explored G roots rho
+    ⟨r, hr, hrx⟩ hxy, hrx.trans hxy.reachable⟩
 
 lemma clusterExploredVertex_of_projection (roots : Finset V)
     (rho : ConfigSpace (Sym2 V)) {v : V}
@@ -185,39 +185,29 @@ lemma clusterRootReachable_projection_iff (roots : Finset V)
     exact hreach.mono (openSub_mono G
       (clusterAdaptiveProjection_le G roots rho))
   · intro hreach
-    let Gold := openSub G rho
-    let Gnew := openSub G (clusterAdaptiveProjection G roots rho)
-    let liftWalk : ∀ {x y : V}, Gold.Walk x y →
-        Gold.Reachable r x → Gnew.Walk x y := by
-      intro x y path
-      induction path with
-      | nil => intro _; exact SimpleGraph.Walk.nil
-      | @cons x y z hxy path ih =>
-          intro hrx
-          exact SimpleGraph.Walk.cons
-            (clusterAdaptiveProjection_openAdj_of_explored G roots rho
-              ⟨r, hr, hrx⟩ hxy)
-            (ih (hrx.trans hxy.reachable))
-    exact hreach.elim fun path =>
-      ⟨liftWalk path (SimpleGraph.Reachable.refl r)⟩
+    refine reachable_of_adj_transfer ((openSub G rho).Reachable r)
+      (fun x y hrx hxy => ?_) (SimpleGraph.Reachable.refl r) hreach
+    exact ⟨clusterAdaptiveProjection_openAdj_of_explored G roots rho
+      ⟨r, hr, hrx⟩ hxy, hrx.trans hxy.reachable⟩
+
+/-- For a fixed graph and root set, two configurations with the same explored vertices have the
+same inside edges. -/
+private lemma clusterAdaptiveInsideEdges_congr (roots : Finset V)
+    {rho rho' : ConfigSpace (Sym2 V)}
+    (h : ∀ v, ClusterExploredVertex G rho roots v ↔
+      ClusterExploredVertex G rho' roots v) :
+    clusterAdaptiveInsideEdges G roots rho =
+      clusterAdaptiveInsideEdges G roots rho' := by
+  ext e
+  simp only [mem_clusterAdaptiveInsideEdges_iff, h]
 
 lemma clusterAdaptiveInsideEdges_projection (roots : Finset V)
     (rho : ConfigSpace (Sym2 V)) :
     clusterAdaptiveInsideEdges G roots
         (clusterAdaptiveProjection G roots rho) =
-      clusterAdaptiveInsideEdges G roots rho := by
-  ext e
-  rw [mem_clusterAdaptiveInsideEdges_iff,
-    mem_clusterAdaptiveInsideEdges_iff]
-  constructor
-  · rintro ⟨x, y, he, hx, hy⟩
-    exact ⟨x, y, he,
-      fun h => hx ((clusterExploredVertex_projection_iff G roots rho x).2 h),
-      fun h => hy ((clusterExploredVertex_projection_iff G roots rho y).2 h)⟩
-  · rintro ⟨x, y, he, hx, hy⟩
-    exact ⟨x, y, he,
-      fun h => hx ((clusterExploredVertex_projection_iff G roots rho x).1 h),
-      fun h => hy ((clusterExploredVertex_projection_iff G roots rho y).1 h)⟩
+      clusterAdaptiveInsideEdges G roots rho :=
+  clusterAdaptiveInsideEdges_congr G roots
+    (clusterExploredVertex_projection_iff G roots rho)
 
 /-- The adaptive projection is idempotent. -/
 lemma clusterAdaptiveProjection_idem (roots : Finset V)
@@ -256,32 +246,13 @@ lemma clusterRootReachable_agreesOff_iff (roots : Finset V)
     · rintro ⟨hadj, hopen⟩
       exact ⟨hadj, heq ▸ hopen⟩
   constructor
-  · intro hreach
-    let liftWalk : ∀ {x y : V}, Gpsi.Walk x y →
-        Gpsi.Reachable r x → Grho.Walk x y := by
-      intro x y path
-      induction path with
-      | nil => intro _; exact SimpleGraph.Walk.nil
-      | @cons x y z hxy path ih =>
-          intro hrx
-          exact SimpleGraph.Walk.cons
-            ((transfer ⟨r, hr, hrx⟩).1 hxy)
-            (ih (hrx.trans hxy.reachable))
-    exact hreach.elim fun path =>
-      ⟨liftWalk path (SimpleGraph.Reachable.refl r)⟩
-  · intro hreach
-    let liftWalk : ∀ {x y : V}, Grho.Walk x y →
-        Gpsi.Reachable r x → Gpsi.Walk x y := by
-      intro x y path
-      induction path with
-      | nil => intro _; exact SimpleGraph.Walk.nil
-      | @cons x y z hxy path ih =>
-          intro hrx
-          have hxyPsi := (transfer ⟨r, hr, hrx⟩).2 hxy
-          exact SimpleGraph.Walk.cons hxyPsi
-            (ih (hrx.trans hxyPsi.reachable))
-    exact hreach.elim fun path =>
-      ⟨liftWalk path (SimpleGraph.Reachable.refl r)⟩
+  · refine reachable_of_adj_transfer (Gpsi.Reachable r) (fun x y hrx hxy => ?_)
+      (SimpleGraph.Reachable.refl r)
+    exact ⟨(transfer ⟨r, hr, hrx⟩).1 hxy, hrx.trans hxy.reachable⟩
+  · refine reachable_of_adj_transfer (Gpsi.Reachable r) (fun x y hrx hxy => ?_)
+      (SimpleGraph.Reachable.refl r)
+    have hxyPsi := (transfer ⟨r, hr, hrx⟩).2 hxy
+    exact ⟨hxyPsi, hrx.trans hxyPsi.reachable⟩
 
 lemma clusterExploredVertex_agreesOff_iff (roots : Finset V)
     (psi rho : ConfigSpace (Sym2 V))
@@ -303,23 +274,9 @@ lemma clusterAdaptiveInsideEdges_eq_of_agreesOff (roots : Finset V)
     (psi rho : ConfigSpace (Sym2 V))
     (hagree : AgreesOff (clusterAdaptiveInsideEdges G roots psi) psi rho) :
     clusterAdaptiveInsideEdges G roots rho =
-      clusterAdaptiveInsideEdges G roots psi := by
-  ext e
-  rw [mem_clusterAdaptiveInsideEdges_iff,
-    mem_clusterAdaptiveInsideEdges_iff]
-  constructor
-  · rintro ⟨x, y, he, hx, hy⟩
-    exact ⟨x, y, he,
-      fun h => hx ((clusterExploredVertex_agreesOff_iff
-        G roots psi rho hagree x).1 h),
-      fun h => hy ((clusterExploredVertex_agreesOff_iff
-        G roots psi rho hagree y).1 h)⟩
-  · rintro ⟨x, y, he, hx, hy⟩
-    exact ⟨x, y, he,
-      fun h => hx ((clusterExploredVertex_agreesOff_iff
-        G roots psi rho hagree x).2 h),
-      fun h => hy ((clusterExploredVertex_agreesOff_iff
-        G roots psi rho hagree y).2 h)⟩
+      clusterAdaptiveInsideEdges G roots psi :=
+  (clusterAdaptiveInsideEdges_congr G roots
+    (clusterExploredVertex_agreesOff_iff G roots psi rho hagree)).symm
 
 /-! ## D. Fibres of the projection -/
 

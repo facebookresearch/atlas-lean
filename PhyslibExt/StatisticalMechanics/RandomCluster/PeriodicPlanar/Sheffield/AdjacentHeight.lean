@@ -702,6 +702,141 @@ lemma PeriodicPlaneEmbedding.exists_outward_approxPreferredSide_crossing_branch
     rw [← hleftScore x] at htransfer
     exact ⟨hroot, htransfer⟩
 
+/-- Let `source n v` be `template n` translated by `base n + preferenceGridSite v`, where
+`template n` hits the infinite cluster with probability tending to one, let `bottom n v` and
+`left n v` be the bottom and left side-connection probabilities of `source n v` in
+`[a n, b n] × [c n, d n]`, and let `x`, `xVertical`, `xHorizontal` choose grid sites. Suppose
+that `ε n → 0`, that the events `Mv0 n`, `Mv1 n`, `Mh0 n`, `Mh1 n` have probabilities tending to
+zero, and that for every `n`, writing `root n = 1 - √√(1 - μ(source n (x n) hits ∞))`, either
+`root n ≤ bottom n (x n) + ε n` and
+`B (μ(source n (xVertical n) hits ∞) B - μ(Mv0 n) - ε n) - μ(Mv1 n) ≤ μ(Cv n)` with
+`B = bottom n (x n)`, or `root n ≤ left n (x n) + ε n` and
+`L (μ(source n (xHorizontal n) hits ∞) L - μ(Mh0 n) - ε n) - μ(Mh1 n) ≤ μ(Ch n)` with
+`L = left n (x n)`. Then `max (μ(Cv n)) (μ(Ch n))` tends to one. Assume `mu` is a
+translation-invariant probability measure for `P`. -/
+private lemma PeriodicPlaneEmbedding.crossing_max_tendsto_one_of_preferenceGrid_branches
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu)
+    (template : Nat → Finset V)
+    (htemplateHit : Tendsto (fun n =>
+      mu.real (P.setHitsInfinite (template n : Set V))) atTop (nhds 1))
+    {width height : Nat → Nat} (base : Nat → Site 2) (a b c d epsilon : Nat → Real)
+    (hepsilon : Tendsto epsilon atTop (nhds 0))
+    (source : (n : Nat) → PreferenceGridVertex (width n) (height n) → Finset V)
+    (hsource : ∀ n v,
+      source n v = (template n).image (P.shift (base n + preferenceGridSite v)))
+    (bottom left : (n : Nat) → PreferenceGridVertex (width n) (height n) → Real)
+    (hbottomScore : ∀ n v, bottom n v = mu.real
+      (E.rectSideConnectionEvent (a n) (b n) (c n) (d n) (source n v : Set V)
+        (E.rectBottomBoundaryVertices (a n) (b n) (c n) (d n))))
+    (hleftScore : ∀ n v, left n v = mu.real
+      (E.rectSideConnectionEvent (a n) (b n) (c n) (d n) (source n v : Set V)
+        (E.rectLeftBoundaryVertices (a n) (b n) (c n) (d n))))
+    (x xVertical xHorizontal : (n : Nat) → PreferenceGridVertex (width n) (height n))
+    (Mv0 Mv1 Mh0 Mh1 Cv Ch : Nat → Set (ConfigSpace (Sym2 V)))
+    (hMv0 : Tendsto (fun n => mu.real (Mv0 n)) atTop (nhds 0))
+    (hMv1 : Tendsto (fun n => mu.real (Mv1 n)) atTop (nhds 0))
+    (hMh0 : Tendsto (fun n => mu.real (Mh0 n)) atTop (nhds 0))
+    (hMh1 : Tendsto (fun n => mu.real (Mh1 n)) atTop (nhds 0))
+    (hbranch : ∀ n,
+      (1 - Real.sqrt (Real.sqrt
+            (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) ≤
+          bottom n (x n) + epsilon n ∧
+        bottom n (x n) *
+            (mu.real (P.setHitsInfinite (source n (xVertical n) : Set V)) *
+              bottom n (x n) - mu.real (Mv0 n) - epsilon n) - mu.real (Mv1 n) ≤
+          mu.real (Cv n)) ∨
+      (1 - Real.sqrt (Real.sqrt
+            (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) ≤
+          left n (x n) + epsilon n ∧
+        left n (x n) *
+            (mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V)) *
+              left n (x n) - mu.real (Mh0 n) - epsilon n) - mu.real (Mh1 n) ≤
+          mu.real (Ch n))) :
+    Tendsto (fun n => max (mu.real (Cv n)) (mu.real (Ch n))) atTop (nhds 1) := by
+  classical
+  let Mv : Nat → Real := fun n => mu.real (Mv0 n) + mu.real (Mv1 n)
+  let Mh : Nat → Real := fun n => mu.real (Mh0 n) + mu.real (Mh1 n)
+  have hMv : Tendsto Mv atTop (nhds 0) := by
+    simpa [Mv] using hMv0.add hMv1
+  have hMh : Tendsto Mh atTop (nhds 0) := by
+    simpa [Mh] using hMh0.add hMh1
+  let Hv : Nat → Real := fun n =>
+    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
+  let Hh : Nat → Real := fun n =>
+    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
+  let root : Nat → Real := fun n =>
+    1 - Real.sqrt (Real.sqrt
+      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
+  let verticalBranch : Nat → Prop := fun n =>
+    root n ≤ bottom n (x n) + epsilon n ∧
+      bottom n (x n) * (Hv n * bottom n (x n) - mu.real (Mv0 n) - epsilon n) -
+          mu.real (Mv1 n) ≤ mu.real (Cv n)
+  let A : Nat → Real := fun n =>
+    if verticalBranch n then bottom n (x n) else left n (x n)
+  have htranslatedHit (y : (n : Nat) →
+      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
+      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
+      atTop (nhds 1) := by
+    apply htemplateHit.congr'
+    filter_upwards with n
+    have hset : ((source n (y n) : Finset V) : Set V) =
+        P.shift (base n + preferenceGridSite (y n)) ''
+          (template n : Set V) := by
+      ext v
+      simp [hsource]
+    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
+  have hroot : Tendsto root atTop (nhds 1) := by
+    have hhit := htranslatedHit x
+    have hmiss : Tendsto (fun n =>
+        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
+        atTop (nhds 0) := by
+      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
+    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
+  have hHv : Tendsto Hv atTop (nhds 1) := by
+    simpa [Hv] using htranslatedHit xVertical
+  have hHh : Tendsto Hh atTop (nhds 1) := by
+    simpa [Hh] using htranslatedHit xHorizontal
+  have hrootA (n : Nat) : root n ≤ A n + epsilon n := by
+    by_cases hv : verticalBranch n
+    · simpa [A, hv] using hv.1
+    · simpa [A, root, hv] using ((hbranch n).resolve_left hv).1
+  have hAupper (n : Nat) : A n ≤ 1 := by
+    by_cases hv : verticalBranch n
+    · simp only [A, ite_eq_left hv]
+      rw [hbottomScore n (x n)]
+      exact measureReal_le_one
+    · simp only [A, ite_eq_right hv]
+      rw [hleftScore n (x n)]
+      exact measureReal_le_one
+  have hcrossingBranch (n : Nat) :
+      A n * (Hv n * A n - Mv n - epsilon n) - Mv n ≤ mu.real (Cv n) ∨
+      A n * (Hh n * A n - Mh n - epsilon n) - Mh n ≤ mu.real (Ch n) := by
+    by_cases hv : verticalBranch n
+    · left
+      have hraw := hv.2
+      have hA0 : 0 ≤ bottom n (x n) := by
+        rw [hbottomScore]
+        exact measureReal_nonneg
+      have hM0 : 0 ≤ mu.real (Mv0 n) := measureReal_nonneg
+      have hM1 : 0 ≤ mu.real (Mv1 n) := measureReal_nonneg
+      simp only [A, ite_eq_left hv, Mv]
+      nlinarith
+    · right
+      have hraw := ((hbranch n).resolve_left hv).2
+      have hA0 : 0 ≤ left n (x n) := by
+        rw [hleftScore]
+        exact measureReal_nonneg
+      have hM0 : 0 ≤ mu.real (Mh0 n) := measureReal_nonneg
+      have hM1 : 0 ≤ mu.real (Mh1 n) := measureReal_nonneg
+      simp only [A, ite_eq_right hv, Hh, Mh]
+      nlinarith
+  exact crossing_max_tendsto_one_of_approxPreferredSide_root_branches
+    root A Hv Hh Mv Mh epsilon (fun n => mu.real (Cv n)) (fun n => mu.real (Ch n))
+    hroot hrootA hAupper hHv hHh hMv hMh hepsilon hcrossingBranch
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+
 /-- Under FKG, translation invariance and a.s. existence and uniqueness of the infinite cluster, a
 uniform radius makes the larger of the padded vertical and horizontal crossing probabilities tend to
 one, for all preference grids of translated templates with approximate boundary preferences. See
@@ -935,125 +1070,33 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_outwardPreference_crossing_m
     rw [hs]
     exact (htranslatedSource n (xHorizontal n)
       (horizontalShift (pad n))).symm
-  let Mv0 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n)
-      (c n - pad n) (d n - pad n) (Ldown n) (Rdown n))
-  let Mv1 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n)
-      (c n - pad n) (d n + pad n) (Ldown n) (Rup n))
-  let Mh0 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n - pad n) (b n - pad n)
-      (c n) (d n) (Lleft n) (Rleft n))
-  let Mh1 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n - pad n) (b n + pad n)
-      (c n) (d n) (Lleft n) (Rright n))
-  let Mv : Nat → Real := fun n => Mv0 n + Mv1 n
-  let Mh : Nat → Real := fun n => Mh0 n + Mh1 n
-  have hMv0 : Tendsto Mv0 atTop (nhds 0) := by
+  let Mv0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n) (b n)
+      (c n - pad n) (d n - pad n) (Ldown n) (Rdown n)
+  let Mv1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n) (b n)
+      (c n - pad n) (d n + pad n) (Ldown n) (Rup n)
+  let Mh0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n - pad n) (b n - pad n)
+      (c n) (d n) (Lleft n) (Rleft n)
+  let Mh1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n - pad n) (b n + pad n)
+      (c n) (d n) (Lleft n) (Rright n)
+  have hMv0 : Tendsto (fun n => mu.real (Mv0 n)) atTop (nhds 0) := by
     simpa only [Mv0, hLdown, hRdown] using hMv00
-  have hMv1 : Tendsto Mv1 atTop (nhds 0) := by
+  have hMv1 : Tendsto (fun n => mu.real (Mv1 n)) atTop (nhds 0) := by
     simpa only [Mv1, hLdown, hRup] using hMv10
-  have hMh0 : Tendsto Mh0 atTop (nhds 0) := by
+  have hMh0 : Tendsto (fun n => mu.real (Mh0 n)) atTop (nhds 0) := by
     simpa only [Mh0, hLleft, hRleft] using hMh00
-  have hMh1 : Tendsto Mh1 atTop (nhds 0) := by
+  have hMh1 : Tendsto (fun n => mu.real (Mh1 n)) atTop (nhds 0) := by
     simpa only [Mh1, hLleft, hRright] using hMh10
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa [Mv] using hMv0.add hMv1
-  have hMh : Tendsto Mh atTop (nhds 0) := by
-    simpa [Mh] using hMh0.add hMh1
-  let verticalBranch : Nat → Prop := fun n =>
-    1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) ≤
-          bottom n (x n) + epsilon n ∧
-      bottom n (x n) *
-          (mu.real (P.setHitsInfinite
-              (source n (xVertical n) : Set V)) * bottom n (x n) -
-            Mv0 n - epsilon n) - Mv1 n ≤
-        mu.real (E.verticalCrossingEvent (a n) (b n)
-          (c n - pad n) (d n + pad n))
-  let A : Nat → Real := fun n =>
-    if verticalBranch n then bottom n (x n) else left n (x n)
-  let Hv : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
-  let Hh : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
-  let Cv : Nat → Real := fun n => mu.real
-    (E.verticalCrossingEvent (a n) (b n)
-      (c n - pad n) (d n + pad n))
-  let Ch : Nat → Real := fun n => mu.real
-    (E.horizontalCrossingEvent (a n - pad n) (b n + pad n) (c n) (d n))
-  let root : Nat → Real := fun n =>
-    1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
-  have htranslatedHit (y : (n : Nat) →
-      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
-      atTop (nhds 1) := by
-    apply htemplateHit.congr'
-    filter_upwards with n
-    have hset : ((source n (y n) : Finset V) : Set V) =
-        P.shift (base n + preferenceGridSite (y n)) ''
-          (template n : Set V) := by
-      ext v
-      simp [source]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hroot : Tendsto root atTop (nhds 1) := by
-    have hhit := htranslatedHit x
-    have hmiss : Tendsto (fun n =>
-        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hrootA (n : Nat) : root n ≤ A n + epsilon n := by
-    by_cases hv : verticalBranch n
-    · simpa [A, root, hv] using hv.1
-    · simpa [A, root, source, Ldown, Rdown, Rup, Lleft, Rleft, Rright,
-        Mv0, Mv1, Mh0, Mh1, hv] using ((hbranch n).resolve_left hv).1
-  have hAupper (n : Nat) : A n ≤ 1 := by
-    by_cases hv : verticalBranch n
-    · simp only [A, ite_eq_left hv]
-      rw [hbottomScore n (x n)]
-      exact measureReal_le_one
-    · simp only [A, ite_eq_right hv]
-      rw [hleftScore n (x n)]
-      exact measureReal_le_one
-  have hcrossingBranch (n : Nat) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n ≤ Cv n ∨
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n ≤ Ch n := by
-    by_cases hv : verticalBranch n
-    · left
-      have hraw := hv.2
-      have hA0 : 0 ≤ bottom n (x n) := by
-        rw [hbottomScore]
-        exact measureReal_nonneg
-      have hM0 : 0 ≤ Mv0 n := measureReal_nonneg
-      have hM1 : 0 ≤ Mv1 n := measureReal_nonneg
-      simp only [A, ite_eq_left hv, Hv, Cv, Mv] at ⊢
-      nlinarith
-    · right
-      have hraw := ((hbranch n).resolve_left hv).2
-      have hA0 : 0 ≤ left n (x n) := by
-        rw [hleftScore]
-        exact measureReal_nonneg
-      have hM0 : 0 ≤ Mh0 n := measureReal_nonneg
-      have hM1 : 0 ≤ Mh1 n := measureReal_nonneg
-      have hraw' :
-          left n (x n) *
-              (Hh n * left n (x n) - Mh0 n - epsilon n) - Mh1 n ≤
-            Ch n := by
-        simpa [Hh, Ch, source, Ldown, Rdown, Rup, Lleft, Rleft, Rright,
-          Mv0, Mv1, Mh0, Mh1] using hraw
-      simp only [A, ite_eq_right hv, Hh, Ch, Mh]
-      nlinarith [hraw']
-  simpa [Cv, Ch] using
-    crossing_max_tendsto_one_of_approxPreferredSide_root_branches
-      root A Hv Hh Mv Mh epsilon Cv Ch hroot hrootA hAupper
-      hHv hHh hMv hMh hepsilon hcrossingBranch
-      (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+  exact E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
+    template htemplateHit base a b c d epsilon hepsilon source (fun _ _ => rfl)
+    bottom left hbottomScore hleftScore x xVertical xHorizontal
+    Mv0 Mv1 Mh0 Mh1
+    (fun n => E.verticalCrossingEvent (a n) (b n) (c n - pad n) (d n + pad n))
+    (fun n => E.horizontalCrossingEvent (a n - pad n) (b n + pad n) (c n) (d n))
+    hMv0 hMv1 hMh0 hMh1 hbranch
 
 /-- Variant of `exists_uniformTemplate_outwardPreference_crossing_max_tendsto_one` with boundary
 side-connection scores bounded below by `p n → 1` instead of preference inequalities. Assumes
@@ -1441,106 +1484,29 @@ PeriodicPlaneEmbedding.exists_uniformTemplate_adjacentHeightPreference_crossing_
     a b c (fun n => d n + step n) (fun n => hconnectorHull n (x n))
   have hMh0 := hmerge z (fun n => ((0 : Fin 2), ijH n)) a b c d
     (fun n => hconnector n (x n))
-  let Mv0 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      (source n (x n)) (source n (xVertical n)))
-  let Mv1 : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n + step n)
-      (source n (x n)) (shiftedVerticalSource n))
-  let Mv : Nat → Real := fun n => Mv0 n + Mv1 n
-  let Mh : Nat → Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      (source n (x n)) (source n (xHorizontal n)))
-  have hMv0 : Tendsto Mv0 atTop (nhds 0) := by
+  let Mv0 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
+      (source n (x n)) (source n (xVertical n))
+  let Mv1 : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n + step n)
+      (source n (x n)) (shiftedVerticalSource n)
+  let Mh : Nat → Set (ConfigSpace (Sym2 V)) := fun n =>
+    E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
+      (source n (x n)) (source n (xHorizontal n))
+  have hMv0 : Tendsto (fun n => mu.real (Mv0 n)) atTop (nhds 0) := by
     simpa only [Mv0, source, z, hneighbor0, hzV] using hMv00
-  have hMv1 : Tendsto Mv1 atTop (nhds 0) := by
+  have hMv1 : Tendsto (fun n => mu.real (Mv1 n)) atTop (nhds 0) := by
     simpa only [Mv1, source, shiftedVerticalSource, z, hneighbor1, hzV]
       using hMv10
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa only [Mv, zero_add] using hMv0.add hMv1
-  have hMh : Tendsto Mh atTop (nhds 0) := by
+  have hMh : Tendsto (fun n => mu.real (Mh n)) atTop (nhds 0) := by
     simpa only [Mh, source, z, hneighbor0, hzH] using hMh0
-  let verticalBranch : Nat → Prop := fun n =>
-    1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) ≤
-          bottom n (x n) + epsilon n ∧
-      bottom n (x n) *
-          (mu.real (P.setHitsInfinite
-              (source n (xVertical n) : Set V)) * bottom n (x n) -
-            Mv0 n - epsilon n) - Mv1 n ≤
-        mu.real (E.verticalCrossingEvent
-          (a n) (b n) (c n) (d n + step n))
-  let A : Nat → Real := fun n =>
-    if verticalBranch n then bottom n (x n) else left n (x n)
-  let Hv : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
-  let Hh : Nat → Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
-  let Cv : Nat → Real := fun n => mu.real
-    (E.verticalCrossingEvent (a n) (b n) (c n) (d n + step n))
-  let Ch : Nat → Real := fun n => mu.real
-    (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-  let root : Nat → Real := fun n =>
-    1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
-  have htranslatedHit (y : (n : Nat) →
-      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
-      atTop (nhds 1) := by
-    apply htemplateHit.congr'
-    filter_upwards with n
-    have hset : ((source n (y n) : Finset V) : Set V) =
-        P.shift (base n + preferenceGridSite (y n)) ''
-          (template n : Set V) := by
-      ext v
-      simp [source]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hroot : Tendsto root atTop (nhds 1) := by
-    have hhit := htranslatedHit x
-    have hmiss : Tendsto (fun n =>
-        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hrootA (n : Nat) : root n ≤ A n + epsilon n := by
-    by_cases hv : verticalBranch n
-    · simpa [A, root, hv] using hv.1
-    · simpa [A, root, source, shiftedVerticalSource, Mv0, Mv1, hv] using
-        ((hbranch n).resolve_left hv).1
-  have hAupper (n : Nat) : A n ≤ 1 := by
-    by_cases hv : verticalBranch n
-    · simp only [A, ite_eq_left hv]
-      rw [hbottomScore n (x n)]
-      exact measureReal_le_one
-    · simp only [A, ite_eq_right hv]
-      rw [hleftScore n (x n)]
-      exact measureReal_le_one
-  have hcrossingBranch (n : Nat) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n ≤ Cv n ∨
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n ≤ Ch n := by
-    by_cases hv : verticalBranch n
-    · left
-      have hraw := hv.2
-      have hA0 : 0 ≤ bottom n (x n) := by
-        rw [hbottomScore]
-        exact measureReal_nonneg
-      have hM0 : 0 ≤ Mv0 n := measureReal_nonneg
-      have hM1 : 0 ≤ Mv1 n := measureReal_nonneg
-      simp only [A, ite_eq_left hv, Hv, Cv, Mv] at ⊢
-      nlinarith
-    · right
-      have h := (hbranch n).resolve_left hv
-      simpa [A, Hh, Ch, Mh, source, shiftedVerticalSource, Mv0, Mv1, hv]
-        using h.2
-  simpa [Cv, Ch, max_comm] using
-    crossing_max_tendsto_one_of_approxPreferredSide_root_branches
-      root A Hv Hh Mv Mh epsilon Cv Ch hroot hrootA hAupper
-      hHv hHh hMv hMh hepsilon hcrossingBranch
-      (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+  simpa only [max_comm] using
+    E.crossing_max_tendsto_one_of_preferenceGrid_branches mu hTI
+      template htemplateHit base a b c d epsilon hepsilon source (fun _ _ => rfl)
+      bottom left hbottomScore hleftScore x xVertical xHorizontal Mv0 Mv1 Mh Mh
+      (fun n => E.verticalCrossingEvent (a n) (b n) (c n) (d n + step n))
+      (fun n => E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
+      hMv0 hMv1 hMh hMh hbranch
 
 /-- Variant of `exists_uniformTemplate_adjacentHeightPreference_crossing_max_tendsto_one` with
 boundary scores bounded below by `p n → 1`. Assumes positive association (FKG), translation

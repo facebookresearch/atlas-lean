@@ -119,6 +119,17 @@ theorem setOn_insert (p : Site d) (T : Finset (Fin d)) (j : Fin d) (v : ℤ) (hj
 theorem setOn_notMem (p : Site d) (T : Finset (Fin d)) (v : ℤ) {i0 : Fin d} (h : i0 ∉ T) :
     setOn p T v i0 = p i0 := by simp [setOn, h]
 
+/-- If coordinate `i` of `q` has absolute value greater than `R`, then changing a different
+coordinate `j ≠ i` of `q` to any value `c` gives a site reachable from `q` within the exterior of
+`box d R`. -/
+private theorem exterior_reachable_update (R : ℕ) (q : Site d) {i j : Fin d} (hij : i ≠ j)
+    (hi : R < (q i).natAbs) (c : ℤ) :
+    ((hypercubicLattice d).induce (exterior d R)).Reachable ⟨q, ⟨i, hi⟩⟩
+      ⟨Function.update q j c, ⟨i, by rw [Function.update_of_ne hij]; exact hi⟩⟩ := by
+  have hmem : ∀ z : ℤ, Function.update q j z ∈ exterior d R := fun z =>
+    ⟨i, by rw [Function.update_of_ne hij]; exact hi⟩
+  exact segment_gen (exterior d R) j q c ⟨i, hi⟩ (hmem c) fun z _ => hmem z
+
 theorem exterior_reachable_setOn (R : ℕ) (p : Site d) (i0 : Fin d)
     (hi0 : R < (p i0).natAbs) (T : Finset (Fin d)) (hT : i0 ∉ T)
     (hpext : p ∈ exterior d R) (htgt : setOn p T ((R : ℤ) + 1) ∈ exterior d R) :
@@ -133,20 +144,13 @@ theorem exterior_reachable_setOn (R : ℕ) (p : Site d) (i0 : Fin d)
     have hi0T : i0 ∉ T := fun h => hT (Finset.mem_insert_of_mem h)
     have hji0 : j ≠ i0 := fun h => hT (h ▸ Finset.mem_insert_self j T)
     set q := setOn p T ((R : ℤ) + 1) with hq
-    have hqi0 : q i0 = p i0 := setOn_notMem p T _ hi0T
-    have hqext : q ∈ exterior d R := ⟨i0, by rw [hqi0]; exact hi0⟩
-    have hstep_tgt : Function.update q j ((R : ℤ) + 1) ∈ exterior d R := by
-      refine ⟨i0, ?_⟩; rw [Function.update_of_ne (Ne.symm hji0), hqi0]; exact hi0
-    have hseg : ∀ z : ℤ, (min (q j) ((R : ℤ) + 1) ≤ z ∧ z ≤ max (q j) ((R : ℤ) + 1)) →
-        Function.update q j z ∈ exterior d R := by
-      intro z _
-      refine ⟨i0, ?_⟩; rw [Function.update_of_ne (Ne.symm hji0), hqi0]; exact hi0
-    have step := segment_gen (exterior d R) j q ((R : ℤ) + 1) hqext hstep_tgt hseg
-    have hchain := (ih hi0T hqext).trans step
+    have hqi0 : R < (q i0).natAbs := by rw [hq, setOn_notMem p T _ hi0T]; exact hi0
+    have step := exterior_reachable_update R q (Ne.symm hji0) hqi0 ((R : ℤ) + 1)
+    have hchain := (ih hi0T ⟨i0, hqi0⟩).trans step
     have hval : setOn p (insert j T) ((R : ℤ) + 1) = Function.update q j ((R : ℤ) + 1) :=
       setOn_insert p T j ((R : ℤ) + 1) hjT
     have heq : (⟨setOn p (insert j T) ((R : ℤ) + 1), htgt⟩ : exterior d R)
-        = ⟨Function.update q j ((R : ℤ) + 1), hstep_tgt⟩ := Subtype.ext hval
+        = ⟨Function.update q j ((R : ℤ) + 1), hval ▸ htgt⟩ := Subtype.ext hval
     rw [heq]; exact hchain
 
 /-- The site `(R + 1, …, R + 1)`, a fixed base point of the exterior of `box d R`. -/
@@ -184,21 +188,9 @@ theorem exterior_reachable_beacon (R : ℕ) (hd : 2 ≤ d) (p : Site d)
     · rw [Function.update_of_ne hk]
       have hkT : k ∈ T := by simp [hT, hk]
       simp [hp1, setOn, hkT, beacon]
-  have hbeacon_ext : Function.update p1 i0 ((R : ℤ) + 1) ∈ exterior d R := by
-    rw [hupd_beacon]; exact beacon_mem_exterior R (by omega)
-  have hseg2 : ∀ z : ℤ, (min (p1 i0) ((R : ℤ) + 1) ≤ z ∧ z ≤ max (p1 i0) ((R : ℤ) + 1)) →
-      Function.update p1 i0 z ∈ exterior d R := by
-    intro z _
-    refine ⟨i1, ?_⟩
-    rw [Function.update_of_ne hi1ne, hp1_i1]
-    have : ((R : ℤ) + 1).natAbs = R + 1 := by rw [Int.natAbs_eq_iff]; left; push_cast; ring
-    rw [this]; omega
-  have phase2 := segment_gen (exterior d R) i0 p1 ((R : ℤ) + 1) hp1_ext hbeacon_ext hseg2
-  have hchain := phase1.trans phase2
-  have heq : (⟨Function.update p1 i0 ((R : ℤ) + 1), hbeacon_ext⟩ : exterior d R)
-      = ⟨beacon d R, beacon_mem_exterior R (by omega)⟩ := Subtype.ext hupd_beacon
-  rw [heq] at hchain
-  exact hchain
+  have phase2 := exterior_reachable_update R p1 hi1ne (by rw [hp1_i1]; omega) ((R : ℤ) + 1)
+  convert phase1.trans phase2 using 2
+  exact Subtype.ext hupd_beacon.symm
 
 theorem box_exterior_connected (R : ℕ) (hd : 2 ≤ d) (x y : Site d)
     (hx : x ∈ exterior d R) (hy : y ∈ exterior d R) :

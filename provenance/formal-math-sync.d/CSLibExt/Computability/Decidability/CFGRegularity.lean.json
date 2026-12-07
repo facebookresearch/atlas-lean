@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/CFGRegularity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94e61b35bfc210f8b8d1f85d562ea7429d4488f4ae69725a77ff4982d6dc6400", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "59bed86acc905a491a034b4b7224f350a40c6899", "upstream_sha256": "2771d81a7d4c8fea40a078c69af94218f41388a53041a10e82f91abe51cc6caf"}
+  ]
+}

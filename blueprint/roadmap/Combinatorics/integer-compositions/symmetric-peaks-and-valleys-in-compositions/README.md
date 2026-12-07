@@ -9,6 +9,7 @@
 - [Generating function of the total symmetric peak height over compositions](symmetric-peak-height-sum-compositions-g.md)
 - [Bivariate generating function of the total symmetric peak height over compositions](symmetric-peak-height-sum-compositions-b.md)
 - [Generating function for the total depth of symmetric valleys over compositions](symmetric-valley-depth-sum-compositions.md)
+- [Peak heights by starting position](symmetric-peak-height-sum-eq-sum-drop.md)
 - [Closed form for the total symmetric peak height over compositions](symmetric-peak-height-sum-compositions-c.md)
 - [Closed form for the total depth of symmetric valleys over compositions](symmetric-valley-depth-sum-compositions-2.md)
 - [Total symmetric peak height over compositions with a fixed number of parts](symmetric-peak-height-sum-compositions-l.md)

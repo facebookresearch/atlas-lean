@@ -171,12 +171,15 @@ lemma bc59_open_edge_dichotomy {u v : Site 2}
     · exact Or.inl hk
     · rw [ite_eq_right hk] at hopen; exact absurd hopen (by decide)
 
-lemma bc59_R_step {u v : Site 2} (hu0 : u 1 = 0) (hu1 : 1 ≤ u 0)
-    (hadj : (openSubgraph 2 (removeSite 0 bc59_omega')).Adj u v) : v 1 = 0 ∧ 1 ≤ v 0 := by
+/-- An open edge of `removeSite 0 bc59_omega'` from a site `u` on the row `y = 0` ends at a
+site `v` on the same row, with `v 0 = u 0 ± 1` and `v 0 ≠ 0`. -/
+private lemma bc59_row0_step {u v : Site 2} (hu0 : u 1 = 0)
+    (hadj : (openSubgraph 2 (removeSite 0 bc59_omega')).Adj u v) :
+    v 1 = 0 ∧ (v 0 = u 0 + 1 ∨ v 0 = u 0 - 1) ∧ v 0 ≠ 0 := by
   obtain ⟨_, hopen⟩ := hadj
   obtain ⟨h0, hcases⟩ := bc59_open_edge_dichotomy hopen
   rw [Sym2.mem_iff] at h0; push Not at h0
-  obtain ⟨hune, hvne⟩ := h0
+  obtain ⟨-, hvne⟩ := h0
   rcases hcases with ⟨k, m, hkm⟩ | hc
   · rw [Sym2.eq_iff] at hkm
     rcases hkm with ⟨hu', hv'⟩ | ⟨hu', hv'⟩
@@ -185,41 +188,26 @@ lemma bc59_R_step {u v : Site 2} (hu0 : u 1 = 0) (hu1 : 1 ≤ u 0)
       have hvne0 : ¬ (k + 1 = 0 ∧ 2 * m = 0) := by
         rw [hv'] at hvne; exact fun h => hvne (by rw [bc59_origin_eq, h.1, h.2])
       rw [hv', bc57_pt_snd, bc57_pt_fst]
-      exact ⟨hu0', by omega⟩
+      omega
     · have hu0' : (2 * m : ℤ) = 0 := by rw [hu', bc57_pt_snd] at hu0; exact hu0
       have huc : (k + 1 : ℤ) = u 0 := by rw [hu', bc57_pt_fst]
       have hvne0 : ¬ (k = 0 ∧ 2 * m = 0) := by
         rw [hv'] at hvne; exact fun h => hvne (by rw [bc59_origin_eq, h.1, h.2])
       rw [hv', bc57_pt_snd, bc57_pt_fst]
-      exact ⟨hu0', by omega⟩
+      omega
   · rw [Sym2.eq_iff] at hc
     rcases hc with ⟨hu', _⟩ | ⟨hu', _⟩ <;>
       · rw [hu', bc57_pt_snd] at hu0; exact absurd hu0 (by decide)
 
+lemma bc59_R_step {u v : Site 2} (hu0 : u 1 = 0) (hu1 : 1 ≤ u 0)
+    (hadj : (openSubgraph 2 (removeSite 0 bc59_omega')).Adj u v) : v 1 = 0 ∧ 1 ≤ v 0 := by
+  obtain ⟨hv1, hv0, hvne⟩ := bc59_row0_step hu0 hadj
+  exact ⟨hv1, by omega⟩
+
 lemma bc59_L_step {u v : Site 2} (hu0 : u 1 = 0) (hu1 : u 0 ≤ -1)
     (hadj : (openSubgraph 2 (removeSite 0 bc59_omega')).Adj u v) : v 1 = 0 ∧ v 0 ≤ -1 := by
-  obtain ⟨_, hopen⟩ := hadj
-  obtain ⟨h0, hcases⟩ := bc59_open_edge_dichotomy hopen
-  rw [Sym2.mem_iff] at h0; push Not at h0
-  obtain ⟨hune, hvne⟩ := h0
-  rcases hcases with ⟨k, m, hkm⟩ | hc
-  · rw [Sym2.eq_iff] at hkm
-    rcases hkm with ⟨hu', hv'⟩ | ⟨hu', hv'⟩
-    · have hu0' : (2 * m : ℤ) = 0 := by rw [hu', bc57_pt_snd] at hu0; exact hu0
-      have huc : (k : ℤ) = u 0 := by rw [hu', bc57_pt_fst]
-      have hvne0 : ¬ (k + 1 = 0 ∧ 2 * m = 0) := by
-        rw [hv'] at hvne; exact fun h => hvne (by rw [bc59_origin_eq, h.1, h.2])
-      rw [hv', bc57_pt_snd, bc57_pt_fst]
-      exact ⟨hu0', by omega⟩
-    · have hu0' : (2 * m : ℤ) = 0 := by rw [hu', bc57_pt_snd] at hu0; exact hu0
-      have huc : (k + 1 : ℤ) = u 0 := by rw [hu', bc57_pt_fst]
-      have hvne0 : ¬ (k = 0 ∧ 2 * m = 0) := by
-        rw [hv'] at hvne; exact fun h => hvne (by rw [bc59_origin_eq, h.1, h.2])
-      rw [hv', bc57_pt_snd, bc57_pt_fst]
-      exact ⟨hu0', by omega⟩
-  · rw [Sym2.eq_iff] at hc
-    rcases hc with ⟨hu', _⟩ | ⟨hu', _⟩ <;>
-      · rw [hu', bc57_pt_snd] at hu0; exact absurd hu0 (by decide)
+  obtain ⟨hv1, hv0, hvne⟩ := bc59_row0_step hu0 hadj
+  exact ⟨hv1, by omega⟩
 
 lemma bc59_T_step {u v : Site 2} (hu1 : 1 ≤ u 1)
     (hadj : (openSubgraph 2 (removeSite 0 bc59_omega')).Adj u v) : 1 ≤ v 1 := by
@@ -264,31 +252,28 @@ lemma bc59_T_invariant {u y : Site 2} (hu1 : 1 ≤ u 1)
   | nil => exact hu1
   | @cons a b c hab w' ih => exact ih (bc59_T_step hu1 hab)
 
+/-- A horizontal edge on an even row `y = 2 * m` that avoids the origin is open in
+`removeSite 0 bc59_omega'`. -/
+private lemma bc59_evenRow_edge_open (k m : ℤ)
+    (h0 : (0 : Site 2) ∉ s(faceCorner00 k (2 * m), faceCorner00 (k + 1) (2 * m))) :
+    (removeSite 0 bc59_omega') s(faceCorner00 k (2 * m), faceCorner00 (k + 1) (2 * m)) =
+      true := by
+  rw [removeSite_apply_of_notMem h0, bc59_omega', forceOpenFinset]
+  by_cases hG : s(faceCorner00 k (2 * m), faceCorner00 (k + 1) (2 * m)) ∈ bc59_G
+  · rw [ite_eq_left hG]
+  · rw [ite_eq_right hG]; exact bc57_evenLines_open k m
+
 lemma bc59_line0_edge_open {k : ℤ}
     (h0 : (0 : Site 2) ∉ s(faceCorner00 k 0, faceCorner00 (k + 1) 0)) :
-    (removeSite 0 bc59_omega') s(faceCorner00 k 0, faceCorner00 (k + 1) 0) = true := by
-  rw [removeSite_apply_of_notMem h0, bc59_omega']
-  have : bc57_evenLines s(faceCorner00 k (2 * 0), faceCorner00 (k + 1) (2 * 0)) = true :=
-    bc57_evenLines_open k 0
-  simp only [mul_zero] at this
-  rw [forceOpenFinset]
-  by_cases hG : s(faceCorner00 k 0, faceCorner00 (k + 1) 0) ∈ bc59_G
-  · rw [ite_eq_left hG]
-  · rw [ite_eq_right hG]; exact this
+    (removeSite 0 bc59_omega') s(faceCorner00 k 0, faceCorner00 (k + 1) 0) = true :=
+  bc59_evenRow_edge_open k 0 h0
 
 lemma bc59_line2_edge_open (k : ℤ) :
     (removeSite 0 bc59_omega') s(faceCorner00 k 2, faceCorner00 (k + 1) 2) = true := by
   have h0 : (0 : Site 2) ∉ s(faceCorner00 k 2, faceCorner00 (k + 1) 2) := by
     rw [Sym2.mem_iff]
     rintro (h | h) <;> exact absurd (bc59_pt_eq_origin_iff.mp h.symm).2 (by decide)
-  rw [removeSite_apply_of_notMem h0, bc59_omega']
-  have : bc57_evenLines s(faceCorner00 k (2 * 1), faceCorner00 (k + 1) (2 * 1)) = true :=
-    bc57_evenLines_open k 1
-  simp only [mul_one] at this
-  rw [forceOpenFinset]
-  by_cases hG : s(faceCorner00 k 2, faceCorner00 (k + 1) 2) ∈ bc59_G
-  · rw [ite_eq_left hG]
-  · rw [ite_eq_right hG]; exact this
+  exact bc59_evenRow_edge_open k 1 h0
 
 lemma bc59_R_reach (j : ℕ) :
     Connected 2 (removeSite 0 bc59_omega') (faceCorner00 1 0) (faceCorner00 ((j : ℤ) + 1) 0) := by

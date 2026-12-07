@@ -1,9 +1,9 @@
 # Sexual antagonism and intragenomic conflict
 
 Sex-specific viability, parent-of-origin effects and biased transmission
-are distinct mechanisms. The [two-sex boundary-invasion theorem](../../unequal-allele-frequencies-in-the-sexes-and-x-li/protected-polymorphism-under-sex-differential-vi.md)
-specifies the first two in a deterministic autosomal model, including
-ordered heterozygotes, Mendelian gametes and separately normalized fitnesses.
+are distinct mechanisms. The [two-sex boundary stability theorem](../../unequal-allele-frequencies-in-the-sexes-and-x-li/stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
+specifies the first in a deterministic autosomal model, with
+Mendelian gametes and separately normalized fitnesses.
 Its strict boundary protection test is not a theorem of unique interior
 equilibrium or global stability.
 [Meiotic drive without viability differences](../one-locus-selection-dynamics/meiotic-drive-without-viability-differences.md)
@@ -11,10 +11,14 @@ is a separate canonical model of transmission conflict, not viability selection.
 
 ## Expansion
 
-The parent-of-origin linearization and both boundary tests are supplied by
-the linked theorem. The residual is the number and stability of interior
+Both boundary tests without parent-of-origin effects are supplied by the
+linked theorem. The residual is the boundary linearization with
+parent-of-origin heterozygote viabilities, the number and stability of interior
 equilibria with arbitrary dominance and the source-specific
-mixed directional/overdominant criterion under its exact normalization.
+mixed directional/overdominant criterion under its exact normalization,
+which the paper prints after renormalizing to $w_{f1} = w_{m1} = 1$ as
+$w_{f2} + w_{m2} > 1$ (p. 181), while its (4b) and its abstract give
+$w_{f2} + w_{m2} > 2$.
 Kidwell and coauthors describe the dominance pattern as an inference from
 numerical calculations. Their abstract's average-heterozygote-fitness
 threshold cannot be applied to unnormalized raw fitnesses.

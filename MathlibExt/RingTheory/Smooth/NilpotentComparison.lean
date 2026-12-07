@@ -105,6 +105,14 @@ private theorem bijective_of_forall_sub_mem (hI : IsNilpotent I) (θ : A →ₐ[
       rw [h]
       exact Submodule.neg_mem _ hstep
 
+/-- Let `I` be a nilpotent ideal and `g : A →ₐ[R] A₀` have kernel the extension of `I`
+to `A`. Then every `R`-algebra endomorphism `θ` of `A` with `g ∘ θ = g` is bijective. -/
+private theorem bijective_of_comp_eq (hI : IsNilpotent I) {A₀ : Type*} [CommRing A₀]
+    [Algebra R A₀] (g : A →ₐ[R] A₀) (hk : RingHom.ker g = I.map (algebraMap R A))
+    (θ : A →ₐ[R] A) (hθ : g.comp θ = g) : Function.Bijective θ := by
+  refine bijective_of_forall_sub_mem I hI θ (fun a => ?_)
+  rw [← hk, RingHom.mem_ker, map_sub, sub_eq_zero, ← AlgHom.comp_apply, hθ]
+
 end SmoothNilpotentComparison
 
 namespace Algebra.FormallySmooth
@@ -122,30 +130,18 @@ public theorem exists_algEquiv_comp_eq_of_isNilpotent_of_ker_eq_map
     (hkg : RingHom.ker g = I.map (algebraMap R A))
     (hkg' : RingHom.ker g' = I.map (algebraMap R A')) :
     ∃ e : A ≃ₐ[R] A', g'.comp (e : A →ₐ[R] A') = g := by
-  have hI₀ := hI
-  obtain ⟨n, hn⟩ := hI
   have hnil : IsNilpotent (RingHom.ker (g : A →+* A₀)) := by
-    refine ⟨n, ?_⟩
-    rw [RingHom.ker_coe_toRingHom, hkg, ← Ideal.map_pow, hn]
-    simp
+    rw [RingHom.ker_coe_toRingHom, hkg]; exact hI.map (Ideal.mapHom (algebraMap R A))
   have hnil' : IsNilpotent (RingHom.ker (g' : A' →+* A₀)) := by
-    refine ⟨n, ?_⟩
-    rw [RingHom.ker_coe_toRingHom, hkg', ← Ideal.map_pow, hn]
-    simp
+    rw [RingHom.ker_coe_toRingHom, hkg']; exact hI.map (Ideal.mapHom (algebraMap R A'))
   let φ : A →ₐ[R] A' := Algebra.FormallySmooth.liftOfSurjective g g' hg' hnil'
   have hφ : g'.comp φ = g := Algebra.FormallySmooth.comp_liftOfSurjective g g' hg' hnil'
   let ψ : A' →ₐ[R] A := Algebra.FormallySmooth.liftOfSurjective g' g hg hnil
   have hψ : g.comp ψ = g' := Algebra.FormallySmooth.comp_liftOfSurjective g' g hg hnil
-  have h1 : Function.Bijective (ψ.comp φ) := by
-    refine SmoothNilpotentComparison.bijective_of_forall_sub_mem I hI₀ _ (fun a => ?_)
-    rw [← hkg, RingHom.mem_ker, map_sub, sub_eq_zero, AlgHom.comp_apply]
-    change (g.comp ψ) (φ a) = g a
-    rw [hψ, ← AlgHom.comp_apply, hφ]
-  have h2 : Function.Bijective (φ.comp ψ) := by
-    refine SmoothNilpotentComparison.bijective_of_forall_sub_mem I hI₀ _ (fun a => ?_)
-    rw [← hkg', RingHom.mem_ker, map_sub, sub_eq_zero, AlgHom.comp_apply]
-    change (g'.comp φ) (ψ a) = g' a
-    rw [hφ, ← AlgHom.comp_apply, hψ]
+  have h1 := SmoothNilpotentComparison.bijective_of_comp_eq I hI g hkg (ψ.comp φ)
+    (by rw [← AlgHom.comp_assoc, hψ, hφ])
+  have h2 := SmoothNilpotentComparison.bijective_of_comp_eq I hI g' hkg' (φ.comp ψ)
+    (by rw [← AlgHom.comp_assoc, hφ, hψ])
   have hφbij : Function.Bijective φ :=
     ⟨Function.Injective.of_comp (f := ψ) h1.1, Function.Surjective.of_comp (g := ψ) h2.2⟩
   exact ⟨AlgEquiv.ofBijective φ hφbij, hφ⟩

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/Pumping.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b0a783a2376a34eccf49f8449e4c8fbcba54fcbad5d6c80a6ac286c0a8f8fe6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8c6cdcfecdcfc7faa32a62aa2d0c87c1233ee2a366d7ac79617e31a99a3e91fb"}
+  ]
+}

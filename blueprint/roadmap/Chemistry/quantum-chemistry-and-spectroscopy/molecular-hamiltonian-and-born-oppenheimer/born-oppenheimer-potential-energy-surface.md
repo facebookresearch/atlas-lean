@@ -16,7 +16,7 @@ $$
 \Bigl(-\sum_{A=1}^{M}\frac{\nabla_{R_A}^2}{2M_A}+U(R)\Bigr)\varphi(R)=E\,\varphi(R)\qquad(R\in\Omega),
 $$
 
-obtained by neglecting the terms in which nuclear derivatives act on $\chi_R$: the first-derivative couplings $-\sum_A\langle\chi_R,\nabla_{R_A}\chi_R\rangle\cdot\nabla_{R_A}\varphi/M_A$ and the second-derivative term $-\sum_A\langle\chi_R,\nabla_{R_A}^2\chi_R\rangle\varphi/(2M_A)$, with the sign of the nuclear kinetic operator. It is a stipulated approximation, not a consequence of the molecular Hamiltonian.
+obtained by neglecting the terms in which nuclear derivatives act on $\chi_R$: the first-derivative couplings $-\sum_A\langle\chi_R,\nabla_{R_A}\chi_R\rangle\cdot\nabla_{R_A}\varphi/M_A$ and the second-derivative term $-\sum_A\langle\chi_R,\nabla_{R_A}^2\chi_R\rangle\varphi/(2M_A)$, with the sign of the nuclear kinetic operator. It is a stipulated approximation, not a consequence of the molecular Hamiltonian. In the review of Cao, Aspuru-Guzik and coauthors the split $\hat H_{\mathrm{mol}}=\hat H_{\mathrm{nucl}}(R)+\hat H_{\mathrm{elec}}(R,r)$ of its Eq. (3) takes $\hat H_{\mathrm{elec}}$ to be the operator of its Eq. (6), which omits $V_{NN}$, so $\hat H_{\mathrm{nucl}}$ is the nuclear kinetic energy plus $V_{NN}$ and its nuclear equation (7), $(\hat H_{\mathrm{nucl}}+E_{\mathrm{elec}}(R))\varphi=E\varphi$, is the display above on the ground-state branch $E_{\mathrm{elec}}(R)=E_{\mathrm{el}}(R)$, with $E$ the full molecular energy.
 
 ## Context
 
@@ -38,5 +38,5 @@ A definition plus a model. Inserting the product ansatz into the molecular Schr�
 
 ## Sources
 
-- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.1, Eqs. (4), (5) and (7), and Appendix C.2 (Fig. 10). <https://arxiv.org/abs/1812.09976v2>
+- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, §2.1, Eqs. (3)–(7) (the split into nuclear and electronic parts, the product ansatz, the electronic eigenvalue problem, the electronic Hamiltonian without $V_{NN}$ and the nuclear equation), and Appendix C.2, “Defining the chemistry problem”, with Fig. 10 (minimal-basis STO-6G full configuration interaction dissociation profile of H$_2$). <https://arxiv.org/abs/1812.09976v2>
 - Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §III.B–III.C (pp. 15–17). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)
