@@ -14,7 +14,8 @@ each fixed score, the single PRS-PC1 test controls type I error at the nominal l
 without a correction over the settings. This does not assert calibration for arbitrary tests.
 
 Selecting the smallest setting p-value can inflate type I error: with more than one
-independent uniform null p-value its rejection probability is `1 - (1 - α) ^ K > α`.
+independent uniform null p-value, its rejection probability at each level α with 0 < α < 1 is
+`1 - (1 - α) ^ K > α`.
 This is an exact instance of the selection problem, not an independence assumption on PRS
 settings in general; identical settings need not cause strict inflation. Under a
 permutation-invariant null phenotype law, exhaustive permutation calibration that repeats
