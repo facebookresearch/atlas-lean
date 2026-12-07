@@ -13,8 +13,10 @@ $$
 On the sphere parametrized by $P(\phi,\lambda)=R(\cos\phi\cos\lambda,\cos\phi\sin\lambda,\sin\phi)$, define
 
 $$
-x=R(\lambda-\lambda_0),\qquad y=R\sin\phi.
+x=R(\lambda-\lambda_0),\qquad y=R\sin\phi,
 $$
+
+with $\lambda$ the longitude in the chart and $\lambda-\lambda_0$ not reduced.
 
 For a smooth one-to-one regular patch $r:D\to\mathbb R^3$, surface area means the standard parametric area
 
@@ -89,18 +91,24 @@ The strict latitude bounds make the map a well-defined bijection on a regular sp
 
 These formulas are exact for a sphere and a map expressed in the same length unit, at nominal scale one. A further uniform map reduction by a factor $q>0$ multiplies planar areas by $q^2$ and must be undone before comparison. The formula is not an ellipsoidal result or terrain-slope area; ellipsoidal geodesy remains a graduate signpost.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Spherical coordinate norm identity](../spherical-point-norm-sq.md)
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
+## Remarks
+
+**The source's claims beyond the statement above.**
+
+> If (λ − λ₀) lies outside the range ± 180°, 360° should be added or subtracted so that it will fall inside the range.
+
+— J. P. Snyder, *Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987), §10, p. 77, after (10-2b).
+
 ## Sources
 
-- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §10 “Cylindrical Equal-Area Projection,” pp. 76–85: p. 77, equal-area property and sine-spaced parallels; “Formulas for the sphere,” equations (10-1), (10-2), (10-2a), (10-2b), specialized to standard parallel $0$; §4 “Scale variation and angular distortion,” beginning p. 20.
+- J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §10 “Cylindrical Equal-Area Projection,” pp. 76–85: p. 77, equal-area property and sine-spaced parallels; “Formulas for the sphere,” equations (10-1), (10-2), (10-2a), (10-2b), specialized to standard parallel $0$; p. 77, after (10-2b), reduction of $\lambda-\lambda_0$ to within $\pm180^\circ$; §4 “Scale variation and angular distortion,” beginning p. 20.
 - OpenStax, [*Calculus Volume 3*, §6.6 “Surface Integrals”](https://openstax.org/books/calculus-volume-3/pages/6-6-surface-integrals), equation (6.18), for the parametric surface-area definition used in the derivation.
 - Penn State GEOG 160, [§2.3 “What are Map Projections?”](https://courses.ems.psu.edu/geog160/node/1918), equal-area and conformality discussion, for the curricular comparison.
