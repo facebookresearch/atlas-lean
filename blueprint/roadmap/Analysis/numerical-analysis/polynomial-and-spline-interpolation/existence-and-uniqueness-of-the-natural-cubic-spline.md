@@ -8,7 +8,9 @@ $$\frac{h_{i-1}}{6} z_{i-1} + \frac{h_{i-1} + h_i}{3} z_i + \frac{h_i}{6} z_{i+1
 
 With $z_0 = z_n = 0$ its matrix is tridiagonal and strictly diagonally dominant, hence nonsingular, since a strictly diagonally dominant matrix is invertible.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Natural cubic spline](natural-cubic-spline.md)
 

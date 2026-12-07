@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Online/PagingLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b10a60220c8fb0651a3de5e53f6355105eb6e96acbc2fd3dafd74491606e2f83", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ffb49958ceefeb310aef98e73c9518db1f791bc52c722c6d3b5cc392d32cb00d"}
+  ]
+}

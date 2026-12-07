@@ -50,7 +50,9 @@ the **basic reproduction number** is its spectral radius `R₀ = ρ(F V⁻¹)`.
 * `exists_re_pos_jacobian_of_one_lt_R0`: Theorem 2, instability half, in spectral form: if
   `R₀ > 1`, the Jacobian at the disease-free equilibrium has an eigenvalue with positive real
   part. The nonlinear conclusion (instability of the equilibrium) additionally needs Lyapunov's
-  instability theorem, which is not proved here.
+  instability theorem for `C¹` fields,
+  `MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt`, which is not
+  applied here.
 
 The proofs use the M-matrix facts of `MathlibExt.LinearAlgebra.Matrix.MMatrix` (inverse
 positivity, Neumann series, Collatz–Wielandt bound) and need no Perron–Frobenius theorem.

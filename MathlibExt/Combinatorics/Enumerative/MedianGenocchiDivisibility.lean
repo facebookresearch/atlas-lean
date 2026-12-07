@@ -450,28 +450,7 @@ private theorem mgen_basis_row_succ (n : ℕ) :
       -∑ k ∈ Finset.range (n + 1),
         (-1 : ℚ) ^ k * (mgenLS n k : ℚ) *
           (k.factorial : ℚ) * ((k + 1).factorial : ℚ) := by
-  have hshift : (∑ j ∈ Finset.range (n + 1),
-        ((((j + 1) * (j + 2) * mgenLS n (j + 1) : ℕ) : ℚ) *
-          ((-1 : ℚ) ^ (j + 1) * ((j + 1).factorial : ℚ) ^ 2))) =
-      ∑ k ∈ Finset.range (n + 1),
-        (((k * (k + 1) * mgenLS n k : ℕ) : ℚ) *
-          ((-1 : ℚ) ^ k * (k.factorial : ℚ) ^ 2)) := by
-    rw [Finset.sum_range_succ, Finset.sum_range_succ',
-      mgenLS_eq_zero_of_lt n (n + 1) (by omega)]
-    simp only [Nat.cast_zero, zero_mul, mul_zero, zero_add, add_zero]
-  have hrec (k : ℕ) : (mgenLS (n + 1) (k + 1) : ℚ) =
-      (mgenLS n k : ℚ) +
-        (((k + 1) * (k + 2) * mgenLS n (k + 1) : ℕ) : ℚ) := by
-    rw [mgenLS]
-    push_cast
-    ring
-  rw [Finset.sum_range_succ']
-  rw [show (mgenLS (n + 1) 0 : ℚ) *
-      ((-1 : ℚ) ^ 0 * (Nat.factorial 0 : ℚ) ^ 2) = 0 by
-    simp [mgenLS], add_zero]
-  simp_rw [hrec, add_mul]
-  simp only [Nat.add_mul] at hshift
-  rw [Finset.sum_add_distrib, hshift, ← Finset.sum_add_distrib,
+  rw [← mgenLS_sum_succ n (fun k => (-1 : ℚ) ^ k * (k.factorial : ℚ) ^ 2),
     ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
   intro k _

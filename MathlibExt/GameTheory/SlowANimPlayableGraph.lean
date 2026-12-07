@@ -21,6 +21,10 @@ positions form a set of P-positions for the adjusted moves, and the token count 
 The proofs use `slowANim_isP_iff_reduction` from `MathlibExt.GameTheory.SlowANimReductionOutcome`
 and `slowANimReduction_eq_min` from `MathlibExt.GameTheory.SlowANimReductionCap`.
 
+For $A, B \subseteq \{1, \dots, n\}$ with the same reduced positions, every position has the same
+reduction in both games (`slowANimReduction_eq_of_reduced_iff`), as Lemma 3 computes the reduction
+from the reduced positions alone.
+
 Supporting lemmas: for $A \subseteq \{1, \dots, n\}$, the reduction of every position is reduced
 (`slowANimReduced_slowANimReduction`); for every finite set $A$, a reduced position is its own
 reduction (`slowANimReduction_eq_self_of_reduced`), and every move of the playable graph lowers
@@ -36,21 +40,43 @@ the total number of tokens, so the graph has no infinite play
 
 namespace MetaMathlibExt
 
--- For `A ⊆ {1, …, n}`, the reduction of every position is reduced: by
--- `slowANimReduction_eq_min`, it chops the position at the largest height whose chop is reduced.
-public theorem slowANimReduced_slowANimReduction {n : ℕ} {A : Finset ℕ}
-    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) : SlowANimReduced A (slowANimReduction A p) := by
+-- Among the heights `m ≤ max p` whose chop `ctt(p, m)` is reduced, such as `0`, the largest, with
+-- what Lemma 3 (`slowANimReduction_eq_min`) asks of it, for every finite set `A`.
+private theorem exists_largest_reduced_cap {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) :
+    ∃ m ≤ Finset.univ.sup p, (SlowANimReduced A fun i => min (p i) m) ∧
+      ∀ m', m < m' → m' ≤ Finset.univ.sup p → ¬ SlowANimReduced A fun i => min (p i) m' := by
   classical
   let caps := (Finset.Iic (Finset.univ.sup p)).filter fun m =>
     SlowANimReduced A (fun i => min (p i) m)
   have hne : caps.Nonempty := ⟨0, by simp [caps, slowANimReduced_zero]⟩
-  let m := caps.max' hne
   obtain ⟨hm, hred⟩ := Finset.mem_filter.mp (Finset.max'_mem caps hne)
-  rw [slowANimReduction_eq_min n A hA p m (Finset.mem_Iic.mp hm) hred]
-  · exact hred
-  · intro k hk htop hkreduced
-    exact (not_le_of_gt hk) (Finset.le_max' caps k
-      (Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr htop, hkreduced⟩))
+  exact ⟨caps.max' hne, Finset.mem_Iic.mp hm, hred, fun k hk htop hkred => (not_le_of_gt hk)
+    (Finset.le_max' caps k (Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr htop, hkred⟩))⟩
+
+-- For `A ⊆ {1, …, n}`, the reduction of every position is reduced: by
+-- `slowANimReduction_eq_min`, it chops the position at the largest height whose chop is reduced.
+public theorem slowANimReduced_slowANimReduction {n : ℕ} {A : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) : SlowANimReduced A (slowANimReduction A p) := by
+  obtain ⟨m, hm, hred, hmax⟩ := exists_largest_reduced_cap A p
+  rw [slowANimReduction_eq_min n A hA p m hm hred hmax]
+  exact hred
+
+/-- **Slow A-Nim reductions depend only on the reduced positions.** Let $A$ and $B$ be subsets of
+$\{1, \dots, n\}$ such that a position of Slow $A$-Nim on $n$ stacks is reduced if and only if it
+is reduced in Slow $B$-Nim. Then every position on $n$ stacks has the same reduction in Slow
+$A$-Nim as in Slow $B$-Nim.
+
+Source: derived here from Lemma 3 of Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of
+Some Infinite Families of Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, by which the reduction of
+a position chops it at the largest height whose chop is reduced. -/
+public theorem slowANimReduction_eq_of_reduced_iff {n : ℕ} {A B : Finset ℕ}
+    (hA : A ⊆ Finset.Icc 1 n) (hB : B ⊆ Finset.Icc 1 n)
+    (h : ∀ p : Fin n → ℕ, SlowANimReduced A p ↔ SlowANimReduced B p) (p : Fin n → ℕ) :
+    slowANimReduction A p = slowANimReduction B p := by
+  obtain ⟨m, hm, hred, hmax⟩ := exists_largest_reduced_cap A p
+  rw [slowANimReduction_eq_min n A hA p m hm hred hmax,
+    slowANimReduction_eq_min n B hB p m hm ((h _).mp hred) fun k hk htop =>
+      (h _).not.mp (hmax k hk htop)]
 
 -- A reduced position is its own reduction: every stack can be emptied by some play.
 public theorem slowANimReduction_eq_self_of_reduced {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}

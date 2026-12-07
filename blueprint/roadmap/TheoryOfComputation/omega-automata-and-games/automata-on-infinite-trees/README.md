@@ -7,6 +7,8 @@ every nonempty recognizable set contains a regular tree, and monadic second-orde
 the recognizable tree languages, so its theory S2S is decidable (Rabin's tree theorem).
 
 - [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Infinite-tree automata model](infinite-tree-automata-model/README.md)
+- [Muller, Rabin and Streett tree automata recognize the same sets](muller-rabin-streett-tree-equivalence.md)
 - [Muller tree automata convert to parity tree automata](muller-tree-automata-convert-to-parity-tree-automata.md)
 - [Büchi tree automata are weaker than Muller tree automata](buchi-tree-automata-are-weaker-than-muller-tree-automata.md)
 - [Acceptance of a tree as a game](acceptance-of-a-tree-as-a-game.md)

@@ -11,7 +11,7 @@ the eigenvalues gives $\det V_n \le (\operatorname{trace} V_n / d)^d$, and $\ope
 
 ## Related topics
 
-- [Stochastic linear bandits and LinUCB regret](stochastic-linear-bandits-and-linucb-regret.md)
+- [Regret of LinUCB when the confidence sets contain the parameter](regret-of-linucb-on-the-confidence-event.md)
 
 ## Sources
 

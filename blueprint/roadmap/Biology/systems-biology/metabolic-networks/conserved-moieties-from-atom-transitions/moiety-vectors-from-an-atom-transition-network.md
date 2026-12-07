@@ -9,14 +9,6 @@ Each connected component of an atom transition network traces one atom through a
 1. The **atom conservation vector** of a component $C$ is $a_C\in\mathbb N_0^m$, whose entry $a_{C,i}$ is the number of atoms of $C$ that belong to metabolite $i$.
 2. Two components $C$ and $C'$ are **isomorphic** if $a_C=a_{C'}$. A **conserved moiety** is an isomorphism class $\mathcal K$ of components, and its **moiety vector** is $l_{\mathcal K}=a_C$ for any $C\in\mathcal K$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Context.* The source introduces these moiety vectors as a refinement of the moiety vectors of Schuster and Hilgetag, which are nonnegative integer vectors in the left null space of the internal stoichiometric matrix (its Eqs. (2)–(3)), so that a moiety vector also corresponds to an identifiable group of atoms. It also merges the components of a class into a single moiety graph. Neither the relation to the left null space nor the moiety graph is part of this page.
