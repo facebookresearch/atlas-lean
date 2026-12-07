@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Automata/NA/EncodedNFA.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d906c0dafd23af2e8ed68c983686d4a61264fa093403d5778d513764f99093f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #965). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e81826026110ce755074e4c274632e5c3dcee4f43ab0340ada28df2dc25683fc"}
+  ]
+}
