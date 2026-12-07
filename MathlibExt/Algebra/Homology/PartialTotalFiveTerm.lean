@@ -12,8 +12,6 @@ public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # The five-term exact sequence of a first-quadrant partial total
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 Page three identifies the source and target of `d₂` with its kernel and
 cokernel. The degree-two filtration quotient surjects onto the former;

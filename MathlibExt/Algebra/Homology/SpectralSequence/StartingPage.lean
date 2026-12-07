@@ -11,8 +11,6 @@ public import MathlibExt.Algebra.Homology.SpectralSequence.LaterPageMapEquality
 
 /-!
 # Starting a native spectral sequence at a later page
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 Restrict the pages and the native successor homology isomorphisms to a
 later starting page. A morphism of the restricted sequences is determined

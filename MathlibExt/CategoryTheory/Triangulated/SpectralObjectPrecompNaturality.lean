@@ -11,8 +11,6 @@ public import Mathlib.CategoryTheory.Triangulated.SpectralObject
 
 /-!
 # Maps between precomposed spectral objects
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 A natural transformation between index diagrams induces a map between
 their precomposed spectral objects. The map on an interval is the

@@ -9,8 +9,6 @@ public import Mathlib.Algebra.Homology.SpectralObject.EpiMono
 
 /-!
 # Native endpoint padding of actual spectral-object windows
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 An actual spectral-object window identifies with its endpoint interval
 when both omitted outer intervals vanish. Both comparison maps are the

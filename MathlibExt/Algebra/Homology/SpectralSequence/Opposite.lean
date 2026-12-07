@@ -13,8 +13,6 @@ public import MathlibExt.Algebra.Homology.UnopHomologyNaturality
 
 /-!
 # Opposite spectral sequences
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 Opposites reverse the page differential while retaining its page and
 coordinate indices. The successor-page isomorphism is obtained from the

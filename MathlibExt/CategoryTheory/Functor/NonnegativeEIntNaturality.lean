@@ -11,8 +11,6 @@ public import MathlibExt.CategoryTheory.Functor.NonnegativeEIntExtension
 
 /-!
 # Naturality of extended nonnegative diagrams
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 A map of natural diagrams extends by zero to integer indices. If it also
 commutes with the two maps to target objects, it extends to the completed

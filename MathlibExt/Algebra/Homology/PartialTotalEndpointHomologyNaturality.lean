@@ -12,8 +12,6 @@ public import MathlibExt.Algebra.Homology.PartialTotalEndpointVanishing
 
 /-!
 # Naturality of actual partial-total endpoint homology
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 The original map of completed filtrations gives the map on endpoint
 homology. Mapping-cone homology and its zero-source comparison identify it

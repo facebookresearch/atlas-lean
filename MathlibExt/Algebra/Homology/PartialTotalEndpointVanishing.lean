@@ -15,8 +15,6 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
 # Endpoint-stable pages of a first-quadrant partial total
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 A finite partial-total stage agrees with the full total in degrees below
 its cutoff. Consequently the omitted upper interval has zero homology in

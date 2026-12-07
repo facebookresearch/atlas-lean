@@ -11,8 +11,6 @@ public import Mathlib.Algebra.Homology.Opposite
 
 /-!
 # Naturality of homology under unop
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 The comparison for a complex in an opposite category is the unop of
 the native homology-op comparison. Its naturality equation is therefore

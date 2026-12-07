@@ -12,8 +12,6 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # The low-degree kernel and cokernel of a first-quadrant `d₂`
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 On page two of a nonnegative homological spectral sequence, there is no
 differential into `(2,0)` and no differential out of `(0,1)`. The page-three

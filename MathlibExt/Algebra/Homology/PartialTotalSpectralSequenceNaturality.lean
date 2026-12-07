@@ -15,8 +15,6 @@ public import MathlibExt.Algebra.Homology.GenericSpectralSequenceMapCompatibilit
 
 /-!
 # Spectral-sequence maps of first-quadrant partial totals
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 A bicomplex map commutes with each finite partial-total inclusion. It
 therefore maps the completed cochain filtration, its mapping-cone spectral

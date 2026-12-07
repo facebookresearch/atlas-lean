@@ -12,8 +12,6 @@ public import MathlibExt.Algebra.Homology.SpectralSequence.FirstQuadrantD2Kernel
 
 /-!
 # The low-degree filtration of a first-quadrant total
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 The page-three object `(0,1)` is the image of the first column in total
 degree one. The stable page-two object `(1,0)` is the quotient of total

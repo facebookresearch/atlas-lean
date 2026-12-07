@@ -7,8 +7,6 @@ import all Mathlib.Algebra.Homology.SpectralObject.SpectralSequence
 
 /-!
 # Successor compatibility of spectral-object page maps
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 The native page maps induced by a morphism of abelian spectral objects
 commute with the canonical isomorphisms from page homology to the next page.

@@ -16,8 +16,6 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 
 /-!
 # Naturality of first-page rows and interval homology
-Graph: new
-Place: CategoryTheory/homological-algebra/complexes-and-homology
 
 A bicomplex map preserves each partial-total filtration step and its row
 quotient. The native mapping-cone map therefore commutes with the first-page
