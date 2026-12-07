@@ -24,7 +24,8 @@ Panageas). The statement is wanted; the module
 away from interior equilibria instead.
 
 The statement takes the entries of the matrix in `[0, 1]`, the costs of optimistic Hedge: adding a
-constant to the matrix does not change the iterates, and scaling it rescales the step size.
+constant to the matrix does not change the iterates, and scaling it rescales the step size. The
+starting pair of optimistic Hedge depends on `η`, and tends to the uniform pair as `η → 0`.
 
 ## References
 
@@ -65,7 +66,7 @@ losses at zero, so its first update uses twice the first loss, where Daskalakis 
 start from `x⁰ = x¹` uniform; from the second round on both follow the same optimistic update.
 Their footnote 5 says that their proof also works if the two starting points are in the interior,
 "however the choice of η depends on the initial distributions as well and not only on n, m,
-A". The starting pair here depends on `η`, and tends to the uniform pair as `η → 0`.
+A".
 
 Source: C. Daskalakis and I. Panageas, "Last-Iterate Convergence: Zero-Sum Games and
 Constrained Min-Max Optimization", ITCS 2019, arXiv:1807.04252v5 (the version read):
