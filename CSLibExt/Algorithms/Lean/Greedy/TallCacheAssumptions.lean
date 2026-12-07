@@ -21,30 +21,41 @@ namespace Cslib.Algorithms.Lean.IdealCache
 
 universe u
 
-/-- Predicates for admissible caches and for analysis of a configuration-independent
-word-access trace against a supplied specification of its ideal-cache miss count. -/
+/-- Predicates for admissible cache configurations and for the validity of a miss-count
+specification on every admissible cache and input, using a configuration-independent word-access
+trace. The four laws of `tallCacheAssumptions` give one such pair of predicates. -/
 structure TallCachePredicates where
-  /-- Admissibility at a fixed real strength and a fixed real constant. -/
+  /-- Whether a cache qualifies at a given real strength `ε` and constant `c`. In the tall-cache
+  construction this means `ε > 0`, `c > 0`, and `c * L^(1 + ε) ≤ Z`. The configuration supplies
+  `1 ≤ L ≤ Z`, where `L` is the line length and `Z` the word budget. -/
   admissible : ℝ → ℝ → Config → Prop
-  /-- Simultaneous validity of a miss-count specification on all admissible caches and inputs. -/
+  /-- Whether a configuration-independent word-access trace satisfies a supplied specification
+  at `C.cacheMisses (accesses x)` for every admissible cache `C` and input `x`. In the tall-cache
+  construction the strength `ε` and constant `c` must both be positive, even if the universal
+  check is vacuous. -/
   analyzes : {Input : Type u} → (Input → List ℕ) → (Config → Input → ℕ → Prop) → ℝ → ℝ → Prop
 
-/-- **Tall-cache assumptions.** At real strength `ε > 0` and fixed constant `c > 0`, a cache
-with `Z` words and lines of `L` words is admissible exactly when `c * L^(1 + ε) ≤ Z`,
-equivalently `c * L^ε ≤ Z / L`. Here `Z = C.cacheWords`, `L = C.lineWords`, and division is
-real division: this ratio measures the word budget in line-sized units, rather than the
-floor-divided number of whole resident lines `C.lineCapacity`.
+/-- **Tall-cache assumptions.** For `C : Config`, write `Z = C.cacheWords` for the cache budget
+in words and `L = C.lineWords` for the line length in words. The configuration requires
+`1 ≤ L ≤ Z`. For a fixed real strength `ε` and constant `c`, admissibility means exactly
+`ε > 0`, `c > 0`, and `c * L^(1 + ε) ≤ Z`. At `ε = 1` this is precisely `c > 0` and
+`c * L^2 ≤ Z`, the usual quadratic lower bound (written `Z = Ω(L^2)` for a family with a
+uniform positive constant).
 
-The standard case `ε = 1` is the uniform quadratic lower bound `c * L^2 ≤ Z`, written
-`Z = Ω(L^2)` for cache families with a uniform positive constant. The same `ε` and `c` specify
-the entire admissible domain. Analysis means that a supplied miss-count specification holds
-for every admissible configuration and every input simultaneously. The algorithm is
-represented by `accesses : Input → List ℕ`, which receives no cache configuration; its cost
-is the existing `C.cacheMisses (accesses x)`.
+The cited background is the tall-cache assumption in Frigo, Leiserson, Prokop and Ramachandran,
+*Cache-Oblivious Algorithms*, FOCS 1999 and ACM Transactions on Algorithms 8(1), 2012,
+and Brodal and Fagerberg, *On the Limits of Cache-Obliviousness*, STOC 2003.
 
-Sources: Frigo, Leiserson, Prokop and Ramachandran, *Cache-Oblivious Algorithms*, FOCS 1999
-and ACM Transactions on Algorithms 8(1), 2012; Brodal and Fagerberg,
-*On the Limits of Cache-Obliviousness*, STOC 2003. -/
+The real-ratio formulation is derived here: since `L > 0`, the power-law inequality is
+equivalent to `c * L^ε ≤ Z / L`, with the same positivity conditions. The real quotient `Z / L`
+is the word budget in line-sized units, not the floor-divided number of whole lines
+`C.lineCapacity`.
+
+In the ATLAS trace contract, `accesses : Input → List ℕ` receives no cache configuration.
+Analysis holds exactly if `ε > 0` and `c > 0` and the supplied specification holds at
+`C.cacheMisses (accesses x)` for every admissible `C` and every input `x`, for the same `ε`
+and `c` throughout. The strict positivity requirements hold even when the universal condition
+is vacuous. -/
 def tallCacheAssumptions :
     {P : TallCachePredicates.{u} //
       (∀ (ε c : ℝ) (C : Config), P.admissible ε c C ↔
