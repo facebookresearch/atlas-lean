@@ -28,7 +28,7 @@ def IsGroupMedian (n : Fin 3 → ℕ) (Y : (i : Fin 3) → Fin (n i) → ℝ)
     n i ≤ 2 * (Finset.univ.filter fun j => Y i j ≤ median i).card ∧
     n i ≤ 2 * (Finset.univ.filter fun j => median i ≤ Y i j).card
 
-/-- Median-centered absolute deviations when `center` satisfies `IsGroupMedian`. -/
+/-- The absolute deviation |Y_ij − c_i| for any center c. -/
 def absoluteDeviation (n : Fin 3 → ℕ) (Y : (i : Fin 3) → Fin (n i) → ℝ)
     (center : Fin 3 → ℝ) (i : Fin 3) (j : Fin (n i)) : ℝ :=
   |Y i j - center i|
@@ -51,7 +51,7 @@ def IsDRMFit (n : Fin 3 → ℕ) (Y dosage : (i : Fin 3) → Fin (n i) → ℝ)
 /-- DRM tests this zero-slope null; rejection is the proposed variance-QTL signal. -/
 def drmNull (η₁ : ℝ) : Prop := η₁ = 0
 
-/-- Genotype-group one-way ANOVA fits a separate mean to the deviations in each group.
+/-- The sum Σᵢ Σⱼ (|Y_ij − c_i| − μ_i)² for arbitrary group values μ_i.
 Brown–Forsythe uses `center = median`, with `IsGroupMedian n Y median`. -/
 def groupANOVALoss (n : Fin 3 → ℕ) (Y : (i : Fin 3) → Fin (n i) → ℝ)
     (center groupMean : Fin 3 → ℝ) : ℝ :=
@@ -72,7 +72,8 @@ noncomputable def leveneDeviation (n : Fin 3 → ℕ) (Y : (i : Fin 3) → Fin (
     (i : Fin 3) (j : Fin (n i)) : ℝ :=
   absoluteDeviation n Y (groupPhenotypeMean n Y) i j
 
-/-- A phenotype with a genotype-by-partner interaction and additive noise. -/
+/-- The phenotype Y = μ + γ X₁ X₂ + ε, where X₁ ∈ {0, 1, 2} is the minor-allele count, X₂ the
+interaction partner and ε additive noise. -/
 def interactionPhenotype {Ω : Type*} (μ γ : ℝ) (X₁ : Ω → Fin 3)
     (X₂ ε : Ω → ℝ) (ω : Ω) : ℝ :=
   μ + γ * (X₁ ω).val * X₂ ω + ε ω
@@ -86,7 +87,8 @@ def IsVarianceQTL {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
       variance Y (P[|X₁ ⁻¹' {x}]) ≠ variance Y (P[|X₁ ⁻¹' {x'}])
 
 /-- For `Y = μ + γ X₁ X₂ + ε`, the conditional mean in genotype group `x` is
-`μ + γ m x`, and its conditional variance is `γ² v₂ x² + v`.
+`μ + γ m x`, and its conditional variance is `γ² v₂ x² + v`, where m and v₂ are the mean and
+variance of X₂ and v is the variance of ε.
 The partner and noise are square-integrable and measurable, the noise is centered,
 and the partner-noise pair is independent of genotype, with partner and noise independent.
 Conditioning is restricted to positive-probability genotype groups.

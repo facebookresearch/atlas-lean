@@ -1,3 +1,3 @@
 # Absolute Deviation
 
-Median-centered absolute deviations when `center` satisfies `IsGroupMedian`.
+The absolute deviation |Y_ij − c_i| for any center c.
