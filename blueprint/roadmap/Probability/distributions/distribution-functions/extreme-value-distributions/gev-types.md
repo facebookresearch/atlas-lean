@@ -24,12 +24,14 @@ For comparison, when $\bar F=1-F$ is positive for all large arguments and [regul
 
 For the worked derivation start with the [exponential maximum](maxima-exponential-cdf.md); for the bounded contrast read the [uniform endpoint limit](maxima-uniform-limit.md). Their different centers and scales are properties of their parent tails, not of the definition of $G_\xi$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 - [Standard Gumbel CDF](../../continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
