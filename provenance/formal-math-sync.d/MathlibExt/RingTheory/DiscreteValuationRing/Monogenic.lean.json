@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/DiscreteValuationRing/Monogenic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcef9c8969192aa3f2625b3367ce01d94d0cb451c34144d8e4ac968b292213b6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b344d0aeb5a723fc136f91bf41b8f22370717d87c849600e7b37679e28046d98"}
+  ]
+}
