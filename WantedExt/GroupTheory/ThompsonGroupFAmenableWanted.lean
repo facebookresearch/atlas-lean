@@ -28,6 +28,11 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.ThompsonGroupFAmenableWanted
 
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-4792-011`), CC BY 4.0. The record gives its source as S.-D. Friedman, M. Magidor and W. H.
+Woodin, Set Theory, Oberwolfach Report 2/2011, Oberwolfach Rep. 8 (2011), no. 1, 85–140,
+https://doi.org/10.4171/owr/2011/02. -/
+
 open CannonFloydParry (ThompsonGroupF)
 
 /-- The statement that Thompson's group `F` is amenable (canonical Følner
