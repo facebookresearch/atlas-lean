@@ -27,7 +27,7 @@ open scoped CommRingObj RingObj
 namespace HigherTupleDualPrescribedFiberKernelTests
 
 open HigherTupleDualPrescribedFiberTests
-  (A R E LE base base_coord a epsVal supplied nativeForward linear_two)
+  (A R E LE base base_coord a epsVal supplied nativeForward linear_two point point_coord entry)
 
 attribute [local instance] PointwiseRingTest.typeCommRingObj
 
@@ -112,5 +112,32 @@ example : rebuild (0 : K) = base ≫ map 1 2 incl := by
 example : (rebuild (0 : K) ≫ coord E 1 2 1 ≫ dualNumberObj.fstHom A) false = 2 ∧
     (rebuild (0 : K) ≫ coord E 1 2 1 ≫ dualNumberObj.sndHom A) false = 0 :=
   ⟨(readScalar _ _ _).trans (by decide), (readEps _ _ _).trans rfl⟩
+
+private def evenDirection : S := ↾fun _ ↦ 2
+
+private theorem evenWords : ∀ (t : Bool) (i j : Fin 2),
+    (2 : A) * a j t + 2 * a i t = 0 := by decide
+
+-- Both epsilon coordinates are supplied before applying the comparison, at each stage.
+private def independentKernel : K := by
+  refine ⟨fun _ ↦ evenDirection, LinearMap.mem_ker.mpr ?_⟩
+  funext w
+  change (∑ j, evenDirection * ∏ l ∈ Finset.univ.erase j, base ≫ coord A 1 2 (w l)) = 0
+  rw [linear_two (fun j ↦ base ≫ coord A 1 2 (w j)) (fun _ ↦ evenDirection)]
+  simp only [base_coord]
+  exact ConcreteCategory.hom_ext _ _ fun t ↦ evenWords t (w 0) (w 1)
+
+example : (rebuild independentKernel ≫ coord E 1 2 0 ≫ dualNumberObj.fstHom A) true = 2 ∧
+    (rebuild independentKernel ≫ coord E 1 2 0 ≫ dualNumberObj.sndHom A) true = 2 ∧
+    (rebuild independentKernel ≫ coord E 1 2 0 ≫ dualNumberObj.fstHom A) false = 0 ∧
+    (rebuild independentKernel ≫ coord E 1 2 0 ≫ dualNumberObj.sndHom A) false = 2 :=
+  ⟨(readScalar _ _ _).trans (by decide), (readEps _ _ _).trans rfl,
+    (readScalar _ _ _).trans (by decide), (readEps _ _ _).trans rfl⟩
+
+-- Ambient addition of the same two entries does not preserve the prescribed scalar.
+example : (((point false ≫ coord E 1 2 0) + (point true ≫ coord E 1 2 0)) ≫
+    dualNumberObj.fstHom A) true = 0 := by
+  rw [point_coord, point_coord, entry, entry, dualNumberObj.mk_add_mk, dualNumberObj.mk_fstHom]
+  decide
 
 end HigherTupleDualPrescribedFiberKernelTests
