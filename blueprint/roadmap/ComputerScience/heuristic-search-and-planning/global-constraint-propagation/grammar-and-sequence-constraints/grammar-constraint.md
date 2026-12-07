@@ -11,19 +11,15 @@ Let $G=\langle T,H,P,S\rangle$ be a context-free grammar with terminals $T$, non
 
 Size conventions differ between sources and matter for running times: Quimper and Walsh measure $|G|$ by the number of productions of a grammar in Chomsky normal form; Katsirelos, Maneth, Narodytska and Walsh use $|G|=\sum_{A\to\alpha\in P}|A\alpha|$ for grammars without empty productions; the size of an automaton is measured by the number $|\delta|$ of defined transitions. A DFA gives a regular grammar with one production $q\to aq'$ per transition $\delta(q,a)=q'$ and one production $q\to a$ per transition into an accepting state, generating exactly the nonempty words the DFA accepts, so REGULAR on $n\ge1$ variables is GRAMMAR for a regular grammar of size $O(|\delta|)$.
 
-## Depends on
-
-- [Language membership through yields](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-grammars/mem-language-iff-yields.md): the language of a context-free grammar.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The support statement is immediate: an allowed assignment is a word of $L(G)$ whose $i$-th letter lies in $D(X_i)$, i.e. a word of the intersection (Proposition 1 of Katsirelos et al.), and with $n\ge1$ any allowed assignment supports its own values. For $n=0$ the definitions would diverge: an automaton accepting the empty word gives a solution but no variable has a value to support, and a regular grammar cannot generate the empty word; the convention $n\ge1$ excludes this case. The regular grammar of a DFA generates a word $a_1\cdots a_m$, $m\ge1$, from $q_0$ iff the run on it ends in an accepting state, by induction on $m$.
 
 Pesant introduced REGULAR with a domain consistency propagator based on unfolding the automaton into $n$ layers; Quimper and Walsh, and independently Sellmann, introduced GRAMMAR with a propagator based on the CYK parser.
+
+Statement prerequisites:
+
+- [Language membership through yields](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-grammars/mem-language-iff-yields.md): the language of a context-free grammar.
 
 ## Sources
 
