@@ -22,29 +22,22 @@ open Filter Topology
 open scoped ContDiff
 open Domains.Biology.Dynamics.InstitutionalIncentiveCost
 
-/-- **Expected cost of institutional reward and punishment.** For either incentive,
-the Fermi birth–death chain has constant payoff difference `δ < 0`, selection intensity
-`β ≥ 0`, and population size `N ≥ 2`. Mutants arise equally from either absorbing state.
-Writing `H_N = harmonic (N - 1)`, the expected cost is smooth on all real incentives,
-lies between `N² θ (H_N + 1/(N-1))/2` and `N(N-1) θ (H_N+1)` for `θ ≥ 0`, and tends to
-`N² θ H_N` as `β → 0` for `θ ≥ 0`. For fixed `θ > 0`, the cost divided by
-`N² θ (ln N + γ)/2` tends to `1 + exp (-β |θ - c|)` in the donation game and to
-`1 + exp (-β |θ - c(1-r/n)|)` in the public goods game as `N → ∞`.
-
-The nonnegative-incentive restriction preserves the cost inequalities; strict positivity
-in the normalized limits excludes division by zero. The donation game assumes `b > c > 0`.
-The public goods game assumes fixed group size `n ≥ 2`, `1 < r < n`, and `c > 0`;
-its populations eventually satisfy `N ≥ n`. Smoothness refers to the real extension of
-the cost, whereas the weak-selection limit uses physical incentives `θ ≥ 0`.
+/-- **Expected cost of institutional reward and punishment.** For either incentive, the Fermi
+birth–death chain has constant payoff difference `δ < 0` and population size `N ≥ 2`, and mutants
+arise equally from either absorbing state. Write `H_N = harmonic (N - 1)`. For selection intensity
+`β ≥ 0`, the expected cost is smooth on all real incentives and lies between
+`N² θ (H_N + 1/(N-1))/2` and `N(N-1) θ (H_N+1)` for `θ ≥ 0`. For `θ ≥ 0` it tends to
+`N² θ H_N` as `β → 0`, from either side. For fixed `β ≥ 0` and `θ > 0`, the cost divided by
+`N² θ (ln N + γ)/2` tends, as `N → ∞`, to `1 + exp (-β |θ - c|)` in the donation game with
+`b > c > 0`, and to `1 + exp (-β |θ - c(1-r/n)|)` in the public goods game with fixed group
+size `n ≥ 2`, `1 < r < n` and `c > 0`.
 
 Source: Manh Hong Duong and The Anh Han, "Cost efficiency of institutional incentives for
 promoting cooperation in finite populations", Proc. R. Soc. A 477 (2021), 20210568,
 https://doi.org/10.1098/rspa.2021.0568: §2(b) (the cost, and smoothness, shown in its
-electronic supplementary material) and Theorem 3.1 (I)–(III), equations (3.2)–(3.4). The
-public-goods limit uses `1 + exp (-β |θ - c(1-r/n)|)`, following the limit of
-`exp (β(θ+δ))` in the proof of Proposition 1.11 of arXiv:2103.01131v1. The printed expression
-in Theorem 3.1(II), equation (3.3) (Theorem 3.1(3), equation (11), in arXiv v1),
-`1 + exp (-β |θ-c|) exp (βcr/n)`, agrees with it only when `θ ≤ c(1-r/n)`. -/
+electronic supplementary material) and Theorem 3.1 (I)–(III), equations (3.2)–(3.4). The source
+assumes `β > 0`, and its printed public-goods limit, Theorem 3.1(II), equation (3.3), differs
+from the one stated here when `θ > c(1-r/n)`. -/
 public theorem_wanted expectedCost_smooth_bounds_limits (reward : Bool) :
     (∀ (N : ℕ) (hN : 2 ≤ N) (β δ : ℝ) (hβ : 0 ≤ β) (hδ : δ < 0),
       ContDiff ℝ ∞ (expectedCost reward N β δ)) ∧
