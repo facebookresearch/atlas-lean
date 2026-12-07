@@ -16,6 +16,7 @@ For a local $m$-qubit observable, the backward light cone at depth $L$ contains 
 
 ## Depends on
 
+- [Parameterized quantum circuit cost landscape and parameter-shift rule](parameterized-quantum-circuit-and-parameter-shift-rule.md)
 - [Unitary t-designs](unitary-t-designs-and-weingarten-integration.md)
 
 ## Proof depends on
