@@ -9,5 +9,6 @@ How the adaptive response of a polygenic trait after an environmental change is 
 - [Reference Hit](reference-hit.md)
 - [Gamma Ratio Measure](gamma-ratio-measure.md)
 - [Inverted Dirichlet Density](inverted-dirichlet-density.md)
+- [Inverted Dirichlet law of adaptive allele-frequency ratios](inverted-dirichlet-limit-and-preservatio.md)
 - [Inverted Dirichlet law of adaptive allele-frequency ratios](inverted-dirichlet-law-of-adaptive-allele-frequency-ratios.md)
 - [Background mutation rate decides sweeps versus shifts](background-mutation-rate-decides-sweeps-versus-shifts.md)
