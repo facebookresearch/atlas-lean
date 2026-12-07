@@ -105449,6 +105449,7 @@
 "MathlibExt.Computability.CommunicationComplexity.commComplexity_greaterThan": "7da5faa41d8ed604",
 "MathlibExt.Computability.CommunicationComplexity.commComplexity_greaterThan_zero": "f0b154e434a9f931",
 "MathlibExt.Computability.CommunicationComplexity.commComplexity_le_depth": "245f8295b80fdc6f",
+"MathlibExt.Computability.CommunicationComplexity.commMatrix_eqFn": "55b2b88e515b02b3",
 "MathlibExt.Computability.CommunicationComplexity.commonPrefixLength": "790df1be02425f2e",
 "MathlibExt.Computability.CommunicationComplexity.commonPrefixLength_le": "ace35131b00434e1",
 "MathlibExt.Computability.CommunicationComplexity.cost_eqHashProtocol_le": "b7359ea5280edc8e",
