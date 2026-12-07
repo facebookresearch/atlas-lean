@@ -1,0 +1,13 @@
+# Injectivity from positive principal minors of -J
+
+This page is about fully open reaction systems with non-autocatalytic kinetics. In these systems, two positive equilibria with the same inflow rates would make the map from concentrations to net consumption rates non-injective. The page asks what the principal minors of the negated Jacobian say about injectivity and multiple positive equilibria.
+
+**Setting.** A reaction system has $n$ species $S_1,\dots,S_n$ with concentrations $x_1,\dots,x_n$, collected in $\vec x$, and $\vec x>0$ means that all concentrations are positive. Throughout, all reactions are irreversible and each species occurs on at most one side of each reaction (reactions such as $A+B\to2A$ are excluded). The system is *fully open*: it has inflow reactions with constant rates collected in the vector $\vec K$, and its internal and outflow reactions have stoichiometric matrix $\vec N$ and rate laws $\vec v$, so that $\dot{\vec x}=\vec K+\vec N\vec v(\vec x)$. Kinetics is *non-autocatalytic* (NAC) if $\partial v_j/\partial x_i>0$ when species $S_i$ is a substrate of reaction $R_j$ and all concentrations are positive, and $\partial v_j/\partial x_i\equiv0$ otherwise (mass action and Michaelis-Menten are NAC). The Jacobian is $\vec J=\vec N\,\partial\vec v/\partial\vec x$, and $-\vec J=(-\vec N)\,\partial\vec v/\partial\vec x$.
+
+**Definitions.** A *principal minor* of $-\vec J$ is the determinant of a square submatrix of $-\vec J$ with the same set of row and column indices. Here all principal minors of $-\vec J$ are *positive* when each of them is $>0$ for all $\vec x>0$. The system is *injective* if the map $\vec x\mapsto-\vec N\vec v(\vec x)$ is injective on positive concentrations. A positive equilibrium $\vec x^*>0$ satisfies $\vec K=-\vec N\vec v(\vec x^*)$. The system is *multistationary* if, for the same inflow rates $\vec K$, it has two distinct positive equilibria $\vec x^*\ne\vec x^{**}$.
+
+**Theorem.** Consider a fully open system with NAC kinetics. With all principal minors of $-\vec J$ positive, the system is injective and cannot be multistationary.
+
+## Sources
+
+- Hans-Michael Kaltenbach, "A Unified View on Bipartite Species-reaction Graphs and Their Relation to Interaction Graphs and Qualitative Dynamics of Chemical Reaction Networks", Electronic Notes in Theoretical Computer Science 350 (2020), 73–90, <https://doi.org/10.1016/j.entcs.2020.06.005>; numbering as in arXiv:1210.0320: Section 3 (Qualitative Dynamics and the Interaction Graph), where the result is stated and credited to Banaji et al. (2010) for NAC kinetics and to Craciun and Feinberg (2006) for the determinant under mass action.

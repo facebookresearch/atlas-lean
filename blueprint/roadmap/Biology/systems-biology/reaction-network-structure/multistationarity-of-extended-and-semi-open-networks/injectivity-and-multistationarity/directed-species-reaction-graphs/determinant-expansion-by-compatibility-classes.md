@@ -1,0 +1,19 @@
+# Determinant expansion by compatibility classes
+
+This page expands the determinant of the Jacobian of a reaction system with non-autocatalytic kinetics over the species-line-graphs of its directed species-reaction graph, grouped by the rate edges they use. It asks what the stoichiometric terms of these groups tell about the sign of the determinant at all positive concentrations.
+
+**Setting.** A reaction system $\dot{\vec x}=\vec N\vec v(\vec x)$ has $n$ species, $r$ reactions, stoichiometric matrix $\vec N$ and rate laws $\vec v$. Here $x_i$ is the concentration of species $S_i$, and $\vec x>0$ means that all concentrations are positive. Throughout, all reactions are irreversible and each species occurs on at most one side of each reaction (reactions such as $A+B\to2A$ are excluded). Kinetics is *non-autocatalytic* (NAC) if $\partial v_j/\partial x_i>0$ when species $S_i$ is a substrate of reaction $R_j$ and all concentrations are positive, and $\partial v_j/\partial x_i\equiv0$ otherwise (mass action and Michaelis-Menten are NAC). The Jacobian is $\vec J=\vec N\,\partial\vec v/\partial\vec x$. A *principal minor* of $\vec J$ is the determinant of a square submatrix of $\vec J$ with the same set of row and column indices. The coefficients of the characteristic polynomial $\det(t\vec I-\vec J)$ are signed sums of principal minors.
+
+**DSR graph.** The *directed species-reaction graph* $G$ is bipartite on species vertices $V_S$ and reaction vertices $V_R$ with *rate edges* $S_i\to R_j$ labelled $\partial v_j/\partial x_i$ (when not identically zero) and *stoichiometric edges* $R_j\to S_i$ labelled $N_{ij}$ (when nonzero). For a sub-graph $H$ of $G$, $\lambda_{SR}(H)$ is the product of the labels of its rate edges and $\lambda_{RS}(H)$ is the product of the labels of its stoichiometric edges. A *species-line-graph* $L$ is a union of vertex-disjoint cycles of $G$ covering every species vertex once, and $\mathcal{L}(G)$ is the set of all species-line-graphs of $G$. The weight $\lambda(L)$ of $L$, the product of the labels of its edges, factors as $\lambda_{SR}(L)\lambda_{RS}(L)$ (rate part and stoichiometric part), and $\sigma(L)=(-1)^{\#\text{even cycles}}$, where a cycle is even if it has an even number of species vertices. Two species-line-graphs are *compatible* ($L\sim L'$) if they use the same rate edges, so all members of a compatibility class $[L]$ have the same rate part $\lambda_{SR}(L)$, and $\mathcal{L}(G)/\sim$ is the set of compatibility classes. For a compatibility class $[L]$ the *stoichiometric term* is the constant $\Lambda([L])=\sum_{L'\in[L]}\sigma(L')\lambda_{RS}(L')$.
+
+**Theorem.** For NAC kinetics,
+$$\det(\vec J)=\sum_{[L]\in\mathcal{L}(G)/\sim}\Lambda([L])\,\lambda_{SR}(L),$$
+where each $\lambda_{SR}(L)>0$ is a product of rate derivatives. Hence $\det\vec J\ge0$ for all $\vec x>0$ if $\Lambda([L])\ge0$ for every class, and $>0$ if in addition one $\Lambda([L])>0$; analogously for non-positivity. The same applies to each principal minor and hence to every coefficient of the characteristic polynomial.
+
+## Expansion
+
+Expanding $\det(\vec N\,\vec D)$ with $\vec D=\partial\vec v/\partial\vec x$ by the Cauchy-Binet formula pairs each permutation (a cycle cover of the interaction graph) with choices of a reaction through which each interaction passes, which are exactly the species-line-graphs of $G$. Terms sharing the same rate edges carry the same monomial in the rate derivatives, so grouping them leaves the constant $\Lambda([L])$, which equals $\pm\det(\vec N_L)$ for the corresponding square submatrix of the stoichiometry.
+
+## Sources
+
+- Hans-Michael Kaltenbach, "A Unified View on Bipartite Species-reaction Graphs and Their Relation to Interaction Graphs and Qualitative Dynamics of Chemical Reaction Networks", Electronic Notes in Theoretical Computer Science 350 (2020), 73–90, <https://doi.org/10.1016/j.entcs.2020.06.005>; numbering as in arXiv:1210.0320: Theorem 6.7.

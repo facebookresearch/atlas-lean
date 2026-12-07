@@ -1,3 +1,4 @@
 # Injectivity of closed and fully open reaction networks
 
-- [Injectivity of a closed reaction network from its fully open extension](injectivity-of-a-closed-network-from-its-fully-open-extension.md)
+- [Jacobian characterization of injectivity](jacobian-characterization-of-injectivity.md)
+- [Injectivity criteria for closed networks](injectivity-criteria-for-closed-networks.md)

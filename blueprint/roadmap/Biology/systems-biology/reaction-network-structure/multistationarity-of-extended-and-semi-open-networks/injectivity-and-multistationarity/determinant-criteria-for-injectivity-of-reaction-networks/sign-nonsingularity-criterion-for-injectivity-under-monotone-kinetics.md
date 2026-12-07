@@ -21,7 +21,9 @@ Consequently, if $Z$ is A-SNS the network cannot have two distinct positive stea
 
 ## Depends on
 
-- [Determinant criterion for injectivity of reaction networks under power-law kinetics](determinant-criterion-for-injectivity-under-power-law-kinetics.md)
+- [Jacobian criterion for power-law injectivity](jacobian-criterion-for-power-law-injectivity.md)
+- [Expansion of the power-law Jacobian determinant](expansion-of-the-power-law-jacobian-determinant.md)
+- [Minor criterion for power-law injectivity](minor-criterion-for-power-law-injectivity.md)
 
 ## Expansion
 
