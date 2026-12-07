@@ -8,13 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Data.EReal.Basic
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.Data.Set.Finite.Basic
-public import Mathlib.Order.LiminfLimsup
 public import MathlibExt.Combinatorics.Enumerative.TotienomialCoefficient
 public import MathlibExt.NumberTheory.BinomidAverage
 public import MathlibExt.NumberTheory.BinomidPartialSum
@@ -28,24 +21,4 @@ public import MathlibExt.NumberTheory.BinomidIndexPeriodicOfMonotone
 public import MathlibExt.NumberTheory.BinomidIndexBinomidShiftImageInterEqZero
 public import MathlibExt.NumberTheory.FibonomialPrimeRows
 public import MathlibExt.NumberTheory.BinomidIndexBinomidAverageCondition
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **The Average Condition gives eventually periodic lex-minimal extensions.** If an
-infinite binomid index $e = (e_1, e_2, \dots)$ satisfies the Average Condition, then $e$ is
-a lex-minimal extension, that is, the lex-minimal extension of $(e_1, \dots, e_m)$ for some
-$m \ge 0$, and $e$ is eventually periodic: there are $N$ and $p \ge 1$ such that
-$e_{n+p} = e_n$ for all $n \ge N$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Theorem 1
-(`integers-2024-A53-thm-1`). -/
-public theorem_wanted IsBinomidIndex.isLexMinimalExtension_and_eventually_periodic
-    {η : ℕ → ℕ} (hη : IsBinomidIndex η) (hac : BinomidAverageCondition η) :
-    IsLexMinimalExtension η ∧ ∃ N p : ℕ, 0 < p ∧ ∀ n, N ≤ n → η (n + p) = η n
-
-end
-
-end MetaMathlibExt
+public import MathlibExt.NumberTheory.BinomidIndexIsLexMinimalExtensionAndEventuallyPeriodic
