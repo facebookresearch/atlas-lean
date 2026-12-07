@@ -1,6 +1,6 @@
 # Reproduction-number decomposition for direct and environmental routes
 
-**Model.** Let $S, E, A, I, R$ be susceptible, exposed, asymptomatic, symptomatic and recovered hosts, and $V$ the concentration of pathogen on surfaces. With recruitment $\Lambda$, natural death $\omega$, disease death $\alpha$, direct transmission $\beta$ (asymptomatic relative infectiousness $\eta$), environmental transmission $\beta_1$, progression $E \to A$ at rate $k_2(1-\gamma)$ and $E \to I$ at rate $k_1\gamma$, $A \to I$ at rate $v_1\phi$, $A \to R$ at rate $v_2(1-\phi)$, $I \to R$ at rate $\epsilon$, waning $\rho$, shedding $m_1, m_2$ and environmental decay $\tau_1$ (all positive):
+**Model.** Let $S, E, A, I, R$ be susceptible, exposed, asymptomatic, symptomatic and recovered hosts, and $V$ the concentration of pathogen on surfaces. With recruitment $\Lambda$, natural death $\omega$, disease death $\alpha$, direct transmission $\beta$ (asymptomatic relative infectiousness $\eta$), environmental transmission $\beta_1$, progression $E \to A$ at rate $k_2(1-\gamma)$ and $E \to I$ at rate $k_1\gamma$, $A \to I$ at rate $v_1\phi$, $A \to R$ at rate $v_2(1-\phi)$, $I \to R$ at rate $\epsilon$, waning $\rho$, shedding $m_1, m_2$ and environmental decay $\tau_1$ (all positive, with $0 < \gamma < 1$ and $0 < \phi < 1$):
 
 $$\begin{aligned}
 \dot S &= \Lambda - \omega S - \beta(I + \eta A) S - \beta_1 V S + \rho R, &
