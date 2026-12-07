@@ -182,7 +182,7 @@ private theorem independently_wellPosed (f : Plane →L[ℝ] ℝ) (g : ℝ →L[
       dsimp [p]
       ring
     · intro q
-      rw [scaledCoupling_apply, hu, hg]
+      rw [scaledCoupling_apply, hu, hg q]
       ring
   refine ⟨(u, p), hs, ?_⟩
   rintro ⟨v, q⟩ hv
