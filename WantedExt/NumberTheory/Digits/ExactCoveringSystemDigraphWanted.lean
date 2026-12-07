@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathL
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdSingleComponentZeroCyclicIff
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff
 
 /-!
 # Exact covering system digraphs of degree 2
@@ -48,6 +49,8 @@ theorem `ecsd_path_length_to_a_sub_one` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`, the
 theorem `negabinary_digits_one_a_complete_iff` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff`, the
+theorem `negabinary_two_digits_complete_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryTwoDigitsCompleteIff`, the
 theorem `ecsd_one_component_iff` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`, and the
 theorem `ecsd_single_component_zero_cyclic_iff` is proved in
@@ -153,25 +156,6 @@ theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3
       ∀ m m' : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m →
         Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
         m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
-
-/-- **Negabinary representations with two digits.** Let $a_1, a_2 \in \mathbb{Z}$ with
-$|a_1 - a_2| \ne 1$. Every integer $z$ can be written as $z = \sum_{j=0}^{k} b_j (-2)^j$ for some
-$k \in \mathbb{N}$ and digits $b_0, \dots, b_k \in \{a_1, a_2\}$ if and only if
-$|a_1 - a_2| = 3^m$ for some integer $m \ge 0$, neither $a_1$ nor $a_2$ is divisible by $3$, and
-$\max\{|a_1|, |a_2|\} \le 2|a_1 - a_2| - 1$.
-
-The hypothesis $|a_1 - a_2| \ne 1$ restricts the printed statement, which fails when
-$|a_1 - a_2| = 1$: the digits $\{1, 2\}$ represent every integer, yet $\max\{1, 2\} = 2 > 1$.
-The paper's alternative $\{a_1, a_2\} = \{0, \pm 1\}$ lies in the excluded case and is dropped.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Corollary 2
-(`integers-2026-A107-cor-2`). -/
-theorem_wanted negabinary_two_digits_complete_iff (a₁ a₂ : ℤ) (h : |a₁ - a₂| ≠ 1) :
-    (∀ z : ℤ, ∃ (k : ℕ) (b : ℕ → ℤ), (∀ j ≤ k, b j = a₁ ∨ b j = a₂) ∧
-        z = ∑ j ∈ Finset.range (k + 1), b j * (-2) ^ j) ↔
-      (∃ m : ℕ, |a₁ - a₂| = 3 ^ m) ∧ ¬ 3 ∣ a₁ ∧ ¬ 3 ∣ a₂ ∧
-        max |a₁| |a₂| ≤ 2 * |a₁ - a₂| - 1
 
 /-- **Single-component degree-2 ECSDs up to isomorphism.** Let $d_1, d_2 \in \{2, -2\}$ and let
 $a_1, a_2$ be integers with $a_1 - a_2$ odd. If the exact covering system digraph
