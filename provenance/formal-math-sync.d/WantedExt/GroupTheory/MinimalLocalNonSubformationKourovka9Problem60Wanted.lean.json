@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MinimalLocalNonSubformationKourovka9Problem60Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "104acc3bedc758eb37dac8c3a1aa3cf6c3183b8d3f470d8c5c794626b054a9f7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "244be0125db99509f287bf0af2faa6a65282fdaf0418c28144a2a979362f361c"}
+  ]
+}

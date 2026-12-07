@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TwoRegularMinorForcingWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01271523fb652e4a266c83fbd1f2c3efa42610096c0498526ccc26d3ba1bc394", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "71e8724caca3ae913297f6e01ccbfe27dda915ccf4691bf003444b3db24dfcad"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/UnitDistanceAvoidingDensityErdosProblem232Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ab7d0492a01a2e7b3968faf4893299b828d90095826ba1109a3a52cf54cccad", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1fbb509f90c0dac2c0c0b31ebe71602b7584c0c7920bde71abfed5cdf98b1026"}
+  ]
+}
