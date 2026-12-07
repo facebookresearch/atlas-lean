@@ -11,7 +11,10 @@ is the exact SuSiE posterior. In particular, $F$ is non-decreasing at every IBSS
 
 ## Depends on
 
-- [Sum of Single Effects (SuSiE) model and factored variational family](sum-of-single-effects-model.md)
+- [Sum of Single Effects (SuSiE) regression model](sum-of-single-effects-susie-regression-model.md)
+- [SuSiE variational family](susie-variational-family.md)
+- [ELBO for the SuSiE variational family](elbo-for-the-susie-variational-family.md)
+- [Level-rho credible set for multiple regression](level-rho-credible-set-for-multiple-regression.md)
 - [IBSS coordinate-ascent update reduces to single-effect regression](ibss-coordinate-ascent-ser-update.md)
 
 ## Expansion
