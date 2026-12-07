@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/Process/ScottishBook180.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "83da1cba877f0d339eed64bdaada4419d85ed1e1090330f2668879a389517ad1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993); move the original definitions and the Scottish Book Problem 180 refutation from WantedExt/Probability/ScottishBook180Wanted.lean, preserving their names, statements, docstrings and source credit, and prove the refutation. Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
