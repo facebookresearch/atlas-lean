@@ -188184,6 +188184,7 @@
 "WantedExt.Biology.CostIntegrationInvarianceWanted.pairWeight": "28bd5ae5e60aa690",
 "WantedExt.Biology.CostIntegrationInvarianceWanted.reweight": "b637042933d3966e",
 "WantedExt.Biology.CostIntegrationInvarianceWanted.thresholdEdges": "e1b9bb82c0bba075",
+"WantedExt.Biology.CountMatrixCoordinateStorageWanted.coordinateStorage": "a9487de950d644a2",
 "WantedExt.Biology.CoupledLimitCycleSynchronizationWanted.ExponentiallyStableCycle": "92de7c7f43c4e516",
 "WantedExt.Biology.CoupledLimitCycleSynchronizationWanted.NetworkState": "96927265a4693557",
 "WantedExt.Biology.CoupledLimitCycleSynchronizationWanted.State": "a8e9a24386354744",
