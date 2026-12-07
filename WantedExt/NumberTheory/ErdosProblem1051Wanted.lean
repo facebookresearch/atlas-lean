@@ -61,12 +61,13 @@ def rapidGrowthCase : Prop :=
     Irrational (ErdosSeries a)
 
 /--
-Erdős Problem 1051 asks whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every
-sequence of integers $1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős
-Problems, Problem 1051 (erdosproblems.com/1051), which reports (as of 28 November 2026) “This was
-solved in the affirmative by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed) and that this
-“was extended by Barreto, Kang, Kim, Kovač, and Zhang”, who “essentially give a complete answer”
-(Bull. London Math. Soc. 58 (2026), e70457).
+**The main irrationality statement of Erdős Problem 1051, as a statement.** Erdős Problem 1051 asks
+whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every sequence of integers
+$1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős Problems, Problem 1051
+(erdosproblems.com/1051), which reports (as of 28 November 2026) “This was solved in the affirmative
+by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed) and that this “was extended by Barreto,
+Kang, Kim, Kovač, and Zhang”, who “essentially give a complete answer” (Bull. London Math. Soc. 58
+(2026), e70457).
 
 Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovac, S. Zhang, Irrationality of rapidly converging
 series: a problem of Erdos and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
@@ -78,9 +79,9 @@ https://www.erdosproblems.com/1051.
 public theorem_wanted mainIrrationality_holds : mainIrrationality
 
 /--
-The statement `rapidGrowthCase`: for every strictly increasing sequence of integers $a$ such that
-$a(n+1) \ge C\,a(n)^2$ for some $C > 0$ and every $n$, the sum $\sum_{n} \frac{1}{a(n)\,a(n+1)}$
-(`ErdosSeries a`) is irrational.
+**Rapid growth case of Erdős Problem 1051, as a statement.** This is `rapidGrowthCase`: for every
+strictly increasing sequence of integers $a$ such that $a(n+1) \ge C\,a(n)^2$ for some $C > 0$ and
+every $n$, the sum $\sum_{n} \frac{1}{a(n)\,a(n+1)}$ (`ErdosSeries a`) is irrational.
 
 As of 7 December 2026, Erdős Problems, Problem 1051 (erdosproblems.com/1051), reports (as of 28
 November 2026) that “[i]n [Er88c] Erdős notes this is true if $a_n\to \infty$ 'rapidly'”, and K.

@@ -94,8 +94,9 @@ def conditionalFiniteness : Prop :=
   (pollack_1_3 ∧ mertens_third) → ¬ Infinite { n | Erdos1141Prop n }
 
 /--
-The negation of `infinitelyManyGood`, as a statement: only finitely many $n$ are such that $n-k^2$
-is prime for every natural number $k$, $k = 0$ included, with $k^2<n$ and $(n,k)=1$.
+**Negation of Erdős Problem 1141, as a statement.** This is the negation of `infinitelyManyGood`:
+only finitely many $n$ are such that $n-k^2$ is prime for every natural number $k$, $k = 0$
+included, with $k^2<n$ and $(n,k)=1$.
 
 As of 7 December 2026, the question that this negation answers is posed in Erdős Problems, Problem
 1141 (erdosproblems.com/1141), which reports (as of 28 November 2026) that “[a]n internal OpenAI
