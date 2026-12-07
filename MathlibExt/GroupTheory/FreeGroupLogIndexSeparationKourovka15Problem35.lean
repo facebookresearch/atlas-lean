@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.FreeGroupLogIndexSeparationKourovka15Problem35W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.35 (O. V.
-Bogopolski). UnsolvedMath record UM-00701123 (`KOU-15.35`), dataset ulamai/UnsolvedMath v1.8.0.
+Bogopolski). UnsolvedMath record UM-00701123 (`KOU-15.35`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Ranks `r ≥ 2` only: for `r = 1` the answer is yes (the least non-divisor of `n` is `O(log n)`) and
 for `r = 0` it is vacuous. The target is stated for some rank `r ≥ 2`, so its refutation says that
