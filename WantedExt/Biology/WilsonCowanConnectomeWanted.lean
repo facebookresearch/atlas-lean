@@ -22,30 +22,37 @@ open scoped BigOperators ContDiff
 /-- A regional state has one real excitatory and one real inhibitory activity per region. -/
 abbrev RegionalState (N : ℕ) := (Fin N → ℝ) × (Fin N → ℝ)
 
-/-- A trajectory follows the regional vector field in both population coordinates. -/
+/-- `IsTrajectory N F x` holds when the curve `x : ℝ → RegionalState N` solves `x' = F x` at every
+real time: for every `t : ℝ` and every region `k`, the excitatory coordinate `s ↦ (x s).1 k` has
+derivative `(F (x t)).1 k` at `t`, and the inhibitory coordinate `s ↦ (x s).2 k` has derivative
+`(F (x t)).2 k` at `t`. -/
 def IsTrajectory (N : ℕ) (F : RegionalState N → RegionalState N)
     (x : ℝ → RegionalState N) : Prop :=
   ∀ (t : ℝ) (k : Fin N),
     HasDerivAt (fun s => (x s).1 k) ((F (x t)).1 k) t ∧
       HasDerivAt (fun s => (x s).2 k) ((F (x t)).2 k) t
 
-/-- **Coupled macroscale Wilson–Cowan connectome model.** Construct the vector field on
-`2N` real activities whose trajectories are exactly the solutions of the excitatory and
-inhibitory time-derivative equations with normalized refractory factors. Structural input
-uses `C k j * E j` and enters only the excitatory population. At `N = 1` and `κ = 0`, the
-field reduces to the classical pair of Wilson–Cowan population equations.
-
-Here the page's sigmoidal-gain assumptions are represented by smoothness,
-strict monotonicity, and values in `[0, 1]`; the page specifies no inflection-point or
-endpoint-asymptote convention, so neither is added. The logistic example does not
-restrict the gains to a particular formula.
+/-- **Coupled macroscale Wilson–Cowan connectome model.** For `N ≥ 1` regions, local weights
+`cEE, cEI, cIE, cII ≥ 0`, time constants `τE, τI > 0`, refractory constants `rE, rI ≥ 0`, global
+coupling `κ ≥ 0`, a structural matrix `C` with `C k j ≥ 0`, inputs `P k, Q k`, and gains `SE, SI`
+that are smooth, strictly increasing and `[0, 1]`-valued (no other condition on their shape),
+construct the vector field `F` on regional states such that,
+for every state `(E, I)` and region `k`,
+`τE * (F (E, I)).1 k =
+-E k + (1 - rE * E k) * SE (cEE * E k - cEI * I k + κ * ∑ j, C k j * E j + P k)`
+and `τI * (F (E, I)).2 k = -I k + (1 - rI * I k) * SI (cIE * E k - cII * I k + Q k)`. The curves
+`x` with `IsTrajectory N F x` are then exactly those solving these two equations at every real
+time, and at `N = 1`, `κ = 0` the field at a state `(e, i)` is
+`((-e + (1 - rE * e) * SE (cEE * e - cEI * i + P k)) / τE,
+(-i + (1 - rI * i) * SI (cIE * e - cII * i + Q k)) / τI)`.
 
 Sources: H. R. Wilson and J. D. Cowan, "Excitatory and inhibitory interactions in
 localized populations of model neurons", Biophysical Journal 12(1) (1972), 1–24,
-https://doi.org/10.1016/S0006-3495(72)86068-5; G. Deco, V. Jirsa, A. R. McIntosh,
-O. Sporns, and R. Kötter, "Key role of coupling, delay, and noise in resting brain
-fluctuations", PNAS 106(25) (2009), 10302–10307,
-https://doi.org/10.1073/pnas.0901831106. -/
+https://doi.org/10.1016/S0006-3495(72)86068-5 (excitatory–inhibitory population equations);
+G. Deco, V. Jirsa, A. R. McIntosh, O. Sporns, and R. Kötter, "Key role of coupling, delay,
+and noise in resting brain fluctuations", PNAS 106(25) (2009), 10302–10307,
+https://doi.org/10.1073/pnas.0901831106 (Wilson–Cowan nodes coupled through structural
+connectivity; that model also has transmission delays and noise, which this declaration omits). -/
 def_wanted coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
     (cEE cEI cIE cII τE τI rE rI κ : ℝ)
     (hcEE : 0 ≤ cEE) (hcEI : 0 ≤ cEI) (hcIE : 0 ≤ cIE) (hcII : 0 ≤ cII)
