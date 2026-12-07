@@ -25410,6 +25410,7 @@
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/MetabolicLabellingKineticsWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/MethylationAgePredictorWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/MinimumDegreeSelectionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Compression-based metabolic network alignment"},
   "WantedExt/Biology/MisclassifiedExposureWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Scale dependence of gene–environment interactions"},
