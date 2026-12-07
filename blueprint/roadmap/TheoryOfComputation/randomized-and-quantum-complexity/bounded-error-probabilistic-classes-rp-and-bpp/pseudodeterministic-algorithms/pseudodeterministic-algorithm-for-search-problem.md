@@ -8,7 +8,9 @@ $$
 
 Thus, on each input, independent runs of $A$ return the same solution with high probability. **Pseudodeterministic polynomial time** asks for $A$ running in polynomial time. A **pseudodeterministic construction** of a property $Q\subseteq\{0,1\}^*$ is the special case of the search problem with input $1^n$ and solutions the $n$-bit strings in $Q$, typically required only for infinitely many $n$: on input $1^n$ the algorithm outputs a canonical $n$-bit string of $Q$ with probability at least $2/3$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [Search relations](../../../complexity-classes/total-search-problems/search-rel.md)
