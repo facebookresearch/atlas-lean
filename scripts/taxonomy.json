@@ -25174,6 +25174,7 @@
   "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/OptimisticHedgeWanted": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
   "WantedExt/GameTheory/PenultsOfTakWanted": {"to": "GameTheory/combinatorial-games", "title": "Impartial placement games"},
+  "WantedExt/GameTheory/PotentialMethodPriceOfStabilityWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
