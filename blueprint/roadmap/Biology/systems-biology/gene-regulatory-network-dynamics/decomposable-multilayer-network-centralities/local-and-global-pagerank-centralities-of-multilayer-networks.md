@@ -16,7 +16,7 @@ Each equation has the form $y = pBy + c$ with $B \in \{A, A^{[i]}, M\}$ and a co
 
 ## Remarks
 
-Kumar et al. state the result as Theorem 1 in Methods: "For 0 ≤ p < 1, all MultiCens centrality measures, including local centrality, global centrality, layer-specific centrality, local-set centrality and query-set centrality as defined by Eqs 5–10 converge." The source works with an undirected network ($M$, $A$, $C$ and each $A^{[i,i]}$ symmetric), and its proof of Lemma 1 takes $A + C$ to be row stochastic. The printed statement has no normalization hypothesis and fails without one: with one layer, one gene, $A = (10)$ and $p = 1/2$, the local iteration $l \mapsto 5l + 1/2$ diverges. The page's hypothesis $\rho(M) \le 1$ covers the source's stochastic case and drops symmetry; the versatility clause (Eq 4) and the uniqueness of the solution are derived in the Expansion.
+Kumar et al. state the result as Theorem 1 in Methods: "For 0 ≤ p < 1, all MultiCens centrality measures, including local centrality, global centrality, layer-specific centrality, local-set centrality and query-set centrality as defined by Eqs 5–10 converge." The source works with an undirected network ($M$, $A$, $C$ and each $A^{[i,i]}$ symmetric), and its proof of Lemma 1 takes $A + C$ to be row stochastic. The page's hypothesis $\rho(M) \le 1$ covers the source's stochastic case and drops symmetry; the versatility clause (Eq 4) and the uniqueness of the solution are derived in the Expansion.
 
 ## Sources
 
