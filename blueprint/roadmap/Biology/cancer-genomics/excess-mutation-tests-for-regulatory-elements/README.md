@@ -1,5 +1,11 @@
 # Excess-mutation tests for regulatory elements
 
+- [Trinucleotide Expectation](trinucleotide-expectation-2.md)
+- [Fitted Rate](fitted-rate.md)
+- [Fitted Mean](fitted-mean-2.md)
+- [Poisson Upper Tail](poisson-upper-tail.md)
+- [Empirical CDF](empirical-cdf.md)
+- [Fdr Estimate](fdr-estimate-2.md)
 - [Poisson excess-mutation test for driver regulatory elements](poisson-excess-mutation-test-for-driver-regulatory-elements.md)
 - [Trinucleotide Expectation nonneg](trinucleotide-expectation-nonneg.md)
 - [Cluster Rate eq](cluster-rate-eq.md)
