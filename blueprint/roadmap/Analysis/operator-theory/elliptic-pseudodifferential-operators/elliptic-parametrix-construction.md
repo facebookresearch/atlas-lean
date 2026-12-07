@@ -6,9 +6,9 @@ Every properly supported elliptic pseudodifferential operator $P \in \Psi^m_{\rh
 
 1. **Global elliptic parametrix on $U$.** If $P$ is elliptic on $U$ ($\operatorname{Char}_m(P) = \emptyset$), then there exists a properly supported operator $Q \in \Psi^{-m}_{\rho,\delta}(U)$ such that
 
-$$
-QP - I \in \Psi^{-\infty}(U), \qquad PQ - I \in \Psi^{-\infty}(U).
-$$
+    $$
+    QP - I \in \Psi^{-\infty}(U), \qquad PQ - I \in \Psi^{-\infty}(U).
+    $$
 
 Any other left or right parametrix differs from $Q$ by an element of $\Psi^{-\infty}(U)$.
 

@@ -7,9 +7,9 @@ Every elliptic classical pseudodifferential operator $P \in \Psi^m_{\mathrm{cl}}
 1. **Fredholmness and regularity of kernel.** For every $s \in \mathbb{R}$, $P \colon H^s(M; E) \to H^{s - m}(M; F)$ is a Fredholm operator: its range is closed, and $\ker P$ and $\operatorname{coker} P \cong \ker P^*$ are finite-dimensional subspaces consisting of smooth sections ($\ker P \subset C^\infty(M; E)$, $\ker P^* \subset C^\infty(M; F)$), independent of $s$.
 2. **Order-independent Fredholm index.** The analytic index
 
-$$
-\operatorname{ind}(P) = \dim_{\mathbb{C}} \ker P - \dim_{\mathbb{C}} \ker P^* \in \mathbb{Z}
-$$
+    $$
+    \operatorname{ind}(P) = \dim_{\mathbb{C}} \ker P - \dim_{\mathbb{C}} \ker P^* \in \mathbb{Z}
+    $$
 
 is independent of $s$, invariant under perturbations by operators in $\Psi^{m'}_{\mathrm{cl}}(M; E, F)$ with $m' < m$, and depends only on the homotopy class of the invertible principal symbol $\sigma_m(P) \colon \pi^* E|_{S^*M} \xrightarrow{\sim} \pi^* F|_{S^*M}$ over the cosphere bundle $S^*M$.
 

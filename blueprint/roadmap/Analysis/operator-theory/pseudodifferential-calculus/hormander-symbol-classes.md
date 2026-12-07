@@ -1,6 +1,6 @@
 # Hörmander symbol classes $S^m_{\rho,\delta}$
 
-Specializing the amplitude spaces on $U \times \mathbb{R}^N$ to $N = n$ ($U \subseteq \mathbb{R}^n$ open, $m \in \mathbb{R}$, either $0 < \rho \le 1$ and $0 \le \delta < 1$, or $\rho = \delta = 0$), the Hörmander symbol class $S^m_{\rho,\delta}(U \times \mathbb{R}^n)$ is a Fréchet space whose union over $m \in \mathbb{R}$ forms a graded algebra.
+Specializing the amplitude spaces on $U \times \mathbb{R}^N$ to $N = n$ ($U \subseteq \mathbb{R}^n$ open, $m \in \mathbb{R}$, either $0 < \rho \le 1$ and $0 \le \delta < 1$, or $\rho = \delta = 0$), the Hörmander symbol class $S^m_{\rho,\delta}(U \times \mathbb{R}^n)$ is a Fréchet space whose union over $m \in \mathbb{R}$ forms a filtered algebra.
 
 Write $\langle \xi \rangle = (1 + |\xi|^2)^{1/2}$. A function $a \in C^\infty(U \times \mathbb{R}^n; \mathbb{C})$ belongs to $S^m_{\rho,\delta}(U \times \mathbb{R}^n)$ if for every compact $K \subseteq U$ and all multi-indices $\alpha, \beta \in \mathbb{N}^n$,
 

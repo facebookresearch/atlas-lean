@@ -1,6 +1,6 @@
 # Asymptotic Borel summation of symbols
 
-Given a sequence of Hörmander symbols $a_j \in S^{m_j}_{\rho,\delta}(U \times \mathbb{R}^n)$ ($0 \le \delta \le \rho \le 1$, $\rho > 0$) with orders $m_0 > m_1 > m_2 > \cdots \to -\infty$, there exists a symbol $a \in S^{m_0}_{\rho,\delta}(U \times \mathbb{R}^n)$, unique modulo $S^{-\infty}(U \times \mathbb{R}^n)$, whose asymptotic expansion is $\sum_{j=0}^\infty a_j$.
+Given a sequence of Hörmander symbols $a_j \in S^{m_j}_{\rho,\delta}(U \times \mathbb{R}^n)$ ($0 \le \delta \le \rho \le 1$, $\rho > 0$, $\delta < 1$) with orders $m_0 > m_1 > m_2 > \cdots \to -\infty$, there exists a symbol $a \in S^{m_0}_{\rho,\delta}(U \times \mathbb{R}^n)$, unique modulo $S^{-\infty}(U \times \mathbb{R}^n)$, whose asymptotic expansion is $\sum_{j=0}^\infty a_j$.
 
 **Theorem.** Under the hypotheses above, there exists $a \in S^{m_0}_{\rho,\delta}(U \times \mathbb{R}^n)$ such that for every integer $N \ge 1$,
 
