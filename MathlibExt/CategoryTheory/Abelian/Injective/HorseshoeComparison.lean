@@ -141,15 +141,13 @@ theorem nonempty_hom_ofEndpoints {S T : ShortComplex C}
     (I₁ := J₁) (I₃ := J₃)
   let uO := opRightHom α u
   let wO := opLeftHom α w
-  have sP : P.Spec := ProjectiveResolution.horseshoe_spec hS.op _ _
-  have sQ : Q.Spec := ProjectiveResolution.horseshoe_spec hT.op _ _
   obtain ⟨q⟩ := ProjectiveResolution.HorseshoeData.nonempty_hom
     (hS := hT.op) (hS' := hS.op)
     (P₁ := InjectiveResolution.opProjLeft J₃)
     (P₃ := InjectiveResolution.opProjRight J₁)
     (P₁' := InjectiveResolution.opProjLeft I₃)
     (P₃' := InjectiveResolution.opProjRight I₁)
-    (H := Q) (H' := P) (sH := sQ) (sH' := sP)
+    (H := Q) (H' := P)
     (φ := ShortComplex.opMap α) (u := wO) (w := uO)
   let H := InjectiveResolution.horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)
   let K := InjectiveResolution.horseshoe (hS := hT) (I₁ := J₁) (I₃ := J₃)
