@@ -191330,7 +191330,7 @@
 "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.chordSeries_eq_chordFormula": "458c3cd8cdc8056f",
 "WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted.exists_nat_kappa_eq": "1bfdfdbfbd0eeb9a",
 "WantedExt.Combinatorics.Words.WindowEditDistanceWanted.window_editDistance_shift": "dac0973f054f31c2",
-"WantedExt.ComputerScience.StringAttractors.card_le_card_of_isStringAttractor": "abed14c90f63b428",
+"WantedExt.ComputerScience.StringAttractors.card_le_card_of_isStringAttractor": "c7b23b9898b07a54",
 "WantedExt.Dynamics.BilliardTablesAndFlows.BilliardFlow": "0449bd5e6611fa7e",
 "WantedExt.Dynamics.BilliardTablesAndFlows.Evolves": "9f2b145f80bcbf82",
 "WantedExt.Dynamics.BilliardTablesAndFlows.IsBilliardTable": "fd56e54c0f61da18",
