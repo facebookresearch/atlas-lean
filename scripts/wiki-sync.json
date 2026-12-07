@@ -54728,6 +54728,8 @@
 "Cslib.Synthesis.consistentFinset_ssubset_of_counterexample": "cea0b7256ffd10ff",
 "Cslib.Synthesis.fnSymbolLanguage": "bed7203a0b72f6c6",
 "Cslib.Synthesis.interpretFn": "575d5ce8b4840cbb",
+"Cslib.TalagrandVarianceWanted.discreteDeriv": "b8439addaf1e857a",
+"Cslib.TalagrandVarianceWanted.talagrand_variance_inequality": "210abca1979d037b",
 "Cslib.Temporal.Hyperproperty": "148916c7d29ba7e0",
 "Cslib.Temporal.IsHyperliveness": "5e84f157d8437bc7",
 "Cslib.Temporal.IsHypersafety": "7081ce1fc590322b",
