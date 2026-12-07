@@ -61,7 +61,7 @@ This node is still to be broken down. A good expansion states and links:
   degree
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties
-- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
+- [Semistable reduction of an abelian variety](../../semistable-reduction/has-semistable-reduction.md), for
   semistable reduction in item 3
 
 ## Proof depends on

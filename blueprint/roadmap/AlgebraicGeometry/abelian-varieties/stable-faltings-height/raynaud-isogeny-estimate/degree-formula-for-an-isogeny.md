@@ -23,7 +23,7 @@ with the metrics of the [stable Faltings height](../faltings-height.md).
 
     where $\omega_u = \omega_{\mathcal{A}} \otimes \omega_{\mathcal{B}}^{-1}$ has the quotient
     metrics.
-2. If $A$ has [semistable reduction](../../semistable-reduction-theorem.md) at every finite place of
+2. If $A$ has [semistable reduction](../../semistable-reduction/has-semistable-reduction.md) at every finite place of
    $K$, then $h_F(A) = \deg(\omega_{\mathcal{A}}) / [K : \mathbb{Q}]$.
 
 For 1, the degree at the finite places of the section $1$ of $\mathcal{D}_u^{-1}$ is $\log \#
@@ -42,7 +42,7 @@ for every such normalization.
 - [Stable Faltings height](../faltings-height.md), for the metrics on $\omega_{\mathcal{A}}$ and for
   item 2
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
+- [Semistable reduction of an abelian variety](../../semistable-reduction/has-semistable-reduction.md), for
   semistable reduction and the semi-abelian identity component in item 2
 
 ## Proof depends on
