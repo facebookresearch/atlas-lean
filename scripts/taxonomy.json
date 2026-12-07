@@ -22928,6 +22928,7 @@
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/FastGammaInactivationMomentsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/FastSlowProtocellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "WantedExt/Biology/FluctuatingCatalyticRateWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/FluxCouplingWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Flux coupling analysis"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/FordAlphaCherryPitchforkWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks under the Ford model"},
