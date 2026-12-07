@@ -12,7 +12,7 @@ $$
 
 with $c$ a car variable or $\mathit{ego}$ (the extension EMLSL adds modalities for the discrete and continuous transitions of snapshots, which spatial MLSL omits).
 
-*Semantics*, for a snapshot $TS$, a view $V = (L, X, E)$ and a sort-respecting valuation $\nu$ with $\nu(\mathit{ego}) = E$: $TS, V, \nu \models \mathit{re}(c)$ iff $|L| = 1$, $t > r$, $\mathit{res}_V(\nu(c)) = L$ and $X = \mathit{len}_V(\nu(c))$, and likewise $\mathit{cl}(c)$ with $\mathit{clm}_V$; $\varphi_1 \frown \varphi_2$ holds iff $V = V_1 \frown V_2$ with $V_1 \models \varphi_1$ and $V_2 \models \varphi_2$; $\tfrac{\varphi_2}{\varphi_1}$ holds iff $V = V_1 \ominus V_2$ with $V_1 \models \varphi_1$ (lower lanes) and $V_2 \models \varphi_2$ (upper lanes); $\forall$ ranges over $\mathbb I \cup \mathbb R \cup \mathbb L$ by sort, and equality and the connectives are as usual. A formula is *satisfiable* if it holds for some snapshot, view and valuation.
+*Semantics*, for a snapshot $TS$, a view $V = (L, X, E)$ and a sort-respecting valuation $\nu$ with $\nu(\mathit{ego}) = E$: $TS, V, \nu \models \mathit{re}(c)$ iff $|L| = 1$, $t > r$, $\mathit{res}_V(\nu(c)) = L$ and $X = \mathit{len}_V(\nu(c))$, and likewise $\mathit{cl}(c)$ with $\mathit{clm}_V$; $\varphi_1 \frown \varphi_2$ holds iff $V = V_1 \frown V_2$ with $V_1 \models \varphi_1$ and $V_2 \models \varphi_2$; $\tfrac{\varphi_2}{\varphi_1}$ holds iff $V = V_1 \ominus V_2$ with $V_1 \models \varphi_1$ (lower lanes) and $V_2 \models \varphi_2$ (upper lanes); $\forall$ ranges over $\mathbb I \cup \mathbb R \cup \mathbb L$ by sort, and equality and the connectives are as usual. A formula is *satisfiable* if it holds for some snapshot, view, valuation and sensor function: the sensor function is chosen with the model, as in the proof of Proposition 3.1 of the source, whose satisfying model sets the perceived lengths $\Omega_E(C, TS)$ of the cars it creates.
 
 ## Depends on
 
@@ -28,4 +28,4 @@ The chop operators make MLSL a two-dimensional relative of Duration Calculus and
 
 ## Sources
 
-- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Definitions 2.1, 2.5, 2.6, 2.10, 2.11, 2.13 to 2.15 and Remark 2.7.
+- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Definitions 2.1, 2.5, 2.6, 2.10, 2.11, 2.13 to 2.15 and Remark 2.7; Section 3, Proposition 3.1 (p. 13) and its proof. The source does not define satisfiability; this page reads it from Proposition 3.1 and its proof, whose satisfying model chooses the sensor function (pp. 14–15).

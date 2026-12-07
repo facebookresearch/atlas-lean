@@ -47,20 +47,10 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Biophysics.HelfrichSphereStability
+public import Domains.Biology.Biophysics.HelfrichSphereStrictStability
 
 @[expose] public section
 
 namespace WantedExt.Biology.Biophysics.HelfrichSphereStabilityWanted
-
-/-- **Strict stability criterion** (Ou-Yang and Helfrich 1987; Tu and Ou-Yang 2008, with the
-translations excluded): for `k_c > 0` and `R > 0`, the second variation is positive on every
-finite expansion with `a_{00} = 0`, all `l = 1` coefficients zero, and some coefficient `a_{lm}`
-with `l < L` nonzero, iff `p < p_c`.
-
-Source: Tu and Ou-Yang (2008), critical pressure; Ou-Yang and Helfrich (1987). -/
-public theorem_wanted secondVariation_pos_iff (kc c₀ R p : ℝ) (hkc : 0 < kc) (hR : 0 < R) :
-    (∀ (L : ℕ) (a : (l : ℕ) → Fin (2 * l + 1) → ℂ), a 0 0 = 0 → (∀ m, a 1 m = 0) →
-        (∃ l < L, ∃ m, a l m ≠ 0) → 0 < secondVariation kc c₀ R p L a) ↔
-      p < criticalPressure kc c₀ R
 
 end WantedExt.Biology.Biophysics.HelfrichSphereStabilityWanted

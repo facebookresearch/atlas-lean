@@ -176,11 +176,7 @@ private lemma blockStream_cons {α : Type} {m p : ℕ} (x : Fin m → α)
 
 private lemma stream_length {α : Type} {m p : ℕ} (X : Fin p → Fin m → α) :
     (blockStream X).length = p * m := by
-  induction p with
-  | zero => simp [blockStream]
-  | succ p ih =>
-    rw [← Fin.cons_self_tail X, blockStream_cons, List.length_append, ih]
-    simp [Nat.succ_mul, Nat.add_comm]
+  simp [blockStream, List.sum_ofFn]
 
 private noncomputable def blockLaw {n m s : ℕ} (w : (Fin m → Fin n) → ℝ)
     (step : Fin (2 ^ s) → Fin n → Fin (2 ^ s)) (p : ℕ) (q : Fin (2 ^ s))
@@ -245,11 +241,7 @@ private lemma hidden_blocks {n m s : ℕ} [NeZero n] [NeZero m]
 
 private lemma stream_count {m n p : ℕ} (X : Fin p → Fin m → Fin n) (a : Fin n) :
     (blockStream X).count a = ∑ i, (List.ofFn (X i)).count a := by
-  induction p with
-  | zero => simp [blockStream]
-  | succ p ih =>
-    rw [← Fin.cons_self_tail X, blockStream_cons, List.count_append, ih, Fin.sum_univ_succ]
-    simp
+  simp [blockStream, List.count_flatten, List.sum_ofFn]
 
 private lemma planted_moment {m n p : ℕ} (k : ℕ) (a : Fin n) (X : Fin p → Fin m → Fin n)
     (hw : (∏ i, density a (X i)) ≠ 0) : p ^ k ≤ freqMoment k (blockStream X) := by

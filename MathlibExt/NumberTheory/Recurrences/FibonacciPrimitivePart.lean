@@ -47,18 +47,20 @@ F_{18} F_{24} F_{30} = 36!`*, INTEGERS 24 (2024), Article A72, Section 2. -/
 public noncomputable def fibEntryPoint (k : ℕ) : ℕ :=
   sInf {m : ℕ | 0 < m ∧ k ∣ Nat.fib m}
 
+/-- If `0 < n`, `k ∣ F_n` and `k ∤ F_m` for every `0 < m < n`, then the Fibonacci entry point
+of `k` is `z(k) = n`. -/
+private theorem fibEntryPoint_eq_of_least {k n : ℕ} (hn : 0 < n) (hdvd : k ∣ Nat.fib n)
+    (hmin : ∀ m < n, 0 < m → ¬ k ∣ Nat.fib m) : fibEntryPoint k = n :=
+  IsLeast.csInf_eq
+    ⟨⟨hn, hdvd⟩, fun m ⟨hm, hdvdm⟩ => not_lt.mp fun hlt => hmin m hlt hm hdvdm⟩
+
 /-- **Fibonacci entry point of $2$.** The least $m > 0$ such that $2$ divides the Fibonacci number
 $F_m$ is $3$, that is, the Fibonacci entry point of $2$ is $z(2) = 3$.
 
 Source: Florian Luca, *`F_4 F_5^6 F_7 F_8^4 F_9 F_{10}^2 F_{12}^5 F_{14} F_{15}^{-1}
 F_{18} F_{24} F_{30} = 36!`*, INTEGERS 24 (2024), Article A72, Section 2 (`6 = 2 z(2)`). -/
-public theorem fibEntryPoint_two : fibEntryPoint 2 = 3 := by
-  apply le_antisymm
-  · exact Nat.sInf_le ⟨by norm_num, by decide⟩
-  · refine le_csInf ⟨3, by norm_num, by decide⟩ ?_
-    rintro m ⟨hm, hdvd⟩
-    by_contra h
-    interval_cases m <;> simp_all [Nat.fib_one, Nat.fib_two]
+public theorem fibEntryPoint_two : fibEntryPoint 2 = 3 :=
+  fibEntryPoint_eq_of_least (by norm_num) (by decide) (by decide)
 
 /-- **Fibonacci entry point of $5$.** The least $m > 0$ such that $5$ divides the Fibonacci number
 $F_m$ is $5$, that is, the Fibonacci entry point of $5$ is $z(5) = 5$.
@@ -66,13 +68,8 @@ $F_m$ is $5$, that is, the Fibonacci entry point of $5$ is $z(5) = 5$.
 Source: Florian Luca, *`F_4 F_5^6 F_7 F_8^4 F_9 F_{10}^2 F_{12}^5 F_{14} F_{15}^{-1}
 F_{18} F_{24} F_{30} = 36!`*, INTEGERS 24 (2024), Article A72, Section 2 (the exceptional index `m =
 5`). -/
-public theorem fibEntryPoint_five : fibEntryPoint 5 = 5 := by
-  apply le_antisymm
-  · exact Nat.sInf_le ⟨by norm_num, by decide⟩
-  · refine le_csInf ⟨5, by norm_num, by decide⟩ ?_
-    rintro m ⟨hm, hdvd⟩
-    by_contra h
-    interval_cases m <;> revert hdvd <;> decide
+public theorem fibEntryPoint_five : fibEntryPoint 5 = 5 :=
+  fibEntryPoint_eq_of_least (by norm_num) (by decide) (by decide)
 
 /-- **Fibonacci cyclotomic values.** For a natural number $m$, $\Phi_m$ is the rational number
 $\prod_{d \mid m} F_{m/d}^{\mu(d)}$, where $d$ runs over the positive divisors of $m$, $F_k$ is the
@@ -150,13 +147,8 @@ $F_m$ is $4$, that is, the Fibonacci entry point of $3$ is $z(3) = 4$.
 Source: direct computation ($F_1 = F_2 = 1$, $F_3 = 2$, $F_4 = 3$) from the definition of the
 entry point in Florian Luca, *`F_4 F_5^6 F_7 F_8^4 F_9 F_{10}^2 F_{12}^5 F_{14} F_{15}^{-1}
 F_{18} F_{24} F_{30} = 36!`*, INTEGERS 24 (2024), Article A72, Section 2. -/
-public theorem fibEntryPoint_three : fibEntryPoint 3 = 4 := by
-  apply le_antisymm
-  · exact Nat.sInf_le ⟨by norm_num, by decide⟩
-  · refine le_csInf ⟨4, by norm_num, by decide⟩ ?_
-    rintro m ⟨hm, hdvd⟩
-    by_contra h
-    interval_cases m <;> revert hdvd <;> decide
+public theorem fibEntryPoint_three : fibEntryPoint 3 = 4 :=
+  fibEntryPoint_eq_of_least (by norm_num) (by decide) (by decide)
 
 /-- The entry point of a prime `p` is at most `p + 1` (law of apparition). -/
 private theorem fibEntryPoint_le_succ {p : ℕ} (hp : p.Prime) : fibEntryPoint p ≤ p + 1 := by
@@ -380,6 +372,14 @@ private theorem padicValRat_fibCyclotomicValue (p : ℕ) [Fact p.Prime] (a : ℕ
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [padicValRat.zpow, padicValRat.of_nat]
 
+/-- For a prime `p`, `c : ℤ` and `m : ℕ`, the Möbius transform of `n ↦ c + v_p(n)` at `m` is
+`c` at `m = 1`, `1` at the positive powers of `p`, and `0` otherwise. -/
+private theorem sum_moebius_mul_const_add_multiplicity {p : ℕ} (hp : p.Prime) (c : ℤ) (m : ℕ) :
+    ∑ d ∈ m.divisors, (ArithmeticFunction.moebius d : ℤ) * (c + (multiplicity p (m / d) : ℤ)) =
+      (if m = 1 then 1 else 0) * c + (if m ≠ 1 ∧ m = p ^ multiplicity p m then 1 else 0) := by
+  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_moebius,
+    sum_moebius_mul_multiplicity hp]
+
 /-- `v_p(Φ_a)` for an odd prime `p` with a positive entry point `z`. -/
 private theorem padicValRat_fibCyclotomicValue_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hz : 0 < fibEntryPoint p) (a : ℕ) :
@@ -394,12 +394,8 @@ private theorem padicValRat_fibCyclotomicValue_of_ne_two {p : ℕ} (hp : p.Prime
   rw [padicValRat_fibCyclotomicValue]
   rw [sum_moebius_mul_of_dvd hz (fun n => (multiplicity p (Nat.fib n) : ℤ))
     (fun m => (multiplicity p (Nat.fib (fibEntryPoint p)) : ℤ) + (multiplicity p m : ℤ))
-    (fun n hn => by rw [multiplicity_fib_of_ne_two hp hp2 hz hn]; split_ifs <;> simp)]
-  by_cases h : fibEntryPoint p ∣ a
-  · rw [ite_eq_left h, ite_eq_left h]
-    simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_moebius,
-      sum_moebius_mul_multiplicity hp]
-  · rw [ite_eq_right h, ite_eq_right h]
+    (fun n hn => by rw [multiplicity_fib_of_ne_two hp hp2 hz hn]; split_ifs <;> simp),
+    sum_moebius_mul_const_add_multiplicity hp]
 
 /-- `v_2(Φ_a)`. -/
 private theorem padicValRat_two_fibCyclotomicValue (a : ℕ) :
@@ -423,8 +419,7 @@ private theorem padicValRat_two_fibCyclotomicValue (a : ℕ) :
     sum_moebius_mul_of_dvd (by norm_num : 0 < 6)
       (fun n => if 6 ∣ n then 2 + (multiplicity 2 (n / 6) : ℤ) else 0)
       (fun m => 2 + (multiplicity 2 m : ℤ)) (fun n _ => rfl)]
-  simp only [mul_one, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_moebius,
-    sum_moebius_mul_multiplicity Nat.prime_two]
+  simp only [mul_one, sum_moebius, sum_moebius_mul_const_add_multiplicity Nat.prime_two]
 
 /-- `a` is the entry point of `p` times a positive power of `p`. -/
 private abbrev IsEntryPointMulPow (p a : ℕ) : Prop :=

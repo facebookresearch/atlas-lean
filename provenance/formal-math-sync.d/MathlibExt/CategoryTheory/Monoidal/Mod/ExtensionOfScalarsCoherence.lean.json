@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod/ExtensionOfScalarsCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "bce98875380b2b64148d2a194d06980bfd2d908f07c50a923607c73ca368f32c",
+      "rationale": "Retain identity, composition, equality, unit and associativity comparisons for restriction and extension of scalars, with the original coequalizer requirements, independent universes and generator equations. Name the functors and comparisons on the existing scalar-change convention, use native Mod.comap for restriction, and retain the adjoint-mate proofs. Statement-complete documentation describes the identity carrier maps and scalar-associativity transport. No new functor, comparison engine, resource option or output hypothesis is introduced. Place the fifteen comparison-only equations beside their Mod scalar-change definitions, preserving every statement and proof payload under the namespace move.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "cb26234612b57c31d76cc59eed61d777c71dfb4860aa1e2780b532daa3014bae"
+    }
+  ]
+}

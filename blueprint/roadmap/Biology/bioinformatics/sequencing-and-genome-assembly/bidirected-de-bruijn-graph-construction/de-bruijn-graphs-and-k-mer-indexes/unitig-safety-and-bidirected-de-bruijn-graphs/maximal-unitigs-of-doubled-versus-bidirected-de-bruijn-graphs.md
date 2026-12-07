@@ -11,7 +11,7 @@ Partition the maximal unitigs of $G_{\mathrm{dbl}}(K)$ into nonpalindromic $D_{\
 
 ## Depends on
 
-- [De Bruijn multigraph of a string](../../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
+- [Compacted de Bruijn graph and unitigs](../../../de-bruijn-graph-genome-assembly/compacted-de-bruijn-graph-and-unitigs.md)
 
 ## Expansion
 

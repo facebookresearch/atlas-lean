@@ -9,3 +9,8 @@
 - [Spark: committing to sparse multilinear polynomials via memory checking](spark-sparse-commitment.md)
 - [Lasso: lookup arguments into huge decomposable tables](lasso-lookup.md)
 - [Jolt: SNARKs for virtual machines where every instruction is a lookup](jolt-zkvm.md)
+- [Global balance by counts](accepts-iff-counts.md)
+- [Local balance by counts](accepts-local-iff-counts.md)
+- [Local counters forget execution order](accepts-local-reindex.md)
+- [Local counters suffice for read-only values](read-only-values.md)
+- [Local counters cannot certify read/write order](local-counters-do-not-certify-writes.md)

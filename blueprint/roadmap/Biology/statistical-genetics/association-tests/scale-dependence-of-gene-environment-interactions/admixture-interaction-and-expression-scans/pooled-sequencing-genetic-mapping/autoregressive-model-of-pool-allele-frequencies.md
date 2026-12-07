@@ -25,7 +25,7 @@ and the Rauch–Tung–Striebel backward recursion gives the smoothed laws $x_i 
 ## Proof depends on
 
 - [Detailed balance implies stationarity](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/detailed-balance-is-stationary.md): stationarity of $\mathrm{Bin}(N, \tfrac12)$
-- [Autocovariance of the causal AR(1) process](../../../../../../Probability/markov-chains/autoregressive-processes/autocovariance-of-a-causal-ar1-process.md): the stationary variance $1/(4N)$
+- [Variance of an AR(1) step with equal input and output variances](../../../../../../Probability/point-processes/stationary-ar-1-variance/stationary-ar1-variance.md): the stationary variance $1/(4N)$
 - [The Kalman filter gives the conditional law given the whole observation history](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md): the filtered laws
 
 ## Expansion

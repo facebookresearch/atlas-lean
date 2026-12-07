@@ -47,6 +47,8 @@
 - [TEMPORAL CONSTRAINT SATISFACTION as a decision problem](temporal-constraint-satisfaction-dec.md)
 - [Feasible instances of TEMPORAL CONSTRAINT SATISFACTION](temporal-constraint-satisfaction-feasibl.md)
 - [Instances of TEMPORAL CONSTRAINT SATISFACTION](temporal-constraint-satisfaction-instanc.md)
+- [SAT reduces to TEMPORAL CONSTRAINT SATISFACTION](sat-dec-poly-many-one-red-temporal-const.md)
+- [TEMPORAL CONSTRAINT SATISFACTION belongs to NP](temporal-constraint-satisfaction-mem-np.md)
 - [TEMPORAL CONSTRAINT SATISFACTION is NP-complete](temporal-constraint-satisfaction-np-comp.md)
 - [Term nodes](term-node.md)
 - [Value of an offset term](term-value.md)
