@@ -1,3 +1,5 @@
 # Agent Cost
 
-Expected distance from the true location of an agent to the facility.
+The lower integral, under the lottery `μ`, of the distance from agent `i`'s true location
+`x i` to the facility. It is the expected distance whenever the distance function is
+measurable, as under the Borel σ-algebra.

@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.FacilityLocation
+public import MathlibExt.GameTheory.MetricFacilityLocation
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -25,22 +26,15 @@ open scoped ENNReal NNReal
 public abbrev Mechanism (ι G : Type*) [MeasurableSpace G] :=
   (ι → G) → ProbabilityMeasure G
 
-/-- Expected distance from the true location of an agent to the facility. -/
+/-- The lower integral, under the lottery `μ`, of the distance from agent `i`'s true location
+`x i` to the facility. It is the expected distance whenever the distance function is
+measurable, as under the Borel σ-algebra. -/
 public noncomputable def agentCost {ι G : Type*} [PseudoMetricSpace G]
     [MeasurableSpace G] (x : ι → G) (i : ι) (μ : ProbabilityMeasure G) : ℝ≥0∞ :=
   ∫⁻ y, edist (x i) y ∂(μ : Measure G)
 
-/-- Social cost at a fixed facility location. -/
-public noncomputable def socialCost {ι G : Type*} [Fintype ι] [PseudoMetricSpace G]
-    (x : ι → G) (y : G) : ℝ≥0∞ :=
-  ∑ i, edist (x i) y
-
-/-- Maximum cost at a fixed facility location. -/
-public noncomputable def maxCost {ι G : Type*} [Fintype ι] [PseudoMetricSpace G]
-    (x : ι → G) (y : G) : ℝ≥0∞ :=
-  Finset.univ.sup fun i => edist (x i) y
-
-/-- No coalition can weakly improve all its members' costs and strictly improve one. -/
+/-- No finite coalition can change its reports, with other reports fixed, so that every member
+weakly gains and at least one strictly gains. -/
 public def IsStrongGroupStrategyproof {ι G : Type*} [PseudoMetricSpace G]
     [MeasurableSpace G] (f : Mechanism ι G) : Prop :=
   ∀ (x x' : ι → G) (S : Finset ι), (∀ i, i ∉ S → x' i = x i) →
@@ -98,11 +92,11 @@ public def_wanted facilityLocationModel (ι G : Type*) [Fintype ι] [Nonempty ι
       ∀ f, groupStrategyproof f ↔ IsStrongGroupStrategyproof f } ×
     { approxSocialCost : Mechanism ι G → ℝ≥0 → Prop //
       ∀ f β, approxSocialCost f β ↔
-        ∀ x, (∫⁻ y, socialCost x y ∂(f x : Measure G)) ≤
-          (β : ℝ≥0∞) * (⨅ y, socialCost x y) } ×
+        ∀ x, (∫⁻ y, MetricFacilityLocation.socialCost x y ∂(f x : Measure G)) ≤
+          (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.socialCost x y) } ×
     { approxMaxCost : Mechanism ι G → ℝ≥0 → Prop //
       ∀ f β, approxMaxCost f β ↔
-        ∀ x, (∫⁻ y, maxCost x y ∂(f x : Measure G)) ≤
-          (β : ℝ≥0∞) * (⨅ y, maxCost x y) }
+        ∀ x, (∫⁻ y, MetricFacilityLocation.maxCost x y ∂(f x : Measure G)) ≤
+          (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.maxCost x y) }
 
 end MathlibExt.GameTheory.MetricFacilityLocationWanted
