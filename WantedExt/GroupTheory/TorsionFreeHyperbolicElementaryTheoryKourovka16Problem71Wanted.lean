@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.TorsionFreeHyperbolicElementaryTheoryKourovka16
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.71 (A. G.
 Myasnikov, O. G. Kharlampovich). UnsolvedMath record UM-00701263 (`KOU-16.71`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sentences of the language of groups are coded in prenex form (`PrenexSentence` of
 `PrenexSentenceShared`), a quantifier prefix over `x₀, x₁, …` followed by a conjunctive normal form
