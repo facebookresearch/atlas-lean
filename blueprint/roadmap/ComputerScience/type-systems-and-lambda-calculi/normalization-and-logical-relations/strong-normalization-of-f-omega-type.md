@@ -9,7 +9,9 @@ $(\square, \square)$. A *constructor* of kind $K$ in a context $\Gamma$ is a ter
 Together with the [Church–Rosser property of type-beta conversion](../system-f-2/type-beta-confluence-and-conversion-inversion/join.md), every well-kinded constructor has a unique $\beta$-normal form, and two well-kinded constructors are $\beta$-convertible, which is
 the type equivalence used by the conversion rule, exactly when their normal forms coincide up to renaming of bound variables.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Church–Rosser property of type-beta conversion](../system-f-2/type-beta-confluence-and-conversion-inversion/join.md)
 - [Intrinsically kinded Fω type operators](../system-f-2/intrinsically-kinded-type-operators-for-pure-f/ty.md)
