@@ -25200,6 +25200,7 @@
   "WantedExt/GameTheory/PrincessAndRosesWanted": {"to": "GameTheory/combinatorial-games", "title": "Princess and the Roses game"},
   "WantedExt/GameTheory/RainbowCycleNumberWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/UncoveredSetWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
+  "WantedExt/GameTheory/UtilityGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "WantedExt/GameTheory/WeightedEnvyFreenessWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/Geometry/AmbidextrousSofaWanted": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
   "WantedExt/Geometry/ApollonianCirclePackingWanted": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Apollonian circle packings"},
