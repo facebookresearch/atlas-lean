@@ -2372,6 +2372,7 @@
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
   "WantedExt/Physics/TwistorIncidenceWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Twistor geometry"},
+  "WantedExt/Physics/TwoInertiaFlexibleShaftWanted": {"to": "Physics/classical-mechanics", "title": "Mathematics of mechatronics"},
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
   "WantedExt/Physics/TwoRegimeDryingWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Drying and evaporation"},
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
