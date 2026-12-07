@@ -20,7 +20,9 @@ Formulation to proof: for each node $v$ let $S_v(x)\in\{-1,0,1\}$ be $+1$ if $v$
 
 - [Unary Nullstellensatz and unary Sherali–Adams refutations of CNF formulas](unary-nullstellensatz-and-unary-sherali-adams.md)
 - [Reversible Resolution: a MaxSAT-style fragment of Resolution with consumed premises](reversible-resolution.md)
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](black-box-separations-imply-oracle-separations.md)
 - [The false-clause search problem S(F) of an unsatisfiable CNF and its universality for TFNP^dt](false-clause-search-problem.md)
 
 ## Sources

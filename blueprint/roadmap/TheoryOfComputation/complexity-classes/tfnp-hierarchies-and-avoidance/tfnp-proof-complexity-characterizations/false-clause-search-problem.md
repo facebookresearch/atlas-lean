@@ -16,7 +16,9 @@ the minimum over $\mathcal P$-refutations $\Pi$ of $F$, where degree means width
 
 ## Depends on
 
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](black-box-separations-imply-oracle-separations.md)
 - [Resolution refutation](../../../../Logic/propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 - [Cook–Reckhow propositional proof systems](../../../../Logic/propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
 

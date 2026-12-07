@@ -2,7 +2,7 @@
 
 A black-box TFNP problem characterizes a proof system when the false-clause search problems of CNF formulas that reduce to it by shallow decision trees are exactly those of the formulas with polylogarithmic proof complexity, measured as degree plus logarithm of size.
 
-**Setting.** Total query search problems, the class $\mathsf{TFNP}^{dt}$, decision-tree formulations (reductions) of complexity $\log m + d$, the measure $R^{dt}(Q)$ and the class $R^{dt}$ of problems $Q \in \mathsf{TFNP}^{dt}$ with $R^{dt}(Q) = \mathrm{polylog}(n)$ are as on [query total search problems](query-tfnp-and-formulations.md). The false-clause search problem $S_F$ of an unsatisfiable CNF $F$ and the proof complexity measure
+**Setting.** Total query search problems, the class $\mathsf{TFNP}^{dt}$, decision-tree formulations (reductions) of complexity $\log m + d$, the measure $R^{dt}(Q)$ and the class $R^{dt}$ of problems $Q \in \mathsf{TFNP}^{dt}$ with $R^{dt}(Q) = \mathrm{polylog}(n)$ are as on [query total search problems](total-query-search-problems-and-tfnp-dt.md). The false-clause search problem $S_F$ of an unsatisfiable CNF $F$ and the proof complexity measure
 
 $$
 P(F) = \min\{\deg(\Pi) + \log \mathrm{size}(\Pi) : \Pi \text{ is a } P\text{-proof of } F\}
@@ -26,7 +26,9 @@ The source recalls known instances: $\mathsf{FP}^{dt}$ is tree-like resolution, 
 
 ## Depends on
 
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](black-box-separations-imply-oracle-separations.md)
 - [The false-clause search problem S(F) of an unsatisfiable CNF and its universality for TFNP^dt](false-clause-search-problem.md)
 - [Cook-Reckhow propositional proof systems](../../../../Logic/propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
 

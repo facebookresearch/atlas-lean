@@ -8,7 +8,9 @@ Call $R$ **glueable** if every low-depth partial assignment can be completed by 
 
 ## Depends on
 
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](black-box-separations-imply-oracle-separations.md)
 
 ## Proof depends on
 

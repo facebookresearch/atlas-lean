@@ -8,7 +8,9 @@ Every glueable problem in $\mathsf{UEOPL}^{dt}$ lies in $\mathsf{FP}^{dt}$: fixi
 
 ## Depends on
 
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](black-box-separations-imply-oracle-separations.md)
 - [UEOPL ⊆ EOPL ⊆ CLS = PPAD ∩ PLS](../unique-end-of-potential-line/ueopl-subset-eopl-subset-cls.md)
 - [UNIQUE-EOPL, the class UEOPL and PromiseUEOPL: one potential line certified by violation solutions](../unique-end-of-potential-line/unique-eopl-and-ueopl.md)
 
