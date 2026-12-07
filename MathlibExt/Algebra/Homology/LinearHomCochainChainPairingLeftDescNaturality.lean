@@ -44,22 +44,8 @@ theorem HomologicalComplex.linearHomCochainChainPairDesc_naturality_left
     (HomologicalComplex.tensorHom f₁ (𝟙 K₂)).f (p + q) ≫
       HomologicalComplex.linearHomCochainChainPairDesc R ρ p q φ =
       HomologicalComplex.linearHomCochainChainPairDesc R ρ p q (f₁.f p ≫ φ) := by
-  apply mapBifunctor.hom_ext
-  intro i j h
-  unfold HomologicalComplex.linearHomCochainChainPairDesc
-  by_cases hi : i = p
-  · subst i
-    have hj : j = q := Nat.add_left_cancel h
-    subst j
-    simp only [← Category.assoc]
-    simp only [ι_mapBifunctorDesc, dite_eq_left]
-    simp only [Category.assoc]
-    simp only [curriedTensor_obj_obj, ComplexShape.π_def, tensorHom_id,
-      ι_mapBifunctorMap_assoc, id_f, curriedTensor_obj_map, ι_mapBifunctorDesc,
-      ↓reduceDIte]
-    rw [MonoidalCategory.comp_whiskerRight]
-    simp
-  · simp only [← Category.assoc]
-    simp [hi]
-
-end
+  have h := HomologicalComplex.linearYonedaPairingDescOfEq_naturality
+    (ModuleCat.{u} R) f₁ (𝟙 K₂) (ρ q) p q (p + q) rfl φ (𝟙 (K₂.X q))
+  simpa only [HomologicalComplex.id_f, Category.id_comp,
+    HomologicalComplex.linearHomCochainChainPairDesc,
+    HomologicalComplex.linearYonedaPairingDesc] using h

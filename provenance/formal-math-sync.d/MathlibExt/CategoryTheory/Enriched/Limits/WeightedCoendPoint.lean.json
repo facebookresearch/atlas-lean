@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Enriched/Limits/WeightedCoendPoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7824e74833f0bdb03e4173d13b964f2f806e8fd8e3f9de0ccaa209adb9511fb4", "rationale": "Keep the weighted-coend actions, source indices and unit-graded map formulas; expose named presentation interfaces, consolidate canonical APIs and document the full mathematical hypotheses. The importing clients preserve the graded, ordinary, co-Yoneda and nontrivial action cases.", "upstream_sha256": "902c13865dfcc99d02a6b966537a1947db1f89cb5863318f0a1a13fd6ca3b6fb"}
+  ]
+}

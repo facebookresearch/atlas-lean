@@ -1,6 +1,7 @@
 # Associated Stirling–Eulerian numbers
 
 - [Number of excedances](excedance-count.md)
+- [Excedance Count eq sum](excedance-count-eq-sum.md)
 - [Permutations with all cycles of length at most $r$](is-rminus-associated-cycle-perm.md)
 - [Permutations with all cycles longer than $r$](is-rassociated-cycle-perm.md)
 - [$r$-minus-associated Stirling Eulerian numbers](r-minus-associated-stirling-eulerian.md)

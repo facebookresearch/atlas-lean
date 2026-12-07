@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DistinctSubsetProductsErdosProblem795Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9b4194af0d7774bffa3aa0caad3ba406a8f6b2c2fd54d4efcc5eb062b74ec3d", "rationale": "Keep the original import path as a compatibility module after moving the definitions and proving the Erdős Problem 795 upper bound.", "upstream_sha256": "d5ab4ac8f354218ef82c4954812f8480a37c2da9fccc8e2a5e40f33fb3b2640f"}
+  ]
+}

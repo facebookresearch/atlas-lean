@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RookThreeFormula.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b61f697691e79d662ef151ab19bb709bb0923b9d711a039d1354d2fbad60790e", "rationale": "Move and prove the first part of Theorem 6 from the wanted module, preserving its name, statement and docstring. Also: Prove the rank-three max-rook asymptotic from the existing residue-class formulas."}
+  ]
+}

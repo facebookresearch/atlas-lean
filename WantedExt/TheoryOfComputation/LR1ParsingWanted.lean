@@ -15,17 +15,34 @@ public import CSLibExt.Computability.Languages.ContextFree.Deterministic
 # LR(1) grammars generate deterministic context-free languages
 
 The statement is registered here as a `theorem_wanted`. The LR(1)
-condition is stated as conflict-freedom of the LR(1) action table,
+condition `IsLR1` is stated as three conditions on the reduce and
+shift actions of the grammar, read off rightmost derivations and
 indexed by viable prefix and one-letter lookahead: for every viable
 prefix `π` and lookahead `ℓ`, at most one reduce handle applies, and
-a reduce handle and a shift on `ℓ` never both apply. Comparing only
+a reduce handle and a shift on `ℓ` never both apply; the third
+concerns the augmented grammar, which adds a fresh start symbol `S'`
+with the production `S' → S`. At `[S]` with end of input the
+augmented grammar accepts; no reduction by an original production may
+compete with that action. A reduce action counts only when a
+rightmost derivation reaches its handle with a terminal word after
+it. When every nonterminal reachable from `S` derives a terminal
+word, this condition agrees with conflict-freedom of the canonical
+LR(1) table of the augmented grammar. That correspondence is not
+proved here. Without that restriction the canonical table can have a
+conflict that no rightmost derivation reaches: for `S → a | A a U`
+with `A → ε` and no production for `U`, its initial state both shifts
+`a` and reduces by `A → ε` on lookahead `a`, yet `IsLR1` holds, since
+`A a U` derives no terminal word, so `A` is never rewritten in a
+rightmost derivation. Comparing only
 two reductions with the same viable prefix would miss shift/reduce
 conflicts: the even-palindrome grammar `S → 0 S 0 | 1 S 1 | ε` has a
 shift/reduce conflict at viable prefix `[0]` with lookahead `0`
 (reduce `S → ε` versus shift `0`), yet every pair of reductions
 sharing a viable prefix agrees, so a reductions-only condition would
 wrongly classify it as LR(1) even though its language is not
-deterministic context-free. Building the canonical LR(1) parser
+deterministic context-free. Without the last clause, the ambiguous
+grammar `S → S | a` would pass: at end of input its viable prefixes
+`[S]` and `[a]` have one handle each. Building the canonical LR(1) parser
 (items with lookahead, closure, goto, action/goto tables) and showing
 it is a deterministic pushdown automaton is a large construction, so
 the theorem is left as a `theorem_wanted`. The parser accepts by
@@ -120,13 +137,30 @@ public def IsShiftAction (g : ContextFreeGrammar T)
   ∃ (a : T), ℓ = some a ∧
     IsViablePrefix g (π ++ [Symbol.terminal a])
 
-/-- A grammar is LR(1) when its LR(1) action table is conflict-free:
-for every viable prefix `π` and lookahead `ℓ`, any two reduce
-actions with that prefix and lookahead have the same handle (the
-same left context, nonterminal, and production output), and no
-reduce action coexists with a shift action on `ℓ`. The second clause
-rules out shift/reduce conflicts; the first rules out reduce/reduce
-conflicts.
+/-- `IsLR1 g` holds when three conditions on the reduce and shift
+actions of `g` hold, with the actions read off rightmost derivations
+(`IsReduceAction`, `IsShiftAction`). For every viable prefix `π` and
+lookahead `ℓ`, any two reduce actions with that prefix and lookahead
+have the same handle (the same left context, nonterminal, and
+production output), and no reduce action coexists with a shift
+action on `ℓ`. The third condition concerns the augmented grammar,
+which adds a fresh start symbol `S'` and the production `S' → S`,
+where `S` is `g.initial`; its reduce action at viable prefix `[S]`
+with lookahead `none` is the accept action, and it adds no other
+shift or reduce action. At `[S]` with end of input the augmented
+grammar accepts; no reduction by an original production
+(`IsReduceAction g`) may compete with that action. The first clause
+rules out reduce/reduce conflicts, the second shift/reduce conflicts,
+and the third conflicts with the accept action; without it, the
+ambiguous grammar `S → S | a` would count as LR(1). A reduce action
+counts only when a rightmost derivation reaches its handle with a
+terminal word after it. When every nonterminal reachable from `S`
+derives a terminal word, this condition agrees with conflict-freedom
+of the canonical LR(1) table of the augmented grammar. That
+correspondence is not proved here. Without that restriction the two
+can differ: `S → a | A a U` with `A → ε` and no production for `U`
+satisfies `IsLR1`, although the canonical initial state both shifts
+`a` and reduces by `A → ε` on lookahead `a`.
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -141,7 +175,10 @@ public def IsLR1 (g : ContextFreeGrammar T) : Prop :=
   (∀ {π : List (Symbol T g.NT)} {ℓ : Option T}
     {α : List (Symbol T g.NT)} {A : g.NT}
     {β : List (Symbol T g.NT)} {w : List T},
-    IsReduceAction g π ℓ α A β w → ¬ IsShiftAction g π ℓ)
+    IsReduceAction g π ℓ α A β w → ¬ IsShiftAction g π ℓ) ∧
+  (∀ {α : List (Symbol T g.NT)} {A : g.NT}
+    {β : List (Symbol T g.NT)} {w : List T},
+    ¬ IsReduceAction g [Symbol.nonterminal g.initial] none α A β w)
 
 /-- The language of an LR(1) grammar is deterministic context-free.
 Source: Knuth, "On the translation of languages from left to

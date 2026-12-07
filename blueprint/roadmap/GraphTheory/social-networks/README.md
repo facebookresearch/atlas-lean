@@ -2,8 +2,13 @@
 
 Graph-theoretic models of social and information networks: degree statistics and the friendship paradox, clustering and centrality measures, structural balance of signed graphs, and deterministic threshold processes on weighted graphs.
 
+- [Bibliometrics: from catalog records to citation indicators](bibliometrics/README.md)
 - [The friendship paradox](friendship-paradox.md)
 - [Local clustering coefficient](local-clustering-coefficient.md)
+- [Weighted topological overlap](weighted-topological-overlap/README.md)
 - [Betweenness centrality](betweenness-centrality.md)
 - [Structural balance of complete signed graphs](structural-balance-of-complete-signed-graphs.md)
 - [Monotonicity and termination of irreversible threshold processes](termination-of-threshold-activation-processes.md)
+- [Is Triangle Balanced](is-triangle-balanced.md)
+- [Is Induced By](is-induced-by.md)
+- [Pivot Side](pivot-side.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/TheoryOfComputation/FOLHerbrand.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd65a9f4ea644d9d3d6c0933e6acddf71ae42c63fb6a17b187a3d70392821833", "rationale": "Moved `IsQuantifierFree` from WantedExt/TheoryOfComputation/FOLHerbrandWanted.lean when `fol_herbrand` was proved, preserving their names, definitions and statements. Also: State the dual universal form with first-order, not propositional, unsatisfiability of the ground instances, and cite Buss, ch. I, §2.5.1, for this form of the theorem. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

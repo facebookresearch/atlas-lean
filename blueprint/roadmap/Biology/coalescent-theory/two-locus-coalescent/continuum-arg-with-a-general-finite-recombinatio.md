@@ -1,6 +1,6 @@
 # Continuum ARG with a general finite recombination measure
 
-This page covers a research programme: extending [the construction with homogeneous recombination](../pairwise-differences-under-poisson-mutation/marked-whole-chromosome-arg-on-0-1-with-homogene.md), [its breakpoint finiteness](../pairwise-differences-under-poisson-mutation/finitely-many-breakpoints-and-a-jointly-measurab.md) and [its finite-locus marginals](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md) from the intensity $\rho\, dx$ to an arbitrary finite measure $\rho(dx)$ on $[0, 1)$, possibly with atoms.
+This page covers a research programme: extending [the construction with homogeneous recombination](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/marked-whole-chromosome-arg-on-0-1-with-homogene.md), [its breakpoint finiteness](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/finitely-many-breakpoints-and-a-jointly-measurab.md) and [its finite-locus marginals](continuum-arg-homogeneous-rho-dx-finite-locus-ma.md) from the intensity $\rho\, dx$ to an arbitrary finite measure $\rho(dx)$ on $[0, 1)$, possibly with atoms.
 
 The breakpoint of a recombination has law $\rho / \rho([0, 1))$, with the cut convention that a breakpoint $b$ sends $[0, b)$ to one part and $[b, 1)$ to the other. Loci $x < y$ are then separated exactly when $x < b \le y$, so the finite-locus marginals have breakpoint rates $\rho_i = \rho((x_i, x_{i+1}])$.
 

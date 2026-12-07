@@ -67,26 +67,29 @@ public theorem linearHomCochainChainPair_naturality_right
         linearHomCochainChainPairDesc R ρ' p q φ =
         linearHomCochainChainPairDesc R ρ p q φ ≫ fL.f q := by
     intro φ
+    have hnat := linearYonedaPairingDescOfEq_naturality (ModuleCat.{u} R)
+      (𝟙 K₁) f₂ (ρ' q) p q (p + q) rfl φ (𝟙 (K₂'.X q))
+    simp only [id_f, Category.id_comp] at hnat
+    change (HomologicalComplex.tensorHom (𝟙 K₁) f₂).f (p + q) ≫
+      linearYonedaPairingDesc (ModuleCat.{u} R) (ρ' q) p q φ (𝟙 (K₂'.X q)) =
+        linearYonedaPairingDesc (ModuleCat.{u} R) (ρ q) p q φ (𝟙 (K₂.X q)) ≫ fL.f q
+    unfold linearYonedaPairingDesc
+    rw [hnat]
     apply mapBifunctor.hom_ext
     intro i j hij
-    unfold linearHomCochainChainPairDesc
+    rw [ιTensorObj_comp_linearYonedaPairingDescOfEq,
+      ιTensorObj_comp_linearYonedaPairingDescOfEq_assoc]
     by_cases hi : i = p
     · subst i
       have hj : j = q := Nat.add_left_cancel hij
       subst j
-      simp only [← Category.assoc]
-      simp only [ι_mapBifunctorDesc, dite_eq_left]
-      simp only [Category.assoc]
-      simp only [curriedTensor_obj_obj, ComplexShape.π_def, tensorHom_id,
-        ι_mapBifunctorMap_assoc, id_f, CategoryTheory.Functor.map_id,
-        NatTrans.id_app, curriedTensor_obj_map, ι_mapBifunctorDesc, ↓reduceDIte,
-        Category.id_comp]
+      simp only [dite_eq_left]
       rw [hρ q]
-      simp only [← Category.assoc]
-      rw [MonoidalCategory.whisker_exchange]
-      simp
-    · simp only [← Category.assoc]
-      simp [hi]
+      simp only [Category.assoc]
+      rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+      simp only [Category.comp_id]
+    · simp [hi]
+
   apply ModuleCat.MonoidalCategory.tensor_ext
   intro φ x
   have htmul : (𝟙 (ModuleCat.of R (K₁.X p ⟶ A)) ⊗ₘ f₃.f (p + q)).hom

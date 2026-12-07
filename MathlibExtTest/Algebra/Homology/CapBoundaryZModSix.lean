@@ -27,9 +27,10 @@ unit supplies the actual degree-zero action, and the identity of the tensor tota
 chain diagonal used by the Hom cochain–chain pairing.
 
 A degree-one identity cochain acts on the nonzero (1,2) tensor cell. Its cap value is one,
-and its boundary is two. The cochain-differential summand is killed by the different
-first degree. The remaining summand has value four, so the required odd sign is observable:
-negating four gives two, whereas the unsigned expression gives the distinct value four.
+and its boundary is two. The tensor differential independently gives the remaining term four.
+On the (2,1) cell, both the chain-differential cap term and the cochain-differential cap term
+are nonzero, with value two, and their difference is zero. These two inputs test both terms
+and the odd sign without deriving either value from the boundary identity under test.
 -/
 
 @[expose] public section
@@ -160,14 +161,61 @@ private theorem second_value : secondMap.hom input = (0 : R) := by
   exact wrong_cell ((C.d 1 2).hom phi)
 
 private theorem first_value : firstMap.hom input = (4 : R) := by
-  have h := congrArg
-    (fun f : MonoidalCategory.tensorObj (C.X 1) (T.X 3) ⟶ K.X 1 => f.hom input) (P.boundary 1 1)
-  change leftMap.hom input =
-    (-1 : ℤ) • (firstMap.hom input - secondMap.hom input) at h
-  rw [left_value, second_value, sub_zero, neg_one_zsmul] at h
-  have hn : firstMap.hom input = -(2 : R) := by
-    simpa only [neg_neg] using (congrArg (fun x : R => -x) h).symm
-  exact hn.trans (by decide : -(2 : ZMod 6) = 4)
+  have hd := ConcreteCategory.congr_hom
+    (ιTensorObj_comp_d_down_nat K K 1 2 2 (by decide)) ((1 : R) ⊗ₜ[R] (1 : R))
+  have hcell : (T.d 3 2).hom z = cell 0 2 3 1 - cell 1 1 1 2 := by
+    change (T.d 3 2).hom (cell 1 2 1 1) = _
+    simpa [dite_eq_right (by decide : (1 : ℕ) ≠ 0),
+      dite_eq_right (by decide : (2 : ℕ) ≠ 0), Nat.add_one_sub_one,
+      ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
+      ModuleCat.hom_zsmul, LinearMap.smul_apply, neg_one_zsmul, sub_eq_add_neg,
+      TensorProduct.map_tmul, cell, K, step, scalar,
+      ChainComplex.of_d, stepScalar, TensorProduct.map_tmul, LinearMap.id_apply] using hd
+  have hz : (P.pair 1 1).hom (phi ⊗ₜ[R] cell 0 2 3 1) = 0 := by
+    rw [linearHomCochainChainGradedPairing_pair, linearHomCochainChainPair_tmul]
+    have h := ConcreteCategory.congr_hom
+      (ιTensorObj_comp_linearHomCochainChainPairDesc R
+        (chainGradedPairingDegreeZeroAction R unitAction) 1 1 0 2 rfl phi)
+      ((3 : R) ⊗ₜ[R] (1 : R))
+    simpa only [P, cell, HomologicalComplex.id_f, Category.id_comp,
+      dite_eq_right (by decide : (0 : ℕ) ≠ 1), ModuleCat.hom_zero,
+      LinearMap.zero_apply] using h
+  change (P.pair 1 1).hom (phi ⊗ₜ[R] (T.d 3 2).hom z) = _
+  rw [hcell, TensorProduct.tmul_sub, (P.pair 1 1).hom.map_sub, hz, pair_cell]
+  change (0 : R) - 1 * 2 = 4
+  decide
+
+private def otherInput : MonoidalCategory.tensorObj (C.X 1) (T.X 3) :=
+  phi ⊗ₜ[R] cell 2 1 1 1
+
+private theorem other_second_value : secondMap.hom otherInput = (2 : R) := by
+  change (P.pair 2 1).hom (((C.d 1 2).hom phi) ⊗ₜ[R] cell 2 1 1 1) = 2
+  rw [pair_cell]
+  change (2 : R) * 1 = 2
+  norm_num
+
+private theorem other_first_value : firstMap.hom otherInput = (2 : R) := by
+  have hd := ConcreteCategory.congr_hom
+    (ιTensorObj_comp_d_down_nat K K 2 1 2 (by decide)) ((1 : R) ⊗ₜ[R] (1 : R))
+  have hcell : (T.d 3 2).hom (cell 2 1 1 1) = cell 1 1 2 1 + cell 2 0 1 3 := by
+    simpa [dite_eq_right (by decide : (1 : ℕ) ≠ 0),
+      dite_eq_right (by decide : (2 : ℕ) ≠ 0), Nat.add_one_sub_one,
+      ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
+      ModuleCat.hom_zsmul, LinearMap.smul_apply, cell, K, step, scalar,
+      ChainComplex.of_d, stepScalar, TensorProduct.map_tmul, LinearMap.id_apply] using hd
+  have hz : (P.pair 1 1).hom (phi ⊗ₜ[R] cell 2 0 1 3) = 0 := by
+    have h := ConcreteCategory.congr_hom
+      (ιTensorObj_comp_linearHomCochainChainPairDesc R
+        (chainGradedPairingDegreeZeroAction R unitAction) 1 1 2 0 rfl phi)
+      ((1 : R) ⊗ₜ[R] (3 : R))
+    simpa only [P, cell, linearHomCochainChainGradedPairing_pair,
+      linearHomCochainChainPair_tmul, HomologicalComplex.id_f, Category.id_comp,
+      dite_eq_right (by decide : (2 : ℕ) ≠ 1), ModuleCat.hom_zero,
+      LinearMap.zero_apply] using h
+  change (P.pair 1 1).hom (phi ⊗ₜ[R] (T.d 3 2).hom (cell 2 1 1 1)) = 2
+  rw [hcell, TensorProduct.tmul_add, (P.pair 1 1).hom.map_add, pair_cell, hz]
+  change (2 : R) * 1 + 0 = 2
+  norm_num
 
 example : (P.pair 1 2).hom input = (1 : R) := by
   change (P.pair 1 2).hom (phi ⊗ₜ[R] cell 1 2 1 1) = 1
@@ -195,5 +243,16 @@ example : (-1 : ℤ) • (firstMap.hom input - secondMap.hom input) = (2 : R) :=
 example : ((C.d 1 2).hom phi).hom (1 : R) = (2 : R) := by
   change (2 : R) * 1 = 2
   norm_num
+
+example : firstMap.hom otherInput = (2 : R) := other_first_value
+
+example : secondMap.hom otherInput = (2 : R) := other_second_value
+
+example : secondMap.hom otherInput ≠ (0 : R) := by
+  rw [other_second_value]
+  decide
+
+example : (-1 : ℤ) • (firstMap.hom otherInput - secondMap.hom otherInput) = (0 : R) := by
+  rw [other_first_value, other_second_value, sub_self, smul_zero]
 
 end CapBoundaryZModSix

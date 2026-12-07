@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingLuckyBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c1e6263c6f13125569c2225f43aab45822992bf3011ab53663b6a6d9adcf9891", "rationale": "Move and prove the Formal-Math-derived first-preference bound for lucky Stirling permutations from WantedExt/Combinatorics/Enumerative/StirlingLuckyDisplacementWanted.lean."}
+  ]
+}

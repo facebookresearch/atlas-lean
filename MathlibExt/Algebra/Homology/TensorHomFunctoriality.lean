@@ -11,15 +11,16 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Monoidal
-public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 
 /-!
 # Functoriality and additivity of tensor maps of complexes
 
 Let C be preadditive and monoidal with tensor product additive in both variables, and let c be a
 complex shape on an additive monoid with tensor signs. When the relevant tensor complexes exist,
-tensoring complex maps preserves identities and componentwise composition, vanishes if either
-factor is zero, and distributes over finite sums in either factor.
+tensoring complex maps distributes over finite sums in either factor.
+The identity and composition laws are `mapBifunctorMap_id` and `mapBifunctorMap_comp` in
+`CochainBifunctor`. The zero-factor laws `tensorHom_zero` and `zero_tensorHom` are in
+`CochainTensorSummands`.
 -/
 
 @[expose] public section
@@ -40,34 +41,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 
 variable {I : Type*} [DecidableEq I] [AddMonoid I]
   {c : ComplexShape I} [c.TensorSigns]
-
-theorem tensorHom_comp_tensorHom
-    {K₁ L₁ M₁ K₂ L₂ M₂ : HomologicalComplex C c}
-    [HasTensor K₁ K₂] [HasTensor L₁ L₂] [HasTensor M₁ M₂]
-    (f₁ : K₁ ⟶ L₁) (f₂ : L₁ ⟶ M₁) (g₁ : K₂ ⟶ L₂) (g₂ : L₂ ⟶ M₂) :
-    tensorHom f₁ g₁ ≫ tensorHom f₂ g₂ =
-      tensorHom (f₁ ≫ f₂) (g₁ ≫ g₂) := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp only [comp_f, ι_mapBifunctorMap_assoc, ι_mapBifunctorMap]
-  rw [Functor.map_comp, Functor.map_comp]
-  simp only [NatTrans.comp_app, Category.assoc]
-  change
-    (f₁.f p ▷ _ ≫ _ ◁ g₁.f q ≫ f₂.f p ▷ _ ≫ _ ◁ g₂.f q ≫ _) =
-      (f₁.f p ▷ _ ≫ f₂.f p ▷ _ ≫ _ ◁ g₁.f q ≫ _ ◁ g₂.f q ≫ _)
-  rw [MonoidalCategory.whisker_exchange_assoc]
-
-theorem tensorHom_id_id (K L : HomologicalComplex C c) [HasTensor K L] :
-    tensorHom (𝟙 K) (𝟙 L) = 𝟙 (tensorObj K L) := by
-  apply hom_ext
-  intro n
-  apply mapBifunctor.hom_ext
-  intro p q h
-  simp
-
-attribute [simp] tensorHom_zero zero_tensorHom
 
 /-- Let C be a preadditive monoidal category with tensor product additive in each variable, I an
 additive monoid with decidable equality, and c a complex shape on I equipped with tensor signs.

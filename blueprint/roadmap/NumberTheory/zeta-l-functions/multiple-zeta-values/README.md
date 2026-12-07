@@ -11,4 +11,5 @@ Multiple zeta and zeta-star values, Hoffman bases, word algebras, cyclic sum for
 - [Cyclic sum formula](cyclic-sum-formula/README.md)
 - [Hoffman algebra and its bases](hoffman-algebra-and-its-bases/README.md)
 - [q-analogues of multiple zeta values](q-analogues-of-multiple-zeta-values/README.md)
+- [Summability on finite tuples](summable-prod-fin.md)
 - [Convergence of multiple zeta series](summable-strict-summand.md)

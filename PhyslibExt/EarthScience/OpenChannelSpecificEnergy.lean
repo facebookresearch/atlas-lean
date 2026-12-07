@@ -101,9 +101,7 @@ theorem specific_energy_unique_minimum {q g : ℝ} (hq : 0 < q) (hg : 0 < g) :
   have hhc_pos : 0 < hc := by
     rw [hhc_def]
     exact Real.rpow_pos_of_pos hq2 _
-  have hhc_cube : hc ^ 3 = q ^ 2 / g := by
-    rw [hhc_def, ← Real.rpow_natCast _ 3, ← Real.rpow_mul (le_of_lt hq2)]
-    norm_num
+  have hhc_cube : hc ^ 3 = q ^ 2 / g := rectangularCriticalDepth_cube hg
   refine ⟨hc, rfl, hhc_pos, hhc_cube, ?_⟩
   intro h hh
   unfold rectangularSpecificEnergy

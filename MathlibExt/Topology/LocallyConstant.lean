@@ -36,6 +36,12 @@ public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Tactic.Group
+public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.Topology.ContinuousMap.Algebra
+public import Mathlib.Topology.Instances.Int
+
+import Mathlib.Topology.Category.Profinite.Nobeling.Induction
+import Mathlib.Topology.ContinuousMap.LocallyConstant
 
 /-!
 # A uniform stabilizer neighborhood of a locally constant compactly supported function
@@ -44,6 +50,22 @@ A locally constant function `Φ` on a topological group is invariant under
 right (hence left) multiplication by elements of some open neighborhood `W`
 of `1`. The proof covers the support by finitely many translates of
 small neighborhoods on which `Φ` is constant.
+
+For every compact Hausdorff space `X`, the continuous functions from `X` to the discrete integers
+form a free abelian group. They factor through the profinite space of connected components, where
+Mathlib's `LocallyConstant.freeOfProfinite` applies.
+
+## References
+
+* The stabilizer result adapts the Lean formalization in `anthropics/fermats-last-theorem`
+  identified in the copyright notice above.
+* E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
+  Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 2.36 (J. de Groot's question,
+  V. I. Kuz'minov's 1969 solution). https://arxiv.org/html/1401.0300v49#p1462
+* G. Nöbeling, *Verallgemeinerung eines Satzes von Herrn E. Specker*, Inventiones Mathematicae
+  6 (1968), no. 1, 41–55, Satz 1. https://doi.org/10.1007/BF01389832
+* Dagur Asgeirsson, *Towards Solid Abelian Groups: A Formal Proof of Nöbeling’s Theorem*,
+  ITP 2024, LIPIcs 309 (2024), 6:1–6:17, §4. https://doi.org/10.4230/LIPIcs.ITP.2024.6
 -/
 
 @[expose] public section
@@ -135,3 +157,38 @@ theorem exists_isOpen_one_mem_forall_mul_eq_of_hasCompactSupport
   simpa [Ψ] using this
 
 end IsLocallyConstant
+
+namespace MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted
+
+/-- Kourovka 2.36 (J. de Groot; V. I. Kuz'minov): for every compact Hausdorff space `X`, the
+additive group `C(X, ℤ)` of continuous integer-valued functions on `X` is a free abelian group. -/
+def continuousIntegerFunctionsFreeAbelian : Prop :=
+  ∀ (X : Type) [TopologicalSpace X] [CompactSpace X] [T2Space X], Module.Free ℤ C(X, ℤ)
+
+/-- **Continuous integer-valued functions on a compact Hausdorff space form a free abelian group.**
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem
+2.36 (V. I. Kuz'minov; question of J. de Groot); resolution: G. Nöbeling, Invent. Math. 6 (1968),
+41-55; V. I. Kuz'minov, 1969, Kourovka Archive, Problem 2.36, https://arxiv.org/abs/1401.0300v49.
+-/
+theorem continuousIntegerFunctionsFreeAbelian_holds :
+    continuousIntegerFunctionsFreeAbelian := by
+  intro X _ _ _
+  let S := (CompHaus.of X).toProfiniteObj
+  let q : C(X, S) := ⟨ConnectedComponents.mk, ConnectedComponents.continuous_coe⟩
+  let pull : LocallyConstant S ℤ →ₗ[ℤ] C(X, ℤ) :=
+    (ContinuousMap.compRightAlgHom ℤ ℤ q).toLinearMap.comp
+      (LocallyConstant.toContinuousMapLinearMap ℤ)
+  apply Module.Free.of_equiv (LinearEquiv.ofBijective pull ?_)
+  constructor
+  · intro f g h
+    ext c
+    obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
+    exact DFunLike.congr_fun h x
+  · intro f
+    refine ⟨⟨_, (IsLocallyConstant.iff_continuous _).2
+      f.continuous.connectedComponentsLift_continuous⟩, ?_⟩
+    ext x
+    exact f.continuous.connectedComponentsLift_apply_coe x
+
+end MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted

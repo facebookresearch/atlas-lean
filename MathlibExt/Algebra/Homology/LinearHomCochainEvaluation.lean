@@ -12,8 +12,6 @@ Author: @toskua, Avocado
 module
 
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import MathlibExt.Algebra.Homology.CochainChainGradedPairingHomology
 public import MathlibExt.Algebra.Homology.LinearHomCochainChainPairing
 import MathlibExt.Algebra.Homology.TensorUnitor
@@ -47,13 +45,6 @@ namespace HomologicalComplex
 
 variable (R : Type u) [CommRing R]
 
-/-- Let R be commutative in universe u, with all module carriers and nonnegative chain terms in u.
-Nonnegative R-module chain complexes carry the total tensor product with scalar single-complex
-unit and differential d(x_p⊗y_q)=dx_p⊗y_q+(-1)^p x_p⊗dy_q. The right unitor and its inverse
-define the diagonal and degree-zero coefficient action used for Hom cochain evaluation. -/
-noncomputable local instance linearHomEvaluationChainMonoidalCategory :
-    MonoidalCategory (ChainComplex (ModuleCat.{u} R) ℕ) :=
-  HomologicalComplex.monoidalCategory (ModuleCat.{u} R) (ComplexShape.down ℕ)
 
 /-- Let R be commutative in universe u, with all module carriers and nonnegative chain terms in u.
 For a chain complex K and coefficient M, this mixed graded pairing takes Hom_R(K,M), K into

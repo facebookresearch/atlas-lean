@@ -18,7 +18,7 @@ Preskill describe this lattice by its counts and boundaries; the coordinates are
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
 
 ## Background
 
