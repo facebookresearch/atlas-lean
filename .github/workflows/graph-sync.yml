@@ -83,9 +83,11 @@ jobs:
       # The verdicts come first: whether the pull request is in step, with the
       # command that fixes it, and whether its wiki changes are only what that
       # command writes. They go to the job summary and the graph-sync artifact.
-      # A Lean pull request, which changes Lean and no graph file but links files, and a
-      # merge group are held only to the check's errors: their missing pages are
-      # the next graph-sync batch's (docs/BLUEPRINT.md, Maintaining articles).
+      # A Lean pull request, which changes Lean and, of the graph files, at most links files and
+      # pages it edits (not adds, moves or deletes), and a merge group are held only to the
+      # check's errors: their missing pages are the next graph-sync batch's (docs/BLUEPRINT.md,
+      # Maintaining articles), and a Lean pull request fixes by hand the linked pages of the
+      # declarations it restates (CONTRIBUTING.md, Say how a pull request touches the graph).
       - name: Check that the graph is in step with the Lean
         continue-on-error: true
         env:
@@ -120,8 +122,10 @@ jobs:
           else
             failed=no
           fi
-          # A Lean pull request changes Lean, and among the graph files at most links files; any other change,
-          # links files alone included, and one git cannot read, is held to the sync, as a graph pull request.
+          # A Lean pull request changes Lean, and among the graph files at most links files and roadmap pages
+          # the base has that it edits (status M: not added, deleted, renamed or made another kind of file), such
+          # as the linked page of a declaration it restates and that page's folder page; any other change, links
+          # files or pages alone included, and one git cannot read, is held to the sync, as a graph pull request.
           # The graph files are blueprint/ and scripts/sync_wiki.py's GRAPH_FILES and GRAPH_FOLDERS.
           graph=yes
           if [[ "${EVENT:-}" == merge_group ]]; then
@@ -129,9 +133,13 @@ jobs:
           elif changed="$(git diff --name-only --no-renames "$BASE" HEAD -- blueprint scripts/taxonomy.json \
                             scripts/wiki-sync.json scripts/card-moves.jsonl scripts/card-moves.d \
                             scripts/mathgraph-map.jsonl)" \
+               && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE" HEAD -- \
+                              'blueprint/roadmap/*.md')" \
                && lean="$(git diff --name-only --no-renames "$BASE" HEAD -- '*.lean')"; then
-            if [[ -n "$lean" ]] \
-               && { [[ -z "$changed" ]] || ! grep -qvE '^blueprint/links/[^/]+[.]jsonl$' <<< "$changed"; }; then
+            # The graph files it changes, but the links files and the pages it edits.
+            other="$(grep -vxE 'blueprint/links/[^/]+[.]jsonl' <<< "$changed" \
+                       | grep -vxF -f <(printf '%s\n' "$edited") || true)"
+            if [[ -n "$lean" && -z "$other" ]]; then
               graph=no
             fi
           fi
@@ -151,9 +159,10 @@ jobs:
               echo "request runs no sync. The log has the check's full report."
             elif [[ "$failed" == no && "$status" -ne 0 && "$graph" == no ]]; then
               echo "This change's Lean leaves links or markers behind. A Lean pull request runs no sync: fix in it"
-              echo "only what these errors name, by relinking or updating rows; a page whose own declaration goes with"
-              echo "no successor is a graph pull request's (CONTRIBUTING.md, Say how a pull request touches the"
-              echo "graph). The next graph-sync batch writes its pages."
+              echo "what these errors name, by relinking or updating rows, and by hand the linked pages of the"
+              echo "declarations it restates, with a page's folder-page item when its title changes; a page whose own"
+              echo "declaration goes with no successor is a graph pull request's (CONTRIBUTING.md, Say how a pull"
+              echo "request touches the graph). The next graph-sync batch writes its pages."
               echo
               { jq -r '.errors // [] | .[]' build/graph-sync.json || true; } | shown 60000
             else
