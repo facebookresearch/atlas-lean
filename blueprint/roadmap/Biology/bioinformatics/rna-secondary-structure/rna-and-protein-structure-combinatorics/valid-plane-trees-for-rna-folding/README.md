@@ -1,7 +1,11 @@
 # Valid plane trees for RNA folding
 
 - [Greedy valid plane tree and connectivity of the local-move graph](greedy-valid-plane-tree-and-connectivity-of-the-local-move-graph.md)
-- [Counting primary sequences that admit a valid plane tree](counting-primary-sequences-that-admit-a-valid-plane-tree.md)
+- [Exact count of valid primary sequences](exact-count-of-valid-primary-sequences.md)
+- [Vanishing proportion of valid primary sequences](vanishing-proportion-of-valid-primary-sequences.md)
+- [Gap between $C_n$ and $C_{n-1}$ valid plane trees](gap-between-c-n-and-c-n-1-valid-plane-trees.md)
+- [Count of words with $C_{n-1}$ valid plane trees](count-of-words-with-c-n-1-valid-plane-trees.md)
+- [For $m=1$, $2n$ words have a unique valid plane tree](for-m-1-2n-words-have-a-unique-valid-plane-tree.md)
 - [Complementary alphabet](complementary-alphabet.md)
 - [Edge set of a plane tree with `n` edges](is-plane-tree.md)
 - [`P`-valid edge set](is-valid.md)
