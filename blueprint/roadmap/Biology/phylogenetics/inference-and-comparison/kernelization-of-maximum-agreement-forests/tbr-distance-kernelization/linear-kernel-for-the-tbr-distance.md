@@ -1,12 +1,24 @@
 # A $9k-8$ kernel for the TBR distance
 
-**Setting.** Let $T, T'$ be unrooted binary phylogenetic trees on a leaf set $X$. A tree bisection and reconnection (TBR) move deletes an edge and reconnects the two resulting subtrees by a new edge between (subdivisions of) any of their edges; $d_{\mathrm{TBR}}(T,T')$ is the minimum number of TBR moves turning $T$ into $T'$. An agreement forest is a partition of $X$ whose blocks induce vertex-disjoint subtrees in both $T$ and $T'$ with matching topologies; a maximum agreement forest (MAF) has the fewest blocks, $d_{\mathrm{MAF}}$, and $d_{\mathrm{TBR}}(T,T') = d_{\mathrm{MAF}}(T,T') - 1$. Computing $d_{\mathrm{TBR}}$ is NP-hard.
+**Setting.** Let $T, T'$ be unrooted binary phylogenetic trees on a leaf set $X$. A tree bisection and reconnection (TBR) move deletes an edge and reconnects the two resulting subtrees by a new edge between (subdivisions of) any of their edges; $d_{\mathrm{TBR}}(T,T')$ is the minimum number of TBR moves turning $T$ into $T'$.
 
 **Theorem.** There is a polynomial-time algorithm that, given unrooted binary phylogenetic trees $T, T'$ on $X$ and an integer $k \ge 2$, either decides correctly whether $d_{\mathrm{TBR}}(T,T') \le k$, or outputs unrooted binary phylogenetic trees $T_1, T_1'$ on a leaf set $X_1$ and an integer $k_1 \le k$ such that
 
 $$d_{\mathrm{TBR}}(T,T') \le k \iff d_{\mathrm{TBR}}(T_1,T_1') \le k_1 \qquad\text{and}\qquad |X_1| \le 9k - 8.$$
 
 That is, the decision problem "$d_{\mathrm{TBR}}(T,T') \le k$?" has a kernel with at most $9k-8$ leaves.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+S. Kelk, S. Linz and R. Meuwese, arXiv:2206.04451v2, Section 2.1, p. 4: “By building on an earlier result by Hein et al. [15, Theorem 8], Allen and Steel [2] showed that computing the TBR distance is an NP-hard problem.”
+
+Section 2.1, p. 4: “Let $T$ and $T'$ be two phylogenetic trees on $X$. Furthermore, let $F = \{B_0, B_1, B_2, \dots, B_k\}$ be a partition of $X$, where each block $B_i$ with $i \in \{0, 1, 2, \dots, k\}$ is referred to as a *component* of $F$. We say that $F$ is an *agreement forest* for $T$ and $T'$ if the following conditions hold. (1) For each $i \in \{0, 1, 2, \dots, k\}$, we have $T|B_i = T'|B_i$. (2) For each pair $i, j \in \{0, 1, 2, \dots, k\}$ with $i \ne j$, we have that $T[B_i]$ and $T[B_j]$ are vertex-disjoint in $T$, and $T'[B_i]$ and $T'[B_j]$ are vertex-disjoint in $T'$.”
+
+Section 2.1, p. 5: “Moreover, an agreement forest with the minimum number of components (over all agreement forests for $T$ and $T'$) is called a maximum agreement forest (MAF) for $T$ and $T'$. The number of components of a maximum agreement forest for $T$ and $T'$ is denoted by $d_{\text{MAF}}(T, T')$.”
+
+Theorem 1, Section 2.1, p. 5: “[2, Theorem 2.13] Let $T$ and $T'$ be two phylogenetic trees on $X$. Then $d_{\text{TBR}}(T, T') = d_{\text{MAF}}(T, T') - 1$.”
 
 ## Expansion
 
