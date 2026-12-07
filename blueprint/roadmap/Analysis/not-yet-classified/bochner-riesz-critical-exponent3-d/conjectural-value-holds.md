@@ -2,11 +2,11 @@
 
 The conjectured value `C77 = 3` (`conjecturalValue`).
 
-This is open. Optimization Problems record 77a gives `C₇₇ = 3` as the conjectured value and
-`3 ≤ C₇₇ ≤ 13/4` as the best established range, the upper bound being Wu's. OpenAI's
-manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in the
-openai/math repository, not peer reviewed) claims the Bochner--Riesz conjecture in every
-dimension `n ≥ 2` (Theorem 10.1).
+Optimization Problems record 77a (at commit `2c1968cd`, 26 September 2026) writes: "The conjectural
+value is `C₇₇ = 3`, and the best established range is `3 ≤ C₇₇ ≤ 13/4`", the upper bound being Wu's.
+OpenAI's manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in
+the openai/math repository, unrefereed) claims the Bochner--Riesz conjecture in every dimension
+`n ≥ 2` (Theorem 10.1).
 
 ## Sources
 

@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.FreeSolubleSubgroupSeparableKourovka2Problem19W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.19 (M. I.
-Kargapolov). UnsolvedMath record UM-00700095 (`KOU-2.19`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700095 (`KOU-2.19`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free soluble groups are `F_r / F_r^{(l)}` of finite rank `r` and derived length `l`. A subgroup `H`
 is finitely separable when it is the intersection of the subgroups of finite index containing it

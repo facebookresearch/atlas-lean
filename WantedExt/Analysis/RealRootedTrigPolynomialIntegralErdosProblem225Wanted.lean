@@ -24,7 +24,7 @@ namespace MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #225, https://www.erdosproblems.com/225 (status
-PROVED). UnsolvedMath record UM-30006777 (`EP-225`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006777 (`EP-225`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Roots are zeros of `f` as an entire function of complex `θ`. The statement adds that `f` has a root:
 a polynomial without roots is `c e^{imθ}`, for which `∫ |f| = 2π > 4`. Writing `∑ c_k z^k = z^m
