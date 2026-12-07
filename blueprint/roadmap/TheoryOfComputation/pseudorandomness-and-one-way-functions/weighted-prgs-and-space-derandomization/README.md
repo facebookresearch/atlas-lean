@@ -1,6 +1,8 @@
 # Weighted PRGs and Derandomization of Small Space
 
-- [Ahmadinejad–Kelner–Murtagh–Peebles–Sidford–Vadhan: Eulerian random-walk probabilities in deterministic space Õ(log N)](eulerian-random-walk-probabilities-in-near-logspace.md)
+- [Eulerian walk probabilities in near-logspace](eulerian-walk-probabilities-in-near-logspace.md)
+- [Eulerian Laplacian inversion in near-logspace](eulerian-laplacian-inversion-in-near-logspace.md)
+- [General walk probabilities at negligible error](general-walk-probabilities-at-negligible-error.md)
 - [Regular and permutation ROBPs with one accept vertex, and hitting set generators](regular-permutation-robps-and-hitting-set-generators.md)
 - [Weighted pseudorandom generators (pseudorandom pseudodistributions)](weighted-pseudorandom-generators.md)
 - [Bogdanov–Hoza–Prakriya–Pyne: hitting sets with seed Õ(log n · log(1/ε)) for unbounded-width regular ROBPs](hitting-sets-for-unbounded-width-regular-robps.md)
