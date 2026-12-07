@@ -2,6 +2,9 @@
 
 - [Correlation-robust and circular correlation-robust hash families](correlation-robust-hash.md)
 - [Collision-resistant hashing from the discrete logarithm](discrete-log-collision-resistant-hash.md)
+- [Normalize Key](normalize-key.md)
+- [Tag](tag.md)
+- [Counter4](counter4.md)
 - [HMAC](hmac.md)
 - [Extraction from multi-opening Merkle commitments](merkle-tree-multi-opening-extraction.md)
 - [Sponge construction](sponge-construction.md)
