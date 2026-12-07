@@ -98,11 +98,13 @@ noncomputable def restrictedMaximinShare [Fintype γ] [DecidableEq γ] [Decidabl
 /-- **α-groupwise maximin share fairness.** Let the agents form a type $N$ and the goods a finite
 type $M$, let each agent $i$ value each set $B$ of goods additively, as
 $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, let $X$ be an allocation, which gives
-agent $k$ the bundle $X_k$, and let $\alpha$ be a real number. The allocation $X$ is $\alpha$-GMMS
-($\alpha$-groupwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for every finite set
-$S$ of agents and every $i \in S$, where $\mu_i^S(X)$, the maximin share of $i$ restricted to $S$,
-is the maximum over the partitions $(P_k)_{k \in S}$ of $\bigcup_{k \in S} X_k$ into
-$\lvert S\rvert$ bundles indexed by $S$, some of which may be empty, of $\min_{k \in S} v_i(P_k)$.
+each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
+$X_k = \{g \in M : X(g) = k\}$, and let $\alpha$ be a real number. The allocation $X$ is
+$\alpha$-GMMS ($\alpha$-groupwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for every
+finite set $S$ of agents and every $i \in S$, where $\mu_i^S(X)$, the maximin share of $i$
+restricted to $S$, is the maximum over the partitions $(P_k)_{k \in S}$ of $\bigcup_{k \in S} X_k$
+into $\lvert S\rvert$ bundles indexed by $S$, some of which may be empty, of
+$\min_{k \in S} v_i(P_k)$.
 
 Source: introduced here, for the $\alpha$-groupwise maximin share allocations of S. Barman,
 A. Biswas, S. K. Krishnamurthy and Y. Narahari, *Groupwise maximin fair allocation of indivisible
@@ -119,11 +121,12 @@ def IsAlphaGMMS [Fintype γ] [DecidableEq γ] [DecidableEq ι]
 /-- **α-pairwise maximin share fairness.** Let the agents form a type $N$ and the goods a finite
 type $M$, let each agent $i$ value each set $B$ of goods additively, as
 $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, let $X$ be an allocation, which gives
-agent $k$ the bundle $X_k$, and let $\alpha$ be a real number. The allocation $X$ is $\alpha$-PMMS
-($\alpha$-pairwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^{\{i, j\}}(X)$ for any two
-distinct agents $i \ne j$, where $\mu_i^{\{i, j\}}(X)$, the maximin share of $i$ restricted to
-$\{i, j\}$, is the maximum over the partitions $(P_i, P_j)$ of $X_i \cup X_j$ into two bundles,
-which may be empty, of $\min(v_i(P_i), v_i(P_j))$.
+each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
+$X_k = \{g \in M : X(g) = k\}$, and let $\alpha$ be a real number. The allocation $X$ is
+$\alpha$-PMMS ($\alpha$-pairwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^{\{i, j\}}(X)$
+for any two distinct agents $i \ne j$, where $\mu_i^{\{i, j\}}(X)$, the maximin share of $i$
+restricted to $\{i, j\}$, is the maximum over the partitions $(P_i, P_j)$ of $X_i \cup X_j$ into
+two bundles, which may be empty, of $\min(v_i(P_i), v_i(P_j))$.
 
 Source: introduced here, for the $\alpha$-pairwise maximin share allocations of G. Amanatidis,
 E. Markakis and A. Ntokos, *Multiple birds with one stone: beating 1/2 for EFX and GMMS via envy
@@ -242,7 +245,8 @@ private theorem restrictedMaximinShare_congr {S T : Finset ι} (h : S = T) {i : 
 /-- **The two-element groups give α-PMMS.** Let the agents form a type $N$ and the goods a
 finite type $M$, let each agent $i$ value each set $B$ of goods additively, as
 $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, let $X$ be an allocation, which gives
-agent $k$ the bundle $X_k$, and let $\alpha$ be a real number. Then
+each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
+$X_k = \{g \in M : X(g) = k\}$, and let $\alpha$ be a real number. Then
 $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for every two-element set $S$ of agents and every $i \in S$ if
 and only if $X$ is $\alpha$-PMMS: $v_i(X_i) \ge \alpha\, \mu_i^{\{i, j\}}(X)$ for any two distinct
 agents $i \ne j$. Here $\mu_i^S(X)$, the maximin share of $i$ restricted to $S$, is the maximum
@@ -272,7 +276,8 @@ theorem forall_card_eq_two_iff_isAlphaPMMS (α : ℝ) :
 /-- **The group of all agents recovers α-MMS.** Let the agents form a finite nonempty type $N$
 and the goods a finite type $M$, let each agent $i$ value each set $B$ of goods additively, as
 $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, let $X$ be an allocation, which gives
-agent $k$ the bundle $X_k$, and let $\alpha$ be a real number. For every agent $i$, the maximin
+each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
+$X_k = \{g \in M : X(g) = k\}$, and let $\alpha$ be a real number. For every agent $i$, the maximin
 share of $i$ restricted to $N$ is the maximin share of $i$:
 $\mu_i^N(X) = \mu_i = \max_{(P_k)_{k \in N}} \min_{k \in N} v_i(P_k)$, the maximum over the
 partitions $(P_k)_{k \in N}$ of $M$ into $\lvert N\rvert$ bundles indexed by $N$, some of which
