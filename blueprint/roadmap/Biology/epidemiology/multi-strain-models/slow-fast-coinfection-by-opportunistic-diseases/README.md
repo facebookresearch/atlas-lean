@@ -14,3 +14,4 @@ Coinfection models in which a long-term primary disease (an SIS process with dem
 - [Aggregate](aggregate.md)
 - [Lift State](lift-state.md)
 - [Is Asymptotically Stable](is-asymptotically-stable.md)
+- [Approximate aggregation](approximate-aggregation.md)

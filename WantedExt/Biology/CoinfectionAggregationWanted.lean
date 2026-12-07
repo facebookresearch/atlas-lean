@@ -20,7 +20,9 @@ open Filter
 open scoped Topology
 
 /-- Parameters of the primary–opportunistic coinfection model; competition indices
-`0`, `1`, `2` denote `S`, `U`, `V`, respectively. -/
+`0`, `1`, `2` denote `S`, `U`, `V`, respectively. The fields are the real numbers $r$, $m$,
+$a_U$, $a_V$, $\beta_U$, $\beta_V$, $\gamma$, $\mu_U$, $\mu_V$, $\lambda$ (`transmission`) and
+$\delta$, and the $3 \times 3$ real matrix $c$. -/
 structure Parameters where
   r : ℝ
   m : ℝ
@@ -35,11 +37,18 @@ structure Parameters where
   δ : ℝ
   c : Matrix (Fin 3) (Fin 3) ℝ
 
-/-- The limiting fraction of primary-infected hosts that are coinfected. -/
+/-- The limiting fraction of primary-infected hosts that are coinfected:
+$\nu^* = 0$ if $\lambda \le \delta$, and $\nu^* = 1 - \delta/\lambda$ otherwise, where $\lambda$ is
+`transmission`. -/
 noncomputable def fastFraction (p : Parameters) : ℝ :=
   if p.transmission ≤ p.δ then 0 else 1 - p.δ / p.transmission
 
-/-- The demographic and primary-infection terms in compartment order `(S, U, V)`. -/
+/-- The demographic and primary-infection terms in compartment order `(S, U, V)`. At
+$x = (S, U, V)$ its components are
+$rS + a_U r U + a_V r V - mS - (c_{SS} S + c_{SU} U + c_{SV} V) S - \beta_U S U - \beta_V S V +
+\gamma U$, $-mU - (c_{US} S + c_{UU} U + c_{UV} V) U + \beta_U S U + \beta_V S V - \gamma U -
+\mu_U U$ and $-mV - (c_{VS} S + c_{VU} U + c_{VV} V) V - \mu_V V$, where
+$c_{XY}$ is the entry of $c$ at the indices of $X$ and $Y$ (`0`, `1`, `2` for `S`, `U`, `V`). -/
 def slowField (p : Parameters) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   let S := x 0
   let U := x 1
@@ -51,13 +60,18 @@ def slowField (p : Parameters) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
       p.βU * S * U + p.βV * S * V - p.γ * U - p.μU * U,
     -p.m * V - (p.c 2 0 * S + p.c 2 1 * U + p.c 2 2 * V) * V - p.μV * V]
 
-/-- The full vector field on fast time `τ`; its biological domain has `U + V > 0`. -/
+/-- The full vector field on fast time `τ`; its biological domain has `U + V > 0`. At
+$x = (S, U, V)$, with $g$ = `slowField` at $x$ and $f = \lambda U V/(U + V) - \delta V$, where
+$\lambda$ is `transmission` and the quotient is $0$ when $U + V = 0$, its components are
+$\varepsilon g_S$, $-f + \varepsilon g_U$ and $f + \varepsilon g_V$. -/
 noncomputable def fullField (p : Parameters) (ε : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   let g := slowField p x
   let f := p.transmission * x 1 * x 2 / (x 1 + x 2) - p.δ * x 2
   ![ε * g 0, -f + ε * g 1, f + ε * g 2]
 
-/-- The seven coefficients of the demographic primary-disease SIS reduction. -/
+/-- The seven coefficients of the demographic primary-disease SIS reduction: the real numbers
+$\bar a$ (`a`), $\bar c_{SI}$ (`cSI`), $\bar c_{IS}$ (`cIS`), $\bar c_{II}$ (`cII`),
+$\bar\beta$ (`β`), $\bar\gamma$ (`γ`) and $\bar\mu$ (`μ`). -/
 structure AveragedCoefficients where
   a : ℝ
   cSI : ℝ
@@ -67,7 +81,13 @@ structure AveragedCoefficients where
   γ : ℝ
   μ : ℝ
 
-/-- Averaging over primary-only and coinfected hosts at the fast equilibrium. -/
+/-- Averaging over primary-only and coinfected hosts at the fast equilibrium. With
+$\nu = \nu^*$ = `fastFraction`, the coefficients are $\bar a = (1 - \nu) a_U + \nu a_V$,
+$\bar c_{SI} = (1 - \nu) c_{SU} + \nu c_{SV}$, $\bar c_{IS} = (1 - \nu) c_{US} + \nu c_{VS}$,
+$\bar c_{II} = (1 - \nu)^2 c_{UU} + (1 - \nu) \nu (c_{UV} + c_{VU}) + \nu^2 c_{VV}$,
+$\bar\beta = (1 - \nu) \beta_U + \nu \beta_V$, $\bar\gamma = (1 - \nu) \gamma$ and
+$\bar\mu = (1 - \nu) \mu_U + \nu \mu_V$, where $c_{XY}$ is the entry of $c$ at the indices of $X$
+and $Y$ (`0`, `1`, `2` for `S`, `U`, `V`). -/
 noncomputable def averagedCoefficients (p : Parameters) : AveragedCoefficients :=
   let ν := fastFraction p
   { a := (1 - ν) * p.aU + ν * p.aV
@@ -79,7 +99,12 @@ noncomputable def averagedCoefficients (p : Parameters) : AveragedCoefficients :
     γ := (1 - ν) * p.γ
     μ := (1 - ν) * p.μU + ν * p.μV }
 
-/-- The aggregated demographic SIS equations for `(S, I)` on slow time `t = ετ`. -/
+/-- The aggregated demographic SIS equations for `(S, I)` on slow time `t = ετ`. With the
+coefficients $\bar a$, $\bar c_{SI}$, $\bar c_{IS}$, $\bar c_{II}$, $\bar\beta$, $\bar\gamma$
+and $\bar\mu$ of `averagedCoefficients`, its components at $x = (S, I)$ are
+$rS + \bar a r I - mS - (c_{SS} S + \bar c_{SI} I) S - \bar\beta S I + \bar\gamma I$ and
+$-mI - (\bar c_{IS} S + \bar c_{II} I) I + \bar\beta S I - \bar\gamma I - \bar\mu I$, where
+$c_{SS}$ is the entry of $c$ at the index `0` of `S`. -/
 noncomputable def reducedField (p : Parameters) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   let q := averagedCoefficients p
   let S := x 0
@@ -92,7 +117,8 @@ noncomputable def reducedField (p : Parameters) (x : Fin 2 → ℝ) : Fin 2 → 
 /-- The total primary-infected population is `I = U + V`. -/
 def aggregate (x : Fin 3 → ℝ) : Fin 2 → ℝ := ![x 0, x 1 + x 2]
 
-/-- Lifting `(S, I)` to the attracting fast equilibrium. -/
+/-- Lifting `(S, I)` to the attracting fast equilibrium: the map
+$(S, I) \mapsto (S, (1 - \nu^*) I, \nu^* I)$, where $\nu^*$ is `fastFraction`. -/
 noncomputable def liftState (p : Parameters) (x : Fin 2 → ℝ) : Fin 3 → ℝ :=
   ![x 0, (1 - fastFraction p) * x 1, fastFraction p * x 1]
 
