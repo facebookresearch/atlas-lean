@@ -14,13 +14,11 @@ A deterministic automaton is called an *S-automaton*; a complete deterministic a
 
 The word problem of automaton semigroups is decidable, as recalled in the introduction of Gillibert's paper.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
