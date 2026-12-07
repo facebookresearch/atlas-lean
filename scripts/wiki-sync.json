@@ -37586,6 +37586,7 @@
 "Cslib.IMP.HeapGraph.pointsTo_observable_iff": "32ac853f05c0c08e",
 "Cslib.IMP.HeapGraph.reachableAddr_iff_reflTransGen": "435b64beb864a27b",
 "Cslib.IMP.HeapGraph.reachableAddr_observable_iff": "ab0505c5526a9686",
+"Cslib.IMP.HeapGraph.reachableAllocatedCells": "0f0942bd2a64a83a",
 "Cslib.IMP.HeapGraph.reachableCells": "64540fa42dc565eb",
 "Cslib.IMP.HeapGraph.reachable_iff": "be3975526a4c6f04",
 "Cslib.IMP.Iterates": "c22a91d66a504c41",
