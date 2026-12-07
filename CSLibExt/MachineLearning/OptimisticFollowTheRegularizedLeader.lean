@@ -11,7 +11,6 @@ module
 public import Mathlib.Analysis.Convex.Strong
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Order.Filter.Extr
-public import Mathlib.Topology.Semicontinuity.Basic
 import MathlibExt.Analysis.Convex.StrongConvexMinimizer
 
 /-!
@@ -20,10 +19,14 @@ import MathlibExt.Analysis.Convex.StrongConvexMinimizer
 Optimistic follow-the-regularized-leader with the previous loss as its prediction plays, in round
 `t + 1`, a minimizer over a set `K` of `η ⟨L_t + ℓ_t, y⟩ + R(y)`, where `L_t` is the sum of the
 linear losses of rounds `1, …, t`, `ℓ_t` the loss of round `t` (`ℓ_0` is the first prediction)
-and `R` a regularizer (`IsOptimisticFTRLRun`). When `R` is `1`-strongly convex on `K` for a norm,
-its regret against every comparator `u ∈ K` over rounds `1, …, T` is at most
+and `R` a regularizer (`IsOptimisticFTRLRun`). Suppose that `η > 0`, that `R` is `1`-strongly
+convex on `K` for a norm, and that every continuous linear perturbation `c + R` attains its
+minimum on `K`, which is what makes the algorithm defined against every loss sequence. Then its
+regret against every comparator `u ∈ K` over rounds `1, …, T` is at most
 `(R(u) - R(x₀)) / η + η ∑ ‖ℓ_t - ℓ_{t-1}‖²_* - (1 / (4η)) ∑ ‖x_t - x_{t-1}‖²`
-(`regret_le`), the dual norm `‖·‖_*` being the operator norm of a linear loss.
+(`regret_le`), the dual norm `‖·‖_*` being the operator norm of a linear loss. Item 1 of
+`Cslib.GameTheory.OptimisticHedgeRVU.rvu_optimisticFTRL_optimisticHedge` is the documented
+statement of this bound.
 
 ## Implementation notes
 
@@ -34,8 +37,8 @@ its regret against every comparator `u ∈ K` over rounds `1, …, T` is at most
   of `⟨ℓ_t - ℓ_{t-1}, x_t - g_t⟩` and minus `(1 / (2η)) ∑ (‖x_t - g_t‖² + ‖x_t - g_{t-1}‖²)`.
   Comparing the objectives of `x_t` and `g_t` bounds each inner product by `η ‖ℓ_t - ℓ_{t-1}‖²_*`,
   and `‖x_t - x_{t-1}‖² ≤ 2 ‖x_t - g_{t-1}‖² + 2 ‖x_{t-1} - g_{t-1}‖²` turns the negative terms into
-  movement terms. The comparison iterates exist because `K` is compact and `R` is lower
-  semicontinuous on `K`.
+  movement terms. The comparison iterates exist because every continuous linear perturbation of
+  `R` attains its minimum on `K`.
 
 ## References
 
@@ -57,7 +60,12 @@ run of optimistic follow the regularized leader with the previous loss as its pr
 `x 0 ∈ K` minimizes `R` over `K` and, for every `t`, the play `x (t + 1)` of round `t + 1` lies in
 `K` and minimizes `y ↦ η (∑_{s=1}^{t} ℓ s y + ℓ t y) + R y` over `K`: the losses `ℓ 1, …, ℓ t` of
 the rounds played so far, plus the loss `ℓ t` of the last round as the prediction of the next
-(`ℓ 0` is the prediction for round `1`). -/
+(`ℓ 0` is the prediction for round `1`).
+
+Source: introduced here, for the optimistic follow the regularized leader with recency bias of
+V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized Learning in
+Games*, NeurIPS 2015, arXiv:1507.00407v5, §3.1.2, which is stated there on the simplex for
+utilities, from `w⁰ = argmin R`. -/
 def IsOptimisticFTRLRun (K : Set E) (R : E → ℝ) (η : ℝ) (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E) :
     Prop :=
   (x 0 ∈ K ∧ IsMinOn R K (x 0)) ∧
@@ -90,8 +98,9 @@ private theorem cum_succ_apply (ℓ : ℕ → E →L[ℝ] ℝ) (t : ℕ) (y : E)
   simp [cum_apply, sum_range_succ]
 
 -- Regret of optimistic follow the regularized leader.
-theorem regret_le (hK : IsCompact K) (hR : StrongConvexOn K 1 R)
-    (hRlsc : LowerSemicontinuousOn R K) {η : ℝ} (hη : 0 < η) {ℓ : ℕ → E →L[ℝ] ℝ} {x : ℕ → E}
+theorem regret_le (hR : StrongConvexOn K 1 R)
+    (hmin : ∀ c : E →L[ℝ] ℝ, ∃ y ∈ K, IsMinOn (fun z => c z + R z) K y) {η : ℝ}
+    (hη : 0 < η) {ℓ : ℕ → E →L[ℝ] ℝ} {x : ℕ → E}
     (hx : IsOptimisticFTRLRun K R η ℓ x) {u : E} (hu : u ∈ K) (T : ℕ) :
     ∑ t ∈ range T, ℓ (t + 1) (x (t + 1) - u) ≤
       (R u - R (x 0)) / η + η * ∑ t ∈ range T, ‖ℓ (t + 1) - ℓ t‖ ^ 2 -
@@ -110,10 +119,9 @@ theorem regret_le (hK : IsCompact K) (hR : StrongConvexOn K 1 R)
     have h := (hxs t).2
     simpa [hX, cum_apply] using h
   -- the comparison iterates
-  have hex : ∀ t, ∃ g ∈ K, IsMinOn (G (t + 1)) K g := fun t =>
-    LowerSemicontinuousOn.exists_isMinOn ⟨x 0, hx0K⟩ hK
-      (((by fun_prop : Continuous fun y => η * cum ℓ (t + 1) y).continuousOn
-        |>.lowerSemicontinuousOn).add hRlsc)
+  have hex : ∀ t, ∃ g ∈ K, IsMinOn (G (t + 1)) K g := fun t => by
+    obtain ⟨g, hgK, hg⟩ := hmin (η • cum ℓ (t + 1))
+    exact ⟨g, hgK, by simpa [hG, smul_eq_mul] using hg⟩
   choose gs hgsK hgsmin using hex
   set g : ℕ → E := fun t => if t = 0 then x 0 else gs (t - 1) with hg
   have hg0 : g 0 = x 0 := by simp [hg]

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MixedNashExistence
+import MathlibExt.Probability.FiniteProductDistance
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -41,114 +42,38 @@ namespace MathlibExt.GameTheory.LossVariation
 
 open Finset Convexity
 open MathlibExt.GameTheory.MixedNashExistence (expectedPayoff)
+open MathlibExt.Probability.FiniteStatisticalDistance
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*} [∀ i, Fintype (A i)]
 
 -- The expectation of `f` under the product of the weight vectors `w j`.
-private def expect (f : (∀ j, A j) → ℝ) (w : ∀ j, A j → ℝ) : ℝ :=
-  ∑ s : (∀ j, A j), (∏ j, w j (s j)) * f s
-
-private theorem sum_prod (g : ∀ j, A j → ℝ) :
-    ∑ s : (∀ j, A j), ∏ j, g j (s j) = ∏ j, ∑ b, g j b :=
-  (Fintype.prod_sum g).symm
-
-omit [∀ i, Fintype (A i)] in
-private theorem prod_update (h : ∀ j, A j → ℝ) (j : ι) (τ : A j → ℝ) (s : ∀ j, A j) :
-    ∏ k, Function.update h j τ k (s k) = τ (s j) * ∏ k ∈ univ.erase j, h k (s k) := by
-  rw [← Finset.mul_prod_erase univ _ (mem_univ j), Function.update_self]
-  congr 1
-  exact prod_congr rfl fun k hk => by rw [Function.update_of_ne (ne_of_mem_erase hk)]
-
--- Changing one factor changes the expectation by the expectation against the change.
-private theorem expect_update_sub (f : (∀ j, A j) → ℝ) (h : ∀ j, A j → ℝ) (j : ι)
-    (τ : A j → ℝ) :
-    expect f (Function.update h j τ) - expect f h = expect f (Function.update h j (τ - h j)) := by
-  unfold expect
-  rw [← sum_sub_distrib]
-  refine sum_congr rfl fun s _ => ?_
-  rw [← sub_mul, prod_update, prod_update, ← Finset.mul_prod_erase univ (fun k => h k (s k))
-    (mem_univ j), Pi.sub_apply]
-  ring
-
--- Against a change of total mass zero, a `[0, 1]`-valued function has expectation at most half
--- the `ℓ₁` norm of the change.
-private theorem abs_expect_update_le (f : (∀ j, A j) → ℝ) (hf : ∀ s, 0 ≤ f s ∧ f s ≤ 1)
-    (h : ∀ j, A j → ℝ) (hh0 : ∀ k b, 0 ≤ h k b) (hh1 : ∀ k, ∑ b, h k b = 1) (j : ι)
-    (d : A j → ℝ) (hd : ∑ b, d b = 0) :
-    |expect f (Function.update h j d)| ≤ 1 / 2 * ∑ b, |d b| := by
-  set g := Function.update h j d
-  have hsplit : ∀ F : ∀ k, A k → ℝ, (∀ k, k ≠ j → ∑ b, F k b = 1) →
-      ∏ k, ∑ b, F k b = ∑ b, F j b := fun F hF => by
-    rw [← Finset.mul_prod_erase univ _ (mem_univ j),
-      prod_eq_one fun k hk => hF k (ne_of_mem_erase hk), mul_one]
-  have hsum : ∑ s : (∀ j, A j), ∏ k, g k (s k) = 0 := by
-    rw [sum_prod, hsplit g fun k hk => by simp only [g, Function.update_of_ne hk, hh1]]
-    simp only [g, Function.update_self, hd]
-  have habs : ∑ s : (∀ j, A j), ∏ k, |g k (s k)| = ∑ b, |d b| := by
-    rw [sum_prod (fun k b => |g k b|), hsplit (fun k b => |g k b|) fun k hk => by
-      simp only [g, Function.update_of_ne hk]
-      rw [← hh1 k]
-      exact sum_congr rfl fun b _ => abs_of_nonneg (hh0 k b)]
-    simp only [g, Function.update_self]
-  have he : expect f g = ∑ s : (∀ j, A j), (∏ k, g k (s k)) * (f s - 1 / 2) := by
-    unfold expect
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, hsum, zero_mul, sub_zero]
-  rw [he]
-  calc |∑ s : (∀ j, A j), (∏ k, g k (s k)) * (f s - 1 / 2)|
-      ≤ ∑ s : (∀ j, A j), |(∏ k, g k (s k)) * (f s - 1 / 2)| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ s : (∀ j, A j), (∏ k, |g k (s k)|) * (1 / 2) := sum_le_sum fun s _ => by
-        rw [abs_mul, abs_prod]
-        refine mul_le_mul_of_nonneg_left ?_ (prod_nonneg fun _ _ => abs_nonneg _)
-        rw [abs_le]
-        constructor <;> linarith [hf s]
-    _ = 1 / 2 * ∑ b, |d b| := by rw [← sum_mul, habs, mul_comm]
-
--- Changing all factors, one at a time.
+-- The expected value of a `[0, 1]`-valued function under two product laws.
 private theorem abs_expect_sub_le (f : (∀ j, A j) → ℝ) (hf : ∀ s, 0 ≤ f s ∧ f s ≤ 1)
     (w v : ∀ j, A j → ℝ) (hw0 : ∀ k b, 0 ≤ w k b) (hw1 : ∀ k, ∑ b, w k b = 1)
     (hv0 : ∀ k b, 0 ≤ v k b) (hv1 : ∀ k, ∑ b, v k b = 1) :
-    |expect f v - expect f w| ≤ 1 / 2 * ∑ k, ∑ b, |v k b - w k b| := by
-  have key : ∀ S : Finset ι, |expect f (fun k => if k ∈ S then v k else w k) - expect f w| ≤
-      1 / 2 * ∑ k ∈ S, ∑ b, |v k b - w k b| := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty => simp
-    | insert j S hj ih =>
-      set h : ∀ k, A k → ℝ := fun k => if k ∈ S then v k else w k with hh
-      have hupd : (fun k => if k ∈ insert j S then v k else w k) = Function.update h j (v j) := by
-        funext k
-        by_cases hk : k = j
-        · subst hk
-          simp
-        · rw [Function.update_of_ne hk]
-          simp [hh, hk]
-      have hhj : h j = w j := by simp [hh, hj]
-      have hstep := expect_update_sub f h j (v j)
-      rw [hhj] at hstep
-      have hb := abs_expect_update_le f hf h (fun k b => by
-          simp only [hh]; split_ifs
-          · exact hv0 k b
-          · exact hw0 k b)
-        (fun k => by simp only [hh]; split_ifs
-                     · exact hv1 k
-                     · exact hw1 k) j (v j - w j)
-        (by simp only [Pi.sub_apply, sum_sub_distrib, hv1, hw1, sub_self])
-      rw [hupd, sum_insert hj, mul_add]
-      calc |expect f (Function.update h j (v j)) - expect f w|
-          = |(expect f (Function.update h j (v j)) - expect f h) + (expect f h - expect f w)| := by
-            ring_nf
-        _ ≤ |expect f (Function.update h j (v j)) - expect f h| + |expect f h - expect f w| :=
-            abs_add_le _ _
-        _ ≤ 1 / 2 * ∑ b, |v j b - w j b| + 1 / 2 * ∑ k ∈ S, ∑ b, |v k b - w k b| := by
-            rw [hstep]
-            exact add_le_add (by simpa only [Pi.sub_apply] using hb) ih
-  simpa using key univ
+    |∑ s, productMass v s * f s - ∑ s, productMass w s * f s| ≤
+      1 / 2 * ∑ k, ∑ b, |v k b - w k b| := by
+  have key := abs_score_difference_le (productMass v) (productMass w) (fun s => f s - 1 / 2)
+    (B := 1 / 2) (fun s => by rw [abs_le]; constructor <;> linarith [hf s])
+  have hsum : ∑ s, productMass v s * (f s - 1 / 2) - ∑ s, productMass w s * (f s - 1 / 2) =
+      ∑ s, productMass v s * f s - ∑ s, productMass w s * f s := by
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, sum_productMass_eq_one hv1,
+      sum_productMass_eq_one hw1]
+    ring
+  rw [hsum] at key
+  have htv := tvDist_productMass_le_sum v w hv0 hv1 hw0 hw1
+  have hj : ∑ k, tvDist (v k) (w k) = 1 / 2 * ∑ k, ∑ b, |v k b - w k b| := by
+    simp only [tvDist_eq_sum_abs_sub_div_two, mul_sum]
+    exact sum_congr rfl fun k _ => by rw [← mul_sum]; ring
+  linarith
 
--- The loss vectors through `expect`.
+-- The loss vectors as expectations under product laws.
 private theorem expectedPayoff_update_eq (u : ι → (∀ j, A j) → ℝ)
     (x : ∀ j, StdSimplex ℝ (A j)) (i : ι) (a : A i) :
     expectedPayoff u (Function.update x i (StdSimplex.single a)) i =
-      expect (u i) fun k => ⇑(Function.update x i (StdSimplex.single a) k).weights := rfl
+      ∑ s, productMass (fun k => ⇑(Function.update x i (StdSimplex.single a) k).weights) s *
+        u i s := rfl
 
 private theorem lossVector_sub_le_half (u : ι → (∀ j, A j) → ℝ) (i : ι)
     (hu : ∀ s, 0 ≤ u i s ∧ u i s ≤ 1) (x y : ∀ j, StdSimplex ℝ (A j)) (a : A i) :
@@ -178,8 +103,11 @@ strategies. Then:
 
 Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
 Learning in Games*, NeurIPS 2015, arXiv:1507.00407v5, proof of Theorem 4 (the bound by the sum of
-the total variations of the marginals, and Jensen's inequality); the factor `1/2` is derived
-here. -/
+the total variations of the marginals, and Jensen's inequality).
+
+Source's version: Syrgkanis et al. state it with every player's utilities in `[0, 1]`, action sets
+of a common size and consecutive plays of the dynamics; the factor `1/2`, and the statement for
+any two profiles and any sequence of profiles, are derived here. -/
 theorem lossVector_sub_le (u : ι → (∀ j, A j) → ℝ) (i : ι) (hu : ∀ s, 0 ≤ u i s ∧ u i s ≤ 1) :
     (∀ (x y : ∀ j, StdSimplex ℝ (A j)) (a : A i),
       |expectedPayoff u (Function.update x i (StdSimplex.single a)) i -

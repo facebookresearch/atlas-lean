@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.OptimisticFollowTheRegularizedLeader
+public import MathlibExt.Analysis.Convex.MirrorDescentEntropy
 public import MathlibExt.GameTheory.OptimisticHedgeFixedPoint
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fin.VecNotation
@@ -23,12 +24,14 @@ import Mathlib.Tactic.FinCases
 An online algorithm on the probability simplex has the RVU property ("regret bounded by variation
 in utilities") with parameters `α > 0` and `0 < β ≤ γ` when its regret over `T` rounds is at most
 `α + β ∑ ‖ℓ_t - ℓ_{t-1}‖²_∞ - γ ∑ ‖x_t - x_{t-1}‖₁²` against every loss sequence
-(`HasRVUProperty`). Optimistic follow the regularized leader with a `1`-strongly convex regularizer
-satisfies this bound with `α = (R(u) - R(x₀)) / η`, `β = η` and `γ = 1 / (4η)` for any norm and
-its dual norm, and optimistic Hedge, its entropy case on the simplex, with `α = log n / η`; the
-condition `β ≤ γ` is `η ≤ 1/2`. A fixed step size does not give vanishing regret: against
-alternating losses on two actions, optimistic Hedge's regret grows linearly
-(`rvu_optimisticFTRL_optimisticHedge`).
+(`HasRVUProperty`). Optimistic follow the regularized leader with step size `η > 0` and a
+regularizer `R` that is `1`-strongly convex for a norm, and such that every continuous linear
+perturbation of `R` attains its minimum on the set played (which is what makes the algorithm
+defined against every loss sequence), satisfies this bound with `α = (R(u) - R(x₀)) / η`, `β = η`
+and `γ = 1 / (4η)` for the norm and its dual norm. Optimistic Hedge is its entropy case on the
+simplex, with `α = log n / η`; the condition `β ≤ γ` is `η ≤ 1/2`. A fixed step size does not
+give vanishing regret: against alternating losses on two actions, optimistic Hedge's regret grows
+linearly (`rvu_optimisticFTRL_optimisticHedge`).
 
 The optimistic Hedge iterates are given by their update rule. The construction
 `MathlibExt.GameTheory.OptimisticHedge.optimisticHedge` of the repeated game is a wanted
@@ -70,8 +73,10 @@ open Cslib.MachineLearning.OptimisticFollowTheRegularizedLeader
 /-- **Online learning algorithm on the simplex.** An online learning algorithm on the probability
 simplex `Δₙ` gives, for every loss sequence `ℓ : ℕ → ℝⁿ`, a mixed strategy `play ℓ t ∈ Δₙ` for
 every round `t`; the strategy of round `t` depends only on the losses `ℓ 0, …, ℓ (t - 1)` of the
-earlier rounds. Round `0` gives the initial strategy and the initial loss vector `ℓ 0`, which the
-rounds `1, 2, …` follow. -/
+earlier rounds. Round `0` gives the initial strategy, and `ℓ 0` is the initial prediction, which
+the losses `ℓ 1, ℓ 2, …` of the rounds `1, 2, …` follow.
+
+Source: introduced here. -/
 structure SimplexAlgorithm (n : ℕ) where
   /-- The mixed strategy of each round against a loss sequence. -/
   play : (ℕ → Fin n → ℝ) → ℕ → Fin n → ℝ
@@ -88,7 +93,12 @@ structure SimplexAlgorithm (n : ℕ) where
 regret against `u` over the rounds `1, …, T` satisfies
 `∑_{t=1}^{T} ⟨ℓ t, x t - u⟩ ≤`
 `α + β ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²_∞ - γ ∑_{t=1}^{T} ‖x t - x (t - 1)‖₁²`,
-where `x t = A.play ℓ t`, `‖v‖_∞ = max_i |vᵢ|` and `‖v‖₁ = ∑_i |vᵢ|`. -/
+where `x t = A.play ℓ t`, `‖v‖_∞ = max_i |vᵢ|` and `‖v‖₁ = ∑_i |vᵢ|`.
+
+Source: introduced here, for the RVU property of V. Syrgkanis, A. Agarwal, H. Luo and
+R. E. Schapire, *Fast Convergence of Regularized Learning in Games*, NeurIPS 2015,
+arXiv:1507.00407v5, Definition 3, which is stated there for vanishing-regret algorithms, utilities
+and a pair of dual norms. -/
 def HasRVUProperty {n : ℕ} (A : SimplexAlgorithm n) (α β γ : ℝ) : Prop :=
   0 < α ∧ 0 < β ∧ β ≤ γ ∧
     ∀ (ℓ : ℕ → Fin n → ℝ) (T : ℕ) (u : Fin n → ℝ), (∀ i, 0 ≤ u i) → ∑ i, u i = 1 →
@@ -175,14 +185,12 @@ private theorem norm_toLp_sub (a b : Fin n → ℝ) :
   rw [PiLp.norm_eq_of_L1]
   simp [Real.norm_eq_abs]
 
--- The optimistic Hedge bound (item 2).
-private theorem hedge_bound (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ → Fin n → ℝ}
+-- The optimistic Hedge iterates form a run of optimistic follow the regularized leader.
+private theorem hedge_run (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ → Fin n → ℝ}
     (hx0 : x 0 = fun _ => (1 : ℝ) / n) (hx1 : x 1 = expWeight (x 0) fun i => -η * ℓ 0 i)
-    (hupd : ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun i => -η * (2 * ℓ t i - ℓ (t - 1) i))
-    {u : Fin n → ℝ} (hu0 : ∀ i, 0 ≤ u i) (hu1 : ∑ i, u i = 1) (T : ℕ) :
-    ∑ t ∈ range T, ∑ i, ℓ (t + 1) i * (x (t + 1) i - u i) ≤
-      log n / η + η * ∑ t ∈ range T, (⨆ i, |ℓ (t + 1) i - ℓ t i|) ^ 2 -
-        1 / (4 * η) * ∑ t ∈ range T, (∑ i, |x (t + 1) i - x t i|) ^ 2 := by
+    (hupd : ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun i => -η * (2 * ℓ t i - ℓ (t - 1) i)) :
+    IsOptimisticFTRLRun (simplex n) entropy η (fun t => linearForm (ℓ t))
+      (fun t => (WithLp.toLp 1 (x t) : L1 n)) := by
   have hnr : (0 : ℝ) < n := Nat.cast_pos.2 hn
   have hx0pos : ∀ i, 0 < x 0 i := fun i => by rw [hx0]; positivity
   -- the run in `ℓ₁`
@@ -212,29 +220,47 @@ private theorem hedge_bound (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ 
     · congr 1
       · exact sum_congr rfl fun i _ => sum_congr rfl fun s _ => by ring
       · exact sum_congr rfl fun i _ => by ring
-  have hrun : IsOptimisticFTRLRun (simplex n) entropy η ℓ' x' := by
-    refine ⟨⟨hx'0 ▸ (uniform_mem_posSimplex hn |> posSimplex_subset_simplex),
-      hx'0 ▸ isMinOn_entropy_uniform hn⟩, fun t => ⟨hmemx t, fun y hy => ?_⟩⟩
-    have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-    change η * (∑ s ∈ range t, ℓ' (s + 1) (x' (t + 1)) + ℓ' t (x' (t + 1))) + entropy (x' (t + 1)) ≤
-      η * (∑ s ∈ range t, ℓ' (s + 1) y + ℓ' t y) + entropy y
-    rw [hobj, hobj]
-    refine mul_le_mul_of_nonneg_left ?_ hη.le
-    have hmin := (softmax_minimizes_entropyRegularizedCost (one_div_pos.2 hη) (c t)
-      (fun i => y i) hy.1 hy.2).1
-    have hs : (softmax fun i => -c t i / (1 / η)) = softmax fun i => -η * c t i := by
-      congr 1
-      funext i
-      field_simp
-    rw [hs] at hmin
-    have hx : (fun i => x' (t + 1) i) = softmax fun i => -η * c t i := by
-      funext i
-      simp only [x', hxc t]
-    rw [hx]
-    exact hmin
+  change IsOptimisticFTRLRun (simplex n) entropy η ℓ' x'
+  refine ⟨⟨hx'0 ▸ (uniform_mem_posSimplex hn |> posSimplex_subset_simplex),
+    hx'0 ▸ isMinOn_entropy_uniform hn⟩, fun t => ⟨hmemx t, fun y hy => ?_⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  change η * (∑ s ∈ range t, ℓ' (s + 1) (x' (t + 1)) + ℓ' t (x' (t + 1))) + entropy (x' (t + 1)) ≤
+    η * (∑ s ∈ range t, ℓ' (s + 1) y + ℓ' t y) + entropy y
+  rw [hobj, hobj]
+  refine mul_le_mul_of_nonneg_left ?_ hη.le
+  have hmin := (softmax_minimizes_entropyRegularizedCost (one_div_pos.2 hη) (c t)
+    (fun i => y i) hy.1 hy.2).1
+  have hs : (softmax fun i => -c t i / (1 / η)) = softmax fun i => -η * c t i := by
+    congr 1
+    funext i
+    field_simp
+  rw [hs] at hmin
+  have hx : (fun i => x' (t + 1) i) = softmax fun i => -η * c t i := by
+    funext i
+    simp only [x', hxc t]
+  rw [hx]
+  exact hmin
+
+-- The optimistic Hedge bound (item 2).
+private theorem hedge_bound (hn : 0 < n) {η : ℝ} (hη : 0 < η) {ℓ x : ℕ → Fin n → ℝ}
+    (hx0 : x 0 = fun _ => (1 : ℝ) / n) (hx1 : x 1 = expWeight (x 0) fun i => -η * ℓ 0 i)
+    (hupd : ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun i => -η * (2 * ℓ t i - ℓ (t - 1) i))
+    {u : Fin n → ℝ} (hu0 : ∀ i, 0 ≤ u i) (hu1 : ∑ i, u i = 1) (T : ℕ) :
+    ∑ t ∈ range T, ∑ i, ℓ (t + 1) i * (x (t + 1) i - u i) ≤
+      log n / η + η * ∑ t ∈ range T, (⨆ i, |ℓ (t + 1) i - ℓ t i|) ^ 2 -
+        1 / (4 * η) * ∑ t ∈ range T, (∑ i, |x (t + 1) i - x t i|) ^ 2 := by
+  have hnr : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  set ℓ' : ℕ → L1 n →L[ℝ] ℝ := fun t => linearForm (ℓ t)
+  set x' : ℕ → L1 n := fun t => WithLp.toLp 1 (x t)
+  have hx'0 : x' 0 = uniform n := by
+    simp only [x', hx0, uniform, one_div]
+  have hrun : IsOptimisticFTRLRun (simplex n) entropy η ℓ' x' := hedge_run hn hη hx0 hx1 hupd
+  have hmin : ∀ c : L1 n →L[ℝ] ℝ, ∃ y ∈ simplex n,
+      IsMinOn (fun z => c z + entropy z) (simplex n) y := fun c =>
+    isCompact_simplex.exists_isMinOn ⟨uniform n, posSimplex_subset_simplex
+      (uniform_mem_posSimplex hn)⟩ (c.continuous.add continuous_entropy).continuousOn
   have hu : (WithLp.toLp 1 u : L1 n) ∈ simplex n := ⟨fun i => hu0 i, hu1⟩
-  have hmain := regret_le isCompact_simplex strongConvexOn_entropy
-    continuous_entropy.continuousOn.lowerSemicontinuousOn hη hrun hu T
+  have hmain := regret_le strongConvexOn_entropy hmin hη hrun hu T
   -- translating
   have hL : ∑ t ∈ range T, ℓ' (t + 1) (x' (t + 1) - WithLp.toLp 1 u) =
       ∑ t ∈ range T, ∑ i, ℓ (t + 1) i * (x (t + 1) i - u i) := by
@@ -481,10 +507,11 @@ universe u
 
 open MathlibExt.Analysis.Convex.MirrorDescentEntropy in
 /-- **Regret bounded by variation in utilities for optimistic algorithms.**
-1. **Optimistic follow the regularized leader.** Let `K` be a compact set in a real normed space,
-   `R` a regularizer that is `1`-strongly convex on `K` and lower semicontinuous on `K`, `η > 0`,
-   `ℓ t` continuous linear losses, and `x` a run of optimistic follow the regularized leader with
-   the previous loss as its prediction (`IsOptimisticFTRLRun`; `x 0` minimizes `R` on `K`). Then
+1. **Optimistic follow the regularized leader.** Let `K` be a set in a real normed space, `R` a
+   regularizer that is `1`-strongly convex on `K` and such that `c + R` attains its minimum on `K`
+   for every continuous linear `c`, `η > 0`, `ℓ t` continuous linear losses, and `x` a run of
+   optimistic follow the regularized leader with the previous loss as its prediction
+   (`IsOptimisticFTRLRun`; `x 0` minimizes `R` on `K`). Then
    for every `u ∈ K` and every `T`,
    `∑_{t=1}^{T} ℓ t (x t - u) ≤ (R u - R (x 0)) / η + η ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²`
    `- (1 / (4η)) ∑_{t=1}^{T} ‖x t - x (t - 1)‖²`, the norm of a loss being its operator norm (the
@@ -492,9 +519,11 @@ open MathlibExt.Analysis.Convex.MirrorDescentEntropy in
    `R u - R (x 0)`.
 2. **Optimistic Hedge.** Let `n ≥ 1`, `η > 0`, let `ℓ t ∈ ℝⁿ` be the loss of round `t ≥ 1` and
    `ℓ 0` the initial prediction, and let `x 0` be the uniform strategy,
-   `x 1 = expWeight (x 0) (-η ℓ 0)` and
+   `x 1 (i) ∝ x 0 (i) exp (-η ℓ 0 (i))` and
    `x (t + 1) (i) ∝ x t (i) exp (-η (2 ℓ t (i) - ℓ (t - 1) (i)))` for `t ≥ 1` (`expWeight`).
-   Then for every mixed strategy `u` and every `T`,
+   Then `x`, in `ℝⁿ` with the `ℓ₁` norm, is a run of optimistic follow the regularized leader on
+   the simplex with the entropy `∑ xᵢ log xᵢ` as regularizer and the linear losses `y ↦ ⟨ℓ t, y⟩`,
+   and for every mixed strategy `u` and every `T`,
    `∑_{t=1}^{T} ⟨ℓ t, x t - u⟩ ≤ log n / η + η ∑_{t=1}^{T} ‖ℓ t - ℓ (t - 1)‖²_∞`
    `- (1 / (4η)) ∑_{t=1}^{T} ‖x t - x (t - 1)‖₁²`.
 3. For `η > 0`, `η ≤ 1 / (4η)` if and only if `η ≤ 1/2`.
@@ -510,16 +539,16 @@ open MathlibExt.Analysis.Convex.MirrorDescentEntropy in
 Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
 Learning in Games*, NeurIPS 2015, arXiv:1507.00407v5: Definition 3 (the RVU property, there for
 vanishing-regret algorithms and a pair of dual norms), Proposition 7 with its proof in Appendix C
-(item 1 on the simplex, with `α = (sup R - inf R) / η`) and Section 5 (optimistic Hedge as
-optimistic follow the regularized leader with the entropy); A. Rakhlin and K. Sridharan,
-*Optimization, Learning, and Games with Predictable Sequences*, NeurIPS 2013, arXiv:1311.1869.
-Item 1 for a compact set of a normed space, with the hypotheses of compactness and lower
-semicontinuity and the comparator's gap `R u - R (x 0)`, item 2's constant `log n`, item 3, the
+(item 1 on the simplex, with `α = (sup R - inf R) / η`; the comparator's gap `R u - R (x 0)`
+appears in the proof of Theorem 19) and Section 5 (optimistic Hedge as optimistic follow the
+regularized leader with the entropy). Item 1 on a set of a normed space under the hypothesis that
+every linear perturbation of `R` attains its minimum, item 2's constant `log n`, item 3, the
 condition `n ≥ 2` of item 4 and item 5 are derived here. -/
 theorem rvu_optimisticFTRL_optimisticHedge :
     (∀ (E : Type u) [NormedAddCommGroup E] [NormedSpace ℝ E] (K : Set E) (R : E → ℝ) (η : ℝ)
-        (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E), IsCompact K → StrongConvexOn K 1 R →
-        LowerSemicontinuousOn R K → 0 < η → IsOptimisticFTRLRun K R η ℓ x →
+        (ℓ : ℕ → E →L[ℝ] ℝ) (x : ℕ → E), StrongConvexOn K 1 R →
+        (∀ c : E →L[ℝ] ℝ, ∃ y ∈ K, IsMinOn (fun z => c z + R z) K y) → 0 < η →
+        IsOptimisticFTRLRun K R η ℓ x →
       (∀ u ∈ K, ∀ T : ℕ, ∑ t ∈ range T, ℓ (t + 1) (x (t + 1) - u) ≤
         (R u - R (x 0)) / η + η * ∑ t ∈ range T, ‖ℓ (t + 1) - ℓ t‖ ^ 2 -
           1 / (4 * η) * ∑ t ∈ range T, ‖x (t + 1) - x t‖ ^ 2) ∧
@@ -530,6 +559,8 @@ theorem rvu_optimisticFTRL_optimisticHedge :
     (∀ (n : ℕ), 0 < n → ∀ η : ℝ, 0 < η → ∀ ℓ x : ℕ → Fin n → ℝ,
       x 0 = (fun _ => (1 : ℝ) / n) → x 1 = expWeight (x 0) (fun i => -η * ℓ 0 i) →
       (∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun i => -η * (2 * ℓ t i - ℓ (t - 1) i)) →
+      IsOptimisticFTRLRun (simplex n) entropy η (fun t => linearForm (ℓ t))
+          (fun t => (WithLp.toLp 1 (x t) : L1 n)) ∧
       ∀ u : Fin n → ℝ, (∀ i, 0 ≤ u i) → ∑ i, u i = 1 → ∀ T : ℕ,
         ∑ t ∈ range T, ∑ i, ℓ (t + 1) i * (x (t + 1) i - u i) ≤
           log n / η + η * ∑ t ∈ range T, (⨆ i, |ℓ (t + 1) i - ℓ t i|) ^ 2 -
@@ -556,10 +587,11 @@ theorem rvu_optimisticFTRL_optimisticHedge :
   have hiii : ∀ η : ℝ, 0 < η → (η ≤ 1 / (4 * η) ↔ η ≤ 1 / 2) := fun η hη => by
     rw [le_div_iff₀ (by positivity)]
     constructor <;> intro h <;> nlinarith
-  refine ⟨fun E _ _ K R η ℓ x hK hR hRlsc hη hx => ⟨fun u hu T => regret_le hK hR hRlsc hη hx hu T,
-    fun M hM u hu T => ?_⟩, fun n hn η hη ℓ x hx0 hx1 hupd u hu0 hu1 T =>
-      hedge_bound hn hη hx0 hx1 hupd hu0 hu1 T, hiii, fun n hn η hη hη2 => ?_, fun η hη => ?_⟩
-  · have h := regret_le hK hR hRlsc hη hx hu T
+  refine ⟨fun E _ _ K R η ℓ x hR hmin hη hx => ⟨fun u hu T => regret_le hR hmin hη hx hu T,
+    fun M hM u hu T => ?_⟩, fun n hn η hη ℓ x hx0 hx1 hupd =>
+      ⟨hedge_run hn hη hx0 hx1 hupd, fun u hu0 hu1 T => hedge_bound hn hη hx0 hx1 hupd hu0 hu1 T⟩,
+    hiii, fun n hn η hη hη2 => ?_, fun η hη => ?_⟩
+  · have h := regret_le hR hmin hη hx hu T
     have : (R u - R (x 0)) / η ≤ (M - R (x 0)) / η :=
       div_le_div_of_nonneg_right (by linarith [hM u hu]) hη.le
     linarith

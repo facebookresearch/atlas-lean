@@ -120,13 +120,15 @@ private theorem gap_eq {x y : L1 n} (hx : x ∈ simplex n) (hy : y ∈ simplex n
     hlog (y i) (hy.1 i) fun h => by have := hx.1 i; positivity]
   ring
 
-/-- **Strong convexity of the entropy on the simplex.** On the probability simplex `Δₙ`, viewed in
-`ℝⁿ` with the `ℓ₁` norm `‖x‖₁ = ∑ |xᵢ|`, the entropy `H(x) = ∑ xᵢ log xᵢ` (with `0 log 0 = 0`)
-is `1`-strongly convex: for all `x, y ∈ Δₙ` and `a, b ≥ 0` with `a + b = 1`,
+/-- **The entropy is `1`-strongly convex on the closed simplex, in convex-combination form.** On
+the probability simplex `Δₙ`, boundary included, viewed in `ℝⁿ` with the `ℓ₁` norm
+`‖x‖₁ = ∑ |xᵢ|`, the entropy `H(x) = ∑ xᵢ log xᵢ` (with `0 log 0 = 0`) is `1`-strongly convex: for
+all `x, y ∈ Δₙ` and `a, b ≥ 0` with `a + b = 1`,
 `H(a x + b y) ≤ a H(x) + b H(y) - (a b / 2) ‖x - y‖₁²`.
 
 Source: S. Shalev-Shwartz, *Online Learning and Online Convex Optimization*, Foundations and
-Trends in Machine Learning 4 (2012), Example 2.5. -/
+Trends in Machine Learning 4 (2012), Example 2.5, which states it over the positive vectors summing
+to `1`; the boundary points are derived here. -/
 theorem strongConvexOn_entropy : StrongConvexOn (simplex n) 1 (entropy : L1 n → ℝ) := by
   refine ⟨convex_simplex, fun x hx y hy a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]

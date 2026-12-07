@@ -91,8 +91,13 @@ every `t ≥ 1` and every action `a`, `x t a > 0`, and the ratios of consecutive
 `exp (-3η) ≤ x (t + 1) a / x t a ≤ exp (3η)`.
 
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-Games*, NeurIPS 2021, arXiv:2108.06924, update (1) and the proof of Lemma 4.2 (the bound
-`exp (6η)`); the bound `exp (3η)` is derived here. -/
+Games*, NeurIPS 2021, numbering of arXiv:2108.06924v2 (the version read), §2, update (1), and
+Appendix C.3, proof of Lemma 4.2.
+
+Source's version: Daskalakis, Fishelson and Golowich state the bound `exp (6η)` for Optimistic
+Hedge in a game, started from the uniform strategy with `ℓ 0 = 0`; the bound `exp (3η)`, and the
+extension to any loss sequence in `[0, 1]ⁿ`, any positive first strategy, any initial prediction
+in `[0, 1]ⁿ` and `η = 0`, are derived here. -/
 theorem optimisticHedge_ratio_le {η : ℝ} (hη : 0 ≤ η) {x ℓ : ℕ → Fin n → ℝ}
     (hx1 : ∀ a, 0 < x 1 a) (hs1 : ∑ a, x 1 a = 1) (hℓ : ∀ t a, 0 ≤ ℓ t a ∧ ℓ t a ≤ 1)
     (hupd : ∀ t, 1 ≤ t → x (t + 1) = expWeight (x t) fun a => -η * (2 * ℓ t a - ℓ (t - 1) a))

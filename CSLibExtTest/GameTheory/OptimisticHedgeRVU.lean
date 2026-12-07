@@ -25,16 +25,17 @@ namespace CSLibExtTest.GameTheory.OptimisticHedgeRVU
 open Cslib.GameTheory.OptimisticHedgeRVU
 
 example : ∃ A : SimplexAlgorithm 2, HasRVUProperty A (2 * Real.log 2) (1 / 2) (1 / 2) := by
-  obtain ⟨⟨A, hA0, hA1, hA⟩, hall⟩ := rvu_optimisticFTRL_optimisticHedge.{0}.2.2.2.1 2 le_rfl (1 / 2)
+  obtain ⟨⟨A, hA0, hA1, hA⟩, hall⟩ :=
+    rvu_optimisticFTRL_optimisticHedge.{0}.2.2.2.1 2 le_rfl (1 / 2)
     (by norm_num) le_rfl
   refine ⟨A, ?_⟩
   have h := hall A hA0 hA1 hA
   convert h using 2 <;> norm_num
   ring
 
-example : ¬ ((1 : ℝ) ≤ 1 / (4 * 1)) := by norm_num
-
-example : ¬ ((1 : ℝ) ≤ 1 / 2) := by norm_num
+example : ¬ ((1 : ℝ) ≤ 1 / (4 * 1)) := by
+  rw [rvu_optimisticFTRL_optimisticHedge.{0}.2.2.1 1 one_pos]
+  norm_num
 
 example : 0 < ((1 + Real.exp (-1))⁻¹ + (1 + Real.exp (-(2 * 1)))⁻¹ - 1) / 2 :=
   (rvu_optimisticFTRL_optimisticHedge.{0}.2.2.2.2 1 one_pos).1
