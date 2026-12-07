@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import
+import all
   MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleWideBaseChangeFactorMap
+import all
+  MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleWidePullbackBaseChange
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.Category.Ring.Constructions
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
@@ -93,21 +95,47 @@ private abbrev oldMap (J : Type) : (start J).pt ⟶ (finish J).pt :=
 private abbrev q {J : Type} (j : J) := baseChangedTupleFactorMap 2 2 (f 512 lo j) g
   (a 1536 hi j) (d 1536 hi j) (a 512 lo j) (d 512 lo j)
   (square 1536 hi j) (square 512 lo j) (binLimit 512 lo j) (p j) (overOld j)
-private abbrev q_fst {J : Type} (j : J) := baseChangedTupleFactorMap_fst 2 2 (f 512 lo j) g
-  (a 1536 hi j) (d 1536 hi j) (a 512 lo j) (d 512 lo j)
-  (square 1536 hi j) (square 512 lo j) (binLimit 512 lo j) (p j) (overOld j)
-private abbrev q_snd {J : Type} (j : J) := baseChangedTupleFactorMap_snd 2 2 (f 512 lo j) g
-  (a 1536 hi j) (d 1536 hi j) (a 512 lo j) (d 512 lo j)
-  (square 1536 hi j) (square 512 lo j) (binLimit 512 lo j) (p j) (overOld j)
+private theorem nativeOldBase (J : Type) : oldMap J ≫ (finish J).base = (start J).base := by
+  unfold oldMap wideTupleMapOverBase
+  exact WidePullbackCone.IsLimit.lift_base (oldLimit 512 lo J) _ _ _
+
+private theorem nativeOldFactor {J : Type} (j : J) :
+    oldMap J ≫ (finish J).π j = (start J).π j ≫ map 2 2 (p j) := by
+  unfold oldMap wideTupleMapOverBase
+  exact WidePullbackCone.IsLimit.lift_π (oldLimit 512 lo J) _ _ _ j
+
+private theorem nativeChangedFst {J : Type} (j : J) :
+    q j ≫ map 2 2 (a 512 lo j) = map 2 2 (a 1536 hi j) ≫ map 2 2 (p j) := by
+  unfold q baseChangedTupleFactorMap
+  exact PullbackCone.IsLimit.lift_fst
+    (binaryTupleLimit 2 2 (f 512 lo j) g (a 512 lo j) (d 512 lo j)
+      (square 512 lo j) (binLimit 512 lo j)) _ _ _
+
+private theorem nativeChangedSnd {J : Type} (j : J) :
+    q j ≫ map 2 2 (d 512 lo j) = map 2 2 (d 1536 hi j) := by
+  unfold q baseChangedTupleFactorMap
+  exact PullbackCone.IsLimit.lift_snd
+    (binaryTupleLimit 2 2 (f 512 lo j) g (a 512 lo j) (d 512 lo j)
+      (square 512 lo j) (binLimit 512 lo j)) _ _ _
+
 private abbrev newMap (J : Type) : (before J).pt ⟶ (after J).pt :=
-  wideTupleMapOverBase 2 2 (before J) (after J) (newLimit 512 lo J) q q_snd
+  wideTupleMapOverBase 2 2 (before J) (after J) (newLimit 512 lo J) q nativeChangedSnd
+
+private theorem nativeNewBase (J : Type) : newMap J ≫ (after J).base = (before J).base := by
+  unfold newMap wideTupleMapOverBase
+  exact WidePullbackCone.IsLimit.lift_base (newLimit 512 lo J) _ _ _
+
+private theorem nativeNewFactor {J : Type} (j : J) :
+    newMap J ≫ (after J).π j = (before J).π j ≫ q j := by
+  unfold newMap wideTupleMapOverBase
+  exact WidePullbackCone.IsLimit.lift_π (newLimit 512 lo J) _ _ _ j
 private abbrev cmp (r : ℕ) (hr : 16 ∣ r) (J : Type) :
     (shifted r hr J).pt ≅ pullback (old r hr J).base (map 2 2 g) :=
   widePullbackTupleBaseChangeIso 2 2 (f r hr) g (a r hr) (d r hr) (square r hr)
     (binLimit r hr) (old r hr J) (oldLimit r hr J) (shifted r hr J) (newLimit r hr J)
 private abbrev pbMap (J : Type) :=
   pullback.map (start J).base (map 2 2 g) (finish J).base (map 2 2 g)
-    (oldMap J) (𝟙 _) (𝟙 _) (by rw [Category.comp_id, wideTupleMapOverBase_base]) (by simp)
+    (oldMap J) (𝟙 _) (𝟙 _) (by rw [Category.comp_id, nativeOldBase]) (by simp)
 
 private def point {X : Type} [CommRing X] (x : Fin 2 → X)
     (hx : ∀ i j k, x i * x j * x k = 0) : U ⟶ D X :=
@@ -172,14 +200,14 @@ private theorem mapped_leg (j : J) :
       inputFactor labels j ≫ map 2 2 (a 1536 hi j) ≫ map 2 2 (p j) := by
   change input labels ≫ newMap J ≫ (cmp 512 lo J).hom ≫
     pullback.fst (old 512 lo J).base (map 2 2 g) ≫ (old 512 lo J).π j = _
-  rw [cmpFactor 512 lo j, wideTupleMapOverBase_π_assoc, q_fst]
+  rw [cmpFactor 512 lo j, reassoc_of% (nativeNewFactor j), nativeChangedFst]
   rw [← Category.assoc (input labels) ((before J).π j), input, WidePullbackCone.IsLimit.lift_π]
 
 private theorem compared_leg (j : J) :
     compareFirst labels ≫ targetFst ≫ (finish J).π j =
       inputFactor labels j ≫ map 2 2 (a 1536 hi j) ≫ map 2 2 (p j) := by
-  simp only [compareFirst, Category.assoc, pullback.lift_fst_assoc, wideTupleMapOverBase_π,
-    reassoc_of% (cmpFactor 1536 hi j)]
+  simp only [compareFirst, Category.assoc, pullback.lift_fst_assoc]
+  rw [nativeOldFactor j, reassoc_of% (cmpFactor 1536 hi j)]
   rw [← Category.assoc (input labels) ((before J).π j), input, WidePullbackCone.IsLimit.lift_π]
 
 private theorem residue_read (j : J) (i : Fin 2) :
@@ -224,7 +252,7 @@ example (i : Fin 2) : ((mapFirst empty ≫ pullback.snd (finish (Fin 0)).base (m
   have h := widePullbackTupleBaseChangeIso_hom_snd 2 2 (f 512 lo) g (a 512 lo) (d 512 lo)
     (square 512 lo) (binLimit 512 lo) (finish (Fin 0)) (oldLimit 512 lo (Fin 0))
     (after (Fin 0)) (newLimit 512 lo (Fin 0))
-  simp only [mapFirst, Category.assoc, reassoc_of% h, wideTupleMapOverBase_base_assoc]
+  simp only [mapFirst, Category.assoc, reassoc_of% h, reassoc_of% (nativeNewBase (Fin 0))]
   rw [← Category.assoc (input empty) ((before (Fin 0)).base), input,
     WidePullbackCone.IsLimit.lift_base]
   exact point_read _ _ _
