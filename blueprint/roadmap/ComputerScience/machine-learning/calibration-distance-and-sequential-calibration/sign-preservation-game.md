@@ -12,7 +12,7 @@ Player-P maximizes, and Player-L minimizes, the number of signs remaining at the
 
 The source's claims beyond the statement above.
 
-- Upper bounds on $\mathrm{opt}(n,n)$ translate into forecasters with small $\ell_1$ calibration error, and lower bounds on $\mathrm{opt}(n, n^\alpha)$ into lower bounds on the minimax $\ell_1$ calibration error (Dagan et al., Theorem 1.2; Qiao and Valiant, Theorem 4).
+Dagan et al., Theorem 1.2 (Equivalence): "If there exists $\varepsilon>0$ such that for all $n\in\mathbb{N}$, $\mathrm{opt}(n,n)\leq O(n^{1-\varepsilon})$, then there exists a forecaster that guarantees calibration error of $O(T^{\frac{2}{3}-\frac{\varepsilon}{18}})$. If instead $\mathrm{opt}(n,n^{\alpha})\geq\Omega(n^{\beta})$ for some constants $\alpha,\beta>0$ and all $n\in\mathbb{N}$, then there exists an adversary that ensures calibration error of at least $\tilde{\Omega}(T^{\frac{\beta+1}{\alpha+2}})$."
 
 ## Sources
 
