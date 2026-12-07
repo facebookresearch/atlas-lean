@@ -7,6 +7,7 @@ Arithmetic circuits over a field and the complexity of algebraic problems: matri
 - [Kronecker coefficients of the symmetric group](kronecker-coefficients-of-the-symmetric-group/README.md)
 - [Arithmetic circuits for matrix multiplication](arithmetic-circuits-for-matrix-multiplication/README.md)
 - [Matrix multiplication exponent](matrix-multiplication-exponent/README.md)
+- [Real arithmetic machines](real-arithmetic-machines/README.md)
 - [Valiant's VP versus VNP conjecture](valiant-s-vp-versus-vnp-conjecture.md)
 
 - [Permanent formula lower bounds](permanent-formula-lower-bounds/README.md)
