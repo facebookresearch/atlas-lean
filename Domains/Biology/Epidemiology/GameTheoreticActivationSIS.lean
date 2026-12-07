@@ -576,10 +576,7 @@ other than `0`. Every such equilibrium `x*` has `0 < x*_d < 1` for `d ∈ S` and
 
 Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
 numbering of arXiv:2011.00445v2 (the version read), Proposition 4.7, for the dynamics (4.10) on the
-classes of `D'` alone, with `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. The
-proposition also states that `0` is then asymptotically stable with domain of attraction
-`[0, 1]^{|D'|}`, and that `x*` is asymptotically stable with domain of attraction
-`[0, 1]^{|D'|} \ {0}` if moreover `δ + β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. -/
+classes of `D'` alone, with `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. -/
 theorem alwaysActive_equilibria (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d, 0 < P.deg d)
     (hm : ∀ d, 0 < P.m d) (S : Finset ι) :
     (P.β * ∑ t ∈ S, P.m t * P.deg t ≤ P.δ →
@@ -854,8 +851,7 @@ increasing along the linearly ordered classes, `d_1 < ⋯ < d_p`; let `δ < β �
 `x̄**(D_j)` for the endemic prevalence of the always-active dynamics on `D_j` (`endemicPrevalence`).
 Let `d_r` be the largest class with `x̄**(D_r) ≤ θ_{d_r}`. Then the closed-loop dynamics
 (`closedLoopMap`) has an equilibrium other than `0` in the box `[0, 1]^ι` if and only if
-`d_r = d_p`, or `θ_{d_j} < x̄**(D_r)` for every class `d_j > d_r`; as `θ` decreases along the
-classes, the second condition says `x̄**(D_r) ∈ (θ_{d_{r+1}}, θ_{d_r}]`. In that case it has exactly
+`d_r = d_p`, or `θ_{d_j} < x̄**(D_r)` for every class `d_j > d_r`. In that case it has exactly
 one such equilibrium `x*_cl`; the equilibria other than `0` in the box of the closed-loop dynamics
 are those of the always-active dynamics on `D_r` (`alwaysActiveMap`); and `x*_cl` is positive on the
 classes of `D_r` and `0` on the classes `d > d_r`.
