@@ -4,7 +4,7 @@ Multiple KZG polynomial commitments can be opened at a shared point via random l
 
 Let $(\mathbb{G}_1, \mathbb{G}_2, \mathbb{G}_T, e)$ be a prime-order bilinear group of order $p$ and let $t \ge 1$ be a degree bound. For item 1 the KZG reference string contains powers up to $[\alpha^t]_1$ and $[\alpha^s]_2$ for multi-point batch size $s \le t$; for item 2 it is Marlin's single-point reference string $\bigl(([1]_1, [\alpha]_1, \dots, [\alpha^t]_1),\, ([1]_2, [\alpha]_2)\bigr)$.
 
-1. (*Multi-point opening*) For a polynomial $f \in \mathbb{F}_p[X]$ of degree at most $t$ and a nonempty set $S = \{z_1, \dots, z_s\} \subset \mathbb{F}_p$ of $s \le t$ distinct points, let $r_S(X)$ be the unique polynomial of degree less than $s$ interpolating $(z_i, f(z_i))$ and $Z_S(X) = \prod_{z \in S}(X - z)$. Then $w_S = [(f(\alpha) - r_S(\alpha)) / Z_S(\alpha)]_1$ satisfies the single pairing check
+1. (*Multi-point opening*) For a polynomial $f \in \mathbb{F}_p[X]$ of degree at most $t$ and a nonempty set $S = \{z_1, \dots, z_s\} \subset \mathbb{F}_p$ of $s \le t$ distinct points, let $C = [f(\alpha)]_1$ be the KZG commitment to $f$, let $r_S(X)$ be the unique polynomial of degree less than $s$ interpolating $(z_i, f(z_i))$ and $Z_S(X) = \prod_{z \in S}(X - z)$. Then $w_S = [(f(\alpha) - r_S(\alpha)) / Z_S(\alpha)]_1$ satisfies the single pairing check
 
 $$
 e\bigl(C - [r_S(\alpha)]_1,\, [1]_2\bigr) = e\bigl(w_S,\, [Z_S(\alpha)]_2\bigr),
@@ -30,4 +30,4 @@ For (1), polynomial division by $Z_S(X)$ gives $f(X) - r_S(X) = Q(X) Z_S(X)$ if 
 ## Sources
 
 - A. Kate, G. M. Zaverucha, and I. Goldberg, "Constant-Size Commitments to Polynomials and Their Applications", *ASIACRYPT 2010*, LNCS 6477, Section 3.3 ([DOI 10.1007/978-3-642-17373-8_11](https://doi.org/10.1007/978-3-642-17373-8_11)).
-- A. Chiesa, Y. Hu, M. Maller, P. Mishra, N. Vesely, and N. Ward, "Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS", *EUROCRYPT 2020*, LNCS 12105, Section 4 ([DOI 10.1007/978-3-030-45721-1_26](https://doi.org/10.1007/978-3-030-45721-1_26)).
+- A. Chiesa, Y. Hu, M. Maller, P. Mishra, N. Vesely, and N. Ward, "Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS", *EUROCRYPT 2020*, LNCS 12105, Section 2.5 ([DOI 10.1007/978-3-030-45721-1_26](https://doi.org/10.1007/978-3-030-45721-1_26)).
