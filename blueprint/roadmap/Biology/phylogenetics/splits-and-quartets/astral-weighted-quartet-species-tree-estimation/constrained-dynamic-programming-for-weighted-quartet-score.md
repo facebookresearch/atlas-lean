@@ -1,6 +1,6 @@
 # Constrained dynamic programming for the weighted quartet score
 
-Let $\mathcal G = (g_1, \dots, g_k)$ be a family of binary gene trees on a set $L$ of $n \ge 4$ taxa, indexed by locus so that two loci with the same topology count twice, and let $w$ be the [tripartition weight](tripartition-shared-quartet-count.md) it defines. Fix a set $X$ of bipartitions of $L$ that contains every trivial bipartition $\{x\} \mid L \setminus \{x\}$, and let $X' = \{A : A \mid L \setminus A \in X\}$ be the set of all their sides (so $L \notin X'$). ASTRAL computes $V(\{x\}) = 0$ for every taxon $x$, then, for every $A \in X'$ with $|A| \ge 2$,
+Let $\mathcal G = (g_1, \dots, g_k)$ be a family of binary gene trees on a set $L$ of $n \ge 4$ taxa, indexed by locus so that two loci with the same topology count twice, and let $w$ be the [tripartition weight](quartets-shared-by-two-tripartitions.md) it defines. Fix a set $X$ of bipartitions of $L$ that contains every trivial bipartition $\{x\} \mid L \setminus \{x\}$, and let $X' = \{A : A \mid L \setminus A \in X\}$ be the set of all their sides (so $L \notin X'$). ASTRAL computes $V(\{x\}) = 0$ for every taxon $x$, then, for every $A \in X'$ with $|A| \ge 2$,
 
 $$V(A) = \max_{A' \subset A \,:\, A' \in X',\ A \setminus A' \in X'} \Big\{ V(A') + V(A \setminus A') + w\big(A' \mid A \setminus A' \mid L \setminus A\big) \Big\},$$
 
@@ -18,7 +18,8 @@ with no tripartition term: the root of the rooted tree built by the recursion is
 
 ## Depends on
 
-- [Quartets shared by two tripartitions](tripartition-shared-quartet-count.md)
+- [Quartets shared by two tripartitions](quartets-shared-by-two-tripartitions.md)
+- [Weighted quartet score as half of node weights](weighted-quartet-score-as-half-of-node-weights.md)
 
 ## Proof depends on
 

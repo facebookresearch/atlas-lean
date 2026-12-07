@@ -25,7 +25,8 @@ A topological order of a DAG is exactly a time map on the union of the two trees
 
 ## Depends on
 
-- [Reconciliation maps for event-labeled gene trees](reconciliation-map-for-event-labeled-gene-trees.md)
+- [Axioms of a reconciliation map with transfers](axioms-of-a-reconciliation-map-with-transfers.md)
+- [DTL-scenario equivalence for binary trees](dtl-scenario-equivalence-for-binary-trees.md)
 
 ## Sources
 
