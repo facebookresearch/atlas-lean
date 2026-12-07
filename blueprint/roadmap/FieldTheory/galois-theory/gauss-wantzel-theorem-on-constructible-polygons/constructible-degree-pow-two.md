@@ -6,7 +6,7 @@ $$
 [\mathbb Q(x):\mathbb Q]=2^k.
 $$
 
-Here $\mathbb Q(x)$ is the smallest subfield of $\mathbb R$ containing $\mathbb Q$ and $x$. The case $k=0$ includes rational numbers. The conclusion is a necessary condition for constructibility, not a sufficient one for an arbitrary algebraic real number.
+Here $\mathbb Q(x)$ is the smallest subfield of $\mathbb R$ containing $\mathbb Q$ and $x$. The case $k=0$ includes rational numbers. The conclusion is a necessary condition for constructibility.
 
 ## Proof sketch
 
