@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.DisjointSubsetSumLevelsErdosProblem874Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #874, https://www.erdosproblems.com/874 (status
-PROVED). UnsolvedMath record UM-30007068 (`EP-874`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007068 (`EP-874`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `S_r` uses `r` distinct elements, so the condition is that nonempty subsets of `A` of different
 sizes have different sums. `k(N) ∼ 2 √N` is stated as: for every `ε > 0` and all large `N`, some
