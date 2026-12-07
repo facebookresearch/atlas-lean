@@ -1123,7 +1123,6 @@
   }
  },
  "placements": {
-  "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/CSP/Backtracking": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Constraint satisfaction: consistency and width"},
@@ -22869,6 +22868,7 @@
   "WantedExt/Biology/CancerGenomics/TwoTypeBirthDeathWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
+  "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ChemicalMasterMomentBoundsWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/CisQTLBetaApproximationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/CoarsenedSignalEquilibriumWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
