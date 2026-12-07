@@ -23,9 +23,9 @@ import MathlibExt.NumberTheory.SymmetricContinuantParity
 /-!
 # Unrealizable parity patterns for square-root continued fractions of even length
 
-For positive symmetric blocks of even length at least four, an unrealizable parity pattern
-has an odd midpoint and an even prefix denominator. A weighted sum over the remaining bits
-counts these patterns by tracking consecutive denominator parities.
+For even periods of length at least four with a positive symmetric interior, an unrealizable
+parity pattern has an odd midpoint and an even prefix denominator. A weighted sum over the
+remaining bits counts these patterns by tracking consecutive denominator parities.
 
 Source: Jun Ho Lee, *Nonexistence of the Continued Fraction of a Quadratic Irrational
 Number with a Given Sequence*, INTEGERS 26 (2026), Article A69, Theorem 4.
