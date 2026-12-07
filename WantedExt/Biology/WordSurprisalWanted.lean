@@ -19,11 +19,15 @@ namespace WantedExt.Biology.WordSurprisalWanted
 
 open scoped ENNReal
 
-/-- A list represents a sentence with its final end symbol implicit. -/
+/-- The prefix probability of a word string `u` under a distribution `P` on finite sentences: the
+total probability of the sentences that begin with `u`, `u` itself included. A list represents a
+sentence with its final end symbol implicit. -/
 noncomputable def prefixProbability {V : Type*} (P : PMF (List V)) (u : List V) : ℝ≥0∞ :=
   P.toOuterMeasure {y | u <+: y}
 
-/-- `none` is the end symbol; `some w` is a vocabulary word. -/
+/-- The mass of each possible next symbol after the prefix `u`: for the end symbol (`none`), the
+probability `P u` of the completed sentence `u`; for a word `w` (`some w`), the prefix probability
+of `u` followed by `w`. -/
 noncomputable def nextSymbolMass {V : Type*} (P : PMF (List V)) (u : List V) :
     Option V → ℝ≥0∞
   | none => P u
@@ -33,7 +37,9 @@ noncomputable def nextSymbolProbability {V : Type*} (P : PMF (List V)) (u : List
     (w : Option V) : ℝ≥0∞ :=
   nextSymbolMass P u w / prefixProbability P u
 
-/-- Convert bit-valued information to base `b`, intended for `1 < b`. -/
+/-- The surprisal in base `b` of the next symbol `w` after the prefix `u`: the surprisal in bits of
+the next-symbol probability `P(w | u)`, the mass of `w` after `u` divided by the prefix probability
+of `u`, divided by `log₂ b`. Intended for `1 < b`. -/
 noncomputable def wordSurprisal {V : Type*} (P : PMF (List V)) (b : ℝ) (u : List V)
     (w : Option V) : ℝ≥0∞ :=
   InformationTheory.surprisal (nextSymbolProbability P u w) /
