@@ -10,9 +10,9 @@ $$
 
 Define the **strongly convex (overlapping) index set** $S_c \subseteq \{1, \dots, n\}$ as the largest subset on which no $w$ satisfies $y_i \langle w, x_i \rangle \ge 0$ for all $i \in S_c$ with strict inequality on some $i \in S_c$, let $L_c = \operatorname{span}\{x_i : i \in S_c\}$, and let $\Pi_c$ and $\Pi_\perp$ denote orthogonal projections onto $L_c$ and $L_c^\perp$.
 
-1. **Finite minimizer on $L_c$ (Theorem 2).** The restricted empirical risk $\mathcal{L}_{S_c}$ summed over $i \in S_c$ is strongly convex on every compact subset of $L_c$ and attains a unique minimizer $\bar{w} \in L_c$.
-2. **Separability on $L_c^\perp$ (Theorem 2).** The projected complement $\{(\Pi_\perp x_i, y_i) : i \notin S_c\}$ is completely linearly separable in $L_c^\perp$ (when $S_c \ne \{1, \dots, n\}$), with unique unit $\ell_2$ max-margin direction $\hat{u} \in L_c^\perp$.
-3. **Iterate asymptotics (Theorem 7).** Along gradient descent $w_{t+1} = w_t - \eta_t \nabla \mathcal{L}(w_t)$ initialized at $w_0 = 0$ with step-size schedule $\eta_t = 1 / \sqrt{t + 1}$ (or constant $\eta = 1$ in the completely separable case $S_c = \emptyset$),
+1. **Finite minimizer on $L_c$ (part of Theorem 2).** The restricted empirical risk $\mathcal{L}_{S_c}$ summed over $i \in S_c$ is strongly convex on every compact subset of $L_c$ and attains a unique minimizer $\bar{w} \in L_c$.
+2. **Separability on $L_c^\perp$ (part of Theorem 2).** The projected complement $\{(\Pi_\perp x_i, y_i) : i \notin S_c\}$ is completely linearly separable in $L_c^\perp$ (when $S_c \ne \{1, \dots, n\}$), with unique unit $\ell_2$ max-margin direction $\hat{u} \in L_c^\perp$.
+3. **Iterate asymptotics (implied by Theorem 7).** Along gradient descent $w_{t+1} = w_t - \eta_t \nabla \mathcal{L}(w_t)$ initialized at $w_0 = 0$ with step-size schedule $\eta_t = 1 / \sqrt{t + 1}$ (or constant $\eta = 1$ in the completely separable case $S_c = \emptyset$),
 
     $$
     \lim_{t \to \infty} \Pi_c w_t = \bar{w},
