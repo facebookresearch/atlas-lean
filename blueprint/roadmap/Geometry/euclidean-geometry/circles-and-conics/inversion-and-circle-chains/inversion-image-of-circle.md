@@ -14,11 +14,13 @@ If $y = c$ the image is the circle with center $c$ and radius $R^2/\rho$. If $y 
 
 Proof sketch: for $x \in \omega$, expand $|\iota(x) - c'|^2$ with $c'$ the claimed center, using $|x - c|^2 = |x - y|^2 + 2\langle x - y, y - c\rangle + d^2$ and $|x - y| = \rho$; surjectivity follows from $\iota \circ \iota = \mathrm{id}$ off $c$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; inversion is Mathlib's definition, written out in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the pages; the proof sketch above is a computation.
 
