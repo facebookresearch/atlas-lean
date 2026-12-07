@@ -25360,6 +25360,7 @@
   "WantedExt/Biology/Epidemiology/PulseVaccinationDelaySIRWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Pulse vaccination of logistic SI models"},
   "WantedExt/Biology/Epidemiology/PulseVaccinationLogisticSIWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Pulse vaccination of logistic SI models"},
   "WantedExt/Biology/Epidemiology/RegularGraphonMinimizesReproductionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/Epidemiology/SEIRVaccinationPlasmaWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/Epidemiology/SIRICUViabilityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "WantedExt/Biology/Epidemiology/SIRSingleSwitchInterventionWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "WantedExt/Biology/Epidemiology/SISLogisticCutoffWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Moment-closure bounds for the stochastic SIS epidemic", "folder": "moment-closure-bounds-for-the-stochastic-sis-epidemic"},
