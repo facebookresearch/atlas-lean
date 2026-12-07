@@ -5,19 +5,8 @@ and $(\tfrac12, \tfrac12)$ on $\{0, 1\}^{\mathbb{N}}$ are not measure-theoretica
 measure-preserving maps, inverse to each other almost everywhere, intertwines the two shifts almost everywhere.
 Their entropies are $\log 3$ and $\log 2$.
 
-Fixed and periodic points form null sets for these measures, so counting them gives nothing; entropy is the
-invariant that separates the two schemes. Before entropy, all Bernoulli schemes were known to be spectrally isomorphic, and whether they are all
-isomorphic was open; entropy settled the question. Ornstein later showed that entropy is a complete
-invariant among Bernoulli schemes.
-
-## Informally uses
-
-- [Entropy of a Bernoulli shift](ks-entropy-bernoulli-shift.md): the two entropies are $\log 3 \ne \log 2$.
-- [Entropy is an invariant of isomorphism modulo null sets](ks-entropy-eq-of-is-isomorphic-mod0.md): isomorphic
-  systems have equal entropy.
+Each ternary tail has three preimages under the one-sided shift, and each binary tail has two. Permuting the first ternary symbol preserves the uniform product measure. Thus for almost every ternary tail, a conjugacy modulo null sets would have to map its three preimages injectively into one binary fiber, which has room for only two. For the invertible two-sided shifts each fiber instead has one point. Entropy distinguishes those shifts and also gives an alternative argument in the one-sided case.
 
 ## Sources
 
-- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), Proposition 4.6; Corollary 3.1 (all invertible Bernoulli
-  schemes are spectrally isomorphic) and the introduction to Chapter 4 (the isomorphism problem and
-  Ornstein's theorem).
+- O. Sarig, *Lecture Notes on Ergodic Theory* (2023), Definition 1.3 (isomorphism modulo null sets) and Proposition 4.6 (entropy of a Bernoulli shift).
