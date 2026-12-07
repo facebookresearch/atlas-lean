@@ -61,17 +61,18 @@ $\sigma_0$ for $t > T$. -/
 noncomputable def singleSwitch (σ₀ T τ t : ℝ) : ℝ :=
   if t < τ ∨ T < t then σ₀ else 0
 
-/-- With no running cost, maximizing the final susceptible fraction has a unique optimal
-measurable control up to equality almost everywhere on `[0, T]`. It runs uncontrolled until
-`τ` and applies the strongest intervention for the rest of the window. If
-`x₀ ≤ 1 / (σ₀ * (1 - exp (-γ * T)))`, then `τ = 0`; otherwise `τ ∈ (0, T)` is the unique
-intersection of the uncontrolled susceptible trajectory with the moving threshold
-`1 / (σ₀ * (1 - exp (-γ * (T - τ))))`.
-
-The horizon is positive, as in the finite-time optimization problem in the source.
-Integral equations express the controlled dynamics for measurable controls; the choice of
-control value at the switch does not affect the objective or uniqueness almost everywhere.
-The supplied uncontrolled solution is the existing normalized SIR model.
+/-- Let $\gamma > 0$ (recovery rate), $\sigma_0 > 0$ (basic reproduction number) and $T > 0$, and
+start the normalized SIR model from susceptible and infected fractions $x_0 > 0$, $y_0 > 0$ with
+$x_0 + y_0 \le 1$; $x_u$ is the susceptible fraction of the uncontrolled solution (reproduction
+number $\sigma_0$) from that state. There is a $\tau \in [0, T)$ such that the single-switch control
+$\sigma^*$ ($\sigma_0$ for $t < \tau$, $0$ for $\tau \le t \le T$, $\sigma_0$ for $t > T$) is
+admissible and has a controlled solution, and for every admissible control $\sigma$ (measurable,
+$0 \le \sigma(t) \le \sigma_0$ on $[0, T]$, $\sigma(t) = \sigma_0$ for $t > T$) with a controlled
+solution (integral form, no running cost), the final susceptible fraction of the uncontrolled
+continuation from the state at time $T$ is at most that of $\sigma^*$, with equality if and only if
+$\sigma = \sigma^*$ almost everywhere on $[0, T]$. If $x_0 \le 1 / (\sigma_0 (1 - e^{-\gamma T}))$,
+then $\tau = 0$; otherwise $\tau \in (0, T)$ is the unique $s \in (0, T)$ with
+$x_u(s) = 1 / (\sigma_0 (1 - e^{-\gamma (T - s)}))$.
 
 Source: D. I. Ketcheson, "Optimal control of an SIR epidemic through finite-time
 non-pharmaceutical intervention", Journal of Mathematical Biology 83 (2021), 7,
