@@ -29,6 +29,9 @@ noncomputable section
 
 namespace MathlibExt.GraphTheory.HararyHillCrossingNumberWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OPG-307`),
+CC BY 4.0. -/
+
 /-- The Harary–Hill candidate value for the crossing number of `K_n`. -/
 def hararyHillNumber (n : ℕ) : ℕ :=
   ((n / 2) * ((n - 1) / 2) * ((n - 2) / 2) * ((n - 3) / 2)) / 4
