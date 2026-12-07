@@ -9,8 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.Prod
+import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.UniqueFactorizationDomain.GCDMonoid
+import Mathlib.Tactic.Ring
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Moebius
@@ -524,6 +528,81 @@ private theorem partial_eq_pairs [Finite F] (α β : F[X] → ℂ) (k : ℤ) :
   rw [monicConvPartialSum, finsum_mem_eq_finite_toFinset_sum _ (finite_monics k)]
   simpa only [monics, one_mul] using sum_conv_eq_pairs α β (fun _ => 1) k
 
+-- Group the pairs first by total degree, then by the degree of the first factor.
+private theorem card_pairs_nat [Fintype F] (N : ℕ) :
+    (pairs (F := F) (N : ℤ)).card =
+      ∑ d ∈ Finset.range (N + 1), (d + 1) * Fintype.card F ^ d := by
+  classical
+  let e : ↥(pairs (F := F) (N : ℤ)) ≃
+      Σ d : Fin (N + 1), Σ i : Fin (d.val + 1),
+        {f : F[X] // f.Monic ∧ f.natDegree = i.val} ×
+          {g : F[X] // g.Monic ∧ g.natDegree = d.val - i.val} :=
+    { toFun := fun x ↦ by
+        have hx := mem_pairs.mp x.property
+        let k := x.val.1.natDegree + x.val.2.natDegree
+        have hk : k ≤ N := by
+          dsimp [k]
+          exact_mod_cast hx.2.2
+        let d : Fin (N + 1) := ⟨k, Nat.lt_succ_of_le hk⟩
+        let i : Fin (d.val + 1) := ⟨x.val.1.natDegree, by dsimp [d, k]; omega⟩
+        exact ⟨d, i, ⟨x.val.1, hx.1, rfl⟩, ⟨x.val.2, hx.2.1, by dsimp [d, i, k]; omega⟩⟩
+      invFun := fun x ↦ by
+        let d := x.1
+        let i := x.2.1
+        let f := x.2.2.1
+        let g := x.2.2.2
+        refine ⟨(f.val, g.val), mem_pairs.mpr ⟨f.property.1, g.property.1, ?_⟩⟩
+        change (f.val.natDegree : ℤ) + (g.val.natDegree : ℤ) ≤ (N : ℤ)
+        rw [f.property.2, g.property.2]
+        have hi : i.val ≤ d.val := Nat.le_of_lt_succ i.isLt
+        have hd : d.val ≤ N := Nat.le_of_lt_succ d.isLt
+        exact_mod_cast (show i.val + (d.val - i.val) ≤ N by omega)
+      left_inv := by rintro ⟨⟨f, g⟩, _⟩; rfl
+      right_inv := by
+        rintro ⟨⟨d, hd⟩, ⟨i, hi⟩, ⟨f, hf, hfi⟩, ⟨g, hg, hgi⟩⟩
+        change f.natDegree = i at hfi
+        change g.natDegree = d - i at hgi
+        change i < d + 1 at hi
+        subst i
+        have hdeg : d = f.natDegree + g.natDegree := by omega
+        subst d
+        rfl }
+  let coeffs (d : ℕ) : {f : F[X] // f.Monic ∧ f.natDegree = d} ≃ (Fin d → F) :=
+    (monicEquivDegreeLT d).trans (degreeLTEquiv F d).toEquiv
+  let ec := e.trans (Equiv.sigmaCongrRight fun d ↦ Equiv.sigmaCongrRight fun i ↦
+    Equiv.prodCongr (coeffs i.val) (coeffs (d.val - i.val)))
+  have hcard (d : Fin (N + 1)) :
+      Fintype.card (Σ i : Fin (d.val + 1), (Fin i.val → F) × (Fin (d.val - i.val) → F)) =
+        (d.val + 1) * Fintype.card F ^ d.val := by
+    rw [Fintype.card_sigma]
+    calc
+      _ = ∑ _i : Fin (d.val + 1), Fintype.card F ^ d.val := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        have hi : i.val ≤ d.val := Nat.le_of_lt_succ i.isLt
+        simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← pow_add,
+          Nat.add_sub_of_le hi]
+      _ = _ := by simp [nsmul_eq_mul]
+  have h := Fintype.card_congr ec
+  rw [Fintype.card_coe, Fintype.card_sigma] at h
+  rw [h]
+  simp_rw [hcard]
+  rw [Fin.sum_univ_eq_sum_range (fun d ↦ (d + 1) * Fintype.card F ^ d)]
+
+private theorem sum_degree_mul_pow (q : ℂ) (N : ℕ) (hq : q ≠ 1) :
+    ∑ d ∈ Finset.range (N + 1), ((d : ℂ) + 1) * q ^ d =
+      (((N : ℂ) + 1) * q ^ (N + 2) - ((N : ℂ) + 2) * q ^ (N + 1) + 1) / (q - 1) ^ 2 := by
+  have h (n : ℕ) :
+      (∑ d ∈ Finset.range (n + 1), ((d : ℂ) + 1) * q ^ d) * (q - 1) ^ 2 =
+        q ^ n * (((n : ℂ) + 1) * q ^ 2 - ((n : ℂ) + 2) * q) + 1 := by
+    induction n with
+    | zero => simp [Finset.sum_range_one] <;> ring
+    | succ n ih =>
+        rw [Finset.sum_range_succ, add_mul, ih]
+        simp only [Nat.cast_succ, Nat.cast_add, Nat.cast_one, pow_succ] <;> ring
+  apply (eq_div_iff (pow_ne_zero _ (sub_ne_zero.mpr hq))).2
+  rw [h, pow_add q N 2, pow_add q N 1, pow_one]
+  ring
+
 open Classical in
 private theorem divisor_sum_eq_pairs [Finite F] (α β : F[X] →* ℂ) {f : F[X]}
     (hf : f.Monic) (k : ℤ) :
@@ -695,6 +774,36 @@ private theorem sum_conv_filter (α β : F[X] →* ℂ) {f g d ℓ : F[X]}
     ac_rfl
 
 end weightedMonicConvSum_eq_of_completelyMultiplicative
+
+open weightedMonicConvSum_eq_of_completelyMultiplicative in
+/-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
+field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
+constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
+number $N$,
+
+$$\sum_{f \text{ monic},\ \deg f \le N} (1 * 1)(f) =
+\frac{(N + 1) q^{N + 2} - (N + 2) q^{N + 1} + 1}{(q - 1)^2}.$$
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 4
+(`integers-2026-A80-prop-4`), case `h = 2`, `m = 1`. -/
+public theorem monic_sum_divisorCount_natDegree_le {F : Type*} [Field F] [Fintype F]
+    (N : ℕ) :
+    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N},
+        monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f =
+      (((N + 1 : ℂ) * (Fintype.card F : ℂ) ^ (N + 2) - (N + 2) * (Fintype.card F : ℂ) ^ (N + 1)
+          + 1) / ((Fintype.card F : ℂ) - 1) ^ 2) := by
+  classical
+  calc
+    _ = monicConvPartialSum (F := F) (fun _ ↦ 1) (fun _ ↦ 1) (N : ℤ) := by
+      simp only [monicConvPartialSum, Int.ofNat_le]
+    _ = ((pairs (F := F) (N : ℤ)).card : ℂ) := by
+      rw [partial_eq_pairs]
+      simp [nsmul_eq_mul]
+    _ = _ := by
+      rw [card_pairs_nat]
+      simp only [Nat.cast_sum, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_pow]
+      exact sum_degree_mul_pow _ N (by exact_mod_cast (Fintype.one_lt_card (α := F)).ne')
 
 open weightedMonicConvSum_eq_of_completelyMultiplicative in
 /-- **Dirichlet convolution of completely multiplicative functions at a product.** Let $F$ be a

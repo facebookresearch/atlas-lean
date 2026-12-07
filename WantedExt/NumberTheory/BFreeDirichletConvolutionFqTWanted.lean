@@ -64,24 +64,6 @@ public theorem_wanted monic_perron_formula {F : Type*} [Field F] [Finite F]
           (∑' f : {f : F[X] // f.Monic}, a f * u ^ (f : F[X]).natDegree) /
             (u ^ n * (1 - u)) * u⁻¹
 
-/-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
-field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
-constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
-number $N$,
-
-$$\sum_{f \text{ monic},\ \deg f \le N} (1 * 1)(f) =
-\frac{(N + 1) q^{N + 2} - (N + 2) q^{N + 1} + 1}{(q - 1)^2}.$$
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Proposition 4
-(`integers-2026-A80-prop-4`), case `h = 2`, `m = 1`. -/
-public theorem_wanted monic_sum_divisorCount_natDegree_le {F : Type*} [Field F] [Fintype F]
-    (N : ℕ) :
-    ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f.natDegree ≤ N},
-        monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f =
-      (((N + 1 : ℂ) * (Fintype.card F : ℂ) ^ (N + 2) - (N + 2) * (Fintype.card F : ℂ) ^ (N + 1)
-          + 1) / ((Fintype.card F : ℂ) - 1) ^ 2)
-
 /-- **Norm of a polynomial over a finite field.** Let $F$ be a finite field with $q$ elements. The
 norm of a nonzero $f \in F[T]$ is the real number $|f| = q^{\deg f}$, and $|0| = 0$.
 
