@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.AsymmetricESS
+public import MathlibExt.GameTheory.EvolutionaryGame
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Topology.Algebra.Order.Field
@@ -45,8 +46,8 @@ existence of a mixed ESS in two-patch landscapes.
   landscape where some strategy persists: an ESS satisfies the source's equations at every patch
   it uses, a strategy that satisfies them at every patch is an ESS, the characterization of pure
   ESSs, and the existence of a mixed ESS in a two-patch landscape.
-* `exists_isESS_pos_of_growth_neg`: a two-patch landscape whose ESS uses a sink patch, a patch with
-  a negative growth rate.
+* `exists_isESS_pos_weight_on_sink_patch`: a two-patch landscape with an ESS that uses a sink patch,
+  a patch with a negative growth rate.
 
 ## Implementation notes
 
@@ -72,16 +73,21 @@ the pure case with `≤`.
 
 The source defines an ESS by `I(α, β) < 0` for every strategy `β ≠ α`, with
 `I(α, β) = β · (μ - σ β / 2)` when the resident does not persist (Proposition 3.1, (3.5)); when
-some strategy persists this is the same notion (`isESS_iff_forall_invasionRate_neg`). The ESS here
-is non-invadability through invasion rates, not a condition on the payoffs of a matrix game, so it
-is not an instance of `MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable` or
-`MathlibExt.Biology.Dynamics.Replicator.IsESS`.
+some strategy persists this is the same notion (`isESS_iff_forall_invasionRate_neg`). Read with
+`I(s, t)` as the payoff of `t` against `s`, main's
+`MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable` differs in two ways: it also accepts
+a strategy `β` with `I(α, β) = I(α, α)` that the second condition of Maynard Smith rules out, where
+the source asks for a strict inequality, and it does not ask the resident to persist. When `κ > 0`,
+`σ` is positive definite and some strategy persists, the two notions agree
+(`isESS_iff_isEvolutionarilyStable`): the strict concavity of `β ↦ I(α, β)` rules out the tie.
+`MathlibExt.Biology.Dynamics.Replicator.IsESS` is a condition on matrix games.
 
 Strategies are the library's mixed strategies, `MathlibExt.Biology.Dynamics.AsymmetricESS.IsMixed`.
 `NoisyPatchModel.stochasticGrowthRate`, the stochastic growth rate `α · (μ - σ α / 2)`, and
 `NoisyPatchModel.competitionInner`, the inner product `⟨α, β⟩_κ = ∑ i, κ i α i β i`, are
 undocumented parts of the statements (Evans, Hening and Schreiber, Section 2 and
-Proposition 2.3). Supporting public lemma: `NoisyPatchModel.isESS_iff_forall_invasionRate_neg`.
+Proposition 2.3). Supporting public lemmas: `NoisyPatchModel.isESS_iff_forall_invasionRate_neg`
+and `NoisyPatchModel.isESS_iff_isEvolutionarilyStable`.
 
 ## References
 
@@ -98,7 +104,8 @@ open Matrix Finset MathlibExt.Biology.Dynamics.AsymmetricESS
 namespace Domains.Biology.Ecology.NoisyPatchSelection
 
 /-- **Patch landscape with environmental noise.** Patches `i : ι` with intrinsic growth rates `μ i`,
-strengths of intraspecific competition `κ i` and the covariance matrix `σ` of the patch noise.
+strengths of intraspecific competition `κ i` and the covariance matrix `σ` of the patch noise. Any
+real values are allowed.
 
 Source: introduced here, for the landscape of S. N. Evans, A. Hening and S. J. Schreiber
 (J. Math. Biol. 71(2) (2015) 325–359; numbering of arXiv:1404.6759v2, the version read:
@@ -125,7 +132,7 @@ def competitionInner (α β : ι → ℝ) : ℝ :=
 
 /-- **Invasion rate of a patch-selection strategy.** The invasion rate of `β` into the resident `α`:
 `I(α, β) = β · (μ - σ β / 2) - ⟨α, β⟩_κ / ⟨α, α⟩_κ · α · (μ - σ α / 2)` when
-`α · (μ - σ α / 2) > 0`, and `I(α, β) = β · (μ - σ β / 2)` otherwise.
+`α · (μ - σ α / 2) > 0`, with `x / 0` read as `0`, and `I(α, β) = β · (μ - σ β / 2)` otherwise.
 
 Source: introduced here, for the invasion rate of S. N. Evans, A. Hening and S. J. Schreiber
 (J. Math. Biol. 71(2) (2015) 325–359; numbering of arXiv:1404.6759v2, the version read:
@@ -241,16 +248,6 @@ private theorem rate_add_smul (hσ : L.σ.IsHermitian) {α : ι → ℝ}
     sum_congr rfl fun i _ => by ring]
   ring
 
--- The segment from a mixed strategy to another stays in the simplex.
-private theorem isMixed_add_smul_sub {α β : ι → ℝ} (hα : IsMixed α) (hβ : IsMixed β) {t : ℝ}
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : IsMixed (α + t • (β - α)) := by
-  refine ⟨fun i => ?_, ?_⟩
-  · simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    nlinarith [hα.1 i, hβ.1 i]
-  · simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib,
-      ← mul_sum, sum_sub_distrib, hα.2, hβ.2]
-    ring
-
 /-! ### First-order conditions -/
 
 -- The first-order conditions are necessary: if `rate α β ≤ 0` on the simplex, then
@@ -275,7 +272,7 @@ private theorem grad_le_of_rate_nonpos (hσ : L.σ.IsHermitian) {α : ι → ℝ
   have ht0 : 0 < t := lt_min one_pos (div_pos hGpos hQ1)
   have ht1 : t ≤ 1 := min_le_left _ _
   have htG : t ≤ G / (|Q| + 1) := min_le_right _ _
-  have hle := h _ (isMixed_add_smul_sub hα (isMixed_single j) ht0.le ht1)
+  have hle := h _ (hα.add_smul_sub (isMixed_single j) ht0.le ht1)
   rw [rate_add_smul hσ hK] at hle
   -- `t G ≤ t² Q / 2 ≤ t² |Q| / 2 < t G`
   have h1 : t * (t * Q) ≤ t * (t * |Q|) :=
@@ -413,8 +410,11 @@ persist, `α · (μ - σ α / 2) > 0`. Then:
    `μ j - σ j j / 2 > -σ j j / 2 + σ i j - σ i i / 2` for both patches `i` and the other patch `j`.
 
 Source: S. N. Evans, A. Hening and S. J. Schreiber, J. Math. Biol. 71(2) (2015) 325–359,
-numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1, which states the condition of
-item 2 with a strict inequality. -/
+numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1.
+
+Source's version: Theorem 5.1 states the equations of item 1 for an ESS whose support has at least
+two patches, and their converse only for a strategy that uses every patch; it states the condition
+of item 2 with a strict inequality. -/
 theorem isESS_characterization [DecidableEq ι] (hκ : ∀ i, 0 < L.κ i) (hσ : L.σ.PosDef)
     (hmax : ∃ β, IsMixed β ∧ 0 < L.stochasticGrowthRate β) :
     (∀ α, L.IsESS α → ∀ i, 0 < α i →
@@ -460,7 +460,7 @@ theorem isESS_characterization [DecidableEq ι] (hκ : ∀ i, 0 < L.κ i) (hσ :
     have hpb : ∀ t, path t b = t := fun t => by
       simp [path, hba]
     have hmixed : ∀ t, 0 ≤ t → t ≤ 1 → IsMixed (path t) := fun t ht0 ht1 =>
-      isMixed_add_smul_sub (isMixed_single a) (isMixed_single b) ht0 ht1
+      (isMixed_single a).add_smul_sub (isMixed_single b) ht0 ht1
     have hK : ∀ t, 0 ≤ t → t ≤ 1 → L.competitionInner (path t) (path t) ≠ 0 :=
       fun t ht0 ht1 => (competitionInner_self_pos hκ (hmixed t ht0 ht1)).ne'
     let F : ℝ → ℝ := fun t => L.grad (path t) b - L.grad (path t) a
@@ -534,14 +534,58 @@ theorem isESS_iff_forall_invasionRate_neg
   simp only [invasionRate, hle, ↓reduceIte] at this
   linarith
 
+-- With `I(s, t)` as the payoff of `t` against `s`, `IsESS` is Maynard Smith's evolutionary
+-- stability when `κ > 0`, `σ` is positive definite and some strategy persists.
+theorem isESS_iff_isEvolutionarilyStable (hκ : ∀ i, 0 < L.κ i) (hσ : L.σ.PosDef)
+    (hmax : ∃ β, IsMixed β ∧ 0 < L.stochasticGrowthRate β) (α : {β : ι → ℝ // IsMixed β}) :
+    L.IsESS α.1 ↔ MathlibExt.GameTheory.EvolutionaryGame.IsEvolutionarilyStable
+      (fun t s : {β : ι → ℝ // IsMixed β} => L.invasionRate s.1 t.1) α := by
+  have hK := (competitionInner_self_pos hκ α.2).ne'
+  have hself : 0 < L.stochasticGrowthRate α.1 → L.invasionRate α.1 α.1 = 0 := fun hpos => by
+    simp only [invasionRate, hpos, ↓reduceIte, div_self hK, one_mul, sub_self]
+  constructor
+  · rintro ⟨-, hpos, hinv⟩ t ht
+    left
+    dsimp only
+    rw [hself hpos]
+    exact hinv t.1 t.2 fun h => ht (Subtype.ext h)
+  · intro h
+    by_cases hpos : 0 < L.stochasticGrowthRate α.1
+    · have hrate : ∀ β, IsMixed β → L.rate α.1 β ≤ 0 := fun β hβ => by
+        by_cases hβα : β = α.1
+        · rw [hβα, rate_self hK]
+        · have hb := h ⟨β, hβ⟩ fun h' => hβα (congrArg Subtype.val h')
+          have hle : L.invasionRate α.1 β ≤ 0 := by
+            rcases hb with hb | hb
+            · dsimp only at hb
+              rw [hself hpos] at hb
+              exact hb.le
+            · dsimp only at hb
+              rw [hself hpos] at hb
+              exact hb.1.le
+          simpa only [invasionRate, hpos, ↓reduceIte, rate] using hle
+      exact (isESS_iff_grad_le hκ hσ hmax α.1).2
+        ⟨α.2, grad_le_of_rate_nonpos hσ.isHermitian α.2 hK hrate⟩
+    · exfalso
+      obtain ⟨β, hβ, hβpos⟩ := hmax
+      have hβα : (⟨β, hβ⟩ : {β : ι → ℝ // IsMixed β}) ≠ α := fun h' => by
+        rw [← h'] at hpos
+        exact hpos hβpos
+      rcases h ⟨β, hβ⟩ hβα with hb | hb
+      · simp only [invasionRate, hpos, ↓reduceIte] at hb
+        linarith [not_lt.1 hpos]
+      · simp only [invasionRate, hpos, ↓reduceIte] at hb
+        linarith [not_lt.1 hpos, hb.1]
+
 end NoisyPatchModel
 
-/-- **Noise can make the ESS use a sink patch.** There is a landscape of two patches, with `κ > 0`,
-positive definite `σ` and a persistent strategy, whose ESS uses a patch `i` with `μ i < 0`.
+/-- **Noise can make an ESS use a sink patch.** There is a landscape of two patches, with `κ > 0`,
+positive definite `σ` and a persistent strategy, with an ESS that uses a patch `i` with `μ i < 0`.
 
 Source: S. N. Evans, A. Hening and S. J. Schreiber, J. Math. Biol. 71(2) (2015) 325–359,
-numbering of arXiv:1404.6759v2 (the version read): Section 5, the discussion of (5.4) and Fig. 2. -/
-theorem exists_isESS_pos_of_growth_neg :
+numbering of arXiv:1404.6759v2 (the version read): Section 5, the discussion of (5.4); the
+landscape of the example is chosen here. -/
+theorem exists_isESS_pos_weight_on_sink_patch :
     ∃ L : NoisyPatchModel (Fin 2), (∀ i, 0 < L.κ i) ∧ L.σ.PosDef ∧
       (∃ β, IsMixed β ∧ 0 < L.stochasticGrowthRate β) ∧
       ∃ α, L.IsESS α ∧ ∃ i, L.μ i < 0 ∧ 0 < α i := by
