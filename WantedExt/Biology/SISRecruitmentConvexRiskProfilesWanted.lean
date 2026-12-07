@@ -31,9 +31,7 @@ open scoped ContDiff ENNReal
 
 /-- `μ` has the infection density `ρ x = (Λ - h x + dS * h'' x) / η x` on the open
 interval `(a, b)`: `ρ` is nonnegative and integrable on `(a, b)`, and
-`μ B = ENNReal.ofReal (∫ x in B, ρ x)` for every measurable `B ⊆ (a, b)`.
-Nonnegativity and integrability make the real integral compatible with the
-`ℝ≥0∞`-valued measure. -/
+`μ B = ENNReal.ofReal (∫ x in B, ρ x)` for every measurable `B ⊆ (a, b)`. -/
 def HasInfectionDensity (a b Λ dS : ℝ) (h η : ℝ → ℝ) (μ : Measure ℝ) : Prop :=
   let ρ := fun x => (Λ - h x + dS * deriv (deriv h) x) / η x
   (∀ x ∈ Set.Ioo a b, 0 ≤ ρ x) ∧
@@ -123,20 +121,19 @@ represented on all of `ℝ`.
 
 The hypotheses retain the prerequisite's finite measure, weak equation,
 convergence, contact support, positive infection mass, and obstacle bounds.
-Classical exterior regularity is explicit. Density statements apply to
-Borel subsets of open contact intervals. Their nonnegative integrable
-densities and the positive boundary mass justify conversion by
-`ENNReal.ofReal`. Density clauses make no assertion about endpoint atoms.
+Density statements apply to Borel subsets of open contact intervals.
 Endpoint derivatives use `derivWithin` on the closed habitat, as in the
 prerequisite.
 
 Source: R. Peng, Z.-A. Wang, G. Zhang and M. Zhou, Novel spatial profiles of
 some diffusive SIS epidemic models, J. Math. Biol. 87, 81 (2023),
-https://doi.org/10.1007/s00285-023-02013-4; arXiv:2301.01012.
-Journal Theorem 2.3 (i)-(iii), equations (2.9)-(2.21), and its symmetric and
-minimum-interval refinements (arXiv equations (2.15)-(2.27)). The interior
-singleton notation in the source is interpreted as a density according to
-the weak formulation of Theorem 2.2. -/
+https://doi.org/10.1007/s00285-023-02013-4; preprint arXiv:2301.01012v1, under the title
+"Novel Spatial Profiles of Population Distribution of Two Diffusive SIS Epidemic Models with
+Mass Action Infection Mechanism and Small Movement Rate for the Infected Individuals".
+Journal version: Theorem 2.3 (i)-(iii), equations (2.9)-(2.21) (equations (2.15)-(2.27) in the
+arXiv preprint). The interior singleton notation in the source is interpreted as a density
+according to the weak formulation of Theorem 2.2. The source does not prove that the boundary
+masses are positive. -/
 theorem_wanted explicit_infection_profiles
     (L Λ dS : ℝ) (hL : 0 < L) (hΛ : 0 < Λ) (hdS : 0 < dS)
     (β γ η : ℝ → ℝ)
