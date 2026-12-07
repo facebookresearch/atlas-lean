@@ -176,9 +176,9 @@ def auditReport : TacticM MessageData := withMainContext do
           coherence bridge)."
       else
         interVerdict :=
-          m!"STALLS at the search: the generator counts agree but no \
-          sequence of disjoint adjacent transpositions relates the two \
-          orders."
+          m!"UNKNOWN — the generator counts agree, but no sequence was \
+          found within the bounded strict/non-strict search (fuel 400). \
+          Search exhaustion does not refute a relating sequence."
   catch ex =>
     interVerdict := m!"could not be analysed: {ex.toMessageData}"
   out := out ++ m!"  verdict: {interVerdict}" ++ Format.line

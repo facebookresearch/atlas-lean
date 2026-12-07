@@ -56,9 +56,9 @@ theorem shift {C : Type u} [Category.{v} C] {W X Y Z : C} (p : W ⟶ X) (q : X �
 /-- Heads that make a factor purely bicategory-structural.  `BicategoricalCoherence.iso` is here
 deliberately: a bare `⊗𝟙.hom` left behind by unfolding `⊗≫` is structure, not a generator. -/
 def bicatStructuralHeads : Array Name :=
-  #[``Iso.refl, ``Iso.trans, ``Iso.symm, ``Bicategory.associator, ``Bicategory.leftUnitor,
-    ``Bicategory.rightUnitor, ``Bicategory.whiskerLeftIso, ``Bicategory.whiskerRightIso,
-    ``CategoryStruct.id, ``BicategoricalCoherence.iso, ``eqToHom, ``eqToIso]
+  #[``Iso.refl, ``Bicategory.associator, ``Bicategory.leftUnitor,
+    ``Bicategory.rightUnitor, ``CategoryStruct.id, ``BicategoricalCoherence.iso,
+    ``eqToHom, ``eqToIso]
 
 /-- Heads that make a factor a *pseudofunctor constraint* — invisible to `bicategory`, visible to
 `functor_coherence`. -/
@@ -96,7 +96,17 @@ private def headKind (core : Expr) : Option Kind :=
       else none
   | _ => none
 
-/-- Classify a 2-cell.  Whiskering is transparent; composition joins. -/
+/- Rebuild the selected projection from the inner Iso's own category,
+instance, endpoints and universe levels. No instance is resynthesised. -/
+private def isoComponent? (iso : Expr) (useInv : Bool) : MetaM (Option Expr) := do
+  let ty ← whnfR (← inferType iso)
+  unless ty.isAppOfArity ``Iso 4 do return none
+  let .const _ levels := ty.getAppFn | return none
+  let name := if useInv then ``Iso.inv else ``Iso.hom
+  return some (mkAppN (mkConst name levels) (ty.getAppArgs.push iso))
+
+/-- Classify a 2-cell. Whiskering is transparent; composition joins.
+Iso wrappers preserve the kind of the actual hom/inv components. -/
 partial def kindOf (e : Expr) : MetaM Kind := do
   let e ← instantiateMVars e
   if e.isAppOfArity ``CategoryStruct.comp 7 then
@@ -107,6 +117,27 @@ partial def kindOf (e : Expr) : MetaM Kind := do
     return ← kindOf e.appArg!
   if e.isAppOfArity ``Bicategory.whiskerRight 9 then
     return ← kindOf (e.getArg! 7)
+  if e.isAppOfArity ``Iso.hom 5 || e.isAppOfArity ``Iso.inv 5 then
+    let useInv := e.isAppOfArity ``Iso.inv 5
+    let iso := e.appArg!
+    let args := iso.getAppArgs
+    if iso.isAppOf ``Iso.mk && args.size ≥ 4 then
+      return ← kindOf args[args.size - (if useInv then 3 else 4)]!
+    if iso.isAppOf ``Iso.symm && args.size > 0 then
+      if let some component ← isoComponent? args[args.size - 1]! (!useInv) then
+        return ← kindOf component
+    if iso.isAppOf ``Iso.trans && args.size ≥ 2 then
+      let first := args[args.size - (if useInv then 1 else 2)]!
+      let second := args[args.size - (if useInv then 2 else 1)]!
+      if let some firstComponent ← isoComponent? first useInv then
+        if let some secondComponent ← isoComponent? second useInv then
+          return Kind.join (← kindOf firstComponent) (← kindOf secondComponent)
+    if iso.isAppOf ``Bicategory.whiskerLeftIso && args.size > 0 then
+      if let some component ← isoComponent? args[args.size - 1]! useInv then
+        return ← kindOf component
+    if iso.isAppOf ``Bicategory.whiskerRightIso && args.size ≥ 2 then
+      if let some component ← isoComponent? args[args.size - 2]! useInv then
+        return ← kindOf component
   let core := peelIso e
   if core.isAppOf ``CategoryTheory.Prod.mkHom then
     let args := core.getAppArgs

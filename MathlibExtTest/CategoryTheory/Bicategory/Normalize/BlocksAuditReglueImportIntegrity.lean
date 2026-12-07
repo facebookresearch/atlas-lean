@@ -208,4 +208,100 @@ example (x : CarrierB) : FamilyA x = FamilyA x := by
       throwError "functional client: carrier-synonym argument condition was missed"
   rfl
 
+
+/- Component-sensitive wrapper probes use actual bundled Iso components. -/
+private meta def checkWrapperKind (expected : CategoryTheory.Normalize.Kind) : TacticM Unit := do
+  let some (_, lhs, _) := (← whnfR (← (← getMainGoal).getType)).eq? |
+    throwError "functional client: expected wrapper equation"
+  unless (← CategoryTheory.Normalize.kindOf lhs) == expected do
+    throwError "functional client: Iso wrapper discarded its component kind"
+
+example {a b : B} {f g : a ⟶ b} (e : f ≅ g) :
+    e.symm.hom = e.symm.hom := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b : B} {f g : a ⟶ b} (e : f ≅ g) :
+    e.symm.inv = e.symm.inv := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b : B} {f g h : a ⟶ b} (e : f ≅ g) (d : g ≅ h) :
+    (e ≪≫ d).hom = (e ≪≫ d).hom := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b : B} {f g h : a ⟶ b} (e : f ≅ g) (d : g ≅ h) :
+    (e ≪≫ d).inv = (e ≪≫ d).inv := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b c : B} (l : a ⟶ b) {f g : b ⟶ c} (e : f ≅ g) :
+    (whiskerLeftIso l e).hom = (whiskerLeftIso l e).hom := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b c : B} (l : a ⟶ b) {f g : b ⟶ c} (e : f ≅ g) :
+    (whiskerLeftIso l e).inv = (whiskerLeftIso l e).inv := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b c : B} {f g : a ⟶ b} (e : f ≅ g) (r : b ⟶ c) :
+    (whiskerRightIso e r).hom = (whiskerRightIso e r).hom := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b c : B} {f g : a ⟶ b} (e : f ≅ g) (r : b ⟶ c) :
+    (whiskerRightIso e r).inv = (whiskerRightIso e r).inv := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+-- Composition retains the generator even when the other factor is structural.
+example {a b : B} {f g : a ⟶ b} (e : f ≅ g) :
+    (e ≪≫ Iso.refl g).hom = (e ≪≫ Iso.refl g).hom := by
+  run_tac checkWrapperKind .gen
+  rfl
+
+example {a b c d : B} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
+    ((α_ f g h).symm ≪≫ α_ f g h).inv =
+      ((α_ f g h).symm ≪≫ α_ f g h).inv := by
+  run_tac checkWrapperKind .bicat
+  rfl
+
+example {C : Type uC} [Bicategory.{wC, vC} C] (F : B ⥤ᵖ C) (a : B) :
+    (F.mapId a).symm.hom = (F.mapId a).symm.hom := by
+  run_tac checkWrapperKind .functor
+  rfl
+
+example {C : Type uC} [Bicategory.{wC, vC} C] (F : B ⥤ᵖ C) (a : B) :
+    (F.mapId a ≪≫ (F.mapId a).symm).inv =
+      (F.mapId a ≪≫ (F.mapId a).symm).inv := by
+  run_tac checkWrapperKind .functor
+  rfl
+
+example {C : Type uC} [Bicategory.{wC, vC} C] (F : B ⥤ᵖ C)
+    (a : B) {x : C} (l : x ⟶ F.obj a) :
+    (whiskerLeftIso l (F.mapId a)).hom = (whiskerLeftIso l (F.mapId a)).hom := by
+  run_tac checkWrapperKind .functor
+  rfl
+
+example {C : Type uC} [Bicategory.{wC, vC} C] (F : B ⥤ᵖ C)
+    (a : B) {x : C} (r : F.obj a ⟶ x) :
+    (whiskerRightIso (F.mapId a) r).inv = (whiskerRightIso (F.mapId a) r).inv := by
+  run_tac checkWrapperKind .functor
+  rfl
+
+-- The existing search can return none on a reflexive one-item word at fuel one.
+-- No factorial search or timing value is needed to show that none is not a refutation.
+example {a b : B} {f g : a ⟶ b} (η : f ⟶ g) : η = η := by
+  run_tac
+    let some (_, lhs, _) := (← whnfR (← (← getMainGoal).getType)).eq? |
+      throwError "functional client: expected bounded-search equation"
+    let items ← CategoryTheory.Interchange.collect lhs #[] #[]
+    unless items.size == 1 do
+      throwError "functional client: bounded-search control lost its one item"
+    let result ← CategoryTheory.Interchange.search items true 1 items 0 #[]
+    unless result.isNone do
+      throwError "functional client: expected the existing depth-bound result"
+  rfl
 end MathlibExtTest.CategoryTheory.Bicategory.Normalize.BlocksAuditReglueImportIntegrity
