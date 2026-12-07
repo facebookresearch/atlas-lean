@@ -12,6 +12,7 @@ Exact pattern matching (naive, finite automaton, Knuth-Morris-Pratt, Boyer-Moore
 - [Recursive prefix-free parsing](recursive-prefix-free-parsing/README.md)
 - [String matching with finite automata](string-matching-with-finite-automata/README.md)
 - [Z algorithm](z-algorithm/README.md)
+- [Lower bounds on string attractors](card-le-card-of-is-string-attractor.md)
 - [Aho–Corasick: semantic specification of the state and the reports](aho-corasick-semantic-specification-of-the-state/README.md)
 - [Boyer–Moore string-search algorithm](boyer-moore-string-search-algorithm/README.md)
 - [Winnowing and minimizers](winnowing-and-minimizers/README.md)
