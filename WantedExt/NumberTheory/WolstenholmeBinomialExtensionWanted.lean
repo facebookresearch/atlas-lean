@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.WolstenholmePolynomialParts
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeZpowValuation
 public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix
+public import MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCbar
 
 /-!
 # Extensions of Wolstenholme's theorem by binomial coefficients
@@ -43,7 +44,9 @@ out with a strict inner range. Where the modulus is `p^{s + v_p(B)}` with an int
 `norm_sub_taylor_le_of_norm_le` is proved in
 `MathlibExt.NumberTheory.WolstenholmeBinomialExtensionNormSubTaylorLeOfNormLe`. The theorem
 `ringChoose_mul_prime_sub_congr_pow_six` is proved in
-`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`.
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrPowSix`. The
+theorem `ringChoose_mul_prime_sub_congr_cbar` is proved in
+`MathlibExt.NumberTheory.WolstenholmeBinomialExtensionRingChooseMulPrimeSubCongrCbar`.
 -/
 
 namespace MetaMathlibExt
@@ -55,34 +58,6 @@ open Polynomial
 /-! ### Higher `p`-adic mean value theorem -/
 
 /-! ### The general congruence for `binom(np, kp)` -/
-
-/-- **Congruence for $\binom{np}{kp}$ with the coefficients $\bar C_{ji}$.** Let $p$ be a prime,
-let $m$ and $k$ be natural numbers with $m + 1 < p$, and let $n$ be an integer. For an integer
-$x$ and a natural number $r$ write $\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and set
-$\binom{x}{r} = 0$ for negative $r$. Let
-$$\bar C_{00} = \left( \binom{m-k}{m} + \binom{k+m-n}{m} + (-1)^{m+1} \binom{n-1}{m} - 1 \right)
-\binom{n}{k},$$
-let $\bar C_{ji} = \binom{n}{j} \binom{m-n}{m-j} \binom{n-j}{k-i}$, and let
-$$X = \binom{np}{kp} - \binom{n}{k} - \bar C_{00} -
-\sum_{1 \le i < j \le m} \bar C_{ji} \binom{jp}{ip}.$$
-Then either $X = 0$, or $\binom{n}{m+1} \ne 0$ and
-$v_p(X) \ge m + 1 + v_p\big(\binom{n}{m+1}\big)$, where $v_p$ is the $p$-adic valuation on
-$\mathbb{Q}$. With $v_p(0) = \infty$ this says $X \equiv 0 \pmod{p^{m+1+v_p(\binom{n}{m+1})}}$.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Lemma 4
-(`integers-2026-A32-lem-4`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_cbar (p m k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hmp : m + 1 < p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let C00 : ℚ :=
-      (C ((m : ℤ) - k) m + C ((k : ℤ) + m - n) m + (-1) ^ (m + 1) * C (n - 1) m - 1) * C n k
-    let Cbar : ℕ → ℕ → ℚ := fun j i =>
-      C n j * C ((m : ℤ) - n) (m - j) * (if i ≤ k then C (n - j) (k - i) else 0)
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      (C00 + ∑ j ∈ Finset.Icc 1 m, ∑ i ∈ Finset.Ico 1 j, Cbar j i * C ((j * p : ℕ) : ℤ) (i * p))
-    X = 0 ∨ (C n (m + 1) ≠ 0 ∧
-      ((m + 1 : ℕ) : ℤ) + padicValRat p (C n (m + 1)) ≤ padicValRat p X)
 
 /-- **The congruence for $\binom{np}{kp}$ with symmetrized coefficients.** Let $p$ be a prime,
 let $m$ and $k$ be natural numbers with $m + 1 < p$, and let $n$ be an integer. For an integer
