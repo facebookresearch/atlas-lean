@@ -15,3 +15,4 @@
 - [Linear combinations of rows](sum-smul-rows-mem.md)
 - [Interleaving preserves minimum distance](min-dist-interleave.md)
 - [Minimum distance of an interleaved field code](min-dist-interleave-2.md)
+- [Interleaved Code](interleaved-code.md)
