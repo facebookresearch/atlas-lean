@@ -14,15 +14,15 @@ $$\lim_{N\to\infty}\mathbb{E}\Big[\sum_{r=\tau_N(s)+1}^{\tau_N(t)} D_N(r)\Big] =
 
 and $\mathbb{E}[\tau_N(t) - \tau_N(s)] \le C_{t,s}N$ for a constant independent of $N$. Then $(G^{(n,N)}_{\tau_N(t)})_{t\ge0}$ converges to Kingman's $n$-coalescent in the sense of finite-dimensional distributions as $N \to \infty$.
 
-## Depends on
-
-- [Holding times of Kingman's coalescent](../../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
-
 ## Expansion
 
 Under the standing assumption, the conditional transition probability from partition $\xi$ to $\eta$ at step $t$, given the offspring counts of all the generations, is a balls-in-boxes count, $p_{\xi\eta}(t) = (N)_{|\xi|}^{-1}\sum_{i_1,\dots,i_{|\eta|}\ \text{distinct}} \prod_k (\nu_t^{(i_k)})_{b_k}$, where $b_k$ blocks of $\xi$ merge into block $k$ of $\eta$. Elementary bounds show the probability of no merger is $1 - \binom{|\xi|}{2}c_N(t)$ up to $O(D_N)$ and $O(N^{-2})$ errors, a single binary merger has probability $c_N(t) + O(D_N)$, and anything else is $O(D_N)$. The time change accumulates pair-merger probability at unit rate, so summed over $[\tau_N(s), \tau_N(t)]$ the products of transition matrices converge to $e^{(t-s)Q}$ with $Q$ the Kingman rate matrix; the $c_N^2$ and $D_N$ conditions kill the error terms, and an optional-stopping argument handles the randomness of $\tau_N$.
 
 The assumption conditions on the offspring counts of all the generations at once, because the finite-dimensional distributions are expectations of products of these conditional transition matrices. The per-generation form, with $a_t$ uniform given $\boldsymbol\nu_t$ alone, which exchangeable resampling schemes such as multinomial resampling satisfy, is weaker.
+
+Statement prerequisites:
+
+- [Holding times of Kingman's coalescent](../../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Sources
 
