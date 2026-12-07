@@ -12,13 +12,13 @@ $$\mathcal R_0 \;=\; \frac{\beta}{\mu}\,\bigl(1 - p_a + r_\beta\, p_a\bigr),$$
 
 independent of $\varepsilon$ and $p_t$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 Order the infected compartments as $(L, I_t, I_{nt}, I_a)$. New infections enter only $L$, so the new-infection matrix $F$ has a single nonzero row, $(0, \beta, \beta, r_\beta\beta)$. The transition matrix $V$ is lower triangular with diagonal $(\varepsilon, \mu, \mu, \mu)$ and off-diagonal entries $-(1-p_a)p_t\varepsilon$, $-(1-p_a)(1-p_t)\varepsilon$, $-p_a\varepsilon$ in the $L$ column. Since $F$ has rank one, the spectral radius of $FV^{-1}$ is its only nonzero eigenvalue, the $(L, L)$ entry: the expected number of new infections produced by one latent individual over its life, namely $\beta/\mu$ times the probability of becoming symptomatic plus $r_\beta\beta/\mu$ times the probability of becoming asymptomatic. The latency rate only delays transmission, and the travel split only relocates it. With $p_a = 0.33$ and $r_\beta = 0.5$, $\mathcal R_0 \approx 0.835\,\beta/\mu$. The worldwide simulations show that therapeutic antiviral use might mitigate such a pandemic up to $\mathcal R_0 \approx 1.9$ if drugs are available in all countries, and that cooperative sharing of stockpiles outperforms national use.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
