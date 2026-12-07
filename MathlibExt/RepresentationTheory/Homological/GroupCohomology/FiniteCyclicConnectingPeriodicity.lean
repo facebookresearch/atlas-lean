@@ -12,13 +12,13 @@ public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.Finite
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicRegularCoefficients
 
 /-!
-# Connecting homomorphisms commute with positive cyclic periodicity
+# Connecting homomorphisms and positive cyclic periodicity
 
-The actual norm or generator-difference lift computes the connecting class
-in every degree of a fixed parity. Native class projections are surjective,
-so those formulas prove the periodicity square for the connecting morphism.
-An actual regular middle coefficient also gives dimension shifting from the
-earned regular-coefficient vanishing.
+The coefficient lift formula computes the same connecting class in every
+degree of a fixed positive parity. The class projections are surjective, so
+the connecting homomorphisms commute with the two-degree periodicity
+isomorphisms. A regular middle coefficient has vanishing positive cohomology
+and consequently gives connecting isomorphisms for dimension shifting.
 -/
 
 @[expose] public noncomputable section
@@ -33,7 +33,7 @@ variable {k G : Type u} [CommRing k] [CommGroup G] [Fintype G]
 variable (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
 variable {X : ShortComplex (Rep k G)}
 
-/-- The odd-to-even native connecting map commutes with the constructed positive periodicity. -/
+/-- Odd-to-even connecting maps commute with the two-degree periodicity isomorphisms. -/
 @[reassoc]
 lemma nativeConnecting_odd_periodicity (hX : X.ShortExact) (i : ℕ) (hi : Odd i) :
     groupCohomology.δ hX (i + 2) (i + 3) rfl ≫
@@ -58,7 +58,7 @@ lemma nativeConnecting_odd_periodicity (hX : X.ShortExact) (i : ℕ) (hi : Odd i
     evenCoefficientPeriodicity_class, oddCoefficientPeriodicity_class,
     nativeConnecting_odd_class g hg hX i hi z y hy a ha]
 
-/-- The positive even-to-odd native connecting map commutes with actual periodicity. -/
+/-- Positive even-to-odd connecting maps commute with two-degree periodicity. -/
 @[reassoc]
 lemma nativeConnecting_even_periodicity (hX : X.ShortExact)
     (i : ℕ) [NeZero i] (hi : Even i) :
@@ -84,7 +84,7 @@ lemma nativeConnecting_even_periodicity (hX : X.ShortExact)
     oddCoefficientPeriodicity_class, evenCoefficientPeriodicity_class,
     nativeConnecting_even_class g hg hX i hi z y hy a ha]
 
-/-- A genuine short-exact sequence with actual regular middle coefficient gives positive dimension shifting. -/
+/-- A regular middle coefficient makes positive connecting homomorphisms isomorphisms. -/
 lemma nativeConnecting_regularMiddle_isIso (hX : X.ShortExact)
     (hMiddle : X.X₂ = Rep.leftRegular k G) (i : ℕ) [NeZero i] :
     IsIso (groupCohomology.δ hX i (i + 1) rfl) := by

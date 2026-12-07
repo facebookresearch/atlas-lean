@@ -12,12 +12,13 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExact
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
 /-!
-# Genuine short-exact coefficient sequences in the cyclic periodic complex
+# Short exact coefficient sequences in the cyclic cochain complex
 
-A short-exact sequence of representations is short exact on its actual
-coefficient modules and in every periodic cochain degree. The native snake
-construction then gives its periodic connecting homomorphism and exactness.
-The actual cochain comparison proves compatibility with native group cohomology.
+A short exact sequence of representations remains short exact after passing
+to the underlying modules and in each degree of the periodic cochain complex.
+Its cohomology sequence has a connecting homomorphism. Naturality of the
+cochain comparison identifies this map with the connecting homomorphism in
+group cohomology and transfers the three exactness statements.
 -/
 
 @[expose] public noncomputable section
@@ -32,14 +33,14 @@ variable {k G : Type u} [CommRing k] [CommGroup G] [Fintype G]
 variable (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
 variable {X Y : ShortComplex (Rep k G)}
 
-/-- The original short-exact coefficient sequence on actual underlying modules. -/
+/-- Forgetting the group action preserves a short exact coefficient sequence. -/
 def coefficientModulesShortExact (hX : X.ShortExact) :
     (X.map (forget₂ (Rep k G) (ModuleCat k))).ShortExact where
   exact := hX.exact.map (forget₂ (Rep k G) (ModuleCat k))
   mono_f := (ModuleCat.mono_iff_injective _).mpr ((Rep.mono_iff_injective X.f).mp hX.mono_f)
   epi_g := (ModuleCat.epi_iff_surjective _).mpr ((Rep.epi_iff_surjective X.g).mp hX.epi_g)
 
-/-- Periodic cochains retain the genuine short-exact coefficient sequence in every degree. -/
+/-- A short exact coefficient sequence is short exact in every periodic cochain degree. -/
 def periodicCoefficientsShortExact (hX : X.ShortExact) :
     (X.map (periodicCochainsFunctor (k := k) g)).ShortExact := by
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
@@ -47,7 +48,7 @@ def periodicCoefficientsShortExact (hX : X.ShortExact) :
   change (X.map (forget₂ (Rep k G) (ModuleCat k))).ShortExact
   exact coefficientModulesShortExact hX
 
-/-- The actual map of short complexes supplied by the cochain comparison. -/
+/-- The cochain comparison induces a morphism of coefficient short complexes. -/
 def periodicCoefficientSequenceComparison (X : ShortComplex (Rep k G)) :
     X.map (groupCohomology.cochainsFunctor k G) ⟶ X.map (periodicCochainsFunctor (k := k) g) where
   τ₁ := periodicCochainsComparison g hg X.X₁
@@ -56,12 +57,12 @@ def periodicCoefficientSequenceComparison (X : ShortComplex (Rep k G)) :
   comm₁₂ := periodicCochainsComparison_naturality g hg X.f
   comm₂₃ := periodicCochainsComparison_naturality g hg X.g
 
-/-- The periodic connecting homomorphism is earned from the genuine periodic short-exact sequence. -/
+/-- The connecting map of the periodic cochain coefficient sequence. -/
 abbrev periodicCoefficientConnecting (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
     (moduleCatCochainComplex X.X₃ g).homology i ⟶ (moduleCatCochainComplex X.X₁ g).homology j :=
   (periodicCoefficientsShortExact g hX).δ i j hij
 
-/-- The native group-cohomology connecting map and the actual periodic snake map agree under the chart. -/
+/-- The cyclic comparison intertwines group-cohomology and periodic connecting maps. -/
 @[reassoc]
 lemma nativeConnecting_periodic (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
     groupCohomology.δ hX i j hij ≫ (periodicCohomologyIso g hg X.X₁ j).hom =
@@ -72,6 +73,7 @@ lemma nativeConnecting_periodic (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j
     (periodicCoefficientsShortExact g hX) i j hij
   simpa only [periodicCoefficientSequenceComparison, periodicCochainsComparison_homologyMap] using h
 
+/-- The inverse cyclic comparison intertwines the two connecting maps. -/
 @[reassoc]
 lemma nativeConnecting_periodic_inv (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
     (periodicCohomologyIso g hg X.X₃ i).inv ≫ groupCohomology.δ hX i j hij =
@@ -80,7 +82,7 @@ lemma nativeConnecting_periodic_inv (hX : X.ShortExact) (i j : ℕ) (hij : i + 1
   rw [Category.assoc, nativeConnecting_periodic]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- Naturality of the actual periodic connecting homomorphism for a coefficient diagram. -/
+/-- Periodic connecting maps are natural in coefficient diagrams. -/
 @[reassoc]
 lemma periodicCoefficientConnecting_naturality (F : X ⟶ Y)
     (hX : X.ShortExact) (hY : Y.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
@@ -92,44 +94,46 @@ lemma periodicCoefficientConnecting_naturality (F : X ⟶ Y)
     ((periodicCochainsFunctor (k := k) g).mapShortComplex.map F)
     (periodicCoefficientsShortExact g hX) (periodicCoefficientsShortExact g hY) i j hij
 
+/-- A periodic connecting map followed by the coefficient injection is zero. -/
 @[reassoc]
 lemma periodicCoefficientConnecting_comp (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
     periodicCoefficientConnecting g hX i j hij ≫
       HomologicalComplex.homologyMap (periodicCochainsMap g X.f) j = 0 :=
   (periodicCoefficientsShortExact g hX).δ_comp i j hij
 
+/-- The coefficient quotient map followed by a periodic connecting map is zero. -/
 @[reassoc]
 lemma comp_periodicCoefficientConnecting (hX : X.ShortExact) (i j : ℕ) (hij : i + 1 = j) :
     HomologicalComplex.homologyMap (periodicCochainsMap g X.g) i ≫
       periodicCoefficientConnecting g hX i j hij = 0 :=
   (periodicCoefficientsShortExact g hX).comp_δ i j hij
 
-/-- The left connecting segment is exact by the native snake construction. -/
+/-- The periodic cohomology sequence is exact after a connecting map. -/
 lemma periodicCoefficientConnecting_exact_left (hX : X.ShortExact)
     (i j : ℕ) (hij : i + 1 = j) :
     (ShortComplex.mk _ _ (periodicCoefficientConnecting_comp g hX i j hij)).Exact :=
   (periodicCoefficientsShortExact g hX).homology_exact₁ i j hij
 
-/-- The middle coefficient segment is exact in every degree. -/
+/-- The periodic cohomology sequence is exact at the middle coefficient. -/
 lemma periodicCoefficientConnecting_exact_middle (hX : X.ShortExact) (i : ℕ) :
     ((X.map (periodicCochainsFunctor (k := k) g)).map
       (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) i)).Exact :=
   (periodicCoefficientsShortExact g hX).homology_exact₂ i
 
-/-- The right connecting segment is exact by the native snake construction. -/
+/-- The periodic cohomology sequence is exact before a connecting map. -/
 lemma periodicCoefficientConnecting_exact_right (hX : X.ShortExact)
     (i j : ℕ) (hij : i + 1 = j) :
     (ShortComplex.mk _ _ (comp_periodicCoefficientConnecting g hX i j hij)).Exact :=
   (periodicCoefficientsShortExact g hX).homology_exact₃ i j hij
 
-/-- An actual lift through the coefficient injection is automatically a target cocycle. -/
+/-- A lift of a differential through the coefficient injection is a cocycle. -/
 lemma periodicCoefficient_lift_is_cycle (hX : X.ShortExact) (i j : ℕ)
     (y : X.X₂) (a : X.X₁)
     (ha : X.f.hom a = ((moduleCatCochainComplex X.X₂ g).d i j).hom y) (l : ℕ) :
     ((moduleCatCochainComplex X.X₁ g).d j l).hom a = 0 := by
   exact (periodicCoefficientsShortExact g hX).d_eq_zero_of_f_eq_d_apply i j y a ha l
 
-/-- Exactness gives an actual coefficient preimage of the lifted differential. -/
+/-- A quotient cocycle has a lifted differential in the coefficient injection's image. -/
 lemma periodicCoefficient_boundary_lift_exists (hX : X.ShortExact) (i j : ℕ)
     (z : X.X₃) (hz : ((moduleCatCochainComplex X.X₃ g).d i j).hom z = 0)
     (y : X.X₂) (hy : X.g.hom y = z) :

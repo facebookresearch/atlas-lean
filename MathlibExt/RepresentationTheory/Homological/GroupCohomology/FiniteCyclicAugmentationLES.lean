@@ -10,12 +10,13 @@ module
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicConnectingPeriodicity
 
 /-!
-# The genuine cyclic augmentation coefficient sequence
+# The cyclic augmentation coefficient sequence
 
-The original group-ring augmentation is surjective by its free singleton
-coordinates. Its native kernel sequence is therefore short exact. Regular
-coefficient vanishing earns the positive connecting isomorphisms, and actual
-scalar maps give diagrams through the kernel universal property.
+The group-ring augmentation maps a free singleton to its coefficient, and is
+therefore surjective. Its kernel sequence is a short exact coefficient
+sequence. Vanishing of positive regular-coefficient cohomology makes its
+positive connecting homomorphisms isomorphisms. Scalar endomorphisms induce
+diagrams of the kernel sequence and commute with these connecting maps.
 -/
 
 @[expose] public noncomputable section
@@ -28,27 +29,32 @@ namespace Rep.FiniteCyclicGroup
 
 variable (k : Type u) {G : Type u} [CommRing k] [CommGroup G] [Fintype G]
 
+/-- The group-ring augmentation as a morphism to the trivial coefficient representation. -/
 abbrev regularCoefficientAugmentation : Rep.leftRegular k G ⟶ Rep.trivial k G k :=
   Rep.leftRegularHom (Rep.trivial k G k) 1
 
+/-- Augmentation sends a free singleton to its coefficient. -/
 lemma regularCoefficientAugmentation_single (h : G) (a : k) :
     (regularCoefficientAugmentation k (G := G)).hom (.single h a) = a := by
   simpa only [regularCoefficientAugmentation, Representation.isTrivial_apply, smul_eq_mul,
     mul_one] using Rep.leftRegularHom_hom_single (A := Rep.trivial k G k) h (1 : k) a
 
+/-- The group-ring augmentation is surjective. -/
 instance regularCoefficientAugmentation_epi : Epi (regularCoefficientAugmentation k (G := G)) :=
   (Rep.epi_iff_surjective _).mpr
     (fun a => ⟨.single 1 a, regularCoefficientAugmentation_single k 1 a⟩)
 
+/-- The coefficient sequence of the augmentation kernel, regular module and trivial module. -/
 abbrev augmentationCoefficientSequence : ShortComplex (Rep k G) :=
   ShortComplex.kernelSequence (regularCoefficientAugmentation k (G := G))
 
+/-- The augmentation kernel sequence is short exact. -/
 def augmentationCoefficientShortExact : (augmentationCoefficientSequence k (G := G)).ShortExact where
   exact := ShortComplex.kernelSequence_exact _
   mono_f := inferInstance
   epi_g := inferInstance
 
-/-- Positive dimension shifting follows from the actual regular middle coefficient. -/
+/-- The augmentation connecting homomorphism gives positive dimension shifting. -/
 def augmentationConnectingIso (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
     (i : ℕ) [NeZero i] :
     groupCohomology (Rep.trivial k G k) i ≅
@@ -56,7 +62,7 @@ def augmentationConnectingIso (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
   letI := nativeConnecting_regularMiddle_isIso g hg (augmentationCoefficientShortExact k) rfl i
   exact asIso (groupCohomology.δ (augmentationCoefficientShortExact k) i (i + 1) rfl)
 
-/-- The actual scalar diagram of the genuine kernel/augmentation coefficient sequence. -/
+/-- Scalar multiplication induces a diagram of the augmentation kernel sequence. -/
 def augmentationScalarDiagram (s : k) :
     augmentationCoefficientSequence k (G := G) ⟶ augmentationCoefficientSequence k (G := G) := by
   let p : Rep.leftRegular k G ⟶ Rep.leftRegular k G := s • 𝟙 _
@@ -70,6 +76,7 @@ def augmentationScalarDiagram (s : k) :
     comm₁₂ := by simp only [ShortComplex.kernelSequence, kernel.map, kernel.lift_ι]
     comm₂₃ := w }
 
+/-- Augmentation connecting maps commute with the induced scalar diagram. -/
 @[reassoc]
 lemma augmentationConnecting_scalar_naturality (s : k) (i : ℕ) :
     groupCohomology.δ (augmentationCoefficientShortExact k (G := G)) i (i + 1) rfl ≫

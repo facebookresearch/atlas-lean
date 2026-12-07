@@ -10,12 +10,13 @@ module
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicCoefficientComparison
 
 /-!
-# The actual cochain map underlying the cyclic cohomology comparison
+# Cochain comparison for finite cyclic group cohomology
 
-The native bar/projective lift and free-generator evaluation give a natural
-map from inhomogeneous cochains to the periodic coefficient complex. Its
-homology map is the already-constructed cyclic comparison. This provides an
-actual cochain diagram for compatibility with connecting homomorphisms.
+Precomposition with the comparison from the cyclic projective resolution to
+the bar resolution, followed by free-generator evaluation, defines a natural
+map from inhomogeneous cochains to the periodic coefficient complex. Taking
+cohomology gives the cyclic comparison isomorphism. This cochain map is the
+comparison used for the connecting homomorphisms of coefficient sequences.
 -/
 
 @[expose] public noncomputable section
@@ -29,7 +30,7 @@ namespace ChainComplex
 variable (R : Type w) [Ring R] {C : Type u} [Category.{v} C]
   [Preadditive C] [Linear R C]
 
-/-- Precomposition is natural in the coefficient object at the cochain level. -/
+/-- Precomposition with a chain map is natural in the coefficient object. -/
 def linearYonedaPrecompositionNatTrans {P Q : ChainComplex C ℕ} (p : P ⟶ Q) :
     linearYonedaCoefficientFunctor R Q ⟶ linearYonedaCoefficientFunctor R P where
   app A := linearYonedaPrecomposition R p A
@@ -42,28 +43,30 @@ namespace Rep.FiniteCyclicGroup
 variable {k G : Type u} [CommRing k] [CommGroup G] [Fintype G]
 variable (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
 
-/-- The actual native augmented comparison of the cyclic and bar resolutions. -/
+/-- The comparison chain map from the cyclic resolution to the bar resolution. -/
 abbrev cyclicToBarComparison : (resolution k g hg).complex ⟶ (Rep.barResolution k G).complex :=
   (ProjectiveResolution.homotopyEquiv (resolution k g hg) (Rep.barResolution k G)).hom
 
-/-- The actual coefficient-natural cochain comparison, before taking homology. -/
+/-- The coefficient-natural comparison from inhomogeneous to periodic cochains. -/
 def periodicCochainsComparisonNatTrans :
     groupCohomology.cochainsFunctor k G ⟶ periodicCochainsFunctor (k := k) g :=
   (groupCohomology.inhomogeneousCochainsYonedaNatIso (k := k) (G := G)).hom ≫
     ChainComplex.linearYonedaPrecompositionNatTrans k (cyclicToBarComparison g hg) ≫
       (homResolutionCoefficientNatIso g hg).hom
 
+/-- The cochain comparison for a given coefficient representation. -/
 abbrev periodicCochainsComparison (A : Rep k G) :
     groupCohomology.inhomogeneousCochains A ⟶ moduleCatCochainComplex A g :=
   (periodicCochainsComparisonNatTrans g hg).app A
 
+/-- The cochain comparison commutes with coefficient morphisms. -/
 @[reassoc]
 lemma periodicCochainsComparison_naturality {A B : Rep k G} (f : A ⟶ B) :
     groupCohomology.cochainsMap (MonoidHom.id G) f ≫ periodicCochainsComparison g hg B =
       periodicCochainsComparison g hg A ≫ periodicCochainsMap g f :=
   (periodicCochainsComparisonNatTrans g hg).naturality f
 
-/-- Taking homology of the actual cochain comparison gives the earned native cyclic chart. -/
+/-- The cohomology map of the cochain comparison is the cyclic comparison isomorphism. -/
 lemma periodicCochainsComparison_homologyMap (A : Rep k G) (n : ℕ) :
     HomologicalComplex.homologyMap (periodicCochainsComparison g hg A) n =
       (periodicCohomologyIso g hg A n).hom := by
@@ -77,7 +80,7 @@ lemma periodicCochainsComparison_homologyMap (A : Rep k G) (n : ℕ) :
           HomologicalComplex.homologyMap (homResolutionIso A g hg).hom n
   simp only [HomologicalComplex.homologyMap_comp]
 
-/-- The actual map is a quasi-isomorphism because its homology maps are the constructed isomorphisms. -/
+/-- The cochain comparison is a quasi-isomorphism. -/
 instance periodicCochainsComparison_quasiIso (A : Rep k G) :
     QuasiIso (periodicCochainsComparison g hg A) := by
   rw [quasiIso_iff]

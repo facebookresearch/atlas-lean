@@ -12,12 +12,13 @@ public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.Finite
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicTrivialCoefficients
 
 /-!
-# Trivial cyclic coefficients and actual submodule connecting classes
+# Connecting classes for trivial cyclic coefficients
 
-For the genuine sequence I → V → V/I, an odd class represented by z lifts
-to z in V and its actual norm is n • z in I. The native connecting class is
-therefore the class of that original n-multiple. The generator difference is
-zero for trivial coefficients, so every positive even connecting map is zero.
+Let the cyclic group have positive order n. For the coefficient sequence
+I → V → V/I, a quotient class represented by z has zero norm when n • z lies
+in I. The odd connecting homomorphism sends this class to the class of n • z
+in I/nI. The generator difference vanishes for trivial coefficients, so the
+positive even connecting maps and the degree-zero connecting map vanish.
 -/
 
 @[expose] public noncomputable section
@@ -30,15 +31,17 @@ namespace Rep.FiniteCyclicGroup.PositiveOrder
 
 variable {k : Type u} [CommRing k] (n : ℕ) [NeZero n]
 
+/-- The submodule coefficient sequence with trivial action of the cyclic group of order n. -/
 abbrev submoduleTrivialSequence (V : ModuleCat.{u} k) (I : Submodule k V) :
     ShortComplex (Rep k (Group n)) :=
   Rep.trivialSubmoduleCoefficientSequence (G := Group n) V I
 
+/-- The trivial cyclic submodule coefficient sequence is short exact. -/
 abbrev submoduleTrivialShortExact (V : ModuleCat.{u} k) (I : Submodule k V) :
     (submoduleTrivialSequence n V I).ShortExact :=
   Rep.trivialSubmoduleCoefficientShortExact V I
 
-/-- The original quotient coefficient is norm-zero precisely when its n-multiple lies in I. -/
+/-- The class of z in V/I has zero norm when n times z belongs to I. -/
 def submoduleQuotientNormCycle (V : ModuleCat.{u} k) (I : Submodule k V)
     (z : V) (hz : (n : ℕ) • z ∈ I) :
     oddCoefficientCycles (submoduleTrivialSequence n V I).X₃ :=
@@ -47,7 +50,7 @@ def submoduleQuotientNormCycle (V : ModuleCat.{u} k) (I : Submodule k V)
     rw [trivialNorm_apply, ← I.mkQ.map_nsmul z n]
     exact (Submodule.Quotient.mk_eq_zero (p := I) (x := (n : ℕ) • z)).mpr hz⟩
 
-/-- The actual odd connecting class in I is the class of the lifted n-multiple. -/
+/-- The odd connecting map sends a quotient class to the class of its lifted n-multiple. -/
 lemma submoduleConnecting_odd (V : ModuleCat.{u} k) (I : Submodule k V)
     (i : ℕ) (hi : Odd i) (z : V) (hz : (n : ℕ) • z ∈ I) :
     (groupCohomology.δ (submoduleTrivialShortExact n V I) i (i + 1) rfl).hom
@@ -67,7 +70,7 @@ lemma submoduleConnecting_odd (V : ModuleCat.{u} k) (I : Submodule k V)
     rfl
   simpa only [hcycle, trivialEvenClass] using h
 
-/-- The formula is the original coefficient n-multiple, independent of the odd cohomological degree. -/
+/-- For trivial coefficients, the odd connecting class is the coefficient n-multiple. -/
 lemma submoduleConnecting_odd_coefficient (V : ModuleCat.{u} k) (I : Submodule k V)
     (i : ℕ) (hi : Odd i) (z : V) (hz : (n : ℕ) • z ∈ I) :
     (groupCohomology.δ (submoduleTrivialShortExact n V I) i (i + 1) rfl).hom
@@ -80,7 +83,7 @@ lemma submoduleConnecting_odd_coefficient (V : ModuleCat.{u} k) (I : Submodule k
   simpa only [trivialOddClass, trivialOddCycle, submoduleQuotientNormCycle] using
     submoduleConnecting_odd n V I i hi z hz
 
-/-- Every positive even connecting map vanishes for a genuine short-exact sequence of trivial coefficients. -/
+/-- Positive even connecting homomorphisms vanish for trivial coefficient sequences. -/
 lemma trivialCoefficientConnecting_even_zero {S : ShortComplex (ModuleCat.{u} k)}
     (hS : S.ShortExact) (i : ℕ) [NeZero i] (hi : Even i) :
     groupCohomology.δ (Rep.trivialCoefficientShortExact (G := Group n) hS) i (i + 1) rfl = 0 := by
@@ -102,7 +105,7 @@ lemma trivialCoefficientConnecting_even_zero {S : ShortComplex (ModuleCat.{u} k)
     ((evenClassProjection (generator n) (generator_generates n) X.X₃ i hi).hom z) = 0
   simpa only [hz, map_zero] using h
 
-/-- Degree-zero connecting also vanishes for the actual trivial action, before positive periodicity. -/
+/-- The degree-zero connecting homomorphism vanishes for trivial coefficient sequences. -/
 lemma trivialCoefficientConnecting_zero {S : ShortComplex (ModuleCat.{u} k)}
     (hS : S.ShortExact) :
     groupCohomology.δ (Rep.trivialCoefficientShortExact (G := Group n) hS) 0 1 rfl = 0 := by

@@ -11,13 +11,13 @@ public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.Finite
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicCoefficientQuotients
 
 /-!
-# Actual periodic cocycles and their coefficient quotient classes
+# Periodic cocycles and cyclic coefficient quotient classes
 
-The native parity identification and concrete kernel chart retain the
-original coefficient vector. Their projection law identifies periodic
-cocycle classes with the previously constructed odd and positive even
-coefficient classes. This supplies the input and output coordinates for
-the native snake connecting formula.
+In odd degree the periodic cocycles are the kernel of the norm; in positive
+even degree they are the kernel of the generator difference. The cycle and
+homology isomorphisms preserve the coefficient vector and identify the
+periodic class projection with the corresponding quotient class projection.
+These identities provide coordinates for connecting homomorphisms.
 -/
 
 @[expose] public noncomputable section
@@ -30,7 +30,7 @@ namespace CategoryTheory.ShortComplex
 
 variable {R : Type u} [Ring R] {S T : ShortComplex (ModuleCat.{v} R)}
 
-/-- Native class transport through a short-complex isomorphism and concrete quotient chart. -/
+/-- A short-complex isomorphism transports the cycle projection to the quotient chart. -/
 lemma moduleCatClassTransport (e : S ≅ T) :
     (cyclesMapIso e ≪≫ T.moduleCatCyclesIso).inv ≫ S.homologyπ =
       T.moduleCatLeftHomologyData.π ≫ (homologyMapIso e ≪≫ T.moduleCatHomologyIso).inv := by
@@ -55,11 +55,13 @@ lemma periodicDifferential_odd (A : Rep k G) (i : ℕ) (hi : Odd i) :
   simp [moduleCatCochainComplex, HomologicalComplex.alternatingConst,
     Nat.not_even_iff_odd.mpr hi]
 
+/-- Odd periodic cocycles identify with the coefficient norm kernel. -/
 def oddPeriodicCyclesIso (A : Rep k G) (i : ℕ) (hi : Odd i) :
     (moduleCatCochainComplex A g).cycles i ≅ oddCoefficientCycles A :=
   ShortComplex.cyclesMapIso (oddPeriodicShortComplexIso g A i hi) ≪≫
     (subCompNormHom A g).moduleCatCyclesIso
 
+/-- Positive even periodic cocycles identify with the generator-difference kernel. -/
 def evenPeriodicCyclesIso (A : Rep k G) (i : ℕ) [NeZero i] (hi : Even i) :
     (moduleCatCochainComplex A g).cycles i ≅ evenCoefficientCycles g A :=
   ShortComplex.cyclesMapIso (evenPeriodicShortComplexIso g A i hi) ≪≫
@@ -119,7 +121,7 @@ lemma evenCoefficientCohomologyIso_factor (A : Rep k G) (i : ℕ) [NeZero i] (hi
       ShortComplex.homologyMapIso (evenPeriodicShortComplexIso g A i hi) ≪≫
         (normHomCompSub A g).moduleCatHomologyIso := rfl
 
-/-- The odd coefficient projection is the actual native periodic cocycle projection. -/
+/-- The odd coefficient class projection is the periodic cocycle class projection. -/
 lemma oddPeriodicClassProjection (A : Rep k G) (i : ℕ) (hi : Odd i) :
     (oddPeriodicCyclesIso g A i hi).inv ≫ periodicClassProjection g hg A i =
       oddClassProjection g hg A i hi := by
@@ -129,7 +131,7 @@ lemma oddPeriodicClassProjection (A : Rep k G) (i : ℕ) (hi : Odd i) :
   simpa only [Iso.trans_inv, Category.assoc] using
     congrArg (fun f => f ≫ (periodicCohomologyIso g hg A i).inv) h
 
-/-- The positive even coefficient projection is the actual periodic cocycle projection. -/
+/-- The positive even coefficient class projection is the periodic class projection. -/
 lemma evenPeriodicClassProjection (A : Rep k G) (i : ℕ) [NeZero i] (hi : Even i) :
     (evenPeriodicCyclesIso g A i hi).inv ≫ periodicClassProjection g hg A i =
       evenClassProjection g hg A i hi := by
@@ -139,7 +141,7 @@ lemma evenPeriodicClassProjection (A : Rep k G) (i : ℕ) [NeZero i] (hi : Even 
   simpa only [Iso.trans_inv, Category.assoc] using
     congrArg (fun f => f ≫ (periodicCohomologyIso g hg A i).inv) h
 
-/-- An actual periodic coefficient cocycle gives a native group-cohomology class. -/
+/-- A periodic coefficient cocycle determines a group-cohomology class. -/
 def coefficientPeriodicClass (A : Rep k G) (i : ℕ) (z : A)
     (hz : ((moduleCatCochainComplex A g).d i (i + 1)).hom z = 0) : groupCohomology A i :=
   (periodicClassProjection g hg A i).hom

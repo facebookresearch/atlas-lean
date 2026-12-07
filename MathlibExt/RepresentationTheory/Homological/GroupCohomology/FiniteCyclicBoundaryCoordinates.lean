@@ -10,13 +10,13 @@ module
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteCyclicPeriodicClasses
 
 /-!
-# Actual coefficient lifts of cyclic connecting homomorphisms
+# Coefficient lifts for cyclic connecting homomorphisms
 
-Lift a periodic cocycle through the original coefficient surjection, apply
-the actual periodic differential, and lift that vector through the original
-injection. Exactness earns the lifts and the next cocycle equation. The native
-snake formula then gives the connecting class. Odd input uses a norm lift;
-positive even input uses a generator-difference lift.
+For a short exact coefficient sequence, lift a cocycle through the quotient
+map and lift its differential through the injection. The latter lift is a
+cocycle and represents the connecting class. Odd-degree differentials are
+norms, while positive even-degree differentials are generator differences.
+The connecting class is independent of the chosen lifts.
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +31,7 @@ variable {k G : Type u} [CommRing k] [CommGroup G] [Fintype G]
 variable (g : G) (hg : ∀ h, h ∈ Subgroup.zpowers g)
 variable {X : ShortComplex (Rep k G)}
 
-/-- The native connecting class is computed from actual coefficient lifts. -/
+/-- A lifted differential represents the group-cohomology connecting class. -/
 lemma periodicConnecting_coefficientClass (hX : X.ShortExact) (i : ℕ)
     (z : X.X₃) (hz : ((moduleCatCochainComplex X.X₃ g).d i (i + 1)).hom z = 0)
     (y : X.X₂) (hy : X.g.hom y = z) (a : X.X₁)
@@ -59,7 +59,7 @@ lemma periodicConnecting_coefficientClass (hX : X.ShortExact) (i : ℕ)
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, hd,
     coefficientPeriodicClass, periodicClassProjection] using h
 
-/-- A norm lift through the genuine coefficient injection is generator-fixed. -/
+/-- A norm lifted through the coefficient injection lies in the generator-difference kernel. -/
 def normConnectingCycle (hX : X.ShortExact) (y : X.X₂) (a : X.X₁)
     (ha : X.f.hom a = (coefficientNorm X.X₂).hom y) : evenCoefficientCycles g X.X₁ :=
   ⟨a, by
@@ -67,7 +67,7 @@ def normConnectingCycle (hX : X.ShortExact) (y : X.X₂) (a : X.X₁)
       (by simpa only [periodicDifferential_odd g X.X₂ 1 (by decide)] using ha) 3
     simpa only [periodicDifferential_even g X.X₁ 2 (by decide)] using h⟩
 
-/-- A generator-difference lift through the original injection has zero norm. -/
+/-- A generator difference lifted through the coefficient injection has zero norm. -/
 def differenceConnectingCycle (hX : X.ShortExact) (y : X.X₂) (a : X.X₁)
     (ha : X.f.hom a = (coefficientDifference g X.X₂).hom y) : oddCoefficientCycles X.X₁ :=
   ⟨a, by
@@ -75,7 +75,7 @@ def differenceConnectingCycle (hX : X.ShortExact) (y : X.X₂) (a : X.X₁)
       (by simpa only [periodicDifferential_even g X.X₂ 0 (by decide)] using ha) 2
     simpa only [periodicDifferential_odd g X.X₁ 1 (by decide)] using h⟩
 
-/-- The original surjection and exactness earn a norm lift for every actual norm-kernel coefficient. -/
+/-- A norm-kernel coefficient admits a quotient lift and a lift of its norm. -/
 lemma normConnectingLift_exists (hX : X.ShortExact) (z : oddCoefficientCycles X.X₃) :
     ∃ y : X.X₂, ∃ a : X.X₁, X.g.hom y = z.val ∧
       X.f.hom a = (coefficientNorm X.X₂).hom y := by
@@ -84,7 +84,7 @@ lemma normConnectingLift_exists (hX : X.ShortExact) (z : oddCoefficientCycles X.
     (by simpa only [periodicDifferential_odd g X.X₃ 1 (by decide)] using z.property) y hy
   exact ⟨y, a, hy, by simpa only [periodicDifferential_odd g X.X₂ 1 (by decide)] using ha⟩
 
-/-- Exactness earns a difference lift for every actual generator-fixed coefficient. -/
+/-- A generator-fixed coefficient admits a quotient lift and a lift of its difference. -/
 lemma differenceConnectingLift_exists (hX : X.ShortExact) (z : evenCoefficientCycles g X.X₃) :
     ∃ y : X.X₂, ∃ a : X.X₁, X.g.hom y = z.val ∧
       X.f.hom a = (coefficientDifference g X.X₂).hom y := by
@@ -93,7 +93,7 @@ lemma differenceConnectingLift_exists (hX : X.ShortExact) (z : evenCoefficientCy
     (by simpa only [periodicDifferential_even g X.X₃ 0 (by decide)] using z.property) y hy
   exact ⟨y, a, hy, by simpa only [periodicDifferential_even g X.X₂ 0 (by decide)] using ha⟩
 
-/-- Every odd-degree connecting class is the class of an actual norm lift. -/
+/-- An odd connecting class is represented by a lift of the middle coefficient norm. -/
 lemma nativeConnecting_odd_class (hX : X.ShortExact) (i : ℕ) (hi : Odd i)
     (z : oddCoefficientCycles X.X₃) (y : X.X₂) (hy : X.g.hom y = z.val)
     (a : X.X₁) (ha : X.f.hom a = (coefficientNorm X.X₂).hom y) :
@@ -108,7 +108,7 @@ lemma nativeConnecting_odd_class (hX : X.ShortExact) (i : ℕ) (hi : Odd i)
   exact h.trans (coefficientPeriodicClass_even g hg X.X₁ (i + 1)
     (Nat.even_add_one.mpr (Nat.not_even_iff_odd.mpr hi)) (normConnectingCycle g hX y a ha))
 
-/-- Every positive even-degree connecting class is an actual generator-difference lift. -/
+/-- A positive even connecting class is represented by a lift of the generator difference. -/
 lemma nativeConnecting_even_class (hX : X.ShortExact) (i : ℕ) [NeZero i] (hi : Even i)
     (z : evenCoefficientCycles g X.X₃) (y : X.X₂) (hy : X.g.hom y = z.val)
     (a : X.X₁) (ha : X.f.hom a = (coefficientDifference g X.X₂).hom y) :
@@ -123,7 +123,7 @@ lemma nativeConnecting_even_class (hX : X.ShortExact) (i : ℕ) [NeZero i] (hi :
   exact h.trans (coefficientPeriodicClass_odd g hg X.X₁ (i + 1)
     (Nat.odd_add_one.mpr (Nat.not_odd_iff_even.mpr hi)) (differenceConnectingCycle g hX y a ha))
 
-/-- Different valid norm lifts have the same connecting class, by the native snake formula. -/
+/-- The odd connecting class is independent of both choices of coefficient lift. -/
 lemma normConnectingCycle_class_independent (hX : X.ShortExact) (i : ℕ) (hi : Odd i)
     (z : oddCoefficientCycles X.X₃) (y y' : X.X₂)
     (hy : X.g.hom y = z.val) (hy' : X.g.hom y' = z.val)
@@ -137,7 +137,7 @@ lemma normConnectingCycle_class_independent (hX : X.ShortExact) (i : ℕ) (hi : 
   (nativeConnecting_odd_class g hg hX i hi z y hy a ha).symm.trans
     (nativeConnecting_odd_class g hg hX i hi z y' hy' a' ha')
 
-/-- Different valid difference lifts have the same actual connecting class. -/
+/-- The positive even connecting class is independent of the coefficient lifts. -/
 lemma differenceConnectingCycle_class_independent (hX : X.ShortExact)
     (i : ℕ) [NeZero i] (hi : Even i) (z : evenCoefficientCycles g X.X₃)
     (y y' : X.X₂) (hy : X.g.hom y = z.val) (hy' : X.g.hom y' = z.val)
