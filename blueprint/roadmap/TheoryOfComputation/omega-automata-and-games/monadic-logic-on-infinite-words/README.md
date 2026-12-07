@@ -12,3 +12,4 @@ whose set quantifiers range over finite sets. The finite-word counterpart is the
 - [Büchi's theorem on monadic second-order logic over infinite words](buchi-s-theorem-on-infinite-words.md)
 - [Decidability of S1S](decidability-of-s1s.md)
 - [Monadic second-order logic over infinite words collapses to weak monadic logic](mso-over-infinite-words-collapses-to-weak-mso.md)
+- [Project Letter](project-letter.md)

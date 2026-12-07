@@ -5,7 +5,9 @@ $L \subseteq (A \times \{0,1\}^n)^\omega$ is recognized by a nondeterministic [B
 recognized by a nondeterministic Büchi automaton with the same states: on a letter $b$ it guesses a letter $c$ with $\pi(c) = b$ and
 moves as $\mathcal{A}$ does on $c$. In logical terms this handles existential set quantification, $\exists X_n\, \psi(X_1, \dots, X_n)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Büchi acceptance condition](../emptiness-of-b-chi-automata/mem-language-iff.md)
 
