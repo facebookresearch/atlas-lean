@@ -23,18 +23,18 @@ public import MathlibExt.Combinatorics.Matroid.PackingCovering
 
 namespace Matroid
 
-/-- **Self-dual infinite matroids without a packing-covering partition.** Let `D` be the
-disjoint union, over all natural numbers `m`, of Boolean functions on `m` bits, including
-zero-bit functions. The type `E = ℤ × D` is countably infinite and admits two self-dual
-matroids, both with ground set all of `E`, such that no union of one independent set from
-each is `E`. The same pair has no packing-covering partition, with covering in the
+/-- **Two self-dual matroids with no packing-covering partition, as a statement to prove.**
+Let `D` be the disjoint union, over all natural numbers `m`, of Boolean functions on `m` bits,
+including zero-bit functions. Show that the type `E = ℤ × D` is countably infinite and admits two
+self-dual matroids, both with ground set all of `E`, such that no union of one independent set
+from each is `E`, and that the same pair has no packing-covering partition, with covering in the
 contractions onto the retained covering part.
 
-Source: OpenAI, [`InfiniteMatroid.lean`, lines 23–31][comparator],
-`OAI.InfiniteMatroidCounterexample.main`.
+Source: OpenAI, [`docs/185.md`][scope], the challenge's scope note. The packing/covering
+conjecture it refers to is Conjecture 1.2 of N. Bowler and J. Carmesin, *Matroid intersection,
+base packing and base covering for infinite matroids*, arXiv:1202.3409v2 (2012), p. 3.
 
-[comparator]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/InfiniteMatroid.lean#L23-L31
-- [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/185.md)
+[scope]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/185.md
 -/
 public theorem_wanted self_dual_infinite_counterexample :
     let E := ℤ × ((m : ℕ) × ((Fin m → Bool) → Bool))
