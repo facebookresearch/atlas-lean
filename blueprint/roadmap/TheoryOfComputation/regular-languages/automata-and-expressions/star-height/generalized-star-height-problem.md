@@ -6,7 +6,7 @@ The statement that every regular language over a finite alphabet, that is, every
 
 ## Remarks
 
-Pin, Straubing and Thérien state the generalized star-height problem as the question whether there is an algorithm to compute the generalized star height of a given regular language, and give the statement above, in the form that no language of generalized star height greater than $1$ is known, as an instance of how little is known about it.
+The source's version. Pin, Straubing and Thérien, in whose paper "the words “star-height” will always refer to generalized star-height", write: "The star-height problem is: Is there an algorithm to compute the star-height of a given rational language? (This language can be given, for instance, by a rational expression.)" (Section 1, p. 222), and "The star-height problem seems to be extremely difficult, and very little is known on the subject. For instance, it is not yet known whether there is a language of star-height $> 1$." (Introduction, p. 219).
 
 OpenAI's preprint *Generalized Star Height at Most Three* claims that every regular language over a finite alphabet has generalized star height at most $3$, with complement taken in the same free monoid. The source is an unrefereed preprint.
 

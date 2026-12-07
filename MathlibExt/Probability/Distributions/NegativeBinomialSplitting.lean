@@ -34,6 +34,8 @@ reduce to the Chu–Vandermonde identity `(α + β)^{(n)} = ∑ₖ C(n, k) α^{(
 * `ProbabilityTheory.ascPochhammer_eval_add_eq_sum`: Chu–Vandermonde for rising factorials.
 * `ProbabilityTheory.sum_betaBinomialPMF`: the beta-binomial masses sum to one.
 * `ProbabilityTheory.hasSum_negBinomialPMF`: the negative binomial masses sum to one.
+* `ProbabilityTheory.succ_mul_negBinomialPMF_succ`: size biasing,
+  `(k + 1) NB(k + 1; r, p) = (r (1 - p) / p) NB(k; r + 1, p)`.
 * `ProbabilityTheory.hasSum_negBinomialPMF_mul_pow`: the generating function
   `∑ₖ NB(k; r, p) zᵏ = (p / (1 - (1 - p) z)) ^ r` for `|z| ≤ 1`.
 * `ProbabilityTheory.sum_negBinomialPMF_mul`: `NB(r₁, p) * NB(r₂, p) = NB(r₁ + r₂, p)`.
@@ -110,32 +112,6 @@ private theorem choose_eq_ascPochhammer_div (r : ℝ) (k : ℕ) :
   simpa only [nsmul_eq_mul, Polynomial.ascPochhammer_smeval_eq_eval, mul_comm] using
     Ring.factorial_nsmul_multichoose_eq_ascPochhammer r k
 
-/-- The negative binomial masses sum to one for `r > 0` and `p ∈ (0, 1]` (the binomial series
-`∑ₖ r^{(k)} xᵏ / k! = (1 - x)^{-r}` at `x = 1 - p`). -/
-theorem hasSum_negBinomialPMF {r p : ℝ} (hr : 0 < r) (hp : 0 < p) (hp1 : p ≤ 1) :
-    HasSum (negBinomialPMF r p) 1 := by
-  have hx : 1 - p ∈ Metric.eball (0 : ℝ) (1 : ENNReal) := by
-    rw [← ENNReal.ofReal_one, Metric.eball_ofReal]
-    simp only [Metric.mem_ball, Real.dist_eq, sub_zero,
-      abs_of_nonneg (sub_nonneg.mpr hp1)]
-    linarith
-  have hs := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero r).hasSum hx
-  simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul,
-    choose_eq_ascPochhammer_div, zero_add, sub_sub_cancel] at hs
-  convert hs.mul_right (p ^ r) using 1
-  · funext k
-    unfold negBinomialPMF
-    ring
-  · exact (div_mul_cancel₀ 1 ((Real.rpow_ne_zero hp.le (ne_of_gt hr)).2 hp.ne')).symm
-
-/-- The negative binomial masses are nonnegative for `r > 0` and `p ∈ [0, 1]`. -/
-theorem negBinomialPMF_nonneg {r p : ℝ} (hr : 0 < r) (hp : 0 ≤ p) (hp1 : p ≤ 1) (k : ℕ) :
-    0 ≤ negBinomialPMF r p k := by
-  have := ascPochhammer_pos k r hr
-  have h1 : 0 ≤ 1 - p := by linarith
-  unfold negBinomialPMF
-  positivity
-
 /-- **The generating function of the negative binomial law.** For real `r`, `p ∈ (0, 1]` and
 `|z| ≤ 1`, `∑ₖ NB(k; r, p) zᵏ = (p / (1 - (1 - p) z)) ^ r` (the binomial series; for `r > 0` it is
 the generating function of the law `NB(r, p)`). -/
@@ -160,6 +136,39 @@ theorem hasSum_negBinomialPMF_mul_pow {r p z : ℝ} (hp : 0 < p) (hp1 : p ≤ 1)
     ring
   · rw [Real.div_rpow hp.le hxpos.le]
     ring
+
+/-- The negative binomial masses sum to one for `r > 0` and `p ∈ (0, 1]` (the binomial series
+`∑ₖ r^{(k)} xᵏ / k! = (1 - x)^{-r}` at `x = 1 - p`). -/
+theorem hasSum_negBinomialPMF {r p : ℝ} (hr : 0 < r) (hp : 0 < p) (hp1 : p ≤ 1) :
+    HasSum (negBinomialPMF r p) 1 := by
+  -- `hr` is kept for the API only: the generating function holds for every real `r`
+  have _ := hr
+  have h := hasSum_negBinomialPMF_mul_pow (r := r) (z := 1) hp hp1 (by simp)
+  have hden : 1 - (1 - p) * 1 = p := by ring
+  simpa [hden, div_self hp.ne'] using h
+
+/-- The negative binomial masses are nonnegative for `r > 0` and `p ∈ [0, 1]`. -/
+theorem negBinomialPMF_nonneg {r p : ℝ} (hr : 0 < r) (hp : 0 ≤ p) (hp1 : p ≤ 1) (k : ℕ) :
+    0 ≤ negBinomialPMF r p k := by
+  have := ascPochhammer_pos k r hr
+  have h1 : 0 ≤ 1 - p := by linarith
+  unfold negBinomialPMF
+  positivity
+
+/-- **Size biasing of the negative binomial masses.** For real `r`, `p ≠ 0` and every count `k`,
+`(k + 1) NB(k + 1; r, p) = (r (1 - p) / p) NB(k; r + 1, p)`: up to the factor `r (1 - p) / p`,
+weighting the masses of `NB(r, p)` by the count gives, shifted by one, those of `NB(r + 1, p)`.
+
+Source: derived here, from the rising-factorial identity `r^{(k + 1)} = r (r + 1)^{(k)}`. -/
+theorem succ_mul_negBinomialPMF_succ (r : ℝ) {p : ℝ} (hp : p ≠ 0) (k : ℕ) :
+    (k + 1 : ℝ) * negBinomialPMF r p (k + 1) = r * (1 - p) / p * negBinomialPMF (r + 1) p k := by
+  have hasc : (ascPochhammer ℝ (k + 1)).eval r = r * (ascPochhammer ℝ k).eval (r + 1) := by
+    rw [ascPochhammer_succ_left]
+    simp
+  unfold negBinomialPMF
+  rw [hasc, Real.rpow_add_one hp, Nat.factorial_succ, pow_succ]
+  push_cast
+  field_simp
 
 private theorem negBinomialPMF_mul_eq (r₁ r₂ : ℝ) {p : ℝ} (hp : 0 < p)
     {n k : ℕ} (hk : k ≤ n) :

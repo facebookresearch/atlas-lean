@@ -43,7 +43,7 @@ namespace MathlibExt.Combinatorics.VectorBalancingVolumeBoundAIMCombinatoricsPro
 /-!
 Source: AimPL: Hereditary discrepancy and factorization norms, Section 1, Problem 1.5 (Vector
 balancing), http://aimpl.org/hereddiscrep/1/. UnsolvedMath record UM-20000917
-(`AIM-COMBINATORICS-0042`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-COMBINATORICS-0042`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Up to log d factors' is read as up to a factor `C (log d)^c` with constants `C, c`, for `d ≥ 2` (at
 `d = 1` the factor `log d` vanishes). Norms are definite seminorms on `EuclideanSpace ℝ (Fin d)`;
