@@ -378,7 +378,12 @@ private theorem signVariations_cons_map_range_le (c d : ℕ → R) (hd0 : d 0 = 
 over a linearly ordered ring, the coefficients of `(X + 1) * P` have at most as many sign changes
 as those of `P`, zero coefficients disregarded: `((X + 1) * P).signVariations ≤ P.signVariations`.
 
-Source: derived here. -/
+Source: derived here. It is the step behind the monotonicity in M. H. Duong and T. A. Han, *On
+equilibrium properties of the replicator–mutator equation in deterministic and random games*,
+Dynamic Games and Applications 10 (2020) 641–663, Theorem 2.7(ii) in the numbering of
+arXiv:1904.09805v2, which states that the number of sign changes of `(X + 1) ^ n * P` is monotone
+decreasing in `n` for a nonzero real polynomial `P` and credits M. Avendaño, *Descartes' rule of
+signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, for it. -/
 theorem signVariations_X_add_one_mul_le (P : R[X]) :
     ((X + 1) * P).signVariations ≤ P.signVariations := by
   rcases eq_or_ne P 0 with rfl | hP
@@ -407,9 +412,9 @@ over a linearly ordered ring, `n ↦ ((X + 1) ^ n * P).signVariations` is antito
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation
 in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
-Theorem 2.7(ii) in the numbering of arXiv:1904.09805v2, which states it for a nonzero real
-polynomial and credits M. Avendaño, *Descartes' rule of signs is exact!*, Journal of Algebra 324
-(2010) 2884–2892; the proof is derived here. -/
+Theorem 2.7(ii) in the numbering of arXiv:1904.09805v2, which states that this sequence is
+monotone decreasing for a nonzero real polynomial `P` and credits M. Avendaño, *Descartes' rule of
+signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, for it; the proof is derived here. -/
 theorem antitone_signVariations_X_add_one_pow_mul (P : R[X]) :
     Antitone fun n : ℕ => (((X : R[X]) + 1) ^ n * P).signVariations :=
   antitone_nat_of_succ_le fun n => by

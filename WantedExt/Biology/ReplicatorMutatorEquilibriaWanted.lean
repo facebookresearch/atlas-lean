@@ -64,8 +64,8 @@ theorem_wanted signVariations_X_add_one_pow_mul_eventually_eq (P : Polynomial �
 
 /-- **Expected number of equilibria in a random game.** Let the payoffs `a k` and `b k`,
 `k < d`, be independent standard Gaussian random variables, let `c k` be the coefficients of the
-equilibrium polynomial of the `d`-player two-strategy replicator–mutator dynamics with mutation
-probability `q`, and write
+equilibrium polynomial of the `d`-player two-strategy replicator–mutator dynamics for a real
+`q`, and write
 
   `M t = ∑_{k,l} cov (c k) (c l) * t ^ (k + l)`,
   `B t = ∑_{k,l} k * cov (c k) (c l) * t ^ (k - 1 + l)`,
@@ -79,13 +79,14 @@ equilibria, that is of distinct positive roots of the equilibrium polynomial, is
 
 for `q ≠ 1/2`, and one more than that for `q = 1/2`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
+Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Theorem 3.1 and Propositions 3.2 and 3.3 in the numbering of arXiv:1904.09805v2, which derive
-the formula from the Edelman–Kostlan expected number of real roots, for a mutation probability
-`0 ≤ q ≤ 1/2`. For `q = 1/2` the source writes the kernel through the cofactor `t A + B` of a
-diagonal covariance; the two integrands agree away from `t = 1`, where `P = (t - 1) (t A + B)/2`,
-and the form here is the covariance of the coefficients `c k`, which the source does not state
-in this form. -/
+the formula from the Edelman–Kostlan expected number of real roots for a mutation probability
+`0 ≤ q ≤ 1/2` and do not consider other values of `q`. For `q = 1/2` the source writes the kernel
+through the cofactor `t A + B` of a diagonal covariance; the two integrands agree away from
+`t = 1`, where `P = (t - 1) (t A + B)/2`, and the form here is the covariance of the coefficients
+`c k`, which the source does not state in this form. -/
 theorem_wanted expected_card_equilibria_gaussian {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (d : ℕ) (hd : 2 ≤ d) (q : ℝ) (a b : ℕ → Ω → ℝ)
     (hlaw : ∀ k < d, HasLaw (a k) (gaussianReal 0 1) P ∧ HasLaw (b k) (gaussianReal 0 1) P)
