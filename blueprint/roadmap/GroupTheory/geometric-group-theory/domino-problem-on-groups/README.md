@@ -2,6 +2,10 @@
 
 The domino problem of a finitely generated group asks whether a finite set of forbidden patterns admits no configuration of the group avoiding them; these pages collect groups on which it is undecidable.
 
+- [Translate](translate.md)
+- [Finite Pattern](finite-pattern.md)
+- [Pattern Coding](pattern-coding.md)
+- [Raw Instance](raw-instance.md)
 - [Domino problem of a finitely generated group](domino-problem-of-a-group.md)
 - [The domino problem is undecidable on surface groups](domino-problem-undecidable-surface-groups.md)
 - [A minor-excluded group has undecidable domino problem exactly when it is not virtually free](minor-excluded-group-domino-undecidable.md)
