@@ -22,6 +22,9 @@ public import CSLibExt.Algorithms.Concurrency.SafeBakeryCorrectness
   `1`, and the read returns `42`; process `0` then holds `42` as its running maximum.
 * A failure in the doorway: process `0` fails while reading tickets, recovers to its noncritical
   section with both registers zero, and can request again.
+* `fcfs_needs_failure`: first come, first served fails without its failure case. Process `0`
+  completes its doorway and fails; process `1` requests, reads the registers of process `0` as `0`
+  while the failure resets them, and enters its critical section, which process `0` never does.
 * Enabledness: process `0`, outside its noncritical section, can take a step.
 -/
 
