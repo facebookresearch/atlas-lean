@@ -37,6 +37,11 @@ therefore asserted only when the tested population has positive mass. The
 `tested_upper_of_positiveResults` helper reuses the selective-testing prerequisite on its
 positive-result domain.
 
+At each date `d`, write `P` for `μ` and `π d = P(R d | T d)` for the positivity rate, and assume
+that the infection rate among the tested negatives satisfies
+`P(C d | T d ∩ (R d)ᶜ) ∈ [L₁₀ d, U₁₀ d]`, that testing monotonicity
+`P(C d | (T d)ᶜ) ≤ P(C d | T d)` holds, and that infection is cumulative, `C d' ⊆ C d` for
+`d' ≤ d`.
 Testing monotonicity makes `[0, U₀ d]` a valid interval for infection among the untested,
 where `U₀ d = π d + U₁₀ d * (1 - π d) = U₁₀ d + (1 - U₁₀ d) * π d`.
 The displayed population endpoints `lower d` and `upper d` are valid bounds.
