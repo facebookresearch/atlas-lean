@@ -1,3 +1,4 @@
 # Joint Region
 
-A configuration's truncation region in the joint liability-score space.
+The set of joint vectors whose liability block lies in the liability region of `c`; the score
+block is unrestricted.

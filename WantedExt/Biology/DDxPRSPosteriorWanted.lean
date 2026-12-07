@@ -12,6 +12,7 @@ public import Domains.Biology.StatisticalGenetics.LDScoreLiability
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
 public import CSLibExt.MachineLearning.Bayesian.Density
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import MathlibExt.Probability.Distributions.GaussianDensity
 
 /-!
 # DDx-PRS posteriors for liability configurations
@@ -34,7 +35,8 @@ noncomputable def configuration {n : ℕ} (t : Fin n → ℝ)
     (l : EuclideanSpace ℝ (Fin n)) : Fin n → Bool :=
   fun k => decide (t k ≤ l k)
 
-/-- The liability region corresponding to a configuration. -/
+/-- The set of liability vectors `l` whose configuration under the thresholds `t` is `c`, that is,
+`t k ≤ l k` exactly when `c k` is true. -/
 def liabilityRegion {n : ℕ} (t : Fin n → ℝ) (c : Fin n → Bool) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {l | configuration t l = c}
@@ -54,7 +56,8 @@ def scores {n : ℕ} (x : EuclideanSpace ℝ (Fin n ⊕ Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun k => x (Sum.inr k))
 
-/-- A configuration's truncation region in the joint liability-score space. -/
+/-- The set of joint vectors whose liability block lies in the liability region of `c`; the score
+block is unrestricted. -/
 def jointRegion {n : ℕ} (t : Fin n → ℝ) (c : Fin n → Bool) :
     Set (EuclideanSpace ℝ (Fin n ⊕ Fin n)) :=
   liabilities ⁻¹' liabilityRegion t c
@@ -72,22 +75,14 @@ noncomputable def configurationPrior {n : ℕ} {D : Type*} (t : Fin n → ℝ)
     (G : Measure (EuclideanSpace ℝ (Fin n ⊕ Fin n))) (c : Fin n → Bool) : ℝ≥0∞ :=
   clinical (classify c) * G (jointRegion t c) / G (diagnosticRegion t classify (classify c))
 
-/-- Density of a nonsingular Gaussian in dimension `2 * n`. The positive definite covariance
-assumption in `ddx_prs_posterior` excludes the totalized zero-denominator cases. -/
-noncomputable def jointDensity {n : ℕ} (m : EuclideanSpace ℝ (Fin n ⊕ Fin n))
-    (V : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ)
-    (x : EuclideanSpace ℝ (Fin n ⊕ Fin n)) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (-(dotProduct (fun a => x a - m a)
-    (V⁻¹ *ᵥ (fun a => x a - m a))) / 2) /
-      ((2 * Real.pi) ^ n * Real.sqrt V.det))
-
 /-- Integrate the analytical joint density over a configuration and normalize by its
 population mass. This is the score likelihood under the truncated Gaussian model. -/
 noncomputable def configurationLikelihood {n : ℕ} (t : Fin n → ℝ)
     (m : EuclideanSpace ℝ (Fin n ⊕ Fin n))
     (V : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ)
     (c : Fin n → Bool) (s : EuclideanSpace ℝ (Fin n)) : ℝ≥0∞ :=
-  (∫⁻ l in liabilityRegion t c, jointDensity m V (jointVector l s)) /
+  (∫⁻ l in liabilityRegion t c,
+      ENNReal.ofReal (MetaMathlibExt.multivariateGaussianPDFReal m V (jointVector l s))) /
     (multivariateGaussian m V) (jointRegion t c)
 
 /-- Marginal score density for the clinical mixture of configurations. -/
@@ -189,7 +184,8 @@ theorem_wanted ddx_prs_posterior {n r M pool : ℕ} (hn : 0 < n) (hr : 0 < r)
     (∀ d, ∑ c, (if classify c = d then p c else 0) = clinical d) ∧
     (∑ c, p c = 1) ∧
     (prior = Measure.count.withDensity p) ∧
-    (G = volume.withDensity (jointDensity m V)) ∧
+    (G = volume.withDensity fun x =>
+      ENNReal.ofReal (MetaMathlibExt.multivariateGaussianPDFReal m V x)) ∧
     (∀ c, κ c = volume.withDensity (q c)) ∧
     (κ ∘ₘ prior = volume.withDensity (evidence p q)) ∧
     (∀ᵐ s ∂(κ ∘ₘ prior), 0 < evidence p q s ∧ evidence p q s < ⊤ ∧

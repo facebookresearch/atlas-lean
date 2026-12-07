@@ -10,7 +10,6 @@ Assigning posterior probabilities to clinically related diagnoses from case-cont
 - [Joint Region](joint-region.md)
 - [Diagnostic Region](diagnostic-region.md)
 - [Configuration Prior](configuration-prior.md)
-- [Joint Density](joint-density.md)
 - [Configuration Likelihood](configuration-likelihood.md)
 - [Evidence](evidence.md)
 - [Configuration Posterior](configuration-posterior.md)
