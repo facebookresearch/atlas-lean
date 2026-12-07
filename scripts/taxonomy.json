@@ -14144,6 +14144,7 @@
   "Domains/Economics/Consumer/PerfectComplements": {"to": "Economics/consumer-theory", "title": "Perfect-complements (Leontief) demand"},
   "Domains/Economics/Consumer/QuasilinearDemand": {"to": "Economics/consumer-theory", "title": "Quasilinear demand"},
   "Domains/Economics/Consumer/QuasilinearWelfare": {"to": "Economics/consumer-theory", "title": "Consumer surplus under quasilinear utility"},
+  "Domains/Economics/Consumer/RoyIdentity": {"to": "Economics/consumer-theory", "title": "Duality of expenditure and indirect utility"},
   "Domains/Economics/Consumer/Shephard": {"to": "Economics/consumer-theory", "title": "Shephard's lemma"},
   "Domains/Economics/Consumer/Slutsky": {"to": "Economics/consumer-theory", "title": "Slutsky equation"},
   "Domains/Economics/Consumer/TwoGood": {"to": "Economics/consumer-theory", "title": "Two-good consumer problem"},
