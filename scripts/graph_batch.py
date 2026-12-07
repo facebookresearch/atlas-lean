@@ -92,13 +92,15 @@ into the graph-sync batch B12`, the first 12 digits of that second parent and of
 parents must bear out, and its message carries the batch's trailers, byte for byte (batch_claim), so that the batch
 still ends at its own `Graph-sync-through:` commit. A batch merged through such a chain counts as merged, as through a
 refresh, once each trailing merge is re-checked from git alone (check_trail): every file `git merge-tree` merges
-cleanly from its two parents is the merge's, byte for byte, and each file it cannot merge is a folder page under
-blueprint/roadmap/, a links file under blueprint/links/, scripts/taxonomy.json or scripts/wiki-sync.json, resolved as
-the exact three-way merge of the two parents' files from their merge base (merge_problem): the JSON key by key,
-recursively through objects, a value one side changes taken from it; the rows by article id and a folder page's
-entries, its non-blank lines, as the merge base's with what either side adds and without what either removes. A key or
-an article id that the two sides change differently, or that one removes while the other changes it, is a conflict no
-trailing merge resolves. base, make and verify stop on a merged head whose message's first line is a trailing merge's
+cleanly from its two parents is the merge's, byte for byte and mode for mode, and each file it cannot merge is a folder
+page under blueprint/roadmap/, a links file under blueprint/links/, scripts/taxonomy.json or scripts/wiki-sync.json,
+with its parents' mode, resolved as the exact three-way merge of the two parents' files from their merge base
+(merge_problem): the two JSON files byte for byte as refresh writes that merge (merge_digests, merge_placements); a
+links file's rows by article id, raw lines each as many times as the merge gives them, in any order; a folder page's
+entries, its non-blank lines, likewise counted, as the merge base's with what either side adds and without what either
+removes, in the order each side gives them. A key, an article id or an entry that the two sides change differently, or
+that one removes while the other changes it, is a conflict no trailing merge resolves. base, make and verify stop on a
+merged head whose message's first line is a trailing merge's
 but that fails these checks, as on a refresh's claim, and on one whose message carries a batch trailer, a `Graph-sync-`
 key in its trailer block, but that is neither a batch, a refresh of one nor a trailing merge of one, unless
 scripts/graph-batch-resolved.txt names its merge (see trail_claim, trail_links, merged_batch). Every read of main's
@@ -108,7 +110,8 @@ a merge commit, as the merge queue lands it, never squashed or rebased, which no
 base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
 
 make and verify read the descriptions of the pull requests merged since the base with `gh`, unless --bodies gives
-them as JSON (see read_bodies). A description is untrusted text: only its `Place:` lines and the article ids of its
+them as JSON (see read_bodies), which may withhold a description: its pull request's `Place:` and `Graph:` lines then
+count for nothing. A description is untrusted text: only its `Place:` lines and the article ids of its
 `Graph:` lines are read, those GitHub's rendering shows as lines of plain text (visible_lines), none of a description
 edited after the merge or given with no rendering (see parse_place, graph_claims); a `Place:` line counts only for a
 module that the pull request's own merge changed, that no placement covers and that has no page outside that topic
@@ -118,10 +121,13 @@ make and verify find those pull requests from the merge queue's merges on main's
 is `Merge pull request #N from …` (merged_pull_requests). On a main that merges some otherwise, as a squash of one
 parent or within a merge of integrated trees, --merged gives the list of every pull request the batch's range merged,
 each with its commit (read_merged), which adds them: verify needs the list make took. The list can only add: make and
-verify refuse one that leaves out or renumbers a merge queue's merge on the first-parent history, that names a commit
-outside the range or twice, a merge that is not that pull request's, a fix-merge whose second parent is no review fix
-or a squash of more than one parent, or that is not oldest first; a pull request merged twice is listed twice.
-scripts/merged_list.py writes it from git's history. A batch's own pull request lands as a merge queue's merge whose
+verify refuse one that leaves out or renumbers a merge queue's merge or a squash, `Squashes #N at <commit>`, on the
+first-parent history, that names a commit outside the range or twice, a merge that is not that pull request's, a
+fix-merge whose second parent is no review fix, a squash that is not that pull request's squash, or that is not oldest
+first; a pull request merged twice is listed twice.
+scripts/merged_list.py writes it from git's history. With --merged, every description comes from --bodies, which make
+and verify then require: it gives an entry for every pull request merged in the range, and the rendering of every
+description it does not withhold (merged_bodies). A batch's own pull request lands as a merge queue's merge whose
 second parent is its head, never as a fix-merge, a squash or within a merge of trees: base, make and verify take the
 second parents of those merges for the heads that may be batches (merged_heads).
 
@@ -234,6 +240,9 @@ MERGED_KINDS = frozenset({"merge", "fix-merge", "squash", "fix-squash"})
 # its place (read_merged).
 REVIEW_FIX = "review fixes applied by atlas reviewers:"
 MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
+# The first line of a pull request's squash on main (read_merged, merged_list.py): its number, then the head it
+# squashes.
+SQUASH = re.compile(r"Squashes #(\d+) at [0-9a-f]{7,40}")
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
 GRAPH = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
 # An article id on a `Graph:` line: `af_` and 24 lower-case hexadecimal digits, a word of its own; and one alone.
@@ -819,9 +828,11 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
     - each `merge` and `fix-merge` is a commit of two or more parents whose first line is the merge queue's for its
       number (MERGE); a `fix-merge`'s second parent is a review fix, a commit of one parent, the pull request's head,
       whose message starts as REVIEW_FIX says, so that the merge's change from its first parent is the pull request's
-      with the fix; and each `squash` or `fix-squash` is a commit of one parent;
-    - every merge after *base* on *head*'s first-parent history whose first line is the merge queue's is listed, with
-      its number, as a `merge` or a `fix-merge`;
+      with the fix; and each `squash` or `fix-squash` is a commit of one parent whose first line is a squash's for its
+      number (SQUASH), or the merge queue's merge's, as a pull request landed in one commit;
+    - every commit after *base* on *head*'s first-parent history whose first line is the merge queue's for a number
+      (merged_pull_requests), and every commit there of one parent whose first line is a squash's, is listed, with that
+      number;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
         data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
@@ -880,11 +891,20 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
                              f"review fix: a commit of one parent whose message starts `{REVIEW_FIX}`")
         if kind in ("squash", "fix-squash") and len(parents[commit]) != 1:
             raise refuse(f"lists {commit} as a {kind} of #{number}, which has {len(parents[commit])} parents, not one")
+        if kind in ("squash", "fix-squash") and not ((claim := SQUASH.match(subjects.get(commit, "")) or match)
+                                                     and int(claim.group(1)) == number):
+            raise refuse(f"lists {commit} as a {kind} of #{number}, which it is not: a squash's first line is "
+                         f"`Squashes #{number} at <commit>`, or `Merge pull request #{number} from …`")
     for number, commit in merged_pull_requests(base, head):
         if commit not in listed:
             raise refuse(f"leaves out {commit}, which merged #{number} on {head}'s first-parent history")
         if listed[commit][0] != number:
             raise refuse(f"lists {commit} as #{listed[commit][0]}, but it merged #{number}")
+    for line in git("log", "--first-parent", "--format=%H%x09%P%x09%s", f"{base}..{head}").decode(
+            "utf-8", "replace").splitlines():
+        commit, commit_parents, subject = line.split("\t", 2)
+        if len(commit_parents.split()) == 1 and (squashed := SQUASH.match(subject)) and commit not in listed:
+            raise refuse(f"leaves out {commit}, which squashed #{squashed.group(1)} on {head}'s first-parent history")
     # Each commit's listed ancestors in the range, as bits of their places in the list, oldest commit first.
     place = {commit: index for index, (_, commit, _) in enumerate(entries)}
     reach: dict[str, int] = {}
@@ -900,13 +920,35 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
     return MergedList(head, tuple((number, commit) for number, commit, _ in entries))
 
 
-def use_merged(path: Path | None, base: str, head: str) -> None:
+def use_merged(path: Path | None, base: str, head: str, bodies: Path | None = None) -> None:
     """Check the merged-PR list *path* for a batch from *base* up to *head* (read_merged), if given, and make it the
-    one merged_pull_requests and merged_numbers add to theirs, for the rest of the run."""
+    one merged_pull_requests and merged_numbers add to theirs, for the rest of the run. BatchError for a list given
+    without the descriptions file *bodies* (--bodies): gh finds no description for a pull request that main merged
+    otherwise than with the merge queue's merge, and would read a description that the file withholds."""
     global MERGED
     if path is not None:
+        if bodies is None:
+            raise BatchError("--merged needs --bodies: with a merged-PR list, every description comes from the "
+                             "descriptions file, as gh finds none for a pull request main merged otherwise than with "
+                             "the merge queue's merge, and would read one the file withholds")
         MERGED = read_merged(path, base, head)
         merged_numbers.cache_clear()
+
+
+def merged_bodies(path: Path | None, bodies: dict[int, str], base: str, head: str) -> None:
+    """With a merged-PR list (use_merged), BatchError, naming the pull requests, unless the descriptions file *path*
+    gives *bodies* an entry for every pull request merged after *base* up to *head* (merged_pull_requests), and every
+    entry it does not withhold (read_bodies) its rendering: a string, empty only for an empty description. Nothing
+    without a list."""
+    if MERGED is None:
+        return
+    if missing := sorted({number for number, _ in merged_pull_requests(base, head)} - bodies.keys()):
+        raise BatchError(f"--bodies {path} has no entry for {numbered(missing)}, merged after {base} up to {head}: "
+                         "with --merged, every pull request merged in the batch's range has one")
+    if bare := sorted(number for number, text in bodies.items() if not getattr(text, "withheld", False)
+                      and (getattr(text, "html", None) is None or (text and not text.html))):
+        raise BatchError(f"--bodies {path} gives {numbered(bare)} no rendering: with --merged, every description the "
+                         'file does not withhold comes with its "html", empty only for an empty description')
 
 
 @functools.cache
@@ -939,15 +981,17 @@ def merged_batches(head: str, after: str | None = None) -> tuple[tuple[int, str,
 
 class Body(str):
     """A merged pull request's description; whether it was edited after the merge (*edited*), when its `Place:` lines
-    are left out, as no review of the merge saw them; and GitHub's rendering of it (*html*), when known, of which only
-    the lines it shows as plain text count (visible_lines)."""
+    are left out, as no review of the merge saw them; GitHub's rendering of it (*html*), when known, of which only
+    the lines it shows as plain text count (visible_lines); and whether the descriptions file withholds it
+    (*withheld*, read_bodies), when it is empty and its `Place:` and `Graph:` lines count for nothing."""
     edited: bool = False
     html: str | None = None
+    withheld: bool = False
 
 
-def body(text: str, edited: bool = False, rendered: str | None = None) -> Body:
+def body(text: str, edited: bool = False, rendered: str | None = None, withheld: bool = False) -> Body:
     value = Body(text)
-    value.edited, value.html = edited, rendered
+    value.edited, value.html, value.withheld = edited, rendered, withheld
     return value
 
 
@@ -981,13 +1025,22 @@ def fetch_bodies(merged: list[tuple[int, str]]) -> dict[int, Body]:
 def read_bodies(path: Path) -> dict[int, Body]:
     """Descriptions given as JSON: {"<number>": {"body": "<description>", "html": "<GitHub's rendering>", "edited":
     true}}, "edited" for one edited after the merge. A description given with no rendering ({"<number>":
-    "<description>"}, or no "html") places nothing: only the rendering says which lines GitHub shows."""
+    "<description>"}, or no "html") places nothing: only the rendering says which lines GitHub shows. An entry may
+    also say how its description reaches the batch, as a string, "author_route": one other than "META" withholds it,
+    so that its "body", and its "html" if given, must be empty, BatchError otherwise, and its pull request's `Place:`
+    and `Graph:` lines count for nothing, which a note says (graph_claims). Other members, such as "head",
+    "key_lines", "author" or "title", are ignored."""
     data = json.loads(path.read_text(encoding="utf-8"))
     bodies = {}
     for number, value in (data.items() if isinstance(data, dict) else []):
         if isinstance(value, dict) and isinstance(value.get("body"), str):
             rendered = value.get("html") if isinstance(value.get("html"), str) else None
-            bodies[int(number)] = body(value["body"], value.get("edited") is True, rendered)
+            if not isinstance(route := value.get("author_route", "META"), str):
+                raise BatchError(f"{path}: the author_route of #{number} is not a string")
+            if (withheld := route != "META") and (value["body"] or value.get("html") not in (None, "")):
+                raise BatchError(f"{path}: the entry of #{number} withholds its description (its author_route is not "
+                                 '"META") but gives text: a withheld entry\'s body, and its html if given, are empty')
+            bodies[int(number)] = body(value["body"], value.get("edited") is True, rendered, withheld)
         elif isinstance(value, str):
             bodies[int(number)] = body(value)
         else:
@@ -1330,7 +1383,7 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
 
     asked: dict[str, dict[tuple[str, str], list[int]]] = {}
     for number, commit in merged_pull_requests(base, head):
-        if number not in bodies:
+        if number not in bodies or getattr(bodies[number], "withheld", False):
             continue
         # Only GitHub's rendering says which lines it shows as plain text; the Markdown's reading serves the notes.
         rendered = getattr(bodies[number], "html", None)
@@ -1706,6 +1759,9 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
     for number, _ in merged_pull_requests(base, head):
         if number not in bodies:
             notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is not known")
+            continue
+        if getattr(bodies[number], "withheld", False):
+            notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is withheld")
             continue
         rendered = getattr(bodies[number], "html", None)
         written = {article for value in place_lines(bodies[number], GRAPH) for article in ARTICLE.findall(value)}
@@ -2756,9 +2812,10 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
     """Check that each trailing merge in *chain* (trail_links) of the batch *commit* merges the commit of main it names
     into its first parent as git merges them, from git alone: its message carries the batch's trailers, the lines of
     its trailer block with a batch's key, byte for byte (batch_claim); every file `git merge-tree` of its two parents
-    merges cleanly (merge_tree) is the merge's, byte for byte, present or absent; and each file git cannot merge is one
-    a trailing merge may resolve (TRAIL_PATHS), resolved as the exact three-way merge of the two parents' files from
-    their one merge base (merge_problem). BatchError otherwise, naming the trailing merge and the files."""
+    merges cleanly (merge_tree) is the merge's, byte for byte and mode for mode, present or absent; and each file git
+    cannot merge is one a trailing merge may resolve (TRAIL_PATHS), with its parents' mode, resolved as the exact
+    three-way merge of the two parents' files from their one merge base (merge_problem). BatchError otherwise, naming
+    the trailing merge and the files."""
     def listed(paths: list[str]) -> str:
         return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
 
@@ -2781,122 +2838,107 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
         if len(bases) != 1:
             raise BatchError(f"{ours} and {onto}, which {link} merges, have {len(bases)} merge bases, not one")
         for path in conflicted:
+            modes = [mode_of(rev, path) for rev in (ours, onto, link)]
+            if modes[2] != modes[0] or modes[2] != modes[1]:
+                raise BatchError(f"{link} gives {path} the mode {modes[2]}, where {ours} gives it {modes[0]} and "
+                                 f"{onto} {modes[1]}: a trailing merge keeps a resolved file's mode")
             if problem := merge_problem(path, *(blob(rev, path) for rev in (bases[0], ours, onto, link))):
                 raise BatchError(f"{link} does not resolve {path} as the three-way merge of {ours} and {onto} from "
                                  f"{bases[0]}: {problem}")
 
 
-def canonical(value) -> str:
-    """A JSON value written one way, its keys sorted, so that two values are equal exactly when JSON reads them alike
-    (`1` and `true` differ)."""
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+def mode_of(commit: str, path: str) -> str | None:
+    """The mode of the file *path* at *commit*, as `git ls-tree` gives it, or None for no entry."""
+    entry = git("ls-tree", "--full-tree", commit, "--", path)
+    return entry.split(b" ", 1)[0].decode() if entry else None
 
 
-# What one side of a three-way merge lacks: a key, or the whole file at the merge base (merge_json).
-ABSENT = object()
-
-
-def json_alike(first, second) -> bool:
-    """Whether two JSON values of a three-way merge, either ABSENT, are the same, as JSON reads them (canonical)."""
-    if first is ABSENT or second is ABSENT:
-        return first is second
-    if isinstance(first, str) and isinstance(second, str):
-        return first == second
-    return canonical(first) == canonical(second)
-
-
-def merge_json(was, ours, theirs, at: str = "") -> tuple[object, list[str]]:
-    """The three-way merge of the JSON values *ours* and *theirs* from *was*, their merge base's, key by key and
-    recursively through objects, ABSENT for a value a side lacks; and the keys it cannot merge, each as the path of keys
-    that reaches it from *at*. A value only one side changes from *was* is that side's, one both change alike stays,
-    and one the two change differently, a removal against a change included, is a conflict (json_alike)."""
-    if ours is not ABSENT and theirs is not ABSENT and all(isinstance(value, dict) for value in (was, ours, theirs)
-                                                           if value is not ABSENT):
-        base = {} if was is ABSENT else was
-        merged, conflicts = {}, []
-        for key in [*ours, *(key for key in theirs if key not in ours),
-                    *(key for key in base if key not in ours and key not in theirs)]:
-            value, found = merge_json(base.get(key, ABSENT), ours.get(key, ABSENT), theirs.get(key, ABSENT),
-                                      f"{at}/{key}")
-            conflicts += found
-            if value is not ABSENT:
-                merged[key] = value
-        return merged, conflicts
-    if json_alike(ours, theirs) or json_alike(theirs, was):
-        return ours, []
-    if json_alike(ours, was):
-        return theirs, []
-    return ours, [at or "/"]
-
-
-def rows_by_id(text: str) -> dict[str, frozenset[str]]:
-    """The rows of the links file *text*, each a non-blank line read as JSON and written canonically, by article id, or
-    by the row itself for a row without one."""
-    rows: dict[str, set[str]] = {}
-    for line in text.split("\n"):
-        if line.strip(GIT_SPACE):
-            row = DISTINCT_JSON.decode(line)
-            written = canonical(row)
-            key = row["id"] if isinstance(row, dict) and isinstance(row.get("id"), str) else written
-            rows.setdefault(key, set()).add(written)
-    return {key: frozenset(value) for key, value in rows.items()}
+def merged_side(was, ours, theirs):
+    """What a three-way merge keeps of one thing, such as a row's lines or how many times a line appears, that is *was*
+    at the merge base and *ours* and *theirs* on the two sides: the side that changes it, either when both change it
+    alike; None when they change it differently, which is a conflict."""
+    return ours if ours == theirs or theirs == was else theirs if ours == was else None
 
 
 def merge_problem(path: str, was: bytes | None, ours: bytes | None, theirs: bytes | None,
                   merged: bytes | None) -> str | None:
     """Why *merged*, the file *path* of a trailing merge that git cannot merge, is not the exact three-way merge of
-    *ours* and *theirs*, the files of its two parents, from *was*, their merge base's (None for no file there), or
-    None when it is (check_trail). scripts/taxonomy.json and scripts/wiki-sync.json merge key by key, recursively
-    through objects (merge_json). A links file merges row by row, by article id (rows_by_id): the merge base's rows,
-    with what either side adds, changes or removes, an id the two change differently, or one removes while the other
-    changes it, a conflict. A folder page merges entry by entry, an entry a non-blank line: the merge base's, with
-    what either side adds and without what either removes."""
+    *ours* and *theirs*, the files of its two parents, from *was*, their merge base's (None for no file there), or None
+    when it is (check_trail).
+    - scripts/wiki-sync.json and scripts/taxonomy.json must be, byte for byte, what refresh writes for that merge: the
+      digests merged key by key (merge_digests), the placements placement by placement (merge_placements), whose
+      refusals, such as a key the two sides change differently, are conflicts.
+    - A links file merges row by row, by article id: each id's rows, as raw lines, are the side's that changes them, or
+      both sides' when they change them alike, and an id the two change differently, or that one removes while the
+      other changes it, is a conflict; a line that holds no row with an id, a blank one or the end after the last line
+      feed included, merges as an id of its own. The merge's lines must be those, each as many times, in any order, so
+      that no row is duplicated, reformatted or lost.
+    - A folder page merges entry by entry, an entry a non-blank line, counted: the merge base's, with what either side
+      adds and without what either removes, an entry the two change differently a conflict. The merge's entries must be
+      those, each as many times, and keep the order each side gives the ones it has."""
     def listed(keys: list[str]) -> str:
-        return ", ".join(keys[:10]) + (", …" if len(keys) > 10 else "")
+        return ", ".join(repr(key)[:80] for key in keys[:5]) + (", …" if len(keys) > 5 else "")
 
     if ours is None or theirs is None or merged is None:
         return "it is missing from a parent or from the merge"
+    if path in (DIGESTS_PATH, TAXONOMY_PATH):
+        if was is None:
+            return "it is missing where its parents part"
+        digests = path == DIGESTS_PATH
+        try:
+            want = (merge_digests if digests else merge_placements)(was, ours, theirs).data
+        except BatchError as error:
+            return error.why
+        return None if merged == want else ("it is not, byte for byte, the file refresh writes for that merge, the "
+                                            + ("digests merged key by key" if digests else
+                                               "placements merged placement by placement"))
     try:
         texts = [(data or b"").decode("utf-8") for data in (was, ours, theirs, merged)]
-        if path.endswith(".json"):
-            values = [ABSENT if data is None else DISTINCT_JSON.decode(text)
-                      for data, text in zip((was, ours, theirs, merged), texts)]
-            want, conflicts = merge_json(*values[:3])
-            if conflicts:
-                return (f"its parents change {listed(conflicts)} differently from their merge base, or one removes "
-                        "what the other changes")
-            return (None if canonical(values[3]) == canonical(want) else
-                    "it is not the three-way merge of its parents' files, key by key")
-        if path.endswith(".jsonl"):
-            kind = "rows"
-            before, mine, other, have_rows = (rows_by_id(text) for text in texts)
-            want_rows, conflicts = {}, []
-            for key in sorted(before.keys() | mine.keys() | other.keys()):
-                was_rows, our_rows, their_rows = before.get(key), mine.get(key), other.get(key)
-                if our_rows == their_rows or their_rows == was_rows:
-                    value = our_rows
-                elif our_rows == was_rows:
-                    value = their_rows
-                else:
-                    conflicts.append(key)
-                    continue
-                if value:
-                    want_rows[key] = value
-            if conflicts:
-                return (f"its parents change the rows of {listed(conflicts)} differently from their merge base, or one "
-                        "removes a row the other changes")
-            want = set().union(*want_rows.values())
-            have = set().union(*have_rows.values())
-        else:
-            kind = "entries"
-            before, mine, other, have = ({line for line in text.split("\n") if line.strip(GIT_SPACE)}
-                                         for text in texts)
-            want = (before | (mine - before) | (other - before)) - (before - mine) - (before - other)
-    except ValueError as error:
+    except UnicodeDecodeError as error:
         return f"a file cannot be read ({error})"
+    if path.endswith(".jsonl"):
+        def rows(text: str) -> dict[str, tuple[str, ...]]:
+            found: dict[str, list[str]] = {}
+            for line in text.split("\n"):
+                try:
+                    row = DISTINCT_JSON.decode(line)
+                except ValueError:
+                    row = None
+                key = row["id"] if isinstance(row, dict) and isinstance(row.get("id"), str) else line
+                found.setdefault(key, []).append(line)
+            return {key: tuple(value) for key, value in found.items()}
+
+        before, mine, other = (rows(text) for text in texts[:3])
+        want, conflicts = Counter(), []
+        for key in sorted(before.keys() | mine.keys() | other.keys()):
+            if (value := merged_side(*(side.get(key, ()) for side in (before, mine, other)))) is None:
+                conflicts.append(key)
+            else:
+                want.update(value)
+        if conflicts:
+            return (f"its parents change the rows of {listed(conflicts)} differently from their merge base, or one "
+                    "removes a row the other changes")
+        have, kind = Counter(texts[3].split("\n")), "lines"
+    else:
+        entries = [[line for line in text.split("\n") if line.strip(GIT_SPACE)] for text in texts]
+        before, mine, other = (Counter(side) for side in entries[:3])
+        want, conflicts = Counter(), []
+        for line in sorted(before.keys() | mine.keys() | other.keys()):
+            if (count := merged_side(before[line], mine[line], other[line])) is None:
+                conflicts.append(line)
+            elif count:
+                want[line] = count
+        if conflicts:
+            return f"its parents change the entries {listed(conflicts)} differently from their merge base"
+        have, kind = Counter(entries[3]), "entries"
+        if have == want:
+            for name, side in (("first", entries[1]), ("second", entries[2])):
+                kept = set(side) & set(want)
+                if [line for line in entries[3] if line in kept] != [line for line in side if line in kept]:
+                    return f"it does not keep the order its {name} parent gives its entries"
     if have != want:
-        return (f"its {kind} are not the three-way merge of its parents' from their merge base: it lacks "
-                f"{len(want - have)} and has {len(have - want)} more")
+        return (f"its {kind} are not the three-way merge of its parents' from their merge base, each as many times: "
+                f"it lacks {sum((want - have).values())} and has {sum((have - want).values())} more")
     return None
 
 
@@ -2979,9 +3021,9 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
     past *base* is recomputed as verify recomputes it: its link plan from its own base up to the commit it brought
     the graph up to, with the taxonomy it wrote and its own `Graph-sync-release:` and `Graph-sync-held:` trailers, from
     the descriptions of
-    the pull requests its range merged (bodies_with), every one of which must be known: BatchError when the file
-    *path* gave the descriptions and lacks one, since verify, fetching them, would count what this cannot; fetched, a
-    batch one of whose descriptions is still not known counts no page. Nor does a batch count a page whose article id
+    the pull requests its range merged (bodies_with), every one of which must be known: a batch one of whose
+    descriptions the file *path* lacks, or, fetched, is still not known, counts no page, which a note says, as verify
+    then counts none either. Nor does a batch count a page whose article id
     a description of its range that graph_claims leaves out now, edited after its merge or with no rendering, gives
     on a `Graph:` line in any case, as the batch may have read that description when it was made; a note names such
     pages. A batch that cannot be recomputed counts no page either. The notes say which batches counted no page, and
@@ -3001,11 +3043,6 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
         covered = bodies_with(earlier_base, through, bodies, path)
         merged = [pull for pull, _ in merged_pull_requests(earlier_base, through)]
         if missing := [pull for pull in merged if pull not in covered]:
-            if path:
-                raise BatchError(f"{path} has no description for {numbered(missing)}, merged in the range of the batch "
-                                 f"merged in #{number}, which the description recomputes to count the planned pages "
-                                 "that batch left: add them to the file as gh gives them, with their rendering, or "
-                                 "leave out --bodies")
             notes.append(f"the batch merged in #{number} counts no page: the descriptions of {numbered(missing)} "
                          "are not known")
             continue
@@ -3303,15 +3340,16 @@ def make(options) -> int:
     if base == head or base not in mainline(head):
         raise BatchError(f"{base} is not an older commit of this branch's first-parent history")
     print(f"Batch from {base} up to {head}.", flush=True)
-    use_merged(options.merged, base, head)
+    use_merged(options.merged, base, head, options.bodies)
     bodies = bodies_for(base, head, options.bodies)
+    merged_bodies(options.bodies, bodies, base, head)
     if options.bodies:
         # What earlier_left needs from the file only once the description proves too long, which is after the sync.
         for number, missing in earlier_gaps(base, head, bodies):
             print(f"warning: {options.bodies} has no description for {numbered(missing)}, merged in the range of the "
                   f"batch merged in #{number}: should the description be too long to list every planned page left for "
-                  "an editor, make stops after its commit; add them to the file as gh gives them, with their "
-                  "rendering, or leave out --bodies", file=sys.stderr, flush=True)
+                  "an editor, that batch counts no page in it; add them to the file as gh gives them, with their "
+                  "rendering, for it to count them", file=sys.stderr, flush=True)
     indexes = (lean_index(base), lean_index(head))
     plan = placement_plan(base, head, bodies, indexes)
     taxonomy = wiki.ROOT / TAXONOMY_PATH
@@ -4039,8 +4077,9 @@ def run_verify(options) -> int:
                          "verify from an up-to-date checkout of main")
     # From a newer main, the batch, or its refresh, must still merge into it as it is.
     onto = head if head not in (tip, found[1]) and not is_ancestor(head, tip) else None
-    use_merged(options.merged, *found)
+    use_merged(options.merged, *found, options.bodies)
     bodies = bodies_for(*found, options.bodies)
+    merged_bodies(options.bodies, bodies, *found)
     verdict = verify_commit(commit, bodies, onto=onto, recompute=True, chain=chain)
     refused, doubtful = math_issues(verdict.through, commit)
     if refused:

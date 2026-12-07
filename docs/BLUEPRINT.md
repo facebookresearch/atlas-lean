@@ -1122,15 +1122,18 @@ the trailing merge before, never a refresh. The first line of its message is
 of that commit of `main` and of the batch, and its message ends with the batch
 commit's `Graph-sync-` trailers, copied byte for byte, so that the batch still
 ends at its own `Graph-sync-through:` commit. Every file git merges cleanly
-stays exactly as git merges it. Only folder pages, links files,
+stays exactly as git merges it, mode included. Only folder pages, links files,
 `scripts/taxonomy.json` and `scripts/wiki-sync.json` may be resolved by hand,
-each as the three-way merge of the two sides from their merge base: the links
-rows by article id, and a folder page's entries, its non-blank lines, as the
-merge base's, with what either side added and without what either removed;
-the two JSON files key by key, recursively, a value that one side changed taken
-from that side. An article id or a key that the two sides changed differently,
-or that one removed while the other changed it, is a real conflict, which no
-trailing merge resolves. A batch merged through such a chain counts as merged:
+each with its parents' mode, as the exact three-way merge of the two sides from
+their merge base: the two JSON files byte for byte as `refresh` writes them,
+the digests key by key and the placements placement by placement; the links
+rows by article id, every raw line exactly as many times as the merge gives it,
+in any order; and a folder page's entries, its non-blank lines, likewise
+counted, as the merge base's, with what either side added and without what
+either removed, in the order each side gives them. An article id, a key or an
+entry that the two sides changed differently, or that one removed while the
+other changed it, is a real conflict, which no trailing merge resolves. A
+batch merged through such a chain counts as merged:
 `base`, `make` and `verify` re-check each trailing merge from git alone, and
 stop, naming its merge, on a merged head whose first line is a trailing
 merge's subject but that fails that check, and on one whose message carries
@@ -1152,18 +1155,26 @@ on. A `merge` is a merge queue's merge; a `fix-merge` is one whose second
 parent is a review fix, a commit of one parent, the pull request's head, whose
 message starts `review fixes applied by atlas reviewers:`, so that the merge
 brings the pull request with the fix; a `squash` or a `fix-squash` is a commit
-of one parent. A pull request merged twice is listed twice.
+of one parent whose first line is `Squashes #N at <commit>`, or `Merge pull
+request #N from …`, for its number. A pull request merged twice is listed
+twice.
 `python3 scripts/merged_list.py <base> <head>` writes the list from git's
 history alone, so that a reviewer can regenerate it and compare. The list can
 only add pull requests: both commands refuse one that leaves out or renumbers
-a merge queue's merge on the first-parent history, that names a commit outside
-the range or twice, a `merge` or `fix-merge` that is not that pull request's
-merge, a `fix-merge` whose second parent is no review fix, a squash of more
-than one parent, or that lists a commit after one of its descendants. `verify`
-must be given the list `make` took. A batch's own pull request lands as a
-plain merge queue's merge whose second parent is its head, never as a
-fix-merge, a squash or within a merge of trees: the tools take the second
-parents of those merges for the heads that may be batches.
+a merge queue's merge or a squash on the first-parent history, that names a
+commit outside the range or twice, a `merge` or `fix-merge` that is not that
+pull request's merge, a `fix-merge` whose second parent is no review fix, a
+squash that is not that pull request's, or that lists a commit after one of its
+descendants. `verify`
+must be given the list `make` took, and both then read every description from
+`--bodies`: it must give an entry for every pull request the range merged, and
+the rendering (`html`) of every description it does not withhold. An entry
+whose `author_route` marks its description withheld has an empty body, and
+that pull request's `Place:` and `Graph:` lines count for nothing, which the
+batch's notes say. A batch's own pull request lands as a plain merge queue's
+merge whose second parent is its head, never as a fix-merge, a squash or within
+a merge of trees: the tools take the second parents of those merges for the
+heads that may be batches, and one landed otherwise is not seen.
 
 ### Mathlib-credited pages
 

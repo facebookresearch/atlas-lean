@@ -6,10 +6,11 @@ the pull requests merged after BASE, up to HEAD, from git's history alone, oldes
 
 Each commit of HEAD's first-parent history after BASE gives: a merge queue's merge, `Merge pull request #N from …`,
 that pull request (kind merge, or fix-merge when its second parent is a review fix: a commit of one parent whose
-message starts `review fixes applied by atlas reviewers:`); a squash of one parent, `Squashes #N at <commit>`, that pull
-request (kind squash); and any other merge, such as one of integrated trees, the merge queue's merges on its second
-parent's own first-parent line after its first parent (kind merge or fix-merge). A pull request merged twice is listed
-twice. Check that each squash's <commit> is the pull request's head that the integration's log names.
+message starts `review fixes applied by atlas reviewers:`); a commit of one parent whose first line is
+`Squashes #N at <commit>`, or the merge queue's merge's, that pull request (kind squash); and any other merge, such as
+one of integrated trees, the merge queue's merges on its second parent's own first-parent line after its first parent
+(kind merge or fix-merge). A pull request merged twice is listed twice. Check that each squash's <commit> is the pull
+request's head that the integration's log names.
 """
 
 import json
@@ -23,7 +24,8 @@ REVIEW_FIX = "review fixes applied by atlas reviewers:"
 
 
 def git(*args: str, data: str | None = None) -> str:
-    return subprocess.run(["git", *args], input=data, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", *args], input=data, check=True, capture_output=True, encoding="utf-8",
+                          errors="replace").stdout
 
 
 def first_parents(older: str, newer: str) -> list[tuple[str, list[str], str]]:
@@ -47,7 +49,7 @@ def merged_list(base: str, head: str) -> dict:
     for commit, parents, subject in first_parents(base, head):
         if len(parents) > 1 and (match := MERGE.match(subject)):
             found.append((int(match[1]), commit, parents[1]))
-        elif len(parents) == 1 and (match := SQUASH.match(subject)):
+        elif len(parents) == 1 and (match := SQUASH.match(subject) or MERGE.match(subject)):
             found.append((int(match[1]), commit, None))
         elif len(parents) > 1:
             found.extend((int(match[1]), inner, inner_parents[1])
