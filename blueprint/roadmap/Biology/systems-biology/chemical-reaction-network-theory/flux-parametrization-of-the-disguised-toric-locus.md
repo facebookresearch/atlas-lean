@@ -16,14 +16,14 @@ $$\Psi\colon (x_0 + \mathcal{S})_{>0} \times \mathcal{F}_{\mathrm{disg}}(G) \to 
 
 is a homeomorphism. Consequently $\mathcal{K}_{\mathrm{disg}}(G)$ is a contractible manifold with boundary of dimension $\dim \mathcal{S} + \dim \mathcal{F}_{\mathrm{disg}}(G)$.
 
-## Depends on
-
-- [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Horn-Jackson: the positive equilibria](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
-
 ## Expansion
 
 If $x$ is the equilibrium of $(G,\kappa)$ in the class of $x_0$, then $\beta_{y\to y'} = \kappa_{y \to y'} x^{y}$ is the reaction flux at that equilibrium, and $\kappa$ is disguised toric exactly when this flux is a disguised vertex-balanced flux; $\Psi$ inverts the passage from rate constants to equilibrium fluxes. Uniqueness of the equilibrium in each class (Birch-type uniqueness for the realizing vertex-balanced system) makes the inverse a well-defined map, and the implicit function theorem, using the kinetic-subspace hypothesis, shows it is continuous. Since $\mathcal{F}_{\mathrm{disg}}(G)$ is a polyhedral cone intersected with the open orthant, it is contractible, and so is the product. The practical consequence is a computational split: the hard quantifier elimination defining $\mathcal{K}_{\mathrm{disg}}(G)$ reduces to a linear program for the flux cone plus a simpler elimination.
+
+Statement prerequisites:
+
+- [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
+- [Horn-Jackson: the positive equilibria](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
 
 ## Sources
 
