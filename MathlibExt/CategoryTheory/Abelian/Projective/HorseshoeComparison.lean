@@ -540,6 +540,34 @@ theorem middle_f
   rw [e11, e12, e22]
   exact (Biprod.ofComponents_eq M).symm
 
+
+/-- The middle-map coordinate formula for a strict horseshoe comparison, in the
+chosen source and target endpoint biproduct coordinates. -/
+structure CoordinateSpec (F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)) where
+  /-- The diagonal entries are the endpoint maps; the lower-left corner is zero. -/
+  middle_f (n : ℕ) :
+    (sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom =
+      Biprod.ofComponents (u.hom.f n) 0
+        (biprod.inr ≫
+          ((sH.middleXIso n).inv ≫ F.hom.f n ≫ (sH'.middleXIso n).hom) ≫ biprod.fst)
+        (w.hom.f n)
+
+/-- Two proofs of the same horseshoe comparison coordinate specification are equal. -/
+@[ext]
+theorem CoordinateSpec.ext {F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)}
+    {s t : F.CoordinateSpec (sH := sH) (sH' := sH')} : s = t := by
+  cases s
+  cases t
+  rfl
+
+/-- Every strict horseshoe comparison admits its coordinate specification. -/
+theorem coordinateSpec (F : HorseshoeData.Hom
+    (H := H) (H' := H') (φ := φ) (u := u) (w := w)) :
+    F.CoordinateSpec (sH := sH) (sH' := sH') :=
+  ⟨fun n => middle_f (sH := sH) (sH' := sH') F n⟩
+
 end Hom
 end HorseshoeData
 
