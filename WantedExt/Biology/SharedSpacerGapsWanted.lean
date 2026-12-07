@@ -83,7 +83,7 @@ noncomputable def array (ω : Noise) (ℓ : Fin 2) (t : ℝ) (n : ℕ) : unitInt
 
 /-- One-based position of the `i`-th shared spacer of `s` in `t`, with position zero
 for `i = 0`. Equality of labels defines sharing. `Nat.nth`'s fallback only affects
-outcomes without enough shared spacers, a null event in the stated model. -/
+outcomes without enough shared spacers. -/
 noncomputable def sharedPosition (s t : ℕ → unitInterval) : ℕ → ℕ
   | 0 => 0
   | i + 1 => Nat.nth (fun n => s n ∈ Set.range t) i + 1
@@ -105,8 +105,7 @@ noncomputable def ancestralGap (ω : Noise) (T : ℝ) (i : ℕ) : ℕ × ℕ := 
     ∑ k ∈ interval, if survivesAncestor ω 1 T k ∧ ¬survivesAncestor ω 0 T k then 1 else 0)
 
 /-- The joint zero-based ancestral-gap measure, with mass
-`choose (a + b) a * p / (2 - p) * ((1 - p) / (2 - p)) ^ (a + b)` at `(a,b)`.
-For `0 < p ≤ 1` it is a probability measure; its two coordinates need not be independent. -/
+`choose (a + b) a * p / (2 - p) * ((1 - p) / (2 - p)) ^ (a + b)` at `(a,b)`. -/
 noncomputable def ancestralGapLaw (p : unitInterval) : Measure (ℕ × ℕ) :=
   Measure.sum (fun x : ℕ × ℕ =>
     ENNReal.ofReal (((x.1 + x.2).choose x.1 : ℝ) * (p : ℝ) / (2 - (p : ℝ)) *
@@ -140,7 +139,9 @@ Theoretical Population Biology 119 (2018), 72–82,
 https://doi.org/10.1016/j.tpb.2017.11.001.
 Numbering follows https://arxiv.org/abs/1703.00220: Definitions 2.1, 2.5 and 2.7,
 Lemma 2.2, Theorem 1 and Remarks 3.1 and 3.3. The shifts by one count the shared spacer
-itself; the proof of Theorem 1 counts the intervening spacers. -/
+itself; the proof of Theorem 1 counts the intervening spacers. The source does not prove the
+probability-measure clauses, the almost-sure clauses other than distinct labels, or the Poisson
+law of `birthCount`. -/
 theorem_wanted shared_spacer_gap_laws (θ ρ T : ℝ) (hθ : 0 < θ) (hρ : 0 < ρ)
     (hT : 0 ≤ T) (p : unitInterval) (hp : (p : ℝ) = Real.exp (-ρ * T)) :
     let ν := Real.toNNReal (θ / ρ * (1 - (p : ℝ)))
