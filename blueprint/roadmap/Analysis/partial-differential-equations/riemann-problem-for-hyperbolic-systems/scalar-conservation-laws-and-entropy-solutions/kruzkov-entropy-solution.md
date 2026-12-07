@@ -16,7 +16,7 @@ $$
 \lim_{\substack{t \to 0^+ \\ t \notin \mathcal{E}}} \int_{|x| \le R} |u(x, t) - u_0(x)|\,dx = 0.
 $$
 
-Taking $k = \pm \|u\|_{L^\infty}$ in (1) recovers both signs of the interior distributional conservation law on $\mathbb{R}^n \times (0, T)$, and combining this with the $L^1_{\mathrm{loc}}$ initial-trace condition (2) yields the full integral weak formulation.
+Taking $k = \pm \|u\|_{L^\infty}$ in (1) recovers both signs of the interior distributional conservation law on $\mathbb{R}^n \times (0, T)$.
 
 ## Depends on
 

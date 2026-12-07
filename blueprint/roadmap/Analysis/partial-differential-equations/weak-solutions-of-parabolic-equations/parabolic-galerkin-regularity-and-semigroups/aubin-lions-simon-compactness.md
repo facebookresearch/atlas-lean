@@ -7,7 +7,7 @@ Let $X_0, X, X_1$ be Banach spaces with continuous embeddings $X_0 \hookrightarr
 1. if $1 \le p < \infty$ and $1 \le q \le \infty$, then $\mathcal{F}$ is relatively compact in $L^p(0, T; X)$;
 2. if $p = \infty$ and $1 < q \le \infty$, then $\mathcal{F}$ is relatively compact in $C([0, T]; X)$.
 
-The theorem is the primary compactness tool for passing to the limit in nonlinear terms of Galerkin approximations to evolution PDEs, including the incompressible Navier–Stokes equations. The proof combines Ehrling's interpolation lemma with Simon's equicontinuity criterion for time translations $\|\tau_h u - u\|_{L^p(0, T-h; X)} \to 0$ uniformly on $\mathcal{F}$.
+The proof combines Ehrling's interpolation lemma with Simon's equicontinuity criterion for time translations $\|\tau_h u - u\|_{L^p(0, T-h; X)} \to 0$ uniformly on $\mathcal{F}$.
 
 ## Depends on
 
