@@ -58,7 +58,8 @@ def FarthestStringFeasible (i : FarthestStringInstance) : Prop :=
   DistinguishingStringSelectionFeasible (toDistinguishing i)
 
 /-- The question unfolded: some word `t` of length `L` over `{0, ..., q - 1}` has Hamming
-distance at least `d` from `asWord L s` for every given string `s`. -/
+distance at least `d` from `asWord L s` for every given string `s`. Derived here from
+`FarthestStringFeasible`, the question of FARTHEST STRING (Lanctot et al., 2003). -/
 theorem farthestStringFeasible_iff (i : FarthestStringInstance) :
     FarthestStringFeasible i ↔ ∃ t : List ℕ, IsWord i.1 i.2.1 t ∧
       ∀ s ∈ i.2.2.1, i.2.2.2 ≤ hammingDist (asWord i.2.1 t) (asWord i.2.1 s) := by
