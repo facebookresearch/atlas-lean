@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Distributions.ExponentialMaximum
+public import MathlibExt.Probability.Distributions.ExponentialMoments
 public import MathlibExt.Probability.Distributions.Laplace
 public import Mathlib.Probability.HasLaw
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -50,9 +51,9 @@ The distribution function of the largest absolute value comes from
 (`MathlibExt.Probability.Distributions.ExponentialMaximum`). Laws are compared through their
 values on the intervals `(-∞, t]` (`MeasureTheory.Measure.ext_of_Iic`), which for the Laplace
 law are computed from the density by the fundamental theorem of calculus. The ratio `W / Z` is
-read with `w / 0 = 0` and `log 0 = 0`, as Lean does; those values occur only on a null set of
-the unit square. In the law of the largest absolute value, the variables are assumed measurable,
-not only almost everywhere measurable.
+read with `w / 0` and `log 0` taken as `0`; those values occur only on a null set of the unit
+square. In the law of the largest absolute value, the variables need only be almost everywhere
+measurable, as `HasLaw` gives.
 
 ## References
 
@@ -134,12 +135,17 @@ private theorem expMeasure_Iic {r : ℝ} (hr : 0 < r) (t : ℝ) :
   have := isProbabilityMeasure_expMeasure hr
   rw [← ofReal_measureReal (measure_ne_top _ _), ← cdf_eq_real, cdf_expMeasure_eq hr]
 
-/-- **The absolute value of a Laplace variable is exponential.** For a scale `b > 0`, the image
+/-- **Absolute value of the Laplace law.** For a scale `b > 0`, the image
 of the Laplace law of location `0` and scale `b` under `x ↦ |x|` is the exponential law of rate
 `1 / b`.
 
-Source: derived here: for `t ≥ 0` the Laplace law gives `[-t, t]` the mass `1 - e^{-t/b}`, which
-is the exponential distribution function of rate `1 / b`. -/
+Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
+identifying single nucleotide variants that affect transcription factor binding*, iScience 27
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equations 3
+to 5, which give the Laplace density, the density of its absolute value and the distribution
+function `1 - e^{-|x|/b}` of that absolute value. The proof is derived here: for `t ≥ 0` the
+Laplace law gives `[-t, t]` the mass `1 - e^{-t/b}`, which is the exponential distribution
+function of rate `1 / b`. -/
 theorem map_abs_laplaceMeasure (hb : 0 < b) :
     (laplaceMeasure 0 b).map (fun x => |x|) = expMeasure b⁻¹ := by
   have hp := isProbabilityMeasure_laplaceMeasure hb 0
@@ -155,34 +161,32 @@ theorem map_abs_laplaceMeasure (hb : 0 < b) :
   · rw [Set.Icc_eq_empty (by linarith), measure_empty, ite_eq_right (not_le.2 ht),
       ENNReal.ofReal_zero]
 
-/-- **The absolute value of a Laplace variable is exponential**, for random variables. If `X` has
+/-- **Absolute value of a Laplace random variable.** If `X` has
 the Laplace law of location `0` and scale `b > 0`, then `|X|` has the exponential law of rate
 `1 / b`.
 
-Source: derived here, from `map_abs_laplaceMeasure`. -/
+Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
+identifying single nucleotide variants that affect transcription factor binding*, iScience 27
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equations 3
+to 5. The proof is derived here, from `map_abs_laplaceMeasure`. -/
 theorem hasLaw_abs_of_hasLaw_laplaceMeasure {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} (hb : 0 < b) (hX : HasLaw X (laplaceMeasure 0 b) P) :
     HasLaw (fun ω => |X ω|) (expMeasure b⁻¹) P :=
   HasLaw.fun_comp ⟨(by fun_prop : Measurable (fun x : ℝ => |x|)).aemeasurable,
     map_abs_laplaceMeasure hb⟩ hX
 
--- The distribution function of `|X|` for a Laplace variable `X`.
-private theorem measureReal_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : Ω → ℝ} (hb : 0 < b) (hX : HasLaw X (laplaceMeasure 0 b) P)
-    {x : ℝ} (hx : 0 ≤ x) : P.real {ω | |X ω| ≤ x} = 1 - Real.exp (-x / b) := by
-  have hlaw := hasLaw_abs_of_hasLaw_laplaceMeasure hb hX
-  have hprob := isProbabilityMeasure_expMeasure (inv_pos.2 hb)
-  have h := hlaw.measureReal_eq (p := fun y => y ≤ x) measurableSet_Iic
-  rw [h, show {y : ℝ | y ≤ x} = Iic x from rfl, ← cdf_eq_real, cdf_expMeasure_eq (inv_pos.2 hb),
-    ite_eq_left hx, inv_mul_eq_div, neg_div]
-
 /-- **Distribution function of the largest absolute value.** For `n ≥ 1` independent random
 variables with the Laplace law of location `0` and scale `b > 0`, and every `x ≥ 0`,
 
 `P(max_i |X i| ≤ x) = (1 - e^{-x/b}) ^ n`.
 
-Source: derived here, from `map_abs_laplaceMeasure` and the distribution function of a maximum
-of independent random variables. -/
+Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
+identifying single nucleotide variants that affect transcription factor binding*, iScience 27
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equations 6
+and 7, which give the distribution function of a maximum of independent variables and its value
+`(1 - e^{-|x|/b})^n` for absolute Laplace variables. The proof is derived here, from
+`map_abs_laplaceMeasure` and the distribution function of a maximum of independent random
+variables. -/
 theorem measureReal_iSup_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {n : ℕ} {X : Fin n → Ω → ℝ} (hb : 0 < b) (hn : 0 < n)
     (hX : ∀ i, HasLaw (X i) (laplaceMeasure 0 b) P) (hind : iIndepFun X P) {x : ℝ} (hx : 0 ≤ x) :
@@ -191,8 +195,11 @@ theorem measureReal_iSup_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   have habs : iIndepFun (fun i ω => |X i ω|) P :=
     hind.comp (fun _ y => |y|) fun _ => by fun_prop
   rw [habs.measureReal_iSup_le x,
-    Finset.prod_congr rfl fun i _ => measureReal_abs_le hb (hX i) hx, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
+    Finset.prod_congr rfl fun i _ => by
+      rw [measureReal_le_of_hasLaw_expMeasure (inv_pos.2 hb)
+        (hasLaw_abs_of_hasLaw_laplaceMeasure hb (hX i)) hx, inv_mul_eq_div],
+    Finset.prod_const,
+    Finset.card_univ, Fintype.card_fin, neg_div]
 
 -- The derivative of `x ↦ (1 - e^{-x/b})^n`, the distribution function of the largest absolute
 -- value, is the density below.
@@ -426,13 +433,17 @@ private theorem integral_uniform_section (t : ℝ) :
         calc w * c ≤ 1 * 1 := by gcongr; exact hw.2
           _ = 1 := one_mul 1), mul_comm]
 
-/-- **The logarithm of a ratio of uniform variables is Laplace.** The image of the product of two
+/-- **Logarithm of a ratio of uniform laws.** The image of the product of two
 copies of the uniform law on `[0, 1]` under `(w, z) ↦ log (w / z)` is the Laplace law of location
 `0` and scale `1`.
 
-Source: derived here: for `t ≥ 0` the section `{z | log (w / z) ≤ t}` of the unit square has
-uniform mass `1 - min 1 (w e^{-t})`, whose average over `w` is the Laplace distribution
-function. -/
+Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
+identifying single nucleotide variants that affect transcription factor binding*, iScience 27
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Theorem 1,
+which states it for random variables and credits S. Kotz, T. J. Kozubowski and K. Podgórski,
+*The Laplace Distribution and Generalizations*, Birkhäuser (2001). The proof is derived here:
+for `t ≥ 0` the section `{z | log (w / z) ≤ t}` of the unit square has uniform mass
+`1 - min 1 (w e^{-t})`, whose average over `w` is the Laplace distribution function. -/
 theorem map_log_div_uniformIcc :
     ((volume.restrict (Icc (0 : ℝ) 1)).prod (volume.restrict (Icc (0 : ℝ) 1))).map
         (fun p : ℝ × ℝ => Real.log (p.1 / p.2)) = laplaceMeasure 0 1 := by
@@ -477,11 +488,15 @@ theorem map_log_div_uniformIcc :
   rw [← ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall hnonneg),
     integral_uniform_section]
 
-/-- **The logarithm of a ratio of uniform variables is Laplace**, for random variables. If `W`
-and `Z` are independent and uniform on `[0, 1]`, then `log (W / Z)` has the Laplace law of
-location `0` and scale `1`.
+/-- **Logarithm of a ratio of uniform random variables.** If `W` and `Z` are independent and
+uniform on `[0, 1]`, then `log (W / Z)` has the Laplace law of location `0` and scale `1`.
 
-Source: derived here, from `map_log_div_uniformIcc`. -/
+Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
+identifying single nucleotide variants that affect transcription factor binding*, iScience 27
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Theorem 1,
+which credits S. Kotz, T. J. Kozubowski and K. Podgórski, *The Laplace Distribution and
+Generalizations*, Birkhäuser (2001). The proof is derived here, from
+`map_log_div_uniformIcc`. -/
 theorem hasLaw_log_div_of_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W Z : Ω → ℝ}
     (hW : HasLaw W (volume.restrict (Icc (0 : ℝ) 1)) P)
     (hZ : HasLaw Z (volume.restrict (Icc (0 : ℝ) 1)) P) (hind : IndepFun W Z P) :
@@ -504,27 +519,27 @@ theorem hasLaw_log_div_of_uniform {Ω : Type*} [MeasurableSpace Ω] {P : Measure
 
 * If `W` and `Z` are independent and uniform on `[0, 1]`, then `D = log (W / Z)` has the Laplace
   law of location `0` and scale `1`.
-* Let `X 0, …, X (n-1)` be measurable independent random variables with the Laplace law of
-  location `0` and scale `b`, and let `Y = max_i |X i|`. Then each `|X i|` has the exponential
-  law of rate `1 / b`;
+* Let `X 0, …, X (n-1)` be independent random variables with the Laplace law of location `0`
+  and scale `b`, and let `Y = max_i |X i|`. Then each `|X i|` has the exponential law of rate
+  `1 / b`;
   `P(Y ≤ x) = (1 - e^{-x/b}) ^ n` for `x ≥ 0`; the law of `Y` has density
   `x ↦ (n / b) e^{-x/b} (1 - e^{-x/b}) ^ (n - 1)` on `x ≥ 0` and `0` below; and
   `P(Y > x) = 1 - (1 - e^{-x/b}) ^ n` for `x ≥ 0`.
 
 Source: N. Baumgarten, L. Rumpf, T. Kessler and M. H. Schulz, *A statistical approach for
 identifying single nucleotide variants that affect transcription factor binding*, iScience 27
-(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Equation 2,
-Theorem 1 and Equations 3–8 for the two laws, and Theorem 2 and Equation 9 for the maximum and
-its `p`-value. The source applies the last part to the `n = 2m` scores of the subsequences
-overlapping a variant on both strands, which it treats as independent; independence is a
-hypothesis here. -/
+(2024) 109765, read in the PubMed Central version (PMC11088338): STAR Methods, Theorem 1 for
+the law of `log (W / Z)`; Equations 3 to 5 for the law of `|X i|`; Equations 6 to 8 and
+Theorem 2 for the distribution function and the density of the maximum, which Equation 2
+defines; and the sentence after Equation 9 for the `p`-value `1 - F(x)`. The source applies the
+last part to the `n = 2m` scores of the subsequences overlapping a variant on both strands,
+which it treats as independent; independence is a hypothesis here. -/
 theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] (hb : 0 < b) {n : ℕ} (hn : 0 < n) :
     (∀ W Z : Ω → ℝ, HasLaw W (volume.restrict (Icc (0 : ℝ) 1)) P →
         HasLaw Z (volume.restrict (Icc (0 : ℝ) 1)) P → IndepFun W Z P →
         HasLaw (fun ω => Real.log (W ω / Z ω)) (laplaceMeasure 0 1) P) ∧
-      ∀ X : Fin n → Ω → ℝ, (∀ i, Measurable (X i)) →
-        (∀ i, HasLaw (X i) (laplaceMeasure 0 b) P) → iIndepFun X P →
+      ∀ X : Fin n → Ω → ℝ, (∀ i, HasLaw (X i) (laplaceMeasure 0 b) P) → iIndepFun X P →
         (∀ i, HasLaw (fun ω => |X i ω|) (expMeasure b⁻¹) P) ∧
         (∀ x : ℝ, 0 ≤ x → P.real {ω | ⨆ i, |X i ω| ≤ x} = (1 - Real.exp (-x / b)) ^ n) ∧
         P.map (fun ω => ⨆ i, |X i ω|) = volume.withDensity (fun x => ENNReal.ofReal
@@ -533,14 +548,16 @@ theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
         ∀ x : ℝ, 0 ≤ x → P.real {ω | x < ⨆ i, |X i ω|} = 1 - (1 - Real.exp (-x / b)) ^ n := by
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.1 hn
   refine ⟨fun W Z hW hZ hind => hasLaw_log_div_of_uniform hW hZ hind,
-    fun X hXm hX hind => ⟨fun i => hasLaw_abs_of_hasLaw_laplaceMeasure hb (hX i),
+    fun X hX hind => ⟨fun i => hasLaw_abs_of_hasLaw_laplaceMeasure hb (hX i),
       fun x hx => measureReal_iSup_abs_le hb hn hX hind hx, ?_, fun x hx => ?_⟩⟩
-  · have hY : Measurable fun ω => ⨆ i, |X i ω| := Measurable.iSup fun i => by fun_prop
+  · have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
+      AEMeasurable.iSup fun i =>
+        (continuous_abs.measurable.comp_aemeasurable (hX i).aemeasurable)
     have hnonneg : ∀ ω, 0 ≤ ⨆ i, |X i ω| := fun ω =>
       le_trans (abs_nonneg (X (Classical.arbitrary (Fin n)) ω))
         (le_ciSup (Set.finite_range fun i => |X i ω|).bddAbove (Classical.arbitrary (Fin n)))
     refine Measure.ext_of_Iic _ _ fun t => ?_
-    rw [Measure.map_apply hY measurableSet_Iic,
+    rw [Measure.map_apply₀ hY measurableSet_Iic.nullMeasurableSet,
       show (fun x : ℝ => ENNReal.ofReal (if 0 ≤ x then (n : ℝ) / b * Real.exp (-x / b) *
           (1 - Real.exp (-x / b)) ^ (n - 1) else 0)) =
         fun x => ENNReal.ofReal (maxAbsDensity b n x) from rfl,
@@ -554,18 +571,15 @@ theorem laplace_null_of_max_abs {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
         simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false, not_le]
         exact lt_of_lt_of_le ht (hnonneg ω)
       rw [hempty, measure_empty, ite_eq_right (not_le.2 ht), ENNReal.ofReal_zero]
-  · have hY : Measurable fun ω => ⨆ i, |X i ω| := Measurable.iSup fun i => by fun_prop
+  · have hY : AEMeasurable (fun ω => ⨆ i, |X i ω|) P :=
+      AEMeasurable.iSup fun i =>
+        (continuous_abs.measurable.comp_aemeasurable (hX i).aemeasurable)
     have hcompl : {ω | x < ⨆ i, |X i ω|} = {ω | ⨆ i, |X i ω| ≤ x}ᶜ := by
       ext ω
       simp [not_le]
-    rw [hcompl, probReal_compl_eq_one_sub (measurableSet_le hY measurable_const),
+    have hnm : NullMeasurableSet {ω | ⨆ i, |X i ω| ≤ x} P :=
+      hY.nullMeasurableSet_preimage (measurableSet_Iic (a := x))
+    rw [hcompl, probReal_compl_eq_one_sub₀ hnm,
       measureReal_iSup_abs_le hb hn hX hind hx]
 
 end ProbabilityTheory
-
-
-
-
-
-
-
