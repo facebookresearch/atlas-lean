@@ -1,0 +1,120 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_Main_parent": "fa4d5f056bd2b77bc77c17525b987f51a42d1cdb",
+  "existing_Main_imports": [
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "9cf79b4033474b4b2a86edf13587bcb9e15eb1ea"
+      ],
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Basic.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.BoundaryCycles",
+      "source": "ACTUAL_MAIN"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "38ca90ee641bbc04a1b752552ace988606c30dd1"
+      ],
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Basic.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe",
+      "source": "ACTUAL_MAIN"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Bicomplex.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Basic",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Comparison.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Basic",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Comparison.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Bicomplex",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "87e0c1eaf0f1ab5785888e83a5ac95982aad5b4c"
+      ],
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Comparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.HorseshoeComparison",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "13222f8a45216313b87697f4e6592b2cf7a7e8f7"
+      ],
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Comparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.ResolutionComparison",
+      "source": "ACTUAL_MAIN"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/ComparisonHomotopy.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Comparison",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/ComparisonHomotopy.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Existence",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/ComparisonHomotopy.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.HorseshoeHomotopy",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": null,
+      "consumer": "MathlibExt/Algebra/Homology/CartanEilenberg/Existence.lean",
+      "module": "MathlibExt.Algebra.Homology.CartanEilenberg.Basic",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "87e0c1eaf0f1ab5785888e83a5ac95982aad5b4c"
+      ],
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Projective/HorseshoeHomotopy.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.HorseshoeComparison",
+      "source": "NEW_RECEPTION"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "38ca90ee641bbc04a1b752552ace988606c30dd1"
+      ],
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Projective/HorseshoeComparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.Horseshoe",
+      "source": "ACTUAL_MAIN"
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "13222f8a45216313b87697f4e6592b2cf7a7e8f7"
+      ],
+      "consumer": "MathlibExt/CategoryTheory/Abelian/Projective/HorseshoeComparison.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Projective.ResolutionComparison",
+      "source": "ACTUAL_MAIN"
+    }
+  ],
+  "original_public_mother": "4184a69dc20234841bd64c2680a17cc0cbe050cf",
+  "source_and_history_correspondence": "Exact public mother commit/blob and receiving snapshot/blob per file"
+}
