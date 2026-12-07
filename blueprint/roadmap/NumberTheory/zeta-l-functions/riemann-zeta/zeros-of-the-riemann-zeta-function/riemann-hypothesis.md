@@ -1,6 +1,6 @@
 # Riemann hypothesis
 
-Every nontrivial zero of the Riemann zeta function has real part $1/2$: if $\zeta(s) = 0$ and $s$
+The statement that every nontrivial zero of the Riemann zeta function has real part $1/2$: if $\zeta(s) = 0$ and $s$
 is not one of the trivial zeros $-2, -4, -6, \dots$, then $\operatorname{Re} s = 1/2$.
 
 Here $\zeta$ is the meromorphic continuation of $\sum_{n \ge 1} n^{-s}$ to the complex plane; its
@@ -24,6 +24,10 @@ $$
 
 at $s = \rho$ then gives $\zeta(1 - \rho) = 0$, a zero of real part greater than $1/2$.
 
+## Remarks
+
+**The source's claims beyond the statement above.** Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In an untitled, undated announcement (unrefereed; PDF created 20 November 2026), Levent Alpöge writes: "I believe I have, working with Claude, discovered a proof of the Riemann Hypothesis". He adds: "I decided to only present Lean." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+
 ## Depends on
 
 - [Statement of the Riemann hypothesis](../riemann-hypothesis-statement.md)
@@ -35,4 +39,6 @@ at $s = \rho$ then gives $\zeta(1 - \rho) = 0$, a zero of real part greater than
 ## Sources
 
 - E. Bombieri, *Problems of the Millennium: the Riemann Hypothesis*, official problem description, Clay Mathematics Institute, §I, <https://www.claymath.org/wp-content/uploads/2022/05/riemann.pdf>: the statement "The nontrivial zeros of $\zeta(s)$ have real part equal to $1/2$", with the trivial zeros $-2, -4, \dots$, and B. Riemann's original formulation (1859) that all zeros of $\xi(t)$, $s = 1/2 + it$, are real, quoted there.
-- Proof: L. Alpöge, released 2026-11-20 as a Lean library (<https://alpo.ge/remark.pdf>) whose five main theorems are two forms of the Riemann hypothesis (`riemannHypothesis`, `riemannZeta_eq_zero_re`) and three forms of the generalized Riemann hypothesis for Dirichlet L-functions (`LFunction_ne_zero_of_half_lt_re`, `LFunction_eq_zero_re`, `LFunction_eq_zero_re_of_isPrimitive`); its theorem `riemannHypothesis` proves Mathlib's `RiemannHypothesis`, the statement of this page. The Lean and Mathlib communities certified the statement and the proof of the Riemann hypothesis in a joint statement of 2026-11-21 endorsed by the Lean FRO and the Mathlib Initiative (<https://leanprover-community.github.io/blog/posts/riemann-hypothesis/>); A. Sutherland's independent checks cover the five main theorems (<https://math.mit.edu/~drew/grh/>). Source mirror: <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>.
+- E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108, quoted from the Clay Mathematics Institute's PDF of the book, https://www.claymath.org/library/monographs/MPPc.pdf.
+- L. Alpöge, untitled, undated announcement (unrefereed), [alpo.ge/remark.pdf](https://alpo.ge/remark.pdf), archived at [web.archive.org/web/20261120141958/…/remark.pdf](https://web.archive.org/web/20261120141958/https://alpo.ge/remark.pdf) (PDF created 20 November 2026; SHA-256 3fc97784b71ddd44ff8aa0a177e99622a1c61b13cfa843a0989ee4a7a0cfeb8d).
+- Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis, joint statement, 21 November 2026 (byline as revised on 23 November 2026), https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.

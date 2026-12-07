@@ -30,7 +30,8 @@ annihilator of `x` supported on the finite group of configurations on the sites 
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.47 (P. A.
-Linnell). UnsolvedMath record UM-00700866 (`KOU-12.47`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00700866 (`KOU-12.47`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℤₚ ≀ ℤ` is the semidirect product of `⨁_{i ∈ ℤ} ℤ/p` (finitely supported functions) by `ℤ` acting
 by the shift. Having a classical (right) ring of quotients is the right Ore condition for the
