@@ -28,5 +28,5 @@ Choosing just the roles used in the input, and one role name if none is used, gi
 
 ## Sources
 
-- G. De Giacomo and M. Lenzerini, “Boosting the correspondence between description logics and propositional dynamic logics”, *AAAI 1994*, pp. 205–212, <https://cdn.aaai.org/AAAI/1994/AAAI94-032.pdf>, §2 (pp. 206–207), the concept translation, and §3 (p. 208), the star box over roles and converses and the connected-model reduction, written as an unsatisfiability test for an inclusion counterexample.
+- G. De Giacomo and M. Lenzerini, “Boosting the correspondence between description logics and propositional dynamic logics”, *AAAI 1994*, pp. 205–212, <https://cdn.aaai.org/AAAI/1994/AAAI94-032.pdf>, §2 (p. 207), the concept translation, and §3 (p. 208), the star box over roles and converses and the connected-model reduction, written as an unsatisfiability test for an inclusion counterexample.
 - K. Schild, “A correspondence theory for terminological logics: Preliminary report”, *IJCAI 1991*, pp. 466–471, <https://ijcai.org/proceedings/1991/0070.pdf>, §3, Theorem 1 and the concept translation (p. 467), §4, Theorem 2 (p. 468), and §4.2, Lemmas 2–3 and Theorem 4 (pp. 470–471).

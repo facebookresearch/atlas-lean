@@ -2,7 +2,7 @@
 
 Given an explicitly written ALC concept $C$ and an arbitrary finite TBox $T$ of general concept inclusions, deciding whether $C$ is [satisfiable with respect to $T$](../../alc-description-logic/concept-satisfiable.md) is complete for [EXP](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/exp.md), deterministic exponential time, under polynomial-time many-one reductions. Both $C$ and $T$ are part of the input. The same result holds for TBoxes presented as finite sets of general terminological equalities: equality splits into two inclusions, and a finite TBox of inclusions has the same models as the single equality $\widehat C_T\doteq\top$ for its [global concept](alc-tbox-single-global-concept.md) $\widehat C_T$.
 
-**Proof idea.** For membership, translate the query and all its inclusions to one formula of converse-PDL, then apply the deterministic exponential-time procedure for converse-PDL satisfiability. For hardness, encode the winning-strategy problem for a Boolean formula game in a general TBox. The [subset-blocking tableau](alc-general-tbox-subset-blocking-tableau.md) is a separate decision procedure; its correctness does not provide the deterministic exponential-time bound used here.
+**Proof idea.** Translate the query and all its inclusions to one formula of converse-PDL, then apply the deterministic exponential-time procedure for converse-PDL satisfiability. Together with the [general-TBox lower bound](alc-general-tbox-satisfiability-exptime-hard.md), this gives completeness. The [subset-blocking tableau](alc-general-tbox-subset-blocking-tableau.md) is a separate decision procedure; its correctness does not provide the deterministic exponential-time bound used here.
 
 ## Depends on
 
@@ -16,9 +16,7 @@ Given an explicitly written ALC concept $C$ and an arbitrary finite TBox $T$ of 
 
 - [Reducing general-TBox ALC satisfiability to converse-PDL](alc-general-tbox-to-converse-pdl.md)
 - [Converse-PDL satisfiability is in EXPTIME](converse-pdl-satisfiability-in-exptime.md)
-- [The Boolean formula game decision problem is EXPTIME-complete](boolean-formula-game-exptime-complete.md)
-- [Reducing the Boolean formula game to general-TBox ALC satisfiability](alc-general-tbox-exptime-hard.md)
-- [Transitivity of polynomial-time many-one reductions](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/poly-many-one-red-trans.md)
+- [ALC concept satisfiability with respect to general TBoxes is EXPTIME-hard](alc-general-tbox-satisfiability-exptime-hard.md)
 
 ## Sources
 
