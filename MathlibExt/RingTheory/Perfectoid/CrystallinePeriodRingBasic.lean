@@ -306,19 +306,6 @@ theorem factorial_mul_dividedPower (n : ℕ) :
   rw [dividedPower, mul_left_comm, Ring.mul_inverse_cancel _ (isUnit_natCast_factorial n),
     mul_one]
 
-/-- `(n + 1) · (w^{n+1}/(n+1)!) = w · (w^n/n!)`. -/
-theorem succ_mul_dividedPower_succ (n : ℕ) :
-    ((n + 1 : ℕ) : 𝔸ₚ) * dividedPower w (n + 1) = algebraMap 𝔸 𝔸ₚ w * dividedPower w n := by
-  apply (isUnit_natCast_factorial (p := p) n).mul_left_cancel
-  calc ((n.factorial : ℕ) : 𝔸ₚ) * (((n + 1 : ℕ) : 𝔸ₚ) * dividedPower w (n + 1))
-      = (((n + 1).factorial : ℕ) : 𝔸ₚ) * dividedPower w (n + 1) := by
-        rw [Nat.factorial_succ]
-        push_cast
-        ring
-    _ = algebraMap 𝔸 𝔸ₚ w ^ (n + 1) := factorial_mul_dividedPower w (n + 1)
-    _ = ((n.factorial : ℕ) : 𝔸ₚ) * (algebraMap 𝔸 𝔸ₚ w * dividedPower w n) := by
-        rw [mul_left_comm, factorial_mul_dividedPower, pow_succ']
-
 /-- `(w^a/a!) · (w^b/b!) = C(a + b, a) · (w^{a+b}/(a+b)!)`. -/
 theorem dividedPower_mul (a b : ℕ) :
     dividedPower w a * dividedPower w b =
@@ -340,6 +327,17 @@ theorem dividedPower_mul (a b : ℕ) :
         rw [← hc]
         push_cast
         ring
+
+/-- `w^1/1! = w`. -/
+private theorem dividedPower_one : dividedPower w 1 = algebraMap 𝔸 𝔸ₚ w := by
+  simp [dividedPower]
+
+/-- `(n + 1) · (w^{n+1}/(n+1)!) = w · (w^n/n!)`. -/
+theorem succ_mul_dividedPower_succ (n : ℕ) :
+    ((n + 1 : ℕ) : 𝔸ₚ) * dividedPower w (n + 1) = algebraMap 𝔸 𝔸ₚ w * dividedPower w n := by
+  have h := dividedPower_mul w n 1
+  rw [dividedPower_one, Nat.choose_succ_self_right] at h
+  rw [← h, mul_comm (algebraMap 𝔸 𝔸ₚ w) (dividedPower w n)]
 
 /-- The partial sum `Σ_{n<N} aₙ w^n/n!` of the divided-power series of `f = Σ aₙ Xⁿ` at `w`. -/
 def dividedPowerSum (f : 𝔸⟦X⟧) (N : ℕ) : 𝔸ₚ :=

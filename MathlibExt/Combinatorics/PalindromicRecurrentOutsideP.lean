@@ -336,10 +336,8 @@ private theorem firstBlock_prefix_iff {w : List Sigma} {n : Nat} :
     simpa using occurs_of_prefix (l := []) (w := w) (r := r) (n := n)
       (by simp [hr])
   · rintro ⟨hlen, h⟩
-    rw [List.prefix_iff_eq_take]
-    refine List.ext_getElem (by rw [List.length_take, Nat.min_eq_left hlen]) ?_
-    intro i hi _
-    rw [List.getElem_take, firstBlock_get]
+    refine List.prefix_iff_getElem.mpr ⟨hlen, fun i hi => ?_⟩
+    rw [firstBlock_get]
     simpa using h ⟨i, hi⟩
 
 private theorem gamma_primitive : IsPrimitive gamma := by
@@ -366,10 +364,7 @@ private theorem fixed_image_prefix {f : Morphism} (hf : IsFixedPoint f word)
   obtain ⟨d, _, hg, hs⟩ := hf
   obtain ⟨k, hk⟩ := hg w.length
   have hw : w <+: extendIter f k [d] := by
-    rw [List.prefix_iff_eq_take]
-    refine List.ext_getElem (by simp [Nat.min_eq_left hk]) ?_
-    intro i hi _
-    rw [List.getElem_take]
+    refine List.prefix_iff_getElem.mpr ⟨hk, fun i hi => ?_⟩
     have he : w[i] = word i := by simpa using (firstBlock_prefix_iff.mp h).2 ⟨i, hi⟩
     exact he.trans (hs k ⟨i, lt_of_lt_of_le hi hk⟩).symm
   have hq : extend f w <+: extendIter f (k + 1) [d] := hw.flatMap f
@@ -415,15 +410,11 @@ private theorem occurs_in_firstBlock {w : List Sigma} {k : Nat} (h : OccursAt w 
     w <:+: firstBlock (k + w.length) := by
   let L := firstBlock (k + w.length)
   have hL : k + w.length ≤ L.length := le_of_lt (firstBlock_length _)
-  have he : w = (L.drop k).take w.length := by
-    refine List.ext_getElem (by
-      rw [List.length_take, List.length_drop, Nat.min_eq_left (by omega)]) ?_
-    intro i hi _
-    rw [List.getElem_take, List.getElem_drop, firstBlock_get]
+  have hw : w <+: L.drop k := by
+    refine List.prefix_iff_getElem.mpr ⟨by rw [List.length_drop]; omega, fun i hi => ?_⟩
+    rw [List.getElem_drop, firstBlock_get]
     exact h ⟨i, hi⟩
-  change w <:+: L
-  rw [he]
-  exact (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
+  exact hw.isInfix.trans (List.drop_suffix _ _).isInfix
 
 private theorem iterate_infix {x y : List α} (h : x <:+: y) (f : α → List α) (n : Nat) :
     morphIterate f n x <:+: morphIterate f n y := by
@@ -1112,15 +1103,21 @@ private theorem intertwiner_prefix {X Y K : List α} {n : Nat} (h : X ++ K = K +
   exact List.prefix_of_prefix_length_le hK (List.prefix_append _ _)
     (by rwa [repeatWord_length])
 
-private theorem shared_commuter {X Y R : List α} (hr : R ≠ [])
-    (hx : X ++ R = R ++ X) (hy : Y ++ R = R ++ Y) : X <+: Y ∨ Y <+: X := by
-  let n := max X.length Y.length
-  have hpos : 1 ≤ R.length := List.length_pos_iff.mpr hr
-  have hn : n ≤ n * R.length := by
+/-- If `X` is nonempty, `X ++ K = K ++ Y₁` and `X ++ L = L ++ Y₂`, then `K` and `L` are
+prefix-comparable, since both are prefixes of a long enough power of `X`. -/
+private theorem intertwiners_comparable {X K L Y₁ Y₂ : List α} (hX : X ≠ [])
+    (h₁ : X ++ K = K ++ Y₁) (h₂ : X ++ L = L ++ Y₂) : K <+: L ∨ L <+: K := by
+  let n := max K.length L.length
+  have hpos : 1 ≤ X.length := List.length_pos_iff.mpr hX
+  have hn : n ≤ n * X.length := by
     simpa only [Nat.mul_one] using Nat.mul_le_mul_left n hpos
   exact List.prefix_or_prefix_of_prefix
-    (intertwiner_prefix hx.symm ((Nat.le_max_left _ _).trans hn))
-    (intertwiner_prefix hy.symm ((Nat.le_max_right _ _).trans hn))
+    (intertwiner_prefix h₁ ((Nat.le_max_left _ _).trans hn))
+    (intertwiner_prefix h₂ ((Nat.le_max_right _ _).trans hn))
+
+private theorem shared_commuter {X Y R : List α} (hr : R ≠ [])
+    (hx : X ++ R = R ++ X) (hy : Y ++ R = R ++ Y) : X <+: Y ∨ Y <+: X :=
+  intertwiners_comparable hr hx.symm hy.symm
 
 -- Two common conjugating words are comparable as prefixes of a long periodic word.
 -- Any excess in the longer one must commute with both words on the right.
@@ -1128,13 +1125,7 @@ private theorem shared_intertwiner_unique {X Y X' Y' K L : List α}
     (hX : X ≠ []) (hcomp : ¬ (X' <+: Y' ∨ Y' <+: X'))
     (hXK : X ++ K = K ++ X') (hYK : Y ++ K = K ++ Y')
     (hXL : X ++ L = L ++ X') (hYL : Y ++ L = L ++ Y') : K = L := by
-  let n := max K.length L.length
-  have hpos : 1 ≤ X.length := List.length_pos_iff.mpr hX
-  have hn : n ≤ n * X.length := by
-    simpa only [Nat.mul_one] using Nat.mul_le_mul_left n hpos
-  have hKL := List.prefix_or_prefix_of_prefix
-    (intertwiner_prefix hXK ((Nat.le_max_left _ _).trans hn))
-    (intertwiner_prefix hXL ((Nat.le_max_right _ _).trans hn))
+  have hKL := intertwiners_comparable hX hXK hXL
   have aux {T U : List α} (hT : X ++ T = T ++ X') (hT' : Y ++ T = T ++ Y')
       (hU : X ++ U = U ++ X') (hU' : Y ++ U = U ++ Y') (hp : T <+: U) : T = U := by
     obtain ⟨R, rfl⟩ := hp

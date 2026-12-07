@@ -1,0 +1,222 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.CancerGenomics.CopyNumberGainTiming
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-!
+# Tests for linear-programming bounds on copy-number gain timing
+
+Exact inversion for the single gains `3:1` (timing `(1/3, 2/3)`, `q = (7/8, 1/8)`) and `2:0`
+(timing `(1/2, 1/2)`, `q = (2/3, 1/3)`); invertibility of the double gains `4:1` and `3:0`; for
+`5:1`, the singular history with a segment of timings, the lead-time bound `3/8 < 1` and the
+identified initiation time `1/4`; an incompatible `q` with an empty feasible set; and the
+detection-conditioned likelihood of one mutation in a `3:1` region with three reads, one of them
+mutant, which is `30/53` (the unconditioned mixture probability is `5/12`).
+-/
+
+public section
+
+namespace DomainsTest.Biology.CancerGenomics.CopyNumberGainTiming
+
+open Finset Matrix Domains.Biology.CancerGenomics.CopyNumberGainTiming HistoryMatrix
+  MathlibExt.Biology.CancerGenomics.DetectionPower
+
+/-! ### Single gains: exact inversion -/
+
+example : gain31.stageCopies = ![2, 3] := by
+  funext k
+  fin_cases k <;> norm_num [stageCopies, toMatrix, gain31, Fin.sum_univ_succ]
+
+example : gain20.stageCopies = ![1, 2] := by
+  funext k
+  fin_cases k <;> norm_num [stageCopies, toMatrix, gain20, Fin.sum_univ_succ]
+
+theorem mem_timeSimplex_31 : (![1 / 3, 2 / 3] : Fin 2 → ℝ) ∈ timeSimplex 1 :=
+  ⟨fun k => by fin_cases k <;> norm_num, by norm_num [Fin.sum_univ_succ]⟩
+
+/-- A gain at one third of the timeline gives `q = (7/8, 1/8)`: `sᵀ t = 8/3`,
+`A t = (7/3, 1/3)`. -/
+theorem stateFreq_31 : gain31.stateFreq ![1 / 3, 2 / 3] = ![7 / 8, 1 / 8] := by
+  funext j
+  fin_cases j <;> norm_num [stateFreq, weightedTime, mulVec, dotProduct, stageCopies, toMatrix,
+    gain31, Fin.sum_univ_succ]
+
+/-- `3:1`: the general inversion formula recovers the timing. -/
+example : gain31.identifiedTiming ![7 / 8, 1 / 8] = ![1 / 3, 2 / 3] := by
+  rw [← stateFreq_31]
+  exact gain31.identifiedTiming_stateFreq isUnit_det_gain31 mem_timeSimplex_31
+
+/-- `3:1`: every timing compatible with `q = (7/8, 1/8)` is `(1/3, 2/3)`. -/
+example {t : Fin 2 → ℝ} (ht : t ∈ gain31.feasible ![7 / 8, 1 / 8]) : t = ![1 / 3, 2 / 3] := by
+  rw [← stateFreq_31] at ht
+  obtain ⟨hs, h⟩ := gain31.mem_feasible_iff.1 ht
+  exact gain31.timing_unique isUnit_det_gain31 hs mem_timeSimplex_31 h
+
+/-- `3:1`: the closed form `t₀ = 3 q₂ / (q₁ + 2 q₂) = (3/8) / (9/8) = 1/3` for every compatible
+timing. -/
+example {t : Fin 2 → ℝ} (ht : t ∈ gain31.feasible ![7 / 8, 1 / 8]) : t 0 = 1 / 3 := by
+  rw [initiation_gain31 ht]
+  norm_num
+
+/-- `3:1`: `1 ⬝ A⁻¹ q = (sᵀ t)⁻¹ = 3/8`. -/
+example : ∑ k, (gain31.toMatrix⁻¹ *ᵥ ![7 / 8, 1 / 8]) k = 3 / 8 := by
+  rw [← stateFreq_31, gain31.sum_inv_mulVec_stateFreq isUnit_det_gain31 mem_timeSimplex_31]
+  norm_num [weightedTime, dotProduct, stageCopies, toMatrix, gain31, Fin.sum_univ_succ]
+
+theorem mem_timeSimplex_20 : (![1 / 2, 1 / 2] : Fin 2 → ℝ) ∈ timeSimplex 1 :=
+  ⟨fun k => by fin_cases k <;> norm_num, by norm_num [Fin.sum_univ_succ]⟩
+
+/-- A copy-neutral LOH gain at mid-life gives `q = (2/3, 1/3)`: `sᵀ t = 3/2`, `A t = (1, 1/2)`. -/
+theorem stateFreq_20 : gain20.stateFreq ![1 / 2, 1 / 2] = ![2 / 3, 1 / 3] := by
+  funext j
+  fin_cases j <;> norm_num [stateFreq, weightedTime, mulVec, dotProduct, stageCopies, toMatrix,
+    gain20, Fin.sum_univ_succ]
+
+/-- `2:0`: the general inversion formula recovers the timing. -/
+example : gain20.identifiedTiming ![2 / 3, 1 / 3] = ![1 / 2, 1 / 2] := by
+  rw [← stateFreq_20]
+  exact gain20.identifiedTiming_stateFreq isUnit_det_gain20 mem_timeSimplex_20
+
+/-- `2:0`: the closed form `t₀ = 2 q₂ / (q₁ + 2 q₂) = (2/3) / (4/3) = 1/2`. -/
+example {t : Fin 2 → ℝ} (ht : t ∈ gain20.feasible ![2 / 3, 1 / 3]) : t 0 = 1 / 2 := by
+  rw [initiation_gain20 ht]
+  norm_num
+
+/-! ### Double gains -/
+
+example : gain41.toMatrix.det = -4 := det_gain41
+
+example : gain30.toMatrix.det = -3 := det_gain30
+
+/-- `4:1`: two timings with the same allele-state distribution coincide. -/
+example {t t' : Fin 3 → ℝ} (ht : t ∈ timeSimplex 2) (ht' : t' ∈ timeSimplex 2)
+    (h : gain41.stateFreq t = gain41.stateFreq t') : t = t' :=
+  gain41.timing_unique isUnit_det_gain41 ht ht' h
+
+/-- `3:0`: the feasible set has at most one point. -/
+example (q : Fin 3 → ℝ) : gain30.feasible q ⊆ {gain30.identifiedTiming q} :=
+  gain30.feasible_subset_singleton isUnit_det_gain30 q
+
+/-! ### The state `5:1` -/
+
+example : ¬ IsUnit gain51b.toMatrix.det := by
+  rw [det_gain51b]
+  exact not_isUnit_zero
+
+example : gain51a.toMatrix.det = 5 := det_gain51a
+
+/-- The same data are produced by the two histories. -/
+example : gain51b.stateFreq ![1 / 4, 1 / 4, 1 / 4, 1 / 4] =
+    gain51a.stateFreq ![1 / 4, 0, 3 / 4, 0] := by
+  rw [stateFreq_gain51a, stateFreq_gain51b]
+
+/-- Under the singular history the timings `(1/4, u, 3/4 - 2u, u)` for `u = 0, 1/4, 3/8` are all
+compatible with `q51`; `u = 1/2` is not (it would make `t₂ < 0`). -/
+example : ![1 / 4, 3 / 8, 0, 3 / 8] ∈ gain51b.feasible q51 := by
+  rw [feasible_gain51b]
+  exact ⟨3 / 8, ⟨by norm_num, le_rfl⟩, by funext k; fin_cases k <;> norm_num⟩
+
+example : ![1 / 4, 1 / 2, -1 / 4, 1 / 2] ∉ gain51b.feasible q51 := fun h =>
+  absurd (h.1.1 2) (by norm_num)
+
+/-- The timing is not identified under the singular history. -/
+example : ∃ t ∈ gain51b.feasible q51, ∃ t' ∈ gain51b.feasible q51, t ≠ t' :=
+  ⟨_, not_identified_gain51b.1, _, not_identified_gain51b.2.1, not_identified_gain51b.2.2⟩
+
+/-- The lead-time bound `3/8` is strictly below the trivial bound `1` and above the lead time
+`1/4` of the timing that produced the data. -/
+example : (1 : ℝ) / 4 < gain51b.leadBound q51 ∧ gain51b.leadBound q51 < 1 := by
+  rw [leadBound_gain51b]
+  norm_num
+
+/-- Every timing compatible with `q51` under the singular history has lead time `≤ 3/8`. -/
+example {t : Fin 4 → ℝ} (ht : t ∈ gain51b.feasible q51) : t 3 ≤ 3 / 8 := by
+  have h := gain51b.le_leadBound ht
+  rwa [leadBound_gain51b] at h
+
+example : gain51b.initiationBound q51 = 1 / 4 := initiationBound_gain51b
+
+/-- The bound over both histories of `5:1` is `3/8 < 1`, and it bounds the timings of both. -/
+example : familyStageBound univ univ_nonempty gain51 q51 (Fin.last 3) < 1 := by
+  rw [familyLeadBound_gain51]
+  norm_num
+
+example {a : Fin 2} {t : Fin 4 → ℝ} (ht : t ∈ (gain51 a).feasible q51) : t 3 ≤ 3 / 8 := by
+  have h := le_familyStageBound univ_nonempty (mem_univ a) ht (Fin.last 3)
+  rwa [familyLeadBound_gain51] at h
+
+/-! ### An incompatible distribution -/
+
+/-- A vector that does not sum to one is produced by no timing, and the bound is then `0`. -/
+example : gain31.feasible ![0, 0] = ∅ := by
+  ext t
+  simp only [Set.mem_empty_iff_false, iff_false]
+  intro ht
+  have h := gain31.sum_eq_one_of_mem_feasible ht
+  norm_num [Fin.sum_univ_succ] at h
+
+example : gain31.leadBound ![0, 0] = 0 := by
+  refine gain31.stageBound_of_feasible_eq_empty ?_ _
+  ext t
+  simp only [Set.mem_empty_iff_false, iff_false]
+  intro ht
+  have h := gain31.sum_eq_one_of_mem_feasible ht
+  norm_num [Fin.sum_univ_succ] at h
+
+/-! ### The detection-conditioned likelihood
+
+A `3:1` region has allele states `1/3` and `2/3`. Take `q = (7/8, 1/8)` and a mutation covered by
+three reads. Then `P(m = 1) = (4/9)(7/8) + (2/9)(1/8) = 5/12`, `P(m = 2) = 1/4`,
+`P(m = 3) = 5/72`, and the detection probability is `1 - (8/27)(7/8) - (1/27)(1/8) = 53/72`. -/
+
+theorem alleleState_31 : alleleState 3 1 = ![1 / 3, 2 / 3] := by
+  funext j
+  fin_cases j <;> norm_num [alleleState]
+
+example : readPmf (alleleState 3 1) ![7 / 8, 1 / 8] 3 1 = 5 / 12 := by
+  rw [alleleState_31]
+  norm_num [readPmf, binomPmf, Fin.sum_univ_succ, Nat.choose]
+
+example : detectionProb (alleleState 3 1) ![7 / 8, 1 / 8] 3 = 53 / 72 := by
+  rw [alleleState_31]
+  norm_num [detectionProb, Fin.sum_univ_succ]
+
+theorem detectedPmf_31 (m : ℕ) (hm : m ∈ Icc 1 3) :
+    detectedPmf (alleleState 3 1) ![7 / 8, 1 / 8] 3 m = ![30 / 53, 18 / 53, 5 / 53] ⟨m - 1, by
+      simp only [mem_Icc] at hm; omega⟩ := by
+  simp only [mem_Icc] at hm
+  obtain ⟨h1, h3⟩ := hm
+  rw [alleleState_31]
+  interval_cases m <;>
+    norm_num [detectedPmf, readPmf, detectionProb, binomPmf, Fin.sum_univ_succ, Nat.choose]
+
+/-- The conditioned probabilities `30/53`, `18/53`, `5/53` sum to one. -/
+example : ∑ m ∈ Icc 1 3, detectedPmf (alleleState 3 1) ![7 / 8, 1 / 8] 3 m = 1 :=
+  sum_detectedPmf_alleleState (fun j => by fin_cases j <;> norm_num)
+    (by norm_num [Fin.sum_univ_succ]) (by norm_num)
+
+/-- **Eq. (3)** for that single mutation: the log-likelihood is `log (30/53)`, not the
+unconditioned `log (5/12)`. -/
+example : alleleStateLogLikelihood 3 1 ![7 / 8, 1 / 8] ![3] ![1] = Real.log (30 / 53) := by
+  simp only [alleleStateLogLikelihood, detectionLogLikelihood_eq, Fin.sum_univ_one]
+  rw [show (![3] : Fin 1 → ℕ) 0 = 3 from rfl, show (![1] : Fin 1 → ℕ) 0 = 1 from rfl,
+    detectedPmf_31 1 (by simp)]
+  rfl
+
+example : (30 : ℝ) / 53 ≠ 5 / 12 := by norm_num
+
+/-- The log-likelihood of observed read counts is at most `0`. -/
+example : alleleStateLogLikelihood 3 1 ![7 / 8, 1 / 8] ![3, 5] ![1, 5] ≤ 0 :=
+  alleleStateLogLikelihood_nonpos (fun j => by fin_cases j <;> norm_num)
+    (by norm_num [Fin.sum_univ_succ]) fun i => by fin_cases i <;> simp
+
+end DomainsTest.Biology.CancerGenomics.CopyNumberGainTiming

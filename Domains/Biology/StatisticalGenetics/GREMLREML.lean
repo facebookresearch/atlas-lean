@@ -465,6 +465,20 @@ theorem integral_sq_contrast {X : Matrix m k ℝ} {K : Matrix m m ℝ} {B : Matr
   rw [h2, Real.coe_toNNReal _ hS.diag_nonneg, contrast_gremlCov hB.mul_transpose
     hB.mul_mul_transpose, diagonal_apply_eq]
 
+omit [DecidableEq r] in
+/-- **Weighted scores are unbiased**: on a probability space, with `r` finite, if each `w_i²` is
+integrable with integral `v_i`, then `𝔼[(∑_i c_i (w_i² - v_i) / v_i²) / 2] = 0` for all `c`. -/
+private theorem integral_weightedScore [IsProbabilityMeasure μ] {w : Ω → r → ℝ} {v : r → ℝ}
+    (hw : ∀ i, Integrable (fun ω => w ω i ^ 2) μ ∧ ∫ ω, w ω i ^ 2 ∂μ = v i) (c : r → ℝ) :
+    ∫ ω, (∑ i, c i * (w ω i ^ 2 - v i) / v i ^ 2) / 2 ∂μ = 0 := by
+  have hint : ∀ i ∈ Finset.univ, Integrable (fun ω => c i * (w ω i ^ 2 - v i) / v i ^ 2) μ :=
+    fun i _ => (((hw i).1.sub (integrable_const _)).const_mul _).div_const _
+  rw [integral_div, integral_finsetSum _ hint]
+  refine div_eq_zero_iff.mpr (Or.inl (Finset.sum_eq_zero fun i _ => ?_))
+  rw [integral_div, integral_const_mul, ← (hw i).2, ← average_eq_integral μ (fun ω => w ω i ^ 2),
+    integral_sub_average]
+  simp
+
 set_option linter.unusedVariables false in
 /-- **The REML score for `σ²_g` is unbiased**: let `B` be an orthonormal error contrast for `X`
 that diagonalizes `K` with eigenvalues `d`, and `y ~ N(X β, σ²_g K + σ²_e I)` on a probability
@@ -475,16 +489,8 @@ theorem integral_scoreG [IsProbabilityMeasure μ] {X : Matrix m k ℝ} {K : Matr
     (hV : (gremlCov K θ₀).PosSemidef) (hθ₀ : ∀ i, 0 < contrastVar d θ₀ i) (β : k → ℝ)
     {y : Ω → EuclideanSpace ℝ m}
     (hy : HasLaw y (multivariateGaussian (toLp 2 (X *ᵥ β)) (gremlCov K θ₀)) μ) :
-    ∫ ω, scoreG d (B *ᵥ ofLp (y ω)) θ₀ ∂μ = 0 := by
-  have hint : ∀ i ∈ Finset.univ, Integrable (fun ω => d i * ((B *ᵥ ofLp (y ω)) i ^ 2 -
-      contrastVar d θ₀ i) / contrastVar d θ₀ i ^ 2) μ := fun i _ =>
-    (((integral_sq_contrast hB hV β hy i).1.sub (integrable_const _)).const_mul _).div_const _
-  simp only [scoreG]
-  rw [integral_div, integral_finsetSum _ hint]
-  refine div_eq_zero_iff.mpr (Or.inl (Finset.sum_eq_zero fun i _ => ?_))
-  obtain ⟨h1, h2⟩ := integral_sq_contrast hB hV β hy i
-  rw [integral_div, integral_const_mul, integral_sub h1 (integrable_const _), h2, integral_const]
-  simp
+    ∫ ω, scoreG d (B *ᵥ ofLp (y ω)) θ₀ ∂μ = 0 :=
+  integral_weightedScore (w := fun ω => B *ᵥ ofLp (y ω)) (integral_sq_contrast hB hV β hy) d
 
 set_option linter.unusedVariables false in
 /-- **The REML score for `σ²_e` is unbiased**: let `B` be an orthonormal error contrast for `X`
@@ -497,15 +503,8 @@ theorem integral_scoreE [IsProbabilityMeasure μ] {X : Matrix m k ℝ} {K : Matr
     {y : Ω → EuclideanSpace ℝ m}
     (hy : HasLaw y (multivariateGaussian (toLp 2 (X *ᵥ β)) (gremlCov K θ₀)) μ) :
     ∫ ω, scoreE d (B *ᵥ ofLp (y ω)) θ₀ ∂μ = 0 := by
-  have hint : ∀ i ∈ Finset.univ, Integrable (fun ω => ((B *ᵥ ofLp (y ω)) i ^ 2 -
-      contrastVar d θ₀ i) / contrastVar d θ₀ i ^ 2) μ := fun i _ =>
-    ((integral_sq_contrast hB hV β hy i).1.sub (integrable_const _)).div_const _
-  simp only [scoreE]
-  rw [integral_div, integral_finsetSum _ hint]
-  refine div_eq_zero_iff.mpr (Or.inl (Finset.sum_eq_zero fun i _ => ?_))
-  obtain ⟨h1, h2⟩ := integral_sq_contrast hB hV β hy i
-  rw [integral_div, integral_sub h1 (integrable_const _), h2, integral_const]
-  simp
+  simpa [scoreE] using integral_weightedScore (w := fun ω => B *ᵥ ofLp (y ω))
+    (integral_sq_contrast hB hV β hy) (fun _ => 1)
 
 end Unbiased
 

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ProjectiveResolutionAugment.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ed1cf29c5f652569fb9e257caa7f254002822c09b4a3d699e3d9d226cbf1522f",
+      "rationale": "Import the projective augmentation API with Atlas documentation; remove a redundant all-goals combinator in the native exactness proof. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ede99550698e3b42bf7380ab621893f652bf8790070d39e072a8ac6e4a70b66f"
+    }
+  ]
+}

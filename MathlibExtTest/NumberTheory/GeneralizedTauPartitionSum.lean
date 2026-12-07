@@ -64,4 +64,35 @@ example :
 example : generalizedTau 1 3 = signedSum 1 2 ∧ generalizedTau (-1) 3 = unsignedSum 1 2 :=
   generalizedTau_succ_eq_partition_sum 1 (by decide) 2
 
+-- The unique partition [1] contributes -2 at k = 2, but its frequency has even weight.
+example : generalizedTau 2 2 ≡
+    ((Finset.univ.filter fun p : Nat.Partition 1 => ∀ i ∈ p.parts,
+      p.parts.count i ∈ (Finset.Icc 1 2).filter (fun a => Odd ((2 : ℕ).choose a))).card : ℤ)
+    [ZMOD 2] := by
+  have hτ : generalizedTau 2 2 = -2 := by
+    change generalizedTau ((2 : ℕ) : ℤ) (1 + 1) = -2
+    rw [(generalizedTau_succ_eq_partition_sum 2 (by decide) 1).1]
+    norm_num [Nat.choose]
+  rw [hτ]
+  norm_num [Nat.choose, Nat.odd_iff, Int.ModEq]
+
+-- At k = 1 the same partition contributes -1 and passes the frequency filter.
+example : generalizedTau 1 2 ≡
+    ((Finset.univ.filter fun p : Nat.Partition 1 => ∀ i ∈ p.parts,
+      p.parts.count i ∈ (Finset.Icc 1 1).filter (fun a => Odd ((1 : ℕ).choose a))).card : ℤ)
+    [ZMOD 2] := by
+  have hτ : generalizedTau 1 2 = -1 := by
+    change generalizedTau ((1 : ℕ) : ℤ) (1 + 1) = -1
+    rw [(generalizedTau_succ_eq_partition_sum 1 (by decide) 1).1]
+    norm_num
+  rw [hτ]
+  norm_num [Nat.odd_iff, Int.ModEq]
+
+-- The client also covers the empty partition.
+example : generalizedTau 2 1 ≡
+    ((Finset.univ.filter fun p : Nat.Partition 0 => ∀ i ∈ p.parts,
+      p.parts.count i ∈ (Finset.Icc 1 2).filter (fun a => Odd ((2 : ℕ).choose a))).card : ℤ)
+    [ZMOD 2] :=
+  generalizedTau_succ_modEq_card_frequency_two 2 (by decide) 0
+
 end MathlibExtTest.NumberTheory.GeneralizedTauPartitionSum

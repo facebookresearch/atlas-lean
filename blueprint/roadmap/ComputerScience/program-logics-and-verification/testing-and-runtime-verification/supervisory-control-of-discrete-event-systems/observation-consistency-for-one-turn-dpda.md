@@ -18,7 +18,9 @@ $$
 
 where $x^R$ is the reversal of $x$ and $\diamond, \diamond', @, \#$ are new letters, so that the plant alphabet is $\Sigma = \Delta \cup E \cup \{\diamond, \diamond', @, \#\}$. A one-turn deterministic pushdown automaton pushes the indices and then pops them while reading the reversed words, and accepts the prefix closure $\overline{L}$. With $\Sigma_{hi} = \Delta \cup E \cup \{@, \#\}$ and $\Sigma_o = \Delta \cup E \cup \{\diamond, \diamond'\}$, a solution $i_1, \dots, i_k$ gives the high-level strings $t = i_1 \cdots i_k w_{i_k}^R \cdots w_{i_1}^R @$ and $t' = i_1 \cdots i_k u_{i_k}^R \cdots u_{i_1}^R \#$ with $P_{hi}(t) = P_{hi}(t')$, whose only preimages in $\overline{L}$ contain $\diamond$ and $\diamond'$ respectively, so $\overline{L}$ is not OC. Conversely, suppose the instance has no solution, and let $t \ne t'$ in $Q(\overline{L})$ have $P_{hi}(t) = P_{hi}(t')$. Then $t$ and $t'$ differ only in a final marker, since $P_{hi}$ deletes only $@$ and $\#$; they cannot be $x@$ and $x\#$, since the index letters and the letters of $\Delta$ are disjoint and $x@, x\# \in Q(\overline{L})$ would give a solution. So, up to symmetry, $t = x$ and $t' = x@$ (or $x\#$). Take for $s'$ the preimage of $t'$ in $\overline{L}$ and for $s$ the string $s'$ without its final marker, a prefix of $s'$; then $Q(s) = t$, $Q(s') = t'$ and $P(s) = P(s')$. So $\overline{L}$ is OC exactly when the instance has no solution. The source argues the second direction through MOC (Lemma 10), which fails as shown above; the direct argument here chooses both preimages, as OC allows.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Deterministic pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/deterministic-context-free-languages/is-deterministic.md)
 - [Pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
@@ -27,7 +29,7 @@ where $x^R$ is the reversal of $x$ and $\diamond, \diamond', @, \#$ are new lett
 - [Multi-step computation of a pushdown automaton](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/pushdown-automata/derives.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 

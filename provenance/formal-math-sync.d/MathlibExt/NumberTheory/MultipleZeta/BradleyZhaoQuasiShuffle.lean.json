@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultipleZeta/BradleyZhaoQuasiShuffle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "46a2282e2e8d7c5a8cbbcd3f895949d3fd6bee3e5107228f7b430d5062057b50", "rationale": "Move the Bradley–Zhao evaluation, its general qMZV definitions, and the quasi-shuffle definition from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean, keeping their declaration names, statements and docstrings. Prove the Bradley–Zhao quasi-shuffle product by finite cutoff induction and coefficient stabilization. Also: Prove Brindle’s general qMZV quasi-shuffle product by induction on the finite cutoff and share its coefficient stabilization argument with the Bradley–Zhao specialization. Also: Reuse the existing partial-sum and quasi-shuffle equations, and document the extension of Proposition 2 to zero weights. Also: Expose the nil and cons equations for finite general qMZV sums, also used in the OOZ conversion."}
+  ]
+}

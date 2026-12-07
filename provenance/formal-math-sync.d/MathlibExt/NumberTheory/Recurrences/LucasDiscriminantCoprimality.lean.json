@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasDiscriminantCoprimality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ebdbcf00fe76911c78d28d340f3800756e662e415e351e5d48e9706c524be19", "rationale": "Move the statement and docstring of `odd_lucasU_coprime_discr` from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean and prove it by parity and the double-root formula at odd primes."}
+  ]
+}

@@ -75,6 +75,16 @@ public noncomputable def qMZVPartial : List (ℕ × Polynomial ℚ) → ℕ → 
   | (k, Q) :: kQ, M => ∑ m ∈ Finset.Ioo 0 M,
       Polynomial.aeval (X ^ m : ℚ⟦X⟧) Q * ((1 - X ^ m)⁻¹) ^ k * qMZVPartial kQ m
 
+/-- **Empty partial qMZV sum.** At any natural cutoff $M$, the partial qMZV sum of the empty
+index is the constant series $1$. -/
+public theorem qMZVPartial_nil (M : ℕ) : qMZVPartial [] M = 1 := rfl
+
+/-- **Partial qMZV sum with a first letter.** At cutoff $M$, sum over $0<m<M$, multiplying the
+partial sum of the tail at cutoff $m$ by the first letter's weight $Q(q^m)/(1-q^m)^k$. -/
+public theorem qMZVPartial_cons (k : ℕ) (Q : Polynomial ℚ) (w : List (ℕ × Polynomial ℚ))
+    (M : ℕ) : qMZVPartial ((k, Q) :: w) M = ∑ m ∈ Finset.Ioo 0 M,
+      Polynomial.aeval (X ^ m : ℚ⟦X⟧) Q * ((1 - X ^ m)⁻¹) ^ k * qMZVPartial w m := rfl
+
 /-- **General q-multiple zeta values.** For natural numbers $k_1, \dots, k_r$ and polynomials
 $Q_1, \dots, Q_r \in \mathbb{Q}[X]$, the general qMZV $\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r)$
 is the formal power series in $q$ over $\mathbb{Q}$ whose coefficient of $q^N$, for every $N$, is

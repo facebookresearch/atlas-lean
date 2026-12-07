@@ -18,14 +18,6 @@ $$
 
 Hence if the gas pressure decreases outward throughout a radiative region, the luminosity is below the local Eddington value there. Under the stated diffusion model the gas-pressure gradient vanishes at equality and is positive only for $l>l_{\mathrm{Edd}}$. For electron-scattering opacity $\kappa = 0.2(1 + X)\ \mathrm{cm^2\,g^{-1}}$ with hydrogen mass fraction $X = 0.7$, the surface value is about $3.8 \times 10^4\,(M/M_\odot)\,L_\odot$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $dP_{\mathrm{gas}}/dr = dP/dr - dP_{\mathrm{rad}}/dr = -\frac{\rho}{r^2}\big(Gm - \frac{\kappa l}{4\pi c}\big)$, which is negative exactly when $\kappa l < 4\pi cGm$, since $\rho/r^2 > 0$. The radiative-flux form of $dP_{\mathrm{rad}}/dr$ is the diffusion approximation, which the source derives from $dT/dr$ in radiative equilibrium.

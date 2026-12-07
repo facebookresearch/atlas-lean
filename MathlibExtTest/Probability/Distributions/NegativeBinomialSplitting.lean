@@ -78,4 +78,21 @@ example (r p : ℝ) (hp : 0 < p) (hp1 : p ≤ 1) :
   convert hasSum_negBinomialPMF_mul_pow (r := r) hp hp1 (z := 1) (by simp) using 1
   rw [mul_one, sub_sub_cancel, div_self hp.ne', Real.one_rpow]
 
+-- Size biasing at `r = 1`, `p = 1/2`, `k = 0`, where `r (1 - p) / p = 1`: both masses are `1/4`.
+example : negBinomialPMF 1 (1 / 2) 1 = negBinomialPMF 2 (1 / 2) 0 := by
+  have h := succ_mul_negBinomialPMF_succ 1 (p := 1 / 2) (by norm_num) 0
+  norm_num at h
+  exact h
+
+example : negBinomialPMF 1 (1 / 2) 1 = 1 / 4 := by
+  norm_num [negBinomialPMF]
+
+example : negBinomialPMF 2 (1 / 2) 0 = 1 / 4 := by
+  norm_num [negBinomialPMF]
+
+-- Boundary case `p = 1`: the factor `r (1 - p) / p` vanishes, and so does every positive mass.
+example (r : ℝ) (k : ℕ) : (k + 1 : ℝ) * negBinomialPMF r 1 (k + 1) = 0 := by
+  rw [succ_mul_negBinomialPMF_succ r one_ne_zero k]
+  simp
+
 end MathlibExtTest.Probability.Distributions.NegativeBinomialSplitting

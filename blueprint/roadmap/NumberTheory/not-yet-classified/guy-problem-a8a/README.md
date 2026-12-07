@@ -1,0 +1,4 @@
+# Guy Problem A8a
+
+- [Conjecture](conjecture.md)
+- [Conjecture holds](conjecture-holds.md)

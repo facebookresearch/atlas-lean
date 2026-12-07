@@ -9,8 +9,8 @@ The induced law of the gene tree is a probability kernel in the network data: th
 ## Depends on
 
 - [The multispecies coalescent](gene-tree-prob.md)
-- [Phylogenetic network (routing skeleton)](../../population-structure/admixture-graphs/phylo-network.md)
-- [Routing kernel of a phylogenetic network](../../population-structure/admixture-graphs/route-prob-2.md)
+- [Phylogenetic network (routing skeleton)](../../population-structure/admixture-graph-models/admixture-graphs/phylo-network.md)
+- [Routing kernel of a phylogenetic network](../../population-structure/admixture-graph-models/admixture-graphs/route-prob-2.md)
 
 ## Expansion
 

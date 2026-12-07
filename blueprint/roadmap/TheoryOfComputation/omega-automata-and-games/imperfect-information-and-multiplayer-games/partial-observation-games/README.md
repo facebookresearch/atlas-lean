@@ -2,7 +2,8 @@
 
 In games on graphs where a player sees only an observation of the current state, deciding whether a randomized observation-based strategy wins a Büchi or coBüchi objective almost surely or positively is undecidable, already with deterministic transitions.
 
-- [Partial-observation stochastic games and qualitative winning](partial-observation-stochastic-games-and-qualita.md)
+- [Partial-observation stochastic games](partial-observation-stochastic-games-and-qualita.md)
+- [Plays, strategies and qualitative winning](plays-strategies-and-winning/README.md)
 - [Qualitative Büchi and coBüchi objectives are undecidable in deterministic games with one-sided partial observation](qualitative-buchi-and-cobuchi-objectives-are-und.md)
 - [Bounded window mean-payoff games with partial observation are undecidable](bounded-window-mean-payoff-games-with-partial.md)
 - [Distributed synthesis in continuous time is undecidable](distributed-synthesis-in-continuous-time.md)

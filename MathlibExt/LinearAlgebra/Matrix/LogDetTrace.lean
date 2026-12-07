@@ -34,6 +34,38 @@ open Finset Real
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 open scoped MatrixOrder in
+/-- For positive definite real square matrices `A` and `B` indexed by a finite type with
+decidable equality, there is a matrix `R` with `R * R = B` and `det R` a unit, such that
+`R * A * R` is positive definite and its eigenvalues `λ` satisfy
+`∑ i, log (λ i) = log (det A * det B)` and `∑ i, λ i = tr (A B)`. -/
+private lemma exists_sqrt_conj_eigenvalues {A B : Matrix ι ι ℝ} (hA : A.PosDef)
+    (hB : B.PosDef) :
+    ∃ R : Matrix ι ι ℝ, R * R = B ∧ IsUnit R.det ∧ ∃ hM : (R * A * R).PosDef,
+      ∑ i, log (hM.1.eigenvalues i) = log (A.det * B.det) ∧
+        ∑ i, hM.1.eigenvalues i = (A * B).trace := by
+  set R := CFC.sqrt B
+  have hR : R.PosSemidef := nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg B)
+  have hRR : R * R = B := CFC.sqrt_mul_sqrt_self B (nonneg_iff_posSemidef.2 hB.posSemidef)
+  have hdetR : R.det * R.det = B.det := by rw [← det_mul, hRR]
+  have hRdet : R.det ≠ 0 := fun h => by
+    have := hB.det_pos
+    rw [← hdetR, h, zero_mul] at this
+    exact lt_irrefl _ this
+  have hu : IsUnit R.det := isUnit_iff_ne_zero.2 hRdet
+  have hinj : Function.Injective R.mulVec :=
+    Matrix.mulVec_injective_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det R).mpr hu)
+  have hM : (Rᴴ * A * R).PosDef := hA.conjTranspose_mul_mul_same hinj
+  rw [hR.1] at hM
+  have hdet : (R * A * R).det = A.det * B.det := by
+    rw [det_mul, det_mul, ← hdetR]
+    ring
+  have htr : (R * A * R).trace = (A * B).trace := by
+    rw [trace_mul_cycle, ← hRR, ← Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
+  refine ⟨R, hRR, hu, hM, ?_⟩
+  rw [← hdet, ← htr, hM.1.det_eq_prod_eigenvalues, hM.1.trace_eq_sum_eigenvalues]
+  simp only [RCLike.ofReal_real_eq_id, id, and_true]
+  exact (log_prod fun i _ => (hM.eigenvalues_pos i).ne').symm
+
 /-- **Log-determinant trace inequality.** Let $A$ and $B$ be positive definite real square
 matrices indexed by a finite set with $n$ elements. Then
 $\log(\det A \cdot \det B) \le \operatorname{tr}(AB) - n$.
@@ -43,61 +75,21 @@ the positive semidefinite square root of $B$, satisfy $\log \lambda \le \lambda 
 matrix has determinant $\det A \det B$ and trace $\operatorname{tr}(AB)$. -/
 theorem log_det_mul_le_trace {A B : Matrix ι ι ℝ} (hA : A.PosDef) (hB : B.PosDef) :
     log (A.det * B.det) ≤ (A * B).trace - Fintype.card ι := by
-  set R := CFC.sqrt B
-  have hR : R.PosSemidef := nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg B)
-  have hRR : R * R = B := CFC.sqrt_mul_sqrt_self B (nonneg_iff_posSemidef.2 hB.posSemidef)
-  have hdetR : R.det * R.det = B.det := by rw [← det_mul, hRR]
-  have hRdet : R.det ≠ 0 := fun h => by
-    have := hB.det_pos
-    rw [← hdetR, h, zero_mul] at this
-    exact lt_irrefl _ this
-  have hinj : Function.Injective R.mulVec := fun u v huv => by
-    have h := congrArg (R⁻¹ *ᵥ ·) huv
-    simpa [mulVec_mulVec, nonsing_inv_mul R (isUnit_iff_ne_zero.2 hRdet)] using h
-  have hM : (Rᴴ * A * R).PosDef := hA.conjTranspose_mul_mul_same hinj
-  rw [hR.1] at hM
-  have hdet : (R * A * R).det = A.det * B.det := by
-    rw [det_mul, det_mul, ← hdetR]
-    ring
-  have htr : (R * A * R).trace = (A * B).trace := by
-    rw [trace_mul_cycle, ← hRR, ← Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
-  rw [← hdet, ← htr, hM.1.det_eq_prod_eigenvalues, hM.1.trace_eq_sum_eigenvalues]
-  simp only [RCLike.ofReal_real_eq_id, id]
-  rw [log_prod fun i _ => (hM.eigenvalues_pos i).ne']
+  obtain ⟨R, -, -, hM, hlog, htrace⟩ := exists_sqrt_conj_eigenvalues hA hB
+  rw [← hlog, ← htrace]
   calc ∑ i, log (hM.1.eigenvalues i) ≤ ∑ i, (hM.1.eigenvalues i - 1) :=
         sum_le_sum fun i _ => log_le_sub_one_of_pos (hM.eigenvalues_pos i)
     _ = _ := by
         rw [sum_sub_distrib]
         simp
 
-open scoped MatrixOrder in
 /-- Equality case of `log_det_mul_le_trace`: if `log (det A * det B) = tr (A B) - n` for positive
 definite `A` and `B`, then `B * A = 1`. Every eigenvalue `λ` of `√B A √B` satisfies
 `log λ = λ - 1`, so `λ = 1` and `√B A √B = 1`. -/
 theorem mul_eq_one_of_log_det_eq_trace {A B : Matrix ι ι ℝ} (hA : A.PosDef) (hB : B.PosDef)
     (heq : log (A.det * B.det) = (A * B).trace - Fintype.card ι) : B * A = 1 := by
-  let R := CFC.sqrt B
-  have hR : R.PosSemidef := nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg B)
-  have hRR : R * R = B := CFC.sqrt_mul_sqrt_self B (nonneg_iff_posSemidef.2 hB.posSemidef)
-  have hdetR : R.det * R.det = B.det := by rw [← det_mul, hRR]
-  have hRdet : R.det ≠ 0 := fun h => by
-    have := hB.det_pos
-    rw [← hdetR, h, zero_mul] at this
-    exact lt_irrefl _ this
-  have hu : IsUnit R.det := isUnit_iff_ne_zero.2 hRdet
-  have hinj : Function.Injective R.mulVec := fun u v huv => by
-    have h := congrArg (R⁻¹ *ᵥ ·) huv
-    simpa [mulVec_mulVec, nonsing_inv_mul R hu] using h
-  have hM : (Rᴴ * A * R).PosDef := hA.conjTranspose_mul_mul_same hinj
-  rw [hR.1] at hM
-  have hdet : (R * A * R).det = A.det * B.det := by
-    rw [det_mul, det_mul, ← hdetR]
-    ring
-  have htr : (R * A * R).trace = (A * B).trace := by
-    rw [trace_mul_cycle, ← hRR, ← Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
-  rw [← hdet, ← htr, hM.1.det_eq_prod_eigenvalues, hM.1.trace_eq_sum_eigenvalues] at heq
-  simp only [RCLike.ofReal_real_eq_id, id] at heq
-  rw [log_prod fun i _ => (hM.eigenvalues_pos i).ne'] at heq
+  obtain ⟨R, hRR, hu, hM, hlog, htrace⟩ := exists_sqrt_conj_eigenvalues hA hB
+  rw [← hlog, ← htrace] at heq
   have hsum : ∑ i, log (hM.1.eigenvalues i) = ∑ i, (hM.1.eigenvalues i - 1) := by
     simpa only [sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one] using heq
   have heigen : ∀ i, hM.1.eigenvalues i = 1 := by

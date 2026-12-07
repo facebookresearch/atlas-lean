@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/PeriodicRelativePosition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "129733436f356c4bd8b4a7a8c4b8c3f2689b42111ced1394119ab3561804bbe9", "rationale": "Prove the statement of Corollary 17 moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean, keeping its qualified name, statement, and docstring. Also: Prove Lemma 19 in the existing periodic-word module, preserving its statement, docstring and public import path, and use the public binary-word API without unfolding definitions. Also: Cite Lemma 16 on p. 10 of the journal edition. Also: Prove Lemma 16 by relating the period of the word to shifts in the two occurrence sequences."}
+  ]
+}
