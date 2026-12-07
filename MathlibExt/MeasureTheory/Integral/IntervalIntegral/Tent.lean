@@ -26,7 +26,8 @@ functions supported in a small interval.
 
 ## Main results
 
-* `continuous_tent`, `tent_nonneg`, `tent_eq_zero_of_le`, `tent_eq_zero_of_ge`: basic properties.
+* `continuous_tent`, `tent_nonneg`, `tent_eq_zero_of_le`, `tent_eq_zero_of_ge` (undocumented):
+  basic properties.
 * `mul_tent_ge`, `mul_tent_le`: products with bounded functions.
 * `integral_tent_pos`: the integral is positive.
 -/
@@ -43,27 +44,19 @@ namespace MathlibExt.MeasureTheory.Tent
 Source: introduced here. -/
 noncomputable def tent (c ε x : ℝ) : ℝ := max 0 (min (x - c) (c + ε - x))
 
-/-- **Tent functions are continuous.**
-
-Source: derived here. -/
+-- **Tent functions are continuous.**
 theorem continuous_tent (c ε : ℝ) : Continuous (tent c ε) :=
   continuous_const.max
     ((continuous_id.sub continuous_const).min (continuous_const.sub continuous_id))
 
-/-- **Tent functions are nonnegative.**
-
-Source: derived here. -/
+-- **Tent functions are nonnegative.**
 theorem tent_nonneg (c ε x : ℝ) : 0 ≤ tent c ε x := le_max_left _ _
 
-/-- **A tent function vanishes left of its base.** `tent c ε x = 0` for `x ≤ c`.
-
-Source: derived here. -/
+-- **A tent function vanishes left of its base.** `tent c ε x = 0` for `x ≤ c`.
 theorem tent_eq_zero_of_le {c ε x : ℝ} (h : x ≤ c) : tent c ε x = 0 :=
   max_eq_left (min_le_of_left_le (by linarith))
 
-/-- **A tent function vanishes right of its base.** `tent c ε x = 0` for `x ≥ c + ε`.
-
-Source: derived here. -/
+-- **A tent function vanishes right of its base.** `tent c ε x = 0` for `x ≥ c + ε`.
 theorem tent_eq_zero_of_ge {c ε x : ℝ} (h : c + ε ≤ x) : tent c ε x = 0 :=
   max_eq_left (min_le_of_right_le (by linarith))
 

@@ -26,7 +26,7 @@ constants.
 The results of this module are undocumented; the page theorem
 `Domains.Biology.Ecology.TeamGame.constrainedAdaptiveDynamics` collects them:
 
-* `eq_constLp_of_adaptiveOperator_eq`: on `L^p[0, 1]`, `1 ≤ p ≤ ∞`, if `A f = λ f` with `f ≠ 0`,
+* `eq_const_of_adaptiveOperator_eq`: on `L^p[0, 1]`, `1 ≤ p ≤ ∞`, if `A f = λ f` with `f ≠ 0`,
   then `λ = 0` and `f` is constant.
 * `adaptiveOperator_eq_zero_iff`: `A f = 0` exactly when `f` is constant.
 
@@ -93,16 +93,16 @@ theorem coeFn_adaptiveOperator (f : Lp ℝ p unitMeasure) :
 private theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} (hg : Integrable (extend g) volume)
     {c : ℝ} (h : ∀ x ∈ Icc (0 : ℝ) 1, ∫ y in (0 : ℝ)..x, extend g y = c * x) :
     g =ᵐ[unitMeasure] fun _ => c :=
-  MathlibExt.MeasureTheory.IndefiniteIntegral.ae_eq_of_intervalIntegral_eq_mul
+  MathlibExt.MeasureTheory.IndefiniteIntegral.ae_eq_of_integral_eq_affine (c := 0)
     (integrable_extend_iff.1 hg) fun x hx => by
-      rw [sub_zero, ← intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ hx]
+      rw [zero_add, ← intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ hx]
       exact h x hx
 
 /-! ### Eigenvalues -/
 
 -- **Eigenvectors of the constrained operator.** On `L^p[0, 1]`, `1 ≤ p ≤ ∞`, if `A f = λ f` with
 -- `f ≠ 0`, then `λ = 0` and `f` is constant.
-theorem eq_constLp_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (hf : f ≠ 0)
+theorem eq_const_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (hf : f ≠ 0)
     (h : adaptiveOperator f = l • f) : l = 0 ∧ ∃ c, f = Lp.const p unitMeasure c := by
   have hrep : ∀ᵐ x ∂unitMeasure, adaptiveFun f x = l * f x := by
     filter_upwards [coeFn_adaptiveOperator f, Lp.coeFn_smul l f] with x h1 h2
@@ -203,7 +203,7 @@ theorem adaptiveOperator_eq_zero_iff (f : Lp ℝ p unitMeasure) :
   · intro h
     by_cases hf : f = 0
     · exact ⟨0, by rw [hf, map_zero]⟩
-    · exact (eq_constLp_of_adaptiveOperator_eq hf (by rw [h, zero_smul])).2
+    · exact (eq_const_of_adaptiveOperator_eq hf (by rw [h, zero_smul])).2
   · rintro ⟨c, rfl⟩
     exact adaptiveOperator_const c
 

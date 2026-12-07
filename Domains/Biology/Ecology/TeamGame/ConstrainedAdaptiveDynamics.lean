@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Ecology.TeamGame.Positivity
 public import Domains.Biology.Ecology.TeamGame.Regularity
+public import Domains.Biology.Dynamics.CompetitiveAbility.Continuous
 import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
@@ -47,6 +48,12 @@ the mean-competitive-ability constraint imposed by projection, has the following
 * The payoff is zero-sum and symmetric, `E[g, f] = -E[f, g]` (`payoff_swap`), and bilinear
   (`payoff_add_left`, `payoff_add_right`, `payoff_smul_left`, `payoff_smul_right`).
 * The constant functions of `L^p[0, 1]` are Mathlib's `MeasureTheory.Lp.const`.
+* Relation to main's continuous game of Menden-Deuer et al.
+  (`Domains.Biology.Dynamics.CompetitiveAbility.Continuous`, undocumented results): its strategies
+  are the admissible continuous strategies here (`isStrategy_iff_isContinuousStrategy`), its
+  advantage is the payoff here (`adv_eq_payoff`), and its Nash equilibria and equilibrium
+  strategies are those of the continuous team game (`isNash_teamGame_iff_isNash_game`,
+  `isEquilibriumStrategy_extend_iff`), although its payoff is normalized by the total abundance.
 
 ## References
 
@@ -69,21 +76,16 @@ variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 /-! ### Equilibrium strategies -/
 
-/-- **Equilibrium strategy of the team game.** A strategy `f` is an equilibrium strategy of the
-team game of the teams `ι`, with strategies in the class `P`, if some team plays `f` in some Nash
-equilibrium.
-
-Source: introduced here, for the equilibrium strategies of C.-J. Karlsson, P. Gerlee and
-J. Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15
-(2025), 24307; numbering of arXiv:2401.17090v1 (the version read), Proposition 3.6, which is stated
-there for admissible strategies. -/
+-- **Equilibrium strategy of the team game.** A strategy `f` is an equilibrium strategy of the
+-- team game of the teams `ι`, with strategies in the class `P`, if some team plays `f` in some Nash
+-- equilibrium.
 def IsEquilibriumStrategy (P : (ℝ → ℝ) → Prop) (h1 : P fun _ => 1) (ι : Type*) [Fintype ι]
     [DecidableEq ι] (f : ℝ → ℝ) : Prop :=
   ∃ σ : ι → {g : ℝ → ℝ // P g}, (teamGame P h1 ι).IsNash σ ∧ ∃ i, (σ i : ℝ → ℝ) = f
 
 -- An element of `L^p[0, 1]` is the constant `c` exactly when it is `c` almost everywhere.
 omit hp in
-theorem eq_constLp_iff_ae {F : Lp ℝ p unitMeasure} {c : ℝ} :
+private theorem eq_const_iff_ae {F : Lp ℝ p unitMeasure} {c : ℝ} :
     F = Lp.const p unitMeasure c ↔ (F : ℝ → ℝ) =ᵐ[unitMeasure] fun _ => c := by
   constructor
   · rintro rfl
@@ -97,7 +99,7 @@ theorem eq_constLp_iff_ae {F : Lp ℝ p unitMeasure} {c : ℝ} :
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 -- A function with positive integral that is almost everywhere a constant `c` has `c > 0`.
-theorem const_pos_of_ae_eq {f : ℝ → ℝ} {c : ℝ} (hf : 0 < ∫ x in (0 : ℝ)..1, f x)
+private theorem const_pos_of_ae_eq {f : ℝ → ℝ} {c : ℝ} (hf : 0 < ∫ x in (0 : ℝ)..1, f x)
     (h : f =ᵐ[unitMeasure] fun _ => c) : 0 < c := by
   rw [intervalIntegral.integral_congr_ae_restrict (ae_restrict_of_ae_restrict_of_subset
     (uIoc_subset_uIcc.trans (uIcc_subset_Icc ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩)) h)] at hf
@@ -122,7 +124,7 @@ theorem adaptiveOperator_eq_zero_iff_continuous [Nontrivial ι] {f : ℝ → ℝ
     exact ⟨fun _ => ⟨f, hf⟩, (isNash_continuous_iff _).2 fun _ => ⟨c, hc, hEq⟩, i, rfl⟩
   · rintro ⟨σ, hσ, i, rfl⟩
     obtain ⟨c, -, hc⟩ := (isNash_continuous_iff σ).1 hσ i
-    refine ⟨c, eq_constLp_iff_ae.2 ?_⟩
+    refine ⟨c, eq_const_iff_ae.2 ?_⟩
     filter_upwards [hF, (ae_restrict_iff' measurableSet_Icc).2
       (Eventually.of_forall fun x hx => hx)] with x h1 hx
     rw [h1]
@@ -145,7 +147,88 @@ theorem adaptiveOperator_eq_zero_iff_bounded [Nontrivial ι] {f : ℝ → ℝ}
     exact ⟨fun _ => ⟨f, hf⟩, (isNash_bounded_iff _).2 fun _ => ⟨c, hc, hae⟩, i, rfl⟩
   · rintro ⟨σ, hσ, i, rfl⟩
     obtain ⟨c, -, hc⟩ := (isNash_bounded_iff σ).1 hσ i
-    exact ⟨c, eq_constLp_iff_ae.2 (hF.trans hc)⟩
+    exact ⟨c, eq_const_iff_ae.2 (hF.trans hc)⟩
+
+/-! ### The normalized game of Menden-Deuer et al. -/
+
+section MendenDeuer
+
+open Domains.Biology.Dynamics.CompetitiveAbility
+
+-- Main's continuous strategies, continuous maps on the unit interval
+-- (`Domains.Biology.Dynamics.CompetitiveAbility.Continuous.IsStrategy`), are this module's
+-- admissible continuous strategies, through the extension `Continuous.extend`.
+theorem isStrategy_iff_isContinuousStrategy (g : C(unitInterval, ℝ)) :
+    Continuous.IsStrategy g ↔ IsContinuousStrategy (Continuous.extend g) := by
+  have hc : ContinuousOn (Continuous.extend g) (Icc 0 1) :=
+    (Continuous.continuous_extend g).continuousOn
+  constructor
+  · rintro ⟨h0, h1, h2⟩
+    exact ⟨hc, fun x hx => by rw [Continuous.extend_of_mem g hx]; exact h0 _, h1, h2⟩
+  · rintro ⟨-, h0, h1, h2⟩
+    refine ⟨fun x => ?_, h1, h2⟩
+    have := h0 x x.2
+    rwa [Continuous.extend_of_mem g x.2] at this
+
+-- The advantage `Continuous.adv` of main's continuous game is the payoff of the extensions; so
+-- `payoff_swap` extends main's `Continuous.adv_swap` to integrable teams.
+theorem adv_eq_payoff (f g : C(unitInterval, ℝ)) :
+    Continuous.adv f g = payoff (Continuous.extend f) (Continuous.extend g) := rfl
+
+-- An extension is the constant `c` on `[0, 1]` exactly when the map is the constant `c`.
+private theorem extend_eq_const_iff (g : C(unitInterval, ℝ)) (c : ℝ) :
+    (∀ x ∈ Icc (0 : ℝ) 1, Continuous.extend g x = c) ↔ ∀ x, g x = c := by
+  constructor
+  · intro h x
+    have := h x x.2
+    rwa [Continuous.extend_of_mem g x.2] at this
+  · intro h x hx
+    rw [Continuous.extend_of_mem g hx]
+    exact h _
+
+-- **The two games have the same Nash equilibria.** For `n ≥ 2` species with continuous
+-- strategies, a profile is a Nash equilibrium of Karlsson et al.'s team game, with the
+-- unnormalized payoff against the sum of the other teams, exactly when it is one of main's
+-- continuous game of Menden-Deuer et al. (`Continuous.game`), with the payoff normalized by the
+-- total abundance.
+theorem isNash_teamGame_iff_isNash_game {n : ℕ} (hn : 2 ≤ n)
+    (σ : Fin n → Continuous.strategies) :
+    (teamGame IsContinuousStrategy (isContinuousStrategy_const one_pos) (Fin n)).IsNash
+        (fun k => ⟨Continuous.extend (σ k), (isStrategy_iff_isContinuousStrategy _).1 (σ k).2⟩) ↔
+      (Continuous.game n).IsNash σ := by
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+  rw [isNash_continuous_iff, Continuous.isNash_iff_constants hn]
+  refine forall_congr' fun k => ?_
+  constructor
+  · rintro ⟨c, -, hc⟩
+    have hg := (extend_eq_const_iff (σ k) c).1 hc
+    exact fun x y => (hg x).trans (hg y).symm
+  · intro hk
+    obtain ⟨c, hc, hgc⟩ := (Continuous.isStrategy_and_mem_constants_iff _).1 ⟨(σ k).2, hk⟩
+    exact ⟨c, hc, (extend_eq_const_iff (σ k) c).2 hgc⟩
+
+-- Equilibrium strategies: for `n ≥ 2`, the extension of a continuous map is an equilibrium
+-- strategy of the continuous team game exactly when the map is one of main's continuous game
+-- (`Continuous.IsEquilibriumStrategy`).
+theorem isEquilibriumStrategy_extend_iff {n : ℕ} (hn : 2 ≤ n) (g : C(unitInterval, ℝ)) :
+    IsEquilibriumStrategy IsContinuousStrategy (isContinuousStrategy_const one_pos) (Fin n)
+        (Continuous.extend g) ↔ Continuous.IsEquilibriumStrategy n g := by
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+  rw [Continuous.isEquilibriumStrategy_iff_constants hn,
+    Continuous.isStrategy_and_mem_constants_iff]
+  constructor
+  · rintro ⟨σ, hσ, i, hi⟩
+    obtain ⟨c, hc, hfc⟩ := (isNash_continuous_iff σ).1 hσ i
+    rw [hi] at hfc
+    exact ⟨c, hc, (extend_eq_const_iff g c).1 hfc⟩
+  · rintro ⟨c, hc, hgc⟩
+    have hs : IsContinuousStrategy (Continuous.extend g) :=
+      (isStrategy_iff_isContinuousStrategy g).1
+        ((Continuous.isStrategy_and_mem_constants_iff g).2 ⟨c, hc, hgc⟩).1
+    exact ⟨fun _ => ⟨Continuous.extend g, hs⟩, (isNash_continuous_iff _).2 fun _ =>
+      ⟨c, hc, (extend_eq_const_iff g c).2 hgc⟩, ⟨0, by omega⟩, rfl⟩
+
+end MendenDeuer
 
 /-! ### The page theorem -/
 
@@ -170,11 +253,11 @@ with `H(0) = 1`.
    measurable, strategy `f` with `f ≥ K > 0` on `[0, 1]`, then for some `T > 0`, `α t` is the
    class of an admissible strategy of the same class for every `t ∈ [0, T]`.
 
-Source's version: Theorem 2.2 states that every equilibrium point of the team game consists of
-positive constants. It cites Menden-Deuer et al., Theorem 1, which characterizes the equilibria
-for continuous strategies only, with the payoff normalized by the total abundance and including
-the competition within each species. Item 0 is derived here for Karlsson et al.'s unnormalized
-game against the sum of the other teams, in both directions and for both classes.
+Source's version: Theorem 2.2 states the forward direction of item 0 without proof, citing
+Menden-Deuer et al., Theorem 1, which characterizes the equilibria for continuous strategies with
+the payoff normalized by the total abundance and including the competition within each species;
+both directions are proved here, and the converse is new. For continuous strategies, the
+equilibria of the two games coincide (`isNash_teamGame_iff_isNash_game`).
 
 Source's version: the source identifies the strategies of the bounded measurable game with
 elements of `L^∞[0, 1]`, so functions equal almost everywhere are the same strategy there, and it
@@ -215,7 +298,7 @@ theorem constrainedAdaptiveDynamics (ι : Type*) [Fintype ι] [DecidableEq ι] [
         (IsBoundedStrategy f → ∃ T > 0, ∀ t ∈ Icc 0 T, ∃ h : ℝ → ℝ,
           IsBoundedStrategy h ∧ (α t : ℝ → ℝ) =ᵐ[unitMeasure] h) := by
   refine ⟨isNash_continuous_iff, isNash_bounded_iff,
-    fun f l hf h => eq_constLp_of_adaptiveOperator_eq hf h, adaptiveOperator_eq_zero_iff,
+    fun f l hf h => eq_const_of_adaptiveOperator_eq hf h, adaptiveOperator_eq_zero_iff,
     fun f F hf hF => adaptiveOperator_eq_zero_iff_continuous hf hF,
     fun f F hf hF => adaptiveOperator_eq_zero_iff_bounded hf hF, fun f₀ => ?_⟩
   refine ⟨adaptiveSolution f₀, isAdaptiveSolution f₀, fun h0 hmca t _ => ?_,

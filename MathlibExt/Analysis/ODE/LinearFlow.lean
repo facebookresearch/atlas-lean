@@ -29,8 +29,8 @@ polynomial in `a` plus `t^(k+1) a^(k+1) R` (`exp_smul_eq_sum_add`).
 
 ## Main results
 
-* `hasDerivAt_linearFlow`, `continuous_linearFlow`, `linearFlow_zero`: the flow solves the
-  equation, is continuous in time and starts at its initial value.
+* `hasDerivAt_linearFlow`: the flow solves the equation; it starts at its initial value and is
+  continuous in time (`linearFlow_zero`, `continuous_linearFlow`, undocumented).
 * `apply_linearFlow_eq`: conserved functionals.
 * `linearFlow_sub`: the integrated equation.
 * `exp_smul_eq_sum_add`: the split exponential series.
@@ -42,18 +42,17 @@ namespace MathlibExt.Analysis.ODE.LinearFlow
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **Flow of a bounded linear operator.** For a bounded linear operator `L` on a real Banach
+/-- **Flow of a bounded linear operator.** For a bounded linear operator `L` on a real normed
 space, the flow `t ↦ exp(t L) f` from `f`.
 
 Source: introduced here, for the solution operator `exp(t L)` of the linear equation `x' = L x`
-of G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Section 3.1, which is
-stated there for matrices. -/
+of G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
+Mathematics 140, American Mathematical Society, 2012, Section 3.1, which is stated there for
+matrices. -/
 noncomputable def linearFlow (L : E →L[ℝ] E) (t : ℝ) (f : E) : E :=
   NormedSpace.exp (t • L) f
 
-/-- **The flow of a bounded linear operator starts at its initial value.** `exp(0 L) f = f`.
-
-Source: derived here. -/
+-- **The flow of a bounded linear operator starts at its initial value.** `exp(0 L) f = f`.
 theorem linearFlow_zero (L : E →L[ℝ] E) (f : E) : linearFlow L 0 f = f := by
   change NormedSpace.exp ((0 : ℝ) • L) f = f
   rw [zero_smul ℝ L, NormedSpace.exp_zero]
@@ -62,16 +61,14 @@ theorem linearFlow_zero (L : E →L[ℝ] E) (f : E) : linearFlow L 0 f = f := by
 /-- **The flow of a bounded linear operator solves the linear equation.** The derivative of
 `s ↦ exp(s L) f` at `t` is `L (exp(t L) f)`.
 
-Source: derived here, from Mathlib's `hasDerivAt_exp_smul_const'`. -/
+Source: derived here, from the derivative of the exponential. -/
 theorem hasDerivAt_linearFlow [CompleteSpace E] (L : E →L[ℝ] E) (f : E) (t : ℝ) :
     HasDerivAt (fun s => linearFlow L s f) (L (linearFlow L t f)) t := by
   have h := hasDerivAt_exp_smul_const' (𝕂 := ℝ) L t
   have := (ContinuousLinearMap.apply ℝ E f).hasFDerivAt.comp_hasDerivAt t h
   simpa [linearFlow, Function.comp_def] using this
 
-/-- **The flow of a bounded linear operator is continuous in time.**
-
-Source: derived here. -/
+-- **The flow of a bounded linear operator is continuous in time.**
 theorem continuous_linearFlow [CompleteSpace E] (L : E →L[ℝ] E) (f : E) :
     Continuous fun s => linearFlow L s f :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_linearFlow L f t).continuousAt
