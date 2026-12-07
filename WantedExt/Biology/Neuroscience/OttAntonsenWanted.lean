@@ -62,13 +62,6 @@ namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
 open Complex Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-
-/-- The phase velocity `(ω - Ω) + Im (F e^{-iθ})` of an oscillator with natural frequency `ω`
-in the frame rotating at `Ω`, under the mean-field forcing `F = K r + Λ` (Eq. (13)). -/
-noncomputable def velocity (ω Ω : ℝ) (F : ℂ) (θ : ℝ) : ℝ :=
-  (ω - Ω) + (F * exp (-(θ * I))).im
-
-
 /-- The strict-real-boundary subclass of the functions on Ott and Antonsen's invariant manifold
 (Section III): bounded by `1` and continuous on the closed lower half-plane, holomorphic on the
 open lower half-plane, of modulus `< 1` on the real axis, and tending to `0` as `Im w → -∞`,
@@ -81,20 +74,6 @@ structure Admissible (β : ℂ → ℂ) : Prop where
   differentiableOn : DifferentiableOn ℂ β {w | w.im < 0}
   norm_lt_one_real : ∀ x : ℝ, ‖β x‖ < 1
   tendsto_zero : Tendsto β (comap im atBot ⊓ 𝓟 {w | w.im ≤ 0}) (𝓝 0)
-
-/-- **The ansatz solves the continuity equation** (Ott and Antonsen 2008, Eqs. (6)–(8), in the
-driven, rotating-frame form of Eq. (13)). Let `ω, Ω` be real, `F : ℝ → ℂ` a forcing, and
-`α : ℝ → ℂ` with `‖α t‖ < 1` and derivative `ansatzField Ω ω (F t) (α t)` at `t`. Then for every
-`θ` the density `p(θ, s) = poissonDensity (α s) θ` satisfies the continuity equation at `(θ, t)`:
-there are `a` and `b` with `∂p/∂t = a` at `t`, `∂(v p)/∂θ = b` at `θ` for the velocity
-`v = velocity ω Ω (F t)`, and `a + b = 0`.
-
-Source: Ott and Antonsen (2008), Eqs. (6)–(8) and (13). -/
-theorem_wanted continuity_poissonDensity (ω Ω : ℝ) (F α : ℝ → ℂ) (t θ : ℝ)
-    (hα : HasDerivAt α (ansatzField Ω ω (F t) (α t)) t) (hα1 : ‖α t‖ < 1) :
-    ∃ a b : ℝ, HasDerivAt (fun s => poissonDensity (α s) θ) a t ∧
-      HasDerivAt (fun φ => velocity ω Ω (F t) φ * poissonDensity (α t) φ) b θ ∧ a + b = 0
-
 
 /-- **Lorentzian evaluation** (Ott and Antonsen 2008, Section III, the closure at the pole). Let
 `ω₀` be real and `Δ > 0`, and let `β` be bounded by `1` and continuous on the closed lower

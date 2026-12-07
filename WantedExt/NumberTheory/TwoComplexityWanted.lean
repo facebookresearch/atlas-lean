@@ -21,13 +21,11 @@ from `k` copies of `l`, and `complexityL l n` is the least
 such `k` (`0` when `n` is not obtainable, e.g. `l ∤ n`).
 Logarithms are real (`Real.logb`). The extracted statements
 flatten superscripts (`2m` for `2^m`, `lm` for `l^m`,
-`6r` for `6^r`, `105` for `10^5`); the readings used here
+`6r` for `6^r`); the readings used here
 were all verified by exhaustive BFS over expressions with
 at most 14 copies of `2` (values up to `2^14`), 9 copies of
 `3`, and 8 copies of `4`, which confirms every statement
-below on that grid (for Theorem 2, the grid reaches
-`2^m * 6^r` with `m + 3r ≤ 14` and `2^m * 10^r` with
-`m + 4r ≤ 14`).
+below on that grid.
 -/
 module
 
@@ -60,27 +58,5 @@ theorem_wanted logb_le_complexityL_le (l n : ℕ) (hl : 1 < l)
     (hln : l ∣ n) (hn : 1 ≤ n) :
     Real.logb l n ≤ (complexityL l n : ℝ) ∧
       (complexityL l n : ℝ) ≤ l * Real.logb l n - 1
-
-/-- **Bounds for the 2-complexity of $2^m \cdot 6^r$ when $8 \le r \le 9$.** Write $\|n\|_2$ for
-the $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $8 \le r \le 9$, one has
-$m + 3r - 1 \le \|2^m \cdot 6^r\|_2 \le m + 3r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 5 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_six_pow_bounds
-    (m r : ℕ) (hr1 : 8 ≤ r) (hr2 : r ≤ 9) :
-    m + 3 * r - 1 ≤ complexityL 2 (2 ^ m * 6 ^ r) ∧
-      complexityL 2 (2 ^ m * 6 ^ r) ≤ m + 3 * r
-
-/-- **The 2-complexity of $2^m \cdot 10^r$ for $1 \le r \le 4$.** Write $\|n\|_2$ for the
-$2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 4$, one has
-$\|2^m \cdot 10^r\|_2 = m + 4r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 6 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_ten_pow_eq (m r : ℕ)
-    (hr1 : 1 ≤ r) (hr2 : r ≤ 4) :
-    complexityL 2 (2 ^ m * 10 ^ r) = m + 4 * r
-
 
 end MathlibExt.NumberTheory.TwoComplexityWanted

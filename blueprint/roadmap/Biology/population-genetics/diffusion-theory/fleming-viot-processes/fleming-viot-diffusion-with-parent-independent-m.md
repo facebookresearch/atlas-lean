@@ -4,13 +4,14 @@ Let $E$ be a compact metric space, $\nu_0$ a probability measure on $E$ and $\th
 
 $$B f(x) = \frac\theta2 \Bigl(\int_E f\, d\nu_0 - f(x)\Bigr), \qquad f \in C(E),$$
 
-and the resampling part of the Fleming–Viot generator. It is [well-posed on a compact type space](fleming-viot-well-posedness-on-a-compact-type-sp.md). For a partition of $E$ into Borel sets $E_1, \dots, E_K$, the vector of masses $(\mu(E_1), \dots, \mu(E_K))$ is the [$K$-allele Wright–Fisher diffusion](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md) with parent-independent mutation, drift $\frac\theta2(\nu_i - z_i)$ with $\nu_i = \nu_0(E_i)$, and resampling coefficients $z_i(\delta_{ij} - z_j)$; for finite $E$ this is the [finite-type correspondence](finite-type-fleming-viot-k-allele-wright-fisher.md).
+and the resampling part of the Fleming–Viot generator. It is [well-posed on a compact type space](fleming-viot-well-posedness-on-a-compact-type-sp.md). For a partition of $E$ into Borel sets $E_1, \dots, E_K$, the vector of masses $(\mu(E_1), \dots, \mu(E_K))$ is the [$K$-allele Wright–Fisher diffusion](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md) with parent-independent mutation, drift $\frac\theta2(\nu_i - z_i)$ with $\nu_i = \nu_0(E_i)$, and resampling coefficients $z_i(\delta_{ij} - z_j)$; for finite $E$ this is the [finite-type correspondence](finite-type-fleming-viot-k-allele-wright-fisher.md).
 
 ## Depends on
 
 - [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
 - [Fleming-Viot well-posedness on a compact type space](fleming-viot-well-posedness-on-a-compact-type-sp.md)
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
+- [The K-allele generator with parent-independent mutation](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
 - [Fleming–Viot martingale-problem solutions satisfy the moment hierarchy](fleming-viot-martingale-problem-solutions-satisf.md)
 
 ## Expansion

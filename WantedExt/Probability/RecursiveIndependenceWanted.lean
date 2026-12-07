@@ -1,0 +1,58 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Statistics.RecursiveIndependence
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceConditional
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceConsistency
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceMarginal
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceRelevance
+public import CSLibExt.MachineLearning.GraphicalModels.DSeparation
+public import CSLibExt.MachineLearning.GraphicalModels.FaithfulPCWT
+public import Mathlib.Probability.Kernel.CondDistrib
+
+/-!
+# Population theorems for recursive independence testing
+
+Nilsson, Peña, Björkegren and Tegnér, *Detecting multivariate differentially expressed genes*,
+BMC Bioinformatics 8 (2007), 150, Eq. (2), Theorems 1–3 and Supplement 1. Theorem 2 is
+`isPCWT_of_faithful`, proved in `CSLibExt.MachineLearning.GraphicalModels.FaithfulPCWT`.
+
+Peña, Nilsson, Björkegren and Tegnér, *Identifying the Relevant Nodes Without Learning
+the Model*, Proc. UAI (2006), arXiv:1206.6847, Theorem 5, give a sufficient condition for
+pointwise closure under conditioning:
+the full remaining vector has the same independencies in every stratum. Theorem 6 of that
+reference concerns Lebesgue measure on multinomial DAG parameters; it is not a statement about
+draws of the conditioning coordinates and is not formalized here.
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Probability.RecursiveIndependence
+
+open MeasureTheory ProbabilityTheory Cslib.MachineLearning.GraphicalModels
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {E : V → Type*}
+  [∀ i, MeasurableSpace (E i)] [∀ i, StandardBorelSpace (E i)]
+
+/-- Statistical form of the consistency conclusion. With a fixed set of predictors and a
+PCWT law, the probability of any disagreement between RIT and the set defined by Eq. (2)
+tends to zero when every marginal decision (nulls and alternatives) is consistent. -/
+theorem_wanted tendsto_relevance_error {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] (ν : ∀ i, Measure (E i))
+    [∀ i, SigmaFinite (ν i)] (hp : IsPCWT μ ν) (y : V)
+    (P : ℕ → Measure Ω) [∀ m, IsProbabilityMeasure (P m)]
+    (test : ℕ → Ω → V → V → Bool) (output : ℕ → Ω → Finset V)
+    (run : ∀ m ω, ∃ c, SearchRun (test m ω) {y} (Finset.univ.erase y) (output m ω) c)
+    (consistent : ∀ i j, Filter.Tendsto (fun m => P m {ω |
+      ¬ (test m ω i j = true ↔ MarginalEdge μ i j)}) Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun m => P m {ω | ∃ k, ¬ (k ∈ output m ω ↔ Relevant μ y k)})
+      Filter.atTop (nhds 0)
+
+end MathlibExt.Probability.RecursiveIndependence

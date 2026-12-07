@@ -10,3 +10,6 @@
 - [Black-box reductions between membership-query learners multiply success probabilities](black-box-reduction-between-query-learners.md)
 - [Kushilevitz-Mansour: membership queries learn functions of small spectral norm and small decision trees](kushilevitz-mansour-learning.md)
 - [Learners computed by small circuits, with adaptive or non-adaptive membership queries](learners-computed-by-small-circuits.md)
+- [Counting uniform prediction errors](uniform-error-eq-count.md)
+- [Counting failed samples](learns-uniform-examples-iff-count.md)
+- [Equivalence to CSLib's realizable uniform PAC predicate](exists-learns-uniform-examples-iff-is-pa.md)

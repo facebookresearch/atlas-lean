@@ -10,6 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Defs
 public import Mathlib.Logic.Relation
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Logic.Equiv.Set
 
 /-!
@@ -18,7 +19,10 @@ import Mathlib.Logic.Equiv.Set
 For a real or complex square matrix, irreducibility in the sense of its nonzero support means
 that its directed support is strongly connected. This is equivalent to having an edge out of
 every nonempty proper set of indices, or to not being block upper triangular after a simultaneous
-relabeling into two nonempty blocks. Only zero is needed on the entries.
+relabeling into two nonempty blocks. It holds when every off-diagonal entry is nonzero, and a
+matrix has it iff its transpose does. Only zero is needed on the entries. A matrix that is
+irreducible in Mathlib's sense (`Matrix.IsIrreducible`: nonnegative, with a strongly connected
+quiver of positive entries) is support-irreducible.
 
 ## References
 
@@ -57,6 +61,39 @@ theorem IsSupportIrreducible.of_reachable {A : Matrix ι ι R} {r : ι → ι �
   induction hreach i j with
   | refl => exact .refl
   | tail _ h ih => exact ih.tail (hentry h)
+
+/-- **Support irreducibility from nonzero off-diagonal entries.** A square matrix `A`, with entries
+in any type with a zero, whose off-diagonal entries `A i j`, `i ≠ j`, are all nonzero is
+support-irreducible.
+
+Source: derived here from `IsSupportIrreducible.of_reachable` (two distinct indices are joined by
+one step). -/
+theorem IsSupportIrreducible.of_forall_ne_zero {A : Matrix ι ι R}
+    (hA : ∀ i j, i ≠ j → A i j ≠ 0) : IsSupportIrreducible A := by
+  classical
+  refine .of_reachable (r := fun i j => i ≠ j) (fun i j => ?_) fun i j h => ⟨h, hA i j h⟩
+  by_cases h : i = j
+  · exact h ▸ .refl
+  · exact .single h
+
+/-- **Support irreducibility passes to the transpose.** If a square matrix `A`, with entries in
+any type with a zero, is support-irreducible, then so is its transpose `Aᵀ`.
+
+Source: derived here (reverse every path). -/
+theorem IsSupportIrreducible.transpose {A : Matrix ι ι R} (hA : IsSupportIrreducible A) :
+    IsSupportIrreducible A.transpose := by
+  intro i j
+  refine ReflTransGen.mono ?_ i j (reflTransGen_swap.2 (hA j i))
+  intro k l hkl
+  exact ⟨Ne.symm hkl.1, hkl.2⟩
+
+/-- **Support irreducibility of the transpose.** A square matrix `A`, with entries in any type
+with a zero, is support-irreducible iff its transpose `Aᵀ` is.
+
+Source: derived here from `IsSupportIrreducible.transpose`, applied to `A` and to `Aᵀ`. -/
+theorem isSupportIrreducible_transpose_iff {A : Matrix ι ι R} :
+    IsSupportIrreducible A.transpose ↔ IsSupportIrreducible A :=
+  ⟨fun h => h.transpose, fun h => h.transpose⟩
 
 /-- Every cut with nonempty top `s` and nonempty bottom `sᶜ` has a nonzero entry whose row is
 in the bottom and whose column is in the top, exactly when the matrix is support-irreducible. -/
@@ -112,5 +149,29 @@ theorem isSupportIrreducible_iff_no_zero_lower_block (A : Matrix ι ι R) :
     change A i.val j.val = 0
     by_contra hij
     exact hcross ⟨i.val, i.property, j.val, j.property, hij⟩
+
+section OrderedRing
+
+variable {R : Type*} [Ring R] [LinearOrder R]
+
+/-- **Irreducible nonnegative matrices are support-irreducible.** If the square matrix `A`, with
+entries in a linearly ordered ring, is irreducible in Mathlib's sense (nonnegative entries and a
+strongly connected quiver of positive entries), then every index reaches every other index by
+following nonzero off-diagonal entries from row to column.
+
+Source: derived here. -/
+theorem _root_.Matrix.IsIrreducible.isSupportIrreducible {A : Matrix ι ι R}
+    (hA : A.IsIrreducible) : IsSupportIrreducible A := by
+  intro i j
+  let : Quiver ι := Matrix.toQuiver A
+  obtain ⟨p, -⟩ := hA.connected i j
+  induction p with
+  | nil => exact .refl
+  | @cons b c _ e ih =>
+    by_cases hbc : b = c
+    · exact hbc ▸ ih
+    · exact ih.tail ⟨hbc, e.down.ne'⟩
+
+end OrderedRing
 
 end MetaMathlibExt.Matrix

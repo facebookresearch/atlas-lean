@@ -18,6 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.NumberTheory.QuadraticForms.ThreeSquares
 public import MathlibExt.NumberTheory.SquareRepresentationCongruences
+public import MathlibExt.NumberTheory.TriangularRepresentationWindow
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import Mathlib.Data.Finset.Powerset
@@ -2620,6 +2621,20 @@ private theorem triangular_mul_euler : triangularSeries * euler = eulerTwo ^ 2 :
   ext n
   apply Int.cast_injective (α := ℂ)
   exact sub_eq_zero.mp (hz n)
+
+private theorem triangularSeries_eq_triangularThetaSeries :
+    triangularSeries = triangularThetaSeries := by
+  ext n
+  rw [coeff_triangularSeries, coeff_triangularThetaSeries]
+  rfl
+
+/-- **Gauss's triangular series identity.** The triangular theta series times Euler's
+pentagonal series equals the square of Euler's pentagonal series at `X²`. -/
+public theorem _root_.MetaMathlibExt.triangularThetaSeries_mul_pentagonal :
+    triangularThetaSeries * pentagonalSeries ℤ =
+      (expand 2 two_ne_zero (pentagonalSeries ℤ)) ^ 2 := by
+  rw [← triangularSeries_eq_triangularThetaSeries]
+  exact triangular_mul_euler
 
 private noncomputable abbrev shiftedTheta : ℤ⟦X⟧ :=
   expand 2 two_ne_zero (rescale (-1 : ℤ) opcTheta)
