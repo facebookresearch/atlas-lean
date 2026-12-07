@@ -29,6 +29,8 @@ public import MathlibExt.Combinatorics.Additive.ConsecutiveWeightedZeroSumRingPr
 public import MathlibExt.NumberTheory.UnitWeightedConsecutiveExtremalHalves
 public import MathlibExt.NumberTheory.ConsecutiveOddWeights
 public import MathlibExt.NumberTheory.WeightOrthogonal
+public import MathlibExt.NumberTheory.PowerWeightedDavenportPrime
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstantsExistsUnitWeightedZeroSumCard
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -102,19 +104,6 @@ public theorem_wanted consecutive_prod_ge {R M N : Type*} [Ring R] [AddCommGroup
     (h : IsLeast (consecutiveSet R (M × N) A) c) :
     cM * cN ≤ c
 
-/-- **Unit-weighted zero sums of even length in $\mathbb{Z}_n$.** Let $n \ge 1$, let $\Omega(n)$ be
-the number of prime factors of $n$ counted with multiplicity, and let $m$ be even with
-$2^{\Omega(n)} \le m$. Then every sequence $x_1, \dots, x_{m + \Omega(n)}$ in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ has a unit-weighted zero-sum subsequence of length $m$:
-there are a set $I \subseteq \{1, \dots, m + \Omega(n)\}$ with $|I| = m$ and units $a_i$ of
-$\mathbb{Z}_n$ for $i \in I$ such that $\sum_{i \in I} a_i x_i = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 5.5 (`integers-2024-A38-thm-5-5`). -/
-public theorem_wanted exists_unitWeightedZeroSum_card {n m : ℕ} (hn : 0 < n) (hme : Even m)
-    (hm : 2 ^ Ω n ≤ m) (x : Fin (m + Ω n) → ZMod n) :
-    HasUnitWeightedZeroSumOfCard n m x
-
 /-- **Every $m$-dimensional subspace of $\mathbb{Z}_2^{m+a}$ has a vector of weight $m$.** Let
 $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$ and let $m$ be even with $2^a \le m$. Then every subspace
 $W$ of $\mathbb{Z}_2^{m+a}$ of dimension $m$ contains a vector with exactly $m$ coordinates equal
@@ -161,24 +150,6 @@ public theorem_wanted unitEquiv_profile_of_eExtremal {r : ℕ} (hr : 1 ≤ r)
       ∃ c : ZMod (2 ^ r), IsUnit c ∧ ∃ σ : Equiv.Perm (Fin (2 ^ r + r - 1)),
         ∃ b : Fin (2 ^ r + r - 1) → ZMod (2 ^ r), (∀ i, IsUnit (b i)) ∧
           ∀ i, c * y (σ i) = b i * x i
-
-
-
-
-/-- **Davenport constant of $\mathbb{Z}_p$ with $k$-th power unit weights is at most $k$.** Let
-$k$ be an odd prime and $p$ a prime with $p \equiv 1 \pmod{k}$ and $p \not\equiv 1 \pmod{k^2}$.
-Let $\mathbb{Z}_p = \mathbb{Z}/p\mathbb{Z}$ and let $U(p)^k$ be the set of $k$-th powers of units
-of $\mathbb{Z}_p$. Then every sequence $x_1, \dots, x_k$ of $k$ elements of $\mathbb{Z}_p$ has a
-$U(p)^k$-weighted zero-sum subsequence: there are a nonempty set $I \subseteq \{1, \dots, k\}$
-and weights $a_i \in U(p)^k$ for $i \in I$ with $\sum_{i \in I} a_i x_i = 0$. In other words,
-$D_{U(p)^k}(p) \le k$, where $D_A(p)$ is the least positive $\ell$ such that every sequence of
-$\ell$ elements of $\mathbb{Z}_p$ has an $A$-weighted zero-sum subsequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 7.5 (`integers-2024-A38-thm-7-5`). -/
-public theorem_wanted davenport_unit_pow_le {k p : ℕ} (hk : k.Prime) (hk2 : k ≠ 2)
-    (hp : p.Prime) (hpk : p % k = 1) (hpk2 : p % k ^ 2 ≠ 1) :
-    k ∈ davenportSet (ZMod p) (ZMod p) {x : ZMod p | ∃ u : ZMod p, IsUnit u ∧ x = u ^ k}
 
 /-- **Weighted zero-sum free pairs for a proper subgroup of $F^\times$.** Let $F$ be a field and
 $A$ a proper subgroup of the multiplicative group $F^\times$. Then some sequence $x_1, x_2$ in

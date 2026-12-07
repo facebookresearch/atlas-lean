@@ -34,7 +34,6 @@ Mathlib's `Combinatorics.Line.exists_mono_in_high_dimension`.
 -/
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.Order.Ring.Rat
@@ -44,6 +43,7 @@ public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTre
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFourMoves
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFiveMoves
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameSmallSets
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameLargeSets
 
 set_option autoImplicit false
 
@@ -54,25 +54,6 @@ namespace FastVanDerWaerdenGame
 @[expose] public section
 
 open Finset
-
-/-- **Reflections of finite sets of rationals.** Let $A$ and $B$ be finite sets of rational
-numbers. $B$ is a reflection of $A$ if there are rationals $a < 0$ and $b$ such that
-$B = aA + b = \{ax + b : x \in A\}$.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Section 6. -/
-def IsRatReflection (A B : Finset ℚ) : Prop :=
-  ∃ a b : ℚ, a < 0 ∧ B = A.image fun x => a * x + b
-
-/-- **The zero-geometric set $S_2(n, k)$.** For a natural number $n$ and a rational number $k$,
-$S_2(n, k)$ is the finite set of rationals $\{0\} \cup \{k^i : 0 \le i < n - 1\}$, that is,
-$\{0, 1, k, \dots, k^{n-2}\}$ when $n \ge 2$ and $\{0\}$ when $n \le 1$.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
-Definition 3. -/
-def zeroGeometricSet (n : ℕ) (k : ℚ) : Finset ℚ :=
-  insert 0 ((range (n - 1)).image fun i => k ^ i)
 
 /-- **Every finite set contains a copy of the empty set.** Every finite set $M$ of natural
 numbers contains a homothetic copy of the empty set.
@@ -117,37 +98,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
 Definition 3. -/
 theorem zeroGeometricSet_add_two (n : ℕ) (k : ℚ) :
     zeroGeometricSet (n + 2) k = insert 0 ((range (n + 1)).image fun i => k ^ i) := rfl
-
-/-- **Zero-geometric copies of symmetric sets.** Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a
-finite set of $n$ rational numbers, and let $i, j < n$ be such that $S$ is symmetric of type
-$(i, j)$, with positions counted from $0$. If $i = 1$ and $j = n - 1$, then there is a rational
-number $k > 1$ such that the zero-geometric set $S_2(n, k)$ is a copy of $S$. If $i = 0$ and
-$j = n - 2$, then there is a rational number $k > 1$ such that $S_2(n, k)$ is a reflection of $S$.
-
-In the paper's one-based numbering these are the types $(2, n)$ and $(1, n - 1)$.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Lemma 4
-(`integers-2026-A40-lem-4`). -/
-public theorem_wanted zeroGeometricSet_of_isSymmetricOfType (S : Finset ℚ)
-    (i j : Fin S.card) (h : IsSymmetricOfType S i j) :
-    (i.val = 1 → j.val = S.card - 1 →
-        ∃ k : ℚ, 1 < k ∧ IsRatCopy S (zeroGeometricSet S.card k)) ∧
-      (i.val = 0 → j.val = S.card - 2 →
-        ∃ k : ℚ, 1 < k ∧ IsRatReflection S (zeroGeometricSet S.card k))
-
-/-- **Maker cannot win the $S$-game in $|S|$ moves when $|S| \ge 5$.** If $S$ is a finite
-set of natural numbers with $|S| \ge 5$, then, starting from the position where no number has
-been claimed, Maker does not win the $S$-game within $|S|$ moves.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 5
-(`integers-2026-A40-thm-5`). -/
-public theorem_wanted not_makerWinsWithin_card_of_five_le (S : Finset ℕ)
-    (hS : 5 ≤ S.card) :
-    ¬ MakerWinsWithin S S.card ∅ ∅
-
-
 
 end
 

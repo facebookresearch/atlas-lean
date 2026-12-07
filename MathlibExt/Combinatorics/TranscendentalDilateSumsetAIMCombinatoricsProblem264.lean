@@ -37,7 +37,7 @@ transcendental over `ℚ`, with the constant `c = log 2 / 32`.
 Source: Problems presented at the workshop on recent trends in additive combinatorics, collected by
 E. Croot and V. F. Lev, AIM workshop problem list, Problem 4.8 (I. Łaba),
 https://aimath.org/WWN/additivecomb/additivecomb.pdf. UnsolvedMath record UM-20001139
-(`AIM-COMBINATORICS-0264`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-COMBINATORICS-0264`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is a finite set of reals and `α` a real number transcendental over `ℚ`, the setting of the
 Konyagin–Łaba bounds and of the resolving theorem. The statement is the lower bound `|A + αA| ≥ e^{c

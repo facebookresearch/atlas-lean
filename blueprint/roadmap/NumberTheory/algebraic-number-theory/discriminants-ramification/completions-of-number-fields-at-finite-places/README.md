@@ -6,6 +6,7 @@
 - [Places of a number field extension lying over a fixed finite place](places-of-a-number-field-extension-lying-over-a/README.md)
 - [Finite-place completion tensor product maps](finite-place-completion-tensor-product-maps/README.md)
 - [The finite-place completion tensor product](the-finite-place-completion-tensor-product/README.md)
+- [Extending an embedding of a number field into ℚ̄_ℓ to a completion](extending-an-embedding-of-a-number-field-into-to/README.md)
 - [Open subgroups of units fixing compactly supported locally constant functions](exists-is-open-subgroup-forall-apply-mul.md)
 - [Global norm and trace as products and sums over finite-place completions](global-norm-and-trace-as-products-and-sums-over/README.md)
 - [Local degree is at most the global degree](finrank-adic-completion-le.md)

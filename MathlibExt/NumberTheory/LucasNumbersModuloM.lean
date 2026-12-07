@@ -98,16 +98,12 @@ private theorem isComplete_of_dvd {m d : ℕ} (hc : IsComplete m) (hd : d ∣ m)
 private theorem not_isComplete_of_period {m P : ℕ} (hP0 : 0 < P) (hPm : P < m)
     (hper : ∀ n, lucasNumber (n + P) % m = lucasNumber n % m) : ¬IsComplete m := by
   intro hc
-  have hmul : ∀ j k, lucasNumber (k + P * j) % m = lucasNumber k % m := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih => intro k; rw [Nat.mul_succ, ← Nat.add_assoc, hper, ih]
   have hsub : Finset.range m ⊆ (Finset.range P).image (fun n => lucasNumber n % m) := by
     intro r hr
     obtain ⟨n, hn⟩ := hc r (Finset.mem_range.mp hr)
     refine Finset.mem_image.mpr ⟨n % P, Finset.mem_range.mpr (Nat.mod_lt _ hP0), ?_⟩
-    rw [← hn, ← hmul (n / P) (n % P), Nat.mod_add_div]
+    rw [← hn]
+    exact Function.Periodic.map_mod_nat (f := fun n => lucasNumber n % m) hper n
   have h1 := (Finset.card_le_card hsub).trans Finset.card_image_le
   rw [Finset.card_range, Finset.card_range] at h1
   omega
@@ -135,14 +131,7 @@ private theorem lucasNumber_mod_eq_of_period {m P : ℕ} (hP : lucasPair m P = l
     simp only [lucasPair] at hP ⊢
     rw [Function.iterate_add_apply, hP]
     rfl
-  have hmul : ∀ j k, lucasPair m (k + P * j) = lucasPair m k := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih => intro k; rw [Nat.mul_succ, ← Nat.add_assoc, hadd, ih]
-  have h := hmul (n / P) (n % P)
-  rw [Nat.mod_add_div] at h
-  rw [← h, lucasPair_eq]
+  rw [Function.Periodic.map_mod_nat (f := lucasPair m) hadd n, lucasPair_eq]
 
 private theorem not_isComplete_of_lucasPair {m P r : ℕ} (hrm : r < m) (hP0 : 0 < P)
     (hP : lucasPair m P = lucasPair m 0) (hr : ∀ n < P, (lucasPair m n).1 ≠ r) :
@@ -257,6 +246,29 @@ private theorem lucasNumber_cast_ne {p : ℕ} [Fact p.Prime] (h5 : ¬IsSquare (5
     exact h5 ⟨(2 * lucasNumber (n + 1) - t) / a, by
       field_simp; linear_combination (-4 : ZMod p) * key - 5 * hta⟩
 
+/-- Let `p` be a prime with `2 ≠ 0` and `3 ≠ 0` in `ZMod p`, and let `ε ^ 2 = 1`. If `15 ε` and
+`6 ε` are squares, there is a residue `t` such that `t ^ 2 - 4` and `t ^ 2 + 4` are nonzero
+squares. The witnesses are `t = 2 w / 3`, `a = (3 - ε) z / 3` and `b = (3 + ε) z / 3`, where
+`w * w = 15 ε` and `z * z = 6 ε`. -/
+private theorem exists_sq_sub_four_sq_add_four_of_sign {p : ℕ} [Fact p.Prime] {ε : ZMod p}
+    (two_ne : (2 : ZMod p) ≠ 0) (three_ne : (3 : ZMod p) ≠ 0) (hε : ε ^ 2 = 1)
+    (h15 : IsSquare (15 * ε)) (h6 : IsSquare (6 * ε)) :
+    ∃ t a b : ZMod p, a ≠ 0 ∧ b ≠ 0 ∧ t ^ 2 - 4 = a ^ 2 ∧ t ^ 2 + 4 = b ^ 2 := by
+  obtain ⟨w, hw⟩ := h15
+  obtain ⟨z, hz⟩ := h6
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    apply mul_ne_zero two_ne three_ne
+    linear_combination ε * hz - 6 * hε
+  have h8 : (3 - ε) * (3 + ε) ≠ 0 := by
+    rw [show (3 - ε) * (3 + ε) = 2 ^ 3 by linear_combination -hε]
+    exact pow_ne_zero 3 two_ne
+  refine ⟨2 * w / 3, (3 - ε) * z / 3, (3 + ε) * z / 3, ?_, ?_, ?_, ?_⟩
+  · exact div_ne_zero (mul_ne_zero (left_ne_zero_of_mul h8) hz0) three_ne
+  · exact div_ne_zero (mul_ne_zero (right_ne_zero_of_mul h8) hz0) three_ne
+  · field_simp; linear_combination (-4 : ZMod p) * hw + (3 - ε) ^ 2 * hz + (36 - 6 * ε) * hε
+  · field_simp; linear_combination (-4 : ZMod p) * hw + (3 + ε) ^ 2 * hz - (36 + 6 * ε) * hε
+
 /-- For a prime `p ∉ {2, 3, 7}` modulo which `5` is not a square, there is a residue `t` such
 that `t ^ 2 - 4` and `t ^ 2 + 4` are nonzero squares. -/
 private theorem exists_sq_sub_four_sq_add_four {p : ℕ} [Fact p.Prime] (h2 : p ≠ 2) (h3 : p ≠ 3)
@@ -267,8 +279,6 @@ private theorem exists_sq_sub_four_sq_add_four {p : ℕ} [Fact p.Prime] (h2 : p 
     exact_mod_cast natCast_ne_zero_of_prime Nat.prime_three h3
   have seven_ne : (7 : ZMod p) ≠ 0 := by
     exact_mod_cast natCast_ne_zero_of_prime (by decide : Nat.Prime 7) h7
-  have four_ne : (4 : ZMod p) ≠ 0 := by
-    rw [show (4 : ZMod p) = 2 * 2 by norm_num]; exact mul_ne_zero two_ne two_ne
   by_cases hm1 : IsSquare (-1 : ZMod p)
   · -- `t = 0`
     obtain ⟨i, hi⟩ := hm1
@@ -298,33 +308,14 @@ private theorem exists_sq_sub_four_sq_add_four {p : ℕ} [Fact p.Prime] (h2 : p 
       have := isSquare_mul_of_not_isSquare hm1 h5; rwa [neg_one_mul] at this
     by_cases h3sq : IsSquare (3 : ZMod p)
     · -- `t ^ 2 = -20 / 3`
-      obtain ⟨w, hw⟩ : IsSquare (-15 : ZMod p) := by
-        have := hm5.mul h3sq; convert this using 1; ring
-      obtain ⟨z, hz⟩ : IsSquare (-6 : ZMod p) := by
-        have := hm2.mul h3sq; convert this using 1; ring
-      have hz0 : z ≠ 0 := by
-        rintro rfl
-        apply mul_ne_zero two_ne three_ne
-        linear_combination (-1 : ZMod p) * hz
-      refine ⟨2 * w / 3, 4 * z / 3, 2 * z / 3, ?_, ?_, ?_, ?_⟩
-      · exact div_ne_zero (mul_ne_zero four_ne hz0) three_ne
-      · exact div_ne_zero (mul_ne_zero two_ne hz0) three_ne
-      · field_simp; linear_combination (-4 : ZMod p) * hw + 16 * hz
-      · field_simp; linear_combination (-4 : ZMod p) * hw + 4 * hz
+      refine exists_sq_sub_four_sq_add_four_of_sign two_ne three_ne (ε := -1) (by norm_num)
+        ?_ ?_
+      · convert hm5.mul h3sq using 1; ring
+      · convert hm2.mul h3sq using 1; ring
     · -- `t ^ 2 = 20 / 3`
-      obtain ⟨w, hw⟩ : IsSquare (15 : ZMod p) := by
-        have := isSquare_mul_of_not_isSquare h3sq h5; convert this using 1; ring
-      obtain ⟨z, hz⟩ : IsSquare (6 : ZMod p) := by
-        have := isSquare_mul_of_not_isSquare h2sq h3sq; convert this using 1; ring
-      have hz0 : z ≠ 0 := by
-        rintro rfl
-        apply mul_ne_zero two_ne three_ne
-        linear_combination hz
-      refine ⟨2 * w / 3, 2 * z / 3, 4 * z / 3, ?_, ?_, ?_, ?_⟩
-      · exact div_ne_zero (mul_ne_zero two_ne hz0) three_ne
-      · exact div_ne_zero (mul_ne_zero four_ne hz0) three_ne
-      · field_simp; linear_combination (-4 : ZMod p) * hw + 4 * hz
-      · field_simp; linear_combination (-4 : ZMod p) * hw + 16 * hz
+      refine exists_sq_sub_four_sq_add_four_of_sign two_ne three_ne (ε := 1) (by norm_num) ?_ ?_
+      · convert isSquare_mul_of_not_isSquare h3sq h5 using 1; ring
+      · convert isSquare_mul_of_not_isSquare h2sq h3sq using 1; ring
 
 /-- For a prime `p ∉ {2, 3, 7}`, some residue modulo `p` is not a Lucas number. -/
 private theorem not_isComplete_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3)

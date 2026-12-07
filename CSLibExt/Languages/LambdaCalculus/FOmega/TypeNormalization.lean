@@ -321,39 +321,27 @@ theorem Step.par {Δ : List Kind} {κ : Kind} {a b : Ty Δ κ} (h : Step a b) : 
   | all _ ih => exact .all ih
 
 private theorem Steps.lam {Δ : List Kind} {κ μ : Kind} {b b' : Ty (κ :: Δ) μ}
-    (h : Steps b b') : Steps (.lam b) (.lam b') := by
-  induction h with
-  | refl => exact .refl
-  | tail _ s ih => exact ih.tail (Step.lam s)
+    (h : Steps b b') : Steps (.lam b) (.lam b') :=
+  h.lift (fun b => Ty.lam b) fun _ _ s => Step.lam s
 
 private theorem Steps.all {Δ : List Kind} {κ : Kind} {b b' : Ty (κ :: Δ) .star}
-    (h : Steps b b') : Steps (.all b) (.all b') := by
-  induction h with
-  | refl => exact .refl
-  | tail _ s ih => exact ih.tail (Step.all s)
+    (h : Steps b b') : Steps (.all b) (.all b') :=
+  h.lift (fun b => Ty.all b) fun _ _ s => Step.all s
 
 private theorem Steps.app {Δ : List Kind} {κ μ : Kind} {f f' : Ty Δ (.arrow κ μ)}
     {a a' : Ty Δ κ} (hf : Steps f f') (ha : Steps a a') : Steps (.app f a) (.app f' a') := by
-  have h1 : Steps (.app f a) (.app f' a) := by
-    induction hf with
-    | refl => exact .refl
-    | tail _ s ih => exact ih.tail (Step.appL s a)
-  have h2 : Steps (.app f' a) (.app f' a') := by
-    induction ha with
-    | refl => exact .refl
-    | tail _ s ih => exact ih.tail (Step.appR f' s)
+  have h1 : Steps (.app f a) (.app f' a) :=
+    hf.lift (fun f => Ty.app f a) fun _ _ s => Step.appL s a
+  have h2 : Steps (.app f' a) (.app f' a') :=
+    ha.lift (fun a => Ty.app f' a) fun _ _ s => Step.appR f' s
   exact h1.trans h2
 
 private theorem Steps.arr {Δ : List Kind} {a a' b b' : Ty Δ .star} (ha : Steps a a')
     (hb : Steps b b') : Steps (.arr a b) (.arr a' b') := by
-  have h1 : Steps (.arr a b) (.arr a' b) := by
-    induction ha with
-    | refl => exact .refl
-    | tail _ s ih => exact ih.tail (Step.arrL s b)
-  have h2 : Steps (.arr a' b) (.arr a' b') := by
-    induction hb with
-    | refl => exact .refl
-    | tail _ s ih => exact ih.tail (Step.arrR a' s)
+  have h1 : Steps (.arr a b) (.arr a' b) :=
+    ha.lift (fun a => Ty.arr a b) fun _ _ s => Step.arrL s b
+  have h2 : Steps (.arr a' b) (.arr a' b') :=
+    hb.lift (fun b => Ty.arr a' b) fun _ _ s => Step.arrR a' s
   exact h1.trans h2
 
 /-- **A parallel step is finitely many type-level steps.** -/

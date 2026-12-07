@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/FiveCoreAnalogs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fb71734adac82a2d34598ef8b4b5b256e1af3d2355d38fee729592ae651832c", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/Partition/FiveCoreAnalogsWanted.lean when the recurrence at powers of five was proved, preserving the names and statements. Also: Prove the phi and psi five-dissections from Lemma 10 by reindexing the theta coefficients, and document the general coefficient count. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -4,4 +4,4 @@ Let $\mu$ be an s-finite measure and $p_X$ allele frequencies of populations. Th
 
 $$W = 2 \alpha (1 - \alpha) (1 - r)^n\, f_4(A, B; R, S)^2,$$
 
-where $f_4$ is the [f4 statistic](../patterson-s-f-statistics/f4.md) (both sides with the convention that the integral of a non-integrable function is $0$).
+where $f_4$ is the [f4 statistic](../f-statistics/patterson-s-f-statistics/f4.md) (both sides with the convention that the integral of a non-integrable function is $0$).

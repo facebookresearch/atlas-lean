@@ -16,8 +16,15 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 /-!
 # Kunisky's lower bound for the Komlós constant
 
-We prove that the Komlós constant is at least `1 + Real.sqrt 2` using the recursive
-Haar matrices in Kunisky's proof of Theorem 1.1.
+We prove Kunisky's finite lower bound in every dimension `2 ^ k`, and the lower bound
+`1 + Real.sqrt 2` for the Komlós constant over all dimensions, using the same recursive Haar
+matrices for both results.
+
+## References
+
+* Dmitriy Kunisky, *The Discrepancy of Unsatisfiable Matrices and a Lower Bound for the Komlós
+  Conjecture Constant*, SIAM Journal on Discrete Mathematics 37(2) (2023), 586–603,
+  Theorem 1.1 and §3 (the recursive Haar construction), https://doi.org/10.1137/22M149819X.
 -/
 
 open scoped BigOperators ENNReal Topology
@@ -124,17 +131,21 @@ private theorem exists_haar_matrix (k : ℕ) :
     rw [pow_succ, Nat.mul_two, haarBound_succ]
     exact ⟨haarStep A, haarStep_admissible hA, haarStep_signing hx⟩
 
-private theorem ofReal_haarBound_le (k : ℕ) :
-    ENNReal.ofReal (haarBound k) ≤ komlosConstant := by
+private theorem ofReal_haarBound_le_dimensionConstant (k : ℕ) :
+    ENNReal.ofReal (haarBound k) ≤ dimensionConstant (2 ^ k) := by
   obtain ⟨A, hA, hx⟩ := exists_haar_matrix k
-  have hk : 1 ≤ (2 : ℕ) ^ k := Nat.succ_le_of_lt (pow_pos (by decide) _)
-  refine le_trans ?_ (le_iSup _ (⟨2 ^ k, hk⟩ : {n : ℕ // 1 ≤ n}))
-  refine le_trans ?_ (le_iSup _ ⟨A, hA⟩)
+  refine le_trans ?_ ((dimensionConstant_le_iff _ _).mp le_rfl A hA)
   obtain ⟨x, heq⟩ := discrepancy_attained A
   obtain ⟨i, hi⟩ := hx x
   rw [heq, ← hi]
   apply ENNReal.ofReal_le_ofReal
   simpa only [Real.norm_eq_abs] using norm_le_pi_norm (A.mulVec (fun j => signValue (x j))) i
+
+private theorem ofReal_haarBound_le (k : ℕ) :
+    ENNReal.ofReal (haarBound k) ≤ komlosConstant := by
+  have hk : 1 ≤ (2 : ℕ) ^ k := Nat.succ_le_of_lt (pow_pos (by decide) _)
+  exact (ofReal_haarBound_le_dimensionConstant k).trans
+    ((komlosConstant_le_iff _).mp le_rfl _ hk)
 
 private theorem tendsto_haarBound :
     Tendsto haarBound atTop (𝓝 (1 + Real.sqrt 2)) := by
@@ -153,5 +164,58 @@ Source: Kunisky, arXiv2111.02974v1, Theorem 1.1; catalogue C24a, line 45. -/
 public theorem kunisky2023LowerBound_holds : kunisky2023LowerBound := by
   exact le_of_tendsto' (ENNReal.continuous_ofReal.continuousAt.tendsto.comp tendsto_haarBound)
     ofReal_haarBound_le
+
+/-- Kunisky's finite lower bound in every dyadic dimension `2 ^ k`.
+
+Source: Kunisky, SIAM J. Discrete Math. 37 (2023), arXiv:2111.02974,
+Theorem 1.1. The bound equals `1 + √2 - √2 * 2 ^ (-k / 2)`, so it approaches
+`1 + √2` from below; no finite-dimensional attainment of that endpoint is
+asserted. -/
+@[expose] public def kuniskyInfinitelyManyDimensionsLowerBound : Prop :=
+  ∀ k : ℕ,
+    ENNReal.ofReal
+      ((2 : ℝ) ^ (-(k : ℝ) / 2) + ∑ a ∈ Finset.Icc 1 k, (2 : ℝ) ^ (-(a : ℝ) / 2)) ≤
+      dimensionConstant (2 ^ k)
+
+private theorem dyadic_rpow_eq_haarScale_pow (k : ℕ) :
+    (2 : ℝ) ^ (-(k : ℝ) / 2) = haarScale ^ k := by
+  have hscale : (Real.sqrt 2)⁻¹ = haarScale := by
+    rw [inv_eq_one_div]
+    unfold haarScale
+    apply (div_eq_div_iff (by positivity) (by norm_num)).2
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  rw [show -(k : ℝ) / 2 = (-(1 / 2) : ℝ) * k by ring,
+    Real.rpow_mul (by norm_num), Real.rpow_natCast, Real.rpow_neg (by norm_num),
+    ← Real.sqrt_eq_rpow, hscale]
+
+private theorem haarBound_eq_sum (k : ℕ) :
+    haarBound k = (2 : ℝ) ^ (-(k : ℝ) / 2) + ∑ a ∈ Finset.Icc 1 k, (2 : ℝ) ^ (-(a : ℝ) / 2) := by
+  simp only [dyadic_rpow_eq_haarScale_pow, ← Finset.Ico_add_one_right_eq_Icc,
+    Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  induction k with
+  | zero => simp [haarBound]
+  | succ k ih =>
+    have hsum : (∑ j ∈ Finset.range (k + 1), haarScale ^ (1 + j)) =
+        (∑ j ∈ Finset.range k, haarScale ^ (1 + j)) * haarScale + haarScale := by
+      rw [Finset.sum_range_succ']
+      simp only [← Nat.add_assoc, pow_succ, Nat.add_zero, pow_zero, one_mul, Finset.sum_mul]
+    rw [haarBound_succ, ih, hsum, pow_succ haarScale k]
+    ring
+
+/- The named proposition, as a bound indexed by the number of doublings. -/
+public theorem kuniskyInfinitelyManyDimensionsLowerBound_iff :
+    kuniskyInfinitelyManyDimensionsLowerBound ↔
+      ∀ k : ℕ,
+        ENNReal.ofReal
+          ((2 : ℝ) ^ (-(k : ℝ) / 2) + ∑ a ∈ Finset.Icc 1 k, (2 : ℝ) ^ (-(a : ℝ) / 2)) ≤
+          dimensionConstant (2 ^ k) := Iff.rfl
+
+/-- Source: Kunisky, SIAM J. Discrete Math. 37 (2023), arXiv:2111.02974,
+Theorem 1.1, at each dyadic dimension `2 ^ k`. -/
+public theorem kuniskyInfinitelyManyDimensionsLowerBound_holds :
+  kuniskyInfinitelyManyDimensionsLowerBound := by
+  refine kuniskyInfinitelyManyDimensionsLowerBound_iff.mpr fun k => ?_
+  rw [← haarBound_eq_sum]
+  exact ofReal_haarBound_le_dimensionConstant k
 
 end KomlosDiscrepancyWanted

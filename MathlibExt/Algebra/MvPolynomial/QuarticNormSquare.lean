@@ -16,7 +16,7 @@ of_forall_eval_mul_eq.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -395,32 +395,24 @@ private theorem two_of_rat (x : ℝ) (hx : Irrational x) (X : ℚ) (hx2 : x ^ 2 
     A = 2 := by
   obtain ⟨a, rfl⟩ := hA
   have hX0 : (0 : ℝ) ≤ X := by rw [← hx2]; positivity
-  have h4 : (4 + 4 * (X : ℝ)) ≠ 0 := by positivity
+  have h4 : 4 + 4 * X ≠ 0 := by exact_mod_cast (by positivity : (4 + 4 * (X : ℝ)) ≠ 0)
   have ha : a ≤ 2 := by omega
   interval_cases a
   · exfalso
     have hB4 : B = 4 := by omega
     subst hB4
     simp only [add_zero, pow_zero, one_mul] at hm
-    have hlin : x * (4 + 4 * X) = 1 + 6 * X + X ^ 2 - m := by
-      linear_combination (-1 : ℝ) * hm + (6 - 4 * x + x ^ 2 + X) * hx2
-    apply hx
-    refine ⟨(1 + 6 * X + X ^ 2 - m) / (4 + 4 * X), ?_⟩
+    refine hx.mul_ratCast h4 ⟨1 + 6 * X + X ^ 2 - m, ?_⟩
     push_cast
-    field_simp
-    linarith
+    linear_combination hm - (6 - 4 * x + x ^ 2 + X) * hx2
   · rfl
   · exfalso
     have hB0 : B = 0 := by omega
     subst hB0
     simp only [pow_zero, mul_one] at hm
-    have hlin : x * (4 + 4 * X) = m - 1 - 6 * X - X ^ 2 := by
-      linear_combination hm - (6 + 4 * x + x ^ 2 + X) * hx2
-    apply hx
-    refine ⟨(m - 1 - 6 * X - X ^ 2) / (4 + 4 * X), ?_⟩
+    refine hx.mul_ratCast h4 ⟨m - 1 - 6 * X - X ^ 2, ?_⟩
     push_cast
-    field_simp
-    linarith
+    linear_combination -hm + (6 + 4 * x + x ^ 2 + X) * hx2
 
 private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     (F : (Fin 4 → ℤ) → ℕ) (P : MvPolynomial (Fin 4) ℚ) (hP : P.IsHomogeneous 4)
@@ -514,26 +506,24 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     rw [← Finset.prod_erase_mul _ _ (Finset.mem_univ i)] at hval
     have : ((F z : ℕ) : ℝ) < 0 := by rw [hval]; exact mul_neg_of_pos_of_neg hpos hneg
     linarith [(Nat.cast_nonneg (F z) : (0 : ℝ) ≤ F z)]
+  have hFvec : ∀ a₀ a₁ a₂ a₃ : ℤ,
+      (F ![a₀, a₁, a₂, a₃] : ℝ) = ∏ i, chi d e ![(a₀ : ℝ), a₁, a₂, a₃] i ^ α i := by
+    intro a₀ a₁ a₂ a₃
+    rw [hFint, cast_vec]
   have hA : α 0 + α 1 = 2 := by
     apply two_of_rat d hdirr D hd2 (α 0 + α 1) (α 2 + α 3) ((heven 0).add (heven 1)) ((heven 2).add
         (heven 3))
       (by omega) (F ![1, 1, 0, 0])
-    have := hFint ![1, 1, 0, 0]
-    rw [cast_vec] at this
-    push_cast at this
-    rw [prod_chi_1100] at this
-    rw [← this]
-    norm_cast
+    rw [Rat.cast_natCast, hFvec]
+    push_cast
+    rw [prod_chi_1100]
   have hB : α 0 + α 2 = 2 := by
     apply two_of_rat e heirr c he2 (α 0 + α 2) (α 1 + α 3) ((heven 0).add (heven 2)) ((heven 1).add
         (heven 3))
       (by omega) (F ![1, 0, 1, 0])
-    have := hFint ![1, 0, 1, 0]
-    rw [cast_vec] at this
-    push_cast at this
-    rw [prod_chi_1010] at this
-    rw [← this]
-    norm_cast
+    rw [Rat.cast_natCast, hFvec]
+    push_cast
+    rw [prod_chi_1010]
   obtain ⟨k0, hk0⟩ := heven 0
   obtain ⟨k1, hk1⟩ := heven 1
   obtain ⟨k2, hk2⟩ := heven 2
@@ -555,12 +545,12 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
       nlinarith [h1, h2, h3, sq_nonneg (d * e - r₀), sq_nonneg (d * e + r₀)]
     have hz1 := hzd r₀ hr₀sq
     have hz2 := hzd (-r₀) (by rw [neg_sq]; exact hr₀sq)
-    have hv1 := hFint ![r₀, 0, 0, 1]
-    rw [hz1, cast_vec] at hv1
+    have hv1 := hFvec r₀ 0 0 1
+    rw [hz1] at hv1
     push_cast at hv1
     rw [prod_chi_r001, hde, sub_self] at hv1
-    have hv2 := hFint ![-r₀, 0, 0, 1]
-    rw [hz2, cast_vec] at hv2
+    have hv2 := hFvec (-r₀) 0 0 1
+    rw [hz2] at hv2
     push_cast at hv2
     rw [prod_chi_r001, hde, neg_add_cancel] at hv2
     have hr2 : (r₀ : ℝ) + r₀ ≠ 0 := by positivity
@@ -583,12 +573,9 @@ private theorem main (D c : ℤ) (hD : 0 < D) (hc : 0 < c)
     have hC : α 0 + α 3 = 2 := by
       apply two_of_rat (d * e) hdeirr _ hde2 (α 0 + α 3) (α 1 + α 2) ((heven 0).add (heven 3))
         ((heven 1).add (heven 2)) (by omega) (F ![1, 0, 0, 1])
-      have := hFint ![1, 0, 0, 1]
-      rw [cast_vec] at this
-      push_cast at this
-      rw [prod_chi_r001] at this
-      rw [← this]
-      norm_cast
+      rw [Rat.cast_natCast, hFvec]
+      push_cast
+      rw [prod_chi_r001]
     omega
 
 end P2mKcQuarticNorm

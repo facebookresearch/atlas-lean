@@ -266,6 +266,21 @@ private theorem measurable_iSup_of_dense {α ι : Type*} [MeasurableSpace α]
   rw [funext heq]
   exact Measurable.iSup fun j => hG j.1
 
+/-- Let `P` be a probability measure on the measurable space `Z`, let every `F i` be measurable,
+and let `F i z ∈ Set.Icc a b` for all `i` and `z`. Then for any `n : ℕ`, sample `S : Fin n → Z`
+and index `i`, the gap term `𝔼_P[F i] - (1/n) ∑ₖ F i (S k)` has absolute value at most
+`2 * (|a| + |b|)`. -/
+private theorem abs_gap_term_le {Z ι : Type*} [MeasurableSpace Z] (P : Measure Z)
+    [IsProbabilityMeasure P] {F : ι → Z → ℝ} {a b : ℝ} (hF : ∀ i, Measurable (F i))
+    (hbound : ∀ i z, F i z ∈ Set.Icc a b) {n : ℕ} (S : Fin n → Z) (i : ι) :
+    |(∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k)| ≤ 2 * (|a| + |b|) := by
+  have hE : |(∫ z, F i z ∂P)| ≤ |a| + |b| :=
+    abs_le_of_mem_Icc (integral_mem_Icc P hF hbound i)
+  have hemp : |(n : ℝ)⁻¹ * ∑ k, F i (S k)| ≤ |a| + |b| :=
+    abs_empiricalMean_le hbound S i
+  refine (abs_sub _ _).trans ?_
+  linarith [hE, hemp]
+
 /-- Measurability of the one-sided uniform generalization gap for a pointwise-separable bounded
 class. It assumes a probability measure, measurability of every `F i`, the interval bound and
 pointwise separability. -/
@@ -282,12 +297,7 @@ theorem measurable_supOneSidedGap_of_pointwiseSeparable {Z ι : Type*} [Measurab
   · exact measurable_const.sub
       (Measurable.const_mul
         (Finset.measurable_sum _ fun k _ => (hF i).comp (measurable_pi_apply k)) _)
-  · have hE : |(∫ z, F i z ∂P)| ≤ |a| + |b| :=
-      abs_le_of_mem_Icc (integral_mem_Icc P hF hbound i)
-    have hemp : |(n : ℝ)⁻¹ * ∑ k, F i (S k)| ≤ |a| + |b| :=
-      abs_empiricalMean_le hbound S i
-    refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-    linarith [hE, hemp]
+  · exact (le_abs_self _).trans (abs_gap_term_le P hF hbound S i)
   · obtain ⟨seq, hmem, hconv⟩ := hdense i
     exact ⟨seq, hmem, (tendsto_integral_of_dense P hF hbound hconv).sub
       (Filter.Tendsto.const_mul _ (tendsto_finsetSum _ fun k _ => hconv (S k)))⟩
@@ -335,13 +345,7 @@ private theorem integrable_gap {Z ι : Type*} [MeasurableSpace Z] (P : Measure Z
   refine Filter.Eventually.of_forall fun S => ?_
   change ‖(⨆ i, ((∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k)))‖ ≤ 2 * (|a| + |b|)
   rw [Real.norm_eq_abs]
-  refine abs_iSup_le (by positivity) fun i => ?_
-  have hE : |(∫ z, F i z ∂P)| ≤ |a| + |b| :=
-    abs_le_of_mem_Icc (integral_mem_Icc P hF hbound i)
-  have hemp : |(n : ℝ)⁻¹ * ∑ k, F i (S k)| ≤ |a| + |b| :=
-    abs_empiricalMean_le hbound S i
-  refine (abs_sub _ _).trans ?_
-  linarith [hE, hemp]
+  exact abs_iSup_le (by positivity) fun i => abs_gap_term_le P hF hbound S i
 
 /-- The mean of an empirical mean is the expectation. -/
 private theorem integral_empiricalMean_eq {Z ι : Type*} [MeasurableSpace Z]
@@ -632,6 +636,17 @@ theorem integral_supOneSidedGap_le_two_mul_populationRademacher {Z ι : Type*}
           rw [← Finset.mul_sum, Finset.sum_add_distrib, hflip]
           ring
 
+/-- Let `P` be a probability measure on the measurable space `Z`, let every `F i` be measurable,
+and let `F i z ∈ Set.Icc a b` for all `i` and `z`. Then for any `n : ℕ`, sample `S : Fin n → Z`
+and index `i`, the gap term `𝔼_P[F i] - (1/n) ∑ₖ F i (S k)` is at most the one-sided uniform
+gap `supOneSidedGap P F S`. -/
+private theorem le_supOneSidedGap {Z ι : Type*} [MeasurableSpace Z] (P : Measure Z)
+    [IsProbabilityMeasure P] {F : ι → Z → ℝ} {a b : ℝ} (hF : ∀ i, Measurable (F i))
+    (hbound : ∀ i z, F i z ∈ Set.Icc a b) {n : ℕ} (S : Fin n → Z) (i : ι) :
+    (∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k) ≤ supOneSidedGap P F S :=
+  le_ciSup (bddAbove_range_of_le fun j =>
+    (le_abs_self _).trans (abs_gap_term_le P hF hbound S j)) i
+
 /-- **Expected ERM excess-risk bound** (Shalev-Shwartz and Ben-David, Theorem 26.3): for an ERM
 rule `A` whose population risk is a.e. strongly measurable on the sample space, the expected excess
 risk over any fixed comparator `i₀` is at most twice the population Rademacher complexity. It
@@ -671,21 +686,9 @@ theorem integral_erm_excessRisk_le_two_mul_populationRademacher {Z ι : Type*}
       supOneSidedGap P F S +
         (((n : ℝ)⁻¹ * ∑ k, F i₀ (S k)) - ∫ z, F i₀ z ∂P) := by
     intro S
-    have hub : BddAbove (Set.range fun i =>
-        ((∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k))) :=
-      bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun i => by
-        have hE : |(∫ z, F i z ∂P)| ≤ |a| + |b| :=
-          abs_le_of_mem_Icc (integral_mem_Icc P hF hbound i)
-        have hemp : |(n : ℝ)⁻¹ * ∑ k, F i (S k)| ≤ |a| + |b| :=
-          abs_empiricalMean_le hbound S i
-        refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-        linarith [hE, hemp]
     have hAS : (∫ z, F (A S) z ∂P) - (n : ℝ)⁻¹ * ∑ k, F (A S) (S k) ≤
-        supOneSidedGap P F S := by
-      have hDeq : supOneSidedGap P F S =
-          (⨆ i, ((∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k))) := rfl
-      rw [hDeq]
-      exact le_ciSup hub (A S)
+        supOneSidedGap P F S :=
+      le_supOneSidedGap P hF hbound S (A S)
     have hERM : (n : ℝ)⁻¹ * ∑ k, F (A S) (S k) ≤
         (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) := hA_erm S i₀
     linarith [hAS, hERM]
@@ -763,13 +766,7 @@ private theorem abs_gap_update_le {Z ι : Type*} [MeasurableSpace Z] (P : Measur
       _ = (b - a) / n := by rw [div_eq_mul_inv, mul_comm]
   have hubB : ∀ (T : Fin n → Z), BddAbove (Set.range fun i =>
       ((∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ j, F i (T j))) := fun T =>
-    bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun i => by
-      have hE : |(∫ z, F i z ∂P)| ≤ |a| + |b| :=
-        abs_le_of_mem_Icc (integral_mem_Icc P hF hbound i)
-      have hemp : |(n : ℝ)⁻¹ * ∑ j, F i (T j)| ≤ |a| + |b| :=
-        abs_empiricalMean_le hbound T i
-      refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-      linarith [hE, hemp]
+    bddAbove_range_of_le fun i => (le_abs_self _).trans (abs_gap_term_le P hF hbound T i)
   have hgap_eq : ∀ T : Fin n → Z, supOneSidedGap P F T =
       (⨆ i, ((∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ j, F i (T j))) := fun T => rfl
   rw [hgap_eq, hgap_eq]
@@ -1189,21 +1186,9 @@ theorem rademacher_generalization_population_highProb {Z ι : Type*} [Measurable
       have hconc := one_sub_le_of_upper_tail P hGapMeas htail
       refine hconc.trans (measureReal_mono fun S hS i => ?_)
       simp only [Set.mem_ofPred_eq] at hS ⊢
-      have hub : BddAbove (Set.range fun j =>
-          ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) :=
-        bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun j => by
-          have hE : |(∫ z, F j z ∂P)| ≤ |a| + |b| :=
-            abs_le_of_mem_Icc (integral_mem_Icc P hF hbound j)
-          have hemp : |(n : ℝ)⁻¹ * ∑ k, F j (S k)| ≤ |a| + |b| :=
-            abs_empiricalMean_le hbound S j
-          refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-          linarith [hE, hemp]
       have hle : (∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k) ≤
-          supOneSidedGap P F S := by
-        have hDeq : supOneSidedGap P F S =
-            (⨆ j, ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) := rfl
-        rw [hDeq]
-        exact le_ciSup hub i
+          supOneSidedGap P F S :=
+        le_supOneSidedGap P hF hbound S i
       have hsym : (∫ S, supOneSidedGap P F S ∂μ) ≤
           2 * populationRademacher P F n :=
         integral_supOneSidedGap_le_two_mul_populationRademacher P hF hbound hsep hn
@@ -1310,21 +1295,9 @@ theorem rademacher_generalization_empirical_highProb {Z ι : Type*} [MeasurableS
       refine hI.trans (measureReal_mono fun S hS i => ?_)
       obtain ⟨hS1, hS2⟩ := hS
       simp only [Set.mem_ofPred_eq] at hS1 hS2 ⊢
-      have hub : BddAbove (Set.range fun j =>
-          ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) :=
-        bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun j => by
-          have hE : |(∫ z, F j z ∂P)| ≤ |a| + |b| :=
-            abs_le_of_mem_Icc (integral_mem_Icc P hF hbound j)
-          have hemp : |(n : ℝ)⁻¹ * ∑ k, F j (S k)| ≤ |a| + |b| :=
-            abs_empiricalMean_le hbound S j
-          refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-          linarith [hE, hemp]
       have hle : (∫ z, F i z ∂P) - (n : ℝ)⁻¹ * ∑ k, F i (S k) ≤
-          supOneSidedGap P F S := by
-        have hDeq : supOneSidedGap P F S =
-            (⨆ j, ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) := rfl
-        rw [hDeq]
-        exact le_ciSup hub i
+          supOneSidedGap P F S :=
+        le_supOneSidedGap P hF hbound S i
       linarith [hS1, hS2, hle, hsym]
 
 /-- **Data-dependent ERM excess-risk bound** (sharp form of Shalev-Shwartz and Ben-David,
@@ -1469,21 +1442,9 @@ theorem rademacher_erm_excessRisk_empirical_highProb {Z ι : Type*} [MeasurableS
       obtain ⟨ĥ, hERM, hlt⟩ := hS
       obtain ⟨⟨hS1, hS2⟩, hS3⟩ := hG
       simp only [Set.mem_ofPred_eq] at hS1 hS2 hS3
-      have hub : BddAbove (Set.range fun j =>
-          ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) :=
-        bddAbove_range_of_le (B := 2 * (|a| + |b|)) fun j => by
-          have hE : |(∫ z, F j z ∂P)| ≤ |a| + |b| :=
-            abs_le_of_mem_Icc (integral_mem_Icc P hF hbound j)
-          have hemp : |(n : ℝ)⁻¹ * ∑ k, F j (S k)| ≤ |a| + |b| :=
-            abs_empiricalMean_le hbound S j
-          refine (le_abs_self _).trans ((abs_sub _ _).trans ?_)
-          linarith [hE, hemp]
       have hle : (∫ z, F ĥ z ∂P) - (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤
-          supOneSidedGap P F S := by
-        have hDeq : supOneSidedGap P F S =
-            (⨆ j, ((∫ z, F j z ∂P) - (n : ℝ)⁻¹ * ∑ k, F j (S k))) := rfl
-        rw [hDeq]
-        exact le_ciSup hub ĥ
+          supOneSidedGap P F S :=
+        le_supOneSidedGap P hF hbound S ĥ
       have hERM0 : (n : ℝ)⁻¹ * ∑ k, F ĥ (S k) ≤ (n : ℝ)⁻¹ * ∑ k, F i₀ (S k) :=
         hERM i₀
       linarith [hS1, hS2, hS3, hle, hERM0, hsym, hlt]

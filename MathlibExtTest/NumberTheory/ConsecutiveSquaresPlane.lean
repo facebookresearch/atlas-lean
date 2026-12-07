@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.NormNum.IsSquare
 import MathlibExt.NumberTheory.ConsecutiveSquaresPlane
 
 open MetaMathlibExt
@@ -45,3 +46,33 @@ example :
       (50 - 63) * t.1 + (63 - 11) * t.2.1 + (11 - 50) * t.2.2 = 0 ∧
       t.2.2 - t.1 ≡ 63 - 11 [ZMOD 2] :=
   ⟨(24, -15, -28), by norm_num [SoCSEq, Int.ModEq]⟩
+
+section
+
+attribute [local irreducible] IsSoCSSolution SoCSEq
+
+private theorem parameter_two_four_five :
+    (3 * (4 - 5) ^ 2 * (12 * (4 - 2) ^ 2 * (5 - 4) ^ 2 - (2 - 2 * 4 + 5) ^ 4) : ℤ) = 141 := by
+  norm_num
+
+-- The first solution gives 141, between 11² and 12².
+example : 0 < (141 : ℤ) ∧ ¬ IsSquare (141 : ℤ) := by
+  norm_num
+
+-- Here the second gap is two, so the Pell parameter is four times the discriminant.
+example :
+    (3 * (12 - 14) ^ 2 * (12 * (12 - 9) ^ 2 * (14 - 12) ^ 2 - (9 - 2 * 12 + 14) ^ 4) : ℤ) =
+      5172 ∧ ¬ IsSquare (5172 : ℤ) := by
+  norm_num
+
+-- The equal-gap triple (1, 2, 3) does not satisfy the sum-of-consecutive-squares equation.
+-- Its parameter is 36, so the nonsquare conclusion cannot hold for every increasing triple.
+example : IsSquare
+    (3 * (2 - 3) ^ 2 * (12 * (2 - 1) ^ 2 * (3 - 2) ^ 2 - (1 - 2 * 2 + 3) ^ 4) : ℤ) := by
+  norm_num
+
+example : 0 < (141 : ℤ) ∧ ¬ IsSquare (141 : ℤ) := by
+  simpa only [parameter_two_four_five] using
+    soCS_pell_param_pos_nonsquare (a := 2) (b := 4) (c := 5) (h := isSoCSSolution_two_four_five)
+
+end

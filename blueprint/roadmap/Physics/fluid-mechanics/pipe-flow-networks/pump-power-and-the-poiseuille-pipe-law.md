@@ -22,10 +22,6 @@ The law is stipulated, not derived from the Navier–Stokes equations. Tubes in 
 at each junction, so changes of speed where the radius changes, entrance losses and turbulent friction factors are outside
 this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*, OpenStax, 2016: Section 14.7, Poiseuille's law, Equations 14.18 and 14.19, <https://openstax.org/books/university-physics-volume-1/pages/14-7-viscosity-and-turbulence>.

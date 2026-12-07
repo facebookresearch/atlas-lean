@@ -8,7 +8,7 @@ The [field reading routes](#field-reading-routes) connect mathematical questions
 Over half of it is the [diffusion theory](population-genetics/diffusion-theory/README.md) of the Wright–Fisher
 diffusion, from Kimura's fixation probability $(1 - e^{-2\sigma x})/(1 - e^{-2\sigma})$ for an allele at frequency
 $x$ with scaled selection coefficient $\sigma = 2Ns \ne 0$ (and $x$ when $\sigma = 0$) to Wright's beta stationary law under two-way mutation, and the
-[Ewens sampling formula](population-genetics/ewens-sampling-formula-and-the-chinese-restauran/README.md) gives the law
+[Ewens sampling formula](population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/README.md) gives the law
 of the allelic partition of a sample under the neutral infinite-alleles model.
 [Coalescent theory](coalescent-theory/README.md) traces genealogies backward in time: under
 [Kingman's coalescent](coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/README.md) Watterson's
@@ -23,7 +23,7 @@ affine-gap, linear-space and wavefront alignment and profile hidden Markov model
 [Jukes–Cantor model](phylogenetics/substitution-models/jukes-cantor-model/README.md), neighbor joining and
 [Felsenstein's pruning algorithm](phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/README.md).
 [Statistical genetics](statistical-genetics/README.md) treats genome-wide association studies, with
-[LD score regression](statistical-genetics/ld-score-regression/README.md) and Mendelian randomization;
+[LD score regression](statistical-genetics/ld-score-regression-and-summary-statistics/ld-score-regression/README.md) and Mendelian randomization;
 [population structure](population-structure/README.md) uses Patterson's f-statistics and admixture graphs;
 [quantitative genetics](quantitative-genetics/README.md) has Fisher's decomposition of genetic variance; and in
 [systems biology](systems-biology/README.md) the
@@ -76,7 +76,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Population genetics](population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md): Genealogies conditioned on a pedigree.
 - [Population structure](population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md): What a leading eigenvalue detects in population structure.
 - [Quantitative genetics](quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md): Pedigree expectations, realized sharing and marker covariance.
-- [Statistical genetics](statistical-genetics/combining-p-values/statistical-genetics-reading-guide.md): Combining dependent p-values is not false-discovery control.
+- [Statistical genetics](statistical-genetics/multiple-testing/combining-p-values/statistical-genetics-reading-guide.md): Combining dependent p-values is not false-discovery control.
 - [Inference in systems biology](systems-biology/systems-biology-reading-guide.md): Observability, structural identifiability and profile likelihood in systems-biology models.
 
 ### Biochemistry
