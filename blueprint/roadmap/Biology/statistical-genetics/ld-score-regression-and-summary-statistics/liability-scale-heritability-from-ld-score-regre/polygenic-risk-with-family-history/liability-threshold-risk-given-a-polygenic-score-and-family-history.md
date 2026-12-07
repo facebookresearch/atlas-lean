@@ -18,7 +18,11 @@ $$r = 1 - \Phi\Big(\frac{T_{\mathrm{offspring}} - \mu_{\epsilon_o \mid \cdot}}{\
 
 with threshold $T_{\mathrm{offspring}} = \Phi^{-1}(1 - K_{\mathrm{offspring}})$ or a covariate-dependent threshold. Missing relatives are handled by dropping their rows and columns.
 
-## Depends on
+## Expansion
+
+The covariance entries follow from additive inheritance: a parent shares half of the target's additive genetic value, so $\mathrm{Cov}(\epsilon_o, \epsilon_p) = \tilde h_p^2/2$ and $\mathrm{Cov}(\mathrm{PRS}_o, \epsilon_p) = V/2$, while unrelated parents have independent liabilities. Conditioning on an affected relative is a truncation, after which the target's liability is no longer exactly Gaussian; the normal approximation in the risk formula is usually accurate, and using the posterior risk rather than the posterior mean liability weights mean and variance correctly. The calibration of $V$ is the observed-to-liability conversion for a score jointly Gaussian with liability. The threshold matches the convention $K = 1 - \Phi(T)$ above: with no information ($\mu = 0$, $\sigma = 1$) the predicted risk is $K_{\mathrm{offspring}}$; the source writes $\Phi^{-1}(K_{\mathrm{offspring}})$, which under this convention would give $1 - K_{\mathrm{offspring}}$. In UK Biobank, adding parental and sibling history to a European-trained score raised liability-scale $R^2$ far more in South Asian and African target samples than in Europeans, because family history transfers across ancestries while the score does not; a logistic model with the same inputs performed better when covariates were included.
+
+Statement prerequisites:
 
 - [Liability-scale R² of a jointly Gaussian score from its observed R²](../corr-sq-liability-eq.md): the score calibration $V = \mathrm{corr}(\mathrm{PRS}, Z)^2 K(1-K)/\varphi(T)^2$
 - [Prevalence of the threshold model](../prevalence.md): $K = 1 - \Phi(T)$
@@ -26,10 +30,6 @@ with threshold $T_{\mathrm{offspring}} = \Phi^{-1}(1 - K_{\mathrm{offspring}})$ 
 - [Gaussian conditioning (Schur complement)](../../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditioning the joint law on $\mathrm{PRS}_o$
 - [Response to truncation selection on a Gaussian score](../../../../../Probability/not-yet-classified/part-06/gaussian-selection/conditional-mean-shift-standardized-uppe.md): the Pearson–Aitken update for an affected relative
 - [Standard normal CDF](../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md): $\Phi$ in the predicted risk
-
-## Expansion
-
-The covariance entries follow from additive inheritance: a parent shares half of the target's additive genetic value, so $\mathrm{Cov}(\epsilon_o, \epsilon_p) = \tilde h_p^2/2$ and $\mathrm{Cov}(\mathrm{PRS}_o, \epsilon_p) = V/2$, while unrelated parents have independent liabilities. Conditioning on an affected relative is a truncation, after which the target's liability is no longer exactly Gaussian; the normal approximation in the risk formula is usually accurate, and using the posterior risk rather than the posterior mean liability weights mean and variance correctly. The calibration of $V$ is the observed-to-liability conversion for a score jointly Gaussian with liability. The threshold matches the convention $K = 1 - \Phi(T)$ above: with no information ($\mu = 0$, $\sigma = 1$) the predicted risk is $K_{\mathrm{offspring}}$; the source writes $\Phi^{-1}(K_{\mathrm{offspring}})$, which under this convention would give $1 - K_{\mathrm{offspring}}$. In UK Biobank, adding parental and sibling history to a European-trained score raised liability-scale $R^2$ far more in South Asian and African target samples than in Europeans, because family history transfers across ancestries while the score does not; a logistic model with the same inputs performed better when covariates were included.
 
 ## Sources
 
