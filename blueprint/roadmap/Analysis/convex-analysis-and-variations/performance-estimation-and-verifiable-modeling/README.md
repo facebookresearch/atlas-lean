@@ -1,9 +1,10 @@
 # Performance estimation and verifiable modeling
 
-Graduate-to-frontier roadmap for Performance Estimation Problems (PEP) and computer-assisted worst-case optimization proofs, covering exact interpolation conditions, Gram-matrix SDP lifting, dual sum-of-squares certificates, and the worked one-step gradient descent capstone.
+Graduate-to-frontier roadmap for Performance Estimation Problems (PEP) and computer-assisted worst-case optimization proofs, covering exact interpolation conditions, the PEP semidefinite framework, and tight rates for first-order and operator-splitting algorithms.
 
 - [Function and operator interpolation](function-and-operator-interpolation/README.md)
 - [Performance estimation semidefinite framework](performance-estimation-semidefinite-framework/README.md)
+- [PEP rates for first-order and splitting methods](pep-rates-for-first-order-and-splitting-methods/README.md)
 
 ## Related topics
 
