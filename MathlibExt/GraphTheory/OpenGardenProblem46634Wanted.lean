@@ -810,18 +810,16 @@ end
 end Jung
 
 /--
-Resolved false: Resolved false: Open Problem Garden now records counterexamples by H. Jung (an
-explicit 31-vertex plane triangulation T with largest induced forest a(T) = 15,
-arXiv:2608.17350) and, independently and without AI, M. Makarov (39 vertices, a(G) = 19,
-arXiv:2608.13964), plus a smaller one by W. Cames van Batenburg (House of Graphs 57246). Each is
-a planar graph with no induced forest on n/2 vertices. Source: H. Jung, A 15/31 counterexample
+The Albertson–Berman conjecture is false: `Jung.jungGraph`, the 31-vertex plane triangulation of H.
+Jung (arXiv:2608.17350), is planar (`Jung.jungGraph_planar`, a kernel-checked straight-line drawing)
+and no induced forest of it has more than `15` vertices (`Jung.bound`, kernel-checked tables), while
+`2 * 15 < 31`. Jung's statement that the maximum is exactly `15` needs an induced forest on `15`
+vertices as well; only the upper bound is proved here. Source: H. Jung, A 15/31 counterexample
 family to the Albertson-Berman conjecture, arXiv:2608.17350 (2026),
-https://arxiv.org/abs/2608.17350; Open Problem Garden, Large induced forest in a planar graph
-(node 46634), counterexample note (Jung; Makarov; Cames van Batenburg),
-https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph; M. Makarov, A
-counterexample to the Albertson-Berman conjecture about induced forests in planar graphs,
-arXiv:2608.13964 (2026), https://arxiv.org/abs/2608.13964. Moved from
-`OpenConjectures/GraphTheory/OpenGardenProblem46634`.
+https://arxiv.org/abs/2608.17350; Open Problem Garden, Large induced forest in a planar graph (node
+46634), https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph, which also
+records counterexamples of M. Makarov (39 vertices, `a(G) = 19`, arXiv:2608.13964) and of W. Cames
+van Batenburg (House of Graphs 57246).
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h
