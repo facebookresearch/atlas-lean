@@ -188529,6 +188529,7 @@
 "WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted.InBasin": "db1b9006ffd60787",
 "WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted.eigen_infinite_basins": "8c06a20cf0621d02",
 "WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted.moran_infinite_basins": "0b9396b7a4006c8a",
+"WantedExt.Biology.EadieHofsteeWanted.mmRate_eadieHofstee": "8a9cb6af3cabb1c7",
 "WantedExt.Biology.Ecology.AdditionalFoodPredatorPestCompetitionWanted.eq_of_periodic": "897a2974c55066cc",
 "WantedExt.Biology.Ecology.AdditionalFoodPredatorPestCompetitionWanted.tendsto_interiorEquilibrium": "749d88d4266857df",
 "WantedExt.Biology.Ecology.AdditionalFoodPredatorPestCompetitionWanted.tendsto_pestFree": "d1ac189a53d6361a",
