@@ -18,7 +18,9 @@ a finite mixture with a point mass at zero and prespecified variance multipliers
 
 The likelihood is exact under the individual-level model: $D^{-1}X^\top X = D^{-1/2}BD^{1/2}$ and $\operatorname{Var}(D^{-1}X^\top\varepsilon) = \sigma_\varepsilon^2 D^{-1}X^\top X D^{-1} = \sigma_\varepsilon^2 D^{-1/2}BD^{-1/2}$. The reconstruction of $\hat D$ uses that, for a centred marker, the residual variance of the simple regression is about $x_j^\top x_j\,\hat\sigma^2(b_j)$ and the phenotypic variance about $x_j^\top x_j(\hat\sigma^2(b_j) + b_j^2/n_j)$, which is one after standardizing the phenotype. The mixture prior lets most markers have zero effect while a few carry large effects, a sparser and heavier-tailed architecture than the single normal prior of summary-statistic BLUP.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Marginal least-squares estimate of a marker effect](marginal-estimate.md)
 - [In-sample LD matrix](ld-matrix.md)
