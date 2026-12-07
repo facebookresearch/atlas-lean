@@ -127123,6 +127123,7 @@
 "MetaMathlibExt.IsSumOfTwoPrimePowers": "02fab6c8377d8d38",
 "MetaMathlibExt.IsSumOfTwoPrimePowers.exists_nat_eq_add_pow": "8c63f4d75f375540",
 "MetaMathlibExt.IsSuperPseudoprime": "4c7138ea7021b7ae",
+"MetaMathlibExt.IsSupercompact": "872d392766d3d699",
 "MetaMathlibExt.IsSuperharmonicOn": "0ba8060ac0fad934",
 "MetaMathlibExt.IsSurjectiveRestrictedGrowthString": "24ea4a3ecbb32651",
 "MetaMathlibExt.IsSuslinTree": "87672d97fa26893a",
