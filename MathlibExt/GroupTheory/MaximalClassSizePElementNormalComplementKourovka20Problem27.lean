@@ -22,6 +22,9 @@ The semidirect product of a cyclic group of order eight by the symmetric group o
 acting by the sign, refutes the implication in Kourovka Notebook Problem 20.27. A transposition
 lifts to an involution of class size 24, every class size divides 24, and a normal 2-complement
 would have order three.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-20.27`), CC BY 4.0.
 -/
 
 @[expose] public section
