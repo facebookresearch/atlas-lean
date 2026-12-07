@@ -15,7 +15,7 @@ A sound expansion has separate pages for:
 3. **Dudley's chaining bound.** If every $f \in F$ takes values in $[-1, 1]$ on the sample and $F$ contains the zero
    function, the Rademacher complexity is at most
    $\inf_{0 < \alpha \le 1/2} \bigl(4\alpha + \frac{12}{\sqrt m} \int_\alpha^{1/2} \sqrt{\ln N(F, \varepsilon)}\, d\varepsilon\bigr)$.
-   The page restricts $\alpha$ to $0 < \alpha \le 1/2$, the range Telgarsky's proof covers.
+   The page assumes $0<\alpha\le1/2$.
 
 ## Depends on
 

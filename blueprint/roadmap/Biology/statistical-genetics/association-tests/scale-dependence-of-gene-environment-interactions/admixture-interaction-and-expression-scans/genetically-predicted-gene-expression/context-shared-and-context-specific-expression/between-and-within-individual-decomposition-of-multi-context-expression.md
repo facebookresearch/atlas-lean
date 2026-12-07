@@ -11,27 +11,18 @@ Then:
 
 $$\sum_{i,c}E_{ic}^2=C\sum_i\bigl(E^{\mathrm{Shared}}_i\bigr)^2+\sum_{i,c}\bigl(E^{\mathrm{Specific}}_{ic}\bigr)^2 .$$
 
-3. **Genetic content.** Under the generative model $E_{ic}=g_i^\top\beta+g_i^\top\gamma_c+\varepsilon_{ic}$, with cis-genotypes $g_i$, context-shared effects $\beta$, context-specific effects $\gamma_c$ and noise $\varepsilon_{i\cdot}$ independent of $g_i$,
-
-$$E^{\mathrm{Shared}}_i=g_i^\top(\beta+\bar\gamma)+\bar\varepsilon_{i\cdot},\qquad E^{\mathrm{Specific}}_{ic}=g_i^\top(\gamma_c-\bar\gamma)+(\varepsilon_{ic}-\bar\varepsilon_{i\cdot}),$$
-
-with $\bar\gamma=\frac1C\sum_c\gamma_c$. Only the deviation $\gamma_c-\bar\gamma$ is identified as context specific.
-4. **Removal of correlated noise.** If the intra-individual noise is exchangeable, $\operatorname{Var}\varepsilon_{ic}=\sigma^2$ and $\operatorname{Corr}(\varepsilon_{ic},\varepsilon_{ic'})=\rho$ for $c\ne c'$, then
-
-$$\operatorname{Var}\bigl(\varepsilon_{ic}-\bar\varepsilon_{i\cdot}\bigr)=\sigma^2(1-\rho)\Bigl(1-\frac1C\Bigr),$$
-
-so the noise in the specific component does not increase as the cross-context noise correlation $\rho$ rises.
-
 ## Depends on
 
 - [Group mean of observations](../../../../../../../Probability/linear-models-multivariate/cochran-s-theorem/group-mean.md): the individual mean $\bar E_{i\cdot}$, with individuals as groups
 
-## Expansion
+## Remarks
 
-The source notes that its decomposition has "the property that as the correlation of intra-individual noise across contexts increases, the power to detect context-specificity also increases" (Methods, "A formal description of CONTENT").
+**The source's claims beyond the statement above.** The source notes that its decomposition has "the property that as the correlation of intra-individual noise across contexts increases, the power to detect context-specificity also increases" (Methods, "A formal description of CONTENT").
 
 The source compares this decomposition with orthogonal tissue decomposition (OTD), for which "a mixed effects model is fit as follows: an individual’s expression across all tissues is set as the outcome, the shared expression is modeled as a random individual-level intercept and is estimated using the posterior mean, and the specific expression is treated as the residuals from the fit model (after adjusting for covariates). Under infinite sample sizes, the components of OTD are equivalent to CONTENT(Shared) and CONTENT(Specific)." (Methods, "Comparison to other methods").
 
+The source's generative model: "we assume that the expression of an individual in a given gene and context is a combination of a context-shared genetic component that is shared across different contexts and a context-specific genetic component that is specific to a context, that is $E_c=E^{\mathrm{Shared}}_G+E^{\mathrm{Specific}}_{G,c}+\varepsilon_c$ (1), $E^{\mathrm{Shared}}_G=g\beta$ (2), $E^{\mathrm{Specific}}_{G,c}=g\gamma_c$ (3) where $E_c$ denotes the expression of the individual at the gene in context $c$, … $\beta$ and $\gamma_c$ represent the context-shared and context-specific cis-genetic effects respectively, $g$ the individual’s cis-genotypes and $\varepsilon_c\sim N(0,\sigma_c^2)$ represents the environmental effects (and non-cis-genetic effects) on the individual’s gene expression." (Methods, "An overview of the CONTENT model"). Of the decomposition: "Variables that differ between but not within individuals, e.g. sex and genotype, will have an effect on $(E_{ij\cdot}-E_{\cdot j\cdot})$ but not on $(E_{ijc}-E_{ij\cdot})$. On the other hand, variables that change within individuals but are the same between individuals, e.g. the genetic effect on a specific context, will have an effect on $(E_{ijc}-E_{ij\cdot})$ but not on $(E_{ij\cdot}-E_{\cdot j\cdot})$." (Methods, "Decomposing multilevel data").
+
 ## Sources
 
-- M. Thompson, M. G. Gordon, A. Lu, A. Tandon, E. Halperin, A. Gusev, C. J. Ye, B. Balliu and N. Zaitlen, "Multi-context genetic modeling of transcriptional regulation resolves novel disease loci", Nature Communications 13 (2022), 5704, Methods ("Decomposing multilevel data", Equations (1) to (5); "A formal description of CONTENT"; "Comparison to other methods"), <https://doi.org/10.1038/s41467-022-33212-0> (PMC9519579).
+- M. Thompson, M. G. Gordon, A. Lu, A. Tandon, E. Halperin, A. Gusev, C. J. Ye, B. Balliu and N. Zaitlen, "Multi-context genetic modeling of transcriptional regulation resolves novel disease loci", Nature Communications 13 (2022), 5704, Methods ("An overview of the CONTENT model", Equations (1) to (3); "Decomposing multilevel data", Equations (4) and (5); "A formal description of CONTENT"; "Comparison to other methods"), <https://doi.org/10.1038/s41467-022-33212-0> (PMC9519579).
