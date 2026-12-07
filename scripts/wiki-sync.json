@@ -49031,6 +49031,8 @@
 "Cslib.SubwordHistoryWanted.powSH": "725f13589b812b52",
 "Cslib.SubwordHistoryWanted.scalarMul": "ff6d7bc41cf62b3a",
 "Cslib.SubwordHistoryWanted.scatteredCount": "ba593c392780874d",
+"Cslib.SupInterpretationWanted.SupInterpretationIndices": "af7d99efa55faeaa",
+"Cslib.SupInterpretationWanted.sup_interpretation_pi_one_complete": "d2cc6d63997e373b",
 "Cslib.SupervisoryControl.ObservationConsistency.EncodedInstance": "391ff6879fc86a50",
 "Cslib.SupervisoryControl.ObservationConsistency.EncodedInstance.IsValid": "baf7118a458e2916",
 "Cslib.SupervisoryControl.ObservationConsistency.EncodedInstance.equivProd": "e885c76336d67874",
