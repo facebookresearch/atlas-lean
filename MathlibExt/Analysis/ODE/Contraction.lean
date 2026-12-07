@@ -18,9 +18,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Convex.Cone.Extension
 import Mathlib.Analysis.Convex.Segment
+import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Topology.Sequences
+import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -38,9 +41,9 @@ contracting.
 
 * `matrixMeasure A`: the matrix measure of `A`, defined as the infimum over `h > 0` of
   `(‖1 + h A‖ - 1) / h`.
-* `IsContractingWith f c K`: any two solutions of `ẋ = f(x, t)` on `[0, ∞)` satisfy
-  `‖x(t) - y(t)‖ ≤ K e^{-c t} ‖x(0) - y(0)‖`; `IsContracting f`: this holds for some `c > 0`
-  and some `K`.
+* `IsContractingSystemWith f c K`: any two solutions of `ẋ = f(x, t)` on `[0, ∞)` satisfy
+  `‖x(t) - y(t)‖ ≤ K e^{-c t} ‖x(0) - y(0)‖`; `IsContractingSystem f`: this holds for some
+  `c > 0` and some `K`.
 
 ## Main results
 
@@ -49,7 +52,7 @@ contracting.
 * `norm_sub_le_of_matrixMeasure_le`: on a convex set `s`, if `μ(Θ J(x, t) Θ⁻¹) ≤ -c` for all
   `x ∈ s` and `t ≥ t₀`, then any two solutions on `[t₀, ∞)` staying in `s` satisfy
   `‖Θ (x(t) - y(t))‖ ≤ e^{-c (t - t₀)} ‖Θ (x(t₀) - y(t₀))‖`.
-* `isContracting_of_matrixMeasure_le`: if `μ(Θ J(x, t) Θ⁻¹) ≤ -c < 0` for all `x` and `t ≥ 0`,
+* `isContractingSystem_of_matrixMeasure_le`: if `μ(Θ J(x, t) Θ⁻¹) ≤ -c < 0` for all `x` and `t ≥ 0`,
   the system is contracting.
 
 ## Implementation notes
@@ -60,17 +63,18 @@ contracting.
   the matrix measure (`tendsto_matrixMeasure`). On the zero space every quotient is `-1 / h`, the
   infimum of the reals is the junk value `0`, and every solution is constant anyway.
 * A solution on `[t₀, ∞)` is a curve with derivative `f(x(t), t)` within `[t₀, ∞)` at every
-  `t ≥ t₀` (`IsForwardSolution`). The field needs no regularity in `t`: at each time, only the
+  `t ≥ t₀` (`IsSolutionFrom`). The field needs no regularity in `t`: at each time, only the
   field at that time is used.
-* Proof of `norm_sub_le_of_matrixMeasure_le`. For a time `t`, the map
-  `u ↦ u + h Θ f(Θ⁻¹ u, t)` has derivative `1 + h Θ J Θ⁻¹`. On the segment from `Θ y(t)` to
-  `Θ x(t)`, by compactness and the monotonicity of the quotients, its norm is at most
-  `1 - h (c - ε)` for all small `h`, so the mean value inequality shrinks the `Θ`-distance of the
-  two points by that factor. Comparing with the first-order expansion of the solutions bounds the
-  right Dini derivative of `‖Θ (x - y)‖` by `-c ‖Θ (x - y)‖`, and Mathlib's Grönwall inequality
-  (`le_gronwallBound_of_liminf_deriv_right_le`) gives the exponential bound.
-* The Jacobian is assumed continuous in `x`, as for the source's smooth fields; the uniform bound
-  on the segment uses it.
+* Proof of `norm_sub_le_of_matrixMeasure_le`. Fix a time `t` and write `w = Θ (x(t) - y(t))` and
+  `w' = Θ (f(x(t), t) - f(y(t), t))`. The right derivative of `‖Θ (x - y)‖` at `t` is the one-sided
+  derivative `N_w(w') = lim_{h ↓ 0} (‖w + h w'‖ - ‖w‖) / h` of the norm at `w`, a sublinear function
+  of the direction with `N_w(A w) ≤ μ(A) ‖w‖` for every operator `A`. By Hahn–Banach
+  (`exists_extension_of_le_sublinear`) some linear functional `ℓ ≤ N_w` has `ℓ(w') = N_w(w')`, and
+  the scalar mean value theorem for `r ↦ ℓ(Θ f(y(t) + r (x(t) - y(t)), t))` gives a point `z` of
+  the segment with `N_w(w') = ℓ(Θ J(z, t) Θ⁻¹ w) ≤ μ(Θ J(z, t) Θ⁻¹) ‖w‖ ≤ -c ‖w‖`. So the right
+  Dini derivative of `‖Θ (x - y)‖` is at most `-c ‖Θ (x - y)‖`, and Mathlib's Grönwall inequality
+  (`le_gronwallBound_of_liminf_deriv_right_le`) gives the exponential bound. The field only needs
+  to be differentiable in `x` on the convex set; no continuity of the Jacobian is used.
 
 ## References
 
@@ -95,7 +99,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **Matrix measure.** The matrix measure (logarithmic norm) of a continuous linear operator `A`
 on a real normed space `E`, for the operator norm induced by the norm of `E`: the infimum over
-`h > 0` of `(‖1 + h A‖ - 1) / h`.
+`h > 0` of `(‖1 + h A‖ - 1) / h`. On the zero space, where these quotients are unbounded below,
+it is read as `0`.
 
 Source: introduced here, for the matrix measure of G. Russo, M. di Bernardo and E. D. Sontag,
 "Global entrainment of transcriptional systems to periodic inputs", PLoS Comput. Biol. 6(4)
@@ -152,13 +157,16 @@ private theorem bddBelow_quotient [Nontrivial E] (A : E →L[ℝ] E) :
     rintro _ ⟨h, rfl⟩
     exact neg_norm_le_quotient A h.2⟩
 
+-- Every quotient bounds the matrix measure above.
 theorem matrixMeasure_le_quotient [Nontrivial E] (A : E →L[ℝ] E) {h : ℝ} (hh : 0 < h) :
     matrixMeasure A ≤ (‖1 + h • A‖ - 1) / h :=
   ciInf_le (bddBelow_quotient A) (⟨h, hh⟩ : Ioi (0 : ℝ))
 
+-- The matrix measure of `A` is at least `-‖A‖`.
 theorem neg_norm_le_matrixMeasure [Nontrivial E] (A : E →L[ℝ] E) : -‖A‖ ≤ matrixMeasure A :=
   le_ciInf fun h => neg_norm_le_quotient A h.2
 
+-- A bound above the matrix measure is above some quotient.
 theorem exists_quotient_lt_of_matrixMeasure_lt {A : E →L[ℝ] E} {r : ℝ}
     (hr : matrixMeasure A < r) : ∃ h > 0, (‖1 + h • A‖ - 1) / h < r := by
   obtain ⟨⟨h, hh⟩, hlt⟩ := exists_lt_of_ciInf_lt hr
@@ -186,6 +194,7 @@ private theorem norm_one_add_smul_smul_one [Nontrivial E] (a h : ℝ) :
     rw [smul_smul, add_smul, one_smul]
   rw [this, norm_smul, norm_one, mul_one, Real.norm_eq_abs]
 
+-- The matrix measure of `a • 1` is `a`.
 theorem matrixMeasure_smul_one [Nontrivial E] (a : ℝ) :
     matrixMeasure (a • (1 : E →L[ℝ] E)) = a := by
   refine le_antisymm ?_ (le_ciInf fun h => ?_)
@@ -212,7 +221,7 @@ theorem matrixMeasure_smul_one [Nontrivial E] (a : ℝ) :
 
 -- A solution of `ẋ = f(x, t)` on `[t₀, ∞)`: a curve with derivative `f(x(t), t)` within `[t₀, ∞)`
 -- at every `t ≥ t₀`, so a two-sided derivative after `t₀` and a right derivative at `t₀`.
-def IsForwardSolution (f : E → ℝ → E) (t₀ : ℝ) (x : ℝ → E) : Prop :=
+def IsSolutionFrom (f : E → ℝ → E) (t₀ : ℝ) (x : ℝ → E) : Prop :=
   ∀ t, t₀ ≤ t → HasDerivWithinAt x (f (x t) t) (Ici t₀) t
 
 /-- **Contracting system with a given rate.** The system `ẋ = f(x, t)` on a real normed space `E`
@@ -224,107 +233,245 @@ Source: introduced here, for the contracting systems of G. Russo and J.-J. E. Sl
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
 arXiv:1003.5704v2 (the version read), §2.1, Theorem 1, which are stated there as the smooth
 systems on `ℝᵐ` whose trajectories converge exponentially to each other, at the rate `λ`. -/
-def IsContractingWith (f : E → ℝ → E) (c K : ℝ) : Prop :=
-  ∀ x y : ℝ → E, IsForwardSolution f 0 x → IsForwardSolution f 0 y → ∀ t, 0 ≤ t →
+def IsContractingSystemWith (f : E → ℝ → E) (c K : ℝ) : Prop :=
+  ∀ x y : ℝ → E, IsSolutionFrom f 0 x → IsSolutionFrom f 0 y → ∀ t, 0 ≤ t →
     ‖x t - y t‖ ≤ K * Real.exp (-(c * t)) * ‖x 0 - y 0‖
 
 /-- **Contracting system.** The system `ẋ = f(x, t)` on a real normed space `E` is contracting if
-it is contracting with some rate `c > 0` and some gain `K` (`IsContractingWith`): any two of its
-solutions on `[0, ∞)` converge to each other exponentially.
+it is contracting with some rate `c > 0` and some gain `K` (`IsContractingSystemWith`): any two of
+its solutions on `[0, ∞)` converge to each other exponentially.
 
 Source: introduced here, for the contracting systems of G. Russo and J.-J. E. Slotine, "Global
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
 arXiv:1003.5704v2 (the version read), §2.1, Theorem 1, which are stated there as the smooth
 systems on `ℝᵐ` whose trajectories converge exponentially to each other. -/
-def IsContracting (f : E → ℝ → E) : Prop :=
-  ∃ c > 0, ∃ K, IsContractingWith f c K
+def IsContractingSystem (f : E → ℝ → E) : Prop :=
+  ∃ c > 0, ∃ K, IsContractingSystemWith f c K
 
 /-! ### Contraction from a negative matrix measure -/
 
-/-- On a compact set where a continuous family of operators has matrix measure at most `-c`, the
-quotients defining it are at most `-c + ε` for all small `h`, uniformly. -/
-private theorem exists_uniform_quotient {S : Set E} (hS : IsCompact S) {F : E → E →L[ℝ] E}
-    (hF : ContinuousOn F S) {c ε : ℝ} (hε : 0 < ε) (hμ : ∀ w ∈ S, matrixMeasure (F w) ≤ -c) :
-    ∃ h₀ > 0, ∀ h, 0 < h → h ≤ h₀ → ∀ w ∈ S, ‖1 + h • F w‖ ≤ 1 - h * (c - ε) := by
-  by_contra hcon
-  push Not at hcon
-  have hseq : ∀ n : ℕ, ∃ h : ℝ, 0 < h ∧ h ≤ 1 / ((n : ℝ) + 1) ∧
-      ∃ w ∈ S, 1 - h * (c - ε) < ‖1 + h • F w‖ := fun n => hcon _ (by positivity)
-  choose hs hs0 hs1 ws hwS hlt using hseq
-  obtain ⟨w, hw, φ, hφ, hlim⟩ := hS.tendsto_subseq hwS
-  obtain ⟨h₁, hh₁, hq⟩ := exists_quotient_lt_of_matrixMeasure_lt
-    (lt_of_le_of_lt (hμ w hw) (by linarith : -c < -c + ε))
-  have hFt : Tendsto (fun n => F (ws (φ n))) atTop (𝓝 (F w)) :=
-    (hF w hw).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hlim, Eventually.of_forall fun n => hwS _⟩)
-  have hcont : Tendsto (fun n => (‖1 + h₁ • F (ws (φ n))‖ - 1) / h₁) atTop
-      (𝓝 ((‖1 + h₁ • F w‖ - 1) / h₁)) :=
-    ((tendsto_const_nhds.add (hFt.const_smul h₁)).norm.sub_const 1).div_const h₁
-  have hev1 : ∀ᶠ n in atTop, (‖1 + h₁ • F (ws (φ n))‖ - 1) / h₁ < -c + ε :=
-    hcont.eventually (gt_mem_nhds hq)
-  have hsmall : Tendsto (fun n : ℕ => (1 : ℝ) / ((φ n : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop
-  have hev2 : ∀ᶠ n in atTop, hs (φ n) ≤ h₁ := by
-    filter_upwards [hsmall.eventually (gt_mem_nhds hh₁)] with n hn
-    exact (hs1 _).trans hn.le
-  obtain ⟨n, hn1, hn2⟩ := (hev1.and hev2).exists
-  have hmono := quotient_mono (F (ws (φ n))) (hs0 (φ n)) hn2
-  have hq' : -c + ε < (‖1 + hs (φ n) • F (ws (φ n))‖ - 1) / hs (φ n) := by
-    rw [lt_div_iff₀ (hs0 _)]
-    linarith [hlt (φ n)]
-  linarith
+/-! ### The one-sided derivative of the norm -/
 
-/-- One step of length `h` along the field contracts the `Θ`-distance of two points of a convex
-set by the factor `1 - h (c - ε)`, for all small `h`. -/
-private theorem exists_step_le {f : E → E} {J : E → E →L[ℝ] E} {s : Set E} (hs : Convex ℝ s)
-    (hJ : ∀ x ∈ s, HasFDerivAt f (J x) x) (hJc : ContinuousOn J s) (Θ : E ≃L[ℝ] E) {c : ℝ}
-    (hμ : ∀ x ∈ s, matrixMeasure ((Θ : E →L[ℝ] E) ∘L J x ∘L (Θ.symm : E →L[ℝ] E)) ≤ -c)
-    {p q : E} (hp : p ∈ s) (hq : q ∈ s) {ε : ℝ} (hε : 0 < ε) :
-    ∃ h₀ > 0, ∀ h, 0 < h → h ≤ h₀ →
-      ‖Θ (p - q) + h • Θ (f p - f q)‖ ≤ (1 - h * (c - ε)) * ‖Θ (p - q)‖ := by
-  set S := segment ℝ q p with hSdef
-  have hSs : S ⊆ s := hs.segment_subset hq hp
-  have hS : IsCompact S := by
-    rw [hSdef, segment_eq_image_lineMap]
-    exact isCompact_Icc.image (AffineMap.lineMap_continuous)
-  set F : E → E →L[ℝ] E := fun x => (Θ : E →L[ℝ] E) ∘L J x ∘L (Θ.symm : E →L[ℝ] E) with hFdef
-  have hFc : ContinuousOn F S := by
-    have hcomp : Continuous fun A : E →L[ℝ] E =>
-        (Θ : E →L[ℝ] E) ∘L A ∘L (Θ.symm : E →L[ℝ] E) :=
-      ((ContinuousLinearMap.compL ℝ E E E (Θ : E →L[ℝ] E)).continuous).comp
-        ((ContinuousLinearMap.compL ℝ E E E).flip (Θ.symm : E →L[ℝ] E)).continuous
-    exact hcomp.comp_continuousOn (hJc.mono hSs)
-  obtain ⟨h₀, hh₀, hunif⟩ := exists_uniform_quotient hS hFc hε fun w hw => hμ w (hSs hw)
-  refine ⟨h₀, hh₀, fun h hh hhh₀ => ?_⟩
-  set T := segment ℝ (Θ q) (Θ p) with hTdef
-  have hT : T = Θ '' S := by
-    rw [hTdef, hSdef]
-    exact (image_segment ℝ ((Θ : E →L[ℝ] E).toLinearMap.toAffineMap) q p).symm
-  have hmem : ∀ u ∈ T, Θ.symm u ∈ S := by
-    intro u hu
-    rw [hT] at hu
-    obtain ⟨v, hv, rfl⟩ := hu
-    simpa using hv
-  have hderiv : ∀ u ∈ T, HasFDerivWithinAt (fun u => u + h • Θ (f (Θ.symm u)))
-      (ContinuousLinearMap.id ℝ E + h • F (Θ.symm u)) T u := by
-    intro u hu
-    have h1 : HasFDerivAt (fun u => Θ (f (Θ.symm u))) (F (Θ.symm u)) u :=
-      (Θ : E →L[ℝ] E).hasFDerivAt.comp u
-        ((hJ _ (hSs (hmem u hu))).comp u (Θ.symm : E →L[ℝ] E).hasFDerivAt)
-    exact ((hasFDerivAt_id u).add (h1.const_smul h)).hasFDerivWithinAt
-  have hbound : ∀ u ∈ T, ‖ContinuousLinearMap.id ℝ E + h • F (Θ.symm u)‖ ≤ 1 - h * (c - ε) :=
-    fun u hu => hunif h hh hhh₀ _ (hmem u hu)
-  have hmvt := (convex_segment (Θ q) (Θ p)).norm_image_sub_le_of_norm_hasFDerivWithin_le
-    hderiv hbound (left_mem_segment ℝ (Θ q) (Θ p)) (right_mem_segment ℝ (Θ q) (Θ p))
-  have hψ : (Θ p + h • Θ (f (Θ.symm (Θ p)))) - (Θ q + h • Θ (f (Θ.symm (Θ q)))) =
-      Θ (p - q) + h • Θ (f p - f q) := by
-    simp only [ContinuousLinearEquiv.symm_apply_apply, map_sub, smul_sub]
+-- The quotients `(‖w + h v‖ - ‖w‖) / h` defining the derivative of the norm at `w` in the
+-- direction `v` do not decrease in `h`.
+private theorem dirQuot_mono (w v : E) {h₁ h₂ : ℝ} (h₁0 : 0 < h₁) (h₁₂ : h₁ ≤ h₂) :
+    (‖w + h₁ • v‖ - ‖w‖) / h₁ ≤ (‖w + h₂ • v‖ - ‖w‖) / h₂ := by
+  have h₂0 : 0 < h₂ := lt_of_lt_of_le h₁0 h₁₂
+  set θ := h₁ / h₂ with hθ
+  have hθ0 : 0 ≤ θ := by positivity
+  have hθ1 : θ ≤ 1 := div_le_one_of_le₀ h₁₂ h₂0.le
+  have hθh : θ * h₂ = h₁ := by rw [hθ]; field_simp
+  have hdecomp : w + h₁ • v = (1 - θ) • w + θ • (w + h₂ • v) := by
+    rw [smul_add, smul_smul, hθh, sub_smul, one_smul]
     abel
-  rw [hψ, ← map_sub] at hmvt
-  exact hmvt
+  have hnorm : ‖w + h₁ • v‖ ≤ (1 - θ) * ‖w‖ + θ * ‖w + h₂ • v‖ := by
+    rw [hdecomp]
+    calc ‖(1 - θ) • w + θ • (w + h₂ • v)‖ ≤ ‖(1 - θ) • w‖ + ‖θ • (w + h₂ • v)‖ :=
+          norm_add_le _ _
+      _ = (1 - θ) * ‖w‖ + θ * ‖w + h₂ • v‖ := by
+          rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg hθ0]
+  rw [div_le_div_iff₀ h₁0 h₂0]
+  have : ‖w + h₁ • v‖ - ‖w‖ ≤ θ * (‖w + h₂ • v‖ - ‖w‖) := by linarith
+  calc (‖w + h₁ • v‖ - ‖w‖) * h₂ ≤ θ * (‖w + h₂ • v‖ - ‖w‖) * h₂ :=
+        mul_le_mul_of_nonneg_right this h₂0.le
+    _ = (‖w + h₂ • v‖ - ‖w‖) * h₁ := by rw [← hθh]; ring
+
+private theorem dirQuot_bounds (w v : E) {h : ℝ} (hh : 0 < h) :
+    -‖v‖ ≤ (‖w + h • v‖ - ‖w‖) / h ∧ (‖w + h • v‖ - ‖w‖) / h ≤ ‖v‖ := by
+  have h1 : ‖w + h • v‖ ≤ ‖w‖ + h * ‖v‖ := by
+    have := norm_add_le w (h • v)
+    rwa [norm_smul, Real.norm_of_nonneg hh.le] at this
+  have h2 : ‖w‖ ≤ ‖w + h • v‖ + h * ‖v‖ := by
+    have := norm_add_le (w + h • v) (-(h • v))
+    rwa [add_neg_cancel_right, norm_neg, norm_smul, Real.norm_of_nonneg hh.le] at this
+  constructor
+  · rw [le_div_iff₀ hh]; linarith
+  · rw [div_le_iff₀ hh]; linarith
+
+-- The one-sided derivative of the norm at `w` in the direction `v`.
+private noncomputable def normDeriv (w v : E) : ℝ :=
+  ⨅ h : Ioi (0 : ℝ), (‖w + (h : ℝ) • v‖ - ‖w‖) / h
+
+private theorem bddBelow_dirQuot (w v : E) :
+    BddBelow (range fun h : Ioi (0 : ℝ) => (‖w + (h : ℝ) • v‖ - ‖w‖) / h) :=
+  ⟨-‖v‖, by
+    rintro _ ⟨h, rfl⟩
+    exact (dirQuot_bounds w v h.2).1⟩
+
+private theorem normDeriv_le_dirQuot (w v : E) {h : ℝ} (hh : 0 < h) :
+    normDeriv w v ≤ (‖w + h • v‖ - ‖w‖) / h :=
+  ciInf_le (bddBelow_dirQuot w v) (⟨h, hh⟩ : Ioi (0 : ℝ))
+
+private theorem tendsto_dirQuot (w v : E) :
+    Tendsto (fun h : ℝ => (‖w + h • v‖ - ‖w‖) / h) (𝓝[>] 0) (𝓝 (normDeriv w v)) := by
+  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    exact lt_of_lt_of_le ha (normDeriv_le_dirQuot w v hh)
+  · obtain ⟨⟨h₁, hh₁⟩, hlt⟩ := exists_lt_of_ciInf_lt hb
+    filter_upwards [Ioo_mem_nhdsGT hh₁] with h hh
+    exact lt_of_le_of_lt (dirQuot_mono w v hh.1 hh.2.le) hlt
+
+private theorem normDeriv_zero (w : E) : normDeriv w 0 = 0 := by
+  simp [normDeriv]
+
+private theorem normDeriv_smul (w v : E) {a : ℝ} (ha : 0 < a) :
+    normDeriv w (a • v) = a * normDeriv w v := by
+  have hq : ∀ h : ℝ, 0 < h →
+      (‖w + h • a • v‖ - ‖w‖) / h = a * ((‖w + (h * a) • v‖ - ‖w‖) / (h * a)) := by
+    intro h hh
+    rw [smul_smul]
+    field_simp
+  have hlim : Tendsto (fun h : ℝ => (‖w + h • a • v‖ - ‖w‖) / h) (𝓝[>] 0)
+      (𝓝 (a * normDeriv w v)) := by
+    have hcomp : Tendsto (fun h : ℝ => h * a) (𝓝[>] 0) (𝓝[>] 0) := by
+      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+      · have : Tendsto (fun h : ℝ => h * a) (𝓝 0) (𝓝 (0 * a)) :=
+          (continuous_id.mul continuous_const).tendsto 0
+        rw [zero_mul] at this
+        exact this.mono_left nhdsWithin_le_nhds
+      · filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+        exact mul_pos hh ha
+    refine ((tendsto_dirQuot w v).comp hcomp).const_mul a |>.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    exact (hq h hh).symm
+  exact tendsto_nhds_unique (tendsto_dirQuot w (a • v)) hlim
+
+private theorem normDeriv_add_le (w u v : E) :
+    normDeriv w (u + v) ≤ normDeriv w u + normDeriv w v := by
+  have hle : ∀ h : ℝ, 0 < h → normDeriv w (u + v) ≤
+      (‖w + (2 * h) • u‖ - ‖w‖) / (2 * h) + (‖w + (2 * h) • v‖ - ‖w‖) / (2 * h) := by
+    intro h hh
+    refine (normDeriv_le_dirQuot w (u + v) hh).trans ?_
+    have hmid : w + h • (u + v) =
+        (1 / 2 : ℝ) • (w + (2 * h) • u) + (1 / 2 : ℝ) • (w + (2 * h) • v) := by
+      module
+    have hn : ‖w + h • (u + v)‖ ≤ (1 / 2) * ‖w + (2 * h) • u‖ + (1 / 2) * ‖w + (2 * h) • v‖ := by
+      rw [hmid]
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg (by norm_num)]
+    rw [← add_div, div_le_div_iff₀ hh (by positivity)]
+    nlinarith
+  have hcomp : Tendsto (fun h : ℝ => 2 * h) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have : Tendsto (fun h : ℝ => 2 * h) (𝓝 0) (𝓝 (2 * 0)) :=
+        (continuous_const.mul continuous_id).tendsto 0
+      rw [mul_zero] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+      exact mem_Ioi.2 (by positivity)
+  have hlim := ((tendsto_dirQuot w u).comp hcomp).add ((tendsto_dirQuot w v).comp hcomp)
+  exact ge_of_tendsto hlim (by
+    filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    exact hle h hh)
+
+private theorem normDeriv_le_norm (w v : E) : normDeriv w v ≤ ‖v‖ :=
+  (normDeriv_le_dirQuot w v one_pos).trans (dirQuot_bounds w v one_pos).2
+
+private theorem normDeriv_apply_le (A : E →L[ℝ] E) (w : E) :
+    normDeriv w (A w) ≤ matrixMeasure A * ‖w‖ := by
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [normDeriv_zero]
+  have : Nontrivial E := ⟨⟨w, 0, hw⟩⟩
+  have hle : ∀ h : ℝ, 0 < h → normDeriv w (A w) ≤ (‖1 + h • A‖ - 1) / h * ‖w‖ := by
+    intro h hh
+    refine (normDeriv_le_dirQuot w (A w) hh).trans ?_
+    have : ‖w + h • A w‖ ≤ ‖1 + h • A‖ * ‖w‖ := by
+      have h1 : w + h • A w = (1 + h • A) w := by simp
+      rw [h1]
+      exact (1 + h • A).le_opNorm w
+    rw [div_mul_eq_mul_div, div_le_div_iff_of_pos_right hh]
+    nlinarith [norm_nonneg w]
+  exact ge_of_tendsto ((tendsto_matrixMeasure A).mul_const ‖w‖) (by
+    filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+    exact hle h hh)
+
+-- The maximum formula for the one-sided derivative of the norm, through Hahn–Banach: a linear
+-- functional below `normDeriv w` that agrees with it at `v₀`.
+private theorem exists_linear_le_normDeriv (w v₀ : E) :
+    ∃ ℓ : E →ₗ[ℝ] ℝ, ℓ v₀ = normDeriv w v₀ ∧ ∀ v, ℓ v ≤ normDeriv w v := by
+  have H : ∀ c : ℝ, c • v₀ = 0 → (RingHom.id ℝ) c • normDeriv w v₀ = 0 := by
+    intro c hc
+    rcases smul_eq_zero.1 hc with h | h
+    · simp [h]
+    · simp [h, normDeriv_zero]
+  obtain ⟨g, hg, hgN⟩ := exists_extension_of_le_sublinear
+    (LinearPMap.mkSpanSingleton' v₀ (normDeriv w v₀) H) (normDeriv w)
+    (fun c hc v => normDeriv_smul w v hc) (normDeriv_add_le w) (by
+      rintro ⟨x, hx⟩
+      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
+      have hval := LinearPMap.mkSpanSingleton'_apply v₀ (normDeriv w v₀) H c hx
+      rw [RingHom.id_apply, smul_eq_mul] at hval
+      change LinearPMap.mkSpanSingleton' v₀ (normDeriv w v₀) H ⟨c • v₀, hx⟩ ≤
+        normDeriv w (c • v₀)
+      rw [hval]
+      rcases lt_trichotomy c 0 with hc | rfl | hc
+      · have h1 := normDeriv_add_le w v₀ (-v₀)
+        rw [add_neg_cancel, normDeriv_zero] at h1
+        have h2 : c • v₀ = (-c) • (-v₀) := by rw [neg_smul_neg]
+        rw [h2, normDeriv_smul w (-v₀) (by linarith)]
+        nlinarith
+      · simp [normDeriv_zero]
+      · rw [normDeriv_smul w v₀ hc])
+  refine ⟨g, ?_, hgN⟩
+  have hv : v₀ ∈ (LinearPMap.mkSpanSingleton' v₀ (normDeriv w v₀) H).domain :=
+    Submodule.mem_span_singleton_self v₀
+  have := hg ⟨v₀, hv⟩
+  rw [LinearPMap.mkSpanSingleton'_apply_self] at this
+  exact this
+
+-- The step estimate: along a segment where the generalized Jacobian has matrix measure at most
+-- `-c`, the derivative of the norm of the `Θ`-difference in the direction of the field's
+-- `Θ`-difference is at most `-c` times that norm.
+private theorem normDeriv_le_of_matrixMeasure_le {f : E → E} {J : E → E →L[ℝ] E} {s : Set E}
+    (hs : Convex ℝ s) (hJ : ∀ x ∈ s, HasFDerivAt f (J x) x) (Θ : E ≃L[ℝ] E) {c : ℝ}
+    (hμ : ∀ x ∈ s, matrixMeasure ((Θ : E →L[ℝ] E) ∘L J x ∘L (Θ.symm : E →L[ℝ] E)) ≤ -c)
+    {p q : E} (hp : p ∈ s) (hq : q ∈ s) :
+    normDeriv (Θ (p - q)) (Θ (f p - f q)) ≤ -c * ‖Θ (p - q)‖ := by
+  set w := Θ (p - q)
+  obtain ⟨ℓ, hℓv, hℓN⟩ := exists_linear_le_normDeriv w (Θ (f p - f q))
+  have hℓb : ∀ v, |ℓ v| ≤ 1 * ‖v‖ := by
+    intro v
+    rw [one_mul, abs_le]
+    constructor
+    · have := (hℓN (-v)).trans (normDeriv_le_norm w (-v))
+      rw [map_neg, norm_neg] at this
+      linarith
+    · exact (hℓN v).trans (normDeriv_le_norm w v)
+  set L : E →L[ℝ] ℝ := ℓ.mkContinuous 1 fun v => by rw [Real.norm_eq_abs]; exact hℓb v
+  have hL : ∀ v, L v = ℓ v := fun v => rfl
+  have hseg : ∀ r ∈ Icc (0 : ℝ) 1, q + r • (p - q) ∈ s := fun r hr => by
+    have := hs.add_smul_sub_mem hq hp hr
+    simpa using this
+  set φ : ℝ → ℝ := fun r => L (Θ (f (q + r • (p - q))))
+  have hφ : ∀ r ∈ Icc (0 : ℝ) 1,
+      HasDerivAt φ (L (Θ (J (q + r • (p - q)) (p - q)))) r := by
+    intro r hr
+    have hline : HasDerivAt (fun r : ℝ => q + r • (p - q)) (p - q) r := by
+      simpa using ((hasDerivAt_id r).smul_const (p - q)).const_add q
+    have h1 := (hJ _ (hseg r hr)).comp_hasDerivAt r hline
+    exact ((L.comp (Θ : E →L[ℝ] E)).hasFDerivAt.comp_hasDerivAt r h1)
+  obtain ⟨ξ, hξ, hslope⟩ := exists_hasDerivAt_eq_slope φ
+    (fun r => L (Θ (J (q + r • (p - q)) (p - q)))) zero_lt_one
+    (fun r hr => (hφ r hr).continuousAt.continuousWithinAt)
+    (fun r hr => hφ r (Ioo_subset_Icc_self hr))
+  have hφ01 : φ 1 - φ 0 = ℓ (Θ (f p - f q)) := by
+    simp only [φ, hL, one_smul, add_sub_cancel, zero_smul, add_zero, map_sub]
+  rw [sub_zero, div_one, hφ01, hℓv] at hslope
+  set z := q + ξ • (p - q)
+  have hA : Θ (J z (p - q)) =
+      ((Θ : E →L[ℝ] E) ∘L J z ∘L (Θ.symm : E →L[ℝ] E)) w := by
+    simp [w]
+  rw [← hslope, hL, hA]
+  calc ℓ (((Θ : E →L[ℝ] E) ∘L J z ∘L (Θ.symm : E →L[ℝ] E)) w)
+      ≤ normDeriv w (((Θ : E →L[ℝ] E) ∘L J z ∘L (Θ.symm : E →L[ℝ] E)) w) := hℓN _
+    _ ≤ matrixMeasure ((Θ : E →L[ℝ] E) ∘L J z ∘L (Θ.symm : E →L[ℝ] E)) * ‖w‖ :=
+        normDeriv_apply_le _ w
+    _ ≤ -c * ‖w‖ := mul_le_mul_of_nonneg_right (hμ z (hseg ξ (Ioo_subset_Icc_self hξ)))
+        (norm_nonneg w)
 
 /-- **Contraction from a negative matrix measure.** Let `s` be a convex set in a real normed
 space `E`, and let `ẋ = f(x, t)` be a system whose field `f(·, t)` has, for every `t ≥ t₀`, a
-derivative `J(x, t)` at every `x ∈ s`, continuous in `x` on `s`. If, for some continuous linear
+derivative `J(x, t)` at every `x ∈ s`. If, for some continuous linear
 automorphism `Θ` of `E` and every `x ∈ s` and `t ≥ t₀`, the matrix measure of the generalized
 Jacobian `Θ J(x, t) Θ⁻¹` is at most `-c`, then any two solutions `x`, `y` on `[t₀, ∞)` that stay
 in `s` satisfy `‖Θ (x(t) - y(t))‖ ≤ e^{-c (t - t₀)} ‖Θ (x(t₀) - y(t₀))‖` for every `t ≥ t₀`.
@@ -341,11 +488,10 @@ Phys. Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read
 Theorem 1 (the generalized Jacobian). -/
 theorem norm_sub_le_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E} {s : Set E}
     (hs : Convex ℝ s) {t₀ c : ℝ}
-    (hJ : ∀ t, t₀ ≤ t → ∀ x ∈ s, HasFDerivAt (fun y => f y t) (J x t) x)
-    (hJc : ∀ t, t₀ ≤ t → ContinuousOn (fun x => J x t) s) (Θ : E ≃L[ℝ] E)
+    (hJ : ∀ t, t₀ ≤ t → ∀ x ∈ s, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E)
     (hμ : ∀ t, t₀ ≤ t → ∀ x ∈ s,
       matrixMeasure ((Θ : E →L[ℝ] E) ∘L J x t ∘L (Θ.symm : E →L[ℝ] E)) ≤ -c)
-    {x y : ℝ → E} (hx : IsForwardSolution f t₀ x) (hy : IsForwardSolution f t₀ y)
+    {x y : ℝ → E} (hx : IsSolutionFrom f t₀ x) (hy : IsSolutionFrom f t₀ y)
     (hxs : ∀ t, t₀ ≤ t → x t ∈ s) (hys : ∀ t, t₀ ≤ t → y t ∈ s) (t : ℝ) (ht : t₀ ≤ t) :
     ‖Θ (x t - y t)‖ ≤ Real.exp (-(c * (t - t₀))) * ‖Θ (x t₀ - y t₀)‖ := by
   set D : ℝ → ℝ := fun τ => ‖Θ (x τ - y τ)‖ with hDdef
@@ -357,35 +503,40 @@ theorem norm_sub_le_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ →
   have hslope : ∀ τ ∈ Ico t₀ t, ∀ r, -c * D τ < r →
       ∃ᶠ z in 𝓝[>] τ, (z - τ)⁻¹ * (D z - D τ) < r := by
     intro τ hτ r hr
-    have hD0 : 0 ≤ D τ := norm_nonneg _
-    set δ := (r + c * D τ) / 2 with hδdef
+    set w := Θ (x τ - y τ)
+    set w' := Θ (f (x τ) τ - f (y τ) τ)
+    have hN : normDeriv w w' ≤ -c * D τ :=
+      normDeriv_le_of_matrixMeasure_le hs (hJ τ hτ.1) Θ (hμ τ hτ.1) (hxs τ hτ.1) (hys τ hτ.1)
+    set δ := (r - normDeriv w w') / 2 with hδdef
     have hδ : 0 < δ := by rw [hδdef]; linarith
-    set ε := δ / (D τ + 1) with hεdef
-    have hε : 0 < ε := by positivity
-    have hεD : ε * D τ ≤ δ := by
-      rw [hεdef, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-      nlinarith
-    obtain ⟨h₀, hh₀, hstep⟩ := exists_step_le hs (hJ τ hτ.1) (hJc τ hτ.1) Θ (hμ τ hτ.1)
-      (hxs τ hτ.1) (hys τ hτ.1) hε
-    have hlo := hasDerivWithinAt_iff_isLittleO.1
-      ((he τ hτ.1).mono (Ioi_subset_Ici hτ.1))
-    have hlo' := hlo.def (by positivity : (0 : ℝ) < δ / 2)
+    have hq : ∀ᶠ z in 𝓝[>] τ, (‖w + (z - τ) • w'‖ - ‖w‖) / (z - τ) < normDeriv w w' + δ := by
+      have hshift : Tendsto (fun z => z - τ) (𝓝[>] τ) (𝓝[>] 0) := by
+        refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+        · have := ((continuous_sub_right τ).tendsto τ).mono_left (nhdsWithin_le_nhds (s := Ioi τ))
+          simpa using this
+        · filter_upwards [self_mem_nhdsWithin] with z (hz : τ < z)
+          exact sub_pos.2 hz
+      exact ((tendsto_dirQuot w w').comp hshift).eventually (gt_mem_nhds (by linarith))
+    have hlo := hasDerivWithinAt_iff_isLittleO.1 ((he τ hτ.1).mono (Ioi_subset_Ici hτ.1))
+    have hlo' := hlo.def hδ
     refine Eventually.frequently ?_
-    filter_upwards [hlo', Ioo_mem_nhdsGT (by linarith : τ < τ + h₀)] with z hz hzI
-    have hzτ : 0 < z - τ := sub_pos.2 hzI.1
-    have hstepz := hstep (z - τ) hzτ (by linarith [hzI.2])
-    have hDz : D z ≤ (1 - (z - τ) * (c - ε)) * D τ + δ / 2 * (z - τ) := by
-      have htri : D z ≤ ‖Θ (x τ - y τ) + (z - τ) • Θ (f (x τ) τ - f (y τ) τ)‖ +
-          ‖Θ (x z - y z) - Θ (x τ - y τ) - (z - τ) • Θ (f (x τ) τ - f (y τ) τ)‖ := by
-        have := norm_add_le (Θ (x τ - y τ) + (z - τ) • Θ (f (x τ) τ - f (y τ) τ))
-          (Θ (x z - y z) - Θ (x τ - y τ) - (z - τ) • Θ (f (x τ) τ - f (y τ) τ))
+    filter_upwards [hlo', hq, self_mem_nhdsWithin] with z hz hqz (hzI : τ < z)
+    have hzτ : 0 < z - τ := sub_pos.2 hzI
+    have hDz : D z ≤ ‖w + (z - τ) • w'‖ + δ * (z - τ) := by
+      have htri : D z ≤ ‖w + (z - τ) • w'‖ + ‖Θ (x z - y z) - w - (z - τ) • w'‖ := by
+        have := norm_add_le (w + (z - τ) • w') (Θ (x z - y z) - w - (z - τ) • w')
         rw [hDdef]
         convert this using 2
         abel
       rw [Real.norm_of_nonneg hzτ.le] at hz
       linarith
+    have hqz' := hqz
+    rw [div_lt_iff₀ hzτ] at hqz'
     rw [inv_mul_lt_iff₀ hzτ]
-    nlinarith
+    have hDτ : D τ = ‖w‖ := rfl
+    have key : (normDeriv w w' + δ) * (z - τ) + δ * (z - τ) = (z - τ) * r := by
+      rw [hδdef]; ring
+    linarith
   have hgr := le_gronwallBound_of_liminf_deriv_right_le (f := D) (f' := fun τ => -c * D τ)
     (δ := D t₀) (K := -c) (ε := 0) hDc hslope le_rfl (fun τ _ => by simp) t ⟨ht, le_rfl⟩
   rw [gronwallBound_ε0] at hgr
@@ -394,15 +545,15 @@ theorem norm_sub_le_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ →
     _ = Real.exp (-(c * (t - t₀))) * ‖Θ (x t₀ - y t₀)‖ := by
         rw [mul_comm, neg_mul]
 
-theorem isContractingWith_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
-    (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x)
-    (hJc : ∀ t, 0 ≤ t → Continuous fun x => J x t) (Θ : E ≃L[ℝ] E) {c : ℝ}
+-- Under the criterion, the system is contracting with rate `c` and gain `‖Θ⁻¹‖ ‖Θ‖`.
+theorem isContractingSystemWith_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
+    (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E) {c : ℝ}
     (hμ : ∀ t, 0 ≤ t → ∀ x,
       matrixMeasure ((Θ : E →L[ℝ] E) ∘L J x t ∘L (Θ.symm : E →L[ℝ] E)) ≤ -c) :
-    IsContractingWith f c (‖(Θ.symm : E →L[ℝ] E)‖ * ‖(Θ : E →L[ℝ] E)‖) := by
+    IsContractingSystemWith f c (‖(Θ.symm : E →L[ℝ] E)‖ * ‖(Θ : E →L[ℝ] E)‖) := by
   intro x y hx hy t ht
   have h := norm_sub_le_of_matrixMeasure_le convex_univ (fun τ hτ z _ => hJ τ hτ z)
-    (fun τ hτ => (hJc τ hτ).continuousOn) Θ (fun τ hτ z _ => hμ τ hτ z) hx hy
+    Θ (fun τ hτ z _ => hμ τ hτ z) hx hy
     (fun _ _ => mem_univ _) (fun _ _ => mem_univ _) t ht
   rw [sub_zero] at h
   calc ‖x t - y t‖ = ‖(Θ.symm : E →L[ℝ] E) (Θ (x t - y t))‖ := by simp
@@ -418,8 +569,8 @@ theorem isContractingWith_of_matrixMeasure_le {f : E → ℝ → E} {J : E → �
         ring
 
 /-- **Contraction criterion.** Let `ẋ = f(x, t)` be a system on a real normed space `E`
-whose field `f(·, t)` has, for every `t ≥ 0`, a derivative `J(x, t)` at every `x`, continuous in
-`x`. If, for some continuous linear automorphism `Θ` of `E` and some `c > 0`, the matrix measure
+whose field `f(·, t)` has, for every `t ≥ 0`, a derivative `J(x, t)` at every `x`. If, for some
+continuous linear automorphism `Θ` of `E` and some `c > 0`, the matrix measure
 of the generalized Jacobian `Θ J(x, t) Θ⁻¹` is at most `-c` for every `x` and `t ≥ 0`, then the
 system is contracting.
 
@@ -429,12 +580,12 @@ and `|·|∞`.
 Source: G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks", Phys.
 Rev. E 82 (2010), 041919, numbering of arXiv:1003.5704v2 (the version read), §2.1, Theorem 1 and
 Table 1. -/
-theorem isContracting_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
-    (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x)
-    (hJc : ∀ t, 0 ≤ t → Continuous fun x => J x t) (Θ : E ≃L[ℝ] E) {c : ℝ} (hc : 0 < c)
+theorem isContractingSystem_of_matrixMeasure_le {f : E → ℝ → E} {J : E → ℝ → E →L[ℝ] E}
+    (hJ : ∀ t, 0 ≤ t → ∀ x, HasFDerivAt (fun y => f y t) (J x t) x) (Θ : E ≃L[ℝ] E) {c : ℝ}
+    (hc : 0 < c)
     (hμ : ∀ t, 0 ≤ t → ∀ x,
       matrixMeasure ((Θ : E →L[ℝ] E) ∘L J x t ∘L (Θ.symm : E →L[ℝ] E)) ≤ -c) :
-    IsContracting f :=
-  ⟨c, hc, _, isContractingWith_of_matrixMeasure_le hJ hJc Θ hμ⟩
+    IsContractingSystem f :=
+  ⟨c, hc, _, isContractingSystemWith_of_matrixMeasure_le hJ Θ hμ⟩
 
 end MathlibExt.Analysis.ODE.Contraction

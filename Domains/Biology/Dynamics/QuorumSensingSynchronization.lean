@@ -24,9 +24,11 @@ coupled to the media of neighbouring groups (`IsGroupQuorumNetworkSolution`), ar
 ## Main results
 
 * `quorumSensing_synchronization`: if the node dynamics `x ↦ f(x, v(t), t)` is contracting,
-  uniformly in the input `v` (`MathlibExt.Analysis.ODE.Contraction.IsContractingWith`), then all
-  nodes converge exponentially to each other, whatever the medium dynamics; with node types, nodes
-  of the same type do; with local media, nodes of the same group do.
+  uniformly in the input `v` (`MathlibExt.Analysis.ODE.Contraction.IsContractingSystemWith`), then
+  all nodes converge exponentially to each other, whatever the medium dynamics; with local media,
+  nodes of the same group do. With node types, if the dynamics of each type is contracting for
+  every input (`MathlibExt.Analysis.ODE.Contraction.IsContractingSystem`, with constants that may
+  depend on the input), nodes of the same type converge exponentially to each other.
 
 ## Implementation notes
 
@@ -105,8 +107,8 @@ Source: introduced here, for the network (12) of G. Russo and J.-J. E. Slotine, 
 convergence of quorum-sensing networks", Phys. Rev. E 82 (2010), 041919; numbering of
 arXiv:1003.5704v2 (the version read), §3.3, which is stated there for `s` groups of nodes with
 states in a space of each group's dimension, media in `ℝᵈ`, one coupling `Ψ` applied to the stack
-`X_p` of each group's states, and continuous couplings `φ_p : ℝᵈ → ℝᵈ` with diagonal Jacobians
-whose entries are nonnegative and bounded. -/
+`X_p` of each group's states, continuous couplings `φ_p : ℝᵈ → ℝᵈ` with diagonal Jacobians
+whose entries are nonnegative and bounded, and bounded partial derivatives `∂f_p/∂z`. -/
 def IsGroupQuorumNetworkSolution {G : Type*} (grp : ι → G) (f : G → E → D → ℝ → E)
     (g : G → D → P → ℝ → D) (Ψ : ∀ p : G, ({i // grp i = p} → E) → P) (N : G → Finset G)
     (φ : G → D → D) (x : ι → ℝ → E) (z : G → ℝ → D) : Prop :=
@@ -117,9 +119,9 @@ def IsGroupQuorumNetworkSolution {G : Type*} (grp : ι → G) (f : G → E → D
 /-! ### Synchronization -/
 
 -- Two solutions of a contracting system converge to each other exponentially.
-private theorem converge_of_isContractingWith {F : E → ℝ → E} {c K : ℝ}
-    (hF : IsContractingWith F c K) (hc : 0 < c) {x y : ℝ → E} (hx : IsForwardSolution F 0 x)
-    (hy : IsForwardSolution F 0 y) :
+private theorem converge_of_isContractingSystemWith {F : E → ℝ → E} {c K : ℝ}
+    (hF : IsContractingSystemWith F c K) (hc : 0 < c) {x y : ℝ → E} (hx : IsSolutionFrom F 0 x)
+    (hy : IsSolutionFrom F 0 y) :
     (∀ t, 0 ≤ t → ‖x t - y t‖ ≤ K * Real.exp (-(c * t)) * ‖x 0 - y 0‖) ∧
       Tendsto (fun t => ‖x t - y t‖) atTop (𝓝 0) := by
   refine ⟨hF x y hx hy, ?_⟩
@@ -134,14 +136,14 @@ private theorem converge_of_isContractingWith {F : E → ℝ → E} {c K : ℝ}
 /-- **Synchronization of quorum-sensing networks.**
 1. (Homogeneous nodes) In a quorum-sensing network (`IsQuorumNetworkSolution`) whose node
    dynamics `x ↦ f(x, v(t), t)` is contracting with rate `c > 0` and gain `K` for every input
-   `v : ℝ → D` (`IsContractingWith`), any two nodes satisfy
+   `v : ℝ → D` (`IsContractingSystemWith`), any two nodes satisfy
    `‖xᵢ(t) - xⱼ(t)‖ ≤ K e^{-c t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`, so `‖xᵢ(t) - xⱼ(t)‖ → 0`,
    whatever the medium dynamics `g` and the coupling `Ψ`.
 2. (Heterogeneous nodes) In a quorum-sensing network with node types `γ`
    (`IsTypedQuorumNetworkSolution`) whose dynamics `x ↦ f_p(x, v(t), t)` of each type `p` is
-   contracting with rate `c_p > 0` and gain `K_p` for every input, any two nodes `i`, `j` of the
-   same type `p` satisfy `‖xᵢ(t) - xⱼ(t)‖ ≤ K_p e^{-c_p t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`, so
-   `‖xᵢ(t) - xⱼ(t)‖ → 0`, whatever `g` and `Ψ`.
+   contracting for every input `v` (`IsContractingSystem`), any two nodes `i`, `j` of the same type
+   satisfy `‖xᵢ(t) - xⱼ(t)‖ ≤ K e^{-c t} ‖xᵢ(0) - xⱼ(0)‖` for every `t ≥ 0`, for some `c > 0` and
+   `K`, so `‖xᵢ(t) - xⱼ(t)‖ → 0`, whatever `g` and `Ψ`.
 3. (Groups with local media) In a quorum-sensing network with local media
    (`IsGroupQuorumNetworkSolution`) whose dynamics `x ↦ f_p(x, v(t), t)` of each group `p` is
    contracting with rate `c_p > 0` and gain `K_p` for every input, any two nodes `i`, `j` of the
@@ -149,9 +151,10 @@ private theorem converge_of_isContractingWith {F : E → ℝ → E} {c K : ℝ}
    so `‖xᵢ(t) - xⱼ(t)‖ → 0`, whatever the medium dynamics `g_p`, the couplings `Ψ_p` and `φ_p`
    and the neighbourhoods `N_p`.
 
-Source's version: the source's contraction hypotheses are the matrix-measure condition of
-`isContracting_of_matrixMeasure_le` for every input; the node types of its network (10) may have
-state spaces of different dimensions.
+Source's version: for smooth fields on spaces `ℝⁿ`, the source assumes for each input `v` a
+constant invertible matrix `Θ` and a `λ > 0` with `μ(Θ ∂f/∂x Θ⁻¹) ≤ -λ` for all `x` and `t ≥ 0`,
+for a matrix measure `μ` of one of the norms `|·|₁`, `|·|₂`, `|·|∞`, with no uniformity in `v`;
+the node types of its network (10) may have state spaces of different dimensions.
 
 Source: G. Russo and J.-J. E. Slotine, "Global convergence of quorum-sensing networks", Phys.
 Rev. E 82 (2010), 041919; numbering of arXiv:1003.5704v2 (the version read), §3, Theorem 4
@@ -159,35 +162,37 @@ Rev. E 82 (2010), 041919; numbering of arXiv:1003.5704v2 (the version read), §3
 (item 3). -/
 theorem quorumSensing_synchronization :
     (∀ (f : E → D → ℝ → E) (c K : ℝ), 0 < c →
-      (∀ v : ℝ → D, IsContractingWith (fun x t => f x (v t) t) c K) →
+      (∀ v : ℝ → D, IsContractingSystemWith (fun x t => f x (v t) t) c K) →
       ∀ (g : D → P → ℝ → D) (Ψ : (ι → E) → P) (x : ι → ℝ → E) (z : ℝ → D),
         IsQuorumNetworkSolution f g Ψ x z → ∀ i j,
           (∀ t, 0 ≤ t → ‖x i t - x j t‖ ≤ K * Real.exp (-(c * t)) * ‖x i 0 - x j 0‖) ∧
             Tendsto (fun t => ‖x i t - x j t‖) atTop (𝓝 0)) ∧
-    (∀ {T : Type u} (γ : ι → T) (f : T → E → D → ℝ → E) (c K : T → ℝ), (∀ p, 0 < c p) →
-      (∀ p (v : ℝ → D), IsContractingWith (fun x t => f p x (v t) t) (c p) (K p)) →
+    (∀ {T : Type u} (γ : ι → T) (f : T → E → D → ℝ → E),
+      (∀ p (v : ℝ → D), IsContractingSystem (fun x t => f p x (v t) t)) →
       ∀ (g : D → P → ℝ → D) (Ψ : (ι → E) → P) (x : ι → ℝ → E) (z : ℝ → D),
         IsTypedQuorumNetworkSolution γ f g Ψ x z → ∀ i j, γ i = γ j →
-          (∀ t, 0 ≤ t →
-            ‖x i t - x j t‖ ≤ K (γ i) * Real.exp (-(c (γ i) * t)) * ‖x i 0 - x j 0‖) ∧
+          (∃ c > 0, ∃ K, ∀ t, 0 ≤ t →
+            ‖x i t - x j t‖ ≤ K * Real.exp (-(c * t)) * ‖x i 0 - x j 0‖) ∧
             Tendsto (fun t => ‖x i t - x j t‖) atTop (𝓝 0)) ∧
     (∀ {G : Type u} (grp : ι → G) (f : G → E → D → ℝ → E) (c K : G → ℝ), (∀ p, 0 < c p) →
-      (∀ p (v : ℝ → D), IsContractingWith (fun x t => f p x (v t) t) (c p) (K p)) →
+      (∀ p (v : ℝ → D), IsContractingSystemWith (fun x t => f p x (v t) t) (c p) (K p)) →
       ∀ (g : G → D → P → ℝ → D) (Ψ : ∀ p : G, ({i // grp i = p} → E) → P) (N : G → Finset G)
         (φ : G → D → D) (x : ι → ℝ → E) (z : G → ℝ → D),
         IsGroupQuorumNetworkSolution grp f g Ψ N φ x z → ∀ i j, grp i = grp j →
           (∀ t, 0 ≤ t →
             ‖x i t - x j t‖ ≤ K (grp i) * Real.exp (-(c (grp i) * t)) * ‖x i 0 - x j 0‖) ∧
             Tendsto (fun t => ‖x i t - x j t‖) atTop (𝓝 0)) := by
-  refine ⟨fun f c K hc hf g Ψ x z hsol i j => ?_, fun γ f c K hc hf g Ψ x z hsol i j hij => ?_,
+  refine ⟨fun f c K hc hf g Ψ x z hsol i j => ?_, fun γ f hf g Ψ x z hsol i j hij => ?_,
     fun grp f c K hc hf g Ψ N φ x z hsol i j hij => ?_⟩
-  · exact converge_of_isContractingWith (hf z) hc (fun t ht => hsol.1 i t ht)
+  · exact converge_of_isContractingSystemWith (hf z) hc (fun t ht => hsol.1 i t ht)
       (fun t ht => hsol.1 j t ht)
-  · refine converge_of_isContractingWith (hf (γ i) z) (hc (γ i)) (fun t ht => hsol.1 i t ht)
-      (fun t ht => ?_)
-    have := hsol.1 j t ht
-    rwa [← hij] at this
-  · refine converge_of_isContractingWith (hf (grp i) (z (grp i))) (hc (grp i))
+  · obtain ⟨c, hc, K, hcK⟩ := hf (γ i) z
+    have h := converge_of_isContractingSystemWith hcK hc (fun t ht => hsol.1 i t ht)
+      (fun t ht => by
+        have := hsol.1 j t ht
+        rwa [← hij] at this)
+    exact ⟨⟨c, hc, K, h.1⟩, h.2⟩
+  · refine converge_of_isContractingSystemWith (hf (grp i) (z (grp i))) (hc (grp i))
       (fun t ht => hsol.1 i t ht) (fun t ht => ?_)
     have := hsol.1 j t ht
     rwa [← hij] at this
