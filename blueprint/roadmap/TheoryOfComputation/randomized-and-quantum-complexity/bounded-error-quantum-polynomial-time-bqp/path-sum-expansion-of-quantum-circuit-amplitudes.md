@@ -16,14 +16,14 @@ $\langle y | U | x\rangle = A(y, x)$.
 
 For circuits over a fixed finite gate set with efficiently computable entries, evaluating this sum term by term
 is the argument behind
-[BQP is contained in PSPACE](bounded-error-quantum-polynomial-time-bqp/bqp-subset-pspace.md); the encoding and
+[BQP is contained in PSPACE](bqp-subset-pspace.md); the encoding and
 precision accounting belong to that page.
 
 ## Remarks
 
 The source states the expansion for unitary gates, each acting on at most two of the $N$ qubits; a gate on one qubit is
 a gate on two qubits that acts as the identity on one of them. Applying a gate to a state is
-[applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/apply-gate.md).
+[applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/apply-gate.md).
 
 ## Sources
 
