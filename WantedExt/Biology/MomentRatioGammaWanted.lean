@@ -12,6 +12,7 @@ public import Domains.Biology.StatisticalGenetics.RareVariantInference.BurdenSKA
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Moments.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import MathlibExt.Probability.LogOneAddMoments
 
 @[expose] public section
 
@@ -20,20 +21,14 @@ namespace WantedExt.Biology.MomentRatioGammaWanted
 open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped RealInnerProductSpace MatrixOrder
 
-/-- The cumulant of order `k`, defined as the derivative at zero of the cumulant-generating
-function. Its probabilistic interpretation requires an MGF finite near zero. -/
+/-- The cumulant of order `k`: the `k`-th derivative at zero of the cumulant-generating
+function. -/
 noncomputable def cumulant {Ω : Type*} [MeasurableSpace Ω]
     (X : Ω → ℝ) (ν : Measure Ω) (k : ℕ) : ℝ :=
   iteratedDeriv k (cgf X ν) 0
 
-/-- Skewness from the third central moment and variance. The statistical interpretation
-requires finite third moment and positive variance. -/
-noncomputable def skewness {Ω : Type*} [MeasurableSpace Ω]
-    (X : Ω → ℝ) (ν : Measure Ω) : ℝ :=
-  centralMoment X 3 ν / (variance X ν) ^ (3 / 2 : ℝ)
-
-/-- Kurtosis, including the Gaussian baseline of three, from the fourth central moment.
-The statistical interpretation requires finite fourth moment and positive variance. -/
+/-- Kurtosis, including the Gaussian baseline of three: the fourth central moment divided by
+the square of the variance. -/
 noncomputable def kurtosis {Ω : Type*} [MeasurableSpace Ω]
     (X : Ω → ℝ) (ν : Measure Ω) : ℝ :=
   centralMoment X 4 ν / (variance X ν) ^ 2
@@ -44,12 +39,13 @@ quadratic form `Q = Xᵀ A X` has a noncentral weighted chi-square representatio
 cumulants have the spectral and trace formulas below, and its variance, third and fourth
 cumulants are positive. Its skewness is positive and its kurtosis exceeds three.
 
-The unique positive gamma shape matching skewness divided by excess kurtosis is
-`α = 9 γ² / (κ - 3)²`. Positive affine scaling then matches the mean and variance and
-preserves standardized moments. The displayed gamma survival probability is the MR
-approximation assigned to the right tail of `Q`; no exact equality with that tail or
-universal approximation error bound is asserted. The minimized-error variant is
-characterized by its unique positive stationary root and global minimum.
+For every `α > 0`, the law `Gamma(α, 1)` has finite moments, mean and variance `α`,
+skewness `2 / √α` and kurtosis `3 + 6 / α`. The unique positive gamma shape matching
+skewness divided by excess kurtosis is `α = 9 γ² / (κ - 3)²`. The positive affine fit then
+matches the mean and variance and preserves skewness and kurtosis, and its survival
+function is the displayed gamma survival probability, the MR approximation to the right
+tail of `Q`. The minimized-error variant is characterized by its unique positive
+stationary root and global minimum.
 
 Finite moments and existence of an MGF near zero are conclusions for this Gaussian
 model, not additional hypotheses. The central specialization reuses `weightedChiSq`;
@@ -60,8 +56,7 @@ Source: Hong Zhang, Judong Shen and Zheyang Wu, "A Fast and Accurate Approximati
 the Distributions of Quadratic Forms of Gaussian Variables", Journal of Computational
 and Graphical Statistics 31 (2022), 304–311, https://doi.org/10.1080/10618600.2021.2000423.
 Numbering follows https://arxiv.org/abs/2005.00905v2, Section 2, Lemma 2.1 and the
-moment-matching, moment-ratio and minimized-error methods. Simulation comparisons in
-Section 3 are empirical context. -/
+moment-ratio and minimized-error methods. -/
 theorem_wanted moment_ratio_gamma {n : Type*} [Fintype n] [DecidableEq n]
     (μ : EuclideanSpace ℝ n) (V A : Matrix n n ℝ)
     (hV : V.PosDef) (hA : A.PosSemidef) (hA0 : A ≠ 0) :
