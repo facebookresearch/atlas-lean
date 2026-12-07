@@ -1,39 +1,42 @@
 # Slater determinant
 
-A Slater determinant is the antisymmetrized product of $N$ one-electron spin-orbitals with the combinatorial prefactor $1/\sqrt{N!}$; it is normalized exactly when the Gram determinant of its orbitals equals one, for example when they are orthonormal.
+A Slater determinant is an antisymmetrized product of one-electron spin-orbitals. The factor $1/\sqrt{N!}$ is part of the definition; the orbitals need not be normalized.
 
-Let $x=(r,s)\in\mathbb R^3\times\{\uparrow,\downarrow\}$, with $\int dx$ meaning integration over $r$ and summation over $s$, and let $\varphi_1,\dots,\varphi_N\in L^2(\mathbb R^3\times\{\uparrow,\downarrow\})$, $N\ge1$. The Slater determinant built from them is the $L^2$ class of
-
-$$
-\Phi(x_1,\dots,x_N)=\frac{1}{\sqrt{N!}}\det\bigl[\varphi_i(x_j)\bigr]_{i,j=1}^{N}=\sqrt{N!}\,\mathcal A\bigl(\varphi_1(x_1)\cdots\varphi_N(x_N)\bigr),\qquad \mathcal A=\frac{1}{N!}\sum_{\sigma\in S_N}\operatorname{sgn}(\sigma)P_\sigma,
-$$
-
-where $P_\sigma$ permutes the electron coordinates and all equalities hold almost everywhere. Properties: $\Phi$ is antisymmetric under exchange of any two coordinates; $\mathcal A$ is an orthogonal projection on $L^2((\mathbb R^3\times\{\uparrow,\downarrow\})^N)$; and
+Let $N\geq1$ be an integer and let $X=\mathbb R^3\times\{\uparrow,\downarrow\}$. Write $x_j=(r_j,s_j)$ for the position and spin of electron $j$. Use Lebesgue measure on position, counting measure on spin, and their product $\mu$ on $X$. For an ordered list of complex spin-orbitals $\varphi_1,\ldots,\varphi_N$ in $L^2(X,\mu;\mathbb C)$, define its Slater determinant to be the class in $L^2(X^N,\mu^{\otimes N};\mathbb C)$ represented by
 
 $$
-\langle\Phi_\varphi,\Phi_\chi\rangle=\det\bigl[\langle\varphi_i,\chi_j\rangle\bigr]_{i,j=1}^{N},
+\Phi_\varphi(x_1,\ldots,x_N)=\frac{1}{\sqrt{N!}}\det\!\big[\varphi_i(x_j)\big]_{i,j=1}^N.
 $$
 
-so $\|\Phi\|^2$ is the Gram determinant of the orbitals, $\Phi=0$ if and only if the orbitals are linearly dependent, and $\|\Phi\|=1$ if and only if that Gram determinant is $1$; orthonormality is sufficient but not necessary (for orthonormal $e_1,e_2$ the pair $2e_1,\frac12e_2$ has Gram determinant $1$). Without orthonormality the prefactor does not normalize: for $N=1$ and $\varphi_1=2u$ with $\|u\|=1$, $\|\Phi\|=2$.
+Rows index orbitals and columns index electron coordinates. Transposing the matrix gives the equivalent electron-row convention. Choose measurable representatives of the orbitals; the resulting $L^2$ class does not depend on that choice. No orthogonality or normalization is assumed.
+
+## Remarks
+
+Lewin, Lieb and Seiringer use the displayed coordinate determinant for an orthonormal list (§2.4, Eq. (19)). Here the same expression defines $\Phi_\varphi$ for an arbitrary ordered list. The [overlap formula](overlap-of-two-slater-determinants.md) gives the normalization criterion. For determinants indexed by occupied modes of an ordered orthonormal family, see its [occupation-state specialization](overlap-of-two-slater-determinants.md#remarks).
+
+For coordinate antisymmetry (permuting the electron coordinates by $\sigma$ multiplies $\Phi_\varphi$ by $\operatorname{sgn}(\sigma)$) and the projection property of the signed permutation average $\mathcal A$, see [antisymmetrized products and the exclusion principle](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/antisymmetrized-products-and-the-exclusion-principle.md). In that convention the prefactor on the averaged orbital product is $\sqrt{N!}$, rather than the $1/\sqrt{N!}$ on the determinant above.
+
+**SI convention.** The IUPAC *Green Book* (§2.4, p. 18, note 3) gives $\mathrm{m}^{-3/2}$ for a normalized one-particle wavefunction in three spatial dimensions; the spin wavefunctions have unit one (p. 19). If each orbital is expressed in those units, every term of the displayed determinant is a product of $N$ orbital amplitudes and the factorial is dimensionless, giving $\mathrm{m}^{-3N/2}$ for $\Phi_\varphi$. The latter unit follows from the definition; it is not a normalization condition on the list.
 
 ## Context
 
-Undergraduate. The Hartree–Fock reference, the configuration-interaction basis and the computational basis states of fermion-to-qubit encodings are Slater determinants. For real finite-dimensional spaces the overlap formula agrees with the Gram-determinant inner product on exterior powers in Mathlib (`exteriorPower.inner_ιMulti_ιMulti`, with the transposed matrix convention); the comparison is informal.
+A Hartree–Fock reference uses one determinant; configuration interaction allows a linear combination of them. A general antisymmetric state need not be a single determinant. In the occupation-number convention of Cao et al. (§2.3), each bit in a basis label specifies whether its spin-orbital is occupied. The label corresponds to a determinant of the occupied orbitals, not to a separate electron for each qubit. Approximating a physical state by one determinant is a modeling choice, not a consequence of this definition.
 
 ## Depends on
 
-None.
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), with $p=2$ and complex values.
+- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), applied to the finite orbital-value matrix.
 
 ## Proof depends on
 
-None.
+- [Tonelli for products](../../../MeasureTheory/integration/products-of-measures-with-densities/lintegral-fintype-prod-eq-prod.md), applied to squared orbital magnitudes.
 
 ## Expansion
 
-Antisymmetry is the alternating property of the determinant. Each $P_\sigma$ is unitary (Fubini, measure-preserving permutation of coordinates), so $\mathcal A$ is Hermitian, and $\mathcal A^2=\mathcal A$ by reindexing the double sum over the group. For the overlap, move $\mathcal A$ to one side: $\langle\Phi_\varphi,\Phi_\chi\rangle=N!\langle\prod_i\varphi_i(x_i),\mathcal A\prod_i\chi_i(x_i)\rangle=\sum_\sigma\operatorname{sgn}\sigma\prod_i\langle\varphi_i,\chi_{\sigma(i)}\rangle$, the Leibniz expansion of the Gram determinant. Provenance: for arbitrary, not necessarily orthonormal, orbitals this is Löwdin's overlap formula as proved by Rodríguez-Laguna, Robledo and Dukelsky, $\langle A|B\rangle=\det S$ with $S_{ij}=\langle a_i|b_j\rangle$ for determinants generated by arbitrary creation operators; a finite family of $L^2$ orbitals spans a finite-dimensional space, where their second-quantized statement applies. The norm statements are its diagonal case, and the orthonormal case is the one in the lecture notes.
+Each term of the determinant is a product of one orbital in each coordinate. Its squared $L^2$ norm is the product of their squared norms by Tonelli, so the finite sum is in $L^2$. Replacing a representative off a null set changes the expression only on a finite union of null coordinate cylinders in the product measure.
 
 ## Sources
 
-- Krzysztof Szalewicz et al., *Advanced Molecular Science: Electronic Structure Theory*, lecture notes, University of Delaware (dated December 17, 2017), §II.B (pp. 10–12) and §IV.A, Eqs. (20)–(21) (pp. 19–21). [physics.udel.edu/~szalewic/teach/838-17/lectures.pdf](https://www.physics.udel.edu/~szalewic/teach/838-17/lectures.pdf)
-- Yudong Cao, Jonathan Romero, Jonathan P. Olson, Matthias Degroote, Peter D. Johnson, Mária Kieferová, Ian D. Kivlichan, Tim Menke, Borja Peropadre, Nicolas P. D. Sawaya, Sukin Sim, Libor Veis and Alán Aspuru-Guzik, *Quantum Chemistry in the Age of Quantum Computing*, Chem. Rev. 119 (2019) 10856–10915, <https://doi.org/10.1021/acs.chemrev.8b00803>; numbers from arXiv:1812.09976v2, Appendix A (spin-orbitals) and Appendix B (determinant basis). <https://arxiv.org/abs/1812.09976v2>
-- Javier Rodríguez-Laguna, Luis Miguel Robledo and Jorge Dukelsky, *Efficient computation of matrix elements of generic Slater determinants*, Phys. Rev. A 101 (2020) 012105, <https://doi.org/10.1103/PhysRevA.101.012105>; numbers from arXiv:1909.12634v1, Sec. II, Eqs. (1)–(12) (Löwdin overlap identity, $\langle A|B\rangle=\det(S)$). <https://arxiv.org/abs/1909.12634v1>
+- M. Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional Theory*, in *Density Functional Theory* (Springer, 2023), [doi:10.1007/978-3-031-22340-2_3](https://doi.org/10.1007/978-3-031-22340-2_3); [arXiv:1912.10424v4](https://arxiv.org/abs/1912.10424v4), “Notation,” pp. 2–3 (position integral and spin sum), and §2.4, Eq. (19) (coordinate determinant with orbital index on rows).
+- E. R. Cohen et al., *Quantities, Units and Symbols in Physical Chemistry* (IUPAC Green Book), 3rd ed., RSC, 2007, [doi:10.1039/9781847557889](https://doi.org/10.1039/9781847557889), [§2.4, pp. 18–20](https://iupac.org/wp-content/uploads/2019/05/IUPAC-GB3-2012-2ndPrinting-PDFsearchable.pdf#page=32). See “wavefunction,” note 3, and “spin wavefunction,” note 9, for the unit conventions; §2.4.1, “total wavefunction,” note 18, gives the occupied-orbital determinant.
+- Y. Cao et al., *Quantum Chemistry in the Age of Quantum Computing*, *Chemical Reviews* **119** (2019), 10856–10915, [doi:10.1021/acs.chemrev.8b00803](https://doi.org/10.1021/acs.chemrev.8b00803). In [arXiv:1812.09976v2](https://arxiv.org/abs/1812.09976v2), §2.1 describes Hartree–Fock and configuration interaction; §2.3, p. 28, gives the occupation-basis correspondence. Appendix A describes spin-orbitals; Appendix B describes mappings to qubits.

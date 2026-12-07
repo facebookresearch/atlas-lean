@@ -60,67 +60,18 @@ variable {d : ℕ}
 
 /-! ## A. Monotonicity in the box -/
 
-lemma icb_plus_box_monotone {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
-    {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A) :
-    (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real A
-      ≤ (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A := by
-  set g0 : ConfigSpace (Site d) → ℝ := A.indicator (fun _ => (1:ℝ)) with hg0
-  have hcds := consistency_double_sum hNm (plusField d) β h g0
-  have hpm_m : (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real A
-      = ∑ σ : {x // x ∈ box d m} → Bool,
-          fvProb (plusField d) m (bondFinsetTouch d m) β h σ * g0 (glue (plusField d) σ) := by
-    rw [plusMeasure_coe, fvMeasure_real_eq (plusField d) m (bondFinsetTouch d m) β h hA]
-  rw [hpm_m, ← hcds]
-  have hterm : ∀ σ : {x // x ∈ box d m} → Bool,
-      fvProb (plusField d) m (bondFinsetTouch d m) β h σ
-        * ∑ τ : {x // x ∈ box d N} → Bool,
-            fvProb (glue (plusField d) σ) N (bondFinsetTouch d N) β h τ
-              * g0 (glue (glue (plusField d) σ) τ)
-      ≤ fvProb (plusField d) m (bondFinsetTouch d m) β h σ
-          * (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A := by
-    intro σ
-    apply mul_le_mul_of_nonneg_left _ (fvProb_nonneg _ _ _ _ _ _)
-    have hinner : (∑ τ : {x // x ∈ box d N} → Bool,
-            fvProb (glue (plusField d) σ) N (bondFinsetTouch d N) β h τ
-              * g0 (glue (glue (plusField d) σ) τ))
-        = (fvMeasure (glue (plusField d) σ) N (bondFinsetTouch d N) β h).real A := by
-      rw [fvMeasure_real_eq (glue (plusField d) σ) N (bondFinsetTouch d N) β h hA]
-    rw [hinner]
-    have hdom :=
-      (fvMeasure_le_plusField N (bondFinsetTouch d N) β h hβ hh (glue (plusField d) σ)).real
-        A hA hAinc
-    refine hdom.trans (le_of_eq ?_)
-    rw [plusMeasure_coe]
-  calc (∑ σ : {x // x ∈ box d m} → Bool,
-          fvProb (plusField d) m (bondFinsetTouch d m) β h σ
-            * ∑ τ : {x // x ∈ box d N} → Bool,
-                fvProb (glue (plusField d) σ) N (bondFinsetTouch d N) β h τ
-                  * g0 (glue (glue (plusField d) σ) τ))
-      ≤ ∑ σ : {x // x ∈ box d m} → Bool,
-          fvProb (plusField d) m (bondFinsetTouch d m) β h σ
-            * (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A :=
-        Finset.sum_le_sum (fun σ _ => hterm σ)
-    _ = (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A := by
-        rw [← Finset.sum_mul, fvProb_sum_eq_one, one_mul]
-
-lemma icb_multiOpen_glue_ovrBox_eq {N m : ℕ} (hNm : N ≤ m) (S : Finset (Site d))
-    (hS : ∀ x ∈ S, x ∉ box d N)
-    (σ : {x // x ∈ box d m} → Bool) (τ : {x // x ∈ box d N} → Bool) :
-    (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) (ovrBox hNm σ τ))
-      = (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) σ) := by
-  have heq : ∀ x ∈ S, glue (plusField d) (ovrBox hNm σ τ) x = glue (plusField d) σ x :=
-    fun x hx => glue_ovrBox_eq_off_box hNm (plusField d) σ τ (hS x hx)
-  by_cases hmem : glue (plusField d) (ovrBox hNm σ τ) ∈ fmu_multiOpen S
-  · have hmem' : glue (plusField d) σ ∈ fmu_multiOpen S := by
-      intro x hx; rw [← heq x hx]; exact hmem x hx
-    rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem']
-  · have hmem' : glue (plusField d) σ ∉ fmu_multiOpen S := by
-      intro hc; apply hmem; intro x hx; rw [heq x hx]; exact hc x hx
-    rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem hmem']
-
-lemma icb_box_cross_cap {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
-    {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A)
-    (S : Finset (Site d)) (hS : ∀ x ∈ S, x ∉ box d N) :
+/-- Let `N ≤ m`, `0 ≤ β`, `0 ≤ h`, and let `A` be measurable and increasing. Suppose that for
+every `σ` on the `m`-box and `τ` on the `N`-box, the indicator of `fmu_multiOpen S` takes the
+same value at `glue (plusField d) (ovrBox hNm σ τ)` as at `glue (plusField d) σ`, i.e. it does
+not change when the `N`-box is overwritten by `τ`. Then the `m`-box plus measure of
+`A ∩ fmu_multiOpen S` is at most the `N`-box plus measure of `A` times the `m`-box plus measure
+of `fmu_multiOpen S`. -/
+private lemma icb_box_cross_cap_of_indicator_eq {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β)
+    (hh : 0 ≤ h) {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A)
+    (S : Finset (Site d))
+    (hS : ∀ (σ : {x // x ∈ box d m} → Bool) (τ : {x // x ∈ box d N} → Bool),
+      (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) (ovrBox hNm σ τ))
+        = (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) σ)) :
     (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real (A ∩ fmu_multiOpen S)
       ≤ (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A
         * (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real (fmu_multiOpen S) := by
@@ -159,7 +110,7 @@ lemma icb_box_cross_cap {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β
           (fun _ => (1:ℝ)) (fun _ => (1:ℝ)) y
         simpa using this
       rw [hind, glue_glue_eq_glue_ovrBox hNm (plusField d) σ τ,
-        icb_multiOpen_glue_ovrBox_eq hNm S hS σ τ,
+        hS σ τ,
         ← glue_glue_eq_glue_ovrBox hNm (plusField d) σ τ]
       ring
     rw [Finset.sum_congr rfl (fun τ _ => hsplit τ), ← Finset.mul_sum]
@@ -195,6 +146,40 @@ lemma icb_box_cross_cap {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β
                 hBmeas]]
         rw [Finset.mul_sum]
         apply Finset.sum_congr rfl; intro σ _; ring
+
+lemma icb_plus_box_monotone {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
+    {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A) :
+    (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real A
+      ≤ (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A := by
+  have hempty : fmu_multiOpen (∅ : Finset (Site d)) = univ := by
+    ext ω; simp [fmu_multiOpen]
+  simpa [hempty] using
+    icb_box_cross_cap_of_indicator_eq hNm β h hβ hh hA hAinc (∅ : Finset (Site d))
+      (by simp [hempty])
+
+lemma icb_multiOpen_glue_ovrBox_eq {N m : ℕ} (hNm : N ≤ m) (S : Finset (Site d))
+    (hS : ∀ x ∈ S, x ∉ box d N)
+    (σ : {x // x ∈ box d m} → Bool) (τ : {x // x ∈ box d N} → Bool) :
+    (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) (ovrBox hNm σ τ))
+      = (fmu_multiOpen S).indicator (fun _ => (1:ℝ)) (glue (plusField d) σ) := by
+  have heq : ∀ x ∈ S, glue (plusField d) (ovrBox hNm σ τ) x = glue (plusField d) σ x :=
+    fun x hx => glue_ovrBox_eq_off_box hNm (plusField d) σ τ (hS x hx)
+  by_cases hmem : glue (plusField d) (ovrBox hNm σ τ) ∈ fmu_multiOpen S
+  · have hmem' : glue (plusField d) σ ∈ fmu_multiOpen S := by
+      intro x hx; rw [← heq x hx]; exact hmem x hx
+    rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem']
+  · have hmem' : glue (plusField d) σ ∉ fmu_multiOpen S := by
+      intro hc; apply hmem; intro x hx; rw [heq x hx]; exact hc x hx
+    rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem hmem']
+
+lemma icb_box_cross_cap {N m : ℕ} (hNm : N ≤ m) (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
+    {A : Set (ConfigSpace (Site d))} (hA : MeasurableSet A) (hAinc : IsIncreasing A)
+    (S : Finset (Site d)) (hS : ∀ x ∈ S, x ∉ box d N) :
+    (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real (A ∩ fmu_multiOpen S)
+      ≤ (plusMeasure d N β h : Measure (ConfigSpace (Site d))).real A
+        * (plusMeasure d m β h : Measure (ConfigSpace (Site d))).real (fmu_multiOpen S) :=
+  icb_box_cross_cap_of_indicator_eq hNm β h hβ hh hA hAinc S
+    (icb_multiOpen_glue_ovrBox_eq hNm S hS)
 
 /-! ## B. Disjoint boxes and the upper bound -/
 

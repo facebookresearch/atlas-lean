@@ -130,6 +130,19 @@ private theorem exists_sq_modEq_of_ternary {a b c : ℤ} (hc0 : c ≠ 0) (hc : S
       nlinarith
     exact ih _ hlt x₁ y₁ z₁ rfl hne₁ hQ₁
 
+/-- If the naturals `i` and `j` are both below `Nat.sqrt (m.natAbs * n.natAbs) + 1`, then
+`((i : ℤ) - j) ^ 2 ≤ |m| * |n|`. -/
+private theorem sq_sub_le_abs_mul_abs {m n : ℤ} {i j : ℕ}
+    (hi : i < Nat.sqrt (m.natAbs * n.natAbs) + 1) (hj : j < Nat.sqrt (m.natAbs * n.natAbs) + 1) :
+    ((i : ℤ) - j) ^ 2 ≤ |m| * |n| := by
+  set X := Nat.sqrt (m.natAbs * n.natAbs)
+  have hX2 : (X : ℤ) ^ 2 ≤ (m.natAbs : ℤ) * n.natAbs := by
+    exact_mod_cast Nat.sqrt_le' (m.natAbs * n.natAbs)
+  rw [Int.abs_eq_natAbs m, Int.abs_eq_natAbs n]
+  have h1 : (i : ℤ) - j ≤ X := by omega
+  have h2 : -(X : ℤ) ≤ (i : ℤ) - j := by omega
+  nlinarith
+
 /-- Pigeonhole step: a nonzero small `(x, y, z)` satisfying three linear congruences. -/
 private theorem exists_small_of_dvd {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
     (r s t : ℤ) :
@@ -191,27 +204,20 @@ private theorem exists_small_of_dvd {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) 
   · have := hf3.neg_right
     convert this using 1
     ring
-  · have hb' : |b| = (B : ℤ) := Int.abs_eq_natAbs b
-    have hc' : |c| = (C : ℤ) := Int.abs_eq_natAbs c
-    have hX2 : (X : ℤ) ^ 2 ≤ (B : ℤ) * C := by exact_mod_cast Nat.sqrt_le' (B * C)
-    rw [hb', hc']
-    have h1 : ((p.1 : ℕ) : ℤ) - (q.1 : ℕ) ≤ X := by omega
-    have h2 : -(X : ℤ) ≤ ((p.1 : ℕ) : ℤ) - (q.1 : ℕ) := by omega
-    nlinarith
-  · have ha' : |a| = (A : ℤ) := Int.abs_eq_natAbs a
-    have hc' : |c| = (C : ℤ) := Int.abs_eq_natAbs c
-    have hY2 : (Y : ℤ) ^ 2 ≤ (A : ℤ) * C := by exact_mod_cast Nat.sqrt_le' (A * C)
-    rw [ha', hc']
-    have h1 : ((p.2.1 : ℕ) : ℤ) - (q.2.1 : ℕ) ≤ Y := by omega
-    have h2 : -(Y : ℤ) ≤ ((p.2.1 : ℕ) : ℤ) - (q.2.1 : ℕ) := by omega
-    nlinarith
-  · have ha' : |a| = (A : ℤ) := Int.abs_eq_natAbs a
-    have hb' : |b| = (B : ℤ) := Int.abs_eq_natAbs b
-    have hZ2 : (Z : ℤ) ^ 2 ≤ (A : ℤ) * B := by exact_mod_cast Nat.sqrt_le' (A * B)
-    rw [ha', hb']
-    have h1 : ((p.2.2 : ℕ) : ℤ) - (q.2.2 : ℕ) ≤ Z := by omega
-    have h2 : -(Z : ℤ) ≤ ((p.2.2 : ℕ) : ℤ) - (q.2.2 : ℕ) := by omega
-    nlinarith
+  · exact sq_sub_le_abs_mul_abs hpX hqX
+  · exact sq_sub_le_abs_mul_abs hpY hqY
+  · exact sq_sub_le_abs_mul_abs hpZ hqZ
+
+/-- If `m` and `n` are coprime, `m ∣ n * u - r * v` and `m ∣ -(n * d) - r ^ 2`, then
+`m ∣ n * u ^ 2 + d * v ^ 2`. -/
+private theorem dvd_mul_sq_add_mul_sq {m n d u v r : ℤ} (hmn : IsCoprime m n)
+    (huv : m ∣ n * u - r * v) (hr : m ∣ -(n * d) - r ^ 2) : m ∣ n * u ^ 2 + d * v ^ 2 := by
+  obtain ⟨k₁, hk₁⟩ := huv
+  obtain ⟨k₂, hk₂⟩ := hr
+  have h : m ∣ n * (n * u ^ 2 + d * v ^ 2) :=
+    ⟨2 * k₁ * r * v + m * k₁ ^ 2 - k₂ * v ^ 2, by
+      linear_combination (n * u + r * v + m * k₁) * hk₁ - v ^ 2 * hk₂⟩
+  exact hmn.dvd_of_dvd_mul_left h
 
 /-- The three linear congruences make `a x ^ 2 + b y ^ 2 + c z ^ 2` divisible by `a b c`. -/
 private theorem mul_dvd_of_dvd {a b c r s t x y z : ℤ} (hab : IsCoprime a b)
@@ -219,34 +225,16 @@ private theorem mul_dvd_of_dvd {a b c r s t x y z : ℤ} (hab : IsCoprime a b)
     (hs : b ∣ -(a * c) - s ^ 2) (ht : c ∣ -(a * b) - t ^ 2) (hx : a ∣ b * y - r * z)
     (hy : b ∣ c * z - s * x) (hz : c ∣ a * x - t * y) :
     a * b * c ∣ a * x ^ 2 + b * y ^ 2 + c * z ^ 2 := by
-  obtain ⟨k₁, hk₁⟩ := hx
-  obtain ⟨k₂, hk₂⟩ := hr
-  obtain ⟨k₃, hk₃⟩ := hy
-  obtain ⟨k₄, hk₄⟩ := hs
-  obtain ⟨k₅, hk₅⟩ := hz
-  obtain ⟨k₆, hk₆⟩ := ht
   have hA : a ∣ a * x ^ 2 + b * y ^ 2 + c * z ^ 2 := by
-    have h : a ∣ b * (b * y ^ 2 + c * z ^ 2) :=
-      ⟨2 * k₁ * r * z + a * k₁ ^ 2 - k₂ * z ^ 2, by
-        linear_combination (b * y + r * z + a * k₁) * hk₁ - z ^ 2 * hk₂⟩
-    have h' := hab.dvd_of_dvd_mul_left h
-    have e : a * x ^ 2 + b * y ^ 2 + c * z ^ 2 = a * x ^ 2 + (b * y ^ 2 + c * z ^ 2) := by ring
-    rw [e]
-    exact dvd_add (dvd_mul_right a _) h'
+    rw [add_assoc]
+    exact dvd_add (dvd_mul_right a _) (dvd_mul_sq_add_mul_sq hab hx hr)
   have hB : b ∣ a * x ^ 2 + b * y ^ 2 + c * z ^ 2 := by
-    have h : b ∣ c * (c * z ^ 2 + a * x ^ 2) :=
-      ⟨2 * k₃ * s * x + b * k₃ ^ 2 - k₄ * x ^ 2, by
-        linear_combination (c * z + s * x + b * k₃) * hk₃ - x ^ 2 * hk₄⟩
-    have h' := hbc.dvd_of_dvd_mul_left h
     have e : a * x ^ 2 + b * y ^ 2 + c * z ^ 2 = b * y ^ 2 + (c * z ^ 2 + a * x ^ 2) := by ring
     rw [e]
-    exact dvd_add (dvd_mul_right b _) h'
-  have hC : c ∣ a * x ^ 2 + b * y ^ 2 + c * z ^ 2 := by
-    have h : c ∣ a * (a * x ^ 2 + b * y ^ 2) :=
-      ⟨2 * k₅ * t * y + c * k₅ ^ 2 - k₆ * y ^ 2, by
-        linear_combination (a * x + t * y + c * k₅) * hk₅ - y ^ 2 * hk₆⟩
-    have h' := hac.symm.dvd_of_dvd_mul_left h
-    exact dvd_add h' (dvd_mul_right c _)
+    rw [mul_comm a c] at hs
+    exact dvd_add (dvd_mul_right b _) (dvd_mul_sq_add_mul_sq hbc hy hs)
+  have hC : c ∣ a * x ^ 2 + b * y ^ 2 + c * z ^ 2 :=
+    dvd_add (dvd_mul_sq_add_mul_sq hac.symm hz ht) (dvd_mul_right c _)
   exact (hac.mul_left hbc).mul_dvd (hab.mul_dvd hA hB) hC
 
 /-- Sufficiency when `a` and `b` are positive and `c` is negative. -/
