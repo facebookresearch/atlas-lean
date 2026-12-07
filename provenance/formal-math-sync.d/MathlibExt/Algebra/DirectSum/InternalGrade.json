@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/DirectSum/InternalGrade.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "43cdd9e0ac9d16ea91c95bc0187dd73234bad1bb85664d1f66933bd416b11763",
+      "rationale": "Add the Atlas header and mathematical coordinate/graded-action documentation to the recorded 9a495da file. Remove its duplicate ModuleCoordinates ring-only aliases and internalGrade_finite wrapper; the semiring coordinate interface still applies to rings, while native DirectSum.of_injective and Module.Finite.range provide the injectivity/finiteness facts directly. Retain the actual decomposition and graded action. Backport this interface cleanup and its dependent generic-name substitutions. Correct the native DirectSum.of_injective call to name its implicit beta family, as verified by the completed46103981488 compiler diagnostics; all maps, hypotheses, universes, source notices and13 client assertions remain unchanged. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "34384b830f4f6816f550c380aedc3cb53e00e66bebafa298fda5024e2cc2c1e0"
+    }
+  ]
+}

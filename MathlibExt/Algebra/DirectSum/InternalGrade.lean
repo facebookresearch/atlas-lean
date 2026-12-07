@@ -22,8 +22,9 @@ is an internal homogeneous component. Each summand is linearly equivalent to its
 these ranges decompose the total direct sum: the i-th decomposition coordinate of x, viewed in
 the total module, is the element supported at i with value x i.
 
-Finite generation of a summand transfers to its coordinate range. The same constructions are
-specialized to modules over a ring. For a graded semiring A indexed by an additive monoid I
+Finite generation of a summand transfers to its coordinate range by the native range instance.
+The semiring construction also applies to modules over rings. For a graded semiring A indexed by an
+additive monoid I
 and a graded module M indexed by an I-set J, the coordinate ranges carry the graded action:
 degree i acting on degree j has degree i +ᵥ j.
 
@@ -63,16 +64,10 @@ theorem mem_internalGrade_iff (x : ⨁ i, M i) (i : ι) :
   change (∃ y : M i, DirectSum.lof A ι M i y = x) ↔ _
   simp only [DirectSum.lof_eq_of]
 
-private theorem lof_injective (i : ι) :
-    Function.Injective (DirectSum.lof A ι M i) := by
-  intro x y h
-  have hi := congrArg (fun z : ⨁ i, M i ↦ z i) h
-  simpa using hi
-
 private noncomputable def lofEquivInternalGrade (i : ι) :
     M i ≃ₗ[A] internalGrade A ι M i :=
   LinearEquiv.ofInjective (DirectSum.lof A ι M i)
-    (lof_injective A ι M i)
+    (by exact DirectSum.of_injective (β := M) i)
 
 /-- For a semiring A, an index type ι with decidable equality and A-semimodules M i, the inclusion
 at i induces the A-linear equivalence M i ≃ₗ[A] internalGrade A ι M i. It sends y to the
@@ -154,17 +149,56 @@ theorem coe_decompose_internalGrade (x : ⨁ i, M i) (i : ι) :
     internalGrade A ι M i) : ⨁ i, M i) = _
   rfl
 
-/-- For a semiring A, an index type ι with decidable equality and A-semimodules M i, if M i is
-finitely generated over A, then the submodule internalGrade A ι M i is finitely generated over
-A. The hypothesis concerns the chosen summand i. -/
-theorem internalGrade_finite (i : ι) [Module.Finite A (M i)] :
-    Module.Finite A (internalGrade A ι M i) :=
-  Module.Finite.of_surjective
-    (DirectSum.lof A ι M i).rangeRestrict
-    (DirectSum.lof A ι M i).surjective_rangeRestrict
-
 end Coordinates
 
+
+
+section GradedSMul
+
+universe uR uI uA uJ uM
+
+/-- Let R be a semiring, I an additive monoid and J an I-set, both with decidable equality. Let A
+i and M j be R-semimodules, with A a graded semiring and M a graded A-module. If x belongs to
+internalGrade R I A i and y belongs to internalGrade R J M j, then x • y belongs to
+internalGrade R J M (i +ᵥ j). For included homogeneous elements a and m, this action is the
+inclusion of their graded scalar product. -/
+instance internalGradeGradedSMul
+    (R : Type uR) [Semiring R]
+    {I : Type uI} {J : Type uJ}
+    [DecidableEq I] [DecidableEq J]
+    [AddMonoid I] [AddAction I J]
+    (A : I → Type uA)
+    [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
+    (M : J → Type uM)
+    [∀ j, AddCommMonoid (M j)] [∀ j, Module R (M j)]
+    [DirectSum.GSemiring A]
+    [DirectSum.Gmodule A M] :
+    SetLike.GradedSMul
+      (DirectSum.internalGrade R I A)
+      (DirectSum.internalGrade R J M) := by
+  refine { smul_mem := ?_ }
+  intro i j x y hx hy
+  rw [mem_internalGrade_iff] at hx hy ⊢
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨m, rfl⟩ := hy
+  exact ⟨GradedMonoid.GSMul.smul a m,
+    (DirectSum.Gmodule.of_smul_of A M a m).symm⟩
+
+end GradedSMul
+
+end DirectSum
+
+namespace DirectSum
+section FiniteCoordinateCompatibility
+universe uCompatA uCompatI uCompatM
+variable (A : Type uCompatA) [Semiring A] (ι : Type uCompatI) [DecidableEq ι]
+  (M : ι → Type uCompatM) [∀ i, AddCommMonoid (M i)] [∀ i, Module A (M i)]
+/-- A finitely generated summand has a finitely generated coordinate-range submodule. -/
+theorem internalGrade_finite (i : ι) [Module.Finite A (M i)] :
+    Module.Finite A (internalGrade A ι M i) :=
+  Module.Finite.of_surjective (DirectSum.lof A ι M i).rangeRestrict
+    (DirectSum.lof A ι M i).surjective_rangeRestrict
+end FiniteCoordinateCompatibility
 section ModuleCoordinates
 
 universe uA uι uM
@@ -224,38 +258,4 @@ theorem moduleInternalGrade_finite (i : ι) [Module.Finite A (M i)] :
   internalGrade_finite A ι M i
 
 end ModuleCoordinates
-
-section GradedSMul
-
-universe uR uI uA uJ uM
-
-/-- Let R be a semiring, I an additive monoid and J an I-set, both with decidable equality. Let A
-i and M j be R-semimodules, with A a graded semiring and M a graded A-module. If x belongs to
-internalGrade R I A i and y belongs to internalGrade R J M j, then x • y belongs to
-internalGrade R J M (i +ᵥ j). For included homogeneous elements a and m, this action is the
-inclusion of their graded scalar product. -/
-instance internalGradeGradedSMul
-    (R : Type uR) [Semiring R]
-    {I : Type uI} {J : Type uJ}
-    [DecidableEq I] [DecidableEq J]
-    [AddMonoid I] [AddAction I J]
-    (A : I → Type uA)
-    [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
-    (M : J → Type uM)
-    [∀ j, AddCommMonoid (M j)] [∀ j, Module R (M j)]
-    [DirectSum.GSemiring A]
-    [DirectSum.Gmodule A M] :
-    SetLike.GradedSMul
-      (DirectSum.internalGrade R I A)
-      (DirectSum.internalGrade R J M) := by
-  refine { smul_mem := ?_ }
-  intro i j x y hx hy
-  rw [mem_internalGrade_iff] at hx hy ⊢
-  obtain ⟨a, rfl⟩ := hx
-  obtain ⟨m, rfl⟩ := hy
-  exact ⟨GradedMonoid.GSMul.smul a m,
-    (DirectSum.Gmodule.of_smul_of A M a m).symm⟩
-
-end GradedSMul
-
 end DirectSum

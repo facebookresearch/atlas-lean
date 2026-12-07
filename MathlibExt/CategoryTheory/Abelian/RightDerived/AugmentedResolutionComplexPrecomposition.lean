@@ -48,7 +48,7 @@ def augmentedComplexPrecompositionProperty (α : P ≅ J ⋙ B) {X : C}
   let : QuasiIso ι := hι
   let : QuasiIso κ := hκ
   HomologicalComplex.homologyMap
-      (CosimplicialCup.complexPrecompositionIso J P B α I ≪≫
+      (((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app I).symm ≪≫
         (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom n ≫
       B.augmentedResolutionToRightDerivedHom K κ n =
     P.augmentedResolutionToRightDerivedHom I ι n ≫

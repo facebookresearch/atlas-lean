@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/FacilityLocationDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce429181bf0a38b8d7c192f3165315764b5c8cd1a95feb5c8367eecca5528451", "rationale": "Moved `FacilityLocationInstance`, `WellFormed`, `FacilityLocationFeasible`, `facilityLocationDec` from WantedExt/Complexity/NPComplete/FacilityLocationWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

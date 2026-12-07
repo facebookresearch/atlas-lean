@@ -58,8 +58,10 @@ theorem map_zero_of_ne_zero {V : Type z} [AddCommGroup V] [Module R V]
 /-- For a commutative ring `R`, an `R`-module `M`, and `x ∈ Λ^0_R M`, the underlying exterior
 element is `algebraMap R (ExteriorAlgebra R M) (exteriorPower.zeroEquiv R M x)`. -/
 theorem zeroPower_value (x : ⋀[R]^0 M) :
-    (x : ExteriorAlgebra R M) = algebraMap R (ExteriorAlgebra R M) (exteriorPower.zeroEquiv R M x) := by
-  have hx : x = (exteriorPower.zeroEquiv R M x) • exteriorPower.ιMulti R 0 (fun i => Fin.elim0 i) := by
+    (x : ExteriorAlgebra R M) =
+      algebraMap R (ExteriorAlgebra R M) (exteriorPower.zeroEquiv R M x) := by
+  have hx : x = (exteriorPower.zeroEquiv R M x) •
+      exteriorPower.ιMulti R 0 (fun i => Fin.elim0 i) := by
     apply (exteriorPower.zeroEquiv R M).injective
     rw [map_smul, exteriorPower.zeroEquiv_ιMulti, smul_eq_mul, mul_one]
   conv_lhs => rw [hx]

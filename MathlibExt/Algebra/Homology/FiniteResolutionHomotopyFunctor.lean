@@ -48,7 +48,7 @@ def finiteResolutionHomotopyFunctor (R : ∀ X : A, FiniteResolution i X)
     A ⥤ HomotopyCategory P (ComplexShape.down ℕ) where
   obj X := (HomotopyCategory.quotient P (ComplexShape.down ℕ)).obj (R X).complex
   map {X Y} f := (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-    (comparisonHom (R X) (R Y) f hproj).map
+    (comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map
   map_id X := comparisonHom_quotient_id (R X) hproj
   map_comp {X Y Z} f g := comparisonHom_quotient_comp (R X) (R Y) (R Z) f g hproj
 
@@ -103,7 +103,7 @@ theorem finiteResolutionHomotopyFunctor_map (R : ∀ X : A, FiniteResolution i X
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) {X Y : A} (f : X ⟶ Y) :
     (finiteResolutionHomotopyFunctor R hproj).map f =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom (R X) (R Y) f hproj).map :=
+        (comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map :=
   rfl
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Assume i(P₀) is projective
@@ -114,8 +114,8 @@ def finiteResolutionHomotopyFunctorMapOutHomotopy
     (R : ∀ X : A, FiniteResolution i X) (hproj : ∀ P₀ : P, Projective (i.obj P₀))
     {X Y : A} (f : X ⟶ Y) :
     Homotopy ((finiteResolutionHomotopyFunctor R hproj).map f).out
-      (comparisonHom (R X) (R Y) f hproj).map :=
-  HomotopyCategory.homotopyOutMap (comparisonHom (R X) (R Y) f hproj).map
+      (comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map :=
+  HomotopyCategory.homotopyOutMap (comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful, with all i(P₀) projective.
 For finite resolutions R,S of the same X, the chosen comparisons over id_X in both directions
@@ -125,18 +125,19 @@ def finiteResolutionComparisonIso {X : A} (R S : FiniteResolution i X)
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).obj R.complex ≅
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).obj S.complex where
   hom := (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-    (comparisonHom R S (𝟙 X) hproj).map
+    (comparisonHomOfProjectiveObjects R S (𝟙 X) hproj).map
   inv := (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-    (comparisonHom S R (𝟙 X) hproj).map
+    (comparisonHomOfProjectiveObjects S R (𝟙 X) hproj).map
   hom_inv_id := by
     let Q := HomotopyCategory.quotient P (ComplexShape.down ℕ)
     calc
-      _ = Q.map ((comparisonHom R S (𝟙 X) hproj).map ≫
-          (comparisonHom S R (𝟙 X) hproj).map) :=
+      _ = Q.map ((comparisonHomOfProjectiveObjects R S (𝟙 X) hproj).map ≫
+          (comparisonHomOfProjectiveObjects S R (𝟙 X) hproj).map) :=
         (Q.map_comp _ _).symm
       _ = Q.map (𝟙 R.complex) := by
         apply HomotopyCategory.eq_of_homotopy
-        have hindex := congrArg (fun t : X ⟶ X => (comparisonHom R R t hproj).map)
+        have hindex := congrArg
+          (fun t : X ⟶ X => (comparisonHomOfProjectiveObjects R R t hproj).map)
           (Category.id_comp (𝟙 X))
         exact (comparisonHomotopyComp R S R (𝟙 X) (𝟙 X) hproj).symm.trans
           ((Homotopy.ofEq hindex).trans (comparisonHomotopyId R hproj))
@@ -144,12 +145,13 @@ def finiteResolutionComparisonIso {X : A} (R S : FiniteResolution i X)
   inv_hom_id := by
     let Q := HomotopyCategory.quotient P (ComplexShape.down ℕ)
     calc
-      _ = Q.map ((comparisonHom S R (𝟙 X) hproj).map ≫
-          (comparisonHom R S (𝟙 X) hproj).map) :=
+      _ = Q.map ((comparisonHomOfProjectiveObjects S R (𝟙 X) hproj).map ≫
+          (comparisonHomOfProjectiveObjects R S (𝟙 X) hproj).map) :=
         (Q.map_comp _ _).symm
       _ = Q.map (𝟙 S.complex) := by
         apply HomotopyCategory.eq_of_homotopy
-        have hindex := congrArg (fun t : X ⟶ X => (comparisonHom S S t hproj).map)
+        have hindex := congrArg
+          (fun t : X ⟶ X => (comparisonHomOfProjectiveObjects S S t hproj).map)
           (Category.id_comp (𝟙 X))
         exact (comparisonHomotopyComp S R S (𝟙 X) (𝟙 X) hproj).symm.trans
           ((Homotopy.ofEq hindex).trans (comparisonHomotopyId S hproj))
@@ -165,25 +167,27 @@ def finiteResolutionHomotopyFunctorComparison
   NatIso.ofComponents (fun X => finiteResolutionComparisonIso (R X) (S X) hproj) (by
     intro X Y f
     let Q := HomotopyCategory.quotient P (ComplexShape.down ℕ)
-    change Q.map (comparisonHom (R X) (R Y) f hproj).map ≫
-        Q.map (comparisonHom (R Y) (S Y) (𝟙 Y) hproj).map =
-      Q.map (comparisonHom (R X) (S X) (𝟙 X) hproj).map ≫
-        Q.map (comparisonHom (S X) (S Y) f hproj).map
+    change Q.map (comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map ≫
+        Q.map (comparisonHomOfProjectiveObjects (R Y) (S Y) (𝟙 Y) hproj).map =
+      Q.map (comparisonHomOfProjectiveObjects (R X) (S X) (𝟙 X) hproj).map ≫
+        Q.map (comparisonHomOfProjectiveObjects (S X) (S Y) f hproj).map
     rw [← Q.map_comp, ← Q.map_comp]
     apply HomotopyCategory.eq_of_homotopy
     have hleft : Homotopy
-        ((comparisonHom (R X) (R Y) f hproj).map ≫
-          (comparisonHom (R Y) (S Y) (𝟙 Y) hproj).map)
-        (comparisonHom (R X) (S Y) f hproj).map := by
+        ((comparisonHomOfProjectiveObjects (R X) (R Y) f hproj).map ≫
+          (comparisonHomOfProjectiveObjects (R Y) (S Y) (𝟙 Y) hproj).map)
+        (comparisonHomOfProjectiveObjects (R X) (S Y) f hproj).map := by
       have hindex := congrArg
-        (fun t : X ⟶ Y => (comparisonHom (R X) (S Y) t hproj).map) (Category.comp_id f)
+        (fun t : X ⟶ Y => (comparisonHomOfProjectiveObjects (R X) (S Y) t hproj).map)
+        (Category.comp_id f)
       exact (comparisonHomotopyComp (R X) (R Y) (S Y) f (𝟙 Y) hproj).symm.trans
         (Homotopy.ofEq hindex)
-    have hright : Homotopy (comparisonHom (R X) (S Y) f hproj).map
-        ((comparisonHom (R X) (S X) (𝟙 X) hproj).map ≫
-          (comparisonHom (S X) (S Y) f hproj).map) := by
+    have hright : Homotopy (comparisonHomOfProjectiveObjects (R X) (S Y) f hproj).map
+        ((comparisonHomOfProjectiveObjects (R X) (S X) (𝟙 X) hproj).map ≫
+          (comparisonHomOfProjectiveObjects (S X) (S Y) f hproj).map) := by
       have hindex := congrArg
-        (fun t : X ⟶ Y => (comparisonHom (R X) (S Y) t hproj).map) (Category.id_comp f)
+        (fun t : X ⟶ Y => (comparisonHomOfProjectiveObjects (R X) (S Y) t hproj).map)
+        (Category.id_comp f)
       exact (Homotopy.ofEq hindex).symm.trans
         (comparisonHomotopyComp (R X) (S X) (S Y) (𝟙 X) f hproj)
     exact hleft.trans hright)
@@ -196,7 +200,7 @@ theorem finiteResolutionHomotopyFunctorComparison_hom_app
     (R S : ∀ X : A, FiniteResolution i X) (hproj : ∀ P₀ : P, Projective (i.obj P₀))
     (X : A) : (finiteResolutionHomotopyFunctorComparison R S hproj).hom.app X =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom (R X) (S X) (𝟙 X) hproj).map :=
+        (comparisonHomOfProjectiveObjects (R X) (S X) (𝟙 X) hproj).map :=
   rfl
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Assume i(P₀) is projective
@@ -207,7 +211,7 @@ theorem finiteResolutionHomotopyFunctorComparison_inv_app
     (R S : ∀ X : A, FiniteResolution i X) (hproj : ∀ P₀ : P, Projective (i.obj P₀))
     (X : A) : (finiteResolutionHomotopyFunctorComparison R S hproj).inv.app X =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom (S X) (R X) (𝟙 X) hproj).map :=
+        (comparisonHomOfProjectiveObjects (S X) (R X) (𝟙 X) hproj).map :=
   rfl
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Assume i(P₀) is projective
@@ -236,13 +240,14 @@ theorem finiteResolutionHomotopyFunctorComparison_trans
   apply NatTrans.ext
   funext X
   change (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom (R X) (S X) (𝟙 X) hproj).map ≫
+        (comparisonHomOfProjectiveObjects (R X) (S X) (𝟙 X) hproj).map ≫
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom (S X) (T X) (𝟙 X) hproj).map =
+        (comparisonHomOfProjectiveObjects (S X) (T X) (𝟙 X) hproj).map =
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-      (comparisonHom (R X) (T X) (𝟙 X) hproj).map
+      (comparisonHomOfProjectiveObjects (R X) (T X) (𝟙 X) hproj).map
   have hindex := congrArg
-    (fun t : X ⟶ X => (comparisonHom (R X) (T X) t hproj).map) (Category.id_comp (𝟙 X))
+    (fun t : X ⟶ X => (comparisonHomOfProjectiveObjects (R X) (T X) t hproj).map)
+    (Category.id_comp (𝟙 X))
   exact (comparisonHom_quotient_comp (R X) (S X) (T X) (𝟙 X) (𝟙 X) hproj).symm.trans
     (congrArg (fun t : (R X).complex ⟶ (T X).complex =>
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map t) hindex)

@@ -166,7 +166,8 @@ theorem closingDescent_sum {n : ℕ} (σ : Perm (Fin (n + 1))) :
   classical
   simp_rw [closingDescent_at_cut]
   exact Fintype.sum_equiv (closingCutEquiv n)
-    (fun r : Fin (n + 1) => if σ (finRotate (n + 1) (closingCutEquiv n r)) < σ (closingCutEquiv n r) then 1 else 0)
+    (fun r : Fin (n + 1) =>
+      if σ (finRotate (n + 1) (closingCutEquiv n r)) < σ (closingCutEquiv n r) then 1 else 0)
     (fun i : Fin (n + 1) => if σ (finRotate (n + 1) i) < σ i then 1 else 0)
     (fun _ => rfl)
 
@@ -208,9 +209,11 @@ theorem sum_descentNumber_rotations {T : Type*} [AddCommMonoid T]
   have hcard : S.card = cyclicDescentNumber σ := by
     calc
       _ = ∑ r ∈ S, (1 : ℕ) := by simp
-      _ = ∑ r : Fin (n + 1), if closingDescent σ r then 1 else 0 := by dsimp only [S]; rw [Finset.sum_filter]
+      _ = ∑ r : Fin (n + 1), if closingDescent σ r then 1 else 0 := by
+        dsimp only [S]; rw [Finset.sum_filter]
       _ = _ := closingDescent_sum σ
-  have hneg : Finset.univ.filter (fun r : Fin (n + 1) => ¬ closingDescent σ r) = Finset.univ \ S := by
+  have hneg : Finset.univ.filter (fun r : Fin (n + 1) => ¬ closingDescent σ r) =
+      Finset.univ \ S := by
     ext r
     simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff, not_and, not_true]
   have hnegcard : (Finset.univ.filter (fun r : Fin (n + 1) => ¬ closingDescent σ r)).card =

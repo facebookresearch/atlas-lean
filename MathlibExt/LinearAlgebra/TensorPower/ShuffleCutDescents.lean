@@ -12,6 +12,7 @@ module
 public import MathlibExt.LinearAlgebra.TensorPower.ShuffleCuts
 public import MathlibExt.Combinatorics.Perm.EulerianPolynomialCoefficients
 public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
 # Shuffle cuts and descent multiplicities
@@ -41,17 +42,10 @@ namespace TensorPower
 
 For n ≥ 0, weak cuts (p,q) with p,q≥0 and p+q=n are equivalent to Fin(n+1) by (p,q) ↦ p. The
 inverse sends i to (i,n-i), including both empty-block endpoints. -/
-def shuffleDegreeCutPosition (n : ℕ) : ShuffleDegreeCut n ≃ Fin (n + 1) where
-  toFun z := ⟨z.1.1, by have h := z.2; omega⟩
-  invFun i := ⟨(i.val, n - i.val), by have hi := i.isLt; omega⟩
-  left_inv z := by
-    apply Subtype.ext
-    apply Prod.ext
-    · rfl
-    · change n - z.1.1 = z.1.2
-      have h := z.2
-      omega
-  right_inv i := by apply Fin.ext; rfl
+def shuffleDegreeCutPosition (n : ℕ) : DoubleComplex.Diag n ≃ Fin (n + 1) :=
+  (Equiv.subtypeEquivRight (fun p : ℕ × ℕ =>
+    show p.1 + p.2 = n ↔ p ∈ Finset.antidiagonal n from
+      Finset.mem_antidiagonal.symm)).trans (Finset.Nat.antidiagonalEquivFin n)
 
 /-- A cut containing every descent boundary.
 
@@ -110,7 +104,7 @@ theorem card_compatibleTwoCuts {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 
 For a weak cut (p,q) of n, identifying Fin(p+q) with Fin n gives an equivalence from
 (p,q)-shuffles to permutations σ ∈ Sₙ with descentBoundaries(σ) ⊆ {p}. -/
-def shuffleDegreeCutShuffleEquiv {n : ℕ} (z : ShuffleDegreeCut n) :
+def shuffleDegreeCutShuffleEquiv {n : ℕ} (z : DoubleComplex.Diag n) :
     AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2 ≃
       {σ : Equiv.Perm (Fin n) //
         Equiv.Perm.descentBoundaries σ ⊆ {shuffleDegreeCutPosition n z}} := by
@@ -126,7 +120,7 @@ def shuffleDegreeCutShuffleEquiv {n : ℕ} (z : ShuffleDegreeCut n) :
 
 For a weak cut z=(p,q) with p+q=n and a (p,q)-shuffle s, the underlying permutation of its
 image is s.perm transported from Fin(p+q) to Fin n along the degree equality. -/
-theorem shuffleDegreeCutShuffleEquiv_perm {n : ℕ} (z : ShuffleDegreeCut n)
+theorem shuffleDegreeCutShuffleEquiv_perm {n : ℕ} (z : DoubleComplex.Diag n)
     (s : AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2) :
     (shuffleDegreeCutShuffleEquiv z s).val = (finCongr z.2).permCongr s.perm := by
   rcases z with ⟨⟨p, q⟩, h⟩
@@ -150,11 +144,11 @@ def swapCutPermutation (n : ℕ) :
 For n ≥ 0, the disjoint union of (p,q)-shuffles over weak cuts p+q=n is equivalent to pairs
 (σ,c) with σ ∈ Sₙ and c ∈ CompatibleTwoCuts(σ). -/
 def shuffleCutPermutationEquiv (n : ℕ) :
-    (Σ z : ShuffleDegreeCut n, AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2) ≃
+    (Σ z : DoubleComplex.Diag n, AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2) ≃
       Σ σ : Equiv.Perm (Fin n), CompatibleTwoCuts σ := by
   let F : Fin (n + 1) → Type := fun c =>
     {σ : Equiv.Perm (Fin n) // Equiv.Perm.descentBoundaries σ ⊆ {c}}
-  let fiber : ∀ z : ShuffleDegreeCut n,
+  let fiber : ∀ z : DoubleComplex.Diag n,
       AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2 ≃ F (shuffleDegreeCutPosition n z) :=
     fun z => shuffleDegreeCutShuffleEquiv z
   exact (Equiv.sigmaCongr (β₂ := F) (shuffleDegreeCutPosition n) fiber).trans (swapCutPermutation n)
@@ -164,7 +158,7 @@ def shuffleCutPermutationEquiv (n : ℕ) :
 For a weak cut p+q=n and a (p,q)-shuffle s, the permutation component of
 shuffleCutPermutationEquiv is s.perm transported along Fin(p+q) ≃ Fin n. -/
 theorem shuffleCutPermutationEquiv_perm {n : ℕ}
-    (z : Σ c : ShuffleDegreeCut n, AlgebraicTopology.EilenbergZilber.Shuffle c.1.1 c.1.2) :
+    (z : Σ c : DoubleComplex.Diag n, AlgebraicTopology.EilenbergZilber.Shuffle c.1.1 c.1.2) :
     (shuffleCutPermutationEquiv n z).1 = (finCongr z.1.2).permCongr z.2.perm := by
   change (shuffleDegreeCutShuffleEquiv z.1 z.2).val = _
   exact shuffleDegreeCutShuffleEquiv_perm z.1 z.2
@@ -176,7 +170,7 @@ variable {k : Type u} [CommRing k] {V : Type v} [AddCommGroup V] [Module k V]
 For a commutative ring k, a k-module V and a weak cut p+q=n, shuffleCutEnd is ∑s
 sign(σₛ)ρₙ(σₛ) on V⊗n, where s ranges over (p,q)-shuffles and σₛ is its permutation
 transported to Fin n. -/
-theorem shuffleCutEnd_eq_sum_cast {n : ℕ} (z : ShuffleDegreeCut n) :
+theorem shuffleCutEnd_eq_sum_cast {n : ℕ} (z : DoubleComplex.Diag n) :
     shuffleCutEnd (V := V) z =
       ∑ s : AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2,
         (((finCongr z.2).permCongr s.perm).sign : ℤ) •
@@ -205,12 +199,12 @@ theorem shuffleConvolutionTwo_eq_descent_sum (n : ℕ) :
   classical
   unfold shuffleConvolutionTwo
   simp_rw [shuffleCutEnd_eq_sum_cast]
-  let F : (Σ z : ShuffleDegreeCut n,
+  let F : (Σ z : DoubleComplex.Diag n,
       AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2) → Module.End k (TensorPower k n V) :=
     fun z => (((finCongr z.1.2).permCongr z.2.perm).sign : ℤ) •
       (PiTensorProduct.reindex k (fun _ : Fin n => V)
         ((finCongr z.1.2).permCongr z.2.perm)).toLinearMap
-  change (∑ z : ShuffleDegreeCut n,
+  change (∑ z : DoubleComplex.Diag n,
     ∑ s : AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2, F ⟨z, s⟩) = _
   rw [← Fintype.sum_sigma F]
   let e := shuffleCutPermutationEquiv n

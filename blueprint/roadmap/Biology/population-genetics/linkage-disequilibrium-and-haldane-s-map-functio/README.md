@@ -27,7 +27,9 @@
 - [Distant loci are unlinked in the limit](tendsto-haldane-at-top.md)
 - [Inverse Haldane map function recovers map distance](neg-half-log-haldane.md)
 - [Every recombination fraction below one half is attained](haldane-neg-half-log.md)
-- [Kosambi's map function](kosambi-map-function.md)
+- [Kosambi's map function](kosambi.md)
+- [Kosambi's map function solves Kosambi's differential equation](kosambi-differential-equation.md)
+- [Kosambi's map function is non-decreasing and concave with limit one half](kosambi-map-function-conditions.md)
 
 ## Multiallelic two-locus linkage disequilibrium
 
@@ -58,3 +60,14 @@
 - [Moran model with single-crossover recombination](moran-model-with-single-crossover-recombination/README.md)
 - [Single-crossover recombination](single-crossover-recombination/README.md)
 - [Similarity-dependent homologous recombination in bacteria](similarity-dependent-homologous-recombination-in-bacteria/README.md)
+- [Multilocus index of association](multilocus-index-of-association/README.md)
+- [Linked selection with recombination: background effects on fixation](linked-selection-and-hill-robertson-interference.md)
+
+## Standardized index of association
+
+- [Standardized index of association](standardized-index-of-association.md)
+- [Mismatch frequency and variance at a locus in the index of association](locus-mismatch-mean-variance.md)
+- [Covariance decomposition of the mismatch variance in the index of association](mismatch-variance-eq-add-sum-mismatch-co.md)
+- [Positive expected mismatch variance in the index of association](expected-mismatch-variance-pos-iff.md)
+- [Standardized index of association as a ratio of mean covariance to mean variance](standardized-index-of-association-eq-cov.md)
+- [Permutation mean of the mismatch variance in the index of association](mismatch-variance-permutation-mean.md)

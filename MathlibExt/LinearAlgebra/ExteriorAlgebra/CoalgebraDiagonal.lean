@@ -84,10 +84,12 @@ theorem diagonalLinear_algebraMap (r : R) :
     (TensorProduct.smul_tmul' r (1 : E) (1 : E))
 
 private theorem diagonalGraded_mul_insertion (x : M) (t : E ⊗[R] E) :
-    (GradedTensorProduct.of R ℰ ℰ).symm (diagonalGraded R M (ι R x) * (GradedTensorProduct.of R ℰ ℰ) t) =
+    (GradedTensorProduct.of R ℰ ℰ).symm
+      (diagonalGraded R M (ι R x) * (GradedTensorProduct.of R ℰ ℰ) t) =
       signedInsertion R M x t := by
   let A : Module.End R (E ⊗[R] E) := (GradedTensorProduct.of R ℰ ℰ).symm.toLinearMap.comp
-    (((Algebra.lmul R G) (diagonalGraded R M (ι R x))).comp (GradedTensorProduct.of R ℰ ℰ).toLinearMap)
+    (((Algebra.lmul R G) (diagonalGraded R M (ι R x))).comp
+      (GradedTensorProduct.of R ℰ ℰ).toLinearMap)
   have h : A = signedInsertion R M x := by
     apply TensorProduct.ext'
     intro a b
@@ -142,11 +144,6 @@ theorem coproduct_eq_diagonalLinear : coproduct R M = diagonalLinear R M := by
   | add a b ha hb => simp only [map_add, ha, hb]
   | ι_mul a x ha => rw [coproduct_ι_mul, diagonalLinear_ι_mul, ha]
 
-private theorem one_mem_exteriorPower_zero : (1 : E) ∈ ⋀[R]^0 M := by
-  change (1 : E) ∈ (LinearMap.range (ι R : M →ₗ[R] E)) ^ 0
-  rw [pow_zero]
-  exact Submodule.mem_one.mpr ⟨(1 : R), by simp only [map_one]⟩
-
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. Let `G` be the graded tensor algebra of the exterior degree families and
@@ -162,7 +159,7 @@ theorem diagonalGraded_comm :
     diagonalGraded R M (ι R x)
   rw [diagonalGraded_ι, map_add]
   let sx : ⋀[R]^1 M := ⟨ι R x, by simpa only [pow_one] using LinearMap.mem_range_self (ι R) x⟩
-  let s0 : ⋀[R]^0 M := ⟨1, one_mem_exteriorPower_zero R M⟩
+  let s0 : ⋀[R]^0 M := ⟨1, ExteriorAlgebra.one_mem_exteriorPower (R := R) (M := M)⟩
   change GradedTensorProduct.comm ℰ ℰ ((sx : E) ᵍ⊗ₜ[R] (s0 : E)) +
       GradedTensorProduct.comm ℰ ℰ ((s0 : E) ᵍ⊗ₜ[R] (sx : E)) =
     (sx : E) ᵍ⊗ₜ[R] (s0 : E) + (s0 : E) ᵍ⊗ₜ[R] (sx : E)
@@ -200,7 +197,8 @@ M`, `koszulSwap R M ((a:E)⊗(b:E))=(-1:R)^(p*q) • ((b:E)⊗(a:E))`. -/
 theorem koszulSwap_tmul (p q : ℕ) (a : ⋀[R]^p M) (b : ⋀[R]^q M) :
     koszulSwap R M ((a : E) ⊗ₜ[R] (b : E)) =
       (-1 : R) ^ (p * q) • ((b : E) ⊗ₜ[R] (a : E)) := by
-  change (GradedTensorProduct.of R ℰ ℰ).symm (GradedTensorProduct.comm ℰ ℰ ((a : E) ᵍ⊗ₜ[R] (b : E))) = _
+  change (GradedTensorProduct.of R ℰ ℰ).symm
+    (GradedTensorProduct.comm ℰ ℰ ((a : E) ᵍ⊗ₜ[R] (b : E))) = _
   rw [GradedTensorProduct.comm_coe_tmul_coe]
   rw [@Units.smul_def _ _ (_) (_), ← Int.cast_smul_eq_zsmul R, LinearEquiv.map_smul]
   simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,

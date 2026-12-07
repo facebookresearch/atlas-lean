@@ -48,7 +48,7 @@ map into `kernel(F(kernel.ι P.π₀))`. -/
 theorem normalizationKernelTail_mappedBoundary_zero_sign {X : C} (P : ProjectiveResolution X)
     (F : C ⥤ D) [F.Additive] [PreservesFiniteColimits F] :
     ((normalizationKernelTailHorseshoe P).mapped_shortExact
-      (normalizationKernelTailHorseshoeSpec P) F).δ 1 0 rfl ≫
+       F).δ 1 0 rfl ≫
       ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (normalizationKernelTail P).complex).homologyι 0 ≫
       (normalizationKernelTail P).fromLeftDerivedZero' F =
@@ -60,7 +60,7 @@ theorem normalizationKernelTail_mappedBoundary_zero_sign {X : C} (P : Projective
   let L := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj (normalizationKernelTail P).complex
   let T := H.mapped F
   let M := T.X₂
-  let hT := H.mapped_shortExact sp F
+  let hT := H.mapped_shortExact  F
   let x : R.cycles 1 ⟶ F.obj (P.complex.X 1) := R.iCycles 1
   let x₂ := x ≫ F.map (biprod.inr :
     P.complex.X 1 ⟶ (normalizationKernelTail P).complex.X 1 ⊞ P.complex.X 1)
@@ -135,7 +135,7 @@ theorem normalizationKernelTail_nativeBoundary_zero_sign {X : C} (P : Projective
     -((ChainComplex.homologyOneIsoOfPreservedKernelTail F P.π).hom ≫
       kernel.ι (F.map (kernel.ι (P.π.f 0)))) := by
   rw [← (normalizationKernelTailHorseshoe P).delta_eq_native
-    (normalizationKernelTailHorseshoeSpec P) F 0]
+     F 0]
   dsimp only [HorseshoeData.delta, normalizationKernelTailHorseshoe,
     ShortComplex.kernelSequence]
   rw [(normalizationKernelTail P).fromLeftDerivedZero_eq F]

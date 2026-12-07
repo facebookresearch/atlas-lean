@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RingTheory/GradedAlgebra/Standard.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b79ab723e8045f8ddf348da49fb3026c7ca0931cc7d7bc1469a0671637ed66c5",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Give the remaining generic homology, quotient, scalar-normalization and graded/dyadic APIs precise mathematical docstrings and readable titles. Preserve every code/import/option/privacy/legal token; state actual signs, ring/ideal/projector hypotheses and independent universes. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "70f9a626b39f383ba629acafee238c8f06e64ace900bd18ded3406c79511ba99"
+    }
+  ]
+}

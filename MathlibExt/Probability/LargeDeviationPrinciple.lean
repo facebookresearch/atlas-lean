@@ -149,6 +149,17 @@ theorem IsConvexRateFunction.isRateFunction {X : Type*} [TopologicalSpace X]
 
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
 
+omit [TopologicalSpace X] in
+/-- **The log-scaled measure is monotone in the set.** Let $\mu$ be a measure on a measurable
+space $X$ and let $s \subseteq t \subseteq X$. Then for every natural number $n$,
+$\frac{1}{n} \log \mu(s) \le \frac{1}{n} \log \mu(t)$ in the extended reals, with
+$\log 0 = -\infty$ and the factor $1/n$ read as $0$ when $n = 0$. -/
+private lemma ldp_term_mono {μ : Measure X} {s t : Set X} (hst : s ⊆ t) (n : ℕ) :
+    ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ s) ≤ ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ t) := by
+  apply mul_le_mul_of_nonneg_left _ _
+  · exact ENNReal.log_monotone (measure_mono hst)
+  · exact EReal.inv_nonneg_of_nonneg (by exact_mod_cast Nat.zero_le n)
+
 /-- **Large deviation lower bound for arbitrary sets.** Let $X$ be a topological space with a
 $\sigma$-algebra in which every open set is measurable, and let $(\mu_n)_{n \in \mathbb{N}}$ be
 measures on $X$ satisfying the large deviation principle with rate function
@@ -164,12 +175,8 @@ theorem SatisfiesLDP.borel_lower_bound [OpensMeasurableSpace X]
     - (⨅ x ∈ interior Γ, (I x : EReal)) ≤
       liminf (fun n => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ n Γ)) atTop := by
   refine le_trans (h.lower_bound (interior Γ) isOpen_interior) ?_
-  refine liminf_le_liminf ?_ ⟨⊥, Filter.Eventually.of_forall fun _ => bot_le⟩
-    ⟨⊤, fun _ _ => le_top⟩
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  apply mul_le_mul_of_nonneg_left _ _
-  · exact ENNReal.log_monotone (measure_mono interior_subset)
-  · exact EReal.inv_nonneg_of_nonneg (by exact_mod_cast Nat.zero_le n)
+  exact liminf_le_liminf (Eventually.of_forall fun n => ldp_term_mono interior_subset n)
+    ⟨⊥, Filter.Eventually.of_forall fun _ => bot_le⟩ ⟨⊤, fun _ _ => le_top⟩
 
 /-- **Large deviation upper bound for arbitrary sets.** Let $X$ be a topological space with a
 $\sigma$-algebra in which every open set is measurable, and let $(\mu_n)_{n \in \mathbb{N}}$ be
@@ -186,12 +193,8 @@ theorem SatisfiesLDP.borel_upper_bound [OpensMeasurableSpace X]
     limsup (fun n => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (μ n Γ)) atTop ≤
       - (⨅ x ∈ closure Γ, (I x : EReal)) := by
   refine le_trans ?_ (h.upper_bound (closure Γ) isClosed_closure)
-  refine limsup_le_limsup ?_ ⟨⊥, fun _ _ => bot_le⟩
-    ⟨⊤, Filter.Eventually.of_forall fun _ => le_top⟩
-  filter_upwards [eventually_ge_atTop 1] with n hn
-  apply mul_le_mul_of_nonneg_left _ _
-  · exact ENNReal.log_monotone (measure_mono subset_closure)
-  · exact EReal.inv_nonneg_of_nonneg (by exact_mod_cast Nat.zero_le n)
+  exact limsup_le_limsup (Eventually.of_forall fun n => ldp_term_mono subset_closure n)
+    ⟨⊥, fun _ _ => bot_le⟩ ⟨⊤, Filter.Eventually.of_forall fun _ => le_top⟩
 
 /-- **Large deviation bounds for arbitrary sets.** Let $X$ be a topological space with a
 $\sigma$-algebra in which every open set is measurable, and let $(\mu_n)_{n \in \mathbb{N}}$ be
@@ -314,6 +317,22 @@ lemma dirac_ldp_term_eq_bot_of_notMem [MeasurableSingletonClass X] {x₀ : X} {s
   apply EReal.inv_pos_of_pos_ne_top _ (EReal.natCast_ne_top n)
   exact_mod_cast Nat.cast_pos.mpr (Nat.lt_of_lt_of_le zero_lt_one hn)
 
+omit [TopologicalSpace X] in
+/-- **Log-scaled Dirac mass is eventually minus the Dirac rate infimum.** Let $X$ be a measurable
+space in which every singleton is measurable, let $\delta_{x_0}$ be the Dirac measure at a point
+$x_0 \in X$, let $I$ be the Dirac rate function at $x_0$, and let $s \subseteq X$. Then for all
+sufficiently large natural numbers $n$, $\frac{1}{n} \log \delta_{x_0}(s) = -\inf_{x \in s} I(x)$
+in the extended reals, that is, $0$ if $x_0 \in s$ and $-\infty$ otherwise. -/
+private lemma dirac_ldp_term_eventuallyEq [MeasurableSingletonClass X] (x₀ : X) (s : Set X) :
+    (fun n : ℕ => ((n : ℕ) : EReal)⁻¹ * ENNReal.log (Measure.dirac x₀ s)) =ᶠ[atTop]
+      fun _ => - (⨅ x ∈ s, (diracRate x₀ x : EReal)) := by
+  by_cases hx : x₀ ∈ s
+  · rw [iInf_diracRate_of_mem hx, neg_zero]
+    exact Eventually.of_forall fun n => dirac_ldp_term_eq_zero_of_mem hx n
+  · rw [iInf_diracRate_of_notMem hx, EReal.neg_top]
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    exact dirac_ldp_term_eq_bot_of_notMem hx hn
+
 /-- **Large deviation principle for a Dirac mass.** Let $X$ be a $T_1$ topological space equipped
 with its Borel $\sigma$-algebra, and let $x_0 \in X$. The constant sequence of measures
 $\mu_n = \delta_{x_0}$ satisfies the large deviation principle with the Dirac rate function of
@@ -323,63 +342,11 @@ Indeed, the mass $1$ stays at $x_0$, so the exponential cost of a set is $0$ if 
 and $\infty$ otherwise. -/
 theorem satisfiesLDP_dirac [BorelSpace X] [T1Space X] (x₀ : X) :
     SatisfiesLDP (fun _ => Measure.dirac x₀) (diracRate x₀) := by
-  refine ⟨⟨?_⟩, ?_, ?_⟩
-  · rw [lowerSemicontinuous_iff_isClosed_preimage]
-    intro a
-    by_cases ha : a = ⊤
-    · subst ha
-      have : diracRate x₀ ⁻¹' Set.Iic ⊤ = Set.univ := by
-        ext x
-        simp
-      rw [this]
-      exact isClosed_univ
-    · have hpre : diracRate x₀ ⁻¹' Set.Iic a = {x₀} := by
-        ext x
-        simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_singleton_iff]
-        constructor
-        · intro h
-          by_contra hne
-          rw [diracRate_apply_of_ne hne] at h
-          exact ha (top_le_iff.mp h)
-        · intro h
-          rw [h, diracRate_apply_self]
-          exact zero_le
-      rw [hpre]
-      exact isClosed_singleton
-  · intro U hU
-    by_cases hx : x₀ ∈ U
-    · have hlim : liminf (fun n => ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n U)) atTop = 0 := by
-        rw [liminf_congr (Filter.Eventually.of_forall
-          (fun n => dirac_ldp_term_eq_zero_of_mem hx n))]
-        exact liminf_const 0
-      rw [iInf_diracRate_of_mem hx, neg_zero, hlim]
-    · have hev : ∀ᶠ n in atTop, ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n U) = ⊥ := by
-        filter_upwards [eventually_ge_atTop 1] with n hn
-        exact dirac_ldp_term_eq_bot_of_notMem hx hn
-      have hlim : liminf (fun n => ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n U)) atTop = ⊥ := by
-        rw [liminf_congr hev]
-        exact liminf_const ⊥
-      rw [iInf_diracRate_of_notMem hx, EReal.neg_top, hlim]
-  · intro F hF
-    by_cases hx : x₀ ∈ F
-    · have hlim : limsup (fun n => ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n F)) atTop = 0 := by
-        rw [limsup_congr (Filter.Eventually.of_forall
-          (fun n => dirac_ldp_term_eq_zero_of_mem hx n))]
-        exact limsup_const 0
-      rw [iInf_diracRate_of_mem hx, neg_zero, hlim]
-    · have hev : ∀ᶠ n in atTop, ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n F) = ⊥ := by
-        filter_upwards [eventually_ge_atTop 1] with n hn
-        exact dirac_ldp_term_eq_bot_of_notMem hx hn
-      have hlim : limsup (fun n => ((n : ℕ) : EReal)⁻¹ *
-          ENNReal.log ((fun _ => Measure.dirac x₀) n F)) atTop = ⊥ := by
-        rw [limsup_congr hev]
-        exact limsup_const ⊥
-      rw [iInf_diracRate_of_notMem hx, EReal.neg_top, hlim]
+  refine ⟨⟨isOpen_compl_singleton.lowerSemicontinuous_indicator zero_le⟩, ?_, ?_⟩
+  · intro U _
+    rw [liminf_congr (dirac_ldp_term_eventuallyEq x₀ U), liminf_const]
+  · intro F _
+    rw [limsup_congr (dirac_ldp_term_eventuallyEq x₀ F), limsup_const]
 
 omit [MeasurableSpace X] in
 /-- **The Dirac rate function is good.** On a `T1` space, the rate function that is `0` at
@@ -388,20 +355,7 @@ compact singleton `{x₀}`. -/
 theorem isGoodRateFunction_diracRate [T1Space X] (x₀ : X) :
     IsGoodRateFunction (diracRate x₀) := by
   refine ⟨⟨?_⟩, fun a => ?_⟩
-  · rw [lowerSemicontinuous_iff_isClosed_preimage]
-    intro b
-    by_cases hb : b = ⊤
-    · subst hb
-      simp only [Set.Iic_top, Set.preimage_univ, isClosed_univ]
-    · have hpre : diracRate x₀ ⁻¹' Set.Iic b = {x₀} := by
-        ext x
-        simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_singleton_iff]
-        refine ⟨fun h => ?_, fun h => by rw [h, diracRate_apply_self]; exact zero_le⟩
-        by_contra hne
-        rw [diracRate_apply_of_ne hne] at h
-        exact hb (top_le_iff.mp h)
-      rw [hpre]
-      exact isClosed_singleton
+  · exact isOpen_compl_singleton.lowerSemicontinuous_indicator zero_le
   · have hset : {x | diracRate x₀ x ≤ ENNReal.ofReal a} = {x₀} := by
       ext x
       simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]

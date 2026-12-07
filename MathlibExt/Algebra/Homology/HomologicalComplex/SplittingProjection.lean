@@ -22,6 +22,8 @@ a complex endomorphism homotopic to the identity.
 
 These projectors are compatible with complex isomorphisms and additive
 functors. Acyclicity makes the complementary projector zero.
+The raw differential/inverse compositions transport with only zero morphisms;
+the complementary projectors additionally use the preadditive structure.
 -/
 
 @[expose] public section
@@ -33,6 +35,55 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex
 namespace HomologicalComplex.Splitting
 
 universe u v w uD vD
+
+section Raw
+
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  {ι : Type w} {c : ComplexShape ι} {K L : HomologicalComplex C c}
+
+/-- For complexes `K,L` in a category with zero morphisms, a splitting `s` and an
+isomorphism `e : K ≅ L`, the differential-first composition of the transported splitting is
+the conjugate of the original differential-first composition. -/
+lemma ofIso_dNext_hom (s : Splitting K) (e : K ≅ L) (i : ι) :
+    L.d i (c.next i) ≫ (s.ofIso e).hom (c.next i) i =
+      e.inv.f i ≫ (K.d i (c.next i) ≫ s.hom (c.next i) i) ≫ e.hom.f i := by
+  change L.d i (c.next i) ≫ e.inv.f (c.next i) ≫ s.hom (c.next i) i ≫ e.hom.f i =
+    e.inv.f i ≫ (K.d i (c.next i) ≫ s.hom (c.next i) i) ≫ e.hom.f i
+  rw [← e.inv.comm_assoc i (c.next i)]
+  simp only [Category.assoc]
+
+/-- For complexes `K,L` in a category with zero morphisms, a splitting `s` and an
+isomorphism `e : K ≅ L`, the inverse-first composition of the transported splitting is the
+conjugate of the original inverse-first composition. -/
+lemma ofIso_prevD_hom (s : Splitting K) (e : K ≅ L) (i : ι) :
+    (s.ofIso e).hom i (c.prev i) ≫ L.d (c.prev i) i =
+      e.inv.f i ≫ (s.hom i (c.prev i) ≫ K.d (c.prev i) i) ≫ e.hom.f i := by
+  change (e.inv.f i ≫ s.hom i (c.prev i) ≫ e.hom.f (c.prev i)) ≫ L.d (c.prev i) i =
+    e.inv.f i ≫ (s.hom i (c.prev i) ≫ K.d (c.prev i) i) ≫ e.hom.f i
+  simp only [Category.assoc]
+  rw [e.hom.comm (c.prev i) i]
+
+variable {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D]
+
+/-- A zero-preserving functor between categories with zero morphisms transports the raw
+differential-first composition of a splitting by applying the functor to that composition. -/
+lemma map_dNext_hom (s : Splitting K) (F : C ⥤ D) [F.PreservesZeroMorphisms] (i : ι) :
+    ((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫ (s.map F).hom (c.next i) i =
+      F.map (K.d i (c.next i) ≫ s.hom (c.next i) i) := by
+  change F.map (K.d i (c.next i)) ≫ F.map (s.hom (c.next i) i) =
+    F.map (K.d i (c.next i) ≫ s.hom (c.next i) i)
+  rw [Functor.map_comp]
+
+/-- A zero-preserving functor between categories with zero morphisms transports the raw
+inverse-first composition of a splitting by applying the functor to that composition. -/
+lemma map_prevD_hom (s : Splitting K) (F : C ⥤ D) [F.PreservesZeroMorphisms] (i : ι) :
+    (s.map F).hom i (c.prev i) ≫ ((F.mapHomologicalComplex c).obj K).d (c.prev i) i =
+      F.map (s.hom i (c.prev i) ≫ K.d (c.prev i) i) := by
+  change F.map (s.hom i (c.prev i)) ≫ F.map (K.d (c.prev i) i) =
+    F.map (s.hom i (c.prev i) ≫ K.d (c.prev i) i)
+  rw [Functor.map_comp]
+
+end Raw
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {ι : Type w} {c : ComplexShape ι} {K L : HomologicalComplex C c}
@@ -214,30 +265,6 @@ lemma normalizedHomologyProjector_eq_zero (s : Splitting K) (hK : K.Acyclic) :
 
 /--
 Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
-isomorphism. The differential-first projector of the transported splitting satisfies dNext
-i(s.ofIso e).hom = e.inv.f i≫dNext i s.hom≫e.hom.f i.
--/
-lemma ofIso_dNext_hom (s : Splitting K) (e : K ≅ L) (i : ι) :
-    dNext i (s.ofIso e).hom = e.inv.f i ≫ dNext i s.hom ≫ e.hom.f i := by
-  change L.d i (c.next i) ≫ e.inv.f (c.next i) ≫ s.hom (c.next i) i ≫ e.hom.f i =
-    e.inv.f i ≫ (K.d i (c.next i) ≫ s.hom (c.next i) i) ≫ e.hom.f i
-  rw [← e.inv.comm_assoc i (c.next i)]
-  simp only [Category.assoc]
-
-/--
-Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
-isomorphism. The inverse-first projector of the transported splitting satisfies prevD
-i(s.ofIso e).hom = e.inv.f i≫prevD i s.hom≫e.hom.f i.
--/
-lemma ofIso_prevD_hom (s : Splitting K) (e : K ≅ L) (i : ι) :
-    prevD i (s.ofIso e).hom = e.inv.f i ≫ prevD i s.hom ≫ e.hom.f i := by
-  change (e.inv.f i ≫ s.hom i (c.prev i) ≫ e.hom.f (c.prev i)) ≫ L.d (c.prev i) i =
-    e.inv.f i ≫ (s.hom i (c.prev i) ≫ K.d (c.prev i) i) ≫ e.hom.f i
-  simp only [Category.assoc]
-  rw [e.hom.comm (c.prev i) i]
-
-/--
-Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
 isomorphism. If Pᵢ is the complementary normalized projector for s, its counterpart on L is
 e.inv.f i≫Pᵢ≫e.hom.f i.
 -/
@@ -247,10 +274,17 @@ lemma normalizedHomologyProjectorComponent_ofIso (s : Splitting K) (e : K ≅ L)
   have hi : e.inv.f i ≫ e.hom.f i = 𝟙 (L.X i) := by
     simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
       congrArg (fun f : L ⟶ L => f.f i) e.inv_hom_id
-  simp only [normalizedHomologyProjectorComponent, ofIso_normalize,
-    ofIso_dNext_hom, ofIso_prevD_hom, Preadditive.comp_sub, Preadditive.sub_comp,
-    Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-    Category.comp_id, Category.id_comp, hi]
+  simp only [normalizedHomologyProjectorComponent, ofIso_normalize]
+  change 𝟙 (L.X i) -
+      (L.d i (c.next i) ≫ (s.normalize.ofIso e).hom (c.next i) i +
+        (s.normalize.ofIso e).hom i (c.prev i) ≫ L.d (c.prev i) i) =
+    e.inv.f i ≫
+      (𝟙 (K.X i) -
+        (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i +
+          s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i)) ≫ e.hom.f i
+  rw [ofIso_dNext_hom, ofIso_prevD_hom]
+  simp only [Preadditive.comp_sub, Preadditive.sub_comp,
+    Preadditive.comp_add, Preadditive.add_comp, Category.id_comp, hi]
 
 /--
 Let K,L be c-complexes in a preadditive category C, s a splitting of K and e:K≅L a complex
@@ -266,28 +300,6 @@ lemma normalizedHomologyProjector_ofIso (s : Splitting K) (e : K ≅ L) :
 variable {D : Type uD} [Category.{vD} D] [Preadditive D]
 
 /--
-Let C,D be preadditive categories, K a c-complex in C, s a splitting of K and F:C⥤D a functor
-preserving zero morphisms. The differential-first endomorphism formed from the mapped
-splitting is dNext i(s.map F).hom = F.map(dNext i s.hom).
--/
-lemma map_dNext_hom (s : Splitting K) (F : C ⥤ D) [F.PreservesZeroMorphisms] (i : ι) :
-    dNext i (s.map F).hom = F.map (dNext i s.hom) := by
-  change F.map (K.d i (c.next i)) ≫ F.map (s.hom (c.next i) i) =
-    F.map (K.d i (c.next i) ≫ s.hom (c.next i) i)
-  rw [Functor.map_comp]
-
-/--
-Let C,D be preadditive categories, K a c-complex in C, s a splitting of K and F:C⥤D a functor
-preserving zero morphisms. The inverse-first endomorphism formed from the mapped splitting is
-prevD i(s.map F).hom = F.map(prevD i s.hom).
--/
-lemma map_prevD_hom (s : Splitting K) (F : C ⥤ D) [F.PreservesZeroMorphisms] (i : ι) :
-    prevD i (s.map F).hom = F.map (prevD i s.hom) := by
-  change F.map (s.hom i (c.prev i)) ≫ F.map (K.d (c.prev i) i) =
-    F.map (s.hom i (c.prev i) ≫ K.d (c.prev i) i)
-  rw [Functor.map_comp]
-
-/--
 Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D an additive
 functor. The complementary normalized degree projector of s.map F is F(Pᵢ), where Pᵢ=1−dNext i
 s.normalize.hom−prevD i s.normalize.hom.
@@ -296,9 +308,18 @@ lemma normalizedHomologyProjectorComponent_map (s : Splitting K)
     (F : C ⥤ D) [F.Additive] (i : ι) :
     (s.map F).normalizedHomologyProjectorComponent i =
       F.map (s.normalizedHomologyProjectorComponent i) := by
-  simp only [normalizedHomologyProjectorComponent, map_normalize,
-    map_dNext_hom, map_prevD_hom, Functor.map_sub, Functor.map_add, F.map_id]
-  rfl
+  simp only [normalizedHomologyProjectorComponent, map_normalize]
+  change 𝟙 (((F.mapHomologicalComplex c).obj K).X i) -
+      (((F.mapHomologicalComplex c).obj K).d i (c.next i) ≫
+          (s.normalize.map F).hom (c.next i) i +
+        (s.normalize.map F).hom i (c.prev i) ≫
+          ((F.mapHomologicalComplex c).obj K).d (c.prev i) i) =
+    F.map (𝟙 (K.X i) -
+      (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i +
+        s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i))
+  rw [map_dNext_hom, map_prevD_hom]
+  simp only [Functor.mapHomologicalComplex_obj_X, Functor.map_sub,
+    Functor.map_add, F.map_id]
 
 /--
 Let C,D be preadditive categories, K a c-complex with splitting s, and F:C⥤D an additive

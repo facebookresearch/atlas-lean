@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorPower/Cyclic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6a8716acb6ce7cf61298cfc0138d3694eb997293b1418812cbb2a2c907610a05",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace vague tensor/normalized Hochschild/ideal-cotangent descriptions with self-contained mathematical module/declaration docstrings and readable titles; preserve every noncomment Lean token, declaration, privacy, import, option and legal notice. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b6b836c6923726bf631b5fc08d06cef482f31686bb08236e3fc805d34015adfd"
+    }
+  ]
+}

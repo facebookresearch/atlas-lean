@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RingTheory/Ideal/AssociatedGraded/Ring.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4edcccfa37c22947e4e5b5b88e24b9a0d1bc8c3f32613939603efebf851b1ef6",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace vague tensor/normalized Hochschild/ideal-cotangent descriptions with self-contained mathematical module/declaration docstrings and readable titles; preserve every noncomment Lean token, declaration, privacy, import, option and legal notice. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ff220aa37e76332f3efeb6fdf5ec6eb665a23fc6b97277f035ac9af452b278fa"
+    }
+  ]
+}

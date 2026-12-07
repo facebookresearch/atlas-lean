@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/BiunitaryDivisorPowerOfTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c194bc8bdc35c4d7a2b383713ecf77014de458100a33597090ce1abfc6fe50ea", "rationale": "Prove the even-input power-of-two divisibility statement from Yamada, Lemma 2, moved from WantedExt/NumberTheory/ArithmeticFunction/BiunitaryTriperfectWanted.lean with the same statement and docstring and a legacy public re-export."}
+  ]
+}

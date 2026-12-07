@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/LinearChordBubblesWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d64ed7f42c67cc523b4d6b78c9493aae5bf4375047e47d33f7024225fc47c502", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #977) Also: move the proved mean bubble size theorem and shared diagram definitions to MathlibExt, and re-export them here. Also: Move the proved `sum_mul_bubbleCount` to MathlibExt/Combinatorics/Enumerative/LinearChordBubbles.lean and re-export it here. Also: Remove the `sum_bubbleCount` wanted placeholder after proving it in MathlibExt; the existing public import re-exports the theorem.", "upstream_commit": "b537731ed22e8321a0295621f9edf94ff0972011", "upstream_sha256": "9dacb2c6352ce35e58fc4c4657288ff2020c0d5ae7cd85f49331d0f12d369a3d"}
+  ]
+}

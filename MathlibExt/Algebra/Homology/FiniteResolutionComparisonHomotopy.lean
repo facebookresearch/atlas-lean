@@ -84,8 +84,8 @@ image commutes with augmentation. Assume i(P₀) is projective for every object 
 finite resolution R of X₁, the chosen comparison over id_X₁ is homotopic to id_{R.complex}. -/
 def comparisonHomotopyId [i.Full] [i.Faithful] (R : FiniteResolution i X₁)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R R (𝟙 X₁) hproj).map (𝟙 R.complex) :=
-  comparisonHomotopy (comparisonHom R R (𝟙 X₁) hproj) (Hom.id R) hproj
+    Homotopy (comparisonHomOfProjectiveObjects R R (𝟙 X₁) hproj).map (𝟙 R.complex) :=
+  comparisonHomotopy (comparisonHomOfProjectiveObjects R R (𝟙 X₁) hproj) (Hom.id R) hproj
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
 resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
@@ -96,10 +96,12 @@ def comparisonHomotopyComp [i.Full] [i.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (R₃ : FiniteResolution i X₃) (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R₁ R₃ (f ≫ g) hproj).map
-      ((comparisonHom R₁ R₂ f hproj).map ≫ (comparisonHom R₂ R₃ g hproj).map) :=
-  comparisonHomotopy (comparisonHom R₁ R₃ (f ≫ g) hproj)
-    ((comparisonHom R₁ R₂ f hproj).comp (comparisonHom R₂ R₃ g hproj)) hproj
+    Homotopy (comparisonHomOfProjectiveObjects R₁ R₃ (f ≫ g) hproj).map
+      ((comparisonHomOfProjectiveObjects R₁ R₂ f hproj).map ≫
+        (comparisonHomOfProjectiveObjects R₂ R₃ g hproj).map) :=
+  comparisonHomotopy (comparisonHomOfProjectiveObjects R₁ R₃ (f ≫ g) hproj)
+    ((comparisonHomOfProjectiveObjects R₁ R₂ f hproj).comp
+      (comparisonHomOfProjectiveObjects R₂ R₃ g hproj)) hproj
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
 resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
@@ -109,7 +111,7 @@ id_X is the identity of [R.complex]. -/
 theorem comparisonHom_quotient_id [i.Full] [i.Faithful] (R : FiniteResolution i X₁)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R R (𝟙 X₁) hproj).map =
+        (comparisonHomOfProjectiveObjects R R (𝟙 X₁) hproj).map =
       𝟙 ((HomotopyCategory.quotient P (ComplexShape.down ℕ)).obj R.complex) := by
   simpa only [CategoryTheory.Functor.map_id] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyId R hproj)
@@ -124,11 +126,11 @@ theorem comparisonHom_quotient_comp [i.Full] [i.Faithful]
     (R₃ : FiniteResolution i X₃) (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R₁ R₃ (f ≫ g) hproj).map =
+        (comparisonHomOfProjectiveObjects R₁ R₃ (f ≫ g) hproj).map =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₁ R₂ f hproj).map ≫
+          (comparisonHomOfProjectiveObjects R₁ R₂ f hproj).map ≫
         (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₂ R₃ g hproj).map := by
+          (comparisonHomOfProjectiveObjects R₂ R₃ g hproj).map := by
   simpa only [CategoryTheory.Functor.map_comp] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyComp R₁ R₂ R₃ f g hproj)
 
@@ -192,10 +194,10 @@ def comparisonHomotopySourceChange [i.Full] [i.Faithful] [j.Full] [j.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂) (f : X₁ ⟶ X₂)
     (hprojP : ∀ P₀ : P, Projective (i.obj P₀))
     (hprojQ : ∀ Q₀ : Q, Projective (j.obj Q₀)) :
-    Homotopy ((comparisonHom R₁ R₂ f hprojP).mapSource F e).map
-      (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ).map :=
-  sourceComparisonHomotopy F e (comparisonHom R₁ R₂ f hprojP)
-    (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ)
+    Homotopy ((comparisonHomOfProjectiveObjects R₁ R₂ f hprojP).mapSource F e).map
+      (comparisonHomOfProjectiveObjects (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ).map :=
+  sourceComparisonHomotopy F e (comparisonHomOfProjectiveObjects R₁ R₂ f hprojP)
+    (comparisonHomOfProjectiveObjects (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ)
     (fun n => hprojP (R₁.complex.X n)) (fun n => hprojP (R₂.complex.X n))
 
 end SourceChange
@@ -250,10 +252,11 @@ def comparisonHomotopyTargetChange [i.Full] [i.Faithful] [j.Full] [j.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂) (f : X₁ ⟶ X₂)
     (hprojA : ∀ P₀ : P, Projective (i.obj P₀))
     (hprojB : ∀ P₀ : P, Projective (j.obj P₀)) :
-    Homotopy ((comparisonHom R₁ R₂ f hprojA).mapTarget H e).map
-      (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) hprojB).map :=
-  targetComparisonHomotopy H e (comparisonHom R₁ R₂ f hprojA)
-    (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) hprojB)
+    Homotopy ((comparisonHomOfProjectiveObjects R₁ R₂ f hprojA).mapTarget H e).map
+      (comparisonHomOfProjectiveObjects (R₁.mapTarget H e) (R₂.mapTarget H e)
+        (H.map f) hprojB).map :=
+  targetComparisonHomotopy H e (comparisonHomOfProjectiveObjects R₁ R₂ f hprojA)
+    (comparisonHomOfProjectiveObjects (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) hprojB)
     (fun n => hprojB (R₁.complex.X n)) (fun n => hprojB (R₂.complex.X n))
 
 end TargetChange

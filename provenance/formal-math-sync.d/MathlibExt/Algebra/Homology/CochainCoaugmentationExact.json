@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainCoaugmentationExact.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "553ce3a1a7b7ff5ad943536a4a86ca0c4cae8b6774f2e8a114ef0165f267949c",
+      "rationale": "Preserve the reusable homological algebra statements through canonical general APIs and thin compatibility specializations. Native verification remains unperformed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "11558f3d72f44568435bc28d776f680904f72bc30cb635621a967005c30285c5"
+    }
+  ]
+}

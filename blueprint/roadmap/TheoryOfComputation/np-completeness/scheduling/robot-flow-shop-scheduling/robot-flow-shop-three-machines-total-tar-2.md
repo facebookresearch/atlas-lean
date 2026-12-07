@@ -2,6 +2,22 @@
 
 The decision problem THREE-MACHINE UNIT-TIME ROBOT FLOW SHOP, TOTAL TARDINESS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP](robot-flow-shop-three-machines-total-tar-2-2.md), and [SAT reduces to ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i`](sat-dec-poly-many-one-red-robot-flow-sho-5.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [THREE-MACHINE UNIT-TIME ROBOT FLOW SHOP, TOTAL TARDINESS as a decision problem](robot-flow-shop-three-machines-total-tar.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP](robot-flow-shop-three-machines-total-tar-2-2.md)
+- [SAT reduces to ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i`](sat-dec-poly-many-one-red-robot-flow-sho-5.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - S. Knust, *Shop-scheduling problems with transportation*, PhD thesis, Universität Osnabrück (1999) (not available; the result is recorded by Brucker and Knust).

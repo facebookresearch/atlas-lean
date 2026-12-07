@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/Basic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3285c3f349df2af73d59750ca17d92fae4105f95fcc10e03bfab26226e0181be",
+      "rationale": "Retain the nonunital coefficient Hochschild tensor terms, inclusion/retraction, semisimplicial faces, alternating complex and all original hypotheses and independent carrier universes. Atlas adds complex_d_two_tprod, the explicit degree-two boundary formula with signs +,−,+ for arbitrary commuting coefficient actions. Use native Unitization.lift in place of its duplicate left-action alias and delete the unused private inclusion injection proof. Share the two native lift-inclusion evaluations through a private lemma proved from Unitization.lift’s inverse law. Mathematical docs distinguish the defining maps/composites from their separately proved restriction identities and keep the degree-one result in its empty-tail tensor target. Original legal notice is retained. Rename the five scalar-compatibility propositions to statement-based smulCommClass/isScalarTower names and migrate every in-file caller; all proposition types and proofs are retained. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "92ca1caff00e9708c3bafe1c827c78b769b89e23eea0518530d8c39d9fba1527"
+    }
+  ]
+}

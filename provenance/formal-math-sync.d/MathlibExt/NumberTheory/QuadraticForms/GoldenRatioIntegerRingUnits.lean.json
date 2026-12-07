@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticForms/GoldenRatioIntegerRingUnits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a52739ccd16ee9768be1e3917f017f387ee299057e16917d714cc9107604178f", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f0ab44f8d0664781c3daadbdf6ec18998a61446a488b022fb275cac99d38be76"}
+  ]
+}

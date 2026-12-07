@@ -132,9 +132,9 @@ coordinates PBⱼ₊₁,ₐ ⊕ PHⱼ,ₐ, the comparison has the prescribed bou
 maps. The boundary-to-target-homology component is zero, and the homology-to-target-boundary
 cross component is the remaining possible component. -/
 theorem cyclesHom_spec (F : Hom P Q g) (j : ℕ) :
-    (F.cyclesHom j).Spec
+    (F.cyclesHom j).CoordinateSpec
       (sH := P.cyclesSpec j) (sH' := Q.cyclesSpec j) :=
-  (F.cyclesHom j).spec
+  (F.cyclesHom j).coordinateSpec
     (sH := P.cyclesSpec j) (sH' := Q.cyclesSpec j)
 
 /-- Let C be abelian, L,L′ nonnegative chain complexes, P and Q chosen Cartan–Eilenberg resolutions
@@ -144,8 +144,8 @@ PCⱼ,ₐ ⊕ PBⱼ,ₐ, the comparison has the prescribed cycle and boundary di
 cycles-to-target-boundary component vanishes; the boundary-to-target-cycles cross component is
 free. -/
 theorem termHom_spec (F : Hom P Q g) (j : ℕ) :
-    (F.termHom j).Spec (sH := P.termSpec j) (sH' := Q.termSpec j) :=
-  (F.termHom j).spec (sH := P.termSpec j) (sH' := Q.termSpec j)
+    (F.termHom j).CoordinateSpec (sH := P.termSpec j) (sH' := Q.termSpec j) :=
+  (F.termHom j).coordinateSpec (sH := P.termSpec j) (sH' := Q.termSpec j)
 
 /-- Let C be abelian, L,L′ nonnegative chain complexes, P and Q chosen Cartan–Eilenberg resolutions
 of L and L′, and g : L → L′ a chain map. Let F be a comparison of P and Q over g, with boundary,

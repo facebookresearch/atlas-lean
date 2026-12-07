@@ -23,7 +23,10 @@ descent count zero.
 Rotating positions on the right and values on the left preserves this count: `c(ρ^r * σ *
 ρ^s)=c(σ)` for all natural `r,s`, where `ρ=finRotate(n+1)`.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1.
+This is Cellini's cyclic descent set, with the closing comparison as in equation (1.1) of
+R. M. Adin, V. Reiner and Y. Roichman, *On cyclic descents for tableaux*, arXiv:1710.06664.
+For ordinary descents, see Stanley, *Enumerative Combinatorics*, Volume 1, second edition,
+§1.4.
 -/
 
 @[expose] public section
@@ -90,7 +93,8 @@ theorem cyclicDescentNumber_rotate_values {n : ℕ} (σ : Perm (Fin (n + 1))) :
   apply Nat.cast_injective (R := ℤ)
   rw [hcast, hcast]
   change (∑ i : Fin (n + 1),
-      if finRotate (n + 1) (σ (finRotate (n + 1) i)) < finRotate (n + 1) (σ i) then (1 : ℤ) else 0) =
+      if finRotate (n + 1) (σ (finRotate (n + 1) i)) < finRotate (n + 1) (σ i) then
+        (1 : ℤ) else 0) =
     ∑ i : Fin (n + 1), if σ (finRotate (n + 1) i) < σ i then (1 : ℤ) else 0
   simp_rw [rotation_indicator]
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]

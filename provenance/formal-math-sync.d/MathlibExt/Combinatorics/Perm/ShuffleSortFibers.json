@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Combinatorics/Perm/ShuffleSortFibers.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f2a7a676c33b66a9625fe7f26ac8cf345a3d76d1ff4ca492c006d2af8dc20b9f",
+      "rationale": "Import the general MathlibExt tensor, Hochschild, exterior, differential-form and Koszul APIs with Atlas copyright headers and mathematical documentation, preserving the original hypotheses, universe parameters and constructed maps while omitting source-campaign commentary. Replace procedural permutation/coordinate descriptions with exact self-contained mathematical docstrings, retaining every noncomment Lean token, declaration, privacy, option, import and legal notice. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "18e255c61cc32eb1b10139a8c90617c68ed576e628d4f64b2bde7267793e1a91"
+    }
+  ]
+}

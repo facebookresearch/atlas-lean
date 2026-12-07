@@ -1,4 +1,4 @@
-# Signed insertion raises total degree by one
+# Signed Insertion mem coproduct Degree
 
 Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the

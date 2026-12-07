@@ -265,6 +265,12 @@ private instance constant_preservesFiniteColimits (k : Type) [Field k] (Z : TopC
       (isTerminalTop (α := Opens Z))).isLeftAdjoint
   infer_instance
 
+/-- For a field `k`, a small topological space `Z`, and an open subset `U` of `Z`, restriction
+of sheaves of `k`-modules from `Z` to `U` preserves finite colimits. -/
+private instance restr_preservesFiniteColimits (k : Type) [Field k] (Z : TopCat.{0})
+    (U : Opens Z) : PreservesFiniteColimits (restr k Z U) :=
+  restriction_preservesFiniteColimits k (U.inclusion' : TopCat.of U ⟶ Z) U.isOpenEmbedding
+
 private theorem constant_cokernel_local (k : Type) [Field k] (Z : TopCat.{0})
     (V W : ModuleCat.{0} k) [FiniteDimensional k V] [FiniteDimensional k W]
     (a : (cs k Z).obj V ⟶ (cs k Z).obj W) (x : Z) :
@@ -276,10 +282,6 @@ private theorem constant_cokernel_local (k : Type) [Field k] (Z : TopCat.{0})
   have : FiniteDimensional k (cokernel g : ModuleCat.{0} k) :=
     Module.Finite.of_surjective (cokernel.π g).hom
       ((ModuleCat.epi_iff_surjective _).mp inferInstance)
-  have : PreservesFiniteColimits (restr k Z U) :=
-    restriction_preservesFiniteColimits k (U.inclusion' : TopCat.of U ⟶ Z) U.isOpenEmbedding
-  have : (restr k Z U).Additive :=
-    restriction_additive k (U.inclusion' : TopCat.of U ⟶ Z) U.isOpenEmbedding
   have : PreservesFiniteColimits (cs k (TopCat.of U)) :=
     constant_preservesFiniteColimits k (TopCat.of U)
   refine ⟨U, hx, cokernel g, inferInstance, ⟨?_⟩⟩
@@ -317,10 +319,6 @@ public theorem localSystem_cokernel (k : Type) [Field k] (Z : TopCat.{0})
   let eG : (restr k Z S).obj G ≅ (cs k (TopCat.of S)).obj Q :=
     smallerTrivialization k Z W S inf_le_right G Q
       (((W.isOpenEmbedding.sheafPullbackIso (ModuleCat.{0} k)).app G).symm ≪≫ iG)
-  have : PreservesFiniteColimits (restr k Z S) :=
-    restriction_preservesFiniteColimits k (S.inclusion' : TopCat.of S ⟶ Z) S.isOpenEmbedding
-  have : (restr k Z S).Additive :=
-    restriction_additive k (S.inclusion' : TopCat.of S ⟶ Z) S.isOpenEmbedding
   let b : (cs k (TopCat.of S)).obj V ⟶ (cs k (TopCat.of S)).obj Q :=
     eF.inv ≫ (restr k Z S).map a ≫ eG.hom
   let e : (restr k Z S).obj (cokernel a) ≅ cokernel b :=

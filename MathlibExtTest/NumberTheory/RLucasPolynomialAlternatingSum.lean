@@ -73,3 +73,39 @@ example :
   rw [Finset.sum_congr rfl h0,
     rLucasPolynomial_succ_of_lt (n := 0) 0 (0 : ℚ) (-1) (by decide : 0 < 3)]
   norm_num
+
+private noncomputable def weightedLhs (m : ℚ) (n : ℕ) : ℚ :=
+  ∑ j ∈ Finset.Icc 1 n, m ^ j * rLucasPolynomial 1 1 (1 : ℚ) 1 j
+
+private noncomputable def weightedRhs (m : ℚ) (n : ℕ) : ℚ :=
+  (1 + m ^ 2 - m ^ (n + 1) * rLucasPolynomial 1 1 (1 : ℚ) 1 (n + 1)
+      - m ^ 2 * ∑ j ∈ Finset.Icc 1 1,
+          m ^ (n + j - 1) * rLucasPolynomial 1 1 (1 : ℚ) 1 (n + j - 1))
+    / (1 - m - m ^ 2) - 1
+
+-- The recurrence gives V₀ = 2, V₁ = 1, V₂ = 3 and V₃ = 4.
+-- The two sides give 2 + 4 * 3 and (1 + 4 - 8 * 4 - 4 * 4 * 3) / (-5) - 1.
+example : weightedLhs 2 2 = 14 ∧ weightedRhs 2 2 = 14 := by
+  have h1 : rLucasPolynomial 1 1 (1 : ℚ) 1 1 = 1 := by
+    norm_num [rLucasPolynomial_succ_of_lt (n := 0) 1 (1 : ℚ) 1 (by decide : 0 < 1)]
+  have h2 : rLucasPolynomial 1 1 (1 : ℚ) 1 2 = 3 := by
+    rw [rLucasPolynomial_succ_of_le (n := 1) 1 (1 : ℚ) 1 (by decide : 1 ≤ 1)]
+    norm_num [rLucasPolynomial_zero, h1]
+  have h3 : rLucasPolynomial 1 1 (1 : ℚ) 1 3 = 4 := by
+    rw [rLucasPolynomial_succ_of_le (n := 2) 1 (1 : ℚ) 1 (by decide : 1 ≤ 2)]
+    norm_num [h1, h2]
+  constructor <;>
+    norm_num [weightedLhs, weightedRhs, show Finset.Icc 1 2 = {1, 2} by decide, h1, h2, h3]
+
+-- With n = 0 the left sum is empty and the right window uses only V₀.
+example : weightedLhs 2 0 = 0 ∧ weightedRhs 2 0 = 0 := by
+  have h1 : rLucasPolynomial 1 1 (1 : ℚ) 1 1 = 1 := by
+    norm_num [rLucasPolynomial_succ_of_lt (n := 0) 1 (1 : ℚ) 1 (by decide : 0 < 1)]
+  constructor <;>
+    norm_num [weightedLhs, weightedRhs, show Finset.Icc (1 : ℕ) 0 = ∅ by decide,
+      rLucasPolynomial_zero, h1]
+
+-- A client can use the identity even when the weight is zero.
+example : weightedLhs 0 2 = weightedRhs 0 2 := by
+  simpa [weightedLhs, weightedRhs] using
+    sum_pow_mul_rLucasPolynomial (n := 2) le_rfl (by decide) 1 (1 : ℚ) 1 0 (by norm_num)

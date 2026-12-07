@@ -55,17 +55,13 @@ universe u v w
 
 namespace TensorPower
 
-/-- For `n ∈ ℕ`, the cyclic permutation of `Fin(n+1)` satisfies
-`finRotate(n+1)^(n+1)=id`. -/
-theorem rotationIndex_period (n : ℕ) : finRotate (n + 1) ^ (n + 1) = 1 :=
-  finRotate_pow_succ n
-
 section Unsigned
 
 variable (k : Type u) (M : Type v) [CommSemiring k] [AddCommMonoid M] [Module k M]
 
 /-- Let `k` be a commutative semiring and `M` a `k`-semimodule
-with an additive commutative monoid structure. The last-to-first reindexing of `M^⊗(n+1)` is a linear
+with an additive commutative monoid structure. The last-to-first reindexing of `M^⊗(n+1)` is a
+linear
 equivalence `ρ_n`. -/
 def rotation (n : ℕ) : TensorPower k (n + 1) M ≃ₗ[k] TensorPower k (n + 1) M :=
   PiTensorProduct.reindex k (fun _ : Fin (n + 1) => M) (finRotate (n + 1))
@@ -110,7 +106,7 @@ theorem rotation_pow (n j : ℕ) :
 with an additive commutative monoid structure. On `M^⊗(n+1)`, the unsigned rotation satisfies
 `ρ_n^(n+1)=id`. -/
 theorem rotation_period (n : ℕ) : rotation k M n ^ (n + 1) = 1 := by
-  rw [rotation_pow, rotationIndex_period]
+  rw [rotation_pow, finRotate_pow_succ]
   change PiTensorProduct.reindex k (fun _ : Fin (n + 1) => M) (Equiv.refl _) =
     LinearEquiv.refl k _
   exact PiTensorProduct.reindex_refl
@@ -234,7 +230,8 @@ theorem cyclicOperator_zero : cyclicOperator k M 0 = 1 := by
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. Integer powers of the signed equivalence give a group
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. Integer powers of
+the signed equivalence give a group
 homomorphism from `C_(n+1)` to linear automorphisms of `T_n`. -/
 def cyclicAutomorphism (n : ℕ) :
     Multiplicative (ZMod (n + 1)) →*
@@ -254,7 +251,8 @@ def cyclicAutomorphism (n : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℤ`, the automorphism associated to its residue
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℤ`, the
+automorphism associated to its residue
 class `[j]` is the signed equivalence raised to `j`. -/
 @[simp]
 theorem cyclicAutomorphism_intCast (n : ℕ) (j : ℤ) :
@@ -269,7 +267,8 @@ theorem cyclicAutomorphism_intCast (n : ℕ) (j : ℤ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The residue class `[1]` acts by the signed linear
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The residue class
+`[1]` acts by the signed linear
 equivalence `t_n`. -/
 @[simp]
 theorem cyclicAutomorphism_generator (n : ℕ) :
@@ -279,7 +278,8 @@ theorem cyclicAutomorphism_generator (n : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The signed action defines a linear representation of
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The signed action
+defines a linear representation of
 `C_(n+1)` on the tensor power `T_n`. -/
 def cyclicRepresentation (n : ℕ) :
     Representation k (Multiplicative (ZMod (n + 1))) (TensorPower k (n + 1) M) :=
@@ -287,7 +287,8 @@ def cyclicRepresentation (n : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℕ`, the representation value at `[j]` is the
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℕ`, the
+representation value at `[j]` is the
 endomorphism power `t_n^j`. -/
 @[simp]
 theorem cyclicRepresentation_natCast (n j : ℕ) :
@@ -302,7 +303,8 @@ theorem cyclicRepresentation_natCast (n j : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The cyclic representation takes its generator `[1]`
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The cyclic
+representation takes its generator `[1]`
 to the cyclic endomorphism `t_n`. -/
 @[simp]
 theorem cyclicRepresentation_generator (n : ℕ) :
@@ -312,14 +314,16 @@ theorem cyclicRepresentation_generator (n : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The finite sum `N_n` is the cyclic norm endomorphism
+and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The finite sum `N_n` is the cyclic norm
+endomorphism
 of `T_n`. -/
 def norm (n : ℕ) : Module.End k (TensorPower k (n + 1) M) :=
   ∑ j ∈ Finset.range (n + 1), cyclicOperator k M n ^ j
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The geometric sum `∑_(j=0)^n t_n^j` equals the finite-group
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. The geometric sum
+`∑_(j=0)^n t_n^j` equals the finite-group
 norm of the cyclic representation. -/
 theorem norm_eq_representation_norm (n : ℕ) :
     norm k M n = (cyclicRepresentation k M n).norm := by
@@ -352,7 +356,8 @@ theorem norm_apply (n : ℕ) (x : TensorPower k (n + 1) M) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. In degree zero the one-term norm is identity on the
+and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. In degree zero the one-term norm is identity
+on the
 one-factor tensor power. -/
 @[simp]
 theorem norm_zero : norm k M 0 = 1 := by
@@ -360,7 +365,8 @@ theorem norm_zero : norm k M 0 = 1 := by
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The cyclic period gives `(1-t_n)N_n=0` as an endomorphism
+and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The cyclic period gives `(1-t_n)N_n=0` as an
+endomorphism
 of `T_n`. -/
 theorem one_sub_cyclicOperator_mul_norm (n : ℕ) :
     (1 - cyclicOperator k M n) * norm k M n = 0 := by
@@ -369,7 +375,8 @@ theorem one_sub_cyclicOperator_mul_norm (n : ℕ) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The finite geometric sum gives `N_n(1-t_n)=0` as an
+and set `t_n=(-1)^nρ_n`. Define `N_n=∑_(j=0)^n t_n^j`. The finite geometric sum gives `N_n(1-t_n)=0`
+as an
 endomorphism of `T_n`. -/
 theorem norm_mul_one_sub_cyclicOperator (n : ℕ) :
     norm k M n * (1 - cyclicOperator k M n) = 0 := by
@@ -379,7 +386,8 @@ theorem norm_mul_one_sub_cyclicOperator (n : ℕ) :
 variable {k M} {N : Type w} [AddCommGroup N] [Module k N]
 
 /-- Let `k` be a commutative ring, `f : M →ₗ[k] M′` a linear map of
-modules, and `F_n(f)` its map on all `n+1` tensor factors. For the signed operators, `F_n(f) ∘ t_n^M = t_n^M′ ∘ F_n(f)`. -/
+modules, and `F_n(f)` its map on all `n+1` tensor factors. For the signed operators, `F_n(f) ∘ t_n^M
+= t_n^M′ ∘ F_n(f)`. -/
 theorem cyclicOperator_natural (f : M →ₗ[k] N) (n : ℕ) :
     (PiTensorProduct.map (fun _ : Fin (n + 1) => f)).comp (cyclicOperator k M n) =
       (cyclicOperator k N n).comp (PiTensorProduct.map (fun _ : Fin (n + 1) => f)) := by
@@ -390,7 +398,8 @@ theorem cyclicOperator_natural (f : M →ₗ[k] N) (n : ℕ) :
   rw [cyclicEquiv_apply, cyclicEquiv_apply, map_smul, rotation_natural]
 
 /-- Let `k` be a commutative ring, `f : M →ₗ[k] M′` a linear map of
-modules, and `F_n(f)` its map on all `n+1` tensor factors. For every `j ∈ ℕ`, `F_n(f)(t_n^j(x))=t_n^j(F_n(f)(x))`. -/
+modules, and `F_n(f)` its map on all `n+1` tensor factors. For every `j ∈ ℕ`,
+`F_n(f)(t_n^j(x))=t_n^j(F_n(f)(x))`. -/
 theorem cyclicOperator_pow_natural (f : M →ₗ[k] N) (n j : ℕ)
     (x : TensorPower k (n + 1) M) :
     PiTensorProduct.map (fun _ : Fin (n + 1) => f) ((cyclicOperator k M n ^ j) x) =
@@ -399,7 +408,8 @@ theorem cyclicOperator_pow_natural (f : M →ₗ[k] N) (n j : ℕ)
   exact (DFunLike.congr_fun h x).symm
 
 /-- Let `k` be a commutative ring, `f : M →ₗ[k] M′` a linear map of
-modules, and `F_n(f)` its map on all `n+1` tensor factors. For any element `a ∈ ℤ/(n+1)`, the cyclic actions satisfy
+modules, and `F_n(f)` its map on all `n+1` tensor factors. For any element `a ∈ ℤ/(n+1)`, the cyclic
+actions satisfy
 `F_n(f)(a·x)=a·F_n(f)(x)`. -/
 theorem cyclicRepresentation_natural (f : M →ₗ[k] N) (n : ℕ)
     (a : Multiplicative (ZMod (n + 1))) (x : TensorPower k (n + 1) M) :
@@ -451,7 +461,8 @@ theorem cyclicOperator_pow_tprod (n j : ℕ) (a : Fin (n + 1) → M) :
 
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 On `T_n=M^⊗(n+1)`, let `ρ_n` rotate the final factor to the first
-and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℕ`, the inverse residue `[-j]` acts on `tprod(a)`
+and set `t_n=(-1)^nρ_n`. Write `C_(n+1)=ℤ/(n+1)` for the additive cyclic group. For `j ∈ ℕ`, the
+inverse residue `[-j]` acts on `tprod(a)`
 as `(-1)^(nj) • tprod(i ↦ a(finRotate(n+1)^j(i)))`. -/
 theorem cyclicRepresentation_inverse_natCast_tprod (n j : ℕ) (a : Fin (n + 1) → M) :
     cyclicRepresentation k M n
@@ -503,7 +514,8 @@ variable (k : Type u) (M : Type v) [CommRing k] [AddCommGroup M] [Module k M]
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported signed operator is an endomorphism of
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported signed
+operator is an endomorphism of
 `M ⊗[k] M^⊗n`. -/
 def consCyclicOperator (n : ℕ) : Module.End k (M ⊗[k] TensorPower k n M) :=
   (TensorPower.consEquiv k M n).conjRingEquiv.symm (TensorPower.cyclicOperator k M n)
@@ -511,7 +523,8 @@ def consCyclicOperator (n : ℕ) : Module.End k (M ⊗[k] TensorPower k n M) :=
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported action is a representation of
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported action
+is a representation of
 `ℤ/(n+1)` on `M ⊗[k] M^⊗n`. -/
 def consCyclicRepresentation (n : ℕ) :
     Representation k (Multiplicative (ZMod (n + 1))) (M ⊗[k] TensorPower k n M) :=
@@ -521,7 +534,8 @@ def consCyclicRepresentation (n : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported finite sum is the norm endomorphism
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported finite
+sum is the norm endomorphism
 on `M ⊗[k] M^⊗n`. -/
 def consNorm (n : ℕ) : Module.End k (M ⊗[k] TensorPower k n M) :=
   (TensorPower.consEquiv k M n).conjRingEquiv.symm (TensorPower.norm k M n)
@@ -529,7 +543,8 @@ def consNorm (n : ℕ) : Module.End k (M ⊗[k] TensorPower k n M) :=
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For every `x`, the coordinate comparison satisfies
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For every `x`, the
+coordinate comparison satisfies
 `c_n(tilde(t)_n(x))=t_n(c_n(x))`. -/
 theorem consCyclicOperator_coordinates (n : ℕ) (x : M ⊗[k] TensorPower k n M) :
     consEquiv k M n (consCyclicOperator k M n x) =
@@ -542,7 +557,8 @@ theorem consCyclicOperator_coordinates (n : ℕ) (x : M ⊗[k] TensorPower k n M
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For every cyclic-group element `a` and tensor `x`,
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For every cyclic-group
+element `a` and tensor `x`,
 `c_n(a·x)=a·c_n(x)`. -/
 theorem consCyclicRepresentation_coordinates (n : ℕ)
     (a : Multiplicative (ZMod (n + 1))) (x : M ⊗[k] TensorPower k n M) :
@@ -556,7 +572,8 @@ theorem consCyclicRepresentation_coordinates (n : ℕ)
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The norm satisfies `c_n(tilde(N)_n(x))=N_n(c_n(x))`. -/
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The norm satisfies
+`c_n(tilde(N)_n(x))=N_n(c_n(x))`. -/
 theorem consNorm_coordinates (n : ℕ) (x : M ⊗[k] TensorPower k n M) :
     consEquiv k M n (consNorm k M n x) =
       TensorPower.norm k M n (consEquiv k M n x) := by
@@ -568,7 +585,8 @@ theorem consNorm_coordinates (n : ℕ) (x : M ⊗[k] TensorPower k n M) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For `a : Fin(n+1) → M`, the operator sends
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For `a : Fin(n+1) → M`,
+the operator sends
 `a₀ ⊗ tprod(a₁,…,a_n)` to
 `(-1)^n • (a_n ⊗ tprod(a₀,…,a_(n-1)))`. -/
 @[simp]
@@ -597,7 +615,8 @@ theorem consCyclicOperator_tmul (n : ℕ) (a : Fin (n + 1) → M) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported cyclic operator satisfies
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The transported cyclic
+operator satisfies
 `tilde(t)_n^(n+1)=id`. -/
 theorem consCyclicOperator_period (n : ℕ) : consCyclicOperator k M n ^ (n + 1) = 1 := by
   have h := congrArg (TensorPower.consEquiv k M n).conjRingEquiv.symm
@@ -607,7 +626,8 @@ theorem consCyclicOperator_period (n : ℕ) : consCyclicOperator k M n ^ (n + 1)
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. In degree zero the transported cyclic operator is identity. -/
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. In degree zero the
+transported cyclic operator is identity. -/
 @[simp]
 theorem consCyclicOperator_zero : consCyclicOperator k M 0 = 1 := by
   simp only [consCyclicOperator, TensorPower.cyclicOperator_zero, map_one]
@@ -615,7 +635,8 @@ theorem consCyclicOperator_zero : consCyclicOperator k M 0 = 1 := by
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For `j ∈ ℕ`, the cyclic representation at `[j]` equals
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. For `j ∈ ℕ`, the cyclic
+representation at `[j]` equals
 `tilde(t)_n^j`. -/
 @[simp]
 theorem consCyclicRepresentation_natCast (n j : ℕ) :
@@ -629,7 +650,8 @@ theorem consCyclicRepresentation_natCast (n j : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The residue generator `[1]` acts by `tilde(t)_n`. -/
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The residue generator
+`[1]` acts by `tilde(t)_n`. -/
 @[simp]
 theorem consCyclicRepresentation_generator (n : ℕ) :
     consCyclicRepresentation k M n (Multiplicative.ofAdd (1 : ZMod (n + 1))) =
@@ -642,7 +664,8 @@ theorem consCyclicRepresentation_generator (n : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The norm is the geometric sum
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The norm is the
+geometric sum
 `tilde(N)_n=∑_(j=0)^n tilde(t)_n^j`. -/
 theorem consNorm_eq_sum (n : ℕ) :
     consNorm k M n = ∑ j ∈ Finset.range (n + 1), consCyclicOperator k M n ^ j := by
@@ -656,7 +679,8 @@ theorem consNorm_eq_sum (n : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The geometric sum equals the finite-group norm of its
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The geometric sum
+equals the finite-group norm of its
 transported cyclic representation. -/
 theorem consNorm_eq_representation_norm (n : ℕ) :
     consNorm k M n = (consCyclicRepresentation k M n).norm := by
@@ -669,7 +693,8 @@ theorem consNorm_eq_representation_norm (n : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The degree-zero transported norm is identity. -/
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The degree-zero
+transported norm is identity. -/
 @[simp]
 theorem consNorm_zero : consNorm k M 0 = 1 := by
   simp only [consNorm, TensorPower.norm_zero, map_one]
@@ -677,7 +702,8 @@ theorem consNorm_zero : consNorm k M 0 = 1 := by
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The left telescoping identity is
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The left telescoping
+identity is
 `(1-tilde(t)_n)tilde(N)_n=0`. -/
 theorem consOne_sub_cyclicOperator_mul_norm (n : ℕ) :
     (1 - consCyclicOperator k M n) * consNorm k M n = 0 := by
@@ -688,7 +714,8 @@ theorem consOne_sub_cyclicOperator_mul_norm (n : ℕ) :
 /-- Let `k` be a commutative ring and `M` a `k`-module.
 The canonical word identification `c_n : M ⊗[k] M^⊗n ≅ M^⊗(n+1)`
 transports the signed rotation `t_n=(-1)^nρ_n`, its cyclic action,
-and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The right telescoping identity is
+and its norm `N_n=∑_(j=0)^n t_n^j` to the separate-first-factor coordinates. The right telescoping
+identity is
 `tilde(N)_n(1-tilde(t)_n)=0`. -/
 theorem consNorm_mul_one_sub_cyclicOperator (n : ℕ) :
     consNorm k M n * (1 - consCyclicOperator k M n) = 0 := by
@@ -771,4 +798,10 @@ theorem consNorm_natural (f : M →ₗ[k] N) (n : ℕ) (x : M ⊗[k] TensorPower
 
 end ConsSigned
 
+end TensorPower
+
+namespace TensorPower
+/-- The cyclic permutation of Fin(n+1) has period dividing n+1. -/
+theorem rotationIndex_period (n : ℕ) : finRotate (n + 1) ^ (n + 1) = 1 :=
+  finRotate_pow_succ n
 end TensorPower

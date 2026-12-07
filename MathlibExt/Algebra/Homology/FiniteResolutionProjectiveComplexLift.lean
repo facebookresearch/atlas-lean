@@ -55,7 +55,7 @@ def liftFromProjectiveComplex
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     K ⟶ R.mappedComplex :=
   ProjectiveResolution.liftFromComplex f K ε
-    (R.toProjectiveResolution hproj) hK
+    (R.toProjectiveResolutionOfProjectiveObjects hproj) hK
 
 /-- Let P be preadditive, A abelian, and i : P → A additive with projective object images. Given a
 complex K with projective terms, an augmentation ε : K → Y[0], a finite resolution R of Z, and f
@@ -73,7 +73,7 @@ theorem liftFromProjectiveComplex_f_zero_comp
         R.augmentation.f 0 =
       ε.f 0 ≫ f := by
   exact ProjectiveResolution.liftFromComplex_f_zero_comp f K ε
-    (R.toProjectiveResolution hproj) hK
+    (R.toProjectiveResolutionOfProjectiveObjects hproj) hK
 
 /-- Let P be preadditive, A abelian, and i : P → A additive with projective object images. For an
 augmented natural-number-indexed complex ε : K → Y[0] of projective objects, a finite resolution
@@ -90,6 +90,6 @@ theorem liftFromProjectiveComplex_commutes
     liftFromProjectiveComplex K ε hK R f hproj ≫ R.augmentation =
       ε ≫ (ChainComplex.single₀ A).map f := by
   exact ProjectiveResolution.liftFromComplex_commutes f K ε
-    (R.toProjectiveResolution hproj) hK
+    (R.toProjectiveResolutionOfProjectiveObjects hproj) hK
 
 end CategoryTheory.Abelian.FiniteResolution

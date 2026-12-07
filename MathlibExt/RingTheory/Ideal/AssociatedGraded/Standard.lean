@@ -18,16 +18,17 @@ public import MathlibExt.RingTheory.Ideal.AssociatedGraded.Ring
 /-!
 # Degree-one presentations from generators of an ideal
 
-Let I be an ideal of a commutative ring R. A family g : Fin r → R with Ideal.span (Set.range
-g) = I gives degree-one elements of gr_I R = ⨁ n, I^n / I^(n+1), namely the included classes
-of the g_i modulo I². These elements generate the total associated-graded algebra over R/I and
-define a standard graded presentation with r generators.
+Let `I` be an ideal of a commutative ring `R`. A family `g : Fin r → R` spanning `I` gives
+degree-one elements of `gr_I R = ⨁ n, I^n / I^(n+1)`, namely the included classes of the
+generators modulo `I²`. These elements generate the total associated-graded algebra over
+`R/I` and define a standard graded presentation with `r` generators.
 
-For a finitely generated ideal, a generating family of size I.spanFinrank is chosen before
-forming the presentation. This cardinality is minimal for generators of I as an R-module; the
-resulting degree-one family is the image of that chosen ideal-generating family.
+For a finitely generated ideal, a family of size `I.spanFinrank` is chosen before forming
+the presentation. This cardinality is minimal for generators of `I` as an `R`-module; the
+degree-one family is the image of the chosen ideal generators.
 
 See Atiyah–Macdonald, *Introduction to Commutative Algebra*, Chapter 11.
+
 -/
 
 @[expose] public section
@@ -42,23 +43,24 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-private theorem associatedGraded_adjoin_degreeOne_eq_top
+/-- Degree-one symbols of a spanning family generate the ideal-adic graded algebra. -/
+theorem associatedGraded_adjoin_degreeOne_eq_top
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
     Algebra.adjoin (R ⧸ I)
       (Set.range fun i =>
-        DirectSum.of I.AssociatedGradedPiece 1
-          (I.initialForm 1
+        DirectSum.of I.adicGradedPiece 1
+          (I.adicSymbol 1
             ⟨g i, by
               simpa only [pow_one] using
                 hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)) = ⊤ := by
-  let gen : Fin r → I.AssociatedGraded := fun i =>
-    DirectSum.of I.AssociatedGradedPiece 1
-      (I.initialForm 1
+  let gen : Fin r → I.adicAssociatedGraded := fun i =>
+    DirectSum.of I.adicGradedPiece 1
+      (I.adicSymbol 1
         ⟨g i, by
           simpa only [pow_one] using
             hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)
-  let P : Subalgebra (R ⧸ I) I.AssociatedGraded :=
+  let P : Subalgebra (R ⧸ I) I.adicAssociatedGraded :=
     Algebra.adjoin (R ⧸ I) (Set.range gen)
   change P = ⊤
   apply top_unique
@@ -68,12 +70,12 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
   | zero => exact P.zero_mem
   | add x y hx hy => exact P.add_mem hx hy
   | of n q =>
-      obtain ⟨x, rfl⟩ := I.initialForm_surjective n q
+      obtain ⟨x, rfl⟩ := I.adicSymbol_surjective n q
       exact Submodule.pow_induction_on_right'
         (M := (I : Submodule R R))
         (C := fun n x hx =>
-          DirectSum.of I.AssociatedGradedPiece n
-            (I.initialForm n ⟨x, hx⟩) ∈ P)
+          DirectSum.of I.adicGradedPiece n
+            (I.adicSymbol n ⟨x, hx⟩) ∈ P)
         (fun a => by
           have h := P.algebraMap_mem (Ideal.Quotient.mk I a)
           rw [DirectSum.algebraMap_apply,
@@ -92,8 +94,8 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             exact hm
           refine Submodule.span_induction
             (p := fun m hmSpan =>
-              DirectSum.of I.AssociatedGradedPiece (n + 1)
-                (I.initialForm (n + 1)
+              DirectSum.of I.adicGradedPiece (n + 1)
+                (I.adicSymbol (n + 1)
                   ⟨x * m, Ideal.mul_mem_mul hx (by
                     rw [← hg, ← Ideal.submodule_span_eq]
                     exact hmSpan)⟩) ∈ P)
@@ -105,19 +107,19 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             have hmul := P.mul_mem hxP hgen
             dsimp only [gen] at hmul
             rw [DirectSum.of_mul_of] at hmul
-            change DirectSum.of I.AssociatedGradedPiece (n + 1)
+            change DirectSum.of I.adicGradedPiece (n + 1)
               (I.adicGradedMul n 1 (I.adicSymbol n ⟨x, hx⟩)
                 (I.adicSymbol 1 ⟨g i, by
                   simpa only [pow_one] using
                     hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩)) ∈ P at hmul
             rw [I.adicGradedMul_symbol] at hmul
             exact hmul
-          · have hz : I.initialForm (n + 1)
+          · have hz : I.adicSymbol (n + 1)
                 ⟨x * 0, Ideal.mul_mem_mul hx (by
                   rw [← hg, ← Ideal.submodule_span_eq]
                   exact Submodule.zero_mem _)⟩ = 0 := by
               let z0 : (I ^ (n + 1) : Ideal R) := ⟨x * 0, by simp⟩
-              change I.initialForm (n + 1) z0 = 0
+              change I.adicSymbol (n + 1) z0 = 0
               rw [show z0 = 0 by
                 apply Subtype.ext
                 change x * 0 = 0
@@ -147,96 +149,117 @@ private theorem associatedGraded_adjoin_degreeOne_eq_top
             exact P.add_mem ihA ihB
           · intro a m hm ih
             have hsmul := P.smul_mem ih (Ideal.Quotient.mk I a)
-            rw [← DirectSum.of_smul, I.initialForm_apply,
+            rw [← DirectSum.of_smul, I.adicSymbol_apply,
               Module.Quotient.mk_smul_mk] at hsmul
-            rw [I.initialForm_apply]
+            rw [I.adicSymbol_apply]
             convert hsmul using 1
-            apply congrArg (DirectSum.of I.AssociatedGradedPiece (n + 1))
+            apply congrArg (DirectSum.of I.adicGradedPiece (n + 1))
             apply congrArg Submodule.Quotient.mk
             apply Subtype.ext
             exact mul_left_comm x a m)
         x.2
 
-/-- Let R be a commutative ring, I an ideal and g : Fin r → R satisfy Ideal.span (Set.range g) =
-I. The degree-one elements obtained by including [g_i] ∈ I/I² into gr_I R generate that total
-algebra over R/I. They define a StandardGradedPresentation of I.AssociatedGraded, with its
-internal coordinate grading, and with r specified generators. -/
-@[no_expose]
+/-- Let `R` be a commutative ring, `I` an ideal and `g : Fin r → R` satisfy
+`Ideal.span (Set.range g) = I`. The degree-one elements obtained by including `[g_i] ∈ I/I²`
+into `gr_I R` generate that total algebra over `R/I`. They define a
+`StandardGradedPresentation` of `I.adicAssociatedGraded`, with its internal coordinate grading
+and with `r` specified generators. -/
 noncomputable def associatedGradedStandardPresentationOfSpan
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) :
     GradedAlgebra.StandardGradedPresentation
-      (R ⧸ I) I.AssociatedGraded
-      (DirectSum.algebraInternalGrade
-        (R ⧸ I) I.AssociatedGradedPiece)
+      (R ⧸ I) I.adicAssociatedGraded
+      (DirectSum.internalGrade
+        (R ⧸ I) ℕ I.adicGradedPiece)
       r where
   generator i :=
-    ⟨DirectSum.of I.AssociatedGradedPiece 1
-      (I.initialForm 1
+    ⟨DirectSum.of I.adicGradedPiece 1
+      (I.adicSymbol 1
         ⟨g i, by
           simpa only [pow_one] using
             hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩),
-      (DirectSum.mem_algebraInternalGrade_iff
-        (R ⧸ I) I.AssociatedGradedPiece _ 1).2 ⟨_, rfl⟩⟩
+      (DirectSum.mem_internalGrade_iff
+        (R ⧸ I) ℕ I.adicGradedPiece _ 1).2 ⟨_, rfl⟩⟩
   adjoin_eq_top := associatedGraded_adjoin_degreeOne_eq_top I g hg
 
-/-- Let R be a commutative ring, I an ideal and g : Fin r → R span I. For every i : Fin r, the
-underlying total element of the i-th generator in associatedGradedStandardPresentationOfSpan I
-g hg equals DirectSum.of I.AssociatedGradedPiece 1 [g_i], where [g_i] is its initial form in
-I/I². The membership of g_i in I follows from the spanning hypothesis. -/
+/-- Let `R` be a commutative ring, `I` an ideal and `g : Fin r → R` span `I`. For every
+`i : Fin r`, the underlying total element of the `i`-th generator in
+`associatedGradedStandardPresentationOfSpan I g hg` equals
+`DirectSum.of I.adicGradedPiece 1 [g_i]`, where `[g_i]` is its initial form in `I/I²`.
+The membership of `g i` in `I` follows from the spanning hypothesis. -/
 @[simp]
 theorem coe_associatedGradedStandardPresentationOfSpan_generator
     (I : Ideal R) {r : ℕ} (g : Fin r → R)
     (hg : Ideal.span (Set.range g) = I) (i : Fin r) :
     ((I.associatedGradedStandardPresentationOfSpan g hg).generator i :
-        I.AssociatedGraded) =
-      DirectSum.of I.AssociatedGradedPiece 1
-        (I.initialForm 1
+        I.adicAssociatedGraded) =
+      DirectSum.of I.adicGradedPiece 1
+        (I.adicSymbol 1
           ⟨g i, by
             simpa only [pow_one] using
               hg.le (Ideal.subset_span ⟨i, rfl⟩)⟩) := by
   rfl
 
-private noncomputable def associatedGradedSpanFinrankGenerators
+/-- Enumerate a chosen minimum-cardinality generating set of a finitely generated ideal
+by its span finrank. -/
+noncomputable def associatedGradedSpanFinrankGenerators
     (I : Ideal R) (hI : I.FG) :
     {g : Fin I.spanFinrank → R // Ideal.span (Set.range g) = I} := by
-  have hgen : Nonempty {s : Finset R //
-      s.card = I.spanFinrank ∧ Submodule.span R (s : Set R) = I} := by
-    rcases Submodule.FG.exists_span_finset_card_eq_spanFinrank
-      (p := (I : Submodule R R)) hI with ⟨s, hsCard, hsSpan⟩
-    exact ⟨⟨s, hsCard, hsSpan⟩⟩
-  let s := Classical.choice hgen
-  have hsCard : s.1.card = I.spanFinrank := s.2.1
-  have hsSpan : Submodule.span R (s.1 : Set R) = I := s.2.2
-  let e : s.1 ≃ Fin I.spanFinrank := Finset.equivFinOfCardEq hsCard
-  let g : Fin I.spanFinrank → R := fun i => (e.symm i : s.1).1
+  classical
+  have hIFG : (I : Submodule R R).FG := by
+    rcases hI with ⟨t, ht⟩
+    refine ⟨t, ?_⟩
+    simpa only [Ideal.submodule_span_eq] using ht
+  let S : Set R := (I : Submodule R R).generators
+  have hS : S.Finite := Submodule.FG.finite_generators hIFG
+  let s : Finset R := hS.toFinset
+  have hsCard : s.card = I.spanFinrank := by
+    change hS.toFinset.card = I.spanFinrank
+    rw [← Set.ncard_eq_toFinset_card S hS]
+    exact Submodule.FG.generators_ncard hIFG
+  let e : s ≃ Fin I.spanFinrank := Finset.equivFinOfCardEq hsCard
+  let g : Fin I.spanFinrank → R := fun i => (e.symm i : s).1
   refine ⟨g, ?_⟩
-  have hrange : Set.range g = (s.1 : Set R) := by
+  have hrange : Set.range g = S := by
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      exact (e.symm i : s.1).2
+      exact (hS.mem_toFinset).mp (e.symm i : s).2
     · intro hx
-      let y : s.1 := ⟨x, hx⟩
+      let y : s := ⟨x, (hS.mem_toFinset).mpr hx⟩
       exact ⟨e y, by simp [g, y]⟩
   rw [← Ideal.submodule_span_eq]
-  simpa only [hrange] using hsSpan
+  simpa only [hrange, S] using Submodule.span_generators (I : Submodule R R)
 
-/-- For a finitely generated ideal I in a commutative ring R, choose an R-module generating family
-for I of cardinality I.spanFinrank. Its degree-one initial forms give a
-StandardGradedPresentation over R/I of the total associated-graded ring, with its internal
-coordinate grading and exactly I.spanFinrank specified generators. The minimal cardinality
-refers to the chosen generators of the ideal I. -/
+/-- The chosen minimum-cardinality finrank-indexed family spans the ideal. -/
+theorem associatedGradedSpanFinrankGenerators_span (I : Ideal R) (hI : I.FG) :
+    Ideal.span (Set.range (associatedGradedSpanFinrankGenerators I hI).1) = I :=
+  (associatedGradedSpanFinrankGenerators I hI).2
+
+/-- For a finitely generated ideal `I` in a commutative ring `R`, enumerate a chosen
+minimum-cardinality family of `R`-module generators with cardinality `I.spanFinrank`. Their
+degree-one symbols give a `StandardGradedPresentation` over `R/I` of the total associated-graded
+ring, with its internal coordinate grading and exactly `I.spanFinrank` specified generators. -/
 @[no_expose]
 noncomputable def associatedGradedStandardPresentation
     (I : Ideal R) (hI : I.FG) :
     GradedAlgebra.StandardGradedPresentation
-      (R ⧸ I) I.AssociatedGraded
-      (DirectSum.algebraInternalGrade
-        (R ⧸ I) I.AssociatedGradedPiece)
+      (R ⧸ I) I.adicAssociatedGraded
+      (DirectSum.internalGrade
+        (R ⧸ I) ℕ I.adicGradedPiece)
       I.spanFinrank :=
   I.associatedGradedStandardPresentationOfSpan
     (associatedGradedSpanFinrankGenerators I hI).1
     (associatedGradedSpanFinrankGenerators I hI).2
+
+/-- The minimal-generator presentation is the spanning-family presentation for the chosen
+minimum-cardinality finrank-indexed generators. This identifies its actual generators. -/
+theorem associatedGradedStandardPresentation_eq (I : Ideal R) (hI : I.FG) :
+    I.associatedGradedStandardPresentation hI =
+      I.associatedGradedStandardPresentationOfSpan
+        (associatedGradedSpanFinrankGenerators I hI).1
+        (associatedGradedSpanFinrankGenerators I hI).2 := by
+  unfold associatedGradedStandardPresentation
+  rfl
 
 end Ideal

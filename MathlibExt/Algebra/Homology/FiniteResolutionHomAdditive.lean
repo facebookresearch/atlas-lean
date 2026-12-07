@@ -159,9 +159,10 @@ image commutes with augmentation. Assume i(P₀) is projective for every object 
 chosen augmented comparison over the zero base morphism is homotopic to the zero chain map. -/
 def comparisonHomotopyZero (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R₁ R₂ (0 : X₁ ⟶ X₂) hproj).map
+    Homotopy (comparisonHomOfProjectiveObjects R₁ R₂ (0 : X₁ ⟶ X₂) hproj).map
       (0 : R₁.complex ⟶ R₂.complex) :=
-  comparisonHomotopy (comparisonHom R₁ R₂ (0 : X₁ ⟶ X₂) hproj) (Hom.zero R₁ R₂) hproj
+  comparisonHomotopy (comparisonHomOfProjectiveObjects R₁ R₂ (0 : X₁ ⟶ X₂) hproj)
+    (Hom.zero R₁ R₂) hproj
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
 resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
@@ -170,10 +171,12 @@ X₁ → X₂, the chosen comparison over f+g is homotopic to the sum of the cho
 maps over f and g. -/
 def comparisonHomotopyAdd (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (f g : X₁ ⟶ X₂) (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R₁ R₂ (f + g) hproj).map
-      ((comparisonHom R₁ R₂ f hproj).map + (comparisonHom R₁ R₂ g hproj).map) :=
-  comparisonHomotopy (comparisonHom R₁ R₂ (f + g) hproj)
-    ((comparisonHom R₁ R₂ f hproj).add (comparisonHom R₁ R₂ g hproj)) hproj
+    Homotopy (comparisonHomOfProjectiveObjects R₁ R₂ (f + g) hproj).map
+      ((comparisonHomOfProjectiveObjects R₁ R₂ f hproj).map +
+        (comparisonHomOfProjectiveObjects R₁ R₂ g hproj).map) :=
+  comparisonHomotopy (comparisonHomOfProjectiveObjects R₁ R₂ (f + g) hproj)
+    ((comparisonHomOfProjectiveObjects R₁ R₂ f hproj).add
+      (comparisonHomOfProjectiveObjects R₁ R₂ g hproj)) hproj
 
 /-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
 resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
@@ -184,7 +187,7 @@ theorem comparisonHom_quotient_zero
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R₁ R₂ (0 : X₁ ⟶ X₂) hproj).map = 0 := by
+        (comparisonHomOfProjectiveObjects R₁ R₂ (0 : X₁ ⟶ X₂) hproj).map = 0 := by
   simpa only [CategoryTheory.Functor.map_zero] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyZero R₁ R₂ hproj)
 
@@ -197,11 +200,11 @@ theorem comparisonHom_quotient_add
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (f g : X₁ ⟶ X₂) (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R₁ R₂ (f + g) hproj).map =
+        (comparisonHomOfProjectiveObjects R₁ R₂ (f + g) hproj).map =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₁ R₂ f hproj).map +
+          (comparisonHomOfProjectiveObjects R₁ R₂ f hproj).map +
         (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₁ R₂ g hproj).map := by
+          (comparisonHomOfProjectiveObjects R₁ R₂ g hproj).map := by
   simpa only [CategoryTheory.Functor.map_add] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyAdd R₁ R₂ f g hproj)
 

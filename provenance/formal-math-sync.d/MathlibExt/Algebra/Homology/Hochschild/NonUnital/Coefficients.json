@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/Coefficients.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b6ffbb60b218797b20632cbcea3d73fb176160f0868a12a2624eb8e09d738342",
+      "rationale": "Retain the nonunital coefficient representations, multiplication laws, regular right action, opposite unitization and commuting right/left extensions with their original ring, algebra and coefficient universes. Use the native Unitization.lift directly instead of the duplicate unitizationLeft wrapper, and remove its two pointwise aliases. Remove unused leftTensor/rightTensor and their pure-tensor wrappers; TensorProduct.lift supplies those constructions. The commuting-extension proof evaluates the same native lift formula. Atlas mathematical documentation and legal notice are retained. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "48f9258c97dfa56093943043fabd30eaf79aa694a666addc5bdba525f8d1e1dc"
+    }
+  ]
+}

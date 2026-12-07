@@ -85,7 +85,7 @@ isomorphism, is `(-1)^(n+2) • 𝟙` on `H_(n+2)(F(P))`. -/
 theorem normalizationKernelTail_mappedBoundary_sign {X : C} (P : ProjectiveResolution X)
     (F : C ⥤ D) [F.Additive] (n : ℕ) :
     ((normalizationKernelTailHorseshoe P).mapped_shortExact
-      (normalizationKernelTailHorseshoeSpec P) F).δ (n + 2) (n + 1) rfl ≫
+       F).δ (n + 2) (n + 1) rfl ≫
         (normalizationKernelTailHomologyIso P F n).hom =
       normalizationCrossSign (n + 1) • 𝟙
         (((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex).homology (n + 2)) := by
@@ -95,7 +95,7 @@ theorem normalizationKernelTail_mappedBoundary_sign {X : C} (P : ProjectiveResol
   let L := R.restriction ChainComplex.kernelTailEmbedding
   let T := H.mapped F
   let M := T.X₂
-  let hT := H.mapped_shortExact sp F
+  let hT := H.mapped_shortExact  F
   let x : R.cycles (n + 2) ⟶ F.obj (P.complex.X (n + 2)) := R.iCycles (n + 2)
   let x₂ := x ≫ F.map (biprod.inr :
     P.complex.X (n + 2) ⟶ (normalizationMiddleComplex P).X (n + 2))
@@ -184,7 +184,7 @@ theorem normalizationKernelTail_nativeBoundary_sign {X : C} (P : ProjectiveResol
         normalizationCrossSign (n + 1) • 𝟙
           (((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex).homology (n + 2)) := by
   rw [← (normalizationKernelTailHorseshoe P).delta_eq_native
-    (normalizationKernelTailHorseshoeSpec P) F (n + 1)]
+     F (n + 1)]
   dsimp only [HorseshoeData.delta, normalizationKernelTailHorseshoe,
     ShortComplex.kernelSequence]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]

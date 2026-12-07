@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/DirectSum/InternalGradeAlgebra.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b274a87d510531c2ee4b8ae0bcab68ef96ee07818ddb6829e7d94d3c078a6f0c",
+      "rationale": "Retain the graded-algebra structure on the canonical internalGrade coordinate family. Remove the duplicated algebra-specific family, decomposition, membership, coordinate and graded-action interfaces; use existing internalGrade lemmas and the weaker semiring internalGradeGradedSMul instance. Preserve the graded semiring/algebra assumptions, independent universes, unit and homogeneous multiplication laws. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "81d781b5688bbe70db6dc93110f8960b600e4ede06e8d429b2ea650a549cc0c4"
+    }
+  ]
+}
