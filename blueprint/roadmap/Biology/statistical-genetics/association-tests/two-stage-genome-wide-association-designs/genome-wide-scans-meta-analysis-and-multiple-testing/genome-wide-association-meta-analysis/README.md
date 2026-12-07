@@ -18,4 +18,5 @@ Combining per-SNP effect estimates from several association studies: inverse-var
 - [Fixed-effects meta-analysis of correlated effect estimates](fixed-effects-meta-analysis-of-correlated-effect-estimates.md)
 - [m-values for the presence of an effect in each dataset](m-values-for-the-presence-of-an-effect-in-each-dataset.md)
 - [Relative Close](relative-close.md)
+- [The SE–N diagnostic for quantitative-trait GWAS meta-analysis](standard-error-sample-size-diagnostic.md)
 - [The standard-error versus sample-size diagnostic for GWAS meta-analysis](standard-error-sample-size-diagnostic-for-gwas-meta-analysis.md)
