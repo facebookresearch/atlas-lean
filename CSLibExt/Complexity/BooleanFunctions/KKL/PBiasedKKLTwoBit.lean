@@ -54,52 +54,66 @@ theorem pbkt_OR_var (p : ℝ) :
   rw [pbkt_OR_expect] at h
   nlinarith
 
+/-- For any real `p` and any real-valued function `g` on two bits, the influence of coordinate
+`0` (resp. `1`) under `OSSS.bernoulliWeight p` is the sum of the absolute changes in `g` when that
+coordinate goes from `false` to `true`, weighted by `1 - p` when the other bit is `false` and by
+`p` when it is `true`. -/
+private theorem pbkt_infl_fin2 (p : ℝ) (g : ConfigSpace (Fin 2) → ℝ) :
+    OSSS.infl (OSSS.bernoulliWeight p) g 0 =
+        (1 - p) * |g (ctp_cfg true false) - g (ctp_cfg false false)|
+          + p * |g (ctp_cfg true true) - g (ctp_cfg false true)| ∧
+      OSSS.infl (OSSS.bernoulliWeight p) g 1 =
+        (1 - p) * |g (ctp_cfg false true) - g (ctp_cfg false false)|
+          + p * |g (ctp_cfg true true) - g (ctp_cfg true false)| := by
+  have hflip : ∀ a b : Bool,
+      StatMech.setOpen 0 (ctp_cfg a b) = ctp_cfg true b ∧
+        StatMech.setClosed 0 (ctp_cfg a b) = ctp_cfg false b ∧
+        StatMech.setOpen 1 (ctp_cfg a b) = ctp_cfg a true ∧
+        StatMech.setClosed 1 (ctp_cfg a b) = ctp_cfg a false := by
+    intro a b
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;>
+      simp [StatMech.setOpen, StatMech.setClosed, ctp_cfg, Function.update]
+  unfold OSSS.infl
+  constructor <;> (rw [ctp_expect_fin2]; simp only [hflip]; ring)
+
 theorem pbkt_OR_infl0 (p : ℝ) :
     OSSS.infl (OSSS.bernoulliWeight p) ctp_f 0 = 1 - p := by
-  unfold OSSS.infl
-  rw [ctp_expect_fin2]
-  have hopen : ∀ a b : Bool, StatMech.setOpen 0 (ctp_cfg a b) = ctp_cfg true b := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setOpen, ctp_cfg, Function.update]
-  have hclosed : ∀ a b : Bool, StatMech.setClosed 0 (ctp_cfg a b) = ctp_cfg false b := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setClosed, ctp_cfg, Function.update]
-  simp only [hopen, hclosed, ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
-  ring
+  rw [(pbkt_infl_fin2 p ctp_f).1]
+  simp only [ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
+  norm_num
 
 theorem pbkt_OR_infl1 (p : ℝ) :
     OSSS.infl (OSSS.bernoulliWeight p) ctp_f 1 = 1 - p := by
-  unfold OSSS.infl
-  rw [ctp_expect_fin2]
-  have hopen : ∀ a b : Bool, StatMech.setOpen 1 (ctp_cfg a b) = ctp_cfg a true := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setOpen, ctp_cfg, Function.update]
-  have hclosed : ∀ a b : Bool, StatMech.setClosed 1 (ctp_cfg a b) = ctp_cfg a false := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setClosed, ctp_cfg, Function.update]
-  simp only [hopen, hclosed, ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
-  ring
+  rw [(pbkt_infl_fin2 p ctp_f).2]
+  simp only [ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
+  norm_num
 
-theorem pbkt_OR_totalInfl (p : ℝ) :
-    totalInfl (OSSS.bernoulliWeight p) ctp_f = 2 * (1 - p) := by
-  unfold totalInfl
-  rw [Fin.sum_univ_two, pbkt_OR_infl0, pbkt_OR_infl1]
-  ring
-
-theorem pbkt_OR_maxInfl (p : ℝ) :
-    maxInfl (OSSS.bernoulliWeight p) ctp_f = 1 - p := by
-  unfold maxInfl
-  have hfun : OSSS.infl (OSSS.bernoulliWeight p) ctp_f = fun _ => 1 - p := by
+/-- If both coordinates of a two-bit function `g` have influence `x` under the `p`-biased
+product weight, then its total influence is `2 * x` and its maximal influence is `x`. -/
+private theorem pbkt_twoBit_totalInfl_maxInfl {p x : ℝ} {g : ConfigSpace (Fin 2) → ℝ}
+    (h0 : OSSS.infl (OSSS.bernoulliWeight p) g 0 = x)
+    (h1 : OSSS.infl (OSSS.bernoulliWeight p) g 1 = x) :
+    totalInfl (OSSS.bernoulliWeight p) g = 2 * x ∧ maxInfl (OSSS.bernoulliWeight p) g = x := by
+  have hfun : OSSS.infl (OSSS.bernoulliWeight p) g = fun _ => x := by
     funext e
     fin_cases e
-    · exact pbkt_OR_infl0 p
-    · exact pbkt_OR_infl1 p
-  rw [hfun]
-  simp [Finset.sup'_const]
+    · exact h0
+    · exact h1
+  constructor
+  · unfold totalInfl
+    rw [Fin.sum_univ_two, h0, h1]
+    ring
+  · unfold maxInfl
+    rw [hfun]
+    simp [Finset.sup'_const]
+
+theorem pbkt_OR_totalInfl (p : ℝ) :
+    totalInfl (OSSS.bernoulliWeight p) ctp_f = 2 * (1 - p) :=
+  (pbkt_twoBit_totalInfl_maxInfl (pbkt_OR_infl0 p) (pbkt_OR_infl1 p)).1
+
+theorem pbkt_OR_maxInfl (p : ℝ) :
+    maxInfl (OSSS.bernoulliWeight p) ctp_f = 1 - p :=
+  (pbkt_twoBit_totalInfl_maxInfl (pbkt_OR_infl0 p) (pbkt_OR_infl1 p)).2
 
 theorem pbkt_twoBit_atom_numeric {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
     2 * ((1 - x ^ 2) * x ^ 2) * Real.log (1 / x) ≤ 2 * x := by
@@ -172,50 +186,23 @@ theorem pbkt_AND_var (p : ℝ) :
 
 theorem pbkt_AND_infl0 (p : ℝ) :
     OSSS.infl (OSSS.bernoulliWeight p) pbkt_andF 0 = p := by
-  unfold OSSS.infl
-  rw [ctp_expect_fin2]
-  have hopen : ∀ a b : Bool, StatMech.setOpen 0 (ctp_cfg a b) = ctp_cfg true b := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setOpen, ctp_cfg, Function.update]
-  have hclosed : ∀ a b : Bool, StatMech.setClosed 0 (ctp_cfg a b) = ctp_cfg false b := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setClosed, ctp_cfg, Function.update]
-  simp only [hopen, hclosed, pbkt_andF_ff, pbkt_andF_ft, pbkt_andF_tf, pbkt_andF_tt]
-  ring
+  rw [(pbkt_infl_fin2 p pbkt_andF).1]
+  simp only [pbkt_andF_ff, pbkt_andF_ft, pbkt_andF_tf, pbkt_andF_tt]
+  norm_num
 
 theorem pbkt_AND_infl1 (p : ℝ) :
     OSSS.infl (OSSS.bernoulliWeight p) pbkt_andF 1 = p := by
-  unfold OSSS.infl
-  rw [ctp_expect_fin2]
-  have hopen : ∀ a b : Bool, StatMech.setOpen 1 (ctp_cfg a b) = ctp_cfg a true := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setOpen, ctp_cfg, Function.update]
-  have hclosed : ∀ a b : Bool, StatMech.setClosed 1 (ctp_cfg a b) = ctp_cfg a false := by
-    intro a b
-    funext i
-    fin_cases i <;> simp [StatMech.setClosed, ctp_cfg, Function.update]
-  simp only [hopen, hclosed, pbkt_andF_ff, pbkt_andF_ft, pbkt_andF_tf, pbkt_andF_tt]
-  ring
+  rw [(pbkt_infl_fin2 p pbkt_andF).2]
+  simp only [pbkt_andF_ff, pbkt_andF_ft, pbkt_andF_tf, pbkt_andF_tt]
+  norm_num
 
 theorem pbkt_AND_totalInfl (p : ℝ) :
-    totalInfl (OSSS.bernoulliWeight p) pbkt_andF = 2 * p := by
-  unfold totalInfl
-  rw [Fin.sum_univ_two, pbkt_AND_infl0, pbkt_AND_infl1]
-  ring
+    totalInfl (OSSS.bernoulliWeight p) pbkt_andF = 2 * p :=
+  (pbkt_twoBit_totalInfl_maxInfl (pbkt_AND_infl0 p) (pbkt_AND_infl1 p)).1
 
 theorem pbkt_AND_maxInfl (p : ℝ) :
-    maxInfl (OSSS.bernoulliWeight p) pbkt_andF = p := by
-  unfold maxInfl
-  have hfun : OSSS.infl (OSSS.bernoulliWeight p) pbkt_andF = fun _ => p := by
-    funext e
-    fin_cases e
-    · exact pbkt_AND_infl0 p
-    · exact pbkt_AND_infl1 p
-  rw [hfun]
-  simp [Finset.sup'_const]
+    maxInfl (OSSS.bernoulliWeight p) pbkt_andF = p :=
+  (pbkt_twoBit_totalInfl_maxInfl (pbkt_AND_infl0 p) (pbkt_AND_infl1 p)).2
 
 /-- The KKL inequality holds for the two-bit AND function at every `p`. -/
 theorem pbkt_AND_kkl_two {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :

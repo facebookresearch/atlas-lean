@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/WalnutOeisProblemsMemGreedySubsumfreeIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d91f2f09bc906096e2a7908081305b011aebd802d5c94a60006b5c3db36cac31", "rationale": "Moved `greedySubsumfreeBelow` from WantedExt/Combinatorics/Enumerative/WalnutOeisProblemsWanted.lean when `mem_greedySubsumfree_iff` was proved, preserving their names, definitions and statements."}
+  ]
+}

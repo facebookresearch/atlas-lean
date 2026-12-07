@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage
 public import MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModels
 
 /-!
@@ -34,11 +35,6 @@ open MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModels
 /-- Construct full tensor/completion factors preserving the literal base scalar square. -/
 public def_wanted placeFactors (K E : Type) [Field K] [Field E]
     [Algebra K E] [FiniteDimensional K E] (A : AdelicField K) : PlaceFactors (E := E) A
-
-/-- A finite-extension point factors through its actual finite closed image. -/
-public def_wanted closedImage (K E : Type) [Field K] [Field E]
-    [Algebra K E] [FiniteDimensional K E] (X : Over (Spec (.of K)))
-    [LocallyOfFiniteType X.hom] (x : ExtensionPoint (K := K) (E := E) X) : ClosedImage x
 
 /-- The constructed target is the actual determinant norm line with source-normalized model norms. -/
 public def_wanted normModels (K E : Type) [Field K] [Field E]

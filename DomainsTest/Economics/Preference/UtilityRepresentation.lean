@@ -52,7 +52,7 @@ theorem tiePref_not_represents_const : ¬ tiePref.Represents (fun _ => 0) := by
     decide
   exact hne hR
 
-private theorem tiePref_counts : tiePref.lowerContourCount = ![3, 3, 1] := by
+theorem tiePref_counts : tiePref.lowerContourCount = ![3, 3, 1] := by
   let : DecidableRel tiePref.R := fun _ _ => Nat.decLe _ _
   have h : ∀ x : Fin 3, (Finset.univ.filter (tiePref.R x)).card =
       (![3, 3, 1] : Fin 3 → ℕ) x := by decide

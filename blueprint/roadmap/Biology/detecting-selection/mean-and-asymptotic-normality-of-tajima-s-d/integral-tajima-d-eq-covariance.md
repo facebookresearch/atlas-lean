@@ -9,12 +9,12 @@ of a sample of `n` genes under `μ` (mutually independent, with `T_k` exponentia
 
 - the number of segregating sites `S` is square integrable, with `S = 0` or `S ≥ 1` almost
   surely and `E[S | 𝒢] = (θ / 2) L` almost surely;
-- for each [pair](../../coalescent-theory/segregating-sites-and-pairwise-differences/sample-pairs.md)
+- for each [pair](../../coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/sample-pairs.md)
   `s` of genes, `τ_s` is exponential with rate `1`, and `D_s` is square integrable with
   `E[D_s | 𝒢] = θ τ_s` almost surely.
 
 Let `π` be the
-[mean number of pairwise differences](../../coalescent-theory/segregating-sites-and-pairwise-differences/mean-pair-diff.md)
+[mean number of pairwise differences](../../coalescent-theory/site-frequency-spectrum/segregating-sites-and-pairwise-differences/mean-pair-diff.md)
 of the `D_s` and `N = π - S / a₁`. Then the mean of [Tajima's D](../tajima-s-d/tajima-d.md) is
 the covariance of `N` with the reciprocal denominator: `E[D] = Cov(N, 1 / √(e₁ S + e₂ S (S - 1)))`.
 Whether this covariance vanishes is a property of the joint law of `(π, S)`, not of the first two

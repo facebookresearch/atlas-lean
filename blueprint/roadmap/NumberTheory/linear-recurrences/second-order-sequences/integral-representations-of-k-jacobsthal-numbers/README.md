@@ -1,6 +1,7 @@
 # Integral representations of k-Jacobsthal numbers
 
 - [Lucas parameters of the k-Jacobsthal numbers](k-jacobsthal-params.md)
+- [Coefficients of the k-Jacobsthal recurrence](k-jacobsthal-params-p-q.md)
 - [The second k-Jacobsthal number](lucas-u-k-jacobsthal-params-two.md)
 - [The $k$-Jacobsthal-Lucas number $j_{k,2}$](lucas-v-k-jacobsthal-params-two.md)
 - [Companion $k$-Jacobsthal numbers](companion-kjacobsthal.md)

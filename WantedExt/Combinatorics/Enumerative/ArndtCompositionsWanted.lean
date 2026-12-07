@@ -43,6 +43,7 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ArndtSumProd
+public import MathlibExt.Combinatorics.Enumerative.ArndtUnrestrictedGF
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLength
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtFixedLengthGrowth
@@ -55,24 +56,6 @@ open scoped MvPowerSeries.WithPiTopology
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
-in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
-$n$ with $k$ parts. Then
-$$A(x, y) \left((1 - x)(1 - x^2) - y^2 x^3\right) = (1 - x + xy)(1 - x^2).$$
-
-Equivalently, $A(x, y) = (1 + xy/(1 - x)) \sum_{m \ge 0} y^{2m} x^{3m} / (x; x)_2^m$ with
-$(x; x)_2 = (1 - x)(1 - x^2)$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 9 (`jis-2025-25.3.6-thm-9`). -/
-public theorem_wanted arndtGF_univ_mul :
-    arndtGF (fun _ => True) *
-        ((1 - PowerSeries.X) * (1 - PowerSeries.X ^ 2) -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) *
-        (1 - PowerSeries.X ^ 2)
 
 /-- **Generating function of Arndt compositions with bounded largest part.** For a natural number
 $\ell$, let $A(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
@@ -95,29 +78,6 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
             PowerSeries.X ^ 2 * (-1 + PowerSeries.C (Polynomial.X ^ 2)))) =
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.X * (1 - PowerSeries.X ^ ℓ) * PowerSeries.C Polynomial.X)
-
-/-- **Generating functions of Arndt compositions with even parts and with odd parts.** Let
-$A_E(x, y)$ and $A_O(x, y)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
-coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all even,
-respectively all odd. Then
-$$A_E(x, y) \left(1 - x^2 - x^4 + x^6 (1 - y^2)\right) = (1 - x^4)\left(1 - x^2 (1 - y)\right)$$
-and
-$$A_O(x, y) \left(1 - x^2 + x^6 - x^4 (1 + y^2)\right) = (1 - x^4)(1 - x^2 + x y).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 7 (`jis-2025-25.3.6-cor-7`). -/
-public theorem_wanted arndtGF_even_odd_mul :
-    arndtGF (fun i => i % 2 = 0) *
-          (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 4 +
-            PowerSeries.X ^ 6 * (1 - PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 * (1 - PowerSeries.C Polynomial.X)) ∧
-      arndtGF (fun i => i % 2 = 1) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X ^ 6 -
-            PowerSeries.X ^ 4 * (1 + PowerSeries.C (Polynomial.X ^ 2))) =
-        (1 - PowerSeries.X ^ 4) *
-          (1 - PowerSeries.X ^ 2 + PowerSeries.X * PowerSeries.C Polynomial.X)
 
 /-! ### Palindromic Arndt compositions (Section 3) -/
 

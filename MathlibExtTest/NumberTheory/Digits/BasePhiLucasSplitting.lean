@@ -54,3 +54,27 @@ example :
 -- Λ₈ is the first even case whose recursive pieces include a nontrivial tiling.
 example : IsLucasTiling (lucasIntervalLo 8) (lucasIntervalHi 8) (canonicalLucasSplitting 8) :=
   (lucasInterval_canonical_splitting_coding.1 8 (by decide)).2
+
+-- Ξ₃ starts with [12,17]; the three translated pieces of Λ₆ cover [18,29].
+example : IsLucasTiling 12 29 (canonicalLucasSplitting 5 ++ canonicalLucasSplitting 6) := by
+  rw [canonicalLucasSplitting_of_lt_six 5 (by decide), canonicalLucasSplitting_six]
+  simp only [List.cons_append, List.nil_append, isLucasTiling_cons, isLucasTiling_nil,
+    lucasInterval_five.1, lucasInterval_five.2, lucasInterval_four.1, lucasInterval_four.2,
+    lucasInterval_three.1, lucasInterval_three.2]
+  decide
+
+-- Check each tile index in the first union containing all three types of pieces.
+example (p : ℕ × ℕ) (hp : p ∈ canonicalLucasSplitting 5 ++ canonicalLucasSplitting 6) :
+    p.1 = 3 ∨ p.1 = 4 ∨ p.1 = 5 := by
+  rw [canonicalLucasSplitting_of_lt_six 5 (by decide), canonicalLucasSplitting_six] at hp
+  simp only [List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl <;> decide
+
+-- One substitution sends b to ab, whose decoration is 5434. Read the same word off Ξ₃.
+example : (canonicalLucasSplitting 5 ++ canonicalLucasSplitting 6).map Prod.fst =
+    (['a', 'b'] : List Char).flatMap (fun c => if c = 'a' then [5, 4] else [3, 4]) := by
+  rw [canonicalLucasSplitting_of_lt_six 5 (by decide), canonicalLucasSplitting_six]
+  decide
+
+example : (canonicalLucasSplitting 3 ++ canonicalLucasSplitting 4).map Prod.fst = [3, 4] :=
+  xi_canonical_splitting_coding.2 0

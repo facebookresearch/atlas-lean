@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/Numerical3DMWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d767e2854f72637630f0ae805f2bce511fd4f1387be1855db07b7a7659d4bbab", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `Numerical3DMInstance`, `WellFormed`, `Numerical3DMFeasible`, `numerical3DMDec` to CSLibExt/Complexity/NPComplete/Numerical3DMDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "87ae50c8ff20a650730766c9827001250bed7137c0a07b345e34cf93fa5f5dd1"}
+  ]
+}

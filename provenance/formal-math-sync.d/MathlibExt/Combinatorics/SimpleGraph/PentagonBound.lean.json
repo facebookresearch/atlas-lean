@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/PentagonBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "900bd9a27e1fde31816410afbdd698c385b0f5bc4aa6b201259f247fab12ec5b", "rationale": "Moved from WantedExt/GraphTheory/ErdosProblem24Wanted.lean when the pentagon bound was proved, preserving the declaration names, statements and docstrings. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

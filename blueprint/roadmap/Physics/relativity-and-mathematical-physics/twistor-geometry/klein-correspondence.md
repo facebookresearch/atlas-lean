@@ -15,10 +15,14 @@ $$
 ## Depends on
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
+- [Incidence is a relation between points of `ℂ𝕄` and points of `ℙ𝕋`](twistor-incident-smul-iff-and-proj-twist.md)
+- [The line at infinity of projective twistor space](twistor-line-at-infinity-eq-projective-l.md)
 
 ## Proof depends on
 
 - [Twistor space and the incidence relation](twistor-space-and-incidence.md)
+- [Incidence is a relation between points of `ℂ𝕄` and points of `ℙ𝕋`](twistor-incident-smul-iff-and-proj-twist.md)
+- [The line at infinity of projective twistor space](twistor-line-at-infinity-eq-projective-l.md)
 
 ## Expansion
 
