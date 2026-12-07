@@ -22,13 +22,13 @@ and the population grows approximately exponentially from $N(0) = N_{\mathrm{ini
 
 Because only the first appearance of a cell with at least $k$ mutated drivers matters, the $2^d$ genotypes collapse to $k+1$ classes, which makes simulation feasible even for $N \approx 10^9$.
 
-## Depends on
-
-- [Neutral Wright–Fisher transition matrix](../../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
-
 ## Expansion
 
 The binomial factor counts the ways to choose which $j-i$ of the remaining $d-i$ genes mutate, each independently with probability $u$, while the other $d-j$ stay unmutated. Beerenwinkel et al. print the formula for $\theta_j$ for every $j \le k$ with class $k$ meaning exactly $k$ drivers; for $k < d$ those weights sum to less than $1$, so the top class here absorbs all cells with at least $k$ drivers, which leaves $t_k$ unchanged. With $s > 0$ the simulated class distribution quickly settles into a travelling wave of approximately constant variance that moves to higher classes at constant speed, so $t_k$ grows linearly in $k$; with $s = 0$ waiting times for realistic $u$ and $N$ are far longer than the clinical adenoma–carcinoma interval. The Wright–Fisher rather than Moran dynamics is chosen for computational efficiency; both behave similarly for large populations.
+
+Statement prerequisites:
+
+- [Neutral Wright–Fisher transition matrix](../../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
 
 ## Sources
 
