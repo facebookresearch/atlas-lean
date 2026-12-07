@@ -30,15 +30,20 @@ def PopulationState {n : ℕ} (Y : State n) : Prop :=
 noncomputable def fractions {n : ℕ} (Y : State n) : State n :=
   fun i => Y i / population Y
 
-/-- The symmetric demographic correction tensor in Nill, Section 2. -/
+/-- Nill's tensor (Section 2, Lemma 1):
+`Q^i_{jk}(ν) = (δ_ij * (ν k - ν j) + δ_ik * (ν j - ν k)) / 2` with Kronecker deltas `δ_ij`; it is
+symmetric in `j, k`. -/
 noncomputable def correctionTensor {n : ℕ} (ν : State n) (i j k : Fin n) : ℝ :=
   ((if i = j then ν k - ν j else 0) + (if i = k then ν j - ν k else 0)) / 2
 
-/-- The quadratic demographic correction `Q_i(Y)`. -/
+/-- `Q_i(Y) = ∑ j, ∑ k, Q^i_{jk}(ν) * Y j * Y k`, which equals
+`Y i * (∑ k, ν k * Y k - ν i * ∑ k, Y k)` (Nill, Lemma 1). -/
 noncomputable def correction {n : ℕ} (ν Y : State n) : State n :=
   fun i => ∑ j, ∑ k, correctionTensor ν i j k * Y j * Y k
 
-/-- Projection of an abundance field onto the leaves of constant population. -/
+/-- `F i = V(Y) i - ν i * Y i - Q_i(Y) / N(Y)` with `N(Y) = ∑ k, Y k`; when
+`∑ i, V(Y) i = ∑ i, ν i * Y i`, this is `V - (N'/N) • Y`, the projection of `V` onto the leaves of
+constant population (Nill, Section 2, eq. (2)). -/
 noncomputable def projectedField {n : ℕ} (ν : State n) (V : State n → State n)
     (Y : State n) : State n :=
   fun i => V Y i - ν i * Y i - correction ν Y i / population Y
@@ -48,8 +53,12 @@ noncomputable def normalizedVelocity {n : ℕ} (V : State n → State n)
     (Y : State n) : State n :=
   fun i => (V Y i - Y i * population (V Y) / population Y) / population Y
 
-/-- Projection identity, normalized derivatives, and the conditional autonomous formulation.
-The scaling hypothesis is restricted to the nonnegative, positive-population cone. -/
+/-- For all `n`, `ν : ℝⁿ` and `V : ℝⁿ → ℝⁿ` with `∑ i, V(Y) i = ∑ i, ν i * Y i` at every `Y ≥ 0`
+with `N(Y) = ∑ i, Y i > 0`: at each such `Y`, `(∑ j, ν j * Y j) / N * Y i = ν i * Y i + Q_i(Y) / N`,
+the projected field `F` has `∑ i, F i = 0`, and the fraction velocity equals `F(Y) / N`; along any
+curve with `Y' = V(Y)` at a time where `Y ≥ 0` and `N > 0`, `(Y i / N)' = F_i(Y) / N`; and if
+`V(c • Y) = c • V(Y)` for all `c > 0` on that cone, then `F(c • Y) = c • F(Y)`, the fraction
+velocity equals `F(Y / N)`, and `(Y i / N)' = F_i(Y / N)`. -/
 def ProjectionLaw : Prop :=
   ∀ (n : ℕ) (ν : State n) (V : State n → State n),
     (∀ Y, PopulationState Y → population (V Y) = ∑ i, ν i * Y i) →
@@ -78,7 +87,10 @@ def ProjectionLaw : Prop :=
 noncomputable def massAction (β : ℝ) (Y : State 2) : State 2 :=
   ![-β * Y 0 * Y 1, β * Y 0 * Y 1]
 
-/-- Mass action conserves population but generally fails to induce its own field on fractions. -/
+/-- The statement that, for `V = massAction β`: every solution of `Y' = V(Y)` on all of `ℝ` keeps
+`N = Y 0 + Y 1` constant; and at a time with `β ≠ 0`, `Y ≥ 0`, `N > 0`, `N ≠ 1` and `Y 0 * Y 1 ≠ 0`,
+the projected field with `ν = 0` equals `V`, `(Y 0 / N)' = -β * N * y 0 * y 1` for `y = Y / N`, and
+this differs from `V(y) 0 = -β * y 0 * y 1`. -/
 def MassActionLaw : Prop :=
   (∀ (β : ℝ) (Y : ℝ → State 2),
     (∀ t i, HasDerivAt (fun s => Y s i) (massAction β (Y t) i) t) →
@@ -112,10 +124,15 @@ def Params.Admissible (p : Params) : Prop :=
 /-- Net per-capita demographic growth. -/
 noncomputable def Params.netGrowth (p : Params) : State 3 := fun i => p.δ i - p.μ i
 
-/-- Excess mortality of infecteds relative to the first susceptible class. -/
+/-- `netGrowth 0 - netGrowth 2 = (δ 0 - μ 0) - (δ 2 - μ 2)`, Nill's `Δν_I` (Proposition 1); it is
+the excess mortality `μ 2 - μ 0` of infecteds when `δ 0 = δ 2`. -/
 noncomputable def Params.excessMortality (p : Params) : ℝ := p.netGrowth 0 - p.netGrowth 2
 
-/-- Abundance dynamics with standard incidence and the birth flows of Nill, Section 3. -/
+/-- Nill's master model (Section 3, eqs (7)–(9)): for `N = Y 0 + Y 1 + Y 2 > 0` and
+`B = δ 0 * Y 0 + δ 1 * Y 1 + (1 - pI) * δ 2 * Y 2`,
+`Y 0' = q 0 * B - (μ 0 + α 0 + β 0 * Y 2 / N) * Y 0 + α 1 * Y 1 + γ 0 * Y 2`,
+`Y 1' = q 1 * B - (μ 1 + α 1 + β 1 * Y 2 / N) * Y 1 + α 0 * Y 0 + γ 1 * Y 2`,
+`Y 2' = (β 0 * Y 0 / N + β 1 * Y 1 / N - γ 0 - γ 1 - μ 2 + pI * δ 2) * Y 2`. -/
 noncomputable def Params.field (p : Params) (Y : State 3) : State 3 :=
   let B := p.δ 0 * Y 0 + p.δ 1 * Y 1 + (1 - p.pI) * p.δ 2 * Y 2
   ![p.q 0 * B - p.μ 0 * Y 0 - p.α 0 * Y 0 + p.α 1 * Y 1 + p.γ 0 * Y 2
@@ -131,13 +148,18 @@ structure ReducedParams where
   β : Fin 2 → ℝ
   γ : Fin 2 → ℝ
 
-/-- The shifted switching, transmission, and recovery coefficients. -/
+/-- `α~ = (α 0 + q 1 * δ 0, α 1 + q 0 * δ 1)`, `β~ i = β i + netGrowth 2 - netGrowth 0`,
+`γ~ i = γ i + q i * (1 - pI) * δ 2`: Nill's eq. (12) with the first susceptible class's net growth
+in both transmission shifts, so equal to eq. (12) when `netGrowth 0 = netGrowth 1`. -/
 noncomputable def Params.shifted (p : Params) : ReducedParams :=
   { α := ![p.α 0 + p.q 1 * p.δ 0, p.α 1 + p.q 0 * p.δ 1]
     β := fun i => p.β i + p.netGrowth 2 - p.netGrowth 0
     γ := fun i => p.γ i + p.q i * (1 - p.pI) * p.δ 2 }
 
-/-- Demography-free equations for `(S₁,S₂,I)`. -/
+/-- Nill's normalized system (14), for real coefficients of either sign:
+`x 0' = -α 0 * x 0 + α 1 * x 1 + γ 0 * x 2 - β 0 * x 0 * x 2`,
+`x 1' = α 0 * x 0 - α 1 * x 1 + γ 1 * x 2 - β 1 * x 1 * x 2`,
+`x 2' = (β 0 * x 0 + β 1 * x 1 - γ 0 - γ 1) * x 2`. -/
 noncomputable def ReducedParams.field (a : ReducedParams) (x : State 3) : State 3 :=
   ![-a.α 0 * x 0 + a.α 1 * x 1 + a.γ 0 * x 2 - a.β 0 * x 0 * x 2,
     a.α 0 * x 0 - a.α 1 * x 1 + a.γ 1 * x 2 - a.β 1 * x 1 * x 2,
@@ -163,8 +185,12 @@ def ConstantPopulation (p : Params) : Prop :=
     (∀ t i, HasDerivAt (fun s => Y s i) (p.field (Y t) i) t) →
     ∀ t, population (Y t) = population (Y 0)
 
-/-- SI(R)S representative with both recovery destinations, zero second transmission,
-and infected excess mortality `d`. The recovery coefficients may vanish. -/
+/-- `r` represents `p` as an SI(R)S model with infected excess mortality `d`: `r` is admissible, has
+no births (`δ = 0`) and deaths only among infecteds at rate `d` (`μ = (0, 0, d)`), switching and
+recovery rates `p.shifted.α` and `p.shifted.γ`, transmissions `(β 0 - β 1, 0)` of `p`, equal
+susceptible net growth, excess mortality `d`, the same shifted coefficients and the same fractional
+dynamics as `p` (`EquivalentFractionalDynamics p r`), and `N' = -d * Y 2` on nonnegative states with
+positive population. The recovery coefficients may vanish. -/
 def SIRSRepresentative (p r : Params) (d : ℝ) : Prop :=
   r.Admissible ∧ r.δ = 0 ∧ r.μ = ![0, 0, d] ∧
   r.α = p.shifted.α ∧ r.γ = p.shifted.γ ∧ r.β = ![p.β 0 - p.β 1, 0] ∧
@@ -175,7 +201,8 @@ def SIRSRepresentative (p r : Params) (d : ℝ) : Prop :=
 /-- **Redundancy of birth and death rates in homogeneous SIR-type models.**
 The projection law records the demographic correction and fraction derivatives; the autonomous
 form requires degree-one homogeneity. The mass-action example includes the necessary condition
-`β ≠ 0`, in addition to nonunit population and nonzero compartment product.
+`β ≠ 0`, in addition to nonunit population and nonzero compartment product; this example is not in
+the source.
 
 For the admissible master model with equal susceptible net growth, normalization gives exactly
 the field with `p.shifted` coefficients. Models sharing these coefficients have identical
