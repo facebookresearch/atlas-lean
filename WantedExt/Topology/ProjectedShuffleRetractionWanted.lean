@@ -56,11 +56,4 @@ theorem_wanted ProjectedShuffleAlexanderWhitneyTermIdentity (p q : ℕ) :
             (PInfty : (AlgebraicTopology.alternatingFaceMapComplex C).obj Y ⟶ _)).f (p + q))
       else 0
 
-/-- Every projected term away from the block shuffle at the distinguished cut vanishes. -/
-theorem_wanted ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
-  let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
-  ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
-    r ≠ distinguishedCut ∨ s ≠ Shuffle.blockShuffle p q →
-      projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0
-
 end AlgebraicTopology.EilenbergZilber

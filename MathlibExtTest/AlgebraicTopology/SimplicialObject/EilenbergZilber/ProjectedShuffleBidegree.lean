@@ -43,4 +43,19 @@ example : (∑ s : Shuffle 2 0, projectedShuffleAlexanderWhitneyTerm X Y 2 0 s 1
   simpa only [ite_eq_right (show (1 : Fin 3) ≠ ⟨2, by decide⟩ by decide)] using
     ProjectedShuffleAlexanderWhitneyBidegreeIdentity X Y 2 0 1
 
+-- Even the block shuffle vanishes at the wrong cut, here with zero left degree.
+example : projectedShuffleAlexanderWhitneyTerm X Y 0 2 (Shuffle.blockShuffle 0 2) 1 = 0 :=
+  ProjectedNonDistinguishedTermsVanish X Y 0 2 1 _ (Or.inl (by decide))
+
+private def transposedShuffle : Shuffle 1 1 :=
+  ⟨Equiv.swap 0 1, Subsingleton.strictMono _, Subsingleton.strictMono _⟩
+
+-- At the correct cut it is the wrong shuffle that makes this term vanish.
+example : projectedShuffleAlexanderWhitneyTerm X Y 1 1 transposedShuffle 1 = 0 := by
+  apply ProjectedNonDistinguishedTermsVanish X Y 1 1 1 transposedShuffle
+  right
+  intro h
+  have h0 := congrArg (fun s : Shuffle 1 1 => s.perm 0) h
+  exact absurd h0 (by decide)
+
 end AlgebraicTopology.EilenbergZilber

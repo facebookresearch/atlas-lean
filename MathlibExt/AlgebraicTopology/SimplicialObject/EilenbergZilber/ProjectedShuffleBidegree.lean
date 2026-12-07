@@ -55,9 +55,16 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
     ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem projectedTerm_eq_zero (p q : ℕ) (r : Fin (p + q + 1)) (s : Shuffle p q)
-    (hoff : r ≠ ⟨p, by omega⟩ ∨ s ≠ Shuffle.blockShuffle p q) :
-    projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0 := by
+/-- For degrees `p` and `q`, a projected shuffle–Alexander–Whitney term at cut `r` for a
+`(p, q)` shuffle `s` vanishes if `r` is not the cut at `p` or `s` is not the block shuffle.
+This statement does not assert the value of the block term at the cut at `p`. -/
+public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
+  ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
+    r ≠ distinguishedCut ∨ s ≠ Shuffle.blockShuffle p q →
+      projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0 := by
+  dsimp only
+  intro r s hoff
   let t := p + q - r.val
   have hrt : r.val + t = p + q := by dsimp only [t]; omega
   let α := frontInclusion r.val t (p + q) hrt ≫ s.leftHom
@@ -123,6 +130,6 @@ public theorem ProjectedShuffleAlexanderWhitneyBidegreeIdentity (p q : ℕ) :
       else 0 := by
   apply projectedShuffleAlexanderWhitneyBidegreeIdentity_of_terms
   exact projectedShuffleAlexanderWhitneyTermIdentity_of_vanishing X Y p q
-    (projectedTerm_eq_zero X Y p q) (ProjectedDistinguishedTermIdentity X Y p q)
+    (ProjectedNonDistinguishedTermsVanish X Y p q) (ProjectedDistinguishedTermIdentity X Y p q)
 
 end AlgebraicTopology.EilenbergZilber
