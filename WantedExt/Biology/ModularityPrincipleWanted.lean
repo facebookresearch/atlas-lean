@@ -20,7 +20,8 @@ namespace WantedExt.Biology.ModularityPrincipleWanted
 
 open MeasureTheory
 
-/-- Energy of the binary principal network. -/
+/-- Energy of the binary principal network with biases `b` and weights `w`:
+`E(x) = -∑ k, b k * x k - (1 / 2) * ∑ k, ∑ l, w k l * x k * x l` for `x ∈ {0, 1}^N`. -/
 noncomputable def principalEnergy {N : ℕ} (b : Fin N → ℝ)
     (w : Fin N → Fin N → ℝ) (x : Fin N → Fin 2) : ℝ :=
   -(∑ k, b k * (x k : ℕ)) -
@@ -32,8 +33,11 @@ noncomputable def modularEnergy {N L : ℕ} (b : Fin N → ℝ)
     (I : Finset (Fin L)) (x : Fin N → Fin 2) : ℝ :=
   principalEnergy b w x + ∑ i ∈ I, U i x
 
-/-- Membrane potential along a joint network sample path. The random auxiliary inputs may
-depend on auxiliary activity and spike history, rather than only on the principal state. -/
+/-- Membrane potential of principal neuron `k` at time `t` on the joint sample path `ω` of the
+network with the auxiliary circuits `I`: `b k + ∑ l, w k l * x_l + ∑ i ∈ I, u I i t ω k`, where
+`x_l` is the state of principal neuron `l` at that time and `u I i t ω k` is the input from
+circuit `i`. The random auxiliary inputs may depend on auxiliary activity and spike history,
+rather than only on the principal state. -/
 noncomputable def augmentedPotential {N L : ℕ} {Ω : Type*} (b : Fin N → ℝ)
     (w : Fin N → Fin N → ℝ)
     (x : Finset (Fin L) → ℝ → Ω → (Fin N → Fin 2))
@@ -41,7 +45,9 @@ noncomputable def augmentedPotential {N L : ℕ} {Ω : Type*} (b : Fin N → ℝ
     (I : Finset (Fin L)) (t : ℝ) (ω : Ω) (k : Fin N) : ℝ :=
   b k + (∑ l, w k l * (x I t ω l : ℕ)) + ∑ i ∈ I, u I i t ω k
 
-/-- NCC holds almost surely on entire sample paths, at every time and principal neuron. -/
+/-- Neural computability condition (NCC) for the energy `E`: `μ`-almost surely, for every time
+`t` and principal neuron `k`, the potential `v t ω k` equals `E` at the state `x t ω` with
+neuron `k` set to `0` minus `E` at that state with neuron `k` set to `1`. -/
 def NeuralComputability {N : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (x : ℝ → Ω → (Fin N → Fin 2)) (v : ℝ → Ω → Fin N → ℝ)
     (E : (Fin N → Fin 2) → ℝ) : Prop :=
@@ -57,8 +63,9 @@ need not be symmetric.
 
 This formulation takes the network's stationary law `p` as data: `hStationary` identifies
 it with the time-independent principal-state marginals of the probability law `μ` on
-joint network sample paths. Auxiliary activity and spike history can be included in `Ω`;
-no Markov assumption is made on binary principal states alone.
+joint network sample paths, the principal state at each time being measurable (`hMeasurable`).
+Auxiliary activity and spike history can be included in `Ω`; no Markov assumption is made on binary
+principal states alone.
 
 The source's stochastic dynamics and NCC sampling theorem are supplied through
 `hSampling`, a general sufficiency hypothesis for any energy and any canonical law.
