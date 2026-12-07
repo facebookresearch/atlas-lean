@@ -19,7 +19,6 @@
 - [Correctness](correctness.md)
 - [Failure Bound](failure-bound.md)
 - [Succeeds With High Probability](succeeds-with-high-probability.md)
-- [Semi Streaming Graph Model](semi-streaming-graph-model-2.md)
 - [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
 - [Dense bipartite Ruzsa-Szemerédi graphs from Behrend's progression-free sets](ruzsa-szemeredi-graphs-from-behrend-sets.md)
 - [Approximate maximum matching and vertex cover in a graph stream](approximate-matching-in-graph-streams.md)
