@@ -137,7 +137,7 @@ These 88 publications are ordered by year. A link to a mathematical article iden
 
 - [Constrained Allocation Flux Balance Analysis](<https://doi.org/10.1371/journal.pcbi.1004913>). *PLOS Computational Biology*.
 - [Dynamical Allocation of Cellular Resources as an Optimal Control Problem: Novel Insights into Microbial Growth Strategies](<https://doi.org/10.1371/journal.pcbi.1004802>). *PLOS Computational Biology*.
-- [Elementary Vectors and Conformal Sums in Polyhedral Geometry and their Relevance for Metabolic Pathway Analysis](<https://doi.org/10.3389/fgene.2016.00090>). *Frontiers in Genetics*. Cited on the roadmap: [Conformal sums of elementary vectors in polyhedral cones](../systems-biology/metabolic-networks/conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-polyhedral-cones.md).
+- [Elementary Vectors and Conformal Sums in Polyhedral Geometry and their Relevance for Metabolic Pathway Analysis](<https://doi.org/10.3389/fgene.2016.00090>). *Frontiers in Genetics*. Cited on the roadmap: [Conformal sums of elementary vectors in polyhedral cones](../systems-biology/metabolic-networks/conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-s-cones.md).
 - [Identification of Conserved Moieties in Metabolic Networks by Graph Theoretical Analysis of Atom Transition Networks](<https://doi.org/10.1371/journal.pcbi.1004999>). *PLOS Computational Biology*.
 - [Law of Localization in Chemical Reaction Networks](<https://doi.org/10.1103/physrevlett.117.048101>). *Physical Review Letters*.
 - [The Protein Cost of Metabolic Fluxes: Prediction from Enzymatic Rate Laws and Cost Minimization](<https://doi.org/10.1371/journal.pcbi.1005167>). *PLOS Computational Biology*.
