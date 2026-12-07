@@ -10,4 +10,5 @@ Methods that turn associated variants and loci into statements about genes, regu
 - [Protein interaction network connectivity of associated loci](protein-interaction-network-connectivity/README.md)
 - [RNA-informed rare-variant prioritization](rna-informed-rare-variant-prioritization/README.md)
 - [Transcript-aware variant annotation](transcript-aware-variant-annotation/README.md)
+- [Bayesian NMF soft clustering](bayesian-nmf-soft-clustering/README.md)
 - [Bayesian NMF clustering of pleiotropic variants](bayesian-nmf-clustering-of-pleiotropic-variants.md)
