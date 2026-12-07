@@ -32,6 +32,7 @@ Decompose the proof following Gross (1991, Proposition 3.7) and Darmon (2004, Pr
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for the modular parametrization $\varphi \colon X_0(N) \to E$
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](../../heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for the Heegner point construction on $E$
 - [Shimura reciprocity law for Heegner points on X_0(N)](shimura-reciprocity-for-heegner-points.md), for rationality over $H_n$ and the action of $\operatorname{Gal}(H_{n\ell}/H_n)$
+- [Ring Class Field](../../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for the ring class fields $H_n$
 
 ## Proof depends on
 

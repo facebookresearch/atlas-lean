@@ -28,6 +28,7 @@ which has the same prime divisors as $\Delta_{\min}(E)$ and satisfies Ogg–Sait
 - [Swan Conductor](../../../not-yet-classified/finite-ramification-conductors/swan-conductor.md), for the wild Swan conductor exponent $\delta_p$
 - [Rational Tate modules](../../../algebraic-number-theory/galois-representations/tate-modules/rational-tate-module.md), for the rational $\ell$-adic Tate module $V_\ell(E)$
 - [Global minimal Weierstrass model over Q](../invariants-and-conjecture/global-minimal-weierstrass-model-over-q.md), for the minimal discriminant $\Delta_{\min}(E)$
+- [Kodaira–Néron classification of special fibers and Tate's algorithm](../invariants-and-conjecture/kodaira-neron-reduction-classification.md), for the number $m_p$ of components of the special fiber of the minimal regular model
 
 ## Proof depends on
 

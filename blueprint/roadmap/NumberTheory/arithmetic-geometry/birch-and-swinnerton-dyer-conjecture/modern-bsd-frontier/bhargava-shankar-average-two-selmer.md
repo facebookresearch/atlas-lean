@@ -43,4 +43,4 @@ Decompose the proof following Bhargava–Shankar (2015, *Ann. of Math.* 181, 191
 
 ## Sources
 
-- Manjul Bhargava and Arul Shankar, [*Binary quartic forms having bounded invariants, and the boundedness of the average rank of elliptic curves*](https://doi.org/10.4007/annals.2015.181.1.3), Ann. of Math. 181 (2015), 191–242, Theorems 1–2, pp. 192–193.
+- Manjul Bhargava and Arul Shankar, [*Binary quartic forms having bounded invariants, and the boundedness of the average rank of elliptic curves*](https://doi.org/10.4007/annals.2015.181.1.3), Ann. of Math. 181 (2015), 191–242; Theorem 1.1 and Corollary 1.2, in the numbering of the preprint [arXiv:1006.1002](https://arxiv.org/abs/1006.1002).

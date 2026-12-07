@@ -1,34 +1,33 @@
 # Positive proportion of elliptic curves over Q of rank one
 
-When all elliptic curves over $\mathbb{Q}$ are ordered by naive height, a positive proportion have Mordell–Weil rank $1$, analytic rank $1$, and finite Shafarevich–Tate group.
+When all elliptic curves over $\mathbb{Q}$ are ordered by naive height, a positive proportion have Mordell–Weil rank $1$ and analytic rank $1$.
 
-Let $\mathcal{E}(X)$ be the set of isomorphism classes of elliptic curves $E_{A, B} \colon y^2 = x^3 + Ax + B$ over $\mathbb{Q}$ with naive height $H(E_{A, B}) = \max(4|A|^3, 27B^2) < X$. Then a positive proportion of elliptic curves over $\mathbb{Q}$ have algebraic rank $1$, analytic rank $1$, and finite Shafarevich–Tate group:
+Let $\mathcal{E}(X)$ be the set of isomorphism classes of elliptic curves $E_{A, B} \colon y^2 = x^3 + Ax + B$ over $\mathbb{Q}$ with naive height $H(E_{A, B}) = \max(4|A|^3, 27B^2) < X$. Then a positive proportion of elliptic curves over $\mathbb{Q}$ have algebraic rank $1$ and analytic rank $1$:
 
 $$
-\liminf_{X \to \infty} \frac{|\{E \in \mathcal{E}(X) : \operatorname{rk} E(\mathbb{Q}) = \operatorname{ord}_{s = 1} L(E, s) = 1,\; |\text{Ш}(E/\mathbb{Q})| < \infty\}|}{|\mathcal{E}(X)|} > 0.
+\liminf_{X \to \infty} \frac{|\{E \in \mathcal{E}(X) : \operatorname{rk} E(\mathbb{Q}) = \operatorname{ord}_{s = 1} L(E, s) = 1\}|}{|\mathcal{E}(X)|} > 0.
 $$
 
 ## Expansion
 
-Decompose the proof following Bhargava–Skinner (2014):
+Decompose the proof following Bhargava–Skinner (2014), §§2–3, which work at the prime $p = 5$:
 
-- construction of congruence families of elliptic curves over $\mathbb{Q}$ of positive density satisfying prescribed local reduction conditions (for root number $w(E) = -1$ and auxiliary primes enabling Skinner–Urban / Skinner's converse theorem);
-- Bhargava–Shankar $3$-Selmer average calculation restricted to these congruence families, combined with Dokchitser–Dokchitser $3$-parity, showing a positive proportion of curves satisfy $\dim_{\mathbb{F}_3} \operatorname{Sel}^{(3)}(E/\mathbb{Q}) = 1$ (hence $3^\infty$-Selmer corank $1$);
-- application of the converse to Gross–Zagier–Kolyvagin (via the Skinner–Urban Iwasawa main conjecture and Heegner-point arguments) to conclude $\operatorname{ord}_{s = 1} L(E, s) = 1$, followed by Gross–Zagier–Kolyvagin yielding $\operatorname{rk} E(\mathbb{Q}) = 1$ and $|\text{Ш}(E/\mathbb{Q})| < \infty$.
+- construction of families of elliptic curves over $\mathbb{Q}$ of positive density, defined by congruence conditions, with root number $w(E) = -1$ and satisfying the local hypotheses of Skinner's converse theorem at $p = 5$;
+- the Bhargava–Shankar theorem that the $5$-Selmer group has average size $6$ (Bhargava–Skinner, Theorem 5), restricted to these families and combined with Dokchitser–Dokchitser $p$-parity at $p = 5$ (Theorem 6), showing that a positive proportion of the curves have $\dim_{\mathbb{F}_5} \operatorname{Sel}^{(5)}(E/\mathbb{Q}) = 1$;
+- Skinner's $p$-adic converse to Gross–Zagier–Kolyvagin for primes $p \ge 5$ (Skinner, Theorem B), which turns $5$-Selmer rank $1$ into $\operatorname{ord}_{s = 1} L(E, s) = 1$ (Bhargava–Skinner, Theorems 3–4);
+- Gross–Zagier–Kolyvagin, which then gives $\operatorname{rk} E(\mathbb{Q}) = 1$ (and also $|\text{Ш}(E/\mathbb{Q})| < \infty$).
+
+The $5$-Selmer average and Skinner's Theorem B have no page in this graph.
 
 ## Depends on
 
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for $\operatorname{rk} E(\mathbb{Q}) = 1$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for $\operatorname{ord}_{s=1} L(E, s) = 1$
-- [The Shafarevich–Tate group of an elliptic curve over a number field](../../cassels-tate-pairing/elliptic-tate-shafarevich.md), for finiteness of $\text{Ш}(E/\mathbb{Q})$
 
 ## Proof depends on
 
-- [Bhargava–Shankar theorem on average 3-Selmer size and positive proportion of rank zero](bhargava-shankar-average-three-selmer-and-rank-zero.md), for average $3$-Selmer size in congruence families
-- [Dokchitser–Dokchitser p-parity theorem for elliptic curves over Q](../l-function-and-parity/dokchitser-p-parity-theorem.md), for $3$-parity forcing odd Selmer corank when $w(E) = -1$
-- [Skinner–Urban Iwasawa main conjecture for GL_2 and rank-zero converse](skinner-urban-iwasawa-main-conjecture-and-rank-zero-converse.md), for the Iwasawa-theoretic main-conjecture input
-- [Skinner's rank-one converse to Gross–Zagier–Kolyvagin](skinner-rank-one-converse-theorem.md), for the rank-one Selmer-to-$L$-function converse
-- [Gross–Zagier–Kolyvagin theorem for analytic rank at most one](../rank-zero-and-rank-one-bsd/gross-zagier-kolyvagin-rank-zero-and-sha.md), deducing $\operatorname{rk} E(\mathbb{Q}) = 1$ and $|\text{Ш}(E/\mathbb{Q})| < \infty$ from $\operatorname{ord}_{s=1} L(E, s) = 1$
+- [Dokchitser–Dokchitser p-parity theorem for elliptic curves over Q](../l-function-and-parity/dokchitser-p-parity-theorem.md), for $5$-parity forcing odd $5$-Selmer rank when $w(E) = -1$
+- [Gross–Zagier–Kolyvagin theorem for analytic rank at most one](../rank-zero-and-rank-one-bsd/gross-zagier-kolyvagin-rank-zero-and-sha.md), deducing $\operatorname{rk} E(\mathbb{Q}) = 1$ from $\operatorname{ord}_{s=1} L(E, s) = 1$
 
 ## Sources
 

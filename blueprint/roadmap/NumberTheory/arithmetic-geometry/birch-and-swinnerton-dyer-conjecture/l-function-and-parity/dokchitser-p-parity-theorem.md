@@ -30,6 +30,7 @@ Decompose the proof following Dokchitser–Dokchitser (2010, Theorem 1.4):
 - [Selmer Group](../../../../AlgebraicGeometry/elliptic-curves/the-selmer-group-of-an-elliptic-curve/selmer-group.md), for the $p^n$-Selmer groups forming $\operatorname{Sel}_{p^\infty}(E/\mathbb{Q})$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the global root number $w(E)$
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the Mordell–Weil rank inside $r_p(E/\mathbb{Q})$
+- [The Shafarevich–Tate group of an elliptic curve over a number field](../../cassels-tate-pairing/elliptic-tate-shafarevich.md), for $\text{Ш}(E/\mathbb{Q})$ and the finiteness of $\text{Ш}(E/\mathbb{Q})[p^\infty]$
 
 ## Proof depends on
 

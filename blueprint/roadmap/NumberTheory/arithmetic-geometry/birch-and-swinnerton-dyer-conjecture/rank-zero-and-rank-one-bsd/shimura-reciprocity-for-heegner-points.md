@@ -24,6 +24,7 @@ Decompose the proof following Darmon (2004, Theorem 3.7) and Shimura (1971, Chap
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](../../heegner-points-on-x0-n/complex-points-of-x0-n-as-cyclic-isogenies.md), for points of $X_0(N)(\mathbb{C})$ as cyclic $N$-isogenies
 - [The order $\mathbb{Z} + f\mathcal{O}_K$](../../../algebraic-number-theory/discriminants-ramification/orders-in-number-fields/order-of-conductor.md), for the quadratic order $\mathcal{O}_c = \mathbb{Z} + c\mathcal{O}_K$
 - [Main theorem of complex multiplication for elliptic curves](../../../algebraic-number-theory/adeles-class-field-theory/hilbert-class-field/main-theorem-of-complex-multiplication.md), for the main theorem of complex multiplication
+- [Ring Class Field](../../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for the ring class fields $H_c$
 
 ## Proof depends on
 

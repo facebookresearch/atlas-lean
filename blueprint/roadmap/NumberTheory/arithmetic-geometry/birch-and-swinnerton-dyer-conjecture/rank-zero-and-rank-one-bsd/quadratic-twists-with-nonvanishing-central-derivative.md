@@ -23,6 +23,7 @@ Decompose the proof following Bump–Friedberg–Hoffstein (1990) and Murty–Mu
 
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the global root number $w(E)$ and entire continuation of $L(E, s)$
 - [Quadratic Dirichlet character of a fundamental discriminant](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for the quadratic Dirichlet character $\varepsilon_K$
+- [Fundamental imaginary quadratic discriminant](../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), for negative fundamental discriminants $D_K$
 
 ## Proof depends on
 
