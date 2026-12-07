@@ -19,3 +19,6 @@
 - [The open unit ball is a smooth bounded domain](is-smooth-bounded-domain-ball.md)
 - [Weak solution of a no-flux Fokker–Planck problem](is-no-flux-weak-solution.md)
 - [Conservation of mass](integral-eq-integral-initial.md)
+
+- [Parabolic Galerkin existence, regularity and analytic semigroups](parabolic-galerkin-regularity-and-semigroups/README.md)
+- [Incompressible Navier–Stokes weak solutions](incompressible-navier-stokes-weak-solutions/README.md)

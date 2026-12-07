@@ -24,3 +24,4 @@
 - [Run](run.md)
 - [Run legal](run-legal.md)
 - [Cache Misses le](cache-misses-le.md)
+- [Successive batches of a k-merger](invoke-eq-take-drop-merge-sort.md)
