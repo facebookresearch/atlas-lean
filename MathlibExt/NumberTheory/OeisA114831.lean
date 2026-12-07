@@ -40,8 +40,8 @@ The proof bounds the floor error, proves growth, and applies a perturbed contrac
 with factor `1 / 2` to the ratios shifted by two indices.
 
 Source record `FC-OeisA114831`, ported from FormalConjectures `OEIS/114831.lean`
-and checked against oeis.org/A114831. The contraction proof is from KitaKen1,
-OeisA114831FC.lean at 54cdeeed2ef5838e3aa61a3a228e6867802d20df,
+and checked against oeis.org/A114831. The contraction proof is adapted from a Lean proof by
+KitaKen1, OeisA114831FC.lean at 54cdeeed2ef5838e3aa61a3a228e6867802d20df,
 https://github.com/KitaKen1/oeis-a114831-asymptotic/blob/54cdeeed2ef5838e3aa61a3a228e6867802d20df/lean/OeisA114831FC.lean.
 -/
 
@@ -305,7 +305,14 @@ private lemma tendsto_zero_of_contracting_error
     exact hbound.trans_lt (by linarith [hK k hk])
   simpa only [Real.dist_eq, sub_zero, abs_of_nonneg (hd0 n)] using hdlt
 
-/-- **Conjecture3 holds.** -/
+/--
+Let $a(1)=1$, $a(2)=2$ and $a(n+2)=a(n+1)+\lfloor 2a(n+1)a(n)/(a(n+1)+a(n))\rfloor$ ($n\ge1$), so
+that each term is the previous term plus the floor of the harmonic mean of the two previous terms.
+Then $a(n+1)/a(n)\to\sqrt3$ ($n\to\infty$).
+
+Source: The On-Line Encyclopedia of Integer Sequences, A114831, https://oeis.org/A114831, which asks
+"What is this sequence, asymptotically?".
+-/
 public theorem conjecture3_holds : conjecture3
     := by
   let d : ℕ → ℝ := fun n ↦ |shiftedRatio n - Real.sqrt 3|
