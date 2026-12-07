@@ -19,6 +19,13 @@ The Shapley value (Shapley 1953) divides the worth of the grand coalition of a g
 - [Shapley's formula gives nothing to null players](shapley-formula-satisfies-null-player-ax.md)
 - [The Shapley value is given by Shapley's formula](eq-shapley-formula.md)
 
+## Weber set and core geometry
+
+- [Weber set](weber-set.md)
+- [The core is contained in the Weber set](core-subset-weber-set.md)
+- [A game whose marginal vectors are all core allocations is convex](convex-of-marginal-vectors-in-core.md)
+- [A game is convex exactly when its core equals its Weber set](convex-iff-core-eq-weber-set.md)
+
 ## Related topics
 
 - [Bondareva–Shapley theorem](../bondareva-shapley-theorem/README.md): the core, the other classical solution concept for TU games.

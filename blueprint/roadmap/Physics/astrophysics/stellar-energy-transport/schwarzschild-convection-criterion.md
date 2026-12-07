@@ -16,14 +16,6 @@ and the buoyancy acceleration is $-g\,\Delta\rho/\rho$. Hence:
 2. (parcel model) if the displacement obeys $\ddot{\delta r} = -g\,\Delta\rho/\rho$ with the first-order density excess above, taking $g$, $H_P$, $\nabla$ and $\nabla_{\mathrm{ad}}$ constant over the displacement and neglecting drag and the motion of the surroundings, then in the stable case $\delta r$ oscillates harmonically with angular frequency $N$, $N^2 = (g/H_P)(\nabla_{\mathrm{ad}} - \nabla)$;
 3. if all energy is carried by radiation, $\nabla = \nabla_{\mathrm{rad}}$, and the layer is convective when $\nabla_{\mathrm{rad}} > \nabla_{\mathrm{ad}}$; for a monatomic ideal gas without radiation, $\nabla_{\mathrm{ad}} = 2/5$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 At equal pressure and equal $\mu$, $\Delta\rho/\rho = -\Delta T/T$. Along the path the element's temperature changes by $d\ln T_e = \nabla_{\mathrm{ad}}\,d\ln P$ and the surroundings' by $\nabla\,d\ln P$, with $d\ln P = -\delta r/H_P$; subtracting gives $\Delta\ln T = -(\nabla_{\mathrm{ad}} - \nabla)\delta r/H_P$. The buoyancy force per unit mass is $-g\Delta\rho/\rho$, linear in $\delta r$, which gives part 1. Part 2 substitutes the density excess into the parcel equation, giving $\ddot{\delta r} = -N^2\,\delta r$; it is a consequence of the stated parcel model only, and the buoyancy (Brunt–Väisälä) frequency of linear adiabatic oscillation theory, which this model approximates, is a follow-up page. With a composition gradient the criterion becomes Ledoux's, $\nabla_{\mathrm{rad}} < \nabla_{\mathrm{ad}} + \nabla_\mu$, which needs a further page.

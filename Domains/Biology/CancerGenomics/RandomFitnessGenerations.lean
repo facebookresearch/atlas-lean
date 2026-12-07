@@ -59,8 +59,10 @@ This file records the explicit objects of the source's bounded-increment results
   the time variable, and Theorem 1 for it.
 * `poissonMeanMeasure_Ioi`: `μ(z, ∞) = A z^{-α}` for `z > 0`.
 
-The limit theorems for the laws (Theorems 2 and 3) and the `k`-th generation mean (Theorem 4)
-are stated in `WantedExt.Biology.CancerGenomics.RandomFitnessGenerationsWanted`. Theorem 5, the
+The limit theorems for the laws (Theorems 2 and 3) are stated in
+`WantedExt.Biology.CancerGenomics.RandomFitnessGenerationsWanted`, and the `k`-th generation
+mean (Theorem 4) is proved in
+`Domains.Biology.CancerGenomics.RandomFitnessGenerationsMeanFromAsymptotics`. Theorem 5, the
 Laplace limit of the `k`-th generation for `k ≥ 2`, needs the joint law of the higher
 generations and is not formalized here.
 
