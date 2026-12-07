@@ -25,19 +25,15 @@ def IsAbundanceDistribution (mean : ℝ) (p : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ p k) ∧ HasSum p 1 ∧ HasSum (fun k : ℕ => (k + 1 : ℝ) * p k) mean
 
 /-- Fisher's log-series probability at abundance `k + 1`:
-`φ * ω^(k + 1) / (k + 1)`, where `φ = -1 / log (1 - ω)`.
-It is a probability distribution when `0 < ω < 1`; outside that interval this
-definition is only a totalized real formula. -/
+`φ * ω^(k + 1) / (k + 1)`, where `φ = -1 / log (1 - ω)`. Outside `0 < ω < 1` this definition
+is a totalized real formula. -/
 noncomputable def logSeriesProb (ω : ℝ) (k : ℕ) : ℝ :=
   (-1 / Real.log (1 - ω)) * ω ^ (k + 1) / (k + 1 : ℝ)
 
 /-- The relative entropy, in nats, of `p` with respect to the Jeffreys reference weights
 `Pπ(k + 1) = c / (k + 1)` (`c > 0`): `-∑' k, p k * log (p k / (c / (k + 1)))`, the source's
-`ΔH` of Eq. (10) with `Pπ(n) = c / n`. It is minus a Kullback–Leibler divergence, so larger
-means closer to the reference. The weights are improper: their total mass is infinite. A zero
-probability contributes zero. The series converges absolutely for every abundance distribution
-with finite mean (`logSeries_maximizes_relativeEntropy`); `∑'` gives `0` for a series that
-does not converge absolutely. -/
+`ΔH` of Eq. (10) with `Pπ(n) = c / n`. A zero probability contributes zero, and `∑'` gives `0`
+for a series that does not converge absolutely. -/
 noncomputable def jeffreysRelativeEntropy (c : ℝ) (p : ℕ → ℝ) : ℝ :=
   -∑' k : ℕ, p k * Real.log (p k / (c / (k + 1 : ℝ)))
 
@@ -58,6 +54,10 @@ rewrites its parameter equations after Eq. (14).
 
 This is the countably infinite, weighted counterpart of
 `Chemistry.FiniteEnsembles.shannonEntropy_le_shannonEntropy_boltzmannProb`.
+
+The source does not prove that `ω` is unique, that the log-series is the global and only
+maximizer, or that the relative entropy series converges absolutely for every abundance
+distribution with finite mean.
 
 Source: S. Pueyo, F. He and T. Zillio, "The maximum entropy formalism and the
 idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007), 1017–1028,
