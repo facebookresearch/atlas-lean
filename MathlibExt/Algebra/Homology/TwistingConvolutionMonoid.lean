@@ -245,59 +245,6 @@ private theorem cochain_cast_v {a b : ℤ} (hab : a = b)
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
 tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
-determine maps. Write e=ε_C≫η_A:C→A for the degree-zero cochain formed from the coalgebra counit
-and algebra unit. For |f|=n and r+n+0=s, the following identities hold:
-(Δ_C≫(id_C⊗ε_C))_r=(ρ_C⁻¹)_r and ((id_A⊗η_A)≫μ_A)_s=(ρ_A)_s; (id_C⊗id_C)≫(f⊗e)=(id_C≫f)⊗(id_C≫e)
-as cochains. With I the tensor-unit complex and σ:I_0≅R,
-(ρ_C⁻¹)_r=ρ_{C_r}⁻¹≫(id_{C_r}⊗σ⁻¹)≫ι^{C,I}_{r,0,r}. Identifying n+0 with n leaves the C_r→A_s
-component of f⋆e unchanged. The unitors have directions ρ_X:X⊗I→X. -/
-private theorem conv_one_right_transport {n : ℤ}
-    (f : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (n + 0) = s) :
-    ((((HomComplex.Cochain.ofHom (ComonObj.comul (X := C))).comp
-      (HomComplex.Cochain.ofHom (C ◁ ComonObj.counit (X := C)))
-      (zero_add 0))).v r r (add_zero r) =
-      (HomComplex.Cochain.ofHom (ρ_ C).inv).v r r (add_zero r)) ∧
-    ((((HomComplex.Cochain.ofHom (A ◁ MonObj.one (X := A)))).comp
-      (HomComplex.Cochain.ofHom (MonObj.mul (X := A)))
-      (zero_add 0))).v s s (add_zero s) =
-      (HomComplex.Cochain.ofHom (ρ_ A).hom).v s s (add_zero s) ∧
-    ((HomComplex.Cochain.ofHom
-      (HomologicalComplex.tensorHom (𝟙 C) (𝟙 C))).comp
-      (HomComplex.Cochain.tensor f (convOne (R := R) (C := C) (A := A)))
-      (zero_add (n + 0))) =
-      HomComplex.Cochain.tensor
-        ((HomComplex.Cochain.ofHom (𝟙 C)).comp f (zero_add n))
-        ((HomComplex.Cochain.ofHom (𝟙 C)).comp
-          (convOne (R := R) (C := C) (A := A)) (zero_add 0)) ∧
-    ((HomologicalComplex.rightUnitor' C).inv r =
-      (ρ_ (C.X r)).inv ≫
-        (((C.X r) ◁ ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv))) ≫
-        HomologicalComplex.ιTensorObj C
-          (HomologicalComplex.tensorUnit (ModuleCat R) (ComplexShape.up ℤ))
-          r 0 r (add_zero r)) ∧
-    ((cast (congrArg (HomComplex.Cochain C A) (add_zero n))
-      (conv f (convOne (R := R) (C := C) (A := A)))).v r s (by omega : r + n = s) =
-      (conv f (convOne (R := R) (C := C) (A := A))).v r s hrs) := by
-  have hC : ComonObj.comul (X := C) ≫ C ◁ ComonObj.counit (X := C) = (ρ_ C).inv :=
-    ComonObj.comul_counit C
-  have hCOf := congrArg HomComplex.Cochain.ofHom hC
-  rw [HomComplex.Cochain.ofHom_comp] at hCOf
-  have hA : A ◁ MonObj.one (X := A) ≫ MonObj.mul (X := A) = (ρ_ A).hom :=
-    MonObj.mul_one A
-  have hAOf := congrArg HomComplex.Cochain.ofHom hA
-  rw [HomComplex.Cochain.ofHom_comp] at hAOf
-  exact ⟨HomComplex.Cochain.congr_v hCOf r r (add_zero r),
-    HomComplex.Cochain.congr_v hAOf s s (add_zero s),
-    HomComplex.Cochain.ofHom_tensorHom_comp_tensor (𝟙 C) (𝟙 C) f
-      (convOne (R := R) (C := C) (A := A)),
-    HomologicalComplex.rightUnitor'_inv C r,
-    cochain_cast_v (add_zero n) (conv f (convOne (R := R) (C := C) (A := A)))
-      r s (by omega : r + n = s)⟩
-
-/-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
-complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
-tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
 determine maps. For cochains f:C→A and g:C→A of degrees m,n, and r+m+n=s,
 (f⋆g)_{r,s}=(Δ_C)_r≫(f⊗g)_{r,s}≫(μ_A)_s. The middle tensor component has sign (-1)^{np} on the
 source summand of degrees p,q with p+q=r. -/
@@ -384,94 +331,6 @@ private lemma tensorHom_units_smul_right {X₁ Y₁ X₂ Y₂ : ModuleCat R} (k 
   rcases Int.units_eq_one_or k with rfl | rfl
   · simp only [one_smul]
   · simp only [Units.neg_smul, one_smul, neg_tensorHom_right]
-
-omit [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).obj X)] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).flip.obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensor₁₂Tensor X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensorTensor₂₃ X₂ X₃] in
-/-- Over a commutative ring R, let integer cochain complexes C₁,C₂,A₁,A₂,B₁,B₂ have tensor degree
-coproducts for each corresponding pair. For a₁:C₁→A₁, b₁:A₁→B₁, a₂:C₂→A₂ and b₂:A₂→B₂ of degrees
-m₁,n₁,m₂,n₂, (a₁⊗a₂)≫(b₁⊗b₂)=(-1)^{n₂m₁}((a₁≫b₁)⊗(a₂≫b₂)), identified in degree (m₁+n₁)+(m₂+n₂). -/
-private theorem tensor_comp_tensor {C₁ C₂ A₁ A₂ B₁ B₂ : CochainComplex (ModuleCat R) ℤ}
-    {m₁ n₁ m₂ n₂ : ℤ}
-    (a₁ : HomComplex.Cochain C₁ A₁ m₁) (b₁ : HomComplex.Cochain A₁ B₁ n₁)
-    (a₂ : HomComplex.Cochain C₂ A₂ m₂) (b₂ : HomComplex.Cochain A₂ B₂ n₂)
-    [GradedObject.HasTensor C₁.X C₂.X] [GradedObject.HasTensor A₁.X A₂.X]
-    [GradedObject.HasTensor B₁.X B₂.X] :
-    (HomComplex.Cochain.tensor a₁ a₂).comp (HomComplex.Cochain.tensor b₁ b₂)
-      (by omega : (m₁ + m₂) + (n₁ + n₂) = (m₁ + n₁) + (m₂ + n₂)) =
-      (n₂ * m₁).negOnePow •
-        HomComplex.Cochain.tensor (a₁.comp b₁ rfl) (a₂.comp b₂ rfl) := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [HomComplex.Cochain.comp_v _ _ _ r (r + (m₁ + m₂)) s (by omega) (by omega),
-    HomComplex.Cochain.tensor_v, HomComplex.Cochain.tensor_v,
-    HomComplex.Cochain.units_smul_v, HomComplex.Cochain.tensor_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  have hij : i₁ + i₂ = r := hh
-  have hsign : m₂ * i₁ + n₂ * (i₁ + m₁) = (m₂ + n₂) * i₁ + n₂ * m₁ := by
-    rw [mul_add, add_mul]
-    ac_rfl
-  rw [← Category.assoc, HomologicalComplex.ι_mapBifunctorDesc]
-  dsimp only
-  rw [Linear.units_smul_comp, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc]
-  conv_rhs => rw [Linear.comp_units_smul, HomologicalComplex.ι_mapBifunctorDesc]
-  rw [HomComplex.Cochain.comp_v a₁ b₁ rfl i₁ (i₁ + m₁) _ rfl (by omega),
-    HomComplex.Cochain.comp_v a₂ b₂ rfl i₂ (i₂ + m₂) _ rfl (by omega)]
-  rw [← MonoidalCategory.tensorHom_comp_tensorHom]
-  simp only [Linear.comp_units_smul, smul_smul, ← Int.negOnePow_add]
-  rw [hsign, add_comm (n₂ * m₁) ((m₂ + n₂) * i₁), Category.assoc]
-  have key : ∀ (y1 y2 : ℤ) (hy1 : (i₁ + m₁) + n₁ = y1) (hy2 : (i₂ + m₂) + n₂ = y2)
-      (hι : y1 + y2 = s),
-      (b₁.v (i₁ + m₁) y1 hy1 ⊗ₘ b₂.v (i₂ + m₂) y2 hy2) ≫
-        HomologicalComplex.ιTensorObj B₁ B₂ y1 y2 s hι =
-      (b₁.v (i₁ + m₁) ((i₁ + m₁) + n₁) rfl ⊗ₘ
-        b₂.v (i₂ + m₂) ((i₂ + m₂) + n₂) rfl) ≫
-        HomologicalComplex.ιTensorObj B₁ B₂ ((i₁ + m₁) + n₁) ((i₂ + m₂) + n₂) s
-          (by omega) := by
-    intro y1 y2 hy1 hy2 hι
-    subst hy1
-    subst hy2
-    rfl
-  rw [key _ _ (add_assoc i₁ m₁ n₁) (add_assoc i₂ m₂ n₂) (by omega)]
-
-omit [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).obj X)] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).flip.obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensor₁₂Tensor X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensorTensor₂₃ X₂ X₃] in
-/-- Over a commutative ring R, let Cᵢ,Aᵢ,Bᵢ,Dᵢ for i=1,2 be integer cochain complexes, with tensor
-degree coproducts for each corresponding pair. For composable aᵢ:Cᵢ→Aᵢ, bᵢ:Aᵢ→Bᵢ, cᵢ:Bᵢ→Dᵢ of
-degrees mᵢ,nᵢ,kᵢ, the composite (a₁⊗a₂)≫(b₁⊗b₂)≫(c₁⊗c₂) equals
-(-1)^{n₂m₁+k₂(m₁+n₁)}((a₁≫b₁≫c₁)⊗(a₂≫b₂≫c₂)), after identifying the total degrees. -/
-private theorem tensor_comp_tensor_three {C₁ C₂ A₁ A₂ B₁ B₂ D₁ D₂ : CochainComplex (ModuleCat R) ℤ}
-    {m₁ n₁ p₁ m₂ n₂ p₂ : ℤ}
-    (a₁ : HomComplex.Cochain C₁ A₁ m₁) (b₁ : HomComplex.Cochain A₁ B₁ n₁)
-    (c₁ : HomComplex.Cochain B₁ D₁ p₁)
-    (a₂ : HomComplex.Cochain C₂ A₂ m₂) (b₂ : HomComplex.Cochain A₂ B₂ n₂)
-    (c₂ : HomComplex.Cochain B₂ D₂ p₂)
-    [GradedObject.HasTensor C₁.X C₂.X] [GradedObject.HasTensor A₁.X A₂.X]
-    [GradedObject.HasTensor B₁.X B₂.X] [GradedObject.HasTensor D₁.X D₂.X] :
-    (((HomComplex.Cochain.tensor a₁ a₂).comp (HomComplex.Cochain.tensor b₁ b₂)
-      (by omega : (m₁ + m₂) + (n₁ + n₂) = (m₁ + n₁) + (m₂ + n₂))).comp
-      (HomComplex.Cochain.tensor c₁ c₂)
-      (by omega : ((m₁ + n₁) + (m₂ + n₂)) + (p₁ + p₂) =
-        ((m₁ + n₁) + p₁) + ((m₂ + n₂) + p₂))) =
-      (n₂ * m₁ + p₂ * (m₁ + n₁)).negOnePow •
-        HomComplex.Cochain.tensor ((a₁.comp b₁ rfl).comp c₁ rfl)
-          ((a₂.comp b₂ rfl).comp c₂ rfl) := by
-  have h1 := tensor_comp_tensor a₁ b₁ a₂ b₂
-  rw [h1, HomComplex.Cochain.units_smul_comp]
-  have h2 := tensor_comp_tensor (a₁.comp b₁ rfl) c₁ (a₂.comp b₂ rfl) c₂
-  rw [h2, smul_smul, ← Int.negOnePow_add]
 
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
@@ -739,167 +598,6 @@ theorem conv_assoc {m n p : ℤ}
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
 tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
 determine maps. Write e=ε_C≫η_A:C→A for the degree-zero cochain formed from the coalgebra counit
-and algebra unit. For |f|=n and r+0+n=s, the following identities hold:
-(Δ_C≫(ε_C⊗id_C))_r=(λ_C⁻¹)_r and ((η_A⊗id_A)≫μ_A)_s=(λ_A)_s; (id_C⊗id_C)≫(e⊗f)=(id_C≫e)⊗(id_C≫f)
-as cochains. With I the tensor-unit complex and σ:I_0≅R,
-(λ_C⁻¹)_r=λ_{C_r}⁻¹≫(σ⁻¹⊗id_{C_r})≫ι^{I,C}_{0,r,r}. Identifying 0+n with n leaves the C_r→A_s
-component of e⋆f unchanged. The unitors have directions λ_X:I⊗X→X. -/
-private theorem conv_one_left_transport {n : ℤ}
-    (f : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (0 + n) = s) :
-    ((((HomComplex.Cochain.ofHom (ComonObj.comul (X := C))).comp
-      (HomComplex.Cochain.ofHom (ComonObj.counit (X := C) ▷ C))
-      (zero_add 0))).v r r (add_zero r) =
-      (HomComplex.Cochain.ofHom (λ_ C).inv).v r r (add_zero r)) ∧
-    ((((HomComplex.Cochain.ofHom (MonObj.one (X := A) ▷ A))).comp
-      (HomComplex.Cochain.ofHom (MonObj.mul (X := A)))
-      (zero_add 0))).v s s (add_zero s) =
-      (HomComplex.Cochain.ofHom (λ_ A).hom).v s s (add_zero s) ∧
-    ((HomComplex.Cochain.ofHom
-      (HomologicalComplex.tensorHom (𝟙 C) (𝟙 C))).comp
-      (HomComplex.Cochain.tensor (convOne (R := R) (C := C) (A := A)) f)
-      (zero_add (0 + n))) =
-      HomComplex.Cochain.tensor
-        ((HomComplex.Cochain.ofHom (𝟙 C)).comp
-          (convOne (R := R) (C := C) (A := A)) (zero_add 0))
-        ((HomComplex.Cochain.ofHom (𝟙 C)).comp f (zero_add n)) ∧
-    ((HomologicalComplex.leftUnitor' C).inv r =
-      (λ_ (C.X r)).inv ≫
-        (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv) ▷ (C.X r)) ≫
-        HomologicalComplex.ιTensorObj
-          (HomologicalComplex.tensorUnit (ModuleCat R) (ComplexShape.up ℤ)) C
-          0 r r (zero_add r)) ∧
-    ((cast (congrArg (HomComplex.Cochain C A) (zero_add n))
-      (conv (convOne (R := R) (C := C) (A := A)) f)).v r s (by omega : r + n = s) =
-      (conv (convOne (R := R) (C := C) (A := A)) f).v r s hrs) := by
-  exact ⟨HomComplex.Cochain.congr_v ofHom_counit_slide r r (add_zero r),
-    HomComplex.Cochain.congr_v ofHom_one_slide s s (add_zero s),
-    HomComplex.Cochain.ofHom_tensorHom_comp_tensor (𝟙 C) (𝟙 C)
-      (convOne (R := R) (C := C) (A := A)) f,
-    HomologicalComplex.leftUnitor'_inv C r,
-    cochain_cast_v (zero_add n) (conv (convOne (R := R) (C := C) (A := A)) f)
-      r s (by omega : r + n = s)⟩
-
-/-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
-complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
-tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
-determine maps. Write e=ε_C≫η_A:C→A for the degree-zero cochain formed from the coalgebra counit
-and algebra unit. For |f|=n and r+0+n=s,
-(-1)^{n·0}(e_0⊗f_r)≫ι^A_{0,r+n,s}=(e_0⊗f_r)≫ι^A_{0,r+n,s}. Here ι^A is the inclusion into
-(A⊗A)_s; the equality removes the Koszul sign on the zero first-index summand. -/
-private theorem tensor_convOne_surviving_sign {n : ℤ}
-    (f : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (0 + n) = s) :
-    (n * 0).negOnePow •
-      ((convOne (R := R) (C := C) (A := A)).v 0 (0 + 0) rfl ⊗ₘ
-        f.v r (r + n) rfl) ≫
-      HomologicalComplex.ιTensorObj A A (0 + 0) (r + n) s (by omega) =
-    ((convOne (R := R) (C := C) (A := A)).v 0 (0 + 0) rfl ⊗ₘ
-      f.v r (r + n) rfl) ≫
-    HomologicalComplex.ιTensorObj A A (0 + 0) (r + n) s (by omega) := by
-  simp
-
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. For every
-integer i≠0, the degree-zero cochain induced by η_A has zero I_i→A_i component, because I_i is
-zero. -/
-private theorem one_vanish (i : ℤ) (hi : i ≠ 0) :
-    (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i i (by omega) = 0 := by
-  rw [HomComplex.Cochain.ofHom_v]
-  have h0 : IsZero
-      ((HomologicalComplex.tensorUnit (ModuleCat R) (ComplexShape.up ℤ)).X i) :=
-    HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0
-      (𝟙_ (ModuleCat R)) i hi
-  exact h0.eq_of_src _ _
-
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. For integers
-i,j with i+0=j and i≠0, the I_i→A_j component of the degree-zero unit cochain is zero. -/
-private theorem one_vanish_general (i j : ℤ) (hij : i + (0 : ℤ) = j)
-    (hi : i ≠ 0) :
-    (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i j hij = 0 := by
-  have hj : i = j := by omega
-  subst hj
-  exact one_vanish i hi
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. For p≠0 and any q, (-1)^{np}((η_A)_p⊗g_q)=0 as
-a map I_p⊗C_q→A_p⊗A_{q+n}. -/
-private theorem tensor_one_summand_vanish {n : ℤ}
-    (g : HomComplex.Cochain C A n) (i₁ i₂ : ℤ) (hi₁ : i₁ ≠ 0) :
-    (n * i₁).negOnePow •
-      ((HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₁ (i₁ + 0) rfl ⊗ₘ
-        g.v i₂ (i₂ + n) rfl) = 0 := by
-  have h0 : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₁ (i₁ + 0) rfl = 0 :=
-    one_vanish_general i₁ (i₁ + 0) rfl hi₁
-  rw [h0, MonoidalPreadditive.zero_tensor]
-  simp
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. If r+0+n=s, p+q=r and p≠0, then
-ι^{I,C}_{p,q,r}≫(η_A⊗g)_{r,s}=0. The inclusion is into (I⊗C)_r, and the tensor component maps to
-(A⊗A)_s. -/
-private theorem tensor_one_support_collapse {n : ℤ}
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (0 + n) = s)
-    (i₁ i₂ : ℤ) (hij : i₁ + i₂ = r) (hi₁ : i₁ ≠ 0) :
-    HomologicalComplex.ιMapBifunctor (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) i₁ i₂ r hij ≫
-      (HomComplex.Cochain.tensor
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A))) g).v
-        r s hrs = 0 := by
-  rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc]
-  dsimp only
-  have h0 : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₁ (i₁ + 0) rfl = 0 :=
-    one_vanish_general i₁ (i₁ + 0) rfl hi₁
-  rw [h0, MonoidalPreadditive.zero_tensor]
-  simp
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. For r+0+n=s,
-ι^{I,C}_{0,r,r}≫(η_A⊗g)_{r,s}=((η_A)_0⊗g_r)≫ι^A_{0,r+n,s}, with sign (-1)^{n·0}=1. For every
-p+q=r with p≠0, ι^{I,C}_{p,q,r}≫(η_A⊗g)_{r,s}=0. The target inclusions belong to (A⊗A)_s. -/
-private theorem tensor_one_desc_singleton {n : ℤ}
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (0 + n) = s) :
-    (HomologicalComplex.ιMapBifunctor (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) 0 r r (zero_add r) ≫
-      (HomComplex.Cochain.tensor
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A))) g).v
-        r s hrs =
-      (n * 0).negOnePow •
-        ((HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl ⊗ₘ
-          g.v r (r + n) rfl) ≫
-        HomologicalComplex.ιTensorObj A A (0 + 0) (r + n) s (by omega)) ∧
-    (∀ (i₁ i₂ : ℤ) (hij : i₁ + i₂ = r) (_hi₁ : i₁ ≠ 0),
-      HomologicalComplex.ιMapBifunctor (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) i₁ i₂ r hij ≫
-      (HomComplex.Cochain.tensor
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A))) g).v
-        r s hrs = 0) := by
-  exact ⟨by rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc],
-    fun i₁ i₂ hij hi₁ => tensor_one_support_collapse g r s hrs i₁ i₂ hij hi₁⟩
-
-/-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
-complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
-tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
-determine maps. Write e=ε_C≫η_A:C→A for the degree-zero cochain formed from the coalgebra counit
 and algebra unit. For a degree-n cochain f:C→A, e⊗f=(ε_C⊗id_C)≫(η_A⊗(id_C≫f)) as degree-(0+n)
 cochains C⊗C→A⊗A. The intermediate source is I⊗C, with I the tensor-unit complex concentrated in
 degree zero. -/
@@ -936,201 +634,40 @@ theorem conv_one_left {n : ℤ} (f : HomComplex.Cochain C A n) :
       (conv (convOne (R := R) (C := C) (A := A)) f) = f := by
   apply HomComplex.Cochain.ext
   intro r s hrs
-  rw [cochain_cast_v (zero_add n)]
-  have eConv := conv_eq (convOne (R := R) (C := C) (A := A)) f
   have hMid := tensor_convOne_middle_interchange f
-  have hid : ((HomComplex.Cochain.ofHom (𝟙 C)).comp f (zero_add n)) = f := by
-    rw [HomComplex.Cochain.id_comp]
-  rw [hid] at hMid
-  have hMid_v := HomComplex.Cochain.congr_v hMid r s (by omega : r + (0 + n) = s)
-  have hTrans := conv_one_left_transport f r s (by omega)
-  obtain ⟨hC_v, hA_v, _, hU, _⟩ := hTrans
-  have hWhiskerC : (HomologicalComplex.tensorHom
-      (ComonObj.counit (X := C)) (𝟙 C)).f r =
-      (ComonObj.counit (X := C) ▷ C).f r := rfl
-  have hWhiskerA : (HomologicalComplex.tensorHom
-      (MonObj.one (X := A)) (𝟙 A)).f s =
-      (MonObj.one (X := A) ▷ A).f s := rfl
-  have hOneV : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) =
-      (MonObj.one (X := A)).f 0 :=
-    HomComplex.Cochain.ofHom_v _ _
-  have hIotaOne := HomologicalComplex.ι_tensorHom
-    (MonObj.one (X := A)) (𝟙 A) 0 (r + n) s (by omega)
-  have hIdA : ((𝟙 A : A ⟶ A).f (r + n)) = 𝟙 (A.X (r + n)) := rfl
-  have hLamBridge : (λ_ A).hom.f s = (HomologicalComplex.leftUnitor A).hom.f s := rfl
-  have hStep : (HomologicalComplex.ιTensorObj (𝟙_ (CochainComplex (ModuleCat R) ℤ)) A
-        0 (r + n) (r + n) (by omega) ≫
-        (HomologicalComplex.leftUnitor A).hom.f (r + n)) =
-      (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom ▷ A.X (r + n)) ≫ (λ_ (A.X (r + n))).hom) :=
-    HomologicalComplex.ιTensorObj_leftUnitor_hom A (r + n)
-  have hWhiskerS : ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom ▷ A.X (r + n)) =
-      ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom ⊗ₘ 𝟙 (A.X (r + n))) := rfl
-  have hS : ((((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).inv ⊗ₘ 𝟙 (A.X (r + n))) ≫
-      (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom ▷ A.X (r + n)) ≫ (λ_ (A.X (r + n))).hom))) =
-      (λ_ (A.X (r + n))).hom := by
-    rw [hWhiskerS, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      Iso.inv_hom_id]
-    simp
-  have hWhiskerF : ((𝟙 (𝟙_ (ModuleCat R)) ⊗ₘ f.v r (r + n) rfl)) =
-      ((𝟙_ (ModuleCat R)) ◁ f.v r (r + n) rfl) := rfl
-  have hIotaIdx : HomologicalComplex.ιTensorObj A A (0 + 0) (r + n) s (by omega) =
-      HomologicalComplex.ιTensorObj A A 0 (r + n) s (by omega) := by
-    congr 1
-  have hTail : ((((MonObj.one (X := A)).f 0 ⊗ₘ (𝟙 A : A ⟶ A).f (r + n))) ≫
-      (HomologicalComplex.ιTensorObj A A 0 (r + n) s (by omega) ≫
-        (MonObj.mul (X := A)).f s)) =
-      (HomologicalComplex.ιTensorObj (𝟙_ (CochainComplex (ModuleCat R) ℤ)) A
-        0 (r + n) s (by omega) ≫
-        ((HomologicalComplex.tensorHom (MonObj.one (X := A)) (𝟙 A)).f s ≫
-          (MonObj.mul (X := A)).f s)) := by
-    rw [← Category.assoc, ← hIotaOne, Category.assoc]
-  have hIdx : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl =
-      (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) := by
-    congr 1
-  have hInner := tensor_one_desc_singleton f r s (by omega : r + (0 + n) = s)
-  have hSignInner : (n * 0).negOnePow = (1 : ℤˣ) := by simp
-  have hUnitorBridge : (λ_ C).inv.f r = (HomologicalComplex.leftUnitor' C).inv r := rfl
-  have hIotaBridge : (HomologicalComplex.tensorUnit (ModuleCat R) (ComplexShape.up ℤ)).ιTensorObj
-      C 0 r r (by omega) =
-      HomologicalComplex.ιMapBifunctor (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C
-        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) 0 r r (zero_add r) := rfl
-  have hCollapse : (HomologicalComplex.ιMapBifunctor (𝟙_ (CochainComplex (ModuleCat R) ℤ)) C
-        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) 0 r r (zero_add r) ≫
-      (((HomComplex.Cochain.ofHom (MonObj.one (X := A))).tensor f).v r s
-        (by omega : r + (0 + n) = s) ≫ (MonObj.mul (X := A)).f s)) =
-      (((n * 0).negOnePow •
-        ((HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl ⊗ₘ
-          f.v r (r + n) rfl) ≫
-        HomologicalComplex.ιTensorObj A A (0 + 0) (r + n) s (by omega)) ≫
-        (MonObj.mul (X := A)).f s) := by
-    rw [← Category.assoc, hInner.1]
-  have hFactor : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0) ⊗ₘ f.v r (r + n) rfl) =
-      ((𝟙 (𝟙_ (ModuleCat R)) ⊗ₘ f.v r (r + n) rfl) ≫
-        (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0) ⊗ₘ
-          𝟙 (A.X (r + n)))) := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.id_comp, Category.comp_id]
-  have hSplit : ((((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0) ⊗ₘ 𝟙 (A.X (r + n)))) =
-      (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).inv ⊗ₘ 𝟙 (A.X (r + n))) ≫
-        ((MonObj.one (X := A)).f 0 ⊗ₘ 𝟙 (A.X (r + n)))) := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.comp_id]
-  rw [eConv]
-  rw [HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain _ _ _
-    (show (0 + n) + 0 = 0 + n from add_zero _)]
+  simp only [HomComplex.Cochain.id_comp] at hMid
+  have hMid_v := HomComplex.Cochain.congr_v hMid r s (by omega)
+  have hPost := HomComplex.Cochain.tensor_comp_ofHom_tensorHom
+    (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))) f
+    (MonObj.one (X := A)) (𝟙 A)
+  simp only [HomComplex.Cochain.id_comp, HomComplex.Cochain.comp_id] at hPost
+  have hPost_v := HomComplex.Cochain.congr_v hPost r s (by omega)
+  have hC_v := HomComplex.Cochain.congr_v (ofHom_counit_slide (C := C)) r r (add_zero r)
+  have hA_v := HomComplex.Cochain.congr_v (ofHom_one_slide (A := A)) s s (add_zero s)
+  have hUnit_v := HomComplex.Cochain.congr_v
+    (HomComplex.Cochain.leftUnitor_inv_comp_tensor_ofHom_id_comp_leftUnitor f) r s hrs
   simp only [HomComplex.Cochain.comp_zero_cochain_v,
-    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at hC_v hA_v ⊢
-  rw [hMid_v] at ⊢
-  rw [HomComplex.Cochain.zero_cochain_comp_v] at ⊢
-  rw [HomComplex.Cochain.ofHom_v] at ⊢
-  rw [hWhiskerC] at ⊢
-  simp only [← Category.assoc] at ⊢
-  rw [hC_v] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [hUnitorBridge] at ⊢
-  rw [hU] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [hIotaBridge] at ⊢
-  rw [hCollapse] at ⊢
-  rw [hSignInner, one_smul] at ⊢
-  rw [hIdx, hOneV] at ⊢
-  nth_rewrite 2 [← Category.assoc] at ⊢
-  rw [MonoidalCategory.whiskerRight_comp_tensorHom_assoc] at ⊢
-  rw [hFactor] at ⊢
-  rw [hSplit] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [← hIdA] at ⊢
-  rw [hIotaIdx] at ⊢
-  rw [hTail, hWhiskerA] at ⊢
-  rw [hA_v] at ⊢
-  rw [hIdA] at ⊢
-  subst hrs
-  rw [hLamBridge] at ⊢
-  rw [hStep] at ⊢
-  rw [hS] at ⊢
-  rw [hWhiskerF] at ⊢
-  rw [MonoidalCategory.leftUnitor_naturality] at ⊢
-  simp at ⊢
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. For q≠0 and any p, (-1)^{0·p}(g_p⊗(η_A)_q)=0 as
-a map C_p⊗I_q→A_{p+n}⊗A_q. -/
-private theorem tensor_summand_vanish_one {n : ℤ}
-    (g : HomComplex.Cochain C A n) (i₁ i₂ : ℤ) (hi₂ : i₂ ≠ 0) :
-    (0 * i₁).negOnePow •
-      (g.v i₁ (i₁ + n) rfl ⊗ₘ
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₂ (i₂ + 0) rfl) = 0 := by
-  have h0 : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₂ (i₂ + 0) rfl = 0 :=
-    one_vanish_general i₂ (i₂ + 0) rfl hi₂
-  rw [h0, MonoidalPreadditive.tensor_zero]
-  simp
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. If r+n+0=s, p+q=r and q≠0, then
-ι^{C,I}_{p,q,r}≫(g⊗η_A)_{r,s}=0. The inclusion is into (C⊗I)_r, and the tensor component maps to
-(A⊗A)_s. -/
-private theorem tensor_support_collapse_one {n : ℤ}
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (n + 0) = s)
-    (i₁ i₂ : ℤ) (hij : i₁ + i₂ = r) (hi₂ : i₂ ≠ 0) :
-    HomologicalComplex.ιMapBifunctor C (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) i₁ i₂ r hij ≫
-      (HomComplex.Cochain.tensor g
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A)))).v
-        r s hrs = 0 := by
-  rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc]
-  dsimp only
-  have h0 : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v i₂ (i₂ + 0) rfl = 0 :=
-    one_vanish_general i₂ (i₂ + 0) rfl hi₂
-  rw [h0, MonoidalPreadditive.tensor_zero]
-  simp
-
-omit [ComonObj C] in
-/-- Let R be a commutative ring and A a dg R-algebra, with integer grading. Assume all graded tensor
-coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the coproducts
-used for reassociation, and fourfold summand inclusions determine maps. Write I for the
-tensor-unit complex concentrated in degree zero and η_A:I→A for the algebra unit. Let C be any
-integer cochain complex and g:C→A have degree n. For r+n+0=s,
-ι^{C,I}_{r,0,r}≫(g⊗η_A)_{r,s}=(g_r⊗(η_A)_0)≫ι^A_{r+n,0,s}, with sign (-1)^{0·r}=1. For every
-p+q=r with q≠0, ι^{C,I}_{p,q,r}≫(g⊗η_A)_{r,s}=0. The target inclusions belong to (A⊗A)_s. -/
-private theorem tensor_desc_singleton_one {n : ℤ}
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (n + 0) = s) :
-    (HomologicalComplex.ιMapBifunctor C (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) r 0 r (add_zero r) ≫
-      (HomComplex.Cochain.tensor g
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A)))).v
-        r s hrs =
-      (0 * r).negOnePow •
-        (g.v r (r + n) rfl ⊗ₘ
-          (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl) ≫
-        HomologicalComplex.ιTensorObj A A (r + n) (0 + 0) s (by omega)) ∧
-    (∀ (i₁ i₂ : ℤ) (hij : i₁ + i₂ = r) (_hi₂ : i₂ ≠ 0),
-      HomologicalComplex.ιMapBifunctor C (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (curriedTensor (ModuleCat R))
-        (ComplexShape.up ℤ) i₁ i₂ r hij ≫
-      (HomComplex.Cochain.tensor g
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A)))).v
-        r s hrs = 0) := by
-  exact ⟨by rw [HomComplex.Cochain.tensor_v, HomologicalComplex.ι_mapBifunctorDesc],
-    fun i₁ i₂ hij hi₂ => tensor_support_collapse_one g r s hrs i₁ i₂ hij hi₂⟩
+    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at
+      hMid_v hPost_v hC_v hA_v hUnit_v
+  have hC : (ComonObj.comul (X := C)).f r ≫
+      (HomologicalComplex.tensorHom (ComonObj.counit (X := C)) (𝟙 C)).f r =
+      (HomologicalComplex.leftUnitor C).inv.f r := hC_v
+  have hA : (HomologicalComplex.tensorHom (MonObj.one (X := A)) (𝟙 A)).f s ≫
+      (MonObj.mul (X := A)).f s = (HomologicalComplex.leftUnitor A).hom.f s := hA_v
+  rw [cochain_cast_v (zero_add n), conv_tensor_v, hMid_v, ← hPost_v]
+  calc
+    _ = ((ComonObj.comul (X := C)).f r ≫
+          (HomologicalComplex.tensorHom (ComonObj.counit (X := C)) (𝟙 C)).f r) ≫
+        (HomComplex.Cochain.tensor
+          (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))) f).v
+            r s (by omega) ≫
+        ((HomologicalComplex.tensorHom (MonObj.one (X := A)) (𝟙 A)).f s ≫
+          (MonObj.mul (X := A)).f s) := by simp only [Category.assoc]
+    _ = (HomologicalComplex.leftUnitor C).inv.f r ≫
+        (HomComplex.Cochain.tensor
+          (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ)))) f).v
+            r s (by omega) ≫ (HomologicalComplex.leftUnitor A).hom.f s := by rw [hC, hA]
+    _ = f.v r s hrs := by simpa only [Category.assoc] using hUnit_v
 
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
@@ -1171,137 +708,41 @@ theorem conv_one_right {n : ℤ} (f : HomComplex.Cochain C A n) :
       (conv f (convOne (R := R) (C := C) (A := A))) = f := by
   apply HomComplex.Cochain.ext
   intro r s hrs
-  rw [cochain_cast_v (add_zero n)]
-  have eConv := conv_eq f (convOne (R := R) (C := C) (A := A))
   have hMid := tensor_f_convOne_middle_interchange f
-  have hid : ((HomComplex.Cochain.ofHom (𝟙 C)).comp f (zero_add n)) = f := by
-    rw [HomComplex.Cochain.id_comp]
-  rw [hid] at hMid
-  have hMid_v := HomComplex.Cochain.congr_v hMid r s (by omega : r + (n + 0) = s)
-  have hTrans := conv_one_right_transport f r s (by omega)
-  obtain ⟨hC_v, hA_v, _, hU, _⟩ := hTrans
-  have hWhiskerCR : (HomologicalComplex.tensorHom
-      (𝟙 C) (ComonObj.counit (X := C))).f r =
-      (C ◁ ComonObj.counit (X := C)).f r := rfl
-  have hInner := tensor_desc_singleton_one f r s (by omega : r + (n + 0) = s)
-  have hSignInner : (0 * r).negOnePow = (1 : ℤˣ) := by simp
-  have hUnitorBridge : (ρ_ C).inv.f r = (HomologicalComplex.rightUnitor' C).inv r := rfl
-  have hIotaBridge : HomologicalComplex.ιTensorObj C
-      (HomologicalComplex.tensorUnit (ModuleCat R) (ComplexShape.up ℤ))
-      r 0 r (by omega) =
-      HomologicalComplex.ιMapBifunctor C (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) r 0 r (add_zero r) := rfl
-  have hCollapse : (HomologicalComplex.ιMapBifunctor C (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (curriedTensor (ModuleCat R)) (ComplexShape.up ℤ) r 0 r (add_zero r) ≫
-      ((HomComplex.Cochain.tensor f
-        (HomComplex.Cochain.ofHom (MonObj.one (X := A)))).v r s
-        (by omega : r + (n + 0) = s) ≫ (MonObj.mul (X := A)).f s)) =
-      (((0 * r).negOnePow •
-        (f.v r (r + n) rfl ⊗ₘ
-          (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl) ≫
-        HomologicalComplex.ιTensorObj A A (r + n) (0 + 0) s (by omega)) ≫
-        (MonObj.mul (X := A)).f s) := by
-    rw [← Category.assoc, hInner.1]
-  have hWhiskerA : (HomologicalComplex.tensorHom
-      (𝟙 A) (MonObj.one (X := A))).f s =
-      (A ◁ MonObj.one (X := A)).f s := rfl
-  have hOneV : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) =
-      (MonObj.one (X := A)).f 0 :=
-    HomComplex.Cochain.ofHom_v _ _
-  have hIotaOne := HomologicalComplex.ι_tensorHom
-    (𝟙 A) (MonObj.one (X := A)) (r + n) 0 s (by omega)
-  have hIdA : ((𝟙 A : A ⟶ A).f (r + n)) = 𝟙 (A.X (r + n)) := rfl
-  have hIdx : (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 (0 + 0) rfl =
-      (HomComplex.Cochain.ofHom (MonObj.one (X := A))).v 0 0 (add_zero 0) := by
-    congr 1
-  have hIotaIdx : HomologicalComplex.ιTensorObj A A (r + n) (0 + 0) s (by omega) =
-      HomologicalComplex.ιTensorObj A A (r + n) 0 s (by omega) := by
-    congr 1
-  have hFactor : (((f.v r (r + n) rfl ⊗ₘ
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0)))) =
-      (((f.v r (r + n) rfl ⊗ₘ 𝟙 (𝟙_ (ModuleCat R))) ≫
-        ((𝟙 (A.X (r + n))) ⊗ₘ
-          ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-            (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0)))) := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.comp_id, Category.id_comp]
-  have hSplit : ((((𝟙 (A.X (r + n))) ⊗ₘ
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv ≫ (MonObj.one (X := A)).f 0)))) =
-      ((((𝟙 (A.X (r + n))) ⊗ₘ
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv) ≫
-        ((𝟙 (A.X (r + n))) ⊗ₘ (MonObj.one (X := A)).f 0))) := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [Category.comp_id]
-  have hTail : ((((((𝟙 A : A ⟶ A).f (r + n) ⊗ₘ (MonObj.one (X := A)).f 0))) ≫
-      (HomologicalComplex.ιTensorObj A A (r + n) 0 s (by omega) ≫
-        (MonObj.mul (X := A)).f s))) =
-      (HomologicalComplex.ιTensorObj A (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (r + n) 0 s (by omega) ≫
-        ((HomologicalComplex.tensorHom (𝟙 A) (MonObj.one (X := A))).f s ≫
-          (MonObj.mul (X := A)).f s)) := by
-    rw [← Category.assoc, ← hIotaOne, Category.assoc]
-  have hLamBridge : (ρ_ A).hom.f s = (HomologicalComplex.rightUnitor A).hom.f s := rfl
-  have hStep : (HomologicalComplex.ιTensorObj A (𝟙_ (CochainComplex (ModuleCat R) ℤ))
-        (r + n) 0 (r + n) (by omega) ≫
-        (HomologicalComplex.rightUnitor A).hom.f (r + n)) =
-      (((A.X (r + n) ◁ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom) ≫ (ρ_ (A.X (r + n))).hom)) :=
-    HomologicalComplex.ιTensorObj_rightUnitor_hom A (r + n)
-  have hWhiskerS : ((A.X (r + n)) ◁
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).hom) =
-      (𝟙 (A.X (r + n)) ⊗ₘ
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).hom) := rfl
-  have hS : (((((𝟙 (A.X (r + n))) ⊗ₘ
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-          (𝟙_ (ModuleCat R))).inv) ≫
-      (((A.X (r + n)) ◁ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        (𝟙_ (ModuleCat R))).hom) ≫ (ρ_ (A.X (r + n))).hom))) =
-      (ρ_ (A.X (r + n))).hom) := by
-    rw [hWhiskerS, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      Iso.inv_hom_id]
-    simp
-  have hWhiskerF : ((f.v r (r + n) rfl ⊗ₘ 𝟙 (𝟙_ (ModuleCat R)))) =
-      ((f.v r (r + n) rfl ▷ 𝟙_ (ModuleCat R))) := rfl
-  rw [eConv]
-  rw [HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain _ _ _
-    (show (n + 0) + 0 = n + 0 from add_zero _)]
+  simp only [HomComplex.Cochain.id_comp] at hMid
+  have hMid_v := HomComplex.Cochain.congr_v hMid r s (by omega)
+  have hPost := HomComplex.Cochain.tensor_comp_ofHom_tensorHom f
+    (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))))
+    (𝟙 A) (MonObj.one (X := A))
+  simp only [HomComplex.Cochain.id_comp, HomComplex.Cochain.comp_id] at hPost
+  have hPost_v := HomComplex.Cochain.congr_v hPost r s (by omega)
+  have hC : (ComonObj.comul (X := C)).f r ≫
+      (HomologicalComplex.tensorHom (𝟙 C) (ComonObj.counit (X := C))).f r =
+      (HomologicalComplex.rightUnitor C).inv.f r := by
+    simpa only [HomologicalComplex.comp_f] using
+      HomologicalComplex.congr_hom (ComonObj.comul_counit C) r
+  have hA : (HomologicalComplex.tensorHom (𝟙 A) (MonObj.one (X := A))).f s ≫
+      (MonObj.mul (X := A)).f s = (HomologicalComplex.rightUnitor A).hom.f s := by
+    simpa only [HomologicalComplex.comp_f] using
+      HomologicalComplex.congr_hom (MonObj.mul_one A) s
+  have hUnit_v := HomComplex.Cochain.congr_v
+    (HomComplex.Cochain.rightUnitor_inv_comp_tensor_ofHom_id_comp_rightUnitor f) r s hrs
   simp only [HomComplex.Cochain.comp_zero_cochain_v,
-    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at hC_v hA_v ⊢
-  rw [hMid_v] at ⊢
-  rw [HomComplex.Cochain.zero_cochain_comp_v] at ⊢
-  rw [HomComplex.Cochain.ofHom_v] at ⊢
-  rw [hWhiskerCR] at ⊢
-  simp only [← Category.assoc] at ⊢
-  rw [hC_v] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [hUnitorBridge] at ⊢
-  rw [hU] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [hIotaBridge] at ⊢
-  rw [hCollapse] at ⊢
-  rw [hSignInner, one_smul] at ⊢
-  rw [hIdx, hOneV] at ⊢
-  nth_rewrite 2 [← Category.assoc] at ⊢
-  rw [MonoidalCategory.whiskerLeft_comp_tensorHom_assoc] at ⊢
-  rw [hFactor] at ⊢
-  rw [hSplit] at ⊢
-  simp only [Category.assoc] at ⊢
-  rw [← hIdA] at ⊢
-  rw [hIotaIdx] at ⊢
-  rw [hTail, hWhiskerA] at ⊢
-  rw [hA_v] at ⊢
-  rw [hIdA] at ⊢
-  subst hrs
-  rw [hLamBridge] at ⊢
-  rw [hStep] at ⊢
-  rw [hS] at ⊢
-  rw [hWhiskerF] at ⊢
-  rw [MonoidalCategory.rightUnitor_naturality] at ⊢
-  simp at ⊢
+    HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v] at
+      hMid_v hPost_v hUnit_v
+  rw [cochain_cast_v (add_zero n), conv_tensor_v, hMid_v, ← hPost_v]
+  calc
+    _ = ((ComonObj.comul (X := C)).f r ≫
+          (HomologicalComplex.tensorHom (𝟙 C) (ComonObj.counit (X := C))).f r) ≫
+        (HomComplex.Cochain.tensor f
+          (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))))).v
+            r s (by omega) ≫
+        ((HomologicalComplex.tensorHom (𝟙 A) (MonObj.one (X := A))).f s ≫
+          (MonObj.mul (X := A)).f s) := by simp only [Category.assoc]
+    _ = (HomologicalComplex.rightUnitor C).inv.f r ≫
+        (HomComplex.Cochain.tensor f
+          (HomComplex.Cochain.ofHom (𝟙 (𝟙_ (CochainComplex (ModuleCat R) ℤ))))).v
+            r s (by omega) ≫ (HomologicalComplex.rightUnitor A).hom.f s := by rw [hC, hA]
+    _ = f.v r s hrs := by simpa only [Category.assoc] using hUnit_v
 
 end CochainComplex

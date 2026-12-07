@@ -136,29 +136,6 @@ private lemma up_ε₂ (x : ℤ × ℤ) :
     ComplexShape.ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ)
       (ComplexShape.up ℤ) x = (x.1).negOnePow := rfl
 
-omit [MonObj A] [ComonObj C] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).obj X)] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).flip.obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensor₁₂Tensor X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensorTensor₂₃ X₂ X₃] in
-/-- Over a commutative ring R, let C,A be integer cochain complexes of R-modules. Assume all graded
-tensor coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the
-coproducts used for reassociation, and fourfold summand inclusions determine maps. For
-homogeneous f of degree m and g of degree n, their tensor has degree m+n and acts on C_p⊗C_q by
-(-1)^{np}(f_p⊗g_q). For r+m+n+1=s, the component (C⊗C)_r→(A⊗A)_s of δ(f⊗g) is the component of
-(δf)⊗g plus (-1)^m times that of f⊗(δg). The degrees (m+1)+n and m+(n+1) are identified with
-m+n+1. -/
-private theorem tensorCochain_δ_v {m n : ℤ} (f : HomComplex.Cochain C A m)
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (m + n + 1) = s) :
-    (HomComplex.δ (m + n) (m + n + 1) (HomComplex.Cochain.tensor f g)).v r s hrs =
-      (HomComplex.Cochain.tensor (HomComplex.δ m (m + 1) f) g).v r s (by omega) +
-        m.negOnePow •
-          (HomComplex.Cochain.tensor f (HomComplex.δ n (n + 1) g)).v r s (by omega) := by
-  exact HomComplex.Cochain.tensor_δ_v f g r s hrs
-
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
 tensoring commutes with the coproducts used for reassociation, and fourfold summand inclusions
@@ -192,7 +169,7 @@ theorem conv_leibniz {m n : ℤ} (f : HomComplex.Cochain C A m)
   intro r s hrs
   rw [HomComplex.Cochain.comp_v _ _ _ r s s (by omega) (add_zero s),
     HomComplex.Cochain.comp_v _ _ _ r r s (add_zero r) hrs]
-  rw [tensorCochain_δ_v f g r s hrs]
+  rw [HomComplex.Cochain.tensor_δ_v f g r s hrs]
   simp only [HomComplex.Cochain.add_v, HomComplex.Cochain.units_smul_v]
   rw [HomComplex.Cochain.comp_v _ _ _ r s s (by omega) (add_zero s),
     HomComplex.Cochain.comp_v _ _ _ r r s (add_zero r) (by omega),
@@ -201,58 +178,6 @@ theorem conv_leibniz {m n : ℤ} (f : HomComplex.Cochain C A m)
   simp only [HomComplex.Cochain.tensor_v, HomComplex.Cochain.ofHom_v,
     Preadditive.comp_add, Preadditive.add_comp,
     Linear.comp_units_smul, Linear.units_smul_comp]
-
-omit [MonObj A] [ComonObj C] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).obj X)] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).flip.obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensor₁₂Tensor X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensorTensor₂₃ X₂ X₃] in
-/-- Over a commutative ring R, let C,A be integer cochain complexes of R-modules. Assume all graded
-tensor coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the
-coproducts used for reassociation, and fourfold summand inclusions determine maps. For f₁,f₂:C→A
-of degree m and g:C→A of degree n, (f₁+f₂)⊗g=f₁⊗g+f₂⊗g as degree-(m+n) cochains C⊗C→A⊗A. Each
-(p,q)-component uses (-1)^{np}. -/
-private theorem tensorCochain_add_left {m n : ℤ}
-    (f₁ f₂ : HomComplex.Cochain C A m) (g : HomComplex.Cochain C A n) :
-    HomComplex.Cochain.tensor (f₁ + f₂) g = HomComplex.Cochain.tensor f₁ g + HomComplex.Cochain.tensor f₂ g := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [HomComplex.Cochain.tensor_v, HomComplex.Cochain.add_v,
-    HomComplex.Cochain.tensor_v, HomComplex.Cochain.tensor_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  simp only [HomologicalComplex.ι_mapBifunctorDesc, Preadditive.comp_add,
-    HomComplex.Cochain.add_v, MonoidalPreadditive.add_tensor,
-    smul_add, Preadditive.add_comp]
-
-omit [MonObj A] [ComonObj C] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).obj X)] [∀ (X : ModuleCat R),
-  PreservesColimit (Functor.empty.{0} (ModuleCat R))
-    ((curriedTensor (ModuleCat R)).flip.obj X)] [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasTensor₄ObjExt X₂ X₃ X₄] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensor₁₂Tensor X₂ X₃] [∀ (X₁ X₂ X₃ : GradedObject ℤ (ModuleCat R)),
-  X₁.HasGoodTensorTensor₂₃ X₂ X₃] in
-/-- Over a commutative ring R, let C,A be integer cochain complexes of R-modules. Assume all graded
-tensor coproducts exist, tensoring preserves zero on both sides, tensoring commutes with the
-coproducts used for reassociation, and fourfold summand inclusions determine maps. For f:C→A of
-degree m and g₁,g₂:C→A of degree n, f⊗(g₁+g₂)=f⊗g₁+f⊗g₂ as degree-(m+n) cochains C⊗C→A⊗A. Each
-(p,q)-component uses (-1)^{np}. -/
-private theorem tensorCochain_add_right {m n : ℤ}
-    (f : HomComplex.Cochain C A m) (g₁ g₂ : HomComplex.Cochain C A n) :
-    HomComplex.Cochain.tensor f (g₁ + g₂) = HomComplex.Cochain.tensor f g₁ + HomComplex.Cochain.tensor f g₂ := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [HomComplex.Cochain.tensor_v, HomComplex.Cochain.add_v,
-    HomComplex.Cochain.tensor_v, HomComplex.Cochain.tensor_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  simp only [HomologicalComplex.ι_mapBifunctorDesc, Preadditive.comp_add,
-    HomComplex.Cochain.add_v, MonoidalPreadditive.tensor_add,
-    smul_add, Preadditive.add_comp]
 
 omit [MonObj A] [ComonObj C] [∀ (X : ModuleCat R),
   PreservesColimit (Functor.empty.{0} (ModuleCat R))
@@ -323,7 +248,7 @@ theorem conv_add_left {m n : ℤ} (f₁ f₂ : HomComplex.Cochain C A m)
     (g : HomComplex.Cochain C A n) :
     conv (f₁ + f₂) g = conv f₁ g + conv f₂ g := by
   unfold conv
-  rw [tensorCochain_add_left, HomComplex.Cochain.comp_add,
+  rw [HomComplex.Cochain.tensor_add_left, HomComplex.Cochain.comp_add,
     HomComplex.Cochain.add_comp]
 
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
@@ -335,7 +260,7 @@ theorem conv_add_right {m n : ℤ} (f : HomComplex.Cochain C A m)
     (g₁ g₂ : HomComplex.Cochain C A n) :
     conv f (g₁ + g₂) = conv f g₁ + conv f g₂ := by
   unfold conv
-  rw [tensorCochain_add_right, HomComplex.Cochain.comp_add,
+  rw [HomComplex.Cochain.tensor_add_right, HomComplex.Cochain.comp_add,
     HomComplex.Cochain.add_comp]
 
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
