@@ -28,6 +28,9 @@ Source: Erdős Problem 109 in the community Erdős problem database, teorth/erdo
 `data/problems.yaml` lines 1978–1995 at commit 3c68f89625581208d3f2b47d754403d5893ee74b,
 https://github.com/teorth/erdosproblems/blob/3c68f89625581208d3f2b47d754403d5893ee74b/data/problems.yaml#L1978-L1995.
 
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-109`), CC BY 4.0.
+
 Upper density is `MathlibExt`'s `Set.upperDensity`, `limsup_{N → ∞} |A ∩ [0, N)| / N`. Compared with
 the formal-conjectures statement `ErdosProblems/109.lean` (equivalent; no code imported).
 -/
