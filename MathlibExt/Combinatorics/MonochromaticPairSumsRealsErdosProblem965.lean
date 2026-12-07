@@ -36,6 +36,9 @@ comparison of their occupants reverses.
 
 For the use of rational cuts to separate Hamel supports, see N. Hindman, I. Leader and D. Strauss,
 *Pairwise sums in colourings of the reals*, https://arxiv.org/abs/1505.02500.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-965`), CC BY 4.0.
 -/
 
 namespace MathlibExt.Combinatorics.MonochromaticPairSumsRealsErdosProblem965Wanted
