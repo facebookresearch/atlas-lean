@@ -3856,6 +3856,7 @@
 "CSLibExt.MachineLearning.GeneralizationBounds.approximationError": "5bce3033bce304c8",
 "CSLibExt.MachineLearning.GeneralizationBounds.approximationError_eq_risk_iff": "fb4533714fec9dbe",
 "CSLibExt.MachineLearning.GeneralizationBounds.approximationError_le_of_subset": "3499e5766837e4b0",
+"CSLibExt.MachineLearning.GeneralizationBounds.approximation_estimation_decomposition": "dfdce90480841f50",
 "CSLibExt.MachineLearning.GeneralizationBounds.compressionValidationRisk": "8d3ee4f5ceef9d3e",
 "CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk": "02de457d9c5fc913",
 "CSLibExt.MachineLearning.GeneralizationBounds.empiricalRisk_eq_inv_mul_sum": "c230754ccf271cbf",
