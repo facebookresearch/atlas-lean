@@ -26,6 +26,10 @@ Fix a time $m$. The finite-chain Markov property and conditional Chapman–Kolmo
 
 Condition on the past at time $kL$ on the event $\{R_y>kL\}$. By the Markov property the conditional probability of missing $y$ on all of the next $L$ steps is at most $1-\varepsilon$. Multiply by the indicator of the event and take expectations. Starting with the bound $1$ at $k=0$ gives the asserted geometric bound. The inequality for $H_y$ follows from $H_y\leq R_y$. The bound tends to zero and also implies $\sum_{n\geq 0}(2n+1)\mathbb P_\nu(R_y>n)<\infty$ by grouping into blocks. For an integer-valued time this sum equals its second moment by summing consecutive differences of squares. The same conclusions hold for $H_y$.
 
+## Remarks
+
+The source's claims beyond the statement above. Levin and Peres, proof of Lemma 1.13: "The definition of irreducibility implies that there exist an integer $r > 0$ and a real $\varepsilon > 0$ with the following property: for any states $z, w \in \mathcal X$, there exists a $j \le r$ with $P^j(z, w) > \varepsilon$." and, in (1.18), "Repeated application of (1.17) yields $\mathbf P_x\{\tau_y^+ > kr\} \le (1 - \varepsilon)^k$."
+
 ## Sources
 
 - D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*, second edition, AMS (2017), [Lemma 1.13, equations (1.17)–(1.18)](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf), for the geometric block bound. Summing with the differences of squares gives the second-moment consequence.
