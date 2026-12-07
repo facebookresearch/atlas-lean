@@ -4,3 +4,4 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 
 - [Constant inverse images on the analytic pro-étale site](constant-inverse-image-iso.md)
 - [Berkovich spaces and non-Archimedean Banach algebras](berkovich-spaces/README.md)
+- [Skeletons, semistable models, and dual complexes](skeletons-and-semistable-models/README.md)
