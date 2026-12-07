@@ -11,7 +11,9 @@
 
 ## Depends on
 
-- [Galled networks and efficient softwired cluster containment](galled-networks-and-efficient-softwired-cluster-containment.md)
+- [Reticulations of a galled network are cut nodes](reticulations-of-a-galled-network-are-cut-nodes.md)
+- [Every cluster set has a softwired galled network](every-cluster-set-has-a-softwired-galled-network.md)
+- [Efficient cluster containment in galled networks](efficient-cluster-containment-in-galled-networks.md)
 
 ## Expansion
 
