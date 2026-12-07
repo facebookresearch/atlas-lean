@@ -21,8 +21,9 @@ namespace WantedExt.Biology.KilledBirthDeathSpectrumWanted
 open Filter MeasureTheory
 open scoped BigOperators Topology
 
-/-- The rate at population `n` and carrying capacity `K`. The process uses `K > 0`;
-real division is totalized at `K = 0`. -/
+/-- The rate `K * f (n / K)` at population `n` for carrying capacity `K` (the birth rate for
+`f = b`, the death rate for `f = d`). The process uses `K > 0`; real division is totalized at
+`K = 0`. -/
 noncomputable def populationRate (f : ℝ → ℝ) (K n : ℕ) : ℝ :=
   (K : ℝ) * f ((n : ℝ) / (K : ℝ))
 
@@ -70,18 +71,24 @@ def IsLimitEnumeration (a c : ℝ) (η : ℕ → ℝ) : Prop :=
       | Sum.inl n => a * (n : ℝ)
       | Sum.inr n => c * ((n : ℝ) + 1)
 
-/-- The potential with derivative `log (d / b)` on the positive half-line. -/
+/-- The potential `H(x) = ∫_{xstar}^{x} log (d s / b s) ds`, normalised by `H(xstar) = 0`. -/
 noncomputable def potential (b d : ℝ → ℝ) (xstar x : ℝ) : ℝ :=
   ∫ s in xstar..x, Real.log (d s / b s)
 
 /-- **Large-population limit of the spectrum of a killed birth–death process.**
+Under the standing assumptions of Section 2 of the source: `b(0) = d(0) = 0`; the per-capita
+rates `b(x)/x` and `d(x)/x` are positive and increasing for `x > 0` and, extended at `0` by
+their limits `bzero = b'(0)` and `dzero = d'(0)`, twice differentiable on `[0, ∞)`;
+`b/d → 0` at infinity; `b'(0) > d'(0) > 0`; `xstar > 0` is the unique positive equilibrium
+`b(xstar) = d(xstar)`, and it is transverse; `1/d` is integrable on `[xstar/2, ∞)`;
+`d'/d - 1/x` is bounded above for `x > 0`; `log (d/b)` is strictly increasing for `x > 0`;
+the potential `H` is three times differentiable on `[0, ∞)` with
+`sup_{x ≥ 0} (1 + x²) |H'''(x)| < ∞`; and `log b(x) / x → 0`, `log d(x) / x → 0` at infinity.
 For positive integer carrying capacity `K`, let `ρ K` enumerate the negatives of the
-closed killed generator's eigenvalues. Every fixed eigenvalue index converges to the ordered
-union of `(d'(xstar) - b'(xstar)) * ℕ` and `(b'(0) - d'(0)) * ℕ_{>0}`, counting common
+closed killed generator's eigenvalues. Then every fixed eigenvalue index converges to the
+ordered union of `(d'(xstar) - b'(xstar)) * ℕ` and `(b'(0) - d'(0)) * ℕ_{>0}`, counting common
 values twice. The closure is taken from finitely supported sequences in weighted ℓ².
-All quotient, smoothness and monotonicity hypotheses are restricted to the positive half-line;
-`bzero` and `dzero` are right derivatives at zero. Differentiability of the per-capita rates
-and the potential is expressed using their successive derivatives on that half-line.
+Monotonicity is stated on the positive half-line, where it extends to `0` by continuity.
 The capacity-zero values are totalized and do not affect the limit along `ℕ` at infinity.
 
 Source: J.-R. Chazottes, P. Collet and S. Méléard, "Large population limit of the spectrum
@@ -93,9 +100,11 @@ public theorem_wanted eigenvalues_tendsto (b d : ℝ → ℝ) (xstar bzero dzero
     (hb_positive : ∀ x > 0, 0 < b x / x)
     (hd_positive : ∀ x > 0, 0 < d x / x)
     (hb_differentiable : ∀ m : ℕ, m < 2 →
-      DifferentiableOn ℝ (iteratedDerivWithin m (fun x => b x / x) (Set.Ioi 0)) (Set.Ioi 0))
+      DifferentiableOn ℝ (iteratedDerivWithin m (fun x => if x = 0 then bzero else b x / x)
+        (Set.Ici 0)) (Set.Ici 0))
     (hd_differentiable : ∀ m : ℕ, m < 2 →
-      DifferentiableOn ℝ (iteratedDerivWithin m (fun x => d x / x) (Set.Ioi 0)) (Set.Ioi 0))
+      DifferentiableOn ℝ (iteratedDerivWithin m (fun x => if x = 0 then dzero else d x / x)
+        (Set.Ici 0)) (Set.Ici 0))
     (hb_monotone : MonotoneOn (fun x => b x / x) (Set.Ioi 0))
     (hd_monotone : MonotoneOn (fun x => d x / x) (Set.Ioi 0))
     (h_ratio : Tendsto (fun x => b x / d x) atTop (𝓝 0))
@@ -110,9 +119,9 @@ public theorem_wanted eigenvalues_tendsto (b d : ℝ → ℝ) (xstar bzero dzero
     (h_log_monotone : StrictMonoOn (fun x => Real.log (d x / b x)) (Set.Ioi 0))
     (h_potential_differentiable : ∀ m : ℕ, m < 3 →
       DifferentiableOn ℝ
-        (iteratedDerivWithin m (potential b d xstar) (Set.Ioi 0)) (Set.Ioi 0))
-    (h_potential_bound : ∃ C : ℝ, ∀ x > 0,
-      (1 + x ^ 2) * |iteratedDerivWithin 3 (potential b d xstar) (Set.Ioi 0) x| ≤ C)
+        (iteratedDerivWithin m (potential b d xstar) (Set.Ici 0)) (Set.Ici 0))
+    (h_potential_bound : ∃ C : ℝ, ∀ x ≥ 0,
+      (1 + x ^ 2) * |iteratedDerivWithin 3 (potential b d xstar) (Set.Ici 0) x| ≤ C)
     (h_log_birth : Tendsto (fun x => Real.log (b x) / x) atTop (𝓝 0))
     (h_log_death : Tendsto (fun x => Real.log (d x) / x) atTop (𝓝 0))
     (h_spectrum : ∀ K : ℕ, 0 < K → IsKilledEigenvalueEnumeration b d K (ρ K))
