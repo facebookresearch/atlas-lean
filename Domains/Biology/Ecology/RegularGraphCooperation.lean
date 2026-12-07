@@ -10,6 +10,7 @@ module
 public import Domains.Biology.Ecology.BdDbMoran
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Cslib.Algorithms.Lean.TimeM
+import MathlibExt.Analysis.Calculus.DerivSignNearPoint
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import MathlibExt.Probability.MarkovChain.AbsorptionDerivative
 import Mathlib.Tactic.FieldSimp
@@ -49,15 +50,16 @@ selection favours cooperation from `S` when `ρ_S(w) > |S| / N` for all sufficie
   (59)**. On a connected `k`-regular graph with `k ≥ 1` and `b > c > 0`: birth-death updating
   never favours cooperation; the derivatives of `ρ_S` at `w = 0` under both rules, in terms of the
   averaged local frequencies; under death-birth updating, cooperation is favoured from a mixed
-  `S` when `b/c > criticalRatio G k S`, and, for `k ≥ 2`, `ρ_S(w) < |S| / N` for small `w > 0`
-  when `b/c < criticalRatio G k S`; conjugate configurations have the same critical ratio; and
-  single cooperators and uniformly random configurations with `n` cooperators have the critical
-  ratio `(N - 2) / (N/k - 2)` (or `∞` when `N ≤ 2k`).
+  `S` when `b/c > criticalRatio G k S` and not favoured when `b/c < criticalRatio G k S`, and,
+  for `k ≥ 2`, `ρ_S(w) < |S| / N` for small `w > 0` in the second case; conjugate configurations
+  have the same critical ratio; and single cooperators and uniformly random configurations with
+  `n` cooperators have the critical ratio `(N - 2) / (N/k - 2)` (or `∞` when `N ≤ 2k`).
 * `criticalRatio_uniform_limit`: **the critical ratio tends to `k`**. Over all `k`-regular graphs
   with `N > 4k` vertices and all mixed configurations, `|(b/c)* - k| ≤ 2k (2k - 1) / (N - 4k)`.
 * `weak_selection_cooperation_small_graphs`: the triangular prism, on which no single cooperator
-  is favoured but a triangle of cooperators is when `b/c > 12`, and the `3 × 3` rook's graph, on
-  which single cooperators are favoured when `b/c > 28` but some three cooperators never are.
+  is favoured but a triangle of cooperators is when `b/c > 12`, and the `3 × 3` rook's graph of
+  the source's Fig. 2(b), on which single cooperators are favoured when `b/c > 28` but three
+  cooperators in distinct rows and columns never are.
 * `criticalRatioAlg_spec`: the computation returns `criticalRatio G k S` and reads `N (k + k²)`
   entries of the adjacency lists.
 
@@ -496,9 +498,10 @@ matrix `A`, when the cooperators are the vertices of `S`, the payoff of the play
 `∑_y A_{uy} (b [y ∈ S] - c [u ∈ S])`: `b` for each cooperating neighbour, minus, if `u` cooperates,
 `c` for each neighbour.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, Eqs. (13) and
-(19)–(20) (the donation game and the payoffs). -/
+Source: introduced here, for the payoffs of Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation
+probabilities for any configuration of two strategies on regular graphs", Scientific Reports 6
+(2016), 39181, Methods, Eqs. (13) and (19)–(20) (the donation game and the payoffs), which are
+stated there for a connected `k`-regular graph. -/
 noncomputable def payoff (b c : ℝ) (S : Finset V) (u : V) : ℝ :=
   ∑ y, G.adjMatrix ℝ u y * (b * (if y ∈ S then 1 else 0) - c * (if u ∈ S then 1 else 0))
 
@@ -514,61 +517,75 @@ noncomputable def bdGameWeight (b c w : ℝ) (S : Finset V) (u v : V) : ℝ :=
   (1 + w * payoff G b c S u) / (∑ x, (1 + w * payoff G b c S x)) *
     (G.adjMatrix ℝ u v / ∑ y, G.adjMatrix ℝ u y)
 
-/-- **Death-birth updating of the donation game on a graph.** The transition matrix, on the sets
-`S` of cooperators, of the death-birth process with selection intensity `w`: a uniformly random
-player `v` dies, and a neighbour `u` of `v`, chosen with probability `F(u) / ∑_{x ~ v} F(x)`,
-where `F = 1 + w π` is the fitness and `π` the payoff (`payoff`), places an offspring with its
-strategy at `v`. The entry at `(S, T)` is the total probability of the pairs `(u, v)` that lead
-from `S` to `T` (`BdDbMoran.replacementMatrix`). The formula is defined for every `w`, with Lean's
-convention `x / 0 = 0`.
+/-- **Death-birth updating of the donation game on a graph.** The matrix, on the sets `S` of
+cooperators of a finite graph `G` on `N` vertices with adjacency matrix `A`, of the death-birth
+process with selection intensity `w`: the pair `(u, v)` has the weight
+`(1/N) · A_{vu} F(u) / ∑_x A_{vx} F(x)`, where `F = 1 + w π` is the fitness and `π` the payoff
+(`payoff`), and the offspring of `u` takes the place of `v`, so that the next state is `S ∪ {v}`
+if `u ∈ S` and `S \ {v}` otherwise (`BdDbMoran.replacementMatrix`). The entry at `(S, T)` is the
+sum of the weights of the pairs whose next state is `T`. The formula is defined for every `w`,
+with `x / 0` read as `0`; when every fitness is positive and every vertex has a neighbour, the
+weights are the probabilities of the step in which a uniformly random player `v` dies and a
+neighbour `u`, chosen with probability proportional to its fitness, places an offspring with its
+strategy at `v`.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, "DB updating",
-Eq. (21) (the jump probabilities of its rate-`N` chain). -/
+Source: introduced here, for the death-birth process of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
+Reports 6 (2016), 39181, Methods, "DB updating", Eq. (21) (the jump probabilities of its rate-`N`
+chain), which is stated there for a connected `k`-regular graph. -/
 noncomputable def dbGameMatrix (b c w : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (dbGameWeight G b c w)
 
-/-- **Birth-death updating of the donation game on a graph.** The transition matrix, on the sets
-`S` of cooperators, of the birth-death process with selection intensity `w`: a player `u`, chosen
-with probability `F(u) / ∑_x F(x)`, where `F = 1 + w π` is the fitness and `π` the payoff
-(`payoff`), places an offspring with its strategy at a uniformly random neighbour `v` of `u`. The
-entry at `(S, T)` is the total probability of the pairs `(u, v)` that lead from `S` to `T`
-(`BdDbMoran.replacementMatrix`). The formula is defined for every `w`, with Lean's convention
-`x / 0 = 0`.
+/-- **Birth-death updating of the donation game on a graph.** The matrix, on the sets `S` of
+cooperators of a finite graph `G` with adjacency matrix `A`, of the birth-death process with
+selection intensity `w`: the pair `(u, v)` has the weight
+`F(u) / ∑_x F(x) · A_{uv} / ∑_y A_{uy}`, where `F = 1 + w π` is the fitness and `π` the payoff
+(`payoff`), and the offspring of `u` takes the place of `v`, so that the next state is `S ∪ {v}`
+if `u ∈ S` and `S \ {v}` otherwise (`BdDbMoran.replacementMatrix`). The entry at `(S, T)` is the
+sum of the weights of the pairs whose next state is `T`. The formula is defined for every `w`,
+with `x / 0` read as `0`; when every fitness is positive and every vertex has a neighbour, the
+weights are the probabilities of the step in which a player `u`, chosen with probability
+proportional to its fitness, places an offspring with its strategy at a uniformly random neighbour
+`v` of `u`.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, "BD updating",
-Eq. (55) (the jump probabilities of its chain). -/
+Source: introduced here, for the birth-death process of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
+Reports 6 (2016), 39181, Methods, "BD updating", Eq. (55) (the jump probabilities of its chain),
+which is stated there for a connected `k`-regular graph. -/
 noncomputable def bdGameMatrix (b c w : ℝ) : Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (bdGameWeight G b c w)
 
 /-- **Local frequency of cooperators.** `f₁(x, S)`, the fraction of the neighbours of `x` that
 cooperate when the cooperators are the vertices of `S`: `∑_y A_{xy} [y ∈ S]` divided by the degree
-of `x`.
+of `x`, with `x / 0` read as `0` at a vertex without neighbours.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, Eq. (14), for a
-`k`-regular graph. -/
+Source: introduced here, for the local frequency `f₁` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
+Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected `k`-regular
+graph. -/
 noncomputable def coopFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, G.adjMatrix ℝ x y * (if y ∈ S then 1 else 0)) / G.degree x
 
 /-- **Local frequency of defectors.** `f₀(x, S)`, the fraction of the neighbours of `x` that
 defect when the cooperators are the vertices of `S`: `∑_y A_{xy} [y ∉ S]` divided by the degree of
-`x`.
+`x`, with `x / 0` read as `0` at a vertex without neighbours.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, Eq. (14), for a
-`k`-regular graph. -/
+Source: introduced here, for the local frequency `f₀` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
+Reports 6 (2016), 39181, Methods, Eq. (14), which is stated there for a connected `k`-regular
+graph. -/
 noncomputable def defectFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, G.adjMatrix ℝ x y * (if y ∈ S then 0 else 1)) / G.degree x
 
 /-- **Local frequency of cooperator-defector paths.** `f₁₀(x, S)`, the number of paths
 `x ~ y ~ z` with `y` a cooperator and `z` a defector when the cooperators are the vertices of `S`,
-`∑_{y,z} A_{xy} A_{yz} [y ∈ S] [z ∉ S]`, divided by the square of the degree of `x`.
+`∑_{y,z} A_{xy} A_{yz} [y ∈ S] [z ∉ S]`, divided by the square of the degree of `x`, with `x / 0`
+read as `0` at a vertex without neighbours.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Methods, Eq. (15), for a
-`k`-regular graph. -/
+Source: introduced here, for the local frequency `f₁₀` of Y.-T. Chen, A. McAvoy and M. A. Nowak,
+"Fixation probabilities for any configuration of two strategies on regular graphs", Scientific
+Reports 6 (2016), 39181, Methods, Eq. (15), which is stated there for a connected `k`-regular
+graph. -/
 noncomputable def coopDefectFreq (S : Finset V) (x : V) : ℝ :=
   (∑ y, ∑ z, G.adjMatrix ℝ x y * G.adjMatrix ℝ y z * (if y ∈ S then 1 else 0) *
     (if z ∈ S then 0 else 1)) / (G.degree x : ℝ) ^ 2
@@ -577,12 +594,14 @@ open scoped ENNReal in
 /-- **Critical benefit-to-cost ratio of a configuration.** For a graph `G` on `N` vertices, a
 number `k` and a set `S` of cooperators, put `f̄₁`, `f̄₀`, `f̄₁₀` and `\overline{f₁ f₀}` for the
 averages over the vertices of `coopFreq`, `defectFreq`, `coopDefectFreq` and of the product of the
-first two. With `D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`, the critical ratio is
-`k (N f̄₁ f̄₀ - f̄₁₀) / D` when `D > 0`, and `∞` otherwise.
+first two, with `x / 0` read as `0` (so all four are `0` when `N = 0`). With
+`D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`, the critical ratio is `k (N f̄₁ f̄₀ - f̄₁₀) / D` when
+`D > 0`, and `∞` otherwise.
 
-Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
-two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Critical
-benefit-to-cost ratios", Eqs. (3)–(7), for a `k`-regular graph. -/
+Source: introduced here, for the critical benefit-to-cost ratio of Y.-T. Chen, A. McAvoy and
+M. A. Nowak, "Fixation probabilities for any configuration of two strategies on regular graphs",
+Scientific Reports 6 (2016), 39181, Results, "Critical benefit-to-cost ratios", Eqs. (3)–(7),
+which is stated there for a connected `k`-regular graph. -/
 noncomputable def criticalRatio (k : ℕ) (S : Finset V) : ℝ≥0∞ :=
   let N : ℝ := Fintype.card V
   let f₁ := (∑ x, coopFreq G S x) / N
@@ -918,6 +937,49 @@ private theorem bd_fixation (hconn : G.Connected) (hreg : G.IsRegularOfDegree k)
       exact phiBD_poisson (adj_symm G) (adj_row G hreg) (adj_diag G) hk' hN b c (ind S))
     hN S
 
+-- On a `1`-regular graph each vertex has one neighbour, which takes its place whatever the
+-- fitnesses, as long as they are positive.
+private theorem dbGameWeight_of_degree_one (hreg : G.IsRegularOfDegree 1) {b c w : ℝ}
+    {S : Finset V} (hF : ∀ x, 0 < 1 + w * payoff G b c S x) (u v : V) :
+    dbGameWeight G b c w S u v = 1 / Fintype.card V * G.adjMatrix ℝ v u := by
+  obtain ⟨u₀, hu₀⟩ := card_eq_one.mp (by
+    rw [G.card_neighborFinset_eq_degree, hreg v] : (G.neighborFinset v).card = 1)
+  have hadj : ∀ x, G.Adj v x ↔ x = u₀ := fun x => by
+    rw [← G.mem_neighborFinset, hu₀, mem_singleton]
+  have hsum : ∑ x, G.adjMatrix ℝ v x * (1 + w * payoff G b c S x) =
+      1 + w * payoff G b c S u₀ := by
+    simp [SimpleGraph.adjMatrix_apply, hadj]
+  unfold dbGameWeight
+  rw [hsum]
+  by_cases hu : u = u₀
+  · subst hu
+    simp [SimpleGraph.adjMatrix_apply, hadj, (hF u).ne']
+  · simp [SimpleGraph.adjMatrix_apply, hadj, hu]
+
+-- On a connected `1`-regular graph death-birth updating is neutral near `w = 0`.
+private theorem db_neutral_of_degree_one (hconn : G.Connected) (hreg : G.IsRegularOfDegree 1)
+    (b c : ℝ) :
+    ∀ᶠ w in 𝓝 (0 : ℝ), ∀ S : Finset V,
+      fixationProbFrom (dbGameMatrix G b c w) S = (S.card : ℝ) / Fintype.card V := by
+  have : Nonempty V := hconn.nonempty
+  filter_upwards [eventually_fitness_pos (G := G) b c] with w hF
+  intro S
+  have h : dbGameMatrix G b c w = dbGameMatrix G b c 0 := by
+    unfold dbGameMatrix
+    congr 1
+    funext T u v
+    rw [dbGameWeight_of_degree_one hreg (hF T), dbGameWeight_of_degree_one hreg (fun x => by simp)]
+  rw [h]
+  exact (db_fixation hconn hreg le_rfl b c S).1
+
+omit [Fintype V] [DecidableEq V] in
+-- A quantity that is eventually at most its value at `0` is not eventually above it.
+private theorem not_eventually_lt_of_eventually_le {f : ℝ → ℝ} {a : ℝ}
+    (h : ∀ᶠ w in 𝓝[>] (0 : ℝ), f w ≤ a) : ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ), a < f w := by
+  intro hfav
+  obtain ⟨w, h1, h2⟩ := (hfav.and h).exists
+  linarith
+
 /-! ### The local frequencies as pair functions -/
 
 private theorem sum_coopFreq (hreg : G.IsRegularOfDegree k) (hk : 1 ≤ k) (S : Finset V) :
@@ -1106,28 +1168,6 @@ private theorem pairSum_adj_le_right (hreg : G.IsRegularOfDegree k) (S : Finset 
   rw [hc, pairSum_one_sub (adj_symm G), Finset.card_compl] at h
   rwa [Nat.cast_sub (Finset.card_le_univ S)] at h
 
-omit [Fintype V] [DecidableEq V] in
--- A positive derivative at `0` raises the value for small positive arguments,
-private theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
-    (h : 0 < f') : ∀ᶠ w in 𝓝[>] (0 : ℝ), f 0 < f w := by
-  have h1 := hf.tendsto_slope_zero_right.eventually_const_lt h
-  filter_upwards [h1, self_mem_nhdsWithin] with w hw hw0
-  simp only [zero_add, smul_eq_mul] at hw
-  have hw0' : (0 : ℝ) < w := hw0
-  have := (mul_pos_iff_of_pos_left (inv_pos.mpr hw0')).mp hw
-  linarith
-
-omit [Fintype V] [DecidableEq V] in
--- and a negative one lowers it.
-private theorem eventually_gt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
-    (h : f' < 0) : ∀ᶠ w in 𝓝[>] (0 : ℝ), f w < f 0 := by
-  have h1 := hf.neg.tendsto_slope_zero_right.eventually_const_lt (neg_pos.mpr h)
-  filter_upwards [h1, self_mem_nhdsWithin] with w hw hw0
-  simp only [zero_add, smul_eq_mul, Pi.neg_apply] at hw
-  have hw0' : (0 : ℝ) < w := hw0
-  have := (mul_pos_iff_of_pos_left (inv_pos.mpr hw0')).mp hw
-  linarith
-
 -- For `k ≥ 2` and a mixed configuration, `k Q_J > Q_A`.
 private theorem kQJ_sub_QA_pos (hreg : G.IsRegularOfDegree k) (hk : 2 ≤ k) {S : Finset V}
     (hS : S.Nonempty) (hSU : S ≠ univ) :
@@ -1221,7 +1261,7 @@ private theorem bd_not_favoured (hconn : G.Connected) (hreg : G.IsRegularOfDegre
       have := mul_pos (mul_pos hc hk') hQJ
       nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ b) hQA]
     linarith
-  have hlt := eventually_gt_of_hasDerivAt_neg hd hneg
+  have hlt := (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_neg hd hneg).1
   obtain ⟨w, hw1, hw2⟩ := (hfav.and hlt).exists
   rw [h0] at hw2
   exact lt_asymm hw1 hw2
@@ -1262,7 +1302,7 @@ private theorem db_clauses (hconn : G.Connected) (hreg : G.IsRegularOfDegree k) 
     split_ifs at hlt with hD
     · rw [ENNReal.ofReal_lt_ofReal_iff hbc, div_lt_div_iff₀ hD hc] at hlt
       have hpos : 0 < (b * D - c * k * E) / 2 := by nlinarith
-      have := eventually_lt_of_hasDerivAt_pos hd hpos
+      have := (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos hd hpos).1
       simpa [h0] using this
     · exact absurd hlt not_top_lt
   · have hneg : (b * D - c * k * E) / 2 < 0 := by
@@ -1275,8 +1315,24 @@ private theorem db_clauses (hconn : G.Connected) (hreg : G.IsRegularOfDegree k) 
       · have hE : 0 < E := div_pos (kQJ_sub_QA_pos hreg hk2 hS hSU) (by positivity)
         have hD' := not_lt.mp hD
         nlinarith [mul_pos (mul_pos hc hk') hE]
-    have := eventually_gt_of_hasDerivAt_neg hd hneg
+    have := (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_neg hd hneg).1
     simpa [h0] using this
+
+open scoped ENNReal in
+-- Below the critical ratio, death-birth updating does not favour cooperation, for every `k ≥ 1`.
+private theorem db_not_favoured (hconn : G.Connected) (hreg : G.IsRegularOfDegree k) (hk : 1 ≤ k)
+    {b c : ℝ} (hc : 0 < c) (hcb : c < b) {S : Finset V} (hS : S.Nonempty) (hSU : S ≠ univ)
+    (hlt : ENNReal.ofReal (b / c) < criticalRatio G k S) :
+    ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ),
+      (S.card : ℝ) / Fintype.card V < fixationProbFrom (dbGameMatrix G b c w) S := by
+  refine not_eventually_lt_of_eventually_le ?_
+  rcases Nat.lt_or_ge k 2 with h1 | h2
+  · obtain rfl : k = 1 := by omega
+    filter_upwards [(db_neutral_of_degree_one hconn hreg b c).filter_mono nhdsWithin_le_nhds]
+      with w hw
+    exact (hw S).le
+  · filter_upwards [(db_clauses hconn hreg hk hc hcb hS hSU).2.2 h2 hlt] with w hw
+    exact hw.le
 
 open scoped ENNReal in
 -- Swapping cooperators and defectors leaves the critical ratio unchanged.
@@ -1519,7 +1575,7 @@ private theorem db_uniform (hconn : G.Connected) (hreg : G.IsRegularOfDegree k) 
           field_simp at hlt
           linarith
         linarith
-      have := eventually_lt_of_hasDerivAt_pos hd hpos
+      have := (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_pos hd hpos).1
       simpa [h0] using this
     · exact absurd hlt not_top_lt
   · have hneg : (∑ S ∈ powersetCard n univ, phiDB (G.adjMatrix ℝ) k b c (ind S)) /
@@ -1542,8 +1598,31 @@ private theorem db_uniform (hconn : G.Connected) (hreg : G.IsRegularOfDegree k) 
         linarith
       · have h2k' : (Fintype.card V : ℝ) ≤ 2 * k := by exact_mod_cast not_lt.mp h2k
         nlinarith [mul_pos (mul_pos hc hk') (by linarith : (0 : ℝ) < Fintype.card V - 2)]
-    have := eventually_gt_of_hasDerivAt_neg hd hneg
+    have := (MathlibExt.Analysis.Calculus.eventually_lt_of_hasDerivAt_neg hd hneg).1
     simpa [h0] using this
+
+open scoped ENNReal in
+-- Below the critical ratio of a random configuration, death-birth updating does not favour
+-- cooperation, for every `k ≥ 1`.
+private theorem db_uniform_not_favoured (hconn : G.Connected) (hreg : G.IsRegularOfDegree k)
+    (hk : 1 ≤ k) {b c : ℝ} (hc : 0 < c) (hcb : c < b) {n : ℕ} (hn0 : 0 < n)
+    (hnN : n < Fintype.card V)
+    (hlt : ENNReal.ofReal (b / c) < (if 2 * k < Fintype.card V then
+        ENNReal.ofReal ((Fintype.card V - 2) / (Fintype.card V / k - 2)) else ⊤)) :
+    ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ), (n : ℝ) / Fintype.card V <
+      (∑ S ∈ powersetCard n univ, fixationProbFrom (dbGameMatrix G b c w) S) /
+        (Fintype.card V).choose n := by
+  refine not_eventually_lt_of_eventually_le ?_
+  rcases Nat.lt_or_ge k 2 with h1 | h2
+  · obtain rfl : k = 1 := by omega
+    have hchoose : (0 : ℝ) < (Fintype.card V).choose n := by
+      exact_mod_cast Nat.choose_pos hnN.le
+    filter_upwards [(db_neutral_of_degree_one hconn hreg b c).filter_mono nhdsWithin_le_nhds]
+      with w hw
+    rw [sum_congr rfl fun S hS => by rw [hw S, (mem_powersetCard.mp hS).2], sum_const,
+      card_powersetCard, card_univ, nsmul_eq_mul, mul_div_cancel_left₀ _ hchoose.ne']
+  · filter_upwards [(db_uniform hconn hreg hk hc hcb hn0 hnN).2 h2 hlt] with w hw
+    exact hw.le
 
 omit [DecidableEq V] in
 -- Bounds on a pair function of an indicator with a nonnegative symmetric matrix of row sums `r`.
@@ -1669,25 +1748,28 @@ cooperators take over from `S` (`BdDbMoran.fixationProbFrom`). Then:
    `-(k/2) (b f̄₁₀ + c N f̄₁ f̄₀)` at `w = 0`;
 2. under death-birth updating (`dbGameMatrix`), `w ↦ ρ_S(w)` has the derivative
    `(b (N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}) - c k (N f̄₁ f̄₀ - f̄₁₀)) / 2` at `w = 0`; and for
-   every `S` with `0 < |S| < N` the critical ratio `(b/c)*(S) = criticalRatio G k S` is positive, if
-   `b/c > (b/c)*(S)` then `ρ_S(w) > |S| / N` for all sufficiently small `w > 0`, and, when
-   `k ≥ 2`, if `b/c < (b/c)*(S)` then `ρ_S(w) < |S| / N` for all sufficiently small `w > 0`;
+   every `S` with `0 < |S| < N` the critical ratio `(b/c)*(S) = criticalRatio G k S` is positive;
+   if `b/c > (b/c)*(S)` then `ρ_S(w) > |S| / N` for all sufficiently small `w > 0`; if
+   `b/c < (b/c)*(S)` then it is not the case that `ρ_S(w) > |S| / N` for all sufficiently small
+   `w > 0`; and, when moreover `k ≥ 2`, if `b/c < (b/c)*(S)` then `ρ_S(w) < |S| / N` for all
+   sufficiently small `w > 0`;
 3. `S` and its complement have the same critical ratio;
 4. a single cooperator has the critical ratio `(N - 2) / (N/k - 2)` if `N > 2k`, and `∞`
    otherwise; and for `0 < n < N`, with `R_N` this value, the average `ρ̄_n(w)` of `ρ_S(w)` over
    the sets `S` of `n` cooperators satisfies `ρ̄_n(w) > n / N` for all sufficiently small `w > 0`
-   if `b/c > R_N`, and, when `k ≥ 2`, `ρ̄_n(w) < n / N` for all sufficiently small `w > 0` if
-   `b/c < R_N`.
+   if `b/c > R_N`; if `b/c < R_N` it is not the case that `ρ̄_n(w) > n / N` for all sufficiently
+   small `w > 0`; and, when moreover `k ≥ 2`, `ρ̄_n(w) < n / N` for all sufficiently small `w > 0`
+   if `b/c < R_N`.
 
 Source's version: Chen, McAvoy and Nowak assume `k ≥ 2` throughout. Under death-birth updating
 they state that, for small `w > 0`, `ρ_{ξ,C}(w) > ρ_{ξ,C}(0)` if and only if `b/c` exceeds the
 critical ratio of their Eq. (7) when its denominator is positive, the ratio being `∞` otherwise
-(Eq. (44)); the case `b/c = (b/c)*(S)` is excluded here. Under birth-death updating they state
-that `ρ_{ξ,C}(w) < ρ_{ξ,C}(0)` for all sufficiently small `w > 0` from every mixed configuration.
-They obtain the first-order terms (Theorems 3 and 6, Eqs. (42) and (59)) from an expansion in `w`
-and coalescing random walks; the proof here uses the first-step equations of the absorption
-probabilities instead. Conjugate configurations and the single-cooperator ratio, their Eq. (2),
-are in their Results, and the ratio for uniformly random configurations is their Proposition 10.
+(Eq. (44)); the case `b/c = (b/c)*(S)` is excluded here, and the positivity of `(b/c)*(S)` and
+the case `k = 1` are derived here. Under birth-death updating they state that
+`ρ_{ξ,C}(w) < ρ_{ξ,C}(0)` for all sufficiently small `w > 0` from every mixed configuration. Their
+first-order terms are Theorems 3 and 6 (Eqs. (42) and (59)). Conjugate configurations and the
+single-cooperator ratio, their Eq. (2), are in their Results, and the ratio for uniformly random
+configurations is their Proposition 10.
 
 Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
 two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Critical
@@ -1712,12 +1794,17 @@ theorem weak_selection_cooperation_regular_graph (hconn : G.Connected) (k : ℕ)
       0 < criticalRatio G k S ∧
       (criticalRatio G k S < ENNReal.ofReal (b / c) → ∀ᶠ w in 𝓝[>] (0 : ℝ),
         (S.card : ℝ) / N < fixationProbFrom (dbGameMatrix G b c w) S) ∧
+      (ENNReal.ofReal (b / c) < criticalRatio G k S → ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        (S.card : ℝ) / N < fixationProbFrom (dbGameMatrix G b c w) S) ∧
       (2 ≤ k → ENNReal.ofReal (b / c) < criticalRatio G k S → ∀ᶠ w in 𝓝[>] (0 : ℝ),
         fixationProbFrom (dbGameMatrix G b c w) S < (S.card : ℝ) / N)) ∧
     (∀ S : Finset V, criticalRatio G k Sᶜ = criticalRatio G k S) ∧
     (∀ x : V, criticalRatio G k {x} = R) ∧
     (∀ n : ℕ, 0 < n → n < Fintype.card V →
       (R < ENNReal.ofReal (b / c) → ∀ᶠ w in 𝓝[>] (0 : ℝ), (n : ℝ) / N <
+        (∑ S ∈ powersetCard n univ, fixationProbFrom (dbGameMatrix G b c w) S) /
+          (Fintype.card V).choose n) ∧
+      (ENNReal.ofReal (b / c) < R → ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ), (n : ℝ) / N <
         (∑ S ∈ powersetCard n univ, fixationProbFrom (dbGameMatrix G b c w) S) /
           (Fintype.card V).choose n) ∧
       (2 ≤ k → ENNReal.ofReal (b / c) < R → ∀ᶠ w in 𝓝[>] (0 : ℝ),
@@ -1728,9 +1815,13 @@ theorem weak_selection_cooperation_regular_graph (hconn : G.Connected) (k : ℕ)
   have hk' := natCast_ne_zero_of_one_le hk
   have hN : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   refine ⟨⟨fun S => bd_not_favoured hconn hreg hk hc hcb S, fun S => ?_⟩, fun S => ?_,
-    fun S hS hSU => db_clauses hconn hreg hk hc hcb hS hSU,
+    fun S hS hSU => ⟨(db_clauses hconn hreg hk hc hcb hS hSU).1,
+      (db_clauses hconn hreg hk hc hcb hS hSU).2.1, db_not_favoured hconn hreg hk hc hcb hS hSU,
+      (db_clauses hconn hreg hk hc hcb hS hSU).2.2⟩,
     fun S => criticalRatio_compl hreg hk S, fun x => criticalRatio_singleton hreg hk x,
-    fun n hn0 hnN => db_uniform hconn hreg hk hc hcb hn0 hnN⟩
+    fun n hn0 hnN => ⟨(db_uniform hconn hreg hk hc hcb hn0 hnN).1,
+      db_uniform_not_favoured hconn hreg hk hc hcb hn0 hnN,
+      (db_uniform hconn hreg hk hc hcb hn0 hnN).2⟩⟩
   · obtain ⟨e1, e2, -⟩ := freq_eq (G := G) hreg hk S
     refine (bd_fixation hconn hreg hk b c S).2.congr_deriv ?_
     simp only [f₁, f₀, f₁₀, N]
@@ -1781,14 +1872,15 @@ theorem criticalRatio_uniform_limit (k : ℕ) (hk : 1 ≤ k) :
 
 /-! ### Two small graphs -/
 
--- Distinct vertices of `Fin n` in the same row or column of a grid with three columns: the
--- triangular prism for `n = 6` and the `3 × 3` rook's graph for `n = 9`.
-private def gridGraph (n : ℕ) : SimpleGraph (Fin n) where
+-- Distinct vertices of `Fin n` in the same row or column of a grid with three columns, the
+-- vertices listed row by row: the triangular prism for `n = 6` and the `3 × 3` rook's graph for
+-- `n = 9`.
+def gridGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj i j := i ≠ j ∧ (i.val / 3 = j.val / 3 ∨ i.val % 3 = j.val % 3)
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.imp Eq.symm Eq.symm⟩⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
-private instance instDecidableRelGridGraph (n : ℕ) : DecidableRel (gridGraph n).Adj :=
+instance instDecidableRelGridGraph (n : ℕ) : DecidableRel (gridGraph n).Adj :=
   fun i j => by unfold gridGraph; infer_instance
 
 private theorem gridGraph_six_connected : (gridGraph 6).Connected := by
@@ -1866,60 +1958,59 @@ private theorem criticalRatio_rook_transversal :
   simp only [ratioQ, Fintype.card_fin]
   norm_num
 
-/-- **Single cooperators and larger configurations can disagree.** Under death-birth updating,
-with `b > c > 0`:
-1. on the triangular prism (a connected `3`-regular graph on `6` vertices), no single cooperator is
+/-- **Single cooperators and larger configurations can disagree.** Let `gridGraph n` be the graph
+on the vertices `0, …, n - 1`, listed row by row in rows of three, in which two distinct vertices
+are adjacent when they lie in the same row or the same column. Under death-birth updating, with
+`b > c > 0`, and with `ρ_S(w)` the probability that cooperators take over from `S`
+(`BdDbMoran.fixationProbFrom` of `dbGameMatrix`):
+1. the triangular prism `gridGraph 6` is connected and `3`-regular; on it no single cooperator is
    favoured: for no vertex `x` is `ρ_{x}(w) > 1/6` for all sufficiently small `w > 0`; but the
-   three cooperators of a triangle are favoured whenever `b/c > 12`;
-2. on the `3 × 3` rook's graph (a connected `4`-regular graph on `9` vertices), every single
-   cooperator is favoured whenever `b/c > 28`; but for some set `S` of three cooperators there is
-   no ratio `b/c` for which `ρ_S(w) > 3/9` for all sufficiently small `w > 0`.
+   three cooperators of the triangle `{0, 1, 2}` are favoured whenever `b/c > 12`:
+   `ρ_{0,1,2}(w) > 3/6` for all sufficiently small `w > 0`;
+2. the `3 × 3` rook's graph `gridGraph 9` is connected and `4`-regular; on it every single
+   cooperator is favoured whenever `b/c > 28`; but for no ratio `b/c` is
+   `ρ_{2,4,6}(w) > 3/9` for all sufficiently small `w > 0`, where `2`, `4` and `6` lie in
+   distinct rows and columns.
 
-Here `ρ_S(w)` is the probability that cooperators take over from `S` (`BdDbMoran.fixationProbFrom`
-of `dbGameMatrix`). These two graphs and configurations are derived here.
+The prism and its triangle are derived here.
 
 Source's version: Chen, McAvoy and Nowak note that there are graphs on which the critical ratio
 is infinite for every single cooperator but finite for some configuration with several
-cooperators, and graphs on which it is finite for single cooperators but infinite for some
-configuration with several cooperators, with an example of each in their Fig. 2.
+cooperators, with an example in their Fig. 2(a), and graphs on which it is finite for single
+cooperators but infinite for some configuration with several cooperators; their example of the
+second kind, in Fig. 2(b), is the `3 × 3` rook's graph with three cooperators in distinct rows and
+columns, of critical ratio `∞`, on which every single cooperator has critical ratio `28`.
 
 Source: Y.-T. Chen, A. McAvoy and M. A. Nowak, "Fixation probabilities for any configuration of
 two strategies on regular graphs", Scientific Reports 6 (2016), 39181, Results, "Strategic
 placement of cooperators in (small) social networks", and Fig. 2. -/
 theorem weak_selection_cooperation_small_graphs :
-    (∃ (G : SimpleGraph (Fin 6)) (_ : DecidableRel G.Adj), G.Connected ∧
-      G.IsRegularOfDegree 3 ∧
-      (∀ b c : ℝ, 0 < c → c < b → ∀ x : Fin 6,
-        ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ), (1 : ℝ) / 6 < fixationProbFrom (dbGameMatrix G b c w) {x}) ∧
-      ∃ S : Finset (Fin 6), S.card = 3 ∧ ∀ b c : ℝ, 0 < c → c < b → 12 < b / c →
-        ∀ᶠ w in 𝓝[>] (0 : ℝ), (3 : ℝ) / 6 < fixationProbFrom (dbGameMatrix G b c w) S) ∧
-    (∃ (G : SimpleGraph (Fin 9)) (_ : DecidableRel G.Adj), G.Connected ∧
-      G.IsRegularOfDegree 4 ∧
-      (∀ b c : ℝ, 0 < c → c < b → 28 < b / c → ∀ x : Fin 9,
-        ∀ᶠ w in 𝓝[>] (0 : ℝ), (1 : ℝ) / 9 < fixationProbFrom (dbGameMatrix G b c w) {x}) ∧
-      ∃ S : Finset (Fin 9), S.card = 3 ∧ ∀ b c : ℝ, 0 < c → c < b →
-        ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ), (3 : ℝ) / 9 < fixationProbFrom (dbGameMatrix G b c w) S) := by
+    ((gridGraph 6).Connected ∧ (gridGraph 6).IsRegularOfDegree 3 ∧
+      (∀ b c : ℝ, 0 < c → c < b → ∀ x : Fin 6, ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        (1 : ℝ) / 6 < fixationProbFrom (dbGameMatrix (gridGraph 6) b c w) {x}) ∧
+      ∀ b c : ℝ, 0 < c → c < b → 12 < b / c → ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        (3 : ℝ) / 6 < fixationProbFrom (dbGameMatrix (gridGraph 6) b c w) {0, 1, 2}) ∧
+    ((gridGraph 9).Connected ∧ (gridGraph 9).IsRegularOfDegree 4 ∧
+      (∀ b c : ℝ, 0 < c → c < b → 28 < b / c → ∀ x : Fin 9, ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        (1 : ℝ) / 9 < fixationProbFrom (dbGameMatrix (gridGraph 9) b c w) {x}) ∧
+      ∀ b c : ℝ, 0 < c → c < b → ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        (3 : ℝ) / 9 < fixationProbFrom (dbGameMatrix (gridGraph 9) b c w) {2, 4, 6}) := by
   have hne6 : ∀ x : Fin 6, ({x} : Finset (Fin 6)) ≠ univ := fun x h => by
     have := congrArg Finset.card h
     simp at this
   have hne9 : ∀ x : Fin 9, ({x} : Finset (Fin 9)) ≠ univ := fun x h => by
     have := congrArg Finset.card h
     simp at this
-  refine ⟨⟨gridGraph 6, inferInstance, gridGraph_six_connected, gridGraph_six_regular,
-    fun b c hc hcb x => ?_, {0, 1, 2}, rfl, fun b c hc hcb h12 => ?_⟩,
-    ⟨gridGraph 9, inferInstance, gridGraph_nine_connected, gridGraph_nine_regular,
-    fun b c hc hcb h28 x => ?_, {2, 4, 6}, rfl, fun b c hc hcb => ?_⟩⟩
+  refine ⟨⟨gridGraph_six_connected, gridGraph_six_regular, fun b c hc hcb x => ?_,
+    fun b c hc hcb h12 => ?_⟩, ⟨gridGraph_nine_connected, gridGraph_nine_regular,
+    fun b c hc hcb h28 x => ?_, fun b c hc hcb => ?_⟩⟩
   · obtain ⟨-, -, hdb, -, hsingle, -⟩ := weak_selection_cooperation_regular_graph
       gridGraph_six_connected 3 (by norm_num) gridGraph_six_regular b c hc hcb
     have hx : criticalRatio (gridGraph 6) 3 {x} = ⊤ := by
       rw [hsingle x]
       simp
-    have hlt := (hdb {x} (Finset.singleton_nonempty x) (hne6 x)).2.2 (by norm_num)
+    simpa using (hdb {x} (Finset.singleton_nonempty x) (hne6 x)).2.2.1
       (by rw [hx]; exact ENNReal.ofReal_lt_top)
-    intro hfav
-    obtain ⟨w, h1, h2⟩ := (hfav.and hlt).exists
-    simp only [Finset.card_singleton, Fintype.card_fin, Nat.cast_one, Nat.cast_ofNat] at h2
-    linarith
   · obtain ⟨-, -, hdb, -⟩ := weak_selection_cooperation_regular_graph
       gridGraph_six_connected 3 (by norm_num) gridGraph_six_regular b c hc hcb
     have h := (hdb {0, 1, 2} ⟨0, by simp⟩ (fun h => by
@@ -1940,15 +2031,10 @@ theorem weak_selection_cooperation_small_graphs :
     simpa using h
   · obtain ⟨-, -, hdb, -⟩ := weak_selection_cooperation_regular_graph
       gridGraph_nine_connected 4 (by norm_num) gridGraph_nine_regular b c hc hcb
-    have hlt := (hdb {2, 4, 6} ⟨2, by simp⟩ (fun h => by
+    have h := (hdb {2, 4, 6} ⟨2, by simp⟩ (fun h => by
       have := congrArg Finset.card h
-      simp at this)).2.2 (by norm_num)
-        (by rw [criticalRatio_rook_transversal]; exact ENNReal.ofReal_lt_top)
-    intro hfav
-    obtain ⟨w, h1, h2⟩ := (hfav.and hlt).exists
-    simp only [show ({2, 4, 6} : Finset (Fin 9)).card = 3 from rfl, Fintype.card_fin,
-      Nat.cast_ofNat] at h2
-    linarith
+      simp at this)).2.2.1 (by rw [criticalRatio_rook_transversal]; exact ENNReal.ofReal_lt_top)
+    simpa [show ({2, 4, 6} : Finset (Fin 9)).card = 3 from rfl] using h
 
 /-! ### Computing the critical ratio -/
 
@@ -2011,12 +2097,16 @@ open scoped ENNReal in
 adjacency lists `adj`, a number `k` and a configuration `ξ` (with `ξ x` true for a cooperator),
 the computation in `TimeM ℕ` that reads the list of every vertex `x`, counting its cooperating
 neighbours `c_x`, and the list of every neighbour `y` of `x`, counting the paths `x ~ y ~ z` with
-`y` cooperating and `z` defecting; adds up `c_x`, these path counts and `c_x (k - c_x)` over the
-vertices; and returns `k (N f̄₁ f̄₀ - f̄₁₀) / D` if `D > 0` and `∞` otherwise, with
-`f̄₁ = ∑ c_x / (kN)`, `f̄₀ = (Nk - ∑ c_x) / (kN)`, `f̄₁₀` the total path count over `k² N`,
-`\overline{f₁ f₀} = ∑ c_x (k - c_x) / (k² N)` and `D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`.
-Cost model: reading one entry of an adjacency list costs one unit, and nothing else costs anything
-(the arithmetic, the recursion and building the results are free). -/
+`y` cooperating and `z` defecting; adds up `c_x`, these path counts and the natural numbers
+`c_x (k - c_x)` over the vertices, where `k - c_x` is `0` when `c_x > k`; and returns
+`k (N f̄₁ f̄₀ - f̄₁₀) / D` if `D > 0` and `∞` otherwise, with `f̄₁ = ∑ c_x / (kN)`,
+`f̄₀ = (Nk - ∑ c_x) / (kN)`, `f̄₁₀` the total path count over `k² N`,
+`\overline{f₁ f₀} = ∑ c_x (k - c_x) / (k² N)` and `D = N f̄₁ f̄₀ - k f̄₁₀ - k \overline{f₁ f₀}`, the
+divisions by `kN` and `k² N` reading `x / 0` as `0`. Cost model: reading one entry of an adjacency
+list costs one unit, and nothing else costs anything (the arithmetic, the recursion and building
+the results are free).
+
+Source: introduced here. -/
 noncomputable def criticalRatioAlg (k : ℕ) (adj : Fin N → List (Fin N)) (ξ : Fin N → Bool) :
     TimeM ℕ ℝ≥0∞ := do
   let t ← totalCounts k adj ξ (List.finRange N)

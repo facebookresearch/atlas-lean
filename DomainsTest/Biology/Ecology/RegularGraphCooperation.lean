@@ -21,6 +21,8 @@ import Mathlib.Tactic.NormNum
   `w > 0` when `b = 5`. Under birth-death updating with `b = 7` and `c = 1`, two adjacent
   cooperators are not favoured. The three defectors left by two adjacent cooperators, as a set of
   cooperators, have the same critical ratio as those two.
+* On the complete graph on two vertices, connected and regular of degree `1`, a single cooperator
+  has the critical ratio `∞`, and death-birth updating does not favour it, for `b = 2` and `c = 1`.
 * On the cycle on nine vertices, `N = 9 > 4k = 8`, so a single cooperator has a finite critical
   ratio within `2·2·3 / (9 - 8) = 12` of `2`.
 * On the cycle on five vertices given by the adjacency lists `[x + 1, x - 1]`, the computation
@@ -61,7 +63,7 @@ example : ∀ᶠ w in 𝓝[>] (0 : ℝ),
     fixationProbFrom (dbGameMatrix (SimpleGraph.cycleGraph 5) 5 1 w) {0} < (1 : ℝ) / 5 := by
   obtain ⟨-, -, hdb, -⟩ := weak_selection_cooperation_regular_graph c5_connected 2
     (by norm_num) c5_regular 5 1 one_pos (by norm_num)
-  have h := (hdb {0} (singleton_nonempty 0) (by decide)).2.2 le_rfl (by
+  have h := (hdb {0} (singleton_nonempty 0) (by decide)).2.2.2 le_rfl (by
     rw [c5_single, ENNReal.ofReal_lt_ofReal_iff (by norm_num)]
     norm_num)
   simpa using h
@@ -80,6 +82,18 @@ example : criticalRatio (SimpleGraph.cycleGraph 5) 2 {2, 3, 4} =
     (by norm_num) c5_regular 2 1 one_pos one_lt_two
   rw [← hc {0, 1}]
   congr 1
+
+-- On the complete graph on two vertices, of degree `1`, a single cooperator is not favoured.
+example : ¬ ∀ᶠ w in 𝓝[>] (0 : ℝ),
+    (1 : ℝ) / 2 < fixationProbFrom (dbGameMatrix (⊤ : SimpleGraph (Fin 2)) 2 1 w) {0} := by
+  obtain ⟨-, -, hdb, -, hsingle, -⟩ := weak_selection_cooperation_regular_graph
+    (V := Fin 2) SimpleGraph.connected_top 1 le_rfl
+    (fun v => by simp) 2 1 one_pos one_lt_two
+  have hx : criticalRatio (⊤ : SimpleGraph (Fin 2)) 1 {0} = ⊤ := by
+    rw [hsingle 0]
+    simp
+  simpa using (hdb {0} (singleton_nonempty 0) (by decide)).2.2.1
+    (by rw [hx]; exact ENNReal.ofReal_lt_top)
 
 -- On the cycle on nine vertices a single cooperator has a critical ratio within `12` of `2`.
 example : criticalRatio (SimpleGraph.cycleGraph 9) 2 {0} ≠ ⊤ ∧
