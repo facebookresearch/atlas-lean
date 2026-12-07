@@ -73,6 +73,83 @@ private theorem oddFactorial_succ (e : ℕ) :
       exact Finset.prod_nbij oddPart (fun _ hi ↦ hbij.mapsTo hi) hbij.injOn hbij.surjOn
         (fun _ _ ↦ rfl)
 
+-- The two odd ranges meet at the even number `2 ^ e`, which contributes to neither.
+private theorem oddDoubleFactorial_succ_mul_block (e : ℕ) (he : 1 ≤ e) :
+    oddDoubleFactorial (e + 1) = oddDoubleFactorial e * oddProductBlock (e + 1) := by
+  have hpos : 0 < (2 : ℕ) ^ e := pow_pos (by decide) _
+  have hle : (2 : ℕ) ^ e ≤ 2 ^ (e + 1) := Nat.pow_le_pow_right two_pos (Nat.le_succ e)
+  have hnot : ¬ Odd ((2 : ℕ) ^ e) := Nat.not_odd_iff_even.mpr
+    ((show Even (2 : ℕ) by decide).pow_of_ne_zero (by omega))
+  have hsplit :
+      (Finset.Icc 1 (2 ^ (e + 1) - 1)).filter Odd =
+        (Finset.Icc 1 (2 ^ e - 1)).filter Odd ∪
+          (Finset.Icc (2 ^ e + 1) (2 ^ (e + 1) - 1)).filter Odd := by
+    ext j
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
+    by_cases hj : j = 2 ^ e
+    · subst j
+      simp [hnot]
+    · by_cases ho : Odd j
+      · simp only [ho, and_true]
+        omega
+      · simp [ho]
+  have hdis : Disjoint ((Finset.Icc 1 (2 ^ e - 1)).filter Odd)
+      ((Finset.Icc (2 ^ e + 1) (2 ^ (e + 1) - 1)).filter Odd) := by
+    refine Finset.disjoint_left.mpr ?_
+    intro j hlo hhi
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hlo hhi
+    omega
+  simp only [oddDoubleFactorial, oddProductBlock, oddRangeProduct, Nat.add_sub_cancel]
+  rw [hsplit, Finset.prod_union hdis]
+
+private theorem oddDoubleFactorial_eq_prod_blocks (e : ℕ) (he : 1 ≤ e) :
+    oddDoubleFactorial e = ∏ m ∈ Finset.Icc 2 e, oddProductBlock m := by
+  induction e, he using Nat.le_induction with
+  | base => decide
+  | succ e he ih =>
+    rw [oddDoubleFactorial_succ_mul_block e he, ih,
+      Finset.prod_Icc_succ_top (by omega : 2 ≤ e + 1) oddProductBlock]
+
+/--
+**Odd part of a dyadic factorial as a product of odd blocks.** For every natural number
+$e \ge 1$,
+$$\mathrm{od}((2^e)!) = \prod_{m=2}^{e} h(m)^{e+1-m},$$
+where $\mathrm{od}(n)$ is the odd part of $n$ and $h(m)$ is the product of the odd numbers from
+$2^{m-1}+1$ to $2^m-1$.
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Proposition 3.
+-/
+public theorem oddPart_factorial_eq_prod_h (e : ℕ) (he : 1 ≤ e) :
+    oddPart (Nat.factorial (2 ^ e)) =
+      ∏ m ∈ Finset.Icc 2 e, oddProductBlock m ^ (e + 1 - m) := by
+  induction e, he using Nat.le_induction with
+  | base =>
+    have h : oddPart (Nat.factorial (2 ^ 1)) = 1 := by
+      rw [show Nat.factorial (2 ^ 1) = 2 ^ 1 * 1 by decide]
+      exact Nat.ordCompl_pow_mul_of_not_dvd 1 Nat.prime_two (by decide)
+    rw [h]
+    decide
+  | succ e he ih =>
+    -- The next odd row supplies one further copy of each of the previous blocks.
+    have hstep : oddPart (Nat.factorial (2 ^ (e + 1))) =
+        oddPart (Nat.factorial (2 ^ e)) * oddDoubleFactorial (e + 1) := oddFactorial_succ e
+    have htop : 2 ≤ e + 1 := by omega
+    calc
+      _ = (∏ m ∈ Finset.Icc 2 e, oddProductBlock m ^ (e + 1 - m)) *
+            ∏ m ∈ Finset.Icc 2 (e + 1), oddProductBlock m := by
+        rw [hstep, ih, oddDoubleFactorial_eq_prod_blocks (e + 1) (by omega)]
+      _ = (∏ m ∈ Finset.Icc 2 e, oddProductBlock m ^ (e + 1 + 1 - m)) *
+            oddProductBlock (e + 1) := by
+        rw [Finset.prod_Icc_succ_top htop oddProductBlock, ← mul_assoc, ← Finset.prod_mul_distrib]
+        congr 1
+        refine Finset.prod_congr rfl fun m hm ↦ ?_
+        have hm' := (Finset.mem_Icc.mp hm).2
+        rw [show e + 1 + 1 - m = (e + 1 - m) + 1 by omega, pow_succ]
+      _ = _ := by
+        rw [Finset.prod_Icc_succ_top htop (fun m ↦ oddProductBlock m ^ (e + 1 + 1 - m))]
+        simp
+
 private theorem oddFactorial_dvd_sub {k a b : ℕ} (ha : 2 ≤ a) (hab : a ≤ b) (hk : k ≤ a + 1) :
     (2 : ℤ) ^ k ∣ (oddFactorial b : ℤ) - (oddFactorial a : ℤ) := by
   induction b, hab using Nat.le_induction with
