@@ -54,6 +54,27 @@ theorem mersenneEtaCondition_37 :
     MersenneEtaCondition 35 39 7 ∧ ¬ MersenneEtaCondition 35 39 1 := by
   norm_num [MersenneEtaCondition, mersenne]
 
+/-- **$\Omega$ of an odd number exceeds one.** For an odd natural number $m$, the order of $2$
+modulo $m$, doubled when it is odd, satisfies $1 < \Omega(m)$. -/
+private theorem one_lt_mersenneOmega_of_odd {m : ℕ} (hm : Odd m) : 1 < mersenneOmega m := by
+  have : NeZero m := ⟨hm.pos.ne'⟩
+  have hu : IsUnit (2 : ZMod m) := (ZMod.isUnit_iff_coprime 2 m).mpr hm.coprime_two_left
+  have hpos := hu.isOfFinOrder.orderOf_pos
+  unfold mersenneOmega
+  split_ifs with h
+  · omega
+  · rw [Nat.odd_iff] at h
+    omega
+
+/-- Condition (etar) for $s^-$, $s^+$ and $n = 1$ fails when $s^+ \equiv 1 \pmod 4$. -/
+private theorem not_mersenneEtaCondition_one_of_plus {sm sp : ℕ} (h4 : sp % 4 = 1) :
+    ¬ MersenneEtaCondition sm sp 1 := by
+  intro h
+  have hsign : Odd ((sp + 1) / 2) := Nat.odd_iff.mpr (by omega)
+  have hplus := h.2
+  rw [hsign.neg_one_pow] at hplus
+  norm_num [mersenne, jacobiSym.one_left] at hplus
+
 set_option linter.unusedVariables false in
 /-- **Condition (etar) fails for some reduced residue when $s_1^+ \equiv 1 \pmod 4$.** Let
 $s_1 \ge 3$ be an integer, let $s_1^-$ and $s_1^+$ be the odd squarefree parts of $s_1 - 2$ and
@@ -69,22 +90,8 @@ theorem exists_not_mersenneEtaCondition_of_plus (s₁ : ℤ) (hs₁ : 3 ≤ s₁
     (h4 : sp % 4 = 1) :
     ∃ n, 1 ≤ n ∧ n < mersenneOmega (sm * sp) ∧ n.Coprime (mersenneOmega (sm * sp)) ∧
       ¬ MersenneEtaCondition sm sp n := by
-  have hodd := hsm.1.mul hsp.1
-  have : NeZero (sm * sp) := ⟨hodd.pos.ne'⟩
-  have hu : IsUnit (2 : ZMod (sm * sp)) :=
-    (ZMod.isUnit_iff_coprime 2 _).mpr hodd.coprime_two_left
-  have hpos := hu.isOfFinOrder.orderOf_pos
-  have hΩ : 1 < mersenneOmega (sm * sp) := by
-    unfold mersenneOmega
-    split_ifs with h
-    · omega
-    · rw [Nat.odd_iff] at h
-      omega
-  refine ⟨1, le_rfl, hΩ, Nat.coprime_one_left _, fun h => ?_⟩
-  have hsign : Odd ((sp + 1) / 2) := Nat.odd_iff.mpr (by omega)
-  have hplus := h.2
-  rw [hsign.neg_one_pow] at hplus
-  norm_num [mersenne, jacobiSym.one_left] at hplus
+  exact ⟨1, le_rfl, one_lt_mersenneOmega_of_odd (hsm.1.mul hsp.1), Nat.coprime_one_left _,
+    not_mersenneEtaCondition_one_of_plus h4⟩
 
 /-- A reduced residue failing condition (etar) makes the qualifying count less than the totient. -/
 private theorem mersenneEtaCondition_ncard_lt_totient_of_missing {sm sp Ω n : ℕ}
@@ -171,29 +178,15 @@ theorem mersenneEtaCondition_not_all_of_odd (s₁ : ℤ) (hs₁ : 3 ≤ s₁)
     obtain ⟨t, ht⟩ := hsm.1
     omega
   have hfail : ¬ MersenneEtaCondition sm sp 1 := by
-    intro h
     rcases hsm4 with h4 | h4
-    · have hsp4 : sp % 4 = 1 := by omega
-      have hsign : Odd ((sp + 1) / 2) := Nat.odd_iff.mpr (by omega)
-      have hplus := h.2
-      rw [hsign.neg_one_pow] at hplus
-      norm_num [mersenne, jacobiSym.one_left] at hplus
-    · have hsign : Odd ((sm - 1) / 2) := Nat.odd_iff.mpr (by omega)
+    · exact not_mersenneEtaCondition_one_of_plus (by omega)
+    · intro h
+      have hsign : Odd ((sm - 1) / 2) := Nat.odd_iff.mpr (by omega)
       rcases h.1 with hsm1 | hminus
       · omega
       · rw [hsign.neg_one_pow] at hminus
         norm_num [mersenne, jacobiSym.one_left] at hminus
-  have hoddprod : Odd (sm * sp) := hsm.1.mul hsp.1
-  have hΩ : 1 < mersenneOmega (sm * sp) := by
-    have hne : NeZero (sm * sp) := ⟨hoddprod.pos.ne'⟩
-    have hu : IsUnit (2 : ZMod (sm * sp)) :=
-      (ZMod.isUnit_iff_coprime 2 _).mpr hoddprod.coprime_two_left
-    have hpos := hu.isOfFinOrder.orderOf_pos
-    unfold mersenneOmega
-    split_ifs with h
-    · omega
-    · rw [Nat.odd_iff] at h
-      omega
+  have hΩ : 1 < mersenneOmega (sm * sp) := one_lt_mersenneOmega_of_odd (hsm.1.mul hsp.1)
   exact ne_of_lt (mersenneEtaCondition_ncard_lt_totient_of_missing hΩ
     (Nat.coprime_one_left _) hfail)
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem822Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c4959284a3a3c2da83ee70335285f1953bc61fad646195bf705083ac4892086", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: quote erdosproblems.com/822's verdict sentence, pinned to the teorth/erdosproblems record, beside the Gabdullin-Iudelevich-Luca paper; drop the migration line. Drop the internal record tag and status from the module doc and add the adapted-portions header for the Formal Conjectures statement.", "upstream_sha256": "cacb26cb5c0e97975e3637e0aef062286eff9ac6bb438d581cc2dddbcf0cd1b2"}
+  ]
+}
