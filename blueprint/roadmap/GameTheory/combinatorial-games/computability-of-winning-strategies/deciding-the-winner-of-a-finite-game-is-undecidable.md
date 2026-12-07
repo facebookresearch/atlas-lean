@@ -4,6 +4,10 @@ No algorithm decides, given the number of moves and a program for the winning fu
 
 **Theorem.** The following problem is undecidable. Input: $m \ge 1$ and a program computing a total function $W \colon \mathbb{N}^m \to \{\mathrm{A}, \mathrm{B}\}$. Question: does player A have a [winning strategy](first-wins.md) in the [game](finite-games-with-a-computable-winning-function.md) $\mathcal{G}(m, W)$? That is, no program halts on every such input with the correct answer; on other inputs it may answer anything or run forever.
 
+## Remarks
+
+The source's claims beyond the statement above. Exactly one of the players has a winning strategy (Kalmár, as Poonen states in §14.1; see [exactly one wins](exactly-one-wins.md)), so the question "which player has a winning strategy?" is the same problem.
+
 ## Expansion
 
 Given a program $p$, consider the one-move game in which A chooses a positive integer $x_1$ and wins exactly when $p$ halts within the first $x_1$ steps. This $W$ is computable from $p$, by running $p$ for $x_1$ steps, and A has a winning strategy exactly when $p$ halts. A decision procedure for the winner would therefore decide the halting problem.
@@ -17,10 +21,6 @@ Statement prerequisites:
 Proof prerequisites:
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Remarks
-
-The source's claims beyond the statement above. Exactly one of the players has a winning strategy (Kalmár, as Poonen states in §14.1; see [exactly one wins](exactly-one-wins.md)), so the question "which player has a winning strategy?" is the same problem.
 
 ## Sources
 
