@@ -35,23 +35,24 @@ equational form take arbitrary polynomial multipliers. A refutation derives
 
 This module states the page's certificate model in multiplier-bound form:
 `IsSOSBounded` (`Σ²_k`), `MultiplierBoundDerivation` (inequality derivations),
-`MultiplierBoundRefutation` (inequality refutations),
-`MultiplierBoundMixedDerivation` (mixed systems) and `PageEquationRefutation`
-(the equational refutation identity). The multiplier bound is stated without
+`MultiplierBoundRefutation` (inequality refutations) and
+`MultiplierBoundMixedDerivation` (mixed systems). The equational refutation is
+`Cslib.Logic.SoS.EquationRefutation`, whose identity is proved as
+`Cslib.Logic.SoS.equationRefutation_iff`. The multiplier bound is stated without
 truncated subtraction, as `(a i).totalDegree + (q i).totalDegree ≤ d` with zero
 factors accepted on both sides, so every term has degree at most `d` and the
 formulations agree with the proved product-bound model `Cslib.Logic.SoS`
 (`CSLibExt.Logics.SumsOfSquares`).
 
 `sosCertificateModel` carries every primary clause in one proposition: the
-agreement of the inequality, refutation, mixed and equational forms with
-`Cslib.Logic.SoS`, the certificate degree and its refutation equality, the
-monomial size, the `2 * ((d - deg f) / 2)` split-multiplier bound, and the
-`x₁`, `d = 2` contrast (a constant multiplier in the inequality encoding versus
-the permitted term `x₂ * x₁` in the equational form). Statements about SoS
-degree on equations name their form through the distinct predicates
-`MultiplierBoundDerivation`, `MultiplierBoundMixedDerivation` and
-`PageEquationRefutation`.
+agreement of the inequality, refutation and mixed forms with `Cslib.Logic.SoS`,
+the certificate degree and its refutation equality, the monomial size, the
+`2 * ((d - deg f) / 2)` split-multiplier bound for a nonzero `f` and
+sum-of-squares multipliers, and the `x₁`, `d = 2` contrast (a constant
+multiplier in the inequality encoding versus the permitted term `x₂ * x₁` in
+the equational form). Statements about SoS degree on equations name their form
+through the distinct predicates `MultiplierBoundDerivation`,
+`MultiplierBoundMixedDerivation` and `Cslib.Logic.SoS.EquationRefutation`.
 
 ## References
 
@@ -121,28 +122,15 @@ def MultiplierBoundMixedDerivation {n k m : ℕ}
       ∑ j, h j * (MvPolynomial.X j ^ 2 - MvPolynomial.X j) =
       p - MvPolynomial.C c
 
-/-- **Equational refutation in page form** (Berkholz, Section 2.2, identity (3)):
-`∑ i, g i * f i + ∑ j, h j * (X j ^ 2 - X j) = -1 - s` where `s` is a sum of
-squares and the `g i` and `h j` are arbitrary polynomials, with `s.totalDegree`,
-`(g i * f i).totalDegree` and `(h j * (X j ^ 2 - X j)).totalDegree` all at most
-`d`. See `Cslib.Logic.SoS.EquationRefutation` and the fourth conjunct of
-`sosCertificateModel`. -/
-def PageEquationRefutation {n m : ℕ} (f : Fin m → MvPolynomial (Fin n) Real) (d : ℕ)
-    (s : MvPolynomial (Fin n) Real) (g : Fin m → MvPolynomial (Fin n) Real)
-    (h : Fin n → MvPolynomial (Fin n) Real) : Prop :=
-  IsSumSq s ∧ s.totalDegree ≤ d ∧
-    (∀ i, (g i * f i).totalDegree ≤ d) ∧
-    (∀ j, (h j * (MvPolynomial.X j ^ 2 - MvPolynomial.X j)).totalDegree ≤ d) ∧
-    (∑ i, g i * f i) + ∑ j, h j * (MvPolynomial.X j ^ 2 - MvPolynomial.X j) =
-      -1 - s
-
 /-- The page's SoS certificate model in one proposition: the multiplier-bound
 formulations agree with the proved product-bound model `Cslib.Logic.SoS` (the
-inequality derivation, the inequality refutation, the mixed derivation and the
-equational refutation); the certificate degree is the maximum term degree and,
+inequality derivation, the inequality refutation and the mixed derivation); the
+certificate degree is the maximum term degree and,
 for a refutation, the maximum product degree; the monomial size counts the
-nonzero monomials of each summand separately; splitting an equation into two
-inequalities gives a multiplier of degree at most `2 * ((d - deg f) / 2)`; and
+nonzero monomials of each summand separately; splitting a nonzero equation `f` into two
+inequalities, with sum-of-squares multipliers `q₊` and `q₋` whose products `f q₊` and
+`(-f) q₋` have degree at most `d`, gives a combined multiplier `q₊ - q₋` of degree at most
+`2 * ((d - deg f) / 2)` (natural-number subtraction); and
 for `f = x₁` at `d = 2` that bound is `0` while the equational term `x₂ * x₁`
 has degree `2`. Sources: Fleming, Kothari and Pitassi, Definitions 3.54 and
 3.55 and the complexity measures after them (ECCC TR19-106, revision 3, 2020
@@ -166,11 +154,6 @@ def sosCertificateModel : Prop :=
       (h : Fin n → MvPolynomial (Fin n) Real),
       Cslib.Logic.SoS.MixedDerivation P f d p c s a q g h ↔
         MultiplierBoundMixedDerivation P f d p c s a q g h) ∧
-  (∀ (n m : ℕ) (f : Fin m → MvPolynomial (Fin n) Real) (d : ℕ)
-      (s : MvPolynomial (Fin n) Real) (g : Fin m → MvPolynomial (Fin n) Real)
-      (h : Fin n → MvPolynomial (Fin n) Real),
-      Cslib.Logic.SoS.EquationRefutation f d s g h ↔
-        PageEquationRefutation f d s g h) ∧
   (∀ (n k : ℕ) (s : MvPolynomial (Fin n) Real)
       (t : Fin k → MvPolynomial (Fin n) Real) (d : ℕ),
       Cslib.Logic.SoS.degree s t ≤ d ↔
@@ -196,7 +179,7 @@ def sosCertificateModel : Prop :=
       MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) Real) = 2)
 
 /-- The page's SoS certificate model holds: the multiplier-bound inequality,
-refutation, mixed and equational forms agree with the proved product-bound
+refutation and mixed forms agree with the proved product-bound
 model, with the page's degree, monomial-size, split-multiplier and `x₁` facts.
 Sources: Fleming, Kothari and Pitassi, Definitions 3.54 and 3.55 and the
 complexity measures after them (ECCC TR19-106, revision 3, 2020 numbering),
