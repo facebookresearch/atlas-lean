@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/SetCoverWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb6d79cd0a8f1eeed4efb5d6c714757cdedfb60c9884e28d4368c08f13f257df", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `SetCoverInstance`, `WellFormed`, `SetCoverFeasible`, `setCoverDec` to CSLibExt/Complexity/NPComplete/SetCoverDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "179400b542903f8224f81eeba05c3be9d5b1af3361f6189f50c9efcb5465eca4"}
+  ]
+}

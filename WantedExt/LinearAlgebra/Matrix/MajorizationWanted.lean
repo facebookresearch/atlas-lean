@@ -37,6 +37,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import MathlibExt.LinearAlgebra.Matrix.MajorizationPermutations
 
 @[expose] public section
 
@@ -47,23 +48,6 @@ namespace MathlibExt.LinearAlgebra.Matrix.MajorizationWanted
 universe u w
 
 variable {n : Type u} [Fintype n] [DecidableEq n]
-
-/-- **Majorization is mixing of permutations** (Nielsen and Chuang, Proposition 12.11). A real
-vector `x` is majorized by `y` iff `x` is a convex combination of the vectors obtained from `y` by
-permuting its entries, `x = ∑_π w_π P_π y`.
-
-Lean variant: majorization is written out as equal sums together with: every sum of `k` entries of
-`x` is at most some sum of `k` entries of `y`. This is AxQM's `Majorize`, which bounds each such sum
-by the largest sum of `k` entries of `y`.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Proposition 12.11;
-restated from Axiomatic AI's AxQM `majorize_iff_exists_sum_perm`
-(`AxQM/ToMathlib/Analysis/Convex/Majorization.lean`, Axiomatic-AI/AxQM@2ccf167, Apache-2.0). -/
-public theorem_wanted majorize_iff_exists_sum_perm {x y : n → ℝ} :
-    ((∑ i, x i = ∑ i, y i) ∧ ∀ s : Finset n, ∃ t : Finset n, t.card = s.card ∧
-        ∑ i ∈ s, x i ≤ ∑ i ∈ t, y i) ↔
-      ∃ w : Equiv.Perm n → ℝ, (∀ σ, 0 ≤ w σ) ∧ ∑ σ, w σ = 1 ∧
-        x = ∑ σ : Equiv.Perm n, w σ • (σ.permMatrix ℝ *ᵥ y)
 
 /-- **Uhlmann's majorization theorem** (Nielsen and Chuang, Theorem 12.13). For Hermitian matrices
 `H` and `K`, the eigenvalues of `H` are majorized by those of `K` iff `H` is a convex combination of

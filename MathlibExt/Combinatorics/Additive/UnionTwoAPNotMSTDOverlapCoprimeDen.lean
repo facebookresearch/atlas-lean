@@ -41,7 +41,9 @@ namespace MetaMathlibExt
 
 open scoped Pointwise
 
-private lemma not_isMSTDSet_of_extra_differences (n : ℕ) (J E : Finset ℝ)
+/-- An interval union is not sum-dominant if the extra differences disjoint from `A - I`
+are at least as numerous as the sums from `J + J`, where `I` is the interval and `A = I ∪ J`. -/
+public theorem not_isMSTDSet_of_extra_differences (n : ℕ) (J E : Finset ℝ)
     (hE : E ⊆ (realIntervalSet n ∪ J) - (realIntervalSet n ∪ J))
     (hdisj : Disjoint ((realIntervalSet n ∪ J) - realIntervalSet n) E)
     (hcard : (J + J).card ≤ E.card) : ¬ IsMSTDSet (realIntervalSet n ∪ J) := by

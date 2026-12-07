@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.Bandit.CanonicalModel
+public import CSLibExt.MachineLearning.Bandit.CanonicalModel
 import Mathlib.Probability.Distributions.Cauchy
 
 /-!
@@ -49,21 +49,27 @@ example {k : ℕ} (i : Fin k) (h : History k 0) : pullCount i h = 0 := by
 
 /-! ## A bandit with point-mass rewards and constant policies -/
 
+-- The point-mass bandit and the constant policies are public, for the tests of the divergence
+-- decomposition.
+@[expose] public section
+
 /-- The bandit whose arm `i` always pays `c i`. -/
 noncomputable def diracBandit {k : ℕ} (c : Fin k → ℝ) : StochasticBandit k where
   law i := Measure.dirac (c i)
   isProbabilityMeasure_law _ := inferInstance
+
+/-- The policy that always pulls arm `i`. -/
+noncomputable def constPolicy {k : ℕ} (i : Fin k) : Policy k where
+  kernel _ := Kernel.const _ (Measure.dirac i)
+  isMarkovKernel_kernel _ := inferInstance
+
+end
 
 theorem diracBandit_hasFiniteMeans {k : ℕ} (c : Fin k → ℝ) : (diracBandit c).HasFiniteMeans :=
   fun _ ↦ integrable_dirac (by simp)
 
 theorem diracBandit_mean {k : ℕ} (c : Fin k → ℝ) (i : Fin k) : (diracBandit c).mean i = c i := by
   simp [StochasticBandit.mean, diracBandit]
-
-/-- The policy that always pulls arm `i`. -/
-noncomputable def constPolicy {k : ℕ} (i : Fin k) : Policy k where
-  kernel _ := Kernel.const _ (Measure.dirac i)
-  isMarkovKernel_kernel _ := inferInstance
 
 /-- Under a constant policy, the expected mean of the arm chosen in every round is the mean of
 the pulled arm. -/

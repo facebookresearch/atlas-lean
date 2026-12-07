@@ -16,11 +16,15 @@ That is, populations with identical linear density dependence inherit exactly th
 
 $$\mathrm{Corr}(x_1, x_2) = \frac{u^2\, \mathrm{Cov}(\alpha_1, \alpha_2) + w^2\, \mathrm{Cov}(\beta_1, \beta_2) + u w \big(\mathrm{Cov}(\alpha_1, \beta_2) + \mathrm{Cov}(\beta_1, \alpha_2)\big)}{\sqrt{\mathrm{Var}(\varepsilon_1)\, \mathrm{Var}(\varepsilon_2)}},$$
 
-with $\mathrm{Var}(\varepsilon_n) = u^2 \mathrm{Var}\,\alpha_n + w^2 \mathrm{Var}\,\beta_n + 2uw\, \mathrm{Cov}(\alpha_n, \beta_n)$. The resulting synchrony is not determined by the synchrony of each driver alone: the cross-covariance terms between drivers (interaction effects) can raise or lower it.
+with $\mathrm{Var}(\varepsilon_n) = u^2 \mathrm{Var}\,\alpha_n + w^2 \mathrm{Var}\,\beta_n + 2uw\, \mathrm{Cov}(\alpha_n, \beta_n)$.
 
 ## Expansion
 
 Iterating the recursion gives the stationary moving-average representation $x_n(t) = \sum_{s \ge 0} a^s \varepsilon_n(t - 1 - s)$, which converges in mean square since $|a| < 1$. Independence across times kills all cross terms with different lags, so $\mathrm{Cov}(x_1, x_2) = c_{12} \sum_{s \ge 0} a^{2s} = c_{12}/(1 - a^2)$ and similarly for the variances; the common factor $1/(1-a^2)$ cancels in the correlation. The corollary is bilinearity of covariance applied to $\varepsilon_n = u\alpha_n + w\beta_n$. The identity fails if the two populations have different autoregression coefficients or nonlinear dynamics, and it is a statement about population correlations, so short sampled series estimate it only approximately.
+
+## Remarks
+
+Interpretation from the Introduction of Sheppard et al. (2019), not stated by the linked declaration. The resulting synchrony is not determined by the synchrony of each driver alone: the cross-covariance terms between drivers (interaction effects) can raise or lower it.
 
 ## Sources
 

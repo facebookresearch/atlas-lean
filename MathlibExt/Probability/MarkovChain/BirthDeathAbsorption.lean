@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
+public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import MathlibExt.Probability.MarkovChain.AbsorptionTimes
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
@@ -54,6 +56,10 @@ conditional fixation times of Taylor, Iwasa and Nowak.
   `BirthDeathChain.condMeanAbsorptionTime_zero_eq`: the mean absorption times.
 * `BirthDeathChain.condMeanAbsorptionTime_one_last_eq`: the symmetry of conditional absorption
   times from the states next to the endpoints.
+* `BirthDeathChain.of_prob_mem_rowStochastic`, `BirthDeathChain.exists_pow_apply_pos_last` and
+  `BirthDeathChain.tendsto_pow_apply_last`: the chain as the matrix `Matrix.of (prob a b N)`, its
+  reachability of the top state, and its absorption probability `S i / S N` there, which needs
+  no hypothesis of certain absorption.
 
 ## References
 
@@ -504,5 +510,182 @@ theorem condMeanAbsorptionTime_one_last_eq {N : ℕ} (hN : 2 ≤ N) {P : Stochas
   refine sum_congr rfl fun j _ => ?_
   rw [one_sub_div hS.ne', div_div]
   ring
+
+/-! ### The chain as a matrix, and its absorption probability at the top state
+
+`Matrix.of (prob a b N)` is the chain's transition matrix as an ordinary matrix over the states
+`{0, …, N}`, rather than as a `StochasticMatrix`. For step probabilities that are nonnegative,
+sum to at most `1` and vanish at the endpoints, it is stochastic; when they are also positive at
+the interior states, every state but `0` reaches `N`, and, for `N ≠ 0`, the probability of
+being at `N` after `n` steps converges to `S i / S N`. This repeats `tendsto_matPow_last`
+without its hypothesis of certain absorption, which the maximum principle gives for free here.
+-/
+
+section OfProb
+
+variable {N : ℕ}
+
+-- The entries of the chain's matrix are nonnegative when the step probabilities are
+-- nonnegative and sum to at most `1` at every state.
+theorem of_prob_nonneg (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+    (i j : Fin (N + 1)) : 0 ≤ Matrix.of (prob a b N) i j := by
+  obtain ⟨ha, hb, hab⟩ := hle i (Nat.lt_succ_iff.1 i.2)
+  change 0 ≤ prob a b N i j
+  unfold prob
+  split_ifs
+  · exact ha
+  · exact hb
+  · linarith
+  · exact le_rfl
+
+/-- **A birth–death chain is a stochastic matrix.** Let `a` and `b` be step probabilities that
+are nonnegative and sum to at most `1` at every state `i ≤ N`, and that vanish at the endpoints,
+`a 0 = b 0 = a N = b N = 0`. Then the chain's transition matrix `Matrix.of (prob a b N)` is
+row-stochastic.
+
+Source: derived here, from the one-step expectation `BirthDeathChain.sum_prob_mul` at the
+interior states and from `BirthDeathChain.prob_zero` and `BirthDeathChain.prob_last` at the
+endpoints. -/
+theorem of_prob_mem_rowStochastic (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+    (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) :
+    Matrix.of (prob a b N) ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) := by
+  rw [Matrix.mem_rowStochastic_iff_sum]
+  refine ⟨of_prob_nonneg hle, fun i => ?_⟩
+  have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
+  change ∑ j, prob a b N i j = 1
+  rcases Nat.eq_zero_or_pos (i : ℕ) with hi0 | hi0
+  · obtain rfl : i = 0 := Fin.ext hi0
+    rw [Finset.sum_congr rfl fun j _ => prob_zero ha0 hb0 j]
+    simp
+  rcases eq_or_lt_of_le hiN with hiN' | hlt
+  · obtain rfl : i = Fin.last N := Fin.ext (by simpa using hiN')
+    rw [Finset.sum_congr rfl fun j _ => prob_last haN hbN j]
+    simp
+  · simpa using sum_prob_mul i hi0 hlt (fun _ => 1)
+
+-- When both step probabilities vanish at `0`, that endpoint absorbs: its diagonal entry is `1`.
+theorem of_prob_zero_zero (ha0 : a 0 = 0) (hb0 : b 0 = 0) :
+    Matrix.of (prob a b N) 0 0 = 1 := by
+  change prob a b N 0 0 = 1
+  rw [prob_zero ha0 hb0]
+  simp
+
+-- When both step probabilities vanish at `N`, that endpoint absorbs: its diagonal entry is `1`.
+theorem of_prob_last_last (haN : a N = 0) (hbN : b N = 0) :
+    Matrix.of (prob a b N) (Fin.last N) (Fin.last N) = 1 := by
+  change prob a b N (Fin.last N) (Fin.last N) = 1
+  rw [prob_last haN hbN]
+  simp
+
+/-- **Every state but `0` reaches the top state.** Let `a` and `b` be step probabilities that are
+nonnegative and sum to at most `1` at every state `i ≤ N`, with `a` positive at the interior
+states, `0 < a m` for `0 < m < N`. Then from every state `i` with `0 < i` some power of the
+chain's matrix has a positive entry at `N`: `0 < (Matrix.of (prob a b N) ^ n) i N` for some
+`n`.
+
+Source: derived here, from `Matrix.exists_pow_apply_pos_iff_reflTransGen` and the up-steps
+`i → i + 1`, which have positive probability at the interior states; the argument is the one of
+`Domains.Biology.Ecology.BdDbMoran.exists_pow_pos_univ`, which walks to the absorbing state one
+step at a time. -/
+theorem exists_pow_apply_pos_last (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+    (hpos : ∀ m, 0 < m → m < N → 0 < a m) (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
+    ∃ n, 0 < (Matrix.of (prob a b N) ^ n) i (Fin.last N) := by
+  rw [Matrix.exists_pow_apply_pos_iff_reflTransGen (of_prob_nonneg hle)]
+  suffices key : ∀ k, ∀ i : Fin (N + 1), (i : ℕ) + k = N → 0 < (i : ℕ) →
+      Relation.ReflTransGen (fun x y => 0 < Matrix.of (prob a b N) x y) i (Fin.last N) from
+    key (N - (i : ℕ)) i (by omega) hi
+  intro k
+  induction k with
+  | zero =>
+    intro i hik _
+    obtain rfl : i = Fin.last N := Fin.ext (by simpa using hik)
+    exact .refl
+  | succ k ih =>
+    intro i hik hi0
+    have hiN : (i : ℕ) < N := by omega
+    have hstep : 0 < Matrix.of (prob a b N) i ⟨(i : ℕ) + 1, by omega⟩ := by
+      have hval : prob a b N i ⟨(i : ℕ) + 1, by omega⟩ = a i := by
+        unfold prob
+        simp
+      change 0 < prob a b N i _
+      rw [hval]
+      exact hpos i hi0 hiN
+    exact .head hstep (ih ⟨(i : ℕ) + 1, by omega⟩ (by simp; omega) (by simp))
+
+-- With step probabilities positive at the interior states, the normalized scale function is
+-- harmonic at an interior state `0 < i < N`: the first-step equation holds there.
+private theorem sum_prob_mul_scale (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m)
+    (i : Fin (N + 1))
+    (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N) :
+    ∑ j, Matrix.of (prob a b N) i j * (scale a b j / scale a b N) =
+      scale a b i / scale a b N := by
+  obtain ⟨p, hp⟩ : ∃ p, (i : ℕ) = p + 1 := ⟨(i : ℕ) - 1, by omega⟩
+  obtain ⟨hai, hbi⟩ := hpos i hi0 hiN
+  have hsum := sum_prob_mul (a := a) (b := b) i hi0 hiN (fun n => scale a b n / scale a b N)
+  have hstep : a i * (scale a b ((i : ℕ) + 1) - scale a b i) =
+      b i * (scale a b i - scale a b ((i : ℕ) - 1)) := by
+    have h1 : scale a b ((i : ℕ) + 1) = scale a b i + rho a b i := scale_succ a b _
+    have h2 : scale a b (p + 1) = scale a b p + rho a b p := scale_succ a b p
+    have hrho : rho a b (p + 1) = rho a b p * (b (p + 1) / a (p + 1)) := rho_succ a b p
+    rw [hp] at h1 ⊢
+    rw [Nat.add_sub_cancel, h1, h2, hrho, ← hp]
+    field_simp
+    ring
+  change ∑ j, prob a b N i j * (scale a b j / scale a b N) = _
+  rw [hsum]
+  rcases eq_or_ne (scale a b N) 0 with hz | hz
+  · simp [hz]
+  · field_simp
+    linarith [hstep]
+
+/-- **Absorption probability of a birth–death chain at the top state.** Let `N ≠ 0` and let `a`
+and `b` be step probabilities that are nonnegative and sum to at most `1` at every state `i ≤ N`,
+that are positive at the interior states and that vanish at the endpoints,
+`a 0 = b 0 = a N = b N = 0`. Then for every state `i`, the entry at `N` of the `n`-th power of
+the chain's matrix converges, as `n → ∞`, to `S i / S N`, where `S` is the scale function
+`BirthDeathChain.scale`. Since the state `N` absorbs, that entry is the probability that the
+chain started at `i` has been absorbed at `N` by time `n`, so its limit is the probability of
+absorption at `N`.
+
+Source: derived here. `BirthDeathChain.tendsto_matPow_last` is the same limit for the chain as a
+`StochasticMatrix`, under the additional hypothesis that absorption at an endpoint is certain;
+here the maximum principle `Matrix.limUnder_pow_apply_eq_of_harmonic` needs only that every
+state but `0` reaches `N`, as in
+`Domains.Biology.Ecology.BdDbMoran.fixationProbFrom_replacementMatrix_eq`. -/
+theorem tendsto_pow_apply_last (hN : N ≠ 0)
+    (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+    (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m) (ha0 : a 0 = 0) (hb0 : b 0 = 0)
+    (haN : a N = 0) (hbN : b N = 0) (i : Fin (N + 1)) :
+    Tendsto (fun n => (Matrix.of (prob a b N) ^ n) i (Fin.last N)) atTop
+      (𝓝 (scale a b i / scale a b N)) := by
+  have hP := of_prob_mem_rowStochastic hle ha0 hb0 haN hbN
+  have hzz := of_prob_last_last (a := a) (b := b) (N := N) haN hbN
+  have hSN : 0 < scale a b N := scale_pos hpos (Nat.pos_of_ne_zero hN) le_rfl
+  have hlim := Matrix.limUnder_pow_apply_eq_of_harmonic hP (B := {0, Fin.last N})
+    (by
+      rintro x (rfl | rfl)
+      · exact of_prob_zero_zero ha0 hb0
+      · exact hzz)
+    (by
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+      obtain ⟨n, hn⟩ := exists_pow_apply_pos_last hle (fun m hm0 hmN => (hpos m hm0 hmN).1) x
+        (Nat.pos_of_ne_zero fun h => hx.1 (Fin.ext h))
+      exact ⟨n, Fin.last N, by simp, hn⟩)
+    (z := Fin.last N) (by simp) (φ := fun j => scale a b j / scale a b N)
+    (by
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+      exact (sum_prob_mul_scale hpos x (Nat.pos_of_ne_zero fun h => hx.1 (Fin.ext h))
+        (lt_of_le_of_ne (Nat.lt_succ_iff.1 x.2) fun h => hx.2 (Fin.ext h))).symm)
+    (by simp [div_self hSN.ne'])
+    (by
+      rintro x (rfl | rfl) hx
+      · simp [scale_zero]
+      · exact absurd rfl hx) i
+  have htend := Matrix.tendsto_pow_apply_of_absorbing hP hzz i
+  rwa [hlim] at htend
+
+end OfProb
 
 end MathlibExt.Probability.BirthDeathChain

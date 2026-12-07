@@ -11,10 +11,11 @@ The number $\eta$ is positive. There are sequences $n_j\to\infty$ and $P_j\subse
 ## Proof depends on
 
 - Construct the sequence with the stated determinant separation and prove that its sizes diverge.
+- [Triangle area after projective normalization](triangle-area-after-projective-normalization.md)
 
 ## Expansion
 
-Separate the finite configuration construction from the asymptotic divergence. Preserve the explicit exponent instead of replacing it by an existential positive exponent.
+Separate the finite configuration construction from the asymptotic divergence. The construction divides each column by its positive third coordinate. Use the projective area formula to turn a lower bound on the original determinants and an upper bound on those coordinates into an area bound in the unit square. Preserve the explicit exponent instead of replacing it by an existential positive exponent.
 
 ## Sources
 

@@ -2,13 +2,15 @@
 
 No algorithm decides, given a blind alternating finite automaton, whether some input is accepted with some certificate.
 
-**Theorem.** The emptiness problem for [blind alternating finite automata](blind-alternating-finite-automata.md) is undecidable: there is no algorithm that, given a BAFA $B$, decides whether there exist an input $w$ and a certificate $c$ such that $B$ accepts $w$ with certificate $c$.
+**Theorem.** The [emptiness problem](is-empty.md) for [blind alternating finite automata](blind-alternating-finite-automata.md) is undecidable: there is no algorithm that, given a BAFA $B$, decides whether there exist an input $w$ and a certificate $c$ such that $B$ [accepts $w$ with certificate $c$](accepts-with-certificate.md).
 
 The input alphabet is part of the instance; the reduction uses inputs over $\{0,1,\kappa\}$ with a separator $\kappa$. Since blind alternation is a special case of private alternation, emptiness is also undecidable for realtime private alternating finite automata.
 
 ## Depends on
 
 - [Blind alternating finite automata](blind-alternating-finite-automata.md)
+- [Emptiness of a BAFA](is-empty.md)
+- [BAFA acceptance with a certificate](accepts-with-certificate.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

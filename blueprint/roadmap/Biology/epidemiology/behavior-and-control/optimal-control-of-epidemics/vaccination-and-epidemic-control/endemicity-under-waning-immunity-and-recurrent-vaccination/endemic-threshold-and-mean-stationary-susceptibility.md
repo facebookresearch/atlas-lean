@@ -25,9 +25,17 @@ $$
 $$
 
 An endemic equilibrium exists whenever $R_0\Sigma > 1$. If $\sigma$ is deterministic, or of SIRS type $\sigma(a) = \mathbf 1_{\{a \ge T_R\}}$ with $\mathbb{E}[T_R] < \infty$, then $F_e$ is increasing and there is a unique endemic equilibrium if and only if $R_0\Sigma > 1$, and none otherwise.
-4. *Optimal dose timing.* Write $\Phi(t) = \int_0^t \mathbb{E}[\sigma(a)]\,da$, a convex function, so $\Sigma = \mathbb{E}[\Phi(T_V)]/\mathbb{E}[T_V]$. Among vaccination policies using the same number of doses per unit time, $\mathbb{E}[T_V] = m$, Jensen's inequality gives $\Sigma \ge \Phi(m)/m$, with equality for evenly spaced doses $T_V \equiv m$. More generally, if $T_1 \preceq T_2$ in the convex order (same mean, less dispersed), then $\Sigma_1 \le \Sigma_2$; and scaling $T_V \mapsto mT_V$ makes $\Sigma$ increasing in $m$.
+4. *Optimal dose timing.* Write $\Phi(t) = \int_0^t \mathbb{E}[\sigma(a)]\,da$, a convex function, so $\Sigma = \mathbb{E}[\Phi(T_V)]/\mathbb{E}[T_V]$. Among vaccination policies using the same number of doses per unit time, $\mathbb{E}[T_V] = m$, Jensen's inequality gives $\Sigma \ge \Phi(m)/m$, with equality for evenly spaced doses $T_V \equiv m$. More generally, if $T_1 \preceq T_2$ in the convex order (same mean, less dispersed), then $\Sigma_1 \le \Sigma_2$; and scaling $T_V \mapsto mT_V$ makes $\Sigma$ non-decreasing in $m$.
 
 Thus, under the hypotheses of item 3 ($\sigma$ deterministic or of SIRS type), recurrent vaccination prevents an endemic equilibrium exactly when it lowers the stationary mean susceptibility to $\Sigma \le 1/R_0$ (at $\Sigma = 1/R_0$ there is none). For general random $\sigma$ the source proves only that an endemic equilibrium exists when $\Sigma > 1/R_0$ and leaves the converse open (its Section 3.2). Regular schedules are the most dose-efficient way to lower $\Sigma$.
+
+## Remarks
+
+Foutel-Rodier, Charpentier and Guérin write that "the function $m \mapsto \mathbb{E}[\Phi(mT_V)]/\mathbb{E}[mT_V]$ is increasing" (Section 4.2), while they call the susceptibility curves "non-decreasing" (Section 2) and prove that $F_e$ "is increasing" from $F_e'(x) > 0$ (proof of Proposition 4). It is not increasing for every susceptibility law; see the Expansion.
+
+## Expansion
+
+Derived here, not stated in the source: $\Sigma$ of the law of $mT_V$ equals $\mathbb{E}[\Phi(mT_V)/m]/\mathbb{E}[T_V]$, and since $\Phi$ is convex with $\Phi(0) = 0$, $\Phi(mt)/m$ is non-decreasing in $m > 0$ for each $t \ge 0$, so $\Sigma$ is non-decreasing in $m$. It need not be increasing. In the source's SIS case, $\sigma \equiv 1$ (no immunity after infection or vaccination), $\Phi(t) = t$ and $\Sigma = 1$ for every $m$. In its SIRS case with $\sigma(a) = \mathbf 1_{\{a \ge 1\}}$ and $T_V$ uniform on $[0,1]$, $\Phi(t) = (t-1)_+$, so $\Sigma = \mathbb{E}[(mT_V - 1)_+]/(m/2) = 0$ for every $m \le 1$, and $\Sigma > 0$ for $m > 1$.
 
 ## Depends on
 

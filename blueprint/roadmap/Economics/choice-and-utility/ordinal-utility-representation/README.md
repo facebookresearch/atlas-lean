@@ -1,5 +1,7 @@
 # Ordinal utility representation
 
+- [EconCS foundations: players, preferences, profiles and utility](players-preferences-profiles-and-utility.md)
+  Start here for a semester of worked examples connecting preference rankings to choices over lotteries and games.
 - [Utility representation of a preference](represents.md)
 - [Utility-maximizing choice from a menu](utility-choice.md)
 - [Ordinal invariance of utility representations](comp-strict-mono.md)

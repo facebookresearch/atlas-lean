@@ -23,6 +23,8 @@ public import MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits
 public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
 public import MathlibExt.NumberTheory.HigherANumbersLatticeCountSums
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -36,8 +38,12 @@ only value for which the identity holds at `N = L`.
 The remaining statements follow the paper's Sections 2-4: base-`p` digits of rationals and their
 periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ` and its variant
 `δ₀`, sums of floors and of `δ`, and the expansion of the higher `a`-numbers. Statements about
-`a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). Statements
-follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
+`a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
+theorem `higherANumberLatticeCount_period_small_d` is proved in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`, and
+`sum_higherANumberDelta_by_exponent` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`.
+Statements follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
 -/
 
 open Finset
@@ -142,29 +148,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Splitting the sum of $\delta$ by powers of $p$.** Let $p$ be a prime, $d$ a natural number
-dividing $p - 1$, $x \ge 1$ a rational number and $n$ a natural number. With $\tau = (p + 1)/d$,
-let $\delta(i)$ be $0$ if the sequence of base-$p$ digits of $\tau i$ at $p^0, p^1, p^2, \ldots$
-is lexicographically larger than its sequence of digits at $p^{-1}, p^{-2}, \ldots$, and $1$
-otherwise, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
-$$
-\sum_{i=1}^{\lfloor x^{-1} p^n \rfloor} \delta(i) =
-\sum_{e=0}^{n} \sum_{1 \le i \le \lfloor x^{-1} p^e \rfloor, p \nmid i} \delta(i) =
-\sum_{e=0}^{n} \sum_{i=1}^{\lfloor x^{-1} p^e \rfloor} \delta_0(i).
-$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 8 (`integers-2026-A78-lem-8`). -/
-public theorem_wanted sum_higherANumberDelta_by_exponent (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) {x : ℚ} (hx : 1 ≤ x) (n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i ∧
-      ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ e / x⌋₊, higherANumberDeltaZero p d i
 
 /-- **Sum of $p^n - \lfloor x i \rfloor$.** Let $p$ be a prime and $x$ a positive rational with
 $v_p(x) \ge 0$. Let $x_D$ be the prime-to-$p$ part of the denominator of $x$, let $D_{x^{-1}}$
@@ -394,36 +377,6 @@ public theorem_wanted higherANumberLatticeCount_eq_explicit_linear_add_periodic 
         ν (n + Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2) = ν n) ∧
       ∀ L' : ℕ, 0 < L' → (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n → ν (n + L') = ν n) →
         Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2 ∣ 2 * L'
-
-/-- **Period of higher $a$-numbers for $d = 1$ or $d = 2$.** Let $p$ be a prime, let $d$ be $1$
-or $2$ with $d \mid p - 1$, let $r \ge 1$, let $\tau = (p + 1)/d$ and
-$\gamma = ((p - 1) r + (p + 1))/d$, and for each natural number $n$ let $A_r(n)$ be the
-lattice-point count for the $r$-th higher $a$-number at level $n$ and
-$R(n) = A_r(n) - \frac{1}{2} (\tau^{-1} - \gamma^{-1}) p^{2n}$. Let $L$ be the period and $D$ the
-delay of the base-$p$ expansion of $\gamma^{-1}$. Then $R(n + L) = R(n)$ for every natural number
-$n \ge D$, and $L \mid 2L'$ for all natural numbers $L' > 0$ and $N$ such that
-$R(n + L') = R(n)$ for every $n \ge N$.
-
-In particular $R$ has no linear term in $n$, and its minimal eventual period is $L$ when $L$ is
-odd and $L$ or $L/2$ when $L$ is even.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 6 (`integers-2026-A78-cor-6`). -/
-public theorem_wanted higherANumberLatticeCount_period_small_d (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) (hd12 : d = 1 ∨ d = 2) (r : ℕ) (hr : 0 < r) :
-    (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n →
-        higherANumberLatticeCount p d r (n + basePPeriod p (towerGamma p d r)⁻¹) -
-            1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) *
-              (p : ℚ) ^ (2 * (n + basePPeriod p (towerGamma p d r)⁻¹)) =
-          higherANumberLatticeCount p d r n -
-            1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n)) ∧
-      ∀ L' N : ℕ, 0 < L' → (∀ n ≥ N,
-          higherANumberLatticeCount p d r (n + L') -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * (n + L')) =
-            higherANumberLatticeCount p d r n -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n)) →
-        basePPeriod p (towerGamma p d r)⁻¹ ∣ 2 * L'
 
 /-- **The lattice-point count for $r = p + 1$.** Let $p$ be a prime and $d$ a natural number
 dividing $p - 1$. Put $\tau = (p + 1)/d$ and $\gamma = ((p - 1)(p + 1) + (p + 1))/d$, the value

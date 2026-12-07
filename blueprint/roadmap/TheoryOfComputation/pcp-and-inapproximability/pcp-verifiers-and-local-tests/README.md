@@ -16,3 +16,4 @@
 - [Equality of accepting views](eq-of-coins-eq-of-answers-eq.md)
 - [Distinct views of the same random string are adjacent](fglss-graph-adj-of-coins-eq.md)
 - [Acceptance is the existence of a matching vertex](accepts-iff-exists-fglss-view.md)
+- [Interactive proofs with perfect completeness and perfect soundness](perfect-soundness-ip.md)
