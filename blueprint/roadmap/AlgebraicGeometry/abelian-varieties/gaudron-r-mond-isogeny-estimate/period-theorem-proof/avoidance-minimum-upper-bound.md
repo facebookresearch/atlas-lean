@@ -23,7 +23,7 @@ $$x(B)\, \delta(A, L, B)^2 \le \gamma_{2t} \Bigl(\frac{(g - t)!}{g!}\Bigr)^{1/t}
 For $t = 1$, $\gamma_2 = 2/\sqrt{3}$ gives the bound. For $t \ge 2$, $(g - t)!/g! \le 1/t!$; for $t
 \in \{2, 3\}$ the values $\gamma_4 = \sqrt{2}$ and $\gamma_6 = 2/3^{1/6}$ give $\gamma_{2t}\,
 t!^{-1/t} \le 1$; for $t \ge 4$ Blichfeldt's bound $\gamma_{2t}\, t!^{-1/t} \le \frac{2}{\pi} (t +
-1)^{1/t}$ and the [estimate](one-plus-t-root-bound.md) $(1 + t)^{1/t} \le \pi/2$ conclude.
+1)^{1/t}$ and the [estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/one-add-rpow-one-div-le-pi-div-two.md) $(1 + t)^{1/t} \le \pi/2$ conclude.
 
 ## Depends on
 
@@ -39,7 +39,7 @@ t!^{-1/t} \le 1$; for $t \ge 4$ Blichfeldt's bound $\gamma_{2t}\, t!^{-1/t} \le 
 - [Covolume of the lattice of periods](covolume-of-the-period-lattice.md)
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $h^0 = \deg /
   (\dim)!$ (Riemann–Roch)
-- [A numerical bound for Blichfeldt's estimate](one-plus-t-root-bound.md), $(1 + t)^{1/t} \le
+- [A numerical bound for Blichfeldt's estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/one-add-rpow-one-div-le-pi-div-two.md), $(1 + t)^{1/t} \le
   \pi/2$ for $t \ge 4$
 
 ## Sources

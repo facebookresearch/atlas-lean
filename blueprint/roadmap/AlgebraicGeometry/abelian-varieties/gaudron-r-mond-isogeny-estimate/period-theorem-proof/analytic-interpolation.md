@@ -22,7 +22,7 @@ theorem](key-theorem.md).
 
 Their proof (pp. 15–16): for $S = 1$ the statement is a tautology, so let $S \ge 2$, $P =
 \prod_{j = 1 - S}^{S - 1} (X - j)$ and $Q = P^T$. Apply [Hermite's interpolation
-formula](hermite-interpolation-formula.md) at the points $z$ with $\min(\lvert z \rvert, 2 \lvert 1 -
+formula](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md) at the points $z$ with $\min(\lvert z \rvert, 2 \lvert 1 -
 z \rvert, 2 \lvert 1 + z \rvert) = 1$, which lie at distance at least $\varepsilon$ from the small
 circles $\Gamma_j$. On $\Gamma = \{ \lvert \zeta \rvert = S \}$, $\lvert \zeta - z \rvert \ge S -
 3/2 \ge S/4$ and $\lvert Q(\zeta) \rvert \ge (2S - 1)!^T$, so the integral over $\Gamma$ is at most
@@ -32,15 +32,15 @@ z \rvert \ge \varepsilon$ and $\lvert Q(\zeta) \rvert \ge (S - 1)!^{2T} \pi^{-T}
 the interpolation polynomial](interpolation-polynomial.md), items (1), (2) and (4), which also give
 $\lvert Q(z) \rvert \le (S - 1)!^{2T} \pi^{-T} (\operatorname{sh} \pi)^T$ (item (3)); the maximum
 principle bounds $\lvert f \rvert_1$ by the supremum on the curve. The second form follows with
-$\varepsilon = 1/12$ and the [numerical estimates](interpolation-numerics.md) $\frac{(S - 1)!^2
+$\varepsilon = 1/12$ and the [numerical estimates](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md) $\frac{(S - 1)!^2
 \operatorname{sh} \pi}{\pi (2S - 1)!} \le \frac{8 \operatorname{sh} \pi}{3 \pi} 4^{-S}$, $\frac{8
 \operatorname{sh} \pi}{3 \pi} \le 10$ and $\frac{\operatorname{sh} \pi}{\cos(\pi/12)} \le 12$.
 
 ## Proof depends on
 
 - [Bounds for the interpolation polynomial](interpolation-polynomial.md) (Lemme 5.2)
-- [Hermite's interpolation formula on circles](hermite-interpolation-formula.md)
-- [Numerical estimates for the interpolation lemma](interpolation-numerics.md)
+- [Hermite's interpolation formula on circles](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md)
+- [Numerical estimates for the interpolation lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md)
 
 ## Sources
 
