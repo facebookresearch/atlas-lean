@@ -263,15 +263,13 @@ private lemma exists_direction {F : Type*} [Field F] (p : ℕ) [CharP F p]
   let v (g : G) : F →* F := (g : RingAut F).toRingHom.toMonoidHom
   have hv : Function.Injective v := fun g h eq => Subtype.ext <| RingEquiv.ext
     (fun x => DFunLike.congr_fun eq x)
-  have hzero : ∑ g ∈ ξ.support, (ξ g : F) • (v g : F → F) = 0 := by
-    ext b
-    simpa [Finset.sum_apply, v] using h b
   apply hξ
   intro g
   apply (CharP.intCast_eq_zero_iff F p _).mp
   by_cases hg : g ∈ ξ.support
-  · exact linearIndependent_iff'.mp ((linearIndependent_monoidHom F F).comp v hv)
-      ξ.support (fun g => (ξ g : F)) hzero g hg
+  · by_contra hne
+    obtain ⟨i, _, hig, hvi⟩ := exists_collision ξ.support v (fun g => (ξ g : F)) g hg hne h
+    exact hig (hv hvi)
   · simp [Finsupp.notMem_support_iff.mp hg]
 
 private lemma zpow_parts {F : Type*} [Field F] (x : F) (n : ℤ) :
