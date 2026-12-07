@@ -15,12 +15,14 @@ To see this, write current balance at the midpoint: $(E-V_m)/R_1=V_m/R_2+V_m/R_m
 
 In Kuphaldt's example both divider resistors are $250$ megohms, the meter is $10$ megohms and the supply is $24$ volts. The unloaded midpoint is at $12$ volts, but the meter reads $12(10/135)=8/9$ volt. That is the actual voltage across the meter after connection, not a calibration fault.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
 - [Voltage and current at a resistively loaded port](../../circuit-theory/kron-reduction-and-thevenin-norton-equivalents/one-port-resistive-load.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
 - [Voltage and current at a resistively loaded port](../../circuit-theory/kron-reduction-and-thevenin-norton-equivalents/one-port-resistive-load.md)
