@@ -1,3 +1,5 @@
 # State
 
-`n + 1` isoforms, labelled `0, …, n`, represent the page's `J` isoforms.
+A state `(γ, E, Z)` of the collapsed Gibbs chain: the consistent-group probability `γ`, the
+indicator `E d` that sample `d` is in the consistent group, and the isoform origin
+`Z r ∈ {0, …, n}` of every read `r`; the `n + 1` labels stand for the source's `J` isoforms.

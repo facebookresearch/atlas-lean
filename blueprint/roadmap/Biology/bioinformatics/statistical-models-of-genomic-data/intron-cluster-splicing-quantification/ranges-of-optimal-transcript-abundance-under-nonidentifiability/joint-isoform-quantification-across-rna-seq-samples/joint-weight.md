@@ -1,4 +1,7 @@
 # Joint Weight
 
-`L r j` is the generative likelihood of the fixed observed read `r` under isoform `j`.
-The product expresses conditional independence of reads and indicators.
+For a full state `((γ, E, Z), α, β)`, the product
+`∏_d γ^{E_d} (1 − γ)^{1 − E_d} · ∏_d P(Z^{(d)} | τ^{(d)}) · ∏_r L r (Z r)`, where `τ^{(d)} = α`
+if `E d` and `β d` otherwise, and `P(Z^{(d)} | τ^{(d)})` is `categoricalSeqKernel` evaluated at
+the origins of sample `d`; `L r j` is the generative likelihood of the observed read `r` under
+isoform `j`.
