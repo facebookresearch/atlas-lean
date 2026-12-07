@@ -20,6 +20,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Finite spectra](finite-spectra.md)
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
 - [The reduced cohomology theory of a spectrum](spectrum-cohomology.md)
+- [The cohomology sequence of a based CW cofiber at a fixed spectrum](fixed-spectrum-cofiber-cohomology-sequence.md)
 - [Generalized homology represented by a spectrum](generalized-homology.md)
 - [Brown representability for reduced cohomology theories](brown-representability.md)
 - [Milnor exact sequence for a CW union](milnor-exact-sequence.md)
