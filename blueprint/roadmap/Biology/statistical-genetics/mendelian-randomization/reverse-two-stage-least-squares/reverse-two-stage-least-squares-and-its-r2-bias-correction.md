@@ -18,13 +18,13 @@ Hence $\hat\theta$ is unbiased under $H_0 : \theta = 0$, and for $\theta \ne 0$ 
 
 **Corrected estimator.** $\tilde\theta = \hat\theta/(1 - \kappa)$, with $1 - \kappa$ estimated by the Olkin–Pratt or adjusted $R^2$ of the stage-1 regression; as $n_1 \to \infty$, $1 - \kappa$ converges to the population $R^2$, and Theorem 1 gives the asymptotic normal distribution of $\tilde\theta$ including the extra variance term $(Z_1\beta)^{\top}\varepsilon\,\theta/x_1^{\top}x_1$.
 
-## Depends on
-
-- [Linear moment model for instrumental variables](../linear-moment-model.md)
-
 ## Expansion
 
 Substituting $\hat y_1 = Z_1\beta\theta + Z_1(\widetilde{\beta\theta} - \beta\theta)$ and $Z_1\beta = x_1 - \varepsilon$ gives $x_1^{\top}Z_1\beta = x_1^{\top}x_1 - \varepsilon^{\top}\varepsilon - (Z_1\beta)^{\top}\varepsilon$, which yields the decomposition. The term $(Z_1\beta)^{\top}\varepsilon$ has mean zero because $\varepsilon$ is independent of $Z_1$, while $\varepsilon^{\top}\varepsilon/x_1^{\top}x_1$ estimates the unexplained stage-1 variance fraction: the genetically predicted outcome only carries the heritable part of the exposure, so regressing the full exposure on it attenuates the slope by $R^2$. Unlike two-stage least squares, which uses the predicted exposure as a regressor and so suffers from weak-instrument bias toward the confounded estimate, the predicted quantity here is the response, so the stage-1 sample appears only through $x_1$, and type I error under $\theta = 0$ is controlled without bias correction. Uncorrected sample $R^2$ overstates $1 - \kappa$, which is why an unbiased $R^2$ estimator is used when instruments are weak.
+
+Statement prerequisites:
+
+- [Linear moment model for instrumental variables](../linear-moment-model.md)
 
 ## Sources
 
