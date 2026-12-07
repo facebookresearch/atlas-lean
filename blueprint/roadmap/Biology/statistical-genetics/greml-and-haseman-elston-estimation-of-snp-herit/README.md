@@ -118,3 +118,9 @@
 - [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
 
 - [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Is GREMLLaw](is-gremllaw.md)
+
+- [Effect Variance](effect-variance.md)
+
+- [Standardized Genotypes](standardized-genotypes.md)
