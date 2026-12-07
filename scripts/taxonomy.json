@@ -2561,6 +2561,7 @@
   "CSLibExt/Algorithms/Lean/DataStructures/SinglyLinkedList": {"to": "ComputerScience/data-structures/linear-structures", "title": "Singly linked list"},
   "CSLibExt/Algorithms/Lean/DataStructures/SkipList": {"to": "ComputerScience/data-structures/search-trees", "title": "Skip list"},
   "CSLibExt/Algorithms/Lean/DataStructures/SkipList/Erase": {"to": "ComputerScience/data-structures/search-trees", "title": "Skip list"},
+  "CSLibExt/Algorithms/Lean/DataStructures/SkipListSearchCost": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "CSLibExt/Algorithms/Lean/DataStructures/SparseTable": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Sparse table"},
   "CSLibExt/Algorithms/Lean/DataStructures/SplayTree": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay tree"},
   "CSLibExt/Algorithms/Lean/DataStructures/SplayTree/Amortized": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay tree"},
