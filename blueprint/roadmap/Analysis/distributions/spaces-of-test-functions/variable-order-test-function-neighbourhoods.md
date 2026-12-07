@@ -10,7 +10,7 @@ $$
  \text{whenever }x\in\Omega,\ \alpha\in\mathbb N^r,\ |\alpha|\le1/\varepsilon(x)\}.
 $$
 
-**These sets are an open neighbourhood basis for the LF topology.** On a compact set only finitely many orders are tested; there need not be a single order bound on all of $\Omega$.
+**These sets are an open neighbourhood basis for the LF topology.**
 
 ## Proof sketch
 
