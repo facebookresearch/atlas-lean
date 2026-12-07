@@ -2,7 +2,8 @@
 
 - TOPP 9: [Edge nets of convex polyhedra](edge-nets-of-convex-polyhedra.md)
 - TOPP 28: [Connectivity under tetrahedral flips](connectivity-under-tetrahedral-flips.md)
-- TOPP 29: [Tetrahedralizations admitting a Hamiltonian traversal](tetrahedralizations-admitting-a-hamiltonian-traversal.md)
+- [TOPP 29: Hamiltonian tetrahedralizations using only original vertices](hamiltonian-tetrahedralizations-original-vertices.md)
+- [Face-to-face tetrahedralizations and their dual graphs](face-to-face-tetrahedralizations.md)
 - TOPP 31: [Escape from finite segment mirrors](escape-from-finite-segment-mirrors.md)
 - TOPP 32: [Alternating edge orientations on polyhedral maps](alternating-edge-orientations-on-polyhedral-maps.md)
 - TOPP 42: [Unfoldings with vertex contacts](unfoldings-with-vertex-contacts.md)
