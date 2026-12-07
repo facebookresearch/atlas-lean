@@ -27387,6 +27387,7 @@
   "WantedExt/ComputerScience/BidirectionalTypingWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Type checking for the simply typed lambda calculus"},
   "WantedExt/ComputerScience/Binary32AddNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
+  "WantedExt/ComputerScience/BinarySearchTreePointSetsWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "The Geometric View of Binary Search Tree Access"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
