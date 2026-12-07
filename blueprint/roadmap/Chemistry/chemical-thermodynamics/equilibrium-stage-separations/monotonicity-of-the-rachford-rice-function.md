@@ -6,11 +6,11 @@ Then $g$ has a root in $(0, 1)$ if and only if $g(0) = \sum_i z_i K_i - 1 > 0$ a
 $\sum_i z_i K_i > 1$ and $\sum_i z_i/K_i > 1$; the root is then unique. The root is $\beta = 0$ when $\sum_i z_i K_i = 1$ and
 $\beta = 1$ when $\sum_i z_i/K_i = 1$. If $K_i = 1$ for every $i$ with $z_i > 0$, then $g \equiv 0$ and every $\beta$ is a root.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Flash balance and the Rachford–Rice equation](flash-balance-and-the-rachford-rice-equation.md)
-
-## Proof depends on
 
 ## Sources
 
