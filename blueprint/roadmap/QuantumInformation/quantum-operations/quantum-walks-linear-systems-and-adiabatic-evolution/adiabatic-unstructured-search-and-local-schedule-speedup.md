@@ -8,7 +8,7 @@ $$
 H(s) = (1 - s)\bigl(I - |u\rangle\langle u|\bigr) + s\bigl(I - |m\rangle\langle m|\bigr).
 $$
 
-On the invariant subspace $\operatorname{span}\{|m\rangle, |m^\perp\rangle\}$ (where $|m^\perp\rangle = \frac{1}{\sqrt{N-1}}\sum_{x \neq m} |x\rangle$), the two lowest eigenvalues of $H(s)$ are $\frac{1}{2}(1 \mp \Delta(s))$ with exact gap
+The gap between the two lowest eigenvalues of $H(s)$ is
 
 $$
 \Delta(s) = \sqrt{1 - 4\left(1 - \frac{1}{N}\right) s(1 - s)}, \qquad \Delta_{\min} = \Delta(1/2) = \frac{1}{\sqrt{N}}.

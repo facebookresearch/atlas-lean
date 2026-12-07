@@ -1,6 +1,6 @@
-# Adiabatic search with the linear schedule takes time of order N
+# Adiabatic search with the linear schedule succeeds in time of order N
 
-With the linear interpolation, the rigorous adiabatic theorem bounds the adiabatic search error by $C N/\tau$ for total time $\tau$, so the evolution needs time of order $N$.
+With the linear interpolation, the rigorous adiabatic theorem bounds the adiabatic search error by $C N/\tau$ for total time $\tau$, so time of order $N$ suffices.
 
 Let $n \ge 1$ and $N = 2^n$, let $|m\rangle \in \mathbb{C}^N$ be a marked basis state, let $|u\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} |x\rangle$ be the uniform superposition, let $H_0 = I - |u\rangle\langle u|$ and $H_1 = I - |m\rangle\langle m|$, and let $g(s)$ be the gap between the two lowest eigenvalues of $(1 - s) H_0 + s H_1$, whose minimum is $g_{\min} = N^{-1/2}$.
 

@@ -1,4 +1,4 @@
-# Adiabatic search with a gap-adapted schedule takes time of order the square root of N
+# Adiabatic search with a gap-adapted schedule succeeds in time of order the square root of N
 
 Slowing the interpolation where the gap is small brings the rigorous adiabatic search error down to $C\sqrt{N}/\tau$ for total time $\tau$.
 
