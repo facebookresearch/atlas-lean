@@ -25,8 +25,6 @@ use $\Lambda$ and $\Lambda^*$ in their small-maturity analysis of the model (see
 - [Saddlepoint of the exponent in the Heston call-price integral](saddlepoint-of-the-heston-exponent.md)
 - [Black–Scholes call prices at small maturity](black-scholes-call-at-small-maturity.md)
 - [Black–Scholes call prices at small maturity with constant volatility](black-scholes-call-at-small-maturity-constant-volatility.md)
-- [Asymptotic expansion of the Gaussian tail](gaussian-tail-expansion-with-remainder.md)
-- [The standard normal distribution function near zero](standard-normal-cdf-near-zero.md)
 
 ## Sources
 

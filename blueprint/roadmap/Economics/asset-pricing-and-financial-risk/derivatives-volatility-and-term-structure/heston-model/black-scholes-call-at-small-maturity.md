@@ -19,8 +19,11 @@ $$
 
 ## Proof depends on
 
-- [Asymptotic expansion of the Gaussian tail](gaussian-tail-expansion-with-remainder.md)
-- [The standard normal distribution function near zero](standard-normal-cdf-near-zero.md)
+None yet linked: the proof uses the standard Gaussian tail expansion $1 - \Phi(z) = \varphi(z)(z^{-1} - z^{-3} + O(z^{-5}))$ as $z \to \infty$ and the Maclaurin expansion $\Phi(z) = \frac12 + (2\pi)^{-1/2}(z - z^3/6 + O(z^5))$ as $z \to 0$.
+
+## Expansion
+
+- Add settled-source planned pages for the Gaussian tail asymptotic expansion and the standard normal CDF expansion near zero, and link them under `## Proof depends on`.
 
 With $d_\pm = (-x \pm \sigma_t^2t/2)/(\sigma_t\sqrt t)$, the price is $C_{\mathrm{BS}}/S_0 = N(d_+) - e^xN(d_-)$. For $x > 0$ both $d_\pm \to -\infty$, and the source inserts
 the asymptotic series $1 - N(z) = (2\pi)^{-1/2}e^{-z^2/2}(z^{-1} - z^{-3} + O(z^{-5}))$ as $z \to \infty$, uses $-d_-^2/2 + x = -d_+^2/2$, and expands
@@ -31,4 +34,4 @@ with $\sigma_t = \Sigma + ct/(2\Sigma) + O(t^2)$ gives the second formula.
 
 ## Sources
 
-- M. Forde, A. Jacquier and R. Lee, "The small-time smile and term structure of implied volatility under the Heston model", *SIAM Journal on Financial Mathematics* 3(1):690–708, 2012, <https://doi.org/10.1137/110830241>, Proposition 3.4 and its proof in Appendix 7.1. Read in the authors' accepted manuscript (King's College London repository).
+- M. Forde, A. Jacquier and R. Lee, "The small-time smile and term structure of implied volatility under the Heston model", *SIAM Journal on Financial Mathematics* 3(1):690–708, 2012, <https://doi.org/10.1137/110830241>, Proposition 3.4 and its proof in Appendix 7.1. Read in the authors' accepted manuscript (King's College London repository). The $x = 0$ coefficient $\frac{1}{2\Sigma\sqrt{2\pi}}(c - \Sigma^4/12)$ corrects the misprinted $(c/\Sigma - \Sigma^4/12)$ in Proposition 3.4 of that manuscript (matching Corollary 3.5 when $c = 0$).

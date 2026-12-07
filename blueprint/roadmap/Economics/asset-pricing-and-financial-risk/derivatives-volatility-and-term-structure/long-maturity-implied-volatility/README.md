@@ -1,6 +1,6 @@
 # Long-maturity implied volatility
 
-Let a nonnegative price process $S$ with $S_0 = 1$ and zero interest rate be a local martingale under a locally equivalent measure $P$,
+Let a nonnegative continuous-time price process $S = (S_t)_{t \ge 0}$ with right-continuous paths adapted to a right-continuous filtration $(\mathcal F_t)_{t \ge 0}$, $S_0 = 1$ and zero interest rate, be a local martingale under a locally equivalent measure $P$,
 with $P(S_t > 0) > 0$ for all $t$ and $S_t \to 0$ almost surely, and price calls by
 $C(0, \tau, e^{k}) = 1 - E[S_\tau \wedge e^{k}]$. Then the implied total variance satisfies
 

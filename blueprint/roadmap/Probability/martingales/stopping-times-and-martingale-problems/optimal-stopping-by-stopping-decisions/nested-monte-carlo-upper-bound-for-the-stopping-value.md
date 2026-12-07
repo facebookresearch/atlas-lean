@@ -16,25 +16,6 @@ $$
 If $W^1, W^2, \dots$ are independent copies of $W = \bigl((X_n)_n, (\tilde X^{n,j})_{n,j}\bigr)$ and $\hat U_K$ is the average over $k \le K$ of $\max_n(g(n, X_n) - \hat M_n)$ computed from $W^k$, then
 $E\,\hat U_K = U$ and $\hat U_K \to U$ almost surely.
 
-If moreover $E\,\Phi_{n+1}(X_{n+1}, \dots, X_N)^2 < \infty$ for every $n < N$ and, for $j \ne j'$, the continuation paths are conditionally uncorrelated in the sense that
-
-$$
-E[\Phi_{n+1}(\tilde X^{n,j})\Phi_{n+1}(\tilde X^{n,j'}) \mid \sigma(X_0, \dots, X_N)] = \bigl(\int\Phi_{n+1}\,dp_n(X_n, \cdot)\bigr)^2
-$$
-
-almost surely (as when they are drawn conditionally independently
-given the path), then with
-
-$$
-v_n(x) = \int\Phi_{n+1}^2\,dp_n(x, \cdot) - \bigl(\int\Phi_{n+1}\,dp_n(x, \cdot)\bigr)^2,
-$$
-
-$$
-E\bigl[(\hat C_n - C_n)^2\bigr] = \frac{E\,v_n(X_n)}{J}, \qquad \bigl(E\,\varepsilon_n^2\bigr)^{1/2} \le \frac{\kappa_n}{\sqrt J}, \qquad \kappa_n = 2\sum_{m=0}^{\min(n, N-1)}\bigl(E\,v_m(X_m)\bigr)^{1/2},
-$$
-
-where $C_n$ is as on the martingale-part page and $\kappa_n$ does not depend on $J$.
-
 ## Depends on
 
 - [Stopping times built from stopping decisions](decision-stopping-times.md)
@@ -60,16 +41,7 @@ term absent. For $m \le n$, $\mathcal F_n \subseteq \sigma(X)$, so by the tower 
 $\mathcal F_n$-measurable factor $1 - f_m(X_m)$ comes out by the [pull-out property](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/cond-exp-mul-of-strongly-measurable-left.md); hence $E[\varepsilon_n \mid \mathcal F_n] = 0$. Writing
 $g(n, X_n) - \hat M_n = g(n, X_n) - M_n - \varepsilon_n$, the upper bound of the dual-bounds page with the martingale $M$ gives $V_0 \le U$. The variables $\max_n(g(n, X_n) - \hat M_n)$
 computed from the $W^k$ are independent copies of an integrable variable, so linearity gives $E\,\hat U_K = U$ and the strong law of large numbers gives the almost sure convergence. The continuation paths are described through the kernels $p_n$, and the
-$\hat M_n$ are realizations of $M_n + \varepsilon_n$ with $E[\varepsilon_n \mid \mathcal F_n] = 0$. For the last statement, the hypothesis applied to $\Phi_{n+1}^2$ makes each $\Phi_{n+1}(\tilde X^{n,j})$ square-integrable, so the products are integrable by the Cauchy–Schwarz
-inequality, and $E\,v_n(X_n) \le E\,\Phi_{n+1}(X_{n+1}, \dots, X_N)^2 < \infty$. Expanding the square and taking the $\sigma(X)$-measurable $C_n = \int\Phi_{n+1}\,dp_n(X_n, \cdot)$ (almost surely) out,
-
-$$
-E[(\hat C_n - C_n)^2 \mid \sigma(X)] = J^{-2}\sum_{j,j'}E[(\Phi_{n+1}(\tilde X^{n,j}) - C_n)(\Phi_{n+1}(\tilde X^{n,j'}) - C_n) \mid \sigma(X)],
-$$
-
-whose $J$ diagonal terms equal $v_n(X_n)$ and whose
-off-diagonal terms vanish by the uncorrelation hypothesis; taking expectations gives the first identity. The formula for $\varepsilon_n$, $|1 - f_m| \le 1$ and the triangle
-inequality in $L^2$ then give the bound, so the standard deviation of $\varepsilon_n$ is of order $1/\sqrt J$.
+$\hat M_n$ are realizations of $M_n + \varepsilon_n$ with $E[\varepsilon_n \mid \mathcal F_n] = 0$.
 
 ## Sources
 

@@ -8,4 +8,4 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Truncated moments of regularly varying tails](truncated-moments-of-regularly-varying-tails/README.md)
 - [Lévy–Khintchin representation on the real line](levy-khintchin.md)
 - [Lévy processes, jump decompositions, and functional limit theorems](levy-processes-and-functional-limits/README.md)
-- [Lévy process models and exponential tails](levy-process-models-and-exponential-tails/README.md)
+- [Lévy process models and exponential tails](l-vy-process-models-and-exponential-tails/README.md)
