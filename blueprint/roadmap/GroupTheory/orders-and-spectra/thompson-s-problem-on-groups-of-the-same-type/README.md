@@ -6,4 +6,4 @@
 - [Power-equation type does not characterize almost simple groups](conjecture-refuted.md)
 - [Groups of the same type](same-type.md)
 - [Solubility of groups of the same type as a soluble group (Kourovka 12.37)](soluble-of-same-type-as-soluble.md)
-- [Solubility is not determined by the type](soluble-of-same-type-as-soluble-refuted.md)
+- [Negation of Kourovka Problem 12.37, as a statement](soluble-of-same-type-as-soluble-refuted.md)
