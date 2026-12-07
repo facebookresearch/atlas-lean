@@ -65,8 +65,9 @@ response for disease status `yᵢ ∈ {+1, -1}` and `p_{t,i} = 1 / (1 + exp(-F_t
 sums for the sample weights and the genotypes at a variant, and the update for a learning rate
 `0 < γ ≤ 1` (Methods, "Overview of the GenoBoost algorithm", Algorithm 1, Eqs (1)–(7)). They
 give the intercept and the slope as "the parameters for the optimal GenoBoost scores under the
-additive model" and set the class means for the non-additive model; the minimizer properties and
-their conditions, and the Newton reading of the working quantities, are derived here.
+additive model" and set the class means for the non-additive model. The conditions under which
+these minimize the loss, the uniqueness, the consequence of the selection and the Newton reading
+of the working quantities are derived here.
 
 ## References
 
@@ -230,15 +231,14 @@ $$\sum_i w_i \big(c^* + \alpha^* g(i) - z_i\big)^2
 
 with equality only for `c = c*` and `α = α*`.
 
-The source's version: Ohta et al. give `c*` and `α*` as the parameters of the optimal additive
-scores, for the sample weights and working responses of a logistic boosting step.
-
-Source: derived here. The pair `(c*, α*)` solves the normal equations
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
+boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
+read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eqs (2) and (3), give `c*` and `α*`
+as the parameters of the optimal additive scores, for the sample weights and working responses of
+a logistic boosting step. The condition on the class sums, the uniqueness and the proof are
+derived here: the pair `(c*, α*)` solves the normal equations
 `c ∑ W_k + α ∑ k W_k = ∑ U_k`, `c ∑ k W_k + α ∑ k² W_k = ∑ k U_k`, so the loss of `(c, α)`
-exceeds that of `(c*, α*)` by `∑_k W_k ((c - c*) + k (α - α*))²`. R. Ohta, Y. Tanigawa, Y. Suzuki,
-M. Kellis and S. Morishita, *A polygenic score method boosted by non-additive models*, Nature
-Communications 15 (2024) 4433 (the published version, read on PubMed Central, PMC11522481),
-Methods, Algorithm 1, Eqs (2) and (3), give the two formulas. -/
+exceeds that of `(c*, α*)` by `∑_k W_k ((c - c*) + k (α - α*))²`. -/
 theorem additive_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ) (g : ι → Fin 3)
     (hD : 0 < classWeight w g 0 * classWeight w g 1 + classWeight w g 1 * classWeight w g 2 +
       4 * classWeight w g 0 * classWeight w g 2) (c α : ℝ) :
@@ -319,14 +319,13 @@ $$\sum_i w_i \big(s^*_{g(i)} - z_i\big)^2 \le \sum_i w_i \big(s_{g(i)} - z_i\big
 
 and if every class has positive weight, equality holds only for `s = s*`.
 
-The source's version: Ohta et al. give `s*_k = U_k / W_k` as the scores of the non-additive model,
-for the sample weights and working responses of a logistic boosting step.
-
-Source: derived here. By `sum_mul_sq_sub_eq`, the loss of `s` exceeds that of `s*` by
-`∑_k W_k (s_k - s*_k)²`; a class of weight `0` has `U_k = 0` and does not enter the loss.
-R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method boosted by
-non-additive models*, Nature Communications 15 (2024) 4433 (the published version, read on
-PubMed Central, PMC11522481), Methods, Algorithm 1, Eq. (4), give the formula. -/
+Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
+boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
+read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eq. (4), set `s*_k = U_k / W_k` for
+the non-additive model, for the sample weights and working responses of a logistic boosting step.
+That `s*` minimizes the loss, the condition for uniqueness and the proof are derived here: by
+`sum_mul_sq_sub_eq`, the loss of `s` exceeds that of `s*` by `∑_k W_k (s_k - s*_k)²`, and a class
+of weight `0` has `U_k = 0` and does not enter the loss. -/
 theorem genotypeSpecific_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ)
     (g : ι → Fin 3) (s : Fin 3 → ℝ) :
     ∑ i, w i * (classResponse w z g (g i) / classWeight w g (g i) - z i) ^ 2 ≤
@@ -404,16 +403,14 @@ log-odds `F(xs i)`, and let each variant `v` of a set `V` have genotypes `G v : 
    and if `v` minimizes `v' ↦ L(g_{v'})`, then `L(g_v) ≤ L(x ↦ s(G_{v'}(x)))` for every `v'` and
    `s`.
 
-The source's version: Ohta et al. give `c_v` and `α_v` as the parameters of the optimal
-additive scores and `U_v(k) / W_v(k)` as the scores of the non-additive model, and select the
-variant whose score has the smallest loss before the update `F + γ f` (`boostUpdate`) with
-`0 < γ ≤ 1`.
-
 Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
 boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm", Algorithm 1,
-Eqs (1)–(7). The minimizer properties, their conditions and the derivatives of `ℓ` are derived
-here. -/
+read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
+Algorithm 1, Eqs (1)–(7), give `wᵢ`, `zᵢ`, the class sums, `c_v` and `α_v` as the parameters of
+the optimal additive scores, `U_v(k) / W_v(k)` as the scores of the non-additive model, and the
+selection of the variant whose score has the smallest loss before the update `F + γ f`
+(`boostUpdate`) with `0 < γ ≤ 1`. Clause 1, the conditions and the uniqueness in clauses 2 and 3,
+and clause 4 are derived here. -/
 theorem genoBoost_step {X V : Type*} {N : ℕ} (xs : Fin N → X) (y : Fin N → ℝ)
     (hy : ∀ i, y i = 1 ∨ y i = -1) (F : X → ℝ) (G : V → X → Fin 3) :
     let θ : Fin N → ℝ := fun i => F (xs i)
