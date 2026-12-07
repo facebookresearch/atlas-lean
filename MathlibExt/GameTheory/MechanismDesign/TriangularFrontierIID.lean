@@ -408,8 +408,7 @@ omit [Nonempty (Fin n)] in
 /-- **Ties buy vs. strict reserve, under a density.** For `n ≥ 1`, `0 ≤ a < b`, `g` continuous on
 `[a, b]` and positive at every point of `[a, b]`, `∫_a^b g = 1`, and every reserve `r ≥ 0`: the
 ties-buy `anonymousReserveRevenue` is `ENNReal.ofReal` of the strict-reserve auction's signed
-expected revenue. The two receipts agree off the null set where some value equals `r`. For point
-masses this fails (see the tests). -/
+expected revenue. This theorem does not cover point masses. -/
 theorem anonymousReserveRevenue_eq_ofReal_reservePay_Icc [Nonempty (Fin n)] (ha : 0 ≤ a)
     (hab : a < b) (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) {r : ℝ} (hr : 0 ≤ r) :
@@ -466,8 +465,7 @@ theorem integral_sum_pay_le_iidOptimal_of_supportAdmissible (hH : 0 < H)
 omit [Nonempty (Fin n)] in
 /-- **Carrier optimum on `[0, H]`.** For `0 < H`, `g` continuous on `[0, H]` and positive at every
 point of `[0, H]`, `∫_0^H g = 1`, and a nondecreasing virtual value on `[0, H]`:
-`optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1`. The virtual-score auction is
-in the carrier class, and every carrier mechanism earns at most its revenue. -/
+`optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1`. -/
 theorem optimalSupportRevenue_iidLaw_eq (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
     (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) :
