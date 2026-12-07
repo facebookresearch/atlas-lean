@@ -78,16 +78,17 @@ geometry of conductive generation `G`. The conductive velocities are
 `(1 / (2 h²)) ^ i * u₀ t`, the first acinar velocity is `(1 / (2 h²)) ^ G * (u₀ t / 2)`, and
 acinar generation `i` has that velocity divided by `2 ^ i`.
 
-The permeability is `α = Dwater * σwater / τ` and the exchange coefficient is `β = (2 * k / r_A) *
-α`. For the prescribed tracheal velocity `u₀` and blood partial pressure of the gas `Pblood i x t`,
-the pressure-field predicate is exactly the conductive advection-diffusion equation with diffusivity
-`D` on each conductive branch and the acinar equation with the additional term `β * (P_A - Pblood)`
-on each acinar branch, for `t ≥ 0`. The source takes `l₀, r₀ > 0`, `0 < h < 1` and positive `D`,
-`k`, `Dwater`, `σwater` and `τ`. For other values a quotient with a zero denominator is `0`: when `h
-= 0`, `u_i = 0` for `i ≥ 1` and every acinar velocity is `0` if `G ≥ 1`; `α = 0` when `τ = 0`, and
-`β = 0` when `r_A = 0` or `τ = 0`. On a branch of length at most `0` the interval `[0, l]` is empty
-or `{0}`. No bifurcation balance, inlet or terminal condition, initial condition, blood-exchange
-closure, or existence or uniqueness of pressure fields is part of the model.
+The permeability is `α = Dwater * σwater / τ` and the exchange coefficient is
+`β = (2 * k / r_A) * α`. For the prescribed tracheal velocity `u₀` and blood partial pressure of the
+gas `Pblood i x t`, the pressure-field predicate is exactly the conductive advection-diffusion
+equation with diffusivity `D` on each conductive branch and the acinar equation with the additional
+term `β * (P_A - Pblood)` on each acinar branch, for `t ≥ 0`. The source takes `l₀, r₀ > 0`,
+`0 < h < 1` and positive `D`, `k`, `Dwater`, `σwater` and `τ`. For other values a quotient with a
+zero denominator is `0`: when `h = 0`, `u_i = 0` for `i ≥ 1` and every acinar velocity is `0` if
+`G ≥ 1`; `α = 0` when `τ = 0`, and `β = 0` when `r_A = 0` or `τ = 0`. On a branch of length at most
+`0` the interval `[0, l]` is empty or `{0}`. No bifurcation balance, inlet or terminal condition,
+initial condition, blood-exchange closure, or existence or uniqueness of pressure fields is part of
+the model.
 
 Source: F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport
 in a Model of the Human Lung", Frontiers in Physiology 10 (2019), 488,
