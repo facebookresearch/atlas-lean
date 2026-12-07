@@ -36,8 +36,6 @@ $$\sum_{s=k-h}^{\infty}\frac{q^{(m-1)(2s+h-k)+k(s-1)+h+s}}{(q^{2};q^{2})_{s-1}(q
 
 "Parts of size $k$ are now of size $k+m-1$. After reindexing by substituting $k+m-1$ for $k$ and simplifying the exponent, we have the first equation."
 
-The statement above has the indices of its binomial coefficients larger by $m-1$ than in the source's Theorem 8, and, for even $m$, an exponent smaller by $2$.
-
 ## Sources
 
-- Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25 (2025), Article A28, Theorem 8 and its proof (p. 5), <https://math.colgate.edu/~integers/z28/z28.pdf>.
+- Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25 (2025), Article A28, Theorem 8 (p. 5) and its proof (pp. 5–6), <https://math.colgate.edu/~integers/z28/z28.pdf>.
