@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 # Must a primitive non-deficient number always have a small component?
 
-Statements from Joshua Zelinsky, "Must a Primitive Non-Deficient
+Based on Joshua Zelinsky, "Must a Primitive Non-Deficient
 Number Always Have a Small Component?", *Journal of Integer
 Sequences* 29 (2026), Article 26.4.3
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.tex>).
@@ -36,14 +36,15 @@ not restated. The statement
 `max_primeFactor_lt_sqrt_radical_or_exists_pow_lt` is proved in
 `MathlibExt.NumberTheory.PrimitiveNondeficient`. Grün's bound is
 proved in `MathlibExt.NumberTheory.PrimitiveNondeficientGrun`. This module
-states the remaining wanted lemmas.
+re-exports the proved statement
+`exists_pow_factorization_add_one_lt_two_mul_radical`, and any
+definitions that moved with it, from
+`MathlibExt.NumberTheory.PrimitiveNondeficientExistsPowFactorizationAddOneLtTwoMulRadical`,
+along with its other imports.
 -/
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.NumberTheory.Divisors
-public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Rat.Defs
 public import MathlibExt.NumberTheory.ArithmeticFunction.AbundancyIndexDiv
@@ -53,25 +54,4 @@ public import MathlibExt.NumberTheory.OddTwoPrimeFactorsDeficient
 public import MathlibExt.NumberTheory.PrimitiveNondeficient
 public import MathlibExt.NumberTheory.PrimitiveNondeficientGrun
 public import MathlibExt.NumberTheory.PrimitiveNondeficientPuchta
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.PrimitiveNondeficientWanted
-
-/-- **Small component for odd primitive non-deficient numbers with three or four prime factors.**
-Let $n$ be an odd primitive non-deficient number with exactly $3$ or exactly $4$ distinct prime
-factors, and let $R$ be the product of the distinct prime factors of $n$. Then some prime factor
-$p$ of $n$ satisfies $p^{a+1} < 2R$, where $a$ is the exponent of $p$ in $n$.
-
-Source: Joshua Zelinsky, "Must a Primitive Non-Deficient Number
-Always Have a Small Component?", Lemma
-(label `Checkforexactly3or4distinctprimefactors`). -/
-theorem_wanted exists_pow_factorization_add_one_lt_two_mul_radical
-    (n : ℕ) (hno : Odd n) (hn : IsPrimitiveNondeficient n)
-    (hk : n.primeFactors.card = 3 ∨ n.primeFactors.card = 4) :
-    ∃ p ∈ n.primeFactors,
-      p ^ (n.factorization p + 1) < 2 * ∏ q ∈ n.primeFactors, q
-
-end MathlibExt.NumberTheory.PrimitiveNondeficientWanted
+public import MathlibExt.NumberTheory.PrimitiveNondeficientExistsPowFactorizationAddOneLtTwoMulRadical
