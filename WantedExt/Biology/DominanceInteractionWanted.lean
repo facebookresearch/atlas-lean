@@ -26,10 +26,12 @@ abbrev Dosage (m : ℕ) := Fin m → Set.Icc (0 : ℝ) 2
 /-- Unordered distinct allele pairs, represented with the smaller index first. -/
 abbrev AllelePair (m : ℕ) := {p : Fin m × Fin m // p.1 < p.2}
 
-/-- The dosage-based heterozygosity coding. -/
+/-- The dosage-based heterozygosity coding `1 - |1 - x|` of a dosage `x` (1 at dosage 1, 0 at
+dosages 0 and 2). -/
 def heterozygosity (x : ℝ) : ℝ := 1 - |1 - x|
 
-/-- One allele's contribution to the dominance predictor. -/
+/-- The additive plus dominance contribution `a * x + d * heterozygosity x` of one allele with
+additive coefficient `a`, dominance coefficient `d` and dosage `x`. -/
 def alleleContribution (a d x : ℝ) : ℝ := a * x + d * heterozygosity x
 
 /-- Logistic probabilities and a positive-degree chi-square comparison rule.

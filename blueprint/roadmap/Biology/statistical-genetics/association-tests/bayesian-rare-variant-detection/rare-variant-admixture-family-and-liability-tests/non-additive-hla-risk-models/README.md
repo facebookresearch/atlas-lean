@@ -7,4 +7,5 @@ Logistic regression models for multi-allelic loci such as HLA genes that extend 
 - [Heterozygosity](heterozygosity.md)
 - [Allele Contribution](allele-contribution.md)
 - [Locus Models](locus-models.md)
+- [Dominance And Interaction Models](dominance-and-interaction-models.md)
 - [Dominance and interaction logistic models for multi-allelic loci](dominance-and-interaction-logistic-models-for-multiallelic-loci.md)
