@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PolynomialGrowthWordProblemKourovka5Problem68Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "4b70afa915af8a4bfe1b914c610110e7afb800f69f6fb572acb3a3a5c6c7cfe4", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "21784458602e89afda09639d6b08bd97efdd60f34628dd9e7e2cfb70f24bdf2d"}
+  ]
+}
