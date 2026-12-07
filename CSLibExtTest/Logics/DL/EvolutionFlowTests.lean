@@ -86,4 +86,35 @@ example : IsEvolutionFlow sysOne {s | s () ≤ 1 / 2} (at₁ 0) (at₁ 0) 0 (fun
   rw [Set.Icc_self]
   exact HasFDerivWithinAt.singleton
 
+open MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted in
+-- The real ODE semantics allows `x' = 1` from 0 to 1 when `x ≥ 0`,
+-- but a domain `x = 0` forbids the same transition.
+example :
+    let ev := (differential_dynamic_logic_semantics (V := Unit)).val
+    ProgRel ev (.ode sysOne (.ge (.var ()) (.const 0))) (at₁ 0) (at₁ 1) ∧
+    ¬ ProgRel ev (.ode sysOne (.eq (.var ()) (.const 0))) (at₁ 0) (at₁ 1) := by
+  let sem := differential_dynamic_logic_semantics (V := Unit)
+  have hode := sem.property.2.1
+  constructor
+  · apply (hode sysOne (.ge (.var ()) (.const 0)) (at₁ 0) (at₁ 1)).2
+    refine ⟨1, fun tm ↦ at₁ tm, zero_le_one, rfl, rfl, ?_, ?_, ?_⟩
+    · intro tm htm
+      change Sat sem.val (.ge (.var ()) (.const 0)) (at₁ tm)
+      simpa [Sat, Term.eval, at₁] using htm.1
+    · intro y hy
+      exact absurd (by simp [sysOne]) hy
+    · intro x e hxe t₀ _
+      simp only [sysOne, List.mem_singleton, Prod.mk.injEq] at hxe
+      obtain ⟨-, rfl⟩ := hxe
+      have h : HasDerivWithinAt (fun tm : ℝ => tm) 1 (Set.Icc (0 : ℝ) 1) t₀ :=
+        (hasDerivAt_id t₀).hasDerivWithinAt
+      simpa [at₁, Term.eval] using h
+  · intro h
+    obtain ⟨r, φ, hr, _, ht, hQ, _, _⟩ :=
+      (hode sysOne (.eq (.var ()) (.const 0)) (at₁ 0) (at₁ 1)).1 h
+    have hend := hQ r ⟨hr, le_rfl⟩
+    rw [ht] at hend
+    change Sat sem.val (.eq (.var ()) (.const 0)) (at₁ 1) at hend
+    norm_num [Sat, Term.eval, at₁] at hend
+
 end CSLibExtTest.Logics.DL.EvolutionFlow

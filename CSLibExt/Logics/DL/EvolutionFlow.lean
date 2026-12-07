@@ -48,3 +48,67 @@ def IsEvolutionFlow {V : Type u} (sys : List (V × Term V))
     HasDerivWithinAt (fun tm => φ tm x) (e.eval (φ t₀)) (Set.Icc 0 r) t₀
 
 end Cslib.DL
+
+-- Keep the qualified name used by the original wanted module and the existing article.
+namespace MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted
+
+open Cslib.DL
+
+universe u
+
+/-- **Differential dynamic logic semantics.** For variables `V` with decidable equality,
+states assign a real number to each variable. This bundles the transition and satisfaction
+semantics with the evolution relation that accepts precisely the ODE flows of
+`Cslib.DL.IsEvolutionFlow`: a duration `r ≥ 0`, a path from the initial to the final state
+that leaves non-evolving variables fixed, and the ODE equations and evolution domain
+respected throughout the interval. The ODE program reads its domain formula through the
+same satisfaction relation. Derivatives follow `IsEvolutionFlow`, using derivatives
+within `[0, r]`, including the one-sided endpoints when `r > 0`.
+
+Assignment updates one variable to the evaluated term, nondeterministic assignment updates
+it to any real value, and a test leaves the state unchanged when the formula holds.
+Sequencing, choice and iteration are relational composition, union and reflexive-transitive
+closure. A box requires the postcondition at every successor; a diamond requires it at some
+successor. The grammar, evaluation and discrete clauses are reused from `Cslib.DL`.
+
+Sources: A. Platzer, *Overview of Logical Foundations of Cyber-Physical Systems*,
+arXiv:1910.11232 (https://arxiv.org/pdf/1910.11232), Definitions 1, 2 and 4. Its grammar
+omits `x := *`; that clause follows the existing `Cslib.DL` extension. A. Platzer,
+*Differential Dynamic Logic for Hybrid Systems*, J. Autom. Reason. 41(2) (2008), 143–189
+(https://symbolaris.com/pub/freedL.pdf), Definition 5, gives the evolution-domain and
+continuous-flow conditions (with continuity at the endpoints and differentiation on the
+interior in its formulation). -/
+public def differential_dynamic_logic_semantics {V : Type u} [DecidableEq V] :
+    { ev : Evolution V //
+      (∀ (sys : List (V × Term V)) (Q : Set (State V)) (s t : State V),
+        ev sys Q s t ↔
+          ∃ r : ℝ, ∃ φ : ℝ → State V, IsEvolutionFlow sys Q s t r φ) ∧
+      (∀ (sys : List (V × Term V)) (Q : Formula V) (s t : State V),
+        ProgRel ev (.ode sys Q) s t ↔
+          ∃ r : ℝ, ∃ φ : ℝ → State V,
+            IsEvolutionFlow sys {u | Sat ev Q u} s t r φ) ∧
+      (∀ (x : V) (e : Term V) (s t : State V),
+        ProgRel ev (.assign x e) s t ↔ t = Function.update s x (e.eval s)) ∧
+      (∀ (x : V) (s t : State V),
+        ProgRel ev (.assignAny x) s t ↔
+          ∃ v : ℝ, t = Function.update s x v) ∧
+      (∀ (Q : Formula V) (s t : State V),
+        ProgRel ev (.test Q) s t ↔ (t = s ∧ Sat ev Q s)) ∧
+      (∀ (α β : Program V) (s t : State V),
+        ProgRel ev (.seq α β) s t ↔
+          ∃ u, ProgRel ev α s u ∧ ProgRel ev β u t) ∧
+      (∀ (α β : Program V) (s t : State V),
+        ProgRel ev (.choice α β) s t ↔
+          ProgRel ev α s t ∨ ProgRel ev β s t) ∧
+      (∀ (α : Program V) (s t : State V),
+        ProgRel ev (.loop α) s t ↔
+          Relation.ReflTransGen (ProgRel ev α) s t) ∧
+      (∀ (α : Program V) (P : Formula V) (s : State V),
+        Sat ev (.box α P) s ↔ ∀ t, ProgRel ev α s t → Sat ev P t) ∧
+      (∀ (α : Program V) (P : Formula V) (s : State V),
+        Sat ev (.dia α P) s ↔ ∃ t, ProgRel ev α s t ∧ Sat ev P t) } := by
+  refine ⟨fun sys Q s t ↦ ∃ r, ∃ φ, IsEvolutionFlow sys Q s t r φ, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;>
+    first | rfl | simp only [ProgRel, Sat]
+
+end MathlibExt.Analysis.DifferentialDynamicLogicSemanticsWanted
