@@ -11,6 +11,7 @@ module
 import MathlibExt.ControlTheory.UnderdampedStepResponse
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace ControlTheory.UnderdampedStep
 
@@ -62,5 +63,20 @@ example (t : ℝ) : response 3 4 t =
   rw [threeFourFrequency, show (3 / 5 : ℝ) * 5 = 3 by norm_num] at h
   rw [show (1 : ℝ) - (3 / 5) ^ 2 = (4 / 5) ^ 2 by norm_num, Real.sqrt_sq_eq_abs] at h
   simpa only [abs_of_nonneg (show (0 : ℝ) ≤ 4 / 5 by norm_num)] using h
+
+-- The public theorem gives the global maximum and exact overshoot, not only stationarity.
+example : IsMaxOn (response 3 4) (Set.Ici 0) (Real.pi / 4) ∧
+    response 3 4 (Real.pi / 4) - 1 = Real.exp (-(3 * Real.pi / 4)) := by
+  have h := solution_and_overshoot (ω := 5) (ζ := 3 / 5)
+    (by norm_num) (by norm_num) (by norm_num)
+  dsimp only at h
+  rw [threeFourFrequency, show (3 / 5 : ℝ) * 5 = 3 by norm_num] at h
+  obtain ⟨_, _, _, _, _, _, hmax, hover⟩ := h
+  refine ⟨hmax, ?_⟩
+  have hs : Real.sqrt (1 - (3 / 5 : ℝ) ^ 2) = 4 / 5 := by
+    rw [show (1 : ℝ) - (3 / 5) ^ 2 = (4 / 5) ^ 2 by norm_num, Real.sqrt_sq_eq_abs]
+    norm_num
+  rw [hs, show -(Real.pi * (3 / 5)) / (4 / 5) = -(3 * Real.pi / 4) by ring] at hover
+  exact hover
 
 end ControlTheory.UnderdampedStep
