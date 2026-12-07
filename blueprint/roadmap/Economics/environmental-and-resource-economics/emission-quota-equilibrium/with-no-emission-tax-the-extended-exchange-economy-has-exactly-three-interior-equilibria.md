@@ -11,7 +11,7 @@ where $x_{ki}$ is agent $i$'s consumption of commodity $k$. The compliance regio
 **Theorem.**
 
 1. In every equilibrium both agents consume none of commodity $0$, so the whole endowment $0.4$ of it is emitted.
-2. The equilibria with interior consumption of commodities 1 and 2 are exactly those with $\rho \in \{1/2, 1, 2\}$. In them, $x_{21} = \rho^{1/9}$, $x_{12} = \rho^{-1/9}$, $x_{11} = 2 + (r - \rho^{1/9})/\rho$ and $x_{22} = 2 + \rho r - \rho^{8/9}$.
+2. The equilibria with interior consumption of commodities 1 and 2 are exactly those with relative price $\rho = p_1/p_2 \in \{1/2, 1, 2\}$.
 
 **Proof.** *Part 1.* At price $0$ for commodity $0$, its consumption does not enter the budget, and each utility is strictly decreasing in it. So each agent consumes none, and the net emission $(-0.4, 0, 0)$ lies in the compliance region.
 

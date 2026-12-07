@@ -11,15 +11,10 @@ In the [multiple-catastrophe model](multiple-catastrophe-model-and-willingness-t
     $$
 
 2. If $B_i > 0$ and $0 < p < 1$, then $w_i(p) + w_i(1 - p) > w_i$.
-3. If $B_i = 0$, then $w_i(p) = 0$ for every $p \in [0, 1]$, so equality holds in part 2.
-
-$B_i > 0$ holds exactly when $\lambda_i > 0$ and $\varphi_{i,1} > 0$ with positive probability: $B_i = \lambda_i(M_i - 1)/(\delta - \kappa(1-\eta))$ with $M_i = \mathbb{E}\, e^{(\eta-1)\varphi_{i,1}}$, by the proof of the Result 6 page.
 
 **Proof.** By [willingness to pay to make a catastrophe less likely](willingness-to-pay-to-make-a-catastrophe-less-likely.md), $(1 - w_i(q))^{1-\eta} = 1 + qB_i$ for every $q \in [0, 1]$.
 
 *Part 1.* Adding the cases $q = p$ and $q = 1 - p$ gives $2 + B_i = 1 + (1 + B_i)$, which is the claim.
-
-*Part 3.* If $B_i = 0$, the same identity gives $(1 - w_i(q))^{1-\eta} = 1$, so $w_i(q) = 0$.
 
 *Part 2.* Put $r = 1/(\eta - 1) > 0$, $a = pB_i > 0$ and $b = (1 - p)B_i > 0$, so that $a + b = B_i$. Then $u = 1 - w_i(p) = (1 + a)^{-r}$ and $v = 1 - w_i(1 - p) = (1 + b)^{-r}$ lie in $(0, 1)$, and $1 - w_i = (1 + a + b)^{-r}$. Since $a, b > 0$, we have $1 + a + b < (1 + a)(1 + b)$, and $x \mapsto x^{-r}$ is decreasing on $(0, \infty)$, so $(1 + a + b)^{-r} \ge (1 + a)^{-r}(1 + b)^{-r} = uv$. Also $1 + uv - u - v = (1 - u)(1 - v) > 0$. Hence $u + v < 1 + uv \le 1 + (1 - w_i)$, that is, $w_i(p) + w_i(1 - p) > w_i$.
 

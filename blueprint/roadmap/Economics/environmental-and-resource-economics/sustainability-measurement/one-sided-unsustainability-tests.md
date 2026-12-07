@@ -14,7 +14,7 @@ and the economy is *sustainable at $t$* if $U(C^\ast(t)) \le U^m(t)$.
 
 **Theorem.** Assume that the optimal utility path is unique and not constant, that $R(t) > 0$, and that the transversality condition $H^\ast(s) e^{-\rho(s - t)} \to 0$ as $s \to \infty$ holds. If $Q(t) \cdot I^\ast(t) \le 0$, or if $\dot Y(t) \le 0$, then the economy is unsustainable at $t$: $U(C^\ast(t)) > U^m(t)$.
 
-The source imposes the first two conditions as one joint assumption and works with the relation $H^\ast(t)/\rho = \int_t^\infty U(C^\ast(s))e^{-\rho(s-t)}\,ds$ from Asheim and Weitzman, which rests on the transversality condition; here that condition is stated as a hypothesis. Its proof uses $R(t) > 0$ only for the green NNP test, so the net investment test holds without it; this is a reading of the proof, not a separately stated result.
+The source imposes the first two conditions as one joint assumption and works with the relation $H^\ast(t)/\rho = \int_t^\infty U(C^\ast(s))e^{-\rho(s-t)}\,ds$ from Asheim and Weitzman, which rests on the transversality condition; here that condition is stated as a hypothesis.
 
 **Proof.** Nonpositive net investment gives $\Psi(t) \cdot I^\ast(t) \le 0$, so $H^\ast(t) \le U(C^\ast(t))$. Integrating
 

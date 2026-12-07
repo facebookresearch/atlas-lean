@@ -30,7 +30,7 @@ $$
 0 = \max_{a \in \mathcal{A}} \Big\{-\delta V(x) + \delta(1 - \kappa)\big[\log(\alpha - i - j) + k - d\big] + \delta\kappa(\log e + r) + \frac{\partial V}{\partial x}(x) \cdot \mu_X(x, a) + \tfrac12 \operatorname{trace}\Big[\sigma_X(x)'\frac{\partial^2 V}{\partial x\,\partial x'}(x)\,\sigma_X(x)\Big]\Big\},
 $$
 
-where $k$, $r$, $d$ are realized values of $\log K$, $\log R$, $\log D$, and $\mathcal{A}$ is the set of actions $a = (i, j, e)$ on which the terms of the equation and of $\mu_X$ are defined: $\alpha - i - j > 0$, $1 + \phi_1 i > 0$, $j \ge 0$ and $e > 0$. The *social cost of carbon* is the marginal rate of substitution between emissions and consumption in this problem.
+where $k$, $r$, $d$ are realized values of $\log K$, $\log R$, $\log D$. The source leaves $\mathcal{A}$ as a constraint set; the page assumes $\mathcal{A} = \{(i, j, e) : \alpha - i - j > 0,\ 1 + \phi_1 i > 0,\ j > 0,\ e > 0\}$, matching the interior optimality conditions. The *social cost of carbon* is the marginal rate of substitution between emissions and consumption in this problem.
 
 ## Depends on
 

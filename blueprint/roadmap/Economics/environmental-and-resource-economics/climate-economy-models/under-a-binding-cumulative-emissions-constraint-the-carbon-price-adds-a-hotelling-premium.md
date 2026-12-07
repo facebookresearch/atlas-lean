@@ -28,13 +28,7 @@ Then:
     m(t) = \mathrm{SCC}_\%(t) + P\, e^{-a(\bar t - t)}, \qquad P = \phi - \frac{\gamma\zeta^2\bar S}{a};
     $$
 
-3. in levels, for $t \in [0, \bar t]$,
-
-    $$
-    p(t) = Q(t)\,\mathrm{SCC}_\%(t) + P\, Q(\bar t)\, e^{-(\rho + \eta\tilde g)(\bar t - t)};
-    $$
-
-4. $P > 0$ if and only if $\bar S < a\phi/(\gamma\zeta^2)$. When $\tilde g = g$, this holds exactly when $\bar S$ is below the stationary cumulative emissions $S_0^\ast$ of the unconstrained model.
+3. $P > 0$ if and only if $\bar S < a\phi/(\gamma\zeta^2)$. When $\tilde g = g$ (as in the source's Appendix E), this holds exactly when $\bar S$ is below the stationary cumulative emissions $S_0^\ast$ of the unconstrained model.
 
 **Proof.** *Part 1.* On $[0, \bar t)$ the first displayed condition reads $\lambda_S = \hat c^{-\eta}\hat q\, m$, and the computation of part 2 on the model page gives $-\varphi\dot E = am - \gamma\zeta^2 S$ under (BG). So $\dot m = -\varphi\dot E = am - \gamma\zeta^2 S$.
 
@@ -58,11 +52,9 @@ $$
 
 which gives the formula. At $t = \bar t$ the formula reads $\phi = \gamma\zeta^2\bar S/a + P$.
 
-*Part 3.* By part 1 of the carbon-price page, $Q(t) = Q(\bar t)e^{-(\tilde g + n)(\bar t - t)}$. Also $a + \tilde g + n = \rho + \eta\tilde g$. Multiply part 2 by $Q(t)$.
+*Part 3.* Since $a, \gamma, \zeta > 0$, $P > 0$ exactly when $\bar S < a\phi/(\gamma\zeta^2)$. With $\tilde g = g$ the right side is $c/b_0 = S_0^\ast$.
 
-*Part 4.* Since $a, \gamma, \zeta > 0$, $P > 0$ exactly when $\bar S < a\phi/(\gamma\zeta^2)$. With $\tilde g = g$ the right side is $c/b_0 = S_0^\ast$.
-
-This is the source's Proposition 3 and Appendix E. The premium share $P e^{-a(\bar t - t)}$ grows at the rate $a$, and in levels the premium grows at $\rho + \eta\tilde g$. The theorem uses $\tilde g$ in the coefficient of $\bar S$; with $\tilde g = g$ it is the coefficient of the source's (33). Measured against output per capita, which grows at $\tilde g$, the premium grows at $\rho - n + \eta\tilde g$. The source's (33) prints the discount factor of the premium as $e^{-(\rho - n + \eta\tilde g)(\bar t - t)}$, with aggregate output $Q_{\bar t}$; part 3 here has $e^{-(\rho + \eta\tilde g)(\bar t - t)}$, which is what follows when aggregate output grows at $\tilde g + n$, as in the source's Proposition 2. The source's further remark, that emissions are lower everywhere on the constrained path than on the unconstrained one, is not claimed here.
+This is the source's Appendix E share form of Proposition 3, where the premium share $P e^{-a(\bar t - t)}$ grows at the rate $a$. In levels, the source's Proposition 3 (equation (33), pp. 121–122) writes the premium term as $(\phi - \gamma\zeta^2\bar S/(\rho - n + (\eta - 1)g))\,Q_{\bar t}\,e^{-(\rho - n + \eta\tilde g)(\bar t - t)}$. The source's further remark, that emissions are lower everywhere on the constrained path than on the unconstrained one, is not claimed here.
 
 ## Depends on
 
@@ -75,4 +67,4 @@ This is the source's Proposition 3 and Appendix E. The premium share $P e^{-a(\b
 
 ## Sources
 
-- S. Dietz and F. Venmans, "Cumulative carbon emissions and economic policy: in search of general principles", *Journal of Environmental Economics and Management* 96:108–129, 2019, <https://doi.org/10.1016/j.jeem.2019.04.003>; published version (open access) hosted by the authors' institution: Section 4.1, Proposition 3 (equation (33), printed pp. 121–122; Appendix E (equations (38)–(45) and the derivation of Proposition 3), printed pp. 126–127.
+- S. Dietz and F. Venmans, "Cumulative carbon emissions and economic policy: in search of general principles", *Journal of Environmental Economics and Management* 96:108–129, 2019, <https://doi.org/10.1016/j.jeem.2019.04.003>; published version (open access) hosted by the authors' institution: Section 4.1, Proposition 3 (equation (33)), printed pp. 121–122; Appendix E (equations (38)–(45) and the derivation of Proposition 3), printed pp. 126–127.

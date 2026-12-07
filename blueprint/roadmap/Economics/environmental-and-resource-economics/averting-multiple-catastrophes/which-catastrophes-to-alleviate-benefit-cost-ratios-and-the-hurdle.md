@@ -20,10 +20,7 @@ If two different types $j$ and $l$ were both partially alleviated, part 3 would 
 
 The hurdle $X$ depends on the benefits of all catastrophes and on the whole optimal policy; this is how the interdependence of averting decisions appears when alleviation is chosen continuously.
 
-**Remark (all-or-nothing versus partial alleviation).** The ranking by $B_j/k_j$ need not agree with the all-or-nothing choice. Take $N = 2$, $B_1 = 8$, $K_1 = 0.4$, $B_2 = 36$ and $K_2 = 4$, so $k_1 = \log 1.4$ and $k_2 = \log 5$. Then $B_1/k_1 \approx 23.78$ and $B_2/k_2 \approx 22.37$.
-
-- *Partial alleviation.* The point $p^\ast = (1, q)$ with $q = (36/\log 5 - 9)/36 \approx 0.371$ has $X = 9 + 36q = 36/\log 5$. It satisfies the coordinate condition: $d_1 = 8/X - \log 1.4 > 0$ with $p^\ast_1 = 1$, and $d_2 = 0$. Since this $F$ is concave, the sufficiency part of [optimal partial alleviation](optimal-partial-alleviation-and-kuhn-tucker-conditions.md) makes $p^\ast$ a maximizer: catastrophe 1 is fully alleviated and catastrophe 2 alleviated with probability about $0.371$.
-- *All or nothing.* With $V(S) = (1 + \sum_{i \in S} B_i)/\prod_{i \in S}(1 + K_i)$ we get $V(\{1\}) = 9/1.4 \approx 6.43$, $V(\{2\}) = 37/5 = 7.4$ and $V(\{1, 2\}) = 45/7 \approx 6.43$. So the best set averts catastrophe 2 alone, the one with the lower benefit–cost ratio.
+**Remark (all-or-nothing versus partial alleviation).** The ranking by $B_j/k_j$ need not agree with the all-or-nothing choice. In the source's footnote 16 (accepted manuscript, PDF page 27, printed page 25), with $N = 2$, $B_1 = 8$, $K_1 = 0.4$, $B_2 = 36$ and $K_2 = 4$, the all-or-nothing optimum averts catastrophe 2 alone, whereas under partial alleviation catastrophe 1 is fully alleviated and catastrophe 2 is alleviated with probability about $0.371$.
 
 ## Depends on
 
@@ -36,4 +33,4 @@ None.
 
 ## Sources
 
-- I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of Scylla and Charybdis", *American Economic Review* 105(10):2947–2985, 2015, <https://doi.org/10.1257/aer.20140806>; author's final accepted version (LSE Research Online), Section IV.A.2: the analysis of the Kuhn–Tucker conditions under the cost form (22), the three groups of catastrophes by benefit–cost ratio against the hurdle $X = 1 + \sum_i p_i B_i$, the generic case of at most one partially alleviated catastrophe, and footnote 16 (accepted manuscript, PDF page 27, printed page 25). The numbers in the remark were recomputed here from the data of footnote 16.
+- I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of Scylla and Charybdis", *American Economic Review* 105(10):2947–2985, 2015, <https://doi.org/10.1257/aer.20140806>; author's final accepted version (LSE Research Online), Section IV.A.2: the analysis of the Kuhn–Tucker conditions under the cost form (22), the three groups of catastrophes by benefit–cost ratio against the hurdle $X = 1 + \sum_i p_i B_i$, the generic case of at most one partially alleviated catastrophe, and footnote 16 (accepted manuscript, PDF page 27, printed page 25).

@@ -25,4 +25,4 @@ Willingness to pay for averting several catastrophes is not additive, but in uti
 
 ## Sources
 
-- R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of Scylla and Charybdis", *American Economic Review* 105(10):2947–2985, 2015.
+- I. W. R. Martin and R. S. Pindyck, "Averting catastrophes: the strange economics of Scylla and Charybdis", *American Economic Review* 105(10):2947–2985, 2015.
