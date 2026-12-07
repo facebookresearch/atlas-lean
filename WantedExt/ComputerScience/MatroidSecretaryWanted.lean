@@ -42,7 +42,7 @@ is asserted.
 Source: Moshe Babaioff, Nicole Immorlica and Robert Kleinberg, *Matroids, Secretary Problems,
 and Online Mechanisms*, Proceedings of the 18th ACM-SIAM Symposium on Discrete Algorithms
 (SODA), 2007, pp. 434–443, §2. -/
-theorem_wanted opt_expectedWeight {E : Type*} [Fintype E] (P : Instance E)
+theorem_wanted opt_expectedWeight {E : Type*} [Fintype E] [DecidableEq E] (P : Instance E)
     (A : Strategy (E × ℝ≥0) Bool) :
     IsGreatest
       {z | ∃ I : Finset E, P.matroid.Indep (I : Set E) ∧ z = ∑ e ∈ I, P.weight e} P.opt ∧
