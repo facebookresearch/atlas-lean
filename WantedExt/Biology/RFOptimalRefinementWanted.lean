@@ -70,7 +70,8 @@ noncomputable def Refines {X : Type} [Fintype X] [DecidableEq X]
     (a : X) (B t : PhyloTree X) : Prop :=
   splits t a ⊆ splits B a
 
-/-- Robinson–Foulds distance for non-trivial bipartitions counted once. -/
+/-- For two finite split sets, the Robinson–Foulds distance is the number of splits that belong
+to exactly one of them. -/
 def rfDistance {X : Type} [DecidableEq X] (F H : Finset (Finset X)) : ℕ :=
   (F ∆ H).card
 
