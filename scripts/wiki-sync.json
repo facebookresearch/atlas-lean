@@ -24474,6 +24474,7 @@
 "Cslib.Algorithms.Lean.StringMatching.matchAt_iff": "79e861b31e20194a",
 "Cslib.Algorithms.Lean.StringMatching.matchAt_iff_length_le_computeZ": "a497b46e93960cfd",
 "Cslib.Algorithms.Lean.StringMatching.maximalPalindromicRadius": "ba4b9b9bd2b34cc5",
+"Cslib.Algorithms.Lean.StringMatching.maximal_palindromic_radii": "79322f15ec7d5396",
 "Cslib.Algorithms.Lean.StringMatching.mem_occurrences_iff": "b334454377ed2c68",
 "Cslib.Algorithms.Lean.StringMatching.mem_occurrences_iff_take_drop": "64dc49c4891bced6",
 "Cslib.Algorithms.Lean.StringMatching.occurrences": "98d4397a01929010",
