@@ -38,9 +38,21 @@ theory of weight-two newforms in one conjunction.
   Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: the statement
   `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, p. 96: the
-  definition of the Atkin–Lehner operators `W^M_q`.
+  definition of the Atkin–Lehner operators `W^M_q`; Theorem 11.1.10(1) and (2)(b), p. 96
+  (statement only).
+* J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
+  1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
+  numbers printed there: Chapter II, §2.4, p. 19: "The product of all the `W_q` for `q` dividing
+  `N` is the Fricke involution `W_N`".
+* H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
+  Mathematics 101, American Mathematical Society, 2004; author's version
+  (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
+  numbers printed there: (2.12), p. 17, the involution `w_N` of `S₂^new(N)`, with the factor
+  `-1/(Nτ²)`, and (2.13), p. 18: "for any newform `f` of level `N`, `w_N(f) = ε f`, where
+  `ε = ±1`".
 
-None of these states the product formula for Atkin–Lehner operators or the sign formula.
+Cremona states that `W_N` is the product of the `W_q`, `q ∣ N`; none of these states how
+the data at the partial products `∏_{p ∈ S} p` act on `f`, or the sign formula.
 -/
 
 @[expose] public section
@@ -118,7 +130,18 @@ $$\varepsilon=-\prod_{p\mid N}(-a_p).$$
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $W_N$ is the Fricke
 involution `fricke N 2`, $a_p$ is `qCoeff ⇑f p`, and the primes dividing $N$ are
-`N.primeFactors`. -/
+`N.primeFactors`.
+
+Sources: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
+arXiv:1503.02767v1, §5.1, p. 19, for squarefree `N`: the operator `W_p` given by a matrix
+`!![p β, 1; N γ, p]` with `p² β - N γ = p`, and, in the proof of Lemma 5.1, `W_p f = λ(p) f` with
+`λ(p) = ±1` and `U_p f = -λ(p) p^{k-1} f` for a primitive form `f` of weight `2k` (here `k = 1`,
+so `a_p = -λ(p)`); S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
+`w_ℓ f = ε(f) f` and `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`; J. E. Cremona, *Algorithms for Modular
+Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for `W_N` on `S₂(Γ₀(N))` as
+the product of the `W_q`, `q ∣ N`: "The product of all the `W_q` for `q` dividing `N` is the
+Fricke involution `W_N`". The sign formula is derived here. No source cited here states this
+step. -/
 theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
     ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = -ε • f →
       ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
@@ -132,8 +155,8 @@ theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
 normalized newform of weight $2$ and level $N \ge 1$: a newform of weight $2$ for $\Gamma_0(N)$
 that is an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. Then:
 
-1. $f$ is an eigenform of the operators $U_p$ for the primes $p \mid N$, so that $f$ is a
-   normalized eigenform of weight $2$ on $\Gamma_0(N)$;
+1. $U_p f = a_p f$ for every prime $p \mid N$, so that $f$ is a normalized eigenform of weight
+   $2$ on $\Gamma_0(N)$;
 2. $f$ is an eigenform of the Fricke involution: there is $\varepsilon \in \{-1, 1\}$ with
    $f(-1/(N\tau)) = -\varepsilon N \tau^2 f(\tau)$;
 3. for primes $p$: $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and
@@ -144,7 +167,19 @@ Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $N \ge 1$
 $U_p$ is `heckeULin 2 hpN`, and $a_p$ is `qCoeff ⇑f p`. With
 $(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
 involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
-$\varepsilon$. -/
+$\varepsilon$.
+
+Sources: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003),
+Theorem 11.1.10, p. 96 (statement only; here `k = 2` and the character is trivial): part 1,
+`f ∣ U_q = a_q f` for primes `q` dividing the level, for item 1, and part 2(b) for item 3;
+H. Darmon, *Rational points on modular elliptic curves*, CBMS 101, AMS, 2004, author's version,
+(2.13), p. 18, for item 2: "for any newform `f` of level `N`, `w_N(f) = ε f`, where `ε = ±1`",
+for the involution `w_N` of (2.12), p. 17, which carries the factor `-1/(Nτ²)`, so that this `ε`
+is the `ε` of item 2; for item 4, E. M. Baruch and S. Purkait, arXiv:1503.02767v1, §5.1 and the
+proof of Lemma 5.1, p. 19, for `W_p f = λ(p) f` and `U_p f = -λ(p) f` in weight `2` for
+squarefree `N`, and J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997,
+online edition, §2.4, p. 19, for `W_N` as the product of the `W_q`, `q ∣ N`. The sign formula of
+item 4 is derived here. No source cited here states this step. -/
 theorem atkinLehner_properties (hf : IsGamma0Newform f) :
     ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
         f.IsNormalizedEigenform) ∧
