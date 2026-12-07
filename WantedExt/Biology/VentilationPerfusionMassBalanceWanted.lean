@@ -33,8 +33,8 @@ end-capillary equilibration (so `Cc = bloodOxygenContent K Hb S α PA` with oxyg
 capacity `K > 0`, hemoglobin concentration `Hb ≥ 0`, saturation `S ∈ [0, 1]` and solubility
 `α > 0`, the domains of the cited content equation), unit-conversion constant `κ > 0`
 relating STPD gas uptake to BTPS partial-pressure-times-ventilation (commonly
-`κ = 863` mmHg for blood content in mL/mL, i.e. `8.63` for content in mL/dL as in
-`bloodOxygenContent`), and steady-state oxygen uptake rate `VO2` with gas-side balance
+`κ = 863` mmHg for blood content in mL/mL; `bloodOxygenContent` is in mL O₂ per dL of
+blood), and steady-state oxygen uptake rate `VO2` with gas-side balance
 `hgas : VA * (PI - PA) = κ * VO2` (net alveolar O2 removal from ventilated air, STPD via
 `κ`) and blood-side Fick balance `hblood : VO2 = Q * (Cc - Cv)` (net O2 uptake into
 capillary blood), the two fluxes are equal in steady state and
