@@ -14,14 +14,19 @@ $w_N(z) = -1/(Nz)$ (a direct computation, worked out here: $f(-1/(Nz)) \, d(-1/(
 
 This node is still to be broken down. A good expansion states and links:
 
-- the commutation of $w_N$ with the Hecke operators $T_n$, $(n, N) = 1$, and its preservation of the old and new
-  subspaces (Darmon, after (2.12));
-- the Atkin–Lehner theorem that the eigenspaces of the Hecke algebra on $S_2^{\mathrm{new}}(N)$ are one-dimensional
-  (Darmon, Theorem 2.8 and Corollary 2.9), so that $f \mid_2 W_N$ is a multiple of $f$, with $\varepsilon^2 = 1$ by
-  item 3 of the Fricke involution page.
+- the preservation of $S_2^{\mathrm{new}}(N)$ by $w_N$ and its commutation with the Hecke operators $T_n$,
+  $(n, N) = 1$ (Darmon, the sentence containing (2.12), pp. 17–18, which defines $w_N$ on $S_2^{\mathrm{new}}(N)$ and
+  says that it commutes with the Hecke operators in $\mathbf{T}_0$, those $T_n$ with $(n, N) = 1$, p. 15), so that
+  $f \mid_2 W_N$ lies in $S_2^{\mathrm{new}}(N)$ and has the eigenvalues of $f$ for the $T_n$ with $(n, N) = 1$;
+- the Atkin–Lehner theorem (Darmon, Theorem 2.8, p. 17, with Corollary 2.9 for the decomposition of
+  $S_2^{\mathrm{new}}(N)$ into newforms): a form with the eigenvalues of the newform $f$ for the $T_p$, $p \nmid N$,
+  is a multiple of $f$, so that $f \mid_2 W_N = \varepsilon f$; applying $W_N$ twice and item 3 of the Fricke
+  involution page give $f = \varepsilon^2 f$, and $f \ne 0$ as $a_1(f) = 1$, so $\varepsilon^2 = 1$.
 
 ## Depends on
 
+- [Petersson pairing of cusp forms for Γ₀(N)](../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for the Petersson product that defines $S_2^{\mathrm{new}}(N)$
+- [Rescaling cusp forms to a higher level](../../modular-forms-q-series/modular-forms/oldforms-and-level-raising/rescale-lin.md), for the oldforms
 - [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $W_N$
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the Hecke operators of which $f$ is an eigenvector
 
