@@ -8,7 +8,9 @@ $$
 
 (An *infinitely-often* variant asks only for infinitely many hard auxiliary inputs $z$ per adversary $A$, as in Ostrovsky–Wigderson's original formulation, which is strictly weaker than the almost-everywhere-in-length Definition 4.6 used by Hirahara–Nanashima.) The order of quantifiers is weaker than for a standard one-way function because the hard index $z$ may depend on the adversary. Ostrovsky and Wigderson showed that worst-case hardness of computational zero knowledge ($\mathsf{CZK}\not\subseteq\mathsf{BPP}$) implies the existence of infinitely-often auxiliary-input one-way functions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)

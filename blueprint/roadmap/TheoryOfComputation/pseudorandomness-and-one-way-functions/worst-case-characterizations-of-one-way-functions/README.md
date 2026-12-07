@@ -17,3 +17,7 @@
 - [Under the padding conjecture, worst-case hardness of approximating MCSP within 2^{(1−ε)n} characterizes one-way functions](padding-conjecture-gapmcsp-characterizes-owf.md)
 - [One-way functions secure against circuits imply the Meta-Complexity Padding Conjecture](owf-implies-meta-complexity-padding-conjecture.md)
 - [Hirahara–Nanashima: O(log n) knowledge complexity for GapMCSP suffices to characterize one-way functions by worst-case hardness of CZK](hirahara-nanashima-logarithmic-knowledge-complexity.md)
+
+- [Auxiliary Input Adversary](auxiliary-input-adversary.md)
+
+- [Auxiliary Invert Succ](auxiliary-invert-succ.md)
