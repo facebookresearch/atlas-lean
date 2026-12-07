@@ -26,13 +26,13 @@ $$
 
 so a higher rate of return from quarantine to the infected class raises $R_0$, while $\Upsilon^{R_0}_\eta<0$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 All rules follow from $\Upsilon^Q_\theta = d\log Q / d\log\theta$: logarithms turn products and powers into sums and multiples, the sum rule is the derivative of $\log(Q_1 + Q_2)$, and a strict maximum coincides with one branch on a neighbourhood. For the co-infection example, the infected subsystem decouples at the disease-free equilibrium into a malaria block and a leishmaniasis block, so the next-generation matrix is block diagonal and its spectral radius is the larger block radius; the square root reflects the two-step host–vector–host cycle. The index is local: it describes the effect of small changes at a baseline parameter set and can change sign or ranking elsewhere in parameter space, and $R_0 < 1$ need not suffice for elimination when the model has a backward bifurcation, as this co-infection model can. Parameters with the largest $|\Upsilon^{R_0}_\theta|$ are the most effective control targets, since equal relative changes in them move $R_0$ the most toward the threshold $1$; for interactions between parameters, global methods such as partial rank correlation are used.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
