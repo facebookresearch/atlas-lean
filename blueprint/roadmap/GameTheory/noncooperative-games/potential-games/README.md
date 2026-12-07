@@ -102,6 +102,46 @@ A game has an exact potential when one function on strategy profiles tracks ever
 - [Weighted potentials as exact potentials for divided costs](is-weighted-potential-iff-is-exact-poten.md)
 - [Unit weights and exact potentials](is-weighted-potential-one-iff-is-exact-p.md)
 
+## Discrete replicator dynamics in two-player coordination games
+
+- [Discrete replicator dynamics of a coordination game](replicator-map.md)
+- [The dynamics stays on `Δ_M × Δ_N`](replicator-map-mem-range.md)
+- [Fixed points](is-fixed-pt-replicator-map-iff.md)
+- [Weakly stable Nash equilibrium](is-weakly-stable.md)
+- [Weakly stable equilibria are pure when payoffs are distinct](is-pure.md)
+- [The map is smooth near `Δ_M × Δ_N`](exists-is-open-cont-diff-on-replicator-m.md)
+- [Jacobian of the discrete replicator map on the tangent space](tangent-jacobian.md)
+- [Linearly stable fixed point](is-linearly-stable.md)
+- [A linearly stable fixed point is a Nash equilibrium](is-bimatrix-nash-of-is-linearly-stable.md)
+- [A linearly stable fixed point is a weakly stable Nash equilibrium](is-weakly-stable-of-is-linearly-stable.md)
+
+## Ordinal potentials, weak improvement cycles and the finite improvement property
+
+- [Nonworsening Move](nonworsening-move.md)
+- [Strictly Below By Moves](strictly-below-by-moves.md)
+- [Has No Weak Improvement Cycle](has-no-weak-improvement-cycle.md)
+- [Has FIP](has-fip.md)
+- [Strict Lower Count](strict-lower-count.md)
+- [Strict Lower Potential](strict-lower-potential.md)
+- [Improvement Reach Count](improvement-reach-count.md)
+- [Improvement Reach Potential](improvement-reach-potential.md)
+
+## The four-corner criterion for exact potential games
+
+- [Rectangle sum](rectangle-sum.md)
+- [Four-corner criterion](rectangle-condition.md)
+- [Degenerate rectangles](rectangle-sum-self-left.md)
+- [Degenerate rectangles](rectangle-sum-self-right.md)
+- [The rectangle as a unilateral path](rectangle-path.md)
+- [Rectangle sums are cost path integrals](neg-path-integral-rectangle-path.md)
+- [The criterion through path integrals](rectangle-condition-iff-path-integral.md)
+- [Reversing the orientation](rectangle-sum-swap.md)
+- [Rectangles of an exact potential game vanish](rectangle-sum-eq-zero.md)
+- [Rectangle Condition](rectangle-condition-2.md)
+- [Partial potentials](exists-potential-on.md)
+- [Sufficiency of the four-corner criterion](exists-is-exact-potential-of-rectangle-c.md)
+- [Four-corner characterization of exact potential games](exists-is-exact-potential-iff-rectangle.md)
+
 ## Related topics
 
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version of congestion games, where Beckmann's potential plays the role of Rosenthal's.
