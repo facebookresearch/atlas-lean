@@ -7,7 +7,9 @@ Let $G$ be a strongly connected directed graph. An **edge-covering metagenomic r
 ## Depends on
 
 - [Omnitig](../omnitigs-and-safe-walks-in-genome-assembly/is-omnitig.md)
-- [Node-safe walks for metagenomic reconstructions](node-safe-walks-for-metagenomic-reconstructions.md)
+- [Node-safe walks are certified node-omnitigs](node-safe-walks-are-certified-node-omnitigs.md)
+- [Certificates of a proper node-omnitig](certificates-of-a-proper-node-omnitig.md)
+- [Reporting all node-safe walks in O(m^2 + n^3) time](reporting-all-node-safe-walks-in-o-m-2-n-3-time.md)
 
 ## Expansion
 

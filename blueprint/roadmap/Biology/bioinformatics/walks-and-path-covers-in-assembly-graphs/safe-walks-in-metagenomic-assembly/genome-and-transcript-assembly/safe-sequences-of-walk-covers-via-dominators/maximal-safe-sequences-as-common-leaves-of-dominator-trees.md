@@ -11,7 +11,8 @@
 
 ## Depends on
 
-- [Dominator characterization of safe sequences for walk covers](dominator-characterization-of-safe-sequences-for-walk-covers.md)
+- [Dominator characterization of C-safe sequences](dominator-characterization-of-c-safe-sequences.md)
+- [Ancestry-dominance lemma for dominator trees](ancestry-dominance-lemma-for-dominator-trees.md)
 
 ## Expansion
 
