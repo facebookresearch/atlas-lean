@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79457b70e07a5cbc7de04c2dd7d301573c21770f6015c7ec3487a1401c0381ed", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d17fdbbe121ed298175bbfdaa8227782c37c47f7bba423169ebb0c4022cfece7", "rationale": "Moved `IsJoint` and `jointsOrderThreeHalves` from WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and statements."}
   ]
 }
