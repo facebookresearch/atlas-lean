@@ -2,6 +2,7 @@
 
 - [Cook–Reckhow propositional proof systems](cookreckhow-propositional-proof-systems.md)
 - [Cook–Reckhow theorem](cookreckhow-theorem.md)
+- [Formula](formula.md)
 - [Haken's lower bound for the pigeonhole principle](haken-s-lower-bound-for-the-pigeonhole-principle.md)
 - [Decoding a word in the tautology language](mem-tautology-language-iff.md)
 - [Bounded proofs cover the language](polynomially-bounded-iff-image.md)
