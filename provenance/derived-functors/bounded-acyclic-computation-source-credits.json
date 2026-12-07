@@ -1,0 +1,21 @@
+{
+  "source_owner_selector_sha256": "4fa082b24c5e28ab0077a369f794fc0e37e49e10846afa361760debe0d1879b8",
+  "received_sources": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusLeftTExact.lean",
+      "sha256": "9eaf39d810ad32fee69a44b957be4535e39f1353cde4903ae9df82b6f8d8b6b9",
+      "lines": 70,
+      "blob": "8367b8f27f5346171b924068e9fceb0e9a5063ea",
+      "OWN": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusAcyclicComplex.lean",
+      "sha256": "45e099b1d5ac7bfd339f90acc954668191af5b8154f166b8b12af8e50f7ccaf6",
+      "lines": 443,
+      "blob": "13cdb4fd7951efe4830617400526ed9f3ff4a4df",
+      "OWN": 0
+    }
+  ],
+  "source_release": "Exact unchanged generic bounded acyclic computation",
+  "original_license_and_credit_retained_in_source": true
+}
