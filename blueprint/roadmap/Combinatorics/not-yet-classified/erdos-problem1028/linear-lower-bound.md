@@ -1,3 +1,3 @@
 # Linear Lower Bound
 
-The linear lower bound `H n ≥ n / 4` eventually (established).
+For all sufficiently large natural numbers $n$, $H(n) \ge n/4$.
