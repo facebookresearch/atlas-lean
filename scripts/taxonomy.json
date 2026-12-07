@@ -23244,6 +23244,7 @@
   "WantedExt/Biology/VolzEquationsWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/WeakChimerasWanted": {"to": "Biology/mathematical-neuroscience", "title": "Weak chimeras in phase oscillator networks"},
+  "WantedExt/Biology/WeakEntropyTumorWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WellsRileyWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
