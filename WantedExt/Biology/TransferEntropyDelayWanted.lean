@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.ConditionalMutualInformation
+public import MathlibExt.InformationTheory.MeasureConditionalMutualInformation
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.Probability.Kernel.Composition.Prod
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
@@ -28,20 +29,6 @@ def delayState {Ω α : Type*} (Z : ℤ → Ω → α) (d : ℕ) (t : ℤ)
     (ω : Ω) : Fin d → α :=
   fun i ↦ Z (t - (i.val : ℤ)) ω
 
-/-- Conditional mutual information in nats for measurable observations on standard Borel
-spaces. The joint law of `(W, (U, V))` is compared by KL divergence with the law having the
-same conditioning marginal and the product of the two conditional marginals. Values are
-extended nonnegative reals, so infinite information is retained. -/
-noncomputable def conditionalInformation
-    {Ω α β γ : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace α] [StandardBorelSpace α]
-    [MeasurableSpace β] [StandardBorelSpace β] [MeasurableSpace γ]
-    (μ : ProbabilityMeasure Ω) (U : Ω → α) (V : Ω → β) (W : Ω → γ) : ℝ≥0∞ := by
-  classical
-  letI : Nonempty (α × β) := μ.nonempty.map (fun ω ↦ (U ω, V ω))
-  let Q := (μ.map (fun ω ↦ (W ω, (U ω, V ω)))).toMeasure
-  exact InformationTheory.klDiv Q (Q.fst ⊗ₘ (Q.condKernel.fst ×ₖ Q.condKernel.snd))
-
 /-- Every finite block of the process's future is conditionally independent of every finite
 block of its own past given its current delay state. -/
 def OwnFutureSufficient
@@ -49,9 +36,8 @@ def OwnFutureSufficient
     [MeasurableSpace α] [StandardBorelSpace α]
     (μ : ProbabilityMeasure Ω) (Z : ℤ → Ω → α) (d : ℕ) : Prop :=
   ∀ (t : ℤ) (n m : ℕ),
-    conditionalInformation μ
-      (fun ω (i : Fin m) ↦ Z (t + 1 + (i.val : ℤ)) ω)
-      (delayState Z n (t - 1)) (delayState Z d t) = 0
+    InformationTheory.conditionalMutualInformation (μ.map (fun ω ↦ (delayState Z d t ω,
+      ((fun (i : Fin m) ↦ Z (t + 1 + (i.val : ℤ)) ω), delayState Z n (t - 1) ω)))).toMeasure = 0
 
 /-- Self-prediction-optimal transfer entropy `I(Y t; X-state (t - u) | Y-state (t - 1))`.
 The target conditioning state is at lag one for every source lag. -/
@@ -61,8 +47,8 @@ noncomputable def transferEntropySPO
     [MeasurableSpace β] [StandardBorelSpace β]
     (μ : ProbabilityMeasure Ω) (X : ℤ → Ω → α) (Y : ℤ → Ω → β)
     (dx dy : ℕ) (t : ℤ) (u : ℕ) : ℝ≥0∞ :=
-  conditionalInformation μ (Y t) (delayState X dx (t - (u : ℤ)))
-    (delayState Y dy (t - 1))
+  InformationTheory.conditionalMutualInformation (μ.map (fun ω ↦ (delayState Y dy (t - 1) ω,
+    (Y t ω, delayState X dx (t - (u : ℤ)) ω)))).toMeasure
 
 /-- For jointly stationary processes with sufficient delay states and a single positive
 interaction delay `δ`, self-prediction-optimal transfer entropy is largest at `δ` among positive
@@ -96,8 +82,9 @@ public theorem_wanted transferEntropySPO_maximal_at_interactionDelay
     (hXstate : OwnFutureSufficient μ X dx)
     (hYstate : OwnFutureSufficient μ Y dy)
     (hsingleDelay : ∀ (t : ℤ) (n : ℕ) (s : Fin n → ℤ), (∀ i, s i < t) →
-      conditionalInformation μ (Y t) (fun ω (i : Fin n) ↦ X (s i) ω)
-        (fun ω ↦ (delayState X dx (t - (δ : ℤ)) ω, delayState Y dy (t - 1) ω)) = 0) :
+      InformationTheory.conditionalMutualInformation (μ.map (fun ω ↦
+        ((delayState X dx (t - (δ : ℤ)) ω, delayState Y dy (t - 1) ω),
+          (Y t ω, fun (i : Fin n) ↦ X (s i) ω)))).toMeasure = 0) :
     ∀ t : ℤ,
       (∀ u : ℕ, 0 < u →
         transferEntropySPO μ X Y dx dy t u ≤ transferEntropySPO μ X Y dx dy t δ) ∧
