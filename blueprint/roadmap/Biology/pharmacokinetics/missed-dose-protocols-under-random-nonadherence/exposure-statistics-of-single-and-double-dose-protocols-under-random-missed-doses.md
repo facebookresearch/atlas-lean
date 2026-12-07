@@ -1,34 +1,88 @@
-# Exposure statistics of single- and double-dose protocols under random missed doses
+# Mean, deviation, and variability of missed-dose protocols
 
-**Model.** Drug concentration follows one-compartment first-order elimination, $\frac{dc}{ds} = \frac{I(s)}{V} - k_e c$, with doses scheduled every $\tau$; let $\alpha = e^{-k_e\tau} \in (0,1)$ be the fraction remaining after one interval. At each scheduled time the patient remembers with probability $p \in (0,1)$, independently: $\xi_n \sim \mathrm{Bernoulli}(p)$ i.i.d. The amount taken is $D f_n$, where a *dosing protocol* $f_n = f(\xi_n, \xi_{n-1}, \dots, \xi_{n-m})$ depends on recent history:
-- single dose: $f_n = \xi_n$;
-- double dose: $f_n = 0$ if $\xi_n = 0$, $1$ if $\xi_n = \xi_{n-1} = 1$, and $2$ if $\xi_n = 1, \xi_{n-1} = 0$;
-- boost: as double dose but taking $1 + b$ after a missed dose, $b \ge 0$;
-- triple dose: $2$ after one missed dose, $3$ after two or more;
-- all dose: take every missed dose.
+Evaluating the general Markov moment formulas on the canonical missed-dose protocols gives exact closed-form expressions for the relative mean $\mu$, the relative root-mean-square deviation $\Delta$, and the variance and coefficient of variation $c_{\mathrm{v}}$ as functions of adherence $p$ and decay factor $\alpha$.
 
-At large times, the ratio $Z = \mathrm{AUC}/\mathrm{AUC}^{\mathrm{perf}} = C(t)/C^{\mathrm{perf}}(t)$ over a dosing interval (the same for every $t \in [0,\tau)$) compares the patient to perfect adherence. Its statistics are the mean $\mu = \mathbb{E}Z$, the relative root-mean-square deviation $\mathrm{dev} = \sqrt{\mathbb{E}(Z-1)^2}$ and the worst case $\lambda = \sup_\xi Z$.
+**Setting.** Work in the [nonadherent bolus dosing model and relative exposure](nonadherent-bolus-dosing-model-and-relative-exposure.md) with $\alpha \in (0, 1)$, $p \in (0, 1)$, and $b \ge 0$ for the boost protocol (whose specializations $b = 0, 1, \alpha, 1/2$ give the single, double, fractional, and $1.5$-dose protocols).
 
 **Theorem.**
 
-$$\mu^{\mathrm{single}} = p, \qquad \mu^{\mathrm{double}} = p + p(1-p), \qquad \mu^{\mathrm{boost}} = p + b\,p(1-p), \qquad \mu^{\mathrm{triple}} = 3p - 3p^2 + p^3, \qquad \mu^{\mathrm{all}} = 1;$$
+1. *Relative mean exposure $\mu = \mathbb{E}[Z]$.*
 
-$$\mathrm{dev}^{\mathrm{single}} = \sqrt{\frac{1-p}{1+\alpha}}\sqrt{1 - \alpha(2p - 1)},$$
+    $$
+    \mu^{\mathrm{single}} = p, \qquad \mu^{\mathrm{double}} = p + p(1 - p), \qquad \mu^{\mathrm{boost}} = p + b p(1 - p),
+    $$
 
-$$\mathrm{dev}^{\mathrm{double}} = \sqrt{\frac{1-p}{1+\alpha}}\sqrt{1 + p + (1 - 7p + 2p^2)\alpha + 2p^2(2-p)\alpha^2};$$
+    $$
+    \mu^{\mathrm{triple}} = 3p - 3p^2 + p^3, \qquad \mu^{\mathrm{all}} = 1.
+    $$
 
-$$\lambda^{\mathrm{single}} = 1, \quad \lambda^{\mathrm{double}} = \frac{2}{1+\alpha}, \quad \lambda^{\mathrm{boost}} = \max\Big\{1, \frac{1+b}{1+\alpha}\Big\}, \quad \lambda^{\mathrm{triple}} = \frac{3}{1+\alpha+\alpha^2}, \quad \lambda^{\mathrm{all}} = \infty.$$
+2. *Relative root-mean-square deviation $\Delta = \sqrt{\mathbb{E}[(Z - 1)^2]}$.* For the boost protocol ($b \ge 0$),
 
-The coefficient of variation of the single-dose protocol, the standard deviation of $Z$ over its mean, is
+    $$
+    \Delta^{\mathrm{boost}} = \sqrt{\frac{1 - p}{1 + \alpha}}\sqrt{1 + \alpha + p\Big(b^2 + 2\alpha^2 b p(1 + b - b p) - \alpha\big(b(b - 2p + 4) + 2\big)\Big)},
+    $$
 
-$$c_{\mathrm v}^{\mathrm{single}} = \sqrt{\frac{1-\alpha}{1+\alpha}}\sqrt{\frac{1-p}{p}},$$
+    which specializes at $b = 0$ and $b = 1$ to
 
-since $\mathbb{E}Z = p$ and $\operatorname{Var}Z = \frac{(1-\alpha)p(1-p)}{1+\alpha}$. This corrects Corollary 5 of the source, which prints $c_{\mathrm v}^{\mathrm{single}}=\sqrt{\frac{1-\alpha}{1+\alpha}}\sqrt{p(1-p)}$, the standard deviation of $Z$ rather than the ratio its own definition (69) gives; at $\alpha = 0$ and $p = \frac12$ the ratio is $1$, the printed value $\frac12$.
+    $$
+    \Delta^{\mathrm{single}} = \sqrt{\frac{1 - p}{1 + \alpha}}\sqrt{1 - \alpha(2p - 1)},
+    $$
+
+    $$
+    \Delta^{\mathrm{double}} = \sqrt{\frac{1 - p}{1 + \alpha}}\sqrt{1 + p + (1 - 7p + 2p^2)\alpha + 2p^2(2 - p)\alpha^2}.
+    $$
+
+    For the triple-dose and all-dose protocols,
+
+    $$
+    \Delta^{\mathrm{triple}} = \sqrt{\frac{1 - p}{1 + \alpha}}\Big[1 + 4p - 3p^2 + \alpha(1 - 14p + 11p^2 - 2p^3) + 2\alpha^2 p^2(1 + \alpha(1 - p))(p^2 - 3p + 3)\Big]^{1/2},
+    $$
+
+    $$
+    \Delta^{\mathrm{all}} = \sqrt{\frac{1 - p}{1 + \alpha}}\sqrt{\frac{2(1 - \alpha)^2}{p\big(1 - \alpha(1 - p)\big)}}.
+    $$
+
+3. *Variance and coefficient of variation of the single- and double-dose protocols.*
+
+    $$
+    \mathrm{Var}(Z^{\mathrm{single}}) = \frac{1 - \alpha}{1 + \alpha}\,p(1 - p), \qquad c_{\mathrm{v}}^{\mathrm{single}} = \sqrt{\frac{1 - \alpha}{1 + \alpha}}\sqrt{\frac{1 - p}{p}},
+    $$
+
+    $$
+    \mathrm{Var}(Z^{\mathrm{double}}) = \mathrm{Var}(Z^{\mathrm{single}})\big(4 - 3p + p^2 - 2p(2 - p)\alpha\big),
+    $$
+
+    $$
+    c_{\mathrm{v}}^{\mathrm{double}} = \frac{c_{\mathrm{v}}^{\mathrm{single}}}{2 - p}\sqrt{4 - 3p + p^2 - 2p(2 - p)\alpha}.
+    $$
+
+## Depends on
+
+- [Nonadherent bolus dosing model and relative exposure](nonadherent-bolus-dosing-model-and-relative-exposure.md)
+
+## Proof depends on
+
+- [Moments of relative exposure for Markov dosing protocols](moments-of-relative-exposure-for-markov-dosing-protocols.md)
+
+## Remarks
+
+Three formulas above correct slips in two corollaries of arXiv:2102.05442 using the source's own exact moments and definitions:
+
+- In Corollary 5, arXiv:2102.05442 prints the standard deviations $\sqrt{\mathrm{Var}(Z)}$ rather than dividing by $\mathbb{E}[Z]$ as defined in Eq. (69). Dividing by $\mu^{\mathrm{single}} = p$ and $\mu^{\mathrm{double}} = p(2 - p)$ from Eqs. (64)–(65) gives $c_{\mathrm{v}}^{\mathrm{single}}$ and $c_{\mathrm{v}}^{\mathrm{double}}$ in part 3.
+- In Corollary 6, arXiv:2102.05442 prints $1 - p(\alpha(1 - p))$ in the denominator of $\Delta^{\mathrm{all}}$. Using $\mathbb{E}[Z^{\mathrm{all}}] = 1$ and $\mathbb{E}[(Z^{\mathrm{all}})^2]$ from Eq. (68) in Eq. (19) gives
+
+    $$
+    \mathbb{E}[(Z^{\mathrm{all}} - 1)^2] = \mathbb{E}[(Z^{\mathrm{all}})^2] - 1 = \frac{2(1 - p)(1 - \alpha)^2}{p(1 + \alpha)\big(1 - \alpha(1 - p)\big)},
+    $$
+
+    yielding the denominator $p(1 - \alpha(1 - p))$ in part 2.
+
+For the triple-dose protocol, $\mu^{\mathrm{triple}}$ follows from Eqs. (66)–(67) and $\Delta^{\mathrm{triple}}$ matches Corollary 6 (Eqs. (70)–(71)).
 
 ## Proof sketch
 
-The stationary concentration just after a dose is $\sum_{k\ge0}\alpha^k f_{n-k}$ (times $D/V$), a linear functional of the stationary Markov chain $X_n = (\xi_n, \dots, \xi_{n-m})$, so its first two moments follow from the stationary law $\pi(x) = p^{s(x)}(1-p)^{m+1-s(x)}$ and a geometric sum of autocovariances weighted by $\alpha^{|k|}$; dividing by the perfect-adherence value $1/(1-\alpha)$ gives $\mu$ and $\mathrm{dev}$. The worst case for the double-dose protocol is the pattern miss–take repeated, where each double dose arrives on top of a decayed level, giving $2/(1+\alpha)$. The formulas show a trade-off: making up missed doses raises mean exposure toward $1$ and can lower the deviation for long half-lives ($\alpha$ near $1$), but raises the peak exposure, which matters for drugs with narrow therapeutic windows.
+Apply [moments of relative exposure for Markov dosing protocols](moments-of-relative-exposure-for-markov-dosing-protocols.md) to the $m = 0$ (single), $m = 1$ (boost), $m = 2$ (triple), and consecutive-miss (all-dose) chains. For the boost protocol, solving the $4 \times 4$ linear system $(I - \alpha P^\top)u = v$ yields $\mathbb{E}[(Z^{\mathrm{boost}})^2]$ (source Eq. (65)); for the triple-dose protocol, solving the $8 \times 8$ system with Eqs. (66)–(67) yields $\mu^{\mathrm{triple}}$ and $\Delta^{\mathrm{triple}}$ (Eqs. (70)–(71)); for the all-dose protocol, evaluating the geometric series $\sum_{k \ge 0} (k + 1) r^k = (1 - r)^{-2}$ and $\sum_{k \ge 0} (k + 1)^2 (1 - p)^k = (2 - p)/p^3$ yields $\mathbb{E}[Z^{\mathrm{all}}] = 1$ and $\mathbb{E}[(Z^{\mathrm{all}})^2]$ (source Eq. (68)). Substituting $\mathbb{E}[Z]$ and $\mathbb{E}[Z^2]$ into $\Delta^2 = \mathbb{E}[Z^2] - 2\mathbb{E}[Z] + 1$, $\mathrm{Var}(Z) = \mathbb{E}[Z^2] - \mathbb{E}[Z]^2$, and $c_{\mathrm{v}} = \sqrt{\mathrm{Var}(Z)}/\mathbb{E}[Z]$ produces all formulas in parts 1–3.
 
 ## Sources
 
-- Elijah D. Counterman and Sean D. Lawley, "What should patients do if they miss a dose of medication? A theoretical approach", *Journal of Pharmacokinetics and Pharmacodynamics* 48 (2021), 873–892, <https://doi.org/10.1007/s10928-021-09777-6>. Preprint version: arXiv:2102.05442 (2021), model and statistics (Section 2.1), Theorem 1 (Section 2.1.5), and in the Appendix Theorem 2, Corollaries 4–6 and Theorem 7, <https://doi.org/10.48550/arXiv.2102.05442>.
+- Elijah D. Counterman and Sean D. Lawley, "What should patients do if they miss a dose of medication? A theoretical approach", *Journal of Pharmacokinetics and Pharmacodynamics* 48 (2021), 873–892, <https://doi.org/10.1007/s10928-021-09777-6>; theorem, corollary, and equation locators verified in the authors' manuscript arXiv:2102.05442 (2021), Section 2.1.5 (Theorem 1, Eqs. (21)–(22)), Appendix Section A.3 (Eqs. (64)–(68)), and Section A.4 (Corollaries 4–6 and Eqs. (69)–(71)), <https://doi.org/10.48550/arXiv.2102.05442>.
