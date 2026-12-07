@@ -2,7 +2,6 @@
 
 - [Pauli representation into the unitaries](pauli-unitary-hom.md)
 - [Faithfulness of the unitary Pauli representation](pauli-unitary-hom-injective.md)
-- [The Clifford group on `n` qubits](clifford-group.md)
 - [Clifford membership by forward conjugation](mem-clifford-group-iff.md)
 - [Every Pauli matrix is Clifford](pauli-mem-clifford-group.md)
 - [Scalar inclusion in the Clifford group](scalar-phase-hom.md)
