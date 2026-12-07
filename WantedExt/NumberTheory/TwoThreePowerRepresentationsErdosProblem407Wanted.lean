@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.TwoThreePowerRepresentationsErdosProblem407Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #407, https://www.erdosproblems.com/407 (status
-PROVED). UnsolvedMath record UM-30006859 (`EP-407`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006859 (`EP-407`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Solutions are ordered quadruples `(a, b, c, d)`. Boundedness is stated as "every finite set of
 solutions has at most `C` elements", which also rules out an infinite solution set (each set of
