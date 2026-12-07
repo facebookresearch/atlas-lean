@@ -406,8 +406,8 @@ private theorem uncolorable {f} (hf : IsPetersenColoring witness f) : False := b
   change (forward (green f 1) (cut f 0) &&& backward (green f 2) (cut f 2)).testBit _ = _ at hit
   simp [Nat.testBit_and, h₁, h₂] at hit
 
-/-- **Negation of the Petersen coloring conjecture, as a statement to prove.** The negation of
-`conjecture`, as a statement: there are a finite vertex type $V$ and a simple graph $G$ on $V$ in
+/-- **Negation of the Petersen coloring conjecture for simple graphs, as a statement.** The negation
+of `conjecture`, as a statement: there are a finite vertex type $V$ and a simple graph $G$ on $V$ in
 which every vertex has exactly three neighbors and no edge is a bridge, such that $G$ has no
 Petersen coloring: no map $f$ from unordered pairs of vertices of $G$ to unordered pairs of vertices
 of the Petersen graph $P$ sends every edge of $G$ to an edge of $P$ and, for every vertex $v$ of
