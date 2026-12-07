@@ -71,9 +71,10 @@ Sources: S. I. Labidi-Galy et al., “High grade serous ovarian carcinomas origi
 fallopian tube”, Nature Communications 8 (2017), 1093, Results, “Evolutionary timeline of
 ovarian cancer development”, and Methods, “Estimating an evolutionary timeline”,
 https://doi.org/10.1038/s41467-017-00962-1, construct 90% highest-posterior-density intervals
-for the prior `Beta(34, 1.6)`; the source does not prove that they exist, nor treat other masses
-or priors. S. Jones et al., “Comparative lesion sequencing provides insights into tumor
-evolution”, PNAS 105 (2008), 4283–4288, https://doi.org/10.1073/pnas.0712345105. -/
+for the prior `Beta(34, 1.6)` and report 90% credible intervals for `tk - tj` under three other
+priors; S. Jones et al., “Comparative lesion sequencing provides insights into tumor evolution”,
+PNAS 105 (2008), 4283–4288, https://doi.org/10.1073/pnas.0712345105. The sources do not prove
+that highest-density intervals exist, nor treat masses other than 90%. -/
 public theorem_wanted exists_isHighestDensityRegion_agePosterior {a b tk : ℝ} {nk nj : ℕ}
     (ha : 0 < a) (hb : 0 < b) (htk : 0 < tk) (hcounts : nj ≤ nk)
     (hshape : 1 ≤ a + nj ∨ 1 ≤ b + nk - nj) {γ : ℝ} (hγ : γ ∈ Ioo 0 1) :
