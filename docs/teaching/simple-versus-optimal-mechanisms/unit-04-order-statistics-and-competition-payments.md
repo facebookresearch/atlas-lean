@@ -83,6 +83,9 @@ law $\mathrm{Beta}(n-1, 2)$, mean $(n-1)/(n+1)$: the no-reserve second-price rev
 **4.1 (short).** Independent $B_1 \in \{0, 1\}$ with $\Pr(B_1 = 1) = 1/2$ and $B_2 \in \{0, 2\}$ with
 $\Pr(B_2 = 2) = 1/3$. Compute $\mathrm{AR}(r)$ for $r \in \{0, 1/2, 1, 2, 3\}$ both by enumerating
 profiles and by Proposition 4.1.
+Lean check: the test file
+[`ReceiptExamples.lean`](../../../MathlibExtTest/GameTheory/MechanismDesign/ReceiptExamples.lean)
+computes these five values, including the ties at $r = 1$ and $r = 2$.
 
 **4.2 (short).** For three i.i.d. uniform $[0,1]$ bidders compute the no-reserve second-price revenue.
 
@@ -94,6 +97,10 @@ counted with multiplicity.
 **4.5 (higher level).** For two independent laws with CDFs $G_1, G_2$, show
 $\Pr(Y_{(2)} > t) = (1 - G_1(t))(1 - G_2(t))$ and use it to compute $\mathrm{AR}(1)$ for
 $G_1 = G_2 = $ equal-revenue law $1 - 1/t$ on $[1,\infty)$.
+Lean check: the same test file
+[`ReceiptExamples.lean`](../../../MathlibExtTest/GameTheory/MechanismDesign/ReceiptExamples.lean)
+computes $\mathrm{AR}(1) = 2$ for two independent laws with tail $1/t$ on $[1, \infty)$ and shows
+that each value has infinite mean.
 
 ## Worked solutions
 

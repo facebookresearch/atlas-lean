@@ -33,6 +33,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoP
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsNonsquareEvenTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLeNine
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLargePrime
 
 namespace MetaMathlibExt
 
@@ -110,21 +111,6 @@ public theorem_wanted weightedConsecutiveConstant_squareSet_largePrimePower_le_f
     (p r : ℕ) (hp : p.Prime) (hpSeven : 7 ≤ p) (hrEven : Even r)
     (hrFour : 4 ≤ r) :
     weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 5
-
-/-- **Square-weighted consecutive constant five for odd squares with a large prime fourth power.**
-Let $n \ge 2$ be an odd perfect square and let $p \ge 7$ be a prime with $p^4 \mid n$. Write $S(n)$
-for the set of nonzero squares in $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. Then some positive length
-$k$ has the property that every sequence of $k$ elements of $\mathbb{Z}_n$ has a nonempty block of
-consecutive terms with an $S(n)$-weighted sum equal to zero, and the least such length, the
-$S(n)$-weighted consecutive constant $C_{S(n)}$ of $\mathbb{Z}_n$, equals $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 35. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_largePrime (n p : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hnSquare : IsSquare n)
-    (hp : p.Prime) (hpSeven : 7 ≤ p) (hdiv : p ^ 4 ∣ n) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedConsecutiveConstant n (squareSet n) = 5
 
 /-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
 $r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
