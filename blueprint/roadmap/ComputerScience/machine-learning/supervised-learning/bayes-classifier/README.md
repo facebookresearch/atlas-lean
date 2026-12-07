@@ -25,4 +25,5 @@
 
 With different penalties for the two errors, compare [the risks of the two decisions](../../../../Probability/bayesian-statistics/decision-theory/binary-unequal-cost-bayes-adapter/bayes-rule-for-binary-classification.md) rather than choosing the more probable class. After fixing the rule, use the labelled test sample to measure its errors and their costs:
 
+- [Confusion Count](confusion-count.md)
 - [Error and cost from confusion counts](error-and-cost-from-confusion-counts.md)
