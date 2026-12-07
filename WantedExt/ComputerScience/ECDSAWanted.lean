@@ -35,7 +35,10 @@ def IsNISTConversion {K : Type*} [Field K] [Fintype K] (convert : K → ℕ) : P
 def hashToInteger (n hashlen : ℕ) (digest : Fin (2 ^ hashlen)) : ℕ :=
   digest.val / 2 ^ (hashlen - min (Nat.log 2 n + 1) hashlen)
 
-/-- A signing attempt with a supplied nonce; `none` is failure. -/
+/-- A signing attempt with a supplied nonce. Given a nonce `k`, let `R = [k]G`. The attempt
+fails (`none`) if `R` is the point at infinity; otherwise `r = convert(x_R) mod n` and
+`s = k⁻¹(e(m) + r·d) mod n`, and it fails if `r = 0` or `s = 0` and returns `(r, s)`
+otherwise. -/
 noncomputable def signAttempt {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K)
     (G : E.toAffine.Point) (n : ℕ) (convert : K → ℕ) (e : M → ℕ)
     (d : Scalar n) (message : M) (k : Scalar n) : Option (ℕ × ℕ) :=
@@ -46,7 +49,10 @@ noncomputable def signAttempt {K M : Type*} [Field K] [DecidableEq K] (E : Weier
       let s := ((k.val : ZMod n)⁻¹ * ((e message : ZMod n) + r * d.val)).val
       if r = 0 ∨ s = 0 then none else some (r, s)
 
-/-- Core verification, with range checks and rejection of the point at infinity. -/
+/-- Core verification. It rejects `none` and any `(r, s)` with `r` or `s` outside
+`[1, n - 1]`; otherwise it sets `u = e(m)·s⁻¹ mod n`, `v = r·s⁻¹ mod n` and
+`R₁ = [u]G + [v]Q`, rejects if `R₁` is the point at infinity, and accepts exactly when
+`r = convert(x_R₁) mod n`. -/
 noncomputable def verify {K M : Type*} [Field K] [DecidableEq K] (E : WeierstrassCurve K)
     (G : E.toAffine.Point) (n : ℕ) (convert : K → ℕ) (e : M → ℕ)
     (Q : E.toAffine.Point) (message : M) : Option (ℕ × ℕ) → Bool
