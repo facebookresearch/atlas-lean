@@ -1,6 +1,6 @@
 # Structure of level-1 explainable graphs
 
-Use the definitions of networks, level-$k$, explained graphs $\mathscr G(N,t)$ and the class Lev-1-Ex from [the near-cograph characterization](near-cograph-characterization-of-level-1-explainable-graphs.md). Call a graph Lev-$k$-Ex if it is explained by some $0/1$-labeled level-$k$ network.
+Use the definitions of networks, level-$k$, explained graphs $\mathscr G(N,t)$ and the class Lev-1-Ex from [the near-cograph characterization](primitive-graphs-lev-1-ex-iff-near-cograph.md). Call a graph Lev-$k$-Ex if it is explained by some $0/1$-labeled level-$k$ network.
 
 **Every graph is explainable at some level (Theorem 3.10).** If $G = (X,E)$ has a subset $Y \subsetneq X$ such that $G - Y$ is a cograph, then $G$ is Lev-$|Y|$-Ex and is explained by a $0/1$-labeled phylogenetic lca-network with $O((|Y|+1)|X|) \subseteq O(|X|^2)$ vertices. In particular every graph is Lev-$k$-Ex for some $k \le |X|$, so explainability by unrestricted labeled networks carries no information; restricting the level is what makes orthology graphs testable.
 
@@ -18,7 +18,11 @@ For Theorem 3.10, start from a labeled tree explaining the cograph $G - Y$ and a
 
 ## Depends on
 
-- [Near-cograph characterization of level-1 explainable graphs](near-cograph-characterization-of-level-1-explainable-graphs.md)
+- [Primitive graphs: Lev-1-Ex iff near-cograph](primitive-graphs-lev-1-ex-iff-near-cograph.md)
+- [Lev-1-Ex graphs via near-cograph prime quotients](lev-1-ex-graphs-via-near-cograph-prime-quotients.md)
+- [Lev-1-Ex graphs via primitive induced subgraphs](lev-1-ex-graphs-via-primitive-induced-subgraphs.md)
+- [Lev-1-Ex graphs have phylogenetic explanations](lev-1-ex-graphs-have-phylogenetic-explanations.md)
+- [Linear-time recognition of Lev-1-Ex graphs](linear-time-recognition-of-lev-1-ex-graphs.md)
 - [Perfect graph](../../../../GraphTheory/graph-coloring/part-01/perfect-graphs/is-perfect.md)
 
 ## Sources
