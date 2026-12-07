@@ -1,3 +1,3 @@
 # Admissible
 
-The standing population and rate assumptions.
+The standing assumptions `N, μ, η, σ, ω, β, α, γ > 0` and `ρ, δ ≥ 0`.

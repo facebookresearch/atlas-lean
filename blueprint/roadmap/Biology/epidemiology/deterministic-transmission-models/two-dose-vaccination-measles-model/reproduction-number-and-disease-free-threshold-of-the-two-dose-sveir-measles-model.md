@@ -28,7 +28,11 @@ $$
 
 **Theorem.** The disease-free equilibrium is locally asymptotically stable if $\mathcal R_0 < 1$ and unstable if $\mathcal R_0 > 1$.
 
-Increasing the first-dose rate $\eta$ lowers $S^0$ and hence $\mathcal R_0$, and so does increasing the second-dose rate $\sigma$ when $\rho > 0$ ($\partial S^0/\partial\sigma$ has the sign of $-\rho\eta$). With the parameters fitted to measles case data in Bangladesh for 2000 to 2019, the formula gives $\mathcal R_0 \approx 2.2$ (the source prints $\approx 1.44$, although its own displayed arithmetic evaluates to $2.22$); the normalized sensitivity index of $\mathcal R_0$ with respect to $\beta$ is $1$, the largest in magnitude, and with respect to $\eta$ it is the second largest.
+Increasing the first-dose rate $\eta$ lowers $S^0$ and hence $\mathcal R_0$, and so does increasing the second-dose rate $\sigma$ when $\rho > 0$ ($\partial S^0/\partial\sigma$ has the sign of $-\rho\eta$). With the parameters fitted to measles case data in Bangladesh for 2000 to 2019, the formula gives $\mathcal R_0 \approx 2.2$; the normalized sensitivity index of $\mathcal R_0$ with respect to $\beta$ is $1$, the largest in magnitude, and with respect to $\eta$ it is the second largest.
+
+## Remarks
+
+The source's claims beyond the statement above. Kuddus, Mohiuddin and Rahman (2021), "Estimation of basic reproduction number ($R_0$)": "the basic reproduction number, $R_0$ is approximately 1.44".
 
 ## Expansion
 
