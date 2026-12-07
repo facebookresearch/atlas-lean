@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/WeierstrassPreparation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c6196b592eabb2b07bc400897b8c5ac3a9306d551e9d12a432293c92ba828101", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also adapted to the v4.36.0 toolchain bump. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "39a836a8c5fda947e4638265c73a99d8dbbed8334a50865c11903fb13dce5f56"}
+  ]
+}
