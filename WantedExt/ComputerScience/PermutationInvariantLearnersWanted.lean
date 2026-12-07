@@ -44,8 +44,8 @@ noncomputable def leaveOneOutError {X Y : Type*} {n : ℕ}
 labelled observations with law `D`, the expected leave-one-out error on `n + 1` observations
 is the expected population risk of the learner trained on `n` observations.
 
-Joint measurability of the fitted zero-one loss is assumed to make the expectations
-well-defined; boundedness of zero-one loss then gives integrability.
+Assume the fitted zero-one loss is jointly measurable in the training sample and test
+observation.
 
 Source: I. Aden-Ali, Y. Cherapanamjeri, A. Shetty and N. Zhivotovskiy,
 *Optimal PAC Bounds without Uniform Convergence*, FOCS (2023), arXiv:2304.09167,
