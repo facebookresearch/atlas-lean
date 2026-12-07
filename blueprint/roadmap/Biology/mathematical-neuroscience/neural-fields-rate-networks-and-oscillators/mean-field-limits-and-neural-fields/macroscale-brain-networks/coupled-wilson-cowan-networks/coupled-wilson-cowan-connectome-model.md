@@ -14,14 +14,12 @@ $$
 
 Setting $N = 1$ and $\kappa = 0$ recovers the classical two-variable Wilson–Cowan population equations.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial derivatives of the excitatory Wilson–Cowan field](../../../../wilson-cowan-neural-population-model/rate-field-e-deriv.md)
 - [Partial derivatives of the inhibitory Wilson–Cowan field](../../../../wilson-cowan-neural-population-model/rate-field-i-deriv.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
