@@ -100,6 +100,51 @@ example : (extend diagonal).range < (extend whole).range := by
       bot_le) ?_
   exact fun h ↦ witness_not_diagonal (h witness_in_whole)
 
+private def diagonalTwo : diagonal := ⟨(2, 2), Algebra.mem_bot.mpr ⟨(2 : ℚ), rfl⟩⟩
+
+private def twoTensor : B ⊗[ℚ] diagonal := (1 : B) ⊗ₜ[ℚ] diagonalTwo
+
+private theorem twoTensor_image : extend diagonal twoTensor = (1 : B) ⊗ₜ[ℚ] ((2, 2) : A) :=
+  Algebra.TensorProduct.map_tmul (AlgHom.id B B) diagonal.val 1 diagonalTwo
+
+/-- The proper diagonal has a literal preimage for `1 ⊗ₜ (2, 2)`, and both projections
+of that actual image read `2`. -/
+example : ∃ t : B ⊗[ℚ] diagonal, extend diagonal t = (1 : B) ⊗ₜ[ℚ] ((2, 2) : A) ∧
+    readCoord fst (extend diagonal t) = 2 ∧ readCoord snd (extend diagonal t) = 2 := by
+  refine ⟨twoTensor, twoTensor_image, ?_, ?_⟩
+  all_goals
+    rw [twoTensor_image, readCoord_tmul]
+    change (2 : ℚ) • (1 : B) = 2
+    rw [Algebra.smul_def, mul_one]
+    exact Polynomial.C_ofNat 2
+
+example : ((2, 2) : A) ∈ diagonal :=
+  (Subalgebra.one_tmul_mem_tensorProduct_range_iff (B := B) diagonal (2, 2)).mp
+    ⟨twoTensor, twoTensor_image⟩
+
+private def tensorInclusion : B ⊗[ℚ] diagonal →ₐ[B] B ⊗[ℚ] whole :=
+  Algebra.TensorProduct.map (AlgHom.id B B) (Subalgebra.inclusion (bot_le : diagonal ≤ whole))
+
+private theorem extend_diagonal_factors :
+    (extend whole).comp tensorInclusion = extend diagonal := by
+  have hval : whole.val.comp (Subalgebra.inclusion (bot_le : diagonal ≤ whole)) = diagonal.val :=
+    AlgHom.ext fun _ ↦ rfl
+  unfold tensorInclusion
+  change (Algebra.TensorProduct.map (AlgHom.id B B) whole.val).comp
+    (Algebra.TensorProduct.map (AlgHom.id B B)
+      (Subalgebra.inclusion (bot_le : diagonal ≤ whole))) = _
+  rw [← Algebra.TensorProduct.map_comp, AlgHom.id_comp, hval]
+
+/-- Factoring the native maps gives the extended range inclusion without using reflection. -/
+private theorem diagonal_range_le : (extend diagonal).range ≤ (extend whole).range := by
+  rintro x ⟨z, hz⟩
+  change extend diagonal z = x at hz
+  exact ⟨tensorInclusion z, (DFunLike.congr_fun extend_diagonal_factors z).trans hz⟩
+
+example : diagonal ≤ whole :=
+  (Subalgebra.tensorProduct_range_le_iff_of_faithfullyFlat (B := B) diagonal whole).mp
+    diagonal_range_le
+
 section Nonfaithful
 
 private abbrev R₀ := ℚ × ℚ
