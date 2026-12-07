@@ -25,14 +25,19 @@ namespace MathlibExt.Analysis.PeriodicHeatFTCSWanted
 
 open scoped BigOperators Matrix
 
-/-- Uniform spatial spacing on the circle of length `2π`. -/
+/-- For a natural number $N$, the spatial step is $\Delta x=2\pi/N$, with division in $\mathbb R$
+total at zero. -/
 noncomputable def spatialStep (N : ℕ) : ℝ := 2 * Real.pi / N
 
-/-- Grid position on the `2π`-periodic torus, using the canonical residue representative. -/
+/-- For $j\in\mathbb Z/N\mathbb Z$, the grid point is the class of $j.\mathrm{val}\,\Delta x$ in
+$\mathbb R/(2\pi\mathbb Z)$, where $\Delta x=2\pi/N$ uses total real division and, for positive $N$,
+$j.\mathrm{val}$ is the representative in $\{0,\ldots,N-1\}$. -/
 noncomputable def gridPoint (N : ℕ) (j : ZMod N) : AddCircle (2 * Real.pi) :=
   ↑((j.val : ℝ) * spatialStep N)
 
-/-- The periodic second-difference matrix, with both neighbor contributions added. -/
+/-- With row and column indices $i,j\in\mathbb Z/N\mathbb Z$, the real matrix has entry
+$D_{ij}=\mathbf 1_{i-j=1}-2\mathbf 1_{i-j=0}+\mathbf 1_{i-j=-1}$. The indicators are added even when
+their residues coincide. -/
 def secondDifferenceMatrix (N : ℕ) : Matrix (ZMod N) (ZMod N) ℝ :=
   Matrix.circulant (fun j =>
     (if j = 1 then 1 else 0) - (if j = 0 then 2 else 0) +
@@ -42,7 +47,8 @@ def secondDifferenceMatrix (N : ℕ) : Matrix (ZMod N) (ZMod N) ℝ :=
 def updateMatrix (N : ℕ) (r : ℝ) : Matrix (ZMod N) (ZMod N) ℝ :=
   1 + r • secondDifferenceMatrix N
 
-/-- The spatially weighted discrete ℓ² norm of a complex grid vector. -/
+/-- For $N>0$ and $v:\mathbb Z/N\mathbb Z\to\mathbb C$, the weighted discrete ℓ² norm is
+$\left(\Delta x\sum_{j\in\mathbb Z/N\mathbb Z}|v_j|^2\right)^{1/2}$, where $\Delta x=2\pi/N$. -/
 noncomputable def discreteL2Norm (N : ℕ) [NeZero N] (v : ZMod N → ℂ) : ℝ :=
   Real.sqrt (spatialStep N * ∑ j, ‖v j‖ ^ 2)
 
@@ -52,8 +58,7 @@ and mesh ratio `r = Δt / Δx² > 0`, arbitrary complex initial grid values admi
 an evolution satisfying both three-point stencil formulas and the update
 `uⁿ⁺¹ = Sᵣ uⁿ`. Here `Sᵣ = I + r D₂` is real symmetric and circulant, and `D₂`
 acts by the periodic second difference. Grid positions are taken modulo `2π`.
-The weighted ℓ² norm is `discreteL2Norm`; the function-space norm is the maximum
-of the component magnitudes, giving the discrete ℓ∞ norm.
+The supremum norm of a grid vector is the maximum of its component magnitudes.
 
 Sources: R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial
 Differential Equations*, SIAM, 2007, §9.1, pp. 183–184,
