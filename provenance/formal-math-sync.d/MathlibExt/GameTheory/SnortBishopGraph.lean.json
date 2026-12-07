@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/GameTheory/SnortBishopGraph.lean", "published_sha256": "d374f65fc20797054cf1c0a0a7977fd7d49b4a8136b55a2b0b51a18c7446a32e", "rationale": "Move the bishop graph and its decidable adjacency instance from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove the Peaceable Bishops parity criterion (Theorem 10), preserving the declaration names, statements and docstrings."}
+    {"path": "MathlibExt/GameTheory/SnortBishopGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28497862556f4d8f85e7c0a80c1a0b00ff036884c373481678f668bd46bd0ae5", "rationale": "Move the bishop graph and its decidable adjacency instance from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove the Peaceable Bishops parity criterion (Theorem 10), preserving the declaration names, statements and docstrings. Also: makes its five coordinate-reversal lemmas public, so that the Peaceable Queens proof uses them through an ordinary import."}
   ]
 }
