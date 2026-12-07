@@ -25315,6 +25315,7 @@
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
   "WantedExt/Biology/GeneralizedPropensityScoreSpatialInterferenceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/GenerationIntervalContractionWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Generation interval contraction"},
+  "WantedExt/Biology/GenerationTimeMutationRatiosWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/GenotypeCovarianceEigenstructureWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/GraphFiltrationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GravityCommutingFlowWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
