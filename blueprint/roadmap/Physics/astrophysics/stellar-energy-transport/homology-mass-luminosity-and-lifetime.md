@@ -14,7 +14,7 @@ Two stars, $i = 1, 2$, have masses $M_i > 0$, radii $R_i > 0$, constant mean mol
     \frac{d(T_i^4)}{dx} = -\frac{3M_i\kappa_i\,l_i}{16\pi^2ac\,r_i^4}.
     $$
 
-The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$.
+The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$. The page assumes that the gravitational constant $G$, the gas constant $\mathcal R$, the radiation constant $a$ and the speed of light $c$ are positive for these equations.
 
 **Theorem.**
 
@@ -30,7 +30,15 @@ The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$.
     \frac{\tau_2}{\tau_1} = \Big(\frac{\mu_1}{\mu_2}\Big)^4\Big(\frac{M_2}{M_1}\Big)^{-2}\frac{\kappa_2}{\kappa_1}.
     $$
 
-The ratios are stated on the open interval: at $x=0$ both radii vanish, and at $x=1$ both pressures vanish, so those ratios would be $0/0$ at the respective endpoints. Homology is a strong assumption that real stellar sequences only approximate; with a Kramers opacity the luminosity picks up a weak radius dependence, $L \propto \mu^{7.5}M^{5.5}R^{-0.5}$. Within these assumptions the lifetime falls as $M^{-2}$ at fixed composition and opacity.
+    The page assumes $f, q > 0$ for this ratio.
+
+The ratios are stated on the open interval: at $x=0$ both radii vanish, and at $x=1$ both pressures vanish, so those ratios would be $0/0$ at the respective endpoints. Within these assumptions the lifetime falls as $M^{-2}$ at fixed composition and opacity.
+
+## Remarks
+
+**The source's claims beyond the statement above.** Pols, Section 7.4.1, after Eq. (7.32): "Note, however, that the simple mass-luminosity relation (7.32) depends on the assumption of constant opacity. If we assume a Kramers opacity law, the mass-luminosity also depends (weakly) on the radius. It is left as an exercise to show that, in this case $L \propto \mu^{7.5} M^{5.5} / R^{0.5}$. (7.33)"
+
+Pols leaves the positivity of $G$, $\mathcal R$, $a$ and $c$ implicit, and the fuel fraction $f$ and energy release $q$ do not appear in his Section 7.4.
 
 ## Depends on
 
