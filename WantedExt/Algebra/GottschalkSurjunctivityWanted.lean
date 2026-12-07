@@ -18,6 +18,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Algebra.GottschalkSurjunctivityWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `ALG-015`),
+CC BY 4.0. -/
+
 -- Shift action of G on configurations A^G : (g • x)(h) = x(g⁻¹ * h)
 /-- The left shift action of `g : G` on a configuration `x : G → A`, given by
 `shiftMap G g x h = x (g⁻¹ * h)`. -/
