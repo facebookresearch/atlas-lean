@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupOneAnyAssociativity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4fac021eb176a7b9bf28b4a1147123ba382fbc29449a2e8a3d1ea6c3b566fe6b",
+      "rationale": "Document the coefficient associator and degree-equality transports in the (1,q,1) cup associativity law while retaining its proof and original coefficient/degree parameters.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c57cd3528bee5afb470dc13fb41ca886743192d811bd34b79176c1f3b01cf822"
+    }
+  ]
+}

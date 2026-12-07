@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/LowDegreeThreeFunctoriality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b367eb1b909f013b971d12aee985fe87b71327457d3742ab10c167e647ccc00c",
+      "rationale": "Describe the degree-four cochain comparison, degree-three cocycle charts and naturality of H3 projections under joint group/coefficient maps while retaining the implementation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "81be3b8b82dacd1ac5573fa64cc5bbfee7532ede81a195a162b533d2ab4238ab"
+    }
+  ]
+}

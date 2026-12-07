@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupOneTwo.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "003fddd5ab511616d5b176fb6d2edd56459761f068bdb5c151447b2bd568c9ac",
+      "rationale": "Expand documentation of the descended degree-(1,2) bilinear product and its cocycle/class projection formulas while retaining its quotient construction and hypotheses.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b72bcf5b03500ee9d817f3efa6715ca019a48c2c3f4590864bf407ea95de1b91"
+    }
+  ]
+}

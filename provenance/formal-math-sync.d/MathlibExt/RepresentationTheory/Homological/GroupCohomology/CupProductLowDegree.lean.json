@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupProductLowDegree.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9b3855cb05c9cf03ef0528d491583c9915473023668c4bd631c486b9bd2aedf1",
+      "rationale": "Retain the three canonical degree-(1,1) cup laws from Main and the degree-(1,2) cocycle, class and tensor-map comparisons; remove redundant degree-(1,1) names and migrate their callers.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "8dc8a63c09551c199a24764508d1f514eb587b568b1d3d3fcbf637f692c1f0d3"
+    }
+  ]
+}

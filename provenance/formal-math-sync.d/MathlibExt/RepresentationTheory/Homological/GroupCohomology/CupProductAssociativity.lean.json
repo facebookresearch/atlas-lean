@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupProductAssociativity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "fad942e1ff414a78b220b9df42699a5f99c552b3267b135396ba5517b13efc84",
+      "rationale": "General cup associativity through canonical bar diagonals and linear Yoneda pairing. Preserve original maps, coefficient associators, degree transports, hypotheses, universes and credits. Instantiate the existing diagrams, remove the leading identity and explicitly express the native tensor-diagram goal in canonical monoidal notation before applying the same coassociativity law. No compiler bound changes; real upstream revision/body hash remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "90cf0eed5835c3cfa695d273bc242b1ed5fd908c723043d559ffa819054b9205"
+    }
+  ]
+}

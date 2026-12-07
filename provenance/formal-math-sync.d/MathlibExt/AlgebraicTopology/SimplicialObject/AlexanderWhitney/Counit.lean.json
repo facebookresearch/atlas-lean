@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Counit.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "b7ec456a660012a28f345c1d00c3ec4623e0831e4c2bbc2eb2afe6faddf88724",
+      "rationale": "Replace the two implicit back-face unit reductions with typed unit and zero-iterate identities in the counit proofs, and document the augmentation and oplax tensor laws with the original category and tensor-preservation hypotheses.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "f3901383be078900ff938b265de22f65dd2fe909ca938d34ac40c3384e74163c"
+    }
+  ]
+}

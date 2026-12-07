@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupOneTwoFunctoriality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c0fcd8050bddc927d2e5c1d7c27870d14b84292f19b21910656efa7aa6f56a79",
+      "rationale": "General positive-degree cup product and naturality API with the original group actions, maps, signs, hypotheses and universes retained. Wrap the long public import at the Atlas 100-column boundary; every nonwhitespace token and legal author credit is unchanged. Preserve the real upstream revision and body hash.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "24ea84b61e7b7b6abef69de9f0cb9313a8ee930af93a5d6d52e9701544b6188b"
+    }
+  ]
+}

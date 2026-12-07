@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/CupOneAny.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "689038ed2e7d2f835b16615df761bd2252915ac73503f362d0f6fc825c7afb5f",
+      "rationale": "Describe target-degree normalization from 1+q to q+1, joint group/coefficient naturality and the cycle-representative formula while preserving the implementation.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6088c4f2ec2fef518240dc49c9c400ce31d4c733856f9a4c61f69ec97b6ac287"
+    }
+  ]
+}

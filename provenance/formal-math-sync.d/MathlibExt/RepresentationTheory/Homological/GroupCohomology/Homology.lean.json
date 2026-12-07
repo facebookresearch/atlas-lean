@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/GroupCohomology/Homology.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "802ca61b422987dcce0507c177b5b3407f407205cc9766d246b9112a8d8474aa",
+      "rationale": "Replace broad module and declaration descriptions with the successor-degree boundary-to-zero statement for cocycle inclusion while retaining its cycle-factorization proof and original parameters.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "7961723aa2c9ae242101564137dff282dcf0a5fe1256f8e7044cb70176e400d7"
+    }
+  ]
+}
