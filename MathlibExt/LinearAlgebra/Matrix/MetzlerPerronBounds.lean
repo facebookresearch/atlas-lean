@@ -54,9 +54,10 @@ variable {ι : Type*} [Fintype ι]
 index type whose off-diagonal entries are nonnegative, and let `u` be a vector with positive
 entries and `uᵀ W = r uᵀ`. Then `W k k ≤ r` for every index `k`.
 
-Source: derived here (compare the `k`-th entry of `uᵀ W` with its diagonal term). -/
+Source: derived here. -/
 theorem diag_le_of_vecMul_eq_smul {W : Matrix ι ι ℝ} (hW : ∀ i j, i ≠ j → 0 ≤ W i j) {r : ℝ}
     {u : ι → ℝ} (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) (k : ι) : W k k ≤ r := by
+  -- Compare the `k`-th entry of `uᵀ W` with its diagonal term.
   classical
   have hk := congrFun huW k
   simp only [Matrix.vecMul, dotProduct, Pi.smul_apply, smul_eq_mul] at hk
@@ -73,13 +74,13 @@ finite index type whose off-diagonal entries are nonnegative and whose rows sum 
 `(diag(d) + Q) v = r v` for some vector `v` with positive entries, then
 `∑ i, s i * d i ≤ r * ∑ i, s i`.
 
-Source: derived here (weight the rows of the eigenvalue equation by `s` and use
-`x - 1 ≥ log x`). -/
+Source: derived here. -/
 theorem sum_mul_le_mul_sum_of_mulVec_eq_smul [DecidableEq ι] {Q : Matrix ι ι ℝ}
     (hQ : ∀ i j, i ≠ j → 0 ≤ Q i j) (hrow : ∀ i, ∑ j, Q i j = 0) {s : ι → ℝ}
     (hs : ∀ i, 0 ≤ s i) (hsQ : s ᵥ* Q = 0) (d : ι → ℝ) {r : ℝ} {v : ι → ℝ}
     (hv : ∀ i, 0 < v i) (hdv : (Matrix.diagonal d + Q) *ᵥ v = r • v) :
     ∑ i, s i * d i ≤ r * ∑ i, s i := by
+  -- Weight the rows of the eigenvalue equation by `s` and use `x - 1 ≥ log x`.
   -- each row of the eigenvalue equation, divided by `v i`
   have hrowEq : ∀ i, r = d i + ∑ j, Q i j * (v j / v i) := by
     intro i
