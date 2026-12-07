@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/EfficientDominationDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b993b75a44cdc32378e21b16087b7f4f271419a6d5271df959251028c5dbafc6", "rationale": "Moved `EfficientDominationInstance`, `Graph`, `WellFormed`, `EfficientDominationFeasible`, `efficientDominationDec` from WantedExt/Complexity/NPComplete/EfficientDominationWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}
