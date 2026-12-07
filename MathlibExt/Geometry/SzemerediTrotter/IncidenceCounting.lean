@@ -149,10 +149,10 @@ theorem incidences_le_consecutivePairs_add_lines {Point : Type u}
     have h := points_le_consecutivePairs_add_one points
     omega
 
-/-- If every point list has no repeated points and any two different lists in `lines` share at most
-one point (`hmeets`), the consecutive pairs of all the lists together, listed with multiplicity,
-have no repeats. Both hypotheses are needed: the single list `[0, 1, 0, 1]` has the pair `(0, 1)`
-twice. -/
+/-- If every point list has no repeated points and the lists at any two distinct positions in
+`lines` share at most one point (`hmeets`), the consecutive pairs of all the lists together, listed
+with multiplicity, have no repeats. Both hypotheses are needed: the single list `[0, 1, 0, 1]` and
+the two lists `[[0, 1], [0, 1]]` each have the pair `(0, 1)` twice. -/
 theorem allConsecutivePairs_nodup {Point : Type u} {lines : List (List Point)}
     (hpoints : ∀ points ∈ lines, List.Nodup points)
     (hmeets : lines.Pairwise fun first second =>
@@ -232,8 +232,7 @@ variable (P : Finset Point) (L : Finset Line) (onLine : Point → Line → Prop)
 variable [DecidableRel onLine]
 
 /-- The list of the points of `P` incident to the line `ℓ` (those `p` with `onLine p ℓ`), sorted in
-increasing order. All lines use the same order, so a consecutive pair has one orientation and an
-undirected edge of the incidence graph is counted once. -/
+increasing order. -/
 def pointsOn (ℓ : Line) : List Point := (P.filter fun p => onLine p ℓ).sort
 
 private theorem mem_pointsOn {ℓ : Line} {p : Point} :
