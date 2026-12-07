@@ -12,5 +12,6 @@ Vector-borne zoonoses in which one pathogen is shared by several host species an
 - [New Infection Matrix](new-infection-matrix.md)
 - [Transition Matrix](transition-matrix.md)
 - [Vector Cycle Matrix](vector-cycle-matrix.md)
+- [Bichara's Lemma 2.1](r0-sq-eq-spectral-radius.md)
 - [Basic reproduction number of the multi-host multi-stage multi-vector model](basic-reproduction-number-of-the-multi-host-multi-vector-model.md)
 - [Global threshold dynamics of the multi-host multi-vector model](global-threshold-dynamics-of-the-multi-host-multi-vector-model.md)
