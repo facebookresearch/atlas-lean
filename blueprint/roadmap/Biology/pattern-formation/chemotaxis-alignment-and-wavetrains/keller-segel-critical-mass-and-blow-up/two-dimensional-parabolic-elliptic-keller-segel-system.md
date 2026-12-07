@@ -14,14 +14,6 @@ $$v(x, t) = -\frac{1}{2\pi} \int_{\mathbb{R}^2} \ln|x - y|\, u(y, t)\, dy.$$
 
 Under the mass-preserving parabolic dilation $u_\lambda(x, t) = \lambda^2 u(\lambda x, \lambda^2 t)$ ($\lambda > 0$), the whole-plane PKS system is invariant, identifying $d = 2$ as the $L^1$-critical dimension.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. F. Keller and L. A. Segel, "Initiation of slime mold aggregation viewed as an instability", *Journal of Theoretical Biology* 26(3) (1970), 399–415. <https://doi.org/10.1016/0022-5193(70)90092-5>
