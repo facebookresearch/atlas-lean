@@ -933,7 +933,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/corpus-measurement/word-segmentation.md"}], "id": "af_4c525514087b03f4285aa162"}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/speech-sounds-and-contrasts/README.md"}], "id": "af_f9875c627fc7d10c9c06dcde"}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/speech-sounds-and-contrasts/minimal-pairs-and-contrast.md"}], "id": "af_22fe4f2a5e67d96c269ab8df"}
-{"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/speech-sounds-and-contrasts/voice-onset-time.md"}], "id": "af_4a872b26cc5855aa043abe82", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/speech-sounds-and-contrasts/voice-onset-time.md"}], "id": "af_4a872b26cc5855aa043abe82", "object": [{"location": {"declaration": "InformationTheory.voiceOnsetTime"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/word-and-phrase-structure/README.md"}], "id": "af_a1cca82400cfb32c2714c895"}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/word-and-phrase-structure/competing-attachments.md"}], "id": "af_dc9227fea4385c318d33d042"}
 {"subject": [{"type": "generic", "uri": "../roadmap/InformationTheory/quantitative-linguistics/word-and-phrase-structure/plural-allomorphs.md"}], "id": "af_6c41f4d41217a0671cb2417f"}
