@@ -29,15 +29,16 @@ noncomputable def accumulatedRate {ι Ω : Type*} (γ : ι → ℝ)
   ∫ u in (0 : ℝ)..t, γ (X (Real.toNNReal ((c : ℝ) * u)) ω)
 
 /-- Variation-of-constants solution of `S' = k_in - γ(X(c*t)) * S`, with initial
-substrate `S₀ ω`. For measurable finite-state trajectories this is the unique locally
-absolutely continuous solution on nonnegative times, satisfying the ODE almost everywhere. -/
+substrate `S₀ ω`. -/
 noncomputable def substrate {ι Ω : Type*} (γ : ι → ℝ)
     (X : ℝ≥0 → Ω → ι) (k_in : ℝ) (S₀ : Ω → ℝ) (c : ℝ≥0) (t : ℝ) (ω : Ω) : ℝ :=
   S₀ ω * Real.exp (-accumulatedRate γ X c t ω) +
     k_in * ∫ s in (0 : ℝ)..t,
       Real.exp (-(accumulatedRate γ X c t ω - accumulatedRate γ X c s ω))
 
-/-- The actual expected substrate at time `t` for enzyme speed `c`, under `P`. -/
+/-- The expected substrate at time `t` for enzyme speed `c`: the integral over `ω` with respect to
+`P` of `substrate γ X k_in S₀ c t ω`, the pathwise substrate with rate `γ`, enzyme path `X`, inflow
+`k_in` and initial substrate `S₀`; the integral is `0` when this function is not `P`-integrable. -/
 noncomputable def expectedSubstrate {ι Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (γ : ι → ℝ) (X : ℝ≥0 → Ω → ι) (k_in : ℝ)
     (S₀ : Ω → ℝ) (c : ℝ≥0) (t : ℝ) : ℝ :=
