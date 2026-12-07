@@ -24562,6 +24562,7 @@
 "Cslib.Algorithms.Lean.SuffixArray.predecessorHeight": "f5f98cc27ce9d485",
 "Cslib.Algorithms.Lean.SuffixArray.predecessorHeight_eq_getElem_lcpArray": "f84df1b64dd545b1",
 "Cslib.Algorithms.Lean.SuffixArray.predecessorHeight_sub_one_le": "f9ceac099bb8f18b",
+"Cslib.Algorithms.Lean.SuffixArray.predecessor_lcp_sub_one_le": "2a9d0ff254802fec",
 "Cslib.Algorithms.Lean.SuffixArray.suffix": "1e73c402d6dbbbf1",
 "Cslib.Algorithms.Lean.SuffixArray.suffixArray": "c33eb0578ab8dc6f",
 "Cslib.Algorithms.Lean.SuffixArray.suffixArray_perm": "68004eda5d185b84",

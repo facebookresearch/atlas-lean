@@ -10,7 +10,9 @@ $$
 
 If $j$ precedes $i$ in suffix order and they share a prefix of length $h(i) \ge 1$, then $j + 1$ precedes $i + 1$ and shares a prefix of length $h(i) - 1$; the immediate predecessor of $i+1$ shares at least as much.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Suffix array](../../data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
 - [The LCP array](../../data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
