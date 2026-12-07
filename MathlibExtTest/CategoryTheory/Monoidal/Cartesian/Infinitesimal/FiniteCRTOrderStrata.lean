@@ -142,6 +142,71 @@ example : orderInclusion A (show 2 ≤ 3 by decide) ≫ (compare 3).hom =
   finiteCRTOrderIso_orderInclusion moduli (fun _ _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) coprime (show 2 ≤ 3 by decide)
 
+private def fourTwenty : PUnit ⟶ D A 1 := point 1 420 (by
+  change (420 : ZMod 1800) ^ 2 = 0
+  decide)
+
+private abbrev orderStep : 1 ≤ 2 := by decide
+
+private abbrev sourceThenCRT : D A 1 ⟶ Q 2 :=
+  orderInclusion A orderStep ≫ (compare 2).hom
+
+private abbrev crtThenFactors : D A 1 ⟶ Q 2 :=
+  (compare 1).hom ≫ Limits.Pi.map (f := F 1) (g := F 2) (fun i ↦ orderInclusion (B i) orderStep)
+
+private theorem readCRT (k : ℕ) (i : Fin 3) (x : D A k) :
+    coord (B i) k (Pi.π (F k) i ((compare k).hom x)) =
+      ZMod.prodEquivPi moduli coprime (coord A k x) i := by
+  unfold compare finiteCRTOrderIso
+  rw [Types.pi_lift_π_apply]
+  have step : forward moduli (fun _ _ ↦ rfl) (fun _ ↦ rfl)
+      (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) coprime k i ≫ coord (B i) k =
+        (↾fun z ↦ ZMod.prodEquivPi moduli coprime (coord A k z) i) :=
+    lift_ι (B i) k _ _
+  exact ConcreteCategory.congr_hom step x
+
+private theorem readSourceThenCRT (i : Fin 3) :
+    coord (B i) 2 (Pi.π (F 2) i (sourceThenCRT (fourTwenty PUnit.unit))) = (420 : B i) := by
+  let x := fourTwenty PUnit.unit
+  change coord (B i) 2 (Pi.π (F 2) i ((compare 2).hom (orderInclusion A orderStep x))) = _
+  rw [readCRT]
+  have h := ConcreteCategory.congr_hom (orderInclusion_ι A orderStep) x
+  change coord A 2 (orderInclusion A orderStep x) = coord A 1 x at h
+  have hx : coord A 1 x = 420 := point_coord 1 420 (by decide)
+  rw [h, hx, ZMod.prodEquivPi_apply]
+  exact map_natCast _ 420
+
+private theorem readCRTThenFactors (i : Fin 3) :
+    coord (B i) 2 (Pi.π (F 2) i (crtThenFactors (fourTwenty PUnit.unit))) = (420 : B i) := by
+  let y := (compare 1).hom (fourTwenty PUnit.unit)
+  let f (j : Fin 3) : F 1 j ⟶ F 2 j := orderInclusion (B j) orderStep
+  change coord (B i) 2 (Pi.π (F 2) i (Limits.Pi.map f y)) = _
+  have h := ConcreteCategory.congr_hom (Limits.Pi.map_π f i) y
+  change Pi.π (F 2) i (Limits.Pi.map f y) = f i (Pi.π (F 1) i y) at h
+  rw [h]
+  have hj := ConcreteCategory.congr_hom (orderInclusion_ι (B i) orderStep) (Pi.π (F 1) i y)
+  change coord (B i) 2 (f i (Pi.π (F 1) i y)) = coord (B i) 1 (Pi.π (F 1) i y) at hj
+  rw [hj]
+  change coord (B i) 1 (Pi.π (F 1) i ((compare 1).hom (fourTwenty PUnit.unit))) = _
+  rw [readCRT, show coord A 1 (fourTwenty PUnit.unit) = 420 from point_coord 1 420 _,
+    ZMod.prodEquivPi_apply]
+  exact map_natCast _ 420
+
+-- Read both order maps separately on the native square-zero point of coordinate `420`.
+example :
+    coord (B 0) 2 (Pi.π (F 2) 0 (sourceThenCRT (fourTwenty PUnit.unit))) = 4 ∧
+    coord (B 1) 2 (Pi.π (F 2) 1 (sourceThenCRT (fourTwenty PUnit.unit))) = 6 ∧
+    coord (B 2) 2 (Pi.π (F 2) 2 (sourceThenCRT (fourTwenty PUnit.unit))) = 20 :=
+  ⟨(readSourceThenCRT 0).trans (by decide), (readSourceThenCRT 1).trans (by decide),
+    (readSourceThenCRT 2).trans (by decide)⟩
+
+example :
+    coord (B 0) 2 (Pi.π (F 2) 0 (crtThenFactors (fourTwenty PUnit.unit))) = 4 ∧
+    coord (B 1) 2 (Pi.π (F 2) 1 (crtThenFactors (fourTwenty PUnit.unit))) = 6 ∧
+    coord (B 2) 2 (Pi.π (F 2) 2 (crtThenFactors (fourTwenty PUnit.unit))) = 20 :=
+  ⟨(readCRTThenFactors 0).trans (by decide), (readCRTThenFactors 1).trans (by decide),
+    (readCRTThenFactors 2).trans (by decide)⟩
+
 private def emptyModuli : PEmpty.{1} → ℕ := PEmpty.elim
 private theorem emptyCoprime : Pairwise fun i j ↦ (emptyModuli i).Coprime (emptyModuli j) :=
   fun {i} ↦ i.elim
