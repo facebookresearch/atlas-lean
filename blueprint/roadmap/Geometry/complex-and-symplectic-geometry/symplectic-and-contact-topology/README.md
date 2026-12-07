@@ -10,3 +10,5 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [Hamiltonian dynamics and symplectic symmetries](hamiltonian-dynamics-and-symplectic-symmetries/README.md)
 - [A-infinity structures and homological perturbation](a-infinity-structures-and-homological-perturbation/README.md)
 - [Hochschild calculus and Calabi–Yau structures](hochschild-calculus-and-calabi-yau-structures/README.md)
+- [Exact and wrapped Fukaya categories](exact-and-wrapped-fukaya-categories/README.md)
+- [Open–closed maps and generation criteria](open-closed-maps-and-generation-criteria/README.md)
