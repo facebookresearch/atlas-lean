@@ -19,7 +19,9 @@ $$\frac{n(n+1)}{2} \le |\mathrm{SCS}(A_p)| \le n^2 - 2n + 4 - \left\lfloor \frac
 
 ## Depends on
 
-- [Hybridisation number equals the minimum weight of a leaf-added cherry-picking sequence](../leaf-added-cherry-picking-sequences/hybridisation-number-equals-minimum-leaf-added-cherry-picking-weight.md)
+- [Cherry picking computes tree-child hybridisation](../leaf-added-cherry-picking-sequences/cherry-picking-computes-tree-child-hybridisation.md)
+- [Leaf-added cherry picking computes hybridisation](../leaf-added-cherry-picking-sequences/leaf-added-cherry-picking-computes-hybridisation.md)
+- [Few added leaves make hybridisation tree-child](../leaf-added-cherry-picking-sequences/few-added-leaves-make-hybridisation-tree-child.md)
 
 ## Expansion
 

@@ -15,7 +15,9 @@ which is exactly the condition under which an NNI preserves the $A_k$-alignment.
 
 ## Depends on
 
-- [A_k-alignments determine binary phylogenetic trees with at least 2k+3 leaves](ak-alignments-determine-binary-trees-with-at-least-2k-plus-3-leaves.md)
+- [A_k-alignments determine binary trees for n ≥ 2k+3](a-k-alignments-determine-binary-trees-for-n-2k-3.md)
+- [Size of the A_k-alignment of a binary tree](size-of-the-a-k-alignment-of-a-binary-tree.md)
+- [NNI neighbours with identical A_k-alignments](nni-neighbours-with-identical-a-k-alignments.md)
 
 ## Expansion
 
