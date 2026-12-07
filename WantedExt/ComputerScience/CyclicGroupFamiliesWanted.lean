@@ -104,9 +104,9 @@ requiring efficient recovery of an exponent.
 The security parameter is supplied in unary. The model fixes `inputEncoding` before
 quantifying over candidate algorithms: encoder efficiency is relative to this given
 representation of description-element pairs. The representation's decoding map is not
-assumed efficient. We make the standard polynomial bound on element representations
-explicit, for both this input and the public output, so their lengths are polynomial in
-the security parameter. Finite nonempty groups and nonzero orders permit uniform exponents
+assumed efficient. For every description that setup can produce at parameter `n`, one
+polynomial in `n` bounds the sum of the input and public encoding lengths of every element.
+Finite nonempty groups and nonzero orders permit uniform exponents
 in `ZMod (q d)`. `dlogGame`, `cdhGame`, `ddhReal`, and `ddhRand` bind the existing
 fixed-description games over `setup F n`; those games use `Cslib.Crypto.PublicKey.gpow`.
 
