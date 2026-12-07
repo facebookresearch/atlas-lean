@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.OneEndedHyperbolicCommensurablyCoHopfianAMR10Pr
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 1.12 (Whyte),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100112
-(`AMR-010-0112`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0112`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Hyperbolic is `Group.IsHyperbolic` (MathlibExt: some finite generating set has a Gromov-hyperbolic
 word metric). One-ended means that for some finite generating set `S` the Cayley graph
