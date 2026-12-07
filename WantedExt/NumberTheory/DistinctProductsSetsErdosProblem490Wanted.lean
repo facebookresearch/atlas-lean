@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DistinctProductsSetsErdosProblem490Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #490, https://www.erdosproblems.com/490 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006897 (`EP-490`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006897 (`EP-490`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `≪` is a single constant `C` for all `N ≥ 2` (equivalent to "for large `N`", since `|A| |B| ≤ N ^
 2`). Erdős's later question on the limit of the normalized maximum appears in the page commentary,
