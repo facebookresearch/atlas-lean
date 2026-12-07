@@ -12,7 +12,16 @@ For an acyclic $X$-network $N$, let $R(v)$ be the smallest restricted set contai
 
 ## Depends on
 
-- [Restricted sets and the smallest restricted set of a vertex](restricted-sets-and-the-smallest-restricted-set-of-a-vertex.md)
+- [Restricted sets are closed](restricted-sets-are-closed.md)
+- [Paths from the anchor into a restricted set](paths-from-the-anchor-into-a-restricted-set.md)
+- [Overlapping restricted sets: union is restricted](overlapping-restricted-sets-union-is-restricted.md)
+- [Arc-linked restricted sets: union is restricted](arc-linked-restricted-sets-union-is-restricted.md)
+- [Closure procedure defining R(v)](closure-procedure-defining-r-v.md)
+- [The closure R(v) is restricted](the-closure-r-v-is-restricted.md)
+- [R(v) is the smallest restricted set containing v](r-v-is-the-smallest-restricted-set-containing-v.md)
+- [Members of R(v) have nested closures](members-of-r-v-have-nested-closures.md)
+- [R(v) is connected with paths to v](r-v-is-connected-with-paths-to-v.md)
+- [Indegree-one vertices have singleton closures](indegree-one-vertices-have-singleton-closures.md)
 
 ## Expansion
 

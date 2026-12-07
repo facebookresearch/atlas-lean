@@ -11,7 +11,8 @@
 
 ## Depends on
 
-- [Quarnet detection of cut-edge splits and blob-tree encoding](quarnet-detection-of-cut-edge-splits-and-blob-tree-encoding.md)
+- [Quarnet test for cut-edge splits](quarnet-test-for-cut-edge-splits.md)
+- [Blob-tree encoding by quarnets](blob-tree-encoding-by-quarnets.md)
 
 ## Expansion
 
