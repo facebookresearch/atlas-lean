@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.RepeatingValues
 public import Mathlib.Computability.RE
+public import Mathlib.Logic.Equiv.Nat
 
 @[expose] public section
 
@@ -21,27 +22,20 @@ open Cslib.Logic.LRV
 /-- Countable variable names, with environment names on the left and system names on the right. -/
 abbrev GameFormula := Formula (ℕ ⊕ ℕ) (ℕ ⊕ ℕ)
 
-/-- Encode a variable name together with its owner. -/
-def codeVariable : ℕ ⊕ ℕ → ℕ
-  | .inl n => 2 * n
-  | .inr n => 2 * n + 1
-
-/-- Encode a signed temporal offset. -/
-def codeInteger : ℤ → ℕ
-  | .ofNat n => 2 * n
-  | .negSucc n => 2 * n + 1
-
 /-- Gödel numbering of LRV formulas by distinct constructor tags and natural-number pairing.
-Variable ownership, signed offsets, obligation direction, comparison and guards are encoded. -/
+Variable ownership, signed offsets, obligation direction, comparison and guards are encoded;
+variables are coded by `Equiv.natSumNatEquivNat` and signed offsets by `Equiv.intEquivNat`. -/
 def codeFormula : GameFormula → ℕ
-  | .atom q => Nat.pair 0 (codeVariable q)
+  | .atom q => Nat.pair 0 (Equiv.natSumNatEquivNat q)
   | .top => Nat.pair 1 0
   | .offsetEq x j y =>
-      Nat.pair 2 (Nat.pair (codeVariable x) (Nat.pair (codeInteger j) (codeVariable y)))
+      Nat.pair 2 (Nat.pair (Equiv.natSumNatEquivNat x)
+        (Nat.pair (Equiv.intEquivNat j) (Equiv.natSumNatEquivNat y)))
   | .obligation d c x p y =>
       Nat.pair 3 (Nat.pair (if d = .past then 1 else 0)
         (Nat.pair (if c = .different then 1 else 0)
-          (Nat.pair (codeVariable x) (Nat.pair (codeFormula p) (codeVariable y)))))
+          (Nat.pair (Equiv.natSumNatEquivNat x)
+            (Nat.pair (codeFormula p) (Equiv.natSumNatEquivNat y)))))
   | .neg p => Nat.pair 4 (codeFormula p)
   | .conj p q => Nat.pair 5 (Nat.pair (codeFormula p) (codeFormula q))
   | .next p => Nat.pair 6 (codeFormula p)
