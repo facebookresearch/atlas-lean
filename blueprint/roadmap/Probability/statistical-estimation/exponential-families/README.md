@@ -34,6 +34,15 @@ An exponential family with sufficient statistic $\phi$ is the family of densitie
 - [Directional derivative of the GLM loss](has-deriv-at-glm-loss-line.md)
 - [Logistic regression is the Bernoulli GLM](risk-eq-glm-loss.md)
 - [Least squares as a GLM loss](glm-loss-sq.md)
+- [Regular one-parameter exponential family in canonical form](regular-exp-family.md)
+- [Log-likelihood](log-lik.md)
+- [Law with natural parameter `θ`](law.md)
+- [The laws are probability measures](is-probability-measure-law.md)
+- [Strict concavity of the log-likelihood](strict-concave-on-log-lik.md)
+- [The derivative of the log-partition function is strictly increasing](strict-mono-on-deriv-log-partition.md)
+- [The natural parameter is determined by `A'(θ)`](inj-on-deriv-log-partition.md)
+- [Gaussian family with known variance](gaussian-family.md)
+- [Poisson family](poisson-family.md)
 
 ## Related topics
 
