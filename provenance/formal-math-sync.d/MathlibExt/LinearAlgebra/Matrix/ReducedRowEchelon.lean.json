@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/LinearAlgebra/Matrix/ReducedRowEchelon.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21ffb2d13fe076c6f6d309346ac55d901cb8a56b4dbbebdfe768a429e32dd1fa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c61e803d0f69ab1cb4949fe72defb65e2915df6603d9805381298775c797a800"}
+  ]
+}
