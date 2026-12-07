@@ -30,7 +30,7 @@ makes its image detect every nonempty reduced word in the subgroup free product.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.11 (V. G. Bardakov). UnsolvedMath record
-UM-00701440 (`KOU-18.11`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701440 (`KOU-18.11`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Aut(Fₙ) = MulAut (FreeGroup (Fin n))` and the free product is Mathlib's `Monoid.Coprod`; no
 finiteness assumption is made on `G` and `H`.

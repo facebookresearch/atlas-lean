@@ -39,7 +39,7 @@ number of intervals visited and the subsampling step, both controlled in terms o
 From `WantedExt/Combinatorics/ShortMonochromaticProgressionsErdosProblem984Wanted.lean`:
 
 Source: T. F. Bloom, Erdős Problems, Problem #984, https://www.erdosproblems.com/984 (status
-PROVED). UnsolvedMath record UM-30007110 (`EP-984`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007110 (`EP-984`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ℕ` is the positive integers: progressions start at `a ≥ 1` (for `a = 0` the one-term progression
 `{0}` would violate `1 ≤ C · 0^ε`) and have difference `d ≥ 1` (`d = 0` would allow arbitrarily long
