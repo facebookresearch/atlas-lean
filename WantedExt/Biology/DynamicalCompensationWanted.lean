@@ -29,9 +29,11 @@ def AdmissibleInput {m : ℕ} (U : Set (Fin m → ℝ)) (u : ℝ → Fin m → �
     (∀ t : ℝ, 0 ≤ t → ∃ v : Fin m → ℝ, Tendsto u (𝓝[>] t) (𝓝 v)) ∧
     (∀ t : ℝ, 0 < t → ∃ v : Fin m → ℝ, Tendsto u (𝓝[<] t) (𝓝 v))
 
-/-- A global state-valued solution with initial state `ξ`. The ODE is expressed in
-integral form, so input jumps do not require a derivative at the switching time.
-Local integrability is explicit to exclude the totalized value of an undefined integral. -/
+/-- `x` solves `ẋ = f(x, u(t), p)` from `x(0) = ξ` on `[0, ∞)` with values in `X`: `x` is continuous
+on `[0, ∞)` and maps it into `X`, and for every `t ≥ 0` the map `τ ↦ f(x(τ), u(τ), p)` is interval
+integrable on `[0, t]` and `x(t) = ξ + ∫₀ᵗ f(x(τ), u(τ), p) dτ`. In integral form, input jumps need
+no derivative at the switching times. Local integrability is explicit to exclude the totalized value
+of an undefined integral. Nothing is required at negative times. -/
 def IsSolution {n m s : ℕ}
     (X : Set (Fin n → ℝ))
     (f : (Fin n → ℝ) → (Fin m → ℝ) → (Fin s → ℝ) → Fin n → ℝ)
@@ -42,9 +44,12 @@ def IsSolution {n m s : ℕ}
       IntervalIntegrable (fun τ => f (x τ) (u τ) p) volume 0 t ∧
         x t = ξ + ∫ τ in 0..t, f (x τ) (u τ) p
 
-/-- A parametrized initialized input-output family on Euclidean subsets.
-The supplied flow solves every admissible initial-value problem globally and is unique
-on nonnegative times. No condition is imposed on extensions to negative times. -/
+/-- A parametrized initialized family of input–output systems `ẋ = f(x, u, p)`, `y = h(x, u, p)`,
+with states in `X ⊆ ℝⁿ`, input values in `U ⊆ ℝᵐ`, outputs in `Y ⊆ ℝ^q` and parameters in `P ⊆ ℝˢ`.
+It requires `h(x, u, p) ∈ Y` whenever `x ∈ X`, `u ∈ U` and `p ∈ P`, and an initial state
+`initialState p ∈ X` for each `p ∈ P`. For every admissible input `u`, every `ξ ∈ X` and every
+`p ∈ P`, the flow `t ↦ φ(t, ξ, u, p) = flow u ξ p t` is a solution from `ξ` (`IsSolution`) and
+agrees for `t ≥ 0` with every other such solution. No condition is imposed at negative times. -/
 structure InitializedFamily (n m q s : ℕ) where
   /-- States. -/
   X : Set (Fin n → ℝ)
