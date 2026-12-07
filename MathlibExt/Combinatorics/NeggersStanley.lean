@@ -29,7 +29,7 @@ and Figure 5 (https://arxiv.org/abs/1810.12258).
 
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 20 (Neggers–Stanley conjecture). UnsolvedMath record UM-00801194 (`AMR-156-0020`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The poset lives on the labels `Fin n` and is given by a relation `R` (`R i j` meaning `i <_P j`)
 with `R i j → i < j`, i.e. the labeling is natural; linear extensions of `R` and of its transitive
