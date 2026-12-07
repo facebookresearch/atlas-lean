@@ -42948,6 +42948,7 @@
 "Cslib.Logic.PropositionalCalculus.le_iff_derives_axioms": "154c0155d7d13a22",
 "Cslib.Logic.PropositionalCalculus.subst_imp": "2683bbf880d8a8c6",
 "Cslib.Logic.PropositionalCalculus.theoremSet": "728f7df13ac5dd24",
+"Cslib.Logic.PropositionalCalculusWanted.propositionalCalculus_characterization": "4aae403ab04aec94",
 "Cslib.Logic.QuantifiedAnnouncementsCommonKnowledgeWanted.APALC": "dfd90b52946a81b1",
 "Cslib.Logic.QuantifiedAnnouncementsCommonKnowledgeWanted.AnnouncementSemantics": "5bd027c1c283071f",
 "Cslib.Logic.QuantifiedAnnouncementsCommonKnowledgeWanted.CALC": "4e3d2409780b4ab9",
