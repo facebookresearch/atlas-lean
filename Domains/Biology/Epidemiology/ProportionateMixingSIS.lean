@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.LevinsNetwork
+import Domains.Biology.Epidemiology.SIRAsymptotics
+import MathlibExt.Analysis.ODE.FiniteMaxBarrier
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -33,17 +35,25 @@ reproduction number is `R_net = ∑_i q_i R_i² / ∑_i q_i R_i` (`netReproducti
 
 * `exp_bound_of_netReproductionNumber_lt_one`: if `R_net < 1`, every solution starting in
   `[0, 1]^ι` decays exponentially to the disease-free state, at the rate `γ (1 - R_net)`.
-* `eq_endemicPrevalence_of_field_eq_zero`: every equilibrium in `[0, 1]^ι` is `0` or the
+* `eq_zero_or_eq_endemicPrevalence_of_field_eq_zero`: every equilibrium in `[0, 1]^ι` is `0` or the
   endemic prevalences `endemicPrevalence`, `I_i = R_i Λ / (1 + R_i Λ)` for the unique `Λ ∈ (0, 1)`
   with `∑_j w_j R_j / (1 + R_j Λ) = 1` when `R_net > 1`, and `0` otherwise.
 * `tendsto_endemicPrevalence`: if `R_net > 1`, every solution starting in `[0, 1]^ι` other than
   `0` converges to the endemic prevalences.
 * `continuousOn_endemicForce`: the endemic force of infection depends continuously on the
-  population fractions.
+  weights of the groups.
 
 ## Implementation notes
 
 * That the endemic prevalences are an equilibrium is the undocumented `field_endemicPrevalence`.
+* Main's `Domains.Biology.Epidemiology.MultigroupSISThreshold` treats a general contact matrix:
+  it proves the die-out for persistence number `R₀ ≤ 1`, as convergence with no rate, while the
+  endemic case `R₀ > 1` is its wanted theorem `exists_endemic_of_one_lt_persistenceNumber`. Here
+  the contact matrix is that of proportionate mixing, the die-out for `R_net < 1` has an explicit
+  exponential bound, and the endemic case is proved. That `R_net` is the persistence number of the
+  proportionate-mixing contact matrix is not stated here.
+* The generic barrier for a finite maximum (`MathlibExt.Analysis.ODE.sup'_le_barrier`) and main's
+  `SIR.monotoneOn_Ici_of_hasDerivAt` are reused.
 * Proportionate mixing makes the contact matrix `γ R_i w_j` of rank one, so the network Levins
   model of `MathlibExt.Biology.Ecology.LevinsNetwork` with that matrix and extinction rates `γ`
   is this model (`field_eq_levinsField`); its forward invariance of the box `[0, 1]^ι` is reused.
@@ -62,8 +72,10 @@ reproduction number is `R_net = ∑_i q_i R_i² / ∑_i q_i R_i` (`netReproducti
 
 * A. Lajmanovich and J. A. Yorke, "A deterministic model for gonorrhea in a nonhomogeneous
   population", Math. Biosci. 28 (1976), 221–236.
-* H. W. Hethcote and J. A. Yorke, Gonorrhea Transmission Dynamics and Control, Lecture Notes in
-  Biomathematics 56, Springer, 1984, §4.3 (proportionate mixing).
+* H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture Notes in
+  Biomathematics 56, Springer (1984); pages of the authors' public-domain scan of the typed
+  manuscript (the version read): Section 3.2, "Proportionate Mixing Among Groups", and Theorem 3.4
+  (pp. 29–31).
 * D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
   sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
   Eqs. (9)–(10) and Section A of S1 Text (two groups).
@@ -86,8 +98,8 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def contactWeight (q R : ι → ℝ) (j : ι) : ℝ :=
   q j * R j / ∑ k, q k * R k
 
-/-- **Net reproduction number under proportionate mixing.** For population fractions `q` and
-reproduction numbers `R` of the groups, `R_net = ∑_i q_i R_i² / ∑_i q_i R_i`.
+/-- **Net reproduction number under proportionate mixing.** For weights `q` and reproduction
+numbers `R` of the groups, `R_net = ∑_i q_i R_i² / ∑_i q_i R_i`, with `x / 0 = 0`.
 
 Source: introduced here, for the net reproduction number of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
@@ -104,10 +116,10 @@ noncomputable def forceOfInfection (q R I : ι → ℝ) : ℝ :=
 noncomputable def field (γ : ℝ) (q R I : ι → ℝ) : ι → ℝ :=
   fun i => γ * (R i * forceOfInfection q R I * (1 - I i) - I i)
 
-/-- **SIS dynamics under proportionate mixing.** For recovery rate `γ`, population fractions `q`
-and reproduction numbers `R` of the groups, `I : ℝ → ι → ℝ` solves
-`I_i' = γ (R_i Λ (1 - I_i) - I_i)` with `Λ = ∑_j w_j I_j` and `w_j = q_j R_j / ∑_k q_k R_k`,
-with a derivative at every `t ≥ 0`.
+/-- **SIS dynamics under proportionate mixing.** For a recovery rate `γ`, weights `q` and
+reproduction numbers `R` of the groups, `I : ℝ → ι → ℝ` solves
+`I_i' = γ (R_i Λ (1 - I_i) - I_i)` with `Λ = ∑_j w_j I_j` and `w_j = q_j R_j / ∑_k q_k R_k`
+(`x / 0 = 0`), with a derivative at every `t ≥ 0`.
 
 Source: introduced here, for the two-strategy contagion dynamics of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
@@ -121,9 +133,11 @@ def IsSolution (γ : ℝ) (q R : ι → ℝ) (I : ℝ → ι → ℝ) : Prop :=
 noncomputable def endemicForce (q R : ι → ℝ) : ℝ :=
   sSup {Λ ∈ Icc (0 : ℝ) 1 | 1 ≤ ∑ j, contactWeight q R j * R j / (1 + R j * Λ)}
 
-/-- **Endemic prevalences under proportionate mixing.** `I*_i = R_i Λ / (1 + R_i Λ)`, where `Λ` is
-the unique number in `(0, 1)` with `∑_j w_j R_j / (1 + R_j Λ) = 1` when the net reproduction
-number exceeds `1`, and `Λ = 0`, the disease-free state, otherwise.
+/-- **Endemic prevalences under proportionate mixing.** `I*_i = R_i Λ / (1 + R_i Λ)` (`x / 0 = 0`),
+where `Λ` is the largest number in `[0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, for
+`w_j = q_j R_j / ∑_k q_k R_k`, and `Λ = 0` if there is none. For positive weights and reproduction
+numbers, `Λ` is the root in `(0, 1)` of `∑_j w_j R_j / (1 + R_j Λ) = 1` when the net reproduction
+number exceeds `1`, and `0` otherwise.
 
 Source: introduced here, for the endemic equilibrium of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -352,16 +366,21 @@ theorem field_endemicPrevalence [Nonempty ι] (hq : ∀ i, 0 < q i) (hR : ∀ i,
   simp only [field, forceOfInfection_endemicPrevalence hq hR, equilibrium_relation hq hR i,
     sub_self, mul_zero, Pi.zero_apply]
 
-/-- **Equilibria under proportionate mixing.** For a positive recovery rate, positive population
-fractions and positive reproduction numbers, every equilibrium of the SIS dynamics under
-proportionate mixing in `[0, 1]^ι` is the disease-free state `0` or the endemic prevalences
-`I*_i = R_i Λ / (1 + R_i Λ)`; these are positive exactly when the net reproduction number exceeds
-`1`, and `0` otherwise.
+/-- **Equilibria under proportionate mixing.** For a positive recovery rate, positive weights and
+positive reproduction numbers, every equilibrium of the SIS dynamics under proportionate mixing in
+`[0, 1]^ι` is the disease-free state `0` or the endemic prevalences
+`I*_i = R_i Λ / (1 + R_i Λ)`.
 
-Source: D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
-dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
-e1010670, after Eq. (10), for two groups: "there exists a unique endemic equilibrium". -/
-theorem eq_endemicPrevalence_of_field_eq_zero [Nonempty ι] (hq : ∀ i, 0 < q i)
+Source's version: Hethcote and Yorke allow each group its own duration of infection; Cooney et al.
+state this for two groups.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), Theorem 3.4 (p. 31 of the authors' public-domain scan
+of the typed manuscript, the version read), "a unique positive equilibrium"; for two groups,
+D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of
+sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670,
+after Eq. (10). -/
+theorem eq_zero_or_eq_endemicPrevalence_of_field_eq_zero [Nonempty ι] (hq : ∀ i, 0 < q i)
     (hR : ∀ i, 0 < R i) {γ : ℝ} (hγ : 0 < γ) {I : ι → ℝ} (hI : ∀ i, I i ∈ Set.Icc (0 : ℝ) 1)
     (h : field γ q R I = 0) : I = 0 ∨ I = endemicPrevalence q R := by
   set Λ := forceOfInfection q R I with hΛdef
@@ -473,8 +492,8 @@ private theorem continuousAt_netReproductionNumber [Nonempty ι] {R : ι → ℝ
   · exact continuousAt_sum' fun k => (continuous_apply k).continuousAt.mul continuousAt_const
 
 /-- **Continuity of the endemic force of infection.** For positive reproduction numbers, the
-endemic force of infection depends continuously on the population fractions of the groups, on
-the set where they are all positive, across the threshold `R_net = 1` too.
+endemic force of infection depends continuously on the weights of the groups, on the set where
+they are all positive, across the threshold `R_net = 1` too.
 
 Source: derived here, for the endemic equilibria of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -588,27 +607,19 @@ end Solutions
 
 /-! ### Monotonicity from a derivative sign -/
 
--- A function with nonpositive derivative at every `t ≥ a` is antitone on `[a, ∞)`.
-private theorem antitoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
-    (hg : ∀ t, a ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, a ≤ t → g' t ≤ 0) :
-    AntitoneOn g (Ici a) := by
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := g') (convex_Ici a)
-    (fun t ht => (hg t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) (fun t ht => ?_)
-  · rw [interior_Ici] at ht
-    exact (hg t (le_of_lt ht)).hasDerivWithinAt
-  · rw [interior_Ici] at ht
-    exact hg' t (le_of_lt ht)
-
--- A function with nonnegative derivative at every `t ≥ a` is monotone on `[a, ∞)`.
+-- Main's `SIR.monotoneOn_Ici_of_hasDerivAt`, with the sign hypothesis at every `t ≥ a`.
 private theorem monotoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
     (hg : ∀ t, a ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, a ≤ t → 0 ≤ g' t) :
-    MonotoneOn g (Ici a) := by
-  have h := antitoneOn_Ici_of_hasDerivAt (g := fun t => -g t) (g' := fun t => -g' t)
-    (fun t ht => (hg t ht).neg) (fun t ht => by linarith [hg' t ht])
-  intro x hx y hy hxy
-  have := h hx hy hxy
-  simp only at this
-  linarith
+    MonotoneOn g (Ici a) :=
+  MathlibExt.Biology.Epidemiology.SIR.monotoneOn_Ici_of_hasDerivAt hg fun t ht => hg' t ht.le
+
+-- Main's `SIR.monotoneOn_Ici_of_hasDerivAt` for a nonpositive derivative.
+private theorem antitoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
+    (hg : ∀ t, a ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, a ≤ t → g' t ≤ 0) :
+    AntitoneOn g (Ici a) := fun _ hx _ hy hxy =>
+  neg_le_neg_iff.1 (MathlibExt.Biology.Epidemiology.SIR.monotoneOn_Ici_of_hasDerivAt
+    (f := fun t => -g t) (fun t ht => (hg t ht).neg) (fun t ht => neg_nonneg.2 (hg' t ht.le))
+    hx hy hxy)
 
 /-! ### Die-out below the threshold -/
 
@@ -620,10 +631,15 @@ variable [Nonempty ι] {γ : ℝ} {q R : ι → ℝ} {I : ℝ → ι → ℝ}
 every solution starting in `[0, 1]^ι` decays exponentially: for every group `i` and `t ≥ 0`,
 `0 ≤ I_i(t) ≤ (I_i(0) + R_i Λ(0) / R_net) e^{-γ (1 - R_net) t}`, where `Λ(0) = ∑_j w_j I_j(0)`.
 
-Source: D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
-dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
-e1010670, after Eq. (10), which cites H. W. Hethcote and J. A. Yorke for the global stability of
-the disease-free state of two groups. -/
+Source's version: Hethcote and Yorke state the convergence to `0`, with no rate, and allow each
+group its own duration of infection; Cooney et al. state it for two groups. The exponential bound
+is derived here.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), Theorem 3.4 (p. 31 of the authors' public-domain scan
+of the typed manuscript, the version read); for two groups, D. B. Cooney, D. H. Morris,
+S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
+costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, after Eq. (10). -/
 theorem exp_bound_of_netReproductionNumber_lt_one (hγ : 0 < γ) (hq : ∀ i, 0 < q i)
     (hR : ∀ i, 0 < R i) (h1 : netReproductionNumber q R < 1) (hI : IsSolution γ q R I)
     (h0 : ∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) (i : ι) :
@@ -743,93 +759,9 @@ end DieOut
 
 section Endemic
 
+open MathlibExt.Analysis.ODE
+
 variable [Nonempty ι]
-
--- The right Dini derivative of a finite maximum is at most the largest derivative of the
--- functions attaining it.
-private theorem eventually_slope_sup'_lt {g : ι → ℝ → ℝ} {d : ι → ℝ} {x r : ℝ}
-    (hg : ∀ i, HasDerivAt (g i) (d i) x)
-    (hr : ∀ i, g i x = Finset.univ.sup' Finset.univ_nonempty (fun j => g j x) → d i < r) :
-    ∀ᶠ z in 𝓝[>] x,
-      slope (fun s => Finset.univ.sup' Finset.univ_nonempty (fun j => g j s)) x z < r := by
-  set M := Finset.univ.sup' Finset.univ_nonempty (fun j => g j x) with hM
-  have key : ∀ i, ∀ᶠ z in 𝓝[>] x, g i z < M + r * (z - x) := by
-    intro i
-    by_cases hi : g i x = M
-    · have hs : Tendsto (slope (g i) x) (𝓝[>] x) (𝓝 (d i)) :=
-        (hasDerivAt_iff_tendsto_slope.1 (hg i)).mono_left
-          (nhdsWithin_mono _ fun z hz => ne_of_gt (mem_Ioi.1 hz))
-      filter_upwards [hs.eventually (gt_mem_nhds (hr i hi)), self_mem_nhdsWithin]
-        with z hz (hzx : x < z)
-      rw [slope_def_field, div_lt_iff₀ (sub_pos.2 hzx)] at hz
-      linarith
-    · have hlt : g i x < M :=
-        lt_of_le_of_ne (Finset.le_sup' (fun j => g j x) (Finset.mem_univ i)) hi
-      have hc : Tendsto (fun z => M + r * (z - x) - g i z) (𝓝[>] x) (𝓝 (M - g i x)) := by
-        have h1 : Tendsto (fun z => M + r * (z - x)) (𝓝[>] x) (𝓝 M) := by
-          have : Tendsto (fun z => M + r * (z - x)) (𝓝 x) (𝓝 (M + r * (x - x))) :=
-            (continuous_const.add
-              (continuous_const.mul (continuous_id.sub continuous_const))).tendsto x
-          rw [sub_self, mul_zero, add_zero] at this
-          exact this.mono_left nhdsWithin_le_nhds
-        exact h1.sub ((hg i).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-      filter_upwards [hc.eventually (lt_mem_nhds (sub_pos.2 hlt))] with z hz
-      linarith
-  filter_upwards [eventually_all.2 key, self_mem_nhdsWithin] with z hz (hzx : x < z)
-  rw [slope_def_field, div_lt_iff₀ (sub_pos.2 hzx)]
-  have : Finset.univ.sup' Finset.univ_nonempty (fun j => g j z) < M + r * (z - x) :=
-    (Finset.sup'_lt_iff _).2 fun j _ => hz j
-  linarith
-
--- A barrier for a finite maximum: if at every index attaining the maximum, between `L + ε` and
--- `L + ε + C`, the derivative is at most `-κ (g_i - L)`, the maximum stays below
--- `L + ε + C e^{-κ (x - a)}`.
-private theorem sup'_le_barrier {g g' : ι → ℝ → ℝ} {a L κ ε C : ℝ} (hκ : 0 < κ) (hε : 0 < ε)
-    (hC : 0 ≤ C) (hg : ∀ i x, a ≤ x → HasDerivAt (g i) (g' i x) x)
-    (h0 : Finset.univ.sup' Finset.univ_nonempty (fun j => g j a) ≤ L + ε + C)
-    (hd : ∀ x, a ≤ x → ∀ i, g i x = Finset.univ.sup' Finset.univ_nonempty (fun j => g j x) →
-      L + ε ≤ g i x → g i x ≤ L + ε + C → g' i x ≤ -κ * (g i x - L)) {x : ℝ} (hx : a ≤ x) :
-    Finset.univ.sup' Finset.univ_nonempty (fun j => g j x) ≤ L + ε + C * exp (-κ * (x - a)) := by
-  set M : ℝ → ℝ := fun s => Finset.univ.sup' Finset.univ_nonempty (fun j => g j s) with hMdef
-  set B : ℝ → ℝ := fun s => L + ε + C * exp (-κ * (s - a)) with hBdef
-  set B' : ℝ → ℝ := fun s => C * (exp (-κ * (s - a)) * (-κ)) with hB'def
-  set act : ℝ → Finset ι := fun s => Finset.univ.filter (fun i => g i s = M s) with hact
-  have hactne : ∀ s, (act s).Nonempty := fun s => by
-    obtain ⟨i, -, hi⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun j => g j s)
-    exact ⟨i, by simp [act, M, hi]⟩
-  set F' : ℝ → ℝ := fun s => (act s).sup' (hactne s) (fun i => g' i s) with hF'
-  have hBd : ∀ s, HasDerivAt B (B' s) s := fun s => by
-    have h1 := (((hasDerivAt_id s).sub_const a).const_mul (-κ)).exp
-    simp only [mul_one] at h1
-    exact (h1.const_mul C).const_add (L + ε)
-  have hcomp := image_le_of_liminf_slope_right_lt_deriv_boundary' (f := M) (f' := F')
-    (a := a) (b := x) ?_ ?_ (B := B) (B' := B') ?_ ?_ ?_ ?_ (right_mem_Icc.2 hx)
-  · exact hcomp
-  · exact ContinuousOn.finset_sup'_apply Finset.univ_nonempty fun i _ s hs =>
-      (hg i s hs.1).continuousAt.continuousWithinAt
-  · intro s hs r hr
-    refine (eventually_slope_sup'_lt (fun i => hg i s hs.1) fun i hi => ?_).frequently
-    have hmem : i ∈ act s := by simp [act, M, hi]
-    exact lt_of_le_of_lt (Finset.le_sup' (fun i => g' i s) hmem) hr
-  · simp only [B, sub_self, mul_zero, exp_zero, mul_one]
-    exact h0
-  · exact fun s _ => (hBd s).continuousAt.continuousWithinAt
-  · exact fun s _ => (hBd s).hasDerivWithinAt
-  · intro s hs hMB
-    rw [Finset.sup'_lt_iff]
-    intro i hi
-    have hiM : g i s = M s := (Finset.mem_filter.1 hi).2
-    have hexp : exp (-κ * (s - a)) ≤ 1 := exp_le_one_iff.2 (by nlinarith [hs.1])
-    have hexp0 := exp_pos (-κ * (s - a))
-    have h1 : L + ε ≤ g i s := by
-      rw [hiM, hMB]; simp only [B]; nlinarith
-    have h2 : g i s ≤ L + ε + C := by
-      rw [hiM, hMB]; simp only [B]; nlinarith
-    have hgi := hd s hs.1 i hiM h1 h2
-    have hval : B' s = -κ * (g i s - L - ε) := by
-      rw [hiM, hMB]; simp only [B, B']; ring
-    rw [hval]
-    nlinarith
 
 variable {γ : ℝ} {q R : ι → ℝ} {I : ℝ → ι → ℝ}
 
@@ -964,9 +896,14 @@ private theorem lower_rate {γ Rj Λs Ej Λ Ij r Rmin m₀ : ℝ} (hγ : 0 < γ)
 number `R_net` exceeds `1`, every solution starting in `[0, 1]^ι` other than the disease-free
 state converges to the endemic prevalences.
 
-Source: D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
-dilemmas of sociality due to beneficial and costly contagion", PLoS Comput. Biol. 18(11) (2022),
-e1010670, after Eq. (10), which cites H. W. Hethcote and J. A. Yorke for two groups. -/
+Source's version: Hethcote and Yorke allow each group its own duration of infection; Cooney et al.
+state this for two groups.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), Theorem 3.4 (p. 31 of the authors' public-domain scan
+of the typed manuscript, the version read); for two groups, D. B. Cooney, D. H. Morris,
+S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
+costly contagion", PLoS Comput. Biol. 18(11) (2022), e1010670, after Eq. (10). -/
 theorem tendsto_endemicPrevalence (hγ : 0 < γ) (hq : ∀ i, 0 < q i) (hR : ∀ i, 0 < R i)
     (h1 : 1 < netReproductionNumber q R) (hI : IsSolution γ q R I)
     (h0 : ∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1) (hne : I 0 ≠ 0) :
