@@ -22882,6 +22882,7 @@
   "WantedExt/Biology/CommunityDistanceWanted": {"to": "Biology/phylogenetics", "title": "Phylogenetic diversity"},
   "WantedExt/Biology/CompartmentalHamiltonianWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Herd-immunity equilibrium set of the SIR model"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/CompetitionInducedDormancyBranchingWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Biology/ComputationalBiology/CenterStarWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
   "WantedExt/Biology/ComputationalBiology/ChenSteinPoissonApproximationWanted": {"to": "Probability/central-limit-theorems", "title": "Chen–Stein Poisson approximation"},
