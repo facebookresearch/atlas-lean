@@ -4,7 +4,7 @@ Let $N(g) \ge 1$ be the haploid population size in generation $g \ge 1$ before t
 with $N(g) = N_a$ for all $g > G$. In each generation $j \ge 1$, let $C_j$ be the event that
 the two lineages find a common parent. Assume the events $C_j$ are independent and
 $\mathbb P(C_j) = 1/N(j)$. Let $g_{\mathrm{mrca}}$ be the first $j \ge 1$ for which $C_j$
-occurs (with the null event of no such generation represented by $g_{\mathrm{mrca}} = 0).
+occurs (with the null event of no such generation represented by $g_{\mathrm{mrca}} = 0$).
 For each $g \ge 1$, conditional on $g_{\mathrm{mrca}} = g$, assume the length $L$ in cM of the
 shared segment around the site has the Erlang-2 law with rate $g/50$ per cM.
 
