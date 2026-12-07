@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosDivisibilityFamilyGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "771f02f27f1ea3de64c071a6806b3600909496a92b43b9a259b0390298d1bb8a", "rationale": "Moved from WantedExt/NumberTheory/ErdosDivisibilityFamilyGrowthWanted.lean when the wanted statement was proved; same names and statements. Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
