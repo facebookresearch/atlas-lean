@@ -6,7 +6,9 @@ $$R_0(T) = \left( \frac{a(T)^2\, b(T)\, c(T)\, e^{-\mu(T)/\mathrm{PDR}(T)}\, \ma
 
 where $a$ is the per-mosquito biting rate, $bc$ the vector competence, $\mu$ the adult mosquito mortality rate, $\mathrm{PDR}$ the pathogen development rate inside the vector, $\mathrm{EFD}$ eggs per female per day, $\mathrm{MDR}$ the egg-to-adult development rate, $p_{EA}$ the egg-to-adult survival probability, $N$ the human population size and $r$ the human recovery rate. Since $N$ and $r$ do not depend on $T$, the function $T \mapsto R_0(T)$ is determined up to a positive constant, and is reported rescaled to $[0,1]$; temperatures with $R_0(T) > 0$ are those at which temperature does not by itself preclude transmission.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 

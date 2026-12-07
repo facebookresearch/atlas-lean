@@ -65,6 +65,25 @@
 - [The man-optimal stable matching is the Gale–Shapley matching](is-man-optimal-stable-iff-eq-gs-matching.md)
 - [Receiver-proposing deferred acceptance is stable](is-stable-gs-matching-symm.md)
 
+## Deferred acceptance computes the ends of the lattice of stable matchings
+
+- [Proposer-proposing deferred acceptance is the top stable matching](top-eq-gs-matching.md)
+- [Receiver-proposing deferred acceptance is the bottom stable matching](bot-eq-gs-matching-symm.md)
+- [Every stable matching lies between the two deferred-acceptance outcomes](gs-matching-symm-le-le-gs-matching.md)
+
+## Deferred Acceptance Incentives
+
+- [Order DAMechanism](order-damechanism.md)
+- [Order DAMechanism truthful](order-damechanism-truthful.md)
+
+## A size-two boundary for truthful stable mechanisms
+
+- [Gale–Shapley algorithm](order-damechanism-two-strategy-proof.md)
+
+## Last Proposal Bound
+
+- [Gale–Shapley algorithm](sum-next-le-last-receiver.md)
+
 ## Related topics
 
 - [Stable matching mechanisms and incentives](../../../../GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/README.md): deferred acceptance read as a mechanism, and its incentive properties (Roth 1982).

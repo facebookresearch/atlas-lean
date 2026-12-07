@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/MachineLearning/Regression/LeastSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc8b367d29f329bac7b86a8fd97f86cbfea1631572540ceb67fd9026d4b52980", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b47ab8bd6a8d2a6714a092d7119f251692b7014a2a4abf9cdf7f2f677a6d75f8"}
+  ]
+}
