@@ -1,4 +1,4 @@
-# Familial relative risk of one locus under the log-additive model
+# Recurrence-risk ratio of one locus under the log-additive model
 
 The recurrence-risk
 ratio `λ = recurrenceRatio π J f` of a biallelic locus whose counted allele has frequency `p`, with

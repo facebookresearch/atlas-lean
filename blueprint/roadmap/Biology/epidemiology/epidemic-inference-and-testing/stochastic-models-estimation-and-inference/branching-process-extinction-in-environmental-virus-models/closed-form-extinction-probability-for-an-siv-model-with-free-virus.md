@@ -13,10 +13,8 @@ $$
 with susceptible birth rate $\beta$, density-dependent mortality $\mu$, infected-host mortality $\alpha$, viral clearance rate $\omega$ and shedding rate $\delta$, all positive. The disease-free equilibrium is $(\bar S,0,0)$ with $\bar S = \beta/\mu$, and
 
 $$
-\mathcal R_0 = \frac{(\delta + \omega)\beta}{\alpha\omega\mu},
+\mathcal R_0 = \frac{(\delta + \omega)\beta}{\alpha\omega\mu}.
 $$
-
-which is the deterministic threshold: the disease-free equilibrium is globally asymptotically stable iff $\mathcal R_0\le 1$.
 
 **Branching approximation.** In the corresponding continuous-time Markov chain, freeze $S\equiv\bar S$ and pass to the embedded jump chain. Then $(I,V)$ becomes a two-type Galton–Watson process. An infected host dies, sheds a virion or infects a susceptible with probabilities proportional to $\alpha,\delta,\bar S$. A virion is cleared or infects with probabilities proportional to $\omega,\bar S$. The offspring generating function is
 
@@ -34,6 +32,10 @@ q_2 = \frac{\omega}{\omega + \bar S(1 - q_1)},
 $$
 
 and the probability that the virus dies out from $I(0) = j_1$ infected hosts and $V(0) = j_2$ virions is $\mathbb P_0 = q_1^{j_1}q_2^{j_2}$.
+
+## Remarks
+
+Background from the source, not part of the linked statement: Milliken (Section 3 of the arXiv version) shows that $\mathcal R_0$ is also the threshold of the deterministic SIV system, whose disease-free equilibrium is globally asymptotically stable iff $\mathcal R_0\le 1$.
 
 ## Expansion
 

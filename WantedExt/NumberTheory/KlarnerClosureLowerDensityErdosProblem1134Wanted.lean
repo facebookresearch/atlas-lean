@@ -24,7 +24,8 @@ namespace MathlibExt.NumberTheory.KlarnerClosureLowerDensityErdosProblem1134Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1134, https://www.erdosproblems.com/1134 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007176 (`EP-1134`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007176 (`EP-1134`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The smallest such set is the intersection of all sets containing `1` and closed under the three
 maps. Lower density is the repository's `Set.lowerDensity` (liminf of `|A ∩ [0, N)| / N`). Compared
