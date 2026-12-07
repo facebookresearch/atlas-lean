@@ -10,6 +10,8 @@ LICENSE file in the root directory of this source tree.
 # Kervaire's conjecture (Kourovka 17.94)
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 17.94.
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-17.94`),
+CC BY 4.0.
 -/
 module
 
