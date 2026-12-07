@@ -14,7 +14,8 @@ namespace Cslib.Algorithms.Lean.RetroactiveHistory
 
 universe u v w
 
-/-- **Partial and full retroactivity.** The reference machine `run` implements retroactive
+/-- **Specification of the reference retroactive-history machine, as a statement.**
+The reference machine `run` implements retroactive
 operations on a legal finite history of updates at distinct timestamps. The ordered list
 `history.toList` is replayed from `initial`; `step` returns `none` for an illegal update.
 Insertion requires a vacant timestamp, deletion requires an occupied timestamp, and either
