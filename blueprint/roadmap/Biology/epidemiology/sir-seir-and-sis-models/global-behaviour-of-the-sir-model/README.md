@@ -42,3 +42,4 @@
 - [The SIR simplex is compact](is-compact-sir-simplex.md)
 - [Forward-global nonnegative SIR solutions](exists-is-solution-nonneg.md)
 - [Forward uniqueness of SIR solutions](eq-of-initial.md)
+- [Peak prevalence of the SIR epidemic](peak-prevalence-of-the-sir-epidemic/README.md)

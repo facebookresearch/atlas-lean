@@ -26,6 +26,7 @@ public import Mathlib.Data.Fintype.Pi
 public import MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRepetitionsFrobeniusPartitionRepCountFourFourMulAddThreeModTwo
+public import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRepetitionsFrobeniusPartitionRepCountFourTwoMulAddOneModTwo
 
 open PowerSeries
 
@@ -46,26 +47,6 @@ public theorem frobeniusPartitionRepCount_four_zero_one :
     frobeniusPartitionRepCount 4 0 = 1 ∧ frobeniusPartitionRepCount 4 1 = 1 := by
   constructor <;> decide +kernel
 
-/-- **$\varphi_4(2N+1)$ is even when $5 \nmid N$.** Let $\varphi_4(n)$ be the number of generalized
-Frobenius partitions of $n$ in which each integer appears at most $4$ times in each row. For every
-positive integer $N$ not divisible by $5$, $\varphi_4(2N + 1) \equiv 0 \pmod 2$.
-
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 3 (`integers-2025-A17-thm-3`). -/
-public theorem_wanted frobeniusPartitionRepCount_four_two_mul_add_one_mod_two {N : ℕ}
-    (hN : 0 < N) (h5 : ¬ 5 ∣ N) :
-    frobeniusPartitionRepCount 4 (2 * N + 1) ≡ 0 [MOD 2]
-
-/-- **Parity of $\varphi_4(4n+1)$.** Let $\varphi_4(n)$ be the number of generalized Frobenius
-partitions of $n$ in which each integer appears at most $4$ times in each row. For every natural
-number $n$, $\varphi_4(4n + 1)$ is odd if and only if $2n = 5k(3k + 1)$ for some integer $k$,
-that is, $n = 5k(3k \pm 1)/2$ for some integer $k$.
-
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 4 (`integers-2025-A17-thm-4`). -/
-public theorem_wanted frobeniusPartitionRepCount_four_four_mul_add_one_mod_two (n : ℕ) :
-    frobeniusPartitionRepCount 4 (4 * n + 1) % 2 = 1 ↔
-      ∃ k : ℤ, 2 * (n : ℤ) = 5 * k * (3 * k + 1)
 
 /-- **$\varphi_4(10n+6)$ is divisible by $5$.** Let $\varphi_4(n)$ be the number of generalized
 Frobenius partitions of $n$ in which each integer appears at most $4$ times in each row. For every

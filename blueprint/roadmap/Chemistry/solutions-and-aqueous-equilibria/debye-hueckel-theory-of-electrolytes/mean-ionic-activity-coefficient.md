@@ -5,7 +5,7 @@ For a strong electrolyte $\mathrm A_{\nu_+}\mathrm B_{\nu_-}$ the mean ionic act
 Let a solute $\mathrm A_{\nu_+}\mathrm B_{\nu_-}$ dissociate completely into $\nu_+>0$ cations of charge
 number $z_+>0$ and $\nu_->0$ anions of charge number $z_-<0$, with electroneutrality $\nu_+z_++\nu_-z_-=0$,
 and let $\gamma_+,\gamma_->0$ be the single-ion molality-basis
-[activity coefficients](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md) at ion molalities $m_+,m_->0$. With $\nu=\nu_++\nu_-$ define
+[activity coefficients](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md) at ion molalities $m_+,m_->0$. With $\nu=\nu_++\nu_-$ define
 
 $$\gamma_\pm=\big(\gamma_+^{\nu_+}\gamma_-^{\nu_-}\big)^{1/\nu},\qquad m_\pm=\big(m_+^{\nu_+}m_-^{\nu_-}\big)^{1/\nu},\qquad a_\pm=\gamma_\pm\frac{m_\pm}{m^\circ}.$$
 
@@ -23,6 +23,7 @@ Undergraduate physical chemistry; $\gamma_\pm$ is what galvanic-cell measurement
 ## Depends on
 
 - [Chemical potential in terms of relative activity](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
+- [Activity determines the molality-basis activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md)
 - [Molality of a solution](../concentration-units-of-solutions/molality.md)
 
 ## Proof depends on

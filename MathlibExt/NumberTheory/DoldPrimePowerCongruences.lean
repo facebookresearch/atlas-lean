@@ -26,8 +26,10 @@ open scoped ArithmeticFunction.Moebius
 private def doldTransform (V : ℕ → ℤ) (n : ℕ) : ℤ :=
   ∑ d ∈ n.divisors, μ (n / d) * V d
 
--- The divisors of a coprime product with a prime power are uniquely d * p ^ i.
-private lemma sum_divisors_mul_prime_pow (f : ℕ → ℤ) {a p : ℕ} (ha : a ≠ 0)
+/-- **Divisor sum over a coprime prime-power product.** If `a ≠ 0`, `p` is prime and `a` is
+coprime to `p`, the divisors of `a * p ^ k` are uniquely `d * p ^ i`, with `d ∣ a` and
+`0 ≤ i ≤ k`, giving the indicated reindexing for any integer-valued summand. -/
+public lemma sum_divisors_mul_prime_pow (f : ℕ → ℤ) {a p : ℕ} (ha : a ≠ 0)
     (hp : p.Prime) (hap : a.Coprime p) (k : ℕ) :
     ∑ d ∈ (a * p ^ k).divisors, f d =
       ∑ d ∈ a.divisors, ∑ i ∈ range (k + 1), f (d * p ^ i) := by

@@ -3,6 +3,7 @@
 - [Negative-binomial offspring probabilities](nb-pmf.md)
 - [Negative-binomial probability generating function](nb-pgf.md)
 - [Negative-binomial offspring distribution](nb-offspring.md)
+- [Nb Pmf eq neg Binomial Real](nb-pmf-eq-neg-binomial-real.md)
 - [Nonnegativity of the negative-binomial probabilities](nb-pmf-nonneg.md)
 - [Generating-function identity](has-sum-nb-pmf-mul-pow.md)
 - [Negative-binomial offspring law is a probability measure](is-probability-measure-nb-offspring.md)
@@ -13,3 +14,4 @@
 - [Comparison principle for Galton–Watson extinction](extinction-prob-le-of-pgf-le.md)
 - [Negative-binomial extinction probability is the least fixed point](is-least-extinction-prob-nb-offspring.md)
 - [Superspreading raises the extinction probability](extinction-prob-nb-offspring-antitone.md)
+- [Outbreak size distribution under negative-binomial offspring](outbreak-size-distribution-under-negative-binomial-offspring.md)

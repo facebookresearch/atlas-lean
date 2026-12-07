@@ -6,7 +6,7 @@ A map $P$ from messages to subsets of $\{1, \dots, n\}$ is *containment free* if
 
 - [Lamport signing](../sign.md)
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
-- [Collision resistance and target collision resistance](../../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 - [Asymptotic PRG security relative to a class of distinguishers](../../../symmetric-key/pseudorandom-generators/prgsecure.md)
 - [Efficient adversaries](../../../security-games/asymptotic-security/efficient-adversaries.md)
 

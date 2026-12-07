@@ -51,6 +51,7 @@
 - [Monotone circuits](is-monotone-circuit.md)
 - [The class $\mathsf{AC}^0$](ac0.md)
 - [The class $\mathsf{AC}^0(m)$](ac0-mod.md)
+- [Inclusion of AC0 in AC0 with modular gates](ac0-subset-ac0-mod.md)
 - [The class $\mathsf{ACC}^0$](acc0.md)
 - [The parity language](parity-dec.md)
 - [The majority language](majority-dec.md)
