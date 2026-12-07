@@ -12,3 +12,4 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [Hochschild calculus and Calabi–Yau structures](hochschild-calculus-and-calabi-yau-structures/README.md)
 - [Exact and wrapped Fukaya categories](exact-and-wrapped-fukaya-categories/README.md)
 - [Open–closed maps and generation criteria](open-closed-maps-and-generation-criteria/README.md)
+- [Computable homological mirror symmetry](computable-homological-mirror-symmetry/README.md)
