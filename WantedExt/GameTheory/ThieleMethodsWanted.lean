@@ -17,7 +17,9 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 namespace MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
 
-/-- The satisfaction from `r` approved representatives. The source's weight `w₁` is `w 0`. -/
+/-- For any real marginal weights, satisfaction from `r` approved representatives is the sum of
+the first `r` weights, zero if `r = 0`. In Aziz et al.’s normalized rule these weights are
+nonnegative and the first is one. -/
 noncomputable def thieleSatisfaction (w : ℕ → ℝ) (r : ℕ) : ℝ :=
   ∑ j ∈ Finset.range r, w j
 
