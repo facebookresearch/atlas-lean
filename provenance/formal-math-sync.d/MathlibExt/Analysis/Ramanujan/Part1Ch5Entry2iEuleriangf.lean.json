@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch5Entry2iEuleriangf.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0150a2b2f9b47f435def0d3b3a28a18c5b55fcf6b4a520b04d378858915952f9", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e58796b3dcb0f8222e42dba10663d71593c65c688561d495710da5842db25f1e"}
+  ]
+}
