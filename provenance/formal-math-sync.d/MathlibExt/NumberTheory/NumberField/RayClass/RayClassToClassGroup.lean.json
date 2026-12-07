@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NumberField/RayClass/RayClassToClassGroup.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6eae5fb5810dfa527fecf08c37eac06b825b56dc3460ebb929f13410067b5be1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "4d0e62299a99bb52218ef949b7214c7acfcb769c", "upstream_sha256": "7c44bdb283c52777c85a691c9483ffa71bd9f89b5e69f7307529e787e5585484"}
+  ]
+}
