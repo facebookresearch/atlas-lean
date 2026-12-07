@@ -64,8 +64,7 @@ the Alexander–Whitney cut, then the tensor of the `PInfty` projectors on the o
 total degree `p + q`. This projected term is zero if `r ≠ p` or `s ≠ Shuffle.blockShuffle p q`.
 No value is asserted at the distinguished pair.
 
-This is the existing ATLAS bidegree vanishing computation: away from that pair, one component
-simplex map is non-monic, so its degenerate contribution is killed by the target projector. -/
+The proof reuses the existing ATLAS bidegree vanishing computation. -/
 public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
   let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
   ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
@@ -77,6 +76,8 @@ public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
   have hrt : r.val + t = p + q := by dsimp only [t]; omega
   let α := frontInclusion r.val t (p + q) hrt ≫ s.leftHom
   let β := backInclusion r.val t (p + q) hrt ≫ s.rightHom
+  -- Away from the distinguished pair, one component simplex map is non-monic, so its
+  -- degenerate contribution is killed by the corresponding target projector below.
   have hdeg : ¬ Mono α ∨ ¬ Mono β := by
     by_cases hα : Mono α
     · by_cases hβ : Mono β
