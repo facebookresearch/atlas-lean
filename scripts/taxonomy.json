@@ -27440,6 +27440,7 @@
   "WantedExt/ComputerScience/PlanarConvexHullWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PolygonTriangulationWanted": {"to": "ComputerScience/computational-geometry", "title": "Polygons and triangulations"},
+  "WantedExt/ComputerScience/Power2RoundDecomposeWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Post-Quantum Signatures"},
   "WantedExt/ComputerScience/PrefixFreePRFEncodingWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/PrefixFreePRFWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
