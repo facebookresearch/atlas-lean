@@ -19,14 +19,6 @@ where $\sigma A$ is any substitution instance of $A$. $[P]$ is the set of formul
 - **Axm** (recognizing axiomatizations): is $P \sim P_0$?
 - **Cmpl** (recognizing completeness): given $P$ with $P \leq P_0$, is $P_0 \leq P$?
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Since $P \leq P_0$ holds iff $P_0$ derives each axiom of $P$, these problems compare finitely axiomatized theories. Linial and Post (1949) proved Axm, Ext and Cmpl undecidable for classical logic over $\{\neg, \vee\}$, Kuznetsov (1963) for every calculus containing intuitionistic logic over $\{\neg, \vee, \wedge, \to\}$, and Marcinkowski (1994) proved Ext undecidable for the one-axiom calculus $\{A\}$ for every implicational tautology $A$ not of the form $B \to B$.
