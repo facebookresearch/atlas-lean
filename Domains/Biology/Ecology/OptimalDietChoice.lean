@@ -624,8 +624,8 @@ to learn the type of an encountered prey. Any values are allowed.
 Source: introduced here, for the parameters of the prey recognition decision tree of
 R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response
 and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Prey recognition effects"
-(Figure 6), which are stated there for two prey types encountered as in Figure 1, with energies
-`π₁, π₂`, handling times `τ_1h, τ_2h` and a recognition time `τ_r` equal for both types. -/
+(Figure 6), which are stated there for two prey types encountered as in Figure 1, with nutritional
+values `π₁, π₂`, handling times `τ_1h, τ_2h` and a recognition time `τ_r` equal for both types. -/
 structure PreyRecognitionParams extends DietChoiceParams where
   /-- The recognition time `τ_r`. -/
   τr : ℝ
@@ -637,9 +637,9 @@ variable (P : PreyRecognitionParams)
 /-- **Energy intake rate of the prey recognition diet.** For parameters `P`, the probability `qA` of
 attacking an encountered prey at once, without recognizing it, and the probability `qA2` of
 attacking a prey recognized as type `2`, the rate `(p₁ e₁ + p₂ e₂ a) / D`, where
-`a = qA + (1 - qA) qA2` and `D = τs + p₁ h₁ + p₂ h₂ a + (p₁ + p₂) τr (1 - qA)`: a predator that
-finds a prey either attacks it at once or spends the time `τr` to recognize it, then always attacks
-a prey of type `1` and attacks a prey of type `2` with probability `qA2`.
+`a = qA + (1 - qA) qA2` and `D = τs + p₁ h₁ + p₂ h₂ a + (p₁ + p₂) τr (1 - qA)`, with `x / 0` read
+as `0`: a predator that finds a prey either attacks it at once or spends the time `τr` to recognize
+it, then always attacks a prey of type `1` and attacks a prey of type `2` with probability `qA2`.
 
 Source: introduced here, for the energy intake rate `f(q_A, q_A2)` of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
