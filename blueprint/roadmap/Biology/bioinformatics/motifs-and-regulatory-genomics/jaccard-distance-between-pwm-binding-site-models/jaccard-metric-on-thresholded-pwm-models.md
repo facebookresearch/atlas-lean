@@ -25,13 +25,13 @@ Without the strand-symmetry condition $D_2$ need not be symmetric: with $p(A) = 
 
 See also [the metric on binding-site models](binding-models-metric.md), which states the theorem for the distance over all relative shifts, on models whose word sets are nonempty: it is a pseudometric on PWM-threshold pairs and descends to a metric on classes of models, two models being in one class exactly when their word sets agree after padding both with zero columns to a common width and, optionally, reverse-complementing the second.
 
-## Depends on
-
-- [P-value of a PWM score threshold](../position-weight-matrices/p-value.md)
-
 ## Expansion
 
 Zero columns add a factor $\sum_\alpha p(\alpha) = 1$ to every word probability and do not change scores, which gives the invariances and lets any finite collection of models be compared at a common width. For fixed alignment, $1 - P(X\cap Y)/P(X\cup Y)$ is the weighted Jaccard (Steinhaus) distance, a metric on measurable sets of positive measure. For the triangle inequality of $D_2$, align $M_1$ and $M_2$ optimally against $M_3$ separately; padding makes the three models live on a common window, where the fixed-alignment triangle inequality applies, and the alignment of $M_1$ with $M_2$ induced through $M_3$ can only be worse than the optimal one. The P-value level, not the raw threshold, is what makes models built from count matrices and from log-odds matrices comparable.
+
+Statement prerequisites:
+
+- [P-value of a PWM score threshold](../position-weight-matrices/p-value.md)
 
 ## Sources
 

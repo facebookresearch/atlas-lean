@@ -166934,6 +166934,7 @@
 "WantedExt.Biology.OptimalEndGameDefectionsWanted.optimalSwitchPoint": "3adb774100af1ca8",
 "WantedExt.Biology.OptimalEndGameDefectionsWanted.optimal_defections_and_loner_cutoff": "4a933f764463775b",
 "WantedExt.Biology.OptimalEndGameDefectionsWanted.powerDifference": "3b35b383c5a7f439",
+"WantedExt.Biology.PWMJaccardWanted.bindingModels_metric": "25db63a53c689a32",
 "WantedExt.Biology.PairwiseCompetitionWanted.selection_coefficient_pairwise_competition": "9042faf33c7ac3a3",
 "WantedExt.Biology.ParasiteClearanceHalfLifeWanted.parasite_clearance_halfLife": "d876a38dee457fa1",
 "WantedExt.Biology.PartitionedDStatisticWanted.partitionedD": "486fa9d731580edd",
