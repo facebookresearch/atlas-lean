@@ -12,7 +12,7 @@ satisfies $R\ge1$, with equality if and only if $N=1$.
 
 ## Depends on
 
-- [Relative k-mer compositional diversity of a sequence](relative-k-mer-compositional-diversity.md)
+- [Relative Diversity](relative-diversity.md)
 
 ## Expansion
 
