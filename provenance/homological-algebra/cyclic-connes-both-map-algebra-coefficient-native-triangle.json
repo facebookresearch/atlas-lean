@@ -1,0 +1,119 @@
+{
+  "schema": "homological-algebra-source-binding-v1",
+  "source_snapshot": "b6ad3db0374d7c3ef6a6a8bb30bbb015f1025fcf",
+  "source_tree": "9425aea4dce9594ebdfd6faff3082f5d01fda065",
+  "input_public_source_commits": [
+    "d3ee4ea1c223419c0fd820f0ca7862f05c6f368f",
+    "d7d211befbbdc27a2bc8dedecb2abed8a04b9e2d"
+  ],
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChainComplex/CoefficientShortComplexDiagramFunctor.lean",
+      "sha256": "fdaff563f5844ea132032acac969979cbdca2ec1b6a3c3edd099c70e6f44fd42",
+      "blob": "8f455574d69f8ee2e265c578d58858de2a69fc71",
+      "Lean_lines": 82
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ConnesSBIPresentation/OrdinaryConeFunctor.lean",
+      "sha256": "4c83aad7cc4676f02a538e2fe040e6478aa991d8d85fd0e7af5e2b9e184a3c4a",
+      "blob": "0a6f59a125cc667ea37cbe21777d96fd148ade02",
+      "Lean_lines": 76
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicConnesAlgebraCoefficientFunctor.lean",
+      "sha256": "1b82d4b55a5adafe50b31ebb1e27fbed087d21c33e47269a6a72c909bce42215",
+      "blob": "7da58a1f1b4d1d1cc76a7953ba59bb73ac1c5fb0",
+      "Lean_lines": 172
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicConnesAlgebraHomologyFunctor.lean",
+      "sha256": "8d7ce7e912dbd8f0cb82e0dce872c86a62d737586460a6799b289072b4d75c32",
+      "blob": "73a8d31402ac8b72a67077a1d466b310935414e8",
+      "Lean_lines": 109
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicConnesAlgebraTriangleFunctor.lean",
+      "sha256": "7e55d5d96858403224a03ffc051a0a9c6f424ef9734d13e8a9cf33529d09abe9",
+      "blob": "e57ba8599e00115176e412b7ed27b107e28fe137",
+      "Lean_lines": 176
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicConnesCoefficientTriangleFunctor.lean",
+      "sha256": "b7f6351feaa658308cfe792d6d55bb699cc462b44e805738e1c59afc04834a9b",
+      "blob": "f5d5d4111f1e3cd25d75351646cefbd3823ea6c7",
+      "Lean_lines": 142
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/CyclicConnesReverseSequence.lean",
+      "sha256": "d9c5ef7aa9b887b1631c546232cacd2a5e8b60cd24a6149a0148aca8aa5f6386",
+      "blob": "23f76672c3478cda39ec31be4bcdc42ce148e724",
+      "Lean_lines": 125
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/LeftUnitCoefficientTriangleFunctor.lean",
+      "sha256": "d14de4e0f9348698c83a87823eb4362c8e408882ea5b40a0564f2b82f991a852",
+      "blob": "9f030c547ae73b1f6b78effd74b8abd062f61681",
+      "Lean_lines": 126
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/LeftUnitSBIModelFunctor.lean",
+      "sha256": "68d4e6483bc75b1d663057f9d521fe99295efec188252984ba48fb53982eccb4",
+      "blob": "dafdf8c086f57de2155298620439ce7f7982f052",
+      "Lean_lines": 139
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ResolvedCoefficientHomologyDiagramFunctor.lean",
+      "sha256": "057dc65634686fe8eb2cebc8acf13b5e7df1e9e4253b96e57655e7c3adf37494",
+      "blob": "90a43a8146e6452f7fe26b0d68d11e67f19173c2",
+      "Lean_lines": 107
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ShortComplex/NativeConeTriangleFunctor.lean",
+      "sha256": "0d23f52c37b878d348622e2603525e935f04b8f9b671b77b0fc207612d0124ab",
+      "blob": "3e5f48abf4cfeb6f7208542c7a13c10fabc35df7",
+      "Lean_lines": 82
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Triangulated/FunctorBoundaryWindow.lean",
+      "sha256": "17d1588f8ffe2fe411d058bab82a23bddfe3aac0109cf493b19138c0417ba78e",
+      "blob": "51bf403a5be888afea085018078ae56470a3a1f3",
+      "Lean_lines": 91
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/Hochschild/CyclicConnesSimultaneousTriangleTests.lean",
+      "sha256": "824b4812934d1ec2de214b9dad01c34de71e9e16ca8e707d7c99e28da864ab0d",
+      "blob": "af39114e9fe1cb63844c6cb1982feb09345dd584",
+      "Lean_lines": 262
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/Hochschild/NonUnital/LeftUnitCoefficientTriangleTests.lean",
+      "sha256": "0c4aa24457734c1cebc7d6c74cfd41f05ae52c6850a7b25e444ac4d821434142",
+      "blob": "e34540e4265fa5b923250c6ad124a8e484e2a12e",
+      "Lean_lines": 200
+    }
+  ],
+  "source_counts": {
+    "own_Lean_lines": 1889,
+    "production_Lean_lines": 1427,
+    "client_Lean_lines": 462,
+    "production_files": 12,
+    "client_files": 2,
+    "new_client_examples": 52,
+    "received_public20062_family_lines": 2247,
+    "received_public20062_production_lines": 1953,
+    "received_public20062_client_lines": 294,
+    "received_public20062_client_controls": 14,
+    "received_missing_public_assertion_lines": 56
+  },
+  "mathematics": "Functor naturality of cyclic-Connes comparisons and native SBI triangles",
+  "references": [
+    "Loday, Cyclic Homology"
+  ],
+  "Native": "UNPERFORMED",
+  "compiled": false,
+  "scope": "Ground coefficient modules of the regular cyclic model; no Connes operator on arbitrary bimodules is asserted.",
+  "retained_original_source_snapshot": "a301ed9d0124eccdfdf37cc4ff061370878d4793",
+  "retained_original_source_candidate": "8e34ccec1f64b46215cdac71483599994fb11c28",
+  "source_origin": "Atlas-authored reusable mathematical APIs and importing regression clients.",
+  "formal_upstream_origin": null
+}
