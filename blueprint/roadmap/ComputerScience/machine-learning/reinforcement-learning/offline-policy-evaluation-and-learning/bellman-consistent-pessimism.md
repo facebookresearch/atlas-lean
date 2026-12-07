@@ -22,17 +22,17 @@ $$
 
 The analysis also uses $f_{\pi,\min}=\operatorname{arg\,min}_{f\in\mathcal F_{\pi,\varepsilon}}f(s_0,\pi)$, $f_{\pi,\max}=\operatorname{arg\,max}_{f\in\mathcal F_{\pi,\varepsilon}}f(s_0,\pi)$ and the width $\Delta f_\pi=f_{\pi,\max}-f_{\pi,\min}$. Since $\Pi$ and $\mathcal F$ are finite, the maxima and minima above are attained whenever the sets they range over are nonempty, so the rule is defined when every version space $\mathcal F_{\pi,\varepsilon}$ is nonempty; the source does not discuss an empty version space. With the threshold $\varepsilon=\varepsilon_r$ of the [regret bound](bellman-consistent-pessimism-regret-bound.md), the source's Theorem A.1 bounds $\mathcal E(f_\pi,\pi;\mathcal D)$ by $\varepsilon_r$ for the function $f_\pi\in\mathcal F$ that best approximates $Q^\pi$, so on the event where that bound holds for every $\pi$, each version space contains $f_\pi$. The pessimism is applied only at the initial state and only among Bellman-consistent functions, unlike pointwise penalties; the rule is information-theoretic, since it evaluates every policy in $\Pi$.
 
-## Depends on
-
-- [Bellman-consistent distribution-shift coefficient](bellman-consistent-distribution-shift.md)
-
-## Proof depends on
-
-None. This page is a definition.
-
 ## Expansion
 
 If $Q^\pi\in\mathcal F_{\pi,\varepsilon}$ for every $\pi\in\Pi$, then $\min_{f\in\mathcal F_{\pi,\varepsilon}}f(s_0,\pi)\le J(\pi)$ for all $\pi$, so the score is a lower confidence bound, and for any comparator $\pi$ the regret $J(\pi)-J(\hat\pi)$ is at most the width $\Delta f_\pi(s_0,\pi)$ of the comparator's version space.
+
+Statement prerequisites:
+
+- [Bellman-consistent distribution-shift coefficient](bellman-consistent-distribution-shift.md)
+
+Proof prerequisites:
+
+None. This page is a definition.
 
 ## Sources
 
