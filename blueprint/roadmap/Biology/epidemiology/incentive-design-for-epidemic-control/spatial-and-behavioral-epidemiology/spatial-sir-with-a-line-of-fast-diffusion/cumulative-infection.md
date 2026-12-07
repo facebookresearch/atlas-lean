@@ -1,3 +1,3 @@
 # Cumulative Infection
 
-Cumulative infection at each point.
+The cumulative infection `v(t, X) = ∫₀ᵗ I(s, X) ds` at each point `X`.

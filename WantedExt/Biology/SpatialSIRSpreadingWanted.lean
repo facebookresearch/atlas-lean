@@ -27,8 +27,10 @@ open scoped Topology
 /-- The spatial domain, with its Euclidean norm and Lebesgue measure. -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- A nonnegative classical spatial SIR solution, continuous up to time zero and bounded
-on each finite time strip. Susceptibles are immobile; only infectives diffuse. -/
+/-- A nonnegative classical solution `(S, I)` on the plane of the spatial SIR system with
+immobile susceptibles, `∂ₜS = -β S I` and `∂ₜI = d ΔI - α I + β S I` for `t > 0`, with
+`I(t, ·)` twice continuously differentiable, `S` and `I` continuous on `[0, ∞) × ℝ²` and
+bounded on `[0, T] × ℝ²` for each `T > 0`. -/
 def IsSpatialSolution (d α β : ℝ) (S I : ℝ → Plane → ℝ) : Prop :=
   ContinuousOn (fun p : ℝ × Plane => S p.1 p.2) (Set.Ici 0 ×ˢ Set.univ) ∧
   ContinuousOn (fun p : ℝ × Plane => I p.1 p.2) (Set.Ici 0 ×ˢ Set.univ) ∧
@@ -40,7 +42,7 @@ def IsSpatialSolution (d α β : ℝ) (S I : ℝ → Plane → ℝ) : Prop :=
     HasDerivAt (fun s => I s X)
       (d * Laplacian.laplacian (I t) X - α * I t X + β * S t X * I t X) t
 
-/-- Cumulative infection at each point. -/
+/-- The cumulative infection `v(t, X) = ∫₀ᵗ I(s, X) ds` at each point `X`. -/
 noncomputable def cumulativeInfection (I : ℝ → Plane → ℝ) (t : ℝ) (X : Plane) : ℝ :=
   ∫ s in (0 : ℝ)..t, I s X
 
