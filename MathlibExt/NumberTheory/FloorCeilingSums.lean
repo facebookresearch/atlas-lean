@@ -20,7 +20,17 @@ import Mathlib.Algebra.BigOperators.Intervals
 
 The ceiling form of Hermite's identity follows by reflecting the index in the floor form
 at `-x`. We also define the inclusion-exclusion-like sums and Tverberg sums used with
-these rounding functions.
+these rounding functions. At two integer coordinates, Tverberg's sum is an alternating
+sum of the four evaluations obtained by adding neither, either or both coordinates
+to the shift before dividing by the modulus.
+
+## References
+
+* Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+  *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+  Functions*, INTEGERS 25 (2025), Article A45, pp. 1–37: Definitions 1–3, Lemma 6,
+  and the four-term expansion in the proof of Theorem 7 (p. 28).
+  https://math.colgate.edu/~integers/z45/z45.pdf
 -/
 
 namespace MetaMathlibExt
@@ -129,6 +139,18 @@ public theorem tverbergSum_one (F : ℝ → ℤ) (a : ℤ) (m : ℕ) (k : ℤ) :
     tverbergSum F ![a] m k = F ((k + a : ℤ) / m) - F (k / m) := by
   have h : (Finset.univ : Finset (Finset (Fin 1))) = {∅, {0}} := by decide
   simp [tverbergSum, h]
+  ring
+
+/-- **Tverberg's sum of two integers.** For any function $F : \mathbb{R} \to \mathbb{Z}$,
+integers $a, b, k$ and natural modulus $m$, Tverberg's sum for the tuple $(a,b)$ at shift $k$
+is $F((k+a+b)/m) - F((k+a)/m) - F((k+b)/m) + F(k/m)$, with real division and $x/0=0$. -/
+public theorem tverbergSum_two (F : ℝ → ℤ) (a b : ℤ) (m : ℕ) (k : ℤ) :
+    tverbergSum F ![a, b] m k =
+      F ((k + a + b : ℤ) / m) - F ((k + a : ℤ) / m) - F ((k + b : ℤ) / m) + F (k / m) := by
+  have h : (Finset.univ : Finset (Finset (Fin 2))) = {∅, {0}, {1}, {0, 1}} := by decide
+  rw [tverbergSum, h, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_insert (by decide), Finset.sum_singleton]
+  simp [add_assoc]
   ring
 
 end

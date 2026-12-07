@@ -1,10 +1,10 @@
 # Centered bodies attaining the Ehrhart constant
 
-For every integer $n>0$ there exists a convex compact $K\subseteq\mathbb R^n$ with nonempty interior, zero barycenter and $\operatorname{int}(K)\cap\mathbb Z^n=\{0\}$ such that $V(K)=(n+1)^n/n!$.
+For every integer $n>0$ there exists a [lattice-centered body](is-lattice-centered-body.md) $K\subseteq\mathbb R^n$, that is, a convex compact set with nonempty interior, zero barycenter (the Lebesgue set average of the identity on $K$) and $\operatorname{int}(K)\cap\mathbb Z^n=\{0\}$, whose normalized volume $V(K)$, the real Lebesgue volume with the unit cube of volume one, is $(n+1)^n/n!$.
 
 ## Depends on
 
-- [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
+- [Lattice-centered body](is-lattice-centered-body.md)
 - [The centered dilation of the standard simplex](centered-simplex.md)
 
 ## Proof depends on

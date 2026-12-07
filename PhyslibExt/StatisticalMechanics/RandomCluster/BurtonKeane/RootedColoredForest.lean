@@ -233,17 +233,9 @@ lemma rts_rootedColoredForest_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : �
   have hx0bx0 : Connected d ω x₀ (b x₀) := (hbdata x₀ hx0box htri0).2.1
   have hyi_bx0 : ∀ i, Connected d ω (y i) (b x₀) := fun i =>
     (hydata i).2.2.2.symm.trans hx0bx0
-  set c : Site d → Site d → Fin 3 :=
-    fun z => if z = x₀ then lx
-             else if h : ∃ i, z = y i then ly h.choose else lx with hc
-  have hcyi : ∀ i, c (y i) = ly i := by
-    intro i
-    have hne : y i ≠ x₀ := (hx0y i).symm
-    have hex : ∃ j, y i = y j := ⟨i, rfl⟩
-    rw [hc]
-    simp only [ite_eq_right hne, dite_eq_left hex]
-    rw [hyinj hex.choose_spec.symm]
-  have hcx0 : c x₀ = lx := by simp [hc]
+  set c : Site d → Site d → Fin 3 := Function.extend y ly (fun _ => lx)
+  have hcyi : ∀ i, c (y i) = ly i := hyinj.extend_apply ly _
+  have hcx0 : c x₀ = lx := Function.extend_apply' ly _ x₀ fun ⟨i, h⟩ => hx0y i h.symm
   refine ⟨b, (fun u v =>
       (u = x₀ ∧ ∃ i, v = y i) ∨ (∃ i j, u = y i ∧ v = y j ∧ (i : ℕ) < j)),
     c, hbdata, ?_, ?_, ?_⟩
@@ -254,9 +246,7 @@ lemma rts_rootedColoredForest_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : �
       · exact Or.inl (Or.inl ⟨rfl, i, rfl⟩)
     · rcases hsingle x' hx'box htri' with rfl | ⟨j, rfl⟩
       · exact Or.inr (Or.inl ⟨rfl, i, rfl⟩)
-      · have hij : i ≠ j := fun h => hxx' (by rw [h])
-        rcases lt_or_gt_of_ne (a := (i : ℕ)) (b := (j : ℕ))
-            (fun h => hij (Fin.ext h)) with hlt | hlt
+      · rcases lt_or_gt_of_ne (ne_of_apply_ne y hxx') with hlt | hlt
         · exact Or.inl (Or.inr ⟨i, j, rfl, rfl, hlt⟩)
         · exact Or.inr (Or.inr ⟨j, i, rfl, rfl, hlt⟩)
   · intro yy hyybox htriy u v hyu hneu hyv hnev
@@ -307,21 +297,12 @@ lemma rts_rootedColoredForest_of_tree (ω : ConfigSpace (Sym2 (Site d))) (n : �
   classical
   obtain ⟨hrm_ne, hrg_ne, hmg_ne, hginj⟩ := hdistinct
   set c : Site d → Site d → Fin 3 :=
-    fun z => if z = r then cr
-             else if z = m then cm
-             else if h : ∃ i, z = g i then cg h.choose else cr with hc
-  have hcr : c r = cr := by simp [hc]
-  have hcm : c m = cm := by
-    have : (m = r) = False := by simp [Ne.symm hrm_ne]
-    simp [hc, Ne.symm hrm_ne]
-  have hcg : ∀ i, c (g i) = cg i := by
-    intro i
-    have h1 : g i ≠ r := (hrg_ne i).symm
-    have h2 : g i ≠ m := (hmg_ne i).symm
-    have hex : ∃ j, g i = g j := ⟨i, rfl⟩
-    rw [hc]
-    simp only [ite_eq_right h1, ite_eq_right h2, dite_eq_left hex]
-    rw [hginj hex.choose_spec.symm]
+    Function.extend g cg (fun z => if z = m then cm else cr)
+  have hcr : c r = cr :=
+    (Function.extend_apply' cg _ r fun ⟨i, h⟩ => hrg_ne i h.symm).trans (ite_eq_right hrm_ne)
+  have hcm : c m = cm :=
+    (Function.extend_apply' cg _ m fun ⟨i, h⟩ => hmg_ne i h.symm).trans (ite_eq_left rfl)
+  have hcg : ∀ i, c (g i) = cg i := hginj.extend_apply cg _
   refine ⟨b, (fun u v =>
       (u = r ∧ v = m) ∨ (u = r ∧ ∃ i, v = g i) ∨ (u = m ∧ ∃ i, v = g i) ∨
         (∃ i j, u = g i ∧ v = g j ∧ (i : ℕ) < j)),
@@ -339,9 +320,7 @@ lemma rts_rootedColoredForest_of_tree (ω : ConfigSpace (Sym2 (Site d))) (n : �
     · rcases hsingle x' hx'box htri' with rfl | rfl | ⟨j, rfl⟩
       · exact Or.inr (Or.inr (Or.inl ⟨rfl, i, rfl⟩))
       · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, i, rfl⟩)))
-      · have hij : i ≠ j := fun h => hxx' (by rw [h])
-        rcases lt_or_gt_of_ne (a := (i : ℕ)) (b := (j : ℕ))
-            (fun h => hij (Fin.ext h)) with hlt | hlt
+      · rcases lt_or_gt_of_ne (ne_of_apply_ne g hxx') with hlt | hlt
         · exact Or.inl (Or.inr (Or.inr (Or.inr ⟨i, j, rfl, rfl, hlt⟩)))
         · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨j, i, rfl, rfl, hlt⟩)))
   · intro yy hyybox htriy u v hyu hneu hyv hnev

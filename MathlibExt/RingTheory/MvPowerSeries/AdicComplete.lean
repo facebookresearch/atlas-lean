@@ -116,6 +116,15 @@ private theorem coeff_mem_pow_of_mem_pow (n : ℕ) (x : MvPowerSeries σ R) (hx 
       rw [map_add]
       exact Ideal.add_mem _ hy hz
 
+/-- Over a commutative local ring `R`, if `x y : MvPowerSeries σ R` are congruent modulo
+`𝔐 ^ (k + m.degree)` for `k : ℕ` and `m : σ →₀ ℕ`, then their `m`-th coefficients are congruent
+modulo `𝔪 ^ k`. -/
+private theorem coeff_smodEq_of_smodEq (k : ℕ) (m : σ →₀ ℕ) {x y : MvPowerSeries σ R}
+    (h : x ≡ y [SMOD (𝔐 ^ (k + m.degree) • ⊤ : Submodule (MvPowerSeries σ R) _)]) :
+    coeff m x ≡ coeff m y [SMOD (𝔪 ^ k • ⊤ : Submodule R R)] := by
+  rw [smodEq_pow_smul_top_iff] at h ⊢
+  simpa using coeff_mem_pow_of_mem_pow (k + m.degree) (x - y) h m
+
 private theorem C_mem_pow (k : ℕ) (c : R) (hc : c ∈ 𝔪 ^ k) :
     (C c : MvPowerSeries σ R) ∈ 𝔐 ^ k := by
   have h : (𝔪).map (C (σ := σ) (R := R)) ≤ 𝔐 := by
@@ -176,24 +185,13 @@ private theorem isAdicComplete_maximalIdeal [IsAdicComplete (maximalIdeal R) R] 
     ext m
     rw [map_zero]
     refine IsHausdorff.haus (inferInstance : IsHausdorff 𝔪 R) (coeff m x) fun k => ?_
-    rw [SModEq.zero, smul_eq_mul, Ideal.mul_top]
-    have hk := hx (k + m.degree)
-    rw [SModEq.zero, smul_eq_mul, Ideal.mul_top] at hk
-    have := coeff_mem_pow_of_mem_pow (k + m.degree) x hk m
-    rwa [show k + m.degree - m.degree = k by omega] at this⟩
+    simpa using coeff_smodEq_of_smodEq k m (hx (k + m.degree))⟩
   have hP : IsPrecomplete 𝔐 (MvPowerSeries σ R) := ⟨fun g hg => by
-    have hgd : ∀ {k l : ℕ}, k ≤ l → g l - g k ∈ 𝔐 ^ k := fun h => by
-      have := (smodEq_pow_smul_top_iff _ _ _ _).mp (hg h)
-      rwa [← neg_sub, Ideal.neg_mem_iff] at this
     have hc : ∀ m : σ →₀ ℕ, ∃ c : R, ∀ k, coeff m (g (k + m.degree)) - c ∈ 𝔪 ^ k := by
       intro m
       obtain ⟨c, hc⟩ := IsPrecomplete.prec (inferInstance : IsPrecomplete 𝔪 R)
-        (f := fun k => coeff m (g (k + m.degree))) (fun {k l} hkl => by
-          rw [smodEq_pow_smul_top_iff, ← map_sub]
-          have := coeff_mem_pow_of_mem_pow (k + m.degree) _
-            (hgd (show k + m.degree ≤ l + m.degree by omega)) m
-          rw [show k + m.degree - m.degree = k by omega] at this
-          rwa [← neg_sub, map_neg, Ideal.neg_mem_iff])
+        (f := fun k => coeff m (g (k + m.degree))) (fun {k l} hkl =>
+          coeff_smodEq_of_smodEq k m (hg (show k + m.degree ≤ l + m.degree by omega)))
       exact ⟨c, fun k => (smodEq_pow_smul_top_iff _ _ _ _).mp (hc k)⟩
     choose c hc using hc
     let L : MvPowerSeries σ R := fun m => c m

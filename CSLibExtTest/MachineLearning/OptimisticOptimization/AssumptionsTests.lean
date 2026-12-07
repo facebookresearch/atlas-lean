@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.Assumptions
-import CSLibExtTest.MachineLearning.OptimisticOptimization.HierarchicalPartitionTests
+public import CSLibExt.MachineLearning.OptimisticOptimization.Assumptions
+public import CSLibExtTest.MachineLearning.OptimisticOptimization.HierarchicalPartitionTests
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -35,17 +35,22 @@ open Set Cslib.MachineLearning.OptimisticOptimization
 
 /-! ## The dyadic partition of `[0, 1)` -/
 
+-- The semi-metric, `δ`, the bounded diameters and the well-shaped cells are public, for the tests
+-- of near-optimal cells; the value of the semi-metric and `two_pow_mul_halfLength` are public too,
+-- for the tests of the loss of StoSOO.
+
 /-- The semi-metric `ℓ(x, y) = |x - y|` on `[0, 1)`. -/
-noncomputable def absDist : SemiMetric (Ico (0 : ℝ) 1) where
+public noncomputable def absDist : SemiMetric (Ico (0 : ℝ) 1) where
   toFun x y := |(x : ℝ) - y|
   nonneg' _ _ := abs_nonneg _
   symm' _ _ := abs_sub_comm _ _
   eq_zero_iff' x y := by rw [abs_eq_zero, sub_eq_zero, Subtype.ext_iff]
 
-theorem absDist_apply (x y : Ico (0 : ℝ) 1) : absDist x y = |(x : ℝ) - y| := rfl
+public theorem absDist_apply (x y : Ico (0 : ℝ) 1) : absDist x y = |(x : ℝ) - y| := by
+  rfl
 
 /-- `δ(h) = 2^{-h-1}`, half the length of the dyadic intervals of depth `h`. -/
-noncomputable def halfLength (h : ℕ) : ℝ := 1 / 2 ^ (h + 1)
+public noncomputable def halfLength (h : ℕ) : ℝ := 1 / 2 ^ (h + 1)
 
 /-- In the coordinates of depth `h`, the center of the cell `(h, i)` is `i + 1/2` and the
 distance to it is multiplied by `2^h`. -/
@@ -61,12 +66,12 @@ theorem mem_dyadic_cell_iff (h : ℕ) (i : Fin (2 ^ h)) (x : Ico (0 : ℝ) 1) :
   rw [dyadic_cell, mem_preimage, mem_Ico, div_le_iff₀ (by positivity),
     lt_div_iff₀ (by positivity), mul_comm (x : ℝ)]
 
-theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
+public theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
   rw [halfLength, pow_succ]
   field_simp
 
 /-- `δ(h) = 2^{-h-1}` bounds the diameters of the dyadic cells for `|x - y|`. -/
-theorem dyadic_boundsDiameters : dyadic.BoundsDiameters absDist halfLength := by
+public theorem dyadic_boundsDiameters : dyadic.BoundsDiameters absDist halfLength := by
   refine ⟨fun h ↦ by unfold halfLength; positivity, fun h ↦ ?_, fun h i x hx ↦ ?_⟩
   · exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_right₀ one_le_two (by omega))
   · have hx' := (mem_dyadic_cell_iff h i x).1 hx
@@ -76,7 +81,7 @@ theorem dyadic_boundsDiameters : dyadic.BoundsDiameters absDist halfLength := by
     exact le_of_mul_le_mul_left key (by positivity)
 
 /-- The dyadic cells are well shaped for `|x - y|` and `δ(h) = 2^{-h-1}`, with constant `1`. -/
-theorem dyadic_wellShaped : dyadic.WellShaped absDist halfLength 1 := by
+public theorem dyadic_wellShaped : dyadic.WellShaped absDist halfLength 1 := by
   intro h i x hx
   rw [one_mul, SemiMetric.mem_ball] at hx
   have key : 2 ^ h * absDist (dyadic.center h i) x < 2 ^ h * halfLength h :=

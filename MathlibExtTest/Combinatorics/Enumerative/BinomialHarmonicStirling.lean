@@ -222,3 +222,67 @@ example (r : ℕ) : ∑ k ∈ range (r + 1),
       ((0 : ℕ).choose k : ℚ) / (k.centralBinom : ℚ) * (oddHarmonic 1 - oddHarmonic (k + 1)) =
     0 := by
   simpa [sum_range_succ] using (sum_four_pow_centralBinom_oddHarmonic_eq_stirling 0 r).symm
+
+-- Evaluate the weighted sum independently: the terms at k = 1, 2, 3 are 1/2, 2, 69/16.
+example : 1 / 4 ^ (3 : ℕ) * ∑ k ∈ range (min 2 3 + 1),
+    (-1 : ℚ) ^ k * k.factorial * (rStirlingSecond (2 + (3 - k)) 3 (3 - k) : ℚ) * 4 ^ k *
+      ((7 : ℕ).choose (2 * k + 1) : ℚ) * ((3 - k).centralBinom : ℚ) /
+        ((3 : ℕ).choose k : ℚ) * (oddHarmonic 4 - oddHarmonic (k + 1)) = 109 / 16 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 3 2).1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- The cutoff is min r n even when the exponent exceeds the upper limit of the sum.
+example : 1 / 4 ^ (2 : ℕ) * ∑ k ∈ range (min 4 2 + 1),
+    (-1 : ℚ) ^ k * k.factorial * (rStirlingSecond (4 + (2 - k)) 2 (2 - k) : ℚ) * 4 ^ k *
+      ((5 : ℕ).choose (2 * k + 1) : ℚ) * ((2 - k).centralBinom : ℚ) /
+        ((2 : ℕ).choose k : ℚ) * (oddHarmonic 3 - oddHarmonic (k + 1)) = 17 / 2 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 2 4).1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example : (2 * (2 : ℚ) + 1) * ((2 : ℕ).centralBinom : ℚ) / 4 ^ (2 : ℕ) *
+    (oddHarmonic 3 - 1) = 1 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 2 0).2.1.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example : (3 : ℚ) * (2 * 3 + 1) / 3 * ((3 : ℕ).centralBinom : ℚ) / 4 ^ (3 : ℕ) *
+    (oddHarmonic 4 - 1 / 3) = 47 / 16 := by
+  refine (centralBinomPowSum_oddHarmonic_eq_rStirling 3 1).2.2.symm.trans ?_
+  norm_num [centralBinomPowSum, sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : centralBinomPowSum oddHarmonic r 0 = 0 := by
+  rw [(centralBinomPowSum_oddHarmonic_eq_rStirling 0 r).1]
+  simp
+
+private def inverseOddHarmonicRhs (n r : ℕ) : ℚ :=
+  1 / ((2 * n + 1) * (n.centralBinom : ℚ)) * ∑ k ∈ range (min r n + 1),
+    (-1) ^ k * k.factorial * (Nat.stirlingSecond r k : ℚ) * 4 ^ k *
+      ((n - k).centralBinom : ℚ) * oddHarmonic (n - k)
+
+-- At n = 2 and r = 3, only the term k = 1 survives on the left.
+example : inverseOddHarmonicRhs 2 3 = -(4 / 15) := by
+  unfold inverseOddHarmonicRhs
+  refine (sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 2 3).symm.trans ?_
+  norm_num [sum_range_succ, oddHarmonic, Nat.centralBinom, Nat.choose]
+
+-- At n = 0 the only odd-harmonic difference is zero, for every exponent.
+example (r : ℕ) : inverseOddHarmonicRhs 0 r = 0 := by
+  rw [inverseOddHarmonicRhs, ← sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling 0 r]
+  simp
+
+private def oddHarmonicDifferenceLhs (n r : ℕ) : ℚ :=
+  ∑ k ∈ range (n + 1), (-1) ^ k * (n.choose k : ℚ) * 4 ^ k / (k.centralBinom : ℚ) *
+    (k : ℚ) ^ r * (oddHarmonic n - oddHarmonic k)
+
+-- The would-be k = n term has a nonzero Stirling coefficient at n = r = 2.
+example : oddHarmonicDifferenceLhs 2 2 = -(4 / 3) := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+-- The k = 0 term survives at exponent zero.
+example : oddHarmonicDifferenceLhs 1 0 = 1 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  norm_num [sum_range_succ, oddHarmonic, Nat.stirlingSecond, Nat.centralBinom, Nat.choose]
+
+example (r : ℕ) : oddHarmonicDifferenceLhs 0 r = 0 := by
+  rw [oddHarmonicDifferenceLhs, sum_alternating_inv_centralBinom_oddHarmonic_sub_eq_stirling]
+  simp

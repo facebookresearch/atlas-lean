@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.WythoffPass
 public import MathlibExt.Combinatorics.WythoffPassGrundyOne
 public import MathlibExt.Combinatorics.WythoffPassPPositionsCorner
+public import MathlibExt.Combinatorics.WythoffPassPPositionEquivalence
 
 namespace MetaMathlibExt
 
@@ -46,19 +47,6 @@ public theorem_wanted wythoffGrundy_one_near_zero (x y : ℕ)
     (h : wythoffPassGrundy x y false = 1) :
     ∃ v w : ℕ, wythoffPassGrundy v w false = 0 ∧
       ((x : ℤ) - v) ^ 2 + ((y : ℤ) - w) ^ 2 ≤ 20
-
-
-/-- **Pass versus a pile of one stone in Wythoff's game.** Let $\mathcal{G}_1(x, y, p)$ be the
-Grundy numbers of Wythoff's game with a pass, where $p = 1$ means the pass is still available,
-and let $\mathcal{G}_2(x, y, p)$ be the Grundy numbers of the sum of Wythoff's game and a pile of
-$p \in \{0, 1\}$ stones. If $x \ge 9$ or $y \ge 9$, then $\mathcal{G}_1(x, y, 1) = 0$ if and only
-if $\mathcal{G}_2(x, y, 1) = 0$: away from the $9 \times 9$ corner, Wythoff's game with an
-available pass has the same P-positions as Wythoff's game plus a pile of one stone.
-
-Source: Ryohei Miyadera, Hikaru Manabe, and Masanori Fukui, *Wythoff's Game with a Pass*,
-INTEGERS 25 (2025), Article G4, Theorem 4 (`integers-2025-G4-thm-4`). -/
-public theorem_wanted wythoffPassGrundy_eq_zero_iff_plusStone (x y : ℕ) (hxy : 9 ≤ x ∨ 9 ≤ y) :
-    wythoffPassGrundy x y true = 0 ↔ wythoffPlusStoneGrundy x y true = 0
 
 
 /-- **P-positions with the pass available lie near Wythoff P-positions.** Let

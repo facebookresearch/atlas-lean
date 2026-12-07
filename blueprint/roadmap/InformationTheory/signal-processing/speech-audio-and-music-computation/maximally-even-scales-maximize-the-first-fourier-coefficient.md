@@ -35,7 +35,7 @@ None.
 
 ## Expansion
 
-First separate the analytic and combinatorial steps. Use Parseval and Fourier inversion to show that attaining modulus one at index $1$ forces a regular polygon. For the coprime case, use the bijection $(k,j)\mapsto nk-mj\pmod{nm}$ to represent the $n$ summands as distinct $nm$-th roots of unity. Amiot’s Lemma 2, applied with root order $nm$, maximizes the sum’s modulus at consecutive roots. Reduce those consecutive exponents modulo $m$ and multiply by the inverse of $n$ to recover the generating interval. The circle-distance characterization is a separate combinatorial step (Demaine et al., Theorem 4.1 in the cited preprint).
+First separate the analytic and combinatorial steps. Use Parseval and Fourier inversion to show that attaining modulus one at index $1$ forces a regular polygon. For the coprime case, use the bijection $(k,j)\mapsto nk-mj\pmod{nm}$ to represent the $n$ summands as distinct $nm$-th roots of unity. Amiot’s Lemma 2, applied with root order $nm$, maximizes the sum’s modulus at consecutive roots. Reduce those consecutive exponents modulo $m$ and multiply by the inverse of $n$ to recover the generating interval. The circle-distance characterization is a separate combinatorial step (Demaine et al., Theorem 4.1, in the journal article and the open version cited below).
 
 ## Sources
 

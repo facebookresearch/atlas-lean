@@ -16,10 +16,6 @@ internal transfer. A closed-vessel relaxation theorem additionally needs its spe
 ports; it is not a consequence of these balances alone and is not asserted for this open model. Design by transfer units is outside
 this result.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - L. Lamm and L. Jarboe, *Chemical Engineering Separations: A Handbook for Students*, LibreTexts, Section 1.4, the solute balance and operating line of an absorber, Equation 9.1, <https://eng.libretexts.org/Bookshelves/Chemical_Engineering/Chemical_Engineering_Separations%3A_A_Handbook_for_Students_(Lamm_and_Jarboe)/01%3A_Chapters/1.04%3A_Absorption_and_Stripping>.

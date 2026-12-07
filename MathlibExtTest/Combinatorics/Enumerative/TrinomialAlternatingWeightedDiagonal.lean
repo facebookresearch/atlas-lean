@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingWeightedDiagonal
 import Mathlib.Algebra.Polynomial.Eval.Coeff
+import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -63,3 +64,61 @@ example : weightedSum 3 = 1 - 3 + 3 := by
     norm_num [trinomialCoefficient, Polynomial.coeff_one, Polynomial.coeff_X,
       Polynomial.coeff_X_pow]
   norm_num [weightedSum, Finset.sum_range_succ, h₀, h₁, h₂]
+
+private def lambdaSequence : ℕ → ℤ
+  | 0 => 3
+  | 1 => 2
+  | 2 => 0
+  | n + 3 => 2 * lambdaSequence (n + 2) - 2 * lambdaSequence (n + 1) + 2 * lambdaSequence n
+
+private theorem lambdaSequence_rec (n : ℕ) :
+    lambdaSequence (n + 3) =
+      2 * lambdaSequence (n + 2) - 2 * lambdaSequence (n + 1) + 2 * lambdaSequence n := by
+  rw [lambdaSequence]
+
+private noncomputable def unsignedWeightedSum (n : ℕ) : ℚ :=
+  ∑ k ∈ Finset.range (2 * n / 3 + 1),
+    (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ)
+
+-- At the first positive index only the term at k = 0 survives.
+example : unsignedWeightedSum 1 = 1 := by
+  have h : (2 : ℚ) ^ 1 * unsignedWeightedSum 1 = (lambdaSequence 3 : ℚ) :=
+    two_pow_mul_sum_trinomialCoefficient_diagonal_weighted lambdaSequence rfl rfl rfl
+      lambdaSequence_rec 1 (by decide)
+  norm_num [lambdaSequence] at h
+  exact h
+
+-- At n = 2 the k = 1 term has weight 2. The resulting sum is 3, and scaling gives 12.
+example : (lambdaSequence 6 : ℚ) = 12 := by
+  have h : (2 : ℚ) ^ 2 * unsignedWeightedSum 2 = (lambdaSequence 6 : ℚ) :=
+    two_pow_mul_sum_trinomialCoefficient_diagonal_weighted lambdaSequence rfl rfl rfl
+      lambdaSequence_rec 2 (by decide)
+  have h₀ : trinomialCoefficient 2 0 = 1 := by
+    simp [trinomialCoefficient, Polynomial.coeff_zero_eq_eval_zero]
+  norm_num [unsignedWeightedSum, Finset.sum_range_succ, h₀, trinomialCoefficient_one_one] at h
+  exact h.symm
+
+open PowerSeries
+
+private noncomputable def diagonalKernel (n : ℕ) (f : PowerSeries ℚ) : ℚ :=
+  coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
+    f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
+
+-- Probe the constant, linear and quadratic inputs; the last is exactly at the cutoff for n = 3.
+example : diagonalKernel 1 1 = 1 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 1 (by decide)]
+  norm_num [Finset.sum_range_succ, trinomialCoefficient, Polynomial.coeff_zero_eq_eval_zero]
+
+example : diagonalKernel 2 X = 2 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 2 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X, trinomialCoefficient_one_one]
+
+example : diagonalKernel 3 (X ^ 2) = 3 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 3 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X_pow, trinomialCoefficient, Polynomial.coeff_one,
+    Polynomial.coeff_X, Polynomial.coeff_X_pow]
+
+-- The same monomial is already beyond the cutoff at n = 2.
+example : diagonalKernel 2 (X ^ 2) = 0 := by
+  rw [diagonalKernel, ← sum_trinomialCoefficient_diagonal_weighted 2 (by decide)]
+  norm_num [Finset.sum_range_succ, coeff_X_pow]

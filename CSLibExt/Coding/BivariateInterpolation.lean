@@ -9,30 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.GuruswamiSudan
-public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.Algebra.MvPolynomial.Eval
-public import Mathlib.Algebra.Polynomial.Basic
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Filter
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Finset.Range
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import MathlibExt.Data.Nat.CeilSqrt
 import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.RingTheory.Ideal.Defs
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.RingTheory.Ideal.Span
-import Mathlib.Tactic.Ring
 
 /-!
 # Bivariate interpolation: closed-form degree choices
@@ -84,11 +62,11 @@ theorem hasRootMult_one_iff (F : Type*) [Field F] (Q : F[X][X])
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl
       · apply RingHom.mem_ker.mpr
-        show ((C (X - C a)).eval (C b)).eval a = 0
+        change ((C (X - C a)).eval (C b)).eval a = 0
         rw [Polynomial.eval_C, Polynomial.eval_sub, Polynomial.eval_X,
           Polynomial.eval_C, sub_self]
       · apply RingHom.mem_ker.mpr
-        show ((X - C (C b)).eval (C b)).eval a = 0
+        change ((X - C (C b)).eval (C b)).eval a = 0
         rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C,
           sub_self, Polynomial.eval_zero]
     have hker : Ideal.span ({C (X - C a), X - C (C b)} : Set F[X][X])
@@ -164,7 +142,7 @@ theorem two_mul_card_weighted_monomials_ge (w D : ℕ) (hw : 0 < w) :
       = ∑ i ∈ range (D + 1), ((D - i) / w + 1) := by
     rw [Finset.card_filter, Finset.sum_product]
     refine Finset.sum_congr rfl (fun i hi => ?_)
-    show (∑ j ∈ range (D + 1), (if i + w * j ≤ D then 1 else 0))
+    change (∑ j ∈ range (D + 1), (if i + w * j ≤ D then 1 else 0))
       = (D - i) / w + 1
     rw [← Finset.card_filter]
     change ((({j ∈ range (D + 1) | i + w * j ≤ D}).card)) = (D - i) / w + 1
@@ -222,39 +200,8 @@ theorem exists_bivariate_interpolant (F : Type*) [Field F] (n : ℕ)
   exact ⟨Q, hQ0, hQdeg,
     fun i => (hasRootMult_one_iff F Q (α i) (y i)).mp (hQvan i)⟩
 
-def ceilSqrt (x : ℕ) : ℕ :=
-  if Nat.sqrt x ^ 2 = x then Nat.sqrt x else Nat.sqrt x + 1
-
-private theorem ceilSqrt_sq_eq (x : ℕ) (h : Nat.sqrt x ^ 2 = x) :
-    ceilSqrt x ^ 2 = x := by
-  unfold ceilSqrt
-  simp [h]
-
-private theorem ceilSqrt_lt_sq (x : ℕ) (h : Nat.sqrt x ^ 2 ≠ x) :
-    x < ceilSqrt x ^ 2 := by
-  unfold ceilSqrt
-  simp [h]
-  have hlt : Nat.sqrt x < Nat.sqrt x + 1 := by omega
-  have hub : x < (Nat.sqrt x + 1) * (Nat.sqrt x + 1) := Nat.sqrt_lt.mp hlt
-  rw [pow_two]
-  exact hub
-
-private theorem ceilSqrt_le (x : ℕ) : x ≤ ceilSqrt x ^ 2 := by
-  by_cases h : Nat.sqrt x ^ 2 = x
-  · have heq := ceilSqrt_sq_eq x h
-    omega
-  · have hlt := ceilSqrt_lt_sq x h
-    omega
-
-private theorem ceilSqrt_pos (x : ℕ) (hx : 0 < x) : 0 < ceilSqrt x := by
-  unfold ceilSqrt
-  split_ifs with h
-  · by_contra hz
-    have h0 : Nat.sqrt x = 0 := by omega
-    rw [h0] at h
-    simp at h
-    omega
-  · omega
+@[nolint docBlame]
+def ceilSqrt (x : ℕ) : ℕ := delta% MathlibExt.Data.Nat.ceilSqrt x
 
 /-- Interpolant with `D` the source ceiling choice `⌈√(2 * (k - 1) * n)⌉`,
 via the (12.8)-(12.9) estimate through `two_mul_card_weighted_monomials_ge`. -/
@@ -265,7 +212,7 @@ theorem exists_bivariate_interpolant_sqrt (F : Type*) [Field F] (n : ℕ)
         (ceilSqrt (2 * (k - 1) * n)) Q ∧
       ∀ i, (Q.eval (C (y i))).eval (α i) = 0 := by
   have hw : 0 < k - 1 := by omega
-  set D : ℕ := ceilSqrt (2 * (k - 1) * n) with hD
+  let D : ℕ := ceilSqrt (2 * (k - 1) * n)
   have hcount : n * (1 * (1 + 1) / 2)
       < (((range (D + 1) ×ˢ range (D + 1)).filter
         fun ij : ℕ × ℕ => ij.1 + (k - 1) * ij.2 ≤ D).card) := by
@@ -279,12 +226,8 @@ theorem exists_bivariate_interpolant_sqrt (F : Type*) [Field F] (n : ℕ)
       have hL := two_mul_card_weighted_monomials_ge (k - 1) D hw
       have hXpos : 0 < 2 * (k - 1) * n :=
         Nat.mul_pos (Nat.mul_pos (show (0 : ℕ) < 2 by omega) hw) hn_pos
-      have hDpos : 0 < D := by
-        rw [hD]
-        exact ceilSqrt_pos _ hXpos
-      have hle : 2 * (k - 1) * n ≤ D ^ 2 := by
-        rw [hD]
-        exact ceilSqrt_le _
+      have hDpos : 0 < D := MathlibExt.Data.Nat.ceilSqrt_pos hXpos
+      have hle : 2 * (k - 1) * n ≤ D ^ 2 := MathlibExt.Data.Nat.le_ceilSqrt_sq _
       have hsq : 2 * (k - 1) * n ≤ D * D := by
         rw [pow_two] at hle
         exact hle
@@ -333,12 +276,12 @@ theorem exists_bivariate_interpolant_mvPolynomial (F : Type*) [Field F]
       induction p using Polynomial.induction_on' with
       | add p q hp hq =>
         intro e
-        simp [map_add, hp, hq, Polynomial.coeff_add]
+        simp [map_add, hp, hq]
       | monomial n a =>
         intro e
         induction a using Polynomial.induction_on' with
         | add p q hp hq =>
-          simp [map_add, Polynomial.coeff_add, hp, hq]
+          simp [map_add, hp, hq]
         | monomial m r =>
           have houter : (monomial n) ((monomial m) r : F[X])
               = C ((monomial m) r) * X ^ n := by

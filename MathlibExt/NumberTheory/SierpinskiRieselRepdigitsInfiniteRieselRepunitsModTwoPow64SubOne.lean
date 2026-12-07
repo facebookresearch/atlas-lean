@@ -72,12 +72,19 @@ private theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
     List.length_singleton, zero_add, one_mul, pow_one]
   exact (Nat.geomSum_eq hb2 t).symm
 
-private theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
+end infinite_riesel_repunits_mod_two_pow_64_sub_one
+
+open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum) in
+/-- **A repunit is at least its length.** In a base $b \ge 2$, a repunit with $t$ digits has
+value at least $t$. -/
+public theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
     t ≤ repstring b 1 0 t := by
   rw [repunit_eq_sum hb2]
   calc t = ∑ i ∈ Finset.range t, 1 := by simp [Finset.sum_const, Finset.card_range]
     _ ≤ ∑ i ∈ Finset.range t, b ^ i :=
       Finset.sum_le_sum (fun i _ => Nat.one_le_pow i b (by omega))
+
+namespace infinite_riesel_repunits_mod_two_pow_64_sub_one
 
 private theorem modeq_of_cover {n m r : ℕ} (hcase : n % 64 % m = r) (hdiv : m ∣ 64)
     (hrm : r < m) : n ≡ r [MOD m] := by
@@ -445,7 +452,7 @@ public theorem infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
     exact hNmono hlt
   exact Set.infinite_of_injective_forall_mem hmono.injective hmem
 
-open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum repunit_ge_length)
+open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum)
 
 private theorem repunit_cast_eq_sum {b t d : ℕ} (hb : 2 ≤ b) :
     (repstring b 1 0 t : ZMod d) = ∑ i ∈ Finset.range t, (b : ZMod d) ^ i := by
@@ -465,8 +472,10 @@ private theorem odd_of_primitive_two_pow_sub_one {n d : ℕ}
   rw [htwo, zero_pow (Nat.ne_of_gt h.one_le)] at hz
   exact zero_ne_one hz
 
--- The half-period power is a square root of one but cannot be one by primitivity.
-private theorem two_pow_half_period {d j : ℕ}
+/-- **A primitive prime divisor sees $-1$ at the half-period.** If $d$ is a primitive prime
+ divisor of the sequence $m \mapsto 2^m - 1$ at index $2^{j+1}$, then $2^{2^j}$ is $-1$ modulo $d$.
+-/
+public theorem two_pow_half_period {d j : ℕ}
     (h : IntegerSequence.IsPrimitivePrimeDivisor
       (fun m => (2 : ℤ) ^ m - 1) (2 ^ (j + 1)) d) :
     (2 : ZMod d) ^ (2 ^ j) = -1 := by
