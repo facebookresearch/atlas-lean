@@ -46,18 +46,25 @@ instance (v : Formation) : DecidableEq (HomologState v) := by
 /-- The ordered origins of the two gamete homologs; repeated quadrivalent origins are allowed. -/
 abbrev GameteState (v : Formation) := HomologState v × HomologState v
 
-/-- Origin labels are zero-based: `0,1,2,3` denote parental homologs `1,2,3,4`. -/
+/-- The parental homologs of the two gamete homologs in state `s` under formation `v`, with
+zero-based labels (`0,1,2,3` for homologs `1,2,3,4`): under `[1:2][3:4]` the first comes from
+`{1,2}` and the second from `{3,4}`, under `[1:3][2:4]` from `{1,3}` and `{2,4}`, under
+`[1:4][2:3]` from `{1,4}` and `{2,3}`; under the quadrivalent the state is the pair of origins
+itself. -/
 def origins : (v : Formation) → GameteState v → Fin 4 × Fin 4
   | .bi12_34, s => (![0, 1] s.1, ![2, 3] s.2)
   | .bi13_24, s => (![0, 2] s.1, ![1, 3] s.2)
   | .bi14_23, s => (![0, 3] s.1, ![1, 2] s.2)
   | .quadrivalent, s => s
 
-/-- Quadrivalent recombination fraction at distance `d` Morgans without interference. -/
+/-- The quadrivalent recombination fraction `r_quad(d) = 3/4 (1 - e^{-4d/3})` at distance `d`
+Morgans without interference. -/
 noncomputable def quadrivalentRecombination (d : ℝ) : ℝ :=
   3 / 4 * (1 - Real.exp (-4 * d / 3))
 
-/-- The homolog transition matrix, with rows indexed by the current origin. -/
+/-- The homolog transition matrix, with rows indexed by the current origin: under the quadrivalent,
+`1 - r_quad(d)` on the diagonal and `r_quad(d)/3` off it; under a bivalent, `1 - haldane d` on the
+diagonal and `haldane d` off it. -/
 noncomputable def homologTransition (v : Formation) (d : ℝ) :
     Matrix (HomologState v) (HomologState v) ℝ :=
   fun a b =>
@@ -113,7 +120,8 @@ def parentalPath {Parent : Type*} (n : ℕ) (parent : Parent) (m : Meiosis n) :
 noncomputable def independentGametes {α β : Type*} (p : PMF α) (q : PMF β) : PMF (α × β) :=
   p.bind (fun x => q.map (fun y => (x, y)))
 
-/-- The zygote transition conditional on the two gametes' fixed formations. -/
+/-- The zygote transition conditional on the two gametes' fixed formations: the Kronecker product
+`gameteTransition v d ⊗ₖ gameteTransition w d` of the two gametes' transition matrices. -/
 noncomputable def zygoteTransition (v w : Formation) (d : ℝ) :
     Matrix (GameteState v × GameteState w) (GameteState v × GameteState w) ℝ :=
   gameteTransition v d ⊗ₖ gameteTransition w d
