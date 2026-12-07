@@ -49,7 +49,8 @@ def shortestCount {I E : Type*} [Fintype I] (H : I → Finset E)
     ∀ j ∈ presentPaths H A, (H i).card ≤ (H j).card).card
 
 open Classical in
-/-- Maximum over every edge realization, including realizations of probability zero. -/
+/-- Largest value of `shortestCount H A` over all edge realizations `A ⊆ usedEdges H`,
+realizations of probability zero included. -/
 def maxCount {I E : Type*} [Fintype I] (H : I → Finset E) : ℕ :=
   (usedEdges H).powerset.sup (shortestCount H)
 
@@ -59,7 +60,8 @@ def patternWeight {E : Type*} (p : E → ℝ) (F A : Finset E) : ℝ :=
   ∏ e ∈ F, if e ∈ A then p e else 1 - p e
 
 open Classical in
-/-- One factor of the path-edge bipartite x-polynomial. -/
+/-- The edge polynomial of `e`: `p e` times the product of the variables of the paths through
+`e`, plus `1 - p e`. -/
 def edgeFactor {I E : Type*} [Fintype I] (H : I → Finset E)
     (p : E → ℝ) (e : E) : MvPolynomial I ℝ :=
   MvPolynomial.C (p e) *
@@ -86,7 +88,8 @@ def collapsedExponent {I E : Type*} [Fintype I] (H : I → Finset E)
     Finsupp.single (H i).card 1
 
 open Classical in
-/-- Collapse acts on monomials and extends additively. -/
+/-- Sends each monomial `a ∏ x_i^{c_i}` to `a ∏_l t_l^{n_l}`, where `n_l` counts the paths of
+length `l` whose exponent equals their length (`collapsedExponent`), and extends additively. -/
 def collapse {I E : Type*} [Fintype I] (H : I → Finset E)
     (P : MvPolynomial I ℝ) : MvPolynomial ℕ ℝ :=
   ∑ c ∈ P.support, MvPolynomial.monomial (collapsedExponent H c) (P.coeff c)
@@ -97,7 +100,8 @@ def selectedCount (d : ℕ →₀ ℕ) : ℕ :=
   if h : d.support.Nonempty then d (d.support.min' h) else 0
 
 open Classical in
-/-- Select acts on length monomials and extends additively to a polynomial in `y`. -/
+/-- Sends each length monomial `a ∏_l t_l^{d_l}` to `a y^{d_r}`, where `r` is the smallest length
+with `d_r > 0` (`y^0` when `d = 0`; `selectedCount`), and extends additively. -/
 def select (P : MvPolynomial ℕ ℝ) : Polynomial ℝ :=
   ∑ d ∈ P.support, Polynomial.monomial (selectedCount d) (P.coeff d)
 
