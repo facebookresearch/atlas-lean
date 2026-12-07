@@ -168843,6 +168843,7 @@
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.torusRep": "dbdd500e78081b7a",
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.torusVolume": "6dc2d2df43bd19a5",
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.zeroRangeGen": "73a1fe7fa1907374",
+"WantedExt.Biology.dengue_adjoint_gradient": "f571b35e738e2808",
 "WantedExt.CategoryTheory.DerivedQuiverStabilityWanted.finite_quiver_slicing": "8fb9fd9114a1d244",
 "WantedExt.CategoryTheory.TensorGeneratedMonodromy.tensorAutomorphism_generator_image": "5f18d95994ea2191",
 "WantedExt.Chemistry.exitAgeDistribution_steadyFlow": "68dba83508184ed1",
