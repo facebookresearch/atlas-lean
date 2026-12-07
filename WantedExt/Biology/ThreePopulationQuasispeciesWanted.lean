@@ -37,7 +37,7 @@ def simplex : Set State :=
 /-- The affine plane containing the population simplex, allowing signed coordinates. -/
 def massPlane : Set State := {x | ∑ i, x i = 1}
 
-/-- Population mean fitness. -/
+/-- The weighted sum `∑ i, f i * x i`; on the simplex it is the population mean fitness. -/
 def meanFitness (f x : State) : ℝ := ∑ i, f i * x i
 
 def malignantPoint : State := ![0, 0, 1]
@@ -60,10 +60,13 @@ def AttractsOn (S : Set State) (F : State → State) (p : State) : Prop :=
 def AsymptoticallyStableOn (S : Set State) (F : State → State) (p : State) : Prop :=
   StableOn S F p ∧ AttractsOn S F p
 
-/-- Along the fidelity path `s ↦ (Q s, R s)`, with field `field f (Q s) (R s)`, two smooth
-equilibrium branches cross with distinct slopes and a simple zero tangent eigenvalue,
-exchanging nonlinear stability on the affine mass plane. The invading branch may have signed
-coordinates on one side of the crossing. -/
+/-- Along the fidelity path `s ↦ (Q s, R s)`, with field `field f (Q s) (R s)`, the equilibrium
+branches `p` and `v` exchange stability at `s = c`: on an interval around `c` both branches are
+`C²`, lie in the affine mass plane and are equilibria; they meet at `c` with distinct slopes; at
+`c` the tangent matrix has the eigenvalue `0` and one negative eigenvalue; near the crossing
+point they are the only equilibria of the mass plane; and `p` is asymptotically stable and `v`
+unstable on the mass plane below `c`, the reverse above `c`. The invading branch may have
+signed coordinates on one side of the crossing. -/
 def TranscriticalExchange (f : State) (Q R : ℝ → ℝ) (p v : ℝ → State) (c : ℝ) : Prop :=
   ∃ ε > 0, ∃ η > 0,
     ContDiffOn ℝ 2 p (Set.Ioo (c - ε) (c + ε)) ∧
@@ -80,30 +83,46 @@ def TranscriticalExchange (f : State) (Q R : ℝ → ℝ) (p v : ℝ → State) 
         AsymptoticallyStableOn massPlane (field f (Q s) (R s)) (v s)))
 
 /-- Equilibria and error thresholds of the three-population tumorigenesis model with
-positive fitnesses and fidelities in `(0,1)`, stated over the proved three-class model
-(`field`, `facePoint`, `interiorPoint`, `tangentMatrix`). The equilibrium classification,
-the field sum, the vertex and face spectra (correcting equation (9) of the source) and the
-interior positivity criterion are already theorems there; this statement adds forward
-existence and invariance, nonlinear stability, attraction and instability, the boundary case
-`f₁ r = f₂`, the four transcritical exchanges and the `r = 1` reduction.
+positive fitnesses and fidelities in `(0,1)`, stated over the three-class model (`field`,
+`facePoint`, `interiorPoint`, `jacobian`, `tangentMatrix`). The malignant vertex, the positive
+unstable–malignant face equilibrium and the positive full equilibrium exhaust the equilibria in
+the simplex. The vertex and face spectra are stated as characteristic polynomials of the tangent
+and ambient Jacobians; the face eigenvalues correct equation (9) of the source using its Jacobian
+(7).
 
 Attraction and instability refer to nonlinear forward solutions relative to the simplex.
 The strict malignant-attraction criterion is sufficient, not necessary: the class-1 threshold
 still permits attraction with quadratic edge decay and exponential decay of class 0.
 Transcritical exchanges are asserted at simple pairwise crossings, away from simultaneous
 retained-rate equalities, with the varying fidelity remaining inside `(0,1)`. The boundary
-case `r = 1` reduces to the single-master equation on the invariant face `x₂ = 0`; this initial
-support condition is necessary when mutant fitnesses differ. These refinements use separate
+case `r = 1` reduces to the single-master equation on the invariant face `x₂ = 0`. These
+refinements use separate
 binders for the boundary fidelity and the generic crossing parameters.
 
 Source: V. Castillo, J. T. Lázaro and J. Sardanyés, "Dynamics and bifurcations in a simple
 quasispecies model of tumorigenesis", arXiv:1411.6531 (2014), §§2–3, Remark 3.1, Jacobian (7)
 and bifurcation analysis, https://doi.org/10.48550/arXiv.1411.6531; Computational and Applied
-Mathematics 36 (2017), 415–431, https://doi.org/10.1007/s40314-015-0234-3. -/
+Mathematics 36 (2017), 415–431, https://doi.org/10.1007/s40314-015-0234-3. The source does not
+prove the boundary case `f₁ r = f₂` (its stability analysis reads the signs of equation (8)),
+the four exchanges as `TranscriticalExchange` states them (it reports one transcritical
+bifurcation in `µ₁`, found numerically), or the corrected face spectrum (its equation (9)
+differs). -/
 public theorem_wanted equilibria_errorThresholds
     (f : State) (q r : ℝ) (hf : ∀ i, 0 < f i)
     (hq : q ∈ Set.Ioo 0 1) (hr : r ∈ Set.Ioo 0 1) :
   (∀ x : State, x ∈ simplex ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1) ∧
+  (∀ x : State, x ∈ simplex ∧ field f q r x = 0 ↔ x = malignantPoint ∨
+    (f 2 < f 1 * r ∧ x = facePoint f r) ∨
+    (f 1 * r < f 0 * q ∧ f 2 < f 0 * q ∧ x = interiorPoint f q r)) ∧
+  ((tangentMatrix f q r malignantPoint).charpoly =
+      (X - C (f 0 * q - f 2)) * (X - C (f 1 * r - f 2)) ∧
+    (jacobian f q r malignantPoint).charpoly =
+      (X - C (f 0 * q - f 2)) * (X - C (f 1 * r - f 2)) * (X - C (-f 2))) ∧
+  (f 2 < f 1 * r →
+    (tangentMatrix f q r (facePoint f r)).charpoly =
+      (X - C (f 0 * q - f 1 * r)) * (X - C (f 2 - f 1 * r)) ∧
+    (jacobian f q r (facePoint f r)).charpoly =
+      (X - C (f 0 * q - f 1 * r)) * (X - C (f 2 - f 1 * r)) * (X - C (-(f 1 * r)))) ∧
   (∀ y ∈ simplex, ∃ x : ℝ → State, x 0 = y ∧
     IsIntegralCurveOn x (fun _ ↦ field f q r) (Set.Ici 0)) ∧
   (∀ (T : ℝ) (x : ℝ → State), 0 < T →
