@@ -32,7 +32,9 @@ left CDF equals
   `(0, V]` for every `V` at most every cutoff price `Rᵢ/aᵢ`;
 * `strictMonoOn_integral_anonymousReceipt_cons_of_linearTail` (Lemma 9): the same with an extra
   special buyer whose left CDF is `p / (p + r₀)`, `r₀ ≥ 0`, on `(0, V]`, provided `r₀ > 0` or there
-  is an ordinary buyer.
+  is an ordinary buyer;
+* `integral_anonymousReceipt_cons_valueLaw`: the expected receipt of a special buyer with an
+  arbitrary probability law and independent curve buyers, at every price, in closed form.
 
 In the source the curves have the Lemma 2 shape, `aᵢ` is the monopoly quantile of buyer `i` and
 `Rᵢ/aᵢ` its monopoly price. With its special equal-revenue buyer and ordinary monopoly prices `vᵢ`,
@@ -297,5 +299,32 @@ theorem strictMonoOn_integral_anonymousReceipt_cons_of_linearTail {n : ℕ} (μ�
     · simp only [Fin.cons_succ]
       exact real_Iio_valueLaw_of_linearTail (hr j) (hc j) (h0 j) (ha0 j) (ha1 j) (hlin j)
         (hRpos j) hp.1 (hp.2.trans (hV j))
+
+/-- **The expected receipt with a special buyer and curve buyers.** Let `n + 1` independent
+buyers have probability laws on `ℝ`: buyer `0` an arbitrary probability law `μ₀`, and buyer
+`i + 1` the law `valueLaw (r i)` of a curve `r i` continuous and concave on `[0, 1]` with
+`r i 0 ≥ 0`. At every real common price `p`, ties accepting, the expected receipt is
+`p * (1 - μ₀((-∞, p)) * ∏ i, (1 - sellQuantile (r i) p))`: buyer `i + 1` accepts `p` with
+probability `sellQuantile (r i) p`, the largest `q ∈ [0, 1]` with `p q ≤ r i q`. The special law
+enters only through its mass strictly below `p`; it may have atoms, including one at `p`.
+
+Derivation: `expectedAnonymousRevenue_eq` gives the product of strict refusal probabilities;
+`valueLaw_real_Iio` identifies each ordinary factor. No equal-revenue form for `μ₀` is needed. -/
+theorem integral_anonymousReceipt_cons_valueLaw {n : ℕ} (μ₀ : Measure ℝ)
+    [IsProbabilityMeasure μ₀] (r : Fin n → ℝ → ℝ) (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i))
+    (hc : ∀ i, ContinuousOn (r i) (Icc 0 1)) (h0 : ∀ i, 0 ≤ r i 0) (p : ℝ) :
+    ∫ v, anonymousReceipt p v ∂Measure.pi
+      (Fin.cons μ₀ fun i => valueLaw (r i) : Fin (n + 1) → Measure ℝ) =
+        p * (1 - μ₀.real (Iio p) * ∏ i, (1 - sellQuantile (r i) p)) := by
+  have hprob : ∀ i, IsProbabilityMeasure
+      ((Fin.cons μ₀ fun i => valueLaw (r i) : Fin (n + 1) → Measure ℝ) i) := by
+    intro i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simpa using ‹IsProbabilityMeasure μ₀›
+    · simp only [Fin.cons_succ]; infer_instance
+  rw [expectedAnonymousRevenue_eq, Fin.prod_univ_succ]
+  simp only [Fin.cons_zero, Fin.cons_succ]
+  congr 3
+  exact Finset.prod_congr rfl fun i _ => valueLaw_real_Iio (hr i) (hc i) (h0 i) p
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

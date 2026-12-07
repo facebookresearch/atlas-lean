@@ -54,7 +54,8 @@ namespace MathlibExt.GroupTheory.ResiduallyTwoPrimesNotRightOrderableKourovka10P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.30 (N. Ya.
-Medvedev). UnsolvedMath record UM-00700645 (`KOU-10.30`), dataset ulamai/UnsolvedMath v1.8.0.
+Medvedev). UnsolvedMath record UM-00700645 (`KOU-10.30`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group that is residually a finite `p`-group for every prime of a finite set with two distinct
 primes `p ≠ q` is residually `p` and residually `q`, so the statement uses two distinct primes; such
