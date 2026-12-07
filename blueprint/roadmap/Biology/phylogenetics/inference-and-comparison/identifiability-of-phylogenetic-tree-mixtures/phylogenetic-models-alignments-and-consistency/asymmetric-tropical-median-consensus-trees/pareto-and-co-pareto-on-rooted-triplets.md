@@ -1,0 +1,13 @@
+# Pareto and co-Pareto on rooted triplets
+
+This page asks a question about trees built from the tropical convex hull of several equidistant phylogenetic trees, such as tropical median consensus trees. Do these trees keep the rooted triplets on which all input trees agree, and do they add no triplet that no input tree has?
+
+**Setting.** A rooted metric tree with $n$ labeled leaves is *equidistant* if every leaf has the same distance to the root. Its distance vector $D=(d_{ij})\in\mathbb R^{\binom n2}$ lists the distances $d_{ij}$ between leaves $i<j$, and these vectors are exactly the ultrametrics. Let $N=\binom n2$ and let $\mathbf 1$ be the all-ones vector. On the tropical projective torus $\mathbb R^{N}/\mathbb R\mathbf 1$, the *asymmetric tropical distance* is $d_\triangle(a,b)=\sum_{p\in[N]}(b_p-a_p)+N\max_{p\in[N]}(a_p-b_p)$, where $[N]=\{1,\dots,N\}$. For input trees $V=\{D_1,\dots,D_m\}$, the *Fermat–Weber set* $\mathrm{FW}(V)$ is the set of minimizers of $x\mapsto\sum_{\ell}d_\triangle(D_\ell,x)$. The *max-tropical convex hull* of $V$ is $\{(\max_\ell(\lambda_\ell+D_{\ell,1}),\dots,\max_\ell(\lambda_\ell+D_{\ell,N})):\lambda\in\mathbb R^m\}+\mathbb R\mathbf 1$, where $D_{\ell,p}$ is the $p$-th coordinate of $D_\ell$. For distinct $p,q\in[N]$, let $a_{pq}=\max\{x_p-x_q:x\in\mathrm{FW}(V)\}$, and let $a_{pp}=0$. The *tropical median consensus tree* of $V$ is the ordinary average of the points $A_p=(-a_{p1},\dots,-a_{pN})$, $p\in[N]$, which are the tropical vertices of $\mathrm{FW}(V)$.
+
+For pairwise distinct leaves $i,j,k$, a tree has the *rooted triplet* $ij|k$ if the lowest common ancestor of $i$ and $j$ is a proper descendant of the lowest common ancestor of $i,j,k$. For a tree with ultrametric $D$, this means $d_{ij}<d_{ik}$. Write $r(D)$ for the set of rooted triplets of that tree. A consensus tree $D$ of input trees $D_1,\dots,D_m$ is *Pareto on rooted triplets* if $\bigcap_\ell r(D_\ell)\subseteq r(D)$, and it is *co-Pareto on rooted triplets* if $r(D)\subseteq\bigcup_\ell r(D_\ell)$.
+
+**Theorem.** Let $V=\{D_1,\dots,D_m\}$ be equidistant trees on $n$ leaves. Every equidistant tree in the max-tropical convex hull of $V$, so in particular every tree in $\mathrm{FW}(V)$ and the tropical median consensus tree, is Pareto and co-Pareto on rooted triplets: every triplet common to all input trees appears in the consensus, and every triplet of the consensus appears in some input tree.
+
+## Sources
+
+- Andrei Comăneci and Michael Joswig, "Tropical medians by transportation", *Mathematical Programming* 205 (2024), 813–839, <https://doi.org/10.1007/s10107-023-01996-8>. Preprint version: arXiv:2205.00036v2 (2023), Proposition 22, Section 5, <https://doi.org/10.48550/arXiv.2205.00036>.
