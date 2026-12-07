@@ -155,8 +155,20 @@ private lemma det_alGL_pos (W : AtkinLehnerDatum N Q) :
   exact_mod_cast W.q_pos
 
 /-- The Atkin–Lehner operator `f ↦ f ∣[k] W` on cusp forms of weight `k` for `Γ₀(N)`, for a
-positive level `N` (`[NeZero N]`) and an Atkin–Lehner datum `W` at an exact divisor `Q` of `N`, as
-a `ℂ`-linear map; for `Q = N` it agrees with `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`). -/
+positive level `N` (`[NeZero N]`) and an Atkin–Lehner datum `W` at an exact divisor `Q` of `N`
+(its matrix `W.mat = !![Q a, b; Q R, Q]`, with `N = Q R` and `Q a - R b = 1`), as a `ℂ`-linear
+map.
+
+Sources: C. Delaunay, *Critical and ramification points of the modular parametrization of an
+elliptic curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124, §2, p. 112, for the Atkin–Lehner
+operator `W_Q`, `Q ∣ N`, `gcd(Q, N/Q) = 1`, and p. 114, for its matrix `!![Q x, y; N z, Q w]` of
+determinant `Q`, of which `W.mat` is the case `x = a`, `y = b`, `z = w = 1`; J. E. Cremona,
+*Algorithms for Modular Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for a
+prime power `Q = q^α` exactly dividing `N`: the matrix `W_q = !![q^α x, y; N z, q^α w]`, with
+`q^α x w - (N/q^α) y z = 1`, "has determinant `q^α` and normalizes `Γ₀(N)`" and acts on
+`S₂(Γ₀(N))` by the weight-two slash of p. 18. That `f ↦ f ∣[k] W` is a `ℂ`-linear map of
+`S_k(Γ₀(N))` for every exact divisor `Q` and every weight `k` is derived here. No source cited
+here states this step. -/
 noncomputable def atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) :
     CuspForm (Gamma0 N) k →ₗ[ℂ] CuspForm (Gamma0 N) k where
   toFun f := CuspForm.mcast rfl (CuspForm.translate f W.alGL) W.toConjAct_alGL_inv_smul.symm
