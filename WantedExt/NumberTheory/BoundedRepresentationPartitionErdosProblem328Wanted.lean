@@ -27,7 +27,8 @@ namespace MathlibExt.NumberTheory.BoundedRepresentationPartitionErdosProblem328W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #328, https://www.erdosproblems.com/328 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006825 (`EP-328`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006825 (`EP-328`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `1_A ∗ 1_A(n)` counts ordered pairs. `C` ranges over integers `C ≥ 3`: for non-integer `C` the
 single part `A` already works, and for `C = 1, 2` the claim fails for trivial reasons (a singleton,
