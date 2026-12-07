@@ -18,14 +18,6 @@ with locations (medians) $\omega_0^v,\omega_0^d$, which the source calls the mea
 
 In the source, seasonal day length enters through the inter-cluster couplings $K_{vd}$, $K_{dv}$, which set the phase difference between the clusters. In the continuum limit, the source uses the approximate $m^2$ closure $Z_m=|Z_1|^{m^2-m}Z_1^m$, equivalently $R_m=R_1^{m^2}$ and $\psi_m=m\psi_1$, to obtain a low-dimensional model for $R^v,R^d$ and the phase difference. The source notes that in the absence of noise ($D=0$) and with Cauchy frequencies the [Ott–Antonsen reduction](../../../../mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/README.md), a different ansatz, is exact. The source's conclusions on collective phase response curves and seasonal light resetting are drawn from its approximate reduction and simulation.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. In the source's display (1b) the dorsal–dorsal coupling term is printed as $\sin(\phi_j^d-\phi_k^v)$; the source's own rewriting of the model in terms of order parameters, Eq. (4b), has $K_{dd}\,\mathrm{Im}[e^{-i\phi_k^d}Z^d]=\frac{K_{dd}}{M_d}\sum_j\sin(\phi_j^d-\phi_k^d)$, which is the term stated here. This page covers only part of the source's model: it omits the light-pulse term. The source adds to the ventral equation a light-pulse term, printed as $\varepsilon Q(\phi_k^v)\delta(t')$ with a small scale $\varepsilon$ and a microscopic phase response curve $Q$; it does not specify how that term acts as an impulse in time, and the term is not stated here.
