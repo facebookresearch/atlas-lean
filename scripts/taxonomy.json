@@ -24948,6 +24948,7 @@
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
+  "WantedExt/ComputerScience/X86TSOEquivalenceWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Weak memory models"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
   "WantedExt/Dynamics/BernoulliShiftFactorNonamenableAMR11Problem0034Wanted": {"to": "Dynamics/ergodic-theory", "title": "Factors of Bernoulli shifts"},
   "WantedExt/Dynamics/BilliardTablesAndFlowsWanted": {"to": "Dynamics/smooth-dynamics", "title": "Undecidable billiard trajectory problems"},
