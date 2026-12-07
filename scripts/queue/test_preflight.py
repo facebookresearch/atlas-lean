@@ -877,7 +877,7 @@ class GitHubReadTests(unittest.TestCase):
                     "user_type": kind}
 
         commits = [commit("a" * 40, "writer", "web-flow", "2026-11-23T15:00:00Z"),
-                   commit(head, "writer", None, "2026-11-23T16:00:00Z")]
+                   commit(head, "writer", "writer", "2026-11-23T16:00:00Z")]  # every identity is known
         responses = {f"/repos/{REPO}/pulls/7000/commits": commits,
                      f"/repos/{REPO}/collaborators/maintainer/permission": {"permission": "admin", "role_name": "admin"},
                      f"/repos/{REPO}/collaborators/older/permission": {"permission": "write", "role_name": "maintain"},
@@ -886,7 +886,8 @@ class GitHubReadTests(unittest.TestCase):
                      approval(3, "writer", "2026-11-23T17:00:00Z"), approval(4, "web-flow", "2026-11-23T17:00:00Z"),
                      approval(5, "early", "2026-11-23T15:30:00Z"), approval(6, "reader", "2026-11-23T17:00:00Z"),
                      approval(7, "helper[bot]", "2026-11-23T17:00:00Z", "Bot"),
-                     approval(8, "ghost", "2026-11-23T17:00:00Z")]
+                     approval(8, "ghost", "2026-11-23T17:00:00Z"),
+                     approval(9, "github-actions[bot]", "2026-11-23T17:00:00Z", "Bot")]
         gh = FakeGitHub(responses)
         result = preflight.stand_in_approval(gh, 7000, head, approvals)
         self.assertEqual(result["approver"]["login"], "maintainer")  # the latest approval it can take
@@ -895,12 +896,30 @@ class GitHubReadTests(unittest.TestCase):
             "web-flow": "authored or committed one of its commits",
             "early": "approved before the head was committed",
             "reader": preflight.NO_WRITE,
-            "helper[bot]": "a bot's account",
+            "helper[bot]": preflight.APP_ACCOUNT,  # never taken automatically
+            "github-actions[bot]": "a workflow's or shared account",  # never a hand check either
             "ghost": f"its access to the repository could not be read (GET /repos/{REPO}/collaborators/ghost/"
                      "permission: HTTP 404)"})  # evidence it cannot read never counts
+        hand = dict(result["hand"])
+        self.assertEqual(set(hand), {"reader", "helper[bot]"})
+        self.assertEqual(hand["reader"], "that the maintainers vetted reader to review it")
+        self.assertTrue(hand["helper[bot]"].startswith("that helper[bot]'s approval names the maintainer who runs it"))
         self.assertNotIn(f"/repos/{REPO}/collaborators/early/permission", gh.calls)
+        self.assertNotIn(f"/repos/{REPO}/collaborators/helper%5Bbot%5D/permission", gh.calls)
+        # An author or committer with no GitHub account: independence of it is a hand check, never a pass.
+        unknown = [commits[0], commit(head, "writer", None, "2026-11-23T16:00:00Z")]
+        gh = FakeGitHub(dict(responses, **{f"/repos/{REPO}/pulls/7000/commits": unknown}))
+        result = preflight.stand_in_approval(gh, 7000, head, approvals[:2] + [approvals[5]])
+        self.assertIsNone(result["approver"])
+        self.assertEqual(dict(result["others"]), {"older": preflight.UNATTRIBUTED, "maintainer": preflight.UNATTRIBUTED,
+                                                  "reader": preflight.NO_WRITE})
+        self.assertEqual(dict(result["hand"])["maintainer"], "that maintainer authored and committed none of "
+                         "1111111111, whose author or committer has no GitHub account")
+        self.assertEqual(dict(result["hand"])["reader"], "that the maintainers vetted reader to review it and that "
+                         "reader authored and committed none of 1111111111, whose author or committer has no "
+                         "GitHub account")
         gh = FakeGitHub({})
-        self.assertEqual(preflight.stand_in_approval(gh, 7000, head, []), {"approver": None, "others": []})
+        self.assertEqual(preflight.stand_in_approval(gh, 7000, head, []), {"approver": None, "others": [], "hand": []})
         self.assertEqual(gh.calls, [])  # nothing to read without an approval of the head
         result = preflight.stand_in_approval(gh, 7000, head, approvals[:2])  # its commits cannot be read
         self.assertIsNone(result["approver"])
@@ -911,6 +930,34 @@ class GitHubReadTests(unittest.TestCase):
             result = preflight.stand_in_approval(gh, 7000, head, approvals[:2])
             self.assertIsNone(result["approver"])
             self.assertEqual({why for _, why in result["others"]}, {"the pull request's commits could not all be read"})
+
+    def test_every_formal_codex_review_and_its_dismissal(self):
+        old, new = "9" * 40, self.head
+        def codex(number: int, state: str, commit: str, at: str) -> dict:
+            return {"id": number, "user": {"login": "github-actions[bot]"}, "state": state, "commit_id": commit,
+                    "submitted_at": at, "body": "<!-- codex-automatic-review -->\n## Codex review"}
+        reviews = [codex(1, "CHANGES_REQUESTED", old, "2026-11-23T15:00:00Z"),
+                   codex(2, "APPROVED", "8" * 40, "2026-11-23T16:00:00Z"),
+                   codex(3, "DISMISSED", new, "2026-11-23T17:00:00Z"), codex(4, "DISMISSED", new, "2026-11-23T17:10:00Z")]
+        summary = preflight.summarize_reviews(reviews, new)
+        self.assertEqual([r["id"] for r in summary["codex_formal"]], [1, 2, 3, 4])
+        self.assertEqual(summary["codex_latest"]["id"], 4)  # the latest alone would hide review 1
+        events = [{"event": "review_dismissed", "dismissed_review": {"review_id": 3, "state": "approved"}},
+                  {"event": "review_dismissed", "dismissed_review": {"review_id": 4, "state": "CHANGES_REQUESTED"}},
+                  {"event": "labeled"}]
+        gh = FakeGitHub({f"/repos/{REPO}/issues/7000/events": events})
+        on_head = [r for r in summary["codex_formal"] if r["commit"] == new]
+        preflight.dismissed_verdicts(gh, 7000, on_head)
+        self.assertEqual([r["dismissed_from"] for r in on_head], ["approved", "changes_requested"])
+        blocked, earlier, unknown = preflight.codex_off_requests(summary, new)
+        self.assertEqual(([r["id"] for r in blocked], [r["id"] for r in earlier], unknown), ([4], [1], []))
+        gh = FakeGitHub({})  # the events cannot be read: what each was stays unknown
+        preflight.dismissed_verdicts(gh, 7000, on_head)
+        self.assertEqual([r["dismissed_from"] for r in on_head], [None, None])
+        self.assertEqual([r["id"] for r in preflight.codex_off_requests(summary, new)[2]], [3, 4])
+        gh = FakeGitHub({})
+        preflight.dismissed_verdicts(gh, 7000, [r for r in summary["codex_formal"] if r["state"] != "DISMISSED"])
+        self.assertEqual(gh.calls, [])  # nothing dismissed, nothing to read
 
     def test_codex_verdict_attests_the_review(self):
         responses, logs = github_6650()
@@ -3910,17 +3957,26 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("that the maintainers vetted vetted", failed["hand_check"])
         self.assertTrue(result["next"].startswith("only hand checks remain"))
         self.assertEqual((preflight.enqueue(enqueue_github(), result)["ok"]), False)
-        for state in ("CHANGES_REQUESTED", "DISMISSED"):  # on the head: never cleared by a dismissal
-            facts = ready_facts()
-            facts["reviews"]["codex"] = dict(facts["reviews"]["codex"], state=state)
+        for state, before in (("CHANGES_REQUESTED", None), ("DISMISSED", "changes_requested")):
+            facts = ready_facts()  # a change request on the head: never cleared by a dismissal
+            facts["reviews"]["codex"] = dict(facts["reviews"]["codex"], state=state, dismissed_from=before)
             failed = self.failed(facts)["codex"]
             self.assertIn("never dismissed", failed["detail"])
             self.assertIn("ask for a new approval of the head that says how each", failed["next"])
+        facts = ready_facts()  # a dismissed approval of the head is no change request
+        facts["reviews"]["codex"] = dict(facts["reviews"]["codex"], state="DISMISSED", dismissed_from="approved")
+        self.assertNotIn("codex", self.failed(facts))
+        facts["reviews"]["codex"]["dismissed_from"] = None  # what it was cannot be read: a hand check
+        result = preflight.evaluate(facts, NOW)
+        failed = next(c for c in result["checks"] if c["name"] == "codex")
+        self.assertIn("did not request changes", failed["hand_check"])
+        self.assertTrue(result["next"].startswith("only hand checks remain"))
+        self.assertFalse(preflight.enqueue(enqueue_github(), result)["ok"])
         facts = ready_facts()
         facts["reviews"]["codex"] = None
         facts["reviews"]["codex_latest"] = {"id": 8, "state": "CHANGES_REQUESTED", "commit": "9" * 40}
         failed = self.failed(facts)["codex"]
-        self.assertIn("Codex's change request on 9999999999, an earlier head, still stands", failed["detail"])
+        self.assertIn("Codex's change request on 9999999999 (review 8), an earlier head, still stands", failed["detail"])
         self.assertIn("dismisses", failed["next"])
         facts["reviews"]["codex_latest"].update(state="DISMISSED")  # once dismissed, it no longer blocks
         self.assertNotIn("codex", self.failed(facts))
@@ -3928,6 +3984,15 @@ class EvaluateTests(unittest.TestCase):
         self.assertNotIn("codex", self.failed(facts))
         facts["reviews"]["change_requests"] = [{"login": "someone", "commit": "8" * 40}]
         self.assertIn("someone", self.failed(facts)["codex"]["detail"])
+        # Every formal Codex review counts: a later review does not hide a change request that still stands.
+        request = {"id": 7, "state": "CHANGES_REQUESTED", "commit": "9" * 40, "kind": "automatic"}
+        later = {"id": 8, "state": "APPROVED", "commit": "8" * 40, "kind": "comment"}
+        facts = ready_facts()
+        facts["reviews"].update(codex=None, codex_latest=later, codex_formal=[request, later])
+        failed = self.failed(facts)["codex"]
+        self.assertIn("Codex's change request on 9999999999 (review 7), an earlier head, still stands", failed["detail"])
+        request["state"] = "DISMISSED"
+        self.assertNotIn("codex", self.failed(facts))
         stale = ready_facts(mergeable=False)  # steps after a push ask for a new approval, not for Codex
         self.assertIn("ask for a new approval of the head", self.failed(stale)["state"]["next"])
         self.assertEqual(preflight.REFRESH, "merge main into the branch, push, wait for CI, and ask for a new "
@@ -4190,6 +4255,20 @@ class CommandTests(unittest.TestCase):
         conflicts = next(c for c in failed["checks"] if c["name"] == "conflicts")
         self.assertIn("contains the commits of #6999", conflicts["detail"])
         self.assertIn("wait for #6999 to land", conflicts["next"])
+
+    @mock.patch.object(preflight, "CODEX_REVIEWS", False)
+    def test_a_fork_with_a_vetted_reviewers_approval(self):
+        """Both hand checks are listed together, and --enqueue still refuses."""
+        facts = ready_facts(fork=True)
+        facts["reviews"]["stand_in"] = {"approver": None, "others": [("vetted", preflight.NO_WRITE)],
+                                        "hand": [("vetted", "that the maintainers vetted vetted to review it")]}
+        result = preflight.evaluate(facts, NOW)
+        self.assertEqual(result["verdict"], "NOT READY")
+        codex = next(c for c in result["checks"] if c["name"] == "codex")
+        self.assertIn("that the maintainers vetted vetted to review it", codex["hand_check"])
+        self.assertIn("merge box", result["next"])
+        gh = enqueue_github()
+        self.assertEqual((preflight.enqueue(gh, result)["ok"], gh.mutations), (False, []))
 
     def test_a_forks_pull_request_is_never_ready(self):
         green = preflight.evaluate(ready_facts(fork=True), NOW)  # even if its runs did name it

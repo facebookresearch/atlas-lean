@@ -627,13 +627,16 @@ this file requires. Preflight takes that approval when its reviewer has write
 access, authored and committed none of the pull request's commits, and approved
 after the head was committed; with every other check passing, the pull request
 is READY and `--enqueue` queues it. Preflight cannot see sides, so never approve
-a pull request that your own agents worked on. An approval from a reviewer
-without write access whom the maintainers vetted is a hand check: a maintainer,
-or an agent a maintainer runs, queues such a pull request by hand, pinned to the
-approved head (its merge box, or `enqueuePullRequest` with `expectedHeadOid`),
-after checking that every other item of preflight passes and that no change
-request stands, and says in the pull request what was checked, which approval
-stands in for Codex's review, and the maintainers' vetting of its reviewer. A
+a pull request that your own agents worked on. Preflight never takes an approval
+from an app's or agent's account, or one when a commit's author or committer has
+no GitHub account. Such an approval, or one from a reviewer without write access
+whom the maintainers vetted, is a hand check: a maintainer, or an agent a
+maintainer runs, queues such a pull request by hand, pinned to the approved head
+(its merge box, or `enqueuePullRequest` with `expectedHeadOid`), after checking
+that every automatic check of preflight passes, that every hand check it lists
+is completed, and that no change request stands, and says in the pull request
+what was checked, which approval stands in for Codex's review, and the
+maintainers' vetting of its reviewer or the maintainer its app's approval names. A
 Codex change request still blocks. One from an earlier head clears when the
 approval at the exact head says how each of its findings was addressed; it may
 then be dismissed with a note that lists them, and once dismissed it no longer
