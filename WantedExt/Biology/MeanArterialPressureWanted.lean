@@ -25,12 +25,13 @@ The mean gives equal weight to equal time intervals: it is
 Continuity ensures interval integrability; no additional integrability assumption
 is imposed. Continuity and periodicity specify the model used here.
 
-Sources: Factors Regulating Arterial Pressure, Cardiac Output and Peripheral
-Resistance, Chapter 3, §3.1.B, "The Mean Arterial Pressure",
-http://www.columbia.edu/~kj3/Chapter3.htm; J. G. Betts et al., Anatomy and
-Physiology 2e, OpenStax, 2022, §20.2, "Systemic Blood Pressure", "Pulse Pressure"
-and "Mean Arterial Pressure",
-https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance. -/
+Source: J. G. Betts et al., Anatomy and Physiology 2e, OpenStax, 2022, §20.2,
+"Pulse Pressure" and "Mean Arterial Pressure" (mean arterial pressure as the average
+arterial pressure, and its approximation `DBP + (SBP - DBP) / 3`),
+https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance.
+Time average: L. Y. H. Tien, W. H. Morgan, S. J. Cringle and D.-Y. Yu, "Optimal Calculation of
+Mean Pressure From Pulse Pressure", Am J Hypertens 36(6) (2023) 297–305, doi:10.1093/ajh/hpad026,
+Abstract. -/
 public def_wanted meanArterialPressure
     (p : ℝ → ℝ) (T SBP DBP : ℝ) (hT : 0 < T)
     (hcontinuous : Continuous p) (hperiodic : Function.Periodic p T)
