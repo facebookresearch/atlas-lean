@@ -26,7 +26,8 @@ open scoped NNReal ENNReal
 def simplex (K : ℕ) : Set (Fin (K + 1) → ℝ) :=
   Set.range (fun p : Convexity.StdSimplex ℝ (Fin (K + 1)) => (p.weights : Fin (K + 1) → ℝ))
 
-/-- The prior uses Gaussian measures, so its zero-variance component is an atom. -/
+/-- The prior g(·; σ, π) = ∑_{k=0}^{K} π_k N(0, σ_k²) on ℝ, a π-weighted mixture of centred normal
+laws (weights read as max(π_k, 0)); a component with σ_k = 0 is the point mass at 0. -/
 noncomputable def prior (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
     (π : Fin (K + 1) → ℝ) : Measure ℝ :=
   ∑ k, ENNReal.ofReal (π k) • gaussianReal 0 (σ k ^ 2)
