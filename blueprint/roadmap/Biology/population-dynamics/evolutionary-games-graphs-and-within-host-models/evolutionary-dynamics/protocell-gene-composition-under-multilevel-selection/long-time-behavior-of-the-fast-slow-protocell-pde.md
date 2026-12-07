@@ -4,19 +4,19 @@
 
 $$G_{FS}(x) = x - \eta x^2, \qquad \eta \in [0,1],$$
 
-so the collectively optimal composition is $x^* = \min\{1, 1/(2\eta)\}$. In the limit of many protocells, each with many genes, the two-level birth–death process gives
+and the model, which comes from a two-level birth–death process in the limit of many protocells each with many genes, is
 
 $$\frac{\partial f}{\partial t}(t,x) = \frac{\partial}{\partial x}\big[s\,x(1-x)\,f(t,x)\big] + \lambda\, f(t,x)\Big[G_{FS}(x) - \int_0^1 G_{FS}(y) f(t,y)\,dy\Big],$$
 
 where $\lambda > 0$ is the relative strength of between-protocell to within-protocell competition. The equation is understood in the weak, measure-valued sense for $\mu_t(dx)$.
 
-**Hölder exponent.** The initial measure $\mu_0$ has Hölder exponent $\theta \ge 0$ near $x = 1$ if $\theta = \inf\{\Theta \ge 0 : \lim_{x\to 0} \mu_0([1-x,1])/x^\Theta > 0\}$; it measures how much initial mass sits near the all-slow composition.
+**Hölder exponent.** The initial measure $\mu_0$ has Hölder exponent $\theta \ge 0$ near $x = 1$ if $\theta = \inf\{\Theta \ge 0 : \lim_{x\to 0^+} \mu_0([1-x,1])/x^\Theta = C_\Theta \text{ for some } C_\Theta \in (0,\infty)\}$, the limit being a finite positive Hölder constant; it measures how much initial mass sits near the all-slow composition.
 
-**Proposition.** Let $\mu_0$ have Hölder exponent $\theta > 0$ near $x=1$. As $t \to \infty$,
+**Proposition.** Let $\eta \in [0,1)$, and let $\mu_0$ have Hölder exponent $\theta > 0$ near $x=1$, in this sense with finite positive Hölder constants. As $t \to \infty$,
 
 $$\mu_t(dx) \rightharpoonup \begin{cases} \delta(x), & \lambda(1-\eta) \le s\theta,\\[4pt] \tilde Z^{-1}\, x^{(\lambda/s)(1-\eta) - \theta - 1}(1-x)^{\theta - 1} \exp\!\Big(-\dfrac{\lambda\eta x}{s}\Big)\,dx, & \lambda(1-\eta) > s\theta,\end{cases}$$
 
-with $\tilde Z$ a normalizing constant. Thus slow genes survive (coexistence of both types within protocells) exactly when between-protocell selection exceeds the threshold $\lambda^* = s\theta/(1-\eta)$; for $\eta = 1$ (all-fast and all-slow cells equally fit) coexistence is impossible at every $\lambda$.
+with $\tilde Z$ a normalizing constant. Thus slow genes survive (coexistence of both types within protocells) exactly when between-protocell selection exceeds the threshold $\lambda^* = s\theta/(1-\eta)$.
 
 ## Proof sketch
 
@@ -24,4 +24,5 @@ This is the general multilevel replicator result for $\partial_t f = \partial_x[
 
 ## Sources
 
-- Daniel B. Cooney, Fernando W. Rossine, Dylan H. Morris and Simon A. Levin, "A PDE Model for Protocell Evolution and the Origin of Chromosomes via Multilevel Selection", *Bulletin of Mathematical Biology* 84 (2022), 109, <https://doi.org/10.1007/s11538-022-01062-y>. Preprint version: arXiv:2109.09357 (2021), Section 2 (protocell PDE), Theorems on convergence to the steady density and to the delta function, and the long-time behavior proposition for the fast–slow model, <https://doi.org/10.48550/arXiv.2109.09357>.
+- Daniel B. Cooney, Fernando W. Rossine, Dylan H. Morris and Simon A. Levin, "A PDE Model for Protocell Evolution and the Origin of Chromosomes via Multilevel Selection", *Bulletin of Mathematical Biology* 84 (2022), 109, <https://doi.org/10.1007/s11538-022-01062-y>, Proposition 2.2 (from Theorems 2.1 and 2.2). Preprint version: arXiv:2109.09357 (2021), <https://doi.org/10.48550/arXiv.2109.09357>.
+- D. B. Cooney and Y. Mori, *Journal of Mathematical Biology* 85 (2022), article 12; Theorems 1.2 and 1.8 and Proposition 5.3 (the general convergence theorems) in the numbering of arXiv:2104.00392v3.
