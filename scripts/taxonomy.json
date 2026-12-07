@@ -4522,6 +4522,7 @@
   "CSLibExt/MachineLearning/NeuralNetworks/GraphMessagePassingWLStabilization": {"to": "ComputerScience/machine-learning", "title": "Graph neural network verification"},
   "CSLibExt/MachineLearning/NeuralNetworks/ResidualNetworkFlow": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Residual networks as discretised flows"},
   "CSLibExt/MachineLearning/NeuralTangentKernel": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Two-layer neural networks and Barron space"},
+  "CSLibExt/MachineLearning/OnlineClassification": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Online learning and boosting"},
   "CSLibExt/MachineLearning/OnlineConvexLowerBound": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Lower bound for online convex optimization"},
   "CSLibExt/MachineLearning/OnlineGradientDescentAnytime": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Anytime online gradient descent"},
   "CSLibExt/MachineLearning/OnlineNewtonPotential": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Online learning and boosting"},
