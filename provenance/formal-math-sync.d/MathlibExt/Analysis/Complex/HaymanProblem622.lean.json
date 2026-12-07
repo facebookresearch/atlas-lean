@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/HaymanProblem622.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93d0b1c5df1a58920c3f114832842d79bf07d938d76af8980b015ecc867a007b", "rationale": "Moved from WantedExt/Analysis/HaymanProblem622Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/HaymanProblem622Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}
