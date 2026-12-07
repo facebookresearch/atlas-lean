@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroGroupedAddition
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroGroupedAddition
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.CategoryTheory.Limits.Types.Products
@@ -222,5 +222,41 @@ example : ¬ ∃ q : T ⟶ finiteAdditionDomain R outer,
 
 example : ¬ ∃ q : T ⟶ finiteAdditionDomain R flat,
     q ≫ finiteAdditionInput R flat = flattened false := excluded _ flatBad
+
+private abbrev comparison := groupDiskBlocksToFlat R inner admitted
+  (diskProduct (Fin 2)).isLimit (diskProduct (Σ _ : Fin 2, Fin 2)).isLimit
+
+private def transportedLift : T ⟶ finiteAdditionDomain R flat := restrictedLift ≫ comparison
+
+private theorem transportedInput :
+    transportedLift ≫ finiteAdditionInput R flat = flattened true := by
+  have h : comparison ≫ finiteAdditionInput R flat = pullback.fst groupMap outerInput ≫
+      flattenDiskBlocks R inner admitted (diskProduct (Σ _ : Fin 2, Fin 2)).isLimit := by
+    unfold comparison groupDiskBlocksToFlat
+    exact (finiteAddition_isPullback R flat).lift_fst _ _ _
+  rw [transportedLift, Category.assoc, h, ← Category.assoc, show restrictedLift ≫
+    pullback.fst groupMap outerInput = family true from pullback.lift_fst _ _ _]
+  rfl
+
+private def transportedCoord (b j : Fin 2) : R :=
+  (transportedLift ≫ finiteAdditionInput R flat ≫ Fan.proj flat ⟨b, j⟩ ≫ ι R) PUnit.unit
+
+private theorem transportedCoord_eval (b j : Fin 2) :
+    transportedCoord b j = ι R (flattened true PUnit.unit ⟨b, j⟩) := by
+  unfold transportedCoord
+  rw [← Category.assoc transportedLift, transportedInput]
+  rfl
+
+example : transportedCoord 0 0 = epsilon 1 ∧ transportedCoord 0 1 = epsilon 2 ∧
+    transportedCoord 1 0 = epsilon 3 ∧ transportedCoord 1 1 = epsilon 4 := by
+  simp only [transportedCoord_eval, flat₀, flat₁, raw₀, raw₁, axis, ite_true, and_self]
+
+example : (transportedLift ≫ finiteAddition R flat ≫ ι R) PUnit.unit = epsilon 10 := by
+  unfold finiteAddition
+  rw [lift_ι, ← Category.assoc transportedLift, transportedInput]
+  change finiteCarrierSum R flat (flattened true PUnit.unit) = _
+  rw [evalSum (J := Σ _ : Fin 2, Fin 2) (flattened true PUnit.unit), Fintype.sum_sigma]
+  simp only [Fin.sum_univ_two, flat₀, flat₁, raw₀, raw₁]
+  rfl
 
 end SquareZeroGroupedAdditionTest
