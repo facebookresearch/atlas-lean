@@ -28,14 +28,10 @@ every test whose nonzero Fourier terms satisfy `|S| ≤ d` and `|V(T) ∪ S| ≤
 Here the degree bound is built into `Monomial n d`. The conditions `0 < n` and `0 ≤ ω ≤ n`
 ensure that the independent-inclusion law is a probability distribution.
 
-The cutoff counts vertices: a matching touching more than `τ` vertices is excluded regardless
-of its edge degree. For `S = ∅`, its averaged truncated moment against its character is zero,
-whereas its planted moment is positive when `ω > 0`.
-
 Source: B. Barak, S. B. Hopkins, J. A. Kelner, P. K. Kothari, A. Moitra and A. Potechin,
 *A nearly tight sum-of-squares lower bound for the planted clique problem*, SIAM Journal on
 Computing 48(2), 2019, https://doi.org/10.1137/17M1138236; arXiv:1604.03084v2, §2.1,
-Definition 5.1, Lemmas 5.2–5.3 and Appendix A.1 (with its vertex cutoff).
+Definition 5.1, Lemmas 5.2–5.3 and Appendix A.1.
 -/
 public theorem_wanted pseudoCalibration (n d τ : ℕ) (ω : ℝ)
     (hn : 0 < n) (hω : 0 ≤ ω) (hωn : ω ≤ n) :
