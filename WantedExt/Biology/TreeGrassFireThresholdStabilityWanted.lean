@@ -28,7 +28,12 @@ open scoped Topology
 /-- Biomass coordinates: `0` is grass and `1` is trees, with the sup norm. -/
 abbrev State := Fin 2 → ℝ
 
-/-- Model parameters evaluated at the fixed mean annual rainfall. -/
+/-- Model parameters at a fixed mean annual rainfall `W`: `rainfall` `W`; for grass (`0`) and trees
+(`1`), maximum growth rates `γ_X`, rainfall half-saturation constants `b_X`, carrying capacities
+`K_X` at `W` and mortality rates `δ_X`; the tree-on-grass interaction `η_TG` (negative values denote
+facilitation); the grass fire loss `λ_fG`; minimum and maximum tree fire sensitivities `λ_fT^min`,
+`λ_fT^max`; the fire intensity scale `α`; the sensitivity decay rate `p`; and the targeted fire
+frequency `f`. -/
 structure Params where
   /-- Mean annual rainfall. -/
   rainfall : ℝ
@@ -55,7 +60,9 @@ structure Params where
   /-- Targeted fire frequency. -/
   fireFrequency : ℝ
 
-/-- Physical sign and order conditions, with positive tree and combined grass-loss denominators. -/
+/-- Physical sign and order conditions: `W > 0`; `γ_X > 0`, `b_X > 0` and `K_X > 0` for grass and
+trees; `δ_G ≥ 0` and `δ_T > 0`; `δ_G + λ_fG f > 0`; `λ_fG ≥ 0`; `0 ≤ λ_fT^min ≤ λ_fT^max`; `α > 0`;
+`p > 0`; `f ≥ 0`. -/
 def Params.IsPhysical (p : Params) : Prop :=
   0 < p.rainfall ∧ (∀ i, 0 < p.growthMax i) ∧ (∀ i, 0 < p.halfSaturation i) ∧
     (∀ i, 0 < p.capacity i) ∧ 0 ≤ p.mortality 0 ∧ 0 < p.mortality 1 ∧
@@ -67,15 +74,17 @@ def Params.IsPhysical (p : Params) : Prop :=
 noncomputable def growth (p : Params) (i : Fin 2) : ℝ :=
   p.growthMax i * p.rainfall / (p.halfSaturation i + p.rainfall)
 
-/-- Fire intensity `ω(G)`. -/
+/-- Fire intensity `ω(G) = G² / (G² + α²)`, with `α` the fire intensity scale. -/
 noncomputable def fireIntensity (p : Params) (G : ℝ) : ℝ :=
   G ^ 2 / (G ^ 2 + p.fireScale ^ 2)
 
-/-- Tree fire sensitivity `ϑ(T)`. -/
+/-- Tree fire sensitivity `ϑ(T) = λ_fT^min + (λ_fT^max - λ_fT^min) exp(-p T)`. -/
 noncomputable def treeSensitivity (p : Params) (T : ℝ) : ℝ :=
   p.treeFireMin + (p.treeFireMax - p.treeFireMin) * Real.exp (-p.sensitivityDecay * T)
 
-/-- The tree–grass biomass vector field, in grass–tree coordinate order. -/
+/-- The tree–grass biomass vector field in grass–tree coordinates `(G, T)`:
+`dG/dt = g_G G (1 - G/K_G) - δ_G G - η_TG T G - λ_fG f G` and
+`dT/dt = g_T T (1 - T/K_T) - δ_T T - f ϑ(T) ω(G) T`. -/
 noncomputable def field (p : Params) (z : State) : State :=
   ![growth p 0 * z 0 * (1 - z 0 / p.capacity 0) - p.mortality 0 * z 0 -
       p.interaction * z 1 * z 0 - p.grassFireLoss * p.fireFrequency * z 0,
@@ -85,37 +94,39 @@ noncomputable def field (p : Params) (z : State) : State :=
 /-- The nonnegative biomass state space. -/
 def stateSpace : Set State := {z | ∀ i, 0 ≤ z i}
 
-/-- Tree rainfall threshold `R¹_W`. -/
+/-- Tree rainfall threshold `R¹_W = g_T / δ_T`. -/
 noncomputable def R1 (p : Params) : ℝ := growth p 1 / p.mortality 1
 
-/-- Grass rainfall/fire threshold `R²_W`. -/
+/-- Grass rainfall/fire threshold `R²_W = g_G / (δ_G + λ_fG f)`. -/
 noncomputable def R2 (p : Params) : ℝ :=
   growth p 0 / (p.mortality 0 + p.grassFireLoss * p.fireFrequency)
 
-/-- Forest tree biomass `T*`. -/
+/-- Forest tree biomass `T* = K_T (1 - 1 / R¹_W)`. -/
 noncomputable def Tstar (p : Params) : ℝ := p.capacity 1 * (1 - 1 / R1 p)
 
-/-- Grassland grass biomass `G*`. -/
+/-- Grassland grass biomass `G* = K_G (1 - 1 / R²_W)`. -/
 noncomputable def Gstar (p : Params) : ℝ := p.capacity 0 * (1 - 1 / R2 p)
 
-/-- Desert equilibrium `E₀`. -/
+/-- Desert equilibrium `E₀ = (0, 0)`. -/
 def desert : State := 0
 
-/-- Forest candidate `E_F`; existence as a forest requires positive tree biomass. -/
+/-- Forest candidate `E_F = (0, T*)`; existence as a forest requires positive tree biomass. -/
 noncomputable def forest (p : Params) : State := ![0, Tstar p]
 
-/-- Grassland candidate `E_G`; existence as grassland requires positive grass biomass. -/
+/-- Grassland candidate `E_G = (G*, 0)`; existence as grassland requires positive grass biomass. -/
 noncomputable def grassland (p : Params) : State := ![Gstar p, 0]
 
-/-- Tree invasion threshold `R_G` at grassland. -/
+/-- Tree invasion threshold at grassland `R_G = g_T / (δ_T + λ_fT^max f ω(G*))`. -/
 noncomputable def RG (p : Params) : ℝ :=
   growth p 1 / (p.mortality 1 + p.treeFireMax * p.fireFrequency * fireIntensity p (Gstar p))
 
-/-- Grass invasion threshold `R_F` at forest under competition or neutrality. -/
+/-- Grass invasion threshold at forest under competition or neutrality,
+`R_F = g_G / (η_TG T* + δ_G + λ_fG f)`. -/
 noncomputable def RF (p : Params) : ℝ :=
   growth p 0 / (p.interaction * Tstar p + p.mortality 0 + p.grassFireLoss * p.fireFrequency)
 
-/-- Grass invasion threshold `Q_F` at forest under facilitation. -/
+/-- Grass invasion threshold at forest under facilitation,
+`Q_F = (g_G - η_TG T*) / (δ_G + λ_fG f)`. -/
 noncomputable def QF (p : Params) : ℝ :=
   (growth p 0 - p.interaction * Tstar p) /
     (p.mortality 0 + p.grassFireLoss * p.fireFrequency)
@@ -147,9 +158,9 @@ def IsUnstable (p : Params) (e : State) : Prop :=
 /-- **Threshold stability of desert, grassland and forest equilibria.** At fixed positive
 rainfall, assume positive maximum growth rates, half-saturation constants, carrying capacities,
 tree mortality, fire intensity scale and sensitivity decay, nonnegative grass mortality, fire
-frequency and fire losses, and ordered tree sensitivity bounds (`Params.IsPhysical`). These sign
-and order assumptions reflect the source's physical parameter ranges; in particular, Table 1
-allows grass mortality to be zero (range 0–0.6). The additional condition
+frequency and fire losses, and ordered tree sensitivity bounds (`Params.IsPhysical`). These sign and
+order assumptions reflect the source's physical parameter ranges; in particular, Table 3 of the
+arXiv version allows grass mortality to be zero (range 0–0.6). The additional condition
 `0 < p.mortality 0 + p.grassFireLoss * p.fireFrequency` excludes an undefined grass rainfall/fire
 threshold. It also makes the denominator of `Q_F` positive and, at an existing forest under
 competition or neutrality, the denominator of `R_F` positive. Positive tree mortality keeps
@@ -167,6 +178,8 @@ solution-existence refinement `exists_solution_and_decay_of_contDiffAt`, and
 `MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt`.
 The existence of either positive boundary equilibrium destabilizes bare soil; more generally,
 no positive-biomass equilibrium can coexist with a locally asymptotically stable desert.
+The source does not prove this last statement; its Remark 1 states that the existence of `E_F` or
+`E_G` destabilizes the desert and that there is no bistability between vegetation and bare soil.
 
 Source: I. V. Yatat Djeumen, Y. Dumont, A. Doizy and P. Couteron, "On the usefulness of a
 minimalistic model to study tree-grass biomass distributions along biogeographic gradients in
