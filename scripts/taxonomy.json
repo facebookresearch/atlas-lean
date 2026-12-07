@@ -25254,6 +25254,7 @@
   "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ChemicalMasterMomentBoundsWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/ChemicalOrganizationCyclesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Pseudo-RAF sets of catalytic reaction systems"},
+  "WantedExt/Biology/ChemostatFeedbackStabilizationWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/ChemotaxisMayNowakBoundednessWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Chemotaxis May–Nowak model with saturated conversion"},
   "WantedExt/Biology/CircularNetworkReconstructionWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/CisQTLBetaApproximationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
