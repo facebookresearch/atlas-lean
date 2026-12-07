@@ -1,3 +1,5 @@
 # Ergodic harvesting in random environments
 
-- [Bang-bang optimal ergodic harvesting of a population in a random environment](bang-bang-optimal-ergodic-harvesting-of-a-stochastic-population.md)
+- [Bang-bang optimal harvesting for linear yield](bang-bang-optimal-harvesting-for-linear-yield.md)
+- [Bang-bang optimal harvesting for convex yield](bang-bang-optimal-harvesting-for-convex-yield.md)
+- [Continuous optimal harvesting for concave yield](continuous-optimal-harvesting-for-concave-yield.md)
