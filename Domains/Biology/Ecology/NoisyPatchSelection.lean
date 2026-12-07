@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Dynamics.AsymmetricESS
 public import MathlibExt.GameTheory.EvolutionaryGame
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Topology.Order.IntermediateValue
@@ -100,6 +101,7 @@ and `NoisyPatchModel.isESS_iff_isEvolutionarilyStable`.
 @[expose] public section
 
 open Matrix Finset MathlibExt.Biology.Dynamics.AsymmetricESS
+open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (add_smul_sub_mem_simplex)
 
 namespace Domains.Biology.Ecology.NoisyPatchSelection
 
@@ -272,7 +274,7 @@ private theorem grad_le_of_rate_nonpos (hσ : L.σ.IsHermitian) {α : ι → ℝ
   have ht0 : 0 < t := lt_min one_pos (div_pos hGpos hQ1)
   have ht1 : t ≤ 1 := min_le_left _ _
   have htG : t ≤ G / (|Q| + 1) := min_le_right _ _
-  have hle := h _ (hα.add_smul_sub (isMixed_single j) ht0.le ht1)
+  have hle := h _ (add_smul_sub_mem_simplex hα (isMixed_single j) ht0.le ht1)
   rw [rate_add_smul hσ hK] at hle
   -- `t G ≤ t² Q / 2 ≤ t² |Q| / 2 < t G`
   have h1 : t * (t * Q) ≤ t * (t * |Q|) :=
@@ -409,12 +411,12 @@ persist, `α · (μ - σ α / 2) > 0`. Then:
 3. in a landscape of two patches, there is a mixed ESS, using both patches, whenever
    `μ j - σ j j / 2 > -σ j j / 2 + σ i j - σ i i / 2` for both patches `i` and the other patch `j`.
 
-Source: S. N. Evans, A. Hening and S. J. Schreiber, J. Math. Biol. 71(2) (2015) 325–359,
-numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1.
-
 Source's version: Theorem 5.1 states the equations of item 1 for an ESS whose support has at least
 two patches, and their converse only for a strategy that uses every patch; it states the condition
-of item 2 with a strict inequality. -/
+of item 2 with a strict inequality.
+
+Source: S. N. Evans, A. Hening and S. J. Schreiber, J. Math. Biol. 71(2) (2015) 325–359,
+numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1. -/
 theorem isESS_characterization [DecidableEq ι] (hκ : ∀ i, 0 < L.κ i) (hσ : L.σ.PosDef)
     (hmax : ∃ β, IsMixed β ∧ 0 < L.stochasticGrowthRate β) :
     (∀ α, L.IsESS α → ∀ i, 0 < α i →
@@ -460,7 +462,7 @@ theorem isESS_characterization [DecidableEq ι] (hκ : ∀ i, 0 < L.κ i) (hσ :
     have hpb : ∀ t, path t b = t := fun t => by
       simp [path, hba]
     have hmixed : ∀ t, 0 ≤ t → t ≤ 1 → IsMixed (path t) := fun t ht0 ht1 =>
-      (isMixed_single a).add_smul_sub (isMixed_single b) ht0 ht1
+      add_smul_sub_mem_simplex (isMixed_single a) (isMixed_single b) ht0 ht1
     have hK : ∀ t, 0 ≤ t → t ≤ 1 → L.competitionInner (path t) (path t) ≠ 0 :=
       fun t ht0 ht1 => (competitionInner_self_pos hκ (hmixed t ht0 ht1)).ne'
     let F : ℝ → ℝ := fun t => L.grad (path t) b - L.grad (path t) a

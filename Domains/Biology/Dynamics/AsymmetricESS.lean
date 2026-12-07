@@ -142,21 +142,6 @@ def prodStrategy (p : ι → ℝ) (q : κ → ℝ) : ι × κ → ℝ :=
 theorem isMixed_single [DecidableEq ι] (i : ι) : IsMixed (Pi.single i (1 : ℝ)) :=
   ⟨fun j => by by_cases hj : j = i <;> simp [hj], by simp⟩
 
--- The segment between two mixed strategies consists of mixed strategies.
-theorem IsMixed.add_smul_sub {p q : ι → ℝ} (hp : IsMixed p) (hq : IsMixed q) {t : ℝ}
-    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) : IsMixed (p + t • (q - p)) := by
-  have heq : p + t • (q - p) = (1 - t) • p + t • q := by
-    funext i
-    simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-    ring
-  rw [heq]
-  refine ⟨fun i => ?_, ?_⟩
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    exact add_nonneg (mul_nonneg (by linarith) (hp.1 i)) (mul_nonneg ht0 (hq.1 i))
-  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum, hp.2, hq.2]
-    ring
-
 /-- A mixed strategy other than the pure strategy `i` puts positive weight on some `j ≠ i`. -/
 theorem IsMixed.exists_pos_of_ne_single [DecidableEq ι] {p : ι → ℝ} (hp : IsMixed p) {i : ι}
     (hne : p ≠ Pi.single i 1) : ∃ j, j ≠ i ∧ 0 < p j := by
