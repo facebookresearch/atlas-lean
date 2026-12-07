@@ -22,7 +22,7 @@ Moreover, every nonnegative equilibrium $(\bar u, \bar R)$ has $\bar R_k = g_k /
 The source's claims beyond the statement above.
 
 - On (3.1) (arXiv v1, p. 12): "Assumption (3.1) means that when resources are maximal the population process is supercritical."
-- Proposition 3.1 (arXiv v1, pp. 12–13): "(i) Assumption (3.2) is satisfied as soon as: For all distinct $x_1, \cdots, x_{r+1} \in \mathcal X$, the vectors [the columns $(\eta_1(x_i))_i, \dots, (\eta_r(x_i))_i, (d(x_i))_i$, $i \le r+1$] are linearly independent, and for all distinct $x_1, \ldots, x_r$, the vectors [the columns $(\eta_1(x_i))_i, \dots, (\eta_r(x_i))_i$, $i \le r$] are also linearly independent. (ii) Conversely, Assumption (3.2) implies that, for all distinct $x_1, \ldots, x_n$ such that (3.3) admits a solution with all positive coordinates, the vectors [the columns $(\eta_1(x_i))_i, \dots, (\eta_r(x_i))_i$, $i \le n$] are linearly independent. In particular, (3.3) admits no solution in $(0, +\infty)^n$ if $n > r$."
+- Proposition 3.1 (arXiv v1, pp. 12–13): "(i) Assumption (3.2) is satisfied as soon as: For all distinct $x_1, \cdots, x_{r+1} \in \mathcal X$, the vectors [the columns $(\eta_1(x_i))_i, \dots, (\eta_r(x_i))_i, (d(x_i))_i$, $i \le r+1$] are linearly independent, and for all distinct $x_1, \ldots, x_r$, the vectors [the columns $(\eta_1(x_i))_i, \dots, (\eta_r(x_i))_i$, $i \le r$] are also linearly independent."
 
 ## Sources
 

@@ -21,16 +21,17 @@ open Domains.Biology.Ecology.MultiResourceChemostat
 open scoped Topology
 
 /-- **Global convergence of the multi-resource chemostat.** For positive C² death rates and
-consumption efficiencies on a compact trait space, positive resource inflows, and assumptions
-(3.1) and (3.2), every finite nonempty collection of distinct traits has a common nonnegative
-equilibrium attracting every forward solution with strictly positive initial consumer densities
+consumption efficiencies on a compact trait space and positive resource inflows, assume (3.1):
+`d y < ∑_k η_k(y) g_k` for every trait `y`; and (3.2): for every finite family of distinct traits
+`y_1, …, y_m`, at most one nonnegative `u` satisfies `d(y_i) = ∑_k η_k(y_i) R_k(u)` for every `i`,
+where `R_k(u) = g_k / (1 + ∑_j η_k(y_j) u_j)` (`equilibriumResources`). Then every finite nonempty
+collection of distinct traits has a nonnegative equilibrium attracting every forward solution with strictly positive initial consumer densities
 and nonnegative initial resources. It is the unique nonnegative equilibrium that is saturated:
 each absent consumer has nonpositive growth. At every nonnegative equilibrium the resources
 are `g_k / (1 + ∑_j η_k(x_j) u_j)`.
 
 The compact trait space is represented by a subset `X` of a real normed vector space; C² means
-`ContDiffOn ℝ 2` on `X`. Compactness, continuity and strict positivity give the positive lower
-bounds in (2.6). Forward solutions use derivatives within `[0, ∞)`, including at time zero.
+`ContDiffOn ℝ 2` on `X`. Forward solutions use derivatives within `[0, ∞)`, including at time zero.
 
 Source: Nicolas Champagnat, Pierre-Emmanuel Jabin and Sylvie Méléard, "Adaptation in a stochastic
 multi-resources chemostat model", Journal de Mathématiques Pures et Appliquées 101(6) (2014),
