@@ -79,7 +79,7 @@ observation. Repetitions count with multiplicity; the empty product is one. -/
 def likelihood {n : ℕ} (x : Fin n → I) : ℝ≥0∞ := ∏ i, M.density (x i)
 
 /-- Separating the Pareto label from the $k$ Beta labels gives
-$p(x)=\pi_{\rm tail}g(x)+\sum_{j=1}^k \pi_j h_j(x)$, including the single Beta term
+$p(x)=\pi_{\mathrm{tail}}g(x)+\sum_{j=1}^k \pi_j h_j(x)$, including the single Beta term
 when $k=1$. Here $g$ is the Type-I Pareto density and $h_j$ the closed-endpoint Beta density. -/
 theorem density_eq (x : ℝ) : M.density x =
     M.weight none * paretoPDF M.scale M.shape x +
@@ -135,7 +135,8 @@ theorem responsibilities_apply (x : I) (h : M.density x ∈ Set.Ioo 0 ∞) (j) :
 end Model
 
 /-- Fixed Pareto cutoff for fitting: the smallest observed frequency of a nonempty sample.
-This can serve as a positive Pareto scale only if it is positive. It is not a joint mixture MLE. -/
+This can serve as a positive Pareto scale only if it is positive. It is not defined as a
+maximizer of the mixture likelihood. -/
 def sampleCutoff {n : ℕ} (x : Fin (n + 1) → I) : I :=
   (Finset.univ.image x).min' (Finset.univ_nonempty.image x)
 
@@ -176,7 +177,8 @@ of Beta cluster $j$, and $d=\sum_i w_i$. For $n>0$ this is $n\pi_j^+$, where $\p
 is the updated weight, not the incoming weight used to compute $w_i$. The weighted mean and
 variance are $\mu=\sum_i w_i x_i/d$ and $v=\sum_i w_i(x_i-\mu)^2/d$. When $d>0$ and
 $0<v<\mu(1-\mu)$, set $c=\mu(1-\mu)/v-1$. The result is `some` $(\mu c,(1-\mu)c)$;
-otherwise it is `none`. These shapes invert the Beta mean and variance, not its likelihood.
+otherwise it is `none`. The source obtains these shapes by matching the Beta mean and
+variance to $\mu$ and $v$, not by maximizing the likelihood.
 
 Source: Caravagna et al., “Subclonal reconstruction of tumors by using machine learning and
 population genetics” (2020), Online Methods, “Fitting MOBSTER” (Beta mean, variance and

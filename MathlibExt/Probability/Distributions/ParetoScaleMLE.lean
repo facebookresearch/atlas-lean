@@ -10,7 +10,21 @@ module
 
 public import Mathlib.Probability.Distributions.Pareto
 
-/-! # Maximum likelihood for the scale of a Type-I Pareto distribution -/
+/-!
+# Maximum likelihood for the scale of a Type-I Pareto distribution
+
+Fix a positive shape and a finite sample of real observations whose minimum `m` is positive.
+For the Type-I Pareto density that includes its cutoff (Mathlib's `paretoPDF`), the likelihood
+of the sample, as a function of the positive scale, is largest at `m` and strictly smaller at
+every other positive scale.
+
+## Main results
+
+* `ProbabilityTheory.prod_paretoPDF_lt_at_min`: every positive scale other than `m` gives a
+  strictly smaller likelihood than `m`.
+* `ProbabilityTheory.isMaxOn_prod_paretoPDF`: over the positive scales, the likelihood attains
+  its maximum at `m`.
+-/
 
 public section
 
@@ -19,10 +33,10 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-/-- Fix a positive shape $r$ and a finite sample of real observations with positive minimum
-$m$. With the cutoff included, the likelihood $L(s)=\prod_i g(x_i\mid s,r)$ is strictly
-smaller than $L(m)$ at every other positive scale $s$: below $m$ each density is smaller,
-and above $m$ an observation at the minimum has zero density. -/
+/-- Fix a positive shape $r$ and a finite sample $(x_i)$ of real observations with positive
+minimum $m$. Let $g(x\mid s,r)$ be the Type-I Pareto density of scale $s$ and shape $r$,
+with its cutoff $x=s$ included. The likelihood $L(s)=\prod_i g(x_i\mid s,r)$ is strictly
+smaller than $L(m)$ at every positive scale $s\ne m$. -/
 theorem prod_paretoPDF_lt_at_min {ι : Type*} [Fintype ι] (x : ι → ℝ) {r m s : ℝ}
     (hr : 0 < r) (hm : IsLeast (range x) m) (hm₀ : 0 < m) (hs : 0 < s) (hne : s ≠ m) :
     (∏ i, paretoPDF s r (x i)) < ∏ i, paretoPDF m r (x i) := by

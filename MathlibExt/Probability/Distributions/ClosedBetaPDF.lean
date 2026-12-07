@@ -10,7 +10,22 @@ module
 
 public import Mathlib.Probability.Distributions.Beta
 
-/-! # A Beta density with one-sided endpoint values -/
+/-!
+# A Beta density with one-sided endpoint values
+
+`closedBetaPDF a b` agrees with Mathlib's `betaPDF a b` away from zero and one; at zero and
+one it takes the one-sided values that its docstring describes.
+
+## Main definitions
+
+* `ProbabilityTheory.closedBetaPDF`: the Beta density with one-sided values at zero and one.
+
+## Main results
+
+* `ProbabilityTheory.closedBetaPDF_ae`: `closedBetaPDF a b` equals `betaPDF a b` almost
+  everywhere for Lebesgue measure.
+* `ProbabilityTheory.measurable_closedBetaPDF`: `closedBetaPDF a b` is measurable.
+-/
 
 @[expose] public noncomputable section
 
@@ -28,8 +43,8 @@ def closedBetaPDF (a b x : ℝ) : ℝ≥0∞ :=
   else if x = 1 then ENNReal.ofReal (1 / beta a b) * (0 : ℝ≥0∞) ^ (b - 1)
   else betaPDF a b x
 
-/-- The closed-endpoint representative equals `betaPDF` Lebesgue-almost everywhere:
-their values can differ only at zero and one. -/
+/-- The Beta density with one-sided endpoint values, `closedBetaPDF a b`, equals `betaPDF a b`
+almost everywhere for Lebesgue measure on the real line. -/
 theorem closedBetaPDF_ae (a b : ℝ) : closedBetaPDF a b =ᵐ[volume] betaPDF a b := by
   filter_upwards [Measure.ae_ne (volume : Measure ℝ) 0, Measure.ae_ne (volume : Measure ℝ) 1]
     with x h0 h1
