@@ -27,11 +27,13 @@ example :
     dsimp only [f]
     rw [natDegree_mul (pow_ne_zero _ (X_sub_C_ne_zero _)) (X_sub_C_ne_zero _),
       natDegree_pow, natDegree_X_sub_C, natDegree_X_sub_C] <;> decide
+  have h00 : ((X - C (0 : ℂ)) * (X - C 0)) ≠ 0 :=
+    mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
+  have h002 : ((X - C (0 : ℂ)) * (X - C 0) * (X - C 2)) ≠ 0 :=
+    mul_ne_zero h00 (X_sub_C_ne_zero _)
   have hfroots : f.roots = ({0} : Multiset ℂ) + {0} + {2} := by
     dsimp only [f]
-    rw [pow_two, roots_mul, roots_mul, roots_X_sub_C, roots_X_sub_C, roots_X_sub_C]
-    · exact mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
-    · exact mul_ne_zero (pow_ne_zero _ (X_sub_C_ne_zero _)) (X_sub_C_ne_zero _)
+    simp only [pow_two, roots_mul, h00, h002, roots_X_sub_C]
   have hmember (z : ℂ) (hz : z ∈ f.roots) : z = 0 ∨ z = 2 := by
     simpa [hfroots] using hz
   have hsep : ∀ z ∈ f.roots, ∀ w ∈ f.roots, z ≠ w → (1 : ℝ) ≤ ‖z - w‖ / 2 := by
@@ -44,11 +46,8 @@ example :
   have hmult (z : ℂ) : f.rootMultiplicity z =
       (if z = 0 then 2 else 0) + (if z = 2 then 1 else 0) := by
     dsimp only [f]
-    rw [pow_two, rootMultiplicity_mul, rootMultiplicity_mul, rootMultiplicity_X_sub_C,
-      rootMultiplicity_X_sub_C, rootMultiplicity_X_sub_C]
-    · by_cases hz : z = 0 <;> simp [hz, eq_comm]
-    · exact mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
-    · exact mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) (X_sub_C_ne_zero _)
+    simp only [pow_two, rootMultiplicity_mul, h00, h002, rootMultiplicity_X_sub_C]
+    by_cases hzero : z = 0 <;> by_cases htwo : z = 2 <;> simp [hzero, htwo, eq_comm]
   obtain ⟨δ, hδ, h⟩ := exists_pos_delta_roots_disc_card f 3 hf (by decide) 1 (by norm_num) hsep
   refine ⟨δ, hδ, fun g hg hc => ⟨?_, ?_⟩⟩
   · simpa [hmult, sub_zero] using h g hg hc 0 (by simp [hfroots])
