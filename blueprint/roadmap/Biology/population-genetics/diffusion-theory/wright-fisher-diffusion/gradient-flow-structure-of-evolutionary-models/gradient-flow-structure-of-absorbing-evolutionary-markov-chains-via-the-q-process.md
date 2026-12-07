@@ -20,15 +20,13 @@ of the relative entropy $H(\mathbf{q}|\boldsymbol{\pi}) = \sum_i q_i\log(q_i/\pi
 
 The Moran process is therefore a time-rescaled entropy-dissipating gradient flow after factoring out fixation, although the chain itself is irreversible and has no positive stationary distribution.
 
-## Depends on
-
-- [Moran process as a stochastic matrix](../../../moran-model/moran-matrix.md)
-
-## Proof depends on
-
 ## Expansion
 
 The absorbed components are slaved to the transient ones, and the weighted mass $\langle\widetilde{\mathbf{w}},\widetilde{\mathbf{p}}\rangle$ satisfies a closed linear ODE, because $\widetilde{\mathbf{w}}$ is a left eigenvector of $\widetilde{\mathbf{M}}$. Dividing it out (a Doob $h$-transform with $h = \widetilde{\mathbf{w}}$) turns the sub-stochastic transient dynamics into the mass-preserving reversible chain $\mathbf{K}$. Maas's theorem then identifies the forward equation of a reversible Markov chain with the discrete Wasserstein gradient flow of relative entropy with respect to its stationary law.
+
+Statement prerequisites:
+
+- [Moran process as a stochastic matrix](../../../moran-model/moran-matrix.md)
 
 ## Sources
 
