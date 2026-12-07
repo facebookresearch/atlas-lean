@@ -26,7 +26,8 @@ structure AggregateScheme (M PK SK S A : Type) where
   aggregate : (x : Statement PK M) → (Fin x.1 → S) → PMF A
   verify : Statement PK M → A → Bool
 
-/-- Valid individual signatures combine into an accepted aggregate. -/
+/-- The underlying signature scheme is correct, and individually valid signatures always aggregate
+to an accepted aggregate. -/
 def AggregateScheme.Correct {M PK SK S A : Type} (Sch : AggregateScheme M PK SK S A) : Prop :=
   Sch.signature.Correct ∧ ∀ x ss,
     (∀ i, Sch.signature.verify (x.2.1 i) (x.2.2 i) (ss i) = true) →
@@ -87,9 +88,11 @@ noncomputable def stripDigest {K M PK S A D R : Type}
   run _ pk dr := PFunctor.FreeM.bind (Adv.run dr.1 pk dr.2) fun out =>
     .pure (out.1, out.2.1)
 
-/-- **Hash-appended aggregate signatures are binding and preserve unforgeability.** Generate a
-hash key independently as a public system parameter, append the hash of the entire aligned
-public-key/message vector pair, and check it together with the underlying aggregate signature.
+/-- **Appending a collision-resistant hash makes aggregate signatures binding and preserves
+unforgeability.** If the keyed hash family is collision resistant (against the admissible class
+`AdmC`), generate a hash key independently as a public system parameter, append the hash of the
+entire aligned public-key/message vector pair, and check it together with the underlying
+aggregate signature.
 The resulting scheme remains correct, has negligible probability of one aggregate verifying
 under two distinct vector pairs, and preserves aggregate existential unforgeability.
 

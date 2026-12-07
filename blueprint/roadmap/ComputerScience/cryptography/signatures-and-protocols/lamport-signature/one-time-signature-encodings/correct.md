@@ -1,3 +1,4 @@
 # Correct
 
-Valid individual signatures combine into an accepted aggregate.
+The underlying signature scheme is correct, and individually valid signatures always aggregate
+to an accepted aggregate.
