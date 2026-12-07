@@ -20,7 +20,7 @@ Forgetting the primary sequence in the algebraic tree gives a *structural RNA tr
 
 ## Depends on
 
-- [Bottom-up finite tree automata](../../../../../TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
 
 ## Expansion
 

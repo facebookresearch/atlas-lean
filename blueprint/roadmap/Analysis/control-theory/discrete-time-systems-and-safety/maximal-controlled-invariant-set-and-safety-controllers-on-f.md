@@ -32,7 +32,7 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Attractor](../../../TheoryOfComputation/omega-automata-and-games/parity-games/attractor.md)
+- [Attractor](../../../TheoryOfComputation/automata-and-formal-languages/infinite-games-and-reactive-synthesis/parity-games/attractor.md)
 
 ## Sources
 

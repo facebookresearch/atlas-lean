@@ -1,0 +1,16 @@
+# Part 2 of 2
+
+- [One-variable equations have at most three or infinitely many solutions](one-variable-solution-sets-at-most-three.md)
+- [Quadratic equations with boundedly many variables are in P](quadratic-equations-with-few-variables-in-p.md)
+- [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
+- [A quadratic equation whose length set is not Presburger-definable](quadratic-length-abstraction-not-presburger.md)
+- [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
+- [Minimal solutions of regular-ordered equations are short](regular-ordered-minimal-solutions-are-short.md)
+- [Regular-ordered equations with length constraints are decidable](regular-ordered-with-length-is-decidable.md)
+- [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
+- [Regular word equations are NP-complete](regular-word-equations-are-np-complete.md)
+- [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
+- [Satisfiable length](satisfiable-length.md)
+- [Satisfiable ordinary](satisfiable-ordinary.md)
+- [Satisfiable regular](satisfiable-regular.md)
+- [Word equations with visibly pushdown constraints are undecidable](visibly-pushdown-constraints-undecidable.md)

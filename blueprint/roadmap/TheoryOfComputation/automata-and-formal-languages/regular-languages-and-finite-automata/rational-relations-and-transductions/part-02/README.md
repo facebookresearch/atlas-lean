@@ -1,0 +1,16 @@
+# Part 2 of 2
+
+- [Not spells empty](not-spells-empty.md)
+- [Finite graphs give rational transductions](of-finite-graph.md)
+- [Rational functions factor into left and right sequential functions](rational-functions-factor-into-sequential-functions.md)
+- [Rational relations and transducers](rational-relations-and-transducers.md)
+- [Rational transductions preserve regular and context-free languages](rational-transductions-preserve-regular-and-context-free.md)
+- [Sequential and subsequential functions](sequential-and-subsequential-functions.md)
+- [Subsequentiality of a rational function is decidable](subsequentiality-of-a-rational-function-is-decidable.md)
+- [Tm2 Decidable functional continuous](tm2-decidable-functional-continuous.md)
+- [Tm2 Decidable functional](tm2-decidable-functional.md)
+- [Transducers realize exactly the rational transductions](transducers-realize-exactly-the-rational-transductions.md)
+- [Two-way transducers and MSO-definable string transductions](two-way-transducers-and-mso-transductions.md)
+- [Undecidable problems for rational relations](undecidable-problems-for-rational-relations.md)
+- [Value eq iff](value-eq-iff.md)
+- [Whether a finite-valued transducer has an equivalent deterministic two-tape automaton is undecidable](whether-a-finite-valued-transducer-has-an-equiva.md)

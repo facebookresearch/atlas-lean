@@ -13,8 +13,8 @@ with $p \in P$, intervals $I \subseteq \mathbb R_{\ge 0}$ with endpoints in $\ma
 ## Depends on
 
 - [Metric temporal logic](metric-temporal-logic.md)
-- [Timed words and timed languages](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-words-and-timed-languages.md)
-- [Visibly pushdown automata and visibly pushdown languages](../../../TheoryOfComputation/context-free-languages/visibly-pushdown-languages/visibly-pushdown-automata.md)
+- [Timed words and timed languages](../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/timed-automata/part-02/timed-words-and-timed-languages.md)
+- [Visibly pushdown automata and visibly pushdown languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
 
 ## Proof depends on
 
