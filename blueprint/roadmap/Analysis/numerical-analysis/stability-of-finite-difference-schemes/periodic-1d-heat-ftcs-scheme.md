@@ -16,14 +16,6 @@ $$
 
 or in operator form $u^{n+1} = S_r u^n$, where $S_r = I + r D_2$ is the $N \times N$ real symmetric circulant update matrix and $(D_2 v)_j = v_{j+1} - 2 v_j + v_{j-1}$. Equip $\mathbb{C}^N$ with the discrete norms $\|v\|_{\ell^2_{\Delta x}} = (\Delta x \sum_{j=0}^{N-1} |v_j|^2)^{1/2}$ and $\|v\|_{\ell^\infty} = \max_{0 \le j < N} |v_j|$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial Differential Equations*, SIAM, 2007](https://doi.org/10.1137/1.9780898717839), Section 9.1, pp. 183–184.
