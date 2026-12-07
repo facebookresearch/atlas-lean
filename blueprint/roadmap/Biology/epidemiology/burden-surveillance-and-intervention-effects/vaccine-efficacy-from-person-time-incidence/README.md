@@ -24,3 +24,7 @@ conjugate beta-binomial posterior obtained by conditioning on the total number o
 - [Maximum likelihood estimate of the vaccine efficacy](sep-is-max-on-likelihood-vaccine-efficac.md)
 
 - [The boundary estimate of the vaccine efficacy](vaccine-efficacy-estimate-eq-one-iff.md)
+
+- [Binomial Probability](binomial-probability.md)
+
+- [Efficacy Of Binomial Probability](efficacy-of-binomial-probability.md)
