@@ -6,29 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Every subshift is determined by its forbidden patterns
--/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Dynamics.SymbolicDynamics.Basic
+
+/-!
+# Every subshift is determined by its forbidden patterns
+
+Over a countable group with a finite inhabited discrete alphabet, every subshift is
+exactly the configurations avoiding its non-appearing patterns. The reverse inclusion
+uses closedness and finite-coordinate neighborhoods in the product topology.
+
+Source: T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem:
+old and new*, arXiv:1707.08898v2, §2.6.
+-/
 
 @[expose] public section
 
 namespace MathlibExt.TheoryOfComputation.SubshiftForbiddenPatternsWanted
 
 open SymbolicDynamics.FullShift
-
-/-!
-# Every subshift is determined by its forbidden patterns
-
-Over a countable group with a finite alphabet, every subshift `X` is the set of
-configurations avoiding the patterns that never appear in it: `X` is the Mathlib
-subshift `MulSubshift.ofForbidden` of its non-appearing patterns. This is the
-converse of the forbidden-pattern construction, which builds a subshift from any
-family of patterns; here every subshift is shown to arise this way.
--/
 
 /-- Every subshift over a countable group with a finite discrete alphabet is the
 subshift of configurations avoiding the patterns that do not appear in it: `X`
@@ -39,12 +36,36 @@ alphabet is assumed inhabited (hence nonempty), as required by Mathlib's `Patter
 
 Source: T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem:
 old and new*, arXiv:1707.08898v2, §2.6. -/
-public theorem_wanted subshift_eq_ofForbidden_notAppearing {G A : Type*} [Group G]
+public theorem subshift_eq_ofForbidden_notAppearing {G A : Type*} [Group G]
     [Countable G] [TopologicalSpace A] [DiscreteTopology A] [Finite A] [Inhabited A]
     (X : MulSubshift A G) :
     X.carrier =
       (MulSubshift.ofForbidden
         {p : Pattern A G |
           ∀ x ∈ X.carrier, ∀ g : G, mulShift g x ∉ cylinder p.support p.config}).carrier
+    := by
+  classical
+  ext x
+  constructor
+  · intro hx p hp g hpg
+    exact hp x hx g hpg
+  · intro hx
+    by_contra hxX
+    obtain ⟨U, V, hV, hUV⟩ := isOpen_pi_iff.mp X.isClosed.isOpen_compl x hxX
+    let p := Pattern.fromConfig x U
+    have hp : ∀ y ∈ X.carrier, ∀ g : G,
+        mulShift g y ∉ cylinder p.support p.config := by
+      intro y hy g hgp
+      apply hUV ?_ (X.mapsTo g hy)
+      intro i hi
+      change i ∈ U at hi
+      have hgi : mulShift g y i = x i := by
+        simpa [p, Pattern.fromConfig, hi] using hgp i hi
+      rw [hgi]
+      exact (hV i hi).2
+    exact hx p hp 1 (by
+      intro i hi
+      change i ∈ U at hi
+      simp [p, Pattern.fromConfig, hi])
 
 end MathlibExt.TheoryOfComputation.SubshiftForbiddenPatternsWanted
