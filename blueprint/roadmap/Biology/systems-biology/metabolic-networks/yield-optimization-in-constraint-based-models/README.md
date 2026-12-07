@@ -8,3 +8,4 @@ Maximizing a ratio of fluxes (product per substrate) over a flux polyhedron, as 
 - [Positive Fluxes](positive-fluxes.md)
 - [Flux Yield](flux-yield.md)
 - [Transformed Fluxes](transformed-fluxes.md)
+- [Yield Optimization charnes Cooper](yield-optimization-charnes-cooper.md)
