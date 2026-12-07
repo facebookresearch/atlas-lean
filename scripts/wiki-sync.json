@@ -29057,6 +29057,8 @@
 "Cslib.BuchiKosarajuEmptiness.two_le_length_of_two_distinct": "2828e541f4da5a71",
 "Cslib.BuchiLinearEmptinessWanted.buchi_emptiness_via_kosaraju_wanted": "79e3e5e43a23ac48",
 "Cslib.BuchiLinearEmptinessWanted.kosaraju_correct_wanted": "f3a451383a7eb191",
+"Cslib.BuchiProjectionWanted.buchi_projection_wanted": "135d3213b2203c33",
+"Cslib.BuchiProjectionWanted.projectLetter": "e3b9bbcf3a26d314",
 "Cslib.BusyBeaver.Config": "563816a1aab9a92f",
 "Cslib.BusyBeaver.Consistent": "b0e73be6c3441774",
 "Cslib.BusyBeaver.DecidesHalting": "91501d899cc69caf",

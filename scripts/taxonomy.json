@@ -2290,6 +2290,7 @@
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
   "WantedExt/TheoryOfComputation/BuchiComplementLowerBoundWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Lower bounds for complementing Büchi automata"},
   "WantedExt/TheoryOfComputation/BuchiComplementationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Boolean closure of Büchi automata"},
+  "WantedExt/TheoryOfComputation/BuchiProjectionWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Monadic logic on infinite words"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/context-sensitive-languages", "title": "From context-sensitive grammars to linear bounded automata"},
   "WantedExt/TheoryOfComputation/CellularAutomatonWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Chomsky–Schützenberger theorem"},
