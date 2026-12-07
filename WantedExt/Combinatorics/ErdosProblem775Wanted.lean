@@ -65,10 +65,11 @@ def conjecture : Prop :=
     ((G.maximalCliqueSizes).ncard : ℝ) ≤ (n : ℝ) - Real.logb 2 (n : ℝ) + C)
 
 /--
-Whether there is a $3$-uniform hypergraph on $n$ vertices that contains cliques (maximal complete
-subgraphs) of at least $n - O(1)$ different sizes is posed in Erdős Problems, Problem 775
-(erdosproblems.com/775), which reports (as of 28 November 2026) “The answer is no, as proved by Gao”
-(J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93; arXiv:2510.14804).
+**The registered form of Erdős Problem 775, as a statement.** Whether there is a $3$-uniform
+hypergraph on $n$ vertices that contains cliques (maximal complete subgraphs) of at least $n - O(1)$
+different sizes is posed in Erdős Problems, Problem 775 (erdosproblems.com/775), which reports (as
+of 28 November 2026) “The answer is no, as proved by Gao” (J. Gao, On cliques in hypergraphs, J.
+Combin. Theory Ser. B 180 (2026), 84–93; arXiv:2510.14804).
 
 As of 7 December 2026, the first hypergraph part is settled by Theorem 1.1 of J. Gao, “On cliques in
 hypergraphs”, J. Combin. Theory Ser. B 180 (2026), 84–93 (text and numbering of arXiv:2510.14804v3):
