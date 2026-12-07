@@ -64,9 +64,12 @@ def RandomizedLearner.IsPrivate {X : Type*} [MeasurableSpace X] {n : ℕ}
   Crypto.Privacy.DifferentiallyPrivate Crypto.Privacy.hammingAdj
     (fun S => A.coins.map (fun ω => A.learn ω S)) (ε : ℝ) δ
 
-/-- Fixed-learner randomized PAC accuracy over a distribution family.
-The product law includes both iid samples and independent internal coins.
-For realizable distributions the threshold is simply `α`. -/
+/-- A randomized learner on `n` examples is `(α, β)`-accurate for the class `H` over a family of
+probability distributions, where `0 < α < 1` and `0 < β < 1`, if for every distribution `D` in the
+family the event that its released classifier has error at most the optimal error of `H` under `D`
+plus `α` is measurable in the coins and the sample and has probability at least `1 - β` under the
+product of the coin law and `n` independent draws from `D`. For realizable distributions the
+threshold is simply `α`. -/
 def RandomizedLearner.IsAccurate {X : Type*} [MeasurableSpace X] {n : ℕ}
     (A : RandomizedLearner X n) (H : ConceptClass X Bool)
     (α β : Ioo (0 : ℝ≥0) 1) (𝒟 : Set (Measure (X × Bool))) : Prop :=
