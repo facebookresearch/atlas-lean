@@ -1,4 +1,4 @@
-# Fréchet's Problem 117 has a negative answer
+# Negation of Fréchet's Problem 117, as a statement
 
 There is a $1$-periodic continuous
 map $\gamma : \mathbb{R} \to \mathbb{R}^3$, injective on $[0, 1)$, that has an oriented
