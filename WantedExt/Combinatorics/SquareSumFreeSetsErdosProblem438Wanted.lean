@@ -24,7 +24,7 @@ namespace MathlibExt.Combinatorics.SquareSumFreeSetsErdosProblem438Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #438, https://www.erdosproblems.com/438 (status
-SOLVED). UnsolvedMath record UM-30006869 (`EP-438`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006869 (`EP-438`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A + A` includes the sums `a + a`; excluding them changes the maximum by `O(√N)` only (the `a` with
 `2a` a square). The answer is stated as `max |A| / N → 11/32`, the maximum being an `sSup` over a

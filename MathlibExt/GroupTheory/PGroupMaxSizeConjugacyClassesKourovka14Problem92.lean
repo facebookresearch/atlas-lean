@@ -31,8 +31,9 @@ of maximum size.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.92 (G.
-Fernández-Alcober). UnsolvedMath record UM-00701076 (`KOU-14.92`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Fernández-Alcober). UnsolvedMath record UM-00701076 (`KOU-14.92`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The question is read existentially (some odd prime `p` and some finite `p`-group), which is what the
 Archive answer "Yes, there are, for `p = 3`" settles; nothing is claimed for every odd `p`. The size
