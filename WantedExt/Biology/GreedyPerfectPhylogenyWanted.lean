@@ -67,9 +67,12 @@ def ValidStates {C S : Type} [Fintype C] {k : ℕ}
       IsEdge H P D → σ P q.1 = s₀ → σ D q.1 = q.2 →
       IsEdge H P' D' → σ P' q.1 = s₀ → σ D' q.1 = q.2 → P = P' ∧ D = D'
 
-/-- A zero-root perfect phylogeny, encoded by the existing hierarchy predicate. The nodes
-are clusters, leaves are singletons, and edges are immediate strict inclusions, so internal
-nodes have at least two children and there is no edge above the root. -/
+/-- A zero-root perfect phylogeny for the matrix `M` with unedited state `s₀`: `H` is a
+hierarchy on the cells (`IsHierarchy Finset.univ H`), and some assignment `σ` of states to its
+clusters satisfies `ValidStates M s₀ H σ` (the root unedited, the leaves the rows of `M`, an
+edited character keeping its state at every descendant, each mutation arising on at most one
+edge). The nodes are clusters, leaves are singletons, and edges are immediate strict
+inclusions, so internal nodes have at least two children and there is no edge above the root. -/
 def IsZeroRootPerfectPhylogeny {C S : Type} [Fintype C] [DecidableEq C] {k : ℕ}
     (M : C → Fin k → S) (s₀ : S) (H : Finset (Finset C)) : Prop :=
   IsHierarchy Finset.univ H ∧ ∃ σ, ValidStates M s₀ H σ
