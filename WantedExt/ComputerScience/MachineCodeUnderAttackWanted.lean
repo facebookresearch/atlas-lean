@@ -16,7 +16,9 @@ public import Mathlib.Logic.Function.Basic
 
 namespace Cslib.ControlFlowIntegrity
 
-/-- The machine's ten instruction forms, with natural-number immediates and 32 registers. -/
+/-- The machine's ten instruction forms, with natural-number immediates `w` and registers in
+`Fin 32`: `label w`, `add rd rs rt`, `addi rd rs w`, `movi rd w`, `bgt rs rt w`, `jd w`,
+`jmp rs`, `ld rd rs w`, `st rd w rs` and `illegal`. -/
 inductive Instruction where
   | label (w : ℕ)
   | add (rd rs rt : Fin 32)
@@ -30,9 +32,11 @@ inductive Instruction where
   | illegal
   deriving DecidableEq
 
-/-- A state for a nonempty program of length `n`. Code occupies addresses below `n`,
-data occupies all remaining addresses, and words and the program counter are natural numbers.
-The program's entry address is zero; an arbitrary state need not be at the entry. -/
+/-- A state for a nonempty program of length `n`: a code memory `code` on the addresses below
+`n`, a data memory `data` on all remaining addresses, a register file `registers` assigning a
+word to each of the 32 registers, and a program counter `pc`. Words and the program counter are
+natural numbers. The program's entry address is zero; an arbitrary state need not be at the
+entry. -/
 structure State (n : ℕ+) where
   code : Fin n → ℕ
   data : {a : ℕ // (n : ℕ) ≤ a} → ℕ
@@ -44,7 +48,15 @@ def State.read {n : ℕ+} (s : State n) (a : ℕ) : ℕ :=
   if h : a < (n : ℕ) then s.code ⟨a, h⟩
   else s.data ⟨a, Nat.le_of_not_gt h⟩
 
-/-- The instruction's register, memory and counter effects. The normal-step relation
+/-- The effect of instruction `i` on state `s`, or `none` when it has no successor; each case
+changes only the components it names. `label w` adds one to `pc`. `add rd rs rt`,
+`addi rd rs w` and `movi rd w` set register `rd` to `registers rs + registers rt`,
+`registers rs + w` and `w` respectively, and add one to `pc`. `bgt rs rt w` sets `pc` to `w`
+if `registers rt < registers rs`, and adds one to it otherwise. `jd w` sets `pc` to `w`, and
+`jmp rs` sets it to `registers rs`. `ld rd rs w` sets register `rd` to
+`s.read (registers rs + w)` and adds one to `pc`. If `n ≤ registers rd + w`, `st rd w rs` sets
+the data word at address `registers rd + w` to `registers rs` and adds one to `pc`; otherwise,
+with that address in code, it gives `none`. `illegal` gives `none`. The normal-step relation
 separately checks instruction fetch and the successor counter. -/
 def execute {n : ℕ+} (i : Instruction) (s : State n) : Option (State n) :=
   match i with
@@ -78,7 +90,7 @@ def execute {n : ℕ+} (i : Instruction) (s : State n) : Option (State n) :=
   | .illegal => none
 
 /-- Normal execution fetches and decodes code at the current counter, executes its effects,
-and requires the next counter to remain in code. Code is never modified. -/
+and requires the next counter to remain in code. -/
 def normalStep {n : ℕ+} (decode : ℕ → Instruction) (s t : State n) : Prop :=
   ∃ h : s.pc < (n : ℕ), execute (decode (s.code ⟨s.pc, h⟩)) s = some t ∧ t.pc < (n : ℕ)
 
