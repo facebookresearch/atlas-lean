@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Fourier/AddCircle/WienerOneOverF.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea12e442862971dc79938ead4e93cfb8bc00ae69f4b491ebd7c17255dc734e14", "rationale": "Moved from WantedExt/Analysis/WienerOneOverFWanted.lean (retired row) when its theorem_wanted wiener_inverse_closed was proved: same declaration names and statements for InWienerAlgebra and wiener_inverse_closed, with the proof Also: Add the Wiener–Lévy declaration from WantedExt/Analysis/WienerLevyWanted.lean with its exact statement and attribution, proved using the existing Wiener Banach algebra and Riesz calculus."}
+  ]
+}

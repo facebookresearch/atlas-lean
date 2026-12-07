@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/WienerLevyWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1b573667d4e726cfcb23f03d2dd60645daeb60723dffd0bca51598a02aca0c6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992) Also: Move the proved Wiener–Lévy theorem and its predicate without changing their qualified names or statements and re-export them through the existing module.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "7e4eb4d65d9304a62eaac00bf40656729cf153dfb2d619081fb38881780f3234"}
+  ]
+}
