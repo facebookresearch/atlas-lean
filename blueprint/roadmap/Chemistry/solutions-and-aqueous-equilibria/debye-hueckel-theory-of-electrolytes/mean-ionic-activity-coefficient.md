@@ -20,19 +20,15 @@ $a_B=a_\pm^{\nu}$.
 
 Undergraduate physical chemistry; $\gamma_\pm$ is what galvanic-cell measurements and Debye–Hückel theory both produce.
 
-## Depends on
+## Expansion
+
+A definition. The relation $\mu_B=\mu_B^\circ+\nu RT\ln a_\pm$ follows from $\mu_B=\nu_+\mu_++\nu_-\mu_-$ (DeVoe Eq. 10.3.3), whose electric-potential terms cancel by electroneutrality (Eq. 10.3.5), and the single-ion activity forms; DeVoe writes it as Eqs. 10.3.9–10.3.11 with the pressure factor.
+
+Statement prerequisites:
 
 - [Chemical potential in terms of relative activity](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
 - [Activity determines the molality-basis activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md)
 - [Molality of a solution](../concentration-units-of-solutions/molality.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-A definition. The relation $\mu_B=\mu_B^\circ+\nu RT\ln a_\pm$ follows from $\mu_B=\nu_+\mu_++\nu_-\mu_-$ (DeVoe Eq. 10.3.3), whose electric-potential terms cancel by electroneutrality (Eq. 10.3.5), and the single-ion activity forms; DeVoe writes it as Eqs. 10.3.9–10.3.11 with the pressure factor.
 
 ## Sources
 
