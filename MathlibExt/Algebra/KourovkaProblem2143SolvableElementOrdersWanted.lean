@@ -53,7 +53,7 @@ def conjecture : Prop :=
 abbrev A5 : Type := alternatingGroup (Fin 5)
 
 /-- `A₅` has `60` elements. -/
-theorem card_A5 : Fintype.card A5 = 60 := by
+private theorem card_A5 : Fintype.card A5 = 60 := by
   rw [card_alternatingGroup, Fintype.card_fin]
   decide
 
@@ -70,7 +70,7 @@ theorem cnt10 : Fintype.card {a : A5 // a ^ 10 = 1} = 40 := by decide +kernel
 theorem cnt6 : Fintype.card {a : A5 // a ^ 6 = 1} = 36 := by decide +kernel
 
 /-- `A₅` is not solvable: it is perfect (`commutator_alternatingGroup_eq_top`) and nontrivial. -/
-theorem A5_not_solvable : ¬ Group.IsSolvable A5 := by
+private theorem A5_not_solvable : ¬ Group.IsSolvable A5 := by
   have : Nontrivial A5 := Fintype.one_lt_card_iff_nontrivial.1 (by rw [card_A5]; norm_num)
   have : Group.IsPerfect A5 := ⟨commutator_alternatingGroup_eq_top (by simp)⟩
   exact Group.IsPerfect.not_isSolvable A5
