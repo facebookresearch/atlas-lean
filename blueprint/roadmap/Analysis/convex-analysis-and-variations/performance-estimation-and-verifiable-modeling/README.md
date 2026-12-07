@@ -1,8 +1,9 @@
 # Performance estimation and verifiable modeling
 
-Graduate-to-frontier roadmap for computer-assisted worst-case optimization analysis, beginning with exact function and operator interpolation conditions.
+Graduate-to-frontier roadmap for Performance Estimation Problems (PEP) and computer-assisted worst-case optimization proofs, covering exact interpolation conditions, Gram-matrix SDP lifting, dual sum-of-squares certificates, and the worked one-step gradient descent capstone.
 
 - [Function and operator interpolation](function-and-operator-interpolation/README.md)
+- [Performance estimation semidefinite framework](performance-estimation-semidefinite-framework/README.md)
 
 ## Related topics
 
