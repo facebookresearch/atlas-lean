@@ -52,8 +52,8 @@ noncomputable def generator (d : ℕ) (lambda1 lambda2 γ : ℝ≥0) (S : Finset
     else f (Function.update ξ x 0) - f ξ
 
 /-- One-time probability laws of the finite-rate process started at `ξ₀`, specified by
-its Kolmogorov forward equations on all finite-site observables. Such observables and their
-generators are bounded and measurable. Only nonnegative times are used. -/
+its Kolmogorov forward equations on all finite-site observables. Only nonnegative times are
+used. -/
 def IsFiniteRateProcess (d : ℕ) (lambda1 lambda2 γ : ℝ≥0) (ξ₀ : Configuration d)
     (μ : ℝ → ProbabilityMeasure (Configuration d)) : Prop :=
   μ 0 = diracProba ξ₀ ∧

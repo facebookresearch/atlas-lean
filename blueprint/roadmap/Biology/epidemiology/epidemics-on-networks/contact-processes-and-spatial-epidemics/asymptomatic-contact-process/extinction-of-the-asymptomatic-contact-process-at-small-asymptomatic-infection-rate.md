@@ -8,7 +8,9 @@ New infections are always asymptomatic. The process goes **extinct** if, from an
 
 **Theorem.** For every $\gamma < 1/(4d-1)$ there is $\lambda_1(\gamma) > 0$ such that the process goes extinct whenever $\lambda_1 < \lambda_1(\gamma)$, even in the limit $\lambda_2 = \infty$.
 
-By contrast, the mean-field model $u_1' = (\lambda_1 u_1 + \lambda_2 u_2)(1-u_1-u_2) - (\gamma+1)u_1$, $u_2' = \gamma u_1 - u_2$ has an epidemic if and only if $\lambda_1 + \gamma\lambda_2 > 1 + \gamma$, so for every $\gamma > 0$ it predicts an epidemic once $\lambda_2$ is large. The spatial model does not: local interactions cap how many times one symptomatic site can infect its neighbours.
+## Remarks
+
+The source's claims beyond the statement above. Lanchier (2026), Abstract: "Belhadji, Lanchier and Mercer proved that, in the nonspatial mean-field approximation, there is survival if and only if $\lambda_1+\gamma\lambda_2>1+\gamma$, showing in particular that, for all $\gamma>0$, there is survival for $\lambda_2$ sufficiently large."
 
 ## Expansion
 
