@@ -26,22 +26,17 @@ open MathlibExt.Biology.Epidemiology
 /-- Unrounded offspring scaled by the susceptible fraction; division is in `ℝ`. -/
 noncomputable def scaledOffspring (S N k : ℕ) : ℝ := (S : ℝ) / N * k
 
-/-- New exposures with a supplied integer-rounding convention and susceptible cap.
-The source leaves the rounding convention unspecified. -/
+/-- The new exposures `min(S, rounding((S/N)·k))`: the offspring count `k` scaled by the
+susceptible fraction `S/N`, rounded by the supplied map and capped at `S`. The source leaves the
+rounding convention unspecified. -/
 noncomputable def exposures (rounding : ℝ → ℕ) (S N k : ℕ) : ℕ :=
   min S (rounding (scaledOffspring S N k))
 
-/-- Simultaneous updates from the old state, in susceptible, exposed, infectious,
-and removed order. Binomial support and the exposure cap ensure valid subtraction. -/
+/-- The next state `(S - ΔE, E + ΔE - ΔI, I + ΔI - ΔR, R + ΔR)` in susceptible, exposed,
+infectious and removed order, computed simultaneously from the old state. In the chain-binomial
+step, `ΔE ≤ S` by the cap and `ΔI ≤ E`, `ΔR ≤ I` by binomial support, so no truncation occurs. -/
 def nextState (S E I R ΔE ΔI ΔR : ℕ) : Fin 4 → ℕ :=
   ![S - ΔE, E + ΔE - ΔI, I + ΔI - ΔR, R + ΔR]
-
-/-- Contact-rate calibration with mean onset-to-isolation time `D = 1 / r`, using the
-existing SEIR next-generation reproduction number. -/
-theorem contactRate_calibration (c ε r : ℝ) (hc : 0 ≤ c) (hε : 0 < ε) (hr : 0 < r) :
-    c = NextGenerationMatrix.R0 !![0, c; 0, 0] !![ε, 0; -ε, r] / (1 / r) := by
-  rw [SEIR.R0_eq hc hε hr]
-  field_simp
 
 /-- **Chain-binomial SEIR day with Poisson transmission.** Fix a positive closed patch
 with natural compartment counts summing to its population. The probability space describes
@@ -54,8 +49,7 @@ Round the susceptible-scaled offspring sum with the supplied map `rounding`, the
 preserve the population almost surely. Removal and progression have the binomial means,
 with derivatives at zero equal to the one-day Euler coefficients `I` and `E`. The unrounded
 transmission mean is `c S I / N`. The comparison vector is the existing `SEIR.seirField`;
-its reproduction number and contact-rate calibration use `SEIR.R0_eq` and
-`contactRate_calibration`.
+its reproduction number is given by `SEIR.R0_eq`.
 
 The exposure rule is not Bernoulli thinning: with one offspring and a susceptible fraction
 strictly between zero and one half, nearest rounding gives a point mass at zero, different
