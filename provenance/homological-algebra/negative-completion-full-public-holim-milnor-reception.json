@@ -1,0 +1,81 @@
+{
+  "schema": "homological-algebra-public-source-reception-v1",
+  "public_source_commits": [
+    "070a14a7e9cbda90a0b123a6b914595181b09cb1",
+    "89f8e392a77b15d1bba9a5f8e13c21965973fda6"
+  ],
+  "received_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimDyadicArithmetic.lean",
+      "blob": "dd9e0929d7cb9cf5de361baba22c73d787853d75",
+      "sha256": "9adeaaff2f35a7829ba20e1a2529b870592d3a5653518f16c6cc7b444ad1180a"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimit.lean",
+      "blob": "b759e2081f77eecd8c7445934bbb7f73e378ad59",
+      "sha256": "305f9996641dda1f83c2086b6cf7c1357cb6a698589481bd3e783fef0b5b44b2"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitAdditive.lean",
+      "blob": "e35e90f9f19f7c162b176fa669afff1105213f44",
+      "sha256": "f8d9e7e41a7dfdcbe253e9f11e0b573c543c88ee1fa354d6f99c404e1527d840"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitCoefficients.lean",
+      "blob": "0e933e1a0964bb176f242d5aeb20e2275dcaaeeb",
+      "sha256": "47e053d46c215d22dd2da6b661c70b72d154c7c7944571e429c328bc0ded6042"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitNaturality.lean",
+      "blob": "a410e73e82ebc0ac7a60a2ab9e5507b7a5ee04bb",
+      "sha256": "763b287397c38b9ec8873d81630f115be7e913e9901798397e1ed1b3c8746d11"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitSingle.lean",
+      "blob": "064ee265ad8a5f0733e0672d9bc948617e3f7421",
+      "sha256": "ea3e8f0ec288276aab1e8c895f9ee027e569029e20df2a5d7638d307f932dcb7"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/ProductFunctorComparison.lean",
+      "blob": "fe7b5d295db4b6ec02be566216158298f555460a",
+      "sha256": "fbd98ad56504f5629dbc75d00774948ffffcf789f9ac651f48b1a8cd6948dfe1"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialFunctorComparison.lean",
+      "blob": "d7071ee80c26cbde312f382d3c136c073a12813f",
+      "sha256": "a53046fc5577de910518dad76abbe1cdbe54f00f5603bd9ff2c99f599ab6d4d4"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialHolimAlternatingOrderThree.lean",
+      "blob": "41563fb4a45f8b63bf9baa4e29d87a6208ff549d",
+      "sha256": "f14585561b490f16e4ec4684886ed219281443e48d19e231db7c618a4d33ba90"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialHolimDoublingIntegers.lean",
+      "blob": "1b38feec0bf5ff5668c9db5d4c51f872da03189d",
+      "sha256": "af9793cd632cc54bc71c2e65d1b2b2a5b1c1bdd451906930df0dda15b087aadf"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/Grp/SequentialMittagLeffler.lean",
+      "blob": "ea15d582f12713763dfdb9521651aeefbca8bb6c",
+      "sha256": "4fe233e6ceeb5d7fb95dbb20311e91c3d10db10b5dd7414d3afc944e9bd34c4e"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnor.lean",
+      "blob": "639ee13b7247346051f458898a961f2e7ece13ad",
+      "sha256": "a6bb59df050562e991254db08b96f9a1b2cf7662efb58d8ebb44b416fedde6f7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialMilnorSplit.lean",
+      "blob": "09e130fb44e2682b38d0b3848aad9c97c87c1ec9",
+      "sha256": "7d8e283e16ed889e6dfe83c1d7849c8807739da649e374b5838207209350269a"
+    }
+  ],
+  "cohorts": [
+    "Actual weighted periodic/finite-column provider #25577/#25030",
+    "Actual holim #24556 and Milnor #24636"
+  ],
+  "new_authored_API_lines": 0,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
