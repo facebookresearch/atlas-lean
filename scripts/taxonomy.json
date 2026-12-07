@@ -27301,6 +27301,7 @@
   "WantedExt/GroupTheory/SchurMultiplierRankPGroupKourovka4Problem67Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Schur multipliers of p-groups"},
   "WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Groups separating cyclic subgroups"},
   "WantedExt/GroupTheory/SimpleGroupLawUnboundedOrdersKourovka1Problem83Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Simple groups in proper varieties"},
+  "WantedExt/GroupTheory/SimpleGroupOrderSixtyWanted": {"to": "GroupTheory/finite-simple-groups", "title": "Composition series and the Holder program"},
   "WantedExt/GroupTheory/SimpleGroupQuaternionSylowKourovka1Problem80Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Glauberman Z*-theorem"},
   "WantedExt/GroupTheory/SimpleIntermediateGrowthKourovka9Problem8Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth of groups"},
   "WantedExt/GroupTheory/SimpleTwoGeneratorEmbeddingKourovka4Problem59Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Boone–Higman theorem"},
