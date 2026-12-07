@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FrattiniCenterFirstCohomologyKourovka17Problem2.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c63bde174bc0dcd9e3baec32ac8d9078afc261e45cac067e88e70403722735d0", "rationale": "Moved from WantedExt/GroupTheory/FrattiniCenterFirstCohomologyKourovka17Problem2Wanted.lean when the wanted statement was proved; same names and statements Also: The November 25 review by akiezun requested that the matrix construction be private and that the module docstring distinguish its witness from Abdollahi’s examples. The earlier ATLAS docstring edits still await backport. Also: Proof steps that restate the goal use `change` instead of `show`, and unused binders are unnamed, as the November 25 review by akiezun noted. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
