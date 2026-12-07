@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.CRTOrderStrata
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.CRTOrderStrata
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 
 /-! The point `60` has coordinates `(12,6)` modulo `16` and `9`. It passes from order one
@@ -131,5 +131,58 @@ private theorem criterion_repeat : IsIso (orderInclusion A (show 1 ≤ 2 by deci
     (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ ↦ rfl) Nat.prime_two Nat.prime_three (by decide) (by decide) (by decide)
     (show 1 ≤ 2 by decide)).2 (by decide)
+
+private abbrev cubeFiber {S : Type} [CommRing S] :=
+  Types.equalizerIso ((𝟙 S : S ⟶ S) ^ (2 + 1)) (0 : S ⟶ S)
+
+private def cubeElt {S : Type} [CommRing S] (a : S) (ha : a ^ 3 = 0) :
+    {x : S // ((𝟙 S : S ⟶ S) ^ (2 + 1)) x = (0 : S ⟶ S) x} :=
+  ⟨a, (evalPower (𝟙 S) 3 a).trans ha⟩
+
+private theorem fiberRead {S : Type} [CommRing S]
+    (x : {a : S // ((𝟙 S : S ⟶ S) ^ (2 + 1)) a = (0 : S ⟶ S) a}) :
+    coord S 2 (cubeFiber.inv x) = x.val :=
+  ConcreteCategory.congr_hom (Types.equalizerIso_inv_comp_ι _ _) x
+
+private theorem fiberReadPack {S : Type} [CommRing S]
+    (x : {a : S // ((𝟙 S : S ⟶ S) ^ (2 + 1)) a = (0 : S ⟶ S) a}) :
+    (cubeFiber.hom (cubeFiber.inv x)).val = x.val := by
+  have h := ConcreteCategory.congr_hom (Types.equalizerIso_hom_comp_subtype
+    ((𝟙 S : S ⟶ S) ^ (2 + 1)) (0 : S ⟶ S)) (cubeFiber.inv x)
+  exact h.trans (fiberRead x)
+
+private abbrev ordinaryDisk (S : Type) [CommRing S] :=
+  higherInfinitesimals.typeDiskEquiv (S := S) (fun _ _ ↦ rfl) (fun _ ↦ rfl) 2
+
+private theorem readOrdinaryDiskInv {S : Type} [CommRing S] (x : {a : S // a ^ 3 = 0}) :
+    coord S 2 ((ordinaryDisk S).symm x) = x.val := by
+  change coord S 2 (cubeFiber.inv (cubeElt x.val x.property)) = x.val
+  exact fiberRead _
+
+example :
+    let z := (comparison 2).hom (cubeFiber.inv (cubeElt (60 : A) (by decide)))
+    (coord (ZMod 16) 2 z.1, coord (ZMod 9) 2 z.2) = (12, 6) := by
+  let x := cubeFiber.inv (cubeElt (60 : A) (by decide))
+  let y := higherInfinitesimals.crtPowerEquiv cop 2 (ordinaryDisk A x)
+  unfold comparison crtOrderIso
+  change (coord (ZMod 16) 2 ((ordinaryDisk (ZMod 16)).symm y.1),
+    coord (ZMod 9) 2 ((ordinaryDisk (ZMod 9)).symm y.2)) = _
+  rw [readOrdinaryDiskInv, readOrdinaryDiskInv]
+  change crt (cubeFiber.hom x).val = _
+  rw [fiberReadPack]
+  decide
+
+example : coord A 2 ((comparison 2).inv
+    (cubeFiber.inv (cubeElt (12 : ZMod 16) (by decide)),
+      cubeFiber.inv (cubeElt (6 : ZMod 9) (by decide)))) = 60 := by
+  let x := cubeFiber.inv (cubeElt (12 : ZMod 16) (by decide))
+  let y := cubeFiber.inv (cubeElt (6 : ZMod 9) (by decide))
+  unfold comparison crtOrderIso
+  change coord A 2 ((ordinaryDisk A).symm ((higherInfinitesimals.crtPowerEquiv cop 2).symm
+    (ordinaryDisk (ZMod 16) x, ordinaryDisk (ZMod 9) y))) = _
+  rw [readOrdinaryDiskInv]
+  change crt.symm ((cubeFiber.hom x).val, (cubeFiber.hom y).val) = _
+  rw [fiberReadPack, fiberReadPack]
+  exact crt.injective ((crt.apply_symm_apply _).trans (by decide))
 
 end CRTOrderStrataTest
