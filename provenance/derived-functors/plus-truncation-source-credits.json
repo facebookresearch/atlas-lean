@@ -14,62 +14,56 @@
   "files": [
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusLeftTExact.lean",
-      "published_sha256": "926f32dc04062eb0d3ce6550313c6ba24df9c1a92a2306d432c0935e78a9e43f",
+      "published_sha256": "07829e4209cadeb17efef9991e76666c7b7ac192b372cb0b9fa8b7f53a4ac181",
       "classification": "adapted lower-bound proof from AxiomMath/Stacks Leray; authored native API interface",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelComparison.lean",
-      "published_sha256": "30f2c70603e723eba515fdb42d251af00d529508c7fdb04c591280b98412f660",
+      "published_sha256": "9038c76769a1bd383c0e600af68424ae56d939b433c6f461b8a08e54413cda47",
       "classification": "authored model-comparison mathematics using native Mathlib APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelNaturality.lean",
-      "published_sha256": "42a9f96c7bbe8e9984fa6807b29cd9c6ccce1fd1d62cde37783ae8f653c68106",
+      "published_sha256": "d4b982b3dd99f128f52b48e47abfb3a2372424ca39cdda9b8e1722deca192841",
       "classification": "authored model and coefficient naturality using native Mathlib APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
-      "published_sha256": "0cc9836b32ae6542c8cc3b6aed9c7312257401f2453b2dcbfa3ffec2d5772c78",
+      "published_sha256": "d714e7dddc27eaec600ad95fa6d5877c1d51b38db0cb1d034229875d8aa291d3",
       "classification": "copied AxiomMath/Stacks declaration and proof code; Meta/source notices and mathematical documentation updated",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingleComparison.lean",
-      "published_sha256": "ed3bff2c490641c3e8bce5bc870a9a58b330d934461778798373a2abfa865b6f",
+      "published_sha256": "d52cea3c6f03f7f58f1ab0fb54f02292eb0f75bf484dad170105424cb6e1d134",
       "classification": "adapted Basic and Exactness comparison proofs, with one public named helper chain",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedSingleUnit.lean",
-      "published_sha256": "b9f2d3cc71e09fd86d5221077dccaedc18c8821abe5330329fd69846bdf5affc",
+      "published_sha256": "53b0df2a90b84a2cc0a5f75746fe122dd129268052173e1cc5e0087e9ab3cc24",
       "classification": "adapted generic cycle and unit normalization from the six credited AxiomMath/Stacks files",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingle.lean",
-      "published_sha256": "fa5ff4934a71dcf8b62df6d7553c30d2a64079ee66229a0b0510bfead2c6ec6f",
+      "published_sha256": "baae6ee244a9ffb4c8704d6f4c7faab1d857877004c7f3b1b8f02589c571f54c",
       "classification": "public singleton interface with adapted degree-zero exactness argument and shared named helper constructors",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusVerticalTruncation.lean",
-      "published_sha256": "c7f388994b68c33047d5e3a40439d6b1822f89373156b546e0ffaaeda2f355e3",
+      "published_sha256": "4b41fabcf8f882775dd30f9a61fa7400d06ff3e33eadd633e402bed995df8eb0",
       "classification": "authored lower-truncation and cohomology-edge mathematics using native Mathlib APIs",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendHomotopy.lean",
-      "published_sha256": "aee5b87da8ecec7335657dab5273f80706b516cbfe170f0d032307b1f590803c",
+      "published_sha256": "9b42b8fe1eae2af1cb74c1920cef7bcc072c29df61148e48a75b68c6a33f94a1",
       "classification": "adapted extension/homotopy comparison from AxiomMath/Stacks; typed native quotient components",
-      "has_imported_legacy_origin_row": false
-    },
-    {
-      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleDerivedSectionsVerticalTruncation.lean",
-      "published_sha256": "3575f5c7951797b24f0381b6a19794f4a4c1157f8ff879cf054046683555a2fb",
-      "classification": "compatibility import shim; no duplicate site-specific mathematics or local finite-limit instance",
       "has_imported_legacy_origin_row": false
     },
     {
@@ -80,7 +74,7 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusModelResolutionTests.lean",
-      "published_sha256": "e2e9fdc3bcbcfa5ab034d909e09e05fd82b9d3ae4ffb5c2ce3c0a2571cacaa8b",
+      "published_sha256": "f5dd6fcf437cdee131389a54bb451d8a3bafcb4e1ab24afc8e60ba067448d059",
       "classification": "authored native-chosen injective-model, independent-unit reader, scalar and universe inference tests",
       "has_imported_legacy_origin_row": false
     }

@@ -14,7 +14,9 @@ Source code copied from:
 revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source files carry no individual author or copyright notice.
-Modification notice: the original 337-line module payload was copied verbatim; retain its declaration and proof code and supplement the copyright and mathematical reference text.
+Modification notice: the original 337-line module payload was copied verbatim;
+retain its declaration and proof code and supplement the copyright and
+mathematical reference text.
 -/
 
 module
@@ -115,9 +117,9 @@ lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : DerivedCat
 natural isomorphism `τ^{<c} ⋙ H^i ≅ H^i` for `i < c`. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
-  haveI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
+  have : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncLTι_app c i hi
-  haveI := NatIso.isIso_of_isIso_app
+  have := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i))
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
@@ -126,9 +128,9 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
 natural isomorphism `H^i ≅ τ^{≥c} ⋙ H^i` for `c ≤ i`. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
-  haveI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
+  have : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncGEπ_app c i hi
-  haveI := NatIso.isIso_of_isIso_app
+  have := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
@@ -176,14 +178,14 @@ namespace Plus
 composing it with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into
 `D(C)`. -/
 instance (q : ℤ) : (singleFunctor C q).Faithful :=
-  haveI : (singleFunctor C q ⋙ Plus.ι).Faithful :=
+  have : (singleFunctor C q ⋙ Plus.ι).Faithful :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Faithful
   Functor.Faithful.of_comp _ Plus.ι
 
 /-- **The single functor into the bounded below derived category is full**, because composing it
 with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into `D(C)`. -/
 instance (q : ℤ) : (singleFunctor C q).Full :=
-  haveI : (singleFunctor C q ⋙ Plus.ι).Full :=
+  have : (singleFunctor C q ⋙ Plus.ι).Full :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Full
   Functor.Full.of_comp_faithful _ Plus.ι
 
@@ -215,9 +217,9 @@ lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : Plus C) :
 bounded below derived category. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
-  haveI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
+  have : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncLTι_app c i hi
-  haveI := NatIso.isIso_of_isIso_app
+  have := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i))
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
@@ -226,9 +228,9 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
 the bounded below derived category. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
-  haveI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
+  have : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
       (homologyFunctor C i)).app X) := isIso_homologyMap_truncGEπ_app c i hi
-  haveI := NatIso.isIso_of_isIso_app
+  have := NatIso.isIso_of_isIso_app
     (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))

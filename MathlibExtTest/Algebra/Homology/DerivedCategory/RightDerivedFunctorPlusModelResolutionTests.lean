@@ -14,6 +14,7 @@ import Mathlib.Algebra.Category.ModuleCat.Injective
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusModelNaturality
 import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusLeftTExact
+import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusSingle
 import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleAbelianSheafInstances
 
 /-!
@@ -340,6 +341,24 @@ example :
     (F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor C 0).obj A)).IsGE 0 :=
   F.rightDerivedFunctorPlus_obj_isGE ((DerivedCategory.Plus.singleFunctor C 0).obj A) 0
 
+-- The singleton unit and comparison recover the integral coefficient one.
+example :
+    F.rightDerivedZeroIsoSelf.hom.app A
+      ((F.rightDerivedFunctorPlusSingleIso 0).hom.app A
+        ((F.rightDerivedFunctorPlusSingleUnit 0).app A (1 : ℤ))) = (1 : ℤ) := by
+  have h : F.rightDerivedFunctorPlusSingleUnit 0 ≫
+      (F.rightDerivedFunctorPlusSingleIso 0).hom ≫ F.rightDerivedZeroIsoSelf.hom = 𝟙 F := by
+    rw [← Category.assoc, F.rightDerivedFunctorPlusSingleIso_zero_unit,
+      ← F.rightDerivedZeroIsoSelf_inv]
+    exact F.rightDerivedZeroIsoSelf.inv_hom_id
+  have hvalue := ConcreteCategory.congr_hom (congrArg (fun η => η.app A) h) (1 : ℤ)
+  simpa only [NatTrans.comp_app, NatTrans.id_app, ConcreteCategory.comp_apply,
+    ConcreteCategory.id_apply] using hvalue
+
+example :
+    F.rightDerivedFunctorPlusSingleIso 0 = F.rightDerivedFunctorPlusSingleZeroIso :=
+  F.rightDerivedFunctorPlusSingleIso_zero_eq
+
 end RightDerivedFunctorPlusModelResolutionTests
 
 universe u w
@@ -363,3 +382,16 @@ example (X : Scheme.{u}) :
 example (X : Scheme.{u}) :
     PreservesFiniteLimits (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})) :=
   inferInstance
+
+section IndependentUniverses
+
+universe u₁ u₂ v₁ v₂ w₁ w₂
+
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [Abelian C] [Abelian D] [HasDerivedCategory.{w₁} C] [HasDerivedCategory.{w₂} D]
+  [EnoughInjectives C] (F : C ⥤ D) [F.Additive]
+
+example : F.rightDerivedFunctorPlus.LeftTExact
+    DerivedCategory.Plus.TStructure.t DerivedCategory.Plus.TStructure.t := inferInstance
+
+end IndependentUniverses

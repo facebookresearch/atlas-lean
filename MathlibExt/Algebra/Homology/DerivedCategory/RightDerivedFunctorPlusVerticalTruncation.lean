@@ -83,10 +83,10 @@ theorem homologyToTruncGE_isIso_homologyMap (n : ℤ) (K : Plus C) :
   let u := (TStructure.t.truncLTι (n + 1)).app K
   have hLT : IsIso ((homologyFunctor C n).map u) :=
     isIso_homologyMap_truncLTι_app (n + 1) n (by omega) K
-  haveI := hLT
+  have := hLT
   have hGE : IsIso ((homologyFunctor C n).map ((TStructure.t.truncGE n).map u)) :=
     (NatIso.isIso_map_iff (truncGECompHomologyFunctorIso n n le_rfl) u).1 hLT
-  haveI := hGE
+  have := hGE
   rw [homologyToTruncGE_app, Functor.map_comp]
   infer_instance
 
@@ -179,7 +179,7 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
       · exact (DerivedCategory.Plus.ι.obj Y).isZero_of_isGE n i hin |>.eq_of_src _ _
       · have hie : i = n := by omega
         subst i
-        haveI : IsIso ((DerivedCategory.homologyFunctor C n).map TC.mor₁) := by
+        have : IsIso ((DerivedCategory.homologyFunctor C n).map TC.mor₁) := by
           change IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)
           infer_instance
         apply (cancel_epi ((DerivedCategory.homologyFunctor C n).map TC.mor₁)).1
@@ -190,7 +190,7 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
         have hP : P n := by
           change IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)
           infer_instance
-        haveI : IsIso ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁) :=
+        have : IsIso ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁) :=
           Eq.mpr (congrArg P hi₁) hP
         apply (cancel_mono ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁)).1
         simpa only [zero_comp] using
@@ -200,9 +200,9 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
         · have hni : n < i + 1 := by omega
           exact (DerivedCategory.Plus.ι.obj X).isZero_of_isLE n (i + 1) hni |>.eq_of_tgt _ _
   have hZPlus : Z.IsGE (n + 1) := (DerivedCategory.Plus.isGE_ι_obj_iff Z (n + 1)).1 hZ
-  haveI := hZPlus
+  have := hZPlus
   have hRZ := F.rightDerivedFunctorPlus_obj_isGE Z (n + 1)
-  haveI := hRZ
+  have := hRZ
   let R := F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι
   let TD := R.mapTriangle.obj T
   have hTD : TD ∈ distTriang (DerivedCategory D) := R.map_distinguished T hT
@@ -212,10 +212,10 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
   have hZeroPrev : IsZero ((DerivedCategory.homologyFunctor D (n - 1)).obj TD.obj₃) :=
     (DerivedCategory.Plus.ι.obj (F.rightDerivedFunctorPlus.obj Z)).isZero_of_isGE
       (n + 1) (n - 1) (by omega)
-  haveI : Epi ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
+  have : Epi ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff TD hTD n).2
       (hZero.eq_of_tgt _ _)
-  haveI : Mono ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
+  have : Mono ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff TD hTD (n - 1) n (by omega)).2
       (hZeroPrev.eq_of_src _ _)
   change IsIso ((DerivedCategory.homologyFunctor D n).map TD.mor₁)
@@ -230,17 +230,17 @@ def rightDerivedFunctorPlusSingleToTruncGEHomologyIso (n : ℤ) (K : DerivedCate
         (F.rightDerivedFunctorPlus.obj
           (((DerivedCategory.Plus.TStructure.t (C := C)).truncGE n).obj K)) := by
   let u := (DerivedCategory.Plus.homologyToTruncGE (C := C) n).app K
-  haveI : ((DerivedCategory.Plus.homologyFunctor C n ⋙
+  have : ((DerivedCategory.Plus.homologyFunctor C n ⋙
       DerivedCategory.Plus.singleFunctor C n).obj K).IsGE n := by
     dsimp only [Functor.comp_obj]
     infer_instance
-  haveI : ((DerivedCategory.Plus.homologyFunctor C n ⋙
+  have : ((DerivedCategory.Plus.homologyFunctor C n ⋙
       DerivedCategory.Plus.singleFunctor C n).obj K).IsLE n := by
     dsimp only [Functor.comp_obj]
     infer_instance
-  haveI : IsIso ((DerivedCategory.Plus.homologyFunctor C n).map u) :=
+  have : IsIso ((DerivedCategory.Plus.homologyFunctor C n).map u) :=
     DerivedCategory.Plus.homologyToTruncGE_isIso_homologyMap n K
-  haveI : IsIso ((DerivedCategory.Plus.homologyFunctor D n).map
+  have : IsIso ((DerivedCategory.Plus.homologyFunctor D n).map
       (F.rightDerivedFunctorPlus.map u)) :=
     F.rightDerivedFunctorPlus_isIso_homologyMap_from_single n u
   exact asIso ((DerivedCategory.Plus.homologyFunctor D n).map (F.rightDerivedFunctorPlus.map u))

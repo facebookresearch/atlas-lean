@@ -77,7 +77,7 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
   let G := DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
     DerivedCategory.Plus.homologyFunctor D 0
   let e : G ≅ F := F.rightDerivedFunctorPlusSingleIso 0 ≪≫ F.rightDerivedZeroIsoSelf
-  haveI : PreservesFiniteLimits G := Limits.preservesFiniteLimits_of_natIso e.symm
+  have : PreservesFiniteLimits G := Limits.preservesFiniteLimits_of_natIso e.symm
   have hinj (I : C) [Injective I] : IsIso (η.app I) := by
     have (n : ℤ) :
         Injective (((HomotopyCategory.Plus.singleFunctor C 0).obj I).obj.as.X n) := by
@@ -90,10 +90,10 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
       whiskerLeft_app, whiskerRight_app]
     infer_instance
   let P := injectiveResolution A
-  haveI : Injective (P.cocomplex.X 0) := P.injective 0
-  haveI : Injective (P.cocomplex.X 1) := P.injective 1
-  haveI : IsIso (η.app (P.cocomplex.X 0)) := hinj _
-  haveI : IsIso (η.app (P.cocomplex.X 1)) := hinj _
+  have : Injective (P.cocomplex.X 0) := P.injective 0
+  have : Injective (P.cocomplex.X 1) := P.injective 1
+  have : IsIso (η.app (P.cocomplex.X 0)) := hinj _
+  have : IsIso (η.app (P.cocomplex.X 1)) := hinj _
   have hη : IsIso (η.app A) :=
     RightDerivedFunctorPlusSingle.isIso_app_of_kernelFork
       P.ι_f_zero_comp_complex_d η P.isLimitKernelFork
@@ -105,17 +105,17 @@ theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteL
     dsimp only [η, rightDerivedFunctorPlusSingleUnit, RightDerivedFunctorPlusSingle.singleUnit,
       NatTrans.comp_app,
       whiskerLeft_app, whiskerRight_app]
-  haveI : IsIso (a ≫ m ≫ b) := hfac ▸ hη
-  haveI : IsIso (m ≫ b) := IsIso.of_isIso_comp_left a (m ≫ b)
+  have : IsIso (a ≫ m ≫ b) := hfac ▸ hη
+  have : IsIso (m ≫ b) := IsIso.of_isIso_comp_left a (m ≫ b)
   exact IsIso.of_isIso_comp_right m b
 
 /-- The coefficient-normalized unit in degree zero is an isomorphism
 for a left exact functor. -/
 theorem rightDerivedFunctorPlusSingleUnit_zero_isIso [PreservesFiniteLimits F] :
     IsIso (F.rightDerivedFunctorPlusSingleUnit 0) := by
-  haveI : ∀ A, IsIso ((F.rightDerivedFunctorPlusSingleUnit 0).app A) := by
+  have : ∀ A, IsIso ((F.rightDerivedFunctorPlusSingleUnit 0).app A) := by
     intro A
-    haveI := F.isIso_rightDerivedFunctorPlusUnit_single_homology_zero A
+    have := F.isIso_rightDerivedFunctorPlusUnit_single_homology_zero A
     dsimp only [rightDerivedFunctorPlusSingleUnit, RightDerivedFunctorPlusSingle.singleUnit,
       NatTrans.comp_app,
       whiskerLeft_app, whiskerRight_app]
@@ -127,25 +127,26 @@ with the value of the functor through its unit. -/
 def rightDerivedFunctorPlusZeroIso [PreservesFiniteLimits F] :
     DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D 0 ≅ F := by
-  haveI := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
+  have := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
   exact (asIso (F.rightDerivedFunctorPlusSingleUnit 0)).symm
 
-/-- The degree-zero identification inverts the actual coefficient-normalized derived unit. -/
+/-- Composing the unit `F ⟶ H⁰(R⁺F(-[0]))` with the degree-zero identification
+`H⁰(R⁺F(-[0])) ≅ F` gives the identity natural transformation of `F`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusSingleUnit_comp_zeroIso [PreservesFiniteLimits F] :
     F.rightDerivedFunctorPlusSingleUnit 0 ≫ F.rightDerivedFunctorPlusZeroIso.hom = 𝟙 F := by
-  haveI := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
+  have := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
   exact (asIso (F.rightDerivedFunctorPlusSingleUnit 0)).hom_inv_id
 
-/-- The degree-zero singleton comparison with the ordinary right-derived functor, normalized
-by the actual derived unit. -/
+/-- For a left exact functor `F`, the comparison `H⁰(R⁺F(-[0])) ≅ R⁰F` is the
+identification with `F` induced by its singleton unit, followed by `F ≅ R⁰F`. -/
 def rightDerivedFunctorPlusSingleZeroIso [PreservesFiniteLimits F] :
     DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D 0 ≅ F.rightDerived 0 :=
   F.rightDerivedFunctorPlusZeroIso ≪≫ F.rightDerivedZeroIsoSelf.symm
 
-/-- Under the unit-normalized singleton comparison the actual derived unit is the native
-map to the ordinary degree-zero right-derived functor. -/
+/-- For a left exact functor `F`, composing the singleton unit
+`F ⟶ H⁰(R⁺F(-[0]))` with the degree-zero comparison gives the canonical map `F ⟶ R⁰F`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusSingleUnit_comp_singleZeroIso [PreservesFiniteLimits F] :
     F.rightDerivedFunctorPlusSingleUnit 0 ≫
@@ -153,7 +154,6 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleZeroIso [PreservesFiniteLim
   simp only [rightDerivedFunctorPlusSingleZeroIso, Iso.trans_hom, Iso.symm_hom,
     ← Category.assoc, F.rightDerivedFunctorPlusSingleUnit_comp_zeroIso,
     Category.id_comp, rightDerivedZeroIsoSelf_inv]
-
 
 /-- The singleton comparison carries the coefficient-normalized derived unit
 in degree zero to the canonical map to the zeroth ordinary derived functor. -/
@@ -165,12 +165,12 @@ theorem rightDerivedFunctorPlusSingleIso_zero_unit :
     Iso.symm_hom] using
     RightDerivedFunctorPlusSingle.singleUnit_comp_rightDerivedIso_inv F
 
-/-- For a left exact functor, the singleton comparison at zero equals the
-comparison obtained by inverting the actual derived unit. -/
+/-- For a left exact functor `F`, the comparison `H⁰(R⁺F(-[0])) ≅ R⁰F` computed
+on an injective resolution equals the comparison induced by the singleton unit. -/
 theorem rightDerivedFunctorPlusSingleIso_zero_eq [PreservesFiniteLimits F] :
     F.rightDerivedFunctorPlusSingleIso 0 = F.rightDerivedFunctorPlusSingleZeroIso := by
   apply Iso.ext
-  haveI := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
+  have := F.rightDerivedFunctorPlusSingleUnit_zero_isIso
   apply (cancel_epi (F.rightDerivedFunctorPlusSingleUnit 0)).1
   rw [F.rightDerivedFunctorPlusSingleIso_zero_unit,
     F.rightDerivedFunctorPlusSingleUnit_comp_singleZeroIso]

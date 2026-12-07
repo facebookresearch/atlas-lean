@@ -177,7 +177,6 @@ noncomputable def mapPlusCompιIso :
       HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) :=
   Iso.refl _
 
-
 /-- **The `ℤ`-indexed right derived functor on an injective resolution.** `R ⁿ F` is the
 degree-`n` homology of `F` applied to the extended chosen injective resolution. -/
 noncomputable def rightDerivedPlusIsoRes (n : ℤ) :
@@ -197,7 +196,6 @@ noncomputable def rightDerivedPlusIsoRes (n : ℤ) :
       (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n)
 
-
 /-- **Mathlib's `ℕ`-indexed right derived functor on an injective resolution.** -/
 noncomputable def rightDerivedIsoRes (n : ℕ) :
     F.rightDerived n ≅
@@ -216,7 +214,6 @@ noncomputable def rightDerivedIso (n : ℕ) :
     F.rightDerived n ≅ (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D (n : ℤ)) :=
   rightDerivedIsoRes F n ≪≫ (rightDerivedPlusIsoRes F (n : ℤ)).symm
-
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
@@ -331,7 +328,6 @@ theorem isIso_app_of_kernelFork {G₁ G₂ : C ⥤ D}
     dsimp
     rw [Category.assoc, ← η.naturality f, ← Category.assoc, hl, Category.assoc,
       IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
-
 
 /-- The unit on a singleton, read on its coefficient object through the
 singleton and cohomology identifications. -/

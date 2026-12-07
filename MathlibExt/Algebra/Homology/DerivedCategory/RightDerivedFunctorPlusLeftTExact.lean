@@ -14,7 +14,9 @@ Portions of this file are adapted from:
 revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source files carry no individual author or copyright notice.
-Modification notice: retain the lower-bound argument through an injective model and its derived unit, using the stated independent category and localization universes.
+Modification notice: retain the lower-bound argument through an injective
+model and its derived unit, using the stated independent category and
+localization universes.
 -/
 
 module
@@ -54,19 +56,19 @@ with the same vanishing bound. -/
 theorem rightDerivedFunctorPlus_obj_isGE (X : DerivedCategory.Plus C) (n : ℤ)
     [X.IsGE n] : (F.rightDerivedFunctorPlus.obj X).IsGE n := by
   obtain ⟨L, hL, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso X n
-  haveI := hL
+  have := hL
   let I := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
-  haveI hFI : (F.mapCochainComplexPlus.obj I).obj.IsStrictlyGE n := by
+  have hFI : (F.mapCochainComplexPlus.obj I).obj.IsStrictlyGE n := by
     dsimp [I, Functor.mapCochainComplexPlus]
     infer_instance
-  haveI hQFI : (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n := by
+  have hQFI : (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n := by
     rw [← DerivedCategory.Plus.isGE_ι_obj_iff]
     change (DerivedCategory.Q.obj (F.mapCochainComplexPlus.obj I).obj).IsGE n
     infer_instance
-  haveI hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
+  have hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
     dsimp only [I]
     infer_instance
-  haveI hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
+  have hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
       ((F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q).obj I) n := by
     change (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n
     exact hQFI
@@ -85,7 +87,7 @@ theorem isZero_rightDerivedFunctorPlus_homology_of_lt (X : DerivedCategory.Plus 
     (n i : ℤ) [X.IsGE n] (hi : i < n) :
     IsZero ((DerivedCategory.Plus.homologyFunctor D i).obj
       (F.rightDerivedFunctorPlus.obj X)) := by
-  haveI := F.rightDerivedFunctorPlus_obj_isGE X n
+  have := F.rightDerivedFunctorPlus_obj_isGE X n
   exact DerivedCategory.Plus.isZero_homology_of_isGE _ n i hi
 
 end CategoryTheory.Functor

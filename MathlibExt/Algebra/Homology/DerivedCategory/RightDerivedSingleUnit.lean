@@ -28,7 +28,7 @@ no source package is imported.
 module
 
 public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusSingleComparison
-import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
 /-!
 # Compatibility of singleton comparisons with the derived unit
@@ -51,11 +51,7 @@ open CategoryTheory CategoryTheory.Limits ComplexShape
 
 universe v v' u u' w w'
 
-
-/- Private same-module normalization support, adapted from the exact public
-AxiomMath/Stacks ea58435651f8d008abd1b5ec5e534e75a56957bb generic comparison block.
-This fragment must be appended within the Single module so the existing private
-chosen-resolution comparison helpers retain their original encoding. -/
+/- Comparison maps for extension by zero and its induced cohomology isomorphisms. -/
 
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
@@ -248,9 +244,7 @@ private theorem mapExtendIso_inv_f_eq
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Private source-written comparison normal forms. Adapted from AxiomMath/Stacks
-commit ea58435651f8d008abd1b5ec5e534e75a56957bb, Apache-2.0.
-Same-module draft; Native and acceptance remain pending. -/
+/- Components of the resolution comparison after derived-category localization. -/
 
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 open CategoryTheory CategoryTheory.Limits ComplexShape
@@ -279,11 +273,6 @@ private lemma QhCompιIsoιCompQh_inv_app (K : HomotopyCategory.Plus C) :
     (DerivedCategory.Plus.QhCompιIsoιCompQh C).inv.app K =
       𝟙 ((HomotopyCategory.Plus.ι C ⋙ DerivedCategory.Qh).obj K) := rfl
 
-private lemma head_id {X : Type*} [Category* X] {a b c : X} (q : a ⟶ b) (r : b ⟶ c)
-    (i₁ : a ⟶ a) (i₂ i₃ : c ⟶ c) (h₁ : i₁ = 𝟙 a) (h₂ : i₂ = 𝟙 c) (h₃ : i₃ = 𝟙 c) :
-    i₁ ≫ q ≫ r ≫ i₂ ≫ i₃ = q ≫ r := by
-  subst h₁ h₂ h₃; simp
-
 private lemma ι_map_singleIsoResPlusQh_hom_app_eq (X : C) :
     DerivedCategory.Plus.ι.map ((singleIsoResPlusQh (C := C)).hom.app X) =
       (DerivedCategory.singleFunctorIsoCompQh C 0).hom.app X ≫
@@ -293,12 +282,7 @@ private lemma ι_map_singleIsoResPlusQh_hom_app_eq (X : C) :
     whiskerRight_app, Functor.isoWhiskerRight_inv, Functor.isoWhiskerLeft_inv,
     whiskerLeft_app, singleFunctorιIso_hom_app, resPlusCompιIso_inv_app,
     QhCompιIsoιCompQh_inv_app]
-  exact head_id _ _ _ _ _ rfl
-    (CategoryTheory.Functor.map_id DerivedCategory.Qh (resH.obj X)) rfl
-
-private lemma tail_ids {X : Type*} [Category* X] {a b c d : X} (q : a ⟶ b) (r : b ⟶ c)
-    (p : c ⟶ d) (i₁ i₂ : d ⟶ d) (h₁ : i₁ = 𝟙 d) (h₂ : i₂ = 𝟙 d) :
-    q ≫ r ≫ p ≫ i₁ ≫ i₂ = q ≫ r ≫ p := by subst h₁ h₂; simp
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
 
 private lemma rightDerivedPlusIsoRes_hom_app (n : ℤ) (X : C) :
     (rightDerivedPlusIsoRes F n).hom.app X =
@@ -320,18 +304,11 @@ private lemma rightDerivedPlusIsoRes_hom_app (n : ℤ) (X : C) :
               (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
                   HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n).map
                 ((resPlusCompιIso (C := C)).hom.app X) := rfl
-  exact h.trans (tail_ids _ _ _ _ _
-    ((congrArg (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n).map h₄).trans
-      ((HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n).map_id _))
-    ((congrArg (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-          HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n).map h₅).trans
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-        HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n).map_id _)))
+  simpa only [h₄, h₅, CategoryTheory.Functor.map_id, Category.comp_id] using h
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Exact generic reference proof blocks, adapted from ea584; Apache-2.0.
-Private same-module draft. No new resolution engine or assumed comparison. -/
+/- Resolution maps and their compatibility with localization and cohomology. -/
 
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 open CategoryTheory CategoryTheory.Limits ComplexShape
@@ -429,8 +406,7 @@ private theorem derivedPlusToStandardObjOfResolution_eq_trans
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Same-module private source port from the exact ea584 StandardComparison proof.
-Apache-2.0; source only, Native unperformed. -/
+/- The two comparisons with the chosen injective resolution agree. -/
 
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 open CategoryTheory CategoryTheory.Limits ComplexShape
@@ -462,13 +438,6 @@ private theorem resolutionDerivedIso_hom_eq (M : A) :
     ((injectiveResolution M).cocomplex.extend ComplexShape.embeddingUpNat)).hom).mp
       (h1.trans key.symm)
 
-omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
-
-private theorem mapExtendIso_inv_eq_derivedMapExtendIso_hom (K : CochainComplex A ℕ) :
-    (mapExtendIso F ComplexShape.embeddingUpNat K).inv =
-      (derivedMapExtendIso F ComplexShape.embeddingUpNat K).hom := rfl
-
 private theorem conj_aux {C : Type*} [Category* C] {T S S' T' U V : C} (ai : T ⟶ S)
     (ahX : S ⟶ T) (Hqf : S ⟶ S') (one : S' ⟶ S') (ahY : S' ⟶ T') (g g' : T ⟶ T') (e : T' ⟶ U)
     (k : U ⟶ V) (hone : one = 𝟙 _) (hnat : Hqf ≫ ahY = ahX ≫ g) (hg : g = g')
@@ -477,15 +446,6 @@ private theorem conj_aux {C : Type*} [Category* C] {T S S' T' U V : C} (ai : T �
   subst hone hg
   rw [Category.id_comp, ← Category.assoc Hqf, hnat]
   simp only [Category.assoc, reassoc_of% hinv, Category.id_comp]
-
-omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
-
-
-private theorem native_identity_prefix_cancel {E : Type*} [Category* E]
-    {a b c d : E} (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ d) :
-    𝟙 a ≫ 𝟙 a ≫ 𝟙 a ≫ f ≫ g ≫ h = f ≫ g ≫ h := by
-  simp only [Category.id_comp]
 
 private theorem native_two_iso_cancellations {E : Type*} [Category* E]
     {a b c d e : E} (s : a ⟶ b) (e₁ : c ≅ b) (f : b ⟶ d) (e₂ : e ≅ d) :
@@ -529,7 +489,6 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
         (Quotient.natTransLift (homotopic B (up ℕ)) E.hom).app
           ((HomotopyCategory.quotient B (up ℕ)).obj L) := rfl
   have hgetter := Quotient.natTransLift_app (homotopic B (up ℕ)) P Q E.hom L
-  have hf : (embeddingUpNat.extendHomotopyFunctorFactors B).hom.app L = 𝟙 _ := rfl
   have hcomponent : E.hom.app L =
       (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).hom.app
           (L.extend embeddingUpNat) ≫
@@ -547,18 +506,16 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
       simp only [E, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
         Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
         whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
-        Functor.associator_inv_app, HomologicalComplex.extendHomologyFunctorIso_hom_app,
-        hf]
+        Functor.associator_inv_app, HomologicalComplex.extendHomologyFunctorIso_hom_app]
       dsimp only [X, H, a, b, c, ComplexShape.Embedding.extendFunctor,
         Functor.comp_obj]
       rfl
     have hreplace := congrArg (fun z => 𝟙 _ ≫ z ≫ 𝟙 _ ≫ a ≫ b ≫ c) hmap
-    exact hraw.trans (hreplace.trans (native_identity_prefix_cancel a b c))
+    exact hraw.trans (hreplace.trans (by simp only [Category.id_comp]))
 
   exact hstart.trans (hgetter.trans hcomponent)
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
 private theorem homologyFunctorFactors_inv_extendMapHomologyIso_inv
     (K : CochainComplex A ℕ) (n : ℕ) :
     (HomotopyCategory.homologyFunctorFactors B (up ℤ) (n : ℤ)).inv.app
@@ -608,14 +565,11 @@ private theorem homologyFunctorFactors_inv_extendMapHomologyIso_inv
   simpa only [homologyFunctorObjIso, Iso.refl_hom, a, b, T, L,
     Category.assoc, Category.id_comp] using hcalc
 
-
 private theorem comp_map_eq_of_eq_id {C D : Type*} [Category* C] [Category* D] (G : C ⥤ D)
     {X : C} {f : X ⟶ X} (hf : f = 𝟙 X) {Y : D} (u : Y ⟶ G.obj X) : u ≫ G.map f = u := by
   rw [hf, CategoryTheory.Functor.map_id, Category.comp_id]
 
 omit [HasDerivedCategory A] [HasDerivedCategory B] in
-
-
 private theorem isoRightDerivedObj_inv_injectiveResolution (M : A) (n : ℕ) :
     ((injectiveResolution M).isoRightDerivedObj F n).inv =
       (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app
@@ -632,8 +586,6 @@ private theorem isoRightDerivedObj_inv_injectiveResolution (M : A) (n : ℕ) :
   exact comp_map_eq_of_eq_id (HomotopyCategory.homologyFunctor B (up ℕ) n) h _
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
-
 private theorem assemble_aux {C : Type*} [Category* C]
     {X₀ X₁ X₂ X₃ Y₁ Y₂ Y₃ Y₄ X₄ : C}
     (a a' : X₀ ⟶ X₁) (b b' : X₁ ⟶ X₂) (c : X₂ ⟶ X₃) (d : X₃ ⟶ X₄)
@@ -644,7 +596,6 @@ private theorem assemble_aux {C : Type*} [Category* C]
     (a ≫ b ≫ c) ≫ d = dd ≫ e ≫ u := by
   subst ha hb hc hdd he hu
   simp only [Category.assoc, hrd]
-
 
 private theorem rightDerivedIso_inv_app_eq (n : ℕ) (M : A) :
     (rightDerivedIso F n).inv.app M = (derivedPlusToStandardObj F M n).hom := by
@@ -681,12 +632,9 @@ private theorem rightDerivedIso_inv_app_eq (n : ℕ) (M : A) :
     (congrArg (fun φ => (DerivedCategory.Plus.homologyFunctor B (n : ℤ)).map φ) hunit)
     hplus htail hd rfl hiso.symm
 
-
-
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Native cochain-unit normal form. This is a private same-module draft; it uses
-only the public native component formula and its identity comparison. -/
+/- The cochain derived unit factors through the unit on the homotopy category. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -695,48 +643,27 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
   (F : C ⥤ D) [F.Additive]
 
+private theorem unitApp_public (K : CochainComplex.Plus C) :
+    F.rightDerivedFunctorPlusUnit.app K =
+      (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K) ≫
+        DerivedCategory.Plus.Qh.map (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K) ≫
+          F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) ≫
+            F.rightDerivedFunctorPlus.map
+              ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K) := by
+  simpa using F.rightDerivedFunctorPlusUnit_app K
+
 private theorem nativeCochainUnit_app (K : CochainComplex.Plus C) :
     F.rightDerivedFunctorPlusUnit.app K =
       (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K) ≫
         F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) ≫
           F.rightDerivedFunctorPlus.map
             ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K) := by
-  have hcomparison : F.quotientCompMapHomotopyCategoryPlusIso.inv.app K =
-      𝟙 ((F.mapCochainComplexPlus ⋙ HomotopyCategory.Plus.quotient D).obj K) := rfl
-  have hmap : DerivedCategory.Plus.Qh.map
-      (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K) = 𝟙 _ :=
-    (congrArg DerivedCategory.Plus.Qh.map hcomparison).trans (DerivedCategory.Plus.Qh.map_id _)
-  have hnative := F.rightDerivedFunctorPlusUnit_app K
-  have hcomponent := congrArg
-    (fun z => (DerivedCategory.Plus.quotientCompQhIso D).inv.app
-        (F.mapCochainComplexPlus.obj K) ≫ z ≫
-      F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) ≫
-        F.rightDerivedFunctorPlus.map
-          ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K)) hmap
-  have hunitId :
-      𝟙 (DerivedCategory.Plus.Qh.obj
-        ((F.mapCochainComplexPlus ⋙ HomotopyCategory.Plus.quotient D).obj K)) ≫
-          F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) =
-      F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) :=
-    Category.id_comp _
-  have hfinish := congrArg (fun z =>
-    (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K) ≫ z ≫
-      F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K)) hunitId
-  have hstep :
-      (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K) ≫
-        DerivedCategory.Plus.Qh.map (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K) ≫
-          F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) ≫
-            F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K) =
-      (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K) ≫
-        F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K) ≫
-          F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K) := by
-    exact hcomponent.trans (by simpa only [Category.assoc] using hfinish)
-  exact hnative.trans hstep
+  rw [unitApp_public]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp]
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Actual-unit resolution chase adapted from exact AxiomMath/Stacks ea584
-StandardComparisonUnit, Apache-2.0. Private source only; no result premise. -/
+/- Compatibility of the derived unit with the injective-resolution comparison. -/
 
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 open CategoryTheory CategoryTheory.Limits ComplexShape
@@ -781,15 +708,12 @@ private theorem comp_eq_of_mono {C : Type*} [Category* C] {p q r s : C} (a a' : 
     (hx : x ≫ m = a' ≫ t) : a ≫ b = x := by
   rw [← cancel_mono m, Category.assoc, hb, ha, hx]
 
-
 private theorem unit_cancel {C D : Type*} [Category* C] [Category* D] (R : C ⥤ D) {p q x : C}
     {o r s : D} (i : o ⟶ r) (u : r ⟶ R.obj p) (a : p ⟶ q) (b : q ⟶ x) (c : p ⟶ x)
     (u' : s ⟶ R.obj x) [IsIso u'] (v : r ⟶ s) (hJ : a ≫ b = c) (hn : v ≫ u' = u ≫ R.map c) :
     (i ≫ u ≫ R.map a) ≫ R.map b ≫ CategoryTheory.inv u' = i ≫ v := by
   rw [Category.assoc, Category.assoc, ← Category.assoc (R.map a), ← R.map_comp, hJ,
     ← Category.assoc u, ← hn, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-
-
 
 private theorem unit_assemble_aux {C D : Type*} [Category* C] [Category* D] (ι : C ⥤ D)
     {a b c e : C} {z : D} (u : a ⟶ b) (d : b ⟶ c) (x : a ⟶ e) (y : e ⟶ c) (q : ι.obj c ⟶ z)
@@ -798,10 +722,6 @@ private theorem unit_assemble_aux {C D : Type*} [Category* C] [Category* D] (ι 
     (hN : y' ≫ q = q₀ ≫ m) (hxx : x' ≫ q₀ = 𝟙 _) : ι.map u ≫ ι.map d ≫ q = m := by
   rw [← Category.assoc, ← ι.map_comp, hU, ι.map_comp, hx, hy, Category.assoc, hN,
     ← Category.assoc, hxx, Category.id_comp]
-
-
-
-
 
 private theorem ι_map_unit_comp_resolutionDerivedComparison_hom
     {M : A} (I : InjectiveResolution M) :
@@ -847,8 +767,6 @@ private theorem ι_map_unit_comp_resolutionDerivedComparison_hom
         ((F.mapHomologicalComplex (up ℤ)).obj ((CochainComplex.singleFunctor A 0).obj M))
       from rfl) rfl hN (Iso.inv_hom_id_app _ _)
 
-
-
 /-- The coefficient object maps into the cycles of its mapped degree-zero singleton. -/
 def singleCyclesHom (M : A) :
     F.obj M ⟶ ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -857,7 +775,6 @@ def singleCyclesHom (M : A) :
     (F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 M).inv) 1 (by simp) (by simp)
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
 @[reassoc (attr := simp)]
 theorem singleCyclesHom_iCycles (M : A) :
     singleCyclesHom F M ≫ HomologicalComplex.iCycles _ 0 =
@@ -865,8 +782,6 @@ theorem singleCyclesHom_iCycles (M : A) :
   HomologicalComplex.liftCycles_i _ _ _ _ _
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
-
 private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution M) :
     F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 M).inv ≫
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map (resolutionSingleHom I) ≫
@@ -918,13 +833,12 @@ private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution 
   have hchart : F.map ((HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
       (resolutionSingleHom I).f 0 ≫ (I.cocomplex.extendXIso embeddingUpNat hf).hom) =
     F.map (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
-      F.map ((resolutionSingleHom I).f 0) ≫ F.map (I.cocomplex.extendXIso embeddingUpNat hf).hom := by
+      F.map ((resolutionSingleHom I).f 0) ≫
+        F.map (I.cocomplex.extendXIso embeddingUpNat hf).hom := by
     simp only [CategoryTheory.Functor.map_comp]
   exact (congrArg (fun z => F.map (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
     z ≫ F.map (I.cocomplex.extendXIso embeddingUpNat hf).hom) hg).trans
       (hchart.symm.trans hmap)
-
-
 
 private theorem chase_aux {C : Type*} [Category* C] {p s z₁ z₂ k e x : C} (cyc : p ⟶ z₁)
     (c : z₁ ⟶ z₂) (eI : z₂ ⟶ k) (iK : k ⟶ x) (iE : z₂ ⟶ e) (xI : e ⟶ x) (iS : z₁ ⟶ s)
@@ -933,7 +847,6 @@ private theorem chase_aux {C : Type*} [Category* C] {p s z₁ z₂ k e x : C} (c
   rw [Category.assoc, Category.assoc, hE, reassoc_of% hC, reassoc_of% hS, hg]
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
-
 private theorem toRightDerivedZero'_eq (M : A) (I : InjectiveResolution M) :
     I.toRightDerivedZero' F =
       singleCyclesHom F M ≫ HomologicalComplex.cyclesMap
@@ -947,8 +860,6 @@ private theorem toRightDerivedZero'_eq (M : A) (I : InjectiveResolution M) :
     (HomologicalComplex.cyclesMap_i _ _) (singleCyclesHom_iCycles F M)
     (map_resolutionSingleHom_f_zero F M I)).symm
 
-
-
 private theorem key_aux {C : Type*} [Category* C] {p z h₁ d₁ d₂ d₃ d₄ h₂ h₃ H zE zK : C}
     (cyc : p ⟶ z) (πs : z ⟶ h₁) (fi : h₁ ⟶ d₁) (u : d₁ ⟶ d₂) (a : d₂ ⟶ d₃) (q : d₃ ⟶ d₄)
     (fh : d₄ ⟶ h₂) (m : h₂ ⟶ h₃) (eh : h₃ ⟶ H) (Qg : d₁ ⟶ d₄) (hg : h₁ ⟶ h₂) (cm : z ⟶ zE)
@@ -959,23 +870,16 @@ private theorem key_aux {C : Type*} [Category* C] {p z h₁ d₁ d₂ d₃ d₄ 
   simp only [Category.assoc, Category.id_comp]
   rw [reassoc_of% k₁, reassoc_of% k₂, k₃, reassoc_of% k₄]
 
-
 private theorem map_three {C D : Type*} [Category* C] [Category* D] (H : C ⥤ D) {p q r s : C}
     (x : p ⟶ q) (y : q ⟶ r) (z : r ⟶ s) (yz : q ⟶ s) (w : p ⟶ s) (hyz : yz = y ≫ z)
     (h : x ≫ yz = w) : H.map x ≫ H.map y ≫ H.map z = H.map w := by
   rw [← H.map_comp, ← H.map_comp, ← hyz, h]
-
-
 
 private theorem finish_aux {C : Type*} [Category* C] {p q r s t : C} (T : p ⟶ q) (E : r ≅ q)
     (R : p ⟶ r) (a : r ⟶ s) (b : s ⟶ t) (c : t ⟶ q) (d : p ⟶ t) (hE : E.hom = a ≫ b ≫ c)
     (hT : T = d ≫ c) (key : R ≫ a ≫ b = d) : T ≫ E.inv = R := by
   rw [Iso.comp_inv_eq, hE, hT, ← key]
   simp only [Category.assoc]
-
-
-
-
 
 private theorem toRightDerivedZero_comp_computedComparison_inv (M : A) :
     F.toRightDerivedZero.app M ≫ (derivedPlusToStandardObj F M 0).inv =
@@ -1050,8 +954,7 @@ private theorem toRightDerivedZero_comp_computedComparison_inv (M : A) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- The degree-zero representative is formed before passing to cohomology.
-Only native cycle inclusion, homology projection and single-map coordinates are used. -/
+/- The degree-zero representative and its class in cohomology. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -1094,8 +997,7 @@ private theorem singleCyclesHom_comp_homologyπ_eq (M : C) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Actual-unit normalization support. This is a private same-module proof draft;
-all comparisons below are the existing single and quotient comparisons. -/
+/- Degree-zero cohomology of singleton and quotient comparison maps. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -1149,8 +1051,7 @@ private theorem singleUnit_app_closedForm (n : ℤ) (M : C) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- The native derived-single comparison uses the same homology projection as
-its cochain presentation. Private source-only normalization support. -/
+/- The singleton comparison and its cochain presentation have the same homology projection. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -1186,8 +1087,7 @@ private theorem singleHomologyIso_inv_app_cochain (M : D) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- These are the existing single-comparison components, read through the native
-quotients. Private source-only support; no comparison is assumed. -/
+/- Components of the singleton comparison after passage to quotient categories. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -1277,8 +1177,7 @@ private theorem mapSingleQhIso_inv_app_eq (M : C) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- Source-written cochain/homotopy singleton unit join. Adapted from the exact
-AxiomMath/Stacks SingleDegreeUnit calculation, Apache-2.0. Private draft. -/
+/- The cochain and homotopy-category singleton units agree through localization. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits
@@ -1434,8 +1333,7 @@ private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
 
 end CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
-/- The actual singleton unit is read on the independently constructed zero-degree
-cycle through the native homology projection. Private same-module proof draft. -/
+/- The singleton unit sends the degree-zero cycle to its homology class. -/
 namespace CategoryTheory.Functor.RightDerivedFunctorPlusSingle
 
 open CategoryTheory CategoryTheory.Limits

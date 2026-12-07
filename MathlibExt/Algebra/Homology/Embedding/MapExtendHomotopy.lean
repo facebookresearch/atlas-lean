@@ -14,7 +14,9 @@ Portions of this file are adapted from:
 revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source files carry no individual author or copyright notice.
-Modification notice: descend the extension and homology comparisons through the homotopy quotient, retaining arbitrary shape embeddings and independent universes.
+Modification notice: descend the extension and homology comparisons through
+the homotopy quotient, retaining arbitrary shape embeddings and independent
+universes.
 -/
 
 module

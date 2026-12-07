@@ -41,7 +41,8 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
   (F : C ⥤ D) [F.Additive]
 
-/-- A commuting square of model augmentations induces a commuting square of derived-model comparisons. -/
+/-- A commuting square of model augmentations induces a commuting square
+of derived-model comparisons. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_naturality
     {K L : CochainComplex.Plus C}
@@ -54,7 +55,7 @@ theorem rightDerivedFunctorPlusModelIso_naturality
         (F.rightDerivedFunctorPlusModelIso S).hom =
       (F.rightDerivedFunctorPlusModelIso R).hom ≫
         F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map f) := by
-  haveI : IsIso (DerivedCategory.Plus.Q.map S.w) :=
+  have : IsIso (DerivedCategory.Plus.Q.map S.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) S.w S.hw
   apply (cancel_mono (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map S.w))).1
   have hd := congrArg
@@ -84,7 +85,7 @@ theorem rightDerivedFunctorPlusModelIso_naturality (τ : F ⟶ G)
       DerivedCategory.Plus.Q.map (τ.mapCochainComplexPlus.app
           ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≫
         (G.rightDerivedFunctorPlusModelIso R).hom := by
-  haveI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+  have : IsIso (DerivedCategory.Plus.Q.map R.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
   apply (cancel_mono (G.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
   have hτ := τ.rightDerivedFunctorPlus.naturality (DerivedCategory.Plus.Q.map R.w)

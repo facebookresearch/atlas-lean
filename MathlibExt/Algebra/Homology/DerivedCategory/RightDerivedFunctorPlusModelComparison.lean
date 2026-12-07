@@ -39,7 +39,9 @@ namespace DerivedCategory.Plus
 
 variable (C : Type u₁) [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
 
-/-- Homology after the bounded-below localization is the literal cochain homology functor. -/
+/-- For an abelian category `C` and an integer `n`, the degree-`n` cohomology
+of a bounded-below cochain complex after localization is naturally isomorphic
+to its degree-`n` cohomology before localization. -/
 def homologyFunctorFactorsIso (n : ℤ) :
     Q ⋙ homologyFunctor C n ≅
       CochainComplex.Plus.ι C ⋙
@@ -94,13 +96,14 @@ theorem rightDerivedFunctorPlusModelIso_hom_fac :
   exact Category.comp_id (F.rightDerivedFunctorPlusUnit.app
     ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁))
 
-/-- Applying `F` to the augmentation and then the model comparison recovers the derived unit on `K`. -/
+/-- Applying `F` to the augmentation and then the model comparison
+recovers the derived unit on `K`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_termwise_fac :
     DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map R.w) ≫
         (F.rightDerivedFunctorPlusModelIso R).hom =
       F.rightDerivedFunctorPlusUnit.app K := by
-  haveI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+  have : IsIso (DerivedCategory.Plus.Q.map R.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
   apply (cancel_mono
     (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
@@ -122,7 +125,8 @@ def rightDerivedFunctorPlusModelHomologyIso (n : ℤ) :
         ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≪≫
     (DerivedCategory.Plus.homologyFunctor D n).mapIso (F.rightDerivedFunctorPlusModelIso R)
 
-/-- The cohomology comparison intertwines `Hⁿ(F(w))` with the cohomology of the derived unit on `K`. -/
+/-- The cohomology comparison intertwines `Hⁿ(F(w))` with the cohomology
+of the derived unit on `K`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelHomologyIso_termwise_fac (n : ℤ) :
     HomologicalComplex.homologyMap (F.mapCochainComplexPlus.map R.w).hom n ≫
