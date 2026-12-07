@@ -5,11 +5,11 @@ a $C^1$ curve $x(t)$ stay in that domain with $x'(t) = q f'(S(x(t), t))/\phi$. T
 $S_t + x' S_x = \frac{1}{\phi}\bigl(\phi S_t + q f'(S) S_x\bigr) = 0$; hence the curve is a straight line with speed $q f'(S)/\phi$.
 This is the frontal advance equation. Shocks, entropy solutions and the Welge construction are outside this result.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Immiscible displacement and fractional flow](immiscible-displacement-and-fractional-flow.md)
-
-## Proof depends on
 
 ## Sources
 
