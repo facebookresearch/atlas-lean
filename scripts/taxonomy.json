@@ -21384,7 +21384,7 @@
   "MathlibExt/NumberTheory/ModularForms/HeckeEigenform": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Normalized Hecke eigenforms of weight two on Γ₀(N)"},
   "MathlibExt/NumberTheory/ModularForms/HeckeEigenformIntegral": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke eigenvalues of weight-two normalized eigenforms"},
   "MathlibExt/NumberTheory/ModularForms/HeckeLocal": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "The local Hecke algebra at a residual Hecke character"},
-  "MathlibExt/NumberTheory/ModularForms/HeckeMultiplicative": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "The Deligne–Serre theorem on modular forms of weight one"},
+  "MathlibExt/NumberTheory/ModularForms/HeckeMultiplicative": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
   "MathlibExt/NumberTheory/ModularForms/HeckeOperatorLevelN": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HeckeTpGamma0": {"to": "NumberTheory/modular-forms-q-series", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/HeckeTpGamma1": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
