@@ -27607,6 +27607,7 @@
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
   "WantedExt/ComputerScience/NaorReingoldWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
+  "WantedExt/ComputerScience/NatarajanLemmaWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "WantedExt/ComputerScience/NegacyclicExponentExtractionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/OmnipredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Outcome Indistinguishability and Omniprediction"},
