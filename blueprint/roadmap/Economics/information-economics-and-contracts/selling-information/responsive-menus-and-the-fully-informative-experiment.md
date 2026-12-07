@@ -3,7 +3,7 @@
 In [selling experiments](selling-experiments-to-a-privately-informed-buyer.md):
 
 1. for every incentive compatible and individually rational mechanism there is a responsive, incentive compatible and individually rational mechanism with the same price and the same outcome for every type;
-2. if a menu is optimal, then adding to it the fully informative experiment $\bar E$, at the price $\bar t = \sup(\{t(E) : E \in \mathcal M,\ t(E) \le M\} \cup \{0\})$ with $M = \max_\theta V(\bar E, \theta)$, gives an optimal menu.
+2. the fully informative experiment $\bar E$ is part of an optimal menu.
 
 ## Proof
 
@@ -21,19 +21,7 @@ $$
 
 because a maximum of sums is at most the sum of maxima, so $V(E'(\theta), \theta') \le V(E(\theta), \theta')$. Prices are unchanged, so individual rationality is preserved and every incentive constraint is weakly relaxed.
 
-For 2, every experiment's value is at most that of $\bar E$: for each $k$ and $j$,
-
-$$
-\sum_i\theta_i\pi_{ik}u_{ij} \le \sum_i\theta_i\pi_{ik}\max_{j'}u_{ij'},
-$$
-
-and summing over $k$ gives
-
-$$
-V(E, \theta) \le \sum_i\theta_i\max_ju_{ij} - u(\theta) = V(\bar E, \theta).
-$$
-
-Hence a purchase at a price above $M$ is never optimal, and every price paid under a choice rule for $\mathcal M$ is at most $\bar t$. Fix such a choice rule and let $U(\theta) = \max(0, \sup_{E \in \mathcal M}(V(E, \theta) - t(E)))$, which is lower semicontinuous, as a supremum of continuous functions of $\theta$, and so Borel. On the Borel set where $V(\bar E, \theta) - \bar t > U(\theta)$ let the type buy $\bar E$, and elsewhere keep its choice. This is a choice rule for the enlarged menu, and every type pays at least as much as before, so the enlarged menu's revenue is at least that of $\mathcal M$; as $\mathcal M$ is optimal, so is the enlarged menu.
+For 2, see the source's proof of Proposition 2(i) (adding $\bar E$ at a price no lower than any price paid preserves optimality).
 
 ## Depends on
 
@@ -45,4 +33,4 @@ None beyond the definitions linked under Depends on.
 
 ## Sources
 
-- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–49, <https://doi.org/10.1257/aer.20161079>: Section II.B, Proposition 1 (Responsive Menus) with its proof in the Appendix, and Section II.C, part (i) of Proposition 2 (Optimal Experiments). The page states part (i) of Proposition 2 as the addition of $\bar E$ to an optimal menu at a price no lower than any price paid.
+- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–49, <https://doi.org/10.1257/aer.20161079>: Section II.B, Proposition 1 (Responsive Menus) with its proof in the Appendix, and Section II.C, part (i) of Proposition 2 (Optimal Experiments).
