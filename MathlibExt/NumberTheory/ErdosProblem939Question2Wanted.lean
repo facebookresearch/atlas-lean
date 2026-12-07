@@ -47,8 +47,8 @@ def conjecture : Prop :=
 `12 * u * v ^ 5`, where `-` is truncated subtraction on `ℕ`. For `v ≤ u` the four terms, counted
 with multiplicity, add up to `(u + v) ^ 6`, because `(u + v) ^ 6 - (u - v) ^ 6` is twice the sum
 of the odd-index terms `6 u ^ 5 v`, `20 u ^ 3 v ^ 3` and `6 u v ^ 5` of the binomial expansion.
-The sum over the `Finset` equals `(u + v) ^ 6` only when the four numbers are distinct: at
-`u = v = 1` two of them are `12`, so the `Finset` has three elements and sums to `52`, not `64`.
+When the four numbers are distinct, the `Finset` has the same sum. When they collide, it does not:
+at `u = v = 1` two of them are `12`, so the `Finset` has three elements and sums to `52`, not `64`.
 For `0 < v` and `1000 * v ≤ u`, as in the family used below, the four numbers are distinct, so the
 set has four elements. -/
 def summands (u v : ℕ) : Finset ℕ :=
@@ -154,9 +154,9 @@ private theorem isKFull_fourth {q : ℕ} (hq : 100 ≤ q) :
     ⟨12 * 30 ^ 30, by ring⟩ fun p hp h => prime_dvd_of_dvd_mul ?_ hp h⟩
   norm_num
 
-/-- Each summand is positive and `6`-powerful. The first, `q ^ 6 - 30 ^ 6`, is a nonzero sixth
-power. The other three are divisible by `30 ^ 6` and `q ^ 6`, and their prime factors are those of
-`30 * q`. -/
+/-- Each summand is positive and `6`-powerful. The first, `(q ^ 6 - 30 ^ 6) ^ 6`, is a nonzero
+sixth power. The other three are divisible by `30 ^ 6` and `q ^ 6`, and their prime factors are
+those of `30 * q`. -/
 private theorem isKFull_summands {q : ℕ} (hq : 100 ≤ q) :
     ∀ s ∈ summands (q ^ 6) (30 ^ 6), 0 < s ∧ Nat.IsKFull 6 s := by
   intro s hs
