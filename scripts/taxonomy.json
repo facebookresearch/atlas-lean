@@ -2167,6 +2167,7 @@
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "WantedExt/ComputerScience/CircularSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
+  "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
   "WantedExt/ComputerScience/CutsRespectingSpanningTreeWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/DecomposableLookupTablesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Offline Memory Checking and Lasso"},
   "WantedExt/ComputerScience/DeconfinedBalancingWanted": {"to": "ComputerScience/process-calculi/session-types", "title": "Balanced type configurations of deconfined global types"},
