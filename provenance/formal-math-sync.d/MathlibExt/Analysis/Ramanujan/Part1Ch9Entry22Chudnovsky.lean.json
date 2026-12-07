@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch9Entry22Chudnovsky.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e3b2423a74e0a108708786857862058d0a91676b4e40b73f620929c2a8f6597", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039 pilot, #1977); Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: Replace the private interior arcsine-square proof with the shared result, converting the factorial coefficients without changing any public declaration. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0110ab9df81ac87c63afecd156c51415f7489fd468303b10cde7a96abe9a6ece"}
+  ]
+}

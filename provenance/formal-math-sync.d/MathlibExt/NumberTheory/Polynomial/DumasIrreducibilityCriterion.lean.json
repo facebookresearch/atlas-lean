@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Polynomial/DumasIrreducibilityCriterion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e50d3297f9dc964e10abc2bcebdbb134ef3cc583b9db78c483e197936491308a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "71f0d1508e5aeef30050c9c7d5e7ccc76fa4f992", "upstream_sha256": "ba2913561422eb8b3158b1c09e006de1057264185971bca889abbd980b2ce68e"}
+  ]
+}
