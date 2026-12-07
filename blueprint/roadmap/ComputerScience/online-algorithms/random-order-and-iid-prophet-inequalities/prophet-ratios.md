@@ -8,11 +8,11 @@ The joint law is known before choosing a rule. Coordinate variables are Borel me
 excluding empty families. Stopping times allow irrevocable acceptance of at most one item,
 with zero reward on no acceptance. Integrability of the stopping reward is stated explicitly.
 
-In adversarial order the items are indexed in their fixed, known arrival order. The i.i.d. model restricts to identical coordinate laws.
-Random order (prophet secretary) averages uniformly over all permutations, with only arrived
-identities and values revealed. In order selection, the supremum also chooses a permutation
-before any reward is observed. Rules may depend on the instance's known law. The supremum
-ranges over all admissible stopping rules.
+In adversarial order the items are indexed in their fixed, known arrival order. The i.i.d. model
+restricts to identical coordinate laws. Random order (prophet secretary) averages uniformly over all
+permutations, with only arrived identities and values revealed. In order selection, the supremum
+also chooses a permutation before any reward is observed. Rules may depend on the instance's known
+law. The supremum ranges over all admissible stopping rules.
 
 ## Sources
 
