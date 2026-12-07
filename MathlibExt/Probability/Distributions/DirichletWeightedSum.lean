@@ -56,18 +56,29 @@ namespace ProbabilityTheory
 
 /-! ### Partial-fraction identities -/
 
+/-- **Partial fractions of `(x - X)ᵏ`** for `N + 1` distinct real nodes, `k ≤ N` and every real
+`x`: `∑ⱼ (x - wⱼ)ᵏ / ∏_{m ≠ j} (wⱼ - wₘ)` is the coefficient of `X^N` in `(x - X)ᵏ` (Lagrange
+interpolation), which is `(-1)ᵏ` if `k = N` and `0` if `k < N`. -/
+private lemma sum_sub_pow_div_prod_erase_sub_eq_ite {N k : ℕ} {w : Fin (N + 1) → ℝ}
+    (hw : Function.Injective w) (hk : k ≤ N) (x : ℝ) :
+    ∑ j, (x - w j) ^ k / ∏ m ∈ univ.erase j, (w j - w m) = if k = N then (-1) ^ k else 0 := by
+  have h := Lagrange.coeff_eq_sum (s := (univ : Finset (Fin (N + 1)))) (v := w)
+    (P := ((C x - X) ^ k : ℝ[X])) hw.injOn (by
+      rw [card_univ, Fintype.card_fin]
+      compute_degree!
+      exact WithBot.coe_lt_coe.2 (Nat.lt_add_one_of_le hk))
+  simp at h
+  have hdeg : (C x - X : ℝ[X]).natDegree ≤ 1 := by
+    rw [← neg_sub, natDegree_neg, natDegree_X_sub_C]
+  rw [← h, coeff_pow_eq_ite_of_natDegree_le_of_le hdeg (by rwa [Nat.mul_one])]
+  simp [coeff_X_one, eq_comm]
+
 /-- **Partial fractions of the constant `1`**: for at least two distinct real nodes,
 `∑ᵢ 1 / ∏_{m ≠ i} (wᵢ - wₘ) = 0` (Lagrange interpolation of the constant polynomial `1`). -/
 theorem sum_inv_prod_erase_sub_eq_zero {n : ℕ} {w : Fin (n + 2) → ℝ}
     (hw : Function.Injective w) :
     ∑ i, 1 / ∏ m ∈ univ.erase i, (w i - w m) = 0 := by
-  have h := Lagrange.coeff_eq_sum (s := (univ : Finset (Fin (n + 2)))) (v := w)
-    (P := (1 : ℝ[X])) hw.injOn (by
-      simp only [degree_one, card_univ, Fintype.card_fin]
-      exact_mod_cast Nat.succ_pos (n + 1))
-  simp only [card_univ, Fintype.card_fin, eval_one] at h
-  rw [← h]
-  simp [coeff_one]
+  simpa using sum_sub_pow_div_prod_erase_sub_eq_ite hw (Nat.zero_le (n + 1)) 0
 
 /-- **Partial fractions of `(x - X)ⁿ`**: for `n + 1` distinct real nodes and every real `x`,
 `∑ⱼ (x - wⱼ)ⁿ / ∏_{m ≠ j} (wⱼ - wₘ) = (-1)ⁿ` (Lagrange interpolation of `(x - X)ⁿ`). This is
@@ -76,26 +87,7 @@ weight. -/
 theorem sum_sub_pow_div_prod_erase_sub {n : ℕ} {w : Fin (n + 1) → ℝ}
     (hw : Function.Injective w) (x : ℝ) :
     ∑ j, (x - w j) ^ n / ∏ m ∈ univ.erase j, (w j - w m) = (-1) ^ n := by
-  have hP : ((C x - X) ^ n : ℝ[X]) = C ((-1) ^ n) * (X - C x) ^ n := by
-    rw [C_pow, ← mul_pow]
-    congr 1
-    simp only [map_neg, map_one]
-    ring
-  have hdeg : ((C x - X) ^ n : ℝ[X]).degree < #(univ : Finset (Fin (n + 1))) := by
-    rw [card_univ, Fintype.card_fin, hP]
-    refine (degree_mul_le _ _).trans_lt ?_
-    refine (add_le_add degree_C_le (degree_pow_le _ _)).trans_lt ?_
-    rw [degree_X_sub_C, zero_add, nsmul_one]
-    exact_mod_cast Nat.lt_succ_self n
-  have h := Lagrange.coeff_eq_sum (s := (univ : Finset (Fin (n + 1)))) (v := w)
-    (P := ((C x - X) ^ n : ℝ[X])) hw.injOn hdeg
-  simp only [card_univ, Fintype.card_fin, Nat.add_sub_cancel, eval_pow, eval_sub, eval_C,
-    eval_X] at h
-  rw [← h, hP, coeff_C_mul]
-  have hm : ((X - C x) ^ n : ℝ[X]).coeff n = 1 := by
-    have := ((monic_X_sub_C x).pow n).coeff_natDegree
-    rwa [natDegree_pow, natDegree_X_sub_C, mul_one] at this
-  rw [hm, mul_one]
+  simpa using sum_sub_pow_div_prod_erase_sub_eq_ite hw le_rfl x
 
 /-- Removing the node `j.succ` from `Fin (n + 2)`: the product splits off the node `0`. -/
 private lemma prod_erase_succ {M : Type*} [CommMonoid M] {n : ℕ} (f : Fin (n + 2) → M)

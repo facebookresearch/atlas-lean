@@ -32,9 +32,13 @@ and over all structures on `n` points (sums over structures, so `X_n / S_n` is t
 * stacks (maximal runs of stacked pairs `(p, q), (p + 1, q - 1), …`), Theorem 4.19:
   `N_n / S_n ~ (1 - α)²(1 + α) / (2 + m - 2mα) · n`.
 
-The structures are the native ones of `Cslib.Bioinformatics.RNA.PartitionFunction.structures` on
-`n` identical points with every pair allowed (0-based positions; `i + m < j` for each pair), whose
-number is `watermanNumber m n` by `card_structures_eq_watermanNumber`. Here `F_x` and `F_yy` are
+The structures (`structs`), their number `S_n` (`S`), the sums over structures (`total`) and the
+unpaired points (`unpaired`) are defined in
+`Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics`, which proves the identity
+of Remark 4.18. The structures are the native ones of
+`Cslib.Bioinformatics.RNA.PartitionFunction.structures` on `n` identical points with every pair
+allowed (0-based positions; `i + m < j` for each pair), whose number is `watermanNumber m n` by
+`card_structures_eq_watermanNumber`. Here `F_x` and `F_yy` are
 written out: `F_x(x, y) = (2 - ∑_{k=1}^{m+1} k x^{k-1}) y + 2 x y²` and `F_yy(x, y) = 2 x²`. Not
 recorded here: minimum stack length `l > 1` (Corollary 4.9, equations (45), (48), (49)), and the
 counts with given numbers of pairs, stacks, hairpins or components and the loop and stack-length
@@ -49,8 +53,8 @@ Foundations and Combinatorics, Advances in Mathematics Supplementary Studies 1 (
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Bioinformatics.RNA.PartitionFunction
 public import CSLibExt.Bioinformatics.RNA.Zuker
+public import Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
@@ -58,19 +62,8 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
 namespace WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted
 
-open Cslib.Bioinformatics.RNA.PartitionFunction Filter Topology Asymptotics
-
-/-- The secondary structures on `n` points with minimum hairpin `m` (every pair allowed). -/
-noncomputable def structs (m n : ℕ) : Finset (Finset (ℕ × ℕ)) :=
-  structures (fun _ _ : Unit => True) m (List.replicate n ())
-
-/-- `S_n`: the number of secondary structures on `n` points with minimum hairpin `m`. -/
-noncomputable def S (m n : ℕ) : ℝ :=
-  (structs m n).card
-
-/-- The **sum over structures** of a statistic `f`: `∑_{P} f(P)`. -/
-noncomputable def total (m n : ℕ) (f : Finset (ℕ × ℕ) → ℕ) : ℝ :=
-  ∑ P ∈ structs m n, (f P : ℝ)
+open Filter Topology Asymptotics
+open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics (S total unpaired)
 
 /-- **Components.** The number of base pairs of `P` enclosed by no other pair of `P`, the exterior
 branches `Cslib.Bioinformatics.RNA.Zuker.exteriorBranches P`. -/
@@ -82,11 +75,6 @@ open Classical in
 noncomputable def externals (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
   ((Finset.range n).filter fun i =>
     (∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i) ∧ ¬ ∃ p ∈ P, p.1 < i ∧ i < p.2).card
-
-/-- `n - 2 |P|`: the number of **unpaired points** of `P` when `P` is a structure on `n` points,
-in which every point lies in at most one pair. -/
-def unpaired (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
-  n - 2 * P.card
 
 open Classical in
 /-- The number of **stacks** of `P`: base pairs `(p, q)` such that `(p - 1, q + 1)` is not a pair
@@ -140,16 +128,6 @@ Source: Hofacker, Schuster and Stadler (1998), Theorem 4.17. -/
 public theorem_wanted tendsto_unpaired (m : ℕ) :
     Tendsto (fun n : ℕ => total m n (unpaired n) / S m n / n) atTop
       (𝓝 ((2 * alpha m + m * (1 - 2 * alpha m)) / (2 + m * (1 - 2 * alpha m))))
-
-/-- **Unpaired points and base pairs** (Hofacker, Schuster and Stadler 1998, Remark 4.18): for
-every minimum hairpin size `m` and every `n`, `U_n + 2 P_n = n S_n`, where `U_n` and `P_n` are the
-numbers of unpaired points and of base pairs summed over all structures on `n` points. With
-Theorem 4.17 it gives `(P_n / S_n) / n → (1 - c_U) / 2` with
-`c_U = (2α + m(1 - 2α)) / (2 + m(1 - 2α))`, a limit the source does not display.
-
-Source: Hofacker, Schuster and Stadler (1998), Remark 4.18. -/
-public theorem_wanted total_unpaired_add_two_mul_total_card (m n : ℕ) :
-    total m n (unpaired n) + 2 * total m n Finset.card = n * S m n
 
 /-- **Average number of stacks** (Hofacker, Schuster and Stadler 1998, Theorem 4.19): for every
 minimum hairpin size `m`, `(N_n / S_n) / n → (1 - α)²(1 + α) / (2 + m - 2mα)`.

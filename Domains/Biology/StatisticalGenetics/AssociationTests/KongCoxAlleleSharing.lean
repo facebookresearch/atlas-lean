@@ -26,6 +26,10 @@ the likelihood at zero must be nonzero. The algebra allows nonuniform null masse
 uniform null in Appendix A, and all real weights and parameters, including those outside the
 probability model's admissible range.
 
+With total null mass one and a positive null variance, `sum_linearModel` gives total linear-model
+mass one for any real weight and parameter: the null-weighted centered score has zero sum.
+This holds for a nonuniform null as well and concerns normalization, not nonnegativity.
+
 For a finite set of pedigrees and arbitrary real weights and null posterior mean scores,
 `hasDerivAt_sum_log_zero` gives the derivative at zero of the sum of the log-affine terms.
 
@@ -72,6 +76,37 @@ noncomputable def posteriorMeanScore (P₀ S ℓ : V → ℝ) : ℝ :=
   (∑ v, ℓ v * P₀ v * normalizedScore P₀ S v) / ∑ v, ℓ v * P₀ v
 
 end
+
+/-- **Linear model from the null moments.** Given the finite weighted mean `μ` and centered
+second moment `σ²`, the mass assigned to `v` is the null mass times the affine tilt of the
+centered score divided by `√σ²`. The equality uses real division, including at zero variance. -/
+public theorem linearModel_eq_of_mean_variance (P₀ S : V → ℝ) (γ δ : ℝ) (v : V) {μ variance : ℝ}
+    (hμ : ∑ w, P₀ w * S w = μ) (hσ : ∑ w, P₀ w * (S w - μ) ^ 2 = variance) :
+    linearModel P₀ S γ δ v = P₀ v * (1 + δ * γ * ((S v - μ) / Real.sqrt variance)) := by
+  simp only [linearModel, normalizedScore, nullVariance, nullMean, hμ, hσ]
+
+/-- **The linear model has total mass one** (Kong and Cox 1997, model (1)). Let `V` be a finite
+set and `P₀ : V → ℝ` with `∑_v P₀(v) = 1`, and let `S : V → ℝ` be a score with positive null
+variance `σ² > 0`. Then for every weight `γ` and every `δ`, `∑_v P₀(v) (1 + δ γ Z(v)) = 1`.
+
+Source: Kong and Cox (1997), model (1). -/
+public theorem sum_linearModel (P₀ S : V → ℝ) (hsum : ∑ v, P₀ v = 1)
+    (hvar : 0 < nullVariance P₀ S) (γ δ : ℝ) :
+    ∑ v, linearModel P₀ S γ δ v = 1 := by
+  -- Retain the model's positive variance hypothesis; the finite sum also works with total division.
+  have _ := hvar
+  let μ := ∑ v, P₀ v * S v
+  let variance := ∑ v, P₀ v * (S v - μ) ^ 2
+  have hcenter : ∑ v, P₀ v * (S v - μ) = 0 := by
+    rw [Finset.sum_congr rfl (fun v _ => mul_sub (P₀ v) (S v) μ), Finset.sum_sub_distrib,
+      ← Finset.sum_mul, hsum, one_mul, show (∑ v, P₀ v * S v) = μ from rfl, sub_self]
+  calc
+    ∑ v, linearModel P₀ S γ δ v =
+        ∑ v, (P₀ v + (δ * γ / Real.sqrt variance) * (P₀ v * (S v - μ))) := by
+      refine Finset.sum_congr rfl fun v _ => ?_
+      rw [linearModel_eq_of_mean_variance P₀ S γ δ v (μ := μ) (variance := variance) rfl rfl]
+      ring
+    _ = 1 := by rw [Finset.sum_add_distrib, ← Finset.mul_sum, hsum, hcenter, mul_zero, add_zero]
 
 /-- **Likelihood under the null.** At `δ = 0`, integrating the conditional observation
 likelihood against the linear model is the same as integrating it against the null masses. -/

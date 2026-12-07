@@ -98,4 +98,55 @@ example :
   rw [hall, Set.ncard_univ, Nat.card_eq_zero_of_infinite]
   exact Nat.not_odd_zero
 
+private def twoByOneA (i : Fin 2) (_ : Fin 1) : ℝ := if i = 0 then 3 else 1
+
+private def twoByOneB (i : Fin 2) (_ : Fin 1) : ℝ := if i = 0 then 2 else 5
+
+private noncomputable def halfFirst (i : Fin 2) : ℝ := if i = 0 then 1 / 2 else 0
+
+/-- Different payoff matrices and unequal action counts distinguish the two label orders. -/
+example : IsCompletelyLabelled twoByOneA twoByOneB halfFirst (fun _ => 1 / 3) := by
+  refine ⟨mem_bestResponsePolytope_iff.mpr ⟨?_, ?_⟩,
+    mem_bestResponsePolytope_iff.mpr ⟨?_, ?_⟩, ?_⟩
+  · intro i
+    fin_cases i <;> norm_num [halfFirst]
+  · intro j
+    norm_num [Fin.sum_univ_two, halfFirst, twoByOneB]
+  · intro j
+    norm_num
+  · intro i
+    fin_cases i <;> norm_num [Fin.sum_univ_one, Function.swap, twoByOneA]
+  · intro l
+    rcases l with i | j
+    · fin_cases i
+      · right
+        norm_num [inl_mem_columnTightLabels, Fin.sum_univ_one, twoByOneA]
+      · left
+        rw [mem_tightLabels]
+        norm_num [slack, halfFirst]
+    · left
+      rw [mem_tightLabels]
+      norm_num [slack, Fin.sum_univ_two, halfFirst, twoByOneB]
+
+/-- Making the first row constraint slack leaves that row label missing. -/
+example : ¬ IsCompletelyLabelled twoByOneA twoByOneB halfFirst (fun _ => 1 / 4) := by
+  intro h
+  rcases h.2.2 (Sum.inl 0) with hr | hc
+  · rw [mem_tightLabels] at hr
+    norm_num [slack, halfFirst] at hr
+  · norm_num [inl_mem_columnTightLabels, Fin.sum_univ_one, twoByOneA] at hc
+
+/-- Even with every label covered, a violated column-polytope constraint rules out the pair. -/
+example : ¬ IsCompletelyLabelled (fun i _ => if i = 0 then 3 else 4) twoByOneB halfFirst
+    (fun _ => 1 / 3) := by
+  intro h
+  have hc := (mem_bestResponsePolytope_iff.mp h.2.1).2 1
+  norm_num [Fin.sum_univ_one, Function.swap] at hc
+
+/-- The cap is multiplied by the actual row weights; the first pure vector violates it. -/
+example : (fun i : Fin 2 => if i = 0 then 1 else 0) ∉ bestResponsePolytope twoByOneB := by
+  intro hx
+  have h := (mem_bestResponsePolytope_iff.mp hx).2 0
+  norm_num [Fin.sum_univ_two, twoByOneB] at h
+
 end MathlibExtTest.GameTheory.LemkeHowson

@@ -84,7 +84,10 @@ theorem fibonacciP_one (n : ℕ) : fibonacciP 1 n = Nat.fib n := by
         rw [ih (n + 1) (by omega), ih n (by omega), Nat.fib_add_two]
         omega
 
-private theorem honsberger_uniform_recurrence
+/-- **Uniform recurrence for Fibonacci-type `p`-sequences.** Let $f$ be a sequence of natural
+numbers with $f(0) = 0$, $f(r) = 1$ for $1 \le r \le p$ and $f(r) = f(r-1) + f(r-p-1)$ for
+$r > p$. Then $f(r+1) = f(r) + f(r-p)$ for every $r \ge 1$, with truncated subtraction. -/
+theorem honsberger_uniform_recurrence
     (p : ℕ) (f : ℕ → ℕ)
     (hzero : f 0 = 0)
     (hone : ∀ r, 1 ≤ r → r ≤ p → f r = 1)
@@ -101,7 +104,11 @@ private theorem honsberger_uniform_recurrence
     have hsub : r + 1 - p - 1 = r - p := by omega
     rw [hpred, hsub]
 
-private theorem honsberger_telescope
+/-- **Telescoping sum for Fibonacci-type `p`-sequences.** Let $f$ be a sequence of natural
+numbers with $f(0) = 0$, $f(r) = 1$ for $1 \le r \le p$ and $f(r) = f(r-1) + f(r-p-1)$ for
+$r > p$. Then $f(n+2) + \sum_{j<k} f(n+j+2-p) = f(n+k+2)$ for all $n$ and $k$, with truncated
+subtraction. -/
+theorem honsberger_telescope
     (p n k : ℕ) (f : ℕ → ℕ)
     (hzero : f 0 = 0)
     (hone : ∀ r, 1 ≤ r → r ≤ p → f r = 1)
@@ -218,7 +225,12 @@ private theorem honsberger_induction_step
   rw [hfm, hsum, add_mul, hfm_prev, hfm_back]
   omega
 
-private theorem honsberger_generic
+/-- **Honsberger identity for Fibonacci-type `p`-sequences, without bounds on `m` and `n`.**
+Let $p > 0$ and let $f$ be a sequence of natural numbers with $f(0) = 0$, $f(r) = 1$ for
+$1 \le r \le p$ and $f(r) = f(r-1) + f(r-p-1)$ for $r > p$. Then for all $m$ and $n$, with
+truncated subtraction,
+$$f(m+1)\,f(n+2) + \sum_{i=1}^{p} f(m+1-i)\,f(n+i+1-p) = f(m+n+2).$$ -/
+theorem honsberger_generic
     (p m n : ℕ) (f : ℕ → ℕ) (hp : 0 < p)
     (hzero : f 0 = 0)
     (hone : ∀ r, 1 ≤ r → r ≤ p → f r = 1)

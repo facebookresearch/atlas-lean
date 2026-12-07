@@ -17,6 +17,15 @@ public import Mathlib.NumberTheory.Divisors
 A prime's only proper divisor is one. The deficient-perfect equation would then
 make the prime divide two, which excludes every odd prime. For the prime two,
 the equation holds with `ℓ = 1` for every exponent `k`.
+
+The proper-divisor characterization removes the top divisor term from the sum
+for arbitrary natural numbers `k`, `l` and `n`.
+
+## References
+
+* Flora Jeba S, Anirban Roy, Pankaj Jyoti Mahanta, and Manjil P. Saikia,
+  *On Near $F_k$-Perfect and Deficient $F_k$-Perfect Numbers*,
+  INTEGERS 25 (2025), Article A86, pp. 1–22, Proposition 1 and Corollary 1.
 -/
 
 set_option autoImplicit false
@@ -38,6 +47,26 @@ $\sigma_k(n) = \sum_{e \mid n} e^k$. The number $n$ is $[k,\ell]$-deficient-perf
 divisor $d$ of $n$ with $d < n$ such that $\sigma_k(n) + d^k = n^k + \ell n$. -/
 def IsKLDeficientPerfect (k l n : ℕ) : Prop :=
   ∃ d, KLDeficientPerfectWith k l n d
+
+/-- **Deficient-perfect numbers via their proper divisors.** For natural numbers $k$, $\ell$
+and $n$, the number $n$ is $[k,\ell]$-deficient-perfect if and only if it has a proper divisor $d$
+for which the sum of the $k$-th powers of the proper divisors, plus $d^k$, equals $\ell n$. -/
+theorem isKLDeficientPerfect_iff_exists_mem_properDivisors (k l n : ℕ) :
+    IsKLDeficientPerfect k l n ↔
+      ∃ d ∈ n.properDivisors, (∑ e ∈ n.properDivisors, e ^ k) + d ^ k = l * n := by
+  have equation (d : ℕ) (hd : d ∈ n.properDivisors) :
+      (∑ e ∈ n.divisors, e ^ k) + d ^ k = n ^ k + l * n ↔
+        (∑ e ∈ n.properDivisors, e ^ k) + d ^ k = l * n := by
+    have hn : n ≠ 0 := (Nat.zero_lt_of_lt (Nat.mem_properDivisors.mp hd).2).ne'
+    rw [← Nat.cons_self_properDivisors hn, Finset.sum_cons]
+    omega
+  constructor
+  · rintro ⟨d, hd, hlt, h⟩
+    have hproper := Nat.mem_properDivisors.mpr ⟨hd, hlt⟩
+    exact ⟨d, hproper, (equation d hproper).mp h⟩
+  · rintro ⟨d, hd, h⟩
+    obtain ⟨hdvd, hlt⟩ := Nat.mem_properDivisors.mp hd
+    exact ⟨d, hdvd, hlt, (equation d hd).mpr h⟩
 
 /-- **$2$ is $[k,1]$-deficient-perfect.** For every natural number $k$, the number $2$ is
 $[k,1]$-deficient-perfect.

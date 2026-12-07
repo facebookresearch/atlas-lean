@@ -25,11 +25,12 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# An independent code in the 174th strong power of the eleven-cycle
+# An independent code in the 174th strong power of the eleven-cycle and its rate
 
 The dimension-three starting tuple has profile `(148, 3, 148, 142)`. Iterating the
 valid-tuple product along the eleven-cycle schedule yields a code with exactly the code
-coordinate of the resulting fifty-eight-block profile.
+coordinate of the resulting fifty-eight-block profile. The 174th root of this size is a lower
+bound on the Shannon capacity of the eleven-cycle.
 
 The product uses tuples whose distinct ports have separated endpoints, even across labels.
 Auxiliary vertices are marked neutral or assigned one label; any confusable port endpoint
@@ -296,13 +297,7 @@ private theorem profile_product (T : PortTuple r) (U : PortTuple s)
 end Product
 end PortTuple
 
-/-- **Base code of the Buys–Polak–Zuiddam eleven-cycle construction.** The published base
-code is an independent set of 148 words in the third strong power of the $11$-cycle.
-A word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ is encoded as
-$a_0 + 11a_1 + 121a_2$, using the representatives $0, \ldots, 10$ for each digit.
-
-The 148-word cube construction is due to Baumert, McEliece, Rodemich, Rumsey, Stanley and Taylor. -/
-def bpzC11BaseWords : List (Fin 1331) :=
+local notation "c11BaseData" =>
   [
     5, 7, 11, 26, 28, 43, 47, 49, 64, 69, 86, 90, 107, 111,
     130, 134, 151, 155, 172, 177, 192, 194, 198, 213, 215, 230, 234, 242,
@@ -317,11 +312,19 @@ def bpzC11BaseWords : List (Fin 1331) :=
     1272, 1277, 1292, 1294, 1298, 1313, 1315, 1330
   ]
 
-/-- **Auxiliary words of the Buys–Polak–Zuiddam eleven-cycle construction.** The auxiliary
-set in the starting tuple is an independent set of 148 words in the third strong power of
-the $11$-cycle. A word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ is encoded as
-$a_0 + 11a_1 + 121a_2$, using the representatives $0, \ldots, 10$ for each digit. -/
-def bpzC11AuxWords : List (Fin 1331) :=
+/-- **Base code of the Buys–Polak–Zuiddam eleven-cycle construction.** The published base
+code is an independent set of 148 words in the third strong power of the $11$-cycle.
+A word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ is encoded as
+$a_0 + 11a_1 + 121a_2$, using the representatives $0, \ldots, 10$ for each digit.
+
+The 148-word cube construction is due to Baumert, McEliece, Rodemich, Rumsey, Stanley and Taylor. -/
+def bpzC11BaseWords : List (Fin 1331) :=
+  c11BaseData
+
+/- Literal encodings of the base words. -/
+theorem bpz_c11_base_words_eq : bpzC11BaseWords = c11BaseData := rfl
+
+local notation "c11AuxData" =>
   [
     10, 19, 28, 37, 46, 55, 63, 72, 81, 90, 99, 108, 117, 122,
     126, 135, 144, 162, 164, 171, 180, 189, 198, 207, 216, 225, 234, 261,
@@ -336,6 +339,19 @@ def bpzC11AuxWords : List (Fin 1331) :=
     1260, 1269, 1278, 1287, 1296, 1305, 1314, 1323
   ]
 
+/-- **Auxiliary words of the Buys–Polak–Zuiddam eleven-cycle construction.** The auxiliary
+set in the starting tuple is an independent set of 148 words in the third strong power of
+the $11$-cycle. A word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ is encoded as
+$a_0 + 11a_1 + 121a_2$, using the representatives $0, \ldots, 10$ for each digit. -/
+def bpzC11AuxWords : List (Fin 1331) :=
+  c11AuxData
+
+/- Literal encodings of the auxiliary words. -/
+theorem bpz_c11_aux_words_eq : bpzC11AuxWords = c11AuxData := rfl
+
+local notation "c11PortData" =>
+  [(5, 1215), (64, 65), (747, 736)]
+
 /-- **Private pairs of the Buys–Polak–Zuiddam eleven-cycle construction.** The three
 ordered pairs $(r, a)$ in the starting tuple in the third strong power of the $11$-cycle.
 The first word $r$ belongs to the 148-word base code, and the distinct second word $a$
@@ -344,7 +360,10 @@ every coordinate difference modulo $11$ belongs to $\{-1, 0, 1\}$.
 A word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ is encoded as
 $a_0 + 11a_1 + 121a_2$, using the representatives $0, \ldots, 10$ for each digit. -/
 def bpzC11Ports : List (Fin 1331 × Fin 1331) :=
-  [(5, 1215), (64, 65), (747, 736)]
+  c11PortData
+
+/- Literal encodings of the starting endpoint pairs. -/
+theorem bpz_c11_ports_eq : bpzC11Ports = c11PortData := rfl
 
 private def Confusable {q n : ℕ} (a b : Fin n → ZMod q) : Prop :=
   ∀ i, a i - b i = -1 ∨ a i - b i = 0 ∨ a i - b i = 1
@@ -366,6 +385,10 @@ the word $(a_0, a_1, a_2)$ over $\mathbb{Z}/11\mathbb{Z}$ with $a = a_0 + 11a_1 
 where each digit is represented by an integer in $\{0, \ldots, 10\}$. The least
 significant digit is first. -/
 def bpzC11Decode (a : Fin 1331) (i : Fin 3) : ZMod 11 := (a.val / 11 ^ i.val : ℕ)
+
+/- Computes a digit by dividing off lower places before taking the residue. -/
+theorem bpz_c11_decode_apply (a : Fin 1331) (i : Fin 3) :
+    bpzC11Decode a i = (a.val / 11 ^ i.val : ℕ) := rfl
 
 private abbrev rawConf (a b : Fin 1331) : Prop := Confusable (bpzC11Decode a) (bpzC11Decode b)
 
@@ -571,6 +594,13 @@ eleven-cycle profile.
 
 Source: BPZ, arXiv:2607.29681, eleven-cycle construction. -/
 def bpzC11Pi2 : BPZProfile := bpzC11Pi1.star bpzC11Pi1
+
+/- Computes the first squaring from the four coordinates of the starting profile. -/
+theorem bpz_c11_pi2_eq :
+    bpzC11Pi2 =
+      ⟨(148 - 3) ^ 2 + 2 * 148 * 3, 2 * 142 * 3, 148 ^ 2, 142 ^ 2 + (148 - 142) ^ 2⟩ := by
+  norm_num [bpzC11Pi2, bpzC11Pi1, PortTuple.star_eq_mk]
+
 /-- **Three-block BPZ profile for the 11-cycle.** The three-block eleven-cycle profile of Buys,
 Polak and Zuiddam is the profile product $\pi_1 \star \pi_2$, where $\pi_1$ and $\pi_2$ are
 their one-block and two-block eleven-cycle profiles.
@@ -644,5 +674,29 @@ Source: BPZ, arXiv:2607.29681, eleven-cycle construction in dimension 174. -/
 theorem bpz2026CycleElevenConstruction :
   ∃ A : Finset (Fin 174 → ZMod 11), IsCycleCode 11 A ∧ A.card = bpzC11Pi58.code.toNat :=
   c11Profile58.exists_code
+
+/-- **Code size from the final squaring.** The dimension-174 eleven-cycle code size is
+$(c-p)^2+2ap$, where the three integers below are the code, pairs and auxiliary coordinates
+of the twenty-nine-block profile of Buys, Polak, and Zuiddam. -/
+theorem bpz_c11_pi58_code_toNat :
+    bpzC11Pi58.code.toNat =
+      let c : ℤ := 932341770021657459285163197735343854522884916088515713766541141
+      let p : ℤ := 197890567060971998317506723577638345804884894058852944254599168
+      let a : ℤ := 866143292379906726219040768719068241182768581414114645076082688
+      ((c - p) ^ 2 + 2 * a * p).toNat := by
+  norm_num [bpzC11Pi58, bpzC11Pi29, bpzC11Pi15, bpzC11Pi14, bpzC11Pi8, bpzC11Pi7,
+    bpzC11Pi4, bpzC11Pi3, bpzC11Pi2, bpzC11Pi1, PortTuple.star_eq_mk]
+
+/-- **Buys–Polak–Zuiddam lower bound for the capacity of the eleven-cycle.** Let $c$ be the code
+coordinate of the fifty-eight-block eleven-cycle profile $\pi_{58}$ of Buys–Polak–Zuiddam. Then
+$\max(c, 0)^{1/174}$ is at most the Shannon capacity of the $11$-cycle, as an inequality in
+$[0, \infty]$.
+
+Source: BPZ, arXiv:2607.29681, exact eleven-cycle root rate. -/
+theorem bpz2026CycleElevenLowerBound :
+  ENNReal.rpow (bpzC11Pi58.code.toNat : ENNReal) ((174 : ℝ)⁻¹) ≤ shannonCapacityCycle 11 := by
+  have h := bpz2026CycleElevenConstruction
+  rw [bpz_c11_pi58_code_toNat] at h ⊢
+  exact cycleConstruction_implies_lowerBound 11 174 _ (by decide) h
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted

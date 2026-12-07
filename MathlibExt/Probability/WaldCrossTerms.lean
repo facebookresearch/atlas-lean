@@ -90,6 +90,17 @@ open MeasureTheory ProbabilityTheory Filter Finset ENNReal
 
 namespace MathlibExt.Probability.WaldCrossTerms
 
+/-- If each `X k` is independent of the `σ`-algebra `f k`, then `X i` is independent of every
+real function `g` measurable with respect to `f i`. -/
+private lemma indepFun_of_measurable_filtration
+    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    {X : ℕ → Ω → ℝ} {f : Filtration ℕ m}
+    (hXf : ∀ k, Indep (MeasurableSpace.comap (X k) inferInstance) (f k) μ)
+    {g : Ω → ℝ} (i : ℕ) (hg : @Measurable Ω ℝ (f i) inferInstance g) :
+    IndepFun (X i) g μ := by
+  rw [IndepFun_iff_Indep]
+  exact indep_of_indep_of_le_right (hXf i) (MeasurableSpace.comap_le_iff_le_map.mpr hg.le_map)
+
 /-- A single cross term `E[X_j · X_i · 1_{T > i}]` (with `j < i`) vanishes
 when the `X_i` are identically distributed with zero mean and `X_i` is independent of
 `(X_j, 1_{T > i})`. -/
@@ -111,20 +122,41 @@ theorem cross_pair_integral_zero
   rw [h_eq]
   set g : Ω → ℝ := fun ω => X j ω * Set.indicator {ω | i < T ω} (fun _ => (1 : ℝ)) ω
   have hind_meas : @MeasurableSet Ω (f i) {ω | i < T ω} := by
-    have hset : {ω : Ω | i < T ω} = {ω : Ω | (i : WithTop ℕ) < (T ω : WithTop ℕ)} := by
-      ext ω; simp
-    rw [hset]; exact hT.measurableSet_gt i
+    simpa using hT.measurableSet_gt i
   have hg_meas : @Measurable Ω ℝ (f i) inferInstance g :=
     (hadapt j i hji).mul (@Measurable.indicator Ω ℝ {ω | i < T ω} (fun _ => (1 : ℝ))
       (f i) inferInstance _ (@measurable_const ℝ Ω inferInstance (f i) (a := 1)) hind_meas)
-  have hindep : IndepFun (X i) g μ := by
-    rw [IndepFun_iff_Indep]
-    exact indep_of_indep_of_le_right (hXf i)
-      (MeasurableSpace.comap_le_iff_le_map.mpr hg_meas.le_map)
+  have hindep : IndepFun (X i) g μ := indepFun_of_measurable_filtration hXf i hg_meas
   have hmean_i : ∫ ω, X i ω ∂μ = 0 := by rw [(hX_iid i 0).integral_eq]; exact hmean
   rw [hindep.symm.integral_fun_mul_eq_mul_integral
     (hg_meas.mono (f.le i) le_rfl).aestronglyMeasurable
     ((hX_iid i 0).integrable_iff.mpr hX_int).aestronglyMeasurable, hmean_i, mul_zero]
+
+/-- For `j < i`, the stopped cross term `1_{T > i} · X_j · X_i` is integrable when the `X_i`
+are identically distributed with `X_0` integrable, `T` is a stopping time, each `X_i` is independent
+of the filtration at time `i`, and each `X_j` is measurable at every time `k > j`. -/
+private lemma integrable_ite_pair
+    {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    {X : ℕ → Ω → ℝ}
+    (hX_iid : ∀ i j, IdentDistrib (X i) (X j) μ μ)
+    (hX_int : Integrable (X 0) μ)
+    {f : Filtration ℕ m} {T : Ω → ℕ}
+    (hT : IsStoppingTime f (fun ω => (T ω : WithTop ℕ)))
+    (hXf : ∀ k, Indep (MeasurableSpace.comap (X k) inferInstance) (f k) μ)
+    (hadapt_past : ∀ j k, j < k → @Measurable Ω ℝ (f k) inferInstance (X j))
+    {j i : ℕ} (hji : j < i) :
+    Integrable (fun ω => if i < T ω then X j ω * X i ω else 0) μ := by
+  have hindep : IndepFun (X i) (X j) μ :=
+    indepFun_of_measurable_filtration hXf i (hadapt_past j i hji)
+  have hprod : Integrable (fun ω => X j ω * X i ω) μ := by
+    show Integrable (X j * X i) μ
+    exact hindep.symm.integrable_mul ((hX_iid j 0).integrable_iff.mpr hX_int)
+      ((hX_iid i 0).integrable_iff.mpr hX_int)
+  have h_eq_ind : (fun ω => if i < T ω then X j ω * X i ω else 0) =
+      Set.indicator {ω | i < T ω} (fun ω => X j ω * X i ω) := by
+    ext ω; simp [Set.indicator, Set.mem_ofPred_eq]
+  rw [h_eq_ind]
+  exact hprod.indicator (f.le i _ (by simpa using hT.measurableSet_gt i))
 
 /-- The full cross-term contribution to `E[(S_T)^2]` vanishes:
 `E[∑_{i < T} ∑_{j < i} X_j X_i] = 0` for identically distributed, mean-zero variables,
@@ -146,31 +178,18 @@ theorem wald_cross_terms_zero
       X j ω * X i ω) ∂μ = 0 := by
   have hadapt_past : ∀ j k, j < k → @Measurable Ω ℝ (f k) inferInstance (X j) :=
     fun j _ hjk => (hadapt j).mono (f.mono (Nat.succ_le_of_lt hjk)) le_rfl
-  have hX_aesm : ∀ i, AEStronglyMeasurable (X i) μ :=
-    fun i => ((hX_iid i 0).integrable_iff.mpr hX_int).aestronglyMeasurable
+  have h_dist : ∀ n, (fun ω => if n < T ω then ∑ j ∈ Finset.range n,
+      X j ω * X n ω else 0) =
+      (fun ω => ∑ j ∈ Finset.range n, if n < T ω then X j ω * X n ω else 0) := by
+    intro n; ext ω; split_ifs <;> simp
+  have h_int_pair : ∀ n, ∀ j ∈ Finset.range n,
+      Integrable (fun ω => if n < T ω then X j ω * X n ω else 0) μ :=
+    fun _ _ hj => integrable_ite_pair hX_iid hX_int hT hXf hadapt_past (Finset.mem_range.mp hj)
   have haesm : ∀ n, AEStronglyMeasurable
       (fun ω => if n < T ω then ∑ j ∈ Finset.range n, X j ω * X n ω else 0) μ := by
     intro n
-    have hset : MeasurableSet {ω : Ω | n < T ω} := by
-      have hsetEq : {ω : Ω | n < T ω} =
-          {ω : Ω | (n : WithTop ℕ) < (T ω : WithTop ℕ)} := by
-        ext ω
-        simp
-      rw [hsetEq]
-      exact (f.le n) _ (hT.measurableSet_gt n)
-    have h_ind_eq : (fun ω => if n < T ω then
-        ∑ j ∈ Finset.range n, X j ω * X n ω else 0) =
-        Set.indicator {ω | n < T ω} (fun ω => ∑ j ∈ Finset.range n, X j ω * X n ω) := by
-      ext ω
-      simp [Set.indicator, Set.mem_ofPred_eq]
-    rw [h_ind_eq]
-    apply AEStronglyMeasurable.indicator _ hset
-    have hsum : (fun ω => ∑ j ∈ Finset.range n, X j ω * X n ω) =
-        ∑ j ∈ Finset.range n, (fun ω => X j ω * X n ω) := by
-      funext ω
-      rw [Finset.sum_apply]
-    rw [hsum]
-    exact Finset.aestronglyMeasurable_sum _ (fun j _ => (hX_aesm j).mul (hX_aesm n))
+    rw [h_dist n]
+    exact (integrable_finsetSum _ (h_int_pair n)).aestronglyMeasurable
   have h_eq : (fun ω => ∑ i ∈ Finset.range (T ω), ∑ j ∈ Finset.range i,
       X j ω * X i ω) =
       (fun ω => ∑' i, if i < T ω then ∑ j ∈ Finset.range i, X j ω * X i ω else 0) := by
@@ -188,35 +207,10 @@ theorem wald_cross_terms_zero
   have each_zero : ∀ i, ∫ ω, (if i < T ω then ∑ j ∈ Finset.range i,
       X j ω * X i ω else 0) ∂μ = 0 := by
     intro i
-    have h_dist : (fun ω => if i < T ω then ∑ j ∈ Finset.range i,
-        X j ω * X i ω else 0) =
-        (fun ω => ∑ j ∈ Finset.range i, if i < T ω then X j ω * X i ω else 0) := by
-      ext ω; split_ifs <;> simp
-    rw [h_dist, integral_finsetSum]
-    · apply Finset.sum_eq_zero; intro j hj
-      exact cross_pair_integral_zero hX_iid hX_int hmean hT hXf hadapt_past j i
-        (Finset.mem_range.mp hj)
-    · intro j hj
-      have hji : j < i := Finset.mem_range.mp hj
-      have hj_int : Integrable (X j) μ := (hX_iid j 0).integrable_iff.mpr hX_int
-      have hi_int : Integrable (X i) μ := (hX_iid i 0).integrable_iff.mpr hX_int
-      have hindep : IndepFun (X i) (X j) μ := by
-        rw [IndepFun_iff_Indep]
-        exact indep_of_indep_of_le_right (hXf i)
-          (MeasurableSpace.comap_le_iff_le_map.mpr (hadapt_past j i hji).le_map)
-      have hprod : Integrable (fun ω => X j ω * X i ω) μ := by
-        show Integrable (X j * X i) μ; exact hindep.symm.integrable_mul hj_int hi_int
-      have h_eq_ind : (fun ω => if i < T ω then X j ω * X i ω else 0) =
-          Set.indicator {ω | i < T ω} (fun ω => X j ω * X i ω) := by
-        ext ω; simp [Set.indicator, Set.mem_ofPred_eq]
-      rw [h_eq_ind]
-      have hset : MeasurableSet {ω : Ω | i < T ω} := by
-        have hsetEq : {ω : Ω | i < T ω} =
-            {ω : Ω | (i : WithTop ℕ) < (T ω : WithTop ℕ)} := by
-          ext ω; simp
-        rw [hsetEq]
-        exact (f.le i) _ (hT.measurableSet_gt i)
-      exact hprod.indicator hset
+    rw [h_dist i, integral_finsetSum _ (h_int_pair i)]
+    apply Finset.sum_eq_zero; intro j hj
+    exact cross_pair_integral_zero hX_iid hX_int hmean hT hXf hadapt_past j i
+      (Finset.mem_range.mp hj)
   simp only [each_zero, tsum_zero]
 
 /-- Algebraic identity expanding the square of a finite sum into diagonal and
@@ -252,35 +246,14 @@ theorem wald_cross_terms_zero_of_bounded
       X j ω * X i ω) ∂μ = 0 := by
   have hadapt_past : ∀ j k, j < k → @Measurable Ω ℝ (f k) inferInstance (X j) :=
     fun j _ hjk => (hadapt j).mono (f.mono (Nat.succ_le_of_lt hjk)) le_rfl
-  have hset_meas : ∀ n, MeasurableSet {ω : Ω | n < T ω} := by
-    intro n
-    have hsetEq : {ω : Ω | n < T ω} =
-        {ω : Ω | (n : WithTop ℕ) < (T ω : WithTop ℕ)} := by
-      ext ω; simp
-    rw [hsetEq]
-    exact (f.le n) _ (hT.measurableSet_gt n)
-  have hX_int_all : ∀ i, Integrable (X i) μ :=
-    fun i => (hX_iid i 0).integrable_iff.mpr hX_int
-  -- The `n`-th summand, written with an indicator.
-  have h_ind_eq : ∀ n, (fun ω => if n < T ω then
-      ∑ j ∈ Finset.range n, X j ω * X n ω else 0) =
-      Set.indicator {ω | n < T ω}
-        (fun ω => ∑ j ∈ Finset.range n, X j ω * X n ω) := by
-    intro n; ext ω; simp [Set.indicator, Set.mem_ofPred_eq]
+  -- The `n`-th summand, distributed over the inner sum.
   have h_int_each : ∀ n, Integrable
       (fun ω => if n < T ω then ∑ j ∈ Finset.range n, X j ω * X n ω else 0) μ := by
     intro n
-    rw [h_ind_eq n]
-    apply Integrable.indicator _ (hset_meas n)
-    apply integrable_finsetSum
-    intro j hj
-    have hjn : j < n := Finset.mem_range.mp hj
-    have hindep : IndepFun (X n) (X j) μ := by
-      rw [IndepFun_iff_Indep]
-      exact indep_of_indep_of_le_right (hXf n)
-        (MeasurableSpace.comap_le_iff_le_map.mpr (hadapt_past j n hjn).le_map)
-    show Integrable (X j * X n) μ
-    exact hindep.symm.integrable_mul (hX_int_all j) (hX_int_all n)
+    refine (integrable_finsetSum (Finset.range n) fun j hj =>
+      integrable_ite_pair hX_iid hX_int hT hXf hadapt_past (Finset.mem_range.mp hj)).congr
+      (ae_of_all _ fun ω => ?_)
+    dsimp only; split_ifs <;> simp
   have hsumm : ∑' n, ∫⁻ ω,
       ‖(if n < T ω then ∑ j ∈ Finset.range n, X j ω * X n ω else 0)‖ₑ ∂μ ≠ ⊤ := by
     have h_tsum_eq : (∑' n, ∫⁻ ω,

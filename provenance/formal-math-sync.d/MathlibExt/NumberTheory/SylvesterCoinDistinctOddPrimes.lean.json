@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SylvesterCoinDistinctOddPrimes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8fbf9e52b571058c7764759479337d7b76e44f3ff014ec609f98217a5128b5a3", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5528b357301a3608109016fca05ecc290530c3bbbca1a37e7b417b932bcfacdb"}
+  ]
+}

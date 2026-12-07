@@ -1,6 +1,7 @@
 # Lyndon and primitive words
 
 - [Primitive word](is-primitive-word.md)
+- [The conjugacy equation in a free monoid](append-eq-append-iff-conjugate.md)
 - [Content of a word](witt-word-content.md)
 - [Lyndon word](is-lyndon-word.md)
 - [Content is additive under concatenation](witt-word-content-append.md)

@@ -60,6 +60,12 @@ example (n : ℕ) : ∃ h : MatchingMechanism (Fin n) (Fin n),
   ⟨fun mp wp => (exists_isManOptimalStable rfl mp wp).choose,
     fun mp wp => (exists_isManOptimalStable rfl mp wp).choose_spec⟩
 
+/-- A stable family of mechanisms must fail strategy-proofness at some market size. -/
+example (f : (n : ℕ) → MatchingMechanism (Fin n) (Fin n)) (hf : ∀ n, IsStableMechanism (f n)) :
+    ¬ ∀ n, IsStrategyProof (f n) := fun h =>
+  not_exists_all_sizes_stable_strategyproof ⟨f, fun n => ⟨hf n, h n⟩⟩
+
+#print axioms not_exists_all_sizes_stable_strategyproof
 #print axioms exists_isManOptimalStable
 #print axioms not_exists_stable_strategyProof
 #print axioms roth_stable_mechanism_manipulable

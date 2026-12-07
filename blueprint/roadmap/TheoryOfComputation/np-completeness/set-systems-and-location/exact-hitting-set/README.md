@@ -6,4 +6,6 @@ Problem 15 of Karp's 1972 list, which he called HITTING SET: given subsets $U_1,
 - [Well-formed exact-hitting-set instances](well-formed.md)
 - [Feasible exact-hitting-set instances](exact-hitting-set-feasible.md)
 - [The exact HITTING SET decision problem](exact-hitting-set-dec.md)
+- [Karp's HITTING SET belongs to NP](exact-hitting-set-mem-np.md)
+- [SAT reduces to Karp's HITTING SET](sat-dec-poly-many-one-red-exact-hitting.md)
 - [Karp's HITTING SET is NP-complete](exact-hitting-set-np-complete.md)

@@ -8,7 +8,8 @@ At equilibrium each provider charges its Pigovian cost plus a markup bounded by 
 
 ## Depends on
 
-- [Priced Wardrop equilibrium with reservation utility](priced-wardrop-equilibrium-with-reservation-utility.md)
+- [Priced Wardrop equilibrium with reservation utility](../is-priced-wardrop.md)
+- [Social surplus of a parallel-link flow](../priced-social-surplus.md)
 
 ## Proof depends on
 

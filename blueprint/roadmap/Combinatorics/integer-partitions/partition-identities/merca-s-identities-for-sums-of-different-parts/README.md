@@ -4,6 +4,7 @@
 - [Sum of different parts appearing at least $m$ times](sum-distinct-parts-mult-at-least.md)
 - [Small values of Merca's distinct-part sums](sum-distinct-parts-small-values.md)
 - [Dyson's rank of a partition](dyson-rank.md)
+- [Garden of Eden rank criterion](dyson-rank-le-neg-two-iff.md)
 - [Rank of the partitions of $0$ and $1$](dyson-rank-small-values.md)
 - [Crank of a partition](partition-crank.md)
 - [Crank of the partitions of $0$ and $1$](partition-crank-small-values.md)

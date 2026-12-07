@@ -1,0 +1,6 @@
+# SAT reduces to PARTIAL ORDER DIMENSION
+
+The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN7]; Yannakakis (1982).

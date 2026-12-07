@@ -367,6 +367,92 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual([target.path.name for target in (first, second, moved, renamed, twin)],
                          ["hasse-bound-3.md", "hasse-bound.md", "hasse-bound-2.md", "kraft.md", "hasse-bound-4.md"])
 
+    def test_a_placement_may_name_its_topic_s_folder(self):
+        title = "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        # Without a folder, the title's slug, cut at the limit, as before; with one, that folder.
+        self.assertEqual(wiki.topic_node(title, items).slug, wiki.slugify(title))
+        self.assertEqual(wiki.topic_node(title, items, whole).slug, whole)
+        # A topic of one page sits right in the field, but in the folder its placements name, if any.
+        self.assertIsInstance(wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}), wiki.Target)
+        one = wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}, whole)
+        self.assertEqual((type(one), one.slug, one.named), (wiki.Container, whole, True))
+        placements = {"MathlibExt/A": {"to": "Field/f", "title": title, "folder": whole},
+                      "MathlibExt/B": {"to": "Field/f", "title": title},
+                      "MathlibExt/C": {"to": "Field/f", "title": "Short"}}
+        self.assertEqual(wiki.topic_folders(placements), {("Field/f", title): whole})
+
+    def test_a_placement_s_folder_must_be_a_folder_name_its_topic_agrees_on(self):
+        base = {"to": "Field/f", "title": "Topic"}
+        for folder in ("Has Caps", "with/slash", "part-02", "readme", "", "x" * 256, 3, None):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "one"}, "MathlibExt/B": {**base, "folder": "two"}})
+        # A name another topic of the field has, or would be numbered to; a subfield's; any, for a topic named as
+        # its field.
+        other = {"to": "Field/f", "title": "Group basics"}
+        for folder in ("group-basics", "group-basics-2"):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}, "MathlibExt/B": other})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "x"}, "MathlibExt/B": {**other, "folder": "x"}})
+        subjects = {"Field": {"fields": [{"slug": "f", "title": "Topic",
+                                          "subfields": [{"slug": "sub", "title": "Sub"}]}]}}
+        for spot in ({**base, "folder": "sub"}, {**base, "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": spot}, subjects)
+        # Not in a subject's not-yet-classified field, whose topics the wiki makes for unplaced modules.
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {"to": "Field/not-yet-classified", "title": "Alpha invariants",
+                                                 "folder": "alpha-invariants"}})
+        # Elsewhere, or in another field, the same name is fine.
+        self.assertEqual(wiki.topic_folders({"MathlibExt/A": {**base, "folder": "group-basics"},
+                                             "MathlibExt/B": {**other, "to": "Field/g"}}),
+                         {("Field/f", "Topic"): "group-basics"})
+
+    def test_a_named_folder_keeps_its_name_and_a_sibling_is_numbered(self):
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        topic = wiki.topic_node("Topic", items, "alpha-entry")
+        page = _target(2)
+        page.slug = "alpha-entry"
+        field = wiki.Container("F", "f", [page, topic])
+        wiki.assign_paths(field, Path("/r/F/f"))
+        self.assertEqual(topic.slug, "alpha-entry")
+        self.assertEqual(page.slug, "alpha-entry-2")
+
+    def test_two_topics_that_share_a_cut_name(self):
+        # Two long titles cut to one name: without keys the second is numbered; a topic that names its folder takes it,
+        # and the other keeps the cut name.
+        first = "Inaccessible entropy and universal one-way hashing functions"
+        second = "Inaccessible entropy and universal one-way hashing schemes"
+        cut = wiki.slugify(first)
+        self.assertEqual(cut, wiki.slugify(second))
+
+        def items(n):
+            return {f"MathlibExt/M{n}": [_target(2 * n), _target(2 * n + 1)]}
+        topics = [wiki.topic_node(first, items(0)), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [cut, f"{cut}-2"])
+        whole = wiki.slugify(first, 10 ** 6)
+        topics = [wiki.topic_node(first, items(0), whole), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [whole, cut])
+
+    def test_a_card_is_no_folder_a_placement_names(self):
+        folders = {("Field/f", "Topic"): "home"}
+        self.assertEqual(wiki.missing_folders(folders, lambda folder: True), [])
+        self.assertIn("which is a card", wiki.missing_folders(folders, lambda folder: True, lambda folder: True)[0])
+
+    def test_a_placement_names_only_a_folder_that_exists_right_in_its_field(self):
+        folders = {("Field/f", "Topic"): "home"}
+        pages = {"Field/f", "Field/f/part-02"}
+        # None, or one within a part only: refused; one right in the field: taken.
+        for where, refused in ((None, 1), ("Field/f/part-02/home", 1), ("Field/f/home", 0)):
+            with self.subTest(where=where):
+                self.assertEqual(len(wiki.missing_folders(folders, (pages | {where}).__contains__)), refused)
+
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)
         index.slug, readme.slug = "index", "readme"
@@ -531,3 +617,38 @@ class LibraryNavigationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FastPathTests(unittest.TestCase):
+    """The shortcuts the generator takes on every page and every line answer as the general code does."""
+
+    def test_vault_paths_agree_with_pathlib(self):
+        folder = Path("/repo/blueprint")
+        for path in (folder, folder / "roadmap", folder / "roadmap" / "a" / "b.md", Path("/repo/blueprints/x.md"),
+                     Path("/repo"), Path("/other/blueprint/roadmap"), Path("blueprint/roadmap")):
+            with self.subTest(path=str(path)):
+                self.assertEqual(wiki.is_under(path, folder), path.is_relative_to(folder))
+                if path.is_relative_to(folder):
+                    self.assertEqual(str(wiki.under(path, folder)), str(path.relative_to(folder)))
+                else:
+                    with self.assertRaises(ValueError):
+                        wiki.under(path, folder)
+
+    def test_section_labels_match_only_lines_that_start_with_the_word(self):
+        lines = ["namespace A", "section B", "theorem t", "end B", "theorem u", "end A", "theorem v", "endx",
+                 " section C", "theorem w"]
+        self.assertEqual(
+            wiki.section_labels(lines),
+            [("", "", "A"), ("", "B", "A"), ("", "B", "A"), ("", "", "A"), ("", "", "A"), ("", "", ""),
+             ("", "", ""), ("", "", ""), ("", "", ""), ("", "", "")],
+        )
+
+    def test_scope_states_keep_each_lines_state(self):
+        lines = ["module", "", "namespace A.B", "theorem t : True := trivial", "public section", "theorem u",
+                 "end", "-- the end of B", "end A.B", "theorem v"]
+        self.assertEqual(
+            wiki.scope_states(lines),
+            [((), False), ((), False), (("A", "B"), False), (("A", "B"), False), (("A", "B"), True),
+             (("A", "B"), True), (("A", "B"), False), (("A", "B"), False), ((), False), ((), False)],
+        )
+
