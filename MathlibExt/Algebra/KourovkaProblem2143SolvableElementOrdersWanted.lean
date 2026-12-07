@@ -195,11 +195,14 @@ theorem ulift_not_solvable : ¬ Group.IsSolvable (ULift.{u} (Fin 5 → A5)) := b
       (MulEquiv.ulift (α := Fin 5 → A5)).surjective)
 
 /--
-Resolved false: Refuted: in A₅^N the number of elements of order 30 is 60^N − 45^N − 40^N − 36^N
-+ 25^N + 21^N + 16^N − 1, more than half of 60^N for N ≥ 5, although A₅^N is not solvable (L.
-Tae Young, letter of 9 January 2026, recorded in the Kourovka Notebook, arXiv:1401.0300v49,
-which marks Problem 21.43 solved). R. McCulloch and L. Tae Young (arXiv:2602.19340, 2026) study
-for which k the conjecture holds. Source: R. McCulloch and L. Tae Young, Finite groups with many
+Resolved false: for `k = 30`, at least half of the elements of `A₅ ^ 5` have order `30`, but the
+group is not solvable, so `conjecture` fails. This is the `N = 5` case of the source's stronger
+result, which gives the exact number of elements of order 30 in `A₅^N` as
+`60^N − 45^N − 40^N − 36^N + 25^N + 21^N + 16^N − 1`, more than half of `60^N` for `N ≥ 5`
+(L. Tae Young, letter of 9 January 2026, recorded in the Kourovka Notebook, arXiv:1401.0300v49,
+which marks Problem 21.43 solved). That formula is not proved here; only the lower bound for
+`N = 5` is. R. McCulloch and L. Tae Young (arXiv:2602.19340, 2026) study for which k the
+conjecture holds. Source: R. McCulloch and L. Tae Young, Finite groups with many
 elements of the same order, arXiv:2602.19340 (2026), https://arxiv.org/abs/2602.19340; E. I.
 Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st
 issue, arXiv:1401.0300v49 (20 October 2026), Problem 21.43, https://arxiv.org/abs/1401.0300v49.
