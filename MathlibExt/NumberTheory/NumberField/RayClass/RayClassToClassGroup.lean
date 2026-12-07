@@ -82,6 +82,16 @@ viewed as a nonzero fractional ideal. -/
       ClassGroup.mk K ((coprimeFractionalIdeals m).subtype I) :=
   rfl
 
+/-- **Principal ray ideals have trivial ideal class.** Let $K$ be a number field and $\mathfrak m$
+a modulus of $K$. For every $x \in K^\times$ with $x\mathcal O_K$ coprime to the finite part of
+$\mathfrak m$, the coprime ideal-class map sends $x\mathcal O_K$ to the identity of
+$\mathrm{Cl}(\mathcal O_K)$. -/
+private theorem coprimeIdealClassMap_principalRayIdealMap (m : Modulus K) (x : rayElements m) :
+    coprimeIdealClassMap m (principalRayIdealMap m x) = 1 := by
+  rw [coprimeIdealClassMap_apply, ClassGroup.mk_eq_one_iff, FractionalIdeal.isPrincipal_iff]
+  refine ⟨((x : Kˣ) : K), ?_⟩
+  rw [Subgroup.coe_subtype, principalRayIdealMap_apply, coe_toPrincipalIdeal]
+
 /-- **The ray group lies in the kernel of the ideal-class map.** Let $K$ be a number field,
 $\mathfrak m$ a modulus of $K$, $I_{\mathfrak m}$ the group of nonzero fractional ideals of
 $\mathcal O_K$ coprime to the finite part of $\mathfrak m$, and $P_{\mathfrak m} \subseteq
@@ -93,16 +103,7 @@ theorem rayGroup_le_coprimeIdealClassMap_ker (m : Modulus K) :
   rw [rayGroup_eq_map_rayOneElements]
   intro y hy
   obtain ⟨x, _, rfl⟩ := Subgroup.mem_map.mp hy
-  rw [MonoidHom.mem_ker, coprimeIdealClassMap_apply, ClassGroup.mk_eq_one_iff,
-    FractionalIdeal.isPrincipal_iff]
-  refine ⟨((x : Kˣ) : K), ?_⟩
-  have h := principalRayIdealMap_apply m x
-  have hval : (((principalRayIdealMap m x :
-      coprimeFractionalIdeals m) : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
-      FractionalIdeal (𝓞 K)⁰ K) =
-      FractionalIdeal.spanSingleton (𝓞 K)⁰ ((x : Kˣ) : K) := by
-    rw [h, coe_toPrincipalIdeal]
-  simpa only [Subgroup.coe_subtype] using hval
+  exact MonoidHom.mem_ker.mpr (coprimeIdealClassMap_principalRayIdealMap m x)
 
 /-- **Projection from the ray class group to the class group.** Let $K$ be a number field,
 $\mathfrak m$ a modulus of $K$, $I_{\mathfrak m}$ the group of nonzero fractional ideals of
@@ -239,16 +240,7 @@ theorem rayClassToClassGroup_ker (m : Modulus K) :
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (rayOneElements m) q
     rw [QuotientGroup.mk'_apply, rayQuotientToRayClassGroup_mk,
       rayElementClassMap_apply, rayClassToClassGroup_rayClassMap]
-    rw [coprimeIdealClassMap_apply, ClassGroup.mk_eq_one_iff,
-      FractionalIdeal.isPrincipal_iff]
-    refine ⟨((x : Kˣ) : K), ?_⟩
-    have h := principalRayIdealMap_apply m x
-    have hval : (((principalRayIdealMap m x :
-        coprimeFractionalIdeals m) : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
-        FractionalIdeal (𝓞 K)⁰ K) =
-        FractionalIdeal.spanSingleton (𝓞 K)⁰ ((x : Kˣ) : K) := by
-      rw [h, coe_toPrincipalIdeal]
-    simpa only [Subgroup.coe_subtype] using hval
+    exact coprimeIdealClassMap_principalRayIdealMap m x
 
 /-- **Exactness at the ray class group.** Let $K$ be a number field, $\mathfrak m$ a modulus of
 $K$ with finite part $\mathfrak m_0$, $I_{\mathfrak m}$ the group of nonzero fractional ideals of
