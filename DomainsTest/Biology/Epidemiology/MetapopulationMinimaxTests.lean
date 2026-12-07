@@ -18,7 +18,8 @@ import Mathlib.Tactic.FinCases
 * Two groups with contact rates `(1, 2)` and recovery rates `(1/4, 1/4)`: `χ = 5/12`,
   `π* = (2/3, 1/3)` and `Q* = [[-1/2, 1/2], [1, -1]]`, and every irreducible migration of the
   infectives grows at rate `5/12` against `π*`.
-* One group: `χ = β - γ`, `π* = 1`, and the only migration rate matrix is `0`.
+* One group: `χ = β - γ`, `π* = 1`, and the zero matrix is a migration rate matrix, with
+  growth rate `β - γ`.
 * At the boundary `γ_j = -χ`, `π*` leaves `𝒮`.
 * Two groups with contact rates `(1, 1)` and recovery rates `(1, 2)`: `χ = -1`, and some
   distribution of susceptibles makes every migration of the infectives decline.
