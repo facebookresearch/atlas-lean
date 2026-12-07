@@ -25439,6 +25439,7 @@
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
   "WantedExt/Biology/MINDyNeuralMassWanted": {"to": "Biology/mathematical-neuroscience", "title": "Mesoscale individualized neurodynamic models"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
+  "WantedExt/Biology/MassActionUniquenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Structural identifiability of reaction networks"},
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/MeanAgeIncludingFixationWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
   "WantedExt/Biology/MeanShearStressRadiusAdaptationWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
