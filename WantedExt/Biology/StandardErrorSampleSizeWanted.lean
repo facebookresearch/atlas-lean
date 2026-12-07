@@ -9,6 +9,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.HardyWeinberg
+public import Domains.Biology.StatisticalGenetics.PolygenicTransmission
+public import MathlibExt.Probability.Statistics.MidpointMedian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Data.Multiset.Sort
@@ -22,22 +24,13 @@ namespace WantedExt.Biology.StandardErrorSampleSizeWanted
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
+open Domains.Biology.StatisticalGenetics
 open scoped InnerProductSpace
 
-/-- Midpoint sample median, counting repetitions: average the two central order statistics.
-The empty sample has median zero; the diagnostic below requires a nonempty sample. -/
-noncomputable def sampleMedian {m : ℕ} (f : Fin m → ℝ) : ℝ := by
-  classical
-  let xs := ((List.ofFn f : List ℝ) : Multiset ℝ).sort (· ≤ ·)
-  exact (xs[(m - 1) / 2]?.getD 0 + xs[m / 2]?.getD 0) / 2
-
-/-- Multiplicative approximation with explicit relative tolerance `δ` around `reference`. -/
+/-- `actual` is within relative tolerance `δ` of `reference`:
+`(1 - δ) * reference ≤ actual ≤ (1 + δ) * reference` (used here with `reference > 0`). -/
 def RelativeClose (δ actual reference : ℝ) : Prop :=
   (1 - δ) * reference ≤ actual ∧ actual ≤ (1 + δ) * reference
-
-/-- Unimputed diploid dosage of the allele labelled `true`. -/
-def alleleCount (g : Bool × Bool) : ℝ :=
-  (if g.1 then 1 else 0) + (if g.2 then 1 else 0)
 
 /-- **The SE–N diagnostic for quantitative-trait GWAS meta-analysis.**
 For fixed designs, the least-squares normal equations and nonzero residualized genotype give
@@ -53,6 +46,8 @@ least-squares analysis; with covariates it denotes the covariate-adjusted phenot
 The resulting multiplicative variance bounds are `L = (1-δ)/(1+δ)²` and
 `U = (1+δ)/(1-δ)²`. Positive-scaling equivariance and monotonicity of the midpoint median give
 the median-SE bounds, the normalized equation (1), and the inverse-median-SE line bounds.
+Medians are `Multiset.midpointMedian` of the samples, and the allele count is
+`PolygenicTransmission.alleleCount`, read as a real number.
 At `δ = 0` these are exact equalities, with origin-passing slope
 `1 / (c * sqrt phenotypeVariance)`.
 
@@ -65,8 +60,10 @@ monomorphic variants in this refinement.
 `c > 0` is a supplied reference for platform, imputation panel and ancestry; each study's
 median inverse genotype standard deviation must agree with it for calibration. An off-band
 point implies failure of calibration or at least one quantified approximation, conditional on
-the fixed-design moment model. It does not identify a unique cause. Phenotype transformation,
-sample-size reporting, effect scale and trait definition are possible causes in practice.
+the fixed-design moment model. It does not identify a unique cause. The source lists
+phenotypic variance, minor allele frequencies, imputation quality, effective versus stated
+sample size, a different statistical test, and a misspecified transformation or regression model
+as possible causes.
 Recomputing a separate reference per study can conceal frequency-distribution discrepancies;
 imputed dosage variances need not equal the unimputed Hardy–Weinberg variances.
 
@@ -104,8 +101,9 @@ public theorem_wanted standardError_sampleSize_diagnostic
     (hδ : 0 ≤ δ) (hδlt : δ < 1) :
     let q := fun k j => ∑ i : Fin (n k j), (r k j i) ^ 2
     let se := fun k j => Real.sqrt (variance (βhat k j) μ)
-    let medianSE := fun k => sampleMedian (se k)
-    let studyC := fun k => sampleMedian (fun j => (Real.sqrt (genotypeVariance k j))⁻¹)
+    let medianSE := fun k => Multiset.midpointMedian ((List.ofFn (se k) : List ℝ) : Multiset ℝ)
+    let studyC := fun k => Multiset.midpointMedian
+      ((List.ofFn (fun j => (Real.sqrt (genotypeVariance k j))⁻¹) : List ℝ) : Multiset ℝ)
     let L := (1 - δ) / (1 + δ) ^ 2
     let U := (1 + δ) / (1 - δ) ^ 2
     (∀ k j,
@@ -114,11 +112,14 @@ public theorem_wanted standardError_sampleSize_diagnostic
       variance (βhat k j) μ = errorVariance k j / q k j) ∧
     (∀ G : PMF (Bool × Bool),
       let p := min (gamete G true).toReal (gamete G false).toReal
-      variance alleleCount (offspring G).toMeasure = 2 * p * (1 - p)) ∧
+      variance (fun g => (PolygenicTransmission.alleleCount g : ℝ)) (offspring G).toMeasure =
+        2 * p * (1 - p)) ∧
     (∀ k (G : Fin m → PMF (Bool × Bool)),
-      (∀ j, genotypeVariance k j = variance alleleCount (offspring (G j)).toMeasure) →
+      (∀ j, genotypeVariance k j =
+        variance (fun g => (PolygenicTransmission.alleleCount g : ℝ)) (offspring (G j)).toMeasure) →
       let p := fun j => min (gamete (G j) true).toReal (gamete (G j) false).toReal
-      studyC k = sampleMedian (fun j => (Real.sqrt (2 * p j * (1 - p j)))⁻¹)) ∧
+      studyC k = Multiset.midpointMedian
+        ((List.ofFn (fun j => (Real.sqrt (2 * p j * (1 - p j)))⁻¹) : List ℝ) : Multiset ℝ)) ∧
     ∀ k,
       let calibrated := studyC k = c ∧ ∀ j,
         RelativeClose δ (errorVariance k j) phenotypeVariance ∧
