@@ -18,8 +18,9 @@ namespace WantedExt.Biology.GeneNetworkRankOneWanted
 open Matrix
 open MathlibExt.Probability.FiniteMarkovChainConvergence
 
-/-- The fundamental matrix in the row-vector convention. Its defining matrix is
-nonsingular for a finite irreducible stochastic chain and its stationary distribution. -/
+/-- The fundamental matrix `(I - P + e πᵀ)⁻¹` of a square matrix `P` and a row vector `π`
+(row-vector convention): `e πᵀ` is the matrix each of whose rows is `π`, and `⁻¹` is Lean's matrix
+inverse, which is `0` when `I - P + e πᵀ` is singular. -/
 noncomputable def fundamentalMatrix {S : Type*} [Fintype S] [DecidableEq S]
     (P : Matrix S S ℝ) (π : S → ℝ) : Matrix S S ℝ :=
   (1 - P + vecMulVec (fun _ => 1) π)⁻¹
@@ -30,8 +31,7 @@ matrices, with `∑ b = 0`. If `π` is the stationary distribution of `P`, the p
 stationary distribution is `π + ((πᵀ a) / (1 - bᵀ Z a)) bᵀ Z`, where
 `Z = (I - P + e πᵀ)⁻¹`. Both stationary distributions are unique, both defining
 matrices are nonsingular, and the denominator is nonzero. The perturbed fundamental
-matrix is the product of the two displayed corrections; its difference from `Z`
-need not have rank one. Aperiodicity is not assumed.
+matrix is the product of the two displayed corrections. Aperiodicity is not assumed.
 
 For Boolean states `Fin n → Bool`, control at state `x` that flips gene `g : Fin n`
 is the instance `a = Pi.single x 1` and
