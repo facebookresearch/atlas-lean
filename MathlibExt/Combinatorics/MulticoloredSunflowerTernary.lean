@@ -29,7 +29,7 @@ We prove the conjecture by expanding the zero-sum indicator over the field of th
 
 Source: C. Umans, in Complexity Theory, Oberwolfach Reports 9 (2012), no. 4 (Report 54/2012),
 p. 3292, Conjecture 7, DOI 10.4171/OWR/2012/54. UnsolvedMath record UM-30002241 (`OWR-12177-010`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The three triples must not all be equal, and the bound is required only for `n > n₀`, as in Alon,
 Shpilka and Umans's statement of the conjecture (On sunflowers and matrix multiplication, CCC 2012,
