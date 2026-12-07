@@ -10,4 +10,4 @@ Choosing breeding parents and their matings to maximize the genomic estimated br
 - [Meiosis Weight](meiosis-weight.md)
 - [Lookahead Path PMF](lookahead-path-pmf.md)
 - [Exact Origin PMF](exact-origin-pmf.md)
-- [Look-ahead gamete distribution under recurrent paired mating](lookahead-gamete-model.md)
+- [The look-ahead founder-origin chain and the exact two-locus law at `T - t = 2`](lookahead-gamete-model.md)

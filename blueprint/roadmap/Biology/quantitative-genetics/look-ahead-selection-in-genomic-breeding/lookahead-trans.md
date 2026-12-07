@@ -1,6 +1,6 @@
 # Lookahead Trans
 
-The look-ahead transition kernel between adjacent loci. Founder origins are
+The look-ahead transition weights between adjacent loci. Founder origins are
 pairs `(i, m) : Fin S × Fin 2` (founder `i`, haplotype `m`); founders are
 zero-indexed, so the source's pair test (Eq. (12)) `⌈i₀ / 2⌉ = ⌈i₁ / 2⌉` on one-indexed
 founders is `i₀.val / 2 = i₁.val / 2` here, and the source's mated pairs

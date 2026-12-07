@@ -1,7 +1,8 @@
-# Look-ahead gamete distribution under recurrent paired mating
+# The look-ahead founder-origin chain and the exact two-locus law at `T - t = 2`
 
-For `n + 1` ordered biallelic
-loci with adjacent recombination frequencies `r_l ∈ [0, 1 / 2]`, a diploid founder generation of
+For `n + 1`
+ordered biallelic loci with adjacent recombination frequencies `r_l ∈ [0, 1 / 2]`, a diploid founder
+generation of
 even size `S ≥ 2` mated in consecutive pairs, and `T - t ≥ 2` generations to the gamete-production
 generation, the look-ahead simulation samples founder origins along the loci from the Markov chain
 with uniform initial distribution `lookaheadInit` and transition kernel `lookaheadTrans` at the

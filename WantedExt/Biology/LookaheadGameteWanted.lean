@@ -40,7 +40,7 @@ zero for `k ≤ 2`, and then `R_l = 0`. -/
 noncomputable def lookaheadR (S : ℕ) (r : ℝ) (k : ℕ) : ℝ :=
   ((S : ℝ) - 2) / S * (1 - (1 - r) ^ (k - 2))
 
-/-- The look-ahead transition kernel between adjacent loci. Founder origins are
+/-- The look-ahead transition weights between adjacent loci. Founder origins are
 pairs `(i, m) : Fin S × Fin 2` (founder `i`, haplotype `m`); founders are
 zero-indexed, so the source's pair test (Eq. (12)) `⌈i₀ / 2⌉ = ⌈i₁ / 2⌉` on one-indexed
 founders is `i₀.val / 2 = i₁.val / 2` here, and the source's mated pairs
@@ -108,8 +108,9 @@ noncomputable def exactOriginPMF (S n : ℕ) (r : ℕ → ℝ)
         ∀ l, o l = (if c l = 0 then (iA, a l) else (iB, b l))
      then meiosisWeight n r a * meiosisWeight n r b * meiosisWeight n r c else 0)
 
-/-- **Look-ahead gamete distribution under recurrent paired mating.** For `n + 1` ordered biallelic
-loci with adjacent recombination frequencies `r_l ∈ [0, 1 / 2]`, a diploid founder generation of
+/-- **The look-ahead founder-origin chain and the exact two-locus law at `T - t = 2`.** For `n + 1`
+ordered biallelic loci with adjacent recombination frequencies `r_l ∈ [0, 1 / 2]`, a diploid founder
+generation of
 even size `S ≥ 2` mated in consecutive pairs, and `T - t ≥ 2` generations to the gamete-production
 generation, the look-ahead simulation samples founder origins along the loci from the Markov chain
 with uniform initial distribution `lookaheadInit` and transition kernel `lookaheadTrans` at the
