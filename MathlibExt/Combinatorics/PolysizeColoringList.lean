@@ -31,7 +31,8 @@ indicators of disjoint blocks of columns.
 
 namespace MathlibExt.Combinatorics.PolysizeColoringListWanted
 
-/-! Source record `AIM-COMBINATORICS-0047__20000922`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0047`), CC BY 4.0. -/
 
 open scoped BigOperators
 
