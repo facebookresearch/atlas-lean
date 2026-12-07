@@ -1,4 +1,4 @@
-# Information routing in phase-locked oscillator networks
+# Information routing in phase-locked oscillators
 
 - [Phase Pair Measure](phase-pair-measure.md)
 - [Von Mises Joint Density](von-mises-joint-density.md)
