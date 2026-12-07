@@ -8,17 +8,13 @@ for some $n \ge 1$, under the standing assumptions: (A1) the environments $\xi_0
 
 $$ r_0 = \lim_{t\to\infty} \frac{1}{t}\log\|A(0,\xi_t)\cdots A(0,\xi_1)\|, \qquad r_\infty = \lim_{c\to\infty} \lim_{t\to\infty}\frac1t \log\|A(c\mathbf{1},\xi_t)\cdots A(c\mathbf{1},\xi_1)\| , $$
 
-which exist almost surely and are deterministic by the subadditive ergodic theorem ($r_c$ is nondecreasing in $c$).
+which exist almost surely, are deterministic and lie in $[-\infty, +\infty]$; the finite-density rates $r_c$ are nondecreasing in $c$ and tend to $r_\infty$.
 
 **Theorem.**
 
 - Unconditional persistence: if $r_0 > 0$, then $\|X_t\| \to \infty$ almost surely whenever $X_0 \gg 0$.
 - Unconditional extinction: if $r_\infty < 0$, then $X_t \to 0$ almost surely for every $X_0 \ge 0$.
 - Conditional persistence and extinction: if $r_0 < 0 < r_\infty$, then for every $\varepsilon > 0$ there are $c^* > c_* > 0$ with $\mathbb{P}[X_t \to 0 \mid X_0 = x] \ge 1-\varepsilon$ for $x \le c_*\mathbf{1}$ and $\mathbb{P}[\|X_t\| \to \infty \mid X_0 = x] \ge 1-\varepsilon$ for $x \ge c^*\mathbf{1}$.
-
-## Expansion
-
-Positive feedback makes the system monotone after $\tau$ steps, so trajectories can be sandwiched between the linear random products $A(0,\xi_t)\cdots A(0,\xi_1)$ and $A(c\mathbf{1},\xi_t)\cdots A(c\mathbf{1},\xi_1)$. The random Perron–Frobenius theorem turns the norm growth of these products into growth of every positive vector. If $r_0 < 0$, a population started near zero stays in a region where it is dominated by a product with negative exponent with high probability and decays; if $r_c > 0$, a population started above $c\mathbf{1}$ dominates a product with positive exponent and escapes to infinity. Examples include mate-limited scalar models, spatial patch models with dispersal, and nonlinear Leslie matrices with mate-limited fecundity.
 
 ## Sources
 
