@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.ThomassenTournamentPartitionOpenGardenProblem47
 Source: Open Problem Garden, Partitionning a tournament into k-strongly connected subtournaments
 (node 47643; C. Thomassen),
 http://www.openproblemgarden.org/op/partitionning_a_tournament_into_k_strongly_connected_subtournaments.
-UnsolvedMath record UM-00003279 (`OPG-47643`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003279 (`OPG-47643`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `k`-strong means strongly `k`-connected: more than `k` vertices and strongly connected after
 deleting any fewer than `k` vertices (Kühn-Osthus-Townsend, Section 1). Since every `kᵢ ≥ 1`, a
