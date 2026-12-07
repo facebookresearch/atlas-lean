@@ -91,18 +91,12 @@ private theorem choiMatrix_kraus_eq_choiMatrix_kraus_support (K : r → Matrix m
       choiMatrix (kraus (fun (i : {i // K i ≠ 0}) => K i.val)) := by
   classical
   rw [choiMatrix_kraus, choiMatrix_kraus]
-  have hsplit :=
-    Fintype.sum_subtype_add_sum_subtype (fun i : r => K i ≠ 0)
-      (fun i => Matrix.vecMulVec (Matrix.vec (K i)) (star (Matrix.vec (K i))))
-  have h0 : ∑ _i : {i : r // ¬ (K i ≠ 0)},
-      Matrix.vecMulVec (Matrix.vec (K _i.val)) (star (Matrix.vec (K _i.val))) = 0 := by
-    apply Fintype.sum_eq_zero
-    intro ⟨i, hi⟩
-    have hKi : K i = 0 := by
-      by_contra h
-      exact hi h
-    simp [hKi]
-  rw [← hsplit, h0, add_zero]
+  let f : r → Matrix (n × m) (n × m) ℂ :=
+    fun i => Matrix.vecMulVec (Matrix.vec (K i)) (star (Matrix.vec (K i)))
+  refine Finset.sum_congr_set {i : r | K i ≠ 0} f (fun i => f i.val)
+    (fun _ _ => rfl) ?_
+  intro i hi
+  simp [f, not_not.mp (show ¬ (K i ≠ 0) from hi)]
 
 /-- **Choi-rank bound by nonzero Kraus operators.** For finite decidable matrix index types `n,m` and a
 finite family `K : r → Matrix m n ℂ`, the Choi rank of `kraus K` is at most the number of indices
@@ -209,14 +203,11 @@ private theorem posSemidef_exists_rank_sized_vecMulVec_factorization
   let P : q → Prop := fun i => hA.eigenvalues i ≠ 0
   let s := {i : q // P i}
   let f : q → Matrix q q ℂ := fun j => Matrix.vecMulVec (W.col j) (star (W.col j))
-  have hZeroCompl : ∑ i : {j // ¬ P j}, f i.val = 0 := by
-    apply Fintype.sum_eq_zero
-    intro ⟨j, hj⟩
-    have hj0 : hA.eigenvalues j = 0 := by
-      by_contra hne
-      exact hj hne
-    have hj0' : eig j = 0 := hj0
-    have hSqrt0 : sqrtEig j = 0 := (hSqrtEqZero j).mpr hj0'
+  have hSumS : M = ∑ i : s, f i.val := by
+    refine hSumOuter.trans
+      (Finset.sum_congr_set {i | P i} f (fun i => f i.val) (fun _ _ => rfl) ?_)
+    intro j hj
+    have hSqrt0 : sqrtEig j = 0 := (hSqrtEqZero j).mpr (not_not.mp hj)
     have hCol0 : W.col j = 0 := by
       ext a
       calc
@@ -225,13 +216,6 @@ private theorem posSemidef_exists_rank_sized_vecMulVec_factorization
         _ = Umat a j * Complex.ofReal 0 := by rw [hSqrt0]
         _ = 0 := by simp
     simp [f, hCol0]
-  have hSumS : M = ∑ i : s, f i.val := by
-    calc
-      M = ∑ j : q, f j := hSumOuter
-      _ = (∑ i : s, f i.val) + ∑ i : {j // ¬ P j}, f i.val := by
-        rw [← Fintype.sum_subtype_add_sum_subtype P f]
-      _ = (∑ i : s, f i.val) + 0 := by rw [hZeroCompl]
-      _ = ∑ i : s, f i.val := by rw [add_zero]
   have hRankEq : M.rank = Fintype.card s := by
     convert hA.rank_eq_card_non_zero_eigs using 1
   let e : s ≃ Fin M.rank :=

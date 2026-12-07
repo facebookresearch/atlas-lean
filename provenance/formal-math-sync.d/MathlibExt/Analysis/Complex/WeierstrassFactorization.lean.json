@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/WeierstrassFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ae2b8d18c46c86842e2d65355931cf36fc14ade4eaea2173c9b071ac30381e1", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a54bcfdfc1449b844abc708c1dc119606fe449f6517400dadbc99f6a5f2fb579"}
+  ]
+}
