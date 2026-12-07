@@ -13,19 +13,19 @@ public import Mathlib.Data.Fin.Basic
 public import MathlibExt.GameTheory.StrategicGame
 
 /-!
-# Coarsened signals make high-signal treatment a Markov perfect equilibrium
+# The coarsened antibiotic-treatment game
 
 Two physicians share an antibiotic stock depleted by each treatment; coarsening the
 diagnostic signal to high/low can make treating only high-signal patients an equilibrium.
 
 This module gives the game, its stationary Markov rules, the values and Markov perfection; the
-module `Domains.Biology.CoarsenedSignalMarkovPerfect` proves when the high-signal profile is
-Markov perfect, `highOnlyProfile_isMarkovPerfect_iff`.
+module `Domains.Biology.Epidemiology.CoarsenedSignalMarkovPerfect` proves when the high-signal
+profile is Markov perfect, `highOnlyProfile_isMarkovPerfect_iff`.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.CoarsenedSignalEquilibriumWanted
+namespace Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
 
 /-- Coarsened antibiotic-treatment game. Two physicians (`Fin 2`) each see one patient per
 period; the E-state counts remaining antibiotic doses. The continuous diagnostic signal has
@@ -126,4 +126,4 @@ E-state `0, …, M`. -/
 def IsMarkovPerfect (G : DichotomousGame) (M : ℕ) (σ : Fin 2 → ℕ → TreatRule) : Prop :=
   ∀ k : Fin (M + 1), (continuationGame G k.val).IsNash σ
 
-end WantedExt.Biology.CoarsenedSignalEquilibriumWanted
+end Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium

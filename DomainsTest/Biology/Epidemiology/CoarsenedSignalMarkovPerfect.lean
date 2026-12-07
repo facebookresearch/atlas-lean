@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CoarsenedSignalMarkovPerfect
+import Domains.Biology.Epidemiology.CoarsenedSignalMarkovPerfect
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -25,22 +25,22 @@ posterior `pL`:
   `1/2`.
 -/
 
-namespace DomainsTest.Biology.CoarsenedSignalMarkovPerfect
+namespace DomainsTest.Biology.Epidemiology.CoarsenedSignalMarkovPerfect
 
-open WantedExt.Biology.CoarsenedSignalEquilibriumWanted
+open Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
 
 -- The coarsened game with low-signal posterior `pL`.
 private noncomputable def game (pL : ℝ) : DichotomousGame :=
   ⟨1, 0, 1, fun _ => 1 / 2, 1 / 2, 3 / 4, pL⟩
 
--- Above the threshold, the high-signal profile is Markov perfect,
+-- Above the threshold `pH - pL = P(B)`, the high-signal profile is Markov perfect,
 example (M : ℕ) (hM : 1 ≤ M) : IsMarkovPerfect (game (1 / 5)) M highOnlyProfile :=
   (highOnlyProfile_isMarkovPerfect_iff (game (1 / 5)) M (by norm_num [game])
     (by norm_num [game]) hM (by norm_num [game]) (by norm_num [game]) (by norm_num [game])
     (by norm_num [game]) (by norm_num [game]) (by norm_num [game])).2
     (by norm_num [game, priorProb])
 
--- also at the threshold,
+-- also at the threshold `pH - pL = P(B)`,
 example (M : ℕ) (hM : 1 ≤ M) : IsMarkovPerfect (game (1 / 4)) M highOnlyProfile :=
   (highOnlyProfile_isMarkovPerfect_iff (game (1 / 4)) M (by norm_num [game])
     (by norm_num [game]) hM (by norm_num [game]) (by norm_num [game]) (by norm_num [game])
@@ -54,7 +54,7 @@ example : totalValue (game (1 / 4)) (Function.update highOnlyProfile 0 fun _ => 
     highOnlyProfile, game, priorProb]
   norm_num
 
--- but not below it:
+-- but not below the threshold `pH - pL = P(B)`:
 example (M : ℕ) (hM : 1 ≤ M) : ¬ IsMarkovPerfect (game (2 / 5)) M highOnlyProfile := fun h =>
   absurd ((highOnlyProfile_isMarkovPerfect_iff (game (2 / 5)) M (by norm_num [game])
     (by norm_num [game]) hM (by norm_num [game]) (by norm_num [game]) (by norm_num [game])
@@ -74,4 +74,4 @@ example : totalValue (game (2 / 5)) highOnlyProfile 0 1 = 1 / 2 := by
     highOnlyProfile, game]
   norm_num
 
-end DomainsTest.Biology.CoarsenedSignalMarkovPerfect
+end DomainsTest.Biology.Epidemiology.CoarsenedSignalMarkovPerfect
