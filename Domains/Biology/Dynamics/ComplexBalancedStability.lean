@@ -165,22 +165,12 @@ private theorem energy_boundary_lower {S : Type*} [Fintype S] {a : S → ℝ}
     (ha : ∀ s, 0 < a s) {r : ℝ} (hr : 0 < r)
     (hpos : ∀ z : S → ℝ, ‖z - a‖ ≤ r → ∀ s, 0 < z s) :
     ∃ b > 0, ∀ z : S → ℝ, ‖z - a‖ = r → b ≤ energy a z := by
-  classical
-  by_cases hn : (Metric.sphere a r).Nonempty
-  · obtain ⟨z, hz, hm⟩ := (isCompact_sphere a r).exists_isMinOn hn
-      (fun z hz => (energy_continuousAt a (hpos z (by
-        exact (show ‖z - a‖ = r by
-          simpa [Metric.mem_sphere, dist_eq_norm] using hz).le))).continuousWithinAt)
-    have hnorm : ‖z - a‖ = r := by simpa [Metric.mem_sphere, dist_eq_norm] using hz
-    have hne : z ≠ a := by
-      intro h
-      subst z
-      simp only [sub_self, norm_zero] at hnorm
-      linarith
-    exact ⟨energy a z, energy_pos ha (hpos z hnorm.le) hne,
-      fun w hw => hm (by simpa [Metric.mem_sphere, dist_eq_norm] using hw)⟩
-  · exact ⟨1, zero_lt_one, fun z hz => False.elim
-      (hn ⟨z, by simpa [Metric.mem_sphere, dist_eq_norm] using hz⟩)⟩
+  have hzpos : ∀ z ∈ Metric.sphere a r, ∀ s, 0 < z s := fun z hz =>
+    hpos z (mem_sphere_iff_norm.mp hz).le
+  obtain ⟨b, hb, hle⟩ := (isCompact_sphere a r).exists_forall_le' (a := 0)
+    (fun z hz => (energy_continuousAt a (hzpos z hz)).continuousWithinAt)
+    (fun z hz => energy_pos ha (hzpos z hz) (Metric.ne_of_mem_sphere hz hr.ne'))
+  exact ⟨b, hb, fun z hz => hle z (mem_sphere_iff_norm.mpr hz)⟩
 
 private theorem energy_trapping_of_continuousOn {S ρ : Type*} [Fintype S] [Fintype ρ]
     (N : ReactionNetwork S ρ) {k : ρ → ℝ} (hk : ∀ r, 0 < k r)
@@ -338,7 +328,7 @@ private theorem uniform_dissipation {S ρ : Type*} [Fintype S] [Fintype ρ]
       (hclosedW.preimage (continuous_id.sub continuous_const))).inter_right
       (isClosed_Ici.preimage (continuous_id.sub continuous_const).norm)
   have hmem : ∀ z ∈ K, ‖z - a‖ ≤ R ∧ z - a ∈ N.stoichiometricSubspace ∧ δ ≤ ‖z - a‖ :=
-    fun z hz => ⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hz.1.1, hz.1.2, hz.2⟩
+    fun z hz => ⟨mem_closedBall_iff_norm.mp hz.1.1, hz.1.2, hz.2⟩
   have hlt : ∀ z ∈ K, N.helmholtzRate k a z < 0 := by
     intro z hz
     obtain ⟨hR, hW, hn⟩ := hmem z hz
@@ -349,15 +339,11 @@ private theorem uniform_dissipation {S ρ : Type*} [Fintype S] [Fintype ρ]
       exact hne (equilibrium_eq_of_class N hk ha hcb heq hzp hW
         ((N.helmholtzRate_eq_zero_iff hk ha hcb hzp).mp h0))
     exact lt_of_le_of_ne (N.helmholtzRate_nonpos hk ha hcb hzp) hnot
-  by_cases hn : K.Nonempty
-  · obtain ⟨z, hz, hm⟩ := hK.exists_isMinOn hn
-      (fun z hz => (helmholtzRate_continuousAt N k a (hpos z (hmem z hz).1)).neg.continuousWithinAt)
-    refine ⟨-N.helmholtzRate k a z, by linarith [hlt z hz], fun w hwR hwW hwn => ?_⟩
-    have hw : w ∈ K := ⟨⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hwR, hwW⟩, hwn⟩
-    have hm' : -N.helmholtzRate k a z ≤ -N.helmholtzRate k a w := hm hw
-    linarith
-  · exact ⟨1, zero_lt_one, fun z hz hW hδz => False.elim
-      (hn ⟨z, ⟨⟨by simpa [Metric.mem_closedBall, dist_eq_norm] using hz, hW⟩, hδz⟩⟩)⟩
+  obtain ⟨d, hd, hle⟩ := hK.exists_forall_le' (a := 0)
+    (fun z hz => (helmholtzRate_continuousAt N k a (hpos z (hmem z hz).1)).neg.continuousWithinAt)
+    (fun z hz => neg_pos.mpr (hlt z hz))
+  exact ⟨d, hd, fun z hzR hzW hzn =>
+    le_neg.mp (hle z ⟨⟨mem_closedBall_iff_norm.mpr hzR, hzW⟩, hzn⟩)⟩
 
 private theorem exists_entry {S ρ : Type*} [Fintype S] [Fintype ρ]
     (N : ReactionNetwork S ρ) {k : ρ → ℝ} (hk : ∀ r, 0 < k r)
