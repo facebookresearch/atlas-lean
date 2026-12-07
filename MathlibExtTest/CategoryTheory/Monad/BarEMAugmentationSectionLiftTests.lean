@@ -105,6 +105,18 @@ example : ∃! s : boolAlg ⟶ idZero, identity.forget.map s = (emExtra boolAlg)
   intro s hs
   exact identity.forget.map_injective (hs.trans idSection_forget.symm)
 
+/-- The lift supplied by the criterion is the explicit section, and both inverse laws hold
+for the actual augmentation at degree zero. -/
+example : ∃ s : boolAlg ⟶ idZero, s = idSection ∧
+    s ≫ idAug = 𝟙 boolAlg ∧ idAug ≫ s = 𝟙 idZero := by
+  have hIso : IsIso boolAlg.a := by
+    change IsIso (𝟙 Bool)
+    infer_instance
+  obtain ⟨s, hs, hu⟩ := (emExtra_existsUnique_lift_iff_isIso boolAlg).mpr hIso
+  have he : s = idSection := (hu idSection idSection_forget).symm
+  obtain ⟨hleft, hright⟩ := emExtra_lift_inverse boolAlg s hs
+  exact ⟨s, he, hleft, hright⟩
+
 #print axioms emExtra_lift_inverse
 #print axioms emExtra_existsUnique_lift_iff_isIso
 
