@@ -1,5 +1,11 @@
 # Tango Trees and O(log log n)-Competitive BSTs
 
+- [Rooted Tree](rooted-tree.md)
+- [Is Search Tree](is-search-tree.md)
+- [Rotates](rotates.md)
+- [Primitive](primitive.md)
+- [Serves](serves.md)
+- [Specification](specification.md)
 - [Search trees on trees](search-trees-on-trees.md)
 - [Address Index](address-index.md)
 - [Heap Index](heap-index.md)
