@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/OEIS/357513.lean` (google-deepmind/formal-conjectures, commit
+9dcbcfabb8e94866f6a83418c0707a3dc7c25f7f):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # OEIS A357513
 -/
 module

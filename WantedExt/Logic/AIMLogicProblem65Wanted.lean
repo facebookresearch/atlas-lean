@@ -21,7 +21,8 @@ namespace MathlibExt.Logic.AIMLogicProblem65Wanted
 
 open FirstOrder
 
-/-! Source record `UM-20002289-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-LOGIC-0065`), CC BY 4.0. -/
 /-- `F` is elementarily equivalent to `ℚ` in Mathlib's first-order language of rings
 `FirstOrder.Language.ring` (symbols `+`, `*`, `-`, `0`, `1`): `ℚ` and `F` satisfy the same
 sentences when the symbols are interpreted by the field operations
