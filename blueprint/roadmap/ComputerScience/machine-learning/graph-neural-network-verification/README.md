@@ -2,6 +2,19 @@
 
 Aggregate-combine graph neural networks and the decidability of satisfiability and related verification problems for them.
 
+- [NGraph](ngraph.md)
+- [Is Computable Rat](is-computable-rat.md)
+- [Computable Activation](computable-activation.md)
+- [Truncated Re LU](truncated-re-lu.md)
+- [Relu](relu.md)
+- [Std Activation](std-activation.md)
+- [Eval](eval.md)
+- [GNN](gnn.md)
+- [Map Act](map-act.md)
+- [Semantics](semantics.md)
+- [Rat Code](rat-code.md)
+- [Matrix Code](matrix-code.md)
+- [Description](description.md)
 - [Aggregate-combine graph neural networks](aggregate-combine-graph-neural-networks.md)
 - [Satisfiability of ReLU GNNs is undecidable even without global readout](relu-gnn-satisfiability-undecidable.md)
 - [Satisfiability of truncated-ReLU GNNs with global readout is undecidable](truncated-relu-gnn-with-global-readout-undecidable.md)
