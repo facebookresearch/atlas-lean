@@ -1,6 +1,6 @@
 # Individual infection risk and reproduction number from the quanta emission distribution
 
-**Setting.** In the [well-mixed room model](transient-quanta-concentration-and-dose-in-a-well-mixed-room.md) with one infectious occupant ($I = 1$) and $n_0 = 0$, fix the room, the removal rate, the exposure time $T \ge 0$ and the inhalation rate $\mathrm{IR} > 0$ of the exposed. The quanta emission rate of the infected occupant is computed forward from the sputum viral load,
+**Setting.** In the [well-mixed room model](quanta-concentration-in-a-well-mixed-room.md) with one infectious occupant ($I = 1$) and $n_0 = 0$, fix the room, the removal rate, the exposure time $T \ge 0$ and the inhalation rate $\mathrm{IR} > 0$ of the exposed. The quanta emission rate of the infected occupant is computed forward from the sputum viral load,
 
 $$\mathrm{ER}_q = c_v\, c_i\, \mathrm{IR}_e\, V_d, \qquad c_i = \frac{1}{c_{\mathrm{RNA}}\, c_{\mathrm{PFU}}},$$
 
@@ -23,7 +23,9 @@ and, for $S$ exposed susceptibles, the event reproduction number is $R_0^{\mathr
 
 ## Depends on
 
-- [Transient quanta concentration and dose in a well-mixed room](transient-quanta-concentration-and-dose-in-a-well-mixed-room.md)
+- [Quanta concentration in a well-mixed room](quanta-concentration-in-a-well-mixed-room.md)
+- [Inhaled quanta dose in a well-mixed room](inhaled-quanta-dose-in-a-well-mixed-room.md)
+- [Exponential dose-response model for quanta](exponential-dose-response-model-for-quanta.md)
 
 ## Proof depends on
 

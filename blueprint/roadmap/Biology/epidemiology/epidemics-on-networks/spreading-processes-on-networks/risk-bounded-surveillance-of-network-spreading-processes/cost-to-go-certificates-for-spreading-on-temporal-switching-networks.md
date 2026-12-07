@@ -26,7 +26,11 @@ with weights $w^k_{ij}, w^k_{ii} > 0$, under per-step budgets $\sum_{ij} u^k_{ij
 
 ## Depends on
 
-- [Linear positive-system bound on network SIR cost and node impact](linear-positive-system-bound-on-network-sir-cost-and-node-impact.md)
+- [Mean-field SIR upper-bounds stochastic SIR](mean-field-sir-upper-bounds-stochastic-sir.md)
+- [Linearized SIR upper-bounds mean-field SIR](linearized-sir-upper-bounds-mean-field-sir.md)
+- [Discounted SIR cost comparison chain](discounted-sir-cost-comparison-chain.md)
+- [Node impact vector of the linear SIR cost](node-impact-vector-of-the-linear-sir-cost.md)
+- [Node-impact LP feasible iff A - rI is Hurwitz](node-impact-lp-feasible-iff-a-ri-is-hurwitz.md)
 
 ## Expansion
 
