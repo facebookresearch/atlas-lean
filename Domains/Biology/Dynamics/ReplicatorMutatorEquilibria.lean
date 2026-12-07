@@ -86,7 +86,7 @@ polynomial and the two-player payoff sequences.
 ## References
 
 * M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
-  deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663, Sections 2.2
+  deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Sections 2.2
   and 2.3; the equation and theorem numbers quoted here are those of the preprint,
   arXiv:1904.09805v2.
 -/
@@ -103,7 +103,7 @@ sequence `a` and a real `x`,
 
 Source: introduced here, for the average payoff of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
-and Applications 10 (2019) 641–663, Section 2.3, Equation (12) in the numbering of
+and Applications 10 (2020) 641–663, Section 2.3, Equation (12) in the numbering of
 arXiv:1904.09805v2, which is stated there for a frequency `0 ≤ x ≤ 1`, a group size `d ≥ 2` and
 the payoffs `a 0, …, a (d-1)` of a focal player against `k` co-players of its own strategy. -/
 noncomputable def payoffAvg (d : ℕ) (a : ℕ → ℝ) (x : ℝ) : ℝ :=
@@ -117,7 +117,7 @@ and reals `q` and `x`, with `f₁ = payoffAvg d a` and `f₂ = payoffAvg d b`,
 
 Source: introduced here, for the right-hand side of the replicator–mutator equation of M. H. Duong
 and T. A. Han, *On equilibrium properties of the replicator–mutator equation in deterministic and
-random games*, Dynamic Games and Applications 10 (2019) 641–663, Section 2.3, Equation (13) in the
+random games*, Dynamic Games and Applications 10 (2020) 641–663, Section 2.3, Equation (13) in the
 numbering of arXiv:1904.09805v2, which is stated there for a frequency `0 ≤ x ≤ 1`, a group size
 `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. -/
 noncomputable def replicatorMutatorField (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) (x : ℝ) : ℝ :=
@@ -138,7 +138,7 @@ where `A = ∑_{k<d} a k C(d-1, k) X ^ k` and `B = ∑_{k<d} b k C(d-1, k) X ^ k
 
 Source: introduced here, for the polynomial of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
-and Applications 10 (2019) 641–663, Section 2.3, Equations (17) and (18) in the numbering of
+and Applications 10 (2020) 641–663, Section 2.3, Equations (17) and (18) in the numbering of
 arXiv:1904.09805v2, which is stated there through its coefficients `c 0, …, c (d+1)`, for a group
 size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. -/
 noncomputable def equilibriumPoly (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) : Polynomial ℝ :=
@@ -200,7 +200,7 @@ and `b`, the coefficients `c k` of `equilibriumPoly d q a b` are
 * `c k = 0` for `k > d + 1`.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.3, Equations (17) and (18) in the numbering of arXiv:1904.09805v2, which define the
 polynomial by these coefficients for a group size `d ≥ 2` and a mutation probability
 `0 ≤ q ≤ 1/2`. -/
@@ -256,7 +256,7 @@ for the corresponding positive number,
   `replicatorMutatorField d q a b x = 0 ↔ (equilibriumPoly d q a b).eval t = 0`.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.3, Equations (14) to (17) in the numbering of arXiv:1904.09805v2, which make this
 substitution for a frequency `0 < x < 1`, a group size `d ≥ 2` and a mutation probability
 `0 ≤ q ≤ 1/2`. -/
@@ -307,7 +307,7 @@ replicator–mutator field onto the set of positive roots of `P`, and the number
 equilibria is the number of distinct positive roots of `P`.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.3, Equations (14) to (17) in the numbering of arXiv:1904.09805v2, which substitute
 `t = x / (1 - x)` and count the equilibria by the positive roots of the polynomial, for a group
 size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`; the bijection is derived here. -/
@@ -370,7 +370,7 @@ equilibria `x ∈ (0, 1)` of the replicator–mutator field is at most the numbe
 of `P` counted with multiplicity.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Lemma 2.5 in the numbering of arXiv:1904.09805v2, which states that the number of positive roots
 is the number of sign changes of the coefficients or less than it by an even amount, for a group
 size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. The parity is
@@ -400,7 +400,7 @@ multiplicity.
 
 Source: derived here, from `encard_equilibria`. M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
-and Applications 10 (2019) 641–663, Corollary 2.8 in the numbering of arXiv:1904.09805v2,
+and Applications 10 (2020) 641–663, Corollary 2.8 in the numbering of arXiv:1904.09805v2,
 identify the number of equilibria with the number of positive roots counted with multiplicity. -/
 theorem encard_equilibria_eq_roots_countP_pos (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
     (hP : equilibriumPoly d q a b ≠ 0)
@@ -451,9 +451,9 @@ payoff matrix `payoff T S` and the mutation matrix `mutation q`, and both equal
   `x ((T + S - 1) x ^ 2 + (1 - T - 2 S + q (S - 1 - T)) x + (S + q (T - S)))`.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
-equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which states this cubic and its
-factorization, Equations (8) and (9), for `0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and `0 ≤ q ≤ 1/2`; the
+factorization, Equations (8) and (9), for `0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and `0 < q ≤ 1/2`; the
 identification with the field of the other module is derived here. -/
 theorem replicatorMutatorField_two (q T S x : ℝ) :
     replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T) x =
@@ -477,9 +477,9 @@ theorem replicatorMutatorField_two (q T S x : ℝ) :
 /-- **The quadratic factor at one.** For all reals `q`, `T` and `S`, the quadratic factor of the
 two-player replicator–mutator field takes the value `-q` at `x = 1`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which states `h(1) = -q < 0` for
-`0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and `0 ≤ q ≤ 1/2`. -/
+`0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and `0 < q ≤ 1/2`. -/
 theorem quadratic_two_at_one (q T S : ℝ) :
     (T + S - 1) * (1 : ℝ) ^ 2 + (1 - T - 2 * S + q * (S - 1 - T)) * 1 + (S + q * (T - S)) =
       -q := by
@@ -490,7 +490,7 @@ theorem quadratic_two_at_one (q T S : ℝ) :
 ordering (`0 ≤ T < 1`, `0 < S ≤ 1`), the two-player game has two equilibria in `[0, 1]`:
 `ReplicatorMutatorSocialDilemma.numEquilibria T S q = 2`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which states two equilibria for the
 Snowdrift game and "either 1 equilibrium or 2 equilibria" for the Harmony game; the Harmony
 count of two is derived here, from `ReplicatorMutatorSocialDilemma.numEquilibria_eq` and the
@@ -613,7 +613,7 @@ for the two-player replicator–mutator field.
 
 Both conclusions are conditional on the solution being defined for all `t ≥ 0`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which calls `x = 0` unstable and the
 interior equilibrium stable; the conditional forms are derived here, the attracting half from
 `MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt`. -/
