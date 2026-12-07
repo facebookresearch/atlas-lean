@@ -7,3 +7,7 @@
 - [Efficient inversion of gadget LWE](gadget-lwe-inversion.md)
 - [Algebraic properties of Micciancio–Peikert trapdoors](trapdoor-kernel-lifting.md)
 - [LWE inversion with a $G$-trapdoor](trapdoor-lwe-inversion.md)
+- [Klein–GPV discrete Gaussian lattice sampler (SampleD)](klein-gpv-discrete-gaussian-sampler.md)
+- [GPV preimage-sampleable lattice trapdoor functions](gpv-preimage-sampleable-trapdoor-function.md)
+- [Preimage distribution and min-entropy of SamplePre](gpv-samplepre-distribution.md)
+- [Strong unforgeability of GPV hash-and-sign lattice signatures](gpv-hash-and-sign-signatures.md)
