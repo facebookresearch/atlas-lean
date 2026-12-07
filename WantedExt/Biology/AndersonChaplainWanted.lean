@@ -34,6 +34,13 @@ than a claim that solutions exist. The fields `n`, `c`, and `f` are endothelial 
 density, tumour angiogenic factor (TAF), and extracellular fibronectin, respectively.
 All seven kinetic and transport parameters are positive.
 
+A triple of fields (n, c, f) satisfies the model when, for t > 0 at every point of Ω, ∂n/∂t = DΔn −
+∇·(χ(c) n∇c) − ∇·(ρ n∇f), ∂f/∂t = βn − γnf and ∂c/∂t = −ηnc, with χ(c) = χ/(1 + αc); when the
+no-flux condition ν · (D∇n − χ(c) n∇c − ρ n∇f) = 0 holds on the boundary for t > 0; and when the
+initial conditions n(·, 0) = n₀, c(·, 0) = c₀ and f(·, 0) = f₀ hold on the closure of Ω. The spatial
+dimension d is 1 or 2; Ω is a nonempty bounded open set, the parent vessel and the tumour are points
+of its boundary, and the initial profiles are nonnegative on its closure.
+
 The cell equation combines random motility, chemotaxis up TAF gradients with sensitivity
 `χ / (1 + α * c)`, and haptotaxis up fibronectin gradients. Fibronectin is produced at rate
 `β * n` and bound or degraded at rate `γ * n * f`; TAF is consumed at rate `η * n * c`.
