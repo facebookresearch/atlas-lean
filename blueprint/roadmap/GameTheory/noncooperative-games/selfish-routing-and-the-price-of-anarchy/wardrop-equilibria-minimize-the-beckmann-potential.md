@@ -4,12 +4,14 @@ In a nonatomic routing instance with finitely many edges, finitely many commodit
 
 Proof. $\Phi$ is convex in the edge flows because each $\ell_e$ is nondecreasing, so $\Phi(g) - \Phi(f) \ge \sum_e \ell_e(f_e)(g_e - f_e)$ for feasible $f, g$. If $f$ is an equilibrium, the variational inequality makes the right side nonnegative, so $f$ minimizes $\Phi$. Conversely, if $f$ minimizes $\Phi$ and some path $P$ with $f_P > 0$ had larger latency than a path $Q$ of the same commodity, moving a small amount of flow from $P$ to $Q$ keeps feasibility and changes $\Phi$ at rate $\ell_Q(f) - \ell_P(f) < 0$ by continuity of the latencies, a contradiction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nonatomic routing instance](routing-instance.md): nonatomic routing instances.
 - [Wardrop equilibrium](is-wardrop.md): the equilibrium condition.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Variational inequality for Wardrop equilibria](cost-le-sum-latency-mul-edge-flow.md): the variational inequality of an equilibrium.
 - [Wardrop equilibria have unique edge latencies](latency-edge-flow-eq.md): equilibria induce the same edge latencies.

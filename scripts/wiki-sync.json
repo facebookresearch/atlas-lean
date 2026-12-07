@@ -95127,6 +95127,7 @@
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.exists_isWardrop_iff": "3b13618a9d2d66f4",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.isMinOn_beckmannPotential_of_isWardrop": "49e9b25b299f4a83",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.isWardrop_iff_isMinOn_beckmannPotential": "1850c5a9d21f3428",
+"MathlibExt.GameTheory.SelfishRouting.RoutingInstance.isWardrop_iff_isMinOn_beckmannPotential_and_edgeFlow_unique": "fe4cd9fb4aca8869",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.isWardrop_of_isMinOn_beckmannPotential": "b9288bc21d2a4d56",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.not_exists_sum_eq_of_forall_commodity_ne": "9316a52b3cd8ec95",
 "MathlibExt.GameTheory.SelfishRouting.RoutingInstance.pathLatency": "53f022827799069d",
