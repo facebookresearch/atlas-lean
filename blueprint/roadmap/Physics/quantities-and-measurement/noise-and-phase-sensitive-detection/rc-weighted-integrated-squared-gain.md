@@ -10,14 +10,6 @@ $$
 
 The denominator accounts for the shunt once; it must not already be included in $g$. Since $RC$ is a time, $2\pi fRC$ is dimensionless and $G$ is in hertz. A gain of two multiplies the integrand by four relative to a gain of one over the same band. This definition does not identify a sampled calibration curve with the true gain.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - MIT Department of Physics, [*Johnson Noise and Shot Noise*](https://ocw.mit.edu/courses/8-13-14-experimental-physics-i-ii-junior-lab-fall-2016-spring-2017/26a060b7d4f0e546a3f9648bababf994_MIT8_13-14F16-S17exp43.pdf), §II.2, Eqs. (10) and (13), pp. 4–5: RMS voltage gain and its integral weighted by the cable capacitance.
