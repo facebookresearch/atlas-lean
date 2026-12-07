@@ -22,13 +22,13 @@ open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal NNReal
 
 /-- The measure $q \cdot \mu$ with density $q$ with respect to the base measure $\mu$, for a
-nonnegative, finite-valued density $q$: it assigns $\int_A q \, d\mu$ to a measurable set $A$. It
-is a probability measure exactly when $\int q \, d\mu = 1$. -/
+nonnegative, finite-valued density $q$: it assigns $\int_A q \, d\mu$ to a measurable set $A$. -/
 noncomputable def densityMeasure {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : Measure α :=
   μ.withDensity fun u => (q u : ℝ≥0∞)
 
-/-- Evidence for fixed sensory data and a fixed model, obtained by integrating the joint density. -/
+/-- Evidence for fixed sensory data and a fixed model, obtained by integrating the joint density.
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", Equations (3)–(4). -/
 noncomputable def evidence {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint : α → ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ u, (joint u : ℝ≥0∞) ∂μ
@@ -48,9 +48,7 @@ def IsRecognitionDensity {α : Type*} [MeasurableSpace α]
     densityMeasure μ q ≪ densityMeasure μ (posteriorDensity μ joint)
 
 /-- The log ratio $\ln(q(u) / p(y, u))$ of the recognition density to the joint density, with
-$x / 0 = 0$ and $\ln 0 = 0$; it is $0$ where either density vanishes, which under absolute
-continuity with respect to the posterior law happens only on a null set of the recognition
-law. -/
+$x / 0 = 0$ and $\ln 0 = 0$; it is $0$ where either density vanishes. -/
 noncomputable def logRatio {α : Type*} (joint q : α → ℝ≥0) (u : α) : ℝ :=
   Real.log ((q u : ℝ) / (joint u : ℝ))
 
@@ -58,7 +56,8 @@ noncomputable def logRatio {α : Type*} (joint q : α → ℝ≥0) (u : α) : �
 $F(q, y) = \int \ln(q(u) / p(y, u)) \, (q \cdot \mu)(du)$, the integral of the log ratio against
 the recognition law $q \cdot \mu$, taken in $[-\infty, +\infty]$ as the integral of its positive
 part minus the integral of its negative part, each in $[0, \infty]$, with
-$\infty - \infty = -\infty$, as in `EReal`. It is defined independently of KL divergence. -/
+$\infty - \infty = -\infty$, as in `EReal`. It is defined independently of KL divergence.
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", Equation (4). -/
 noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint q : α → ℝ≥0) : EReal :=
   ((∫⁻ u, ENNReal.ofReal (logRatio joint q u) ∂(densityMeasure μ q)) : EReal) -
@@ -66,14 +65,16 @@ noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
 
 /-- The energy $U = -\int (\ln p(y \mid u) + \ln p(u)) \, (q \cdot \mu)(du)$, the expected
 negative log likelihood plus negative log prior under the recognition law $q \cdot \mu$, with
-$\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not integrable. -/
+$\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not integrable.
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", the sentence after Equation (4). -/
 noncomputable def energy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (likelihood prior q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (likelihood u : ℝ) + Real.log (prior u : ℝ) ∂(densityMeasure μ q)
 
 /-- The recognition entropy $S = -\int \ln q(u) \, (q \cdot \mu)(du)$ under the recognition law
 $q \cdot \mu$, with $\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not
-integrable. -/
+integrable. Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", the sentence after
+Equation (4). -/
 noncomputable def entropy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (q u : ℝ) ∂(densityMeasure μ q)
@@ -93,7 +94,10 @@ noncomputable def entropy {α : Type*} [MeasurableSpace α]
  free energy and KL have instantaneous derivative `-c ‖g‖²`. It asserts no convergence.
  In Gaussian latent coordinates,
  the mean and covariance parameters are recognition moments; they are exact conditional posterior
- moments when the bound is attained. A restricted Gaussian family need not attain it.
+ moments when the bound is attained.
+ The sources do not prove the equality case, that the free energy is well defined with a finite
+ negative part, the derivatives of the free energy and the divergence along the flow, or that the
+ Gaussian moments are posterior moments when the bound is attained.
 
  Sources: S. J. Kiebel, J. Daunizeau and K. J. Friston, "A hierarchy of time-scales and the brain"
  (2008), Methods, "Variational Inversion", equations (3)–(5),
