@@ -21,20 +21,17 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.KeyTheorems.Parameterized
 open MetaMathlibExt.Complexity.KeyTheorems.DinurGapAmplification
 
-/-- **Binary CSPs for PIH.** A well-formed finite CSP has a nonempty alphabet and a
-nonempty list of constraints, each on two distinct variables. Constraint-list entries
+/-- **Binary CSPs for PIH.** A PIH instance is a well-formed finite CSP with a nonempty alphabet
+and a nonempty list of constraints, each on two distinct variables. Constraint-list entries
 are counted with multiplicity, so parallel constraints are allowed. Nonemptiness makes
 the source's assignment maximum and satisfied-constraint fraction well-defined. -/
 def IsPIHInstance (I : CSPInstance) : Prop :=
   CSPWellFormed I ∧ 0 < I.2.1 ∧ I.2.2 ≠ [] ∧
     ∀ c ∈ I.2.2, c.1 ≠ c.2.1
 
-/-- **PIH input encoding.** Encode the existing CSP representation together with
-`(|V| + |E|) * |Σ|` unary padding bits. Repeated allowed label pairs are removed,
-preserving each validity function and all constraint multiplicities. On valid inputs,
-each relation then has at most `|Σ|²` entries, so the encoded length is bounded above
-by a polynomial in the source's size and below by that size. Thus the existing
-encoded-length `FPT` notion uses the source's size convention. -/
+/-- **PIH input encoding.** For a binary CSP, remove duplicate allowed label pairs within each
+constraint, leaving the constraint list in order. Encode the pair consisting of this CSP and a
+list of `(|V| + |E|) * |Σ|` true bits. -/
 def pihEncode (I : CSPInstance) : List Bool :=
   let J : CSPInstance :=
     (I.1, I.2.1, I.2.2.map fun c => (c.1, c.2.1, c.2.2.eraseDups))
