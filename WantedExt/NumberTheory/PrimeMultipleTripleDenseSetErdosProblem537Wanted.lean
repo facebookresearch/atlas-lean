@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.PrimeMultipleTripleDenseSetErdosProblem537Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #537, https://www.erdosproblems.com/537 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006922 (`EP-537`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006922 (`EP-537`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The `aᵢ` are automatically distinct (distinct primes). The claim quantifies over all `ε > 0`, so its
 refutation needs one `ε`. Compared with the formal-conjectures statement `ErdosProblems/537.lean`
