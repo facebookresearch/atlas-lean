@@ -16,6 +16,9 @@ public import Mathlib.GroupTheory.Frattini
 Every nontrivial finite `p`-group starts an infinite chain of Φ-extensions
 (`phiExtensionSequence_holds`). For one step, pull back a cyclic quotient of
 largest order along the reduction from the next larger cyclic `p`-group.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-16.12`), CC BY 4.0.
 -/
 
 @[expose] public section
