@@ -45,7 +45,9 @@ structure State {V : Type*} (G : SimpleGraph V) where
   rejected : Set G.edgeSet
   level : V → ℕ
 
-/-- The fragment containing `u`, including isolated singleton vertices. -/
+/-- The fragment of `u` in state `s`: the vertices joined to `u` by a path of branch edges (its
+connected component in the branch graph); a vertex with no branch edge is its own singleton
+fragment. -/
 def State.fragment {V : Type*} {G : SimpleGraph V} (s : State G) (u : V) : Set V :=
   {v | s.branch.Reachable u v}
 
@@ -57,13 +59,17 @@ def initial {V : Type*} (G : SimpleGraph V) : State G :=
 def State.Halted {V : Type*} {G : SimpleGraph V} (s : State G) : Prop :=
   s.branch.Connected
 
-/-- An internal basic edge can be rejected after a same-fragment test. -/
+/-- While the model has not halted, an internal basic edge uv (both endpoints in one fragment,
+neither a branch edge nor rejected) can be rejected after a same-fragment test. -/
 def CanReject {V : Type*} {G : SimpleGraph V} (s : State G)
     (u v : V) (h : G.Adj u v) : Prop :=
   ¬s.Halted ∧ s.branch.Reachable u v ∧ ¬s.branch.Adj u v ∧
     (⟨s(u, v), h⟩ : G.edgeSet) ∉ s.rejected
 
-/-- Absorb into a higher-level fragment, or merge equal levels on their common minimum edge. -/
+/-- While the model has not halted, the edge uv, not rejected, is a minimum-weight outgoing edge
+(for `w`) of u's fragment, and either u's level is below v's (u's fragment is absorbed into
+v's), or the levels are equal and uv is also a minimum-weight outgoing edge of v's fragment (the
+two fragments merge). -/
 def CanJoin {V : Type*} [Finite V] {G : SimpleGraph V} (w : G.edgeSet → ℝ)
     (s : State G) (u v : V) (h : G.Adj u v) : Prop :=
   ¬s.Halted ∧ ¬s.branch.Reachable u v ∧
@@ -101,7 +107,9 @@ def Reachable {V : Type*} [Finite V] {G : SimpleGraph V} (w : G.edgeSet → ℝ)
     (s : State G) : Prop :=
   Relation.ReflTransGen (fun a b => ∃ p, StepAt w a p b) (initial G) s
 
-/-- Atomic fragment actions driven by computation events; delivery events leave this model idle. -/
+/-- The state sequence starts at the initial state. At a computation event of p, the fragment of
+p takes one enabled action, or the state stays unchanged if none is enabled; delivery events
+leave the state unchanged. -/
 def ScheduledExecution {V M : Type*} [Finite V] {G : SimpleGraph V}
     (w : G.edgeSet → ℝ) (ss : ℕ → State G) (es : ℕ → Event V M) : Prop :=
   ss 0 = initial G ∧ ∀ k,
