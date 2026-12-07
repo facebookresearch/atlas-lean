@@ -8,7 +8,7 @@ Under the excess buffer approximation (buffer far above calcium, so free buffer 
 
 $$ {}^C D_t^{u}C=D\,\partial_x^2C-a\,C+b,\qquad C(x,0)=g(x),$$
 
-where ${}^C D_t^{u}f(t)=\frac{1}{\Gamma(1-u)}\int_0^t(t-\xi)^{-u}f'(\xi)\,d\xi$ for $0<u<1$ and ${}^C D_t^{1}=\partial_t$, $D>0$ is the diffusion coefficient, $a>0$ collects the buffer binding rate $k^+[B]_\infty$ and the linearized flux coefficients, and $b\ge0$ collects the constant source terms (background calcium, ER release). For $u=1$ it is the classical linear reaction-diffusion equation.
+where ${}^C D_t^{u}f(t)=\frac{1}{\Gamma(1-u)}\int_0^t(t-\xi)^{-u}f'(\xi)\,d\xi$ for $0<u<1$ and ${}^C D_t^{1}=\partial_t$, $D>0$ is the diffusion coefficient, $a>0$ collects the buffer binding rate $k^+[B]_\infty$ and the linearized flux coefficients, and $b\ge0$ collects the constant source terms (background calcium, ER release). For $u=1$ it is the classical linear reaction-diffusion equation. A solution is taken pointwise: $t\mapsto C(x,t)$ is continuous on $[0,\infty)$ for each $x$; for $t>0$, $C(\cdot,t)$ is twice differentiable at every $x$; for $u<1$, $t\mapsto C(x,t)$ is differentiable on $(0,t)$ with an integrable weighted derivative, and for $u=1$ the ordinary time derivative exists at every $t>0$. Of the source's boundary conditions only the initial condition is imposed.
 
 ## Expansion
 

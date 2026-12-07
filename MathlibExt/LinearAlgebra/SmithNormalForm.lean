@@ -26,6 +26,21 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 
 namespace MathlibExt.LinearAlgebra.SmithNormalFormWanted
 
+/-- Let `R` be a commutative ring, `W` an `R`-module, and `N ≤ M` submodules of `W`.
+If `ϕ : M →ₗ[R] R` has principal image `ϕ.submoduleImage N` and `y ∈ N` maps to its
+generator, then for each `z ∈ N` there is a `b : R` such that `z - b • y ∈ N` and `ϕ` sends
+this element to zero. -/
+private theorem exists_sub_smul_mem_ker {R W : Type*} [CommRing R] [AddCommGroup W] [Module R W]
+    {M N : Submodule R W} (hNM : N ≤ M) (ϕ : ↥M →ₗ[R] R)
+    [(ϕ.submoduleImage N).IsPrincipal] {y : W} (yN : y ∈ N)
+    (ϕy_eq : ϕ ⟨y, hNM yN⟩ = Submodule.IsPrincipal.generator (ϕ.submoduleImage N))
+    {z : W} (zN : z ∈ N) :
+    ∃ (b : R) (hbN : z - b • y ∈ N), ϕ ⟨z - b • y, hNM hbN⟩ = 0 := by
+  obtain ⟨b, hb⟩ := Submodule.IsPrincipal.generator_submoduleImage_dvd_of_mem hNM ϕ zN
+  refine ⟨b, N.sub_mem zN (N.smul_mem b yN), ?_⟩
+  change ϕ (⟨z, hNM zN⟩ - b • ⟨y, hNM yN⟩) = 0
+  rw [map_sub, map_smul, hb, ϕy_eq, smul_eq_mul, mul_comm b, sub_self]
+
 /-- The generator of a maximal coordinate image divides every coordinate value on `N`.
 This strengthens `generator_maximal_submoduleImage_dvd` (which only handles the
 witness element `y`) to all of `N`, by translating an arbitrary `x` to one with
@@ -41,37 +56,22 @@ private theorem aux_generator_dvd_all {R W : Type*} [CommRing R] [IsDomain R]
     ∀ (x : ↥N) (ψ : ↥M →ₗ[R] R),
       Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣ ψ ⟨(x : W), hNM x.2⟩ := by
   intro x ψ
-  have hb : Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣ ϕ ⟨(x : W), hNM x.2⟩ :=
-    Submodule.IsPrincipal.generator_submoduleImage_dvd_of_mem hNM ϕ x.2
-  obtain ⟨t, ht⟩ := hb
-  let Y : ↥M := ⟨y, hNM yN⟩
-  let X : ↥M := ⟨(x : W), hNM x.2⟩
-  let X' : ↥M := X - t • Y + Y
-  have hX'N : (X' : W) ∈ N := by
-    change (x : W) - t • y + y ∈ N
-    exact Submodule.add_mem _ (Submodule.sub_mem _ x.2 (Submodule.smul_mem _ _ yN)) yN
-  have hX' : X' = X - t • Y + Y := rfl
-  have hϕX' : ϕ ⟨(X' : W), hNM hX'N⟩ =
+  obtain ⟨t, hzN, hϕz⟩ := exists_sub_smul_mem_ker hNM ϕ yN ϕy_eq x.2
+  have hX'N : (x : W) - t • y + y ∈ N := N.add_mem hzN yN
+  have hϕX' : ϕ ⟨(x : W) - t • y + y, hNM hX'N⟩ =
       Submodule.IsPrincipal.generator (ϕ.submoduleImage N) := by
-    have hval : (⟨(X' : W), hNM hX'N⟩ : ↥M) = X' := Subtype.ext rfl
-    rw [hval, hX']
-    simp only [map_sub, map_add, map_smul]
-    change ϕ X - t • ϕ Y + ϕ Y = _
-    have hY : ϕ Y = Submodule.IsPrincipal.generator (ϕ.submoduleImage N) := ϕy_eq
-    have hX : ϕ X = Submodule.IsPrincipal.generator (ϕ.submoduleImage N) * t := ht
-    rw [hY, hX, smul_eq_mul, mul_comm t _]
-    rw [sub_self, zero_add]
-  have h1 : Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣ ψ ⟨(X' : W), hNM hX'N⟩ :=
+    change ϕ (⟨(x : W) - t • y, hNM hzN⟩ + ⟨y, hNM yN⟩) = _
+    rw [map_add, hϕz, ϕy_eq, zero_add]
+  have h1 : Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣
+      ψ ⟨(x : W) - t • y + y, hNM hX'N⟩ :=
     generator_maximal_submoduleImage_dvd hNM hϕ _ hX'N hϕX' ψ
-  have h2 : Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣ ψ Y :=
+  have h2 : Submodule.IsPrincipal.generator (ϕ.submoduleImage N) ∣ ψ ⟨y, hNM yN⟩ :=
     generator_maximal_submoduleImage_dvd hNM hϕ y yN ϕy_eq ψ
-  have hXX' : X = X' + t • Y - Y := by rw [hX']; abel
-  have hvalX : (⟨(x : W), hNM x.2⟩ : ↥M) = X := rfl
-  have hvalX' : (⟨(X' : W), hNM hX'N⟩ : ↥M) = X' := Subtype.ext rfl
-  rw [hvalX]
-  have hψ : ψ X = ψ X' + (t * ψ Y - ψ Y) := by
-    conv_lhs => rw [hXX']
-    rw [map_sub, map_add, map_smul, smul_eq_mul, add_sub_assoc]
+  have hψ : ψ ⟨(x : W), hNM x.2⟩ =
+      ψ ⟨(x : W) - t • y + y, hNM hX'N⟩ + (t * ψ ⟨y, hNM yN⟩ - ψ ⟨y, hNM yN⟩) := by
+    change _ = ψ (⟨(x : W), hNM x.2⟩ - t • ⟨y, hNM yN⟩ + ⟨y, hNM yN⟩) + _
+    rw [map_add, map_sub, map_smul, smul_eq_mul]
+    ring
   rw [hψ]
   exact h1.add ((dvd_mul_of_dvd_right h2 t).sub h2)
 
@@ -166,12 +166,9 @@ private theorem aux_basis_of_pid {ι : Type*} {R : Type*} [CommRing R] [IsPrinci
       refine ay'_ortho_N' c z zN' ?_
       rwa [← a_smul_y'] at hc
     · intro z zN
-      obtain ⟨b, hb⟩ : _ ∣ ϕ ⟨z, N_le_M zN⟩ :=
-        Submodule.IsPrincipal.generator_submoduleImage_dvd_of_mem N_le_M ϕ zN
-      refine ⟨-b, Submodule.mem_map.mpr ⟨⟨_, N.sub_mem zN (N.smul_mem b yN)⟩, ?_, ?_⟩⟩
-      · refine LinearMap.mem_ker.mpr (show ϕ (⟨z, N_le_M zN⟩ - b • ⟨y, N_le_M yN⟩) = 0 from ?_)
-        rw [map_sub, map_smul, hb, ϕy_eq, smul_eq_mul, mul_comm, sub_self]
-      · simp only [sub_eq_add_neg, neg_smul, Submodule.coe_subtype]
+      obtain ⟨b, hbN, hϕb⟩ := exists_sub_smul_mem_ker N_le_M ϕ yN ϕy_eq zN
+      refine ⟨-b, Submodule.mem_map.mpr ⟨⟨z - b • y, hbN⟩, LinearMap.mem_ker.mpr hϕb, ?_⟩⟩
+      simp only [sub_eq_add_neg, neg_smul, Submodule.coe_subtype]
   · intro m' hn'm' bM'
     have hsp : ∀ (z : O), z ∈ M → ∃ (c : R), z + c • y' ∈ M' := by
       intro z zM

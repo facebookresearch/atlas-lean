@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/GraphRestrictedSumProductErdosProblem808.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0aa6d0aa82fd431c784e7158290f4163a8e5c3ea3e1b2bc543c838cd122b8f72", "rationale": "Moved from WantedExt/Combinatorics/GraphRestrictedSumProductErdosProblem808Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/GraphRestrictedSumProductErdosProblem808Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
+  ]
+}

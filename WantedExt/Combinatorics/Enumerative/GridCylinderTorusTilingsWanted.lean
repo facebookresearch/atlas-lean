@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEvenWidth
 public import MathlibExt.Combinatorics.Enumerative.CylinderReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.CylinderSecondReflectionEven
+public import MathlibExt.Combinatorics.Enumerative.CylinderSecondReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.GridReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularGridHalfTurnOdd
@@ -42,11 +43,13 @@ public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.SquareGridInverseQuarterTurn
 public import MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusHalfTurnOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusReflectionOdd
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflections
 public import MathlibExt.Combinatorics.Enumerative.CylinderBurnside
 public import MathlibExt.Combinatorics.Enumerative.SquareTorusQuarterTurnEven
 public import MathlibExt.Combinatorics.Enumerative.TilingOrbitProduct
+public import MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilingsSquareTorusDistinctTilingsBurnside
 
 namespace MetaMathlibExt
 
@@ -139,23 +142,7 @@ public theorem fixedTilingCount_cellF_two_one_swap :
 
 -- The even-height second reflection is proved in `CylinderSecondReflectionEven`.
 
-/-- **Cylinder fixed-tiling count for the reflection $r^2 f$ when $m$ is odd.** Let $T$ be a
-finite set of tile designs, let $n, m \ge 1$ with $m$ odd, and let $\sigma$ be a permutation of
-$T$ with $\sigma^2 = 1$. Let $r^2 f$ be the cell map $(x, y) \mapsto (x, -1 - y)$ of
-$\mathbb{Z}/n \times \mathbb{Z}/m$, and for $k \ge 0$ let $t_k$ be the number of designs fixed
-by $\sigma^k$. Then the cylinder shift sum of $r^2 f$ and $\sigma$ equals
-$\sum_{d \mid n} \varphi(d)\, |T|^{(nm - n) / \operatorname{lcm}(d, 2)}\, t_d^{\,n/d}$, where
-$d$ runs over the positive divisors of $n$ and $\varphi$ is Euler's totient function.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 31. -/
-public theorem_wanted cylinder_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
-    (hm : Odd m) :
-    cylinderShiftSum n m (cellR2F n m) σ =
-      ∑ d ∈ n.divisors,
-        Nat.totient d * Fintype.card T ^ ((n * m - n) / Nat.lcm d 2) *
-          tileFixedCount σ d ^ (n / d)
+-- The odd-height second reflection is proved in `CylinderSecondReflectionOdd`.
 
 -- `rectangularTorus_identity` is proved in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`.
@@ -214,76 +201,14 @@ public theorem_wanted squareTorus_f_even {T : Type*} [Fintype T] [DecidableEq T]
           Fintype.card T ^ ((n ^ 2 - 2 * n) / Nat.lcm 2 d) *
             tileFixedCount σ d ^ (2 * n / d))
 
-/-- **Fixed tilings of the even square torus under the reflection $r^2 f$.** Let $n$ be an even
-positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
-$\sigma^2 = 1$; for $k \in \mathbb{N}$ write $t_k$ for the number of designs $d \in T$ with
-$\sigma^k(d) = d$, and let $\varphi$ be Euler's totient function. Let $S$ be the torus shift sum
-of the cell map $g(x, y) = (x, -1-y)$ of $r^2 f$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the
-sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(g(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
-Then $2S = n \sum_{d \mid n} \varphi(d) \left(|T|^{n^2/\operatorname{lcm}(2, d)} + |T|^{(n^2-2n)/
-\operatorname{lcm}(2, d)} \, t_d^{2n/d}\right)$.
+-- The odd quarter-turn count, `squareTorus_r_odd`, is proved in
+-- `SquareTorusQuarterTurnOdd`.
 
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
-public theorem_wanted squareTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) (hn : Even n) :
-    2 * torusShiftSum n n (cellR2F n n) σ =
-      n * ∑ d ∈ n.divisors, Nat.totient d *
-        (Fintype.card T ^ (n ^ 2 / Nat.lcm 2 d) +
-          Fintype.card T ^ ((n ^ 2 - 2 * n) / Nat.lcm 2 d) *
-            tileFixedCount σ d ^ (2 * n / d))
-
-/-- **Fixed tilings of the odd square torus under a quarter-turn.** Let $n$ be an odd positive
-integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with $\sigma^4 = 1$,
-and write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$. Let $S$ be the torus
-shift sum of the quarter-turn cell map $r(x, y) = (-1-y, x)$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that
-is, the sum over all shifts $(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r(c + (a, b))) = \sigma(F(c))$ for every cell $c$.
-Then $S = n^2 \, |T|^{(n^2-1)/4} \, t_1$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 39. -/
-public theorem_wanted squareTorus_r_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellR n) σ =
-      n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1
-
-/-- **Fixed tilings of the odd square torus under a three-quarter turn.** Let $n$ be an odd
-positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
-$\sigma^4 = 1$, and write $t_1$ for the number of designs $d \in T$ with $\sigma(d) = d$. Let $S$
-be the torus shift sum of the three-quarter-turn cell map $r^3(x, y) = (y, -1-x)$ on
-$(\mathbb{Z}/n\mathbb{Z})^2$, that is, the sum over all shifts
-$(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
-$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r^3(c + (a, b))) = \sigma(F(c))$ for every cell
-$c$. Then $S = n^2 \, |T|^{(n^2-1)/4} \, t_1$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 39. -/
-public theorem_wanted squareTorus_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hn : Odd n) :
-    torusShiftSum n n (cellR3 n) σ =
-      n ^ 2 * Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1
+-- The odd three-quarter-turn count, `squareTorus_r3_odd`, is proved in
+-- `SquareTorusQuarterTurnOdd`.
 
 -- Both square-torus diagonal reflection counts are proved in
 -- `MathlibExt.Combinatorics.Enumerative.SquareTorusDiagonalReflections`.
-
-/-- **The dihedral action on the cells of the square grid.** For a natural number $n$, let $r$ and
-$f$ be the maps of $(\mathbb{Z}/n\mathbb{Z})^2$ (for $n \ge 1$, the cells of the $n \times n$ grid)
-given by $r(x, y) = (-1 - y, x)$ (the quarter-turn) and $f(x, y) = (-1 - x, y)$ (the
-reflection). The dihedral group of order $8$ has the rotations $r_i$ and the reflections $sr_i$
-for $i \in \mathbb{Z}/4\mathbb{Z}$. The action sends $r_i$ to the $i$-fold iterate $r^i$ and $sr_i$
-to $f \circ r^i$, where $i$ is read as an integer in $\{0, 1, 2, 3\}$.
-
-Since $f \circ r \circ f = r^{-1}$ on $(\mathbb{Z}/n\mathbb{Z})^2$, this assignment turns the
-multiplication of the dihedral group into composition of maps.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2 (the dihedral
-        action on cells). -/
-public def squareCellAction (n : ℕ) : DihedralGroup 4 → ZMod n × ZMod n → ZMod n × ZMod n
-  | .r i => (cellR n)^[i.val]
-  | .sr i => cellF n n ∘ (cellR n)^[i.val]
 
 /-- **The rotation $r$ acts on the square grid as the quarter-turn.** For every natural
 number $n$, the square cell action of the dihedral group of order $8$ on
@@ -291,7 +216,7 @@ $\mathbb{Z}/n \times \mathbb{Z}/n$ sends the rotation $r$ to the quarter-turn
 $(x, y) \mapsto (-1-y, x)$.
 
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 2 (p. 6). -/
 public theorem squareCellAction_r_one (n : ℕ) : squareCellAction n (.r 1) = cellR n := rfl
 
 /-- **The reflection $sr_0$ acts on the square grid as $f$.** Let $r_i$ and $sr_i$
@@ -301,7 +226,7 @@ $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for $n \ge 1$, the cells
 grid) sends the reflection $sr_0$ to the reflection $f$, $(x, y) \mapsto (-1 - x, y)$.
 
 Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 1.4.2. -/
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Definition 2 (p. 6). -/
 public theorem squareCellAction_sr_zero (n : ℕ) : squareCellAction n (.sr 0) = cellF n n := rfl
 
 /-- **Burnside count of torus tilings under the rectangle group.** Let $T$ be a finite set of tile
@@ -332,31 +257,6 @@ public theorem_wanted rectTorus_distinctTilings_burnside {T : Type*} [Fintype T]
         ∃ v : ZMod n × ZMod m, ∃ g : R, ∀ c, F' c = g⁻¹ • F (rectCellAction n m g (c + v))) : ℚ) =
       1 / (n * m * Nat.card R) * ∑ g : R,
         (torusShiftSum n m (rectCellAction n m g) (MulAction.toPerm g : Equiv.Perm T) : ℚ)
-
-/-- **Burnside count of tilings of the square torus.** Let $n$ be a positive integer and let $T$
-be a finite set of tile designs. Let $\rho(x, y) = (-1-y, x)$ and $\phi(x, y) = (-1-x, y)$ on the
-cells $(\mathbb{Z}/n\mathbb{Z})^2$ of the $n \times n$ torus, and let the dihedral group
-$D_8 = \langle r, f \rangle$ of the square act on cells by $r^i \cdot c = \rho^i(c)$ and
-$fr^i \cdot c = \phi(\rho^i(c))$ for $i \in \mathbb{Z}/4\mathbb{Z}$. Let $R$ be a subgroup of
-$D_8$ that acts on $T$, and write $g \cdot d$ for the action of $g \in R$ on a design $d \in T$.
-Call two tilings $F, F' : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ equivalent when they are related by
-the equivalence relation generated by: $F'(c) = g^{-1} \cdot F(g \cdot (c + v))$ for every cell
-$c$, for some $v \in (\mathbb{Z}/n\mathbb{Z})^2$ and $g \in R$. Then the number of equivalence
-classes is
-$$\frac{1}{n^2 |R|} \sum_{g \in R} \sum_{v \in (\mathbb{Z}/n\mathbb{Z})^2} N(g, v),$$
-where $N(g, v)$ is the number of tilings $F$ with $F(g \cdot (c + v)) = g \cdot F(c)$ for every
-cell $c$; the inner sum is the torus shift sum of $g$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 41
-        (`jis-2024-24.6.1-thm-41`). -/
-public theorem_wanted squareTorus_distinctTilings_burnside {T : Type*} [Fintype T]
-    [DecidableEq T] (n : ℕ) [NeZero n]
-    (R : Subgroup (DihedralGroup 4)) [DecidablePred (· ∈ R)] [MulAction R T] :
-    (Nat.card (Quot fun F F' : ZMod n × ZMod n → T =>
-        ∃ v : ZMod n × ZMod n, ∃ g : R, ∀ c, F' c = g⁻¹ • F (squareCellAction n g (c + v))) : ℚ) =
-      1 / (n ^ 2 * Nat.card R) * ∑ g : R,
-        (torusShiftSum n n (squareCellAction n g) (MulAction.toPerm g : Equiv.Perm T) : ℚ)
 
 end
 

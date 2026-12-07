@@ -22,8 +22,10 @@ An ordering with at most four earlier neighbors proves five-list-colorability. A
 list assignment obstructs four-list-colorability. Integer separation certificates verify
 that the given drawing is crossing-free.
 
-Source: T. F. Bloom, Erdős Problems, Problem #631, https://www.erdosproblems.com/631 (status
-PROVED); M. Voigt, List colourings of planar graphs, Discrete Math. (1993), 215-219.
+Source: T. F. Bloom, Erdős Problems, Problem #631, https://www.erdosproblems.com/631, which the
+erdosproblems database lists as proved (`data/problems.yaml` at commit
+02368ba0fa7c1e29c219556884c88188788b342f of https://github.com/teorth/erdosproblems); M. Voigt, List
+colourings of planar graphs, Discrete Math. 120 (1993), 215-219.
 -/
 
 @[expose] public section
@@ -500,14 +502,16 @@ private theorem witnessGraph_planar : witnessGraph.IsPlanar := by
     exact certificate_sound _ _ _ _ (hc.resolve_left hef) p hp.1 hp.2
 
 /--
-Resolved true: Voigt constructed a planar graph with list chromatic number `5`, so the bound is best
-possible (a simpler example is due to Gutner); erdosproblems.com/631 lists the problem as proved.
-Source: T. F. Bloom, Erdős Problems, Problem #631, https://www.erdosproblems.com/631 (status
-PROVED); resolution: C. Thomassen, Every planar graph is 5-choosable, J. Combin. Theory Ser. B
-(1994), 180-181; M. Voigt, List colourings of planar graphs, Discrete Math. (1993), 215-219,
-erdosproblems.com/631: the answer to both is yes; Thomassen proved χ_L(G) ≤ 5 for planar G and Voigt
-constructed a planar graph with χ_L(G) = 5 (a simpler one by Gutner, 1996),
-https://www.erdosproblems.com/631.
+Some finite planar graph has choice number `5`: for some `n` there is a simple graph `G` on `Fin n`
+that is straight-line planar (`SimpleGraph.IsPlanar`) and is `5`-list-colorable but not
+`r`-list-colorable for any `r < 5` (`SimpleGraph.IsChoiceNumber 5`). Voigt constructed a planar
+graph with list chromatic number `5`, so the bound is best possible (a simpler example is due to
+Gutner); the erdosproblems database lists the problem as proved (`data/problems.yaml` at commit
+02368ba0fa7c1e29c219556884c88188788b342f of https://github.com/teorth/erdosproblems). Source: T. F.
+Bloom, Erdős Problems, Problem #631, https://www.erdosproblems.com/631; resolution: C. Thomassen,
+Every planar graph is 5-choosable, J. Combin. Theory Ser. B (1994), 180-181; M. Voigt, List
+colourings of planar graphs, Discrete Math. 120 (1993), 215-219; Thomassen proved χ_L(G) ≤ 5 for
+planar G and Voigt constructed a planar graph with χ_L(G) = 5 (a simpler one by Gutner, 1996).
 -/
 public theorem planarListChromaticFiveAttained_holds : planarListChromaticFiveAttained := by
   refine ⟨99, witnessGraph, witnessGraph_planar, witnessGraph_five, ?_⟩
