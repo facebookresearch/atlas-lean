@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OddNotPrimePlusPowerOfTwoErdosProblem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce37bea811720ffe18ec639e08513d29a60bff5f1aaf1d0f20adf7f88a5e1fb7", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "06d5734a3652c6cd2ae031797873f1db8605ac06fe8287c1b45f2921d7e10f5a"}
+  ]
+}
