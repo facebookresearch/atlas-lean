@@ -21,7 +21,10 @@ namespace MathlibExt.GameTheory.ExtensiveFormGameWanted
 
 universe u v w
 
-/-- A rooted game tree, finite when every choice type is finite. -/
+/-- A rooted game tree with players `ι`: a leaf carries a real payoff for each player; a chance
+node draws one of its `n + 1` children from a probability mass function; a decision node is
+labelled by a player `i` and an information set `h : H i` and has one child for each choice in
+`C i h`. It is finite when every choice type is finite. -/
 inductive GameTree (ι : Type u) (H : ι → Type v) (C : ∀ i, H i → Type w) where
   | leaf (payoff : ι → ℝ) : GameTree ι H C
   | chance {n : ℕ} (law : PMF (Fin (n + 1)))
@@ -121,7 +124,11 @@ inductive CompatibleProfile {ι : Type u} {H : ι → Type v} {C : ∀ i, H i �
       (below : ∀ c, CompatibleProfile σ (child c) (sub (e c))) :
       CompatibleProfile σ (.decision i h child) (PerfectInfoGame.Profile.node i next a sub)
 
-/-- Auxiliary behavior semantics on raw trees, whose subtrees may omit global labels. -/
+/-- Behavior semantics on raw game trees: a map sending each tree and behavior profile to a
+probability distribution on its terminal histories. At a leaf it is the point mass. At a chance
+node, chance draws a child from its law; at a decision node, the acting player draws a choice
+from their behavior strategy at that information set. Play then continues in the chosen child.
+It applies to raw subtrees, which may omit global labels. -/
 structure TreeSemantics (ι : Type u) (H : ι → Type v) (C : ∀ i, H i → Type w) where
   behaviorDistribution : (t : GameTree ι H C) → (∀ i, BehaviorStrategy C i) → PMF (Leaf t)
   behavior_leaf : ∀ payoff σ,
@@ -134,7 +141,12 @@ structure TreeSemantics (ι : Type u) (H : ι → Type v) (C : ∀ i, H i → Ty
     behaviorDistribution (.decision i h child) σ =
       (σ i h).bind (fun a => (behaviorDistribution (child a) σ).map (Sigma.mk a))
 
-/-- Profile realization and strategic form for games with nonempty information sets. -/
+/-- Realization maps for well-formed games with finitely many players, information sets and
+choices, and nonempty choice types. They give the terminal-history distributions of behavior
+profiles (the tree semantics), of pure profiles (behavior play with point masses) and of mixed
+profiles (independent draws of pure strategies, then pure play). They also give a strategic form
+on pure strategies, whose payoffs are the expected payoffs of pure play, and agreement with the
+outcome of every compatible chance-free perfect-information profile. -/
 structure Realization (ι : Type u) (H : ι → Type v) (C : ∀ i, H i → Type w)
     [Fintype ι] [∀ i, Fintype (H i)] [∀ i h, Fintype (C i h)]
     [∀ i h, Nonempty (C i h)] where
