@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.TensorProduct.FiniteProjectiveCoefficients
+public import MathlibExt.LinearAlgebra.TensorProduct.PiFiniteFactor
 import Mathlib.Tactic
 
 /-!
@@ -83,18 +84,17 @@ theorem inverse_comparison :
     read_tmul, LinearMap.id_apply]
   exact (b.tmul_decomposition m x).symm
 
-/-- The product comparison is earned from actual finite projective coefficient data. -/
-def equiv : M ⊗[R] (∀ i, X i) ≃ₗ[R] ∀ i, M ⊗[R] X i :=
-  LinearEquiv.ofLinearMap (TensorProduct.piRightHom R R M X) (inverse b X)
-    (comparison_inverse b X) (inverse_comparison b X)
-
-@[simp]
-theorem equiv_apply (x : M ⊗[R] (∀ i, X i)) :
-    equiv b X x = TensorProduct.piRightHom R R M X x := rfl
-
-/-- Finite projectivity, rather than finiteness of the product index, earns the inverse. -/
-def ofFiniteProjective [Module.Finite R M] [Module.Projective R M] :
-    M ⊗[R] (∀ i, X i) ≃ₗ[R] ∀ i, M ⊗[R] X i :=
-  equiv (Module.FiniteDualBasis.ofFiniteProjective (R := R) (M := M)) X
+/-- The canonical finite-projective inverse has the actual finite coefficient formula.
+The product equivalence itself is the existing finite-factor comparison. -/
+theorem canonical_inverse_formula [Module.Finite R M] [Module.Projective R M] :
+    (TensorProduct.piRightFiniteFactor R X M).symm.toLinearMap = inverse b X := by
+  ext x
+  apply (TensorProduct.piRightFiniteFactor R X M).injective
+  have h := LinearMap.congr_fun (comparison_inverse b X) x
+  change TensorProduct.piRightFiniteFactor R X M
+      ((TensorProduct.piRightFiniteFactor R X M).symm x) =
+    TensorProduct.piRightFiniteFactor R X M (inverse b X x)
+  rw [LinearEquiv.apply_symm_apply]
+  exact h.symm
 
 end TensorProduct.FiniteProjective
