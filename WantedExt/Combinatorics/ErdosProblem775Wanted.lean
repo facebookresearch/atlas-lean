@@ -65,11 +65,21 @@ def conjecture : Prop :=
     ((G.maximalCliqueSizes).ncard : ℝ) ≤ (n : ℝ) - Real.logb 2 (n : ℝ) + C)
 
 /--
-**The registered form of Erdős Problem 775, as a statement.** Whether there is a $3$-uniform
-hypergraph on $n$ vertices that contains cliques (maximal complete subgraphs) of at least $n - O(1)$
-different sizes is posed in Erdős Problems, Problem 775 (erdosproblems.com/775), which reports (as
-of 28 November 2026) “The answer is no, as proved by Gao” (J. Gao, On cliques in hypergraphs, J.
-Combin. Theory Ser. B 180 (2026), 84–93; arXiv:2510.14804).
+**The registered form of Erdős Problem 775, as a statement.** The conjunction of two statements on
+$3$-uniform hypergraphs and two bounds for graphs, where a clique is a maximal complete subgraph and
+the clique sizes of a hypergraph or graph are the distinct sizes of its cliques: first, there is no
+natural number $C$ such that for infinitely many $n$ some $3$-uniform hypergraph on $n$ vertices has
+at least $n - C$ clique sizes; second, there is a function $f$ from the natural numbers to
+themselves with $f(n) \to \infty$ such that, for all sufficiently large $n$, every $3$-uniform
+hypergraph on $n$ vertices has at most $n - f(n)$ clique sizes; third, there is a real number $C$
+such that for every $n$ some simple graph on $n$ vertices has at least $n - \log_2 n - C$ clique
+sizes; fourth, there is a real number $C$ such that for every $n$ every simple graph on $n$ vertices
+has at most $n - \log_2 n + C$ clique sizes.
+
+Whether there is a $3$-uniform hypergraph on $n$ vertices that contains cliques (maximal complete
+subgraphs) of at least $n - O(1)$ different sizes is posed in Erdős Problems, Problem 775
+(erdosproblems.com/775), which reports (as of 28 November 2026) “The answer is no, as proved by Gao”
+(J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93; arXiv:2510.14804).
 
 As of 7 December 2026, the first hypergraph part is settled by Theorem 1.1 of J. Gao, “On cliques in
 hypergraphs”, J. Combin. Theory Ser. B 180 (2026), 84–93 (text and numbering of arXiv:2510.14804v3):
@@ -84,13 +94,12 @@ $k$-uniform hypergraph of $n$ vertices”, attributes them to J. W. Moon and L. 
 proved “$n-\log n-2\log\log n<g(n,2)\leq n-\lfloor\log n\rfloor$”, and to J. H. Spencer (1971), who
 proved “that $g(n,2)>n-\log n-O(1)$”.
 
-The registered conjunction states the negative answer to the historical question together with three
-bounds. Source: J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93,
+Source: J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93,
 https://doi.org/10.1016/j.jctb.2026.07.001 (arXiv:2510.14804v3); J. W. Moon and L. Moser, On cliques
 in graphs, Israel J. Math. 3(1) (1965), 23–28, https://doi.org/10.1007/BF02760024; J. H. Spencer, On
 cliques in graphs, Israel J. Math. 9(4) (1971), 419–421, https://doi.org/10.1007/BF02771457; J.
 Yang, L. Yu and L. Zhang, On the distinct maximal-clique sizes in k-uniform hypergraphs,
-arXiv:2607.27837v2 (2026, unrefereed), https://arxiv.org/abs/2607.27837; Erdos Problems #775,
+arXiv:2607.27837v2 (2026, unrefereed), https://arxiv.org/abs/2607.27837; Erdős Problems #775,
 https://www.erdosproblems.com/775.
 -/
 public theorem_wanted conjecture_holds : conjecture
