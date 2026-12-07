@@ -20,7 +20,11 @@ namespace WantedExt.Biology.EpistasisPropagationWanted
 
 open Finset Matrix Filter Topology
 
-/-- `k i j` is the rate of `i → j`; this matrix acts on concentration columns. -/
+/-- The generator of the first-order kinetics with rates `k`, where `k i j` is the rate of `i → j`:
+the matrix whose off-diagonal entry `(i, j)` is `k j i` and whose diagonal entry `(i, i)` is
+`-∑ l, k i l` (the sum includes `l = i`). It acts on concentration columns, so when every `k i i` is
+`0` (as `epistasis_propagation` assumes), `generator k *ᵥ S` is the vector of rates of change of the
+concentrations `S`. -/
 noncomputable def generator {V : Type*} [Fintype V] [DecidableEq V]
     (k : V → V → ℝ) : Matrix V V ℝ :=
   fun i j => if i = j then -(∑ l, k i l) else k j i
@@ -35,7 +39,10 @@ def IsTwoPortModule {V : Type*} [DecidableEq V] (k : V → V → ℝ)
   a ≠ b ∧ a ∉ I ∧ b ∉ I ∧
     ∀ i ∈ I, ∀ j ∉ I, j ≠ a → j ≠ b → k i j = 0 ∧ k j i = 0
 
-/-- Quasi-steady reconstruction, used only when `internalMatrix k I` is nonsingular. -/
+/-- Quasi-steady concentrations for the internal set `I` given the concentrations `s`: outside `I`
+they are `s`; on `I` they are `-(internalMatrix k I)⁻¹` applied to the inflows
+`u ↦ ∑ j ∉ I, k j u * s j`, so that the internal rates of change vanish. Here `internalMatrix k I`
+is `generator k` restricted to `I × I`, and the definition is meant for it nonsingular. -/
 noncomputable def quasiSteady {V : Type*} [Fintype V] [DecidableEq V]
     (k : V → V → ℝ) (I : Finset V) (s : V → ℝ) : V → ℝ :=
   fun i => if h : i ∈ I then
@@ -55,11 +62,15 @@ noncomputable def replaceModule {V : Type*} [Fintype V] [DecidableEq V]
   fun i j => if i = a ∧ j = b then z else
     if i = b ∧ j = a then z * w a / w b else reducedRate k I i j
 
-/-- Relative phenotypic effect, used with a nonzero baseline phenotype. -/
+/-- The relative effect `(g (y * (1 + d)) - g y) / g y` on the phenotype `g` of changing its
+argument `y` by the relative amount `d`, that is `g (y * (1 + d)) / g y - 1`. Meaningful when
+`g y ≠ 0`. -/
 noncomputable def relativeEffect (g : ℝ → ℝ) (y d : ℝ) : ℝ :=
   (g (y * (1 + d)) - g y) / g y
 
-/-- Epistasis, used only when both individual relative effects are nonzero. -/
+/-- The epistasis coefficient `(dAB - dA - dB) / (2 * dA * dB)` of two mutations with relative
+effects `dA`, `dB` and joint relative effect `dAB` (Kryazhimskiy 2021, Equation 5). Meaningful when
+`dA ≠ 0` and `dB ≠ 0`. -/
 noncomputable def epistasis (dA dB dAB : ℝ) : ℝ :=
   (dAB - dA - dB) / (2 * dA * dB)
 
@@ -78,7 +89,10 @@ noncomputable def secondControl (g : ℝ → ℝ) (y : ℝ) : ℝ :=
 noncomputable def affinePropagation (C H ε : ℝ) : ℝ :=
   ε / C + H / (2 * C ^ 2)
 
-/-- Mutations with input effects `dA`, `dB` and input epistasis `ε`. -/
+/-- The epistasis at the output `g` of two mutations with relative effects `d.1`, `d.2` on the input
+`y` and input epistasis `ε`. The joint input effect is then `d.1 + d.2 + 2 * ε * d.1 * d.2`, and the
+value is `epistasis` of `relativeEffect g y d.1`, `relativeEffect g y d.2` and
+`relativeEffect g y (d.1 + d.2 + 2 * ε * d.1 * d.2)`. -/
 noncomputable def outputEpistasis (g : ℝ → ℝ) (y ε : ℝ) (d : ℝ × ℝ) : ℝ :=
   epistasis (relativeEffect g y d.1) (relativeEffect g y d.2)
     (relativeEffect g y (d.1 + d.2 + 2 * ε * d.1 * d.2))
@@ -102,9 +116,12 @@ epistasis above one stays above one with at least the same magnitude. Thus only 
 weak-positive regime can change among the three open regimes. These are statements about
 limiting epistasis, not inequalities for arbitrary finite mutations.
 
-Source: S. Kryazhimskiy, "Emergence and propagation of epistasis in metabolic networks",
-eLife 10 (2021), e60200, equations (1)–(8), Theorem 1 and the reversible-rate parameterization.
-https://doi.org/10.7554/eLife.60200 -/
+Source: S. Kryazhimskiy, "Emergence and propagation of epistasis in metabolic networks", eLife 10
+(2021), e60200, equations (1)–(8) and Theorem 1. The source states equation (6) and Theorem 1 for
+modules in the sense of its Definition 1 (two I/O metabolites, every internal metabolite on a simple
+path between them within the module) in a network obeying Haldane's relations, with `0 ≤ C ≤ 1` and
+`0 ≤ -H / (2 C (1-C)) ≤ 1`. The source does not prove the statement for two-port sets without that
+path condition, nor the clauses at `C = 0` and `C = 1`. https://doi.org/10.7554/eLife.60200 -/
 theorem_wanted epistasis_propagation {V : Type*} [Fintype V] [DecidableEq V]
     (k : V → V → ℝ) (w : V → ℝ) (I J : Finset V) (a b p q : V)
     (hk : ∀ i j, 0 ≤ k i j) (hdiag : ∀ i, k i i = 0)
