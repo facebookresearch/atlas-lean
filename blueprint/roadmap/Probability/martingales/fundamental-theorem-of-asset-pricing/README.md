@@ -10,7 +10,8 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
 
 - [One-period fundamental theorem of asset pricing](one-period-fundamental-theorem-asset-pri-2.md)
 - [Fundamental theorem of asset pricing for a finite one-period market](one-period-fundamental-theorem-asset-pri.md): the same statement without decidability assumptions on the index sets; the main statement is derived from it
-- [Conditional one-period fundamental theorem of asset pricing](conditional-one-period-ftap.md)
+- [Conditional one-period no-arbitrage and a positive density](conditional-one-period-no-arbitrage-and-positive-density.md)
+- [Bounded equivalent martingale measure in one period](one-period-bounded-density-martingale-measure.md)
 - [Dalang–Morton–Willinger theorem](dalang-morton-willinger-theorem.md)
 - [The Delbaen–Schachermayer fundamental theorem of asset pricing](delbaen-schachermayer-ftap.md)
 
