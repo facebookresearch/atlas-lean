@@ -1,3 +1,4 @@
 # External Stability Data
 
-The external local stability matrix, its spectral radius, and the selection potential.
+A record of three values indexed by `ι`: a real square matrix `matrix`, an extended
+nonnegative real `radius` and a real `selectionPotential`; no condition relates them.

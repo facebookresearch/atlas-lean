@@ -28,9 +28,17 @@ one half. -/
 noncomputable def perfectTransmission {ι : Type*} [DecidableEq ι] (i j k : ι) : ℝ :=
   ((if i = j then 1 else 0) + (if i = k then 1 else 0)) / 2
 
-/-- A neutral modifier model. `transmission a i j b k` denotes
-`T(ai ← aj | bk)`; `recombinedTransmission` uses the same argument order. Viability depends
-only on selected haplotypes, so it is independent of modifier alleles. -/
+/-- A neutral modifier model on a finite type `ι` of selected haplotypes and a type `μ` of
+modifier alleles. It consists of a biparental transmission function `T(i ← j, k) ≥ 0` with
+`∑ i, T(i ← j, k) = 1` and `T(i ← j, k) = T(i ← k, j)` for all `i, j, k`; genotype viabilities
+`w j k = w k j ≥ 0` that depend only on the selected haplotypes, so they are independent of the
+modifier alleles; a recombination probability `r` with `0 ≤ r ≤ 1`; and transmission
+probabilities `T(ai ← aj | bk) ≥ 0` and `T̃(ai ← aj | bk) ≥ 0`, without and with recombination
+between the modifier locus and the selected loci, each summing to `1` over `i` for all
+`a, j, b, k` and each unchanged when the modifier alleles are exchanged:
+`T(ai ← aj | bk) = T(bi ← bj | ak)` and `T̃(ai ← aj | bk) = T̃(bi ← bj | ak)`.
+`transmission a i j b k` denotes `T(ai ← aj | bk)` and `recombinedTransmission a i j b k`
+denotes `T̃(ai ← aj | bk)`. -/
 structure NeutralModifierModel (ι μ : Type*) [Fintype ι] where
   biparentalTransmission : ι → ι → ι → ℝ
   biparental_nonneg : ∀ i j k, 0 ≤ biparentalTransmission i j k
@@ -68,8 +76,13 @@ noncomputable def modifierMarginalFitness {ι μ : Type*} [Fintype ι] [Fintype 
     (model : NeutralModifierModel ι μ) (z : μ → ι → ℝ) (i : ι) : ℝ :=
   marginalFitness (selectedFrequencies z) model.viability i
 
-/-- Random mating, viability selection and transmission for one generation. In the recombination
-term the selected parental haplotype positions are exchanged. -/
+/-- One generation of random union of gametes, viability selection and transmission: the
+frequency of haplotype `M_b A_i` in the next generation is
+`z'_{bi} = (1 / w̄) ∑ c, ∑ j, ∑ k, z_{bj} z_{ck} w_{jk} ((1 - r) T(bi ← bj | ck) + r T̃(bi ← bk | cj))`,
+where `w̄ = ∑ b, ∑ c, ∑ j, ∑ k, w_{jk} z_{bj} z_{ck}` is the mean fitness, `w` the viabilities,
+`r` the recombination probability and `T`, `T̃` the model's transmission probabilities; in the
+recombination term the selected parental haplotypes `j` and `k` exchange positions. The value
+is `0` when `w̄ = 0`. -/
 noncomputable def nextGeneration {ι μ : Type*} [Fintype ι] [Fintype μ]
     (model : NeutralModifierModel ι μ) (z : μ → ι → ℝ) (b : μ) (i : ι) : ℝ :=
   (∑ c, ∑ j, ∑ k, z b j * z c k * model.viability j k *
@@ -94,7 +107,11 @@ noncomputable def fitnessDiagonal {ι μ : Type*} [Fintype ι] [Fintype μ] [Dec
   Matrix.diagonal fun i =>
     modifierMarginalFitness model eq.frequencies i / modifierMeanFitness model eq.frequencies
 
-/-- The normalized transmission matrix `Ω_b` for any modifier allele `b`. -/
+/-- The matrix `Ω_b` of a modifier allele `b`, present at the equilibrium `ẑ` or not, with entries
+`(Ω_b)_{ij} = ∑ c, ∑ k, ẑ_{ck} (w_{jk} / ŵ_j) ((1 - r) T(bi ← bj | ck) + r T̃(bi ← bk | cj))`,
+where `ẑ` are the equilibrium frequencies, `w` the viabilities, `ŵ_j` the marginal fitness of
+haplotype `j` at `ẑ`, `r` the recombination probability and `T`, `T̃` the model's transmission
+probabilities. -/
 noncomputable def omega {ι μ : Type*} [Fintype ι] [Fintype μ]
     (model : NeutralModifierModel ι μ) (eq : ModifierEquilibrium model) (b : μ) :
     Matrix ι ι ℝ :=
@@ -103,7 +120,8 @@ noncomputable def omega {ι μ : Type*} [Fintype ι] [Fintype μ]
     ((1 - model.recombination) * model.transmission b i j c k +
       model.recombination * model.recombinedTransmission b i k c j)
 
-/-- The external local stability matrix, its spectral radius, and the selection potential. -/
+/-- A record of three values indexed by `ι`: a real square matrix `matrix`, an extended
+nonnegative real `radius` and a real `selectionPotential`; no condition relates them. -/
 structure ExternalStabilityData (ι : Type*) where
   matrix : Matrix ι ι ℝ
   radius : ENNReal
