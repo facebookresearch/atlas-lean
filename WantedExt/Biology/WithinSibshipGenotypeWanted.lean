@@ -20,23 +20,29 @@ namespace WantedExt.Biology.WithinSibshipGenotypeWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- Mean allele count in a sibship. -/
+/-- The mean allele count `(1/n_i) ∑_j g_ij` of sibship `i`. -/
 noncomputable def familyMean {I : Type*} (n : I → ℕ)
     (g : (i : I) → Fin (n i) → ℝ) (i : I) : ℝ :=
   (∑ j, g i j) / n i
 
-/-- Allele-count deviation from the sibship mean. -/
+/-- The deviation `g_ij - (1/n_i) ∑_j g_ij` of sibling `j`'s allele count from the mean of its
+sibship. -/
 noncomputable def withinDeviation {I : Type*} (n : I → ℕ)
     (g : (i : I) → Fin (n i) → ℝ) (i : I) (j : Fin (n i)) : ℝ :=
   g i j - familyMean n g i
 
-/-- Population regression on genotype and the chosen covariates. -/
+/-- Residual sum of squares, over all sibships and siblings, of the population regression of the
+phenotype `x` on the genotype `g` and the `k` covariates `c`:
+`∑_i ∑_j (x_ij - β g_ij - ∑_l γ_l c_ijl)²`. -/
 noncomputable def populationLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ) (β : ℝ) (γ : Fin k → ℝ) : ℝ :=
   ∑ i, ∑ j, (x i j - β * g i j - ∑ l, γ l * c i j l) ^ 2
 
-/-- Joint within-sibship regression, using the same covariates as the population regression. -/
+/-- Residual sum of squares, over all sibships and siblings, of the joint within-sibship
+regression of the phenotype `x` on the deviation from the sibship mean, the sibship mean and the
+`k` covariates `c`: `∑_i ∑_j (x_ij - β_W (g_ij - ḡ_i) - β_F ḡ_i - ∑_l γ_l c_ijl)²`, where `ḡ_i` is
+the sibship mean. -/
 noncomputable def withinLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ)
