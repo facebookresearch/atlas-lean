@@ -15,10 +15,6 @@ $$ \|(\hat p_A^{(\varepsilon)},\hat p_B^{(\varepsilon)})-(\theta_\alpha,\theta_\
 
 So under strong recombination a two-locus cline exists, is unique and is globally asymptotically stable exactly when both single-locus clines exist, and it is a small perturbation of their product in linkage equilibrium.
 
-## Depends on
-
-- [Haldane's cline in a step environment](../../../haploid-selection-and-multiplicative-fitnesses/stationary-cline-in-a-step-environment.md)
-
 ## Expansion
 
 Recombination erodes $D$ at rate $1/\varepsilon$. A gradient estimate $|\nabla p_A|\le C_0\,p_A(1-p_A)$ (and likewise for $B$), uniform in $\varepsilon$, gives $\limsup_t\|D\|_\infty=O(\varepsilon)$, together with sharper bounds on the coupling terms $\lambda\beta D$ and $\lambda\alpha D$ in terms of the gradient of the other locus. With $D\approx0$ the two allele-frequency equations decouple into one-locus reaction–diffusion problems with indefinite weight, whose global attractors are known. Below $\max\{\lambda_A,\lambda_B\}$ one locus is driven to fixation, after which $D\to0$ and the other locus settles on its single-locus attractor; above it, a perturbation argument around $(\theta_\alpha,\theta_\beta,0)$ plus the uniform a priori bounds yields existence, uniqueness and global attraction of the internal equilibrium.

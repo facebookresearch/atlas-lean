@@ -100,9 +100,7 @@ Locators in J (arXiv v2 pagination):
 ## Lean cross-references
 
 Baseline cross-references use ATLAS `main` at `94ece870a2df1888045955a872d11be5df4d69f3`.
-Each unit’s **Companion proofs** section links additional declarations at exact revisions: a
-dated snapshot of `main` for merged pull requests, the checked pull-request commit otherwise; see
-[Companion link status](#companion-link-status). Abbreviations:
+Each unit’s **Companion proofs** section links checked declarations. [Companion link status](#companion-link-status) describes the original proof snapshot and the later `main` revision that contains every cited declaration. Abbreviations:
 `MD` = `MathlibExt.GameTheory.MechanismDesign`, `S` = `MD.SingleParameter`. A cross-reference says
 how the declaration's hypotheses compare with the unit's statement; a mismatch (compact support,
 continuous density, a strict acceptance rule) is part of the reference.
@@ -112,23 +110,56 @@ Mathlib revision pinned by that commit.
 
 ### Companion link status
 
-Checked on 2026-12-05 against the course snapshot of `main`, commit
-[`dba72242`](https://github.com/facebookresearch/atlas-lean/commit/dba722428ed5e446c35b5882e245a6f97d03cb72)
-(2026-12-05, 03:58 UTC). Of the 28 linked pull requests, 12 had merged into `main`: #19089, #19091, #19092, #19110, #19117, #19176, #19188, #19192, #19196, #19198,
-#19203 and #19225. Their items link the file at the snapshot commit and name the merge commit; a
-client that imports each of their modules and `#check`s every name the items list compiles at the
-snapshot. #19091 merged its mechanism as the module `PersonalizedSequentialPostedPrice`, which
-Unit 2 links. The other 16 were open, 11 of them stacked on other pull-request branches rather than
-on `main`. An open pull request is not evidence that its results have landed. Each open item links the exact revision checked
-for this course; an item says when its pull request has later commits. Merging this guide does not
-put the declarations of an open pull request on `main`. The Unit 14 exercise uses only declarations
-on `main`.
+The **original public proof snapshot** is [`862b178e`](https://github.com/facebookresearch/atlas-lean/commit/862b178e9b0633e39ae1a324034e3bc94a5f35de), verified on 2026-12-06 (UTC).
+Of the 37 companion pull requests linked in the lessons, 35 had merged into this revision. Their
+file links all use this one commit; each item also identifies its PR and merge. These links are
+immutable. Except for the two formerly separate results below, the original companion proof links
+still show the files as they were at `862b178e`. Later exercises can link additional files. The
+Unit 14 capstone imports only modules in the original snapshot.
 
-To refresh an item, read the pull request's state and latest commit. If it merged, link the same
-path at a dated snapshot commit of `main`, compile a client that imports the module and `#check`s
-every name the item lists, and mark the item merged with the date and merge commit. If it is still
-open, keep the link, or move it to the latest commit after the same compile check, and update the
-date. If it closed without merging, remove the item and every statement that relies on it.
+At that snapshot two results were linked separately, at their checked review commits, not as
+declarations on `main`: the sharp ex ante ratio for actual regular laws
+([Unit 10](unit-10-sharp-ex-ante-bound.md), [#19359](https://github.com/facebookresearch/atlas-lean/pull/19359)) and the
+comparison of sequential offers and an anonymous reserve for two uniform buyers
+([Unit 2](unit-02-benchmarks-as-mechanisms.md), [#21306](https://github.com/facebookresearch/atlas-lean/pull/21306)).
+Both have since merged: #21306 on 2026-12-06 as `eb9b3227`, and #19359 on 2026-12-06 as
+`b2c84c03`. Units 2 and 10 now link these two files on `main` at
+[`b2c84c03`](https://github.com/facebookresearch/atlas-lean/commit/b2c84c034f2143cee7285ab95bb7097912ed5069), the merge commit of #19359.
+
+At `b2c84c03` all 37 companion pull requests have merged, and every cited import group (38 groups
+with 81 fully qualified names; the Unit 12 continuum item cites two modules together) imports from
+that one checkout. This is a statement about the cited declarations only. A proof link does not
+certify a whole lesson, does not turn a limiting construction into an attained optimum, and does
+not mean that every result of the course is formalized.
+
+To try the two newly merged results, put the following lines in a Lean file in a checkout of
+`b2c84c03`; they were checked against that commit:
+
+```lean
+import MathlibExt.GameTheory.MechanismDesign.UniformTwoSequentialPostedPrice
+import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.AlaeiLawRatio
+
+open MeasureTheory Set
+open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
+
+-- Unit 2, Exercise 2.4: the best fixed sequence for two independent uniform buyers.
+example : sequentialPostedPriceBenchmark (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) =
+    ENNReal.ofReal (25 / 64) :=
+  uniformTwo_sequentialPostedPriceBenchmark
+
+-- Unit 10: ρ is the least upper bound of EAR/AP over finite families of independent regular laws.
+example : IsLUB exAnteToAnonymousRatios alaeiRho :=
+  isLUB_exAnteRevenue_div_anonymousPricingRevenue
+```
+
+Replacing `25 / 64` by `5 / 12`, or `alaeiRho` by `Real.exp 1`, makes the corresponding example
+fail to check.
+
+To refresh a link, check the PR and the source blob, then compile an importer for the named
+declarations. Move a merged item to a dated public snapshot that contains the merge; keep an
+open item at its checked PR commit. If a PR closed without merging, remove the link and revisit
+any claim relying on it.
 
 ## Unit map
 

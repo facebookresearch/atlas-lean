@@ -30,12 +30,13 @@ In the additional-food predator–pest model (`Domains.Biology.Ecology.Additiona
 
 let `δ̂ = δ - β ξ / (1 + α ξ)` (`effectiveDeath`), the predator's per-capita death rate net of the
 additional food at zero pest density. Verma, Banerjee and Parshad state that, when
-`γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, the coexistence state is globally asymptotically stable for
-positive initial data (their Corollary 1); without `δ̂ > 0` this fails, since for `δ̂ < 0` and
+`γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, the coexistence state is globally asymptotically stable
+(their Corollary 1); without `δ̂ > 0` this fails, since for `δ̂ < 0` and
 `δ < β` the predator density tends to infinity (`AdditionalFoodPredatorPest.infiniteTime_blowUp`,
 part 1). This module proves it when moreover `δ̂ > 0` and a positive coexistence equilibrium exists
 (`coexistence_globallyAsymptoticallyStable`): the model is then, at positive densities, a
-Rosenzweig–MacArthur model to which case (ii), as listed by Cheng, applies.
+Rosenzweig–MacArthur model to which case (ii), as listed by Cheng (1981, §1, pp. 541–542),
+applies.
 
 ## Main results
 
@@ -57,7 +58,8 @@ Rosenzweig–MacArthur model to which case (ii), as listed by Cheng, applies.
   agrees, at pest densities above `-(1 + α ξ)`, with the Rosenzweig–MacArthur model with
   prey growth rate `1`, carrying capacity `γ`, maximal rate and yield `β - δ + δ̂`,
   half-saturation constant `1 + α ξ` and death rate `δ̂`. That model satisfies the hypotheses
-  of case (ii) as listed by Cheng, with break-even density `x*` and coexistence equilibrium
+  of case (ii) as listed by Cheng (1981, §1, pp. 541–542), with break-even density `x*` and
+  coexistence equilibrium
   `(x*, y*)`, so if its positive solutions converge to `(x*, y*)`, so do those of the
   additional-food model.
 * `coexistence_globallyAsymptoticallyStable`: **global stability of coexistence**. If `δ̂ > 0`,
@@ -77,7 +79,8 @@ The global attraction does not go through the Poincaré–Bendixson theorem, whi
 nonexistence of periodic orbits up to the threshold. By `rosenzweigMacArthur_reduction`, when
 `δ̂ > 0` and a positive equilibrium exists, the model is, for every `ξ`, a Rosenzweig–MacArthur
 model at positive densities, and for `γ ≤ 1 + α ξ + 2 x*` its global attraction is case (ii) as
-listed by Cheng, `Domains.Biology.Ecology.RosenzweigMacArthur.Params.tendsto_coexistenceEq`. The
+listed by Cheng (1981, §1, pp. 541–542),
+`Domains.Biology.Ecology.RosenzweigMacArthur.Params.tendsto_coexistenceEq`. The
 threshold `(1 + α ξ) (β + δ̂) / (β - δ̂)` is at most the Hopf threshold `1 + α ξ + 2 x*` of that
 Rosenzweig–MacArthur model (`coexistence_isLocallyExponentiallyStable`, part 2), so
 `coexistence_globallyAsymptoticallyStable` combines that part, for the Lyapunov stability, with
@@ -91,10 +94,12 @@ vector fields agree at pest densities above `-(1 + α ξ)`) is an undocumented p
 
 * Urvashi Verma, Aniket Banerjee and Rana D. Parshad, *T(w)o Patch or Not T(w)o Patch: A Novel
   Biocontrol Model*, Mathematical Methods in the Applied Sciences 49 (2026), 14697–14743;
-  numbering as in arXiv:2310.17003v2: system (2.4) with `q₁ = 0`, Lemma 10, Theorem 3,
-  Corollary 1 and Remarks 8–9 (Section 2), and Appendix 5.9.
+  numbering of arXiv:2310.17003v2 (the version read): system (2.4) with `q₁ = 0`, Lemma 10,
+  Theorem 3, Corollary 1 and Remarks 8–9 (Section 2), and Appendix 5.9.
 * K.-S. Cheng, *Uniqueness of a limit cycle for a predator-prey system*, SIAM J. Math. Anal. 12
-  (1981) 541–548, §1, which lists case (ii) among the results of S. B. Hsu, S. P. Hubbell and
+  (1981) 541–548, the version read, in the open copy at
+  <https://ir.lib.nycu.edu.tw/handle/11536/5010>: §1, pp. 541–542, which lists case (ii) among the
+  results of S. B. Hsu, S. P. Hubbell and
   P. Waltman, *Competing predators*, SIAM J. Appl. Math. 35 (1978) 617–625, and *A contribution to
   the theory of competing predators*, Ecol. Monogr. 48 (1978) 337–349.
 -/
@@ -151,7 +156,8 @@ private theorem D_mul_effectiveDeath :
 3. If `δ̂ > 0`, every positive equilibrium is `(x*, y*)` with `y* = (1 - x* / γ) (1 + α ξ + x*)`.
 
 Source: derived here from the two nullclines, as Verma, Banerjee and Parshad do for their
-comparison system (2.6) (arXiv:2310.17003v2, Appendix 5.9, Eqs. (5.20)–(5.22)). -/
+comparison system (2.6) (Math. Methods Appl. Sci. 49 (2026), numbering of arXiv:2310.17003v2 (the
+version read): Appendix 5.9, Eqs. (5.20)–(5.22)). -/
 theorem positiveEquilibrium :
     (∀ x y : ℝ, 0 < x → 0 < y → (p.field (x, y) = 0 ↔
       (p.β - p.δ) * x = (1 + p.α * p.ξ) * effectiveDeath p ∧
@@ -239,9 +245,9 @@ Let `δ̂ = δ - β ξ / (1 + α ξ)`.
 The source's version: Verma, Banerjee and Parshad write that a positive interior equilibrium gives
 `δ̂ > 0` (Remark 9); part 2 shows that it does not.
 
-Source: derived here; compare Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.4,
-Remark 9. The equilibrium of part 2 is the one of
-`AdditionalFoodPredatorPest.infiniteTime_blowUp`, part 3. -/
+Source: derived here; compare Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026),
+numbering of arXiv:2310.17003v2 (the version read): Section 2.4, Remark 9. The equilibrium of
+part 2 is the one of `AdditionalFoodPredatorPest.infiniteTime_blowUp`, part 3. -/
 theorem coexistence_forces :
     (∀ p : Params, 0 < effectiveDeath p → (∃ x y : ℝ, 0 < x ∧ 0 < y ∧ p.field (x, y) = 0) →
       p.δ < p.β ∧ effectiveDeath p ≤ p.δ ∧ (effectiveDeath p < p.δ ↔ 0 < p.ξ)) ∧
@@ -274,11 +280,12 @@ theorem coexistence_forces :
 `1 + α ξ < (1 + α ξ) (β + δ̂) / (β - δ̂)`: every carrying capacity `γ < 1 + α ξ` satisfies
 `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, and so does every `γ` between the two bounds.
 
-The source's version: Verma, Banerjee and Parshad make this comparison for `α > 0` (additional
-food of quality `1 / α`).
+The source's version: Verma, Banerjee and Parshad make this comparison for additional food of
+quality `1 / α`.
 
-Source: Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.4, Remark 9, with the
-classical condition `γ < 1 + α ξ` of Srinivasu, Prasad and Venkatesulu as quoted in Remark 8. -/
+Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), numbering of
+arXiv:2310.17003v2 (the version read): Section 2.4, Remark 9, with the classical condition
+`γ < 1 + α ξ` of Srinivasu, Prasad and Venkatesulu as quoted in Remark 8. -/
 theorem threshold_gt (h₀ : 0 < effectiveDeath p) (h₁ : effectiveDeath p < p.β) :
     1 < (p.β + effectiveDeath p) / (p.β - effectiveDeath p) ∧
       1 + p.α * p.ξ < (1 + p.α * p.ξ) * (p.β + effectiveDeath p) / (p.β - effectiveDeath p) := by
@@ -358,7 +365,8 @@ density `(1 + α ξ) δ̂ / (β - δ̂)` (Lemma 10), and global asymptotic stabi
 under the same condition (Theorem 3, Corollary 1), which fails without `δ̂ > 0`.
 
 Source: derived here by linearization, with the planar Routh–Hurwitz criterion; compare
-Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.3, Lemma 10 and Theorem 3. -/
+Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), numbering of arXiv:2310.17003v2
+(the version read): Section 2.3, Lemma 10 and Theorem 3. -/
 theorem coexistence_isLocallyExponentiallyStable (hδ : 0 < effectiveDeath p) {x y : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hE : p.field (x, y) = 0) :
     (p.γ < 1 + p.α * p.ξ + 2 * x → IsLocallyExponentiallyStable p.field (x, y)) ∧
@@ -503,10 +511,11 @@ The threshold `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` of Verma, Banerjee an
 `γ ≤ 1 + α ξ + 2 x*` (`coexistence_isLocallyExponentiallyStable`).
 
 Source: derived here. Verma, Banerjee and Parshad compare the model with Rosenzweig–MacArthur
-models that bound its predator equation (arXiv:2310.17003v2, Section 2.3, systems (2.5)–(2.6) and
-(2.10)–(2.11)); case (ii) is listed, among the results of Hsu, Hubbell and Waltman, in K.-S. Cheng,
+models that bound its predator equation (Math. Methods Appl. Sci. 49 (2026), numbering of
+arXiv:2310.17003v2 (the version read): Section 2.3, systems (2.5)–(2.6) and (2.10)–(2.11)); case
+(ii) is listed, among the results of Hsu, Hubbell and Waltman, in K.-S. Cheng,
 "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math. Anal. 12 (1981) 541–548,
-§1. -/
+§1, pp. 541–542. -/
 theorem rosenzweigMacArthur_reduction (hδ : 0 < effectiveDeath p) (hβδ : p.δ < p.β)
     (hlt : coexistencePest p < p.γ) (hγ : p.γ ≤ 1 + p.α * p.ξ + 2 * coexistencePest p) :
     let q := rmParams p hβδ hδ
@@ -554,9 +563,10 @@ theorem rosenzweigMacArthur_reduction (hδ : 0 < effectiveDeath p) (hβδ : p.δ
 initial data: it is Lyapunov stable, and every solution on `[0, ∞)` with `x(0) > 0` and
 `y(0) > 0` converges to it.
 
-The source's version: Verma, Banerjee and Parshad state the conclusion for `α > 0` (additional
-food of quality `1 / α`) under `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` alone (Corollary 1), without
-assuming `δ̂ > 0` or that a positive equilibrium exists. That version fails without `δ̂ > 0`: when
+The source's version: for additional food of quality `1 / α`, Verma, Banerjee and Parshad state
+that the solution `(x, y)` is globally asymptotically stable under
+`γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` alone (Corollary 1), without assuming `δ̂ > 0` or that a
+positive equilibrium exists. That version fails without `δ̂ > 0`: when
 `δ̂ < 0` and `δ < β`, every solution with positive initial densities has `y(t) → ∞` (part 1 of
 `Domains.Biology.Ecology.AdditionalFoodPredatorPest.infiniteTime_blowUp`); for instance `γ = 1/2`,
 `β = 1`, `δ = 1/2`, `α = 1/2` and `ξ = 2` give `δ̂ = -1/2` and the threshold `2/3 > γ`.
@@ -567,7 +577,8 @@ of arXiv:2310.17003v2 (the version read): Section 2.3, Theorem 3 with `q₁ = 0`
 Corollary 1. The proof is derived here: the Lyapunov stability comes from the linearization at
 the equilibrium, and, by an exact change of parameters, the model is at positive densities a
 Rosenzweig–MacArthur model whose hypotheses give case (ii) as listed by K.-S. Cheng, "Uniqueness of
-a limit cycle for a predator-prey system", SIAM J. Math. Anal. 12 (1981) 541–548, §1, among the
+a limit cycle for a predator-prey system", SIAM J. Math. Anal. 12 (1981) 541–548, §1,
+pp. 541–542, among the
 results of S. B. Hsu, S. P. Hubbell and P. Waltman, "Competing predators", SIAM J. Appl. Math. 35
 (1978) 617–625, and "A contribution to the theory of competing predators", Ecol. Monogr. 48 (1978)
 337–349. -/

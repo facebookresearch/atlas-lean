@@ -8,17 +8,13 @@ For networks of finite automata that communicate asynchronously through one FIFO
 
 The accepting states are essential to the proof. For the synchronizability problem itself (all states final) and mailbox communication the question was left open, and the same paper shows it decidable when the communication topology is a tree in the sense of Definition 4.1: connected, without cycles, and with every participant receiving from at most one other participant (Corollary 4.6). For peer-to-peer channels, with all states accepting, synchronizability is undecidable by a result of Finkel and Lozes ([synchronizability of communicating finite-state machines is undecidable](synchronizability-is-undecidable.md)).
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-
 ## Expansion
 
 From an instance $(w_1, \dots, w_n), (w'_1, \dots, w'_n)$ of Post's correspondence problem the reduction builds four automata: $A_I$ guesses a sequence of indices and sends it, followed by an end marker, to both $A_W$ and $A_{W'}$, which send the letters of the corresponding words $w_i$, respectively $w'_i$, to $A_L$. The checker $A_L$ reads the letters from its mailbox alternately from the two senders and compares them; if everything matches, including the end markers, it sends a message $\mathit{ok}$ that nobody receives and moves to its only accepting state. Additional receptions make all other behavior synchronizable, and the final configuration reached after $\mathit{ok}$ can only be reached asynchronously. Hence the network is not synchronizable if and only if the instance has a solution.
+
+## Informally uses
+
+- [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Sources
 

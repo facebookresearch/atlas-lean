@@ -16,13 +16,15 @@ Here $\varepsilon$ is assumed to be a nonnegative real and $\delta$ a nonnegativ
 
 If $S = S'$ there is nothing to prove. Otherwise $S$ and $S'$ differ only at one row $i$, so $h(S') = h(S) - e_{S_i} + e_{S'_i}$, where $e_u$ is the indicator histogram of $u$. The histogram $z_1 = h(S) - e_{S_i}$ has nonnegative counts because $h(S)(S_i) \ge 1$. Both $h(S), z_1$ and $z_1, h(S')$ are neighbouring histograms. Group privacy along this chain of length two gives, for every measurable event $E$, $M(h(S))(E) \le e^{2\varepsilon} M(h(S'))(E) + (1 + e^{\varepsilon})\delta$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Differential privacy](../differential-privacy/differentially-private.md)
 - [Neighbouring histograms](../differential-privacy/histogram-adj.md)
 - [Neighbouring row databases](../differential-privacy/hamming-adj.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Group privacy along a chain, approximate case](../differential-privacy/group-sum.md)
 

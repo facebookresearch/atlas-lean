@@ -4,17 +4,23 @@
 
 $$s_i(t+1) = f\Big(\sum_{j=1}^{N} w_{ij}\,s_j(t)\Big),\qquad f(x) = \frac{2}{1+e^{-a x}} - 1 = \tanh\!\Big(\frac{a x}{2}\Big),$$
 
-with gain $a > 0$; large $a$ recovers Wagner's discrete model with $f(x) = \operatorname{sgn}(x)$, while moderate $a$ (for example $a = 1.5$) gives graded expression levels.
+with gain $a > 0$.
 
 **Viability.** With the normalized squared distance $D(X,Y) = \sum_{i=1}^{N}(X_i-Y_i)^2/(4N) \in [0,1]$ on $[-1,1]^N$, let
 
 $$\varphi(S_t) = \frac{1}{\tau}\sum_{u=t-\tau}^{t} D\big(S(u),\bar S_t\big),$$
 
-where $\bar S_t$ is the mean of the last $\tau$ expression vectors. The individual is viable if $\varphi(S_t) < \sigma$ for some $t \le L_{\max}$; its final state is then an (approximate) fixed point $S^{*} = f(WS^{*})$, and the number of steps taken is the developmental path length. The defaults are $\tau = 10$, $\sigma = 10^{-4}$, $L_{\max} = 100$.
-
-**Diploid mating.** The offspring of networks $W$ and $W'$ has network $(W + W')/2$, the elementwise average.
+where $\bar S_t$ is the mean of the last $\tau$ expression vectors. The individual is viable if $\varphi(S_t) < \sigma$ for some $t \le L_{\max}$. The defaults are $\tau = 10$, $\sigma = 10^{-4}$, $L_{\max} = 100$.
 
 **Proposition.** $f$ is odd, strictly increasing and maps $\mathbb R$ onto $(-1,1)$ with $|f'(x)| \le a/2$. Consequently, if $\tfrac a2\|W\|_2 < 1$, the developmental map $S \mapsto f(WS)$ is a contraction of $[-1,1]^N$ in the Euclidean norm, so every developmental trajectory converges to the unique fixed point $S^{*} = 0$, and the individual is viable with final state $0$ whenever $L_{\max}$ is large enough for $\varphi$ to fall below $\sigma$; nontrivial stable expression patterns require $\tfrac a2\|W\|_2 \ge 1$.
+
+## Remarks
+
+Background from the source that the linked statement does not cover:
+
+- Large $a$ recovers Wagner's discrete model with $f(x) = \operatorname{sgn}(x)$, while moderate $a$ (for example $a = 1.5$) gives graded expression levels.
+- A viable individual's final state is an (approximate) fixed point $S^{*} = f(WS^{*})$, and the number of steps taken is the developmental path length.
+- Diploid mating: the offspring of networks $W$ and $W'$ has network $(W + W')/2$, the elementwise average.
 
 ## Proof sketch
 
