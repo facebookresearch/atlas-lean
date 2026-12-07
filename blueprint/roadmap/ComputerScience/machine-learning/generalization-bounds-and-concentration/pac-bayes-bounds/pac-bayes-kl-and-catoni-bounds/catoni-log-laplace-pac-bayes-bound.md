@@ -1,12 +1,12 @@
 # Catoni's PAC-Bayes bound with the log-Laplace potential
 
-For $c > 0$ define Catoni's potential $\Phi_c(p) = -\frac{1}{c}\ln\big(1 - p(1 - e^{-c})\big)$ for $p \in [0,1]$; it is convex and strictly increasing with $\Phi_c(p) \le p$, and its inverse is $\Phi_c^{-1}(y) = (1 - e^{-cy})/(1 - e^{-c})$. Let $\Theta$ be any measurable space, $\ell : \Theta \times Z \to [0,1]$ jointly measurable, $P$ a prior probability measure, $m \ge 1$, $c > 0$ and $\delta > 0$. With probability at least $1 - \delta$ over $S \sim D^m$, every posterior $Q$ with $\mathrm{KL}(Q\,\|\,P) < \infty$ satisfies
+For $c > 0$ define Catoni's potential $\Phi_c(p) = -\frac{1}{c}\ln\big(1 - p(1 - e^{-c})\big)$ for $p \in [0,1]$; it is convex and strictly increasing with $\Phi_c(p) \le p$, and its inverse is $\Phi_c^{-1}(y) = (1 - e^{-cy})/(1 - e^{-c})$. For every $p\in[0,1]$ and $y\in\mathbb R$, $\Phi_c(p)\le y$ if and only if $p\le\Phi_c^{-1}(y)$. Let $\Theta$ be any measurable space, $\ell : \Theta \times Z \to [0,1]$ jointly measurable, $P$ a prior probability measure, $m \ge 1$, $c > 0$ and $\delta > 0$. With probability at least $1 - \delta$ over $S \sim D^m$, every posterior $Q$ with $\mathrm{KL}(Q\,\|\,P) < \infty$ satisfies
 
 $$
 \Phi_c\big(\mathbb{E}_Q L_D\big) \le \mathbb{E}_Q L_S + \frac{\mathrm{KL}(Q\,\|\,P) + \ln(1/\delta)}{c\,m},
 $$
 
-equivalently $\mathbb{E}_Q L_D \le \Phi_c^{-1}\big(\mathbb{E}_Q L_S + (\mathrm{KL}(Q\|P) + \ln(1/\delta))/(cm)\big)$, and hence the linearized bound $\mathbb{E}_Q L_D \le \frac{c}{1-e^{-c}}\mathbb{E}_Q L_S + \frac{\mathrm{KL}(Q\|P) + \ln(1/\delta)}{m(1-e^{-c})}$. In particular every posterior with $\mathbb{E}_Q L_S = 0$ has $\mathbb{E}_Q L_D \le (\mathrm{KL}(Q\,\|\,P) + \ln(1/\delta))/m$, with no logarithmic factor in $m$.
+equivalently $\mathbb{E}_Q L_D \le \Phi_c^{-1}\big(\mathbb{E}_Q L_S + (\mathrm{KL}(Q\|P) + \ln(1/\delta))/(cm)\big)$, and hence the linearized bound $\mathbb{E}_Q L_D \le \frac{c}{1-e^{-c}}\mathbb{E}_Q L_S + \frac{\mathrm{KL}(Q\|P) + \ln(1/\delta)}{m(1-e^{-c})}$. Separately, with probability at least $1-\delta$ over $S\sim D^m$, every posterior with $\mathbb{E}_Q L_S = 0$ has $\mathbb{E}_Q L_D \le (\mathrm{KL}(Q\,\|\,P) + \ln(1/\delta))/m$, with no logarithmic factor in $m$.
 
 ## Proof sketch
 
