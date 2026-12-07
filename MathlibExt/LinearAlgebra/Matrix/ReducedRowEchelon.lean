@@ -46,6 +46,34 @@ theorem col_eq_single_of_isLeadingEntry
     simpa using hA.eq_one hc
   · simpa [hxi] using hA.eq_zero_of_ne_of_isLeadingEntry hxi hc
 
+/-- **Reindexing columns along a downward-closed order embedding preserves reduced row echelon
+form.** Let $R$ be a type with elements $0$ and $1$, and let $A$ be a matrix over $R$ in reduced
+row echelon form whose rows are indexed by a linearly ordered set and whose columns are indexed by
+a linearly ordered set $N$. Let $e : O \to N$ be an order embedding from a linearly ordered set
+$O$ whose range is downward closed: every $q \in N$ with $q < e(c)$ for some $c \in O$ is of the
+form $e(k)$. Then the matrix $B$ with columns indexed by $O$ and entries $B_{ik} = A_{i\,e(k)}$
+is in reduced row echelon form. -/
+private theorem submatrix_orderEmbedding
+    [LinearOrder m] [LinearOrder n] {o : Type*} [LinearOrder o]
+    {A : Matrix m n R} (hA : A.IsReducedRowEchelon) (e : o ↪o n)
+    (hlow : ∀ (c : o) (q : n), q < e c → ∃ k, e k = q) :
+    (A.submatrix id e : Matrix m o R).IsReducedRowEchelon := by
+  let B : Matrix m o R := A.submatrix id e
+  have pullZero : ∀ {i : m} {c : o}, (∀ k < c, B i k = 0) → ∀ q < e c, A i q = 0 := by
+    intro i c hz q hq
+    obtain ⟨k, rfl⟩ := hlow c q hq
+    exact hz k (e.lt_iff_lt.mp hq)
+  have liftLeading : ∀ {i : m} {c : o}, B.IsLeadingEntry i c →
+      A.IsLeadingEntry i (e c) :=
+    fun hc ↦ ⟨pullZero hc.1, hc.2⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro i₁ i₂ hi j hz
+    exact hA.isRowEchelon hi (pullZero hz)
+  · intro i c hc
+    exact hA.eq_one (liftLeading hc)
+  · intro i₁ i₂ c hi hc
+    exact hA.eq_zero hi (liftLeading hc)
+
 /-- **Order-preserving reindexing of columns preserves reduced row echelon form.** Let $R$ be a
 type with elements $0$ and $1$, and let $A$ be a matrix over $R$ in reduced row echelon form whose
 rows are indexed by a linearly ordered set and whose columns are indexed by a linearly ordered
@@ -55,30 +83,8 @@ echelon form. -/
 theorem submatrix_orderIso
     [LinearOrder m] [LinearOrder n] {o : Type*} [LinearOrder o]
     {A : Matrix m n R} (hA : A.IsReducedRowEchelon)
-    (e : o ≃o n) : (A.submatrix id e : Matrix m o R).IsReducedRowEchelon := by
-  let B : Matrix m o R := A.submatrix id e
-  have liftLeading : ∀ {i : m} {c : o}, B.IsLeadingEntry i c →
-      A.IsLeadingEntry i (e c) := by
-    intro i c hc
-    constructor
-    · intro q hq
-      have hk : e.symm q < c := by
-        simpa using e.symm.strictMono hq
-      have hzero := hc.1 (e.symm q) hk
-      simpa only [B, Matrix.submatrix_apply, id_eq, e.apply_symm_apply] using hzero
-    · simpa only [B, Matrix.submatrix_apply, id_eq] using hc.2
-  refine ⟨?_, ?_, ?_⟩
-  · intro i₁ i₂ hi j hz
-    apply hA.isRowEchelon hi
-    intro q hq
-    have hk : e.symm q < j := by
-      simpa using e.symm.strictMono hq
-    have hzero := hz (e.symm q) hk
-    simpa only [B, Matrix.submatrix_apply, id_eq, e.apply_symm_apply] using hzero
-  · intro i c hc
-    exact hA.eq_one (liftLeading hc)
-  · intro i₁ i₂ c hi hc
-    exact hA.eq_zero hi (liftLeading hc)
+    (e : o ≃o n) : (A.submatrix id e : Matrix m o R).IsReducedRowEchelon :=
+  hA.submatrix_orderEmbedding e.toOrderEmbedding fun _ q _ ↦ ⟨e.symm q, e.apply_symm_apply q⟩
 
 end
 
@@ -93,43 +99,25 @@ variable {m n : Type*} [Fintype m] [DecidableEq m] [LinearOrder m]
 omit [Fintype m] [DecidableEq m] in
 private theorem rref_fin_castSucc {d : ℕ} (A : Matrix m (Fin (d + 1)) K)
     (hA : A.IsReducedRowEchelon) :
-    (A.submatrix id Fin.castSucc : Matrix m (Fin d) K).IsReducedRowEchelon := by
-  let C : Matrix m (Fin d) K := A.submatrix id Fin.castSucc
-  have liftLeading : ∀ {i : m} {c : Fin d}, C.IsLeadingEntry i c →
-      A.IsLeadingEntry i c.castSucc := by
-    intro i c hc
-    constructor
-    · intro j hj
-      let k : Fin d := ⟨j.val, (show j.val < c.val from hj).trans c.isLt⟩
-      have hjk : Fin.castSucc k = j := Fin.ext rfl
-      have hkc : k < c := hj
-      simpa only [C, Matrix.submatrix_apply, id_eq, hjk] using hc.1 k hkc
-    · simpa only [C, Matrix.submatrix_apply, id_eq] using hc.2
-  refine ⟨?_, ?_, ?_⟩
-  · intro i₁ i₂ hi j hz
-    apply hA.isRowEchelon hi
-    intro q hq
-    let k : Fin d := ⟨q.val, (show q.val < j.val from hq).trans j.isLt⟩
-    have hqk : Fin.castSucc k = q := Fin.ext rfl
-    have hkj : k < j := hq
-    simpa only [C, Matrix.submatrix_apply, id_eq, hqk] using hz k hkj
-  · intro i c hc
-    exact hA.eq_one (liftLeading hc)
-  · intro i₁ i₂ c hi hc
-    exact hA.eq_zero hi (liftLeading hc)
+    (A.submatrix id Fin.castSucc : Matrix m (Fin d) K).IsReducedRowEchelon :=
+  hA.submatrix_orderEmbedding Fin.castSuccOrderEmb fun c _ hq ↦
+    Fin.eq_castSucc_of_ne_last (hq.trans (Fin.castSucc_lt_last c)).ne
+
+omit [Fintype m] [DecidableEq m] [LinearOrder m] in
+/-- Let `K` be a field. If the first `d` columns of row `i` of `A : Matrix m (Fin (d + 1)) K`
+vanish, then `A i j = 0` for every column `j < Fin.last d`. -/
+private theorem rref_fin_prefix_row_zero_apply {d : ℕ} (A : Matrix m (Fin (d + 1)) K)
+    {i : m} (hrow : (A.submatrix id Fin.castSucc : Matrix m (Fin d) K).row i = 0) :
+    ∀ j < Fin.last d, A i j = 0 := by
+  intro j hj
+  simpa using congrFun hrow (j.castPred hj.ne)
 
 omit [Fintype m] [DecidableEq m] [LinearOrder m] in
 private theorem rref_fin_last_isLeadingEntry {d : ℕ} (A : Matrix m (Fin (d + 1)) K)
     {i : m}
     (hrow : (A.submatrix id Fin.castSucc : Matrix m (Fin d) K).row i = 0)
-    (hi : A i (Fin.last d) ≠ 0) : A.IsLeadingEntry i (Fin.last d) := by
-  refine ⟨?_, hi⟩
-  intro j hj
-  let k : Fin d := ⟨j.val, (show j.val < d from hj)⟩
-  have hjk : Fin.castSucc k = j := Fin.ext rfl
-  have hk := congrFun hrow k
-  change A i (Fin.castSucc k) = 0 at hk
-  simpa only [hjk] using hk
+    (hi : A i (Fin.last d) ≠ 0) : A.IsLeadingEntry i (Fin.last d) :=
+  ⟨rref_fin_prefix_row_zero_apply A hrow, hi⟩
 
 omit [Fintype m] in
 private theorem rref_fin_last_col_eq_single {d : ℕ} (A : Matrix m (Fin (d + 1)) K)
@@ -146,13 +134,7 @@ private theorem rref_fin_last_pivot_le_of_prefix_row_eq_zero {d : ℕ}
   by_contra hix
   have hxi : x < i := lt_of_not_ge hix
   apply hi
-  apply hA.isRowEchelon hxi
-  intro j hj
-  let k : Fin d := ⟨j.val, (show j.val < d from hj)⟩
-  have hjk : Fin.castSucc k = j := Fin.ext rfl
-  have hk := congrFun hxrow k
-  change A x (Fin.castSucc k) = 0 at hk
-  simpa only [hjk] using hk
+  exact hA.isRowEchelon hxi (rref_fin_prefix_row_zero_apply A hxrow)
 
 omit [DecidableEq m] in
 private theorem rref_mulVec_eq_self_of_prefix_support {d : ℕ}
