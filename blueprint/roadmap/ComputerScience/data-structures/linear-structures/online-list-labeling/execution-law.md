@@ -1,3 +1,4 @@
 # Execution Law
 
-The input is fixed before random choices; the initial array is empty.
+The joint distribution of the list of layouts produced by `policy` on the fixed operation list
+`ops`, one layout after each operation, starting with an empty array.
