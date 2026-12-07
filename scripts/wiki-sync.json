@@ -42574,6 +42574,8 @@
 "Cslib.Logic.LegacyPL.Pebbling.Formula": "358f2d603ffaca2d",
 "Cslib.Logic.LegacyPL.Pebbling.Satisfies": "ec63a20891f15e26",
 "Cslib.Logic.LegacyPL.Pebbling.satisfies_image_toFinset": "14e33804692e93dd",
+"Cslib.Logic.LegacyPL.Pigeonhole.exists_exponential_resolution_lower_bound": "b653c4d7fee99b8f",
+"Cslib.Logic.LegacyPL.Pigeonhole.formula": "867b16faff907c4f",
 "Cslib.Logic.LegacyPL.Proposition": "6df87732823a9dd1",
 "Cslib.Logic.LegacyPL.Proposition.IsImpBot": "49900f4451556c4f",
 "Cslib.Logic.LegacyPL.Proposition.atoms": "cdc4c4833063a85b",
