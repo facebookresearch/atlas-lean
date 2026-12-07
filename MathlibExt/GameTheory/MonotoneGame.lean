@@ -247,7 +247,7 @@ in player `1`'s action, then the game is monotone.
 
 Source's version: for closed convex sets `X 0` and `X 1` in `ℝ^n` and a smooth `f` convex in `x`
 and concave in `y`, Cai, Oikonomou and Zheng state, citing Facchinei and Pang (2007), that
-`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone and Lipschitz.
+`F(x, y) = (∇_x f(x, y), -∇_y f(x, y))` is monotone.
 
 Source: Y. Cai, A. Oikonomou and W. Zheng, NeurIPS 2022, numbering of its full version
 arXiv:2204.09228v3 (the version read for this statement), Appendix A ("Min-Max Saddle
