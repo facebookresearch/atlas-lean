@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FinitelyGeneratedFrobeniusGroupKourovka6Problem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8028b407c5a9465779835247d979bfac8e49eb79fe64ef6248b872085fa4032d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b6100b8b890f27d353c1fe1142b61f21608e31446e2e91118a05255046aaeac8"}
+  ]
+}
