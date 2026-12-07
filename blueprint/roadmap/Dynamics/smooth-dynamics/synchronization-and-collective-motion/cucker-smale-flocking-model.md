@@ -24,13 +24,11 @@ $$
 
 A global solution exhibits **asymptotic flocking** if the velocities align ($\lim_{t \to \infty} V(t) = 0$) and the spatial configuration stays uniformly bounded ($\sup_{t \ge 0} X(t) < \infty$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
