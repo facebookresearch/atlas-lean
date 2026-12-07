@@ -1,13 +1,6 @@
 # Prime Number Theorem Error Term holds
 
-The statement that `primeCountingReal x - offsetLogarithmicIntegral x` is
-`O(x * exp (-√(log x / classicalZeroFreeRegionConstant)))` as `x → ∞`
-(`primeNumberTheoremErrorTerm`).
-
-The catalogue Optimization Constants in Mathematics writes, for its constant C₈: "This constant is
-relevant to the classical error term in the prime number theorem; in particular, π(x) = Li(x) + O(x
-exp(−√(log x / R)))."
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₈, `constants/8a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, additional comments.
+Source: Schoenfeld 1976 Cor. 1 as quoted in arXiv:2109.02249 (|π(x) −
+li(x)| < √x log x/(8π), x ≥ 2657, under RH), https://arxiv.org/abs/2109.02249; Wikipedia,
+Riemann hypothesis: first nontrivial zeros at imaginary parts ±14.135; von Koch's RH error
+bound, https://en.wikipedia.org/wiki/Riemann_hypothesis.

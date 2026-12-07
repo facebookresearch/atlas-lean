@@ -12,9 +12,8 @@ known range to `4 / 3 < p < p0` for some `p0 > 3`, as Bertilsson's thesis report
 same page credits the close-to-convex case to Dahlberg and Lewis (integrability for
 `4 / 3 < p < 4`), and the thesis gives the range `4 / 3 < p < 3.421` (§7.3, p. 101). OpenAI's
 preprint "Brennan's conjecture and sharp inverse-square integral means" (24 September 2026, released
-in the openai/math repository, not peer reviewed) claims the conjecture, and the preprint of Binder,
-Ivrii, Prause and Smirnov (16 October 2026, not peer reviewed) claims a shorter proof of a stronger
-statement.
+in the openai/math repository, unrefereed) claims the conjecture, and the preprint of Binder, Ivrii,
+Prause and Smirnov (16 October 2026, unrefereed) claims a shorter proof of a stronger statement.
 
 Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
 Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The

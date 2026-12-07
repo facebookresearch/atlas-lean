@@ -8,7 +8,8 @@ Euclidean operator norm. This is the upper bound claimed by Jin (2026).
 
 Malman, Mashreghi, O'Loughlin and Ransford (2025, §1.3.2) write: "The standing conjecture of
 Crouzeix [...] is that the bound holds with K = 2. This bound is presently known to hold in the case
-H being of dimension 2".
+H being of dimension 2, and has been established by Crouzeix in [2]", their reference [2] being
+Crouzeix (2004).
 
 S. Jin, The Numerical Range Is a 2-Spectral Set, Preprints.org 202607.1919 (v1 27 July 2026,
 v4 7 August 2026, marked there "This version is not peer-reviewed"), and E. Lorist and F. L.

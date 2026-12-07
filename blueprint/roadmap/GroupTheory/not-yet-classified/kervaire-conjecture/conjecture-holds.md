@@ -4,10 +4,13 @@ The statement that, for every nontrivial group `G`, no element of the free produ
 whole group as its normal closure.
 
 This is Kervaire's conjecture. Fenn and Rourke (1996, §1, p. 50) write that it "has been proved for
-large classes of groups" and that "In general however the problem is still open", and give
-Klyachko's proof for torsion-free groups (§4): R. Fenn and C. Rourke, *Klyachko's methods and the
+large classes of groups" and that "In general however the problem is still open", and that "Klyachko
+gives a proof of the Kervaire conjecture in the situation where the groups involved are
+torsion-free" (their §4 gives that proof): R. Fenn and C. Rourke, *Klyachko's methods and the
 solution of equations over torsion-free groups*, Enseign. Math. (2) 42 (1996),
-49–74, <https://doi.org/10.5169/seals-87871>.
+49–74, <https://doi.org/10.5169/seals-87871>; A. Klyachko, *A funny property of sphere and equations
+over groups*, Comm. Algebra 21 (1993), no. 7,
+2555–2575, <https://doi.org/10.1080/00927879308824692>.
 
 OpenAI's preprint *The Kervaire theorem for groups* (OpenAI Math Release, 24 September 2026), an
 unrefereed manuscript, claims in its abstract "that no free product of a nontrivial group with an
