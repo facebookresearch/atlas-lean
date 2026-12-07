@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.CoprimalityIndicatorMul
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuples
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp
+public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv
 
 /-!
 # Tóth, k-tuples with pairwise non-coprime components — wishlist
@@ -39,6 +40,8 @@ The vertex-cover product formula for the coprimality density,
 The asymptotic count of $k$-tuples with exactly $r$ coprime pairs,
 `exactly_coprime_pairs_count_asymp`, is proved in
 `MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesExactlyCoprimePairsCountAsymp.lean`.
+`coprimalityDensity_eq_tsum_moebius_conv` is proved in
+`MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv.lean`.
 `MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean` proves Theorem 3
 only under coordinatewise multiplicativity, which is stronger than the source's; the
 source-strength Theorem 3 is `euler_product_mean_value_of_coprime_prod` below.
@@ -114,28 +117,6 @@ public theorem_wanted coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
           (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
             ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
               (1 - ((p : ℕ) : ℂ) ^ (-s i))
-
-/-- **Möbius-convolution series for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
-pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
-$E$, and let $A_G$ be its coprimality density. Let $\delta_G(n_1, \dots, n_k)$ be $1$ if
-$\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$ otherwise, and for a tuple
-$n = (n_1, \dots, n_k)$ of positive integers let
-$$(\mu * \delta_G)(n) = \sum_{d_1 \mid n_1, \dots, d_k \mid n_k}
-\mu(d_1) \cdots \mu(d_k) \, \delta_G(n_1/d_1, \dots, n_k/d_k),$$
-the sum running over positive divisors $d_i$ of $n_i$, where $\mu$ is the Möbius function. Then
-$$A_G = \sum_{n_1, \dots, n_k \ge 1} \frac{(\mu * \delta_G)(n)}{n_1 \cdots n_k}.$$
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 9 (`jis-2024-24.8.5-thm-9`). -/
-public theorem_wanted coprimalityDensity_eq_tsum_moebius_conv {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2) :
-    coprimalityDensity E =
-      ∑' n : Fin k → ℕ,
-        (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
-            (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
-              (coprimalityIndicator E (fun i => (n i + 1) / d i) : ℝ)) /
-          ∏ i, ((n i : ℝ) + 1)
 
 /-- **Prime-power Euler product for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
 pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
