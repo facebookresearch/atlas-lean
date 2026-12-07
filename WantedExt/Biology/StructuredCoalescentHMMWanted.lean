@@ -38,7 +38,11 @@ def lineageTransition (a b : ℕ) (duration size : ℝ) : ℝ :=
   else if b = 0 ∨ a < b ∨ size ≤ 0 then 0
   else tavareProb a b (duration / (2 * size))
 
-/-- The separate-class and merged-population observation factors on an epoch. -/
+/-- The observation factors of epoch `i` at derived-allele frequency `x`. With `a` and `b` the
+`counts` (derived, ancestral and total lineages) at boundaries `i` and `i + 1`, and the duration
+`t (i + 1) - t i`, the first entry (separate classes) is the product of `lineageTransition` for the
+derived count at class size `N i * x` and for the ancestral count at class size `N i * (1 - x)`; the
+second entry (merged population) is `lineageTransition` for the total count at size `N i`. -/
 def observationFactors {n K : ℕ} (G : Genealogy n K) (D : Finset (Fin n))
     (t : Fin (K + 1) → ℝ) (N : Fin K → ℝ) (i : Fin K) (x : ℝ) : ℝ × ℝ :=
   let a := counts G D i.castSucc
@@ -61,7 +65,11 @@ def Admissible {n K d : ℕ} [NeZero d] (G : Genealogy n K) (D : Finset (Fin n))
     (∀ i : Fin K, x i.castSucc = 0 → x i.succ = 0) ∧
     ∃ m : Fin K, m.val = mutationEpoch frequency x ∧ D ∈ (G m.castSucc).parts
 
-/-- Structured-coalescent likelihood of the boundary lineage counts. -/
+/-- Structured-coalescent likelihood of the boundary lineage counts given a trajectory `x`: zero
+unless `x` is `Admissible`; otherwise the product, over the epochs `i` before
+`mutationEpoch frequency x`, of the separate-class factor of `observationFactors` at frequency
+`frequency (x i)`, times the product, over the epochs from it on, of the merged-population factor.
+-/
 def conditionalLikelihood {n K d : ℕ} [NeZero d] (G : Genealogy n K)
     (D : Finset (Fin n)) (t : Fin (K + 1) → ℝ) (N : Fin K → ℝ)
     (frequency : Fin d → ℝ) (present : Fin d) (x : Fin (K + 1) → Fin d) : ℝ := by
@@ -73,8 +81,11 @@ def conditionalLikelihood {n K d : ℕ} [NeZero d] (G : Genealogy n K)
       (observationFactors G D t N i (frequency (x i.castSucc))).2
   else 0
 
-/-- A local observation factor: the transition to zero marks the mutation epoch, which is
-already merged in the displayed convention. The derived clade must then be one lineage. -/
+/-- The observation factor of epoch `i` for a move from state `a` at boundary `i` to state `b` at
+boundary `i + 1`, with the factors of `observationFactors` at frequency `frequency a`. A move to a
+nonzero state from state `0`, or to a nonzero state in the last epoch, has factor `0`. A move to
+state `0` has the merged-population factor when `a = 0` or the derived samples `D` form one block at
+boundary `i`, and `0` otherwise. A move between nonzero states has the separate-class factor. -/
 def emission {n K d : ℕ} [NeZero d] (G : Genealogy n K) (D : Finset (Fin n))
     (t : Fin (K + 1) → ℝ) (N : Fin K → ℝ) (frequency : Fin d → ℝ)
     (i : Fin K) (a b : Fin d) : ℝ :=
@@ -84,9 +95,10 @@ def emission {n K d : ℕ} [NeZero d] (G : Genealogy n K) (D : Finset (Fin n))
       (observationFactors G D t N i (frequency a)).2 else 0
   else (observationFactors G D t N i (frequency a)).1
 
-/-- Markov path weights conditional on fixed endpoint frequencies. The transition table is
-indexed by epoch and selection coefficient and may be a discretized additive-selection
-Wright–Fisher transition law in backward time. -/
+/-- The unnormalized prior weight of a trajectory `x`: the product over the epochs `i` of
+`A s i (x i) (x (i + 1))` when `x 0 = present` and `x K = 0`, and `0` otherwise. The table `A` is
+indexed by selection coefficient and epoch, and may be a discretized additive-selection
+Wright–Fisher transition law in backward time; `likelihood` divides by `priorNormalizer`. -/
 def priorWeight {K d : ℕ} [NeZero d] (A : ℝ → Fin K → Fin d → Fin d → ℝ)
     (s : ℝ) (present : Fin d) (x : Fin (K + 1) → Fin d) : ℝ :=
   if x 0 = present ∧ x (Fin.last K) = 0 then
@@ -101,9 +113,11 @@ def likelihood {n K d : ℕ} [NeZero d] (G : Genealogy n K) (D : Finset (Fin n))
   ∑ x, conditionalLikelihood G D t N frequency present x *
     (priorWeight A s present x / priorNormalizer A s present)
 
-/-- A materialized vector and its arithmetic work. Each inner-loop update uses one real
-multiplication and one addition. Input tables are read without recomputing previous messages;
-work on natural-number counters and construction of the input tables are excluded. -/
+/-- One message-passing step with its arithmetic work. From a vector `v` with work count `c`, it
+gives the vector whose entry `y` is `∑ x, v x * w x y` forward, or `∑ x, v x * w y x` backward, and
+the work count `c + 2 d²`: each inner-loop update counts one real multiplication and one addition.
+Input tables are read without recomputing previous messages; work on natural-number counters and
+construction of the input tables are excluded. -/
 def messageStep {d : ℕ} (w : Fin d → Fin d → ℝ) (backward : Bool)
     (v : Vector ℝ d × ℕ) : Vector ℝ d × ℕ :=
   let cells := Vector.ofFn fun y : Fin d =>
@@ -111,7 +125,11 @@ def messageStep {d : ℕ} (w : Fin d → Fin d → ℝ) (backward : Bool)
       (acc.1 + v.1[x] * (if backward then w y x else w x y), acc.2 + 2)) (0, 0)
   (cells.map Prod.fst, v.2 + ∑ y : Fin d, cells[y].2)
 
-/-- Forward or backward tables, retaining each epoch's materialized message exactly once. -/
+/-- The forward or backward message tables, one message per boundary, with their work counts.
+Forward: from the indicator of `present` at boundary `0`, with work `0`, entry `i + 1` is
+`messageStep (w i) false` of entry `i`. Backward: from the indicator of state `0` at boundary `K`,
+with work `0`, the message at boundary `i` is `messageStep (w i) true` of the one at boundary
+`i + 1`; the list runs from boundary `0` to boundary `K`. -/
 def messageTables {K d : ℕ} [NeZero d] (w : Fin K → Fin d → Fin d → ℝ)
     (present : Fin d) (backward : Bool) : List (Vector ℝ d × ℕ) :=
   if backward then
