@@ -83,6 +83,17 @@ example : (solve [] 0).time = 0 := by decide
 example : (solve duplicates 0).time = 4 := by decide
 example : (solve textbook 5).time = 21 := by decide
 
+-- Four items at capacity 8: the optimum 11 takes weights 3 and 5, after `4 · 9 + 4 = 40` events.
+example : (solve [⟨3, 4⟩, ⟨4, 5⟩, ⟨5, 7⟩, ⟨2, 3⟩] 8).ret.value = 11 ∧
+    (solve [⟨3, 4⟩, ⟨4, 5⟩, ⟨5, 7⟩, ⟨2, 3⟩] 8).time = 40 := by
+  decide
+
+-- Two equal light items beat the single most valuable one: `(3, 5), (2, 3), (2, 3)` at
+-- capacity 4 gives 6, after `3 · 5 + 3 = 18` events.
+example : (solve [⟨3, 5⟩, ⟨2, 3⟩, ⟨2, 3⟩] 4).ret.value = 6 ∧
+    (solve [⟨3, 5⟩, ⟨2, 3⟩, ⟨2, 3⟩] 4).time = 18 := by
+  decide
+
 example (items : List Item) (capacity : Nat) :
     let result := (solve items capacity).ret
     Feasible items capacity result.chosen ∧

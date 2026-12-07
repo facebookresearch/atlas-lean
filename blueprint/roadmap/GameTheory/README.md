@@ -2,6 +2,12 @@
 
 Game theory studies strategic and combinatorial interaction, equilibria, winning conditions, and optimal play. For a first course, start with [Game Theory: Strategy, Information, and Incentives](#game-theory-strategy-information-and-incentives).
 
+## Study mathematical methods for economics and computation
+
+- **[A fifteen-week course: certify an allocation, then find an equilibrium](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/econcs-methods/README.md).** Start with the [greedy algorithm on a matroid](../ComputerScience/greedy-algorithms-and-matroids/matroid-greedy-algorithm/README.md), certify an optimal production plan with [strong duality](../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md) and an [exact rational gap checker](../Analysis/convex-analysis-and-variations/rational-lp-gap-checker/README.md), see where fractional matchings beat integral ones through [Edmonds' matching polytope theorem](../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope-eq.md), and finish with [Nash's theorem](noncooperative-games/nash-s-theorem/exists-is-mixed-nash.md) and [competitive equilibrium in an exchange economy](../Economics/general-equilibrium/existence-of-competitive-equilibrium/README.md).
+
+## Explore game theory
+
 The largest part of the subject is [combinatorial games](combinatorial-games/README.md), most of them impartial. The
 [Sprague–Grundy theorem](combinatorial-games/sprague-grundy-theorem/README.md) makes every impartial game equivalent to
 a Nim heap, and the field works out P-positions and Grundy values game by game, from

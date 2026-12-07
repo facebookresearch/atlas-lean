@@ -16,29 +16,29 @@ public import MathlibExt.GameTheory.MechanismDesign.SingleSamplePricing
 
 /-! # Jin et al.'s three buyers: sequential pricing beats 2.13 times anonymous reserves
 
-The three-buyer instance of Jin, Lu, Tang and Xiao (Theorem 3) has buyers `TRI(∞)`,
-`TRI(v₁, 1 / v₁²)` with `v₁ = 1.5699`, and the deterministic value `v₂`, defined as a root of an
-equation that makes the reserve `v₂` earn exactly `1`; the paper reports `v₂ ≈ 0.8399`,
-`AR = 1` and `OPT ≈ 2.1361`. Here `v₂` is an actual root `jinThreeV₂` (bracketed in
-`(0.83985, 0.83995)`), not its decimal.
+In §5, proof of Theorem 3, Jin, Lu, Tang and Xiao choose a limiting buyer `TRI(∞)`,
+a finite buyer `TRI(v₁, 1 / v₁²)` and a deterministic value `v₂` satisfying their reserve
+equation. Figure 4 reports `v₁ ≈ 1.5699`, `v₂ ≈ 0.8399` and `OPT ≈ 2.1361`. Here we fix the
+exact rational `v₁ = 15699/10000` and use `jinThreeV₂`, a chosen root in `(0.83985, 0.83995)`,
+not the printed decimal for `v₂`. No uniqueness of that root is needed.
 
 * The candidate reserve `v₁` earns exactly `1` (`jinThree_reserveRevenue_v₁`), and every
   reserve `r ≥ 0` earns at most `1.0018` (`jinThree_reserveRevenue_le`, by the kernel-checked
   certificate `gridCheck` on the grid `m / 240`; no grid point lies in the bracket of `v₂`). So
   the anonymous reserve benchmark lies in `[1, 1.0018]` (`jinThree_reserveBenchmark_mem`).
-* Offers in index order at the finite prices `N, v₁, v₂` earn exactly
-  `N / (N + 1) · jinThreeSPM` (`jinThree_offerRevenue`), where
-  `jinThreeSPM = 1 + 1 / v₁ + v₂ (1 - 1 / v₁²)` is the `N → ∞` limit of this fixed-order family's
-  revenues. No finite offer earns `jinThreeSPM` (`jinThree_offerRevenue_lt`); the limit is a
-  lower bound on the sequential posted-price benchmark (`ofReal_jinThreeSPM_le_benchmark`).
-  `jinThreeSPM` equals the expression in Jin et al., Lemma 1, but optimality of that expression
-  is not proved here. `jinThreeSPM_mem` brackets it in `(2.13605, 2.13615)`.
+* In index order the three offers `N, v₁, v₂`, for `N ≥ 0`, earn exactly
+  `N / (N + 1) · jinThreeSPM` (`jinThree_offerRevenue`). Each such offer vector earns strictly
+  less than `jinThreeSPM` (`jinThree_offerRevenue_lt`), while the sequential posted-price
+  benchmark is at least `ENNReal.ofReal jinThreeSPM` (`ofReal_jinThreeSPM_le_benchmark`).
+  This does not settle attainment by any other offers, visit order or mechanism.
+  `jinThreeSPM_mem` puts the constant in `(2.13605, 2.13615)`.
 * `jinThree_benchmark_gap`: `2.132` times the anonymous reserve benchmark is strictly below the
   sequential posted-price benchmark.
 
-The optimal auction is not defined here. That it equals `jinThreeSPM` (Jin et al., Lemma 1),
-that the reserve `v₂` earns exactly `1`, and that the best reserve is one of the `vᵢ` (Jin et
-al., Lemma 9) are not proved here.
+The paper's proof of Theorem 3 uses Lemma 1 for `OPT = 1 + 1/v₁ + v₂(1 - 1/v₁²)` and
+Lemma 9 for `AR = 1`. Those are source claims, not conclusions of this module: we do not
+compute optimal-auction revenue or prove which reserve is best. The benchmark inequality here
+compares sequential posted pricing with anonymous reserves.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 of the author
@@ -52,21 +52,26 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ## The laws -/
 
-/-- `TRI(v₁, 1 / v₁²)` with `v₁ = 1.5699`: `r = v₁ q₁ / (1 - q₁)`. -/
+/-- The second buyer's finite triangular parameters: top `v₁ = 15699/10000` and scale
+`r₁ = 156990000/146458601 = v₁ q₁/(1-q₁)`, with top-atom mass `q₁ = 1/v₁² ∈ (0,1)`. -/
 noncomputable def jinThreeθ₁ : TriParam :=
   ⟨15699 / 10000, 156990000 / 146458601, by norm_num, by norm_num⟩
 
-/-- The three buyers' value laws. -/
+/-- The three marginal value laws, in order: the limiting triangular buyer with CDF `x/(1+x)`
+for `x ≥ 0` and zero below zero, the finite triangular law with top `v₁ = 15699/10000` and
+top-atom mass `1/v₁²`, and the point mass at the chosen root `v₂ = jinThreeV₂`. -/
 noncomputable def jinThreeLaws : Fin 3 → Measure ℝ :=
   ![triangularInfLaw, triLaw jinThreeθ₁, Measure.dirac jinThreeV₂]
 
-instance (i : Fin 3) : IsProbabilityMeasure (jinThreeLaws i) := by
+instance instIsProbabilityMeasureRealJinThreeLaws (i : Fin 3) :
+    IsProbabilityMeasure (jinThreeLaws i) := by
   fin_cases i
   · change IsProbabilityMeasure triangularInfLaw; infer_instance
   · change IsProbabilityMeasure (triLaw jinThreeθ₁); infer_instance
   · change IsProbabilityMeasure (Measure.dirac jinThreeV₂); infer_instance
 
-/-- The top atom of the second buyer carries the monopoly quantile `1 / v₁²`. -/
+/-- At the positive top price `v₁ = 15699/10000`, the second buyer accepts with probability
+`1/v₁²`: a value equal to the posted price buys. -/
 theorem jinThree_top_atom :
     acceptProb (triLaw jinThreeθ₁) (15699 / 10000) = 1 / (15699 / 10000) ^ 2 := by
   rw [acceptProb_triLaw]
@@ -78,7 +83,8 @@ theorem isRegular_jinThreeLaws (i : Fin 3) : IsRegular (jinThreeLaws i) := by
   · exact isRegular_triLaw _
   · exact isRegular_dirac _
 
-/-- Buyers `1` and `2` are almost surely at most `v₁`, so the second-highest value is. -/
+/-- Under the product of the three value laws `jinThreeLaws`, the second-highest bid is at most
+`v₁ = 15699/10000` almost surely. The limiting triangular buyer need not be bounded by `v₁`. -/
 theorem jinThree_price_le :
     ∀ᵐ b ∂Measure.pi jinThreeLaws, secondHighestBid b ≤ 15699 / 10000 := by
   have h := ae_forall_mem_of_ae jinThreeLaws (s := ![univ, Iic (15699 / 10000),
@@ -98,7 +104,10 @@ theorem jinThree_price_le :
 
 /-! ## The reserve certificate -/
 
-/-- The three CDFs at a rational point outside the bracket of `v₂`. -/
+/-- A rational table for the three marginal CDFs at `t`. Its probability interpretation is for
+`t ≥ 0` outside `(16797/20000, 16799/20000)`, the bracket for the chosen root: `strict = true`
+uses `Pr[V < t]`, while `strict = false` uses `Pr[V ≤ t]`. The first entry is `t/(t+1)`;
+this formula does not give the CDF below zero. -/
 def jinThreeCdfQ (strict : Bool) (t : ℚ) : Fin 3 → ℚ :=
   ![t / (t + 1),
     if (if strict then 15699 / 10000 < t else 15699 / 10000 ≤ t) then 1
@@ -144,7 +153,8 @@ theorem jinThree_real_cdf (strict : Bool) {t : ℚ} (ht : 0 ≤ t)
         (by norm_num [jinThreeθ₁]) ht
   · exact jinThree_root_real strict hout
 
-/-- No grid point `m / 240`, `m < 377`, lies in the bracket of `v₂`. -/
+/-- For every integer `m` from 0 through 376, the grid point `m/240` is either at most
+`16797/20000` or at least `16799/20000`, so it avoids the open bracket for `jinThreeV₂`. -/
 theorem jinThree_grid_avoids :
     (List.range 377).all (fun m => decide ((m : ℚ) / 240 ≤ 16797 / 20000 ∨
       16799 / 20000 ≤ (m : ℚ) / 240)) = true := by
@@ -155,14 +165,16 @@ theorem jinThree_grid_out {m : ℕ} (hm : m < 377) :
   have := List.all_eq_true.mp jinThree_grid_avoids m (List.mem_range.mpr hm)
   simpa using this
 
-/-- **The kernel-checked certificate**: on the grid `m / 240`, `m < 377`, every cell is at most
-`1.0018`. -/
+/-- **A passing reserve certificate.** On the 377-cell grid of width `1/240`, the rational
+check at bound `5009/5000` returns true for the closed and strict CDF tables of `jinThreeLaws`. -/
 theorem jinThree_gridCheck :
     gridCheck 240 377 (5009 / 5000) (fun m => jinThreeCdfQ false ((m : ℚ) / 240))
       (fun m => jinThreeCdfQ true ((m : ℚ) / 240)) = true := by
   decide +kernel
 
-/-- **Every anonymous reserve `r ≥ 0` earns at most `1.0018`.** -/
+/-- **An upper bound for every nonnegative reserve.** Under the independent product of the
+three laws `jinThreeLaws`, the expected receipt at any reserve `r ≥ 0` is at most `5009/5000`.
+This does not identify a reserve that maximizes the receipt. -/
 theorem jinThree_reserveRevenue_le {r : ℝ} (hr0 : 0 ≤ r) :
     ∫ b, reserveReceipt r b ∂Measure.pi jinThreeLaws ≤ 5009 / 5000 := by
   have hcast : ∀ m : ℕ, (m : ℝ) / 240 = (((m : ℚ) / 240 : ℚ) : ℝ) := fun m => by push_cast; rfl
@@ -194,8 +206,9 @@ theorem jinThree_reserveRevenue_le {r : ℝ} (hr0 : 0 ≤ r) :
     rw [h1, div_le_iff₀ (by linarith)]
     nlinarith
 
-/-- **The candidate reserve `v₁` earns exactly `1`** (a value at one reserve, not the best
-reserve). -/
+/-- **The reserve at the second buyer's top earns one.** Under the product of `jinThreeLaws`,
+the expected reserve-auction receipt at `v₁ = 15699/10000` is exactly `1`. This is a calculation
+at one reserve, not a proof of optimality. -/
 theorem jinThree_reserveRevenue_v₁ :
     ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1 := by
   rw [integral_reserveReceipt_of_secondHighestBid_le jinThreeLaws jinThree_price_le
@@ -215,16 +228,15 @@ theorem jinThree_reserveBenchmark_mem :
       anonymousReserveBenchmark jinThreeLaws ≤ ENNReal.ofReal (5009 / 5000) := by
   constructor
   · rw [← jinThree_reserveRevenue_v₁]
-    exact ofReal_integral_reserveReceipt_le_benchmark jinThreeLaws jinThree_price_le
-      (by norm_num)
+    exact ofReal_integral_reserveReceipt_le_benchmark jinThreeLaws (by norm_num)
   · exact anonymousReserveBenchmark_le_ofReal jinThreeLaws jinThree_price_le
       fun r hr => jinThree_reserveRevenue_le hr
 
-/-! ## The limit of the fixed-order offers -/
+/-! ## The revenue of the fixed-order offers -/
 
-/-- `1 + 1 / v₁ + v₂ (1 - 1 / v₁²)`: the `N → ∞` limit of the revenues of the offers
-`jinThreeOffers N`, a lower bound on the sequential posted-price benchmark. It equals the
-expression in Jin et al., Lemma 1, but optimality of that expression is not proved here. -/
+/-- The constant `1 + 1/v₁ + v₂(1 - 1/v₁²)` with `v₁ = 15699/10000` and the chosen
+root `v₂ = jinThreeV₂`. This is the expression used in the proof of Theorem 3 of Jin, Lu,
+Tang and Xiao (arXiv:1804.00480v2, §5); this definition does not assert auction optimality. -/
 noncomputable def jinThreeSPM : ℝ :=
   1 + 1 / (15699 / 10000) + jinThreeV₂ * (1 - 1 / (15699 / 10000) ^ 2)
 
@@ -232,9 +244,12 @@ theorem jinThreeSPM_mem : jinThreeSPM ∈ Ioo (213605 / 100000) (213615 / 100000
   have hm := jinThreeV₂_mem
   constructor <;> (unfold jinThreeSPM; norm_num; linarith [hm.1, hm.2])
 
-/-- Offers in index order at prices `N, v₁, v₂`. -/
+/-- The price vector `(N, 15699/10000, jinThreeV₂)` for the three buyers in index order. -/
 noncomputable def jinThreeOffers (N : ℝ) : Fin 3 → ℝ := ![N, 15699 / 10000, jinThreeV₂]
 
+/-- **Expected receipt of all three offers.** For a first price `N ≥ 0`, visiting the three
+independent buyers `jinThreeLaws` in index order with the prices `N, 15699/10000, jinThreeV₂`
+earns exactly `N / (N + 1) * jinThreeSPM`. This is the receipt of the entire sequence. -/
 theorem jinThree_offerRevenue {N : ℝ} (hN : 0 ≤ N) :
     sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers N) =
       N / (N + 1) * jinThreeSPM := by
@@ -255,8 +270,9 @@ theorem jinThree_offerRevenue {N : ℝ} (hN : 0 ≤ N) :
   field_simp
   ring
 
-/-- **No finite offer attains `jinThreeSPM`**: every first price `N ≥ 0` loses the fraction
-`1 / (N + 1)`. -/
+/-- **Strict bound for this offer family.** For each first price `N ≥ 0`, the expected
+receipt of `jinThreeOffers N` offered in index order to `jinThreeLaws` is strictly below
+`jinThreeSPM`. This does not compare other price vectors or visit orders with `jinThreeSPM`. -/
 theorem jinThree_offerRevenue_lt {N : ℝ} (hN : 0 ≤ N) :
     sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers N) < jinThreeSPM := by
   rw [jinThree_offerRevenue hN]
@@ -264,8 +280,9 @@ theorem jinThree_offerRevenue_lt {N : ℝ} (hN : 0 ≤ N) :
   have : N / (N + 1) < 1 := by rw [div_lt_one (by linarith)]; linarith
   nlinarith
 
-/-- **The sequential posted-price benchmark is at least `jinThreeSPM`**, the limit as `N → ∞`
-of the finite offers' revenue. -/
+/-- For the three independent buyers `jinThreeLaws`, `ENNReal.ofReal jinThreeSPM` is at
+most the sequential posted-price benchmark. This is a lower bound, not an equality or an
+attainment statement. -/
 theorem ofReal_jinThreeSPM_le_benchmark :
     ENNReal.ofReal jinThreeSPM ≤ sequentialPostedPriceBenchmark jinThreeLaws := by
   have hle : ∀ N : ℝ, 0 ≤ N →
@@ -296,10 +313,11 @@ theorem ofReal_jinThreeSPM_le_benchmark :
 
 /-! ## The proved bound: sequential posted prices versus anonymous reserves -/
 
-/-- **Jin et al., Theorem 3, three buyers, as a benchmark gap.** The buyers' laws are regular,
-and `2.132` times the anonymous reserve benchmark is strictly below the sequential posted-price
-benchmark, hence below any optimum over a class of mechanisms that contains offers in a fixed
-order. -/
+/-- **Sequential posted prices versus anonymous reserves.** Each of `jinThreeLaws` has a
+concave raw revenue curve on `(0, 1]`. For their independent product, `533/250` times the
+anonymous-reserve benchmark is strictly less than the sequential posted-price benchmark.
+Theorem 3 in Jin, Lu, Tang and Xiao (arXiv:1804.00480v2, §5) compares a different numerator,
+optimal-auction revenue, which is not computed here. -/
 theorem jinThree_benchmark_gap :
     (∀ i, IsRegular (jinThreeLaws i)) ∧
     ENNReal.ofReal (533 / 250) * anonymousReserveBenchmark jinThreeLaws <

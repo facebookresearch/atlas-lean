@@ -15,20 +15,28 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! # The limit triangular law `TRI(∞)`
 
-`TRI(∞)` is the limit, as `N → ∞`, of the triangular laws `TRI(N, 1 / N)`: its CDF is
-`p / (p + 1)` on `[0, ∞)`, so every price `p ≥ 0` sells with probability `1 / (p + 1)` and earns
-`p / (p + 1) < 1`, with supremum `1` not attained. It has no top atom and is not a `triLaw`;
-it is built here as the image of the uniform law on `[0, 1)` under its quantile function
-`u ↦ u / (1 - u)` (`triangularInfLaw`). Triangular laws with a finite top value are
-`triLaw` (`TriangularValueLaw`); the degenerate case `q = 1` is a point mass.
+In the source's notation `TRI(v, q)` (top value `v`, atom mass `q` at `v`), the triangular law
+`TRI(N, 1 / N)` has top value `N` and atom mass `1 / N`; for `N > 1` this is `triLaw` with top
+value `N` and scale `N / (N - 1)` (`TriParam`, `TriangularValueLaw`). As `N → ∞` its CDF tends
+pointwise to `p / (p + 1)` on `[0, ∞)`, and the source calls the law with that CDF `TRI(∞)`.
+This module defines `TRI(∞)` directly and proves no convergence of the laws `TRI(N, 1 / N)`.
+
+`TRI(∞)` has CDF `p / (p + 1)` on `[0, ∞)`, so every price `p ≥ 0` sells with probability
+`1 / (p + 1)` and earns `p / (p + 1) < 1`, with supremum `1` not attained. It has no top atom and
+is not a `triLaw`; it is built here as the image of the uniform law on `[0, 1)` under
+`u ↦ u / (1 - u)` (`triangularInfLaw`). The degenerate triangular law with atom mass `q = 1` is
+a point mass at its top value and is not a `triLaw` either.
 
 * `triangularInfLaw_real_Iic`, `triangularInfLaw_real_Iio`, `triangularInfLaw_real_Ici`: its
   CDF, strict CDF and sale probability.
-* `isRegular_triangularInfLaw`: regularity in the sense of `IsRegular`; its revenue curve is
-  `1 - s` on `(0, 1]` (`concaveOn_revenueCurve_triangularInfLaw`, concave on `[0, 1]` too).
+* `revenueCurve_triangularInfLaw`: its raw revenue curve is `1 - s` for `0 < s ≤ 1`. At `s = 0`
+  the raw value is `0`, while the right limit at `0` is `1`.
+* `concaveOn_revenueCurve_triangularInfLaw`: that curve is concave on `[0, 1]`.
+* `isRegular_triangularInfLaw`: regularity in the sense of `IsRegular` (concavity on `(0, 1]`).
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
-SIAM J. Comput. (2020), §2.1 (the law `TRI(∞)`).
+SIAM J. Comput. (2020), doi:10.1137/19M126178X; §2.1 of the author version arXiv:1804.00480v2
+(the laws `TRI(v, q)` and `TRI(∞)`).
 -/
 
 open Set MeasureTheory
@@ -77,7 +85,9 @@ theorem isProbabilityMeasure_map_unitUniform {g : ℝ → ℝ} (hg : Measurable 
 
 /-! ## `TRI(∞)` -/
 
-/-- Quantile function of `TRI(∞)`. -/
+/-- The map `u ↦ u / (1 - u)` on all reals. On `[0, 1)` it is a quantile function of `TRI(∞)`:
+it is increasing from `0` to `∞` there, and `triangularInfLaw` is the image of the uniform law on
+`[0, 1)` under it. At `u = 1` Lean's division gives `0`, which is not a quantile. -/
 noncomputable def triInfValue (u : ℝ) : ℝ := u / (1 - u)
 
 theorem measurable_triInfValue : Measurable triInfValue := by
@@ -184,6 +194,7 @@ theorem quantilePrice_eq_of_setOf_eq_Iic {μ : Measure ℝ} {q c : ℝ}
   unfold quantilePrice acceptProb
   rw [h, csSup_Iic]
 
+/-- An affine function `q ↦ m * q + c` is concave on every convex set. -/
 theorem concaveOn_affine {s : Set ℝ} (hs : Convex ℝ s) (m c : ℝ) :
     ConcaveOn ℝ s (fun q : ℝ => m * q + c) := by
   refine ⟨hs, fun x _ y _ a b _ _ hab => ?_⟩
@@ -193,29 +204,33 @@ theorem concaveOn_affine {s : Set ℝ} (hs : Convex ℝ s) (m c : ℝ) :
   nlinarith
 
 
-/-- The revenue curve of `TRI(∞)` is `1 - s` on `(0, 1]` and `0` at `0`; it is concave on all
-of `[0, 1]`, although its limit at `0` is `1`. -/
-theorem concaveOn_revenueCurve_triangularInfLaw :
-    ConcaveOn ℝ (Icc 0 1) (revenueCurve triangularInfLaw) := by
+/-- The raw revenue curve of `TRI(∞)`: `revenueCurve triangularInfLaw s = 1 - s` for
+`0 < s ≤ 1`. (At `s = 0` the raw value is `0`, while `1 - s → 1` as `s → 0⁺`.) -/
+theorem revenueCurve_triangularInfLaw {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) :
+    revenueCurve triangularInfLaw s = 1 - s := by
   have hsurv : ∀ p, triangularInfLaw.real (Ici p) = if p ≤ 0 then 1 else 1 / (p + 1) := by
     intro p
     split_ifs with h
     · rw [← compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ,
         triangularInfLaw_real_Iio_of_nonpos h]; ring
     · exact triangularInfLaw_real_Ici (le_of_lt (not_le.mp h))
-  have hR : ∀ s, 0 < s → s ≤ 1 → revenueCurve triangularInfLaw s = 1 - s := by
-    intro s hs0 hs1
-    have hset : {p | s ≤ triangularInfLaw.real (Ici p)} = Iic (1 / s - 1) := by
-      ext p
-      simp only [mem_ofPred_eq, mem_Iic, hsurv]
-      split_ifs with h0
-      · refine ⟨fun _ => h0.trans ?_, fun _ => hs1⟩
-        rw [sub_nonneg, le_div_iff₀ hs0]; linarith
-      · have hp : 0 < p := not_le.mp h0
-        rw [le_div_iff₀ (by linarith), le_sub_iff_add_le, le_div_iff₀ hs0]
-        constructor <;> intro h <;> nlinarith
-    rw [revenueCurve, quantilePrice_eq_of_setOf_eq_Iic hset]
-    field_simp
+  have hset : {p | s ≤ triangularInfLaw.real (Ici p)} = Iic (1 / s - 1) := by
+    ext p
+    simp only [mem_ofPred_eq, mem_Iic, hsurv]
+    split_ifs with h0
+    · refine ⟨fun _ => h0.trans ?_, fun _ => hs1⟩
+      rw [sub_nonneg, le_div_iff₀ hs0]; linarith
+    · have hp : 0 < p := not_le.mp h0
+      rw [le_div_iff₀ (by linarith), le_sub_iff_add_le, le_div_iff₀ hs0]
+      constructor <;> intro h <;> nlinarith
+  rw [revenueCurve, quantilePrice_eq_of_setOf_eq_Iic hset]
+  field_simp
+
+/-- The raw revenue curve of `TRI(∞)` is concave on `[0, 1]`. -/
+theorem concaveOn_revenueCurve_triangularInfLaw :
+    ConcaveOn ℝ (Icc 0 1) (revenueCurve triangularInfLaw) := by
+  have hR : ∀ s, 0 < s → s ≤ 1 → revenueCurve triangularInfLaw s = 1 - s :=
+    fun _ hs0 hs1 => revenueCurve_triangularInfLaw hs0 hs1
   have hle : ∀ s, 0 ≤ s → s ≤ 1 → revenueCurve triangularInfLaw s ≤ 1 - s := by
     intro s hs0 hs1
     rcases hs0.eq_or_lt with h | h
@@ -243,7 +258,8 @@ theorem concaveOn_revenueCurve_triangularInfLaw :
     have h2 := mul_le_mul_of_nonneg_left (hle y hy.1 hy.2) hb
     nlinarith
 
-/-- **`TRI(∞)` is regular.** -/
+/-- **`TRI(∞)` is regular**: the raw revenue curve of `triangularInfLaw` is concave on
+`(0, 1]` (`IsRegular`). -/
 theorem isRegular_triangularInfLaw : IsRegular triangularInfLaw :=
   concaveOn_revenueCurve_triangularInfLaw.subset Ioc_subset_Icc_self (convex_Ioc 0 1)
 

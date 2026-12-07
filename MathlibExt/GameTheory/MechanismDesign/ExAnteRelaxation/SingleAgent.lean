@@ -33,13 +33,14 @@ it lies above the point that every posted price produces in the quantile–reven
 The main theorem `integral_payment_mul_density_le_of_concave` says that every incentive-
 compatible, individually rational single-bidder mechanism `(Q, P)` with `0 ≤ Q ≤ 1` earns at
 most `R q`, where `q = ∫_a^b Q f` is its ex ante sale probability. This is the single-agent
-step of the ex ante relaxation (Alaei, Hartline, Niazadeh, Pountourakis and Yuan,
-*Games Econ. Behav.* 118 (2019), §2: the revenue curve gives "the expected revenue obtained by
-selling an item to agent `i` with probability exactly `q`").
+step of the ex ante relaxation of Alaei, Hartline, Niazadeh, Pountourakis and Yuan (2019, §2).
 
-For a regular bidder the curve `R` can be the revenue curve itself; for any other bidder its
-concave majorant serves. No regularity, Jensen inequality or quantile bridge is assumed: the
-hypotheses on `R` are concavity, `R 0 ≥ 0` and the pointwise majorization of posted prices.
+Revenue curves are those of Bulow and Roberts (1989, §III), and the revenue identity is
+Myerson's (1981, (4.10)). The statement for an arbitrary concave majorant `R` with `R 0 ≥ 0`
+is derived here; it is not stated in these sources. For a regular bidder `R` can be the revenue
+curve itself; for any other bidder a concave majorant of its posted-price revenues serves. No
+regularity, Jensen inequality or quantile bridge is assumed: the hypotheses on `R` are
+concavity, `R 0 ≥ 0` and the pointwise majorization of posted prices.
 
 ## Proof
 
@@ -54,9 +55,18 @@ use the slopes `λ = b` and `λ = -K` for a constant `K` from a positive lower b
 
 ## Main results
 
-* `ConcaveOn.exists_le_add_mul`: a supergradient at an interior point of `[0, 1]`.
+* `ConcaveOn.exists_le_add_mul`: a supergradient at an interior point of a closed interval.
 * `integral_mul_le_of_monotoneOn`: the layer-cake bound for monotone weights.
 * `integral_payment_mul_density_le_of_concave`: the single-bidder revenue bound.
+
+## References
+
+* S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions vs.
+  anonymous pricing", *Games Econ. Behav.* 118 (2019), 494–510, §2 (the ex ante relaxation).
+* J. Bulow and J. Roberts, "The simple economics of optimal auctions", *J. Political Econ.*
+  97(5) (1989), 1060–1090, §III (revenue curves).
+* R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, (4.10)
+  (the revenue identity).
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -64,17 +74,18 @@ namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
-/-- **Supergradient of a concave function.** A function concave on `[0, 1]` has, at every
-interior point `q`, a slope `λ` with `R x ≤ R q + λ (x - q)` for all `x ∈ [0, 1]`. -/
-theorem _root_.ConcaveOn.exists_le_add_mul {R : ℝ → ℝ} (hR : ConcaveOn ℝ (Icc 0 1) R)
-    {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
-    ∃ l : ℝ, ∀ x ∈ Icc (0 : ℝ) 1, R x ≤ R q + l * (x - q) := by
-  set T : Set ℝ := (fun x => (R q - R x) / (q - x)) '' Ico 0 q with hT
-  have hq' : q ∈ Icc (0 : ℝ) 1 := Ioo_subset_Icc_self hq
-  have h1 : (1 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hTne : T.Nonempty := ⟨_, 0, ⟨le_rfl, hq.1⟩, rfl⟩
+/-- **Supergradient of a concave function on a closed interval.** A function concave on
+`[a, b]` has, at every interior point `q ∈ (a, b)`, a slope `λ` with `R x ≤ R q + λ (x - q)` for
+all `x ∈ [a, b]`. -/
+theorem _root_.ConcaveOn.exists_le_add_mul {R : ℝ → ℝ} {a b : ℝ} (hR : ConcaveOn ℝ (Icc a b) R)
+    {q : ℝ} (hq : q ∈ Ioo a b) :
+    ∃ l : ℝ, ∀ x ∈ Icc a b, R x ≤ R q + l * (x - q) := by
+  set T : Set ℝ := (fun x => (R q - R x) / (q - x)) '' Ico a q with hT
+  have hq' : q ∈ Icc a b := Ioo_subset_Icc_self hq
+  have h1 : b ∈ Icc a b := ⟨(hq.1.trans hq.2).le, le_rfl⟩
+  have hTne : T.Nonempty := ⟨_, a, ⟨le_rfl, hq.1⟩, rfl⟩
   have hTbdd : BddBelow T := by
-    refine ⟨(R 1 - R q) / (1 - q), ?_⟩
+    refine ⟨(R b - R q) / (b - q), ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     exact hR.slope_anti_adjacent ⟨hx.1, hx.2.le.trans hq'.2⟩ h1 hx.2 hq.2
   refine ⟨sInf T, fun x hx => ?_⟩
@@ -123,9 +134,7 @@ private theorem setIntegral_upperSet_le {g : ℝ → ℝ} {a b M : ℝ} {U : Set
 
 /-- **Layer-cake bound for monotone weights.** Let `Q` be monotone on `[a, b]` with values in
 `[0, 1]`, and let `g` be integrable on `(a, b]` with every tail integral `∫_c^b g`, `c ∈ [a, b]`,
-at most `M ≥ 0`. Then `∫_a^b g Q ≤ M`: writing `Q t` as the length of `{s ∈ (0, 1] : s < Q t}`
-exhibits `∫ g Q` as an average over `s` of the integrals of `g` over the upper sets
-`{t : s < Q t}`. -/
+at most `M ≥ 0`. Then `∫_a^b g Q ≤ M`. -/
 theorem integral_mul_le_of_monotoneOn {g Q : ℝ → ℝ} {a b M : ℝ} (hab : a ≤ b)
     (hg : IntegrableOn g (Ioc a b)) (hQ : MonotoneOn Q (Icc a b))
     (hQ01 : ∀ t ∈ Icc a b, Q t ∈ Icc (0 : ℝ) 1) (hM : 0 ≤ M)
@@ -239,8 +248,9 @@ continuous positive density `f` on `[a, b]` with `∫_a^b f = 1`, and write
 `S v = 1 - ∫_a^v f`. Let `(Q, P)` be incentive compatible on `[a, b]` with `0 ≤ Q ≤ 1` and
 `U a ≥ 0` (interim individual rationality of the lowest type). If `R` is concave on `[0, 1]`
 with `R 0 ≥ 0` and `v * S v ≤ R (S v)` for every price `v ∈ [a, b]`, then the expected payment
-is at most `R` at the ex ante sale probability:
-`∫_a^b P f ≤ R (∫_a^b Q f)` (Alaei et al. 2019, §2, revenue curves). -/
+is at most `R` at the ex ante sale probability: `∫_a^b P f ≤ R (∫_a^b Q f)`. This majorant form
+is derived here from Myerson's revenue identity (1981, (4.10)); it is not stated in the
+sources. -/
 theorem integral_payment_mul_density_le_of_concave (hab : a < b)
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) (h : IsIncentiveCompatibleOn Q P a b)

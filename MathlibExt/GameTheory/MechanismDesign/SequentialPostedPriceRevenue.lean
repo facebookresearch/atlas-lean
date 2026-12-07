@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice
-public import MathlibExt.GameTheory.MechanismDesign.SequentialPostedPrice
+public import MathlibExt.GameTheory.MechanismDesign.PersonalizedSequentialPostedPrice
 
 
 /-!
@@ -197,9 +197,8 @@ theorem sequentialPostedPriceRevenue_nonneg (σ : Equiv.Perm (Fin n)) {p : Fin n
   integral_nonneg fun b =>
     Finset.sum_nonneg fun i _ => sequentialPostedPrice_pay_nonneg σ p hp b i
 
-/-- **A common price earns the anonymous posted-price revenue, in every order.** The total
-payment of `sequentialPostedPrice σ (fun _ => p)` equals `anonymousReceipt p` at every value
-profile, so the expected revenues agree. -/
+/-- In every order the revenue integral for a common price equals the integral of the anonymous
+receipt. The integrands agree at every profile by `sum_pay_sequentialPostedPrice_const`. -/
 theorem sequentialPostedPriceRevenue_const (σ : Equiv.Perm (Fin n)) (p : ℝ) :
     sequentialPostedPriceRevenue μ σ (fun _ => p) = ∫ v, anonymousReceipt p v ∂Measure.pi μ := by
   unfold sequentialPostedPriceRevenue
@@ -210,8 +209,8 @@ theorem sequentialPostedPriceRevenue_const (σ : Equiv.Perm (Fin n)) (p : ℝ) :
 
 variable [∀ i, IsProbabilityMeasure (μ i)]
 
-/-- Each payment is integrable under the product of probability laws: it is a measurable
-function bounded by its price. -/
+/-- Each payment is integrable under the product of marginal probability laws: it is measurable
+and takes only the values `0` and `p i`, even when the offer is negative. -/
 theorem integrable_sequentialPostedPrice_pay (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ)
     (i : Fin n) : Integrable (fun b => (sequentialPostedPrice σ p).pay b i) (Measure.pi μ) := by
   rw [sequentialPostedPrice_pay_eq_indicator]
@@ -252,8 +251,9 @@ theorem measureReal_setOf_isFirstAcceptor (σ : Equiv.Perm (Fin n)) (p : Fin n �
     have he : ¬ σ.symm j < σ.symm i := fun he => hnot (mem_filter.mpr ⟨mem_univ j, he⟩)
     simp [t, hji, he]
 
-/-- **Expected revenue at a product of probability laws.** Bidder `i` pays `p i` with the
-probability that it is the first to accept. -/
+/-- **Expected revenue with independent marginal probability laws and any fixed order.** Sum over
+bidders `i` the price `p i` times the probability that `v i ≥ p i`, times the product of the
+probabilities that `v j < p j` for each bidder `j` offered before `i`. -/
 theorem sequentialPostedPriceRevenue_eq (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ) :
     sequentialPostedPriceRevenue μ σ p =
       ∑ i, p i * ((μ i).real (Ici (p i)) *
@@ -265,7 +265,8 @@ theorem sequentialPostedPriceRevenue_eq (σ : Equiv.Perm (Fin n)) (p : Fin n →
     integral_indicator_const _ (measurableSet_setOf_isFirstAcceptor σ p i), smul_eq_mul,
     measureReal_setOf_isFirstAcceptor, mul_comm]
 
-/-- The revenue of a common price `p` in any order is `p * (1 - ∏ i, μ i(Iio p))`. -/
+/-- For independent marginal probability laws, the expected revenue of a common price `p` is
+`p * (1 - ∏ i, μ i(Iio p))` in any order. -/
 theorem sequentialPostedPriceRevenue_const_eq (σ : Equiv.Perm (Fin n)) (p : ℝ) :
     sequentialPostedPriceRevenue μ σ (fun _ => p) = p * (1 - ∏ i, (μ i).real (Iio p)) := by
   rw [sequentialPostedPriceRevenue_const, expectedAnonymousRevenue_eq]

@@ -16,7 +16,7 @@ open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
--- The reserve `v₁` earns exactly `1`, so `1 ≤ AR ≤ 1.0018`.
+-- Reserve `v₁` earns `1`, giving the lower bound on AR. The grid certificate gives AR ≤ 1.0018.
 example : ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1 :=
   jinThree_reserveRevenue_v₁
 
@@ -24,7 +24,7 @@ example : ∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws = 1
 example : acceptProb (triLaw jinThreeθ₁) (15699 / 10000) = 1 / (15699 / 10000) ^ 2 :=
   jinThree_top_atom
 
--- The sequential posted-price value rounds to the published `2.1361`.
+-- The constant in the fixed-order offer formula rounds to `2.1361`.
 example : |jinThreeSPM - 21361 / 10000| < 5 / 100000 := by
   have h := jinThreeSPM_mem; rw [abs_lt]; constructor <;> linarith [h.1, h.2]
 
@@ -38,9 +38,23 @@ example : ENNReal.ofReal (213 / 100) * anonymousReserveBenchmark jinThreeLaws <
 example : gridCheck 240 377 1 (fun m => jinThreeCdfQ false ((m : ℚ) / 240))
     (fun m => jinThreeCdfQ true ((m : ℚ) / 240)) = false := by decide +kernel
 
--- A finite offer never reaches the limit value: the benchmark bound is a supremum, not attained.
+-- The family member `N = 10⁶` of `jinThreeOffers N` earns strictly less than `jinThreeSPM`;
+-- this concerns only that family, not attainment of the benchmark by other offers.
 example : sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers 1000000) < jinThreeSPM :=
   jinThree_offerRevenue_lt (by norm_num)
+
+-- At a zero first price the entire vector earns zero; at N = 1 it earns half the limit.
+example : sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers 0) = 0 ∧
+    sequentialPostedPriceRevenue jinThreeLaws 1 (jinThreeOffers 1) = (1 / 2 : ℝ) * jinThreeSPM := by
+  constructor
+  · rw [jinThree_offerRevenue (by norm_num : (0 : ℝ) ≤ 0)]
+    norm_num
+  · rw [jinThree_offerRevenue (by norm_num : (0 : ℝ) ≤ 1)]
+    norm_num
+
+-- The closed CDF at the finite top counts its atom; the strict one does not.
+example : jinThreeCdfQ false (15699 / 10000) 1 = 1 ∧
+    jinThreeCdfQ true (15699 / 10000) 1 = 1 - 1 / (15699 / 10000 : ℚ) ^ 2 := by decide +kernel
 
 /-! ## Axioms -/
 

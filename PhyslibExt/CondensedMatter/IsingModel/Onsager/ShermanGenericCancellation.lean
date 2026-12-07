@@ -143,6 +143,17 @@ lemma firstReturnFactors_valid (e r : E) (w : List E)
   rw [← hspec.2.2]
   exact mem_glue_of_mem_segment e _ hspec.2.1 hs hx
 
+omit [Fintype E] in
+/-- If every list in `ss` is a first-return segment at `e` avoiding `r`, then splitting the glued
+walk `ons_glue e ss` into first-return factors at `e` recovers `ss`. -/
+private lemma firstReturnFactors_glue (e r : E) (ss : List (List E))
+    (hvalid : ons_validFactorList e r ss) :
+    ons_firstReturnFactors e (ons_glue e ss) = ss := by
+  have hfirst : ∀ s ∈ ss, ons_isFirstReturnSegment e s := fun s hs => (hvalid s hs).1
+  unfold ons_firstReturnFactors
+  rw [ons_firstReturnSplit_glue e ss hfirst]
+  simp
+
 /-! ## B. The bijection -/
 
 /-- Rooted closed walks at `e` avoiding `r` are equivalent to lists of first-return segments
@@ -153,12 +164,8 @@ def ons_rootedFactorEquiv (e r : E) (her : e ≠ r) :
   toFun w := ⟨ons_firstReturnFactors e w.1,
     firstReturnFactors_valid e r w.1 w.2⟩
   invFun ss := ⟨ons_glue e ss.1, by
-    have hfirst : ∀ s ∈ ss.1, ons_isFirstReturnSegment e s :=
-      fun s hs => (ss.2 s hs).1
     have hhead : ∀ s ∈ ss.1, s.head? = some e :=
-      fun s hs => ons_firstReturnSegment_head (hfirst s hs)
-    have hlast : ∀ s ∈ ss.1, s.getLast? = some e :=
-      fun s hs => ons_firstReturnSegment_last (hfirst s hs)
+      fun s hs => ons_firstReturnSegment_head (ss.2 s hs).1
     refine ⟨?_, ?_, avoids_glue e r her ss.1 ss.2⟩
     · obtain ⟨tail, htail⟩ := ons_glue_head e ss.1 hhead
       rw [htail]
@@ -168,13 +175,7 @@ def ons_rootedFactorEquiv (e r : E) (her : e ≠ r) :
     apply Subtype.ext
     exact (ons_firstReturnFactors_spec e w.1 w.2.1 w.2.2.1).2.2
   right_inv ss := by
-    apply Subtype.ext
-    have hfirst : ∀ s ∈ ss.1, ons_isFirstReturnSegment e s :=
-      fun s hs => (ss.2 s hs).1
-    change ons_firstReturnFactors e (ons_glue e ss.1) = ss.1
-    unfold ons_firstReturnFactors
-    rw [ons_firstReturnSplit_glue e ss.1 hfirst]
-    simp
+    exact Subtype.ext (firstReturnFactors_glue e r ss.1 ss.2)
 
 /-! ## C. Series identity -/
 
@@ -244,23 +245,29 @@ private lemma rootedListTerm_glue (Lambda : Matrix E E ℂ) (e r : E)
     (ss : {ss : List (List E) // ons_validFactorList e r ss}) :
     ons_rootedListTerm Lambda e (ons_glue e ss.1) =
       ons_listSeriesTerm (ons_firstReturnWeight Lambda e r) ss.1 := by
-  have hfirst : ∀ s ∈ ss.1, ons_isFirstReturnSegment e s :=
-    fun s hs => (ss.2 s hs).1
   have hhead : ∀ s ∈ ss.1, s.head? = some e :=
-    fun s hs => ons_firstReturnSegment_head (hfirst s hs)
+    fun s hs => ons_firstReturnSegment_head (ss.2 s hs).1
   have hlast : ∀ s ∈ ss.1, s.getLast? = some e :=
-    fun s hs => ons_firstReturnSegment_last (hfirst s hs)
+    fun s hs => ons_firstReturnSegment_last (ss.2 s hs).1
   unfold ons_rootedListTerm
-  have hfactors : ons_firstReturnFactors e (ons_glue e ss.1) = ss.1 := by
-    unfold ons_firstReturnFactors
-    rw [ons_firstReturnSplit_glue e ss.1 hfirst]
-    simp
-  rw [hfactors, ons_edgeWeight_glue Lambda e ss.1 hhead hlast,
+  rw [firstReturnFactors_glue e r ss.1 ss.2, ons_edgeWeight_glue Lambda e ss.1 hhead hlast,
     listSeriesTerm_valid Lambda e r ss.1 ss.2]
   split_ifs with h
   · rw [h]
     simp
   · rfl
+
+/-- For a rooted closed walk `w` at `e` avoiding `r` (with `e ≠ r`), the rooted term of `w` equals
+the list-series term of its list of first-return factors. -/
+private lemma rootedListTerm_eq_equiv (Lambda : Matrix E E ℂ) (e r : E) (her : e ≠ r)
+    (w : {w : List E // ons_validRootedList e r w}) :
+    ons_rootedListTerm Lambda e w.1 =
+      ons_listSeriesTerm (ons_firstReturnWeight Lambda e r)
+        (ons_rootedFactorEquiv e r her w).1 := by
+  have hinv := congrArg Subtype.val ((ons_rootedFactorEquiv e r her).left_inv w)
+  change ons_glue e (ons_rootedFactorEquiv e r her w).1 = w.1 at hinv
+  rw [← hinv]
+  exact rootedListTerm_glue Lambda e r (ons_rootedFactorEquiv e r her w)
 
 lemma ons_summable_rootedListTerm (Lambda : Matrix E E ℂ) (e r : E)
     (her : e ≠ r)
@@ -275,12 +282,7 @@ lemma ons_summable_rootedListTerm (Lambda : Matrix E E ℂ) (e r : E)
   have heqv : Summable fun w : {w : List E // ons_validRootedList e r w} =>
       ons_listSeriesTerm (ons_firstReturnWeight Lambda e r) (eqv w).1 := by
     exact (eqv.summable_iff.mpr hfactor)
-  apply heqv.congr
-  intro w
-  have hinv := congrArg Subtype.val (eqv.left_inv w)
-  change ons_glue e (eqv w).1 = w.1 at hinv
-  rw [← hinv]
-  exact (rootedListTerm_glue Lambda e r (eqv w)).symm
+  exact heqv.congr fun w => (rootedListTerm_eq_equiv Lambda e r her w).symm
 
 lemma ons_rootedListSeries_eq_geometric (Lambda : Matrix E E ℂ) (e r : E)
     (her : e ≠ r)
@@ -294,14 +296,7 @@ lemma ons_rootedListSeries_eq_geometric (Lambda : Matrix E E ℂ) (e r : E)
         ∑' ss : {ss : List (List E) // ons_validFactorList e r ss},
           ons_listSeriesTerm (ons_firstReturnWeight Lambda e r) ss.1 := by
             rw [← eqv.tsum_eq]
-            apply tsum_congr
-            intro w
-            have hinv := congrArg Subtype.val (eqv.left_inv w)
-            change ons_glue e (eqv w).1 = w.1 at hinv
-            change ons_rootedListTerm Lambda e w.1 =
-              ons_listSeriesTerm (ons_firstReturnWeight Lambda e r) (eqv w).1
-            rw [← hinv]
-            exact rootedListTerm_glue Lambda e r (eqv w)
+            exact tsum_congr fun w => rootedListTerm_eq_equiv Lambda e r her w
     _ = ∑' ss : List (List E),
           ons_listSeriesTerm (ons_firstReturnWeight Lambda e r) ss := by
             have hsub := tsum_subtype
