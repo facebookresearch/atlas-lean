@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PrimeOrderAutomorphismRankNilpotentKourovka13Problem58Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02207ebb4e9828530626e9fb4416d339f741f51bd7644606654940013c395f6b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7c7e48625513d190d2a1b29fc12255efd165127f5aee5ca60c3d23b67e5973c9"}
+  ]
+}

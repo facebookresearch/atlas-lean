@@ -26,7 +26,8 @@ finite threshold. For the lower bound we count colourings, then enlarge the inte
 using the prime-block construction of Blankenship, Cummings and Taranchuk as in Bae's
 approach. Two stages of the construction suffice with Bertrand's postulate.
 
-Source record `EP-190`.
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-190`), CC BY 4.0.
 
 EP-190: let H(k) be the smallest N such that in any finite colouring of
 {1, ..., N} there is a monochromatic k-term arithmetic progression or a
