@@ -524,7 +524,11 @@ of positive integers, with `omitted q ∈ {2, 3}`. Its recurrence is
 `omitted q + q % 2 = 2 + min 2 ((q % 2 + 1) * 2 - omitted (q / 2))`, with subtraction
 truncated in `ℕ`. The two entries of the `[1, 1]` greedy block at step `t + 1` have zero-based
 entry ranks `2 * t` and `2 * t + 1`. For rank `i = 4 * q + r` with `r < 4`, the entry is
-`5 * q + r + 1` if `r < omitted q`, and `5 * q + r + 2` otherwise: skip the omitted position. -/
+`5 * q + r + 1` if `r < omitted q`, and `5 * q + r + 2` otherwise: skip the omitted position.
+
+This interface is derived here by specialising the existing anti-Bonacci block proof of the
+interval-and-residue result of Robbert Fokkink and Gandhar Joshi (*Anti-Recurrence Sequences*,
+Lemma 3); the specification itself is not quoted from their source. -/
 public theorem antiBonacci_two_omitted_positions :
     ∃ omitted : ℕ → ℕ,
       (∀ q, 2 ≤ omitted q ∧ omitted q < 4) ∧
