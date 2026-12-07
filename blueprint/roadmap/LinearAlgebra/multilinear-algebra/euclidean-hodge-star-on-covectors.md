@@ -16,11 +16,13 @@ In each degree the ordered coframe wedges are orthonormal: their Gram determinan
 
 For $n\geq1$ let $z$ be the vector determined by $\langle z,y\rangle=\omega(x_1,\ldots,x_{n-1},y)$. Write $x^\flat=\langle x,-\rangle$ and $\alpha=x_1^\flat\wedge\cdots\wedge x_{n-1}^\flat$. Then $z^\flat=\star\alpha$: the coefficient on each coframe vector $\theta^j$ is the coefficient of $\omega$ in $\alpha\wedge\theta^j$. The order matters because listing $I^c$ first instead of $I$ introduces $(-1)^{k(n-k)}$ in degree $k$. Thus on degree $n-1$ the inverse star gives $(-1)^{n-1}z^\flat$. In the positive plane $\star\theta^1=\theta^2$ but $\star^{-1}\theta^1=-\theta^2$. On a top wedge the inverse and forward stars agree: both return its signed volume coefficient.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Hodge star of a perfect bilinear form](hodge-star-of-a-perfect-bilinear-form.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The determinant pairing on simple wedges](determinant-pairing-on-simple-wedges.md)
 
