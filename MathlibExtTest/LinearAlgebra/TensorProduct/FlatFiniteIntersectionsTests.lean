@@ -107,6 +107,22 @@ example : partialTensor ∈ (inclusion (constraint false)).range ∧
     not_in_range (constraint true) (fun _ ha ↦ ha) hfirst hthird,
     not_in_range (⨅ i, constraint i) (fun _ ha ↦ Algebra.mem_iInf.mp ha true) hfirst hthird⟩
 
+private def emptyFamily (i : Fin 0) : Subalgebra ℚ A := i.elim0
+
+private def emptyPreimage : B ⊗[ℚ] (⨅ i, emptyFamily i : Subalgebra ℚ A) :=
+  Polynomial.X ⊗ₜ[ℚ] ⟨offDiagonal, Algebra.mem_iInf.mpr fun i ↦ i.elim0⟩
+
+/-- The empty family imposes no coordinate equalities on the off-diagonal tensor. -/
+example : ∃ z : B ⊗[ℚ] (⨅ i, emptyFamily i : Subalgebra ℚ A),
+    inclusion (⨅ i, emptyFamily i) z = partialTensor ∧
+    Polynomial.eval 3 (point first (inclusion (⨅ i, emptyFamily i) z)) = 6 ∧
+    Polynomial.eval 3 (point third (inclusion (⨅ i, emptyFamily i) z)) = 15 := by
+  refine ⟨emptyPreimage, rfl, ?_, ?_⟩
+  · change Polynomial.eval 3 ((2 : ℚ) • (Polynomial.X : B)) = 6
+    norm_num [Polynomial.eval_smul]
+  · change Polynomial.eval 3 ((5 : ℚ) • (Polynomial.X : B)) = 15
+    norm_num [Polynomial.eval_smul]
+
 example : (inclusion (⨅ i, constraint i)).range = ⨅ i, (inclusion (constraint i)).range :=
   Subalgebra.range_tensorProduct_map_iInf_of_flat constraint
 
