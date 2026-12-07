@@ -165,8 +165,8 @@ lemma coe_kummerCocycles
     ⇑(kummerCocycles hα) = Additive.ofMul ∘ kummerCocycleRoots hα :=
   rfl
 
-/-- The Kummer class in `H¹` attached to an element of `K` that becomes a
-`p`-th power in `L`, for a chosen `p`-th root. -/
+/-- The Kummer class in `H¹` attached to a unit `a : Kˣ` and a chosen `α : Lˣ` whose `p`-th power is
+the image of `a` in `L`. -/
 noncomputable def kummerClass
     (hα : algebraMap K L (a : K) = (α : L) ^ p) : H1 (kummerRep K L p) :=
   H1π (kummerRep K L p) (kummerCocycles hα)
