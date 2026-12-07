@@ -61,6 +61,11 @@ example : ((second.bialgebraLift.app coloredBialgebra ≫
     first.bialgebraLift.app coloredBialgebra).f.f) ((5, true), 0) = ((5, true), 1) := by
   rfl
 
+-- A single tagged lift flips the environment without changing the payload or tag.
+example : (taggedChange.bialgebraLift.obj coloredBialgebra).a.f ((5, true), 0) =
+    (false, ((5, true), 0)) := by
+  rfl
+
 -- The composite transport doubles the writer effect twice and flips the environment twice.
 example : ((taggedChange.comp taggedChange).bialgebraLift.obj coloredBialgebra).A.a
     (3, (((5, true), 0), 1)) = (((17, true), 0), 1) := by
@@ -87,6 +92,18 @@ example : ((second.hcomp first).bialgebraLift.app coloredBialgebra).f.f
   rfl
 
 private abbrev compositor := taggedChange.bialgebraLiftCompIso taggedChange
+
+-- On the same tagged input, direct transport and passage through the compositor each flip
+-- the environment twice while retaining both tags.
+example : ((taggedChange.comp taggedChange).bialgebraLift.obj coloredBialgebra).a.f
+    (((5, true), 0), 1) = (true, (((5, true), 0), 1)) := by
+  rfl
+
+example : (environmentComonad.map (compositor.inv.app coloredBialgebra).f.f)
+    (((taggedChange.bialgebraLift ⋙ taggedChange.bialgebraLift).obj coloredBialgebra).a.f
+      ((compositor.hom.app coloredBialgebra).f.f (((5, true), 0), 1))) =
+    (true, (((5, true), 0), 1)) := by
+  rfl
 
 example : ((compositor.hom ≫ (first.bialgebraLift ◫ second.bialgebraLift) ≫
     compositor.inv).app coloredBialgebra).f.f (((5, true), 0), 1) = (((5, true), 1), 2) := by
