@@ -1,8 +1,10 @@
 # ℓ-graphs are suppressors of selection
 
-**Setting.** Let $G$ be a connected undirected graph on $N$ vertices. In the birth–death Moran process each vertex holds a resident (fitness $1$) or a mutant (fitness $r > 0$); at each step a vertex is chosen to reproduce with probability proportional to fitness and its offspring replaces a uniformly chosen neighbour. One initial mutant is placed at a uniformly random vertex, and $\Phi_G(r)$ is the resulting probability of fixation. In the well-mixed population (the complete graph $K_N$),
+**Setting.** Let $G$ be a connected undirected graph on $N$ vertices. In the birth–death Moran process each vertex holds a resident (fitness $1$) or a mutant (fitness $r > 0$); at each step a vertex is chosen to reproduce with probability proportional to fitness and its offspring replaces a uniformly chosen neighbour. One initial mutant is placed at a uniformly random vertex, and $\Phi_G(r)$ is the resulting probability of fixation. In the well-mixed population (the complete graph $K_N$), for $r \ne 1$,
 
 $$\Phi_0(r) = \frac{1 - r^{-1}}{1 - r^{-N}} .$$
+
+At neutral fitness the continuous extension gives $\Phi_0(1) = 1/N$.
 
 $G$ is an *amplifier of selection* if $\Phi_G(r) > \Phi_0(r)$ for all $r > 1$ and a *suppressor of selection* if $\Phi_G(r) < \Phi_0(r)$ for all $r > 1$ (the inequalities reverse for $r < 1$, and $\Phi_G(1) = 1/N$). Isothermal graphs, in which $T_i = \sum_{j \sim i} 1/d_j$ is constant, have $\Phi_G = \Phi_0$.
 
@@ -13,7 +15,6 @@ $G$ is an *amplifier of selection* if $\Phi_G(r) > \Phi_0(r)$ for all $r > 1$ an
 ## Depends on
 
 - [Moran Fixation](../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
-- [Isothermal theorem, "if" direction](../../../isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
 
 ## Expansion
 
