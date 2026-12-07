@@ -10,9 +10,9 @@ and the functional response to prey $i$ is $f_i = p_iq_i/(\tau_s + p_1q_1h_1 + p
 
 $$q_2 = \begin{cases} 1 & \text{if } \dfrac{e_2}{h_2} > \dfrac{p_1e_1}{\tau_s + p_1h_1},\\[2mm] 0 & \text{if } \dfrac{e_2}{h_2} < \dfrac{p_1e_1}{\tau_s + p_1h_1},\\[2mm] \text{any value in } [0,1] & \text{if equality holds.}\end{cases}$$
 
-Equivalently, prey $2$ is taken iff $p_1 < p_1^\ast = \dfrac{e_2\tau_s}{e_1h_2 - e_2h_1}$: the decision depends only on the encounter rate with the better prey, not on the abundance of prey $2$ itself.
+Equivalently, every optimal diet takes prey $2$ with probability one iff $p_1 < p_1^\ast = \dfrac{e_2\tau_s}{e_1h_2 - e_2h_1}$: the decision depends only on the encounter rate with the better prey, not on the abundance of prey $2$ itself.
 
-**Game-theoretic reading.** Treat each decision node of the foraging decision tree as a virtual player whose payoff is the common rate $R$. A strategy pair $(q_1^\ast, q_2^\ast)$ is a Nash equilibrium if $R(q_1, q_2^\ast)\le R(q_1^\ast, q_2^\ast)$ and $R(q_1^\ast, q_2)\le R(q_1^\ast, q_2^\ast)$ for all $q_1, q_2$. Every optimal foraging strategy is a Nash equilibrium. In this two-prey model attacking prey $1$ strictly dominates, and the Nash equilibria are exactly the zero-one rule above; at the critical encounter rate the equilibria form a whole segment (a Nash equilibrium component). In larger decision trees (for example with costly prey recognition) suboptimal Nash equilibria can exist.
+**Game-theoretic reading.** Treat each decision node of the foraging decision tree as a virtual player whose payoff is the common rate $R$. A strategy pair $(q_1^\ast, q_2^\ast)$ is a Nash equilibrium if $R(q_1, q_2^\ast)\le R(q_1^\ast, q_2^\ast)$ and $R(q_1^\ast, q_2)\le R(q_1^\ast, q_2^\ast)$ for all $q_1, q_2$. Every optimal foraging strategy is a Nash equilibrium. In this two-prey model attacking prey $1$ strictly dominates, and the Nash equilibria are exactly the zero-one rule above; at the critical encounter rate the equilibria form a whole segment (a Nash equilibrium component). In the reduced prey recognition game of Eq. (12), the parameters of Figure 7(a) give a different outcome. Attacking immediately is a Nash equilibrium, but paying for recognition and attacking only prey $1$ achieves a higher intake rate.
 
 ## Expansion
 
@@ -20,4 +20,4 @@ $R$ is a ratio of affine functions of $q_2$ with positive denominator, so $\part
 
 ## Sources
 
-- R. Cressman, V. Křivan, J. S. Brown, J. Garay, *Game-theoretic methods for functional response and optimal foraging behavior*, PLoS ONE 9 (2014), e88773, sections "Decision trees and functional response for two prey types" and "Decision trees and extensive form games" (Eqs. 1–4). <https://doi.org/10.1371/journal.pone.0088773> (PMCID: PMC3938838)
+- R. Cressman, V. Křivan, J. S. Brown, J. Garay, *Game-theoretic methods for functional response and optimal foraging behavior*, PLoS ONE 9 (2014), e88773, sections "Decision trees and functional response for two prey types" and "Decision trees and extensive form games" (Eqs. 1–4), and the reduced prey recognition game (Eq. 12, Fig. 7(a)). <https://doi.org/10.1371/journal.pone.0088773> (PMCID: PMC3938838)
