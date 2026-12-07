@@ -846,6 +846,18 @@ theorem choose_mul_choose_eq_conv' {n k i j : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n
     Nat.choose_symm_of_eq_add (show n - 1 = j + (i - 1) by omega)] at h1
   rw [mul_comm, h1, mul_comm]
 
+/-- For `1 ≤ i < n`, `C(n, i - 1) = C(n - 1, i - 1) n / (n - i + 1)` in `ℝ`. -/
+private theorem cast_choose_pred_eq_mul_div {n i : ℕ} (hi : 1 ≤ i) (hin : i < n) :
+    (n.choose (i - 1) : ℝ) = ((n - 1).choose (i - 1) : ℝ) * n / ((n : ℝ) - i + 1) := by
+  have hni : (0 : ℝ) < (n : ℝ) - i + 1 := by
+    have : (i : ℝ) < n := by exact_mod_cast hin
+    linarith
+  rw [eq_div_iff hni.ne']
+  have := Nat.choose_mul_succ_eq (n - 1) (i - 1)
+  rw [show n - 1 + 1 = n by omega, show n - (i - 1) = n - i + 1 by omega] at this
+  rw [show (n : ℝ) - i + 1 = ((n - i + 1 : ℕ) : ℝ) by push_cast [Nat.cast_sub hin.le]; ring]
+  exact_mod_cast this.symm
+
 /-- **The first harmonic sum**: `∑_{k=2}^{n} C(n-i-1, k-2) / (C(n-1, k-1) C(k, 2)) = β_n(i)`
 for `1 ≤ i < n`. The denominators are positive, and with `C(a, b) = 0` for `b > a` the terms
 with `k > n - i + 1` vanish. -/
@@ -889,20 +901,11 @@ theorem sum_choose_div_choose_mul_inv_choose_two {n i : ℕ} (hi : 1 ≤ i) (hin
     rw [show n - 2 + 1 = n - 1 by omega, show n - 1 - (i - 1) = n - i by omega] at this
     rw [show (n : ℝ) - i = ((n - i : ℕ) : ℝ) by rw [Nat.cast_sub hin.le]]
     exact_mod_cast this
-  have e2 : ((n - 1).choose (i - 1) : ℝ) * (n : ℝ) =
-      (n.choose (i - 1) : ℝ) * ((n : ℝ) - i + 1) := by
-    have := Nat.choose_mul_succ_eq (n - 1) (i - 1)
-    rw [show n - 1 + 1 = n by omega, show n - (i - 1) = n - i + 1 by omega] at this
-    rw [show (n : ℝ) - i + 1 = ((n - i + 1 : ℕ) : ℝ) by push_cast [Nat.cast_sub hin.le]; ring]
-    exact_mod_cast this
   have hni : (0 : ℝ) < (n : ℝ) - i := by
     have : (i : ℝ) < n := by exact_mod_cast hin
     linarith
   have hc1 : (0 : ℝ) < ((n - 1).choose (i - 1) : ℝ) := by exact_mod_cast Nat.choose_pos (by omega)
-  rw [mul_comm (((n - 1 : ℕ) : ℝ)), e1]
-  have hcn : (n.choose (i - 1) : ℝ) = ((n - 1).choose (i - 1) : ℝ) * n / ((n : ℝ) - i + 1) := by
-    rw [e2, mul_div_assoc, div_self (by linarith), mul_one]
-  rw [hcn]
+  rw [mul_comm (((n - 1 : ℕ) : ℝ)), e1, cast_choose_pred_eq_mul_div hi hin]
   field_simp
 
 /-- **The second harmonic sum** (`1 ≤ i`, `1 ≤ j`, `i + j = n`):
@@ -936,19 +939,7 @@ theorem sum_choose_div_choose_mul_inv_choose_two' {n i j : ℕ} (hi : 1 ≤ i) (
     ring
   rw [sum_congr rfl hterm, ← mul_sum, sum_sub_distrib, sum_Icc_two_choose_sub_div_pred (by omega),
     sum_Icc_two_choose_sub_div (by omega)]
-  have hin : i < n := by omega
-  have e2 : ((n - 1).choose (i - 1) : ℝ) * (n : ℝ) =
-      (n.choose (i - 1) : ℝ) * ((n : ℝ) - i + 1) := by
-    have := Nat.choose_mul_succ_eq (n - 1) (i - 1)
-    rw [show n - 1 + 1 = n by omega, show n - (i - 1) = n - i + 1 by omega] at this
-    rw [show (n : ℝ) - i + 1 = ((n - i + 1 : ℕ) : ℝ) by push_cast [Nat.cast_sub hin.le]; ring]
-    exact_mod_cast this
-  have hni : (0 : ℝ) < (n : ℝ) - i + 1 := by
-    have : (i : ℝ) < n := by exact_mod_cast hin
-    linarith
-  have hcn : (n.choose (i - 1) : ℝ) = ((n - 1).choose (i - 1) : ℝ) * n / ((n : ℝ) - i + 1) := by
-    rw [e2, mul_div_assoc, div_self hni.ne', mul_one]
-  rw [hcn]
+  rw [cast_choose_pred_eq_mul_div hi (show i < n by omega)]
   field_simp
   ring
 
