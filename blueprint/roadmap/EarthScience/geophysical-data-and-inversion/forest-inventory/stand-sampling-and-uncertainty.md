@@ -16,16 +16,16 @@ where $s^2$ is the sample variance of the cell densities with divisor $n-1$. A c
 
 ## Map strata before sampling
 
-Suppose the equal-area cells are grouped into nonoverlapping, exhaustive strata, for example young and mature forest mapped **before** the draw. Select a separate simple random sample without replacement in each, independently across strata. For stratum $h$, record population count $N_h$, sample count $n_h$, mapped stand area $A_h$, sample mean density $\bar y_h$ and sample variance $s_h^2$. With all mapped stratum areas positive, let $W_h=A_h/\sum_k A_k$.
+Suppose the equal-area cells are grouped into nonoverlapping, exhaustive strata, for example young and mature forest mapped **before** the draw. Select a separate simple random sample without replacement in each, independently across strata. For stratum $h$, record population count $N_h$, the number of cells in stratum $h$, sample count $n_h$, sample mean density $\bar y_h$ and sample variance $s_h^2$. Let $W_h=N_h/N$, the share of the $N$ cells lying in stratum $h$.
 
-The stratified estimate of stand density and its estimated sampling variance are
+The stratified estimate of the population mean of the cell densities and its estimated sampling variance are
 
 $$
 \hat b=\sum_h W_h\bar y_h,
 \qquad \widehat V(\hat b)=\sum_h W_h^2(1-n_h/N_h)s_h^2/n_h.
 $$
 
-The point estimate needs at least one sampled cell per stratum. In the displayed variance formula use at least two in each; a fully enumerated stratum contributes zero design variance without estimating one. The standard error is the square root of the estimated variance, in m²/ha. The weights describe the **stand**, not the crew's allocation. Two samples from each stratum do not make their land areas equal.
+The point estimate needs at least one sampled cell per stratum. In the displayed variance formula use at least two in each; a fully enumerated stratum contributes zero design variance without estimating one. The standard error is the square root of the estimated variance, in m²/ha. The weights describe the **stand**, not the crew's allocation.
 
 For a different probability design with known positive [plot inclusion probabilities](../../../Probability/statistical-estimation/finite-population-survey-sampling/inclusion-probability.md), apply the [Horvitz–Thompson total](../../../Probability/statistical-estimation/finite-population-survey-sampling/horvitz-thompson-total.md) to plot totals in m². Its [unbiasedness result](../../../Probability/statistical-estimation/finite-population-survey-sampling/integral-horvitz-thompson-total.md) applies under those hypotheses, not because the sampled footprint is large. Roadside convenience plots or replacing an inaccessible draw by its nearest accessible neighbor do not preserve the stated random design. Flag missing plots and report the altered coverage rather than entering zero or reporting the planned standard error unchanged.
 
