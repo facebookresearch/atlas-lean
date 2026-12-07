@@ -269,85 +269,43 @@ private theorem split_append_iff {a b x : ℕ} {l : List ℕ} :
     List.mem_singleton, forall_eq, true_and]
   tauto
 
-/-- A last entry `0` forbids entries in `(0, a)`. -/
-private theorem split_append_zero {a b : ℕ} (hab : a ≤ b + 1) {l : List ℕ} :
-    Split a b (l ++ [0]) ↔ Split 1 b l := by
+/-- Assume `Outside a b x`. Then `l ++ [x]` splits at `(a, b)` iff `l` splits at `(a', b')`,
+provided that for every `y`, `Outside a' b' y` is equivalent to
+`Outside a b y ∧ SplitPair a b y x`, and for every `y` and `z`, `SplitPair a b y z` implies
+`SplitPair a' b' y z`, with the reverse implication whenever both `Outside a' b' y` and
+`Outside a' b' z` hold. -/
+private theorem split_append_iff_of {a b a' b' x : ℕ} (hx : Outside a b x)
+    (h₁ : ∀ y, Outside a b y → SplitPair a b y x → Outside a' b' y)
+    (h₂ : ∀ y, Outside a' b' y → Outside a b y ∧ SplitPair a b y x)
+    (h₃ : ∀ y z, SplitPair a b y z → SplitPair a' b' y z)
+    (h₄ : ∀ y z, Outside a' b' y → Outside a' b' z → SplitPair a' b' y z → SplitPair a b y z)
+    {l : List ℕ} : Split a b (l ++ [x]) ↔ Split a' b' l := by
   rw [split_append_iff]
   constructor
   · rintro ⟨⟨hout, hpair⟩, -, hlast⟩
-    refine ⟨fun y hy => ?_, hpair.imp fun h => ?_⟩
-    · have h1 := hout y hy
-      have h2 := hlast y hy
-      simp only [Outside, SplitPair] at h1 h2 ⊢
-      omega
-    · simp only [SplitPair] at h ⊢
-      omega
+    exact ⟨fun y hy => h₁ y (hout y hy) (hlast y hy), hpair.imp fun h => h₃ _ _ h⟩
   · rintro ⟨hout, hpair⟩
-    refine ⟨⟨fun y hy => ?_, hpair.imp_of_mem fun hy hz h => ?_⟩, Or.inl rfl, fun y hy => ?_⟩
-    · have := hout y hy
-      simp only [Outside] at this ⊢
-      omega
-    · have h1 := hout _ hy
-      have h2 := hout _ hz
-      simp only [Outside, SplitPair] at h1 h2 h ⊢
-      omega
-    · have := hout y hy
-      simp only [Outside, SplitPair] at this ⊢
-      omega
+    exact ⟨⟨fun y hy => (h₂ y (hout y hy)).1,
+      hpair.imp_of_mem fun hy hz h => h₄ _ _ (hout _ hy) (hout _ hz) h⟩,
+      hx, fun y hy => (h₂ y (hout y hy)).2⟩
+
+/-- A last entry `0` forbids entries in `(0, a)`. -/
+private theorem split_append_zero {a b : ℕ} (hab : a ≤ b + 1) {l : List ℕ} :
+    Split a b (l ++ [0]) ↔ Split 1 b l := by
+  refine split_append_iff_of (Or.inl rfl) ?_ ?_ ?_ ?_ <;>
+    intros <;> simp only [Outside, SplitPair] at * <;> omega
 
 /-- A last entry `x > b` is the smallest entry above `b`. -/
 private theorem split_append_big {a b x : ℕ} (hab : a ≤ b + 1) (hx : b < x) {l : List ℕ} :
     Split a b (l ++ [x]) ↔ Split a x l := by
-  rw [split_append_iff]
-  constructor
-  · rintro ⟨⟨hout, hpair⟩, -, hlast⟩
-    refine ⟨fun y hy => ?_, hpair.imp fun h => ?_⟩
-    · have h1 := hout y hy
-      have h2 := hlast y hy
-      simp only [Outside, SplitPair] at h1 h2 ⊢
-      omega
-    · simp only [SplitPair] at h ⊢
-      omega
-  · rintro ⟨hout, hpair⟩
-    refine ⟨⟨fun y hy => ?_, hpair.imp_of_mem fun hy hz h => ?_⟩, Or.inr (Or.inr hx),
-      fun y hy => ?_⟩
-    · have := hout y hy
-      simp only [Outside] at this ⊢
-      omega
-    · have h1 := hout _ hy
-      have h2 := hout _ hz
-      simp only [Outside, SplitPair] at h1 h2 h ⊢
-      omega
-    · have := hout y hy
-      simp only [Outside, SplitPair] at this ⊢
-      omega
+  refine split_append_iff_of (Or.inr (Or.inr hx)) ?_ ?_ ?_ ?_ <;>
+    intros <;> simp only [Outside, SplitPair] at * <;> omega
 
 /-- A last entry `x ∈ (0, a)` is the largest entry in `(0, a)`. -/
 private theorem split_append_small {a b x : ℕ} (hab : a ≤ b + 1) (hx0 : 0 < x) (hxa : x < a)
     {l : List ℕ} : Split a b (l ++ [x]) ↔ Split x b l := by
-  rw [split_append_iff]
-  constructor
-  · rintro ⟨⟨hout, hpair⟩, -, hlast⟩
-    refine ⟨fun y hy => ?_, hpair.imp fun h => ?_⟩
-    · have h1 := hout y hy
-      have h2 := hlast y hy
-      simp only [Outside, SplitPair] at h1 h2 ⊢
-      omega
-    · simp only [SplitPair] at h ⊢
-      omega
-  · rintro ⟨hout, hpair⟩
-    refine ⟨⟨fun y hy => ?_, hpair.imp_of_mem fun hy hz h => ?_⟩, Or.inr (Or.inl hxa),
-      fun y hy => ?_⟩
-    · have := hout y hy
-      simp only [Outside] at this ⊢
-      omega
-    · have h1 := hout _ hy
-      have h2 := hout _ hz
-      simp only [Outside, SplitPair] at h1 h2 h ⊢
-      omega
-    · have := hout y hy
-      simp only [Outside, SplitPair] at this ⊢
-      omega
+  refine split_append_iff_of (Or.inr (Or.inl hxa)) ?_ ?_ ?_ ?_ <;>
+    intros <;> simp only [Outside, SplitPair] at * <;> omega
 
 /-- No positive last entry lies in `[a, b]`. -/
 private theorem not_split_append_mid {a b x : ℕ} (hx0 : 0 < x) (hax : a ≤ x) (hxb : x ≤ b)

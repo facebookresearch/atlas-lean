@@ -71,6 +71,22 @@ universe u
 
 variable {α : Type u}
 
+/-- **A match is an equal window.** For lists $p$ and $t$ and every natural number $s$, the
+pattern $p$ matches $t$ at $s$ if and only if $s + |p| \le |t|$ and the $|p|$ entries of $t$ that
+follow its first $s$ entries form exactly $p$. -/
+private theorem matchAt_iff_take_drop (pattern text : List α) (offset : Nat) :
+    MatchAt pattern text offset ↔
+      offset + pattern.length ≤ text.length ∧
+        (text.drop offset).take pattern.length = pattern := by
+  rw [matchAt_iff]
+  constructor
+  · rintro ⟨hle, hpref⟩
+    have hlen := hpref.length_le
+    rw [List.length_drop] at hlen
+    exact ⟨by omega, (List.prefix_iff_eq_take.mp hpref).symm⟩
+  · rintro ⟨hle, heq⟩
+    exact ⟨by omega, List.prefix_iff_eq_take.mpr heq.symm⟩
+
 /-- **Occurrences are equal windows.** For lists $p$ and $t$ over a type with decidable equality
 and every natural number $s$, the offset $s$ is an occurrence of $p$ in $t$ if and only if
 $s + |p| \le |t|$ and the window $t[s, s + |p|)$, made of the $|p|$ entries of $t$ that follow
@@ -81,14 +97,7 @@ theorem mem_occurrences_iff_take_drop [DecidableEq α] (pattern text : List α) 
     offset ∈ occurrences pattern text ↔
       offset + pattern.length ≤ text.length ∧
         (text.drop offset).take pattern.length = pattern := by
-  rw [mem_occurrences_iff, matchAt_iff]
-  constructor
-  · rintro ⟨hle, hpref⟩
-    have hlen := hpref.length_le
-    rw [List.length_drop] at hlen
-    exact ⟨by omega, (List.prefix_iff_eq_take.mp hpref).symm⟩
-  · rintro ⟨hle, heq⟩
-    exact ⟨by omega, List.prefix_iff_eq_take.mpr heq.symm⟩
+  rw [mem_occurrences_iff, matchAt_iff_take_drop]
 
 /-- **The occurrences are strictly increasing.** For lists $p$ and $t$ over a type with decidable
 equality, the list of occurrences of $p$ in $t$ is strictly increasing; in particular, no offset
@@ -337,18 +346,8 @@ theorem matchAt_iff_length_le_computeZ [BEq α] [LawfulBEq α] (pattern text : L
       Vector α (pattern.length + text.length))
     ⟨pattern.length + offset, hlt⟩ pattern.length
   rw [hlist, htake, hdrop] at h
-  rw [matchAt_iff, List.prefix_iff_eq_take]
-  constructor
-  · rintro ⟨hle, heq⟩
-    have hpref : pattern <+: text.drop offset := List.prefix_iff_eq_take.mpr heq
-    have hlen := hpref.length_le
-    rw [List.length_drop] at hlen
-    have hm : pattern.length ≤ pattern.length + text.length - (pattern.length + offset) := by
-      omega
-    exact h.mpr ⟨hm, heq⟩
-  · intro hz
-    rcases h.mp hz with ⟨hm, heq⟩
-    have hm2 : pattern.length ≤ pattern.length + text.length - (pattern.length + offset) := hm
-    exact ⟨by omega, heq⟩
+  dsimp only at h
+  rw [matchAt_iff_take_drop, h]
+  exact and_congr (by omega) eq_comm
 
 end Cslib.Algorithms.Lean.StringMatching

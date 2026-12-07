@@ -7,7 +7,7 @@
 ## Depends on
 
 - [Pareto property of the deep coalescence consensus problem](pareto-property-of-the-deep-coalescence-consensus-problem.md)
-- [Deep-coalescence cost](../../../../not-yet-classified/lcareconciliation/dc.md)
+- [Deep-coalescence cost](../lcareconciliation/dc.md)
 
 ## Expansion
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/AssociatedStirlingEulerian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f8bcbb10d70e8b813464ffce2d2a278b806c03e71821f8b519c2483a14f0348c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the excedance count as a sum of indicators and cite its definition. Also: Prove the convolution for associated Stirling Eulerian numbers by splitting off the cycle containing the largest point.", "upstream_sha256": "421f1363ea6c03c5f110c37fe7a086005137e0d63a8861b93ef15d561c943540"}
+  ]
+}

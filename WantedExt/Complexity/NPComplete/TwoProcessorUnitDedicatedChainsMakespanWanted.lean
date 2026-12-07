@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitDedicatedChainsMakespanDefs
 
 @[expose] public section
 
@@ -49,7 +46,7 @@ at most one immediate predecessor and at most one immediate successor): if `i` p
 then `j` cannot start before `i` is completed; and a positive integer `K`. QUESTION: is there a
 feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of task `i`?
 
-This is `P|fix_j, p_j = 1|C_max` (`UnitDedicatedProcessorMakespanWanted`) restricted to `m = 2`
+This is `P|fix_j, p_j = 1|C_max` (`UnitDedicatedProcessorMakespanDefs`) restricted to `m = 2`
 processors, with chain precedence constraints added. The instance extends that problem's
 instance (`m`, the processor sets `fix_i` as nonempty lists without repetitions of processors
 below `m`, and `K > 0`, with its well-formedness reused) by the chain arcs `(i, j)` (task `i`
@@ -69,40 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: an instance `(m, fix, K)` of `P|fix_j, p_j = 1|C_max` and the chain arcs
-`(i, j)` (task `i` immediately precedes task `j`). -/
-abbrev TwoProcessorUnitDedicatedChainsInstance := UnitDedicatedProcessorInstance × List (ℕ × ℕ)
-
-/-- Well-formedness of an instance: it is well-formed for `P|fix_j, p_j = 1|C_max` (nonempty
-processor sets without repetitions, processors below `m`, `0 < m`, `0 < K`), `m = 2`, and the
-arcs form chains on the tasks. -/
-def WellFormed (i : TwoProcessorUnitDedicatedChainsInstance) : Prop :=
-  UnitDedicatedProcessorMakespan.WellFormed i.1 ∧ i.1.1 = 2 ∧
-    ChainsWellFormed i.1.2.1.length i.2
-
-/-- `s` (start times of the unit tasks) is a schedule: two different tasks with a common
-processor run in disjoint unit time intervals, and every chain arc `(j, j')` has
-`s j + 1 ≤ s j'`. -/
-def IsSchedule (i : TwoProcessorUnitDedicatedChainsInstance) (s : Fin i.1.2.1.length → ℕ) :
-    Prop :=
-  (∀ j j', j ≠ j' → (∃ k ∈ i.1.2.1.get j, k ∈ i.1.2.1.get j') →
-    s j + 1 ≤ s j' ∨ s j' + 1 ≤ s j) ∧
-    ∀ j j' : Fin i.1.2.1.length, ((j : ℕ), (j' : ℕ)) ∈ i.2 → s j + 1 ≤ s j'
-
-/-- Some schedule has makespan at most `K`: every `s j + 1 ≤ K`. -/
-def TwoProcessorUnitDedicatedChainsMakespanFeasible
-    (i : TwoProcessorUnitDedicatedChainsInstance) : Prop :=
-  ∃ s, IsSchedule i s ∧ ∀ j, s j + 1 ≤ i.1.2.2
-
-open Classical in
-/-- `P2|chains;p_i=1;fix_i|C_max` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorUnitDedicatedChainsMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorUnitDedicatedChainsInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorUnitDedicatedChainsMakespanFeasible i)
-  | none => false
 
 /-- **DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|C_max` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

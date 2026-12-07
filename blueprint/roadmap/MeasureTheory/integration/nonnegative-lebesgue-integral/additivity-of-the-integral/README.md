@@ -19,6 +19,7 @@ so linearity is immediate.
 ## Statements
 
 - [Additivity and positive homogeneity of the integral](integral-nonnegative-additive-homogeneous.md)
+- [Additivity of the integral when one function is measurable](lintegral-add-left.md): additivity for functions with values in $[0, \infty]$ when one of the two is measurable.
 - [Additivity of the integral of integrable functions](integral-add.md): additivity extended to integrable functions, with values in a normed space.
 - [Homogeneity of the integral](integral-smul.md): homogeneity for every scalar, such as a real or complex one.
 

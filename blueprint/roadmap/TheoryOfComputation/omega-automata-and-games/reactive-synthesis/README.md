@@ -16,8 +16,7 @@
 - [Symmetric synthesis for a two-process pipeline is undecidable](symmetric-synthesis-for-a-two-process-pipeline.md)
 - [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-is-undecid.md)
 - [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
-- [Deadlock avoidance control for lock-sharing systems is undecidable](deadlock-avoidance-control-for-lock-sharing-syst.md)
-- [Lock-sharing systems and deadlock avoidance control](lock-sharing-systems-and-deadlock-avoidance-cont.md)
+- [Lock-sharing systems](lock-sharing-systems/README.md)
 
 ## Deterministic parity specifications (Church's problem)
 
@@ -33,3 +32,15 @@
 - [Shared first output with earlier inputs only](exists-initial-output.md)
 - [Finite-state realizability implies realizability](omega-realizable-2.md)
 - [Earlier-input realizability implies realizability](omega-realizable-3.md)
+
+## GR(1) games
+
+- [Game structure](game-structure.md)
+- [GR(1) condition on a sequence of states](gr1-holds.md)
+- [Controllable predecessor of a game structure](cpre.md)
+- [Strategy of the system](strategy.md)
+- [Infinite play compliant with a strategy](is-infinite-play.md)
+- [Finite play compliant with a strategy](is-finite-play.md)
+- [Winning strategy of the system in a GR(1) game](wins-from.md)
+- [Winning region of the system in a GR(1) game](winning-region.md)
+- [GR(1) nested fixpoint](gr1-fixpoint.md)

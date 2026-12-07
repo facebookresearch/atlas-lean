@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CylinderSecondReflectionOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "833d190291d6c9fd9853a6481ecf85868dc41b1bc43dfcd0afccc17dca9461ca", "rationale": "Proves cylinder_r2f_odd, moved with its original statement and docstring from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean. The implementation follows Kagey and Keehn, Theorem 31, equation (29b)."}
+  ]
+}
