@@ -2386,6 +2386,7 @@
   "WantedExt/Physics/MeanAbsorbedDoseWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/NegativeKillingEnergyWanted": {"to": "Physics/physical-cosmology", "title": "Rotating black holes"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
+  "WantedExt/Physics/PrincipalEhresmannConnectionsWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Principal-bundle connections and Yang–Mills theory"},
   "WantedExt/Physics/QuarkColorQuadraticCasimirWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
   "WantedExt/Physics/SchwarzschildCriterionWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
