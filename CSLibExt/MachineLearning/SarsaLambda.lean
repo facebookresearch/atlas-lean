@@ -58,14 +58,8 @@ namespace Cslib.MachineLearning.SarsaLambda
 
 variable {S A : Type*} [DecidableEq S] [DecidableEq A]
 
-/-- **Value of the next visited pair.** For action values `Q` and the remaining steps of an
-episode, `Q(s', a')` for the pair `(s', a')` of the first remaining step, and `0` when no step
-remains.
-
-Source: introduced here, for the value `Q(s_{i+1}, a_{i+1})` in the reward prediction error of
-W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which is stated there
-for the two stages of a trial of the two-step task, the second stage having no successor. -/
+-- The value `Q(s', a')` of the pair of the first remaining step of an episode, and `0` when no
+-- step remains.
 def sarsaLambdaNext (Q : S × A → ℝ) : List (S × A × ℝ) → ℝ
   | [] => 0
   | (s', a', _) :: _ => Q (s', a')
@@ -82,12 +76,13 @@ steps `(s_i, a_i, r_i)` of an episode, action values `Q` and eligibility traces 
 values after the episode: at each step the trace of the visited pair `(s_i, a_i)` is increased by
 `1`, every pair is updated by `Q(s, a) ← Q(s, a) + α δ_i e(s, a)` with the temporal-difference
 error `δ_i = r_i + Q(s_{i+1}, a_{i+1}) - Q(s_i, a_i)`, where `Q(s_{i+1}, a_{i+1})` is `0` after the
-last step (`sarsaLambdaNext`), and all traces are then multiplied by `λ`.
+last step, and all traces are then multiplied by `λ`.
 
 Source: introduced here, for the model-free SARSA(λ) learner of W. Kool, F. A. Cushman and
 S. J. Gershman, "When does model-based control pay off?", PLoS Computational Biology 12(8) (2016),
 e1005090, Methods, "Computational model", which is stated there for the two stages of a trial of
-the two-step task, with traces set to `0` at the beginning of each trial. -/
+the two-step task, with traces set to `0` at the beginning of each trial, and which attributes
+SARSA(λ) to G. A. Rummery and M. Niranjan (1994), its reference [52]. -/
 noncomputable def sarsaLambdaEpisode (α decay : ℝ) :
     List (S × A × ℝ) → (S × A → ℝ) → (S × A → ℝ) → S × A → ℝ
   | [], Q, _ => Q
@@ -101,12 +96,13 @@ noncomputable def sarsaLambdaEpisode (α decay : ℝ) :
 `λ`, the steps `(s_i, a_i, r_i)` of an episode, action values `Q` and eligibility traces `e`, the
 list of the errors `δ_i = r_i + Q(s_{i+1}, a_{i+1}) - Q(s_i, a_i)` formed with the values current at
 step `i`, as `sarsaLambdaEpisode` updates them, where `Q(s_{i+1}, a_{i+1})` is `0` after the last
-step (`sarsaLambdaNext`).
+step.
 
 Source: introduced here, for the reward prediction errors `δ_{i,t}` of W. Kool, F. A. Cushman and
 S. J. Gershman, "When does model-based control pay off?", PLoS Computational Biology 12(8) (2016),
 e1005090, Methods, "Computational model", which are stated there for the two stages of a trial of
-the two-step task. -/
+the two-step task, and which attributes SARSA(λ) to G. A. Rummery and M. Niranjan (1994), its
+reference [52]. -/
 noncomputable def sarsaLambdaErrors (α decay : ℝ) :
     List (S × A × ℝ) → (S × A → ℝ) → (S × A → ℝ) → List ℝ
   | [], _, _ => []
@@ -124,7 +120,8 @@ SARSA(λ) updates (`sarsaLambdaEpisode`) from eligibility traces equal to `0` at
 Source: introduced here, for the model-free learner of W. Kool, F. A. Cushman and S. J. Gershman,
 "When does model-based control pay off?", PLoS Computational Biology 12(8) (2016), e1005090,
 Methods, "Computational model", which is stated there with traces set to `0` at the beginning of
-each trial of the two-step task. -/
+each trial of the two-step task, and which attributes SARSA(λ) to G. A. Rummery and M. Niranjan
+(1994), its reference [52]. -/
 noncomputable def sarsaLambdaTrial (α decay : ℝ) (steps : List (S × A × ℝ)) (Q : S × A → ℝ) :
     S × A → ℝ :=
   sarsaLambdaEpisode α decay steps Q 0
@@ -135,12 +132,12 @@ and let `Q` be the action values before the trial. With `δ₁ = r₁ + Q(p₂) 
 `δ₂ = r₂ - Q(p₂)`, the trial (`sarsaLambdaTrial`) gives `Q(p₁) + α δ₁ + α λ δ₂` at `p₁`,
 `Q(p₂) + α δ₂` at `p₂`, and `Q(p)` at every other pair `p`.
 
-Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model".
-
 Source's version: in a trial of the two-step task, where `r₁ = 0`, both the first- and the
 second-stage values are updated at the second stage, the first-stage values receiving a prediction
-error down-weighted by `λ`. -/
+error down-weighted by `λ`.
+
+Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
+Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
 theorem sarsaLambdaTrial_pair (α decay : ℝ) {s₁ s₂ : S} {a₁ a₂ : A} (h : (s₁, a₁) ≠ (s₂, a₂))
     (r₁ r₂ : ℝ) (Q : S × A → ℝ) :
     sarsaLambdaTrial α decay [(s₁, a₁, r₁), (s₂, a₂, r₂)] Q = fun p =>
@@ -166,11 +163,11 @@ and let `Q` be the action values before the trial. Then the temporal-difference 
 (`sarsaLambdaErrors`, from traces equal to `0`) are `δ₁ = r₁ + Q(p₂) - Q(p₁)` and
 `δ₂ = r₂ - Q(p₂)`.
 
-Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model".
-
 Source's version: in a trial of the two-step task, where `r₁ = 0`, the errors are
-`δ₁ = Q(s₂, a₂) - Q(s₁, a₁)` and `δ₂ = r₂ - Q(s₂, a₂)`. -/
+`δ₁ = Q(s₂, a₂) - Q(s₁, a₁)` and `δ₂ = r₂ - Q(s₂, a₂)`.
+
+Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
+Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
 theorem sarsaLambdaErrors_pair (α decay : ℝ) {s₁ s₂ : S} {a₁ a₂ : A} (h : (s₁, a₁) ≠ (s₂, a₂))
     (r₁ r₂ : ℝ) (Q : S × A → ℝ) :
     sarsaLambdaErrors α decay [(s₁, a₁, r₁), (s₂, a₂, r₂)] Q 0 =
@@ -183,13 +180,13 @@ action values and `(s, a, r)` the first step of an episode with further steps `r
 decay `λ = 0` and traces equal to `0`, the episode's SARSA(λ) updates (`sarsaLambdaEpisode`) are
 those of the episode `rest` from the values `Q` with `Q(s, a)` replaced by `Q(s, a) + α δ`, where
 `δ = r + Q(s', a') - Q(s, a)` for the next pair `(s', a')`, or `δ = r - Q(s, a)` when the step is
-the last (`sarsaLambdaNext`).
-
-Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model".
+the last.
 
 Source's version: in a trial of the two-step task, when `λ = 0` only the values of the current
-state get updated. -/
+state get updated.
+
+Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
+Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
 theorem sarsaLambdaEpisode_cons_zero (α : ℝ) (s : S) (a : A) (r : ℝ)
     (rest : List (S × A × ℝ)) (Q : S × A → ℝ) :
     sarsaLambdaEpisode α 0 ((s, a, r) :: rest) Q 0 =
