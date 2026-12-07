@@ -379,8 +379,9 @@ theorem leftRSIntegrable_of_boundedVariationOn (hab : a ≤ b)
 
 /-! ### Bounds on the sums -/
 
-/-- A sum over the cells of a partition with weights `t x` bounded by `M` and increments of a
-function controlled by `V` is at most `M (V b - V a)` in absolute value. -/
+/-- For `a ≤ b`, a sum over the cells of a partition with weights `|t x| ≤ M` at the partition
+points and increments of a function controlled by `V` is at most `M (V b - V a)` in absolute
+value. -/
 theorem abs_sum_cells_mul_le (hab : a ≤ b) (hc : IsControl k V a b) (t : ℝ → ℝ) {M : ℝ}
     (s : Finset ℝ) (ht : ∀ x ∈ partitionPts a b s, |t x| ≤ M) :
     |∑ x ∈ partitionPts a b s, t x * (k x - k (prev (partitionPts a b s) x))| ≤
@@ -529,7 +530,7 @@ theorem boundedVariationOn_polynomial_eval (p : Polynomial ℝ) (hab : a ≤ b) 
       fun x hx => by
         rw [Polynomial.deriv]
         refine NNReal.coe_le_coe.1 ?_
-        rw [coe_nnnorm, Real.coe_toNNReal']
+        rw [coe_nnNorm, Real.coe_toNNReal']
         exact (hC x hx).trans (le_max_left _ _)
   have := hlip.locallyBoundedVariationOn a b ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩
   rwa [Set.inter_self] at this
@@ -546,34 +547,43 @@ theorem leftRSIntegrable_of_continuousOn (hab : a ≤ b) (hf : BoundedVariationO
 
 /-! ### Step integrators -/
 
+/-- Let `p` be a decidable monotone (upward-closed) predicate and `r ∈ P` a point with `¬p r`
+such that `p` holds at every point of `P` above `r`, and suppose `p` holds at some point `z ∈ P`.
+Then the left-endpoint sum of `f` against the step `1_{p}` over `P` is `f r`. -/
+private theorem leftSum_ite_eq {p : ℝ → Prop} [DecidablePred p] (f : ℝ → ℝ) (hp : Monotone p)
+    {P : Finset ℝ} {r : ℝ} (hrP : r ∈ P) (hr : ¬p r) (habove : ∀ y ∈ P, r < y → p y)
+    {z : ℝ} (hzP : z ∈ P) (hz : p z) :
+    leftSum f (fun x => if p x then 1 else 0) P = f r := by
+  have hne : (P.filter p).Nonempty := ⟨z, mem_filter.2 ⟨hzP, hz⟩⟩
+  obtain ⟨hqP, hpq⟩ := mem_filter.1 ((P.filter p).min'_mem hne)
+  set q := (P.filter p).min' hne
+  have hqmin : ∀ y ∈ P, p y → q ≤ y := fun y hy hpy => min'_le _ _ (mem_filter.2 ⟨hy, hpy⟩)
+  have hprevq : prev P q = r :=
+    prev_eq_of hrP (lt_of_not_ge fun hqr => hr (hp hqr hpq)) fun y hy hyq =>
+      le_of_not_gt fun hry => absurd (hqmin y hy (habove y hy hry)) (not_le.2 hyq)
+  rw [leftSum, sum_eq_single q]
+  · rw [hprevq, ite_eq_left hpq, ite_eq_right hr]
+    ring
+  · intro x hx hxq
+    by_cases hpx : p x
+    · have hqx : q < x := lt_of_le_of_ne (hqmin x hx hpx) (Ne.symm hxq)
+      have : p (prev P x) := hp ((prev_spec ⟨q, hqP, hqx⟩).2.2 q hqP hqx) hpq
+      rw [ite_eq_left hpx, ite_eq_left this, sub_self, mul_zero]
+    · have : ¬p (prev P x) := fun h' => hpx (hp (prev_le P x) h')
+      rw [ite_eq_right hpx, ite_eq_right this, sub_self, mul_zero]
+  · intro hq
+    exact absurd hqP hq
+
 /-- Against the step `1_{[c, ∞)}` with `a < c ≤ b`, the left-endpoint sum is `f` at the largest
 partition point strictly below `c`. -/
 theorem leftPartitionSum_ite_le (f : ℝ → ℝ) {c : ℝ} (hac : a < c) (hcb : c ≤ b)
     (s : Finset ℝ) :
     leftPartitionSum f (fun x => if c ≤ x then 1 else 0) a b s =
       f (prev (partitionPts a b s) c) := by
-  set P := partitionPts a b s
-  have hne : (P.filter (c ≤ ·)).Nonempty :=
-    ⟨b, mem_filter.2 ⟨right_mem_partitionPts s, hcb⟩⟩
-  obtain ⟨hqP, hcq⟩ := mem_filter.1 ((P.filter (c ≤ ·)).min'_mem hne)
-  set q := (P.filter (c ≤ ·)).min' hne
-  have hqmin : ∀ y ∈ P, c ≤ y → q ≤ y := fun y hy hcy => min'_le _ _ (mem_filter.2 ⟨hy, hcy⟩)
   obtain ⟨hpc, hpclt, hpcmax⟩ := prev_spec ⟨a, left_mem_partitionPts s, hac⟩
-  have hprevq : prev P q = prev P c :=
-    prev_eq_of hpc (hpclt.trans_le hcq) fun z hz hzq =>
-      hpcmax z hz (lt_of_not_ge fun hcz => absurd (hqmin z hz hcz) (not_le.2 hzq))
-  rw [leftPartitionSum, leftSum, sum_eq_single q]
-  · rw [hprevq, ite_eq_left hcq, ite_eq_right (not_le.2 hpclt)]
-    ring
-  · intro x hx hxq
-    by_cases hcx : c ≤ x
-    · have hqx : q < x := lt_of_le_of_ne (hqmin x hx hcx) (Ne.symm hxq)
-      have : c ≤ prev P x := hcq.trans ((prev_spec ⟨q, hqP, hqx⟩).2.2 q hqP hqx)
-      rw [ite_eq_left hcx, ite_eq_left this, sub_self, mul_zero]
-    · have : ¬c ≤ prev P x := fun h' => hcx (h'.trans (prev_le P x))
-      rw [ite_eq_right hcx, ite_eq_right this, sub_self, mul_zero]
-  · intro hq
-    exact absurd hqP hq
+  exact leftSum_ite_eq (p := (c ≤ ·)) f monotone_le hpc (not_le.2 hpclt)
+    (fun y hy hpcy => le_of_not_gt fun hyc => (hpcmax y hy hyc).not_gt hpcy)
+    (right_mem_partitionPts s) hcb
 
 /-- The largest partition point strictly below `c ∈ (a, b]` converges to `c` from the left along
 refinement. -/
@@ -610,27 +620,8 @@ partition containing `c`. -/
 theorem leftPartitionSum_ite_lt (f : ℝ → ℝ) {c : ℝ} (hcb : c < b) {s : Finset ℝ}
     (hcP : c ∈ partitionPts a b s) :
     leftPartitionSum f (fun x => if c < x then 1 else 0) a b s = f c := by
-  set P := partitionPts a b s
-  have hne : (P.filter (c < ·)).Nonempty :=
-    ⟨b, mem_filter.2 ⟨right_mem_partitionPts s, hcb⟩⟩
-  obtain ⟨hqP, hcq⟩ := mem_filter.1 ((P.filter (c < ·)).min'_mem hne)
-  set q := (P.filter (c < ·)).min' hne
-  have hqmin : ∀ y ∈ P, c < y → q ≤ y := fun y hy hcy => min'_le _ _ (mem_filter.2 ⟨hy, hcy⟩)
-  have hprevq : prev P q = c :=
-    prev_eq_of hcP hcq fun z hz hzq =>
-      le_of_not_gt fun hcz => absurd (hqmin z hz hcz) (not_le.2 hzq)
-  rw [leftPartitionSum, leftSum, sum_eq_single q]
-  · rw [hprevq, ite_eq_left hcq, ite_eq_right (lt_irrefl c)]
-    ring
-  · intro x hx hxq
-    by_cases hcx : c < x
-    · have hqx : q < x := lt_of_le_of_ne (hqmin x hx hcx) (Ne.symm hxq)
-      have : c < prev P x := hcq.trans_le ((prev_spec ⟨q, hqP, hqx⟩).2.2 q hqP hqx)
-      rw [ite_eq_left hcx, ite_eq_left this, sub_self, mul_zero]
-    · have : ¬c < prev P x := fun h' => hcx (h'.trans_le (prev_le P x))
-      rw [ite_eq_right hcx, ite_eq_right this, sub_self, mul_zero]
-  · intro hq
-    exact absurd hqP hq
+  exact leftSum_ite_eq (p := (c < ·)) f monotone_lt hcP (lt_irrefl c) (fun _ _ hcy => hcy)
+    (right_mem_partitionPts s) hcb
 
 /-- **A jump from the right is weighted by the value.** For `a ≤ c < b` and every `f`,
 `∫ₐᵇ f d1_{(c, ∞)} = f c`. -/

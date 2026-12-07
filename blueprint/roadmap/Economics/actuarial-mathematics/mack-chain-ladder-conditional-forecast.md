@@ -23,9 +23,9 @@ with the empty product equal to $1$ for $i = 0$. The chain-ladder completion rep
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
+A sound expansion states this proof prerequisite: conditional expectation is unchanged by adjoining an independent σ-field, that is, if $\sigma(X) \vee \mathcal G$ is independent of $\mathcal H$, then
 
-- Conditional expectation is unchanged by adjoining an independent σ-field: if $\sigma(X) \vee \mathcal G$ is independent of $\mathcal H$, then $\mathbb E[X \mid \mathcal G \vee \mathcal H] = \mathbb E[X \mid \mathcal G]$ (proof prerequisite)
+$$\mathbb E[X \mid \mathcal G \vee \mathcal H] = \mathbb E[X \mid \mathcal G].$$
 
 ## Sources
 

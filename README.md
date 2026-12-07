@@ -37,7 +37,7 @@ The root Lake package is organized into the following libraries:
 | [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | Established results whose Lean implementation or proof is deferred |
+| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
 Repository checks live in [`scripts/`](scripts/README.md). Run the complete
 root validation with:
@@ -59,6 +59,11 @@ dispositions are tracked in
 [remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
 open until every remaining directory is accounted for and `Atlas/` is retired
 as a development directory.
+
+The former `Atlas/StatisticalMechanics/` development is retired: its
+[migration record](docs/provenance/statistical-mechanics-migration.md) maps each
+ported source file to its root module, accounts for the files that were not
+ported, and links the development as archived at a fixed revision.
 
 ## Dependency explorer
 

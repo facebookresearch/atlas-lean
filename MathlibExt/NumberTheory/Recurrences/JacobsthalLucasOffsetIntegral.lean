@@ -18,22 +18,22 @@ import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 /-!
 # An integral representation of Jacobsthal-Lucas numbers with an offset
 
-For all natural numbers `ℓ`, `n` and `r`, we express the Jacobsthal-Lucas number at index
-`ℓ * n + r` as an interval integral on `[-1, 1]` with integer exponent `n - 1`.
+For all natural numbers `ℓ`, `n` and `r`, we express the Jacobsthal-Lucas numbers at indices
+`ℓ * n` and `ℓ * n + r` as interval integrals on `[-1, 1]` with integer exponent `n - 1`.
 The shifted sequence has the same recurrence as a companion Jacobsthal sequence, so the
 companion integral applies with initial values `j_r` and `j_{r + 1}`. As in Corollary 5, the
-step `ℓ` may be zero, in which case the formula gives `j_r` for every `n`.
+step `ℓ` may be zero, in which case the offset formula gives `j_r` for every `n`.
 
 ## References
 
 * Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15, Corollary 5 and
-  Theorem 12. <https://math.colgate.edu/~integers/z74/z74.pdf>
+  k-Jacobsthal–Lucas Numbers*, INTEGERS 25 (2025), Article A74, pp. 1–15, Corollary 3 (p. 7),
+  Corollary 5 and Theorem 12. <https://math.colgate.edu/~integers/z74/z74.pdf>
 * Ahmet İpek, *Integral representations of the Jacobsthal and Jacobsthal-Lucas numbers*,
-  Asia Mathematika 8(2) (2024), pp. 1–15, Theorem 4.2 (positive step).
+  Asia Mathematika 8(2) (2024), pp. 1–15, Theorems 3.2 and 4.2 (positive step).
   <https://doi.org/10.5281/zenodo.13948710>
-* The proof uses `companionKJacobsthal_mul_eq_integral` from
-  `MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral`.
+* The proofs use `lucasV_kJacobsthal_mul_eq_integral` and `companionKJacobsthal_mul_eq_integral`
+  from `MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral`.
   The Binet specialization to roots `2` and `-1` follows `jacobsthal_mul_add_eq_integral` in
   `MathlibExt.NumberTheory.Recurrences.JacobsthalOffsetIntegral`.
 -/
@@ -84,5 +84,27 @@ public theorem jacobsthalLucas_mul_add_eq_integral (ℓ n r : ℕ) :
   apply intervalIntegral.integral_congr
   intro x _
   ring
+
+/-- **Integral representation of the Jacobsthal-Lucas numbers at multiples of an index.** Let
+$J_m = U_m(1, -2)$ be the Jacobsthal numbers and $j_m = V_m(1, -2)$ the Jacobsthal-Lucas numbers
+($j_0 = 2$, $j_1 = 1$, $j_{m+2} = j_{m+1} + 2j_m$). For all natural numbers $\ell$ and $n$, in
+$\mathbb{R}$,
+$$
+j_{\ell n} = \frac{1}{2^n} \int_{-1}^{1}
+\bigl(j_\ell + 3(n+1) J_\ell\,x\bigr)(j_\ell + 3J_\ell x)^{n-1}\,dx,
+$$
+where $(j_\ell + 3J_\ell x)^{n-1}$ is an integer power (for $n = 0$ it is the reciprocal).
+
+Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
+k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
+Corollary 3 (`integers-2025-A74-cor-3`). -/
+public theorem jacobsthalLucas_mul_eq_integral (ℓ n : ℕ) :
+    (lucasV (kJacobsthalParams 1) (ℓ * n) : ℝ) =
+      1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
+        (jL[1, ℓ] + 3 * (n + 1) * J[1, ℓ] * x) * (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
+    := by
+  have hsqrt : Real.sqrt ((1 : ℝ) ^ 2 + 8) = 3 := by norm_num
+  simpa only [Nat.cast_one, hsqrt, mul_comm (n + 1 : ℝ) 3] using
+    lucasV_kJacobsthal_mul_eq_integral 1 ℓ n
 
 end MetaMathlibExt

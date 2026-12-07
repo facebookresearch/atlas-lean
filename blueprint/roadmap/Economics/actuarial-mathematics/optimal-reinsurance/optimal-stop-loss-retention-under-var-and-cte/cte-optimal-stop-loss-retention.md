@@ -1,8 +1,8 @@
 # Optimal stop-loss retention minimizing conditional tail expectation
 
-Let the aggregate loss $X \ge 0$ have mean $\mathbb E[X] > 0$, survival function $S_X(x) = \Pr\{X > x\}$, and a distribution function that is continuous and one-to-one on $(0, \infty)$, with a possible atom at $0$; let $S_X^{-1}$ be the inverse of $S_X$ on $(0, S_X(0))$. Under a stop-loss treaty with retention $d > 0$ the insurer retains $X_I = X \wedge d$, cedes $(X - d)_+$ and pays the expected-value premium $\delta(d) = (1 + \rho)\,\mathbb E[(X - d)_+] = (1+\rho)\int_d^\infty S_X(x)\,dx$ with safety loading $\rho > 0$; its total cost is $T = X_I + \delta(d)$. For $0 < \alpha < S_X(0)$ let $\mathrm{VaR}_T(d, \alpha) = \inf\{x : \Pr\{T > x\} \le \alpha\}$ and $\mathrm{CTE}_T(d, \alpha) = \mathbb E[T \mid T \ge \mathrm{VaR}_T(d, \alpha)]$, and put $\rho^* = 1/(1 + \rho)$.
+Let the aggregate loss $X \ge 0$ have mean $\mathbb E[X] > 0$, survival function $S_X(x) = \Pr\{X > x\}$, and a distribution function that is continuous and one-to-one on $(0, \infty)$, with a possible atom at $0$; let $S_X^{-1}$ be the inverse of $S_X$ on $(0, S_X(0))$. Under a stop-loss treaty with retention $d > 0$ the insurer retains $X_I = X \wedge d$, cedes $(X - d)_+$ and pays the expected-value premium $\delta(d) = (1 + \rho)\,\mathbb E[(X - d)_+]$ $= (1+\rho)\int_d^\infty S_X(x)\,dx$ with safety loading $\rho > 0$; its total cost is $T = X_I + \delta(d)$. For $0 < \alpha < S_X(0)$ let $\mathrm{VaR}_T(d, \alpha) = \inf\{x : \Pr\{T > x\} \le \alpha\}$ and $\mathrm{CTE}_T(d, \alpha)$ $= \mathbb E[T \mid T \ge \mathrm{VaR}_T(d, \alpha)]$, and put $\rho^* = 1/(1 + \rho)$.
 
-A retention $\tilde d > 0$ with $\mathrm{CTE}_T(\tilde d, \alpha) = \min_{d > 0} \mathrm{CTE}_T(d, \alpha)$ exists if and only if
+A retention $\tilde d > 0$ with $\mathrm{CTE}_T(\tilde d, \alpha)$ $= \min_{d > 0} \mathrm{CTE}_T(d, \alpha)$ exists if and only if
 
 $$0 < \alpha \le \rho^* < S_X(0).$$
 

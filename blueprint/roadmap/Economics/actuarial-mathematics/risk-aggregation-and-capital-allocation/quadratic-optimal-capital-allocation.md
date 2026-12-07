@@ -1,6 +1,6 @@
 # Optimal capital allocation under a quadratic deviation
 
-Let $X_1, \dots, X_n$ be the losses of $n$ business units of a firm with aggregate loss $S = X_1 + \dots + X_n$ and aggregate capital $K > 0$. The optimal capital allocation problem chooses $K_1, \dots, K_n$ with $\sum_j K_j = K$ to minimize $\sum_{j=1}^n v_j\, \mathbb E\bigl[\zeta_j\, D\bigl((X_j - K_j)/v_j\bigr)\bigr]$, where the weights $v_j \ge 0$ sum to $1$, the $\zeta_j \ge 0$ are random variables with $\mathbb E[\zeta_j] = 1$ (they reweight scenarios), and $D \ge 0$ measures deviation of a loss from its capital.
+Let $X_1, \dots, X_n$ be the losses of $n$ business units of a firm with aggregate loss $S = X_1 + \dots + X_n$ and aggregate capital $K > 0$. The optimal capital allocation problem chooses $K_1, \dots, K_n$ with $\sum_j K_j = K$ to minimize $\sum_{j=1}^n v_j\,$ $\mathbb E\bigl[\zeta_j\, D\bigl((X_j - K_j)/v_j\bigr)\bigr]$, where the weights $v_j \ge 0$ sum to $1$, the $\zeta_j \ge 0$ are random variables with $\mathbb E[\zeta_j] = 1$ (they reweight scenarios), and $D \ge 0$ measures deviation of a loss from its capital.
 
 Take $D(x) = x^2$, assume every $v_j > 0$ and $\mathbb E[\zeta_j X_j^2] < \infty$. Then the problem
 

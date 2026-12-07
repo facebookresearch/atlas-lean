@@ -439,6 +439,19 @@ noncomputable def kwg_isingZ {V E : Type*} [Fintype V] [DecidableEq V] [Fintype 
     (ends : E → Sym2 V) (β : ℝ) : ℝ :=
   ∑ c : ConfigSpace V, Real.exp (β * ∑ e : E, bond c (ends e))
 
+/-- For distinct `x ≠ y`, the edge `s(x, y)` meets `v` an odd number of times iff `v` is one of
+its endpoints. -/
+private lemma kwg_incidentMod2_mk_of_ne {V : Type*} {x y : V} (hxy : x ≠ y) (v : V) :
+    kwg_incidentMod2 v s(x, y) ↔ v ∈ s(x, y) := by
+  simp only [kwg_incidentMod2_mk, Sym2.mem_iff]
+  constructor
+  · rintro (⟨rfl, _⟩ | ⟨rfl, _⟩)
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+  · rintro (rfl | rfl)
+    · exact Or.inl ⟨rfl, Ne.symm hxy⟩
+    · exact Or.inr ⟨rfl, hxy⟩
+
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
 lemma kwg_prod_bond_eq_prod_pow_degree {V E : Type*} [Fintype V] [DecidableEq V]
@@ -471,14 +484,8 @@ lemma kwg_prod_bond_eq_prod_pow_degree {V E : Type*} [Fintype V] [DecidableEq V]
                   if v ∈ ({x, y} : Finset V) then spin c v else 1 := by
               intro v
               have hi : kwg_incidentMod2 v s(x, y) ↔ v ∈ ({x, y} : Finset V) := by
-                simp only [kwg_incidentMod2_mk, Finset.mem_insert, Finset.mem_singleton]
-                constructor
-                · rintro (⟨rfl, hy⟩ | ⟨rfl, hx⟩)
-                  · exact Or.inl rfl
-                  · exact Or.inr rfl
-                · rintro (rfl | rfl)
-                  · exact Or.inl ⟨rfl, Ne.symm hxy⟩
-                  · exact Or.inr ⟨rfl, hxy⟩
+                rw [kwg_incidentMod2_mk_of_ne hxy, Sym2.mem_iff, Finset.mem_insert,
+                  Finset.mem_singleton]
               by_cases hv : v ∈ ({x, y} : Finset V)
               · rw [ite_eq_left hv, ite_eq_left (hi.mpr hv), pow_one]
               · rw [ite_eq_right hv, ite_eq_right (fun h => hv (hi.mp h)), pow_zero]
@@ -700,14 +707,7 @@ lemma kwg_primal_incident_iff_mem (P : PlanarZ2Subgraph) (e : kwg_Edge P) (x : P
       have huv : u ≠ v := fun h => by
         subst v
         exact P.G.irrefl ((SimpleGraph.mem_edgeSet P.G).mp he)
-      simp only [kwg_primalEnds, kwg_incidentMod2_mk, Sym2.mem_iff]
-      constructor
-      · rintro (⟨rfl, _⟩ | ⟨rfl, _⟩)
-        · exact Or.inl rfl
-        · exact Or.inr rfl
-      · rintro (rfl | rfl)
-        · exact Or.inl ⟨rfl, huv.symm⟩
-        · exact Or.inr ⟨rfl, huv⟩
+      exact kwg_incidentMod2_mk_of_ne huv x
 
 @[simp] lemma kwg_mem_primalEdgeFinset (P : PlanarZ2Subgraph)
     (F : Finset (kwg_Edge P)) (e : kwg_Edge P) :
@@ -1049,37 +1049,6 @@ theorem kwg_isingZ_high_temp {V E : Type*} [Fintype V] [DecidableEq V]
 
 /-! ## G. Counting cuts -/
 
-/-- Matching of cut sums and even-set sums:
-`∑_c t^{|cut(c)|} = mult · ∑_{F even in the dual} t^{|F|}`. -/
-noncomputable def kwg_CutEvenMatching {Vp Vd E : Type*} [Fintype Vp] [Fintype Vd]
-    [Fintype E] [DecidableEq Vp] [DecidableEq Vd] [DecidableEq E]
-    (primalEnds : E → Sym2 Vp) (dualEnds : E → Sym2 Vd) (t mult : ℝ) : Prop := by
-  classical
-  exact (∑ c : Vp → Bool, t ^ (kwg_cutSet primalEnds c).card) =
-    mult * ∑ F : Finset E, if kwg_IsEven dualEnds F then t ^ F.card else 0
-
-lemma kwg_primalCut_card (P : PlanarZ2Subgraph) (c : ConfigSpace P.V) :
-    (kwg_cutSet (kwg_primalEnds P) c).card = (cutEdges P.G c).card := by
-  classical
-  apply Finset.card_bij (fun e _ => e.1)
-  · intro e he
-    rw [kwg_cutSet, Finset.mem_filter] at he
-    rw [cutEdges, Finset.mem_filter]
-    rw [SimpleGraph.mem_edgeFinset]
-    exact ⟨e.2, (kwg_isSplit_iff_bond_neg c e.1).mp he.2⟩
-  · intro e _ f _ h
-    exact Subtype.ext h
-  · intro g hg
-    have hgedge : g ∈ P.G.edgeSet := by
-      rw [cutEdges, Finset.mem_filter] at hg
-      rw [SimpleGraph.mem_edgeFinset] at hg
-      exact hg.1
-    let e : kwg_Edge P := ⟨g, hgedge⟩
-    refine ⟨e, ?_, rfl⟩
-    simp only [kwg_cutSet, Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [cutEdges, Finset.mem_filter] at hg
-    exact (kwg_isSplit_iff_bond_neg c g).mpr hg.2
-
 lemma kwg_primalEdgeFinset_cutSet (P : PlanarZ2Subgraph) (c : ConfigSpace P.V) :
     kwg_primalEdgeFinset P (kwg_cutSet (kwg_primalEnds P) c) = cutEdges P.G c := by
   classical
@@ -1102,6 +1071,20 @@ lemma kwg_primalEdgeFinset_cutSet (P : PlanarZ2Subgraph) (c : ConfigSpace P.V) :
     simp only [kwg_cutSet, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [cutEdges, Finset.mem_filter] at hg
     exact (kwg_isSplit_iff_bond_neg c g).mpr hg.2
+
+/-- Matching of cut sums and even-set sums:
+`∑_c t^{|cut(c)|} = mult · ∑_{F even in the dual} t^{|F|}`. -/
+noncomputable def kwg_CutEvenMatching {Vp Vd E : Type*} [Fintype Vp] [Fintype Vd]
+    [Fintype E] [DecidableEq Vp] [DecidableEq Vd] [DecidableEq E]
+    (primalEnds : E → Sym2 Vp) (dualEnds : E → Sym2 Vd) (t mult : ℝ) : Prop := by
+  classical
+  exact (∑ c : Vp → Bool, t ^ (kwg_cutSet primalEnds c).card) =
+    mult * ∑ F : Finset E, if kwg_IsEven dualEnds F then t ^ F.card else 0
+
+lemma kwg_primalCut_card (P : PlanarZ2Subgraph) (c : ConfigSpace P.V) :
+    (kwg_cutSet (kwg_primalEnds P) c).card = (cutEdges P.G c).card := by
+  classical
+  rw [← kwg_primalEdgeFinset_cutSet P c, kwg_primalEdgeFinset, Finset.card_map]
 
 lemma kwg_cutSet_eq_iff_cutEdges_eq (P : PlanarZ2Subgraph) (c d : ConfigSpace P.V) :
     kwg_cutSet (kwg_primalEnds P) c = kwg_cutSet (kwg_primalEnds P) d ↔
@@ -1477,14 +1460,7 @@ lemma kwg_sum_degree_even {V E : Type*} [Fintype V] [DecidableEq V]
             (fun v => kwg_incidentMod2 v s(x, y)) = {x, y} := by
           ext v
           simp only [Finset.mem_filter, Finset.mem_univ, true_and,
-            kwg_incidentMod2_mk, Finset.mem_insert, Finset.mem_singleton]
-          constructor
-          · rintro (⟨hx, _⟩ | ⟨hy, _⟩)
-            · exact Or.inl hx.symm
-            · exact Or.inr hy.symm
-          · rintro (hx | hy)
-            · exact Or.inl ⟨hx.symm, fun hyv => hxy (hx.symm.trans hyv.symm)⟩
-            · exact Or.inr ⟨hy.symm, fun hxv => hxy (hxv.trans hy)⟩
+            kwg_incidentMod2_mk_of_ne hxy, Sym2.mem_iff, Finset.mem_insert, Finset.mem_singleton]
         rw [hfilter, Finset.card_pair hxy]
         exact ⟨1, rfl⟩
 
@@ -2004,15 +1980,16 @@ noncomputable def kwg_DualContourMatching (P : PlanarZ2Subgraph)
           if kwg_IsEven (kwg_dualEnds P) F then (Real.tanh βstar) ^ F.card else 0)
       = c * isingZ P.G β 0
 
-/-- The cut/even matching with factor `2` gives `kwg_DualContourMatching` with an explicit constant.
--/
-lemma kwg_dualContourMatching_of_cutMatching (P : PlanarZ2Subgraph)
-    (β βstar : ℝ) (htemp : Real.tanh βstar = Real.exp (-2 * β))
-    (hmatch : kwg_GeometricCutEvenMatching P (Real.exp (-2 * β)) 2) :
+/-- If `tanh β* = e^{-2β}`, the cut/even matching for `P` at `e^{-2β}` with a nonzero factor
+`mult` gives `kwg_DualContourMatching` with constant
+`2^{|faces|} (cosh β*)^{|E|} / (e^{β |E|} · mult)`. -/
+private lemma kwg_dualContourMatching_of_cutMatching_mult (P : PlanarZ2Subgraph)
+    (β βstar mult : ℝ) (hmult : mult ≠ 0) (htemp : Real.tanh βstar = Real.exp (-2 * β))
+    (hmatch : kwg_GeometricCutEvenMatching P (Real.exp (-2 * β)) mult) :
     kwg_DualContourMatching P β βstar
       ((2 : ℝ) ^ Nat.card (kwg_Face P) *
         (Real.cosh βstar) ^ Nat.card (kwg_Edge P) /
-        (Real.exp (β * P.G.edgeSet.ncard) * 2)) := by
+        (Real.exp (β * P.G.edgeSet.ncard) * mult)) := by
   classical
   let : Fintype P.V := Fintype.ofFinite P.V
   let : Fintype (kwg_Face P) := Fintype.ofFinite (kwg_Face P)
@@ -2021,19 +1998,27 @@ lemma kwg_dualContourMatching_of_cutMatching (P : PlanarZ2Subgraph)
   rw [kwg_primalCut_sum P] at hmatch
   rw [isingZ_low_temp_expansion P.G β]
   have hedgecard : P.G.edgeFinset.card = P.G.edgeSet.ncard := by
-    rw [Set.ncard_eq_toFinset_card P.G.edgeSet]
-    congr 1
-    ext e
-    simp
+    rw [SimpleGraph.edgeFinset_card, Set.fintypeCard_eq_ncard]
   rw [hedgecard]
   rw [← htemp] at hmatch ⊢
   set Sd := ∑ F : Finset (kwg_Edge P),
     if kwg_IsEven (kwg_dualEnds P) F then (Real.tanh βstar) ^ F.card else 0
   have hexp : (0 : ℝ) < Real.exp (β * P.G.edgeFinset.card) := Real.exp_pos _
   change _ * _ * Sd = _
-  change _ = 2 * Sd at hmatch
+  change _ = mult * Sd at hmatch
   rw [hmatch]
   field_simp
+
+/-- The cut/even matching with factor `2` gives `kwg_DualContourMatching` with an explicit constant.
+-/
+lemma kwg_dualContourMatching_of_cutMatching (P : PlanarZ2Subgraph)
+    (β βstar : ℝ) (htemp : Real.tanh βstar = Real.exp (-2 * β))
+    (hmatch : kwg_GeometricCutEvenMatching P (Real.exp (-2 * β)) 2) :
+    kwg_DualContourMatching P β βstar
+      ((2 : ℝ) ^ Nat.card (kwg_Face P) *
+        (Real.cosh βstar) ^ Nat.card (kwg_Edge P) /
+        (Real.exp (β * P.G.edgeSet.ncard) * 2)) :=
+  kwg_dualContourMatching_of_cutMatching_mult P β βstar 2 two_ne_zero htemp hmatch
 
 /-- Kramers–Wannier duality conditional on the cut/even matching with factor `2`. -/
 lemma kwg_isingZ_duality_of_cutMatching (P : PlanarZ2Subgraph)
@@ -2069,29 +2054,13 @@ theorem kwg_isingZ_duality (P : PlanarZ2Subgraph)
         (Real.exp (β * P.G.edgeSet.ncard) *
           (2 : ℝ) ^ Nat.card P.G.ConnectedComponent)) * isingZ P.G β 0 := by
   classical
-  have hmatch := kwg_geometricCutEvenMatching P (Real.exp (-2 * β))
-  unfold kwg_GeometricCutEvenMatching kwg_CutEvenMatching at hmatch
-  rw [kwg_primalCut_sum P] at hmatch
-  rw [kwg_isingZ_high_temp, isingZ_low_temp_expansion P.G β]
-  have hedgecard : P.G.edgeFinset.card = P.G.edgeSet.ncard := by
-    rw [Set.ncard_eq_toFinset_card P.G.edgeSet]
-    congr 1
-    ext e
-    simp
-  rw [hedgecard]
-  rw [← htemp] at hmatch ⊢
-  set Sd := ∑ F : Finset (kwg_Edge P),
-    if kwg_IsEven (kwg_dualEnds P) F then (Real.tanh βstar) ^ F.card else 0
-  set mult : ℝ := (2 : ℝ) ^ Nat.card P.G.ConnectedComponent
-  change _ * _ * Sd = _
-  change _ = mult * Sd at hmatch
-  rw [hmatch]
-  have hexp : Real.exp (β * (P.G.edgeSet.ncard : ℝ)) ≠ 0 := (Real.exp_pos _).ne'
-  have hmult : mult ≠ 0 := by
-    exact pow_ne_zero _ (by norm_num)
-  field_simp
-  simp only [Nat.card_eq_fintype_card]
-  ring
+  let : Fintype P.V := Fintype.ofFinite P.V
+  let : Fintype (kwg_Face P) := Fintype.ofFinite (kwg_Face P)
+  obtain ⟨_, hdcm⟩ := kwg_dualContourMatching_of_cutMatching_mult P β βstar
+    ((2 : ℝ) ^ Nat.card P.G.ConnectedComponent) (pow_ne_zero _ two_ne_zero) htemp
+    (kwg_geometricCutEvenMatching P (Real.exp (-2 * β)))
+  rw [kwg_isingZ_high_temp]
+  simpa only [Nat.card_eq_fintype_card] using hdcm
 
 end Ising
 end StatMech

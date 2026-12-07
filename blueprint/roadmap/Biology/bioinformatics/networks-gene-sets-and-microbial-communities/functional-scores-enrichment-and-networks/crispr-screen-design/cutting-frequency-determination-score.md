@@ -4,13 +4,17 @@ Fix a guide RNA of length $L = 20$ paired to a candidate genomic site. Let $M \s
 
 **Definition.** The cutting frequency determination score of the guide–site pair is
 
-$$\mathrm{CFD} \;=\; a_{\mathrm{PAM}} \prod_{p \in M} a(p, t_p) \;\in\; [0, 1],$$
+$$\mathrm{CFD} \;=\; a_{\mathrm{PAM}} \prod_{p \in M} a(p, t_p),$$
 
-with the empty product equal to $1$, so a perfectly matched site with a canonical motif scores $1$ and every mismatch can only lower the score.
+with the empty product equal to $1$.
 
-**Interpretation.** The score is the activity predicted by assuming that mismatches act independently and multiplicatively on cutting frequency, with no interaction between positions and no dependence on the number of mismatches beyond the product. It is monotone: adding a mismatch multiplies the score by a factor in $[0,1]$, so $\mathrm{CFD}$ is nonincreasing under enlarging $M$, and the off-target burden of a guide is summarized by counting sites in score tiers, for instance $\mathrm{CFD} = 1$, $0.2 \le \mathrm{CFD} < 1$, $0.05 \le \mathrm{CFD} < 0.2$ and $\mathrm{CFD} < 0.05$.
+**Interpretation.** The score is the activity predicted by assuming that mismatches act independently and multiplicatively on cutting frequency, with no interaction between positions and no dependence on the number of mismatches beyond the product.
 
 ## Remarks
+
+$\mathrm{CFD} \in [0, 1]$. A perfectly matched site with a canonical motif scores $1$ and every mismatch can only lower the score. It is monotone: adding a mismatch multiplies the score by a factor in $[0,1]$, so $\mathrm{CFD}$ is nonincreasing under enlarging $M$.
+
+The off-target burden of a guide is summarized by counting sites in score tiers, for instance $\mathrm{CFD} = 1$, $0.2 \le \mathrm{CFD} < 1$, $0.05 \le \mathrm{CFD} < 0.2$ and $\mathrm{CFD} < 0.05$.
 
 The per-position activities are estimated from a saturating panel of singly mismatched guides assayed for loss of protein knockout, and the motif factor from the activity of guides against each two-nucleotide motif variant; the model then extrapolates to multiply mismatched sites by the product rule. For example a single rG:dA mismatch at position 6 with activity $0.67$ gives $\mathrm{CFD} = 0.67$, and an rG:dA mismatch at position 7 with activity $0.57$ together with an rC:dT mismatch at position 10 with activity $0.87$ gives $0.57 \times 0.87 = 0.50$. Multiplicativity is an independence assumption, not a derived fact; its justification is empirical, through the rank correlation of the score with read counts at experimentally recovered off-target sites, where it outperformed earlier position-weighted additive scores. A practical caveat is that scoring presupposes enumeration of candidate sites: an aligner that misses multiply mismatched sites removes them from the sum regardless of the quality of the score.
 
