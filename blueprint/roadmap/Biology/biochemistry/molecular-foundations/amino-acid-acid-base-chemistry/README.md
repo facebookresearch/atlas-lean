@@ -10,3 +10,4 @@ The mean charge is an average over protonation states, not the charge of a domin
 - [Mean charge of independent ionizable groups](mean-charge-of-independent-ionizable-groups.md)
 - [Isoelectric point](isoelectric-point.md)
 - [Isoelectric point of an amino acid with two ionizations](isoelectric-point-of-an-amino-acid-with-two-ionizations.md)
+- [pH optimum of an enzyme with two ionizing groups](ph-optimum-of-an-enzyme-with-two-ionizing-groups.md)
