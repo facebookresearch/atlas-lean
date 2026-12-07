@@ -9,6 +9,7 @@
 - [TOPP 50: Pointed spanning trees inside a triangulation (settled negatively)](topp-50-pointed-spanning-tree-question.md)
 - [Pointed plane straight-line graphs](pointed-plane-straight-line-graphs.md)
 - [Three-ray obstruction to pointedness](three-ray-obstruction-to-pointedness.md)
+- [Pointed spanning subgraphs of the cage graph](pointed-spanning-subgraphs-of-the-cage-graph.md)
 - [A triangulation without a pointed spanning tree](triangulation-without-pointed-spanning-tree.md)
 - TOPP 59: [Balancing inradii and circumradii in a square partition](balancing-inradii-and-circumradii-in-a-square-partition.md)
 - TOPP 60: [Regularizing a polygon by centroid moves](regularizing-a-polygon-by-centroid-moves.md)

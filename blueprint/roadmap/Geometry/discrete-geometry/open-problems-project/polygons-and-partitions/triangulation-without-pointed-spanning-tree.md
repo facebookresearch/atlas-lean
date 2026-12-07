@@ -11,6 +11,7 @@ There exist a finite set $S$ of planar points in general position (no three coll
 ## Proof depends on
 
 - [Three-ray obstruction to pointedness](three-ray-obstruction-to-pointedness.md).
+- [Pointed spanning subgraphs of the cage graph](pointed-spanning-subgraphs-of-the-cage-graph.md).
 
 ## Proof sketch
 
