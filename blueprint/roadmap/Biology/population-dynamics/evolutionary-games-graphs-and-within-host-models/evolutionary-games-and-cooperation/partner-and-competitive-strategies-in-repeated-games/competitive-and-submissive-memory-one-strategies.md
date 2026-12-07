@@ -1,7 +1,7 @@
 # Competitive and submissive memory-one strategies
 
 **Setting.** As in
-[memory-one partner strategies in the iterated prisoner's dilemma](memory-one-partner-strategies-in-the-iterated-prisoners-dilemma.md):
+[memory-one partner strategies in the iterated prisoner's dilemma](memory-one-identity-for-the-mean-distribution.md):
 payoffs $T > R > P > S$, discount factor $\delta < 1$, memory-one strategies
 $p = (p_{CC}, p_{CD}, p_{DC}, p_{DD}; p_0)$ and mean outcome distribution $v$ with
 $\pi_I - \pi_{II} = (T - S)(v_{DC} - v_{CD})$.
@@ -26,7 +26,10 @@ strategy is nice; AllD and Tit-for-Tat with $p_0 = 0$ are competitive.
 
 ## Depends on
 
-- [Memory-one partner strategies in the iterated prisoner's dilemma](memory-one-partner-strategies-in-the-iterated-prisoners-dilemma.md)
+- [Memory-one identity for the mean distribution](memory-one-identity-for-the-mean-distribution.md)
+- [Partner strategy](partner-strategy.md)
+- [Characterizing memory-one partner strategies](characterizing-memory-one-partner-strategies.md)
+- [Existence of memory-one partner strategies](existence-of-memory-one-partner-strategies.md)
 
 ## Expansion
 

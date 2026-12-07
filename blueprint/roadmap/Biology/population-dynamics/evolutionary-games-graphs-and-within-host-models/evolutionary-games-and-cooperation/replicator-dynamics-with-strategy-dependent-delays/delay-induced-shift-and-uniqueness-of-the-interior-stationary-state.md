@@ -18,7 +18,10 @@ with $U_C=ax+b(1-x)$, $U_D=cx+d(1-x)$; under the stated orderings every brackete
 
 ## Depends on
 
-- [Replicator dynamics with strategy-dependent time delays](replicator-dynamics-with-strategy-dependent-time-delays.md)
+- [Well-posedness of delayed replicator dynamics](well-posedness-of-delayed-replicator-dynamics.md)
+- [Zeros of F give stationary frequencies](zeros-of-f-give-stationary-frequencies.md)
+- [Stag-hunt stationary frequency via Lambert W](stag-hunt-stationary-frequency-via-lambert-w.md)
+- [Stag-hunt positive growth requires a > 1](stag-hunt-positive-growth-requires-a-1.md)
 
 ## Proof depends on
 

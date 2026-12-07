@@ -12,7 +12,9 @@ Then $0 \le \max_i \bigl(V_S^*(i) - V_{S,n+1}(i)\bigr) \le \delta \max_i \bigl(V
 
 ## Depends on
 
-- [Indirect invasions destabilize every equilibrium of the repeated prisoner's dilemma](indirect-invasions-destabilize-every-equilibrium-of-the-repeated-prisoners-dilemma.md)
+- [Repeated prisoner's dilemma has no ESS](repeated-prisoner-s-dilemma-has-no-ess.md)
+- [Repeated prisoner's dilemma has no RAII strategy](repeated-prisoner-s-dilemma-has-no-raii-strategy.md)
+- [Repeated PD: infinitely many Nash equilibria, NSSs](repeated-pd-infinitely-many-nash-equilibria-nsss.md)
 - [Bellman optimality operator](../../../../../ComputerScience/heuristic-search-and-planning/value-iteration/bellman.md)
 - [The Bellman optimality operator is monotone](../../../../../ComputerScience/heuristic-search-and-planning/value-iteration/bellman-mono.md)
 - [Bellman's operator is a contraction](../../../../../ComputerScience/heuristic-search-and-planning/value-iteration/bellman-contracting.md)
