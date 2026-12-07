@@ -25530,6 +25530,7 @@
   "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PointNormalPosteriorMeanWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "WantedExt/Biology/PoissonTypeDegreeDistributionsWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PooledProportionWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/PopulationFokkerPlanckWanted": {"to": "Biology/mathematical-neuroscience", "title": "Fokker–Planck population density of integrate-and-fire neurons", "folder": "fokker-planck-population-density-of-integrate-and-fire-neurons"},
