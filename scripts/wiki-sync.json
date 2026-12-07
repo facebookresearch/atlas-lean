@@ -97759,6 +97759,8 @@
 "MathlibExt.GroupTheory.AbsoluteProfiniteRigidityWanted.AbsoluteProfiniteRigidity.theorem_7_1": "86946472f8cc63a8",
 "MathlibExt.GroupTheory.AbsolutelyDensePartitionKourovka13Problem47Wanted.countableAbsolutelyDensePartition": "adbd01d03468f4bb",
 "MathlibExt.GroupTheory.AbsolutelyDensePartitionKourovka13Problem47Wanted.countableAbsolutelyDensePartition_holds": "8317acc17a9ed5c8",
+"MathlibExt.GroupTheory.AdmissibleSubgroupWanted.IsAdmissible": "e3e9a9668910eaf3",
+"MathlibExt.GroupTheory.AdmissibleSubgroupWanted.admissible_subgroup_characterizations": "fed2b67f85c3e1d7",
 "MathlibExt.GroupTheory.AdoIwasawaWanted.RepresentationTheory.AdoIwasawa.adoIwasawa": "5cefe6ff0eaf069d",
 "MathlibExt.GroupTheory.AlgebraicallyClosedGroupKourovka1Problem2Wanted.IsAlgebraicallyClosedGroup": "0584a9fe3feab364",
 "MathlibExt.GroupTheory.AlgebraicallyClosedGroupKourovka1Problem2Wanted.existsAlgebraicallyClosedGroup": "2e26c67b28cfd93f",
