@@ -1,0 +1,42 @@
+# Jang equation and the Schoen–Yau spacetime positive mass theorem
+
+Solving the quasilinear Jang equation on an asymptotically flat initial data set $(M^n, g, k)$ ($3 \le n \le 7$) obeying the dominant energy condition $\mu \ge |J|_g$ reduces the non-spin positive energy theorem $E \ge 0$ to the Riemannian positive mass theorem via blow-up along apparent horizons, and MOTS analysis establishes the full inequality $E \ge |P|$.
+
+Let $(M^n, g, k)$ ($3 \le n \le 7$; originally $n = 3$ in Schoen–Yau 1981) be a complete smooth asymptotically flat initial data set of decay order $\tau > (n - 2)/2$ with symmetric $(0, 2)$-tensor $k_{ij} = O(r^{-\tau - 1})$ and matter densities $2\mu = R_g + (\operatorname{tr}_g k)^2 - |k|_g^2$ and $J = \operatorname{div}_g\bigl(k - (\operatorname{tr}_g k) g\bigr)$ satisfying $(\mu, J) \in L^1(M)$ and the **dominant energy condition** $\mu \ge |J|_g$ pointwise on $M^n$, without assuming that $M^n$ is spin.
+
+1. (**The Jang equation.**) For a smooth function $f : U \subseteq M^n \to \mathbb{R}$, equip the graph $\Gamma_f = \{(x, f(x)) : x \in U\} \subset M^n \times \mathbb{R}$ with the induced Riemannian metric $\bar g_{ij} = g_{ij} + f_i f_j$. The **Jang equation** prescribes the mean curvature of $\Gamma_f$ in $(M^n \times \mathbb{R}, g + dt^2)$ to equal the trace of the vertical extension of $k$ along $\Gamma_f$:
+
+$$\sum_{i, j = 1}^n \left(g^{ij} - \frac{f^i f^j}{1 + |\nabla f|^2}\right)\left(\frac{\nabla_i \nabla_j f}{\sqrt{1 + |\nabla f|^2}} - k_{ij}\right) = 0.$$
+
+2. (**Positive energy via Jang reduction and full spacetime PMT.**) Passing to capillary regularizations $H(\Gamma_{f_t}) - \operatorname{tr}_{\Gamma_{f_t}}(k) = t f_t$ ($t \to 0^+$), the graphs $\Gamma_{f_t}$ converge away from closed marginally outer/inner trapped hypersurfaces (apparent horizons, $H_\Sigma \pm \operatorname{tr}_\Sigma k = 0$) to a smooth complete manifold $(\tilde M^n, \bar g)$ with asymptotically flat and asymptotically cylindrical ends whose scalar curvature obeys the Schoen–Yau divergence inequality. Conformally deforming $(\tilde M^n, \bar g)$ to nonnegative scalar curvature without increasing the ADM energy and applying the Riemannian positive mass theorem proves the **positive energy theorem** $E \ge 0$ for every end (Schoen–Yau 1981 for $n = 3$; Eichmair 2013 for $3 \le n \le 7$). Combining marginally outer trapped hypersurface (MOTS) existence and regularity with the dominant energy condition yields the full non-spin **spacetime positive mass theorem** (Eichmair–Huang–Lee–Schoen 2016)
+
+$$E \ge |P| \ge 0 \qquad (3 \le n \le 7).$$
+
+## Depends on
+
+- [Asymptotically flat manifolds and ADM mass](../../../../Physics/relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/asymptotically-flat-initial-data-and-adm-mass.md)
+- [Riemannian positive mass theorem (Schoen–Yau)](../../../../Physics/relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/riemannian-positive-mass-theorem.md)
+- [Spacetime positive mass theorem via Witten's Dirac spinors](../../../../Physics/relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/witten-spinor-proof-of-positive-mass.md)
+- [Schoen–Yau minimal hypersurface descent and positive scalar curvature obstruction on tori](schoen-yau-torus-psc-obstruction.md)
+
+## Proof depends on
+
+- [Riemannian positive mass theorem (Schoen–Yau)](../../../../Physics/relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/riemannian-positive-mass-theorem.md)
+- [Bartnik's coordinate invariance of the ADM mass](../../../../Physics/relativity-and-mathematical-physics/positive-mass-and-black-hole-stability/bartnik-coordinate-invariance-of-adm-mass.md)
+- [Schoen–Yau minimal hypersurface descent and positive scalar curvature obstruction on tori](schoen-yau-torus-psc-obstruction.md)
+
+## Expansion
+
+A complete expansion should decompose the proof into:
+
+1. Existence, asymptotic decay, and interior $C^{2,\alpha}$ curvature estimates for the capillary-regularized Jang equation $H(\Gamma_{f_t}) - \operatorname{tr}_{\Gamma_{f_t}}(k) = t f_t$ ($t > 0$) on asymptotically flat initial data sets.
+2. Geometric blow-up analysis as $t \to 0^+$: showing that the blow-up boundary $\partial \Omega_{\pm}$ consists of smooth closed marginally outer/inner trapped hypersurfaces (MOTS/MITS) in dimensions $3 \le n \le 7$ (via Eichmair's regularity theory for $4 \le n \le 7$).
+3. The Schoen–Yau identity for the scalar curvature of the Jang metric, $\bar R = 2(\mu - J(\omega)) + |h - k|^2 + 2|q|^2 - 2\operatorname{div}_{\bar g}(q)$, proving spectral nonnegativity of the conformal Laplacian on $(\tilde M, \bar g)$ and reducing $E \ge 0$ to the Riemannian positive mass theorem.
+4. Direct MOTS construction and stability analysis (Eichmair–Huang–Lee–Schoen 2016) proving the full non-spin inequality $E \ge |P|$ for $3 \le n \le 7$.
+
+## Sources
+
+- R. Schoen and S.-T. Yau, [*Proof of the positive mass theorem. II*](https://doi.org/10.1007/BF01942062), Comm. Math. Phys. 79 (1981), 231–260, Theorem 1 and §§2–4.
+- M. Eichmair, [*The Jang equation reduction of the spacetime positive energy theorem in dimensions less than eight*](https://doi.org/10.1007/s00220-013-1700-7), Comm. Math. Phys. 319 (2013), 575–593, Theorem 1.
+- M. Eichmair, L.-H. Huang, D. A. Lee, and R. Schoen, [*The spacetime positive mass theorem in dimensions less than eight*](https://doi.org/10.4171/jems/584), J. Eur. Math. Soc. (JEMS) 18 (2016), 83–121, Theorem 1.
+- D. A. Lee, [*Geometric Relativity*](https://doi.org/10.1090/gsm/201), Graduate Studies in Mathematics 201, AMS, 2019, Ch. 6, §§6.1–6.4, Theorem 6.1.
