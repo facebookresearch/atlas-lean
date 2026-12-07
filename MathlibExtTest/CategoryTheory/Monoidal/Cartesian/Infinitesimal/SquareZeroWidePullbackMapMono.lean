@@ -196,4 +196,208 @@ example : Mono (map m.hom) ↔ ∀ i, Mono (map (k i).hom) :=
   mono_diskWidePullbackMap_iff (compatible augmentation) (compatible idB)
     (carrierLimit augmentation) (carrierLimit idB) k k_over m (Category.comp_id _) m_legs
 
+private theorem projectedEquality {T U V W : Type} {x y : T ⟶ U}
+    {m : U ⟶ V} {q : V ⟶ W} {p : U ⟶ W} (h : x ≫ m = y ≫ m) (e : m ≫ q = p) :
+    x ≫ p = y ≫ p := by
+  rw [← e, ← Category.assoc, ← Category.assoc, h]
+
+section Positive
+
+private abbrev apex (X : Type) := B × (X × X)
+private abbrev fanBase (X : Type) [Ring X] :=
+  internal (X := apex X) (Y := B) (RingHom.fst B (X × X))
+private abbrev factorBase (X : Type) [Ring X] :=
+  internal (X := B × X) (Y := B) (RingHom.fst B X)
+
+private def tail (X : Type) [Ring X] (i : Bool) : X × X →+* X :=
+  if i then RingHom.snd X X else RingHom.fst X X
+
+private abbrev fanLeg (X : Type) [Ring X] (i : Bool) :=
+  internal (X := apex X) (Y := B × X) ((RingHom.id B).prodMap (tail X i))
+
+private theorem fanCondition (X : Type) [Ring X] (i : Bool) :
+    (fanLeg X i).hom ≫ (factorBase X).hom = (fanBase X).hom := rfl
+
+private def fanLimit (X : Type) [Ring X] :
+    IsLimit (WidePullbackCone.mk (fanBase X).hom (fun i ↦ (fanLeg X i).hom) (fanCondition X)) := by
+  refine WidePullbackCone.IsLimit.mk _ (fun s ↦ TypeCat.ofHom fun a ↦
+    (s.base a, ((s.π false a).2, (s.π true a).2))) (fun _ ↦ rfl) ?_ ?_
+  · intro s i
+    apply ConcreteCategory.hom_ext
+    intro a
+    have h := congrArg (fun k : s.pt ⟶ B ↦ k a) (s.condition i)
+    cases i
+    · exact Prod.ext h.symm rfl
+    · exact Prod.ext h.symm rfl
+  · intro s l hb hl
+    apply ConcreteCategory.hom_ext
+    intro a
+    exact Prod.ext (congrArg (fun k : s.pt ⟶ B ↦ k a) hb)
+      (Prod.ext (congrArg (fun k : s.pt ⟶ B × X ↦ (k a).2) (hl false))
+        (congrArg (fun k : s.pt ⟶ B × X ↦ (k a).2) (hl true)))
+
+private abbrev diag := (RingHom.id B).prod (RingHom.id B)
+private abbrev factorHom := (RingHom.id B).prodMap diag
+private abbrev wholeHom := (RingHom.id B).prodMap (diag.prodMap diag)
+private abbrev diagFactor := internal factorHom
+private abbrev diagWhole := internal wholeHom
+
+private theorem diagFactor_injective : Function.Injective factorHom :=
+  fun _ _ h ↦ Prod.ext (congrArg (fun a : B × (B × B) ↦ a.1) h)
+    (congrArg (fun a : B × (B × B) ↦ a.2.1) h)
+
+private theorem diagBase : diagWhole ≫ fanBase (B × B) = fanBase B :=
+  RingObjCat.hom_ext rfl
+
+private theorem diagLeg (i : Bool) :
+    diagWhole ≫ fanLeg (B × B) i = fanLeg B i ≫ diagFactor := by
+  apply RingObjCat.hom_ext
+  cases i <;> rfl
+
+/-- The unital diagonal on a tail is monic on disks, by reading its first copy. The wide map
+cancels independently: its original base and both original factor projections agree. -/
+example : Mono (map diagFactor.hom) ∧ Mono (map diagWhole.hom) := by
+  constructor
+  · constructor
+    intro T x y h
+    apply firstOrderInfinitesimals.hom_ext
+    apply ConcreteCategory.hom_ext
+    intro a
+    apply diagFactor_injective
+    have h' : (x ≫ ι (B × B)) ≫ diagFactor.hom = (y ≫ ι (B × B)) ≫ diagFactor.hom := by
+      simpa only [Category.assoc, map_ι] using congrArg (· ≫ ι (B × (B × B))) h
+    exact congrArg (fun f : T ⟶ B × (B × B) ↦ f a) h'
+  · constructor
+    intro T x y h
+    apply firstOrderInfinitesimals.hom_ext
+    have hc : (x ≫ ι (apex B)) ≫ diagWhole.hom = (y ≫ ι (apex B)) ≫ diagWhole.hom := by
+      simpa only [Category.assoc, map_ι] using congrArg (· ≫ ι (apex (B × B))) h
+    apply WidePullbackCone.IsLimit.hom_ext (fanLimit B)
+    · have hb := congrArg RingObjCat.Hom.hom diagBase
+      change diagWhole.hom ≫ (fanBase (B × B)).hom = (fanBase B).hom at hb
+      exact projectedEquality hc hb
+    · intro i
+      simp only [WidePullbackCone.mk_π]
+      have hl := congrArg RingObjCat.Hom.hom (diagLeg i)
+      change diagWhole.hom ≫ (fanLeg (B × B) i).hom = (fanLeg B i).hom ≫ diagFactor.hom at hl
+      have he : ((x ≫ ι (apex B)) ≫ (fanLeg B i).hom) ≫ diagFactor.hom =
+          ((y ≫ ι (apex B)) ≫ (fanLeg B i).hom) ≫ diagFactor.hom :=
+        (Category.assoc _ _ _).trans ((projectedEquality hc hl).trans (Category.assoc _ _ _).symm)
+      apply ConcreteCategory.hom_ext
+      intro a
+      exact diagFactor_injective (congrArg (fun f : T ⟶ B × (B × B) ↦ f a) he)
+
+private abbrev leftPoint := varying ((2, (2, 0)) : apex B) (by decide)
+private abbrev rightPoint := varying ((2, (0, 2)) : apex B) (by decide)
+
+/-- Two source points over the same nonzero base read different tails, and the actual
+wide map keeps both tails, duplicating each at the corresponding target factor. -/
+example :
+    (leftPoint ≫ ι (apex B) ≫ (fanBase B).hom) true = 2 ∧
+    (rightPoint ≫ ι (apex B) ≫ (fanBase B).hom) true = 2 ∧
+    (leftPoint ≫ ι (apex B) ≫ (fanLeg B false).hom) true = (2, 2) ∧
+    (rightPoint ≫ ι (apex B) ≫ (fanLeg B false).hom) true = (2, 0) ∧
+    (leftPoint ≫ map diagWhole.hom ≫ ι (apex (B × B)) ≫ (fanLeg (B × B) false).hom) true =
+      (2, (2, 2)) ∧
+    (rightPoint ≫ map diagWhole.hom ≫ ι (apex (B × B)) ≫ (fanLeg (B × B) true).hom) true =
+      (2, (2, 2)) := by
+  simp only [leftPoint, rightPoint, varying, map_ι_assoc, lift_ι_assoc]
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- The false projection separates the two nonzero source points over the common base. -/
+example : leftPoint ≠ rightPoint := by
+  intro h
+  have he := congrArg (fun a : Bool ⟶ D (apex B) ↦
+    ((a ≫ ι (apex B) ≫ (fanLeg B false).hom) true).2) h
+  simp only [leftPoint, rightPoint, varying, lift_ι_assoc] at he
+  exact (by decide : (2 : B) ≠ 0) he
+
+end Positive
+
+section Empty
+
+private abbrev EmptyBase := B × B
+private abbrev emptySwap := internal (RingEquiv.prodComm : EmptyBase ≃+* EmptyBase).toRingHom
+private abbrev emptyId := internal (RingHom.id EmptyBase)
+private def emptyLeg (i : Fin 0) : RingObjCat.mk EmptyBase ⟶ RingObjCat.mk EmptyBase := i.elim0
+
+private theorem emptyCondition (e : RingObjCat.mk EmptyBase ⟶ RingObjCat.mk EmptyBase)
+    (i : Fin 0) : (emptyLeg i).hom ≫ (emptyLeg i).hom = e.hom := i.elim0
+
+private theorem emptySwapInvolutive : emptySwap.hom ≫ emptySwap.hom = 𝟙 EmptyBase := by
+  apply ConcreteCategory.hom_ext
+  rintro ⟨a, b⟩
+  rfl
+
+private def emptySourceLimit :
+    IsLimit (WidePullbackCone.mk emptySwap.hom (fun i ↦ (emptyLeg i).hom)
+      (emptyCondition emptySwap)) := by
+  refine WidePullbackCone.IsLimit.mk _ (fun s ↦ s.base ≫ emptySwap.hom) ?_
+    (fun _ i ↦ i.elim0) ?_
+  · intro s
+    let b : s.pt ⟶ EmptyBase := s.base
+    change (b ≫ emptySwap.hom) ≫ emptySwap.hom = b
+    exact (Category.assoc b _ _).trans
+      ((congrArg (b ≫ ·) emptySwapInvolutive).trans (Category.comp_id b))
+  · intro s l hb _
+    let b : s.pt ⟶ EmptyBase := s.base
+    change (l : s.pt ⟶ EmptyBase) ≫ emptySwap.hom = b at hb
+    change (l : s.pt ⟶ EmptyBase) = b ≫ emptySwap.hom
+    exact (Category.comp_id l).symm.trans
+      ((congrArg (l ≫ ·) emptySwapInvolutive).symm.trans
+        ((Category.assoc l _ _).symm.trans (congrArg (· ≫ emptySwap.hom) hb)))
+
+private def emptyTargetLimit :
+    IsLimit (WidePullbackCone.mk emptyId.hom (fun i ↦ (emptyLeg i).hom)
+      (emptyCondition emptyId)) :=
+  WidePullbackCone.IsLimit.mk _ (fun s ↦ s.base) (fun _ ↦ Category.comp_id _)
+    (fun _ i ↦ i.elim0) (fun _ l hb _ ↦ (Category.comp_id l).symm.trans hb)
+
+private abbrev emptyDisks (i : Fin 0) := map (emptyLeg i).hom
+private abbrev emptyWhole := emptySwap
+
+private theorem emptyWhole_over : emptyWhole ≫ emptyId = emptySwap := Category.comp_id _
+
+/-- The empty carrier still retains a prescribed square-zero base point. Here the actual
+source base swaps the two coordinates, sending `(0,2)` to the prescribed `(2,0)` at `true`. -/
+example :
+    varying ((0, 2) : EmptyBase) (by decide) ≫
+      (diskWidePullbackIso (emptyCondition emptySwap) emptySourceLimit).hom ≫
+      WidePullback.base emptyDisks = varying ((2, 0) : EmptyBase) (by decide) := by
+  rw [diskWidePullbackIso_hom_base]
+  apply firstOrderInfinitesimals.hom_ext
+  simp only [Category.assoc, map_ι, varying, lift_ι_assoc, lift_ι]
+  apply ConcreteCategory.hom_ext
+  intro a
+  cases a <;> rfl
+
+/-- Reading the base after the actual empty wide map agrees with reading the original
+source base, at every stage and through the two native comparisons. -/
+example {T : Type} (a : T ⟶ D EmptyBase) :
+    a ≫ map emptyWhole.hom ≫ (diskWidePullbackIso (emptyCondition emptyId) emptyTargetLimit).hom ≫
+      WidePullback.base emptyDisks =
+    a ≫ (diskWidePullbackIso (emptyCondition emptySwap) emptySourceLimit).hom ≫
+      WidePullback.base emptyDisks := by
+  rw [diskWidePullbackIso_hom_base (emptyCondition emptyId) emptyTargetLimit,
+    diskWidePullbackIso_hom_base (emptyCondition emptySwap) emptySourceLimit, ← map_comp]
+  exact congrArg (fun f : RingObjCat.mk EmptyBase ⟶ RingObjCat.mk EmptyBase ↦ a ≫ map f.hom)
+    emptyWhole_over
+
+/-- Over the fixed base, the empty wide map cancels arbitrary generalized points. The
+base coordinate agrees by the original base equation; the source cone has no other legs. -/
+example : Mono (map emptyWhole.hom) := by
+  constructor
+  intro _ x y h
+  apply firstOrderInfinitesimals.hom_ext
+  have hc : (x ≫ ι EmptyBase) ≫ emptyWhole.hom = (y ≫ ι EmptyBase) ≫ emptyWhole.hom := by
+    simpa only [Category.assoc, map_ι] using congrArg (· ≫ ι EmptyBase) h
+  have hb := congrArg RingObjCat.Hom.hom emptyWhole_over
+  change emptyWhole.hom ≫ emptyId.hom = emptySwap.hom at hb
+  apply WidePullbackCone.IsLimit.hom_ext emptySourceLimit
+  · exact projectedEquality hc hb
+  · intro i
+    exact i.elim0
+
+end Empty
+
 end SquareZeroWidePullbackMapMonoTest
