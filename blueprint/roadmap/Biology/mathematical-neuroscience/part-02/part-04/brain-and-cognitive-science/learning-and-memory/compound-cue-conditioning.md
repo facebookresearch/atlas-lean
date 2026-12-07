@@ -10,14 +10,6 @@ $$
 
 **Contrast.** Present just two cues $A,B$ with $\lambda=1$ and $\alpha_A\beta=\alpha_B\beta=1/4$. Starting at $(0,0)$ the first trial gives $(1/4,1/4)$. Starting at $(1,0)$, the same trial leaves both strengths unchanged. Perfect blocking here is a prediction at zero error, not a claim that finite pretraining must produce it. An absent cue does not update.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. A. Rescorla and A. R. Wagner, “A theory of Pavlovian conditioning: variations in the effectiveness of reinforcement and nonreinforcement,” in *Classical Conditioning II: Current Research and Theory* (1972), pp. 64–99.
