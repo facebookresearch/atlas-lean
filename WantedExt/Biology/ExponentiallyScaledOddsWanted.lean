@@ -19,12 +19,16 @@ namespace WantedExt.Biology.ExponentiallyScaledOddsWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- The six evidence categories used by the exponentially scaled model. -/
+/-- The six evidence categories of the exponentially scaled model: pathogenic supporting,
+moderate, strong and very strong evidence, and benign supporting and benign strong evidence. -/
 inductive EvidenceKind
   | supporting | moderate | strong | veryStrong | benignSupporting | benignStrong
   deriving DecidableEq
 
-/-- Likelihood ratios at the four pathogenic levels and reciprocal benign levels. -/
+/-- The odds of each evidence category from four levels
+$O_{\mathrm{Su}}, O_{\mathrm M}, O_{\mathrm{St}}, O_{\mathrm{VSt}}$: pathogenic supporting,
+moderate, strong and very strong evidence take these four values, benign supporting evidence
+takes $1/O_{\mathrm{Su}}$ and benign strong evidence $1/O_{\mathrm{St}}$ (with $1/0 = 0$). -/
 noncomputable def evidenceOdds (O_Su O_M O_St O_VSt : ℝ) : EvidenceKind → ℝ
   | .supporting => O_Su
   | .moderate => O_M
@@ -42,17 +46,22 @@ def evidenceCount (N_Su N_M N_St N_VSt N_BSu N_BSt : ℕ) : EvidenceKind → ℕ
   | .benignSupporting => N_BSu
   | .benignStrong => N_BSt
 
-/-- The likelihood ratio of an evidence event conditional on the two variant statuses. -/
+/-- The likelihood ratio $\mu(E \mid P) / \mu(E \mid P^c)$ of an evidence event $E$: its
+conditional probability given the pathogenic status $P$ divided by its conditional probability
+given the complement (with $x / 0 = 0$). -/
 noncomputable def likelihoodRatio {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (P E : Set Ω) : ℝ :=
   (μ[|P]).real E / (μ[|Pᶜ]).real E
 
-/-- The posterior-based variant classification categories. -/
+/-- The five variant classes: pathogenic, likely pathogenic, uncertain significance, likely
+benign and benign. -/
 inductive Classification
   | pathogenic | likelyPathogenic | likelyBenign | benign | uncertainSignificance
   deriving DecidableEq
 
-/-- Posterior thresholds with the endpoint conventions of the Bayesian model. -/
+/-- The class of a posterior probability $p$ of pathogenicity: pathogenic if $p > 0.99$, likely
+pathogenic if $0.9 < p \le 0.99$, uncertain significance if $0.1 \le p \le 0.9$, likely benign
+if $0.001 \le p < 0.1$, benign if $p < 0.001$. -/
 noncomputable def classify (p : ℝ) : Classification := by
   classical
   exact if 99 / 100 < p then .pathogenic
