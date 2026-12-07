@@ -46,7 +46,7 @@ no variable of `A` occurs in a guard or in the right-hand side of an assignment 
 The deletion map `S ↦ S_A` is the missing data, stated here as `auxiliaryDeletion` with
 its defining equations `AuxiliaryDeletionSpec`: assignments to `A` disappear, all guards
 and all other assignments are kept, deletion recurses into every subcommand including
-`await` bodies, and a sequence drops a side emptied by deletion (`EmptiedBy`), becoming
+`await` bodies, and a sequence drops a side emptied by deletion (`EmptiedBy`), inserting a new
 `skip` only when both sides are emptied. Emptiness is structural: a side is emptied when no
 original command of it survives deletion, so an original `skip` is never emptied and is kept,
 even when it is all that remains of a sequence. Parallel composition keeps its arity, with an
