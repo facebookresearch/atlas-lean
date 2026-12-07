@@ -84308,6 +84308,7 @@
 "MathlibExt.Biology.Epidemiology.SIR.sirField_locallyLipschitz": "e1a71037d3cfc4f2",
 "MathlibExt.Biology.Epidemiology.SIR.susceptible_eq_mul_exp_of_hasDerivAt": "70a303ae58967f73",
 "MathlibExt.Biology.Epidemiology.SIR.total_eq_of_hasDerivAt": "bb9da9ca63df6623",
+"MathlibExt.Biology.Epidemiology.SIRVaccination.sirVaccinationModel": "8083634c51aef453",
 "MathlibExt.Biology.Epidemiology.SIS.IsSolution": "a29a02213fab2960",
 "MathlibExt.Biology.Epidemiology.SIS.IsSolution.deriv_infected_pos_iff": "3f77da33e4ad5fd4",
 "MathlibExt.Biology.Epidemiology.SIS.IsSolution.exists_lyapunov_le_exp": "24ee9255dddc6484",

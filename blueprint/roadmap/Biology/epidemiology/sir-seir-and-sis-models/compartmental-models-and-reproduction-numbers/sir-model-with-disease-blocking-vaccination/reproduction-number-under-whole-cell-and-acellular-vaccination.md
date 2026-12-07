@@ -26,10 +26,6 @@ so disease-blocking vaccination ($a$) does not reduce transmission at all: it co
 
 This $R_v$ differs from the source's. Additional file 1 of the source gives, with coverages written $aP$ and $wP$, the disease-free equilibrium $S^* = 1 - aP - wP$, $V^* = aP$, $R^* = wP$ (no waning term) and $R_0 = \beta(1 - aP - wP)(\gamma_s + \nu + \gamma_a\sigma - \gamma_s\sigma)/((\gamma_a + \nu)(\gamma_s + \nu))$ (Eq. (28)), which omits the infection of the vaccinated class $V$ (the term $\beta V^*/(\gamma_a + \nu)$ above) and therefore decreases with $aP$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 With $\nu = \mu$ the infection-free equilibrium follows by setting $I_s = I_a = 0$: the $V$ equation gives $V^* = a$, the $R$ equation gives $R^* = \nu w/(\omega + \nu)$, and the $S$ equation gives $S^* = (1 - w - a) + \omega R^*/\nu$, which simplifies to the stated value; the three sum to one. For the infected compartments $(I_s, I_a)$ the new-infection matrix is
@@ -37,6 +33,10 @@ With $\nu = \mu$ the infection-free equilibrium follows by setting $I_s = I_a = 
 $$F = \beta\begin{pmatrix} \sigma S^* & \sigma S^* \\ (1-\sigma)S^* + V^* & (1-\sigma)S^* + V^* \end{pmatrix}, \qquad V_{\text{tr}} = \operatorname{diag}(\gamma_s + \nu,\ \gamma_a + \nu),$$
 
 and $F V_{\text{tr}}^{-1}$ has identical columns up to scaling, so it has rank one and its spectral radius is its trace, which gives $R_v$. With equal recovery rates the bracket becomes $(S^* + V^*)/(\gamma + \nu)$, and $S^* + V^* = 1 - \nu w/(\omega + \nu)$ does not involve $a$. The model explains how replacing an infection-blocking vaccine by a disease-blocking one can permit resurgence driven by unobserved asymptomatic transmission.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
