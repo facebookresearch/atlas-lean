@@ -37,12 +37,10 @@ Feasibility is invariant under positive scaling of flux and under `μ ↦ λ •
 `λ > 0` and `η` annihilating every internal stoichiometric column.
 
 Potentials have units of energy per amount, stoichiometry has products positive, and flux is
-signed relative to the written reaction direction. Ideal dilute potentials may use
-`μₘ = μₘ° + RT log(cₘ / c°)` with positive concentrations and concentration standard.
-Charged transport uses electrochemical potentials including the compartment's `zₘ F ψ` term.
-Transformed potentials use each compartment's specified pH consistently, including proton
-transport and reservoirs. These are conventions for supplying `μ`, rather than extra flux
-constraints.
+signed relative to the written reaction direction; `μ` is supplied as data.
+
+The cited equations give the direction criterion and reaction energy; they do not prove the two
+invariance clauses requested here.
 
 Sources: D. De Martino et al., "Counting and correcting thermodynamically infeasible flux
 cycles in genome-scale metabolic networks", Metabolites 3 (2013), 946–966, Section 1,
