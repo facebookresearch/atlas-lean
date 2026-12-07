@@ -2014,10 +2014,11 @@ private theorem kd_eq_in_dense_range {n k d : ℕ} {G : Finset (Finset (Fin n))}
   exact (mem_sdiff.mp (hx _ (hsized _ ha) (mem_compl.mpr hxA))).2 ha
 
 /--
-**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families, as a statement.** For all natural numbers
-$n$, $k$ and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every $K(d)$-family $G$ of $k$-subsets
-of $[n] = \{0, 1, \dots, n - 1\}$ satisfies $|G| \le \binom{n-1}{k-1}$, and if
-$|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every member of $G$.
+**Mubayi's Erdős–Ko–Rado conjecture for $K(d)$-families with $3 \le d \le k$, as a statement.** For
+all natural numbers $n$, $k$ and $d$ with $3 \le d \le k$ and $n \ge dk/(d - 1)$, every
+$K(d)$-family $G$ of $k$-subsets of $[n] = \{0, 1, \dots, n - 1\}$ satisfies
+$|G| \le \binom{n-1}{k-1}$, and if $|G| = \binom{n-1}{k-1}$ then some element of $[n]$ lies in every
+member of $G$.
 
 Currier proved the bound for $2 \le d \le k$, with the equality case for $d \ge 3$.
 
