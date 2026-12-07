@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierParentDBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bf3d1e1400dc1135edad988537f170644ffc9fc4b7e36effe027d910b3bb8ca", "rationale": "Move the existing Schreier parent sequence definition and binomial-sum statement from WantedExt/Combinatorics/Enumerative/SchreierTypeMultisetsWanted.lean and prove the formula by Pascal’s rule and strong induction, following Chu et al., INTEGERS 26 (2026), Article A53, Proposition 2. Also: Reuse the two existing documented parent sequence equations beside the definition, with their names, statements and proofs unchanged."}
+  ]
+}

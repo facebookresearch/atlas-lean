@@ -73,23 +73,13 @@ def comparison {A X Y Z : SSet.{u}} (f : X ⟶ Z) (g : Y ⟶ Z)
 theorem comparison_first {A X Y Z : SSet.{u}} (f : X ⟶ Z) (g : Y ⟶ Z)
     (P : KanPathModel Z) (a : A ⟶ X) (b : A ⟶ Y) (h : a ≫ f = b ≫ g) :
     comparison f g P a b h ≫ first f g P = a := by
-  have hp : prod.lift a b ≫ prod.map f g =
-      (a ≫ f ≫ P.ι) ≫ prod.lift P.p₀ P.p₁ := by
-    apply prod.hom_ext <;> simp [Category.assoc, h]
-  simpa only [comparison, first] using!
-    (pullback.lift_fst_assoc (prod.lift a b) (a ≫ f ≫ P.ι) hp prod.fst).trans
-      (prod.lift_fst a b)
+  simp [comparison, first, homotopyPullback]
 
 @[reassoc (attr := simp)]
 theorem comparison_second {A X Y Z : SSet.{u}} (f : X ⟶ Z) (g : Y ⟶ Z)
     (P : KanPathModel Z) (a : A ⟶ X) (b : A ⟶ Y) (h : a ≫ f = b ≫ g) :
     comparison f g P a b h ≫ second f g P = b := by
-  have hp : prod.lift a b ≫ prod.map f g =
-      (a ≫ f ≫ P.ι) ≫ prod.lift P.p₀ P.p₁ := by
-    apply prod.hom_ext <;> simp [Category.assoc, h]
-  simpa only [comparison, second] using!
-    (pullback.lift_fst_assoc (prod.lift a b) (a ≫ f ≫ P.ι) hp prod.snd).trans
-      (prod.lift_snd a b)
+  simp [comparison, second, homotopyPullback]
 
 /-- The actual based homotopy fibre for a specified point map. -/
 def homotopyFibre {X Y : SSet.{u}} (f : X ⟶ Y)

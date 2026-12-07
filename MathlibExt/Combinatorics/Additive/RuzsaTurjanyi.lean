@@ -112,69 +112,38 @@ lemma basis_card_le_iterated {A : Set ℕ} {h : ℕ}
   have hh : N ≤ 2 * (h • trunc A N).card := by omega
   exact (div_le_iff₀' (by norm_num : (0 : ℝ) < 2)).2 (by exact_mod_cast hh)
 
+/-- The truncation `trunc A N` has as many elements as `A ∩ [0, N]`. -/
+private lemma card_trunc (A : Set ℕ) (N : ℕ) : (trunc A N).card = (A ∩ Icc 0 N).ncard := by
+  rw [trunc, Finset.card_image_of_injective _ Nat.cast_injective]
+  exact (Set.ncard_eq_toFinset_card _ _).symm
+
 lemma trunc_card_le (A : Set ℕ) (N : ℕ) :
     (trunc A N).card ≤ (A ∩ Icc 1 N).ncard + 1 := by
-  let C : Finset ℕ := (A ∩ Icc 0 N).toFinite.toFinset
-  let D : Finset ℕ := (A ∩ Icc 1 N).toFinite.toFinset
-  have hsub : C ⊆ D ∪ {0} := by
-    intro n hn
-    simp only [C, Set.Finite.mem_toFinset, Set.mem_inter_iff, mem_Icc] at hn
-    simp only [Finset.mem_union, D, Set.Finite.mem_toFinset, Set.mem_inter_iff,
-      mem_Icc, Finset.mem_singleton]
-    by_cases hn0 : n = 0
-    · exact Or.inr hn0
-    · exact Or.inl ⟨hn.1, by omega, hn.2.2⟩
-  calc
-    _ = C.card := by
-      rw [trunc]
-      exact Finset.card_image_iff.mpr Int.ofNat_injective.injOn
-    _ ≤ (D ∪ {0}).card := Finset.card_le_card hsub
-    _ ≤ D.card + 1 := by simpa using Finset.card_union_le D {0}
-    _ = _ := by
-      rw [show D.card = (A ∩ Icc 1 N).ncard from
-        (Set.ncard_eq_toFinset_card _ _).symm]
+  have hsub : A ∩ Icc 0 N ⊆ insert 0 (A ∩ Icc 1 N) := by
+    rintro n ⟨hnA, -, hnN⟩
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact mem_insert 0 _
+    · exact mem_insert_of_mem 0 ⟨hnA, hn, hnN⟩
+  rw [card_trunc]
+  exact (Set.ncard_le_ncard hsub (((finite_Icc 1 N).subset inter_subset_right).insert 0)).trans
+    (Set.ncard_insert_le 0 _)
 
 lemma trunc_add_card_le (A : Set ℕ) (N : ℕ) :
     (trunc A N + trunc A N).card ≤ ((A + A) ∩ Icc 1 (2 * N)).ncard + 1 := by
-  let Q : Finset ℕ := ((A + A) ∩ Icc 1 (2 * N)).toFinite.toFinset
-  have hsub : trunc A N + trunc A N ⊆
-      (Q ∪ {0}).image (fun n : ℕ => (n : ℤ)) := by
+  have hsub : trunc A N + trunc A N ⊆ trunc (A + A) (2 * N) := by
     intro z hz
-    rw [Finset.mem_add] at hz
-    obtain ⟨x, hx, y, hy, rfl⟩ := hz
+    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.1 hz
     obtain ⟨a, ha, haN, rfl⟩ := (mem_trunc A N x).1 hx
     obtain ⟨b, hb, hbN, rfl⟩ := (mem_trunc A N y).1 hy
-    apply Finset.mem_image.2
-    refine ⟨a + b, ?_, by omega⟩
-    simp only [Finset.mem_union, Finset.mem_singleton]
-    by_cases hab : a + b = 0
-    · exact Or.inr hab
-    · left
-      simp only [Q, Set.Finite.mem_toFinset, Set.mem_inter_iff, Set.mem_add, mem_Icc]
-      exact ⟨⟨a, ha, b, hb, rfl⟩, by omega, by omega⟩
-  calc
-    _ ≤ ((Q ∪ {0}).image (fun n : ℕ => (n : ℤ))).card := Finset.card_le_card hsub
-    _ ≤ (Q ∪ {0}).card := Finset.card_image_le
-    _ ≤ Q.card + 1 := by simpa using Finset.card_union_le Q {0}
-    _ = _ := by
-      rw [show Q.card = ((A + A) ∩ Icc 1 (2 * N)).ncard from
-        (Set.ncard_eq_toFinset_card _ _).symm]
+    exact (mem_trunc (A + A) (2 * N) _).2
+      ⟨a + b, Set.add_mem_add ha hb, by omega, Nat.cast_add a b⟩
+  exact (Finset.card_le_card hsub).trans (trunc_card_le (A + A) (2 * N))
 
 lemma trunc_card_ge (A : Set ℕ) (N : ℕ) :
     (A ∩ Icc 1 N).ncard ≤ (trunc A N).card := by
-  have himg : (trunc A N).card = (A ∩ Icc 0 N).toFinite.toFinset.card := by
-    rw [trunc]
-    exact Finset.card_image_iff.mpr Int.ofNat_injective.injOn
-  calc
-    (A ∩ Icc 1 N).ncard = (A ∩ Icc 1 N).toFinite.toFinset.card :=
-      Set.ncard_eq_toFinset_card _ _
-    _ ≤ (A ∩ Icc 0 N).toFinite.toFinset.card := by
-      apply Finset.card_le_card
-      intro n hn
-      have hn' : n ∈ A ∩ Icc 1 N := by simpa using hn
-      have : n ∈ A ∩ Icc 0 N := ⟨hn'.1, Nat.zero_le n, hn'.2.2⟩
-      simpa using this
-    _ = (trunc A N).card := himg.symm
+  rw [card_trunc]
+  exact Set.ncard_le_ncard (inter_subset_inter_right A (Icc_subset_Icc_left (Nat.zero_le 1)))
+    ((finite_Icc 0 N).subset inter_subset_right)
 
 lemma basis_denominator_pos {A : Set ℕ} {h : ℕ}
     (hb : A.IsAsymptoticAddBasisOfOrder h) :

@@ -11,10 +11,12 @@ module
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
+public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.FibonacciPolynomialOddPowerSub
 import MathlibExt.NumberTheory.GibonacciPolynomialPowerSums
+import MathlibExt.NumberTheory.LucasOddIndexCubicSums
 import MathlibExt.NumberTheory.Recurrences.LucasPolynomialSquareFamily
 
 /-!
@@ -25,12 +27,13 @@ cubic-denominator series at even Fibonacci polynomial indices, starting at indic
 respectively. The positivity hypothesis ensures that the shifted Fibonacci values are nonzero
 and that their reciprocal powers decay. The odd-power and Catalan identities rewrite each
 summand as `x ^ 2 + 4` times a difference of inverse cubes, so only the initial terms survive.
+At `x = 1` these give two series of Fibonacci and Lucas numbers with sums `5` and `140 / 27`.
 
 ## References
 
 * Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
-  The Fibonacci Quarterly 62 (2024), no. 2, 147–156, Corollary 4.3, Theorem 1.5, and
-  Lemmas 2.1–2.3 and 4.1.
+  The Fibonacci Quarterly 62 (2024), no. 2, 147–156, Corollaries 4.3 (p. 154) and 4.4 (p. 155),
+  Theorem 1.5, and Lemmas 2.1–2.3 and 4.1.
 * Thomas Koshy, *Sums Involving Gibonacci Polynomial Squares*, The Fibonacci Quarterly
   61 (2023), no. 2, 98–104, §1.1, Eq. (4), and §1.3, Lemmas 1–2. Lin and Zhou cite
   these for the product identity and the reciprocal-power telescoping in Lemmas 2.1–2.3.
@@ -141,5 +144,30 @@ public theorem tsum_fibPoly_cube_even_index {x : ℝ} (hx : 0 < x) :
         norm_num only [Nat.reduceMul, hf₂, hf₄, mul_pow]
         have hx₂ : x ^ 2 + 2 ≠ 0 := by positivity
         field_simp [hx.ne', hx₂]
+
+/-- **Cubic-denominator series for even-index Fibonacci numbers.** Let $F_n$ be the Fibonacci
+numbers ($F_0 = 0$, $F_1 = 1$, $F_{n+2} = F_{n+1} + F_n$) and $L_n$ the Lucas numbers. Then, as
+series of real numbers,
+$$
+\sum_{n \ge 1} \frac{4F_{6n} + 3F_{2n}}{(F_{2n}^2 + 1)^3} = 5
+\quad\text{and}\quad
+\sum_{n \ge 2} \frac{8L_{6n} - 3L_{2n}}{(F_{2n}^2 - 1)^3} = \frac{140}{27}.
+$$
+
+Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
+The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
+Corollary 4.4 (`fq-2024-linzhou02172024-cor-4.4`). -/
+public theorem tsum_fib_cube_even_index :
+    ∑' n : ℕ, (4 * (Nat.fib (6 * (n + 1)) : ℝ) + 3 * (Nat.fib (2 * (n + 1)) : ℝ)) /
+        ((Nat.fib (2 * (n + 1)) : ℝ) ^ 2 + 1) ^ 3 = 5 ∧
+      ∑' n : ℕ, (8 * (lucasNumber (6 * (n + 2)) : ℝ) - 3 * (lucasNumber (2 * (n + 2)) : ℝ)) /
+          ((Nat.fib (2 * (n + 2)) : ℝ) ^ 2 - 1) ^ 3 = 140 / 27 := by
+  have hL (n : ℕ) : L[1, 2 * (n + 2)] = (lucasNumber (2 * (n + 2)) : ℝ) :=
+    aeval_one_lucasPoly (by omega)
+  have hL' (n : ℕ) : L[1, 6 * (n + 2)] = (lucasNumber (6 * (n + 2)) : ℝ) :=
+    aeval_one_lucasPoly (by omega)
+  have h := tsum_fibPoly_cube_even_index (x := 1) one_pos
+  norm_num [aeval_one_fibPoly, hL, hL'] at h
+  exact h
 
 end MetaMathlibExt

@@ -28,6 +28,7 @@
 - [Exact cost of the radix-two FFT](fft-time-add-one.md)
 - [Exact cost of the radix-two FFT in terms of the input length](fft-time-add-one-log2.md)
 - [Cost bound for the radix-two FFT](fft-time-le.md)
+- [Ring operations of the radix-two FFT executor](ring-operations-of-the-radix-two-fft-executor/README.md)
 - [Correctness of the radix-two FFT](fft-correct.md)
 - [The array FFT agrees with the vector FFT](fft-array-ret-of-vector.md)
 - [The array FFT costs the same as the vector FFT](fft-array-time-of-vector.md)

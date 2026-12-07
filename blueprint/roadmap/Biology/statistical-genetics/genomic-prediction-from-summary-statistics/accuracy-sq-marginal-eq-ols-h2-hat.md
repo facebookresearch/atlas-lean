@@ -1,14 +1,14 @@
 # The squared PRS accuracy is identified by LD-score regression
 
 Let `μ` be a probability measure on `Ω`, let `(h², β, ε)` be an
-[LD-score model](../ld-score-regression/model.md) on `μ` with `N ≠ 0` individuals and `M ≠ 0`
+[LD-score model](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md) on `μ` with `N ≠ 0` individuals and `M ≠ 0`
 markers whose effects and noise have mean zero (`∫ β_k dμ = 0` and `∫ ε_i dμ = 0` for all `k` and
-`i`), and let `X` be a [standardized](../ld-score-regression/is-standardized.md) real `N × M`
+`i`), and let `X` be a [standardized](../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md) real `N × M`
 genotype matrix with [in-sample LD matrix](ld-matrix.md) `R` whose
-[LD scores](../ld-score-regression/ld-score.md) `ℓ_1, …, ℓ_M` are not all equal. Let `ĥ²` be the
-[unweighted LD-score regression estimator](../ld-score-regression/ols-h2-hat.md) applied to the LD
-scores and the expected [association statistics](../ld-score-regression/chi-sq.md) `∫ χ²_j dμ`, and
-let `β̂` be the [normalized marginal scores](../ld-score-regression/beta-hat.md). With target LD
+[LD scores](../ld-score-regression-and-summary-statistics/ld-score-regression/ld-score.md) `ℓ_1, …, ℓ_M` are not all equal. Let `ĥ²` be the
+[unweighted LD-score regression estimator](../ld-score-regression-and-summary-statistics/ld-score-regression/ols-h2-hat.md) applied to the LD
+scores and the expected [association statistics](../ld-score-regression-and-summary-statistics/ld-score-regression/chi-sq.md) `∫ χ²_j dμ`, and
+let `β̂` be the [normalized marginal scores](../ld-score-regression-and-summary-statistics/ld-score-regression/beta-hat.md). With target LD
 matrix `R`, the [squared accuracy](accuracy-sq-2.md) of the score `xᵀ β̂` is the
 [accuracy formula](accuracy-formula.md) at `ĥ²`:
 

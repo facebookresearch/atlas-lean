@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/BasePhiLucasSplitting.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f0512c612c73682b26c01fbb40672cac4296c18ec37977c061a2e3bfeee736e", "rationale": "Move the Lucas interval endpoints, tiling predicate, canonical splitting, and their API from WantedExt/NumberTheory/Digits/BasePhiStructureWanted.lean and prove the canonical splitting and coding theorem. Also: Use Mathlib’s semiconjugation lemma to propagate append preservation through the coding substitution. Also: Prove the tiling and decorated coding of consecutive odd and even Lucas intervals."}
+  ]
+}

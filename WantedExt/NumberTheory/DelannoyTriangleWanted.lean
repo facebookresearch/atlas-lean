@@ -59,46 +59,4 @@ public import MathlibExt.NumberTheory.DelannoyPrimeCube
 public import MathlibExt.NumberTheory.DelannoyPrimeCubeGeneralIndex
 public import MathlibExt.NumberTheory.FermatQuotient
 public import MathlibExt.NumberTheory.DelannoyTriangle
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
-
-/-- **Sums of $2^k/k$ and $2^k/k^2$ over $1 \le k \le p - 1$.** Let $p > 3$ be a prime and let
-$q_p(2) = (2^{p-1} - 1)/p$ be the Fermat quotient of $2$. Then
-$$\sum_{k=1}^{p-1} \frac{2^k}{k} \equiv -2\,q_p(2) \pmod{p^2}$$
-and
-$$\sum_{k=1}^{p-1} \frac{2^k}{k^2} \equiv -q_p(2)^2 \pmod{p},$$
-where $1/k$ is the inverse of $k$ modulo $p^2$ and $1/k^2$ the inverse of $k^2$ modulo $p$.
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Lemma 6. -/
-theorem_wanted sum_two_pow_div (p : ℕ) (hp : p.Prime)
-    (hp3 : 3 < p) (h2p : IsCoprime (2 : ℤ) (p : ℤ)) :
-    (∑ k ∈ Finset.Icc 1 (p - 1),
-        (2 : ZMod (p ^ 2)) ^ k * (k : ZMod (p ^ 2))⁻¹) =
-        -2 * (Int.fermatQuotient p hp 2 h2p : ZMod (p ^ 2)) ∧
-      (∑ k ∈ Finset.Icc 1 (p - 1),
-          (2 : ZMod p) ^ k * ((k : ZMod p) ^ 2)⁻¹) =
-        -((Int.fermatQuotient p hp 2 h2p : ZMod p)) ^ 2
-
-/-- **Lemma 12** (Sun, Theorem 1.2(i)): for an odd prime
-`p`, `b, c ∈ ℤ` and `m ≢ 0 (mod p)`,
-`∑_{k=0}^{p-1} T_k(b, c) / m^k ≡ (((m - b)² - 4c)/p) (mod p)`,
-with `1/m^k` read as `(m⁻¹)^k` in `ZMod p`.
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Journal of Integer Sequences 29 (2026),
-Article 26.5.2, Lemma 12 (quoting Z.-W. Sun, Sci. China
-Math. 57 (2014), Theorem 1.2(i)). -/
-theorem_wanted sum_generalizedCentralTrinomial_div_pow (p : ℕ)
-    [Fact p.Prime] (hp2 : p ≠ 2) (b c m : ℤ) (hm : ¬ (p : ℤ) ∣ m) :
-    (∑ k ∈ Finset.range p,
-        (MetaMathlibExt.generalizedCentralTrinomial b c k : ZMod p) * ((m : ZMod p)⁻¹) ^ k) =
-      (legendreSym p ((m - b) ^ 2 - 4 * c) : ZMod p)
-
-end MathlibExt.NumberTheory.DelannoyTriangleWanted
+public import MathlibExt.NumberTheory.DelannoyTrinomialLegendre

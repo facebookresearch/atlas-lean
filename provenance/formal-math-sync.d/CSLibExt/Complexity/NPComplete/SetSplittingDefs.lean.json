@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/SetSplittingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5373b58309a00ccaf9e8ce87abe769efcf7ec95910b3d1068e0ce35f25c955e", "rationale": "Moved `SetSplittingInstance`, `WellFormed`, `SetSplittingFeasible`, `setSplittingDec` from WantedExt/Complexity/NPComplete/SetSplittingWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

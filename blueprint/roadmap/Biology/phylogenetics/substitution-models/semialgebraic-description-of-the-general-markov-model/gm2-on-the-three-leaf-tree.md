@@ -23,7 +23,7 @@ For strictly positive parameters the same statement holds with positive entries 
 
 ## Depends on
 
-- [Edge flattenings have rank at most the number of states](../../../not-yet-classified/general-markov-flattening/rank-flatten-leaf-dist-le.md)
+- [Edge flattenings have rank at most the number of states](../../phylogenetic-invariants/general-markov-flattening/rank-flatten-leaf-dist-le.md)
 
 ## Expansion
 

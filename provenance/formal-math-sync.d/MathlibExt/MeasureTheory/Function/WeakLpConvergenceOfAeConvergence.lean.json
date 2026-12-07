@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Function/WeakLpConvergenceOfAeConvergence.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e3d0924fa8ac04e9c4185e1a0891a87ce045cf08f852c19fb0bad06a1d8f5861", "rationale": "Move the proved ATLAS adaptation from WantedExt/MeasureTheory/WeakLpConvergenceOfAeConvergenceWanted.lean. Retain the full MIT notice, pinned source, and historical rename. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

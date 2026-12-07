@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.Interval
 import Mathlib.Data.ZMod.Basic
+import MathlibExt.Combinatorics.Enumerative.PentagonalExpand
 import MathlibExt.Combinatorics.Enumerative.PentagonalNumber
 
 /-!
@@ -24,23 +25,10 @@ open Finset PowerSeries
 
 namespace MetaMathlibExt
 
-private theorem mem_Icc_of_pentagonal_neg_le {n : ℕ} {k : ℤ} (hk : pentagonal (-k) ≤ n) :
-    k ∈ Icc (-(n : ℤ)) n := by
-  rw [mem_Icc]
-  have hcast : (pentagonal (-k) : ℤ) ≤ n := by exact_mod_cast hk
-  have hp := two_mul_natCast_pentagonal_neg k
-  rcases lt_trichotomy k 0 with h | rfl | h
-  · have h' : 0 ≤ -3 * k - 3 := by omega
-    exact ⟨by nlinarith [mul_nonneg (neg_nonneg.mpr h.le) h'], by omega⟩
-  · omega
-  · have h' : 0 ≤ 3 * k - 1 := by omega
-    exact ⟨by omega, by nlinarith [mul_nonneg h.le h']⟩
-
 private theorem cast_pentagonal_neg (k : ℤ) :
     (pentagonal (-k) : ℤ) = k * (3 * k + 1) / 2 := by
-  rw [natCast_pentagonal]
-  congr 1
-  ring
+  have h := two_mul_natCast_pentagonal_neg k
+  omega
 
 /-- **Parity form of Euler's pentagonal recurrence.** Write $p(m)$ for the number of partitions
 of $m$. For every positive integer $n$, the sum
@@ -72,7 +60,10 @@ public theorem partition_pentagonal_sum_even (n : ℕ) (hn : 0 < n) :
     rintro ⟨k, rfl⟩
     have hk : pentagonal (-(-k)) ≤ n := by
       simpa only [neg_neg] using Nat.le_of_lt_succ (mem_range.mp hiRange)
-    exact hi ⟨-k, mem_filter.mpr ⟨mem_Icc_of_pentagonal_neg_le hk, hk⟩, by simp⟩
+    refine hi ⟨-k, mem_filter.mpr ⟨?_, hk⟩, by simp⟩
+    have h := PowerSeries.mem_Icc_of_pentagonal_le hk
+    simp only [mem_Icc] at h ⊢
+    omega
   · intro k _
     rw [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow, Int.cast_pow, Int.cast_neg,
       Int.cast_one, ZMod.neg_one_eq_one_iff.mpr (Or.inr rfl), one_pow, one_mul]

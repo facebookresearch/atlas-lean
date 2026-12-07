@@ -19,11 +19,9 @@ Algebraic and Discrete Methods 3(3) (1982), 351-358, doi:10.1137/0603036.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionDefs
 
 @[expose] public section
 
@@ -49,50 +47,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the adjacency matrix of the digraph (row `u`, column `v` is `true` when
-`(u, v)` is an arc; vertices are `0, …, n - 1` for `n` rows), and the bound `K`. -/
-abbrev PartialOrderDimensionInstance := List (List Bool) × ℕ
+/-- **PARTIAL ORDER DIMENSION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partialOrderDimension_mem_NP :
+    partialOrderDimensionDec ∈ Cslib.Complexity.NP
 
-/-- The arc relation of the instance on `Fin n`, `n` the number of matrix rows. -/
-def Arc (i : PartialOrderDimensionInstance) (u v : Fin i.1.length) : Prop :=
-  (i.1.getD u []).getD v false = true
+/-- **SAT reduces to PARTIAL ORDER DIMENSION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Well-formedness of an instance: the matrix is `n × n`, the digraph is acyclic (no vertex
-reaches itself by a nonempty directed path) and transitive, and `0 < K ≤ |V|²`. -/
-def WellFormed (i : PartialOrderDimensionInstance) : Prop :=
-  (∀ row ∈ i.1, row.length = i.1.length) ∧
-    (∀ v : Fin i.1.length, ¬ Relation.TransGen (Arc i) v v) ∧
-    (∀ u v w : Fin i.1.length, Arc i u v → Arc i v w → Arc i u w) ∧
-    0 < i.2 ∧ i.2 ≤ i.1.length ^ 2
-
-/-- There are `k ≤ K` linear orderings of the vertices such that `(u, v)` is an arc if and
-only if `u` precedes `v` in each of them. -/
-def PartialOrderDimensionFeasible (i : PartialOrderDimensionInstance) : Prop :=
-  ∃ k ≤ i.2, ∃ σ : Fin k → Equiv.Perm (Fin i.1.length),
-    ∀ u v : Fin i.1.length, Arc i u v ↔ ∀ j : Fin k, σ j u < σ j v
-
-open Classical in
-/-- PARTIAL ORDER DIMENSION as a decision problem over bitstrings. -/
-noncomputable def partialOrderDimensionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartialOrderDimensionInstance) x with
-  | some i => decide (WellFormed i ∧ PartialOrderDimensionFeasible i)
-  | none => false
-
-/-- **PARTIAL ORDER DIMENSION is NP-complete.** Source: Garey and Johnson (1979), [OPEN7];
-Yannakakis (1982). -/
-public theorem_wanted partialOrderDimension_npComplete :
-    partialOrderDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialOrderDimensionDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN7]; Yannakakis (1982). -/
+public theorem_wanted satDec_polyManyOneRed_partialOrderDimension :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialOrderDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialOrderDimension

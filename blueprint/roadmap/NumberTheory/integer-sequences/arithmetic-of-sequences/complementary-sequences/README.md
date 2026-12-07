@@ -10,6 +10,7 @@
 - [The $n$-th non-value of a sequence](nth-non-value.md)
 - [The first non-square](nth-non-value-sq-one.md)
 - [The second non-square](nth-non-value-sq-two.md)
+- [The non-value in a known gap](nth-non-value-of-gap.md)
 - [Complementary sequences in two Lambek–Moser steps](nth-non-value-eq-two-step.md)
 - [Complementary sequences from one evaluation of the counting function](nth-non-value-eq-one-step.md)
 - [Complementary sequences from an interleaving function](nth-non-value-eq-interleave.md)

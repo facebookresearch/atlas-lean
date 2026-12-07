@@ -33,7 +33,8 @@ For an i.i.d. sample from `μ`:
 * (**Hájek projection**) with `Ĥ = θ + (m / n) ∑ᵢ (h₁(Xᵢ) - θ)`,
   `E[(U - Ĥ)²] = Var U - m² σ₁² / n`, `n Var U → m² σ₁²` and `n E[(U - Ĥ)²] → 0`.
 
-The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` is not covered here.
+The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` (Hoeffding's central limit theorem) is
+proved in `MathlibExt/Probability/Statistics/UStatisticCLT.lean`.
 
 ## Main results
 
@@ -43,6 +44,7 @@ The asymptotic normality `√n (U - θ) ⇒ N(0, m² σ₁²)` is not covered he
 * `hajekProjection`: the first-order (Hájek) projection of the U-statistic, built from the
   symmetrized kernel `h̃` and centred at `E h̃`, so that it is correct for any kernel (intended
   regime `m ≤ n`); `hajekProjection_eq_of_symm` gives the familiar form for a symmetric kernel.
+* `integral_hoeffdingProj_one`: the first projection has mean `E h₁ = E h`.
 * `integral_uStatistic_sub_mul_hoeffdingProj_one_sub`: `Cov(U, h₁(Xᵢ)) = (m / n) σ₁²`.
 * `integral_sq_uStatistic_sub_hajekProjection`: the L² identity for the projection remainder.
 * `tendsto_mul_variance_uStatistic`: `n Var U → m² σ₁²`.
@@ -642,6 +644,15 @@ theorem memLp_hoeffdingProj_one {α : Type*} [MeasurableSpace α]
     simp [hoeffdingProj, H]
   rw [hproj]
   exact ProbabilityTheory.memLp_integral_right _ _ hH
+
+/-- The first Hoeffding projection of a square-integrable kernel `h` of any degree `m` has the
+mean of the kernel: `E h₁(X₁) = E h(X₁, …, X_m)` for i.i.d. `Xⱼ ~ μ`. -/
+theorem integral_hoeffdingProj_one {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) [IsProbabilityMeasure μ] {m : ℕ}
+    {h : (Fin m → α) → ℝ} (hh : MemLp h 2 (Measure.pi fun _ => μ)) :
+    ∫ y, hoeffdingProj μ h 1 y ∂(Measure.pi fun _ : Fin 1 => μ) =
+      ∫ y, h y ∂(Measure.pi fun _ => μ) :=
+  (memLp_integral_hoeffdingProj_one μ hh).2
 
 private theorem integral_kernel_sub_mul_hoeffdingProj_one_sub {α : Type*}
     [MeasurableSpace α] {m n : ℕ} (μ : Measure α) [IsProbabilityMeasure μ]

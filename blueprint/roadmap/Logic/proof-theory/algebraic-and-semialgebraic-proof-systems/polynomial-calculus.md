@@ -10,7 +10,7 @@ Let $\mathbb{F}$ be a field and $f_1, \dots, f_m \in \mathbb{F}[x_1, \dots, x_n]
 
 A **PC refutation** of $f_1, \dots, f_m$ is a derivation of $1$; one exists exactly when $f_1 = \dots = f_m = 0$ has no $0$-$1$ solution. The **degree** of a derivation is the largest degree of a monomial in it, its **size** is the number of monomials in it counted with repetitions, and its **length** is the number $\tau$ of lines.
 
-**Polynomial calculus resolution (PCR)** works in $\mathbb{F}[x_1, \bar{x}_1, \dots, x_n, \bar{x}_n]$, where each twin $\bar{x}_j$ is a separate formal variable, and adds the axioms $\bar{x}_j^2 - \bar{x}_j$ and the complementarity axioms $x_j + \bar{x}_j - 1$. Replacing every $\bar{x}_j$ by $1 - x_j$ turns a PCR refutation into a PC refutation of the same degree, so the minimum refutation degree is the same in both systems.
+**Polynomial calculus resolution (PCR)** works in $\mathbb{F}[x_1, \bar{x}_1, \dots, x_n, \bar{x}_n]$, where each twin $\bar{x}_j$ is a separate formal variable, and adds the axioms $\bar{x}_j^2 - \bar{x}_j$ and the complementarity axioms $x_j + \bar{x}_j - 1$. For a CNF formula, refuted through the encodings of its clauses below, the minimum refutation degree is the same in both systems.
 
 **CNF formulas.** A CNF formula is refuted through the encodings of its clauses. Reading $1$ as true, the clause $\bigvee_{x \in P} x \vee \bigvee_{y \in N} \neg y$ becomes the polynomial $\prod_{x \in P} (1 - x) \prod_{y \in N} y$ in PC and $\prod_{x \in P} \bar{x} \prod_{y \in N} y$ in PCR; a $0$-$1$ assignment makes it vanish exactly when the assignment satisfies the clause. Reading $0$ as true instead swaps the roles of $x$ and $\bar{x}$; this preserves degree and PCR size (rename $x_j \leftrightarrow \bar{x}_j$), but plain PC size can change, because the factors $1 - x$ move from the positive to the negative literals. For example, the clause $x_1 \vee \dots \vee x_k$ with the units $\neg x_1, \dots, \neg x_k$ needs PC size at least $2^k$ when $1$ is true but has PC refutations of size $O(k^2)$ when $0$ is true.
 
@@ -25,6 +25,10 @@ A statement about polynomial calculus that names no field holds over every field
 ## Proof depends on
 
 None.
+
+## Expansion
+
+Derived, not stated in the sources: replacing every $\bar{x}_j$ by $1 - x_j$ does not turn a PCR refutation line by line into a PC refutation, as a complementarity axiom becomes $0$, which is not a PC axiom; but the lines it gives can be re-derived in PC within the degree of the PCR refutation. Write $Q'$ for the image of a polynomial $Q$, expanded again; the substitution never raises the degree of a monomial. The encoding of a clause in PCR goes to its encoding in PC, a Boolean axiom $\bar{x}_j^2 - \bar{x}_j$ to $x_j^2 - x_j$, a complementarity axiom to $0$, a linear combination to the same combination of the images, and $x_j Q$ to $x_j Q'$. Drop the lines whose image is $0$, and derive the image $Q' - x_j Q'$ of a product $\bar{x}_j Q$ from $Q'$ through the extra line $x_j Q'$, of degree at most $\deg Q + 1 = \deg(\bar{x}_j Q)$. This gives a PC refutation of no larger degree. Conversely, a PC refutation of the formula is a PCR derivation once each PC clause encoding is derived from the PCR one, under either reading of truth, replacing one factor $\bar{x}$ by $1 - x$ at a time through a multiple $M (x + \bar{x} - 1)$ of a complementarity axiom; this stays within the width of the clause, which is the degree of its PC encoding. Hence the two minimum degrees are equal.
 
 ## Sources
 

@@ -4,3 +4,5 @@ Reflexively autocatalytic food-generated (RAF) sets formalize self-sustaining, c
 
 - [Pseudo-RAF sets and the alternating maxRAF algorithm](pseudo-raf-sets-and-the-alternating-maxraf-algorithm.md)
 - [Uninhibited RAFs by enumeration of inhibitor subsets](uninhibited-rafs-by-enumeration-of-inhibitor-subsets.md)
+- [Autocatalytic sets and RAF theory](autocatalytic-sets-and-raf-theory/README.md)
+- [Chemical organization theory](chemical-organization-theory/README.md)

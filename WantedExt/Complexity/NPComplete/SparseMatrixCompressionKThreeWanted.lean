@@ -24,9 +24,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SparseMatrixCompressionWanted
+public import CSLibExt.Complexity.NPComplete.SparseMatrixCompressionKThreeDefs
 
 @[expose] public section
 
@@ -43,7 +41,7 @@ QUESTION: is there a sequence `(b₁, b₂, ..., b_{n+K})` of integers `bᵢ`, e
 `0 ≤ bᵢ ≤ m`, and a function `s : {1, 2, ..., m} → {1, 2, ..., K}` such that, for `1 ≤ i ≤ m`
 and `1 ≤ j ≤ n`, the entry `a_ij = 1` if and only if `b_{s(i)+j-1} = i`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.SparseMatrixCompressionWanted`
+This is the restriction of `CSLibExt.Complexity.NPComplete.SparseMatrixCompressionDefs`
 ([SR13]) to instances with `K = 3`. The instance type, the parent well-formedness condition and
 the question are that module's (`SparseMatrixCompressionInstance`,
 `SparseMatrixCompression.WellFormed`, `SparseMatrixCompressionFeasible`): the instance is
@@ -63,20 +61,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed SPARSE MATRIX COMPRESSION instance
-(every row has `n` entries, `0 < K ≤ mn`) and `K = 3`. -/
-def WellFormed (i : SparseMatrixCompressionInstance) : Prop :=
-  SparseMatrixCompression.WellFormed i ∧ i.2.2 = 3
-
-open Classical in
-/-- SPARSE MATRIX COMPRESSION with `K = 3` as a decision problem over bitstrings. -/
-noncomputable def sparseMatrixCompressionKThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SparseMatrixCompressionInstance) x with
-  | some i => decide (WellFormed i ∧ SparseMatrixCompressionFeasible i)
-  | none => false
 
 /-- **SPARSE MATRIX COMPRESSION with `K = 3` is NP-complete.** Source: Garey and Johnson
 (1979), [SR13]; Even, Lichtenstein and Shiloach (1977). -/

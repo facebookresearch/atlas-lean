@@ -31,8 +31,8 @@ formula over all integers, not just in its interpretation with nonnegative color
   Mathematics 57 (2014), pp. 1375–1400, introduction (definition quoted by Djadi and Belbachir).
 * Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
   INTEGERS 26 (2026), Article A22, Section 1.1.
-* The Laurent coefficient shift uses the same approach as the modular version
-  `centralTrinomial_cast_eq_coeff` in `MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP`.
+* The Laurent coefficient shift uses `MetaMathlibExt.centralTrinomial_cast_eq_coeff`
+  in `MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial` over `ℤ`.
 
 The inherited theorem docstring has two stale locators: read "Section 4" as "Section 3" for
 Djadi–Belbachir, and "Definitions" as "Section 1.1" for Kohen.
@@ -57,18 +57,10 @@ public theorem centralTrinomial_eq_generalizedCentralTrinomial
       MetaMathlibExt.generalizedCentralTrinomial b (a ^ 2) n := by
   let Q : Polynomial ℤ := C a * X ^ 2 + C b * X + C a
   let G : Polynomial ℤ := X ^ 2 + C b * X + C (a ^ 2)
-  -- Multiplication by `T (-1)` shifts every coefficient down by one degree.
-  have hshift : MetaMathlibExt.trinomialLaurent a b = Q.toLaurent * LaurentPolynomial.T (-1) := by
-    simp only [Q, map_add, toLaurent_C_mul_eq, toLaurent_X_pow, toLaurent_X, toLaurent_C,
-      add_mul, LaurentPolynomial.mul_T_assoc]
-    norm_num [MetaMathlibExt.trinomialLaurent]
-    ac_rfl
   have hcoeff : MetaMathlibExt.centralTrinomial a b n = (Q ^ n).coeff n := by
-    rw [MetaMathlibExt.centralTrinomial, hshift, mul_pow, ← map_pow, LaurentPolynomial.T_pow,
-      LaurentPolynomial.T, AddMonoidAlgebra.coeff_mul_single_apply]
-    simp only [mul_neg_one, neg_neg, zero_add, mul_one, LaurentPolynomial.coeff_toLaurent]
-    exact Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective _ n
-  rw [hcoeff, MetaMathlibExt.generalizedCentralTrinomial]
+    simpa only [Q, Int.cast_id] using
+      MetaMathlibExt.centralTrinomial_cast_eq_coeff (R := ℤ) a b n
+  rw [hcoeff, MetaMathlibExt.generalizedCentralTrinomial_eq_coeff]
   change (Q ^ n).coeff n = (G ^ n).coeff n
   by_cases ha : a = 0
   · subst a
