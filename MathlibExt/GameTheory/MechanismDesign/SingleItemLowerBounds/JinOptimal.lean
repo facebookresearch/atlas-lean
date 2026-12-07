@@ -68,14 +68,18 @@ theorem consOrder_one {n : ℕ} : consOrder (1 : Equiv.Perm (Fin n)) = 1 := by
 
 /-! ## The four-buyer instance -/
 
-/-- The finite buyers of the four-buyer instance. -/
+/-- In the four-buyer instance, the finite buyers’ value laws, in order, are the triangular laws
+with parameters `jinFourθ₁` and `jinFourθ₂`, followed by the point mass at `7231/10000`. -/
 noncomputable def jinFourTail : Fin 3 → Measure ℝ :=
   ![triLaw jinFourθ₁, triLaw jinFourθ₂, Measure.dirac (7231 / 10000)]
 
-/-- Their tops, in index order. -/
+/-- The finite buyers’ top values in the four-buyer instance, in index order, are
+`(1157/625, 97/100, 7231/10000)`. -/
 noncomputable def jinFourTops : Fin 3 → ℝ := ![1157 / 625, 97 / 100, 7231 / 10000]
 
-/-- Their top quantiles. -/
+/-- In the four-buyer instance the finite buyers’ top-atom probabilities, in index order, are
+`(r₁/(v₁+r₁), r₂/(v₂+r₂), 1)`, where `(v₁, r₁)` are the top and scale of `jinFourθ₁` and `(v₂, r₂)`
+are those of `jinFourθ₂`. -/
 noncomputable def jinFourTopQuantiles : Fin 3 → ℝ :=
   ![jinFourθ₁.r / (jinFourθ₁.v + jinFourθ₁.r), jinFourθ₂.r / (jinFourθ₂.v + jinFourθ₂.r), 1]
 
@@ -197,13 +201,16 @@ theorem jinFour_optimal_ratio_mem :
 
 /-! ## The three-buyer instance -/
 
-/-- The finite buyers of the three-buyer instance. -/
+/-- In the three-buyer instance, the finite buyers’ value laws, in order, are the triangular law
+with parameters `jinThreeθ₁` and the point mass at `jinThreeV₂`. -/
 noncomputable def jinThreeTail : Fin 2 → Measure ℝ := ![triLaw jinThreeθ₁, Measure.dirac jinThreeV₂]
 
-/-- Their tops, in index order. -/
+/-- The finite buyers’ top values in the three-buyer instance, in index order, are
+`(15699/10000, jinThreeV₂)`. -/
 noncomputable def jinThreeTops : Fin 2 → ℝ := ![15699 / 10000, jinThreeV₂]
 
-/-- Their top quantiles. -/
+/-- In the three-buyer instance the finite buyers’ top-atom probabilities, in index order, are
+`(r₁/(v₁+r₁), 1)`, where `v₁` and `r₁` are the top and scale in `jinThreeθ₁`. -/
 noncomputable def jinThreeTopQuantiles : Fin 2 → ℝ :=
   ![jinThreeθ₁.r / (jinThreeθ₁.v + jinThreeθ₁.r), 1]
 
