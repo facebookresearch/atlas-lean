@@ -1,12 +1,12 @@
 # Constrained-deadline sporadic tasks
 
-A *sporadic task* $\tau_i = (C_i, T_i, D_i)$ on one processor makes a sequence of requests (jobs) whose release times are separated by at least $T_i > 0$; each job needs at most $C_i \ge 0$ units of processor time and must complete within $D_i > 0$ of its release. The task has a *constrained deadline* if $D_i \le T_i$, and an *implicit deadline* if $D_i = T_i$; a periodic task has releases exactly $T_i$ apart, so that the tasks of the [Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md) are periodic tasks with implicit deadlines. Tasks are independent and every job is ready for execution at its release (no release jitter).
+A *sporadic task* $\tau_i = (C_i, T_i, D_i)$ on one processor makes a sequence of requests (jobs) whose release times are separated by at least $T_i > 0$; each job needs at most $C_i \ge 0$ units of processor time and must complete within $D_i > 0$ of its release. The task has a *constrained deadline* if $D_i \le T_i$, and an *implicit deadline* if $D_i = T_i$; a periodic task has releases exactly $T_i$ apart, so that the tasks of the [Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md) are periodic tasks with implicit deadlines. Tasks are independent and every job is ready for execution at its release (no release jitter).
 
 Under *preemptive fixed-priority scheduling* each task has a distinct static priority shared by all its jobs, and at every time the processor executes the active job of highest priority. The *response time* of a job is the time from its release to its completion, and the *worst-case response time* $R_i$ of $\tau_i$ is the supremum of the response times of its jobs over all release sequences respecting the minimum separations and all execution times in $[0, C_i]$. A task set is *schedulable* under a priority assignment if $R_i \le D_i$ for every task. The *deadline-monotonic* priority assignment gives higher priority to tasks with shorter relative deadlines.
 
 ## Depends on
 
-- [The Liu–Layland periodic task model](../the-liu-layland-periodic-task-model.md)
+- [The Liu–Layland periodic task model](../periodic-task-model/the-liu-layland-periodic-task-model.md)
 
 ## Sources
 

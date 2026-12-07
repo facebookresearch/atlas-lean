@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e699a6db081ddd33604f3d47d654d315d37bf146bacb931cb5ad4c4776ebaa9e", "rationale": "Move the proved `everyPointIlluminatesEveryPoint_refuted`, and the definitions it uses, to MathlibExt/Geometry/MirroredRoomIlluminationAMR38Problem0009Wanted.lean and re-export them here.", "upstream_sha256": "ce35155dad47b77a11cf64c60ec77973b1309b0973cd80d44eb2eafa6d90d6f0"}
+  ]
+}

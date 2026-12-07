@@ -22,13 +22,6 @@ $$\log \lambda^L_{a,\alpha} = \frac{1}{|N_{a,\alpha}|} \sum_{(A, A') \in N_{a,\a
 
 where $N_{a,\alpha}$ is the set of (up to) four age-group pairs adjacent to $(a, \alpha)$ together with $(a, \alpha)$ itself, and the $\epsilon^L_{A,A'}$ are hyperparameters.
 
-Properties:
-
-- for fixed $\sigma_i$, the expected number of home contacts with age group $\alpha$ is affine in the number $\nu_{i,\alpha}$ of cohabitants of that age, so home contacts grow linearly with household size (a frequency-dependent rather than density-dependent mixing assumption), with $\delta_H$ absorbing contacts with visitors;
-- on a day when $i$ neither works nor attends school ($w_i = s_i = 0$), the expected work and school contacts reduce to the background terms $\sigma_i \lambda^W_{a_i,\alpha} \delta_W$ and $\sigma_i \lambda^S_{a_i,\alpha} \delta_S$;
-- because $\sigma_i$ multiplies every mean of participant $i$, ratios $\mu^L_{i,\alpha} / \mu^{L'}_{i,\alpha'}$ do not depend on $\sigma_i$: individual sociability is separated from the age and location structure;
-- each $\log \lambda^L_{a,\alpha}$ is an average of hyperparameters that it shares with its neighbouring cells, so the prior couples adjacent age groups and smooths the estimated matrix along both age axes.
-
 ## Expansion
 
 Each participant contributes repeated counts across locations and age groups, which motivates the shared random effect $\sigma_i$; the population-level matrices $\lambda^L$ are then read off after integrating out the individual effects. The posterior is computed by Markov chain Monte Carlo. Fitted to the eight-country European diary survey (POLYMOD), the near-linear growth of home contacts with household size supports the frequency-dependent form of $\mu^H$, and the estimated matrices are strongly assortative by age except at work.

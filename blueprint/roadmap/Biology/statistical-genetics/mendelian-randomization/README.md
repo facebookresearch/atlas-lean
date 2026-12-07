@@ -42,7 +42,9 @@
 
 ## Median-based estimators robust to invalid instruments
 
+- [Simple Median](simple-median.md)
 - [Simple median Mendelian randomization estimator](simple-median-mr-estimator.md)
+- [Consistency of the simple median estimator with a majority of valid instruments](tendsto-in-measure-simple-median-mrestim.md)
 - [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
 - [Consistency of the weighted median MR estimator under a valid-weight margin](weighted-median-mr-consistency-under-a-valid-weight-margin.md)
 - [Penalized weighted median Mendelian randomization estimator](penalized-weighted-median-mr-estimator.md)
@@ -68,6 +70,11 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [MR-SPLIT cross-fitted exposures for one-sample Mendelian randomization](mr-split-cross-fitted-exposures-for-one-sample-mendelian-randomization.md)
 - [Bidirectional Mendelian randomization with correlated pleiotropy](bidirectional-mendelian-randomization-with-correlated-pleiotropy/README.md)
 - [Identification of a causal effect when some instruments are invalid](identification-with-some-invalid-instruments.md)
+- [Pleiotropy Bias](pleiotropy-bias.md)
+- [Is Mode](is-mode.md)
+- [Is Weighted Mode](is-weighted-mode.md)
+- [ZEMPA](zempa.md)
+- [Weighted ZEMPA](weighted-zempa.md)
 - [Zero modal pleiotropy assumption](zero-modal-pleiotropy-assumption.md)
 - [Mode-based estimate of a causal effect](mode-based-estimate.md)
 - [The sisVIVE estimator](sisvive-estimator.md)
