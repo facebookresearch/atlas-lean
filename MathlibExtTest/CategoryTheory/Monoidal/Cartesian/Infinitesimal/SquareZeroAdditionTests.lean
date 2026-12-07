@@ -153,4 +153,45 @@ example : prod (sum b c) a = sum (prod b a) (prod c a) :=
 
 example : (addGrpObj R two_zero).neg = 𝟙 D := rfl
 
+private abbrev diskGroup : AddGrpObj D := addGrpObj R two_zero
+private def flip : Bool ⟶ Bool := ↾Bool.not
+private def groupNeg (x : Bool ⟶ D) : Bool ⟶ D := x ≫ diskGroup.neg
+private def groupZero : Bool ⟶ D := CartesianMonoidalCategory.toUnit Bool ≫ diskGroup.zero
+private def groupAdd (x y : Bool ⟶ D) : Bool ⟶ D :=
+  CartesianMonoidalCategory.lift x y ≫ diskGroup.add
+
+private theorem read_groupNeg (x : Bool ⟶ D) (t : Bool) :
+    read (groupNeg x) t = read x t := rfl
+
+private theorem read_groupZero (t : Bool) : read groupZero t = 0 := by
+  change (firstOrderInfinitesimals.zero R ≫ ι R) PUnit.unit = 0
+  rw [zero_ι]
+  rfl
+
+private theorem read_groupAdd (x y : Bool ⟶ D) (t : Bool) :
+    read (groupAdd x y) t = read x t + read y t := read_sum x y t
+
+private theorem read_flip (x : Bool ⟶ D) (t : Bool) : read (flip ≫ x) t = read x (!t) := rfl
+
+-- Form the expression using the native group maps, then restrict it by Boolean negation.
+example : read (flip ≫ groupAdd (groupNeg a) (groupAdd groupZero c)) true = eta + eps ∧
+    read (flip ≫ groupAdd (groupNeg a) (groupAdd groupZero c)) false = eta := by
+  constructor
+  · rw [read_flip, read_groupAdd, read_groupNeg, read_groupAdd, read_groupZero, zero_add]
+    simp only [Bool.not_true, a, c, read_point, Bool.false_eq_true, ite_false]
+  · rw [read_flip, read_groupAdd, read_groupNeg, read_groupAdd, read_groupZero, zero_add]
+    simp only [Bool.not_false, a, c, read_point, ite_true, ← add_assoc, twice, zero_add]
+
+-- Restrict each input first and independently compute with the same group projections.
+example : read (groupAdd (groupNeg (flip ≫ a)) (groupAdd (flip ≫ groupZero) (flip ≫ c)))
+      true = eta + eps ∧
+    read (groupAdd (groupNeg (flip ≫ a)) (groupAdd (flip ≫ groupZero) (flip ≫ c))) false = eta := by
+  constructor
+  · rw [read_groupAdd, read_groupNeg, read_groupAdd, read_flip, read_flip, read_flip,
+      read_groupZero, zero_add]
+    simp only [Bool.not_true, a, c, read_point, Bool.false_eq_true, ite_false]
+  · rw [read_groupAdd, read_groupNeg, read_groupAdd, read_flip, read_flip, read_flip,
+      read_groupZero, zero_add]
+    simp only [Bool.not_false, a, c, read_point, ite_true, ← add_assoc, twice, zero_add]
+
 end SquareZeroAdditionTest
