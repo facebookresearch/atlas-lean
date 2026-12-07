@@ -134,8 +134,9 @@ def erdos_f (α : ℝ) : ℝ :=
   let m₀ := Nat.ceil (16 / (α * β ^ 2))
   min (min (β / 2) (α * β ^ 2 / 32)) ((2 : ℝ) ^ (-(m₀ : ℤ)))
 
-/-- The "hit count": number of elements c in C that are in the translate
-    A + s, i.e., s < c and c - s ∈ A. This counts |(A + s) ∩ C|. -/
+/-- The "hit count": the number of `c ∈ C` with `c > s` and `c - s ∈ A`, i.e. the elements of `C`
+    in the translate of the positive part of `A` by `s`. The strict test `s < c` skips `c = s`
+    (for `A = {0}`, `C = {s}` the count is `0`, although `(A + s) ∩ C` has one element). -/
 def hitCount (A : Set ℕ) (C : Finset ℕ) (s : ℕ) : ℕ :=
   (C.filter (fun c => s < c ∧ c - s ∈ A)).card
 
@@ -204,7 +205,8 @@ lemma erdos_f_le_exp_term (α : ℝ) :
 
 end ErdosF
 
-/-- The number of shifts at level m. -/
+/-- The shift budget at level `m`, `128 * m ^ 3 + 1`: each chosen finite set of shifts has at most
+this many elements (it can be smaller). -/
 def shiftL (m : ℕ) : ℕ := 128 * m ^ 3 + 1
 
 /-!
@@ -284,7 +286,7 @@ lemma product_sum (M L : ℕ) (f : Fin M → ℝ) :
 
 /--
 **Hoeffding's Inequality** (counting version):
-    For `f : Fin M → ℝ` with `|f i| ≤ 1` and `∑ f = 0`:
+    For `f : Fin M → ℝ` with `|f i| ≤ 1` and `∑ f = 0`, and `ε > 0`:
     The number of `ω : Fin L → Fin M` with `∑_j f(ω j) ≥ ε * L` is at most
     `M^L * exp(-ε² * L / 2)`. -/
 lemma hoeffding_upper_tail (M L : ℕ) (_hM : 0 < M) (f : Fin M → ℝ)
@@ -464,7 +466,7 @@ def maxPolyOnGrid (a : ℕ → ℝ) (d M : ℕ) (hM : 0 < M) : ℝ :=
 
 set_option linter.flexible false in
 /-- Parseval's identity for indicator DFTs on `ℤ/Mℤ`:
-`∑_{l < M} ‖∑_{s ∈ S} ω^{sl}‖² = M · |S|` when `S ⊆ Icc 1 N` and `N ≤ M`. -/
+`∑_{l < M} ‖∑_{s ∈ S} ω^{sl}‖² = M · |S|` when `S ⊆ Icc 1 N` and `2 * N ≤ M`. -/
 private lemma indicator_parseval (M N : ℕ) (hM : 0 < M) (hMN : 2 * N ≤ M)
     (S : Finset ℕ) (hS : S ⊆ Icc 1 N) :
     ∑ l ∈ range M, ‖∑ s ∈ S, (omegaPrim M) ^ (s * l)‖ ^ 2 = M * S.card := by
@@ -506,7 +508,7 @@ set_option maxHeartbeats 800000 in
 set_option linter.flexible false in
 /--
 **Von Neumann's Inequality** (specialized to indicator vectors):
-    For M ≥ 2N and polynomial of degree ≤ M/2:
+    For `M ≥ 2N`, `E, C ⊆ {1, …, N}` and a polynomial of degree `≤ M/2`:
     |shiftBilinForm a E C d| ≤ maxPolyOnGrid a d M · √|E| · √|C|
 
     Proof via DFT:
@@ -1487,7 +1489,7 @@ end
 For each level m ≥ 1, we construct a small set S_m ⊆ Icc 1 (2^m) with
 |S_m| ≤ shiftL m = 128m³+1, satisfying:
 1. An approximation property (some element achieves close to the average).
-2. A minimum element bound (all elements > 2^m / (2·shiftL m)),
+2. A minimum element bound (`2^m < s · (2·shiftL m + 2)` for every element `s`),
    ensuring sparsity of B = {1} ∪ ⋃_m S_m.
 -/
 
@@ -1542,16 +1544,17 @@ lemma pow_le_shiftL_of_le_19 (m : ℕ) (hm : m ≤ 19) : 2 ^ m ≤ shiftL m := b
 /-! ## Core shift existence with min bound -/
 
 /-- For each m ≥ 1, there exist shifts satisfying the approximation property
-    AND a minimum element bound.
+    AND a minimum element bound `2^m < s * (2 * shiftL m + 2)` for every `s ∈ S`.
 
     For m ≤ 19: S = Icc 1 (2^m), min bound trivially holds since
       2^m ≤ shiftL m, so 2^m / (2·shiftL m) < 1 ≤ min(S).
     For m ≥ 20: probabilistic method. Random S of size shiftL m from
-      [1, 2^m] satisfies approx AND has min > 2^m/(2·shiftL m) with
-      positive probability (using Hoeffding + Von Neumann for approx, ; Markov for the min bound).
+      [1, 2^m] satisfies approx AND the bound `2^m < s * (2·shiftL m + 2)` for all its
+      elements with positive probability (using Hoeffding + Von Neumann for approx; Markov for
+      the min bound).
 
     The min bound ensures sparsity: an element n in S_m satisfies
-    n > 2^m/(2·shiftL m), so 2^m < 2·n·shiftL m. Taking logs,
+    2^m < n·(2·shiftL m + 2). Taking logs,
     m is bounded by log₂ n + O(log log n), so only O(log N) levels
     contribute elements ≤ N. -/
 lemma per_m_good_shifts (m : ℕ) (hm : 0 < m) :
@@ -1791,7 +1794,8 @@ then B is not an additive basis.
 
 noncomputable section
 
-/-- The set B constructed from shift approximation data. -/
+/-- The set `B` constructed from shift approximation data: `{1}` together with every shift in
+`d.shifts m` for `m > 0`. -/
 def constructB (d : ShiftApproxData) : Set ℕ :=
   {1} ∪ {n | ∃ m, 0 < m ∧ n ∈ d.shifts m}
 
@@ -1972,7 +1976,7 @@ lemma not_basis_of_sparse {B : Set ℕ}
         · positivity)
 
 set_option linter.flexible false in
-/-- The constructed B is not an additive basis. -/
+/-- The constructed `B` is sparse: `(countIn (constructB d) N) ^ h / N → 0` for every `h`. -/
 theorem constructB_sparse (d : ShiftApproxData) :
     ∀ h : ℕ, Tendsto (fun N => (countIn (constructB d) N : ℝ) ^ h / N) atTop (nhds 0) := by
   -- To establish sparsity of B, we set A = {n | ∃ m, 0 < m ∧ n ∈ d.shifts m}.
@@ -2029,7 +2033,7 @@ theorem constructB_sparse (d : ShiftApproxData) :
   norm_cast
   aesop
 
-/-- The constructed B is not an additive basis. -/
+/-- The constructed `B` is not an additive basis, by sparseness (`constructB_sparse`). -/
 theorem constructB_not_basis (d : ShiftApproxData) : ¬IsAdditiveBasis (constructB d) :=
   not_basis_of_sparse (constructB_sparse d)
 
@@ -2247,7 +2251,8 @@ lemma density_increment_full_cover (A : Set ℕ) (N : ℕ)
   refine le_trans (mul_le_mul_of_nonneg_right hα (Nat.cast_nonneg _)) ?_
   exact mod_cast by linarith [unionTranslateCount_ge_countIn A 1 N]
 
-/-- When N is small (`N ≤ 2^(m₀-1)`), `b = 1` adds at least one element and `f(α)N ≤ 1`. -/
+/-- When N is small (`N ≤ 2^(m₀-1)`) and the interval `{1, …, N}` is not full (`hNA`), `b = 1`
+adds at least one element and `f(α)N ≤ 1`. -/
 lemma density_increment_small_N {A : Set ℕ} {α : ℝ} (hα : α = schnirelmannDensity A)
     (hα0 : 0 < α) (hα1 : α < 1) {N : ℕ}
     (hNA : countIn A N < N)
@@ -2436,8 +2441,9 @@ noncomputable section
 
 /-- **Erdős Problem 38**: There exists a set B ⊂ ℕ which is not an additive basis,
     and a function f with f(α) > 0 for 0 < α < 1, such that for every A ⊆ ℕ with
-    Schnirelmann density α and every N ≥ 1, there exists b ∈ B with
-    |(A ∪ (A+b)) ∩ {1,...,N}| ≥ (α + f(α))N. -/
+    Schnirelmann density α with `0 < α < 1` and every N ≥ 1, there exists b ∈ B with
+    |(A ∪ (A+b)) ∩ {1,...,N}| ≥ (α + f(α))N. This is not a comparison with `A` alone: the count
+    need not exceed that of `A` on the interval. -/
 theorem erdos_38 :
     ∃ (B : Set ℕ) (f : ℝ → ℝ),
       ¬IsAdditiveBasis B ∧

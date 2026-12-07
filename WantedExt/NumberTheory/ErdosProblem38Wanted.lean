@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 # Erdős Problem 38
 
-There is a set `B ⊆ ℕ`, not a weak additive basis, such that for every `A ⊆ ℕ` some `b ∈ B` makes
-`A ∪ (A + b)` denser on `{1, …, N}` than `A` by a margin `f α` depending only on the Schnirelmann
-density `α` of `A`.
+There is a set `B ⊆ ℕ`, not a weak additive basis, such that for every `A ⊆ ℕ` and `N` some
+`b ∈ B` makes `A ∪ (A + b)` have at least `(α + f α) * N` elements in `{1, …, N}`, where `f α > 0`
+depends only on the Schnirelmann density `α` of `A` (for `0 < α < 1`).
 
 This module re-exports the statement and its proof from `MathlibExt.NumberTheory.ErdosProblem38`,
 along with its other import `Batteries.Util.ProofWanted`.

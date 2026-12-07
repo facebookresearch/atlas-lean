@@ -23,12 +23,17 @@ public import Mathlib.Combinatorics.Schnirelmann
 /-!
 # Erdős Problem 38
 
-There is a set `B ⊆ ℕ` that is not a weak additive basis (of any order) such that adding one
-element of `B` as a translate to any `A ⊆ ℕ` raises the interval counts of `A` by a density-dependent
-margin. `conjecture_holds` derives the registered statement from `ErdosProblem38.constructB` and
-`ErdosProblem38.density_increment` (Del Vecchio and Aristotle, Harmonic). The registered Lean
-statement uses `¬ B.IsWeakAddBasis`, which is weaker than the source's "not an asymptotic basis";
-the proof here proves the registered statement, via the sparseness of `constructB`.
+There is a set `B ⊆ ℕ` that is not a weak additive basis (of any order) such that, for every
+`A ⊆ ℕ` and `N`, some `b ∈ B` makes the union of `A` and its translate `A + b` have at least
+`(α + f α) * N` elements in `{1, …, N}`, where `α` is the Schnirelmann density of `A`. The count
+need not exceed that of `A` itself on the interval. `conjecture_holds` derives the registered
+statement from `ErdosProblem38.constructB` and `ErdosProblem38.density_increment`
+(formalisation by Matteo Del Vecchio and Aristotle (Harmonic) of the solution by Liam Price and
+GPT 5.5 Pro). The registered Lean statement uses `¬ B.IsWeakAddBasis`, whereas the source asks for
+"not an asymptotic basis". Neither condition implies the other (the odd naturals are a weak basis of
+order two, since `0` is the empty sum, but every exact `h`-fold sum has a fixed parity; all naturals
+except `1` form an asymptotic basis of order one but cannot represent `1`). The same sparse witness
+satisfies both negations: `constructB_not_basis` and `not_weak_of_sparse (constructB_sparse d)`.
 -/
 
 @[expose] public section
@@ -39,7 +44,9 @@ open scoped Pointwise
 namespace MathlibExt.NumberTheory.ErdosProblem38Wanted
 
 open Classical in
-/-- A non-basis whose single-point augmentations all boost interval counts. -/
+/-- A set `B` that is not a weak additive basis and a function `f`, positive on `(0, 1)`, such that
+for every `A` and `N` some `b ∈ B` gives `(A ∪ (A + b)) ∩ (0, N]` at least `(α + f α) * N`
+elements, with `α` the Schnirelmann density of `A`. -/
 def conjecture : Prop :=
   ∃ B : Set ℕ, ¬ B.IsWeakAddBasis ∧ ∃ f : ℝ → ℝ, (∀ α, 0 < α → α < 1 → f α > 0) ∧
     ∀ (A : Set ℕ) (N : ℕ),
@@ -107,7 +114,8 @@ lemma one_mem_constructB (d : ShiftApproxData) : 1 ∈ constructB d := by
   simp [constructB]
 
 open Classical in
-/-- Resolved: the Harmonic/Aristotle formalization of the Del Vecchio solution. -/
+/-- Resolved: the formalisation by Matteo Del Vecchio and Aristotle (Harmonic) of the solution by
+Liam Price and GPT 5.5 Pro. -/
 public theorem conjecture_holds : conjecture := by
   unfold conjecture
   obtain ⟨d⟩ := shift_approx_exists
