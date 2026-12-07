@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/FolkmanGraphExistsErdosProblem582Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c807a5e75248a413d89cc6a3308b5761eaed47fdf1e1878b1c0214cc68646282", "rationale": "Move the unchanged proposition and its proved theorem to MathlibExt; retain this module as a public re-export of both names.", "upstream_sha256": "2bb20cbd0bdc69bc75fb63c6ad57a950ce28373f7601c5e6866e634a2606eda4"}
+  ]
+}
