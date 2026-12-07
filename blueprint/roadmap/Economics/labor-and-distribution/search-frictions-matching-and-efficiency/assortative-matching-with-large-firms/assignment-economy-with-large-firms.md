@@ -1,7 +1,7 @@
 
 # Assignment economy with large firms
 
-Worker types $x \in [0, \infty)$ and firm types $y \in [0, \infty)$ are distributed according to finite Borel measures $H_w$ and $H_f$. Each firm owns one unit of a resource, such as a manager's time, and can spread it over worker types. Output is given by a function $F \colon [0, \infty)^4 \to \mathbb R$, written $F(x, y, l, r)$: a firm of type $y$ that puts resources $r$ on $l$ workers of type $x$ produces $F(x, y, l, r)$. Total output is the sum over worker types. $F$ is twice continuously differentiable, has constant returns in the quantities, $F(x, y, \lambda l, \lambda r) = \lambda F(x, y, l, r)$ for $\lambda > 0$, and satisfies $F_{33} < 0$ on $(0, \infty)^4$. Subscripts denote partial derivatives in the order $(x, y, l, r)$. The *output per unit of resource* at *factor intensity* $\theta = l/r$ is
+Worker types $x \in [0, \infty)$ and firm types $y \in [0, \infty)$ are distributed according to finite Borel measures $H_w$ and $H_f$. Each firm owns one unit of a resource, such as a manager's time, and can spread it over worker types. Output is given by a function $F \colon [0, \infty)^4 \to \mathbb R$, written $F(x, y, l, r)$: a firm of type $y$ that puts resources $r$ on $l$ workers of type $x$ produces $F(x, y, l, r)$. Total output is the sum over worker types. $F$ is twice continuously differentiable, has constant returns in the quantities, $F(x, y, \lambda l, \lambda r) = \lambda F(x, y, l, r)$ for $\lambda > 0$, and satisfies $F_{33} < 0$ on $(0, \infty)^4$. It is positive, strictly increasing and strictly concave in each quantity in the interior, $F(x, y, l, 0) = 0$, and $\lim_{l \to 0} F_3 = \infty$, $\lim_{l \to \infty} F_3 = 0$. Subscripts denote partial derivatives in the order $(x, y, l, r)$. The *output per unit of resource* at *factor intensity* $\theta = l/r$ is
 
 $$f(x, y, \theta) = F(x, y, \theta, 1), \qquad \text{so that} \qquad F(x, y, l, r) = r\, f(x, y, l/r) \quad (r > 0).$$
 
@@ -23,7 +23,7 @@ An *equilibrium* is a pair $(w, \mathcal R)$ of a nonnegative wage schedule and 
 
 The *type allocation* is the projection of $\mathcal R$ on $(x, y)$. Matching is:
 
-- *positive assortative* if any two points $(x, y), (x', y')$ of its support satisfy $(x' - x)(y' - y) \ge 0$;
+- *positive assortative* if for almost all firm types $y, y'$ any two points $(x, y), (x', y')$ of its support satisfy $(x' - x)(y' - y) \ge 0$;
 - *negative assortative* if they satisfy $(x' - x)(y' - y) \le 0$;
 - *differentially assortative* if the support of $\mathcal R$ lies on the curve $\{(x, \mu(x), \theta(x))\}$ for differentiable functions $\mu$ and $\theta$, with $\theta > 0$ and $\mu$ strictly monotone.
 

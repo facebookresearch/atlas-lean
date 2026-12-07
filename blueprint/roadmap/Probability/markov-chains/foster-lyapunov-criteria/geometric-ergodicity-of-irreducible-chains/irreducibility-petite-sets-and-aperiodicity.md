@@ -3,7 +3,7 @@
 
 Let $\Phi = (\Phi_n)_{n \ge 0}$ be a time-homogeneous Markov chain on a measurable space $(\mathsf X, \mathcal B(\mathsf X))$ with transition kernel $P$, and let $L(x, A) = \mathbb P_x(\Phi_n \in A \text{ for some } n \ge 1)$.
 
-- **$\varphi$-irreducible.** For a measure $\varphi$ on $\mathcal B(\mathsf X)$, the chain is *$\varphi$-irreducible* if $L(x, A) > 0$ for all $x \in \mathsf X$ whenever $\varphi(A) > 0$.
+- **$\varphi$-irreducible.** For a nonzero measure $\varphi$ on $\mathcal B(\mathsf X)$, the chain is *$\varphi$-irreducible* if $L(x, A) > 0$ for all $x \in \mathsf X$ whenever $\varphi(A) > 0$.
 - **$\psi$-irreducible.** A probability measure $\psi$ is a *maximal irreducibility measure* if the chain is $\psi$-irreducible and, for every measure $\varphi'$, the chain is $\varphi'$-irreducible if and only if $\varphi'$ is absolutely continuous with respect to $\psi$. The chain is *$\psi$-irreducible* if it is $\varphi$-irreducible for some $\varphi$ and $\psi$ is a maximal irreducibility measure; then $\mathcal B^+(\mathsf X) = \{A : \psi(A) > 0\}$.
 - **Small and petite sets.** A set $C$ is *$\nu_m$-small* if $P^m(x, \cdot) \ge \nu_m(\cdot)$ for all $x \in C$, for some $m \ge 1$ and a nontrivial measure $\nu_m$. It is *$\nu_a$-petite* if $\sum_{n \ge 0} a(n)\, P^n(x, \cdot) \ge \nu_a(\cdot)$ for all $x \in C$, for some probability distribution $a$ on $\{0, 1, 2, \dots\}$ and a nontrivial measure $\nu_a$.
 - **Aperiodic.** For a $\psi$-irreducible chain, a *$d$-cycle* is a collection of disjoint sets $D_1, \dots, D_d$ with $P(x, D_{i+1}) = 1$ for $x \in D_i$ (indices modulo $d$) and $\psi\bigl((\bigcup_i D_i)^c\bigr) = 0$. The *period* is the largest $d$ for which a $d$-cycle exists, and the chain is *aperiodic* if its period is $1$.

@@ -1,11 +1,7 @@
 
 # Differential positive sorting solves the assignment equations
 
-In the [assignment economy with large firms](assignment-economy-with-large-firms.md), let $H_w$ and $H_f$ have continuous positive densities $h_w$ on $[\underline x, \bar x]$ and $h_f$ on $[\underline y, \bar y]$, with $\underline y > 0$. Let $I = (x_0, \bar x)$ with $\underline x \le x_0$, and let $\mu$, $\theta$ and $w$ satisfy the hypotheses of [the local necessity result](differential-sorting-requires-cross-margin-complementarity.md) on $I$. Assume also that $\mu$ is strictly increasing with $\mu(I) \subset (\underline y, \bar y)$ and $\mu(x) \to \bar y$ as $x \to \bar x$, and that the workers above each $x \in I$ are exactly those hired by the firms above $\mu(x)$:
-
-$$H_w\bigl((x, \bar x]\bigr) = \int_{\mu(x)}^{\bar y} \theta\bigl(\mu^{-1}(\tilde y)\bigr)\, h_f(\tilde y)\, d\tilde y \qquad (x \in I).$$
-
-Then for every $x \in I$, with $H(x) = h_w(x)/h_f(\mu(x))$ and the derivatives of $F$ evaluated at $(x, \mu(x), \theta(x), 1)$,
+In the [assignment economy with large firms](assignment-economy-with-large-firms.md), let $H_w$ and $H_f$ have continuous positive densities $h_w$ on $[\underline x, \bar x]$ and $h_f$ on $[\underline y, \bar y]$, with $\underline y > 0$. If matching is positively assortative and output is strictly increasing in types, then at almost all active worker types $x$, with differentiable equilibrium assignment $\mu$, factor intensity $\theta$, wage $w$, $H(x) = h_w(x)/h_f(\mu(x))$ and the derivatives of $F$ evaluated at $(x, \mu(x), \theta(x), 1)$,
 
 $$\mu'(x) = \frac{H(x)}{\theta(x)}, \qquad \theta'(x) = \frac{H(x)\, F_{23} - F_{14}}{F_{34}}, \qquad w'(x) = \frac{F_1}{\theta(x)}.$$
 

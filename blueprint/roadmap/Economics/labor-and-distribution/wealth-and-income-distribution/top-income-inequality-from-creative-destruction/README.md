@@ -1,7 +1,7 @@
 
 # Top income inequality from creative destruction
 
-Jones and Kim explain the Pareto tail of top incomes and its rise by the interaction of entrepreneurial effort and creative destruction. Entrepreneurs grow their human capital, and with it their income, by a geometric Brownian motion whose drift depends on effort, until they are replaced. The stationary income distribution is Pareto, and power-law inequality rises with the effectiveness of effort and falls with creative destruction. Here the entrepreneur's problem is defined, optimal effort is verified, the stationary Pareto distribution is derived with its uniqueness, its comparative statics are proved, and growth and creative destruction on the balanced growth path are computed. The general equilibrium with endogenous research and the quantitative analysis are planned statements of this card, still to break down.
+Jones and Kim explain the Pareto tail of top incomes and its rise by the interaction of entrepreneurial effort and creative destruction. Entrepreneurs grow their human capital, and with it their income, by a geometric Brownian motion whose drift depends on effort, until they are replaced. The stationary income distribution is Pareto, and power-law inequality rises with the effectiveness of effort and falls with creative destruction.
 
 ## Idea
 

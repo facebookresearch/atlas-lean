@@ -4,7 +4,7 @@
 In the [single-type process](the-single-type-process-is-a-geometric-product.md), with $\upsilon \in (0, 1)$ and $\psi(z) = \mathbb E[G^z]$:
 
 1. the equation $\upsilon \psi(z) = 1$ has at most one positive and at most one negative solution;
-2. if $\psi(z) < \infty$ for all $z > 0$ and $\mathbb P(G > 1) > 0$, it has exactly one positive solution $\alpha$, and, for $z \ge 0$, the stationary $S$ has $\mathbb E[S^z] < \infty$ exactly when $z < \alpha$.
+2. if $\psi(z) < \infty$ for all $z > 0$ and $\mathbb P(G > 1) > 0$, it has exactly one positive solution $\alpha$.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ In the [single-type process](the-single-type-process-is-a-geometric-product.md),
 
 $$\psi(z) \ge (1 + \varepsilon)^z\, \mathbb P(G > 1 + \varepsilon) \to \infty.$$
 
-The intermediate value theorem then gives a positive root, unique by item 1. By the signs in item 1, for $z \ge 0$, $\upsilon\psi(z) < 1$ exactly when $z < \alpha$, and the moment formula of the single-type page gives the finiteness claim.
+The intermediate value theorem then gives a positive root, unique by item 1.
 
 ## Sources
 - B. K. Beare and A. A. Toda, "Determination of Pareto exponents in economic models driven by Markov multiplicative processes", *Econometrica* 90(4):1811–1833, 2022, <https://doi.org/10.3982/ECTA17984> (version read: the typeset journal article): Section 4, Propositions 1 and 2 specialized to $N = 1$.

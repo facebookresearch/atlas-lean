@@ -1,11 +1,11 @@
 
 # Intra-firm bargaining and Shapley values
 
-Brügemann, Gautier and Menzio revisit the bargaining game Stole and Zwiebel proposed for a firm that negotiates wages with many workers. Its equilibrium payoffs are not the Shapley values: the $i$-th worker in the bargaining order captures half as much of the gains from trade as the one before. A modified game, in which a breakdown does not erase earlier agreements, implements the Shapley values. Here the environment is defined, the Shapley values of the firm–worker game are derived, and the efficiency and order-dependence of the Stole–Zwiebel payoffs and their difference from the Shapley values are proved. The equilibrium characterizations of the two games (the source's Theorems 1 and 2) and its results on hiring incentives are planned statements of this card, still to break down.
+Brügemann, Gautier and Menzio revisit the bargaining game Stole and Zwiebel proposed for a firm that negotiates wages with many workers. Its equilibrium payoffs are not the Shapley values: the $i$-th worker in the bargaining order captures half as much of the gains from trade as the one before. A modified game, the Rolodex game, in which a worker who rejects the firm's counteroffer moves to the end of the queue, implements the Shapley values.
 
 ## Idea
 
-When a breakdown erases earlier agreements, the firm's marginal cost of paying an early worker more is reduced by the lower wages it can then negotiate with later workers. So early workers capture more. When agreements survive, every session splits gains one for one, which reproduces the Shapley recursion.
+When a breakdown erases earlier agreements, the firm's marginal cost of paying an early worker more is reduced by the lower wages it can then negotiate with later workers. So early workers capture more. When a worker who rejects a counteroffer moves to the end of the queue, every worker is in the position of the last worker in the queue, so every player captures an equal share of the gains, which reproduces the Shapley recursion.
 
 ## Background
 

@@ -9,7 +9,7 @@ In the [economy with directed search on the job and dynamic contracts](directed-
 
 ## Proof depends on
 
-- [Schauder–Tychonoff fixed-point theorem](../../../../Analysis/fixed-point-theory/schauder-tychonoff-fixed-point-theorem/schauder-tychonoff-fixed-point-theorem.md): a proof prerequisite.
+- [Schauder–Tychonoff fixed-point theorem](../../../../Analysis/fixed-point-theory/fixed-points-by-finite-dimensional-approximation/schauder-tychonoff.md): a proof prerequisite.
 
 The proof is not yet broken down into graph pages; see Expansion.
 

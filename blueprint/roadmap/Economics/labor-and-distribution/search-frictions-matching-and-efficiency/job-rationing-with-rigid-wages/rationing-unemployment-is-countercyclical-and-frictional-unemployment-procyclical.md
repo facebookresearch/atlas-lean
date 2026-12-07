@@ -1,7 +1,7 @@
 
 # Rationing unemployment is countercyclical and frictional unemployment procyclical
 
-In the rationing model of the [static search equilibrium with recruiting costs](static-search-equilibrium-with-recruiting-costs.md), fix $c > 0$. Let $U(a) = 1 - N(a, c)$, $U^R(a) = 1 - N^R(a)$ and $U^F(a) = U(a) - U^R(a)$. Then on $(0, a^R)$, $U$ and $U^R$ are differentiable and strictly decreasing in technology $a$, and $U^F$ is differentiable and strictly increasing: in a downturn, rationing unemployment rises and frictional unemployment falls.
+In the rationing model of the [static search equilibrium with recruiting costs](static-search-equilibrium-with-recruiting-costs.md), fix $c > 0$. Let $U(a) = 1 - N(a, c)$, $U^R(a) = 1 - N^R(a)$ and $U^F(a) = U(a) - U^R(a)$. Then on $(0, a^R)$, $U$ and $U^R$ are differentiable with negative derivative in $a$, and $U^F$ is differentiable with positive derivative: in a downturn, rationing unemployment rises and frictional unemployment falls.
 
 ## Depends on
 

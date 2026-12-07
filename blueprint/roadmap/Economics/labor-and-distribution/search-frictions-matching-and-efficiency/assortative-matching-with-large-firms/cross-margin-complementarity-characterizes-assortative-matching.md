@@ -1,12 +1,12 @@
 
 # Cross-margin complementarity characterizes assortative matching
 
-In the [assignment economy with large firms](assignment-economy-with-large-firms.md), consider the *cross-margin complementarity* condition on $[0, \infty)^4$,
+In the [assignment economy with large firms](assignment-economy-with-large-firms.md), consider the *cross-margin complementarity* condition on $(0, \infty)^4$,
 
 $$F_{12} F_{34} \ge F_{23} F_{14}.$$
 
-1. (sufficiency) If $F_{12} F_{34} > F_{23} F_{14}$ everywhere on $[0, \infty)^4$, then for all type measures $H_w$ and $H_f$, every equilibrium has positive assortative matching.
-2. (necessity) If for all type measures $H_w$ and $H_f$ some equilibrium has positive assortative matching, then $F_{12} F_{34} \ge F_{23} F_{14}$ everywhere on $[0, \infty)^4$.
+1. (sufficiency) If $F_{12} F_{34} > F_{23} F_{14}$ everywhere on $(0, \infty)^4$, then for all type measures $H_w$ and $H_f$, every equilibrium has positive assortative matching.
+2. (necessity) If for all type measures $H_w$ and $H_f$ some equilibrium has positive assortative matching, then $F_{12} F_{34} \ge F_{23} F_{14}$ everywhere on $(0, \infty)^4$.
 3. The same holds for negative assortative matching with the inequalities reversed.
 
 ## Depends on
@@ -42,4 +42,4 @@ The proof is not yet broken down into graph pages; it needs the following (proof
 - the existence of the equilibria the statement quantifies over is not claimed here; the statement concerns those that exist.
 
 ## Sources
-- J. Eeckhout and P. Kircher, "Assortative matching with large firms", *Econometrica* 86(1):85–132, 2018, <https://doi.org/10.3982/ECTA14450> (version read: the authors' accepted manuscript in the University of Edinburgh repository; its numbering may differ from the journal article): Section 3.1, Proposition 1 with condition (13) and its proof sketch, and the remaining proof in the Appendix (Parts I and II, with (18)–(23)). The source states the condition on $\mathbb R_+^4 = [0, \infty)^4$.
+- J. Eeckhout and P. Kircher, "Assortative matching with large firms", *Econometrica* 86(1):85–132, 2018, <https://doi.org/10.3982/ECTA14450> (version read: the authors' accepted manuscript in the University of Edinburgh repository; its numbering may differ from the journal article): Section 3.1, Proposition 1 with condition (13) and its proof sketch, and the remaining proof in the Appendix (Parts I and II, with (18)–(23)).

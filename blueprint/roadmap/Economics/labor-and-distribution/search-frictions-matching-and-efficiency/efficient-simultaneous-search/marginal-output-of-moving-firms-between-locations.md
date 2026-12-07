@@ -28,4 +28,4 @@ $$\frac{d}{dr} \bigl[ (1 - r)(1 - e^{-\mu_1}) \bigr] = -(1 - e^{-\mu_1}) + e^{-\
 Adding the two parts gives the formula.
 
 ## Sources
-- P. Kircher, "Efficiency of simultaneous search", *Journal of Political Economy* 117(5):861–913, 2009, <https://doi.org/10.1086/644791> (version read: the typeset journal article): Section III, the first-order condition (8) and its derivation in footnote 12. A finite-difference check at $g_1 = 0.3$, $g_2 = 0.5$, $v = 0.9$ agrees with the formula to $10^{-10}$ at $r = 0.2$, $0.4$ and $0.6$.
+- P. Kircher, "Efficiency of simultaneous search", *Journal of Political Economy* 117(5):861–913, 2009, <https://doi.org/10.1086/644791> (version read: the typeset journal article): Section III, the first-order condition (8) and its derivation in footnote 12.

@@ -1,7 +1,7 @@
 
 # The constructed ladder is monotone
 
-Let $M \ge 2$ and consider [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) at $(M, h_M)$, with $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$ (the second half of Assumption 1). If $0 < h_M \le 1 - e^{-\bar a}$, that is $a_M \le \bar a$, then the construction is defined at $(M, h_M)$, and for all $2 \le i \le M$:
+Let $M \ge 2$ and consider [the ladder constructed from the top hiring probability](the-ladder-constructed-from-the-top-hiring-probability.md) at $(M, h_M)$, with $(r + \sigma)/\lambda_1 > f(\bar a)/\bar a$ (the second half of Assumption 1). If $h_M$ satisfies the source's condition (24), $1 - (1 + \bar a)e^{-\bar a} < h_M \le 1 - e^{-\bar a}$, then for all $2 \le i \le M$:
 
 1. $a_{i-1} < a_i \le \bar a$, $h_{i-1} < h_i$ and $q_{i-1} > q_i$;
 2. $(r + \sigma)/\lambda_1 > f(a_{i-1})/a_{i-1}$;
@@ -58,4 +58,4 @@ The proof is not yet broken down into graph pages; it needs:
 - [the monotonicity of the urn-ball share functions](monotonicity-of-the-urn-ball-share-functions.md) is proved (proof prerequisite).
 
 ## Sources
-- A. Delacroix and S. Shi, "Directed search on the job and the wage ladder", *International Economic Review* 47(2):651–699, 2006, <https://doi.org/10.1111/j.1468-2354.2006.00392.x> (version read: the typeset journal article): Section 4.3, Proposition 2, (32)–(34), and its proof in Appendix C with (C.1) and (C.2). The source states the proposition for $h_M$ satisfying (24); parts 1–3 use only its upper bound. That the construction is defined is implicit in the source and is shown here. The comparative statics (35) are on [their own page](the-constructed-ladder-rises-with-the-top-hiring-probability.md).
+- A. Delacroix and S. Shi, "Directed search on the job and the wage ladder", *International Economic Review* 47(2):651–699, 2006, <https://doi.org/10.1111/j.1468-2354.2006.00392.x> (version read: the typeset journal article): Section 4.3, Proposition 2, (32)–(34), and its proof in Appendix C with (C.1) and (C.2). The comparative statics (35) are on [their own page](the-constructed-ladder-rises-with-the-top-hiring-probability.md).

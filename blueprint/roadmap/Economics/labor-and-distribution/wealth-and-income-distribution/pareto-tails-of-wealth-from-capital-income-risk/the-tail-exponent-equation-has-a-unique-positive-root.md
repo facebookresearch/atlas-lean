@@ -1,7 +1,7 @@
 
 # The tail exponent equation has a unique positive root
 
-Let $\alpha$ be a random variable taking finitely many values, all positive, with $\mathbb E[\alpha] < 1$ and $\mathbb P(\alpha > 1) > 0$. Put $\varphi(s) = \mathbb E[\alpha^s]$. Then there is exactly one $\mu > 0$ with $\varphi(\mu) = 1$; moreover $\mu > 1$, and $\varphi(s) < 1$ for $0 < s < \mu$ while $\varphi(s) > 1$ for $s > \mu$.
+Let $\alpha$ be a random variable taking finitely many values, all positive, with $\mathbb E[\alpha] < 1$ and $\mathbb P(\alpha > 1) > 0$. Put $\varphi(s) = \mathbb E[\alpha^s]$. Then there is exactly one $\mu > 0$ with $\varphi(\mu) = 1$; moreover $\mu > 1$.
 
 ## Depends on
 

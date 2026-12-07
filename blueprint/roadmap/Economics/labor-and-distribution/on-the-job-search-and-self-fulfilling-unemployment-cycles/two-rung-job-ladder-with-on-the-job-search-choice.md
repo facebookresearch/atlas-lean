@@ -17,7 +17,7 @@ $$r\underline J_t = p\underline y - \underline w_t - [\lambda(\Omega_t)m(\theta_
 
 Wages are those of sequential auctions with offer matching, which the source's equilibrium definition fixes as
 
-$$\underline w_t = p\Bigl[b\,\frac{r + \lambda(\Omega_t)m(\theta_t) + \delta}{r + \delta} - \frac{\lambda(\Omega_t)m(\theta_t)}{r + \delta}\,\underline y + \Omega_t k\Bigr], \qquad \bar w_t = p\bar y,$$
+$$\underline w_t = p\Bigl[b\,\frac{r + \lambda(\Omega_t)m(\theta_t) + \delta}{r + \delta} - \frac{\lambda(\Omega_t)m(\theta_t)}{r + \delta}\,\underline y + \Omega_t k\Bigr], \qquad \bar w_t = p\underline y,$$
 
 and the stocks evolve by
 

@@ -5,7 +5,7 @@ Homogeneous sellers each own one unit of a good that every buyer values at $1$ (
 
 $$n\, P_n(\lambda) = \lambda\, Q_n(\lambda) \qquad (n \ge 1),$$
 
-and $0 < P_0(\lambda) < 1$.
+and $0 < P_0(\lambda) < 1$. Each $P_n$ is twice differentiable, and the source's first-order stochastic dominance conditions (2) and the strict convexity of $P_0$ (3) hold.
 
 A selling *mechanism* $m$ specifies, for each number $n \ge 1$ of buyers who meet the seller, an expected payoff $\pi^m_n$ for the seller and an expected payoff $u^m_n$ for each of the $n$ buyers, with $\pi^m_n + n u^m_n \le 1$. It is a *full-trade* mechanism if $\pi^m_n + n u^m_n = 1$ for every $n \ge 1$. At buyer–seller ratio $\lambda$, assuming the series below converge absolutely, the seller's expected payoff and each buyer's expected payoff are
 

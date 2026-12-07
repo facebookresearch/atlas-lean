@@ -9,7 +9,7 @@ and capital relative to the wage bill is
 
 $$k^s(r) = \frac{K}{\bar w} = \frac{1 - \rho/r}{p \sigma + \rho - r}.$$
 
-The function $k^s$ is continuous and strictly increasing on $(\rho, \rho + p\sigma)$, from $0$ to $\infty$. At such an $r$, the net capital share is $r k^s/(r k^s + 1) = (r - \rho)/(p \sigma)$.
+The function $k^s$ is continuous and strictly increasing on $(\rho, \rho + p\sigma)$.
 
 ## Depends on
 

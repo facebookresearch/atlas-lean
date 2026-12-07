@@ -3,7 +3,7 @@
 
 In the [marriage model with search frictions](search-equilibrium-in-the-ntu-marriage-model.md), assume Assumption 1: $f(x, y)$ is strictly increasing in $y$. Then in every search equilibrium $(V, M, u)$ and for every type $x$:
 
-1. $0 \le V(x) < f(x, 1)$;
+1. $0 \le V(x) \le f(x, 1)$;
 2. $A(x) = [a(x), 1]$, where $a(x) = \min A(x)$, and type $x$ is strictly willing to accept every $z > a(x)$: $f(x, z) > V(x)$;
 3. if $a(x) > 0$ then $f(x, a(x)) = V(x)$, and if $a(x) = 0$ then $f(x, 0) \ge V(x)$;
 4. $\Omega(x) = \{ y : a(y) \le x \}$ and $M(x) = \{ y : y \ge a(x),\ x \ge a(y) \}$.

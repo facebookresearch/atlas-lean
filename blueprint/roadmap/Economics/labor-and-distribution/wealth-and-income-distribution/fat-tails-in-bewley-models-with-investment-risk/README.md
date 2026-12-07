@@ -12,7 +12,7 @@ Without earnings, CRRA utility makes consumption proportional to wealth, with th
 - [Stationary wealth has a fat tail](stationary-wealth-has-a-fat-tail.md)
 - [The linear saving rule satisfies the Euler and transversality conditions](the-linear-saving-rule-satisfies-the-euler-and-transversality-conditions.md)
 - [The linear saving rule is optimal without earnings](the-linear-saving-rule-is-optimal-without-earnings.md)
-- [The tail exponent of the linear bound exceeds one](the-tail-exponent-of-the-linear-bound-exceeds-one.md)
+- [Moments of the linear bound for capital income risk](the-tail-exponent-of-the-linear-bound-exceeds-one.md)
 - [Income fluctuation problem with capital income risk](income-fluctuation-problem-with-capital-income-risk.md): the definitions
 
 ## Sources
