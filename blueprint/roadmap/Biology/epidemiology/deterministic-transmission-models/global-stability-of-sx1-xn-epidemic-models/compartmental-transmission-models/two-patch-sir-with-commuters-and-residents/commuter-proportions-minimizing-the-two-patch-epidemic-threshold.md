@@ -20,7 +20,9 @@ the map $N_{1c}\mapsto\tilde{\mathcal R}_{1,2}$ is increasing at $(N_{1c},N_{2c}
 
 ## Depends on
 
-- [Reproduction number of the two-patch commuter SIR model](reproduction-number-of-the-two-patch-commuter-sir-model.md)
+- [Threshold of the two-patch commuter SIR model](threshold-of-the-two-patch-commuter-sir-model.md)
+- [Bounds on the two-patch commuter SIR threshold](bounds-on-the-two-patch-commuter-sir-threshold.md)
+- [Commuter SIR threshold as a convex combination](commuter-sir-threshold-as-a-convex-combination.md)
 
 ## Expansion
 
