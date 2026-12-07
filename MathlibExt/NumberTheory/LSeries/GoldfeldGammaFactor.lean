@@ -30,10 +30,12 @@ namespace MetaMathlibExt
 /-- **The archimedean factors of Goldfeld's condition (C3) for a newform and its twist.** For
 positive reals `N` and `d`, put `M = N / (4π²)` and `γ(s) = M^s Γ(s)²`. Then for every complex `s`,
 $$d^s \gamma(s) = \bigl(N^{s/2} (2\pi)^{-s} \Gamma(s)\bigr)
-  \bigl((N d^2)^{s/2} (2\pi)^{-s} \Gamma(s)\bigr),$$
-the product of the archimedean factors of `Λ(f, s)` and `Λ(f ⊗ χ, s)` for a newform `f` of level `N`
-and its twist `f ⊗ χ` of level `N d²`. So `d^s γ(s) Ψ(s) G(s) = Λ(f, s) Λ(f ⊗ χ, s)` when
-`Ψ G = L(f, s) L(f ⊗ χ, s)`.
+  \bigl((N d^2)^{s/2} (2\pi)^{-s} \Gamma(s)\bigr).$$
+
+Background, not proved here: Oesterlé applies this with `f` a normalised weight-two newform of
+level `N` and `χ` a primitive quadratic character of conductor `d` coprime to `N`, so that the
+twist `f ⊗ χ` has level `N d²`; the two factors on the right are then the archimedean factors of
+`Λ(f, s)` and `Λ(f ⊗ χ, s)`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C3) of §3 and §4.1 (`M = N/4π²`). -/
