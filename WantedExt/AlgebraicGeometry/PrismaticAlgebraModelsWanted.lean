@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange
+public import MathlibExt.AlgebraicGeometry.PrismaticCoefficientAlgebraMap
 
 /-!
 # Normalized prismatic algebra and Cartesian base-change requests
@@ -74,12 +74,10 @@ public def_wanted algebraHypermodel
 public def_wanted cosimplicialAlgebra
     (A : Type) [CommRing A] (F : AlgebraDiagram A) : AlgebraAssembly F
 
-/-- Realize the actual coefficient ring maps as a cup/unit-preserving cochain map. -/
-public def_wanted coefficientAlgebraMap
-    (A B : Type) [CommRing A] [CommRing B] (f : A →+* B)
-    (F : AlgebraDiagram A) (G : AlgebraDiagram B)
-    (c : CoefficientRingMap f F G) (M : AlgebraAssembly F) (N : AlgebraAssembly G) :
-    AlgebraMap f F G c M N
+@[deprecated MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange.coefficientAlgebraMap
+  (since := "2026-12-03")]
+alias coefficientAlgebraMap :=
+  MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange.coefficientAlgebraMap
 
 /-- Compatible algebra hyperresolutions along a base change: let $p$ be a prime, $(A, I) \to (B, J)$
 a map of bounded prisms and $g : Y \to X$ a map from a $p$-adic formal scheme over

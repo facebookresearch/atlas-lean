@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GobelResidueExponentPeriod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8daa3e3c40dc78271300ac496bd08e0437d3c5fa097ec3484d81f3a9bb968e83", "rationale": "Moved the residue sequence and its proved exponent periodicity theorem from WantedExt/NumberTheory/GobelResidueWanted.lean, preserving the names, statements, and docstrings. The moved docstrings retain ATLAS-side changes whose backport is pending. Also: Generalize the residue recursion and its periodicity to arbitrary seeds, retaining the seed-two interface. Also: Credit the sources of the seeded recursion and periodicity in the module references and name the seed-two specialization explicitly. Also: Credit Matsuhira, Matsusaka and Tsuchida for the residue recursion and exponent periodicity. Also: Correct the third author's name. Also: State the initial index and failure propagation of the seeded residue sequence explicitly. Also: State the seeded recurrence and correct both citations; require explicit use of the successor equation."}
+  ]
+}

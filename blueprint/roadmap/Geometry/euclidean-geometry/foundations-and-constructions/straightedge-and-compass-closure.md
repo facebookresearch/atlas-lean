@@ -8,9 +8,13 @@ Let $S$ be a finite set of points of $\mathbb R^2$ containing at least two disti
 
 Here a curve is a line or a circle. Coincident lines or circles therefore do not allow arbitrary points to be marked; tangencies, which give a single intersection, are permitted. Either point of a two-point intersection can be marked. No other arbitrary-point or limiting operation is allowed. The compass in operation 2 need not preserve its opening when moved.
 
-Write $C(S)$ for the set of points that can occur after finitely many such operations. A line is specified by two distinct constructed points; a circle is specified by its constructed center and a constructed point on it. The **compass-only closure** $M(S)$ is defined by the same rules with operation 1 omitted and only circles used in operation 3.
+Write $C(S)$ for the set of points that can occur after finitely many such operations. A line is specified by two distinct constructed points; a circle is specified by its constructed center and a constructed point on it.
 
-For the normalized initial set $U=\{(0,0),(1,0)\}$, these definitions distinguish the geometric procedure from the algebraic definition of a [constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
+## Related models
+
+Constructions using only circles have a separate [compass-only point closure](compass-only-point-constructions.md).
+
+For the normalized initial set $U=\{(0,0),(1,0)\}$, this definition distinguishes the geometric procedure from the algebraic definition of a [constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
 
 ## Depends on
 
@@ -22,6 +26,5 @@ None; this page defines the construction model.
 
 ## Sources
 
-- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), §8.1.3 “Constructible Numbers”, for finite straightedge-and-compass constructions and the line/circle intersection operations. Its distance-transfer compass convention agrees with the collapsing-compass convention by the compass equivalence theorem.
-- Joseph Lipman, [*Notes and Exercises on Constructibility*](https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf), Purdue MA 553, Fall 2009, Corollary to Theorem 1 and Theorem 1′, for the algebraic correspondence. The notes take the axioms of a constructible collection from the lecture; the finite operational rules here are specified explicitly rather than quoted from those notes.
-- [Mohr–Mascheroni theorem](https://en.wikipedia.org/wiki/Mohr%E2%80%93Mascheroni_theorem), “Constructive proof: Outline” and “Compass equivalence theorem (circle translation)”, for the elementary operations and the collapsing-compass convention.
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), remixed by Oscar Levin, Annual Remixed Edition 2020, §8.1.3 “Constructible Numbers”, for finite straightedge-and-compass constructions and the line/circle intersection operations. Its distance-transfer compass convention agrees with the collapsing-compass convention used here by Euclid, *Elements*, Book I, [Proposition 2](https://mathcs.clarku.edu/~djoyce/java/elements/bookI/propI2.html) (D. E. Joyce's edition and guide); see also Godfried Toussaint, *A new look at Euclid's second proposition*, *The Mathematical Intelligencer* 15(3) (1993), 12–23.
+- Vladimir Uspenskiy and Alexander Shen, [*Algorithms and Geometric Constructions*](https://arxiv.org/abs/1805.12579v1), arXiv v1, May 31, 2018, §2, for finite point derivations. Their compass transfers a marked distance; the circle rule here uses its center and a marked point on it.

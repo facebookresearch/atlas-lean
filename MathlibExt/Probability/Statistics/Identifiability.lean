@@ -50,8 +50,8 @@ def IsIdentifiedBy {Θ X : Type*} [MeasurableSpace X] (P : Θ → Measure X) (τ
 
 set_option linter.unusedVariables false in
 /-- **Two-point indistinguishability.** If two parameters have the same observation law and
-estimand values more than `2ε` apart, the `ε`-success events of any fixed measurable estimator
-`δ` at the two parameters have total probability at most `1`. -/
+estimand values more than `2ε` apart, with `0 ≤ ε`, the `ε`-success events of any fixed measurable
+estimator `δ` at the two parameters have total probability at most `1`. -/
 theorem two_point_lower_bound {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
     [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ} (hε : 0 ≤ ε)
@@ -128,8 +128,8 @@ theorem hasLaw_of_hasLaw_tuple_pi_of_mem
   exact ⟨hX, e1.symm.trans e2⟩
 
 /-- **Identification lifts to the iid n-sample model.** If `τ` is identified by the
-one-observation laws, it is identified by the `n`-sample product laws, for every `n`
-with an index. -/
+one-observation laws (all probability measures), it is identified by the `n`-sample product
+laws, for every `n` with an index. -/
 theorem IsIdentifiedBy.of_n_sample
     {Θ S : Type*} [MeasurableSpace S] (P : Θ → Measure S) (τ : Θ → ℝ)
     [∀ θ, IsProbabilityMeasure (P θ)]

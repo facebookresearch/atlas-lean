@@ -25,7 +25,8 @@ not an assumption about the model's absolute clock.
 
 ## Proof depends on
 
-- [Finite-chain absorption equations](../../finite-markov-chains/absorption-probabilities-and-mean-absorption-tim.md)
+- [Geometric tail of the absorption time](../../finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](../../finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 
 ## Expansion

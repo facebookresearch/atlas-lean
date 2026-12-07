@@ -16,14 +16,6 @@ and, with $\lambda = hc/E$ and $\lambda' = hc/E'$, the Compton shift is $\lambda
 
 The relation is linear in $1 - \cos\theta$ in the variable $1/E'$, which is the form used to fit scattering data. The electron's binding energy is neglected (the target electron is taken free and at rest).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write the electron's final energy from energy conservation, $E_e = E - E' + mc^2$, and its momentum from momentum conservation, $p_e = p - p'$, so $c^2|p_e|^2 = E^2 + E'^2 - 2EE'\cos\theta$. Substituting into $E_e^2 = (mc^2)^2 + c^2|p_e|^2$ and cancelling gives $mc^2(E - E') = EE'(1 - \cos\theta)$, which rearranges into each displayed form; strict monotonicity of $T_e$ follows since $E'$ decreases as $1 - \cos\theta$ increases.

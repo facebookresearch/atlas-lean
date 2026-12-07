@@ -6,6 +6,7 @@ A randomized algorithm (a *mechanism*) is differentially private when changing o
 
 - [Differential privacy](differentially-private.md)
 - [Neighbouring histograms](histogram-adj.md)
+- [Single-record characterization of histogram adjacency](histogram-adj-iff-eq-or-add-single.md)
 - [Neighbouring row databases](hamming-adj.md)
 - [Monotonicity of the privacy parameters](mono.md)
 - [Pure differential privacy as a measure inequality](differentially-private-zero-iff-le-smul.md)

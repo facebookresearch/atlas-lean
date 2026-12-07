@@ -16,14 +16,9 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [The record automaton decides parity games](the-record-automaton-decides-parity-games.md)
 - [Parity games are solvable in quasipolynomial time](parity-games-are-solvable-in-quasipolynomial-time.md)
 - [Parity games with few priorities are solvable in polynomial time](parity-games-with-few-priorities-are-solvable-in.md)
-- [Universal trees](universal-trees.md)
-- [Quasipolynomial universal trees](quasipolynomial-universal-trees.md)
-- [Ordered trees and progress measures](ordered-trees-and-progress-measures.md)
-- [Fundamental theorem for progress measures](fundamental-theorem-for-progress-measures.md)
-- [Progress measures over a universal tree characterize the winner](progress-measures-over-a-universal-tree.md)
-- [Value iteration over a universal tree solves parity games in quasi-linear space](value-iteration-over-a-universal-tree.md)
+- [Ordered and universal trees](ordered-and-universal-trees/README.md)
+- [Progress measures](progress-measures/README.md)
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
-- [Quasipolynomial lower bound on universal trees](quasipolynomial-lower-bound-on-universal-trees.md)
 - [Quasipolynomial lower bound on separating safety automata](quasipolynomial-lower-bound-on-separating-safety-automata.md)
 - [A quasipolynomial attractor decomposition algorithm](a-quasipolynomial-attractor-decomposition-algorithm.md)
 - [Strategy improvement for parity games](strategy-improvement-for-parity-games.md)
@@ -33,3 +28,16 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Zielonka's recursive parity game solver](zielonka-solve.md)
 - [Correctness of Zielonka's recursive solver](zielonka-solver-wanted.md)
+
+## Parity Records
+
+- [Checking an i-sequence by interval maxima](is-isequence-iff-interval-sup.md)
+- [Characterization of the record threshold](record-top-eq-iff.md)
+- [Recognizing the initial record](eq-initial-iff.md)
+- [Computing the updated entries from the eligible indices](update-entry-of-eligible.md)
+- [When an update declares a win](declared-win-update-iff.md)
+
+## Separating automata for parity games
+
+- [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
+- [Accepts iff](accepts-iff.md)

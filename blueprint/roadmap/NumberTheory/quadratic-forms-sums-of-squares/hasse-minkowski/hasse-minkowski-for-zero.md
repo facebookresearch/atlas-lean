@@ -1,23 +1,16 @@
 # Hasse–Minkowski theorem for zeros of rational quadratic forms
 
-Let $f(x) = \sum_{i,j=1}^n a_{ij} x_i x_j$ be a quadratic form with rational coefficients
-($a_{ij} = a_{ji} \in \mathbb{Q}$, $n \geq 1$). Then $f$ has a nonzero zero in $\mathbb{Q}^n$ if and only
-if it has a nonzero zero in $\mathbb{R}^n$ and a nonzero zero in $\mathbb{Q}_p^n$ for every prime $p$.
+Let $f(x) = \sum_{i,j=1}^n a_{ij} x_i x_j$ with $a_{ij} \in \mathbb{Q}$. Then $f$ has a nonzero zero in $\mathbb{Q}^n$ if and only if it has a nonzero zero in $\mathbb{R}^n$ and a nonzero zero in $\mathbb{Q}_p^n$ for every prime $p$.
 
-The direct implication is clear. For the converse, $f$ is equivalent over $\mathbb{Q}$ to a diagonal form
-$\langle a_1, \dots, a_n \rangle$, and a linear change of variables over $\mathbb{Q}$ preserves having a
-nonzero zero over each of $\mathbb{Q}$, $\mathbb{R}$ and $\mathbb{Q}_p$. If some $a_i = 0$, the $i$-th basis
-vector is a zero. Otherwise induction on $n$: for $n = 1$ there is no nonzero zero over any
-$\mathbb{Q}_p$, and the cases $n = 2$, $3$, $4$ and the step to $n \geq 5$ are the pages below.
+## Remarks
 
-## Depends on
+Sutherland (Theorem 11.12) and Serre (Chapter IV, §3.2) take $a_{ij} = a_{ji}$ and $n \geq 1$; here the matrix need not be symmetric, the form being that of the symmetrized matrix, and $n$ may be $0$, when neither side holds.
 
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md), for the fields $\mathbb{Q}_p$
+The direct implication is clear. For the converse, $f$ is equivalent over $\mathbb{Q}$ to a [diagonal form](../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md) $\langle a_1, \dots, a_n \rangle$, and a linear change of variables over $\mathbb{Q}$ preserves having a nonzero zero over each of $\mathbb{Q}$, $\mathbb{R}$ and $\mathbb{Q}_p$; the [diagonal case](exists-diagonal-eq-zero-iff-forall-local.md) then applies. If some $a_i = 0$, the $i$-th basis vector is a zero. Otherwise induction on $n$: for $n = 1$ there is no nonzero zero over any $\mathbb{Q}_p$, and the cases $n = 2$, $3$, $4$ and the step to $n \geq 5$ are the pages below.
 
-## Proof depends on
+## Informally uses
 
-- [Diagonalization of quadratic forms](../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md), for the reduction to a diagonal form
-- [Hasse–Minkowski theorem for binary forms](binary-case.md), for $n = 2$
+- [Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$](binary-case.md), for $n = 2$
 - [Hasse–Minkowski theorem for diagonal ternary forms over $\mathbb{Q}$](exists-ternary-eq-zero-of-forall-local.md), for $n = 3$
 - [Hasse–Minkowski theorem for diagonal quaternary forms over $\mathbb{Q}$](exists-quaternary-eq-zero-of-forall-loca.md), for $n = 4$
 - [Hasse–Minkowski theorem in rank at least five, from the two ranks below](inductive-step-rank-five.md), for $n \geq 5$

@@ -325,6 +325,14 @@ def seedOf (g : Fin 2) : Fin 2 → ℤ := fun i => if i = g then 0 else 1
 
 def PingInv (g : Fin 2) (u : Fin 2 → ℤ) : Prop := |u (g + 1)| < |u g| ∧ 1 < |u g|
 
+/-- The power `![sanA, sanB] g ^ n` adds `2 * n * v (g + 1)` to the coordinate `g` of `v` and
+leaves the other coordinate `g + 1` unchanged. -/
+private theorem sanov_zpow_mulVec (g : Fin 2) (n : ℤ) (v : Fin 2 → ℤ) :
+    (((![sanA, sanB] g ^ n : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)).mulVec v
+      = Function.update v g (v g + 2 * n * v (g + 1)) := by
+  funext i
+  fin_cases g <;> fin_cases i <;> simp [sanA_zpow_mulVec, sanB_zpow_mulVec]
+
 theorem pingInv_syllProd :
     ∀ (t : List (Fin 2 × ℤ)) (p : Fin 2 × ℤ),
       List.IsChain (fun a b => a.1 ≠ b.1) (p :: t) →
@@ -342,22 +350,11 @@ theorem pingInv_syllProd :
       rw [abs_mul]
       norm_num
       linarith
-    rcases eq_or_ne g 0 with rfl | hgne
-    · rw [show syllProd [((0 : Fin 2), n)] = sanA ^ n from by simp [syllProd],
-        sanA_zpow_mulVec]
-      unfold PingInv seedOf
-      simp only [List.getLast_singleton']
-      constructor <;> simpa using h2
-    · have hg1 : g = 1 := by
-        fin_cases g
-        · exact absurd rfl hgne
-        · rfl
-      subst hg1
-      rw [show syllProd [((1 : Fin 2), n)] = sanB ^ n from by simp [syllProd],
-        sanB_zpow_mulVec]
-      unfold PingInv seedOf
-      simp only [List.getLast_singleton']
-      constructor <;> simpa using h2
+    rw [show syllProd [(g, n)] = ![sanA, sanB] g ^ n from by simp [syllProd],
+      sanov_zpow_mulVec]
+    unfold PingInv seedOf
+    simp only [List.getLast_singleton']
+    constructor <;> simpa using h2
   | cons q t' ih =>
     intro p halt hexp
     cases halt with
@@ -365,50 +362,21 @@ theorem pingInv_syllProd :
     have hIH := ih q hrest (fun x hx => hexp x (List.mem_cons_of_mem _ hx))
     obtain ⟨g, n⟩ := p
     have hn : n ≠ 0 := hexp _ List.mem_cons_self
-    rcases eq_or_ne g 0 with rfl | hgne
-    · have hq1 : q.1 = 1 := by
-        rcases q with ⟨gq, m⟩
-        fin_cases gq
-        · simp at hpq
-        · rfl
-      rw [hq1] at hIH
-      obtain ⟨hdom, hgrow⟩ := hIH
-      rw [show syllProd (((0 : Fin 2), n) :: q :: t') = sanA ^ n * syllProd (q :: t') from
-          by simp [syllProd],
-        SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, sanA_zpow_mulVec]
-      unfold PingInv
-      have hdom' : |(((syllProd (q :: t') : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).mulVec
-          (seedOf ((q :: t').getLast (List.cons_ne_nil q t')).1)) 0|
-          < |(((syllProd (q :: t') : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).mulVec
-          (seedOf ((q :: t').getLast (List.cons_ne_nil q t')).1)) 1| := hdom
-      have hstep := abs_lt_abs_add_two_mul hn hdom'
-      constructor
-      · simpa using hstep
-      · simpa using lt_trans hgrow hstep
-    · have hg1 : g = 1 := by
-        fin_cases g
-        · exact absurd rfl hgne
-        · rfl
-      subst hg1
-      have hq0 : q.1 = 0 := by
-        rcases q with ⟨gq, m⟩
-        fin_cases gq
-        · rfl
-        · simp at hpq
-      rw [hq0] at hIH
-      obtain ⟨hdom, hgrow⟩ := hIH
-      rw [show syllProd (((1 : Fin 2), n) :: q :: t') = sanB ^ n * syllProd (q :: t') from
-          by simp [syllProd],
-        SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, sanB_zpow_mulVec]
-      unfold PingInv
-      have hdom' : |(((syllProd (q :: t') : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).mulVec
-          (seedOf ((q :: t').getLast (List.cons_ne_nil q t')).1)) 1|
-          < |(((syllProd (q :: t') : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).mulVec
-          (seedOf ((q :: t').getLast (List.cons_ne_nil q t')).1)) 0| := hdom
-      have hstep := abs_lt_abs_add_two_mul hn hdom'
-      constructor
-      · simpa using hstep
-      · simpa using lt_trans hgrow hstep
+    have hq : q.1 = g + 1 := by
+      rcases q with ⟨gq, m⟩
+      fin_cases g <;> fin_cases gq <;> simp_all
+    have hg : g + 1 + 1 = g := by fin_cases g <;> rfl
+    rw [hq] at hIH
+    obtain ⟨hdom, hgrow⟩ := hIH
+    rw [hg] at hdom
+    rw [show syllProd ((g, n) :: q :: t') = ![sanA, sanB] g ^ n * syllProd (q :: t') from
+        by simp [syllProd],
+      SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, sanov_zpow_mulVec]
+    have hstep := abs_lt_abs_add_two_mul hn hdom
+    unfold PingInv
+    constructor
+    · simpa using hstep
+    · simpa using lt_trans hgrow hstep
 
 theorem syllProd_ne_one (L : List (Fin 2 × ℤ)) (hne : L ≠ [])
     (halt : List.IsChain (fun a b => a.1 ≠ b.1) L) (hexp : ∀ x ∈ L, x.2 ≠ 0) :
@@ -666,9 +634,9 @@ theorem sanovEntries_sanA_zpow_mul (m : ℤ) (γ : SL(2, ℤ)) (h : SanovEntries
   rw [coe_sanA_zpow_mul]
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp only [Fin.isValue, of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_fin_one]
-  · rw [hc, show γ.1 0 0 + 2 * m * (2 * kc) = γ.1 0 0 + 4 * (m * kc) from by ring,
-      Int.add_mul_emod_self_left]
-    exact ha
+  · have h4 : (4 : ℤ) ∣ 2 * m * γ.1 1 0 :=
+      mul_dvd_mul (dvd_mul_right (2 : ℤ) m) (show (2 : ℤ) ∣ γ.1 1 0 from ⟨kc, hc⟩)
+    exact (Int.add_modEq_left_iff.mpr h4).eq.trans ha
   · exact hd
   · exact ⟨kb + m * γ.1 1 1, by rw [hb]; ring⟩
   · exact ⟨kc, hc⟩
@@ -681,9 +649,9 @@ theorem sanovEntries_sanB_zpow_mul (m : ℤ) (γ : SL(2, ℤ)) (h : SanovEntries
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp only [Fin.isValue, of_apply, cons_val', cons_val_zero, cons_val_one, cons_val_fin_one]
   · exact ha
-  · rw [hb, show γ.1 1 1 + 2 * m * (2 * kb) = γ.1 1 1 + 4 * (m * kb) from by ring,
-      Int.add_mul_emod_self_left]
-    exact hd
+  · have h4 : (4 : ℤ) ∣ 2 * m * γ.1 0 1 :=
+      mul_dvd_mul (dvd_mul_right (2 : ℤ) m) (show (2 : ℤ) ∣ γ.1 0 1 from ⟨kb, hb⟩)
+    exact (Int.add_modEq_left_iff.mpr h4).eq.trans hd
   · exact ⟨kb, hb⟩
   · exact ⟨kc + m * γ.1 0 0, by rw [hc]; ring⟩
 

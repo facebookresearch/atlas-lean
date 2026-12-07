@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ModularForms/JacobiTheta/JacobiCubeEulerProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e14ee5b03023a30e79b300517756a0557aed5410a267ffae685dd91b2299780", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves the powers of the pentagonal series by induction on the exponent and deletes the private square lemma this leaves unused (quality pass); no public statement or docstring changes.", "upstream_sha256": "bb5f4da1de22bc06ad7ec0e9271ce8a16836806da693a5ef0b2c01af075e4dae"}
+  ]
+}

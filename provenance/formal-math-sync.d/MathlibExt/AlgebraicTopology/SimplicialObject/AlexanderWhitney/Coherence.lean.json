@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Coherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "807803e0870cf47fcc204826f089e65220a4424ac77e6f6979ad8958e80f00ad", "rationale": "Drops `backInclusion_zero_left` and `backFace_zero_left`, which are Mathlib's `SimplexCategory.δ₀Iter_zero` and `SimplicialObject.δ₀Iter_zero`; the remaining proofs about back faces unfold `backInclusion` to `δ₀Iter`. The statements and proofs are otherwise unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0", "upstream_sha256": "30123d22d0986b0c51383acae788072cb28f40e58b41b4517584bce5da96f06b"}
+  ]
+}

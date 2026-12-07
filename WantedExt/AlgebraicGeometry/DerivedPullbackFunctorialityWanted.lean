@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.DerivedGlobalCotangentModels
 public import MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
 public import Mathlib.Algebra.Homology.Homotopy
+public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
 
 /-!
 # Well-definedness and functoriality of the global pullback maps
@@ -63,11 +64,6 @@ theorem_wanted ncPullbackOf_homotopic {X Y : Prestack k} (f : X ⟶ Y)
 /-- Pullback along the identity is homotopic to the identity. -/
 theorem_wanted ncPullback_id_homotopic {X : Prestack k} (G : GlobalNCModel D p NC X) :
     Nonempty (Homotopy (ncPullback (𝟙 X) G G) (𝟙 (ncComplex G)))
-
-/-- Pullback along a composite is homotopic to the composite of the pullbacks. -/
-theorem_wanted ncPullback_comp_homotopic {X Y Z : Prestack k} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (GX : GlobalNCModel D p NC X) (GY : GlobalNCModel D p NC Y) (GZ : GlobalNCModel D p NC Z) :
-    Nonempty (Homotopy (ncPullback (f ≫ g) GZ GX) (ncPullback g GZ GY ≫ ncPullback f GY GX))
 
 end NC
 

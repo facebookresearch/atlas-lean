@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/LawIteratedLogarithm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11486958ed8568ddc292053f8201ae619a676bf7d0ab8cb4e3c174255c1c6680", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: the exponential submartingale of a sum of independent variables and the maximal-inequality step are now public lemmas in MathlibExt/Probability/Martingale/ExpPartialSum.lean, shared with the maximal Hoeffding inequality; the private submartingale lemma here derives their integrability hypothesis from its bounds.", "upstream_commit": "6e64292de54774e4131341a1833f60479407a5f2", "upstream_sha256": "6bee8e2ec71edb9787d33e939ed20f0d1e6e30469d65d2c21340253e1f94dec9"}
+  ]
+}

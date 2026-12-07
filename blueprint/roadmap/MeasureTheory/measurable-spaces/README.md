@@ -5,3 +5,8 @@
 - [Measurable spaces and measurable functions](measurable-spaces-and-measurable-functions/README.md)
 - [Borel σ-algebras and continuous maps](borel-algebras-and-continuous-maps/README.md)
 - [π-systems and the π–λ theorem](pi-systems-and-the-theorem/README.md)
+- [Bounded measurable reciprocal cuts](bounded-measurable-reciprocal-cuts/README.md)
+- [Isometric inclusion of compact continuous functions](isometric-inclusion-of-compact-continuous-functi/README.md)
+- [Measurable spaces of matrices](measurable-spaces-of-matrices/README.md)
+- [Pointwise bounded measurable functions and uniform approximation](pointwise-bounded-measurable-functions-and-unifo/README.md)
+- [Measurable spaces and measurable functions](measurable-infinite-pi.md)

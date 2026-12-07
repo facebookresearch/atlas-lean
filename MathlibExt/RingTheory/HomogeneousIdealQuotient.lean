@@ -112,19 +112,24 @@ theorem coe_quotientDecomposeAux (a : A) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [quotientDecomposeAux_of_mem (decompose 𝒜 a i).2, DirectSum.coeAddMonoidHom_of]
 
+/-- Let `R` and `A` be commutative rings, `𝒜` a grading of the `R`-algebra `A` over an additive
+monoid `ι` with decidable equality, and `I` any ideal of `A`. Then the component of degree `i` of
+`quotientDecomposeAux a` is the class of the component of degree `i` of `a`. -/
+private theorem coe_quotientDecomposeAux_apply (a : A) (i : ι) :
+    ((quotientDecomposeAux (I := I) a i : quotientGrading 𝒜 I i) : A ⧸ I) =
+      Ideal.Quotient.mk I (decompose 𝒜 a i) := by
+  have h : DirectSum.toAddMonoid (fun i => (DirectSum.of (fun i => quotientGrading 𝒜 I i) i).comp
+      (quotientGradingMk (I := I) i)) = DirectSum.map quotientGradingMk :=
+    DirectSum.addHom_ext fun j x => by rw [DirectSum.toAddMonoid_of, DirectSum.map_of]; rfl
+  rw [quotientDecomposeAux_apply, h, DirectSum.map_apply, coe_quotientGradingMk]
+
 variable (hI : I.IsHomogeneous 𝒜)
 include hI
 
 theorem quotientDecomposeAux_eq_zero {a : A} (ha : a ∈ I) :
     quotientDecomposeAux (I := I) a = (0 : ⨁ i, quotientGrading 𝒜 I i) := by
-  classical
-  rw [← sum_support_decompose 𝒜 a, map_sum]
-  refine Finset.sum_eq_zero fun i _ => ?_
-  rw [quotientDecomposeAux_of_mem (decompose 𝒜 a i).2]
-  have h0 : (⟨Ideal.Quotient.mk I (decompose 𝒜 a i), mk_mem_quotientGrading (decompose 𝒜 a i).2⟩ :
-      quotientGrading 𝒜 I i) = 0 :=
-    Subtype.ext (Ideal.Quotient.eq_zero_iff_mem.mpr (hI i ha))
-  rw [h0, map_zero]
+  ext i
+  simpa [coe_quotientDecomposeAux_apply, Ideal.Quotient.eq_zero_iff_mem] using hI i ha
 
 /-- The decomposition of `A ⧸ I` into the classes of homogeneous components. -/
 noncomputable def quotientDecompose : A ⧸ I →+* ⨁ i, quotientGrading 𝒜 I i :=
@@ -151,21 +156,7 @@ noncomputable abbrev IsHomogeneous.gradedAlgebra : GradedAlgebra (quotientGradin
 theorem IsHomogeneous.decompose_mk (a : A) (i : ι) :
     letI := hI.gradedAlgebra
     ((decompose (quotientGrading 𝒜 I) (Ideal.Quotient.mk I a) i : quotientGrading 𝒜 I i) :
-      A ⧸ I) = Ideal.Quotient.mk I (decompose 𝒜 a i) := by
-  let := hI.gradedAlgebra
-  classical
-  conv_lhs => rw [← sum_support_decompose 𝒜 a, map_sum, decompose_sum]
-  rw [DirectSum.sum_apply, Submodule.coe_sum]
-  by_cases hi : i ∈ (decompose 𝒜 a).support
-  · rw [Finset.sum_eq_single_of_mem i hi]
-    · exact decompose_of_mem_same _ (mk_mem_quotientGrading (decompose 𝒜 a i).2)
-    · intro j _ hji
-      exact decompose_of_mem_ne _ (mk_mem_quotientGrading (decompose 𝒜 a j).2) hji
-  · rw [Finset.sum_eq_zero]
-    · rw [DFinsupp.notMem_support_iff.mp hi]
-      simp
-    · intro j hj
-      exact decompose_of_mem_ne _ (mk_mem_quotientGrading (decompose 𝒜 a j).2)
-        (fun h => hi (h ▸ hj))
+      A ⧸ I) = Ideal.Quotient.mk I (decompose 𝒜 a i) :=
+  coe_quotientDecomposeAux_apply a i
 
 end Ideal

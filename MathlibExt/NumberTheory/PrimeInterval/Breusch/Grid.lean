@@ -148,34 +148,18 @@ lemma M9_block6 : ∀ k < 2700, G9 (16200 + k) ≤ 3 := by decide
 $G_9(j) \le 3$. -/
 theorem M9_le : ∀ j < 18900, G9 j ≤ 3 := by
   intro j hj
-  have hsplit :
-      j < 2700 ∨
-        2700 ≤ j ∧ j < 5400 ∨
-          5400 ≤ j ∧ j < 8100 ∨
-            8100 ≤ j ∧ j < 10800 ∨
-              10800 ≤ j ∧ j < 13500 ∨ 13500 ≤ j ∧ j < 16200 ∨
-                16200 ≤ j := by
-    omega
-  rcases hsplit with h | h | h | h | h | h | h
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le (Nat.zero_le j)
-    exact M9_block0 k (by omega)
-  · obtain ⟨lo, hi⟩ := h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le lo
-    exact M9_block1 k (by omega)
-  · obtain ⟨lo, hi⟩ := h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le lo
-    exact M9_block2 k (by omega)
-  · obtain ⟨lo, hi⟩ := h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le lo
-    exact M9_block3 k (by omega)
-  · obtain ⟨lo, hi⟩ := h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le lo
-    exact M9_block4 k (by omega)
-  · obtain ⟨lo, hi⟩ := h
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le lo
-    exact M9_block5 k (by omega)
-  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
-    exact M9_block6 k (by omega)
+  -- Write `j = 2700 * i + k` with `k < 2700`; block `i` covers `j`, and `i < 7` as `j < 18900`.
+  obtain ⟨i, k, hk, rfl⟩ : ∃ i k, k < 2700 ∧ j = 2700 * i + k :=
+    ⟨j / 2700, j % 2700, Nat.mod_lt j (by decide), (Nat.div_add_mod j 2700).symm⟩
+  match i with
+  | 0 => simpa using M9_block0 k hk
+  | 1 => simpa using M9_block1 k hk
+  | 2 => simpa using M9_block2 k hk
+  | 3 => simpa using M9_block3 k hk
+  | 4 => simpa using M9_block4 k hk
+  | 5 => simpa using M9_block5 k hk
+  | 6 => simpa using M9_block6 k hk
+  | _ + 7 => omega
 
 /-- **The grid function reaches $1$ at $279$.** The Breusch grid function $G_9$ for $k = 9$
 satisfies $G_9(279) \ge 1$. -/

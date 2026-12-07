@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasFibonacciTelescoping.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc77f26c88a958b795e5e75c242ab66e15e651156a12b8962bc9916979c98c61", "rationale": "Moved the two telescoping Lucas–Fibonacci relations from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean when they were proved, with the same name, statement and docstring. The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove and move the two finite Lucas–Fibonacci sums and the infinite sum in Proposition 4.", "upstream_sha256": "6f9335f8eb5c4c34e6b006efe3ff94412a5031b46d8be6a5501c4d6b5f948e1a"}
+  ]
+}

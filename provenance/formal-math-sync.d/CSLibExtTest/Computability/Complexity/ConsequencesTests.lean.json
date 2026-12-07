@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExtTest/Computability/Complexity/ConsequencesTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f840a9cbb028a2a08d875ca6bc25886905c0feef46108f04047a9d993d01a1c2", "rationale": "Extend the canonical NP-completeness consequences with an equivalence between membership in P and P = NP for a fixed NP-complete language, and test both implications.", "upstream_sha256": "b65d4e135463f0ffaf322fad24484b1139b20a303d6f0fbea51c86665ee7a4ee"}
+  ]
+}

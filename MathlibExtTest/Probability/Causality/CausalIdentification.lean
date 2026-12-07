@@ -141,4 +141,16 @@ example (y₀ : Fin 4 → ℝ) (c : ℝ) :
       randExp 2 (neymanVar y₀ (fun i => y₀ i + c)) :=
   (randVar_le_randExp_neymanVar y₀ _ le_rfl (by simp)).2.2 ⟨c, fun i => by ring⟩
 
+-- With zero or one observation the totalized sample variance is zero, not an estimate.
+private theorem emptyVariance (x : Fin 0 → ℝ) : popVar x = 0 :=
+  (popVar_eq_zero_iff x).2 ⟨0, fun i => i.elim0⟩
+
+private theorem singletonVariance (x : Fin 1 → ℝ) : popVar x = 0 :=
+  (popVar_eq_zero_iff x).2 ⟨x 0, fun i => congrArg x (Subsingleton.elim i 0)⟩
+
+-- For two real observations (1, 3), sample variance is 2, also after any common shift.
+private theorem twoPointShift (c : ℝ) : popVar (fun j : Fin 2 => (1 + 2 * j.val : ℝ) + c) = 2 := by
+  rw [popVar_add_const]
+  norm_num [popVar, popMean, Fin.sum_univ_two]
+
 end MathlibExtTest.Probability.Causality

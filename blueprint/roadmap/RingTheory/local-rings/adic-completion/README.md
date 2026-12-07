@@ -1,8 +1,10 @@
 # Adic completion
 
+- [Fontaine's lemma on log(1 - β)](fontaine-s-lemma-on-log-1/README.md)
 - [Functoriality of adic completions](functoriality-of-adic-completions/README.md)
 - [Kernels of evaluation maps out of adic completions](kernels-of-evaluation-maps-out-of-adic-completio/README.md)
 - [Evaluating a power series in an adic completion](evaluating-a-power-series-in-an-adic-completion/README.md)
+- [Values of power series in an adic completion](values-of-power-series-in-an-adic-completion/README.md)
 - [Finite free modules over adically complete rings are complete](of-module-finite-free-span-nat-cast.md)
 - [Ring Krull Dim adic Completion maximal Ideal eq](ring-krull-dim-adic-completion-maximal-i.md)
 - [Adic completion preserves Krull dimension at least two](two-le-ring-krull-dim-adic-completion-of.md)
@@ -13,3 +15,5 @@
 - [Adic completeness of multivariate power series](is-adic-complete-maximal-ideal.md)
 - [Adically complete modules](adically-complete-module.md)
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
+- [Cohen ring](cohen-ring.md)
+- [Cohen structure theorem](cohen-structure-theorem.md)

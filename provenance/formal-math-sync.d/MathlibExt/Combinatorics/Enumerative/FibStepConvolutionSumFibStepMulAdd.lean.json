@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSumFibStepMulAdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "245c720159e1bad87b88cc21a7e2e68c01d163dc2231fe0d2eb66c93424723ea", "rationale": "Move and prove sum_fibStep_mul_add from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring. Also: Expose the existing generating-function coefficient lemma for other Fibonacci step convolutions. Also: Make the existing product-coefficient convolution lemma public and use the single-series coefficient API in its proof."}
+  ]
+}

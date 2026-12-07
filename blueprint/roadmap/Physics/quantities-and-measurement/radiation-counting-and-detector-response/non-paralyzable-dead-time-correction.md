@@ -21,14 +21,6 @@ $$
 
 A recorded rate $m \ge 1/\tau$ is incompatible with the model: the correction formula would give a nonpositive or undefined true rate, so the inversion is stated only on $[0, 1/\tau)$. Rates and $1/\tau$ carry the same unit (counts per unit time), so $n\tau$ and $m\tau$ are dimensionless.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Strict monotonicity follows from $m'(n) = 1/(1 + n\tau)^2 > 0$, and $1/\tau - m(n) = 1/(\tau(1 + n\tau)) > 0$. Solving $m(1 + n\tau) = n$ for $n$ gives $n(1 - m\tau) = m$, which has the nonnegative solution $m/(1 - m\tau)$ exactly when $0 \le m < 1/\tau$. The loss fraction is $1 - 1/(1 + n\tau)$, and $m\tau = n\tau/(1 + n\tau)$. The rate formula itself is the renewal-reward argument the source gives: the mean cycle between recorded events is one dead interval plus one exponential waiting time of mean $1/n$.

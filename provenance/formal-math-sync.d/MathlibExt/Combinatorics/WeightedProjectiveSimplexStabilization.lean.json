@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeightedProjectiveSimplexStabilization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e889f0d6da6202fa652f8d46d0f66669570daa980f0f782879d9a6a07c81804", "rationale": "Move the definition of higher reflexive stabilizations and the statement of their IDP obstruction here from WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted.lean; prove the obstruction with the unchanged statement."}
+  ]
+}

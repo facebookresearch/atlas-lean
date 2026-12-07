@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Finpartition/Card.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8f4c0d9dcd7a943ca7bab943225a7d643d0f7755e60de51823842f8952ec9440", "rationale": "Add public Finpartition.card_eq_bell and reuse it in BellWeakExcedance, deleting the private Fin n-only proof. The attribution notice also names the AI as Meta Muse. Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "28af2ea5fda5d518103d9b764a554041d28e1ab33b8206ec6cdc8e18bf8d14bd"}
+  ]
+}
