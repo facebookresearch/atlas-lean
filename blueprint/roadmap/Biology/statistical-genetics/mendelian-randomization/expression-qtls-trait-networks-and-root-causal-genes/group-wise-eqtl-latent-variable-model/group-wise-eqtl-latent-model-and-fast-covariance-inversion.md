@@ -16,13 +16,13 @@ $$\Sigma^{-1} = T - TW S^{-1} W^\top T, \qquad S = I_H + W^\top T W, \qquad T = 
 
 (Cheng et al. 2015, Theorem 1). Since $M, H \ll N$, this replaces the $O(N^3)$ inversion by inversions of size $M$ and $H$.
 
-## Depends on
-
-- [Laplace distribution](../../../../../Probability/distributions/continuous/laplace-distribution/laplace-measure.md)
-
 ## Expansion
 
 Both identities are applications of the Sherman–Morrison–Woodbury formula. First, $(\sigma_2^2 I_N + B(\sigma_1^2 I_M)B^\top)^{-1} = \sigma_2^{-2}[I_N - B(\sigma_2^2\sigma_1^{-2} I_M + B^\top B)^{-1}B^\top]$, which equals $T$. Second, $\Sigma = T^{-1} + WW^\top$, and Woodbury with the identity core gives $T - TW(I_H + W^\top T W)^{-1}W^\top T$. Given $\Sigma$'s eigenvalues $\lambda_s$ of $\sigma_1^2 BB^\top + WW^\top$, the update of $\sigma_2^2$ is a one-dimensional problem (Eq. 13).
+
+Statement prerequisites:
+
+- [Laplace distribution](../../../../../Probability/distributions/continuous/laplace-distribution/laplace-measure.md)
 
 ## Sources
 
