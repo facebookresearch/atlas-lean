@@ -619,9 +619,9 @@ transmissibility of the bad contagion.
    interior frequency and `f = 0` is globally stable; or the mutant is fitter below a unique
    interior frequency `f*` and less fit above it, and `f*` is globally stable.
 6. (Evolutionarily stable sociality) With `R* = 1/c + α/(1 - α)`, for every resident `R_r > 1`
-   the selection gradient is positive if `R_r < R*` and negative if `R_r > R*`. If `R* > 1`,
-   every mutant `R_m ≥ 0` other than `R*` has a strictly lower utility in a resident population at
-   `R*`. So
+   the selection gradient is positive if and only if `R_r < R*` and negative if and only if
+   `R_r > R*`. If `R* > 1`, every mutant `R_m ≥ 0` other than `R*` has a strictly lower utility in
+   a resident population at `R*`. So
    `R_ESS = max(1, R*)`.
 7. (The ordering) `R_ESS > R_opt` if `c < 1`, `R_ESS = R_opt` if `c = 1`, and `R_ESS < R_opt` if
    `c > 1`.
