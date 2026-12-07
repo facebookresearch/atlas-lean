@@ -29,7 +29,10 @@ open MeasureTheory
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
-/-- Upper half of JQ Theorem 1 over mechanisms with jointly measurable allocation rules. -/
+/-- Upper-bound target proposition for the `IsBayesOptimalCandidate` class restricted to jointly
+measurable allocation rules `∀ i, Measurable fun v => M.alloc v i`: for every finite independent
+regular instance `μ`, every such candidate `M`, and every real `A` bounding `apRevenueAt μ p ≤
+A` for all `p ≥ 0`, `M.revenue μ ≤ AnonymousPricingConstant.cStar * A`. -/
 def JQTheorem1UpperMeasurable : Prop :=
   ∀ (n : ℕ) (μ : Fin n → Measure ℝ), (∀ i, IsRegular (μ i)) →
     ∀ (M : Mechanism n), M.IsBayesOptimalCandidate μ → (∀ i, Measurable fun v => M.alloc v i) →
