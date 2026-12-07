@@ -4,4 +4,4 @@
 - [Identifiability of the plasma concentration profile from two interstitial-fluid sites](identifiability-of-plasma-concentration-from-two-interstitial-sites.md)
 - [Is Single Site Solution](is-single-site-solution.md)
 - [Is Two Site Solution](is-two-site-solution.md)
-- [Identifiability of the plasma concentration profile from two interstitial-fluid sites](plasma-identifiability-two-site.md)
+- [Plasma identifiability for right-derivative site solutions](plasma-identifiability-two-site.md)
