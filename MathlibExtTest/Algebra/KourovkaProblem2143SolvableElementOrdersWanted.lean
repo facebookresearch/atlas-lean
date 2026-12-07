@@ -19,7 +19,7 @@ example : ¬ conjecture := conjecture_refuted
 `a ^ 6 = 1`. -/
 example : Fintype.card A5 = 60 ∧ Fintype.card {a : A5 // a ^ 15 = 1} = 45 ∧
     Fintype.card {a : A5 // a ^ 10 = 1} = 40 ∧ Fintype.card {a : A5 // a ^ 6 = 1} = 36 :=
-  ⟨card_A5, cnt15, cnt10, cnt6⟩
+  ⟨by rw [card_alternatingGroup, Fintype.card_fin]; decide, cnt15, cnt10, cnt6⟩
 
 /-- At least half of the elements of `A₅ ^ 5` have order exactly `30`. -/
 example : Nat.card (Fin 5 → A5) ≤ 2 * Nat.card { g : Fin 5 → A5 // orderOf g = 30 } :=
