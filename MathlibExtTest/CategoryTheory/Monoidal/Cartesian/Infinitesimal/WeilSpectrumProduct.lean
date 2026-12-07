@@ -143,6 +143,38 @@ example : evaluate true (restricted (coordinate, coordinate)) = 0 ∧
     evaluate false (restricted (coordinate, coordinate)) = 1 := by
   constructor <;> rfl
 
+private abbrev restriction := PolynomialLocus.scalarRestriction F scalars flip
+private abbrev transported := mapProductAlgPointData restriction actual
+private theorem flippedLeftZero : evaluate false (1 - transported.1.val) = 0 := by rfl
+private theorem flippedRightZero : evaluate true transported.1.val = 0 := by rfl
+
+-- Read both induced factor maps in their new quotient rings after the flip.
+example : readFactor false (1 - transported.1.val) flippedLeftZero
+        (transported.2.1 coordinate) = 1 ∧
+    readFactor true transported.1.val flippedRightZero (transported.2.2 coordinate) = 0 := by
+  constructor
+  · let q := Ideal.Quotient.mkₐ ℤ (Ideal.span ({1 - (marker select).val} : Set Stage))
+    have h : leftFactor (marker select) ⟨select, rfl⟩ coordinate =
+        q (select (coordinate, 0)) := by
+      unfold leftFactor
+      exact AlgHom.liftOfSurjective_apply (AlgHom.fst ℤ A A) _ _ _ (coordinate, 0)
+    let induced := factorQuotientMap restriction (1 - (marker select).val)
+      (1 - transported.1.val) (by
+        change restriction (1 - (marker select).val) = 1 - restriction (marker select).val
+        rw [map_sub, map_one])
+    let read := readFactor false (1 - transported.1.val) flippedLeftZero
+    change read (induced (leftFactor (marker select) ⟨select, rfl⟩ coordinate)) = 1
+    exact (congrArg (fun x ↦ read (induced x)) h).trans (by rfl)
+  · let q := Ideal.Quotient.mkₐ ℤ (Ideal.span ({(marker select).val} : Set Stage))
+    have h : rightFactor (marker select) ⟨select, rfl⟩ coordinate =
+        q (select (0, coordinate)) := by
+      unfold rightFactor
+      exact AlgHom.liftOfSurjective_apply (AlgHom.snd ℤ A A) _ _ _ (0, coordinate)
+    let induced := factorQuotientMap restriction (marker select).val transported.1.val rfl
+    let read := readFactor true transported.1.val flippedRightZero
+    change read (induced (rightFactor (marker select) ⟨select, rfl⟩ coordinate)) = 0
+    exact (congrArg (fun x ↦ read (induced x)) h).trans (by rfl)
+
 example : productPointEquiv scalars A A Bool restricted =
     mapProductAlgPointData (PolynomialLocus.scalarRestriction F scalars flip) actual :=
   productPointEquiv_restrict scalars A A flip select
