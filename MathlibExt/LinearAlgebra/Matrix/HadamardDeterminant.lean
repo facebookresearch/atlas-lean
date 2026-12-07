@@ -91,6 +91,9 @@ public theorem hadamard_determinant_inequality {n : ℕ}
     ‖A.det‖ ≤ ∏ i : Fin n, Real.sqrt (∑ j : Fin n, Complex.normSq (A i j)) := by
   set v : Fin n → EuclideanSpace ℂ (Fin n) := fun i => WithLp.toLp 2 (fun j => A i j) with hv
   set e : Fin n → EuclideanSpace ℂ (Fin n) := gramSchmidt ℂ v with he
+  let coeff (i k : Fin n) : ℂ := ⟪e k, v i⟫_ℂ / (‖e k‖ : ℂ)^2
+  have he_sub_sum (i : Fin n) : e i = v i - ∑ k ∈ Finset.Iio i, coeff i k • e k :=
+    eq_sub_iff_add_eq.mpr (InnerProductSpace.gramSchmidt_def'' ℂ v i).symm
   set E : Matrix (Fin n) (Fin n) ℂ := fun i j => e i j with hE
   set B : ℕ → Matrix (Fin n) (Fin n) ℂ := fun m i j => if (i.val < m) then e i j else A i j with hB
   have hv_apply : ∀ i j, v i j = A i j := fun i j => by simp [hv, PiLp.toLp_apply]
@@ -159,20 +162,8 @@ public theorem hadamard_determinant_inequality {n : ℕ}
         have hOf : (e k).ofLp c = e k c := rfl
         rw [h1, hOf]
       set s : Finset (Fin n) := Finset.Iio j with hs
-      have hdef0 : e j = v j - ∑ k ∈ s, (Submodule.span ℂ {e k}).starProjection (v j) := by
-        rw [he, hs]
-        exact gramSchmidt_def ℂ v j
-      have hmem : ∀ k, ∃ a : ℂ, a • e k = (Submodule.span ℂ {e k}).starProjection (v j) := by
-        intro k
-        have hproj_mem :
-          (Submodule.span ℂ {e k}).starProjection (v j) ∈ Submodule.span ℂ {e k} := by
-          apply Submodule.starProjection_apply_mem
-        exact Submodule.mem_span_singleton.mp hproj_mem
-      choose a ha using hmem
-      have hdef : e j = v j - ∑ k ∈ s, a k • e k := by
-        rw [hdef0]
-        congr 1
-        exact Finset.sum_congr rfl (fun k _ => (ha k).symm)
+      let a := coeff j
+      have hdef : e j = v j - ∑ k ∈ s, a k • e k := he_sub_sum j
       have hsum : (∑ k ∈ s, a k • e k).ofLp = ∑ k ∈ s, a k • (B m) k := by
         rw [WithLp.ofLp_sum]
         apply Finset.sum_congr rfl
@@ -253,19 +244,8 @@ public theorem hadamard_determinant_inequality {n : ℕ}
     exact hnormE
   have hle_sq : ∀ i, (‖e i‖^2 : ℝ) ≤ ‖v i‖^2 := by
     intro i
-    have hdef0 : e i = v i - ∑ k ∈ Finset.Iio i, (Submodule.span ℂ {e k}).starProjection (v i) := by
-      rw [he]
-      exact gramSchmidt_def ℂ v i
-    have hmem : ∀ k, ∃ a : ℂ, a • e k = (Submodule.span ℂ {e k}).starProjection (v i) := by
-      intro k
-      have hproj_mem : (Submodule.span ℂ {e k}).starProjection (v i) ∈ Submodule.span ℂ {e k} := by
-        apply Submodule.starProjection_apply_mem
-      exact Submodule.mem_span_singleton.mp hproj_mem
-    choose a ha using hmem
-    have hdef : e i = v i - ∑ k ∈ Finset.Iio i, a k • e k := by
-      rw [hdef0]
-      congr 1
-      exact Finset.sum_congr rfl (fun k _ => (ha k).symm)
+    let a := coeff i
+    have hdef : e i = v i - ∑ k ∈ Finset.Iio i, a k • e k := he_sub_sum i
     have hsub : v i - e i = ∑ k ∈ Finset.Iio i, a k • e k := by simp [hdef]
     have horth : ⟪e i, v i - e i⟫_ℂ = 0 := by
       rw [hsub, inner_sum]
