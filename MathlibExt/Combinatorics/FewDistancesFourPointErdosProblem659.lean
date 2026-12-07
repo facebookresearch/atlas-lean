@@ -28,7 +28,7 @@ Erdős Problem 659: is there a set of `n` points in `ℝ²` such that every subs
 determines at least `3` distances, yet the total number of distinct distances is `≪ n / √(log n)`?
 
 Source: T. F. Bloom, Erdős Problems, Problem #659, https://www.erdosproblems.com/659 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006973 (`EP-659`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006973 (`EP-659`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Points lie in `EuclideanSpace ℝ (Fin 2)` (Euclidean distance). The number of distinct distances is
 MathlibExt's `distinctDistances` (`MathlibExt/Geometry/Metric.lean`): the number of values `dist x
