@@ -176,28 +176,7 @@ private lemma exists_unit_neg_pow (n : ℤ) :
     ∃ u : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ,
       ((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = -(((1 + Real.sqrt 5) / 2 : ℝ) ^ n) := by
   obtain ⟨w, hw⟩ := exists_unit_pow n
-  let R := Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)
-  let r : R := ⟨-(((1 + Real.sqrt 5) / 2 : ℝ) ^ n), by
-    have hmem : (((1 + Real.sqrt 5) / 2 : ℝ) ^ n) ∈ R := zpow_mem_R n
-    have := Subalgebra.neg_mem R hmem
-    simpa using this⟩
-  have hr_coe : ((r : R) : ℝ) = -(((1 + Real.sqrt 5) / 2 : ℝ) ^ n) := rfl
-  -- inverse is -((α^n)⁻¹) = image of -w⁻¹
-  have hs_mem : (-(((1 + Real.sqrt 5) / 2 : ℝ) ^ (-n))) ∈ R := by
-    have hmem : (((1 + Real.sqrt 5) / 2 : ℝ) ^ (-n)) ∈ R := zpow_mem_R (-n)
-    have := Subalgebra.neg_mem R hmem
-    simpa using this
-  let s : R := ⟨-(((1 + Real.sqrt 5) / 2 : ℝ) ^ (-n)), hs_mem⟩
-  have hrs : r * s = 1 := by
-    ext
-    show ((r * s : R) : ℝ) = ((1 : R) : ℝ)
-    have h1 : ((r * s : R) : ℝ) = (-(((1 + Real.sqrt 5) / 2 : ℝ) ^ n)) * (-(((1 + Real.sqrt 5) / 2 : ℝ) ^ (-n))) := by
-      simp [r, s]
-    have h2 : (((1 : R)) : ℝ) = 1 := Subalgebra.coe_one R
-    rw [h1, h2, neg_mul_neg, ← zpow_add₀ Real.goldenRatio_ne_zero]
-    simp
-  have hsr : s * r = 1 := by rw [mul_comm]; exact hrs
-  exact ⟨Units.mk r s hrs hsr, rfl⟩
+  exact ⟨-w, by rw [Units.val_neg, NegMemClass.coe_neg, hw]⟩
 
 private lemma unit_norm (u : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ)
     (a b : ℤ)
@@ -206,10 +185,8 @@ private lemma unit_norm (u : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set 
   have hinv_mem : (((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) ∈ Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) :=
     (((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))).property
   obtain ⟨c, d, hcd⟩ := exists_rep_of_mem _ hinv_mem
-  have hRs : (u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) * (((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) = 1 :=
-    u.mul_inv
-  have hR := congrArg (fun x : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) => (x : ℝ)) hRs
-  rw [Subalgebra.coe_mul, Subalgebra.coe_one] at hR
+  have hR := map_mul_eq_one (Subalgebra.val (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) u.mul_inv
+  simp only [Subalgebra.val_apply] at hR
   rw [hrep, hcd] at hR
   have hprod2 : ((a : ℝ) + (b : ℝ) * ((1 + Real.sqrt 5) / 2)) * ((c : ℝ) + (d : ℝ) * ((1 + Real.sqrt 5) / 2))
       = ((1 : ℤ) : ℝ) + ((0 : ℤ) : ℝ) * ((1 + Real.sqrt 5) / 2) := by
@@ -396,12 +373,8 @@ private lemma pos_unit_eq_pow (u : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} 
   obtain ⟨w, hw⟩ := exists_unit_pow n
   -- w has image α^n; w⁻¹ has image (α^n)⁻¹
   have hw_inv_image : (((w⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = ((((1 + Real.sqrt 5) / 2 : ℝ) ^ n)⁻¹) := by
-    have hprod : (((w : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ)) * (((((w⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) = 1 := by
-      have hRs : (w : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) * (((w⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) = 1 :=
-        w.mul_inv
-      have hR := congrArg (fun x : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) => (x : ℝ)) hRs
-      rw [Subalgebra.coe_mul, Subalgebra.coe_one] at hR
-      exact hR
+    have hprod : (((w : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ)) * (((((w⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) = 1 :=
+      map_mul_eq_one (Subalgebra.val (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) w.mul_inv
     rw [hw] at hprod
     have h := eq_inv_of_mul_eq_one_left hprod
     -- h : ((w⁻¹..):ℝ)⁻¹ = α^n? Actually eq_inv_of_mul_eq_one_left: a*b=1 → b⁻¹=a? Here a=α^n, b=... gives b⁻¹=α^n → b=(α^n)⁻¹?
@@ -475,39 +448,16 @@ theorem golden_ratio_integer_ring_units :
   constructor
   · rintro ⟨u, rfl⟩
     -- x = ((u:R):ℝ), need ∃ n, ...
-    have hprod : ((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) * (((((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) = 1 := by
-      have hRs : (u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) * (((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) = 1 :=
-        u.mul_inv
-      have hR := congrArg (fun x : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) => (x : ℝ)) hRs
-      rw [Subalgebra.coe_mul, Subalgebra.coe_one] at hR
-      exact hR
+    have hprod : ((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) * (((((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) = 1 :=
+      map_mul_eq_one (Subalgebra.val (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) u.mul_inv
     have hx_ne : ((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) ≠ 0 :=
       left_ne_zero_of_mul_eq_one hprod
     rcases lt_or_gt_of_ne hx_ne with hneg | hpos
     · -- x < 0: -x > 0 is a unit image
       have hpos_neg : (0 : ℝ) < -((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) := by linarith [hneg]
-      -- construct neg unit
-      have hmem_neg : (-((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ)) ∈ Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) := by
-        have hmem : ((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) ∈ Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) :=
-          (u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)).property
-        exact Subalgebra.neg_mem _ hmem
-      -- build unit with image -x via -r, -s
-      have hmem_inv : (((((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) ∈ Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) :=
-        (((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))).property
-      let r : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) := ⟨-((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ), hmem_neg⟩
-      let s : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ) := ⟨-((((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ),
-        Subalgebra.neg_mem _ hmem_inv⟩
-      have hrs : r * s = 1 := by
-        ext
-        show ((r * s : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = ((1 : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ)
-        have h1 : ((r * s : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = (-((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ)) * (-((((u⁻¹ : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ) : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ)) := by
-          simp [r, s]
-        have h2 : (((1 : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))) : ℝ) = 1 := Subalgebra.coe_one _
-        rw [h1, h2, neg_mul_neg]
-        exact hprod
-      have hsr : s * r = 1 := by rw [mul_comm]; exact hrs
-      let uneg : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ := Units.mk r s hrs hsr
-      have huneg_coe : ((uneg : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = -((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) := rfl
+      let uneg : (Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ))ˣ := -u
+      have huneg_coe : ((uneg : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) = -((u : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) := by
+        rw [Units.val_neg, NegMemClass.coe_neg]
       have huneg_pos : (0 : ℝ) < ((uneg : Algebra.adjoin ℤ ({(1 + Real.sqrt 5) / 2} : Set ℝ)) : ℝ) := by
         rw [huneg_coe]; exact hpos_neg
       obtain ⟨n, hn⟩ := pos_unit_eq_pow uneg huneg_pos

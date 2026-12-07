@@ -1,7 +1,10 @@
 # Replication and consistency
 
 - [Strong eventual consistency](strong-eventual-consistency.md)
+- [An update directly precedes another, by delivery](directly-before.md)
+- [Order of update deliveries](delivery-order.md)
 - [Causal delivery of updates](causal-delivery-of-updates.md)
+- [Happened-before between updates, by delivery](happens-before-iff-trans-gen-directly-be.md)
 - [Convergence of operation-based CRDTs](convergence-of-operation-based-crdts.md)
 - [The ABD emulation of an atomic register](the-abd-emulation-of-an-atomic-register.md)
 - [The CAP theorem](the-cap-theorem.md)
@@ -13,6 +16,8 @@
 - [The CAP theorem under partial synchrony](the-cap-theorem-under-partial-synchrony.md)
 - [Counter and set CRDTs](counter-and-set-crdts.md)
 - [Convergence of state-based CRDTs](convergence-of-state-based-crdts.md)
+- [Bracha's broadcast as a transition system](bracha-lts.md)
+- [Fair executions of Bracha's broadcast](bracha-fair.md)
 - [Bracha's Byzantine reliable broadcast](bracha-s-byzantine-reliable-broadcast.md)
 - [Causal broadcast with vector timestamps](causal-broadcast-with-vector-timestamps.md)
 - [Total-Order Broadcast and Replicated Data Types](total-order-broadcast-and-replicated-data/README.md)

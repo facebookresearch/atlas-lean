@@ -44,12 +44,13 @@ def boundedSumsOfSmallInverses : Prop :=
 
 /--
 Resolved true: Shparlinski proved that for all sufficiently large primes `p`, every residue is a sum
-of `≪ ε^{-3}` inverses `n⁻¹` with `1 ≤ n ≤ p^ε` (Glibichuk: `≪ ε^{-2}`); the remaining primes need
-at most `p - 1` copies of `1`. erdosproblems.com/1180 lists the problem as proved. Source: T. F.
-Bloom, Erdős Problems, Problem #1180, https://www.erdosproblems.com/1180 (status PROVED);
-resolution: I. E. Shparlinski, On a question of Erdős and Graham, Arch. Math. (Basel) 78 (2002),
-445-448, erdosproblems.com/1180: answered yes with C_ε ≪ ε^{-3} (for all large p); improved to
-ε^{-2} by A. A. Glibichuk, Mat. Zametki (2006), 384-395.
+of `≪ ε^{-3}` inverses `n⁻¹` with `1 ≤ n ≤ p^ε` (Glibichuk: `≪ ε^{-2}`); these bounds are not proved
+here, the statement asserts only that some `C` exists. The remaining primes need at most `p - 1`
+copies of `1`. erdosproblems.com/1180 lists the problem as proved. Source: T. F. Bloom, Erdős
+Problems, Problem #1180, https://www.erdosproblems.com/1180 (status PROVED); resolution: I. E.
+Shparlinski, On a question of Erdős and Graham, Arch. Math. (Basel) 78 (2002), 445-448,
+erdosproblems.com/1180: answered yes with C_ε ≪ ε^{-3} (for all large p); improved to ε^{-2} by A.
+A. Glibichuk, Mat. Zametki (2006), 384-395.
 -/
 public theorem_wanted boundedSumsOfSmallInverses_holds : boundedSumsOfSmallInverses
 

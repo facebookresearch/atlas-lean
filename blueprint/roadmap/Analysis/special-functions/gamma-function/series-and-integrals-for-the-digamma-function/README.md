@@ -17,3 +17,8 @@
 - [The Entry 9 power function on positive reals (Chapter 8)](chapter8-unit-pow-eq-cpow-2.md)
 - [Ramanujan's integral for the digamma function (Chapter 8, Entry 9)](ramanujan-part1-ch8-entry9-qgamma-digamm.md)
 - [Ramanujan's integral for $\Gamma'/\Gamma$ (Chapter 8, Entry 9)](ramanujan-part1-ch8-entry9-qgamma.md)
+- [The derivatives of `Γ` as integrals](iterated-deriv-gamma.md)
+- [Integrability of the logarithmic moments](integrable-on-log-pow-mul-exp-neg.md)
+- [The derivatives of `Γ` at `1`](iterated-deriv-gamma-one.md)
+- [The second, third and fourth derivatives of `Γ` at `1`](iterated-deriv-gamma-one-two-three-four.md)
+- [The logarithmic moments of the exponential distribution, up to order four](integral-log-pow-mul-exp-neg-two-three-f.md)

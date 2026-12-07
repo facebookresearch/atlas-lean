@@ -22,7 +22,9 @@ The covariances combine **canonical** matrices (the identity, rank-one matrices 
 
 Equation (4) is the convolution of two centered normals: if $b \sim N(0, \Sigma)$ and $\hat b \mid b \sim N(b, V)$ then $\hat b \sim N(0, \Sigma + V)$, applied term by term to the mixture. The log-likelihood $\sum_j \log(\sum_p \pi_p L_{jp})$ with $L_{jp} = N_R(\hat b_j; 0, \Sigma_p + V_j)$ is a sum of logarithms of linear functions of $\pi$, hence concave. EM updates $\pi_p \leftarrow J^{-1}\sum_j \pi_p L_{jp}/\sum_{p'} \pi_{p'} L_{jp'}$, which can be accelerated. The scale grid lets one sharing pattern $U_k$ serve effects of very different magnitudes. In the EM fit of the data-driven $U_k$ each update keeps the rank of the matrix it started from, so initializing at low rank gives regularized low-rank patterns.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 

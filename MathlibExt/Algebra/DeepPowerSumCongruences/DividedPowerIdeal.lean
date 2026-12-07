@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.RingTheory.Ideal.Defs
+public import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.RingTheory.Ideal.BigOperators
 import MathlibExt.Algebra.DeepPowerSumCongruences
@@ -117,5 +117,49 @@ public theorem pow_sub_pow_mem_of_sub_mem {p : ℕ} [Fact p.Prime] {A : Type*} [
       ∀ n : ℕ, ∃ c ∈ I, x ^ n - y ^ n = (n : A) * c := by
   have h := hI.exists_pow_sub_pow_eq_mul hxy
   exact ⟨fun m => by simpa only [Nat.cast_pow] using h (p ^ m), h⟩
+
+/-- **Product of a divided-power ideal with an ideal.** Let $A$ be a commutative ring. If
+$\mathfrak{a}$ is a divided-power ideal of $A$, then for every ideal $\mathfrak{b}$ of $A$ the
+product $\mathfrak{a}\mathfrak{b}$ is a divided-power ideal.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Corollary 6 (`integers-2024-A46-cor-6`). -/
+public theorem IsDividedPowerIdeal.mul {A : Type*} [CommRing A] {I : Ideal A}
+    (hI : IsDividedPowerIdeal I) (J : Ideal A) : IsDividedPowerIdeal (I * J) := by
+  intro a ha
+  refine Submodule.mul_induction_on (M := I) (N := J)
+    (C := fun x ↦ ∀ n : ℕ, 1 ≤ n → ∃ c ∈ I * J, x ^ n = (n.factorial : A) * c)
+    ha ?_ ?_
+  · intro x hx y hy n hn
+    obtain ⟨c, hc, heq⟩ := hI x hx n hn
+    refine ⟨c * y ^ n, Ideal.mul_mem_mul hc (J.pow_mem_of_mem hy n hn), ?_⟩
+    rw [mul_pow, heq, mul_assoc]
+  · intro x y hx hy n hn
+    -- In degree zero the witness is one; only positive degrees must lie in the ideal.
+    have extend (z : A) (hz : ∀ k : ℕ, 1 ≤ k → ∃ c ∈ I * J, z ^ k = (k.factorial : A) * c)
+        (k : ℕ) : ∃ c : A, (0 < k → c ∈ I * J) ∧ z ^ k = (k.factorial : A) * c := by
+      by_cases hk : k = 0
+      · subst k
+        exact ⟨1, fun h ↦ (Nat.lt_irrefl _ h).elim, by simp⟩
+      · obtain ⟨c, hc, heq⟩ := hz k (Nat.pos_of_ne_zero hk)
+        exact ⟨c, fun _ ↦ hc, heq⟩
+    choose f hf hxf using extend x hx
+    choose g hg hyg using extend y hy
+    refine ⟨∑ k ∈ Finset.range (n + 1), f k * g (n - k), ?_, ?_⟩
+    · refine (I * J).sum_mem fun k _ ↦ ?_
+      by_cases hk : k = 0
+      · exact (I * J).mul_mem_left _ (hg _ (by omega))
+      · rw [mul_comm (f k) (g (n - k))]
+        exact (I * J).mul_mem_left _ (hf _ (Nat.pos_of_ne_zero hk))
+    · rw [add_pow, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+      rw [hxf, hyg]
+      calc
+        _ = (↑(n.choose k * k.factorial * (n - k).factorial) : A) *
+            (f k * g (n - k)) := by
+          simp only [Nat.cast_mul]
+          ring
+        _ = _ := by rw [Nat.choose_mul_factorial_mul_factorial hkn]
 
 end MetaMathlibExt

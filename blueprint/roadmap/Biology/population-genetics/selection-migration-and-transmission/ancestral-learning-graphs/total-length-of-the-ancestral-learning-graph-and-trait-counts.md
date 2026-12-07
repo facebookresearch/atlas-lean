@@ -18,6 +18,10 @@ with $(x)_k$ the falling factorial, so $\mathbb{E}[L_n^m] = m!\sum_{j_1,\dots,j_
 
 In the source's forward simulations of the supercritical regime ($s > u$), the full-population genealogy length $L_N$ exhibits a sawtooth reflecting the metastability of the logistic chain near its quasi-stationary level $N(1 - u/s)$ when $s > u$.
 
+## Depends on
+
+- [Sis Rate Matrix](../../../epidemiology/stochastic-epidemic-models/extinction-times-in-the-stochastic-sis-logistic/sis-rate-matrix.md)
+
 ## Proof idea
 
 Every learning arrow hitting a line of the backward graph adds the cultural parent as a potential ancestor, and a death removes a line because a newborn has no traits, so the ALG line count jumps $y \to y+1$ at rate $s y (N-y)/N$ and $y \to y-1$ at rate $u y$. The sample's trait set is exactly the set of innovations falling on the ALG, which gives the mixed Poisson law and reduces trait statistics to the path integral $L_n$. The moment formula follows from the strong Markov property: the $m$-th moment of an additive functional is obtained by ordering the $m$ visit times and using expected sojourn times between successive visited states.

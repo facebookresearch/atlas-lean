@@ -24,10 +24,9 @@ J. D. Ullman, "NP-complete scheduling problems", Journal of Computer and System 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespanDefs
 
 @[expose] public section
 
@@ -56,7 +55,7 @@ start times, so integral start times lose no generality. The bounded case `b < n
 part of the instance class.
 
 The instance data are those of PRECEDENCE CONSTRAINED SCHEDULING ([SS9],
-`PrecedenceConstrainedSchedulingWanted`), reused unchanged: the job lengths (all `1`), a number
+`PrecedenceConstrainedSchedulingDefs`), reused unchanged: the job lengths (all `1`), a number
 read here as the batch capacity `b` (that module's number `m` of processors), the listed pairs
 `(t, t')` with `t` preceding `t'` (required to form a strict partial order), and the bound `K`
 (that module's deadline `D`, required to be positive). Its question is reused as well: some
@@ -69,34 +68,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: it is well-formed for PRECEDENCE CONSTRAINED SCHEDULING (unit
-lengths, `b > 0`, the listed pairs name jobs and form a strict partial order, `K > 0`), and the
-batch capacity is bounded: `b < n`. -/
-def WellFormed (i : PrecedenceConstrainedSchedulingInstance) : Prop :=
-  PrecedenceConstrainedScheduling.WellFormed i ∧ i.2.1 < i.1.length
+/-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitPrecedenceParallelBatchingMakespan_mem_NP :
+    unitPrecedenceParallelBatchingMakespanDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `1|prec;p_i=1;p-batch;b<n|C_max` as a decision problem over bitstrings. -/
-noncomputable def unitPrecedenceParallelBatchingMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceConstrainedSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingFeasible i)
-  | none => false
+/-- **SAT reduces to PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|C_max` is NP-complete.** Source: Brucker and
-Knust's classification (reduction from `P|prec;p_i=1|C_max`, Ullman 1975). -/
-public theorem_wanted unitPrecedenceParallelBatchingMakespan_npComplete :
-    unitPrecedenceParallelBatchingMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitPrecedenceParallelBatchingMakespanDec
+For the underlying NP-hardness result: Brucker and Knust's classification (reduction from
+`P|prec;p_i=1|C_max`, Ullman 1975). -/
+public theorem_wanted satDec_polyManyOneRed_unitPrecedenceParallelBatchingMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitPrecedenceParallelBatchingMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespan

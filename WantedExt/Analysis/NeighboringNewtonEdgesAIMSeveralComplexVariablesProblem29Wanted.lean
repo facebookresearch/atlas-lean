@@ -64,7 +64,8 @@ complex Hessian `(∂²p/∂z_j∂z̄_k)` is positive semidefinite at every poin
 def IsPlurisubharmonic (P : MvPolynomial (Fin 4) ℂ) : Prop :=
   IsRealValued P ∧ ∀ x, (complexHessian (fun y => (evalZW P y).re) x).PosSemidef
 
-/-- The Newton diagram `N(p) = {(α + β, γ + δ) : p_{αβγδ} ≠ 0}`. -/
+/-- For a polynomial `p = ∑ p_{αβγδ} z^α z̄^β w^γ w̄^δ` in `z, z̄, w, w̄` with complex coefficients,
+its Newton diagram is `N(p) = {(α + β, γ + δ) ∈ ℕ² : p_{αβγδ} ≠ 0}`. -/
 def newtonDiagram (P : MvPolynomial (Fin 4) ℂ) : Set (ℕ × ℕ) :=
   {ab | ∃ m ∈ P.support, (m 0 + m 1, m 2 + m 3) = ab}
 

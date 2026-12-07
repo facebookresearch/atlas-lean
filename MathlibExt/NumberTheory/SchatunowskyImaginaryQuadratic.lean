@@ -21,6 +21,7 @@ public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.NumberField.FiniteUnits
 
 @[expose] public section
 
@@ -131,11 +132,9 @@ theorem one_not_mem_quadSchatunowskySet (K : Type*) [Field K] [NumberField K] (�
     (1 : 𝓞 K) ∉ quadSchatunowskySet K ℓ := by
   simp [quadSchatunowskySet]
 
-namespace quadSchatunowskySet_norm_bound_and_finite
-
 /-- The set of absolute norms of nonzero prime ideals of a number field is infinite:
 above every rational prime there is a prime ideal whose norm is divisible by that prime. -/
-private theorem primeNormSet_infinite {K : Type*} [Field K] [NumberField K] :
+theorem infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq {K : Type*} [Field K] [NumberField K] :
     (Set.ofPred (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧
       Ideal.absNorm P = x)).Infinite := by
   apply Set.infinite_of_not_bddAbove
@@ -165,20 +164,23 @@ private theorem primeNormSet_infinite {K : Type*} [Field K] [NumberField K] :
   have hle' := hB hmem
   omega
 
-/-- For `n ≥ 1`, the prime norm `quadPrimeNorm K n` is the `(n - 1)`-st element of the
-set of prime ideal norms. -/
-private theorem primeNorm_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
+/-- For every `n`, the prime norm `quadPrimeNorm K (n + 1)`, the `(n + 1)`-st smallest absolute
+norm of a nonzero prime ideal, is `Nat.nth` of the set of these norms at `n` (`Nat.nth` counts
+from `0`). -/
+theorem quadPrimeNorm_succ_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
     quadPrimeNorm K (n + 1) =
       Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) n := by
   simp only [quadPrimeNorm, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+
+namespace quadSchatunowskySet_norm_bound_and_finite
 
 /-- The prime norms `quadPrimeNorm K (n + 1)`, for `n` varying, are strictly increasing. -/
 private theorem primeNorm_strictMono {K : Type*} [Field K] [NumberField K] :
     StrictMono (fun n => quadPrimeNorm K (n + 1)) := by
   intro a b hab
   change quadPrimeNorm K (a + 1) < quadPrimeNorm K (b + 1)
-  rw [primeNorm_eq_nth, primeNorm_eq_nth]
-  exact Nat.nth_strictMono (primeNormSet_infinite (K := K)) hab
+  rw [quadPrimeNorm_succ_eq_nth, quadPrimeNorm_succ_eq_nth]
+  exact Nat.nth_strictMono (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K)) hab
 
 /-- The `(n + 1)`-st prime norm is at least `n`. -/
 private theorem primeNorm_ge {K : Type*} [Field K] [NumberField K] (n : ℕ) :
@@ -294,30 +296,6 @@ private theorem primorialNorm_pos {K : Type*} [Field K] [NumberField K] (n : ℕ
   rw [Nat.pos_iff_ne_zero, ne_eq, Ideal.absNorm_eq_zero_iff]
   exact hP'.2.1
 
-/-- The unit group of the ring of integers of an imaginary quadratic field is finite,
-by Dirichlet's unit theorem: the unit rank is the number of infinite places minus one,
-and here there is a single infinite place. -/
-private theorem finite_units {K : Type*} [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] : Finite (𝓞 K)ˣ := by
-  have hcard : Fintype.card (NumberField.InfinitePlace K) = 1 := by
-    have h1 := IsTotallyComplex.nrRealPlaces_eq_zero K
-    have h2 := NumberField.InfinitePlace.card_eq_nrRealPlaces_add_nrComplexPlaces K
-    have h3 := NumberField.InfinitePlace.card_add_two_mul_card_eq_rank K
-    rw [hK] at h3
-    omega
-  have hrank : NumberField.Units.rank K = 0 := by
-    simp [NumberField.Units.rank, hcard]
-  apply Finite.of_surjective (fun ζ : NumberField.Units.torsion K => (ζ : (𝓞 K)ˣ))
-  intro x
-  obtain ⟨ζe, h, -⟩ := NumberField.Units.exist_unique_eq_mul_prod K x
-  refine ⟨ζe.1, ?_⟩
-  change (ζe.1 : (𝓞 K)ˣ) = x
-  rw [h]
-  have huniv : (Finset.univ : Finset (Fin (NumberField.Units.rank K))) = ∅ := by
-    rw [hrank]
-    exact Finset.univ_eq_empty
-  rw [huniv, Finset.prod_empty, mul_one]
-
 /-- Only finitely many algebraic integers have absolute norm at most a given bound:
 there are finitely many ideals of bounded norm, and the integers generating a given
 ideal form finitely many associate classes, the unit group being finite. -/
@@ -420,8 +398,7 @@ theorem quadSchatunowskySet_norm_bound_and_finite {K : Type*} [Field K]
     have hlt := hn₀ m hmge
     omega
   refine ⟨hbound, ?_⟩
-  have : Finite (𝓞 K)ˣ :=
-    quadSchatunowskySet_norm_bound_and_finite.finite_units hK
+  have : Finite (𝓞 K)ˣ := NumberField.Units.finite_of_finrank_eq_two hK
   refine Set.Finite.subset
     (quadSchatunowskySet_norm_bound_and_finite.boundedAbsNorm_finite
       (K := K) (quadPrimeNorm K n₀ ^ (ℓ + 1))) (fun α hα => ?_)
@@ -468,7 +445,7 @@ private theorem primeNorm_ge_one {K : Type*} [Field K] [NumberField K] (m : ℕ)
   · rw [hm, quadPrimeNorm_zero]
   · rw [primeNorm_eq_nth_of_ne_zero hm]
     have hmem := Nat.nth_mem_of_infinite
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K)) (m - 1)
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K)) (m - 1)
     obtain ⟨P, hPprime, hPne, hPeq⟩ := hmem
     have hne : Ideal.absNorm P ≠ 0 := fun h => hPne (Ideal.absNorm_eq_zero_iff.mp h)
     omega
@@ -489,12 +466,12 @@ private theorem primeNorm_le_of_mem_gt {K : Type*} [Field K] [NumberField K] (n 
   rw [hnth, ← hk]
   by_cases hle : n - 1 ≤ k
   · exact (Nat.nth_strictMono
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K))).monotone hle
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K))).monotone hle
   · have hkn : k < n - 1 := not_le.mp hle
     have hn2 : 2 ≤ n := by omega
     have hkle : k ≤ n - 2 := by omega
     have hmono := (Nat.nth_strictMono
-      (quadSchatunowskySet_norm_bound_and_finite.primeNormSet_infinite (K := K))).monotone hkle
+      (infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq (K := K))).monotone hkle
     have hsub : n - 1 - 1 = n - 2 := by omega
     have heq : quadPrimeNorm K (n - 1) =
         Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) (n - 2) := by

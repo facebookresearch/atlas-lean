@@ -34,42 +34,8 @@ namespace MetaMathlibExt
 
 open ArithmeticFunction
 
-/-- **Multiplicative parallelogram solutions vanishing at 4.** Let $f$ be a complex-valued
-multiplicative arithmetic function
-(so $f(0) = 0$) such that $f(m^2 + n^2) + f(m^2 - n^2) = 2f(m^2) + 2f(n^2)$ for all integers
-$m > n \ge 1$, and suppose $f(4) = 0$. Then one of the following holds:
-(1) for every natural number $n$, $f(n) = 0$ if $n \equiv 0 \pmod 4$, $f(n) = 4$ if
-$n \equiv 2 \pmod 4$, and $f(n) = 1$ otherwise;
-(2) $f(2) = 4$, $f(2^r) = 0$ for every $r \ge 2$, and $f(p^r) = \left(\frac{-1}{p}\right)^r p^r$
-for every odd prime $p$ and every $r \ge 1$, where $\left(\frac{-1}{p}\right)$ is the Jacobi
-symbol.
-
-Source: Poo-Sung Park, *On the Parallelogram Uniqueness of Square Numbers for Multiplicative
-Functions*, INTEGERS 24 (2024), Article A108, Theorem 2 (`integers-2024-A108-thm-2`). -/
-public theorem_wanted multiplicative_parallelogram_squares_of_f_four_eq_zero
-    (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
-    (hpar : ∀ m n : ℕ, 0 < n → n < m →
-      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
-    (h4 : f 4 = 0) :
-    (∀ n : ℕ, f n = if n % 4 = 0 then 0 else if n % 4 = 2 then 4 else 1) ∨
-      (f 2 = 4 ∧ (∀ r : ℕ, 2 ≤ r → f (2 ^ r) = 0) ∧
-        ∀ p r : ℕ, p.Prime → p ≠ 2 → 1 ≤ r →
-          f (p ^ r) = ((jacobiSym (-1) p : ℤ) : ℂ) ^ r * (p : ℂ) ^ r)
-
-/-- **Values of a parallelogram-equation multiplicative function at powers of two.** Let $f$ be
-a complex-valued multiplicative arithmetic function such that
-$f(m^2 + n^2) + f(m^2 - n^2) = 2f(m^2) + 2f(n^2)$ for all integers $m > n \ge 1$. If $f(4) = 0$,
-then $f(2^r) = 0$ for every integer $r \ge 2$. If $f(4) \ne 0$, then $f(2^r) = 2^{2r}$ for every
-integer $r \ge 1$.
-
-Source: Poo-Sung Park, *On the Parallelogram Uniqueness of Square Numbers for Multiplicative
-Functions*, INTEGERS 24 (2024), Article A108, Theorem 3 (`integers-2024-A108-thm-3`). -/
-public theorem_wanted parallelogram_multiplicative_two_pow (f : ArithmeticFunction ℂ)
-    (hf : f.IsMultiplicative)
-    (hpar : ∀ m n : ℕ, 0 < n → n < m →
-      f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2)) :
-    (f 4 = 0 → ∀ r : ℕ, 2 ≤ r → f (2 ^ r) = 0) ∧
-      (f 4 ≠ 0 → ∀ r : ℕ, 1 ≤ r → f (2 ^ r) = (2 : ℂ) ^ (2 * r))
+-- `parallelogram_multiplicative_two_pow` is re-exported from
+-- `MathlibExt.NumberTheory.ArithmeticFunction.ParallelogramSquareUniquenessMain`.
 
 end
 

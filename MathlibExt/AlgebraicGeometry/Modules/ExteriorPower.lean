@@ -32,8 +32,8 @@ public import MathlibExt.Algebra.Category.ModuleCat.Presheaf.ExteriorPower
 
 `exteriorPower X n` sends a sheaf of modules to the sheafification of its sectionwise `n`-th
 exterior power. The degree `n` is chosen by the caller: `det n M = (exteriorPower X n).obj M` is
-the object part, for any `n`, and it is the determinant (top exterior power) of `M` only when `M`
-is locally free of rank `n`. `MathlibExt.AlgebraicGeometry.SheafExteriorSectionModels.exteriorSheaf`
+the object part, for any `n`; when `M` is locally free of rank `n`, it is the determinant (top
+exterior power) of `M`. `MathlibExt.AlgebraicGeometry.SheafExteriorSectionModels.exteriorSheaf`
 is the same construction for schemes in universe `0`.
 -/
 
@@ -63,8 +63,8 @@ noncomputable def exteriorPower (n : ℕ) : X.Modules ⥤ X.Modules :=
 variable {X} in
 /-- **Exterior power of a sheaf of modules in a chosen degree.** `det n M` is the object
 `(exteriorPower X n).obj M`; the functor is `exteriorPower X n`. The degree `n` is not inferred
-from a rank: this is the determinant (top exterior power) of `M` only when `M` is locally free
-of rank `n`. -/
+from a rank; when `M` is locally free of rank `n`, this is the determinant (top exterior power)
+of `M`. -/
 noncomputable abbrev det (n : ℕ) (M : X.Modules) : X.Modules := (exteriorPower X n).obj M
 
 variable {X} in

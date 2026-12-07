@@ -18,3 +18,8 @@
 - [Complex digamma series](digamma-series-fun.md)
 - [Summability of the digamma series terms](summable-digamma-series-term.md)
 - [Series expansion of the complex digamma function](has-sum-digamma-series-2.md)
+
+## The polygamma values at `1`
+
+- [The polygamma functions as series](iterated-deriv-digamma.md)
+- [The polygamma values at `1`](iterated-deriv-digamma-one.md)

@@ -1,5 +1,8 @@
 # Ramification in extensions of number fields
 
+- [Log max one adic Abv algebra Map lies Over](log-max-one-adic-abv-algebra-map-lies-ov.md)
+- [The finite places of a finite extension and the size of an element](sum-log-max-one-adic-abv-lies-over.md)
+- [The finite places of a finite extension and the size of an element](finsum-log-max-one-adic-abv.md)
 - [Only finitely many primes ramify in a number field extension](finite-ramified-primes.md)
 - [Unramifiedness descends to smaller intermediate fields](is-unramified-in-mono.md)
 - [Localizing the ring of integers at an unramified prime gives an étale algebra](etale-localization.md)
@@ -16,3 +19,4 @@
 - [The localization map to the compositum at a prime](normalized-tensor-localization-to-compos.md)
 - [The localization map restricts to the normalized tensor map](normalized-tensor-localization-to-compos-2.md)
 - [Value of the localization map on fractions](normalized-tensor-localization-to-compos-3.md)
+- [Primes in Galois extensions of prime degree split, are inert, or ramify totally](ncard-primes-over-ramification-idx-inert.md)

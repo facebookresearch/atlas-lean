@@ -1,0 +1,17 @@
+# Roos Cosimplicial
+
+- [Roos Cosimplicial](roos-cosimplicial.md)
+- [Roos Family](roos-family.md)
+- [Roos Obj Iso](roos-obj-iso.md)
+- [Roosπ](roos.md)
+- [Roos Obj Iso hom π](roos-obj-iso-hom.md)
+- [Roos Obj Iso inv π](roos-obj-iso-inv.md)
+- [Roos hom ext](roos-hom-ext.md)
+- [Roos Map](roos-map.md)
+- [Roos Cosimplicial Functor](roos-cosimplicial-functor.md)
+- [Roos Cosimplicial Functor obj](roos-cosimplicial-functor-obj.md)
+- [Roos Cosimplicial Functor map](roos-cosimplicial-functor-map.md)
+- [Roos Map app π](roos-map-app.md)
+- [Roos coface π](roos-coface.md)
+- [Roos coface zero π](roos-coface-zero.md)
+- [Roos codegeneracy π](roos-codegeneracy.md)

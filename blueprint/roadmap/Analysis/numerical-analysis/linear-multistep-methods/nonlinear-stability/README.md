@@ -4,6 +4,7 @@ Linear stability theory studies $y' = \lambda y$. For a nonlinear system $y' = f
 
 - [Contractive solutions](contractive-solutions.md)
 - [Dissipative system](dissipative-system.md)
+- [Witness to failure of dissipativity](not-is-dissipative-system-iff.md)
 - [One-sided Lipschitz condition](one-sided-lipschitz-condition.md)
 - [Solutions of a dissipative system are contractive](dissipative-systems-have-contractive-solutions.md)
 - [One-leg twin of a linear multistep method](one-leg-twin.md)

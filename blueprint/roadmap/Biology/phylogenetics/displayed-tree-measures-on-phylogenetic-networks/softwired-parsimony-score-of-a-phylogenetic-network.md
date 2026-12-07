@@ -12,11 +12,11 @@ The alignment $\mathcal{A}$ is the argument of the score; the taxon set $X$ only
 
 ## Depends on
 
-- [Sankoff's algorithm](../small-parsimony-problem/sankoff.md)
+- [Sankoff's algorithm](../likelihood-and-parsimony/small-parsimony-problem/sankoff.md)
 
 ## Proof depends on
 
-- [Sankoff's cost is attained](../small-parsimony-problem/exists-edge-cost-eq-sankoff.md)
+- [Sankoff's cost is attained](../likelihood-and-parsimony/small-parsimony-problem/exists-edge-cost-eq-sankoff.md)
 
 ## Expansion
 

@@ -63,7 +63,7 @@ continuous time) are not treated here. Times are on `ℝ`; nonnegativity of `T` 
 
 * `CountingProcess.ContinuousTime.obsTime`, `hazardMeasure`, `measurable_measure_Ici`,
   `ae_measure_Ici_ne_zero` (`MathlibExt/Probability/Statistics/Survival/CountingProcess.lean`).
-* `MeasureTheory.Measure.prod_apply`, `Measure.prod_apply_symm`
+* `MeasureTheory.Measure.prod_apply`, `Measure.prod_swap`
   (`Mathlib/MeasureTheory/Measure/Prod.lean`); `MeasureTheory.withDensity_inv_same`,
   `restrict_withDensity` (`Mathlib/MeasureTheory/Measure/WithDensity.lean`);
   `ProbabilityTheory.indepFun_iff_map_prod_eq_prod_map_map`
@@ -98,13 +98,15 @@ count as failures, as in `countingProcess`). -/
 noncomputable def censoredObsMap (ω : ℝ × ℝ) : ℝ × Bool :=
   (obsTime Prod.fst Prod.snd ω, decide (ω.1 ≤ ω.2))
 
-/-- The **observed-data law** of right-censored data under independent censoring: the law of
-`(T ∧ C, 1{T ≤ C})` when `T ~ F` and `C ~ G` are independent. -/
+/-- The **observed-data law** of right-censored data under independent censoring: for any
+measures `F` and `G` on `ℝ`, the pushforward of `F ⊗ G` along `censoredObsMap`. When `F` and `G`
+are the laws of independent `T` and `C`, it is the law of `(T ∧ C, 1{T ≤ C})`. -/
 noncomputable def censoredObsLaw (F G : Measure ℝ) : Measure (ℝ × Bool) :=
   (F.prod G).map censoredObsMap
 
-/-- The **observable set** of the censoring law `G`: the times `s` with `G[s, ∞) ≠ 0`, at which
-a subject failing at `s` is still under observation with positive probability. -/
+/-- The **observable set** of a measure `G` on `ℝ`: the times `s` with `G[s, ∞) ≠ 0`. When `G` is
+the censoring law, these are the times at which a subject failing at `s` is still under
+observation with positive probability. -/
 def observableSet (G : Measure ℝ) : Set ℝ := {s | G (Ici s) ≠ 0}
 
 /-- The observation map is measurable. -/
@@ -137,25 +139,14 @@ theorem observableSet_subset_Iic {G : Measure ℝ} {h : ℝ} (hG : G (Ioi h) = 0
   by_contra hsh
   exact hs (measure_mono_null (Ici_subset_Ioi.2 (not_le.1 hsh)) hG)
 
-/-- **Observed failures**: `P(X ∈ A, δ = 1) = ∫_A G[t, ∞) dF(t)`. -/
-theorem censoredObsLaw_apply_prod_true (F G : Measure ℝ) [SFinite G] {A : Set ℝ}
-    (hA : MeasurableSet A) :
-    censoredObsLaw F G (A ×ˢ {true}) = ∫⁻ t in A, G (Ici t) ∂F := by
-  have hpre : censoredObsMap ⁻¹' (A ×ˢ {true}) = {ω : ℝ × ℝ | ω.1 ∈ A ∧ ω.1 ≤ ω.2} := by
-    ext ⟨t, c⟩
-    simp only [censoredObsMap, obsTime, mem_preimage, mem_prod, mem_singleton_iff,
-      decide_eq_true_eq, mem_ofPred_eq]
-    constructor
-    · rintro ⟨h1, h2⟩
-      rw [min_eq_left h2] at h1
-      exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      rw [min_eq_left h2]
-      exact ⟨h1, h2⟩
-  have hmeas : MeasurableSet {ω : ℝ × ℝ | ω.1 ∈ A ∧ ω.1 ≤ ω.2} :=
-    (measurable_fst hA).inter (measurableSet_le measurable_fst measurable_snd)
-  rw [censoredObsLaw, Measure.map_apply measurable_censoredObsMap (hA.prod (by simp)), hpre,
-    Measure.prod_apply hmeas, ← lintegral_indicator hA]
+/-- For a measure `μ`, an s-finite `ν`, a measurable `A` and a relation `R` whose graph
+`{ω | R ω.1 ω.2}` is measurable, the `μ ⊗ ν`-mass of `{ω | ω.1 ∈ A ∧ R ω.1 ω.2}` is
+`∫_A ν {c | R t c} dμ(t)`. -/
+private lemma prod_apply_fst_mem_and {μ ν : Measure ℝ} [SFinite ν] {A : Set ℝ}
+    (hA : MeasurableSet A) {R : ℝ → ℝ → Prop} (hR : MeasurableSet {ω : ℝ × ℝ | R ω.1 ω.2}) :
+    μ.prod ν {ω | ω.1 ∈ A ∧ R ω.1 ω.2} = ∫⁻ t in A, ν {c | R t c} ∂μ := by
+  have hmeas : MeasurableSet {ω : ℝ × ℝ | ω.1 ∈ A ∧ R ω.1 ω.2} := (measurable_fst hA).inter hR
+  rw [Measure.prod_apply hmeas, ← lintegral_indicator hA]
   congr 1
   funext t
   by_cases ht : t ∈ A
@@ -164,40 +155,36 @@ theorem censoredObsLaw_apply_prod_true (F G : Measure ℝ) [SFinite G] {A : Set 
     ext c
     simp [ht]
   · rw [indicator_of_notMem ht]
-    convert measure_empty (μ := G)
+    convert measure_empty (μ := ν)
     ext c
     simp [ht]
 
-/-- **Observed censorings**: `P(X ∈ B, δ = 0) = ∫_B F(c, ∞) dG(c)`. -/
+/-- **Observed failures**: for any measure `F`, an s-finite `G` and measurable `A`, the mass of
+`A × {true}` under `censoredObsLaw F G` is `∫_A G[t, ∞) dF(t)` in `[0, ∞]`; for probability laws
+this is `P(X ∈ A, δ = 1)`. -/
+theorem censoredObsLaw_apply_prod_true (F G : Measure ℝ) [SFinite G] {A : Set ℝ}
+    (hA : MeasurableSet A) :
+    censoredObsLaw F G (A ×ˢ {true}) = ∫⁻ t in A, G (Ici t) ∂F := by
+  have hpre : censoredObsMap ⁻¹' (A ×ˢ {true}) = {ω : ℝ × ℝ | ω.1 ∈ A ∧ ω.1 ≤ ω.2} := by
+    ext ⟨t, c⟩
+    rcases le_or_gt t c with h | h <;> simp [censoredObsMap, obsTime, h, min_def, not_le_of_gt]
+  rw [censoredObsLaw, Measure.map_apply measurable_censoredObsMap (hA.prod (by simp)), hpre]
+  exact prod_apply_fst_mem_and hA (measurableSet_le measurable_fst measurable_snd)
+
+/-- **Observed censorings**: for s-finite `F`, `G` and measurable `B`, the mass of `B × {false}`
+under `censoredObsLaw F G` is `∫_B F(c, ∞) dG(c)` in `[0, ∞]`; for probability laws this is
+`P(X ∈ B, δ = 0)`. -/
 theorem censoredObsLaw_apply_prod_false (F G : Measure ℝ) [SFinite F] [SFinite G] {B : Set ℝ}
     (hB : MeasurableSet B) :
     censoredObsLaw F G (B ×ˢ {false}) = ∫⁻ c in B, F (Ioi c) ∂G := by
-  have hpre : censoredObsMap ⁻¹' (B ×ˢ {false}) = {ω : ℝ × ℝ | ω.2 ∈ B ∧ ω.2 < ω.1} := by
-    ext ⟨t, c⟩
-    simp only [censoredObsMap, obsTime, mem_preimage, mem_prod, mem_singleton_iff,
-      decide_eq_false_iff_not, not_le, mem_ofPred_eq]
-    constructor
-    · rintro ⟨h1, h2⟩
-      rw [min_eq_right h2.le] at h1
-      exact ⟨h1, h2⟩
-    · rintro ⟨h1, h2⟩
-      rw [min_eq_right h2.le]
-      exact ⟨h1, h2⟩
-  have hmeas : MeasurableSet {ω : ℝ × ℝ | ω.2 ∈ B ∧ ω.2 < ω.1} :=
-    (measurable_snd hB).inter (measurableSet_lt measurable_snd measurable_fst)
-  rw [censoredObsLaw, Measure.map_apply measurable_censoredObsMap (hB.prod (by simp)), hpre,
-    Measure.prod_apply_symm hmeas, ← lintegral_indicator hB]
-  congr 1
-  funext c
-  by_cases hc : c ∈ B
-  · rw [indicator_of_mem hc]
-    congr 1
-    ext t
-    simp [hc]
-  · rw [indicator_of_notMem hc]
-    convert measure_empty (μ := F)
-    ext t
-    simp [hc]
+  have hpre : (censoredObsMap ∘ Prod.swap) ⁻¹' (B ×ˢ {false}) =
+      {ω : ℝ × ℝ | ω.1 ∈ B ∧ ω.1 < ω.2} := by
+    ext ⟨c, t⟩
+    rcases le_or_gt t c with h | h <;> simp [censoredObsMap, obsTime, h, min_def, not_le_of_gt]
+  rw [censoredObsLaw, ← Measure.prod_swap, Measure.map_map measurable_censoredObsMap
+    measurable_swap, Measure.map_apply (measurable_censoredObsMap.comp measurable_swap)
+    (hB.prod (by simp)), hpre]
+  exact prod_apply_fst_mem_and hB (measurableSet_lt measurable_fst measurable_snd)
 
 /-- A measure on `ℝ × Bool` is determined by its values on the sets `A ×ˢ {true}` and
 `B ×ˢ {false}`. -/
@@ -229,7 +216,9 @@ private lemma withDensity_eq_of_censoredObsLaw_eq [SFinite G]
   rw [withDensity_apply _ hA, withDensity_apply _ hA, ← censoredObsLaw_apply_prod_true F G hA,
     ← censoredObsLaw_apply_prod_true F' G hA, heq]
 
-/-- **The observed-data law identifies the failure-time law on the observable set.** -/
+/-- **The observed-data measure identifies the failure measure on the observable set**: for a
+finite `G`, any measures `F` and `F'` with `censoredObsLaw F G = censoredObsLaw F' G` agree on
+`observableSet G`. -/
 theorem restrict_observableSet_eq_of_censoredObsLaw_eq [IsFiniteMeasure G]
     (heq : censoredObsLaw F G = censoredObsLaw F' G) :
     F.restrict (observableSet G) = F'.restrict (observableSet G) := by
@@ -290,8 +279,9 @@ theorem censoredObsLaw_eq_iff [IsProbabilityMeasure F] [IsProbabilityMeasure F']
   ⟨restrict_observableSet_eq_of_censoredObsLaw_eq,
     censoredObsLaw_eq_of_restrict_observableSet_eq⟩
 
-/-- **Identification up to the horizon.** If the censoring law has positive mass at or after `h`,
-the observed-data law determines the failure-time law on `(-∞, h]`. -/
+/-- **Identification up to the horizon.** If the finite measure `G` has positive mass at or after
+`h`, any measures `F` and `F'` with the same observed-data measure under `G` agree on `(-∞, h]`.
+-/
 theorem restrict_Iic_eq_of_censoredObsLaw_eq [IsFiniteMeasure G] {h : ℝ} (hG : G (Ici h) ≠ 0)
     (heq : censoredObsLaw F G = censoredObsLaw F' G) :
     F.restrict (Iic h) = F'.restrict (Iic h) := by
@@ -299,9 +289,10 @@ theorem restrict_Iic_eq_of_censoredObsLaw_eq [IsFiniteMeasure G] {h : ℝ} (hG :
     ← Measure.restrict_restrict_of_subset (Iic_subset_observableSet hG) (μ := F'),
     restrict_observableSet_eq_of_censoredObsLaw_eq heq]
 
-/-- **Nothing beyond the horizon is identified.** If the censoring law puts no mass after `h`,
-two failure-time laws that agree on `(-∞, h]` give the same observed-data law, however they
-distribute the mass `P(T > h)`. -/
+/-- **Redistributing mass beyond the censoring horizon preserves the observed law.** If the
+finite censoring measure `G` puts no mass after `h`, two failure-time probability laws that agree
+on `(-∞, h]` give the same observed-data measure, however they distribute the mass `P(T > h)`.
+This does not assert that two distinct such laws exist. -/
 theorem censoredObsLaw_eq_of_restrict_Iic_eq [IsProbabilityMeasure F] [IsProbabilityMeasure F']
     [IsFiniteMeasure G] {h : ℝ} (hG : G (Ioi h) = 0)
     (hF : F.restrict (Iic h) = F'.restrict (Iic h)) :

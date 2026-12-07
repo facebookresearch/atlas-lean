@@ -44,6 +44,12 @@ public def IsSelfSimilarCompactSet (K : Set ℝ) (μ : ℕ) (ρ : ℝ) : Prop :=
   1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
     ρ • derivedSet^[μ] K = K
 
+-- Expose the defining conditions without requiring clients to unfold the predicate.
+public theorem isSelfSimilarCompactSet_iff {K : Set ℝ} {μ : ℕ} {ρ : ℝ} :
+    IsSelfSimilarCompactSet K μ ρ ↔
+      1 < ρ ∧ K.Nonempty ∧ IsCompact K ∧ K ⊆ Set.Ici 0 ∧ K.WellFoundedOn (· > ·) ∧
+        ρ • derivedSet^[μ] K = K := Iff.rfl
+
 /-- **Self-similarity equation.** If $K \subseteq \mathbb{R}$ is a self-similar compact set of
 module $\mu$ and ratio $\rho$, then $\rho K^{(\mu)} = K$, where $K^{(\mu)}$ is the $\mu$-th derived
 set of $K$ (the set of accumulation points, iterated $\mu$ times) and $\rho K^{(\mu)}$ is its
@@ -177,6 +183,32 @@ public theorem isQuasiArithmeticalCompactSet_layer_index {K : Set ℝ} {μ ρ : 
   rw [Nat.add_comm q p] at hw'
   have heq := layer_unique hS.2.2.1.isClosed hv' hw'
   have hz : (v : ℤ) + q * μ = w + p * μ := by exact_mod_cast heq
+  omega
+
+open isQuasiArithmeticalCompactSet_layer_index in
+/-- **Multiplying by the ratio raises the gauge index by the module (Proposition 6).** Let
+$K \subseteq \mathbb{R}$ be a quasi-arithmetical compact set of module $\mu$ and ratio $\rho$. For
+each natural number $j$ let $K^{(j)}$ be the $j$-th iterated derived set of $K$ and
+$T_j = K^{(j)} \setminus K^{(j+1)}$ its $j$-th layer. If $n, \ell, u, \ell', u'$ are natural
+numbers with $n / \rho^\ell \in T_u$ and $\rho n / \rho^{\ell'} \in T_{u'}$, then
+$\ell' \mu - u' = \ell \mu - u + \mu$ as integers.
+
+This theorem proves the relation between the two represented layer indices; it does not prove
+the corresponding identity for `stabilityGauge`.
+
+Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
+(2024), Article A21, Proposition 6. -/
+public theorem isQuasiArithmeticalCompactSet_gauge_ratio_mul {K : Set ℝ} {μ ρ : ℕ}
+    (hK : IsQuasiArithmeticalCompactSet K μ ρ) {n ℓ u ℓ' u' : ℕ}
+    (h : (n : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u)
+    (h' : ((ρ * n : ℕ) : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer K u') :
+    (ℓ' * μ - u' : ℤ) = ℓ * μ - u + μ := by
+  have hS := hK.isSelfSimilarCompactSet
+  have hρ : (ρ : ℝ) ≠ 0 := (zero_lt_one.trans hS.1).ne'
+  have hshift := mem_layer_div_pow hS h' 1
+  rw [pow_one, Nat.one_mul, Nat.cast_mul, mul_div_assoc, mul_div_cancel_left₀ _ hρ] at hshift
+  have hindex := isQuasiArithmeticalCompactSet_layer_index hK h hshift
+  push_cast at hindex
   omega
 
 /-- **Un-normalized stability gauge.** Let $K \subseteq \mathbb{R}$, let $\mu$, $\rho$ and $n$ be

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/TheoryOfComputation/ChomskySchutzenberger.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79fbcf8cd957ca25dc76838de72f1de91e61c394ec6b633037a76ce88c427522", "rationale": "Moved `IsDyckWord`, `dyckLanguage` from WantedExt/TheoryOfComputation/ChomskySchutzenbergerWanted.lean when `chomsky_schutzenberger` was proved, preserving their names, definitions and statements."}
+  ]
+}

@@ -12,7 +12,7 @@ with dissociation constant $K_d>0$ (equivalently association constant $K=1/K_d$,
 
 $$\theta=\frac{[RL]}{[R_T]}=\frac{[L]}{K_d+[L]}=\frac{K[L]}{1+K[L]}.$$
 
-It is $0$ at $[L]=0$, strictly increasing in $[L]$, tends to $1$ as $[L]\to\infty$, and $\theta=1/2$ if and only if $[L]=K_d$. In the notation of the [Hill response function](../../../systems-biology/goldbeter-koshland-ultrasensitivity/hill.md) it is $h([L])$ with coefficient $n=1$ and half-saturation constant $K_d$. The statement concerns occupancy; a measured response need not be proportional to occupancy.
+It is $0$ at $[L]=0$, strictly increasing in $[L]$, tends to $1$ as $[L]\to\infty$, and $\theta=1/2$ if and only if $[L]=K_d$. In the notation of the [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) it is $h([L])$ with coefficient $n=1$ and half-saturation constant $K_d$. The statement concerns occupancy; a measured response need not be proportional to occupancy.
 
 Here $[L]$ is the **free** ligand concentration. Substituting the total ligand concentration for it is justified when binding depletes only a negligible fraction of the ligand (then the relative error in the free concentration is uniformly small); the exact relation with totals is on [exact binding under ligand depletion](exact-binding-under-ligand-depletion.md).
 
@@ -22,7 +22,7 @@ Undergraduate biochemistry. This hyperbolic isotherm is the reference curve agai
 
 ## Depends on
 
-- [Hill response function](../../../systems-biology/goldbeter-koshland-ultrasensitivity/hill.md)
+- [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
 
 ## Proof depends on
 

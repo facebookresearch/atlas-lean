@@ -26,5 +26,5 @@ Probability in high dimension and on geometric objects: log-concave and uniform 
 
 
 - [Gaussian partitions](gaussian-partitions/README.md)
-- [First-order sampling of log-concave laws](log-concave-sampling/README.md)
+- [Log-concave sampling](log-concave-sampling/README.md)
 - [Noiseless Gaussian regression](noiseless-gaussian-regression/README.md)

@@ -1,6 +1,6 @@
 # Pooled sample variance
 
-For samples $x \in \mathbb{R}^m$ and $y \in \mathbb{R}^n$ with means $\bar x = \frac1m\sum_i x_i$ and $\bar y = \frac1n\sum_j y_j$, the pooled sample variance is
+For samples $x \in \mathbb{R}^m$ and $y \in \mathbb{R}^n$ with sample means $\bar x = \frac1m\sum_i x_i$ and $\bar y = \frac1n\sum_j y_j$ (the mean of an empty sample being $0$), the pooled sample variance is
 
 $$S_p^2 = \frac{\sum_i (x_i - \bar x)^2 + \sum_j (y_j - \bar y)^2}{m + n - 2},$$
 

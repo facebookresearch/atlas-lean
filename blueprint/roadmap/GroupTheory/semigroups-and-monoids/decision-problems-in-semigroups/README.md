@@ -2,6 +2,7 @@
 
 Finitely presented semigroups, monoids and inverse monoids in which the word, submonoid membership or conjugacy problem is undecidable, even under strong finiteness or rewriting hypotheses.
 
+- [Semigroup presentations and the word problem](semigroup-presentations-and-the-word-problem.md)
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
 - [Some one-relator inverse monoid has undecidable word problem](one-relator-inverse-monoid-undecidable-word.md)
 - [Some positive two-relator inverse monoid has undecidable word problem](positive-two-relator-inverse-monoid-undecidable.md)
@@ -16,3 +17,14 @@ Finitely presented semigroups, monoids and inverse monoids in which the word, su
 - [Some word-hyperbolic special monoid has undecidable Diophantine problem](word-hyperbolic-special-monoid-undecidable-equations.md)
 - [The isomorphism problem is undecidable for word-hyperbolic semigroups](word-hyperbolic-semigroups-isomorphism-undecidable.md)
 - [Whether a finite F*-inverse monoid is strongly E*-unitary over finite groups is undecidable](finite-f-inverse-monoid-strong-e-unitary-undecidable.md)
+- [Presented Semigroup](presented-semigroup.md)
+- [Mk](mk.md)
+- [Mk eq mk iff](mk-eq-mk-iff.md)
+- [Mk eq mk of rel](mk-eq-mk-of-rel.md)
+- [Context Step](context-step.md)
+- [Mk eq mk iff rewrites](mk-eq-mk-iff-rewrites.md)
+- [Lift](lift.md)
+- [Quasi Identity](quasi-identity.md)
+- [Premise Relation](premise-relation.md)
+- [Holds In](holds-in.md)
+- [Holds In iff forall hom](holds-in-iff-forall-hom.md)
