@@ -21,12 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.InformationTheory.Hamming
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DecodingOfLinearCodesWanted
+public import CSLibExt.Complexity.NPComplete.MinimumDistanceBinaryLinearCodeDefs
 
 @[expose] public section
 
@@ -45,7 +40,7 @@ that, for `1 ≤ j ≤ m`, `∑ᵢ xᵢ aᵢⱼ ≡ 0 (mod 2)`, that is, a nonze
 at most `K` of the binary linear code with parity-check matrix `Aᵀ`?
 
 This is DECODING OF LINEAR CODES
-(`WantedExt.Complexity.NPComplete.DecodingOfLinearCodesWanted`) with the vector `y` fixed to
+(`CSLibExt.Complexity.NPComplete.DecodingOfLinearCodesDefs`) with the vector `y` fixed to
 the all-zero vector and `x` required to be nonzero, the case Garey and Johnson list as open;
 Vardy (1997) proved it NP-complete. The instance and the matrix `A` over `ZMod 2` are those of
 the DECODING OF LINEAR CODES module, reused here, with `y` required to be all zeros; the
@@ -60,30 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the rows of `A` (`n` rows, each a list of `m` bits), the vector `y` (`m`
-bits, required to be all zeros), and the bound `K`; this is the DECODING OF LINEAR CODES
-instance type. -/
-abbrev MinimumDistanceBinaryLinearCodeInstance := DecodingOfLinearCodesInstance
-
-/-- Well-formedness of an instance: well-formed as a DECODING OF LINEAR CODES instance (every
-row of `A` has length `m = |y|`, and `0 < K`), and `y` is the all-zero vector. -/
-def WellFormed (i : MinimumDistanceBinaryLinearCodeInstance) : Prop :=
-  DecodingOfLinearCodes.WellFormed i ∧ ∀ b ∈ i.2.1, b = false
-
-/-- Some nonzero `x ∈ (ZMod 2)ⁿ` with at most `K` nonzero entries satisfies `x ᵥ* A = 0`. -/
-def MinimumDistanceBinaryLinearCodeFeasible (i : MinimumDistanceBinaryLinearCodeInstance) :
-    Prop :=
-  ∃ x : Fin i.1.length → ZMod 2, x ≠ 0 ∧ hammingNorm x ≤ i.2.2 ∧ x ᵥ* coeffMatrix i = 0
-
-open Classical in
-/-- MINIMUM DISTANCE OF A BINARY LINEAR CODE as a decision problem over bitstrings. -/
-noncomputable def minimumDistanceBinaryLinearCodeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumDistanceBinaryLinearCodeInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumDistanceBinaryLinearCodeFeasible i)
-  | none => false
 
 /-- **MINIMUM DISTANCE OF A BINARY LINEAR CODE belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

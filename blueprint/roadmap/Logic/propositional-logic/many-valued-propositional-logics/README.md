@@ -4,3 +4,6 @@ Propositional logics with more than two truth values and the decidability of the
 
 - [An infinitely many-valued propositional calculus with undecidable validity](an-infinitely-many-valued-propositional-calculus.md)
 - [Paraconsistent logics](paraconsistent-logics/README.md)
+- [Paraconsistent iff not explosive](paraconsistent-iff-not-explosive.md)
+- [Finitely Gently Explosive of singleton](finitely-gently-explosive-of-singleton.md)
+- [Trivial of disjunctive consistency](trivial-of-disjunctive-consistency.md)
