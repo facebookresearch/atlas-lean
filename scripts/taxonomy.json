@@ -2097,6 +2097,7 @@
   "WantedExt/ComputerScience/DistortionWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/DualRegevEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DynamicInformationFlowWanted": {"to": "ComputerScience/computer-security", "title": "Dynamic information flow"},
+  "WantedExt/ComputerScience/ECDSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EfficientInteractiveMachinesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
