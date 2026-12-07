@@ -16,7 +16,7 @@ $$
 
 which exceeds $1$.
 
-The model keeps only the reduced-mass effect: fine structure, hyperfine structure and nuclear-size effects shift the lines too, but by much less. For the Balmer-alpha line, $\delta \approx 2.7 \times 10^{-4}$, a shift of about 0.18 nm.
+The model keeps only the reduced-mass effect.
 
 ## Expansion
 
