@@ -3,6 +3,7 @@
 Fixed-point arithmetic, truncation, comparison and sign tests on additive shares, replicated and function secret sharing, and preprocessing for linear layers.
 
 - [Fixed-point numbers encoded in a modular ring](fixed-point-ring-encoding.md)
+- [Local Truncation Shares](local-truncation-shares.md)
 - [Local truncation of two-party additive shares](local-share-truncation.md)
 - [Probabilistic truncation of a secret-shared fixed-point value](probabilistic-truncation-protocol.md)
 - [Signed division of a residue modulo a positive `n` by an integer](rdiv.md)
