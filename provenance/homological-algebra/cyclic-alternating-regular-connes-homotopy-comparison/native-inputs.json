@@ -1,0 +1,32 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_alternating_homotopy": "s on odd columns",
+  "actual_non_square_zero_contraction": true,
+  "actual_public25096_parent": "d5191cc6d8a770b87042c78de5f4371fc7a5cc8d",
+  "actual_regular_homotopy": "(1-t)s^3 N",
+  "algebra_or_coefficient_flatness_required_for_model_comparison": false,
+  "arbitrary_bimodule_Connes_operator_claim": false,
+  "coefficient_universes": "Independent fixed-complex, carrier-lift and ground-coefficient worlds",
+  "comparison_maps": "Even columns with identity; preceding odd column sN; odd projection (1-t)s",
+  "integrity": "UNPERFORMED",
+  "mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "old_full_historical_source_cache_privacy": "INCOMPLETE",
+  "ordinary_and_resolved_models_compared_separately": true,
+  "original_models": [
+    "native alternating b/b-prime cyclic bicomplex",
+    "native regular mixed b/B Connes bicomplex"
+  ],
+  "signed_shuffle_general_source_correspondence": {
+    "actual_public_parent": "d5191cc6d8a770b87042c78de5f4371fc7a5cc8d",
+    "blob": "886d548102e175cadb61b6d6fbfeeeff88a18c59",
+    "new_general_owner": "MathlibExt/LinearAlgebra/TensorPower/ShuffleOneOne.lean",
+    "original_fixture_and_legal_notices_unchanged": true,
+    "original_public_path": "MathlibExtTest/Algebra/Homology/Hochschild/CharacteristicTwoNormalizedShuffleMapTests.lean",
+    "scope": "Promote the existing two-shuffle fixture argument to arbitrary ground rings and modules, for the actual Connes normalized-boundary caller.",
+    "sha256": "60480eff3adbdf76979cf0a7960bd5f23a992c35eed5eb9fcf5aa4057e0990c4"
+  },
+  "source_aggregate_sha256": "6eaa259c28de21ab07ccbf68b6efababf9b1b341a547f3174463d54f8967a9cb",
+  "source_snapshot": "11e816f594bc892b132e9b7c040cf855694018f2",
+  "square_correction": "(1-t)s^2 N",
+  "supplied_model_output_isomorphism": false
+}
