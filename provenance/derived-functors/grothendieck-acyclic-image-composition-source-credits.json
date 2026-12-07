@@ -1,0 +1,109 @@
+{
+  "family": "grothendieck_acyclic_image_composition",
+  "source_snapshot": "7066cb5074130187c63643e8bce8faf1185f95ef",
+  "source_tree": "8bffd6a2ba7ffab71f08cea300c4fa0c89e94267",
+  "source_authors": [
+    "Toskua"
+  ],
+  "native_and_shared_source_credits_retained": true,
+  "authored_sources": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/BoundedRightAcyclicCanonicalUnits.lean",
+      "blob": "4fcfc940ec3a5896ac3b8419e6e182ddabf5de5a",
+      "sha256": "689a00506c08ee69b58fb7f193130272b42c2462634bd1119a8a9c3b378c13df",
+      "bytes": 8730,
+      "lines": 173,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusAcyclicComplex",
+        "MathlibExt.Algebra.Homology.DerivedCategory.CanonicalCompositeKInjectiveModelUnits"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/GrothendieckAcyclicCohomologyUnits.lean",
+      "blob": "2bfba88ab4daea523c1c655c4542169e41ac802a",
+      "sha256": "11eb24f4c76dd77482f9039b711e947ac632f1e260e8447c8de168d2bb47c193",
+      "bytes": 7519,
+      "lines": 148,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.RightAcyclicNoninjectiveIdentityCoefficients"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/GrothendieckAcyclicImageFiniteCohomologicalDimension.lean",
+      "blob": "ac85423de5f9eb46381b5e33a10193c631f01a86",
+      "sha256": "0502f7a39d0caf99657d2e07daf82d5e4b91a0a7c981d0b11069b5e450d00abc",
+      "bytes": 7895,
+      "lines": 142,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.GrothendieckAcyclicImageModelMaps"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/GrothendieckAcyclicImageModelMaps.lean",
+      "blob": "54be6c47bbbcb24407a223ee072b31b3bb9a5c9a",
+      "sha256": "8afc5a13fd4ed06f3c99ea0b4c6e7929994c36e41bf7556378f73325c6511577",
+      "bytes": 10843,
+      "lines": 194,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.GrothendieckBoundedDerivedComposition"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/GrothendieckBoundedDerivedComposition.lean",
+      "blob": "7fdbf40628ae486fb1777bb8e494eebfefee9844",
+      "sha256": "0b33d305e421e4f5fbb122ebfdc89a4adfc533d8dcf8eb68574356e090d1dcc3",
+      "bytes": 11940,
+      "lines": 207,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.BoundedRightAcyclicCanonicalUnits"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/GrothendieckCompositionCoefficientNaturality.lean",
+      "blob": "2b6417c38e33aaa268af0b433eecebf1a50dd5c1",
+      "sha256": "c753c8b02a66f3675a7ba66e7c46598944afba94292c7aaef3d5b9f22d630dd2",
+      "bytes": 9671,
+      "lines": 177,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.GrothendieckAcyclicCohomologyUnits"
+      ]
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightAcyclicNoninjectiveIdentityCoefficients.lean",
+      "blob": "666265440b0764cf8c216b85b35dadaf6aeef016",
+      "sha256": "c00fe7723ec4d5c540b25c6b6dfb7f490a2ff5ae5817db94cf6cab45e300dd35",
+      "bytes": 5360,
+      "lines": 118,
+      "client_cases": 0,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.GrothendieckAcyclicImageFiniteCohomologicalDimension",
+        "Mathlib.Algebra.Category.Grp.Injective",
+        "Mathlib.Data.ZMod.Basic"
+      ]
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/GrothendieckAcyclicImageCompositionTests.lean",
+      "blob": "a50280fa091b465daef894615a2494f48d346cf6",
+      "sha256": "e7131b9b16e94d5e5c0b4f7c7cac8ae908d44d2ed1d9c60c0de2a76211293ede",
+      "bytes": 10661,
+      "lines": 196,
+      "client_cases": 20,
+      "imports": [
+        "MathlibExt.Algebra.Homology.DerivedCategory.GrothendieckCompositionCoefficientNaturality"
+      ]
+    }
+  ],
+  "explicit_contract": [
+    "G additive and preserving finite limits",
+    "Positive ordinary G-derived vanishing on F-images of source injectives",
+    "Native composition comparison earned on bounded-below source models",
+    "No intermediate output isomorphism or acyclic comparison premise",
+    "Old injective-preservation condition retained as the same specialization"
+  ]
+}
