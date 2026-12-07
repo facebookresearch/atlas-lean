@@ -44,10 +44,10 @@ The players and the rooms are both indexed by `Fin n`, so an assignment is a per
 The source read is the extended abstract of Gal, Mash, Procaccia and Zick at IJCAI 2017. Its
 Section 1 takes each player's values for the rooms to sum up to the total rent, defines the
 utility `v i j - p j`, a solution as an assignment of the rooms and a division of the rent, and
-envy-freeness; Sections 1 and 2 describe the maximin solution, which maximizes the minimum utility
-of any player subject to envy-freeness, crediting it to Alkan, Demange and Gale; and footnote 3
-says that prices are unconstrained throughout. It does not state the nonnegativity of the rent and
-of the values, which `Instance` assumes.
+envy-freeness, and it considers maximizing the minimum utility of any player subject to
+envy-freeness; Section 2 calls this the maximin solution, crediting it to Alkan, Demange and Gale;
+and footnote 3 says that prices are unconstrained throughout. It does not state the nonnegativity
+of the rent and of the values, which `Instance` assumes.
 
 ## References
 
@@ -133,9 +133,9 @@ envy-free solution `(τ, q)`, `min_i (v i (τ i) - q (τ i)) ≤ min_i (v i (σ 
 minimum over no players read as `0`.
 
 Source: Y. Gal, M. Mash, A. D. Procaccia and Y. Zick, Journal of the ACM 64(6) (2017),
-Article 39; numbering of the IJCAI 2017 extended abstract (the version read): Sections 1 and 2,
-which credit the maximin solution to A. Alkan, G. Demange and D. Gale, Econometrica 59(4) (1991),
-1023–1039. -/
+Article 39; numbering of the IJCAI 2017 extended abstract (the version read): Sections 1 and 2;
+Section 2 credits the maximin solution to A. Alkan, G. Demange and D. Gale, Econometrica 59(4)
+(1991), 1023–1039. -/
 def IsMaximin (s : I.Solution) : Prop :=
   s.IsEnvyFree ∧ ∀ t : I.Solution, t.IsEnvyFree →
     ⨅ i, I.utility t.price i (t.assign i) ≤ ⨅ i, I.utility s.price i (s.assign i)
