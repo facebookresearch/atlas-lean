@@ -12,14 +12,6 @@ $$
 
 Integrate the conditional mean loss at $x$ against $q_X(x)$. On the target support that conditional mean is the same under $P$. Substitute $q_X=w p_X$ and integrate under the source feature law. Where $q_X=0$ there is no contribution; absolute continuity ensures no target mass is lost where $p_X=0$. This is a population identity, not a guarantee that large weights can be estimated precisely.
 
-## Expansion: the finite-table version
-
-For the course exercise, replace the continuous feature law by masses on a finite alphabet. This is a derived calculation. For any bounded real loss, let $m(x)$ be its source conditional mean where $p_x=P(X=x)>0$ and zero elsewhere. With the same support and conditional-law assumptions and $q_x=Q(X=x)$, the target mean is $\sum_x q_xm(x)=\sum_{x:p_x>0}p_x(q_x/p_x)m(x)$. The last expression is the weighted source mean, for signed as well as nonnegative loss because all the sums are finite.
-
-## Two failure tests
-
-Let the forecast be identically zero and use squared error. If the source sees only $x=a$, a target-only $x=b$ can have all labels zero or all one with identical source evidence. If both populations put all mass at $a$ but the label changes from always zero to always one, every weight is one and target risk changes from zero to one. Support alone is not enough.
-
 ## Expansion
 
 Proof prerequisites:
