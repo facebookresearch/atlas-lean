@@ -168669,6 +168669,7 @@
 "WantedExt.Biology.TKF91TreeWanted.transition": "7ed22b392bbf8dac",
 "WantedExt.Biology.TKF91TreeWanted.treeLaw": "84639907c6f49cca",
 "WantedExt.Biology.TKF91TreeWanted.word": "b3bfee4e77eb8a36",
+"WantedExt.Biology.TestingTemporalMonotonicityWanted.infectionRate_bounds_testing_temporalMonotonicity": "ba542bb2c71bcfec",
 "WantedExt.Biology.ThompsonSamplingVaccineAllocationWanted.Admissible": "68b1efd7d4b6bc13",
 "WantedExt.Biology.ThompsonSamplingVaccineAllocationWanted.Feasible": "a69c67d1eb451a3e",
 "WantedExt.Biology.ThompsonSamplingVaccineAllocationWanted.History": "cb6e1672416b4bde",
