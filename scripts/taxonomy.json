@@ -23170,6 +23170,7 @@
   "WantedExt/Biology/TwoVariantLogisticWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Two-variant logistic replacement and the selection coefficient"},
   "WantedExt/Biology/UniformSusceptibilityGlobalStabilityWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/UniformizationStabilityWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
+  "WantedExt/Biology/UniversalTreeBasedNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/UniversalTreeSetWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
   "WantedExt/Biology/VariableOrderDeBruijnWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
   "WantedExt/Biology/VentilationPowerStationarityWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
