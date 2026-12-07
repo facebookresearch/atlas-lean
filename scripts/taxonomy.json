@@ -22908,6 +22908,7 @@
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
   "WantedExt/Biology/MonomorphicInvasionFrontsWanted": {"to": "Biology/population-dynamics", "title": "Phenotype-structured population models"},
   "WantedExt/Biology/NodeStemCorrespondenceWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "WantedExt/Biology/NoisyLIFLyapunovWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/NonadaptiveSQGTLowerBoundWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Semi-quantitative group testing"},
   "WantedExt/Biology/MoranBetaApproximationWanted": {"to": "Biology/population-genetics", "title": "Moran model"},
   "WantedExt/Biology/MotifCumulantResummingWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
