@@ -9,7 +9,11 @@ Let $G$ be a group with a finite generating set and let $\mathbf{x} = \{X_1, \do
 
 whether some solution $\phi$ of the system satisfies $\Theta$ when each $\mathrm{ab}(X_i)$ is replaced by $\mathrm{ab}(\phi(X_i))$. Equivalently, it is the existential positive theory of $G$ expanded by the binary relation $\{(g, h) \in G^2 : \mathrm{ab}(g) = \mathrm{ab}(h)\}$.
 
-## Depends on
+## Expansion
+
+Without the constraints this is the Diophantine problem of $G$, decidable for free groups (Makanin), right-angled Artin groups and hyperbolic groups. The abelian predicate is the group analogue of the "abelian equivalence" length constraints studied for word equations in free monoids, where Büchi and Senger showed undecidability. For groups with finite abelianization the constraints reduce to recognizable constraints, and the source proves the problem decidable there for hyperbolic groups and graph products of finite groups.
+
+Statement prerequisites:
 
 - [Group](../../group-basics/group.md)
 - [Commutator subgroup of a group](../../commutators-and-engel-conditions/commutator-subgroup.md)
@@ -17,14 +21,6 @@ whether some solution $\phi$ of the system satisfies $\Theta$ when each $\mathrm
 - [Abelian group](../../group-basics/abelian-group.md)
 - [Abelianization of a group](../../commutators-and-engel-conditions/abelianization.md)
 - [Solution set of a system of equations](../equationally-noetherian-groups/solutions-2.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Without the constraints this is the Diophantine problem of $G$, decidable for free groups (Makanin), right-angled Artin groups and hyperbolic groups. The abelian predicate is the group analogue of the "abelian equivalence" length constraints studied for word equations in free monoids, where Büchi and Senger showed undecidability. For groups with finite abelianization the constraints reduce to recognizable constraints, and the source proves the problem decidable there for hyperbolic groups and graph products of finite groups.
 
 ## Sources
 
