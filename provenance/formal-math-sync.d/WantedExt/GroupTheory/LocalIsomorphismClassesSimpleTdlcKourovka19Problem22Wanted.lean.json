@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocalIsomorphismClassesSimpleTdlcKourovka19Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5cf4b4ec37f9fee1c72d72b8c5d5eb64f4e0962cbdb61bdfef2a5e80cd4d0596", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "240dc4d14a610eab25939f2c91065b0d005c83d912826b538fe5904e7b67c692"}
+  ]
+}

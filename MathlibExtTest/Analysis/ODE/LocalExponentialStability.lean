@@ -10,14 +10,17 @@ module
 
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! Tests for forward solutions and stability notions on `ℝ`: `3 e^{2t}` solves `x' = 2x`;
 `t ↦ t` does not solve `x' = x`; a curve that is a solution only for `t > -1` is still a
 forward solution; `x' = 0` is Lyapunov stable at `5` but not locally exponentially stable;
-`x' = x` is unstable at `0`; `x' = -x` is locally exponentially stable at `0`; and the
-exponential lower bound for `u = e^{2t}` with rate `1`. -/
+`x' = x` is unstable at `0`, also by the growing-coordinate criterion on `ℝ¹`; `x' = -x` is
+locally exponentially stable at `0`, also after the change of coordinates `x ↦ -x`; the
+exponential lower bound for `u = e^{2t}` with rate `1`; and `x' = x - 1` is unstable at `1` by the
+signed criterion with `σ = -1`. -/
 
 @[expose] public section
 
@@ -98,9 +101,10 @@ example : ¬ IsLyapunovStable (fun x : ℝ => x) 0 := by
     have h3 : r / 2 * (2 / r + 1) = 1 + r / 2 := by field_simp
     linarith
 
-/-- `x' = -x` is locally exponentially stable at `0` with `C = 1`, `α = 1`: every forward
-solution is `x(0) e^{-t}`. -/
-example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
+-- `x' = -x` is locally exponentially stable at `0` with `C = 1`, `α = 1`: every forward
+-- solution is `x(0) e^{-t}`.
+private theorem isLocallyExponentiallyStable_neg :
+    IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
   refine ⟨1, 1, 1, one_pos, one_pos, one_pos, fun x hx _ t ht => ?_⟩
   have hg : ∀ s ∈ Icc (0 : ℝ) t, x s * exp s = x 0 * exp 0 := by
     refine constant_of_has_deriv_right_zero (f := fun s => x s * exp s) ?_ ?_
@@ -118,6 +122,12 @@ example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
   simp only [sub_zero, Real.norm_eq_abs, hxt, abs_mul, abs_of_pos (exp_pos _), one_mul]
   rw [mul_comm]
 
+-- The change of coordinates `x ↦ -x` carries `x' = -x` to itself, so its local exponential
+-- stability transfers through `IsLocallyExponentiallyStable.of_continuousLinearEquiv`.
+example : IsLocallyExponentiallyStable (fun x : ℝ => -x) 0 := by
+  refine IsLocallyExponentiallyStable.of_continuousLinearEquiv (ContinuousLinearEquiv.neg ℝ) ?_
+  simpa using isLocallyExponentiallyStable_neg
+
 /-- Exponential lower bound: `u = e^{2t}` satisfies `u' ≥ u`, hence `e^t ≤ e^{2t}` for `t ≥ 0`. -/
 example (t : ℝ) (ht : 0 ≤ t) : exp t ≤ exp (2 * t) := by
   have h := mul_exp_le_of_hasDerivAt (u := fun s => exp (2 * s))
@@ -127,5 +137,33 @@ example (t : ℝ) (ht : 0 ≤ t) : exp t ≤ exp (2 * t) := by
       change 0 < exp (2 * s) at hpos
       linarith) ht
   simpa using h
+
+-- `x' = x` on `ℝ¹` is unstable at `0` by the growing-coordinate criterion: the coordinate grows at
+-- rate `1`, and `t ↦ (r / 2) e^t` starts within `r` of `0`.
+example : ¬ IsLyapunovStable (fun y : Fin 1 → ℝ => y) 0 := by
+  refine not_isLyapunovStable_of_growth (i := 0) (ρ := 1) (c := 1) one_pos one_pos
+    (fun y _ _ => by rw [one_mul]) fun r hr => ⟨fun t _ => r / 2 * exp t, fun t _ => ?_, ?_, ?_⟩
+  · exact hasDerivAt_pi.2 fun _ => by simpa using ((hasDerivAt_exp t).const_mul (r / 2))
+  · simp only [exp_zero, mul_one, sub_zero]
+    rw [pi_norm_const, Real.norm_eq_abs, abs_of_pos (half_pos hr)]
+    linarith
+  · simp only [exp_zero, mul_one]
+    linarith
+
+-- `x' = x - 1` on `ℝ¹` is unstable at `1` by the signed criterion with `σ = -1`: below `1` the
+-- distance to `1` grows at rate `1`, and `t ↦ 1 - (r / 2) e^t` starts within `r` of `1`.
+example : ¬ IsLyapunovStable (fun y : Fin 1 → ℝ => y - 1) 1 := by
+  refine not_isLyapunovStable_of_signed_growth (i := 0) (σ := -1) (ρ := 1) (c := 1) (by simp)
+    one_pos one_pos (fun y _ _ => by simp) fun r hr =>
+      ⟨fun t _ => 1 - r / 2 * exp t, fun t _ => ?_, ?_, ?_⟩
+  · exact hasDerivAt_pi.2 fun _ => by
+      simpa using ((hasDerivAt_exp t).const_mul (r / 2)).const_sub 1
+  · rw [pi_norm_lt_iff hr]
+    intro i
+    simp only [Pi.sub_apply, Pi.one_apply, exp_zero, mul_one, sub_sub_cancel_left, norm_neg,
+      Real.norm_eq_abs, abs_of_pos (half_pos hr)]
+    linarith
+  · simp only [Pi.one_apply, exp_zero, mul_one, sub_sub_cancel_left, neg_mul, one_mul, neg_neg]
+    linarith
 
 end MathlibExtTest.Analysis.ODE.LocalExponentialStability

@@ -1621,19 +1621,6 @@ theorem fixationProb_bounds_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg 
     rw [e2, e1] at this
     rwa [moranFixation_eq_zpow (hne hg hgh.ne)] at this
 
-
--- For `r > 1` and `N ≠ 0`, the two-strategy fixation probability from `i` is at least
--- `1 - r⁻¹ ^ i`.
-private theorem one_sub_pow_le_moranFixation {r : ℝ} (hr : 1 < r) (hN : N ≠ 0) (i : ℕ) :
-    1 - r⁻¹ ^ i ≤ Moran.moranFixation r N i := by
-  have hρ0 : 0 ≤ r⁻¹ := inv_nonneg.mpr (zero_le_one.trans hr.le)
-  have hρ1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
-  have hden : 0 < 1 - r⁻¹ ^ N := sub_pos.mpr (pow_lt_one₀ hρ0 hρ1 hN)
-  have hden1 : 1 - r⁻¹ ^ N ≤ 1 := by linarith [pow_nonneg hρ0 N]
-  have hnum : 0 ≤ 1 - r⁻¹ ^ i := sub_nonneg.mpr (pow_le_one₀ hρ0 hρ1.le)
-  rw [Moran.moranFixation, ite_eq_right hr.ne']
-  exact le_div_self hnum hden hden1
-
 /-- **The fittest type fixes in large three-strategy Moran populations.** Let the types A, B and C
 have the constant fitnesses `f > g > h > 0`, and for each population size `N` let `x N` be a state
 whose fraction `(x N) 0 / N` of A individuals tends to `a > 0`. Then, as `N → ∞`, the fixation
@@ -1666,7 +1653,8 @@ theorem tendsto_fixationProb_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg
     filter_upwards [eventually_ne_atTop 0] with N hN
     have h1 := moranFixation_le_fixationProb_const hc hN (k := 0) (l := 1)
       (by intro m hm; fin_cases m <;> simp [hgh.le] at hm ⊢) (x N)
-    have h2 := one_sub_pow_le_moranFixation (r := f / g) ((one_lt_div hg).mpr hfg) hN ((x N).1 0)
+    have h2 := Moran.one_sub_inv_pow_le_moranFixation (r := f / g) ((one_lt_div hg).mpr hfg) hN
+      ((x N).1 0)
     rw [inv_div] at h2
     exact h2.trans h1
   have hA : Tendsto (fun N => fixationProb (constFitness ![f, g, h]) N 0 (x N)) atTop (𝓝 1) := by

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/PrimitiveNondeficientBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72008dff4c068c59f35684f7af8d5410eeee14d26f5bcbcece123cca6191a66f", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6d851fde44f44a4280f51457c1c5ec7bd403df3c5edee9c91d4d36b3076e7911"}
+  ]
+}
