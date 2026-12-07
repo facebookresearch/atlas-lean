@@ -7,14 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Prod
 
+import MathlibExt.Probability.Distributions.PoissonKernel
+import Lean.Elab.Tactic.Omega
+
 /-!
 # Hierarchical Poisson model of survey contacts
+
+The four survey locations, orthogonal age-cell neighborhoods and contact means, with
+a conditional product Poisson law, its moments, sociability-invariant ratios, and the
+neighborhood form of the fixed rate prior.
+
+Source: K. Prem, A. R. Cook and M. Jit, "Projecting social contact matrices in 152
+countries using contact surveys and demographic data", PLoS Computational Biology
+13(9) (2017), e1005697, Materials and methods, "Hierarchical model of POLYMOD contact
+data", Eq. (1), and Results, "Contact patterns at home".
+https://doi.org/10.1371/journal.pcbi.1005697.
 -/
 
 @[expose] public section
@@ -60,6 +72,65 @@ def contactMean (σ : ℝ≥0) (rates : ContactLocation → ℝ≥0)
     (ν : ℕ) (w s : Fin 2) (δH δW δS : ℝ≥0) (L : ContactLocation) : ℝ≥0 :=
   σ * rates L * contactExposure ν w s δH δW δS L
 
+private lemma adjacent_symm {K : ℕ} {c d : Fin K × Fin K}
+    (h : ageCellAdjacent c d) : ageCellAdjacent d c := by
+  simpa only [ageCellAdjacent, eq_comm, or_comm] using h
+
+private lemma adjacent_ne {K : ℕ} {c d : Fin K × Fin K}
+    (h : ageCellAdjacent c d) : c ≠ d := by
+  rintro rfl
+  simp only [ageCellAdjacent] at h
+  omega
+
+private lemma neighborhood_self {K : ℕ} (c : Fin K × Fin K) :
+    c ∈ ageCellNeighborhood c := by
+  classical
+  simp [ageCellNeighborhood]
+
+private lemma neighborhood_of_adjacent {K : ℕ} {c d : Fin K × Fin K}
+    (h : ageCellAdjacent c d) : d ∈ ageCellNeighborhood c := by
+  classical
+  simp [ageCellNeighborhood, h]
+
+private lemma neighborhood_card_pos {K : ℕ} (c : Fin K × Fin K) :
+    0 < (ageCellNeighborhood c).card :=
+  Finset.card_pos.mpr ⟨c, neighborhood_self c⟩
+
+private lemma neighborhood_card_le {K : ℕ} (c : Fin K × Fin K) :
+    (ageCellNeighborhood c).card ≤ 5 := by
+  classical
+  let f : Fin K × Fin K → ℤ × ℤ := fun d => (d.1.val, d.2.val)
+  let candidates : List (ℤ × ℤ) :=
+    [f c, (c.1.val + 1, c.2.val), (c.1.val - 1, c.2.val),
+      (c.1.val, c.2.val + 1), (c.1.val, c.2.val - 1)]
+  have hf : Function.Injective f := by
+    intro x y h
+    have h₁ := congrArg Prod.fst h
+    have h₂ := congrArg Prod.snd h
+    exact Prod.ext (Fin.ext (by simpa [f] using h₁))
+      (Fin.ext (by simpa [f] using h₂))
+  have hsub : (ageCellNeighborhood c).image f ⊆ candidates.toFinset := by
+    intro z hz
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.mp hz
+    have hd' : d = c ∨ ageCellAdjacent c d := by
+      simpa [ageCellNeighborhood] using hd
+    rcases hd' with rfl | ⟨h₂, h₁ | h₁⟩ | ⟨h₁, h₂ | h₂⟩
+    · simp [candidates]
+    · have heq : (d.1.val : ℤ) = c.1.val + 1 := by omega
+      simp [candidates, f, ← h₂, heq]
+    · have heq : (d.1.val : ℤ) = c.1.val - 1 := by omega
+      simp [candidates, f, ← h₂, heq]
+    · have heq : (d.2.val : ℤ) = c.2.val + 1 := by omega
+      simp [candidates, f, ← h₁, heq]
+    · have heq : (d.2.val : ℤ) = c.2.val - 1 := by omega
+      simp [candidates, f, ← h₁, heq]
+  calc
+    (ageCellNeighborhood c).card = ((ageCellNeighborhood c).image f).card :=
+      (Finset.card_image_of_injective _ hf).symm
+    _ ≤ candidates.toFinset.card := Finset.card_le_card hsub
+    _ ≤ candidates.length := List.toFinset_card_le candidates
+    _ = 5 := rfl
+
 /-- **Existence and basic properties of the hierarchical Poisson contact law.**
 Let `K > 0` age groups and `n` participants have ages `a_i`, sociabilities `σ_i > 0`,
 cohabitant counts `ν_{i,α} ∈ ℕ`, attendances `w_i, s_i ∈ Fin 2`, backgrounds
@@ -89,7 +160,7 @@ countries using contact surveys and demographic data", PLoS Computational Biolog
 13(9) (2017), e1005697, Materials and methods, "Hierarchical model of POLYMOD contact
 data", Eq. (1), and Results, "Contact patterns at home".
 https://doi.org/10.1371/journal.pcbi.1005697. -/
-theorem_wanted hierarchical_poisson_contacts (K n : ℕ) (hK : 0 < K)
+public theorem hierarchical_poisson_contacts (K n : ℕ) (hK : 0 < K)
     (a : Fin n → Fin K) (σ : Fin n → ℝ≥0) (hσ : ∀ i, 0 < σ i)
     (ν : Fin n → Fin K → ℕ) (w s : Fin n → Fin 2) (δH δW δS : ℝ≥0)
     (rates : ContactLocation → Fin K × Fin K → ℝ≥0) (hrates : ∀ L c, 0 < rates L c)
@@ -127,5 +198,61 @@ theorem_wanted hierarchical_poisson_contacts (K n : ℕ) (hK : 0 < K)
             (ε L c + ε L d +
               ∑ q ∈ ((ageCellNeighborhood e).erase c).erase d, ε L q) /
                 (ageCellNeighborhood e).card)
+    := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hK)
+  classical
+  let μ := fun (t : ℝ≥0) (i : Fin n) (α : Fin (k + 1)) (L : ContactLocation) =>
+    contactMean t (fun M => rates M (a i, α)) (ν i α) (w i) (s i) δH δW δS L
+  let p := fun j : Fin n × Fin (k + 1) × ContactLocation =>
+    poissonMeasure (μ (σ j.1) j.1 j.2.1 j.2.2)
+  let P := Measure.pi p
+  have hlaw : ∀ i α L, HasLaw (fun x => x (i, α, L))
+      (poissonMeasure (μ (σ i) i α L)) P := fun i α L =>
+    (measurePreserving_eval p (i, α, L)).hasLaw
+  have hmean : ∀ i α L, Integrable (fun x => (x (i, α, L) : ℝ)) P ∧
+      (∫ x, (x (i, α, L) : ℝ) ∂P) = (μ (σ i) i α L : ℝ) := by
+    intro i α L
+    exact ⟨(hlaw i α L).integrable_comp (integrable_natCast_poissonMeasure _),
+      ((hlaw i α L).integral_comp measurable_from_nat.aestronglyMeasurable).trans
+        (integral_natCast_poissonMeasure _)⟩
+  refine ⟨P, inferInstance, iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id),
+    hlaw, hmean, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i α m
+    rw [integral_natCast_poissonMeasure]
+    simp [contactMean, contactExposure, mul_add]
+  · intro i α hw hs
+    constructor
+    · simpa [μ, contactMean, contactExposure, hw] using (hmean i α .work).2
+    · simpa [μ, contactMean, contactExposure, hs] using (hmean i α .school).2
+  · intro i α β L M
+    simp only [contactMean, NNReal.coe_mul, one_mul]
+    rw [mul_assoc, mul_assoc]
+    have hprod : (σ i : ℝ) * (rates M (a i, β) : ℝ) ≠ 0 :=
+      ne_of_gt (mul_pos (show 0 < (σ i : ℝ) from hσ i)
+        (show 0 < (rates M (a i, β) : ℝ) from hrates M _))
+    exact mul_div_mul_left _ _ (mul_ne_zero_iff.mp hprod).1
+  · intro c
+    exact ⟨neighborhood_self c, neighborhood_card_pos c, neighborhood_card_le c⟩
+  · intro L c d hcd
+    have hc := neighborhood_of_adjacent (adjacent_symm hcd)
+    have hd := neighborhood_of_adjacent hcd
+    refine ⟨hc, hd, ?_⟩
+    intro e he
+    have hce : c ∈ ageCellNeighborhood e := by
+      rcases (by simpa only [Finset.mem_insert, Finset.mem_singleton] using he :
+        e = c ∨ e = d) with rfl | rfl
+      · exact neighborhood_self _
+      · exact hc
+    have hde : d ∈ ageCellNeighborhood e := by
+      rcases (by simpa only [Finset.mem_insert, Finset.mem_singleton] using he :
+        e = c ∨ e = d) with rfl | rfl
+      · exact hd
+      · exact neighborhood_self _
+    refine ⟨one_div_pos.mpr (Nat.cast_pos.mpr (neighborhood_card_pos e)), ?_⟩
+    rw [hprior]
+    congr 1
+    rw [← Finset.add_sum_erase _ (ε L) hce,
+      ← Finset.add_sum_erase _ (ε L) (Finset.mem_erase.mpr ⟨(adjacent_ne hcd).symm, hde⟩),
+      add_assoc]
 
 end WantedExt.Biology.HierarchicalPoissonContactsWanted
