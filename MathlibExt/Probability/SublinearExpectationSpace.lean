@@ -99,6 +99,11 @@ theorem add_mem {X Y : Ω → ℝ} (hX : X ∈ S.H) (hY : Y ∈ S.H) : X + Y ∈
   ext ω
   simp
 
+/-- **Constant multiples of random variables.** `H` is closed under `Z ↦ c Z`. -/
+private theorem const_mul_mem (c : ℝ) {Z : Ω → ℝ} (hZ : Z ∈ S.H) : (fun ω ↦ c * Z ω) ∈ S.H := by
+  simpa using S.comp_mem 1 ![Z] (fun i ↦ by fin_cases i; simpa) (fun x ↦ c * x 0)
+    (isLocLip_of_lipschitzWith ((lipschitzWith_smul c).comp (LipschitzWith.eval 0)))
+
 /-- **Cash translatability** (S. Peng, arXiv:1002.4546v1, Chapter I, Remark 1.4 (vi)):
 `E[c + X] = c + E[X]`. -/
 theorem expectation_const_add {X : Ω → ℝ} (hX : X ∈ S.H) (c : ℝ) :
@@ -161,13 +166,6 @@ private theorem isLocLip_sum (s : ℝ) : IsLocLip (fun p : ℝ × ℝ ↦ s * (p
 private theorem expectation_smul_add_copy {X X' : Ω → ℝ} (hX : X ∈ S.H) (hX' : X' ∈ S.H)
     (hd : IdentDistrib S S X' X) (hi : S.IndepFrom X' X) (s : ℝ) (hs : s = 1 ∨ s = -1) :
     S.E (fun ω ↦ s * (X ω + X' ω)) = 2 * S.E (fun ω ↦ s * X ω) := by
-  have hsX : ∀ Z : Ω → ℝ, Z ∈ S.H → (fun ω ↦ s * Z ω) ∈ S.H := by
-    intro Z hZ
-    rcases hs with rfl | rfl
-    · simpa using hZ
-    · simpa using S.comp_mem 1 ![Z] (fun i ↦ by fin_cases i; simpa) (fun x ↦ -x 0)
-        (isLocLip_of_lipschitzWith (K := 1)
-          ((LipschitzWith.eval (α := fun _ : Fin 1 ↦ ℝ) 0).neg))
   have hdist : S.E (fun ω ↦ s * X' ω) = S.E (fun ω ↦ s * X ω) := by
     rcases hs with rfl | rfl
     · simpa using hd _ isLocLip_id_real
@@ -177,13 +175,13 @@ private theorem expectation_smul_add_copy {X X' : Ω → ℝ} (hX : X ∈ S.H) (
   rw [h]
   have hin : ∀ ω, S.E (fun ω' ↦ s * (X ω + X' ω')) = s * X ω + S.E (fun ω ↦ s * X ω) := by
     intro ω
-    have := S.expectation_const_add (hsX X' hX') (s * X ω)
+    have := S.expectation_const_add (S.const_mul_mem s hX') (s * X ω)
     rw [← hdist, ← this]
     congr 1
     ext ω'
     ring
   simp_rw [hin]
-  have := S.expectation_const_add (hsX X hX) (S.E fun ω ↦ s * X ω)
+  have := S.expectation_const_add (S.const_mul_mem s hX) (S.E fun ω ↦ s * X ω)
   rw [show (fun ω ↦ s * X ω + S.E fun ω ↦ s * X ω) =
       (fun ω ↦ (S.E fun ω ↦ s * X ω) + s * X ω) from funext fun _ ↦ add_comm _ _, this]
   ring
@@ -193,12 +191,6 @@ private theorem expectation_smul_add_gnormal {X X' : Ω → ℝ} (hX : X ∈ S.H
     (hsc : IdentDistrib S S (fun ω ↦ 1 * X ω + 1 * X' ω)
       (fun ω ↦ Real.sqrt (1 ^ 2 + 1 ^ 2) * X ω)) (s : ℝ) (hs : s = 1 ∨ s = -1) :
     S.E (fun ω ↦ s * (X ω + X' ω)) = Real.sqrt 2 * S.E (fun ω ↦ s * X ω) := by
-  have hsX : (fun ω ↦ s * X ω) ∈ S.H := by
-    rcases hs with rfl | rfl
-    · simpa using hX
-    · simpa using S.comp_mem 1 ![X] (fun i ↦ by fin_cases i; simpa) (fun x ↦ -x 0)
-        (isLocLip_of_lipschitzWith (K := 1)
-          ((LipschitzWith.eval (α := fun _ : Fin 1 ↦ ℝ) 0).neg))
   have h : S.E (fun ω ↦ s * (X ω + X' ω)) = S.E (fun ω ↦ s * (Real.sqrt 2 * X ω)) := by
     have hφ : IsLocLip (fun x : ℝ ↦ s * x) := by
       rcases hs with rfl | rfl
@@ -208,48 +200,40 @@ private theorem expectation_smul_add_gnormal {X X' : Ω → ℝ} (hX : X ∈ S.H
     norm_num at this
     simpa using this
   rw [h]
-  have := S.pos_hom _ hsX (Real.sqrt 2) (Real.sqrt_nonneg 2)
+  have := S.pos_hom _ (S.const_mul_mem s hX) (Real.sqrt 2) (Real.sqrt_nonneg 2)
   rw [← this]
   congr 1
   ext ω
   simp only [Pi.smul_apply, smul_eq_mul]
   ring
 
+/-- Remark II.1.5 for a sign `s = 1` or `s = -1`: if `X` is G-normally distributed then
+`E[sX] = 0`, by comparing `E[s(X + X̄)] = 2 E[sX]` with `E[s(X + X̄)] = √2 E[sX]`. -/
+private theorem expectation_sign_mul_eq_zero {X : Ω → ℝ} (h : S.IsGNormal X) {s : ℝ}
+    (hs : s = 1 ∨ s = -1) : S.E (fun ω ↦ s * X ω) = 0 := by
+  obtain ⟨hX, X', hX', hd, hi, hsc⟩ := h
+  have h1 := S.expectation_smul_add_copy hX hX' hd hi s hs
+  have h2 := S.expectation_smul_add_gnormal hX (hsc 1 1 zero_le_one zero_le_one) s hs
+  have hlt : Real.sqrt 2 < 2 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have : (2 - Real.sqrt 2) * S.E (fun ω ↦ s * X ω) = 0 := by linarith
+  rcases mul_eq_zero.mp this with h | h
+  · linarith
+  · exact h
+
 /-- **A G-normal random variable has zero upper mean** (S. Peng, arXiv:1002.4546v1, Chapter II,
 Remark 1.5): if `X` is G-normally distributed then `E[X] = 0`. The proof compares
 `E[X + X̄] = 2 E[X]` (independence and identical distribution of the copy) with
 `E[X + X̄] = E[√2 X] = √2 E[X]` (the defining scaling with `a = b = 1`). -/
 theorem IsGNormal.expectation_eq_zero {X : Ω → ℝ} (h : S.IsGNormal X) : S.E X = 0 := by
-  obtain ⟨hX, X', hX', hd, hi, hsc⟩ := h
-  have h1 := S.expectation_smul_add_copy hX hX' hd hi 1 (Or.inl rfl)
-  have h2 := S.expectation_smul_add_gnormal hX (hsc 1 1 zero_le_one zero_le_one) 1 (Or.inl rfl)
-  simp only [one_mul] at h1 h2
-  have hlt : Real.sqrt 2 < 2 := by
-    rw [Real.sqrt_lt' (by norm_num)]; norm_num
-  have : (2 - Real.sqrt 2) * S.E X = 0 := by
-    have hX : (fun ω ↦ X ω) = X := rfl
-    rw [hX] at h1 h2
-    linarith
-  rcases mul_eq_zero.mp this with h | h
-  · linarith
-  · exact h
+  simpa using S.expectation_sign_mul_eq_zero h (Or.inl rfl)
 
 /-- **A G-normal random variable has zero lower mean** (S. Peng, arXiv:1002.4546v1, Chapter II,
 Remark 1.5): if `X` is G-normally distributed then `E[-X] = 0`, so `X` has no mean
 uncertainty. -/
 theorem IsGNormal.expectation_neg_eq_zero {X : Ω → ℝ} (h : S.IsGNormal X) :
     S.E (fun ω ↦ -X ω) = 0 := by
-  obtain ⟨hX, X', hX', hd, hi, hsc⟩ := h
-  have h1 := S.expectation_smul_add_copy hX hX' hd hi (-1) (Or.inr rfl)
-  have h2 := S.expectation_smul_add_gnormal hX (hsc 1 1 zero_le_one zero_le_one) (-1)
-    (Or.inr rfl)
-  simp only [neg_one_mul] at h1 h2
-  have hlt : Real.sqrt 2 < 2 := by
-    rw [Real.sqrt_lt' (by norm_num)]; norm_num
-  have : (2 - Real.sqrt 2) * S.E (fun ω ↦ -X ω) = 0 := by linarith
-  rcases mul_eq_zero.mp this with h | h
-  · linarith
-  · exact h
+  simpa using S.expectation_sign_mul_eq_zero h (Or.inr rfl)
 
 end SublinearExpectationSpace
 
