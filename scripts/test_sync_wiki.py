@@ -3543,18 +3543,20 @@ class UnindexedDeclarations(Vault):
                           "/-- **Conjecture holds.** Every nil ideal lies in a nil one-sided ideal. -/\n"
                           "theorem_wanted conjecture_holds : True\n"
                           "/-- **The lower bound is false.** -/\ntheorem_wanted lower_bound_refuted : True\n"
+                          "/-- **Plain fact.** It is plain. -/\ntheorem plain_fact : True := trivial\n"
                           "end KotheConjectureWanted\nnamespace Sofic\n"
                           "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
         path = Path("MathlibExt/Algebra/KotheConjecture.lean")
         lines = {"conjecture_refuted": 3, "nonsoficGroupExistence_holds": 5, "upper_bound_holds": 7,
-                 "plain_statement": 9, "conjecture_holds": 11, "lower_bound_refuted": 13}
+                 "plain_statement": 9, "conjecture_holds": 11, "lower_bound_refuted": 13, "plain_fact": 15}
         index = SimpleNamespace(declarations={
             f"KotheConjectureWanted.{name}": SimpleNamespace(path=path, line=line, keyword="theorem_wanted",
                                                              name=f"KotheConjectureWanted.{name}")
             for name, line in lines.items()})
         # The proposition the claim asserts, in another namespace of the same module.
+        index.declarations["KotheConjectureWanted.plain_fact"].keyword = "theorem"
         index.declarations["Sofic.nonsoficGroupExistence"] = SimpleNamespace(
-            path=path, line=17, keyword="def", name="Sofic.nonsoficGroupExistence")
+            path=path, line=19, keyword="def", name="Sofic.nonsoficGroupExistence")
         targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
         self.assertEqual({t.lean.split(".")[-1]: (t.title, t.slug) for t in targets}, {
             "conjecture_refuted": ("Negation of Kothe Conjecture", "conjecture-refuted"),
@@ -3564,10 +3566,39 @@ class UnindexedDeclarations(Vault):
             "plain_statement": ("Plain statement", "plain-statement"),
             "conjecture_holds": ("Kothe Conjecture (claim)", "conjecture-holds"),
             "lower_bound_refuted": ("The lower bound is false", "lower-bound-refuted"),
+            # A bold title that spells out the name of an ordinary declaration stays its own.
+            "plain_fact": ("Plain fact", "plain-fact"),
         })
         described = {t.lean.split(".")[-1]: t.description for t in targets}
         self.assertEqual(described["conjecture_holds"], "Every nil ideal lies in a nil one-sided ideal.")
         self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
+        self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
+
+    def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
+        # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case
+        # aside; a module with one article still takes its own title, as any undocumented-title article does.
+        folder = self.tmp / "MathlibExt" / "Algebra"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "ErdosProblem920.lean").write_text(
+            "namespace ErdosProblem920Wanted\n/-- The problem. -/\ndef conjecture : Prop := True\n"
+            "/-- **Conjecture holds.** -/\ntheorem_wanted conjecture_holds : conjecture\nend ErdosProblem920Wanted\n")
+        (folder / "Lonely.lean").write_text(
+            "namespace LonelyWanted\n/-- **Conjecture holds.** -/\ntheorem_wanted conjecture_holds : True\nend LonelyWanted\n")
+        declarations = {}
+        for module, name, line, keyword in (("ErdosProblem920", "ErdosProblem920Wanted.conjecture", 3, "def"),
+                                            ("ErdosProblem920", "ErdosProblem920Wanted.conjecture_holds", 5,
+                                             "theorem_wanted"),
+                                            ("Lonely", "LonelyWanted.conjecture_holds", 3, "theorem_wanted")):
+            declarations[name] = SimpleNamespace(path=Path(f"MathlibExt/Algebra/{module}.lean"), line=line,
+                                                 keyword=keyword, name=name)
+        taxonomy = {"subjects": {"Algebra": {}}, "placements": {
+            "MathlibExt/Algebra/ErdosProblem920": {"to": "Algebra", "title": "Erdos problem 920"}}}
+        targets, _ = wiki.load_library("MathlibExt", SimpleNamespace(declarations=declarations), taxonomy)
+        self.assertEqual({t.lean: (t.title, t.description) for t in targets}, {
+            "ErdosProblem920Wanted.conjecture": ("Conjecture", "The problem."),
+            "ErdosProblem920Wanted.conjecture_holds": ("Erdos Problem 920 (claim)", ""),
+            "LonelyWanted.conjecture_holds": ("Lonely", ""),
+        })
 
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
