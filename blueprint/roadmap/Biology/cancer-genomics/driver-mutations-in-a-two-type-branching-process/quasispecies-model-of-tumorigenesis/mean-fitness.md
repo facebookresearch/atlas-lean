@@ -1,3 +1,3 @@
 # Mean Fitness
 
-Population mean fitness.
+The weighted sum `∑ i, f i * x i`; on the simplex it is the population mean fitness.
