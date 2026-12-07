@@ -29,7 +29,7 @@ upper limit as `lim` with a bar over it.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 10.13 (R. I. Grigorchuk). UnsolvedMath
-record UM-00700630 (`KOU-10.13`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700630 (`KOU-10.13`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reduced words are the elements of `FreeGroup (Fin 2)` and length is `FreeGroup.norm`. Since there
 are `4 · 3^{n-1}` reduced words of length `n ≥ 1`, `limsup |Eₙ|^{1/n} ≤ 3` always, so condition (2)

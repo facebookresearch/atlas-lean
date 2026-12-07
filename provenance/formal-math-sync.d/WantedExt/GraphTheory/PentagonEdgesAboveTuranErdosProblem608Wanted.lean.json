@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/PentagonEdgesAboveTuranErdosProblem608Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "879df1e852d38c9d0f005e51d7e71fde5908e8645b7832a8a6c81e83500fa95a", "rationale": "Re-export the moved definitions and proved `pentagonEdgesAboveTuran_refuted` from MathlibExt/GraphTheory/PentagonEdgesAboveTuranErdosProblem608.lean. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "261a19d82abede612a60525f7e764370c1614d600d000a9a003e0e74a452bc03"}
+  ]
+}
