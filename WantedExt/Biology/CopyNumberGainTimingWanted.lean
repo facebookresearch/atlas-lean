@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Topology.Order.Compact
+public import Domains.Biology.CancerGenomics.CopyNumberGainTiming
 
 /-! # Linear-programming bounds on the timing of copy-number gains -/
 
@@ -18,93 +16,33 @@ public import Mathlib.Topology.Order.Compact
 
 namespace WantedExt.Biology.CopyNumberGainTimingWanted
 
-open Convexity
+open Domains.Biology.CancerGenomics.CopyNumberGainTiming
 
-/-- Copy counts by final mutation allele state and stage, regarded as real coefficients. -/
-def historyMatrix {n K : ℕ} (A : Matrix (Fin n) (Fin (K + 1)) ℕ) :
-    Matrix (Fin n) (Fin (K + 1)) ℝ := fun j k => A j k
+/-- **Copy-number gain timing: singular histories and families with different numbers of
+gains.** For a square history matrix `G : HistoryMatrix (Fin (K + 1)) K` with
+`G.toMatrix.det = 0`, the allele-state distribution `G.stateFreq` is not injective on the time
+simplex `timeSimplex K`. For a finite family of history matrices `H h : HistoryMatrix ι (K h)`,
+where history `h` has `K h` gains, and an allele-state distribution `q` with some nonempty
+feasible set `(H h).feasible q`, every choice of a stage `endpoint h` for each history has an
+attained maximum over the family: some history `h` and timing `t` feasible for it give the
+greatest value of `u (endpoint h')` over all histories `h'` and timings `u` feasible for `H h'`.
 
-/-- The column sums are the copy numbers present in the successive stages. -/
-noncomputable def stageCopies {n K : ℕ} (A : Matrix (Fin n) (Fin (K + 1)) ℕ)
-    (k : Fin (K + 1)) : ℝ := ∑ j, historyMatrix A j k
-
-/-- Expected allele-state probabilities under a constant point-mutation rate per copy. -/
-noncomputable def alleleStateProb {n K : ℕ} (A : Matrix (Fin n) (Fin (K + 1)) ℕ)
-    (t : StdSimplex ℝ (Fin (K + 1))) (j : Fin n) : ℝ :=
-  (historyMatrix A).mulVec t.weights j / dotProduct (stageCopies A) t.weights
-
-/-- Normalized nonnegative durations satisfying the homogeneous timing constraints. -/
-noncomputable def feasibleTimes {n K : ℕ} (A : Matrix (Fin n) (Fin (K + 1)) ℕ)
-    (q : StdSimplex ℝ (Fin n)) : Set (StdSimplex ℝ (Fin (K + 1))) :=
-  {t | Matrix.mulVec (fun j k => historyMatrix A j k - q.weights j * stageCopies A k)
-    t.weights = 0}
-
-/-- Timing bounds for a clonal somatic copy-number gain region under a constant mutation
-rate per copy. For observed total/minor copy numbers `(N, N_b)`, instantiate the finite type
-`H` with all compatible gain histories (deletions ignored), `K h` with their numbers of gains,
-and `A h j k` with the number of stage-`k` copies whose mutations end in state `j`.
-The embedding `multiplicity` lists the distinct possible multiplicities, with allele fraction
-`((multiplicity j).val + 1) / N` for state `j`. The initial stage is diploid and the
-last stage has total copy number `N`; stage durations are simplex weights. Their zeroth and
-last coordinates are initiation and lead time, respectively.
-
-The constant-rate spectrum satisfies `q = A t / (sᵀ t)` exactly when the homogeneous
-constraints hold. Positive stage copy numbers ensure a positive denominator. When a history
-matrix is square and invertible, reindexing its rows gives `t = c A⁻¹ q`, with `c = sᵀ t`
-uniquely fixed by normalization. Each nonempty feasible history has an attained maximum for
-every stage coordinate, in particular initiation and lead time. Maximizing across the finite
-family gives an attained upper bound over compatible histories. Feasibility is required only
-for histories contributing a maximum; at least one must be feasible. These bounds also apply
-to singular matrices and ambiguous histories, without requiring timing identification.
-A singular square matrix makes the spectrum map noninjective on the duration simplex.
-Singularity or history ambiguity alone need not force multiple timings for every spectrum.
-
-Estimation context: for mutant reads `m_i` at depth `d_i`, the detection-conditioned
-log-likelihood is `∑ i, log ((∑ j, Pr(m_i | f_i = a_j) q_j) /
-(1 - ∑ j, (1 - a_j)^d_i q_j))`, with purity-adjusted allele frequencies and binomial read
-sampling. The source estimates `q` by EM, introduces equality-constraint slack for noise,
-and bootstraps mutations for confidence intervals. These procedures do not assert global
-EM convergence or exact confidence-interval coverage here.
+The cases of an invertible square history matrix, of one history, and of a family with the same
+number of gains are proved in `Domains.Biology.CancerGenomics.CopyNumberGainTiming`
+(`timing_unique`, `isGreatest_stageBound`, `exists_eq_familyStageBound`).
 
 Source: Z. Wang et al., "Evolving copy number gains promote tumor expansion and bolster
-mutational diversification", Nature Communications (2024), Methods, "Allele state
-distribution of SSNVs in an SCNA", Eq. (3), and "Estimating the upper bounds of SCNA timing",
-Eqs. (4)–(9) and the linear program. https://doi.org/10.1038/s41467-024-46414-5;
-PMCID PMC10918155. -/
-public theorem_wanted copyNumberGainTiming_bounds (N n : ℕ)
-    (multiplicity : Fin n ↪ Fin N) (H : Type*) [Fintype H]
-    (K : H → ℕ) (A : (h : H) → Matrix (Fin n) (Fin (K h + 1)) ℕ)
-    (q : StdSimplex ℝ (Fin n))
-    (hcopies : ∀ h k, 0 < stageCopies (A h) k)
-    (hdiploid : ∀ h, stageCopies (A h) 0 = 2)
-    (hfinal : ∀ h, stageCopies (A h) (Fin.last (K h)) = N)
-    (hfeasible : ∃ h, (feasibleTimes (A h) q).Nonempty) :
-    (∀ (h : H) (t : StdSimplex ℝ (Fin (K h + 1))),
-      0 < dotProduct (stageCopies (A h)) t.weights ∧
-      ((q.weights : Fin n → ℝ) = alleleStateProb (A h) t ↔
-        t ∈ feasibleTimes (A h) q)) ∧
-    (∀ (h : H) (t : StdSimplex ℝ (Fin (K h + 1))),
-      t ∈ feasibleTimes (A h) q → ∀ e : Fin n ≃ Fin (K h + 1),
-      let B : Matrix (Fin (K h + 1)) (Fin (K h + 1)) ℝ :=
-        fun j k => historyMatrix (A h) (e.symm j) k
-      let v := B⁻¹.mulVec (fun j => q.weights (e.symm j))
-      let c := dotProduct (stageCopies (A h)) t.weights
-      IsUnit B.det →
-        (t.weights : Fin (K h + 1) → ℝ) = c • v ∧
-        c = (∑ k, v k)⁻¹ ∧
-        ∀ u ∈ feasibleTimes (A h) q, u = t) ∧
-    (∀ (h : H) (e : Fin n ≃ Fin (K h + 1)),
-      let B : Matrix (Fin (K h + 1)) (Fin (K h + 1)) ℝ :=
-        fun j k => historyMatrix (A h) (e.symm j) k
-      B.det = 0 → ¬Function.Injective (alleleStateProb (A h))) ∧
-    (∀ (h : H), (feasibleTimes (A h) q).Nonempty → ∀ k : Fin (K h + 1),
-      ∃ t ∈ feasibleTimes (A h) q,
-        IsGreatest ((fun u => u.weights k) '' feasibleTimes (A h) q) (t.weights k)) ∧
-    (∀ endpoint : (h : H) → Fin (K h + 1),
-      ∃ (h : H) (t : StdSimplex ℝ (Fin (K h + 1))),
-        t ∈ feasibleTimes (A h) q ∧
-        IsGreatest {x : ℝ | ∃ (h' : H) (u : StdSimplex ℝ (Fin (K h' + 1))),
-          u ∈ feasibleTimes (A h') q ∧ x = u.weights (endpoint h')}
-          (t.weights (endpoint h)))
+mutational diversification", Nature Communications 15 (2024) 2025, Methods, "Estimating the
+upper bounds of SCNA timing", Eqs. (8)–(9) and the linear program after them,
+https://doi.org/10.1038/s41467-024-46414-5 (PMCID PMC10918155). The source does not prove the
+attainment of the maxima or the non-injectivity for a general singular square history matrix. -/
+public theorem_wanted copyNumberGainTiming_bounds {α ι : Type*} [Fintype α] [Fintype ι] :
+    (∀ (K : ℕ) (G : HistoryMatrix (Fin (K + 1)) K),
+      G.toMatrix.det = 0 → ¬Set.InjOn G.stateFreq (timeSimplex K)) ∧
+    (∀ (K : α → ℕ) (H : (h : α) → HistoryMatrix ι (K h)) (q : ι → ℝ),
+      (∃ h, ((H h).feasible q).Nonempty) → ∀ endpoint : (h : α) → Fin (K h + 1),
+        ∃ (h : α) (t : Fin (K h + 1) → ℝ), t ∈ (H h).feasible q ∧
+          IsGreatest {x : ℝ | ∃ (h' : α) (u : Fin (K h' + 1) → ℝ),
+            u ∈ (H h').feasible q ∧ x = u (endpoint h')} (t (endpoint h)))
 
 end WantedExt.Biology.CopyNumberGainTimingWanted
