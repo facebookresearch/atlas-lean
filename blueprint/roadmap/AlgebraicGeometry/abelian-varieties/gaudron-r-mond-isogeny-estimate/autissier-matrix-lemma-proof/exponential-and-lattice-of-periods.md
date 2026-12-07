@@ -24,10 +24,8 @@ $\Gamma_A$ only in $0$, so $\Gamma_A$ is discrete, hence a lattice in the real v
 dimension $2g$; it has rank $2g$, as otherwise $T_A / \Gamma_A \simeq A(\mathbb{C})$ would not be
 compact.
 
-Autissier writes $T_A = \Gamma(A; \Omega_{A/\mathbb{C}})^\vee$, and Gaudron and Rémond write $t_A$
-and $\Omega_A$ for the tangent space at the origin and the lattice of periods. The identification
-of $\Gamma(A; \Omega_{A/\mathbb{C}})^\vee$ with the tangent space at the origin: No source cited here
-states this step.
+Gaudron and Rémond write $t_A$ and $\Omega_A$ for the tangent space at the origin and the lattice of
+periods.
 
 ## Depends on
 

@@ -54,7 +54,7 @@ The normalization step gets a dependency link once the page of
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for $\Omega$, $\theta_\Omega$ and the identification of $A(\mathbb{C})$
 - [The Riemann form of a principal polarization in period coordinates](riemann-form-in-period-coordinates.md),
-  for $\rho(A; L) = \rho(\Omega)$ in the step $\lambda = \rho$
+  for $H_L(\gamma, \gamma)$ at $\gamma = m + \Omega n$ in the step $\lambda = \rho$
 
 ## Sources
 
