@@ -25,7 +25,8 @@ The theorem `existsNonnilpotentClassOfSmallWidth_refuted` gives a negative answe
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.82 (A. N.
-Skiba). UnsolvedMath record UM-00701273 (`KOU-16.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701273 (`KOU-16.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Classes of finite groups are predicates on finite groups in `Type`. A subgroup functor assigns a set
 of subgroups to every finite group, only the values on `𝔛` mattering, with the problem's conditions:
