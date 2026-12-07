@@ -12,12 +12,14 @@ The scalar is taken for the chosen equation and coordinates; its vanishing is in
 
 Use $0\to\mathcal O_{\mathbb P^2}(-3)\xrightarrow{F}\mathcal O_{\mathbb P^2}\to\mathcal O_C\to0$. The connecting map identifies $H^1(C,\mathcal O_C)$ with the one-dimensional $H^2(\mathbb P^2,\mathcal O(-3))$. On the latter, the Frobenius on $H^1(C,\mathcal O_C)$ is represented by raising a Čech class to the $p$th power and then multiplying by $F^{p-1}$; indeed $F\cdot F^{p-1}=F^p$ on the left of the sequence. In the standard three-chart cover the degree-$-3$ generator is $1/(wxy)$. In $F^{p-1}/(wxy)^p$ only the term with all three exponents negative survives in Čech degree two, so only the coefficient displayed contributes. This is the single-equation case of Kudo and Harashita's Proposition B.2.2. By their §1, Frobenius on $H^1(C,\mathcal O_C)$ vanishes precisely when the Jacobian of $C$ is superspecial. The smooth cubic has genus one, so its chosen origin identifies it with its Jacobian. In dimension one, superspecial means that this elliptic curve is supersingular.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Projective Space](../../../not-yet-classified/projective-space/projective-space.md)
 - [Supersingular elliptic curves](../is-supersingular.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Stacks Project, Tag 03SM](../../../not-yet-classified/frobenius-geometry/absolute-frobenius.md)
 
