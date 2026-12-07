@@ -6,7 +6,7 @@ $$
 \lVert \ell_i(x_{-i}) - \ell_i(y_{-i}) \rVert_\infty \le \sum_{j \ne i} \lVert x_j - y_j \rVert_1 .
 $$
 
-Consequently, in repeated play, $\sum_t \lVert \ell_i^t - \ell_i^{t-1}\rVert_\infty^2 \le (m - 1) \sum_{j \ne i} \sum_t \lVert x_j^t - x_j^{t-1}\rVert_1^2$.
+Consequently, for any sequence of mixed profiles $x^0, x^1, \dots$ in an $m$-player game, writing $\ell_i^t = \ell_i(x_{-i}^t)$, $\sum_t \lVert \ell_i^t - \ell_i^{t-1}\rVert_\infty^2 \le (m - 1) \sum_{j \ne i} \sum_t \lVert x_j^t - x_j^{t-1}\rVert_1^2$.
 
 ## Proof sketch
 
@@ -14,7 +14,6 @@ The map $x_{-i} \mapsto \ell_i(x_{-i})(a)$ is multilinear in the opponents' stra
 
 ## Depends on
 
-- [Optimistic Hedge in a repeated normal-form game](optimistic-hedge-in-games.md)
 - [Expected payoff of a mixed profile](../../nash-s-theorem/expected-payoff.md)
 
 ## Sources
