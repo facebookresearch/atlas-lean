@@ -138,8 +138,9 @@ jobs:
                && edited="$(git diff --name-only --no-renames --diff-filter=M "$BASE" HEAD -- \
                               'blueprint/roadmap/*.md')" \
                && lean="$(git diff --name-only --no-renames "$BASE" HEAD -- '*.lean')"; then
-            # The graph files it changes, but the links files and the pages it edits.
-            other="$(grep -vxE 'blueprint/links/[^/]+[.]jsonl' <<< "$changed" \
+            # The graph files it changes, but the links files (a subject's, or a roadmap folder's README.jsonl) and
+            # the pages it edits.
+            other="$(grep -vxE 'blueprint/links/([^/]+|roadmap/([^/]+/)*README)[.]jsonl' <<< "$changed" \
                        | grep -vxF -f <(printf '%s\n' "$edited") || true)"
             if [[ -n "$lean" && -z "$other" ]]; then
               graph=no
