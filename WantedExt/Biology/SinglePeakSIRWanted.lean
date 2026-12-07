@@ -30,7 +30,9 @@ open scoped Topology
 def contactDomain : Set (ℝ × ℝ) :=
   {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1}
 
-/-- The feedback SIR equations on nonnegative time, with derivatives taken within `[0, ∞)`. -/
+/-- `(x, y, z)` solves the feedback SIR equations `x' = -x y f(x, y)`, `y' = x y f(x, y) - γ y`,
+`z' = γ y`, with contact rate `f` and recovery rate `γ`, at every time `t ≥ 0`, with derivatives
+taken within `[0, ∞)` (a right derivative at `t = 0`). -/
 def IsFeedbackSolution (f : ℝ × ℝ → ℝ) (γ : ℝ) (x y z : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t →
     HasDerivWithinAt x (-(x t * y t * f (x t, y t))) (Ici 0) t ∧
@@ -52,8 +54,9 @@ theorem isFeedbackSolution_of_isSolution (β γ : ℝ) (x y z : ℝ → ℝ)
 noncomputable def effectiveR (f : ℝ × ℝ → ℝ) (γ : ℝ) (x y : ℝ → ℝ) (t : ℝ) : ℝ :=
   x t * f (x t, y t) / γ
 
-/-- **Single-peak dynamics of feedback SIR epidemics.** For a nonnegative `C¹` contact rate
-whose susceptible-coordinate partial derivative is nonnegative, a solution in the simplex
+/-- **Single-peak dynamics of feedback SIR epidemics.** For a recovery rate `γ > 0` and a
+nonnegative `C¹` contact rate whose susceptible-coordinate partial derivative is
+nonnegative, a solution in the simplex
 with `R(0) < 1` stays subcritical and its infected fraction decreases monotonically to zero.
 If `R(0) > 1` and the initial infected fraction is positive, there is a positive peak time:
 the infected fraction increases on the closed interval up to the peak and decreases on the
