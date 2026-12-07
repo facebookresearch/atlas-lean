@@ -9,10 +9,12 @@ subject, for every $t \ge t_0$, to the aggregate-supply relation
 
 $$\pi_t = \kappa[y_t + \psi(\hat\tau_t - \hat\tau^*_t)] + \beta\mathbb{E}_t\pi_{t+1}$$
 
-and the flow
+the flow
 solvency condition
 
 $$\hat b_{t-1} - \pi_t - \sigma^{-1}y_t + f_t = (1-\beta)\bigl[b_yy_t + b_\tau(\hat\tau_t - \hat\tau^*_t)\bigr] + \beta\,\mathbb{E}_t\bigl[\hat b_t - \pi_{t+1} - \sigma^{-1}y_{t+1} + f_{t+1}\bigr],$$
+
+and the intertemporal solvency (transversality) condition $\lim_{T\to\infty}\beta^{T-t_0}\mathbb{E}_{t_0}\bigl[\hat b_T - \pi_{T+1} - \sigma^{-1}y_{T+1} + f_{T+1}\bigr] = 0$,
 
 with $\kappa, \psi, \sigma > 0$, coefficients $b_y, b_\tau$, exogenous $\hat\tau^*_t$ (the tax change offsetting cost-push shocks) and $f_t$ (composite fiscal
 stress), given $\hat b_{t_0-1}$ and initial commitments $\pi_{t_0} = \bar\pi_{t_0}$, $y_{t_0} = \bar y_{t_0}$. Its *Lagrangian*, with multipliers $\varphi_{1t}$ on the aggregate-supply

@@ -5,7 +5,7 @@ frontier growth $g > 0$ and $(1-\sigma)\eta/\sigma < \lambda\gamma$, proximity t
 frontier $a_t$ follows a piecewise-linear law of motion: firms keep unproven entrepreneurs and invest heavily (an
 investment-based strategy) while $a_{t-1} \le a_r(\mu, \delta)$, and switch to selecting entrepreneurs (an innovation-based
 strategy) above that threshold. An economy starting below the threshold converges to the frontier if
-$a_{\mathrm{trap}} \ge a_r(\mu, \delta)$ and stops converging at $a_{\mathrm{trap}} < 1$ otherwise.
+$a_{\mathrm{trap}} > a_r(\mu, \delta)$ and stops converging at $a_{\mathrm{trap}} < 1$ otherwise.
 
 ## Idea
 

@@ -11,9 +11,7 @@ $$\kappa(\theta) = \kappa^*(\theta) \ \text{for all } \theta \qquad\text{and}\qq
 
 Whether these hold depends only on the payoff function $U$, not on the information structure. In an efficient
 economy, ex ante utility $\mathbb{E}u$ in equilibrium increases with the precision $\sigma_x^{-2}$ of private
-information and with the precision $\sigma_z^{-2}$ of public information, whatever the sign of $\alpha$, and
-
-$$\frac{\partial \mathbb{E}u/\partial \sigma_z^{-2}}{\partial \mathbb{E}u/\partial \sigma_x^{-2}} = \frac{\sigma_x^{-2}}{(1-\alpha)\,\sigma_z^{-2}} .$$
+information and with the precision $\sigma_z^{-2}$ of public information, whatever the sign of $\alpha$.
 
 ## Depends on
 

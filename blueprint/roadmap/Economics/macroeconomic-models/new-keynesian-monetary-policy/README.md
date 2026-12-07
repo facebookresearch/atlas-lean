@@ -5,7 +5,6 @@ Results on interest-rate policy in New Keynesian models: forward guidance, stead
 - [Forward guidance puzzle](forward-guidance-puzzle/README.md)
 - [Liquidity traps under active Taylor rules](liquidity-traps-under-active-taylor-rules/README.md)
 - [Divine coincidence and real wage rigidities](divine-coincidence-and-real-wage-rigidities/README.md)
-- [Irrelevance of quantitative easing at the zero bound](irrelevance-of-quantitative-easing-at-the-zero-bound/README.md)
 - [Optimal policy commitment at the zero bound](optimal-policy-commitment-at-the-zero-bound/README.md)
 - [Sticky-information Phillips curve](sticky-information-phillips-curve/README.md)
 - [Price stickiness in Ss models](price-stickiness-in-ss-models/README.md)

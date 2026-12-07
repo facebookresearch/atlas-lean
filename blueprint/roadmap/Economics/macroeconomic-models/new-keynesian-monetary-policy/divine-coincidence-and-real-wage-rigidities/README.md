@@ -2,11 +2,11 @@
 
 In the standard New Keynesian model with Calvo prices, the gap between efficient and natural output is a constant
 $\delta = \mu_p(1-\alpha)/(1+\varphi)$, so stabilizing inflation also stabilizes the welfare-relevant output gap (the "divine
-coincidence"); with partially adjusting real wages, $w = \gamma w_{-1} + (1-\gamma)\,mrs$, that gap follows
+coincidence"); with partially adjusting real wages, $w = \gamma w_{-1} + (1-\gamma)\,mrs$ ($\gamma \in [0, 1)$), that gap follows
 
 $$[y_2 - y_1 + \delta] = \Theta[y_2 - y_1 + \delta]_{-1} + \Theta(1-\alpha)[\Delta m + (1+\varphi)^{-1}\Delta\xi]$$
 
-and moves with supply and preference shocks.
+where $\Theta = \gamma\alpha / (\alpha + (1 - \gamma)(1 + \varphi))$ (strictly positive when $\gamma\alpha > 0$), so the gap moves with supply and preference shocks whenever $\gamma\alpha > 0$.
 
 ## Idea
 

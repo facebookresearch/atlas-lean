@@ -11,7 +11,7 @@ In the [multisector economy with different TFP growth rates](multisector-economy
    only if $\dot c/c \ne \dot y/y$, and it is then between the aggregate of the consumption sectors and manufacturing.
 
 3. If $\dot c/c = \dot y/y$, structural change occurs if and only if $\varepsilon \ne 1$ and $\gamma_i \ne \gamma_m$ for some
-   $i \in \{1, \dots, m-1\}$; it is then between every pair of sectors with different TFP growth rates, and employment moves
+   $i \in \{1, \dots, m-1\}$; it is then between every pair of consumption sectors ($i, j \ne m$) with different TFP growth rates, and employment moves
    from the sector with the higher TFP growth rate to the one with the lower rate if $\varepsilon < 1$, and the other way if
    $\varepsilon > 1$.
 

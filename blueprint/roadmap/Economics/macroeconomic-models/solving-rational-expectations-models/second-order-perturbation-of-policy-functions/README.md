@@ -1,7 +1,7 @@
 # Second-order perturbation of policy functions
 
 For a model $\mathbb{E}_t f(y_{t+1}, y_t, x_{t+1}, x_t) = 0$ with policy functions $y_t = g(x_t, \sigma)$ and
-$x_{t+1} = h(x_t, \sigma) + \eta\sigma\epsilon_{t+1}$, the first derivatives $g_\sigma, h_\sigma$ and the cross derivatives
+$x_{t+1} = h(x_t, \sigma) + \eta\sigma\epsilon_{t+1}$ with i.i.d., mean-zero, bounded shocks $\epsilon_{t+1}$, the first derivatives $g_\sigma, h_\sigma$ and the cross derivatives
 $g_{x\sigma}, h_{x\sigma}$ at the non-stochastic steady state are zero whenever the linear systems that determine them
 have unique solutions. A second-order approximation therefore differs from the deterministic one only by constant terms
 $\tfrac12 g_{\sigma\sigma}\sigma^2$ and $\tfrac12 h_{\sigma\sigma}\sigma^2$.

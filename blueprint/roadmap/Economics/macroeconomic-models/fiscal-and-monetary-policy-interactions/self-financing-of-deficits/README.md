@@ -2,7 +2,7 @@
 
 In a New Keynesian economy with finitely lived households ($\omega < 1$), a proportional income tax $\tau_y > 0$ and a
 fixed real rate, the fraction $\nu$ of a deficit shock financed by the induced boom (tax base) and inflation (debt
-erosion) is increasing in the delay of fiscal adjustment and tends to $1$ as the adjustment is delayed without bound; the slope of the Phillips curve affects only the split between the two channels.
+erosion) is increasing in the delay of fiscal adjustment and tends to $1$ as the adjustment is delayed without bound.
 
 ## Idea
 

@@ -2,7 +2,7 @@
 
 In the [cash-in-advance economy with an interest-rate peg](cash-in-advance-economy-with-an-interest-rate-peg.md), in every
 rational expectations equilibrium $c_t = y_t - g_t$ and $M_t/p_t = y_t - g_t$, and the state-contingent sequences of
-$i_t$, $c_t$, $M_t/p_t$, $\mu_tp_t$, $\lambda_t$, $m_t$, $r_t$ and $v_t$ are uniquely determined. Moreover:
+$i_t$, $c_t$, $M_t/p_t$, $\mu_tp_t$, $\lambda_t$, $m_t$ and $r_t$ are uniquely determined (with $v_s$ also fixed whenever $W_s = 0$ or $p_s$ is determined). Moreover:
 
 1. if policy is Ricardian, an equilibrium exists, the initial price level is indeterminate, and the state-contingent inflation
    rates are indeterminate unless the economy is deterministic or the set of marketed assets is sufficiently small;

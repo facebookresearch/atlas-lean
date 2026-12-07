@@ -22,6 +22,7 @@ inefficiently high: $\gamma \ge \gamma^*$ if and only if $\alpha \ge \alpha^*$.
 ## Depends on
 
 - [Quadratic economy with dispersed information](quadratic-economy-with-dispersed-information.md)
+- [Equilibrium use of dispersed information](equilibrium-use-of-dispersed-information.md)
 
 ## Proof depends on
 
