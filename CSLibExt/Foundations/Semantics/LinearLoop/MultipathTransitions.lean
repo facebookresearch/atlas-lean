@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Foundations.Semantics.LinearLoop.LinearConstraints
 
 set_option autoImplicit false
@@ -26,9 +25,8 @@ points `I(Qᵢ) = Qᵢ ∩ ℤ^{2n}` of the same polyhedra. Both steps are equiv
 a listed path's guard on the current state together with its update on the pair.
 -/
 
-namespace Cslib.LinearConstraintLoopsWanted
+namespace Cslib.Semantics.LinearLoop
 
-open Cslib.Semantics.LinearLoop
 open scoped Matrix
 
 /-- **Multipath transitions are the points of the transition polyhedra.** For a
@@ -45,13 +43,13 @@ update. The single-path case is the instance `paths := [P]`. The loop data,
 condition and transition polyhedra, and the rational and integer multipath
 steps are `LinearConstraintPath`, `LinearConstraintPath.conditionPolyhedron`,
 `LinearConstraintPath.transitionPolyhedron`, `RationalStep` and `IntegerStep`;
-the guard-and-update form of both steps is proved in `rationalStep_iff` and
+the guard-and-update form of both steps is `rationalStep_iff` and
 `integerStep_iff`, over `mem_transitionPolyhedron_iff`.
 
 Source: A. M. Ben-Amram and S. Genaim, "Ranking functions for linear-constraint
 loops", _Journal of the ACM_ 61(4), Article 26, 2014,
 `https://doi.org/10.1145/2629488`, Section 2.2. -/
-public theorem_wanted mlc_mem_transitionPolyhedron_iff
+public theorem mlc_mem_transitionPolyhedron_iff
     {n : ℕ} (paths : List (LinearConstraintPath n)) :
     (∀ x x' : Fin n → ℚ,
       (RationalStep paths x x' ↔
@@ -65,6 +63,8 @@ public theorem_wanted mlc_mem_transitionPolyhedron_iff
             P.transitionPolyhedron) ∧
       (IntegerStep paths z z' ↔
         ∃ P ∈ paths, (fun i ↦ (z i : ℚ)) ∈ P.conditionPolyhedron ∧
-          P.A *ᵥ Sum.elim (fun i ↦ (z i : ℚ)) (fun i ↦ (z' i : ℚ)) ≤ P.c))
+          P.A *ᵥ Sum.elim (fun i ↦ (z i : ℚ)) (fun i ↦ (z' i : ℚ)) ≤ P.c)) :=
+  ⟨fun x x' => ⟨Iff.rfl, rationalStep_iff paths x x'⟩,
+   fun z z' => ⟨Iff.rfl, integerStep_iff paths z z'⟩⟩
 
-end Cslib.LinearConstraintLoopsWanted
+end Cslib.Semantics.LinearLoop
