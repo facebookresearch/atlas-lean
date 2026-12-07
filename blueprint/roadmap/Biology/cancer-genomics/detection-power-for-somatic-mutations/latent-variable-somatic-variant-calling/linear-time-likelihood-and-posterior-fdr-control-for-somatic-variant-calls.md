@@ -14,7 +14,7 @@ with $\bar a_i, \bar o_i$ the reference and mismapping likelihoods including a s
 
 **Theorem 1 (linear time).** $L(\theta_h, \theta_c, \beta \mid Z^h, Z^t)$ can be evaluated in $O(k + l)$ arithmetic operations at any parameter value, so posterior probabilities of events (somatic tumour, somatic healthy, germline, absent) can be obtained by numerical quadrature over $(\theta_h, \theta_c)$.
 
-**Theorem 2 (concavity).** Fix $\theta_h, \beta$. Suppose the healthy-sample likelihood is positive, the set $\{\theta_c \in [0,1] : P(Z^t_j \mid \theta_h, \theta_c, \beta) > 0 \ \forall j\}$ is a non-empty interval, $\alpha > 0$, and some tumour read has $\pi_j > 0$ and $p_j \ne a_j$. Then $\theta_c \mapsto \log L(\theta_h, \theta_c, \beta \mid Z^h, Z^t)$ is concave on $[0,1]$ and the likelihood has a unique global maximizer $\hat\theta_c$, used as the cancer allele-frequency estimate (with $\theta_h = 0$, $\beta = \tfrac12$).
+**Theorem 2 (concavity).** Fix $\theta_h, \beta$. Suppose the healthy-sample likelihood is positive, the set $\{\theta_c \in [0,1] : P(Z^t_j \mid \theta_h, \theta_c, \beta) > 0 \ \forall j\}$ is a non-empty interval, $\alpha > 0$, and some tumour read has $\pi_j > 0$, $\tau_j > 0$ and $p_j s_j \ne \bar a_j$, so that its factor is not constant in $\theta_c$. Then $\theta_c \mapsto \log L(\theta_h, \theta_c, \beta \mid Z^h, Z^t)$ is concave on $[0,1]$ and the likelihood has a unique global maximizer $\hat\theta_c$, used as the cancer allele-frequency estimate (with $\theta_h = 0$, $\beta = \tfrac12$).
 
 **FDR control.** If $p_i$ is the posterior probability that call $i$ is a somatic tumour variant, the expected false discovery rate of a call set $C$ is
 
@@ -22,9 +22,13 @@ $$\mathrm{FDR}(C) = \frac{1}{|C|} \sum_{i \in C} (1 - p_i).$$
 
 The largest set with $\mathrm{FDR}(C) \le \gamma$ is obtained by sorting calls by $1 - p_i$ ascending and taking the longest prefix whose running mean stays at most $\gamma$.
 
+## Remarks
+
+**The source's claims beyond the statement above.** Köster et al. state the last hypothesis of Theorem 2 as: "There exists read data $Z_j^t$ for which the alignment probability $\pi_j^t$ is strictly larger than 0, and $p_j \neq a_j$ (i.e., there must exist an observation that with non-zero probability stems from the locus of interest and provided information about the presence or absence of the indel of interest)." and conclude "Hence, the likelihood function attains a unique global maximum $\hat\theta_c$ on [0,1]." (Genome Biology 21 (2020), 98, "Estimating allele frequencies for somatic tumor variants", Theorem 2, condition 4).
+
 ## Expansion
 
-Conditional independence of reads given the frequencies gives the product; marginalizing each read's latent pair $(\omega_i, \xi_i)$ by Chapman–Kolmogorov leaves three terms, so each factor costs $O(1)$ once $p_i, a_i, o_i$ are precomputed, which is why the whole likelihood is linear in coverage; a naive treatment of the joint latent configuration would be exponential. In $\theta_c$ each tumour factor is affine, $u_j + v_j \theta_c$ with $v_j \ne 0$ for informative reads, so its logarithm is concave and the sum of logarithms is concave on the region where all factors are positive; the informative-read condition makes it strictly concave, giving uniqueness. The expected-FDR formula is the posterior expectation of the false-discovery proportion; because the running mean of sorted $1 - p_i$ is nondecreasing, the prefix rule yields the maximal set.
+Conditional independence of reads given the frequencies gives the product; marginalizing each read's latent pair $(\omega_i, \xi_i)$ by Chapman–Kolmogorov leaves three terms, so each factor costs $O(1)$ once $p_i, a_i, o_i$ are precomputed, which is why the whole likelihood is linear in coverage; a naive treatment of the joint latent configuration would be exponential. In $\theta_c$ each tumour factor is affine, $u_j + v_j \theta_c$ with $v_j = \alpha \pi_j \tau_j (p_j s_j - \bar a_j)$, which is nonzero for informative reads, so its logarithm is concave and the sum of logarithms is concave on the region where all factors are positive; the informative-read condition makes it strictly concave, giving uniqueness. The expected-FDR formula is the posterior expectation of the false-discovery proportion; because the running mean of sorted $1 - p_i$ is nondecreasing, the prefix rule yields the maximal set.
 
 ## Sources
 
