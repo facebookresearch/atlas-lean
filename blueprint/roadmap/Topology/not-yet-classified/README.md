@@ -435,3 +435,13 @@ Topics added since this subject's fields were last revised.
 - [Difference-coordinate shear of a topological group product](diagonal-shear/README.md)
 - [Rectangular continuous operator matrices on product spaces](matrix/README.md)
 - [Proper multiplicative action of a compact group carrier](of-compact-group.md)
+
+- [Compact Restriction](compact-restriction/README.md)
+- [Endpoint Correction](endpoint-correction/README.md)
+- [Extend By Zero](extend-by-zero/README.md)
+- [Ioc Coordinate](ioc-coordinate/README.md)
+- [Sigma Ring Equiv](sigma-ring-equiv/README.md)
+- [Singleton](singleton/README.md)
+- [Sum Ring Equiv](sum-ring-equiv/README.md)
+- [Second Countable](second-countable-topology.md)
+- [Compact Support Density](dense-has-compact-support.md)
