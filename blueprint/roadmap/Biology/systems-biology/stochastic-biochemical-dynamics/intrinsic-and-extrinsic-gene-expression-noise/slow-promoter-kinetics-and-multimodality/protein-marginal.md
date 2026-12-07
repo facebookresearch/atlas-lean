@@ -1,3 +1,4 @@
 # Protein Marginal
 
-The stationary law of the monomer copy numbers, summing out promoters and multimers.
+The monomer marginal of a function `p` on states: the sum over promoter configurations and
+multimer counts.
