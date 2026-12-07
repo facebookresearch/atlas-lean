@@ -11,7 +11,9 @@ For a program $P$ with semantics $\mathrm{lfp}(c)$ and analysis result $\mathrm{
 
 For example, in sign analysis abstract multiplication is the optimal abstraction of multiplication of sets of integers and is complete, while abstract addition is optimal but not complete: $\{1\} + \{-1\} = \{0\}$, yet the signs $+$ and $-$ add to the top element.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
 
