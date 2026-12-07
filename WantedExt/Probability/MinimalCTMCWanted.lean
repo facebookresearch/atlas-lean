@@ -30,17 +30,20 @@ noncomputable def minimalCTMCJumpProbability {I : Type*} (Q : I → I → ℝ)
 noncomputable def minimalCTMCHoldingMeasure (r : ℝ≥0) : Measure ℝ≥0∞ :=
   if r = 0 then Measure.dirac ∞ else (expMeasure (r : ℝ)).map ENNReal.ofReal
 
-/-- Jump times for a sequence whose coordinate `n` is the holding time `S_{n+1}`. -/
+/-- The nth jump time is the sum of the first n holding times; the zeroth jump time is zero. -/
 noncomputable def minimalCTMCJumpTime {I : Type*}
     (ω : (ℕ → I) × (ℕ → ℝ≥0∞)) (n : ℕ) : ℝ≥0∞ :=
   ∑ k ∈ Finset.range n, ω.2 k
 
-/-- The explosion time, including infinity for a path that does not explode. -/
+/-- The explosion time is the supremum of the jump times, with value infinity when they are
+unbounded. -/
 noncomputable def minimalCTMCExplosionTime {I : Type*}
     (ω : (ℕ → I) × (ℕ → ℝ≥0∞)) : ℝ≥0∞ :=
   ⨆ n, minimalCTMCJumpTime ω n
 
-/-- The jump-and-holding-time path, with `Sum.inr ()` as a new cemetery state. -/
+/-- At time $t$, the path is the chain state at the least index $n$ with $J_n\le t<J_{n+1}$, where
+$J_n$ is the nth jump time. If there is no such index, the path is the cemetery state
+`Sum.inr ()`. -/
 noncomputable def minimalCTMCPath {I : Type*}
     (ω : (ℕ → I) × (ℕ → ℝ≥0∞)) (t : ℝ≥0) : I ⊕ Unit := by
   classical
