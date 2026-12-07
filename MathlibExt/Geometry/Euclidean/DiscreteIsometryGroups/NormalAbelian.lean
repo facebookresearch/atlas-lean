@@ -115,16 +115,15 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
     rw [← hS]
     exact Module.End.mem_eigenspace_iff
   -- The corresponding maps for `C = B A B⁻¹`.
-  let SC : V → V := fun x ↦ C x + C.symm x
+  let SC : V →ₗ[ℝ] V := (C.toLinearEquiv : V →ₗ[ℝ] V) + (C.symm.toLinearEquiv : V →ₗ[ℝ] V)
+  have hSC (x : V) : SC x = C x + C.symm x := rfl
   have hSCB (u : V) : SC (B u) = B (A u + A.symm u) := by
-    simp only [SC, hCx, hCsx, B.symm_apply_apply, map_add]
-  have hSCU (t : ℝ) (x : V) (hx : x ∈ U t) : SC x ∈ U t := by
-    rw [hU] at hx ⊢
-    have : A (SC x) + A.symm (SC x) = SC (A x + A.symm x) := by
-      simp only [SC, map_add, hc1, hc2, hc3, hc4]
-      abel
-    rw [this, hx]
-    simp only [SC, map_smul, smul_add]
+    simp only [hSC, hCx, hCsx, B.symm_apply_apply, map_add]
+  have hSSC : Commute S SC := LinearMap.ext fun x ↦ by
+    simp only [mul_apply_eq_comp, hS, hSC, map_add, hc1, hc2, hc3, hc4]
+    abel
+  have hSCU (t : ℝ) (x : V) (hx : x ∈ U t) : SC x ∈ U t :=
+    Module.End.mapsTo_genEigenspace_of_comm hSSC t 1 hx
   -- Step 1: `B` preserves each eigenspace.
   have hBU (t : ℝ) (x : V) (hx : x ∈ U t) : B x ∈ U t := by
     have hy : SC (B x) = t • B x := by
@@ -133,15 +132,13 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
     have hSCy₂ : SC y₂ ∈ (U t)ᗮ := by
       rw [Submodule.mem_orthogonal]
       intro w hw
-      rw [← inner_add_symm C w y₂]
+      rw [hSC, ← inner_add_symm C w y₂]
       exact (Submodule.mem_orthogonal _ _).1 hy₂ _ (hSCU t w hw)
     have hd₁ : SC y₂ - t • y₂ ∈ (U t)ᗮ := Submodule.sub_mem _ hSCy₂ (Submodule.smul_mem _ _ hy₂)
     have hd₂ : SC y₂ - t • y₂ ∈ U t := by
       have heq : SC y₂ - t • y₂ = -(SC y₁ - t • y₁) := by
         have h' : SC y₁ + SC y₂ = t • y₁ + t • y₂ := by
-          rw [← smul_add, ← hsplit, ← hy, hsplit]
-          simp only [SC, map_add]
-          abel
+          rw [← smul_add, ← hsplit, ← hy, hsplit, _root_.map_add]
         rw [eq_neg_iff_add_eq_zero]
         rw [← sub_eq_zero] at h'
         rw [← h']
@@ -175,26 +172,26 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
     rw [← this, B.symm_apply_apply]
     exact y.2
   -- The skew maps `K = A - A⁻¹` and `KC = C - C⁻¹ = B K B⁻¹`.
-  let K : V → V := fun x ↦ A x - A.symm x
+  let K : V →ₗ[ℝ] V := (A.toLinearEquiv : V →ₗ[ℝ] V) - (A.symm.toLinearEquiv : V →ₗ[ℝ] V)
+  have hK (x : V) : K x = A x - A.symm x := rfl
   let KC : V → V := fun x ↦ C x - C.symm x
   have hKC (x : V) : KC x = B (K (B.symm x)) := by
-    simp only [KC, K, hCx, hCsx, map_sub]
-  have hKU (t : ℝ) (x : V) (hx : x ∈ U t) : K x ∈ U t := by
-    rw [hU] at hx ⊢
-    have : A (K x) + A.symm (K x) = K (A x + A.symm x) := by
-      simp only [K, map_sub, map_add, A.symm_apply_apply, A.apply_symm_apply]
-      abel
-    rw [this, hx]
-    simp only [K, map_smul, smul_sub]
+    simp only [KC, hK, hCx, hCsx, map_sub]
+  have hSK : Commute S K := LinearMap.ext fun x ↦ by
+    simp only [mul_apply_eq_comp, hS, hK, map_sub, map_add, A.symm_apply_apply,
+      A.apply_symm_apply]
+    abel
+  have hKU (t : ℝ) (x : V) (hx : x ∈ U t) : K x ∈ U t :=
+    Module.End.mapsTo_genEigenspace_of_comm hSK t 1 hx
   have hKK (t : ℝ) (x : V) (hx : x ∈ U t) : K (K x) = (t ^ 2 - 4) • x := by
     have hx' := (hU t x).1 hx
     have h1 : K (K x) = (A (A x + A.symm x) + A.symm (A x + A.symm x)) - (4 : ℝ) • x := by
-      simp only [K, map_sub, map_add, A.symm_apply_apply, A.apply_symm_apply]
+      simp only [hK, map_sub, map_add, A.symm_apply_apply, A.apply_symm_apply]
       module
     rw [h1, hx', map_smul, map_smul, ← smul_add, hx', smul_smul]
     module
   have hKKC (x : V) : K (KC x) = KC (K x) := by
-    simp only [K, KC, map_sub, hc1, hc2, hc3, hc4]
+    simp only [hK, KC, map_sub, hc1, hc2, hc3, hc4]
     abel
   -- Step 2: `KC = K` on each eigenspace.
   have hKCK (t : ℝ) (x : V) (hx : x ∈ U t) : KC x = K x := by
@@ -204,7 +201,7 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
         refine Submodule.sub_mem _ ?_ (hKU t x hx)
         rw [hKC]
         exact hBU t _ (hKU t _ (hBsU t x hx))
-      have hKlin (p q : V) : K (p - q) = K p - K q := by simp only [K, map_sub]; abel
+      have hKlin (p q : V) : K (p - q) = K p - K q := by simp only [hK, map_sub]; abel
       have hKClin (p q : V) : KC (p - q) = KC p - KC q := by simp only [KC, map_sub]; abel
       have hKCKC : KC (KC x) = (t ^ 2 - 4) • x := by
         rw [hKC, hKC, B.symm_apply_apply, hKK t _ (hBsU t x hx), map_smul, B.apply_symm_apply]
@@ -219,7 +216,7 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
           _ = -K w := hw
           _ = -K (B u) := by simp only [u, B.apply_symm_apply]
       have hkey : ⟪B (K u), K u⟫ = (t ^ 2 - 4) * ⟪B u, u⟫ := by
-        rw [hBK, inner_neg_left, inner_sub_symm A (B u) (K u), neg_neg]
+        rw [hBK, inner_neg_left, hK (B u), inner_sub_symm A (B u) (K u), neg_neg]
         change ⟪B u, K (K u)⟫ = _
         rw [hKK t u huU, real_inner_smul_right]
       have hnonneg : 0 ≤ ⟪B (K u), K u⟫ := by
@@ -248,7 +245,7 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
   -- Step 3: `B A = A B` on each eigenspace.
   have hBA (t : ℝ) (y : V) (hy : y ∈ U t) : B (A y) = A (B y) := by
     have h2A (z : V) : (2 : ℝ) • A z = (A z + A.symm z) + K z := by
-      simp only [K]
+      simp only [hK]
       module
     have h1 : B (K y) = K (B y) := by
       rw [← hKCK t _ (hBU t y hy), hKC, B.symm_apply_apply]
@@ -273,37 +270,23 @@ theorem commute_of_commute_conj [FiniteDimensional ℝ V] (A B : V ≃ₗᵢ[ℝ
 /-- The operator-norm distance of `B A B⁻¹` to the identity is that of `A`. -/
 theorem norm_conj_sub_one (A B : V ≃ₗᵢ[ℝ] V) :
     ‖((B * A * B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1‖ = ‖(A : V →L[ℝ] V) - 1‖ := by
-  have key (A B : V ≃ₗᵢ[ℝ] V) :
-      ‖((B * A * B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1‖ ≤ ‖(A : V →L[ℝ] V) - 1‖ := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_
-    have h : (((B * A * B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1) x =
-        B (((A : V →L[ℝ] V) - 1) (B.symm x)) := by
-      change B (A (B.symm x)) - x = B (A (B.symm x) - B.symm x)
-      rw [map_sub, B.apply_symm_apply]
-    rw [h, B.norm_map]
-    calc ‖((A : V →L[ℝ] V) - 1) (B.symm x)‖ ≤ ‖(A : V →L[ℝ] V) - 1‖ * ‖B.symm x‖ :=
-          ContinuousLinearMap.le_opNorm _ _
-      _ = ‖(A : V →L[ℝ] V) - 1‖ * ‖x‖ := by rw [B.symm.norm_map]
-  refine le_antisymm (key A B) ?_
-  have h := key (B * A * B⁻¹) B⁻¹
-  rwa [show B⁻¹ * (B * A * B⁻¹) * B⁻¹⁻¹ = A by group] at h
+  have h : ((B * A * B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1 =
+      (B : V →L[ℝ] V) * ((A : V →L[ℝ] V) - 1) * ((B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) := by
+    ext x
+    change B (A (B.symm x)) - x = B (A (B.symm x) - B.symm x)
+    rw [map_sub, B.apply_symm_apply]
+  rw [h, ContinuousLinearMap.opNorm_mul_linearIsometryEquiv,
+    ContinuousLinearMap.opNorm_linearIsometryEquiv_mul]
 
 /-- The operator-norm distance of `B⁻¹ A` to the identity is that of `A` to `B`. -/
 theorem norm_inv_mul_sub_one (A B : V ≃ₗᵢ[ℝ] V) :
     ‖((B⁻¹ * A : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1‖ = ‖(A : V →L[ℝ] V) - (B : V →L[ℝ] V)‖ := by
-  have h (x : V) : (((B⁻¹ * A : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1) x =
-      B.symm (((A : V →L[ℝ] V) - (B : V →L[ℝ] V)) x) := by
+  have h : ((B⁻¹ * A : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1 =
+      ((B⁻¹ : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) * ((A : V →L[ℝ] V) - (B : V →L[ℝ] V)) := by
+    ext x
     change B.symm (A x) - x = B.symm (A x - B x)
     rw [map_sub, B.symm_apply_apply]
-  refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_)
-    (ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_)
-  · rw [h, B.symm.norm_map]
-    exact ContinuousLinearMap.le_opNorm _ _
-  · have h' : ((A : V →L[ℝ] V) - (B : V →L[ℝ] V)) x =
-        B ((((B⁻¹ * A : V ≃ₗᵢ[ℝ] V) : V →L[ℝ] V) - 1) x) := by
-      rw [h, B.apply_symm_apply]
-    rw [h', B.norm_map]
-    exact ContinuousLinearMap.le_opNorm _ _
+  rw [h, ContinuousLinearMap.opNorm_linearIsometryEquiv_mul]
 
 /-- The distance of `B A B⁻¹` to `A` is at most `2 ‖A - 1‖ ‖A - B‖`. -/
 theorem norm_sub_conj_le (A B : V ≃ₗᵢ[ℝ] V) :
