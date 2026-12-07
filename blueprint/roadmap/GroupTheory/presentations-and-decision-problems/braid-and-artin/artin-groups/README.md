@@ -29,3 +29,4 @@
 ## Artin group of type D4
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
+- [Lawrence Krammer](lawrence-krammer/README.md)
