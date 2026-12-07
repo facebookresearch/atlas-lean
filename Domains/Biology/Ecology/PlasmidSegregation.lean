@@ -1234,8 +1234,8 @@ Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolution
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
 1.
 
-Source's version: if the limit `λ̂₀` exists and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some
-`c > 0`. -/
+Source's version: if the limit `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` exists
+and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some `c > 0`. -/
 theorem tendsto_plasmidProfile_of_eventually_const [NeZero P.maxCopies]
     {p : Fin P.maxCopies → ℝ} (hb : 0 ≤ P.replicationRate)
     (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
