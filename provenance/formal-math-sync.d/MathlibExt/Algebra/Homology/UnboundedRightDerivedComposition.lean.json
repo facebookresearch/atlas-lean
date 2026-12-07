@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedRightDerivedComposition.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ab83302e00cf6b1814fb725eb08f0d1ec30fea440175e1a65e4c85588e05911a",
+      "rationale": "Earn the actual universal composition comparison for additive inner functors followed by exact outer coefficients without assuming K-injectivity of the inner image."
+    }
+  ]
+}

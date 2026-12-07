@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/AbelianGroupDerivedLimitFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "83cc4ef043eaf914885a5d3249bf327f50c4b99494026ba27734304bf9d53f97",
+      "rationale": "Import the actual finite-support phantom into native abelian-group Rlim, retain zero stage images, earn strict-unit failure and construct the genuinely unbounded group-system model."
+    }
+  ]
+}

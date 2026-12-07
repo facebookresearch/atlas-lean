@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AbelianInverseSystemModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "652d7702fe899f2d66874d2215f976604e6bb981d7d95dad602ea8f6629e3801",
+      "rationale": "Earn the original inverse-system model localizer condition for arbitrary abelian coefficients from native pointwise exact products and actual enough injectives."
+    }
+  ]
+}

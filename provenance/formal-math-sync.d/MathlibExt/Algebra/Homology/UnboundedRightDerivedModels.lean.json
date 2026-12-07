@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedRightDerivedModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "29cb739a3356bc6a7dc3bc4c98c12f9be91c5f6ac5ff650a95153f5bf69f1015",
+      "rationale": "Realize native right derivation on actual model resolutions, retain augmentation and coefficient maps, and earn independence of augmentation-compatible lifts."
+    }
+  ]
+}

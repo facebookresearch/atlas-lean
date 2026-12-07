@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AbelianInverseSystemCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a3c3cd8102ef7ae67974cecef073cf38c4b8e976b8717568f222dd5b46710729",
+      "rationale": "Earn native sequential preservation and actual product-cone, stage, homology and Rlim coefficient comparisons from native exact/product-preserving coefficients."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedRightDerivedShifts.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "0645abcf63e79cf175ee827a673813fd4bf54018f7bbecab104181032147fe62",
+      "rationale": "Earn coefficient-natural integer-shift compatibility of actual native derived maps from the original native units and universal coefficient factors."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedInjectiveModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "cf9c98c73b9935fba5c685eef457e5537b728bbbba20eb1b37371e7b95b68015",
+      "rationale": "Factor actual generic cochain-model object and arrow resolutions and literal common-span maps from the frozen smart-truncation mono-QI engine."
+    }
+  ]
+}
