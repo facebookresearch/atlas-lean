@@ -25999,6 +25999,7 @@
   "WantedExt/Probability/ThorpWeightedCompatibilityWanted": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/Probability/TracyWidomWanted": {"to": "Probability/high-dimensional-probability", "title": "Tracy–Widom limit for Wishart matrices"},
   "WantedExt/Probability/TruncatedGaussianCopulaWanted": {"to": "Probability/statistical-estimation", "title": "The truncated–truncated Gaussian bridge"},
+  "WantedExt/Probability/TwoBernoulliSwitchesWanted": {"to": "Probability/statistical-estimation", "title": "Identifiability and gauge freedom"},
   "WantedExt/Probability/UniformIIDRepeatProbabilityWanted": {"to": "Probability/foundations", "title": "Collision Statistics of IID Samples"},
   "WantedExt/Probability/WicksellKibbleRatioWanted": {"to": "Probability/distributions/continuous", "title": "Wicksell–Kibble ratio distribution"},
   "MathlibExt/Probability/TranslationInvariantCharacteristicKernel": {"to": "Probability/convergence-of-measures", "title": "Kernel mean embeddings and maximum mean discrepancy"},

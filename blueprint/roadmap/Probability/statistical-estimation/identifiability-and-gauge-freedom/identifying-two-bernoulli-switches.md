@@ -29,12 +29,14 @@ Keep $p=P(A=1)$ and $q=P(B=1)$ but no longer assume the two switches are indepen
 
 To see what remains hidden, let $t=P(A=0,B=1)$. The augmented record cannot split its $(0,0)$ cell of mass $1-p$ by the value of $B$. Any $0\le t\le1-p$ gives the same $(A,Y)$ law, and $q=s+t$. Thus its possible values fill $[s,s+1-p]$. At $p=1$ the interval collapses because $Y=B$; at $p=0$ it is the full unit interval. Independence **between trials** was a separate assumption used for the sample likelihood, not for this cell calculation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Point masses of the Bernoulli distribution](../../random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-measure-real-singleton.md)
 - [Identification of a real-valued functional](identification-and-non-identification/is-identified-by.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Point masses of the Bernoulli distribution](../../random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-measure-real-singleton.md)
 - [Identification of a real-valued functional](identification-and-non-identification/is-identified-by.md)
