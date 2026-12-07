@@ -8,12 +8,14 @@ $$
 
 This is a measure on the ordinals below $\kappa$, not a fine ultrafilter on a space of small subsets.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Measurable cardinal](../measurable-cardinal.md).
 - [Normal ultrafilter](normal-ultrafilter.md).
 
-## Proof depends on
+Proof prerequisites:
 
 - [Normal ultrafilter](normal-ultrafilter.md). Apply normality to the least index $i<\alpha$ witnessing a failure on the complement of the diagonal intersection; a constant value would contradict $X_i\in U$.
 

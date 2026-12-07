@@ -26494,6 +26494,7 @@
   "WantedExt/RingTheory/ClusterAlgebra/LaurentPhenomenonWanted": {"to": "RingTheory/cluster-algebras", "title": "Seed mutation and the Laurent phenomenon"},
   "WantedExt/SetTheory/Determinacy/BorelDeterminacyWanted": {"to": "SetTheory/determinacy", "title": "Borel and analytic determinacy"},
   "WantedExt/SetTheory/Determinacy/RegularityWanted": {"to": "SetTheory/determinacy", "title": "Regularity of sets of reals from determinacy"},
+  "WantedExt/SetTheory/DiagonalIntersectionWanted": {"to": "SetTheory/large-cardinals", "title": "Measures and ultrapowers"},
   "WantedExt/SetTheory/DiamondSuslinWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Consequences of diamond"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
