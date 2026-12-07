@@ -16,14 +16,10 @@ public import Mathlib.Data.Nat.Bitwise
 
 namespace Cslib.Crypto.SymmetricKey.PilingUp
 
-/-- Natural-index bits, with coordinate `k` having weight `2 ^ k`. -/
-def walshIndexBits (n : ℕ) (i : Fin (2 ^ n)) : Fin n → Bool :=
-  fun k => i.val.testBit k.val
-
 /-- **Butterfly algorithm for one component Walsh column.** For positive input and output
 widths, a complete lookup table `s` and any output mask `v`, including zero, return a signed
 integer array of length `2 ^ n`. Fixed-length arrays are represented by `Fin (2 ^ n) → ℤ`.
-Input and output indices both use `walshIndexBits`.
+Input and output indices both read bit `k` of the index as the coordinate of weight `2 ^ k`.
 
 Initialize `A₀[i] = (-1)^(v · s(i))`. At stage `k < n`, put `h = 2 ^ k`; for every block start
 `b` divisible by `2 * h` with `b + 2 * h ≤ 2 ^ n`, and every offset `j < h`, read both entries
@@ -39,7 +35,7 @@ def_wanted butterflyWalshColumn (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
     (s : (Fin n → Bool) → (Fin m → Bool)) (v : Fin m → Bool) :
     { out : Fin (2 ^ n) → ℤ //
       ∃ A : Fin (n + 1) → Fin (2 ^ n) → ℤ,
-        (∀ i, A 0 i = (-1 : ℤ) ^ (parity v (s (walshIndexBits n i))).toNat) ∧
+        (∀ i, A 0 i = (-1 : ℤ) ^ (parity v (s (fun k => i.val.testBit k.val))).toNat) ∧
         (∀ (k : Fin n) (b j : ℕ) (p q : Fin (2 ^ n)),
           2 * 2 ^ k.val ∣ b → b + 2 * 2 ^ k.val ≤ 2 ^ n → j < 2 ^ k.val →
           p.val = b + j → q.val = b + j + 2 ^ k.val →
