@@ -25,7 +25,9 @@ underlying graph such that all arcs between any two color classes go in the same
 The vertices of `D` are `0, ..., n - 1` and its arcs are a list of ordered pairs. A target is a
 Mathlib `Digraph (Fin k)` with no loops and no pair of opposite arcs, and the coloring is a map
 `c` from vertices to `Fin k` sending every arc `(u, v)` of `D` to an arc `(c u, c v)` of the
-target (only the values of `c` on `0, ..., n - 1` matter).
+target (only the values of `c` on `0, ..., n - 1` matter). Since `c` is defined on all of `ℕ`, for
+`k = 0` no map exists and `orientedColoringDec` rejects even the empty graph; the statements of
+`OrientedColoringWanted` assume `4 ≤ k`.
 
 Klostermeyer and MacGillivray prove that deciding whether an oriented graph has an oriented
 `k`-coloring is polynomial for `k ≤ 3` and NP-complete for every fixed `k ≥ 4`, even for
@@ -57,10 +59,11 @@ loops and no pair of opposite arcs. -/
 def WellFormed (i : OrientedColoringInstance) : Prop :=
   i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
 
-/-- `D` has an oriented `k`-coloring: a map to `Fin k` that is a homomorphism to some oriented
-graph `T` on `Fin k` (no loops, no pair of opposite arcs). The map is defined on all of `ℕ`, not
-only on the vertices `< n`, so for `k = 0` no map exists and even the empty graph is a
-no-instance; the wanted statement assumes `4 ≤ k`. -/
+/-- The instance's arc list has an oriented `k`-coloring (Klostermeyer and MacGillivray 2004;
+Sopena 2016): there are an oriented graph `T` on `Fin k`, with no loops and no pair of
+opposite arcs, and a map `c` to `Fin k` sending every arc `(u, v)` of the list to an arc
+`(c u, c v)` of `T`. As this library's encoding, `c` is defined on all of `ℕ`, not only on
+the vertices `< n`. -/
 def OrientedColoringFeasible (k : ℕ) (i : OrientedColoringInstance) : Prop :=
   ∃ (T : Digraph (Fin k)) (c : ℕ → Fin k), (∀ a, ¬ T.Adj a a) ∧
     (∀ a b, T.Adj a b → ¬ T.Adj b a) ∧ ∀ e ∈ i.2, T.Adj (c e.1) (c e.2)
