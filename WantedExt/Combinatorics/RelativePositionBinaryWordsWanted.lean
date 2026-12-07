@@ -45,6 +45,8 @@ public import MathlibExt.Combinatorics.Words.FibonacciDeletion
 public import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionReflection
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsPrimitiveFixedPointMeanValues
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionIsomorphicIffThueMorse
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacciReflect
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -167,37 +169,6 @@ public theorem_wanted letterPosition_diff_codings_iff_fibonacci {w : ℕ → Boo
         letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
           letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
         w = (fun i => !fibInf i))
-
-/-- **Gap codings single out the reflected Fibonacci word among words starting with $b$.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which
-both letters occur infinitely often and $\ell_0 = b$. For a letter $\alpha$ let $p_\alpha(n)$ be
-the position (counting from $0$) of the $n$-th occurrence of $\alpha$ in $w$ and
-$\Delta p_\alpha(n) = p_\alpha(n+1) - p_\alpha(n)$. Call $\Delta p_a$ and $\Delta p_b$ codings of
-$w$ if there are maps $\sigma_a, \sigma_b$ from $\{a, b\}$ to the natural numbers with
-$\Delta p_a(n) = \sigma_a(\ell_{n-1})$ and $\Delta p_b(n) = \sigma_b(\ell_{n-1})$ for all
-$n \ge 1$, and injective codings if moreover $\sigma_a$ and $\sigma_b$ are injective. Let
-$\bar f = babba\cdots$ be the infinite Fibonacci word written with $b$ for $0$ and $a$ for $1$
-(the Fibonacci word $f = abaab\cdots$ with $a$ and $b$ exchanged). Then $\Delta p_a$ and
-$\Delta p_b$ are codings of $w$ if and only if $w = \bar f$ or $w = (ba)^\omega$, and they are
-injective codings of $w$ if and only if $w = \bar f$.
-
-The second part drops the paper's word "aperiodic": for $(ba)^\omega$ the sequences $\Delta p_a$
-and $\Delta p_b$ are constant, so they are not injective codings.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 48
-(`jis-2025-25.1.5-cor-48`). -/
-public theorem_wanted letterPosition_diff_codings_iff_fibonacci_reflect {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = false) :
-    ((∃ σa σb : Bool → ℕ, ∀ n, 1 ≤ n →
-        letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
-          letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
-        w = fibInf ∨ w = fun i => decide (i % 2 = 1)) ∧
-      ((∃ σa σb : Bool → ℕ, Function.Injective σa ∧ Function.Injective σb ∧
-        ∀ n, 1 ≤ n →
-        letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
-          letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
-        w = fibInf)
 
 /-- **The Fibonacci word and its reflection are the words isomorphic to their gap sequences.**
 Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in
@@ -459,22 +430,6 @@ public theorem_wanted primitive_asymptotically_linear_classification (ϱ : Bool 
             (!![(ϱ true).count true, (ϱ false).count true; (ϱ true).count false,
             (ϱ false).count false] : Matrix (Fin 2) (Fin 2) ℕ) 1 1].TFAE
 
-
-/-- **Characterization of the Thue–Morse word among words starting with $abba$.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that begins with $abba$ and in
-which both letters occur infinitely often, and let $r$ be its relative position function. Then
-there is an injective map $\sigma \colon \{a, b\} \to \mathbb{Z}$ with $r(n) = \sigma(\ell_{n-1})$
-for all $n \ge 1$ if and only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse
-sequence with $0$ read as $a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Corollary 71
-(`jis-2025-25.1.5-cor-71`). -/
-public theorem_wanted relativePosition_isomorphic_iff_thueMorse {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) (h₁ : w 1 = false) (h₂ : w 2 = false)
-    (h₃ : w 3 = true) :
-    (∃ σ : Bool → ℤ, Function.Injective σ ∧ ∀ n, 1 ≤ n → relativePosition w n = σ (w (n - 1))) ↔
-      w = (fun i => !thueMorse i)
 
 /-- **Characterization of the cloned Thue–Morse words by their relative positions.** Let $k > 1$
 be an integer, let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts

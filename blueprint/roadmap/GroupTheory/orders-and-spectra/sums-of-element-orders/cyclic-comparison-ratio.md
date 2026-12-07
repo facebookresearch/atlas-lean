@@ -8,11 +8,13 @@ $$
 
 The cyclic group $C_n$ has the **same order** as $G$; the denominator is not $n$ or $n^2$. All divisions in this definition and the inequalities using it are rational divisions. In particular, $\rho(C_1)=1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sum of element orders](sum-of-element-orders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the invariant.
 
