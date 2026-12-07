@@ -12,5 +12,6 @@
 - [Is Feller Semigroup](is-feller-semigroup.md)
 - [Is Labelled Partitioning Process](is-labelled-partitioning-process.md)
 - [In Generator Domain](in-generator-domain.md)
+- [Labelled Partitioning duality](labelled-partitioning-duality.md)
 - [Labelled partitioning process dual to the $\psi$-recombination equation](labelled-partitioning-process-dual-to-the-psi-recombination-equation.md)
 - [Recursive solution of the single-crossover $\psi$-recombination equation](recursive-solution-of-the-single-crossover-psi-recombination-equation.md)
