@@ -1,6 +1,6 @@
 # Environmental factor-loading regression and prediction
 
-**Environmental factor-loading regression and prediction** (Hu, Rincent and Runcie,
+(Hu, Rincent and Runcie,
 *MegaLMM improves genomic predictions in new environments using environmental covariates*,
 Genetics (2024), iyae171, https://doi.org/10.1093/genetics/iyae171, Materials and methods,
 Equations 1–5).
