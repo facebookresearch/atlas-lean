@@ -140,12 +140,10 @@ function of $p$ are Turing equivalent: each is Turing reducible to the other. -/
 theorem turingEquivalent_charFun_not (p : ℕ → Prop) : charFun (fun n ↦ ¬p n) ≡ᵀ charFun p := by
   have hsub : Nat.Partrec fun m : ℕ ↦ (Part.some (1 - m) : Part ℕ) :=
     Partrec.nat_iff.mp (Primrec.nat_sub.comp (Primrec.const 1) Primrec.id).to_comp.partrec
-  refine ⟨RecursiveIn.iff_nat.mpr ((Nat.RecursiveIn.comp hsub.recursiveIn
-    (.oracle _ (Set.mem_singleton _))).of_eq fun n ↦ ?_), RecursiveIn.iff_nat.mpr
-      ((Nat.RecursiveIn.comp hsub.recursiveIn (.oracle _ (Set.mem_singleton _))).of_eq
-        fun n ↦ ?_)⟩
-  · by_cases h : p n <;> simp [charFun_of_pos, charFun_of_neg, h]
-  · by_cases h : p n <;> simp [charFun_of_pos, charFun_of_neg, h]
+  refine ⟨?_, ?_⟩ <;>
+  · refine RecursiveIn.iff_nat.mpr ((Nat.RecursiveIn.comp hsub.recursiveIn
+      (.oracle _ (Set.mem_singleton _))).of_eq fun n ↦ ?_)
+    by_cases h : p n <;> simp [charFun_of_pos, charFun_of_neg, h]
 
 /-- **The complement of the halting set is not many-one reducible to it.** There is no computable
 function $f : \mathbb{N} \to \mathbb{N}$ such that, for every $n$, $n$ is outside the halting set
