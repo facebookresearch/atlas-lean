@@ -53,7 +53,8 @@ def IsAjtaiRelaxedOpening {q j κ m : ℕ} (𝒞 : Finset (AjtaiRing q j))
   (∃ a ∈ 𝒞, ∃ b ∈ 𝒞, a ≠ b ∧ c = a - b) ∧
     A.mulVec w = c • C ∧ ajtaiVectorNorm w < B
 
-/-- Output of an adversary against relaxed binding. -/
+/-- A commitment C ∈ R_q^κ together with two candidate openings (w, c) and (w', c'), where
+w, w' ∈ R_q^m and c, c' ∈ R_q. -/
 structure AjtaiOpeningPair (q j κ m : ℕ) where
   commitment : Fin κ → AjtaiRing q j
   witness : Fin m → AjtaiRing q j
@@ -66,7 +67,8 @@ noncomputable def ajtaiExtract {q j κ m : ℕ} (o : AjtaiOpeningPair q j κ m) 
     Fin m → AjtaiRing q j :=
   o.challenge' • o.witness - o.challenge • o.witness'
 
-/-- The event that two valid relaxed openings violate relaxed binding. -/
+/-- Both (w, c) and (w', c') are relaxed openings of the same commitment C, for the challenge
+set 𝒞, the matrix A and the bound B, and c'·w ≠ c·w'. -/
 def IsAjtaiBindingViolation {q j κ m : ℕ} (𝒞 : Finset (AjtaiRing q j))
     (B : ℝ) (A : Matrix (Fin κ) (Fin m) (AjtaiRing q j))
     (o : AjtaiOpeningPair q j κ m) : Prop :=
