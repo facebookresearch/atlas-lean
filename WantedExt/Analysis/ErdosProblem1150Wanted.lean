@@ -54,9 +54,9 @@ def conjecture : Prop :=
       ⨆ z : Metric.sphere (0 : ℂ) 1, ‖P.eval (z : ℂ)‖ > (1 + c) * Real.sqrt n
 
 /--
-The negation of `conjecture`, as a statement: for every `c > 0` there are infinitely many `n` with a
-polynomial of degree `n`, with coefficients `±1`, whose maximum modulus on the unit circle is at
-most `(1 + c) √n`.
+**Negation of Erdős Problem 1150, as a statement.** This is the negation of `conjecture`: for every
+`c > 0` there are infinitely many `n` with a polynomial of degree `n`, with coefficients `±1`, whose
+maximum modulus on the unit circle is at most `(1 + c) √n`.
 
 Erdős asked whether such a `c` exists (Erdős Problem 1150). The community database for
 erdosproblems.com, at commit `3c68f89625581208d3f2b47d754403d5893ee74b` (5 December 2026), gives the

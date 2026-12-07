@@ -84,10 +84,10 @@ def conjectureStrong : Prop :=
 def disprovedForm : Prop := ¬ conjectureWeak ∧ ¬ conjectureStrong
 
 /--
-The negation of `conjectureWeak`, as a statement: there is no function
-$o \colon \mathbb{N} \to \mathbb{R}$ with $o(n) \to 0$ such that $f(n) \le n^{o(n)}$ for every $n$,
-where $f(n)$ is the largest number such that some set $A$ of $n$ points in the plane has at least
-$f(n)$ points of $A$ equidistant from each $x\in A$.
+**Negation of the weak form of Erdős Problem 92, as a statement.** This is the negation of
+`conjectureWeak`: there is no function $o \colon \mathbb{N} \to \mathbb{R}$ with $o(n) \to 0$ such
+that $f(n) \le n^{o(n)}$ for every $n$, where $f(n)$ is the largest number such that some set $A$ of
+$n$ points in the plane has at least $f(n)$ points of $A$ equidistant from each $x\in A$.
 
 As of 7 December 2026, the question that this negation answers is posed in Erdős Problems, Problem
 92 (erdosproblems.com/92), which reports (as of 28 November 2026) that the conjecture is “a stronger
@@ -104,9 +104,10 @@ unrefereed), https://arxiv.org/abs/2605.20695v1.
 public theorem_wanted conjectureWeak_refuted : ¬ conjectureWeak
 
 /--
-The negation of `conjectureStrong`, as a statement: for every $c > 0$ there are infinitely many $n$
-with $f(n) > n^{c/\log\log n}$, where $f(n)$ is the largest number such that some set $A$ of $n$
-points in the plane has at least $f(n)$ points of $A$ equidistant from each $x\in A$.
+**Negation of the strong form of Erdős Problem 92, as a statement.** This is the negation of
+`conjectureStrong`: for every $c > 0$ there are infinitely many $n$ with $f(n) > n^{c/\log\log n}$,
+where $f(n)$ is the largest number such that some set $A$ of $n$ points in the plane has at least
+$f(n)$ points of $A$ equidistant from each $x\in A$.
 
 As of 7 December 2026, the question that this negation answers is posed in Erdős Problems, Problem
 92 (erdosproblems.com/92), which reports (as of 28 November 2026) that the conjecture is “a stronger
