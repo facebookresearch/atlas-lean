@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/PathSizeRamseyLinearOWR1386Problem007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5e4d3398644ad9ad716ba34a444e334ecc7db52380bd7866ad2b28e01305a7d", "rationale": "Prove the path subquadratic result in MathlibExt. Move its three unchanged dependencies and re-export them here, retaining the superlinear target and all previous imports.", "upstream_sha256": "bb3873aac1ad1442dd8b7ebd8ee1e779f3af361b97e51dd53a5139df87bededf"}
+  ]
+}
