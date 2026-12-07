@@ -19,6 +19,7 @@ Undecidable coverability, reachability and boundedness problems for Petri nets w
 - [Step](step.md)
 - [Reachable](reachable.md)
 - [Is Monogenic](is-monogenic.md)
+- [Monogenic reachability undecidable](monogenic-reachability-undecidable.md)
 - [Reachability for affine Z-VASS with a monogenic matrix monoid is undecidable](reachability-in-monogenic-affine-z-vass-undecidable.md)
 - [Reachability for Petri nets with two inhibitor arcs is undecidable](reachability-with-two-inhibitor-arcs.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
