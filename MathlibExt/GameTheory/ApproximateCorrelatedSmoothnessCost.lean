@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.ApproximateCorrelatedSmoothness
 
 namespace MetaMathlibExt
@@ -17,7 +16,7 @@ namespace MetaMathlibExt
 
 open MathlibExt.GameTheory.NoRegretDynamics (IsSmooth socialCost)
 open MathlibExt.GameTheory.CorrelatedEquilibrium (IsCorrelatedEq IsSwitchingCorrelatedEq
-  productDist pureCost)
+  productDist pureCost expected_socialCost_le_of_mixedNash)
 
 /-- **Smoothness bounds the cost of approximate correlated equilibria.** Let `G` be a finite
 cost-minimisation game that is `(λ, μ)`-smooth with `μ < 1` and nonnegative social cost. If
@@ -30,12 +29,12 @@ Finiteness of the player and strategy types is the finite-game hypothesis of the
 
 Source: Tim Roughgarden, *Intrinsic Robustness of the Price of Anarchy*, Journal of the ACM
 62(5) (2015), Article 32 (Definition 2.1, §3.1 and Theorem 3.2). -/
-public theorem_wanted smoothness_bounds_approxCorrelatedEq_cost
+public theorem smoothness_bounds_approxCorrelatedEq_cost
     {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*} [∀ i, Fintype (S i)]
     [∀ i, DecidableEq (S i)] {cost : ι → (∀ i, S i) → ℝ} {σ : (∀ i, S i) → ℝ}
     {ε : ι → ℝ} {lam mu : ℝ}
     (hsm : IsSmooth cost lam mu) (hmu : mu < 1)
-    (hnn : ∀ s, 0 ≤ socialCost cost s) (hσ : IsSwitchingCorrelatedEq cost σ ε) :
+    (_hnn : ∀ s, 0 ≤ socialCost cost s) (hσ : IsSwitchingCorrelatedEq cost σ ε) :
     (∀ sstar, ∑ s, σ s * socialCost cost s ≤
       (lam * socialCost cost sstar + ∑ i, ε i) / (1 - mu)) ∧
       (∀ {τ : (∀ i, S i) → ℝ}, IsCorrelatedEq cost τ 0 → ∀ sstar,
@@ -43,7 +42,10 @@ public theorem_wanted smoothness_bounds_approxCorrelatedEq_cost
       ∀ {ψ : ∀ i, S i → ℝ}, (∀ i a, 0 ≤ ψ i a) → (∀ i, ∑ a, ψ i a = 1) →
         (∀ i a, ∑ s, productDist ψ s * cost i s ≤ pureCost cost ψ i a) → ∀ sstar,
           ∑ s, productDist ψ s * socialCost cost s ≤
-            lam / (1 - mu) * socialCost cost sstar
+            lam / (1 - mu) * socialCost cost sstar :=
+  ⟨fun t => hσ.expected_socialCost_le hsm hmu t,
+    fun hτ t => hτ.expected_socialCost_le_of_isSmooth hsm hmu t,
+    fun h0 h1 hn t => expected_socialCost_le_of_mixedNash h0 h1 hn hsm hmu t⟩
 
 end
 
