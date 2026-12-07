@@ -19,26 +19,29 @@ namespace WantedExt.Biology.GeneDriveDemographicFeedbackWanted
 
 open Filter Topology
 
-/-- Wild-type per-capita birth rate at total population density `n`. -/
+/-- Wild-type per-capita birth rate `r * (1 - n) + 1` at total population density `n`. -/
 def birthRate (r n : ℝ) : ℝ := r * (1 - n) + 1
 
-/-- Drive-density reaction with fitness cost `s` and death rate one. -/
+/-- Drive-density reaction `D * ((1 - s) * (1 + O / (D + O)) * birthRate r (D + O) - 1)`, with
+fitness cost `s` and death rate one. -/
 noncomputable def driveReaction (r s D O : ℝ) : ℝ :=
   D * ((1 - s) * (1 + O / (D + O)) * birthRate r (D + O) - 1)
 
-/-- Wild-type-density reaction with death rate one. -/
+/-- Wild-type-density reaction `O * (O / (D + O) * birthRate r (D + O) - 1)`, with death rate
+one. -/
 noncomputable def wildReaction (r D O : ℝ) : ℝ :=
   O * (O / (D + O) * birthRate r (D + O) - 1)
 
 /-- Total density of drive and wild-type individuals. -/
 def totalDensity (D O : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := D t x + O t x
 
-/-- Drive frequency, biologically meaningful wherever total density is positive. -/
+/-- Drive frequency `D t x / (D t x + O t x)`, the share of drive individuals in the total
+density; biologically meaningful wherever total density is positive. -/
 noncomputable def driveFrequency (D O : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   D t x / totalDensity D O t x
 
-/-- A nonnegative classical solution of the density system on the spatial line for `t > 0`.
-The spatial second derivative is the one-dimensional Laplacian. -/
+/-- For every `t > 0` and every `x`: `D` and `O` are nonnegative and twice differentiable in
+`x`, and `∂ₜD = ∂ₓₓD + driveReaction r s D O`, `∂ₜO = ∂ₓₓO + wildReaction r D O`. -/
 def IsDensitySolution (r s : ℝ) (D O : ℝ → ℝ → ℝ) : Prop :=
   ∀ t, 0 < t → ∀ x,
     0 ≤ D t x ∧ 0 ≤ O t x ∧
@@ -49,8 +52,10 @@ def IsDensitySolution (r s : ℝ) (D O : ℝ → ℝ → ℝ) : Prop :=
     HasDerivAt (fun u => O u x)
       (deriv (deriv (O t)) x + wildReaction r (D t x) (O t x)) t
 
-/-- The frequency-density system at positive total density, including the logarithmic
-spatial-gradient term in the frequency equation. -/
+/-- For every `t > 0` and every `x` with `n t x > 0`: `0 ≤ p ≤ 1`, `p` and `n` are twice
+differentiable in `x`,
+`∂ₜp = ∂ₓₓp + 2 ∂ₓ(log n) ∂ₓp + birthRate r n * s * p * (1 - p) * (p - (2 * s - 1) / s)` and
+`∂ₜn = ∂ₓₓn + n * ((1 - s + s * (1 - p) ^ 2) * birthRate r n - 1)`. -/
 def IsFrequencySolution (r s : ℝ) (p n : ℝ → ℝ → ℝ) : Prop :=
   ∀ t, 0 < t → ∀ x, 0 < n t x →
     0 ≤ p t x ∧ p t x ≤ 1 ∧

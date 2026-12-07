@@ -12,7 +12,7 @@ $$\partial_t p - \Delta p - 2 \nabla \log n \cdot \nabla p = \bigl(r(1 - n) + 1\
 
 $$\partial_t n - \Delta n = n \Bigl[\bigl(1 - s + s(1 - p)^2\bigr)\bigl(r(1 - n) + 1\bigr) - 1\Bigr].$$
 
-At $p = 1$ the population declines to $\max\{0, 1 - s / (r(1 - s))\}$, so the drive eradicates the population when $r < s / (1 - s)$; the frequency dynamics are bistable with threshold $(2s - 1)/s$ when $s > 1/2$.
+At $p = 1$ the population converges to $\max\{0, 1 - s / (r(1 - s))\}$ from every positive initial density, so the drive eradicates the population when $r < s / (1 - s)$; the frequency dynamics are bistable with threshold $(2s - 1)/s$ when $s > 1/2$.
 
 ## Expansion
 
