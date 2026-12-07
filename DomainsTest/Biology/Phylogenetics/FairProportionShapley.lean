@@ -118,4 +118,30 @@ example : shapleyFormula (splitPDGame ({s({0}, {0}ᶜ)} : Finset (Sym2 (Finset (
   rw [← (transportedFairProportion_splitProportionalShare h𝒮 _).1]
   exact transportedFairProportion_fin_three.2
 
+/-! ### The characterization on `𝕻𝔻(𝒞)` -/
+
+/-- On the cluster system `{{0}, {0, 1}}` of two species, Shapley's formula is additive, Pareto
+efficient and group proportional on `𝕻𝔻(𝒞)`. -/
+example : IsAdditiveValue (fun g : pdGames ({{0}, {0, 1}} : Finset (Finset (Fin 2))) =>
+      shapleyFormula (g : CoopGame (Fin 2))) ∧
+    IsParetoEfficient (fun g : pdGames ({{0}, {0, 1}} : Finset (Finset (Fin 2))) =>
+      shapleyFormula (g : CoopGame (Fin 2))) ∧
+    IsGroupProportional (fun g : pdGames ({{0}, {0, 1}} : Finset (Finset (Fin 2))) =>
+      shapleyFormula (g : CoopGame (Fin 2))) :=
+  (isAdditiveValue_and_isParetoEfficient_and_isGroupProportional_iff _ _).2 rfl
+
+/-- The zero index on `𝕻𝔻({{0}})` is not Shapley's formula, which pays `1` to species `0` in
+`PD_ω` for `ω ≡ 1`; so it is not additive, Pareto efficient and group proportional together. -/
+example : ¬ (IsAdditiveValue (fun _ : pdGames ({{0}} : Finset (Finset (Fin 2))) =>
+      (0 : Fin 2 → ℝ)) ∧
+    IsParetoEfficient (fun _ : pdGames ({{0}} : Finset (Finset (Fin 2))) => (0 : Fin 2 → ℝ)) ∧
+    IsGroupProportional (fun _ : pdGames ({{0}} : Finset (Finset (Fin 2))) =>
+      (0 : Fin 2 → ℝ))) := by
+  rw [isAdditiveValue_and_isParetoEfficient_and_isGroupProportional_iff]
+  intro h
+  have h0 := congrFun (congrFun h ⟨pdGame {{0}} (fun _ => 1), ⟨fun _ => 1, rfl⟩⟩) 0
+  rw [← (fairProportion_eq_shapleyFormula _ _).2, ← (fairProportion_eq_shapleyFormula _ _).1,
+    fairProportion_apply] at h0
+  simp [Finset.filter_singleton] at h0
+
 end DomainsTest.Biology.Phylogenetics.FairProportionShapley

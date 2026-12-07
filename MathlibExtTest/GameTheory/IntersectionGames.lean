@@ -83,9 +83,11 @@ example : (intersectionGame ({0, 1} : Finset (Fin 3))).charFun {2} = 0 ∧
 
 /-- Shapley's formula pays `(1/2, 1/2, 0)` in `g_{0,1}` on three players. -/
 example : shapleyFormula (intersectionGame ({0, 1} : Finset (Fin 3))) 0 = 1 / 2 ∧
+    shapleyFormula (intersectionGame ({0, 1} : Finset (Fin 3))) 1 = 1 / 2 ∧
     shapleyFormula (intersectionGame ({0, 1} : Finset (Fin 3))) 2 = 0 := by
   have hne : ({0, 1} : Finset (Fin 3)).Nonempty := ⟨0, by simp⟩
-  rw [shapleyFormula_intersectionGame hne, shapleyFormula_intersectionGame hne]
+  rw [shapleyFormula_intersectionGame hne, shapleyFormula_intersectionGame hne,
+    shapleyFormula_intersectionGame hne]
   norm_num
 
 /-- In `g_X`, every one of three players gets `1/3`. -/
@@ -103,5 +105,28 @@ example : dualGame (unanimity ({0} : Finset (Fin 3))) = intersectionGame {0} :=
 example : LinearIndependent ℝ
     (fun T : {T : Finset (Fin 2) // T ≠ ∅} => intersectionGame (T : Finset (Fin 2))) :=
   linearIndependent_intersectionGame
+
+/-- On all games of three players, Shapley's formula is additive, Pareto efficient and group
+proportional. -/
+example : IsAdditiveValue (L := ⊤) (fun v => shapleyFormula (v : CoopGame (Fin 3))) ∧
+    IsParetoEfficient (L := ⊤) (fun v => shapleyFormula (v : CoopGame (Fin 3))) ∧
+    IsGroupProportional (L := ⊤) (fun v => shapleyFormula (v : CoopGame (Fin 3))) := by
+  refine ⟨fun v w => ?_, fun v => shapleyFormula_isEfficient (v : CoopGame (Fin 3)),
+    fun T hT a h i => ?_⟩
+  · simp [Submodule.coe_add, map_add]
+  · simp only [map_smul, Pi.smul_apply, smul_eq_mul, shapleyFormula_intersectionGame hT]
+    split_ifs <;> ring
+
+/-- The zero map on all games of two players is additive but neither Pareto efficient nor group
+proportional: `g_{0}` has worth `1` and should pay `1` to player `0`. -/
+example : IsAdditiveValue (L := ⊤) (fun _ => (0 : Fin 2 → ℝ)) ∧
+    ¬ IsParetoEfficient (L := ⊤) (fun _ => (0 : Fin 2 → ℝ)) ∧
+    ¬ IsGroupProportional (L := ⊤) (fun _ => (0 : Fin 2 → ℝ)) := by
+  refine ⟨fun v w => by simp, fun h => ?_, fun h => ?_⟩
+  · have := h ⟨intersectionGame {0}, Submodule.mem_top⟩
+    rw [intersectionGame_charFun] at this
+    simp at this
+  · have := h {0} (Finset.singleton_nonempty 0) 1 Submodule.mem_top 0
+    simp at this
 
 end MathlibExtTest.GameTheory.IntersectionGames
