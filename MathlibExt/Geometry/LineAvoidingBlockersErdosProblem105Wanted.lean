@@ -100,12 +100,17 @@ theorem intPoint_mem_line (p q r : ℤ × ℤ) (hpq : p ≠ q) (h : cross p q r 
     rw [this]
     exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
 
-/-- The twelve points of `A` (Xichuan's first configuration). -/
+/-- The twelve points of `A` (Xichuan's first configuration), as integer coordinate pairs:
+`(0, 6930)`, `(0, 7920)`, `(13860, 0)`, `(5544, 5544)`, `(3465, 6930)`, `(2520, 7560)`,
+`(18480, 0)`, `(9240, 4620)`, `(6160, 6160)`, `(4620, 6930)`, `(11880, 3960)`, `(8316, 5544)`. -/
 def pointsA : Finset (ℤ × ℤ) :=
   {(0, 6930), (0, 7920), (13860, 0), (5544, 5544), (3465, 6930), (2520, 7560), (18480, 0),
     (9240, 4620), (6160, 6160), (4620, 6930), (11880, 3960), (8316, 5544)}
 
-/-- The nine points of `B`. -/
+/-- The nine points of `B`, the blockers, as integer coordinate pairs:
+`(0, 9240)`, `(-13860, 13860)`, `(27720, 0)`, `(6930, 6930)`, `(3960, 7920)`,
+`(-55440, 27720)`, `(11088, 5544)`, `(5940, 5940)`, `(-5544, 11088)`. Every line through two
+distinct points of `A` contains one of them (`exists_cross_eq_zero`). -/
 def pointsB : Finset (ℤ × ℤ) :=
   {(0, 9240), (-13860, 13860), (27720, 0), (6930, 6930), (3960, 7920), (-55440, 27720),
     (11088, 5544), (5940, 5940), (-5544, 11088)}
