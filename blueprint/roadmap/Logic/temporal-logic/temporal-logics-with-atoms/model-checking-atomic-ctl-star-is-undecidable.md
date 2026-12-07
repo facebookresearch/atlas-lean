@@ -9,7 +9,7 @@ Since model checking the vectorial atomic μ-calculus over orbit-finite models i
 ## Depends on
 
 - [Atomic CTL*](atomic-ctl-star.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

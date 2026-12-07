@@ -14,12 +14,12 @@ No algorithm decides, given finitely many synchronous subsequential relations on
 ## Depends on
 
 - [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../../undecidable-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
-- [The Post correspondence problem is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [PCP many-one reduces to nonemptiness of the intersection of two context-free languages](../../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/intersection-problem-for-context-free-languages/many-one-reducible-pcp-inter.md)
+- [The Post correspondence problem is undecidable](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Expansion
 

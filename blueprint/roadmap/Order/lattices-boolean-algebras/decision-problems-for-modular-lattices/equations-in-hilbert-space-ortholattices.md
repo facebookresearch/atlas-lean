@@ -13,7 +13,7 @@ Examples of $\mathcal V$ are the classes of all finite-dimensional real, complex
 - [Modular lattice](../modular-lattice.md)
 - [Submodule](../../../Algebra/modules/submodule.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -19,15 +19,15 @@ equivalence of grammars with [pushdown automata](automata-and-formal-languages/c
 the pumping and Ogden lemmas, and [decision procedures](decision-procedures/README.md) decide emptiness and
 equivalence of finite automata and emptiness of context-free grammars.
 
-[Turing machines](turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
-exactly the recursive functions ([equivalence of models](equivalence-of-models/README.md)).
-[Computability](computability/README.md) has Rice's theorem and the
-[undecidability of the halting problem](computability/halting-problem-and-rice-s-theorem/README.md), Kleene's
-[recursion theorem](computability/kleene-s-recursion-theorem/README.md) and the
-[Busy Beaver](computability/busy-beaver/README.md) value $\Sigma(5) = 4098$, and
-[undecidable problems](undecidable-problems/README.md) include the
-[Post correspondence problem](undecidable-problems/post-correspondence-problem/README.md) and
-[Hilbert's tenth problem](undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/README.md), by the theorem
+[Turing machines](models-of-computation-and-computability/turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
+exactly the recursive functions ([equivalence of models](models-of-computation-and-computability/ram-and-alternative-models/README.md)).
+[Computability](models-of-computation-and-computability/README.md) has Rice's theorem and the
+[undecidability of the halting problem](models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/README.md), Kleene's
+[recursion theorem](models-of-computation-and-computability/computability-theory/kleene-s-recursion-theorem/README.md) and the
+[Busy Beaver](models-of-computation-and-computability/computability-theory/busy-beaver/README.md) value $\Sigma(5) = 4098$, and
+[undecidable problems](models-of-computation-and-computability/classical-undecidable-problems/README.md) include the
+[Post correspondence problem](models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/README.md) and
+[Hilbert's tenth problem](models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/README.md), by the theorem
 of Davis, Putnam, Robinson and Matiyasevich that the recursively enumerable sets are the Diophantine ones.
 
 [Communication complexity](communication-complexity/README.md) studies Yao's two-party model:
@@ -38,25 +38,21 @@ turns lower bounds against a fixed input distribution into lower bounds for rand
 algorithms.
 
 - [Algebraic complexity](algebraic-complexity/README.md)
-- [Finite automata and regular languages](automata-and-formal-languages/README.md)
+- [Automata and formal languages](automata-and-formal-languages/README.md)
 - [Boolean circuit complexity](circuit-complexity/README.md)
 - [Communication complexity](communication-complexity/README.md)
 - [Completeness for other complexity classes](completeness-other-classes/README.md)
 - [Complexity classes](complexity-classes/README.md)
-- [Computability and undecidability](computability/README.md)
 - [Counting complexity](counting-complexity/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
-- [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
-- [Equivalence of models of computation](equivalence-of-models/README.md)
 - [Fine-grained and exponential-time complexity](fine-grained-complexity/README.md)
 - [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
 - [Kolmogorov complexity](kolmogorov-complexity/README.md)
+- [Computability and undecidability](models-of-computation-and-computability/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)
 - [Problems solvable in polynomial time](polynomial-time-problems/README.md)
 - [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)
 - [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
-- [Turing machines](turing-machines/README.md)
-- [Undecidable problems](undecidable-problems/README.md)

@@ -14,7 +14,7 @@ By contrast, for finitely presented inverse monoids whose Schützenberger graphs
 
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
 - [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
 
 ## Proof depends on

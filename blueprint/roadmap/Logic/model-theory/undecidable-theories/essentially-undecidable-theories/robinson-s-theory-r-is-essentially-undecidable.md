@@ -18,8 +18,8 @@ Cobham strengthened this: R is essentially hereditarily undecidable, that is, ev
 
 - [Language of arithmetic](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md)
 - [Numerals](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Consistent set of formulas](../../../first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on

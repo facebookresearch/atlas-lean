@@ -12,11 +12,11 @@ Here $L_\emptyset(Q)$ is first-order logic with equality and no other non-logica
 ## Depends on
 
 - [Henkin quantifiers](henkin-quantifiers.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Some finite Thue system has an undecidable word problem](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-eqv-gen.md)
+- [Some finite Thue system has an undecidable word problem](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-eqv-gen.md)
 
 ## Expansion
 

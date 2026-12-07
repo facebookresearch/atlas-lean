@@ -8,8 +8,8 @@ and *Levin's* complexity is $Kt(x) = \min\{|p| + \lceil \log_2 \tau \rceil : \ta
 
 ## Depends on
 
-- [Kolmogorov complexity](../k.md)
-- [The universal description method](../u.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
+- [The universal description method](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/u.md)
 
 ## Sources
 

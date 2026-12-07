@@ -12,14 +12,14 @@ By contrast, emptiness is decidable, and EXPSPACE-complete, for NFA[Cover-DVASS]
 
 - [History-constrained systems](history-constrained-systems.md)
 - [The class EXPSPACE](../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Pushdown automaton](../../context-free-grammars-and-parsing/pushdown-automata/pda.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Disjointness of context-free languages is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-disjoint.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Two-counter machines are universal](../../../models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
+- [Disjointness of context-free languages is undecidable](../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-disjoint.md)
+- [Halting is undecidable](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

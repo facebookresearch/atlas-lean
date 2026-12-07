@@ -13,7 +13,7 @@ Both problems are also $\Pi^1_2$-complete for Büchi pushdown automata (Corollar
 ## Depends on
 
 - [Real-time Büchi one-counter automata](real-time-buchi-one-counter-automata.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 

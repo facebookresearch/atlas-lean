@@ -13,15 +13,15 @@ Taking $L_0 = \varnothing$ and $L_0 = a^*$ in the theorem, emptiness and univers
 ## Depends on
 
 - [Conjunctive grammars](conjunctive-grammars.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Co-recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class $\Pi_n$](../../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Co-recognizability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Emptiness is not recognizable](../../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
-- [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [Halting is undecidable](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Emptiness is not recognizable](../../../models-of-computation-and-computability/computability-theory/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../../models-of-computation-and-computability/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 
 ## Expansion
 

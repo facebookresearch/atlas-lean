@@ -9,7 +9,7 @@ The problem becomes decidable, and $\mathbf{EXP}$-complete, for almost-divergent
 ## Depends on
 
 - [Weighted timed games](weighted-timed-games.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -10,8 +10,8 @@ and $\mathrm{dK}^{\tau}_\lambda(x\mid\mathcal D)=\mathrm{dK}^{\tau(n+m)}_\lambda
 
 ## Depends on
 
-- [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](../../kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
-- [Kolmogorov complexity](../../kolmogorov-complexity/k.md)
+- [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 
 ## Sources
 

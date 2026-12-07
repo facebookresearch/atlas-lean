@@ -4,7 +4,7 @@ Larsson's impartial take-away games are played on a heap of matches and a heap o
 
 Fix integers $\gamma, \Gamma \ge 0$ and a doubly infinite binary string $A = (a_x)_{x \in \mathbb{Z}}$.
 
-**The automaton $\mathrm{CA}(A, \gamma, \Gamma)$.** Put $a_x^0 = a_x$. For $y > 0$, let $a_x^y = 0$ if $a_{x-1}^{y-1} = a_x^{y-1} = 0$ or if $a_{x-\Gamma-1}^{y-1} = \cdots = a_{x+\gamma}^{y-1} = 1$, and $a_x^y = 1$ otherwise. (The source's display prints the second index of the first condition as $i$; the rule 60 case below fixes it as $x$.) For $\gamma = \Gamma = 0$ this is $a_x^y = a_{x-1}^{y-1} \oplus a_x^{y-1}$, Wolfram's rule 60. For $\gamma = 1$, $\Gamma = 0$ a cell becomes $0$ exactly when it and its left neighbor are $0$ or it and both neighbors are $1$; reading the tape from right to left, this is the [elementary cellular automaton](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md) rule 110.
+**The automaton $\mathrm{CA}(A, \gamma, \Gamma)$.** Put $a_x^0 = a_x$. For $y > 0$, let $a_x^y = 0$ if $a_{x-1}^{y-1} = a_x^{y-1} = 0$ or if $a_{x-\Gamma-1}^{y-1} = \cdots = a_{x+\gamma}^{y-1} = 1$, and $a_x^y = 1$ otherwise. (The source's display prints the second index of the first condition as $i$; the rule 60 case below fixes it as $x$.) For $\gamma = \Gamma = 0$ this is $a_x^y = a_{x-1}^{y-1} \oplus a_x^{y-1}$, Wolfram's rule 60. For $\gamma = 1$, $\Gamma = 0$ a cell becomes $0$ exactly when it and its left neighbor are $0$ or it and both neighbors are $1$; reading the tape from right to left, this is the [elementary cellular automaton](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/part-01/elementary-cellular-automata-and-wolfram-numbers.md) rule 110.
 
 **The games $\mathrm{G}(A, \gamma, \Gamma)$.** A position is a triple $(X, Y, m_p)$: a *tape-heap* of $X$ ordered tokens, a *time-heap* of $Y$ matches, and the number $m_p$ of matches the other player removed in the previous move. For a shift $\xi \in \mathbb{Z}$, the $i$-th token from the bottom is black if $a_{\xi+i} = 1$ and white otherwise ($1 \le i \le X$). A move has two parts:
 
@@ -19,7 +19,7 @@ The new position is $(X - t, Y - m, m)$. Play is normal: a player who cannot mov
 
 - [Impartial game](../sprague-grundy-theorem/impartial-game.md)
 - [P-positions](../sprague-grundy-theorem/is-p.md)
-- [Elementary cellular automata and Wolfram numbers](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md)
+- [Elementary cellular automata and Wolfram numbers](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/part-01/elementary-cellular-automata-and-wolfram-numbers.md)
 
 ## Proof depends on
 

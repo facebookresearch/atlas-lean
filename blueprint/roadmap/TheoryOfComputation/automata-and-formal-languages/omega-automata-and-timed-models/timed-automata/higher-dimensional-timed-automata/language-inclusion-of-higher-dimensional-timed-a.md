@@ -13,7 +13,7 @@ source to study the untimings of their languages.
 
 - [Higher-dimensional timed automata and their languages](higher-dimensional-timed-automata-and-their-lang.md)
 - [Timed automata over finite timed words](../decision-problems-for-timed-languages/timed-automata-over-finite-timed-words.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

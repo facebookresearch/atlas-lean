@@ -12,7 +12,7 @@ By contrast, it is decidable whether the trace set (the set of all firing sequen
 
 - [Place/transition Petri nets](../../../place-transition-petri-nets.md)
 - [Language denoted by a regular expression](../../../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

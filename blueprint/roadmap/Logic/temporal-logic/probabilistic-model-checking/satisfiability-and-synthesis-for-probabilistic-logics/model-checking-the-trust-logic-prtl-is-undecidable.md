@@ -28,7 +28,7 @@ Both problems remain undecidable for formulas concerning the beliefs of a single
 
 - [Discrete-time Markov chains](../discrete-time-markov-chains.md)
 - [Markov decision processes and adversaries](../markov-decision-processes-and-adversaries.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

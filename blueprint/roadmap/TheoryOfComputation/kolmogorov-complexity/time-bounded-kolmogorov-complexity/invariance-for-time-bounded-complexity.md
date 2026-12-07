@@ -12,7 +12,7 @@ Compose the compilation with the description; the step bound follows from the si
 
 ## Proof depends on
 
-- [Optimality (the invariance theorem)](../exists-k-le-of-partrec.md)
+- [Optimality (the invariance theorem)](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/exists-k-le-of-partrec.md)
 
 ## Sources
 

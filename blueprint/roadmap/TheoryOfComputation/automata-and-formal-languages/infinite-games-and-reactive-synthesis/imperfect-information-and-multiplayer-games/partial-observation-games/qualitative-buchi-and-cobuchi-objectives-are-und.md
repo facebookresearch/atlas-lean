@@ -29,7 +29,7 @@ that it holds even when the objective is visible to player $1$.
 - [Objectives visible to player 1](plays-strategies-and-winning/visible.md)
 - [Almost-sure winning](plays-strategies-and-winning/almost-sure-winning.md)
 - [Positive winning](plays-strategies-and-winning/positive-winning.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

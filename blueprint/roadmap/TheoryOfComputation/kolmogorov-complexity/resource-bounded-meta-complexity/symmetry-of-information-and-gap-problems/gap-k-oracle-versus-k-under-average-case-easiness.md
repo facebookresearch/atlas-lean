@@ -28,7 +28,7 @@ The proof views a black-box pseudorandom generator construction meta-computation
 
 ## Proof depends on
 
-- [Hirahara: errorless average-case easiness of MINKT yields worst-case additive approximation of K^t](../../probabilistic-kolmogorov-and-symmetry-of-information/hirahara-non-black-box-worst-to-average-minkt.md)
+- [Hirahara: errorless average-case easiness of MINKT yields worst-case additive approximation of K^t](../../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/hirahara-non-black-box-worst-to-average-minkt.md)
 
 ## Sources
 

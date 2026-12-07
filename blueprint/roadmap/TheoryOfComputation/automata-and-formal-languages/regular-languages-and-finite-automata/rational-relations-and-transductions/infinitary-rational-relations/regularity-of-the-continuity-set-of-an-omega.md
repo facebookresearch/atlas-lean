@@ -4,7 +4,7 @@ Deciding whether the continuity set of an ω-rational function, given by a funct
 ω-language is $\Pi^1_1$-complete.
 
 **Theorem.** The set of (codes of) Büchi transducers $\mathcal{T}_z$ with a functional relation such that the continuity set
-$C(F_{\mathcal{T}_z})$, in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is a regular ω-language is [$\Pi^1_1$-complete](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
+$C(F_{\mathcal{T}_z})$, in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is a regular ω-language is [$\Pi^1_1$-complete](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
 
 Undecidability of this problem, and of the analogous question for context-free ω-languages, was proved earlier by Carton,
 Finkel and Simonnet. For context-free ω-languages the source shows that the set is $\Pi^1_1$-hard and lies in
@@ -13,12 +13,12 @@ $\Pi^1_2 \setminus \Sigma^1_1$, without determining its exact level.
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
+- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
 
 ## Expansion
 

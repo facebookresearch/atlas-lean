@@ -7,7 +7,7 @@ Here NP uses a polynomial bound in $|x|$ on a binary witness and a polynomial-ti
 ## Depends on
 
 - Finite loopless arc lists, the directed cyclic enumeration, and the finite-alphabet verifier and reduction model defined above.
-- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

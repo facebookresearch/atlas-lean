@@ -9,7 +9,7 @@ So there are finite configurations of closed subspaces, pairwise orthogonal and 
 ## Depends on
 
 - [Free hypergraph C*-algebras](free-hypergraph-c-star-algebra.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

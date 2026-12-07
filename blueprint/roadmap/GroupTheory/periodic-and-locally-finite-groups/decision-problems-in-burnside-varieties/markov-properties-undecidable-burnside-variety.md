@@ -19,7 +19,7 @@ Then no algorithm takes as input a finite presentation relative to $\mathfrak{B}
 - [Amenable group (Følner condition)](../../geometric-group-theory/amenable-groups/is-amenable.md)
 - [Varieties of groups](../../varieties-and-equations/axiomatizable-classes-of-groups/is-variety.md)
 - [Free Burnside group](../free-burnside-groups/free-burnside-group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

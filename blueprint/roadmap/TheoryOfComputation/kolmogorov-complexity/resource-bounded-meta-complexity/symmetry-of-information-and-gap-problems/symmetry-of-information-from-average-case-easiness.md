@@ -19,13 +19,13 @@ Both hypotheses of the precise form follow from $\mathrm{DistNP}\subseteq\mathrm
 ## Depends on
 
 - [The promise problem GapMINKT](gap-minkt-promise-problem.md)
-- [Polynomial-time symmetry of information hypothesis for K^t and pK^t](../../probabilistic-kolmogorov-and-symmetry-of-information/polynomial-time-symmetry-of-information-hypothesis.md)
+- [Polynomial-time symmetry of information hypothesis for K^t and pK^t](../../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/polynomial-time-symmetry-of-information-hypothesis.md)
 - [Errorless average-case easiness: DistNP ⊆ AvgP, AvgBPP and Heuristica](errorless-average-case-easiness.md)
 - [The class E](../../../complexity-classes/time-and-space-complexity-classes/e.md)
 
 ## Proof depends on
 
-- [Few strings have small complexity](../../incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
+- [Few strings have small complexity](../../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
 - [Gap(K^A vs K) is easy if NP^A is easy on average](gap-k-oracle-versus-k-under-average-case-easiness.md)
 
 ## Sources

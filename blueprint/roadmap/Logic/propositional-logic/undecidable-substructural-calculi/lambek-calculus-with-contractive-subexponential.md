@@ -9,11 +9,11 @@ The clauses come from Theorem 8 ($\mathrm{SLC}^{\mathbf{1}}_\Sigma$), Theorem 12
 ## Depends on
 
 - [Lambek calculus with subexponentials](lambek-calculus-with-subexponentials.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Reachability for string rewriting is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-sr.md)
+- [Reachability for string rewriting is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-sr.md)
 
 ## Expansion
 

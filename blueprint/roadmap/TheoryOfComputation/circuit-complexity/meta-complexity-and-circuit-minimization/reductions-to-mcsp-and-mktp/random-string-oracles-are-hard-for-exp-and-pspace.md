@@ -31,7 +31,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Kolmogorov complexity](../../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 - [The class EXP](../../../complexity-classes/time-and-space-complexity-classes/exp.md)
 - [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)

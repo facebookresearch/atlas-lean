@@ -13,7 +13,7 @@ For every fixed $k$, the $k$-timed synthesis problem (with $m$ synthesized) is d
 ## Depends on
 
 - [Timed Büchi automata](../part-02/timed-buchi-automata.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

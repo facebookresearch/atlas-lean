@@ -7,7 +7,7 @@ The input uses signed literals with self-delimiting canonical binary natural nam
 ## Depends on
 
 - The cover predicate, minimum cover cardinality and explicit bit serialization above.
-- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

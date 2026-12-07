@@ -9,7 +9,7 @@ The two models give the same value, since $C_{qa}^s(n, m)$ is the closure of $C_
 ## Depends on
 
 - [Synchronous values of the 3-coloring game](synchronous-values-of-the-3-coloring-game.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -1,0 +1,15 @@
+# Part 2 of 2
+
+- [Injectivity and surjectivity on finite and periodic configurations](injectivity-and-surjectivity-on-finite-and-periodic.md)
+- [Full-shift extension](is-cellular-automaton-iff-exists-full-sh.md)
+- [Memory of the identity](is-memory-set-id.md)
+- [A rule on an indexed neighborhood](is-memory-set-of-indexed-local-rule.md)
+- [Is Nilpotent](is-nilpotent.md)
+- [Is Reversible](is-reversible.md)
+- [Enlarge a memory set](mono.md)
+- [Nilpotency of cellular automata is undecidable](nilpotency-of-cellular-automata-is-undecidable.md)
+- [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
+- [Shift](shift.md)
+- [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
+- [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](whether-a-periodic-configuration-has-a-periodic.md)
+- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)

@@ -12,7 +12,7 @@ Without Self and nominals, concept satisfiability for $\mathcal{ALC}_{vpl}$ is 2
 ## Depends on
 
 - [ALC with visibly pushdown path expressions](alc-with-visibly-pushdown-path-expressions.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

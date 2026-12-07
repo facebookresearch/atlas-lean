@@ -11,7 +11,7 @@ Conventions: regular covers enter as finite data through their deck transformati
 ## Depends on
 
 - [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -9,11 +9,11 @@ The finite models of a universal sentence in a finite relational signature form 
 ## Depends on
 
 - [Joint embedding property](joint-embedding-property.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Whether a context-free grammar generates every word is undecidable](../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
+- [Whether a context-free grammar generates every word is undecidable](../../../TheoryOfComputation/models-of-computation-and-computability/undecidable-language-and-automata-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
 
 ## Expansion
 

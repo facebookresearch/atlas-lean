@@ -11,11 +11,11 @@ The following decision problem is undecidable. An instance consists of a finite 
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../models-of-computation-and-computability/classical-undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)
 - [Systems of word equations over at least two letters reduce to one equation](../../word-equation-algorithms/satisfiability/system-of-word-equations-to-one-equation.md)
-- [The halting problem is undecidable by multi-stack machines](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-- [The halting problem is recognizable by multi-stack machines](../../../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is recognizable by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 
 ## Expansion
 

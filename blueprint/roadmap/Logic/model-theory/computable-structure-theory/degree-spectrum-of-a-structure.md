@@ -26,8 +26,8 @@ Which sets of degrees occur as degree spectra is a central question of computabl
 
 ## Depends on
 
-- [Turing reducibility of predicates](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-reducible-pred.md)
-- [Turing degree of a predicate](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
+- [Turing reducibility of predicates](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-reducible-pred.md)
+- [Turing degree of a predicate](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
 
 ## Proof depends on
 

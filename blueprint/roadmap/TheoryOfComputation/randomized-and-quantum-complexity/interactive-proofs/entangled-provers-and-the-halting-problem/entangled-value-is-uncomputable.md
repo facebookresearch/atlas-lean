@@ -13,7 +13,7 @@ A decision procedure for the promise problem would decide the halting problem th
 ## Proof depends on
 
 - [The halting problem reduces to the entangled value gap problem](halting-problem-reduces-to-entangled-value-gap.md)
-- [The halting problem is undecidable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Sources
 

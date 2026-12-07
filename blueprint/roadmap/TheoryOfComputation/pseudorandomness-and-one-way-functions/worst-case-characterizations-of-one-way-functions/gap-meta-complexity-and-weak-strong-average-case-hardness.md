@@ -5,7 +5,7 @@ $\mathrm{GapMCSP}[s,c]$ is the promise problem of distinguishing truth tables of
 ## Depends on
 
 - [Locally samplable distributions on truth tables](locally-samplable-distributions.md)
-- [Kolmogorov complexity](../../kolmogorov-complexity/k.md)
+- [Kolmogorov complexity](../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 
 ## Sources
 

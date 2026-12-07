@@ -14,7 +14,7 @@ The ordinary Post correspondence problem compares the two concatenations directl
 ## Depends on
 
 - [Antimorphic permutations and input-preserving transducers](antimorphic-permutations-input-preserving-transd.md)
-- [The Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/pcp.md)
+- [The Post correspondence problem](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/pcp.md)
 
 ## Proof depends on
 

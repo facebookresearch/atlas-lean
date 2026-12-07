@@ -27,7 +27,7 @@ Büchi games is decidable when Adam is perfectly informed or more informed than 
 - [Büchi objectives](plays-strategies-and-winning/buchi.md)
 - [coBüchi objectives](plays-strategies-and-winning/co-buchi.md)
 - [Play laws](plays-strategies-and-winning/play-law.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -24,7 +24,7 @@ For item 1 implies items 2 and 3, a one-way function gives secure computational 
 
 - [Hitting set generators and algorithms that avoid them](hitting-set-generators-and-avoidance.md)
 - [Auxiliary-input one-way functions](auxiliary-input-one-way-functions.md)
-- [Hirahara: errorless average-case easiness of MINKT yields worst-case additive Õ(√k) approximation of K^t](../../kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/hirahara-non-black-box-worst-to-average-minkt.md)
+- [Hirahara: errorless average-case easiness of MINKT yields worst-case additive Õ(√k) approximation of K^t](../../models-of-computation-and-computability/kolmogorov-complexity/probabilistic-kolmogorov-and-symmetry-of-information/hirahara-non-black-box-worst-to-average-minkt.md)
 
 ## Sources
 

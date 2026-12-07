@@ -14,7 +14,7 @@ Since free groups have decidable twisted conjugacy problem (Bogopolski, Martino,
 - [Multiplication-preserving maps and group homomorphisms](../../../semigroups-and-monoids/group-homomorphism.md)
 - [Twisted conjugacy problem](twisted-conjugacy-problem.md)
 - [Solvable word problem](../../word-problem-for-groups/word-problem-solvable.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

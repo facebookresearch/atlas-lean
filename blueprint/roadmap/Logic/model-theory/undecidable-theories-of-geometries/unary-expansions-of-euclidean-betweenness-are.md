@@ -9,7 +9,7 @@ This refutes a conjecture of Aiello and van Benthem.
 ## Depends on
 
 - [Affine betweenness structures](affine-betweenness-structures.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ structure is the same for all inputs of length $n$ and can be generated in logar
 
 ## Proof depends on
 
-- [Oblivious simulation of a Turing machine in quadratic time](../../turing-machines/multi-tape-and-multi-stack/oblivious-simulation-in-quadratic-time.md)
+- [Oblivious simulation of a Turing machine in quadratic time](../../models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/oblivious-simulation-in-quadratic-time.md)
 
 ## Expansion
 

@@ -10,7 +10,7 @@ In contrast, the same paper shows that with one linear order and its successor, 
 
 - [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

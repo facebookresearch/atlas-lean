@@ -12,7 +12,7 @@ For relations over finite words, equivalence of deterministic transducers is dec
 
 - [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
 - [Büchi acceptance condition](../../../omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

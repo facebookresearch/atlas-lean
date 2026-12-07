@@ -23,8 +23,8 @@ instead requires the time stamps to be unbounded, a convention the source does n
 - [Timed Büchi automata and timed regular languages](../part-02/timed-buchi-automata.md)
 - [Timed words and timed languages](../part-02/timed-words-and-timed-languages.md)
 - [Deterministic timed automata](../part-01/deterministic-timed-automata.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -10,11 +10,11 @@ By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}
 
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-02/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [MPCP is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
+- [MPCP is undecidable](../../../../models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
 
 ## Expansion
 

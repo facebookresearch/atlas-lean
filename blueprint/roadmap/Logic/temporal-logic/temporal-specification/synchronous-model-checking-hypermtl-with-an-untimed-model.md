@@ -23,7 +23,7 @@ That proof relies on metric interval automata being determinisable (Ferrère) an
 ## Depends on
 
 - [Model checking a finite timed automaton against HyperMTL](finite-timed-hypermtl-model-checking.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

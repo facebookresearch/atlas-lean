@@ -5,7 +5,7 @@ Fix a real $1\le\alpha<2$. Suppose one deterministic polynomial-time finite-stac
 ## Depends on
 
 - The finite-alphabet transducer for an explicit cover and the raw three-slot SAT language above.
-- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 

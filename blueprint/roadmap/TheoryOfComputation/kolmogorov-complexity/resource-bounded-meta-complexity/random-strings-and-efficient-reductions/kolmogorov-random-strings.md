@@ -20,7 +20,7 @@ The machine dependence comes from padding: a universal machine may be modified t
 
 ## Depends on
 
-- [Kolmogorov complexity](../../k.md)
+- [Kolmogorov complexity](../../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/k.md)
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
 
 ## Proof depends on

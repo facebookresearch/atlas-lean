@@ -13,7 +13,7 @@ For one-dimensional mean-payoff objectives the modular winning strategy problem 
 - [Shortest-path, mean-payoff, total-payoff, energy and discounted-payoff objectives](../part-01/classical-quantitative-objectives.md)
 - [Modular games on recursive game graphs](../../infinite-state-games/modular-games-on-recursive-game-graphs/modular-games-on-recursive-game-graphs.md)
 - [Arenas, strategies and memory structures](../../muller-rabin-and-streett-games/part-01/arenas-strategies-and-memory-structures.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

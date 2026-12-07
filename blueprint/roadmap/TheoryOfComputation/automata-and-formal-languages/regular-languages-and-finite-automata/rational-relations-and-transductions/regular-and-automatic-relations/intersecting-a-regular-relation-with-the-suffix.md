@@ -22,11 +22,11 @@ recognizable.
 ## Depends on
 
 - [Regular relations](regular-relations.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
+- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../../../models-of-computation-and-computability/undecidable-language-and-automata-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
 
 ## Expansion
 

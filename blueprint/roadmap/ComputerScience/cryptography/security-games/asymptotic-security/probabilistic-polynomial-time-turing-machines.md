@@ -4,7 +4,7 @@ A *probabilistic* (randomized) Turing machine is a Turing machine with an additi
 
 ## Depends on
 
-- [Runs of a machine given by a transition function](../../../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/run-from-of-tr.md)
+- [Runs of a machine given by a transition function](../../../../TheoryOfComputation/models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/run-from-of-tr.md)
 
 ## Sources
 

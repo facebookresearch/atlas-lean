@@ -11,11 +11,11 @@ Since a terminating relation is confluent iff it is locally confluent ([Newman's
 - [Logically constrained term rewriting system](logically-constrained-term-rewriting-system.md)
 - [Confluence of a relation](../confluence-of-a-relation.md)
 - [Term rewriting systems](../../automated-deduction/term-rewriting-systems.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
+- [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/models-of-computation-and-computability/classical-undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [Newman's lemma](../newman-s-lemma.md)
 
 ## Expansion
