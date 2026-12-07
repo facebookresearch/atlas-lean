@@ -136,8 +136,11 @@ private lemma sum_sq_le_of_dist_le {n : ℕ} {a b : Fin n → ℝ} {r : ℝ}
         (Real.sq_sqrt hnn).symm
     _ ≤ r ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h 2
 
-/-- Proper empirical covers of a cube-bounded set at a positive scale are
-finite. -/
+/-- Finiteness of proper empirical covers: for sample size `n ≥ 1`, a set `U`
+of sample-value vectors with `U ⊆ [-1, 1] ^ n`, and a positive scale `α > 0`,
+the proper empirical covering number is finite,
+`empiricalCoveringNumber α U ≠ ⊤`. Centres are internal to `U` at Euclidean
+radius `α * √n`; no `0 ∈ U` hypothesis is needed. -/
 theorem empiricalCoveringNumber_ne_top_of_mem_cube {n : ℕ} (hn : 1 ≤ n)
     {U : Set (Fin n → ℝ)} (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1)
     {α : ℝ≥0} (hα : 0 < α) :
@@ -737,8 +740,15 @@ private lemma tailSet_rademacher_le {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n →
   refine h3.trans ?_
   rw [tailRad_eq hn hN]
 
-/-- The normalized discrete Dudley chaining bound for a possibly infinite `U`
-under the source cube and origin hypotheses, at every truncation `N ≥ 1`. -/
+/-- Discrete Dudley chaining bound in normalized form. Let `n ≥ 1`, let `U`
+be a set of sample-value vectors with `0 ∈ U ⊆ [-1, 1] ^ n` (possibly
+infinite), and for every integer truncation index `N ≥ 1`, the normalized
+empirical Rademacher complexity obeys
+`rademacherComplexity U ≤ dudleyDiscreteRHS N n U`, where the right-hand side
+is the dyadic truncated sum with residual `2 / 2 ^ N`, coefficient `6 / √n`,
+scales `2 ^ -i` for `1 ≤ i ≤ N - 1`, and proper internal
+`empiricalCoveringNumber` values at Euclidean radii `2 ^ -i * √n`. For `N = 1`
+the sum is empty and the right-hand side is one. -/
 theorem dudley_discrete {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
     (h0 : 0 ∈ U) (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) (N : ℕ) (hN : 1 ≤ N) :
     rademacherComplexity U ≤ dudleyDiscreteRHS N n U := by
@@ -1022,9 +1032,11 @@ private lemma entropyMajorant_dyadic_sum {n : ℕ} (hn : 1 ≤ n)
         ih, Finset.sum_range_succ]
       exact add_comm _ _
 
-/-- Dyadic-to-integral comparison. For each cutoff in the proof range
-`0 < a ≤ 1 / 2`, some dyadic truncation has discrete right-hand side at most
-the integral right-hand side. -/
+/-- Dyadic-to-integral comparison in normalized form. Let `n ≥ 1` and let `U`
+be a set of sample-value vectors with `U ⊆ [-1, 1] ^ n`, with no origin
+hypothesis. For every cutoff `0 < a ≤ 1 / 2` there is an integer `N ≥ 1` with
+`dudleyDiscreteRHS N n U ≤ dudleyIntegralRHS a n U`: the normalized discrete
+chaining bound is at most the normalized integral bound. -/
 theorem dudley_comparison {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
     (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) {a : ℝ} (ha0 : 0 < a) (ha1 : a ≤ 1 / 2) :
     ∃ N : ℕ, 1 ≤ N ∧ dudleyDiscreteRHS N n U ≤ dudleyIntegralRHS a n U := by
@@ -1230,8 +1242,15 @@ theorem rademacherComplexity_le_one_of_mem_cube {n : ℕ} {U : Set (Fin n → �
   · simp
   · rw [inv_mul_cancel₀ (by exact_mod_cast ne_of_gt hpos)]
 
-/-- The normalized Dudley entropy-integral corollary for every positive cutoff,
-via the `(a, 1 / 2]` measure-integral convention. -/
+/-- Entropy-integral Dudley bound in normalized form. Let `n ≥ 1` and let `U`
+be a set of sample-value vectors with `0 ∈ U ⊆ [-1, 1] ^ n`. For every cutoff
+`a > 0`, the normalized empirical Rademacher complexity obeys
+`rademacherComplexity U ≤ dudleyIntegralRHS a n U`, where the right-hand side
+is `4 * a` plus `(12 / √n)` times the ordinary set integral of the proper
+`√(log (empiricalCoveringNumber b.toNNReal U).toNat)` over `(a, 1 / 2]`, i.e.
+`4 * a + ((12 / √n) * ∫ ...)`. The interval is empty, so the integral is zero,
+for `a ≥ 1 / 2`; at `a = 1 / 2` the bound is `2`. No oriented integral from
+`a` is used above the endpoint. -/
 theorem dudley_integral {n : ℕ} (hn : 1 ≤ n) {U : Set (Fin n → ℝ)}
     (h0 : 0 ∈ U) (hU : ∀ a ∈ U, ∀ i, |a i| ≤ 1) {a : ℝ} (ha : 0 < a) :
     rademacherComplexity U ≤ dudleyIntegralRHS a n U := by
@@ -1253,8 +1272,14 @@ noncomputable def linearPredictors (d : ℕ) :
     Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ w : EuclideanSpace ℝ (Fin d), ‖w‖ ≤ 1 ∧ f = fun z => ⟪w, z⟫}
 
-/-- Log-cover bound for the linear class. The proper volumetric net pushes
-forward under the 1-Lipschitz empirical prediction map. -/
+/-- Volumetric log-cover bound for linear predictors. Let `d` be a dimension
+and `S` a fixed sample of `n` Euclidean points with `‖S i‖ ≤ 1` for all `i`;
+`d = 0` or `n = 0` is allowed. For the class `linearPredictors d` of maps
+`z ↦ ⟪w, z⟫` with `‖w‖ ≤ 1`, and every positive radius `b > 0`, the internal
+(proper) empirical covering number satisfies
+`log N(b) ≤ d * log (1 + 2 / b)` in natural log, with centres inside the
+sample-value class. The prediction map `w ↦ (⟪w, S i⟫)_i` is 1-Lipschitz for
+the normalized empirical distance when each `‖S i‖ ≤ 1`. -/
 theorem linearCoveringNumber_log_le {d n : ℕ}
     {S : Fin n → EuclideanSpace ℝ (Fin d)} (hS : ∀ i, ‖S i‖ ≤ 1)
     {b : ℝ} (hb : 0 < b) :
@@ -1470,9 +1495,13 @@ private lemma linearDom_integral_eq {d : ℕ} {a : ℝ} (ha0 : 0 < a)
     _ = ∫ y in a..(1 / 2), deriv (linearAntideriv d) y := hcongr.symm
     _ = linearAntideriv d (1 / 2) - linearAntideriv d a := hFTC
 
-/-- Linear-class Rademacher bound with universal constant `28`, a client of
-the chaining bound via the integral corollary at cutoff
-`min (1 / 2) √(d / n)`. -/
+/-- Rademacher bound for linear predictors via chaining. Let `S` be a fixed
+sample of `n` points in `d`-dimensional Euclidean space with `‖S i‖ ≤ 1` for
+all `i`, and consider `z ↦ ⟪w, z⟫` with `‖w‖ ≤ 1`. For `d ≥ 1` and `n ≥ 1`,
+`rademacherComplexity (sampleValues (linearPredictors d) S) ≤ 28 * √(d / n)`.
+The proof chains the volumetric log-cover estimate through the entropy
+integral at cutoff `min (1 / 2) √(d / n)`; `28` is the constant this route
+gives, with no sharpness claim. -/
 theorem rademacherComplexity_linear_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
     {S : Fin n → EuclideanSpace ℝ (Fin d)} (hS : ∀ i, ‖S i‖ ≤ 1) :
     rademacherComplexity (sampleValues (linearPredictors d) S)
