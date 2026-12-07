@@ -1,25 +1,20 @@
 # Independence of the continuum hypothesis from ZFC
 
-If ZFC is consistent, then ZFC + CH and ZFC + ¬CH are both consistent; so neither CH nor its negation
-is derivable in ZFC, assuming ZFC is consistent. Here CH is the statement $2^{\aleph_0} = \aleph_1$
-formulated in the first-order language of set theory, and a theory is consistent when no
-contradiction is derivable from it in first-order logic. The first half is Gödel's theorem (1938),
-proved by showing that CH holds in the constructible universe $L$; the second is Cohen's theorem
-(1963), proved by forcing. Both are relative consistency statements: each is an implication between
-consistency assertions, not a proof of the consistency of ZFC.
+If first-order ZFC is syntactically consistent, it proves neither CH nor its negation:
 
-A countable transitive model of ZFC is a standard model, and the existence of a standard model of
-ZFC is a stronger hypothesis than the consistency of ZFC, so a forcing argument that starts from a
-countable transitive model does not by itself give the implication from the consistency of ZFC; the
-second half is derived from the consistency of ZFC alone. The truth
-of CH inside one model of set theory, such as the
-[continuum hypothesis](continuum-hypothesis.md) for the cardinals of a fixed universe, is a
-different, semantic statement and does not express independence.
+$$
+\operatorname{Con}(\mathrm{ZFC})\quad\Longrightarrow\quad
+(\mathrm{ZFC}\nvdash\mathrm{CH})\ \land\ (\mathrm{ZFC}\nvdash\neg\mathrm{CH}).
+$$
+
+Here CH is a sentence in the membership language; consistency means that no finite derivation proves a contradiction. The two proof inputs have opposite signs. Cohen's consistency of ZFC with $\neg\mathrm{CH}$ rules out a ZFC proof of CH. Gödel's consistency of ZFC with CH rules out a ZFC proof of $\neg\mathrm{CH}$.
+
+Neither input assumes that an externally countable transitive model of all of ZFC exists. The [Cohen extension of a specified ground model](../../forcing/generic-extensions/cohen-reals-violate-ch.md) is a different result: its conclusion is about what holds *in that extension*, not that CH is false in the ambient universe.
 
 ## Depends on
 
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The continuum hypothesis as a sentence of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 - [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 
@@ -32,7 +27,7 @@ different, semantic statement and does not express independence.
 
 - P. Koellner, *The continuum hypothesis*, Stanford Encyclopedia of Philosophy, first published
   22 May 2013, §1, Theorems 1.1 (Gödel 1938) and 1.2 (Cohen 1963).
-  <https://plato.stanford.edu/entries/continuum-hypothesis/>
+  <https://plato.stanford.edu/archives/fall2023/entries/continuum-hypothesis/>
 - T. Y. Chow, "A beginner's guide to forcing", in T. Y. Chow and D. C. Isaksen (eds.),
   *Communicating Mathematics*, Contemporary Mathematics 479, American Mathematical Society, 2009,
   pp. 25–40, <https://doi.org/10.1090/conm/479/09340>, cited from the accepted version,

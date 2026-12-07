@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
@@ -31,7 +32,9 @@ models such as `Domains.Biology.Biophysics.FitzHughNagumo`, and relates it to
   `exists_mulVec_eq_smul_iff_isCharRoot` and `mem_spectrum_iff_exists_mulVec_eq_smul` give the
   same in terms of complex eigenvectors. `IsCharRoot.re_neg`, `IsCharRoot.re_pos`,
   `IsCharRoot.re_eq_zero`, `IsCharRoot.im_eq_zero`, `IsCharRoot.im_ne_zero` and
-  `exists_isCharRoot` locate the roots from the signs of `τ`, `Δ` and `τ² - 4Δ`.
+  `exists_isCharRoot` locate the roots from the signs of `τ`, `Δ` and `τ² - 4Δ`;
+  `spectrum_eq_conjPair`: for `(tr M)² < 4 det M` the eigenvalues of `M` are a non-real conjugate
+  pair with real part `tr M / 2`.
 * **Stability.** `isLinearlyStable_iff` is the planar Routh–Hurwitz criterion: every root lies in
   the open left half-plane iff `τ < 0 < Δ`. `isHurwitz_iff_isLinearlyStable` identifies
   `M.IsHurwitz` with `IsLinearlyStable (tr M) (det M)`, so `isHurwitz_iff_trace_neg_and_det_pos`:
@@ -39,7 +42,9 @@ models such as `Domains.Biology.Biophysics.FitzHughNagumo`, and relates it to
 * **Instability.** `isLinearlyUnstable_iff`: some root lies in the open right half-plane iff
   `0 < τ` or `Δ < 0`; `exists_spectrum_re_pos_iff`: `M` has an eigenvalue with positive real part
   iff `0 < tr M` or `det M < 0`. `TuringPatterns.exists_eigenvalue_re_pos_iff` is the
-  eigenvector form of the latter and is derived from it.
+  eigenvector form of the latter and is derived from it. `eigenvalues_cross_imaginaryAxis`: along
+  a family `J p`, continuous at `p₀`, with `det J p₀ > 0` and trace changing sign from negative to
+  positive at `p₀`, a conjugate pair of eigenvalues crosses the imaginary axis at `p₀`.
 * **Classification.** `linearType τ Δ` sorts a planar linearization into saddle, degenerate,
   center, stable or unstable node, and stable or unstable focus (`linearType_eq_*_iff`);
   `isLinearlyStable_iff_linearType` and `isLinearlyUnstable_of_linearType` relate the classes to
@@ -178,6 +183,56 @@ theorem mem_spectrum_iff_exists_mulVec_eq_smul (M : Matrix (Fin 2) (Fin 2) ℝ) 
       ∃ v : Fin 2 → ℂ, v ≠ 0 ∧ M.map (↑) *ᵥ v = z • v :=
   (mem_spectrum_iff_isCharRoot M z).trans (exists_mulVec_eq_smul_iff_isCharRoot M z).symm
 
+/-- **Complex eigenvalues of a planar matrix with negative discriminant.** For a real `2 × 2`
+matrix `M` with `(tr M)² < 4 det M`, there is a non-real `z ∈ ℂ` with `Re z = tr M / 2` such that
+the eigenvalues of `M` over `ℂ` are exactly `z` and its conjugate `z̄`.
+
+Source: derived here, from the characteristic equation `z² - (tr M) z + det M = 0`. -/
+theorem spectrum_eq_conjPair {M : Matrix (Fin 2) (Fin 2) ℝ} (h : M.trace ^ 2 < 4 * M.det) :
+    ∃ z : ℂ, z.im ≠ 0 ∧ z.re = M.trace / 2 ∧
+      ∀ w : ℂ, w ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ w = z ∨ w = starRingEnd ℂ z := by
+  set τ := M.trace
+  set Δ := M.det
+  have hd : 0 < Δ - τ ^ 2 / 4 := by linarith
+  set σ := Real.sqrt (Δ - τ ^ 2 / 4)
+  have hσ : 0 < σ := Real.sqrt_pos.2 hd
+  have hσ2 : σ ^ 2 = Δ - τ ^ 2 / 4 := Real.sq_sqrt hd.le
+  have hroot : ∀ w : ℂ, IsCharRoot τ Δ w ↔ w.re = τ / 2 ∧ w.im ^ 2 = σ ^ 2 := by
+    intro w
+    constructor
+    · intro hw
+      obtain ⟨h1, h2⟩ := hw.re_im
+      have him := hw.im_ne_zero h
+      have hre : w.re = τ / 2 := by
+        have := (mul_eq_zero.1 h2).resolve_left him
+        linarith
+      refine ⟨hre, ?_⟩
+      rw [hre] at h1
+      rw [hσ2]
+      linarith
+    · rintro ⟨hre, him⟩
+      apply Complex.ext
+      · simp only [Complex.add_re, Complex.sub_re, pow_two, Complex.mul_re, Complex.ofReal_re,
+          Complex.ofReal_im, Complex.zero_re]
+        rw [hre, ← pow_two w.im, him, hσ2]
+        ring
+      · simp only [Complex.add_im, Complex.sub_im, pow_two, Complex.mul_im, Complex.ofReal_re,
+          Complex.ofReal_im, Complex.zero_im]
+        rw [hre]
+        ring
+  refine ⟨⟨τ / 2, σ⟩, hσ.ne', rfl, fun w => ?_⟩
+  rw [mem_spectrum_iff_isCharRoot, hroot]
+  constructor
+  · rintro ⟨hre, him⟩
+    rcases sq_eq_sq_iff_eq_or_eq_neg.1 him with h1 | h1
+    · left
+      exact Complex.ext hre h1
+    · right
+      exact Complex.ext (by simpa using hre) (by simpa using h1)
+  · rintro (rfl | rfl)
+    · exact ⟨rfl, rfl⟩
+    · exact ⟨by simp, by simp⟩
+
 /-! ### Stability and instability -/
 
 section Stability
@@ -245,6 +300,57 @@ theorem exists_spectrum_re_pos_iff (M : Matrix (Fin 2) (Fin 2) ℝ) :
   simp only [mem_spectrum_iff_isCharRoot]
 
 end Stability
+
+/-! ### Eigenvalues crossing the imaginary axis -/
+
+section Crossing
+
+open Filter Topology
+
+/-- **Eigenvalues of a planar matrix family crossing the imaginary axis.** Let `J p` be real
+`2 × 2` matrices depending on a parameter `p`, with `p ↦ J p` continuous at `p₀`,
+`det J p₀ > 0`, and `tr J p` crossing `0` from negative to positive at `p₀`: `tr J p < 0` for
+`p < p₀` near `p₀`, `tr J p₀ = 0`, and `tr J p > 0` for `p > p₀` near `p₀`. Then:
+
+* for `p` near `p₀`, the complex eigenvalues of `J p` are a non-real complex-conjugate pair
+  `z, z̄` with real part `tr J p / 2`, which is negative before `p₀`, `0` at `p₀` and positive
+  after it, so the pair crosses the imaginary axis at `p₀`;
+* `J p` is Hurwitz for `p < p₀` near `p₀`, and for `p > p₀` near `p₀` it is not, having an
+  eigenvalue with positive real part;
+* at `p₀` every eigenvalue is purely imaginary and nonzero.
+
+Source: derived here. -/
+theorem eigenvalues_cross_imaginaryAxis {J : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {p₀ : ℝ}
+    (hJ : ContinuousAt J p₀) (hdet : 0 < (J p₀).det) (htr : (J p₀).trace = 0)
+    (hneg : ∀ᶠ p in 𝓝[<] p₀, (J p).trace < 0) (hpos : ∀ᶠ p in 𝓝[>] p₀, 0 < (J p).trace) :
+    (∀ᶠ p in 𝓝 p₀, ∃ z : ℂ, z.im ≠ 0 ∧ z.re = (J p).trace / 2 ∧
+        ∀ w : ℂ, w ∈ spectrum ℂ ((J p).map (algebraMap ℝ ℂ)) ↔ w = z ∨ w = starRingEnd ℂ z) ∧
+      (∀ᶠ p in 𝓝[<] p₀, (J p).IsHurwitz) ∧
+      (∀ᶠ p in 𝓝[>] p₀, ¬ (J p).IsHurwitz ∧
+        ∃ w ∈ spectrum ℂ ((J p).map (algebraMap ℝ ℂ)), 0 < w.re) ∧
+      ∀ w ∈ spectrum ℂ ((J p₀).map (algebraMap ℝ ℂ)), w.re = 0 ∧ w.im ≠ 0 := by
+  have htrc : ContinuousAt (fun p => (J p).trace) p₀ :=
+    (continuous_id.matrix_trace).continuousAt.comp hJ
+  have hdetc : ContinuousAt (fun p => (J p).det) p₀ :=
+    (continuous_id.matrix_det).continuousAt.comp hJ
+  have hdisc : ∀ᶠ p in 𝓝 p₀, (J p).trace ^ 2 < 4 * (J p).det := by
+    have hc : ContinuousAt (fun p => 4 * (J p).det - (J p).trace ^ 2) p₀ :=
+      (continuousAt_const.mul hdetc).sub (htrc.pow 2)
+    have h0 : 0 < 4 * (J p₀).det - (J p₀).trace ^ 2 := by rw [htr]; linarith
+    filter_upwards [hc.eventually (lt_mem_nhds h0)] with p hp
+    linarith
+  have hdetpos : ∀ᶠ p in 𝓝 p₀, 0 < (J p).det := hdetc.eventually (lt_mem_nhds hdet)
+  refine ⟨hdisc.mono fun p hp => spectrum_eq_conjPair hp, ?_, ?_, fun w hw => ?_⟩
+  · filter_upwards [hneg, nhdsWithin_le_nhds hdetpos] with p h1 h2
+    exact (isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨h1, h2⟩
+  · filter_upwards [hpos] with p h1
+    refine ⟨fun hH => ?_, (exists_spectrum_re_pos_iff _).2 (Or.inl h1)⟩
+    have := ((isHurwitz_iff_trace_neg_and_det_pos _).1 hH).1
+    linarith
+  · rw [mem_spectrum_iff_isCharRoot] at hw
+    exact ⟨hw.re_eq_zero htr hdet, hw.im_ne_zero (by rw [htr]; linarith)⟩
+
+end Crossing
 
 /-! ### Trace–determinant classification -/
 

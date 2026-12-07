@@ -5,6 +5,7 @@
 - [Unit hydrograph](unit-hydrograph/README.md)
 - [Flood frequency and return period](flood-frequency-and-return-period/README.md)
 - [Muskingum flood routing](muskingum-flood-routing/README.md)
+- [Level-pool reservoir routing](level-pool-routing/README.md)
 - [Reservoir storage capacity by the sequent-peak method](reservoir-storage-capacity-by-the-sequent-peak-m/README.md)
 - [Green–Ampt infiltration](green-ampt-infiltration/README.md)
 - [Latent heat flux and evaporation](latent-heat-flux-and-evaporation/README.md)
@@ -17,3 +18,4 @@
 - [Steady diffusive hillslope](steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](agricultural-water-and-nutrient-budgets/README.md)
 - [Highway runoff monitoring](highway-runoff-monitoring/README.md)
+- [Limnology and freshwater monitoring](limnology-and-freshwater-monitoring/README.md)

@@ -47,6 +47,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarBoundaryCounts
 public import MathlibExt.Combinatorics.Enumerative.LuckyCarCountByCar
 public import MathlibExt.Combinatorics.Enumerative.LuckyCarFactorialMoments
 public import MathlibExt.Combinatorics.Enumerative.LuckyCarPrescriptions
@@ -61,33 +62,6 @@ set_option autoImplicit false
 namespace MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
 
 open MetaMathlibExt Polynomial
-
-/-- **Boundary values of lucky-car counts (Lemma 9).** Let $n \ge 1$, number the cars and spots
-$0, \dots, n-1$, and let $q_n(i, j)$ be the number of parking functions of length $n$ in which
-car $i$ prefers spot $j$ and is lucky. Then for all $i, j \in \{0, \dots, n-1\}$, with powers
-taken in $\mathbb{Q}$ (the integer exponents may be negative),
-$$q_n(n-1, j) = \binom{n-1}{j} (j+1)^{j-1} (n-j)^{n-j-2},$$
-$$q_n(0, j) = \sum_{k=j+1}^{n} \binom{n-1}{k-1} k^{k-2} (n-k+1)^{n-k-1},$$
-$$q_n(i, n-1) = n^{n-2},$$
-$$q_n(i, 0) = (n+1)^{n-i-2}\, n^{i-1}\, (2n-i).$$
-
-In the one-based indexing of the source, car $i$ and spot $j$ here are car $i+1$ and spot $j+1$.
-
-Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
-Parking Functions", Lemma 9. -/
-theorem_wanted q_boundary_values (n : ℕ) (hn : 1 ≤ n)
-    (i j : Fin n) :
-    (q n ⟨n - 1, by omega⟩ j : ℚ) =
-        Nat.choose (n - 1) j.val * ((j.val + 1 : ℚ)) ^ ((j.val : ℤ) - 1) *
-          ((n - j.val : ℚ)) ^ ((n : ℤ) - j.val - 2) ∧
-      (q n ⟨0, hn⟩ j : ℚ) =
-        ∑ k ∈ Finset.Icc (j.val + 1) n,
-          Nat.choose (n - 1) (k - 1) * ((k : ℚ)) ^ ((k : ℤ) - 2) *
-            ((n - k + 1 : ℚ)) ^ ((n : ℤ) - k - 1) ∧
-      (q n i ⟨n - 1, by omega⟩ : ℚ) = ((n : ℚ)) ^ ((n : ℤ) - 2) ∧
-      (q n i ⟨0, hn⟩ : ℚ) =
-        ((n + 1 : ℚ)) ^ ((n : ℤ) - i.val - 2) *
-          ((n : ℚ)) ^ ((i.val : ℤ) - 1) * (2 * n - i.val)
 
 /-- **Number of parking functions in which the second spot is lucky.** Number cars and spots
 $0, \dots, n-1$, and let $q_n(i, j)$ be the number of parking functions of length $n$ in which

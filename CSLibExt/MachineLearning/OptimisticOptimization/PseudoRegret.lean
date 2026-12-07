@@ -76,6 +76,11 @@ theorem measurable_pseudoRegret (n : ℕ) : Measurable (pseudoRegret ν n) :=
   measurable_const.sub <| Finset.measurable_sum _ fun t _ ↦
     (measurable_meanPayoff ν).comp (measurable_pi_apply t).fst
 
+/- The cumulative pseudo-regret is the sum of the gaps `f* - f(X_t)` of the rounds. -/
+theorem pseudoRegret_eq_sum {n : ℕ} (h : History X n) :
+    pseudoRegret ν n h = ∑ t : Fin n, (bestMeanPayoff ν - meanPayoff ν (h t).1) := by
+  rw [pseudoRegret, sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+
 theorem pseudoRegret_nonneg {n : ℕ} (h : History X n) : 0 ≤ pseudoRegret ν n h := by
   rw [pseudoRegret, sub_nonneg]
   calc ∑ t : Fin n, meanPayoff ν (h t).1 ≤ ∑ _t : Fin n, bestMeanPayoff ν :=
