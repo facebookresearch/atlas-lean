@@ -12,18 +12,18 @@ The source prescribes the decreasing-magnitude order and the zero padding; the t
 
 The source lists continuity in its criterion (iv) without a condition; continuity holds wherever the eigenvalue magnitudes are strictly separated, and fails in general at crossings of eigenvalues of opposite sign, so the clause below corrects that criterion rather than restating it. Repeated eigenvalues are not by themselves a problem: for a configuration whose Coulomb matrix is positive definite, magnitude sorting is ordinary signed sorting, which stays continuous through a repeated positive eigenvalue, as happens for a weakly coupled equilateral three-nucleus configuration. The crossing that breaks continuity is the opposite-sign one: three equal charges with common diagonal $a > 0$ and off-diagonal entries $3a/2, a/\sqrt{2}, a/\sqrt{2}$ have eigenvalues $3a, a/2, -a/2$, and varying the two equal entries through $a/\sqrt{2}$ swaps the last two coordinates of the magnitude-sorted list.
 
-## Depends on
+## Expansion
+
+A formal development defines the eigenvalue list of a real symmetric matrix with multiplicity, the magnitude-then-sign ordering and the zero padding, then defines $d$ as a Euclidean norm, from which nonnegativity, symmetry and the triangle inequality follow. Permutation invariance comes from preservation of the eigenvalue multiset under conjugation, for instance through the characteristic polynomial; isometry invariance is invariance of the matrix itself. Continuity on the strict-gap set is the signed-order continuity the linked Hoffman–Wielandt inequality gives, composed with the reordering, which is locally constant there.
+
+Statement prerequisites:
 
 - [Coulomb matrix representation of a molecule](coulomb-matrix-representation.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hoffman–Wielandt inequality for Hermitian matrices](../../../LinearAlgebra/positive-definite-matrices/hoffman-wielandt-inequality/hoffman-wielandt-hermitian.md)
-
-## Expansion
-
-A formal development defines the eigenvalue list of a real symmetric matrix with multiplicity, the magnitude-then-sign ordering and the zero padding, then defines $d$ as a Euclidean norm, from which nonnegativity, symmetry and the triangle inequality follow. Permutation invariance comes from preservation of the eigenvalue multiset under conjugation, for instance through the characteristic polynomial; isometry invariance is invariance of the matrix itself. Continuity on the strict-gap set is the signed-order continuity the linked Hoffman–Wielandt inequality gives, composed with the reordering, which is locally constant there.
 
 ## Context
 

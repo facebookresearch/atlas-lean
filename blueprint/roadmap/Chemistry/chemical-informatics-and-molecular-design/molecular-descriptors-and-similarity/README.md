@@ -44,3 +44,8 @@ Numerical representations of molecules and chemical comparison criteria, includi
 - [Penalized Log P lower bound](penalized-log-p-lower-bound.md)
 - [Tendsto penalized Log P zero at Top](tendsto-penalized-log-p-zero-at-top.md)
 - [Penalized Log P le iff](penalized-log-p-le-iff.md)
+- [Signed Spectrum](signed-spectrum.md)
+- [Is Magnitude Ordered](is-magnitude-ordered.md)
+- [Eigenspectrum](eigenspectrum.md)
+- [Padded Spectrum](padded-spectrum.md)
+- [Eigenspectrum Distance](eigenspectrum-distance.md)
