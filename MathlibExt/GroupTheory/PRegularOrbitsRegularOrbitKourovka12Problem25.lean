@@ -22,8 +22,8 @@ for every prime and no regular orbit. We realize the action on five copies of th
 four-element field over the two-element field. The units act by independent coordinate
 multiplications, and a cyclic group of order five rotates the coordinates.
 
-Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
-`KOU-12.25`), CC BY 4.0.
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-12.25`), CC BY 4.0.
 -/
 
 noncomputable section
