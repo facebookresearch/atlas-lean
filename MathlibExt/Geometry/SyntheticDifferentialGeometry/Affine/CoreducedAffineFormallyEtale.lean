@@ -36,17 +36,13 @@ variable {R T : Type*} [CommRing R] [CommRing T] [Algebra R T]
 quotient. -/
 theorem nilradical_map_mk_of_le (I : Ideal T) (hI : I ≤ nilradical T) :
     (nilradical T).map (Ideal.Quotient.mk I) = nilradical (T ⧸ I) := by
-  apply le_antisymm
-  · apply Ideal.map_le_iff_le_comap.mpr
-    intro a ha
-    exact mem_nilradical.mpr ((mem_nilradical.mp ha).map (Ideal.Quotient.mk I))
-  · intro a ha
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective a
-    obtain ⟨n, hn⟩ := mem_nilradical.mp ha
-    have h : b ^ n ∈ I := Ideal.Quotient.eq_zero_iff_mem.mp
-      ((map_pow (Ideal.Quotient.mk I) b n).trans hn)
-    obtain ⟨m, hm⟩ := mem_nilradical.mp (hI h)
-    exact Ideal.mem_map_of_mem _ (mem_nilradical.mpr ⟨n * m, (pow_mul b n m).trans hm⟩)
+  have hrad : I.radical = nilradical T := by
+    change I.radical = (⊥ : Ideal T).radical
+    exact le_antisymm (Ideal.radical_le_radical_iff.mpr hI) (Ideal.radical_mono bot_le)
+  have hker : RingHom.ker (Ideal.Quotient.mk I) ≤ I := le_of_eq Ideal.mk_ker
+  change (nilradical T).map (Ideal.Quotient.mk I) = (⊥ : Ideal (T ⧸ I)).radical
+  rw [← hrad, Ideal.map_radical_of_surjective Ideal.Quotient.mk_surjective hker,
+    Ideal.map_quotient_self]
 
 /-- The third isomorphism theorem identifies the original reduction with the reduction
 of the quotient by a nil ideal. -/
