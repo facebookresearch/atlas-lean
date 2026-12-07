@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Category.ModuleCat.Sheaf.SectionwiseHomologySheafification
+import all MathlibExt.Algebra.Category.ModuleCat.Sheaf.SectionwiseHomologySheafification
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.Algebra.Category.Grp.FilteredColimits
 import Mathlib.Algebra.Category.Ring.Limits
@@ -243,5 +243,67 @@ example :
   intro hz
   exact globalClass_ne_zero ((h.apply_symm_apply globalClass).symm.trans
     ((congrArg h hz).trans (map_zero h)))
+
+private def doubledComplex : ShortComplex (SheafOfModules.{0} R) :=
+  ShortComplex.mk (f + f) (0 : target ⟶ target) comp_zero
+
+private abbrev doubledPresheaf := doubledComplex.map (SheafOfModules.forget R)
+
+private abbrev doubledCyclesIso := doubledPresheaf.cyclesIsoX₂ (by
+  change (SheafOfModules.forget R).map (0 : target ⟶ target) = 0
+  exact (SheafOfModules.forget R).map_zero _ _)
+
+private def oddGlobalCycle : doubledPresheaf.cycles.obj (op whole) :=
+  doubledCyclesIso.inv.app (op whole) (leftIndicator whole)
+
+/-- For the twice-diagonal differential, the native comparison sends the class of `(1,0)`
+to a class that remains nonzero on the proper left open. -/
+example : doubledComplex.homology.val.map (intoWhole false).op
+    ((ModuleObj.sectionwiseHomologyComparison site scalarSheaf doubledComplex).app (op whole)
+      (doubledPresheaf.homologyπ.app (op whole) oddGlobalCycle)) ≠ 0 := by
+  let D := doubledComplex
+  let P := doubledPresheaf
+  let E := ModuleObj.sectionwiseCyclesIso site scalarSheaf D
+  let t : D.cycles.val.obj (op whole) := E.hom.app (op whole) oddGlobalCycle
+  let i := intoWhole false
+  have hdesc : P.homologyπ ≫ ModuleObj.sectionwiseHomologyComparison site scalarSheaf D =
+      E.hom ≫ D.homologyπ.val := by
+    unfold ModuleObj.sectionwiseHomologyComparison
+    exact P.π_descHomology _ _
+  have hπ := congrArg (fun k : P.cycles ⟶ D.homology.val ↦ k.app (op whole) oddGlobalCycle) hdesc
+  have hi : E.hom ≫ D.iCycles.val = P.iCycles := by
+    unfold E ModuleObj.sectionwiseCyclesIso
+    exact P.isoCyclesOfIsLimit_inv_ι
+      (isLimitForkMapOfIsLimit' (SheafOfModules.forget R) D.iCycles_g D.cyclesIsKernel)
+  have hodd : D.iCycles.val.app (op whole) t = leftIndicator whole :=
+    (congrArg (fun k : P.cycles ⟶ target.val ↦ k.app (op whole) oddGlobalCycle) hi).trans
+      (congrArg (fun k : target.val ⟶ target.val ↦ k.app (op whole) (leftIndicator whole))
+        doubledCyclesIso.inv_hom_id)
+  intro hz
+  let u : D.cycles.val.obj (op leftOpen) := D.cycles.val.map i.op t
+  have hzero : D.homologyπ.val.app (op leftOpen) u = 0 :=
+    (PresheafOfModules.naturality_apply D.homologyπ.val i.op t).trans
+      ((congrArg (fun z : D.homology.val.obj (op whole) ↦ D.homology.val.map i.op z)
+        hπ).symm.trans hz)
+  obtain ⟨B, hB, hboundary⟩ := (ModuleObj.internalHomologyπ_eq_zero_iff_local_boundaries
+    site scalarSheaf D leftOpen u).1 hzero
+  have ha : (a : space) ∈ leftOpen := by change a ≠ b; decide
+  obtain ⟨W, j, hj, hjmem⟩ := (Opens.mem_grothendieckTopology space).mp hB a ha
+  obtain ⟨s, hs⟩ := hboundary j hj
+  have hn : D.iCycles.val.app (op leftOpen) u =
+      target.val.map i.op (leftIndicator whole) :=
+    (PresheafOfModules.naturality_apply D.iCycles.val i.op t).trans
+      (congrArg (fun z : target.val.obj (op whole) ↦ target.val.map i.op z) hodd)
+  have hr : D.f.val.app (op W) s =
+      target.val.map j.op (target.val.map i.op (leftIndicator whole)) :=
+    (congrArg (fun k : source ⟶ target ↦ k.val.app (op W) s) D.toCycles_i).symm.trans
+      ((congrArg (D.iCycles.val.app (op W)) hs).trans
+        ((PresheafOfModules.naturality_apply D.iCycles.val j.op u).trans
+          (congrArg (fun z : target.val.obj (op leftOpen) ↦ target.val.map j.op z) hn)))
+  let x : SidesOver W := ⟨false, hjmem⟩
+  let n := s ⟨PUnit.unit, commonPoint W hjmem⟩
+  have hparity : n + n = (1 : ℤ) :=
+    congrArg (fun z : target.val.obj (op W) ↦ z x) hr
+  omega
 
 end SectionwiseHomologyTests
