@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/HolimKernelFiberDiagonal.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5c52ba0a790e4534a7ba6cce0ed9c1397507c45a4520e7787e5a5a41ef515d18",
+      "rationale": "Use the actual nonzero constant F2 module tower and original kernel/product/difference short exact row; earn the native kernel-fiber H0 comparison and read the actual new Milnor diagonal map as (1,1), with nonzero image."
+    }
+  ]
+}
