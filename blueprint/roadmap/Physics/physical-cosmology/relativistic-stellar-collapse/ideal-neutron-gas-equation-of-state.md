@@ -21,14 +21,6 @@ In terms of $x$ these read $\varepsilon = 4K\big[x(1+2x^2)\sqrt{1+x^2} - \operat
 3. Zero-temperature consistency: $p = n\,d\varepsilon/dn - \varepsilon$, with $\varepsilon$ and $p$ regarded as functions of $n$.
 4. Low density: as $x \to 0$, $\varepsilon = mc^2 n\,(1 + O(x^2))$ and $p = \frac{(3\pi^2)^{2/3}\hbar^2}{5m} n^{5/3}(1 + O(x^2))$, a polytrope of index $3/2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Parts 1 and 2 follow from $\sinh t = 4x\sqrt{1+x^2}(1+2x^2)$ and $\sinh(t/2) = 2x\sqrt{1+x^2}$, writing $C = \cosh(t/2)$ so that $\cosh t - 4C + 3 = 2(C-1)^2$ and $\sinh^2(t/2) = C^2 - 1$, whence $dP/d\varepsilon = \frac13 (C-1)/(C+1) = \frac13\tanh^2(t/4)$. Part 4 is the Taylor expansion $\sinh t - t = t^3/6 + O(t^5)$ and $\sinh t - 8\sinh(t/2) + 3t = t^5/160 + O(t^7)$ with $t = 4x + O(x^3)$.
