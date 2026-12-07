@@ -93,10 +93,6 @@ private theorem ps_F_step (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X 
   rw [h1, h2]
   linear_combination (S⁻¹ * (1 - X - S) ^ j) * hD
 
-private theorem ps_coeff_two_mul (F : PowerSeries ℚ) (t : ℕ) :
-    coeff t (2 * F) = 2 * coeff t F := by
-  rw [two_mul, map_add, ← two_mul]
-
 private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2)
     (hS0 : constantCoeff S = 1) (N m : ℕ) :
     (2 : ℚ) ^ m * (trinomialCoefficient N (N + m) : ℚ) =
@@ -229,7 +225,7 @@ private theorem diag_coeff_eq (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 
             2 * (2 * coeff (N + j) (S⁻¹ * (1 - X - S) ^ j)) := by
         have hF := ps_F_step S hS j
         have hcongr := congrArg (fun F => coeff (N + (j + 2)) F) hF
-        simp only [ps_coeff_two_mul, map_add] at hcongr
+        simp only [coeff_ofNat_mul, map_add] at hcongr
         rw [hshift1, hshift2] at hcongr
         exact hcongr
       have h2eq : (2 : ℚ) * ((2 : ℚ) ^ (j + 1) *
