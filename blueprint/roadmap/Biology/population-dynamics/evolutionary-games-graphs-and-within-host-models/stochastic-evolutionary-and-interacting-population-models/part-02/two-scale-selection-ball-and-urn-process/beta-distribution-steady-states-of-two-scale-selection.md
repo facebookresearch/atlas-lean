@@ -26,7 +26,8 @@ So the limit is selected by the tail of the initial data at $x=1$ (groups made a
 
 ## Depends on
 
-- [Deterministic scaling limit of the two-scale selection process](deterministic-scaling-limit-of-the-two-scale-selection-process.md)
+- [Deterministic limit of two-scale selection](deterministic-limit-of-two-scale-selection.md)
+- [Explicit solution of the two-scale selection PDE](explicit-solution-of-the-two-scale-selection-pde.md)
 
 ## Expansion
 

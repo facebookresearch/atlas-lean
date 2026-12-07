@@ -1,6 +1,6 @@
 # Canonical equation for prey–predator coevolution
 
-Work in the prey–predator community of [Global stability of multitype Lotka–Volterra prey–predator equilibria](global-stability-of-multitype-lotka-volterra-prey-predator-equilibria.md), now with mutations: a prey of trait $x$ produces a mutant offspring with probability $u_Kp(x)$, of trait $x + \ell$ with $\ell\sim\pi(x,\ell)\,d\ell$, and a predator of trait $y$ with probability $u_KP(y)$, of trait $y + v$ with $v\sim\Pi(y,v)\,dv$. For a resident equilibrium $\mathbf z^\ast = (n^\ast,h^\ast)$ define the invasion fitnesses
+Work in the prey–predator community of [Global stability of multitype Lotka–Volterra prey–predator equilibria](global-stability-of-uninvadable-lvp-equilibria.md), now with mutations: a prey of trait $x$ produces a mutant offspring with probability $u_Kp(x)$, of trait $x + \ell$ with $\ell\sim\pi(x,\ell)\,d\ell$, and a predator of trait $y$ with probability $u_KP(y)$, of trait $y + v$ with $v\sim\Pi(y,v)\,dv$. For a resident equilibrium $\mathbf z^\ast = (n^\ast,h^\ast)$ define the invasion fitnesses
 
 $$s(x';\mathbf z^\ast) = b(x') - d(x') - \sum_i c(x',x_i)n^\ast_i - \sum_l B(x',y_l)h^\ast_l, \qquad F(y';\mathbf z^\ast) = r\sum_i B(x_i,y')n^\ast_i - D(y').$$
 
@@ -19,7 +19,11 @@ For symmetric mutation kernels with covariances $\gamma$ and $\Gamma$ this reduc
 
 ## Depends on
 
-- [Global stability of multitype Lotka–Volterra prey–predator equilibria](global-stability-of-multitype-lotka-volterra-prey-predator-equilibria.md)
+- [Global stability of uninvadable LVP equilibria](global-stability-of-uninvadable-lvp-equilibria.md)
+- [Solvability of the augmented prey-predator LCP](solvability-of-the-augmented-prey-predator-lcp.md)
+- [Unique stable LVP equilibrium for generic traits](unique-stable-lvp-equilibrium-for-generic-traits.md)
+- [Exponential exit time from the LVP equilibrium](exponential-exit-time-from-the-lvp-equilibrium.md)
+- [Logarithmic extinction of absent sub-populations](logarithmic-extinction-of-absent-sub-populations.md)
 - [Fitness Gradient](../../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
 
 ## Expansion

@@ -26,7 +26,11 @@ So the answer to "how old is an individual in phase $j$" depends on the observat
 
 ## Proof depends on
 
-- [Conditional age given the phase under Poisson observation](conditional-age-given-the-phase-under-poisson-observation.md)
+- [Age given the phase under Poisson births](age-given-the-phase-under-poisson-births.md)
+- [Age given the phase at a Poisson observation](age-given-the-phase-at-a-poisson-observation.md)
+- [Time spent in the observed phase is exponential](time-spent-in-the-observed-phase-is-exponential.md)
+- [Point mass at zero of the phase entry age](point-mass-at-zero-of-the-phase-entry-age.md)
+- [Age at the last of k Poisson observations](age-at-the-last-of-k-poisson-observations.md)
 
 ## Expansion
 
