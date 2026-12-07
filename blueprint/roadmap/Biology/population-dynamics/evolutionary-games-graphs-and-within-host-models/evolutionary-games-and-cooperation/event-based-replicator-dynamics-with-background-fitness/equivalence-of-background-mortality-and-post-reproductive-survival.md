@@ -12,13 +12,13 @@
 
     $$\tilde n_{\mathrm{dyn}} = \Big(1 - \frac{1 - s_b\bar s}{s_b\bar V}\Big)K.$$
 
-## Depends on
-
-- [Replicator dynamics from interaction rates with density-dependent recruitment](replicator-dynamics-from-interaction-rates-with-density-dependent-recruitment.md)
-
 ## Expansion
 
 On the payoff-based nullcline $1 - n/K = (1 - s_b\bar s)/\bar V$, and on the dynamics-based one $1 - n/K = (1 + \Psi - \bar s)/\bar V = (1 - s_b\bar s)/(s_b\bar V)$ when $1 + \Psi = 1/s_b$; substituting into the frequency equations shows that the payoff-based right-hand side is $s_b$ times the dynamics-based one, which gives parts 1 and 2. Thus, for static questions (which frequencies are stable), continuous background mortality can be replaced by the probability $d_b = \Psi/(1+\Psi)$ of dying between two focal interactions, an empirically measurable quantity; but because the two schemes distribute deaths differently in time, population sizes and transient dynamics differ, increasingly so for large background mortality.
+
+Statement prerequisites:
+
+- [Replicator dynamics from interaction rates with density-dependent recruitment](replicator-dynamics-from-interaction-rates-with-density-dependent-recruitment.md)
 
 ## Sources
 
