@@ -1,4 +1,4 @@
 # Data Value
 
-The location starts with the end value of the last read–write epoch in the preceding
-history, or the initial value if there is no such epoch.
+The location starts with the supplied end value of the last preceding snapshot with any writer,
+or `initial` if none.

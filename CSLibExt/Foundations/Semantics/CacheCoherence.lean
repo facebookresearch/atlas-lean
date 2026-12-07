@@ -14,9 +14,10 @@ public import Mathlib.Data.Fintype.Card
 # Cache coherence at epoch boundaries
 
 For one location, `Epoch.SWMR` restricts who can access it, while `Epoch.DataValue` checks that
-its logical start value comes from the most recent completed read–write epoch. An explicit initial
-value is used until there has been such an epoch. `Epoch.MatchesStart` separately checks the
-values available to readers, so agreement is not built into the representation.
+its logical start value is the supplied end value of the most recent snapshot with any writer. An
+explicit initial value is used until there has been such a snapshot. `Epoch.MatchesStart`
+separately checks the values available to readers, so agreement is not built into the
+representation.
 `Epoch.CoherentHistory` applies all three checks at every position in a finite history,
 using only the epochs strictly before that position for the start-value check.
 
@@ -62,14 +63,16 @@ def SWMR (e : Epoch n Value) : Prop :=
     ∀ c, c ≠ w → e.canWrite c = false ∧ e.readValue c = none) ∨
   (∀ c, e.canWrite c = false)
 
-/-- The value carried into the next epoch after `past`, ordered earliest to latest.
-Read-only epochs leave the carried value unchanged, including before the first write. -/
+/-- The value carried into the next epoch after `past`: start at `initial`, visit the snapshots of
+`past` earliest first, and replace the current value by the snapshot's `endWriteValue` when some
+core can write in it, leaving it unchanged otherwise. Read-only epochs leave the carried value
+unchanged, including before the first write. -/
 def carriedValue (initial : Value) (past : List (Epoch n Value)) : Value :=
   past.foldl (fun current e =>
     if h : ∃ c, e.canWrite c = true then e.endWriteValue h else current) initial
 
-/-- The location starts with the end value of the last read–write epoch in the preceding
-history, or the initial value if there is no such epoch. -/
+/-- The location starts with the supplied end value of the last preceding snapshot with any writer,
+or `initial` if none. -/
 def DataValue (e : Epoch n Value) (initial : Value) (past : List (Epoch n Value)) : Prop :=
   e.startValue = carriedValue initial past
 
@@ -98,7 +101,7 @@ theorem read_eq_carriedValue {e : Epoch n Value} {initial : Value} {past : List 
 `SWMR`, starts with the value carried from exactly the epochs strictly before it, and has every
 readable copy match that start value. The list is ordered earliest first: at index `i` the
 preceding history is `history.take i`, excluding the current epoch and all later epochs.
-Before any write this uses `initial`, even when no copy is readable. -/
+Before the first writer-enabled epoch this uses `initial`, even when no copy is readable. -/
 def CoherentHistory (initial : Value) (history : List (Epoch n Value)) : Prop :=
   ∀ i : Fin history.length,
     let e := history[i]
@@ -156,9 +159,10 @@ theorem swmr_of_validBudget {a : TokenAllocation n} {total : ℕ} (h : a.ValidBu
   · exact Or.inr (fun c => by simpa [epoch] using fun hc => hw ⟨c, hc⟩)
 
 /-- **Cache coherence at epoch boundaries.** A valid token budget rules out concurrent access
-by any other core when a core can write. Separately, if the initial or last-written value is
-carried forward and every readable copy matches the start value, then every reader sees that
-carried value. The token permissions alone impose no equality on the copies. -/
+by any other core when a core can write. Separately, if the start value is the supplied end value
+of the last preceding snapshot with any writer, or `initial` if none, and every readable copy
+matches the start value, then every reader sees that carried value. The token permissions alone
+impose no equality on the copies. -/
 theorem epoch_coherence {a : TokenAllocation n} {total : ℕ} (h : a.ValidBudget total)
     (start : Value) (copy : Fin n → Value) (finish : (∃ c, a.held c = total) → Value)
     (initial : Value) (past : List (Epoch n Value)) :
