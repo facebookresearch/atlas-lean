@@ -10,14 +10,6 @@ A disjunctive logic program with function symbols is grounded over its Herbrand 
 
 A program may have no, one or several stable models, and stable models may be infinite. For a normal program the reduct $P^M$ has a least model, and $M$ is stable exactly when it equals that least model; for normal programs these are the [answer sets](answer-sets-of-normal-programs.md) in the stable model semantics of Gelfond and Lifschitz.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Sabrina Baselice, Piero A. Bonatti and Giovanni Criscuolo, "On finitely recursive programs", Theory and Practice of Logic Programming 9(2), pp. 213–238, 2009, <https://doi.org/10.1017/S147106840900372X>; Section 2 ("Preliminaries") of arXiv:0901.2850v1, the version read, <https://arxiv.org/abs/0901.2850v1>.
