@@ -25517,6 +25517,7 @@
   "WantedExt/Biology/MultiCommunityGiantComponentWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic and network epidemic models"},
   "WantedExt/Biology/MultiHostMultiStageMultiVectorWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/MulticopyPlasmidEstablishmentWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/MultilayerDecomposabilityWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MultilayerPageRankWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
