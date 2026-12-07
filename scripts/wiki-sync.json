@@ -189471,6 +189471,8 @@
 "WantedExt.Biology.GeneDriveDemographicFeedbackWanted.selection": "4e4a40d7a4ba9662",
 "WantedExt.Biology.GeneDriveDemographicFeedbackWanted.totalDensity": "0d0f58f79600e93e",
 "WantedExt.Biology.GeneDriveDemographicFeedbackWanted.wildReaction": "6894ff9ac5b8576b",
+"WantedExt.Biology.GeneNetworkRankOneWanted.fundamentalMatrix": "87264cdd482a8006",
+"WantedExt.Biology.GeneNetworkRankOneWanted.stationaryDistribution_rankOne": "ebab7a55113cd1dc",
 "WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted.Exceptional": "3b585de9dc24059f",
 "WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted.HasParallelEdges": "d406dbdf2ff5e595",
 "WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted.LeafModels": "d286dcaf9e66b4f1",
