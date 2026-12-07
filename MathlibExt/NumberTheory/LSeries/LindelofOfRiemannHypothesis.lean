@@ -1273,6 +1273,14 @@ end Lindelof
 end zeta_le_rpow_of_riemannHypothesis
 
 open zeta_le_rpow_of_riemannHypothesis in
+-- A polynomial bound for `ζ` on the half-plane `re s > 0`, unconditionally:
+-- `‖ζ(s)‖ ≤ 1 / ‖s - 1‖ + 1 + ‖s‖ / re s` for `s ≠ 1`, from
+-- `ζ(s) = 1 / (s - 1) + 1 - s ∫_1^∞ {x} x^{-s-1} dx`.
+public theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
+    ‖riemannZeta s‖ ≤ 1 / ‖s - 1‖ + 1 + ‖s‖ / s.re :=
+  norm_riemannZeta_le hs hs1
+
+open zeta_le_rpow_of_riemannHypothesis in
 /-- **Lindelöf bound from the Riemann hypothesis.** Assume the Riemann hypothesis, and let
 $\varepsilon > 0$ be real. Then there are real constants $C$ and $t_0$ such that
 $|\zeta(\sigma + it)| \le C |t|^{\varepsilon}$ for all real $\sigma$ and $t$ with

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ColoredArndt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "81c3d7558d26dc0e7ecdbc9fd67510bbce37e33c542d2b57baaf898525934707", "rationale": "Moved the colored count, its sample values, the generating function and its closed form from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean when the closed form was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: State the empty, singleton, and pair-extension recurrence over the fixed-length integer generating series, so other modules can reuse it without exposing the private counting and series lemmas. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -1,0 +1,16 @@
+# PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP to SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines
+
+- [PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP](preemptive-weighted-completion-time-mem.md)
+- [SAT reduces to PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-preemptive-wei.md)
+- [SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP](scheduling-to-minimize-weighted-completi-4-2.md)
+- [SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-scheduling-to.md)
+- [TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME (`P2|chains|∑Cᵢ`) belongs to NP](two-processor-chains-total-completion-ti-2-2.md)
+- [SAT reduces to TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME (`P2|chains|∑Cᵢ`)](sat-dec-poly-many-one-red-two-processor.md)
+- [TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` belongs to NP](two-processor-unit-chains-late-jobs-mem.md)
+- [SAT reduces to TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i`](sat-dec-poly-many-one-red-two-processor-2.md)
+- [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](two-processor-unit-chains-weighted-compl-2-2.md)
+- [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](sat-dec-poly-many-one-red-two-processor-4.md)
+- [UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) belongs to NP for every fixed number `m ≥ 2` of machines](uniform-machines-release-makespan-mem-np.md)
+- [SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`) for every fixed number `m ≥ 2` of machines](sat-dec-poly-many-one-red-uniform-machin.md)
+- [UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), belongs to NP for every fixed number `m ≥ 2` of machines](uniform-machines-weighted-completion-mem.md)
+- [SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines](sat-dec-poly-many-one-red-uniform-machin-2.md)

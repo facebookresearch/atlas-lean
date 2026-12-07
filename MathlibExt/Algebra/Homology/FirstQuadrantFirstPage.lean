@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.FirstQuadrantSpectralSequenceSupport
+public import MathlibExt.Algebra.Homology.PartialTotalFirstPage
 
 /-!
 # First-page terms as homology of consecutive filtration intervals
@@ -26,6 +27,8 @@ The chain-to-cochain extension places total degree n at degree −n.
 At p=0 the lower filtration stage is F_(−1)=0, so the formula
 includes the zeroth column. The category object and morphism
 worlds are independent.
+The signed-row identification is supplied by PartialTotalFirstPage;
+this module presents its relative-interval factor on the same sequence.
 -/
 
 @[expose] public section
@@ -67,23 +70,24 @@ H^{−p−q}(Cone(F_(p−1) → F_p)), for p,q ≥ 0.
 It is the complete spectral object's interval homology after total
 chain degree n is reindexed as cochain degree −n. -/
 abbrev horizontalFirstPageRelativeHomology (p q : ℕ) : C :=
-  ((horizontalCompleteFiltrationSpectralObject K).H (-(p : ℤ) - q)).obj
+  ((partialTotalSpectralObject K).H (-(p : ℤ) - q)).obj
     (ComposableArrows.mk₁ (homOfLE (horizontalFirstPageIndex_le p)))
 
 /-- For a nonnegative homological bicomplex K in an abelian
-category C and p,q ≥ 0, the horizontal spectral sequence has
+category C and p,q ≥ 0, the canonical partial-total spectral sequence has
 E¹_(p,q) ≅ H^{−p−q}(Cone(F_(p−1) → F_p)).
 The finite indices are p−1 and p in EInt, so p=0 uses the zero
 lower filtration stage. -/
 noncomputable def horizontalFirstPageXIso (p q : ℕ) :
-    ((horizontalFirstQuadrantSpectralSequence K).page 1).X (p, q) ≅
+    (((partialTotalSpectralObject K).spectralSequence
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat).page 1).X (p, q) ≅
       horizontalFirstPageRelativeHomology K p q :=
-  (horizontalCompleteFiltrationSpectralObject K).spectralSequenceFirstPageXIso
+  (partialTotalSpectralObject K).spectralSequenceFirstPageXIso
     CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
     (p, q)
-    (horizontalFirstPageLowerIndex p)
-    (horizontalFirstPageUpperIndex p)
-    rfl rfl (-(p : ℤ) - q) rfl
+    (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₁ (p, q))
+    (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₂ (p, q))
+    rfl rfl (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.deg (p, q)) rfl
 
 end HomologicalComplex₂
 

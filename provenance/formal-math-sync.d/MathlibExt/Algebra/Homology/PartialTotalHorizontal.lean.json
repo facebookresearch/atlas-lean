@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalHorizontal.lean", "published_sha256": "9264405e7d45abc936de96260cc77d4baf06ae17877b3f64e60fa08fe6acc294", "rationale": "ATLAS adds its copyright notice, documents the original horizontal total-differential components, and removes an unused spectral-shape import.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1b1df5c32eba7950968d7282e6a95d5ed47a91fab425cf761172effbdf0a04ca"}
+  ]
+}

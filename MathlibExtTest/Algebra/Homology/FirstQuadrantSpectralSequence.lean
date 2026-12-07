@@ -33,6 +33,15 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex₂
 open scoped ZeroObject
 
+namespace HomologicalComplex₂
+
+private abbrev canonicalCompletedStage {D : Type*} [Category* D] [Preadditive D] [HasZeroObject
+  D] [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (i : EInt) :=
+      K.partialTotalEIntFiltration.obj i
+
+end HomologicalComplex₂
+
 namespace FirstQuadrantSpectralSequenceTests
 
 private abbrev Q := ModuleCat.of ℚ ℚ
@@ -88,17 +97,19 @@ example : (square.d 1 0).f 1 ≠ 0 := by
   have hv := congrArg (fun f : Q ⟶ Q => f.hom (1 : ℚ)) h
   exact one_ne_zero (show (1 : ℚ) = 0 from hv)
 
-example : (horizontalCompleteFiltrationSpectralObject square).HasSpectralSequence
+example : (partialTotalSpectralObject square).HasSpectralSequence
     CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat :=
   inferInstance
 
 example (q : ℕ) :
-    ((horizontalFirstQuadrantSpectralSequence square).page 1).X (0, q) ≅
+    (((partialTotalSpectralObject square).spectralSequence
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat).page 1).X (0, q) ≅
       horizontalFirstPageRelativeHomology square 0 q :=
   horizontalFirstPageXIso square 0 q
 
 example :
-    ((horizontalFirstQuadrantSpectralSequence square).page 1).X (1, 1) ≅
+    (((partialTotalSpectralObject square).spectralSequence
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat).page 1).X (1, 1) ≅
       horizontalFirstPageRelativeHomology square 1 1 :=
   horizontalFirstPageXIso square 1 1
 
@@ -107,27 +118,27 @@ example : horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) := rfl
 example : IsZero ((horizontalCompleteFiltrationCochainDiagram square).obj
     (horizontalFirstPageLowerIndex 0)) := by
   rw [show horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) from rfl]
-  exact horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
+  exact isZero_partialTotalCochainFiltration_obj_of_neg
     square (-1) (by decide)
 
-example : IsIso ((horizontalCompleteFilteredTotalToTotal square ((1 : ℤ) : EInt)).f 1) :=
-  horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg square 1 (by decide) 1 (by decide)
+example : IsIso ((partialTotalEIntFiltrationι square ((1 : ℤ) : EInt)).f 1) :=
+  partialTotalEIntFiltrationι_f_isIso_of_nonneg square 1 (by decide) 1 (by decide)
 
-example : IsZero (((horizontalCompleteFiltrationSpectralObject square).H 1).obj
+example : IsZero (((partialTotalSpectralObject square).H 1).obj
     (ComposableArrows.mk₁ (homOfLE
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₀_le
         1 2 (0, 0) rfl (by decide))))) := by
-  apply horizontalCompleteFiltrationSpectralObject_isZero_i₀_le square
+  apply partialTotalSpectralObject_isZero_i₀_le square
     1 2 (0, 0) _ 1 rfl rfl (by decide)
   intro pq h
   simp only [ComplexShape.spectralSequenceNat_rel_iff] at h
   omega
 
-example : IsZero (((horizontalCompleteFiltrationSpectralObject square).H (-1)).obj
+example : IsZero (((partialTotalSpectralObject square).H (-1)).obj
     (ComposableArrows.mk₁ (homOfLE
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
         2 3 (0, 0) rfl (by decide))))) := by
-  apply horizontalCompleteFiltrationSpectralObject_isZero_i₃_le square
+  apply partialTotalSpectralObject_isZero_i₃_le square
     2 3 (0, 0) _ (-1) rfl rfl (by decide)
   intro pq h
   simp only [ComplexShape.spectralSequenceNat_rel_iff] at h
@@ -159,9 +170,9 @@ private lemma totalZeroRecover_ι :
     square.ιTotal (ComplexShape.down ℕ) 0 0 0 rfl ≫ totalZeroRecover = 𝟙 Q := by
   exact square.ι_totalDesc _ 0 0 rfl
 
-example : ¬ IsZero (horizontalCompleteFilteredTotalComplex square ((0 : ℤ) : EInt)) := by
+example : ¬ IsZero (canonicalCompletedStage square ((0 : ℤ) : EInt)) := by
   intro hz
-  let e := horizontalCompleteFilteredTotalEvalIsoOfLE square 0 (by decide) 0 (by decide)
+  let e := partialTotalEIntFiltrationXIsoOfLE square 0 (by decide) 0 (by decide)
   have hzX := (HomologicalComplex.eval (ModuleCat ℚ) (ComplexShape.down ℕ) 0).map_isZero hz
   have hzT : IsZero ((square.total (ComplexShape.down ℕ)).X 0) :=
     IsZero.of_iso hzX e.symm

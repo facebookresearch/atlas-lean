@@ -214,6 +214,17 @@ lemma ballisticVelocity_eq_exp_integral {H : ℝ} (hH : H ≠ 0) (ρ0 β γ he v
   congr 1
   ring
 
+/-- Chain rule for the exponent of the profile: if `g` has derivative `g'` at `x`, then
+`t ↦ K * (exp (-he / H) - exp (-g t / H))` has derivative `K * (exp (-g x / H) * g' / H)` at `x`,
+`K = ballisticK ρ0 H β γ`. -/
+private lemma hasDerivAt_ballisticExponent (ρ0 H β γ he : ℝ) {g : ℝ → ℝ} {g' x : ℝ}
+    (hg : HasDerivAt g g' x) :
+    HasDerivAt (fun t => ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-g t / H)))
+      (ballisticK ρ0 H β γ * (Real.exp (-g x / H) * g' / H)) x := by
+  convert ((hasDerivAt_const x (Real.exp (-he / H))).sub (hg.fun_neg.div_const H).exp).const_mul
+    (ballisticK ρ0 H β γ) using 1
+  ring
+
 /-- For `H ≠ 0`, `β > 0` and a downward path, `sin γ > 0`, the profile solves the altitude form
 of the equations of motion, `dv/dh = ρ(h) * v / (2 * β * sin γ)`. -/
 lemma hasDerivAt_ballisticVelocity {H : ℝ} (hH : H ≠ 0) (ρ0 β γ he ve h : ℝ) (hβ : 0 < β)
@@ -221,24 +232,11 @@ lemma hasDerivAt_ballisticVelocity {H : ℝ} (hH : H ≠ 0) (ρ0 β γ he ve h :
     HasDerivAt (ballisticVelocity ρ0 H β γ he ve)
       (exponentialDensity ρ0 H h * ballisticVelocity ρ0 H β γ he ve h /
         (2 * β * Real.sin γ)) h := by
-  have h1 : HasDerivAt (fun h : ℝ => -h / H) (-1 / H) h :=
-    (hasDerivAt_id' h).neg.div_const H
-  have hV : HasDerivAt (fun h : ℝ => ve * Real.exp (ballisticK ρ0 H β γ *
-      (Real.exp (-he / H) - Real.exp (-h / H))))
-      (ve * (Real.exp (ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h / H))) *
-        (ballisticK ρ0 H β γ * (0 - Real.exp (-h / H) * (-1 / H))))) h :=
-    (((hasDerivAt_const h (Real.exp (-he / H))).sub h1.exp).const_mul
-      (ballisticK ρ0 H β γ)).exp.const_mul ve
-  have heq : ve * (Real.exp (ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h / H))) *
-      (ballisticK ρ0 H β γ * (0 - Real.exp (-h / H) * (-1 / H)))) =
-      exponentialDensity ρ0 H h * ballisticVelocity ρ0 H β γ he ve h /
-        (2 * β * Real.sin γ) := by
-    unfold exponentialDensity ballisticVelocity ballisticK
-    have hD : 2 * β * Real.sin γ ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hβ.ne') hγ.ne'
-    field_simp
-    ring
-  rw [heq] at hV
-  exact hV
+  have hV := (hasDerivAt_ballisticExponent ρ0 H β γ he (hasDerivAt_id' h)).exp.const_mul ve
+  refine hV.congr_deriv ?_
+  unfold exponentialDensity ballisticVelocity ballisticK
+  have hD : 2 * β * Real.sin γ ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hβ.ne') hγ.ne'
+  field_simp
 
 /-! ## B. The equations of motion -/
 
@@ -259,33 +257,13 @@ lemma ballisticVelocity_of_ode {ρ0 H β γ he ve t₀ t₁ : ℝ} {h v : ℝ �
       (fun t => v t * Real.exp (-(ballisticK ρ0 H β γ *
         (Real.exp (-he / H) - Real.exp (-h t / H))))) 0 t := by
     intro t ht
-    have h1 : HasDerivAt (fun t : ℝ => -h t / H) (-(-(v t) * Real.sin γ) / H) t :=
-      (hh t ht).neg.div_const H
-    have hE : HasDerivAt (fun t : ℝ => ballisticK ρ0 H β γ *
-        (Real.exp (-he / H) - Real.exp (-h t / H)))
-        (ballisticK ρ0 H β γ * (0 - Real.exp (-h t / H) * (-(-(v t) * Real.sin γ) / H))) t :=
-      ((hasDerivAt_const t (Real.exp (-he / H))).sub h1.exp).const_mul
-        (ballisticK ρ0 H β γ)
-    have hw : HasDerivAt (fun t => v t * Real.exp (-(ballisticK ρ0 H β γ *
-        (Real.exp (-he / H) - Real.exp (-h t / H)))))
-        ((-(exponentialDensity ρ0 H (h t)) * v t ^ 2 / (2 * β)) *
-          Real.exp (-(ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h t / H)))) +
-          v t * (Real.exp (-(ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h t / H)))) *
-            (-(ballisticK ρ0 H β γ *
-              (0 - Real.exp (-h t / H) * (-(-(v t) * Real.sin γ) / H)))))) t :=
-      (hv t ht).mul hE.neg.exp
-    have hbal : (-(exponentialDensity ρ0 H (h t)) * v t ^ 2 / (2 * β)) *
-          Real.exp (-(ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h t / H)))) +
-          v t * (Real.exp (-(ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h t / H)))) *
-            (-(ballisticK ρ0 H β γ *
-              (0 - Real.exp (-h t / H) * (-(-(v t) * Real.sin γ) / H))))) = 0 := by
-      unfold exponentialDensity ballisticK
-      have h2β : (2 : ℝ) * β ≠ 0 := mul_ne_zero (by norm_num) hβ.ne'
-      have hD : 2 * β * Real.sin γ ≠ 0 := mul_ne_zero h2β hγ.ne'
-      field_simp
-      ring
-    rw [hbal] at hw
-    exact hw
+    have hE := hasDerivAt_ballisticExponent ρ0 H β γ he (hh t ht)
+    convert (hv t ht).mul hE.neg.exp using 1
+    unfold exponentialDensity ballisticK
+    have h2β : (2 : ℝ) * β ≠ 0 := mul_ne_zero (by norm_num) hβ.ne'
+    have hD : 2 * β * Real.sin γ ≠ 0 := mul_ne_zero h2β hγ.ne'
+    field_simp
+    ring
   have hconst : ∀ t ∈ Set.Icc t₀ t₁,
       v t * Real.exp (-(ballisticK ρ0 H β γ * (Real.exp (-he / H) - Real.exp (-h t / H)))) =
       ve := by
@@ -689,15 +667,23 @@ lemma hasDerivAt_ballisticDeceleration {H : ℝ} (hH : H ≠ 0) (ρ0 β γ he ve
   field_simp
   ring
 
+/-- The derivative of the deceleration in terms of the peak altitude: for `ρ0, H, β > 0` and
+`sin γ > 0`, `a'(x) = a(x) * (exp ((hstar - x) / H) - 1) / H`. -/
+private lemma hasDerivAt_ballisticDeceleration_peak {ρ0 H β γ : ℝ} (hρ0 : 0 < ρ0) (hH : 0 < H)
+    (hβ : 0 < β) (hγ : 0 < Real.sin γ) (he ve x : ℝ) :
+    HasDerivAt (ballisticDeceleration ρ0 H β γ he ve)
+      (ballisticDeceleration ρ0 H β γ he ve x *
+        (Real.exp ((peakDecelerationAltitude ρ0 H β γ - x) / H) - 1) / H) x := by
+  rw [← two_mul_ballisticK_mul_exp hH.ne' (ballisticK_pos hρ0 hH hβ hγ) x]
+  exact hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve x hβ hγ
+
 /-- The candidate maximum: for `ρ0, H, β, ve > 0` and `sin γ > 0` the derivative of the
 deceleration vanishes exactly at `hstar = H * log (2 * K)`. -/
 lemma deriv_ballisticDeceleration_eq_zero_iff {ρ0 H β γ ve : ℝ} (hρ0 : 0 < ρ0) (hH : 0 < H)
     (hβ : 0 < β) (hγ : 0 < Real.sin γ) (hve : 0 < ve) (he h : ℝ) :
     deriv (ballisticDeceleration ρ0 H β γ he ve) h = 0 ↔
       h = peakDecelerationAltitude ρ0 H β γ := by
-  have hK := ballisticK_pos hρ0 hH hβ hγ
-  rw [(hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve h hβ hγ).deriv,
-    two_mul_ballisticK_mul_exp hH.ne' hK h]
+  rw [(hasDerivAt_ballisticDeceleration_peak hρ0 hH hβ hγ he ve h).deriv]
   have ha := ballisticDeceleration_pos hρ0 hβ hve H γ he h
   constructor
   · intro h0
@@ -719,14 +705,12 @@ lemma ballisticDeceleration_strictMonoOn {ρ0 H β γ ve : ℝ} (hρ0 : 0 < ρ0)
     (hβ : 0 < β) (hγ : 0 < Real.sin γ) (hve : 0 < ve) (he : ℝ) :
     StrictMonoOn (ballisticDeceleration ρ0 H β γ he ve)
       (Set.Iic (peakDecelerationAltitude ρ0 H β γ)) := by
-  have hK := ballisticK_pos hρ0 hH hβ hγ
   apply strictMonoOn_of_deriv_pos (convex_Iic _)
   · exact fun x _ =>
-      (hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve x hβ hγ).continuousAt.continuousWithinAt
+      (hasDerivAt_ballisticDeceleration_peak hρ0 hH hβ hγ he ve x).continuousAt.continuousWithinAt
   · intro x hx
     rw [interior_Iic] at hx
-    rw [(hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve x hβ hγ).deriv,
-      two_mul_ballisticK_mul_exp hH.ne' hK x]
+    rw [(hasDerivAt_ballisticDeceleration_peak hρ0 hH hβ hγ he ve x).deriv]
     have ha := ballisticDeceleration_pos hρ0 hβ hve H γ he x
     have hpos : 0 < (peakDecelerationAltitude ρ0 H β γ - x) / H := div_pos (sub_pos.mpr hx) hH
     have h1 : 1 < Real.exp ((peakDecelerationAltitude ρ0 H β γ - x) / H) := by
@@ -740,14 +724,12 @@ lemma ballisticDeceleration_strictAntiOn {ρ0 H β γ ve : ℝ} (hρ0 : 0 < ρ0)
     (hβ : 0 < β) (hγ : 0 < Real.sin γ) (hve : 0 < ve) (he : ℝ) :
     StrictAntiOn (ballisticDeceleration ρ0 H β γ he ve)
       (Set.Ici (peakDecelerationAltitude ρ0 H β γ)) := by
-  have hK := ballisticK_pos hρ0 hH hβ hγ
   apply strictAntiOn_of_deriv_neg (convex_Ici _)
   · exact fun x _ =>
-      (hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve x hβ hγ).continuousAt.continuousWithinAt
+      (hasDerivAt_ballisticDeceleration_peak hρ0 hH hβ hγ he ve x).continuousAt.continuousWithinAt
   · intro x hx
     rw [interior_Ici] at hx
-    rw [(hasDerivAt_ballisticDeceleration hH.ne' ρ0 β γ he ve x hβ hγ).deriv,
-      two_mul_ballisticK_mul_exp hH.ne' hK x]
+    rw [(hasDerivAt_ballisticDeceleration_peak hρ0 hH hβ hγ he ve x).deriv]
     have ha := ballisticDeceleration_pos hρ0 hβ hve H γ he x
     have hneg : (peakDecelerationAltitude ρ0 H β γ - x) / H < 0 :=
       div_neg_of_neg_of_pos (sub_neg.mpr hx) hH

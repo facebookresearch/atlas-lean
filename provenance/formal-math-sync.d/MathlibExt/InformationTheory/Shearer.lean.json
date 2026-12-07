@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/InformationTheory/Shearer.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "454ea79af0fa77f85c9b84bebd64ff3973bfafa4325860e4070334e6aa2891b7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3abb2383b9772805eb86f38304f424c74e0d09971c9abbf1ae58b129dd5b2de6"}
+  ]
+}

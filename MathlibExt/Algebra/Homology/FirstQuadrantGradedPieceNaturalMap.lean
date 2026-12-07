@@ -236,27 +236,10 @@ theorem horizontalFilteredTopProjection_partialTotal (p q : ℕ) :
     (horizontalFilteredTotalPartialTotalIso K p).hom.f (p + q) ≫
       (K.partialTotalRowQuotient p).f (p + q) =
     horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv := by
-  apply Sigma.hom_ext
-  rintro ⟨⟨⟨a, b⟩, h⟩, ha⟩
-  change horizontalFilteredTotalι K p (p + q) ⟨⟨(a, b), h⟩, ha⟩ ≫
-      ((horizontalFilteredTotalPartialTotalIso K p).hom.f (p + q) ≫
-        (K.partialTotalRowQuotient p).f (p + q)) =
-    horizontalFilteredTotalι K p (p + q) ⟨⟨(a, b), h⟩, ha⟩ ≫
-      (horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv)
-  rw [← Category.assoc, horizontalFilteredTotalPartialTotalIso_ι]
-  by_cases hap : a = p
-  · subst a
-    have hb : b = q := by omega
-    subst b
-    rw [K.partialTotalComponent_comp_partialTotalRowQuotient]
-    change _ = horizontalFilteredTotalι K p (p + q)
-      (horizontalFilteredTopIndex p q) ≫
-        (horizontalFilteredTopProjection K p q ≫ (K.totalRowXIso p q (p + q) rfl).inv)
-    rw [← Category.assoc, horizontalFilteredTopι_topProjection, Category.id_comp]
-  · rw [K.partialTotalComponent_comp_partialTotalRowQuotient_eq_zero p
-      ⟨a, Nat.lt_succ_of_le ha⟩ b (p + q) h hap]
-    rw [← Category.assoc, horizontalFilteredTotalι_topProjection_of_lt K p q
-      ⟨⟨(a, b), h⟩, ha⟩ (by omega), zero_comp]
+  change 𝟙 _ ≫ (K.partialTotalRowQuotient p).f (p + q) =
+    ((K.partialTotalRowQuotient p).f (p + q) ≫ (K.totalRowXIso p q (p + q) rfl).hom) ≫
+      (K.totalRowXIso p q (p + q) rfl).inv
+  rw [Category.id_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- The finite-stage column projection is the canonical partial-total quotient
 after chain-to-cochain extension. Both sides use the same actual last-row

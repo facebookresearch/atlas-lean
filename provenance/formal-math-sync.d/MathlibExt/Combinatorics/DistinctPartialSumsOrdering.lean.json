@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/DistinctPartialSumsOrdering.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e98f37c8e85c66b7fffa29135fec394c8d8e457503d37db674a0f4f7e0542db", "rationale": "Moved exists_distinct_partial_sums_ordering from WantedExt/Combinatorics/ValidOrderingWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ValidOrderingWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

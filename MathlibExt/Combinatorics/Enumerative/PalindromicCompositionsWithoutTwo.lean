@@ -137,6 +137,22 @@ private theorem phi_psi : ∀ d : List ℕ, (∀ a ∈ d, 0 < a ∧ a ≠ 2) →
     rw [hpsi, phi_cons_append, IH]
     simp
 
+/-- Peeling the outer parts off a palindrome `a :: (l ++ [b])` whose parts are positive and
+different from `2`: the outer parts agree (`b = a`), the inner list `l` is again a palindrome
+with positive parts different from `2`, and the sum of `l` is the full sum minus `2 * b`. -/
+private theorem pal_peel {a b : ℕ} {l : List ℕ}
+    (hpal : (a :: (l ++ [b])).reverse = a :: (l ++ [b]))
+    (hval : ∀ x ∈ a :: (l ++ [b]), 0 < x ∧ x ≠ 2) :
+    b = a ∧ l.reverse = l ∧ (∀ x ∈ l, 0 < x ∧ x ≠ 2) ∧ (a :: (l ++ [b])).sum = l.sum + 2 * b := by
+  have key : b :: (l.reverse ++ [a]) = a :: (l ++ [b]) := by
+    conv_rhs => rw [← hpal]
+    simp
+  rw [List.cons.injEq] at key
+  obtain ⟨hba, hll⟩ := key
+  subst hba
+  refine ⟨rfl, by simpa using hll, fun x hx => hval x (by simp [hx]), ?_⟩
+  simp only [List.sum_cons, List.sum_append, List.sum_nil]; omega
+
 private theorem psi_phi : ∀ c : List ℕ, c.reverse = c → (∀ a ∈ c, 0 < a ∧ a ≠ 2) → Even c.sum →
     psi (phi c) = c := by
   intro c
@@ -152,24 +168,10 @@ private theorem psi_phi : ∀ c : List ℕ, c.reverse = c → (∀ a ∈ c, 0 < 
     rw [psi]; simp only [h1, ite_false]; rw [h3]
   | Hn a l b ih =>
     intro hpal hval heven
-    have key : b :: (l.reverse ++ [a]) = a :: (l ++ [b]) := by
-      conv_rhs => rw [← hpal]
-      simp
-    rw [List.cons.injEq] at key
-    obtain ⟨hba, hll⟩ := key
-    subst hba
-    have hlrev : l.reverse = l := by simpa using hll
-    have hval_l : ∀ x ∈ l, 0 < x ∧ x ≠ 2 := fun x hx => hval x (by simp [hx])
-    have heven_l : Even l.sum := by
-      have hsum_c : (b :: (l ++ [b])).sum = l.sum + 2 * b := by
-        simp only [List.sum_cons, List.sum_append, List.sum_nil]; omega
-      rw [Nat.even_iff] at heven ⊢
-      rw [hsum_c] at heven; omega
+    obtain ⟨rfl, hlrev, hval_l, hsum⟩ := pal_peel hpal hval
+    have heven_l : Even l.sum := by simpa [hsum, Nat.even_add] using heven
     have IHl := ih hlrev hval_l heven_l
-    obtain ⟨h, t, hpl⟩ : ∃ h t, phi l = h :: t := by
-      cases hpe : phi l with
-      | nil => exact absurd hpe (phi_ne_nil l)
-      | cons h t => exact ⟨h, t, rfl⟩
+    obtain ⟨h, t, hpl⟩ := List.exists_cons_of_ne_nil (phi_ne_nil l)
     rw [phi_cons_append, hpl]
     simp only [List.headI_cons, List.tail_cons]
     rw [psi, ← hpl, IHl]
@@ -190,24 +192,10 @@ private theorem phi_valid : ∀ c : List ℕ, c.reverse = c → (∀ a ∈ c, 0 
     omega
   | Hn a l b ih =>
     intro hpal hval heven
-    have key : b :: (l.reverse ++ [a]) = a :: (l ++ [b]) := by
-      conv_rhs => rw [← hpal]
-      simp
-    rw [List.cons.injEq] at key
-    obtain ⟨hba, hll⟩ := key
-    subst hba
-    have hlrev : l.reverse = l := by simpa using hll
-    have hval_l : ∀ x ∈ l, 0 < x ∧ x ≠ 2 := fun x hx => hval x (by simp [hx])
-    have heven_l : Even l.sum := by
-      have hsum_c : (b :: (l ++ [b])).sum = l.sum + 2 * b := by
-        simp only [List.sum_cons, List.sum_append, List.sum_nil]; omega
-      rw [Nat.even_iff] at heven ⊢
-      rw [hsum_c] at heven; omega
+    obtain ⟨rfl, hlrev, hval_l, hsum⟩ := pal_peel hpal hval
+    have heven_l : Even l.sum := by simpa [hsum, Nat.even_add] using heven
     have IHl := ih hlrev hval_l heven_l
-    obtain ⟨h, t, hpl⟩ : ∃ h t, phi l = h :: t := by
-      cases hpe : phi l with
-      | nil => exact absurd hpe (phi_ne_nil l)
-      | cons h t => exact ⟨h, t, rfl⟩
+    obtain ⟨h, t, hpl⟩ := List.exists_cons_of_ne_nil (phi_ne_nil l)
     rw [phi_cons_append, hpl]
     simp only [List.headI_cons, List.tail_cons, List.mem_cons]
     rintro x (rfl | rfl | hx)
@@ -226,10 +214,7 @@ private theorem phi_sum {c : List ℕ} {k : ℕ} (hc : c ∈ palSet (2 * k)) : (
   have hpv := phi_valid c hrev hval heven
   have h1 := psi_sum (phi c) (fun a ha => (hpv a ha).1) (phi_ne_nil c)
   rw [psi_phi c hrev hval heven] at h1
-  obtain ⟨h, t, he⟩ : ∃ h t, phi c = h :: t := by
-    cases hpe : phi c with
-    | nil => exact absurd hpe (phi_ne_nil c)
-    | cons h t => exact ⟨h, t, rfl⟩
+  obtain ⟨h, t, he⟩ := List.exists_cons_of_ne_nil (phi_ne_nil c)
   have hpos : 1 ≤ (phi c).sum := by
     rw [he, List.sum_cons]
     have := (hpv h (by rw [he]; simp)).1
@@ -381,24 +366,11 @@ private theorem psiO_phiO : ∀ c : List ℕ, c.reverse = c → (∀ a ∈ c, 0 
     rw [psiO]; congr 1; omega
   | Hn a l b ih =>
     intro hpal hval hodd
-    have key : b :: (l.reverse ++ [a]) = a :: (l ++ [b]) := by
-      conv_rhs => rw [← hpal]; simp
-    rw [List.cons.injEq] at key
-    obtain ⟨hba, hll⟩ := key
-    subst hba
-    have hlrev : l.reverse = l := by simpa using hll
-    have hval_l : ∀ x ∈ l, 0 < x ∧ x ≠ 2 := fun x hx => hval x (by simp [hx])
-    have hodd_l : Odd l.sum := by
-      have hsum_c : (b :: (l ++ [b])).sum = l.sum + 2 * b := by
-        simp only [List.sum_cons, List.sum_append, List.sum_nil]; omega
-      rw [Nat.odd_iff] at hodd ⊢
-      rw [hsum_c] at hodd; omega
+    obtain ⟨rfl, hlrev, hval_l, hsum⟩ := pal_peel hpal hval
+    have hodd_l : Odd l.sum := by simpa [hsum, Nat.odd_add] using hodd
     have hlne : l ≠ [] := by rintro rfl; simp at hodd_l
     have IHl := ih hlrev hval_l hodd_l
-    obtain ⟨h, t, hpl⟩ : ∃ h t, phiO l = h :: t := by
-      cases hpe : phiO l with
-      | nil => exact absurd hpe (phiO_ne_nil l hlne)
-      | cons h t => exact ⟨h, t, rfl⟩
+    obtain ⟨h, t, hpl⟩ := List.exists_cons_of_ne_nil (phiO_ne_nil l hlne)
     rw [phiO_cons_append, hpl]
     simp only [List.headI_cons, List.tail_cons]
     rw [psiO, ← hpl, IHl]; simp
@@ -418,24 +390,11 @@ private theorem phiO_valid : ∀ c : List ℕ, c.reverse = c → (∀ a ∈ c, 0
     · simp
   | Hn a l b ih =>
     intro hpal hval hodd
-    have key : b :: (l.reverse ++ [a]) = a :: (l ++ [b]) := by
-      conv_rhs => rw [← hpal]; simp
-    rw [List.cons.injEq] at key
-    obtain ⟨hba, hll⟩ := key
-    subst hba
-    have hlrev : l.reverse = l := by simpa using hll
-    have hval_l : ∀ x ∈ l, 0 < x ∧ x ≠ 2 := fun x hx => hval x (by simp [hx])
-    have hodd_l : Odd l.sum := by
-      have hsum_c : (b :: (l ++ [b])).sum = l.sum + 2 * b := by
-        simp only [List.sum_cons, List.sum_append, List.sum_nil]; omega
-      rw [Nat.odd_iff] at hodd ⊢
-      rw [hsum_c] at hodd; omega
+    obtain ⟨rfl, hlrev, hval_l, hsum⟩ := pal_peel hpal hval
+    have hodd_l : Odd l.sum := by simpa [hsum, Nat.odd_add] using hodd
     have hlne : l ≠ [] := by rintro rfl; simp at hodd_l
     obtain ⟨IHpos, IHtail⟩ := ih hlrev hval_l hodd_l
-    obtain ⟨h, t, hpl⟩ : ∃ h t, phiO l = h :: t := by
-      cases hpe : phiO l with
-      | nil => exact absurd hpe (phiO_ne_nil l hlne)
-      | cons h t => exact ⟨h, t, rfl⟩
+    obtain ⟨h, t, hpl⟩ := List.exists_cons_of_ne_nil (phiO_ne_nil l hlne)
     have hb2 := hval b (by simp)
     rw [phiO_cons_append, hpl]
     simp only [List.headI_cons, List.tail_cons, List.mem_cons]
@@ -471,10 +430,7 @@ private theorem phiO_sum {c : List ℕ} {k : ℕ} (hc : c ∈ palSet (2 * k + 1)
   have hpv := (phiO_valid c hrev hval hodd).1
   have h1 := psiO_sum (phiO c) hpv (phiO_ne_nil c hne)
   rw [psiO_phiO c hrev hval hodd] at h1
-  obtain ⟨h, t, he⟩ : ∃ h t, phiO c = h :: t := by
-    cases hpe : phiO c with
-    | nil => exact absurd hpe (phiO_ne_nil c hne)
-    | cons h t => exact ⟨h, t, rfl⟩
+  obtain ⟨h, t, he⟩ := List.exists_cons_of_ne_nil (phiO_ne_nil c hne)
   have hpos : 1 ≤ (phiO c).sum := by
     rw [he, List.sum_cons]; have := hpv h (by rw [he]; simp); omega
   omega
@@ -549,39 +505,28 @@ private theorem head2_empty : head2Set 0 = ∅ := by
     simp only [List.sum_cons] at hsum
     omega
 
-private theorem head2_bij (k : ℕ) (hk : 1 ≤ k) : (head2Set k).ncard = (compSet (k - 1)).ncard := by
-  have hinj : Set.InjOn List.tail (head2Set k) := by
-    intro d1 hd1 d2 hd2 heq
-    simp only [head2Set, Set.mem_ofPred_eq] at hd1 hd2
-    have e1 : d1 = 2 :: d1.tail := by
-      cases d1 with
-      | nil => simp at hd1
-      | cons a t => simp only [List.headI_cons] at hd1; simp [hd1.2]
-    have e2 : d2 = 2 :: d2.tail := by
-      cases d2 with
-      | nil => simp at hd2
-      | cons a t => simp only [List.headI_cons] at hd2; simp [hd2.2]
-    rw [e1, e2, heq]
-  rw [← Set.InjOn.ncard_image hinj]
-  congr 1
-  ext t
-  simp only [Set.mem_image, head2Set, compSet, compSet', Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨d, ⟨⟨hpos, htail, hsum⟩, hhead⟩, rfl⟩
+/-- For sets `S` and `T` of lists of naturals and a nonzero `c`, if `c :: t ∈ S ↔ t ∈ T` for
+every list `t`, then the lists in `S` with `headI` equal to `c` have the same `ncard` as `T`. -/
+private theorem ncard_headI_eq {S T : Set (List ℕ)} {c : ℕ} (hc : c ≠ 0)
+    (hST : ∀ t, c :: t ∈ S ↔ t ∈ T) : {d ∈ S | d.headI = c}.ncard = T.ncard := by
+  have himage : {d ∈ S | d.headI = c} = List.cons c '' T := by
+    ext d
     cases d with
-    | nil => simp at hhead
-    | cons a s =>
-      simp only [List.headI_cons] at hhead; subst hhead
-      simp only [List.tail_cons, List.sum_cons] at *
-      refine ⟨fun p hp => ⟨hpos p (by simp [hp]), htail p hp⟩, by omega⟩
-  · rintro ⟨hval, hsum⟩
-    refine ⟨2 :: t, ⟨⟨?_, ?_, ?_⟩, rfl⟩, rfl⟩
-    · intro p hp
-      rcases List.mem_cons.mp hp with rfl | hp
-      · omega
-      · exact (hval p hp).1
-    · intro p hp; simp only [List.tail_cons] at hp; exact (hval p hp).2
-    · simp only [List.sum_cons]; omega
+    | nil => simp [Ne.symm hc]
+    | cons a t =>
+      simp only [Set.mem_ofPred_eq, List.headI_cons, Set.mem_image, List.cons.injEq]
+      constructor
+      · rintro ⟨hd, rfl⟩; exact ⟨t, (hST t).1 hd, rfl, rfl⟩
+      · rintro ⟨t, ht, rfl, rfl⟩; exact ⟨(hST t).2 ht, rfl⟩
+  rw [himage, Set.ncard_image_of_injective T List.cons_injective]
+
+private theorem head2_bij (k : ℕ) (hk : 1 ≤ k) : (head2Set k).ncard = (compSet (k - 1)).ncard := by
+  refine ncard_headI_eq (S := compSet' (k + 1)) two_ne_zero fun t => ?_
+  simp only [compSet, compSet', Set.mem_ofPred_eq, List.forall_mem_cons, List.tail_cons,
+    List.sum_cons, forall_and]
+  constructor
+  · rintro ⟨⟨-, hpos⟩, htail, hsum⟩; exact ⟨⟨hpos, htail⟩, by omega⟩
+  · rintro ⟨⟨hpos, htail⟩, hsum⟩; exact ⟨⟨two_pos, hpos⟩, htail, by omega⟩
 
 
 private theorem fin_compSet' (m : ℕ) : (compSet' m).Finite :=
@@ -614,30 +559,12 @@ private theorem R1 (m : ℕ) :
   have hfinB : B.Finite := (fin_compSet' (m+2)).subset (fun d hd => hd.1)
   rw [hsplit, Set.ncard_union_eq hdisj hfinA hfinB]
   congr 1
-  · rw [← Set.InjOn.ncard_image (f := List.tail) ?_]
-    · congr 1; ext t
-      simp only [hA, Set.mem_image, Set.mem_ofPred_eq, compSet, compSet']
-      constructor
-      · rintro ⟨d, ⟨⟨hpos, htail, hsum⟩, hhead⟩, rfl⟩
-        obtain ⟨a, s, rfl⟩ : ∃ a s, d = a :: s := by
-          cases d with | nil => simp at hhead | cons a s => exact ⟨a, s, rfl⟩
-        simp only [List.headI_cons] at hhead; subst hhead
-        simp only [List.tail_cons, List.sum_cons] at *
-        exact ⟨fun p hp => ⟨hpos p (List.mem_cons_of_mem _ hp), htail p hp⟩, by omega⟩
-      · rintro ⟨hval, hsum⟩
-        refine ⟨1 :: t, ⟨⟨?_, ?_, ?_⟩, rfl⟩, rfl⟩
-        · intro p hp; rcases List.mem_cons.mp hp with rfl | hp
-          · omega
-          · exact (hval p hp).1
-        · intro p hp; simp only [List.tail_cons] at hp; exact (hval p hp).2
-        · simp only [List.sum_cons]; omega
-    · rintro d1 ⟨hd1, h1⟩ d2 ⟨hd2, h2⟩ heq
-      obtain ⟨a1, s1, rfl⟩ : ∃ a s, d1 = a :: s := by
-        cases d1 with | nil => simp at h1 | cons a s => exact ⟨a, s, rfl⟩
-      obtain ⟨a2, s2, rfl⟩ : ∃ a s, d2 = a :: s := by
-        cases d2 with | nil => simp at h2 | cons a s => exact ⟨a, s, rfl⟩
-      simp only [List.headI_cons] at h1 h2; subst h1; subst h2
-      simp only [List.tail_cons] at heq; rw [heq]
+  · refine ncard_headI_eq one_ne_zero fun t => ?_
+    simp only [compSet, compSet', Set.mem_ofPred_eq, List.forall_mem_cons, List.tail_cons,
+      List.sum_cons, forall_and]
+    constructor
+    · rintro ⟨⟨-, hpos⟩, htail, hsum⟩; exact ⟨⟨hpos, htail⟩, by omega⟩
+    · rintro ⟨⟨hpos, htail⟩, hsum⟩; exact ⟨⟨one_pos, hpos⟩, htail, by omega⟩
   · rw [← Set.InjOn.ncard_image (f := fun d => (d.headI - 1) :: d.tail) ?_]
     · congr 1; ext s
       simp only [hB, Set.mem_image, Set.mem_ofPred_eq, compSet']
@@ -700,29 +627,11 @@ private theorem R3 (m : ℕ) :
   have hfinB : B.Finite := (fin_compSet (m+3)).subset (fun d hd => hd.1)
   rw [hsplit, Set.ncard_union_eq hdisj hfinA hfinB]
   congr 1
-  · rw [← Set.InjOn.ncard_image (f := List.tail) ?_]
-    · congr 1; ext t
-      simp only [hA, Set.mem_image, Set.mem_ofPred_eq, compSet]
-      constructor
-      · rintro ⟨d, ⟨⟨hval, hsum⟩, hhead⟩, rfl⟩
-        obtain ⟨a, s, rfl⟩ : ∃ a s, d = a :: s := by
-          cases d with | nil => simp at hhead | cons a s => exact ⟨a, s, rfl⟩
-        simp only [List.headI_cons] at hhead; subst hhead
-        simp only [List.tail_cons, List.sum_cons] at *
-        exact ⟨fun p hp => hval p (List.mem_cons_of_mem _ hp), by omega⟩
-      · rintro ⟨hval, hsum⟩
-        refine ⟨1 :: t, ⟨⟨?_, ?_⟩, rfl⟩, rfl⟩
-        · intro p hp; rcases List.mem_cons.mp hp with rfl | hp
-          · exact ⟨one_pos, by omega⟩
-          · exact hval p hp
-        · simp only [List.sum_cons]; omega
-    · rintro d1 ⟨hd1, h1⟩ d2 ⟨hd2, h2⟩ heq
-      obtain ⟨a1, s1, rfl⟩ : ∃ a s, d1 = a :: s := by
-        cases d1 with | nil => simp at h1 | cons a s => exact ⟨a, s, rfl⟩
-      obtain ⟨a2, s2, rfl⟩ : ∃ a s, d2 = a :: s := by
-        cases d2 with | nil => simp at h2 | cons a s => exact ⟨a, s, rfl⟩
-      simp only [List.headI_cons] at h1 h2; subst h1; subst h2
-      simp only [List.tail_cons] at heq; rw [heq]
+  · refine ncard_headI_eq one_ne_zero fun t => ?_
+    simp only [compSet, Set.mem_ofPred_eq, List.forall_mem_cons, List.sum_cons]
+    constructor
+    · rintro ⟨⟨-, hval⟩, hsum⟩; exact ⟨hval, by omega⟩
+    · rintro ⟨hval, hsum⟩; exact ⟨⟨⟨one_pos, by omega⟩, hval⟩, by omega⟩
   · rw [← Set.InjOn.ncard_image (f := fun d => (d.headI - 2) :: d.tail) ?_]
     · congr 1; ext s
       simp only [hB, Set.mem_image, Set.mem_ofPred_eq, compSet, compSet']

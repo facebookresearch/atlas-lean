@@ -32,12 +32,12 @@ open CategoryTheory Limits
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
 namespace HomologicalComplex₂
+
+
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
@@ -88,13 +88,13 @@ noncomputable def horizontalCompleteTotalFiltrationNatRestrictionIso
       (n : ℤ) (Int.natCast_nonneg n))
     (by
       intro n m f
-      change horizontalCompleteFilteredTotalMap K
-          (WithBotTop.coe_monotone (Int.ofNat_le.mpr f.le)) ≫
+      change K.partialTotalEIntFiltration.map
+          (homOfLE (WithBotTop.coe_monotone (Int.ofNat_le.mpr f.le))) ≫
           (horizontalCompleteFilteredTotalComplexFiniteIso K
             (m : ℤ) (Int.natCast_nonneg m)).hom =
         (horizontalCompleteFilteredTotalComplexFiniteIso K
             (n : ℤ) (Int.natCast_nonneg n)).hom ≫
-          horizontalFilteredTotalComplexMap K f.le
+          partialTotalMap K f.le
       simpa only [Int.toNat_natCast] using
         (horizontalCompleteFilteredTotalComplexFiniteIso_transition K
           (n : ℤ) (m : ℤ) (Int.natCast_nonneg n)
@@ -125,8 +125,8 @@ theorem horizontalCompleteTotalFiltrationNatRestrictionIso_hom_comp_ι
   change
     (horizontalCompleteFilteredTotalComplexFiniteIso K
           (n : ℤ) (Int.natCast_nonneg n)).hom ≫
-        horizontalFilteredTotalComplexToTotal K n =
-      horizontalCompleteFilteredTotalToTotal K ((n : ℤ) : EInt)
+        partialTotalι K n =
+      partialTotalEIntFiltrationι K ((n : ℤ) : EInt)
   exact horizontalCompleteFilteredTotalComplexFiniteIso_hom_toTotal K
     (n : ℤ) (Int.natCast_nonneg n)
 

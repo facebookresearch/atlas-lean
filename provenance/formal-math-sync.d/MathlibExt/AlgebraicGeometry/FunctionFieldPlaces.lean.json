@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicGeometry/FunctionFieldPlaces.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de6782502736f3885feac6c955d964dfea82392d2f7bd87144d8bb6da7b09f9a", "rationale": "Moved from WantedExt/AlgebraicGeometry/FaltingsWanted.lean when finiteness of poles was proved, with the same names and statements. The moved docstring keeps ATLAS-side text from WantedExt/AlgebraicGeometry/FaltingsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also move the existing adele ring and define its principal map using finiteness of poles. Also: Prove Adele.principal_apply next to the principal adele map, preserving the theorem’s name, type and docstring. Update the map’s docstring to describe the definition. Also: Construct the scalar algebra on function-field adeles from the principal ring homomorphism and identify its algebra map."}
+  ]
+}

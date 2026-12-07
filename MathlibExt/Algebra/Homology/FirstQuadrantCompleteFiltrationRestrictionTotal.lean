@@ -32,8 +32,6 @@ open CategoryTheory Limits
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
@@ -102,7 +100,7 @@ theorem horizontalTotalFiltrationDiagramToTotal_app_app
     (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)) (n : ℕ) :
     ((horizontalTotalFiltrationDiagramToTotal (C := C)).app K).app n =
-      horizontalFilteredTotalComplexToTotal K n :=
+      partialTotalι K n :=
   rfl
 
 /-- Let C be preadditive with a zero object and finite coproducts. For a first-quadrant bicomplex K,
@@ -119,8 +117,8 @@ noncomputable def horizontalCompleteTotalFiltrationNatRestrictionDiagramToTotal 
     funext n
     change horizontalCompleteFilteredTotalComplexMapOfBicomplex f
           ((n : ℤ) : EInt) ≫
-        horizontalCompleteFilteredTotalToTotal L ((n : ℤ) : EInt) =
-      horizontalCompleteFilteredTotalToTotal K ((n : ℤ) : EInt) ≫
+        partialTotalEIntFiltrationι L ((n : ℤ) : EInt) =
+      partialTotalEIntFiltrationι K ((n : ℤ) : EInt) ≫
         total.map f (ComplexShape.down ℕ)
     exact (horizontalCompleteTotalFilteredObjectMap f).comm
       ((n : ℤ) : EInt)
@@ -141,7 +139,7 @@ theorem horizontalCompleteTotalFiltrationNatRestrictionDiagramToTotal_app_app
       (ComplexShape.down ℕ)) (n : ℕ) :
     ((horizontalCompleteTotalFiltrationNatRestrictionDiagramToTotal
       (C := C)).app K).app n =
-      horizontalCompleteFilteredTotalToTotal K ((n : ℤ) : EInt) :=
+      partialTotalEIntFiltrationι K ((n : ℤ) : EInt) :=
   rfl
 
 /-- Let C be preadditive with a zero object and finite coproducts. For first-quadrant bicomplexes K,

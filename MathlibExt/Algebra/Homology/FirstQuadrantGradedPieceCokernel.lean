@@ -75,11 +75,8 @@ theorem horizontalCompleteFilteredTotalMonoOver_lower_succ (p : ℕ) :
     horizontalCompleteFilteredTotalMonoOver K
         (horizontalFirstPageLowerIndex (p + 1)) =
       (horizontalTotalFiltration K).toMonoOver.obj p := by
-  unfold horizontalCompleteFilteredTotalMonoOver horizontalFirstPageLowerIndex
-  simp only [WithBotTop.rec_coe]
-  rw [ite_eq_left (show 0 ≤ ((p + 1 : ℕ) : ℤ) - 1 by omega)]
-  congr 2
-  omega
+  simpa [horizontalFirstPageLowerIndex, horizontalFirstPageUpperIndex] using
+    horizontalCompleteFilteredTotalMonoOver_upper K p
 
 /-- The natural upper stage of a positive first-page window.
 
@@ -87,11 +84,8 @@ The complete upper subobject for column `p+1` is natural filtration stage `p+1`.
 theorem horizontalCompleteFilteredTotalMonoOver_upper_succ (p : ℕ) :
     horizontalCompleteFilteredTotalMonoOver K
         (horizontalFirstPageUpperIndex (p + 1)) =
-      (horizontalTotalFiltration K).toMonoOver.obj (p + 1) := by
-  unfold horizontalCompleteFilteredTotalMonoOver horizontalFirstPageUpperIndex
-  simp only [WithBotTop.rec_coe]
-  rw [ite_eq_left (show 0 ≤ ((p + 1 : ℕ) : ℤ) by omega)]
-  congr 2
+      (horizontalTotalFiltration K).toMonoOver.obj (p + 1) :=
+  horizontalCompleteFilteredTotalMonoOver_upper K (p + 1)
 
 /-- The lower-subobject comparison for a positive first-page window.
 
@@ -121,8 +115,8 @@ theorem horizontalCompleteFilteredTotalMonoOverMap_succ (p : ℕ) :
         (horizontalCompleteFilteredTotalMonoOverUpperSuccIso K p).hom =
       (horizontalCompleteFilteredTotalMonoOverLowerSuccIso K p).hom ≫
         (horizontalTotalFiltration K).toMonoOver.map
-          (homOfLE (Nat.le_succ p)) := by
-  apply Subsingleton.elim
+          (homOfLE (Nat.le_succ p)) :=
+  Subsingleton.elim _ _
 
 /-- The lower cochain-stage comparison of a positive first-page window.
 

@@ -21,14 +21,14 @@ Then every subsequential limit in law $X$ of $(X^N)$ has continuous paths and so
 ## Proof depends on
 
 - [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](diffusion-approximation-framework-process-level.md)
-- [Dynkin martingale of a discrete-time Markov chain](../markov-and-strong-markov-properties/dynkin-martingale-of-a-discrete-time-markov-chai.md)
+- [Dynkin martingale of a discrete-time Markov chain](../markov-and-strong-markov-properties/martingale-dynkin.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](../../convergence-of-measures/skorokhod-space/borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 
 ## Expansion
 
 A full proof page must establish:
 
-- For each $(f,Af)\in\mathcal G$, the [Dynkin martingale of the chain](../markov-and-strong-markov-properties/dynkin-martingale-of-a-discrete-time-markov-chai.md) gives, for $0\le t_1<\cdots<t_r\le s\le t\le T$ and bounded continuous $H$,
+- For each $(f,Af)\in\mathcal G$, the [Dynkin martingale of the chain](../markov-and-strong-markov-properties/martingale-dynkin.md) gives, for $0\le t_1<\cdots<t_r\le s\le t\le T$ and bounded continuous $H$,
 
     $$\mathbb E\Bigl[\Bigl(f(X^N_t)-f(X^N_s)-\int_s^tA_Nf(X^N_u)\,du\Bigr)H(X^N_{t_1},\ldots,X^N_{t_r})\Bigr]\to0,$$
 
