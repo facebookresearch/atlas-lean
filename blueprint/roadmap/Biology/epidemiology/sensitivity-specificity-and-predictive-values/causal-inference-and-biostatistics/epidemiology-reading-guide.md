@@ -149,7 +149,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Residual Balancing: A Method of Constructing Weights for Marginal Structural Models](<https://doi.org/10.1017/pan.2020.2>). *Political Analysis*.
 - [Stratified proportional subdistribution hazards model with covariate‐adjusted censoring weight for case‐cohort studies](<https://doi.org/10.1111/sjos.12461>). *Scandinavian Journal of Statistics*.
 - [Quantitative Bias Analysis for a Misclassified Confounder: A Comparison Between Marginal Structural Models and Conditional Models for Point Treatments](<https://doi.org/10.1097/ede.0000000000001239>). *Epidemiology*.
-- [Causal inference in high dimensions: A marriage between Bayesian modeling and good frequentist properties](<https://doi.org/10.1111/biom.13417>). *Biometrics*. Cited on the roadmap: [Doubly robust average treatment effect from posterior draws of the nuisance models](causal-inference-for-treatment-effects/bayesian-doubly-robust-ate-estimator.md).
+- [Causal inference in high dimensions: A marriage between Bayesian modeling and good frequentist properties](<https://doi.org/10.1111/biom.13417>). *Biometrics*. Cited on the roadmap: [Doubly robust average treatment effect from posterior draws of the nuisance models](causal-inference-for-treatment-effects/double-robustness-of-the-bayesian-aipw-estimator.md).
 
 ### 2021
 

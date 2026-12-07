@@ -20,7 +20,9 @@ Hence $R_0$ is a sharp threshold that the incubation delay does not affect.
 
 ## Depends on
 
-- [Local stability and weak persistence of the delayed malaria model with standard incidence](local-stability-and-weak-persistence-of-the-delayed-standard-incidence-malaria-model.md)
+- [Local stability of the disease-free equilibrium](local-stability-of-the-disease-free-equilibrium.md)
+- [Local stability of the endemic equilibrium](local-stability-of-the-endemic-equilibrium.md)
+- [Weak persistence of the delayed malaria model](weak-persistence-of-the-delayed-malaria-model.md)
 
 ## Expansion
 
