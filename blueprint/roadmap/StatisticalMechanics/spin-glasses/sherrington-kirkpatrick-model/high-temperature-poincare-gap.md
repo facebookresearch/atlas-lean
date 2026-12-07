@@ -4,7 +4,9 @@ Fix $0<\beta<1$. For each size $n$ use the [zero-field SK Gibbs model](gaussian-
 
 **Conventions.** Use the finite Gibbs model, native conditional expectations, and the rate-one Dirichlet normalization rather than the averaged discrete normalization.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Gaussian SK energy and the single-site heat bath](gaussian-sk-heat-bath.md)
 
