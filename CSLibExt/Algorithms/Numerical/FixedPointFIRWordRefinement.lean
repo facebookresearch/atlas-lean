@@ -36,8 +36,8 @@ match the integer fold.
 
 ## Main results
 
-Every result except `toInt_wordRoundHalfUpShift` assumes a positive word
-width, `1 ≤ w`.
+Of the results listed below, only `toInt_wordRoundHalfUpShift` does not
+require `1 ≤ w`.
 
 * `toInt_wordRoundHalfUpShift`: word rounding decodes to the integer
   round half up for every intermediate word.
