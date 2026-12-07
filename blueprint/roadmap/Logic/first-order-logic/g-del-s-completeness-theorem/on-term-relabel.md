@@ -7,6 +7,8 @@ variables in $\alpha$ and $g \colon \alpha \to \beta$ a map. Then $h$ applied to
 obtained from $t$ by renaming each variable $a$ to $g(a)$ equals the term obtained from $h(t)$
 by the same renaming.
 
+The formal statement takes the function symbols of $L'$ in the same universe as those of $L$, and likewise for the relation symbols, and it takes $\beta$ in the same universe as $\alpha$.
+
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1 (derivations depend only on the shape of a formula, not on the names of its symbols).
+- [`Cslib.Logic.FOL.onTerm_relabel`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L369-L377), the exact formal statement and proof.
