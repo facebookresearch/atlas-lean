@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeD
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductFourthTwoDissection
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.NumberTheory.RamanujanFiveDissection
+public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsQPochhammerInfSevenDissection
 
 /-!
 # `[j, k]`-overpartitions with even parts distinct (Harishkumar, Menezes, Mahadeva Naika)
@@ -22,9 +23,11 @@ public import MathlibExt.NumberTheory.RamanujanFiveDissection
 Statements from Harishkumar T, Shruthi Menezes, and M. S. Mahadeva Naika,
 *On [j, k]-Overpartitions with Even Parts Distinct*, INTEGERS 25 (2025), Article A69.
 
-In the paper's notation `f_k = (q^k; q^k)_∞`, written here `qPochhammerInfRaw (q^k) (q^k)`, and
-`f(a, b)` is Ramanujan's general theta function, written `ramanujanThetaRaw a b`. For `‖q‖ < 1`
-every product and theta series below converges, so the raw values are the classical ones.
+The statement `MetaMathlibExt.qPochhammerInf_seven_dissection` is proved in
+`MathlibExt.NumberTheory.PedOverpartitionsDissectionsQPochhammerInfSevenDissection`. There, in the
+paper's notation `f_k = (q^k; q^k)_∞` is written `qPochhammerInfRaw (q^k) (q^k)`, and `f(a, b)` is
+Ramanujan's general theta function, written `ramanujanThetaRaw a b`. For `‖q‖ < 1` every product
+and theta series in that statement converges, so the raw values are the classical ones.
 
 The remaining statements are identities and congruences of integer power series, with
 `f_k = qEulerProduct k`, written `𝔣 k`. `ped_{j,k}(n)` counts the `[j, k]`-overpartitions of `n`
@@ -44,24 +47,6 @@ namespace MetaMathlibExt
 open MetaMathlibExt.QPochhammer
 
 @[expose] public section
-
-/-- **Ramanujan's 7-dissection of Euler's product.** Let $q$ be a complex number with
-$|q| < 1$. For $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n \ge 0} (1 - q^k q^{kn})$, and
-for complex $a$, $b$ with $|a|, |b| < 1$ let $f(a, b) = \sum_{n \in \mathbb{Z}} a^{n(n+1)/2}
-b^{n(n-1)/2}$ be Ramanujan's general theta function; all these products and series converge,
-so the raw infinite product and the raw theta sum take these values. For $|x| < 1$ put
-$A(x) = f(-x^3, -x^4)$, $B(x) = f(-x^2, -x^5)$ and $C(x) = f(-x, -x^6)$. Then
-$f_1 = f_{49} \left( B(q^7)/C(q^7) - q A(q^7)/B(q^7) - q^2 + q^5 C(q^7)/A(q^7) \right)$.
-
-Source: Harishkumar T, Shruthi Menezes, and M. S. Mahadeva Naika, *On [j, k]-Overpartitions with
-Even Parts Distinct*, INTEGERS 25 (2025), Article A69, Lemma 6 (`integers-2025-A69-lem-6`). -/
-public theorem_wanted qPochhammerInf_seven_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    let A : ℂ → ℂ := fun x => ramanujanThetaRaw (-x ^ 3) (-x ^ 4)
-    let B : ℂ → ℂ := fun x => ramanujanThetaRaw (-x ^ 2) (-x ^ 5)
-    let C : ℂ → ℂ := fun x => ramanujanThetaRaw (-x) (-x ^ 6)
-    qPochhammerInfRaw q q =
-      qPochhammerInfRaw (q ^ 49) (q ^ 49) *
-        (B (q ^ 7) / C (q ^ 7) - q * A (q ^ 7) / B (q ^ 7) - q ^ 2 + q ^ 5 * C (q ^ 7) / A (q ^ 7))
 
 
 local notation "𝔣" => qEulerProduct

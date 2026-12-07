@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.ZeroForcingNumberDefs
 
 @[expose] public section
 
@@ -51,7 +49,7 @@ set). `Forced G S` is that least set, as an inductive predicate.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph (`GraphColoring.Graph`,
 the edge-list graph on `Fin n`) and the simple-edge-list condition (`GraphColoring.WellFormed`)
-are reused from `GraphColoringWanted`; the simple-edge-list condition is the whole
+are reused from `GraphColoringDefs`; the simple-edge-list condition is the whole
 well-formedness. `K` ranges over all natural numbers, as the nonnegative
 integer `k` in Fallat, Meagher and Yang's Corollary 3.4: `K = 0` is a yes-instance exactly for
 the graph with no vertices, and `K ≥ |V|` is always a yes-instance (`S = V`).
@@ -72,29 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The vertices that end up black when the vertices of `S` start black and the zero forcing
-color-change rule is applied: the least set of vertices containing `S` and closed under forcing.
--/
-inductive Forced {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : Fin n → Prop
-  /-- The vertices of `S` are black. -/
-  | init {v : Fin n} : v ∈ S → Forced G S v
-  /-- A black vertex `u` whose neighbors other than `v` are all black forces its neighbor `v`.
-  -/
-  | force {u v : Fin n} : Forced G S u → G.Adj u v →
-      (∀ w, G.Adj u w → w ≠ v → Forced G S w) → Forced G S v
-
-/-- The graph has a zero forcing set of at most `K` vertices. -/
-def ZeroForcingNumberFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), S.card ≤ i.2.2 ∧ ∀ v, Forced (Graph i) S v
-
-open Classical in
-/-- ZERO FORCING NUMBER as a decision problem over bitstrings. -/
-noncomputable def zeroForcingNumberDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (GraphColoring.WellFormed i ∧ ZeroForcingNumberFeasible i)
-  | none => false
 
 /-- **ZERO FORCING NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

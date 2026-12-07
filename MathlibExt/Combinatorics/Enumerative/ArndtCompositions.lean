@@ -37,6 +37,13 @@ compositions of `n` into `m` positive parts satisfies the same recursion with we
 (the hockey-stick convolution `Nat.sum_antidiagonal_choose_mul_choose`). By induction on `m`,
 `2^⌊m/2⌋ a(n, m)` lies between `C(n - 1, m - 1) - ⌊m/2⌋ (n + 1)^(m-2)` and `C(n - 1, m - 1)`, and
 `C(n - 1, m - 1) ∼ n^(m-1)/(m-1)!` by Mathlib's `isEquivalent_choose`.
+
+## References
+
+* Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions Approach*,
+  INTEGERS 24 (2024), Article A35, Theorem 1 (the bivariate generating function) and Corollary 1
+  (the fixed-length asymptotic).
+  https://math.colgate.edu/~integers/y35/y35.pdf
 -/
 
 namespace MetaMathlibExt
@@ -57,6 +64,21 @@ def arndtCompositionCount (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) : ℕ
   ((Finset.Nat.antidiagonalTuple k n).filter fun c =>
     (∀ i, 0 < c i ∧ S (c i)) ∧
       ∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i).card
+
+/-- **Restricting the allowed parts to positive integers.** For a decidable set $S$ of
+natural numbers, the Arndt composition counts for $S$ and $S \cap \mathbb{N}_{>0}$ agree:
+all parts of an Arndt composition are already positive. -/
+theorem arndtCompositionCount_pos_and (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) :
+    arndtCompositionCount (fun i => 0 < i ∧ S i) n k = arndtCompositionCount S n k := by
+  unfold arndtCompositionCount
+  congr 1
+  apply Finset.filter_congr
+  intro c _
+  constructor
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, (hc i).2.2⟩, hd⟩
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, hc i⟩, hd⟩
 
 /-- **Arndt compositions of 6 with two parts.** There are exactly $2$ Arndt compositions of $6$
 with two parts.
@@ -225,15 +247,13 @@ theorem arndtCompositionCount_add_two (n k : ℕ) :
   · intro c hc
     obtain ⟨hs, hv⟩ := mem_filter.mp hc
     rw [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.sum_univ_succ] at hs
-    have hb := hv.1 (Fin.succ 0)
-    have hba := hv.2 0 (Fin.succ 0) rfl rfl
+    rw [← Fin.cons_self_tail c, ← Fin.cons_self_tail (Fin.tail c), valid_cons] at hv
+    obtain ⟨hb, hba, htail⟩ := hv
     change 0 < c 1 at hb
     change c 1 < c 0 at hba
     change c 0 + (c 1 + ∑ i : Fin k, c i.succ.succ) = n at hs
     apply (mem_pieces _ _ _).mpr
-    refine ⟨by dsimp; omega, by dsimp; omega, rfl, ?_⟩
-    exact ⟨fun i ↦ hv.1 i.succ.succ, fun i j hi hj ↦
-      hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
+    exact ⟨by dsimp; omega, by dsimp; omega, rfl, htail⟩
   · rintro ⟨⟨s, t⟩, j, c⟩ hz
     obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
     simp [split, join, ht, show j + 1 ≤ s by dsimp at hj; omega]
@@ -257,7 +277,13 @@ private lemma count_one (n : ℕ) :
   cases n <;> simp [arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
     filter_singleton]
 
-private lemma count_two (n : ℕ) : arndtCompositionCount (fun _ => True) n 2 = (n - 1) / 2 := by
+end arndtCompositionCount_isEquivalent
+
+open Finset arndtCompositionCount_isEquivalent in
+/-- **Two-part Arndt compositions.** The number of unrestricted Arndt compositions of weight
+`n` with two parts is `(n - 1) / 2`, using natural-number subtraction and division. -/
+lemma arndtCompositionCount_univ_two (n : ℕ) :
+    arndtCompositionCount (fun _ => True) n 2 = (n - 1) / 2 := by
   rw [arndtCompositionCount_add_two, sum_eq_single (n, 0)]
   · simp [count_zero]
   · rintro ⟨s, t⟩ hp hne
@@ -267,6 +293,22 @@ private lemma count_two (n : ℕ) : arndtCompositionCount (fun _ => True) n 2 = 
       exact hne (by rw [hp])
     simp [count_zero, ht]
   · simp
+
+/-- **Arndt counts depend only on the positive allowed parts.** If the two predicates agree
+on every positive natural number, then the counts agree at every weight and length. -/
+lemma arndtCompositionCount_congr {S T : ℕ → Prop} [DecidablePred S] [DecidablePred T]
+    (h : ∀ i, 0 < i → (S i ↔ T i)) (n k : ℕ) :
+    arndtCompositionCount S n k = arndtCompositionCount T n k := by
+  unfold arndtCompositionCount
+  congr 1
+  ext c
+  simp only [Finset.mem_filter]
+  exact and_congr_right fun _ => and_congr_left fun _ =>
+    forall_congr' fun i => and_congr_right fun hi => h _ hi
+
+namespace arndtCompositionCount_isEquivalent
+
+open Finset
 
 -- The number of compositions of `n` into `m ≥ 1` positive parts.
 private def freeCount (n m : ℕ) : ℕ := if n = 0 then 0 else (n - 1).choose (m - 1)
@@ -302,8 +344,9 @@ private lemma bounds_one : Bounds 1 := by
 private lemma bounds_two : Bounds 2 := by
   intro n
   rcases n with _ | n
-  · simp [count_two, freeCount]
-  · simp only [count_two, freeCount, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
+  · simp [arndtCompositionCount_univ_two, freeCount]
+  · simp only [arndtCompositionCount_univ_two, freeCount, Nat.add_one_ne_zero, ↓reduceIte,
+      Nat.add_sub_cancel,
       Nat.reduceSub, Nat.choose_one_right, pow_zero]
     omega
 

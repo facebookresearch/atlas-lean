@@ -2,13 +2,16 @@
 
 Galois theory relates a field extension to its group of automorphisms, covering the Galois correspondence, infinite Galois groups, Hilbert's theorem 90, solvability by radicals and essential dimension.
 
+- [Absolute Galois Group Map](absolute-galois-group-map/README.md)
 - [Additive Hilbert's theorem 90](additive-hilbert-s-theorem-90/README.md)
 - [Essential dimension of symmetric groups](essential-dimension-of-symmetric-groups/README.md)
+- [Finite-Galois self-tensor decomposition](finite-galois-self-tensor-decomposition/README.md)
 - [Galois correspondence and fixed fields](galois-correspondence-and-fixed-fields/README.md)
 - [Galois descent](galois-descent/README.md)
 - [Galois extensions of the real numbers](galois-extensions-of-the-real-numbers/README.md)
 - [Adic Galois representations](galois-rep-adic/README.md)
 - [Gauss–Wantzel theorem on constructible polygons](gauss-wantzel-theorem-on-constructible-polygons/README.md)
+- [Infinite Galois theory](infinite-galois-theory/README.md)
 - [Residual Galois representations](residual-galois-rep/README.md)
 - [Solvability by radicals](solvability-by-radicals/README.md)
 - [Countable embedding complex](nonempty-ring-hom-complex-of-countable.md)

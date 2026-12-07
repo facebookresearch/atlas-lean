@@ -35,8 +35,8 @@ comes with precise rules, its entry links to them.
   steer around it: a draft pull request that names its tasks, or a `[Claim]`
   issue ([Claim the work you start](../CONTRIBUTING.md#claim-the-work-you-start)).
 - **Code owner**: a person listed in [`.github/CODEOWNERS`](../.github/CODEOWNERS)
-  for some files. CONTRIBUTING.md asks for a code owner's approval of most
-  changes to those files.
+  for some files. GitHub requires a code owner's approval of every change to
+  those files.
 - **Commit**: one saved change in Git, named by a long code of letters and
   digits (its *SHA*).
 - **Conflict**: two changes to the same lines, which Git cannot combine by
@@ -103,8 +103,9 @@ comes with precise rules, its entry links to them.
   ([Picking a task](../CONTRIBUTING.md#picking-a-task)).
 - **Taxonomy**: the subjects, fields and topics under which pages are filed,
   in `scripts/taxonomy.json`.
-- **Wanted statement**: a result stated in Lean whose proof, or whose
-  definition, is deferred, kept in the `WantedExt` library.
+- **Wanted statement**: a statement in Lean whose proof, or whose definition, is
+  deferred, kept in the `WantedExt` library. WantedExt holds target statements:
+  established results awaiting Lean proofs, and open problems.
 - **Wiki**: the graph's pages and data: everything under `blueprint/`, with
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
   `scripts/mathgraph-map.jsonl`

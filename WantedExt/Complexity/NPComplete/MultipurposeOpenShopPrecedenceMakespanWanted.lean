@@ -27,9 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
 
 @[expose] public section
 
@@ -62,7 +60,7 @@ machine set holds all `m` machines, and the classical open shop `O|p_ij = 1; pre
 case `r = m`, `μ_j = {M_j}`. Membership in NP: the machines and start times are a certificate.
 
 The instance, its well-formedness and the precedence relation are those of the MPM flow-shop
-module `MultipurposeFlowShopPrecedenceMakespanWanted` (`FMPM|prec; p_ij = 1|C_max`), whose data
+module `MultipurposeFlowShopPrecedenceMakespanDefs` (`FMPM|prec; p_ij = 1|C_max`), whose data
 are the same: `MultipurposeFlowShopPrecedenceMakespanInstance` (the number `m` of machines, the
 stage machine sets `[μ_1, …, μ_r]`, one list `[p_i1, …, p_ir]` of processing times per job, the
 pairs `(i, k)` with `i → k`, and the bound `K`), `WellFormed` (at least one stage, machine
@@ -84,44 +82,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `σ` (start times) and `a` (machines) form an MPM open-shop schedule of `n` jobs with
-processing times `p i s` on `m` machines with stage machine sets `μ`: each operation `(i, s)`
-runs on a machine of `μ_s`; two different operations of the same job occupy disjoint time
-intervals `[σ i s, σ i s + p i s)`; and two different operations on the same machine occupy
-disjoint time intervals. -/
-def IsMPMOpenShopSchedule {n : ℕ} (m : ℕ) (μ : List (List ℕ)) (p : Fin n → Fin μ.length → ℕ)
-    (σ : Fin n → Fin μ.length → ℕ) (a : Fin n → Fin μ.length → Fin m) : Prop :=
-  (∀ i s, (a i s : ℕ) ∈ μ.get s) ∧
-    (∀ i s s', s ≠ s' →
-      Disjoint (Finset.Ico (σ i s) (σ i s + p i s)) (Finset.Ico (σ i s') (σ i s' + p i s'))) ∧
-    ∀ i s i' s', (i, s) ≠ (i', s') → a i s = a i' s' →
-      Disjoint (Finset.Ico (σ i s) (σ i s + p i s)) (Finset.Ico (σ i' s') (σ i' s' + p i' s'))
-
-/-- `σ` and `a` form an MPM open-shop schedule of `n` unit-time jobs (`p_ij = 1`) on `m`
-machines with stage machine sets `μ` that obeys the precedence constraints of the listed pairs:
-if `i → k`, then no operation of `k` starts before `C_i`. -/
-def IsMPMOpenShopPrecedenceSchedule {n : ℕ} (m : ℕ) (μ : List (List ℕ)) (prs : List (ℕ × ℕ))
-    (σ : Fin n → Fin μ.length → ℕ) (a : Fin n → Fin μ.length → Fin m) : Prop :=
-  IsMPMOpenShopSchedule m μ (fun _ _ => 1) σ a ∧
-    ∀ i k, Prec prs i k → ∀ s, completionTime (fun _ _ => 1) σ i ≤ σ k s
-
-/-- Some MPM open-shop schedule of the unit-time jobs obeys the precedence constraints and has
-makespan at most `K`. -/
-def MultipurposeOpenShopPrecedenceMakespanFeasible
-    (i : MultipurposeFlowShopPrecedenceMakespanInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMOpenShopPrecedenceSchedule i.1 i.2.1 i.2.2.2.1 σ a ∧
-      ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2
-
-open Classical in
-/-- `OMPM|prec; p_ij = 1|C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopPrecedenceMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopPrecedenceMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopPrecedenceMakespanFeasible i)
-  | none => false
 
 /-- **`OMPM|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

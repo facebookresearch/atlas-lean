@@ -8,7 +8,8 @@ $A_n(k)$
 ([Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), item
 1), so an $A_n(k)$-torsor on $A_{\mathrm{et}}$; let
 $c_n \in H^1(A_{\mathrm{et}}, A_n(k))$ be its class
-([Torsors under a finite group and first étale cohomology](../../etale-fundamental-group/etale-torsors-and-first-cohomology.md)).
+([The torsor of a Galois covering](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md)
+and [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md)).
 Then for every homomorphism $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$, the class $f \circ \rho_n$
 of $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$, through the identification of
 $H^1(A_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$ with
@@ -36,8 +37,12 @@ $f \colon A_n(k) \to \mathbb{Z}/n\mathbb{Z}$ it sends $f_*(c_n)$ to $f \circ \rh
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Multiplication by n as a Galois covering](../multiplication-by-n-as-a-galois-covering.md), for
   the covering $n_A$, its group $A_n(k)$ and the homomorphism $\rho_n$
-- [Torsors under a finite group and first étale cohomology](../../etale-fundamental-group/etale-torsors-and-first-cohomology.md),
+- [The torsor of a Galois covering](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
+  for the torsor of $n_A$
+- [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the class $c_n$ and the maps $f_*$
+- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+  for the class $c_n$ as an element of $H^1(A_{\mathrm{et}}, A_n(k))$
 
 ## Proof depends on
 

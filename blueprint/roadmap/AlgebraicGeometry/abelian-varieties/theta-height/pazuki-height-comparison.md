@@ -2,7 +2,7 @@
 
 Let $g \ge 1$ be an integer and $r \ge 2$ an even integer. Let $K$ be a number field, $A$ an
 [abelian variety](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$ over $K$, and $L$ an ample line bundle on
-$A$ that is [symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md),
+$A$ that is [symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md),
 $[-1]^* L \cong L$, and defines a principal [polarization](../polarization.md): $\varphi_L \colon A
 \to A^\vee$ is an isomorphism. Let $h_\Theta(A, L)$ be the [theta height](theta-height.md) of level
 $r$ of the base change of $(A, L)$ to $\overline{\mathbb{Q}}$ along an embedding $K \to
@@ -53,7 +53,7 @@ $C_2(g, r)$.
 - [Theta height](theta-height.md), for $h_\Theta(A, L)$
 - [Stable Faltings height](../stable-faltings-height/faltings-height.md), for
   $h_F(A)$
-- [Is Symmetric](../../not-yet-classified/canonical-polarization-data/is-symmetric.md), for
+- [Is Symmetric](../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
   symmetric line bundles
 - [Polarization](../polarization.md), for principal polarizations
 - [Abelian scheme](../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
