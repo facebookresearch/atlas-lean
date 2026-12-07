@@ -23,19 +23,23 @@ namespace WantedExt.Biology.InvertedDirichletWanted
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped BigOperators ENNReal Topology
 
-/-- Counts after `n` events, starting with no immortal lineages. -/
+/-- The number of lineages at locus `i` after `n` events, starting with no immortal lineages:
+the number of the first `n` events of the sequence `a` that fall at locus `i`. -/
 def lineageCount {L : ℕ} (a : ℕ → Fin (L + 1)) (n : ℕ) (i : Fin (L + 1)) : ℕ :=
   ((Finset.range n).filter fun m => a m = i).card
 
-/-- Event probability from splitting rate `s` and immigration rates `Θ i * s`.
-These are the rates of the Yule establishment approximation. -/
+/-- The probability that, in state `k` (lineage counts per locus), the next event falls at
+locus `i`: `(kᵢ s + Θᵢ s) / ∑ⱼ (kⱼ s + Θⱼ s)`, from splitting rate `s` and immigration
+rates `Θᵢ s`. These are the rates of the Yule establishment approximation. -/
 noncomputable def eventProb {L : ℕ} (Θ : Fin (L + 1) → ℝ) (s : ℝ)
     (k : Fin (L + 1) → ℕ) (i : Fin (L + 1)) : ℝ :=
   ((k i : ℝ) * s + Θ i * s) / ∑ j, ((k j : ℝ) * s + Θ j * s)
 
-/-- The finite-history laws of the Yule event chain from the empty state.
-`A ω n` is the locus receiving the next lineage. The cylinder probabilities
-specify the process independently of its proposed limiting law. -/
+/-- `A` is the Yule event chain from the empty state: `A ω n` is the locus receiving the
+`n`-th new lineage, `A` is measurable, and for every `n` and loci `a 0, …, a (n - 1)` the
+probability that the first `n` events fall at those loci is
+`∏_{m < n} eventProb Θ s (lineageCount a m) (a m)`. These cylinder probabilities specify the
+process independently of its proposed limiting law. -/
 def IsYuleEventProcess {L : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (Θ : Fin (L + 1) → ℝ) (s : ℝ) (P : Measure Ω)
     (A : Ω → ℕ → Fin (L + 1)) : Prop :=
@@ -53,14 +57,16 @@ The infimum returns zero if this count is never reached. -/
 noncomputable def referenceHit {L : ℕ} (a : ℕ → Fin (L + 1)) (m : ℕ) : ℕ :=
   sInf {n : ℕ | m ≤ lineageCount a n 0}
 
-/-- Ratios of independent gamma variables with shapes `Θ i` and common rate 1. -/
+/-- The joint law of the ratios `G (i + 1) / G 0`, `i < L`, where `G 0, …, G L` are independent
+gamma variables with shapes `Θ 0, …, Θ L` and common rate 1. -/
 noncomputable def gammaRatioMeasure {L : ℕ} (Θ : Fin (L + 1) → ℝ) :
     Measure (Fin L → ℝ) :=
   Measure.map (fun g : Fin (L + 1) → ℝ => fun i : Fin L => g i.succ / g 0)
     (Measure.pi fun i => gammaMeasure (Θ i) 1)
 
-/-- The proposed inverted Dirichlet density, zero outside the positive orthant.
-Its coefficient is `1 / B(Θ)`, where `B(Θ) = (∏ i, Γ(Θ i)) / Γ(∑ i, Θ i)`. -/
+/-- The inverted Dirichlet density with parameters `Θ 0, …, Θ L`: on the positive orthant,
+`x ↦ (1 / B(Θ)) ∏ᵢ xᵢ ^ (Θ (i + 1) - 1) · (1 + ∑ᵢ xᵢ) ^ (-∑ᵢ Θᵢ)`, where
+`B(Θ) = (∏ᵢ Γ(Θᵢ)) / Γ(∑ᵢ Θᵢ)`, and zero outside it. -/
 noncomputable def invertedDirichletDensity {L : ℕ} (Θ : Fin (L + 1) → ℝ)
     (x : Fin L → ℝ) : ℝ≥0∞ :=
   if ∀ i, 0 < x i then
