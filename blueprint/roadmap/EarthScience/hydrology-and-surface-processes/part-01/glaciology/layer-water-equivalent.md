@@ -12,14 +12,6 @@ A column with a horizontal cross-section of one square metre and vertical thickn
 
 For example, 0.60 m of snow at 300 kg/m³ contains 180 kg/m², or 0.18 m w.e. If the same material settles to 0.45 m at 400 kg/m³ without gaining or losing mass, it still contains 180 kg/m². Its surface fell by 0.15 m, but no water equivalent left the column. The numbers are illustrative, not prescribed densities for snow or firn.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Cogley et al., [*Glossary of Glacier Mass Balance and Related Terms* (IACS/UNESCO, 2011)](https://pure.manchester.ac.uk/ws/portalfiles/portal/37902520/FULL_TEXT.PDF#page=51), entries “Firn” (printed p. 41), “Glacier ice” (p. 46) and “Snow” (p. 82), for the material distinctions.
