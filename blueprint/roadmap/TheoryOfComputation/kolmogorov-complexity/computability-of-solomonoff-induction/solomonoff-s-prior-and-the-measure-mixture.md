@@ -31,15 +31,13 @@ $\{(x, q) : f(x) > q\}$, with $q$ ranging over the rationals, is in the class $\
 [arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md). *Lower semicomputable* means
 $\Sigma^0_1$-computable, and *limit computable* means $\Delta^0_2$-computable. $M$ is lower semicomputable and not computable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The arithmetical class Σₙ](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [The class Δₙ of the arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
 - [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
