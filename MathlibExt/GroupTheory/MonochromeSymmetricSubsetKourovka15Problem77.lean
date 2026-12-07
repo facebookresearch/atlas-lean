@@ -23,7 +23,7 @@ the group.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.77 (I. V. Protasov). UnsolvedMath record
-UM-00701165 (`KOU-15.77`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701165 (`KOU-15.77`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Abelian groups are written additively, so `a = g b⁻¹ g` reads `a = 2g - b`, and a symmetric set is
 one closed under `a ↦ 2g - a`. The number `n` of colours is arbitrary (the case `n ≤ 3` was known),

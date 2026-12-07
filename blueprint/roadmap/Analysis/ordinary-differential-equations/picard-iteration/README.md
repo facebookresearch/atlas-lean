@@ -11,3 +11,7 @@
 - [Signature of a path](../../rough-paths-and-path-signatures/signature-of-a-path/README.md):
   for a linear controlled equation $dy = \sum_i A_i y\, dX^i$ the Picard iterates are the
   truncated signature series $\sum_{|w| \le n} S(X)^w A_w y_0$.
+
+- [Exponential bound from a recursion up to `N`](le-exp-mul-of-le-one-add-mul.md)
+
+- [Error of a step map on a finite horizon](norm-iterate-sub-le-of-defect.md)
