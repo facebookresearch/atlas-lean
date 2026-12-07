@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -67,22 +67,17 @@ private theorem ST_pow_three : (ModularGroup.S * ModularGroup.T) ^ 3 = (-1 : SL(
 private theorem ST_pow_six : (ModularGroup.S * ModularGroup.T) ^ 6 = (1 : SL(2, ℤ)) := by
   rw [show (6 : ℕ) = 3 * 2 from rfl, pow_mul, ST_pow_three, neg_one_sq]
 
+/-- A homomorphism from `SL(2, ℤ)` to the torsion-free group `Multiplicative ℚ` sends every
+element `g` with `g ^ n = 1` for some `n ≠ 0` to `1`. -/
+private theorem hom_eq_one_of_pow_eq_one (f : SL(2, ℤ) →* Multiplicative ℚ) (g : SL(2, ℤ))
+    {n : ℕ} (hn : n ≠ 0) (hg : g ^ n = 1) : f g = 1 :=
+  (pow_eq_one_iff_left hn).mp (by rw [← map_pow, hg, map_one])
+
 private theorem hom_T_eq_one (f : SL(2, ℤ) →* Multiplicative ℚ) : f ModularGroup.T = 1 := by
-  have hS : f ModularGroup.S = 1 := by
-    have h : (f ModularGroup.S) ^ 4 = 1 := by rw [← map_pow, S_pow_four, map_one]
-    have h' := congrArg Multiplicative.toAdd h
-    rw [toAdd_pow, toAdd_one, smul_eq_zero] at h'
-    rcases h' with h' | h'
-    · norm_num at h'
-    · exact toAdd_eq_zero.mp h'
-  have hU : f (ModularGroup.S * ModularGroup.T) = 1 := by
-    have h : (f (ModularGroup.S * ModularGroup.T)) ^ 6 = 1 := by
-      rw [← map_pow, ST_pow_six, map_one]
-    have h' := congrArg Multiplicative.toAdd h
-    rw [toAdd_pow, toAdd_one, smul_eq_zero] at h'
-    rcases h' with h' | h'
-    · norm_num at h'
-    · exact toAdd_eq_zero.mp h'
+  have hS : f ModularGroup.S = 1 :=
+    hom_eq_one_of_pow_eq_one f ModularGroup.S (by norm_num) S_pow_four
+  have hU : f (ModularGroup.S * ModularGroup.T) = 1 :=
+    hom_eq_one_of_pow_eq_one f (ModularGroup.S * ModularGroup.T) (by norm_num) ST_pow_six
   have : ModularGroup.T = ModularGroup.S⁻¹ * (ModularGroup.S * ModularGroup.T) := by
     rw [inv_mul_cancel_left]
   rw [this, map_mul, map_inv, hS, hU, inv_one, one_mul]
