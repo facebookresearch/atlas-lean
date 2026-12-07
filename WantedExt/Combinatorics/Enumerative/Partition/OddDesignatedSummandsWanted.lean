@@ -13,6 +13,8 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddFourteen
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulModEight
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightDissectionModFour
 
@@ -44,6 +46,10 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection`.
 `oddDesignatedSummandsCount_sixteen_mul_add_twelve` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
+`oddDesignatedSummandsCount_sixteen_mul_add_fourteen` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddFourteen`.
+`oddDesignatedSummandsCount_sixteen_mul_mod_eight` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulModEight`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
 `oddDesignatedSummandsCount_eight_dissection_mod_four` is proved in
@@ -165,16 +171,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 9
 public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_seven (n : ℕ) :
     oddDesignatedSummandsCount (8 * n + 7) ≡ 0 [ZMOD 8]
 
-/-- **$\mathrm{PD}_2(16n + 14)$ is divisible by 8.** Write $\mathrm{PD}_2(m)$ for the number of
-partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
-$\mathrm{PD}_2(16n + 14) \equiv 0 \pmod 8$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 10
-(`integers-2024-A16-thm-10`). -/
-public theorem_wanted oddDesignatedSummandsCount_sixteen_mul_add_fourteen (n : ℕ) :
-    oddDesignatedSummandsCount (16 * n + 14) ≡ 0 [ZMOD 8]
-
 /-- **$\mathrm{PD}_2(32n + 28)$ is divisible by 8.** Write $\mathrm{PD}_2(m)$ for the number of
 partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
 $\mathrm{PD}_2(32n + 28) \equiv 0 \pmod 8$.
@@ -194,16 +190,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 1
 (`integers-2024-A16-thm-12`). -/
 public theorem_wanted oddDesignatedSummandsCount_sixtyFour_mul_add_fiftySix (n : ℕ) :
     oddDesignatedSummandsCount (64 * n + 56) ≡ 0 [ZMOD 8]
-
-/-- **Internal congruence $\mathrm{PD}_2(16n) \equiv \mathrm{PD}_2(4n) \pmod 8$.** Write
-$\mathrm{PD}_2(m)$ for the number of partitions of $m$ with designated summands in which every part
-is odd. For every natural number $n$, $\mathrm{PD}_2(16n) \equiv \mathrm{PD}_2(4n) \pmod 8$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 13
-(`integers-2024-A16-thm-13`). -/
-public theorem_wanted oddDesignatedSummandsCount_sixteen_mul_mod_eight (n : ℕ) :
-    oddDesignatedSummandsCount (16 * n) ≡ oddDesignatedSummandsCount (4 * n) [ZMOD 8]
 
 /-- **$PD_2(48n+26)$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$ with
 designated summands in which every part is odd. For every $n \ge 0$,
