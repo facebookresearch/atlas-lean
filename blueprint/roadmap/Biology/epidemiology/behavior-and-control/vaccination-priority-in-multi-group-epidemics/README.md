@@ -1,0 +1,16 @@
+# Vaccination priority in multi-group epidemics
+
+- [Doses](doses.md)
+- [Feasible](feasible.md)
+- [Redirect](redirect.md)
+- [Delayed Coverage](delayed-coverage.md)
+- [Redirect](redirect-2.md)
+- [Final Size](final-size.md)
+- [Burden](burden.md)
+- [Background](background.md)
+- [Objective](objective.md)
+- [Eventually objective lt](eventually-objective-lt.md)
+- [Available Rate](available-rate.md)
+- [Eventually strict gap](eventually-strict-gap.md)
+- [Tendsto coverage of gap](tendsto-coverage-of-gap.md)
+- [Exists optimal coverage limit](exists-optimal-coverage-limit.md)

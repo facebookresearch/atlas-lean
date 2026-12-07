@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsClassification
 public import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
 public import MathlibExt.NumberTheory.GibonacciNumber
 public import MathlibExt.NumberTheory.GibonacciPowerSeries
+public import MathlibExt.NumberTheory.KnappSmallPositive
 
 namespace MetaMathlibExt
 
@@ -37,17 +38,6 @@ public theorem_wanted knappM_small_of_neg (a b p q : ℤ) (hD : a ^ 2 + a * b - 
     (hcop : Int.gcd p q = 1) (hq : q ≠ 0) (hgood : IsGibonacciGood a b ((p : ℚ) / q)) :
     ∃ v ∈ fibonacciPairOrbit (p, q),
       knappM a b v.1 v.2 ^ 2 ≤ |((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ)|
-
-/-- Lemma 13: if `a² + ab - b² > 0` and `p / q` (lowest terms) is good for
-`(a, b)`, some consecutive pair of its family has
-`5 M(a, b, H_n, H_{n+1})² ≤ a² + ab - b²`, with pairs as in Lemma 12.
-
-Source: Knapp, *Fibonacci Generating Functions*, Journal of Integer
-Sequences 27 (2024), Article 24.3.1, Lemma 13 (`jis-2024-24.3.1-lem-13`). -/
-public theorem_wanted knappM_small_of_pos (a b p q : ℤ) (hD : 0 < a ^ 2 + a * b - b ^ 2)
-    (hcop : Int.gcd p q = 1) (hq : q ≠ 0) (hgood : IsGibonacciGood a b ((p : ℚ) / q)) :
-    ∃ v ∈ fibonacciPairOrbit (p, q),
-      5 * knappM a b v.1 v.2 ^ 2 ≤ ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ)
 
 end
 

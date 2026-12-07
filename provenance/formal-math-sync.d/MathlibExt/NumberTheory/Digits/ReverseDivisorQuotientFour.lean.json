@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ReverseDivisorQuotientFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1236bd6a4230c412df3e65cad44522fc5d35d328bff28aa2b174725aa7e32aaa", "rationale": "Moved from WantedExt/NumberTheory/Digits/ReverseDivisorWanted.lean when the quotient-four obstruction to property P* was proved, preserving the declaration name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Digits/ReverseDivisorWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove that every decimal reverse divisor has quotient four or nine using its leading and units digits."}
+  ]
+}

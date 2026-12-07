@@ -20,6 +20,7 @@ intersection graphs of paths on a grid", Journal of Graph Algorithms and Applica
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Order.Interval.Set.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The graph is a `B₀`-VPG graph: vertex `v` gets the grid segment `Set.Icc (lo v) (hi v)` of
@@ -88,12 +87,18 @@ noncomputable def graphColoringBZeroVPGDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **GRAPH K-COLORABILITY ON B₀-VPG GRAPHS is NP-complete.** Source: Garey and Johnson (1979),
-[GT4]; Asinowski, Cohen, Golumbic, Limouzy, Lipshteyn, and Stern (2012), Theorem 8. -/
-public theorem_wanted graphColoringBZeroVPG_npComplete :
-    graphColoringBZeroVPGDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphColoringBZeroVPGDec
+/-- **GRAPH K-COLORABILITY ON B₀-VPG GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphColoringBZeroVPG_mem_NP :
+    graphColoringBZeroVPGDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH K-COLORABILITY ON B₀-VPG GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Asinowski, Cohen,
+Golumbic, Limouzy, Lipshteyn, and Stern (2012), Theorem 8. -/
+public theorem_wanted satDec_polyManyOneRed_graphColoringBZeroVPG :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphColoringBZeroVPGDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphColoringBZeroVPG

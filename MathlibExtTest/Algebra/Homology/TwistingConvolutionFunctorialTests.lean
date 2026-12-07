@@ -410,8 +410,8 @@ example : HomComplex.δ 0 1 (product f g) = 0 := by
     HomComplex.δ_ofHom (valueHom secondWeights)
   have hleibniz := CochainComplex.conv_leibniz (R := ℤ) (C := I) (A := A) f g
   rw [hf, hg] at hleibniz
-  simp only [CochainComplex.tensorCochain_zero_left,
-    CochainComplex.tensorCochain_zero_right, HomComplex.Cochain.comp_zero,
+  simp only [CochainComplex.HomComplex.Cochain.tensor_zero_left,
+    CochainComplex.HomComplex.Cochain.tensor_zero_right, HomComplex.Cochain.comp_zero,
     HomComplex.Cochain.zero_comp, smul_zero, add_zero] at hleibniz
   change HomComplex.δ ((0 : ℤ) + 0) (((0 : ℤ) + 0) + 1) (conv f g) = 0
   exact hleibniz

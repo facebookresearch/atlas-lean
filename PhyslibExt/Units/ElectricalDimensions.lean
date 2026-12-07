@@ -333,29 +333,30 @@ def RCAsFrequency (f : WithDim T𝓭⁻¹ ℝ) (R : WithDim resistanceDim ℝ)
     (C : WithDim capacitanceDim ℝ) : Prop :=
   f.val = R.val * C.val
 
-/-- Ohm's law `V = R I` is unchanged by every change of units. -/
-theorem ohmLaw_isDimensionallyCorrect : IsDimensionallyCorrect OhmLaw := by
+/-- For dimensions over `LTMCTDimensionBase`, let `x`, `y` and `z` be real-valued `WithDim`
+quantities of dimensions `d₃`, `d₁` and `d₂`, respectively. If `d₃ = d₁ * d₂`, the coordinate
+equation `x.val = y.val * z.val` is dimensionally correct. -/
+private theorem isDimensionallyCorrect_val_eq_mul {d₁ d₂ d₃ : Dimension LTMCTDimensionBase}
+    (h : d₃ = d₁ * d₂) : IsDimensionallyCorrect
+      fun (x : WithDim d₃ ℝ) (y : WithDim d₁ ℝ) (z : WithDim d₂ ℝ) => x.val = y.val * z.val := by
+  subst h
   simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, OhmLaw,
+    UnitDependent.scaleUnit_apply_fun_left,
     WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit, eq_iff_iff]
   intros
   rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq (by rfl)]
+
+/-- Ohm's law `V = R I` is unchanged by every change of units. -/
+theorem ohmLaw_isDimensionallyCorrect : IsDimensionallyCorrect OhmLaw :=
+  isDimensionallyCorrect_val_eq_mul resistanceDim_mul_currentDim.symm
 
 /-- The power law `P = V I` is unchanged by every change of units. -/
-theorem powerLaw_isDimensionallyCorrect : IsDimensionallyCorrect PowerLaw := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, PowerLaw,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit, eq_iff_iff]
-  intros
-  rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq (by rfl)]
+theorem powerLaw_isDimensionallyCorrect : IsDimensionallyCorrect PowerLaw :=
+  isDimensionallyCorrect_val_eq_mul voltageDim_mul_currentDim.symm
 
 /-- The RC time constant `τ = R C` is unchanged by every change of units. -/
-theorem rcTimeConstant_isDimensionallyCorrect : IsDimensionallyCorrect RCTimeConstant := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, RCTimeConstant,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit, eq_iff_iff]
-  intros
-  rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq (by rfl)]
+theorem rcTimeConstant_isDimensionallyCorrect : IsDimensionallyCorrect RCTimeConstant :=
+  isDimensionallyCorrect_val_eq_mul resistanceDim_mul_capacitanceDim.symm
 
 /-- The L/R time constant `τ = L / R` is unchanged by every change of units. -/
 theorem lrTimeConstant_isDimensionallyCorrect : IsDimensionallyCorrect LRTimeConstant := by
@@ -366,12 +367,8 @@ theorem lrTimeConstant_isDimensionallyCorrect : IsDimensionallyCorrect LRTimeCon
   rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq (by rfl)]
 
 /-- The charge law `Q = I t` is unchanged by every change of units. -/
-theorem chargeLaw_isDimensionallyCorrect : IsDimensionallyCorrect ChargeLaw := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, ChargeLaw,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit, eq_iff_iff]
-  intros
-  rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq (by rfl)]
+theorem chargeLaw_isDimensionallyCorrect : IsDimensionallyCorrect ChargeLaw :=
+  isDimensionallyCorrect_val_eq_mul currentDim_mul_time.symm
 
 /-- `P = V + I` is not dimensionally correct: it holds at `P = 2`, `V = 1`, `I = 1` in SI units
 but fails after the change to `SIPrimed`. -/

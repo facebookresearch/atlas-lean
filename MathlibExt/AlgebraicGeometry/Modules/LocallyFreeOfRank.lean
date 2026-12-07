@@ -231,7 +231,8 @@ private noncomputable def freeIsoPiPow :
     (SheafOfModules.isColimitFreeCofan.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin n)))
     (isBilimitPiPowBicone X n).isColimit
 
-private noncomputable def freeIsoTrivialBundle :
+/-- The free sheaf of modules on `n` generators is the trivial bundle of rank `n`. -/
+noncomputable def freeIsoTrivialBundle :
     SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin n)) ≅
       MathlibExt.AlgebraicGeometry.CurveVectorBundles.trivialBundle X n :=
   Sigma.whiskerEquiv (f := fun _ : ULift.{u} (Fin n) => SheafOfModules.unit X.ringCatSheaf)

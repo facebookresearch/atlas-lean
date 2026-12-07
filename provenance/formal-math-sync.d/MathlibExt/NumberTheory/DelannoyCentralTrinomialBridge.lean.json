@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DelannoyCentralTrinomialBridge.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82d2eec177d093e0e92c6f0c88f9fa3f4ad088c1c08c9af25863167714441e07", "rationale": "Move and prove the central trinomial coefficient bridge from WantedExt/NumberTheory/DelannoyTriangleWanted.lean, preserving its name and statement and correcting its literature locators. Also: keep the inherited theorem docstring verbatim and record the corrected locators in the module references. Also: Reuse the ring-generic middle-coefficient shift over the integers. Also: Use the coefficient equation from the owning module for Sun’s generalized central trinomial coefficient."}
+  ]
+}

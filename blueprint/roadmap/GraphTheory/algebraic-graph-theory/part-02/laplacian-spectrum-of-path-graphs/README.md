@@ -12,3 +12,4 @@
 - [Smallest nonzero eigenvalue of the half path Laplacian](half-path-laplacian-eigenvalue-ge.md)
 - [Lower bound 2/n² for one minus the cosine of π/n](two-div-sq-le-one-sub-cos-pi-div.md)
 - [Propagation gap bound for the path on T + 1 vertices](propagation-gap-ge.md)
+- [Quadratic form of the path-graph Laplacian](dot-product-lap-matrix-path-graph-mul-ve.md)

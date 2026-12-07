@@ -149,13 +149,18 @@ lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ)
   rw [lj_upow_twelve σ r₀ hσ hr₀, lj_upow_six σ r₀ hσ hr₀]
   ring
 
+/-- For `r ≠ 0`, the map `r ↦ σ / r` has derivative `(0 * r - σ * 1) / r ^ 2` at `r`
+(the form produced by `HasDerivAt.div`). -/
+private lemma hasDerivAt_sigma_div (σ r : ℝ) (hr : r ≠ 0) :
+    HasDerivAt (fun r => σ / r) ((0 * r - σ * 1) / r ^ 2) r :=
+  (hasDerivAt_const r σ).div (hasDerivAt_id' r) hr
+
 -- First-derivative helper with the exact combinator-produced value.
 private lemma lj_hasDerivAt (ε σ r : ℝ) (hr : r ≠ 0) :
     HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6))
       ((4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
         (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2)))) r := by
-  have hbase : HasDerivAt (fun r => σ / r) ((0 * r - σ * 1) / r ^ 2) r :=
-    (hasDerivAt_const r σ).div (hasDerivAt_id' r) hr
+  have hbase := hasDerivAt_sigma_div σ r hr
   exact ((hbase.pow 12).sub (hbase.pow 6)).const_mul (4 * ε)
 
 /-- Lennard-Jones equilibrium condition: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
@@ -176,6 +181,16 @@ lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 0 < σ)
   rw [hD] at h
   exact h
 
+/-- Product rule for a Lennard-Jones term: for `r ≠ 0` and `F` with derivative `F'` at `r`,
+the map `r ↦ c * (σ / r) ^ k * F r` has derivative
+`c * (k * (σ / r) ^ (k - 1) * ((0 * r - σ * 1) / r ^ 2)) * F r + c * (σ / r) ^ k * F'` at `r`. -/
+private lemma lj_term_hasDerivAt (σ r : ℝ) (hr : r ≠ 0) (c : ℝ) (k : ℕ) {F : ℝ → ℝ} {F' : ℝ}
+    (hF : HasDerivAt F F' r) :
+    HasDerivAt (fun r => c * (σ / r) ^ k * F r)
+      (c * ((k : ℝ) * (σ / r) ^ (k - 1) * ((0 * r - σ * 1) / r ^ 2)) * F r +
+        c * (σ / r) ^ k * F') r :=
+  (((hasDerivAt_sigma_div σ r hr).pow k).const_mul c).mul hF
+
 /-- Lennard-Jones stiffness: for `ε > 0`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
 `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has bond stiffness `S₀ = φ''(r₀) = 72 ε / (2^(1/3) σ²)`. -/
 
@@ -191,20 +206,6 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 
       (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
         (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2))))
       (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) r₀ := by
-    have hbase0 : HasDerivAt (fun r => σ / r) ((0 * r₀ - σ * 1) / r₀ ^ 2) r₀ :=
-      (hasDerivAt_const r₀ σ).div (hasDerivAt_id' r₀) hr0
-    have h_u11 : HasDerivAt (fun r => (σ / r) ^ 11)
-        ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2)) r₀ :=
-      hbase0.pow 11
-    have h_u5 : HasDerivAt (fun r => (σ / r) ^ 5)
-        ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2)) r₀ :=
-      hbase0.pow 5
-    have h_c11 : HasDerivAt (fun r => ((12 : ℕ) : ℝ) * (σ / r) ^ 11)
-        (((12 : ℕ) : ℝ) * ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) r₀ :=
-      h_u11.const_mul ((12 : ℕ) : ℝ)
-    have h_c5 : HasDerivAt (fun r => ((6 : ℕ) : ℝ) * (σ / r) ^ 5)
-        (((6 : ℕ) : ℝ) * ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) r₀ :=
-      h_u5.const_mul ((6 : ℕ) : ℝ)
     have h0r : HasDerivAt (fun r => 0 * r) (0 * 1) r₀ :=
       (hasDerivAt_id' r₀).const_mul 0
     have hσ1 : HasDerivAt (fun _ => σ * 1) 0 r₀ := hasDerivAt_const r₀ (σ * 1)
@@ -216,96 +217,43 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hε : 0 < ε) (hσ : 
           (r₀ ^ 2) ^ 2) r₀ :=
       hN.div hDden hr02
 
-    have h_T1 : HasDerivAt
-        (fun r => (((12 : ℕ) : ℝ) * (σ / r) ^ 11) * ((0 * r - σ * 1) / r ^ 2))
-        ((((12 : ℕ) : ℝ) * ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-            ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-          (((12 : ℕ) : ℝ) * (σ / r₀) ^ 11) *
-            ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-              (r₀ ^ 2) ^ 2))) r₀ :=
-      h_c11.mul hF
-    have h_T2 : HasDerivAt
-        (fun r => (((6 : ℕ) : ℝ) * (σ / r) ^ 5) * ((0 * r - σ * 1) / r ^ 2))
-        ((((6 : ℕ) : ℝ) * ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-            ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-          (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5) *
-            ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-              (r₀ ^ 2) ^ 2))) r₀ :=
-      h_c5.mul hF
-    have h2 : HasDerivAt
-        (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
-          (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2))))
-        ((4 * ε) * (((((12 : ℕ) : ℝ) * ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-              ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-            (((12 : ℕ) : ℝ) * (σ / r₀) ^ 11) *
-              ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-                (r₀ ^ 2) ^ 2))) -
-          ((((6 : ℕ) : ℝ) * ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-              ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-            (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5) *
-              ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-                (r₀ ^ 2) ^ 2))))) r₀ :=
-      (h_T1.sub h_T2).const_mul (4 * ε)
-    have hD2 : ((4 * ε) * (((((12 : ℕ) : ℝ) * ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-            ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-          (((12 : ℕ) : ℝ) * (σ / r₀) ^ 11) *
-            ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-              (r₀ ^ 2) ^ 2))) -
-        ((((6 : ℕ) : ℝ) * ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-            ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-          (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5) *
-            ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-              (r₀ ^ 2) ^ 2))))) = 72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2) := by
-      have hu6 := lj_upow_six σ r₀ hσ hr₀
-      have hu10 : (σ / r₀) ^ 10 = (σ / r₀) ^ 4 * (σ / r₀) ^ 6 := by ring
-      have hu11 : (σ / r₀) ^ 11 = (σ / r₀) ^ 5 * (σ / r₀) ^ 6 := by ring
-      have hD2red : ((4 * ε) * (((((12 : ℕ) : ℝ) * ((((11 : ℕ) : ℝ)) * (σ / r₀) ^ 10 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-              ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-            (((12 : ℕ) : ℝ) * (σ / r₀) ^ 11) *
-              ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-                (r₀ ^ 2) ^ 2))) -
-          ((((6 : ℕ) : ℝ) * ((((5 : ℕ) : ℝ)) * (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2))) *
-              ((0 * r₀ - σ * 1) / r₀ ^ 2) +
-            (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5) *
-              ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-                (r₀ ^ 2) ^ 2))))) =
-          144 * ε * ((σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2) := by
-        set F0v := ((0 * r₀ - σ * 1) / r₀ ^ 2)
-        set QF0v := ((((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-          (r₀ ^ 2) ^ 2))
-        rw [hu10, hu11, hu6]
-        push_cast
-        ring
-
-      have hF0simp : ((0 * r₀ - σ * 1) / r₀ ^ 2) = -σ / r₀ ^ 2 := by
-        rw [div_eq_div_iff hr02 hr02]
-        ring
-      have hcore : (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2 = σ ^ 6 / r₀ ^ 8 := by
-        rw [hF0simp, div_pow, div_pow, neg_sq]
-        rw [show (r₀ ^ 2) ^ 2 = r₀ ^ 4 from by ring]
-        have e1 : (4 + 2 : ℕ) = 6 := rfl
-        have e2 : (4 + 4 : ℕ) = 8 := rfl
-        rw [div_mul_div_comm, ← pow_add, ← pow_add, e1, e2]
-      have hr08 : r₀ ^ 8 = 2 * Real.rpow 2 (1 / 3) * σ ^ 8 := by
-        have e : r₀ ^ 8 = r₀ ^ 6 * r₀ ^ 2 := by ring
-        rw [e, lj_r0_pow_six σ r₀ hr₀, lj_r0_pow_two σ r₀ hr₀]
-        ring
-      have hBpos : 0 < Real.rpow 2 (1 / 3) := Real.rpow_pos_of_pos (by norm_num) _
-      have hσ' : σ ≠ 0 := ne_of_gt hσ
-      have hBσ2 : Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
-        mul_ne_zero (ne_of_gt hBpos) (pow_ne_zero 2 hσ')
-      have h8 : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 8 ≠ 0 :=
-        mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 8 hσ')
-      have h2d : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
-        mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 2 hσ')
-      have hinner : σ ^ 6 / (2 * Real.rpow 2 (1 / 3) * σ ^ 8) =
-          1 / (2 * Real.rpow 2 (1 / 3) * σ ^ 2) := by
-        rw [div_eq_div_iff h8 h2d]
-        ring
-      rw [hD2red, hcore, hr08, hinner, mul_one_div, div_eq_div_iff h2d hBσ2]
+    have h_T1 := lj_term_hasDerivAt σ r₀ hr0 ((12 : ℕ) : ℝ) 11 hF
+    have h_T2 := lj_term_hasDerivAt σ r₀ hr0 ((6 : ℕ) : ℝ) 5 hF
+    refine ((h_T1.sub h_T2).const_mul (4 * ε)).congr_deriv ?_
+    have hu6 := lj_upow_six σ r₀ hσ hr₀
+    have hu10 : (σ / r₀) ^ 10 = (σ / r₀) ^ 4 * (σ / r₀) ^ 6 := by ring
+    have hu11 : (σ / r₀) ^ 11 = (σ / r₀) ^ 5 * (σ / r₀) ^ 6 := by ring
+    trans 144 * ε * ((σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2)
+    · push_cast
+      rw [hu10, hu11, hu6]
       ring
-    rw [hD2] at h2
-    exact h2
+    have hF0simp : ((0 * r₀ - σ * 1) / r₀ ^ 2) = -σ / r₀ ^ 2 := by
+      rw [div_eq_div_iff hr02 hr02]
+      ring
+    have hcore : (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2 = σ ^ 6 / r₀ ^ 8 := by
+      rw [hF0simp, div_pow, div_pow, neg_sq]
+      rw [show (r₀ ^ 2) ^ 2 = r₀ ^ 4 from by ring]
+      have e1 : (4 + 2 : ℕ) = 6 := rfl
+      have e2 : (4 + 4 : ℕ) = 8 := rfl
+      rw [div_mul_div_comm, ← pow_add, ← pow_add, e1, e2]
+    have hr08 : r₀ ^ 8 = 2 * Real.rpow 2 (1 / 3) * σ ^ 8 := by
+      have e : r₀ ^ 8 = r₀ ^ 6 * r₀ ^ 2 := by ring
+      rw [e, lj_r0_pow_six σ r₀ hr₀, lj_r0_pow_two σ r₀ hr₀]
+      ring
+    have hBpos : 0 < Real.rpow 2 (1 / 3) := Real.rpow_pos_of_pos (by norm_num) _
+    have hσ' : σ ≠ 0 := ne_of_gt hσ
+    have hBσ2 : Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
+      mul_ne_zero (ne_of_gt hBpos) (pow_ne_zero 2 hσ')
+    have h8 : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 8 ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 8 hσ')
+    have h2d : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 2 hσ')
+    have hinner : σ ^ 6 / (2 * Real.rpow 2 (1 / 3) * σ ^ 8) =
+        1 / (2 * Real.rpow 2 (1 / 3) * σ ^ 2) := by
+      rw [div_eq_div_iff h8 h2d]
+      ring
+    rw [hcore, hr08, hinner, mul_one_div, div_eq_div_iff h2d hBσ2]
+    ring
   -- Step 2: `deriv φ` agrees with the explicit function near `r₀`.
   have heq : (deriv (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6))) =ᶠ[nhds r₀]
       (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
@@ -362,26 +310,7 @@ are positive and `1 < n` (`bornLandeEnergy_neg_of_pos`). -/
 noncomputable def bornLandeEnergy (N_A M zPlus zMinus e eps0 r₀ n : ℝ) : ℝ :=
   -(N_A * M * zPlus * zMinus * e ^ 2 / (4 * Real.pi * eps0 * r₀)) * (1 - 1 / n)
 
-/-- The Born-Lande lattice energy is negative when all parameters are positive and `1 < n`. -/
-
-lemma bornLandeEnergy_neg_of_pos (N_A M zPlus zMinus e eps0 r₀ n : ℝ)
-    (hNA : 0 < N_A) (hM : 0 < M) (hZp : 0 < zPlus) (hZm : 0 < zMinus)
-    (he : 0 < e) (heps : 0 < eps0) (hr : 0 < r₀) (hn : 1 < n) :
-    bornLandeEnergy N_A M zPlus zMinus e eps0 r₀ n < 0 := by
-  have hfac : 0 < 1 - 1 / n := by
-    have hnpos : (0 : ℝ) < n := by linarith
-    rw [sub_pos, div_lt_one hnpos]
-    exact hn
-  have hmain : 0 < N_A * M * zPlus * zMinus * e ^ 2 / (4 * Real.pi * eps0 * r₀) := by
-    apply div_pos _ _
-    · positivity
-    · positivity
-  simp only [bornLandeEnergy]
-  rw [neg_mul]
-  exact neg_lt_zero.mpr (mul_pos hmain hfac)
-
 /-- The Born-Lande factor `1 - 1 / n` lies strictly between `0` and `1`. -/
-
 lemma bornLandeEnergy_factor_mem (n : ℝ) (hn : 1 < n) : 0 < 1 - 1 / n ∧ 1 - 1 / n < 1 := by
   have hnpos : (0 : ℝ) < n := by linarith
   constructor
@@ -389,6 +318,20 @@ lemma bornLandeEnergy_factor_mem (n : ℝ) (hn : 1 < n) : 0 < 1 - 1 / n ∧ 1 - 
     exact hn
   · have h1n : (0 : ℝ) < 1 / n := div_pos one_pos hnpos
     linarith
+
+/-- The Born-Lande lattice energy is negative when all parameters are positive and `1 < n`. -/
+lemma bornLandeEnergy_neg_of_pos (N_A M zPlus zMinus e eps0 r₀ n : ℝ)
+    (hNA : 0 < N_A) (hM : 0 < M) (hZp : 0 < zPlus) (hZm : 0 < zMinus)
+    (he : 0 < e) (heps : 0 < eps0) (hr : 0 < r₀) (hn : 1 < n) :
+    bornLandeEnergy N_A M zPlus zMinus e eps0 r₀ n < 0 := by
+  have hfac : 0 < 1 - 1 / n := (bornLandeEnergy_factor_mem n hn).1
+  have hmain : 0 < N_A * M * zPlus * zMinus * e ^ 2 / (4 * Real.pi * eps0 * r₀) := by
+    apply div_pos _ _
+    · positivity
+    · positivity
+  simp only [bornLandeEnergy]
+  rw [neg_mul]
+  exact neg_lt_zero.mpr (mul_pos hmain hfac)
 
 
 end PairPotentials

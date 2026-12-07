@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/Degrees.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2db48eaf51e15f5db9ffab9328435ea814255dfaec885d36f4e733b9e273bb1d", "rationale": "Record the ATLAS-side changes already merged in a3ed8ed85bffd624fd4a87a529ab3305c637f7c7 (CSLibExt: retire copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: use the successors of the deprecated if_pos, if_neg, dif_pos, dif_neg, if_true and if_false. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e89c31c646ca2b1d36d8367df5abab2a0d0486156bd3053021675ddb796e6d39"}
+  ]
+}

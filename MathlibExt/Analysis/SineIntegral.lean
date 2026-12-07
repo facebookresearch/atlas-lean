@@ -54,7 +54,8 @@ namespace MathlibExt.Analysis.SineIntegral
 
 open Real Set Filter Topology
 
-/-- The sine integral `Si z = ∫₀ᶻ sinc u du`, `sinc u = sin u / u` (Mathlib's `Real.sinc`). -/
+/-- The sine integral `Si z = ∫₀ᶻ sinc u du` for real `z`, with `sinc 0 = 1` and
+`sinc u = sin u / u` for `u ≠ 0` (Mathlib's `Real.sinc`). -/
 noncomputable def sineIntegral (z : ℝ) : ℝ := ∫ u in (0 : ℝ)..z, sinc u
 
 private theorem hasDerivAt_expSinAux (t u : ℝ) :
@@ -81,6 +82,11 @@ private theorem integral_exp_mul_sin (t T : ℝ) :
   field_simp
   ring
 
+/-- `∫₀^∞ e^{-u t} dt = 1 / u` for `u > 0`. -/
+private theorem integral_exp_neg_mul_Ioi {u : ℝ} (hu : 0 < u) :
+    ∫ t in Ioi (0 : ℝ), exp (-(u * t)) = u⁻¹ := by
+  simpa [neg_mul] using integral_exp_mul_Ioi (neg_lt_zero.2 hu) 0
+
 /-- Laplace representation of the sine integral: writing `1 / u = ∫₀^∞ e^{-u t} dt` and
 swapping the integrals (Fubini),
 `Si T = ∫₀^∞ (1 - e^{-T t} (t sin T + cos T)) / (1 + t²) dt` for `T > 0`. -/
@@ -91,12 +97,8 @@ theorem sineIntegral_eq {T : ℝ} (hT : 0 < T) :
   have hF : Continuous (Function.uncurry F) := by unfold F; fun_prop
   have hinner : ∀ u, 0 < u → ∫ t in Ioi 0, ‖F u t‖ = |sin u| / u := by
     intro u hu
-    have h := integral_exp_mul_Ioi (neg_lt_zero.2 hu) 0
-    simp only [mul_zero, exp_zero] at h
     simp only [F, norm_mul, Real.norm_eq_abs, abs_exp]
-    rw [integral_mul_const]
-    simp_rw [neg_mul] at h ⊢
-    rw [h]
+    rw [integral_mul_const, integral_exp_neg_mul_Ioi hu]
     field_simp
   have hint : Integrable (Function.uncurry F)
       ((volume.restrict (Ioc 0 T)).prod (volume.restrict (Ioi 0))) := by
@@ -116,12 +118,8 @@ theorem sineIntegral_eq {T : ℝ} (hT : 0 < T) :
   have h1 : sineIntegral T = ∫ u in Ioc 0 T, ∫ t in Ioi 0, F u t := by
     rw [sineIntegral, intervalIntegral.integral_of_le hT.le]
     refine setIntegral_congr_fun measurableSet_Ioc fun u hu => ?_
-    have h := integral_exp_mul_Ioi (neg_lt_zero.2 hu.1) 0
-    simp only [mul_zero, exp_zero] at h
     simp only [F]
-    rw [integral_mul_const]
-    simp_rw [neg_mul] at h ⊢
-    rw [h, sinc_of_ne_zero hu.1.ne']
+    rw [integral_mul_const, integral_exp_neg_mul_Ioi hu.1, sinc_of_ne_zero hu.1.ne']
     field_simp
   rw [h1, integral_integral_swap hint]
   refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
@@ -166,10 +164,7 @@ theorem abs_sineIntegral_sub_le {T : ℝ} (hT : 0 < T) : |sineIntegral T - π / 
     field_simp
   rw [hsplit, sub_sub_cancel_left, abs_neg]
   have hI : ∫ t in Ioi 0, 2 * exp (-(T * t)) = 2 / T := by
-    rw [integral_const_mul]
-    have h := integral_exp_mul_Ioi (neg_lt_zero.2 hT) 0
-    simp only [mul_zero, exp_zero, neg_mul] at h
-    rw [h]
+    rw [integral_const_mul, integral_exp_neg_mul_Ioi hT]
     field_simp
   rw [← hI, ← Real.norm_eq_abs]
   exact norm_integral_le_of_norm_le (hexp.const_mul 2)

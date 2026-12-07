@@ -39,6 +39,69 @@ A game has an exact potential when one function on strategy profiles tracks ever
 
 - [Improvement paths in exact potential games](improvement-paths-in-exact-potential-games/README.md)
 
+## Threshold and cascade models on finite directed graphs
+
+- [Mem threshold Round](mem-threshold-round.md)
+- [Threshold Round final](threshold-round-final.md)
+- [Independent Cascade order Independent](independent-cascade-order-independent.md)
+- [Available Trials eq empty of active eq univ](available-trials-eq-empty-of-active-eq-u.md)
+- [Cascade Step of no trials](cascade-step-of-no-trials.md)
+- [Cascade Step card tried](cascade-step-card-tried.md)
+- [Not available Trials cascade Final](not-available-trials-cascade-final.md)
+- [Uniform Coordinates univ](uniform-coordinates-univ.md)
+- [Threshold Influence univ](threshold-influence-univ.md)
+- [Cascade Influence univ](cascade-influence-univ.md)
+
+## Coalitional equilibria in cost-minimization games
+
+- [Blocking a strict coalitional improvement](is-strong-equilibrium-iff-exists-cost-le.md)
+- [Cost equality in weak coalitional improvements](is-strong-nash-equilibrium-iff-cost-eq.md)
+- [Blocking a size-bounded coalitional improvement](is-kresilient-iff-exists-cost-le.md)
+- [Strong Nash implies strong equilibrium](is-strong-equilibrium-2.md)
+- [Strong equilibrium implies `k`-resilience](is-kresilient-2.md)
+- [Resilience at a smaller coalition bound](of-le.md)
+- [Strong equilibrium is full-size resilience for finitely many players](is-strong-equilibrium-iff-is-kresilient.md)
+- [Singleton resilience is pure Nash](is-kresilient-one-iff-is-pure-nash.md)
+- [Singleton resilience in the cost view of a strategic game](is-kresilient-one-cost-iff-is-nash.md)
+- [Strong equilibrium implies pure Nash](is-pure-nash-3.md)
+- [Strong Nash equilibrium implies pure Nash](is-pure-nash-2-2.md)
+
+## Unilateral deviation paths and their path integral
+
+- [Unilateral deviation step](is-unilateral-step.md)
+- [Unilateral steps as strategy-changing updates](is-unilateral-step-iff-ne-and-eq-update.md)
+- [Finite unilateral deviation path](unilateral-path.md)
+- [Path integral](path-integral.md)
+- [Path-integral formula](path-integral-eq-sum.md)
+- [Cost path integral when payoffs equal negative costs](neg-path-integral-eq-sum-cost-of-payoff.md)
+- [Closed unilateral path](is-closed.md)
+- [Endpoint criterion for closed paths](is-closed-iff.md)
+- [Simple closed unilateral path](is-simple-closed.md)
+- [Criterion for simple closed paths](is-simple-closed-iff.md)
+
+## Network coordination games
+
+- [Is Best Response true iff](is-best-response-true-iff.md)
+- [Adopters After mono](adopters-after-mono.md)
+- [Is Contagious iff eventually adopts](is-contagious-iff-eventually-adopts.md)
+
+## Computing costs in fair cost-sharing games
+
+- [Budget balance of fair cost sharing](social-cost-eq-network-cost.md)
+- [Two parallel links with fair cost sharing](parallel-links.md)
+- [Individual cost on parallel links](parallel-links-cost.md)
+- [Social cost on parallel links](parallel-links-social-cost.md)
+
+## Ordinal, generalized ordinal and weighted potentials
+
+- [Ordinal potential](is-ordinal-potential.md)
+- [Generalized ordinal potential](is-generalized-ordinal-potential.md)
+- [Weighted potential](is-weighted-potential.md)
+- [Ordinal comparisons on unilateral pairs](is-ordinal-potential-iff-forall-eq-off.md)
+- [Generalized ordinal comparisons by update](is-generalized-ordinal-potential-iff-for.md)
+- [Weighted potentials as exact potentials for divided costs](is-weighted-potential-iff-is-exact-poten.md)
+- [Unit weights and exact potentials](is-weighted-potential-one-iff-is-exact-p.md)
+
 ## Related topics
 
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version of congestion games, where Beckmann's potential plays the role of Rosenthal's.

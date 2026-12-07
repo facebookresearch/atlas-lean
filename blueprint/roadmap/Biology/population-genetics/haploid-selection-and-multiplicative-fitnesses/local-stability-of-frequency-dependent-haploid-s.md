@@ -1,7 +1,7 @@
 # Local stability of frequency-dependent selection and a mean-fitness counterexample
 
 Let $w_1,w_2:[0,1]\to(0,\infty)$ be $C^1$, and define the discrete
-haploid [selection map](../natural-selection-fisher-s-theorem-and-the-price/select.md)
+haploid [selection map](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
 $$F(x)=\frac{xw_1(x)}{\bar w(x)},\qquad
  \bar w(x)=xw_1(x)+(1-x)w_2(x).$$
@@ -46,11 +46,11 @@ maximum $\bar w(0)=1$: $x_0=0$ would remain fixed.
 
 ## Depends on
 
-- [Selection map](../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Selection map](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
 ## Background
 
-- [Mean-fitness increase for fixed fitnesses](../natural-selection-fisher-s-theorem-and-the-price/mean-fitness-le-mean-fitness-select.md)
+- [Mean-fitness increase for fixed fitnesses](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-le-mean-fitness-select.md)
 
 ## Expansion
 

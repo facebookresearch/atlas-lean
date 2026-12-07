@@ -21,7 +21,7 @@ counterexample shows.
 The pages cite P01, J. Pearl, *Direct and indirect effects*, UAI 2001, 411-420 (technical report
 R-273, <https://ftp.cs.ucla.edu/pub/stat_ser/R273-U.pdf>), and P14, J. Pearl, *Interpretation and
 identification of causal mediation*, Psychological Methods, 2014 (technical report R-389,
-<https://ftp.cs.ucla.edu/pub/stat_ser/r389.pdf>). They also cite J. Pearl, *Causality*, Cambridge
+[Interpretation and identification of causal mediation](https://ftp.cs.ucla.edu/pub/stat_ser/r389.pdf)). They also cite J. Pearl, *Causality*, Cambridge
 University Press, 2000 (Pearl 2000), and C. Avin, I. Shpitser and J. Pearl, *Identifiability of
 path-specific effects*, IJCAI 2005 (Avin, Shpitser and Pearl 2005).
 

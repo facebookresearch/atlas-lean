@@ -38,7 +38,10 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import MathlibExt.Probability.Distributions.ChiSquare
-public import MathlibExt.Probability.Statistics.KruskalWallis
+public import MathlibExt.Probability.Statistics.KruskalWallisBounds
+public import MathlibExt.Probability.Statistics.KruskalWallisDistributionFree
+public import MathlibExt.Probability.Statistics.KruskalWallisVariance
+public import MathlibExt.Probability.Statistics.KruskalWallisRankSumMoments
 public import MathlibExt.Probability.Statistics.Measurement.Scales
 
 @[expose] public section
@@ -47,78 +50,21 @@ namespace WantedExt.Probability.Statistics.KruskalWallisWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
+open MathlibExt.Probability.Statistics
 
 variable {C N : ℕ}
 
-/-- **Average over rankings.** The average of `f` over all `N!` rankings (the null
-distribution). -/
-noncomputable def permAverage (f : Equiv.Perm (Fin N) → ℝ) : ℝ :=
-  (∑ σ, f σ) / (N.factorial : ℝ)
+/-- **Average over rankings.** Moved to
+`MathlibExt.Probability.Statistics.KruskalWallis.permAverage`. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.permAverage
+  (since := "2026-12-01")]
+noncomputable alias permAverage := MathlibExt.Probability.Statistics.KruskalWallis.permAverage
 
-/-- **Null moments of the rank sums.**
-For an assignment `g` of `N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform
-law on rankings, `E R_i = n_i (N + 1)/2`, `Var R_i = n_i (N - n_i)(N + 1)/12`, and for `i ≠ j`,
-`Cov(R_i, R_j) = -n_i n_j (N + 1)/12`.
-
-Sources: W. H. Kruskal and W. A. Wallis, "Use of ranks in one-criterion variance analysis", J. Amer.
-Statist. Assoc. 47 (1952) 583–621, Section 3; W. H. Kruskal, "A nonparametric test for the several
-sample problem", Ann. Math. Statist. 23 (1952) 525–540, p. 527. -/
-public theorem_wanted rankSum_moments (g : Fin N → Fin C) (hN : 2 ≤ N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    (∀ i, permAverage (fun σ => (rankSum g σ i : ℝ)) = sampleSize g i * (N + 1) / 2) ∧
-      (∀ i, permAverage (fun σ => ((rankSum g σ i : ℝ) - sampleSize g i * (N + 1) / 2) ^ 2) =
-        sampleSize g i * (N - sampleSize g i) * (N + 1) / 12) ∧
-      ∀ i j, i ≠ j → permAverage (fun σ =>
-          ((rankSum g σ i : ℝ) - sampleSize g i * (N + 1) / 2) *
-            ((rankSum g σ j : ℝ) - sampleSize g j * (N + 1) / 2)) =
-        -(sampleSize g i * sampleSize g j * (N + 1) / 12)
-
-/-- **Null mean and variance of `H`.** For an assignment `g` of
-`N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform law on rankings,
-`E H = C - 1` and
-`Var H = 2 (C - 1) - 2 (3C² - 6C + N (2C² - 6C + 1)) / (5 N (N + 1)) - (6/5) ∑_i 1 / n_i`.
-
-Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, p. 526 and p. 535, equations (6.2)–(6.5). -/
-public theorem_wanted kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 ≤ N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    permAverage (kruskalWallis g) = C - 1 ∧
-      permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
-        2 * (C - 1) - 2 * (3 * C ^ 2 - 6 * C + N * (2 * C ^ 2 - 6 * C + 1)) / (5 * N * (N + 1)) -
-          6 / 5 * ∑ i, 1 / (sampleSize g i : ℝ)
-
-/-- **Range of `H`.** For an assignment `g` of `N ≥ 1`
-positions to `C` samples of sizes `n_i ≥ 1` and every ranking `σ`,
-`0 ≤ H ≤ (N³ - ∑ n_i³) / (N (N + 1))`, and some ranking attains the upper bound.
-
-Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, p. 535, equations (7.1)–(7.2); the lower bound is derived. -/
-public theorem_wanted kruskalWallis_bounds (g : Fin N → Fin C) (hN : 0 < N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    (∀ σ, 0 ≤ kruskalWallis g σ ∧
-      kruskalWallis g σ ≤ ((N : ℝ) ^ 3 - ∑ i, (sampleSize g i : ℝ) ^ 3) / (N * (N + 1))) ∧
-      ∃ σ, kruskalWallis g σ = ((N : ℝ) ^ 3 - ∑ i, (sampleSize g i : ℝ) ^ 3) / (N * (N + 1))
-
-/-- **Distribution-freeness.** Let `μ`
-be a probability measure, `X_1, …, X_N : Ω → ℝ` independent measurable random variables with a
-common law (`X_k` and `X_l` have the same law for all `k, l`) that has no atoms, and `g` an
-assignment of the `N` positions to `C` samples. For every real `h`, the probability that the
-ranks `sampleRank (fun j => X_j) k = 1 + #{j | X_j < X_k}` are `σ k + 1` for a permutation `σ` of
-`Fin N` whose Kruskal–Wallis statistic is
-`h` equals the number of permutations `σ` with `H(σ) = h`, divided by `N!`. (The ranks form a
-permutation almost surely, so this is the law of `H` of the sample ranks.)
-
-Sources: W. H. Kruskal and W. A. Wallis, "Use of ranks in one-criterion variance analysis", J. Amer.
-Statist. Assoc. 47 (1952) 583–621, Section 1; W. H. Kruskal, "A nonparametric test for the several
-sample problem", Ann. Math. Statist. 23 (1952) 525–540, p. 525. -/
-public theorem_wanted kruskalWallis_distributionFree {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Fin N → Ω → ℝ) (hX : ∀ k, Measurable (X k))
-    (hind : iIndepFun X μ) (hid : ∀ k l, μ.map (X k) = μ.map (X l))
-    (hcont : ∀ k, NoAtoms (μ.map (X k))) (g : Fin N → Fin C) (h : ℝ) :
-    μ.real {ω | ∃ σ : Equiv.Perm (Fin N), (∀ k, (σ k : ℕ) + 1 = sampleRank (fun j => X j ω) k) ∧
-        kruskalWallis g σ = h} =
-      ((Finset.univ.filter fun σ : Equiv.Perm (Fin N) => kruskalWallis g σ = h).card : ℝ) /
-        N.factorial
+/-- **Null moments of the rank sums.** Moved to
+`MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments`. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
+  (since := "2026-12-01")]
+alias rankSum_moments := MathlibExt.Probability.Statistics.KruskalWallis.rankSum_moments
 
 /-- **The chi-square limit.** Let `C ≥ 2`, and for each `m` let `g m` be
 an assignment of `N_m` positions to `C` samples of sizes `n_i(m)`, with `N_m → ∞` and
@@ -134,7 +80,19 @@ public theorem_wanted tendsto_kruskalWallis_chiSquare (hC : 2 ≤ C) (Nm : ℕ �
     (hNm : Tendsto Nm atTop atTop)
     (hfrac : ∀ i, Tendsto (fun m => (sampleSize (g m) i : ℝ) / Nm m) atTop (𝓝 (ν i)))
     (f : BoundedContinuousFunction ℝ ℝ) :
-    Tendsto (fun m => permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
+    Tendsto (fun m => KruskalWallis.permAverage (fun σ => f (kruskalWallis (g m) σ))) atTop
       (𝓝 (∫ x, f x ∂(chiSquareMeasure (C - 1))))
+
+/-- The distribution-free law, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+  (since := "2026-12-02")]
+alias kruskalWallis_distributionFree :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_distributionFree
+
+/-- The null mean and variance, now proved in the Kruskal–Wallis library. -/
+@[deprecated MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
+  (since := "2026-12-02")]
+alias kruskalWallis_mean_variance :=
+  MathlibExt.Probability.Statistics.KruskalWallis.kruskalWallis_mean_variance
 
 end WantedExt.Probability.Statistics.KruskalWallisWanted

@@ -1,6 +1,6 @@
 # Weighted LD amplitude with the admixed population as reference
 
-Let $M$ be a [drift model](../patterson-s-f-statistics/drift-model.md) on an s-finite measure $\mu$ with lineage weights $w$, and let $A, B, C$ be populations with $w(C, \cdot) = \alpha\, w(A, \cdot) + (1 - \alpha)\, w(B, \cdot)$ for a real $\alpha$ (no drift in $C$ after the pulse). Then for every real $r$ and natural number $n$, the [weighted LD integral](weighted-ld.md) with references $A$ and $C$ is
+Let $M$ be a [drift model](../f-statistics/patterson-s-f-statistics/drift-model.md) on an s-finite measure $\mu$ with lineage weights $w$, and let $A, B, C$ be populations with $w(C, \cdot) = \alpha\, w(A, \cdot) + (1 - \alpha)\, w(B, \cdot)$ for a real $\alpha$ (no drift in $C$ after the pulse). Then for every real $r$ and natural number $n$, the [weighted LD integral](weighted-ld.md) with references $A$ and $C$ is
 
 $$W = 2 \alpha (1 - \alpha)^3 (1 - r)^n\, f_2(A, B)^2$$
 

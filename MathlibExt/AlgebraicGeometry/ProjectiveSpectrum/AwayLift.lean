@@ -72,19 +72,25 @@ lemma HomogeneousLocalization.Away.lift_congr {ρ ρ' : A →+* T} (h : ρ = ρ'
   subst h
   rfl
 
+/-- A ring map `ψ : A_(s) → T` with `ρ s ^ n * ψ (a / s ^ n) = ρ a` for all fractions `a / s ^ n` is
+`HomogeneousLocalization.Away.lift`. -/
+private lemma HomogeneousLocalization.Away.eq_lift_of_mul_pow {ρ : A →+* T} {s : A} {d : ℕ}
+    (hd : s ∈ 𝒜 d) (hu : IsUnit (ρ s)) (ψ : Away 𝒜 s →+* T)
+    (hψ : ∀ (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)), ρ s ^ n * ψ (Away.mk 𝒜 hd n a ha) = ρ a) :
+    ψ = Away.lift 𝒜 ρ s hu := by
+  refine RingHom.ext fun y => ?_
+  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hd y
+  refine (hu.pow n).mul_left_cancel ?_
+  rw [hψ, Away.lift_mk_mul]
+
 /-- For homogeneous `f` and `g`, `HomogeneousLocalization.Away.lift` is compatible with the
 localization map `awayMap : A_(f) → A_(f g)`. -/
 lemma HomogeneousLocalization.Away.lift_comp_awayMap (ρ : A →+* T) {f g x : A} {d e : ℕ}
     (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 e) (hx : x = f * g) (hux : IsUnit (ρ x)) (huf : IsUnit (ρ f)) :
     (Away.lift 𝒜 ρ x hux).comp (awayMap 𝒜 hg hx) = Away.lift 𝒜 ρ f huf := by
-  refine RingHom.ext fun y => ?_
-  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hf y
-  rw [RingHom.comp_apply, awayMap_mk]
-  refine (hux.pow n).mul_left_cancel ?_
-  rw [Away.lift_mk_mul]
-  have h2 := Away.lift_mk_mul 𝒜 ρ huf hf n a ha
+  refine Away.eq_lift_of_mul_pow 𝒜 hf huf _ fun n a ha => (hux.pow n).mul_left_cancel ?_
+  rw [RingHom.comp_apply, awayMap_mk, mul_left_comm (ρ x ^ n) (ρ f ^ n), Away.lift_mk_mul]
   simp only [hx, map_mul, map_pow, mul_pow]
-  rw [← h2]
   ring
 
 /-- For homogeneous `s`, `HomogeneousLocalization.Away.lift` is compatible with the map
@@ -94,26 +100,17 @@ lemma HomogeneousLocalization.Away.lift_comp_map {B τ : Type u} [CommRing B] [S
     {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hu : IsUnit (ρ (f s))) :
     (Away.lift ℬ ρ (f s) hu).comp (Away.map f s) =
       Away.lift 𝒜 (ρ.comp (f : A →+* B)) s hu := by
-  refine RingHom.ext fun y => ?_
-  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hs y
-  rw [RingHom.comp_apply, Away.map_mk]
-  refine (hu.pow n).mul_left_cancel ?_
-  rw [Away.lift_mk_mul]
-  have h2 := Away.lift_mk_mul 𝒜 (ρ.comp (f : A →+* B)) hu hs n a ha
-  simpa using h2.symm
+  refine Away.eq_lift_of_mul_pow 𝒜 hs hu _ fun n a ha => ?_
+  rw [RingHom.comp_apply _ (Away.map f s), Away.map_mk]
+  exact Away.lift_mk_mul ℬ ρ hu (f.map_mem hs) n (f a) (f.map_mem ha)
 
 /-- For homogeneous `s`, composing `HomogeneousLocalization.Away.lift` with a ring map `φ` is the
 lift of `φ ∘ ρ`. -/
 lemma HomogeneousLocalization.Away.comp_lift {T' : Type u} [CommRing T'] (φ : T →+* T')
     (ρ : A →+* T) {s : A} {d : ℕ} (hd : s ∈ 𝒜 d) (hu : IsUnit (ρ s)) :
     φ.comp (Away.lift 𝒜 ρ s hu) = Away.lift 𝒜 (φ.comp ρ) s (hu.map φ) := by
-  refine RingHom.ext fun y => ?_
-  obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hd y
-  refine ((hu.map φ).pow n).mul_left_cancel ?_
-  have h1 := Away.lift_mk_mul 𝒜 (φ.comp ρ) (hu.map φ) hd n a ha
-  have h2 := congrArg φ (Away.lift_mk_mul 𝒜 ρ hu hd n a ha)
-  simp only [RingHom.comp_apply, map_mul, map_pow] at h1 h2 ⊢
-  rw [h1, h2]
+  refine Away.eq_lift_of_mul_pow 𝒜 hd (hu.map φ) _ fun n a ha => ?_
+  simpa using congrArg φ (Away.lift_mk_mul 𝒜 ρ hu hd n a ha)
 
 /-- The `T`-point of `Proj 𝒜` given by `ρ` does not depend on the standard open `D₊(s)` used to
 write it: for `s`, `s'` of positive degree with `ρ s`, `ρ s'` units, the two composites

@@ -71,7 +71,7 @@ private theorem conv_eq {m n : ℤ} (f : HomComplex.Cochain C A m)
       (HomComplex.Cochain.tensor f g) (zero_add (m + n))).comp
     (HomComplex.Cochain.ofHom (MonObj.mul (X := A))) (add_zero (m + n)) := by
   unfold conv
-  rw [tensorCochain_eq_tensor]
+  rfl
 
 /-- Let R be a commutative ring, C a dg R-coalgebra and A a dg R-algebra, both integer cochain
 complexes. Assume all graded tensor coproducts exist, tensoring preserves zero on both sides,
