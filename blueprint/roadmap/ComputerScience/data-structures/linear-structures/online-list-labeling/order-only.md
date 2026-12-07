@@ -1,4 +1,4 @@
 # Order Only
 
-On reachable legal histories, the distribution of slot assignments factors through a
-single rank-only kernel, so order-equivalent inputs cannot reveal universe values.
+On reachable legal histories, the distribution of the next slot assignment depends only on
+the rank history and the past slot assignments, through a single kernel.

@@ -71,7 +71,8 @@ noncomputable def executionFrom {α : Type*} [LinearOrder α] {n m : ℕ}
   | op :: remaining => (policy (seen ++ [op]) past).bind fun next =>
       executionFrom policy (seen ++ [op]) (past ++ [next]) remaining
 
-/-- The input is fixed before random choices; the initial array is empty. -/
+/-- The joint distribution of the list of layouts produced by `policy` on the fixed operation list
+`ops`, one layout after each operation, starting with an empty array. -/
 noncomputable def executionLaw {α : Type*} [LinearOrder α] {n m : ℕ}
     (policy : Policy α n m) (ops : List (Operation α)) : PMF (List (Layout α n m)) :=
   executionFrom policy [] [] ops
@@ -90,8 +91,8 @@ def Layout.slots {α : Type*} [LinearOrder α] {n m : ℕ}
 def RankPolicy (m : ℕ) :=
   List (Operation ℕ) → List (List (Option (Fin m))) → PMF (List (Option (Fin m)))
 
-/-- On reachable legal histories, the distribution of slot assignments factors through a
-single rank-only kernel, so order-equivalent inputs cannot reveal universe values. -/
+/-- On reachable legal histories, the distribution of the next slot assignment depends only on
+the rank history and the past slot assignments, through a single kernel. -/
 def OrderOnly {α : Type*} [LinearOrder α] {n m : ℕ} (policy : Policy α n m) : Prop :=
   ∃ choose : RankPolicy m,
     ∀ (seen : List (Operation α)) (op : Operation α), Legal n (seen ++ [op]) →
@@ -115,7 +116,7 @@ def relabelingCost {α : Type*} [LinearOrder α] {n m : ℕ}
     before.bind (fun layout => layout.label x) ≠ after.label x).card +
       (before.elim ∅ Layout.elements \ after.elements).card
 
-/-- Exact real slack parameterization of the integer slot count, without a rounding convention. -/
+/-- The slot count `m` equals `(1 + ε) n` exactly for the given real `ε ≥ 0`, with no rounding. -/
 def SlackRegime (n m : ℕ) (ε : ℝ) : Prop :=
   0 ≤ ε ∧ (m : ℝ) = (1 + ε) * (n : ℝ)
 

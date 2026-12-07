@@ -1,3 +1,3 @@
 # Slack Regime
 
-Exact real slack parameterization of the integer slot count, without a rounding convention.
+The slot count `m` equals `(1 + ε) n` exactly for the given real `ε ≥ 0`, with no rounding.
