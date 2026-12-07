@@ -84,11 +84,8 @@ private theorem circleIntegrable_of_ball {f : ℂ → E} {a : ℂ} {R r : ℝ}
     (hf : ∀ z ∈ ball a R, z ≠ a → DifferentiableAt ℂ f z) (hr : 0 < r) (hrR : r < R) :
     CircleIntegrable f a r := by
   refine ContinuousOn.circleIntegrable hr.le fun z hz ↦ ?_
-  rw [mem_sphere] at hz
-  refine (hf z (by rw [mem_ball, hz]; exact hrR) ?_).continuousAt.continuousWithinAt
-  rintro rfl
-  rw [dist_self] at hz
-  exact hr.ne hz
+  exact (hf z (sphere_subset_ball hrR hz) (ne_of_mem_sphere hz hr.ne')).continuousAt
+    |>.continuousWithinAt
 
 private theorem residue_eq_of_ball {f : ℂ → E} {a : ℂ} {R r : ℝ}
     (hf : ∀ z ∈ ball a R, z ≠ a → DifferentiableAt ℂ f z) (hr : 0 < r) (hrR : r < R) :
@@ -156,11 +153,10 @@ theorem residue_eq_zero_of_eventually_differentiableAt {f : ℂ → E} {a : ℂ}
     (hf : ∀ᶠ z in 𝓝 a, DifferentiableAt ℂ f z) : residue f a = 0 := by
   obtain ⟨R, hR, hball⟩ := Metric.eventually_nhds_iff_ball.mp hf
   have hr : 0 < R / 2 := half_pos hR
+  have hfR : DifferentiableOn ℂ f (ball a R) := fun z hz ↦ (hball z hz).differentiableWithinAt
   rw [residue_eq_of_ball (f := f) (fun z hz _ ↦ hball z hz) hr (half_lt_self hR),
-    circleIntegral_eq_zero_of_differentiable_on_off_countable hr.le countable_empty
-      (fun z hz ↦ (hball z (closedBall_subset_ball (half_lt_self hR) hz)).continuousAt
-        |>.continuousWithinAt)
-      (fun z hz ↦ hball z (ball_subset_ball (half_lt_self hR).le hz.1)), smul_zero]
+    (hfR.diffContOnCl_ball (closedBall_subset_ball (half_lt_self hR))).circleIntegral_eq_zero
+      hr.le, smul_zero]
 
 omit [CompleteSpace E] in
 private theorem circleIntegral_comp_add_const (f : ℂ → E) (a c : ℂ) (r : ℝ) :
@@ -267,14 +263,10 @@ theorem residue_comp_mul_deriv {f φ : ℂ → ℂ} {w₀ : ℂ}
   rw [residue_eq_of_ball hh hρ hρρ₀]
   -- The image of the circle `C(w₀, ρ)` under `φ`.
   set γ := circlePath w₀ ρ
-  have hγ : range γ ⊆ ball w₀ ρ₀ := (range_circlePath_subset w₀ ρ).trans fun w hw ↦ by
-    rw [mem_sphere, abs_of_pos hρ] at hw
-    rw [mem_ball, hw]
-    exact hρρ₀
-  have hγw₀ : ∀ w ∈ range γ, w ≠ w₀ := fun w hw h ↦ by
-    have := range_circlePath_subset w₀ ρ hw
-    rw [h, mem_sphere, dist_self, abs_of_pos hρ] at this
-    exact hρ.ne this
+  have hγs : range γ ⊆ sphere w₀ ρ := by
+    simpa only [abs_of_pos hρ] using range_circlePath_subset w₀ ρ
+  have hγ : range γ ⊆ ball w₀ ρ₀ := hγs.trans (sphere_subset_ball hρρ₀)
+  have hγw₀ : ∀ w ∈ range γ, w ≠ w₀ := fun w hw ↦ ne_of_mem_sphere (hγs hw) hρ.ne'
   set Γ := γ.map' (hTd.continuousOn.mono hγ)
   have hcv : ∀ k : ℂ → ℂ, ∫ᶜ ζ in Γ, k ζ • ContinuousLinearMap.id ℂ ℂ =
       ∮ w in C(w₀, ρ), k (φ w) * deriv φ w := fun k ↦ by
@@ -284,13 +276,9 @@ theorem residue_comp_mul_deriv {f φ : ℂ → ℂ} {w₀ : ℂ}
     refine .of_contDiffOn ?_
     have hc : ContDiffOn ℝ 1 (fun t : ℝ ↦ φ (circleMap w₀ ρ (2 * π * t))) (Icc 0 1) := by
       refine ((hTd.contDiffOn isOpen_ball).restrict_scalars ℝ).comp_contDiff
-        ((contDiff_circleMap w₀ ρ).comp (contDiff_const.mul contDiff_id)) (fun t ↦ ?_) |>.contDiffOn
-      have h := circleMap_mem_sphere' w₀ ρ (2 * π * t)
-      rw [mem_sphere, abs_of_pos hρ] at h
-      rw [mem_ball]
-      change dist (circleMap w₀ ρ (2 * π * t)) w₀ < ρ₀
-      rw [h]
-      exact hρρ₀
+        ((contDiff_circleMap w₀ ρ).comp (contDiff_const.mul contDiff_id))
+        (fun t ↦ sphere_subset_ball hρρ₀ (circleMap_mem_sphere w₀ hρ.le (2 * π * t)))
+        |>.contDiffOn
     exact hc.congr fun t ht ↦ by
       change φ (γ.extend t) = _
       rw [circlePath_extend_eqOn w₀ ρ ht]
@@ -301,6 +289,7 @@ theorem residue_comp_mul_deriv {f φ : ℂ → ℂ} {w₀ : ℂ}
   -- Cauchy's theorem for the cycle `Γ - C(a, R / 2)` in the punctured disc.
   have hR2 : 0 < R / 2 := half_pos hR
   have hR2R : R / 2 < R := half_lt_self hR
+  have hcl : closedBall w₀ ρ ⊆ ball w₀ ρ₀ := closedBall_subset_ball hρρ₀
   have hhom : ∀ z ∉ ball a R \ {a}, windingNumber Γ z =
       ∑ b ∈ ({a} : Finset ℂ), windingNumber (circlePath b (R / 2)) z := by
     intro z hz
@@ -309,53 +298,39 @@ theorem residue_comp_mul_deriv {f φ : ℂ → ℂ} {w₀ : ℂ}
     · -- around `a`: both curves wind once
       obtain rfl : z = a := mem_singleton_iff.mp (not_not.mp hza)
       rw [windingNumber_circlePath_of_mem_ball (mem_ball_self hR2)]
-      have hsph : ∀ w ∈ sphere w₀ ρ, w ∈ ball w₀ ρ₀ ∧ w ≠ w₀ := fun w hw ↦ by
-        rw [mem_sphere] at hw
-        refine ⟨by rw [mem_ball, hw]; exact hρρ₀, fun h ↦ ?_⟩
-        rw [h, dist_self] at hw
-        exact hρ.ne hw
       have heq : EqOn (fun w ↦ (φ w - a)⁻¹ * deriv φ w)
           (fun w ↦ (w - w₀)⁻¹ + deriv U w / U w) (sphere w₀ ρ) := fun w hw ↦ by
-        obtain ⟨hwb, hne⟩ := hsph w hw
+        have hwb := sphere_subset_ball hρρ₀ hw
+        have hne := ne_of_mem_sphere hw hρ.ne'
         have h1 : φ w - a = (w - w₀) * U w := by rw [hTU w]; ring
         have h2 : w - w₀ ≠ 0 := sub_ne_zero.mpr hne
         have h3 := hUne w hwb
         simp only
         rw [h1, hderivT w hwb]
         field_simp
-      have hcl : closedBall w₀ ρ ⊆ ball w₀ ρ₀ := closedBall_subset_ball hρρ₀
-      have hq : DifferentiableOn ℂ (fun w ↦ deriv U w / U w) (closedBall w₀ ρ) :=
-        (hU'd.div hUd hUne).mono hcl
+      have hq : DiffContOnCl ℂ (fun w ↦ deriv U w / U w) (ball w₀ ρ) :=
+        (hU'd.div hUd hUne).diffContOnCl_ball hcl
       rw [circleIntegral.integral_congr hρ.le heq, circleIntegral.integral_add
-        ((circleIntegrable_sub_inv_iff).mpr (Or.inr fun h ↦ by
-          rw [mem_sphere, dist_self, abs_of_pos hρ] at h
-          exact hρ.ne h))
-        (hq.continuousOn.mono sphere_subset_closedBall |>.circleIntegrable hρ.le),
-        circleIntegral.integral_sub_center_inv w₀ hρ.ne',
-        circleIntegral_eq_zero_of_differentiable_on_off_countable hρ.le countable_empty
-          hq.continuousOn fun w hw ↦ hq.differentiableAt (mem_of_superset
-            (isOpen_ball.mem_nhds hw.1) ball_subset_closedBall),
+        ((circleIntegrable_sub_inv_iff).mpr (Or.inr fun h ↦
+          ne_of_mem_sphere h (abs_pos_of_pos hρ).ne' rfl))
+        (hq.continuousOn_ball.mono sphere_subset_closedBall |>.circleIntegrable hρ.le),
+        circleIntegral.integral_sub_center_inv w₀ hρ.ne', hq.circleIntegral_eq_zero hρ.le,
         add_zero, inv_mul_cancel₀ two_pi_I_ne_zero]
     · -- around points outside `ball a R`: neither curve winds
       rw [windingNumber_circlePath_of_notMem_closedBall hR2.le fun h ↦ hzR
         (closedBall_subset_ball hR2R h)]
-      have hcl : closedBall w₀ ρ ⊆ ball w₀ ρ₀ := closedBall_subset_ball hρρ₀
-      have hq : DifferentiableOn ℂ (fun w ↦ (φ w - z)⁻¹ * deriv φ w) (closedBall w₀ ρ) :=
+      have hq : DiffContOnCl ℂ (fun w ↦ (φ w - z)⁻¹ * deriv φ w) (ball w₀ ρ) :=
         (((hTd.sub_const z).inv fun w hw h ↦ hzR (sub_eq_zero.mp h ▸ hTball w hw)).mul
-          hT'd).mono hcl
-      rw [circleIntegral_eq_zero_of_differentiable_on_off_countable hρ.le countable_empty
-        hq.continuousOn fun w hw ↦ hq.differentiableAt (mem_of_superset (isOpen_ball.mem_nhds
-          hw.1) ball_subset_closedBall), mul_zero]
+          hT'd).diffContOnCl_ball hcl
+      rw [hq.circleIntegral_eq_zero hρ.le, mul_zero]
   have key := curveIntegral_eq_sum_circleIntegral ((isOpen_ball).sdiff isClosed_singleton) hΓ hΓΩ
     (F := {a}) (r := fun _ ↦ R / 2) (fun b hb ↦ by
       rw [Finset.mem_singleton] at hb
       subst hb
       intro z hz
-      rw [mem_sphere, abs_of_pos hR2] at hz
-      refine ⟨by rw [mem_ball, hz]; exact hR2R, fun h ↦ ?_⟩
-      rw [mem_singleton_iff] at h
-      rw [h, dist_self] at hz
-      exact hR2.ne hz) hhom (differentiableOn_ball_diff hgR)
+      rw [abs_of_pos hR2] at hz
+      exact ⟨sphere_subset_ball hR2R hz, ne_of_mem_sphere hz hR2.ne'⟩)
+    hhom (differentiableOn_ball_diff hgR)
   rw [hcv, Finset.sum_singleton] at key
   rw [key, residue_eq_of_ball hgR hR2 hR2R]
 
