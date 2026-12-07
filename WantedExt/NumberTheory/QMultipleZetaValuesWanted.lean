@@ -50,7 +50,8 @@ proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardP
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
-`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`.
+`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`, and the
+definitions `oozT` and `stuffleComb` are defined there.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
