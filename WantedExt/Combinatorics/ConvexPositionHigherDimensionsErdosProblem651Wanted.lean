@@ -27,7 +27,7 @@ namespace MathlibExt.Combinatorics.ConvexPositionHigherDimensionsErdosProblem651
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #651, https://www.erdosproblems.com/651.
-UnsolvedMath record UM-30006970 (`EP-651`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006970 (`EP-651`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 General position is MathlibExt's `IsGeneralPosition ℝ k` (any at most `k + 1` of the points are
 affinely independent); `n` points
