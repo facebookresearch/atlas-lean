@@ -812,13 +812,14 @@ GENERIC_REMAINDER = re.compile(r"(?i:conjecture|statement|claim|question|problem
                                r"|One|Two|Three|Four|Five)?")
 
 
-def name_title(short: str, name: str = "", declared=()) -> str:
+def name_title(short: str, name: str = "", declared=(), folder: tuple[str, ...] = ()) -> str:
     """The title a declaration's page takes from its name, when its docstring opens with no bold title. A name that
     gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict: the negation
     of X, or X itself, as "X (claim)" when its module also declares an X (in *declared*, the last name components of
     the module's declarations), the proposition it asserts, whose own page is "X". When X names nothing of its own (`conjecture_holds`), the namespace of the full
     *name* stands for it, less a trailing `Wanted`: `KotheConjectureWanted.conjecture_refuted` gives "Negation of Kothe
-    Conjecture". Such a title splits a number from the word before it ("Erdos Problem 920")."""
+    Conjecture". Such a title splits a number from the word before it ("Erdos Problem 920"), and is a claim too when
+    it would repeat its folder's own title, one of *folder*."""
     def spaced(text: str) -> str:
         return re.sub(r"(?<=[A-Za-z]{3})(?=\d)", " ", humanize(text))
 
@@ -830,8 +831,10 @@ def name_title(short: str, name: str = "", declared=()) -> str:
         here = parts[-1] == short and len(parts) > 1
         space = spaced(parts[-2].removesuffix("Wanted")) if here else ""
         if space and (generic := GENERIC_REMAINDER.fullmatch(rest)):
-            return prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
-        return prefix + spaced(rest) + (" (claim)" if rest in declared and not prefix else "")
+            title = prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
+        else:
+            title = prefix + spaced(rest) + (" (claim)" if rest in declared and not prefix else "")
+        return title + (" (claim)" if title.casefold() in {f.casefold() for f in folder} else "")
     return humanize(short)
 
 
@@ -1176,6 +1179,9 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
         module = relative.with_suffix("").parts
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
+        # The titles the module's own folder can have: its placement's, or its name's.
+        folder_titles = (topic_title(module[-1]),
+                         *([placed[1]["title"]] if placed and placed[0] == "/".join(module) else []))
         subject = placed[1]["to"].split("/")[0] if placed else LIBRARIES[library].get(module[1], module[1])
         if subject not in taxonomy["subjects"]:
             # A folder upstream just added waits for a subject; its modules get no pages until then, but the coverage
@@ -1226,10 +1232,14 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 proof = not is_data and not has_sorry
             statement_text, citations = split_docstring(doc)
             bold = BOLD_TITLE.match(statement_text)
+            if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
+                # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
+                statement_text, bold = statement_text[bold.end():].lstrip(".: \n"), None
             if bold:
                 named_by_docstring.add(len(targets))
             # A bold name can wrap; a title must stay on its heading line.
-            title = " ".join(bold.group("title").split()).rstrip(".") if bold else name_title(short, lean, declared_in[relative]) or first_words(statement_text)
+            title = (" ".join(bold.group("title").split()).rstrip(".") if bold else
+                     name_title(short, lean, declared_in[relative], folder_titles) or first_words(statement_text))
             if not bold and titles:
                 opened = " ".join(doc.split())
                 for name, opening in titles.get((relative.as_posix(), match.group("name")), []):

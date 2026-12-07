@@ -3530,27 +3530,31 @@ class UnindexedDeclarations(Vault):
 
     def test_a_verdict_name_titles_its_page_by_what_it_states(self) -> None:
         # A name ending in a verdict, `X_refuted` or `X_holds`, gives no verdict title ("Conjecture refuted"): the
-        # page states the negation of X, or X ("X (claim)" in a module that also declares X), and a generic X
-        # ("conjecture") gives way to its namespace, less `Wanted`. A bold title still wins; file names are unchanged.
-        source = self.tmp / "MathlibExt" / "Algebra" / "Wanted.lean"
+        # page states the negation of X, or X ("X (claim)" in a module that also declares X, or where X would repeat
+        # the module folder's title), and a generic X ("conjecture") gives way to its namespace, less `Wanted`. A bold
+        # title still wins, unless it only spells out the name ("**Conjecture holds.**"); file names are unchanged.
+        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace KotheConjectureWanted\n/-- There is a counterexample. -/\n"
                           "theorem_wanted conjecture_refuted : True\n"
                           "/-- Every group is sofic. -/\ntheorem_wanted nonsoficGroupExistence_holds : True\n"
                           "/-- **Explicit bound.** The bound is attained. -/\ntheorem_wanted upper_bound_holds : True\n"
                           "/-- A plain statement. -/\ntheorem_wanted plain_statement : True\n"
+                          "/-- **Conjecture holds.** Every nil ideal lies in a nil one-sided ideal. -/\n"
+                          "theorem_wanted conjecture_holds : True\n"
+                          "/-- **The lower bound is false.** -/\ntheorem_wanted lower_bound_refuted : True\n"
                           "end KotheConjectureWanted\nnamespace Sofic\n"
                           "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
-        path = Path("MathlibExt/Algebra/Wanted.lean")
+        path = Path("MathlibExt/Algebra/KotheConjecture.lean")
         lines = {"conjecture_refuted": 3, "nonsoficGroupExistence_holds": 5, "upper_bound_holds": 7,
-                 "plain_statement": 9}
+                 "plain_statement": 9, "conjecture_holds": 11, "lower_bound_refuted": 13}
         index = SimpleNamespace(declarations={
             f"KotheConjectureWanted.{name}": SimpleNamespace(path=path, line=line, keyword="theorem_wanted",
                                                              name=f"KotheConjectureWanted.{name}")
             for name, line in lines.items()})
         # The proposition the claim asserts, in another namespace of the same module.
         index.declarations["Sofic.nonsoficGroupExistence"] = SimpleNamespace(
-            path=path, line=13, keyword="def", name="Sofic.nonsoficGroupExistence")
+            path=path, line=17, keyword="def", name="Sofic.nonsoficGroupExistence")
         targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
         self.assertEqual({t.lean.split(".")[-1]: (t.title, t.slug) for t in targets}, {
             "conjecture_refuted": ("Negation of Kothe Conjecture", "conjecture-refuted"),
@@ -3558,7 +3562,12 @@ class UnindexedDeclarations(Vault):
             "nonsoficGroupExistence": ("Nonsofic Group Existence", "nonsofic-group-existence"),
             "upper_bound_holds": ("Explicit bound", "upper-bound-holds"),
             "plain_statement": ("Plain statement", "plain-statement"),
+            "conjecture_holds": ("Kothe Conjecture (claim)", "conjecture-holds"),
+            "lower_bound_refuted": ("The lower bound is false", "lower-bound-refuted"),
         })
+        described = {t.lean.split(".")[-1]: t.description for t in targets}
+        self.assertEqual(described["conjecture_holds"], "Every nil ideal lies in a nil one-sided ideal.")
+        self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
 
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
