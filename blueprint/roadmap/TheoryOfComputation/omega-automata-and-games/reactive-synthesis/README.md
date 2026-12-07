@@ -32,3 +32,15 @@
 - [Shared first output with earlier inputs only](exists-initial-output.md)
 - [Finite-state realizability implies realizability](omega-realizable-2.md)
 - [Earlier-input realizability implies realizability](omega-realizable-3.md)
+
+## GR(1) games
+
+- [Game structure](game-structure.md)
+- [GR(1) condition on a sequence of states](gr1-holds.md)
+- [Controllable predecessor of a game structure](cpre.md)
+- [Strategy of the system](strategy.md)
+- [Infinite play compliant with a strategy](is-infinite-play.md)
+- [Finite play compliant with a strategy](is-finite-play.md)
+- [Winning strategy of the system in a GR(1) game](wins-from.md)
+- [Winning region of the system in a GR(1) game](winning-region.md)
+- [GR(1) nested fixpoint](gr1-fixpoint.md)
