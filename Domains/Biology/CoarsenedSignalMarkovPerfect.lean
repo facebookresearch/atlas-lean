@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Coarsened signals make high-signal treatment a Markov perfect equilibrium
 
-In the coarsened antibiotic-treatment game (`DichotomousGame`), the symmetric profile in which both
-physicians treat only high-signal patients in every E-state is Markov perfect exactly when the
-posterior gap is at least the prior probability of infection, `pH - pL ≥ P(B)`
-(`highOnlyProfile_isMarkovPerfect_iff`).
+In the coarsened antibiotic-treatment game (`DichotomousGame`) with `α > 0`, `r1 < r2`, `M ≥ 1`,
+`0 < F(T) < 1` and `0 ≤ pL < T ≤ pH ≤ 1`, the symmetric profile in which both physicians treat
+only high-signal patients in every E-state is Markov perfect exactly when the posterior gap is at
+least the prior probability of infection, `pH - pL ≥ P(B)` (`highOnlyProfile_isMarkovPerfect_iff`).
 
 ## Main results
 
@@ -33,7 +33,8 @@ Write `F` for `F T`, `c = α (r2 - r1)` and `v` for a physician's value under th
 profile. With both physicians treating only high-signal patients, the recursion step at E-state
 `k` is `(pH k c + 2 F v₁ + (1 - F) v₂) / (1 + F)`; when one physician treats everyone instead, his
 step is `P(B) k c + F v₁ + (1 - F) v₂`. The first exceeds the second by
-`F (k c (F pH - (1 + F) pL) + (1 - F) (v₁ - v₂)) / (1 + F)`, which is the source's Eq. (16).
+`F (k c (F pH - (1 + F) pL) + (1 - F) (v₁ - v₂)) / (1 + F)`; that this is nonnegative is the
+source's Eq. (16).
 
 The value `v` increases with the E-state, by induction on the differences `d n = v (n + 1) - v n`,
 which satisfy `(1 + F) d (n + 1) = pH (n + 2) c - (1 - F) d n` and stay in
