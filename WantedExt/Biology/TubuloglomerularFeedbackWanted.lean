@@ -26,10 +26,12 @@ open MathlibExt.Biology.Dynamics.MichaelisMenten
 def IsC1Field (length : ℝ) (f : ℝ → ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 (fun z : ℝ × ℝ => f z.1 z.2) (Icc 0 length ×ˢ univ)
 
-/-- The compliant-tubule flow balances on `[0, L₀]` and chloride balance on `[0, L]`,
-with spatial derivatives taken within those intervals. `Tube.gradient` is the constitutive
-interface used by `poiseuille_series_pump_power`; the finite-series theorem does not assert
-these time-dependent balances. The pressure derivative is of the constitutive radius law. -/
+/-- `P`, `Q` and `R` are jointly C¹ on `[0, L₀] × ℝ` and `C` on `[0, L] × ℝ` (`IsC1Field`).
+For every `x ∈ [0, L₀]` and real `t`: `R x t > 0`, `R x t = α (P x t − Pₑ x) + β x`
+(so `∂R/∂P = α`), `∂P/∂x = −8 μ Q / (π R⁴)` and `∂Q/∂x = −2 π R α ∂P/∂t`, with spatial
+derivatives taken within `[0, L₀]`. For every `x ∈ [0, L]` and real `t`: `C x t ≥ 0` and
+`π R² ∂C/∂t = −2 π R C ∂R/∂t − Q ∂C/∂x − 2 π Rₒ (Vmax C / (KM + C) + κ (C − Cₑ x))`,
+with `∂C/∂x` taken within `[0, L]`. -/
 def SatisfiesBalances (μ α L L₀ Rₒ Vmax KM κ : ℝ) (Pₑ β Cₑ : ℝ → ℝ)
     (hμ : 0 < μ) (hL₀ : 0 < L₀) (P Q R C : ℝ → ℝ → ℝ) : Prop :=
   IsC1Field L₀ P ∧ IsC1Field L₀ Q ∧ IsC1Field L₀ R ∧ IsC1Field L C ∧
