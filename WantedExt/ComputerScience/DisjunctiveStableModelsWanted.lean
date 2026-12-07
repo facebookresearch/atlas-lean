@@ -31,7 +31,9 @@ open Classical in
 noncomputable def DisjunctiveRule.atoms {α : Type*} (r : DisjunctiveRule α) : Finset α :=
   r.head ∪ r.pos ∪ r.neg
 
-/-- A headedness-free vocabulary carrier for the existing normal-rule variable API. -/
+/-- The normal rule with no head whose positive body is the set of all atoms of the rule and
+whose negative body is empty; the normal-rule API reads the rule's variables and function symbols
+from it. -/
 noncomputable def DisjunctiveRule.carrier {α : Type*} (r : DisjunctiveRule α) : NormalRule α :=
   ⟨none, r.atoms, ∅⟩
 
@@ -144,7 +146,15 @@ noncomputable def DisjunctiveProgram.Realizes {L : Language}
   letI := P.herbrandStructure M
   Sentence.Realize P.herbrandUniverse φ
 
-/-- Stable-model semantics and its defining laws, including the normal-program refinement. -/
+/-- **Stable-model semantics of a disjunctive program.** For a disjunctive program `P`: a
+predicate `stable` on sets of ground atoms that holds exactly for the Herbrand interpretations `M`
+that are subset-minimal models of the reduct of `Ground(P)` at `M`; a proof that `Ground(P)` is
+countable; propositions `consistent` (some stable model exists) and `inconsistent` (none exists);
+predicates `skeptical` and `credulous` on closed sentences of the Herbrand language of `P`, true
+when every, respectively some, stable model satisfies the sentence; and, for normal `P` and every
+`M`, proofs that the least model of the definite-clause form of the reduct is the least model of
+the reduct, that `M` is stable exactly when it equals that least model, and exactly when it is an
+answer set of the normal-rule form of `Ground(P)`. -/
 structure DisjunctiveStableModelSemantics {L : Language} (P : DisjunctiveProgram L) where
   stable : Set (RuleAtom L Empty) → Prop
   stable_iff : ∀ M, stable M ↔ P.IsInterpretation M ∧
