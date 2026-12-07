@@ -4,7 +4,9 @@ Let $\varphi$ be a CNF formula on $x_1, \dots, x_n$ and $\tau$ a partial assignm
 
 One **PPZ round** draws a uniformly random ordering $\pi$ of the variables (lazily, by a Fisher-Yates shuffle) and processes the variables in that order, setting each to its forced value under the current partial assignment if it has one and to a uniformly random bit otherwise. The round **succeeds** if the resulting total assignment satisfies $\varphi$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
 - [Fisher–Yates shuffle with supplied draws](../fisher-yates-shuffle/randomly-permute.md)
