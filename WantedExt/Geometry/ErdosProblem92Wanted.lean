@@ -95,7 +95,7 @@ form of the unit distance conjecture (see [90]). As such the recent disproof of 
 this”, Problem 90 citing a paper by W. Sawin (arXiv:2605.20579v1, unrefereed). This Lean statement
 is not settled by the sources quoted here.
 
-Source: Erdos Problems #92, https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for
+Source: Erdős Problems #92, https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for
 the unit distance problem, arXiv:2605.20579v1 (2026, unrefereed),
 https://arxiv.org/abs/2605.20579v1; Alon, Bloom, Gowers, Litt, Sawin, Shankar, Tsimerman, Wang,
 Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695v1 (2026,
@@ -115,7 +115,7 @@ form of the unit distance conjecture (see [90]). As such the recent disproof of 
 this”, Problem 90 citing a paper by W. Sawin (arXiv:2605.20579v1, unrefereed). This Lean statement
 is not settled by the sources quoted here.
 
-Source: Erdos Problems #92, https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for
+Source: Erdős Problems #92, https://www.erdosproblems.com/92; W. Sawin, An explicit lower bound for
 the unit distance problem, arXiv:2605.20579v1 (2026, unrefereed),
 https://arxiv.org/abs/2605.20579v1; Alon, Bloom, Gowers, Litt, Sawin, Shankar, Tsimerman, Wang,
 Wood, Remarks on the disproof of the unit distance conjecture, arXiv:2605.20695v1 (2026,

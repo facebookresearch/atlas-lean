@@ -93,6 +93,8 @@ def infinitelyManyGood : Prop :=
 def conditionalFiniteness : Prop :=
   (pollack_1_3 ∧ mertens_third) → ¬ Infinite { n | Erdos1141Prop n }
 
+-- Formal proof linked from formal-conjectures `erdos_1141`, at a fixed commit:
+-- https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/1141.lean#L111-L114
 /--
 **Negation of Erdős Problem 1141, as a statement.** This is the negation of `infinitelyManyGood`:
 only finitely many $n$ are such that $n-k^2$ is prime for every natural number $k$, $k = 0$
@@ -107,9 +109,7 @@ settled by the sources quoted here.
 
 Source: Alexeev, Putterman, Sawhney, Sellke, Valiant, arXiv:2604.06609v1 (2026, unrefereed), Section
 6, Theorem 6.1 (via Pollack, Theorem 6.3 = [Po17, Thm 1.3]), https://arxiv.org/abs/2604.06609v1; T.
-F. Bloom, Erdos Problem #1141 (last edited 9 Apr 2026), https://www.erdosproblems.com/1141; formal
-proof linked from formal-conjectures erdos_1141,
-https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/ErdosProblems/1141.lean#L111-L114.
+F. Bloom, Erdős Problem #1141 (last edited 9 Apr 2026), https://www.erdosproblems.com/1141.
 -/
 public theorem_wanted infinitelyManyGood_refuted : ¬ infinitelyManyGood
 
