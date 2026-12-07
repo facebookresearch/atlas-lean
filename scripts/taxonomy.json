@@ -25556,6 +25556,7 @@
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/PhylogeneticShapleyRankingWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
   "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
+  "WantedExt/Biology/PlasmaIdentifiabilityTwoSiteWanted": {"to": "Biology/pharmacokinetics", "title": "Interstitial-fluid monitoring of plasma pharmacokinetics"},
   "WantedExt/Biology/PointNormalPosteriorMeanWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PoissonExcessRelativeRiskWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PoissonMutationSelectionWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
