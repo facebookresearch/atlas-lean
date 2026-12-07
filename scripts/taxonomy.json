@@ -22951,6 +22951,7 @@
   "WantedExt/Biology/CoralCalcificationWanted": {"to": "Biology/pattern-formation", "title": "Reaction–diffusion on concentration-dependent growing domains"},
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
+  "WantedExt/Biology/CoupledPopulationGrowthRateWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CumomerCascadeEdgeCountsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Cumomer labeling networks"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
