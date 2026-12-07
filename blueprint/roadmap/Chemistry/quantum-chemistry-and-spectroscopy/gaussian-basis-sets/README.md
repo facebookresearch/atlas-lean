@@ -28,3 +28,6 @@ Contracted Gaussian basis functions, the Gaussian product theorem and fully vari
 - [Spherical schwartz of is Homogeneous](spherical-schwartz-of-is-homogeneous.md)
 - [Spherical two s not differentiable](spherical-two-s-not-differentiable.md)
 - [Cartesian x sq not angular eigenvector](cartesian-x-sq-not-angular-eigenvector.md)
+- [Cartesian Shell Degree](cartesian-shell-degree.md)
+- [Cartesian Gaussian Primitive](cartesian-gaussian-primitive.md)
+- [Contracted Cartesian Gaussian](contracted-cartesian-gaussian-2.md)

@@ -14,17 +14,13 @@ with Cartesian shell degree (angular-momentum label) $\ell=a_x+a_y+a_z$; a Carte
 
 Undergraduate. Gaussian functions replace Slater-type orbitals because their integrals are analytic (Gaussian product theorem), at the price of a missing nuclear cusp; the minimal STO-$n$G bases of small quantum-computing demonstrations are of this form.
 
-## Depends on
-
-- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A definition. Polynomials times Gaussians are smooth and decay faster than any power together with all derivatives. The one-electron integrals with nuclear attraction are finite because the integrand is bounded times $|r-R_A|^{-1}$, which is locally integrable in $\mathbb R^3$, and decays rapidly; electron-repulsion integrals are finite for the same reason. The parameters are those listed by Tamayo-Mendoza and coauthors: exponents, contraction coefficients, centres and angular exponents.
+
+Statement prerequisites:
+
+- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Sources
 

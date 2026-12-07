@@ -23162,6 +23162,7 @@
   "WantedExt/CategoryTheory/FilteredComplexesWanted": {"to": "CategoryTheory/homological-algebra/spectral-sequences", "title": "Filtered complexes"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Chemistry/CatalystSlabEffectivenessWanted": {"to": "Chemistry/chemical-kinetics", "title": "Catalyst pellet diffusion and reaction"},
+  "WantedExt/Chemistry/ContractedGaussianBasisFunctionWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Gaussian basis sets"},
   "WantedExt/Chemistry/ExitAgeDistributionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
