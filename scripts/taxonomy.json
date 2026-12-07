@@ -1123,8 +1123,6 @@
   }
  },
  "placements": {
-  "Domains/Biology/Dynamics/InstitutionalIncentiveCost": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
-  "WantedExt/Biology/InstitutionalIncentiveCostWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -14946,6 +14944,7 @@
   "Domains/Biology/Dynamics/FisherKPP": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "Domains/Biology/Dynamics/FluxBalanceValue": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "Domains/Biology/Dynamics/GoldbeterKoshland": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Goldbeter–Koshland ultrasensitivity"},
+  "Domains/Biology/Dynamics/InstitutionalIncentiveCost": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "Domains/Biology/Dynamics/IntegralFeedback": {"to": "Biology/systems-biology", "title": "Integral feedback and perfect adaptation"},
   "Domains/Biology/Dynamics/InvasionGraph": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "Domains/Biology/Dynamics/Logistic": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
@@ -25336,6 +25335,7 @@
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InfectionAgeHIVEquilibriumWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Global stability of Sx1...xn epidemic models"},
   "WantedExt/Biology/InnovationWhitenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Change points in switching gene regulatory networks", "folder": "change-points-in-switching-gene-regulatory-networks"},
+  "WantedExt/Biology/InstitutionalIncentiveCostWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/InteractionRatesReplicatorWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/IntronClustersWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
