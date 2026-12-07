@@ -20,17 +20,13 @@ where the sum runs over all sites $t$, including $t=r$. The model's self-consist
 
 Graduate. Setting all $\gamma=0$ gives $F=H$, a Hückel-type matrix with Coulomb integrals $\alpha_r=U_r$ and resonance integrals $\beta_{rs}$ (compare the [Hückel matrix of a graph](../variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)). Jorner, Pollice, Lavigne and Aspuru-Guzik combine this model with configuration interaction and perturbation theory for ultrafast screening of inverted singlet–triplet gap molecules. It is a spatial-orbital instance of the closed-shell Roothaan equations, with $n$ spatial basis functions and $m$ doubly occupied columns, not of the spin-orbital form.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A model definition. It arises from the closed-shell Roothaan Fock matrix by neglecting all differential overlap $\chi_r\chi_s$ ($r\ne s$) in the two-electron integrals, keeping only $(rr|ss)=\gamma_{rs}$, and replacing the remaining integrals by parameters; the $-\frac12P_{rr}\gamma_{rr}$ term removes half of the same-site Coulomb term, which is the exchange contribution. The sign and range of the core shift in $H_{rr}$ agree with the second-quantized PPP Hamiltonian of Fabian, Glaser and Solomon: with $V_{ij}=V_{ji}$, its interaction $\frac12\sum_{i\ne j}V_{ij}(\hat n_i-z_i)(\hat n_j-z_j)$ contains the one-body term $-\sum_i\bigl(\sum_{j\ne i}z_jV_{ij}\bigr)\hat n_i$, that is $-\sum_{s\ne r}Z_s\gamma_{rs}$ on site $r$, plus a constant.
+
+## Remarks
+
+Jorner, Pollice, Lavigne and Aspuru-Guzik (2024), "PPP Theory", take $\gamma$ to be the one- and two-centre electron-repulsion integrals and $\beta$ the two-centre resonance integrals of the π system. The statement here is the general form: it allows arbitrary real site potentials $U$ and core charges $Z$, any symmetric real matrix $\gamma$, and any real $\beta$ symmetric off the diagonal, including values (such as a negative one-centre $\gamma_{rr}$) that cannot be such integrals. No empirical parameter fit is imposed.
 
 ## Sources
 
