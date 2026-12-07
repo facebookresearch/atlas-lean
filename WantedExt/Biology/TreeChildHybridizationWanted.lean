@@ -21,7 +21,9 @@ namespace WantedExt.Biology.TreeChildHybridizationWanted
 open MathlibExt.Biology.Phylogenetics.TreeCount
 open Cslib.Decidability
 
-/-- A finite network code; `labels[x]` is the vertex carrying taxon `x`. -/
+/-- A finite network code: a vertex count `vertices`, a root `root`, a list `arcs` of arcs,
+where `(u, v)` is an arc from `u` to `v`, and a list `labels`, where `labels[x]` is the vertex
+carrying taxon `x`. Vertices are natural numbers. -/
 structure Network where
   vertices : ℕ
   root : ℕ
@@ -36,7 +38,14 @@ def indegree (N : Network) (v : ℕ) : ℕ :=
 def outdegree (N : Network) (v : ℕ) : ℕ :=
   (N.arcs.filter fun e => e.1 == v).length
 
-/-- The source's semibinary networks, including the one-taxon convention. -/
+/-- `N` is a network on the taxa `0, …, n-1`. Its root, its labels and the endpoints of its
+arcs are vertices below `N.vertices`; no arc is listed twice; its `n` labels are distinct; it
+has no directed cycle; and every vertex below `N.vertices` is reachable from the root. If
+`n = 1`, it is the single vertex `N.root`, with no arcs, carrying the taxon `0`. Otherwise the
+root carries no taxon and has indegree `0` and outdegree `2`, each labelled vertex has
+indegree `1` and outdegree `0`, and every other vertex below `N.vertices` has indegree `1` and
+outdegree `2`, or indegree at least `2` and outdegree `1`. These are the phylogenetic networks
+of Section 2.1 of the source. -/
 def IsNetwork (n : ℕ) (N : Network) : Prop :=
   N.root < N.vertices ∧ N.arcs.Nodup ∧ N.labels.Nodup ∧ N.labels.length = n ∧
   (∀ v ∈ N.labels, v < N.vertices) ∧
@@ -55,7 +64,9 @@ def TreeChild (N : Network) : Prop :=
   ∀ v < N.vertices, outdegree N v ≠ 0 →
     ∃ w, Arc N v w ∧ indegree N w = 1
 
-/-- Reticulation number, allowing reticulations of indegree greater than two. -/
+/-- The reticulation number of `N`: the sum, over the vertices `v` below `N.vertices`, of the
+indegree of `v` minus one, truncated at `0`. Reticulations may have indegree greater than
+two. -/
 def hybridization (N : Network) : ℕ :=
   ((List.range N.vertices).map fun v => indegree N v - 1).sum
 
@@ -65,8 +76,14 @@ def DirectedPath (N : Network) (u v : ℕ) (p : List ℕ) : Prop :=
   p.head? = some u ∧ p.getLast? = some v ∧ 2 ≤ p.length ∧
     p.Nodup ∧ p.IsChain (Arc N)
 
-/-- Recursive form of the source's labelled, edge-disjoint path embedding. The final
-index records all edges used, so disjointness also holds across different subtrees. -/
+/-- `Embeds N T v E`: the planar tree `T` embeds in `N` with its root at the vertex `v`, using
+exactly the arcs in `E`. A leaf `x` embeds at the vertex `labels[x]`, using no arcs. A node
+with subtrees `l` and `r` embeds at `v` when `l` embeds at a vertex `a` using `E`, `r` embeds
+at a vertex `b` using `F`, and there are directed paths from `v` to `a` and from `v` to `b`,
+each with at least one arc and no repeated vertex, such that the arc sets of the two paths,
+`E` and `F` are pairwise disjoint; the node then uses the arcs of both paths together with `E`
+and `F`. So the paths of different edges of `T` share no arc, also across different subtrees.
+This is a recursive form of the embeddings of Section 2.2 of the source. -/
 inductive Embeds (N : Network) : PlaneTree ℕ → ℕ → Finset (ℕ × ℕ) → Prop where
   | leaf (x v : ℕ) (h : N.labels[x]? = some v) : Embeds N (.leaf x) v ∅
   | node (l r : PlaneTree ℕ) (v a b : ℕ) (p q : List ℕ)
@@ -84,7 +101,9 @@ def Feasible (n : ℕ) (trees : List (PlaneTree.On (Finset.range n))) (k : ℤ) 
   ∃ N : Network, IsNetwork n N ∧ TreeChild N ∧
     (∀ T ∈ trees, Displays N T.val) ∧ (hybridization N : ℤ) ≤ k
 
-/-- Pick only sibling leaves, suppressing their parent; other trees are unchanged. -/
+/-- Picking the pair `(x, y)` from a planar tree: a node whose two children are the leaves `x`
+and `y`, in either order, becomes the leaf `y`, so `x` is removed and its parent suppressed;
+the rest of the tree is unchanged, and so is a tree with no such node. -/
 def pick (x y : ℕ) : PlaneTree ℕ → PlaneTree ℕ
   | .leaf a => .leaf a
   | .node l r =>
@@ -94,7 +113,9 @@ def pick (x y : ℕ) : PlaneTree ℕ → PlaneTree ℕ
 def reduceTree (P : List (ℕ × ℕ)) (T : PlaneTree ℕ) : PlaneTree ℕ :=
   P.foldl (fun U p => pick p.1 p.2 U) T
 
-/-- Reduced trees may have different remaining leaf sets. -/
+/-- The collection reduced by the list of pairs `P`: each tree of the collection with the
+pairs of `P` picked in order (`pick`). Reduced trees may have different remaining leaf
+sets. -/
 def reduceTrees (n : ℕ) (trees : List (PlaneTree.On (Finset.range n)))
     (P : List (ℕ × ℕ)) : List (PlaneTree ℕ) :=
   trees.map fun T => reduceTree P T.val
@@ -123,7 +144,8 @@ structure Sequence where
   pairs : List (ℕ × ℕ)
   terminal : ℕ
 
-/-- Complete length includes the final singleton entry; subtraction is in the integers. -/
+/-- The weight of a sequence on `n` taxa: its number of pairs, plus one for the final singleton
+entry, minus `n`, computed in the integers. -/
 def weight (n : ℕ) (S : Sequence) : ℤ := (S.pairs.length : ℤ) + 1 - n
 
 def IsTreeChildSequence (n : ℕ) (trees : List (PlaneTree.On (Finset.range n)))
@@ -134,7 +156,12 @@ def IsTreeChildSequence (n : ℕ) (trees : List (PlaneTree.On (Finset.range n)))
   ∀ T ∈ trees,
     S.pairs.foldl (fun U p => pick p.1 p.2 U) T.val = .leaf S.terminal
 
-/-- Completion is tested on the entire sequence, including the prefix/suffix boundary. -/
+/-- `S` completes the prefix `P`: `P` is a prefix of the pairs of `S`, and `S` is a tree-child
+cherry picking sequence for the trees (`IsTreeChildSequence`): its final singleton entry and
+the entries of its pairs are taxa below `n`, the two entries of each pair differ, no pair's
+second entry is the first entry of an earlier pair, and picking its pairs in order reduces
+every tree to the single leaf given by its final singleton entry. The tree-child condition is
+tested on the entire sequence, including the prefix/suffix boundary. -/
 def CompletesPrefix (n : ℕ) (trees : List (PlaneTree.On (Finset.range n)))
     (P : List (ℕ × ℕ)) (S : Sequence) : Prop :=
   P.IsPrefix S.pairs ∧ IsTreeChildSequence n trees S
@@ -146,12 +173,18 @@ def encodeTree : PlaneTree ℕ → List ℕ
 def encodePairs (ps : List (ℕ × ℕ)) : List ℕ :=
   ps.flatMap fun p => [p.1, p.2]
 
-/-- Preorder tree codes and a signed parameter, stored as natural-number RAM words. -/
+/-- The input words: `n`, the number of trees, `1` if `k < 0` and `0` otherwise, and `|k|`,
+followed by the preorder code of each tree in turn, where a leaf `x` is coded `0, x` and a
+node with subtrees `l` and `r` is coded `1` followed by the code of `l` and then that of
+`r`. -/
 def encodeInput (n : ℕ) (trees : List (PlaneTree.On (Finset.range n))) (k : ℤ) : List ℕ :=
   [n, trees.length, if k < 0 then 1 else 0, k.natAbs] ++
     trees.flatMap (fun T => encodeTree T.val)
 
-/-- Both certificates, with lengths delimiting the variable-length components. -/
+/-- The output words for a sequence `S` and a network `N`: the number of pairs of `S`, its
+final singleton entry, and the two entries of each pair in order; then the vertex count, the
+root and the number of arcs of `N`, and the two endpoints of each arc in order; then the
+number of labels of `N`, followed by the labels in order. -/
 def encodeCertificates (S : Sequence) (N : Network) : List ℕ :=
   [S.pairs.length, S.terminal] ++ encodePairs S.pairs ++
     [N.vertices, N.root, N.arcs.length] ++ encodePairs N.arcs ++
@@ -161,7 +194,9 @@ def encodeCertificates (S : Sequence) (N : Network) : List ℕ :=
 def Outputs (s : RAMState) (words : List ℕ) : Prop :=
   s.regs 0 = words.length ∧ ∀ i : Fin words.length, s.regs (i.val + 1) = words[i]
 
-/-- Integer binary logarithms, with an additive unit for the singleton input. -/
+/-- The time bound `1 + (8k)^k · n · t · ⌊log₂ t⌋ + n · t · ⌊log₂ (n t)⌋` in natural
+numbers, with integer binary logarithms (`Nat.log 2`) and `0 ^ 0 = 1`; the additive `1`
+covers the singleton input. -/
 def timeBound (n t k : ℕ) : ℕ :=
   1 + (8 * k) ^ k * n * t * Nat.log 2 t + n * t * Nat.log 2 (n * t)
 
@@ -182,10 +217,11 @@ Taxa are numbered `0, …, n-1`; `PlaneTree.On` supplies an arbitrary planar rep
 each unordered phylogenetic tree. Section 2's semibinary network convention permits arbitrary
 reticulation indegrees and treats a single taxon as a singleton tree/network. Time counts
 actual dispatches of the existing addition/subtraction RAM with direct and indirect access;
-input and certificate encodings use natural-number words. A single positive constant bounds
-all inputs and parameters. The additive unit in `timeBound` handles the singleton input;
-negative parameters are rejected and use the zero-parameter bound. Nonempty taxa follow
-Section 2, and the tree collection is nonempty.
+input and certificate encodings use natural-number words. The source states its time bound
+without fixing a machine model; it does not prove the bound for this machine or these encodings.
+A single positive constant bounds all inputs and parameters. The additive unit in `timeBound`
+handles the singleton input; negative parameters are rejected and use the zero-parameter bound.
+Nonempty taxa follow Section 2, and the tree collection is nonempty.
 
 Source: L. van Iersel, R. Janssen, M. Jones, Y. Murakami and N. Zeh,
 "A Practical Fixed-Parameter Algorithm for Constructing Tree-Child Networks from Multiple
