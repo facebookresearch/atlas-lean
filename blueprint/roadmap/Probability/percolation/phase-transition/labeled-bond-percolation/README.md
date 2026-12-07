@@ -9,3 +9,6 @@
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)
 - [Independent bonds with separate edge labels](labelled-independent-bond-law.md)
+- [Vertex Expansion ENNReal](vertex-expansion-ennreal.md)
+- [Intrinsic EDistance](intrinsic-edistance.md)
+- [Ambient EDistance](ambient-edistance.md)
