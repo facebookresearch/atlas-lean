@@ -15,7 +15,7 @@ public import Mathlib.Data.Set.Card
 
 /-! # Natarajan's lemma
 
-The sharp growth bound for multiclass labelings, with its polynomial and
+The binomial-sum upper bound for multiclass labelings, with its polynomial and
 binary refinements.
 -/
 
@@ -34,7 +34,7 @@ for any set of labelings of `n` points.
 
 For `1 ≤ k`, the sum is at most
 `(∑ i ∈ Finset.range (d + 1), n.choose i) * k ^ (2 * d)`,
-which is at most `(n + 1) ^ d * k ^ (2 * d)`. For `k = 2`, the sharp sum
+which is at most `(n + 1) ^ d * k ^ (2 * d)`. For `k = 2`, the sum
 is the Sauer–Shelah sum. Empty samples, empty classes and `d = 0` are allowed.
 
 Sources: B. K. Natarajan, "On Learning Sets and Functions",
