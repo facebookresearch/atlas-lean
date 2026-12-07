@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SimplyReducibleSolubleKourovka11Problem94Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c129952e6001ead0250e74efefbb333c98fb97fa61e80dca858b634c7c600bf8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e303e0f8fbb11a3d6f83b6a7e896db44fe0475a43036e063cdc35ea97d42048a"}
+  ]
+}
