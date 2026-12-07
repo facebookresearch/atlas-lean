@@ -6,4 +6,4 @@ Then $f$ belongs to the finite set of symbols occurring in the term $f(t_1, \dot
 
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.mem_termSymbolFinset_func`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L100-L103), the exact formal statement and proof.
