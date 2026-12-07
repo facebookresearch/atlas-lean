@@ -4,10 +4,12 @@ The three-dimensional Bochner--Riesz conjecture `bochnerRieszConjecture`: for ev
 with Hölder conjugate `p'` and every order above `criticalExponent p`, the Bochner--Riesz
 multiplier of that order has a bounded extension to `Lᵖ(ℝ³)` (`HasBoundedExtension`).
 
-This is open. Wu proved it in the range `13/4 ≤ max p p'`, which Guo, Oh, Wang, Wu and Zhang
-recovered by a different argument. OpenAI's manuscript "Local smoothing for the Euclidean wave
-equation" (25 October 2026, released in the openai/math repository, not peer reviewed) claims
-the Bochner--Riesz conjecture in every dimension `n ≥ 2` (Theorem 10.1).
+Wu (2023, §1; read in arXiv:2008.13043v2, 2020) states the Bochner--Riesz conjecture in `ℝⁿ` as
+Conjecture 1.1 and presents his range `13/4 ≤ max p p'` as "a small improvement of the Bochner-Riesz
+conjecture in ℝ³"; Guo, Oh, Wang, Wu and Zhang (2025, Remark 1.4; read in arXiv:2104.11188v1)
+recovered that range by a different argument. OpenAI's manuscript "Local smoothing for the Euclidean
+wave equation" (25 October 2026, released in the openai/math repository, unrefereed) claims the
+Bochner--Riesz conjecture in every dimension `n ≥ 2` (Theorem 10.1).
 
 ## Sources
 
