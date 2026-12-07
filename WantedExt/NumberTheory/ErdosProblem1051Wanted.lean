@@ -69,11 +69,11 @@ by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed) and that this “w
 Kang, Kim, Kovač, and Zhang”, who “essentially give a complete answer” (Bull. London Math. Soc. 58
 (2026), e70457).
 
-Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovac, S. Zhang, Irrationality of rapidly converging
-series: a problem of Erdos and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
+Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
+series: a problem of Erdős and Graham, arXiv:2601.21442 (2026), https://arxiv.org/abs/2601.21442,
 published as Bull. London Math. Soc. 58 (2026), e70457, doi:10.1112/blms.70457; T. Feng et al.,
-Semi-Autonomous Mathematics Discovery with Gemini: a case study on the Erdos problems,
-arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdos Problems #1051,
+Semi-Autonomous Mathematics Discovery with Gemini: a case study on the Erdős problems,
+arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdős Problems #1051,
 https://www.erdosproblems.com/1051.
 -/
 public theorem_wanted mainIrrationality_holds : mainIrrationality
@@ -93,11 +93,11 @@ integers $\{a_n\}_{n=1}^\infty$ is sufficient for the series $\sum_{n=1}^\infty 
 have an irrational sum; here $\phi$ denotes the golden ratio.” This Lean statement is not settled
 by the sources quoted here.
 
-Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovac, S. Zhang, Irrationality of rapidly converging
-series: a problem of Erdos and Graham, arXiv:2601.21442v3 (2026),
+Source: K. Barreto, J. Kang, S.-H. Kim, V. Kovač, S. Zhang, Irrationality of rapidly converging
+series: a problem of Erdős and Graham, arXiv:2601.21442v3 (2026),
 https://arxiv.org/abs/2601.21442v3, published as Bull. London Math. Soc. 58 (2026), e70457,
 doi:10.1112/blms.70457; T. Feng et al., Semi-Autonomous Mathematics Discovery with Gemini: a case
-study on the Erdos problems, arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdos
+study on the Erdős problems, arXiv:2601.22401 (2026), https://arxiv.org/abs/2601.22401; Erdős
 Problems #1051, https://www.erdosproblems.com/1051.
 -/
 public theorem_wanted rapidGrowthCase_holds : rapidGrowthCase
