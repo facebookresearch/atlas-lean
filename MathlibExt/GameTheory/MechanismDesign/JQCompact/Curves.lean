@@ -44,14 +44,20 @@ section Compact
 
 variable {X : Type*} [TopologicalSpace X] {n : ℕ} {ν : X → Fin n → ProbabilityMeasure ℝ}
 
-/-- The (C0)-type feasible parameters inside a compact set form a compact set. -/
+/-- For a finite family of weakly continuous marginal probability laws `x ↦ ν x i`, the
+parameters `x` in a compact set `K` whose expected anonymous receipt under the product law
+`Measure.pi (fun i => (ν x i : Measure ℝ))` is at most `B` at every real price `p > c` form a
+compact set. -/
 theorem isCompact_inter_feasible (hν : ∀ i, Continuous fun x => ν x i) {K : Set X}
     (hK : IsCompact K) (c B : ℝ) :
     IsCompact (K ∩ {x | ∀ p > c,
       ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => (ν x i : Measure ℝ)) ≤ B}) :=
   hK.inter_right (isClosed_setOf_forall_integral_anonymousReceipt_le hν c B)
 
-/-- **A greatest feasible parameter exists.** -/
+/-- **A greatest feasible parameter exists in a closed interval.** For a finite family of weakly
+continuous marginal probability laws `x ↦ ν x i` parameterized by `ℝ`, if at least one parameter
+in `[a, b]` has expected anonymous receipt under the product law at most `B` at every real price
+`p > c`, then there is a greatest such feasible parameter in `[a, b]`. -/
 theorem exists_isGreatest_feasible {ν : ℝ → Fin n → ProbabilityMeasure ℝ}
     (hν : ∀ i, Continuous fun x => ν x i) {a b : ℝ} (c B : ℝ)
     (hne : (Icc a b ∩ {x | ∀ p > c,
