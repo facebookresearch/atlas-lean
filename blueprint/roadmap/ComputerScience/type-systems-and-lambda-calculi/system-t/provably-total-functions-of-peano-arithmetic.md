@@ -10,7 +10,9 @@ $$\mathrm{PA} \vdash \forall \vec x\, \exists y\; t_f(\vec x, y) = 0.$$
 The notion concerns algorithms rather than extensional functions: $f$ is provably total when one of its algorithms is. Every provably total
 function is total recursive, but not every total recursive function is provably total in PA.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Peano arithmetic](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md)
 
