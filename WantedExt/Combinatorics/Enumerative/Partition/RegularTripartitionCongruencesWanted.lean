@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoModTwelve
 
 /-!
 # Congruences for `ℓ`-regular tripartitions, `ℓ ∈ {2, 3}` — wishlist
@@ -43,7 +44,9 @@ Lemma 5, eq. (8), is `qPochhammer_prime_dissection`, in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection`;
 Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`;
 `regularTripartitionCount_three_six_mul_add_four` is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`.
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`;
+`regularTripartitionCount_two_mod_twelve` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoModTwelve`.
 -/
 
 open PowerSeries
@@ -128,31 +131,6 @@ public theorem_wanted regularTripartitionCount_two_three_dissection :
         3 * 𝔣 2 ^ 4 * 𝔣 3 ^ 5 ∧
       𝔣 1 ^ 7 * PowerSeries.mk (fun n => (regularTripartitionCount 2 (3 * n + 2) : ℤ)) =
         6 * 𝔣 2 ^ 3 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2
-
-/-- **Mod 12 congruences for 2-regular tripartitions.** Let $T_2(n)$ be the number of 2-regular
-tripartitions of $n$. For all natural numbers $\alpha$ and $n$, put
-$A_\alpha = \sum_{i=0}^{2\alpha+1} 3^{2i}$ and $B_\alpha = \sum_{i=0}^{2\alpha} 3^{2i}$. Then $12$
-divides each of $T_2(3^{4\alpha+4} n + A_\alpha + 3^{4\alpha+3})$,
-$T_2(3^{4\alpha+4} n + A_\alpha + 2 \cdot 3^{4\alpha+3})$,
-$T_2(3^{4\alpha+2} n + B_\alpha + 3^{4\alpha+1})$ and
-$T_2(3^{4\alpha+2} n + B_\alpha + 2 \cdot 3^{4\alpha+1})$.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Theorem 3, eqs. (31)–(34)
-(`integers-2024-A86-thm-3`). -/
-public theorem_wanted regularTripartitionCount_two_mod_twelve (α n : ℕ) :
-    12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 4) * n + ∑ i ∈ Finset.range (2 * α + 2), 3 ^ (2 * i) +
-          3 ^ (4 * α + 3)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 4) * n + ∑ i ∈ Finset.range (2 * α + 2), 3 ^ (2 * i) +
-          2 * 3 ^ (4 * α + 3)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 2) * n + ∑ i ∈ Finset.range (2 * α + 1), 3 ^ (2 * i) +
-          3 ^ (4 * α + 1)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 2) * n + ∑ i ∈ Finset.range (2 * α + 1), 3 ^ (2 * i) +
-          2 * 3 ^ (4 * α + 1))
 
 /-- **The 3-dissection of the generating function of 3-regular tripartitions.** Let $T_3(n)$ be
 the number of $3$-regular tripartitions of $n$, and for $k \ge 1$ let

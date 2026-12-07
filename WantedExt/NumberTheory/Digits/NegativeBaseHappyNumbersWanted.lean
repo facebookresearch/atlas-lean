@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.Digits.NegativeBaseDigitSquareCongruence
 public import MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbers
 public import MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseHappyNegTwoIff
 public import MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseGoodOfEven
+public import MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseHappyTwoConsecutiveRunsOdd
 public import MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseHappyConsecutiveRunsSmall
 
 /-!
@@ -33,7 +34,9 @@ the set of positive integers lying on a cycle of `S_{2,b}`, and a finite set `T`
 if for each `u ∈ U_{2,b}` there are `n, k ≥ 1` with `S_{2,b}^k(t + n) = u` for all `t ∈ T`. The
 theorem `isNegBaseGood_of_even` is proved in
 `MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseGoodOfEven`. The theorem
-`isNegBaseHappy_consecutive_runs_small` is proved in
+`isNegBaseHappy_two_consecutive_runs_odd` is proved in
+`MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseHappyTwoConsecutiveRunsOdd`. The
+theorem `isNegBaseHappy_consecutive_runs_small` is proved in
 `MathlibExt.NumberTheory.Digits.NegativeBaseHappyNumbersIsNegBaseHappyConsecutiveRunsSmall`.
 -/
 
@@ -98,19 +101,6 @@ Quarterly 62 (2024), Article 62-2/grundman11162023, Theorem 1.1. -/
 public theorem_wanted isNegBaseHappy_neg_three_iff :
     (∃ n : ℤ, ∀ i : ℕ, IsNegBaseHappy (-3) (n + 2 * i)) ∧
       ∀ a : ℤ, IsNegBaseHappy (-3) a ↔ a ≡ 1 [ZMOD 2]
-
-/-- **Arithmetic progressions of happy numbers in odd negative bases.** Let $b \le -3$ be an odd
-integer. For every natural number $N$ there is an integer $n$ such that $n + 2i$ is $b$-happy for
-every natural number $i < N$. Thus there are arbitrarily long finite arithmetic progressions with
-common difference $2$ of $b$-happy integers.
-
-This is part (4) of the theorem of Grundman and Harris.
-
-Source: Helen G. Grundman, *Closing an Open Problem on Negative Base Happy Numbers*, The Fibonacci
-Quarterly 62 (2024), Article 62-2/grundman11162023, Theorem 1.1. -/
-public theorem_wanted isNegBaseHappy_two_consecutive_runs_odd (b : ℤ) (hb : b ≤ -3)
-    (hodd : Odd b) (N : ℕ) :
-    ∃ n : ℤ, ∀ i < N, IsNegBaseHappy b (n + 2 * i)
 
 /-- **Arbitrarily long runs of consecutive happy numbers in even bases at most $-4$.** Let
 $b \le -4$ be an even integer. For every natural number $N$ there is an integer $n$ such that
