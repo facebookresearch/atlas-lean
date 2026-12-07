@@ -19,7 +19,7 @@
 - [Intersection of classes of finite groups](class-meet.md)
 - [Join of formations (Kourovka 13.51)](formation-join.md)
 - [Embedding finite modular lattices in the lattice of formations (Kourovka 13.51)](finite-modular-lattice-embeds-in-formati.md)
-- [Not every finite modular lattice embeds in the lattice of formations](finite-modular-lattice-embeds-in-formati-2.md)
+- [Negation of the embedding of finite modular lattices in formations, as a statement](finite-modular-lattice-embeds-in-formati-2.md)
 - [Inclusion of classes of finite groups](class-le.md)
 - [Local formation of finite groups](is-local-formation.md)
 - [Residual of a finite group with respect to a class](residual.md)
