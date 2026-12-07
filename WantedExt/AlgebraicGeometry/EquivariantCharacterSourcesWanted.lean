@@ -8,15 +8,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.MultiplicativeGroupIntegerCharacter
 public import MathlibExt.AlgebraicGeometry.EquivariantCharacterLineModels
 
 /-!
 # Source adapters for actual algebraic characters and quotient modules
 
-The outputs retain the complete all-scheme group map, original torsor
-sections, native quotient-point maps and genuine weight-summand maps.
-These are shared construction/proof requests, independently of virtual
-localization or stable-envelope theorems.
+For the action of the complex multiplicative group, the constructions concern equivariant
+modules, their represented section lines, torus weight summands and quotient maps.
 -/
 
 set_option autoImplicit false
@@ -30,8 +29,9 @@ open MathlibExt.AlgebraicGeometry
 open AlgebraicWeightBundleModels AlgebraicEquivariantChowModels EquivariantCharacterLineModels
 open LinearizedLineBundles TorusFixedSchemeModels AlgebraicBundleGeometry
 
-/-- Adapt the actual Laurent-coordinate character classification. -/
-def_wanted actual_integer_character (chi : Character Gm) : IntegerCharacter chi
+@[deprecated (since := "2026-12-03")]
+alias actual_integer_character :=
+  MathlibExt.AlgebraicGeometry.EquivariantCharacterSources.actual_integer_character
 
 /-- Construct the native cartesian module of these original equivariant functions. -/
 def_wanted actual_character_module {X : Over base} [ModObj Gm X]
