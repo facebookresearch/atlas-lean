@@ -18,7 +18,8 @@ namespace WantedExt.Physics
 
 open MeasureTheory Quantum.FiniteState
 
-/-- For positive mass `m` and Planck constant `ℏ`, a Schwartz-valued solution of the
+/-- **Ehrenfest relations for a particle on the line, as a statement.**
+For positive mass `m` and Planck constant `ℏ`, a Schwartz-valued solution of the
 Schrödinger equation for a real smooth potential whose every derivative is polynomially bounded
 has real, differentiable unnormalized norm, position and momentum integrals. Their derivatives
 are respectively zero, momentum divided by mass, and the integral of the force `-V'` against

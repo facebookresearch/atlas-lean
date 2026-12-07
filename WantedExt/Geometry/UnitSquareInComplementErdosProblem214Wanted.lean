@@ -24,7 +24,7 @@ namespace MathlibExt.Geometry.UnitSquareInComplementErdosProblem214Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #214, https://www.erdosproblems.com/214 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006769 (`EP-214`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006769 (`EP-214`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A unit square is given by vertices `a, b, c, d` with `b - a ⊥ d - a`, `|ab| = |ad| = 1` and `c = b +
 (d - a)`, in any position and orientation. Compared with the formal-conjectures statement

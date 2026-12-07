@@ -12,6 +12,10 @@ $$\lambda_\tau\big((N_\sigma^*)_{\sigma \ne \tau}, N_\tau = 0, x^*\big) > \delta
 
 and it is locally asymptotically stable if the reverse strict inequality holds. Nothing is concluded at equality.
 
+## Remarks
+
+The source's claims beyond the statement above. Results, "Ecological theory predicts conditions for strain invasion and displacement", before Eq. (2): "Specifically, we show (Theorem 1, Supplementary Information) that a rare invading strain τ can invade a community of strains with equilibrium abundances N₁, …, N_{τ−1} and nutrient or toxin abundances x₁, …, x_I precisely when its initial growth rate overcomes its dilution". The same section, after Fig. 1: "a rare invader strain that is equipped with a weapon cannot invade the community unless it can invade without it (Theorem 1, Supplementary Information)." Methods, "Mathematical model", introducing Eq. (3): "Here we provide an overview of the model with a single resident and invader strains that we use to illustrate the general theory and to generate Fig. 1 and Extended Data Figs. 1 and 2."
+
 ## Sources
 
-- E. Bakkeren, V. Piskovsky, M. N. Y. Lee, M. T. Jahn, K. R. Foster, "Strain displacement in microbiomes via ecological competition", Nature Microbiology 10 (2025), 3122, Results Eqs. (1)–(2) with Theorem 1 of the Supplementary Information, and Methods Eq. (3), <https://doi.org/10.1038/s41564-025-02162-w>, PMCID PMC12669036.
+- E. Bakkeren, V. Piskovsky, M. N. Y. Lee, M. T. Jahn, K. R. Foster, "Strain displacement in microbiomes via ecological competition", Nature Microbiology 10 (2025), 3122, Results Eqs. (1)–(2) with Theorem 1 of the Supplementary Information (and, for the Remarks, Methods Eq. (3)), <https://doi.org/10.1038/s41564-025-02162-w>, PMCID PMC12669036.
