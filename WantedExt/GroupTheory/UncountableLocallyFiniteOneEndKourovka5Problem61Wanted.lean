@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.UncountableLocallyFiniteOneEndKourovka5Problem6
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.61 (B.
-Hartley). UnsolvedMath record UM-00700340 (`KOU-5.61`), dataset ulamai/UnsolvedMath v1.8.0.
+Hartley). UnsolvedMath record UM-00700340 (`KOU-5.61`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally finite is `IsLocallyFinite` of `GroupClassesShared` (every finitely generated subgroup
 is finite). Ends of an arbitrary group are counted with almost invariant subsets (Specker,
