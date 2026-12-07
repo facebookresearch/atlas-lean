@@ -190997,6 +190997,8 @@
 "WantedExt.Biology.TransientBirthDeathOccupationWanted.occupation_generating_function": "d4584408dd93e2b4",
 "WantedExt.Biology.TransientBirthDeathOccupationWanted.transientPGF": "5cc4716537d1bc13",
 "WantedExt.Biology.TransientBirthDeathOccupationWanted.transientPMF": "cec08909b84d6446",
+"WantedExt.Biology.TransmissionDivergenceMixedPoissonWanted.transmissionDivergenceLaw": "45084d9fd1075f9a",
+"WantedExt.Biology.TransmissionDivergenceMixedPoissonWanted.transmission_divergence_mixed_poisson": "ad1d76df1a1fc4d5",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.cateRV": "f40375e7457c8076",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.cateSubRV": "936a38a95df941fb",
 "WantedExt.Biology.TreatmentEffectVariableImportanceWanted.predRisk": "cea47a2d4194239f",
