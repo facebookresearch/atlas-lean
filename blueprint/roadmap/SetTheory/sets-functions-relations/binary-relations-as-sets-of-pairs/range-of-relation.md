@@ -6,4 +6,4 @@ The range of a relation $R$, a set of ordered pairs, is the set of all $y$ for w
 
 - Herbert B. Enderton, Elements of Set Theory, Academic Press, 1977.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for relations between two types as sets of pairs: `SetRel`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Rel.lean#L80-L83.
-- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for membership in the range: `SetRel.mem_cod`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Rel.lean#L117-L118.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for membership in the range: `SetRel.mem_cod`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/Rel.lean#L118.
