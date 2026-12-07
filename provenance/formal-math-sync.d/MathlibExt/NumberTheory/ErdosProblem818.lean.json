@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem818.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d1110e56dbeea187f4c18327961f9da45b4aad599d9c2190a393f0537858c10", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Moved from WantedExt/NumberTheory/ErdosProblem818Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: Use the shared finite real sum-product estimate `MetaMathlibExt.solymosi_sum_product` to derive the integer small-doubling bound. Also: quote erdosproblems.com/818, pinned to the teorth/erdosproblems record, beside Solymosi's paper; drop the migration line. Give the proved or refuted declaration a status-free bold title. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}
