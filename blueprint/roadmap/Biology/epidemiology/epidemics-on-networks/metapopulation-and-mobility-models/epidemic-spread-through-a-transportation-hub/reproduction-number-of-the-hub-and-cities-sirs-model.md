@@ -13,7 +13,7 @@ $$
 \end{aligned}
 $$
 
-Contact rates satisfy $\beta(\cdot), \beta_T(\cdot) > 0$ and are non-increasing in population size. The disease-free equilibrium has $S_k = A/\mu$ and $S_T = \phi N A/(p\mu)$; write $\beta = \beta(A/\mu)$, $\beta_T = \beta_T(\phi N A/(p\mu))$ for the contact rates there, and
+Contact rates satisfy $\beta(\cdot), \beta_T(\cdot) > 0$ and are non-increasing in population size. Both are continuously differentiable on positive populations. The disease-free equilibrium has $S_k = A/\mu$ and $S_T = \phi N A/(p\mu)$; write $\beta = \beta(A/\mu)$, $\beta_T = \beta_T(\phi N A/(p\mu))$ for the contact rates there, and
 
 $$R^{*} = \frac{\beta A}{\mu(\mu + \gamma)}$$
 

@@ -44,7 +44,14 @@ abbrev State (N : ℕ) := Fin 3 → Option (Fin N) → ℝ
 noncomputable def population {N : ℕ} (x : State N) (k : Option (Fin N)) : ℝ :=
   x 0 k + x 1 k + x 2 k
 
-/-- The six hub-and-cities SIRS equations, with population-dependent contact rates. -/
+/-- Right-hand side of the hub-and-cities SIRS system:
+`Ṡ_T = -β_T(N_T) S_T I_T + η_T R_T + φ ∑ S_j - p S_T`,
+`İ_T = β_T(N_T) S_T I_T - γ_T I_T + αφ ∑ I_j - p I_T`,
+`Ṙ_T = γ_T I_T - η_T R_T + φ ∑ R_j - p R_T`, and in city `k`,
+`Ṡ_k = A - β(N_k) S_k I_k - (μ + φ) S_k + η R_k + (p/N) S_T`,
+`İ_k = β(N_k) S_k I_k - (μ + γ + αφ) I_k + (p/N) I_T`,
+`Ṙ_k = γ I_k - (η + μ + φ) R_k + (p/N) R_T`, where `N_T` and `N_k` are the total populations
+`S + I + R` in transit and in city `k`, and each sum runs over the `N` cities `j`. -/
 noncomputable def field {N : ℕ} (P : Params) (β βT : ℝ → ℝ) (x : State N) : State N :=
   ![fun k => match k with
       | none => -βT (population x none) * x 0 none * x 1 none + P.ηT * x 2 none +
@@ -74,14 +81,16 @@ noncomputable def dfe (N : ℕ) (P : Params) : State N :=
       | some _ => P.A / P.μ,
     0, 0]
 
-/-- New-infection matrix in the order `(I_T, I₁, …, I_N)`. -/
+/-- `F = diag(β_T(y₀) y₀, β(A/μ) A/μ, …, β(A/μ) A/μ)` with `y₀ = φ N A/(p μ)`, in the order
+`(I_T, I₁, …, I_N)`. -/
 noncomputable def nextGenF (N : ℕ) (P : Params) (β βT : ℝ → ℝ) :
     Matrix (Option (Fin N)) (Option (Fin N)) ℝ :=
   Matrix.diagonal fun k => match k with
     | none => βT (transitPopulation N P) * transitPopulation N P
     | some _ => β (P.A / P.μ) * (P.A / P.μ)
 
-/-- Transition matrix in the order `(I_T, I₁, …, I_N)`. -/
+/-- `V` in the order `(I_T, I₁, …, I_N)`: `V_TT = γ_T + p`, `V_Tk = -αφ`, `V_kT = -p/N`,
+`V_kk = μ + γ + αφ`, all other entries `0`. -/
 noncomputable def nextGenV (N : ℕ) (P : Params) :
     Matrix (Option (Fin N)) (Option (Fin N)) ℝ :=
   fun i j => match i, j with
@@ -90,12 +99,12 @@ noncomputable def nextGenV (N : ℕ) (P : Params) :
     | some _, none => -P.p / N
     | some k, some l => if k = l then P.μ + P.γ + P.α * P.φ else 0
 
-/-- The reproduction number uses the existing next-generation matrix definition. -/
+/-- `R₀ = ρ(F V⁻¹)`, the spectral radius of `nextGenF * (nextGenV)⁻¹`. -/
 noncomputable def reproductionNumber (N : ℕ) (P : Params) (β βT : ℝ → ℝ) : ℝ :=
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
     (nextGenF N P β βT) (nextGenV N P)
 
-/-- Reproduction number of an isolated city. -/
+/-- `R* = β(A/μ) A/(μ(μ + γ))`, the reproduction number of an isolated city. -/
 noncomputable def isolatedReproductionNumber (P : Params) (β : ℝ → ℝ) : ℝ :=
   β (P.A / P.μ) * P.A / (P.μ * (P.μ + P.γ))
 
