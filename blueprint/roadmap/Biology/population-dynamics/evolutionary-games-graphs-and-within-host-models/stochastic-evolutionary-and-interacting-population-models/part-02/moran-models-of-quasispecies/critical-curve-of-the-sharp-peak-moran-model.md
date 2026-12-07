@@ -27,13 +27,13 @@ In both cases $\mathrm{Variance}(\sigma,\ell,m,q) \to 0$. The result holds for t
 
 The **critical curve** $\{(a,\alpha) : \alpha\,\phi(a) = \ln\kappa\}$ separates a phase where the equilibrium population is neutral (no quasispecies) from a phase where a quasispecies concentrated around $w^*$ is present. In particular $\alpha\,\phi(a) > \ln\kappa$ forces $a < \ln\sigma$, so the limiting master density above is positive.
 
-## Depends on
-
-- [Eigen's error threshold](../../../../eigen-s-quasispecies-error-threshold/master-equilibrium-exp-pos-iff.md)
-
 ## Expansion
 
 The heuristic is a competition between two time scales. Starting from a population containing the master sequence, the **persistence time** is the time until all master copies are lost; it is governed by selection and grows like $\exp(m\,\phi(a))$, the inverse of the fixation probability of a non-master type computed from a birth-and-death chain for the master count. Starting from a neutral population, the **discovery time** is the time until mutation creates $w^*$; the population must explore a large part of $\mathcal A^\ell$, so this time is of order $\kappa^\ell$. A quasispecies forms when persistence dominates discovery, that is when $m\,\phi(a) > \ell\ln\kappa$ asymptotically, which is $\alpha\,\phi(a) > \ln\kappa$. The proof makes this rigorous by lumping the Moran process into the occupancy process (counts of chromosomes at each Hamming distance from $w^*$), which is monotone for $\sigma \ge 1$, and sandwiching it between lower and upper processes that behave as birth-and-death chains once a master sequence is present. In the quasispecies phase the limit $(\sigma e^{-a}-1)/(\sigma-1)$ is the same master density as in Eigen's deterministic model on the sharp peak in the long-chain limit.
+
+Statement prerequisites:
+
+- [Eigen's error threshold](../../../../eigen-s-quasispecies-error-threshold/master-equilibrium-exp-pos-iff.md)
 
 ## Sources
 
