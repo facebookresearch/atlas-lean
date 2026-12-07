@@ -48,8 +48,9 @@ private def diagonal : R ⟶ S where
 private instance : Mono diagonal.hom :=
   (mono_iff_injective diagonal.hom).mpr fun _ _ h ↦ congrArg Prod.fst h
 
-private abbrev inclusion (U : Type) [CommRing U] : D U ⟶ ∏ᶜ fun _ : Fin 2 ↦ U :=
-  polynomialLocus.ι U (Int.castRingHom (𝟙_ Type ⟶ U)) (higherInfinitesimalEquations 2 2)
+local notation "inclusion[" U "]" =>
+  (polynomialLocus.ι U (Int.castRingHom (𝟙_ Type ⟶ U)) (higherInfinitesimalEquations 2 2) :
+    D U ⟶ ∏ᶜ fun _ : Fin 2 ↦ U)
 
 private def valAt (i : Fin 2) : A := if i = 0 then 2 else 6
 private def entry (i : Fin 2) : T ⟶ A := ↾fun _ ↦ valAt i
@@ -108,7 +109,7 @@ example : (targetPoint ≫ coord B 2 2 0) PUnit.unit *
   rw [targetRead, targetRead]
   decide
 
-private theorem compatible : targetPoint ≫ inclusion B = powerPoint ≫ powerMap := by
+private theorem compatible : targetPoint ≫ inclusion[B] = powerPoint ≫ powerMap := by
   apply Limits.Pi.hom_ext
   intro i
   simp only [Category.assoc, Limits.Pi.map_π, powerPoint, Limits.Pi.lift_comp_π_assoc]
@@ -121,8 +122,11 @@ example : (isPullback_map_of_mono 2 2 diagonal).lift targetPoint powerPoint comp
     sourcePoint := by
   apply hom_ext A 2 2
   intro i
-  change (_ ≫ inclusion A) ≫ Limits.Pi.π _ i = sourcePoint ≫ coord A 2 2 i
-  rw [IsPullback.lift_snd, powerPoint, Limits.Pi.lift_comp_π, sourcePoint, lift_coord]
+  change (_ ≫ inclusion[A]) ≫ Limits.Pi.π _ i = sourcePoint ≫ coord A 2 2 i
+  have hleg := IsPullback.lift_snd (isPullback_map_of_mono 2 2 diagonal)
+    targetPoint powerPoint compatible
+  exact (congrArg (fun f ↦ f ≫ Limits.Pi.π _ i) hleg).trans
+    ((Limits.Pi.lift_comp_π entry i).trans (lift_coord A 2 2 entry cubics i).symm)
 
 example : ¬ ∃ p : T ⟶ D A, p ≫ map 2 2 diagonal = offPoint := by
   rintro ⟨p, h⟩

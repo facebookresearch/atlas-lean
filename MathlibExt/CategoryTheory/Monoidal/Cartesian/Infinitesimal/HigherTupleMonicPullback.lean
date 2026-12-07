@@ -43,11 +43,11 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
   [HasProduct (fun _ : Fin n ↦ S.X)]
   [HasProduct (fun _ : Fin (k + 1) → Fin n ↦ S.X)] [HasTupleEqualizer[S.X,k,n]]
 
-/-- The native inclusion of the higher tuple locus into the power of its carrier. -/
-abbrev powerInclusion : higherInfinitesimalsTuple R.X k n ⟶ ∏ᶜ fun _ : Fin n ↦ R.X :=
-  polynomialLocus.ι R.X (Int.castRingHom (𝟙_ C ⟶ R.X)) (higherInfinitesimalEquations k n)
-
-local notation "ι[" A "]" => powerInclusion (R := A) k n
+local notation "ι[" A "]" =>
+  (polynomialLocus.ι (CommRingObjCat.X A) (Int.castRingHom (𝟙_ C ⟶ CommRingObjCat.X A))
+    (higherInfinitesimalEquations k n) :
+      higherInfinitesimalsTuple (CommRingObjCat.X A) k n ⟶
+        ∏ᶜ fun _ : Fin n ↦ CommRingObjCat.X A)
 
 /-- For a ring-object map whose carrier map is monic, the natural square of tuple inclusions
 into the coordinate powers is a pullback. No pullback needs to be chosen in advance. -/
@@ -88,12 +88,15 @@ theorem isPullback_map_of_mono (f : R ⟶ S) [Mono f.hom] :
   · intro s
     apply hom_ext S.X k n
     intro i
-    rw [Category.assoc, map_coord, ← Category.assoc, hfill, hx]
+    rw [Category.assoc, map_coord, ← Category.assoc]
+    exact (congrArg (fun q ↦ q ≫ f.hom) (hfill s i)).trans (hx s i)
   · intro s
     apply Pi.hom_ext
     intro i
-    rw [Category.assoc]
-    exact hfill s i
+    have atVertex : fill s ≫ (ι[R] ≫ Pi.π _ i) = s.snd ≫ Pi.π _ i := by
+      change fill s ≫ coord R.X k n i = x s i
+      exact hfill s i
+    exact (Category.assoc (fill s) (ι[R]) (Pi.π _ i)).trans atVertex
   · intro s g _ hg
     apply hom_ext R.X k n
     intro i
