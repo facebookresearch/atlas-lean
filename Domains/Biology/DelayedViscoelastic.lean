@@ -220,9 +220,6 @@ if `k₁, k₂, γ > 0`, `η, τ ≥ 0` and `k₁ + k₂ - γ η - k₁ γ τ > 
 characteristic root has strictly negative real part (spectral asymptotic stability).
 The division-free formulation includes `η = 0` and `τ = 0`.
 
-Increasing delay, remodelling rate or substrate friction decreases the sufficient
-stability margin (weakly for the rate when `η = τ = 0`); the bound is not necessary.
-
 Source: M. A. Dawi and J. J. Muñoz, "Stability bounds of a delay visco-elastic
 rheological model with substrate friction", Journal of Mathematical Biology 83 (2021),
 article 71, https://doi.org/10.1007/s00285-021-01699-8; preprint arXiv:2101.07372 (2021),
