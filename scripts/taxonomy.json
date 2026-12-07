@@ -22791,6 +22791,7 @@
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
+  "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
   "WantedExt/Biology/AspirationIndependentSigmaRuleWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/AsynchronousHIndexCorenessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
