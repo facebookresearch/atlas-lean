@@ -38,7 +38,8 @@ namespace MathlibExt.Combinatorics.HypergraphChromaticEdgeCountErdosProblem832Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #832, https://www.erdosproblems.com/832 (status
-DISPROVED). UnsolvedMath record UM-30007052 (`EP-832`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007052 (`EP-832`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Hypergraphs are finite sets of `r`-element edges on `Fin n`; chromatic number `k` means
 `k`-colorable and not `(k - 1)`-colorable, a coloring being proper when no edge is monochromatic.

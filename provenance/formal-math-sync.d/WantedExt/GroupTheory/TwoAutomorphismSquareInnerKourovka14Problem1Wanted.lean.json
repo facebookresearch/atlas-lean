@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TwoAutomorphismSquareInnerKourovka14Problem1Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "efeb063d8989b3f65a88f45ce2d3f8a1555d83c87e930c27351fb666427c51eb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "80624669c3c01c883f780a2cb974a2eb183340ebf620ebd6a83bcefc45121656"}
+  ]
+}

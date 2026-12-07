@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.DegenerateGraphRamseyErdosProblem163Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #163, https://www.erdosproblems.com/163 (status
-PROVED). UnsolvedMath record UM-30006745 (`EP-163`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006745 (`EP-163`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Degeneracy is MathlibExt's `SimpleGraph.IsDegenerate`, checked on vertex subsets (induced
 subgraphs), which is equivalent. `R(H)` is MathlibExt's `SimpleGraph.diagonalGraphRamsey H`, the
