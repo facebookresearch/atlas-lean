@@ -13,7 +13,7 @@ $$
 
 and analogous equations for $R_{ii}$, $R_{ij}$, where $N_{ij}=S_{ij}+I_{ij}+R_{ij}$. Unlike Eulerian patch models, individuals keep their residence label, so travel is a temporary visit rather than migration.
 
-**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ is the rank-one matrix whose every column equals $\beta_iS^*_{i\cdot}/\sum_kN^*_{ik}$ (the row of the residents of $j$ present in region $i$ is constant, equal to $\beta_iS^*_{ij}/\sum_kN^*_{ik}$), and a transition matrix $V$ with diagonal entries $\kappa+\sum_{k\ne i} l_{ki}$ for residents at home and $\kappa+r$ for visitors, where $\kappa=\gamma+\mu+\delta$, nonpositive off-diagonal entries $-l_{ij}$, $-r$, and every column sum equal to $\kappa>0$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
+**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ is the matrix of rank at most one (rank one when $\beta_i>0$) whose every column equals $\beta_iS^*_{i\cdot}/\sum_kN^*_{ik}$ (the row of the residents of $j$ present in region $i$ is constant, equal to $\beta_iS^*_{ij}/\sum_kN^*_{ik}$), and a transition matrix $V$ with diagonal entries $\kappa+\sum_{k\ne i} l_{ki}$ for residents at home and $\kappa+r$ for visitors, where $\kappa=\gamma+\mu+\delta$, nonpositive off-diagonal entries $-l_{ij}$, $-r$, and every column sum equal to $\kappa>0$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
 
 $$
 R_0=\rho\big((F_1\oplus\dots\oplus F_n)V^{-1}\big),

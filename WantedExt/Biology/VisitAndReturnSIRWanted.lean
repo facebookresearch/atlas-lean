@@ -75,7 +75,8 @@ noncomputable def transitionMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
   else if j = b ∧ i = j then -r
   else 0
 
-/-- Reproduction number of the visit-and-return SIR model. -/
+/-- The next-generation reproduction number `ρ(F V⁻¹)` of the visit-and-return SIR model, where
+`F` is the infection matrix at the susceptible state `S` and `V` is the transition matrix. -/
 noncomputable def reproductionNumber {ι : Type*} [Fintype ι] [DecidableEq ι]
     (β : ι → ℝ) (S : ι × ι → ℝ) (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) : ℝ :=
   R0 (infectionMatrix β S) (transitionMatrix l r μ δ γ)
@@ -93,10 +94,10 @@ matrix has nonpositive off-diagonal entries and column sums `κ`, is a nonsingul
 and has an entrywise nonnegative inverse. Its next-generation reproduction number is
 `ρ(F V⁻¹)`.
 
-With no travel and uniform transmission, it equals `β / κ`. For states with no visitors the
-full equations reduce to the regional frequency-dependent SIR equations, with natural and
-disease-induced mortality in both the infected and removed classes. A zero infection block is
-allowed; the page's rank-one wording requires a nonzero column vector.
+With no travel and uniform transmission, it equals `β / κ`. With no travel (`l = 0`, `r = 0`)
+and uniform transmission `β₀`, states with no visitors satisfy the regional frequency-dependent
+SIR equations, with natural and disease-induced mortality in both the infected and removed
+classes.
 
 Source: A. Isdory, E. W. Mureithi and D. J. T. Sumpter, "The impact of human mobility on HIV
 transmission in Kenya", PLoS ONE 10 (2015), e0142805, Eqs. (1)–(8) and Theorem 1,
