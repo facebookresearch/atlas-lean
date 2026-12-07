@@ -73,7 +73,7 @@ open IsLocalRing
 variable {B : Type*} [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
 
 /-- **Successive quotients of the principal units of a DVR.** Let $B$ be a discrete valuation
-ring with maximal ideal $\mathfrak{m}$, and for $i \ge 0$ let
+ring with maximal ideal $\mathfrak{m}$, and for $i \ge 1$ let
 $U^i = 1 + \mathfrak{m}^i \subseteq B^\times$ be its principal units of level $i$. For $n \ge 1$,
 the map $u \mapsto u - 1$ induces an isomorphism of $U^n / U^{n+1}$ with the additive group
 $\mathfrak{m}^n / \mathfrak{m}^{n+1}$, sending the class of $u$ to the class of $u - 1$; it
@@ -129,7 +129,12 @@ $U^i = 1 + \mathfrak{m}^i \subseteq B^\times$ for $i \ge 1$. Then:
    $U^i / U^{i+1}$ with the additive group $\mathfrak{m}^i / \mathfrak{m}^{i+1}$; and for every
    uniformizer $\varpi$, the map $k \to \mathfrak{m}^i / \mathfrak{m}^{i+1}$ sending the class of
    $r$ to the class of $r \varpi^i$ is a $k$-linear isomorphism, whose inverse is multiplication
-   by $\varpi^{-i}$. -/
+   by $\varpi^{-i}$.
+
+This generalises Fontaine–Ouyang's Proposition 1.63, which is stated for $U_L = O_L^\times$,
+where $L$ is a finite Galois extension of a local field $K$ (§1.3.1) and a local field is a
+complete discrete valuation field whose residue field is perfect of characteristic $p > 0$
+(Definition 1.16, p. 7). -/
 theorem unitFiltration_quotients :
     (∃ e : Bˣ ⧸ principalUnits B 1 ≃* (ResidueField B)ˣ,
       ∀ u : Bˣ, e u = Units.map (residue B : B →* ResidueField B) u) ∧
