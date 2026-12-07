@@ -15,6 +15,7 @@ public import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.NumberTheory.Real.Irrational
+public import MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero
 
 /-!
 # Kolmogorov–Sinai entropy of Bernoulli shifts and the generator theorem: wanted results
@@ -29,7 +30,8 @@ The central theorems of Sinai's entropy theory, stated with the definitions of
 * `ksEntropy_bernoulliShift`: the entropy of the Bernoulli shift with probability vector `p` is
   `-∑ pᵢ log pᵢ` (Sarig, Proposition 4.6).
 * `ksEntropy_addCircle_rotation_eq_zero`: irrational rotations have entropy zero (Sarig,
-  Proposition 4.7).
+  Proposition 4.7); this theorem is now proved in
+  `MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero`.
 * `ornstein_isomorphism`: Bernoulli schemes with equal entropy are isomorphic modulo null sets
   (Ornstein).
 
@@ -84,14 +86,6 @@ theorem_wanted ksEntropy_bernoulliShift {S : Type*} [Fintype S] [MeasurableSpace
     [MeasurableSingletonClass S] (p : Measure S) [IsProbabilityMeasure p] :
     ksEntropy (Measure.infinitePi fun _ : ℕ => p) (shift : (ℕ → S) → ℕ → S) =
       ENNReal.ofReal (∑ s, Real.negMulLog (p {s}).toReal)
-
-/-- **The irrational rotation has entropy zero.** For irrational `α`, the rotation
-`x ↦ x + α` of the circle `ℝ / ℤ` has Kolmogorov–Sinai entropy `0` with respect to the Haar
-probability measure `AddCircle.haarAddCircle`, which on `ℝ / ℤ` is the Lebesgue measure `volume`
-(O. Sarig, *Lecture Notes on Ergodic Theory*, Proposition 4.7). -/
-theorem_wanted ksEntropy_addCircle_rotation_eq_zero {α : ℝ} (hα : Irrational α) :
-    ksEntropy (AddCircle.haarAddCircle : Measure (AddCircle (1 : ℝ)))
-      (fun x => x + (α : AddCircle (1 : ℝ))) = 0
 
 /-- **Ornstein's isomorphism theorem.** Two invertible Bernoulli schemes with the same
 Kolmogorov–Sinai entropy are measure-theoretically isomorphic modulo null sets: if the two-sided

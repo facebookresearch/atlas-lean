@@ -22,6 +22,14 @@ all formulas at once.
 - [The cumulative hierarchy in ZF](../rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md)
 - [Foundation holds if and only if every set lies in the cumulative hierarchy](../rank-and-the-von-neumann-hierarchy/foundation-iff-every-set-in-cumulative-hierarchy.md)
 
+## Proof depends on
+
+Koepke, Theorem 8, uses Replacement to form ordinal bounds, recursion on the natural numbers to close under those bounds, and induction on the finite list of formulas. The recursion and suprema here belong to ZF, not to an ambient type-theoretic ordinal.
+
+## Expansion
+
+Koepke, Theorem 8, uses Replacement to form ordinal bounds, recursion on the natural numbers to close under those bounds, and induction on the finite list of formulas. The recursion and suprema here belong to ZF, not to an ambient type-theoretic ordinal. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,

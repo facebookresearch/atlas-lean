@@ -18,3 +18,7 @@
 - [Step](step.md)
 - [Run From](run-from.md)
 - [Branch And Bound](branch-and-bound.md)
+- [Mem feasible iff](mem-feasible-iff.md)
+- [Feasible subset relaxation](feasible-subset-relaxation.md)
+- [Feasible empty](feasible-empty.md)
+- [Mem feasible univ iff](mem-feasible-univ-iff.md)

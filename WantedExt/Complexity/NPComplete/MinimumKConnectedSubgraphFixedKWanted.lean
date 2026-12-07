@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumKConnectedSubgraphWanted
+public import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKDefs
 
 @[expose] public section
 
@@ -52,25 +50,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, edge budget `B`; the
-connectivity `K` is fixed. -/
-abbrev MinimumKConnectedSubgraphFixedKInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- The [GT31] instance `(n, E, K, B)` of an instance `(n, E, B)` and the fixed `K`. -/
-def withK (K : ℕ) (i : MinimumKConnectedSubgraphFixedKInstance) :
-    MinimumKConnectedSubgraph.MinimumKConnectedSubgraphInstance :=
-  (i.1, i.2.1, K, i.2.2)
-
-open Classical in
-/-- MINIMUM K-CONNECTED SUBGRAPH for a fixed `K` as a decision problem over bitstrings. -/
-noncomputable def minimumKConnectedSubgraphFixedKDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumKConnectedSubgraphFixedKInstance) x with
-  | some i => decide (MinimumKConnectedSubgraph.WellFormed (withK K i) ∧
-      MinimumKConnectedSubgraph.MinimumKConnectedSubgraphFeasible (withK K i))
-  | none => false
 
 /-- **MINIMUM K-CONNECTED SUBGRAPH belongs to NP for every fixed `K ≥ 2`.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

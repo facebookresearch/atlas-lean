@@ -140,6 +140,16 @@ private theorem middle_le_cut {n : ℕ} (i : Fin (n + 1)) (x : Fin i.val) :
 private theorem cut_lt_tail {n : ℕ} (i : Fin (n + 1)) (x : Fin (n - i.val)) :
     i.val < (tail i x).val := by simp [val_tail]; omega
 
+/-- For the same cut `i`, every middle point `middle i x` is strictly before every tail point
+`tail i y`. -/
+private theorem middle_lt_tail {n : ℕ} (i : Fin (n + 1)) (x : Fin i.val) (y : Fin (n - i.val)) :
+    middle i x < tail i y :=
+  Fin.lt_def.2 ((middle_le_cut i x).trans_lt (cut_lt_tail i y))
+
+/-- No point of the tail is the point `0`. -/
+private theorem tail_ne_zero {n : ℕ} (i : Fin (n + 1)) (x : Fin (n - i.val)) : tail i x ≠ 0 :=
+  fun h => by simpa [h] using cut_lt_tail i x
+
 private def labels {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingPartition i.val)
     (R : NoncrossingPartition (n - i.val)) (x : Fin (n + 1)) :
     Finset (Fin i.val) ⊕ Finset (Fin (n - i.val)) :=
@@ -238,9 +248,7 @@ private theorem separate {n : ℕ} (P : NoncrossingPartition (n + 1))
   by_cases hy : z = y
   · exact hx (he.trans (hy ▸ hz))
   · refine P.property ⟨0, middle (cut P) x, tail (cut P) z, tail (cut P) y,
-      zero_lt_middle _ _, ?_, (tail _).strictMono ?_, hz.symm, he, Ne.symm hx⟩
-    · change (middle (cut P) x).val < (tail (cut P) z).val
-      exact (middle_le_cut _ _).trans_lt (cut_lt_tail _ _)
+      zero_lt_middle _ _, middle_lt_tail _ x z, (tail _).strictMono ?_, hz.symm, he, Ne.symm hx⟩
     · exact Nat.pos_of_ne_zero (fun h => hy (Fin.ext h.symm))
 
 private theorem join_pull {n : ℕ} (P : NoncrossingPartition (n + 1)) :
@@ -327,18 +335,12 @@ private theorem firstBlock_join {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingPart
   rw [join_rel, labels_zero]
   rcases slices i x with rfl | ⟨x, rfl⟩ | ⟨x, rfl⟩
   · simp [labels_zero]
-  · have hz : middle i x ≠ 0 := fun h => by
-      simpa [h] using zero_lt_middle i x
-    have ht (y : Fin (n - i.val)) : tail i y ≠ middle i x := fun h => by
-      have := cut_lt_tail i y
-      rw [h] at this
-      exact (not_lt_of_ge (middle_le_cut i x)) this
+  · have hz : middle i x ≠ 0 := Fin.pos_iff_ne_zero.1 (zero_lt_middle i x)
+    have ht (y : Fin (n - i.val)) : tail i y ≠ middle i x := (middle_lt_tail i x y).ne'
     simp [labels_middle, hz, ht]
-  · have hz : tail i x ≠ 0 := fun h => by
-      simpa [h] using cut_lt_tail i x
-    have hfirst : firstBlock R = R.val.part ⟨0, Nat.zero_lt_of_lt x.isLt⟩ :=
+  · have hfirst : firstBlock R = R.val.part ⟨0, Nat.zero_lt_of_lt x.isLt⟩ :=
       dite_eq_left (Nat.zero_lt_of_lt x.isLt)
-    simpa [labels_tail, hz, hfirst] using
+    simpa [labels_tail, tail_ne_zero, hfirst] using
       (R.val.part_eq_iff_mem (part_mem_parts R.val ⟨0, Nat.zero_lt_of_lt x.isLt⟩) (a := x))
 
 private theorem part_middle_join {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingPartition i.val)
@@ -347,14 +349,10 @@ private theorem part_middle_join {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingPar
   ext y
   rw [← rel_iff_mem, join_rel, labels_middle]
   rcases slices i y with rfl | ⟨y, rfl⟩ | ⟨y, rfl⟩
-  · have h (z : Fin i.val) : middle i z ≠ 0 := fun e => by
-      simpa [e] using zero_lt_middle i z
+  · have h (z : Fin i.val) : middle i z ≠ 0 := Fin.pos_iff_ne_zero.1 (zero_lt_middle i z)
     simp [labels_zero, h]
   · simp [labels_middle, rel_iff_mem]
-  · have h (z : Fin i.val) : middle i z ≠ tail i y := fun e => by
-      have := middle_le_cut i z
-      rw [e] at this
-      exact (not_le_of_gt (cut_lt_tail i y)) this
+  · have h (z : Fin i.val) : middle i z ≠ tail i y := (middle_lt_tail i z y).ne
     simp [labels_tail, h]
 
 private theorem part_tail_join {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingPartition i.val)
@@ -364,13 +362,8 @@ private theorem part_tail_join {n : ℕ} (i : Fin (n + 1)) (L : NoncrossingParti
   ext y
   rw [← rel_iff_mem, join_rel, labels_tail]
   rcases slices i y with rfl | ⟨y, rfl⟩ | ⟨y, rfl⟩
-  · have h (z : Fin (n - i.val)) : tail i z ≠ 0 := fun e => by
-      simpa [e] using cut_lt_tail i z
-    simp [labels_zero, hx, h]
-  · have h (z : Fin (n - i.val)) : tail i z ≠ middle i y := fun e => by
-      have := cut_lt_tail i z
-      rw [e] at this
-      exact (not_lt_of_ge (middle_le_cut i y)) this
+  · simp [labels_zero, hx, tail_ne_zero]
+  · have h (z : Fin (n - i.val)) : tail i z ≠ middle i y := (middle_lt_tail i y z).ne'
     simp [labels_middle, h]
   · simp [labels_tail, rel_iff_mem]
 
@@ -426,10 +419,7 @@ private theorem join_maps_disjoint {n : ℕ} (i : Fin (n + 1))
   simp only [mapBlocks_apply] at he
   rw [← he] at hm
   obtain ⟨y, _, hy⟩ := mem_map.mp hm
-  have h := cut_lt_tail i y
-  change tail i y = middle i x at hy
-  rw [hy] at h
-  exact (not_lt_of_ge (middle_le_cut i x)) h
+  exact (middle_lt_tail i x y).ne' hy
 
 -- Add t to the size of the first block. Splitting off its first point then
 -- increments t in the tail, including the case where that tail is empty.
@@ -451,8 +441,7 @@ private theorem weighted_join (κ : ℕ → ℂ) (hκ : κ 0 = 1) (t : ℕ) {n :
   have hz : 0 ∉ (firstBlock R).map (tail i).toEmbedding := by
     rintro hz
     obtain ⟨x, _, hx⟩ := mem_map.mp hz
-    change tail i x = 0 at hx
-    simpa [hx] using cut_lt_tail i x
+    exact tail_ne_zero i x hx
   rw [weighted_zero κ hκ, weighted, weighted, parts_join_erase, firstBlock_join,
     card_insert_of_notMem hz, card_map, prod_union (join_maps_disjoint i L R), prod_map, prod_map]
   simp only [mapBlocks_apply, card_map]
