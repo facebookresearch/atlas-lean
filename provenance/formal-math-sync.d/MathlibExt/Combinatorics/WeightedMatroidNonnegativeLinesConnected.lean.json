@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeightedMatroidNonnegativeLinesConnected.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "294fabcb144c79ac865b98d894294b13551dec539c8aa6b0fcbb6f0533ee4aeb", "rationale": "Moved from WantedExt/Combinatorics/WeightedMatroidNonnegativeLinesConnectedWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
+  ]
+}

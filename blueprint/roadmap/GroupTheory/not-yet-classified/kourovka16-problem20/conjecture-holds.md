@@ -1,8 +1,6 @@
 # Conjecture holds
 
-Claimed to hold (unrefereed): Yes, it can (confirmed by A. I. Budkin), new in v50; target existential. Kourovka
-Notebook v50 (2 Nov 2026), Problem 16.20 marked solved: see note; entry status dated 2026-10-20
-cites the v48 (6 Oct) revision. This records external mathematics; no external Lean proof was
-replayed or imported by this migration. Source: The Kourovka Notebook, 21st edition,
-arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50. Moved from
-`OpenConjectures/GroupTheory/Kourovka16Problem20`.
+Whether, for a quasivariety $M$ of groups and a subgroup $H$ of a group $A$, the set of dominions $\mathrm{dom}^N_A(H)$ over the quasivarieties $N \subseteq M$, when it forms a lattice under inclusion, can be a modular non-distributive lattice is posed in the Kourovka Notebook, Problem 16.20, which (arXiv:1401.0300v51) marks it solved: “Yes, it can” (AI solution confirmed by A. I. Budkin: M. Kinyon, J. Urban, Preprint, 2026, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf; unrefereed).
+
+Source: The Kourovka Notebook, 21st edition,
+arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50; E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory. The Kourovka Notebook, arXiv:1401.0300v51 (30 Nov 2026), Problem 16.20, https://arxiv.org/abs/1401.0300v51.
