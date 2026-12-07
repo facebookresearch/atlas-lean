@@ -14,14 +14,6 @@ $$\mu_p^{*k}(g H) \le p^{-\kappa};$$
 
 The proof uses the classification of maximal subgroups of $\mathrm{SL}_2(\mathbb{F}_p)$ (Borel, dihedral, and bounded-order exceptional subgroups $A_4, S_4, A_5$), together with Kesten's spectral decay on a non-abelian free subgroup of $\Gamma$ and the fact that nontrivial words of length $c_1 \log p$ have matrix entries smaller than $p/2$ and hence cannot collapse modulo $p$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Bourgain and A. Gamburd, *Uniform expansion bounds for Cayley graphs of $\mathrm{SL}_2(\mathbb{F}_p)$*, Ann. of Math. 167(2) (2008), 625–642, §3, Proposition 1, [DOI: 10.4007/annals.2008.167.625](https://doi.org/10.4007/annals.2008.167.625).
