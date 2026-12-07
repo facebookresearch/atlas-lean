@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+public import MathlibExt.Algebra.Homology.HomotopyCofiberQuasiIso
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 import Mathlib.Tactic
@@ -57,28 +58,6 @@ private theorem coneMap_second {F G F' G' : CC}
       (mappingCone.snd f).v i i (add_zero i) ≫ b.f i := by
   simp [mappingCone.map, mappingCone.desc_f _ _ _ _ i (i + 1) rfl,
     Category.assoc, Cochain.comp_v]
-
-/-- A native cone map is a quasi-isomorphism when its two original maps are.
-The native distinguished-triangle comparison supplies the cone component. -/
-private theorem coneMap_quasiIso {F G F' G' : CC}
-    (f : F ⟶ G) (g : F' ⟶ G') (a : F ⟶ F') (b : G ⟶ G')
-    (h : f ≫ b = a ≫ g) [QuasiIso a] [QuasiIso b] :
-    QuasiIso (mappingCone.map f g a b h) := by
-  letI := HasDerivedCategory.standard C
-  let Q := DerivedCategory.Q (C := C)
-  let φ := Q.mapTriangle.map (mappingCone.triangleMap f g a b h)
-  have hF : Q.mapTriangle.obj (mappingCone.triangle f) ∈ distTriang (DerivedCategory C) :=
-    (DerivedCategory.mem_distTriang_iff _).2 ⟨F, G, f, ⟨Iso.refl _⟩⟩
-  have hG : Q.mapTriangle.obj (mappingCone.triangle g) ∈ distTriang (DerivedCategory C) :=
-    (DerivedCategory.mem_distTriang_iff _).2 ⟨F', G', g, ⟨Iso.refl _⟩⟩
-  have h₁ : IsIso φ.hom₁ := by
-    change IsIso (Q.map a)
-    exact (DerivedCategory.isIso_Q_map_iff_quasiIso a).2 inferInstance
-  have h₂ : IsIso φ.hom₂ := by
-    change IsIso (Q.map b)
-    exact (DerivedCategory.isIso_Q_map_iff_quasiIso b).2 inferInstance
-  have h₃ : IsIso φ.hom₃ := isIso₃_of_isIso₁₂ φ hF hG h₁ h₂
-  exact (DerivedCategory.isIso_Q_map_iff_quasiIso _).1 h₃
 
 variable (S : ShortComplex CC)
 
@@ -152,7 +131,9 @@ theorem comparison_quasiIso (hS : S.ShortExact) : QuasiIso (comparison S) := by
   letI := HasDerivedCategory.standard C
   letI : QuasiIso (mappingCone.descShortComplex S) :=
     mappingCone.quasiIso_descShortComplex hS
-  letI : QuasiIso (descentConeMap S) := coneMap_quasiIso _ _ _ _ _
+  letI : QuasiIso (descentConeMap S) := mappingCone.quasiIso_map
+    (mappingCone.inr S.f) S.g (𝟙 S.X₂) (mappingCone.descShortComplex S)
+    (by rw [mappingCone.inr_descShortComplex, Category.id_comp]) inferInstance inferInstance
   let e := mappingCone.rotateHomotopyEquiv S.f
   letI : QuasiIso (-e.hom) := by
     apply (DerivedCategory.isIso_Q_map_iff_quasiIso _).1
