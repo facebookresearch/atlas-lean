@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.SameOrderConjugateSmallGroupKourovka7Problem48W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.48 (S. A.
-Syskin). UnsolvedMath record UM-00700442 (`KOU-7.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Syskin). UnsolvedMath record UM-00700442 (`KOU-7.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Conjugate is Mathlib's `IsConj`; the groups in question are `1`, `ℤ/2` and `S₃`.
 -/
