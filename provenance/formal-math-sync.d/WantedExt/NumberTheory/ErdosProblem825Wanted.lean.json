@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem825Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "36419247584d05807fc23a4278e9ba84ce65fb68e57f2037db1b1e1d1131a283", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Neutral bold titles; claims attributed to their sources and labelled unrefereed (Atlas verdict-title audit, #24731). Also: attribute the first claim to Larsen's Corollary 5 and the C > 2 remark to the page (citation fixes following #24852)", "upstream_sha256": "038792b00fd01c63578c9af917452f1d54ce4ca986fbe3b76a08498275cda9b3"}
+  ]
+}
