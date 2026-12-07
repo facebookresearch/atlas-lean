@@ -39,7 +39,8 @@ namespace MathlibExt.Combinatorics.TransitiveSubtournamentLogErdosProblem1216Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1216, https://www.erdosproblems.com/1216 (status
-DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `f(n)` is the largest such number (the source's "let f(n) be such that" with the asked equality
 means the optimal value), as `sSup`; the set is bounded by `n`. The equality is read for every `n ≥
