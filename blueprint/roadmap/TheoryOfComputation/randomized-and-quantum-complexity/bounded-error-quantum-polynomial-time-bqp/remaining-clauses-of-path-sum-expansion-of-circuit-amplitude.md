@@ -21,9 +21,9 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Depends on
 
-- [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
-- [Acceptance probability of a quantum state](../complexity-classes/time-and-space-complexity-classes/accept-prob.md)
-- [The counting class $\#P$](../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [BQP](../../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [Acceptance probability of a quantum state](../../complexity-classes/time-and-space-complexity-classes/accept-prob.md)
+- [The counting class $\#P$](../../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
 
 ## Proof depends on
 
