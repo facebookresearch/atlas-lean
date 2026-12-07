@@ -21,6 +21,9 @@ monotone `f : (0, ∞) → ℝ` its lower `f`-energy
 configuration of density `1`. Energies take values in `[0, ∞]` (completely monotone functions are
 nonnegative). `A₂` is the hexagonal lattice scaled to covolume `1`. The alternative request (a
 "magic function" for the planar sphere packing problem) is not formalized.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-GEOMETRY-0081`), CC BY 4.0.
 -/
 module
 
