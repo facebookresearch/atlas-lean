@@ -87,9 +87,9 @@ lemma thetaMethod_uniformGrid_iff (f : ℝ → E → E) (θ t₀ tEnd : ℝ) (N 
 end Module
 
 /-- A sequence `u : Fin (N + 1) → ℝ` is a classical scalar θ-method run for the field
-`f : ℝ → ℝ → ℝ` if `0 ≤ θ ≤ 1`, `t₀ < tEnd`, `0 < N`, and `u 0 = y₀`. For each
-`n : Fin N`, its consecutive states satisfy `IsThetaStep` at time `t₀ + n * h`, where
-`h = (tEnd - t₀) / N`. This is the initialized recurrence of Süli, §2.1, (16); it
+`f : ℝ → ℝ → ℝ` exactly when `0 ≤ θ ≤ 1`, `t₀ < tEnd`, `0 < N`, `u 0 = y₀`, and, for every
+`n : Fin N`, its consecutive states satisfy `IsThetaStep` at time `t₀ + n * h` with step `h`,
+where `h = (tEnd - t₀) / N`. This is the initialized recurrence of Süli, §2.1, (16); it
 specifies which sequences are runs without asserting existence or uniqueness. -/
 def IsThetaMethodRun (f : ℝ → ℝ → ℝ) (θ t₀ tEnd : ℝ) (N : ℕ) (y₀ : ℝ)
     (u : Fin (N + 1) → ℝ) : Prop :=
