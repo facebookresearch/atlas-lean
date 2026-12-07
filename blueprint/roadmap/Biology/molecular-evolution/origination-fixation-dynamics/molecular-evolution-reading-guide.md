@@ -118,7 +118,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Robustness of Compound Dirichlet Priors for Bayesian Inference of Branch Lengths](<https://doi.org/10.1093/sysbio/sys030>). *Systematic Biology*.
 - [Improving the Accuracy of Demographic and Molecular Clock Model Comparison While Accommodating Phylogenetic Uncertainty](<https://doi.org/10.1093/molbev/mss084>). *Molecular Biology and Evolution*.
 - [Identifiability and inference of non-parametric rates-across-sites models on large-scale phylogenies](<https://doi.org/10.1007/s00285-012-0571-4>). *Journal of Mathematical Biology*. Cited on the roadmap: [Site clustering statistic for rate variation](../../phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/rates-across-sites-models/site-clustering-statistic-for-rate-variation.md).
-- [When Do Phylogenetic Mixture Models Mimic Other Phylogenetic Models?](<https://doi.org/10.1093/sysbio/sys064>). *Systematic Biology*. Cited on the roadmap: [Few-class mixtures on one tree cannot mimic another tree](../../phylogenetics/substitution-models/mimicking-by-phylogenetic-mixture-models/few-class-mixtures-on-one-tree-cannot-mimic-another-tree.md).
+- [When Do Phylogenetic Mixture Models Mimic Other Phylogenetic Models?](<https://doi.org/10.1093/sysbio/sys064>). *Systematic Biology*. Cited on the roadmap: [Few-class mixtures on one tree cannot mimic another tree](../../phylogenetics/substitution-models/mimicking-by-phylogenetic-mixture-models/few-class-mixtures-cannot-mimic-another-tree.md).
 - [Estimating Empirical Codon Hidden Markov Models](<https://doi.org/10.1093/molbev/mss266>). *Molecular Biology and Evolution*.
 
 ### 2013

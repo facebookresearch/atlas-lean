@@ -14,7 +14,9 @@ The group-based structure of JC and K2P diagonalizes the transition matrices in 
 
 ## Depends on
 
-- [Few-class mixtures on one tree cannot mimic another tree](few-class-mixtures-on-one-tree-cannot-mimic-another-tree.md)
+- [Few-class mixtures cannot mimic another tree](few-class-mixtures-cannot-mimic-another-tree.md)
+- [Fusion preserves weak mimicking](fusion-preserves-weak-mimicking.md)
+- [Weak mimicking on quartets lifts to NNI trees](weak-mimicking-on-quartets-lifts-to-nni-trees.md)
 
 ## Sources
 
