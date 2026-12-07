@@ -16,6 +16,9 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Agnostic online learnability is characterized by the Littlestone dimension](agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
 - [Regularized Follow-the-Leader / Online Mirror Descent regret](regularized-follow-the-leader-online-mirror-descent-regret.md)
 - [Online classification protocol, mistakes and regret](online-classification-protocol-mistakes-and-regret.md)
+- [Mistakes of a deterministic online learner](mistakes.md)
+- [Expected number of mistakes of a randomized online learner](expected-mistakes.md)
+- [Expected mistakes of independent Bernoulli predictions](integral-mistakes-eq-expected-mistakes.md)
 - [Online-to-batch conversion](online-to-batch-conversion.md)
 - [Online Newton Step for exp-concave losses](online-newton-step-for-exp-concave-losses.md)
 - [Quadratic lower bound for exp-concave functions](quadratic-lower-bound-for-exp-concave-functions.md)
@@ -28,6 +31,8 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Swap and internal regret](swap-and-internal-regret/README.md)
 - [Anytime online gradient descent](anytime-online-gradient-descent/README.md)
 - [Lower bound for online convex optimization](lower-bound-for-online-convex-optimization/README.md)
+- [Fast Swap Regret and Correlated Equilibria](fast-swap-regret-and-correlated-equilibria/README.md)
+- [Smoothed and Multiclass Online Learning](smoothed-and-multiclass-online-learning/README.md)
 
 ## Related topics
 

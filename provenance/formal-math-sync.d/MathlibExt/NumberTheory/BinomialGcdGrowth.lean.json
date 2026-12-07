@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomialGcdGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ff23341ed700fefd17c7796da39f013db8587b21150d7c66e69b8e2674deaec", "rationale": "Formalize Bergman’s binomial gcd growth argument and provide the original statement and theorem at their existing names. State the qualitative lower-bound theorem in its docstring without claiming the stronger rate."}
+  ]
+}

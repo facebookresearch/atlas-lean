@@ -35,3 +35,5 @@ In the plane, let $H$ be the union of the circles with centres $(1/n,0)$ and rad
 Consequently $H$ is compact: one member of an open cover contains the origin and all but finitely many circles, and the remaining circles are compact. In $W$, choose one point other than the vertex on each circle. Their set is closed because its complement has open trace on every circle. It is discrete because an open arc avoiding the vertex is open in $W$ and isolates the chosen point on its circle. This infinite closed discrete subspace is not compact (its singletons have no finite subcover), so $W$ is not compact. Thus $H$ and $W$ are not homeomorphic.
 
 Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92, pp. 281–282; solution, pp. 295–296](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=295); [Allen Hatcher, *Algebraic Topology*, Example 1.25, p. 49](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=58).
+
+- [Serre fibrations](serre-fibrations/README.md)

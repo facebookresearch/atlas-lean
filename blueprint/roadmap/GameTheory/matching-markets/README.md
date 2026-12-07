@@ -15,6 +15,8 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 
 ## Related topics
 
+- [Matching markets course](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/matching-markets.md): follow the semester from blocking pairs to exchange cycles and contracts.
+
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the marriage model (strict preferences, perfect matchings, blocking pairs) and the Gale–Shapley existence theorem that every page here builds on.
 - [Gale–Shapley algorithm](../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/README.md): the executable deferred-acceptance algorithm, its proposer-optimality and receiver-pessimality.
 - [Gibbard–Satterthwaite theorem](../social-choice/gibbard-satterthwaite-theorem/README.md): the social-choice impossibility theorem that Roth's impossibility theorem for stable matching mechanisms parallels.

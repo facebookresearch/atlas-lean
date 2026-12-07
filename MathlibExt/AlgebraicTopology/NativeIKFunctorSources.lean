@@ -93,7 +93,9 @@ def SigmaFunctorAction.power {A : StableCategoryEnrichment} {k : UncountableRegu
 
 /-- All native internal-Hom parameters are sent by the original closed composition/currying map. -/
 def internalHomParameterMap (T E F : SymmetricSpectrum) :
-    nativeFunctionSpace E F ⟶ nativeFunctionSpace ((Mod.internalHom T).obj E) ((Mod.internalHom T).obj F) :=
+    nativeFunctionSpace E F ⟶
+      nativeFunctionSpace ((Mod.internalHomFromSource T).obj E)
+        ((Mod.internalHomFromSource T).obj F) :=
   ((SymmetricSpectrum.evaluation 0).map
     (MonoidalClosed.curry (eComp SymmetricSpectrum T E F))).right
 

@@ -83,26 +83,16 @@ theorem eq_bot_of_lt_of_ne_maximalIdeal_of_ringKrullDim_le_two
     change AdicCompletion.evalOneₐ (maximalIdeal B) (algebraMap B S b) = 0 ↔ _
     rw [AlgHom.commutes, Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem]
   have : Q₃.LiesOver (maximalIdeal B) := ⟨hunder₃.symm⟩
-  have _ := h𝔮
-  have _ := h𝔭
   have h𝔮le : 𝔮 ≤ maximalIdeal B := IsLocalRing.le_maximalIdeal h𝔮.ne_top
-  obtain ⟨Q₂, hQ₂₃, hQ₂p, hQ₂o⟩ :=
-    Ideal.exists_ideal_le_liesOver_of_le (p := 𝔮) (q := maximalIdeal B) Q₃ h𝔮le
-  have _ := hQ₂p
-  have _ := hQ₂o
-  obtain ⟨Q₁, hQ₁₂, hQ₁p, hQ₁o⟩ :=
-    Ideal.exists_ideal_le_liesOver_of_le (p := 𝔭) (q := 𝔮) Q₂ hlt.le
-  have _ := hQ₁p
-  have _ := hQ₁o
+  obtain ⟨Q₂, h₂₃, hQ₂p, hQ₂o⟩ :=
+    Ideal.exists_ideal_lt_liesOver_of_lt (p := 𝔮) (q := maximalIdeal B) Q₃
+      (lt_of_le_of_ne h𝔮le h𝔮m)
+  obtain ⟨Q₁, h₁₂, hQ₁p, hQ₁o⟩ :=
+    Ideal.exists_ideal_lt_liesOver_of_lt (p := 𝔭) (q := 𝔮) Q₂ hlt
   have : (⊥ : Ideal B).IsPrime := Ideal.isPrime_bot
-  obtain ⟨Q₀, hQ₀₁, hQ₀p, hQ₀o⟩ :=
-    Ideal.exists_ideal_le_liesOver_of_le (p := (⊥ : Ideal B)) (q := 𝔭) Q₁ bot_le
-  have hu₂ : Q₂.under B = 𝔮 := (hQ₂o.over).symm
-  have hu₁ : Q₁.under B = 𝔭 := (hQ₁o.over).symm
-  have hu₀ : Q₀.under B = ⊥ := (hQ₀o.over).symm
-  have h₀₁ : Q₀ < Q₁ := lt_of_le_of_ne hQ₀₁ (fun h => h0 (by rw [← hu₁, ← h, hu₀]))
-  have h₁₂ : Q₁ < Q₂ := lt_of_le_of_ne hQ₁₂ (fun h => hlt.ne (by rw [← hu₁, h, hu₂]))
-  have h₂₃ : Q₂ < Q₃ := lt_of_le_of_ne hQ₂₃ (fun h => h𝔮m (by rw [← hu₂, h, hunder₃]))
+  obtain ⟨Q₀, h₀₁, hQ₀p, -⟩ :=
+    Ideal.exists_ideal_lt_liesOver_of_lt (p := (⊥ : Ideal B)) (q := 𝔭) Q₁
+      (bot_lt_iff_ne_bot.mpr h0)
   let c : LTSeries (PrimeSpectrum S) :=
     { length := 3
       toFun := fun i => match i with

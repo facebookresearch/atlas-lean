@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.RingTheory.Binomial
 public import MathlibExt.Combinatorics.Enumerative.BinomialHarmonicStirling
+public import MathlibExt.Combinatorics.Enumerative.OddHarmonicBinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicSums
 public import MathlibExt.Combinatorics.Enumerative.RStirlingSecond
@@ -95,24 +96,6 @@ public theorem_wanted sum_centralBinom_one_sub_oddHarmonic_eq_rStirling (n r : �
       ∑ k ∈ Icc 1 n, 1 / (4 ^ k * (2 * (k : ℚ) - 1)) * (k.centralBinom : ℚ) *
           (1 - oddHarmonic (k - 1)) =
         (n.centralBinom : ℚ) / 4 ^ n * oddHarmonic n
-
-/-- **Power-weighted convolution of $4^k$ with $\binom{2m}{m} (1 - O_{m-1})/(2m-1)$.** Let
-$O_m = \sum_{j=1}^{m} \frac{1}{2j-1}$ be the odd harmonic numbers (so $O_0 = 0$) and let
-${r \brace k}$ denote the Stirling numbers of the second kind. For all natural numbers $n$ and $r$
-(with $0^0 = 1$),
-$$\sum_{k=0}^{n-1} \frac{4^k}{2(n-k)-1} \binom{2(n-k)}{n-k} k^r (1 - O_{n-k-1}) =
-\binom{2n}{n} \sum_{k=0}^{r} \frac{4^k}{\binom{2k}{k}} k! {r \brace k} \binom{n}{k}
-(O_n - O_k).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Proposition 5 (`integers-2026-A109-prop-5`). -/
-public theorem_wanted sum_four_pow_centralBinom_one_sub_oddHarmonic_eq_stirling (n r : ℕ) :
-    ∑ k ∈ range n, 4 ^ k / (2 * ((n - k : ℕ) : ℚ) - 1) * ((n - k).centralBinom : ℚ) *
-        (k : ℚ) ^ r * (1 - oddHarmonic (n - k - 1)) =
-      (n.centralBinom : ℚ) * ∑ k ∈ range (r + 1),
-        4 ^ k / (k.centralBinom : ℚ) * k.factorial * (Nat.stirlingSecond r k : ℚ) *
-          (n.choose k : ℚ) * (oddHarmonic n - oddHarmonic k)
 
 end
 

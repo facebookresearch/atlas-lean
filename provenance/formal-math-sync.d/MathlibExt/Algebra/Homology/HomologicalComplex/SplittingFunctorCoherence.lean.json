@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingFunctorCoherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5694d3d7b7e9e2f7c45fe6f6441f5fa352bf24f686c1877170682f5afb95ba85", "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0191d64e99be1e6752d99b4b49642ec8184690e6dc810308238caf0c49aa7e31"}
+  ]
+}

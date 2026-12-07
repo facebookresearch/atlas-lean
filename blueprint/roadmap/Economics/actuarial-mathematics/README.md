@@ -2,6 +2,9 @@
 
 Mathematics of insurance and pensions: life tables and survival functions, life insurance and annuity present values and their identities, multiple-state and multiple-life models with reserve recursions and Thiele's equation, aggregate loss models and stop-loss premiums, ruin theory, credibility theory and claims reserving. Interest-only present values are under Interest theory and fixed income; survival estimation from data is under Nonparametric statistics and survival analysis in Probability.
 
+- [Undergraduate actuarial science: a reading path](undergraduate-actuarial-science.md)
+- [Earned exposure and observed claim ratios](earned-exposure-and-claim-ratios.md)
+- [Pooled claim frequency, mean severity and loss cost](pooled-frequency-severity-and-loss-cost.md)
 - [Bühlmann moments in a finite mixture](b-hlmann-moments-in-a-finite-mixture/README.md)
 - [Capped loss layers](capped-loss-layers/README.md)
 - [Chain-ladder completion of a run-off triangle](chain-ladder-completion-of-a-run-off-triangle/README.md)

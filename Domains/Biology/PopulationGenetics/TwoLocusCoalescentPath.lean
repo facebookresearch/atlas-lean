@@ -68,6 +68,25 @@ private lemma productMoment_nonneg {ρ : ℝ} (hρ : 0 ≤ ρ) (i : TwoLocusStat
   have hc := twoLocusCov_pos hρ
   cases i <;> simp only [productMoment] <;> positivity
 
+/-- Let the state type `ι` be finite, with decidable equality and a discrete measurable space,
+let `Q` be a rate matrix on `ι`, and take the target set `{k | c k = true}`. Suppose
+`m ≥ 0` solves the backward equations `Q.mulVec m i = -1` at every state off the target, and
+every solution of these equations that vanishes on the target equals `1` off it. Then from
+every starting state `i` the mean hitting time of the target is at most `ENNReal.ofReal (m i)`,
+and from every state `i` off the target its real value is `1`. -/
+private lemma hittingTime_backward_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [MeasurableSpace ι] [DiscreteMeasurableSpace ι] {Q : Matrix ι ι ℝ} (hQ : IsRateMatrix Q)
+    {c : ι → Bool} {m : ι → ℝ} (hm0 : ∀ i, 0 ≤ m i) (hsol : ∀ i, c i = false → Q.mulVec m i = -1)
+    (huniq : ∀ m' : ι → ℝ, (∀ i, c i = true → m' i = 0) →
+      (∀ i, c i = false → Q.mulVec m' i = -1) → ∀ i, c i = false → m' i = 1) :
+    (∀ i, ∫⁻ ω, ctmcHittingTime Q i {k | c k = true} ω ∂ctmcInputMeasure hQ ≤
+        ENNReal.ofReal (m i)) ∧
+      ∀ i, c i = false →
+        (∫⁻ ω, ctmcHittingTime Q i {k | c k = true} ω ∂ctmcInputMeasure hQ).toReal = 1 := by
+  obtain ⟨hle, h0, heq⟩ := hQ.ctmcHittingTime_backward
+    (A := {k | c k = true}) hm0 fun i hi => hsol i (by simpa using hi)
+  exact ⟨hle, huniq _ h0 fun i hi => heq i (by simpa using hi)⟩
+
 variable [MeasurableSpace TwoLocusState] [DiscreteMeasurableSpace TwoLocusState]
 
 /-- The real means `E_i T_A` of the path process solve the backward equations of locus `A`. -/
@@ -76,12 +95,9 @@ private lemma backwardA {ρ : ℝ} (hρ : 0 ≤ ρ) :
         ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) ≤ ENNReal.ofReal (meanTimeA i)) ∧
       ∀ i, coalescedA i = false →
         (∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) i {k | coalescedA k = true} ω
-          ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal = 1 := by
-  obtain ⟨hle, h0, heq⟩ := (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-    (A := {k | coalescedA k = true}) meanTimeA_nonneg
-    fun i hi => (productMoment_solution hρ).1 i (by simpa using hi)
-  exact ⟨hle, eq_one_of_meanTimeA hρ (fun i hi => h0 i hi)
-    fun i hi => heq i (by simpa using hi)⟩
+          ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal = 1 :=
+  hittingTime_backward_eq_one (isRateMatrix_twoLocusRate hρ) meanTimeA_nonneg
+    (productMoment_solution hρ).1 fun _ => eq_one_of_meanTimeA hρ
 
 /-- The real means `E_i T_B` of the path process solve the backward equations of locus `B`. -/
 private lemma backwardB {ρ : ℝ} (hρ : 0 ≤ ρ) :
@@ -89,12 +105,9 @@ private lemma backwardB {ρ : ℝ} (hρ : 0 ≤ ρ) :
         ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) ≤ ENNReal.ofReal (meanTimeB i)) ∧
       ∀ i, coalescedB i = false →
         (∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) i {k | coalescedB k = true} ω
-          ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal = 1 := by
-  obtain ⟨hle, h0, heq⟩ := (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-    (A := {k | coalescedB k = true}) meanTimeB_nonneg
-    fun i hi => (productMoment_solution hρ).2.1 i (by simpa using hi)
-  exact ⟨hle, eq_one_of_meanTimeB hρ (fun i hi => h0 i hi)
-    fun i hi => heq i (by simpa using hi)⟩
+          ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal = 1 :=
+  hittingTime_backward_eq_one (isRateMatrix_twoLocusRate hρ) meanTimeB_nonneg
+    (productMoment_solution hρ).2.1 fun _ => eq_one_of_meanTimeB hρ
 
 /-- **Mean coalescence time at locus `A`, path form**: for the two-locus ancestral process
 started from two linked sequences, the hitting time `T_A` of the states where locus `A` has
@@ -104,9 +117,7 @@ theorem lintegral_coalescenceTimeA {ρ : ℝ} (hρ : 0 ≤ ρ) :
         (t : ℝ≥0∞)) ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) = 1 := by
   change ∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) linked {k | coalescedA k = true} ω
     ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) = 1
-  obtain ⟨hle, h1⟩ := backwardA hρ
-  rw [← ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hle linked)),
-    h1 linked rfl, ENNReal.ofReal_one]
+  exact (ENNReal.toReal_eq_one_iff _).1 ((backwardA hρ).2 linked rfl)
 
 /-- **Mean coalescence time at locus `B`, path form**: from two linked sequences, the hitting
 time `T_B` of the states where locus `B` has coalesced has mean `1`. -/
@@ -115,9 +126,7 @@ theorem lintegral_coalescenceTimeB {ρ : ℝ} (hρ : 0 ≤ ρ) :
         (t : ℝ≥0∞)) ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) = 1 := by
   change ∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) linked {k | coalescedB k = true} ω
     ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ) = 1
-  obtain ⟨hle, h1⟩ := backwardB hρ
-  rw [← ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hle linked)),
-    h1 linked rfl, ENNReal.ofReal_one]
+  exact (ENNReal.toReal_eq_one_iff _).1 ((backwardB hρ).2 linked rfl)
 
 /-- **Product moment of the two coalescence times, path form** (Hudson 1983; Kaplan & Hudson
 1985): from two linked sequences, `E (T_A T_B) = 1 + (ρ + 18) / (ρ² + 13ρ + 18)`. -/
@@ -138,26 +147,14 @@ theorem lintegral_coalescenceTimeA_mul_coalescenceTimeB {ρ : ℝ} (hρ : 0 ≤ 
     (fun i hi => hsol.2.2.2 i (by simpa using hi))
   have hA1 := (backwardA hρ).2
   have hB1 := (backwardB hρ).2
-  have hcov := (covariance_of_productMoment hρ
-    (mA := fun j => (∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) j {k | coalescedA k = true} ω
-      ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal)
-    (mB := fun j => (∫⁻ ω, ctmcHittingTime (twoLocusRate ρ) j {k | coalescedB k = true} ω
-      ∂ctmcInputMeasure (isRateMatrix_twoLocusRate hρ)).toReal)
-    (fun i hi => (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-      (A := {k | coalescedA k = true}) meanTimeA_nonneg
-      (fun i hi => hsol.1 i (by simpa using hi)) |>.2.1 i hi)
-    (fun i hi => (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-      (A := {k | coalescedA k = true}) meanTimeA_nonneg
-      (fun i hi => hsol.1 i (by simpa using hi)) |>.2.2 i (by simpa using hi))
-    (fun i hi => (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-      (A := {k | coalescedB k = true}) meanTimeB_nonneg
-      (fun i hi => hsol.2.1 i (by simpa using hi)) |>.2.1 i hi)
-    (fun i hi => (isRateMatrix_twoLocusRate hρ).ctmcHittingTime_backward
-      (A := {k | coalescedB k = true}) meanTimeB_nonneg
-      (fun i hi => hsol.2.1 i (by simpa using hi)) |>.2.2 i (by simpa using hi))
+  have hcov := (covariance_of_productMoment hρ (mA := meanTimeA) (mB := meanTimeB)
+    (fun i hi => by simp [meanTimeA, hi]) hsol.1 (fun i hi => by simp [meanTimeB, hi]) hsol.2.1
     (fun i hi => h0 i (by simpa [Bool.or_eq_true] using hi))
-    (fun i hi => heq i (by simpa [Bool.or_eq_false_iff] using hi))).1
-  simp only [hA1 linked rfl, hB1 linked rfl, mul_one] at hcov
+    (fun i hi => by
+      obtain ⟨hA, hB⟩ := Bool.or_eq_false_iff.1 hi
+      rw [heq i (by simpa [Bool.or_eq_false_iff] using hi), hA1 i hA, hB1 i hB]
+      simp [meanTimeA, meanTimeB, hA, hB])).1
+  rw [show meanTimeA linked = 1 from rfl, show meanTimeB linked = 1 from rfl, mul_one] at hcov
   rw [← ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hle linked))]
   congr 1
   linarith
