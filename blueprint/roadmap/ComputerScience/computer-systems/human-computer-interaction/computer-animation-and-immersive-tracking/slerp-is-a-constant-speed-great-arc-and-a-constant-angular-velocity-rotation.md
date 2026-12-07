@@ -27,7 +27,7 @@ $$
 \sin\big((1 - t)\theta\big) = \sin\theta\cos(t\theta) - \cos\theta\sin(t\theta)
 $$
 
-gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 and 3 follow immediately since $q_0 \cdot w = 0$ and $\|q_0\| = \|w\| = 1$. For part 2, $\bar{q}_0 q_1$ has unit norm and real part $q_0 \cdot q_1 = \cos\theta \in (-1, 1)$, so its imaginary part has norm $\sin\theta > 0$ and defines the unique unit pure quaternion $u$; then $q_1 = q_0(\cos\theta + u\sin\theta)$ forces $q_0 u = w$, giving $\gamma(t) = q_0(\cos t\theta + u\sin t\theta)$. Part 4 follows because $R$ is a group homomorphism and $R(\cos\beta + u\sin\beta) = \mathrm{Rot}(u, 2\beta)$. Part 5 follows from $(-q_1) \cdot q_0 = -\cos\theta = \cos(\pi - \theta)$.
+gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 and 3 follow immediately since $q_0 \cdot w = 0$ and $\|q_0\| = \|w\| = 1$ (matching the constant-speed property in [Great Circle Curve speed](../../../../Geometry/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)). For part 2, $\bar{q}_0 q_1$ has unit norm and real part $q_0 \cdot q_1 = \cos\theta \in (-1, 1)$, so its imaginary part has norm $\sin\theta > 0$ and defines the unique unit pure quaternion $u$; then $q_1 = q_0(\cos\theta + u\sin\theta)$ forces $q_0 u = w$, giving $\gamma(t) = q_0(\cos t\theta + u\sin t\theta)$. Part 4 follows because $R$ is a group homomorphism and $R(\cos\beta + u\sin\beta) = \mathrm{Rot}(u, 2\beta)$. Part 5 follows from $(-q_1) \cdot q_0 = -\cos\theta = \cos(\pi - \theta)$.
 
 ## Depends on
 
@@ -40,16 +40,15 @@ gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 an
 - [Spherical linear interpolation (slerp) of unit quaternions](spherical-linear-interpolation-of-unit-quaternions.md)
 - [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md)
+- [Great Circle Curve speed](../../../../Geometry/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)
 
 ## Expansion
 
 Proof prerequisites not yet separated into standalone pages: (i) for a unit pure quaternion $u$ and real $\beta$, conjugation $v \mapsto (\cos\beta + u\sin\beta) v (\cos\beta - u\sin\beta)$ on pure quaternions equals $\mathrm{Rot}(u, 2\beta)$ (linking the unit-quaternion homomorphism to Rodrigues' formula); (ii) the explicit homomorphism identity $R(pq) = R(p)R(q)$ from the linked unit-quaternion page.
 
-Worked example derived from the theorem: for $q_0 = 1$ and $q_1 = \cos(\pi/3) + i\sin(\pi/3)$ (a rotation by $2\pi/3$ about the $x$-axis), $\theta = \pi/3$ and $R(\gamma(t)) = \mathrm{Rot}(i, 2\pi t/3)$; replacing $q_1$ by $-q_1$ changes $\theta$ to $2\pi/3$ and rotates the opposite way through $4\pi/3$.
-
 ## Sources
 
 - K. Shoemake, "Animating rotation with quaternion curves", *Computer Graphics (Proceedings of SIGGRAPH '85)* 19(3):245–254, 1985, [doi:10.1145/325165.325242](https://doi.org/10.1145/325165.325242): Section 3.3 (p. 248), both forms of Slerp, $q_1 \cdot q_2 = \cos\theta$, and constant-speed great-arc interpolation; Section 3.4 (p. 248), opposite points represent the same rotation.
-- E. B. Dam, M. Koch and M. Lillholm, "Quaternions, Interpolation and Animation", Technical Report DIKU-TR-98/5, Department of Computer Science, University of Copenhagen, 1998: Section 6.1.5, Proposition 27 (p. 43), Proposition 28 (pp. 44–45, unit norm, endpoints, great arc and constant angular velocity), and Proposition 29 (pp. 45–46, shortest great arc on $S^3$).
-- L. Kavan, *Real-time Skeletal Animation*, Doctoral Thesis, Czech Technical University in Prague, 2007: Section 3.2, Lemma 3.1 (p. 36, constant rotation axis of Slerp), and Section 4.2 (p. 50, constant speed and group form $p(p^* q)^t$ under $\langle p, q \rangle \ge 0$).
+- L. Kavan, *Real-time Skeletal Animation*, Doctoral Thesis, Czech Technical University in Prague, 2007: Section 3.2, Equation (3.2) (p. 35, unit norm) and Lemma 3.1 (p. 36, constant rotation axis of Slerp); Section 4.2 (p. 50, constant speed and group form $p(p^* q)^t$ under $\langle p, q \rangle \ge 0$).
 - K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge University Press, 2017: Section 3.2.3 (Rodrigues' formula for $\mathrm{Rot}(u, \alpha)$).
+- E. B. Dam, M. Koch and M. Lillholm, "Quaternions, Interpolation and Animation", Technical Report DIKU-TR-98/5, Department of Computer Science, University of Copenhagen, 1998 (supplementary exposition): Section 6.1.5, Proposition 27 (p. 43), Proposition 28 (pp. 44–45), and Proposition 29 (pp. 45–46).

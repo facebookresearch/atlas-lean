@@ -32,11 +32,7 @@ None.
 
 ## Expansion
 
-The following elementary invariance checks are derived directly from the definitions above.
-
-1. Comparing sample means ($\bar{X} < \bar{Y}$) of nonempty finite samples is invariant for interval scales because $a\bar{X} + b < a\bar{Y} + b$ iff $\bar{X} < \bar{Y}$ for $a > 0$; it fails for ordinal scales, as $X = \{1, 4\}$ and $Y = \{2, 2\}$ satisfy $\bar{X} = 2.5 > 2 = \bar{Y}$, while a strictly increasing map with $f(1) = 1$, $f(2) = 3$, $f(4) = 4$ gives $\overline{f(X)} = 2.5 < 3 = \overline{f(Y)}$.
-2. For finite samples of odd size, comparing sample medians is invariant for ordinal scales because any strictly increasing map sends the middle order statistic to the middle order statistic.
-3. The ratio relation $x = 2y$ is invariant for ratio scales ($ax = 2ay$ for $a > 0$) but fails for interval scales: $20^\circ\mathrm{C} = 2 \cdot 10^\circ\mathrm{C}$, while in Fahrenheit $68^\circ\mathrm{F} \ne 2 \cdot 50^\circ\mathrm{F}$.
+Related Stevens-sourced invariance characterizations on the roadmap include [Admissible ratio-scale recodings](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/ratio-scale-admissible-iff.md) and [Affine recodings preserving ratios of values](../../../../Probability/statistical-estimation/item-response-models/scales-of-measurement/forall-affine-div-affine-eq-div-iff.md).
 
 ## Sources
 
