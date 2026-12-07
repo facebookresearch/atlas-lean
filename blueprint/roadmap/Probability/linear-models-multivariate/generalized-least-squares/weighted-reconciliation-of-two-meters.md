@@ -13,11 +13,13 @@ variance among linear unbiased estimates. With a biased meter, $E e_1 = \beta \n
 $\sigma_2^2 \beta/(\sigma_1^2 + \sigma_2^2)$; with correlated errors the variance formula fails: for $\sigma_1^2 = 1$, $\sigma_2^2 = 4$ and
 $e_2 = 2e_1$ the variance is $36/25$ rather than $4/5$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Generalized least-squares matrix](gls-matrix.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Unbiasedness of the generalized least-squares estimator](gls-matrix-mul-self.md)
 - [Covariance of the generalized least-squares estimator](gls-matrix-mul-mul-transpose.md)
