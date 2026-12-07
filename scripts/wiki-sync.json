@@ -22722,6 +22722,7 @@
 "Cslib.Algorithms.Lean.Matching.GaleShapley.toOrder_injective": "bfb5f2519bfaffa7",
 "Cslib.Algorithms.Lean.Matching.GaleShapley.womanPrefs_eq_wprefs": "4510841eefc9fadd",
 "Cslib.Algorithms.Lean.Matching.GaleShapley.wprefs": "d38b0865b2ca75b3",
+"Cslib.Algorithms.Lean.Matrix.BipartitePerfectMatching": "ca19a65f2ef17a73",
 "Cslib.Algorithms.Lean.Matrix.EdmondsEdge": "2cb7c9f821b5125b",
 "Cslib.Algorithms.Lean.Matrix.EdmondsPerfectMatching": "d13d0b02ad13ea78",
 "Cslib.Algorithms.Lean.Matrix.HasNegativeTriangle": "47714bc64e42cf75",

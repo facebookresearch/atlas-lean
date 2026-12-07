@@ -17,5 +17,6 @@
 - [Eval edmonds Matrix weighted](eval-edmonds-matrix-weighted.md)
 - [Weighted Edmonds Matrix prod matching](weighted-edmonds-matrix-prod-matching.md)
 - [Weighted Edmonds Matrix prod nonmatching](weighted-edmonds-matrix-prod-nonmatching.md)
+- [Algebraic Perfect-Matching Tests](bipartite-perfect-matching.md)
 - [Tutte's matrix theorem and Lovász's randomized matching test](tutte-matrix-theorem.md)
 - [Isolating weights determine the minimum perfect matching through the determinant](mvv-isolating-determinant.md)
