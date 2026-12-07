@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The GitHub Pages copy of the site, with its pages and the data of the project map and the explorer stored gzipped.
+"""The GitHub Pages copy of the site, with its pages, the map's and explorer's data and publication.json stored gzipped.
 
     python scripts/pack_pages_site.py pack SITE OUT
     python scripts/pack_pages_site.py check SITE OUT
@@ -16,14 +16,16 @@ the other pages that run either load it too, at the start of their head. The map
 `dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since only the map and the
 explorer read them, by fetch. Each `data_url` of `dependencies/index.json` that names a stored file gets `.gz`, the
 address of its stored copy, and `dependencies/wiki-links.json`, bound to the index by its SHA-256 in `index_sha256`,
-names the SHA-256 of the index so changed. Every other file is copied unchanged.
+names the SHA-256 of the index so changed. `publication.json`, Autoform's manifest of the render, which nothing in the
+site reads, is stored as `publication.json.gz` alone too: its public address at the site's root changes from
+`publication.json` to `publication.json.gz`. Every other file is copied unchanged.
 
 `check` verifies OUT against SITE: every file of SITE comes back from OUT byte for byte, as its copy, by inflating
 its stored copy, by removing the script tag `pack` added or by undoing those changes to `dependencies/index.json`
-and `dependencies/wiki-links.json`, each small page is the one `pack` writes, each stored data file has no plain copy,
-every `data_url` that names one names its stored copy, no page of SITE links to, preloads or loads a stored data file,
-which would find nothing at its address, and OUT has no other file. docs/BLUEPRINT.md describes the GitHub Pages copy.
-Nothing this script writes is committed.
+and `dependencies/wiki-links.json`, each small page is the one `pack` writes, each stored data file and
+`publication.json` have no plain copy, every `data_url` that names a stored data file names its stored copy, no page of
+SITE links to, preloads or loads a file stored as `FILE.gz` alone, which would find nothing at its address, and OUT
+has no other file. docs/BLUEPRINT.md describes the GitHub Pages copy. Nothing this script writes is committed.
 """
 
 from __future__ import annotations
@@ -49,13 +51,18 @@ PACKED = ("mathlib/", "roadmap/")
 # The data of the project map and of the explorer, stored gzipped with nothing at its address: only the map and the
 # explorer read it, by fetch, and scripts/pages_packing.js applies the same rule to those fetches. The map's index.json
 # stays as built, since the pages that run the explorer preload it with a link. So does every other data file, but for
-# the catalog's data_url values and the wiki layer's digest of the catalog, below: pages link to
-# dependencies/index.json, the catalog that CONTRIBUTING.md publishes, for download; tasks.json and publication.json
-# are read outside the site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the
-# script does not wrap, and posts it to its search worker.
+# the catalog's data_url values and the wiki layer's digest of the catalog, and Autoform's manifest, below: pages link
+# to dependencies/index.json, the catalog that CONTRIBUTING.md publishes, for download; tasks.json is read outside the
+# site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the script does not wrap, and
+# posts it to its search worker.
 MAP_DATA = "dependencies/map/data/"
 DATA = (MAP_DATA, "dependencies/scopes/", "dependencies/chapters/")
 MAP_INDEX = MAP_DATA + "index.json"
+# Autoform's manifest of the render, which lists the site's files with their hashes: stored as MANIFEST.gz with nothing
+# at its address, as the data above is, since nothing in the site reads it. No page fetches it either, so it is outside
+# the rules of scripts/pages_packing.js. Its public address is publication.json.gz; the blueprint-site and
+# blueprint-site-full artifacts keep publication.json as built.
+MANIFEST = "publication.json"
 # The catalog's entries name the explorer's data by data_url, which the copy points at FILE.gz. The wiki layer names
 # the catalog's SHA-256 in index_sha256, and the explorer hides the layer unless it is that of the catalog it fetched.
 CATALOG = "dependencies/index.json"
@@ -79,9 +86,15 @@ def is_data(path: str) -> bool:
     return path.startswith(DATA) and path.endswith(".json") and path != MAP_INDEX
 
 
+def is_stored(path: str) -> bool:
+    """Whether the copy stores the site's file at `path` as `path.gz` alone: the data of the map and the explorer, and
+    Autoform's manifest."""
+    return is_data(path) or path == MANIFEST
+
+
 def linked_data(path: str, page: bytes) -> set[str]:
-    """The stored data files that the page at `path` names in a quoted href or src: a link, a preload or a script that
-    would find nothing at its address. The page is searched for `.json`, not parsed."""
+    """The files stored as `FILE.gz` alone that the page at `path` names in a quoted href or src: a link, a preload or a
+    script that would find nothing at its address. The page is searched for `.json`, not parsed."""
     found = set()
     at = page.find(b".json")
     while at >= 0:
@@ -94,7 +107,7 @@ def linked_data(path: str, page: bytes) -> set[str]:
             if not name.startswith("/"):
                 name = posixpath.join(posixpath.dirname(path), name)
             name = posixpath.normpath(name).lstrip("/")
-            if not address.scheme and not address.netloc and is_data(name):
+            if not address.scheme and not address.netloc and is_stored(name):
                 found.add(name)
         at = page.find(b".json", at + 5)
     return found
@@ -202,7 +215,7 @@ def pack(site: Path, out: Path) -> list[str]:
     files = site_files(site)
     present = set(files)
     for path in files:
-        if (is_packed(path) or is_data(path)) and path + ".gz" in present:
+        if (is_packed(path) or is_stored(path)) and path + ".gz" in present:
             raise ValueError(f"{path}: the site already has {path}.gz")
     if LOADER_PATH in present:
         raise ValueError(f"the site already has {LOADER_PATH}")
@@ -211,6 +224,7 @@ def pack(site: Path, out: Path) -> list[str]:
     catalog = (site / CATALOG).read_bytes() if CATALOG in present else None
     packed = [0, 0, 0]
     data = [0, 0, 0]
+    manifest = [0, 0, 0]
     explorer = [0, 0, 0]
     rewritten = [0, 0, 0, 0]
     for path in files:
@@ -222,11 +236,14 @@ def pack(site: Path, out: Path) -> list[str]:
             target.write_bytes(small)
             target.with_name(target.name + ".gz").write_bytes(stored)
             packed = [packed[0] + 1, packed[1] + len(page), packed[2] + len(small) + len(stored)]
-        elif is_data(path):
+        elif is_stored(path):
             content = source.read_bytes()
             stored = deflate(content)
             target.with_name(target.name + ".gz").write_bytes(stored)
-            data = [data[0] + 1, data[1] + len(content), data[2] + len(stored)]
+            if is_data(path):
+                data = [data[0] + 1, data[1] + len(content), data[2] + len(stored)]
+            else:
+                manifest = [manifest[0] + 1, manifest[1] + len(content), manifest[2] + len(stored)]
         elif catalog is not None and path in (CATALOG, WIKI_LINKS):
             content = source.read_bytes()
             copy = pages_catalog(content) if path == CATALOG else pages_wiki_links(content, catalog)
@@ -249,12 +266,15 @@ def pack(site: Path, out: Path) -> list[str]:
         f"pages in {packed[2]:,} bytes",
         f"the data under {', '.join(DATA)} but the map's index.json: {data[0]:,} files, {data[1]:,} bytes, "
         f"stored in {data[2]:,} bytes",
+        f"{MANIFEST}, Autoform's manifest of the render, stored as {MANIFEST}.gz alone: {manifest[0]:,} files, "
+        f"{manifest[1]:,} bytes, stored in {manifest[2]:,} bytes",
         f"other pages that run the explorer or the map, loading {LOADER_PATH} first: {explorer[0]:,} pages, "
         f"{explorer[1]:,} -> {explorer[2]:,} bytes",
         f"{CATALOG}, with .gz after its {rewritten[3]:,} data_url values of stored files, and {WIKI_LINKS}, bound "
         f"to it: {rewritten[0]:,} files, {rewritten[1]:,} -> {rewritten[2]:,} bytes",
-        f"other files, copied unchanged: {len(files) - packed[0] - data[0] - explorer[0] - rewritten[0]:,} files, "
-        f"{total_in - packed[1] - data[1] - explorer[1] - rewritten[1]:,} bytes",
+        f"other files, copied unchanged: "
+        f"{len(files) - packed[0] - data[0] - manifest[0] - explorer[0] - rewritten[0]:,} files, "
+        f"{total_in - packed[1] - data[1] - manifest[1] - explorer[1] - rewritten[1]:,} bytes",
         f"site: {len(files):,} files, {total_in:,} bytes -> {len(files) + packed[0] + 1:,} files, {total_out:,} bytes, "
         f"with {LOADER_PATH}",
     ]
@@ -292,7 +312,7 @@ def check(site: Path, out: Path) -> list[str]:
             errors += stored_errors(path, target.with_name(target.name + ".gz"), content)
             if not target.is_file() or target.read_bytes() != stub(path, content):
                 errors.append(f"{path}: not the small page that opens {path}.gz")
-        elif is_data(path):
+        elif is_stored(path):
             expected.add(path + ".gz")
             errors += stored_errors(path, target.with_name(target.name + ".gz"), content)
             if target.exists() or target.is_symlink():

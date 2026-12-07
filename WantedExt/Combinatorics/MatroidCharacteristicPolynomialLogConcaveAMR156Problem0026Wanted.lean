@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.MatroidCharacteristicPolynomialLogConcaveAMR1
 /-!
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 25 (Read–Hoggar–Welsh–Mason conjectures). UnsolvedMath record UM-00801200 (`AMR-156-0026`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only part (a) is formalized, for matroids (the chromatic polynomial of a graph is the characteristic
 polynomial of its cycle matroid up to a power of `λ`). The characteristic polynomial is Rota's
