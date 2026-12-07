@@ -1,5 +1,7 @@
 # Exact Sampling from Coin Flips
 
+- [Ddg Eval Prefix](ddg-eval-prefix.md)
+- [DDGTree Semantics](ddgtree-semantics.md)
 - [Discrete distribution generating (DDG) tree](ddg-tree.md)
 - [Fair-bit block rejection sampling: exact law, capped trials and expected cost](fair-bit-block-rejection-sampling.md)
 - [A coin of any bias from fair bits with two expected flips](coin-of-any-bias-from-fair-bits.md)

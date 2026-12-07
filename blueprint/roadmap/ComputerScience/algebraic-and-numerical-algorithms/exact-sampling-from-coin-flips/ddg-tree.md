@@ -4,7 +4,9 @@ Let $\alpha$ be a countable set of outcomes. A *discrete distribution generating
 
 Run $T$ on an infinite sequence of independent coin flips $b_1 b_2 \dots$, each equal to $1$ with probability $\rho \in [0,1]$ (fair bits when $\rho = 1/2$). The stopping time is $\tau = \min\{n : T(b_1 \cdots b_n) \ne \bot\} \in \mathbb{N} \cup \{\infty\}$, and on $\{\tau < \infty\}$ the output is $T(b_1 \cdots b_\tau)$. The *output law* is $q_T(a) = \Pr[\tau < \infty,\ \text{output} = a] = \lim_{n} \Pr[T(b_1\cdots b_n) = a]$, and $T$ *generates* a probability distribution $p$ on $\alpha$ if $q_T = p$. Given costs $w_0, w_1, \dots \ge 0$, where reading flip number $n+1$ costs $w_n$, the *expected cost* is $\sum_{n \ge 0} w_n \Pr[\tau > n] \in [0, \infty]$; with unit costs it is the *expected number of flips* $\mathbb{E}[\tau] = \sum_{n \ge 0} \Pr[\tau > n]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Uniform distribution on a finite type](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 
