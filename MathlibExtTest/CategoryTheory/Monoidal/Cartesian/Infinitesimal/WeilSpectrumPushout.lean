@@ -251,4 +251,47 @@ example : (map eP eA c.inl.hom) representedLift (MvPolynomial.X (1 : Fin 2)) = (
     exact (congrArg (fun p : (A : Type) →ₐ[K] K ↦ p (MvPolynomial.X (1 : Fin 2))) h).trans
       (MvPolynomial.aeval_X rightValues 1)
 
+-- Unfold the presheaf lift to the native algebra descender before computing either leg.
+example : lifted (c.inl.hom (MvPolynomial.X (1 : Fin 2))) PUnit.unit = (7 : K) ∧
+    lifted (c.inr.hom (MvPolynomial.X (1 : Fin 2))) PUnit.unit = (11 : K) := by
+  let := PolynomialLocus.scalarAlgebra K scalars unitStage
+  let l := CommAlgCat.ofHom (point leftValues unitStage)
+  let r := CommAlgCat.ofHom (point rightValues unitStage)
+  have w : left ≫ l = right ≫ r := CommAlgCat.hom_ext (compatible unitStage)
+  let m := pushout.desc l r w
+  let generator : A := MvPolynomial.X (1 : Fin 2)
+  change m.hom (c.inl.hom generator) PUnit.unit = (7 : K) ∧
+    m.hom (c.inr.hom generator) PUnit.unit = (11 : K)
+  let read (p : A ⟶ CommAlgCat.of K (unitStage ⟶ K)) := p.hom generator PUnit.unit
+  exact ⟨(congrArg read (pushout.inl_desc l r w)).trans
+      (ConcreteCategory.congr_hom (point_X leftValues unitStage 1) PUnit.unit),
+    (congrArg read (pushout.inr_desc l r w)).trans
+      (ConcreteCategory.congr_hom (point_X rightValues unitStage 1) PUnit.unit)⟩
+
+private abbrev representedLiftPoint : (c.pt : Type) →ₐ[K] K := representedLift
+
+-- Unfold the represented lift to native algebra descent followed by evaluation of its family.
+example : representedLiftPoint (c.inl.hom (MvPolynomial.X (1 : Fin 2))) = (7 : K) ∧
+    representedLiftPoint (c.inr.hom (MvPolynomial.X (1 : Fin 2))) = (11 : K) := by
+  let := PolynomialLocus.scalarAlgebra K scalars representedSample.pt
+  let l := CommAlgCat.ofHom (eA.homEquiv representedSample.fst)
+  let r := CommAlgCat.ofHom (eA.homEquiv representedSample.snd)
+  have w : left ≫ l = right ≫ r := by
+    apply CommAlgCat.hom_ext
+    apply Polynomial.algHom_ext
+    apply ConcreteCategory.hom_ext
+    intro t
+    change MvPolynomial.aeval leftValues (left.hom Polynomial.X) =
+      MvPolynomial.aeval rightValues (right.hom Polynomial.X)
+    rw [left_X, right_X, map_add, map_one, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
+    decide
+  let m := pushout.desc l r w
+  let generator : A := MvPolynomial.X (1 : Fin 2)
+  let ev := evaluateAt (T := representedSample.pt) PUnit.unit
+  change (ev.comp m.hom) (c.inl.hom generator) = (7 : K) ∧
+    (ev.comp m.hom) (c.inr.hom generator) = (11 : K)
+  let read (p : A ⟶ CommAlgCat.of K (representedSample.pt ⟶ K)) := ev (p.hom generator)
+  exact ⟨(congrArg read (pushout.inl_desc l r w)).trans (MvPolynomial.aeval_X leftValues 1),
+    (congrArg read (pushout.inr_desc l r w)).trans (MvPolynomial.aeval_X rightValues 1)⟩
+
 end WeilSpectrumPushoutTest
