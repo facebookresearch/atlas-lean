@@ -20,7 +20,7 @@ A good expansion of this node links each result it uses: Homotopy group π_n(X, 
 
 ## Proof depends on
 
-- [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$, whose $\alpha$-coordinate is induced by the collapse onto $X_\alpha$](../singular-homology/reduced-homology-wedge-sum.md)
+- [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$](../singular-homology/reduced-homology-wedge-sum.md)
 - [Homotopic maps induce the same maps on singular homology](../singular-homology/homology-homotopy-invariance.md)
 
 ## Sources

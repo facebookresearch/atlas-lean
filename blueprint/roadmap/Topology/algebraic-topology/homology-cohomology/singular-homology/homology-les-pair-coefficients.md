@@ -1,7 +1,9 @@
 # Long exact sequence of a pair in homology with coefficients in an abelian group G: ⋯ → H_n(A; G) → H_n(X; G) → H_n(X, A; G) → H_{n−1}(A; G) → ⋯
 
 Let $X$ be a topological space, $A \subseteq X$ a subspace and $G$ an abelian group. Let $i\colon A \to X$ be the inclusion, and let $j\colon (X,\varnothing) \to (X,A)$ be the identity of $X$ regarded as a map of pairs. For each $n \ge 1$ define $\partial\colon H_n(X,A;G) \to H_{n-1}(A;G)$ as follows. A class in $H_n(X,A;G)$ is represented by a chain $c \in C_n(X;G)$ with $\partial c \in C_{n-1}(A;G)$, and $\partial$ sends that class to the class of $\partial c$. Then the sequence of singular homology groups with coefficients in $G$
+
 $$\cdots \to H_n(A;G) \xrightarrow{i_*} H_n(X;G) \xrightarrow{j_*} H_n(X,A;G) \xrightarrow{\partial} H_{n-1}(A;G) \xrightarrow{i_*} \cdots \to H_0(X,A;G) \to 0$$
+
 is well defined and exact.
 
 ## Proof sketch

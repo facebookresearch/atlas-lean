@@ -1,8 +1,10 @@
 # Long exact sequence of a triple: for subspaces $B \subseteq A \subseteq X$, $\cdots \to H_n(A, B) \to H_n(X, B) \to H_n(X, A) \to H_{n-1}(A, B) \to \cdots$ is exact in singular homology
 
 Let $X$ be a topological space and $B \subseteq A \subseteq X$ subspaces. In integral relative singular homology, the sequence
+
 $$\cdots \to H_n(A, B) \to H_n(X, B) \to H_n(X, A) \xrightarrow{\ \delta\ } H_{n-1}(A, B) \to H_{n-1}(X, B) \to \cdots$$
-is exact. Here the first two maps are induced by the inclusions of pairs $(A, B) \to (X, B)$ and $(X, B) \to (X, A)$, and $\delta$ is the connecting homomorphism $H_n(X, A) \to H_{n-1}(A)$ of the pair $(X, A)$ followed by the map $H_{n-1}(A) \to H_{n-1}(A, B)$ induced by inclusion.
+
+is exact. Here the first two maps are induced by the inclusions of pairs $(A, B) \to (X, B)$ and $(X, B) \to (X, A)$, and $\delta$ is the connecting homomorphism of the short exact sequence $0 \to C(A,B) \to C(X,B) \to C(X,A) \to 0$.
 
 ## Proof sketch
 
