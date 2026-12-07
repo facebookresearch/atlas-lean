@@ -18,7 +18,7 @@ with $a_n = 2(1 - 2^{1-2n})\zeta(2n)$ (so $a_1 = \pi^2/6$ and $a_2 = 7\pi^4/360$
 
 ## Context
 
-Standard analytical tool for low-temperature degenerate Fermi gases ($k_B T \ll \mu$). The cutoff $H(E) = 0$ for $E < E_0$ guarantees convergence at $-\infty$ where $f_{\mathrm{FD}} \to 1$, and matches physical band bottoms such as $E_0 = 0$ for free electrons.
+Analytical tool for low-temperature degenerate Fermi gases ($k_B T \ll \mu$). The cutoff $H(E) = 0$ for $E < E_0$ guarantees convergence at $-\infty$ where $f_{\mathrm{FD}} \to 1$, and matches physical band bottoms such as $E_0 = 0$ for free electrons.
 
 ## Depends on
 

@@ -22,7 +22,7 @@ By the chain rule, the wave-packet acceleration satisfies $\ddot{\mathbf{r}} = M
 
 ## Context
 
-Core model of solid-state transport theory. When a band carries nonzero Berry curvature $\mathbf{\Omega}_n(\mathbf{k})$, an additional anomalous velocity $-\dot{\mathbf{k}}\times\mathbf{\Omega}_n(\mathbf{k})$ enters $\dot{\mathbf{r}}$; here that term is excluded.
+Semiclassical model of electron transport in solids. When a band carries nonzero Berry curvature $\mathbf{\Omega}_n(\mathbf{k})$, an additional anomalous velocity $-\dot{\mathbf{k}}\times\mathbf{\Omega}_n(\mathbf{k})$ enters $\dot{\mathbf{r}}$; here that term is excluded.
 
 ## Depends on
 
