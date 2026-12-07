@@ -1,10 +1,9 @@
 # Lattice-normalized volume of the centered simplex
 
-For each $n>0$, the normalized real volume of $K_n$ is $(n+1)^n/n!$. Here the standard simplex has volume $1/n!$ before dilation.
+For each $n>0$, the normalized volume $V(K_n)$ of $K_n$, its real Lebesgue volume with the unit cube of volume one and no extra factor of $n!$, is $(n+1)^n/n!$. Here the standard simplex has volume $1/n!$ before dilation.
 
 ## Depends on
 
-- [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
 - [The centered dilation of the standard simplex](centered-simplex.md)
 
 ## Expansion

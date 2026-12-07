@@ -54,19 +54,19 @@ entry is divisible by `N`. -/
 def Gamma0Away : Subgroup (SL(2, ZAway q)) where
   carrier := { g | (N : ZAway q) ∣ g 1 0 }
   one_mem' := by
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     change (N : ZAway q) ∣ (1 : Matrix (Fin 2) (Fin 2) (ZAway q)) 1 0
     rw [Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
     exact dvd_zero _
   mul_mem' := by
     intro a b ha hb
-    simp only [Set.mem_setOf_eq] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq] at ha hb ⊢
     change (N : ZAway q) ∣ (a.1 * b.1) 1 0
     rw [(Matrix.two_mul_expl a.1 b.1).2.2.1]
     exact dvd_add (ha.mul_right _) (hb.mul_left _)
   inv_mem' := by
     intro a ha
-    simp only [Set.mem_setOf_eq] at ha ⊢
+    simp only [Set.mem_ofPred_eq] at ha ⊢
     rw [SpecialLinearGroup.SL2_inv_expl a]
     simp only [SpecialLinearGroup.coe_mk]
     exact dvd_neg.mpr ha
@@ -119,8 +119,8 @@ theorem wConjInvFun_coe (γ : SL(2, ZAway q)) :
     (wConjInvFun q γ).1 = wMat q * γ.1 * wMatInv q :=
   rfl
 
-/-- Conjugation by `diag(1, q)`, as a multiplicative equivalence of
-`SL(2, ℤ[1/q])`. -/
+/-- The map `A ↦ D⁻¹ * A * D` with `D = diag(1, q)`, as a multiplicative
+equivalence of `SL(2, ℤ[1/q])`. -/
 noncomputable def wConj : SL(2, ZAway q) ≃* SL(2, ZAway q) where
   toFun := wConjFun q
   invFun := wConjInvFun q
@@ -174,7 +174,8 @@ theorem coe_slToAway (g : SL(2, ℤ)) :
       ((g : Matrix (Fin 2) (Fin 2) ℤ)).map (algebraMap ℤ (ZAway q)) :=
   rfl
 
-/-- The first vertex map: `Γ₀(N)` over `ℤ` maps into `SL(2, ℤ[1/q])`. -/
+/-- The first vertex map: entrywise base change of `Γ₀(N)` over `ℤ` into `SL(2, ℤ[1/q])`
+(not injective when `q = 0`, where `ℤ[1/0]` is the zero ring). -/
 def vertexZero : CongruenceSubgroup.Gamma0 N →* SL(2, ZAway q) :=
   (slToAway q).comp (CongruenceSubgroup.Gamma0 N).subtype
 
@@ -184,7 +185,8 @@ theorem coe_vertexZero (g : CongruenceSubgroup.Gamma0 N) :
       (((g : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)).map (algebraMap ℤ (ZAway q)) :=
   rfl
 
-/-- The second vertex map: `Γ₀(N)` conjugated by `diag(1, q)`. -/
+/-- The second vertex map: entrywise base change of `Γ₀(N)` followed by
+`A ↦ diag(1, q) * A * diag(1, q)⁻¹`, the inverse of `wConj`. -/
 noncomputable def vertexOne : CongruenceSubgroup.Gamma0 N →* SL(2, ZAway q) :=
   (wConj q).symm.toMonoidHom.comp (vertexZero N q)
 

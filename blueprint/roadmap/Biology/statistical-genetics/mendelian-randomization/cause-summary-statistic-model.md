@@ -25,8 +25,8 @@ each normal density evaluated at $(\hat\beta_{M,j}, \hat\beta_{Y,j})$. If $q = 0
 
 ## Expansion
 
-Under the sharing model, the effects $\beta_{Y,j}$ and $\beta_{M,j}$ are correlated only on the fraction $q$ of variants with $Z_j = 1$; under a causal effect every $M$-associated variant shows the correlation. This is the pattern CAUSE uses to separate a shared factor from causation. The two models are compared by the expected log pointwise posterior density, with a one-sided test that the sharing model fits at least as well.
+Under the sharing model, the effects $\beta_{Y,j}$ and $\beta_{M,j}$ are correlated only on the fraction $q$ of variants with $Z_j = 1$; under a causal effect ($\gamma \ne 0$), every $M$-associated variant shows the correlation provided $\gamma + \eta \ne 0$ (Morrison et al., Eqs. (2), (4) and (5); if $\gamma + \eta = 0$, the shared-factor component cancels the causal effect on $Z_j = 1$ variants). This is the pattern CAUSE uses to separate a shared factor from causation. The two models are compared by the expected log pointwise posterior density, with a one-sided test that the sharing model fits at least as well.
 
 ## Sources
 
-- J. Morrison, N. Knoblauch, J. H. Marcus, M. Stephens, X. He, "Mendelian randomization accounting for correlated and uncorrelated pleiotropic effects using genome-wide summary statistics", Nature Genetics 52 (2020), 740–747, <https://doi.org/10.1038/s41588-020-0631-4> (PMC7343608). Methods, Section 4.1, Equations (2)–(7).
+- J. Morrison, N. Knoblauch, J. H. Marcus, M. Stephens, X. He, "Mendelian randomization accounting for correlated and uncorrelated pleiotropic effects using genome-wide summary statistics", Nature Genetics 52 (2020), 740–747, <https://doi.org/10.1038/s41588-020-0631-4> (PMC7343608). Results, Equation (2); Methods, "CAUSE model for GWAS summary statistics", Equations (3)–(5).

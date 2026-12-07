@@ -14,6 +14,7 @@ public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
@@ -87,17 +88,6 @@ public theorem naplesCount_two_one :
       descendingNaplesCount 2 1 = 3 ∧ descendingStrictNaplesCount 2 1 = 1 := by
   decide
 
-/-- **Height of a sequence of Dyck steps.** For a finite sequence $l$ of Up steps $U$ and Down
-steps $D$ and a natural number $j$, the height of $l$ after $j$ steps is the integer obtained as
-the number of $U$ minus the number of $D$ among the first $j$ steps of $l$ (among all of $l$
-when $j$ exceeds its length).
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3. -/
-public def dyckStepHeight (l : List DyckStep) (j : ℕ) : ℤ :=
-  ((l.take j).count DyckStep.U : ℤ) - ((l.take j).count DyckStep.D : ℤ)
-
 /-- **A $1$-Dyck path that is not a $0$-Dyck path.** Write $U$ for an Up step $(1, 1)$ and $D$
 for a Down step $(1, -1)$. The path $DUUD$ is a $1$-Dyck path of semilength $2$ but not a
 $0$-Dyck path, and the path $UUD$ has height $1$ after its three steps.
@@ -133,24 +123,6 @@ public theorem naplesParkInt_example_three :
     naplesParkInt 3 [] [1, 2, 2, 5, 7, 7, 7, 3] = [3, 4, 6, 7, 5, 0, 2, 1] := by
   decide
 
-open Classical in
-/-- **Descending strictly $k$-Naples parking functions and Dyck paths with an early return.**
-For $n \ge 1$ and $k \ge 1$, the number of descending strictly $k$-Naples parking functions of
-length $n$ (descending preferences that are $k$-Naples but not $(k - 1)$-Naples) equals the
-number of Dyck paths of semilength $n + k$, that is, with $2(n + k)$ Up and Down steps, whose
-first $k$ steps are Up, whose last $k + 1$ steps are Down, and whose height after $j$ steps is
-$0$ for some $j$ with $0 < j < 2(n + k)$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Proposition 4. -/
-public theorem_wanted descendingStrictNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n)
-    (hk : 1 ≤ k) :
-    descendingStrictNaplesCount n k = (Finset.univ.filter
-      fun p : {p : DyckWord // p.semilength = n + k} =>
-        List.replicate k DyckStep.U <+: p.1.toList ∧
-          List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
-          ∃ j < 2 * (n + k), 0 < j ∧ dyckStepHeight p.1.toList j = 0).card
 
 /-- **Recurrence for ascending $k$-Naples parking functions.** Let $I_{n,k}$ be the number of
 weakly increasing $k$-Naples parking functions of length $n$, let $U_{n,k}$ be the number of
@@ -218,50 +190,6 @@ public theorem_wanted ascendingNaples_generatingFunction {k : ℕ} (hk : 1 ≤ k
           (catalan k : PowerSeries ℕ) * PowerSeries.X ^ k *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n (k - 1)) *
             PowerSeries.mk (fun n => ascendingNaplesOneCount n k)
-
-/-- **Lattice path of a parking preference.** Let $\alpha = (a_1, \dots, a_n)$ be a sequence of
-natural numbers. Its lattice path is the sequence of $2n$ steps, each an Up step $(1, 1)$ or a
-Down step $(1, -1)$, obtained by taking, for each spot $s = 1, \dots, n$ in turn, one Up step
-for every index $i$ with $a_i = s$ followed by one Down step, and then appending Down steps
-until there are $2n$ steps. When every $a_i$ lies in $\{1, \dots, n\}$ this gives exactly $2n$
-steps and nothing is appended; if moreover $\alpha$ is weakly increasing, the $i$-th Up step is
-preceded by exactly $a_i - 1$ Down steps.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Remark 3.3). -/
-public def preferencePath {n : ℕ} (α : Fin n → ℕ) : Fin (2 * n) → Bool := fun j =>
-  ((List.range n).flatMap fun s =>
-    List.replicate (Finset.univ.filter fun i => α i = s + 1).card true ++ [false]).getD j false
-
-/-- **The lattice path of $(1, 3, 3, 5, 6, 6)$.** The lattice path of the parking preference
-$(1, 3, 3, 5, 6, 6)$ is $\mathrm{UDDUUDDUDUUD}$, where $\mathrm{U}$ is an Up step and
-$\mathrm{D}$ a Down step.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Section 3 (Figure 3). -/
-public theorem preferencePath_example :
-    preferencePath ![1, 3, 3, 5, 6, 6] =
-      ![true, false, false, true, true, false, false, true, false, true, true, false] := by
-  decide
-
-/-- **Lattice-path criterion for ascending $k$-Naples parking functions.** Let
-$\alpha = (a_1, \dots, a_n)$ be a weakly increasing preference with $1 \le a_i \le n$ for every
-$i$, and let $h_j$ be the height after the first $j$ steps of the lattice path of $\alpha$, which
-has $2n$ steps. Then $\alpha$ is a $k$-Naples parking function if and only if for every $j$
-with $1 \le j \le 2n$ and $h_j < 0$ there is a $j'$ with $j < j' \le j + 2k$, $j' \le 2n$ and
-$h_{j'} > 0$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 2.6 (published as Theorem 2). -/
-public theorem_wanted isNaplesParkingFunction_iff_of_monotone {n k : ℕ} {α : Fin n → ℕ}
-    (hα : ∀ i, 1 ≤ α i ∧ α i ≤ n) (hmono : Monotone α) :
-    IsNaplesParkingFunction k α ↔
-      ∀ i < 2 * n, latticeHeight (preferencePath α) (i + 1) < 0 →
-        ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * n ∧
-          0 < latticeHeight (preferencePath α) j
 
 /-- **When every rearrangement of a preference is $k$-Naples.** Let
 $\alpha = (a_1, \dots, a_n) \in \{1, \dots, n\}^n$ and let $P$ be its lattice path: for each

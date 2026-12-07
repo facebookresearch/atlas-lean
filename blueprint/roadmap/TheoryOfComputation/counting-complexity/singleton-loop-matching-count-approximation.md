@@ -8,6 +8,11 @@ There exist an output function $A$ with values $(a,b)\in\mathbb N^2$ and a [fini
 
 - [Exact finite-alphabet TM2 native computation](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 - Binary multiplicity encoding and the singleton-loop count as partial matching sum.
+- [Deterministic approximate counting in binary multigraphs](deterministic-binary-multigraph-matching-count.md)
+
+## Proof depends on
+
+- [Deterministic approximate counting in binary multigraphs](deterministic-binary-multigraph-matching-count.md)
 
 ## Proof outline
 

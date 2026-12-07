@@ -36,8 +36,8 @@ public import MathlibExt.AlgebraicGeometry.OrderedAffineCover.Cech
 For a morphism of schemes `f : X ⟶ Spec A` to an affine base, `kaehlerPresheaf` is the presheaf
 of relative differentials `U ↦ Ω[Γ(X, U)⁄A]`, pointwise the Kähler differentials of the section
 rings over `A`, and `kaehler` is its sheafification. For a degree `d` chosen by the caller,
-`topDifferentials d` is the `d`-th exterior power of `kaehler`; it is the top exterior power only
-when `kaehler` is locally free of rank `d`, which nothing here assumes.
+`topDifferentials d` is the `d`-th exterior power of `kaehler`; when `kaehler` is locally free of
+rank `d`, it is the top exterior power.
 
 `topPresheaf d` is the sectionwise `d`-th exterior power of the presheaf `kaehlerPresheaf`, while
 `topDifferentials d` sheafifies the exterior power of the sheaf `kaehler`. The comparison maps
@@ -89,8 +89,8 @@ def kaehler : X.Modules :=
 
 /-- **Exterior power of the relative Kähler sheaf in a chosen degree.** For `f : X ⟶ Spec A`, the
 `d`-th exterior power `Scheme.Modules.det d f.kaehler` of `kaehler`. The degree `d` is chosen by
-the caller, not inferred from a rank: this is the top exterior power of `kaehler` only when
-`kaehler` is locally free of rank `d`. -/
+the caller, not inferred from a rank; when `kaehler` is locally free of rank `d`, this is its top
+exterior power. -/
 def topDifferentials (d : ℕ) : X.Modules :=
   Scheme.Modules.det d f.kaehler
 

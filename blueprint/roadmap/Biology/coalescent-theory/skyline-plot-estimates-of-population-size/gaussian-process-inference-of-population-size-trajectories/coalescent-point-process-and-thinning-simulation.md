@@ -14,7 +14,7 @@ $$
 
 For serially sampled (heterochronous) data the coefficient $\binom{k}{2}$ is replaced by $\binom{n_{i,k}}{2}$ on each subinterval between consecutive coalescent and sampling times, $n_{i,k}$ being the number of lineages present there.
 
-**Thinning.** Suppose $1/N_e(t) \le \lambda$ for all $t$. Starting from $k = n$ and $t = t_n = 0$, repeatedly draw $E \sim \mathrm{Exponential}(C_k\lambda)$ and $U \sim \mathrm{Uniform}(0,1)$, set $t \leftarrow t + E$, and if $U \le 1/(\lambda N_e(t))$ set $k \leftarrow k-1$ and $t_k \leftarrow t$; stop when $k = 1$. This algorithm generates $t_n < t_{n-1} < \cdots < t_1$ with (Proposition 1, Appendix A)
+**Thinning.** Suppose $1/N_e(t) \le \lambda$ for all $t$ and $\int_0^\infty du/N_e(u) = \infty$. (Section 2.6 of the source requires the second condition for the algorithm to stop; it is equivalent to all sampled lineages reaching a single common ancestor with probability 1.) Starting from $k = n$ and $t = t_n = 0$, repeatedly draw $E \sim \mathrm{Exponential}(C_k\lambda)$ and $U \sim \mathrm{Uniform}(0,1)$, set $t \leftarrow t + E$, and if $U \le 1/(\lambda N_e(t))$ set $k \leftarrow k-1$ and $t_k \leftarrow t$; stop when $k = 1$. This algorithm generates $t_n < t_{n-1} < \cdots < t_1$ with (Proposition 1, Appendix A)
 
 $$
 P(t_{k-1} > t \mid t_k) = \exp\left[-\int_{t_k}^{t} \frac{C_k}{N_e(x)}\,dx\right],
@@ -32,4 +32,4 @@ Only the coalescent times carry information about $N_e$, and between events the 
 
 ## Sources
 
-- Julia A. Palacios, Vladimir N. Minin, Gaussian process-based Bayesian nonparametric inference of population trajectories from gene genealogies, *Biometrics* 69 (2013), 8–18, <https://doi.org/10.1111/biom.12003>; preprint arXiv:1112.4138, <https://doi.org/10.48550/arXiv.1112.4138>.
+- Julia A. Palacios, Vladimir N. Minin, Gaussian process-based Bayesian nonparametric inference of population trajectories from gene genealogies, *Biometrics* 69 (2013), 8–18, <https://doi.org/10.1111/biom.12003>; preprint arXiv:1112.4138, <https://doi.org/10.48550/arXiv.1112.4138>: Section 2.6 (Algorithm 1 and the condition $\int_0^\infty du/N_e(u) = \infty$ for its convergence).
