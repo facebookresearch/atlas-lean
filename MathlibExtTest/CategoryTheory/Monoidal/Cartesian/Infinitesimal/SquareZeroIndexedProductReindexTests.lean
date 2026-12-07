@@ -160,4 +160,48 @@ example : (targetAt 0).snd.snd = 6 ∧ (targetAt 1).snd.snd = 4 ∧ (targetAt 2)
   simp only [targetAt, target_product_coord]
   exact ⟨rfl, rfl, rfl⟩
 
+private abbrev K := PEmpty.{1}
+private abbrev EmptyCarrier := K → E
+private def emptySelector (k : K) : I := PEmpty.elim k
+private abbrev emptyCarrierMap : P ⟶ EmptyCarrier :=
+  Fan.IsLimit.lift (carrierLimit K) (fun k ↦ projection (emptySelector k))
+private abbrev emptyReindex := indexedDiskReindex (R := fun _ : I ↦ E)
+  emptySelector projection projection (carrierLimit K)
+
+private theorem emptyCarrier_zero (x : P) : emptyCarrierMap x = (0 : EmptyCarrier) := by
+  change (fun k : K ↦ x (emptySelector k)) = 0
+  funext k
+  exact PEmpty.elim k
+
+-- Compute the native disk map of the empty carrier lift on both inputs.
+example : pt ≫ emptyReindex = CartesianMonoidalCategory.toUnit Bool ≫ zero EmptyCarrier := by
+  apply firstOrderInfinitesimals.hom_ext
+  let := isRingHom_selectedFanLift (R := fun _ : I ↦ E) emptySelector projection projection
+    (carrierLimit K)
+  have h : emptyReindex ≫ ι EmptyCarrier = ι P ≫ emptyCarrierMap :=
+    map_ι (show P ⟶ EmptyCarrier from emptyCarrierMap)
+  rw [Category.assoc, h, toUnit_zero_ι]
+  apply ConcreteCategory.hom_ext
+  intro b
+  exact emptyCarrier_zero (ι P (pt b))
+
+private abbrev xy : D P := multiply P (pt true, pt false)
+
+-- The actual source product has a nonzero mixed term before the empty selection.
+example : ((ι P xy) (1 : I)).snd.snd = 6 := by
+  have h := ConcreteCategory.congr_hom (multiply_ι P) ((pt true, pt false) : D P ⊗ D P)
+  change ι P xy = ι P (pt true) * ι P (pt false) at h
+  rw [h, coord, coord]
+  rfl
+
+private def emptyTuple : (𝟙_ Type) ⟶ ∏ᶜ fun _ : K ↦ D E :=
+  Pi.lift (fun k ↦ PEmpty.elim k)
+
+-- The native target product has no projections to fill after selecting from the product.
+example : (↾fun _ : 𝟙_ Type ↦ xy) ≫ isoP.hom ≫ Pi.map' emptySelector (fun _ ↦ 𝟙 (D E)) =
+    emptyTuple := by
+  apply Pi.hom_ext
+  intro k
+  exact PEmpty.elim k
+
 end SquareZeroIndexedProductReindexTest

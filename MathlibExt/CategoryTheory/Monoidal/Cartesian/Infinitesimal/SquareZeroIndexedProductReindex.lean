@@ -107,7 +107,7 @@ end Ring
 
 section CommRing
 
-variable [CommRingObj P] [CommRingObj Q] [∀ i, CommRingObj (R i)]
+variable [CommRingObj P] [CommRingObj Q] [∀ i, RingObj (R i)]
   [∀ i, IsRingHom (p i)] [∀ j, IsRingHom (q j)]
   [HasDisk[P]] [HasDisk[Q]] [∀ i, HasDisk[R i]]
   (hp : IsLimit (Fan.mk P p))
