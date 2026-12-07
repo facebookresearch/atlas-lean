@@ -25032,6 +25032,7 @@
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
+  "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
