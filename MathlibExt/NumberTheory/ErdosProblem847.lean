@@ -1468,11 +1468,11 @@ private theorem counterexample_infinite : Infinite counterexample := by
   exact hne (congrArg Subtype.val (e.injective eq))
 
 /--
-**Erdős Problem 847 is false.** Call a set of natural numbers 3AP-free if it contains no
-$a, b, c$ with $a + c = 2b$ and $a \ne b$. There is an infinite set $A$ of natural numbers such
-that, for some real number $\varepsilon > 0$, every finite subset $B \subseteq A$ has a 3AP-free
-subset of size at least $\varepsilon |B|$, but $A$ is not the union of finitely many 3AP-free sets
-of natural numbers.
+**Negation of Erdős Problem 847, as a statement.** Call a set of natural numbers 3AP-free if it
+contains no $a, b, c$ with $a + c = 2b$ and $a \ne b$. There is an infinite set $A$ of natural
+numbers such that, for some real number $\varepsilon > 0$, every finite subset $B \subseteq A$ has a
+3AP-free subset of size at least $\varepsilon |B|$, but $A$ is not the union of finitely many
+3AP-free sets of natural numbers.
 
 As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
 Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,

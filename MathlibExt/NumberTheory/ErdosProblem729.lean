@@ -402,8 +402,8 @@ private lemma witnesses (L B : ℕ) (hL : 0 < L) :
       simpa [hits, Nat.factorization_factorial_eq_zero_of_lt (Nat.lt_of_not_ge hpJ)] using hsum
 
 /--
-**Erdős Problem 729 holds.** For every real number $C > 0$ there is a natural number $K \ge 3$
-such that there are infinitely many triples $(a, b, n)$ of positive integers with
+**Erdős Problem 729, as a statement.** For every real number $C > 0$ there is a natural number
+$K \ge 3$ such that there are infinitely many triples $(a, b, n)$ of positive integers with
 $a + b > n + C \log n$ for which no prime $p > K$ divides the denominator of the rational number
 $n! / (a! \, b!)$ in lowest terms.
 

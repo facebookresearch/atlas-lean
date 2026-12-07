@@ -198,7 +198,7 @@ private lemma card_le_card_even_squarefree {N : ℕ} {T : Finset ℕ} (hT : T �
 end PrimeIndices
 
 /--
-**Erdős Problem 844 is true.** For every natural number $N$, the largest size of a set
+**Erdős Problem 844, as a statement.** For every natural number $N$, the largest size of a set
 $A \subseteq \{1, \dots, N\}$ such that $ab$ is not squarefree for all $a, b \in A$ (including
 $a = b$) is the number of integers $n$ with $1 \le n \le N$ that are even or not squarefree.
 
