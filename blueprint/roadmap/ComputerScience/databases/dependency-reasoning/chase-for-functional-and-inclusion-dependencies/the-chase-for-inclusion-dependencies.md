@@ -17,7 +17,9 @@ $\mathrm{new}(\sigma, \bar u)$ by some later $S_j$; its result is $\bigcup_i S_i
 (see [uniqueness](the-ind-chase-has-a-unique-result.md)) is written $\mathrm{Chase}(S, \Sigma)$. For example, the chase of
 $\{R(a, b)\}$ under $R[2] \subseteq R[1]$ is infinite.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Syntax of an inclusion dependency](../../dependencies-and-the-chase/ind.md)
 - [Satisfaction of an inclusion dependency](../../dependencies-and-the-chase/inclusion-dependencies-and-finite-implication.md)
