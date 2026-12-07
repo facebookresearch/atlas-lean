@@ -1,6 +1,6 @@
 # Oracle inequalities for the Gibbs posterior
 
-Let $\Theta$ be a measurable space, $\ell : \Theta \times Z \to [0,1]$ jointly measurable, $P$ a prior probability measure, $m \ge 1$, $\lambda > 0$ and $\delta > 0$. For a sample $S$ let $\hat{Q}_S$ be the Gibbs posterior, $d\hat{Q}_S/dP \propto e^{-\lambda L_S(\theta)}$. With probability at least $1 - \delta$ over $S \sim D^m$, simultaneously for every probability measure $Q$ with $\mathrm{KL}(Q\,\|\,P) < \infty$,
+Let $\Theta$ be a measurable space, $\ell : \Theta \times Z \to [0,1]$ jointly measurable, $P$ a prior probability measure, $m \ge 1$, $\lambda > 0$ and $\delta > 0$. Let $D$ be the data law on $Z$, and write $L_D(\theta)=\int_Z\ell(\theta,z)\,D(dz)$ and $L_S(\theta)=m^{-1}\sum_{i=1}^m\ell(\theta,S_i)$. For a sample $S$ let $\hat{Q}_S$ be the Gibbs posterior, $d\hat{Q}_S/dP \propto e^{-\lambda L_S(\theta)}$. With probability at least $1 - \delta$ over $S \sim D^m$, simultaneously for every probability measure $Q$ with $\mathrm{KL}(Q\,\|\,P) < \infty$,
 
 $$
 \mathbb{E}_{\hat{Q}_S} L_D \le \mathbb{E}_Q L_D + \frac{2\,\mathrm{KL}(Q\,\|\,P)}{\lambda} + \frac{\lambda}{4m} + \frac{2\ln(2/\delta)}{\lambda}.
