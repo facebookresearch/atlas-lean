@@ -6,11 +6,14 @@ Consider a SNP with direct effect $\delta$ on the proband's phenotype and parent
 
 $$h^2_{\mathrm{GREML}} \approx (1 + \lambda)^2\, h^2$$
 
-instead of the direct heritability $h^2$, whereas [RDR-SNP](rdr-variance-decomposition-and-covariance-model.md), which also fits the parental relatedness matrices, targets $h^2$.
+instead of the direct heritability $h^2$, whereas [RDR-SNP](rdr-variance-decomposition-of-a-phenotype.md), which also fits the parental relatedness matrices, targets $h^2$.
 
 ## Depends on
 
-- [RDR variance decomposition and covariance model](rdr-variance-decomposition-and-covariance-model.md)
+- [RDR variance decomposition of a phenotype](rdr-variance-decomposition-of-a-phenotype.md)
+- [RDR covariance model](rdr-covariance-model.md)
+- [Expected relatedness given parental relatedness](expected-relatedness-given-parental-relatedness.md)
+- [Consistency of the RDR heritability estimate](consistency-of-the-rdr-heritability-estimate.md)
 - [GREML covariance matrix](../../greml-and-haseman-elston-estimation-of-snp-herit/greml-cov.md)
 
 ## Expansion
