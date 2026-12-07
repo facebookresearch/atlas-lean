@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.InvolutionTransitiveAutomorphismSolubleKourovka
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 7.31 (V. D. Mazurov). UnsolvedMath record
-UM-00700429 (`KOU-7.31`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700429 (`KOU-7.31`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is any subgroup of `MulAut G`; transitive on the involutions (elements of order `2`) means every
 involution is mapped to every other by some element of `A`. Soluble is `Group.IsSolvable`.

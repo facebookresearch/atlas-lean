@@ -1,5 +1,11 @@
 # Optimal PAC Learners Beyond Uniform Convergence
 
+- [Set Version Space](set-version-space.md)
+- [Dual Helly Number](dual-helly-number-2.md)
+- [Is Hollow Star](is-hollow-star.md)
+- [Hollow Star Number](hollow-star-number.md)
+- [Is Helly Closed](is-helly-closed.md)
+- [Halfspaces](halfspaces.md)
 - [Dual Helly number of a concept class](dual-helly-number.md)
 - [Permutation-invariant learners and leave-one-out error](permutation-invariant-learner-leave-one-out.md)
 - [Stable sample compression schemes](stable-sample-compression-scheme.md)
