@@ -18,15 +18,13 @@ $$
 
 which cannot simultaneously satisfy $\psi = 0$ on both eastern and western walls unless the zonal integral $\int_0^{L_x} (\nabla \times \boldsymbol{\tau})_z\,dx$ vanishes at every latitude $y$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sverdrup balance gives the meridional transport](../sverdrup-balance/sverdrup-transport.md)
 - [Divergence of Ekman transport is the stress curl over ρ₀ f](../ekman-transport-and-ekman-pumping/ekman-pumping-divergence.md)
 - [The Ekman spiral solves the Ekman balance when 2νa² = f](../ekman-spiral/ekman-spiral-ode.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
