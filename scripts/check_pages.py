@@ -7,7 +7,9 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/BLUEPRINT.md, Checking a pull request's pages).
+checkout of main can check a pull request's merge commit (docs/BLUEPRINT.md, Checking a pull request's pages). It
+never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
+exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
@@ -15,7 +17,7 @@ Errors are what the site's build (Blueprint Pages: `build the wiki` and `check t
 broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
-  shows as typed, with no link or heading;
+  shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
 - a math delimiter that does not pair (graph_batch.math_issues); a math span that opens or closes on a space is a
   warning, as the site shows it as typed though its check lets it pass;
 - a link on a changed page, as the site renders it (sync_wiki.rendered of sync_wiki.published), to a file the head
@@ -26,17 +28,21 @@ broken, on what the change touches:
   wiki keeps only its text on the site, as render publishes it;
 - a page the head keeps that links to a page the change deletes or moves, or to a heading anchor it removes
   (found with `git grep -F` over the head, then resolved as above);
-- annotation rows (blueprint/links/): a line that is no JSON object, or, among the rows the change adds, no strict
-  JSON (a key given twice, NaN or Infinity); a row that carries `kind` or `status`, which
-  only lean-facts writes; an id missing, malformed or on two rows; a page with no row or with two; a row of a page
-  that is gone, or about no one page; two rows crediting one declaration, or one crediting a declaration another
-  holds back; an article id of the base that the head lacks, unless a row the change adds to the move ledger
-  retires it (an emptied folder's page is a warning: the site may keep a route for it);
+- annotation rows (blueprint/links/): a `_defaults.json` that Autoform cannot use or that sets `kind` or `status`; a
+  line that is no JSON object, or, among the rows the change adds, no strict JSON (a key given twice, NaN or
+  Infinity); a row that carries `kind` or `status`, which only lean-facts writes; an id missing, malformed or on two
+  rows; a page with no row or with two, or whose id changes; a row of a page that is gone, or about no one page; two
+  rows crediting one declaration, or one crediting a declaration another holds back; an article id of the base that
+  the head lacks, unless a row the change adds to the move ledger retires it, an emptied folder's page among them
+  when no ledger row leaves an address below the folder (when one does, a warning: the site may keep a route);
 - the move ledger: card_moves.check against the base, as `check the graph` runs it; each chain of moves against the
   head's tree and rows, as cards.check_moves checks it in the site's ledger step; and the reconciliation of every
   change of address or id since the base with the rows the change adds, as cards.reconcile does it in
   `check the cards`, which reads the checkout's files where this check reads the head's tree (see reconcile below);
-- a Lean declaration the change removes or renames that a row of the head still credits.
+- a Lean declaration the change removes or renames that a row of the head still credits, holds back (`held`) or
+  lists among its `duplicates`, the last two of which no required check catches and stop every graph-sync batch;
+- a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
+  writes: the check reads nothing of it.
 
 Warnings: a page or folder the change adds that its folder page does not list; a folder the change adds whose name is
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
@@ -44,15 +50,16 @@ but for generate_wiki.slugify's cut at 48 characters or the letters that are not
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
 change touches whose folder breaks the card rules that need no build (docs/cards.md: 1 to 24 statement pages and no
 subfolder, its main statement one of them and first under `## Statements`, which lists each once, and no dependency
-section); a changed page over 250 KB, or with a paragraph longer than 20,000 characters or with more than 3,000 links,
-which it does not read, nor such a page that may link to what the change removes; and, for each declaration a row of
-the base credits whose statement (a theorem's type; any other declaration's whole text, value, fields or constructors
-included, but for the proofs in it, a def's or an abbrev's value built by a tactic block aside, and names compared up
-to their namespaces; an alias's, what it names) or docstring the change edits in a Lean file of MathlibExt, CSLibExt,
-PhyslibExt, Domains or WantedExt, its page when the change leaves the page as it was ("linked page not updated"). Only
-those Lean files are read, at both commits, with Autoform's source index of a folder holding just them; a removed
-name, or the target of an alias, is looked for in the head's other Lean files before it counts as removed or as
-unknown.
+section); a `_defaults.json` that differs from this checkout's; a changed page over 250 KB, or with a paragraph longer
+than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
+the change removes; and, for each declaration a row of the base credits whose statement (a theorem's type; any other
+declaration's whole text, value, fields or constructors included, but for the proofs in it, a def's or an abbrev's
+value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or
+docstring the change edits in a Lean file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the
+change leaves the page as it was ("linked page not updated": check that the page still states what the declaration
+states, and if not fix it as CONTRIBUTING.md's "Say how a pull request touches the graph" says). Only those Lean files
+are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the target
+of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
@@ -68,6 +75,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import functools
 import json
 import os
 import posixpath
@@ -194,6 +202,26 @@ def slugify(text: str, limit: int = SLUG_LIMIT) -> str:
 # Git -----------------------------------------------------------------------------------------------------------------
 
 
+# What the check says when the clone lacks an object it reads. It never fetches one: it refuses a partial clone
+# (`--filter=blob:none`) before reading anything (Git.refuse_partial), whatever git's version, and runs git with lazy
+# fetching off besides (GIT_NO_LAZY_FETCH, and `--no-lazy-fetch` where git has it, as scripts/queue/preflight.py
+# does; both from git 2.44).
+MISSING = "needs a clone that has the blobs of both commits (not a partial clone): "
+NO_LAZY_FETCH = {"GIT_NO_LAZY_FETCH": "1"}
+# What git says of an object the clone lacks, when a command fails.
+LACKING = re.compile(r"missing|promisor|could not fetch|unable to read|lazy fetch", re.IGNORECASE)
+# What git says of an object it could not read even when the command succeeds, as `git grep` does: its result is
+# then partial.
+UNREADABLE = re.compile(r"unable to read|could not read|missing (?:blob|tree|object)|promisor", re.IGNORECASE)
+
+
+@functools.lru_cache(maxsize=1)
+def lazy_guard() -> tuple[str, ...]:
+    """`--no-lazy-fetch` when this git has it (2.44 and later), else nothing."""
+    probe = subprocess.run(["git", "--no-lazy-fetch", "version"], capture_output=True)
+    return ("--no-lazy-fetch",) if probe.returncode == 0 else ()
+
+
 class GitError(RuntimeError):
     """A git command that failed: the check cannot run."""
 
@@ -204,13 +232,33 @@ class Git:
     def __init__(self, root: Path) -> None:
         self.root = root
         self._blobs: dict[str, bytes] = {}
+        self.guard = lazy_guard()
+        self.refuse_partial()
 
     def run(self, *arguments: str, data: bytes | None = None, ok: tuple[int, ...] = (0,)) -> bytes:
-        result = subprocess.run(["git", "-C", str(self.root), *arguments], input=data, capture_output=True)
+        # Never fetch a missing object: in a partial clone git would fetch each blob over the network, one at a time.
+        result = subprocess.run(["git", *self.guard, "-C", str(self.root), *arguments], input=data,
+                                capture_output=True, env=dict(os.environ, **NO_LAZY_FETCH))
+        message = result.stderr.decode("utf-8", "replace").strip()
         if result.returncode not in ok:
-            message = result.stderr.decode("utf-8", "replace").strip()
+            if LACKING.search(message):
+                raise GitError(MISSING + f"git {' '.join(arguments[:2])}: {message[:300]}")
             raise GitError(f"git {' '.join(arguments[:2])} failed: {message[:400]}")
+        if UNREADABLE.search(message):
+            # Accepted, but on part of what it read: `git grep` says so of a blob it lacks and goes on.
+            raise GitError(MISSING + f"git {' '.join(arguments[:2])}: {message[:300]}")
         return result.stdout
+
+    def refuse_partial(self) -> None:
+        """Refuse a partial clone before reading anything: a git older than 2.44 ignores GIT_NO_LAZY_FETCH and would
+        fetch every blob it lacks, one at a time."""
+        result = subprocess.run(["git", "-C", str(self.root), "config", "--get-regexp",
+                                 r"^(extensions\.partialclone|remote\..*\.promisor)$"], capture_output=True)
+        for line in result.stdout.decode("utf-8", "replace").splitlines():
+            key, _, value = line.partition(" ")
+            value = value.strip().lower()
+            if (value and key.lower() == "extensions.partialclone") or value in ("true", "yes", "on", "1"):
+                raise GitError(MISSING + f"this clone is a partial one ({key} is set)")
 
     def commit(self, revision: str) -> str:
         found = self.run("rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}", ok=(0, 1))
@@ -241,6 +289,8 @@ class Git:
             fields = line.split(" ")
             if len(fields) == 2 and fields[1].isdigit():
                 found[fields[0]] = int(fields[1])
+            elif len(fields) == 2 and fields[1] == "missing":
+                raise GitError(MISSING + f"the object {fields[0]} is missing")
         return found
 
     def blobs(self, oids) -> dict[str, bytes]:
@@ -252,6 +302,8 @@ class Git:
                 end = output.index(b"\n", at)
                 header = output[at:end].split(b" ")
                 at = end + 1
+                if len(header) == 2 and header[1] == b"missing":
+                    raise GitError(MISSING + f"the blob {oid} is missing")
                 if len(header) != 3 or header[1] != b"blob":
                     self._blobs[oid] = b""
                     continue
@@ -358,6 +410,9 @@ class Row:
         return None
 
     data = property(read_data)
+    # The row's JSON object, or {} for a line that holds none: a line indexed by how it starts (PLAIN_ROW) may hold
+    # broken JSON, which check_rows reports.
+    fields = property(lambda self: self.data or {})
     where = property(lambda self: f"{self.file}:{self.line}")
 
     def moved(self, file: str) -> Row:
@@ -483,7 +538,7 @@ class Side:
                     if row.data is None:
                         continue
                     page = self.page_of(row)
-                    article = row.data.get("id")
+                    article = row.fields.get("id")
                 if page is not None:
                     self.by_page.setdefault(page, []).append(row)
                 if isinstance(article, str):
@@ -578,6 +633,17 @@ def own_extension(data: dict | None) -> dict:
     extensions = data.get("extensions") if isinstance(data, dict) else None
     own = extensions.get(OWN) if isinstance(extensions, dict) else None
     return own if isinstance(own, dict) else {}
+
+
+def unescaped(text: str) -> str:
+    """A JSON string's *text*, between its quotes, unescaped; as it is when it holds an escape JSON lacks, which the
+    row's own reading then reports."""
+    if "\\" not in text:
+        return text
+    try:
+        return json.loads(f'"{text}"')
+    except ValueError:
+        return text
 
 
 def held(data: dict | None) -> str | None:
@@ -721,6 +787,7 @@ class Scope:
         self.pages: list[tuple[str, str | None, str | None]] = []
         self.links: list[tuple[str, str | None, str | None]] = []
         self.ledger: list[tuple[str, str | None, str | None]] = []
+        self.unsafe: list[tuple[str, str | None, str | None]] = []
         self.lean: list[tuple[str, str | None, str | None]] = []
         self.other: list[tuple[str, str | None, str | None]] = []
 
@@ -729,11 +796,21 @@ def in_libraries(path: str | None) -> bool:
     return bool(path) and path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES and "/" in path
 
 
+def safe(path: str) -> bool:
+    """Whether *path*, as Git's tree names it, is one a checkout writes: relative, with no `..`, `.` or empty part.
+    A crafted tree may hold another, which Git refuses to check out; the check reads nothing of it."""
+    return not path.startswith("/") and "\0" not in path and all(part not in ("", ".", "..")
+                                                                  for part in path.split("/"))
+
+
 def scope_of(changes, files: set[str] | None) -> Scope:
     scope = Scope()
     for change in changes:
         _letter, old, new = change
         paths = [path for path in (old, new) if path]
+        if not all(safe(path) for path in paths):
+            scope.unsafe.append(change)
+            continue
         # --files names pages and Lean files; the links files and the ledger stay, and their findings are kept for
         # the pages listed (Check.add).
         if files is not None and old not in files and new not in files and not any(
@@ -1183,8 +1260,8 @@ class Check:
                 continue
             page = self.base.page_of(row)
             if page and self.head.is_file(page) and (now := self.head.row_of(page)) is not None \
-                    and isinstance(now.data.get("id"), str):
-                self.error("rows", now.where, f"gives {page} the id {now.data['id']}, which was {article}: an "
+                    and isinstance(now.fields.get("id"), str):
+                self.error("rows", now.where, f"gives {page} the id {now.fields['id']}, which was {article}: an "
                            "article keeps its id, or a new fragment of the move ledger retires it", pages=(page,))
                 continue
             if page and page.endswith("/README.md") and not card_record(page, row.data) \
@@ -1208,22 +1285,29 @@ class Check:
                    for path in self.head.under(folder))
 
     def credited_by(self, side: Side, names: set[str]) -> dict[str, list[tuple[Row, str]]]:
-        """By declaration, among *names*, the rows of *side* that credit it (`credit`) or hold it back (`held`)."""
+        """By declaration, among *names*, the rows of *side* that credit it (`credit`), hold it back (`held`) or list
+        it among their duplicates (`duplicate`, sync_wiki.listed_duplicates)."""
         found: dict[str, list[tuple[Row, str]]] = {}
         if not names:
             return found
         for row in side.rows:
-            # A Lean link and a held marker name their declaration as `"declaration": "<name>"`.
-            if "declaration" not in row.text:
+            # A Lean link and a held marker name their declaration as `"declaration": "<name>"`; a duplicates list
+            # names its declarations in the row's text too.
+            listed = '"duplicates"' in row.text
+            if "declaration" not in row.text and not listed:
                 continue
-            named = {json.loads(f'"{text}"') if "\\" in text else text for text in DECLARATION.findall(row.text)}
-            if not named & names or row.data is None:
+            named = {unescaped(text) for text in DECLARATION.findall(row.text)}
+            if not listed and not named & names or row.data is None:
                 continue
             owner, name = credit(row.data)
             if owner in ("atlas", "mathlib") and name in names:
                 found.setdefault(name, []).append((row, "credit"))
             if (marker := held(row.data)) in names:
                 found.setdefault(marker, []).append((row, "held"))
+            duplicates = own_extension(row.data).get("duplicates") if listed else None
+            for entry in sorted({entry for entry in duplicates if isinstance(entry, str)} & names) \
+                    if isinstance(duplicates, list) else ():
+                found.setdefault(entry, []).append((row, "duplicate"))
         return found
 
     def check_credits(self, added: list[Row]) -> None:
@@ -1312,7 +1396,7 @@ class Check:
             found = {}
             side.rows
             for page, rows in side.by_page.items():
-                article = rows[-1].data.get("id")
+                article = rows[-1].fields.get("id")
                 if isinstance(article, str):
                     found[article] = page
             self.__dict__[key] = found
@@ -1331,13 +1415,13 @@ class Check:
                 for page in (f"{ROADMAP}{where}.md", f"{ROADMAP}{where}/README.md"):
                     row = head.row_of(page) if head.is_file(page) else None
                     if row is not None:
-                        found = row.data.get("id")
+                        found = row.fields.get("id")
                 ids_at[where] = found
             return ids_at[where]
 
         head.rows
         cards = cards_of(head)
-        card_ids = {row.data.get("id") for row in cards.values()}
+        card_ids = {row.fields.get("id") for row in cards.values()}
         errors: list[str] = []
         moved_by = {(row.kind, row.left): row.where for row in ledger.rows if row.kind in ("page", "folder")}
         wanted = {(row.kind, row.left) for row in fresh if row.kind in ("page", "folder")}
@@ -1437,7 +1521,13 @@ class Check:
             with tempfile.TemporaryDirectory(prefix="atlas-check-pages-") as folder:
                 root = Path(folder).resolve()
                 for path, oid in wanted.items():
+                    # Git's own paths, but a tree may still hold a `..` or an absolute one: never written outside.
+                    parts = path.split("/")
+                    if path.startswith("/") or any(part in ("", ".", "..") for part in parts) or "\0" in path:
+                        continue
                     copy = root / path
+                    if not copy.resolve().is_relative_to(root):
+                        continue
                     copy.parent.mkdir(parents=True, exist_ok=True)
                     copy.write_bytes(data[oid])
                     lines[path] = data[oid].decode("utf-8", "replace").splitlines()
@@ -1545,9 +1635,15 @@ class Check:
             path = before[name][0]
             for row, how in now.get(name, []):
                 page = self.head.page_of(row)
-                what = "credits" if how == "credit" else "holds back"
-                self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): relink "
-                           "the row to its successor, keeping its id", pages=(page,) if page else ())
+                if how == "credit":
+                    self.error("lean", row.where, f"credits {name}, which the change removes or renames ({path}): "
+                               "relink the row to its successor, keeping its id", pages=(page,) if page else ())
+                else:
+                    what = "holds back" if how == "held" else "lists as a duplicate"
+                    entry = "held marker" if how == "held" else "duplicates entry"
+                    self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): "
+                               f"update or remove the {entry} in the same pull request; one that names a declaration "
+                               "the Lean lacks stops every graph-sync batch", pages=(page,) if page else ())
         for name, what, where in edited:
             for row, how in credited.get(name, []):
                 page = self.base.page_of(row)
@@ -1556,8 +1652,9 @@ class Check:
                 if page in self.changed_pages or page in self.removed_pages:
                     continue
                 self.warning("lean", page, f"linked page not updated: it credits {name}, whose "
-                             f"{' and '.join(what)} the change edits ({where}); a Lean pull request fixes the page "
-                             "of a declaration whose statement it changes", pages=(page,))
+                             f"{' and '.join(what)} the change edits ({where}); check that the page still states "
+                             "what the declaration states; if not, fix it as CONTRIBUTING.md's \"Say how a pull "
+                             "request touches the graph\" says", pages=(page,))
 
     # Warnings about folders and cards.
     def check_folders(self) -> None:
@@ -1620,50 +1717,38 @@ class Check:
         self.check_cards()
 
     def check_cards(self) -> None:
+        """The card rules that need no build (docs/cards.md), on each card the change touches; a warning the base's
+        version of the card already raised is left out, as every check leaves out what the base had."""
         folders = set()
         for path in [*self.changed_pages, *self.removed_pages]:
-            folders.add(posixpath.dirname(path))
+            # The folder of each changed page, and each folder above it: a card is touched by a folder put in it.
+            folder = posixpath.dirname(path)
+            while folder.startswith(ROADMAP) and folder not in folders:
+                folders.add(folder)
+                folder = posixpath.dirname(folder)
         for row in self.changed_rows()[0] if self.scope.links else ():
             if (page := self.head.page_of(row)) and page.endswith("/README.md"):
                 folders.add(posixpath.dirname(page))
         for folder in sorted(folders):
-            readme = f"{folder}/README.md"
-            row = self.head.row_of(readme) if self.head.is_file(readme) else None
-            record = card_record(readme, row.data if row else None)
-            if record is None:
+            found = card_warnings(self.head, folder)
+            if not found:
                 continue
-            pages = self.head.pages_in(folder)
-            if not 1 <= len(pages) <= CARD_LIMIT:
-                self.warning("cards", readme, f"the card holds {len(pages)} statement pages; a card holds 1 to "
-                             f"{CARD_LIMIT}")
-            inner = sorted({posixpath.dirname(path) for path in self.head.under(folder) if is_page(path)} - {folder})
-            if inner:
-                self.warning("cards", readme, f"the card holds the folder {inner[0]}; a card holds only statement "
-                             "pages")
-            ids = {self.head.row_of(page).data.get("id"): page for page in pages if self.head.row_of(page)}
-            main = record.get("main_article_id")
-            if main not in ids:
-                self.warning("cards", readme, f"the card's main statement {main!r} is no page of its folder")
-            text = self.head.text(readme) or ""
-            sections = re.split(r"(?m)^## +", text)
-            statements = next((section for section in sections[1:] if section.split("\n", 1)[0].strip().casefold()
-                               == "statements"), None)
-            if statements is None:
-                self.warning("cards", readme, "the card has no `## Statements` section listing its pages")
-            else:
-                linked = [posixpath.normpath(posixpath.join(folder, unquote(match.group(1))))
-                          for match in re.finditer(r"(?m)^- \[[^\]]*\]\(([^()\s#]+\.md)\)", statements)]
-                counts = Counter(linked)
-                if set(counts) != set(pages) or any(count > 1 for count in counts.values()):
-                    self.warning("cards", readme, "the card's `## Statements` does not list each of its pages once")
-                elif main in ids and linked and linked[0] != ids[main]:
-                    self.warning("cards", readme, "the card's `## Statements` does not start with its main statement")
-            for section in sections[1:]:
-                if section.split("\n", 1)[0].strip().casefold() in CARD_FORBIDDEN:
-                    self.warning("cards", readme, f"the card has a `## {section.split(chr(10), 1)[0].strip()}` "
-                                 "section, which a card never carries")
+            left = Counter(card_warnings(self.base, folder))
+            for message in found:
+                if left[message]:
+                    left[message] -= 1
+                    self.preexisting += 1
+                    continue
+                self.warning("cards", f"{folder}/README.md", message)
+
+    def check_paths(self) -> None:
+        for _letter, old, new in self.scope.unsafe:
+            for path in sorted({path for path in (old, new) if path and not safe(path)}):
+                self.error("paths", path, "has a `..`, `.` or empty part, or is absolute: no checkout writes it, and "
+                           "the check reads nothing of it")
 
     def run(self) -> None:
+        self.check_paths()
         steps = [self.check_published, self.check_math, self.check_links, self.check_inbound]
         if self.scope.links or self.removed_pages or self.scope.ledger or any(
                 old != page for page, old in self.changed_pages.items()):
@@ -1866,6 +1951,55 @@ def without_proofs(text: str, data: bool = False) -> str:
     return "".join(out)
 
 
+def card_warnings(side: Side, folder: str) -> list[str]:
+    """What the card rules that need no build (docs/cards.md) say of the card *folder* at *side*: nothing when it is
+    no card there (its folder page's row carries no card record)."""
+    readme = f"{folder}/README.md"
+    row = side.row_of(readme) if side.is_file(readme) else None
+    record = card_record(readme, row.data if row else None)
+    if record is None:
+        return []
+    found = []
+    pages = side.pages_in(folder)
+    if not 1 <= len(pages) <= CARD_LIMIT:
+        found.append(f"the card holds {len(pages)} statement pages; a card holds 1 to {CARD_LIMIT}")
+    # Each item a message names on its own, so that a warning the base already gave hides no new one (check_cards).
+    inner = sorted({path[len(folder) + 1:].split("/", 1)[0] for path in side.under(folder)
+                    if is_page(path) and "/" in path[len(folder) + 1:]})
+    for name in inner:
+        found.append(f"the card holds the folder {folder}/{name}; a card holds only statement pages")
+    ids = {side.row_of(page).fields.get("id"): page for page in pages if side.row_of(page)}
+    main = record.get("main_article_id")
+    if main not in ids:
+        found.append(f"the card's main statement {quoted(main) if isinstance(main, str) else repr(main)} is no page "
+                     "of its folder")
+    text = side.text(readme) or ""
+    sections = re.split(r"(?m)^## +", text)
+    statements = next((section for section in sections[1:] if section.split("\n", 1)[0].strip().casefold()
+                       == "statements"), None)
+    if statements is None:
+        found.append("the card has no `## Statements` section listing its pages")
+    else:
+        linked = [posixpath.normpath(posixpath.join(folder, unquote(match.group(1))))
+                  for match in re.finditer(r"(?m)^- \[[^\]]*\]\(([^()\s#]+\.md)\)", statements)]
+        counts = Counter(linked)
+        for page in sorted(set(pages) - set(counts)):
+            found.append(f"the card's `## Statements` does not list {posixpath.basename(page)}")
+        for page, count in sorted(counts.items()):
+            if count > 1:
+                found.append(f"the card's `## Statements` lists {posixpath.basename(page)} {count} times")
+            if page not in pages:
+                found.append(f"the card's `## Statements` lists {quoted(posixpath.relpath(page, folder))}, which is "
+                             "no statement page of the card")
+        if set(counts) == set(pages) and main in ids and linked and linked[0] != ids[main]:
+            found.append("the card's `## Statements` does not start with its main statement")
+    for section in sections[1:]:
+        if section.split("\n", 1)[0].strip().casefold() in CARD_FORBIDDEN:
+            found.append(f"the card has a `## {section.split(chr(10), 1)[0].strip()}` section, which a card never "
+                         "carries")
+    return found
+
+
 def statement(lines: list[str], line: int, name: str = "", whole: bool = False, data: bool = False) -> str:
     """What the declaration on *line* (from 1) of a Lean file states, for a comparison (declaration_rows): its text
     after its *name*, comments dropped and spaces collapsed, whatever its keyword and modifiers, up to its value
@@ -2001,7 +2135,7 @@ def reconcile(check: Check, ledger, fresh) -> list[tuple[str, str]]:
             found = None
             if row is not None and (side is base or side.is_file(page)):
                 kind = "folder" if page.endswith("/README.md") else "page"
-                article_id = row.data.get("id")
+                article_id = row.fields.get("id")
                 found = Article(kind, address(page), article_id if isinstance(article_id, str) else None,
                                 credit(row.data)[1] if kind == "page" and credit(row.data)[0] in ("atlas", "mathlib")
                                 else None, card_record(page, row.data) is not None)
@@ -2275,6 +2409,20 @@ def summary(check: Check, elapsed: float) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # The card ledger's readers run git themselves: they too never fetch a missing object (Git.run).
+    previous = {key: os.environ.get(key) for key in NO_LAZY_FETCH}
+    os.environ.update(NO_LAZY_FETCH)
+    try:
+        return checked(argv)
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def checked(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", required=True, help="the commit the change starts from")
     parser.add_argument("--head", default="HEAD", help="the commit to check (HEAD by default)")

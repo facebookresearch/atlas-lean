@@ -618,6 +618,51 @@ class Lean(Fixture):
                                                                                             "2 = 2 := rfl")})
         self.assertFound(self.check(head), "lean", "linked page not updated: it credits MathlibExt.Foo.g, whose "
                                                    "statement", "warning")
+        # It says what CONTRIBUTING asks, before and after the rule on page fixes changes.
+        self.assertFound(self.check(head), "lean", "; check that the page still states what the declaration states; "
+                         "if not, fix it as CONTRIBUTING.md's \"Say how a pull request touches the graph\" says",
+                         "warning")
+
+    def test_a_removed_declaration_a_held_marker_or_a_duplicates_entry_names_is_an_error(self) -> None:
+        lean = BASE["MathlibExt/Foo.lean"].replace("end MathlibExt.Foo\n", "/-- C. -/\ntheorem c : 3 = 3 := rfl\n\n"
+                                                    "/-- D. -/\ntheorem d : 4 = 4 := rfl\n\nend MathlibExt.Foo\n")
+        held = {"declaration": "MathlibExt.Foo.d", "reason": "false", "issue": 1}
+        for own, said in (({"duplicates": ["MathlibExt.Foo.d"]}, "lists as a duplicate MathlibExt.Foo.d"),
+                          ({"held": held}, "holds back MathlibExt.Foo.d")):
+            with self.subTest(said=said):
+                lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c", **own))
+                base = self.repo.commit({"MathlibExt/Foo.lean": lean,
+                                         "blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                head = self.repo.commit({"MathlibExt/Foo.lean": lean.replace("/-- D. -/\ntheorem d : 4 = 4 := rfl\n\n",
+                                                                             "")})
+                self.assertFound(self.check(head, base=base), "lean", f"{said}, which the change removes or renames "
+                                 "(MathlibExt/Foo.lean): update or remove the")
+                # Updated in the same pull request, it passes.
+                lines = rows_with(b_md=row("Algebra/b.md", af(4), "MathlibExt.Foo.c"))
+                head = self.repo.commit({"blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+                self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+
+    def test_a_lean_path_out_of_the_tree_is_an_error_and_never_written(self) -> None:
+        # A crafted tree may name `MathlibExt/../../../evil.lean`, which Git refuses to check out.
+        def git(*arguments: str, data: str | None = None) -> str:
+            return subprocess.run(["git", "-C", str(self.repo.root), *arguments], input=data, check=True,
+                                  capture_output=True, text=True).stdout.strip()
+
+        blob = git("hash-object", "-w", "--stdin", data="theorem evil : True := trivial\n")
+        evil = git("mktree", data=f"100644 blob {blob}\tevil.lean\n")
+        up = git("mktree", data=f"040000 tree {evil}\t..\n")
+        upper = git("mktree", data=f"040000 tree {up}\t..\n")
+        library = git("mktree", data=git("ls-tree", f"{self.base}:MathlibExt") + f"\n040000 tree {upper}\t..\n")
+        top = "\n".join(line if not line.endswith("\tMathlibExt") else f"040000 tree {library}\tMathlibExt"
+                        for line in git("ls-tree", self.base).splitlines())
+        head = git("commit-tree", git("mktree", data=top + "\n"), "-p", self.base, "-m", "crafted")
+        folder = self.tmp / "temporary"
+        folder.mkdir()
+        with patch.object(tempfile, "tempdir", str(folder)):
+            findings = self.check(head)
+        self.assertFound(findings, "paths", "MathlibExt/../../../evil.lean: has a `..`, `.` or empty part")
+        self.assertEqual(sorted(path.name for path in folder.rglob("*")), [])
+        self.assertEqual([path for path in self.tmp.rglob("evil.lean")], [])
 
     def test_a_wanted_statement_proved_as_it_was_stated_passes(self) -> None:
         base = self.repo.commit({"WantedExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
@@ -884,7 +929,70 @@ class Folders(Fixture):
             "blueprint/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
                                                           "## Statements\n\n",
             "blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n"})
-        self.assertFound(self.check(head), "cards", "does not list each of its pages once", "warning")
+        self.assertEqual(self.warnings(self.check(head), "cards"), [
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list g.md "
+            "[cards]"])
+
+
+class CardsAgainstTheBase(Fixture):
+    def test_a_card_warning_the_base_had_is_left_out(self) -> None:
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        readme = "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n## Statements\n\n"
+        base = self.repo.commit({"blueprint/roadmap/Algebra/groups/README.md": readme,
+                                 "blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        # The change edits the card's page: the card is touched, and its warning is the base's.
+        head = self.repo.commit({"blueprint/roadmap/Algebra/groups/g.md": "# G\n\nA group, see [B](../b.md). More.\n"})
+        self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [])
+        # A warning the change brings is said.
+        head = self.repo.commit({"blueprint/roadmap/Algebra/groups/README.md": readme + "## Depends on\n\nB.\n"})
+        self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card has a `## Depends on` section, which a "
+            "card never carries [cards]"])
+
+
+class CardItems(Fixture):
+    card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+
+    def card_base(self, readme: str, **files) -> str:
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=self.card))
+        lines += [row(page.removeprefix("blueprint/roadmap/"), af(20 + number))
+                  for number, page in enumerate(sorted(files))]
+        return self.repo.commit({"blueprint/roadmap/Algebra/groups/README.md": readme,
+                                 "blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n", **files})
+
+    def add(self, *pages: str) -> str:
+        lines = (self.repo.root / "blueprint/links/Algebra.jsonl").read_text().splitlines()
+        lines += [row(page.removeprefix("blueprint/roadmap/"), af(40 + number)) for number, page in enumerate(pages)]
+        return self.repo.commit({**{page: "# New\n" for page in pages},
+                                 "blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+
+    def test_a_page_the_statements_miss_beside_one_the_base_missed_is_said(self) -> None:
+        # The base's card already leaves g.md out of its statements; the change adds h.md, left out too.
+        base = self.card_base("# Groups\n\nA group.\n\n## Statements\n\n")
+        head = self.add("blueprint/roadmap/Algebra/groups/h.md")
+        self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list h.md "
+            "[cards]"])
+
+    def test_a_folder_in_a_card_beside_one_the_base_had_is_said(self) -> None:
+        readme = "# Groups\n\nA group.\n\n## Statements\n\n- [G](g.md)\n"
+        base = self.card_base(readme, **{"blueprint/roadmap/Algebra/groups/a/x.md": "# X\n"})
+        head = self.add("blueprint/roadmap/Algebra/groups/b/y.md")
+        self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card holds the folder "
+            "blueprint/roadmap/Algebra/groups/b; a card holds only statement pages [cards]"])
+
+    def test_a_page_listed_twice_or_listed_but_not_there_is_said(self) -> None:
+        readme = "# Groups\n\nA group.\n\n## Statements\n\n- [G](g.md)\n"
+        base = self.card_base(readme)
+        head = self.repo.commit({"blueprint/roadmap/Algebra/groups/README.md": readme
+                                 + "- [G](g.md)\n- [Z](z.md)\n"})
+        self.assertEqual(self.warnings(self.check(head, base=base), "cards"), [
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card's `## Statements` lists g.md 2 times "
+            "[cards]",
+            "warning: blueprint/roadmap/Algebra/groups/README.md: the card's `## Statements` lists 'z.md', which is "
+            "no statement page of the card [cards]"])
 
 
 class Command(Fixture):
@@ -894,6 +1002,89 @@ class Command(Fixture):
                 redirect_stdout(out):
             status = check_pages.main(list(arguments))
         return status, out.getvalue()
+
+    def test_a_row_that_starts_as_the_sync_writes_one_but_is_broken_is_a_finding(self) -> None:
+        broken = row("Algebra/b.md", af(4))[:-1] + ', "x": }'
+        lines = rows_with(b_md=broken)
+        head = self.repo.commit({"blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n",
+                                 "blueprint/roadmap/Algebra/b.md": "# B\n\nEdited.\n\n## A section\n"})
+        status, out = self.run_main("--base", self.base, "--head", head)
+        self.assertEqual(status, 1, out)
+        self.assertIn("blueprint/links/Algebra.jsonl:3: is a line that is no JSON object", out)
+        self.assertNotIn("could not run", out)
+
+    def test_a_declaration_with_an_escape_json_lacks_is_a_finding(self) -> None:
+        bad = row("Algebra/b.md", af(4), "MathlibExt.Foo.a").replace('"MathlibExt.Foo.a"', '"MathlibExt.Foo.\\q"')
+        lines = rows_with(b_md=bad)
+        head = self.repo.commit({"blueprint/links/Algebra.jsonl": "\n".join(lines) + "\n",
+                                 "MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                                        "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
+        status, out = self.run_main("--base", self.base, "--head", head)
+        self.assertEqual(status, 1, out)
+        self.assertIn("blueprint/links/Algebra.jsonl:3: is a line that is no JSON object", out)
+        self.assertIn("credits MathlibExt.Foo.a, which the change removes or renames", out)
+        self.assertNotIn("could not run", out)
+
+    def partial(self) -> tuple[str, Path, str]:
+        head = self.repo.commit({"blueprint/roadmap/Algebra/b.md": "# B\n\nEdited.\n\n## A section\n"})
+        self.repo.git("config", "uploadpack.allowFilter", "true")
+        clone = self.tmp / "partial"
+        subprocess.run(["git", "clone", "-q", "--no-checkout", "--filter=blob:none", f"file://{self.repo.root}",
+                        str(clone)], check=True, capture_output=True)
+        return head, clone, f"{head}:blueprint/roadmap/Algebra/b.md"
+
+    def lacks(self, clone: Path, blob: str) -> bool:
+        return subprocess.run(["git", "-C", str(clone), "cat-file", "-e", blob], capture_output=True,
+                              env=dict(os.environ, GIT_NO_LAZY_FETCH="1")).returncode != 0
+
+    def test_a_partial_clone_is_refused_before_any_read_whatever_git_s_version(self) -> None:
+        # A git older than 2.44 ignores GIT_NO_LAZY_FETCH and has no --no-lazy-fetch: with neither, a read would
+        # fetch the blob it lacks.
+        head, clone, blob = self.partial()
+        self.assertTrue(self.lacks(clone, blob))
+        out, err = io.StringIO(), io.StringIO()
+        with patch.object(check_pages, "NO_LAZY_FETCH", {}), patch.object(check_pages, "lazy_guard", lambda: ()), \
+                patch.dict(os.environ, {}), patch.object(wiki, "ROOT", clone), \
+                patch.object(check_pages, "ROOT", clone), redirect_stdout(out), patch("sys.stderr", err):
+            os.environ.pop("GIT_NO_LAZY_FETCH", None)
+            status = check_pages.main(["--base", self.base, "--head", head])
+        self.assertEqual(status, 2, out.getvalue() + err.getvalue())
+        self.assertIn("needs a clone that has the blobs of both commits (not a partial clone): this clone is a "
+                      "partial one (remote.origin.promisor is set)", err.getvalue())
+        self.assertTrue(self.lacks(clone, blob))
+
+    def test_a_blob_git_grep_cannot_read_stops_the_check(self) -> None:
+        # `git grep` says it cannot read a blob and still exits 0, on a partial result.
+        head = self.repo.commit({"blueprint/roadmap/Algebra/b.md": "# B\n\nPlain text, edited.\n"})
+        oid = self.repo.git("rev-parse", f"{head}:blueprint/roadmap/Algebra/b.md").strip()
+        (self.repo.root / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        with self.assertRaises(check_pages.GitError) as raised:
+            check_pages.Git(self.repo.root).grep(head, ["Plain"], "blueprint")
+        self.assertIn("needs a clone that has the blobs of both commits", str(raised.exception))
+        self.assertIn("unable to read", str(raised.exception))
+
+    def test_a_partial_clone_is_refused_and_nothing_is_fetched(self) -> None:
+        head = self.repo.commit({"blueprint/roadmap/Algebra/b.md": "# B\n\nEdited.\n\n## A section\n"})
+        self.repo.git("config", "uploadpack.allowFilter", "true")
+        clone = self.tmp / "partial"
+        subprocess.run(["git", "clone", "-q", "--no-checkout", "--filter=blob:none", f"file://{self.repo.root}",
+                        str(clone)], check=True, capture_output=True)
+        page = f"{head}:blueprint/roadmap/Algebra/b.md"
+        quiet = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+        self.assertNotEqual(subprocess.run(["git", "-C", str(clone), "cat-file", "-e", page], env=quiet,
+                                           capture_output=True).returncode, 0)
+        out, err = io.StringIO(), io.StringIO()
+        started = time.monotonic()
+        with patch.object(wiki, "ROOT", clone), patch.object(check_pages, "ROOT", clone), redirect_stdout(out), \
+                patch("sys.stderr", err):
+            status = check_pages.main(["--base", self.base, "--head", head])
+        self.assertEqual(status, 2, out.getvalue() + err.getvalue())
+        self.assertLess(time.monotonic() - started, 30)
+        self.assertIn("needs a clone that has the blobs of both commits", out.getvalue() + err.getvalue())
+        # Nothing was fetched: the page's blob is still missing, and the environment is as it was.
+        self.assertNotEqual(subprocess.run(["git", "-C", str(clone), "cat-file", "-e", page], env=quiet,
+                                           capture_output=True).returncode, 0)
+        self.assertEqual(os.environ.get("GIT_NO_LAZY_FETCH"), None)
 
     def test_errors_exit_1_and_the_report_holds_them(self) -> None:
         head = self.repo.commit({"blueprint/roadmap/Algebra/b.md": "# B\n\nSee [C](c.md).\n"})
