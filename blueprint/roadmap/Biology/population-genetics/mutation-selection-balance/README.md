@@ -64,3 +64,12 @@
 - [Ancestral structures of the mutation–selection equation](ancestral-structures-of-the-mutation-selection-equation/README.md)
 - [Mutation–selection with pairwise interaction](mutation-selection-with-pairwise-interaction/README.md)
 - [Markov chain representation of mutation selection equilibria](markov-chain-representation-of-mutation-selection-equilibria/README.md)
+
+## Killed ancestral selection graph duality for the mutation–selection equation
+
+- [Equilibrium](equilibrium.md)
+- [The law of the line count of the killed ancestral selection graph](is-line-count-law.md)
+- [Moran Network](moran-network.md)
+- [Moran Rate](moran-rate.md)
+- [The Moran model of size `N`](moran-model.md)
+- [Killed ancestral selection graph duality for the mutation–selection equation](duality-and-absorption.md)

@@ -4,3 +4,4 @@ In cancer genomes, copy-number imbalance between homologs makes allele-specific 
 
 - [NP-hardness of the minimum multiple s-t cut problem](np-hardness-of-the-minimum-multiple-s-t-cut-problem.md)
 - [Binomial coverage-matching weights for phasing aneuploid regions](binomial-coverage-matching-weights-for-phasing-aneuploid-regions.md)
+- [Binomial log-likelihood and normalization of the coverage-matching weights](edge-weights-spec.md)
