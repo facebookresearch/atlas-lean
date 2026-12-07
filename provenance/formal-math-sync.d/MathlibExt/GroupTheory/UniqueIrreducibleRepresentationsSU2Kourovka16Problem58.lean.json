@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/UniqueIrreducibleRepresentationsSU2Kourovka16Problem58.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1c98bf033e69fc337dde979a65ea5c7297f1b12cf30cd817d0e214aaec41a3b", "rationale": "Moved from WantedExt/GroupTheory/UniqueIrreducibleRepresentationsSU2Kourovka16Problem58Wanted.lean when the wanted statement was proved, retaining the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/UniqueIrreducibleRepresentationsSU2Kourovka16Problem58Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

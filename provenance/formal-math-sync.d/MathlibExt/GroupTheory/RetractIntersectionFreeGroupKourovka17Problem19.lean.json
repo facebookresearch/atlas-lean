@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/RetractIntersectionFreeGroupKourovka17Problem19.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f920950d3fcf0a5f582b90ebba4f40067890fbb92754659872852690c2d52667", "rationale": "Moved from WantedExt/GroupTheory/RetractIntersectionFreeGroupKourovka17Problem19Wanted.lean when the retract intersection statement was proved, preserving declaration names and statements. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

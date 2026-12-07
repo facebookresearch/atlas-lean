@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab4ad6f420dbe2402a78676a7482fc020eb50d6420c54ac294d20afe02134b30", "rationale": "Moved from WantedExt/GroupTheory/ReducedIncidenceAlgebraDomainKourovka13Problem29Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SimpleGroupCharacterValuesKourovka11Problem97.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e56a77df0c5539c815873395c3382f0d0807a805a0c77e09ae6b079b42ba5508", "rationale": "Moved from WantedExt/GroupTheory/SimpleGroupCharacterValuesKourovka11Problem97Wanted.lean when the wanted statement was proved. The moved declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SimpleGroupCharacterValuesKourovka11Problem97Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

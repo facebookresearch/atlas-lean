@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3743e0826e7c8c5aa5b541ca4cd3d767f2168ef446b2f118eca0d6f2b574e86", "rationale": "Moved from WantedExt/GroupTheory/SL3IntTwoThreeGenerationKourovka14Problem49Wanted.lean when the non-generation statement was proved, preserving the declaration names, statements and docstrings. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

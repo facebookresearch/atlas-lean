@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/VarietyCategoryOuterAutomorphismKourovka20Problem72.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf5d8070df147d86b21ae566d5873d569c3425d5774fd951561701dd3542af5b", "rationale": "Moved from WantedExt/GroupTheory/VarietyCategoryOuterAutomorphismKourovka20Problem72Wanted.lean when the wanted statement was proved, retaining the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/VarietyCategoryOuterAutomorphismKourovka20Problem72Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

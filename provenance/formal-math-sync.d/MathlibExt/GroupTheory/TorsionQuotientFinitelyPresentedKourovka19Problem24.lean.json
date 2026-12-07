@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TorsionQuotientFinitelyPresentedKourovka19Problem24.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92570bf6e66d202998f471456ee99ec727d5822c38a340b24085411d04b3369d", "rationale": "Moved from WantedExt/GroupTheory/TorsionQuotientFinitelyPresentedKourovka19Problem24Wanted.lean when the wanted statement was proved; same names and statements. Also: the docstring's bold lead is a neutral title."}
+  ]
+}
