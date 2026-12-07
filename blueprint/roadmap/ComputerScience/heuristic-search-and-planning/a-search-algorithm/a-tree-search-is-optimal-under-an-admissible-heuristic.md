@@ -8,7 +8,9 @@ every node it expands has $f \le C^*$, and only finitely many nodes have $g \le 
 $h$ is part of the hypothesis; the solution-cost guarantee is a separate statement from bounds on the
 number of expanded nodes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Deterministic search problem](../search-problems-and-uninformed-search/deterministic-search-problem.md)
 - [Generic best-first tree/graph search](../search-problems-and-uninformed-search/generic-best-first-tree-graph-search.md)
