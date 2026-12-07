@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The statement of `vanDerWaerdenNumber_uniform_lower_bound` is adapted from
+`lean/ComparatorChallenges/QuantitativeVanDerWaerden.lean` (lines 25–30) in OpenAI's `openai/math`
+repository (https://github.com/openai/math), revision `3344da59991ed94f9ba711217b29c1d760badfa6`,
+under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The source
+file and the applicable license files name no copyright holder.
+Authors: OpenAI (project attribution in lean/formalization.yaml).
+-/
+
 module
 
 import Batteries.Util.ProofWanted
