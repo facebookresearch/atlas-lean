@@ -596,6 +596,34 @@ private theorem alternatingTuple_swap23
   rw [e0, e1, e2, e3]
   exact h3 (u 0) (u 1) (u 3) (u 2)
 
+/-- If `A` changes sign under exchange of its first two, its middle two, or its last two
+arguments, then permuting the entries of a tuple `u` by `σ` multiplies `alternatingTuple A u`
+by the sign of `σ`. The proof uses that adjacent transpositions generate the permutations of
+`Fin 4`. -/
+private theorem alternatingTuple_perm_of_adjacent
+    {A : Fin n → Fin n → Fin n → Fin n → ℝ}
+    (h1 : ∀ i j l m, A i j l m = -A j i l m)
+    (h2 : ∀ i j l m, A i j l m = -A i l j m)
+    (h3 : ∀ i j l m, A i j l m = -A i j m l)
+    (u : Fin 4 → Fin n) (σ : Equiv.Perm (Fin 4)) :
+    alternatingTuple A (u ∘ σ) = ((σ.sign : ℤ) : ℝ) * alternatingTuple A u := by
+  have hσ : σ ∈ Submonoid.closure (Set.range fun i : Fin 3 ↦ Equiv.swap i.castSucc i.succ) := by
+    rw [Equiv.Perm.mclosure_swap_castSucc_succ 3]
+    exact Submonoid.mem_top σ
+  induction hσ using Submonoid.closure_induction generalizing u with
+  | mem τ hτ =>
+    obtain ⟨i, rfl⟩ := hτ
+    rw [Equiv.Perm.sign_swap (Fin.castSucc_lt_succ (i := i)).ne]
+    fin_cases i
+    · simpa using alternatingTuple_swap01 h1 u
+    · simpa using alternatingTuple_swap12 h2 u
+    · simpa using alternatingTuple_swap23 h3 u
+  | one => simp
+  | mul σ τ _ _ ihσ ihτ =>
+    rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, ihτ (u ∘ σ), ihσ u, Equiv.Perm.sign_mul]
+    push_cast
+    ring
+
 private theorem alternatingTuple_swap
     {A : Fin n → Fin n → Fin n → Fin n → ℝ}
     (h1 : ∀ i j l m, A i j l m = -A j i l m)
@@ -604,67 +632,8 @@ private theorem alternatingTuple_swap
     (u : Fin 4 → Fin n) (p q : Fin 4) (hpq : p ≠ q) :
     alternatingTuple A (u ∘ Equiv.swap p q)
       = - alternatingTuple A u := by
-  have key02 : ∀ w : Fin 4 → Fin n,
-      alternatingTuple A (w ∘ Equiv.swap (0 : Fin 4) 2)
-        = - alternatingTuple A w := by
-    intro w
-    have hid : Equiv.swap (0 : Fin 4) 2
-        = Equiv.swap (0 : Fin 4) 1 * Equiv.swap (1 : Fin 4) 2
-          * Equiv.swap (0 : Fin 4) 1 := by
-      ext x; fin_cases x <;> rfl
-    rw [hid]
-    simp only [Equiv.Perm.coe_mul, ← Function.comp_assoc]
-    rw [alternatingTuple_swap01 h1, alternatingTuple_swap12 h2,
-      alternatingTuple_swap01 h1]
-    simp
-  have key13 : ∀ w : Fin 4 → Fin n,
-      alternatingTuple A (w ∘ Equiv.swap (1 : Fin 4) 3)
-        = - alternatingTuple A w := by
-    intro w
-    have hid : Equiv.swap (1 : Fin 4) 3
-        = Equiv.swap (1 : Fin 4) 2 * Equiv.swap (2 : Fin 4) 3
-          * Equiv.swap (1 : Fin 4) 2 := by
-      ext x; fin_cases x <;> rfl
-    rw [hid]
-    simp only [Equiv.Perm.coe_mul, ← Function.comp_assoc]
-    rw [alternatingTuple_swap12 h2, alternatingTuple_swap23 h3,
-      alternatingTuple_swap12 h2]
-    simp
-  have key03 : ∀ w : Fin 4 → Fin n,
-      alternatingTuple A (w ∘ Equiv.swap (0 : Fin 4) 3)
-        = - alternatingTuple A w := by
-    intro w
-    have hid : Equiv.swap (0 : Fin 4) 3
-        = Equiv.swap (0 : Fin 4) 1 * Equiv.swap (1 : Fin 4) 3
-          * Equiv.swap (0 : Fin 4) 1 := by
-      ext x; fin_cases x <;> rfl
-    rw [hid]
-    simp only [Equiv.Perm.coe_mul, ← Function.comp_assoc]
-    rw [alternatingTuple_swap01 h1, key13, alternatingTuple_swap01 h1]
-    simp
-  fin_cases p <;> fin_cases q
-  · exact absurd rfl hpq
-  · exact alternatingTuple_swap01 h1 u
-  · exact key02 u
-  · exact key03 u
-  · have h := alternatingTuple_swap01 h1 u
-    rwa [Equiv.swap_comm] at h
-  · exact absurd rfl hpq
-  · exact alternatingTuple_swap12 h2 u
-  · exact key13 u
-  · have h := key02 u
-    rwa [Equiv.swap_comm] at h
-  · have h := alternatingTuple_swap12 h2 u
-    rwa [Equiv.swap_comm] at h
-  · exact absurd rfl hpq
-  · exact alternatingTuple_swap23 h3 u
-  · have h := key03 u
-    rwa [Equiv.swap_comm] at h
-  · have h := key13 u
-    rwa [Equiv.swap_comm] at h
-  · have h := alternatingTuple_swap23 h3 u
-    rwa [Equiv.swap_comm] at h
-  · exact absurd rfl hpq
+  rw [alternatingTuple_perm_of_adjacent h1 h2 h3 u (Equiv.swap p q), Equiv.Perm.sign_swap hpq]
+  simp
 
 private theorem alternatingTuple_perm
     {A : Fin n → Fin n → Fin n → Fin n → ℝ}
@@ -672,16 +641,8 @@ private theorem alternatingTuple_perm
     (h2 : ∀ i j l m, A i j l m = -A i l j m)
     (h3 : ∀ i j l m, A i j l m = -A i j m l)
     (u : Fin 4 → Fin n) (σ : Equiv.Perm (Fin 4)) :
-    alternatingTuple A (u ∘ σ) = ((σ.sign : ℤ) : ℝ) * alternatingTuple A u := by
-  induction σ using Equiv.Perm.swap_induction_on' with
-  | one => simp
-  | mul_swap f x y hxy ih =>
-    have hcomp : u ∘ ⇑(f * Equiv.swap x y) = (u ∘ f) ∘ Equiv.swap x y := by
-      rw [Equiv.Perm.coe_mul, Function.comp_assoc]
-    rw [hcomp, alternatingTuple_swap h1 h2 h3 (u ∘ f) x y hxy, ih,
-      Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hxy]
-    push_cast
-    ring
+    alternatingTuple A (u ∘ σ) = ((σ.sign : ℤ) : ℝ) * alternatingTuple A u :=
+  alternatingTuple_perm_of_adjacent h1 h2 h3 u σ
 
 private theorem alternating_apply_eq_zero_of_not_distinct
     {A : Fin n → Fin n → Fin n → Fin n → ℝ}
@@ -773,62 +734,52 @@ private def alternatingTensorOfFun (f : { s : Finset (Fin n) // s.card = 4 } →
       * f ⟨{i, j, l, m}, h⟩
   else 0
 
-private theorem alternatingTensorOfFun_swap_fst
-    (f : { s : Finset (Fin n) // s.card = 4 } → ℝ) (i j l m : Fin n) :
+/-- If two index tuples `(i, j, l, m)` and `(i', j', l', m')` have the same underlying set of
+entries, and the product of the six pairwise `indexSign`s of the second tuple is the negative of
+that of the first, then the value of `alternatingTensorOfFun f` at the first tuple is the
+negative of its value at the second. -/
+private theorem alternatingTensorOfFun_neg_of_finset_eq
+    (f : { s : Finset (Fin n) // s.card = 4 } → ℝ) {i j l m i' j' l' m' : Fin n}
+    (hset : ({i', j', l', m'} : Finset (Fin n)) = {i, j, l, m})
+    (hsign : indexSign i' j' * indexSign i' l' * indexSign i' m'
+        * indexSign j' l' * indexSign j' m' * indexSign l' m'
+      = - (indexSign i j * indexSign i l * indexSign i m
+        * indexSign j l * indexSign j m * indexSign l m)) :
     alternatingTensorOfFun f i j l m
-      = - alternatingTensorOfFun f j i l m := by
-  have hset : ({j, i, l, m} : Finset (Fin n)) = {i, j, l, m} := by
-    ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
+      = - alternatingTensorOfFun f i' j' l' m' := by
   by_cases hcard : ({i, j, l, m} : Finset (Fin n)).card = 4
-  · have hcard' : ({j, i, l, m} : Finset (Fin n)).card = 4 := by
+  · have hcard' : ({i', j', l', m'} : Finset (Fin n)).card = 4 := by
       rw [hset]; exact hcard
-    have hsub : (⟨{j, i, l, m}, hcard'⟩ : { s : Finset (Fin n) // s.card = 4 })
+    have hsub : (⟨{i', j', l', m'}, hcard'⟩ : { s : Finset (Fin n) // s.card = 4 })
         = ⟨{i, j, l, m}, hcard⟩ := Subtype.ext hset
     unfold alternatingTensorOfFun
-    rw [dite_eq_left hcard, dite_eq_left hcard', hsub, indexSign_swap]
+    rw [dite_eq_left hcard, dite_eq_left hcard', hsub, hsign]
     ring
-  · have hcard' : ¬ ({j, i, l, m} : Finset (Fin n)).card = 4 := by
+  · have hcard' : ¬ ({i', j', l', m'} : Finset (Fin n)).card = 4 := by
       rw [hset]; exact hcard
     unfold alternatingTensorOfFun
     rw [dite_eq_right hcard, dite_eq_right hcard', neg_zero]
+
+private theorem alternatingTensorOfFun_swap_fst
+    (f : { s : Finset (Fin n) // s.card = 4 } → ℝ) (i j l m : Fin n) :
+    alternatingTensorOfFun f i j l m
+      = - alternatingTensorOfFun f j i l m :=
+  alternatingTensorOfFun_neg_of_finset_eq f (Finset.insert_comm j i {l, m})
+    (by rw [indexSign_swap j i]; ring)
 
 private theorem alternatingTensorOfFun_swap_mid
     (f : { s : Finset (Fin n) // s.card = 4 } → ℝ) (i j l m : Fin n) :
     alternatingTensorOfFun f i j l m
-      = - alternatingTensorOfFun f i l j m := by
-  have hset : ({i, l, j, m} : Finset (Fin n)) = {i, j, l, m} := by
-    ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
-  by_cases hcard : ({i, j, l, m} : Finset (Fin n)).card = 4
-  · have hcard' : ({i, l, j, m} : Finset (Fin n)).card = 4 := by
-      rw [hset]; exact hcard
-    have hsub : (⟨{i, l, j, m}, hcard'⟩ : { s : Finset (Fin n) // s.card = 4 })
-        = ⟨{i, j, l, m}, hcard⟩ := Subtype.ext hset
-    unfold alternatingTensorOfFun
-    rw [dite_eq_left hcard, dite_eq_left hcard', hsub, indexSign_swap j l]
-    ring
-  · have hcard' : ¬ ({i, l, j, m} : Finset (Fin n)).card = 4 := by
-      rw [hset]; exact hcard
-    unfold alternatingTensorOfFun
-    rw [dite_eq_right hcard, dite_eq_right hcard', neg_zero]
+      = - alternatingTensorOfFun f i l j m :=
+  alternatingTensorOfFun_neg_of_finset_eq f (by rw [Finset.insert_comm l j {m}])
+    (by rw [indexSign_swap l j]; ring)
 
 private theorem alternatingTensorOfFun_swap_snd
     (f : { s : Finset (Fin n) // s.card = 4 } → ℝ) (i j l m : Fin n) :
     alternatingTensorOfFun f i j l m
-      = - alternatingTensorOfFun f i j m l := by
-  have hset : ({i, j, m, l} : Finset (Fin n)) = {i, j, l, m} := by
-    ext x; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
-  by_cases hcard : ({i, j, l, m} : Finset (Fin n)).card = 4
-  · have hcard' : ({i, j, m, l} : Finset (Fin n)).card = 4 := by
-      rw [hset]; exact hcard
-    have hsub : (⟨{i, j, m, l}, hcard'⟩ : { s : Finset (Fin n) // s.card = 4 })
-        = ⟨{i, j, l, m}, hcard⟩ := Subtype.ext hset
-    unfold alternatingTensorOfFun
-    rw [dite_eq_left hcard, dite_eq_left hcard', hsub, indexSign_swap l m]
-    ring
-  · have hcard' : ¬ ({i, j, m, l} : Finset (Fin n)).card = 4 := by
-      rw [hset]; exact hcard
-    unfold alternatingTensorOfFun
-    rw [dite_eq_right hcard, dite_eq_right hcard', neg_zero]
+      = - alternatingTensorOfFun f i j m l :=
+  alternatingTensorOfFun_neg_of_finset_eq f (by rw [Finset.pair_comm m l])
+    (by rw [indexSign_swap m l]; ring)
 
 private noncomputable def alternatingEquiv (n : ℕ) :
     alternatingComponentSubmodule n ≃ₗ[ℝ]
