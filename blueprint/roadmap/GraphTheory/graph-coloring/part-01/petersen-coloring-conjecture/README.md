@@ -5,4 +5,4 @@
 - [Petersen graph](petersen-graph.md)
 - [Petersen coloring](is-petersen-coloring.md)
 - [Petersen coloring conjecture](conjecture.md)
-- [The Petersen coloring conjecture is false](conjecture-refuted.md)
+- [Negation of the Petersen coloring conjecture, as a statement to prove](conjecture-refuted.md)
