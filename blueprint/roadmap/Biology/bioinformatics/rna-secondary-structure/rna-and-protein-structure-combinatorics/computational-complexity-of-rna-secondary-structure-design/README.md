@@ -1,3 +1,4 @@
 # Computational complexity of RNA secondary structure design
 
-- [RNA design extension is NP-complete in the Watson–Crick model](rna-design-extension-is-np-complete-in-the-watson-crick-model.md)
+- [Watson–Crick RNA design extension is NP-complete](watson-crick-rna-design-extension-is-np-complete.md)
+- [Exact algorithms for RNA Design Extension](exact-algorithms-for-rna-design-extension.md)

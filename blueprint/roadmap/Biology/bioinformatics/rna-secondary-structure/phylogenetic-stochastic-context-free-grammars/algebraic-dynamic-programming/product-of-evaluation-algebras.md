@@ -18,7 +18,8 @@ The product is evaluated by the same recurrences as each factor, so its correctn
 
 ## Depends on
 
-- [Algebraic dynamic programming and Bellman's principle](algebraic-dynamic-programming-and-bellmans-principle.md)
+- [Algebraic dynamic programming problem](algebraic-dynamic-programming-problem.md)
+- [Bellman's principle for evaluation algebras](bellman-s-principle-for-evaluation-algebras.md)
 
 ## Expansion
 
