@@ -28,7 +28,9 @@ def PoissonType (ν : Measure ℕ) (α κ : ℝ) : Prop :=
   ∀ u ∈ Set.Icc (0 : ℝ) 1,
     HasDerivWithinAt (pgf id ν) (α * (pgf id ν u) ^ κ) (Set.Icc (0 : ℝ) 1) u
 
-/-- The PGF has two derivatives within `[0,1]` and its derivative ratio is constantly `κ`.
+/-- The PGF `ψ = pgf id ν` and its derivative `ψ'` within `[0,1]` are differentiable on `[0,1]`,
+and `ψ''(u) * ψ(u) / ψ'(u) ^ 2 = κ` for every `u ∈ [0,1]`, where `ψ'` and `ψ''` are derivatives
+within `[0,1]` and the division is real division (so the quotient is `0` where `ψ'(u) = 0`).
 Differentiability records the existence of the derivatives appearing in the ratio. -/
 def HasConstantDegreeRatio (ν : Measure ℕ) (κ : ℝ) : Prop :=
   DifferentiableOn ℝ (pgf id ν) (Set.Icc (0 : ℝ) 1) ∧
@@ -55,7 +57,8 @@ no convergence outside the PGF's interval is assumed.
 Source: I. Z. Kiss, E. Kenah and G. A. Rempała, "Necessary and sufficient conditions for exact
 closures of epidemic equations on configuration model networks", Journal of Mathematical Biology
 (2023), Eqs. (17)–(23), Table 1 and Theorem 1, https://doi.org/10.1007/s00285-023-01967-9.
-The `κ = 0` case is the Bernoulli endpoint of this characterization. -/
+The source states Eq. (19) for `α > 0` and `κ > 0` only; the `κ = 0` case is the Bernoulli
+endpoint of this characterization. -/
 theorem_wanted poissonType_characterization (ν : Measure ℕ) [IsProbabilityMeasure ν] :
     (∀ (α κ : ℝ) (hα : 0 < α), 0 ≤ κ →
       (PoissonType ν α κ ↔
