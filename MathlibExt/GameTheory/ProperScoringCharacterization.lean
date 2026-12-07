@@ -160,28 +160,31 @@ private theorem diag_subgradient_of_isProper (X : Type*) [Fintype X]
   have hle : expectedScore X S q p ≤ expectedScore X S q q := hS q p hq hp
   linarith [hle]
 
+/-- On a finite outcome type, the expected score of a report `r` is linear in the weights: for
+all real `a` and `b`, its score under `a • x + b • y` is `a` times its score under `x` plus `b`
+times its score under `y`. -/
+private theorem expectedScore_add_smul (X : Type*) [Fintype X] (S : ScoringRule X)
+    (x y r : X → ℝ) (a b : ℝ) :
+    expectedScore X S (a • x + b • y) r
+      = a * expectedScore X S x r + b * expectedScore X S y r := by
+  change dotProduct (a • x + b • y) (S r) = a * dotProduct x (S r) + b * dotProduct y (S r)
+  simp only [add_dotProduct, smul_dotProduct, smul_eq_mul]
+
 /-- The expected score function of a proper rule is convex on the simplex. -/
 private theorem convexOn_diag_of_isProper (X : Type*) [Fintype X]
     (S : ScoringRule X) (hS : IsProper X S) :
     ConvexOn ℝ {p | IsSimplex p} (fun p => expectedScore X S p p) := by
   refine ⟨convex_simplexSet X, ?_⟩
   intro x hx y hy a b ha hb hab
-  have hxS : IsSimplex x := hx
-  have hyS : IsSimplex y := hy
   have hrS : IsSimplex (a • x + b • y) :=
     convex_simplexSet X hx hy ha hb hab
-  have hdecomp : expectedScore X S (a • x + b • y) (a • x + b • y)
-      = a * expectedScore X S x (a • x + b • y)
-        + b * expectedScore X S y (a • x + b • y) := by
-    simp only [expectedScore, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-      add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
   have hle1 : expectedScore X S x (a • x + b • y) ≤ expectedScore X S x x :=
-    hS x (a • x + b • y) hxS hrS
+    hS x (a • x + b • y) hx hrS
   have hle2 : expectedScore X S y (a • x + b • y) ≤ expectedScore X S y y :=
-    hS y (a • x + b • y) hyS hrS
+    hS y (a • x + b • y) hy hrS
   change expectedScore X S (a • x + b • y) (a • x + b • y)
     ≤ a • expectedScore X S x x + b • expectedScore X S y y
-  rw [hdecomp, smul_eq_mul, smul_eq_mul]
+  rw [expectedScore_add_smul X S x y (a • x + b • y) a b, smul_eq_mul, smul_eq_mul]
   exact add_le_add (mul_le_mul_of_nonneg_left hle1 ha)
     (mul_le_mul_of_nonneg_left hle2 hb)
 
@@ -214,39 +217,32 @@ private theorem mixture_ne_of_ne (X : Type*)
     have ha0 : a ≠ 0 := ne_of_gt ha
     exact mul_left_cancel₀ ha0 hmul
 
+/-- For a strictly proper rule on a finite outcome type, under a probability-distribution
+belief `p`, every probability-distribution report `q ≠ p` scores strictly below truthful
+reporting. -/
+private theorem expectedScore_lt_of_isStrictlyProper (X : Type*) [Fintype X]
+    (S : ScoringRule X) (hS : IsStrictlyProper X S)
+    (p q : X → ℝ) (hp : IsSimplex p) (hq : IsSimplex q) (hne : q ≠ p) :
+    expectedScore X S p q < expectedScore X S p p :=
+  lt_of_le_of_ne (hS.1 p q hp hq) (fun heq => hne (hS.2 p q hp hq heq))
+
 /-- The expected score function of a strictly proper rule is strictly convex on
 the simplex. -/
 private theorem strictConvexOn_diag_of_isStrictlyProper (X : Type*) [Fintype X]
     (S : ScoringRule X) (hS : IsStrictlyProper X S) :
     StrictConvexOn ℝ {p | IsSimplex p} (fun p => expectedScore X S p p) := by
-  obtain ⟨hProper, huniq⟩ := hS
   refine ⟨convex_simplexSet X, ?_⟩
   intro x hx y hy hxy a b ha hb hab
-  have hxS : IsSimplex x := hx
-  have hyS : IsSimplex y := hy
   have hrS : IsSimplex (a • x + b • y) :=
     convex_simplexSet X hx hy ha.le hb.le hab
   obtain ⟨hrex, hrey⟩ := mixture_ne_of_ne X x y hxy a b ha hb hab
-  have hlt1 : expectedScore X S x (a • x + b • y) < expectedScore X S x x := by
-    have hle := hProper x (a • x + b • y) hxS hrS
-    have hne : expectedScore X S x (a • x + b • y) ≠ expectedScore X S x x := by
-      intro heq
-      exact hrex (huniq x (a • x + b • y) hxS hrS heq)
-    exact lt_of_le_of_ne hle hne
-  have hlt2 : expectedScore X S y (a • x + b • y) < expectedScore X S y y := by
-    have hle := hProper y (a • x + b • y) hyS hrS
-    have hne : expectedScore X S y (a • x + b • y) ≠ expectedScore X S y y := by
-      intro heq
-      exact hrey (huniq y (a • x + b • y) hyS hrS heq)
-    exact lt_of_le_of_ne hle hne
-  have hdecomp : expectedScore X S (a • x + b • y) (a • x + b • y)
-      = a * expectedScore X S x (a • x + b • y)
-        + b * expectedScore X S y (a • x + b • y) := by
-    simp only [expectedScore, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-      add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+  have hlt1 : expectedScore X S x (a • x + b • y) < expectedScore X S x x :=
+    expectedScore_lt_of_isStrictlyProper X S hS x (a • x + b • y) hx hrS hrex
+  have hlt2 : expectedScore X S y (a • x + b • y) < expectedScore X S y y :=
+    expectedScore_lt_of_isStrictlyProper X S hS y (a • x + b • y) hy hrS hrey
   change expectedScore X S (a • x + b • y) (a • x + b • y)
     < a • expectedScore X S x x + b • expectedScore X S y y
-  rw [hdecomp, smul_eq_mul, smul_eq_mul]
+  rw [expectedScore_add_smul X S x y (a • x + b • y) a b, smul_eq_mul, smul_eq_mul]
   exact add_lt_add (mul_lt_mul_of_pos_left hlt1 ha)
     (mul_lt_mul_of_pos_left hlt2 hb)
 
@@ -272,16 +268,15 @@ private theorem eq_of_expectedScore_eq_of_isProper_of_strictConvexOn
         + (1 / 2 : ℝ) • (fun p => expectedScore X S p p) q :=
     hconv.2 hmem_p hmem_q hne' (show (0 : ℝ) < 1 / 2 by norm_num)
       (show (0 : ℝ) < 1 / 2 by norm_num) (show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num)
-  set m : X → ℝ := (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q with hm
+  set m : X → ℝ := (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q
   have hstrict' : expectedScore X S m m
       < (1 / 2 : ℝ) * expectedScore X S p p
         + (1 / 2 : ℝ) * expectedScore X S q q := by
     simpa only [smul_eq_mul] using hstrict
   have hAm : expectedScore X S m q
       = (1 / 2 : ℝ) * expectedScore X S p q
-        + (1 / 2 : ℝ) * expectedScore X S q q := by
-    simp only [hm, expectedScore, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-      add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+        + (1 / 2 : ℝ) * expectedScore X S q q :=
+    expectedScore_add_smul X S p q q (1 / 2) (1 / 2)
   have hAale : expectedScore X S m q ≤ expectedScore X S m m :=
     hProper m q hmS hq
   rw [heq] at hAm

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/LinearChordBubblesComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69c0daf7a833ea9a66b5f1172aa7f38d0dd478da268c6a2836fb062cb6345d5f", "rationale": "Proves all 3 theorem_wanted statements from retired WantedExt/Combinatorics/Enumerative/LinearChordBubblesWanted.lean."}
+  ]
+}
