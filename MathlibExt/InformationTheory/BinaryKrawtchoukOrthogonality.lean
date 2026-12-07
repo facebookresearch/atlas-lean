@@ -30,7 +30,8 @@ three-term recurrence.
   `∑ i ∈ range (n + 1), C(n, i) K_k(i) K_l(i)` is `2 ^ n * C(n, k)` for `k = l` and `0` otherwise;
 * `choose_mul_eval_binaryKrawtchouk_comm`: `C(n, i) K_k(i) = C(n, k) K_i(k)`;
 * `binaryKrawtchouk_recurrence`, for `1 ≤ k`:
-  `(k + 1) K_{k+1} = (n - 2 X) K_k - (n - k + 1) K_{k-1}`, an identity of polynomials.
+  `(k + 1) K_{k+1} = (n - 2 X) K_k - (n - k + 1) K_{k-1}`, an identity of polynomials;
+* `binaryKrawtchouk_one`: `K_1 = n - 2 X`, the recurrence at `k = 0` read with `K_{-1} = 0`.
 
 ## Implementation notes
 
@@ -106,11 +107,10 @@ private theorem sum_powerset_sign_mul_sign {n : ℕ} (T T' : Finset (Fin n)) :
 is `2 ^ n * C(n, k)` when `k = l` and `0` otherwise, where `K_k = binaryKrawtchouk n k` and
 `C(n, i)` is the binomial coefficient.
 
-Source: derived here, from the character sum `eval_binaryKrawtchouk_eq_sum`. The relation is
-classical and is stated, for `0 ≤ k, l ≤ n`, by F. J. MacWilliams and N. J. A. Sloane, *The
-Theory of Error-Correcting Codes*, North-Holland (1977), and by V. I. Levenshtein, IEEE
-Transactions on Information Theory 41 (1995), 1303–1321; neither was read here, so no locator
-is given. -/
+Source: derived here, from the character sum `eval_binaryKrawtchouk_eq_sum`. The references
+cited for the Krawtchouk relations are F. J. MacWilliams and N. J. A. Sloane, *The Theory of
+Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein, IEEE Transactions on
+Information Theory 41 (1995), 1303–1321; neither was read here. -/
 theorem sum_choose_mul_eval_binaryKrawtchouk_mul (n k l : ℕ) :
     ∑ i ∈ range (n + 1), (n.choose i : ℚ) * (binaryKrawtchouk n k).eval (i : ℚ) *
         (binaryKrawtchouk n l).eval (i : ℚ) =
@@ -160,11 +160,10 @@ theorem sum_choose_mul_eval_binaryKrawtchouk_mul (n k l : ℕ) :
 
 where `K_k = binaryKrawtchouk n k` and `C(n, i)` is the binomial coefficient.
 
-Source: derived here, from the character sum `eval_binaryKrawtchouk_eq_sum`. The relation is
-classical and is stated, for `0 ≤ i, k ≤ n`, by F. J. MacWilliams and N. J. A. Sloane, *The
-Theory of Error-Correcting Codes*, North-Holland (1977), and by V. I. Levenshtein, IEEE
-Transactions on Information Theory 41 (1995), 1303–1321; neither was read here, so no locator
-is given. -/
+Source: derived here, from the character sum `eval_binaryKrawtchouk_eq_sum`. The references
+cited for the Krawtchouk relations are F. J. MacWilliams and N. J. A. Sloane, *The Theory of
+Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein, IEEE Transactions on
+Information Theory 41 (1995), 1303–1321; neither was read here. -/
 theorem choose_mul_eval_binaryKrawtchouk_comm (n i k : ℕ) :
     (n.choose i : ℚ) * (binaryKrawtchouk n k).eval (i : ℚ) =
       (n.choose k : ℚ) * (binaryKrawtchouk n i).eval (k : ℚ) := by
@@ -302,10 +301,10 @@ with `1 ≤ k`, as polynomials,
 
 where `K_k = binaryKrawtchouk n k`.
 
-Source: derived here, from the definition of `binaryKrawtchouk` as a convolution. The recurrence
-is classical and is stated by F. J. MacWilliams and N. J. A. Sloane, *The Theory of
-Error-Correcting Codes*, North-Holland (1977), and by V. I. Levenshtein, IEEE Transactions on
-Information Theory 41 (1995), 1303–1321; neither was read here, so no locator is given. -/
+Source: derived here, from the definition of `binaryKrawtchouk` as a convolution. The references
+cited for the Krawtchouk relations are F. J. MacWilliams and N. J. A. Sloane, *The Theory of
+Error-Correcting Codes*, North-Holland (1977), and V. I. Levenshtein, IEEE Transactions on
+Information Theory 41 (1995), 1303–1321; neither was read here. -/
 theorem binaryKrawtchouk_recurrence (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     C ((k : ℚ) + 1) * binaryKrawtchouk n (k + 1) =
       (C (n : ℚ) - 2 * X) * binaryKrawtchouk n k -
@@ -316,5 +315,19 @@ theorem binaryKrawtchouk_recurrence (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
   have hn : (n : ℚ) - ((j + 1 : ℕ) : ℚ) + 1 = (n : ℚ) - j := by push_cast; ring
   rw [hc, hn, Nat.add_sub_cancel]
   exact h
+
+/-- **The binary Krawtchouk polynomial of index one.** For every natural `n`,
+
+  `binaryKrawtchouk n 1 = n - 2 X`.
+
+Source: derived here, from the definition of `binaryKrawtchouk`. It is the three-term recurrence
+at `k = 0` read with `K_{-1} = 0`. The references cited for the Krawtchouk relations are
+F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*, North-Holland
+(1977), and V. I. Levenshtein, IEEE Transactions on Information Theory 41 (1995), 1303–1321;
+neither was read here. -/
+theorem binaryKrawtchouk_one (n : ℕ) : binaryKrawtchouk n 1 = C (n : ℚ) - 2 * X := by
+  rw [binaryKrawtchouk]
+  simp [Finset.sum_range_succ, descPochhammer_succ_right, descPochhammer_zero, X_comp]
+  ring
 
 end MathlibExt.InformationTheory
