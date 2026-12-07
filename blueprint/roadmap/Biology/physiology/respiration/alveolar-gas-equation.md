@@ -24,7 +24,7 @@ modeling step, not a consequence of these balances.
 
 ## Depends on
 
-- [Minute ventilation and alveolar ventilation](minute-and-alveolar-ventilation.md), for $\dot V_A$
+- [Alveolar Ventilation](alveolar-ventilation.md), for $\dot V_A$
 
 ## Proof depends on
 
