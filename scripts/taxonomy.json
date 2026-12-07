@@ -23181,6 +23181,7 @@
   "WantedExt/Biology/VirusReproductionNumberWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
   "WantedExt/Biology/VistalSubdivisionWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Computational geometry of BHV Fréchet means"},
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
+  "WantedExt/Biology/WeakChimerasWanted": {"to": "Biology/mathematical-neuroscience", "title": "Weak chimeras in phase oscillator networks"},
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/WildTypeMutantDynamicsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
