@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.ProbabilityGeneratingFunctionMixture
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -47,3 +49,27 @@ example {s : ℝ} (hs : |s| ≤ 1) :
   simp only [pgf_def, integral_dirac, id_eq, Finset.sum_range_succ, Finset.sum_range_zero,
     pow_zero, pow_one, zero_add]
   norm_num <;> ring
+
+-- Applying the finite-sum theorem to no components gives the zero generating function.
+example {s : ℝ} (hs : |s| ≤ 1) :
+    pgf id (∑ n ∈ (∅ : Finset ℕ), ((1 : ℝ≥0) : ℝ≥0∞) • Measure.dirac n) s = 0 := by
+  rw [pgf_finsetSum_smul_measure ∅ (fun n : ℕ => Measure.dirac n)
+    (fun _ => (1 : ℝ≥0)) (X := (id : ℕ → ℕ)) measurable_id hs, Finset.sum_empty]
+
+private def sparseAtoms : Fin 3 → ℕ := ![0, 2, 3]
+private def sparseWeights : Fin 3 → ℝ≥0 := ![1, 2, 2]
+
+private noncomputable def sparseMixture : Measure ℕ :=
+  ∑ i, (sparseWeights i : ℝ≥0∞) • Measure.dirac (sparseAtoms i)
+
+private theorem pgf_sparseMixture {s : ℝ} (hs : |s| ≤ 1) :
+    pgf id sparseMixture s = 1 + 2 * s ^ 2 + 2 * s ^ 3 := by
+  rw [sparseMixture, pgf_finsetSum_smul_measure Finset.univ
+    (fun i => Measure.dirac (sparseAtoms i)) sparseWeights (X := (id : ℕ → ℕ)) measurable_id hs]
+  norm_num [pgf_def, integral_dirac, Fin.sum_univ_three, sparseAtoms, sparseWeights] <;> ring
+
+-- Distinct nonconsecutive atoms contribute according to their parity at -1 and mass at 1.
+example : pgf id sparseMixture (-1) = 1 ∧ pgf id sparseMixture 1 = 5 := by
+  constructor
+  · rw [pgf_sparseMixture (s := -1) (by norm_num)] <;> norm_num
+  · rw [pgf_sparseMixture (s := 1) (by norm_num)] <;> norm_num
