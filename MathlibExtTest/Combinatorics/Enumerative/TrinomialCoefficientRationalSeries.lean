@@ -116,7 +116,7 @@ private noncomputable def riordanAlpha : PowerSeries ℚ :=
 private noncomputable def riordanBeta : PowerSeries ℚ :=
   x * (x + riordanS) * (2 * (1 - x ^ 2))⁻¹
 
--- The roots are the actual normalized rational series. The nontrivial even entry 3
+-- The test constructs the normalized algebraic power series over ℚ. The nontrivial even entry 3
 -- is checked against the independently evaluated rational series above.
 example : coeff 4 (riordanAlpha * riordanBeta ^ 2) = 3 := by
   calc
