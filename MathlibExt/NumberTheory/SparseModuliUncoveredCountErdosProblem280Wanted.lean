@@ -99,10 +99,10 @@ theorem not_modEq_one (i : ℕ) (hi : 1 ≤ i) :
   have h2 : (0 : ℤ) < 2 ^ j := by positivity
   omega
 
-/-- Every `m < 2 ^ k` other than `1` lies in one of the classes `2 ^ (i - 1) + 1 (mod 2 ^ i)` with
-`1 ≤ i ≤ k`. An even `m` lies in the class of `i = 1`. An odd `m ≥ 3` is written
-`m = 2 ^ (j + 1) (2 w + 1) + 1` and lies in the class of `i = j + 2`, which is at most `k` because
-`2 ^ (j + 1) ≤ m - 1 < 2 ^ k`. -/
+/-- For `k ≥ 1`, every natural `m < 2 ^ k` other than `1` lies in one of the classes
+`2 ^ (i - 1) + 1 (mod 2 ^ i)` with `1 ≤ i ≤ k`. An even `m` lies in the class of `i = 1`. An odd
+`m ≥ 3` is written `m = 2 ^ (j + 1) (2 w + 1) + 1` and lies in the class of `i = j + 2`, which is
+at most `k` because `2 ^ (j + 1) ≤ m - 1 < 2 ^ k`. -/
 theorem exists_modEq_of_ne_one (k m : ℕ) (hk : 1 ≤ k) (hm : m < 2 ^ k) (hne : m ≠ 1) :
     ∃ i, (1 ≤ i ∧ i ≤ k) ∧ (m : ℤ) ≡ 2 ^ (i - 1) + 1 [ZMOD ((2 ^ i : ℕ) : ℤ)] := by
   rcases Nat.even_or_odd m with ⟨t, ht⟩ | ⟨t, ht⟩
@@ -127,7 +127,8 @@ theorem exists_modEq_of_ne_one (k m : ℕ) (hk : 1 ≤ k) (hm : m < 2 ^ k) (hne 
     ring
 
 open Classical in
-/-- Membership in the `ℤ`-valued lift of `Finset.range N` that occurs in `uncoveredBelow`. -/
+/-- Membership in the `ℤ`-valued lift of `Finset.range N` that occurs in `uncoveredBelow`: an
+integer `m` belongs to the lifted range exactly when it is the cast of a natural number `a < N`. -/
 theorem mem_range_lift (N : ℕ) (m : ℤ) : (m ∈ do
         let a ← Finset.range N
         pure (a : ℤ)) ↔ ∃ a : ℕ, a < N ∧ (a : ℤ) = m := by
@@ -153,14 +154,12 @@ theorem uncoveredBelow_two_pow (k : ℕ) (hk : 1 ≤ k) :
     exact not_modEq_one i hi.1
 
 /--
-Resolved false, as `erdosproblems.com/280` lists it: `n_k = 2^k` and `a_k = 2^{k-1} + 1` satisfy
-the growth condition with `ε = 1 / 4` (Cambie's observation is for `ε = 1`; one `ε > 0` is enough to
-refute the statement, and `ε = 1 / 4` is what `growth_two_pow` proves with `log k ≤ k - 1`), and for
-`k ≥ 1` the only uncovered `m < 2^k` is `m = 1` (`uncoveredBelow_two_pow`), so the count is
-eventually the constant `1`, which is `o(k)`. Source: T. F. Bloom, Erdős Problems, Problem #280,
-https://www.erdosproblems.com/280 (status DISPROVED (LEAN)); resolution: S. Cambie, counterexample
-recorded on erdosproblems.com/280, n_k = 2^k and a_k = 2^{k-1} + 1 leave only m = 1 uncovered below
-n_k, so the count is 1 = o(k), https://www.erdosproblems.com/280.
+Cambie's counterexample refutes the assertion: with `n k = 2 ^ k` and `a k = 2 ^ (k - 1) + 1`, the
+growth hypothesis holds for `ε = 1 / 4` (`growth_two_pow`, from `log k ≤ k - 1`), while for `k ≥ 1`
+the only uncovered `m < 2 ^ k` is `m = 1` (`uncoveredBelow_two_pow`), so the uncovered count is
+eventually the constant `1`, hence `o(k)`. One `ε > 0` is enough to refute the universal claim.
+Source: T. F. Bloom, Erdős Problems, Problem #280, https://www.erdosproblems.com/280;
+counterexample: S. Cambie, recorded there.
 -/
 theorem uncoveredCountNotLittleO_refuted : ¬ uncoveredCountNotLittleO := by
   intro h
