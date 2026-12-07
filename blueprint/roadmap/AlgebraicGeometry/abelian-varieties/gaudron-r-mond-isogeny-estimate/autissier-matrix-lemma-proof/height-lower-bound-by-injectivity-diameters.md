@@ -3,7 +3,7 @@
 Let $K$ be a number field and $(A, L)$ a principally [polarized](../../polarization.md)
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
 $g \ge 1$ over $K$. For each embedding $\sigma \colon K \hookrightarrow \mathbb{C}$ let
-$\rho(A_\sigma, L_\sigma)$ be the [injectivity diameter](complex-uniformization-and-riemann-form.md)
+$\rho(A_\sigma, L_\sigma)$ be the [injectivity diameter](injectivity-diameter-of-a-polarization.md)
 of the principally polarized complex abelian variety $(A_\sigma, L_\sigma)$, the first minimum of
 its lattice of periods for the norm given by its Riemann form, and put
 
@@ -34,7 +34,7 @@ $-\frac{g}{2} \log(2\pi^2) + \frac{g}{2} \log \frac{3g}{\pi e} = g \log(\kappa \
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $K$
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),
   for $\rho(A_\sigma, L_\sigma)$
 
 ## Proof depends on
