@@ -167339,6 +167339,8 @@
 "WantedExt.Biology.IndelStateDeviationCorrelationWanted.stemSeq": "f479942377c8b3ae",
 "WantedExt.Biology.IndelStateDeviationCorrelationWanted.truncatedSiteDescs": "79083a73a48c3b8e",
 "WantedExt.Biology.IndependentGammaRatesWanted.independent_gamma_rates_laws": "81e4f849c4d88ff4",
+"WantedExt.Biology.IndexOfAssociationWanted.permutationTailProbability": "02b95ba1c9bf73dc",
+"WantedExt.Biology.IndexOfAssociationWanted.standardizedIndexOfAssociation": "d859062191beb8b0",
 "WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params": "8fa22ab0bd0b7efc",
 "WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.Admissible": "b52075a0d18b0e9e",
 "WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.IsEquilibrium": "1ba74fc9ba1c0975",
