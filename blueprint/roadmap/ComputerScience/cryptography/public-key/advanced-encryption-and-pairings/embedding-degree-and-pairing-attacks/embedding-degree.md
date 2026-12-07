@@ -10,17 +10,13 @@ $$
 
 In particular $\mathbb{F}_{q^{k(q,n)}}$ is the smallest extension of $\mathbb{F}_q$ whose multiplicative group contains $\mu_n$. If $q=p^m$ with $m>1$, the smallest field of characteristic $p$ containing $\mu_n$ is $\mathbb{F}_{p^e}$ with $e$ the order of $p$ modulo $n$, a subfield of $\mathbb{F}_{q^{k(q,n)}}$ that need not contain $\mathbb{F}_q$.
 
-## Depends on
-
-- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $x^n-1$ is separable over $\mathbb{F}_q$ because $n$ is prime to the characteristic, so $\mu_n$ has $n$ elements and is cyclic. The group $\mathbb{F}_{q^j}^\times$ is cyclic of order $q^j-1$, so it contains a subgroup of order $n$, necessarily $\mu_n$, exactly when $n\mid q^j-1$, which holds exactly when the order of $q$ modulo $n$ divides $j$. The last remark applies the same argument with $p$ in place of $q$. This is Galbraith's Definition 26.3.7 (the least $k\ge1$ with $n\mid q^k-1$). Sutherland's Definition 23.32 is a different notion, the degree of the smallest extension over which all of $E[n]$ is rational; the discussion following it uses cyclicity of $\mathbb{F}_{q^k}^\times$ for the roots-of-unity criterion proved here.
+
+Statement prerequisites:
+
+- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
 
 ## Sources
 
