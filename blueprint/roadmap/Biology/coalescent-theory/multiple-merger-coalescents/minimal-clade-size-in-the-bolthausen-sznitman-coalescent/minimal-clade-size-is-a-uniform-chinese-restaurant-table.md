@@ -14,7 +14,9 @@ $$\frac{\log X_n}{\log n} \longrightarrow U_{[0,1]} \quad \text{in distribution 
 
 where $U_{[0,1]}$ is uniform on $[0,1]$.
 
-The same law describes $M_n$, the total size of the blocks not containing $1$ that take part in the last merger, studied by Goldschmidt and Martin: the relatives of individual 1 through time, $(S^{(n)}_i \setminus \{1\})_i$, have the law of the time-reversed process of its non-relatives.
+## Remarks
+
+The source's claims beyond the statement above. Freund and Siri-Jégousse (arXiv:1301.2908v2, Lemma 2.1 and the paragraph after it) state that "the process … giving the relatives of individual 1 through time is distributed as the time-reversed process … giving the nonrelatives of individual 1", and that "Lemma 2.1 shows that $X_n - 1$ and $M_n$ have the same distribution, namely that both are distributed as the size of a uniformly chosen table in a $CRP(n-1)$". There $M_n$ is the quantity studied by Goldschmidt and Martin (*Random recursive trees and the Bolthausen-Sznitman coalescent*, Electron. J. Probab. 10 (2005), 718–745, Theorem 3.1), in the words of the same source (Section 2) "the total mass $M_n$ of the equivalence classes not containing 1 at the last coalescence event in the Bolthausen-Sznitman $n$-coalescent".
 
 ## Expansion
 
