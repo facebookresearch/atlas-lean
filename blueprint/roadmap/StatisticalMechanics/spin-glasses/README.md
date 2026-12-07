@@ -17,3 +17,6 @@ established the upper bound by Gaussian interpolation.
 
 - [Poisson-diluted Ising energy and conditional cavity weights](poisson-diluted-ising-law.md)
 - [Zero-temperature SK Brownian control value](zero-temperature-sk-control-model.md)
+- [Gaussian comparison inequalities and the Convex Gaussian Min-Max Theorem](gaussian-comparison-and-cgmt/README.md)
+- [Ruelle cascades, cavity schemes, and the spherical Parisi formula](spherical-parisi-and-cavity-bridge/README.md)
+- [Approximate message passing, adaptive interpolation, and Bayes-optimal inference](amp-and-bayes-optimal-inference/README.md)
