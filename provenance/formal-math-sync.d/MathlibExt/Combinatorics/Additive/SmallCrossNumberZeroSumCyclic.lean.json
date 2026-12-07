@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SmallCrossNumberZeroSumCyclic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c6f8fc3825d4a0cb3c80998d82bc9c43199a5c3f92bb9da9b31dea91b77eef8a", "rationale": "Prove ZMod.exists_zero_sum_cross_number_le_one (Lemke–Kleitman theorem) and move it from WantedExt/Combinatorics/Additive/SmallCrossNumberZeroSumWanted.lean, preserving its name, statement and docstring. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Additive/SmallCrossNumberZeroSumWanted.lean that Formal-Math does not have yet (its backport is still owed)."}
+  ]
+}

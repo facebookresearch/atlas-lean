@@ -66,6 +66,24 @@ as adding it to a smaller set (the diminishing-returns form, Definition 2 of the
 def IsSubmodular [DecidableEq A] (f : Finset A → ℝ) : Prop :=
   ∀ S T : Finset A, ∀ x, S ⊆ T → x ∉ T → f (insert x T) - f T ≤ f (insert x S) - f S
 
+/-- **Submodularity is monotonicity of singleton deficits.** For a type `A` with decidable
+equality and a real function `f` on finite subsets of `A`, `f` is submodular if and only if, for
+each `x : A`, the deficit `f S + f {x} - f (insert x S)` is monotone under inclusion on the
+finite sets `S` not containing `x`. This deficit is the singleton value minus the gain from
+adding `x` to `S`. -/
+theorem isSubmodular_iff_monotoneOn_singleton_deficit [DecidableEq A] (f : Finset A → ℝ) :
+    IsSubmodular f ↔
+      ∀ x, MonotoneOn (fun S : Finset A => f S + f {x} - f (insert x S)) {S | x ∉ S} := by
+  constructor
+  · intro h x S _ T hT hST
+    have hgain := h S T x hST hT
+    dsimp only
+    linarith only [hgain]
+  · intro h S T x hST hxT
+    have hdeficit := h x (show x ∉ S from fun hmem => hxT (hST hmem)) hxT hST
+    dsimp only at hdeficit
+    linarith only [hdeficit]
+
 /-- More overlays cover every element at least as often. -/
 theorem coverCount_mono (c : A → X → ℕ) {O O' : Finset A} (h : O ⊆ O') (i : X) :
     coverCount c O i ≤ coverCount c O' i :=

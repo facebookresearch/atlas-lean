@@ -21,9 +21,11 @@ module
 
 public import Batteries.Data.List.Basic
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
@@ -53,68 +55,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `m` of processors, the jobs (job `j` is the list of its tasks
-`t_1[j], …, t_{n_j}[j]` in order, each task given as the pair `(l(t), p(t))` of its length and
-its processor), and the deadline `D`. -/
-abbrev JobShopSchedulingInstance := ℕ × List (List (ℕ × ℕ)) × ℕ
+/-- **JOB-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted jobShopScheduling_mem_NP :
+    jobShopSchedulingDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: `m ∈ ℤ⁺`, every job has at least one task (`n_j ≥ 1`;
-the deadline clause refers to its last task), every task's processor lies in `{1, …, m}`,
-consecutive tasks of a job use different processors (`List.IsChain`), and `D ∈ ℤ⁺`. -/
-def WellFormed (i : JobShopSchedulingInstance) : Prop :=
-  0 < i.1 ∧ (∀ job ∈ i.2.1, job ≠ []) ∧ (∀ job ∈ i.2.1, ∀ t ∈ job, 1 ≤ t.2 ∧ t.2 ≤ i.1) ∧
-    (∀ job ∈ i.2.1, job.IsChain fun t t' => t.2 ≠ t'.2) ∧ 0 < i.2.2
+/-- **SAT reduces to JOB-SHOP SCHEDULING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- A task `t_k[j]` of the instance: a job `j` and a position `k < n_j` in its task
-sequence. -/
-abbrev Task (i : JobShopSchedulingInstance) : Type :=
-  (j : Fin i.2.1.length) × Fin (i.2.1.get j).length
-
-/-- The length `l(t)` of a task. -/
-def taskLength (i : JobShopSchedulingInstance) (t : Task i) : ℕ :=
-  ((i.2.1.get t.1).get t.2).1
-
-/-- The processor `p(t)` of a task. -/
-def taskProcessor (i : JobShopSchedulingInstance) (t : Task i) : ℕ :=
-  ((i.2.1.get t.1).get t.2).2
-
-/-- There is a job-shop schedule meeting the deadline: start times `σ` that are one-to-one
-on the tasks of each processor, such that a task of a processor starting after another task
-`t'` of that processor starts no earlier than `t'` finishes, each task of a job starts no
-earlier than the previous task of that job finishes, and the last task of every job
-finishes by `D`. -/
-def JobShopSchedulingFeasible (i : JobShopSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ,
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t = σ t' → t = t') ∧
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t' < σ t →
-      σ t' + taskLength i t' ≤ σ t) ∧
-    (∀ j (k k' : Fin (i.2.1.get j).length), k'.1 = k.1 + 1 →
-      σ ⟨j, k⟩ + taskLength i ⟨j, k⟩ ≤ σ ⟨j, k'⟩) ∧
-    ∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-      σ ⟨j, k⟩ + taskLength i ⟨j, k⟩ ≤ i.2.2
-
-open Classical in
-/-- JOB-SHOP SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def jobShopSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ JobShopSchedulingFeasible i)
-  | none => false
-
-/-- **JOB-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS18];
-Garey, Johnson, and Sethi (1976). -/
-public theorem_wanted jobShopScheduling_npComplete :
-    jobShopSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L jobShopSchedulingDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS18]; Garey, Johnson, and Sethi
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_jobShopScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec jobShopSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.JobShopScheduling

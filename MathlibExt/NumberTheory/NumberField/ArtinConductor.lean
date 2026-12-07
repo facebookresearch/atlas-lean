@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -124,9 +124,9 @@ def IsUnramifiedAt (ψ : (M ≃ₐ[K] M) →* ℂˣ) (v : HeightOneSpectrum (�
     Prop :=
   ∀ σ ∈ inertiaGroup (K := K) (M := M) v, ψ σ = 1
 
-/-- The Swan conductor of `ψ` at `v`: the sum over higher ramification
-groups of the proportion of the inertia group on which `ψ` is nontrivial
-outside the higher group. -/
+/-- The Swan conductor of `ψ` at `v`: the sum over the higher ramification
+groups `G_j` (`j ≥ 1`) of the whole size ratio `|G_j| / |G_0|` when `ψ` is
+nontrivial on `G_j`, and zero otherwise. -/
 noncomputable def swanConductor (ψ : (M ≃ₐ[K] M) →* ℂˣ)
     (v : HeightOneSpectrum (𝓞 K)) : ℚ :=
   ∑ᶠ i : ℕ,
@@ -161,17 +161,17 @@ private theorem conductorExponent_eq_zero_of_isUnramifiedAt
   have hsw : swanConductor ψ v = 0 := by
     unfold swanConductor
     refine finsum_eq_zero_of_forall_eq_zero fun i ↦ ?_
-    rw [if_pos, mul_zero]
+    rw [ite_eq_left, mul_zero]
     intro σ hσ
     exact h σ (ramificationGroup_succ_le v i hσ)
-  rw [conductorExponent, if_pos h, hsw]
+  rw [conductorExponent, ite_eq_left h, hsw]
   simp
 
 private theorem one_le_conductorExponent_of_not_isUnramifiedAt
     (ψ : (M ≃ₐ[K] M) →* ℂˣ) (v : HeightOneSpectrum (𝓞 K))
     (h : ¬ IsUnramifiedAt (K := K) (M := M) ψ v) :
     1 ≤ conductorExponent ψ v := by
-  rw [conductorExponent, if_neg h]
+  rw [conductorExponent, ite_eq_right h]
   exact Nat.le_add_right 1 _
 
 private theorem exists_ne_zero_forall_mem
@@ -222,7 +222,7 @@ private theorem finite_setOf_not_isUnramifiedAt (ψ : (M ≃ₐ[K] M) →* ℂˣ
   · rw [Ideal.zero_eq_bot, Ne, Ideal.span_singleton_eq_bot]
     exact hN0
   · rintro P ⟨v, hv, rfl⟩
-    rw [Set.mem_setOf_eq] at hv ⊢
+    rw [Set.mem_ofPred_eq] at hv ⊢
     rw [IsUnramifiedAt] at hv
     push Not at hv
     obtain ⟨σ, hσI, hσψ⟩ := hv
@@ -240,7 +240,7 @@ private theorem hasFiniteMulSupport_of_finite (ψ : (M ≃ₐ[K] M) →* ℂˣ)
       fun w : HeightOneSpectrum (𝓞 K) ↦ w.asIdeal ^ conductorExponent ψ w := by
   refine hfin.subset fun w hw ↦ ?_
   rw [Function.mem_mulSupport] at hw
-  rw [Set.mem_setOf_eq]
+  rw [Set.mem_ofPred_eq]
   intro hunr
   exact hw (by
     rw [conductorExponent_eq_zero_of_isUnramifiedAt ψ w hunr, pow_zero])

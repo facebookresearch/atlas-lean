@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -37,8 +37,8 @@ public import Mathlib.RingTheory.Unramified.Field
 
 namespace Algebra
 
-/-- A finite extension `F/E` in characteristic `p` is separable when the
-subfield `F^p` of `p`-th powers has degree `p` over itself inside `F`
+/-- A finite extension `F/E`, with `F` of prime characteristic `p`, is
+separable when `F` has degree `p` over its subfield `F^p` of `p`-th powers
 (that is, `[F : F^p] = p`) and `E` contains an element whose image in `F`
 does not lie in `F^p`.
 

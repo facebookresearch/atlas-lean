@@ -7,6 +7,8 @@ are all its powers, while Bernoulli shifts, the dynamical form of sequences of i
 mixing examples.
 
 - [Strong mixing](is-mixing.md)
+- [Circle measures for Koopman correlations](circle-measures-for-koopman-correlations.md)
+- [Ordinary mixing and mixing of every finite order](mixing-of-every-finite-order.md)
 - [Mixing implies ergodicity](ergodic.md)
 - [Powers of a mixing map are mixing](iterate.md)
 - [Mixing maps are totally ergodic](ergodic-iterate.md)
@@ -19,6 +21,8 @@ mixing examples.
 - [A cylinder event is independent of the far future](measure-cylinder-inter-preimage-iterate.md)
 - [Bernoulli shifts are mixing](is-mixing-shift.md)
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
+- [Correlations under factors and products](correlation-transfer/README.md)
+- [Toral endomorphisms](toral-endomorphisms/README.md)
 
 ## Related topics
 
@@ -34,3 +38,5 @@ mixing examples.
 - [Mixing times of Markov chains](../../../Probability/markov-chains/mixing-times-of-markov-chains/README.md):
   convergence of a Markov chain to its stationary law, the probabilistic counterpart of mixing for the
   shift of a stationary Markov chain.
+
+- [Ergodicity of the product of an ergodic map with a Bernoulli shift](ergodic-prod-map-shift.md)

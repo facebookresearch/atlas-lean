@@ -51,8 +51,8 @@ private lemma hoeffding_fin
     set μ : MeasureTheory.Measure α :=
       ∑ x : α, ENNReal.ofReal (p x) • MeasureTheory.Measure.dirac x with hμdef
     have hμuniv : μ Set.univ = 1 := by
-      rw [hμdef, MeasureTheory.Measure.finsetSum_apply]
-      simp only [MeasureTheory.Measure.smul_apply, MeasureTheory.Measure.dirac_apply,
+      rw [hμdef, sum_apply]
+      simp only [smul_apply, MeasureTheory.Measure.dirac_apply,
         Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one]
       rw [← ENNReal.ofReal_sum_of_nonneg (fun x _ => hp_nonneg x), hp_sum,
         ENNReal.ofReal_one]
@@ -206,16 +206,8 @@ private lemma mgf_bound
         exact hc_nonneg _
       · intro i x' y' hxy
         apply hbd (i.succ)
-        intro j hj
-        by_cases hj0 : j = 0
-        · subst hj0
-          simp
-        · obtain ⟨k, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hj0
-          rw [Fin.cons_succ, Fin.cons_succ]
-          apply hxy
-          intro hk
-          apply hj
-          rw [hk]
+        refine Fin.forall_fin_succ.mpr ⟨fun _ => rfl, fun k hk => ?_⟩
+        exact hxy k (fun hki => hk (by rw [hki]))
     -- slice means differ by at most `c 0`
     have hslice : ∀ a b : α,
         |(∑ y : Fin n → α, (∏ i, p (y i)) * f (Fin.cons a y))
@@ -238,12 +230,7 @@ private lemma mgf_bound
             refine Finset.sum_le_sum fun y _ => ?_
             apply mul_le_mul_of_nonneg_left _ (Finset.prod_nonneg fun i _ => hp_nonneg _)
             apply hbd 0
-            intro j hj
-            by_cases hj0 : j = 0
-            · subst hj0
-              exact absurd rfl hj
-            · obtain ⟨k, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hj0
-              simp only [Fin.cons_succ]
+            exact Fin.forall_fin_succ.mpr ⟨fun h => absurd rfl h, fun k _ => rfl⟩
         _ = c 0 := by
             rw [← Finset.sum_mul, prod_weight_sum p hp_sum, one_mul]
     -- minimizer of slice means, giving an interval of length `c 0`

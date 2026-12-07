@@ -23,8 +23,9 @@ Mathlib defines the exponential law of rate `r` as `expMeasure r := gammaMeasure
 density `r * exp (-(r * x))` on `[0, ∞)`. This file computes its moments: the `n`-th moment is
 `n! / r ^ n`; in particular the mean is `r⁻¹`, the second moment is `2 / r ^ 2` and the variance
 is `r⁻¹ ^ 2`. The results are transported to random variables via `HasLaw`. It also gives the
-characteristic function `r / (r - i u)` and the probability that the first of two independent
-exponential clocks rings first.
+characteristic function `r / (r - i u)`, the probability that the first of two independent
+exponential clocks rings first, and the distribution function of a random variable with law
+`expMeasure r`, which is `1 - exp (-(r x))` at every `x ≥ 0`.
 
 ## Main results
 
@@ -43,6 +44,8 @@ exponential clocks rings first.
 * `ProbabilityTheory.prod_expMeasure_real_lt`,
   `ProbabilityTheory.measureReal_lt_of_hasLaw_expMeasure`: competing exponential clocks, for
   independent `X ~ Exp(a)` and `Y ~ Exp(b)`, `P(X < Y) = a / (a + b)`.
+* `ProbabilityTheory.measureReal_le_of_hasLaw_expMeasure`: `P(X ≤ x) = 1 - exp (-(r x))` for
+  `X ~ Exp(r)` and `x ≥ 0`.
 
 ## References
 
@@ -223,6 +226,15 @@ theorem measureReal_lt_of_hasLaw_expMeasure {Ω : Type*} {mΩ : MeasurableSpace 
   rw [← prod_expMeasure_real_lt ha hb, ← hP.map_eq, measureReal_def, measureReal_def,
     Measure.map_apply_of_aemeasurable hP.aemeasurable hS]
   rfl
+
+/-- The distribution function of an exponential law: if `X` has law `expMeasure r` with `r > 0`,
+then `P(X ≤ x) = 1 - exp (-(r x))` for every `x ≥ 0`. -/
+theorem measureReal_le_of_hasLaw_expMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} {X : Ω → ℝ} {r x : ℝ} (hr : 0 < r) (hX : HasLaw X (expMeasure r) μ)
+    (hx : 0 ≤ x) : μ.real {ω | X ω ≤ x} = 1 - exp (-(r * x)) := by
+  have := isProbabilityMeasure_expMeasure hr
+  rw [hX.measureReal_eq (p := fun y => y ≤ x) measurableSet_Iic,
+    show {y : ℝ | y ≤ x} = Iic x from rfl, ← cdf_eq_real, cdf_expMeasure_eq hr, ite_eq_left hx]
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ} {r : ℝ}
 

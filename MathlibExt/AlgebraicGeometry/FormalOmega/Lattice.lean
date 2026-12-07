@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `Definitions/Def_LatticeTreeOrbital.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -221,40 +221,28 @@ theorem IsFullLattice.map {L : Submodule R (Fin 2 → K)} (hL : Submodule.IsFull
     (g : Matrix.GeneralLinearGroup (Fin 2) K) : Submodule.IsFullLattice K (latticeMap g L) where
   fg := (Submodule.IsLattice.fg K L).map _
   linearIndepOn s hs hli := by
-    have hgg : ∀ v : Fin 2 → K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ
-        (((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v) = v :=
-      fun v => by
-        rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Matrix.one_mulVec]
-    have hgg' : ∀ v : Fin 2 → K,
-        ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ
-          ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ v) = v :=
-      fun v => by
-        rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Matrix.one_mulVec]
+    let e := (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv
     have hsub : mulVecLinR (R := R) g⁻¹ '' s ⊆ L := by
       rintro _ ⟨v, hv, rfl⟩
       obtain ⟨w, hw, rfl⟩ := mem_latticeMap.mp (hs hv)
-      rwa [mulVecLinR_apply, hgg']
+      change e.symm (e w) ∈ L
+      rwa [e.symm_apply_apply]
     have hK := Submodule.IsLattice.linearIndepOn (A := K) _ hsub (hli.image (by
-      rw [LinearMap.ker_eq_bot.mpr fun v w hvw => by rw [← hgg v, ← hgg w]; exact congrArg _ hvw]
+      rw [LinearMap.ker_eq_bot_of_injective (f := mulVecLinR (R := R) g⁻¹) e.symm.injective]
       exact disjoint_bot_right))
     have := hK.image (f := Matrix.mulVecLin (g : Matrix (Fin 2) (Fin 2) K)) (by
-      rw [LinearMap.ker_eq_bot.mpr fun v w hvw => by
-        rw [← hgg' v, ← hgg' w]; exact congrArg _ hvw]
+      rw [LinearMap.ker_eq_bot_of_injective (f := Matrix.mulVecLin (g : Matrix (Fin 2) (Fin 2) K))
+        e.injective]
       exact disjoint_bot_right)
-    rwa [Set.image_image, Set.image_congr fun v _ => by
-      rw [Matrix.mulVecLin_apply, mulVecLinR_apply, hgg], Set.image_id'] at this
+    rwa [Set.image_image, Set.image_congr fun v _ => by exact e.apply_symm_apply v,
+      Set.image_id'] at this
   span_eq_top := by
     rw [eq_top_iff]
     intro v _
-    have hv : v = (g : Matrix (Fin 2) (Fin 2) K) *ᵥ
-        (((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v) := by
-      rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Matrix.one_mulVec]
-    rw [hv]
-    have hw : ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v ∈
-        Submodule.span K (L : Set (Fin 2 → K)) := hL.span_eq_top ▸ Submodule.mem_top
+    let e := (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv
+    rw [← e.apply_symm_apply v]
+    have hw : e.symm v ∈ Submodule.span K (L : Set (Fin 2 → K)) :=
+      hL.span_eq_top ▸ Submodule.mem_top
     refine Submodule.span_induction
       (p := fun w _ => (g : Matrix (Fin 2) (Fin 2) K) *ᵥ w ∈
         Submodule.span K ((latticeMap g L : Set (Fin 2 → K)))) ?_ ?_ ?_ ?_ hw
@@ -404,7 +392,6 @@ theorem IsFullLattice.of_homothetic {L L' : Submodule R (Fin 2 → K)}
   exact IsFullLattice.map hL _
 
 variable (R K) in
-
 def FullLattice : Type _ := {L : Submodule R (Fin 2 → K) // Submodule.IsFullLattice K L}
 
 

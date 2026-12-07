@@ -2,7 +2,7 @@
 
 A stochastic chemical reaction network on a set $S$ of species, with reactions indexed by a set
 $\rho$ (any sets), consists of a
-[chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) on $S$ and
+[chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) on $S$ and
 $\rho$, which gives each reaction $r$ a source complex $\mathrm{src}(r) \in \mathbb{N}^S$ and a
 product complex $\mathrm{prod}(r) \in \mathbb{N}^S$, together with a propensity
 $\lambda_r : \mathbb{N}^S \to \mathbb{R}$ for each reaction $r$ such that, for every state

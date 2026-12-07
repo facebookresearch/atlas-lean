@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionAllowedModThree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64504a27fd004ec46cf3f5ad1b5781fce54093542215b1f4652e66903d7a3610", "rationale": "Prove nonempty_equiv_colorCompAllowed_two_composition_mod_three (Hopkins and Wang, Theorem 4) with its original name, statement and docstring using the weight-preserving run bijection. WantedExt/Combinatorics/Enumerative/NColorCompositionsWanted.lean publicly re-exports it. upstream_sha256 is that of the old path. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0d0b8be4b05286779c938389f155d447340be7aa68db4c7e180afbe5be6adac1"}
+  ]
+}

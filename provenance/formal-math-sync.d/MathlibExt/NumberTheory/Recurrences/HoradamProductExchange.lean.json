@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/HoradamProductExchange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76f03c1af763c355294a141fd09cac89b02cce3257bfc53dba4cb17af6294236", "rationale": "Contains proved Horadam identities moved from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean, including Adegoke’s Lemma 47 (both root-subtraction ratios). Also: Contains proved Horadam identities moved from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean, including Adegoke’s Proposition 49, equation (203)."}
+  ]
+}
