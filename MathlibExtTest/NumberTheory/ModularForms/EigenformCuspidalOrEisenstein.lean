@@ -26,7 +26,8 @@ example (c : ℕ → ℂ) : heckeOp 5 2 (1 : DirichletCharacter ℂ 5) 2 c 2 = c
   simp only [heckeOp, LinearMap.coe_mk, AddHom.coe_mk, MulChar.one_apply hu]
   norm_num
 
--- Truncation kills the constant term, and `heckeOp` of a truncated sequence vanishes at `0`.
+-- `toArithmeticFunction` kills the constant term, and `heckeOp` of such a sequence vanishes at `0`.
 example (c : ℕ → ℂ) :
-    trunc c 0 = 0 ∧ heckeOp 5 2 (1 : DirichletCharacter ℂ 5) 2 (trunc c) 0 = 0 :=
-  ⟨by simp [trunc], heckeOp_trunc_zero c⟩
+    ⇑(toArithmeticFunction c) 0 = 0 ∧
+      heckeOp 5 2 (1 : DirichletCharacter ℂ 5) 2 ⇑(toArithmeticFunction c) 0 = 0 :=
+  ⟨by simp, heckeOp_toArithmeticFunction_zero c⟩

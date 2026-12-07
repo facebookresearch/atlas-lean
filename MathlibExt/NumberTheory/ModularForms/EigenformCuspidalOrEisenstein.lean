@@ -29,7 +29,8 @@ namespace MetaMathlibExt.EisensteinBasis
 variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
 /-- The Hecke operator `T_p` of type `(k, ε)` on sequences of coefficients:
-`c ↦ (n ↦ c(pn) + ε(p) p^{k-1} c(n/p))`, the last term zero unless `p ∣ n`. -/
+`c ↦ (n ↦ c(pn) + ε(p) p^{k-1} c(n/p))`, the last term zero unless `p ∣ n`. Here `k - 1` is the
+truncated subtraction of natural numbers, so the factor `p^{k-1}` is `1` at `k = 0`. -/
 noncomputable def heckeOp (N k : ℕ) (ε : DirichletCharacter ℂ N) (p : ℕ) :
     (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) where
   toFun c n := c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) * (if p ∣ n then c (n / p) else 0)
@@ -37,33 +38,32 @@ noncomputable def heckeOp (N k : ℕ) (ε : DirichletCharacter ℂ N) (p : ℕ) 
   map_smul' x c := by
     funext n; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
 
-/-- The sequence `c` with its `0`-th term replaced by `0`. -/
-def trunc (c : ℕ → ℂ) : ℕ → ℂ := fun n => if n = 0 then 0 else c n
+theorem heckeOp_toArithmeticFunction_zero {k p : ℕ} (c : ℕ → ℂ) :
+    heckeOp N k ε p ⇑(toArithmeticFunction c) 0 = 0 := by
+  simp [heckeOp]
 
-theorem heckeOp_trunc_zero {k p : ℕ} (c : ℕ → ℂ) : heckeOp N k ε p (trunc c) 0 = 0 := by
-  simp [heckeOp, trunc]
-
-theorem heckeOp_trunc {k p : ℕ} (hp : p.Prime) (c : ℕ → ℂ) {n : ℕ} (hn : n ≠ 0) :
-    heckeOp N k ε p (trunc c) n = c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
-      (if p ∣ n then c (n / p) else 0) := by
+theorem heckeOp_toArithmeticFunction {k p : ℕ} (hp : p.Prime) (c : ℕ → ℂ) {n : ℕ} (hn : n ≠ 0) :
+    heckeOp N k ε p ⇑(toArithmeticFunction c) n =
+      c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) * (if p ∣ n then c (n / p) else 0) := by
   have hpn : p * n ≠ 0 := mul_ne_zero hp.ne_zero hn
-  simp only [heckeOp, LinearMap.coe_mk, AddHom.coe_mk, trunc, hpn, ↓reduceIte]
+  simp only [heckeOp, LinearMap.coe_mk, AddHom.coe_mk, toArithmeticFunction,
+    ArithmeticFunction.coe_mk, hpn, ↓reduceIte]
   by_cases hd : p ∣ n
   · have : n / p ≠ 0 := (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hd) hp.pos).ne'
     simp [hd, this]
   · simp [hd]
 
--- A solution of the Hecke recurrence at `p`, truncated, satisfies the eigen-equation of
--- `heckeOp p`; it is an eigenvector when it is nonzero.
-theorem heckeOp_trunc_eq_smul {k p : ℕ} (hp : p.Prime) {c : ℕ → ℂ} {a : ℂ}
+-- A solution of the Hecke recurrence at `p`, with its `0`-th term replaced by `0`, satisfies the
+-- eigen-equation of `heckeOp p`; it is an eigenvector when it is nonzero.
+theorem heckeOp_toArithmeticFunction_eq_smul {k p : ℕ} (hp : p.Prime) {c : ℕ → ℂ} {a : ℂ}
     (hc : ∀ n, n ≠ 0 → c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
       (if p ∣ n then c (n / p) else 0) = a * c n) :
-    heckeOp N k ε p (trunc c) = a • trunc c := by
+    heckeOp N k ε p ⇑(toArithmeticFunction c) = a • ⇑(toArithmeticFunction c) := by
   funext n
   rcases eq_or_ne n 0 with rfl | hn
-  · simp [heckeOp_trunc_zero, trunc]
-  · rw [heckeOp_trunc hp c hn, hc n hn]
-    simp [trunc, hn]
+  · simp [heckeOp_toArithmeticFunction_zero]
+  · rw [heckeOp_toArithmeticFunction hp c hn, hc n hn]
+    simp [toArithmeticFunction, hn]
 
 -- `q`-coefficients of `f - a g` for modular forms on `Γ₁(N)`.
 theorem qCoeff_sub_smul [NeZero N] {k : ℤ} {F G : Type*} [FunLike F ℍ ℂ] [FunLike G ℍ ℂ]
@@ -119,34 +119,38 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
   obtain ⟨g, m, D, y, hgε, hfg⟩ := hdec f hfε
   set P := {p : ℕ // p.Prime ∧ ¬p ∣ N}
   set T : P → (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) := fun p => heckeOp N k ε p
-  set d : Fin m → ℕ → ℂ := fun i => trunc ((D i).coeff k)
+  set d : Fin m → ℕ → ℂ := fun i => ⇑(toArithmeticFunction ((D i).coeff k))
   set w : ℕ → ℂ := ∑ i, y i • d i
-  have hw : trunc (qCoeff f) = trunc (qCoeff g) + w := by
+  have hw : ⇑(toArithmeticFunction (qCoeff f)) = ⇑(toArithmeticFunction (qCoeff g)) + w := by
     funext n
-    simp only [w, d, trunc, Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [w, d, toArithmeticFunction, ArithmeticFunction.coe_mk, Pi.add_apply,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     split_ifs with hn
     · simp
     · rw [hfg n hn]
   have hd : ∀ i ∈ Finset.univ, ∀ p : P, T p (d i) = (D i).eigenvalue k p • d i :=
-    fun i _ p => heckeOp_trunc_eq_smul p.2.1 fun n _ => (D i).isHeckeRec k p p.2.1 p.2.2 n
-  have hf : ∀ p : P, T p (trunc (qCoeff f)) = a p • trunc (qCoeff f) :=
-    fun p => heckeOp_trunc_eq_smul p.2.1 fun n _ => ha p p.2.1 p.2.2 n
+    fun i _ p => heckeOp_toArithmeticFunction_eq_smul p.2.1 fun n _ =>
+      (D i).isHeckeRec k p p.2.1 p.2.2 n
+  have hf : ∀ p : P, T p ⇑(toArithmeticFunction (qCoeff f)) =
+      a p • ⇑(toArithmeticFunction (qCoeff f)) :=
+    fun p => heckeOp_toArithmeticFunction_eq_smul p.2.1 fun n _ => ha p p.2.1 p.2.2 n
   have hTw : ∀ p : P, T p w = ∑ i, y i • ((D i).eigenvalue k p • d i) := fun p => by
     simp only [w, map_sum, map_smul, hd _ (Finset.mem_univ _)]
   -- the cuspidal part satisfies the eigen-equations
-  have hg : ∀ p : P, T p (trunc (qCoeff g)) = a p • trunc (qCoeff g) := by
+  have hg : ∀ p : P, T p ⇑(toArithmeticFunction (qCoeff g)) =
+      a p • ⇑(toArithmeticFunction (qCoeff g)) := by
     intro p
     obtain ⟨g', hg'ε, hg'⟩ := hstab g hgε p p.2.1 p.2.2
-    have hT : T p (trunc (qCoeff g)) = trunc (qCoeff g') := by
+    have hT : T p ⇑(toArithmeticFunction (qCoeff g)) = ⇑(toArithmeticFunction (qCoeff g')) := by
       funext n
       rcases eq_or_ne n 0 with rfl | hn
-      · simp [T, heckeOp_trunc_zero, trunc]
+      · simp [T, heckeOp_toArithmeticFunction_zero]
       · simp only [T]
-        rw [heckeOp_trunc p.2.1 _ hn]
-        simp only [trunc, hn, ↓reduceIte]
+        rw [heckeOp_toArithmeticFunction p.2.1 _ hn]
+        simp only [toArithmeticFunction, ArithmeticFunction.coe_mk, hn, ↓reduceIte]
         exact (hg' n).symm
     -- `g' - a_p g` has the positive coefficients of a combination of the sequences `EisData.coeff`
-    have hcomb : trunc (qCoeff g') - a p • trunc (qCoeff g) =
+    have hcomb : ⇑(toArithmeticFunction (qCoeff g')) - a p • ⇑(toArithmeticFunction (qCoeff g)) =
         ∑ i, (y i * (a p - (D i).eigenvalue k p)) • d i := by
       have h := congrArg (T p) hw
       rw [hf, map_add, hT, hTw] at h
@@ -167,8 +171,8 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
     have h0 := hdir (g' - a p • g) m D (fun i => y i * (a p - (D i).eigenvalue k p)) hhε
       (fun n hn => by
         have := congrFun hcomb n
-        simp only [trunc, hn, ↓reduceIte, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
-          Finset.sum_apply, d] at this
+        simp only [toArithmeticFunction, ArithmeticFunction.coe_mk, hn, ↓reduceIte,
+          Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply, d] at this
         rw [show ⇑(g' - a p • g) = ⇑g' - a p • ⇑g from rfl, qCoeff_sub_smul]
         exact this)
     rw [hT]
@@ -176,7 +180,7 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
     have := congrArg (fun F => qCoeff F n) h0
     simp only [show ⇑(g' - a p • g) = ⇑g' - a p • ⇑g from rfl] at this
     rw [qCoeff_sub_smul] at this
-    simp only [trunc, Pi.smul_apply, smul_eq_mul]
+    simp only [toArithmeticFunction, ArithmeticFunction.coe_mk, Pi.smul_apply, smul_eq_mul]
     split_ifs
     · simp
     · have hz : qCoeff (0 : ℍ → ℂ) n = 0 := by
@@ -186,7 +190,8 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
       rw [hz, sub_eq_zero] at this
       exact this
   have hwe : ∀ p : P, T p (∑ i, y i • d i) = a p • ∑ i, y i • d i := fun p => by
-    have : w = trunc (qCoeff f) - trunc (qCoeff g) := by rw [hw]; abel
+    have : w = ⇑(toArithmeticFunction (qCoeff f)) - ⇑(toArithmeticFunction (qCoeff g)) := by
+      rw [hw]; abel
     change T p w = a p • w
     rw [this, map_sub, hf, hg, smul_sub]
   by_cases hw0 : ∑ i, y i • d i = 0
@@ -195,7 +200,8 @@ theorem cuspForm_or_eisenstein [NeZero N] {k : ℕ} (hk : 1 ≤ k) (hB : Eisenst
     have hfg' : ∀ n, n ≠ 0 → qCoeff (⇑f - (1 : ℂ) • ⇑g) n = 0 := fun n hn => by
       rw [qCoeff_sub_smul, one_mul, sub_eq_zero]
       have := congrFun hw n
-      simp only [trunc, hn, ↓reduceIte, Pi.add_apply] at this
+      simp only [toArithmeticFunction, ArithmeticFunction.coe_mk, hn, ↓reduceIte,
+        Pi.add_apply] at this
       rw [show w n = 0 from congrFun hw0 n, add_zero] at this
       exact this
     set F : ModularForm (Gamma1 N) k := f - ModularFormClass.modularForm g
