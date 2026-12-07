@@ -226,8 +226,8 @@ affected.
 the Lean code of every pull request and merge group, without compiling it, and
 reports what the change leaves out of date in the graph: a link to a
 declaration that no longer exists, a page whose declaration's description
-changed, or, in a pull request that edits the wiki, the pages it should have
-written. It only reports for now.
+changed, or, in a pull request that edits the wiki beyond links files and fixes
+of existing pages, the pages it should have written. It only reports for now.
 
 **Check workflows** ([`actionlint.yml`](../.github/workflows/actionlint.yml))
 runs on pull requests that change `.github/`. It checks the workflow files for
