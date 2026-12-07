@@ -1181,6 +1181,16 @@ private theorem lyapunov_tendsto_setIntegral_zero_of_weight {α : Type*}
     exact hlt
   exact squeeze_zero_norm (fun n => norm_integral_le_integral_norm _) hNorm
 
+/-- For an integrable `F` and measurable sets `P` and `s`, the difference of the integrals of `F`
+over `P` and over `s` is `∫_{P \ s} F - ∫_{s \ P} F`: the integral over `P ∩ s` cancels. -/
+private lemma setIntegral_sub_setIntegral_eq_sdiff {α G : Type*} [MeasurableSpace α]
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {μ : Measure α} {F : α → G}
+    (hF : Integrable F μ) {P s : Set α} (hP : MeasurableSet P) (hs : MeasurableSet s) :
+    ∫ x in P, F x ∂μ - ∫ x in s, F x ∂μ = ∫ x in P \ s, F x ∂μ - ∫ x in s \ P, F x ∂μ := by
+  rw [← integral_inter_add_sdiff (s := P) hs hF.integrableOn,
+    ← integral_inter_add_sdiff (s := s) hP hF.integrableOn, Set.inter_comm s P]
+  abel
+
 /-- N13: a supporting face reduces to the zero set of the functional. -/
 private theorem lyapunovRange_face {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsFiniteMeasure μ]
@@ -1237,6 +1247,12 @@ private theorem lyapunovRange_face {α : Type*} [MeasurableSpace α]
     rw [hZdef] at hxZ
     simp only [Set.mem_ofPred_eq] at hxN hxZ
     linarith
+  have hsplitD : ∀ t : Set α, t \ P = (t ∩ N) ∪ (t ∩ Z) := by
+    intro t
+    ext x
+    simp [hPdef, hNdef, hZdef, ← Set.inter_union_distrib_left, le_iff_lt_or_eq]
+  have hdisj_NZ : ∀ t : Set α, Disjoint (t ∩ N) (t ∩ Z) := fun t =>
+    Disjoint.mono Set.inter_subset_right Set.inter_subset_right hNZ
   obtain ⟨u, hu_mem, hu_lim⟩ := mem_closure_iff_seq_limit.mp hy
   have hmem : ∀ n, ∃ s, MeasurableSet s ∧ u n = ∫ x in s, f x ∂μ := by
     intro n
@@ -1256,48 +1272,17 @@ private theorem lyapunovRange_face {α : Type*} [MeasurableSpace α]
   have hleP : ∀ t : Set α, MeasurableSet t →
       p (∫ x in t, f x ∂μ) ≤ p (∫ x in P, f x ∂μ) := by
     intro t ht
-    rw [hcomm t, hcomm P]
-    have htP : MeasurableSet (t ∩ P) := ht.inter hPmeas
-    have htD : MeasurableSet (t \ P) := ht.diff hPmeas
-    have hPD : MeasurableSet (P \ t) := hPmeas.diff ht
-    have hPt : MeasurableSet (P ∩ t) := hPmeas.inter ht
-    have hdisj1 : Disjoint (t ∩ P) (t \ P) := by
-      apply Set.disjoint_left.mpr
-      intro x hx1 hx2
-      exact hx2.2 hx1.2
-    have hun1 : (t ∩ P) ∪ (t \ P) = t := Set.inter_union_sdiff t P
-    have hdisj2 : Disjoint (P ∩ t) (P \ t) := by
-      apply Set.disjoint_left.mpr
-      intro x hx1 hx2
-      exact hx2.2 hx1.2
-    have hun2 : (P ∩ t) ∪ (P \ t) = P := Set.inter_union_sdiff P t
-    have hg_on_tP : IntegrableOn (fun x => p (f x)) (t ∩ P) μ :=
-      hg_int.integrableOn
-    have hg_on_tD : IntegrableOn (fun x => p (f x)) (t \ P) μ :=
-      hg_int.integrableOn
-    have hg_on_Pt : IntegrableOn (fun x => p (f x)) (P ∩ t) μ :=
-      hg_int.integrableOn
-    have hg_on_PD : IntegrableOn (fun x => p (f x)) (P \ t) μ :=
-      hg_int.integrableOn
-    have ht_eq : ∫ x in t, p (f x) ∂μ
-        = ∫ x in t ∩ P, p (f x) ∂μ + ∫ x in t \ P, p (f x) ∂μ := by
-      have h := setIntegral_union hdisj1 htD hg_on_tP hg_on_tD
-      rwa [hun1] at h
-    have hP_eq : ∫ x in P, p (f x) ∂μ
-        = ∫ x in P ∩ t, p (f x) ∂μ + ∫ x in P \ t, p (f x) ∂μ := by
-      have h := setIntegral_union hdisj2 hPD hg_on_Pt hg_on_PD
-      rwa [hun2] at h
-    have htP_eq : ∫ x in t ∩ P, p (f x) ∂μ = ∫ x in P ∩ t, p (f x) ∂μ := by
-      rw [Set.inter_comm t P]
+    rw [hcomm t, hcomm P, ← sub_nonneg,
+      setIntegral_sub_setIntegral_eq_sdiff hg_int hPmeas ht]
     have hnonpos : ∫ x in t \ P, p (f x) ∂μ ≤ 0 := by
-      apply setIntegral_nonpos htD
+      apply setIntegral_nonpos (ht.diff hPmeas)
       intro x hx
       have hnp : ¬ (0 < p (f x)) := by
         intro hlt
         exact hx.2 (by rw [hPdef]; simp only [Set.mem_ofPred_eq]; exact hlt)
       exact not_lt.mp hnp
     have hnonneg : 0 ≤ ∫ x in P \ t, p (f x) ∂μ := by
-      apply setIntegral_nonneg hPD
+      apply setIntegral_nonneg (hPmeas.diff ht)
       intro x hx
       have hxP : x ∈ P := hx.1
       rw [hPdef] at hxP
@@ -1363,98 +1348,11 @@ private theorem lyapunovRange_face {α : Type*} [MeasurableSpace α]
   have hsum_eq : ∀ n, p (∫ x in P, f x ∂μ) - p (∫ x in s n, f x ∂μ)
       = ∫ x in P \ s n, w x ∂μ + ∫ x in s n ∩ N, w x ∂μ := by
     intro n
-    rw [hcomm P, hcomm (s n)]
-    have htP : MeasurableSet (s n ∩ P) := (hsmeas n).inter hPmeas
-    have htD : MeasurableSet (s n \ P) := (hsmeas n).diff hPmeas
-    have hPD : MeasurableSet (P \ s n) := hPmeas.diff (hsmeas n)
-    have hPt : MeasurableSet (P ∩ s n) := hPmeas.inter (hsmeas n)
-    have hNN : MeasurableSet (s n ∩ N) := (hsmeas n).inter hNmeas
-    have hZZ : MeasurableSet (s n ∩ Z) := (hsmeas n).inter hZmeas
-    have hg_on_sP : IntegrableOn (fun x => p (f x)) (s n ∩ P) μ :=
-      hg_int.integrableOn
-    have hg_on_sD : IntegrableOn (fun x => p (f x)) (s n \ P) μ :=
-      hg_int.integrableOn
-    have hg_on_Pt : IntegrableOn (fun x => p (f x)) (P ∩ s n) μ :=
-      hg_int.integrableOn
-    have hg_on_PD : IntegrableOn (fun x => p (f x)) (P \ s n) μ :=
-      hg_int.integrableOn
-    have hg_on_NN : IntegrableOn (fun x => p (f x)) (s n ∩ N) μ :=
-      hg_int.integrableOn
-    have hg_on_ZZ : IntegrableOn (fun x => p (f x)) (s n ∩ Z) μ :=
-      hg_int.integrableOn
-    have hdisj_sP : Disjoint (s n ∩ P) (s n \ P) := by
-      apply Set.disjoint_left.mpr
-      intro x hx1 hx2
-      exact hx2.2 hx1.2
-    have hun_s : (s n ∩ P) ∪ (s n \ P) = s n :=
-      Set.inter_union_sdiff (s n) P
-    have hdisj_P : Disjoint (P ∩ s n) (P \ s n) := by
-      apply Set.disjoint_left.mpr
-      intro x hx1 hx2
-      exact hx2.2 hx1.2
-    have hun_P : (P ∩ s n) ∪ (P \ s n) = P :=
-      Set.inter_union_sdiff P (s n)
-    have hs_eq : ∫ x in s n, p (f x) ∂μ
-        = ∫ x in s n ∩ P, p (f x) ∂μ + ∫ x in s n \ P, p (f x) ∂μ := by
-      have h := setIntegral_union hdisj_sP htD hg_on_sP hg_on_sD
-      rwa [hun_s] at h
-    have hP_eq : ∫ x in P, p (f x) ∂μ
-        = ∫ x in P ∩ s n, p (f x) ∂μ + ∫ x in P \ s n, p (f x) ∂μ := by
-      have h := setIntegral_union hdisj_P hPD hg_on_Pt hg_on_PD
-      rwa [hun_P] at h
-    have hsplitD : (s n \ P) = (s n ∩ N) ∪ (s n ∩ Z) := by
-      apply Set.ext
-      intro x
-      constructor
-      · intro hx
-        have hle : p (f x) ≤ 0 := by
-          have hnp : ¬ (0 < p (f x)) := fun hlt =>
-            hx.2 (by rw [hPdef]; simp only [Set.mem_ofPred_eq]; exact hlt)
-          exact not_lt.mp hnp
-        rcases lt_or_eq_of_le hle with hlt | heq
-        · exact Or.inl (by exact ⟨hx.1, by
-            rw [hNdef]; simp only [Set.mem_ofPred_eq]; exact hlt⟩)
-        · exact Or.inr (by exact ⟨hx.1, by
-            rw [hZdef]; simp only [Set.mem_ofPred_eq]; exact heq⟩)
-      · intro hx
-        rcases hx with hxN | hxZ
-        · refine ⟨hxN.1, ?_⟩
-          intro hP
-          have hxP : 0 < p (f x) := by
-            rw [hPdef] at hP
-            simp only [Set.mem_ofPred_eq] at hP
-            exact hP
-          have hxNN : p (f x) < 0 := by
-            have h : x ∈ N := hxN.2
-            rw [hNdef] at h
-            simp only [Set.mem_ofPred_eq] at h
-            exact h
-          linarith
-        · refine ⟨hxZ.1, ?_⟩
-          intro hP
-          have hxP : 0 < p (f x) := by
-            rw [hPdef] at hP
-            simp only [Set.mem_ofPred_eq] at hP
-            exact hP
-          have hxZZ : p (f x) = 0 := by
-            have h : x ∈ Z := hxZ.2
-            rw [hZdef] at h
-            simp only [Set.mem_ofPred_eq] at h
-            exact h
-          linarith
-    have hdisj_NZ : Disjoint (s n ∩ N) (s n ∩ Z) :=
-      Disjoint.mono Set.inter_subset_right Set.inter_subset_right hNZ
-    have hg_on_sDD : IntegrableOn (fun x => p (f x)) (s n \ P) μ :=
-      hg_int.integrableOn
-    have hD_eq : ∫ x in s n \ P, p (f x) ∂μ
-        = ∫ x in s n ∩ N, p (f x) ∂μ + ∫ x in s n ∩ Z, p (f x) ∂μ := by
-      have h := setIntegral_union hdisj_NZ hZZ hg_on_NN hg_on_ZZ
-      rwa [← hsplitD] at h
-    have hinter_eq : ∫ x in s n ∩ P, p (f x) ∂μ
-        = ∫ x in P ∩ s n, p (f x) ∂μ := by
-      rw [Set.inter_comm (s n) P]
-    rw [hP_eq, hs_eq, hD_eq, hZzero n, hPw_eq n, hNw_eq n] at ⊢
-    rw [hinter_eq]
+    rw [hcomm P, hcomm (s n),
+      setIntegral_sub_setIntegral_eq_sdiff hg_int hPmeas (hsmeas n), hsplitD (s n),
+      setIntegral_union (hdisj_NZ (s n)) ((hsmeas n).inter hZmeas) hg_int.integrableOn
+        hg_int.integrableOn,
+      hZzero n, hPw_eq n, hNw_eq n]
     ring
   have hsum_lim : Tendsto
       (fun n => ∫ x in P \ s n, w x ∂μ + ∫ x in s n ∩ N, w x ∂μ) atTop
@@ -1503,91 +1401,14 @@ private theorem lyapunovRange_face {α : Type*} [MeasurableSpace α]
     exact abs_pos.mpr (ne_of_lt hxN)
   have hZlim : Tendsto (fun n => ∫ x in s n ∩ Z, f x ∂μ) atTop
       (𝓝 (y - ∫ x in P, f x ∂μ)) := by
-    have hIP : IntegrableOn f P μ := hf.integrableOn
-    have hIs : ∀ n, IntegrableOn f (s n) μ := fun n => hf.integrableOn
-    have hIPin : ∀ n, IntegrableOn f (s n ∩ P) μ := fun n => hf.integrableOn
-    have hINN : ∀ n, IntegrableOn f (s n ∩ N) μ := fun n => hf.integrableOn
-    have hIZZ : ∀ n, IntegrableOn f (s n ∩ Z) μ := fun n => hf.integrableOn
-    have hIPout : ∀ n, IntegrableOn f (P \ s n) μ := fun n => hf.integrableOn
-    have hIPt : ∀ n, IntegrableOn f (P ∩ s n) μ := fun n => hf.integrableOn
-    have hIsD : ∀ n, IntegrableOn f (s n \ P) μ := fun n => hf.integrableOn
-    have hmD : ∀ n, MeasurableSet (s n \ P) := fun n => (hsmeas n).diff hPmeas
-    have hmPD : ∀ n, MeasurableSet (P \ s n) := fun n => hPmeas.diff (hsmeas n)
-    have hmZZ : ∀ n, MeasurableSet (s n ∩ Z) := fun n => (hsmeas n).inter hZmeas
     have heq_all : ∀ n, ∫ x in s n ∩ Z, f x ∂μ
         = (∫ x in s n, f x ∂μ - ∫ x in P, f x ∂μ)
           + ∫ x in P \ s n, f x ∂μ - ∫ x in s n ∩ N, f x ∂μ := by
       intro n
-      have hdisj_sP : Disjoint (s n ∩ P) (s n \ P) := by
-        apply Set.disjoint_left.mpr
-        intro x hx1 hx2
-        exact hx2.2 hx1.2
-      have hun_s : (s n ∩ P) ∪ (s n \ P) = s n :=
-        Set.inter_union_sdiff (s n) P
-      have hdisj_P : Disjoint (P ∩ s n) (P \ s n) := by
-        apply Set.disjoint_left.mpr
-        intro x hx1 hx2
-        exact hx2.2 hx1.2
-      have hun_P : (P ∩ s n) ∪ (P \ s n) = P :=
-        Set.inter_union_sdiff P (s n)
-      have hsplitD : (s n \ P) = (s n ∩ N) ∪ (s n ∩ Z) := by
-        apply Set.ext
-        intro x
-        constructor
-        · intro hx
-          have hle : p (f x) ≤ 0 := by
-            have hnp : ¬ (0 < p (f x)) := fun hlt =>
-              hx.2 (by rw [hPdef]; simp only [Set.mem_ofPred_eq]; exact hlt)
-            exact not_lt.mp hnp
-          rcases lt_or_eq_of_le hle with hlt | heq
-          · exact Or.inl (by exact ⟨hx.1, by
-              rw [hNdef]; simp only [Set.mem_ofPred_eq]; exact hlt⟩)
-          · exact Or.inr (by exact ⟨hx.1, by
-              rw [hZdef]; simp only [Set.mem_ofPred_eq]; exact heq⟩)
-        · intro hx
-          rcases hx with hxN | hxZ
-          · refine ⟨hxN.1, ?_⟩
-            intro hP
-            have hxP : 0 < p (f x) := by
-              rw [hPdef] at hP
-              simp only [Set.mem_ofPred_eq] at hP
-              exact hP
-            have hxNN : p (f x) < 0 := by
-              have h : x ∈ N := hxN.2
-              rw [hNdef] at h
-              simp only [Set.mem_ofPred_eq] at h
-              exact h
-            linarith
-          · refine ⟨hxZ.1, ?_⟩
-            intro hP
-            have hxP : 0 < p (f x) := by
-              rw [hPdef] at hP
-              simp only [Set.mem_ofPred_eq] at hP
-              exact hP
-            have hxZZ : p (f x) = 0 := by
-              have h : x ∈ Z := hxZ.2
-              rw [hZdef] at h
-              simp only [Set.mem_ofPred_eq] at h
-              exact h
-            linarith
-      have hdisj_NZ : Disjoint (s n ∩ N) (s n ∩ Z) :=
-        Disjoint.mono Set.inter_subset_right Set.inter_subset_right hNZ
-      have hs_eq : ∫ x in s n, f x ∂μ
-          = ∫ x in s n ∩ P, f x ∂μ + ∫ x in s n \ P, f x ∂μ := by
-        have h := setIntegral_union hdisj_sP (hmD n) (hIPin n) (hIsD n)
-        rwa [hun_s] at h
-      have hP_eq : ∫ x in P, f x ∂μ
-          = ∫ x in P ∩ s n, f x ∂μ + ∫ x in P \ s n, f x ∂μ := by
-        have h := setIntegral_union hdisj_P (hmPD n) (hIPt n) (hIPout n)
-        rwa [hun_P] at h
-      have hD_eq : ∫ x in s n \ P, f x ∂μ
-          = ∫ x in s n ∩ N, f x ∂μ + ∫ x in s n ∩ Z, f x ∂μ := by
-        have h := setIntegral_union hdisj_NZ (hmZZ n) (hINN n) (hIZZ n)
-        rwa [← hsplitD] at h
-      have hinter_eq : ∫ x in s n ∩ P, f x ∂μ
-          = ∫ x in P ∩ s n, f x ∂μ := by
-        rw [Set.inter_comm (s n) P]
-      rw [hs_eq, hD_eq, hP_eq, hinter_eq] at ⊢
+      have hPs := setIntegral_sub_setIntegral_eq_sdiff hf hPmeas (hsmeas n)
+      rw [hsplitD (s n), setIntegral_union (hdisj_NZ (s n)) ((hsmeas n).inter hZmeas)
+        hf.integrableOn hf.integrableOn] at hPs
+      rw [← neg_sub (∫ x in P, f x ∂μ) (∫ x in s n, f x ∂μ), hPs]
       abel
     have hRHS : Tendsto
         (fun n => (∫ x in s n, f x ∂μ - ∫ x in P, f x ∂μ)
@@ -1638,9 +1459,12 @@ private theorem lyapunovRange_isClosed {α : Type*} [MeasurableSpace α] :
     rw [heqR]
     have hconv : Convex ℝ (lyapunovRange (μ := μ) (f := g)) :=
       lyapunovRange_convex hA g hg_int
-    by_cases hempty : interior (lyapunovRange (μ := μ) (f := g)) = ∅
-    · obtain ⟨p, hpne, hzero⟩ :=
-        exists_dual_ae_zero_of_interior_eq_empty g hg_int hconv hempty
+    -- If `g` lies a.e. in the kernel of a nonzero functional, then the range is closed by
+    -- the induction hypothesis applied in that kernel, which has smaller dimension.
+    have hclosed_of_ker : ∀ p : E →L[ℝ] ℝ, p ≠ 0 →
+        ∀ (ν : Measure α) [IsFiniteMeasure ν], IsAtomless ν → Integrable g ν →
+        (∀ᵐ x ∂ν, p (g x) = 0) → IsClosed (lyapunovRange (μ := ν) (f := g)) := by
+      intro p hpne ν _ hAν hgν hzero
       set W : Submodule ℝ E := LinearMap.ker p.toLinearMap with hWdef
       have hWne : W ≠ ⊤ := by
         intro htop
@@ -1655,19 +1479,23 @@ private theorem lyapunovRange_isClosed {α : Type*} [MeasurableSpace α] :
           Submodule.finrank_lt hWne
         rw [hrank] at hlt'
         exact hlt'
-      have haeW : ∀ᵐ x ∂μ, g x ∈ W := by
+      have haeW : ∀ᵐ x ∂ν, g x ∈ W := by
         filter_upwards [hzero] with x hx
         change g x ∈ LinearMap.ker p.toLinearMap
         rw [LinearMap.mem_ker]
         exact hx
       obtain ⟨fW, hfWint, heqW⟩ :=
-        lyapunovRange_eq_image_subtype W g hg_int haeW
-      have hclosedW : IsClosed (lyapunovRange (μ := μ) (f := fW)) :=
-        ih _ hlt _ rfl _ hA _ hfWint
-      have hclosedImg : IsClosed (W.subtypeL '' lyapunovRange (μ := μ) (f := fW)) :=
+        lyapunovRange_eq_image_subtype W g hgν haeW
+      have hclosedW : IsClosed (lyapunovRange (μ := ν) (f := fW)) :=
+        ih _ hlt _ rfl _ hAν _ hfWint
+      have hclosedImg : IsClosed (W.subtypeL '' lyapunovRange (μ := ν) (f := fW)) :=
         lyapunovRange_isClosed_of_subtype_isClosed W hclosedW
       rw [← heqW] at hclosedImg
       exact hclosedImg
+    by_cases hempty : interior (lyapunovRange (μ := μ) (f := g)) = ∅
+    · obtain ⟨p, hpne, hzero⟩ :=
+        exists_dual_ae_zero_of_interior_eq_empty g hg_int hconv hempty
+      exact hclosed_of_ker p hpne μ hA hg_int hzero
     · have hinter_ne : (interior (lyapunovRange (μ := μ) (f := g))).Nonempty :=
         Set.nonempty_iff_ne_empty.mpr hempty
       apply closure_subset_iff_isClosed.mp
@@ -1715,42 +1543,19 @@ private theorem lyapunovRange_isClosed {α : Type*} [MeasurableSpace α] :
             (p.continuous.comp_stronglyMeasurable hg_strong).measurable
             measurable_const
         have hface := lyapunovRange_face g hg_int hg_strong p y hy hleR
-        set hW : Submodule ℝ E := LinearMap.ker p.toLinearMap with hWdef
-        have hWne : hW ≠ ⊤ := by
-          intro htop
-          apply hpne
-          have h0 : p.toLinearMap = 0 := LinearMap.ker_eq_top.mp htop
-          apply ContinuousLinearMap.ext
-          intro x
-          have hx : p.toLinearMap x = (0 : E →ₗ[ℝ] ℝ) x := by rw [h0]
-          simpa using hx
-        have hlt : Module.finrank ℝ hW < n := by
-          have hlt' : Module.finrank ℝ hW < Module.finrank ℝ E :=
-            Submodule.finrank_lt hWne
-          rw [hrank] at hlt'
-          exact hlt'
         have : IsFiniteMeasure (μ.restrict Z) :=
           isFiniteMeasure_restrict.mpr (measure_lt_top μ Z).ne
         have hAZ : IsAtomless (μ.restrict Z) :=
           isAtomless_restrict hZmeas hA
-        have hgR : Integrable g (μ.restrict Z) := hg_int.restrict
-        have haeW_Z : ∀ᵐ x ∂(μ.restrict Z), g x ∈ hW := by
+        have hzeroZ : ∀ᵐ x ∂(μ.restrict Z), p (g x) = 0 := by
           apply ae_restrict_of_forall_mem hZmeas
           intro x hx
-          change g x ∈ LinearMap.ker p.toLinearMap
-          rw [LinearMap.mem_ker]
           have hzx : x ∈ Z := hx
           rw [hZdef] at hzx
           simp only [Set.mem_ofPred_eq] at hzx
           exact hzx
-        obtain ⟨fW, hfWint, heqW⟩ :=
-          lyapunovRange_eq_image_subtype hW g hgR haeW_Z
-        have hclosedW : IsClosed (lyapunovRange (μ.restrict Z) (f := fW)) :=
-          ih _ hlt _ rfl _ hAZ _ hfWint
-        have hclosedR : IsClosed (lyapunovRange (μ.restrict Z) (f := g)) := by
-          have himg := lyapunovRange_isClosed_of_subtype_isClosed hW hclosedW
-          rw [← heqW] at himg
-          exact himg
+        have hclosedR : IsClosed (lyapunovRange (μ.restrict Z) (f := g)) :=
+          hclosed_of_ker p hpne (μ.restrict Z) hAZ hg_int.restrict hzeroZ
         have hmem : y - ∫ x in P, g x ∂μ ∈
             lyapunovRange (μ.restrict Z) (f := g) :=
           closure_subset_iff_isClosed.mpr hclosedR hface
