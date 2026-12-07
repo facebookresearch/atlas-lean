@@ -1,5 +1,12 @@
 # Quadratic Residuosity, Blum Integers and Modulus Generation
 
+- [Jacobi Positive](jacobi-positive.md)
+- [Quadratic Residues](quadratic-residues.md)
+- [Pseudosquares](pseudosquares.md)
+- [Is Blum](is-blum.md)
+- [Modulus Exp](modulus-exp.md)
+- [Uniform Modulus Exp](uniform-modulus-exp.md)
+- [Quadratic Residuosity Assumption](quadratic-residuosity-assumption.md)
 - [Composite Jacobi symbol, pseudosquares and Blum integers](jacobi-symbol-and-blum-integers.md)
 - [Bit Interval](bit-interval.md)
 - [Candidate](candidate.md)
