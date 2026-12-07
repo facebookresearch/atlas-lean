@@ -2,7 +2,7 @@
 
 **Setting (fragile breakage model).** Genomes $P_n$ and $Q_n$ consist of $n$ solid regions separated by $n$ fragile regions (adjacencies; linear chromosomes are circularised by one artificial adjacency). $Q_n$ is obtained from $P_n$ by $k$ random double-cut-and-join operations (DCJs), each choosing two adjacencies uniformly at random and rejoining them in one of the two other ways. In the breakpoint graph $G(P_n,Q_n)$ (black adjacencies of $P$, red adjacencies of $Q$), an $\ell$-cycle is an alternating cycle with $\ell$ black edges, and $c_\ell$ counts them. Only non-trivial cycles ($\ell\ge 2$) are observable from the synteny blocks of $P,Q$: the observable quantities are $c_\ell$ for $\ell\ge2$, the number of broken fragile regions $b=\sum_{\ell\ge2}\ell c_\ell$ and the DCJ distance $d=b-\sum_{\ell\ge2}c_\ell$, while $n$, $c_1$ and the true distance $k$ are hidden.
 
-Let $p_\ell=e^{-\gamma\ell}(\gamma\ell)^{\ell-1}/\ell!$ be the asymptotic fraction of edges in $\ell$-cycles from [Borel law for breakpoint-graph cycles under random DCJs](borel-law-for-breakpoint-graph-cycles-under-random-dcjs.md), with $k=\lfloor\gamma n/2\rfloor$.
+Let $p_\ell=e^{-\gamma\ell}(\gamma\ell)^{\ell-1}/\ell!$ be the asymptotic fraction of edges in $\ell$-cycles from [Borel law for breakpoint-graph cycles under random DCJs](edge-fraction-in-fixed-length-cycles-under-dcjs.md), with $k=\lfloor\gamma n/2\rfloor$.
 
 **Corollary 1.** $\dfrac bn=1-e^{-\gamma}+o_p(1)$.
 
@@ -20,7 +20,12 @@ Corollary 1 follows from $b=n-c_1$ and $c_1/n\to p_1=e^{-\gamma}$, the probabili
 
 ## Depends on
 
-- [Borel law for breakpoint-graph cycles under random DCJs](borel-law-for-breakpoint-graph-cycles-under-random-dcjs.md)
+- [Edge fraction in fixed-length cycles under DCJs](edge-fraction-in-fixed-length-cycles-under-dcjs.md)
+- [Mean of the merge-only cycle count](mean-of-the-merge-only-cycle-count.md)
+- [Variance of the merge-only cycle count](variance-of-the-merge-only-cycle-count.md)
+- [Poisson bounds on splitting and preserving DCJs](poisson-bounds-on-splitting-and-preserving-dcjs.md)
+- [Borel law of the cycle length at a random edge](borel-law-of-the-cycle-length-at-a-random-edge.md)
+- [Parsimony phase of the DCJ distance](parsimony-phase-of-the-dcj-distance.md)
 - [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
 
 ## Sources
