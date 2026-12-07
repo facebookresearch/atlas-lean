@@ -26,6 +26,9 @@ The symmetric set of generators consists of `t * s` for the transpositions `s` t
 commute with `t`. On the symmetric group the adjacency operator is thus translation by `t`
 times the difference of two commuting transposition sums, one over the whole group and one
 over the centralizer of `t`. Both sums have integral spectrum by the normal involution theorem.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-19.50`), CC BY 4.0.
 -/
 
 @[expose] public section
