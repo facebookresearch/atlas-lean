@@ -1,10 +1,10 @@
 # Parametric neural tuning curves and population encoding model
 
-A population tuning model assigns each neuron a smooth positive mean firing-rate tuning curve over a continuous stimulus space, with Gaussian bell-shaped and cosine directional families as canonical instances.
+A population tuning model assigns each neuron a smooth positive mean firing-rate tuning curve over a continuous stimulus space, with Gaussian bell-shaped and cosine directional families as examples.
 
 **Definition.** Let $\Theta$ be an open subset of $\mathbb{R}^D$ ($D \ge 1$) or the circle $\mathbb{S}^1 = \mathbb{R} / 2\pi\mathbb{Z}$ representing a continuous stimulus. A *differentiable population tuning model* of $N \ge 1$ neurons over exposure window $T > 0$ consists of $C^1$ strictly positive tuning curves $f_i : \Theta \to (0, \infty)$ ($i = 1, \dots, N$) together with a conditional response law $P(\cdot \mid s)$ on $\mathbb{R}^N$ (or $\mathbb{N}^N$) having mean $\mathbb{E}[r_i \mid s] = T f_i(s)$ (for counts) or $f_i(s)$ (for rates).
 
-Two canonical tuning families are:
+Two tuning families used in the cited sources are:
 
 1. *Gaussian tuning curves* on $\mathbb{R}^D$ with preferred stimuli $c_i \in \mathbb{R}^D$, peak rate $F > 0$, and tuning width $\sigma > 0$:
 
