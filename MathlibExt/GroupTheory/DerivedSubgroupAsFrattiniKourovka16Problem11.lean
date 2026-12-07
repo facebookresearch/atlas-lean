@@ -465,7 +465,7 @@ private theorem frattini_not_equiv {H : Type*} [Group H] [Finite H] (hH : IsPGro
   exact (by decide : z.k ≠ false) hv
 
 /--
-**Negation of every finite $p$-group's derived subgroup being a Frattini subgroup, as a statement.**
+**Negation of Berkovich's Frattini-subgroup conjecture (Kourovka 16.11), as a statement.**
 There exist a prime $p$ and a finite $p$-group $G$ such that for every finite $p$-group $H$, the
 Frattini subgroup $\Phi(H)$ of $H$ is not isomorphic to the derived subgroup $[G, G]$ of $G$. That
 is, the conjecture of Kourovka Problem 16.11 is false.
