@@ -6,7 +6,9 @@ Let $f$ be a one-way permutation. Then there is a keyed hash family defined on a
 
 Given a target $x$ and a challenge $y = f(z)$, the reduction chooses the key so that the compressed image of $f(x)$ collides exactly with that of $y$, which is possible because the mixing is pairwise independent and the key is uniform conditioned on this constraint. A collision $x'$ then satisfies $f(x') = y$, inverting $f$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-way permutation families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-permutation.md)
 - [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)

@@ -1,6 +1,7 @@
 # Inaccessible Entropy and Universal One-Way Hashing
 
 - [Enhanced target collision resistance](enhanced-target-collision-resistance.md)
+- [PPTTarget Collision Adversary](ppttarget-collision-adversary.md)
 - [Naor–Yung: one-way permutations yield universal one-way hash functions](naor-yung-one-way-permutations-yield-uowhfs.md)
 - [Real sample entropy of a function](real-sample-entropy.md)
 - [Computing real sample entropy from an enumerated fiber](real-sample-entropy-eq-logb-card-of-mem.md)
