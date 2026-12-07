@@ -18591,7 +18591,9 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbiology-reading-guide.md"}], "id": "af_6f97d6c37b1a8bbac83fe618"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/README.md"}], "id": "af_83793235f5b0d94c074ff6c4"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/graduate.md"}], "id": "af_850bcd65b804c29ef5cda20f"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/pooled-prevalence.md"}], "id": "af_2a1526655b92fcfba980de98", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/observed-prevalence.md"}], "id": "af_85f1a52c8d783134bed344a2", "object": [{"location": {"declaration": "WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/pooled-prevalence.md"}], "id": "af_2a1526655b92fcfba980de98", "object": [{"location": {"declaration": "WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence_pooling"}}]}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/pooled-rows.md"}], "id": "af_6abc11c6e4c4066ebc4e2458", "object": [{"location": {"declaration": "WantedExt.Biology.ObservedPrevalencePoolingWanted.pooledRows"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/single-entry-sensitivity.md"}], "id": "af_3cb4666e39e330f56ce6255c", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/undergraduate.md"}], "id": "af_f0bbedf9c91b8a8ced752316"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/molecular-evolution-reading-guide.md"}], "id": "af_e3387f379b15f10e7589f2e7"}
