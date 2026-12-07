@@ -20,6 +20,7 @@ inequality and Parseval's formula.
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [First minimum of the imaginary part on Siegel's fundamental domain](first-minimum-on-siegel-s-fundamental-domain.md)
+- [The injectivity diameter of a reduced period matrix](min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
 - [The real inequality behind the simplified matrix lemma](real-inequality-for-the-matrix-lemma.md)
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
