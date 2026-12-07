@@ -4,14 +4,12 @@ Let $P$ be a [finite ground normal logic program](normal-logic-program.md). An i
 
 Supported models need not be minimal: the program $p \leftarrow p$ has the supported models $\emptyset$ and $\{p\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normal logic program](normal-logic-program.md)
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
