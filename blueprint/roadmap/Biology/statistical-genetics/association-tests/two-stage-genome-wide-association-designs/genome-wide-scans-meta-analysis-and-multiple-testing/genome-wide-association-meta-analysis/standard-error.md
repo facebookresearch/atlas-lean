@@ -1,4 +1,4 @@
 # Standard Error
 
-Standard error from the normalized pooling weights and the study total variances.
-The nonnegative plug-in between-study variance is held fixed in this calculation.
+For fixed `τsq`, the standard error is the square root of the sum of `wᵢ² (vᵢ + τsq)`, where
+`wᵢ` are the normalized inverse-total-variance weights.

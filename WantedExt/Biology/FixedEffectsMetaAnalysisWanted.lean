@@ -19,16 +19,18 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.MetaAnalysis
 open WantedExt.Probability.Statistics.DerSimonianLairdWanted
 
-/-- Standard error from the normalized pooling weights and the study total variances.
-The nonnegative plug-in between-study variance is held fixed in this calculation. -/
+/-- For fixed `τsq`, the standard error is the square root of the sum of `wᵢ² (vᵢ + τsq)`, where
+`wᵢ` are the normalized inverse-total-variance weights. -/
 noncomputable def standardError {k : ℕ} (v : Fin k → ℝ) (τsq : ℝ) : ℝ :=
   Real.sqrt (∑ i, inverseVarianceWeights (fun j => v j + τsq) i ^ 2 * (v i + τsq))
 
-/-- Conventional fixed-effects (`τsq = 0`) or plug-in random-effects z statistic. -/
+/-- The pooled estimate divided by its standard error, with `τsq = 0` for fixed effects and the
+fixed plug-in value for random effects. -/
 noncomputable def zStatistic {k : ℕ} (v : Fin k → ℝ) (τsq : ℝ) (x : Fin k → ℝ) : ℝ :=
   pooledEstimate v τsq x / standardError v τsq
 
-/-- Independent Gaussian study likelihood for a common mean and fixed total variances. -/
+/-- The product over studies of the Gaussian densities at the observed effects `x i`, with common
+mean `m` and variance `(v i + τsq).toNNReal`. -/
 noncomputable def gaussianLikelihood {k : ℕ} (v : Fin k → ℝ) (τsq : ℝ)
     (x : Fin k → ℝ) (m : ℝ) : ℝ :=
   ∏ i, gaussianPDFReal m (Real.toNNReal (v i + τsq)) (x i)
@@ -51,11 +53,13 @@ its standard error is the inverse square root of the total inverse variance, its
 is standard normal under the null, and minus twice the log likelihood ratio is its square.
 
 The same algebra holds for the conventional random-effects statistic when a nonnegative
-estimated between-study variance is held fixed under both hypotheses. Equal sampling
-variances give identical pooled estimates, a larger random-effects standard error, a smaller
-squared z statistic, and a larger conventional two-sided p-value. This ordering can fail for
-unequal variances: estimates `(1, -4)` and variances `(1, 4)` have DerSimonian–Laird estimate
-`10`, fixed-effects z statistic zero, and random-effects squared z statistic `18/77`.
+estimated between-study variance is held fixed under both hypotheses. With equal sampling
+variances the pooled estimates agree; the random-effects standard error is at least the
+fixed-effects standard error, its squared z statistic is at most the fixed-effects squared z
+statistic, and its conventional two-sided p-value is at least the fixed-effects p-value. This
+ordering can fail for unequal variances: estimates `(1, -4)` and variances `(1, 4)` have
+DerSimonian–Laird estimate `10`, fixed-effects z statistic zero, and random-effects squared z
+statistic `18/77`.
 
 The finite, nonempty study family and strictly positive variances are the Gaussian model's
 background conditions. Deterministic clauses apply to every observation vector; the null-law
@@ -65,7 +69,10 @@ asserted for a data-dependent random-effects statistic.
 Source: B. Han and E. Eskin, "Random-effects model aimed at discovering associations in
 meta-analysis of genome-wide association studies", Am. J. Hum. Genet. 88 (2011), 586–598,
 Material and Methods, "FE Approach", "RE Approach", and "RE Assumes Heterogeneity under the
-Null Hypothesis", Equations (3)–(5), https://doi.org/10.1016/j.ajhg.2011.04.014. -/
+Null Hypothesis", Equations (3)–(5), https://doi.org/10.1016/j.ajhg.2011.04.014.
+
+The cited sections do not give the numerical example with estimates `(1, -4)` and variances
+`(1, 4)`; it is a separate clause of this wanted statement. -/
 public theorem_wanted fixedEffects_likelihoodRatio (k : ℕ) (hk : 0 < k)
     (v : Fin k → ℝ) (hv : ∀ i, 0 < v i) (x : Fin k → ℝ) :
     (∀ τsq : ℝ, 0 ≤ τsq →
