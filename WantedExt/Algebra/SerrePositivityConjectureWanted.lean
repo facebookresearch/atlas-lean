@@ -56,8 +56,8 @@ def conjecture : Prop :=
         (ModuleCat.of R (R ⧸ Q))
 
 /--
-**The statement that** for every regular local ring `R` and all prime ideals `P` and `Q` of `R` such
-that `(R ⧸ P) ⊗[R] (R ⧸ Q)` has finite length and
+**Serre's positivity conjecture.** The statement that for every regular local ring `R` and all prime
+ideals `P` and `Q` of `R` such that `(R ⧸ P) ⊗[R] (R ⧸ Q)` has finite length and
 `ringKrullDim (R ⧸ P) + ringKrullDim (R ⧸ Q) = ringKrullDim R`, the integer
 `intersectionMultiplicity R (ModuleCat.of R (R ⧸ P)) (ModuleCat.of R (R ⧸ Q))` is positive. For
 `M N : ModuleCat R`, `intersectionMultiplicity R M N` is
