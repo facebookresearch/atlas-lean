@@ -2,6 +2,7 @@
 
 - [Contextual decision processes and Bellman rank](bellman-rank.md)
 - [Eluder dimension](eluder-dimension.md)
+- [Eluder dimension of linear models](eluder-dimension-of-linear-models.md)
 - [Contextual decision processes with low Bellman rank are PAC learnable](low-bellman-rank-pac-learnable.md)
 - [Bellman rank of tabular and low-rank MDPs](bellman-rank-examples.md)
 - [Bellman eluder dimension](bellman-eluder-dimension.md)
