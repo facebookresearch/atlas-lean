@@ -338,12 +338,13 @@ positive contact rates and `γ` recovery rates on a nonempty finite set of group
    `χ = (∑ j, 1 / β j)⁻¹ - g`.
 
 Source's version: Theorem 2.1 (item 1) and Corollary 2.2 (item 2) are stated for the model, whose
-recovery rates are nonnegative, and the remark between them gives item 3. Corollary 2.2 fails when
-a recovery rate is zero, which is why item 2 assumes every recovery rate positive.
+recovery rates are nonnegative, and the remark between them gives item 3. Item 2 assumes every
+recovery rate positive.
 
 Source: R. McVinish, P. K. Pollett and A. Shausan, "Limiting the spread of disease through altered
 migration patterns", J. Theor. Biol. 393 (2016), 60–66; numbering of arXiv:1508.00293v2 (the
-version read), §2.1, Theorem 2.1, Corollary 2.2 and the remark between them. -/
+version read), §2.1, Theorem 2.1, Corollary 2.2 and the remark between them; item 1 for recovery
+rates of any sign is derived here. -/
 theorem minimax_growthRate [Nonempty ι] {β γ : ι → ℝ} (hβ : ∀ i, 0 < β i) :
     ((∀ i, -minimaxRate β γ < γ i) →
       optimalDistribution β γ ∈ susceptibleDistributions ∧
