@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted
+public import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphsDefs
 
 @[expose] public section
 
@@ -60,20 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed INTERVAL GRAPH COMPLETION instance whose
-graph is an edge graph. -/
-def WellFormed (i : IntervalGraphCompletionInstance) : Prop :=
-  IntervalGraphCompletion.WellFormed i ∧ MetaMathlibExt.SimpleGraph.IsLineGraph (Graph i)
-
-open Classical in
-/-- INTERVAL GRAPH COMPLETION for edge graphs as a decision problem over bitstrings. -/
-noncomputable def intervalGraphCompletionLineGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntervalGraphCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ IntervalGraphCompletionFeasible i)
-  | none => false
 
 /-- **INTERVAL GRAPH COMPLETION for edge graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

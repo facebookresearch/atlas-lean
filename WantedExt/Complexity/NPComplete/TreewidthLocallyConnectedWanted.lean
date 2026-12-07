@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TreewidthWanted
+public import CSLibExt.Complexity.NPComplete.TreewidthLocallyConnectedDefs
 
 @[expose] public section
 
@@ -75,20 +73,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed TREEWIDTH instance (simple edge list) whose
-graph is locally connected (every open neighbourhood induces a connected graph). -/
-def LocallyConnectedWellFormed (i : TreewidthInstance) : Prop :=
-  WellFormed i ∧ ∀ v, ((Graph i).induce ((Graph i).neighborSet v)).Connected
-
-open Classical in
-/-- TREEWIDTH on locally connected graphs as a decision problem over bitstrings. -/
-noncomputable def treewidthLocallyConnectedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TreewidthInstance) x with
-  | some i => decide (LocallyConnectedWellFormed i ∧ TreewidthFeasible i)
-  | none => false
 
 /-- **TREEWIDTH on locally connected graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

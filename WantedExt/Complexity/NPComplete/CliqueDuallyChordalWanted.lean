@@ -28,10 +28,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CliqueClawFreeWanted
-public import WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted
+public import CSLibExt.Complexity.NPComplete.CliqueDuallyChordalDefs
 
 @[expose] public section
 
@@ -49,14 +46,15 @@ QUESTION: does `G` contain a clique of size `K` or more, that is, a subset `V' �
 
 This is CLIQUE ([GT19]) on the ISGCI class `gc_185`. Dually chordal graphs are those with a
 maximum neighbourhood ordering; the predicate is `IndependentSetDuallyChordal.DuallyChordal`,
-which states ISGCI's definition and is reused here unchanged.
+which states ISGCI's definition and is reused in `CliqueDuallyChordalDefs` unchanged.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsClique`) are those of the edge-list CLIQUE
 statement on `main`, `WantedExt.Complexity.NPComplete.CliqueClawFreeWanted`, whose claw-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT19]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `CliqueDuallyChordalDefs` does not use.
+`WellFormed` in `CliqueDuallyChordalDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT19]'s instance class), and the class.
 
 Reduction from CLIQUE: adding a vertex adjacent to all others yields a dually chordal graph (any
 ordering that puts the new vertex last is a maximum neighbourhood ordering, the new vertex being
@@ -81,22 +79,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) that is dually
-chordal, and `0 < K ≤ |V|`. -/
-def WellFormed (i : CliqueClawFreeInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    DuallyChordal (Graph i) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- CLIQUE on dually chordal graphs as a decision problem over bitstrings. -/
-noncomputable def cliqueDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CliqueClawFreeInstance) x with
-  | some i => decide (WellFormed i ∧ CliqueClawFreeFeasible i)
-  | none => false
 
 /-- **CLIQUE on dually chordal graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

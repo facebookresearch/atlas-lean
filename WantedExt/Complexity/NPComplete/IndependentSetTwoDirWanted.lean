@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted
-public import WantedExt.Complexity.NPComplete.TwoDirRecognitionWanted
+public import CSLibExt.Complexity.NPComplete.IndependentSetTwoDirDefs
 
 @[expose] public section
 
@@ -53,9 +50,9 @@ their segments share a point; that module explains why these representations giv
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
-whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
-`WellFormed` here asks for the simple edge list of `TwoDirRecognition.WellFormed`, the class, and
-`0 < K ≤ |V|` ([GT20]'s instance class).
+whose triangle-free restriction lives only in its `WellFormed`, which `IndependentSetTwoDirDefs`
+does not use. `WellFormed` in `IndependentSetTwoDirDefs` asks for the simple edge list of
+`TwoDirRecognition.WellFormed`, the class, and `0 < K ≤ |V|` ([GT20]'s instance class).
 
 Kratochvíl and Nešetřil's reduction maps a planar graph of maximum degree 4 to a subdivision
 together with a 2-DIR representation of it, so the problem is NP-hard with the graph given
@@ -72,21 +69,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
-(`TwoDirRecognition.WellFormed`), the graph is a 2-DIR graph, and `0 < K ≤ n`. -/
-def WellFormed (i : TriangleFreeIndependentSetInstance) : Prop :=
-  TwoDirRecognition.WellFormed (i.1, i.2.1) ∧ TwoDirRecognition.IsTwoDir (Graph i) ∧
-    0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-open Classical in
-/-- INDEPENDENT SET on 2-DIR graphs as a decision problem over bitstrings. -/
-noncomputable def independentSetTwoDirDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TriangleFreeIndependentSetInstance) x with
-  | some i => decide (WellFormed i ∧ TriangleFreeIndependentSetFeasible i)
-  | none => false
 
 /-- **INDEPENDENT SET on 2-DIR graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

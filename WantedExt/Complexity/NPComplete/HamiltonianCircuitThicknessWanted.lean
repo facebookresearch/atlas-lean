@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitThicknessDefs
 
 @[expose] public section
 
@@ -70,28 +67,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The GRAPH THICKNESS instance with the same vertex count and edge list and the bound `k`. -/
-def withThickness (k : ℕ) (i : HamiltonianCycleUndirectedInstance) :
-    GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2, k)
-
-/-- Well-formedness of an instance for the fixed thickness bound `k`: a well-formed HAMILTONIAN
-CIRCUIT instance (a simple edge list on `Fin n`, `n > 0`) whose graph has thickness at most
-`k`. -/
-def WellFormed (k : ℕ) (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧
-    GraphThickness.GraphThicknessFeasible (withThickness k i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on graphs of thickness at most `k`, for the fixed `k`, as a decision
-problem over bitstrings. -/
-noncomputable def hamiltonianCircuitThicknessDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN CIRCUIT on graphs of thickness at most `k` belongs to NP for every fixed `k ≥
 1`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

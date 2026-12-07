@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
 
 @[expose] public section
 
@@ -57,36 +54,6 @@ SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev GraphThicknessInstance := ℕ × List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range), and `0 < K`. -/
-def WellFormed (i : GraphThicknessInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    0 < i.2.2
-
-/-- The edges `Eᵢ = f⁻¹(c)` of class `c` of an assignment `f` of the edges to `K` classes. -/
-def edgeClass (i : GraphThicknessInstance) (f : Fin i.2.1.length → Fin i.2.2) (c : Fin i.2.2) :
-    List (ℕ × ℕ) :=
-  ((List.finRange i.2.1.length).filter fun e => f e = c).map i.2.1.get
-
-/-- Each position of the edge list can be assigned to one of `K` possibly empty layers so that the
-graph on `Fin n` of each layer's entries is planar; that graph drops loops and out-of-range
-pairs, and repeated or reversed pairs give one edge. -/
-def GraphThicknessFeasible (i : GraphThicknessInstance) : Prop :=
-  ∃ f : Fin i.2.1.length → Fin i.2.2, ∀ c,
-    (Cslib.Complexity.Karp.edgeGraph i.1 (edgeClass i f c)).IsPlanar
-
-open Classical in
-/-- GRAPH THICKNESS as a decision problem over bitstrings. -/
-noncomputable def graphThicknessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphThicknessInstance) x with
-  | some i => decide (WellFormed i ∧ GraphThicknessFeasible i)
-  | none => false
 
 /-- **GRAPH THICKNESS belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

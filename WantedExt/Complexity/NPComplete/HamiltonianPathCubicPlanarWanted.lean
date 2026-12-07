@@ -27,11 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathCubicPlanarDefs
 
 @[expose] public section
 
@@ -71,21 +67,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN PATH instance whose graph is
-cubic (every vertex has degree exactly `3`) and planar. -/
-def CubicPlanarWellFormed (i : HamiltonianPathUndirectedInstance) : Prop :=
-  WellFormed i ∧ (Graph i).IsRegularOfDegree 3 ∧ (Graph i).IsPlanar
-
-open Classical in
-/-- HAMILTONIAN PATH on cubic planar graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathCubicPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathUndirectedInstance) x with
-  | some i => decide (CubicPlanarWellFormed i ∧ HamiltonianPathUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN PATH on cubic planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/

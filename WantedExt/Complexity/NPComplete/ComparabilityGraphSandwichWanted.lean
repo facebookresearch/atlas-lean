@@ -18,10 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Order.Defs.Unbundled
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntervalGraphSandwichWanted
+public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
 
 @[expose] public section
 
@@ -51,27 +48,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `H` is a comparability graph: some strict partial order `r` on the vertices makes two
-vertices adjacent exactly when they are comparable (`r` orients each edge transitively). -/
-def IsComparabilityGraph {V : Type*} (H : SimpleGraph V) : Prop :=
-  ∃ r : V → V → Prop, IsStrictOrder V r ∧ ∀ u v, H.Adj u v ↔ r u v ∨ r v u
-
-/-- Some comparability graph `H` on the same vertices contains every required edge and only
-allowed edges. -/
-def ComparabilityGraphSandwichFeasible
-    (i : IntervalGraphSandwich.IntervalGraphSandwichInstance) : Prop :=
-  ∃ H : SimpleGraph (Fin i.1), IntervalGraphSandwich.Lower i ≤ H ∧
-    H ≤ IntervalGraphSandwich.Upper i ∧ IsComparabilityGraph H
-
-open Classical in
-/-- COMPARABILITY GRAPH SANDWICH as a decision problem over bitstrings. -/
-noncomputable def comparabilityGraphSandwichDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntervalGraphSandwich.IntervalGraphSandwichInstance) x with
-  | some i => decide (IntervalGraphSandwich.WellFormed i ∧ ComparabilityGraphSandwichFeasible i)
-  | none => false
 
 /-- **COMPARABILITY GRAPH SANDWICH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

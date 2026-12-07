@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphThicknessWanted
+public import CSLibExt.Complexity.NPComplete.GraphThicknessTwoDefs
 
 @[expose] public section
 
@@ -51,22 +49,6 @@ and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
 `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev GraphThicknessTwoInstance := ℕ × List (ℕ × ℕ)
-
-/-- The GRAPH THICKNESS instance with the same graph and bound `K = 2`. -/
-def withBound (i : GraphThicknessTwoInstance) : GraphThickness.GraphThicknessInstance :=
-  (i.1, i.2, 2)
-
-open Classical in
-/-- GRAPH THICKNESS 2 as a decision problem over bitstrings. -/
-noncomputable def graphThicknessTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphThicknessTwoInstance) x with
-  | some i => decide (GraphThickness.WellFormed (withBound i) ∧
-      GraphThickness.GraphThicknessFeasible (withBound i))
-  | none => false
 
 /-- **GRAPH THICKNESS 2 belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

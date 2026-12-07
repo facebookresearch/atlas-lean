@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDuallyChordalDefs
 
 @[expose] public section
 
@@ -49,8 +46,8 @@ This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) on the ISGCI
 of `v` if `N[w] ⊆ N[u]` for all `w ∈ N[v]`; a vertex ordering `v₁ … vₙ` is a maximum
 neighbourhood ordering if each `vᵢ` has a maximum neighbour in the subgraph `Gᵢ` induced by
 `vᵢ, …, vₙ`; a graph is dually chordal if it has a maximum neighbourhood ordering. This is
-`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalWanted`), reused
-here.
+`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalWanted`), reused in
+`PartitionIntoCliquesDuallyChordalDefs`.
 
 ISGCI lists Clique cover as NP-complete on dually chordal graphs, with the reduction in its
 reference note 1504: adding to a graph `G` a vertex `v` adjacent to all other vertices gives a
@@ -69,7 +66,7 @@ The instance, the graph, the parent well-formedness condition (a simple edge lis
 (`PartitionIntoCliques.PartitionIntoCliquesInstance`, `PartitionIntoCliques.Graph`,
 `PartitionIntoCliques.WellFormed`, `PartitionIntoCliques.PartitionIntoCliquesFeasible`: a block
 map `c : V → Fin k` for some `k ≤ K` whose blocks are cliques; empty blocks are allowed and
-harmless); this module adds the class to well-formedness.
+harmless); `PartitionIntoCliquesDuallyChordalDefs` adds the class to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -79,20 +76,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed PARTITION INTO CLIQUES instance (a simple edge
-list on the vertices `0, ..., n - 1` and `0 < K ≤ n`) whose graph is dually chordal. -/
-def WellFormed (i : PartitionIntoCliquesInstance) : Prop :=
-  PartitionIntoCliques.WellFormed i ∧ DuallyChordal (Graph i)
-
-open Classical in
-/-- PARTITION INTO CLIQUES on dually chordal graphs as a decision problem over bitstrings. -/
-noncomputable def partitionIntoCliquesDuallyChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoCliquesInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
-  | none => false
 
 /-- **PARTITION INTO CLIQUES on dually chordal graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

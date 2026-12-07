@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphsWanted
-public import WantedExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalSplitDefs
 
 @[expose] public section
 
@@ -73,22 +70,6 @@ proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved 
 turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
 membership into NP-completeness.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance on split graphs
-(`HamiltonianCircuitSplitGraphs.WellFormed`) whose graph is strongly chordal. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCircuitSplitGraphs.WellFormed i ∧
-    StronglyChordalSplitHamiltonianPath.IsStronglyChordal (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on strongly chordal split graphs as a decision problem over
-bitstrings. -/
-noncomputable def hamiltonianCircuitStronglyChordalSplitDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN CIRCUIT on strongly chordal split graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

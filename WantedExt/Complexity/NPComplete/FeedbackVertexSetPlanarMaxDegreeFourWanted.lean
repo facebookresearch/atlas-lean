@@ -26,11 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -51,10 +47,10 @@ straight-line drawing, which by Fáry's theorem exists exactly for planar graphs
 bound uses Mathlib's `SimpleGraph.degree` (ISGCI class `gc_909`: planar, and every vertex has
 degree at most 4). The instance, its graph, its well-formedness (a simple edge list) and the
 question (`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`FeedbackVertexSetWanted`); this module adds the class restriction to well-formedness. The
-problem is polynomial for maximum degree `3` (Ueno, Kajitani and Gotoh 1988), so the bound `4`
-is where hardness starts. Planarity and degrees are checked in polynomial time, so the
-restricted problem is in NP.
+(`FeedbackVertexSetWanted`); `FeedbackVertexSetPlanarMaxDegreeFourDefs` adds the class restriction
+to well-formedness. The problem is polynomial for maximum degree `3` (Ueno, Kajitani and Gotoh
+1988), so the bound `4` is where hardness starts. Planarity and degrees are checked in polynomial
+time, so the restricted problem is in NP.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -64,21 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is
-planar with every degree at most `4`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ (Graph i).IsPlanar ∧ ∀ v, (Graph i).degree v ≤ 4
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetPlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on planar graphs of maximum degree 4 belongs to NP.** A yes-instance has
 a polynomially bounded certificate checkable in polynomial time. -/

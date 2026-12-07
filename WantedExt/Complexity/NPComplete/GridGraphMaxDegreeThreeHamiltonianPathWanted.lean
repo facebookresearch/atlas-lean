@@ -25,11 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted
-public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.GridGraphMaxDegreeThreeHamiltonianPathDefs
 
 @[expose] public section
 
@@ -76,24 +72,6 @@ proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved 
 turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
 membership into NP-completeness.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: the listed points are pairwise distinct, the grid graph is a
-well-formed HAMILTONIAN PATH instance (at least one point), and every point has at most `3`
-neighbours in it. -/
-def WellFormed (i : GridGraphHamiltonianCircuitInstance) : Prop :=
-  GridGraphHamiltonianCircuit.WellFormed i ∧
-    HamiltonianPathUndirected.WellFormed (toHamiltonianInstance i) ∧
-    ∀ v, (HamiltonianPathUndirected.Graph (toHamiltonianInstance i)).degree v ≤ 3
-
-open Classical in
-/-- HAMILTONIAN PATH IN GRID GRAPHS OF MAXIMUM DEGREE 3 as a decision problem over bitstrings. -/
-noncomputable def gridGraphMaxDegreeThreeHamiltonianPathDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GridGraphHamiltonianCircuitInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianPathUndirectedFeasible (toHamiltonianInstance i))
-  | none => false
 
 /-- **HAMILTONIAN PATH IN GRID GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

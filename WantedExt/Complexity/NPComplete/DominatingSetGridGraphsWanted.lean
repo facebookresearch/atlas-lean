@@ -20,10 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
-public import WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetGridGraphsDefs
 
 @[expose] public section
 
@@ -64,32 +61,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- An instance: the list `V` of points (each a pair of integer coordinates, each coordinate an
-integer `a - b` given as the pair `(a, b)`) and the bound `K`. Vertices are positions in the
-list; distinct points are checked by `WellFormed`. -/
-abbrev DominatingSetGridGraphsInstance := GridGraphHamiltonianCircuitInstance × ℕ
-
-/-- The grid graph and the bound as a DOMINATING SET instance: one vertex per position of `V`
-(repeated points counted separately), the grid edges, and `K`. -/
-def toDominatingSetInstance (i : DominatingSetGridGraphsInstance) :
-    DominatingSet.DominatingSetInstance :=
-  (i.1.length, gridEdges i.1, i.2)
-
-/-- Well-formedness of an instance: the listed points are pairwise distinct (`V` is a set), and
-`0 < K ≤ |V|`. -/
-def WellFormed (i : DominatingSetGridGraphsInstance) : Prop :=
-  GridGraphHamiltonianCircuit.WellFormed i.1 ∧ 0 < i.2 ∧ i.2 ≤ i.1.length
-
-open Classical in
-/-- DOMINATING SET for grid graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetGridGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetGridGraphsInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ DominatingSet.DominatingSetFeasible (toDominatingSetInstance i))
-  | none => false
 
 /-- **DOMINATING SET for grid graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

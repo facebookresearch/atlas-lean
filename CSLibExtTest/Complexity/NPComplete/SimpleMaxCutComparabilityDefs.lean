@@ -1,0 +1,125 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import CSLibExt.Complexity.NPComplete.SimpleMaxCutComparabilityDefs
+import Mathlib.Tactic.FinCases
+
+namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutComparability
+
+open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
+open MetaMathlibExt.Complexity.NPComplete.MaxCut (MaxCutInstance MaxCutFeasible)
+
+/-- On a decoded instance the decision problem is well-formedness and feasibility. -/
+example (i : SimpleMaxCutComparabilityInstance) :
+    simpleMaxCutComparabilityDec (bitEncode i) = true ↔
+      WellFormed i ∧ SimpleMaxCutComparabilityFeasible i := by
+  simp [simpleMaxCutComparabilityDec, bitDecode_bitEncode]
+
+/-- The triangle on `0, 1, 2` with bound `K`. -/
+private abbrev tri (K : ℕ) : MaxCutInstance := (3, [(0, 1), (1, 2), (0, 2)], K)
+
+/-- The side `{0}` cuts the two edges at `0`. -/
+private theorem tri_two : MaxCutFeasible (tri 2) :=
+  ⟨{0}, by decide, [(0, 1), (0, 2)], by decide, by decide, by decide⟩
+
+/-- No cut of the triangle has size `3`: an odd cycle cannot have every edge cross. -/
+private theorem tri_not_three : ¬ MaxCutFeasible (tri 3) := by
+  rintro ⟨S, -, cut, hsub, hlen, hcross⟩
+  obtain rfl : cut = [(0, 1), (1, 2), (0, 2)] := hsub.eq_of_length_le (by simpa using hlen)
+  have a := hcross (0, 1) (by simp)
+  have b := hcross (1, 2) (by simp)
+  have c := hcross (0, 2) (by simp)
+  by_cases h0 : 0 ∈ S <;> by_cases h1 : 1 ∈ S <;> by_cases h2 : 2 ∈ S <;> simp_all
+
+open ComparabilityGraphSandwich (IsComparabilityGraph)
+
+/-- The order `0 < 1 < 2` orients the triangle transitively. -/
+private theorem triEdges_isComparability :
+    IsComparabilityGraph (Cslib.Complexity.Karp.edgeGraph 3 [(0, 1), (1, 2), (0, 2)]) := by
+  refine ⟨(· < ·), inferInstance, fun u v => ?_⟩
+  simp only [Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+  fin_cases u <;> fin_cases v <;> decide
+
+/-- The 5-cycle `0 - 1 - 2 - 3 - 4 - 0` is not a comparability graph. Two consecutive edges
+cannot both point forward, or transitivity would join two vertices at distance two; so the
+direction of the edges alternates around the cycle, which has odd length. -/
+private theorem c5_not_isComparability :
+    ¬ IsComparabilityGraph
+      (Cslib.Complexity.Karp.edgeGraph 5 [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)]) := by
+  rintro ⟨r, hr, hadj⟩
+  have adj : ∀ u v : Fin 5, r u v ∨ r v u ↔
+      u ≠ v ∧ (((u : ℕ), (v : ℕ)) ∈ [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)] ∨
+        ((v : ℕ), (u : ℕ)) ∈ [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)]) := fun u v => by
+    rw [← hadj]
+    simp [Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+  have e : ∀ u v : Fin 5, ((u : ℕ) + 1) % 5 = v → r u v ∨ r v u := fun u v h =>
+    (adj u v).2 (by fin_cases u <;> fin_cases v <;> simp_all)
+  have n : ∀ u v : Fin 5, ((u : ℕ) + 2) % 5 = v → ¬ r u v ∧ ¬ r v u := fun u v h => by
+    have := (adj u v).not.2 (by fin_cases u <;> fin_cases v <;> simp_all)
+    tauto
+  have t : ∀ {a b c : Fin 5}, r a b → r b c → r a c := fun h₁ h₂ => hr.trans _ _ _ h₁ h₂
+  have e01 := e 0 1 rfl; have e12 := e 1 2 rfl; have e23 := e 2 3 rfl
+  have e34 := e 3 4 rfl; have e40 := e 4 0 rfl
+  have n02 := n 0 2 rfl; have n13 := n 1 3 rfl; have n24 := n 2 4 rfl
+  have n30 := n 3 0 rfl; have n41 := n 4 1 rfl
+  rcases e01 with h01 | h10 <;> rcases e12 with h12 | h21 <;> rcases e23 with h23 | h32 <;>
+    rcases e34 with h34 | h43 <;> rcases e40 with h40 | h04
+  all_goals first
+    | exact n02.1 (t h01 h12) | exact n02.2 (t h21 h10) | exact n13.1 (t h12 h23)
+    | exact n13.2 (t h32 h21) | exact n24.1 (t h23 h34) | exact n24.2 (t h43 h32)
+    | exact n30.1 (t h34 h40) | exact n30.2 (t h04 h43) | exact n41.1 (t h40 h01)
+    | exact n41.2 (t h10 h04)
+
+/-- The question is exactly MAXIMUM CUT's. -/
+example (i : SimpleMaxCutComparabilityInstance) :
+    SimpleMaxCutComparabilityFeasible i ↔ MaxCutFeasible i := Iff.rfl
+
+/-- The triangle is a comparability graph with a cut of size `2`: accepted with `K = 2`. -/
+example : simpleMaxCutComparabilityDec (bitEncode (tri 2)) = true := by
+  have hw : WellFormed (tri 2) :=
+    ⟨by unfold MaxCut.WellFormed; decide, triEdges_isComparability, by decide⟩
+  simp [simpleMaxCutComparabilityDec, bitDecode_bitEncode, hw, SimpleMaxCutComparabilityFeasible,
+    tri_two]
+
+/-- The triangle is a well-formed comparability instance with no cut of size `3`: rejected. -/
+example : WellFormed (tri 3) ∧ simpleMaxCutComparabilityDec (bitEncode (tri 3)) = false :=
+  ⟨⟨by unfold MaxCut.WellFormed; decide, triEdges_isComparability, by decide⟩,
+    by simp [simpleMaxCutComparabilityDec, bitDecode_bitEncode,
+      SimpleMaxCutComparabilityFeasible, tri_not_three]⟩
+
+/-- The 5-cycle has a cut of size `4` (side `{0, 2}`), but it is not a comparability graph:
+rejected. -/
+example : MaxCutFeasible ((5, [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)], 4) : MaxCutInstance) ∧
+    simpleMaxCutComparabilityDec
+      (bitEncode ((5, [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)], 4) : MaxCutInstance)) =
+      false := by
+  have hw : ¬ WellFormed ((5, [(0, 1), (1, 2), (2, 3), (3, 4), (0, 4)], 4) : MaxCutInstance) :=
+    fun h => c5_not_isComparability h.2.1
+  exact ⟨⟨{0, 2}, by decide, [(0, 1), (1, 2), (2, 3), (0, 4)], by decide, by decide, by decide⟩,
+    by simp [simpleMaxCutComparabilityDec, bitDecode_bitEncode, hw]⟩
+
+/-- The empty side and the empty cut meet the bound `0`, but `K = 0` is malformed. -/
+example : MaxCutFeasible ((1, [], 0) : MaxCutInstance) ∧
+    simpleMaxCutComparabilityDec (bitEncode ((1, [], 0) : MaxCutInstance)) = false := by
+  have hw : ¬ WellFormed ((1, [], 0) : MaxCutInstance) := fun h => absurd h.2.2 (by decide)
+  exact ⟨⟨∅, by decide, [], by decide, by decide, by decide⟩,
+    by simp [simpleMaxCutComparabilityDec, bitDecode_bitEncode, hw]⟩
+
+/-- A reversed copy of an edge is malformed, although the side `{0}` cuts both copies. -/
+example : MaxCutFeasible ((2, [(0, 1), (1, 0)], 2) : MaxCutInstance) ∧
+    ¬ WellFormed ((2, [(0, 1), (1, 0)], 2) : MaxCutInstance) :=
+  ⟨⟨{0}, by decide, [(0, 1), (1, 0)], by decide, by decide, by decide⟩,
+    fun h => absurd h.1 (by unfold MaxCut.WellFormed; decide)⟩
+
+/-- A lone continuation bit decodes to no instance and is rejected. -/
+example : simpleMaxCutComparabilityDec [true] = false := by
+  have h : bitDecode (α := SimpleMaxCutComparabilityInstance) [true] = none := rfl
+  simp [simpleMaxCutComparabilityDec, h]
+
+end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutComparability
