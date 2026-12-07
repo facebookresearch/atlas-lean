@@ -64,6 +64,10 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/preclinical-model-systems/README.md"}], "id": "af_6b5a5e9e45dd46e8b0a5be62"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/preclinical-model-systems/species-and-model-system-scope.md"}], "id": "af_3da9e9f1d1544196a91cbf93", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/immune-and-nucleic-acid-engineering/preclinical-model-systems/structural-definition-and-batch-heterogeneity.md"}], "id": "af_3ea33c87a69543e48c1560a8", "extensions": {"org.autoform": {"not_ready": true}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/glycerolipid-synthesis/README.md"}], "id": "af_da50a32fbb1cc2d97dd2a6b1"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/glycerolipid-synthesis/net-reaction-of-triacylglycerol-synthesis.md"}], "id": "af_53ea7c4b5ce9de78e443843d", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/glycerolipid-synthesis/triacylglycerol-resynthesis-by-the-monoacylglycerol-pathway.md"}], "id": "af_f82c007c2d0199aec732774e", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/glycerolipid-synthesis/net-reaction-of-phosphatidylcholine-synthesis-from-choline.md"}], "id": "af_2138592930b53834de15c8a0", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/README.md"}], "id": "af_02a0b21c18aacd9533e67ad3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/adenylate-energy-charge.md"}], "id": "af_53755ac4e51aacd2c67bf80d", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/metabolism-and-bioenergetics/atp-equivalent-count-of-a-reaction.md"}], "id": "af_d862fa88840e34fc3e70c664"}
