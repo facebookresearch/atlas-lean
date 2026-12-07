@@ -18,11 +18,9 @@ $$
 
 where each bar is the arithmetic mean of the background over its indicated set. Thus equal mean backgrounds suffice for an unbiased estimate; independence of the pixel noises is not necessary. If the background set also contains bead light, the right side gains the term $-(n/m)\sum_{j\in B}s_j$. The target is the signal *inside the chosen region*, not the brightness of the entire bead in three dimensions.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None beyond linearity of finite sums and expectation.
 

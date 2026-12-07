@@ -16,3 +16,5 @@ Biological engineers work in both directions: predict a reading from a physical 
 - [Inferring tracer conductance from two absorbance contrasts](conductance-from-two-calibrated-absorbance-contrasts.md)
 - [Background-corrected integrated fluorescence](background-corrected-integrated-bead-fluorescence.md)
 - [Uncertainty from a finite fluorescence background estimate](uncertainty-of-background-corrected-integrated-fluorescence.md)
+
+- [Background Corrected Fluorescence](background-corrected-fluorescence.md)
