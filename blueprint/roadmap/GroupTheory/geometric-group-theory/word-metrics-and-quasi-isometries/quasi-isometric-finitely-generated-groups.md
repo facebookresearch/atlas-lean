@@ -4,15 +4,13 @@ Let $G$ be a finitely generated group. For a finite generating set $S$ of $G$, t
 
 Since the identity map is bi-Lipschitz between the word metrics of any two finite generating sets, "some" may be replaced by "every" in both definitions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quasi-isometric spaces](../../../Geometry/metric-geometry/quasi-isometries/quasi-isometric.md)
 - [Change of finite generating set is bi-Lipschitz](exists-word-length-bilipschitz.md)
 - [Finitely generated group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-
-## Proof depends on
-
-None.
 
 ## Background
 

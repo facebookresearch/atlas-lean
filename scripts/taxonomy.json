@@ -27287,6 +27287,7 @@
   "WantedExt/GroupTheory/QuasiFiniteCentralElementsKourovka9Problem82Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Quasi-finite groups"},
   "WantedExt/GroupTheory/QuasiIdentityBasisFiniteGroupKourovka5Problem50Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Quasivarieties of groups"},
   "WantedExt/GroupTheory/QuasiIdentityBasisFreeGroupKourovka5Problem51Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Bases of identities and quasi-identities"},
+  "WantedExt/GroupTheory/QuasiIsometricFinitelyGeneratedGroupsWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Word metrics and quasi-isometries"},
   "WantedExt/GroupTheory/QuasiNilpotentMaximalSubgroupsKourovka2Problem3Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Quasi-nilpotent groups in the sense of Berkovich and Kravchuk"},
   "WantedExt/GroupTheory/QuasigroupIsotopeVarietyKourovka9Problem4Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
   "WantedExt/GroupTheory/RGroupSeparableKourovka1Problem64Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
