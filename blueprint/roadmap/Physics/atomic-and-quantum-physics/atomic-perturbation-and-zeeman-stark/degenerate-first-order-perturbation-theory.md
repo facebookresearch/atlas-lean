@@ -14,18 +14,6 @@ where $|\psi_\alpha(0)\rangle \in \mathcal{E}_0$ form an orthonormal eigenbasis 
 
 **2. Lifting of degeneracy.** If an eigenvalue $E_\alpha^{(1)}$ of $W$ is simple, its zeroth-order eigenstate $|\psi_\alpha(0)\rangle$ is unique up to a phase and its energy branch separates linearly from all other branches for small $\lambda \ne 0$. In any orthonormal basis $\{|\phi_a\rangle\}_{a=1}^g$ of $\mathcal{E}_0$, the first-order shifts are the roots of $\det(\langle\phi_a|V|\phi_b\rangle - E^{(1)}\delta_{ab}) = 0$.
 
-## Context
-
-Essential finite-dimensional spectral tool for atomic Zeeman and linear Stark splittings, complementing non-degenerate perturbation formulas when unperturbed atomic shells have symmetry degeneracy.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 By Rellich's theorem for Hermitian matrix families $H(\lambda) = H_0 + \lambda V$, the eigenvalues and orthonormal eigenvectors are real-analytic in $\lambda$ near $0$. Expanding the perturbed eigenvalue equation $H(\lambda)|\psi(\lambda)\rangle = E(\lambda)|\psi(\lambda)\rangle$ in powers of $\lambda$ gives $|\psi^{(0)}\rangle \in \mathcal{E}_0$ at order $\lambda^0$, and projecting the order-$\lambda^1$ equation $(H_0 - E_0)|\psi^{(1)}\rangle + (V - E^{(1)})|\psi^{(0)}\rangle = 0$ with $P_0$ annihilates $(H_0 - E_0)|\psi^{(1)}\rangle$ (since $P_0(H_0 - E_0) = 0$) and leaves $P_0 V|\psi^{(0)}\rangle = E^{(1)}|\psi^{(0)}\rangle$.
