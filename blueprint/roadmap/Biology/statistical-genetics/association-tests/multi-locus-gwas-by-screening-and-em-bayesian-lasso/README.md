@@ -1,5 +1,17 @@
 # Multi-locus GWAS by screening and EM Bayesian LASSO
 
+- [Genetic Model](genetic-model.md)
+- [Phenotype](phenotype.md)
+- [Ols Residual](ols-residual.md)
+- [Sample Deviation](sample-deviation.md)
+- [Standardized Genotypes](standardized-genotypes.md)
+- [Scad Penalty](scad-penalty.md)
+- [Supported On](supported-on.md)
+- [Scad Objective](scad-objective.md)
+- [Conditioning Space](conditioning-space.md)
+- [Screen](screen.md)
+- [Fixed Effect Design](fixed-effect-design.md)
+- [Screening Run](screening-run.md)
 - [Iterative sure independence screening with the SCAD penalty](iterative-sure-independence-screening-with-the-scad-penalty.md)
 - [EM algorithm for the multi-locus Bayesian LASSO mixed model](em-algorithm-for-the-bayesian-lasso-mixed-model.md)
 - [LOD score for a marker effect in a multi-locus model](lod-score-for-a-marker-effect-in-a-multi-locus-model.md)
