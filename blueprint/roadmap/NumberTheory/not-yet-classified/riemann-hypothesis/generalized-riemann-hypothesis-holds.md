@@ -1,15 +1,7 @@
 # Generalized riemann hypothesis holds
 
-Claimed to hold (unrefereed): RH and GRH for Dirichlet L-functions are claimed to be proved in the Lean development
-announced by Levent Alpöge on 20 November 2026. The Lean FRO and Mathlib Initiative endorsed the
-verification on 21 November; Andrew Sutherland completed independent kernel and
-statement-comparison checks on 25 November. The registered primitive-character statement follows
-from the reported critical-strip theorem and the classical functional equation/trivial-zero
-classification. This resolution does not cover the omitted Dedekind-zeta generalization. The
-external proof is not imported here. Source: Andrew Sutherland, Verification files for the Lean
-proof of the Riemann Hypothesis, updated 25 November 2026, What was verified, Theorems 1 and
-3-5, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib Initiative, joint statement on the
-Riemann Hypothesis, 21 November 2026,
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/; NIST Digital Library of
+The generalized Riemann hypothesis for Dirichlet $L$-functions states that every non-trivial zero of the $L$-function of a primitive Dirichlet character has real part $1/2$; Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." (E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108).
+
+Source: NIST Digital Library of
 Mathematical Functions, section 25.15, Dirichlet L-functions, functional equation and zeros,
-https://dlmf.nist.gov/25.15. Moved from `OpenConjectures/NumberTheory/RiemannHypothesis`.
+https://dlmf.nist.gov/25.15; E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108, https://www.claymath.org/library/monographs/MPPc.pdf.
