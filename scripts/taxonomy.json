@@ -23035,6 +23035,7 @@
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LinearZROCWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
+  "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticHarvestingNonidentifiabilityWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
   "WantedExt/Biology/LooplessFluxWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Thermodynamic loop law in constraint-based models", "folder": "thermodynamic-loop-law-in-constraint-based-models"},
