@@ -566,7 +566,7 @@ lemma von_neumann_indicator (M N d : ℕ) (hM : 0 < M) (hMN : 2 * N ≤ M)
           (∑ c ∈ C, (omegaPrim M) ^ (-l * c : ℤ)) := by
     convert h_expand using 3
     norm_num [Finset.mul_sum _ _ _, Finset.sum_mul, mul_assoc, mul_left_comm, ← pow_add]
-    try ring_nf
+    ring_nf
     norm_num [zpow_add₀ (show omegaPrim M ≠ 0 from Complex.exp_ne_zero _),
               zpow_sub₀ (show omegaPrim M ≠ 0 from Complex.exp_ne_zero _),
               mul_assoc, mul_comm, mul_left_comm,
@@ -755,7 +755,7 @@ lemma vn_bridge (m : ℕ) (_hm : 0 < m) (L : ℕ) (hL : 0 < L)
         aesop
       rw [ ← h_split, Finset.mul_sum _ _ _ ]
       exact Finset.sum_congr rfl fun x hx => by
-        rw [ if_pos hx ]
+        rw [ ite_eq_left hx ]
         ring
     simp_all +decide [ sub_mul ]
     rw [ Finset.sum_div _ _ _ ]
@@ -1030,7 +1030,7 @@ lemma bad_approx_count_lt (m : ℕ) (hm : 20 ≤ m) :
             rw [Finset.sum_congr rfl fun x hx => by
               rw [show (ω x : ℕ) = ω i
                 from Finset.mem_filter.mp hx |>.2]]
-            simp +decide [mul_assoc, mul_comm, mul_left_comm]
+            simp +decide [mul_assoc, mul_comm]
           · aesop
         -- Reindex the Icc sum as a sum over Fin (2^m).
         have h_sum_eq :
@@ -1207,7 +1207,7 @@ lemma bad_approx_count_lt (m : ℕ) (hm : 20 ≤ m) :
       · -- Sum identity for each ω
         intro ω
         rw [Finset.sum_congr rfl fun x hx =>
-          if_pos ⟨Finset.mem_Icc.mp hx |>.1, Finset.mem_Icc.mp hx |>.2⟩]
+          ite_eq_left ⟨Finset.mem_Icc.mp hx |>.1, Finset.mem_Icc.mp hx |>.2⟩]
         simp +decide [Finset.mul_sum _ _ _, Finset.sum_mul _ _ _,
           div_eq_mul_inv, mul_assoc, mul_left_comm,
           Finset.sum_sub_distrib, sub_mul, mul_sub]
@@ -1763,22 +1763,22 @@ theorem shift_approx_exists : Nonempty ShiftApproxData := by
     if hm : 0 < m then (h_shifts m hm).choose else ∅
   have h_range : ∀ m, 0 < m → shifts m ⊆ Icc 1 (2^m) := by
     intro m hm
-    simp only [shifts, dif_pos hm]
+    simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.1
   have h_card : ∀ m, 0 < m → (shifts m).card ≤ shiftL m := by
     intro m hm
-    simp only [shifts, dif_pos hm]
+    simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.2.2.1
   have h_min : ∀ m, 0 < m → ∀ s ∈ shifts m, 2^m < s * (2 * shiftL m + 2) := by
     intro m hm
-    simp only [shifts, dif_pos hm]
+    simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.2.2.2.1
   refine ⟨⟨shifts, h_range, ?_, ?_, ?_⟩⟩
   · intro m hm
-    simp only [shifts, dif_pos hm]
+    simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.2.1
   · intro m hm N hN E C hE hC hEC
-    simp only [shifts, dif_pos hm]
+    simp only [shifts, dite_eq_left hm]
     exact (h_shifts m hm).choose_spec.2.2.2.2 N hN E C hE hC hEC
   · exact sparse_of_polylog_count shifts h_range 0 (10^10) (by norm_num) (by positivity)
       (count_bound_from_min_shifts shifts h_range h_card h_min)

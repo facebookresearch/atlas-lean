@@ -108,7 +108,7 @@ lemma ncard_eq_unionTranslateCount (A : Set ℕ) (b N : ℕ) :
   rw [Set.add_singleton, ← Set.ncard_coe_finset]
   congr 1
   ext x
-  simp only [Finset.coe_filter, Finset.mem_Ioc, mem_inter_iff, mem_Ioc, mem_setOf_eq]
+  simp only [Finset.coe_filter, Finset.mem_Ioc, mem_inter_iff, mem_Ioc, mem_ofPred_eq]
 
 lemma one_mem_constructB (d : ShiftApproxData) : 1 ∈ constructB d := by
   simp [constructB]
@@ -122,7 +122,7 @@ public theorem conjecture_holds : conjecture := by
   refine ⟨constructB d, not_weak_of_sparse (constructB_sparse d),
     fun α => if 0 < α ∧ α < 1 then erdos_f α else 0, ?_, ?_⟩
   · intro α h0 h1
-    simp only [h0, h1, and_self, if_true]
+    simp only [h0, h1, and_self, ite_true]
     exact erdos_f_pos h0 h1
   · intro A N α
     by_cases hin : 0 < α ∧ α < 1
