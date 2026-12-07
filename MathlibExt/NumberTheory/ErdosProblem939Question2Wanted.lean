@@ -44,10 +44,13 @@ def conjecture : Prop :=
     (Erdos939Sums r).Finite
 
 /-- The set of the four numbers `(u - v) ^ 6`, `12 * u ^ 5 * v`, `40 * u ^ 3 * v ^ 3` and
-`12 * u * v ^ 5`, where `-` is truncated subtraction on `ℕ`. For `v ≤ u` they add up to
-`(u + v) ^ 6`, because `(u + v) ^ 6 - (u - v) ^ 6` is twice the sum of the odd-index terms
-`6 u ^ 5 v`, `20 u ^ 3 v ^ 3` and `6 u v ^ 5` of the binomial expansion. For `0 < v` and
-`1000 * v ≤ u` the four numbers are distinct, so the set has four elements. -/
+`12 * u * v ^ 5`, where `-` is truncated subtraction on `ℕ`. For `v ≤ u` the four terms, counted
+with multiplicity, add up to `(u + v) ^ 6`, because `(u + v) ^ 6 - (u - v) ^ 6` is twice the sum
+of the odd-index terms `6 u ^ 5 v`, `20 u ^ 3 v ^ 3` and `6 u v ^ 5` of the binomial expansion.
+The sum over the `Finset` equals `(u + v) ^ 6` only when the four numbers are distinct: at
+`u = v = 1` two of them are `12`, so the `Finset` has three elements and sums to `52`, not `64`.
+For `0 < v` and `1000 * v ≤ u`, as in the family used below, the four numbers are distinct, so the
+set has four elements. -/
 def summands (u v : ℕ) : Finset ℕ :=
   {(u - v) ^ 6, 12 * u ^ 5 * v, 40 * u ^ 3 * v ^ 3, 12 * u * v ^ 5}
 
@@ -151,6 +154,9 @@ private theorem isKFull_fourth {q : ℕ} (hq : 100 ≤ q) :
     ⟨12 * 30 ^ 30, by ring⟩ fun p hp h => prime_dvd_of_dvd_mul ?_ hp h⟩
   norm_num
 
+/-- Each summand is positive and `6`-powerful. The first, `q ^ 6 - 30 ^ 6`, is a nonzero sixth
+power. The other three are divisible by `30 ^ 6` and `q ^ 6`, and their prime factors are those of
+`30 * q`. -/
 private theorem isKFull_summands {q : ℕ} (hq : 100 ≤ q) :
     ∀ s ∈ summands (q ^ 6) (30 ^ 6), 0 < s ∧ Nat.IsKFull 6 s := by
   intro s hs
@@ -248,7 +254,8 @@ theorem erdos939Sums_six_infinite : (Erdos939Sums 6).Infinite := by
 /--
 Resolved false: `conjecture` fails, because `Erdos939Sums 6` is infinite
 (`erdos939Sums_six_infinite`). The sources record infinitely many solutions for every `r ≥ 6`; this
-module proves the case `r = 6`, which already refutes finiteness for every `r ≥ 4`. The cases
+module proves the case `r = 6`, which already refutes the claim that the set is finite for every
+`r ≥ 4`. The cases
 `r = 4` and `r = 5` are not decided here. The family is the expansion
 `(X + Y) ^ 6 = (X - Y) ^ 6 + 12 X ^ 5 Y + 40 X ^ 3 Y ^ 3 + 12 X Y ^ 5` at `X = q ^ 6` and
 `Y = 30 ^ 6`, as in the construction cited below. There `q` is a prime above `30`; here `q` is any
