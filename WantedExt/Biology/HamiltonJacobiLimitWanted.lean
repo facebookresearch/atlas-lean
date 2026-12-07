@@ -29,7 +29,7 @@ open MathlibExt.Probability.Process
 open MathlibExt.Analysis.ViscositySolution
 open scoped ENNReal NNReal
 
-/-- Trait space with its quotient metric. -/
+/-- The trait space, the circle `ℝ/ℤ`, with its quotient metric. -/
 abbrev Trait := AddCircle (1 : ℝ)
 
 /-- Population counts on a grid of positive integral cardinality. -/
@@ -41,7 +41,7 @@ abbrev Event (m : ℕ+) := Fin (m : ℕ) ⊕ (Fin (m : ℕ) ⊕ (Fin (m : ℕ) �
 /-- Grid spacing, so its reciprocal is the positive integer `m`. -/
 noncomputable def spacing (m : ℕ+) : ℝ := 1 / (m : ℝ)
 
-/-- The trait of grid vertex `i`. -/
+/-- The trait `i/m` (mod 1) of grid vertex `i < m`. -/
 noncomputable def trait (m : ℕ+) (i : Fin (m : ℕ)) : Trait :=
   ((i : ℝ) * spacing m : ℝ)
 
@@ -52,9 +52,11 @@ def successor (m : ℕ+) (e : Event m) (n : Population m) : Population m :=
   | .inr (.inl i) => Function.update n i (n i - 1)
   | .inr (.inr ij) => Function.update n ij.2 (n ij.2 + 1)
 
-/-- Total population event rates. The positive part totalizes inadmissible parameters;
-under the theorem's hypotheses it leaves every specified rate unchanged. The kernel uses
-the centered representative of parent minus mutant, including the half-open endpoint. -/
+/-- Total population event rates at a population `n`, with `x_i = i/m` the trait of vertex `i`:
+the positive parts of `n_i b(x_i)` for a clonal birth at `i`, of `n_i d(x_i)` for a death at
+`i`, and of `n_i p(x_i) (1/m) log K G(c(x_i - x_j) log K)` for a mutant birth with parent `i`
+and mutant `j`, where `c(y)` is the representative of `y ∈ ℝ/ℤ` in `[-1/2, 1/2)`. The positive
+parts leave the rates unchanged when `b`, `d`, `p` and `G` are nonnegative. -/
 noncomputable def eventRate (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (e : Event m) (n : Population m) : ℝ :=
   max 0 (match e with
@@ -65,22 +67,29 @@ noncomputable def eventRate (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : �
           G (((AddCircle.equivIco (1 : ℝ) (-(1 / 2 : ℝ)))
             (trait m ij.1 - trait m ij.2)).val * Real.log K))
 
-/-- The event jump kernel, reusing the finite-event adapter. -/
+/-- The law of the population after the next event: from a population of positive total event
+rate, an event is chosen with probability proportional to its rate and the population moves
+to that event's successor; from a population of total rate `0`, the point mass at it. -/
 noncomputable def jumpKernel (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) :
     Population m → PMF (Population m) :=
   EventJumpHold.jumpPMF (eventRate K m b d p G) (successor m)
     (fun _ _ => le_max_left _ _)
 
-/-- Noise for the existing countable-state jump–hold construction. -/
+/-- Noise for the jump–hold construction: a sequence of steps, each a map of population states
+paired with a real clock value. -/
 abbrev Noise (m : ℕ+) := ℕ → (Population m → Population m) × ℝ
 
-/-- The birth–death–mutation population path. At explosion the existing construction uses
-the initial state as its totalized value; the theorem also asserts almost-sure nonexplosion. -/
+/-- The birth–death–mutation population path started at `n` and driven by the steps `ξ`: the
+path holds each state for the current step's clock divided by the state's total event rate
+(divided by `1` when that rate is `0`), then moves to the image of the state under the step's
+map, and the next step follows. At and after explosion the path takes the initial state `n`;
+the theorem also asserts almost-sure nonexplosion. -/
 noncomputable def populationPath (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n : Population m) (ξ : Noise m) (s : ℝ) : Population m :=
   JumpHold.path (EventJumpHold.holdRate (eventRate K m b d p G)) n ξ s
 
-/-- The log-scale exponent, explicitly zero at zero count. -/
+/-- The log-scale exponent `log n / log K` of a count `n > 0`, so that `n = K^exponent` when
+`K ≥ 2`, and `0` when `n = 0`. -/
 noncomputable def exponent (K n : ℕ) : ℝ :=
   if n = 0 then 0 else Real.log n / Real.log K
 
@@ -98,7 +107,9 @@ noncomputable def pathEDist (T : ℝ) (f g : Set.Icc (0 : ℝ) T → C(Trait, �
   ⨅ φ : Set.Icc (0 : ℝ) T ≃o Set.Icc (0 : ℝ) T,
     max (⨆ t, edist (φ t) t) (⨆ t, edist (f t) (g (φ t)))
 
-/-- The time–space Hamiltonian, with the positive gradient sign. -/
+/-- The time–space Hamiltonian `D_t - (b(x) - d(x) + p(x) ∫ G(h) exp(h D_x) dh)` at a point
+`(t, x)`, where `D_t` and `D_x` are the time and space components of the gradient `D`, with
+the positive gradient sign. -/
 noncomputable def hamiltonian (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (z : ℝ × ℝ) (_ : ℝ) (D : (ℝ × ℝ) →L[ℝ] ℝ) : ℝ :=
   D (1, 0) - (b (z.2 : Trait) - d (z.2 : Trait) +
@@ -121,8 +132,10 @@ def IsLimitSolution (T : ℝ) (hT : 0 < T) (b d p : Trait → ℝ) (G : ℝ → 
     {z : ℝ × ℝ | z.1 ∈ Set.Ioo 0 T} (liftPath T β)
 
 /-- **Hamilton–Jacobi limit of log-scale subpopulation sizes.** Under Assumptions 2.1
-and 2.2, periodic interpolations of the birth–death–mutation exponents converge in probability
-in `D([0,T], C(ℝ/ℤ))` to the unique Lipschitz viscosity solution of
+and 2.2, if the interpolated initial exponents converge in probability, uniformly on `ℝ/ℤ`, to
+a deterministic continuous function `β₀`, then periodic interpolations of the
+birth–death–mutation exponents converge in probability in `D([0,T], C(ℝ/ℤ))` to the unique
+Lipschitz viscosity solution of
 `∂t β = b - d + p * ∫ h, G(h) exp(h ∂x β)`, with initial value `β₀`, for every `T > 0`.
 J1 convergence is written explicitly as vanishing probabilities of `pathEDist` threshold
 events, together with almost-sure càdlàg paths. The interpolation binder is fixed at every
