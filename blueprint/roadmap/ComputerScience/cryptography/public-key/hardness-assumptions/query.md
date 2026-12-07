@@ -1,3 +1,4 @@
 # Query
 
-The three operations exposed by the generic group black box.
+A query asks for the identity, the inverse of one `n`-bit word, or the composition of two
+`n`-bit words.
