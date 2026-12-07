@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.DenseNeighbourhoodTuranErdosProblem1079Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1079, https://www.erdosproblems.com/1079 (status
-SOLVED). UnsolvedMath record UM-30007156 (`EP-1079`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007156 (`EP-1079`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ex` is Mathlib's `SimpleGraph.extremalNumber`; the neighbourhood's edges are those of the induced
 subgraph on `G.neighborSet v`. `n ≥ 2` excludes the one-vertex graph, whose only degree is `0`.

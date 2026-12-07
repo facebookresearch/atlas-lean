@@ -82,7 +82,7 @@ noncomputable def multiCpaReduction {M C R : Type*} (A : MultiCPAAdversary M C R
         fun j => (r, j.val)
   run := fun rj => multiCpaPlant dummy rj.2 (A.run rj.1)
 
-/-- **Multi-challenge left-or-right CPA security from single-challenge security.** For an
+/-- **Query-count bound on the multi-challenge left-or-right CPA advantage, as a statement.** For an
 adversary making at most `Q` adaptive left-or-right queries, its guessing advantage is at most
 `Q` times the CPA guessing advantage of `multiCpaReduction`. Thus any single-challenge security
 bound applying to this reduction gives the corresponding multi-challenge bound.
