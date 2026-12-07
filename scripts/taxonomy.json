@@ -28546,6 +28546,7 @@
   "WantedExt/Physics/PDGravityCompensationWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/ParallaxDistanceWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
   "WantedExt/Physics/ParallelPlateCapacitanceWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
+  "WantedExt/Physics/ParaxialRefractionWanted": {"to": "Physics/waves-and-acoustics", "title": "Geometrical optics"},
   "WantedExt/Physics/PitotStaticSpeedWanted": {"to": "Physics/fluid-mechanics", "title": "Bernoulli's theorem along a streamline"},
   "WantedExt/Probability/AngularSynchronizationPowerMethodAMR27Problem1001Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
   "WantedExt/Probability/AngularSynchronizationSDPTightnessAMR27Problem1002Wanted": {"to": "Probability/high-dimensional-probability", "title": "Angular synchronization"},
