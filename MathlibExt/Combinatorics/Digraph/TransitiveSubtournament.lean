@@ -485,6 +485,11 @@ Reid and Parker proved $f(n) \ge \lfloor \log_2 n + 4 - \log_2 7 \rfloor$ for al
 $n = 14$ this gives $f(14) \ge 5 > 4 = \lfloor \log_2 14 \rfloor + 1$, while Stearns' bound
 $f(n) \ge \lfloor \log_2 n \rfloor + 1$ holds for every $n \ge 1$.
 
+As of 7 December 2026, the Lean statement `transitiveSubtournamentNumberEqLogTwo_refuted` is proved
+in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: T. F. Bloom, Erdős Problems, Problem
 #1216, https://www.erdosproblems.com/1216 (status DISPROVED); resolution: K. B. Reid and E. T.
 Parker, Disproof of a conjecture of Erdős and Moser on tournaments, J. Combinatorial Theory 9
