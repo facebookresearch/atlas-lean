@@ -23,8 +23,8 @@ velocity `v e₁`. Its charge is nonzero, its mass, entry speed and slab length 
 and the screen is a nonnegative distance `h` beyond the slab. The electric field `E` is signed.
 The electric position `x` has velocity `u` on nonnegative times; `u` is right-continuous at
 entry and continuous across the exit, has acceleration `(q E / m) e₂` before the exit time
-`τ`, and zero acceleration afterwards. Acceleration is specified on open intervals, allowing jumps at sharp field edges.
-The exit condition is `x τ 0 = ℓ`; the conclusions also establish the slab traversal time.
+`τ`, and zero acceleration afterwards. Acceleration is specified on open intervals, allowing
+jumps at sharp field edges. The exit condition is `x τ 0 = ℓ`; the conclusions also establish the slab traversal time.
 
 In the slab, `x₂ = q E x₁² / (2 m v²)`, `x₃ = 0` and `u₁ = v`. The entry is the vertex
 when `E ≠ 0`, with horizontal tangent; when `E = 0` the path is the axis. The signed exit angle
