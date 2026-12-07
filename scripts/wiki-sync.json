@@ -48409,6 +48409,8 @@
 "Cslib.LogicProgramming.PredicateAtom.subst": "3ec326cfce261380",
 "Cslib.LogicProgramming.PredicateAtom.toFormula": "cb73acdcbee1597c",
 "Cslib.LogicProgramming.RuleAtom": "fe9bbc474b5c2234",
+"Cslib.LogicProgramming.RuleAtom.subst": "ceb65cd8983e4368",
+"Cslib.LogicProgramming.RuleAtom.toFormula": "76ef6e4624e32b0b",
 "Cslib.LogicProgramming.SafeNormalProgram": "c978d3d2cf76e4ed",
 "Cslib.LogicProgramming.SafeNormalProgram.IsAnswerSet": "47dfcb8194a8166b",
 "Cslib.LogicProgramming.SafeNormalProgram.IsAnswerSet.isConsistent": "bce6fde10f944bb4",
