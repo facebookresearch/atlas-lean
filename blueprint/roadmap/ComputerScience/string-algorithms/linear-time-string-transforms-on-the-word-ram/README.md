@@ -9,3 +9,5 @@
 - [Invert Table](invert-table.md)
 - [Invert Table bwt eq invert](invert-table-bwt-eq-invert.md)
 - [Invert Table bwt](invert-table-bwt.md)
+- [Cyclic Last Column](cyclic-last-column.md)
+- [Rotation LF](rotation-lf.md)
