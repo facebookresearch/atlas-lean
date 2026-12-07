@@ -189,6 +189,12 @@ theorem covariateScatter_mulVec [Fintype κ] (T : Finset ι) (v : κ → ℝ) :
       ∑ i ∈ T, ((X i - covariateMean T X) ⬝ᵥ v) • (X i - covariateMean T X) := by
   simp only [covariateScatter, sum_mulVec, vecMulVec_mulVec, op_smul_eq_smul]
 
+/-- `S_T * v = 0` when `v` is orthogonal to every deviation `X i - X̄_T`, `i ∈ T`. -/
+private theorem covariateScatter_mulVec_eq_zero [Fintype κ] {T : Finset ι} {v : κ → ℝ}
+    (h : ∀ i ∈ T, (X i - covariateMean T X) ⬝ᵥ v = 0) : covariateScatter T X *ᵥ v = 0 := by
+  rw [covariateScatter_mulVec]
+  exact sum_eq_zero fun i hi => by rw [h i hi, zero_smul]
+
 -- `S_T * v = ∑_{i ∈ T} ((X i - X̄_T) ⬝ v) • X i`.
 theorem covariateScatter_mulVec_eq_sum_smul [Fintype κ] (T : Finset ι) (v : κ → ℝ) :
     covariateScatter T X *ᵥ v = ∑ i ∈ T, ((X i - covariateMean T X) ⬝ᵥ v) • X i := by
@@ -311,20 +317,21 @@ theorem sum_uriWeight_smul_of_compl (hS : S.Nonempty) :
   rw [sum_smul_eq_of_eq_add X Sᶜ _ _ fun _ hi => uriWeight_of_mem_compl X hS hi, mulVec_neg,
     ← sub_eq_add_neg]
 
+/-- If `A = S_t + S_c` is invertible, then `S_t * A⁻¹ * u = u - S_c * A⁻¹ * u` for every `u`. -/
+private theorem covariateScatter_mulVec_inv_mulVec
+    (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (u : κ → ℝ) :
+    covariateScatter S X *ᵥ ((covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ u) =
+      u - covariateScatter Sᶜ X *ᵥ ((covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ u) := by
+  rw [eq_sub_iff_add_eq, ← add_mulVec, mulVec_mulVec,
+    mul_nonsing_inv _ ((isUnit_iff_isUnit_det _).1 hA), one_mulVec]
+
 -- `x* = X̄_t + S_t * γ`.
 theorem uriProfile_eq_add (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) :
     uriProfile S X = covariateMean S X + covariateScatter S X *ᵥ
       ((covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ
         (covariateMean Sᶜ X - covariateMean S X)) := by
-  have hA' := (isUnit_iff_isUnit_det _).1 hA
-  obtain ⟨v, hv⟩ : ∃ v, (covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ covariateMean S X = v :=
-    ⟨_, rfl⟩
-  obtain ⟨w, hw⟩ : ∃ w, (covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ covariateMean Sᶜ X =
-    w := ⟨_, rfl⟩
-  have h1 : covariateMean S X = covariateScatter S X *ᵥ v + covariateScatter Sᶜ X *ᵥ v := by
-    rw [← add_mulVec, ← hv, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec]
-  rw [uriProfile, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_sub, hv, hw]
-  rw [h1]
+  rw [uriProfile, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_sub,
+    covariateScatter_mulVec_inv_mulVec X hA (covariateMean S X)]
   abel
 
 -- `x* = X̄_c - S_c * γ`.
@@ -332,15 +339,8 @@ theorem uriProfile_eq_sub (hA : IsUnit (covariateScatter S X + covariateScatter 
     uriProfile S X = covariateMean Sᶜ X - covariateScatter Sᶜ X *ᵥ
       ((covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ
         (covariateMean Sᶜ X - covariateMean S X)) := by
-  have hA' := (isUnit_iff_isUnit_det _).1 hA
-  obtain ⟨v, hv⟩ : ∃ v, (covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ covariateMean S X = v :=
-    ⟨_, rfl⟩
-  obtain ⟨w, hw⟩ : ∃ w, (covariateScatter S X + covariateScatter Sᶜ X)⁻¹ *ᵥ covariateMean Sᶜ X =
-    w := ⟨_, rfl⟩
-  have h1 : covariateMean Sᶜ X = covariateScatter S X *ᵥ w + covariateScatter Sᶜ X *ᵥ w := by
-    rw [← add_mulVec, ← hw, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec]
-  rw [uriProfile, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_sub, hv, hw]
-  rw [h1]
+  rw [uriProfile, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_sub, mulVec_sub,
+    covariateScatter_mulVec_inv_mulVec X hA (covariateMean Sᶜ X)]
   abel
 
 -- Balance: the weighted treated covariate sum is `x*`.
@@ -379,18 +379,14 @@ theorem uriWeight_uniform_iff (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
       (covariateMean Sᶜ X - covariateMean S X) = γ := ⟨_, rfl⟩
   constructor
   · rintro ⟨h1, h2⟩
-    have hS0 : covariateScatter S X *ᵥ γ = 0 := by
-      rw [covariateScatter_mulVec]
-      refine sum_eq_zero fun i hi => ?_
-      have h := h1 i hi
-      rw [uriWeight_of_mem X hSc hi, hγ, add_eq_left] at h
-      rw [h, zero_smul]
-    have hc0 : covariateScatter Sᶜ X *ᵥ γ = 0 := by
-      rw [covariateScatter_mulVec]
-      refine sum_eq_zero fun i hi => ?_
-      have h := h2 i hi
-      rw [uriWeight_of_notMem X hS (mem_compl.1 hi), hγ, sub_eq_self] at h
-      rw [h, zero_smul]
+    have hS0 : covariateScatter S X *ᵥ γ = 0 :=
+      covariateScatter_mulVec_eq_zero X fun i hi => by
+        have h := h1 i hi
+        rwa [uriWeight_of_mem X hSc hi, hγ, add_eq_left] at h
+    have hc0 : covariateScatter Sᶜ X *ᵥ γ = 0 :=
+      covariateScatter_mulVec_eq_zero X fun i hi => by
+        have h := h2 i hi
+        rwa [uriWeight_of_notMem X hS (mem_compl.1 hi), hγ, sub_eq_self] at h
     have h0 : covariateMean Sᶜ X - covariateMean S X = 0 := by
       calc covariateMean Sᶜ X - covariateMean S X
           = (covariateScatter S X + covariateScatter Sᶜ X) *ᵥ γ := by
@@ -419,10 +415,6 @@ omit [DecidableEq κ] in
 private theorem uriRSS_eq (Y : ι → ℝ) (θ : ℝ × (κ → ℝ) × ℝ) :
     uriRSS S X Y θ = ∑ i, (Y i - fitted S X θ i) ^ 2 := rfl
 
--- The group mean of the outcomes.
-private noncomputable def groupY (T : Finset ι) (Y : ι → ℝ) : ℝ :=
-  (#T : ℝ)⁻¹ * ∑ i ∈ T, Y i
-
 -- The slope `(S_t + S_c)⁻¹ * ∑ᵢ Y i • (X i - X̄_{g(i)})` of the explicit least squares fit, where
 -- `g(i)` is the group of `i`.
 private noncomputable def fitSlope (S : Finset ι) (X : ι → κ → ℝ) (Y : ι → ℝ) : κ → ℝ :=
@@ -432,70 +424,71 @@ private noncomputable def fitSlope (S : Finset ι) (X : ι → κ → ℝ) (Y : 
 -- The explicit least squares fit: the within-group slope and the group intercepts.
 private noncomputable def fitCoef (S : Finset ι) (X : ι → κ → ℝ) (Y : ι → ℝ) :
     ℝ × (κ → ℝ) × ℝ :=
-  (groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ covariateMean Sᶜ X, fitSlope S X Y,
-    groupY S Y - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (covariateMean S X - covariateMean Sᶜ X))
+  ((Sᶜ).expect Y - fitSlope S X Y ⬝ᵥ covariateMean Sᶜ X, fitSlope S X Y,
+    S.expect Y - (Sᶜ).expect Y - fitSlope S X Y ⬝ᵥ (covariateMean S X - covariateMean Sᶜ X))
 
 -- The residual of the explicit fit at a treated unit.
 private theorem res_fitCoef_of_mem (Y : ι → ℝ) {i : ι} (hi : i ∈ S) :
     Y i - fitted S X (fitCoef S X Y) i =
-      Y i - groupY S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X) := by
+      Y i - S.expect Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X) := by
   simp only [fitted, fitCoef, ite_eq_left hi, dotProduct_sub]
   ring
 
 -- The residual of the explicit fit at a control unit.
 private theorem res_fitCoef_of_notMem (Y : ι → ℝ) {i : ι} (hi : i ∉ S) :
     Y i - fitted S X (fitCoef S X Y) i =
-      Y i - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X) := by
+      Y i - (Sᶜ).expect Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X) := by
   simp only [fitted, fitCoef, ite_eq_right hi, dotProduct_sub]
   ring
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Residuals from a group's outcome and covariate means sum to zero over the group.
-private theorem sum_groupRes {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
-    ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) = 0 := by
+theorem sum_sub_expect_sub_dotProduct_sub_covariateMean (T : Finset ι) (Y : ι → ℝ) (b : κ → ℝ) :
+    ∑ i ∈ T, (Y i - T.expect Y - b ⬝ᵥ (X i - covariateMean T X)) = 0 := by
   rw [sum_sub_distrib, sum_sub_distrib, ← dotProduct_sum, sum_sub_covariateMean, dotProduct_zero,
-    sub_zero, sum_const, nsmul_eq_mul, groupY, ← mul_assoc,
-    mul_inv_cancel₀ (Nat.cast_ne_zero.2 hT.card_pos.ne'), one_mul, sub_self]
+    sub_zero, sum_const, card_smul_expect, sub_self]
 
 omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
 -- Their covariate-weighted sum over the group.
-private theorem sum_groupRes_smul {T : Finset ι} (hT : T.Nonempty) (Y : ι → ℝ) (b : κ → ℝ) :
-    ∑ i ∈ T, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
+theorem sum_sub_expect_sub_dotProduct_sub_covariateMean_smul (T : Finset ι) (Y : ι → ℝ)
+    (b : κ → ℝ) :
+    ∑ i ∈ T, (Y i - T.expect Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
       ∑ i ∈ T, Y i • (X i - covariateMean T X) - covariateScatter T X *ᵥ b := by
-  have h1 : ∀ i, (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
-      (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • (X i - covariateMean T X) +
-        (Y i - groupY T Y - b ⬝ᵥ (X i - covariateMean T X)) • covariateMean T X :=
+  have h1 : ∀ i, (Y i - T.expect Y - b ⬝ᵥ (X i - covariateMean T X)) • X i =
+      (Y i - T.expect Y - b ⬝ᵥ (X i - covariateMean T X)) • (X i - covariateMean T X) +
+        (Y i - T.expect Y - b ⬝ᵥ (X i - covariateMean T X)) • covariateMean T X :=
     fun i => by rw [← smul_add, sub_add_cancel]
-  rw [sum_congr rfl fun i _ => h1 i, sum_add_distrib, ← sum_smul, sum_groupRes X hT, zero_smul,
-    add_zero, covariateScatter_mulVec]
+  rw [sum_congr rfl fun i _ => h1 i, sum_add_distrib, ← sum_smul,
+    sum_sub_expect_sub_dotProduct_sub_covariateMean X T, zero_smul, add_zero,
+    covariateScatter_mulVec]
   simp only [sub_smul, sum_sub_distrib]
   rw [← smul_sum, sum_sub_covariateMean, smul_zero, sub_zero]
   congr 1
   exact sum_congr rfl fun i _ => by rw [dotProduct_comm]
 
 -- The explicit fit solves the normal equations.
-private theorem normal_fitCoef (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
-    (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (Y : ι → ℝ) :
+private theorem normal_fitCoef (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X))
+    (Y : ι → ℝ) :
     (∑ i, (Y i - fitted S X (fitCoef S X Y) i) = 0) ∧
       (∑ i, (Y i - fitted S X (fitCoef S X Y) i) • X i = 0) ∧
       ∑ i ∈ S, (Y i - fitted S X (fitCoef S X Y) i) = 0 := by
   have hA' := (isUnit_iff_isUnit_det _).1 hA
   have h3 : ∑ i ∈ S, (Y i - fitted S X (fitCoef S X Y) i) = 0 := by
     rw [sum_congr rfl fun i hi => res_fitCoef_of_mem X Y hi]
-    exact sum_groupRes X hS Y _
+    exact sum_sub_expect_sub_dotProduct_sub_covariateMean X S Y _
   have h3c : ∑ i ∈ Sᶜ, (Y i - fitted S X (fitCoef S X Y) i) = 0 := by
     rw [sum_congr rfl fun i hi => res_fitCoef_of_notMem X Y (mem_compl.1 hi)]
-    exact sum_groupRes X hSc Y _
+    exact sum_sub_expect_sub_dotProduct_sub_covariateMean X Sᶜ Y _
   refine ⟨by rw [← sum_add_sum_compl S, h3, h3c, add_zero], ?_, h3⟩
   have hS2 : ∑ i ∈ S, (Y i - fitted S X (fitCoef S X Y) i) • X i =
-      ∑ i ∈ S, (Y i - groupY S Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X)) • X i :=
+      ∑ i ∈ S, (Y i - S.expect Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean S X)) • X i :=
     sum_congr rfl fun i hi => by rw [res_fitCoef_of_mem X Y hi]
   have hC2 : ∑ i ∈ Sᶜ, (Y i - fitted S X (fitCoef S X Y) i) • X i =
-      ∑ i ∈ Sᶜ, (Y i - groupY Sᶜ Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X)) • X i :=
+      ∑ i ∈ Sᶜ, (Y i - (Sᶜ).expect Y - fitSlope S X Y ⬝ᵥ (X i - covariateMean Sᶜ X)) • X i :=
     sum_congr rfl fun i hi => by rw [res_fitCoef_of_notMem X Y (mem_compl.1 hi)]
-  rw [← sum_add_sum_compl S, hS2, hC2, sum_groupRes_smul X hS, sum_groupRes_smul X hSc,
-    sub_add_sub_comm, ← add_mulVec, fitSlope, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec,
-    sub_self]
+  rw [← sum_add_sum_compl S, hS2, hC2, sum_sub_expect_sub_dotProduct_sub_covariateMean_smul X S,
+    sum_sub_expect_sub_dotProduct_sub_covariateMean_smul X Sᶜ, sub_add_sub_comm, ← add_mulVec,
+    fitSlope, mulVec_mulVec, mul_nonsing_inv _ hA', one_mulVec, sub_self]
 
 -- Pythagoras: from a solution of the normal equations, the residual sum of squares grows by the
 -- squared change of the fitted values.
@@ -534,9 +527,8 @@ private theorem eq_of_fitted_eq (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
       rw [covariateMean, dotProduct_smul, dotProduct_sum, sum_congr rfl hk, sum_const,
         nsmul_eq_mul, smul_eq_mul, ← mul_assoc,
         inv_mul_cancel₀ (Nat.cast_ne_zero.2 hT.card_pos.ne'), one_mul]
-    rw [covariateScatter_mulVec]
-    refine sum_eq_zero fun i hi => ?_
-    rw [dotProduct_comm, dotProduct_sub, hk i hi, hm, sub_self, zero_smul]
+    exact covariateScatter_mulVec_eq_zero X fun i hi => by
+      rw [dotProduct_comm, dotProduct_sub, hk i hi, hm, sub_self]
   have hpt (i : ι) : (θ.2.1 - θ'.2.1) ⬝ᵥ X i =
       θ'.1 - θ.1 + (θ'.2.2 - θ.2.2) * (if i ∈ S then 1 else 0) := by
     have := h i
@@ -624,7 +616,7 @@ private theorem coef_eq_of_normal (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
 theorem existsUnique_forall_uriRSS_le (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
     (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (Y : ι → ℝ) :
     ∃! θ : ℝ × (κ → ℝ) × ℝ, ∀ θ', uriRSS S X Y θ ≤ uriRSS S X Y θ' := by
-  obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hS hSc hA Y
+  obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hA Y
   refine ⟨fitCoef S X Y, fun θ' => ?_, fun θ hθ => ?_⟩
   · rw [uriRSS_eq_add_of_normal X Y _ θ' h1 h2 h3]
     exact le_add_of_nonneg_right (sum_nonneg fun i _ => sq_nonneg _)
@@ -644,7 +636,7 @@ theorem coef_eq_of_forall_uriRSS_le (hS : S.Nonempty) (hSc : Sᶜ.Nonempty)
     (hA : IsUnit (covariateScatter S X + covariateScatter Sᶜ X)) (Y : ι → ℝ)
     {θ : ℝ × (κ → ℝ) × ℝ} (hθ : ∀ θ', uriRSS S X Y θ ≤ uriRSS S X Y θ') :
     θ.2.2 = ∑ i ∈ S, uriWeight S X i * Y i - ∑ i ∈ Sᶜ, uriWeight S X i * Y i := by
-  obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hS hSc hA Y
+  obtain ⟨h1, h2, h3⟩ := normal_fitCoef X hA Y
   have hfit : θ = fitCoef S X Y := (existsUnique_forall_uriRSS_le X hS hSc hA Y).unique hθ
     fun θ' => by
       rw [uriRSS_eq_add_of_normal X Y _ θ' h1 h2 h3]

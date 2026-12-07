@@ -1,0 +1,45 @@
+# Complete and unbounded convergence comparisons
+
+The degreewise bounded case and its additive and multiplicative extension problems are
+covered by [convergence and extensions](convergence-and-extensions.md), based on the
+[filtered-complex construction](filtered-complexes.md). The further scope here is complete
+and unbounded convergence, comparison of abutments, and multiplicative structure.
+
+For an integer filtration outside those bounds, identify the limiting page and the induced
+filtration on homology under the stated exhaustion, separation, completeness and derived-limit
+conditions. A comparison of pages yields a comparison of abutments only after the relevant
+convergence theorem is established. Derived-limit terms record possible obstructions in a
+complete tower.
+
+Filtered pairings give the multiplicative refinement, with their signs and filtration degrees.
+The first-quadrant partial-total filtration is an example of the bounded branch; it does not
+supply a hypothesis for every integer filtration. Ordinary bounded totals and completed
+unbounded totals retain their distinct support conditions.
+
+## Expansion
+
+Reuse the existing degreewise bounded convergence theorem when its hypotheses hold, then
+develop the separate complete and unbounded comparisons. Identify edge
+maps, filtration extensions and the precise comparison criterion. Build multiplicative
+convergence from actual filtered products. Derive the abutment identification instead of
+assuming it, and expose where derived-limit obstructions vanish.
+The complete unbounded branch uses derived inverse systems; finite-diagonal convergence
+retains its separate route.
+
+## Depends on
+
+- [Filtered complexes](filtered-complexes.md)
+- [Degreewise bounded convergence and extension problems](convergence-and-extensions.md)
+- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+
+## Proof depends on
+
+- [Exact couples](exact-couples.md)
+- [Derived inverse systems for the complete unbounded branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
+- [Milnor sequences for countable complete towers](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
+
+## Sources
+
+- Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences”.
+- J. Michael Boardman, [*Conditionally convergent spectral sequences*](https://doi.org/10.1090/conm/239/03597), Contemporary Mathematics, 1999.
+- Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3).

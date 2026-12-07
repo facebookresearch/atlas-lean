@@ -1,7 +1,9 @@
 # Subset sums with a bounded number of terms
 
 - [Generalized $h$-fold sumset](generalized-hfold-sumset.md)
+- [Enumerating generalized sumsets by bounded coefficients](generalized-hfold-sumset-eq-image-coeffi.md)
 - [The Yang–Chen bound](yang-chen-bound.md)
+- [Yang–Chen bound with one repeated entry at zero](yang-chen-bound-cons-sub-one.md)
 - [Yang–Chen bound at $(1, 1, 1)$ and $h = 2$](yang-chen-bound-one-one-one-two.md)
 - [Yang–Chen bound at $(1, 1, 2)$ and $h = 2$](yang-chen-bound-one-one-two-two.md)
 - [A generalized $2$-fold sumset of $\{0, 1, 2\}$](generalized-hfold-sumset-zero-one-two.md)
@@ -15,6 +17,7 @@
 - [Mixed-sign subset-sum bound](mixed-sign-subset-sum-bound.md)
 - [A value of the mixed-sign subset-sum bound](mixed-sign-subset-sum-bound-one-two-one.md)
 - [Mixed-sign subset-sum bound with zero](mixed-sign-zero-subset-sum-bound.md)
+- [Truncated triangular form of the mixed-sign bound with zero](mixed-sign-zero-subset-sum-bound-eq-tria.md)
 - [A value of the mixed-sign subset-sum bound with zero](mixed-sign-zero-subset-sum-bound-one-one.md)
 
 ## The generalized $h$-fold sumset (Yang and Chen)

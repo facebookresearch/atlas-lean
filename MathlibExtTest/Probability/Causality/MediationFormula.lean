@@ -21,6 +21,7 @@ An indiscrete-exposure counterexample shows why measurable singletons matter. -/
 namespace MathlibExtTest.Probability.Causality.MediationFormula
 
 open MeasureTheory ProbabilityTheory WantedExt.Probability.Statistics.MediationFormulaWanted
+open MathlibExt.Probability.Causality (mediation_formula)
 open scoped ENNReal
 
 private noncomputable def uniform (n : ℕ) : Measure (Fin n) := Measure.uniformOfFinset Finset.univ

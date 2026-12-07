@@ -67,40 +67,31 @@ public theorem coeffHeckeT_coeffHeckeU_comm_of_coprime (k : ℤ) {p q : ℕ} (hp
   · rw [ite_eq_left hpn, ite_eq_left (hiff.mpr hpn), Nat.mul_right_comm, Nat.div_mul_right_comm hpn]
   · rw [ite_eq_right hpn, ite_eq_right (fun h => hpn (hiff.mp h)), Nat.mul_right_comm]
 
+/-- For coprime `p`, `q`, the coefficient `coeffHeckeT k p (coeffHeckeT k q a) n` expands as
+`a (n p q) + [q ∣ n] q ^ (k - 1) a (n p / q) + [p ∣ n] p ^ (k - 1) a (n q / p)
++ [p q ∣ n] p ^ (k - 1) q ^ (k - 1) a (n / (p q))`. -/
+private lemma coeffHeckeT_coeffHeckeT_apply_of_coprime (k : ℤ) {p q : ℕ}
+    (hpq : Nat.Coprime p q) (a : ℕ → ℂ) (n : ℕ) :
+    coeffHeckeT k p (coeffHeckeT k q a) n =
+      a (n * p * q) + (if q ∣ n then (q : ℂ) ^ (k - 1) * a (n * p / q) else 0) +
+        (if p ∣ n then (p : ℂ) ^ (k - 1) * a (n * q / p) else 0) +
+        (if p * q ∣ n then (p : ℂ) ^ (k - 1) * (q : ℂ) ^ (k - 1) * a (n / (p * q)) else 0) := by
+  simp only [coeffHeckeT_apply, hpq.symm.dvd_mul_right, Nat.div_div_eq_div_mul]
+  by_cases hpn : p ∣ n
+  · simp only [hpn, Nat.dvd_div_iff_mul_dvd hpn, Nat.div_mul_right_comm hpn, ite_true]
+    split_ifs <;> ring
+  · have hpqn : ¬ p * q ∣ n := fun h => hpn (dvd_of_mul_right_dvd h)
+    simp only [hpn, hpqn, ite_false]
+    ring
+
 /-- `T`-type coefficient operators at coprime indices commute. The indices need only be coprime:
 `ModularForm.coeffHeckeT_comm` takes two primes. -/
 public theorem coeffHeckeT_comm_of_coprime (k : ℤ) {p q : ℕ} (hpq : Nat.Coprime p q) (a : ℕ → ℂ) :
     coeffHeckeT k p (coeffHeckeT k q a) = coeffHeckeT k q (coeffHeckeT k p a) := by
   funext n
-  simp only [coeffHeckeT_apply]
-  have hq : q ∣ n * p ↔ q ∣ n := hpq.symm.dvd_mul_right
-  have hp : p ∣ n * q ↔ p ∣ n := hpq.dvd_mul_right
-  have hpq' : ∀ {m : ℕ}, p ∣ m → (q ∣ m / p ↔ p * q ∣ m) := fun h =>
-    Nat.dvd_div_iff_mul_dvd h
-  have hqp' : ∀ {m : ℕ}, q ∣ m → (p ∣ m / q ↔ q * p ∣ m) := fun h =>
-    Nat.dvd_div_iff_mul_dvd h
-  by_cases hpn : p ∣ n <;> by_cases hqn : q ∣ n
-  · have hpqn : p * q ∣ n := hpq.mul_dvd_of_dvd_of_dvd hpn hqn
-    rw [ite_eq_left (hq.mpr hqn), ite_eq_left hpn, ite_eq_left ((hpq' hpn).mpr hpqn),
-      ite_eq_left (hp.mpr hpn),
-      ite_eq_left hqn, ite_eq_left ((hqp' hqn).mpr (mul_comm p q ▸ hpqn)),
-      Nat.mul_right_comm, Nat.div_mul_right_comm hqn, Nat.div_mul_right_comm hpn,
-      Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, mul_comm q p]
-    ring
-  · have h1 : ¬ q ∣ n / p := fun h =>
-      hqn (Nat.dvd_trans (Nat.dvd_mul_left q p) ((hpq' hpn).mp h))
-    rw [ite_eq_right (fun h => hqn (hq.mp h)), ite_eq_left hpn, ite_eq_right h1,
-      ite_eq_left (hp.mpr hpn), ite_eq_right hqn,
-      Nat.mul_right_comm, Nat.div_mul_right_comm hpn]
-    ring
-  · have h1 : ¬ p ∣ n / q := fun h =>
-      hpn (Nat.dvd_trans (Nat.dvd_mul_left p q) ((hqp' hqn).mp h))
-    rw [ite_eq_left (hq.mpr hqn), ite_eq_right hpn, ite_eq_right (fun h => hpn (hp.mp h)),
-      ite_eq_left hqn, ite_eq_right h1,
-      Nat.mul_right_comm, Nat.div_mul_right_comm hqn]
-    ring
-  · rw [ite_eq_right (fun h => hqn (hq.mp h)), ite_eq_right hpn,
-      ite_eq_right (fun h => hpn (hp.mp h)), ite_eq_right hqn,
-      Nat.mul_right_comm]
+  rw [coeffHeckeT_coeffHeckeT_apply_of_coprime k hpq,
+    coeffHeckeT_coeffHeckeT_apply_of_coprime k hpq.symm, Nat.mul_right_comm n p q,
+    Nat.mul_comm q p, mul_comm ((q : ℂ) ^ (k - 1)) ((p : ℂ) ^ (k - 1))]
+  ring
 
 end ModularForm

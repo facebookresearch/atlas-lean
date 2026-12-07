@@ -152,17 +152,26 @@ def dfc_SpanForestArmsSucc (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :
         ¬ Connected d (removeSite x ω) (m x 0) (m x 2) ∧
         ¬ Connected d (removeSite x ω) (m x 1) (m x 2))))
 
-lemma dfc_spanForestArmsSucc_of_armForestReaching (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : dfc_ArmForestReachingSucc ω n) : dfc_SpanForestArmsSucc ω n := by
-  classical
-  obtain ⟨Vall, T, hTdec, B, c, zr, hTac, hTopen, hTsupp, hBbd, hRne, hData⟩ := h
-  refine ⟨Vall, T, hTdec, B, c, hTac, hTopen, hTsupp, hBbd, hRne, ?_⟩
-  intro x hxbox htri
-  obtain ⟨hadj, hcut, hreach⟩ := hData x hxbox htri
+/-- Three open arms at `x` in a graph `T` of open edges, pairwise disconnected once `x` is removed
+and each reaching `B` by a walk avoiding `x`, are distinct, and `x` and the arms all lie on
+`B`-paths of `T`. -/
+private lemma dfc_spanArms_of_reachingArms (ω : ConfigSpace (Sym2 (Site d)))
+    {T : SimpleGraph (Site d)} (hTopen : ∀ u v, T.Adj u v → (openSubgraph d ω).Adj u v)
+    (B : Set (Site d)) {x : Site d} {c zr : Fin 3 → Site d} (hadj : ∀ i, T.Adj x (c i))
+    (hcut : ¬ Connected d (removeSite x ω) (c 0) (c 1) ∧
+      ¬ Connected d (removeSite x ω) (c 0) (c 2) ∧
+      ¬ Connected d (removeSite x ω) (c 1) (c 2))
+    (hreach : ∀ i, zr i ∈ B ∧ ∃ w : T.Walk (c i) (zr i), x ∉ w.support) :
+    spc_OnBPath T B x ∧
+      ((c 0 ≠ c 1 ∧ c 0 ≠ c 2 ∧ c 1 ≠ c 2) ∧
+       (∀ i, T.Adj x (c i) ∧ spc_OnBPath T B (c i)) ∧
+       (¬ Connected d (removeSite x ω) (c 0) (c 1) ∧
+        ¬ Connected d (removeSite x ω) (c 0) (c 2) ∧
+        ¬ Connected d (removeSite x ω) (c 1) (c 2))) := by
   obtain ⟨hcut01, hcut02, hcut12⟩ := hcut
-  have hne01 : c x 0 ≠ c x 1 := fun h => hcut01 (h ▸ connected_refl _ _)
-  have hne02 : c x 0 ≠ c x 2 := fun h => hcut02 (h ▸ connected_refl _ _)
-  have hne12 : c x 1 ≠ c x 2 := fun h => hcut12 (h ▸ connected_refl _ _)
+  have hne01 : c 0 ≠ c 1 := fun h => hcut01 (h ▸ connected_refl _ _)
+  have hne02 : c 0 ≠ c 2 := fun h => hcut02 (h ▸ connected_refl _ _)
+  have hne12 : c 1 ≠ c 2 := fun h => hcut12 (h ▸ connected_refl _ _)
   obtain ⟨hz0, w0, hw0x⟩ := hreach 0
   obtain ⟨hz1, w1, hw1x⟩ := hreach 1
   obtain ⟨hz2, w2, hw2x⟩ := hreach 2
@@ -178,9 +187,45 @@ lemma dfc_spanForestArmsSucc_of_armForestReaching (ω : ConfigSpace (Sym2 (Site 
   · exact hc1surv
   · exact hc2surv
 
-open Classical in
-lemma dfc_boxOpenForestSucc_of_spanForestArms (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : dfc_SpanForestArmsSucc ω n) : dfc_BoxOpenForestSucc ω n := by
+lemma dfc_spanForestArmsSucc_of_armForestReaching (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (h : dfc_ArmForestReachingSucc ω n) : dfc_SpanForestArmsSucc ω n := by
+  classical
+  obtain ⟨Vall, T, hTdec, B, c, zr, hTac, hTopen, hTsupp, hBbd, hRne, hData⟩ := h
+  refine ⟨Vall, T, hTdec, B, c, hTac, hTopen, hTsupp, hBbd, hRne, ?_⟩
+  intro x hxbox htri
+  obtain ⟨hadj, hcut, hreach⟩ := hData x hxbox htri
+  exact dfc_spanArms_of_reachingArms ω hTopen B hadj hcut hreach
+
+/-- Spanning-forest arms give a box open forest with leaves on the boundary of the box of radius
+`n + 1`, for the sites of the box of radius `n` satisfying any guard `P`. -/
+private lemma dfc_boxOpenForest_of_spanForestArms_guard (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (P : Site d → Prop)
+    (h : ∃ (Vall : Finset (Site d)) (T : SimpleGraph (Site d)) (_ : DecidableRel T.Adj)
+      (B : Set (Site d)) (m : Site d → Fin 3 → Site d),
+      T.IsAcyclic ∧
+      (∀ u v, T.Adj u v → (openSubgraph d ω).Adj u v) ∧
+      (∀ u v, T.Adj u v → u ∈ Vall) ∧
+      (B ⊆ vertexBoundary d (n + 1)) ∧
+      (∃ v, spc_OnBPath T B v) ∧
+      (∀ x, x ∈ box d n → P x →
+        spc_OnBPath T B x ∧
+        ((m x 0 ≠ m x 1 ∧ m x 0 ≠ m x 2 ∧ m x 1 ≠ m x 2) ∧
+         (∀ i, T.Adj x (m x i) ∧ spc_OnBPath T B (m x i)) ∧
+         (¬ Connected d (removeSite x ω) (m x 0) (m x 1) ∧
+          ¬ Connected d (removeSite x ω) (m x 0) (m x 2) ∧
+          ¬ Connected d (removeSite x ω) (m x 1) (m x 2))))) :
+    ∃ (Vset : Finset (Site d)) (_ : Nonempty (↑Vset : Type)) (F : SimpleGraph (↑Vset : Type))
+      (_ : DecidableRel F.Adj) (vx : Site d → (↑Vset : Type)) (b : Site d → Fin 3 → (↑Vset : Type)),
+      (∀ u v, F.Adj u v → (openSubgraph d ω).Adj (u : Site d) (v : Site d)) ∧
+      F.IsAcyclic ∧
+      (∀ v : (↑Vset : Type), 1 ≤ F.degree v) ∧
+      (∀ x, x ∈ box d n → P x →
+        ((vx x : Site d) = x ∧
+         (∀ i, F.Reachable (vx x) (b x i) ∧ b x i ≠ vx x) ∧
+         (¬ Connected d (removeSite x ω) (b x 0 : Site d) (b x 1 : Site d) ∧
+          ¬ Connected d (removeSite x ω) (b x 0 : Site d) (b x 2 : Site d) ∧
+          ¬ Connected d (removeSite x ω) (b x 1 : Site d) (b x 2 : Site d)))) ∧
+      (∀ v : (↑Vset : Type), F.degree v = 1 → (v : Site d) ∈ vertexBoundary d (n + 1)) := by
   classical
   obtain ⟨Vall, T, hTdec, B, m, hTac, hTopen, hTsupp, hBbd, hRne, hData⟩ := h
   have hRfin : {v | spc_OnBPath T B v}.Finite := by
@@ -243,6 +288,12 @@ lemma dfc_boxOpenForestSucc_of_spanForestArms (ω : ConfigSpace (Sym2 (Site d)))
           (fun hh => hw12 (Subtype.ext_iff.mp hh))
           (by rw [hF₀adj]; exact ha1) (by rw [hF₀adj]; exact ha2)
       omega
+
+open Classical in
+lemma dfc_boxOpenForestSucc_of_spanForestArms (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (h : dfc_SpanForestArmsSucc ω n) : dfc_BoxOpenForestSucc ω n := by
+  classical
+  exact dfc_boxOpenForest_of_spanForestArms_guard ω n (IsTrifurcation d ω) h
 
 lemma dfc_armForestReachingSucc_of_canonical (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
     (hcanon : ∀ x, x ∈ box d n → IsTrifurcation d ω x → IsEncounterPoint d ω x)
@@ -414,90 +465,13 @@ lemma dfc_canonSpanForestArmsSucc_of_armForestReaching (ω : ConfigSpace (Sym2 (
   refine ⟨Vall, T, hTdec, B, c, hTac, hTopen, hTsupp, hBbd, hRne, ?_⟩
   intro x hxbox htri
   obtain ⟨hadj, hcut, hreach⟩ := hData x hxbox htri
-  obtain ⟨hcut01, hcut02, hcut12⟩ := hcut
-  have hne01 : c x 0 ≠ c x 1 := fun h => hcut01 (h ▸ connected_refl _ _)
-  have hne02 : c x 0 ≠ c x 2 := fun h => hcut02 (h ▸ connected_refl _ _)
-  have hne12 : c x 1 ≠ c x 2 := fun h => hcut12 (h ▸ connected_refl _ _)
-  obtain ⟨hz0, w0, hw0x⟩ := hreach 0
-  obtain ⟨hz1, w1, hw1x⟩ := hreach 1
-  obtain ⟨hz2, w2, hw2x⟩ := hreach 2
-  obtain ⟨hxsurv, hc0surv, hc1surv⟩ :=
-    sfa_onBPath_of_arms ω T hTopen B (hadj 0) (hadj 1) w0 hw0x hz0 w1 hw1x hz1 hcut01
-  obtain ⟨_, _, hc2surv⟩ :=
-    sfa_onBPath_of_arms ω T hTopen B (hadj 0) (hadj 2) w0 hw0x hz0 w2 hw2x hz2 hcut02
-  refine ⟨hxsurv, ⟨hne01, hne02, hne12⟩, ?_, hcut01, hcut02, hcut12⟩
-  intro i
-  refine ⟨hadj i, ?_⟩
-  fin_cases i
-  · exact hc0surv
-  · exact hc1surv
-  · exact hc2surv
+  exact dfc_spanArms_of_reachingArms ω hTopen B hadj hcut hreach
 
 open Classical in
 lemma dfc_canonBoxOpenForestSucc_of_spanForestArms (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (h : dfc_CanonSpanForestArmsSucc ω n) : dfc_CanonBoxOpenForestSucc ω n := by
   classical
-  obtain ⟨Vall, T, hTdec, B, m, hTac, hTopen, hTsupp, hBbd, hRne, hData⟩ := h
-  have hRfin : {v | spc_OnBPath T B v}.Finite := by
-    apply Set.Finite.subset (Vall.finite_toSet)
-    intro v hv
-    obtain ⟨w, hadj, _⟩ := spc_survivor_has_neighbor T B v hv
-    exact hTsupp v w hadj
-  set Vset : Finset (Site d) := hRfin.toFinset with hVset
-  have hmemVset : ∀ v, v ∈ Vset ↔ spc_OnBPath T B v := by
-    intro v; rw [hVset, Set.Finite.mem_toFinset]; rfl
-  have hVne : Nonempty (↥Vset) := by
-    obtain ⟨v, hv⟩ := hRne; exact ⟨⟨v, (hmemVset v).mpr hv⟩⟩
-  set F₀ : SimpleGraph (↥Vset) := T.comap (fun (u : ↥Vset) => (u : Site d)) with hF₀
-  have hF₀dec : DecidableRel F₀.Adj := fun a b => by rw [hF₀, comap_adj]; infer_instance
-  have hF₀adj : ∀ u v : ↥Vset, F₀.Adj u v ↔ T.Adj (u : Site d) (v : Site d) := by
-    intro u v; rw [hF₀, comap_adj]
-  have hF₀ac : F₀.IsAcyclic :=
-    hTac.comap ⟨(fun (u : ↥Vset) => (u : Site d)), fun {a b} h => h⟩ (fun a b h => Subtype.ext h)
-  have hlift : ∀ v, spc_OnBPath T B v → v ∈ Vset := fun v hv => (hmemVset v).mpr hv
-  let dflt : ↥Vset := hVne.some
-  set vx : Site d → ↥Vset := fun x =>
-    if hx : spc_OnBPath T B x then ⟨x, hlift x hx⟩ else dflt with hvxdef
-  set bb : Site d → Fin 3 → ↥Vset := fun x i =>
-    if hx : spc_OnBPath T B (m x i) then ⟨m x i, hlift _ hx⟩ else dflt with hbbdef
-  refine ⟨Vset, hVne, F₀, hF₀dec, vx, bb, ?_, hF₀ac, ?_, ?_, ?_⟩
-  · intro u v huv
-    rw [hF₀adj] at huv; exact hTopen _ _ huv
-  · intro v
-    have hvR : spc_OnBPath T B (v : Site d) := (hmemVset (v : Site d)).mp v.2
-    obtain ⟨w, hadjw, hwR⟩ := spc_survivor_has_neighbor T B (v : Site d) hvR
-    exact spc_deg_ge_one F₀ v ⟨w, hlift w hwR⟩ (by rw [hF₀adj]; exact hadjw)
-  · intro x hxbox htri
-    obtain ⟨hxR, hmne, hmadj, hmsep⟩ := hData x hxbox htri
-    have hvxval : (vx x : Site d) = x := by simp only [hvxdef, dite_eq_left hxR]
-    refine ⟨hvxval, ?_, ?_⟩
-    · intro i
-      have hmi := hmadj i
-      have hbbval : (bb x i : Site d) = m x i := by simp only [hbbdef, dite_eq_left hmi.2]
-      refine ⟨?_, ?_⟩
-      · refine Adj.reachable ?_
-        rw [hF₀adj, hvxval, hbbval]; exact hmi.1
-      · intro hh
-        have hval : (bb x i : Site d) = (vx x : Site d) :=
-          congrArg (fun (u : ↥Vset) => (u : Site d)) hh
-        rw [hbbval, hvxval] at hval
-        exact (T.ne_of_adj hmi.1) hval.symm
-    · have h0 : (bb x 0 : Site d) = m x 0 := by simp only [hbbdef, dite_eq_left (hmadj 0).2]
-      have h1 : (bb x 1 : Site d) = m x 1 := by simp only [hbbdef, dite_eq_left (hmadj 1).2]
-      have h2 : (bb x 2 : Site d) = m x 2 := by simp only [hbbdef, dite_eq_left (hmadj 2).2]
-      rw [h0, h1, h2]; exact hmsep
-  · intro v hv
-    have hvR : spc_OnBPath T B (v : Site d) := (hmemVset (v : Site d)).mp v.2
-    by_cases hvB : (v : Site d) ∈ B
-    · exact hBbd hvB
-    · exfalso
-      obtain ⟨w₁, w₂, hw12, ha1, ha2, hr1, hr2⟩ :=
-        spc_interior_two_neighbors T B (v : Site d) hvR hvB
-      have hdeg2 : 2 ≤ F₀.degree v :=
-        spc_deg_ge_two F₀ v ⟨w₁, hlift w₁ hr1⟩ ⟨w₂, hlift w₂ hr2⟩
-          (fun hh => hw12 (Subtype.ext_iff.mp hh))
-          (by rw [hF₀adj]; exact ha1) (by rw [hF₀adj]; exact ha2)
-      omega
+  exact dfc_boxOpenForest_of_spanForestArms_guard ω n (IsEncounterPoint d ω) h
 
 lemma dfc_canonArmForestReachingSucc (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
     (hexists : ∃ x, x ∈ box d n ∧ IsEncounterPoint d ω x) :

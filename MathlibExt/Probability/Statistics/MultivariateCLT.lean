@@ -138,6 +138,17 @@ private lemma posSemidef_covarianceBilin_matrix {ι : Type*} [Finite ι] (ν : M
   · rw [star_trivial, dotProduct_mulVec_bilin]
     exact covarianceBilin_self_nonneg _
 
+/-- For `X` square-integrable under a probability measure `P` and valued in a finite-dimensional
+real inner product space with its Borel measurable structure, the diagonal of
+`covarianceBilin (P.map X)` at `t` is the variance under `P` of `ω ↦ ⟪X ω, t⟫`. -/
+private lemma covarianceBilin_map_self {X : Ω → E} (hX : MemLp X 2 P) (t : E) :
+    covarianceBilin (P.map X) t t = Var[fun ω ↦ ⟪X ω, t⟫; P] := by
+  have hmap : MemLp id 2 (P.map X) :=
+    (memLp_map_measure_iff aestronglyMeasurable_id hX.aemeasurable).2 hX
+  have hinner : Measurable fun u : E ↦ ⟪t, u⟫ := (continuous_const.inner continuous_id).measurable
+  rw [covarianceBilin_self hmap, variance_map hinner.aemeasurable hX.aemeasurable]
+  simp_rw [Function.comp_def, real_inner_comm t]
+
 /-- For any square-integrable random vector `X₀` in a finite-dimensional real inner product space
 `E`, there is a continuous linear map `A : E →L[ℝ] E` such that, under the standard Gaussian
 measure on `E`, every scalar projection `⟪A z, t⟫` is a centered real Gaussian with variance
@@ -164,8 +175,6 @@ theorem exists_hasLaw_inner_gaussianReal {X₀ : Ω → E} (hX : MemLp X₀ 2 P)
   have hmv : (stdGaussian E).map ((fun w ↦ 0 + R w) ∘ b.repr) = multivariateGaussian 0 S := by
     rw [← Measure.map_map (by fun_prop) (by fun_prop), stdGaussian_map b.repr]
     rfl
-  have hν : MemLp id 2 ν := (memLp_map_measure_iff aestronglyMeasurable_id hX.aemeasurable).2 hX
-  have hinner : Measurable fun u : E ↦ ⟪t, u⟫ := (continuous_const.inner continuous_id).measurable
   rw [hproj, ← Measure.map_map (by fun_prop) (by fun_prop), hmv,
     IsGaussian.map_eq_gaussianReal,
     ContinuousLinearMap.integral_comp_id_comm IsGaussian.integrable_id,
@@ -176,8 +185,7 @@ theorem exists_hasLaw_inner_gaussianReal {X₀ : Ω → E} (hX : MemLp X₀ 2 P)
     rfl
   rw [hvar, dotProduct_mulVec_bilin]
   simp only [s, b.sum_repr]
-  rw [covarianceBilin_self hν, variance_map hinner.aemeasurable hX.aemeasurable]
-  simp_rw [Function.comp_def, real_inner_comm t]
+  exact covarianceBilin_map_self hX t
 
 /-- **Multivariate central limit theorem** with a constructed limit. For i.i.d.
 square-integrable random vectors `X : ℕ → Ω → E` in a finite-dimensional real inner product space
@@ -247,18 +255,10 @@ theorem exists_tendstoInDistribution_sqrt_smul_mean_sub {X : ℕ → Ω → E}
   obtain ⟨A, hG, hlaw, hT⟩ := exists_tendstoInDistribution_inv_sqrt_smul_sum_sub hX hindep hident
   refine ⟨A, hG, ?_, ?_, ?_⟩
   · rw [A.integral_comp_id_comm IsGaussian.integrable_id, integral_id_stdGaussian, map_zero]
-  · have hA2 : MemLp id 2 ((stdGaussian E).map A) :=
-      (memLp_map_measure_iff aestronglyMeasurable_id A.continuous.aemeasurable).2 hG.memLp_two
-    have hX2 : MemLp id 2 (P.map (X 0)) :=
-      (memLp_map_measure_iff aestronglyMeasurable_id hX.aemeasurable).2 hX
-    refine bilin_eq_of_diag _ _ covarianceBilin_comm covarianceBilin_comm fun t => ?_
-    have hinner : Measurable fun u : E ↦ ⟪t, u⟫ := (continuous_const.inner continuous_id).measurable
-    rw [covarianceBilin_self hA2, covarianceBilin_self hX2,
-      variance_map hinner.aemeasurable A.continuous.aemeasurable,
-      variance_map hinner.aemeasurable hX.aemeasurable]
+  · refine bilin_eq_of_diag _ _ covarianceBilin_comm covarianceBilin_comm fun t => ?_
+    rw [covarianceBilin_map_self hG.memLp_two, covarianceBilin_map_self hX]
     have h1 := (hlaw t).variance_eq
     rw [variance_id_gaussianReal, Real.coe_toNNReal _ (variance_nonneg _ _)] at h1
-    simp_rw [real_inner_comm t] at h1
     exact h1
   · have hfun : (fun (B : ℕ) ω ↦ √(B : ℝ) • ((B : ℝ)⁻¹ • ∑ b ∈ range B, X b ω -
         ∫ ω, X 0 ω ∂P)) = fun (B : ℕ) ω ↦

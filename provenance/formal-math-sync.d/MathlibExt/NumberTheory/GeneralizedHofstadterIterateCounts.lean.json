@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterIterateCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4ed1ee7e2aa9f99a8b0330568d91719b7ff89ce0bc7c320b1d320191baddb21f", "rationale": "Move hofstadterF_iterate_eq_hofCount from WantedExt/NumberTheory/GeneralizedHofstadterOrderWanted.lean, preserving its name and statement, and prove it by counting marked letters in substitution blocks. Cite the published Proposition 4.1 while retaining the catalog key. Also: Use the subject-level substitution helper and Mathlib’s List.take_range."}
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterIterateCounts.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30a401ea1e7523f5a302948ec523275036b962dd7d645ce6ddcbdc18c4f96f29", "rationale": "Move hofstadterF_iterate_eq_hofCount from WantedExt/NumberTheory/GeneralizedHofstadterOrderWanted.lean, preserving its name and statement, and prove it by counting marked letters in substitution blocks. Cite the published Proposition 4.1 while retaining the catalog key. Also: Use the subject-level substitution helper and Mathlib’s List.take_range. Also: Recover each letter of the substitution word from adjacent iterate values using the prefix counts, and cite the published Proposition 4.4."}
   ]
 }

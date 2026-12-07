@@ -6,26 +6,19 @@ $h(D)$ is the Gauss class number. Then
 
 $$\vartheta(|D|) = \prod_{p \in P(|D|)} \left(1 - \frac{\lfloor 2\sqrt{p} \rfloor}{p + 1}\right) \ge \frac{1}{6}\, 2^{-v_2(h(D))}.$$
 
-The product $\vartheta(|D|)$ is the one in
-[Oesterlé's effective lower bound for class numbers](oesterle-class-number-lower-bound.md).
+## Remarks
+
+Fowler (read in the preprint arXiv:2405.06456v2, proof of Proposition 2.6) proves the bound for a fundamental discriminant $D < 0$, writing $F(D)$ for the product, taken over all the primes $p$ which divide $D$ except the largest, in [Oesterlé's effective lower bound for class numbers](oesterle-class-number-lower-bound.md), $h(D) \ge \frac{\log|D|}{7000} F(D)$; the product here is that $F(D)$, written $\vartheta(|D|)$.
+
+## Proof sketch
 
 Each factor lies in $(0, 1]$. It equals $\tfrac13$, $\tfrac14$, $\tfrac13$ and $\tfrac38$ for
 $p = 2, 3, 5, 7$, and it is at least $\tfrac12$ for every prime $p \ge 11$. The set $P(|D|)$ has
-$\omega(D) - 1 \le v_2(h(D))$ elements, by genus theory. The bound follows from the general
+$\omega(D) - 1 \le v_2(h(D))$ elements, by [genus theory](genus-two-power-dvd-class-number.md). The bound follows from the general
 argument: for any finite set $P$ of at most $v$ primes, the product over $P$ is at least
 $\tfrac13 \cdot \tfrac14 \cdot \tfrac13 \cdot \tfrac38 \cdot \left(\tfrac12\right)^{v-4}
 = \tfrac16\, 2^{-v}$ when $v \ge 4$, and at least the product of the $v$ smallest of these four
 values, which exceeds $\tfrac16\, 2^{-v}$, when $v < 4$.
-
-## Depends on
-
-- [Gauss class number of a discriminant](kronecker-s-class-number-sums/gauss-class-number.md)
-- [Fundamental imaginary quadratic discriminant](../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
-- [Prime number](../../primes-primality/prime-number.md)
-
-## Proof depends on
-
-- [Genus theory bound on the prime divisors of a fundamental discriminant](genus-two-power-dvd-class-number.md), for $\omega(D) - 1 \le v_2(h(D))$, which bounds the number of factors
 
 ## Sources
 

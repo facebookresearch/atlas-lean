@@ -52,5 +52,5 @@
 ## Related topics
 
 - [Dirichlet process](../dirichlet-process/README.md): the random measure whose draws the urn describes.
-- [Ewens sampling formula](../../../Biology/population-genetics/ewens-sampling-formula-and-the-chinese-restauran/README.md): the distribution of the block sizes of the tie partition.
+- [Ewens sampling formula](../../../Biology/population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/README.md): the distribution of the block sizes of the tie partition.
 - [Infinite mixture models](../infinite-mixture-models/README.md): the same partition law as the limit of the closed-form partition probability of finite mixtures.

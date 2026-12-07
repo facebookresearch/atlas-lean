@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BinomialGcdGrowthErdosProblem698Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "165e2e50e1abfa7212def375926248f4c6da03c878f7e9982c501f2ef4e1638f", "rationale": "Prove the binomial gcd growth theorem in MathlibExt and preserve the WantedExt import and declaration names.", "upstream_sha256": "8906752818cffa1127455b70c60c914111f183e913a1dfd5a4a0803ec14bb9ac"}
+  ]
+}

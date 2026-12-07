@@ -23,11 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobsWanted
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitTotalTardinessDefs
 
 @[expose] public section
 
@@ -53,14 +49,14 @@ has total tardiness `ΣT_i ≤ K`.
 
 The instance (due dates `d_i` of the jobs listed one per entry, chain arcs, `K`) and its
 well-formedness (the arcs form chains on the jobs) are those of `F3|p_ij=1;chains|ΣU_i`
-(`F3UnitChainsLateJobsWanted`), as for `O3|p_ij=1;chains;no-wait|ΣU_i`
-(`O3UnitChainsNoWaitLateJobsWanted`).
+(`F3UnitChainsLateJobsDefs`), as for `O3|p_ij=1;chains;no-wait|ΣU_i`
+(`O3UnitChainsNoWaitLateJobsDefs`).
 The no-wait schedule is that of `O3|p_ij=1;chains;no-wait|ΣU_i`
 (`O3UnitChainsNoWaitLateJobs.IsNoWaitSchedule` with `m = 3`): `σ k j` is the start time of
 operation `O_jk`, the operations on one machine and the operations of one job start at pairwise
 different times, chain arcs are obeyed, and all operations of job `j` start in
 `[S j, S j + 3)`, so they run back to back and `C_j = S j + 3`. Time is discrete and some optimal
-schedule has all start times below `3n`, as explained in `O3UnitChainsNoWaitLateJobsWanted`.
+schedule has all start times below `3n`, as explained in `O3UnitChainsNoWaitLateJobsDefs`.
 Numbers use the binary encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -71,21 +67,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some no-wait schedule has total tardiness at most `K`: the sum over the jobs of
-`C_j - d_j` truncated at `0` (natural-number subtraction), with `C_j = S j + 3`. -/
-def O3UnitChainsNoWaitTotalTardinessFeasible (i : F3UnitChainsLateJobsInstance) : Prop :=
-  ∃ (S : Fin i.1.length → ℕ) (σ : Fin 3 → Fin i.1.length → ℕ),
-    IsNoWaitSchedule 3 i.1.length i.2.1 S σ ∧ ∑ j, (S j + 3 - i.1.get j) ≤ i.2.2
-
-open Classical in
-/-- `O3|p_ij=1;chains;no-wait|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def o3UnitChainsNoWaitTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ O3UnitChainsNoWaitTotalTardinessFeasible i)
-  | none => false
 
 /-- **NO-WAIT OPEN SHOP `O3|p_ij=1;chains;no-wait|ΣT_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
