@@ -93,7 +93,8 @@ def IsSemiminimal {n : ℕ} (T : RootedTree n) (v : Fin n) (C : Coloring n) : Pr
 def SharesChildren {n : ℕ} (T : RootedTree n) (v : Fin n) (C : Coloring n) (j : ℕ) : Prop :=
   ∃ B ∈ C, v ∈ B ∧ (children T v ∩ B).card = j
 
-/-- Minimal extensions of the first kind, with the source's leaf convention. -/
+/-- The number of minimal extensions at `v` with exactly `k` colors in which `v` is a leaf or `v`
+shares its color with at least two of its children. -/
 noncomputable def fCount {n : ℕ} (T : RootedTree n) (v : Fin n) (k : ℕ) : ℕ :=
   Nat.card {C : Coloring n // C.card = k ∧ IsMinimal T v C ∧
     (children T v = ∅ ∨ ∃ j, 2 ≤ j ∧ SharesChildren T v C j)}
@@ -104,7 +105,8 @@ noncomputable def gCount {n : ℕ} (T : RootedTree n) (v : Fin n) (k : ℕ) : �
 noncomputable def hCount {n : ℕ} (T : RootedTree n) (v : Fin n) (k : ℕ) : ℕ :=
   Nat.card {C : Coloring n // C.card = k ∧ IsMinimal T v C ∧ ∀ B ∈ C, v ∉ B}
 
-/-- The finite generating polynomial; each color occurs on at least one subtree leaf. -/
+/-- The polynomial whose coefficient of `X ^ k` is `a k` for `k` from `0` to the number of leaves of
+the subtree rooted at `v`, and `0` for larger `k`. -/
 noncomputable def generatingPolynomial {n : ℕ} (T : RootedTree n) (v : Fin n)
     (a : ℕ → ℕ) : Polynomial ℕ :=
   ∑ k ∈ Finset.range ((subtreeLeaves T v).card + 1), monomial k (a k)
@@ -118,7 +120,9 @@ noncomputable def G {n : ℕ} (T : RootedTree n) (v : Fin n) : Polynomial ℕ :=
 noncomputable def H {n : ℕ} (T : RootedTree n) (v : Fin n) : Polynomial ℕ :=
   generatingPolynomial T v (hCount T v)
 
-/-- Convex leaf characters are partitions, counted once regardless of their extensions. -/
+/-- A partition of the leaves of the subtree rooted at `v` is convex when it is the leaf trace of
+some extension (`IsExtension`): the blocks are exactly the intersections of its classes with those
+leaves. -/
 def IsConvexLeafPartition {n : ℕ} (T : RootedTree n) (v : Fin n)
     (P : Finpartition (subtreeLeaves T v)) : Prop :=
   ∃ C : Coloring n, IsExtension T v C ∧
