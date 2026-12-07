@@ -18,14 +18,14 @@ $$Q_{GX} = \sum_{j=1}^{L}\frac{(\hat\gamma_j - \bar{\hat\gamma})^2}{\sigma_{Xj}^
 
 Then $I^2_{GX}$ estimates the dilution factor $\sigma_\gamma^2/(\sigma_\gamma^2 + s^2)$, so on average $\hat\beta_{1E} \approx \beta I^2_{GX}$. A value $I^2_{GX} = 0.9$ means an expected relative bias of about $10\%$ towards the null. The paper presents this threshold as playing the role that $F = 10$ plays in conventional instrumental-variable analysis. Large individual $F$-statistics $F_j \approx \hat\gamma_j^2/\sigma_{Xj}^2$ do not guarantee a large $I^2_{GX}$: if the true $\gamma_j$ are similar in size, the dilution can still be severe. The weighted MR-Egger analysis uses a slightly adapted $I^2_{GX}$, given in the paper's appendix.
 
-## Depends on
-
-- [MR-Egger slope](egger-slope.md)
-- [Inverse-variance-weighted estimator](ivw.md)
-
 ## Expansion
 
 MR-Egger is a regression of $\hat\Gamma_j$ on $\hat\gamma_j$ with an intercept. Measurement error in the regressor that is independent of the true $\gamma_j$ gives the classical errors-in-variables attenuation: the slope converges to $\beta$ times the reliability ratio $\operatorname{Var}(\gamma)/\operatorname{Var}(\hat\gamma)$. $Q_{GX}$ is Cochran's heterogeneity statistic for the $\hat\gamma_j$, viewed as a meta-analysis. Its expectation under homogeneity is $L - 1$, so $I^2_{GX}$ estimates the share of the observed spread of $\hat\gamma_j$ that is real heterogeneity rather than noise, which is the reliability ratio. Under the null $\beta = 0$ there is nothing to attenuate, so NOME violation does not bias the slope then. The IVW estimate, a regression through the origin, is affected instead by ordinary weak-instrument attenuation, governed by the $F_j$.
+
+Statement prerequisites:
+
+- [MR-Egger slope](egger-slope.md)
+- [Inverse-variance-weighted estimator](ivw.md)
 
 ## Sources
 
