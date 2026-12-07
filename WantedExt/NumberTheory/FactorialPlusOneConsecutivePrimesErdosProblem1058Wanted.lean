@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.FactorialPlusOneConsecutivePrimesErdosProblem1
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1058, https://www.erdosproblems.com/1058 (status
-PROVED). UnsolvedMath record UM-30007149 (`EP-1058`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007149 (`EP-1058`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Primes are indexed from `0` by `Nat.nth Nat.Prime`, and `n` is a positive integer (for the first
 prime the interval is `[1, 2)`). "The only primes dividing `n! + 1` are `p_k` and `p_{k+1}`" is read
