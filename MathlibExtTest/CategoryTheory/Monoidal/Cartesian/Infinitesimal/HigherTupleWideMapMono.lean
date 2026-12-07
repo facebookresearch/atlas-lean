@@ -238,4 +238,73 @@ example : Mono (map 0 2 negativeMap) := by
     simpa only [zero_add, pow_one] using coord_pow (P J b216) 0 2 w c
   exact (vanish x).trans (vanish y).symm
 
+/-- Direct cancellation of the actual modulo-192 to modulo-64 tuple map. -/
+example : Mono (map 2 2 positiveMap) := by
+  refine ⟨fun {U} x y h ↦ ?_⟩
+  let sourceLimit := widePullbackRingIsLimit 2 2 (f J b192) (b J b192) (p J b192)
+    (condition J b192) (carrierLimit J b192)
+  have hb : positiveMap.hom ≫ (b J b64).hom = (b J b192).hom :=
+    WidePullbackCone.IsLimit.lift_base (carrierLimit J b64) _ _ _
+  have baseLeg : map 2 2 positiveMap ≫ map 2 2 (b J b64) = map 2 2 (b J b192) :=
+    (map_comp 2 2 _ _).symm.trans (congrArg (map 2 2) (CommRingObjCat.hom_ext hb))
+  apply WidePullbackCone.IsLimit.hom_ext sourceLimit
+  · change x ≫ map 2 2 (b J b192) = y ≫ map 2 2 (b J b192)
+    simpa only [Category.assoc, baseLeg] using
+      congrArg (fun z : U ⟶ D (P J b64) ↦ z ≫ map 2 2 (b J b64)) h
+  · intro i
+    change x ≫ map 2 2 (p J b192 i) = y ≫ map 2 2 (p J b192 i)
+    have hp : positiveMap.hom ≫ (p J b64 i).hom = (p J b192 i).hom ≫ (internalMap r64).hom :=
+      WidePullbackCone.IsLimit.lift_π (carrierLimit J b64) _ _ _ i
+    have factorLeg : map 2 2 positiveMap ≫ map 2 2 (p J b64 i) =
+        map 2 2 (p J b192 i) ≫ map 2 2 (internalMap r64) :=
+      (map_comp 2 2 _ _).symm.trans
+        ((congrArg (map 2 2) (CommRingObjCat.hom_ext hp)).trans (map_comp 2 2 _ _))
+    apply factorMono.right_cancellation
+    simpa only [Category.assoc, factorLeg] using
+      congrArg (fun z : U ⟶ D (P J b64) ↦ z ≫ map 2 2 (p J b64 i)) h
+
+section EmptyFactors
+
+open HigherTupleBaseFiberFactorMapTest (E induced inducedBase aEmpty)
+
+private abbrev emptyMap := induced E
+private abbrev emptySourceLimit := widePullbackRingIsLimit 2 2 (f E b192) (b E b192)
+  (p E b192) (condition E b192) (carrierLimit E b192)
+
+private theorem emptyBaseLeg : map 2 2 emptyMap ≫ map 2 2 (b E b64) = map 2 2 (b E b192) :=
+  (map_comp 2 2 _ _).symm.trans (congrArg (map 2 2) (CommRingObjCat.hom_ext (inducedBase E)))
+
+private theorem emptyRead {U : Type} (x : U ⟶ D (P E b192)) :
+    (x ≫ map 2 2 emptyMap) ≫ map 2 2 (b E b64) = x ≫ map 2 2 (b E b192) :=
+  (Category.assoc x (map 2 2 emptyMap) (map 2 2 (b E b64))).trans
+    (congrArg (fun g : D (P E b192) ⟶ D Base ↦ x ≫ g) emptyBaseLeg)
+
+/-- At any stage the actual empty-factor map cancels through the base alone. -/
+example : Mono (map 2 2 emptyMap) := by
+  refine ⟨fun {U} x y h ↦ ?_⟩
+  apply WidePullbackCone.IsLimit.hom_ext emptySourceLimit
+  · change x ≫ map 2 2 (b E b192) = y ≫ map 2 2 (b E b192)
+    exact (emptyRead x).symm.trans
+      ((congrArg (fun z : U ⟶ D (P E b64) ↦ z ≫ map 2 2 (b E b64)) h).trans (emptyRead y))
+  · intro i
+    exact i.elim0
+
+/-- The retained base tuple `(2,6)` determines a unique source point. -/
+example : ∃! x : T ⟶ D (P E b192),
+    (x ≫ map 2 2 emptyMap) ≫ map 2 2 (b E b64) = aEmpty := by
+  let z : T ⟶ D (P E b192) := WidePullbackCone.IsLimit.lift emptySourceLimit aEmpty
+    (fun i ↦ i.elim0) (fun i ↦ i.elim0)
+  have hz : z ≫ map 2 2 (b E b192) = aEmpty :=
+    WidePullbackCone.IsLimit.lift_base emptySourceLimit _ _ _
+  refine ⟨z, ?_, fun w hw ↦ ?_⟩
+  · exact (emptyRead z).trans hz
+  · apply WidePullbackCone.IsLimit.hom_ext emptySourceLimit
+    · change w ≫ map 2 2 (b E b192) = z ≫ map 2 2 (b E b192)
+      rw [hz]
+      exact (emptyRead w).symm.trans hw
+    · intro i
+      exact i.elim0
+
+end EmptyFactors
+
 end HigherTupleWideMapMonoTests
