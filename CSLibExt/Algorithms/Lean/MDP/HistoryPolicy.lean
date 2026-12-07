@@ -104,6 +104,13 @@ namespace HistoryPolicy
 
 variable {S A : Type u} {available : S → Set A}
 
+/- Every set of available actions is nonempty when a policy exists: the action law at the history
+made of a state `s` is a PMF that gives mass `0` to the actions not available at `s`. -/
+theorem available_nonempty (π : HistoryPolicy available) (s : S) : (available s).Nonempty := by
+  obtain ⟨a, ha⟩ := (π.actionLaw 0 s).support_nonempty
+  exact ⟨a, Classical.by_contradiction fun h ↦
+    (PMF.mem_support_iff _ _).1 ha (π.available_mass 0 s a h)⟩
+
 /-- The alternating policy and transition factors for a finite history, in temporal order. -/
 noncomputable def factors (M : MDP S A ℝ) (π : HistoryPolicy available) :
     (t : ℕ) → History S A t → List ℝ
