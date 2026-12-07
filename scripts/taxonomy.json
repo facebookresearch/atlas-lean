@@ -4666,6 +4666,7 @@
   "CSLibExt/Privacy/RenyiDifferentialPrivacy": {"to": "ComputerScience/cryptography", "title": "Renyi differential privacy"},
   "CSLibExt/Scheduling/ProjectNetwork/Slack": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Shortest paths"},
   "CSLibExt/Scheduling/RealTime/MeasurableJobSchedules": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
+  "CSLibExt/Scheduling/RealTime/PeriodicTasks": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/RealTime/SemaphoreBlocking": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/RealTime/SemaphoreProgram": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "CSLibExt/Scheduling/SingleMachine/CompletionTime": {"to": "ComputerScience/greedy-algorithms-and-matroids", "title": "Single-machine scheduling"},
