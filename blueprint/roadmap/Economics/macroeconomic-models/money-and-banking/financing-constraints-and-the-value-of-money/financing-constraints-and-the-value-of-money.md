@@ -50,9 +50,6 @@ Part 1 was also checked numerically: solving the labor market directly for five 
 part 1 as its equations (11)–(12), and part 2 in the text after Assumption 2. Its Claims 1–2, on the first-best allocation under Condition 1 and on valued money with $q > 1$ under Assumption 2, are not stated here,
 nor are the dynamic responses to liquidity and productivity shocks and the monetary policy analysis.
 
-This page is read from the NBER Working Paper 17934 version (March 2012) of the frozen 2019 article, with that version's equation and claim numbers. The published
-article may differ from it.
-
 ## Depends on
 
 None.
@@ -63,4 +60,4 @@ None.
 
 ## Sources
 
-- N. Kiyotaki and J. Moore, "Liquidity, business cycles, and monetary policy", *Journal of Political Economy* 127(6), 2019, <https://doi.org/10.1086/701891>; read from NBER Working Paper 17934 (March 2012), Section 2, equations (1)–(13), Assumptions 1–2, Condition 1 and Claims 1–2.
+- N. Kiyotaki and J. Moore, "Liquidity, business cycles, and monetary policy", *Journal of Political Economy* 127(6):2926–2966, 2019, <https://doi.org/10.1086/701891>, Section II: equations (11)–(12) (pp. 2934–2935), Condition 1 (p. 2935), and Assumption 2 with $\Phi$ and its sufficient and necessary conditions (pp. 2936–2937).

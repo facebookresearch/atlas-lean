@@ -28,6 +28,10 @@ competition and these market-clearing conditions.
 
 - [Expenditure system of price-independent generalized linear preferences](expenditure-system-of-pigl-preferences.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Boppart, "Structural change and the Kaldor facts in a growth model with relative price effects and non-Gorman preferences", *Econometrica* 82(6):2167–2196, 2014, <https://doi.org/10.3982/ECTA11354>, Section 3, equations (1)–(11) and Definition 1 (printed pp.2173–2177).

@@ -25,6 +25,10 @@ maintained assumption the limit above is at most $R(\pi^L)$, and it is zero when
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Benhabib, S. Schmitt-Grohé and M. Uribe, "Avoiding liquidity traps", *Journal of Political Economy* 110(3):535–563, 2002, <https://doi.org/10.1086/339713>, Section II.A, Section VI.A, equations (26)–(28), Figure 2 and footnotes 12–14 (printed pp.540–541 and 550–552).

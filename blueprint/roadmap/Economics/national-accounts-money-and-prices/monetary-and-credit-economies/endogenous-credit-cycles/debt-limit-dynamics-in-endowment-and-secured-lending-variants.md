@@ -53,6 +53,10 @@ wage-promise readings of the baseline model; they add no equations.
 
 - [Credit economy with limited commitment](credit-economy-with-limited-commitment.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Section IV, equations (23)–(25) and the surrounding text, printed pp.955–958.

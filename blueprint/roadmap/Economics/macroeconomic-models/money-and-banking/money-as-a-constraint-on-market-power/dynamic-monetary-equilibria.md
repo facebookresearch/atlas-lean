@@ -67,6 +67,10 @@ not stated here.
 - [Equilibrium of the payments economy](equilibrium-of-the-payments-economy.md)
 - [Stationary monetary equilibrium](stationary-monetary-equilibrium.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>; supplementary material, Appendix C.2, Proposition 6, Corollary 4 and their proofs, equations (90)–(127) (supplement pp.13 and 15–20).

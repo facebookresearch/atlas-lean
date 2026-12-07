@@ -22,6 +22,10 @@ Its discussion of front-loading fiscal stimuli is not stated either.
 
 - [Forward guidance at the zero lower bound](forward-guidance-at-the-zero-lower-bound.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and C. Lian, "Forward guidance without common knowledge", *American Economic Review* 108(9):2477–2512, 2018, <https://doi.org/10.1257/aer.20161996>, Section VI, the setup, Proposition 8 and footnote 36 (pp.2508–2509).

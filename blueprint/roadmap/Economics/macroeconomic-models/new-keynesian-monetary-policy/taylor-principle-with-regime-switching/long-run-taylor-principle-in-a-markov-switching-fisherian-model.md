@@ -55,7 +55,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Perron–Frobenius theorem](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 For an aggregator $W : \mathbb{R}_+ \times \mathbb{R}_+ \to \mathbb{R}_+$ that is continuous, nondecreasing, concave in its second argument at $0$, has
 $W(x, 0) > 0$ for $x > 0$ and admits a continuous $f$ with $W(x, f(x)) \le f(x)$, there is exactly one recursive utility $u(x) = W(x_0, u(\sigma x))$ on
-consumption streams bounded away from zero that is bounded on every order interval, and it is continuous for the sup norm. No uniform contraction
+consumption streams bounded away from zero that is continuous for the sup norm and bounded on every order interval. No uniform contraction
 (Blackwell) property is needed, which covers the Koopmans–Diamond–Williamson aggregator in cases where the standard existence theorem does not apply.
 
 ## Idea

@@ -42,6 +42,10 @@ undetermined-coefficient solutions of Section II and Appendix B are not stated h
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Davig and E. M. Leeper, "Generalizing the Taylor principle", *American Economic Review* 97(3):607–635, 2007, <https://doi.org/10.1257/aer.97.3.607>, Appendix A, the closing paragraph on boundedness and stationarity, and Appendix B, equations (78)–(90) and the determinacy paragraph (pp.631–632).

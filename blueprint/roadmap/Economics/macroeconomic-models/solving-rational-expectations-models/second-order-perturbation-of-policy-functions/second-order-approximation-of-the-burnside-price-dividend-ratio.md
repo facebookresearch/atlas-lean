@@ -62,6 +62,10 @@ page's computation gives $4.5\times10^{-4} = 10^{-3.35}$. This is a numerical ob
 
 - [Volatility terms vanish to first order in the state](vanishing-first-order-volatility-terms.md): the comparison with Theorem 1.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Schmitt-Grohé and M. Uribe, "Solving dynamic general equilibrium models using a second-order approximation to the policy function", *Journal of Economic Dynamics and Control* 28:755–775, 2004, <https://doi.org/10.1016/S0165-1889(03)00043-5>, Section 5.3, equation (10), Table 1 and Fig. 1 (printed pp.770–773).

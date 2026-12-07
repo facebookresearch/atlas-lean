@@ -49,6 +49,10 @@ states; those, its demand and price relations (2) and (7), and its interpretatio
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - E. G. J. Luttmer, "Selection, growth, and the size distribution of firms", *Quarterly Journal of Economics* 122(3):1103–1144, 2007, <https://doi.org/10.1162/qjec.122.3.1103>, Section II, equations (1), (3)–(6), (8)–(10) and (13), and Assumptions 1–3 (printed pp.1110–1115).

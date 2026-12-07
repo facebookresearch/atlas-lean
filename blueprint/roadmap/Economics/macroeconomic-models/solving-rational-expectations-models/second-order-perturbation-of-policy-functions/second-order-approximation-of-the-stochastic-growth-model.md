@@ -40,6 +40,10 @@ This is a numerical computation with finite-difference derivatives of $f$, accur
 
 - [Second-order perturbation algorithm](second-order-perturbation-algorithm.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Schmitt-Grohé and M. Uribe, "Solving dynamic general equilibrium models using a second-order approximation to the policy function", *Journal of Economic Dynamics and Control* 28:755–775, 2004, <https://doi.org/10.1016/S0165-1889(03)00043-5>:

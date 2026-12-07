@@ -64,6 +64,10 @@ with earlier sunspot equilibria is not stated here.
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. D. Holden, "Existence and uniqueness of solutions to dynamic models with occasionally binding constraints", *The Review of Economics and Statistics* 105(6):1481–1499, 2023, <https://doi.org/10.1162/rest_a_01122>; read from the author's accepted manuscript, Subsection 2.2 (manuscript p.5) and Subsection 2.6 (manuscript pp.11–12), and from the author-hosted online appendix accompanying it, Appendix H.2 (appendix pp.61–62).

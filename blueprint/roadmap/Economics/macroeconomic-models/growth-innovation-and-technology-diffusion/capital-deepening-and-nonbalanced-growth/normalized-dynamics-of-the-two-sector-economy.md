@@ -37,6 +37,10 @@ welfare theorems to the decentralization. That characterization is taken from th
 - [Two-sector economy with different capital intensities](two-sector-economy-with-different-capital-intensities.md)
 - [Factor prices and the capital share in the static equilibrium](factor-prices-and-the-capital-share-in-the-static-equilibrium.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. Acemoglu and V. Guerrieri, "Capital deepening and nonbalanced economic growth", *Journal of Political Economy* 116(3):467–498, 2008, <https://doi.org/10.1086/589523>, Section II.D, problem (SP′), equations (25)–(29), Assumption 2 and Proposition 3, with Appendix A (printed pp.478–480, 493).

@@ -23,6 +23,10 @@ money growth rule at a threshold of real balances, are not stated either.
 
 - [Money growth rule under Ricardian fiscal policy](money-growth-rule-under-ricardian-fiscal-policy.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Benhabib, S. Schmitt-Grohé and M. Uribe, "Avoiding liquidity traps", *Journal of Political Economy* 110(3):535–563, 2002, <https://doi.org/10.1086/339713>, Section VI.B, equations (29) and (33) and the paragraphs after them (printed pp.553–555).

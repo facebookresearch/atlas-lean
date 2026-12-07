@@ -41,7 +41,7 @@ the Hessian of $U^2$ is negative definite there; $G_x < 0$ is the role the sourc
 
 ## Proof depends on
 
-None.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 
 ## Sources
 

@@ -34,6 +34,10 @@ The source then shows that equilibrium output and terms of trade solve its fixed
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 2, equations (1)–(2), footnote 5 and Definition 1 (pp.743–747), and Section 3, Proposition 1 (p.748).

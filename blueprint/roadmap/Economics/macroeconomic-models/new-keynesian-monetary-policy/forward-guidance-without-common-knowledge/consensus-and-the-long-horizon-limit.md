@@ -27,6 +27,10 @@ The source's discussion of when the variance condition holds is not stated here.
 
 - [Higher-order belief weights in a forward-looking beauty contest](higher-order-belief-weights-in-a-forward-looking-beauty-contest.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and C. Lian, "Forward guidance without common knowledge", *American Economic Review* 108(9):2477–2512, 2018, <https://doi.org/10.1257/aer.20161996>, Section IV.A–B, equations (11)–(12), Definitions 1–2, Proposition 2 and footnote 7 (pp.2489–2492), and Section IV.D, Proposition 4 and the paragraph after it (pp.2497–2498).

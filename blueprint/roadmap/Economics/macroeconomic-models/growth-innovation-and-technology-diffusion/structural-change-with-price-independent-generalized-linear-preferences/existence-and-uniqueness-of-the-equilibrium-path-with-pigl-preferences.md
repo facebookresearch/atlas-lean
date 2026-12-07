@@ -42,6 +42,10 @@ The interior characterization used in these steps is on [aggregation and balance
 - [Growth economy with price-independent generalized linear preferences](growth-economy-with-pigl-preferences.md)
 - [Aggregation and balanced growth with price-independent generalized linear preferences](aggregation-and-balanced-growth-with-pigl-preferences.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Boppart, "Structural change and the Kaldor facts in a growth model with relative price effects and non-Gorman preferences", *Econometrica* 82(6):2167–2196, 2014, <https://doi.org/10.3982/ECTA11354>, Section 3.5.4, Proposition 2 with (28)–(37) (printed pp.2183–2184), and Appendix A (printed pp.2193–2194).

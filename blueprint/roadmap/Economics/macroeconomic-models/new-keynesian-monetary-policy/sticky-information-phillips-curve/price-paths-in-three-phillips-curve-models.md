@@ -44,6 +44,10 @@ experiments, (A17)–(A19), follow the same steps and are not stated here, nor a
 
 - [Sticky-information and sticky-price Phillips curves](sticky-information-and-sticky-price-phillips-curves.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - N. G. Mankiw and R. Reis, "Sticky information versus sticky prices: a proposal to replace the New Keynesian Phillips curve", *Quarterly Journal of Economics* 117(4):1295–1328, 2002, <https://doi.org/10.1162/003355302320935034>, Section II, the aggregate demand relation and the two benchmark models (pp.1301–1302), and Appendix C, equations (A9)–(A16) (pp.1321–1323).

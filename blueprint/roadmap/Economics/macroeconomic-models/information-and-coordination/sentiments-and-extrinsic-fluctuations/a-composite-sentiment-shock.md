@@ -50,6 +50,10 @@ stated here.
 
 - [Sentiment shocks with imperfect communication](sentiment-shocks-with-imperfect-communication.md)
 
+## Proof depends on
+
+- [Cauchy–Schwarz inequality](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 5, the information structure and Proposition 4 with (10) (pp.753–754), and Appendix A, the proof of Proposition 4 with (22)–(25) (pp.772–773).

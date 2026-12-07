@@ -32,6 +32,10 @@ function, which it refers to a working paper, are not used.
 
 - [Bargaining with a linear value of money](bargaining-with-a-linear-value-of-money.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and R. Wright, "A unified framework for monetary theory and policy analysis", *Journal of Political Economy* 113(3):463–484, 2005, <https://doi.org/10.1086/429804>, Section III, the definition of equilibrium, equations (12)–(18) and footnote 7 (pp.468–472).

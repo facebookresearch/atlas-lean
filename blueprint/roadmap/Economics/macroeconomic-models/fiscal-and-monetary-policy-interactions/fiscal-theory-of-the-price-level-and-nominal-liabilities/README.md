@@ -1,9 +1,8 @@
 # Fiscal theory of the price level and nominal liabilities
 
 In a cash-in-advance endowment economy with an interest-rate peg, a non-Ricardian fiscal policy pins down the initial
-price level only when initial nominal government liabilities are nonzero; with zero initial nominal liabilities, an
-equilibrium exists only if the policy happens to satisfy the intertemporal budget constraint. Under uncertainty,
-state-contingent inflation stays indeterminate under either policy regime unless the economy is deterministic or the
+price level, and an equilibrium exists, when initial nominal government liabilities are nonzero, and only then; with zero initial nominal liabilities, an
+equilibrium exists only if the policy happens to satisfy the intertemporal budget constraint. State-contingent inflation stays indeterminate under either policy regime unless the economy is deterministic or the
 set of marketed assets is sufficiently small.
 
 ## Idea

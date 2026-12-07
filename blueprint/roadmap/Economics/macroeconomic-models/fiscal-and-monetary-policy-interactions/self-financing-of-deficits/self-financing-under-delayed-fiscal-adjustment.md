@@ -51,6 +51,10 @@ page's own completion of those steps. The source's statement that the limits $\t
 - [New Keynesian economy with finite lives and public debt](new-keynesian-economy-with-finite-lives-and-public-debt.md)
 - [Self-financing rises to one as fiscal adjustment is delayed](degree-of-self-financing-and-fiscal-delay.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos, C. Lian and C. K. Wolf, "Can deficits finance themselves?", *Econometrica* 92(5):1351–1390, 2024, <https://doi.org/10.3982/ECTA21791>, Section 4, Theorem 1, Proposition 2 and Proposition 3 (pp.1367–1368, 1374), and Supplemental Material, Appendix A.3, equations (A.3)–(A.12) (pp.3–5), and Appendices D.2–D.4 (pp.15–18).

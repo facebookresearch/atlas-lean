@@ -20,6 +20,10 @@ sharper quantitative form is stated.
 
 - [Island economy with Ss price setting](island-economy-with-ss-price-setting.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Gertler and J. Leahy, "A Phillips curve with an Ss foundation", *Journal of Political Economy* 116(3):533–572, 2008, <https://doi.org/10.1086/589522>, Section IV.B.1, Proposition 1 and equation (20) (p.547), and Appendix A, Proof of Proposition 1 (pp.562–564).

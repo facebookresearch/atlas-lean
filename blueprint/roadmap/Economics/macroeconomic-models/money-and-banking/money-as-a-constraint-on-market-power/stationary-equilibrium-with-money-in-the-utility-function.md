@@ -50,6 +50,10 @@ stated here. The proofs of part 2 are this page's own algebra.
 - [Money-in-the-utility-function economy](money-in-the-utility-function-economy.md)
 - [Stationary monetary equilibrium](stationary-monetary-equilibrium.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 7.3, equations (35)–(38) and items (i)–(iv) (pp.1200–1201), and the supplementary material, Appendix E, Lemma 7 and its proof (supplement pp.27–29).

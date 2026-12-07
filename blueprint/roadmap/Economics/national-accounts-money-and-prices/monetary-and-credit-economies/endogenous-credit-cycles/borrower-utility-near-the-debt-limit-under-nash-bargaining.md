@@ -52,7 +52,7 @@ that cycles then follow "by the same methods", are held and not stated here. The
 
 ## Proof depends on
 
-None.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 
 ## Sources
 

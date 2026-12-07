@@ -50,6 +50,10 @@ and the source's statement on the range of real balances at that limit are not s
 - [Equilibrium of the payments economy](equilibrium-of-the-payments-economy.md)
 - [Equilibrium without money](equilibrium-without-money.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 5, equations (14)–(20) and Proposition 3 (pp.1187–1188), and the supplementary material, Appendix C, Lemma 5 and the proof of Proposition 3 (supplement pp.7–12).

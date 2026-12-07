@@ -33,6 +33,10 @@ $\mathcal Z_{jt} = M_t/P_{jt}$. It is stationary if these are constant in $t$.
 
 - [Payments economy with bankers and money](payments-economy-with-bankers-and-money.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 7.3, equations (30)–(34) (pp.1199–1200).

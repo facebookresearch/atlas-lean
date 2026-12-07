@@ -58,6 +58,10 @@ $\ln\mu_t \notin [\ln\mu^L_t, \ln\mu^H_t]$. The corresponding nominal prices are
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Gertler and J. Leahy, "A Phillips curve with an Ss foundation", *Journal of Political Economy* 116(3):533–572, 2008, <https://doi.org/10.1086/589522>, Section II, equations (1)–(11); Section III, equation (12) and footnote 8; Section IV.A, equations (13)–(19) (pp.537–546).

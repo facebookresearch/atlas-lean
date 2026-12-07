@@ -23,6 +23,10 @@ $$u(x) = W\bigl(\pi x, u(\sigma x)\bigr)\qquad\text{for all } x \in X .$$
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - V. F. Martins-da-Rocha and Y. Vailakis, "Existence and uniqueness of a fixed point for local contractions", *Econometrica* 78(3):1127–1141, 2010, <https://doi.org/10.3982/ECTA7920>, Section 4, Assumption 4.1 with footnotes 19–20, Definition 4.1 and the space $X$ (printed pp.1133–1135).

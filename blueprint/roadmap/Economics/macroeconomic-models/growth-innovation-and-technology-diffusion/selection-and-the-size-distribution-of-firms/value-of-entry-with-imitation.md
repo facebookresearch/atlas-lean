@@ -59,6 +59,10 @@ Proposition 2 are not stated here.
 - [Technology adoption economy with firm selection](technology-adoption-economy-with-firm-selection.md)
 - [Stationary size distribution with imitation](stationary-size-distribution-with-imitation.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - E. G. J. Luttmer, "Selection, growth, and the size distribution of firms", *Quarterly Journal of Economics* 122(3):1103–1144, 2007, <https://doi.org/10.1162/qjec.122.3.1103>, equations (11), (25) and (26) (printed pp.1115, 1125 and 1126), and Appendix I, equation (30) and the paragraph after it (printed p.1140).

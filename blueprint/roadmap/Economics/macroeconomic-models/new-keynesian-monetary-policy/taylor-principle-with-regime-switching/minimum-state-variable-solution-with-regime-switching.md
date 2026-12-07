@@ -55,6 +55,10 @@ for $0 < \rho < 1$ and $p_{12}, p_{21} > 0$: for $\rho < 0$ the dependence of $a
 
 - [Long-run Taylor principle in a Markov-switching Fisherian model](long-run-taylor-principle-in-a-markov-switching-fisherian-model.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Davig and E. M. Leeper, "Generalizing the Taylor principle", *American Economic Review* 97(3):607–635, 2007, <https://doi.org/10.1257/aer.97.3.607>, Section I, equations (2)–(11) (pp.610–611), and Section I.C, equations (15)–(24) and the paragraph after them (p.614).

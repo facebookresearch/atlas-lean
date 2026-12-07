@@ -74,6 +74,10 @@ The Fréchet and bounded-Pareto densities (H5)–(H9) are definitions used only 
 - [Balanced growth with unconditional imitation draws](balanced-growth-with-unconditional-imitation-draws.md)
 - [CRRA (isoelastic) utility](../../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/crra-utility.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J. Perla and C. Tonetti, "Equilibrium imitation and growth", *Journal of Political Economy* 122(1):52–76, 2014, <https://doi.org/10.1086/674362>:

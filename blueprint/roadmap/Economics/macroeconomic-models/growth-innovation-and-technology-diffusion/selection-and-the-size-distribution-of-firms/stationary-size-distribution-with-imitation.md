@@ -64,6 +64,10 @@ from its model, its limit $\delta = 0$, and its discussion of convergence to thi
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - E. G. J. Luttmer, "Selection, growth, and the size distribution of firms", *Quarterly Journal of Economics* 122(3):1103–1144, 2007, <https://doi.org/10.1162/qjec.122.3.1103>, Section V.A, equations (23)–(25), Lemma 2 and the paragraph after it (printed pp.1124–1125).

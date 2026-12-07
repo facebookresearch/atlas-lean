@@ -33,6 +33,10 @@ transversality condition, on that page's hypothesis, and on the source's equilib
 - [Money growth rule under Ricardian fiscal policy](money-growth-rule-under-ricardian-fiscal-policy.md)
 - [Inflation dynamics near the two steady states](inflation-dynamics-near-the-two-steady-states.md)
 
+## Proof depends on
+
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+
 ## Sources
 
 - J. Benhabib, S. Schmitt-Grohé and M. Uribe, "Avoiding liquidity traps", *Journal of Political Economy* 110(3):535–563, 2002, <https://doi.org/10.1086/339713>, Section VI.B.1, equations (30), (34) and (35), Figure 4 and footnotes 16–17 (printed pp.553–558).

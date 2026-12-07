@@ -39,6 +39,10 @@ trade, its extension to aggregate productivity shocks, and the "if" part of Theo
 
 - [Existence and uniqueness of the output–beliefs fixed point](existence-and-uniqueness-of-the-output-beliefs-fixed-point.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 4, Definition 2, Proposition 2 with equation (9) and footnote 12 (pp.749–750), and Appendix A, the proofs of Theorem 2 and Proposition 2 (p.769).

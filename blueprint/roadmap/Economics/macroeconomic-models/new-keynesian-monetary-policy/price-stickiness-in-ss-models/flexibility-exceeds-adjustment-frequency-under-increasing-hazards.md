@@ -40,6 +40,11 @@ rule of thumb are not stated here.
 
 None.
 
+## Proof depends on
+
+- [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+
 ## Sources
 
 - R. J. Caballero and E. M. R. A. Engel, "Price stickiness in Ss models: new interpretations of old results", *Journal of Monetary Economics* 54:100–121, 2007, <https://doi.org/10.1016/j.jmoneco.2007.06.020>; read from the article-in-press version, Section 4, equations (16)–(20), Properties 4–5 and footnote 8 (pp.112–114).

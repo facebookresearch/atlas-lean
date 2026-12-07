@@ -78,6 +78,10 @@ An equilibrium is *monetary* if $\max\boldsymbol p_t < \infty$ for every $t$, an
 
 - [Payments economy with bankers and money](payments-economy-with-bankers-and-money.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 3.2, equations (4)–(11) and Definition 1 (pp.1183–1186).

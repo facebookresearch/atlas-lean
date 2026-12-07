@@ -40,6 +40,10 @@ are not stated here.
 - [New Keynesian economy without common knowledge](new-keynesian-economy-without-common-knowledge.md)
 - [The New Keynesian model as a pair of beauty contests](the-new-keynesian-model-as-a-pair-of-beauty-contests.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and C. Lian, "Forward guidance without common knowledge", *American Economic Review* 108(9):2477–2512, 2018, <https://doi.org/10.1257/aer.20161996>, Section V, Lemma 3 with (22), Assumptions 2–3 with (23) and footnotes 25–27, and Propositions 6–7 with (24)–(25) (pp.2502–2506).

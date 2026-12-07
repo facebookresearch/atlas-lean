@@ -33,6 +33,10 @@ results for intermediate $\gamma$ are not stated here.
 - [Jaimovich–Rebelo utility](jaimovich-rebelo-utility.md)
 - [KPR and GHH preferences as special cases](nested-kpr-and-ghh-preferences.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - N. Jaimovich and S. Rebelo, "Can news about the future drive the business cycle?", *American Economic Review* 99(4):1097–1118, 2009, <https://doi.org/10.1257/aer.99.4.1097>, Section III, equations (17)–(22) and the paragraph after them (pp.1107–1108).

@@ -29,6 +29,10 @@ signals from revealing the state. Monetary policy is specified later, in the sou
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and C. Lian, "Forward guidance without common knowledge", *American Economic Review* 108(9):2477–2512, 2018, <https://doi.org/10.1257/aer.20161996>, Section II, equations (1)–(4) and footnotes 7–8 (pp.2482–2485).

@@ -30,6 +30,10 @@ this demand relation, including cognitive discounting; these are not stated here
 
 - [New Keynesian economy with finite lives and public debt](new-keynesian-economy-with-finite-lives-and-public-debt.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos, C. Lian and C. K. Wolf, "Can deficits finance themselves?", *Econometrica* 92(5):1351–1390, 2024, <https://doi.org/10.3982/ECTA21791>, Section 5.2, equations (29)–(32) and Assumptions 1–2 (pp.1376–1377), and Section 3, the government budget and the Phillips curve as on the linked page.

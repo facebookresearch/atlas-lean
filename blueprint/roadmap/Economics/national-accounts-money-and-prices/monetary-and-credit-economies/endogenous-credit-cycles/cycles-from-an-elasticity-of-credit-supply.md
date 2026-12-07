@@ -29,6 +29,10 @@ differentiability at $y^*$). The proof is this page's own.
 - [Credit economy with limited commitment](credit-economy-with-limited-commitment.md)
 - [Cycles from an elasticity condition](cycles-from-an-elasticity-condition.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Appendix C (alternative elasticity conditions), printed pp.963–964, and the elasticity defined before Corollary 1, printed p.955.

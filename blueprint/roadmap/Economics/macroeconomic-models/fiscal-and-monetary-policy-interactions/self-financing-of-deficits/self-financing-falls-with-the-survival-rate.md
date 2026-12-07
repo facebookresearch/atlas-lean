@@ -38,6 +38,10 @@ limit $\omega \to 1$ are not stated here.
 - [Unique bounded equilibrium with deficit shocks](unique-bounded-equilibrium-with-deficit-shocks.md)
 - [Self-financing rises to one as fiscal adjustment is delayed](degree-of-self-financing-and-fiscal-delay.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos, C. Lian and C. K. Wolf, "Can deficits finance themselves?", *Econometrica* 92(5):1351–1390, 2024, <https://doi.org/10.3982/ECTA21791>, Section 4.4, Proposition 3 (p.1374), and Supplemental Material, Appendix D.1, equations (D.3)–(D.5), Appendix D.2, equations (D.8)–(D.12), and Appendix D.4 (pp.14–18).

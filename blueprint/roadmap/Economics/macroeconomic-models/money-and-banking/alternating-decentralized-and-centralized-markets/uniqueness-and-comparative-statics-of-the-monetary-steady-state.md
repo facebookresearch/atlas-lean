@@ -21,6 +21,10 @@ steady state under conditions such as $u'(0) = \infty$. The full-buyer-power cas
 
 - [Monetary steady state with alternating markets](monetary-steady-state-with-alternating-markets.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and R. Wright, "A unified framework for monetary theory and policy analysis", *Journal of Political Economy* 113(3):463–484, 2005, <https://doi.org/10.1086/429804>, Section III, equation (19) and the paragraph after it, and the summary paragraph (pp.472–473), and Section IV, equations (21)–(22) (pp.473–474).

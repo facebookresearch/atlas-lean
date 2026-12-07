@@ -24,6 +24,10 @@ this case already exhibits uniqueness, non-existence and multiplicity. The sourc
 
 - [Linear complementarity problem](linear-complementarity-problem.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. D. Holden, "Existence and uniqueness of solutions to dynamic models with occasionally binding constraints", *The Review of Economics and Statistics* 105(6):1481–1499, 2023, <https://doi.org/10.1162/rest_a_01122>; read from the author-hosted online appendix accompanying the author's accepted manuscript, Appendix C.3, LCPs of size 1 (appendix p.13).

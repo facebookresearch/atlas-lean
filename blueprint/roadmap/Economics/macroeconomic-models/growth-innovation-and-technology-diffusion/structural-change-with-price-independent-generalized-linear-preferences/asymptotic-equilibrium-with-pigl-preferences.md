@@ -31,6 +31,10 @@ existence and uniqueness of that equilibrium (its Proposition 2) is not stated h
 - [Aggregation and balanced growth with price-independent generalized linear preferences](aggregation-and-balanced-growth-with-pigl-preferences.md)
 - [Expenditure system of price-independent generalized linear preferences](expenditure-system-of-pigl-preferences.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Boppart, "Structural change and the Kaldor facts in a growth model with relative price effects and non-Gorman preferences", *Econometrica* 82(6):2167–2196, 2014, <https://doi.org/10.3982/ECTA11354>, Section 3.5.4, Definition 2 and Proposition 3 with its proof (printed pp.2186–2187).

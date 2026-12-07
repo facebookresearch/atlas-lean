@@ -1,4 +1,4 @@
-# Liquidity constraints and valued fiat money
+# Financing constraints and the value of money
 
 Entrepreneurs get investment opportunities at random, and can finance them only by issuing equity against a fraction of new capital and by
 reselling a fraction of their equity holdings. The source separates the regime in which these constraints are loose from the regime in which
@@ -14,4 +14,4 @@ If firms can finance investment only partly by issuing claims on their capital, 
 
 ## Sources
 
-- N. Kiyotaki and J. Moore, "Liquidity, business cycles, and monetary policy", *Journal of Political Economy* 127(6), 2019, <https://doi.org/10.1086/701891>; read from the NBER Working Paper 17934 version (March 2012), Sections 2–3.
+- N. Kiyotaki and J. Moore, "Liquidity, business cycles, and monetary policy", *Journal of Political Economy* 127(6):2926–2966, 2019, <https://doi.org/10.1086/701891>, Section II (pp. 2934–2937).

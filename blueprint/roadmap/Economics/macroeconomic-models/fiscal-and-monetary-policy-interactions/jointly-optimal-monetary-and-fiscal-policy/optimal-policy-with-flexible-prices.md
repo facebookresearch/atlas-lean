@@ -28,6 +28,10 @@ source's further analysis of this section, with riskless indexed debt, is on [op
 
 - [Linear-quadratic problem of jointly optimal policy](linear-quadratic-problem-of-jointly-optimal-policy.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Benigno and M. Woodford, "Optimal monetary and fiscal policy: a linear-quadratic approach", *NBER Macroeconomics Annual* 18:271–333, published 2004 (volume dated 2003), <https://doi.org/10.1086/ma.18.3585260>, Section 3, equations (28)–(29) and the results after them, with footnote 21 (pp.288–289).

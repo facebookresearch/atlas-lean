@@ -37,6 +37,10 @@ derives it from the binomial weights of the linked page. Its extension with lear
 
 - [Higher-order belief weights in a forward-looking beauty contest](higher-order-belief-weights-in-a-forward-looking-beauty-contest.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and C. Lian, "Forward guidance without common knowledge", *American Economic Review* 108(9):2477–2512, 2018, <https://doi.org/10.1257/aer.20161996>, Section IV.E, the example, Proposition 5 and Corollary 2 (pp.2498–2499).

@@ -34,6 +34,10 @@ The differentiability of $u'$ is made explicit. The source's interpretation of $
 - [Welfare with and without money](welfare-with-and-without-money.md)
 - [Cashless limit of the payments economy](cashless-limit-of-the-payments-economy.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 6, Proposition 5 and the preceding paragraph defining $\epsilon$ (printed p.1194), and the supplementary material, the proof of Proposition 5 (supplement pp.26–27).

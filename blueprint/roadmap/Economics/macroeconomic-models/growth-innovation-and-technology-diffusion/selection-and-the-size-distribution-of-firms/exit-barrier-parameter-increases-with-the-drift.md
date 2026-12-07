@@ -33,6 +33,10 @@ proof; the proof here is this page's own. The source's use of the lemma in the e
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - E. G. J. Luttmer, "Selection, growth, and the size distribution of firms", *Quarterly Journal of Economics* 122(3):1103–1144, 2007, <https://doi.org/10.1162/qjec.122.3.1103>, equations (6), (10) and (12) (printed pp.1112–1115), and Appendix I, the expression for $r - \kappa$, Lemma A2 and condition (31) (printed p.1140).

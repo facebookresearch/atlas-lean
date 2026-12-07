@@ -37,6 +37,10 @@ these steps in its Appendix A. Its observational-equivalence discussion is not s
 - [Perfect communication rules out extrinsic fluctuations](perfect-communication-rules-out-extrinsic-fluctuations.md)
 - [A composite sentiment shock](a-composite-sentiment-shock.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 5, equation (11), Proposition 5 and footnotes 20–21 (pp.755–756), and Appendix A, the proof of Proposition 5 (p.774).

@@ -34,6 +34,10 @@ the comparison between the two limits is not stated here.
 - [Equilibrium without money](equilibrium-without-money.md)
 - [Stationary monetary equilibrium](stationary-monetary-equilibrium.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 6, Corollaries 1 and 2 and equations (21)–(25) (p.1190).

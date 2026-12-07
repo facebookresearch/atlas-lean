@@ -56,6 +56,10 @@ The source's description of $\varphi_{2t}$, $y_t$ and $\hat\tau_t$ as unit-root 
 - [Optimal policy with flexible prices](optimal-policy-with-flexible-prices.md)
 - [Linear-quadratic problem of jointly optimal policy](linear-quadratic-problem-of-jointly-optimal-policy.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Benigno and M. Woodford, "Optimal monetary and fiscal policy: a linear-quadratic approach", *NBER Macroeconomics Annual* 18:271–333, published 2004 (volume dated 2003), <https://doi.org/10.1086/ma.18.3585260>, Section 3, the indexed-debt case, Lagrangian (30) and first-order conditions (31)–(33), and the solution on p.292 (pp.290–292), and Section 7.10, the coefficients $m_\varphi$, $n_\varphi$ and $m_b$ (pp.329–330).

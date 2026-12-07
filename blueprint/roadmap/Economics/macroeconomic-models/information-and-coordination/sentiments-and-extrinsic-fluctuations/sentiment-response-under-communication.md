@@ -39,6 +39,10 @@ not determined. The source's figure and discussion are not stated here.
 - [Sentiment shocks with imperfect communication](sentiment-shocks-with-imperfect-communication.md)
 - [Perfect communication rules out extrinsic fluctuations](perfect-communication-rules-out-extrinsic-fluctuations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 6, the setup, the results paragraph and Proposition 6 (pp.758–759), and Appendix A, the proof of Proposition 6 with (26) (pp.774–775).

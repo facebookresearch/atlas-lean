@@ -28,6 +28,10 @@ good 2 is pinned down only through $v'(x_{it}) = 1$; this page states the result
 
 - [Payments economy with bankers and money](payments-economy-with-bankers-and-money.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 3.1, Proposition 1 (p.1183), and the supplementary material, Appendix A, Proof of Proposition 1 (supplement p.1).

@@ -72,6 +72,10 @@ above; the sign of $\psi_a$, which the source checks through limits in $\gamma_2
 
 - [Perfect communication rules out extrinsic fluctuations](perfect-communication-rules-out-extrinsic-fluctuations.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 4, the example and Proposition 3 (pp.751–752), and Appendix A, the proof of Proposition 3 with (17)–(21) (pp.769–771).

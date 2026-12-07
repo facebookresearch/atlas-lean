@@ -49,6 +49,10 @@ the stated relations.
 
 - [Island economy with Ss price setting](island-economy-with-ss-price-setting.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Gertler and J. Leahy, "A Phillips curve with an Ss foundation", *Journal of Political Economy* 116(3):533–572, 2008, <https://doi.org/10.1086/589522>, Section V.A–B, equations (28)–(30) (p.552), and Appendix B, equations (B1)–(B7) (pp.564–565).

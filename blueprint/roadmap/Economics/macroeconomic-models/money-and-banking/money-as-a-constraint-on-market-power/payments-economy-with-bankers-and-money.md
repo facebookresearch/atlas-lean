@@ -41,6 +41,10 @@ and that there are $x^\star, y^\star > 0$ with $v'(x^\star) = 1$ and $u'(y^\star
 
 None.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 3.1 (pp.1181–1183).

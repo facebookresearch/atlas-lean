@@ -35,6 +35,10 @@ rest of the equilibrium is given by Lemma 1. This page states uniqueness in that
 - [Payments economy with bankers and money](payments-economy-with-bankers-and-money.md)
 - [Equilibrium of the payments economy](equilibrium-of-the-payments-economy.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - R. Lagos and S. Zhang, "The limits of onetary economics: on money as a constraint on market power", *Econometrica* 90(3):1177–1204, 2022, <https://doi.org/10.3982/ECTA17319>, Section 4, Proposition 2 and equations (12)–(13) (p.1186), and the supplementary material, Appendix B, Lemma 1 and the proofs of Lemma 1 and Proposition 2 (supplement pp.2–4).
