@@ -52,9 +52,9 @@ def secondEdge (x : Crossing V) : Sym2 V := s(x.2.2.2.1, x.2.2.2.2)
 
 private def corners (x : Crossing V) : Finset V :=
   (firstEdge x).toFinset ∪ (secondEdge x).toFinset
-omit [DecidableRel G.Adj] in
-
-/-- If two retained edges meet, the intersection is one of their common endpoints. -/
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
+/-- If two distinct edges retained in a crossing-free subset `E` (no crossing of `D` has both of its
+edges in `E`) have a common point, that point is a vertex of `D` and an endpoint of both edges. -/
 theorem common_endpoint_of_intersection (D : GraphDrawing G) {E : Finset (Sym2 V)}
     (hfree : ∀ x ∈ D.crossings, firstEdge x ∉ E ∨ secondEdge x ∉ E)
     {u v w z : V} (huv : G.Adj u v) (hwz : G.Adj w z)
@@ -109,7 +109,12 @@ theorem common_endpoint_of_intersection (D : GraphDrawing G) {E : Finset (Sym2 V
         hne'.symm hcdX habX
   · exact impossible hcd hab hcdE habE hcdLt habLt (Or.inl hca) hne'.symm hcdX habX
 
-/-- Deleting the first edge at every surviving crossing leaves a crossing-free subdrawing. -/
+/-- The cubic bound for a drawing `D` of `G`: if the two edges at every crossing are disjoint
+(`hdisjoint`), every set of edges of `G` with ends in a vertex set `t` and no crossing with both
+edges in the set has at most `3 * |t|` elements (`hplanar`), and `G` has at least `4 * |V|` edges
+(`hdense`), then `D` has at least `|E| ^ 3 / (64 * |V| ^ 2)` crossings. The proof deletes the first
+edge at every crossing that survives in a random vertex sample, which leaves a crossing-free
+subdrawing, and averages with `CrossingSampling.cubic_bound`. -/
 theorem cubic_bound (D : GraphDrawing G)
     (hdisjoint : ∀ x ∈ D.crossings, Disjoint (firstEdge x).toFinset (secondEdge x).toFinset)
     (hplanar : ∀ (t : Finset V) (E : Finset (Sym2 V)),
@@ -170,8 +175,11 @@ noncomputable section
 
 namespace CrossingDeletion
 
-/-- It suffices to normalize each drawing without increasing its crossing count,
-and to bound the number of edges in each crossing-free subdrawing. -/
+/-- The bound `(1 / 64) * |E| ^ 3 / |V| ^ 2 ≤ CrossingNumber G` for a graph `G` with at least
+`4 * |V|` edges (`dense`), provided each drawing can be normalized without increasing its crossing
+count so that the two edges at every crossing are disjoint (`normalize`), and every crossing-free
+set of edges within a vertex set `t` has at most `3 * |t|` elements (`planar`). The proof applies
+`cubic_bound` to the normalized drawings. -/
 theorem crossingNumber_bound_of_normalization {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (normalize : ∀ D : GraphDrawing G, ∃ D' : GraphDrawing G,

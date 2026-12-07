@@ -71,14 +71,14 @@ private theorem sum_weight_containing (p : ℝ) {s r : Finset V} (hr : r ⊆ s) 
   intro t _
   simp only [Finset.prod_const]
   by_cases h : r ⊆ t
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     unfold weight
     congr 1
     symm
     exact Finset.prod_eq_pow_card fun v hv => by
       have hv' := (Finset.mem_sdiff.mp hv).2
-      exact if_neg (show v ∉ r from fun hvr => hv' (h hvr))
-  · rw [if_neg h]
+      exact ite_eq_right (show v ∉ r from fun hvr => hv' (h hvr))
+  · rw [ite_eq_right h]
     simp only [Finset.subset_iff, not_forall] at h
     obtain ⟨v, hvr, hvt⟩ := h
     have hv : v ∈ s \ t := Finset.mem_sdiff.mpr ⟨hr hvr, hvt⟩
@@ -102,8 +102,14 @@ private theorem sum_weight_count (p : ℝ) (s : Finset V) (a : Finset A)
       · exact Finset.sum_congr rfl fun i hi => by rw [sum_weight_containing p (hs i hi), hk i hi]
       · rw [Finset.sum_const, nsmul_eq_mul]
 
-/-- Every sample obeys the planar deletion bound. If each crossing survives only when
-four distinct vertices survive, averaging the bound yields the cubic crossing estimate. -/
+/-- The cubic crossing estimate: if `edges` has at least `4 * s.card` elements (`hdense`), every
+edge has two distinct ends in `s`, every crossing has four distinct corners in `s`, and every
+vertex subset `t ⊆ s` satisfies the planar deletion bound (the edges with both ends in `t` number
+at most `3 * t.card` plus the crossings with all four corners in `t`), then
+`edges.card ^ 3 / (64 * s.card ^ 2) ≤ crossings.card`. The density hypothesis is essential: a
+graph with two vertices, one edge and no crossings satisfies all the other hypotheses but not the
+conclusion. The proof averages the deletion bound over random subsets of `s` in which each vertex
+is kept independently with probability `4 * s.card / edges.card`. -/
 theorem cubic_bound (s : Finset V) (edges : Finset E) (crossings : Finset X)
     (ends : E → Finset V) (corners : X → Finset V)
     (he : ∀ e ∈ edges, ends e ⊆ s ∧ (ends e).card = 2)
@@ -145,7 +151,8 @@ theorem cubic_bound (s : Finset V) (edges : Finset E) (crossings : Finset X)
   simp only [mul_add, Finset.sum_add_distrib, show ∀ a b : ℝ, a * (3 * b) = 3 * (a * b) by
     intro a b; ring, ← Finset.mul_sum] at hsum
   rw [sum_weight_count p s edges ends 2 (fun e he' => (he e he').1) (fun e he' => (he e he').2),
-    sum_weight_count p s crossings corners 4 (fun x hx' => (hx x hx').1) (fun x hx' => (hx x hx').2),
+    sum_weight_count p s crossings corners 4 (fun x hx' => (hx x hx').1)
+      (fun x hx' => (hx x hx').2),
     hsumVertex] at hsum
   have hpPos : 0 < p := by dsimp [p]; positivity
   have hpm : p * (edges.card : ℝ) = 4 * (s.card : ℝ) := by
