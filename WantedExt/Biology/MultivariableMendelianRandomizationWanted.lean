@@ -17,7 +17,9 @@ namespace WantedExt.Biology.MultivariableMendelianRandomizationWanted
 
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
 
-/-- A parameter pair fits the multivariable summary-data equations. -/
+/-- A pair `(θ, r)` fits the multivariable summary-data equations when, for every instrument `i`,
+the outcome association equals the pleiotropic effect plus the exposure-association vector dotted
+with the direct effects: `bY i = r i + dotProduct (bX i) θ`. -/
 def Fits {m L : ℕ} (bX : Matrix (Fin m) (Fin L) ℝ) (bY : Fin m → ℝ)
     (θ : Fin L → ℝ) (r : Fin m → ℝ) : Prop :=
   ∀ i, bY i = r i + dotProduct (bX i) θ
@@ -39,7 +41,9 @@ def Identifiable {m L : ℕ} (bX : Matrix (Fin m) (Fin L) ℝ) (bY : Fin m → �
   Admissible bX bY θ r ∧ ∀ (θ' : Fin L → ℝ) (r' : Fin m → ℝ),
     Admissible bX bY θ' r' → θ' = θ ∧ r' = r
 
-/-- Full column rank on the valid instruments and strict multivariable plurality. -/
+/-- The multivariable plurality condition: the rows of `bX` at the valid instruments (those with
+`r i = 0`) have full column rank `L`, and for every nonzero `c : Fin L → ℝ` strictly fewer
+instruments satisfy `r i = dotProduct (bX i) c` than there are valid instruments. -/
 noncomputable def Plurality {m L : ℕ} (bX : Matrix (Fin m) (Fin L) ℝ)
     (r : Fin m → ℝ) : Prop := by
   classical
