@@ -10,7 +10,11 @@
 
 ## Depends on
 
-- [History subpartition DAG](history-subpartition-dag.md)
+- [Reachable leaf labels equal the clade union](reachable-leaf-labels-equal-the-clade-union.md)
+- [A history sDAG is a history iff it is a tree](a-history-sdag-is-a-history-iff-it-is-a-tree.md)
+- [History sDAGs are acyclic](history-sdags-are-acyclic.md)
+- [Graph union of history sDAGs is a history sDAG](graph-union-of-history-sdags-is-a-history-sdag.md)
+- [A history sDAG is determined by its histories](a-history-sdag-is-determined-by-its-histories.md)
 
 ## Expansion
 
