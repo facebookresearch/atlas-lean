@@ -27,23 +27,38 @@ incentive and rent hypotheses concern the displayed Bochner interim rules at eve
 For their usual economic interpretation, each such slice must be integrable; otherwise the
 Bochner interim payment at that exceptional report is zero by convention.
 
-If the mechanism is Bayesian incentive compatible and interim individually rational for the
-lowest type of every bidder, then its expected revenue is at most `∑ i, R i (q i)`, where
-`q i = E[p i]` is bidder `i`'s ex ante sale probability and `R i` is any concave majorant of
-bidder `i`'s posted-price revenues with `R i 0 ≥ 0` (`integral_sum_payment_le_sum`). The
-vector `q` is ex ante feasible, so the revenue is at most the ex ante relaxation
-(`integral_sum_payment_le_exAnteRevenue`): Alaei, Hartline, Niazadeh, Pountourakis and Yuan,
-*Games Econ. Behav.* 118 (2019), §2, "the revenue of the ex ante relaxation … gives an upper
-bound on the revenue of the optimal auction". For regular bidders `R i` is the revenue curve
-(`integral_sum_payment_le_exAnteRevenue_of_regular`).
+If the mechanism is Bayesian incentive compatible among reports in `[a i, b i]` and interim
+individually rational for the lowest type `a i` of every bidder, then its expected revenue is at
+most `∑ i, R i (q i)`, where `q i = E[p i]` is bidder `i`'s ex ante sale probability and `R i`
+is any concave majorant of bidder `i`'s posted-price revenues with `R i 0 ≥ 0`
+(`integral_sum_payment_le_sum`). This bound does not use ex post feasibility. If the allocation
+is also ex post feasible, its ex ante sale probabilities are ex ante feasible, `∑ i, q i ≤ 1`
+(`isExAnteFeasible_integral_alloc`), so the revenue is at most the ex ante relaxation
+(`integral_sum_payment_le_exAnteRevenue`). Without ex post feasibility they need not be: giving
+every bidder the item for free is incentive compatible and individually rational, with
+`q i = 1` for every `i`. The constraint concerns ex ante probabilities, not interim ones: for
+two uniform bidders and the highest-value allocation, the interim sale probabilities at own
+reports `3/4` sum to `3/2`. For regular bidders `R i` is the revenue curve
+(`integral_sum_payment_le_exAnteRevenue_of_regular`). Source: Alaei, Hartline, Niazadeh,
+Pountourakis and Yuan, *Optimal auctions vs. anonymous pricing*, arXiv:1507.02615v1, §2: "The
+revenue of the ex ante relaxation, which allocates to one agent in expectation, gives an upper
+bound on the revenue of the optimal auction" (journal version: *Games Econ. Behav.* 118
+(2019)).
 
 The proof relaxes exactly one constraint: ex post feasibility is used only through
 `∑ i, q i ≤ 1`. Each bidder's revenue is bounded by the single-agent theorem
-`integral_payment_mul_density_le_of_concave` applied to its interim rules.
+`integral_payment_mul_density_le_of_concave` applied to its interim rules, and the interim
+rules are averages over the product law (`integral_eq_integral_integral_update`).
 
-Scope: continuous positive densities on compact intervals (no atoms, bounded support). The
-relaxation is a bound, not a mechanism: in the two-uniform client of the test module the bound is
-`1/2`, while the ex ante optimum `(1/2, 1/2)` would sell two items with probability `1/4`.
+Scope: independent values with continuous positive densities on compact intervals (no atoms,
+bounded support); every theorem integrates against the product of the value laws. For
+correlated values the bound can fail: the test module gives values `U` and `1 - U` with
+uniform marginals and a mechanism earning `3/4`, above the bound `1/2` of the uniform curves.
+The relaxation is a bound, not a mechanism: in the two-uniform client of the test module the
+bound is `1/2`, attained by the ex ante point `(1/2, 1/2)`; posting the price `1/2` to each
+bidder separately realizes that point, and both offers are then accepted with probability
+`1/4`, which would sell two items. The vector `q` alone does not determine the joint sale
+event.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -53,81 +68,20 @@ open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Overwriting coordinate `i` with an independent draw from the `i`-th law preserves a
-finite product of probability measures (the same argument as in `VirtualWelfare`, where the
-lemma is private). -/
-theorem measurePreserving_update_pi' (ν : ι → Measure ℝ)
-    [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
-    MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
-      ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
-  have hMeas : Measurable (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) :=
-    measurable_update'
-  refine ⟨hMeas, ?_⟩
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [Measure.map_apply hMeas (MeasurableSet.univ_pi hs)]
-  have hpre : (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2) ⁻¹' (pi univ s)
-      = pi univ (Function.update s i univ) ×ˢ s i := by
-    ext p
-    simp only [mem_preimage, mem_prod, mem_pi, mem_univ]
-    constructor
-    · intro h
-      refine ⟨fun j _ => ?_, by simpa [Function.update] using h i trivial⟩
-      by_cases hj : j = i
-      · simp [Function.update, hj]
-      · have hj' := h j trivial
-        simpa [Function.update, hj] using hj'
-    · rintro ⟨h1, h2⟩ j _
-      by_cases hj : j = i
-      · rw [hj]
-        simpa [Function.update] using h2
-      · have hj' := h1 j trivial
-        simpa [Function.update, hj] using hj'
-  rw [hpre, Measure.prod_prod, Measure.pi_pi]
-  have hprod : (∏ j, ν j (Function.update s i univ j)) =
-      ∏ j ∈ Finset.univ.erase i, ν j (s j) := by
-    rw [← Finset.prod_erase_mul _ _ (a := i) (Finset.mem_univ i)]
-    have h1 : Function.update s i univ i = univ := by simp [Function.update]
-    rw [h1, measure_univ, mul_one]
-    apply Finset.prod_congr rfl
-    intro j hj
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    have h2 : Function.update s i univ j = s j := by simp [Function.update, hji]
-    rw [h2]
-  rw [hprod]
-  exact Finset.prod_erase_mul _ _ (Finset.mem_univ i)
-
-/-- **Marginalization.** Under a finite product of probability measures on `ℝ`, the integral
-of an integrable profile function is the integral, against the `i`-th law, of its integral
-with coordinate `i` overwritten. -/
-theorem integral_eq_integral_integral_update' (ν : ι → Measure ℝ)
-    [∀ j, IsProbabilityMeasure (ν j)] (i : ι) {g : (ι → ℝ) → ℝ}
-    (hg : Integrable g (Measure.pi ν)) :
-    ∫ t, g t ∂(Measure.pi ν) =
-      ∫ s, (∫ t, g (Function.update t i s) ∂(Measure.pi ν)) ∂(ν i) := by
-  have hmp := measurePreserving_update_pi' ν i
-  have hF : Integrable (fun p : (ι → ℝ) × ℝ => g (Function.update p.1 i p.2))
-      ((Measure.pi ν).prod (ν i)) :=
-    hmp.integrable_comp_of_integrable hg
-  have hfm : AEStronglyMeasurable g
-      (((Measure.pi ν).prod (ν i)).map
-        (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)) := by
-    rw [hmp.map_eq]
-    exact hg.aestronglyMeasurable
-  conv_lhs => rw [← hmp.map_eq]
-  rw [integral_map hmp.measurable.aemeasurable hfm]
-  exact integral_prod_symm _ hF
-
-/-- **The marginalized slice is integrable.** For an integrable profile function `g`, the
-function `s ↦ ∫ g (update t i s) d(∏ ν)` is integrable against the `i`-th law. -/
+/-- **The marginalized slice is integrable.** Under a finite product of probability measures
+`ν j` on `ℝ`, for an integrable profile function `g` the function
+`s ↦ ∫ g (update t i s) d(∏ ν)` is integrable against the `i`-th law. -/
 theorem integrable_integral_update (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     (i : ι) {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     Integrable (fun s => ∫ t, g (Function.update t i s) ∂(Measure.pi ν)) (ν i) :=
-  ((measurePreserving_update_pi' ν i).integrable_comp_of_integrable hg).integral_prod_right
+  ((measurePreserving_update_pi ν i).integrable_comp_of_integrable hg).integral_prod_right
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Integration against the value law is the interval integral against the density. -/
+/-- **Integration against the value law is the interval integral against the weight.** For
+ordered endpoints `a i < b i` and a weight `f i` that is continuous and positive on
+`[a i, b i]`, `∫ h d(valueLaw f a b i) = ∫_{a i}^{b i} h * f i` for every `h`; `f i` need not
+integrate to `1`. The sign hypothesis is needed because `valueLaw` clips negative weights: for
+`f i = -1` and `h = 1` on `[0, 1]` the two sides are `0` and `-1`. -/
 theorem integral_valueLaw_eq_intervalIntegral (f : ι → ℝ → ℝ) (a b : ι → ℝ) (i : ι)
     (hab : a i < b i) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (h : ℝ → ℝ) :
@@ -194,10 +148,10 @@ theorem integral_payment_le_revenueBound (hab : ∀ i, a i < b i)
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> linarith [(hp t i).1, (hp t i).2]
   have hpay : ∫ t, x t i ∂μ = ∫ s in a i..b i, interimPayment μ x i s * f i s := by
-    rw [integral_eq_integral_integral_update' (valueLaw f a b) i (hx i)]
+    rw [integral_eq_integral_integral_update (valueLaw f a b) i (hx i)]
     exact integral_valueLaw_eq_intervalIntegral f a b i (hab i) (hfpos i) (hfc i) _
   have halloc : ∫ t, p t i ∂μ = ∫ s in a i..b i, interimAlloc μ p i s * f i s := by
-    rw [integral_eq_integral_integral_update' (valueLaw f a b) i hpi]
+    rw [integral_eq_integral_integral_update (valueLaw f a b) i hpi]
     exact integral_valueLaw_eq_intervalIntegral f a b i (hab i) (hfpos i) (hfc i) _
   rw [hpay, halloc]
   exact integral_payment_mul_density_le_of_concave (hab i) (hfc i) (hfpos i) (hf1 i) (hIC i)
@@ -205,9 +159,11 @@ theorem integral_payment_le_revenueBound (hab : ∀ i, a i < b i)
     (hRv i)
 
 /-- **Revenue is at most the sum of revenue curves at the ex ante sale probabilities.** For
-independent bidders with continuous positive densities on compact intervals, every mechanism
-whose interim rules are Bayesian incentive compatible, with measurable allocations in `[0, 1]`,
-integrable payments and nonnegative lowest-type interim utilities, earns
+independent bidders (the profile law is the product of the value laws) whose values have
+continuous positive probability densities `f i` on compact intervals `[a i, b i]`, every
+mechanism whose interim rules are Bayesian incentive compatible among reports in `[a i, b i]`,
+with measurable allocations in `[0, 1]`, integrable payments and nonnegative lowest-type interim
+utilities, earns
 `E[∑ i, x i] ≤ ∑ i, R i (E[p i])` for any concave curves `R i` on `[0, 1]` with `R i 0 ≥ 0`
 lying above every posted-price point `(S v, v S v)` of bidder `i`.
 Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
@@ -232,7 +188,10 @@ theorem integral_sum_payment_le_sum (hab : ∀ i, a i < b i)
     integral_payment_le_revenueBound f a b hab hfc hfpos hf1 hpm hp hx hIC hIR hR hR0 hRv i
 
 omit [DecidableEq ι] in
-/-- **Ex ante sale probabilities of a feasible mechanism are ex ante feasible.** -/
+/-- **Ex ante sale probabilities of a feasible mechanism are ex ante feasible.** If a
+measurable allocation with values in `[0, 1]` is ex post feasible (`∑ i, p t i ≤ 1` at every
+profile), its ex ante sale probabilities `∫ p i dμ` under a probability law `μ` sum to at most
+`1`. -/
 theorem isExAnteFeasible_integral_alloc (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]
     {p : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1) :
@@ -274,10 +233,17 @@ theorem integral_sum_payment_le_exAnteRevenue (hab : ∀ i, a i < b i)
     (sum_le_exAnteRevenue hbdd (isExAnteFeasible_integral_alloc _ hpm hp hfeas))
 
 /-- **Regular bidders: optimal revenue is at most the ex ante relaxation of the revenue
-curves.** If every `R i` is a revenue curve of `f i` (`IsDensityRevenueCurve`) and concave on
-`[0, 1]` (regularity), and the ex ante program is bounded above, every ex post feasible,
-Bayesian incentive-compatible, interim individually rational mechanism earns at most
-`exAnteRevenue R` (Alaei et al. 2019, §2).
+curves.** For independent bidders (the profile law is the product of the value laws) whose
+values have continuous positive probability densities `f i` on compact intervals
+`[a i, b i]`: if every `R i` is a revenue curve of `f i` (`IsDensityRevenueCurve`) and concave
+on `[0, 1]` (regularity), and the ex ante program is bounded above, every ex post feasible
+mechanism with measurable allocations in `[0, 1]` and integrable payments that is Bayesian
+incentive compatible among reports in `[a i, b i]` and interim individually rational at each
+lowest type `a i` earns at most `exAnteRevenue R` (Alaei et al., arXiv:1507.02615v1, §2). The
+independence is needed: for values `U` and `1 - U` with `U` uniform on `[0, 1]`, whose
+marginals are uniform, selling to the higher of two reports that sum to `1` at that report is
+ex post individually rational and ex post incentive compatible on the support and earns `3/4`,
+above the bound `1/2` of the uniform revenue curves.
 Joint payment integrability is enough for the inequality on the Bochner interim rules. Reading
 all report-specific payments as expectations also requires integrability at every legal report. -/
 theorem integral_sum_payment_le_exAnteRevenue_of_regular (hab : ∀ i, a i < b i)

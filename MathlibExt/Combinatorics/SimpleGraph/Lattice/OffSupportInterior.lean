@@ -236,26 +236,14 @@ theorem jil_stepGraph_walk_offSupport {a : Site 2} (Vc : (hypercubicLattice 2).W
     (w : (jil_interiorStepGraph Vc).Walk x y) :
     ∃ p : (hypercubicLattice 2).Walk (x : Site 2) (y : Site 2),
       ∀ z ∈ p.support, z ∉ Vc.support := by
-  classical
-  induction w with
-  | @nil u => exact ⟨SimpleGraph.Walk.nil, by
-      intro z hz
-      rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hz
-      subst hz
-      exact (jil_mem_offSupportInterior Vc (u : Site 2) |>.mp u.2).1⟩
-  | @cons u v t hadj q ih =>
-    obtain ⟨p, hp⟩ := ih
-    have hadj' : (hypercubicLattice 2).Adj (u : Site 2) (v : Site 2) := by
-      rw [jil_interiorStepGraph] at hadj
-      exact SimpleGraph.induce_adj.mp hadj
-    have huoff : (u : Site 2) ∉ Vc.support :=
-      (jil_mem_offSupportInterior Vc (u : Site 2) |>.mp u.2).1
-    refine ⟨SimpleGraph.Walk.cons hadj' p, ?_⟩
+  let f : jil_interiorStepGraph Vc →g hypercubicLattice 2 :=
+    (Embedding.induce (jil_offSupportInterior Vc)).toHom
+  have hoff : ∀ z ∈ (w.map f).support, z ∉ Vc.support := by
     intro z hz
-    rw [SimpleGraph.Walk.support_cons, List.mem_cons] at hz
-    rcases hz with h | h
-    · subst h; exact huoff
-    · exact hp z h
+    rw [Walk.support_map, List.mem_map] at hz
+    obtain ⟨v, -, rfl⟩ := hz
+    exact (jil_mem_offSupportInterior Vc v |>.mp v.2).1
+  exact ⟨w.map f, hoff⟩
 
 /-- If every site of the induced square lattice on the off-support interior reaches `seed`, then
 `jil_RowLinked Vc seed` holds. -/

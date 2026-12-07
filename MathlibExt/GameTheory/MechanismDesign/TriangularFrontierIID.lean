@@ -14,28 +14,89 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
-/-! # Compact i.i.d. regular density subcase: exact `OPT = AR` (ratio `1`)
+/-! # Compact i.i.d. regular densities: carrier optimum, density optimum and anonymous reserve
 
-For `n ≥ 1` independent identically distributed buyers with a continuous positive normalized
-density `g` on `[0, H]` (`H > 0`) and nondecreasing virtual value, this file proves that the
-support-admissible optimum `optimalSupportRevenue` of `TriangularFrontierSubset` coincides with
-Myerson's optimal auction revenue (`SingleItemOptimalAuction`) and with the canonical
-anonymous-reserve benchmark (`SingleItemPricing.anonymousReserveBenchmark`):
+Throughout, `n` buyers have independent values with one common law.
 
-* `optimalSupportRevenue_iidLaw_eq`:
-  `optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1`, proved by lifting any
-  carrier-restricted mechanism via `ExAnteRelaxation.SupportEnvelope` to a global IC/IR interim
-  menu on `[0, H]` and applying Myerson's virtual-surplus identity.
-* `anonymousReserveBenchmark_eq_ofReal_iidOptimal`: `AR = ENNReal.ofReal OPT`, via
-  `SingleItemReserveAuction.exists_reserve` and `integral_sum_reservePay_eq_optimal` (where the
-  strict-reserve rule of `SingleItemReserveAuction` and the inclusive-reserve receipt of
-  `SingleItemPricing.reserveReceipt` agree off the measure-zero hyperplanes `t i = r`).
-* `iid_regular_density_optimalSupportRevenue_div_ar_eq_one`: `OPT / AR = 1` directly for
-  `optimalSupportRevenue` and `anonymousReserveBenchmark`.
+- **Marginal laws.** The family `iidLaw n g H : Fin n → Measure ℝ` has every member equal to the
+  law with density `g` on `[0, H]`; `iidLawIcc n g a b` is the same on `[a, b]`.
+- **Joint law.** The profile has joint law `Measure.pi` of that family.
+- **Density hypotheses**, wherever they are used:
+  - `0 ≤ a < b` (on `[0, H]`, simply `0 < H`);
+  - `g` continuous on `[a, b]` and positive at every point of `[a, b]`, endpoints included;
+  - `∫_a^b g = 1`;
+  - a nondecreasing virtual value `virtualValue g a b` on `[a, b]`, where stated.
 
-Scope: this theorem applies to the compact-support continuous positive density subclass, not to
-arbitrary regular i.i.d. laws (which may have atoms or unbounded support and need not admit an
-attained reserve).
+## The carrier upper bound on `[a, b]`
+
+`integral_sum_pay_le_optimalIcc_of_supportAdmissible` assumes the density hypotheses and a
+nondecreasing virtual value. It bounds every mechanism that is `IsSupportAdmissible` on some
+carriers `S i` by the expected revenue of the virtual-score auction on `[a, b]`.
+
+The carriers are only required to have full measure (`(S i)ᶜ` is null); they need not contain `a`
+or `b`. Incentive compatibility is for true types and reports in `S i`, interim IR holds on `S i`,
+and only the joint integrability of payments is used, through Fubini.
+
+The proof goes in three steps:
+- **Envelope.** Each interim menu on `S i` is replaced by its envelope
+  (`ExAnteRelaxation.SupportEnvelope`). The envelope is incentive compatible on all of `[a, b]` and
+  equals the interim rules on `S i`, hence almost surely.
+- **Lowest type.** The envelope's utility at `a` is the menu utility, which is `≥ 0` whether or
+  not `a ∈ S i`.
+- **Myerson's identity on `[a, b]`** (`integral_payment_mul_density`) subtracts that lowest-type
+  utility. Each expected payment is therefore at most its expected virtual surplus, and that is
+at most the
+  virtual-score auction's surplus almost surely.
+
+The class `IsFeasibleBICIRIcc` uses a different domain: incentive compatibility, interim IR and
+payment slices are all on `[a, b]` itself. `isSupportAdmissible_of_isFeasibleBICIRIcc` maps it into
+the carrier class.
+
+## Ties at a reserve
+
+`sum_reservePay_eq_reserveReceipt_of_ne` is pointwise. Off the profiles where some value equals
+`r`, and for nonnegative values, two rules pay the same:
+- the strict-reserve auction of `SingleItemReserveAuction`, where a value equal to `r` does not
+  sell;
+- the ties-buy receipt `reserveReceipt r`.
+
+Under a density those profiles are null (`ae_forall_mem_Icc_ne`). So for every `r ≥ 0` the
+ties-buy revenue `anonymousReserveRevenue` is `ofReal` of the strict auction's signed expected
+revenue (`anonymousReserveRevenue_eq_ofReal_reservePay_Icc`). This uses the density: with atoms the
+two can differ (see the tests). Ties in the virtual value, on a plateau of positive mass, need not
+be null.
+
+## The case `[0, H]`
+
+`iidOptimalRevenue n g H hg1` is defined as the integral of the total payment of Myerson's
+virtual-score
+auction `optimalPay` for the density `g` on `[0, H]`. The integral is defined given `∫₀ᴴ g = 1`;
+it is the
+optimum only under the hypotheses above with a nondecreasing virtual value. With `0 < H`, those
+density hypotheses and a nondecreasing virtual value:
+
+- `optimalSupportRevenue_iidLaw_eq`: the carrier optimum `optimalSupportRevenue` of
+  `TriangularFrontierSubset` equals `iidOptimalRevenue`. The upper bound is the `a = 0` case of the
+  carrier bound above, through `optimalPayIcc_zero`.
+- `anonymousReserveBenchmark_eq_ofReal_iidOptimal` (`n ≥ 1`): the anonymous-reserve benchmark is
+  `ofReal` of it. The proof uses `SingleItemReserveAuction.exists_reserve` and
+  `integral_sum_reservePay_eq_optimal` together with the tie bridge.
+- `iidOptimalRevenue_pos` (`n ≥ 1`): it is positive. This gives the ratio
+  `iid_regular_density_optimalSupportRevenue_div_ar_eq_one`.
+
+This module proves the general carrier upper bound and the reserve-tie comparison on `[a, b]`.
+Its optimal reserve and ratio statement here specializes to `[0, H]`.
+
+Laws with atoms, unbounded support, or a density vanishing at an endpoint are not covered, and no
+attainment claim is made for them.
+
+## Sources
+
+The revenue identity and the virtual-score optimal auction are Myerson's (*Math. Oper. Res.* 6(1)
+(1981), §§3–5), formalized in `VirtualValuation` and `SingleItemOptimalAuction`. Several
+statements here are this library's bridges and are not quoted from a source: the carrier
+formulation (`IsSupportAdmissible`, `optimalSupportRevenue`), the envelope extension, and the
+identification of the strict and ties-buy reserve rules under a density.
 -/
 
 @[expose] public section
@@ -54,220 +115,226 @@ open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 variable {n : ℕ} [Nonempty (Fin n)] {g : ℝ → ℝ} {H : ℝ}
 
-/-- The product of `n` i.i.d. copies of the density law `g` on `[0, H]`. -/
+/-- The family of `n` marginal measures on `ℝ`, each given by weighting Lebesgue measure on `[0,
+H]` with `ENNReal.ofReal (g t)`. -/
 noncomputable abbrev iidLaw (n : ℕ) (g : ℝ → ℝ) (H : ℝ) : Fin n → Measure ℝ :=
   valueLaw (fun _ : Fin n => g) (fun _ => 0) (fun _ => H)
 
-/-- Myerson optimal expected revenue for `n` i.i.d. regular buyers with density `g` on `[0, H]`. -/
+/-- The family of `n` marginal measures on `ℝ`, each given by weighting Lebesgue measure on `[a,
+b]` with `ENNReal.ofReal (g t)`. -/
+noncomputable abbrev iidLawIcc (n : ℕ) (g : ℝ → ℝ) (a b : ℝ) : Fin n → Measure ℝ :=
+  valueLaw (fun _ : Fin n => g) (fun _ => a) (fun _ => b)
+
+/-- At lower endpoint `0`, the family `iidLawIcc n g 0 H` is definitionally `iidLaw n g H`.
+This equality of marginal measures does not require positivity or normalization of `g`. -/
+theorem iidLawIcc_zero (n : ℕ) (g : ℝ → ℝ) (H : ℝ) : iidLawIcc n g 0 H = iidLaw n g H := rfl
+
+/-- Given `hg1 : ∫ t in (0 : ℝ)..H, g t = 1`, the integral `∫ t, ∑ i, optimalPay (fun _ => g)
+(fun _ => H) (fun _ => hg1) t i ∂Measure.pi (iidLaw n g H)`. -/
 noncomputable def iidOptimalRevenue (n : ℕ) (g : ℝ → ℝ) (H : ℝ)
     (hg1 : ∫ t in (0 : ℝ)..H, g t = 1) : ℝ :=
   ∫ t, ∑ i, optimalPay (fun _ : Fin n => g) (fun _ => H) (fun _ => hg1) t i
     ∂Measure.pi (iidLaw n g H)
 
-omit [Nonempty (Fin n)] in
-private theorem ae_forall_ne_reserve (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
-    (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1) (r : ℝ) :
-    ∀ᵐ t ∂Measure.pi (iidLaw n g H), ∀ i : Fin n, t i ≠ r := by
-  have : ∀ i, IsProbabilityMeasure (iidLaw n g H i) := fun _ =>
-    isProbabilityMeasure_valueLaw hH hgc hgpos hg1
-  rw [ae_all_iff]
-  intro i
-  have h0 : iidLaw n g H i {r} = 0 := by
-    unfold iidLaw valueLaw
-    refine withDensity_absolutelyContinuous _ _ ?_
-    rw [Measure.restrict_apply (measurableSet_singleton r)]
-    exact measure_mono_null inter_subset_left Real.volume_singleton
-  have hmp := measurePreserving_eval (iidLaw n g H) i
-  have hne : ∀ᵐ x ∂(iidLaw n g H i), x ≠ r := by
-    rw [ae_iff]; simpa using h0
-  rw [← hmp.map_eq] at hne
-  exact (ae_map_iff hmp.measurable.aemeasurable (measurableSet_singleton r).compl).mp hne
+/-! ### Support facts and the carrier bound on `[a, b]` -/
+
+section Icc
+
+variable {a b : ℝ}
 
 omit [Nonempty (Fin n)] in
-private theorem ae_forall_mem_Icc_iid (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
-    (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1) :
-    ∀ᵐ t ∂Measure.pi (iidLaw n g H), ∀ i : Fin n, t i ∈ Icc 0 H := by
-  have : ∀ i, IsProbabilityMeasure (iidLaw n g H i) := fun _ =>
-    isProbabilityMeasure_valueLaw hH hgc hgpos hg1
+private theorem isProbabilityMeasure_iidLawIcc (hab : a < b) (hgc : ContinuousOn g (Icc a b))
+    (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1) (i : Fin n) :
+    IsProbabilityMeasure (iidLawIcc n g a b i) :=
+  isProbabilityMeasure_valueLaw hab hgc hgpos hg1
+
+omit [Nonempty (Fin n)] in
+/-- For `a < b` and `g` continuous and positive on `[a, b]` with `∫_a^b g = 1`: under the joint law,
+almost surely every value lies in `[a, b]` and no value equals the fixed `r`. -/
+theorem ae_forall_mem_Icc_ne (hab : a < b) (hgc : ContinuousOn g (Icc a b))
+    (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1) (r : ℝ) :
+    ∀ᵐ t ∂Measure.pi (iidLawIcc n g a b), ∀ i : Fin n, t i ∈ Icc a b ∧ t i ≠ r := by
+  have := isProbabilityMeasure_iidLawIcc (n := n) hab hgc hgpos hg1
   rw [ae_all_iff]
   intro i
-  have h0 : iidLaw n g H i (Icc 0 H)ᶜ = 0 := by
-    unfold iidLaw valueLaw
+  have h0 : iidLawIcc n g a b i ((Icc a b)ᶜ ∪ {r}) = 0 := by
+    unfold iidLawIcc valueLaw
     refine withDensity_absolutelyContinuous _ _ ?_
-    rw [Measure.restrict_apply measurableSet_Icc.compl, compl_inter_self, measure_empty]
-  have hmp := measurePreserving_eval (iidLaw n g H) i
-  have hmem : ∀ᵐ x ∂(iidLaw n g H i), x ∈ Icc 0 H := ae_iff.2 h0
+    rw [Measure.restrict_apply ((measurableSet_Icc.compl).union (measurableSet_singleton r))]
+    refine measure_mono_null (t := {r}) (fun x hx => ?_) Real.volume_singleton
+    rcases hx with ⟨hx1 | hx1, hx2⟩
+    · exact absurd hx2 hx1
+    · exact hx1
+  have hmp := measurePreserving_eval (iidLawIcc n g a b) i
+  have hmem : ∀ᵐ x ∂(iidLawIcc n g a b i), x ∈ Icc a b ∧ x ≠ r := by
+    rw [ae_iff]
+    refine measure_mono_null (fun x hx => ?_) h0
+    simp only [mem_ofPred_eq, not_and_or, not_not] at hx
+    rcases hx with hx | hx
+    · exact Or.inl hx
+    · exact Or.inr hx
   rw [← hmp.map_eq] at hmem
-  exact (ae_map_iff hmp.measurable.aemeasurable measurableSet_Icc).mp hmem
-
-/-! ### Exact equivalence between `optimalSupportRevenue` and `iidOptimalRevenue` -/
+  exact (ae_map_iff hmp.measurable.aemeasurable
+    (measurableSet_Icc.inter (measurableSet_singleton r).compl)).mp hmem
 
 omit [Nonempty (Fin n)] in
-/-- Any `IsFeasibleBICIR` mechanism on `[0, H]` is `IsSupportAdmissible` on `S i = Icc 0 H`. -/
-theorem isSupportAdmissible_of_isFeasibleBICIR
-    {p x : (Fin n → ℝ) → Fin n → ℝ}
-    (hadm : IsFeasibleBICIR (fun _ : Fin n => g) (fun _ => H) p x) :
-    IsSupportAdmissible (iidLaw n g H) (fun _ => Icc 0 H) p x := by
+/-- Every `IsFeasibleBICIRIcc` mechanism on `[a, b]` (incentive compatibility, interim IR and
+payment slices on `[a, b]`) is `IsSupportAdmissible` on the carriers `S i = [a, b]`, which have full
+measure. -/
+theorem isSupportAdmissible_of_isFeasibleBICIRIcc {p x : (Fin n → ℝ) → Fin n → ℝ}
+    (hadm : IsFeasibleBICIRIcc (fun _ : Fin n => g) (fun _ => a) (fun _ => b) p x) :
+    IsSupportAdmissible (iidLawIcc n g a b) (fun _ => Icc a b) p x := by
   refine ⟨fun _ => ?_, hadm.measurable_alloc,
     fun t i => (hadm.alloc_mem t).1 i,
     fun t => (hadm.alloc_mem t).2, hadm.integrable_pay, hadm.integrable_pay_update,
     hadm.bic, hadm.interimIR⟩
-  unfold iidLaw valueLaw
+  unfold iidLawIcc valueLaw
   refine withDensity_absolutelyContinuous _ _ ?_
   rw [Measure.restrict_apply measurableSet_Icc.compl, compl_inter_self, measure_empty]
 
 omit [Nonempty (Fin n)] in
-/-- **Upper bound over arbitrary carriers:** any support-admissible mechanism under `iidLaw n g H`
-earns at most `iidOptimalRevenue n g H hg1`, via `SupportEnvelope` + Myerson's identity. -/
-theorem integral_sum_pay_le_iidOptimal_of_supportAdmissible (hH : 0 < H)
-    (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
-    (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
-    (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H))
+/-- For `a < b` and `g` continuous and positive on `[a, b]` with `∫_a^b g = 1`, and a measurable
+allocation coordinate `q` with values in `[0, 1]`: the virtual surplus `φ(t i) · q t i` is
+integrable under the joint law. On the support, `φ` is the bounded measurable score `scoreIcc`. -/
+theorem integrable_virtualValue_mul_Icc (hab : a < b) (hgc : ContinuousOn g (Icc a b))
+    (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1)
+    {q : (Fin n → ℝ) → Fin n → ℝ} (hqm : ∀ i, Measurable fun t => q t i)
+    (hq : ∀ t i, q t i ∈ Icc (0 : ℝ) 1) (i : Fin n) :
+    Integrable (fun t => virtualValue g a b hg1 (t i) * q t i)
+      (Measure.pi (iidLawIcc n g a b)) := by
+  have := isProbabilityMeasure_iidLawIcc (n := n) hab hgc hgpos hg1
+  obtain ⟨C, hC⟩ := exists_abs_scoreIcc_le (f := fun _ : Fin n => g) (a := fun _ => a)
+    (b := fun _ => b) (hf1 := fun _ => hg1) (fun _ => hab) (fun _ => hgc) (fun _ => hgpos) i
+  have hm := measurable_scoreIcc (f := fun _ : Fin n => g) (a := fun _ => a) (b := fun _ => b)
+    (hf1 := fun _ => hg1) (fun _ => hab) (fun _ => hgc) (fun _ => hgpos) i
+  have hqi : Integrable (fun t => q t i) (Measure.pi (iidLawIcc n g a b)) :=
+    Integrable.of_bound (hqm i).aestronglyMeasurable 1 (ae_of_all _ fun t => by
+      rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [(hq t i).1, (hq t i).2])
+  have hint := Integrable.bdd_mul hqi ((hm.comp (measurable_pi_apply i)).aestronglyMeasurable)
+    (c := C) (ae_of_all _ fun t => by rw [Real.norm_eq_abs]; exact hC _)
+  refine hint.congr ?_
+  filter_upwards [ae_forall_mem_Icc_ne (n := n) hab hgc hgpos hg1 0] with t ht
+  simp only [Function.comp_apply]
+  rw [scoreIcc_of_mem (f := fun _ : Fin n => g) (a := fun _ => a) (b := fun _ => b)
+    (hf1 := fun _ => hg1) i (ht i).1]
+
+omit [Nonempty (Fin n)] in
+/-- **Upper bound over arbitrary carriers on `[a, b]`.** Assume `0 ≤ a < b`, `g` continuous on
+`[a, b]` and positive at every point of `[a, b]`, `∫_a^b g = 1`, and a nondecreasing virtual value
+on `[a, b]`. Let `S i` be any sets of full measure for bidder `i`'s law; they need not contain `a`
+or `b`. Let `(p, x)` be `IsSupportAdmissible` on them: incentive constraints for true types and
+reports in `S i`, and interim IR on `S i`. Then the expected total payment is at most that of the
+virtual-score auction `optimalPayIcc` on `[a, b]`.
+
+For each bidder the interim menu on `S i` is extended to the whole line by its envelope
+(`SupportEnvelope`). The extension is incentive compatible on `[a, b]` and agrees with the interim
+rules on `S i`, hence almost surely. Its utility at the lowest type `a` is the menu utility, `≥ 0`
+whether or not `a ∈ S i`. Myerson's identity on `[a, b]` (`integral_payment_mul_density`, which
+subtracts that utility) then bounds each bidder's expected payment by its expected virtual surplus.
+Only the joint integrability of payments is used, through Fubini; the report-slice condition of the
+class is not needed. -/
+theorem integral_sum_pay_le_optimalIcc_of_supportAdmissible (ha : 0 ≤ a) (hab : a < b)
+    (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
+    (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b))
     {S : Fin n → Set ℝ} {p x : (Fin n → ℝ) → Fin n → ℝ}
-    (hadm : IsSupportAdmissible (iidLaw n g H) S p x) :
-    ∫ t, ∑ i, x t i ∂Measure.pi (iidLaw n g H) ≤ iidOptimalRevenue n g H hg1 := by
+    (hadm : IsSupportAdmissible (iidLawIcc n g a b) S p x) :
+    ∫ t, ∑ i, x t i ∂Measure.pi (iidLawIcc n g a b) ≤
+      ∫ t, ∑ i, optimalPayIcc (fun _ : Fin n => g) (fun _ => a) (fun _ => b) (fun _ => hg1) t i
+        ∂Measure.pi (iidLawIcc n g a b) := by
   have hS := hadm.carrier
   have hpm := hadm.measurable_alloc
-  have hp := hadm.alloc_mem_Icc
+  have hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1 := fun t i =>
+    ⟨hadm.alloc_nonneg t i, (Finset.single_le_sum (fun j _ => hadm.alloc_nonneg t j)
+      (Finset.mem_univ i)).trans (hadm.alloc_sum_le_one t)⟩
   have hfeas := hadm.alloc_sum_le_one
   have hx := hadm.integrable_pay
   have hIC := hadm.bic_support
   have hIR := hadm.ir_support
-  have : ∀ i, IsProbabilityMeasure (iidLaw n g H i) := fun _ =>
-    isProbabilityMeasure_valueLaw hH hgc hgpos hg1
-  set μ := Measure.pi (iidLaw n g H) with hμ
-  have hφ_int : ∀ i, Integrable (fun t => virtualValue g 0 H hg1 (t i) * p t i) μ := by
-    intro i
-    have hφc : ContinuousOn (virtualValue g 0 H hg1) (Icc 0 H) :=
-      (continuous_score (f := fun _ : Fin 1 => g) (h := fun _ => H) (hf1 := fun _ => hg1)
-        (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) 0).continuousOn.congr
-        fun t ht => (score_of_mem (f := fun _ : Fin 1 => g) (h := fun _ => H)
-          (hf1 := fun _ => hg1) 0 ht).symm
-    obtain ⟨c, _, hcmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hH.le) hφc.norm
-    have hφae : AEStronglyMeasurable (virtualValue g 0 H hg1) (iidLaw n g H i) :=
-      AEStronglyMeasurable.mono_ac
-        (withDensity_absolutelyContinuous (volume.restrict (Icc 0 H))
-          (fun t => ENNReal.ofReal (g t)))
-        ((hφc.aemeasurable measurableSet_Icc).aestronglyMeasurable)
-    have hpi : Integrable (fun t => p t i) μ :=
-      Integrable.of_bound (hpm i).aestronglyMeasurable 1 (ae_of_all _ fun t => by
-        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [(hp t i).1, (hp t i).2])
-    refine Integrable.bdd_mul hpi
-      (hφae.comp_measurePreserving (measurePreserving_eval (iidLaw n g H) i))
-      (c := ‖virtualValue g 0 H hg1 c‖) ?_
-    filter_upwards [ae_forall_mem_Icc_iid (n := n) hH hgc hgpos hg1] with t ht
-    exact hcmax (ht i)
-  have hper : ∀ i : Fin n, ∫ t, x t i ∂μ ≤ ∫ t, virtualValue g 0 H hg1 (t i) * p t i ∂μ := by
+  have := isProbabilityMeasure_iidLawIcc (n := n) hab hgc hgpos hg1
+  set μ := Measure.pi (iidLawIcc n g a b) with hμ
+  have hφ_int : ∀ i, Integrable (fun t => virtualValue g a b hg1 (t i) * p t i) μ :=
+    integrable_virtualValue_mul_Icc hab hgc hgpos hg1 hpm hp
+  have hper : ∀ i : Fin n, ∫ t, x t i ∂μ ≤ ∫ t, virtualValue g a b hg1 (t i) * p t i ∂μ := by
     intro i
     set Q := interimAlloc μ p i
     set P := interimPayment μ x i
     have hQ01 : ∀ s ∈ S i, Q s ∈ Icc (0 : ℝ) 1 := fun s _ =>
-      interimAlloc_mem_Icc (iidLaw n g H) hpm hp i s
+      interimAlloc_mem_Icc (iidLawIcc n g a b) hpm hp i s
     set Qt := envelopeAlloc (S i) Q P
     set Pt := envelopePay (S i) Q P
-    have hae : ∀ᵐ s ∂(iidLaw n g H i), s ∈ S i := ae_iff.2 (hS i)
-    have hPe : Pt =ᵐ[iidLaw n g H i] P := hae.mono fun s hs =>
+    have hae : ∀ᵐ s ∂(iidLawIcc n g a b i), s ∈ S i := ae_iff.2 (hS i)
+    have hPe : Pt =ᵐ[iidLawIcc n g a b i] P := hae.mono fun s hs =>
       envelopePay_of_mem (hIC i) hQ01 (hIR i) hs
-    have hQe : Qt =ᵐ[iidLaw n g H i] Q := hae.mono fun s hs => envelopeAlloc_of_mem hs
-    have hpay : ∫ t, x t i ∂μ = ∫ s in (0 : ℝ)..H, Pt s * g s := by
-      rw [integral_eq_integral_integral_update' (iidLaw n g H) i (hx i)]
-      change (∫ s, P s ∂iidLaw n g H i) = _
+    have hQe : Qt =ᵐ[iidLawIcc n g a b i] Q := hae.mono fun s hs => envelopeAlloc_of_mem hs
+    have hpay : ∫ t, x t i ∂μ = ∫ s in a..b, Pt s * g s := by
+      rw [integral_eq_integral_integral_update (iidLawIcc n g a b) i (hx i)]
+      change (∫ s, P s ∂iidLawIcc n g a b i) = _
       rw [← integral_congr_ae hPe,
-        integral_valueLaw_eq_intervalIntegral (fun _ : Fin n => g) (fun _ => 0) (fun _ => H)
-          i hH hgpos hgc Pt]
-    have hICt : IsIncentiveCompatibleOn Qt Pt 0 H :=
-      isIncentiveCompatibleOn_envelope (hIC i) hQ01 (hIR i) 0 H
-    have hUt : 0 ≤ truthfulUtility Qt Pt 0 := by
+        integral_valueLaw_eq_intervalIntegral (fun _ : Fin n => g) (fun _ => a) (fun _ => b)
+          i hab hgpos hgc Pt]
+    have hICt : IsIncentiveCompatibleOn Qt Pt a b :=
+      isIncentiveCompatibleOn_envelope (hIC i) hQ01 (hIR i) a b
+    have hUt : 0 ≤ truthfulUtility Qt Pt a := by
       rw [truthfulUtility_envelope]
-      exact menuUtility_nonneg (hIC i) hQ01 0
-    have hmyerson := integral_payment_mul_density hH hgc hgpos hg1 hICt
-    have hvirt : ∫ s in (0 : ℝ)..H, virtualValue g 0 H hg1 s * Qt s * g s =
-        ∫ t, virtualValue g 0 H hg1 (t i) * p t i ∂μ := by
-      have hbridge := integral_valueLaw_eq_intervalIntegral (fun _ : Fin n => g) (fun _ => 0)
-        (fun _ => H) i hH hgpos hgc (fun s => virtualValue g 0 H hg1 s * Qt s)
+      exact menuUtility_nonneg (hIC i) hQ01 a
+    have hmyerson := integral_payment_mul_density hab hgc hgpos hg1 hICt
+    have hvirt : ∫ s in a..b, virtualValue g a b hg1 s * Qt s * g s =
+        ∫ t, virtualValue g a b hg1 (t i) * p t i ∂μ := by
+      have hbridge := integral_valueLaw_eq_intervalIntegral (fun _ : Fin n => g) (fun _ => a)
+        (fun _ => b) i hab hgpos hgc (fun s => virtualValue g a b hg1 s * Qt s)
       rw [← hbridge]
-      have hcong : (∫ s, virtualValue g 0 H hg1 s * Qt s ∂iidLaw n g H i) =
-          ∫ s, virtualValue g 0 H hg1 s * Q s ∂iidLaw n g H i :=
+      have hcong : (∫ s, virtualValue g a b hg1 s * Qt s ∂iidLawIcc n g a b i) =
+          ∫ s, virtualValue g a b hg1 s * Q s ∂iidLawIcc n g a b i :=
         integral_congr_ae (hQe.mono fun s hs => by simp only [hs])
       rw [hcong]
-      have hmarg := integral_eq_integral_integral_update' (iidLaw n g H) i (hφ_int i)
+      have hmarg := integral_eq_integral_integral_update (iidLawIcc n g a b) i (hφ_int i)
       rw [hmarg]
       refine integral_congr_ae (ae_of_all _ fun s => ?_)
-      have hred : (fun t => virtualValue g 0 H hg1 (Function.update t i s i) *
+      have hred : (fun t => virtualValue g a b hg1 (Function.update t i s i) *
           p (Function.update t i s) i) =
-          fun t => virtualValue g 0 H hg1 s * p (Function.update t i s) i := by
+          fun t => virtualValue g a b hg1 s * p (Function.update t i s) i := by
         funext t; rw [Function.update_self]
-      change virtualValue g 0 H hg1 s * (∫ t, p (Function.update t i s) i ∂μ) = _
+      change virtualValue g a b hg1 s * (∫ t, p (Function.update t i s) i ∂μ) = _
       dsimp only
       rw [hred, integral_const_mul]
     linarith
-  have hsum : ∫ t, ∑ i, x t i ∂μ ≤ ∫ t, ∑ i, virtualValue g 0 H hg1 (t i) * p t i ∂μ := by
+  have hsum : ∫ t, ∑ i, x t i ∂μ ≤ ∫ t, ∑ i, virtualValue g a b hg1 (t i) * p t i ∂μ := by
     rw [integral_finsetSum _ fun i _ => hx i, integral_finsetSum _ fun i _ => hφ_int i]
     exact Finset.sum_le_sum fun i _ => hper i
-  have hopt_int : Integrable (fun t => ∑ i, virtualValue g 0 H hg1 (t i) *
-      optimalAlloc (fun _ : Fin n => g) (fun _ => H) (fun _ => hg1) t i) μ := by
-    have hadm_opt := isFeasibleBICIR_optimal (n := n) (f := fun _ => g) (h := fun _ => H)
-      (hf1 := fun _ => hg1) (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) (fun _ => hreg)
-    refine integrable_finsetSum _ fun i _ => ?_
-    have hφc : ContinuousOn (virtualValue g 0 H hg1) (Icc 0 H) :=
-      (continuous_score (f := fun _ : Fin 1 => g) (h := fun _ => H) (hf1 := fun _ => hg1)
-        (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) 0).continuousOn.congr
-        fun t ht => (score_of_mem (f := fun _ : Fin 1 => g) (h := fun _ => H)
-          (hf1 := fun _ => hg1) 0 ht).symm
-    obtain ⟨c, _, hcmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 hH.le) hφc.norm
-    have hφae : AEStronglyMeasurable (virtualValue g 0 H hg1) (iidLaw n g H i) :=
-      AEStronglyMeasurable.mono_ac
-        (withDensity_absolutelyContinuous (volume.restrict (Icc 0 H))
-          (fun t => ENNReal.ofReal (g t)))
-        ((hφc.aemeasurable measurableSet_Icc).aestronglyMeasurable)
-    have hpi : Integrable (fun t => optimalAlloc (fun _ : Fin n => g) (fun _ => H)
-        (fun _ => hg1) t i) μ :=
-      Integrable.of_bound (hadm_opt.measurable_alloc i).aestronglyMeasurable 1
-        (ae_of_all _ fun t => by
-        have hmem := mem_Icc_of_mem_feasibleSet (hadm_opt.alloc_mem t) i
-        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hmem.1, hmem.2])
-    refine Integrable.bdd_mul hpi
-      (hφae.comp_measurePreserving (measurePreserving_eval (iidLaw n g H) i))
-      (c := ‖virtualValue g 0 H hg1 c‖) ?_
-    filter_upwards [ae_forall_mem_Icc_iid (n := n) hH hgc hgpos hg1] with t ht
-    exact hcmax (ht i)
-  have hvs_le : ∫ t, ∑ i, virtualValue g 0 H hg1 (t i) * p t i ∂μ ≤
-      ∫ t, ∑ i, virtualValue g 0 H hg1 (t i) *
-        optimalAlloc (fun _ : Fin n => g) (fun _ => H) (fun _ => hg1) t i ∂μ := by
+  have hopt := isFeasibleBICIRIcc_optimalIcc (n := n) (f := fun _ => g) (a := fun _ => a)
+    (b := fun _ => b) (hf1 := fun _ => hg1) (fun _ => ha) (fun _ => hab) (fun _ => hgc)
+    (fun _ => hgpos) (fun _ => hreg)
+  have hopt_int : Integrable (fun t => ∑ i, virtualValue g a b hg1 (t i) *
+      optimalAllocIcc (fun _ : Fin n => g) (fun _ => a) (fun _ => b) (fun _ => hg1) t i) μ :=
+    integrable_finsetSum _ fun i _ => integrable_virtualValue_mul_Icc hab hgc hgpos hg1
+      hopt.measurable_alloc (fun t i => mem_Icc_of_mem_feasibleSet (hopt.alloc_mem t) i) i
+  have hvs_le : ∫ t, ∑ i, virtualValue g a b hg1 (t i) * p t i ∂μ ≤
+      ∫ t, ∑ i, virtualValue g a b hg1 (t i) *
+        optimalAllocIcc (fun _ : Fin n => g) (fun _ => a) (fun _ => b) (fun _ => hg1) t i ∂μ := by
     refine integral_mono_ae (integrable_finsetSum _ fun i _ => hφ_int i) hopt_int ?_
-    filter_upwards [ae_sum_mul_le_optimalAlloc (n := n) (f := fun _ => g) (h := fun _ => H)
-      (hf1 := fun _ => hg1) (fun _ => hH) (fun _ => hgc) (fun _ => hgpos)] with t ht
-    exact ht (p t) ⟨fun i => (hp t i).1, hfeas t⟩
-  have hopt_eq := integral_sum_optimalPay_eq (n := n) (f := fun _ => g) (h := fun _ => H)
-    (hf1 := fun _ => hg1) (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) (fun _ => hreg)
-  unfold iidOptimalRevenue
+    filter_upwards [ae_forall_mem_Icc_ne (n := n) hab hgc hgpos hg1 0] with t ht
+    exact sum_mul_le_sum_mul_optimalAllocIcc (f := fun _ : Fin n => g) (a := fun _ => a)
+      (b := fun _ => b) (hf1 := fun _ => hg1) (fun i => (ht i).1)
+      ⟨fun i => (hp t i).1, hfeas t⟩
+  have hopt_eq := integral_sum_optimalPayIcc_eq (n := n) (f := fun _ => g) (a := fun _ => a)
+    (b := fun _ => b) (hf1 := fun _ => hg1) (fun _ => ha) (fun _ => hab) (fun _ => hgc)
+    (fun _ => hgpos) (fun _ => hreg)
   linarith
 
 omit [Nonempty (Fin n)] in
-/-- **Exact benchmark bridge:** on i.i.d. regular compact positive continuous densities,
-`optimalSupportRevenue` equals Myerson's `iidOptimalRevenue`. -/
-theorem optimalSupportRevenue_iidLaw_eq (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
-    (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
-    (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) :
-    optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1 := by
-  have hmem : iidOptimalRevenue n g H hg1 ∈ optimalSupportRevenueSet (iidLaw n g H) :=
-    ⟨fun _ => Icc 0 H, optimalAlloc (fun _ => g) (fun _ => H) (fun _ => hg1),
-      optimalPay (fun _ => g) (fun _ => H) (fun _ => hg1),
-      isSupportAdmissible_of_isFeasibleBICIR
-        (isFeasibleBICIR_optimal (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) (fun _ => hreg)),
-      rfl⟩
-  have hbdd : BddAbove (optimalSupportRevenueSet (iidLaw n g H)) := by
-    refine ⟨iidOptimalRevenue n g H hg1, ?_⟩
-    rintro R ⟨S, p, x, hadm, rfl⟩
-    exact integral_sum_pay_le_iidOptimal_of_supportAdmissible hH hgc hgpos hg1 hreg hadm
-  exact le_antisymm (csSup_le ⟨_, hmem⟩ fun R ⟨S, p, x, hadm, hR⟩ =>
-      hR ▸ integral_sum_pay_le_iidOptimal_of_supportAdmissible hH hgc hgpos hg1 hreg hadm)
-    (le_csSup hbdd hmem)
+/-- For `0 ≤ a < b`, `g` continuous on `[a, b]` and positive at every point of `[a, b]`,
+`∫_a^b g = 1`: the strict-reserve auction `SingleItemReserveAuction` with any reserve `r` is in
+`IsFeasibleBICIRIcc` on `[a, b]`. -/
+theorem isFeasibleBICIRIcc_reserve (ha : 0 ≤ a) (hab : a < b) (hgc : ContinuousOn g (Icc a b))
+    (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1) (r : ℝ) :
+    IsFeasibleBICIRIcc (fun _ : Fin n => g) (fun _ => a) (fun _ => b) (reserveAlloc r)
+      (reservePay r) :=
+  isFeasibleBICIRIcc_scoreAuction (measurable_reserveScore r) (monotone_reserveScore r)
+    (fun _ => ha) (fun _ => hab) (fun _ => hgc) (fun _ => hgpos) (fun _ => hg1)
 
-/-! ### Reserve tie-rule bridge (strict vs. inclusive cutoff) and `OPT / AR = 1` -/
-
-/-- Off the reserve-tie hyperplanes `{t | ∃ i, t i = r}` and on nonnegative profiles, the total
-payment of `SingleItemReserveAuction.reservePay r` equals `SingleItemPricing.reserveReceipt r`. -/
+/-- For `n ≥ 1` buyers, a nonnegative reserve `r`, and nonnegative bids none equal to `r`,
+the sum of the strict-reserve auction's payments equals the inclusive `reserveReceipt r`.
+This is pointwise; if a bid equals the reserve, the rules can disagree. -/
 theorem sum_reservePay_eq_reserveReceipt_of_ne {r : ℝ} (hr : 0 ≤ r) {t : Fin n → ℝ}
     (ht0 : ∀ i, 0 ≤ t i) (hne : ∀ i, t i ≠ r) :
     ∑ i, SingleItemReserveAuction.reservePay r t i = SingleItemPricing.reserveReceipt r t := by
@@ -337,28 +404,27 @@ theorem sum_reservePay_eq_reserveReceipt_of_ne {r : ℝ} (hr : 0 ≤ r) {t : Fin
     rw [SingleItemReserveAuction.reserveAlloc, scoreAlloc,
       scoreWinAlloc_of_not_isScoreWinner hnw, mul_zero]
 
-/-- For an i.i.d. continuous positive density on `[0, H]`, `anonymousReserveRevenue` at any
-`r ≥ 0` equals `ENNReal.ofReal` of `SingleItemReserveAuction.reservePay r`'s expected revenue. -/
-theorem anonymousReserveRevenue_eq_ofReal_reservePay (hH : 0 < H)
-    (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
-    (hg1 : ∫ t in (0 : ℝ)..H, g t = 1) {r : ℝ} (hr : 0 ≤ r) :
-    anonymousReserveRevenue (iidLaw n g H) r =
-      ENNReal.ofReal (∫ t, ∑ i, SingleItemReserveAuction.reservePay r t i
-        ∂Measure.pi (iidLaw n g H)) := by
-  have : ∀ i, IsProbabilityMeasure (iidLaw n g H i) := fun _ =>
-    isProbabilityMeasure_valueLaw hH hgc hgpos hg1
-  have hae : (fun t => SingleItemPricing.reserveReceipt r t) =ᵐ[Measure.pi (iidLaw n g H)]
-      fun t => ∑ i, SingleItemReserveAuction.reservePay r t i := by
-    filter_upwards [ae_forall_mem_Icc_iid (n := n) hH hgc hgpos hg1,
-      ae_forall_ne_reserve (n := n) hH hgc hgpos hg1 r] with t ht hne
-    exact (sum_reservePay_eq_reserveReceipt_of_ne hr (fun i => (ht i).1) hne).symm
-  have hint : Integrable (fun t => ∑ i, SingleItemReserveAuction.reservePay r t i)
-      (Measure.pi (iidLaw n g H)) :=
+omit [Nonempty (Fin n)] in
+/-- **Ties buy vs. strict reserve, under a density.** For `n ≥ 1`, `0 ≤ a < b`, `g` continuous on
+`[a, b]` and positive at every point of `[a, b]`, `∫_a^b g = 1`, and every reserve `r ≥ 0`: the
+ties-buy `anonymousReserveRevenue` is `ENNReal.ofReal` of the strict-reserve auction's signed
+expected revenue. The two receipts agree off the null set where some value equals `r`. For point
+masses this fails (see the tests). -/
+theorem anonymousReserveRevenue_eq_ofReal_reservePay_Icc [Nonempty (Fin n)] (ha : 0 ≤ a)
+    (hab : a < b) (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
+    (hg1 : ∫ t in a..b, g t = 1) {r : ℝ} (hr : 0 ≤ r) :
+    anonymousReserveRevenue (iidLawIcc n g a b) r =
+      ENNReal.ofReal (∫ t, ∑ i, reservePay r t i ∂Measure.pi (iidLawIcc n g a b)) := by
+  have := isProbabilityMeasure_iidLawIcc (n := n) hab hgc hgpos hg1
+  have hae : (fun t => reserveReceipt r t) =ᵐ[Measure.pi (iidLawIcc n g a b)]
+      fun t => ∑ i, reservePay r t i := by
+    filter_upwards [ae_forall_mem_Icc_ne (n := n) hab hgc hgpos hg1 r] with t ht
+    exact (sum_reservePay_eq_reserveReceipt_of_ne hr (fun i => ha.trans (ht i).1.1)
+      (fun i => (ht i).2)).symm
+  have hint : Integrable (fun t => ∑ i, reservePay r t i) (Measure.pi (iidLawIcc n g a b)) :=
     integrable_finsetSum _ fun i _ =>
-      integrable_scorePay (measurable_reserveScore r) (fun _ => hH) (fun _ => hgc)
-        (fun _ => hgpos) (fun _ => hg1) i
-  have hnn : 0 ≤ᵐ[Measure.pi (iidLaw n g H)]
-      fun t => ∑ i, SingleItemReserveAuction.reservePay r t i := by
+      (isFeasibleBICIRIcc_reserve (n := n) ha hab hgc hgpos hg1 r).integrable_pay i
+  have hnn : 0 ≤ᵐ[Measure.pi (iidLawIcc n g a b)] fun t => ∑ i, reservePay r t i := by
     filter_upwards [hae] with t ht
     rw [← ht]
     exact reserveReceipt_nonneg hr t
@@ -366,8 +432,75 @@ theorem anonymousReserveRevenue_eq_ofReal_reservePay (hH : 0 < H)
   rw [lintegral_congr_ae (hae.mono fun t ht => congrArg ENNReal.ofReal ht),
     ← ofReal_integral_eq_lintegral_ofReal hint hnn]
 
-/-- For `n ≥ 1` i.i.d. regular buyers with continuous positive density `g` on `[0, H]`,
-Myerson's optimal expected revenue is strictly positive. -/
+end Icc
+
+/-! ### The case `[0, H]` -/
+
+omit [Nonempty (Fin n)] in
+/-- Every `IsFeasibleBICIR` mechanism on `[0, H]` is `IsSupportAdmissible` on `S i = [0, H]`. -/
+theorem isSupportAdmissible_of_isFeasibleBICIR
+    {p x : (Fin n → ℝ) → Fin n → ℝ}
+    (hadm : IsFeasibleBICIR (fun _ : Fin n => g) (fun _ => H) p x) :
+    IsSupportAdmissible (iidLaw n g H) (fun _ => Icc 0 H) p x :=
+  isSupportAdmissible_of_isFeasibleBICIRIcc (a := 0) (b := H)
+    (isFeasibleBICIR_iff_isFeasibleBICIRIcc.1 hadm)
+
+omit [Nonempty (Fin n)] in
+/-- **Upper bound over arbitrary carriers on `[0, H]`**: under `0 < H`, a continuous density
+positive on `[0, H]` with mass one and a nondecreasing virtual value, every support-admissible
+mechanism (full-measure carriers, incentive constraints and IR on the carriers) earns at most
+`iidOptimalRevenue n g H hg1`. This is the case `a = 0` of
+`integral_sum_pay_le_optimalIcc_of_supportAdmissible`, with `optimalPayIcc_zero`. -/
+theorem integral_sum_pay_le_iidOptimal_of_supportAdmissible (hH : 0 < H)
+    (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
+    (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
+    (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H))
+    {S : Fin n → Set ℝ} {p x : (Fin n → ℝ) → Fin n → ℝ}
+    (hadm : IsSupportAdmissible (iidLaw n g H) S p x) :
+    ∫ t, ∑ i, x t i ∂Measure.pi (iidLaw n g H) ≤ iidOptimalRevenue n g H hg1 := by
+  have h := integral_sum_pay_le_optimalIcc_of_supportAdmissible (a := 0) le_rfl hH hgc hgpos hg1
+    hreg hadm
+  rw [optimalPayIcc_zero (fun _ => hH) (fun _ => hgpos)] at h
+  exact h
+
+omit [Nonempty (Fin n)] in
+/-- **Carrier optimum on `[0, H]`.** For `0 < H`, `g` continuous on `[0, H]` and positive at every
+point of `[0, H]`, `∫_0^H g = 1`, and a nondecreasing virtual value on `[0, H]`:
+`optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1`. The virtual-score auction is
+in the carrier class, and every carrier mechanism earns at most its revenue. -/
+theorem optimalSupportRevenue_iidLaw_eq (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
+    (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
+    (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) :
+    optimalSupportRevenue (iidLaw n g H) = iidOptimalRevenue n g H hg1 := by
+  have hmem : iidOptimalRevenue n g H hg1 ∈ optimalSupportRevenueSet (iidLaw n g H) :=
+    ⟨fun _ => Icc 0 H, optimalAlloc (fun _ => g) (fun _ => H) (fun _ => hg1),
+      optimalPay (fun _ => g) (fun _ => H) (fun _ => hg1),
+      isSupportAdmissible_of_isFeasibleBICIR
+        (isFeasibleBICIR_optimal (fun _ => hH) (fun _ => hgc) (fun _ => hgpos) (fun _ => hreg)),
+      rfl⟩
+  have hbdd : BddAbove (optimalSupportRevenueSet (iidLaw n g H)) := by
+    refine ⟨iidOptimalRevenue n g H hg1, ?_⟩
+    rintro R ⟨S, p, x, hadm, rfl⟩
+    exact integral_sum_pay_le_iidOptimal_of_supportAdmissible hH hgc hgpos hg1 hreg hadm
+  exact le_antisymm (csSup_le ⟨_, hmem⟩ fun R ⟨S, p, x, hadm, hR⟩ =>
+      hR ▸ integral_sum_pay_le_iidOptimal_of_supportAdmissible hH hgc hgpos hg1 hreg hadm)
+    (le_csSup hbdd hmem)
+
+/-- For `n ≥ 1` independent buyers with the same density on `[0, H]` (`0 < H`, with the density
+continuous, positive on `[0, H]` and of mass one), the
+ties-buy `anonymousReserveRevenue` at any `r ≥ 0` is `ENNReal.ofReal` of the expected revenue of the
+strict-reserve auction `SingleItemReserveAuction.reservePay r`. This is the case `a = 0` of
+`anonymousReserveRevenue_eq_ofReal_reservePay_Icc`. -/
+theorem anonymousReserveRevenue_eq_ofReal_reservePay (hH : 0 < H)
+    (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
+    (hg1 : ∫ t in (0 : ℝ)..H, g t = 1) {r : ℝ} (hr : 0 ≤ r) :
+    anonymousReserveRevenue (iidLaw n g H) r =
+      ENNReal.ofReal (∫ t, ∑ i, SingleItemReserveAuction.reservePay r t i
+        ∂Measure.pi (iidLaw n g H)) :=
+  anonymousReserveRevenue_eq_ofReal_reservePay_Icc le_rfl hH hgc hgpos hg1 hr
+
+/-- For `n ≥ 1`, `0 < H`, `g` continuous on `[0, H]` and positive at every point of `[0, H]`,
+`∫_0^H g = 1`, and a nondecreasing virtual value on `[0, H]`: `iidOptimalRevenue n g H hg1 > 0`. -/
 theorem iidOptimalRevenue_pos (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (hgpos : ∀ t ∈ Icc 0 H, 0 < g t) (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
     (hreg : MonotoneOn (virtualValue g 0 H hg1) (Icc 0 H)) :
@@ -422,7 +555,9 @@ theorem iidOptimalRevenue_pos (hH : 0 < H) (hgc : ContinuousOn g (Icc 0 H))
     (ENNReal.ofReal_pos.2 hAP_pos).trans_le h1
   exact ENNReal.ofReal_pos.1 hpos'
 
-/-- **Exact `AR = OPT`** for `n ≥ 1` i.i.d. regular compact continuous positive densities. -/
+/-- **`AR = OPT` on `[0, H]`.** For `n ≥ 1`, `0 < H`, `g` continuous on `[0, H]` and positive at
+every point of `[0, H]`, `∫_0^H g = 1`, and a nondecreasing virtual value on `[0, H]`: the ties-buy
+anonymous-reserve benchmark is `ENNReal.ofReal (iidOptimalRevenue n g H hg1)`. -/
 theorem anonymousReserveBenchmark_eq_ofReal_iidOptimal (hH : 0 < H)
     (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
     (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
@@ -444,9 +579,9 @@ theorem anonymousReserveBenchmark_eq_ofReal_iidOptimal (hH : 0 < H)
     exact le_iSup₂ (f := fun r (_ : r ∈ Ici (0 : ℝ)) => anonymousReserveRevenue (iidLaw n g H) r)
       r hr.1.le
 
-/-- **Exact frontier ratio `OPT / AR = 1`** in terms of `optimalSupportRevenue` and
-`anonymousReserveBenchmark`, for all `n ≥ 1` i.i.d. regular compact positive continuous
-densities. -/
+/-- **Ratio `1` on `[0, H]`.** For `n ≥ 1`, `0 < H`, `g` continuous on `[0, H]` and positive at
+every point of `[0, H]`, `∫_0^H g = 1`, and a nondecreasing virtual value on `[0, H]`:
+`optimalSupportRevenue / AR.toReal = 1`. The denominator is positive, by `iidOptimalRevenue_pos`. -/
 theorem iid_regular_density_optimalSupportRevenue_div_ar_eq_one (hH : 0 < H)
     (hgc : ContinuousOn g (Icc 0 H)) (hgpos : ∀ t ∈ Icc 0 H, 0 < g t)
     (hg1 : ∫ t in (0 : ℝ)..H, g t = 1)
