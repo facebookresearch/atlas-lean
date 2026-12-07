@@ -34,7 +34,10 @@ noncomputable def specific {I C : Type*} [Fintype I] [Fintype C] [DecidableEq I]
 noncomputable def meanEffect {C K : Type*} [Fintype C] (γ : C → K → ℝ) : K → ℝ :=
   fun k => groupMean (fun _ : C => ()) (fun c => γ c k) ()
 
-/-- The shared-effect, context-effect and noise model for one gene and one realization. -/
+/-- Expression of individual `i` in context `c` under the shared-effect, context-effect and noise
+model, `g_i ⬝ β + g_i ⬝ γ_c + ε_ic`, for one gene and one realization: the shared and
+context-specific effect vectors enter through dot products with the genotype vector `g_i`, and the
+noise is added. -/
 def geneticExpression {I C K : Type*} [Fintype K] (g : I → K → ℝ)
     (β : K → ℝ) (γ : C → K → ℝ) (ε : I × C → ℝ) (p : I × C) : ℝ :=
   dotProduct (g p.1) β + dotProduct (g p.1) (γ p.2) + ε p
