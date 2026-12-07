@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/LinesInEuclideanThreeSpaceShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "483a590ebc87f8f9ad53ed6cc38c93e221663a150e86314ec3c20c1b9952668a", "rationale": "Moved `E3` and `IsLine` from WantedExt/Geometry/LinesInEuclideanThreeSpaceShared.lean when `jointsOrderThreeHalves_holds` was proved, preserving their names, definitions and namespace."}
+  ]
+}
