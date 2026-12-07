@@ -2,4 +2,4 @@
 
 - [Shift Map](shift-map.md)
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Gottschalk's conjecture](conjecture-refuted.md)
