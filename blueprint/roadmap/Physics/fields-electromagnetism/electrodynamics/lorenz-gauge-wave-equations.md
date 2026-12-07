@@ -12,14 +12,6 @@ $$\nabla\cdot E = \frac{\rho}{\epsilon_0} \iff \nabla^2\phi - \frac{1}{c^2}\frac
 
 For $\psi \in C^3$, the gauge transform $(\phi - \partial_t\psi,\ A + \nabla\psi)$ gives the same $E$ and $B$, and it preserves the Lorenz condition if and only if $\nabla^2\psi - c^{-2}\partial_t^2\psi = 0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The homogeneous equations are $\nabla\cdot(\nabla\times A) = 0$ and $\nabla\times\nabla\phi = 0$ (equality of mixed second partials). Substituting the potentials gives $-\nabla^2\phi - \partial_t\nabla\cdot A = \rho/\epsilon_0$ and, with $\nabla\times\nabla\times A = \nabla(\nabla\cdot A) - \nabla^2 A$, the source's Eq. (18.22); the Lorenz condition removes the gradient terms. The source writes $\mu_0 = 1/(\epsilon_0 c^2)$ throughout.
