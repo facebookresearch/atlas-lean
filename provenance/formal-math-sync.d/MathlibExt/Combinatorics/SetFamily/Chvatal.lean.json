@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SetFamily/Chvatal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "582ee6756402a7579eb99fc1b60d22c748940d7f6709205b6e80bb618e1f78ae", "rationale": "Moved from WantedExt/Combinatorics/ChvatalHereditaryIntersectingWanted.lean when Chvátal’s conjecture was proved. The declarations retain their names and statements. ATLAS-side docstring edit not in formal-math: the docstring of conjecture_holds has a neutral title and gives the status in its sources’ words."}
+  ]
+}
