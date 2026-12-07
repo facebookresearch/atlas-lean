@@ -5,6 +5,22 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+/-
+Portions of this file are adapted from:
+
+`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean` (Axiomatic-AI/AxQM, branch `independent`,
+commit 2ccf167efca86eb5164f1df8cedb72b84626b479):
+Copyright (c) 2026 Axiomatic_AI. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Winston Yin, Frank Koppens
+
+The adapted portion is the statement of `orderFinding_good_units_card_ge`, which AxQM states,
+without proof, as `ZMod.orderFinding_good_units_card_ge`: here it is the statement of the private
+theorem `orderFinding_good_units_card_ge_nat`, with `open Finset` from its context. Changes made:
+the theorem is renamed and has a new docstring; its proof and the examples are new. The
+attribution notices of AxQM's NOTICE file that pertain to this statement are reproduced in
+`WantedExt/Sources/AxQM.md`.
+-/
 
 module
 
