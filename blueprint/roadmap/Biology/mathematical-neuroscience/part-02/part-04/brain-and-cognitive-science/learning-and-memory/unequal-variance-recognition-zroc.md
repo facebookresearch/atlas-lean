@@ -35,7 +35,7 @@ Two consequences follow:
 
 The [equal-variance observer](../perception/yes-no-sensitivity-and-bias.md) is the special case $\sigma=1$. There the zROC has unit slope and intercept $d'=\mu$.
 
-**Endpoints.** The limits $c\to\pm\infty$ send $(F,H)$ to $(0,0)$ or $(1,1)$, where $z$ is undefined. These endpoints are not points of the zROC line. The statement is about finite criteria only.
+**Endpoints.** For every finite criterion both rates are strictly between zero and one, so neither endpoint is attained.
 
 ## Proof
 
@@ -109,11 +109,13 @@ Here the old-item distribution is wider than the new-item distribution ($\sigma^
 - **What the model does and does not imply.** The theorem says only that the zROC is linear and how the line encodes the model parameters. It does not predict any particular slope. Observed recognition zROC slopes are empirical, and they vary across studies, materials and participants.
 - **Fit to data.** A departure from linearity beyond sampling uncertainty challenges this Gaussian model; curvature in a finite sample alone is not a population-level contradiction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 

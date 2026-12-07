@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e9057fece1c0bd283ea949a933fe6c2f689146e65d2d76ccb86dee105c8f034", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4254e2d878c835565b63bffa2b96858407a94b655bfb93ee80ce39d242413dd7"}
+  ]
+}
