@@ -125,8 +125,8 @@ variable (P : DietChoiceParams)
 
 /-- **Energy intake rate of a two-prey diet.** For parameters `P` and attack probabilities `q₁` and
 `q₂` of the two prey types, the rate
-`R(q₁, q₂) = (p₁ q₁ e₁ + p₂ q₂ e₂) / (τs + p₁ q₁ h₁ + p₂ q₂ h₂)`: the mean energy gained in one
-cycle of search and handling over the mean length of the cycle, with `x / 0` read as `0`.
+`R(q₁, q₂) = (p₁ q₁ e₁ + p₂ q₂ e₂) / (τs + p₁ q₁ h₁ + p₂ q₂ h₂)`, read as the mean energy gained in
+one cycle of search and handling over the mean length of the cycle, with `x / 0` read as `0`.
 
 Source: introduced here, for the energy intake rate `f(q_A, q_B)` of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
@@ -138,7 +138,8 @@ noncomputable def energyIntakeRate (q₁ q₂ : ℝ) : ℝ :=
 
 /-- **Functional responses of a two-prey diet.** For parameters `P` and attack probabilities `q₁`
 and `q₂`, the vector of the two functional responses `f₁ = p₁ q₁ / D` and `f₂ = p₂ q₂ / D`, where
-`D = τs + p₁ q₁ h₁ + p₂ q₂ h₂`: the long-term numbers of prey of each type killed per unit time,
+`D = τs + p₁ q₁ h₁ + p₂ q₂ h₂`, read as the long-term numbers of prey of each type killed per unit
+time,
 with `x / 0` read as `0`.
 
 Source: introduced here, for the functional responses `f_A(q_A, q_B)` and `f_B(q_A, q_B)` of
