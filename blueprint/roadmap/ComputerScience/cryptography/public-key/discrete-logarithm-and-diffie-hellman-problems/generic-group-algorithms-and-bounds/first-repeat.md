@@ -1,3 +1,3 @@
 # First Repeat
 
-First repeated value's index; it equals the preperiod plus the cycle length.
+The least index `j` with `x j = x i` for some `i < j` (`0` when no value repeats).

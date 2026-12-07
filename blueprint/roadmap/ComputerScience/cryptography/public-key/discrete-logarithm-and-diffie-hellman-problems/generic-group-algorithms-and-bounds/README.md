@@ -18,3 +18,4 @@
 - [Pohlig–Hellman reduction to prime-order subgroups](pohlig-hellman-reduction.md)
 - [Generic lower bound for computational Diffie–Hellman](generic-cdh-lower-bound.md)
 - [Pollard rho for discrete logarithms](pollard-rho-discrete-logarithm.md)
+- [Pollard's rho with Floyd cycle detection](pollard-rho-floyd.md)
