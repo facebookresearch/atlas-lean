@@ -199,6 +199,41 @@ example : ((ι (R .right) (pick .right (iso.hom (multiply P (direct true, direct
     rw [read, read]
     exact mixed_right
 
+private def componentMultiply : Q ⊗ Q ⟶ Q :=
+  Pi.lift (fun i ↦ (pick i ⊗ₘ pick i) ≫ multiply (R i))
+
+-- Read the mixed coefficient through the tensor of comparisons and the indexed multiplication.
+example :
+    ((ι (R .right) (pick .right (((iso.hom ⊗ₘ iso.hom) ≫ componentMultiply)
+      (direct true, direct false)))).snd : A).snd = 1 := by
+  let z : Q ⊗ Q := (iso.hom ⊗ₘ iso.hom) (direct true, direct false)
+  change ((ι (R .right) (pick .right (componentMultiply z))).snd : A).snd = 1
+  unfold componentMultiply
+  rw [Types.pi_lift_π_apply]
+  let x := pick .right (iso.hom (direct true))
+  let y := pick .right (iso.hom (direct false))
+  change ((ι E (multiply E (x, y))).snd : A).snd = 1
+  have hm := ConcreteCategory.congr_hom (multiply_ι E) ((x, y) : D E ⊗ D E)
+  change ι E (multiply E (x, y)) = ι E x * ι E y at hm
+  rw [hm]
+  have mapCoord (i : Index) (b : Bool) : ι (R i) (map (p i) (direct b)) = raw b i :=
+    (ConcreteCategory.congr_hom (map_ι (p i)) (direct b)).trans
+      (congrArg (fun z : P ↦ z i) (directCoordinate b))
+  have hx : ι E x = outer := by
+    change ι (R .right) (pick .right (Pi.lift (fun i ↦ map (p i)) (direct true))) = _
+    rw [Types.pi_lift_π_apply]
+    exact mapCoord .right true
+  have hy : ι E y = inner := by
+    change ι (R .right) (pick .right (Pi.lift (fun i ↦ map (p i)) (direct false))) = _
+    rw [Types.pi_lift_π_apply]
+    exact mapCoord .right false
+  rw [hx, hy]
+  have h : outer * inner = (TrivSqZeroExt.inr eps : E) := calc
+    outer * inner = inner * outer := mul_comm outer inner
+    _ = TrivSqZeroExt.inr (eps • (1 : A)) := TrivSqZeroExt.inl_mul_inr eps 1
+    _ = TrivSqZeroExt.inr eps := congrArg TrivSqZeroExt.inr (mul_one eps)
+  exact congrArg (fun w : E ↦ w.snd.snd) h
+
 private abbrev EmptyCarrier := PEmpty.{1} → A
 private abbrev emptyProjection (i : PEmpty.{1}) : EmptyCarrier ⟶ A := PEmpty.elim i
 private instance (i : PEmpty.{1}) : IsRingHom (emptyProjection i) := PEmpty.elim i
