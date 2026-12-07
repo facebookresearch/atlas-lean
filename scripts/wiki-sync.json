@@ -112983,6 +112983,7 @@
 "MathlibExt.GameTheory.Nucleolus.prenucleolus": "934bb038b166fe87",
 "MathlibExt.GameTheory.Nucleolus.prenucleolus_subset_preimputations": "2854b5f1067b17f1",
 "MathlibExt.GameTheory.Nucleolus.properCoalitions": "66ff8f570a233602",
+"MathlibExt.GameTheory.Nucleolus.strongEpsilonCore": "f4e62ad523bf5837",
 "MathlibExt.GameTheory.OptimisticHedge.Equalizing": "3cd46e7a6c0069be",
 "MathlibExt.GameTheory.OptimisticHedge.Equalizing.deviation_eq": "c48ad57ceb3dfb16",
 "MathlibExt.GameTheory.OptimisticHedge.Examples.dualityGap_pennies_half_twoThirds": "f2abb9037214dc54",
