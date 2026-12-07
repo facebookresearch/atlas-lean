@@ -28871,7 +28871,7 @@
   "Domains/Biology/Epidemiology/BindingSitePartnershipNetwork": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Epidemiology/BiphasicDecay": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Biphasic environmental decay of pathogens"},
   "Domains/Biology/Epidemiology/BreedingSiteControlGame": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavior driven mosquito control"},
-  "Domains/Biology/Epidemiology/CarrierInformationVaccination": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral response with distributed memory"},
+  "Domains/Biology/Epidemiology/CarrierInformationVaccination": {"to": "Biology/epidemiology/behavior-and-control", "title": "Carrier epidemic model with information-dependent vaccination", "folder": "carrier-epidemic-model-with-information-dependent-vaccination"},
   "Domains/Biology/Epidemiology/CauseOfDeathEnvelope": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/CoColonizationSIS": {"to": "Biology/epidemiology", "title": "Multi-strain co-colonization SIS model"},
   "Domains/Biology/Epidemiology/CommutingMetapopulationSIR": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
