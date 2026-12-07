@@ -32,8 +32,7 @@ parameterized by its real diagonal entries `d`.
 
 Sources: C. Moler and C. Van Loan, *Nineteen Dubious Ways to Compute the Exponential of a
 Matrix, Twenty-Five Years Later*, SIAM Review 45 (2003), 3–49, Section 2 and Method 14
-(similarity and eigenvector conditioning); the residual and Gram-defect estimates are derived
-in the ATLAS page *Matrix exponential error from approximate eigenpairs*. G. H. Golub and
+(similarity and eigenvector conditioning). G. H. Golub and
 C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press (2013),
 Theorem 2.4.1 (real singular value decomposition). -/
 public theorem_wanted matrix_exp_approximate_eigenpairs
