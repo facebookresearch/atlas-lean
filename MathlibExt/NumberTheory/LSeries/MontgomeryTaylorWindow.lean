@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 https://github.com/anthropics/formal-math/tree/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/zeta23):
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 (adapted counting conventions and statement types)
-Released under the Apache License, Version 2.0; see the upstream LICENSE:
+Released under Apache 2.0 license as described in the file LICENSE.
 https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/zeta23/LICENSE
 Authors: Claude (as credited in `zeta23/formalization.yaml`; no per-file author list).
 -/
