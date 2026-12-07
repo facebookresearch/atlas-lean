@@ -11,7 +11,9 @@ $h^*(x)=\mathbb{1}[\eta(x)>1/2]$ for a Bayes optimal classifier. Then
 $$\mathbb{E}_S[L_\mathcal{D}(h_S)] \le 2L_\mathcal{D}(h^*)+4c\sqrt{d}\,m^{-1/(d+1)}.$$
 
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [The Bayes classifier is optimal](../supervised-learning/bayes-classifier/is-bayes-estimator.md)
 
