@@ -14,6 +14,7 @@ module
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitHomologyFunctor
 public import MathlibExt.Algebra.Homology.VerticalHomologyComplex
 public import MathlibExt.Algebra.Homology.Embedding.DownNatToInt
+public import MathlibExt.Algebra.Homology.TensorSignsDownInt
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
 public import Mathlib.Algebra.Ring.NegOnePow
 public import Mathlib.CategoryTheory.Linear.Basic
@@ -103,13 +104,13 @@ section SignedIntegerRows
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [CategoryWithHomology C]
 
-/-- The row-homology complex with the resolution differential inherited
-from the original total, whose other coordinate is `q`. -/
+/-- The row-homology complex with the constant native tensor sign on its original differential. -/
 def signedVerticalHomologyComplex
-    (B : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
-    (q : ℤ) : ChainComplex C ℤ :=
+    {J₁ : Type u₁} {J₂ : Type u₂} [AddMonoid J₂]
+    {d₁ : ComplexShape J₁} {d₂ : ComplexShape J₂} [d₂.TensorSigns]
+    (B : HomologicalComplex₂ C d₁ d₂) (q : J₂) : HomologicalComplex C d₁ :=
   { B.verticalHomologyComplexOfShapes q with
-    d := fun p p' => q.negOnePow • (B.verticalHomologyComplexOfShapes q).d p p'
+    d := fun p p' => d₂.ε q • (B.verticalHomologyComplexOfShapes q).d p p'
     shape := fun p p' h => by
       rw [(B.verticalHomologyComplexOfShapes q).shape p p' h]
       exact smul_zero _
