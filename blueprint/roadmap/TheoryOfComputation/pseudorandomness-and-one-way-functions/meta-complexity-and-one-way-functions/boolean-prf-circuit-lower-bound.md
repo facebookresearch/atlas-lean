@@ -6,7 +6,9 @@ Let $(F_n)$ be a family of distributions over Boolean functions $\{0,1\}^n \to \
 
 Functions of $B_2$-complexity below $2n-2$ have a structural weakness (gate elimination shows some input variable, or pair of variables, enters the function in a degenerate way), which an efficient adversary detects with constant advantage by querying the function on a few correlated inputs; a random function exhibits such degeneracy only with negligible probability.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
 - [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
