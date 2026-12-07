@@ -13,6 +13,7 @@ Eigenvalues, eigenspaces and characteristic polynomials of matrices and endomorp
 - [Newton's identities for traces of matrix powers](newton-s-identities-for-traces-of-matrix-powers/README.md)
 - [Normal form of orthogonal transformations](normal-form-of-orthogonal-transformations/README.md)
 - [Smith normal form](smith-normal-form/README.md)
+- [Sylvester and Lyapunov matrix equations](sylvester-and-lyapunov-matrix-equations/README.md)
 - [Trace dispersion of real symmetric matrices](trace-dispersion-of-real-symmetric-matrices/README.md)
 - [Triangularization](triangularization/README.md)
 - [Unipotent endomorphisms](unipotent-endomorphisms/README.md)
