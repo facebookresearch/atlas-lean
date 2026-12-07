@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.OffDiagonalRamseyLowerBoundErdosProblem986Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #986, https://www.erdosproblems.com/986 (status
-PROVED). UnsolvedMath record UM-00002426 (`EP-986`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-00002426 (`EP-986`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(s, k)` is MathlibExt's `SimpleGraph.graphRamsey s k`, the least `N` such that every graph on `N`
 vertices contains `K_s` or has `K_k` in its complement; `≫` is a constant `C > 0` depending on `s`,

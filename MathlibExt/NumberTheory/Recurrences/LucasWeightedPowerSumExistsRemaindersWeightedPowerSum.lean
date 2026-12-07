@@ -64,6 +64,11 @@ private theorem power_error (a b x s : ℝ) (t : ℕ)
     (hab : |a - b| * x = 1 / s) (ht : 2 ≤ t) :
     |a ^ t - b ^ t| < x ^ (t - 2) / 2 := by
   have hspos : 0 < s := by linarith
+  have he : |a - b| = 1 / (s * x) := by
+    apply (eq_div_iff (ne_of_gt (mul_pos hspos hx))).2
+    calc
+      |a - b| * (s * x) = s * (|a - b| * x) := by ring
+      _ = 1 := by rw [hab]; field_simp
   have hbabs : |b| = x / s := by rw [hb, abs_of_pos (div_pos hx hspos)]
   have hbase : |a ^ 2 - b ^ 2| < 1 / 2 := by
     have hsum : |a + b| ≤ 2 * (x / s) + |a - b| := by
@@ -77,11 +82,6 @@ private theorem power_error (a b x s : ℝ) (t : ℕ)
       calc
         |a ^ 2 - b ^ 2| = |a - b| * |a + b| := by rw [← abs_mul]; congr 1; ring
         _ ≤ _ := mul_le_mul_of_nonneg_left hsum (abs_nonneg _)
-    have he : |a - b| = 1 / (s * x) := by
-      apply (eq_div_iff (ne_of_gt (mul_pos hspos hx))).2
-      calc
-        |a - b| * (s * x) = s * (|a - b| * x) := by ring
-        _ = 1 := by rw [hab]; field_simp
     rw [he] at hprod
     have hh : 1 / (s * x) * (2 * (x / s) + 1 / (s * x)) < 1 / 2 := by
       have heq : 1 / (s * x) * (2 * (x / s) + 1 / (s * x)) =
@@ -100,11 +100,6 @@ private theorem power_error (a b x s : ℝ) (t : ℕ)
         (8 : ℝ) = 2 ^ 3 := by norm_num
         _ ≤ s ^ 3 := pow_le_pow_left₀ (by norm_num) hs _
         _ ≤ s ^ (r + 3) := pow_le_pow_right₀ (by linarith) (by omega)
-    have he : |a - b| = 1 / (s * x) := by
-      apply (eq_div_iff (ne_of_gt (mul_pos hspos hx))).2
-      calc
-        |a - b| * (s * x) = s * (|a - b| * x) := by ring
-        _ = 1 := by rw [hab]; field_simp
     have hbterm : |b| ^ (r + 2) * |a - b| ≤ x ^ (r + 1) / 8 := by
       rw [hbabs, he, div_pow]
       have heq : x ^ (r + 2) / s ^ (r + 2) * (1 / (s * x)) =
@@ -311,6 +306,13 @@ private theorem real_root_pow (P : LucasSequenceParams) (β : ℝ)
   have hh := lucasU_root_pow P hc hn
   exact_mod_cast hh
 
+/-- Binet: if `α + β = p`, `α * β = q` and `α - β = s > 0`, then `U_m = (α ^ m - β ^ m) / s`. -/
+private theorem lucasU_real_binet (P : LucasSequenceParams) (α β s : ℝ) (hsum : α + β = P.p)
+    (hprod : α * β = P.q) (hdiff : α - β = s) (hs : 0 < s) (m : ℕ) :
+    (lucasU P m : ℝ) = (α ^ m - β ^ m) / s := by
+  have hne : α ≠ β := sub_ne_zero.mp (hdiff.symm ▸ hs.ne')
+  simpa only [hdiff] using ((lucas_binet_formulas_of_field P α β hsum hprod).1 hne m).1
+
 private theorem linear_solution_index (P : LucasSequenceParams)
     (hy : P.q = 1 ∨ P.q = -1) (hx : 0 < P.p) (hD : 0 < P.p ^ 2 - 4 * P.q)
     (n k : ℕ) (hn : 0 < n) (hk : 3 ≤ k)
@@ -327,10 +329,9 @@ private theorem linear_solution_index (P : LucasSequenceParams)
       nlinarith [abs_nonneg β]
     have hh : β ^ m ≤ α ^ m := by
       exact (le_abs_self _).trans (by rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hβabs _)
-    have hbin := ((lucas_binet_formulas_of_field P α β hsum hprod).1
-      (by change α - β = s at hdiff; linarith) m).1
+    have hbin := lucasU_real_binet P α β s hsum hprod hdiff (by dsimp [s]; linarith) m
     have hnon : (0 : ℝ) ≤ lucasU P m := by
-      rw [hbin, hdiff]
+      rw [hbin]
       exact div_nonneg (sub_nonneg.mpr hh) (by linarith)
     exact_mod_cast hnon
   have hsum : 3 * lucasU P 3 ≤ lucasU P n := by
@@ -399,8 +400,7 @@ private theorem linear_solution_cancels (P : LucasSequenceParams) (α β s : ℝ
     have hhi : z < (1 : ℤ) := by exact_mod_cast hh.2
     omega
   have hbin (m : ℕ) : α ^ m - β ^ m = s * (lucasU P m : ℝ) := by
-    have hh := ((lucas_binet_formulas_of_field P α β hsum hprod).1 (by linarith) m).1
-    rw [hdiff] at hh
+    have hh := lucasU_real_binet P α β s hsum hprod hdiff (by linarith) m
     exact (div_eq_iff (by linarith : s ≠ 0)).1 hh.symm |>.trans (by ring)
   have hsol' : (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * (lucasU P j : ℝ)) = lucasU P n := by
     exact_mod_cast hsol
@@ -490,9 +490,7 @@ private theorem exists_auxiliary_remainders (P : LucasSequenceParams) (α β s :
         α ^ (q * n) / s ^ q := by
   have hα0 : 0 < α := by linarith
   have hs0 : 0 < s := by linarith
-  have hu (m : ℕ) : (lucasU P m : ℝ) = (α ^ m - β ^ m) / s := by
-    have hh := ((lucas_binet_formulas_of_field P α β hsum hprod).1 (by linarith) m).1
-    simpa only [hdiff] using hh
+  have hu := lucasU_real_binet P α β s hsum hprod hdiff hs0
   let E₁ := ∑ j ∈ Finset.Icc 1 k, (j : ℝ) * ((lucasU P j : ℝ) ^ p - α ^ (j * p) / s ^ p)
   let E₂ := (lucasU P n : ℝ) ^ q - α ^ (n * q) / s ^ q
   have he : E₂ - E₁ = (∑ j ∈ Finset.Icc 1 k, (j : ℝ) * α ^ (j * p)) / s ^ p -
@@ -675,9 +673,7 @@ public theorem remainder_bound_of_neg (P : LucasSequenceParams) (hyP : P.q = -1)
   have hα0 : 0 < α := zero_lt_one.trans hα1
   change 2 < s at hs
   have hs0 : 0 < s := by linarith
-  have hBinet : U n = (α ^ n - β ^ n) / s := by
-    have hne : α ≠ β := sub_ne_zero.mp (hdiff.symm ▸ hs0.ne')
-    simpa only [hdiff] using ((lucas_binet_formulas_of_field P α β hsum hprod).1 hne n).1
+  have hBinet : U n = (α ^ n - β ^ n) / s := lucasU_real_binet P α β s hsum hprod hdiff hs0 n
   have hrem := power_remainder_bound P α β s n q hn hq hα hs hs2 hab hBinet
   rw [Real.rpow_div_two_eq_sqrt (q : ℝ) hD0.le, Real.rpow_natCast]
   change s ^ q * |U n ^ q - α ^ (n * q) / s ^ q| < _
