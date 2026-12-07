@@ -1,3 +1,4 @@
 # Strong Indistinguishable
 
-Strong indistinguishability also requires both executions to terminate.
+Two configurations are strongly indistinguishable at level `ℓ` under policy `Γ` when both
+terminate and they are weakly indistinguishable at `ℓ`.
