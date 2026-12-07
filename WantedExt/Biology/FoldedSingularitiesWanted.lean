@@ -43,32 +43,40 @@ abbrev State := Fin 3 → ℝ
 /-- Critical-manifold chart coordinates in the order `(V, x)`. -/
 abbrev Chart := Fin 2 → ℝ
 
-/-- The steady-state gate function with threshold `VT` and nonzero slope `k`. -/
+/-- The steady-state gate function `1 / (1 + exp ((V - VT) / k))` with threshold `VT` and slope `k`,
+as in the steady-state functions of Kügler, Erhardt and Bulelzai (2018, p. 4). -/
 def gate (VT k V : ℝ) : ℝ :=
   1 / (1 + Real.exp ((V - VT) / k))
 
-/-- The current balance `h`, before division by the membrane capacitance. -/
+/-- The current balance `h(V, f, x) = -G_Ca d_inf(V) f (V - E_Ca) - G_K x (V - E_K)`, with `d_inf =
+gate V_Td k_d`, so that `C_m dV/dt = h` (Kügler, Erhardt and Bulelzai 2018, Eq. (1)). -/
 def current (P : Parameters) (s : State) : ℝ :=
   -P.GCa * gate P.VTd P.kd (s 0) * s 1 * (s 0 - P.ECa) -
     P.GK * s 2 * (s 0 - P.EK)
 
-/-- The slow inactivation rate `g₁`. -/
+/-- The slow inactivation rate `g₁(V, f, x) = (f_inf(V) - f) / τ_f`, with `f_inf = gate V_Tf k_f`
+(Kügler, Erhardt and Bulelzai 2018, Eq. (1)). -/
 def slowF (P : Parameters) (s : State) : ℝ :=
   (gate P.VTf P.kf (s 0) - s 1) / P.τf
 
-/-- The slow activation rate `g₂`. -/
+/-- The slow activation rate `g₂(V, f, x) = (x_inf(V) - x) / τ_x`, with `x_inf = gate V_Tx k_x`
+(Kügler, Erhardt and Bulelzai 2018, Eq. (1)). -/
 def slowX (P : Parameters) (s : State) : ℝ :=
   (gate P.VTx P.kx (s 0) - s 2) / P.τx
 
-/-- The full vector field in physical time. -/
+/-- The full vector field `(h / C_m, g₁, g₂)` of the model in physical time `t` (Kügler, Erhardt and
+Bulelzai 2018, Eq. (1)). -/
 def fullField (P : Parameters) (s : State) : State :=
   ![current P s / P.Cm, slowF P s, slowX P s]
 
-/-- In fast time `τ = t / C_m`, `ε` is the capacitance; its zero value is the layer problem. -/
+/-- The vector field `(h, ε g₁, ε g₂)` of the model in fast time `τ = t / C_m`, where `ε` stands for
+the capacitance `C_m`; at `ε = 0` it is the layer problem (Kügler, Erhardt and Bulelzai 2018, Eq.
+(3)). -/
 def fastField (P : Parameters) (ε : ℝ) (s : State) : State :=
   ![current P s, ε * slowF P s, ε * slowX P s]
 
-/-- The singular layer problem, with voltage fast and both gates frozen. -/
+/-- The singular layer problem `(h, 0, 0)`: `dV/dτ = h(V, f, x)` with both gates frozen (`df/dτ =
+dx/dτ = 0`) (Kügler, Erhardt and Bulelzai 2018, Eq. (3)). -/
 def layerField (P : Parameters) (s : State) : State :=
   fastField P 0 s
 
@@ -76,7 +84,8 @@ def layerField (P : Parameters) (s : State) : State :=
 def criticalManifold (P : Parameters) : Set State :=
   {s | current P s = 0}
 
-/-- The graph `f = φ(V, x)`, used only when `G_Ca > 0` and `V ≠ E_Ca`. -/
+/-- The graph `f = φ(V, x) = -G_K x (V - E_K) / (G_Ca d_inf(V) (V - E_Ca))` of the critical
+manifold, valid when `G_Ca > 0` and `V ≠ E_Ca` (Kügler, Erhardt and Bulelzai 2018, Eq. (11)). -/
 def criticalGraph (P : Parameters) (q : Chart) : ℝ :=
   -(P.GK * q 1 * (q 0 - P.EK)) /
     (P.GCa * gate P.VTd P.kd (q 0) * (q 0 - P.ECa))
@@ -101,15 +110,19 @@ def hF (P : Parameters) (s : State) : ℝ :=
 def hX (P : Parameters) (s : State) : ℝ :=
   deriv (fun x => current P ![s 0, s 1, x]) (s 2)
 
-/-- The attracting part of the critical manifold. -/
+/-- The attracting part `{s ∈ C_0 | h_V(s) < 0}` of the critical manifold, the union of the sheets
+`S_a^+` and `S_a^-` (Kügler, Erhardt and Bulelzai 2018, p. 5). -/
 def attractingPart (P : Parameters) : Set State :=
   {s | s ∈ criticalManifold P ∧ hV P s < 0}
 
-/-- The repelling part of the critical manifold. -/
+/-- The repelling part `S_r = {s ∈ C_0 | h_V(s) > 0}` of the critical manifold (Kügler, Erhardt and
+Bulelzai 2018, p. 5). -/
 def repellingPart (P : Parameters) : Set State :=
   {s | s ∈ criticalManifold P ∧ 0 < hV P s}
 
-/-- Nondegenerate folds; the second voltage derivative must be nonzero. -/
+/-- The fold set `F = {s ∈ C_0 | h_V(s) = 0, h_VV(s) ≠ 0}`: points of the critical manifold where
+`h_V` vanishes, with nonzero second voltage derivative (Kügler, Erhardt and Bulelzai 2018, Eq. (7)).
+-/
 def foldSet (P : Parameters) : Set State :=
   {s | s ∈ criticalManifold P ∧ hV P s = 0 ∧ hVV P s ≠ 0}
 
@@ -118,7 +131,8 @@ def numerator (P : Parameters) (q : Chart) : ℝ :=
   let s := graphPoint P q
   hF P s * slowF P s + hX P s * slowX P s
 
-/-- The desingularized chart field, including fold points. -/
+/-- The desingularized chart field `(h_f g₁ + h_x g₂, -h_V g₂)` evaluated on the graph `f = φ(V,
+x)`, defined at fold points too (Kügler, Erhardt and Bulelzai 2018, Eqs. (9) and (14)). -/
 def desingularizedField (P : Parameters) (q : Chart) : Chart :=
   ![numerator P q, -hV P (graphPoint P q) * slowX P (graphPoint P q)]
 
@@ -131,12 +145,16 @@ def chartJacobian (P : Parameters) (q : Chart) : Matrix (Fin 2) (Fin 2) ℂ :=
 def IsEigenvaluePair (J : Matrix (Fin 2) (Fin 2) ℂ) (l₁ l₂ : ℂ) : Prop :=
   J.charpoly = (Polynomial.X - Polynomial.C l₁) * (Polynomial.X - Polynomial.C l₂)
 
-/-- Ordinary singularities in the graph chart. -/
+/-- Ordinary singularities in the graph chart: chart points `(V, x)` with `V ≠ E_Ca` at which `h`,
+`g₁` and `g₂` all vanish at `(V, φ(V, x), x)`, i.e. equilibria of the full model (Kügler, Erhardt
+and Bulelzai 2018, p. 7). -/
 def IsOrdinary (P : Parameters) (q : Chart) : Prop :=
   q 0 ≠ P.ECa ∧ current P (graphPoint P q) = 0 ∧
     slowF P (graphPoint P q) = 0 ∧ slowX P (graphPoint P q) = 0
 
-/-- Folded singularities in the graph chart. -/
+/-- Folded singularities in the graph chart: chart points `(V, x)` with `V ≠ E_Ca` whose lift `(V,
+φ(V, x), x)` lies in the fold set and satisfies `h_f g₁ + h_x g₂ = 0` (Kügler, Erhardt and Bulelzai
+2018, Eq. (10)). -/
 def IsFolded (P : Parameters) (q : Chart) : Prop :=
   q 0 ≠ P.ECa ∧ graphPoint P q ∈ foldSet P ∧ numerator P q = 0
 
