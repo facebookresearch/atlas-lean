@@ -30,7 +30,8 @@ def Expr.eval (memory : Memory) : Expr → Int
   | .var x => memory x
   | .binary op left right => op (left.eval memory) (right.eval memory)
 
-/-- The while language, including ordinary and declassifying assignments. -/
+/-- **Command of the low-event-knowledge language.** The while language, including ordinary
+and declassifying assignments. -/
 inductive Command where
   | skip
   | assign (x : Nat) (e : Expr)
@@ -55,7 +56,11 @@ def assignmentEvent (Γ : Nat → Bool) (x : Nat) (updated : Memory) :
     Option (LowEvent Γ) :=
   if Γ x = false then some (.write (lowProjection Γ updated)) else none
 
-/-- Command steps exclude whole-program termination. Guards use nonzero as true.
+/-- One small step of a command: `CommandStep Γ c M α c' M'` says that `c` in memory `M`
+steps to `c'` in memory `M'` with the optional low event `α`. A step that performs an ordinary
+or declassifying assignment to a low variable, possibly in the first part of a sequence, emits
+the updated low projection; every other step is silent.
+Command steps exclude whole-program termination. Guards use nonzero as true.
 High-target declassification is interpreted as a silent store update. -/
 inductive CommandStep (Γ : Nat → Bool) :
     Command → Memory → Option (LowEvent Γ) → Command → Memory → Prop where
@@ -84,7 +89,11 @@ inductive Configuration where
   | running (memory : Memory) (command : Command)
   | terminated (memory : Memory)
 
-/-- Only a whole-program `skip` emits termination; no step leaves a terminated configuration. -/
+/-- **Step of the low-event-knowledge semantics.** The transition relation on configurations:
+a running configuration takes a `CommandStep` with its event, and a running whole-program
+`skip` steps to the terminated configuration with the same memory, emitting the termination
+event.
+Only a whole-program `skip` emits termination; no step leaves a terminated configuration. -/
 inductive Step (Γ : Nat → Bool) :
     Configuration → Option (LowEvent Γ) → Configuration → Prop where
   | command {c c' : Command} {memory updated : Memory} {event : Option (LowEvent Γ)}
