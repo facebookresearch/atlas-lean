@@ -22,31 +22,38 @@ namespace WantedExt.Biology.BCMRuleWanted
 
 open MeasureTheory Matrix
 
-/-- Linear postsynaptic response to an input pattern. -/
+/-- The linear postsynaptic response v = w · x = ∑ᵢ wᵢ xᵢ of a neuron with synaptic weight vector
+w ∈ ℝⁿ to the input pattern x ∈ ℝⁿ. -/
 def response {n : ℕ} (w x : Fin n → ℝ) : ℝ := w ⬝ᵥ x
 
-/-- Quadratic BCM potentiation–depression modification function. -/
+/-- The quadratic BCM modification function φ(v, θ) = v (v − θ) of the postsynaptic response v and
+the modification threshold θ. -/
 def modification (v θ : ℝ) : ℝ := v * (v - θ)
 
-/-- Quasi-steady threshold obtained by setting the averaged threshold drift to zero. -/
+/-- The quasi-steady BCM threshold E[(w · u)²] / v₀ for the weight vector w: the expectation under μ
+of the squared response to the random input u, divided by the target activity scale v₀. -/
 noncomputable def quasiSteadyThreshold {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (v₀ : ℝ) (w : Fin n → ℝ) : ℝ :=
   (∫ ω, (response w (u ω)) ^ 2 ∂μ) / v₀
 
-/-- Averaged weight drift, with weight time constant `τw`. -/
+/-- The averaged BCM weight drift (1/τw) E[φ(w · u, θ) u] for the weight vector w and the threshold
+θ: the expectation under μ of the modification function at the response w · u times the input u,
+divided by the weight time constant τw. -/
 noncomputable def weightField {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (τw : ℝ) (w : Fin n → ℝ)
     (θ : ℝ) : Fin n → ℝ :=
   τw⁻¹ • ∫ ω, modification (response w (u ω)) θ • u ω ∂μ
 
-/-- Averaged threshold drift, with threshold time constant `τθ`. -/
+/-- The averaged BCM threshold drift (−θ + E[(w · u)²] / v₀) / τθ for the weight vector w and the
+threshold θ: the quasi-steady threshold minus θ, divided by the threshold time constant τθ. -/
 noncomputable def thresholdField {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (τθ v₀ : ℝ) (w : Fin n → ℝ)
     (θ : ℝ) : ℝ :=
   (-θ + quasiSteadyThreshold μ u v₀ w) / τθ
 
-/-- A solution on `[0, T)`, with a right derivative at the initial time.
-Threshold positivity is a conclusion, not part of this predicate. -/
+/-- The curves w : ℝ → ℝⁿ and θ : ℝ → ℝ solve the averaged BCM system on [0, T): at every t in
+[0, T), w has derivative (1/τw) E[φ(w(t) · u, θ(t)) u] and θ has derivative
+(−θ(t) + E[(w(t) · u)²] / v₀) / τθ, both derivatives taken within [0, T), so one-sided at t = 0. -/
 def IsBCMSolution {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
     (μ : Measure Ω) (u : Ω → Fin n → ℝ) (τw τθ v₀ T : ℝ)
     (w : ℝ → Fin n → ℝ) (θ : ℝ → ℝ) : Prop :=
