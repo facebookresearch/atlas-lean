@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupMaxSizeConjugacyClassesKourovka14Problem92.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1350a0f382e29eef21dca2d145229f125e97ad8274147c85004353e116c9ffe9", "rationale": "Moved from WantedExt/GroupTheory/PGroupMaxSizeConjugacyClassesKourovka14Problem92Wanted.lean when the wanted statement was proved, retaining the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PGroupMaxSizeConjugacyClassesKourovka14Problem92Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

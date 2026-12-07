@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ExponentNilpotentLengthKourovka3Problem26Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c14ecff44752c7b5e4b114e27de2371d1c303ee7e66426db4fdf3684abcd0e5e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "67e6de57500b52f3eecab52f81274fdf75fb6ab0df9b1f86ea8d7a9b880c6057"}
+  ]
+}
