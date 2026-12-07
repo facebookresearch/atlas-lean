@@ -15,8 +15,8 @@ public import CSLibExt.Algorithms.Lean.DataStructures.SplayTree
 
 Standard Sleator–Tarjan bottom-up splaying pairs the edges of the search path from the accessed
 node upward, with a final zig only at the root when the depth is odd. This differs from
-`SplayTree.splay`, which pairs them from the root: on the left spine `4 → 3 → 2 → 1`, the
-increasing scan `1, 2, 3, 4` costs 8 single rotations bottom-up and 7 top-down.
+`SplayTree.splay`, which pairs them from the root. On the left spine `4 → 3 → 2 → 1`, the
+increasing scan `1, 2, 3, 4` costs 8 single rotations bottom-up.
 
 ## Main definitions
 
