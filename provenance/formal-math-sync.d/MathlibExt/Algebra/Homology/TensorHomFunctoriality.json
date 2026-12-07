@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/TensorHomFunctoriality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4dbc8e27baea9ee7cefdbc4d7f646dfaf9777802248436c961e02a234acf707c",
+      "rationale": "Preserve the reusable homological algebra statements through canonical general APIs and thin compatibility specializations. Native verification remains unperformed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e9fec24aa32b6703e6940ceecf09444eb8561a2f0fffa5b713ece8d796b47180"
+    }
+  ]
+}

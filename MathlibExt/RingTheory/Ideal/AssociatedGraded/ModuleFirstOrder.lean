@@ -34,13 +34,12 @@ Applying multiplication to this tensor-valued linearization recovers the class `
 `IN/I²N`.
 
 References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapters 2 and 10.
+
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
 
 noncomputable section
 
@@ -164,6 +163,7 @@ private def firstOrderMulBilinear (I : Ideal R)
 the `R/I`-linear map `(M/IM) ⊗[R/I] I.Cotangent → I.FirstOrderModuleLayer M`, where
 `I.Cotangent = I/I²` and the target is `IM/I²M`. It sends `[m] ⊗ I.toCotangent i` to the class
 of `(i : R) • m`. -/
+@[no_expose]
 def firstOrderMul (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] :
     (M ⧸ (I • ⊤ : Submodule R M)) ⊗[R ⧸ I] I.Cotangent
@@ -424,18 +424,24 @@ def firstOrderMulEquiv (I : Ideal R)
   · change Function.Surjective (fun x ↦ q (d x))
     exact q.surjective.comp d.surjective
 
-private theorem firstOrderMulEquiv_mk_tmul_toCotangent
+/-- First-order multiplication sends the tensor of the classes of `m` and `i` to the class
+of `i • m`, for every flat module. -/
+@[simp]
+theorem firstOrderMulEquiv_mk_tmul_toCotangent
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M]
     [Module.Flat R M] (m : M) (i : I) :
     firstOrderMulEquiv I M
       (Submodule.Quotient.mk m ⊗ₜ[R ⧸ I] I.toCotangent i) =
-      Submodule.Quotient.mk (mulToIM I M m i) := by
+      Submodule.Quotient.mk
+        (⟨i.1 • m, Submodule.smul_mem_smul i.2 Submodule.mem_top⟩ :
+          ↥(I • (⊤ : Submodule R M))) := by
   rw [firstOrderMulEquiv]
   change firstOrderQuotientEquiv I M
       (firstOrderSourceEquiv I M
         (Submodule.Quotient.mk m ⊗ₜ[R ⧸ I] I.toCotangent i)) = _
   rw [firstOrderSourceEquiv_mk_tmul_toCotangent,
     firstOrderQuotientEquiv_tmul]
+  rfl
 
 /-- For an ideal `I` in a commutative ring `R` and a flat `R`-module `M`, the underlying linear
 map of `firstOrderMulEquiv I M` is `firstOrderMul I M`. Both maps have source `(M/IM) ⊗[R/I]
@@ -467,6 +473,22 @@ def firstOrderLayerEquiv (I : Ideal R)
     I.FirstOrderModuleLayer M ≃ₗ[R ⧸ I]
       (M ⧸ (I • ⊤ : Submodule R M)) ⊗[R ⧸ I] I.Cotangent :=
   (firstOrderMulEquiv I M).symm
+
+/-- The inverse of the inverse first-order equivalence is first-order multiplication. -/
+@[simp]
+theorem firstOrderLayerEquiv_symm (I : Ideal R)
+    (M : Type v) [AddCommGroup M] [Module R M] [Module.Flat R M] :
+    (firstOrderLayerEquiv I M).symm = firstOrderMulEquiv I M := by
+  exact LinearEquiv.symm_symm _
+
+/-- First-order multiplication recovers every class from its inverse tensor representative. -/
+@[simp]
+theorem firstOrderMul_firstOrderLayerEquiv (I : Ideal R)
+    (M : Type v) [AddCommGroup M] [Module R M] [Module.Flat R M]
+    (x : I.FirstOrderModuleLayer M) :
+    firstOrderMul I M (firstOrderLayerEquiv I M x) = x := by
+  rw [← firstOrderMulEquiv_toLinearMap]
+  exact (firstOrderMulEquiv I M).apply_symm_apply x
 
 /-- Let `R` be a commutative ring, `I` an ideal, `M,N` be `R`-modules, and `f : M →ₗ[R] N`. Write
 `f̄ : M/IM → N/IN` for reduction modulo `I`, `gr₁(f) : IM/I²M → IN/I²N` for the induced layer

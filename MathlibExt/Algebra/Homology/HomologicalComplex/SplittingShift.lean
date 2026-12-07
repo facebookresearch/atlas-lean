@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.HomologicalComplex.Splitting
+public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingFunctorCoherence
 public import MathlibExt.Algebra.Homology.ChainComplex.NativeShift
 
 /-!
@@ -32,19 +32,6 @@ namespace HomologicalComplex.Splitting
 
 universe u v w
 
-section EqualityComponents
-
-variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
-  {ι : Type w} {c : ComplexShape ι} {K : HomologicalComplex C c}
-
-private lemma hom_congr (s : Splitting K) {i i' j j' : ι}
-    (hi : i = i') (hj : j = j') :
-    s.hom i j = (K.XIsoOfEq hi).hom ≫ s.hom i' j' ≫ (K.XIsoOfEq hj).inv := by
-  subst i' j'
-  simp only [XIsoOfEq_rfl, Iso.refl_hom, Iso.refl_inv,
-    Category.id_comp, Category.comp_id]
-
-end EqualityComponents
 
 section Cochain
 
@@ -93,7 +80,7 @@ lemma cochainShift_reflexive (s : Splitting K) (a : ℤ) :
   simp only [reflexive_hom, cochainShift_hom,
     CochainComplex.shiftFunctor_obj_d', Linear.units_smul_comp,
     Linear.comp_units_smul, smul_smul, Int.units_mul_self,
-    one_smul, mul_one, one_mul]
+    one_smul]
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a∈ℤ. The
@@ -110,10 +97,10 @@ lemma cochainShift_normalize (s : Splitting K) (a : ℤ) :
     omega
   ext i j
   simp only [normalize_hom, cochainShift_reflexive, cochainShift_hom,
-    CochainComplex.shiftFunctor_obj_d', htranslate,
+    CochainComplex.shiftFunctor_obj_d',
     Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul, mul_one, one_mul]
-  simp only [CochainComplex.shiftFunctor_obj_X', hnext, add_assoc, add_left_comm, add_comm]
+    Int.units_mul_self, one_smul]
+  simp only [CochainComplex.shiftFunctor_obj_X']
   rw [htranslate i]
 
 /--
@@ -126,7 +113,7 @@ lemma cochainShift_ofIso (s : Splitting K) (e : K ≅ L) (a : ℤ) :
       (s.cochainShift a).ofIso
         ((CategoryTheory.shiftFunctor (CochainComplex C ℤ) a).mapIso e) := by
   ext i j
-  simp only [ofIso_hom, cochainShift_hom, Functor.mapIso_hom, Functor.mapIso_inv, Iso.app_hom, Iso.app_inv,
+  simp only [ofIso_hom, cochainShift_hom, Functor.mapIso_hom, Functor.mapIso_inv,
     CochainComplex.shiftFunctor_map_f', Linear.units_smul_comp,
     Linear.comp_units_smul]
 
@@ -145,7 +132,7 @@ lemma cochainShift_zero (s : Splitting K) :
     CochainComplex.shiftFunctorZero_inv_app_f]
   have hi : i = i + 0 := by omega
   have hj : j = j + 0 := by omega
-  simpa only [XIsoOfEq, eqToIso] using (hom_congr s hi hj).symm
+  simpa only [XIsoOfEq, eqToIso] using (hom_XIsoOfEq s hi hj).symm
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a∈ℤ. The
@@ -157,9 +144,7 @@ lemma cochainShift_add (s : Splitting K) (a b : ℤ) :
         ((CategoryTheory.shiftFunctorAdd (CochainComplex C ℤ) a b).app K) =
       (s.cochainShift a).cochainShift b := by
   ext i j
-  simp only [ofIso_hom, cochainShift_hom,
-    CochainComplex.shiftFunctorAdd_inv_app_f,
-    CochainComplex.shiftFunctorAdd_hom_app_f]
+  simp only [ofIso_hom, cochainShift_hom]
   have hi : i + b + a = i + (a + b) := by omega
   have hj : j + b + a = j + (a + b) := by omega
   change (K.XIsoOfEq hi).hom ≫
@@ -167,7 +152,7 @@ lemma cochainShift_add (s : Splitting K) (a b : ℤ) :
           (K.XIsoOfEq hj).inv =
       b.negOnePow • (a.negOnePow • s.hom (i + b + a) (j + b + a))
   have hh := congrArg (fun f : K.X (i + b + a) ⟶ K.X (j + b + a) => (a + b).negOnePow • f)
-    (hom_congr s hi hj)
+    (hom_XIsoOfEq s hi hj)
   simpa only [Linear.comp_units_smul, Linear.units_smul_comp, smul_smul,
     Int.negOnePow_add, mul_comm] using hh.symm
 
@@ -249,7 +234,7 @@ lemma chainShift_hom_via_termIso (s : Splitting K) (a i j : ℤ) :
   simpa only [chainShift_hom, ChainComplex.nativeShiftObjXIso,
     Linear.comp_units_smul, Linear.units_smul_comp] using
     congrArg (fun f : K.X (-(-i + a)) ⟶ K.X (-(-j + a)) => a.negOnePow • f)
-      (hom_congr s (show -(-i + a) = i - a by omega)
+      (hom_XIsoOfEq s (show -(-i + a) = i - a by omega)
         (show -(-j + a) = j - a by omega))
 
 /--
@@ -268,7 +253,7 @@ lemma chainShift_reflexive (s : Splitting K) (a : ℤ) :
     a.negOnePow • (s.hom (-(-i + a)) (-(-j + a)) ≫
       K.d (-(-j + a)) (-(-i + a)) ≫ s.hom (-(-i + a)) (-(-j + a)))
   simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul, mul_one, one_mul]
+    Int.units_mul_self, one_smul]
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a∈ℤ. Write
@@ -287,9 +272,10 @@ lemma chainShift_normalize (s : Splitting K) (a : ℤ) :
     omega
   ext i j
   simp only [normalize_hom, chainShift_reflexive, chainShift_hom,
-    ChainComplex.nativeShift_obj_X, ChainComplex.nativeShift_obj_d, htranslate, Linear.units_smul_comp,
+    ChainComplex.nativeShift_obj_X, ChainComplex.nativeShift_obj_d,
+    Linear.units_smul_comp,
     Linear.comp_units_smul, smul_smul, Int.units_mul_self,
-    one_smul, mul_one, one_mul]
+    one_smul]
   rw [htranslate i]
   rfl
 
@@ -325,7 +311,7 @@ lemma chainShift_zero (s : Splitting K) :
   have hi : i = -(-i + 0) := by omega
   have hj : j = -(-j + 0) := by omega
   change (K.XIsoOfEq hi).hom ≫ s.hom (-(-i + 0)) (-(-j + 0)) ≫ (K.XIsoOfEq hj).inv = s.hom i j
-  exact (hom_congr s hi hj).symm
+  exact (hom_XIsoOfEq s hi hj).symm
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a∈ℤ. Write
@@ -337,7 +323,8 @@ lemma chainShift_add (s : Splitting K) (a b : ℤ) :
     (s.chainShift (a + b)).ofIso ((ChainComplex.nativeShiftAdd C a b).app K) =
       (s.chainShift a).chainShift b := by
   ext i j
-  simp only [ofIso_hom, chainShift_hom, Iso.app_hom, Iso.app_inv, ChainComplex.nativeShiftAdd_inv_app_f,
+  simp only [ofIso_hom, chainShift_hom, Iso.app_hom, Iso.app_inv,
+    ChainComplex.nativeShiftAdd_inv_app_f,
     ChainComplex.nativeShiftAdd_hom_app_f]
   have hi : -(-(-(-i + b)) + a) = -(-i + (a + b)) := by omega
   have hj : -(-(-(-j + b)) + a) = -(-j + (a + b)) := by omega
@@ -348,7 +335,7 @@ lemma chainShift_add (s : Splitting K) (a b : ℤ) :
         s.hom (-(-(-(-i + b)) + a)) (-(-(-(-j + b)) + a)))
   have hh := congrArg
     (fun f : K.X (-(-(-(-i + b)) + a)) ⟶ K.X (-(-(-(-j + b)) + a)) => (a + b).negOnePow • f)
-    (hom_congr s hi hj)
+    (hom_XIsoOfEq s hi hj)
   simpa only [Linear.comp_units_smul, Linear.units_smul_comp, smul_smul,
     Int.negOnePow_add, mul_comm] using hh.symm
 

@@ -356,29 +356,14 @@ private theorem sum_PP (B : ℕ) :
        else 0)
     = (((∑ m ∈ Finset.Icc 1 B, ∑ n ∈ Finset.Icc 1 B,
         ((2 * (B / m) + 1) * (2 * (B / n) + 1) * (2 * (B / (m + n)) + 1) : ℕ)) : ℕ) : ℤ) := by
-  have hLHS : (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (1 : ℤ) B,
-      (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-        ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-          (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-       else 0))
-      = ∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (1 : ℤ) B,
-        ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-          (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ) := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    apply Finset.sum_congr rfl
-    intro y hy
-    simp only [Finset.mem_Icc] at hx hy
-    have hx0 : x ≠ 0 := by omega
-    have hy0 : y ≠ 0 := by omega
-    have hxy : x + y ≠ 0 := by omega
-    rw [ite_eq_left ⟨hx0, hy0, hxy⟩]
-  rw [hLHS, sum_Pos B _, Nat.cast_sum]
+  rw [sum_Pos B _, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro m hm
   rw [sum_Pos B _, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro n hn
+  simp only [Finset.mem_Icc] at hm hn
+  rw [ite_eq_left (by omega)]
   simp [Int.natAbs_natCast, natAbs_add_pos]
 
 private theorem sum_NN (B : ℕ) :
@@ -389,29 +374,14 @@ private theorem sum_NN (B : ℕ) :
        else 0)
     = (((∑ m ∈ Finset.Icc 1 B, ∑ n ∈ Finset.Icc 1 B,
         ((2 * (B / m) + 1) * (2 * (B / n) + 1) * (2 * (B / (m + n)) + 1) : ℕ)) : ℕ) : ℤ) := by
-  have hLHS : (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-      (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-        ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-          (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-       else 0))
-      = ∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-        ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-          (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ) := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    apply Finset.sum_congr rfl
-    intro y hy
-    simp only [Finset.mem_Icc] at hx hy
-    have hx0 : x ≠ 0 := by omega
-    have hy0 : y ≠ 0 := by omega
-    have hxy : x + y ≠ 0 := by omega
-    rw [ite_eq_left ⟨hx0, hy0, hxy⟩]
-  rw [hLHS, sum_Neg B _, Nat.cast_sum]
+  rw [sum_Neg B _, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro m hm
   rw [sum_Neg B _, Nat.cast_sum]
   apply Finset.sum_congr rfl
   intro n hn
+  simp only [Finset.mem_Icc] at hm hn
+  rw [ite_eq_left (by omega)]
   simp [Int.natAbs_neg, Int.natAbs_natCast, natAbs_add_neg]
 
 private theorem sum_PN (B : ℕ) :
@@ -474,45 +444,11 @@ private theorem sum_NP (B : ℕ) :
           ((((2 * (B / m) + 1) * (2 * (B / n) + 1) *
             (2 * (B / ((m : ℤ) - (n : ℤ)).natAbs) + 1) : ℕ)) : ℤ)
          else 0) := by
-  have hLHS : (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (1 : ℤ) B,
-      (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-        ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-          (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-       else 0))
-      = ∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (1 : ℤ) B,
-        (if x + y ≠ 0 then
-          ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-            (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-         else 0) := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    apply Finset.sum_congr rfl
-    intro y hy
-    simp only [Finset.mem_Icc] at hx hy
-    have hx0 : x ≠ 0 := by omega
-    have hy0 : y ≠ 0 := by omega
-    by_cases hxy : x + y ≠ 0
-    · rw [ite_eq_left ⟨hx0, hy0, hxy⟩, ite_eq_left hxy]
-    · rw [ite_eq_right (fun h => hxy h.2.2), ite_eq_right hxy]
-  rw [hLHS, sum_Neg B _]
-  apply Finset.sum_congr rfl
-  intro m hm
-  rw [sum_Pos B _]
-  apply Finset.sum_congr rfl
-  intro n hn
-  have hcond : ((-(m : ℤ)) + (n : ℤ) ≠ 0) ↔ m ≠ n := by
-    have hsub : (-(m : ℤ)) + (n : ℤ) = (n : ℤ) - (m : ℤ) := by ring
-    rw [hsub, sub_ne_zero]
-    exact (not_congr Nat.cast_inj).trans ne_comm
-  have hnat : (((-(m : ℤ)) + (n : ℤ)).natAbs) = ((m : ℤ) - (n : ℤ)).natAbs := by
-    have hneg : (-(m : ℤ)) + (n : ℤ) = -((m : ℤ) - (n : ℤ)) := by ring
-    rw [hneg, Int.natAbs_neg]
-  by_cases hmn : m ≠ n
-  · have hxy : (-(m : ℤ)) + (n : ℤ) ≠ 0 := hcond.mpr hmn
-    rw [ite_eq_left hxy, ite_eq_left hmn, hnat]
-    simp [Int.natAbs_natCast, Int.natAbs_neg, mul_comm]
-  · have hxy : ¬ (-(m : ℤ)) + (n : ℤ) ≠ 0 := fun h => hmn (hcond.mp h)
-    rw [ite_eq_right hxy, ite_eq_right hmn]
+  -- The summand is symmetric in `x` and `y`, so swapping the sums reduces to `sum_PN`.
+  rw [Finset.sum_comm, ← sum_PN B]
+  refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun x _ => ?_
+  rw [add_comm x y, mul_comm (2 * (B / x.natAbs) + 1) (2 * (B / y.natAbs) + 1)]
+  exact if_congr and_left_comm rfl rfl
 
 private theorem mixed_symm (B m n : ℕ) :
     ((2 * (B / m) + 1) * (2 * (B / n) + 1) *
@@ -669,6 +605,23 @@ private theorem mixed_double (B : ℕ) :
   rw [hT, hU_eq_L, hL_eq]
   ring
 
+/-- A double sum over `x, y ∈ [-B, B]` of a function `F` with `F 0 y = 0` and `F x 0 = 0` for
+all `x, y` is the sum of its four quadrant sums, where `x` and `y` each range over `[-B, -1]` or
+`[1, B]`. -/
+private theorem sum_Icc_sq_split (B : ℕ) (F : ℤ → ℤ → ℤ) (hx0 : ∀ y, F 0 y = 0)
+    (hy0 : ∀ x, F x 0 = 0) :
+    ∑ x ∈ Finset.Icc (-(B : ℤ)) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) B, F x y =
+      (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1), F x y +
+        ∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (1 : ℤ) B, F x y) +
+      (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1), F x y +
+        ∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (1 : ℤ) B, F x y) := by
+  have hinner : ∀ x, ∑ y ∈ Finset.Icc (-(B : ℤ)) B, F x y =
+      ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1), F x y + ∑ y ∈ Finset.Icc (1 : ℤ) B, F x y :=
+    fun x => sum_Icc_split B (F x) (hy0 x)
+  rw [sum_Icc_split B (fun x => ∑ y ∈ Finset.Icc (-(B : ℤ)) B, F x y)
+    (Finset.sum_eq_zero fun y _ => hx0 y)]
+  simp only [hinner, Finset.sum_add_distrib]
+
 end divRunCount_three
 
 /-- **Exact formula for the length-three run count.** For a natural number $B$, let $A_B(3)$ be
@@ -785,112 +738,8 @@ public theorem divRunCount_three (B : ℕ) :
           ((2 * (B / m) + 1) * (2 * (B / n) + 1) * (2 * (B / (m + n)) + 1) : ℕ)) : ℕ) : ℤ)
         + 4 * (((∑ m ∈ Finset.Icc 1 B, ∑ n ∈ Finset.Ico 1 m,
           ((2 * (B / m) + 1) * (2 * (B / n) + 1) * (2 * (B / (m - n)) + 1) : ℕ)) : ℕ) : ℤ) := by
-    have hinner : ∀ x : ℤ,
-        (∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-          (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-            ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-              (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-           else 0))
-        = (∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          + (∑ y ∈ Finset.Icc (1 : ℤ) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0)) := by
-      intro x
-      apply divRunCount_three.sum_Icc_split
-      have h0 : ¬(x ≠ 0 ∧ (0 : ℤ) ≠ 0 ∧ x + 0 ≠ 0) := by simp
-      rw [ite_eq_right h0]
-    have houter : (∑ x ∈ Finset.Icc (-(B : ℤ)) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-          (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-            ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-              (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-           else 0))
-        = (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          + (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0)) := by
-      apply divRunCount_three.sum_Icc_split
-      apply Finset.sum_eq_zero
-      intro y _
-      have h0 : ¬((0 : ℤ) ≠ 0 ∧ y ≠ 0 ∧ (0 : ℤ) + y ≠ 0) := by simp
-      rw [ite_eq_right h0]
-    rw [houter]
-    have hNeg : (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-          (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-            ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-              (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-           else 0))
-        = (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          + (∑ x ∈ Finset.Icc (-(B : ℤ)) (-1), ∑ y ∈ Finset.Icc (1 : ℤ) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0)) := by
-      have h1 : ∀ x ∈ Finset.Icc (-(B : ℤ)) (-1),
-          (∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          = (∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-              (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-                ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                  (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-               else 0))
-            + (∑ y ∈ Finset.Icc (1 : ℤ) B,
-              (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-                ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                  (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-               else 0)) := fun x _ => hinner x
-      rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib]
-    have hPos : (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-          (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-            ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-              (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-           else 0))
-        = (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          + (∑ x ∈ Finset.Icc (1 : ℤ) B, ∑ y ∈ Finset.Icc (1 : ℤ) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0)) := by
-      have h1 : ∀ x ∈ Finset.Icc (1 : ℤ) B,
-          (∑ y ∈ Finset.Icc (-(B : ℤ)) B,
-            (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-              ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-             else 0))
-          = (∑ y ∈ Finset.Icc (-(B : ℤ)) (-1),
-              (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-                ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                  (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-               else 0))
-            + (∑ y ∈ Finset.Icc (1 : ℤ) B,
-              (if x ≠ 0 ∧ y ≠ 0 ∧ x + y ≠ 0 then
-                ((((2 * (B / x.natAbs) + 1) * (2 * (B / y.natAbs) + 1) *
-                  (2 * (B / (x + y).natAbs) + 1) : ℕ)) : ℤ)
-               else 0)) := fun x _ => hinner x
-      rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib]
-    rw [hNeg, hPos, divRunCount_three.sum_NN, divRunCount_three.sum_NP,
+    rw [divRunCount_three.sum_Icc_sq_split B _ (fun y => by simp) (fun x => by simp),
+      divRunCount_three.sum_NN, divRunCount_three.sum_NP,
       divRunCount_three.sum_PN, divRunCount_three.sum_PP]
     have hT : (∑ m ∈ Finset.Icc 1 B, ∑ n ∈ Finset.Icc 1 B,
           (if m ≠ n then

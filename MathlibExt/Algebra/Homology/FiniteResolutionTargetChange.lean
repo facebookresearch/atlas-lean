@@ -139,6 +139,6 @@ theorem mapTarget_isZero_above
     (F : A ⥤ B) [F.Additive] [F.PreservesHomology]
     (e : i ⋙ F ≅ j) (n : ℕ) (hn : Q.bound < n) :
     IsZero ((mapTarget Q F e).complex.X n) :=
-  Q.isZero_above n hn
+  (mapTarget Q F e).isZero_above n hn
 
 end CategoryTheory.Abelian.FiniteResolution

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Basic
+public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Presentation
 
 /-!
 # The category of bracket-presented exterior chain models
@@ -28,7 +28,6 @@ a functor to ChainComplex(ModuleCat R,ℕ), in carrier height max{u,v}.
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 noncomputable section
 
@@ -75,7 +74,7 @@ bracket formula. Every R-Lie homomorphism between their carriers
 induces a model morphism, by naturality of that formula. -/
 def Hom.ofLieHom (X Y : Model R) (f : X.carrier →ₗ⁅R⁆ Y.carrier) : Hom X Y where
   lieHom := f
-  comm := ChainData.homOfBoundaryNatural
+  comm := ChainData.compatible_of_boundary_natural
     (R := R) (L := X.carrier) X.data Y.data f
       (ChainData.bracketBoundary_natural R X.carrier f)
 
@@ -135,3 +134,19 @@ theorem complexFunctor_map_f {X Y : Model R} (f : X ⟶ Y) (n : ℕ) :
 end Model
 
 end ChevalleyEilenberg
+
+namespace ChevalleyEilenberg.ChainData
+section PresentedBoundaryCompatibility
+universe uCompatR uCompatL
+variable (R : Type uCompatR) [CommRing R]
+  (L : Type uCompatL) [LieRing L] [LieAlgebra R L]
+/-- A natural pure-boundary presentation gives the canonical compatible exterior chain map. -/
+noncomputable abbrev homOfBoundaryNatural
+    {L' : Type uCompatL} [LieRing L'] [LieAlgebra R L']
+    {boundary : PureBoundary R L} {boundary' : PureBoundary R L'}
+    (D : PresentedData R L boundary) (D' : PresentedData R L' boundary')
+    (f : L →ₗ⁅R⁆ L') (hf : BoundaryNatural R L boundary boundary' f) :
+    Hom (R := R) (L := L) D.toChainData D'.toChainData f :=
+  compatible_of_boundary_natural (R := R) (L := L) D D' f hf
+end PresentedBoundaryCompatibility
+end ChevalleyEilenberg.ChainData

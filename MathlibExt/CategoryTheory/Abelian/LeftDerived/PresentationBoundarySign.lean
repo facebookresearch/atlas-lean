@@ -57,7 +57,7 @@ theorem presentationBoundary_cycle_sign {A : D} (x : A ⟶ F.obj S.X₁)
   let M := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj
       (presentationMiddleResolution S).complex
   let T := H.mapped F
-  let hT := H.mapped_shortExact sp F
+  let hT := H.mapped_shortExact  F
   have hxR : x ≫ R.d 1 0 = 0 := by
     change x ≫ F.map ((ofPresentation S hS).complex.d 1 0) = 0
     exact (congrArg (fun q : S.X₁ ⟶ S.X₂ => x ≫ F.map q)
@@ -108,7 +108,7 @@ theorem presentationBoundary_cycle_sign {A : D} (x : A ⟶ F.obj S.X₁)
   have he : (-x) ≫ L.pOpcycles 0 ≫ (presentationLeftResolution S).fromLeftDerivedZero' F = -x :=
     (congrArg (fun q => (-x) ≫ q) hp).trans (Category.comp_id (-x))
   have hfinal := h.trans he
-  have hn := H.delta_eq_native sp F 0
+  have hn := H.delta_eq_native  F 0
   rw [← hn]
   change R.liftCycles x 0 (by simp) hxR ≫ R.homologyπ 1 ≫
     ((ofPresentation S hS).isoLeftDerivedObj F 1).inv ≫

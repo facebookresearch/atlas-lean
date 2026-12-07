@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/ExteriorPower.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8a08fd1f542dfe0c4080e44bd03831d8407058e0f09471941c7d795518c0f9ff",
+      "rationale": "Exterior-power APIs use the native ModuleCat.exteriorPower.functor rather than the duplicated functor and map aliases. Joint-universe degree-one and exterior base-change comparisons retain their canonical tensor maps. Raw alternating-map extensionality is named explicitly, and Atlas documentation distinguishes the joint-universe degree-one API from Mathlib’s same-universe degree-zero comparison. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "833eac607d19003f8747c8f86a50590e5d6d2a59ef4bb2648c18a6fe14b63557"
+    }
+  ]
+}

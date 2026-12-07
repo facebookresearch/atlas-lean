@@ -1,4 +1,4 @@
-# The identity comparison of the two coefficient complexes
+# Comparing nonunital and unital coefficient Hochschild chains
 
 Let k be commutative, A an associative unital k-algebra, and M a
 compatible A-bimodule with commuting k-linear left and right actions.

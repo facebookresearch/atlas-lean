@@ -44,12 +44,12 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 `F,G : C → D` additive, and `U : D → E` additive and preserving
 homology. For `α : F → G`, the forward comparisons
 `R^nF ⋙ U ≅ R^n(F ⋙ U)` commute with `R^nα ⋙ U` and `R^n(α ⋙ U)`. -/
-theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_source
+theorem rightDerivedCompIso_inv_naturality_source
     (F G : C ⥤ D) [F.Additive] [G.Additive] (α : F ⟶ G)
     (U : D ⥤ E) [U.Additive] [U.PreservesHomology] (n : ℕ) :
     whiskerRight (NatTrans.rightDerived α n) U ≫
-        (G.rightDerivedCompIsoOfPreservesHomology U n).hom =
-      (F.rightDerivedCompIsoOfPreservesHomology U n).hom ≫
+        (G.rightDerivedCompIso U n).inv =
+      (F.rightDerivedCompIso U n).inv ≫
         NatTrans.rightDerived (whiskerRight α U) n := by
   apply NatTrans.ext
   funext X
@@ -92,8 +92,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_naturality_source
   have sc : CommSq J_F.inv
       (H'.map ((U.mapHomologicalComplex (ComplexShape.up ℕ)).map φ)) b J_G.inv := ⟨hc.symm⟩
   simp only [NatTrans.comp_app]
-  rw [rightDerivedCompIsoOfPreservesHomology_hom_app F U n X,
-    rightDerivedCompIsoOfPreservesHomology_hom_app G U n X]
+  rw [rightDerivedCompIso_inv_app F U n X,
+    rightDerivedCompIso_inv_app G U n X]
   change U.map a ≫ (U.map I_G.hom ≫ B_G.inv ≫ J_G.inv) =
     (U.map I_F.hom ≫ B_F.inv ≫ J_F.inv) ≫ b
   exact (sa.horiz_comp (sb.horiz_comp sc)).w.symm
@@ -167,7 +167,7 @@ def evaluationIso (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) (j : J) :
   rw [diagram_obj Φ n j]
   simpa only [flipped, CategoryTheory.flip_comp_evaluation,
     Functor.comp_obj, AdditiveFunctor.forget_obj] using
-      (flipped Φ).rightDerivedCompIsoOfPreservesHomology ((evaluation J E).obj j) n
+      ((flipped Φ).rightDerivedCompIso ((evaluation J E).obj j) n).symm
 
 /-- Let `C,E` be abelian, with injective resolutions in `C`, and
 `J` a category. Let `Φ : J → (C → E)` be a diagram of additive functors. For `g : j → k`, the evaluation comparisons commute with
@@ -180,7 +180,7 @@ theorem evaluationIso_hom_naturality_index (Φ : J ⥤ (C ⥤+ E)) (n : ℕ)
       (evaluationIso Φ n j).hom ≫ (diagram Φ n).map f := by
   let : ((evaluation J E).obj j).PreservesHomology := {}
   let : ((evaluation J E).obj k).PreservesHomology := {}
-  have h := Functor.rightDerivedCompIsoOfPreservesHomology_hom_naturality_target
+  have h := Functor.rightDerivedCompIso_inv_naturality_target
     (flipped Φ) ((evaluation J E).obj j) ((evaluation J E).obj k)
       ((evaluation J E).map f) n
   have hmap : Functor.whiskerLeft (flipped Φ) ((evaluation J E).map f) =
@@ -242,7 +242,7 @@ theorem flippedIso_naturality_diagramMap {Φ Ψ : J ⥤ (C ⥤+ E)} (α : Φ ⟶
   let : ((evaluation J E).obj j).PreservesHomology := {}
   let a : flipped Φ ⟶ flipped Ψ := (CategoryTheory.flipFunctor J C E).map
     (Functor.whiskerRight α (AdditiveFunctor.forget C E))
-  have h := Functor.rightDerivedCompIsoOfPreservesHomology_hom_naturality_source
+  have h := Functor.rightDerivedCompIso_inv_naturality_source
     (flipped Φ) (flipped Ψ) a ((evaluation J E).obj j) n
   have hmap : Functor.whiskerRight a ((evaluation J E).obj j) = (α.app j).hom := by
     apply NatTrans.ext

@@ -75,7 +75,8 @@ theorem kernelSlotWords_eq_fixedSlotWords (f : M →ₗ[R] N) (m : M)
       · rw [update_of_ne hji]
     rw [hv, AlternatingMap.map_update_smul]
     exact (fixedSlotWords m n).smul_mem r
-      (by unfold fixedSlotWords; exact Submodule.subset_span ⟨update v i m, i, update_self _ _ _, rfl⟩)
+      (by unfold fixedSlotWords;
+          exact Submodule.subset_span ⟨update v i m, i, update_self _ _ _, rfl⟩)
   · have hm : f m = 0 := by
       have h := Submodule.mem_span_singleton_self (R := R) m
       rw [← hker] at h

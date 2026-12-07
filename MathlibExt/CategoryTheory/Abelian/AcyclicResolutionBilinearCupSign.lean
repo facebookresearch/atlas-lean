@@ -30,11 +30,6 @@ open CategoryTheory.ProjectiveResolution
 
 namespace CategoryTheory
 
-/- Proof implementation note.
-A bilinear pairing transports the two triangular normalization signs with precisely the original
-cross-degree sign.
--/
-
 /-- Let `A,B,C` be abelian groups with their integer module actions
 and `cup : A →ₗ[ℤ] B →ₗ[ℤ] C`. For `p,q ∈ ℕ`, if
 `σ_(p+q) • z = cup(σ_p • x, σ_q • y)`, where
@@ -60,12 +55,14 @@ theorem bilinearCup_normalization_sign
         acyclicResolutionNormalizationSign_mul_self, mul_one, mul_one]
   have hb : cup (acyclicResolutionNormalizationSign p • x)
       (acyclicResolutionNormalizationSign q • y) =
-        (acyclicResolutionNormalizationSign p * acyclicResolutionNormalizationSign q) • cup x y := by
+        (acyclicResolutionNormalizationSign p * acyclicResolutionNormalizationSign q) •
+          cup x y := by
     have hl := congrArg (fun f : B →ₗ[ℤ] C => f (acyclicResolutionNormalizationSign q • y))
       (map_zsmul cup (acyclicResolutionNormalizationSign p) x)
     change cup (acyclicResolutionNormalizationSign p • x)
       (acyclicResolutionNormalizationSign q • y) =
-        acyclicResolutionNormalizationSign p • cup x (acyclicResolutionNormalizationSign q • y) at hl
+        acyclicResolutionNormalizationSign p •
+          cup x (acyclicResolutionNormalizationSign q • y) at hl
     rw [map_zsmul (cup x) (acyclicResolutionNormalizationSign q) y, smul_smul] at hl
     exact hl
   have he := congrArg (fun v => acyclicResolutionNormalizationSign (p + q) • v) h

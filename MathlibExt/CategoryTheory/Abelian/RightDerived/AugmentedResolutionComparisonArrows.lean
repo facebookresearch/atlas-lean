@@ -48,7 +48,7 @@ def augmentedComplexComparisonArrows (α : P ≅ J ⋙ B) {X : C}
   let : QuasiIso κ := hκ
   comparisonArrowsOfMaps
     (HomologicalComplex.homologyMap
-      (CosimplicialCup.complexPrecompositionIso J P B α I ≪≫
+      (((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app I).symm ≪≫
         (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom n ≫
       B.augmentedResolutionToRightDerivedHom K κ n)
     (P.augmentedResolutionToRightDerivedHom I ι n ≫

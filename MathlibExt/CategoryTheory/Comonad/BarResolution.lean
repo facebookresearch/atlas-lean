@@ -236,7 +236,7 @@ theorem resolutionBar_degeneracy_zero (G : Comonad C) (A : C) :
   rfl
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `A : C`. The augmentation `ε_A : G(A) → A` equalizes the two
+comultiplication `Δ`, and `A : C`. The augmentation `ε_A : G(A) → A` coequalizes the two
  degree-one faces:
 `ε_(GA) ≫ ε_A = G(ε_A) ≫ ε_A`. -/
 theorem resolutionData_counit_isBalanced (G : Comonad C) (A : C) :
@@ -256,7 +256,8 @@ noncomputable def resolutionAugmentedData (G : Comonad C) (A : C) :
       (resolutionData_counit_isBalanced G A)
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. Applying `G^(n+1)` to `f` in each degree gives a map
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+Applying `G^(n+1)` to `f` in each degree gives a map
 between the preliminary bar data, compatible with every counit
 and comultiplication insertion. -/
 noncomputable def resolutionRawHom (G : Comonad C) {A B : C}
@@ -266,7 +267,8 @@ noncomputable def resolutionRawHom (G : Comonad C) {A B : C}
   w_σ i := deltaAtPos_naturality G _ i f
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. The degreewise maps `G^(n+1)(f)` give a morphism of
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+The degreewise maps `G^(n+1)(f)` give a morphism of
 standard-indexed bar data, commuting with all faces and degeneracies. -/
 noncomputable def resolutionDataHom (G : Comonad C) {A B : C}
     (f : A ⟶ B) : resolutionData G A ⟶ resolutionData G B :=
@@ -294,7 +296,8 @@ theorem resolutionDataHom_comp (G : Comonad C) {A B D : C}
   simp
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. The standard bar-data map extends to augmented data with
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+The standard bar-data map extends to augmented data with
 point map `f` and degree-`n` map `G^(n+1)(f)`, commuting with
 `ε_A,ε_B`. -/
 noncomputable def resolutionAugmentedDataHom (G : Comonad C) {A B : C}
@@ -381,7 +384,8 @@ theorem resolutionAugmented_hom_zero (G : Comonad C) (A : C) :
     (resolutionAugmentedData G A) 0
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. The augmented bar functor sends `f` to the resolution
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+The augmented bar functor sends `f` to the resolution
 map whose degree-`n` component is `G^(n+1)(f)` and whose
 augmentation-point component is `f`. -/
 noncomputable def resolutionHom (G : Comonad C) {A B : C} (f : A ⟶ B) :
@@ -410,7 +414,8 @@ theorem resolutionHom_comp (G : Comonad C) {A B D : C}
   ((resolutionAugmentedFunctor G).map_comp f g).symm
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. The simplicial component of the augmented resolution map
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+The simplicial component of the augmented resolution map
 in degree `n` is `G^(n+1)(f)`. -/
 @[simp]
 theorem resolutionHom_left_app (G : Comonad C) {A B : C}
@@ -420,7 +425,8 @@ theorem resolutionHom_left_app (G : Comonad C) {A B : C}
   rfl
 
 /-- Let `C` be a category, `G` a comonad with counit `ε` and
-comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`. The component at the augmentation point of the comonad
+comultiplication `Δ`, and `f : A → B` a morphism of objects in `C`.
+The component at the augmentation point of the comonad
 bar resolution map is `f : A → B`. -/
 @[simp]
 theorem resolutionHom_right (G : Comonad C) {A B : C} (f : A ⟶ B) :

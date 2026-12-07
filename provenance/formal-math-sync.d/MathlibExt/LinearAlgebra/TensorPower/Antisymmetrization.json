@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorPower/Antisymmetrization.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ba658147a666330f90e2bed324e6e224892d1ad98e0b7670c0aa79f73d0a4d3f",
+      "rationale": "Meta license header and standalone exterior-projection, alternating-lift and factorial documentation. Replace the local exteriorAntisymmetrization and generator-definition wrappers with native exteriorPower.toTensorPower and its generator formula. The eight existing lift laws use canonical toTensorPower names in the exteriorPower namespace, with projection laws retained in TensorPower. Proofs, integer signs, factorial factors and arbitrary carrier worlds are preserved; no factorial invertibility premise is introduced. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "7894e184a73249b43f23b26a12c87ce407e5ca765d9bbe6344c22650f713fb89"
+    }
+  ]
+}

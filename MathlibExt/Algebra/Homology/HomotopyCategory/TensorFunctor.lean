@@ -49,7 +49,8 @@ theorem tensorHomotopyInput_respects (P : CochainComplex (ModuleCat.{v} R) ℤ)
         HomotopyCategory.quotient (ModuleCat.{max v w} R) (.up ℤ)).map g =
       (((bifunctorAt R).obj P) ⋙
         HomotopyCategory.quotient (ModuleCat.{max v w} R) (.up ℤ)).map g' :=
-  HomotopyCategory.eq_of_homotopy _ _ (mapAtHomotopySnd R (𝟙 P) h.some)
+  HomotopyCategory.eq_of_homotopy _ _ (HomologicalComplex.mapBifunctorMapHomotopy₂ (𝟙 P) h.some
+    (ModuleCat.tensorBifunctorAt R) (.up ℤ))
 
 /-- Let `R` be a commutative ring, `P` an integer cochain complex
 of `R`-modules in carrier universe `v`, and second-variable complexes
@@ -172,7 +173,8 @@ theorem tensorHomotopyFirstMap_eq_of_homotopy
   apply NatTrans.ext
   funext Q
   simp only [tensorHomotopyFirstMap_app]
-  exact HomotopyCategory.eq_of_homotopy _ _ (mapAtHomotopyFst R h (𝟙 Q.as))
+  exact HomotopyCategory.eq_of_homotopy _ _ (HomologicalComplex.mapBifunctorMapHomotopy₁ h (𝟙 Q.as)
+    (ModuleCat.tensorBifunctorAt R) (.up ℤ))
 
 /-- For a commutative ring `R`, the integer cochain tensor product
 descends in both variables to a bifunctor on module homotopy

@@ -63,13 +63,6 @@ private def productRegroupEquiv :
   (DirectSum.lequivCongrLeft R (Equiv.sigmaFiberEquiv (fun p : ℕ × ℕ => p.1 + p.2)).symm).trans
     (DirectSum.sigmaLcurryEquiv R (δ := fun (n : ℕ) (p : Fiber n) => β p.val))
 
-private theorem productRegroupEquiv_of (i j : ℕ) (z : (⋀[R]^i M) ⊗[R] (⋀[R]^j N)) :
-    productRegroupEquiv R M N (DirectSum.of β (i, j) z) =
-      DirectSum.of (productPieces R M N) (i + j)
-        (DirectSum.of (fun p : Fiber (i + j) => β p.val) ⟨(i, j), rfl⟩ z) := by
-  change DirectSum.sigmaFiberAddEquiv (fun p : ℕ × ℕ => p.1 + p.2) (DirectSum.of β (i, j) z) = _
-  exact DirectSum.sigmaFiberAddEquiv_of _ _ _
-
 private def productTotalEquiv : ExteriorAlgebra R (M × N) ≃ₗ[R] (⨁ n : ℕ, productPieces R M N n) :=
   (productBigEquiv R M N).trans (productRegroupEquiv R M N)
 
@@ -84,14 +77,18 @@ private theorem productTotalEquiv_mixed (i j : ℕ) (x : ⋀[R]^i M) (y : ⋀[R]
   simp only [LinearEquiv.trans_apply, AlgEquiv.toLinearEquiv_apply, AlgEquiv.apply_symm_apply]
   rw [GradedTensorProduct.auxEquiv_tmul, DirectSum.decompose_coe, DirectSum.decompose_coe]
   rw [← DirectSum.lof_eq_of R, ← DirectSum.lof_eq_of R, TensorProduct.directSum_lof_tmul_lof,
-    DirectSum.lof_eq_of, productRegroupEquiv_of]
+    DirectSum.lof_eq_of]
+  change DirectSum.sigmaFiberAddEquiv (fun p : ℕ × ℕ => p.1 + p.2)
+      (DirectSum.of β (i, j) (x ⊗ₜ[R] y)) = _
+  exact DirectSum.sigmaFiberAddEquiv_of _ _ _
 
 private theorem productTotalEquiv_symm_mixed (n : ℕ)
     (p : {p : ℕ × ℕ // p.1 + p.2 = n}) (x : ⋀[R]^p.val.1 M) (y : ⋀[R]^p.val.2 N) :
     (productTotalEquiv R M N).symm
       (DirectSum.of (productPieces R M N) n
         (DirectSum.of (fun p : Fiber n => β p.val) p (x ⊗ₜ[R] y))) =
-      ExteriorAlgebra.map (LinearMap.inl R M N) x * ExteriorAlgebra.map (LinearMap.inr R M N) y := by
+      ExteriorAlgebra.map (LinearMap.inl R M N) x *
+        ExteriorAlgebra.map (LinearMap.inr R M N) y := by
   rcases p with ⟨⟨i, j⟩, h⟩
   subst n
   exact ((productTotalEquiv R M N).eq_symm_apply.mpr (productTotalEquiv_mixed R M N i j x y)).symm
@@ -114,16 +111,20 @@ private theorem productTotalEquiv_symm_mem (n : ℕ) (z : productPieces R M N n)
     | tmul x y =>
       rw [DirectSum.lof_eq_of, productTotalEquiv_symm_mixed]
       have hx : ExteriorAlgebra.map (LinearMap.inl R M N) x ∈ ⋀[R]^i (M × N) := by
-        simpa only [exteriorPower.coe_map] using (exteriorPower.map i (LinearMap.inl R M N) x).property
+        simpa only [exteriorPower.coe_map] using
+          (exteriorPower.map i (LinearMap.inl R M N) x).property
       have hy : ExteriorAlgebra.map (LinearMap.inr R M N) y ∈ ⋀[R]^j (M × N) := by
-        simpa only [exteriorPower.coe_map] using (exteriorPower.map j (LinearMap.inr R M N) y).property
+        simpa only [exteriorPower.coe_map] using
+          (exteriorPower.map j (LinearMap.inr R M N) y).property
       exact SetLike.mul_mem_graded hx hy
 
 private def productAssembly (n : ℕ) : productPieces R M N n →ₗ[R] (⋀[R]^n (M × N)) :=
-  (((productTotalEquiv R M N).symm.toLinearMap).comp (DirectSum.lof R ℕ (productPieces R M N) n)).codRestrict
+  (((productTotalEquiv R M N).symm.toLinearMap).comp
+    (DirectSum.lof R ℕ (productPieces R M N) n)).codRestrict
     (⋀[R]^n (M × N)) (productTotalEquiv_symm_mem R M N n)
 
-private theorem productAssembly_bijective (n : ℕ) : Function.Bijective (productAssembly R M N n) := by
+private theorem productAssembly_bijective (n : ℕ) :
+    Function.Bijective (productAssembly R M N n) := by
   have hinj : Function.Injective (productAssembly R M N n) := by
     intro x y hxy
     have h := (productTotalEquiv R M N).symm.injective (congrArg Subtype.val hxy)
@@ -168,7 +169,8 @@ def productEquiv (n : ℕ) : (⋀[R]^n (M × N)) ≃ₗ[R] productPieces R M N n
 theorem productEquiv_symm_mixed (n : ℕ)
     (p : {p : ℕ × ℕ // p.1 + p.2 = n}) (x : ⋀[R]^p.val.1 M) (y : ⋀[R]^p.val.2 N) :
     ((productEquiv R M N n).symm (DirectSum.of _ p (x ⊗ₜ[R] y)) : ExteriorAlgebra R (M × N)) =
-      ExteriorAlgebra.map (LinearMap.inl R M N) x * ExteriorAlgebra.map (LinearMap.inr R M N) y := by
+      ExteriorAlgebra.map (LinearMap.inl R M N) x *
+        ExteriorAlgebra.map (LinearMap.inr R M N) y := by
   change (productTotalEquiv R M N).symm
     (DirectSum.lof R ℕ (productPieces R M N) n (DirectSum.of _ p (x ⊗ₜ[R] y))) = _
   rw [DirectSum.lof_eq_of]

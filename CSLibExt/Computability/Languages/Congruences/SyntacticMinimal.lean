@@ -155,16 +155,16 @@ theorem minimizedDFA_stateSeparated (M : DFA Symbol State) :
   StateSeparated.of_acceptsFrom_eq (fun q => acceptsFrom_minimizedDFA M q)
     Subtype.val_injective
 
-/-- The upstream canonical automaton, as a Mathlib DFA, is state-separated: it is a
-reindexing of `L.toDFA`. -/
+/-- The upstream canonical automaton, as a Mathlib DFA, is state-separated; it is a reindexing of
+`l.toDFA` (`Cslib.Automata.DA.FinAcc.reindex_nerodeCongruenceDA`). -/
 theorem nerodeCongruenceDA_stateSeparated {Alpha : Type} (l : Language Alpha) :
     StateSeparated (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) := by
   have h := toDFA_stateSeparated l
   rw [← Cslib.Automata.DA.FinAcc.reindex_nerodeCongruenceDA l] at h
   exact (stateSeparated_reindex _ _).mp h
 
-/-- The upstream canonical automaton, as a Mathlib DFA, is accessible: it is a reindexing
-of `L.toDFA`. -/
+/-- The upstream canonical automaton, as a Mathlib DFA, is accessible; it is a reindexing of
+`l.toDFA` (`Cslib.Automata.DA.FinAcc.reindex_nerodeCongruenceDA`). -/
 theorem nerodeCongruenceDA_accessible {Alpha : Type} (l : Language Alpha) :
     Accessible (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) := by
   have h := toDFA_accessible l

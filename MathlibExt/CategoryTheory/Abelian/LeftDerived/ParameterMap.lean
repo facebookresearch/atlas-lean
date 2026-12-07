@@ -46,31 +46,31 @@ variable {P₁ : ProjectiveResolution S.X₁} {P₃ : ProjectiveResolution S.X�
 variable (H : ProjectiveResolution.HorseshoeData hS P₁ P₃)
 
 /-- Let `C,D` be abelian, with projective resolutions in `C`,
-`F,G : C → D` additive, and `α : F → G`. For a projective horseshoe `H` over short exact `S`, with
-endpoint coordinates and chain-adjacent degrees `i=j+1`, its
+`F,G : C → D` additive, and `α : F → G`. For a projective horseshoe `H` over short exact `S`
+and chain-adjacent degrees `i=j+1`, its
 boundaries satisfy `δ_H,F ≫ L_jα_(S.X₁) = L_iα_(S.X₃) ≫ δ_H,G`. -/
-theorem delta_naturality_functor (sH : H.Spec)
+theorem delta_naturality_functor
     {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G)
     (i j : ℕ) (hij : (ComplexShape.down ℕ).Rel i j) :
-    H.delta sH F i j hij ≫ (NatTrans.leftDerived α j).app S.X₁ =
-      (NatTrans.leftDerived α i).app S.X₃ ≫ H.delta sH G i j hij := by
+    H.delta  F i j hij ≫ (NatTrans.leftDerived α j).app S.X₁ =
+      (NatTrans.leftDerived α i).app S.X₃ ≫ H.delta  G i j hij := by
   let φ : H.mapped F ⟶ H.mapped G :=
     (ShortComplex.mk H.i H.p H.zero).mapNatTrans
       (NatTrans.mapHomologicalComplex α (ComplexShape.down ℕ))
   have hδ := HomologicalComplex.HomologySequence.δ_naturality φ
-    (H.mapped_shortExact sH F) (H.mapped_shortExact sH G) i j hij
-  change (H.mapped_shortExact sH F).δ i j hij ≫
+    (H.mapped_shortExact  F) (H.mapped_shortExact  G) i j hij
+  change (H.mapped_shortExact  F).δ i j hij ≫
       HomologicalComplex.homologyMap
         ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℕ)).app P₁.complex) j =
     HomologicalComplex.homologyMap
         ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℕ)).app P₃.complex) i ≫
-      (H.mapped_shortExact sH G).δ i j hij at hδ
+      (H.mapped_shortExact  G).δ i j hij at hδ
   let a := (P₃.isoLeftDerivedObj F i).hom
   let a' := (P₃.isoLeftDerivedObj G i).hom
   let t := (P₁.isoLeftDerivedObj F j).inv
   let t' := (P₁.isoLeftDerivedObj G j).inv
-  let d := (H.mapped_shortExact sH F).δ i j hij
-  let d' := (H.mapped_shortExact sH G).δ i j hij
+  let d := (H.mapped_shortExact  F).δ i j hij
+  let d' := (H.mapped_shortExact  G).δ i j hij
   let f := (NatTrans.leftDerived α i).app S.X₃
   let g := (NatTrans.leftDerived α j).app S.X₁
   let hm₁ := HomologicalComplex.homologyMap
@@ -98,7 +98,7 @@ theorem LDdelta_natural_functor {F G : C ⥤ D} [F.Additive] [G.Additive]
     (NatTrans.leftDerived α (n + 1)).app S.X₃ ≫ LDdelta G n S hS =
       LDdelta F n S hS ≫ (NatTrans.leftDerived α n).app S.X₁ := by
   exact ((LDhorseshoe S hS).delta_naturality_functor
-    (ProjectiveResolution.horseshoe_spec hS _ _) α (n + 1) n
+     α (n + 1) n
     (ComplexShape.down_mk _ _ rfl)).symm
 
 end LeftDerivedDelta

@@ -86,7 +86,7 @@ noncomputable def tensorCartanEilenbergRowAugmentation
         rw [kunnethCEBicomplex_d]
         change (tensorHom (𝟙 K) (P.bicomplex.d 1 0) ≫
           tensorHom (𝟙 K) P.termColumnZeroAugmentation).f q = 0
-        rw [tensorHom_comp_tensorHom,
+        rw [← mapBifunctorMap_comp,
           P.bicomplex_d_one_zero_comp_termColumnZeroAugmentation]
         simp⟩
 
@@ -487,7 +487,7 @@ private theorem tensorAbutmentSourceInclusion_comp_rowAugmentation
         (𝟙 (K.X ij.val.1) ⊗ₘ (P.termResolution ij.val.2).π.f 0) ≫
           ιTensorObj K L ij.val.1 ij.val.2 q
             (tensorAbutmentFiber_property ij)
-      rw [ιTensorObj_tensorHom, P.termColumnZeroAugmentation_f]
+      rw [ι_tensorHom, P.termColumnZeroAugmentation_f]
       simp only [HomologicalComplex.id_f]
       rfl
   | succ p =>

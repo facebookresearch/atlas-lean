@@ -80,7 +80,8 @@ theorem descentBinomialPolynomial_coeff_degree (n d : ℕ) :
   have h := Polynomial.coeff_comp_degree_mul_degree
     (p := _root_.ascPochhammer ℚ n) (q := Polynomial.X - Polynomial.C (d : ℚ))
     (by rw [Polynomial.natDegree_X_sub_C]; exact one_ne_zero)
-  have hc : ((_root_.ascPochhammer ℚ n).comp (Polynomial.X - Polynomial.C (d : ℚ))).coeff n = 1 := by
+  have hc : ((_root_.ascPochhammer ℚ n).comp
+      (Polynomial.X - Polynomial.C (d : ℚ))).coeff n = 1 := by
     simpa only [_root_.ascPochhammer_natDegree, Polynomial.natDegree_X_sub_C,
       mul_one, (_root_.monic_ascPochhammer ℚ n).leadingCoeff,
       Polynomial.leadingCoeff_X_sub_C, one_pow, one_mul] using h
@@ -91,7 +92,8 @@ product equal to `1`. For `x : ℚ`, `P_(n,d)(x) = ∑ i : Fin(n+1), coeff_i(P_(
 theorem descentBinomialPolynomial_eval_eq_sum (n d : ℕ) (x : ℚ) :
     (descentBinomialPolynomial n d).eval x =
       ∑ i : Fin (n + 1), (descentBinomialPolynomial n d).coeff i.val * x ^ i.val := by
-  rw [Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (descentBinomialPolynomial_natDegree_le n d))]
+  rw [Polynomial.eval_eq_sum_range'
+    (Nat.lt_succ_of_le (descentBinomialPolynomial_natDegree_le n d))]
   exact (Fin.sum_univ_eq_sum_range _ _).symm
 
 /-- For `n,d : ℕ`, write `P_(n,d)(X) = (1/n!) ∏ j=0,...,n-1, (X+j-d)` in `ℚ[X]`, with the empty

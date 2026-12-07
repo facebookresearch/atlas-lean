@@ -45,23 +45,23 @@ structure LieModuleCat (R : Type u) (L : Type v)
 This is the coefficient type on which the scalar ring and Lie algebra act, in its specified
 universe. -/
   carrier : Type w
-/-- The additive group of a bundled Lie module.
+  /-- The additive group of a bundled Lie module.
 
-The coefficient carrier is an additive commutative group. -/
+  The coefficient carrier is an additive commutative group. -/
   [addCommGroup : AddCommGroup carrier]
-/-- The scalar module structure of a bundled Lie module.
+  /-- The scalar module structure of a bundled Lie module.
 
-The coefficient carrier is a module over the commutative scalar ring `R`. -/
+  The coefficient carrier is a module over the commutative scalar ring `R`. -/
   [moduleStructure : Module R carrier]
-/-- The Lie-ring action of a bundled Lie module.
+  /-- The Lie-ring action of a bundled Lie module.
 
-The coefficient carrier has an additive left action of `L` satisfying the Lie-module Jacobi
-identity. -/
+  The coefficient carrier has an additive left action of `L` satisfying the Lie-module Jacobi
+  identity. -/
   [lieRingModule : LieRingModule L carrier]
-/-- The scalar compatibility of a bundled Lie action.
+  /-- The scalar compatibility of a bundled Lie action.
 
-The Lie action on the coefficient carrier is compatible with its `R`-module structure and the
-`R`-Lie algebra structure on `L`. -/
+  The Lie action on the coefficient carrier is compatible with its `R`-module structure and the
+  `R`-Lie algebra structure on `L`. -/
   [lieModule : LieModule R L carrier]
 
 attribute [instance] LieModuleCat.addCommGroup LieModuleCat.moduleStructure

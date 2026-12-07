@@ -23,8 +23,10 @@ left and right value blocks. Then `s = γ * blockPermutation(α⁻¹,β⁻¹)` i
 and `γ = s.perm * blockPermutation(α,β)`. This decomposition is unique, including empty
 blocks.
 
-References: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 1; Loday, *Cyclic
-Homology*, Section 4.2.
+The quotient by block permutations is described by
+`AlgebraicTopology.EilenbergZilber.cosetEquiv` in
+`MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.ShuffleCoset`. The
+factorization here also records the two block permutations.
 -/
 
 @[expose] public section
@@ -62,7 +64,8 @@ theorem blockPermutation_natAdd (p q : ℕ) (α : Perm (Fin p)) (β : Perm (Fin 
 `(u*v)(i) = u(v(i))`. For `α,α' ∈ S_p` and `β,β' ∈ S_q`, `blockPermutation(α*α',β*β') =
 blockPermutation(α,β) * blockPermutation(α',β')`. -/
 theorem blockPermutation_mul (p q : ℕ) (α α' : Perm (Fin p)) (β β' : Perm (Fin q)) :
-    blockPermutation p q (α * α') (β * β') = blockPermutation p q α β * blockPermutation p q α' β' := by
+    blockPermutation p q (α * α') (β * β') =
+      blockPermutation p q α β * blockPermutation p q α' β' := by
   apply Equiv.ext
   intro i
   rw [Equiv.Perm.mul_apply]
@@ -169,7 +172,8 @@ def sortedBlockShuffle (p q : ℕ) (γ : Perm (Fin (p + q))) :
 `(u*v)(i) = u(v(i))`. For `γ ∈ S_N`, with `α = blockRankLeft p q γ` and `β = blockRankRight p
 q γ`, `(sortedBlockShuffle p q γ).perm * blockPermutation p q α β = γ`. -/
 theorem sortedBlockShuffle_factorization (p q : ℕ) (γ : Perm (Fin (p + q))) :
-    (sortedBlockShuffle p q γ).perm * blockPermutation p q (blockRankLeft p q γ) (blockRankRight p q γ) = γ := by
+    (sortedBlockShuffle p q γ).perm *
+      blockPermutation p q (blockRankLeft p q γ) (blockRankRight p q γ) = γ := by
   change (γ * blockPermutationHom p q ((blockRankLeft p q γ).symm, (blockRankRight p q γ).symm)) *
     blockPermutationHom p q (blockRankLeft p q γ, blockRankRight p q γ) = γ
   rw [mul_assoc, ← map_mul]

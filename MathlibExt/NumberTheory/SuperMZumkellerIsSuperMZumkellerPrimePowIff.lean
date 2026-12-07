@@ -155,25 +155,42 @@ private theorem amod16_iff_amod8 (a : ℕ) :
       h1 | h1 | h1 | h1 <;>
     rw [h1] <;> decide
 
+/-- For a prime `p` and `e : ℕ`, some `A ⊆ (p ^ e).divisors` has the same product as its
+complement in `(p ^ e).divisors` if and only if some `S ⊆ {0, …, e}` satisfies
+`2 * ∑ i ∈ S, i = ∑ i ∈ range (e + 1), i`; the two sets correspond via `A = {p ^ i | i ∈ S}`. -/
+private theorem exists_subset_prod_eq_iff_half_sum (p e : ℕ) (hp : p.Prime) :
+    (∃ A : Finset ℕ, A ⊆ (p ^ e).divisors ∧ (∏ d ∈ A, d) = ∏ d ∈ (p ^ e).divisors \ A, d) ↔
+      ∃ S : Finset ℕ, S ⊆ Finset.range (e + 1) ∧
+        2 * ∑ i ∈ S, i = ∑ i ∈ Finset.range (e + 1), i := by
+  rw [Nat.divisors_prime_pow hp e]
+  have key : ∀ S ⊆ Finset.range (e + 1),
+      (∏ d ∈ S.map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩, d) =
+          ∏ d ∈ (Finset.range (e + 1)).map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩ \
+            S.map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩, d ↔
+        2 * ∑ i ∈ S, i = ∑ i ∈ Finset.range (e + 1), i := by
+    intro S hSsub
+    rw [← Finset.map_sdiff, Finset.prod_map, Finset.prod_map]
+    simp only [Function.Embedding.coeFn_mk]
+    rw [Finset.prod_pow_eq_pow_sum, Finset.prod_pow_eq_pow_sum,
+      (Nat.pow_right_injective hp.two_le).eq_iff]
+    have hsd : ∑ i ∈ Finset.range (e + 1) \ S, i + ∑ i ∈ S, i =
+        ∑ i ∈ Finset.range (e + 1), i :=
+      Finset.sum_sdiff hSsub
+    omega
+  constructor
+  · rintro ⟨A, hAsub, hprod⟩
+    obtain ⟨S, hSsub, rfl⟩ := Finset.subset_map_iff.mp hAsub
+    exact ⟨S, hSsub, (key S hSsub).mp hprod⟩
+  · rintro ⟨S, hSsub, hsum⟩
+    exact ⟨S.map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩, Finset.map_subset_map.mpr hSsub,
+      (key S hSsub).mpr hsum⟩
+
 private theorem exists_subset_prod_eq_of_half_sum (p e : ℕ) (hp : p.Prime)
     (S : Finset ℕ) (hSsub : S ⊆ Finset.range (e + 1))
     (hsum : 2 * ∑ i ∈ S, i = ∑ i ∈ Finset.range (e + 1), i) :
     ∃ A : Finset ℕ, A ⊆ (p ^ e).divisors ∧
-      (∏ d ∈ A, d) = ∏ d ∈ (p ^ e).divisors \ A, d := by
-  have hdiv : (p ^ e).divisors =
-      (Finset.range (e + 1)).map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩ :=
-    Nat.divisors_prime_pow hp e
-  rw [hdiv]
-  refine ⟨S.map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩,
-    Finset.map_subset_map.mpr hSsub, ?_⟩
-  rw [← Finset.map_sdiff, Finset.prod_map, Finset.prod_map]
-  simp only [Function.Embedding.coeFn_mk]
-  rw [Finset.prod_pow_eq_pow_sum, Finset.prod_pow_eq_pow_sum]
-  congr 1
-  have hsd : ∑ i ∈ Finset.range (e + 1) \ S, i + ∑ i ∈ S, i =
-      ∑ i ∈ Finset.range (e + 1), i :=
-    Finset.sum_sdiff hSsub
-  omega
+      (∏ d ∈ A, d) = ∏ d ∈ (p ^ e).divisors \ A, d :=
+  (exists_subset_prod_eq_iff_half_sum p e hp).mpr ⟨S, hSsub, hsum⟩
 
 /-- **Super-m-Zumkeller prime powers.** Let $p$ be a prime and $\alpha \ge 1$ an integer. Then
 $p^\alpha$ is super-m-Zumkeller if and only if
@@ -191,42 +208,8 @@ theorem isSuperMZumkeller_prime_pow_iff (p : ℕ)
   set e := a * (a + 1) / 2 with hedef
   constructor
   · intro h
-    obtain ⟨A, hAsub, hprod⟩ := h
-    rw [hT] at hAsub hprod
-    have hdiv : (p ^ e).divisors =
-        (Finset.range (e + 1)).map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩ :=
-      Nat.divisors_prime_pow hp e
-    rw [hdiv] at hAsub
-    set S : Finset ℕ := (Finset.range (e + 1)).filter (fun i => p ^ i ∈ A) with hSdef
-    have hSsub : S ⊆ Finset.range (e + 1) := Finset.filter_subset _ _
-    have hAS : A = Finset.map ⟨(p ^ ·), Nat.pow_right_injective hp.two_le⟩ S := by
-      ext x
-      simp only [Finset.mem_map, Function.Embedding.coeFn_mk, hSdef, Finset.mem_filter]
-      constructor
-      · intro hxA
-        have hxmap := hAsub hxA
-        rw [Finset.mem_map, Function.Embedding.coeFn_mk] at hxmap
-        obtain ⟨i, hi, rfl⟩ := hxmap
-        exact ⟨i, ⟨hi, hxA⟩, rfl⟩
-      · rintro ⟨i, ⟨hi, hpiA⟩, rfl⟩
-        exact hpiA
-    have hprodA : ∏ d ∈ A, d = p ^ (∑ i ∈ S, i) := by
-      rw [hAS, Finset.prod_map]
-      simp only [Function.Embedding.coeFn_mk]
-      exact Finset.prod_pow_eq_pow_sum S (fun i => i) p
-    have hprodC : ∏ d ∈ (p ^ e).divisors \ A, d =
-        p ^ (∑ i ∈ Finset.range (e + 1) \ S, i) := by
-      rw [hdiv, hAS, ← Finset.map_sdiff, Finset.prod_map]
-      simp only [Function.Embedding.coeFn_mk]
-      exact Finset.prod_pow_eq_pow_sum _ _ _
-    rw [hprodA, hprodC] at hprod
-    have hexp : ∑ i ∈ S, i = ∑ i ∈ Finset.range (e + 1) \ S, i :=
-      Nat.pow_right_injective hp.two_le hprod
-    have hsum2 : 2 * ∑ i ∈ S, i = ∑ i ∈ Finset.range (e + 1), i := by
-      have hsd : ∑ i ∈ Finset.range (e + 1) \ S, i + ∑ i ∈ S, i =
-          ∑ i ∈ Finset.range (e + 1), i :=
-        Finset.sum_sdiff hSsub
-      omega
+    rw [IsSuperMZumkeller, hT] at h
+    obtain ⟨S, -, hsum2⟩ := (exists_subset_prod_eq_iff_half_sum p e hp).mp h
     rw [Finset.sum_range_id, Nat.add_sub_cancel] at hsum2
     have hdvd : 4 ∣ e * (e + 1) := by
       have heven : Even ((e + 1) * e) := by

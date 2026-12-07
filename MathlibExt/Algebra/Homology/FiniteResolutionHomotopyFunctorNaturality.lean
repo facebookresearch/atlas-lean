@@ -113,12 +113,12 @@ def finiteResolutionHomotopyFunctorNaturality (e : i ⋙ H ≅ F ⋙ j)
     simp only [CategoryTheory.Functor.comp_map]
     let T (Z : A) : FiniteResolution j (H.obj Z) :=
       ((R Z).mapTarget H e).mapSource F (Iso.refl (F ⋙ j))
-    let φ : Hom (R X) (R Y) f := comparisonHom (R X) (R Y) f hprojP
+    let φ : Hom (R X) (R Y) f := comparisonHomOfProjectiveObjects (R X) (R Y) f hprojP
     let χ : Hom (T X) (T Y) (H.map f) :=
       (φ.mapTarget H e).mapSource F (Iso.refl (F ⋙ j))
-    let βX := comparisonHom (T X) (S (H.obj X)) (𝟙 (H.obj X)) hprojQ
-    let βY := comparisonHom (T Y) (S (H.obj Y)) (𝟙 (H.obj Y)) hprojQ
-    let σ := comparisonHom (S (H.obj X)) (S (H.obj Y)) (H.map f) hprojQ
+    let βX := comparisonHomOfProjectiveObjects (T X) (S (H.obj X)) (𝟙 (H.obj X)) hprojQ
+    let βY := comparisonHomOfProjectiveObjects (T Y) (S (H.obj Y)) (𝟙 (H.obj Y)) hprojQ
+    let σ := comparisonHomOfProjectiveObjects (S (H.obj X)) (S (H.obj Y)) (H.map f) hprojQ
     let q := HomotopyCategory.quotient Q (ComplexShape.down ℕ)
     let a := F.mapHomotopyCategoryFactors (ComplexShape.down ℕ)
     have hχ : χ.map = (F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ.map :=
@@ -147,7 +147,7 @@ def finiteResolutionHomotopyFunctorNaturality (e : i ⋙ H ≅ F ⋙ j)
       simp only [CategoryTheory.Functor.comp_map, CategoryTheory.Functor.comp_obj] at hn
       rw [← hχ] at hn
       exact hn
-    let c (t : H.obj X ⟶ H.obj Y) := comparisonHom (T X) (S (H.obj Y)) t hprojQ
+    let c (t : H.obj X ⟶ H.obj Y) := comparisonHomOfProjectiveObjects (T X) (S (H.obj Y)) t hprojQ
     have hleft := comparisonHomotopy (χ.comp βY)
       (c (H.map f ≫ 𝟙 (H.obj Y))) hprojQ
     have hright := comparisonHomotopy (c (𝟙 (H.obj X) ≫ H.map f))
@@ -183,7 +183,7 @@ theorem finiteResolutionHomotopyFunctorNaturality_hom_app (e : i ⋙ H ≅ F ⋙
     (finiteResolutionHomotopyFunctorNaturality F H e R S hprojP hprojQ).hom.app X =
       (F.mapHomotopyCategoryFactors (ComplexShape.down ℕ)).hom.app ((R X).complex) ≫
         (HomotopyCategory.quotient Q (ComplexShape.down ℕ)).map
-          (comparisonHom (((R X).mapTarget H e).mapSource F (Iso.refl (F ⋙ j)))
+          (comparisonHomOfProjectiveObjects (((R X).mapTarget H e).mapSource F (Iso.refl (F ⋙ j)))
             (S (H.obj X)) (𝟙 (H.obj X)) hprojQ).map :=
   rfl
 
@@ -199,7 +199,7 @@ theorem finiteResolutionHomotopyFunctorNaturality_inv_app (e : i ⋙ H ≅ F ⋙
     (hprojQ : ∀ Q₀ : Q, Projective (j.obj Q₀)) (X : A) :
     (finiteResolutionHomotopyFunctorNaturality F H e R S hprojP hprojQ).inv.app X =
       (HomotopyCategory.quotient Q (ComplexShape.down ℕ)).map
-          (comparisonHom (S (H.obj X))
+          (comparisonHomOfProjectiveObjects (S (H.obj X))
             (((R X).mapTarget H e).mapSource F (Iso.refl (F ⋙ j)))
             (𝟙 (H.obj X)) hprojQ).map ≫
         (F.mapHomotopyCategoryFactors (ComplexShape.down ℕ)).inv.app ((R X).complex) :=

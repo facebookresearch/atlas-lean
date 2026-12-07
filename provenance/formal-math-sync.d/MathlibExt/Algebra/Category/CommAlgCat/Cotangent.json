@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/Cotangent.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2088d28939ccc8f1957f1dc717fc355634379b621eaa67231f896dd520e42f0a",
+      "rationale": "Augmented cotangent functors and universal A-linear Hom/derivation correspondences have independent coefficient universes. The augmentation algebra is an abbrev, its scalar-tower witness a theorem and the derivation type is named CotangentDerivations. Atlas headers, module imports and self-contained documentation describe the augmentation and generator maps. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "199729ac53ab8f8c73d1f6f17883140785047f06092a6f129b014c38aaf228af"
+    }
+  ]
+}

@@ -690,17 +690,17 @@ private noncomputable def tensorRowHomotopyEquiv
       homotopyHomInvId := ?_
       homotopyInvHomId := ?_ }
   · exact (Homotopy.ofEq (by
-      rw [tensorHom_comp_tensorHom]
+      rw [← mapBifunctorMap_comp]
       simp only [Category.comp_id])).trans
         ((mapBifunctorMapHomotopy₂ (𝟙 K) e.homotopyHomInvId
           (curriedTensor (ModuleCat.{u} R)) (ComplexShape.down ℕ)).trans
-            (Homotopy.ofEq (tensorHom_id_id K (P.bicomplex.X a))))
+            (Homotopy.ofEq (mapBifunctorMap_id _ _ K (P.bicomplex.X a))))
   · exact (Homotopy.ofEq (by
-      rw [tensorHom_comp_tensorHom]
+      rw [← mapBifunctorMap_comp]
       simp only [Category.comp_id])).trans
         ((mapBifunctorMapHomotopy₂ (𝟙 K) e.homotopyInvHomId
           (curriedTensor (ModuleCat.{u} R)) (ComplexShape.down ℕ)).trans
-            (Homotopy.ofEq (tensorHom_id_id K (rowHomologyComplex P a))))
+            (Homotopy.ofEq (mapBifunctorMap_id _ _ K (rowHomologyComplex P a))))
 
 private noncomputable def tensorRowHomologyIso
     (K : ChainComplex (ModuleCat.{u} R) ℕ)
@@ -719,8 +719,6 @@ private noncomputable def actualRowPairingComponent
     (tensorObj K (P.bicomplex.X a)).homology q
   exact ChainGradedPairing.pairHomology
       (𝟙 (tensorObj K (P.bicomplex.X a)))
-      (ChainGradedPairing.homologyDescentData
-        (𝟙 (tensorObj K (P.bicomplex.X a))))
       ij.val.1 ij.val.2 ≫
     (homologyIsoOfEq (tensorObj K (P.bicomplex.X a))
       (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -788,8 +786,6 @@ private noncomputable def zeroRowPairingComponent
       ((rowHomotopyEquiv P a).toHomologyIso ij.val.2).hom) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a))))
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
         (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -823,20 +819,18 @@ private theorem actualRowPairingComponent_comp_tensorRowHomologyIso_hom
     exact (ChainGradedPairing.pair_naturality PC PQ
       (𝟙 K) g tg (by simp [PC, PQ, tg]) i j).symm
   have hnat := ChainGradedPairing.pairHomology_naturality
-    PC (ChainGradedPairing.homologyDescentData PC)
-    PQ (ChainGradedPairing.homologyDescentData PQ)
+    PC
+    PQ
     (𝟙 K) g tg hpair ij.val.1 ij.val.2
   unfold actualRowPairingComponent zeroRowPairingComponent
   change
     (ChainGradedPairing.pairHomology PC
-          (ChainGradedPairing.homologyDescentData PC)
           ij.val.1 ij.val.2 ≫
         (homologyIsoOfEq (tensorObj K C)
           (Finset.mem_antidiagonal.mp ij.property)).hom) ≫
       homologyMap tg q =
     (𝟙 (K.homology ij.val.1) ⊗ₘ homologyMap g ij.val.2) ≫
       ChainGradedPairing.pairHomology PQ
-        (ChainGradedPairing.homologyDescentData PQ)
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K Q)
         (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -1677,8 +1671,7 @@ private theorem zeroRowPairCycles_shifted_coordinate
         (P.bicomplex.X a).cyclesMap (rowProjection P a) j) ≫
       ChainGradedPairing.pairCycles
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a)))) i j ≫
+         i j ≫
       (cyclesIsoOfEq (tensorObj K (rowHomologyComplex P a)) h).hom ≫
       tensorZeroRowFiniteCyclesMap K P a q =
     (𝟙 (K.cycles i) ⊗ₘ (P.bicomplex.X a).homologyπ j) ≫
@@ -1713,8 +1706,7 @@ private theorem zeroRowPairHomology_shifted_coordinate
     (𝟙 (K.homology i) ⊗ₘ homologyMap (rowProjection P a) j) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a)))) i j ≫
+         i j ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a)) h).hom ≫
       (tensorZeroRowHomologyFiniteIso K P a q).hom =
     (shiftedTensorRowHomologyIsoOfEq K P a i j q h).inv ≫
@@ -2025,8 +2017,6 @@ private theorem biproduct_ι_comp_kunnethEvaluationIso_inv_comp_zeroRowPairing
         ((rowHomotopyEquiv P a).toHomologyIso ij.val.2).hom) ≫
         ChainGradedPairing.pairHomology
           (𝟙 (tensorObj K (rowHomologyComplex P a)))
-          (ChainGradedPairing.homologyDescentData
-            (𝟙 (tensorObj K (rowHomologyComplex P a))))
           ij.val.1 ij.val.2 ≫
         (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
           (Finset.mem_antidiagonal.mp ij.property)).hom := by
@@ -2079,8 +2069,6 @@ private theorem zeroRowPairingComponent_comp_tensorZeroRowHomologyFiniteIso_hom
         homologyMap (rowProjection P a) ij.val.2) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a))))
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
         (Finset.mem_antidiagonal.mp ij.property)).hom ≫

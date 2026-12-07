@@ -7,6 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
+/-
+Author: @toskua
+-/
+
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.Basic
@@ -59,6 +63,8 @@ def degreeMap (n : ℕ) :
 
 omit [IsScalarTower k A A] [SMulCommClass k A A] [IsScalarTower k B B]
   [SMulCommClass k B B] in
+/-- On a pure coefficient tensor, the degree map applies f to its coefficient and g to each
+algebra factor. The ring, algebra and coefficient carrier universes remain independent. -/
 theorem degreeMap_tprod (n : ℕ) (m : M) (a : Fin n → A) :
     degreeMap g f n (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       f m ⊗ₜ[k] PiTensorProduct.tprod k (fun i => g (a i)) := by
@@ -66,6 +72,8 @@ theorem degreeMap_tprod (n : ℕ) (m : M) (a : Fin n → A) :
   rfl
 
 include hl hr in
+/-- The two compatible coefficient action squares and multiplicativity of g make each
+degree map commute with every nonunital Hochschild face. -/
 theorem degreeMap_face (n : ℕ) (i : Fin (n + 2)) :
     face lA rA hA n i ≫ ModuleCat.ofHom (degreeMap g f n) =
       ModuleCat.ofHom (degreeMap g f (n + 1)) ≫ face lB rB hB n i := by
@@ -127,5 +135,79 @@ theorem complexMap_f_tprod (n : ℕ) (m : M) (a : Fin n → A) :
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       f m ⊗ₜ[k] PiTensorProduct.tprod k (fun i => g (a i)) :=
   degreeMap_tprod g f n m a
+
+
+/-- Identity algebra and coefficient maps give the identity semisimplicial bar map. -/
+theorem barMap_id :
+    barMap lA rA hA lA rA hA (NonUnitalAlgHom.id k A) LinearMap.id
+      (fun _ _ => rfl) (fun _ _ => rfl) = 𝟙 (bar lA rA hA) := by
+  apply NatTrans.ext
+  funext a
+  apply ModuleCat.hom_ext
+  change degreeMap (NonUnitalAlgHom.id k A) (LinearMap.id : M →ₗ[k] M) a.unop.len =
+    (LinearMap.id : M ⊗[k] TensorPower k a.unop.len A →ₗ[k] _)
+  apply ModuleCat.Algebra.Hochschild.tensorPower_ext
+  intro m b
+  rw [degreeMap_tprod]
+  rfl
+
+/-- Identity algebra and coefficient maps give the identity nonunital Hochschild chain map. -/
+theorem complexMap_id :
+    complexMap lA rA hA lA rA hA (NonUnitalAlgHom.id k A) LinearMap.id
+      (fun _ _ => rfl) (fun _ _ => rfl) = 𝟙 (complex lA rA hA) := by
+  change (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex _).map
+    (barMap lA rA hA lA rA hA (NonUnitalAlgHom.id k A) LinearMap.id
+      (fun _ _ => rfl) (fun _ _ => rfl)) = _
+  rw [barMap_id]
+  exact (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex
+    (ModuleCat.{max u v w} k)).map_id (bar lA rA hA)
+
+variable {C : Type v} [NonUnitalRing C] [Module k C]
+  [IsScalarTower k C C] [SMulCommClass k C C]
+  {P : Type w} [AddCommGroup P] [Module k P]
+  (lC : C →ₙₐ[k] Module.End k P) (rC : Cᵐᵒᵖ →ₙₐ[k] Module.End k P)
+  (hC : ∀ a b m, lC a (rC b m) = rC b (lC a m))
+  (g' : B →ₙₐ[k] C) (f' : N →ₗ[k] P)
+  (hl' : ∀ a m, f' (lB a m) = lC (g' a) (f' m))
+  (hr' : ∀ a m, f' (rB (MulOpposite.op a) m) = rC (MulOpposite.op (g' a)) (f' m))
+
+/-- Composing compatible algebra and coefficient maps composes their semisimplicial bar maps.
+The two action squares for the composite follow from those of its factors. -/
+theorem barMap_comp :
+    barMap lA rA hA lC rC hC (g'.comp g) (f'.comp f)
+      (fun a m => (congrArg f' (hl a m)).trans (hl' (g a) (f m)))
+      (fun a m => (congrArg f' (hr a m)).trans (hr' (g a) (f m))) =
+    barMap lA rA hA lB rB hB g f hl hr ≫
+      barMap lB rB hB lC rC hC g' f' hl' hr' := by
+  apply NatTrans.ext
+  funext a
+  apply ModuleCat.hom_ext
+  change degreeMap (g'.comp g) (f'.comp f) a.unop.len =
+    (degreeMap g' f' a.unop.len).comp (degreeMap g f a.unop.len)
+  apply ModuleCat.Algebra.Hochschild.tensorPower_ext
+  intro m b
+  rw [LinearMap.comp_apply, degreeMap_tprod, degreeMap_tprod, degreeMap_tprod]
+  rfl
+
+/-- Composing compatible algebra and coefficient maps composes their nonunital Hochschild
+chain maps, by functoriality of the semisimplicial alternating-face construction. -/
+theorem complexMap_comp :
+    complexMap lA rA hA lC rC hC (g'.comp g) (f'.comp f)
+      (fun a m => (congrArg f' (hl a m)).trans (hl' (g a) (f m)))
+      (fun a m => (congrArg f' (hr a m)).trans (hr' (g a) (f m))) =
+    complexMap lA rA hA lB rB hB g f hl hr ≫
+      complexMap lB rB hB lC rC hC g' f' hl' hr' := by
+  change (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex _).map
+    (barMap lA rA hA lC rC hC (g'.comp g) (f'.comp f)
+      (fun a m => (congrArg f' (hl a m)).trans (hl' (g a) (f m)))
+      (fun a m => (congrArg f' (hr a m)).trans (hr' (g a) (f m)))) = _
+  rw [barMap_comp
+    (lA := lA) (rA := rA) (hA := hA) (lB := lB) (rB := rB) (hB := hB)
+    (g := g) (f := f) (hl := hl) (hr := hr)
+    (lC := lC) (rC := rC) (hC := hC) (g' := g') (f' := f') (hl' := hl') (hr' := hr')]
+  exact (AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex
+    (ModuleCat.{max u v w} k)).map_comp
+      (barMap lA rA hA lB rB hB g f hl hr)
+      (barMap lB rB hB lC rC hC g' f' hl' hr')
 
 end ModuleCat.Algebra.Hochschild.NonUnital

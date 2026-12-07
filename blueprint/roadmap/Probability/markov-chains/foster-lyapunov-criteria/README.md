@@ -5,3 +5,6 @@ Drift conditions on a function of the state that prove recurrence and positive r
 - [Foster's recurrence criterion](foster-s-recurrence-criterion.md)
 - [Foster's criterion for positive recurrence](foster-s-criterion-for-positive-recurrence.md)
 - [Drift and hitting bounds for iterated random maps](drift-and-hitting-bounds-for-iterated-random-map/README.md)
+- [Return Paths](return-paths.md)
+- [Is Recurrent](is-recurrent.md)
+- [Step Mean](step-mean.md)

@@ -44,7 +44,8 @@ theorem HorseshoeData.extendedSplitting_section (H : HorseshoeData S hS) (q : �
     have hn (k : ℕ) (hk : k = q)
         (he : ComplexShape.embeddingUpNat.f k = (q : ℤ)) :
         ((H.split k).ofIso
-          (HomologicalComplex.extendDiagramEvalIso H.diagram ComplexShape.embeddingUpNat k q he).symm).s =
+          (H.diagram.mapNatIso
+            (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso C he)).symm).s =
         (H.res₃.cochainComplexXIso q q rfl).hom ≫ (H.split q).s ≫
           (H.res₂.cochainComplexXIso q q rfl).inv := by
       subst k
@@ -73,7 +74,8 @@ theorem HorseshoeData.extendedSplitting_retraction (H : HorseshoeData S hS) (q :
     have hn (k : ℕ) (hk : k = q)
         (he : ComplexShape.embeddingUpNat.f k = (q : ℤ)) :
         ((H.split k).ofIso
-          (HomologicalComplex.extendDiagramEvalIso H.diagram ComplexShape.embeddingUpNat k q he).symm).r =
+          (H.diagram.mapNatIso
+            (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso C he)).symm).r =
         (H.res₂.cochainComplexXIso q q rfl).hom ≫ (H.split q).r ≫
           (H.res₁.cochainComplexXIso q q rfl).inv := by
       subst k
@@ -267,7 +269,7 @@ theorem HorseshoeData.extMk_original_boundary (H : HorseshoeData S hS)
   rw [Abelian.Ext.comp_hom, H.res₃.extMk_hom_original_cocycle,
     H.res₁.extMk_hom_original_cocycle]
   dsimp only [ShiftedHom.comp]
-  have ht := CategoryTheory.triangle_boundary_transport
+  have ht := CategoryTheory.ShiftedHom.comp_iso_transport
     (asIso (DerivedCategory.Q.map H.res₃.ι'))
     (asIso (DerivedCategory.Q.map H.res₁.ι'))
     hS.extClass.hom (DerivedCategory.triangleOfSESδ H.extended_shortExact) ha (q : ℤ)

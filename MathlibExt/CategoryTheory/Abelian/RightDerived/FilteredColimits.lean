@@ -115,8 +115,8 @@ def comparison (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) :
       RightDerivedDiagram.flipped Φ ⋙ (colim : (J ⥤ E) ⥤ E) :=
     colimitIsoFlipCompColim (underlying Φ)
   exact NatIso.rightDerived σ n ≪≫
-    ((RightDerivedDiagram.flipped Φ).rightDerivedCompIsoOfPreservesHomology
-      (colim : (J ⥤ E) ⥤ E) n).symm ≪≫
+    (RightDerivedDiagram.flipped Φ).rightDerivedCompIso
+      (colim : (J ⥤ E) ⥤ E) n ≪≫
     Functor.isoWhiskerRight (RightDerivedDiagram.flippedIso Φ n) (colim : (J ⥤ E) ⥤ E) ≪≫
     (colimitIsoFlipCompColim (RightDerivedDiagram.diagram Φ n)).symm
 
@@ -131,8 +131,8 @@ theorem comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) :
       colimitIsoFlipCompColim (underlying Φ)
     (comparison Φ n).hom =
       (NatIso.rightDerived σ n).hom ≫
-        ((RightDerivedDiagram.flipped Φ).rightDerivedCompIsoOfPreservesHomology
-          (colim : (J ⥤ E) ⥤ E) n).inv ≫
+        ((RightDerivedDiagram.flipped Φ).rightDerivedCompIso
+          (colim : (J ⥤ E) ⥤ E) n).hom ≫
         (Functor.isoWhiskerRight (RightDerivedDiagram.flippedIso Φ n) (colim : (J ⥤ E) ⥤ E)).hom ≫
         (colimitIsoFlipCompColim (RightDerivedDiagram.diagram Φ n)).inv := rfl
 
@@ -158,7 +158,7 @@ theorem rightDerived_ι_comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) (j : J)
   let σ : colimit (underlying Φ) ≅ F ⋙ U := colimitIsoFlipCompColim (underlying Φ)
   let σQ := colimitIsoFlipCompColim Q
   let a := NatIso.rightDerived σ n
-  let c := F.rightDerivedCompIsoOfPreservesHomology U n
+  let c := (F.rightDerivedCompIso U n).symm
   let e := RightDerivedDiagram.flippedIso Φ n
   let w := Functor.isoWhiskerRight e U
   let κ := targetCoprojection (E := E) j
@@ -173,7 +173,7 @@ theorem rightDerived_ι_comparison_hom (Φ : J ⥤ (C ⥤+ E)) (n : ℕ) (j : J)
       (congrArg (fun η => NatTrans.rightDerived η n) hι)
   have h2 : NatTrans.rightDerived ν n ≫ c.inv =
       v.inv ≫ Functor.whiskerLeft (F.rightDerived n) κ :=
-    Functor.rightDerivedCompIsoOfPreservesHomology_inv_naturality_target
+    Functor.rightDerivedCompIso_hom_naturality_target
       F ((evaluation J E).obj j) U κ n
   have h3 : Functor.whiskerLeft (F.rightDerived n) κ ≫ w.hom =
       v.hom ≫ Functor.whiskerLeft Q.flip κ := by

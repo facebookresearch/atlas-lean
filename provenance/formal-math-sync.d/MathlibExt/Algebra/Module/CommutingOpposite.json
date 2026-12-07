@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Module/CommutingOpposite.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a10bb24c0ac1c9a6e91457fa7c08d35d1e02c850efe83ad2a633f61ff7dc1bae",
+      "rationale": "Retain the opposite module action constructed from commuting scalar operators and its scalar/precomposition coordinate laws over a semiring. Remove the redundant actionsComm self-specialization; callers may use oppositeOfCommutingAction_smulComm with R=A directly. Preserve all module, commutation and universe assumptions. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "07c3a331b72fec9591815aaabb910e6efb2e890abace12d16d70b335e03ac04b"
+    }
+  ]
+}

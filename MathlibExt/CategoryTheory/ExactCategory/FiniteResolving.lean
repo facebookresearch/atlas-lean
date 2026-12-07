@@ -18,9 +18,9 @@ public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 # Finite resolving additive functors
 
 Let `P` be a preadditive category, `A` an abelian category, and
-`i : P → A` an additive functor. Kernel-resolving data represent the
-kernel of each epimorphism between mapped source objects by a source
-object and inclusion. Projective-resolving data additionally require
+`i : P → A` an additive functor. For each source morphism f whose
+image i(f) is an epimorphism, kernel-resolving data represent the kernel
+of i(f) by a source object and inclusion. Projective-resolving data additionally require
 each `i(P₀)` to be projective in `A`; finite-resolving data require a
 finite resolution of every object of `A` by mapped objects of `P`.
 -/
@@ -62,7 +62,7 @@ preadditive and `A` abelian, the map `ι : K → P₁` becomes the kernel
 inclusion of `i(f) : i(P₁) → i(P₂)` after applying `i`. -/
   ι : K ⟶ P₁
   /-- For a kernel lift of `f : P₁ → P₂` along an additive functor
-`i : P → A`, the source inclusion has zero composite `ι ≫ f = 0`.
+`i : P → A`, the source map has zero composite `ι ≫ f = 0`.
 This is the short-complex relation in the preadditive source category. -/
   zero : ι ≫ f = 0
   /-- For a kernel lift along an additive functor `i : P → A`, where `A`

@@ -71,7 +71,8 @@ theorem descentBinomial_rotation_average_two
         cyclicDescentNumber_headFixing (n + 1) π (Nat.zero_lt_succ _)]
     have hd : descentNumber π < n + 1 := descentNumber_lt π (Nat.zero_lt_succ _)
     change (∑ r : Fin (n + 2),
-      (descentBinomialPolynomial (n + 2) (descentNumber (σ * finRotate (n + 2) ^ r.val))).eval 2) = _
+      (descentBinomialPolynomial (n + 2)
+        (descentNumber (σ * finRotate (n + 2) ^ r.val))).eval 2) = _
     rw [sum_descentNumber_rotations σ
       (fun d => (descentBinomialPolynomial (n + 2) d).eval 2), hcyc, Nat.add_sub_cancel]
     rw [descentBinomialPolynomial_eval_two (n + 2) (descentNumber π) (by omega) (by omega),
@@ -103,16 +104,8 @@ theorem descentBinomial_rotation_average_two_inverse
       2 * (descentBinomialPolynomial n (descentNumber π)).eval 2 := by
   classical
   simp_rw [rotationPower_inverse]
-  have h := Fintype.sum_equiv (Equiv.neg (Fin (n + 1)))
-    (fun r : Fin (n + 1) =>
-      (descentBinomialPolynomial (n + 1)
-        (descentNumber ((finRotate (n + 1) ^ r₀.val * headFixingHom n π) *
-          finRotate (n + 1) ^ (-r).val))).eval 2)
-    (fun r : Fin (n + 1) =>
-      (descentBinomialPolynomial (n + 1)
-        (descentNumber ((finRotate (n + 1) ^ r₀.val * headFixingHom n π) *
-          finRotate (n + 1) ^ r.val))).eval 2)
-    (fun _ => rfl)
-  exact h.trans (descentBinomial_rotation_average_two n r₀ π)
+  rw [← descentBinomial_rotation_average_two n r₀ π]
+  symm
+  exact (Equiv.sum_comp (Equiv.neg (Fin (n + 1))) _).symm
 
 end Equiv.Perm

@@ -25,7 +25,6 @@ permutation is `s_f * s_g`, using permutation multiplication `(p*q)(i) = p(q(i))
 For alphabets `Fin a` and `Fin b`, the combined labels flatten to `Fin(b*a)` with value `a *
 g(s_f⁻¹ i) + f i`, and the same sorting product is preserved.
 
-Reference: Knuth, *The Art of Computer Programming*, Volume 3, Chapter 5.
 -/
 
 @[expose] public section
@@ -116,7 +115,8 @@ def successiveStableLabelsEquiv (n : ℕ) (α β : Type*) [LinearOrder α] [Line
 increasing for lexicographic order. Its value on `(i,j)` is the finite index with
 natural-number value `b*i.val + j.val`. -/
 theorem strictMono_finProdFinEquiv (a b : ℕ) :
-    StrictMono (fun z : Fin a ×ₗ Fin b => (finProdFinEquiv : Fin a × Fin b ≃ Fin (a * b)) (ofLex z)) := by
+    StrictMono (fun z : Fin a ×ₗ Fin b =>
+      (finProdFinEquiv : Fin a × Fin b ≃ Fin (a * b)) (ofLex z)) := by
   rintro ⟨x₁, x₂⟩ ⟨y₁, y₂⟩ h
   obtain hfirst | ⟨heq, hsecond⟩ := Prod.Lex.toLex_lt_toLex.mp h
   · change x₂.val + b * x₁.val < y₂.val + b * y₁.val

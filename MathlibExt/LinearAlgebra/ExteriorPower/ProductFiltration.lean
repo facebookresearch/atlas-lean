@@ -46,6 +46,12 @@ variable (R : Type u) [CommRing R]
   (M : Type v) [AddCommGroup M] [Module R M]
   (N : Type w) [AddCommGroup N] [Module R N]
 
+-- Bind the native exterior-power subgroup structure to the given scalar ring.
+scoped instance (P : Type*) [AddCommGroup P] [Module R P] (m : ℕ) :
+    AddCommGroup (⋀[R]^m P) :=
+  Submodule.addCommGroup (R := R) (M := ExteriorAlgebra R P)
+    (ExteriorAlgebra.exteriorPower R m P)
+
 /-- For m : ℕ, Index m is the subtype of pairs (i, j) : ℕ × ℕ satisfying i + j = m. It indexes
 every complementary mixed weight in degree m, including (0, m) and (m, 0). -/
 abbrev Index (m : ℕ) := {p : ℕ × ℕ // p.1 + p.2 = m}
@@ -93,6 +99,11 @@ def filtration (m q : ℕ) : Submodule R (⋀[R]^m (M × N)) where
   smul_mem' := by
     intro r z hz p hp
     rw [map_smul, hz p hp, smul_zero]
+
+-- The stage inherits its native subgroup structure over the same ring R.
+scoped instance (m q : ℕ) : AddCommGroup (filtration R M N m q) :=
+  Submodule.addCommGroup (R := R) (M := ⋀[R]^m (M × N))
+    (filtration R M N m q)
 
 theorem filtration_antitone (m : ℕ) {q q' : ℕ} (h : q ≤ q') :
     filtration R M N m q' ≤ filtration R M N m q := by
@@ -198,18 +209,16 @@ def associatedGradedEquiv (m q : ℕ) (hq : q ≤ m) :
     associatedGraded R M N m q ≃ₗ[R]
       (⋀[R]^q M) ⊗[R] (⋀[R]^(m - q) N) :=
   by
-    let eQ := Submodule.quotEquivOfEq (nextStage R M N m q)
+    let eQ := Submodule.quotEquivOfEq (R := R) (M := filtration R M N m q)
+      (nextStage R M N m q)
       (gradeProjection R M N m q hq).ker (gradeProjection_ker R M N m q hq).symm
-    let eP := (gradeProjection R M N m q hq).quotKerEquivOfSurjective
+    let eP := LinearMap.quotKerEquivOfSurjective (R := R)
+      (M := filtration R M N m q)
+      (M₂ := Piece R M N m (index m q hq))
+      (gradeProjection R M N m q hq)
       (gradeProjection_surjective R M N m q hq)
     let e := eQ.trans eP
-    exact
-      { toFun := fun x => e x
-        invFun := fun x => e.symm x
-        left_inv := fun x => e.symm_apply_apply x
-        right_inv := fun x => e.apply_symm_apply x
-        map_add' := fun x y => e.map_add x y
-        map_smul' := fun r x => e.map_smul r x }
+    exact e
 
 /-- Let R be a commutative ring and M and N R-modules. In exterior degree m, let F_m^q consist of
 elements whose mixed coordinates of first degree below q are zero. For q ≤ m and z : F_m^q,
@@ -217,19 +226,31 @@ associatedGradedEquiv R M N m q hq [z] = coordinate R M N m (q, m − q) z.val. 
 in the quotient by nextStage. -/
 theorem associatedGradedEquiv_mk (m q : ℕ) (hq : q ≤ m)
     (z : filtration R M N m q) :
-    associatedGradedEquiv R M N m q hq (Submodule.Quotient.mk z) =
+    associatedGradedEquiv R M N m q hq
+      (Submodule.Quotient.mk (p := nextStage R M N m q) z) =
       coordinate R M N m (index m q hq) z.val := by
-  let eQ := Submodule.quotEquivOfEq (nextStage R M N m q)
+  let eQ := Submodule.quotEquivOfEq (R := R) (M := filtration R M N m q)
+      (nextStage R M N m q)
     (gradeProjection R M N m q hq).ker (gradeProjection_ker R M N m q hq).symm
-  let eP := (gradeProjection R M N m q hq).quotKerEquivOfSurjective
+  let eP := LinearMap.quotKerEquivOfSurjective (R := R)
+    (M := filtration R M N m q)
+    (M₂ := Piece R M N m (index m q hq))
+    (gradeProjection R M N m q hq)
     (gradeProjection_surjective R M N m q hq)
-  have hQ : eQ (Submodule.Quotient.mk z) = Submodule.Quotient.mk z :=
-    Submodule.quotEquivOfEq_mk (nextStage R M N m q)
+  have hQ : eQ (Submodule.Quotient.mk (p := nextStage R M N m q) z) =
+      Submodule.Quotient.mk (p := (gradeProjection R M N m q hq).ker) z :=
+    Submodule.quotEquivOfEq_mk (R := R) (M := filtration R M N m q)
+      (nextStage R M N m q)
       (gradeProjection R M N m q hq).ker (gradeProjection_ker R M N m q hq).symm z
-  have hP : eP (Submodule.Quotient.mk z) = gradeProjection R M N m q hq z :=
-    LinearMap.quotKerEquivOfSurjective_apply_mk (gradeProjection R M N m q hq)
+  have hP : eP (Submodule.Quotient.mk (p := (gradeProjection R M N m q hq).ker) z) =
+      gradeProjection R M N m q hq z :=
+    LinearMap.quotKerEquivOfSurjective_apply_mk (R := R)
+      (M := filtration R M N m q)
+      (M₂ := Piece R M N m (index m q hq))
+      (gradeProjection R M N m q hq)
       (gradeProjection_surjective R M N m q hq) z
-  change eP (eQ (Submodule.Quotient.mk z)) = gradeProjection R M N m q hq z
+  change eP (eQ (Submodule.Quotient.mk (p := nextStage R M N m q) z)) =
+    gradeProjection R M N m q hq z
   exact (congrArg eP hQ).trans hP
 
 section Transport
@@ -244,6 +265,11 @@ transportedFiltration R M N e m q is the inverse image θ_m⁻¹(F_m^q) in ⋀[R
 is the product filtration defined by zero coordinates of first weight below q. -/
 def transportedFiltration (m q : ℕ) : Submodule R (⋀[R]^m W) :=
   (filtration R M N m q).comap (exteriorPower.mapEquiv R W m e).toLinearMap
+
+-- The transported stage uses the native subgroup structure over R as well.
+scoped instance (m q : ℕ) : AddCommGroup (transportedFiltration R M N e m q) :=
+  Submodule.addCommGroup (R := R) (M := ⋀[R]^m W)
+    (transportedFiltration R M N e m q)
 
 theorem transportedFiltration_zero (m : ℕ) : transportedFiltration R M N e m 0 = ⊤ := by
   rw [transportedFiltration, filtration_zero, Submodule.comap_top]
@@ -304,19 +330,17 @@ def transportedAssociatedGradedEquiv (m q : ℕ) (hq : q ≤ m) :
     transportedAssociatedGraded R M N e m q ≃ₗ[R]
       (⋀[R]^q M) ⊗[R] (⋀[R]^(m - q) N) :=
   by
-    let eQ := Submodule.quotEquivOfEq (transportedNextStage R M N e m q)
+    let eQ := Submodule.quotEquivOfEq (R := R) (M := transportedFiltration R M N e m q)
+      (transportedNextStage R M N e m q)
       (transportedGradeProjection R M N e m q hq).ker
       (transportedGradeProjection_ker R M N e m q hq).symm
-    let eP := (transportedGradeProjection R M N e m q hq).quotKerEquivOfSurjective
+    let eP := LinearMap.quotKerEquivOfSurjective (R := R)
+      (M := transportedFiltration R M N e m q)
+      (M₂ := Piece R M N m (index m q hq))
+      (transportedGradeProjection R M N e m q hq)
       (transportedGradeProjection_surjective R M N e m q hq)
     let eG := eQ.trans eP
-    exact
-      { toFun := fun x => eG x
-        invFun := fun x => eG.symm x
-        left_inv := fun x => eG.symm_apply_apply x
-        right_inv := fun x => eG.apply_symm_apply x
-        map_add' := fun x y => eG.map_add x y
-        map_smul' := fun r x => eG.map_smul r x }
+    exact eG
 
 /-- Let R be a commutative ring and M and N R-modules. Let W be an R-module and e : W ≃ₗ[R] M × N
 a module decomposition. Write θ_m = ⋀^m e for its exterior-power equivalence. For q ≤ m and z
@@ -326,26 +350,38 @@ This representative is supplied by the inverse stage equivalence applied to the 
 section. -/
 def transportedMixedClass (m q : ℕ) (hq : q ≤ m)
     (z : Piece R M N m (index m q hq)) : transportedAssociatedGraded R M N e m q :=
-  Submodule.Quotient.mk
+  Submodule.Quotient.mk (p := transportedNextStage R M N e m q)
     ((transportedStageEquiv R M N e m q).symm (gradeSection R M N m q hq z))
 
 theorem transportedAssociatedGradedEquiv_mk (m q : ℕ) (hq : q ≤ m)
     (z : transportedFiltration R M N e m q) :
-    transportedAssociatedGradedEquiv R M N e m q hq (Submodule.Quotient.mk z) =
+    transportedAssociatedGradedEquiv R M N e m q hq
+      (Submodule.Quotient.mk (p := transportedNextStage R M N e m q) z) =
       transportedGradeProjection R M N e m q hq z := by
-  let eQ := Submodule.quotEquivOfEq (transportedNextStage R M N e m q)
+  let eQ := Submodule.quotEquivOfEq (R := R) (M := transportedFiltration R M N e m q)
+      (transportedNextStage R M N e m q)
     (transportedGradeProjection R M N e m q hq).ker
     (transportedGradeProjection_ker R M N e m q hq).symm
-  let eP := (transportedGradeProjection R M N e m q hq).quotKerEquivOfSurjective
+  let eP := LinearMap.quotKerEquivOfSurjective (R := R)
+    (M := transportedFiltration R M N e m q)
+    (M₂ := Piece R M N m (index m q hq))
+    (transportedGradeProjection R M N e m q hq)
     (transportedGradeProjection_surjective R M N e m q hq)
-  have hQ : eQ (Submodule.Quotient.mk z) = Submodule.Quotient.mk z :=
-    Submodule.quotEquivOfEq_mk (transportedNextStage R M N e m q)
+  have hQ : eQ (Submodule.Quotient.mk (p := transportedNextStage R M N e m q) z) =
+      Submodule.Quotient.mk (p := (transportedGradeProjection R M N e m q hq).ker) z :=
+    Submodule.quotEquivOfEq_mk (R := R) (M := transportedFiltration R M N e m q)
+      (transportedNextStage R M N e m q)
       (transportedGradeProjection R M N e m q hq).ker
       (transportedGradeProjection_ker R M N e m q hq).symm z
-  have hP : eP (Submodule.Quotient.mk z) = transportedGradeProjection R M N e m q hq z :=
-    LinearMap.quotKerEquivOfSurjective_apply_mk (transportedGradeProjection R M N e m q hq)
+  have hP : eP (Submodule.Quotient.mk (p := (transportedGradeProjection R M N e m q hq).ker) z) =
+      transportedGradeProjection R M N e m q hq z :=
+    LinearMap.quotKerEquivOfSurjective_apply_mk (R := R)
+      (M := transportedFiltration R M N e m q)
+      (M₂ := Piece R M N m (index m q hq))
+      (transportedGradeProjection R M N e m q hq)
       (transportedGradeProjection_surjective R M N e m q hq) z
-  change eP (eQ (Submodule.Quotient.mk z)) = transportedGradeProjection R M N e m q hq z
+  change eP (eQ (Submodule.Quotient.mk (p := transportedNextStage R M N e m q) z)) =
+    transportedGradeProjection R M N e m q hq z
   exact (congrArg eP hQ).trans hP
 
 /-- Let R be a commutative ring and M and N R-modules. Let W be an R-module and e : W ≃ₗ[R] M × N

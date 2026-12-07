@@ -11,6 +11,9 @@ module
 
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientHomogeneous
 public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientNaturality
+public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.CoefficientAction
+public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Canonical
+meta import Mathlib.Tactic.Abel
 
 /-!
 # Exterior-first Chevalley–Eilenberg chains with coefficients
@@ -60,6 +63,152 @@ abbrev coefficientChainObject (n : ℕ) : ModuleCat.{max u v w} R :=
   ModuleCat.of R ((⋀[R]^n L) ⊗[R] M)
 
 variable [LieRingModule L M] [LieModule R L M]
+
+private def coefficientActionSum (n : ℕ) (v : Fin (n + 1) → L) (m : M) :
+    ExteriorAlgebra R L ⊗[R] M :=
+  ∑ i : Fin (n + 1), (-1 : R) ^ (i.val + 1) •
+    (ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove) ⊗ₜ[R] ⁅v i, m⁆)
+
+omit [LieModule R L M] in
+private theorem coefficientActionSum_cons (n : ℕ) (x : L)
+    (v : Fin (n + 1) → L) (m : M) :
+    coefficientActionSum R L M (n + 1) (Fin.cons x v) m =
+      -(ExteriorAlgebra.ιMulti R (n + 1) v ⊗ₜ[R] ⁅x, m⁆) -
+        coefficientInsertion R L M x (coefficientActionSum R L M n v m) := by
+  have hzero : Fin.cons x v ∘ (0 : Fin (n + 2)).succAbove = v := by
+    funext j
+    rfl
+  have hsucc (i : Fin (n + 1)) :
+      Fin.cons x v ∘ i.succ.succAbove = Fin.cons x (v ∘ i.succAbove) := by
+    funext j
+    refine Fin.cases ?_ (fun k => ?_) j
+    · rw [Function.comp_apply, Fin.succ_succAbove_zero]
+      rfl
+    · rw [Function.comp_apply, Fin.succ_succAbove_succ]
+      rfl
+  rw [coefficientActionSum, Fin.sum_univ_succ, hzero]
+  simp only [Fin.val_zero, zero_add, pow_one, Fin.cons_zero, sub_eq_add_neg]
+  congr 1
+  rw [coefficientActionSum, map_sum, ← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  have htail : Matrix.vecTail (Fin.cons x (v ∘ i.succAbove)) = v ∘ i.succAbove := by
+    funext j
+    rfl
+  rw [hsucc, ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, htail]
+  simp only [Fin.cons_succ, map_smul, coefficientInsertion_tmul, Fin.val_succ]
+  rw [pow_succ, mul_neg_one]
+  change (((-((-1 : R) ^ (i.val + 1))) •
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+      ⊗ₜ[R] ⁅v i, m⁆) =
+    -((((-1 : R) ^ (i.val + 1)) •
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+      ⊗ₜ[R] ⁅v i, m⁆)
+  exact (congrArg (fun a : ExteriorAlgebra R L => a ⊗ₜ[R] ⁅v i, m⁆)
+    (neg_smul ((-1 : R) ^ (i.val + 1))
+      (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))).trans
+        (TensorProduct.neg_tmul
+          (((-1 : R) ^ (i.val + 1)) •
+            (ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R n (v ∘ i.succAbove)))
+          ⁅v i, m⁆)
+
+private theorem coefficientBoundary_ιMulti_split (n : ℕ) :
+    ∀ (v : Fin (n + 1) → L) (m : M),
+      coefficientBoundary R L M (ExteriorAlgebra.ιMulti R (n + 1) v ⊗ₜ[R] m) =
+        boundary R L (ExteriorAlgebra.ιMulti R (n + 1) v) ⊗ₜ[R] m +
+          coefficientActionSum R L M n v m := by
+  induction n with
+  | zero =>
+      intro v m
+      have haction : coefficientActionSum R L M 0 v m =
+          -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        unfold coefficientActionSum
+        simp only [ExteriorAlgebra.ιMulti_zero_apply]
+        change (∑ i : Fin 1, (-1 : R) ^ (i.val + 1) •
+          ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆)) = _
+        rw [Fin.sum_univ_one (fun i : Fin 1 => (-1 : R) ^ (i.val + 1) •
+          ((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v i, m⁆))]
+        simp only [Fin.val_zero, zero_add, pow_one]
+        change (((-1 : R) • (1 : ExteriorAlgebra R L)) ⊗ₜ[R] ⁅v 0, m⁆) =
+          -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆)
+        exact (congrArg (fun a : ExteriorAlgebra R L => a ⊗ₜ[R] ⁅v 0, m⁆)
+          (neg_one_smul R (1 : ExteriorAlgebra R L))).trans
+            (TensorProduct.neg_tmul (1 : ExteriorAlgebra R L) ⁅v 0, m⁆)
+      have hboundary : boundary R L (ExteriorAlgebra.ιMulti R 1 v) = 0 := by
+        rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
+          mul_one, boundary_ι]
+      have hcoefficient :
+          coefficientBoundary R L M (ExteriorAlgebra.ιMulti R 1 v ⊗ₜ[R] m) =
+            -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        rw [ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
+          mul_one, coefficientBoundary_ι_tmul]
+      have hrhs : boundary R L (ExteriorAlgebra.ιMulti R 1 v) ⊗ₜ[R] m +
+          coefficientActionSum R L M 0 v m =
+            -((1 : ExteriorAlgebra R L) ⊗ₜ[R] ⁅v 0, m⁆) := by
+        simp only [hboundary, TensorProduct.zero_tmul, zero_add, haction]
+      exact hcoefficient.trans hrhs.symm
+  | succ n ih =>
+      intro v m
+      obtain ⟨x, v, rfl⟩ := Fin.exists_cons v
+      have hword : ExteriorAlgebra.ιMulti R (n + 1 + 1) (Fin.cons x v) =
+          ExteriorAlgebra.ι R x * ExteriorAlgebra.ιMulti R (n + 1) v := by
+        have htail : Matrix.vecTail (Fin.cons x v) = v := by
+          funext j
+          rfl
+        rw [ExteriorAlgebra.ιMulti_succ_apply, Fin.cons_zero, htail]
+      simp only [hword]
+      rw [coefficientBoundary_ι_mul_tmul, boundary_ι_mul,
+        coefficientDiagonalAction_tmul,
+        ih v m, map_add, coefficientInsertion_tmul, coefficientActionSum_cons]
+      simp only [TensorProduct.sub_tmul, TensorProduct.neg_tmul]
+      abel
+
+/-- Over an arbitrary commutative ring, for a Lie algebra `L` and compatible left
+Lie module `M`, the canonical coefficient differential is the sum of the bracket
+differential tensored with `M` and the signed action/deletion term, in every nonnegative
+degree. The scalar, Lie-carrier, and coefficient universes are independent. -/
+theorem coefficientDifferential_eq_bracket_add_action (n : ℕ) :
+    coefficientDifferential R L M n =
+      (differential R L n).rTensor M + coefficientActionBoundary R L M n := by
+  apply TensorProduct.ext'
+  intro a m
+  have h : (coefficientDifferential R L M n).comp
+      ((TensorProduct.mk R (⋀[R]^(n + 1) L) M).flip m) =
+    ((differential R L n).rTensor M + coefficientActionBoundary R L M n).comp
+      ((TensorProduct.mk R (⋀[R]^(n + 1) L) M).flip m) := by
+    apply exteriorPower.linearMap_ext (R := R) (n := n + 1) (M := L)
+      (N := (⋀[R]^n L) ⊗[R] M)
+    apply AlternatingMap.ext
+    intro v
+    change coefficientDifferential R L M n
+        (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m) =
+      ((differential R L n).rTensor M)
+          (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m) +
+        coefficientActionBoundary R L M n
+          (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m)
+    apply DirectSum.subtype_rTensor_injective (fun k : ℕ => ⋀[R]^k L) M n
+    rw [coefficientDifferential_inclusion_apply, map_add,
+      coefficientActionBoundary_apply_ιMulti_tmul]
+    simp only [LinearMap.rTensor_tmul, Submodule.subtype_apply,
+      exteriorPower.ιMulti_apply_coe, differential_coe, map_sum, map_smul]
+    exact coefficientBoundary_ιMulti_split R L M n v m
+  exact LinearMap.congr_fun h a
+
+/-- For an ordered tuple of `n+1` Lie generators and a left coefficient `m`, the
+canonical differential is the bracket-first boundary tensored with `m`, plus
+`∑ i, (-1)^(i+1)` times the ordered wedge with generator `i` deleted and coefficient
+`[v_i,m]`. This formula requires neither a basis nor a projectivity assumption. -/
+theorem coefficientDifferential_apply_ιMulti_tmul (n : ℕ)
+    (v : Fin (n + 1) → L) (m : M) :
+    coefficientDifferential R L M n
+        (exteriorPower.ιMulti R (n + 1) v ⊗ₜ[R] m) =
+      bracketBoundary R L n v ⊗ₜ[R] m +
+        ∑ i : Fin (n + 1), (-1 : R) ^ (i.val + 1) •
+          (exteriorPower.ιMulti R n (v ∘ i.succAbove) ⊗ₜ[R] ⁅v i, m⁆) := by
+  rw [coefficientDifferential_eq_bracket_add_action, LinearMap.add_apply,
+    LinearMap.rTensor_tmul, differential_apply_ιMulti,
+    coefficientActionBoundary_apply_ιMulti_tmul]
+
 
 /-- Let R be commutative, L an R-Lie algebra and M a left
 L-module whose Lie action is compatible with its R-module structure.

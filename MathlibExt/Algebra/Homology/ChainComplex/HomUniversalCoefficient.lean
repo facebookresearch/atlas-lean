@@ -36,6 +36,10 @@ determine the left cohomology inclusion and right cycles restriction in the UCT 
 The Ext, object and morphism universes remain independent. Canonical group lifts compare the
 three terms in a common universe. Pullback along a chain map P′ → P and pushforward along Q → Q′
 give the simultaneous Ext, Hom cohomology and homology-Hom maps of short exact sequences.
+
+The classical universal coefficient theorem for cohomology with one coefficient module appears in
+Weibel, *An Introduction to Homological Algebra* (1994), §3.6. The sequence here extends that
+statement to an arbitrary coefficient cochain complex Q using full products over all degrees.
 -/
 
 @[expose] public section
@@ -46,24 +50,6 @@ open CategoryTheory Limits Opposite HomologicalComplex
 open CategoryTheory.Abelian
 
 universe u v w
-
-namespace AddCommGrpCat
-
-/-- Let Aₚ be a family of abelian groups indexed by all integers, in universe v. Moving groups to a
-common universe max(v,w) commutes canonically with their dependent product: lift(∏ₚ Aₚ) ≅ ∏ₚ
-lift(Aₚ). -/
-def uliftIntPiIso (A : ℤ → AddCommGrpCat.{v}) :
-    uliftFunctor.{w, v}.obj (AddCommGrpCat.of (∀ p : ℤ, A p)) ≅
-      AddCommGrpCat.of (∀ p : ℤ, uliftFunctor.{w, v}.obj (A p)) :=
-  uliftPiIso.{0, v, w} A
-
-/-- For a family Aₚ of abelian groups in universe v, the common-universe product comparison sends a
-lifted family k to the family of its lifted components: the p-th coordinate is lift(kₚ), for
-every p ∈ ℤ. -/
-lemma uliftIntPiIso_hom_up (A : ℤ → AddCommGrpCat.{v}) (k : ∀ p : ℤ, A p) (p : ℤ) :
-    (uliftIntPiIso.{v, w} A).hom (ULift.up k) p = ULift.up (k p) := rfl
-
-end AddCommGrpCat
 
 namespace CategoryTheory.Abelian
 
@@ -179,7 +165,7 @@ lemma liftedHomPresentation_epi (hS : S.ShortExact) (Y : C) [Projective S.X₂] 
   let e : AddCommGrpCat.of (ULift.{w, v} (S.X₁ ⟶ Y)) ≅
       U.obj (AddCommGrpCat.of (Ext.{w} S.X₁ Y 0)) :=
     Abelian.homExtZeroLiftIso S.X₁ Y
-  letI : Epi T.g := hS.extPresentationSequence_epi Y
+  let _ : Epi T.g := hS.extPresentationSequence_epi Y
   have hU : Epi (U.map T.g) := U.map_epi T.g
   change Epi (e.hom ≫ U.map T.g)
   exact epi_comp' (inferInstance : Epi e.hom) hU
@@ -403,14 +389,14 @@ lemma homUctPresentationLimit_epi (P : ChainComplex C ℤ) (Y : ℤ → C)
     (hZ : ∀ p : ℤ, Projective (P.cycles p)) : Epi (homUctPresentationLimit P Y).g := by
   let R := homUctPresentationRows P Y
   let K := (ShortComplex.functorEquivalence (Discrete ℤ) AddCommGrpCat.{max v w}).inverse.obj R
-  letI : ∀ p : Discrete ℤ, Epi (K.g.app p) := fun p => by
-    letI : Projective (homUctBoundaryPresentation P p.as).X₂ := by
+  let _ : ∀ p : Discrete ℤ, Epi (K.g.app p) := fun p => by
+    let _ : Projective (homUctBoundaryPresentation P p.as).X₂ := by
       change Projective (P.cycles p.as)
       exact hZ p.as
     change Epi ((homUctBoundaryPresentation_shortExact P p.as).liftedHomPresentation
       (Y p.as)).g
     exact (homUctBoundaryPresentation_shortExact P p.as).liftedHomPresentation_epi (Y p.as)
-  letI : Epi K.g := NatTrans.epi_of_epi_app K.g
+  let _ : Epi K.g := NatTrans.epi_of_epi_app K.g
   change Epi ((lim (J := Discrete ℤ) (C := AddCommGrpCat.{max v w})).map K.g)
   infer_instance
 
@@ -620,9 +606,9 @@ lemma homUctProductPresentation_epi (P : ChainComplex C ℤ) (Y : ℤ → C)
   let e : L ≅ A := homUctPresentationLimitIso P Y
   let a : L.X₂ ⟶ A.X₂ := e.hom.τ₂
   let b : L.X₃ ⟶ A.X₃ := e.hom.τ₃
-  letI : Epi L.g := homUctPresentationLimit_epi P Y hZ
+  let _ : Epi L.g := homUctPresentationLimit_epi P Y hZ
   have h : a ≫ A.g = L.g ≫ b := e.hom.comm₂₃
-  letI : Epi (a ≫ A.g) := by
+  let _ : Epi (a ≫ A.g) := by
     rw [h]
     infer_instance
   exact epi_of_epi a A.g
@@ -653,7 +639,7 @@ lemma homUctPresentationCokernelIso_π_hom (P : ChainComplex C ℤ) (Y : ℤ →
     (hZ : ∀ p : ℤ, Projective (P.cycles p)) :
     cokernel.π (homUctProductPresentation P Y).f ≫
         (homUctPresentationCokernelIso P Y hZ).hom = (homUctProductPresentation P Y).g := by
-  letI := homUctProductPresentation_epi P Y hZ
+  let _ := homUctProductPresentation_epi P Y hZ
   exact IsColimit.comp_coconePointUniqueUpToIso_hom
     (cokernelIsCokernel (homUctProductPresentation P Y).f)
     (homUctProductPresentation_exact P Y).gIsCokernel WalkingParallelPair.one
@@ -1127,7 +1113,7 @@ lemma homUctHomKernelIso_naturality {P P' : ChainComplex C ℤ} (f : P' ⟶ P)
   let φ : S ⟶ T := homUctProductPresentationMap f b
   let m : kernel S.f ⟶ kernel T.f := homUctHomKernelMap f b
   let h : A ⟶ B := homUctHomProductMap f b
-  letI : Mono κ' := homUctHomKernelInclusion_mono P' Y'
+  let _ : Mono κ' := homUctHomKernelInclusion_mono P' Y'
   have hm : m ≫ ι' = ι ≫ φ.τ₁ := by
     dsimp only [m, homUctHomKernelMap, kernel.map]
     exact kernel.lift_ι _ _ _
@@ -1333,7 +1319,7 @@ def homUctCyclesCohomologyIso (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ
     exact hZ p
   let e : H.homology n ≅ G :=
     homZeroSourceCohomologyIso (cyclesZeroComplex P) Q n (by intro i j; rfl) hCycles
-  let t : U.obj G ≅ T := AddCommGrpCat.uliftIntPiIso A
+  let t : U.obj G ≅ T := AddCommGrpCat.uliftPiIso A
   change U.obj (H.homology n) ≅ T
   exact U.mapIso e ≪≫ t
 
@@ -1374,7 +1360,7 @@ def homUctImageProductIso (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ) (n
   let q : T₁ ≅ T₂ :=
     (reindex.trans (AddEquiv.piCongrRight fun p =>
       (U.mapIso (e p)).addCommGroupIsoToAddEquiv)).toAddCommGrpIso
-  let t : U.obj G ≅ T₁ := AddCommGrpCat.uliftIntPiIso A
+  let t : U.obj G ≅ T₁ := AddCommGrpCat.uliftPiIso A
   change U.obj G ≅ T₂
   exact t ≪≫ q
 
@@ -1422,12 +1408,12 @@ lemma homUctImageProductIso_hom_up (P : ChainComplex C ℤ) (Q : CochainComplex 
   let q : T₁ ≅ T₂ :=
     (reindex.trans (AddEquiv.piCongrRight fun r =>
       (U.mapIso (e r)).addCommGroupIsoToAddEquiv)).toAddCommGrpIso
-  let t : U.obj G ≅ T₁ := AddCommGrpCat.uliftIntPiIso A
+  let t : U.obj G ≅ T₁ := AddCommGrpCat.uliftPiIso A
   let E : U.obj G ≅ T₂ := homUctImageProductIso P Q n m hnm
   let k₀ : G := k
   let z : T₁ := t.hom.hom (ULift.up k₀)
   have hz : z (p + 1) = ULift.up (k (p + 1)) :=
-    AddCommGrpCat.uliftIntPiIso_hom_up A k₀ (p + 1)
+    AddCommGrpCat.uliftPiIso_hom_up A k₀ (p + 1)
   have hq : q.hom.hom z p = (U.map (e p).hom).hom (z (p + 1)) := rfl
   let M : AddCommGrpCat.{v} := AddCommGrpCat.of
     ((homUctBoundaryPresentation P p).X₁ ⟶ Q.homology (m - (p + 1)))
@@ -1520,8 +1506,8 @@ lemma homUctCyclesCohomologyIso_naturality {P P' : ChainComplex C ℤ}
     homZeroSourceCohomologyIso (cyclesZeroComplex P) Q n (by intro i j; rfl) hCycles
   let c' : Z'.homology n ≅ G' :=
     homZeroSourceCohomologyIso (cyclesZeroComplex P') Q' n (by intro i j; rfl) hCycles'
-  let t : U.obj G ≅ T := AddCommGrpCat.uliftIntPiIso A
-  let t' : U.obj G' ≅ T' := AddCommGrpCat.uliftIntPiIso A'
+  let t : U.obj G ≅ T := AddCommGrpCat.uliftPiIso A
+  let t' : U.obj G' ≅ T' := AddCommGrpCat.uliftPiIso A'
   let e : U.obj (Z.homology n) ≅ T := homUctCyclesCohomologyIso P Q n hZ
   let e' : U.obj (Z'.homology n) ≅ T' := homUctCyclesCohomologyIso P' Q' n hZ'
   let b : G ⟶ G' := homCohomologyProductMap fZ g n
@@ -1543,7 +1529,7 @@ lemma homUctCyclesCohomologyIso_naturality {P P' : ChainComplex C ℤ}
     | up k =>
       let k₀ : G := k
       let z : T := t.hom.hom (ULift.up k₀)
-      have hz (p : ℤ) : z p = ULift.up (k₀ p) := AddCommGrpCat.uliftIntPiIso_hom_up A k₀ p
+      have hz (p : ℤ) : z p = ULift.up (k₀ p) := AddCommGrpCat.uliftPiIso_hom_up A k₀ p
       have hu : (U.map b).hom (ULift.up k₀) = ULift.up (b.hom k₀) := rfl
       have hLeft : (U.map b ≫ t'.hom).hom (ULift.up k₀) =
           t'.hom.hom (ULift.up (b.hom k₀)) :=
@@ -1562,7 +1548,7 @@ lemma homUctCyclesCohomologyIso_naturality {P P' : ChainComplex C ℤ}
             (congrArg (fun h => h ≫ k₀ p ≫ HomologicalComplex.homologyMap g (n - p)) hf)
         have hτ := homUctProductPresentationMap_τ₁_apply f
           (fun p => HomologicalComplex.homologyMap g (n - p)) z p
-        exact (AddCommGrpCat.uliftIntPiIso_hom_up A' (b.hom k₀) p).trans
+        exact (AddCommGrpCat.uliftPiIso_hom_up A' (b.hom k₀) p).trans
           ((congrArg ULift.up hb).trans
             ((congrArg (fun h => ULift.up (HomologicalComplex.cyclesMap f p ≫ h.down ≫
               HomologicalComplex.homologyMap g (n - p))) (hz p)).symm.trans hτ.symm))
@@ -1884,21 +1870,6 @@ private lemma boundaryProduct_reindex (P : ChainComplex C ℤ) (Q : CochainCompl
   change E.hom.hom (ULift.up z) p = _
   exact hE.trans (congrArg ULift.up hValue)
 
-omit [HasExt.{w} C] in
-private lemma connecting_degree_eq (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ)
-    (n m : ℤ) (hnm : n + 1 = m)
-    (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) :
-    (homCyclesSequence_shortExact P Q hI).δ n m (ComplexShape.up_mk n m hnm) =
-      homCyclesConnecting P Q n hI ≫
-        eqToHom (congrArg (fun i : ℤ =>
-          (homCochainComplex (outgoingImageZeroComplex P) Q).homology i) hnm) := by
-  subst m
-  let G := homCochainComplex (cyclesZeroComplex P) Q
-  let F := homCochainComplex (outgoingImageZeroComplex P) Q
-  let d : G.homology n ⟶ F.homology (n + 1) := homCyclesConnecting P Q n hI
-  change d = d ≫ 𝟙 (F.homology (n + 1))
-  exact (Category.comp_id d).symm
-
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
 chain complex, Q an integer cochain complex, and n an integer. Let I⁰(P) and Z⁰(P) be the
 outgoing-image and cycles complexes with zero differential. Assume all differential images
@@ -1938,7 +1909,7 @@ lemma homUctConnecting_square (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ
     homUctProductPresentation P (fun p => Q.homology (n - p))
   let ε : A.X₁ ≅ A.X₁ :=
     (DistribMulAction.toAddEquiv A.X₁ (n + 1).negOnePow).toAddCommGrpIso
-  let tG : U.obj G ≅ A.X₁ := AddCommGrpCat.uliftIntPiIso
+  let tG : U.obj G ≅ A.X₁ := AddCommGrpCat.uliftPiIso
     (fun p : ℤ => AddCommGrpCat.of (P.cycles p ⟶ Q.homology (n - p)))
   let tI : U.obj T ≅ A.X₂ := homUctImageProductIso P Q n (n + 1) rfl
   let b : G ⟶ T := homCyclesBoundaryProductMap P Q n
@@ -1978,7 +1949,7 @@ lemma homUctConnecting_square (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ
         let a : (homUctBoundaryPresentation P p).X₁ ⟶ P.cycles p :=
           boundaryCyclesMap P (p + 1) p
         have hz : z p = ULift.up (k₀ p) :=
-          AddCommGrpCat.uliftIntPiIso_hom_up
+          AddCommGrpCat.uliftPiIso_hom_up
             (fun p : ℤ => AddCommGrpCat.of (P.cycles p ⟶ Q.homology (n - p))) k₀ p
         have hε : zε p = (n + 1).negOnePow • z p := rfl
         have hεp : zε p = ULift.up ((n + 1).negOnePow • k₀ p) :=
@@ -2021,14 +1992,6 @@ lemma homUctConnecting_square (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ
   have hδ : δ = d := rfl
   change U.map δ ≫ eI.hom = eG.hom ≫ ε.hom ≫ A.f
   exact (congrArg (fun a => U.map a ≫ eI.hom) hδ).trans hResult
-
-private lemma unitIso_naturality {A B : AddCommGrpCat.{max v w}} (f : A ⟶ B) (u : ℤˣ) :
-    (DistribMulAction.toAddEquiv A u).toAddCommGrpIso.hom ≫ f =
-      f ≫ (DistribMulAction.toAddEquiv B u).toAddCommGrpIso.hom := by
-  apply AddCommGrpCat.ext
-  intro x
-  change f.hom ((u : ℤ) • x) = (u : ℤ) • f.hom x
-  exact f.hom.map_zsmul (u : ℤ) x
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
 chain complex, Q an integer cochain complex, and n an integer. Let I⁰(P) and Z⁰(P) be the
@@ -2153,8 +2116,7 @@ def homUctKernelIso (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ) (n : ℤ
   have h₁ : d ≫ b₀.hom = a.hom ≫ ε₁.hom ≫ f :=
     homUctConnecting_square P Q n (n + 1) rfl hI hZ
   have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
+    apply AddCommGrpCat.ext
     intro x
     change f.hom (((n + 1).negOnePow : ℤ) • x) =
       ((n + 1).negOnePow : ℤ) • f.hom x
@@ -2218,8 +2180,7 @@ lemma homUctKernelIso_hom_inclusion (P : ChainComplex C ℤ) (Q : CochainComplex
   have h₁ : d ≫ b₀.hom = a.hom ≫ ε₁.hom ≫ f :=
     homUctConnecting_square P Q n (n + 1) rfl hI hZ
   have h₂ : ε₁.hom ≫ f = f ≫ ε₂.hom := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
+    apply AddCommGrpCat.ext
     intro x
     change f.hom (((n + 1).negOnePow : ℤ) • x) =
       ((n + 1).negOnePow : ℤ) • f.hom x
@@ -2270,8 +2231,8 @@ private lemma projectiveUctCycles (P : ChainComplex C ℤ)
     (hP : ∀ p : ℤ, Projective (P.X p))
     (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) :
     ∀ p : ℤ, Projective (P.cycles p) := fun p => by
-  letI : Projective (P.X p) := hP p
-  letI : Projective (Abelian.image (P.d p ((ComplexShape.down ℤ).next p))) := by
+  let _ : Projective (P.X p) := hP p
+  let _ : Projective (Abelian.image (P.d p ((ComplexShape.down ℤ).next p))) := by
     rw [nextDownInt p]
     exact hI p
   exact HomologicalComplex.projective_cycles P p
@@ -2593,7 +2554,7 @@ def homUniversalCoefficientSequenceEngineMap {P P' : ChainComplex C ℤ}
     let i' : U.obj (S'.X₁.homology n) ⟶ E'.X₂ :=
       U.map (HomologicalComplex.homologyMap S'.f n)
     let a : U.obj (S.X₁.homology n) ⟶ E.X₁ := b.hom ≫ A.g
-    letI : Epi A.g := homUctProductPresentation_epi P _ hZ
+    let _ : Epi A.g := homUctProductPresentation_epi P _ hZ
     let bh : U.obj (S.X₁.homology n) ⟶ A.X₂ := b.hom
     let ag : A.X₂ ⟶ A.X₃ := A.g
     have hB : Epi bh := by
@@ -2602,7 +2563,7 @@ def homUniversalCoefficientSequenceEngineMap {P P' : ChainComplex C ℤ}
     have hG : Epi ag := by
       change Epi A.g
       infer_instance
-    letI : Epi a := by
+    let _ : Epi a := by
       change Epi (bh ≫ ag)
       exact epi_comp' hB hG
     have hb : mI ≫ b'.hom = b.hom ≫ L.τ₂ :=
@@ -2637,7 +2598,7 @@ def homUniversalCoefficientSequenceEngineMap {P P' : ChainComplex C ℤ}
       U.map (HomologicalComplex.homologyMap φ.τ₃ n)
     let q : E.X₂ ⟶ U.obj (S.X₃.homology n) := U.map (HomologicalComplex.homologyMap S.g n)
     let q' : E'.X₂ ⟶ U.obj (S'.X₃.homology n) := U.map (HomologicalComplex.homologyMap S'.g n)
-    letI : Mono κ' := homUctHomKernelInclusion_mono P' _
+    let _ : Mono κ' := homUctHomKernelInclusion_mono P' _
     have hc : mZ ≫ c'.hom = c.hom ≫ R.τ₁ :=
       homUctCyclesCohomologyIso_naturality f g n hZ hZ'
     have hκ : κ ≫ R.τ₁ = H ≫ κ' := homUctHomKernelInclusion_naturality f _
@@ -2808,7 +2769,7 @@ def homUniversalCoefficientStandardCoordinates
       (AddEquiv.ulift : ULift.{u, v} PiA ≃+ PiA).symm
   let e₃ : AddCommGrpCat.of (∀ p : ℤ, ULift.{max u v, v} (A p)) ≅
       AddCommGrpCat.uliftFunctor.{u, v}.obj (AddCommGrpCat.of (∀ p : ℤ, A p)) :=
-    (AddCommGrpCat.uliftIntPiIso.{v, max u v} A).symm ≪≫ relift.toAddCommGrpIso
+    (AddCommGrpCat.uliftPiIso.{0, v, max u v} A).symm ≪≫ relift.toAddCommGrpIso
   exact (e₁, e₂, e₃)
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
@@ -2848,6 +2809,41 @@ def homUniversalCoefficientSequence (P : ChainComplex C ℤ) (Q : CochainComplex
       (∀ p : ℤ, ULift.{max u v, v} (P.homology p ⟶ Q.homology (n - p))) ≅ X₃
     exact e.2.2
   exact S.changeObjects e₁ e₂ e₃
+
+/-- Let P be an integer chain complex and Q an integer cochain complex in an abelian category
+with object universe u and morphism universe v. Suppose every term and differential image of P
+is projective, and use the standard Ext groups in universe max(u,v). For an Ext¹ family e in the
+left term of the full-product universal coefficient sequence, its left arrow has the same
+cohomology value as the independent-universe sequence on the lifted family p ↦ eₚ,
+after the canonical lift to the standard middle term. -/
+lemma homUniversalCoefficientSequence_f_apply (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ)
+    (n : ℤ) (hP : ∀ p : ℤ, Projective (P.X p))
+    (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) :
+    letI := HasExt.standard C
+    ∀ e : (homUniversalCoefficientSequence P Q n hP hI).X₁,
+      (homUniversalCoefficientSequence P Q n hP hI).f e =
+        ULift.up (((homUniversalCoefficientSequenceEngine.{u, v, max u v} P Q n hP hI).f
+          (fun p => ULift.up (e p))).down) := by
+  let _ := HasExt.standard C
+  intro e
+  rfl
+
+/-- Let P be an integer chain complex and Q an integer cochain complex in an abelian category
+with object universe u and morphism universe v. Suppose every term and differential image of P
+is projective, and use the standard Ext groups in universe max(u,v). For a cohomology class z
+in the middle term and degree p, the p-th value of the right arrow is the underlying value of
+the independent-universe right arrow after the cohomology class is lifted to its universe. -/
+lemma homUniversalCoefficientSequence_g_apply (P : ChainComplex C ℤ) (Q : CochainComplex C ℤ)
+    (n : ℤ) (hP : ∀ p : ℤ, Projective (P.X p))
+    (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) :
+    letI := HasExt.standard C
+    ∀ (z : (homUniversalCoefficientSequence P Q n hP hI).X₂) (p : ℤ),
+      ((homUniversalCoefficientSequence P Q n hP hI).g z).down p =
+        (((homUniversalCoefficientSequenceEngine.{u, v, max u v} P Q n hP hI).g
+          (ULift.up z.down)) p).down := by
+  let _ := HasExt.standard C
+  intro z p
+  rfl
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Let P be an integer
 chain complex, Q an integer cochain complex, and n an integer. Let I⁰(P) and Z⁰(P) be the
@@ -2949,7 +2945,7 @@ lemma homUniversalCoefficientSequence_shortExact (P : ChainComplex C ℤ)
     (Q : CochainComplex C ℤ) (n : ℤ) (hP : ∀ p : ℤ, Projective (P.X p))
     (hI : ∀ p, Projective (Abelian.image (P.d p (p - 1)))) :
     (homUniversalCoefficientSequence P Q n hP hI).ShortExact := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   exact ShortComplex.shortExact_of_iso (homUniversalCoefficientSequenceIso P Q n hP hI)
     (homUniversalCoefficientSequenceEngine_shortExact P Q n hP hI)
 
@@ -2993,7 +2989,7 @@ lemma homUniversalCoefficientSequenceMap_τ₂ {P P' : ChainComplex C ℤ}
     (homUniversalCoefficientSequenceMap f g n hP hI hP' hI').τ₂ =
       AddCommGrpCat.uliftFunctor.{u, v}.map
         (HomologicalComplex.homologyMap (homCochainComplexMap f g) n) := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   let U := AddCommGrpCat.uliftFunctor.{max u v, v}
   let V := AddCommGrpCat.uliftFunctor.{u, v}
   let H : AddCommGrpCat.{v} := (homCochainComplex P Q).homology n
@@ -3053,7 +3049,7 @@ lemma homUniversalCoefficientSequenceMap_τ₁_apply {P P' : ChainComplex C ℤ}
     (homUniversalCoefficientSequenceMap f g n hP hI hP' hI').τ₁ e p =
       ((Ext.mk₀ (HomologicalComplex.homologyMap f p)).comp (e p) (zero_add 1)).comp
         (Ext.mk₀ (HomologicalComplex.homologyMap g (n - 1 - p))) (add_zero 1) := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   let S : ShortComplex AddCommGrpCat.{max u v} :=
     homUniversalCoefficientSequenceEngine.{u, v, max u v} P Q n hP hI
   let S' : ShortComplex AddCommGrpCat.{max u v} :=
@@ -3119,7 +3115,7 @@ lemma homUniversalCoefficientSequenceMap_τ₃_apply {P P' : ChainComplex C ℤ}
     (homUniversalCoefficientSequenceMap f g n hP hI hP' hI').τ₃ k =
       ULift.up (fun p : ℤ => HomologicalComplex.homologyMap f p ≫ k.down p ≫
         HomologicalComplex.homologyMap g (n - p)) := by
-  letI := HasExt.standard C
+  let _ := HasExt.standard C
   let S : ShortComplex AddCommGrpCat.{max u v} :=
     homUniversalCoefficientSequenceEngine.{u, v, max u v} P Q n hP hI
   let S' : ShortComplex AddCommGrpCat.{max u v} :=

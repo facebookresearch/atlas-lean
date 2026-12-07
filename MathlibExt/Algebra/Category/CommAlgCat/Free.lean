@@ -8,10 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 
 /-
+Portions of this file are adapted from:
+
+`Mathlib/Algebra/Category/Ring/Adjunctions.lean` (Mathlib):
 Copyright (c) 2019 Kim Morrison. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Kim Morrison, Johannes Hölzl, Andrew Yang
+Polynomial free/forget unit, counit and adjunction constructions.
 -/
+-- Adapter: @toskua
 module
 
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
@@ -79,7 +85,8 @@ theorem free_obj_carrier (X : Type (max u v)) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. The free-algebra map on `f` is the `k`-algebra homomorphism
+commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. The free-algebra
+map on `f` is the `k`-algebra homomorphism
 `MvPolynomial.rename(f) : MvPolynomial X k → MvPolynomial Y k`. -/
 @[simp]
 theorem free_map_hom {X Y : Type (max u v)} (f : X ⟶ Y) :
@@ -87,7 +94,8 @@ theorem free_map_hom {X Y : Type (max u v)} (f : X ⟶ Y) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For `x : X`, the free-algebra map sends the variable
+commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For `x : X`, the
+free-algebra map sends the variable
 polynomial `X(x)` to the variable polynomial `X(f(x))`. -/
 theorem free_map_X {X Y : Type (max u v)} (f : X ⟶ Y) (x : X) :
     ((free.{u, v} k).map f).hom (MvPolynomial.X x) = MvPolynomial.X (f x) :=
@@ -95,7 +103,8 @@ theorem free_map_X {X Y : Type (max u v)} (f : X ⟶ Y) (x : X) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For each `c : k`, the induced map
+commutative `k`-algebras with carriers in `T`. Let `X,Y : Type T` and `f : X → Y`. For each `c : k`,
+the induced map
 `MvPolynomial X k → MvPolynomial Y k` sends the source constant
 polynomial `C(c)` to the target constant polynomial `C(c)`. -/
 theorem free_map_C {X Y : Type (max u v)} (f : X ⟶ Y) (c : k) :
@@ -125,7 +134,8 @@ theorem freeUnit_app_apply (X : Type (max u v)) (x : X) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. The natural counit is the `k`-algebra evaluation map
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. The natural counit is the `k`-algebra evaluation map
 `MvPolynomial A k → A`, taking each variable labelled by `a : A`
 to `a` and each coefficient to its image in `A`. -/
 def freeCounit :
@@ -142,7 +152,8 @@ def freeCounit :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. The counit at `A` is `MvPolynomial.aeval(id_A)`, the
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. The counit at `A` is `MvPolynomial.aeval(id_A)`, the
 `k`-algebra homomorphism extending the identity function on the
 variable set underlying `A`. -/
 @[simp]
@@ -151,7 +162,8 @@ theorem freeCounit_app_hom (A : CommAlgCat.{max u v} k) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. For `a : A`, the counit evaluates the formal variable
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. For `a : A`, the counit evaluates the formal variable
 `X(a)` at the element `a`. -/
 theorem freeCounit_app_X (A : CommAlgCat.{max u v} k) (a : A) :
     ((freeCounit.{u, v} k).app A).hom (MvPolynomial.X a) = a :=
@@ -159,7 +171,8 @@ theorem freeCounit_app_X (A : CommAlgCat.{max u v} k) (a : A) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. For `c : k`, the counit sends the constant polynomial
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. For `c : k`, the counit sends the constant polynomial
 `C(c)` to `algebraMap k A(c)`. -/
 theorem freeCounit_app_C (A : CommAlgCat.{max u v} k) (c : k) :
     ((freeCounit.{u, v} k).app A).hom (MvPolynomial.C c) = algebraMap k A c :=
@@ -167,7 +180,8 @@ theorem freeCounit_app_C (A : CommAlgCat.{max u v} k) (c : k) :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. The polynomial free functor is left adjoint to carrier
+commutative `k`-algebras with carriers in `T`. The polynomial free functor is left adjoint to
+carrier
 forgetting, with natural correspondence between `k`-algebra maps
 `MvPolynomial X k → A` and functions `X → A`. -/
 def freeForgetAdjunction : free.{u, v} k ⊣ forget (CommAlgCat.{max u v} k) where
@@ -197,7 +211,8 @@ theorem freeForgetAdjunction_unit :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. The counit of the polynomial free/forget adjunction is
+commutative `k`-algebras with carriers in `T`. The counit of the polynomial free/forget adjunction
+is
 its natural evaluation map `MvPolynomial A k → A`. -/
 @[simp]
 theorem freeForgetAdjunction_counit :
@@ -205,7 +220,8 @@ theorem freeForgetAdjunction_counit :
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. For `X : Type T` and a `k`-algebra map
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. For `X : Type T` and a `k`-algebra map
 `f : MvPolynomial X k → A`, the associated function on variables
 has value `x ↦ f(X(x))`. -/
 @[simp]
@@ -216,7 +232,8 @@ theorem freeForgetAdjunction_homEquiv_apply
 
 /-- Let `k` be a commutative ring in universe `u` and
 `T=max(u,v)`. The polynomial free functor sends types in `T` to
-commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in `T`. For `X : Type T` and a function `g : X → A`, the inverse
+commutative `k`-algebras with carriers in `T`. Let `A` be a commutative `k`-algebra with carrier in
+`T`. For `X : Type T` and a function `g : X → A`, the inverse
 adjunction correspondence is the algebra evaluation map
 `MvPolynomial.aeval(g)`, extending the specified variable values. -/
 theorem freeForgetAdjunction_homEquiv_symm_hom

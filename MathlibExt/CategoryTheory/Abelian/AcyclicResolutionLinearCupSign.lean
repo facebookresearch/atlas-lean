@@ -28,12 +28,6 @@ open CategoryTheory.ProjectiveResolution
 
 namespace CategoryTheory
 
-/- Proof implementation note.
-The additive pairing of an arbitrary-ring linear cup has the same
-forced cross-degree sign. Its integer linearization is built from the
-literal additive functions, without replacing the original coefficient modules.
--/
-
 /-- Let `R` be a commutative ring, `A,B,C` be `R`-modules, and
 `cup : A →ₗ[R] B →ₗ[R] C`. For `p,q ∈ ℕ`, if
 `σ_(p+q) • z = cup(σ_p • x, σ_q • y)`, with integer

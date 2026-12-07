@@ -23,6 +23,10 @@ inverted pair removes exactly one inversion. The weight
 `inversionOffset (n + 1) = inversionOffset n + n*n + 1`, also decreases when
 two adjacent letters are replaced by one arbitrary letter. The order on
 the alphabet need not be a well-order, and the alphabet may be infinite.
+The natural-valued weight below encodes length first and inversion count second;
+its explicit
+inequalities let contraction lower the measure without comparing letters.
+
 -/
 
 @[expose] public section
@@ -81,9 +85,9 @@ theorem adjacentInversion_spec (xs : List I) (p : List I) (i j : I) (s : List I)
                 rw [hxs]
                 rfl
 
-/-- If the adjacent-inversion search of a finite list returns `none`, its
-entries are pairwise weakly increasing: every earlier entry is at most
-every later entry. -/
+/-- For a finite list over a linearly ordered type, if its adjacent-inversion
+search returns `none`, its entries are pairwise weakly increasing: every
+earlier entry is at most every later entry. -/
 theorem pairwise_le_of_adjacentInversion_eq_none (xs : List I)
     (h : adjacentInversion xs = none) : xs.Pairwise (· ≤ ·) := by
   induction xs with
@@ -136,7 +140,7 @@ theorem inversionCount_adjacent_swap (p : List I) (i j : I) (s : List I)
     inversionCount (p ++ j :: i :: s) + 1 = inversionCount (p ++ i :: j :: s) := by
   induction p with
   | nil =>
-      simp [inversionCount, hji, not_lt_of_gt hji] <;> omega
+      simp [inversionCount, hji, not_lt_of_gt hji] ; omega
   | cons a p ih =>
       have hc := countP_adjacent_swap (fun b : I => decide (b < a)) p i j s
       simp only [cons_append, inversionCount]
@@ -203,12 +207,8 @@ inversion weight: `inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j 
 No comparison among `i,j,k` is required. -/
 theorem inversionWeight_contract_lt (p : List I) (i j k : I) (s : List I) :
     inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j :: s) := by
-  have hl : (p ++ i :: j :: s).length = (p ++ k :: s).length + 1 := by
-    simp only [length_append, length_cons]
-    omega
-  have hi := inversionCount_le_length_sq (p ++ k :: s)
-  unfold inversionWeight
-  rw [hl, inversionOffset]
+  apply inversionWeight_lt_of_length_lt
+  simp only [length_append, length_cons]
   omega
 
 end List

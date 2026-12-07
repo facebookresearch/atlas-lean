@@ -43,8 +43,9 @@ variable {R : Type u} {S : Type v} [CommRing R] [CommRing S] (e : R ≃+* S)
 For `e : R ≃+* S` and `S`-modules `M, N`, the semilinear identity maps on their carriers give
 an `R`-module isomorphism `(Res_e M) ⊗[R] (Res_e N) ≅ Res_e(M ⊗[S] N)`. -/
 def tensorIso (M N : ModuleCat.{max u v w} S) :
-    ModuleCat.of R (((ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj M) ⊗[R] ((ModuleCat.restrictScalars.{max
-      u v w} e.toRingHom).obj N)) ≅
+    ModuleCat.of R
+      (((ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj M) ⊗[R]
+        ((ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj N)) ≅
       (ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj (ModuleCat.of S (M ⊗[S] N)) := by
   let M₀ := (ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj M
   let N₀ := (ModuleCat.restrictScalars.{max u v w} e.toRingHom).obj N
@@ -100,7 +101,8 @@ For `S`-linear maps `f : M → M'` and `g : N → N'`, restricting their maps an
 @[reassoc]
 theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v w} S}
     (f : M ⟶ M') (g : N ⟶ N') :
-    ModuleCat.ofHom (TensorProduct.map ((ModuleCat.restrictScalars.{max u v w} e.toRingHom).map f).hom
+    ModuleCat.ofHom (TensorProduct.map
+      ((ModuleCat.restrictScalars.{max u v w} e.toRingHom).map f).hom
       ((ModuleCat.restrictScalars.{max u v w} e.toRingHom).map g).hom) ≫
       (tensorIso e M' N').hom =
     (tensorIso e M N).hom ≫ (ModuleCat.restrictScalars.{max u v w} e.toRingHom).map (ModuleCat.ofHom
@@ -108,8 +110,6 @@ theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v w} S}
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro m n
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, TensorProduct.map_tmul,
-    tensorIso_hom_tmul]
   rfl
 
 end ModuleCat.RingEquivUniverse

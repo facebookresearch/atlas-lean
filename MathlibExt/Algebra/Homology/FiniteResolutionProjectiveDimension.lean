@@ -47,7 +47,7 @@ theorem ext_eq_zero_above (Q : FiniteResolution i X)
     ∀ (Y : A) (α : Ext X Y n), α = 0 := by
   letI := HasExt.standard A
   intro Y α
-  let R := Q.toProjectiveResolution hproj
+  let R := Q.toProjectiveResolutionOfProjectiveObjects hproj
   obtain ⟨f, hf, rfl⟩ := R.extMk_surjective α (n + 1) rfl
   have hZero : IsZero (R.complex.X n) := by
     change IsZero (Q.mappedComplex.X n)

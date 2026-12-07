@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Basic
+public import MathlibExt.Algebra.Homology.ChevalleyEilenberg.Presentation
 public import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 public import Mathlib.Order.Interval.Finset.Fin
 

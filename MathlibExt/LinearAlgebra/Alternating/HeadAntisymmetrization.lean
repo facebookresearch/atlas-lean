@@ -125,7 +125,8 @@ list after the first deletion. -/
 theorem alternatization_uncurryLeft_twice {n : ℕ}
     (f : M →ₗ[k] M →ₗ[k] MultilinearMap (RingHom.id k) (fun _ : Fin n => M) N) :
     (LinearMap.uncurryLeft
-      (((multilinearCurryLeftEquiv (RingHom.id k) (fun _ : Fin (n + 1) => M) N).symm.toLinearMap).comp
+      (((multilinearCurryLeftEquiv (RingHom.id k)
+        (fun _ : Fin (n + 1) => M) N).symm.toLinearMap).comp
         f)).alternatization =
       AlternatingMap.alternatizeUncurryFin
         (AlternatingMap.alternatizeUncurryFinLM.comp

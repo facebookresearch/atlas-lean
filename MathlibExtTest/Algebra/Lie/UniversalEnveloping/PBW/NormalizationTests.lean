@@ -33,6 +33,10 @@ commutator E00 − E11.
 The coefficient-two generator is nonzero but is killed by three. Thus
 the normal-form computations use a coefficient ring with zero divisors
 and additive torsion, with no characteristic-zero or domain hypothesis.
+
+The actual enveloping-algebra basis, degree-one projection and word-length
+filtration are also exercised on these same generators and their commutator.
+Confluence is applied at a later inversion, independently of the selected first step.
 -/
 
 noncomputable section
@@ -57,7 +61,12 @@ private def basis : Module.Basis (Fin 4) R M :=
 
 private lemma basis_single (i j : Fin 2) :
     basis (finProdFinEquiv (i, j)) = Matrix.single i j (1 : R) := by
-  rw [basis, Module.Basis.reindex_apply]
+  change
+    (((Pi.basisFun R J).map
+      (LinearEquiv.piCurry R (fun (_ : Fin 2) (_ : Fin 2) => R))).reindex index)
+      (finProdFinEquiv (i, j)) =
+        (Matrix.single i j (1 : R) : Fin 2 → Fin 2 → R)
+  rw [Module.Basis.reindex_apply]
   have hindex : index.symm (finProdFinEquiv (i, j)) = (⟨i, j⟩ : J) := by
     change (Equiv.sigmaEquivProd (Fin 2) (Fin 2)).symm
       (finProdFinEquiv.symm (finProdFinEquiv (i, j))) = _
@@ -65,7 +74,8 @@ private lemma basis_single (i j : Fin 2) :
     rfl
   rw [hindex, Module.Basis.map_apply, Pi.basisFun_apply]
   ext r c
-  change (Pi.single (⟨i, j⟩ : J) (1 : R)) ⟨r, c⟩ = Matrix.single i j (1 : R) r c
+  change ((Pi.single (⟨i, j⟩ : J) (1 : R) : J → R) ⟨r, c⟩) =
+    Matrix.single i j (1 : R) r c
   fin_cases i <;> fin_cases j <;> fin_cases r <;> fin_cases c <;> decide
 
 private lemma basis_zero : basis 0 = Matrix.single 0 0 (1 : R) :=
@@ -168,8 +178,15 @@ private lemma generator_one_coefficient :
 private lemma commutator_zero_coefficient :
     normalizationQuotientCoordinates basis
       (generator 1 * generator 2 - generator 2 * generator 1) (oneWord 0) = 1 := by
-  rw [commutator_coordinates]
-  simp [Finsupp.sub_apply, Finsupp.single_apply, oneWord]
+  have hthree :
+      (Finsupp.single (oneWord 3) (1 : R)) (oneWord 0) = 0 :=
+    Finsupp.single_eq_of_ne (by
+      intro h
+      have hv : ([(0 : Fin 4)] : List (Fin 4)) = [3] :=
+        congrArg (fun w : OrderedWord (Fin 4) => w.val) h
+      exact (by decide : ([(0 : Fin 4)] : List (Fin 4)) ≠ [3]) hv)
+  rw [commutator_coordinates, Finsupp.sub_apply, Finsupp.single_eq_same,
+    hthree, sub_zero]
 
 private lemma native_reversed_coordinates :
     pbwCoordinates basis (basisWord basis [2, 1]) =
@@ -238,8 +255,8 @@ example : (2 : R) • generator 1 ≠ 0 ∧
     rw [map_smul, generator_coordinates, Finsupp.smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one, map_zero] at hc
     exact (by decide : (2 : R) ≠ 0) hc
-  refine ⟨hnonzero, ?_, by norm_num, by norm_num⟩
-  rw [smul_smul, show (3 : R) * 2 = 0 by norm_num, zero_smul]
+  refine ⟨hnonzero, ?_, by decide, by decide⟩
+  rw [smul_smul, show (3 : R) * 2 = 0 by decide, zero_smul]
 
 example : pbwCoordinates basis (basisWord basis [2, 1]) =
     Finsupp.single pairWord 1 + Finsupp.single (oneWord 3) 1 -
@@ -252,7 +269,65 @@ example : basisWord basis [1, 2] - basisWord basis [2, 1] ≠ 0 := by
     (fun u : UniversalEnvelopingAlgebra R M => pbwCoordinates basis u (oneWord 0)) h
   rw [map_sub, pbwCoordinates_basisWord, pbwCoordinates_basisWord,
     normalize_pair, normalize_reversed, map_zero] at hc
-  norm_num [Finsupp.sub_apply, Finsupp.add_apply, Finsupp.single_apply,
-    pairWord, oneWord] at hc
+  have hpair :
+      (Finsupp.single pairWord (1 : R)) (oneWord 0) = 0 :=
+    Finsupp.single_eq_of_ne (by
+      intro h
+      have hv : ([(0 : Fin 4)] : List (Fin 4)) = [1, 2] :=
+        congrArg (fun w : OrderedWord (Fin 4) => w.val) h
+      exact (by decide : ([(0 : Fin 4)] : List (Fin 4)) ≠ [1, 2]) hv)
+  have hthree :
+      (Finsupp.single (oneWord 3) (1 : R)) (oneWord 0) = 0 :=
+    Finsupp.single_eq_of_ne (by
+      intro h
+      have hv : ([(0 : Fin 4)] : List (Fin 4)) = [3] :=
+        congrArg (fun w : OrderedWord (Fin 4) => w.val) h
+      exact (by decide : ([(0 : Fin 4)] : List (Fin 4)) ≠ [3]) hv)
+  simp only [Finsupp.sub_apply, Finsupp.add_apply, hpair, hthree,
+    Finsupp.single_eq_same, Finsupp.zero_apply, zero_add, zero_sub, neg_neg] at hc
+  exact (by decide : (1 : R) ≠ 0) hc
+
+
+/-- The actual ordered PBW basis evaluates the nonempty ordered matrix word. -/
+example : orderedBasis basis pairWord = basisWord basis [1, 2] := by
+  simpa only [orderedWordValue, pairWord] using orderedBasis_apply basis pairWord
+
+/-- The degree-one projection recovers the actual E10 generator. -/
+example :
+    degreeOneProjection basis (UniversalEnvelopingAlgebra.ι R (basis 2)) = basis 2 := by
+  simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply] using
+    LinearMap.congr_fun (degreeOneProjection_comp_ι basis) (basis 2)
+
+/-- The two-generator word belongs to the actual second word-length stage. -/
+example :
+    UniversalEnvelopingAlgebra.word R M [basis 1, basis 2] ∈
+      UniversalEnvelopingAlgebra.degreeFiltration R M 2 :=
+  UniversalEnvelopingAlgebra.word_mem_degreeFiltration R M [basis 1, basis 2] 2 (by decide)
+
+/-- The E10,E01 commutator belongs to F1 and its degree-one projection is
+E11−E00, using the same noncommutative matrix model over ZMod 6. -/
+example :
+    UniversalEnvelopingAlgebra.ι R (basis 2) * UniversalEnvelopingAlgebra.ι R (basis 1) -
+      UniversalEnvelopingAlgebra.ι R (basis 1) * UniversalEnvelopingAlgebra.ι R (basis 2) ∈
+        UniversalEnvelopingAlgebra.degreeFiltration R M 1 ∧
+    degreeOneProjection basis
+      (UniversalEnvelopingAlgebra.ι R (basis 2) * UniversalEnvelopingAlgebra.ι R (basis 1) -
+        UniversalEnvelopingAlgebra.ι R (basis 1) * UniversalEnvelopingAlgebra.ι R (basis 2)) =
+      basis 3 - basis 0 := by
+  constructor
+  · exact UniversalEnvelopingAlgebra.ι_commutator_mem_degreeFiltration R M (basis 2) (basis 1)
+  · rw [UniversalEnvelopingAlgebra.ι_mul_sub_mul_ι]
+    simpa only [LinearMap.comp_apply, LieHom.coe_toLinearMap, LinearMap.id_apply,
+      bracket_two_one] using
+      LinearMap.congr_fun (degreeOneProjection_comp_ι basis) ⁅basis 2, basis 1⁆
+
+/-- Confluence applies at the later inversion (2,1) in [3,2,1], although
+the deterministic normalizer first selects the inversion (3,2). -/
+example :
+    normalize basis [3, 2, 1] =
+      normalize basis [3, 1, 2] + normalizationInsertion basis [3] [] ⁅basis 2, basis 1⁆ := by
+  have hfirst :
+      List.adjacentInversion ([3, 2, 1] : List (Fin 4)) = some ([], 3, 2, [1]) := by decide
+  exact normalize_adjacent_inversion basis [3] (2 : Fin 4) (1 : Fin 4) [] (by decide)
 
 end MathlibExtTest.PBWNormalization

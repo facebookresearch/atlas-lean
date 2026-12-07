@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Lie/UniversalEnveloping/PBW/CriticalPairs.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "039b7a0426091a0463d363554c390095c2097d994244f5fcc6ea0fae8ce1e6fc",
+      "rationale": "Meta header and mathematical documentation of the full three-swap overlap expansions and the diamond-lemma reference; remove the unused disjoint_reductions_commute wrapper whose equality is native add_add_add_comm. Retain all actual relation-error and Jacobi proofs unchanged. Retain the prior public identifiers through the canonical constructions and faithful specializations with their original maps, signs and universe generality. Where the original map used a classical decision, its decision-free view specializes the supplied-decision construction.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9d4759d3e32c6fd01d15516d456ce99569eb51b8ce57eb1ec9826b1d92e00dab"
+    }
+  ]
+}
