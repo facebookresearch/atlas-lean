@@ -1,3 +1,3 @@
 # Trait
 
-The trait of grid vertex `i`.
+The trait `i/m` (mod 1) of grid vertex `i < m`.
