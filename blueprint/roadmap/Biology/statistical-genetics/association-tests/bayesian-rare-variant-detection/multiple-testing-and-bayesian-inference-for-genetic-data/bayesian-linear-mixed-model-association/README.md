@@ -2,4 +2,5 @@
 
 Bayes factors for genetic association under linear mixed models with relatedness, and their links to frequentist test statistics.
 
-- [Approximate Bayes factors in the Bayesian linear mixed model for SNP association](approximate-bayes-factors-in-the-bayesian-linear-mixed-model.md)
+- [Exact BLMM Bayes factor for known variances](exact-blmm-bayes-factor-for-known-variances.md)
+- [Approximate BLMM Bayes factor with O(1/n) error](approximate-blmm-bayes-factor-with-o-1-n-error.md)
