@@ -1,6 +1,7 @@
 # Mendelian segregation and the infinitesimal model
 
 - [Offspring segregation deviation](segregation-deviation.md)
+- [Mendel's F2 counts for seven pea characters](mendels-f2-counts-for-seven-pea-characters.md)
 - [Mendelian offspring law at one locus](mendel-law.md)
 - [Variance of the segregation deviation at independent loci](variance-segregation-deviation.md)
 - [Berry–Esseen bound for the segregation deviation](abs-segregation-cdf-sub-le.md)
