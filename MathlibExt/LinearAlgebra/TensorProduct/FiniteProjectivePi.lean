@@ -86,7 +86,7 @@ theorem inverse_comparison :
 /-- The product comparison is earned from actual finite projective coefficient data. -/
 def equiv : M ⊗[R] (∀ i, X i) ≃ₗ[R] ∀ i, M ⊗[R] X i :=
   LinearEquiv.ofLinearMap (TensorProduct.piRightHom R R M X) (inverse b X)
-    (inverse_comparison b X) (comparison_inverse b X)
+    (comparison_inverse b X) (inverse_comparison b X)
 
 @[simp]
 theorem equiv_apply (x : M ⊗[R] (∀ i, X i)) :
