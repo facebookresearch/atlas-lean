@@ -24,4 +24,5 @@ The source introduces the frequency form with: "Defining $n(t, x) = n_D(t, x) + 
 
 ## Sources
 
-- L. Girardin and F. Débarre, *Demographic feedbacks can hamper the spatial spread of a gene drive*, J. Math. Biol. 83 (2021). <https://doi.org/10.1007/s00285-021-01702-2> Section 1.6, Systems (9) and (10).
+- L. Girardin and F. Débarre, *Demographic feedbacks can hamper the spatial spread of a gene drive*, J. Math. Biol. 83(6–7) (2021), 67, <https://doi.org/10.1007/s00285-021-01702-2>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:2101.11255v2.
+- L. Girardin and F. Débarre, *Demographic feedbacks can hamper the spatial spread of a gene drive*, preprint arXiv:2101.11255v2 (2021), Section 1.3, System (3) and the release threshold $\theta = \frac{2s-1}{s}$; Section 1.6, Systems (9) and (10), the eradication condition $r \lt \frac{s}{1-s}$ and, in Section 1.6.1, the steady state $\bigl(\max(0, 1 - \frac{s}{r(1-s)}), 0\bigr)$, <https://arxiv.org/abs/2101.11255v2>.
