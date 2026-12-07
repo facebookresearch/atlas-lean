@@ -16,12 +16,14 @@ $$
 
 In particular, for constant width $n_1 = \dots = n_L = n \ge n_0$, the bound simplifies to $R(N) \le \bigl(\sum_{j=0}^{n_0} \binom{n}{j}\bigr)^L = O(n^{L n_0})$. The proof applies Zaslavsky's theorem inductively to the hyperplane arrangement defined by layer $\ell$ on each linear region produced by layers $1, \dots, \ell - 1$, whose image has affine dimension at most $d_\ell$ (Serra, Tjandraatmadja, and Ramalingam, Theorem 1, which tightens this bound further by tracking active neuron counts per layer).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [ReLU networks](../piece-count-bounds-for-univariate-relu-networks/is-relu-net.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [ReLU networks](../piece-count-bounds-for-univariate-relu-networks/is-relu-net.md)
