@@ -9,6 +9,10 @@ Supported models need not be minimal: the program $p \leftarrow p$ has the suppo
 - [Normal logic program](normal-logic-program.md)
 - [Models of a normal logic program](models-of-a-normal-logic-program.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Hitzler, *Operator-based semantics for logic programs*, lecture notes, TU Dresden, winter semester 2004/05, <https://people.cs.ksu.edu/~hitzler/topics/teaching/ws04/plecture.pdf>, Definition 2.17 (after Apt, Blair and Walker) and Program 2.20.
