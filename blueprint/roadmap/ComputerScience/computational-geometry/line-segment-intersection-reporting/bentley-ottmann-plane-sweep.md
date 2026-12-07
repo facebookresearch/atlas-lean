@@ -4,7 +4,9 @@ Let $S$ be a set of $n$ closed line segments in $\mathbb{R}^2$ in general positi
 
 The Bentley–Ottmann plane sweep keeps the segments that meet the sweep line in a balanced search tree ordered from bottom to top and the future events in a priority queue ordered by $x$-coordinate; whenever two segments become consecutive along the sweep line it schedules their intersection, if it lies to the right of the sweep line, and whenever two segments cease to be consecutive it deletes their pending intersection from the queue, so that the queue holds at most one crossing for each currently consecutive pair, hence $O(n)$ events. It reports all $m$ intersection points of the segments of $S$ in $O((n + m) \log n)$ time and $O(n)$ space, when each intersection point is reported as it is found and not stored.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Intersecting segments are adjacent before they meet](intersecting-segments-are-adjacent-before-they-meet.md)
 
