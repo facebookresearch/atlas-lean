@@ -25,3 +25,4 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
 - [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)
 - [Compartmental models, interventions and reproduction numbers](compartmental-models-and-reproduction-numbers/README.md)
+- [Constrained control of the SEIR model](constrained-control-of-the-seir-model/README.md)
