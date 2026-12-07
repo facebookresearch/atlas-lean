@@ -135,4 +135,87 @@ example : ¬ Mono (map p.hom) := by
 
 end NilpotentFactor
 
+namespace NonnilpotentDifference
+
+private abbrev B := ZMod 2
+private abbrev A := M × B
+private abbrev discardMatrix := internal (X := A) (Y := B) (RingHom.snd M B)
+
+private abbrev upper := ReducedFactor.upper
+private def lower : M := !![0, 0; 1, 0]
+
+private theorem lower_sq : lower * lower = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> decide
+
+private abbrev matrixPoint (m : M) (hm : m * m = 0) : Bool ⟶ D A :=
+  varying (m, 0) (Prod.ext hm (zero_mul _))
+
+private abbrev upperPoint := matrixPoint upper ReducedFactor.upper_sq
+private abbrev lowerPoint := matrixPoint lower lower_sq
+
+private theorem coord (m : M) (hm : m * m = 0) :
+    (matrixPoint m hm ≫ ι A) true = (m, 0) := by
+  simp only [matrixPoint, varying, lift_ι, TypeCat.ofHom_apply, ite_true]
+
+private theorem forget_matrix (m : M) (hm : m * m = 0) :
+    matrixPoint m hm ≫ map discardMatrix.hom = zeroAt B := by
+  apply firstOrderInfinitesimals.hom_ext
+  rw [Category.assoc, map_ι, toUnit_zero_ι]
+  simp only [matrixPoint, varying, lift_ι_assoc]
+  apply ConcreteCategory.hom_ext
+  intro t
+  cases t <;> rfl
+
+/-- The original coordinates distinguish the two square-zero matrix units, although the
+actual disk map forgetting their matrix factor identifies the two points. -/
+example : upperPoint ≠ lowerPoint ∧
+    upperPoint ≫ map discardMatrix.hom = lowerPoint ≫ map discardMatrix.hom ∧
+    (upperPoint ≫ ι A) true = (upper, 0) ∧ (lowerPoint ≫ ι A) true = (lower, 0) := by
+  refine ⟨?_, (forget_matrix _ _).trans (forget_matrix _ _).symm, coord _ _, coord _ _⟩
+  intro h
+  have he := congrArg (fun f : Bool ⟶ D A ↦ (f ≫ ι A) true) h
+  rw [coord, coord] at he
+  exact (by decide : (1 : B) ≠ 0) (congrArg (fun a : A ↦ a.1 0 1) he)
+
+private abbrev difference : Bool ⟶ A := (upperPoint ≫ ι A) - (lowerPoint ≫ ι A)
+
+private def evaluate (t : Bool) : (Bool ⟶ A) →+* A where
+  toFun f := f t
+  map_zero' := rfl
+  map_one' := rfl
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+
+private abbrev matrixAtTrue : (Bool ⟶ A) →+* M := (RingHom.fst M B).comp (evaluate true)
+
+private theorem projected_square : (matrixAtTrue difference) ^ 2 = 1 := by
+  have h : matrixAtTrue difference = upper - lower := by
+    simp only [difference, map_sub]
+    change ((upperPoint ≫ ι A) true).1 - ((lowerPoint ≫ ι A) true).1 = upper - lower
+    rw [coord, coord]
+  rw [h]
+  ext i j
+  fin_cases i <;> fin_cases j <;> decide
+
+/-- The difference of the colliding square-zero points lies in the kernel but is not
+nilpotent: its projection at `true` has square the identity matrix. -/
+example : difference ≫ discardMatrix.hom = 0 ∧ ¬ IsNilpotent difference := by
+  constructor
+  · apply ConcreteCategory.hom_ext
+    intro t
+    change (evaluate t difference).2 = 0
+    simp only [difference, map_sub]
+    change (((upperPoint ≫ ι A) t - (lowerPoint ≫ ι A) t).2 : B) = 0
+    simp only [varying, lift_ι, TypeCat.ofHom_apply]
+    cases t <;> decide
+  · intro h
+    obtain ⟨n, hn⟩ := h.map matrixAtTrue
+    have h₁ : (1 : M) ^ n = 0 := by
+      rw [← projected_square, ← pow_mul, Nat.mul_comm 2 n, pow_mul, hn,
+        zero_pow (by decide : (2 : ℕ) ≠ 0)]
+    exact one_ne_zero (by simpa only [one_pow] using h₁)
+
+end NonnilpotentDifference
+
 end SquareZeroMapMonoCriterionTest
