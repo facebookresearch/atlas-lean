@@ -4,7 +4,9 @@ Let $T$ be a [tableau](propositional-semantic-tableau.md) for a finite set $\{F_
 
 **Proof.** Every path contains $F_1, \dots, F_n$, which gives one direction. The other follows by induction on the construction of $T$: a valuation satisfying the formulas on a path also satisfies the formulas added on at least one of the extended paths.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Propositional semantic tableau](propositional-semantic-tableau.md)
 
