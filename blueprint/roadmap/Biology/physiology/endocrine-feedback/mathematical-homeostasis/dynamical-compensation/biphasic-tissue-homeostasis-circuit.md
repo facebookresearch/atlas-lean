@@ -31,14 +31,6 @@ In the biphasic instance $\lambda$ is negative at low and high $y$ and positive 
 
 The source simulated a fourfold sensing mutant, $k=4$, which takes over the monophasic instance and is eliminated from the biphasic one. From these simulations and the shape of the biphasic growth curve, it argues that biphasic control avoids invasion by mutants with strong activation or inactivation of sensing, that mutants whose misread level of the normal signal $y_{ST}$ lies between $y_{ST}$ and $y_{UST}$ have a growth advantage, and that selection is frequency-dependent: a mutant that arises at high enough frequency can shift $y$ to a level that it misreads as $y_{ST}$. Its simulations show a second, unstable steady state and collapse toward $Z=0$ for some initial conditions with small $Z$ or large $y$; it proposes this tradeoff as a mechanism behind glucotoxicity in pancreatic $\beta$ cells. These are simulation findings and interpretations for the simulated instances, not theorems for other rates or parameters.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition with the source's simulated instances. The source describes the biphasic class qualitatively (the growth rate increasing at low and decreasing at high $y$) and gives no general definition beyond these instances, so no general biphasic class is defined here. The biphasic rates are defined for $y>0$; the conditions $y(0)>0$ and $k>0$ are taken here.
