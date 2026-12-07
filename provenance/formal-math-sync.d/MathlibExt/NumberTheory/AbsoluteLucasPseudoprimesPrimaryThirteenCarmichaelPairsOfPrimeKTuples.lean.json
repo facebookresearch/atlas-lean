@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d09500dc91425df43483a6ed36c06c4ab806e382061ea8ffda8f2cc44c2ea3f", "rationale": "Moved `IsSecondaryDCarmichael` from WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted.lean when `primaryThirteenCarmichael_pairs_of_primeKTuples` was proved, preserving their names, definitions and statements."}
+  ]
+}
