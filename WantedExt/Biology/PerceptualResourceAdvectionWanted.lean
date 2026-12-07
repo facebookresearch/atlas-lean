@@ -21,7 +21,8 @@ namespace WantedExt.Biology.PerceptualResourceAdvectionWanted
 open MeasureTheory Filter
 open scoped Topology NNReal
 
-/-- The top-hat density on the real line, for positive perceptual range. -/
+/-- The top-hat density on the real line, for positive perceptual range: equal to $1/(2R)$ on
+$[-R,R]$ and $0$ elsewhere. -/
 noncomputable def topHatKernel (R z : ℝ) : ℝ :=
   if z ∈ Set.Icc (-R) R then 1 / (2 * R) else 0
 
@@ -30,11 +31,15 @@ Its variance parameter in Mathlib is `R²`. -/
 noncomputable def gaussianKernel (R z : ℝ) : ℝ :=
   ProbabilityTheory.gaussianPDFReal 0 ⟨R ^ 2, sq_nonneg R⟩ z
 
-/-- The exponential detection density on the real line, for positive perceptual range. -/
+/-- The exponential detection density on the real line, for positive perceptual range:
+$e^{-\lvert z\rvert/R}/(2R)$. -/
 noncomputable def exponentialKernel (R z : ℝ) : ℝ :=
   Real.exp (-|z| / R) / (2 * R)
 
-/-- Candidate data for the one-dimensional nonlocal perception model.
+/-- Candidate data for the one-dimensional nonlocal perception model: the domain
+$\Omega \subseteq \mathbb R$, the range $R \ge 0$, the diffusivity $d$, the strength $\gamma$, the
+kernel family $g(r, z)$, the resource $m$, the population $u$, the perceived resource $h$, the
+general potential $a$ and the perceived potential $b$.
 Fields use the order `(space, time)`; the kernel family uses `(range, displacement)`.
 The general potential's perceived field is `b`. -/
 structure ModelData where
