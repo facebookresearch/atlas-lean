@@ -1,12 +1,12 @@
 # A rising-edge register with reset and enable
 
-A synchronous reset takes priority over a write. Fix a width $w$, with one clock shared by all $w$ bits. Let $q$ be the stored word before an edge, $d$ the sampled data word, and $r,e$ the sampled reset and enable bits. The word stored after that edge is
+A synchronous reset takes priority over a write. Fix a width $w$ and a common rising-edge clock for all $w$ bits. Let $q$ be the stored word before an edge, $d$ the sampled data word, and $r,e$ the sampled reset and enable bits. The word stored after that edge is
 
 $$
 R(q,r,e,d)=\begin{cases}0 & r=1,\\ d & r=0,\ e=1,\\ q & r=0,\ e=0.\end{cases}
 $$
 
-Here $0$ is the all-zero word of width $w$.
+Here $0$ is the all-zero word of width $w$. In this discrete-time model the stored word does not change between rising edges. No power-on value is assumed.
 
 ## Sources
 
