@@ -38,7 +38,9 @@ by `IsPreBrownianReal.exists_isBrownianReal_modification`.
 Sources: K. Siegrist, [The Brownian Bridge](https://www.randomservices.org/random/brown/Bridge.html),
 “Definition and Constructions” and “The General Brownian Bridge”, translated and scaled from
 `[0, 1]`; M. Giles, [Module 4: Monte Carlo path simulation](https://people.maths.ox.ac.uk/gilesm/mc/module_4/module_4_1.pdf),
-pp. 28–36. -/
+pp. 28–36. Siegrist gives the unit-interval construction; Giles is cited for simulation. These
+references are not offered as proofs of weak continuity or uniqueness of the path-space
+conditional law. -/
 theorem_wanted IsBrownianReal.exists_brownianBridge
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
     (hW : IsBrownianReal W P) (hmeas : ∀ t, Measurable (W t))
