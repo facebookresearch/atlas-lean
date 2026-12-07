@@ -24,6 +24,8 @@ d'isogénies*, the theorem of Bost that Autissier uses as his Théorème 3.1. Ga
 that it is stated in Bost's notes and taken up by Graftieaux, and prove it in the appendix of their
 article.
 
+Suppose one symmetric representative over a finite extension satisfies the hypothesis of Lemme 8.3
+at every embedding of that field.
 Their proof first fixes, after a finite extension of $k$, a symmetric representative of $L$ over
 $k$, with effective divisor $E$, and for each $\sigma$ the identification of $A_\sigma$ with
 $\mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$ under which $L_\sigma$ corresponds to the
@@ -43,8 +45,9 @@ the average over $\sigma$ of $\log \lvert F_\sigma(z_\sigma) \rvert$ is at least
 $f_{X, \sigma} \ge -X$; and the number $t_N$ of points of $A[N]$ on $E$ is $O(N^{2g - 2})$
 ([torsion points on the divisor](torsion-points-on-a-symmetric-theta-divisor.md)). Letting $N \to
 \infty$ and then $\varepsilon \to 0$ gives $a \le \frac{1}{[k : \mathbb{Q}]} \sum_\sigma \int
-f_{X, \sigma}$ for every $X$, and monotone convergence as $X \to \infty$ gives the theorem
+f_{X, \sigma}$ for every $X$, and monotone convergence as $X \to \infty$ gives the bound
 ([the limit of the truncated integrals](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/le-average-integral-log-enorm-normalized.md)).
+This proves the bound under that hypothesis.
 
 ## Depends on
 
