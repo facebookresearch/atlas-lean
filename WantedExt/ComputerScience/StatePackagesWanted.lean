@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Oracle
 public import CSLibExt.Crypto.Framework.Advantage
+public import CSLibExt.Crypto.Framework.SSP.Package
 
 /-!
 # Packages in state-separating proofs
@@ -23,19 +24,12 @@ Typed probabilistic oracle programs and a specification of their package composi
 namespace Cslib.Crypto.StatePackages
 
 open Cslib.Crypto.Framework
+open Cslib.Crypto.Framework.SSP (Sessions)
 
 universe u v w
 
 /-- An interface specifies the answer type of each oracle query. -/
 abbrev Interface := PFunctor.{u, u}
-
-/-- Tagged interfaces keep the two sets of oracle names separate. -/
-def sumInterface (I J : Interface.{u}) : Interface.{u} :=
-  ⟨I.A ⊕ J.A, Sum.rec I.B J.B⟩
-
-/-- Session-indexed oracle names. -/
-def sessionInterface (m : ℕ) (I : Interface.{u}) : Interface.{u} :=
-  ⟨Fin m × I.A, fun q => I.B q.2⟩
 
 /-- Imported oracle calls and internal sampling from arbitrary discrete distributions. -/
 def effects (I : Interface.{u}) : PFunctor.{u + 1, u} :=
@@ -60,6 +54,10 @@ noncomputable def runProgram {I : Interface.{u}} {α : Type v} {R : Type w}
       d.2.bind fun a => runProgram O (k a) r
 
 /-- A package's local state is accessible only to its own exported oracle bodies. -/
+/-- A package with state type `S`, exported interface `E` and imported interface `I`: an
+initial distribution of its state, and, for every exported query `q` and state `s`, a
+program that may call the oracles of `I` and draw random values and returns an answer to
+`q` and the next state. -/
 structure Package (S : Type u) (E I : Interface.{u}) where
   initial : PMF S
   body : (q : E.A) → S → Program I (E.B q × S)
@@ -83,7 +81,9 @@ noncomputable def runOracle {S R : Type u} {E I : Interface.{u}} (P : Package S 
     PMF (E.B q × (S × R)) :=
   (runProgram O (P.body q st.1) st.2).map fun z => (z.1.1, (z.1.2, z.2))
 
-/-- A game's exported call needs no external oracle handler. -/
+/-- For a game `G`, an exported query `q` and a state `s`, the distribution of the answer to
+`q` and of the next state of `G` when `G` runs its code for `q` from `s`; a game calls no
+oracle. -/
 noncomputable def gameOracle {S : Type u} {E : Interface.{u}} (G : Game S E)
     (q : E.A) (s : S) : PMF (E.B q × S) :=
   (runProgram (fun q (_ : Unit) => (G.closed.false q).elim)
@@ -94,12 +94,19 @@ noncomputable def outputDistribution {S : Type u} {E : Interface.{u}} (G : Game 
     (A : Adversary E) : PMF Bool :=
   G.package.initial.bind fun s => (runProgram (gameOracle G) A s).map Prod.fst
 
-/-- Distinguishing advantage uses the prerequisite's advantage of bit distributions. -/
+/-- For an adversary `A` and games `G₀`, `G₁` with the same exported interface, `|Pr[A outputs
+true against G₀] − Pr[A outputs true against G₁]|`. -/
 noncomputable def distinguishingAdvantage {S T : Type u} {E : Interface.{u}}
     (A : Adversary E) (G₀ : Game S E) (G₁ : Game T E) : ℝ :=
   advantage (outputDistribution G₀ A) (outputDistribution G₁ A)
 
-/-- Composition operations specified by their behavior against every stateful import handler. -/
+/-- The composition operations on packages, each specified by its behaviour against every
+stateful import handler: sequential composition (the first package's imports answered by
+the second's exports, both states retained), parallel composition (the interfaces tagged
+by a sum, only the called component's state updated), and session replication (both
+interfaces tagged by session, only the called session's state updated, the initial state
+the product law); together with the advantage identity `distinguishingAdvantage A G₀ G₁ =
+|Pr[true | G₀] − Pr[true | G₁]|`. -/
 structure PackageComposition where
   sequential : {S T : Type u} → {E I J : Interface.{u}} →
     Package S E I → Package T I J → Package (S × T) E J
@@ -113,32 +120,32 @@ structure PackageComposition where
       (runOracle P (runOracle Q O) q (s, (t, r))).map
         fun z => (z.1, ((z.2.1, z.2.2.1), z.2.2.2))
   parallel : {S T : Type u} → {E F I J : Interface.{u}} →
-    Package S E I → Package T F J → Package (S × T) (sumInterface E F) (sumInterface I J)
+    Package S E I → Package T F J → Package (S × T) (E + F) (I + J)
   parallel_initial : ∀ {S T : Type u} {E F I J : Interface.{u}}
     (P : Package S E I) (Q : Package T F J),
     (parallel P Q).initial = P.initial.bind fun s => Q.initial.map fun t => (s, t)
   parallel_left : ∀ {S T R : Type u} {E F I J : Interface.{u}}
     (P : Package S E I) (Q : Package T F J)
-    (O : (q : (sumInterface I J).A) → R → PMF ((sumInterface I J).B q × R))
+    (O : (q : (I + J).A) → R → PMF ((I + J).B q × R))
     (q : E.A) (s : S) (t : T) (r : R),
     runOracle (parallel P Q) O (.inl q) ((s, t), r) =
       (runOracle P (fun i => O (.inl i)) q (s, r)).map
         fun z => (z.1, ((z.2.1, t), z.2.2))
   parallel_right : ∀ {S T R : Type u} {E F I J : Interface.{u}}
     (P : Package S E I) (Q : Package T F J)
-    (O : (q : (sumInterface I J).A) → R → PMF ((sumInterface I J).B q × R))
+    (O : (q : (I + J).A) → R → PMF ((I + J).B q × R))
     (q : F.A) (s : S) (t : T) (r : R),
     runOracle (parallel P Q) O (.inr q) ((s, t), r) =
       (runOracle Q (fun j => O (.inr j)) q (t, r)).map
         fun z => (z.1, ((s, z.2.1), z.2.2))
   replicate : {S : Type u} → {E I : Interface.{u}} →
     (m : ℕ) → Package S E I →
-      Package (Fin m → S) (sessionInterface m E) (sessionInterface m I)
+      Package (Fin m → S) (Sessions m E) (Sessions m I)
   replicate_initial : ∀ {S : Type u} {E I : Interface.{u}} (m : ℕ)
     (P : Package S E I) (s : Fin m → S),
     (replicate m P).initial s = ∏ i, P.initial (s i)
   replicate_call : ∀ {S R : Type u} {E I : Interface.{u}} (m : ℕ) (P : Package S E I)
-    (O : (q : (sessionInterface m I).A) → R → PMF ((sessionInterface m I).B q × R))
+    (O : (q : (Sessions m I).A) → R → PMF ((Sessions m I).B q × R))
     (i : Fin m) (q : E.A) (s : Fin m → S) (r : R),
     runOracle (replicate m P) O (i, q) (s, r) =
       (runOracle P (fun j => O (i, j)) q (s i, r)).map
