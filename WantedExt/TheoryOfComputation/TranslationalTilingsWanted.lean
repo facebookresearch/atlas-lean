@@ -65,7 +65,12 @@ def polyominoTiles (input : List (List (latticeCell 2))) : Finset (Finset (latti
   letI : DecidableEq (latticeCell 2) := inferInstanceAs (DecidableEq (Fin 2 → ℤ))
   (input.map List.toFinset).toFinset
 
-/-- Predicates and their specifications for translational tilings and their finite inputs. -/
+/-- For an additive abelian group G, this record specifies unique representation by translated tile
+cells (equivalently a disjoint cover), its one-tile case, and periodicity by finite-index
+invariance. Planar tilings cover the plane by translates of nonempty edge-connected polyominoes with
+disjoint interiors. A valid group input has a periodic region and is accepted exactly when its tiles
+tile that region; a planar input is accepted exactly when its distinct decoded tiles number k and
+tile the plane. -/
 structure TranslationalTilingDefinitions (G : Type*) [AddCommGroup G] where
   groupTiling : {J : ℕ} → (Fin J → Finset G) → (Fin J → Set G) → Set G → Prop
   groupTiling_spec : ∀ {J : ℕ} (F : Fin J → Finset G) (A : Fin J → Set G) (E : Set G),
@@ -116,9 +121,9 @@ The finite encoding uses a list of positive cyclic moduli, coordinates, lists of
 and an independent lattice basis of finite index with coset representatives. Taking no
 cyclic factors gives the stated encoding `E = R + Λ` in `ℤᵈ`; allowing coordinates in the
 cyclic factors also encodes periodic regions in `ℤᵈ × G₀`. Planar tiles reuse the existing
-nonempty, edge-connected polycube predicate in dimension two and are realized as closed
-unit squares. Translation vectors are arbitrary real vectors; interiors, rather than
-boundaries, must be disjoint. The fixed-`k` problem counts the set of decoded tiles.
+nonempty, edge-connected polycube predicate in dimension two and are realized as unions of
+their cells' closed unit squares. Translation vectors are arbitrary real vectors; interiors,
+rather than boundaries, must be disjoint. The fixed-`k` problem counts the set of decoded tiles.
 These are existence problems; no decidability or undecidability assertion is made.
 
 Sources: Greenfeld–Tao, "Undecidability of translational monotilings", arXiv:2309.09504v2,
