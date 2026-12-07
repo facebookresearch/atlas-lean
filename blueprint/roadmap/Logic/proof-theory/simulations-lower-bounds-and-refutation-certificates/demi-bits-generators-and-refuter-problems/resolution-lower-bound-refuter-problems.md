@@ -29,7 +29,9 @@ Refuter problems for lower bounds against algorithms and circuits were studied b
 
 - [Resolution refutation](../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 - [Width of a derivation](../../../propositional-logic/resolution-size-and-width/derivation-width.md)
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/black-box-separations-imply-oracle-separations.md)
 
 ## Proof depends on
 

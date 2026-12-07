@@ -32,7 +32,9 @@ Similar upper bounds hold for Tseitin formulas on expanders, XOR-lifted formulas
 ## Depends on
 
 - [Refuter problems for resolution lower bounds](resolution-lower-bound-refuter-problems.md)
-- [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/query-tfnp-and-formulations.md)
+- [Total query search problems and TFNP^dt](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/total-query-search-problems-and-tfnp-dt.md)
+- [S-formulations and decision-tree classes S^dt](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/s-formulations-and-decision-tree-classes-s-dt.md)
+- [Black-box separations imply oracle separations](../../../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/tfnp-proof-complexity-characterizations/black-box-separations-imply-oracle-separations.md)
 - [Cook's theory PV of polynomial-time reasoning](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/cooks-theory-pv.md)
 - [Jeřábek's theory APC1 and the dual weak pigeonhole principle](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/theory-apc1.md)
 
