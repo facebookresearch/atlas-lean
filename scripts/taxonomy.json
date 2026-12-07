@@ -22945,6 +22945,7 @@
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/HaplotypeAssemblyCoverageWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/HeterogeneousSIRSelfSimilarWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
+  "WantedExt/Biology/HeteroscedasticAffinityWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "Heteroscedastic models for binding affinity prediction"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/HopfTorusPersistenceWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural networks, fields and perception"},

@@ -14,7 +14,9 @@ $$\mathcal L(\theta) = \mathcal L_{\mathrm{aff}}(\theta) + \sum_i \mathrm{CE}\bi
 
 with each sum taken over the examples whose corresponding label is observed, so measured-affinity data and mass-spectrometry ligand data train one model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cross-entropy loss](../../../../ComputerScience/machine-learning/supervised-learning/cross-entropy-loss/cross-entropy-loss.md)
 
