@@ -1,6 +1,8 @@
 # Polygons, packings and partitions
 
-- TOPP 18: [Area under contractions of planar disks](area-under-contractions-of-planar-disks.md)
+- [TOPP 18: Endpoint contractions of labeled centers](endpoint-contractions-of-labeled-centers.md)
+- [TOPP 18: A four-dimensional motion of planar centers](a-four-dimensional-motion-of-planar-centers.md)
+- [TOPP 18: Union and intersection areas after contraction](union-and-intersection-areas-after-contraction.md)
 - TOPP 37: [Counting and growth of polyominoes](counting-and-growth-of-polyominoes.md)
 - TOPP 38: [Compatible triangulations without a prescribed correspondence](compatible-triangulations-without-a-prescribed-correspondence.md)
 - TOPP 40: [Counting pointed pseudotriangulations](counting-pointed-pseudotriangulations.md)

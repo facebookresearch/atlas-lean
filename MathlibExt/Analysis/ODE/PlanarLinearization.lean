@@ -54,8 +54,10 @@ namespace MathlibExt.Analysis.ODE.PlanarLinearization
 /-- **Eigenvalues of a lower-triangular linear map of `ℝ × ℝ`.** If
 `L (u, v) = (a u, k u + b v)` for all `u, v`, then the eigenvalues of `L` are exactly `a` and `b`.
 
-Source: derived here; S. Axler, *Linear Algebra Done Right*, 3rd ed., Springer (2015), 5.32 (the
-eigenvalues of a triangular matrix are its diagonal entries). -/
+Source: derived here. In the basis `(0, 1), (1, 0)` the matrix of `L` is upper triangular with
+diagonal entries `b` and `a`, and the eigenvalues of an operator with an upper-triangular matrix
+with respect to some basis are precisely the entries on its diagonal: S. Axler, *Linear Algebra
+Done Right*, 4th ed., Springer (2024), Section 5C, 5.41, p. 157. -/
 theorem hasEigenvalue_iff_of_apply {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a k b : ℝ}
     (hL : ∀ u v, L (u, v) = (a * u, k * u + b * v)) (μ : ℝ) :
     Module.End.HasEigenvalue (L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) μ ↔ μ = a ∨ μ = b := by
@@ -98,10 +100,6 @@ exponentially stable for `z' = F(z)`: there are `r, C, α > 0` such that every f
 with `‖z(0) - z₀‖ < r` satisfies `‖z(t) - z₀‖ ≤ C e^{-α t} ‖z(0) - z₀‖` for all `t ≥ 0` (sup norm).
 Only differentiability of `F` at `z₀` is assumed, and the conclusion concerns the forward solutions
 that exist; it does not assert that there are any.
-
-The source's version: for `F` continuously differentiable near `z₀` with a Hurwitz Jacobian at
-`z₀`, the equilibrium `z₀` is asymptotically stable (H. K. Khalil, *Nonlinear Systems*, 3rd ed.,
-Prentice Hall (2002), §4.3, Theorem 4.7).
 
 Source: derived here, from the exponential estimate of the indirect method for vector fields on
 the coordinate space `ℝ²` and the invariance of local exponential stability under a linear change
