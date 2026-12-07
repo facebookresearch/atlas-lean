@@ -10,12 +10,14 @@ $$
 
 Moreover, for a fixed truncation function (here $x \mathbf{1}_{\{\|x\| \le 1\}}$), the **generating triplet** $(b, A, \nu)$ is uniquely determined by $\mu$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy–Khintchin representation on the real line](../levy-khintchin.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Infinitely divisible measures](../infinitely-divisible-distributions/is-infinitely-divisible.md)
 - [Lévy–Khintchin representation on the real line](../levy-khintchin.md)

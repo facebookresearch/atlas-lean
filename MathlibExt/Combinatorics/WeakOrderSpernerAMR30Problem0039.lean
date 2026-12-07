@@ -32,7 +32,7 @@ Sperner.
 
 Source: J. Cooper, Combinatorial Problems I Like (2020 snapshot), Matroids, Lattices, and Posets,
 item 39, https://people.math.sc.edu/cooper/combprob.html. UnsolvedMath record UM-03100039
-(`AMR-030-0039`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-030-0039`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The weak order compares inversion sets, `σ ≤ τ` iff `Inv(σ) ⊆ Inv(τ)`, with inversions taken as
 pairs of positions (the left weak order; the right weak order, by value pairs, is isomorphic via `σ
