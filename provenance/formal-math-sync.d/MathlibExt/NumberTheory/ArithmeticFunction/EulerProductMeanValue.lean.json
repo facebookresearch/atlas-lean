@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/EulerProductMeanValue.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "86ee74857e492dee8a61f4cead2ea5bcf216013f5f8d8de9b6eecdf54a013e04", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f84a6069898869413a248ccdba05323e09e2cf76917f38ba40363d0c1e444c1a"}
+  ]
+}
