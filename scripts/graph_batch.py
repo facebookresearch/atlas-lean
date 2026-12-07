@@ -2,9 +2,9 @@
 """Make and check a graph-sync batch: the pull request that brings the wiki in step with all the Lean merged into
 `main` since the last batch (docs/BLUEPRINT.md, Graph-sync batches).
 
-    python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--body FILE] [--held FILE]
+    python3 scripts/graph_batch.py make [--base REV] [--bodies FILE] [--merged FILE] [--body FILE] [--held FILE]
         [--release AF@PR:STATING=DECL[,DECL...]]...
-    python3 scripts/graph_batch.py verify REV [--bodies FILE] [--body FILE]
+    python3 scripts/graph_batch.py verify REV [--bodies FILE] [--merged FILE] [--body FILE]
     python3 scripts/graph_batch.py refresh REV [--body FILE] [--keys-file FILE]
     python3 scripts/graph_batch.py base [REV]
 
@@ -114,6 +114,14 @@ edited after the merge or given with no rendering (see parse_place, graph_claims
 module that the pull request's own merge changed, that no placement covers and that has no page outside that topic
 yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's wiki.
 
+make and verify find those pull requests from the merge queue's merges on main's first-parent history, whose first line
+is `Merge pull request #N from …` (merged_pull_requests). On a main that merges some otherwise, as a squash of one
+parent or within a merge of integrated trees, --merged gives the list of every pull request the batch's range merged,
+each with its commit (read_merged), which adds them: verify needs the list make took. The list can only add: make and
+verify refuse one that leaves out or renumbers a merge queue's merge on the first-parent history, that names a commit
+outside the range, a number or a commit twice, a merge that is not that pull request's or a squash of more than one
+parent, or that is not oldest first; scripts/merged_list.py writes it from git's history.
+
 Run it with a Python that has Autoform installed, as sync_wiki.py, and the site's Markdown
 (scripts/requirements-blueprint.txt).
 """
@@ -216,6 +224,9 @@ TRAIL_ENVELOPE = re.compile(rf"{re.escape(TRAIL_SUBJECT)}[0-9a-f]{{12}} into the
 TRAIL_PATHS = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md|blueprint/links/[^/]+\.jsonl|"
                          rf"{re.escape(TAXONOMY_PATH)}|{re.escape(DIGESTS_PATH)}")
 REPOSITORY = "facebookresearch/atlas-lean"
+# A merged-PR list (--merged, read_merged): its schema, and the kinds of commit that merge a pull request.
+MERGED_SCHEMA = "atlas-merged/v1"
+MERGED_KINDS = frozenset({"merge", "squash", "fix-squash"})
 MERGE = re.compile(r"Merge pull request #(\d+) from \S+")
 PLACE = re.compile(r"Place:[ \t]*(.*?)[ \t]*")
 GRAPH = re.compile(r"Graph:[ \t]*(.*?)[ \t]*")
@@ -745,20 +756,134 @@ def last_batch(head: str, checked: str | None = None) -> tuple[str, str, str] | 
 
 def merged_pull_requests(base: str, head: str) -> list[tuple[int, str]]:
     """The pull requests the merge queue merged into main after *base*, up to *head*, oldest first: each with its merge
-    commit on main's first-parent history."""
+    commit on main's first-parent history. With a merged-PR list (use_merged), also the pull requests it lists in that
+    range, each with its commit, whose own change is the commit's change from its first parent: the list's, in its
+    order, after the merges it does not list, which are older than its own range."""
     found = []
     for line in git("log", "--first-parent", "--reverse", "--format=%H %s", f"{base}..{head}").decode().splitlines():
         commit, _, subject = line.partition(" ")
         if match := MERGE.match(subject):
             found.append((int(match.group(1)), commit))
+    if MERGED is not None:
+        inside = range_commits(base, head)
+        if listed := [(number, commit) for number, commit in MERGED.merged if commit in inside]:
+            known = {commit for _, commit in listed}
+            found = [(number, commit) for number, commit in found if commit not in known] + listed
     return found
 
 
 @functools.cache
 def merged_numbers(head: str) -> frozenset[int]:
-    """The numbers of the pull requests the merge queue merged into *head*'s first-parent history."""
+    """The numbers of the pull requests the merge queue merged into *head*'s first-parent history, and of those a
+    merged-PR list names (use_merged)."""
     subjects = git("log", "--first-parent", "--merges", "--format=%s", head).decode("utf-8", "replace").splitlines()
-    return frozenset(int(match.group(1)) for subject in subjects if (match := MERGE.match(subject)))
+    listed = {number for number, _ in MERGED.merged} if MERGED is not None else set()
+    return frozenset(int(match.group(1)) for subject in subjects if (match := MERGE.match(subject))) | listed
+
+
+@functools.cache
+def range_commits(base: str, head: str) -> frozenset[str]:
+    """The commits of *head*'s history that are not in *base*'s."""
+    return frozenset(git("rev-list", f"{base}..{head}").decode().split())
+
+
+@dataclass(frozen=True)
+class MergedList:
+    """A merged-PR list that read_merged checked (--merged): the main it was made for and the pull requests merged after
+    the batch's base up to *head*, oldest first, each as its number and its commit."""
+    head: str
+    merged: tuple[tuple[int, str], ...]
+
+
+# The merged-PR list make or verify reads (use_merged), which merged_pull_requests and merged_numbers add to theirs;
+# None without --merged.
+MERGED: MergedList | None = None
+
+
+def read_merged(path: Path, base: str, head: str) -> MergedList:
+    """The merged-PR list *path* gives for a batch from *base* up to *head* (--merged): JSON {"schema": MERGED_SCHEMA,
+    "head": "<head>", "merged": [{"number": N, "commit": "<commit>", "kind": "merge" | "squash" | "fix-squash"}, ...]},
+    oldest first, for a main whose first-parent history merges pull requests in other ways than the merge queue's own
+    merges, which merged_pull_requests reads: as squashes, or within merges of integrated trees. It can only add pull
+    requests. BatchError, saying why, unless it is that JSON, with no other member, for *head* itself, and:
+    - every commit it lists is in *head*'s history and not in *base*'s;
+    - no number and no commit is listed twice;
+    - each `merge` is a commit of two or more parents whose first line is the merge queue's for its number (MERGE), and
+      each `squash` or `fix-squash` a commit of one parent;
+    - every merge after *base* on *head*'s first-parent history whose first line is the merge queue's is listed, with
+      its number;
+    - no commit it lists is an ancestor of one it lists before it."""
+    try:
+        data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise BatchError(f"--merged {path} cannot be read ({error})") from None
+
+    def refuse(why: str) -> BatchError:
+        return BatchError(f"--merged {path} {why}")
+
+    if (not isinstance(data, dict) or set(data) != {"schema", "head", "merged"} or data["schema"] != MERGED_SCHEMA
+            or not isinstance(data["merged"], list)):
+        raise refuse(f'is not a merged-PR list: one object of "schema": "{MERGED_SCHEMA}", "head" and "merged"')
+    if data["head"] != head:
+        raise refuse(f"is made for {data['head']}, not for {head}, the commit the batch is made on")
+    entries = []
+    for entry in data["merged"]:
+        if (not isinstance(entry, dict) or set(entry) != {"number", "commit", "kind"}
+                or type(entry["number"]) is not int
+                or entry["number"] < 1 or not isinstance(entry["commit"], str)
+                or not re.fullmatch(r"[0-9a-f]{40}", entry["commit"]) or entry["kind"] not in MERGED_KINDS):
+            raise refuse(f"has an entry that is not {{\"number\": N, \"commit\": \"<full commit name>\", \"kind\": "
+                         f"{' | '.join(sorted(MERGED_KINDS))}}}: {json.dumps(entry)[:200]}")
+        entries.append((entry["number"], entry["commit"], entry["kind"]))
+    for position, name in ((0, "number"), (1, "commit")):
+        if repeated := sorted(str(key) for key, count in Counter(entry[position] for entry in entries).items()
+                              if count > 1):
+            raise refuse(f"lists the {name} {', '.join(repeated[:10])} more than once")
+    # One walk of the range, with each commit's parents, answers the rest.
+    parents = {line.split()[0]: line.split()[1:]
+               for line in git("rev-list", "--parents", f"{base}..{head}").decode().splitlines()}
+    if outside := [commit for _, commit, _ in entries if commit not in parents]:
+        raise refuse(f"lists {', '.join(outside[:10])}, not in {head}'s history after {base}")
+    listed = {commit: (number, kind) for number, commit, kind in entries}
+    subjects = {}
+    if entries:
+        lines = git("log", "--no-walk=unsorted", "--format=%H %s", "--stdin",
+                    data="".join(f"{commit}\n" for commit in listed).encode()).decode("utf-8", "replace").splitlines()
+        subjects = dict(line.partition(" ")[::2] for line in lines)
+    for number, commit, kind in entries:
+        match = MERGE.match(subjects.get(commit, ""))
+        if kind == "merge" and (len(parents[commit]) < 2 or not match or int(match.group(1)) != number):
+            raise refuse(f"lists {commit} as the merge of #{number}, which it is not: a merge's first line is "
+                         f"`Merge pull request #{number} from …` and it has two parents or more")
+        if kind != "merge" and len(parents[commit]) != 1:
+            raise refuse(f"lists {commit} as a {kind} of #{number}, which has {len(parents[commit])} parents, not one")
+    for number, commit in merged_pull_requests(base, head):
+        if commit not in listed:
+            raise refuse(f"leaves out {commit}, which merged #{number} on {head}'s first-parent history")
+        if listed[commit][0] != number:
+            raise refuse(f"lists {commit} as #{listed[commit][0]}, but it merged #{number}")
+    # Each commit's listed ancestors in the range, as bits of their places in the list, oldest commit first.
+    place = {commit: index for index, (_, commit, _) in enumerate(entries)}
+    reach: dict[str, int] = {}
+    for commit in reversed(git("rev-list", "--topo-order", f"{base}..{head}").decode().split()):
+        bits = 1 << place[commit] if commit in place else 0
+        for parent in parents[commit]:
+            bits |= reach.get(parent, 0)
+        reach[commit] = bits
+    for index, (_, commit, _) in enumerate(entries):
+        if later := reach[commit] >> (index + 1):
+            ancestor = entries[index + 1 + (later & -later).bit_length() - 1][1]
+            raise refuse(f"lists {ancestor} after {commit}, which it is an ancestor of: the list is oldest first")
+    return MergedList(head, tuple((number, commit) for number, commit, _ in entries))
+
+
+def use_merged(path: Path | None, base: str, head: str) -> None:
+    """Check the merged-PR list *path* for a batch from *base* up to *head* (read_merged), if given, and make it the
+    one merged_pull_requests and merged_numbers add to theirs, for the rest of the run."""
+    global MERGED
+    if path is not None:
+        MERGED = read_merged(path, base, head)
+        merged_numbers.cache_clear()
 
 
 @functools.cache
@@ -3155,6 +3280,7 @@ def make(options) -> int:
     if base == head or base not in mainline(head):
         raise BatchError(f"{base} is not an older commit of this branch's first-parent history")
     print(f"Batch from {base} up to {head}.", flush=True)
+    use_merged(options.merged, base, head)
     bodies = bodies_for(base, head, options.bodies)
     if options.bodies:
         # What earlier_left needs from the file only once the description proves too long, which is after the sync.
@@ -3875,9 +4001,9 @@ def run_verify(options) -> int:
         if not re.fullmatch(r"[0-9a-f]{40}", options.refresh_of):
             raise BatchError(f"--refresh-of takes the full commit name of the batch a full verify certified, not "
                              f"{options.refresh_of}")
-        if options.bodies or options.body:
-            raise BatchError("--refresh-of checks only the refresh: it reads no descriptions (--bodies) and writes "
-                             "none (--body)")
+        if options.bodies or options.body or options.merged:
+            raise BatchError("--refresh-of checks only the refresh: it reads no descriptions (--bodies), no merged "
+                             "pull requests (--merged) and writes no description (--body)")
         verify_refresh(commit, options.refresh_of)
         return 0
     found, tip, chain = batch_of(commit, head), commit, []
@@ -3890,6 +4016,7 @@ def run_verify(options) -> int:
                          "verify from an up-to-date checkout of main")
     # From a newer main, the batch, or its refresh, must still merge into it as it is.
     onto = head if head not in (tip, found[1]) and not is_ancestor(head, tip) else None
+    use_merged(options.merged, *found)
     bodies = bodies_for(*found, options.bodies)
     verdict = verify_commit(commit, bodies, onto=onto, recompute=True, chain=chain)
     refused, doubtful = math_issues(verdict.through, commit)
@@ -4136,6 +4263,9 @@ def main(argv: list[str]) -> int:
                         help="the pull requests' descriptions, as JSON: those the batch's range merged and, for a "
                              "description too long to list every planned page it leaves for an editor, those of each "
                              "merged batch whose range reaches past its base")
+    making.add_argument("--merged", type=Path, metavar="FILE",
+                        help="a merged-PR list, as JSON: every pull request merged in the batch's range, for a main "
+                             "that merges some other than with the merge queue's merges (read_merged)")
     making.add_argument("--body", type=Path, metavar="FILE",
                         help="write a description for the pull request, outside the checkout")
     making.add_argument("--release", action="append", default=[], type=release_argument,
@@ -4149,6 +4279,8 @@ def main(argv: list[str]) -> int:
     verifying.add_argument("commit", metavar="REV", help="the batch's head commit")
     verifying.add_argument("--bodies", type=Path, metavar="FILE",
                            help="the pull requests' descriptions, as JSON, as make takes them")
+    verifying.add_argument("--merged", type=Path, metavar="FILE",
+                           help="the merged-PR list, as JSON, as make takes it")
     verifying.add_argument("--body", type=Path, metavar="FILE",
                            help="also write the description verify recomputes, outside the checkout")
     verifying.add_argument("--refresh-of", metavar="BATCH",
