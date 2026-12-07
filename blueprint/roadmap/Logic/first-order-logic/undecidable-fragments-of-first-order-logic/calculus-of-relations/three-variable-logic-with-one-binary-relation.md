@@ -13,7 +13,9 @@ This is the least undecidable case along both of its restrictions: monadic first
 ## Proof depends on
 
 - [The calculus of relations with one character is undecidable](calculus-of-relations-with-one-character.md)
-- [Calculus of relations](calculus-of-relations.md)
+- [Boolean combinations of equations reduce to t = 0](boolean-combinations-of-equations-reduce-to-t-0.md)
+- [Terms translate into three-variable formulas](terms-translate-into-three-variable-formulas.md)
+- [Three-variable formulas translate into terms](three-variable-formulas-translate-into-terms.md)
 
 ## Expansion
 

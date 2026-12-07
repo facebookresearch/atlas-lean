@@ -2,13 +2,15 @@
 
 Validity of equations between relation terms built from a single relation letter using only composition, union and complement is undecidable, and so is validity over finite structures.
 
-**Theorem (Nakamura).** Let $a$ be a single character. Both the validity problem and the finite validity problem for $\mathrm{Eq}[T^{\langle \cdot, {}^-, \cup\rangle}_{\{a\}}]$ are undecidable: there is no algorithm that decides, given terms $t, u$ of the [calculus of relations](calculus-of-relations.md) built from $a$ by composition $\cdot$, complement ${}^-$ and union $\cup$ only (no converse, no identity constant), whether $[\![t]\!]_M = [\![u]\!]_M$ holds in every model $M$, nor whether it holds in every finite model.
+**Theorem (Nakamura).** Let $a$ be a single character. Both the validity problem and the finite validity problem for $\mathrm{Eq}[T^{\langle \cdot, {}^-, \cup\rangle}_{\{a\}}]$ are undecidable: there is no algorithm that decides, given terms $t, u$ of the [calculus of relations](boolean-combinations-of-equations-reduce-to-t-0.md) built from $a$ by composition $\cdot$, complement ${}^-$ and union $\cup$ only (no converse, no identity constant), whether $[\![t]\!]_M = [\![u]\!]_M$ holds in every model $M$, nor whether it holds in every finite model.
 
 The same holds with the identity constant added (Theorem 12 of the source, signature $\langle \cdot, {}^-, \cup, 1\rangle$) and for two characters over $\langle \cdot, {}^-, \cup\rangle$ (Corollary 14). By contrast, equations over $\langle \cdot, \cup\rangle$ (even with converse, identity, $0$, $\top$, intersection and atomic negation) and over $\langle {}^-, \cup\rangle$ (even with converse and identity) have decidable validity and finite validity (Theorem 19 of the source, part (1) after Andréka and Bredikhin).
 
 ## Depends on
 
-- [Calculus of relations](calculus-of-relations.md)
+- [Boolean combinations of equations reduce to t = 0](boolean-combinations-of-equations-reduce-to-t-0.md)
+- [Terms translate into three-variable formulas](terms-translate-into-three-variable-formulas.md)
+- [Three-variable formulas translate into terms](three-variable-formulas-translate-into-terms.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

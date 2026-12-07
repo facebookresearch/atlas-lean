@@ -2,7 +2,7 @@
 
 The equational theory of binary relations in the positive calculus of relations, extended with reflexive transitive closure and the difference constant (the complement of the identity), is undecidable.
 
-**Terms.** Terms are built from variables (relation letters) and the constants $1$ (identity), $0$ (empty relation) and $\top$ (full relation) by composition $t \cdot u$, union $t \cup u$, intersection $t \cap u$ and converse $t^\smile$; these are the terms of the positive calculus of relations $\mathrm{PCoR}$, a fragment of the [calculus of relations](calculus-of-relations.md). $\mathrm{PCoR}_{\{*, \bar{1}\}}$ adds reflexive transitive closure $t^*$ and the *difference constant* $\bar{1}$. In a relational model, a nonempty set $W$ with a binary relation on $W$ for each variable, terms denote binary relations on $W$: $1$ is the identity, $\bar{1} = W^2 \setminus 1$, the operations are interpreted as the operations on relations, and $t^*$ is the reflexive transitive closure of $t$. An equation $t = u$ belongs to the *equational theory* if both sides denote the same relation in every relational model.
+**Terms.** Terms are built from variables (relation letters) and the constants $1$ (identity), $0$ (empty relation) and $\top$ (full relation) by composition $t \cdot u$, union $t \cup u$, intersection $t \cap u$ and converse $t^\smile$; these are the terms of the positive calculus of relations $\mathrm{PCoR}$, a fragment of the [calculus of relations](boolean-combinations-of-equations-reduce-to-t-0.md). $\mathrm{PCoR}_{\{*, \bar{1}\}}$ adds reflexive transitive closure $t^*$ and the *difference constant* $\bar{1}$. In a relational model, a nonempty set $W$ with a binary relation on $W$ for each variable, terms denote binary relations on $W$: $1$ is the identity, $\bar{1} = W^2 \setminus 1$, the operations are interpreted as the operations on relations, and $t^*$ is the reflexive transitive closure of $t$. An equation $t = u$ belongs to the *equational theory* if both sides denote the same relation in every relational model.
 
 **Theorem (Nakamura).** The equational theory of $\mathrm{PCoR}_{\{*, \bar{1}\}}$ is undecidable, indeed $\Pi^0_1$-complete.
 
@@ -10,7 +10,9 @@ The equational theory of $\mathrm{PCoR}$ is decidable (Andréka and Bredikhin), 
 
 ## Depends on
 
-- [Calculus of relations](calculus-of-relations.md)
+- [Boolean combinations of equations reduce to t = 0](boolean-combinations-of-equations-reduce-to-t-0.md)
+- [Terms translate into three-variable formulas](terms-translate-into-three-variable-formulas.md)
+- [Three-variable formulas translate into terms](three-variable-formulas-translate-into-terms.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
