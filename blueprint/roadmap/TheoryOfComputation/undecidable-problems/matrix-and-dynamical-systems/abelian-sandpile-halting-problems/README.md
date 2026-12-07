@@ -19,6 +19,7 @@ An abelian sandpile on $\mathbb{Z}^3$ that starts from a periodic configuration 
 - [Is Complete Sequence](is-complete-sequence.md)
 - [Toppling Count](toppling-count.md)
 - [Sandpile Odometer](sandpile-odometer.md)
+- [Sandpile abelian property wanted](sandpile-abelian-property-wanted.md)
 - [Periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md)
 - [Periodic Plus Finite Sandpile](periodic-plus-finite-sandpile.md)
 - [To Config](to-config.md)
