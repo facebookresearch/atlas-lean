@@ -1,3 +1,3 @@
 # Objective
 
-Total running reward: negative new-infection costs and negative linear effort costs.
+The total reward $\int_0^T (-c_I \beta S I - \eta u)\,dt$.
