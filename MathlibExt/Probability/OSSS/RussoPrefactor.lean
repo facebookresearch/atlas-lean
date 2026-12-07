@@ -109,31 +109,31 @@ theorem rp_differential_lower_weighted {E : Type*} [Fintype E] [Nonempty E]
   rp_differential_lower (fun e => J e / (Real.exp (β * J e) - 1)) Cov θ'
     (fun e => rp_prefactor_pos (hJ e) hβ) hCov hderiv
 
+/-- `1 - e^{-βJ} > 0` for `J, β > 0`. -/
+private theorem rp_beta_denom_pos {J β : ℝ} (hJ : 0 < J) (hβ : 0 < β) :
+    0 < 1 - Real.exp (-(β * J)) :=
+  sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos hβ hJ)))
+
+/-- `J / (1 - e^{-βJ}) > 0` for `J, β > 0`. -/
+private theorem rp_beta_prefactor_pos {J β : ℝ} (hJ : 0 < J) (hβ : 0 < β) :
+    0 < J / (1 - Real.exp (-(β * J))) :=
+  div_pos hJ (rp_beta_denom_pos hJ hβ)
+
 /-- `rp_differential_lower` for the prefactor `J_e / (1 - e^{-βJ_e})`. -/
 theorem rp_differential_lower_weighted_beta {E : Type*} [Fintype E] [Nonempty E]
     (J Cov : E → ℝ) (β θ' : ℝ) (hJ : ∀ e, 0 < J e) (hβ : 0 < β)
     (hCov : ∀ e, 0 ≤ Cov e)
     (hderiv : θ' = ∑ e, (J e / (1 - Real.exp (-(β * J e)))) * Cov e) :
-    ∃ cR : ℝ, 0 < cR ∧ cR * ∑ e, Cov e ≤ θ' := by
-  apply rp_differential_lower
-      (fun e => J e / (1 - Real.exp (-(β * J e)))) Cov θ'
-      _ hCov hderiv
-  intro e
-  apply div_pos (hJ e)
-  have hβJ : 0 < β * J e := mul_pos hβ (hJ e)
-  have hexp : Real.exp (-(β * J e)) < 1 :=
-    Real.exp_lt_one_iff.mpr (neg_neg_of_pos hβJ)
-  linarith
+    ∃ cR : ℝ, 0 < cR ∧ cR * ∑ e, Cov e ≤ θ' :=
+  rp_differential_lower (fun e => J e / (1 - Real.exp (-(β * J e)))) Cov θ'
+    (fun e => rp_beta_prefactor_pos (hJ e) hβ) hCov hderiv
 
 /-- `J / (1 - e^{-βJ})` is antitone in `β > 0`. -/
 theorem rp_beta_prefactor_antitone {J β β₀ : ℝ} (hJ : 0 < J) (hβ : 0 < β)
     (hββ₀ : β ≤ β₀) :
     J / (1 - Real.exp (-(β₀ * J))) ≤
       J / (1 - Real.exp (-(β * J))) := by
-  have hden : 0 < 1 - Real.exp (-(β * J)) := by
-    have hβJ : 0 < β * J := mul_pos hβ hJ
-    have := Real.exp_lt_one_iff.mpr (neg_neg_of_pos hβJ)
-    linarith
+  have hden : 0 < 1 - Real.exp (-(β * J)) := rp_beta_denom_pos hJ hβ
   have hexp : Real.exp (-(β₀ * J)) ≤ Real.exp (-(β * J)) := by
     apply Real.exp_le_exp.mpr
     nlinarith
@@ -152,11 +152,7 @@ theorem rp_differential_lower_weighted_beta_uniform
       cR * ∑ e, Cov e ≤ θ' := by
   have hβ₀ : 0 < β₀ := lt_of_lt_of_le hβ hββ₀
   obtain ⟨cR, hcR, hcRle⟩ := rp_minPrefactor
-    (fun e => J e / (1 - Real.exp (-(β₀ * J e)))) (fun e => by
-      apply div_pos (hJ e)
-      have hβJ : 0 < β₀ * J e := mul_pos hβ₀ (hJ e)
-      have := Real.exp_lt_one_iff.mpr (neg_neg_of_pos hβJ)
-      linarith)
+    (fun e => J e / (1 - Real.exp (-(β₀ * J e)))) (fun e => rp_beta_prefactor_pos (hJ e) hβ₀)
   refine ⟨cR, hcR, hcRle, ?_⟩
   rw [hderiv]
   apply rp_prefactor_extraction
