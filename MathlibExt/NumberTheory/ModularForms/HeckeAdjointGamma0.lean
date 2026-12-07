@@ -20,6 +20,14 @@ For a prime `p` not dividing `N` and cusp forms `f, g` of weight `2` on `Γ₀(N
 On the fundamental set of `H = Γ₀(N) ⊓ ±Γ(p²)`, each representative of `T_p` moves across the
 pairing as its adjugate (`CuspForm.setIntegral_petersson_slash_eq_adjugate`). The adjugates give
 `p` copies of the integral for `diag(p, 1)` and one for `diag(1, p)`, which agree.
+
+The proof follows Milne's level-one argument (*Modular Functions and Modular Forms*, v1.31,
+Lemma 5.22, Theorem 5.23 and Lemma 5.24), adapted to `Γ₀(N)`. Write `H = Γ₀(N) ⊓ ±Γ(p²)`. On
+the fundamental set of `H`, each slash moves across the pairing as the slash by the adjugate, via
+the fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
+`[Γ₀(N) : H] • ⟨T_p f, g⟩` into `p + 1` copies of one integral over the fundamental set of `H`, and
+`[Γ₀(N) : H] • ⟨T_p g, f⟩` into `p + 1` copies of its conjugate; conjugate symmetry and cancelling
+the nonzero index `[Γ₀(N) : H]` give the identity.
 -/
 
 @[expose] public section
@@ -241,18 +249,13 @@ weight `2` on `Γ₀(N)`. Then
 
 $$\langle T_p f, g \rangle = \langle f, T_p g \rangle$$
 
-for the Petersson pairing `⟨f, g⟩ = ∫_{Γ₀(N) \ ℍ} conj(f) g y² dμ` (`CuspForm.petersson`) and
-the Hecke operator `T_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p] + f ∣₂ diag(p, 1)` (`CuspForm.heckeTLin`).
+for the Petersson pairing `⟨f, g⟩ = ∫_{Γ₀(N) \ ℍ} conj(f) g y² dμ`, with `dμ = dx dy / y²` the
+hyperbolic measure (`CuspForm.petersson`), and the Hecke operator
+`T_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p] + f ∣₂ diag(p, 1)` (`CuspForm.heckeTLin`).
 
-The proof follows Milne's level-one argument, adapted to `Γ₀(N)`. Write `H = Γ₀(N) ⊓ ±Γ(p²)`. On
-the fundamental set of `H`, each slash moves across the pairing as the slash by the adjugate, via
-the fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
-`[Γ₀(N) : H] • ⟨T_p f, g⟩` into `p + 1` copies of one integral over the fundamental set of `H`, and
-`[Γ₀(N) : H] • ⟨T_p g, f⟩` into `p + 1` copies of its conjugate; conjugate symmetry and cancelling
-the nonzero index `[Γ₀(N) : H]` give the identity.
-
-Milne, *Modular Functions and Modular Forms*, v1.31, Lemma 5.22 (p. 76), Theorem 5.23 and
-Lemma 5.24 (p. 77), at level one. -/
+Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), Lemma 5.22
+(p. 76), Theorem 5.23 and Lemma 5.24 (p. 77), at level one; the `Γ₀(N)` case is derived here.
+No source cited here states this step. -/
 theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N)
     (f g : CuspForm (Gamma0 N) 2) :
     petersson (heckeTLin 2 hp hpN f) g = petersson f (heckeTLin 2 hp hpN g) := by
