@@ -22,14 +22,7 @@ This node is still to be broken down. A good expansion states and links:
   $a'$ is locally trivial, and so vanishes by
   [the comparison of the Weil pairing with Cartier duality](weil-pairing-and-cartier-duality.md) (its item 2); then 1
   follows from the vanishing of $\bar c_v$ outside the finite set $T$ of the places of bad reduction, those above the primes dividing $m$, the archimedean places and
-  the places where the global cochains ramify or take non-unit values, for unramified choices, as on the construction page,
-  where the choice of $Q_v$ in $A(K_v^{\mathrm{un}})$ uses the surjectivity of multiplication by $m$ on $A(K_v^{\mathrm{un}})$:
-  a point $c \in A(K_v^{\mathrm{un}})$ lies in $A(L)$ for a finite unramified extension $L = K_v(\zeta_n)$ of $K_v$ with $n$
-  prime to the residue characteristic, $L$ is the completion $K'_w$ of $K' = K(\zeta_n)$ at a place $w$ above $v$, at which
-  $A_{K'}$ has good reduction and which does not divide $m$, and clause 2 of
-  [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md) for
-  $A_{K'}$, $w$ and $c$ makes $L(m^{-1}c)/L$, hence $L(m^{-1}c)/K_v$, unramified, so every $Q$ with $mQ = c$ lies in
-  $A(K_v^{\mathrm{un}})$;
+  the places where the global cochains ramify or take non-unit values, for unramified choices, as on the construction page;
 - the choice of $\bar\varepsilon$, fixed up to a global $2$-cocycle $z$, which changes the sum by
   $-\sum_v \mathrm{inv}_v(z_v) = 0$;
 - the choice of $\sigma$, fixed up to a cochain $s$ with values in $A[m]$: take $\bar\varepsilon + s \vee \tau'$, and
@@ -52,7 +45,7 @@ This node is still to be broken down. A good expansion states and links:
 - [The Weil pairing and the Cartier duality of A[m] and its dual](weil-pairing-and-cartier-duality.md), for the orthogonality of Kummer images in the local choices (its item 2)
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](bilinearity-of-the-weil-pairing.md), for the coboundary formula of $\vee$
 - [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md), for the Kummer sequences
-- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for the unramified choices outside $T$: $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$, and the surjectivity of multiplication by $m$ on $A(K_v^{\mathrm{un}})$ from its clause 2
+- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at the places outside $T$
 
 ## Sources
 

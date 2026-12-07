@@ -51,19 +51,14 @@ The value does not depend on the choices made, nor on $m$ (replacing $m$ by a mu
 pairing is [biadditive](biadditivity-of-the-cassels-tate-pairing.md). For the
 steps, see [Construction of the Cassels–Tate pairing](README.md).
 
-## Proof
+## Expansion
 
-At a place $v \notin T$, the point $Q_v$ can be chosen in $A(K_v^{\mathrm{un}})$ because multiplication by $m$ is
-surjective on $A(K_v^{\mathrm{un}})$. Let $c \in A(K_v^{\mathrm{un}})$. Its coordinates lie in a finite unramified
-extension $L$ of $K_v$ inside $K_v^{\mathrm{un}}$, and $L = K_v(\zeta_n)$ for a primitive $n$-th root of unity $\zeta_n$
-with $n$ prime to the residue characteristic of $v$. Let $K' = K(\zeta_n) \subseteq \bar K$ and let $w$ be the place of
-$K'$ above $v$ given by the embedding $\bar K \to \bar K_v$, so that $K'_w = K_v(\zeta_n) = L$. The base change $A_{K'}$
-has good reduction at $w$, and $w$ does not divide $m$, since $v$ does not. Clause 2 of
-[Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md),
-applied to $A_{K'}$, the place $w$ and the point $c \in A(K'_w)$, shows that the extension $L(m^{-1}c)$ of $L$ generated
-by the points $Q$ with $mQ = c$ is unramified. As $L/K_v$ is unramified, so is $L(m^{-1}c)/K_v$, and
-$L(m^{-1}c) \subseteq K_v^{\mathrm{un}}$: every $Q \in A(\bar K_v)$ with $mQ = c$ lies in $A(K_v^{\mathrm{un}})$. Hence
-multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$.
+This page is still to be completed. A good expansion states and links, each with a source that states it, at the
+places $v \notin T$:
+
+- the points of $A[m]$ over $K_v^{\mathrm{un}}$, for an integer $m$ prime to the residue characteristic of $v$, for the
+  choice of $\beta_v$ in $A(K_v^{\mathrm{un}})$;
+- multiplication by $m$ on $A(K_v^{\mathrm{un}})$, for the choice of $Q_v$ in $A(K_v^{\mathrm{un}})$.
 
 ## Depends on
 
@@ -81,7 +76,7 @@ multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$.
 - [The cochains of the Cassels–Tate construction are cocycles](cocycle-conditions-in-the-cassels-tate-construction.md), for steps 2 and 3
 - [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md)
-- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md): at a place $v \notin T$, $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$, and, by its clause 2 over finite unramified extensions, multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$, so that $\beta_v$ and $Q_v$ can be chosen unramified
+- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at a place $v \notin T$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $\hat H^r(\operatorname{Gal}(L'_w/K_v), U_{L'_w}) = 0$ for a finite unramified extension (its item 1), which kills $\bar c_v$ for $v \notin T$
 
 ## Sources

@@ -20,10 +20,7 @@ In the Selmer exact sequence for the set of all places, $0 \to A(K)/mA(K) \to S^
 quotient $\text{Ш}(K, A)[m]$ is therefore finite, and the kernel $A(K)/mA(K)$ is finite by the weak Mordell–Weil theorem; so
 $S^{(m)}(K, A)$, an extension of a finite group by a finite group, is finite. Then
 3 follows, as Milne says, from the finiteness of the groups killed by $m$ in these torsion groups, and 4 is 3 for
-$m = \ell$. Moreover, the number $r$ of copies in 4 is finite, because the $\ell$-torsion of a direct sum of $r$ copies of
-$\mathbb{Q}_\ell/\mathbb{Z}_\ell$ has order $\ell^r$ and lies in the finite group $\text{Ш}(K, A)[\ell]$; and a divisible subgroup $D$
-of finite index lies in the maximal divisible subgroup $M$, and $M/D$ is divisible and finite, hence zero, so $M = D$ and the
-quotient of $\text{Ш}(K, A)(\ell)$ by its maximal divisible subgroup is finite.
+$m = \ell$.
 
 ## Depends on
 
