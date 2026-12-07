@@ -270,8 +270,7 @@ legacy gate list. -/
 @[simp] theorem matrix_ofLegacy (gs : List QGate) (h : ∀ g ∈ gs, QGateWellFormed n g) :
     (ofLegacy gs h).matrix = circuitMatrix n gs := matrix_ofList _ _ _
 
-/-- The mathematical Hadamard gate on wire `p < n` (distinct from the Gaussian-rational `omegaH`
-representative). -/
+/-- The mathematical Hadamard gate `singleQubitGate n p hadamard` on wire `p < n`. -/
 noncomputable def hadamardOn (p : ℕ) (hp : p < n := by omega) : UnitaryCircuit n :=
   ofGate ⟨singleQubitGate n p hadamard,
     singleQubitGate_mem_unitaryGroup hp hadamard_mem_unitaryGroup⟩
@@ -447,8 +446,8 @@ theorem hadamardOn_basis_zero (p : ℕ) (hp : p < n) (s : Fin (2 ^ n)) (hs : qBi
   simp [hadamard, smul_add]
 
 /-- Coherent control of `C` on `n` wires by one new most-significant wire (wire `n`, the high
-register of `qubitSplit n 1`). The `0`-control sector is the exact identity, so a global phase on
-`C` becomes an observable relative phase. -/
+register of `qubitSplit n 1`). The `0`-control block is the identity, the `1`-control block is
+`C.matrix`, and the off-diagonal blocks are zero. -/
 noncomputable def controlled (C : UnitaryCircuit n) : UnitaryCircuit (n + 1) := by
   let B (b : Fin (2 ^ 1)) := if b = 0 then (1 : Matrix (Fin (2 ^ n)) _ ℂ) else C.matrix
   have hB (b) : B b ∈ Matrix.unitaryGroup _ ℂ := by
@@ -467,8 +466,8 @@ theorem matrix_controlled_apply (C : UnitaryCircuit n) (s t : Fin (2 ^ n)) (a b 
       if a = b then (if a = 0 then (1 : Matrix _ _ ℂ) else C.matrix) s t else 0 := by
   simp [controlled, Matrix.reindex_apply, Matrix.blockDiagonal_apply]
 
-/-- Equality of exact circuit matrices on `n` qubits up to a unit global phase `z` (`‖z‖ = 1`).
-This is weaker than matrix equality and is not a congruence beneath `controlled`. -/
+/-- Two `n`-qubit circuits are phase-equivalent when their matrices differ by a unit complex scalar:
+`∃ z : ℂ, ‖z‖ = 1 ∧ C.matrix = z • D.matrix`. -/
 def PhaseEquivalent (C D : UnitaryCircuit n) : Prop :=
   ∃ z : ℂ, ‖z‖ = 1 ∧ C.matrix = z • D.matrix
 
