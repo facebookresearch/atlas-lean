@@ -32,7 +32,9 @@ Since $\beta(\cdot;|\alpha|)$ appears, the genealogy given the current size depe
 
 ## Depends on
 
-- [Poisson-gamma transition law of the Feller diffusion](poisson-gamma-transition-law-of-the-feller-diffusion.md)
+- [Feller diffusion Poisson-gamma transition law](feller-diffusion-poisson-gamma-transition-law.md)
+- [Feller diffusion ancestors and family sizes](feller-diffusion-ancestors-and-family-sizes.md)
+- [Sample-ancestor law given population ancestors](sample-ancestor-law-given-population-ancestors.md)
 
 ## Proof idea
 

@@ -15,12 +15,14 @@ $$F_H(\tau) = \frac{\tau}{\tau + 1/\nu}.$$
 
 $$\Pi^{(\alpha)}_k = \int_0^\infty \Gamma^{(\alpha)}_{\nu,k}\, \mu_k(d\nu), \qquad \mu_k(d\nu) = \frac{k\,v^{k-1}}{(1+v)^{k+1}}\, dv, \quad v = 2\nu\,\beta(t; |\alpha|),$$
 
-where $\beta(t;\alpha)$ is the time-scale function of the [Poisson-gamma transition law](poisson-gamma-transition-law-of-the-feller-diffusion.md), so $\beta(t;|\alpha|) = (e^{|\alpha| t}-1)/(2|\alpha|)$ for $\alpha \ne 0$ and $\beta(t;0) = t/2$.
+where $\beta(t;\alpha)$ is the time-scale function of the [Poisson-gamma transition law](feller-diffusion-poisson-gamma-transition-law.md), so $\beta(t;|\alpha|) = (e^{|\alpha| t}-1)/(2|\alpha|)$ for $\alpha \ne 0$ and $\beta(t;0) = t/2$.
 3. *(Super/sub-critical duality.)* A Poisson-sampled super-critical diffusion with $\nu > \alpha > 0$ has the same distribution of coalescent times as the Poisson-sampled sub-critical diffusion with parameter $-\alpha$ and sampling rate $\nu - \alpha$, and conversely every sub-critical $(\alpha < 0, \nu)$ corresponds to the super-critical $(-\alpha, \nu - \alpha)$; if $\alpha > \nu > 0$ no sub-critical counterpart exists.
 
 ## Depends on
 
-- [Poisson-gamma transition law of the Feller diffusion](poisson-gamma-transition-law-of-the-feller-diffusion.md)
+- [Feller diffusion Poisson-gamma transition law](feller-diffusion-poisson-gamma-transition-law.md)
+- [Feller diffusion ancestors and family sizes](feller-diffusion-ancestors-and-family-sizes.md)
+- [Sample-ancestor law given population ancestors](sample-ancestor-law-given-population-ancestors.md)
 
 ## Proof depends on
 
