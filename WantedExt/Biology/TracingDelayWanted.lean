@@ -140,12 +140,14 @@ noncomputable def reproductionNumber (μ : Measure ℝ) (β γ pObs p : ℝ) (i 
 /-- Infectious survival without tracing. -/
 noncomputable def untracedSurvival (γ a : ℝ) : ℝ := Real.exp (-γ * a)
 
-/-- The causal convolution `(1 - κ̂) * φ`, expressed using a delay measure to
-include point masses. -/
+/-- The causal convolution `((1 - κ̂) * φ)(a) = ∫_{[0, a]} (1 - κ̂ (a - t)) dμ(t)`, where
+`κ̂ = untracedSurvival γ` and the delay law `μ` takes the place of the delay density `φ`, so that
+point masses are included. -/
 noncomputable def forwardKernel (μ : Measure ℝ) (γ a : ℝ) : ℝ :=
   ∫ t in Icc 0 a, 1 - untracedSurvival γ (a - t) ∂μ
 
-/-- The causal convolution `1 * φ * (1 - κ̂)`. -/
+/-- The causal convolution `(1 * φ * (1 - κ̂))(a) = ∫_{[0, a]} forwardKernel μ γ b db`, where
+`κ̂ = untracedSurvival γ` and the delay law `μ` takes the place of the delay density `φ`. -/
 noncomputable def backwardKernel (μ : Measure ℝ) (γ a : ℝ) : ℝ :=
   ∫ b in Icc 0 a, forwardKernel μ γ b
 
