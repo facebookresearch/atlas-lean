@@ -1,6 +1,6 @@
 # Global stability of the distributed-delay CTL model
 
-**Setting.** Consider the Nowak–Bangham virus–CTL model with distributed infection and production delays, with uninfected cells $x$, infected cells $y$, virus $v$, CTLs $z$, reproduction numbers $R_1<R_0$ and equilibria $E_0$ (uninfected), $E_1$ (infected, no immune response; exists for $R_0>1$) and $E_2$ (infected with CTL response; exists for $R_1>1$), as in [the equilibrium article](equilibria-and-reproduction-numbers-of-the-distributed-delay-ctl-model.md). Call an initial history *infective* if $y(0)+\int_0^{h_1}f_1(\tau)x(-\tau)v(-\tau)d\tau>0$ or $v(0)+\int_0^{h_2}f_2(\tau)y(-\tau)d\tau>0$.
+**Setting.** Consider the Nowak–Bangham virus–CTL model with distributed infection and production delays, with uninfected cells $x$, infected cells $y$, virus $v$, CTLs $z$, reproduction numbers $R_1<R_0$ and equilibria $E_0$ (uninfected), $E_1$ (infected, no immune response; exists for $R_0>1$) and $E_2$ (infected with CTL response; exists for $R_1>1$), as in [the equilibrium article](positivity-and-boundedness-in-a-delay-ctl-model.md). Call an initial history *infective* if $y(0)+\int_0^{h_1}f_1(\tau)x(-\tau)v(-\tau)d\tau>0$ or $v(0)+\int_0^{h_2}f_2(\tau)y(-\tau)d\tau>0$.
 
 **Theorem.** Exactly one equilibrium is globally asymptotically stable, as follows.
 
@@ -29,7 +29,8 @@ and $U_2$ is the same with $E_2$ in place of $E_1$ and the CTL term replaced by 
 
 ## Depends on
 
-- [Equilibria and reproduction numbers of the distributed-delay CTL model](equilibria-and-reproduction-numbers-of-the-distributed-delay-ctl-model.md)
+- [Positivity and boundedness in a delay CTL model](positivity-and-boundedness-in-a-delay-ctl-model.md)
+- [Equilibria of the distributed-delay CTL model](equilibria-of-the-distributed-delay-ctl-model.md)
 
 ## Sources
 

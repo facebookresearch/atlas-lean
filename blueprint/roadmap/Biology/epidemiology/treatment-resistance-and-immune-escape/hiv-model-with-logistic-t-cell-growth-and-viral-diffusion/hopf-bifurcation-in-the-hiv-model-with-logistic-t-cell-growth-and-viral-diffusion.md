@@ -23,7 +23,9 @@ Biologically, inside $\mathcal{P}$ the T-cell, infected-cell and virus levels os
 
 ## Depends on
 
-- [Stability of equilibria in the HIV model with logistic T-cell growth and viral diffusion](stability-of-equilibria-in-the-hiv-model-with-logistic-t-cell-growth-and-viral-diffusion.md)
+- [Equilibria of the HIV model with viral diffusion](equilibria-of-the-hiv-model-with-viral-diffusion.md)
+- [Stability of the uninfected HIV equilibrium](stability-of-the-uninfected-hiv-equilibrium.md)
+- [Stability of the infected HIV equilibrium](stability-of-the-infected-hiv-equilibrium.md)
 
 ## Expansion
 
