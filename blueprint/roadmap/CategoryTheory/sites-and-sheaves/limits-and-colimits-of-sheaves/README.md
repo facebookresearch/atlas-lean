@@ -1,5 +1,7 @@
 # Limits and colimits of sheaves
 
+- [Pi](pi.md)
+- [Pi is Sheaf For](pi-is-sheaf-for.md)
 - [Cartesian Monoidal](cartesian-monoidal.md)
 - [Monoid Points](monoid-points.md)
 - [Units Presheaf](units-presheaf.md)

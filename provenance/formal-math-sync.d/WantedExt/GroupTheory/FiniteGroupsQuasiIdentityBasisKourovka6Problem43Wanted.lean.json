@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FiniteGroupsQuasiIdentityBasisKourovka6Problem43Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "38a20bc8d38d6e413e39a2f40d203bc8e477c48c45353e0d02b018cb98cd3018", "rationale": "Import the quasi-identity definitions from their proved module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b56e88d21313eb61190bd3e1ccd78f788f7e18c037a0aa247415006dcb092444"}
+  ]
+}
