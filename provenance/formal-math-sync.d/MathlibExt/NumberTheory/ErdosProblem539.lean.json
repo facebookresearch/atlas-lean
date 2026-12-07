@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem539.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ff626bbf3df217217ad38109903a6c6f2ec59255da168720babec35206d6a33", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem539Wanted.lean when the square-root lower bound was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem539Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

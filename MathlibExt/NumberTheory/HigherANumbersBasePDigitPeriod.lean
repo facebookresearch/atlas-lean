@@ -41,6 +41,15 @@ namespace MetaMathlibExt
 
 open Finset
 
+/-- For `p ≠ 0`, the residue of `⌊x * p ^ (j + 1)⌋` modulo `p` is
+`⌊x * p ^ (j + 1)⌋ - p * ⌊x * p ^ j⌋`. -/
+private lemma floor_mul_zpow_succ_emod (p : ℕ) (hp : p ≠ 0) (x : ℚ) (j : ℤ) :
+    ⌊x * (p : ℚ) ^ (j + 1)⌋ % (p : ℤ) =
+      ⌊x * (p : ℚ) ^ (j + 1)⌋ - (p : ℤ) * ⌊x * (p : ℚ) ^ j⌋ := by
+  have hq : x * (p : ℚ) ^ (j + 1) = x * (p : ℚ) ^ j * p := by
+    rw [zpow_add₀ (Nat.cast_ne_zero.mpr hp), zpow_one, mul_assoc]
+  rw [Int.emod_def, hq, Int.mul_natCast_floor_div_cancel hp]
+
 private theorem digit_period_iff_den_eq_one (p : ℕ) (hp : 1 < p) (x : ℚ) (D : ℤ) (L : ℕ) :
     (∀ k : ℤ, D + 1 ≤ k → basePDigit p x (-(k + L)) = basePDigit p x (-k)) ↔
       (x * (p : ℚ) ^ D * ((p : ℚ) ^ L - 1)).den = 1 := by
@@ -55,20 +64,12 @@ private theorem digit_period_iff_den_eq_one (p : ℕ) (hp : 1 < p) (x : ℚ) (D 
   constructor
   · intro h
     let F (j : ℤ) : ℤ := ⌊q (j + L)⌋ - ⌊q j⌋
-    have hfloor (j : ℤ) : ⌊q (j + 1)⌋ / (p : ℤ) = ⌊q j⌋ := by
-      have hq : q (j + 1) = q j * (p : ℚ) := by
-        simp only [q, zpow_add₀ hp0.ne', zpow_one, mul_assoc]
-      rw [hq, Int.mul_natCast_floor_div_cancel hpn]
     have hstep (j : ℤ) (hj : D ≤ j) : F (j + 1) = (p : ℤ) * F j := by
       have hd := (basePDigit_neg_eq_iff p x x (j + 1 + L) (j + 1)).mp (h (j + 1) (by omega))
-      change ⌊q (j + 1 + L)⌋ % (p : ℤ) = ⌊q (j + 1)⌋ % (p : ℤ) at hd
-      rw [add_right_comm j 1 (L : ℤ)] at hd
-      have h₁ := Int.mul_ediv_add_emod ⌊q (j + L + 1)⌋ (p : ℤ)
-      have h₂ := Int.mul_ediv_add_emod ⌊q (j + 1)⌋ (p : ℤ)
-      rw [hfloor] at h₁ h₂
-      change ⌊q (j + 1 + L)⌋ - ⌊q (j + 1)⌋ = (p : ℤ) * (⌊q (j + L)⌋ - ⌊q j⌋)
-      rw [add_right_comm j 1 (L : ℤ), ← h₁, ← h₂, hd]
-      ring
+      dsimp only [F, q, Int.ModEq] at hd ⊢
+      rw [add_right_comm j 1 (L : ℤ)] at hd ⊢
+      rw [floor_mul_zpow_succ_emod p hpn x (j + L), floor_mul_zpow_succ_emod p hpn x j] at hd
+      linarith
     have hF (n : ℕ) : F (D + n) = F D * (p : ℤ) ^ n := by
       induction n with
       | zero => simp
@@ -196,17 +197,8 @@ public theorem fract_mul_pow_periodic (p : ℕ) [Fact p.Prime] {x : ℚ} (hx : 0
   refine ⟨hper, ?_⟩
   have hdigit (n : ℤ) : (basePDigit p x (-(n + 1)) : ℚ) = (p : ℚ) * f n - f (n + 1) := by
     rw [basePDigit_neg_eq_floor_emod]
-    change (↑(⌊q (n + 1)⌋ % (p : ℤ)) : ℚ) = _
-    have hq : q (n + 1) = q n * (p : ℚ) := by
-      simp only [q, zpow_add₀ hpQ, zpow_one, mul_assoc]
-    have hfloor : ⌊q (n + 1)⌋ / (p : ℤ) = ⌊q n⌋ := by
-      rw [hq, Int.mul_natCast_floor_div_cancel hp.ne_zero]
-    have h := Int.mul_ediv_add_emod ⌊q (n + 1)⌋ (p : ℤ)
-    rw [hfloor] at h
-    have hemod : ⌊q (n + 1)⌋ % (p : ℤ) = ⌊q (n + 1)⌋ - (p : ℤ) * ⌊q n⌋ := by
-      omega
-    rw [hemod, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
-    simp only [f, Int.fract, hq]
+    rw [floor_mul_zpow_succ_emod p hp.ne_zero x n, Int.cast_sub, Int.cast_mul, Int.cast_natCast]
+    simp only [f, q, Int.fract, zpow_add₀ hpQ, zpow_one]
     ring
   have htel : (∑ n ∈ Ico D (D + L), (f (n + 1) - f n)) = f (D + L) - f D := by
     simpa [Int.Ico_eq_finset_map, sum_map, ← add_assoc] using
