@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/DedekindAntichainCountErdosProblem497.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "778a088b651fc6d6e2c26e770eefd24af96d71b724c250fd05c83671c4adf0f5", "rationale": "Moved from WantedExt/Combinatorics/DedekindAntichainCountErdosProblem497Wanted.lean when the wanted theorem was proved. The definitions, declaration names, statements and docstrings are preserved. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/DedekindAntichainCountErdosProblem497Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0)."}
+  ]
+}

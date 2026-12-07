@@ -1,22 +1,25 @@
 # Statement holds
 
-Claimed to hold (unrefereed): Target: a continuous radial f with decaying f and fhat, f(0)>0, fhat(0)>0, f<=0
-for |x|>=1, fhat>=0 real, f(0)/(4fhat(0)) = sqrt3/6, f = 0 on nonzero unit-minimum hexagonal
-lattice points and fhat = 0 on nonzero dual points. Lean gives a radial Schwartz f with
-fhat(0)=1, f(0)=2/sqrt3 (ratio sqrt3/6), fhat>=0, f<=0 off the unit ball; the lattice and dual
-zeros follow from Poisson summation over the unit-minimum lattice (forced equality), not stated
-in Lean. Under partial_scope the existing target is claimed to hold: the Comparator-accepted certificate
-(radial Schwartz f, fhat(0)=1, f(0)=2/sqrt3, fhat >= 0, f <= 0 off the unit ball) gives every
-clause directly except the lattice and dual zeros, which follow from Poisson summation over the
-unit-minimum lattice at equality. This records only the registered targets as externally
-resolved. Retained companion definitions are not promoted to proved or wanted assertions; no
-external proof was replayed or imported by this migration. Source: OpenAI, A sharp Fourier
-certificate for planar circle packing (preprint, Sep 23 2026; family 090),
-https://raw.githubusercontent.com/openai/math/main/preprints/A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026/paper.pdf;
-Neal McBurnett (nealmcb/openai-math-lean-tooling, independent third party), independent replay
-of lean/ComparatorChallenges/PlanarPacking.json / PlanarPacking.lean,
-https://github.com/nealmcb/openai-math-lean-tooling/blob/953c0b6b2cab8776b8add9687fe27adb96429da0/results/cmp-all/configs.csv;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/. Moved from
-`OpenConjectures/Geometry/CohnElkiesSchemeForCirclePackings`.
+`statement` in full, as a statement: there is `f : Plane → ℝ` such that `f` and `planarFourier f`
+are continuous, `|f x| ≤ C_f / (1 + ‖x‖) ^ (2 + δ)` and
+`‖planarFourier f x‖ ≤ C_fhat / (1 + ‖x‖) ^ (2 + δ)` for all `x` and some `C_f, C_fhat, δ > 0`, `f`
+is radial, `0 < f 0`, `0 < (planarFourier f 0).re`, `f x ≤ 0` whenever `1 ≤ ‖x‖`,
+`planarFourier f y` is real and nonnegative for all `y`,
+`f 0 / (4 * (planarFourier f 0).re) = √3 / 6`, `f` vanishes at the nonzero points of
+`hexagonalLattice` (spanned by `!₂[1, 0]` and `!₂[1 / 2, √3 / 2]`) and `planarFourier f` at the
+nonzero points of `dualHexagonalLattice`, where `planarFourier f y = ∫ x, exp (-2πi⟪x, y⟫) f x`.
+
+Cohn and Elkies (2003, Conjecture 7.3; arXiv:math/0110009v3) conjectured: "There exist functions
+that satisfy the hypotheses of Theorem 3.2 and solve the sphere packing problem in dimensions 2, 8,
+and 24." Cohn (2024, §2, footnote 2; arXiv:2407.14999v1, p. 7) writes: "The linear programming bound
+also seems to be sharp in two dimensions, but no proof is known, despite the fact that the
+two-dimensional sphere packing problem itself can be solved by elementary means." OpenAI's preprint
+"A sharp Fourier certificate for planar circle packing" (OpenAI Math Release, 23 September 2026;
+unrefereed) claims in its abstract: "We resolve the planar Cohn–Elkies sharpness conjecture: the
+two-point Fourier bound attains the optimal circle-packing density π/(2√3). We construct a radial
+Schwartz certificate and prove its global sign conditions using rigorous interval arithmetic and
+analytic estimates."
+
+## Sources
+
+- H. Cohn and N. Elkies, New upper bounds on sphere packings I, Ann. of Math. (2) 157(2) (2003), 689–714, Conjecture 7.3, https://doi.org/10.4007/annals.2003.157.689; H. Cohn, From sphere packing to Fourier interpolation, Bull. Amer. Math. Soc. (N.S.) 61(1) (2024), §2, https://doi.org/10.1090/bull/1813; OpenAI, A sharp Fourier certificate for planar circle packing (preprint, 23 September 2026), abstract, https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026/paper.pdf.
