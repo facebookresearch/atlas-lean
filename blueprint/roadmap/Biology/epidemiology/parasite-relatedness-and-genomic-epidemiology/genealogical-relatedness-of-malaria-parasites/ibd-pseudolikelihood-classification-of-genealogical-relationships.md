@@ -16,7 +16,9 @@ The relationship is classified by maximum pseudolikelihood, and sets of hypothes
 
 The product over chromosomes treats chromosomes as independent, which is justified by independent assortment and independent crossover processes on different chromosomes; within a chromosome the longest segment and the segment count capture the segment-length distribution that distinguishes relationships with equal mean relatedness. For example, parent–child pairs have fewer but longer IBD segments than full siblings, often spanning whole short chromosomes. Using $r_{\mathrm{total}}$ alone separates first-, second- and third-degree relatives but not relationships within a degree; adding the per-chromosome segment features raises the simulated true classification rate to $0.989$, $0.925$ and $0.944$ for first-, second- and third-degree relatives (relationship set without meiotic siblings). The point masses at $0$ and $1$ are needed because short chromosomes are frequently either entirely non-IBD or entirely IBD. Pseudolikelihood here means a product of separately fitted marginal models, not a joint likelihood of the IBD segments.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Expected IBD relatedness of haploid parasite genealogies](expected-ibd-relatedness-of-haploid-parasite-genealogies.md)
 
