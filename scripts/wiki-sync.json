@@ -93582,6 +93582,8 @@
 "MathlibExt.Economics.Market.isSellerTaxEquilibrium_iff_isBuyerTaxEquilibrium_sub": "8dc8813b0418f691",
 "MathlibExt.Economics.Market.isSellerTaxEquilibrium_zero_iff": "3058ca4ea845e1e5",
 "MathlibExt.Economics.Market.strictAntiOn_excessDemand": "e82c1d7bee36d583",
+"MathlibExt.Economics.MenuDependentChoiceWanted.menuDependentChoice": "31e59a654d5dc1cd",
+"MathlibExt.Economics.MenuDependentChoiceWanted.menuDependentChoice_not_rationalizable": "25f7b9a1a703405f",
 "MathlibExt.Economics.Monopoly.lerner_of_isLocalMax": "15ee68aa652cf40c",
 "MathlibExt.Economics.Monopoly.priceElasticity": "8628c81f8080a648",
 "MathlibExt.Economics.Monopsony.IsMinWageEmployment": "775a366a37304001",

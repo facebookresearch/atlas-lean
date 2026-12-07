@@ -25,3 +25,5 @@
 ## Sources
 
 - J. Levin and P. Milgrom, *Introduction to Choice Theory*, Stanford Econ 202 notes (2004): §2 (Definitions 1–2, strict preference, indifference, the choice rule, Proposition 1).
+
+- [Menu Dependent Choice](menu-dependent-choice.md)
