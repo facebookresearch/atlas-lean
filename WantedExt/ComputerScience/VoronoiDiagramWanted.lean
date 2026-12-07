@@ -23,7 +23,8 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- **Voronoi diagram of a planar point set.** For `n ≥ 2` distinct sites, the closed cells
+/-- **Cells, edges and vertices of a planar Voronoi diagram, as a statement.**
+For `n ≥ 2` distinct sites, the closed cells
 are the finite intersections of the other sites' closed bisector half-planes, giving convex
 polygonal regions that may be unbounded. There are `n` distinct cells and they cover the plane;
 all distance minimizers are retained at ties. Vertices have at least three nearest sites.
