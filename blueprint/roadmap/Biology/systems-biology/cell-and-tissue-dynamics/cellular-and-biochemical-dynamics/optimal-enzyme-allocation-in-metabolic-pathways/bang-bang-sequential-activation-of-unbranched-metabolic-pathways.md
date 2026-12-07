@@ -6,7 +6,7 @@ $$
 \dot x_i = v_{i-1} - v_i, \qquad i = 1, \dots, n, \qquad x(0) = 0 .
 $$
 
-Each rate is linear in its enzyme, $v_i = w_i(x_i)\,u_i$ (so $v_0 = w_0(x_0)\,u_0$), where each $w_i$ is continuously differentiable on $[0, \infty)$ with $w_i(0) = 0$ and $w_i'(x) > 0$ for $x > 0$ (mass action, Michaelis–Menten and Hill kinetics qualify). Enzymes are limited: $u(t) \in \mathcal{U} = \{u \ge 0 : \sum_{i=0}^{n} u_i \le E_T\}$ with $E_T > 0$, and controls are piecewise continuous on $[0, t_f]$. An admissible trajectory keeps $x(t) \ge 0$ on $[0, t_f]$. The pathway must reach a prescribed steady-state flux $V > 0$ at a free final time $t_f$, i.e. $w_i(x_i(t_f^-)) > 0$ for every $i$ and $x(t_f^-)$ must lie in $\mathcal{S} = \{x : \sum_i V/w_i(x_i) \le E_T\}$, and $V$ is assumed feasible: some admissible control reaches $\mathcal{S}$. The control minimizes time plus weighted enzyme usage,
+Each rate is linear in its enzyme, $v_i = w_i(x_i)\,u_i$ (so $v_0 = w_0(x_0)\,u_0$), where each $w_i$ is continuously differentiable on $[0, \infty)$ with $w_i(0) = 0$ and $w_i'(x) > 0$ for $x > 0$. Enzymes are limited: $u(t) \in \mathcal{U} = \{u \ge 0 : \sum_{i=0}^{n} u_i \le E_T\}$ with $E_T > 0$, and controls are piecewise continuous on $[0, t_f]$. An admissible trajectory keeps $x(t) \ge 0$ on $[0, t_f]$. The pathway must reach a prescribed steady-state flux $V > 0$ at a free final time $t_f$, i.e. $w_i(x_i(t_f^-)) > 0$ for every $i$ and $x(t_f^-)$ must lie in $\mathcal{S} = \{x : \sum_i V/w_i(x_i) \le E_T\}$, and $V$ is assumed feasible: some admissible control reaches $\mathcal{S}$. The control minimizes time plus weighted enzyme usage,
 
 $$
 \mathcal{J} = \int_0^{t_f} \bigl(1 + \alpha^\top u(t)\bigr)\,dt, \qquad \alpha \ge 0 .
