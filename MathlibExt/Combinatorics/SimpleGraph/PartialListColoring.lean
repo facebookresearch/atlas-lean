@@ -53,7 +53,10 @@ namespace MathlibExt.GraphTheory.PartialListColoringWanted
 
 /-! Iradmusa's partial list coloring monotonicity conjecture
 from the Open Problem Garden (posted May 12th, 2008): the ratio `λ_t / t` is
-nonincreasing in `t` up to the list chromatic number. -/
+nonincreasing in `t` up to the list chromatic number.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OPG-788`),
+CC BY 4.0. -/
 
 /-- A proper coloring of the vertex subset `S` respecting the list assignment `L`:
 every vertex of `S` gets a color from its own list, and adjacent vertices get distinct colors. -/
