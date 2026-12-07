@@ -8,6 +8,7 @@ The Schrödinger equation in position space: bound states of the square well, Eh
 - [Finite Square Well Energies](finite-square-well-energies.md)
 - [Finite Square Well Depth Phase](finite-square-well-depth-phase.md)
 - [Finite Square Well Phase](finite-square-well-phase.md)
+- [Finite square well bound states](finite-square-well-bound-states.md)
 - [Bound states of the finite square well](bound-states-of-the-finite-square-well.md)
 - [Ehrenfest relations for a particle on the line](ehrenfest-relations-for-a-particle-on-the-line.md)
 - [Probability current and continuity equation in an electromagnetic field](probability-current-in-an-electromagnetic-field.md)
