@@ -1,0 +1,15 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_public_parent": "5c5a58a59ff3f5946a27465c34a36c15603e6760",
+  "canonical_tensor_OWN_exported": false,
+  "canonical_tensor_blob": "10ea6a903c83b0ce69859ce18b65794b27d9fba7",
+  "canonical_tensor_path": "MathlibExt/Algebra/Homology/TensorCochainCoherence.lean",
+  "compiled": false,
+  "integrity": "UNPERFORMED",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "new_model": "Polynomial-exterior forms in their faithful native enriched endomorphism realization; native primitive coalgebra and coefficient monoid limits.",
+  "original_16_constant_cases_preserved": true,
+  "review": "https://github.com/facebookresearch/atlas-lean/pull/11448#pullrequestreview-6218795396",
+  "source_history_and_required_attribution": "Existing source author/legal notices are preserved. Native imported DGSource and Mathlib attribution remains in the actual public parent history. The primitive construction retains the authored model history of ReducedTwistingHomComplexTests."
+}
