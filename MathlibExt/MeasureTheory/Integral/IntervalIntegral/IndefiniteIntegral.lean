@@ -85,9 +85,9 @@ theorem integral_mul_integral_swap {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
     setIntegral_congr_fun measurableSet_Ioc hL, setIntegral_congr_fun measurableSet_Ioc hR]
   exact integral_integral_swap hF
 
-/-- **An integrable function with an affine indefinite integral is constant almost
-everywhere.** If `g` is integrable on `[a, b]` and `∫ₐˣ g = c + m x` for every `x ∈ [a, b]`, then
-`g = m` almost everywhere on `[a, b]`.
+/-- **An affine indefinite integral forces an almost everywhere constant integrand.** If `g` is
+integrable on `[a, b]` and `∫ₐˣ g = c + m x` for every `x ∈ [a, b]`, then `g = m` almost
+everywhere on `[a, b]`.
 
 Source: derived here, from Lebesgue's differentiation theorem. -/
 theorem ae_eq_of_integral_eq_affine {g : ℝ → ℝ} {a b c m : ℝ} (hg : IntegrableOn g (Icc a b))
