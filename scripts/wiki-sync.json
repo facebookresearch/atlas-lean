@@ -130437,6 +130437,7 @@
 "MetaMathlibExt.dusart_pi_upper_shifted_log": "0caddc555e078736",
 "MetaMathlibExt.dusart_prime_gap": "26f991e9d7dfbd3e",
 "MetaMathlibExt.dusart_reciprocal_prime_sum": "26609e1efb89d984",
+"MetaMathlibExt.dushnik_miller": "121710d95341bbf6",
 "MetaMathlibExt.dvdPairs": "425a157c88a59738",
 "MetaMathlibExt.dvd_all_or_not_dvd_all_of_not_isRegularMod": "a711eeb7dcb613ab",
 "MetaMathlibExt.dvd_gcd_sub_div_gcd": "09e5976c036b0050",
