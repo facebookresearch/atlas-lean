@@ -41,6 +41,7 @@ Graphs studied through groups and matrices: Cayley and vertex-transitive graphs,
 - [Vertex-transitive graph](part-02/is-vertex-transitive.md)
 - [Spectral sparsification](part-02/spectral-sparsification/README.md)
 - [Vertex types and type-preserving group actions](part-02/vertex-types-and-type-preserving-group-actions/README.md)
+- [Walks and powers of the adjacency matrix](part-02/walks-and-powers-of-the-adjacency-matrix/README.md)
 - [Abelian spoke graphs](part-02/abelian-spoke-graphs/README.md)
 - [Conductance and Cheeger's inequality](part-02/conductance-and-cheeger-s-inequality/README.md)
 - [Hyper-regular graphs](part-02/hyper-regular-graphs/README.md)
