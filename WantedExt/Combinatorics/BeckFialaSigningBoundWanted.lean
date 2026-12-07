@@ -21,6 +21,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.BeckFialaSigningBoundWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0037`), CC BY 4.0. -/
+
 open scoped BigOperators
 
 /-- The statement, in the setting of the AIM problem list's Problem 1.2 (Hereditary discrepancy and
@@ -53,10 +56,13 @@ Franks and Saks (2020, Theorem 1.9; arXiv v2) prove, for a random `t`-sparse mat
 rows and `n` columns in their notation (each column chosen uniformly at random from the vectors with
 `t` ones and `m - t` zeroes; their `m` rows are the declaration's `n` sets and their `n` columns its
 `m` elements), that "If `n = Ω(m³ log² m)` then `disc(M) ≤ 2` with probability at least
-`1 − O(√(m log n / n))`". The AIM problem list (Problem 1.2) is set in the same random model: it
-reports Ezra and Lovett's bounds `O(√(t log t))` when there are at least as many sets as elements
-and `O(1)` when the number of elements is at least the number of sets to the power `t`, and asks
-about the remaining range. The preprint of Guo, Fang and Lu (arXiv:2609.11189, September 2026,
+`1 − O(√(m log n / n))`". By Franks–Saks (2020, Theorem 1.9, proved in their Section 3 for
+$0 < t < m$ in their notation), taking $n$ and $t$ fixed and $m \to \infty$ (in the declaration's
+notation) gives the statement with $C = 2$ for $0 < t < n$; the cases $t = 0$ and $t = n$, each with
+a single set system, are immediate. The AIM problem list (Problem 1.2) is set in the same random
+model: it reports Ezra and Lovett's bounds `O(√(t log t))` when there are at least as many sets as
+elements and `O(1)` when the number of elements is at least the number of sets to the power `t`, and
+asks about the remaining range. The preprint of Guo, Fang and Lu (arXiv:2609.11189, September 2026,
 unrefereed) claims the bound `3√(2πt)` for every set system in which each element lies in at most
 `t` sets.
 
