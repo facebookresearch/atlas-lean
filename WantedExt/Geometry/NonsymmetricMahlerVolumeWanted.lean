@@ -29,6 +29,9 @@ open scoped ENNReal
 
 namespace MathlibExt.Geometry.NonsymmetricMahlerVolumeWanted
 
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-16637-003`), CC BY 4.0. -/
+
 /-- Volume product with the polar volume minimized over all centers in the body. -/
 noncomputable def mahlerVolume {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
   volume K * ⨅ x : K, volume (polarSet ((fun z => z - x.val) '' K))
