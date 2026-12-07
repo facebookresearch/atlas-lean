@@ -6,7 +6,9 @@ For ElGamal under public key $u$, componentwise multiplication of an encryption 
 
 $(g^{\beta_1} g^{\beta_2}, u^{\beta_1}m_1 u^{\beta_2}m_2) = (g^{\beta_1+\beta_2}, u^{\beta_1+\beta_2} m_1 m_2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [ElGamal encryption](../encrypt.md)
 - [Homomorphic encryption: correctness and compactness](../../homomorphic-encryption/homomorphic-encryption-correctness-and.md)

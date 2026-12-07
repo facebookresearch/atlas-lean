@@ -34579,6 +34579,8 @@
 "Cslib.Crypto.PublicKey.ElGamal.eavGame_eq_ddhReal": "5210815bb82e4cf0",
 "Cslib.Crypto.PublicKey.ElGamal.encrypt": "d596116c57906dc6",
 "Cslib.Crypto.PublicKey.ElGamal.homomorphicScheme": "3504b612fd599249",
+"Cslib.Crypto.PublicKey.ElGamal.indexedEncoding": "b290fbf7c4a13c0e",
+"Cslib.Crypto.PublicKey.ElGamal.multiplicativeHomomorphism": "24cd2d383a09053b",
 "Cslib.Crypto.PublicKey.ElGamal.multiplicative_homomorphism": "4d079bcb84fbd477",
 "Cslib.Crypto.PublicKey.ElGamal.pick": "42ffdd64056c7256",
 "Cslib.Crypto.PublicKey.ElGamal.pubCpaAdvantage_eq_eavAdvantage": "c6ab0e7720a1cbcb",

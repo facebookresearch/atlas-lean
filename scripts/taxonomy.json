@@ -2090,6 +2090,7 @@
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/DistortionWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
+  "WantedExt/ComputerScience/ElGamalMultiplicativeHomomorphismWanted": {"to": "ComputerScience/cryptography/public-key", "title": "ElGamal encryption"},
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},

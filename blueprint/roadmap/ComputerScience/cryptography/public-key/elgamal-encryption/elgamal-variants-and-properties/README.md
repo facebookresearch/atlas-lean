@@ -1,5 +1,6 @@
 # ElGamal Variants and Their Properties
 
+- [Indexed Encoding](indexed-encoding.md)
 - [Multiplicative homomorphism of ElGamal](elgamal-homomorphism.md)
 - [One-way and unpredictable public-key encryption](one-way-and-unpredictable-pke.md)
 - [Secure key derivation function for a group](secure-key-derivation-function.md)
