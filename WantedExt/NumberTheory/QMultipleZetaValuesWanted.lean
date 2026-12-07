@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
+public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -48,6 +49,8 @@ theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
+The theorem `oozQMZV_eq_szStarQMZV_szDualIndex` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -959,35 +962,6 @@ public theorem_wanted sum_oozQMZV_eq_of_oozToBZ_eq_bzDual (w : List ℕ) (hw : �
     (hUx : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ w).mapDomain bzDualIndex) :
     (x.sum fun v c => c • oozQMZV v) = oozQMZV w
 
-/-- **Partial sums of SZ-star qMZVs.** For an index $k = (k_1, \dots, k_r)$ of natural numbers and
-a bound $M \in \mathbb{N}$, the partial sum is the formal power series in $q$ over $\mathbb{Q}$
-$$
-\sum_{M \ge m_1 \ge \dots \ge m_r > 0} \prod_{j=1}^{r} \frac{q^{m_j k_j}}{(1 - q^{m_j})^{k_j}};
-$$
-for the empty index it is $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (SZ-star qMZVs, defining sum truncated at `m₁ ≤ M`). -/
-public noncomputable def szStarQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
-  | [], _ => 1
-  | k :: ks, M => ∑ m ∈ Finset.Icc 1 M, (X ^ m * (1 - X ^ m)⁻¹) ^ k * szStarQMZVPartial ks m
-
-/-- **SZ-star qMZVs.** For an index $k = (k_1, \dots, k_r)$ of natural numbers, the SZ-star qMZV
-$\zeta_q^{SZ,\star}(k)$ is the formal power series in $q$ over $\mathbb{Q}$
-$$
-\zeta_q^{SZ,\star}(k_1, \dots, k_r) =
-\sum_{m_1 \ge \dots \ge m_r > 0} \prod_{j=1}^{r} \frac{q^{m_j k_j}}{(1 - q^{m_j})^{k_j}},
-$$
-with $\zeta_q^{SZ,\star}(\varnothing) = 1$. Precisely, its coefficient of $q^N$ is defined as the
-coefficient of $q^N$ in the partial sum over $N \ge m_1 \ge \dots \ge m_r > 0$. For $k_1 \ge 1$ the
-summands with $m_1 > N$ have $q$-adic order $> N$, so this is the coefficient of $q^N$ in the full
-sum; for $k_1 = 0$ the full sum is not a formal power series and the value is a junk value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (the map `ζ_q^{SZ,⋆}` of SZ-star qMZVs). -/
-public noncomputable def szStarQMZV (k : List ℕ) : ℚ⟦X⟧ :=
-  PowerSeries.mk fun N => coeff N (szStarQMZVPartial k N)
-
 /-- **The empty SZ-star qMZV.** The SZ-star qMZV of the empty index is $1$:
 $\zeta_q^{SZ,\star}(\varnothing) = 1$.
 
@@ -1004,16 +978,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 17 (iii). -/
 public theorem coeff_one_szStarQMZV_singleton_one : coeff 1 (szStarQMZV [1]) = 1 := by
   simp [szStarQMZV, szStarQMZVPartial, coeff_succ_X_mul, constantCoeff_inv]
-
-/-- **OOZ-qMZVs are SZ-star qMZVs of the dual index.** For every index $k = (k_1, \dots, k_r)$ of
-natural numbers that is empty or has $k_1 \ge 1$, the Ohno–Okuda–Zudilin qMZV of $k$ equals the
-SZ-star qMZV of the SZ dual index $k^\dagger$: $\zeta_q^{OOZ}(k) = \zeta_q^{SZ,\star}(k^\dagger)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-thm-17`). -/
-public theorem_wanted oozQMZV_eq_szStarQMZV_szDualIndex (k : List ℕ)
-    (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
-    oozQMZV k = szStarQMZV (szDualIndex k)
 
 /-- **Duality for TBZ-qMZVs.** Let $w$ be a TBZ word: each letter is either $\bar 1$ or a natural
 number $k \ge 1$, and the first letter is not the number $1$. Let $U_{TBZ}(w) = \sum_v c_v\, v$ be
