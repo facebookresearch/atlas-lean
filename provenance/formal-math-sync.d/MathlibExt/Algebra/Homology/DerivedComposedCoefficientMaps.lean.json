@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedComposedCoefficientMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d5a6f614e36678b674d16555c20037db0aa85ca669f86bf18e642b1a9f99b967",
+      "rationale": "Prove inner and outer coefficient naturality of original cochain composition and native composed units, then native universal comparison naturality."
+    }
+  ]
+}

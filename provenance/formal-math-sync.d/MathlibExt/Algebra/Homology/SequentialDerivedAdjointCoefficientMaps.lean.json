@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedAdjointCoefficientMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "283d0b9d4cde20ded1bf534e5f867db3e4322db48c37e7d3669aede6fecdcbea",
+      "rationale": "Earn naturality of actual derived Rlim right-coefficient comparisons from original limit coordinates and native inner/outer coefficient unit factors."
+    }
+  ]
+}

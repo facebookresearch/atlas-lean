@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialConstantAdjunction.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "cb2e01fcd4cb115acede1b36d708456914ed455567aa0e98266294af883fd3ba",
+      "rationale": "Construct the literal zero-evaluation/constant-system adjunction, actual constant cone limit, and earned constant injective and K-injective computations."
+    }
+  ]
+}

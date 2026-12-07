@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedAdjointModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "953ff7c746d4004b7ac7be59489ce5b80a7e710dc3c349fda7c4341532ad3018",
+      "rationale": "Compute both original native composed units on actual system K-injectives and retain the original ordinary coefficient-limit map under native homology realizations."
+    }
+  ]
+}

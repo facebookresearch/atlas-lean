@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCoextensionDyadicData.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d5e9f751d1f731ca247b337330c4d6768446fe4906f2be7e714952c583edf0e1",
+      "rationale": "Import actual nonexact integer-to-F2 coextension, injective Q/Z, a literal nonzero half-period coefficient and its zero multiplication-by-two image; prove failure of epi preservation."
+    }
+  ]
+}

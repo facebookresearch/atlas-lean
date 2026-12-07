@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedAdjointComparison.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a8ee2c2a7e1c0642ff19491d3780c563c6b7d353b5cf19d2f98bd6b1ac869c09",
+      "rationale": "Construct the actual native Rlim/derived-right-coefficient commutation from earned model composition and original ordinary limit-preservation maps; retain the actual composed-unit factor."
+    }
+  ]
+}

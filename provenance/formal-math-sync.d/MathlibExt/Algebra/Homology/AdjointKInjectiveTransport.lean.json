@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AdjointKInjectiveTransport.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "bb243f17b3a778e0644f91247b459f7c8a9cafc27589b953c15855636d59bb54",
+      "rationale": "Earn K-injectivity of right coefficient images using exact left coefficient acyclicity, actual transposition and native mapped null homotopies; reuse ordinary injective transport."
+    }
+  ]
+}

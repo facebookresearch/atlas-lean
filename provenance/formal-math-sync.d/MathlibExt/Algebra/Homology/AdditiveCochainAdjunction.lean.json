@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AdditiveCochainAdjunction.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2997d1b6cd71274fabca2a544a40642c0c616ba3e193efa8c09e0a6d20c93b03",
+      "rationale": "Construct actual homological-complex adjunction units and counits from the original additive adjunction and native cochain composition maps; retain literal degree formulas."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AdjointDerivedComposition.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "22ebfb48ee8db13789b84f3bafdf424f00758a7589065585aab3e4dbfadf44df",
+      "rationale": "Earn native derived composition from actual inner right-adjoint model preservation, with arbitrary additive outer coefficients and no assumed output equivalence."
+    }
+  ]
+}

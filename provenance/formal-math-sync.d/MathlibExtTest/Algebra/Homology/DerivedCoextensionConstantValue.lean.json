@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCoextensionConstantValue.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "93de7eab18c7f06c2f824d5a4dc37b9055e3f0566028ffcfedede0e642d5a0ba",
+      "rationale": "Import the actual nonzero derived inverse-limit coextension value on a constructed constant injective model, read its half-period coordinate and distinguish zero actual derived scalar-two maps from identity."
+    }
+  ]
+}
