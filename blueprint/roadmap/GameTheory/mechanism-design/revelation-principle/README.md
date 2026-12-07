@@ -12,6 +12,13 @@ A mechanism gives each agent a set of actions and maps action profiles to outcom
 - [Revelation principle (Bayesian, pure strategies)](revelation-principle-bayes-nash.md)
 - [Dominant strategies are Bayesian Nash](is-bayes-nash-of-is-dominant-strategy-pr.md)
 - [Strategy-proof mechanisms are Bayesian incentive compatible](is-bayes-incentive-compatible-of-is-domi.md)
+- [Ex Ante Utility](ex-ante-utility.md)
+- [Sum interim Utility eq ex Ante Utility](sum-interim-utility-eq-ex-ante-utility.md)
+- [Is Bayes Nash](is-bayes-nash-2.md)
+- [Is Ex Ante Incentive Compatible](is-ex-ante-incentive-compatible.md)
+- [Is Ex Ante Incentive Compatible iff](is-ex-ante-incentive-compatible-iff.md)
+- [Interim Utility nonneg of ex Post](interim-utility-nonneg-of-ex-post.md)
+- [Ex Ante Utility nonneg of interim](ex-ante-utility-nonneg-of-interim.md)
 
 ## Constructing a finite revenue program
 
