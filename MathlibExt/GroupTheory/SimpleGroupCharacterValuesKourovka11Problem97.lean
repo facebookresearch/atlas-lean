@@ -30,7 +30,8 @@ This module refutes Kourovka Problem 11.97 using involutions in
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.97 (S. P.
-Strunkov). UnsolvedMath record UM-00700789 (`KOU-11.97`), dataset ulamai/UnsolvedMath v1.8.0.
+Strunkov). UnsolvedMath record UM-00700789 (`KOU-11.97`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The groups are finite non-abelian simple groups: the cyclic groups of prime order all have the
 single value 1 at the identity, which would refute the statement for a trivial reason, and the
