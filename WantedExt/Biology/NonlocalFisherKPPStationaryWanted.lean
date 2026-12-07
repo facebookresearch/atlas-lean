@@ -87,8 +87,8 @@ is `σ₀ > 0` (and `μ₀ > 0`) such that, for `σ ∈ [0, σ₀]` (respectivel
 
 The first conjunct is the rescaled form `0 = Δu + u (1 - φ_σ ∗ u)` with
 `φ_σ(x) = σ⁻ᵈ φ(x / σ)`; at `σ = 0` the competition term is the local value `u x`. The
-second conjunct is the unscaled form `0 = Δu + μu(1 - φ ∗ u)`. The `C²_b` bound is `IsC2Bounded`: `u` is `C²` and `u`, `Du`,
-`D²u` are each bounded by `K`.
+second conjunct is the unscaled form `0 = Δu + μu(1 - φ ∗ u)`. The `C²_b` bound is `IsC2Bounded`:
+`u` is `C²` and `u`, `Du`, `D²u` are each bounded by `K`.
 
 Source: Franz Achleitner and Christian Kuehn, "On Bounded Positive Stationary Solutions
 for a Nonlocal Fisher-KPP Equation", arXiv:1307.3480v4 (2014), assumption (A), equations (3),
