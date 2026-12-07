@@ -32,7 +32,7 @@ namespace MathlibExt.Combinatorics.TransversalNonCoverSetsErdosProblem1027Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1027, https://www.erdosproblems.com/1027 (status
-PROVED). UnsolvedMath record UM-30007134 (`EP-1027`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007134 (`EP-1027`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The sets are finite sets of natural numbers, which loses nothing for finite families. `≫_c 2^{|X|}`
 is `≥ δ 2^{|X|}` with `δ > 0` depending only on `c`. Compared with the formal-conjectures statement
