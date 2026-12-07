@@ -67,6 +67,13 @@
     {"path": "MathlibExtTest/RingTheory/RamificationInertia/Valuation.lean", "disposition": "identical", "published_sha256": "122e3995bd6fc8816c2c607dff5b698d4b89e80d1dd44d738d77d79e0e379d00", "upstream_sha256": "1b21e6c49d2d76606c315f028cf3aa21bc05ad8409ac562fbae9a97dac232e58"},
     {"path": "MathlibExtTest/RingTheory/RelativePDerivation.lean", "disposition": "identical", "published_sha256": "210fec9103d6315d20e8d045bf28c6958163efee8c2ec1a4c9e1bf4bfbc047d5", "upstream_sha256": "4b2d9c26463dea7c973c6ce03266f7490dcf5740a9b1b3fdf5c1db56496d1b6d"},
     {"path": "MathlibExtTest/RingTheory/Spectrum/Prime/GroupAction.lean", "disposition": "identical", "published_sha256": "cae6f5018bcf9fa11e65108e35376cb393cc292a76f528dfd688fd1329ebe661", "upstream_sha256": "134c21ffe75251a142d302e1f392aa17afc08ce929f13bfb8374b4b3beb93921"},
-    {"path": "MathlibExtTest/RingTheory/ZeroDivisorGraph.lean", "disposition": "identical", "published_sha256": "fac968b290a17b9c3a22d17e36138792311927a4f3f29799bc41b037cf2457b6", "upstream_sha256": "1c5f5233c08a3bfbd868411c06dace20b61e8b8d6e012f20915dfdde9d245dc3"}
+    {"path": "MathlibExtTest/RingTheory/ZeroDivisorGraph.lean", "disposition": "identical", "published_sha256": "fac968b290a17b9c3a22d17e36138792311927a4f3f29799bc41b037cf2457b6", "upstream_sha256": "1c5f5233c08a3bfbd868411c06dace20b61e8b8d6e012f20915dfdde9d245dc3"},
+    {
+      "path": "MathlibExtTest/RingTheory/MvPolynomial/EnvelopingDiagonalIntegralTests.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ffa117844086a313c16337f78c760514b2c24ef89c65dbc6a93fdd8e3c3b2054",
+      "rationale": "Retain the exact importing integral sign and polynomial-diagonal client from the actual public receiver, including its independent nonzero coordinate controls. Backport reconciliation is pending."
+    }
   ]
 }
