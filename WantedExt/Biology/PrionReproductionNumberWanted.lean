@@ -34,7 +34,8 @@ structure Params (n : ℕ) where
 noncomputable def loss {n : ℕ} (p : Params n) (i : Fin n) : ℝ :=
   ∑ j ∈ Finset.univ.erase i, p.migration i j
 
-/-- Standing parameter conditions, with `p > 1` for the Hill feedback. -/
+/-- Standing parameter conditions: n ≥ 2; K_i, μ_i, d > 0; α_{i→j} ≥ 0 for i ≠ j, with α_i > 0; 0 ≤
+κ_ji ≤ 1 for i ≠ j; T_i ≥ 0; y_c > 0; p > 1. -/
 structure Admissible {n : ℕ} (p : Params n) : Prop where
   neurons : 2 ≤ n
   production_pos : ∀ i, 0 < p.production i
@@ -52,7 +53,8 @@ structure Admissible {n : ℕ} (p : Params n) : Prop where
 noncomputable def isolatedReproductionNumber {n : ℕ} (p : Params n) (i : Fin n) : ℝ :=
   p.conversion * p.production i / (p.degradation i * loss p i)
 
-/-- New-infection matrix of the linearized misfolded-prion subsystem at `E₀`. -/
+/-- New-infection matrix of the linearized misfolded-prion subsystem at the disease-free equilibrium
+x_i = K_i/μ_i, y = 0: M_ii = d K_i/μ_i, M_ij = d (K_i/μ_i) κ_ji α_{j→i}. -/
 noncomputable def infectionMatrix {n : ℕ} (p : Params n) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => if j = i then p.conversion * (p.production i / p.degradation i)
     else p.conversion * (p.production i / p.degradation i) *
