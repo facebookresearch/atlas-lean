@@ -27415,6 +27415,7 @@
   "WantedExt/ComputerScience/ExternalMemorySortingWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "External memory algorithms"},
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
   "WantedExt/ComputerScience/FermatFactoringWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
+  "WantedExt/ComputerScience/FunctionalEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
   "WantedExt/ComputerScience/HRUSafetyUndecidabilityWanted": {"to": "ComputerScience/computer-security", "title": "Access control"},
