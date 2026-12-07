@@ -32,13 +32,13 @@ Properties:
 - after a change point that brings $\lambda$ below $\mu$, reported cases keep following the old regime for $D$ days before turning, because $C_t$ reads infections $D$ days in the past;
 - an abrupt change (small $\Delta t_i$) can produce a transient dip in daily new cases even when $\lambda > \mu$ at all times, while gradual ramps centred on the same day give similar case curves.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 The discrete update is the forward Euler step of the SIR system with $\Delta t = 1$ day; the only data-facing quantities are the delayed new infections $C_t$, which is why the delay $D$ and the change-point times $t_i$ are partially confounded and must be estimated jointly. The exponential approximation in the first property follows by setting $S/N = 1$ in the $I$ equation, which becomes linear. Posterior sampling uses gradient-based Markov chain Monte Carlo (No-U-Turn sampling) initialized by variational inference, with convergence checked by the rank-normalized $\hat R < 1.05$; forecasts are obtained by continuing the recursion from every posterior sample under each intervention scenario.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
