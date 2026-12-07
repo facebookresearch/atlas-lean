@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.LinearAlgebra.TensorProduct.FunctionEvaluationPointPartition
+import all MathlibExt.LinearAlgebra.TensorProduct.FunctionEvaluationPointPartition
 import Mathlib.Algebra.DualNumber
 
 /-!
@@ -62,14 +62,28 @@ private theorem assembled_read (x : X) : S.tensorEvalPi B assembled x = intended
   rcases x with ⟨label, point⟩
   cases label <;> simp [assembled, intended, indicator, Subalgebra.pointPullbackEquiv_apply]
 
+private theorem comparison_indicator_tmul (label : Bool) (b : B) (x : X) :
+    S.tensorEvaluationPartitionEquiv B (indicator label ⊗ₜ[ℚ] b)
+      (Quotient.mk S.evaluationSetoid x) = (if x.1 = label then (1 : ℚ) else 0) • b := by
+  have h := S.evaluationPartitionEquiv_apply (S.evaluationPartitionEquiv.symm (indicator label)) x
+  rw [AlgEquiv.apply_symm_apply] at h
+  have hs : S.evaluationPartitionEquiv.symm (indicator label) (Quotient.mk S.evaluationSetoid x) =
+      if x.1 = label then (1 : ℚ) else 0 := by
+    rw [← h]
+    exact A.pointPullbackEquiv_apply Prod.fst fst_surj _ x
+  classical
+  simp [Subalgebra.tensorEvaluationPartitionEquiv, Algebra.TensorProduct.congr_apply, hs]
+
 private theorem reconstruction_eq_assembled : reconstructed = assembled := by
   apply (S.tensorEvaluationPartitionEquiv B).injective
   rw [reconstructed, AlgEquiv.apply_symm_apply]
   funext c
   induction c using Quotient.inductionOn with
   | _ x =>
-    rw [← S.tensorEvalPi_partition B assembled x, assembled_read]
-    rfl
+    change intended x = (S.tensorEvaluationPartitionEquiv B) assembled
+      (Quotient.mk S.evaluationSetoid x)
+    rcases x with ⟨block, point⟩
+    cases block <;> simp [assembled, intended, comparison_indicator_tmul]
 
 example : S.tensorEvalPi B reconstructed (false, false) = ε :=
   reconstruction_eq_assembled.symm ▸ assembled_read (false, false)
@@ -82,6 +96,11 @@ example : S.tensorEvalPi B reconstructed (true, false) = 1 + ε :=
 
 example : S.tensorEvalPi B reconstructed (true, true) = 1 + ε :=
   reconstruction_eq_assembled.symm ▸ assembled_read (true, true)
+
+example (a : Quotient S.evaluationSetoid → B) :
+    S.tensorEvalPi B ((S.tensorEvaluationPartitionEquiv B).symm a) (true, true) =
+      a (Quotient.mk S.evaluationSetoid (true, true)) :=
+  S.tensorEvalPi_partition_symm B a _
 
 private def badValue (x : X) : B := if x.2 then ε else 0
 
