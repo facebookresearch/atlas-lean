@@ -206,6 +206,28 @@ private theorem weight_eq_succ {E : Set Digits} {H : ℕ → ℕ} (hmono : Stric
   have := (eval_le_pred hbij.injOn hp ih hz).mp (below_single_of_eval_lt hmono hsmall)
   omega
 
+/-- Let `E` be a Zeckendorf collection, `p ∈ E` and `x` its immediate successor in `E`. If
+`H 0 = 1`, and `H m = eval_H(p.filter (· < m)) + 1` whenever `p.filter (· < m)` (which is
+`≤ p` in colex order) is the immediate predecessor of `single m 1` in `E`, then
+`eval_H x = eval_H p + 1`. -/
+private theorem eval_succ_step {E : Set Digits} (hE : IsZeckendorfCollection E) {H : ℕ → ℕ}
+    (hfirst : H 0 = 1) {p x : Digits} (hp : p ∈ E) (hs : IsImmediateSuccessor E p x)
+    (hw : ∀ m, IsImmediatePredecessor E (Finsupp.single m 1) (p.filter (· < m)) →
+      toColex (p.filter (· < m)) ≤ toColex p → H m = zeckendorfEval H (p.filter (· < m)) + 1) :
+    zeckendorfEval H x = zeckendorfEval H p + 1 := by
+  by_cases hs1 : x = Finsupp.single 0 1 + p
+  · rw [hs1, eval_add, eval_single, hfirst, Nat.add_comm]
+  obtain ⟨m, _, hlow, hcarry⟩ := hE.2.2.2 p hp x hs hs1
+  have hle : p.filter (· < m) ≤ p := by
+    intro k
+    by_cases hk : k < m <;> simp [hk]
+  have hsplit : p.filter (· < m) + p.filter (m ≤ ·) = p := by
+    simpa using p.filter_add_filter_not (· < m)
+  have he := congrArg (zeckendorfEval H) hsplit
+  rw [eval_add] at he
+  rw [hcarry, eval_add, eval_single, hw m hlow (Finsupp.toColex_monotone hle)]
+  omega
+
 private theorem eval_order {E : Set Digits} (hE : IsZeckendorfCollection E)
     {H : ℕ → ℕ} (hmono : StrictMono H) (hpos : ∀ k, 0 < H k)
     (hbij : Set.BijOn (zeckendorfEval H) E Set.univ) (x : Digits) (hx : x ∈ E) :
@@ -230,21 +252,9 @@ private theorem eval_order {E : Set Digits} (hE : IsZeckendorfCollection E)
       simp [zeckendorfEval]
     obtain ⟨p, hp⟩ := predecessor_exists hE hx hx0
     have hpx := asc_iff.mp hp.2.1
-    have hstep : zeckendorfEval H x = zeckendorfEval H p + 1 := by
-      by_cases hs : x = Finsupp.single 0 1 + p
-      · rw [hs, eval_add, eval_single, hfirst, Nat.add_comm]
-      · obtain ⟨m, _, hlow, hcarry⟩ := hE.2.2.2 p hp.1 x (succ_of_pred hx hp) hs
-        have hle : p.filter (· < m) ≤ p := by
-          intro k
-          by_cases hk : k < m <;> simp [hk]
-        have hw := weight_eq_succ hmono hbij (hE.2.1 m) hlow
-          (ih _ ((Finsupp.toColex_monotone hle).trans_lt hpx) hlow.1)
-        have hsplit : p.filter (· < m) + p.filter (m ≤ ·) = p := by
-          simpa using p.filter_add_filter_not (· < m)
-        have he := congrArg (zeckendorfEval H) hsplit
-        rw [eval_add] at he
-        rw [hcarry, eval_add, eval_single, hw]
-        omega
+    have hstep : zeckendorfEval H x = zeckendorfEval H p + 1 :=
+      eval_succ_step hE hfirst hp.1 (succ_of_pred hx hp) fun m hlow hle =>
+        weight_eq_succ hmono hbij (hE.2.1 m) hlow (ih _ (hle.trans_lt hpx) hlow.1)
     intro z hz
     rw [hstep, Nat.lt_succ_iff]
     exact eval_le_pred hbij.injOn hp (ih _ hpx hp.1) hz
@@ -309,21 +319,9 @@ private theorem eval_rank_weights {E : Set Digits} (hE : IsZeckendorfCollection 
     have hpx := asc_iff.mp hp.2.1
     have hep := ih p hpx hp.1
     rw [digitRank_eq_succ hE hp, ← hep]
-    by_cases hs : x = Finsupp.single 0 1 + p
-    · rw [hs, eval_add, eval_single, show H 0 = 1 from digitRank_first hE, Nat.add_comm]
-    obtain ⟨m, _, hlow, hcarry⟩ := hE.2.2.2 p hp.1 x (succ_of_pred hx hp) hs
-    have hle : p.filter (· < m) ≤ p := by
-      intro k
-      by_cases hk : k < m <;> simp [hk]
-    have helow := ih _ ((Finsupp.toColex_monotone hle).trans_lt hpx) hlow.1
-    have hw : H m = zeckendorfEval H (p.filter (· < m)) + 1 := by
-      exact (digitRank_eq_succ hE hlow).trans (congrArg (· + 1) helow.symm)
-    have hsplit : p.filter (· < m) + p.filter (m ≤ ·) = p := by
-      simpa using p.filter_add_filter_not (· < m)
-    have he := congrArg (zeckendorfEval H) hsplit
-    rw [eval_add] at he
-    rw [hcarry, eval_add, eval_single, hw]
-    omega
+    refine eval_succ_step hE (digitRank_first hE) hp.1 (succ_of_pred hx hp) fun m hlow hle => ?_
+    have helow := ih _ (hle.trans_lt hpx) hlow.1
+    exact (digitRank_eq_succ hE hlow).trans (congrArg (· + 1) helow.symm)
 
 private theorem digitRank_exists_le {E : Set Digits} (hE : IsZeckendorfCollection E) (n : ℕ)
     (x : Digits) (hx : x ∈ E) (hn : n ≤ digitRank E x) :
@@ -482,14 +480,8 @@ public theorem subcollectionCount_eval_eq_eval_bar {E E' : Set (ℕ →₀ ℕ)}
   simp only [Nat.cast_lt]
   rw [subcollectionLT_eval_eq_eval_bar hE hE' hsub hmono' hpos' hbij' hμ hμ0 hc hb]
   let S : Set (ℕ →₀ ℕ) := {z | z ∈ E ∧ toColex z < toColex μb}
-  have hH := eval_order hE hmono hpos hbij μb hb.1
   have hH' (z : ℕ →₀ ℕ) (hz : z ∈ E) :=
     eval_order hE' hmono' hpos' hbij' μb (hsub hb.1) z (hsub hz)
-  have hsmall : Set.BijOn (zeckendorfEval H) S (Set.Iio (zeckendorfEval H μb)) := by
-    refine ⟨fun z hz ↦ (hH z hz.1).mp hz.2, hbij.injOn.mono (fun _ hz ↦ hz.1), ?_⟩
-    intro n hn
-    obtain ⟨z, hz, rfl⟩ := hbij.surjOn (Set.mem_univ n)
-    exact ⟨z, ⟨hz, (hH z hz).mpr hn⟩, rfl⟩
   have hlarge : Set.BijOn (zeckendorfEval H') S
       {n : ℕ | n < zeckendorfEval H' μb ∧ ∃ z ∈ E, zeckendorfEval H' z = n} := by
     refine ⟨?_, hbij'.injOn.mono (fun _ hz ↦ hsub hz.1), ?_⟩
@@ -497,7 +489,9 @@ public theorem subcollectionCount_eval_eq_eval_bar {E E' : Set (ℕ →₀ ℕ)}
       exact ⟨(hH' z hz.1).mp hz.2, z, hz.1, rfl⟩
     · rintro n ⟨hn, z, hz, rfl⟩
       exact ⟨z, ⟨hz, (hH' z hz).mpr hn⟩, rfl⟩
-  rw [← hlarge.ncard_eq, hsmall.ncard_eq, Set.ncard_Iio_nat]
+  have hsmall := digitRank_eq_of_bijOn hE hmono hpos hbij hb.1
+  simp only [digitRank, asc_iff] at hsmall
+  exact hlarge.ncard_eq.symm.trans hsmall
 
 end
 
