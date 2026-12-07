@@ -18,14 +18,6 @@ The *postsynaptic response amplitude* evoked by the $k$-th spike is $E_k = A\, u
 
 **Invariance and limits.** Starting from the resting initial condition $(x(0), u(0)) = (1, 0)$, the first spike produces $u_1^+ = U$, $x_1^+ = 1 - U$, and response $E_1 = A U$. By induction across every interspike interval and jump, $x(t) \in [0, 1]$ and $u(t) \in [0, 1]$ for all $t \ge 0$. In the purely depressing limit $\tau_F \to 0^+$, $u_k^- = 0$ and $u_k^+ = U$ at every spike.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. V. Tsodyks and H. Markram, "The neural code between neocortical pyramidal neurons depends on neurotransmitter release probability," *Proceedings of the National Academy of Sciences* 94(2) (1997), 719–723. <https://doi.org/10.1073/pnas.94.2.719>
