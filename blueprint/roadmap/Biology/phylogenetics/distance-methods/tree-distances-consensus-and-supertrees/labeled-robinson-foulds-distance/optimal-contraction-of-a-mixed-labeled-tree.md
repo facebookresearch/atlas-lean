@@ -12,7 +12,10 @@ and the number of contractions is the number of internal edges of $T$. A greedy 
 
 ## Depends on
 
-- [Edit distance on node-labeled trees](edit-distance-on-node-labeled-trees.md)
+- [Edit distance on node-labeled trees is a metric](edit-distance-on-node-labeled-trees-is-a-metric.md)
+- [Pairing of maximal bad subtrees in labeled trees](pairing-of-maximal-bad-subtrees-in-labeled-trees.md)
+- [Contracting a non-mixed bad edge lowers δ by one](contracting-a-non-mixed-bad-edge-lowers-by-one.md)
+- [Upper bound on the labeled edit distance](upper-bound-on-the-labeled-edit-distance.md)
 
 ## Expansion
 

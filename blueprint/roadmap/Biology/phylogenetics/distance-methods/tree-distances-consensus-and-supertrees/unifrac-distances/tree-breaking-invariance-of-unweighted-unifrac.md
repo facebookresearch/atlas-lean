@@ -1,6 +1,6 @@
 # Tree-breaking invariance of unweighted UniFrac
 
-**Setting.** Let $F = (V, E, R)$ be a rooted forest whose leaves $1, \dots, p$ carry abundance vectors $x \in \mathbb N^p$ for each sample, and for an edge $e$ let $\mathrm{ndesc}(e, x, F)$ be the number of individuals of sample $x$ descending from $e$ (the leaf abundance for a leaf edge, the sum over child edges otherwise). Unweighted UniFrac $d_u(x_1, x_2, F)$ is computed from the indicators $\mathbf 1(\mathrm{ndesc}(e, x, F) > 0)$ as in [UniFrac distances as branch sums](unifrac-distances-as-branch-sums.md). The *tree-breaking* operation $\mathrm{tb}(F, e)$ removes edge $e = (v_1, v_2)$ and attaches the lower endpoint to a new root vertex by a new edge of the same length, splitting one tree into two. Let $s(e, F)$ denote the sister branch of $e$.
+**Setting.** Let $F = (V, E, R)$ be a rooted forest whose leaves $1, \dots, p$ carry abundance vectors $x \in \mathbb N^p$ for each sample, and for an edge $e$ let $\mathrm{ndesc}(e, x, F)$ be the number of individuals of sample $x$ descending from $e$ (the leaf abundance for a leaf edge, the sum over child edges otherwise). Unweighted UniFrac $d_u(x_1, x_2, F)$ is computed from the indicators $\mathbf 1(\mathrm{ndesc}(e, x, F) > 0)$ as in [UniFrac distances as branch sums](unweighted-unifrac-distance.md). The *tree-breaking* operation $\mathrm{tb}(F, e)$ removes edge $e = (v_1, v_2)$ and attaches the lower endpoint to a new root vertex by a new edge of the same length, splitting one tree into two. Let $s(e, F)$ denote the sister branch of $e$.
 
 **Theorem.**
 
@@ -11,7 +11,10 @@ Thus unweighted UniFrac cannot distinguish a phylogeny from the forest obtained 
 
 ## Depends on
 
-- [UniFrac distances as branch sums](unifrac-distances-as-branch-sums.md)
+- [Unweighted UniFrac distance](unweighted-unifrac-distance.md)
+- [Raw and normalized weighted UniFrac distances](raw-and-normalized-weighted-unifrac-distances.md)
+- [Generalized UniFrac distance](generalized-unifrac-distance.md)
+- [Weighted UniFrac as earth mover's distance](weighted-unifrac-as-earth-mover-s-distance.md)
 
 ## Expansion
 
