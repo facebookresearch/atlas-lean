@@ -7,7 +7,9 @@ Let $n \ge 1$. On $[-1, 1]$, up to a common factor that cancels in the [second b
 
 The weights vary by factors at most $O(n)$, and an affine change of variable to $[a, b]$ with $a < b$ multiplies all of them by $2^n (b - a)^{-n}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Barycentric weights](barycentric-weights.md)
 - [Second barycentric formula](second-barycentric-formula.md)
