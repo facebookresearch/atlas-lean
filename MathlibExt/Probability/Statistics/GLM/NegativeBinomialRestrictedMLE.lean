@@ -68,10 +68,10 @@ shape left free (a nuisance parameter), and the profile likelihood for the shape
 * `tendstoInDistribution_nbCompositeLRStat`: **composite likelihood-ratio test** for
   `H₀ : β = β₀` with the shape free: `2 (ℓ(β̂, θ̂) - ℓ(β₀, θ̃)) → χ²_{|κ|}`.
 
-## Hypotheses taken from T131 (joint asymptotics), and what is not proved
+## Hypotheses taken from the joint asymptotics, and what is not proved
 
-The joint `(β, θ)` asymptotics of `NegativeBinomialAN` (T131, an open PR) are not imported. The
-facts this file needs from that setup enter as explicit hypotheses:
+The joint `(β, θ)` asymptotics of `MathlibExt.Probability.Statistics.GLM.NegativeBinomialAN` are
+not imported. The facts this file needs from that setup enter as explicit hypotheses:
 
 * the central limit theorem for the scaled coefficient score at the truth,
   `Tₙ = n^{-1/2} ∑_{i<n} nbScore θ₀ yᵢ ηᵢ xᵢ →ᵈ N(0, A)` (`hT`);
@@ -381,7 +381,8 @@ theorem nbJointFisherInfo_inv_quadForm [DecidableEq ι] [DecidableEq κ] (θ : �
   ring
 
 
-/-- The inverse of the block-diagonal matrix `[[A, 0], [0, d]]` is `[[A⁻¹, 0], [0, d⁻¹]]`. -/
+/-- For invertible `A` and `d ≠ 0`, the inverse of the block-diagonal matrix `[[A, 0], [0, d]]` is
+`[[A⁻¹, 0], [0, d⁻¹]]`. -/
 theorem inv_fromBlocks_zero_zero [DecidableEq κ] {A : Matrix κ κ ℝ} (hA : IsUnit A) {d : ℝ}
     (hd : d ≠ 0) :
     (fromBlocks A 0 0 (of fun _ _ : Unit => d))⁻¹ = fromBlocks A⁻¹ 0 0 (of fun _ _ => d⁻¹) := by
@@ -651,11 +652,12 @@ theorem tendstoInDistribution_quadForm_of_sub {E : Type*} [NormedAddCommGroup E]
 `Tₙ = n^{-1/2} S(θ₀)` and `T̃ₙ = n^{-1/2} S(θ̃ n)` be the scaled coefficient scores
 (`nbCoefScoreSum`) at the true shape and at the restricted estimate. Assume
 
-* (T131, central limit theorem) `Tₙ →ᵈ V` with `V ~ N(0, A)`, `A` symmetric positive definite
-  on `EuclideanSpace ℝ κ`, `κ` nonempty;
+* (central limit theorem) `Tₙ →ᵈ V` with `V ~ N(0, A)`, `A` symmetric positive definite on
+  `EuclideanSpace ℝ κ`, `κ` nonempty;
 * (restricted estimate) `θ̃ n → θ₀ > 0` in probability with `√n (θ̃ n - θ₀)` bounded in
-  probability, and the averaged cross term tends to zero uniformly on `|θ - θ₀| ≤ δ < θ₀` in
-  probability (the hypotheses of `tendstoInMeasure_nbCoefScore_restricted_sub`);
+  probability, and the averaged cross term tends to zero uniformly on `|θ - θ₀| ≤ δ` in
+  probability, for some `0 < δ < θ₀` (the hypotheses of
+  `tendstoInMeasure_nbCoefScore_restricted_sub`);
 * `Âₙ → A` in probability, `Âₙ` and `T̃ₙ` a.e.-measurable.
 
 Then the Rao statistic `⟪Âₙ⁻¹ T̃ₙ, T̃ₙ⟫ → χ²_{|κ|}`. Only `θ` is estimated: the statistic needs
@@ -683,10 +685,8 @@ theorem tendstoInDistribution_nbCompositeScoreStatistic [Nonempty κ] (x : ℕ �
         ⟪Ring.inverse (Ahat n ω) ((√(n : ℝ))⁻¹ • nbCoefScoreSum x o y β₀ n ω (θtil n ω)),
           (√(n : ℝ))⁻¹ • nbCoefScoreSum x o y β₀ n ω (θtil n ω)⟫)
       atTop Q (fun _ => P) P'' := by
-  have hd : 0 < Module.finrank ℝ (EuclideanSpace ℝ κ) := by
-    rw [finrank_euclideanSpace]; exact Fintype.card_pos
   rw [← finrank_euclideanSpace (𝕜 := ℝ) (ι := κ)] at hQ
-  exact tendstoInDistribution_quadForm_of_sub hA_symm hA_pos hd hV_meas hV hT
+  exact tendstoInDistribution_quadForm_of_sub hA_symm hA_pos Module.finrank_pos hV_meas hV hT
     (tendstoInMeasure_nbCoefScore_restricted_sub x o y β₀ hδ hδθ hcons htight hcross)
     hTtil_meas hAhat_meas hAhat hQ
 
@@ -701,7 +701,7 @@ theorem inner_ringInverse_toEuclideanCLM [DecidableEq κ] {A : Matrix κ κ ℝ}
 
 /-- **Composite likelihood-ratio test for `H₀ : β = β₀` with the shape free.** Let `p̂ n` be the
 joint estimate, `θ̃ n` the restricted estimate under `H₀`, and `Tₙ`, `Uₙ` the scaled coefficient
-and shape scores at the truth `(β₀, θ₀)`. Assume, from the joint `(β, θ)` setup of T131:
+and shape scores at the truth `(β₀, θ₀)`. Assume, from the joint `(β, θ)` setup:
 
 * (block-diagonal information) the limit information is `I = [[A, 0], [0, D]]` with `A`
   positive definite and `D ≠ 0`;
@@ -711,9 +711,7 @@ and shape scores at the truth `(β₀, θ₀)`. Assume, from the joint `(β, θ)
 * (central limit theorem) `Tₙ →ᵈ V` with `V ~ N(0, A)`;
 * the statistic is a.e.-measurable, and `κ` is nonempty.
 
-Then `2 (ℓₙ(p̂) - ℓₙ(β₀, θ̃)) → χ²_{|κ|}`. The proof subtracts the two expansions
-(`nbCompositeLRStat_eq_sub`); by block-diagonality the shape parts cancel
-(`sumElim_dotProduct_inv_fromBlocks_mulVec`), leaving `Tₙᵀ A⁻¹ Tₙ + o_P(1)`. -/
+Then `2 (ℓₙ(p̂) - ℓₙ(β₀, θ̃)) → χ²_{|κ|}`. -/
 theorem tendstoInDistribution_nbCompositeLRStat [DecidableEq κ] [Nonempty κ]
     (x : ℕ → Ω → κ → ℝ) (o : ℕ → Ω → ℝ) (y : ℕ → Ω → ℕ) (β₀ : κ → ℝ) (θ₀ : ℝ)
     {phat : ℕ → Ω → (κ → ℝ) × ℝ} {θtil : ℕ → Ω → ℝ}
@@ -754,11 +752,9 @@ theorem tendstoInDistribution_nbCompositeLRStat [DecidableEq κ] [Nonempty κ]
     have hu' : (WithLp.ofLp u : κ → ℝ) ≠ 0 := by rwa [Ne, WithLp.ofLp_eq_zero]
     have := hA.dotProduct_mulVec_pos hu'
     simpa using this
-  have hd : 0 < Module.finrank ℝ (EuclideanSpace ℝ κ) := by
-    rw [finrank_euclideanSpace]; exact Fintype.card_pos
   rw [← finrank_euclideanSpace (𝕜 := ℝ) (ι := κ)] at hQ
   -- the quadratic form in the coefficient score is asymptotically chi-square
-  have hchi := hasLaw_inner_inverse_chiSquare hS_symm hS_pos hd hV_meas hV
+  have hchi := hasLaw_inner_inverse_chiSquare hS_symm hS_pos Module.finrank_pos hV_meas hV
   have hQn := (hT.continuous_comp (g := fun v => ⟪Ring.inverse S v, v⟫)
     (by fun_prop)).of_map_eq hQ.aemeasurable (by rw [hQ.map_eq, ← hchi.map_eq]; rfl)
   -- the composite statistic differs from it by `o_P(1)`

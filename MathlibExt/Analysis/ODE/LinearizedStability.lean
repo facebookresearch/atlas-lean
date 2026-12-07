@@ -47,8 +47,8 @@ Vectors are functions `ι → ℝ` with the sup norm; since all norms on `ℝⁿ
 statement does not depend on this choice (only the constants `δ` and `C` do). Only
 differentiability of `f` at `x⋆` is assumed (the classical statement assumes `f` is `C¹`).
 
-The converse instability statement (an eigenvalue with positive real part makes `x⋆` unstable)
-is not proved here.
+The complementary instability statement (an eigenvalue with positive real part makes `x⋆` unstable,
+for `C¹` fields) is `MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt`.
 
 ## Main results
 

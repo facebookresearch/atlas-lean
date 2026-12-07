@@ -1,0 +1,18 @@
+# Almost complex structures on vector spaces
+
+- [Almost Complex Structure](almost-complex-structure.md)
+- [Apply apply](apply-apply.md)
+- [To Linear Map comp self](to-linear-map-comp-self.md)
+- [To Linear Equiv](to-linear-equiv.md)
+- [An almost complex structure has no real eigenvalue](eq-zero-of-apply-eq-smul.md)
+- [To Alg Hom](to-alg-hom.md)
+- [An almost complex structure makes `V` a complex vector space](complex-module.md)
+- [Complex Module smul](complex-module-smul.md)
+- [Complex Module I smul](complex-module-i-smul.md)
+- [Complex Module of Real smul](complex-module-of-real-smul.md)
+- [Is Scalar Tower](is-scalar-tower.md)
+- [The real dimension is twice the complex dimension](finrank-eq-two-mul.md)
+- [A finite-dimensional real vector space with an almost complex structure has even dimension](even-finrank.md)
+- [Of Complex Module](of-complex-module.md)
+- [Multiplication by `i` recovers the complex structure](complex-module-of-complex-module.md)
+- [An almost complex structure is multiplication by `i`](of-complex-module-complex-module.md)

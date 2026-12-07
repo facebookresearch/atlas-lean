@@ -41,8 +41,10 @@ with no zero strictly between them.
 noncomputable def apPolynomial (a d : ℝ) (m : ℕ) : Polynomial ℝ :=
   ∏ i ∈ Finset.range (m + 1), (Polynomial.X - Polynomial.C (a + i * d))
 
-/-- Erdős Problem 1114: if the roots of `f` form an arithmetic progression `a₀ < ⋯ < a_m`, the gaps
-between consecutive zeros of `f'` do not decrease from the midpoint `(a₀ + a_m) / 2` outward: for
+/-- Erdős Problem 1114: for real `a`, `d > 0` and `m ∈ ℕ`, let `f` be the real polynomial
+`∏_{i=0}^{m} (x - (a + i d))`, whose roots `a₀ = a < a₁ < ⋯ < a_m = a + m d` are simple; then
+the gaps between consecutive zeros of `f'` do not decrease from the midpoint `(a₀ + a_m) / 2`
+outward: for
 consecutive zeros `x < y < z` of `f'`, the gap `[x, y]` is at most `[y, z]` when the midpoint of
 `[x, y]` is at or right of the centre, and at least `[y, z]` when the midpoint of `[y, z]` is at or
 left of it. -/

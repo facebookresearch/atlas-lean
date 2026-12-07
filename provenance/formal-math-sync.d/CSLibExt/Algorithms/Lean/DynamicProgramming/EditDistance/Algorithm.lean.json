@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/EditDistance/Algorithm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dd0607cef040bd919c8943f24786216b1a4dc60ddf573f8185eb6171be233ba3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: remove tactics that linter.unusedTactic reports as unused. Also: replace the private scriptCost_append by EditScript.cost_append, now public in EditDistance/Script.lean, and add EditScript.Transforms.append, a public form of the private Executes.append, for reuse by other modules (#16486).", "upstream_commit": "646fc4a5bbb0639d004d3bc1cbb596cdc47014b9", "upstream_sha256": "a900720aad0287e210d2bb80573fad7a93eb27beecc1be5a87d2afaf2cea826d"}
+  ]
+}

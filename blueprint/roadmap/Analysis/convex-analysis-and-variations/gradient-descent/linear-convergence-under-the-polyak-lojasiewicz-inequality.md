@@ -1,12 +1,8 @@
 # Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality
 
-Let $f : \mathbb{R}^n \to \mathbb{R}$ be differentiable with $L$-Lipschitz gradient, $L > 0$, let $f^* = \min f$ be attained, and suppose the Polyak–Łojasiewicz inequality $\frac12\|\nabla f(x)\|^2 \ge \mu(f(x) - f^*)$ holds for every $x$ with some $\mu > 0$. Then gradient descent $x_{k+1} = x_k - \frac1L\nabla f(x_k)$ satisfies $f(x_k) - f^* \le (1 - \mu/L)^k(f(x_0) - f^*)$ for every $k$. Convexity is not assumed.
+Let $E$ be a real Hilbert space, let $0 < \mu \le L$, and let $f : E \to \mathbb{R}$ be differentiable with $L$-Lipschitz gradient. Let $x^*$ be a global minimizer of $f$, and suppose the Polyak–Łojasiewicz inequality $2\mu\,(f(x) - f(x^*)) \le \|\nabla f(x)\|^2$ holds for every $x$. Then gradient descent $x_{k+1} = x_k - \frac1L\nabla f(x_k)$ from any $x_0$ satisfies $f(x_k) - f(x^*) \le (1 - \mu/L)^k\,(f(x_0) - f(x^*))$ for every $k$. Convexity is not assumed.
 
-Proof. If $f$ is constant both sides are $0$. Otherwise some gradient is nonzero, and the descent lemma at that point, $f^* \le f(x) - \frac{1}{2L}\|\nabla f(x)\|^2$, combined with the inequality gives $\mu \le L$. The descent lemma with step $-\nabla f(x_k)/L$ gives $f(x_{k+1}) \le f(x_k) - \frac{1}{2L}\|\nabla f(x_k)\|^2 \le f(x_k) - \frac{\mu}{L}(f(x_k) - f^*)$; subtract $f^*$ and iterate.
-
-## Proof depends on
-
-- [Descent lemma](gradient-descent-descent-lemma.md): descent lemma.
+Proof. The descent lemma with step $-\nabla f(x_k)/L$ gives $f(x_{k+1}) \le f(x_k) - \frac{1}{2L}\|\nabla f(x_k)\|^2 \le f(x_k) - \frac{\mu}{L}(f(x_k) - f(x^*))$; subtract $f(x^*)$ and iterate.
 
 ## Sources
 

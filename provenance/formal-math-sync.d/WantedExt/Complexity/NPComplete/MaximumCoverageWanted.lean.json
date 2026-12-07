@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/MaximumCoverageWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3871780c15208b1b17952df9dc5793eef99476bb6e1fbc0c712b752a8152db8a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `MaximumCoverageInstance`, `WellFormed`, `MaximumCoverageFeasible`, `maximumCoverageDec` to CSLibExt/Complexity/NPComplete/MaximumCoverageDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "fd3721eb5b4f8b6636637e140708ff41461dde7f43926205fa5f8e819155a799"}
+  ]
+}

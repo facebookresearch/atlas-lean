@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/QEulerProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82d1c0f398d6e13a59fcb6290bd58b0d16fcf3a9915188d46f709e1d61d2fb3b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the pentagonal expansion of the Euler products at all nonzero indices, extracting the substitution argument from the reciprocal dissection module. Also: Move the first three positive-degree pentagonal coefficient calculations into the public Euler-product API. Also: Move the public Euler-product substitution lemma here from OddDesignatedSummands without changing its name or docstring.", "upstream_sha256": "3ef493c19657b179e5345f4211285d3b5ff977e9b3786167b53f05bd0f714314"}
+  ]
+}

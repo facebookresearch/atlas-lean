@@ -18,6 +18,7 @@ to a commutative quasigroup is NP-complete"; the full text was not available to 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -52,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The entry in row `r`, column `c` of an array of rows (`0` outside the array). -/
@@ -92,11 +91,17 @@ noncomputable def symmetricLatinSquareCompletionDec :
   | some i => decide (WellFormed i ∧ SymmetricLatinSquareCompletionFeasible i)
   | none => false
 
-/-- **SYMMETRIC LATIN SQUARE COMPLETION is NP-complete.** Source: Colbourn (1983). -/
-public theorem_wanted symmetricLatinSquareCompletion_npComplete :
-    symmetricLatinSquareCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L symmetricLatinSquareCompletionDec
+/-- **SYMMETRIC LATIN SQUARE COMPLETION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted symmetricLatinSquareCompletion_mem_NP :
+    symmetricLatinSquareCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SYMMETRIC LATIN SQUARE COMPLETION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Colbourn (1983). -/
+public theorem_wanted satDec_polyManyOneRed_symmetricLatinSquareCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec symmetricLatinSquareCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SymmetricLatinSquareCompletion

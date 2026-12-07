@@ -2,7 +2,7 @@
 
 Set $g(x)=x(1-x)$, $\lambda_i=i(i+1)/2$ and
 $\varphi_i(x)=g(x)C_{i-1}^{(3/2)}(1-2x)$ for $i\ge1$.
-The [polynomial eigenfunction identity](../wright-fisher-diffusion-with-mutation/spectral-structure-of-l-0-theta-on-polynomials.md)
+The [polynomial eigenfunction identity](../wright-fisher-diffusion-with-mutation/gegenbauer-eigenfunctions-without-mutation.md)
 is $L_0\varphi_i=-\lambda_i\varphi_i$ for $L_0f=gf''/2$.
 The functions are orthogonal in $L^2(dx/g(x))$, with squared norms
 $h_i=i(i+1)/(4(2i+1))$.
@@ -24,7 +24,7 @@ Lebesgue transition density is a separate residual claim.
 
 ## Depends on
 
-- [Polynomial spectrum of the Wright–Fisher generator](../wright-fisher-diffusion-with-mutation/spectral-structure-of-l-0-theta-on-polynomials.md)
+- [Gegenbauer eigenfunctions of the neutral generator without mutation](../wright-fisher-diffusion-with-mutation/gegenbauer-eigenfunctions-without-mutation.md)
 
 ## Proof depends on
 

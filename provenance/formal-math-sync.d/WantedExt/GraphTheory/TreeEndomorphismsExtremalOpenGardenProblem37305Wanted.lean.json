@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TreeEndomorphismsExtremalOpenGardenProblem37305Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d35c9a02505cc0b8beff888639ed2c4b828cd6e2172d42a17285c1cdc2fc690e", "rationale": "Keep the old imports and re-export the original definitions and proved theorem after moving them, under unchanged names, to MathlibExt/Combinatorics/SimpleGraph/TreeEndomorphismsExtremal.lean.", "upstream_sha256": "944a400a3d162918a9b7c813d0f1dee390122225e1ae396f22a4abb8ef74ea37"}
+  ]
+}

@@ -24,7 +24,16 @@ namespace MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 /-! # Max-flow min-cut theorem
 
 Proves the finite directed max-flow min-cut theorem with explicit definitions of
-feasible flow, conservation, flow value, and cut capacity.
+feasible flow, conservation, flow value, and cut capacity. For symmetric real capacities,
+the cut identities also support maximum adjacency in undirected graphs; the monotonicity
+of the singleton deficit additionally assumes nonnegative capacities.
+
+## References
+
+* L. R. Ford, Jr. and D. R. Fulkerson, *Maximal Flow Through a Network*, Canadian Journal of
+  Mathematics 8 (1956), 399–404, Theorem 1 (p. 400).
+* Mechthild Stoer and Frank Wagner, *A Simple Min-Cut Algorithm*, Journal of the ACM 44(4)
+  (1997), 585–591, §2, `MinimumCutPhase`, for the total weight from a vertex to a set.
 -/
 
 /-- **Feasible flow.** Let $V$ be a finite set, $c : V \times V \to \mathbb{R}$ a capacity
@@ -50,12 +59,98 @@ def IsSTCut {V : Type*} [Fintype V] [DecidableEq V]
     (s t : V) (S : Finset V) : Prop :=
   s ∈ S ∧ t ∉ S
 
+/-- On a finite vertex type with decidable equality, a finset `S` is an `s`-`t` cut exactly when
+`s ∈ S` and `t ∉ S`. -/
+theorem isSTCut_iff {V : Type*} [Fintype V] [DecidableEq V] {s t : V} {S : Finset V} :
+    IsSTCut s t S ↔ s ∈ S ∧ t ∉ S := Iff.rfl
+
 /-- **Cut capacity.** Let $V$ be a finite set and $c : V \times V \to \mathbb{R}$ a capacity
 function. The capacity of a subset $S \subseteq V$ is the total capacity of the arcs leaving $S$,
 $\sum_{u \in S} \sum_{v \in V \setminus S} c(u, v)$. -/
 def cutCapacity {V : Type*} [Fintype V] [DecidableEq V]
     (cap : V → V → ℝ) (S : Finset V) : ℝ :=
   ∑ u ∈ S, ∑ v ∈ (Finset.univ : Finset V) \ S, cap u v
+
+section
+
+open Finset
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- **Capacity of a singleton cut.** For a finite vertex type `V` with decidable equality,
+any real capacity function `w : V → V → ℝ`, and a vertex `x`, the capacity of `{x}` is the
+sum of the capacities of the arcs from `x` to every vertex other than `x`. -/
+theorem cutCapacity_singleton (w : V → V → ℝ) (x : V) :
+    cutCapacity w {x} = ∑ v ∈ univ \ {x}, w x v := by
+  simp only [cutCapacity, sum_singleton]
+
+/-- **Complementary cuts of a symmetric capacity function.** For a finite vertex type `V`
+with decidable equality, if the real capacities satisfy `w u v = w v u` for every pair of
+vertices, the cut capacity of any subset `S` equals that of its complement. The weights
+need not be nonnegative. -/
+theorem cutCapacity_compl_of_symmetric {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) (S : Finset V) :
+    cutCapacity w S = cutCapacity w (univ \ S) := by
+  simp only [cutCapacity, sdiff_sdiff_self_left, univ_inter]
+  calc
+    (∑ u ∈ S, ∑ v ∈ univ \ S, w u v) = ∑ v ∈ univ \ S, ∑ u ∈ S, w u v := sum_comm
+    _ = ∑ v ∈ univ \ S, ∑ u ∈ S, w v u :=
+      sum_congr rfl fun v _ => sum_congr rfl fun u _ => hsym u v
+
+/-- **Cut capacity of an insertion minus the singleton cut.** Let `V` be a finite type with
+decidable equality, `w : V → V → ℝ` a symmetric real capacity function, `S` a subset of `V`,
+and `x ∉ S`. The capacity of `S ∪ {x}` minus that of `{x}` is the capacity of `S` minus twice
+the total weight from `x` to `S`. Signed weights are allowed. -/
+theorem cutCapacity_insert_sub_singleton {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) {S : Finset V} {x : V} (hx : x ∉ S) :
+    cutCapacity w (insert x S) - cutCapacity w {x} =
+      cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
+  let C := univ \ insert x S
+  have hxC : x ∉ C := by simp [C]
+  have hS : univ \ S = insert x C := by
+    ext v
+    by_cases hv : v = x
+    · subst v
+      simp [hx]
+    · simp [C, hv]
+  have hX : univ \ {x} = S ∪ C := by
+    ext v
+    by_cases hv : v = x
+    · subst v
+      simp [hx, hxC]
+    · by_cases hmem : v ∈ S <;> simp [C, hv, hmem]
+  have hdisj : Disjoint S C := disjoint_left.mpr fun v hv => by simp [C, hv]
+  calc
+    cutCapacity w (insert x S) - cutCapacity w {x} =
+        (∑ v ∈ C, w x v) + (∑ u ∈ S, ∑ v ∈ C, w u v) -
+          ((∑ v ∈ S, w x v) + ∑ v ∈ C, w x v) := by
+      rw [cutCapacity_singleton, hX, sum_union hdisj]
+      simp only [cutCapacity, sum_insert hx]
+      rfl
+    _ = cutCapacity w S - 2 * ∑ v ∈ S, w x v := by
+      rw [cutCapacity, hS]
+      simp_rw [sum_insert hxC]
+      rw [sum_add_distrib]
+      have hswap : (∑ v ∈ S, w v x) = ∑ v ∈ S, w x v :=
+        sum_congr rfl fun v _ => hsym v x
+      rw [hswap]
+      linarith only
+
+/-- **The singleton deficit of a cut is monotone.** Let `V` be a finite vertex type with
+decidable equality and `w : V → V → ℝ` a symmetric capacity function with nonnegative entries.
+For every `x : V`, the sum of the capacities of `S` and `{x}` minus the capacity of `S ∪ {x}`
+is monotone under inclusion on subsets `S` not containing `x`. -/
+theorem cutCapacity_singleton_deficit_mono {w : V → V → ℝ}
+    (hsym : ∀ u v, w u v = w v u) (hw : ∀ u v, 0 ≤ w u v) (x : V) :
+    MonotoneOn (fun S : Finset V =>
+      cutCapacity w S + cutCapacity w {x} - cutCapacity w (insert x S)) {S | x ∉ S} := by
+  intro S hxS T hxT hST
+  have hsum : (∑ v ∈ S, w x v) ≤ ∑ v ∈ T, w x v :=
+    sum_le_sum_of_subset_of_nonneg hST fun v _ _ => hw x v
+  linarith only [cutCapacity_insert_sub_singleton hsym hxS,
+    cutCapacity_insert_sub_singleton hsym hxT, hsum]
+
+end
 
 /-- **Flow across a cut.** Let $V$ be a finite set, $s, t \in V$, and
 $f : V \times V \to \mathbb{R}$ a function conserved at every vertex $v \ne s, t$, that is,
@@ -296,74 +391,6 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       by_cases h2 : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)))
       · simp only [ite_eq_left h2, zero_sub]
       · simp only [ite_eq_right h2, sub_zero]
-  have hout1 : ∀ i c, (∑ b : V, (if vv i = c ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv (i + 1))]
-      · rw [ite_eq_left ⟨h.1, rfl, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.2.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.1, hcon.2.2⟩
-  have hout2 : ∀ i c, (∑ b : V, (if vv i = b ∧ vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv i)]
-      · rw [ite_eq_left ⟨rfl, h.1, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.2.1, hcon.2.2⟩
-  have hin1 : ∀ i c, (∑ u : V, (if vv i = u ∧ vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv i)]
-      · rw [ite_eq_left ⟨rfl, h.1, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.2.1, hcon.2.2⟩
-  have hin2 : ∀ i c, (∑ u : V, (if vv i = c ∧ vv (i + 1) = u ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-      (vv (i + 1)) then δ else (0 : ℝ))) =
-      (if vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1)) then δ else 0) := by
-    intro i c
-    by_cases h : vv i = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
-    · rw [ite_eq_left h, Finset.sum_eq_single (vv (i + 1))]
-      · rw [ite_eq_left ⟨h.1, rfl, h.2⟩]
-      · intro b _ hb
-        rw [ite_eq_right]
-        exact fun hcon => hb hcon.2.1.symm
-      · intro hcon
-        exact absurd (Finset.mem_univ _) hcon
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro b _
-      rw [ite_eq_right]
-      exact fun hcon => h ⟨hcon.1, hcon.2.2⟩
   have hper : ∀ i c,
       (((if (vv i = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else (0 : ℝ)) -
       (if (vv (i + 1) = c ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))) then δ else 0)) -
@@ -462,8 +489,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [hd_ind]
-    rw [Finset.sum_sub_distrib, hout1 i c, hout2 i c]
+    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
   have hin : ∀ c, (∑ u, Δ u c) =
       ∑ i ∈ Finset.range n, ((if vv (i + 1) = c ∧ f (vv i) (vv (i + 1)) < cap (vv i) (vv (i + 1))
           then δ else (0 : ℝ)) -
@@ -473,8 +499,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [hd_ind]
-    rw [Finset.sum_sub_distrib, hin1 i c, hin2 i c]
+    simp [hd_ind, Finset.sum_sub_distrib, ite_and]
   have hbal : ∀ c, (∑ b, Δ c b) - (∑ u, Δ u c) =
       (if vv 0 = c then δ else (0 : ℝ)) - (if vv n = c then δ else 0) := by
     intro c
@@ -497,20 +522,11 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
           apply Finset.sum_le_sum
           intro i _
           rw [hd_ind i a b]
-          have hY : (0 : ℝ) ≤ (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) := by
-            by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-            · rw [ite_eq_right hC]
-          linarith
+          split_ifs <;> linarith
       _ ≤ ∑ _ ∈ Finset.range n, δ := by
           apply Finset.sum_le_sum
           intro i _
-          by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]
-          · rw [ite_eq_right hC]; exact le_of_lt hδ_pos
+          split_ifs <;> linarith
       _ = (n : ℝ) * δ := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   have hΔ_ge : ∀ a b, -((n : ℝ) * δ) ≤ Δ a b := by
     intro a b
@@ -521,19 +537,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
           apply Finset.sum_le_sum
           intro i _
           rw [hd_ind i a b]
-          have hX0 : (0 : ℝ) ≤ (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) := by
-            by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-            · rw [ite_eq_right hC]
-          have hY1 : (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)) then δ else 0) ≤ δ := by
-            by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-                (vv (i + 1)))
-            · rw [ite_eq_left hC]
-            · rw [ite_eq_right hC]; exact le_of_lt hδ_pos
-          linarith
+          split_ifs <;> linarith
   have hle' : ∀ a b, f' a b ≤ cap a b := by
     intro a b
     by_cases hF : ∃ i, i ∈ Finset.range n ∧ vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap
@@ -543,10 +547,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
         simp only [hgap]
         rw [ite_eq_left hlt, ha, hb]
       have hmi : m ≤ cap a b - f a b := by
-        have h1 : m ≤ gap i := by
-          rw [hm]; exact Finset.min'_le _ _ (Finset.mem_image_of_mem gap hi)
-        rw [hgi] at h1
-        exact h1
+        rw [← hgi]; exact hm_le i hi
       have h2 : Δ a b ≤ cap a b - f a b := le_trans (hΔ_le a b) (by linarith [hnnδ, hmi])
       simp only [hf']
       linarith [h2]
@@ -557,13 +558,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       have h1 : ∀ i ∈ Finset.range n, d i a b ≤ 0 := by
         intro i hi
         rw [hd_ind i a b, ite_eq_right (hni i hi), zero_sub]
-        have hY : (0 : ℝ) ≤ (if vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-            (vv (i + 1)) then δ else 0) := by
-          by_cases hC : (vv i = b ∧ vv (i + 1) = a ∧ ¬ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-          · rw [ite_eq_right hC]
-        exact neg_nonpos.mpr hY
+        split_ifs <;> linarith
       have h2 : Δ a b ≤ 0 := by
         simp only [hΔ]
         calc ∑ i ∈ Finset.range n, d i a b ≤ ∑ _ ∈ Finset.range n, (0 : ℝ) := Finset.sum_le_sum h1
@@ -580,10 +575,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
         simp only [hgap]
         rw [ite_eq_right hnge, ha, hb]
       have hmi : m ≤ f a b := by
-        have h1 : m ≤ gap i := by
-          rw [hm]; exact Finset.min'_le _ _ (Finset.mem_image_of_mem gap hi)
-        rw [hgi] at h1
-        exact h1
+        rw [← hgi]; exact hm_le i hi
       have h2 : -(f a b) ≤ Δ a b := by
         have h3 := hΔ_ge a b
         linarith [hnnδ, hmi]
@@ -597,13 +589,7 @@ private theorem exists_augmenting_flow {V : Type*} [Fintype V] [DecidableEq V]
       have h1 : ∀ i ∈ Finset.range n, 0 ≤ d i a b := by
         intro i hi
         rw [hd_ind i a b, ite_eq_right (hni i hi), sub_zero]
-        have hX : (0 : ℝ) ≤ (if vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-            (vv (i + 1)) then δ else 0) := by
-          by_cases hC : (vv i = a ∧ vv (i + 1) = b ∧ f (vv i) (vv (i + 1)) < cap (vv i)
-              (vv (i + 1)))
-          · rw [ite_eq_left hC]; exact le_of_lt hδ_pos
-          · rw [ite_eq_right hC]
-        exact hX
+        split_ifs <;> linarith
       have h2 : 0 ≤ Δ a b := by
         simp only [hΔ]; exact Finset.sum_nonneg h1
       simp only [hf']

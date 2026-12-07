@@ -15,7 +15,7 @@ All solutions with non-negative data remain non-negative and bounded.
 
 ## Depends on
 
-- [Solutions of the Kermack-McKendrick SIR model](../../kermack-mckendrick-sir-model/is-solution.md)
+- [Solutions of the Kermack-McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

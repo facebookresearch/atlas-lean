@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f1ce8123efe8e300b9c11ec68c09aa112e387988001eb505b3f9fcaf3a26ba6", "rationale": "Move the parity characterization from WantedExt/Combinatorics/SlowANimWanted.lean when the wanted statement was proved, preserving its declaration name, statement, and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/SlowANimWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove Proposition 1 of Dufour and Heubach, preserving the wanted statement and docstring, and cite the published source in the module references. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

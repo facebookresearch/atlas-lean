@@ -7,6 +7,7 @@
 - [The pseudo-greedy expansion of 1 starts with 2](pseudo-greedy-expansion-one-zero.md)
 - [Second term of the pseudo-greedy expansion of $1$](pseudo-greedy-expansion-one-one.md)
 - [The first gap of the expansion of 1 vanishes](pseudo-greedy-gap-one-zero.md)
+- [Positivity of the pseudo-greedy expansion](pseudo-greedy-expansion-pos.md)
 - [Recovering a doubly exponential sequence from its reciprocal sum](eq-round-inv-remainder-add.md)
 - [Characterization of the Sylvester sequence](eq-sylvester-of-ratio-mem-of-has-sum-one.md)
 - [Characterization of the denominators of the Millin series](eq-fib-two-pow-of-ratio-le-of-has-sum-mi.md)
