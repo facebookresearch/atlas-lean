@@ -1,4 +1,4 @@
 # Counter Queries
 
-Supply successive natural-number nonces to adaptive signing queries, returning the nonce
-with each tag. The initial counter is zero.
+Starting at the supplied counter `i`, return `i` with the tag and advance to `i + 1`. The
+counter game starts at zero.
