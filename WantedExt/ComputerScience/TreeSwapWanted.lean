@@ -39,11 +39,12 @@ namespace MathlibExt.GameTheory.Regret
 open scoped BigOperators
 open MeasureTheory
 
-/-- Level `k.val + 1` advances after a block of this many rounds. -/
+/-- Level `k.val + 1` advances after a block of this many rounds.
+It equals `M ^ (d - (k.val + 1))`. -/
 def treeSwapBlockSize (M d : ℕ) (k : Fin d) : ℕ :=
   M ^ (d - (k.val + 1))
 
-/-- Level `k.val + 1` restarts after this many rounds. -/
+/-- Level `k.val + 1` restarts after this many rounds. It equals `M ^ (d - k.val)`. -/
 def treeSwapRestartSize (M d : ℕ) (k : Fin d) : ℕ :=
   M ^ (d - k.val)
 
@@ -90,6 +91,9 @@ def IsRegretAdversary {K Ω : Type*} [MeasurableSpace Ω] (F : Set (K → ℝ))
         B x.1 (List.ofFn x.2.1) x.2.2 a
 
 /-- Expected cumulative external regret against every adaptive adversary.
+It holds exactly when the learner is measurable and, at every horizon `T`, for every measurable
+adaptive adversary with losses in `F` and every seed law of the adversary, the external regret
+over the first `T` rounds is integrable with expectation at most `R T`.
 The product measure makes the two random seeds independent; measurability is
 required so the outer expectation has its probabilistic meaning. -/
 def HasExpectedExternalRegret {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty K]
@@ -107,6 +111,9 @@ def HasExpectedExternalRegret {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonemp
       Integrable regret (μ.prod ν) ∧ ∫ x, regret x ∂(μ.prod ν) ≤ R T
 
 /-- Expected normalized distributional swap regret against every adaptive adversary.
+It holds exactly when `1 ≤ T`, the learner is measurable and, for every measurable adaptive
+adversary with losses in `F` and every seed law of the adversary, the swap regret over the first
+`T` rounds divided by `T` is integrable with expectation at most `ε`.
 The existing `swapRegret` is cumulative, hence the explicit division by `T`. -/
 def HasExpectedSwapRegret {K Ξ : Type*} [Fintype K] [DecidableEq K] [Nonempty K]
     [MeasurableSpace Ξ] (F : Set (K → ℝ))
