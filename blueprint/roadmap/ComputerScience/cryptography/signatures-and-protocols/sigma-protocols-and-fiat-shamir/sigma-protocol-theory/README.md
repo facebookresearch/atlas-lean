@@ -9,3 +9,4 @@
 - [Sigma protocols are round-by-round sound public-coin interactive proofs](sigma-protocols-round-by-round-sound.md)
 - [Completeness, special soundness and special HVZK of linear Sigma protocols](linear-sigma-protocol-properties.md)
 - [Chaum–Pedersen proofs of equal ElGamal plaintexts](chaum-pedersen-equal-plaintexts.md)
+- [The prover-plan experiment](plan-game.md)
