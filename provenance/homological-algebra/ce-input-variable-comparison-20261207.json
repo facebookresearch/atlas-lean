@@ -1,0 +1,18 @@
+{
+  "Native": "UNPERFORMED",
+  "kind": "Source-only continuation of existing homological-algebra unit4",
+  "original_unit4_manifest_sha256": "fabfd49fad3b6ad91b96d151f95cce9822f1645beb3956373083c0e0dff9b392",
+  "original_full_dependency_handoff_sha256": "22efc53fdd7efeebaee309f256e3f194c83b5b58fed54348cd0e6c3ff81d7548",
+  "original_unit4_source_lines": 2003,
+  "original_unit4_source_and_history_retained": true,
+  "source_set_sha256": "6b406ec2a8bd0bf75a3b7c009bc6bf5e8929aba629259df81c34e293a24011c0",
+  "new_actual_integral_input_map_client_lines": 104,
+  "new_source_total_lines": 2107,
+  "actual_public_source_parent": {
+    "PR": 25924,
+    "head": "22c678f7454a2b84347bf77c481f2ac77c17408c",
+    "ACK_sha256": "bdd52cbf29d5f2ebc922b63977427fbd25b05e8d0d2533b8f824e0f5c4316a0a"
+  },
+  "canonical_totalization_reuse": "Existing mapTotalIso and mapped-summand formula used directly; no private119 finite-prefix provider or new totalization engine",
+  "no_duplicate_published_ordinary2400_or_Tor1824_source": true
+}
