@@ -15,9 +15,9 @@ import Mathlib.Topology.Connected.Clopen
 /-!
 # Removing an irreducible component
 
-* `exists_mem_irreducibleComponents_isConnected_sUnion_diff`: a connected space with finitely
-  many, and more than one, irreducible components has one whose removal leaves the union of the
-  others connected.
+* `exists_mem_irreducibleComponents_isConnected_sUnion_sdiff_singleton`: a connected space with
+  finitely many, and more than one, irreducible components has one whose removal leaves the union
+  of the others connected.
 
 The intersection graph of the irreducible components is connected, and a finite connected graph
 with more than one vertex has a vertex whose removal keeps it connected
@@ -93,7 +93,7 @@ private theorem componentGraph_connected [ConnectedSpace X]
 /-- **Removing an irreducible component.** Let `X` be a connected topological space with finitely
 many irreducible components, and more than one. Then there is an irreducible component `Z` such
 that the union of the other irreducible components is connected. -/
-theorem exists_mem_irreducibleComponents_isConnected_sUnion_diff [ConnectedSpace X]
+theorem exists_mem_irreducibleComponents_isConnected_sUnion_sdiff_singleton [ConnectedSpace X]
     (hfin : (irreducibleComponents X).Finite) (hnt : (irreducibleComponents X).Nontrivial) :
     ∃ Z ∈ irreducibleComponents X, IsConnected (⋃₀ (irreducibleComponents X \ {Z})) := by
   have : Finite (irreducibleComponents X) := hfin.to_subtype

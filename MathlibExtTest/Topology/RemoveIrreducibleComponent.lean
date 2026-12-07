@@ -17,10 +17,11 @@ public import MathlibExt.Topology.RemoveIrreducibleComponent
 
 namespace MathlibExtTest.Topology.RemoveIrreducibleComponent
 
-/-- Some irreducible component can be removed keeping the rest connected. -/
+/-- In a connected space with finitely many, and more than one, irreducible components, some
+component can be removed keeping the union of the others connected. -/
 example {X : Type} [TopologicalSpace X] [ConnectedSpace X]
     (hfin : (irreducibleComponents X).Finite) (hnt : (irreducibleComponents X).Nontrivial) :
     ∃ Z ∈ irreducibleComponents X, IsConnected (⋃₀ (irreducibleComponents X \ {Z})) :=
-  exists_mem_irreducibleComponents_isConnected_sUnion_diff hfin hnt
+  exists_mem_irreducibleComponents_isConnected_sUnion_sdiff_singleton hfin hnt
 
 end MathlibExtTest.Topology.RemoveIrreducibleComponent
