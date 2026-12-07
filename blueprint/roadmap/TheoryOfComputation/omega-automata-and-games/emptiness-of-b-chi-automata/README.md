@@ -1,5 +1,7 @@
 # Emptiness of Büchi automata
 
+A Büchi automaton with finitely many states accepts some infinite word exactly when an accepting state is reachable from a start state and lies on a nonempty cycle, which reduces emptiness to reachability; a second decision procedure finds the strongly connected components with the Kosaraju–Sharir algorithm and counts its graph-search steps.
+
 - [Symbol-forgetting transition graph of a Büchi automaton](step.md)
 - [Lasso of a Büchi automaton](has-lasso.md)
 - [Büchi acceptance condition](mem-language-iff.md)
@@ -21,3 +23,4 @@
 - [Lasso detection by finite reachability](has-lasso-iff-lasso-states-nonempty.md)
 - [Büchi emptiness test](is-empty-b.md)
 - [Correctness of the Büchi emptiness test](is-empty-b-iff.md)
+- [Büchi emptiness via Kosaraju–Sharir](buchi-kosaraju-emptiness/README.md)

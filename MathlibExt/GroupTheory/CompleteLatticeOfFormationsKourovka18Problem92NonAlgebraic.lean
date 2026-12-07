@@ -131,6 +131,13 @@ private theorem prime_mem_of_incl' {S T : Set ℕ}
     rwa [(Nat.prime_dvd_prime_iff_eq hq hp).mp (hcard ▸ hd)]
   exact (h G hG).2 p hp (hcard ▸ dvd_rfl)
 
+/-- If `s < t`, the prime-support class of the cut at `t` is not included in that of the cut
+at `s`. -/
+private theorem not_incl_cutSet {s t : ℝ} (h : s < t) :
+    ¬ Incl (primeSupportClass (cutSet t)) (primeSupportClass (cutSet s)) := by
+  obtain ⟨p, hpt, hps⟩ := exists_prime_in_cutSet_diff h
+  exact fun hincl ↦ hps (prime_mem_of_incl' hincl hpt.1 hpt)
+
 /-- The chain is closed under nonempty intersections: the intersection is the cut at the
 infimum of the indices. -/
 private theorem chainTheta_complete : IsCompleteLatticeOfFormations chainTheta := by
@@ -207,18 +214,10 @@ private theorem isJoinIn_preds {u : Set.Icc (0 : ℝ) 1} (hu : 0 < u.1) :
       by_contra hcon
       push Not at hcon
       exact absurd (cutSet_mono hcon hp) hnot
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn hvu
-    have hq0 : (0 : ℝ) ≤ q := le_trans v.2.1 hq1.le
-    have hs0 : 0 ≤ (↑q + u.1) / 2 := by positivity
-    have hsu : (↑q + u.1) / 2 < u.1 := by linarith
-    have hqs : (q : ℝ) ≤ (↑q + u.1) / 2 := by linarith
-    have hmem : primeOfRat q ∈ cutSet ((↑q + u.1) / 2) :=
-      prime_mem_cutSet (primeOfRat_prime q) (by rw [primeLabel_primeOfRat]; exact hqs)
-    have hle' := hle _ ⟨⟨(↑q + u.1) / 2, hs0, hsu⟩, rfl⟩
-    have := prime_mem_of_incl' hle' (primeOfRat_prime q) hmem
-    obtain ⟨hp, hle''⟩ := this
-    rw [primeLabel_irrel _ hp (primeOfRat_prime q), primeLabel_primeOfRat] at hle''
-    exact absurd (hle''.trans_lt hq1) (lt_irrefl _)
+    have hs0 : 0 ≤ (v.1 + u.1) / 2 := by linarith [v.2.1]
+    have hsu : (v.1 + u.1) / 2 < u.1 := by linarith
+    exact not_incl_cutSet (show v.1 < (v.1 + u.1) / 2 by linarith)
+      (hle _ ⟨⟨(v.1 + u.1) / 2, hs0, hsu⟩, rfl⟩)
 
 /-- A finite set of strict predecessors is covered by one strict predecessor. -/
 private theorem exists_cover {u : ℝ} (hu : 0 < u) {P₁ : Set GroupClass}
@@ -256,10 +255,7 @@ private theorem not_compact {u : Set.Icc (0 : ℝ) 1} (hu : 0 < u.1) :
     hjoin.2.2 _ (mem_chainTheta.mpr ⟨⟨s, hs0, hsu.le.trans u.2.2⟩, rfl⟩) hcover
   have hle' : Incl (primeSupportClass (cutSet u.1)) (primeSupportClass (cutSet s)) :=
     incl_trans hle hleJ
-  obtain ⟨p, hpU, hpS⟩ := exists_prime_in_cutSet_diff hsu
-  exact hpS (prime_mem_of_incl' hle' (by
-    obtain ⟨hp, -⟩ := hpU
-    exact hp) hpU)
+  exact not_incl_cutSet hsu hle'
 
 /-- **Non-algebraic complete lattices of formations exist.** There is a set $\Theta$ of classes of
 groups that is a complete lattice of formations of finite groups and is not algebraic; that is,
@@ -297,7 +293,6 @@ public theorem nonAlgebraicCompleteLatticeOfFormations_holds :
   have hle : Incl (primeSupportClass (cutSet 1)) (primeSupportClass (cutSet 0)) :=
     hjoin.2.2 _ (mem_chainTheta.mpr ⟨⟨0, by norm_num⟩, rfl⟩)
       (fun X hX ↦ by rw [hbot X hX]; exact fun _ _ h ↦ h)
-  obtain ⟨p, hp1, hp0⟩ := exists_prime_in_cutSet_diff (show (0 : ℝ) < 1 by norm_num)
-  exact hp0 (prime_mem_of_incl' hle (by obtain ⟨hp, -⟩ := hp1; exact hp) hp1)
+  exact not_incl_cutSet (show (0 : ℝ) < 1 by norm_num) hle
 
 end MathlibExt.GroupTheory.CompleteLatticeOfFormationsKourovka18Problem92Wanted

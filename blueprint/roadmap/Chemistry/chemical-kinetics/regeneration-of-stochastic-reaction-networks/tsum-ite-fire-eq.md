@@ -1,6 +1,6 @@
 # Inflow along one reaction comes from its unique predecessor
 
-Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 a finite set $S$ of species, $r$ a reaction, $\kappa$ and $c$ arbitrary real vectors of rate
 constants and means, and $y \in \mathbb{N}^S$. Let $\pi_c$ be the
 [product-form Poisson weight](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/poisson-weight.md),

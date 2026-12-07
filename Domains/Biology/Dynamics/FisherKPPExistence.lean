@@ -180,6 +180,26 @@ private lemma antitone_energy {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0 < D) (hr
     show -(r * U z * (1 - U z)) ≤ 0
     linarith
 
+/-- If `D > 0`, `D V + c U` and `U` both converge along a filter `l`, and for no `ε > 0` is `V`
+eventually `≥ ε` or eventually `≤ -ε` along `l`, then `V → 0` along `l`. -/
+private lemma tendsto_zero_of_tendsto_energy {l : Filter ℝ} {D c E u : ℝ} {U V : ℝ → ℝ}
+    (hD : 0 < D) (hE : Tendsto (fun z => D * V z + c * U z) l (𝓝 E)) (hU : Tendsto U l (𝓝 u))
+    (hpos : ∀ ε, 0 < ε → ¬ ∀ᶠ z in l, ε ≤ V z) (hneg : ∀ ε, 0 < ε → ¬ ∀ᶠ z in l, V z ≤ -ε) :
+    Tendsto V l (𝓝 0) := by
+  have hV : Tendsto V l (𝓝 ((E - c * u) / D)) := by
+    refine ((hE.sub (hU.const_mul c)).div_const D).congr fun z => ?_
+    field_simp
+    ring
+  generalize (E - c * u) / D = L at hV
+  have hL0 : L = 0 := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hL | hL
+    · refine hneg (-L / 2) (by linarith) ?_
+      filter_upwards [hV.eventually (eventually_le_nhds (show L < L / 2 by linarith))] with z hz
+      linarith
+    · exact hpos (L / 2) (by linarith) (hV.eventually (eventually_ge_nhds (by linarith)))
+  rwa [hL0] at hV
+
 /-- For `D, r > 0`, along a front `U' → 0` at `-∞`: the orbit leaves the saddle `(1, 0)`. -/
 theorem tendsto_deriv_atBot_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0 < D) (hr : 0 < r)
     (h : IsFront D r c U V) : Tendsto V atBot (𝓝 0) := by
@@ -187,33 +207,14 @@ theorem tendsto_deriv_atBot_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0
   obtain ⟨hW, hb, hU1, -⟩ := h
   have hb' : ∀ z, 0 ≤ U z ∧ U z ≤ 1 := fun z => ⟨(hb z).1.le, (hb z).2.le⟩
   have hU : ∀ z, HasDerivAt U (V z) z := fun z => (hW z).1
-  have hcU : ∀ z, -|c| ≤ c * U z ∧ c * U z ≤ |c| := fun z => by
-    have h1 := (hb' z).1; have h2 := (hb' z).2
-    constructor <;> nlinarith [abs_nonneg c, le_abs_self c, neg_abs_le c]
   rcases tendsto_atBot_of_antitone hφ with htop | ⟨l, hl⟩
   · exfalso
     refine not_eventually_le_deriv_atBot hU hb' one_pos ?_
     filter_upwards [tendsto_atTop.1 htop (D + |c|)] with z hz
-    have := hcU z
-    rw [← sub_nonneg]
-    have hD' : D * (V z - 1) ≥ 0 := by nlinarith
-    nlinarith
-  · have hV : Tendsto V atBot (𝓝 ((l - c * 1) / D)) := by
-      refine ((hl.sub (hU1.const_mul c)).div_const D).congr fun z => ?_
-      field_simp
-      ring
-    have hl0 : (l - c * 1) / D = 0 := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hneg | hpos
-      · refine not_eventually_deriv_le_atBot hU hb' (ε := -((l - c * 1) / D) / 2) (by linarith) ?_
-        filter_upwards [hV.eventually (eventually_le_nhds (show (l - c * 1) / D <
-          (l - c * 1) / D / 2 by linarith))] with z hz
-        linarith
-      · refine not_eventually_le_deriv_atBot hU hb' (ε := (l - c * 1) / D / 2) (by linarith) ?_
-        filter_upwards [hV.eventually (eventually_ge_nhds (show (l - c * 1) / D / 2 <
-          (l - c * 1) / D by linarith))] with z hz
-        exact hz
-    rwa [hl0] at hV
+    nlinarith [hb' z, le_abs_self c, neg_abs_le c]
+  · exact tendsto_zero_of_tendsto_energy hD hl hU1
+      (fun ε hε => not_eventually_le_deriv_atBot hU hb' hε)
+      (fun ε hε => not_eventually_deriv_le_atBot hU hb' hε)
 
 /-- For `D, r > 0`, along a front `U' → 0` at `+∞`: the orbit enters the node `(0, 0)`. -/
 theorem tendsto_deriv_atTop_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0 < D) (hr : 0 < r)
@@ -222,32 +223,14 @@ theorem tendsto_deriv_atTop_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0
   obtain ⟨hW, hb, -, hU0⟩ := h
   have hb' : ∀ z, 0 ≤ U z ∧ U z ≤ 1 := fun z => ⟨(hb z).1.le, (hb z).2.le⟩
   have hU : ∀ z, HasDerivAt U (V z) z := fun z => (hW z).1
-  have hcU : ∀ z, -|c| ≤ c * U z ∧ c * U z ≤ |c| := fun z => by
-    have h1 := (hb' z).1; have h2 := (hb' z).2
-    constructor <;> nlinarith [abs_nonneg c, le_abs_self c, neg_abs_le c]
   rcases tendsto_atTop_of_antitone hφ with hbot | ⟨l, hl⟩
   · exfalso
     refine not_eventually_deriv_le_atTop hU hb' one_pos ?_
     filter_upwards [tendsto_atBot.1 hbot (-(D + |c|))] with z hz
-    have := hcU z
-    have hD' : D * (V z + 1) ≤ 0 := by nlinarith
-    nlinarith
-  · have hV : Tendsto V atTop (𝓝 ((l - c * 0) / D)) := by
-      refine ((hl.sub (hU0.const_mul c)).div_const D).congr fun z => ?_
-      field_simp
-      ring
-    have hl0 : (l - c * 0) / D = 0 := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hneg | hpos
-      · refine not_eventually_deriv_le_atTop hU hb' (ε := -((l - c * 0) / D) / 2) (by linarith) ?_
-        filter_upwards [hV.eventually (eventually_le_nhds (show (l - c * 0) / D <
-          (l - c * 0) / D / 2 by linarith))] with z hz
-        linarith
-      · refine not_eventually_le_deriv_atTop hU hb' (ε := (l - c * 0) / D / 2) (by linarith) ?_
-        filter_upwards [hV.eventually (eventually_ge_nhds (show (l - c * 0) / D / 2 <
-          (l - c * 0) / D by linarith))] with z hz
-        exact hz
-    rwa [hl0] at hV
+    nlinarith [hb' z, le_abs_self c, neg_abs_le c]
+  · exact tendsto_zero_of_tendsto_energy hD hl hU0
+      (fun ε hε => not_eventually_le_deriv_atTop hU hb' hε)
+      (fun ε hε => not_eventually_deriv_le_atTop hU hb' hε)
 
 /-- **A front is a heteroclinic orbit** (for `D, r > 0`) of `U' = V`,
 `V' = -(c V + r U (1 - U)) / D`: the phase-plane curve `(U, V)` runs from the saddle `(1, 0)` at
@@ -259,32 +242,35 @@ theorem tendsto_heteroclinic_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 
   ⟨h.2.2.1.prodMk_nhds (tendsto_deriv_atBot_of_isFront hD hr h),
     h.2.2.2.prodMk_nhds (tendsto_deriv_atTop_of_isFront hD hr h)⟩
 
+/-- If `μ > 0`, `g` has a finite limit at `-∞` and `z ↦ exp (μ z) g z` is strictly increasing,
+then `g` is positive everywhere. -/
+private lemma pos_of_strictMono_exp_mul {μ L : ℝ} {g : ℝ → ℝ} (hμ : 0 < μ)
+    (hg : Tendsto g atBot (𝓝 L)) (hmono : StrictMono fun z => exp (μ * z) * g z) (z : ℝ) :
+    0 < g z := by
+  have h0 : Tendsto (fun z => exp (μ * z) * g z) atBot (𝓝 0) := by
+    have he : Tendsto (fun z => exp (μ * z)) atBot (𝓝 0) :=
+      tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot hμ)
+    simpa using he.mul hg
+  have h1 := hmono.monotone.le_of_tendsto h0 (z - 1)
+  have h2 := hmono (show z - 1 < z by linarith)
+  exact pos_of_mul_pos_right (h1.trans_lt h2) (exp_pos _).le
+
 /-- **A front of positive speed has `U' < 0` everywhere** (for `D, r > 0`), so it is strictly
 decreasing. -/
 theorem deriv_neg_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 0 < D) (hr : 0 < r) (hc : 0 < c)
     (h : IsFront D r c U V) (z : ℝ) : V z < 0 := by
   have hV0 := tendsto_deriv_atBot_of_isFront hD hr h
   obtain ⟨hW, hb, -, -⟩ := h
-  have hψ : StrictAnti fun z => exp (c / D * z) * V z := by
-    refine strictAnti_of_hasDerivAt_neg
-      (f' := fun z => -(exp (c / D * z) * (r * U z * (1 - U z)) / D)) (fun z => ?_) (fun z => ?_)
-    · have := ((hasDerivAt_id' z).const_mul (c / D)).exp.mul (hW z).2
+  have hψ : StrictMono fun z => exp (c / D * z) * -V z := by
+    refine strictMono_of_hasDerivAt_pos
+      (f' := fun z => exp (c / D * z) * (r * U z * (1 - U z)) / D) (fun z => ?_) (fun z => ?_)
+    · have := ((hasDerivAt_id' z).const_mul (c / D)).exp.mul (hW z).2.fun_neg
       convert this using 1
       field_simp
       ring
     · have hX : 0 < r * U z * (1 - U z) := mul_pos (mul_pos hr (hb z).1) (sub_pos.2 (hb z).2)
-      have := div_pos (mul_pos (exp_pos (c / D * z)) hX) hD
-      linarith
-  have hψ0 : Tendsto (fun z => exp (c / D * z) * V z) atBot (𝓝 0) := by
-    have he : Tendsto (fun z => exp (c / D * z)) atBot (𝓝 0) :=
-      tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot (div_pos hc hD))
-    simpa using he.mul hV0
-  have h1 : exp (c / D * (z - 1)) * V (z - 1) ≤ 0 := by
-    refine ge_of_tendsto hψ0 ?_
-    filter_upwards [eventually_le_atBot (z - 1)] with w hw
-    exact hψ.antitone hw
-  have h2 := hψ (show z - 1 < z by linarith)
-  exact neg_of_mul_neg_right (h2.trans_le h1) (exp_pos _).le
+      exact div_pos (mul_pos (exp_pos (c / D * z)) hX) hD
+  exact neg_pos.1 (pos_of_strictMono_exp_mul (div_pos hc hD) hV0.neg hψ z)
 
 /-- **A front at a speed `c ≥ 2 √(r D)` lies in the open trapping triangle** (for `D, r > 0`) with
 vertices `(0, 0)`, `(1, 0)`, `(1, -c / (2 D))` at every point `z`. -/
@@ -309,17 +295,8 @@ theorem mem_trappingTriangle_of_isFront {D r c : ℝ} {U V : ℝ → ℝ} (hD : 
         rw [sub_nonneg, le_div_iff₀ (by positivity)]; linarith
       have hpos : 0 < c ^ 2 / (4 * D) - r + r * U z := by nlinarith [mul_pos hr (hb z).1]
       exact mul_pos (exp_pos _) (div_pos (mul_pos (hb z).1 hpos) hD)
-  have hΦ0 : Tendsto (fun z => exp (c / (2 * D) * z) * (V z + c / (2 * D) * U z)) atBot
-      (𝓝 0) := by
-    have he : Tendsto (fun z => exp (c / (2 * D) * z)) atBot (𝓝 0) :=
-      tendsto_exp_atBot.comp (tendsto_id.const_mul_atBot hμpos)
-    simpa using he.mul (hV0.add (hU1.const_mul (c / (2 * D))))
-  have h1 : 0 ≤ exp (c / (2 * D) * (z - 1)) * (V (z - 1) + c / (2 * D) * U (z - 1)) := by
-    refine le_of_tendsto hΦ0 ?_
-    filter_upwards [eventually_le_atBot (z - 1)] with w hw
-    exact hΦ.monotone hw
-  have h2 := hΦ (show z - 1 < z by linarith)
-  exact ⟨(hb z).2, hVneg, pos_of_mul_pos_right (h1.trans_lt h2) (exp_pos _).le⟩
+  exact ⟨(hb z).2, hVneg,
+    pos_of_strictMono_exp_mul hμpos (hV0.add (hU1.const_mul (c / (2 * D)))) hΦ z⟩
 
 /-- **Supercritical (and critical) heteroclinic existence.** For `D, r > 0` and `c ≥ 2 √(r D)`
 the planar system `U' = V`, `V' = -(c V + r U (1 - U)) / D` has an orbit from `(1, 0)` at `-∞`

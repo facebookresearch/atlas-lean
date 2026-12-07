@@ -2,7 +2,7 @@
 
 In the description logic SHN, with transitive roles, role hierarchies and unqualified number restrictions, allowing number restrictions on roles that are transitive or have transitive subroles makes concept satisfiability with respect to general axioms undecidable.
 
-**SHN.** Roles are role names, some of which are declared transitive; a *role hierarchy* is a finite set of inclusions $R \sqsubseteq S$ between roles, and the sub-role relation is the reflexive-transitive closure of these inclusions. Concepts extend those of [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md) by unqualified number restrictions $(\leq n\; R)$ and $(\geq n\; R)$, interpreted as the sets of elements with at most, respectively at least, $n$ $R$-successors. A role is *simple* if it is neither transitive nor has a transitive sub-role. In SHN, as in SHIQ, number restrictions may only use simple roles; *SHN⁺* lifts this restriction. An interpretation satisfies a role hierarchy if $R^{\mathcal{I}} \subseteq S^{\mathcal{I}}$ for each inclusion, and interprets transitive roles by transitive relations.
+**SHN.** Roles are role names, some of which are declared transitive; a *role hierarchy* is a finite set of inclusions $R \sqsubseteq S$ between roles, and the sub-role relation is the reflexive-transitive closure of these inclusions. Concepts extend [those of ALC](../alc-description-logic/concept.md) by unqualified number restrictions $(\leq n\; R)$ and $(\geq n\; R)$, interpreted as the sets of elements with at most, respectively at least, $n$ $R$-successors. A role is *simple* if it is neither transitive nor has a transitive sub-role. In SHN, as in SHIQ, number restrictions may only use simple roles; *SHN⁺* lifts this restriction. An interpretation satisfies a role hierarchy if $R^{\mathcal{I}} \subseteq S^{\mathcal{I}}$ for each inclusion, and interprets transitive roles by transitive relations.
 
 **Theorem (Horrocks, Sattler and Tobies).** Satisfiability of SHN⁺ concepts with respect to a role hierarchy and a finite set of general concept inclusions is undecidable.
 
@@ -10,7 +10,8 @@ Hence all standard inference problems for SHN⁺ are undecidable. With number re
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

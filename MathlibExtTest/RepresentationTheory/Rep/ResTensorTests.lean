@@ -22,6 +22,9 @@ unit and tensor comparison retain their actual coordinates. A leading scalar thr
 coefficient map multiplication by two give detector value twelve in the native two-factor
 power. The two coordinate basis tensors are distinct, and ordered FinSnoc naturality uses
 different first- and last-coordinate projections.
+
+Restriction is also tested for monoids in independent universes and for the proper inclusion
+of multiplicative natural-number monoids, using nonzero ordered rank-two coefficient tensors.
 -/
 
 open CategoryTheory CategoryTheory.MonoidalCategory
@@ -152,5 +155,31 @@ example : PiTensorProduct.finSnocEquiv ℤ 1 (fun _ : Fin 2 => ℤ)
   LinearMap.congr_fun
     (PiTensorProduct.finSnocEquiv_naturality ℤ 1 (fun _ : Fin 2 => V)
       (fun _ : Fin 2 => ℤ) coord) (PiTensorProduct.tprod ℤ (two (v 0) (v 1)))
+
+universe u v w
+
+example {k : Type u} [CommRing k] {P : Type v} {Q : Type w}
+    [Monoid P] [Monoid Q] (f : Q →* P) :
+    (Rep.resFunctor (k := k) f : Rep.{u} k P ⥤ Rep.{u} k Q).Monoidal :=
+  inferInstance
+
+private def natInclusion : ℕ →* (ℕ × ℕ) where
+  toFun x := (x, 1)
+  map_one' := rfl
+  map_mul' _ _ := rfl
+private abbrev ANat : Rep ℤ (ℕ × ℕ) := Rep.trivial ℤ (ℕ × ℕ) V
+private abbrev BNat : Rep ℤ ℕ := Rep.trivial ℤ ℕ V
+private abbrev doubleNat : Rep.res natInclusion ANat ⟶ BNat :=
+  Rep.ofHom ⟨(2 : ℤ) • LinearMap.id, fun _ => rfl⟩
+
+example : (Rep.resTensorPowMapSucc natInclusion doubleNat 1).hom
+      (((3 : ℤ) ⊗ₜ[ℤ] v 0) ⊗ₜ[ℤ] v 1) =
+    (((3 : ℤ) ⊗ₜ[ℤ] ((2 : ℤ) • v 0)) ⊗ₜ[ℤ] ((2 : ℤ) • v 1)) := by
+  let last : (TensorPower.tensorPowObj BNat 1).V → (TensorPower.tensorPowObj BNat 2).V :=
+    fun z => z ⊗ₜ[ℤ] doubleNat.hom (v 1)
+  have hsucc := Rep.resTensorPowMapSucc_succ_tmul natInclusion doubleNat 0
+    ((3 : ℤ) ⊗ₜ[ℤ] v 0) (v 1)
+  have hzero := Rep.resTensorPowMapSucc_zero_tmul natInclusion doubleNat 3 (v 0)
+  exact hsucc.trans (congrArg last hzero)
 
 end ResTensorTests

@@ -73,6 +73,26 @@ A database instance is finite when the extent of every relation in the schema is
 set of rows. This imposes no finiteness assumption on the ambient value domain. -/
 def RelationalSchema.Instance.IsFinite (I : S.Instance V) : Prop := ∀ R, (I R).Finite
 
+/-- **Finite instances and their tagged rows.** An instance on a relational schema has finite
+extents exactly when the set of all pairs consisting of a relation name and a row of its extent
+is finite. The schema has finitely many relation names even when the value domain is infinite. -/
+theorem RelationalSchema.Instance.isFinite_iff_finite_tagged_rows (I : S.Instance V) :
+    I.IsFinite ↔ (⋃ R, Sigma.mk R '' I R).Finite := by
+  constructor
+  · intro h
+    exact Set.finite_iUnion fun R => (h R).image (Sigma.mk R)
+  · intro h R
+    exact (h.subset (Set.subset_iUnion (fun P => Sigma.mk P '' I P) R)).of_finite_image
+      sigma_mk_injective.injOn
+
+/-- **Row images preserve finite instances.** On the same schema, take the image of each
+relation's finite extent under a function on its rows. The resulting instance has finite extents,
+even if the new value domain is infinite. -/
+theorem RelationalSchema.Instance.IsFinite.image {W : Type*} {I : S.Instance V}
+    (hI : I.IsFinite) (f : (R : S.Name) → (S.Attr R → V) → (S.Attr R → W)) :
+    RelationalSchema.Instance.IsFinite (S := S) (fun R => f R '' I R) :=
+  fun R => (hI R).image (f R)
+
 /-- **Active domain of a database instance.**
 The active domain of an instance is the set of values that actually occur in a row of
 some relation, in at least one of its attributes. -/
@@ -231,63 +251,41 @@ def descendingWithLoop : schema.Instance ℕ :=
 private theorem holdsIn_indAB_iff {V : Type*} (I : schema.Instance V) :
     indAB.HoldsIn I ↔ ∀ t ∈ I (), ∃ s ∈ I (), t (0 : Fin 2) = s (1 : Fin 2) := by
   rw [indAB.holdsIn_iff_exists_row I]
-  constructor
-  · intro h t ht
-    obtain ⟨s, hs, he⟩ := h t ht
-    exact ⟨s, hs, he (0 : Fin 1)⟩
-  · intro h t ht
-    obtain ⟨s, hs, he⟩ := h t ht
-    refine ⟨s, hs, ?_⟩
-    simp only [indAB, Fin.forall_fin_one]
-    exact he
+  simp only [indAB, Fin.forall_fin_one]
+  rfl
 
 /-- **Row form of the inclusion dependency $R[B] \subseteq R[A]$.** -/
 private theorem holdsIn_indBA_iff {V : Type*} (I : schema.Instance V) :
     indBA.HoldsIn I ↔ ∀ t ∈ I (), ∃ s ∈ I (), t (1 : Fin 2) = s (0 : Fin 2) := by
   rw [indBA.holdsIn_iff_exists_row I]
-  constructor
-  · intro h t ht
-    obtain ⟨s, hs, he⟩ := h t ht
-    exact ⟨s, hs, he (0 : Fin 1)⟩
-  · intro h t ht
-    obtain ⟨s, hs, he⟩ := h t ht
-    refine ⟨s, hs, ?_⟩
-    simp only [indBA, Fin.forall_fin_one]
-    exact he
+  simp only [indBA, Fin.forall_fin_one]
+  rfl
 
 /-- **Row form of the functional dependency $A \to B$.** -/
 private theorem holdsIn_fdAB_iff {V : Type*} (I : schema.Instance V) :
     fdAB.HoldsIn I ↔
       ∀ t ∈ I (), ∀ u ∈ I (), t (0 : Fin 2) = u (0 : Fin 2) → t (1 : Fin 2) = u (1 : Fin 2) := by
   change (⟨{0}, {1}⟩ : FD (Fin 2)).HoldsIn (I ()) ↔ _
-  constructor
-  · intro h t ht u hu htu
-    refine h t ht u hu (fun a ha => ?_) 1 (Finset.mem_singleton_self 1)
-    have ha0 : a = 0 := Finset.mem_singleton.mp ha
-    rw [ha0]
-    exact htu
-  · intro h t ht u hu hagree a ha
-    have ha1 : a = 1 := Finset.mem_singleton.mp ha
-    rw [ha1]
-    apply h t ht u hu
-    exact hagree 0 (Finset.mem_singleton_self 0)
+  simp only [FD.HoldsIn, Finset.mem_singleton, forall_eq]
+  rfl
 
 /-- **Row form of the functional dependency $B \to A$.** -/
 private theorem holdsIn_fdBA_iff {V : Type*} (I : schema.Instance V) :
     fdBA.HoldsIn I ↔
       ∀ t ∈ I (), ∀ u ∈ I (), t (1 : Fin 2) = u (1 : Fin 2) → t (0 : Fin 2) = u (0 : Fin 2) := by
   change (⟨{1}, {0}⟩ : FD (Fin 2)).HoldsIn (I ()) ↔ _
-  constructor
-  · intro h t ht u hu htu
-    refine h t ht u hu (fun a ha => ?_) 0 (Finset.mem_singleton_self 0)
-    have ha1 : a = 1 := Finset.mem_singleton.mp ha
-    rw [ha1]
-    exact htu
-  · intro h t ht u hu hagree a ha
-    have ha0 : a = 0 := Finset.mem_singleton.mp ha
-    rw [ha0]
-    apply h t ht u hu
-    exact hagree 1 (Finset.mem_singleton_self 1)
+  simp only [FD.HoldsIn, Finset.mem_singleton, forall_eq]
+  rfl
+
+/-- **Row form of the hypotheses.** An instance satisfies $\{A \to B,\ R[A] \subseteq R[B]\}$
+exactly when any two rows agreeing on $A$ agree on $B$, and every row's $A$-value is the
+$B$-value of some row. -/
+private theorem holdsIn_deps_iff {V : Type*} (I : schema.Instance V) :
+    (∀ f ∈ deps, f.HoldsIn I) ↔
+      (∀ t ∈ I (), ∀ u ∈ I (), t (0 : Fin 2) = u (0 : Fin 2) → t (1 : Fin 2) = u (1 : Fin 2)) ∧
+        ∀ t ∈ I (), ∃ s ∈ I (), t (0 : Fin 2) = s (1 : Fin 2) := by
+  rw [← holdsIn_fdAB_iff, ← holdsIn_indAB_iff]
+  simp only [deps, Set.forall_mem_insert, Set.forall_mem_singleton, Dependency.HoldsIn]
 
 /-- **The finite projections on $A$ and on $B$ coincide.**
 In a finite instance satisfying $\{A \to B, R[A] \subseteq R[B]\}$, the finite set of values
@@ -298,11 +296,7 @@ private theorem proj_image_eq {V : Type*} [DecidableEq V] (I : schema.Instance V
     (hfin : I.IsFinite) (h : ∀ f ∈ deps, f.HoldsIn I) :
     (hfin ()).toFinset.image (fun t : Fin 2 → V => t (0 : Fin 2)) =
       (hfin ()).toFinset.image (fun t : Fin 2 → V => t (1 : Fin 2)) := by
-  have hFD : ∀ t ∈ I (), ∀ u ∈ I (),
-      t (0 : Fin 2) = u (0 : Fin 2) → t (1 : Fin 2) = u (1 : Fin 2) :=
-    (holdsIn_fdAB_iff I).mp (h fdAB (Set.mem_insert _ _))
-  have hIND : ∀ t ∈ I (), ∃ s ∈ I (), t (0 : Fin 2) = s (1 : Fin 2) :=
-    (holdsIn_indAB_iff I).mp (h (.inclusion indAB) (Set.mem_insert_of_mem _ rfl))
+  obtain ⟨hFD, hIND⟩ := (holdsIn_deps_iff I).mp h
   set r : Finset (Fin 2 → V) := (hfin ()).toFinset with hr
   set pA : Finset V := r.image (fun t : Fin 2 → V => t (0 : Fin 2)) with hpA
   set pB : Finset V := r.image (fun t : Fin 2 → V => t (1 : Fin 2)) with hpB
@@ -343,20 +337,15 @@ private theorem proj_image_eq {V : Type*} [DecidableEq V] (I : schema.Instance V
 
 /-- **Figure 9.1(a) satisfies the hypotheses.** -/
 theorem descending_holdsIn_deps : ∀ f ∈ deps, f.HoldsIn descending := by
-  intro f hf
-  simp only [deps, Set.mem_insert_iff, Set.mem_singleton_iff] at hf
-  rcases hf with rfl | rfl
-  · rw [holdsIn_fdAB_iff descending]
-    intro t ht u hu htu
+  refine (holdsIn_deps_iff descending).mpr ⟨?_, ?_⟩
+  · intro t ht u hu htu
     have ht' : t ∈ Set.range (fun n : ℕ => ![n + 1, n]) := ht
     have hu' : u ∈ Set.range (fun n : ℕ => ![n + 1, n]) := hu
     obtain ⟨n, rfl⟩ := Set.mem_range.mp ht'
     obtain ⟨m, rfl⟩ := Set.mem_range.mp hu'
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at htu ⊢
     omega
-  · change indAB.HoldsIn descending
-    rw [holdsIn_indAB_iff descending]
-    intro t ht
+  · intro t ht
     have ht' : t ∈ Set.range (fun n : ℕ => ![n + 1, n]) := ht
     obtain ⟨n, rfl⟩ := Set.mem_range.mp ht'
     refine ⟨![n + 2, n + 1], ?_, ?_⟩
@@ -376,11 +365,8 @@ theorem not_holdsIn_indBA_descending : ¬ indBA.HoldsIn descending := by
 
 /-- **Figure 9.1(b) satisfies the hypotheses.** -/
 theorem descendingWithLoop_holdsIn_deps : ∀ f ∈ deps, f.HoldsIn descendingWithLoop := by
-  intro f hf
-  simp only [deps, Set.mem_insert_iff, Set.mem_singleton_iff] at hf
-  rcases hf with rfl | rfl
-  · rw [holdsIn_fdAB_iff descendingWithLoop]
-    intro t ht u hu htu
+  refine (holdsIn_deps_iff descendingWithLoop).mpr ⟨?_, ?_⟩
+  · intro t ht u hu htu
     rcases Set.mem_insert_iff.mp ht with rfl | hmem_t
     · rcases Set.mem_insert_iff.mp hu with rfl | hmem_u
       · simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at htu ⊢
@@ -391,9 +377,7 @@ theorem descendingWithLoop_holdsIn_deps : ∀ f ∈ deps, f.HoldsIn descendingWi
       · simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at htu ⊢; omega
       · obtain ⟨m, rfl⟩ := Set.mem_range.mp hmem_u
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at htu ⊢; omega
-  · change indAB.HoldsIn descendingWithLoop
-    rw [holdsIn_indAB_iff descendingWithLoop]
-    intro t ht
+  · intro t ht
     rcases Set.mem_insert_iff.mp ht with rfl | hmem_t
     · refine ⟨![1, 1], Set.mem_insert_iff.mpr (Or.inl rfl), ?_⟩
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -443,9 +427,7 @@ Over any value domain, $\{A \to B,\ R[A] \subseteq R[B]\}$ finitely implies $B \
 theorem finitelyImplies_fdBA (V : Type*) : Dependency.FinitelyImplies V deps fdBA := by
   classical
   intro I hfin h
-  have hFD : ∀ t ∈ I (), ∀ u ∈ I (),
-      t (0 : Fin 2) = u (0 : Fin 2) → t (1 : Fin 2) = u (1 : Fin 2) :=
-    (holdsIn_fdAB_iff I).mp (h fdAB (Set.mem_insert _ _))
+  obtain ⟨hFD, -⟩ := (holdsIn_deps_iff I).mp h
   set r : Finset (Fin 2 → V) := (hfin ()).toFinset with hr
   have hpApB : r.image (fun t : Fin 2 → V => t (0 : Fin 2)) =
       r.image (fun t : Fin 2 → V => t (1 : Fin 2)) := proj_image_eq I hfin h

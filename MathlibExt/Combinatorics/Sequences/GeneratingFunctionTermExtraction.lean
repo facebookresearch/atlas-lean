@@ -71,35 +71,16 @@ theorem generating_function_term_extraction
       (c : ℝ) ^ (N ^ 2) * ((t k : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ k)
         = ((((t k * (c ^ N) ^ (N - k) : ℕ))) : ℝ) := by
     intro k hk
-    have hsplit : ((((c : ℝ) ^ N)) : ℝ) ^ N
-        = ((((c : ℝ) ^ N)) : ℝ) ^ (N - k) * ((((c : ℝ) ^ N)) : ℝ) ^ k := by
-      rw [← pow_add]
-      congr 1
-      omega
-    have hinv : ((((c : ℝ) ^ N) : ℝ)⁻¹) ^ k = (((((c : ℝ) ^ N) : ℝ) ^ k))⁻¹ :=
-      inv_pow _ _
-    have hkne : ((((c : ℝ) ^ N) : ℝ) ^ k) ≠ 0 := pow_ne_zero k hBNne
-    have hcast : ((((c ^ N) ^ (N - k) : ℕ)) : ℝ) = ((((c : ℝ) ^ N)) : ℝ) ^ (N - k) := by
-      rw [Nat.cast_pow, Nat.cast_pow]
-    rw [hC, hsplit, hinv, Nat.cast_mul, hcast]
-    field_simp
+    rw [hC, inv_pow, mul_left_comm (((c : ℝ) ^ N) ^ N) (t k : ℝ), ← pow_sub₀ _ hBNne hk,
+      Nat.cast_mul, Nat.cast_pow, Nat.cast_pow]
   have htail : ∀ i : ℕ,
       (c : ℝ) ^ (N ^ 2) * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))
         = (t (i + (N + 1)) : ℝ) * (((((c : ℝ) ^ N) ^ (1 + i))))⁻¹ := by
     intro i
-    have hsplit : ((((c : ℝ) ^ N)) : ℝ) ^ (i + (N + 1))
-        = ((((c : ℝ) ^ N)) : ℝ) ^ N * ((((c : ℝ) ^ N)) : ℝ) ^ (1 + i) := by
-      rw [← pow_add]
-      congr 1
-      omega
-    have hinv : ((((c : ℝ) ^ N) : ℝ)⁻¹) ^ (i + (N + 1))
-        = (((((c : ℝ) ^ N) : ℝ) ^ (i + (N + 1))))⁻¹ := inv_pow _ _
-    have hXne : ((((c : ℝ) ^ N)) : ℝ) ^ (1 + i) ≠ 0 := pow_ne_zero _ hBNne
-    have hNne : ((((c : ℝ) ^ N)) : ℝ) ^ N ≠ 0 := pow_ne_zero _ hBNne
-    have hprod : ((((c : ℝ) ^ N)) : ℝ) ^ N * ((((c : ℝ) ^ N)) : ℝ) ^ (1 + i) ≠ 0 :=
-      mul_ne_zero hNne hXne
-    rw [hC, hinv, hsplit]
-    field_simp
+    rw [hC, inv_pow, mul_left_comm (((c : ℝ) ^ N) ^ N) (t (i + (N + 1)) : ℝ),
+      mul_comm (((c : ℝ) ^ N) ^ N),
+      ← inv_pow_sub₀ hBNne (by omega : N ≤ i + (N + 1)),
+      show i + (N + 1) - N = 1 + i by omega, inv_pow]
   have htail_bound : ∀ i : ℕ,
       (c : ℝ) ^ (N ^ 2) * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))
         < (1 / 2 : ℝ) ^ (1 + i) := by
@@ -180,37 +161,26 @@ theorem generating_function_term_extraction
       conv_lhs => rw [hexp, pow_succ']
     rw [e1]
     ring
-  have hUbsum : Summable (fun i : ℕ => (1 / 2 : ℝ) ^ (1 + i)) := by
-    have hbase := summable_geometric_two.mul_left (1 / 2 : ℝ)
-    apply hbase.congr
-    intro i
-    rw [add_comm (1 : ℕ) i, pow_succ']
-  have hUbval : (∑' i, (1 / 2 : ℝ) ^ (1 + i)) = 1 := by
-    have hcongr : ∀ i : ℕ, (1 / 2 : ℝ) ^ (1 + i) = (1 / 2) * (1 / 2) ^ i := by
-      intro i
-      rw [add_comm (1 : ℕ) i, pow_succ']
-    calc (∑' i, (1 / 2 : ℝ) ^ (1 + i)) = ∑' i, ((1 / 2) * (1 / 2) ^ i) :=
-          tsum_congr hcongr
-      _ = (1 / 2) * (∑' i, (1 / 2 : ℝ) ^ i) :=
-          Summable.tsum_mul_left _ summable_geometric_two
-      _ = 1 := by rw [tsum_geometric_two]; norm_num
-  have hTnonneg : 0 ≤ (∑' i, (c : ℝ) ^ (N ^ 2)
-      * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))) := by
-    apply tsum_nonneg
+  have hUb : HasSum (fun i : ℕ => (1 / 2 : ℝ) ^ (1 + i)) 1 := by
+    convert hasSum_geometric_two' (1 : ℝ) using 2 with i
+    rw [div_pow, one_pow, Nat.add_comm, pow_succ', div_div]
+  have hUbsum : Summable (fun i : ℕ => (1 / 2 : ℝ) ^ (1 + i)) := hUb.summable
+  have hUbval : (∑' i, (1 / 2 : ℝ) ^ (1 + i)) = 1 := hUb.tsum_eq
+  have htail_nonneg : ∀ i : ℕ, 0 ≤ (c : ℝ) ^ (N ^ 2)
+      * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1))) := by
     intro i
     rw [htail i]
     apply mul_nonneg (Nat.cast_nonneg _)
     exact inv_nonneg.mpr (pow_nonneg (le_of_lt hBpos) _)
+  have hTnonneg : 0 ≤ (∑' i, (c : ℝ) ^ (N ^ 2)
+      * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))) :=
+    tsum_nonneg htail_nonneg
   have hTlt : (∑' i, (c : ℝ) ^ (N ^ 2)
       * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))) < 1 := by
     have hle : ∀ i, (c : ℝ) ^ (N ^ 2)
           * ((t (i + (N + 1)) : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ (i + (N + 1)))
           ≤ (1 / 2 : ℝ) ^ (1 + i) := fun i => le_of_lt (htail_bound i)
-    have hlt := Summable.tsum_lt_tsum_of_nonneg
-      (fun i => by
-        rw [htail i]
-        apply mul_nonneg (Nat.cast_nonneg _)
-        exact inv_nonneg.mpr (pow_nonneg (le_of_lt hBpos) _)) hle (htail_bound 0) hUbsum
+    have hlt := Summable.tsum_lt_tsum_of_nonneg htail_nonneg hle (htail_bound 0) hUbsum
     rwa [hUbval] at hlt
   have htotal : (c : ℝ) ^ (N ^ 2) * (∑' k, (t k : ℝ) * ((((c : ℝ) ^ N))⁻¹) ^ k)
       = ((((c ^ N * (∑ k ∈ Finset.range N, t k * (c ^ N) ^ (N - k - 1)) + t N : ℕ))) : ℝ)

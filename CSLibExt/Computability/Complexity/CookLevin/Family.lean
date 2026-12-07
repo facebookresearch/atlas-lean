@@ -288,8 +288,9 @@ theorem gapEnc_shift {lo lo' : ℕ} {ls : List (ℕ × Bool)} {V : ℕ} (hlo : l
 /-- **Successor of a number with a non-maximal remainder.** Let $c$ and $d$ be natural numbers
 with $0 < d$ and $(c \bmod d) + 1 < d$. Then $\lfloor (c + 1) / d \rfloor = \lfloor c / d \rfloor$
 and $(c + 1) \bmod d = (c \bmod d) + 1$. -/
-theorem div_mod_succ_of_lt {c d : ℕ} (hd : 0 < d) (h : c % d + 1 < d) :
+theorem div_mod_succ_of_lt {c d : ℕ} (h : c % d + 1 < d) :
     (c + 1) / d = c / d ∧ (c + 1) % d = c % d + 1 := by
+  have hd : 0 < d := by omega
   have hc := Nat.div_add_mod c d
   have e : c + 1 = (c % d + 1) + d * (c / d) := by omega
   constructor
@@ -373,7 +374,7 @@ theorem litPos_mono {H t i : ℕ} (hwf : WF L la na wa H i) (j : ℕ) (hj : j + 
       have hc := Nat.div_add_mod (j - 1) L.d
       have hj' : j = j - 1 + 1 := by omega
       rcases Nat.lt_or_ge ((j - 1) % L.d + 1) L.d with h3 | h3
-      · obtain ⟨e1, e2⟩ := div_mod_succ_of_lt hd h3
+      · obtain ⟨e1, e2⟩ := div_mod_succ_of_lt h3
         rw [hj'] at e1 e2 ⊢
         simp only [Nat.add_sub_cancel] at e1 e2 ⊢
         rw [e1, e2]
