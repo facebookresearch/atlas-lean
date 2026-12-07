@@ -299,6 +299,7 @@ def singleUnitTargetIso (n : ℤ) :
         isoWhiskerRight (singleQhIso (C := C) n).symm F.rightDerivedFunctorPlus)
       (DerivedCategory.Plus.homologyFunctor D n) ≪≫ Functor.associator _ _ _
 
+omit [EnoughInjectives C] in
 /-- A natural transformation invertible on the two terms of a preserved kernel
 fork is invertible on its kernel. -/
 theorem isIso_app_of_kernelFork {G₁ G₂ : C ⥤ D}

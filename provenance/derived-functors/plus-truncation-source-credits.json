@@ -38,13 +38,13 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlusSingleComparison.lean",
-      "published_sha256": "d52cea3c6f03f7f58f1ab0fb54f02292eb0f75bf484dad170105424cb6e1d134",
+      "published_sha256": "e8d3d88081c1bdccfdf78533100f4bddd8e86ad0e222d791452e1843f77e7110",
       "classification": "adapted Basic and Exactness comparison proofs, with one public named helper chain",
       "has_imported_legacy_origin_row": false
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/RightDerivedSingleUnit.lean",
-      "published_sha256": "53b0df2a90b84a2cc0a5f75746fe122dd129268052173e1cc5e0087e9ab3cc24",
+      "published_sha256": "9f96a2c8bb1651ea2f35b022ffdd79fca44d960e877657636e13c2fd98b3d344",
       "classification": "adapted generic cycle and unit normalization from the six credited AxiomMath/Stacks files",
       "has_imported_legacy_origin_row": false
     },
