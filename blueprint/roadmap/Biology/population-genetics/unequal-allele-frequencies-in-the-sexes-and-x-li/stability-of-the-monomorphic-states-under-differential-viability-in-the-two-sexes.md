@@ -31,10 +31,6 @@ farther than $\varepsilon$ from $z$. Then:
 - $(0, 0)$ is locally asymptotically stable if $\lambda_0 < 1$, and unstable if $\lambda_0 > 1$;
 - $(1, 1)$ is locally asymptotically stable if $\lambda_1 < 1$, and unstable if $\lambda_1 > 1$.
 
-## Depends on
-
-- [Random union of a female and a male gamete](bind-map-prod-mk-apply.md)
-
 ## Proof sketch
 
 Derived here; the source computes the Jacobian matrix at $(0, 0)$ and the dominant eigenvalues (p. 177) and
@@ -92,6 +88,10 @@ square. The following are derived here, not stated in the source.
   than the state itself, leaves a fixed neighborhood of it.
 - Instability of both monomorphic states does not by itself give a unique or globally attracting interior
   equilibrium.
+
+Statement prerequisites:
+
+- [Random union of a female and a male gamete](bind-map-prod-mk-apply.md)
 
 ## Sources
 
