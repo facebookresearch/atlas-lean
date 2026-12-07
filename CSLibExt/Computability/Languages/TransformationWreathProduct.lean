@@ -8,20 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.Algebra.Group.Hom.Defs
 public import Mathlib.Algebra.Group.WithOne.Defs
+public import Mathlib.Algebra.Opposites
+public import Mathlib.GroupTheory.GroupAction.Basic
 
 /-!
 # Semidirect and wreath products of transformation semigroups
 
 Both semigroup laws are written multiplicatively, including the law Pin writes additively.
-A semidirect product uses a left action of a monoid containing the acting semigroup. The
-parameter `ι` is the inclusion into that monoid; in particular it can be `withOneInclusion T`,
-or the identity when `T` is a monoid with its own identity acting trivially. The wreath product
-of two transformation semigroups has a faithful right action on pairs when the first state
-space is nonempty. Using right multiplication on `WithOne S` and `WithOne T` gives the wreath
-product of the abstract semigroups. Pin's embedding keeps the second component and sends
-`s` to the function `q ↦ q • s`; evaluation at the identity recovers `s`.
+A right action of a semigroup is a `SemigroupAction` of its opposite. The wreath product of
+two transformation semigroups acts faithfully on pairs when the first state space is nonempty.
+
+The semidirect product takes a homomorphism `ι : T →ₙ* M` to a monoid `M` and a left
+`MulAction M S` preserving the semigroup multiplication. The homomorphism need not be
+injective. Pin's wreath embedding keeps the top component and sends a base element `s`
+to `q ↦ q • s`; evaluation at `1 : M` recovers `s` because a monoid action is unital.
+
+For the abstract wreath product take `M = WithOne T` and `ι` the inclusion. The identity
+of this monoid is freshly adjoined and acts trivially on the base under any such left action.
+The right regular actions in the wreath product use `WithOne S` and `WithOne T` as state spaces.
+No identity is required in either semigroup.
 
 Reference: Jean-Éric Pin, *Mathematical Foundations of Automata Theory*, March 2025,
 Chapter II §4.1 and Chapter XVIII §§1–2, equation (2.1) and the embedding in
@@ -32,38 +40,72 @@ Proposition XVIII.2.1, https://www.irif.fr/~jep/PDF/MPRI/MPRI.pdf.
 
 namespace Cslib.TransformationWreathProduct
 
-/-- A right action of a semigroup `S` on `P`: acting by `s` and then by `t`
-is acting by `s * t`. No identity is required on `S`. -/
-structure RightAction (P S : Type*) [Semigroup S] where
-  /-- Apply a semigroup element to a state. -/
-  act : P → S → P
-  /-- Successive actions multiply their elements in order. -/
-  act_mul : ∀ p s t, act (act p s) t = act p (s * t)
-
-/-- **Transformation semigroup.** A semigroup `S` acting on the right on `P`, faithfully:
-if two elements of `S` have the same effect on every state in `P`, they are equal. -/
-structure TransformationSemigroup (P S : Type*) [Semigroup S] extends RightAction P S where
-  /-- Equality on all states detects equality of semigroup elements. -/
-  faithful : ∀ {s t : S}, (∀ p, act p s = act p t) → s = t
-
-/-- A left action of a monoid `M` on a semigroup `S` by semigroup endomorphisms.
-The identity of `M` acts trivially; `S` need not have an identity. -/
-structure EndomorphismAction (M S : Type*) [Monoid M] [Semigroup S] where
-  /-- Apply a monoid element to a semigroup element. -/
-  act : M → S → S
-  /-- The monoid identity acts trivially. -/
-  one_act : ∀ s, act 1 s = s
-  /-- A monoid product acts by composing the actions, with the right factor acting first. -/
-  mul_act : ∀ m n s, act (m * n) s = act m (act n s)
-  /-- Every action map preserves the semigroup multiplication. -/
-  act_mul : ∀ m s t, act m (s * t) = act m s * act m t
-
 variable {S T M P Q : Type*} [Semigroup S] [Semigroup T] [Monoid M]
 
-/-- **Semidirect product of semigroups.** Given `ι : T →ₙ* M` and a left action `ρ` of the
-monoid `M` on the semigroup `S` by endomorphisms, the semidirect product has pairs `(s,t)`
-with product `(s * ρ.act (ι t) s', t * t')`. Taking `M = T¹` and `ι` the inclusion gives
-Pin's semidirect product. -/
+/-- Apply a right action of `S` on `P` to `p` and `s`: this is the given left action
+of `MulOpposite.op s` on `p`. -/
+abbrev rightAct (τ : SemigroupAction Sᵐᵒᵖ P) (p : P) (s : S) : P :=
+  letI : SemigroupAction Sᵐᵒᵖ P := τ
+  MulOpposite.op s • p
+
+private theorem rightAct_mul (τ : SemigroupAction Sᵐᵒᵖ P) (p : P) (s t : S) :
+    rightAct τ (rightAct τ p s) t = rightAct τ p (s * t) := by
+  letI : SemigroupAction Sᵐᵒᵖ P := τ
+  exact (mul_smul (MulOpposite.op t) (MulOpposite.op s) p).symm
+
+/-- **Transformation semigroup.** A semigroup `S` with a faithful right action on `P`,
+bundled as `SemigroupAction Sᵐᵒᵖ P` and `FaithfulSMul Sᵐᵒᵖ P` for that same action.
+Thus equality of the right actions on all states detects equality in `S`. -/
+structure TransformationSemigroup (P S : Type*) [Semigroup S] where
+  /-- Right action, written as a left action of the opposite semigroup. -/
+  action : SemigroupAction Sᵐᵒᵖ P
+  /-- Faithfulness for the supplied action. -/
+  faithful : @FaithfulSMul Sᵐᵒᵖ P action.toSMul
+
+/-- The right action of `s` on a state `p` of the transformation semigroup `X`. -/
+abbrev TransformationSemigroup.act (X : TransformationSemigroup P S) (p : P) (s : S) : P :=
+  rightAct X.action p s
+
+private theorem eq_of_rightAct_eq (X : TransformationSemigroup P S) {s t : S}
+    (h : ∀ p, X.act p s = X.act p t) : s = t := by
+  letI : SemigroupAction Sᵐᵒᵖ P := X.action
+  have heq : MulOpposite.op s = MulOpposite.op t := X.faithful.eq_of_smul_eq_smul h
+  exact congrArg MulOpposite.unop heq
+
+/-- A unital left action of a monoid `M` on a semigroup `S` by multiplication-preserving maps.
+The `MulAction` requires the identity of `M` to act trivially; it requires no identity in `S`. -/
+structure EndomorphismAction (M S : Type*) [Monoid M] [Semigroup S] where
+  /-- The underlying standard monoid action. -/
+  action : MulAction M S
+  /-- The action of each element of `M` preserves multiplication in `S`. -/
+  map_mul :
+    letI : MulAction M S := action
+    ∀ (m : M) (s t : S), m • (s * t) = (m • s) * (m • t)
+
+/-- The action of `m : M` on `s : S` under the supplied multiplication-preserving action. -/
+abbrev EndomorphismAction.act (ρ : EndomorphismAction M S) (m : M) (s : S) : S :=
+  letI : MulAction M S := ρ.action
+  m • s
+
+private theorem EndomorphismAction.one_act (ρ : EndomorphismAction M S) (s : S) :
+    ρ.act 1 s = s := by
+  letI : MulAction M S := ρ.action
+  exact one_smul M s
+
+private theorem EndomorphismAction.mul_act (ρ : EndomorphismAction M S) (m n : M) (s : S) :
+    ρ.act (m * n) s = ρ.act m (ρ.act n s) := by
+  letI : MulAction M S := ρ.action
+  exact mul_smul m n s
+
+private theorem EndomorphismAction.act_mul (ρ : EndomorphismAction M S) (m : M) (s t : S) :
+    ρ.act m (s * t) = ρ.act m s * ρ.act m t :=
+  ρ.map_mul m s t
+
+/-- **Semidirect product of semigroups.** Given any homomorphism `ι : T →ₙ* M` to a monoid
+`M` and a unital left action `ρ` of `M` on `S` by semigroup endomorphisms, the semidirect
+product consists of pairs `(s,t)` with product `(s * ρ.act (ι t) s', t * t')`. The map `ι`
+need not be injective. For Pin's adjoined-identity convention, take `M = WithOne T` and
+`ι` the inclusion; the fresh identity acts trivially. -/
 @[ext] structure SemidirectProduct (ι : T →ₙ* M) (ρ : EndomorphismAction M S) where
   /-- The element of the semigroup acted on. -/
   base : S
@@ -79,92 +121,100 @@ instance (ι : T →ₙ* M) (ρ : EndomorphismAction M S) : Semigroup (Semidirec
       rw [map_mul, ρ.mul_act, ρ.act_mul, mul_assoc]
     · exact mul_assoc _ _ _
 
-/-- **Wreath product carrier.** For a semigroup `S` and a right action `τ` of a semigroup
-`T` on `Q`, the wreath product consists of pairs `(f,t)` with `f : Q → S`. The product of
-`(f,t)` and `(g,u)` is `(q ↦ f q * g (τ.act q t), t * u)`. -/
-@[ext] structure WreathProduct (S : Type*) (τ : RightAction Q T) where
+/-- **Wreath product carrier.** For a semigroup `S` and a right action `τ` of `T` on `Q`,
+the carrier consists of pairs `(f,t)` with `f : Q → S` and `t : T`. The product of
+`(f,t)` and `(g,u)` is `(q ↦ f q * g (rightAct τ q t), t * u)`. -/
+@[ext] structure WreathProduct (S : Type*) (τ : SemigroupAction Tᵐᵒᵖ Q) where
   /-- The base function, evaluated at a state in `Q`. -/
   base : Q → S
   /-- The acting element in `T`. -/
   top : T
 
-instance (τ : RightAction Q T) : Semigroup (WreathProduct S τ) where
-  mul x y := ⟨fun q ↦ x.base q * y.base (τ.act q x.top), x.top * y.top⟩
+instance (τ : SemigroupAction Tᵐᵒᵖ Q) : Semigroup (WreathProduct S τ) where
+  mul x y := ⟨fun q ↦ x.base q * y.base (rightAct τ q x.top), x.top * y.top⟩
   mul_assoc x y z := by
     apply WreathProduct.ext
     · funext q
-      change (x.base q * y.base (τ.act q x.top)) * z.base (τ.act q (x.top * y.top)) =
-        x.base q * (y.base (τ.act q x.top) * z.base (τ.act (τ.act q x.top) y.top))
-      rw [← τ.act_mul, mul_assoc]
+      change (x.base q * y.base (rightAct τ q x.top)) *
+          z.base (rightAct τ q (x.top * y.top)) =
+        x.base q * (y.base (rightAct τ q x.top) * z.base (rightAct τ (rightAct τ q x.top) y.top))
+      rw [← rightAct_mul, mul_assoc]
     · exact mul_assoc _ _ _
 
 /-- **Wreath product of transformation semigroups.** Suppose `S` and `T` act faithfully
 on the right on `P` and `Q`, respectively, with `P` nonempty. The wreath product acts
 faithfully on `P × Q` by sending `(p,q)` under `(f,t)` to `(p · f(q), q · t)`, where the
-two dots are the original actions. Nonemptiness of `P` allows the second component of the
-wreath action to be tested at every `q`. Source: Pin, *Mathematical Foundations of Automata
-Theory*, Chapter XVIII §2, equation (2.1). -/
+two dots are the original actions. Nonemptiness of `P` allows the second component to be
+observed at every `q`. Source: Pin, Chapter XVIII §2, equation (2.1). -/
 def TransformationSemigroup.wreath [Nonempty P] (X : TransformationSemigroup P S)
     (Y : TransformationSemigroup Q T) :
-    TransformationSemigroup (P × Q) (WreathProduct S Y.toRightAction) where
-  toRightAction :=
-    { act := fun pq x ↦ (X.act pq.1 (x.base pq.2), Y.act pq.2 x.top)
-      act_mul := by
-        intro pq x y
-        exact Prod.ext (X.act_mul pq.1 (x.base pq.2) (y.base (Y.act pq.2 x.top)))
-          (Y.act_mul pq.2 x.top y.top) }
-  faithful := by
+    TransformationSemigroup (P × Q) (WreathProduct S Y.action) where
+  action :=
+    { smul := fun x pq ↦
+        (X.act pq.1 ((MulOpposite.unop x).base pq.2), Y.act pq.2 (MulOpposite.unop x).top)
+      mul_smul := by
+        intro x y pq
+        let u := MulOpposite.unop y
+        let v := MulOpposite.unop x
+        exact (Prod.ext (rightAct_mul X.action pq.1 (u.base pq.2) (v.base (Y.act pq.2 u.top)))
+          (rightAct_mul Y.action pq.2 u.top v.top)).symm }
+  faithful := ⟨by
     intro x y h
     obtain ⟨p₀⟩ := ‹Nonempty P›
+    apply MulOpposite.unop_injective
     apply WreathProduct.ext
     · funext q
-      exact X.faithful (fun p ↦ congrArg Prod.fst (h (p, q)))
-    · exact Y.faithful (fun q ↦ congrArg Prod.snd (h (p₀, q)))
+      exact eq_of_rightAct_eq X (fun p ↦ congrArg Prod.fst (h (p, q)))
+    · exact eq_of_rightAct_eq Y (fun q ↦ congrArg Prod.snd (h (p₀, q)))⟩
 
-/-- The right action of a semigroup `T` on a monoid `M` by multiplication on the right
-through a homomorphism `ι : T →ₙ* M`: the new state is `q * ι t`. -/
-def rightMultiplication (ι : T →ₙ* M) : RightAction M T where
-  act q t := q * ι t
-  act_mul q t u := by rw [map_mul, mul_assoc]
+/-- The right action of `T` on a monoid `M` through a homomorphism `ι : T →ₙ* M`:
+acting by `t` sends `q` to `q * ι t`. This is a `SemigroupAction` of `Tᵐᵒᵖ` and does
+not require `ι` to be injective. -/
+def rightMultiplication (ι : T →ₙ* M) : SemigroupAction Tᵐᵒᵖ M where
+  smul t q := q * ι (MulOpposite.unop t)
+  mul_smul t u q := by
+    change q * ι (MulOpposite.unop u * MulOpposite.unop t) =
+      (q * ι (MulOpposite.unop u)) * ι (MulOpposite.unop t)
+    rw [map_mul, mul_assoc]
 
-/-- Right multiplication via an injective homomorphism from a semigroup `T` into a
-monoid `M` makes `(M, T)` a transformation semigroup. Acting on the state `1`
-recovers the image of the acting element. -/
+/-- Right multiplication through an injective homomorphism `ι : T →ₙ* M` makes `(M,T)`
+a transformation semigroup: evaluating at `1 : M` recovers the image of the acting element. -/
 def rightRegular (ι : T →ₙ* M) (hι : Function.Injective ι) : TransformationSemigroup M T where
-  toRightAction := rightMultiplication ι
-  faithful := by
+  action := rightMultiplication ι
+  faithful := ⟨by
     intro t u h
+    apply MulOpposite.unop_injective
     apply hι
-    have h₁ := h 1
-    change 1 * ι t = 1 * ι u at h₁
-    simpa only [one_mul] using h₁
+    have h₁ := h (1 : M)
+    change 1 * ι (MulOpposite.unop t) = 1 * ι (MulOpposite.unop u) at h₁
+    simpa only [one_mul] using h₁⟩
 
-/-- The multiplication-preserving inclusion of a semigroup into the monoid obtained
-by adjoining a fresh identity. This is the usual inclusion `T → T¹`. -/
+/-- The multiplication-preserving inclusion `T → WithOne T`. The newly adjoined identity
+of `WithOne T` is distinct from the image of every element of `T`. -/
 def withOneInclusion (T : Type*) [Semigroup T] : T →ₙ* WithOne T where
   toFun t := (t : WithOne T)
   map_mul' _ _ := rfl
 
-/-- **Wreath product of abstract semigroups.** The semigroup of the wreath product
-of the right regular actions `(S¹, S)` and `(T¹, T)`, with the identities adjoined using
-`WithOne`. A pair `(f,t)` consists of `f : WithOne T → S` and `t : T`. -/
+/-- **Wreath product of abstract semigroups.** The carrier of the wreath product of the
+right regular actions on `WithOne S` and `WithOne T`. A pair `(f,t)` has data
+`f : WithOne T → S` and `t : T`; the two regular state spaces use fresh identities. -/
 abbrev SemigroupWreathProduct (S T : Type*) [Semigroup T] :=
   WreathProduct S (rightMultiplication (withOneInclusion T))
 
-/-- **Right regular wreath action.** The wreath product of abstract semigroups `S` and `T`
-acts faithfully on `S¹ × T¹`: `(p,q)` acted on by `(f,t)` becomes `(p * ↑(f q), q * ↑t)`.
-Here `S¹` and `T¹` are the monoids obtained by adjoining a fresh identity. -/
+/-- **Right regular wreath action.** The abstract semigroup wreath product acts faithfully
+on `WithOne S × WithOne T`: `(p,q)` acted on by `(f,t)` becomes `(p * ↑(f q), q * ↑t)`.
+Neither factor semigroup requires an identity. -/
 def regularWreath (S T : Type*) [Semigroup S] [Semigroup T] :
     TransformationSemigroup (WithOne S × WithOne T) (SemigroupWreathProduct S T) := by
   letI : Nonempty (WithOne S) := ⟨1⟩
   exact (rightRegular (withOneInclusion S) WithOne.coe_injective).wreath
     (rightRegular (withOneInclusion T) WithOne.coe_injective)
 
-/-- **Semidirect product homomorphism into a wreath product.** For semigroups `S`, `T`, a
-homomorphism `ι : T →ₙ* M` to a monoid, and a unital left action `ρ` of `M` on `S` by
-endomorphisms, send `(s,t)` to `(q ↦ ρ.act q s, t)`. The codomain is the wreath product
-using the right action `q ↦ q * ι t` on `M`. Source: Pin, *Mathematical Foundations of
-Automata Theory*, Chapter XVIII §2, embedding in Proposition XVIII.2.1. -/
+/-- **Semidirect-to-wreath homomorphism.** Given any homomorphism `ι : T →ₙ* M` to a monoid
+and a unital left action `ρ` of `M` on `S` by semigroup endomorphisms, send `(s,t)` to
+`(q ↦ ρ.act q s, t)`. The target is the wreath product for `q ↦ q * ι t` on `M`.
+Taking `M = WithOne T` and `ι` the inclusion gives Pin's map into the abstract wreath
+product (Chapter XVIII §2, Proposition XVIII.2.1). -/
 def semidirectToWreath (ι : T →ₙ* M) (ρ : EndomorphismAction M S) :
     SemidirectProduct ι ρ →ₙ* WreathProduct S (rightMultiplication ι) where
   toFun x := ⟨fun q ↦ ρ.act q x.base, x.top⟩
@@ -176,13 +226,12 @@ def semidirectToWreath (ι : T →ₙ* M) (ρ : EndomorphismAction M S) :
       rw [ρ.act_mul, ρ.mul_act]
     · rfl
 
-/-- **Semidirect products embed into wreath products.** Given semigroups `S`, `T`, a
-homomorphism `ι : T →ₙ* M` to a monoid and a unital left action `ρ` of `M` on `S` by
-endomorphisms, the homomorphism `(s,t) ↦ (q ↦ ρ.act q s,t)` into the wreath product for
-right multiplication on `M` is injective. Evaluating the base function at `1` recovers
-`s`, and the second coordinate is unchanged. For `M = WithOne T` and `ι` its inclusion,
-this makes the semidirect product isomorphic to a subsemigroup of the abstract wreath
-product `S ◦ T` (Pin, Chapter XVIII §2, Proposition XVIII.2.1). -/
+/-- **Semidirect products embed into wreath products.** For any homomorphism `ι : T →ₙ* M`
+to a monoid and any unital multiplication-preserving left action `ρ` on `S`, the map
+`(s,t) ↦ (q ↦ ρ.act q s,t)` into the wreath product for right multiplication on `M` is
+injective, even if `ι` is not. The top coordinate is unchanged, and evaluating the base
+function at `1 : M` recovers `s`. For `M = WithOne T` and `ι` its inclusion, this embeds
+into `S ◦ T`, with the fresh identity acting trivially on `S` (Pin, Proposition XVIII.2.1). -/
 theorem semidirectToWreath_injective (ι : T →ₙ* M) (ρ : EndomorphismAction M S) :
     Function.Injective (semidirectToWreath ι ρ) := by
   intro x y h
