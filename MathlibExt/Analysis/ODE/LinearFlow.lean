@@ -59,8 +59,8 @@ theorem linearFlow_zero (L : E →L[ℝ] E) (f : E) : linearFlow L 0 f = f := by
   rw [zero_smul ℝ L, NormedSpace.exp_zero]
   rfl
 
-/-- **The flow of a bounded linear operator solves the linear equation.** The derivative of
-`s ↦ exp(s L) f` at `t` is `L (exp(t L) f)`.
+/-- **The flow of a bounded linear operator solves the linear equation.** On a real Banach space,
+the derivative of `s ↦ exp(s L) f` at `t` is `L (exp(t L) f)`.
 
 Source: derived here, from the derivative of the exponential. -/
 theorem hasDerivAt_linearFlow [CompleteSpace E] (L : E →L[ℝ] E) (f : E) (t : ℝ) :
@@ -74,8 +74,8 @@ theorem continuous_linearFlow [CompleteSpace E] (L : E →L[ℝ] E) (f : E) :
     Continuous fun s => linearFlow L s f :=
   continuous_iff_continuousAt.2 fun t => (hasDerivAt_linearFlow L f t).continuousAt
 
-/-- **Conserved functionals of a linear flow.** If a bounded linear functional `φ` vanishes on
-the range of `L`, then `φ (exp(t L) f) = φ f` for every time `t`.
+/-- **Conserved functionals of a linear flow.** On a real Banach space, if a bounded linear
+functional `φ` vanishes on the range of `L`, then `φ (exp(t L) f) = φ f` for every time `t`.
 
 Source: derived here. -/
 theorem apply_linearFlow_eq [CompleteSpace E] {L : E →L[ℝ] E} {φ : E →L[ℝ] ℝ}
@@ -86,7 +86,8 @@ theorem apply_linearFlow_eq [CompleteSpace E] {L : E →L[ℝ] E} {φ : E →L[�
   have := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) fun s => (hd s).deriv
   rw [this t 0, linearFlow_zero]
 
-/-- **Integrated equation of a linear flow.** `exp(t L) f - f = L (∫₀ᵗ exp(s L) f ds)`.
+/-- **Integrated equation of a linear flow.** On a real Banach space,
+`exp(t L) f - f = L (∫₀ᵗ exp(s L) f ds)`.
 
 Source: derived here, from the fundamental theorem of calculus. -/
 theorem linearFlow_sub [CompleteSpace E] (L : E →L[ℝ] E) (f : E) (t : ℝ) :
