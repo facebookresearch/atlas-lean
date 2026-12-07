@@ -29,7 +29,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Proof depends on
 
-- [Most units give a factor in Shor's reduction](shor-s-reduction-of-factoring-to-order-finding/card-units-good-for-factoring-ge.md)
+- [Lower bound on the units that give a factor in Shor's reduction, as a statement](shor-s-reduction-of-factoring-to-order-finding/card-units-good-for-factoring-ge.md)
 - [BQP error reduction](../../TheoryOfComputation/randomized-and-quantum-complexity/bqp-error-reduction.md)
 
 ## Sources
