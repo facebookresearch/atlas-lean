@@ -9,3 +9,7 @@ Generators, relations and presentations of groups, with Kourovka problems on def
 - [Malcev's theorem: finitely generated residually finite groups are Hopfian](residually-finite-groups-hopfian.md)
 - [Generators and relations](generators-and-relations/README.md)
 - [Generators, relations and presentations of groups](generators-relations-and-presentations-of-groups/README.md)
+- [Rotation Reflection Relators](rotation-reflection-relators.md)
+- [Reflection Relators](reflection-relators.md)
+- [Rotation Reflection Equiv](rotation-reflection-equiv.md)
+- [Reflection Equiv](reflection-equiv.md)

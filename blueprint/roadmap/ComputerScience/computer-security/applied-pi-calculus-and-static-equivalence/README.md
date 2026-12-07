@@ -20,3 +20,4 @@
 - [Substitution fixes signature constants](apply-constant.md)
 - [Least equational congruence](eq-modulo-is-least.md)
 - [Equality by normal forms](eq-modulo-iff-normal-form-eq.md)
+- [Deduction modulo homeomorphic-embedded convergent rewrite systems is undecidable](deduction-modulo-embedded-convergent-systems.md)

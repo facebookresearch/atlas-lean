@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Digraph/TransitiveSubtournament.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b310fcddd511e965dd4e576a7cee58db783e470f7e98eb51c58ca5e36a58eb82", "rationale": "Moved from WantedExt/Combinatorics/TransitiveSubtournamentLogErdosProblem1216Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/TransitiveSubtournamentLogErdosProblem1216Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

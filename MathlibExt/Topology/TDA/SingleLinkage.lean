@@ -84,11 +84,9 @@ characterization of single linkage (Carlsson and Mémoli, JMLR 11 (2010), Thm. 1
 theorem SLEquiv.map {Y : Type*} {d : X → X → ℝ} {e : Y → Y → ℝ} (f : X → Y)
     (hf : ∀ x y, e (f x) (f y) ≤ d x y) {r : ℝ} {x y : X} (h : SLEquiv d r x y) :
     SLEquiv e r (f x) (f y) := by
-  induction h with
-  | rel a b hab => exact EqvGen.rel _ _ ((hf a b).trans hab)
-  | refl a => exact EqvGen.refl _
-  | symm a b _ ih => exact EqvGen.symm _ _ ih
-  | trans a b c _ _ ih₁ ih₂ => exact EqvGen.trans _ _ _ ih₁ ih₂
+  let R : X → X → Prop := fun a b => SLEquiv e r (f a) (f b)
+  have : IsEquiv X R := ((SLEquiv.equivalence e r).comap f).isEquiv
+  exact EqvGen.eqvGen_le (r' := R) (fun a b hab => EqvGen.rel _ _ ((hf a b).trans hab)) x y h
 
 /-- **Perturbing the dissimilarity shifts the scale.** If `d₂ ≤ d₁ + η` pointwise, then
 `r`-equivalence for `d₁` implies `(r + η)`-equivalence for `d₂`: the chain argument in the proof
@@ -106,16 +104,12 @@ while `VR(M, r)` has no vertices. -/
 theorem slEquiv_dist_iff_reachable {M : Type*} [PseudoMetricSpace M] {r : ℝ} {x y : M} :
     SLEquiv dist r x y ↔ (ripsGraph r).Reachable x y := by
   constructor
-  · intro h
-    induction h with
-    | rel a b hab =>
-      by_cases hab' : a = b
-      · subst hab'
-        exact SimpleGraph.Reachable.refl _
-      · exact SimpleGraph.Adj.reachable ⟨hab', hab⟩
-    | refl a => exact SimpleGraph.Reachable.refl _
-    | symm a b _ ih => exact ih.symm
-    | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  · have : IsEquiv M (ripsGraph r).Reachable := (ripsGraph r).reachable_is_equivalence.isEquiv
+    refine EqvGen.eqvGen_le (fun a b hab => ?_) x y
+    by_cases hab' : a = b
+    · subst hab'
+      exact SimpleGraph.Reachable.refl _
+    · exact SimpleGraph.Adj.reachable ⟨hab', hab⟩
   · intro h
     rw [SimpleGraph.reachable_iff_reflTransGen] at h
     induction h with
@@ -191,11 +185,11 @@ theorem le_slDist {d u : X → X → ℝ} (hud : ∀ x y, u x y ≤ d x y) (hsel
     u x y ≤ slDist d x y := by
   refine le_csInf (slDist_set_nonempty d x y) ?_
   rintro r ⟨hr, h⟩
-  induction h with
-  | rel a b hab => exact (hud a b).trans hab
-  | refl a => rw [hself]; exact hr
-  | symm a b _ ih => rw [hsymm]; exact ih
-  | trans a b c _ _ ih₁ ih₂ => exact (hmax a b c).trans (max_le ih₁ ih₂)
+  have hR : Equivalence fun a b => u a b ≤ r :=
+    ⟨fun a => (hself a).trans_le hr, fun {a b} hab => (hsymm b a).trans_le hab,
+      fun {a b c} hab hbc => (hmax a b c).trans (max_le hab hbc)⟩
+  have := hR.isEquiv
+  exact EqvGen.eqvGen_le (fun a b hab => (hud a b).trans hab) x y h
 
 /-- **Stability of single linkage in the sup norm.** If two dissimilarities on the same set
 satisfy `|d₁ x y - d₂ x y| ≤ η` for all `x, y`, then their single-linkage ultrametrics satisfy
