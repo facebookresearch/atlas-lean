@@ -41,15 +41,17 @@ theorem raw_quantilePrice_eq {μ : Measure ℝ} [IsProbabilityMeasure μ] (h0 : 
     rw [real_Ici_eq]
     linarith only [leftCDF_quantilePrice_le h0 hq.2]
 
-/-- The two revenue curves agree on `(0,1]`. Neither convention for the value at zero is
-used in this equality. -/
+/-- For a measure `μ` satisfying `IsRegular μ` (nonnegative probability law with continuous
+concave extended revenue curve), `SingleItemPricing.revenueCurve μ` agrees with
+`SharpAnonymousPricing.revenueCurve μ` on `(0, 1]`. -/
 theorem raw_revenueCurve_eq {μ : Measure ℝ} (h : IsRegular μ) :
     EqOn (SingleItemPricing.revenueCurve μ) (revenueCurve μ) (Ioc (0 : ℝ) 1) := by
   let _ : IsProbabilityMeasure μ := h.1.1
   intro q hq
   rw [SingleItemPricing.revenueCurve, revenueCurve_of_ne hq.1.ne', raw_quantilePrice_eq h.1.2 hq]
 
-/-- Concavity of the extended curve implies raw regularity on the positive quantiles. -/
+/-- If `μ` satisfies `SharpAnonymousPricing.IsRegular μ`, then `μ` satisfies
+`SingleItemPricing.IsRegular μ` (concavity of the raw revenue curve on `(0, 1]`). -/
 theorem raw_regular_of_extended {μ : Measure ℝ} (h : IsRegular μ) : SingleItemPricing.IsRegular μ :=
   (h.2.2.2.subset Ioc_subset_Icc_self (convex_Ioc _ _)).congr
     (fun _ hq => (raw_revenueCurve_eq h hq).symm)
@@ -69,8 +71,9 @@ theorem raw_limit_eq_extended {μ : Measure ℝ} (h : IsRegular μ) :
   have ht := ((h.2.2.1 0 ⟨le_rfl, zero_le_one⟩).mono_of_mem_nhdsWithin hm).tendsto
   exact tendsto_nhds_unique hraw (ht.congr' he)
 
-/-- Changing the raw curve at its left endpoint does not change the virtual-value law:
-right slopes agree on `(0,1)` and the uniform quantile law gives its endpoints zero mass. -/
+/-- For a measure `μ` satisfying `IsRegular μ`, the raw and extended revenue curves induce the
+same virtual-value law: `virtualLaw (SingleItemPricing.revenueCurve μ) = virtualLaw
+(SharpAnonymousPricing.revenueCurve μ)`. -/
 theorem raw_virtualLaw_eq {μ : Measure ℝ} (h : IsRegular μ) :
     virtualLaw (SingleItemPricing.revenueCurve μ) = virtualLaw (revenueCurve μ) := by
   apply Measure.map_congr
@@ -84,10 +87,12 @@ theorem raw_virtualLaw_eq {μ : Measure ℝ} (h : IsRegular μ) :
   filter_upwards [Ioo_mem_nhdsGT hq1] with x hx
   exact raw_revenueCurve_eq h ⟨hq.1.trans hx.1, hx.2.le⟩
 
-/-- For any feasible jointly measurable lottery with Bayesian incentive compatibility and
-interim individual rationality, expected payment is at most the sum of the extended curves'
-endpoint revenues plus their independent positive virtual-surplus integral. The expected
-payments are genuine expectations on every report slice. No finite mean is required. -/
+/-- For independent marginals `μ i` each satisfying `IsRegular (μ i)` and any mechanism `M`
+satisfying `M.IsBayesOptimalCandidate μ` (ex-post feasibility, integrable real own-report slices
+and coordinate payments, all-real-report BIC, and marginal-a.e. interim IR) with jointly
+measurable allocations `∀ i, Measurable fun t => M.alloc t i`, `M.revenue μ` is at most `∑ i,
+revenueCurve (μ i) 0 + ∫ x in Ioi 0, (1 - ∏ i, (1 - (virtualLaw (revenueCurve (μ i))).real (Ici
+x)))`. -/
 theorem revenue_le_extended_virtual_surplus {n : ℕ} (μ : Fin n → Measure ℝ)
     (h : ∀ i, IsRegular (μ i)) (M : Mechanism n) (hm : M.IsBayesOptimalCandidate μ)
     (hpm : ∀ i, Measurable fun t => M.alloc t i) :
