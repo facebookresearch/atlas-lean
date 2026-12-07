@@ -16,14 +16,16 @@ $$
 
 Each type $\theta_i$ considers deviating to $c^*_i(\theta_i, \varphi_{-i})$ for a fresh profile $\varphi_{-i}$ of the others' types drawn from the prior. By independence, $(\theta_i, \varphi_{-i})$ is distributed as a type profile and is independent of the others' equilibrium actions $\sigma_{-i}(\theta_{-i})$, so summing the equilibrium conditions and applying the inequality to the type profiles $(\theta_i, \varphi_{-i})$ and $\theta$ with $a = \sigma(\theta)$ gives $\mathbb{E}[C_\theta(\sigma(\theta))] \le \lambda\, \mathbb{E}[\mathrm{OPT}] + \mu\, \mathbb{E}[C_\theta(\sigma(\theta))]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bayesian cost game with independent finite types](../independent-bayesian-cost-game.md)
 - [Ex-post social cost](../social-cost.md)
 - [Pure Bayes–Nash equilibrium](../is-pure-bayes-nash.md)
 - [Smooth game](../../no-regret-dynamics/is-smooth.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Extension theorem for coarse correlated equilibria](../../no-regret-dynamics/expected-social-cost-le.md)
 
