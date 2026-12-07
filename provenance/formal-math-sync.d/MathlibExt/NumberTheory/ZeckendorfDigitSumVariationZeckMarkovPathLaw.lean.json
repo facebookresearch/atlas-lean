@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/ZeckendorfDigitSumVariationZeckMarkovPathLaw.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d680f042c9cee7fdfac0b0ca80c26003b854079c9ac21bb028f1dfb90d6f7bbf", "rationale": "Moved `zeckMarkovPath` from WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted.lean when `zeckMarkovPath_law` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/NumberTheory/ZeckendorfDigitSumVariationZeckMarkovPathLaw.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76884ae2bc4c3def91864cf6431fb3044eed4accde1c067c02fedf3305b54ec8", "rationale": "Moved `zeckMarkovPath` from WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted.lean when `zeckMarkovPath_law` was proved, preserving their names, definitions and statements. `zeckMarkovPath_two` and `zeckMarkovPath_succ_of_true` moved with the definition, and the proof derives the invariant prefix masses from `zeckOdometer_invariant_measure_cylinder`."}
   ]
 }
