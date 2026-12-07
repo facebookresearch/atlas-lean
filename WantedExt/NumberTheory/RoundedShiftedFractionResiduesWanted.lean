@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.CeilQuotientOddCount
 public import MathlibExt.NumberTheory.DicksonTwoSquareDivisors
 public import MathlibExt.NumberTheory.DivisorCountBound
 public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
+public import MathlibExt.NumberTheory.EisensteinEllipseLatticeCount
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
@@ -137,19 +138,6 @@ Article 24.2.5, Corollary 43 (`jis-2024-24.2.5-cor-43`). -/
 public theorem_wanted card_eisenstein_ellipse_eq (n : ℕ) :
     Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.1 * p.2 + p.2 ^ 2 ≤ n} =
       6 * shiftedFloorResidueCount n 0 0 1 3 + 1
-
-/-- **Lattice points in the ellipse $x^2 + xy + y^2 \le n$, asymptotically.** There is a real
-constant $C$ such that for every integer $n \ge 1$, the number $E(n)$ of pairs
-$(x, y) \in \mathbb{Z}^2$ with $x^2 + xy + y^2 \le n$ satisfies
-$\bigl| E(n) - \tfrac{2}{3}\sqrt{3}\,\pi n \bigr| \le C\sqrt{n}$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 45 (`jis-2024-24.2.5-cor-45`). -/
-public theorem_wanted card_eisenstein_ellipse_asymptotic :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.1 * p.2 + p.2 ^ 2 ≤ n} : ℝ) -
-          2 / 3 * Real.sqrt 3 * Real.pi * n| ≤ C * Real.sqrt n
 
 /-- **Lattice points in a disc of the hexagonal lattice.** Let $\omega = e^{2\pi i/3}$, so that
 $\mathbb{Z} + \mathbb{Z}\omega$ is the hexagonal (triangular) lattice whose neighboring points are

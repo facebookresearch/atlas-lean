@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/EisensteinEllipseLatticeCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94d6c8476de1b3c7a4a375273a9aee36982ccaf8ed556e08b33afa6afd07a9cb", "rationale": "Move and prove the existing statement of Dent and Shor, Corollary 45, from WantedExt/NumberTheory/RoundedShiftedFractionResiduesWanted.lean, and retain its public re-export."}
+  ]
+}
