@@ -32,7 +32,7 @@ numerator is the expected social cost (`randomizedDistortion`).
 
 * `IsConsistent`: a ranking profile consistent with a pseudometric.
 * `socialCost`: the social cost of a candidate.
-* `costRatio`: the quotient in `[0, ∞]` with `0 / 0 = 1`.
+* `costRatio`: the ratio in `[0, ∞]` with `0 / 0 = 1` and `x / 0 = ∞`.
 * `distortion`: the metric distortion of a deterministic voting rule.
 * `randomizedDistortion`: the metric distortion of a randomized voting rule.
 
@@ -51,7 +51,8 @@ and Skowron take finite sets of agents and alternatives, rankings that are total
 pseudo-metric `d : (N ∪ A)² → ℝ≥0`, and voting rules that output a non-empty set of winners, with
 the largest social cost of a winner as the numerator; they define the distortion of a rule on a
 profile, the inner supremum, and set the quotient to `1` if every winner has social cost `0`, and
-to `+∞` otherwise, when the least social cost is `0` (Section 2, Definition 3). Here `C` may be
+to `+∞` otherwise, when the least social cost is `0` (Section 2, Definition 3 and its convention
+for a least social cost of `0`). Here `C` may be
 any type in `IsConsistent`, `socialCost` and `distortion`, and rules choose one candidate.
 Anshelevich and Postl take randomized social choice functions from profiles to probability
 distributions on a finite set of alternatives, with the expected social cost as the numerator
@@ -108,7 +109,7 @@ manuscript), which is stated there for a finite set of alternatives and pseudo-m
 def socialCost [Fintype V] (d : PseudoMetric (V ⊕ C) ℝ) (c : C) : ℝ :=
   ∑ v, d (.inl v) (.inr c)
 
-/-- **Quotient of social costs with `0 / 0 = 1`.** For `x y : ℝ≥0∞`,
+/-- **Ratio with the conventions `0 / 0 = 1` and `x / 0 = ∞`.** For `x y : ℝ≥0∞`,
 
 `costRatio x y = 1` if `x = 0` and `y = 0`, and `costRatio x y = x / y` otherwise,
 
@@ -117,9 +118,10 @@ the quotient in `[0, ∞]`, in which `x / 0 = ∞` for `x ≠ 0`.
 Source: introduced here, for the convention for the quotient of social costs of E. Anshelevich,
 O. Bhardwaj, E. Elkind, J. Postl and P. Skowron, *Approximating optimal social choice under
 metric preferences*, Artificial Intelligence 264 (2018) 27–51 (the accepted manuscript, read on
-the Oxford University Research Archive), Section 2, after Definition 3 (p. 7 of the manuscript),
-which is stated there for the largest social cost of a winner and a least social cost `0`: the
-quotient is `1` if every winner has social cost `0`, and `+∞` otherwise. -/
+the Oxford University Research Archive), Section 2, Definition 3 and its convention for a least
+social cost of `0` (p. 7 of the manuscript), which is stated there for the largest social cost of
+a winner and a least social cost `0`: the quotient is `1` if every winner has social cost `0`,
+and `+∞` otherwise. -/
 noncomputable def costRatio (x y : ℝ≥0∞) : ℝ≥0∞ :=
   if x = 0 ∧ y = 0 then 1 else x / y
 

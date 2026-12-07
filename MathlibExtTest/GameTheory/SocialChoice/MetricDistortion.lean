@@ -15,11 +15,12 @@ import Mathlib.Tactic.NormNum
 
 /-! # Checks for metric elections and distortion
 
-Every profile is consistent with the zero pseudometric. The quotient `costRatio` is `1` at
-`0 / 0`, `∞` at `1 / 0` and `3 / 2` at `3 / 2`. Every deterministic and every randomized voting
-rule has distortion at least `1`, and a deterministic rule has the distortion of the randomized
-rule that chooses its candidate with probability `1`. For one voter at a candidate `0` and a
-candidate `1` at distance `1`, the constant rule choosing `1` has distortion `∞`. -/
+Every profile is consistent with the zero pseudometric. The ratio `costRatio` is `1` at `0 / 0`,
+`∞` at `1 / 0` and `3 / 2` at `3 / 2`. For finite voters and finite (and, for randomized rules,
+nonempty) candidates, every deterministic and every randomized voting rule has distortion at
+least `1`, and a deterministic rule has the distortion of the randomized rule that chooses its
+candidate with probability `1`. For one voter at a candidate `0` and a candidate `1` at
+distance `1`, the constant rule choosing `1` has distortion `∞`. -/
 
 namespace MathlibExtTest.GameTheory.SocialChoice.MetricDistortion
 
@@ -63,7 +64,7 @@ example : costRatio 1 0 = ∞ := by
 example : costRatio 3 2 = 3 / 2 := by
   simp [costRatio]
 
-/-- Every deterministic voting rule has distortion at least `1`. -/
+/-- For finite `V` and `C`, every deterministic voting rule has distortion at least `1`. -/
 example {V C : Type*} [Fintype V] [Fintype C] (f : Profile C V → C) : 1 ≤ distortion f := by
   set σ : Profile C V := fun _ => rankBy (Fintype.equivFin C)
   have hc : (⨅ c, ENNReal.ofReal (socialCost (⊥ : PseudoMetric (V ⊕ C) ℝ) c)) = 0 :=
@@ -72,7 +73,8 @@ example {V C : Type*} [Fintype V] [Fintype C] (f : Profile C V → C) : 1 ≤ di
   rw [hc, socialCost_bot]
   simp [costRatio]
 
-/-- Every randomized voting rule has distortion at least `1`. -/
+/-- For finite `V` and finite nonempty `C`, every randomized voting rule has distortion at least
+`1`. -/
 example {V C : Type*} [Fintype V] [Fintype C] [Nonempty C] (f : Profile C V → PMF C) :
     1 ≤ randomizedDistortion f := by
   set σ : Profile C V := fun _ => rankBy (Fintype.equivFin C)
