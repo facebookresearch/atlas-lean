@@ -94,10 +94,7 @@ $m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges.
 erdosproblems.com/1077 poses the problem as: "Let $\epsilon,\alpha>0$ and $D$ and $n$ be
 sufficiently large. If $G$ is a graph on $n$ vertices with at least $n^{1+\alpha}$ edges, then must
 $G$ contain a $D$-balanced subgraph on $m>n^{1-\alpha}$ vertices with at least
-$\epsilon m^{1+\alpha}$ edges?" Read with the quantifiers above, that statement implies the claim
-refuted here: given $\varepsilon$ and $\alpha$ in $(0, 1)$, apply it with $2\varepsilon$ in place of
-$\varepsilon$; a subgraph with $m \ge 1$ vertices and at least $2\varepsilon m^{1+\alpha}$ edges has
-more than $\varepsilon m^{1+\alpha}$ edges. So the negation of the problem as posed follows.
+$\epsilon m^{1+\alpha}$ edges?"
 
 The proof takes $\varepsilon = 1/2$ and $\alpha = 1/6$, and as witness a complete bipartite graph
 with two parts of $n^{2/3}$ vertices, completed by isolated vertices to $n$ vertices. The site uses
