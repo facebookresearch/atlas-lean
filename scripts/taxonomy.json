@@ -23064,6 +23064,7 @@
   "WantedExt/Biology/ThreeReactionJacobianOrientationWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
   "WantedExt/Biology/ThreeRegimeDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/TimeVaryingDynamicNetworkWanted": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
+  "WantedExt/Biology/TracingDelayWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Branching-process approximation of early epidemics"},
   "WantedExt/Biology/TreatmentEffectVariableImportanceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/SyntenyIndexWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
