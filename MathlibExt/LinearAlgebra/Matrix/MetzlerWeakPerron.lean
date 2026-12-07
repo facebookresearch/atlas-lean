@@ -38,8 +38,6 @@ has an eigenvector with nonnegative entries.
   every complex eigenvalue `μ` of `W` has `Re μ ≤ r`.
 * `isGreatest_re_spectrum_of_metzler`: such an `r` is the greatest real part of a complex
   eigenvalue of `W`.
-* `IsSupportIrreducible.of_subsingleton`: a matrix on an index type with at most one element is
-  irreducible.
 
 ## Implementation notes
 
@@ -302,14 +300,5 @@ theorem isGreatest_re_spectrum_of_metzler [Nonempty ι] [DecidableEq ι] {W : Ma
   refine ⟨r, v, ⟨⟨(r : ℂ), mem_spectrum_of_mulVec_eq_smul hv0 hWv, by simp⟩, ?_⟩, hv, hsum, hWv⟩
   rintro _ ⟨μ, hμ, rfl⟩
   exact hbound μ hμ
-
-omit [Fintype ι] in
-/-- **A matrix on at most one index is irreducible.** Every real square matrix on an index type
-with at most one element is irreducible in the sense of `IsSupportIrreducible`.
-
-Source: derived here. -/
-theorem IsSupportIrreducible.of_subsingleton [Subsingleton ι] (W : Matrix ι ι ℝ) :
-    IsSupportIrreducible W := fun i j =>
-  Subsingleton.elim i j ▸ .refl
 
 end MetaMathlibExt.Matrix

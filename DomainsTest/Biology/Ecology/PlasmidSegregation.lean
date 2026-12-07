@@ -18,17 +18,20 @@ import Mathlib.Tactic
   value of `[0, 1/2]`, the kernel has `k(1; 2) = 1` and `k(2; 2) = 1/2`, the plasmid-bearing block
   is `A = !![-1, 1; 1, -1/2]`, it is irreducible, and its spectral bound is
   `λ₁ = (√17 - 3)/4`, with the positive eigenvector `(1, 1 + λ₁)`.
-* **Equal segregation fails irreducibility.** For the same parameters and `p ≡ 0`, `A` is
-  reducible and `λ₁ = 0`.
+* **Sending every plasmid to one daughter fails irreducibility.** For the same parameters and
+  `p ≡ 0`, maximally unequal segregation, `A` is reducible and `λ₁ = 0`.
 * **The source's division rate fails irreducibility.** With `β(z) = 1 - z/ẑ`, the source's
   example, `β(ẑ) = 0`, and `A` is reducible for every strategy.
 * **One plasmid class.** With `ẑ = 1`, `A` is the irreducible `1 × 1` zero matrix for every
   strategy, so `λ₁ = 0` and every strategy in `[0, 1/2]` is evolutionarily stable.
+* **The long-run growth rate.** In the environment without the antibiotic until `t = 5` and with
+  it afterwards, the average net rate of plasmid-free cells tends to `β(0, true) - μ(0, true)`.
 -/
 
 open scoped Matrix
 open MetaMathlibExt.Matrix
 open Domains.Biology.Ecology.PlasmidSegregation
+open Filter Topology
 
 namespace DomainsTest.Biology.Ecology.PlasmidSegregation
 
@@ -41,7 +44,8 @@ private abbrev twoClass : PlasmidLoadParams := ⟨2, 2, fun _ => 1, fun _ => 1, 
 probabilities of `z₀ = 2` sum to `1`. -/
 example : segregationKernel (1 / 2) 1 2 = 1 ∧ segregationKernel (1 / 2) 2 2 = 1 / 2 ∧
     segregationKernel (1 / 2) 0 2 = 1 / 2 ∧
-    segregationProb (1 / 2) 0 2 + segregationProb (1 / 2) 1 2 + segregationProb (1 / 2) 2 2 = 1 := by
+    segregationProb (1 / 2) 0 2 + segregationProb (1 / 2) 1 2 +
+      segregationProb (1 / 2) 2 2 = 1 := by
   norm_num [segregationKernel, segregationProb]
 
 private theorem twoClass_plasmidBlock :
@@ -117,5 +121,23 @@ example (p : Fin oneClass.maxCopies → ℝ)
   refine ⟨IsSupportIrreducible.of_subsingleton _, hp, fun q _ => ?_⟩
   simp only [PlasmidLoadParams.plasmidGrowthBound, oneClass_plasmidBlock]
   exact le_rfl
+
+/-! ### The long-run growth rate -/
+
+-- `β(0, ·) = (1, 0)` and `μ(0, ·) = (0, 3)`, without and with the antibiotic.
+private abbrev switchAt5 : PlasmidLoadParams :=
+  ⟨1, 0, fun _ => 1, fun a => if a then 0 else 1, fun a => if a then 3 else 0⟩
+
+/-- Without the antibiotic until `t = 5` and with it afterwards,
+`λ̂₀ = β(0, true) - μ(0, true) = -3`. -/
+example : Tendsto (fun t => (∫ s in (0 : ℝ)..t,
+      switchAt5.freeNetRate (if 5 ≤ s then true else false)) / t) atTop (𝓝 (-3)) := by
+  have h := switchAt5.tendsto_freeNetRate_average_of_eventually_const
+    (α := fun s => if 5 ≤ s then true else false) (T := 5) (a := true)
+    (Measurable.ite measurableSet_Ici measurable_const measurable_const)
+    (fun t ht => ite_eq_left ht)
+  have hval : switchAt5.freeNetRate true = -3 := by norm_num [PlasmidLoadParams.freeNetRate]
+  rw [hval] at h
+  exact h
 
 end DomainsTest.Biology.Ecology.PlasmidSegregation

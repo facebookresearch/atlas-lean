@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -38,8 +39,8 @@ times, so the equation holds only almost everywhere in differential form.
 * `eq_scalarVariationOfConstants`: every continuous solution of the integral equation is it.
 * `tendsto_integral_exp_neg_mul_sub_mul`: for `δ > 0` and a continuous forcing `h → L`,
   `∫_T^t e^{-δ (t - s)} h(s) ds → L / δ`.
-* `tendsto_intervalIntegral_nat_add_one_of_tendsto`: for a continuous `f → L`,
-  `∫_n^{n+1} f → L` over the natural numbers.
+* `exists_ge_forall_le_of_tendsto_atBot`: a continuous function tending to `-∞` has record lows on
+  `[0, t]` at arbitrarily late times `t`.
 
 ## Implementation notes
 
@@ -237,23 +238,16 @@ theorem eq_scalarVariationOfConstants (hr : LocallyIntegrable r volume) (hg : Co
   rw [← hht]
   linear_combination (-(x t)) * hexp
 
--- The integral of the kernel `e^{-δ (t - s)}` over `[a, t]`.
-private theorem integral_exp_neg_mul_sub {δ : ℝ} (hδ : 0 < δ) (a t : ℝ) :
+-- The integral of the kernel `e^{-δ (t - s)}` over `[a, t]`, from main's integral over `[0, t]`.
+private theorem integral_exp_neg_mul_sub_of_pos {δ : ℝ} (hδ : 0 < δ) (a t : ℝ) :
     ∫ s in a..t, Real.exp (-(δ * (t - s))) = (1 - Real.exp (-(δ * (t - a)))) / δ := by
-  have hderiv : ∀ s ∈ Set.uIcc a t, HasDerivAt (fun s => Real.exp (-(δ * (t - s))) / δ)
-      (Real.exp (-(δ * (t - s)))) s := by
-    intro s _
-    have h1 : HasDerivAt (fun s => -(δ * (t - s))) δ s := by
-      have h0 : HasDerivAt (fun s => t - s) (-1) s := by
-        simpa using (hasDerivAt_id s).const_sub t
-      convert (h0.const_mul δ).neg using 1
-      ring
-    convert (h1.exp).div_const δ using 1
-    field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    ((Continuous.rexp (by fun_prop)).intervalIntegrable _ _)]
-  simp only [sub_self, mul_zero, neg_zero, Real.exp_zero]
-  ring
+  have h := intervalIntegral.integral_comp_sub_right (fun x => Real.exp (-δ * ((t - a) - x))) a
+    (a := a) (b := t)
+  simp only [sub_self] at h
+  rw [MathlibExt.Biology.Biophysics.CompartmentKinetics.integral_exp_neg_mul_sub hδ.ne' (t - a)]
+    at h
+  rw [show (1 - Real.exp (-(δ * (t - a)))) / δ = (1 - Real.exp (-δ * (t - a))) / δ by ring_nf, ← h]
+  exact intervalIntegral.integral_congr fun s _ => by ring_nf
 
 /-- **A stable scalar linear equation follows a convergent forcing.** Let `δ > 0` and let `h` be a
 continuous real function with `h(s) → L` as `s → ∞`. Then for every real `T`,
@@ -287,7 +281,7 @@ theorem tendsto_integral_exp_neg_mul_sub_mul {h : ℝ → ℝ} {δ L : ℝ} (hδ
       (show Continuous fun s => Real.exp (-(δ * (t - s))) * (h s - L) by fun_prop
         ).intervalIntegrable _ _
     rw [e1, intervalIntegral.integral_add hi1 hi2, intervalIntegral.integral_const_mul,
-      integral_exp_neg_mul_sub hδ]
+      integral_exp_neg_mul_sub_of_pos hδ]
   have hfirst : Tendsto (fun t => L * ((1 - Real.exp (-(δ * (t - T)))) / δ)) atTop
       (𝓝 (L / δ)) := by
     have := ((tendsto_const_nhds (x := (1 : ℝ))).sub (hexp0 T)).div_const δ |>.const_mul L
@@ -329,7 +323,7 @@ theorem tendsto_integral_exp_neg_mul_sub_mul {h : ℝ → ℝ} {δ L : ℝ} (hδ
             rw [Real.dist_eq] at this
             exact this.le
         _ = (ε * δ / 2) * ((1 - Real.exp (-(δ * (t - T₂)))) / δ) := by
-            rw [intervalIntegral.integral_mul_const, integral_exp_neg_mul_sub hδ, mul_comm]
+            rw [intervalIntegral.integral_mul_const, integral_exp_neg_mul_sub_of_pos hδ, mul_comm]
         _ ≤ (ε * δ / 2) * (1 / δ) := by
             refine mul_le_mul_of_nonneg_left ?_ (by positivity)
             exact div_le_div_of_nonneg_right (by linarith [Real.exp_pos (-(δ * (t - T₂)))])
@@ -349,33 +343,28 @@ theorem tendsto_integral_exp_neg_mul_sub_mul {h : ℝ → ℝ} {δ L : ℝ} (hδ
   rw [add_zero] at this
   exact this.congr fun t => (hsplit t).symm
 
-/-- **Integrals over unit intervals follow the limit.** For a continuous function `f : ℝ → ℝ`
-with `f(t) → L` as `t → ∞`, the integrals `∫_n^{n+1} f(s) ds` tend to `L` as the natural number
-`n` tends to infinity.
+/-- **Late record lows of a function tending to `-∞`.** Let `χ : ℝ → ℝ` be continuous with
+`χ(t) → -∞` as `t → ∞`. Then for every real `K` there is a `t ≥ K` with `t ≥ 0` and
+`χ(t) ≤ χ(s)` for every `s ∈ [0, t]`.
 
 Source: derived here. -/
-theorem tendsto_intervalIntegral_nat_add_one_of_tendsto {f : ℝ → ℝ} (hf : Continuous f) {L : ℝ}
-    (h : Tendsto f atTop (𝓝 L)) :
-    Tendsto (fun n : ℕ => ∫ s in (n : ℝ)..(n + 1), f s) atTop (𝓝 L) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨T, hT⟩ := Metric.tendsto_atTop.1 h (ε / 2) (by positivity)
-  refine ⟨⌈T⌉₊, fun n hn => ?_⟩
-  have hnT : T ≤ n := le_trans (Nat.le_ceil T) (by exact_mod_cast hn)
-  have hsub : (∫ s in (n : ℝ)..(n + 1), f s) - L = ∫ s in (n : ℝ)..(n + 1), (f s - L) := by
-    rw [intervalIntegral.integral_sub (hf.intervalIntegrable _ _) intervalIntegrable_const,
-      intervalIntegral.integral_const]
-    simp
-  rw [Real.dist_eq, hsub]
-  have hb := intervalIntegral.norm_integral_le_of_norm_le_const (a := (n : ℝ)) (b := n + 1)
-    (C := ε / 2) (f := fun s => f s - L) fun s hs => by
-      have hs' : (n : ℝ) < s := by
-        rw [Set.uIoc_of_le (by linarith)] at hs
-        exact hs.1
-      exact (hT s (by linarith)).le
-  rw [Real.norm_eq_abs] at hb
-  have : |(n : ℝ) + 1 - n| = 1 := by norm_num
-  rw [this, mul_one] at hb
-  linarith
+theorem exists_ge_forall_le_of_tendsto_atBot {χ : ℝ → ℝ} (hχ : Continuous χ)
+    (hlim : Tendsto χ atTop atBot) (K : ℝ) :
+    ∃ t, K ≤ t ∧ 0 ≤ t ∧ ∀ s ∈ Icc 0 t, χ t ≤ χ s := by
+  set K' := max K 0 with hK'
+  obtain ⟨m, hm, hmin⟩ := isCompact_Icc.exists_isMinOn
+    (Set.nonempty_Icc.2 (le_max_right K 0) : (Icc 0 K').Nonempty) hχ.continuousOn
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (hlim.eventually (eventually_lt_atBot (χ m)))
+  set T' := max T K' with hT'
+  have hT'0 : 0 ≤ T' := le_trans (le_max_right K 0) (le_max_right _ _)
+  obtain ⟨t, ht, hmint⟩ := isCompact_Icc.exists_isMinOn
+    (Set.nonempty_Icc.2 hT'0 : (Icc 0 T').Nonempty) hχ.continuousOn
+  have htlt : χ t < χ m := lt_of_le_of_lt (hmint ⟨hT'0, le_rfl⟩) (hT T' (le_max_left _ _))
+  have htK : K' < t := by
+    by_contra h
+    push Not at h
+    have := hmin ⟨ht.1, h⟩
+    exact absurd this (not_le.2 htlt)
+  exact ⟨t, le_trans (le_max_left _ _) htK.le, ht.1, fun s hs => hmint ⟨hs.1, le_trans hs.2 ht.2⟩⟩
 
 end MathlibExt.Analysis.ODE

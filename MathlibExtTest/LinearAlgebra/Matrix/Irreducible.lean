@@ -110,3 +110,10 @@ example : IsSupportIrreducible (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ) := 
   let : Quiver (Fin 2) := Matrix.toQuiver (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ)
   have he : ∀ a b : Fin 2, (a ⟶ b) := fun a b => ⟨by fin_cases a <;> fin_cases b <;> norm_num⟩
   exact ⟨(Quiver.Path.nil.cons (he i j)), by simp⟩
+
+-- A matrix on one index is support-irreducible, whatever its entry, here over `ℤ`.
+example : IsSupportIrreducible (!![(0 : ℤ)]) := IsSupportIrreducible.of_subsingleton _
+
+-- On no index at all the matrix is support-irreducible as well.
+example (A : Matrix (Fin 0) (Fin 0) ℝ) : IsSupportIrreducible A :=
+  IsSupportIrreducible.of_subsingleton A
