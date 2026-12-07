@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainTriangleCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6ddb5bac502f44ea14afaee88506d8d36314d25f81e5e79f202b98528abf956d",
+      "rationale": "Prove native shifted cohomology and third-arrow triangle boundary naturality under exact coefficients, retaining the original signed short-complex charts."
+    }
+  ]
+}
