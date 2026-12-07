@@ -18,3 +18,5 @@
 - [Random linear codes achieve list-decoding capacity with optimal list size O(1/epsilon)](random-linear-codes-list-decodable-with-optimal-list-size.md)
 - [Is MDSGenerator](is-mdsgenerator.md)
 - [Generic Matrix](generic-matrix.md)
+- [MDS generators satisfy the GM-MDS condition](admissible-of-mds-generator.md)
+- [Maximal minors of the generic matrix of a GM-MDS pattern](det-generic-submatrix-ne-zero.md)
