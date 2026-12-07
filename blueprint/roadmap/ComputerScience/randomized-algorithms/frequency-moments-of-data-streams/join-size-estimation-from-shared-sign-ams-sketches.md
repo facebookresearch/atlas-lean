@@ -16,7 +16,9 @@ are stated on their own pages.
 
 The identity $\mathbb{E}[s_i s_j] = 0$ for $i \ne j$ is the only property of the signs the proof uses.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bag relations and bag relational algebra](../../databases/bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
 
