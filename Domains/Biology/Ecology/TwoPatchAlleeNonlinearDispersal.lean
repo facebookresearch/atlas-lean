@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Domains.Biology.Dynamics.PlanarStability
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
+import MathlibExt.Algebra.QuadraticPositiveRoots
 import MathlibExt.Analysis.ODE.LinearizedStability
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -31,7 +32,7 @@ import Mathlib.Tactic
 
 A population occupies two patches, with density `u` in a patch with an Allee effect and density
 `v` in a logistic patch, coupled by the nonlinear dispersal terms `δ u (v - u)` and `δ v (u - v)`.
-In nondimensional form (Xia, Chen, Srivastava and Parshad, system (1.2)),
+In nondimensional form (Xia, Chen, Srivastava and Parshad, system (2.1)),
 
 `u' = u (u / (m + u) - e - h u) + δ u (v - u)`, `v' = s v (1 - v) + δ v (u - v)`,
 
@@ -75,11 +76,15 @@ determinant of `J`. Local exponential stability is
 `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`; like that
 notion, it is relative to forward solutions and asserts no existence of solutions.
 
-On the line `v = (s + δ u) / (s + δ)`, `u' (m + u) = -u Q_m(u)`. At a positive root `r` of `Q_m`
-the determinant of `J` is `r (s + δ r) Q_m'(r) / (m + r)`, its `(1, 1)` entry is `-(s + δ r)`, and
-its off-diagonal product is positive, so its type follows the sign of `Q_m'(r)`, which is `-√Δ`
-at the smaller root and `√Δ` at the larger one, `Δ` being the discriminant of `Q_m`. With
-`t = √(e - B)`, `Δ = ((h + B) m - (1 - t)²) ((h + B) m - (1 + t)²)`, which gives the counts.
+On the line `v = (s + δ u) / (s + δ)`, `u' (m + u) = -u Q_m(u)`, so the positive equilibria are
+the image of the positive roots of `Q_m` under the injective map `u ↦ (u, (s + δ u) / (s + δ))`.
+Their number comes from `Real.ncard_setOf_pos_quadratic_eq_zero`, and the roots themselves, when
+there are two or a double one, from `Real.setOf_pos_quadratic_eq_zero_eq_pair` and
+`Real.setOf_pos_quadratic_eq_zero_eq_singleton`. With `t = √(e - B)`, the discriminant of `Q_m` is
+`((h + B) m - (1 - t)²) ((h + B) m - (1 + t)²)`. At a positive root `r` of `Q_m` the determinant
+of `J` is `r (s + δ r) Q_m'(r) / (m + r)`, its `(1, 1)` entry is `-(s + δ r)`, and its
+off-diagonal product is positive, so its type follows the sign of `Q_m'(r)`, which is `-√Δ` at the
+smaller root and `√Δ` at the larger one, `Δ` being the discriminant.
 
 The source's Theorem 2.3 states that `E₀ = (0, 0)` "is always a saddle" and that
 `E_v = (0, s / (s + δ))` "is locally stable" for `B < e < 1` and "is a saddle" for `e < B`; the
@@ -115,7 +120,7 @@ namespace Domains.Biology.Ecology.TwoPatchAlleeNonlinearDispersal
 `u`, `v`, `uDot m e h δ u v = u (u / (m + u) - e - h u) + δ u (v - u)`, with a quotient by zero
 read as `0`.
 
-Source: introduced here, for the right-hand side of `du/dt` in system (1.2) of Y. Xia, L. Chen,
+Source: introduced here, for the right-hand side of `du/dt` in system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
 `0 < e < 1`, positive `m`, `h`, `δ` and nonnegative initial values. -/
@@ -124,7 +129,7 @@ def uDot (m e h δ u v : ℝ) : ℝ := u * (u / (m + u) - e - h * u) + δ * u * 
 /-- **Two-patch Allee model: right-hand side in the logistic patch.** For all real `s`, `δ`, `u`,
 `v`, `vDot s δ u v = s v (1 - v) + δ v (u - v)`.
 
-Source: introduced here, for the right-hand side of `dv/dt` in system (1.2) of Y. Xia, L. Chen,
+Source: introduced here, for the right-hand side of `dv/dt` in system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
 positive `s`, `δ` and nonnegative initial values. -/
@@ -133,7 +138,7 @@ def vDot (s δ u v : ℝ) : ℝ := s * v * (1 - v) + δ * v * (u - v)
 /-- **Two-patch Allee model: planar vector field.** For all real `m`, `e`, `h`, `δ`, `s` and
 `z : Fin 2 → ℝ`, `field m e h δ s z = (uDot m e h δ (z 0) (z 1), vDot s δ (z 0) (z 1))`.
 
-Source: introduced here, for system (1.2) of Y. Xia, L. Chen, V. Srivastava and R. D. Parshad,
+Source: introduced here, for system (2.1) of Y. Xia, L. Chen, V. Srivastava and R. D. Parshad,
 Mathematical Biosciences and Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1,
 the version read), Section 2.1, which is stated there for `0 < e < 1`, positive `m`, `h`, `δ`, `s`
 and nonnegative initial values. -/
@@ -152,7 +157,7 @@ def dispersalGain (s δ : ℝ) : ℝ := s * δ / (s + δ)
 `positiveEquilibria m e h δ s` is the set of `z : Fin 2 → ℝ` with `0 < z 0`, `0 < z 1` and
 `field m e h δ s z = 0`.
 
-Source: introduced here, for the positive equilibria of system (1.2) of Y. Xia, L. Chen,
+Source: introduced here, for the positive equilibria of system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, part (iii), which are
 considered there for `0 < e < 1` and positive `m`, `h`, `δ`, `s`. -/
@@ -164,124 +169,13 @@ def positiveEquilibria (m e h δ s : ℝ) : Set (Fin 2 → ℝ) :=
 `((2 m + u) u / (m + u)² - 2 (h + δ) u - e + δ v, δ u)` and `(δ v, s - 2 (s + δ) v + δ u)`, with a
 quotient by zero read as `0`.
 
-Source: introduced here, for the Jacobian matrix (2.4) of system (1.2) of Y. Xia, L. Chen,
+Source: introduced here, for the Jacobian matrix (2.5) of system (2.1) of Y. Xia, L. Chen,
 V. Srivastava and R. D. Parshad, Mathematical Biosciences and Engineering 20 (2023), 19781–19807
 (numbering as in arXiv:2310.10558v1, the version read), Section 2.1, which is stated there for
 `0 < e < 1` and positive `m`, `h`, `δ`, `s`. -/
 def jacobian (m e h δ s u v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(2 * m + u) * u / (m + u) ^ 2 - 2 * (h + δ) * u - e + δ * v, δ * u;
     δ * v, s - 2 * (s + δ) * v + δ * u]
-
-/-! ### Positive roots of a real quadratic -/
-
-section Quadratic
-
--- The positive roots of `a u² + b u + c`.
-private def posRoots (a b c : ℝ) : Set ℝ := {u | 0 < u ∧ a * u ^ 2 + b * u + c = 0}
-
--- The quadratic formula with the square root of a nonnegative discriminant.
-private lemma quad_iff {a b c : ℝ} (ha : 0 < a) (hD : 0 ≤ b ^ 2 - 4 * a * c) (u : ℝ) :
-    a * u ^ 2 + b * u + c = 0 ↔
-      u = (-b + √(b ^ 2 - 4 * a * c)) / (2 * a) ∨ u = (-b - √(b ^ 2 - 4 * a * c)) / (2 * a) := by
-  have h := quadratic_eq_zero_iff (K := ℝ) ha.ne' (s := √(b ^ 2 - 4 * a * c))
-    (by rw [discrim, Real.mul_self_sqrt hD]) u
-  rw [← h, sq]
-
--- A negative constant term gives exactly one positive root.
-private lemma posRoots_of_neg {a b c : ℝ} (ha : 0 < a) (hc : c < 0) :
-    posRoots a b c = {(-b + √(b ^ 2 - 4 * a * c)) / (2 * a)} := by
-  have hD : b ^ 2 < b ^ 2 - 4 * a * c := by nlinarith
-  have hD0 : 0 ≤ b ^ 2 - 4 * a * c := by nlinarith [sq_nonneg b]
-  have hsq : |b| < √(b ^ 2 - 4 * a * c) := by
-    rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_lt_sqrt (sq_nonneg b) hD
-  have h2a : 0 < 2 * a := by positivity
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_singleton_iff]
-  rw [quad_iff ha hD0]
-  constructor
-  · rintro ⟨hu, hr | hr⟩
-    · exact hr
-    · exfalso
-      have hneg : -b - √(b ^ 2 - 4 * a * c) < 0 := by linarith [neg_abs_le b]
-      rw [hr] at hu
-      linarith [div_neg_of_neg_of_pos hneg h2a]
-  · rintro rfl
-    exact ⟨div_pos (by linarith [le_abs_self b]) h2a, Or.inl rfl⟩
-
--- A zero constant term and a negative linear coefficient give exactly one positive root.
-private lemma posRoots_zero_of_neg {a b : ℝ} (ha : 0 < a) (hb : b < 0) :
-    posRoots a b 0 = {-b / a} := by
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_singleton_iff, add_zero]
-  constructor
-  · rintro ⟨hu, hr⟩
-    have h' : u * (a * u + b) = 0 := by linear_combination hr
-    have h1 := (mul_eq_zero.1 h').resolve_left hu.ne'
-    field_simp
-    linear_combination h1
-  · rintro rfl
-    refine ⟨div_pos (by linarith) ha, ?_⟩
-    field_simp
-    ring
-
--- A zero constant term and a nonnegative linear coefficient give no positive root.
-private lemma posRoots_zero_of_nonneg {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
-    posRoots a b 0 = ∅ := by
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and, add_zero]
-  intro hu hr
-  nlinarith [mul_pos ha (pow_pos hu 2), mul_nonneg hb hu.le]
-
--- Positive constant term, negative linear coefficient, positive discriminant: two roots.
-private lemma posRoots_two {a b c : ℝ} (ha : 0 < a) (hc : 0 < c) (hb : b < 0)
-    (hD : 0 < b ^ 2 - 4 * a * c) :
-    posRoots a b c = {(-b - √(b ^ 2 - 4 * a * c)) / (2 * a),
-      (-b + √(b ^ 2 - 4 * a * c)) / (2 * a)} := by
-  have hlt : √(b ^ 2 - 4 * a * c) < -b := by
-    rw [Real.sqrt_lt' (by linarith)]; nlinarith [mul_pos ha hc]
-  have hpos : 0 < √(b ^ 2 - 4 * a * c) := Real.sqrt_pos.2 hD
-  have h2a : 0 < 2 * a := by positivity
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
-  rw [quad_iff ha hD.le]
-  constructor
-  · rintro ⟨-, hr | hr⟩
-    · exact Or.inr hr
-    · exact Or.inl hr
-  · rintro (rfl | rfl)
-    · exact ⟨div_pos (by linarith) h2a, Or.inr rfl⟩
-    · exact ⟨div_pos (by linarith) h2a, Or.inl rfl⟩
-
--- Negative linear coefficient and zero discriminant: one (double) positive root.
-private lemma posRoots_double {a b c : ℝ} (ha : 0 < a) (hb : b < 0)
-    (hD : b ^ 2 - 4 * a * c = 0) :
-    posRoots a b c = {-b / (2 * a)} := by
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_singleton_iff]
-  rw [quad_iff ha hD.ge, hD, Real.sqrt_zero, add_zero, sub_zero, or_self]
-  constructor
-  · exact fun hu => hu.2
-  · rintro rfl
-    exact ⟨div_pos (by linarith) (by positivity), rfl⟩
-
--- A negative discriminant gives no root.
-private lemma posRoots_empty_of_disc_neg {a b c : ℝ} (hD : b ^ 2 - 4 * a * c < 0) :
-    posRoots a b c = ∅ := by
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
-  intro _ hr
-  have hsq : (2 * a * u + b) ^ 2 = b ^ 2 - 4 * a * c := by linear_combination (4 * a) * hr
-  nlinarith [sq_nonneg (2 * a * u + b)]
-
--- Positive constant term and nonnegative linear coefficient: no positive root.
-private lemma posRoots_empty_of_nonneg {a b c : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 < c) :
-    posRoots a b c = ∅ := by
-  ext u
-  simp only [posRoots, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
-  intro hu hr
-  nlinarith [mul_pos ha (pow_pos hu 2), mul_nonneg hb hu.le]
-
-end Quadratic
 
 /-! ### Equilibria -/
 
@@ -376,10 +270,10 @@ private lemma mem_positiveEquilibria_iff (hm : 0 < m) (hs : 0 < s) (hδ : 0 < δ
     exact (uDot_line_eq_zero_iff hm hs hδ h0).2 hQ
 
 private lemma positiveEquilibria_eq_image (hm : 0 < m) (hs : 0 < s) (hδ : 0 < δ) :
-    positiveEquilibria m e h δ s = onLine s δ ''
-      posRoots (h + dispersalGain s δ)
-        (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-        (m * (e - dispersalGain s δ)) := by
+    positiveEquilibria m e h δ s = onLine s δ '' {u : ℝ | 0 < u ∧
+      (h + dispersalGain s δ) * u ^ 2 +
+        (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
+          m * (e - dispersalGain s δ) = 0} := by
   ext z
   rw [mem_positiveEquilibria_iff hm hs hδ, mem_image]
   constructor
@@ -392,12 +286,14 @@ private lemma positiveEquilibria_eq_image (hm : 0 < m) (hs : 0 < s) (hδ : 0 < �
   · rintro ⟨u, ⟨hu, hQ⟩, rfl⟩
     exact ⟨by simpa [onLine] using hu, by simp [onLine], by simpa [onLine] using hQ⟩
 
-private lemma encard_positiveEquilibria (hm : 0 < m) (hs : 0 < s) (hδ : 0 < δ) :
-    (positiveEquilibria m e h δ s).encard =
-      (posRoots (h + dispersalGain s δ)
-        (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-        (m * (e - dispersalGain s δ))).encard := by
-  rw [positiveEquilibria_eq_image hm hs hδ, (onLine_injective s δ).injOn.encard_image]
+private lemma encard_positiveEquilibria (hm : 0 < m) (hs : 0 < s) (hδ : 0 < δ)
+    (ha : 0 < h + dispersalGain s δ) :
+    (positiveEquilibria m e h δ s).encard = ({u : ℝ | 0 < u ∧
+      (h + dispersalGain s δ) * u ^ 2 +
+        (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
+          m * (e - dispersalGain s δ) = 0}.ncard : ℕ∞) := by
+  rw [positiveEquilibria_eq_image hm hs hδ, (onLine_injective s δ).injOn.encard_image,
+    (Real.finite_setOf_pos_quadratic_eq_zero ha.ne' _ _).cast_ncard_eq]
 
 end Equilibria
 
@@ -407,22 +303,23 @@ section Family
 
 -- The discriminant of `a u² + (m a + e - 1 - B) u + m (e - B)`, factored with `t² = e - B`.
 private lemma disc_factor {a e B t m : ℝ} (ht2 : t ^ 2 = e - B) :
-    (m * a + e - 1 - B) ^ 2 - 4 * a * (m * (e - B)) =
+    discrim a (m * a + e - 1 - B) (m * (e - B)) =
       (m * a - (1 - t) ^ 2) * (m * a - (1 + t) ^ 2) := by
+  rw [discrim]
   linear_combination (-(e - B + t ^ 2 - 2 - 2 * m * a)) * ht2
 
-private lemma posRoots_below {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
+private lemma roots_below {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
     (ht1 : t < 1) (hm : 0 < m) (hlt : m * a < (1 - t) ^ 2) :
-    posRoots a (m * a + e - 1 - B) (m * (e - B)) =
-      {(-(m * a + e - 1 - B) - √((m * a + e - 1 - B) ^ 2 - 4 * a * (m * (e - B)))) / (2 * a),
-        (-(m * a + e - 1 - B) + √((m * a + e - 1 - B) ^ 2 - 4 * a * (m * (e - B)))) /
+    {u : ℝ | 0 < u ∧ a * u ^ 2 + (m * a + e - 1 - B) * u + m * (e - B) = 0} =
+      {(-(m * a + e - 1 - B) - √(discrim a (m * a + e - 1 - B) (m * (e - B)))) / (2 * a),
+        (-(m * a + e - 1 - B) + √(discrim a (m * a + e - 1 - B) (m * (e - B)))) /
           (2 * a)} := by
   have hc : 0 < m * (e - B) := mul_pos hm (by nlinarith)
   have hb : m * a + e - 1 - B < 0 := by nlinarith [mul_pos ht0 (sub_pos.2 ht1)]
-  have hD : 0 < (m * a + e - 1 - B) ^ 2 - 4 * a * (m * (e - B)) := by
+  have hD : 0 < discrim a (m * a + e - 1 - B) (m * (e - B)) := by
     rw [disc_factor ht2]
     exact mul_pos_of_neg_of_neg (by linarith) (by nlinarith)
-  exact posRoots_two ha hc hb hD
+  exact Real.setOf_pos_quadratic_eq_zero_eq_pair ha hb hc hD
 
 private lemma coef_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) :
     (1 - t) ^ 2 / a * a + e - 1 - B = -(2 * t * (1 - t)) := by
@@ -430,27 +327,32 @@ private lemma coef_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) :
   linear_combination (-1 : ℝ) * ht2
 
 private lemma disc_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) :
-    ((1 - t) ^ 2 / a * a + e - 1 - B) ^ 2 - 4 * a * ((1 - t) ^ 2 / a * (e - B)) = 0 := by
+    discrim a ((1 - t) ^ 2 / a * a + e - 1 - B) ((1 - t) ^ 2 / a * (e - B)) = 0 := by
   rw [disc_factor ht2, div_mul_cancel₀ _ ha.ne', sub_self, zero_mul]
 
-private lemma posRoots_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
+private lemma roots_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
     (ht1 : t < 1) :
-    posRoots a ((1 - t) ^ 2 / a * a + e - 1 - B) ((1 - t) ^ 2 / a * (e - B)) =
-      {t * (1 - t) / a} := by
+    {u : ℝ | 0 < u ∧ a * u ^ 2 + ((1 - t) ^ 2 / a * a + e - 1 - B) * u +
+      (1 - t) ^ 2 / a * (e - B) = 0} = {t * (1 - t) / a} := by
   have hb : (1 - t) ^ 2 / a * a + e - 1 - B < 0 := by
     rw [coef_at ha ht2]; nlinarith [mul_pos ht0 (sub_pos.2 ht1)]
-  rw [posRoots_double ha hb (disc_at ha ht2), coef_at ha ht2]
+  rw [Real.setOf_pos_quadratic_eq_zero_eq_singleton ha hb (disc_at ha ht2), coef_at ha ht2]
   congr 1
   field_simp
 
-private lemma posRoots_above {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
+private lemma roots_above {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
     (hm : 0 < m) (hgt : (1 - t) ^ 2 < m * a) :
-    posRoots a (m * a + e - 1 - B) (m * (e - B)) = ∅ := by
-  rcases lt_or_ge (m * a + e - 1 - B) 0 with hb | hb
-  · apply posRoots_empty_of_disc_neg
-    rw [disc_factor ht2]
-    exact mul_neg_of_pos_of_neg (by linarith) (by nlinarith)
-  · exact posRoots_empty_of_nonneg ha hb (mul_pos hm (by nlinarith))
+    {u : ℝ | 0 < u ∧ a * u ^ 2 + (m * a + e - 1 - B) * u + m * (e - B) = 0} = ∅ := by
+  have hc : 0 < m * (e - B) := mul_pos hm (by nlinarith)
+  have hcase : ¬ (m * a + e - 1 - B < 0 ∧ 0 ≤ discrim a (m * a + e - 1 - B) (m * (e - B))) := by
+    rintro ⟨hb, hD⟩
+    rw [disc_factor ht2] at hD
+    have hneg : (m * a - (1 - t) ^ 2) * (m * a - (1 + t) ^ 2) < 0 :=
+      mul_neg_of_pos_of_neg (by linarith) (by nlinarith)
+    linarith
+  refine (Set.ncard_eq_zero (Real.finite_setOf_pos_quadratic_eq_zero ha.ne' _ _)).1 ?_
+  rw [Real.ncard_setOf_pos_quadratic_eq_zero ha, ite_eq_right hc.not_gt, ite_eq_right hc.ne',
+    ite_eq_right (fun hd => hcase ⟨hd.1, hd.2.le⟩), ite_eq_right (fun hd => hcase ⟨hd.1, hd.2.ge⟩)]
 
 end Family
 
@@ -718,9 +620,9 @@ and `Q_m(u) = (h + B) u² + (m (h + B) + e - 1 - B) u + m (e - B)`. Then:
 
 Source: Y. Xia, L. Chen, V. Srivastava and R. D. Parshad, Mathematical Biosciences and
 Engineering 20 (2023), 19781–19807 (numbering as in arXiv:2310.10558v1, the version read):
-part 1, Section 2.1, part (i); part 2, Section 2.1, part (iii), with equation (2.2); parts 3 and
+part 1, Section 2.1, part (i); part 2, Section 2.1, part (iii), with equation (2.3); parts 3 and
 4 and the counts in part 5, Theorem 2.2, with `m⋆` and the root `u₃` given there; the matrix `J`
-of part 9, (2.4); parts 6 and 8, Theorem 2.3 (1) and (2); the saddle type at `z₁ m`,
+of part 9, (2.5); parts 6 and 8, Theorem 2.3 (1) and (2); the saddle type at `z₁ m`,
 Theorem 2.5 (2); at `E₃`, `det J = 0` and `tr J < 0`, the null vectors (multiples of the
 source's eigenvectors `(1, δ / (s + δ))` and `(1, δ u₃ / (s + δ u₃))`), the derivative in `m` and
 the two nonzero quantities, the proof of Theorem 2.8. Derived here: the stable-node type at
@@ -783,8 +685,8 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
     fun m u v hm hu => hasFDerivAt_field m e h δ s u v (by positivity)⟩
   · -- `e < B`: one positive equilibrium.
     intro heB m hm
-    rw [encard_positiveEquilibria hm hs hδ,
-      posRoots_of_neg ha (mul_neg_of_pos_of_neg hm (by linarith)), encard_singleton]
+    rw [encard_positiveEquilibria hm hs hδ ha, Real.ncard_setOf_pos_quadratic_eq_zero ha,
+      ite_eq_left (mul_neg_of_pos_of_neg hm (by linarith)), Nat.cast_one]
   · -- `e = B`.
     intro heB m hm
     have hc : m * (e - dispersalGain s δ) = 0 := by rw [heB, sub_self, mul_zero]
@@ -793,12 +695,16 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
     refine ⟨fun hlt => ?_, fun hle => ?_⟩
     · have hb' : m * (h + dispersalGain s δ) - 1 < 0 := by
         rw [lt_div_iff₀ ha] at hlt; linarith
-      rw [encard_positiveEquilibria hm hs hδ, hc, hb, posRoots_zero_of_neg ha hb',
-        encard_singleton]
+      rw [encard_positiveEquilibria hm hs hδ ha, hc, hb, Real.ncard_setOf_pos_quadratic_eq_zero ha,
+        ite_eq_right (lt_irrefl 0), ite_eq_left rfl, ite_eq_left hb', Nat.cast_one]
     · have hb' : 0 ≤ m * (h + dispersalGain s δ) - 1 := by
         rw [div_le_iff₀ ha] at hle; linarith
-      rw [positiveEquilibria_eq_image hm hs hδ, hc, hb, posRoots_zero_of_nonneg ha hb',
-        image_empty]
+      have hempty : {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
+          (m * (h + dispersalGain s δ) - 1) * u + 0 = 0} = ∅ := by
+        refine (Set.ncard_eq_zero (Real.finite_setOf_pos_quadratic_eq_zero ha.ne' _ _)).1 ?_
+        rw [Real.ncard_setOf_pos_quadratic_eq_zero ha, ite_eq_right (lt_irrefl 0), ite_eq_left rfl,
+          ite_eq_right (not_lt.2 hb')]
+      rw [positiveEquilibria_eq_image hm hs hδ, hc, hb, hempty, image_empty]
   · -- `B < e < 1`.
     intro hBe
     have hEB : 0 < e - dispersalGain s δ := sub_pos.2 hBe
@@ -824,16 +730,14 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
     -- The two branches below `m⋆`.
     set r₁ : ℝ → ℝ := fun m =>
       (-(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) -
-        √((m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) ^ 2 -
-          4 * (h + dispersalGain s δ) * (m * (e - dispersalGain s δ)))) /
-        (2 * (h + dispersalGain s δ)) with hr₁
+        √(discrim (h + dispersalGain s δ) (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+          (m * (e - dispersalGain s δ)))) / (2 * (h + dispersalGain s δ)) with hr₁
     set r₂ : ℝ → ℝ := fun m =>
       (-(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) +
-        √((m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) ^ 2 -
-          4 * (h + dispersalGain s δ) * (m * (e - dispersalGain s δ)))) /
-        (2 * (h + dispersalGain s δ)) with hr₂
-    have hr₁c : Continuous r₁ := by rw [hr₁]; fun_prop
-    have hr₂c : Continuous r₂ := by rw [hr₂]; fun_prop
+        √(discrim (h + dispersalGain s δ) (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+          (m * (e - dispersalGain s δ)))) / (2 * (h + dispersalGain s δ)) with hr₂
+    have hr₁c : Continuous r₁ := by rw [hr₁]; simp only [discrim]; fun_prop
+    have hr₂c : Continuous r₂ := by rw [hr₂]; simp only [discrim]; fun_prop
     have hr₁m : r₁ ((1 - t) ^ 2 / (h + dispersalGain s δ)) =
         t * (1 - t) / (h + dispersalGain s δ) := by
       simp only [hr₁]
@@ -876,29 +780,32 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
       fun m hlt => ?_⟩
     · -- Two positive equilibria, a saddle and a stable node.
       have hma : m * (h + dispersalGain s δ) < (1 - t) ^ 2 := (lt_div_iff₀ ha).1 hlt
-      have hroots := posRoots_below ha ht2 ht0 ht1 hm hma
-      have hD : 0 < (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) ^ 2 -
-          4 * (h + dispersalGain s δ) * (m * (e - dispersalGain s δ)) := by
+      have hroots := roots_below ha ht2 ht0 ht1 hm hma
+      have hD : 0 < discrim (h + dispersalGain s δ)
+          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+          (m * (e - dispersalGain s δ)) := by
         rw [disc_factor ht2]
         exact mul_pos_of_neg_of_neg (by linarith) (by nlinarith)
       have hsqrt := Real.sqrt_pos.2 hD
-      have hmem₁ : r₁ m ∈ posRoots (h + dispersalGain s δ)
-          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-          (m * (e - dispersalGain s δ)) := by
+      have hmem₁ : r₁ m ∈ {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
+          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
+            m * (e - dispersalGain s δ) = 0} := by
         rw [hroots]; exact Or.inl rfl
-      have hmem₂ : r₂ m ∈ posRoots (h + dispersalGain s δ)
-          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-          (m * (e - dispersalGain s δ)) := by
+      have hmem₂ : r₂ m ∈ {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
+          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
+            m * (e - dispersalGain s δ) = 0} := by
         rw [hroots]; exact Or.inr rfl
       have e₁ : 2 * (h + dispersalGain s δ) * r₁ m =
           -(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) -
-            √((m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) ^ 2 -
-              4 * (h + dispersalGain s δ) * (m * (e - dispersalGain s δ))) := by
+            √(discrim (h + dispersalGain s δ)
+              (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+              (m * (e - dispersalGain s δ))) := by
         simp only [hr₁]; field_simp
       have e₂ : 2 * (h + dispersalGain s δ) * r₂ m =
           -(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) +
-            √((m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) ^ 2 -
-              4 * (h + dispersalGain s δ) * (m * (e - dispersalGain s δ))) := by
+            √(discrim (h + dispersalGain s δ)
+              (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+              (m * (e - dispersalGain s δ))) := by
         simp only [hr₂]; field_simp
       have hne : r₁ m ≠ r₂ m := by
         intro heq
@@ -923,7 +830,7 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
       simp only [Function.comp_def, hr₂m] at hc
       exact hc.mono_left nhdsWithin_le_nhds
     · -- One positive equilibrium at `m⋆`.
-      rw [positiveEquilibria_eq_image hmstar hs hδ, posRoots_at ha ht2 ht0 ht1, image_singleton]
+      rw [positiveEquilibria_eq_image hmstar hs hδ, roots_at ha ht2 ht0 ht1, image_singleton]
       rfl
     · rw [jacobian_line_mulVec hs hδ hmu₃.ne', hlin₃, hQ₃]
       ext i; fin_cases i <;> simp
@@ -955,7 +862,7 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
     · -- No positive equilibrium above `m⋆`.
       have hm : 0 < m := lt_trans hmstar hlt
       have hma : (1 - t) ^ 2 < m * (h + dispersalGain s δ) := (div_lt_iff₀ ha).1 hlt
-      rw [positiveEquilibria_eq_image hm hs hδ, posRoots_above ha ht2 ht0 hm hma, image_empty]
+      rw [positiveEquilibria_eq_image hm hs hδ, roots_above ha ht2 ht0 hm hma, image_empty]
 
 end Main
 
