@@ -1,8 +1,6 @@
 # State-Separating Proofs
 
 - [Interface](interface.md)
-- [Sum Interface](sum-interface.md)
-- [Session Interface](session-interface.md)
 - [Effects](effects.md)
 - [Program](program.md)
 - [Of Oracle Comp](of-oracle-comp.md)
