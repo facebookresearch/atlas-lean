@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.ShiftedBehrendSequenceErdosProblem26Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #26, https://www.erdosproblems.com/26 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006687 (`EP-26`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006687 (`EP-26`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is a set of positive integers (with `0 ∈ A` and `k = 1` the divisor `1` would trivialize the
 claim for that `A`); "almost all" means natural density `1` among the positive integers.
