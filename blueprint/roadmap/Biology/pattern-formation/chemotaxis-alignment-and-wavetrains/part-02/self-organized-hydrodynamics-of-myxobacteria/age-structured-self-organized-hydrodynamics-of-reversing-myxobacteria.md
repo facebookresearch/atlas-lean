@@ -8,7 +8,7 @@ the generalized von Mises distribution, where $Z_d=\int_{\cos\theta>0}\exp\big(-
 
 **Equilibria.** The nematic alignment operator has the equilibria $\bar f(\theta)=\rho_+M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)>0$ and $\rho_-M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)<0$: two counter-moving populations of densities $\rho_\pm(s)$ along a common axis $\bar\theta$ (defined modulo $\pi$). By the source's Lemma 2.2, its generalized collision invariants associated with $\bar\theta$ are spanned by $\psi^\pm_{\bar\theta}(\theta,s)=H\big(\pm\cos(\theta-\bar\theta)\big)\psi_0(s)$, with $H$ the Heaviside function and $\psi_0$ an arbitrary function of $s$, and $g_{\bar\theta}(\theta,s)=g(\theta-\bar\theta)$, where
 
-$$g(\theta)=-\int_0^\theta\frac{\int_\beta^{\pi/2}\sin2\alpha\,\exp\big(-\frac1{d\cos\alpha}\big)\,d\alpha}{\cos^2\beta\,\exp\big(\frac1{d\cos\beta}\big)}\,d\beta\qquad\text{for }\theta\in[0,\pi/2],$$
+$$g(\theta)=-\int_0^\theta\frac{\int_\beta^{\pi/2}\sin2\alpha\,\exp\big(-\frac1{d\cos\alpha}\big)\,d\alpha}{\cos^2\beta\,\exp\big(-\frac1{d\cos\beta}\big)}\,d\beta\qquad\text{for }\theta\in[0,\pi/2],$$
 
 extended to $[-\pi,\pi)$ by $g(-\theta)=-g(\theta)$ and $g(\pi-\theta)=-g(\theta)$. This $g$ enters the coefficients $d_2$ and $\mu$ below.
 
@@ -41,6 +41,10 @@ Reversed cells re-enter the opposite group at age zero, so the age structure car
 ## Expansion
 
 The kinetic equation for $f(x,\theta,s,t)$ combines free transport, ageing at rate $1/T$, the nematic alignment operator and a reversal operator that moves mass between half-circles. At leading order $f$ lies in the kernel of the alignment operator, which forces the two-population generalized von Mises form. The alignment operator does not conserve momentum, so the evolution of $\bar\theta$ is closed with generalized collision invariants (the self-organized hydrodynamics method): integrating the kinetic equation against them removes the singular term and yields the transport equations for $\rho_\pm$ and the orientation equation. Discretizing age into a refractory class and a sensitive class gives a two-age macroscopic model whose numerics reproduce the reversal-driven waves seen in experiments.
+
+## Remarks
+
+The cited arXiv text prints the denominator of $g$ with $\exp\big(\frac1{d\cos\beta}\big)$ (Lemma 2.2); the statement above uses $\exp\big(-\frac1{d\cos\beta}\big)$.
 
 ## Sources
 
