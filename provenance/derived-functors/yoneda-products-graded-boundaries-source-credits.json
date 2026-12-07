@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "description": "Hom-complex quotient products, homogeneous Ext actions, signed source and unsigned coefficient dimension shifts, and products in injective and mixed projective/injective models.",
+  "authors": [
+    "@toskua",
+    "Codex"
+  ],
+  "public_source_parent": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "pull_request": 25084,
+    "commit": "eebf3e5db2d3c610c136f51241dac79b86e5da1b"
+  },
+  "retained_public_source_origin": {
+    "pull_request": 17197,
+    "commit": "982481a1b0e2954a30ce45e8cd230da1f302cd10"
+  },
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "canonical_existing_owners": [
+    "Mathlib/Algebra/Homology/HomotopyCategory/HomComplex.lean",
+    "Mathlib/Algebra/Homology/HomotopyCategory/HomComplexCohomology.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/ExactSequences.lean",
+    "Mathlib/CategoryTheory/Abelian/Injective/Ext.lean",
+    "Mathlib/CategoryTheory/Abelian/Projective/Extend.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExt.lean",
+    "MathlibExt/CategoryTheory/Abelian/Ext/ContravariantConnectingNaturality.lean"
+  ],
+  "new_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomComplex/CohomologyProducts.lean",
+      "source_sha256": "11547d34b79965876f65451014b790774fd097c7a94acfdee4cfd196b5ae4859",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/YonedaNaturalTransformations.lean",
+      "source_sha256": "298d8772630f6b7d807f707181f36fb28e24ab4332d5c7003ba3279e8b4bd2d7",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ConnectingYonedaProducts.lean",
+      "source_sha256": "86e6ec24ad6be4f1b0d7b7ee86e30987385922867cde540daaca82f4c516f90e",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ResolutionYonedaProducts.lean",
+      "source_sha256": "bc70910d4727e30fd32f3571e019ddaea04a6599d8792c698e8699023a9696e6",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/CoefficientDimensionShiftProducts.lean",
+      "source_sha256": "b7e0beda5a3f4ffb280cb4c755e59530161fee4d3ab0f3056e0d81d485cae5c9",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/BalancedYonedaProducts.lean",
+      "source_sha256": "caa0604cd62743080257e2cf408523dad82471077b76caaa263e00e19d914a52",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/IntegralYonedaProducts.lean",
+      "source_sha256": "fcf5502bfc623d76932d6fc8ba1b5ba7d1fc50236e526ba55631df12b7a634a3",
+      "classification": "authored integral importing client"
+    }
+  ]
+}
