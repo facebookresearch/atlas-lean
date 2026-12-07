@@ -20,13 +20,15 @@ $$
 
 The mode $k = 1$ ($\lambda_1 = 0$) represents perturbations tangent to $\mathcal{M}_{\mathrm{sync}}$, while modes $k = 2, \dots, N$ govern transverse linear stability of synchronization.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
 - [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
 - [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Constants are in the kernel of the Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-one.md)
 - [The Laplacian of nonnegative weights is positive semidefinite](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
