@@ -110,10 +110,10 @@ private def constantBase : EndomorphismAction (WithOne ConstMap) Base where
         intro m n x
         change liftedEval (m * n) x = liftedEval m (liftedEval n x)
         cases m using WithOne.recOneCoe with
-        | one => rw [one_mul]
+        | one => rw [one_mul] <;> rfl
         | coe f =>
           cases n using WithOne.recOneCoe with
-          | one => rw [mul_one]
+          | one => rw [mul_one] <;> rfl
           | coe g => rw [← WithOne.coe_mul] <;> cases f <;> rfl }
   map_mul := fun _ _ _ ↦ rfl
 
