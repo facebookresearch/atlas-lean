@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -151,6 +151,13 @@ private lemma lam_mul_left (h : H) (y : G) : τ.lam ((h : G) * y) = h * τ.lam y
 private lemma lam_σ_inv (q : G ⧸ H) : τ.lam (τ.σ q)⁻¹ = 1 :=
   Subtype.ext (by rw [τ.coe_lam_σ_inv, Subgroup.coe_one])
 
+/-- **Splitting `lam` along a coset shift.** Let `G` be a group, `H` a subgroup of `G`, and `τ`
+a transversal of its left cosets. For a coset `q : G ⧸ H` and `g y : G`,
+`τ.lam ((σ q)⁻¹ * g * y) = τ.lam ((σ q)⁻¹ * g) * τ.lam ((σ (g⁻¹ • q))⁻¹ * y)`. -/
+private lemma lam_mul_shift (q : G ⧸ H) (g y : G) :
+    τ.lam ((τ.σ q)⁻¹ * g * y) = τ.lam ((τ.σ q)⁻¹ * g) * τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * y) := by
+  rw [τ.lam_mul, τ.qinv_σ_inv_mul]
+
 end Transversal
 end Transversal
 
@@ -239,27 +246,27 @@ lemma cor₂_apply (u : H × H → A) (g₁ g₂ : G) : cor₂ A τ u (g₁, g�
 lemma cor₁_apply (u : H → A) (g : G) :
     cor₁ A τ u g = ∑ q : G ⧸ H, A.ρ (τ.σ q) (u (τ.lam ((τ.σ q)⁻¹ * g))) := rfl
 
+/-- **Acting on a sum over the transversal.** Let `G` be a group, `H` a subgroup of `G` of finite
+index, `k` a commutative ring, `A` a `k`-linear representation of `G` with action `ρ`, and `τ` a
+transversal of the left cosets of `H`. For `g : G` and `f : G ⧸ H → A`, applying `ρ g` to
+`∑ q, ρ (σ q) (f q)` gives `∑ q, ρ (σ q) (ρ (τ.lam ((σ q)⁻¹ * g)) (f (g⁻¹ • q)))`. -/
+private lemma ρ_sum_shift (g : G) (f : G ⧸ H → A) :
+    A.ρ g (∑ q : G ⧸ H, A.ρ (τ.σ q) (f q)) =
+      ∑ q : G ⧸ H, A.ρ (τ.σ q) (A.ρ (τ.lam ((τ.σ q)⁻¹ * g) : G) (f (g⁻¹ • q))) := by
+  rw [map_sum, ← Equiv.sum_comp (MulAction.toPerm g⁻¹)]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, MulAction.toPerm_apply,
+    τ.mul_σ]
+
 theorem cor₂_d₁₂ (u : H → A) :
     cor₂ A τ ((d₁₂ (Rep.res H.subtype A)).hom u) = (d₁₂ A).hom (cor₁ A τ u) := by
   funext gh
   obtain ⟨g, h⟩ := gh
-  rw [d₁₂_hom_apply, cor₂_apply, cor₁_apply, cor₁_apply, cor₁_apply, map_sum]
-  have hre : ∑ q : G ⧸ H, A.ρ g (A.ρ (τ.σ q) (u (τ.lam ((τ.σ q)⁻¹ * h)))) =
-      ∑ q : G ⧸ H, A.ρ g (A.ρ (τ.σ (g⁻¹ • q)) (u (τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * h)))) :=
-    (Fintype.sum_equiv (MulAction.toPerm g⁻¹) _ _ fun q => rfl).symm
-  dsimp only
-  rw [hre, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  rw [d₁₂_hom_apply, cor₂_apply, cor₁_apply, cor₁_apply, cor₁_apply, ρ_sum_shift,
+    ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun q _ => ?_
-  set x : G := (τ.σ q)⁻¹ with hx
-  set x' : G := (τ.σ (g⁻¹ • q))⁻¹ with hx'
-  have hσ : (τ.σ (Transversal.qinv (H := H) (x * g)))⁻¹ = x' := by
-    rw [hx, Transversal.qinv_σ_inv_mul, ← hx']
-  have hab : τ.lam (x * g * h) = τ.lam (x * g) * τ.lam (x' * h) := by rw [τ.lam_mul (x * g) h, hσ]
-  have hgσ : A.ρ g * A.ρ (τ.σ (g⁻¹ • q)) = A.ρ (τ.σ q) * A.ρ ((τ.lam (x * g) : H) : G) := by
-    rw [← map_mul, ← map_mul, hx]; exact congrArg _ (τ.mul_σ q g)
-  rw [show x * (g * h) = x * g * h from (mul_assoc _ _ _).symm, hab, inv_mul_cancel_left,
-    d₁₂_hom_apply,
-    ← mul_apply_eq_comp, hgσ, mul_apply_eq_comp, ← map_sub, ← map_add]
+  rw [← mul_assoc (τ.σ q)⁻¹ g h, τ.lam_mul_shift q g h, inv_mul_cancel_left, d₁₂_hom_apply,
+    ← map_sub, ← map_add]
   rfl
 
 theorem cor₂_mem_cocycles₂ {u : H × H → A}
@@ -267,35 +274,15 @@ theorem cor₂_mem_cocycles₂ {u : H × H → A}
   rw [mem_cocycles₂_iff] at hu ⊢
   intro g h j
   simp only [cor₂_apply]
-  rw [map_sum]
-  have hre : ∑ q : G ⧸ H, A.ρ g (A.ρ (τ.σ q) (u (τ.lam ((τ.σ q)⁻¹ * h),
-    (τ.lam ((τ.σ q)⁻¹ * h))⁻¹ * τ.lam ((τ.σ q)⁻¹ * h * j)))) =
-      ∑ q : G ⧸ H, A.ρ g (A.ρ (τ.σ (g⁻¹ • q)) (u (τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * h),
-        (τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * h))⁻¹ * τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * h * j)))) :=
-    (Fintype.sum_equiv (MulAction.toPerm g⁻¹) _ _ fun q => rfl).symm
-  rw [hre, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  rw [ρ_sum_shift, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun q _ => ?_
-  set x : G := (τ.σ q)⁻¹ with hx
-  set x' : G := (τ.σ (g⁻¹ • q))⁻¹ with hx'
-  have hσ : (τ.σ (Transversal.qinv (H := H) (x * g)))⁻¹ = x' := by
-    rw [hx, Transversal.qinv_σ_inv_mul, ← hx']
-  have hab : τ.lam (x * g * h) = τ.lam (x * g) * τ.lam (x' * h) := by rw [τ.lam_mul (x * g) h, hσ]
-  have habc : τ.lam (x * g * (h * j)) =
-      τ.lam (x * g) * τ.lam (x' * h * j) := by
-    rw [τ.lam_mul (x * g) (h * j), hσ, mul_assoc]
-  have hbc : τ.lam (x' * h * j) =
-      τ.lam (x' * h) * τ.lam ((τ.σ (Transversal.qinv (H := H) (x' * h)))⁻¹ * j) :=
-    τ.lam_mul (x' * h) j
-  have hgσ : A.ρ g * A.ρ (τ.σ (g⁻¹ • q)) = A.ρ (τ.σ q) * A.ρ ((τ.lam (x * g) : H) : G) := by
-    rw [← map_mul, ← map_mul, hx]; exact congrArg _ (τ.mul_σ q g)
-  rw [show x * (g * h) = x * g * h from (mul_assoc _ _ _).symm,
-    show x * g * h * j = x * g * (h * j) from mul_assoc _ _ _,
-    hab, habc, hbc, ← mul_apply_eq_comp, hgσ, mul_apply_eq_comp]
+  rw [← mul_assoc (τ.σ q)⁻¹ g h, mul_assoc ((τ.σ q)⁻¹ * g) h j, τ.lam_mul_shift q g h,
+    τ.lam_mul_shift q g (h * j), ← mul_assoc (τ.σ (g⁻¹ • q))⁻¹ h j,
+    τ.lam_mul_shift (g⁻¹ • q) h j]
   simp only [mul_inv_rev, mul_assoc, inv_mul_cancel_left, ← map_add]
   congr 1
-  have hu' := hu (τ.lam (x * g)) (τ.lam (x' * h))
-    (τ.lam ((τ.σ (Transversal.qinv (H := H) (x' * h)))⁻¹ * j))
-  exact hu'
+  exact hu (τ.lam ((τ.σ q)⁻¹ * g)) (τ.lam ((τ.σ (g⁻¹ • q))⁻¹ * h))
+    (τ.lam ((τ.σ (h⁻¹ • g⁻¹ • q))⁻¹ * j))
 
 lemma cor₂_add (u v : H × H → A) : cor₂ A τ (u + v) = cor₂ A τ u + cor₂ A τ v := by
   funext gh; obtain ⟨g₁, g₂⟩ := gh
@@ -378,27 +365,13 @@ private theorem Phi_sub_Phi (η η' : G → H) (hη : ∀ (h : H) (y : G), η (h
   funext gg
   obtain ⟨g₁, g₂⟩ := gg
   rw [Pi.sub_apply, d₁₂_hom_apply, Phi_apply, Phi_apply, bch_apply, bch_apply, bch_apply,
-    map_sum]
-  dsimp only
-  have hre : ∑ q : G ⧸ H, A.ρ g₁ (A.ρ (τ.σ q) (W A η η' u (τ.σ q)⁻¹ ((τ.σ q)⁻¹ * g₂))) =
-      ∑ q : G ⧸ H, A.ρ g₁ (A.ρ (τ.σ (g₁⁻¹ • q))
-        (W A η η' u (τ.σ (g₁⁻¹ • q))⁻¹ ((τ.σ (g₁⁻¹ • q))⁻¹ * g₂))) :=
-    (Fintype.sum_equiv (MulAction.toPerm g₁⁻¹) _ _ fun q => rfl).symm
-  rw [hre, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    ρ_sum_shift, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun q _ => ?_
   set x : G := (τ.σ q)⁻¹
-  have hmul : g₁ * τ.σ (g₁⁻¹ • q) = τ.σ q * (τ.lam (x * g₁) : G) := τ.mul_σ q g₁
-  have hinv : (τ.σ (g₁⁻¹ • q))⁻¹ = ((τ.lam (x * g₁))⁻¹ : H) * (x * g₁) := by
-    have : τ.σ (g₁⁻¹ • q) = g₁⁻¹ * (τ.σ q * (τ.lam (x * g₁) : G)) := by
-      rw [← hmul, inv_mul_cancel_left]
-    rw [this, mul_inv_rev, mul_inv_rev, inv_inv, Subgroup.coe_inv, mul_assoc]
-  have hρ : ∀ w : A, A.ρ (τ.σ q * (τ.lam (x * g₁) : G))
-      (A.ρ (((τ.lam (x * g₁))⁻¹ : H) : G) w) = A.ρ (τ.σ q) w := fun w => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_assoc, ← Subgroup.coe_mul, mul_inv_cancel,
-      Subgroup.coe_one, mul_one]
-  rw [← mul_apply_eq_comp, ← map_mul, hmul, hinv,
-    mul_assoc (((τ.lam (x * g₁))⁻¹ : H) : G) (x * g₁) g₂, W_mul A η η' hη hη', hρ, ← map_sub,
-    ← map_sub, ← map_add, W, W, W, mul_assoc x g₁ g₂]
+  have hx : (τ.lam (x * g₁) : G) * (τ.σ (g₁⁻¹ • q))⁻¹ = x * g₁ := by
+    rw [← τ.qinv_σ_inv_mul q g₁, τ.lam_mul_σ_inv]
+  rw [← W_mul A η η' hη hη', ← mul_assoc (τ.lam (x * g₁) : G) (τ.σ (g₁⁻¹ • q))⁻¹ g₂, hx,
+    ← map_sub, ← map_sub, ← map_add, W, W, W, mul_assoc x g₁ g₂]
   congr 1
   exact prism A (homog A u) (homog_cocycle A hu) η η' x (x * g₁) (x * (g₁ * g₂))
 

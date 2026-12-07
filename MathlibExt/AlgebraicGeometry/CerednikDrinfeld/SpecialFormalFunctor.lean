@@ -21,7 +21,7 @@ and the `AlgFunctor` and `frobTwist` definitions from
 `Definitions/Def_CerednikDrinfeld_FormalUpperHalfPlaneDatum.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -3256,14 +3256,9 @@ section Divisible
 
 variable {τ : Type*}
 
-include p in
-
 theorem pow_card_eq_subst_X_pow (g : MvPowerSeries τ k) :
     g ^ Fintype.card k = subst (fun s : τ => (X s : MvPowerSeries τ k) ^ Fintype.card k) g := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card k p
-  have hp0 : p ≠ 0 := hp.ne_zero
-  rw [hn, ← map_iterateFrobenius_expand p hp0 g n, iterateFrobenius_eq_pow,
-    FiniteField.frobenius_pow hn, RingHom.one_def, MvPowerSeries.map_id, RingHom.id_apply]
+  rw [← FiniteField.MvPowerSeries.expand_card g]
   unfold MvPowerSeries.expand
   rw [substAlgHom_apply]
 

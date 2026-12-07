@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/HopcroftCostWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92b2a6835f42c2471ea0f7b85e66de14daf9259b8169c7c12afda2dffed38d46", "rationale": "Explain the connection to the complete initialized-trace bound and distinguish predecessor work from implementation runtime; statement unchanged. Prove the same statement in CSLibExt.Computability.Languages.Congruences.HopcroftTotalWork under the original qualified name, and publicly re-export it here to preserve the original import.", "upstream_sha256": "664e621fc5289bdafe8ba6a10792ea647104871fe7457cc5a64383413e8a4fb3"}
+  ]
+}

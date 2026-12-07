@@ -7,4 +7,4 @@ This resolves [Erdős Problem 53 (Erdős–Szemerédi question on sums or produc
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #53, https://www.erdosproblems.com/53.
-- M.-C. Chang, The Erdős–Szemerédi problem on sum set and product set, Ann. of Math. (2003), 939–957.
+- M.-C. Chang, The Erdős–Szemerédi problem on sum set and product set, Ann. of Math. (2) 157 (2003), no. 3, 939–957, Theorem 2.

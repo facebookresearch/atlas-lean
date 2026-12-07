@@ -1,0 +1,26 @@
+# Intergene-size-aware DCJ scenarios
+
+Double-cut-and-join rearrangement scenarios on genomes whose adjacencies carry intergene sizes, combined with indels that balance those sizes.
+
+- [Is Indel](is-indel.md)
+- [Indel Size](indel-size.md)
+- [Bg Imbalance](bg-imbalance.md)
+- [Is Valid WDCJ](is-valid-wdcj.md)
+- [Acts On](acts-on.md)
+- [Is Scenario](is-scenario.md)
+- [Is Valid Scenario](is-valid-scenario.md)
+- [Num WDCJ](num-wdcj.md)
+- [Indel Cost](indel-cost.md)
+- [Path Imbalance](path-imbalance.md)
+- [Bounded pair](is-bounded-pair.md)
+- [Is Min Edge](is-min-edge.md)
+- [Op Code](op-code.md)
+- [Is Coded WDCJ](is-coded-wdcj.md)
+- [Is Steady Min Neighbour WDCJ](is-steady-min-neighbour-wdcj.md)
+- [Is Balancing Indel](is-balancing-indel.md)
+- [Alg Step](alg-step.md)
+- [Is Alg Run](is-alg-run.md)
+- [Forward Scenario](forward-scenario.md)
+- [Ram Input](ram-input.md)
+- [Read Ops](read-ops.md)
+- [Breakpoint graph imbalance is the minimum indel cost of a DCJ scenario](breakpoint-graph-imbalance-is-the-minimum-indel-cost-of-a-dcj-scenario.md)

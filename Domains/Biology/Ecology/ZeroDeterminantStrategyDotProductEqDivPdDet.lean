@@ -98,6 +98,45 @@ private theorem cramer_pdMatrix (p q f : Fin 4 → ℝ) :
   ext i j
   fin_cases j <;> simp [pdMatrix, updateCol]
 
+end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+
+open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+/- The entry formula uses Y's strategy in X's outcome order. -/
+theorem markovMatrix_apply (p q : Fin 4 → ℝ) (i j : Fin 4) :
+    markovMatrix p q i j =
+      (if j = 0 ∨ j = 1 then p i else 1 - p i) *
+        (if j = 0 ∨ j = 2 then ![q 0, q 2, q 1, q 3] i else 1 - ![q 0, q 2, q 1, q 3] i) :=
+  rfl
+
+/- A stationary distribution is a normalized, nonnegative fixed row vector. -/
+theorem isStationary_iff {M : Matrix (Fin 4) (Fin 4) ℝ} {v : Fin 4 → ℝ} :
+    IsStationary M v ↔ v ᵥ* M = v ∧ (∀ i, 0 ≤ v i) ∧ ∑ i, v i = 1 := Iff.rfl
+
+/-- **Adjusted cooperation after cooperation.** In either of X's previously cooperative
+outcomes, the adjusted cooperation probability is the strategy coordinate minus one. -/
+theorem pTilde_apply_of_lt_two (p : Fin 4 → ℝ) (i : Fin 4) (hi : i < 2) :
+    pTilde p i = -1 + p i := by
+  fin_cases i <;> first | rfl | norm_num at hi
+
+/-- **Adjusted cooperation after defection.** In either of X's previously defective
+outcomes, the adjusted cooperation probability is the strategy coordinate itself. -/
+theorem pTilde_apply_of_two_le (p : Fin 4 → ℝ) (i : Fin 4) (hi : 2 ≤ i) :
+    pTilde p i = p i := by
+  fin_cases i <;> first | rfl | norm_num at hi
+
+/-- **Feasibility bounds for memory-one strategies.** A strategy is feasible exactly when its
+coordinates are all nonnegative and at most one. -/
+theorem isStrategy_iff_bounds {p : Fin 4 → ℝ} :
+    IsStrategy p ↔ (∀ i, 0 ≤ p i) ∧ (∀ i, p i ≤ 1) := by
+  constructor
+  · intro hp
+    exact ⟨fun i => (hp i).1, fun i => (hp i).2⟩
+  · rintro ⟨h₀, h₁⟩ i
+    exact ⟨h₀ i, h₁ i⟩
+
 /-- **Press–Dyson determinant lemma** (Press and Dyson 2012, eqs. (4)–(6)). For memory-one
 strategies `p, q` (components in `[0, 1]`), every stationary distribution `v` of `M(p, q)` with
 `D(p, q, 1) ≠ 0`, and every `f : Fin 4 → ℝ`, `v · f = D(p, q, f) / D(p, q, 1)`.
@@ -118,4 +157,4 @@ public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ} (hp : IsStrategy p)
   apply (eq_div_iff hD).2
   simpa only [pdDet, pdMatrix, mul_comm] using h.symm
 
-end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+end Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet

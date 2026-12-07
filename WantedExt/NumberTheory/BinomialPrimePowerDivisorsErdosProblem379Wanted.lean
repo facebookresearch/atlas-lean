@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.BinomialPrimePowerDivisorsErdosProblem379Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #379, https://www.erdosproblems.com/379 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006846 (`EP-379`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006846 (`EP-379`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `limsup S(n) = ∞` is stated as: for every `s` there are infinitely many `n ≥ 2` for which every
 `C(n, k)`, `1 ≤ k < n`, has a divisor `p^s` with `p` prime. This is equivalent, since the property
@@ -35,8 +35,8 @@ formal-conjectures statement `ErdosProblems/379.lean` (equivalent to its ℕ∞-
 imported).
 -/
 
-/-- Every `n.choose k` with `1 ≤ k < n` is divisible by `p ^ s` for some prime `p` (depending on
-`k`). -/
+/-- The property of `n` and `s` that every `n.choose k` with `1 ≤ k < n` is divisible by `p ^ s`
+for some prime `p` (depending on `k`). -/
 def AllBinomialsHavePrimePowerDivisor (n s : ℕ) : Prop :=
   ∀ k ∈ Finset.Ico 1 n, ∃ p : ℕ, p.Prime ∧ p ^ s ∣ n.choose k
 

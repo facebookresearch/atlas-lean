@@ -258,6 +258,38 @@ inductive HasType : Context Atom → Proc Atom → Prop where
   | top {Γ : Context Atom} {x : PiCalculus.Name} (hxΓ : x ∉ Γ) :
       HasType (Γ.insert x .top) (.emptyChoice x)
 
+/-- The entries of the union of two disjoint CP environments are the sum
+of their entries. -/
+private theorem Context.entries_union_of_disjoint {Δ₁ Δ₂ : Context Atom}
+    (hd : Finmap.Disjoint Δ₁ Δ₂) :
+    (Δ₁ ∪ Δ₂).entries = Δ₁.entries + Δ₂.entries := by
+  have hdis : Disjoint Δ₁.entries Δ₂.entries := by
+    refine Multiset.disjoint_left.mpr ?_
+    intro e he1 he2
+    obtain ⟨k, v⟩ := e
+    have hk1 : k ∈ Δ₁ := by
+      rw [Finmap.mem_def]
+      exact Multiset.mem_map_of_mem Sigma.fst he1
+    have hk2 : k ∈ Δ₂ := by
+      rw [Finmap.mem_def]
+      exact Multiset.mem_map_of_mem Sigma.fst he2
+    exact hd k hk1 hk2
+  rw [Multiset.Nodup.ext (Finmap.nodup_entries _)
+    (Multiset.nodup_add.2 ⟨Finmap.nodup_entries _,
+      Finmap.nodup_entries _, hdis⟩)]
+  rintro ⟨k, v⟩
+  rw [Multiset.mem_add, ← Finmap.mem_lookup_iff,
+    ← Finmap.mem_lookup_iff, ← Finmap.mem_lookup_iff,
+    Finmap.mem_lookup_union]
+  constructor
+  · rintro (h | ⟨_, h⟩)
+    · exact Or.inl h
+    · exact Or.inr h
+  · rintro (h | h)
+    · exact Or.inl h
+    · exact Or.inr ⟨fun hk => hd k hk
+        (Finmap.mem_of_lookup_eq_some h), h⟩
+
 /-- Erasing a typed CP process and its channel names yields a derivable
 one-sided CLL sequent. -/
 theorem HasType.derivable_eraseNames {Γ : Context Atom} {p : Proc Atom}
@@ -276,34 +308,8 @@ theorem HasType.derivable_eraseNames {Γ : Context Atom} {p : Proc Atom}
   have hunion : ∀ Δ₁ Δ₂ : Context Atom, Finmap.Disjoint Δ₁ Δ₂ →
       Context.eraseNames (Δ₁ ∪ Δ₂) = Δ₁.eraseNames + Δ₂.eraseNames := by
     intro Δ₁ Δ₂ hdisj
-    have hdis : Disjoint Δ₁.entries Δ₂.entries := by
-      refine Multiset.disjoint_left.mpr ?_
-      intro e he1 he2
-      obtain ⟨k, v⟩ := e
-      have hk1 : k ∈ Δ₁ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he1
-      have hk2 : k ∈ Δ₂ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he2
-      exact hdisj k hk1 hk2
-    have hentries : (Δ₁ ∪ Δ₂).entries = Δ₁.entries + Δ₂.entries := by
-      rw [Multiset.Nodup.ext (Finmap.nodup_entries _)
-        (Multiset.nodup_add.2 ⟨Finmap.nodup_entries _,
-          Finmap.nodup_entries _, hdis⟩)]
-      rintro ⟨k, v⟩
-      rw [Multiset.mem_add, ← Finmap.mem_lookup_iff,
-        ← Finmap.mem_lookup_iff, ← Finmap.mem_lookup_iff,
-        Finmap.mem_lookup_union]
-      constructor
-      · rintro (h | ⟨_, h⟩)
-        · exact Or.inl h
-        · exact Or.inr h
-      · rintro (h | h)
-        · exact Or.inl h
-        · exact Or.inr ⟨fun hk => hdisj k hk
-            (Finmap.mem_of_lookup_eq_some h), h⟩
-    simp only [Context.eraseNames, hentries, Multiset.map_add]
+    simp only [Context.eraseNames, Context.entries_union_of_disjoint hdisj,
+      Multiset.map_add]
   have hl0ne : ∀ x : PiCalculus.Name, PiCalculus.liftName 0 x ≠ .var 0 := by
     intro x hx
     cases x with
@@ -482,35 +488,6 @@ theorem HasType.rename {Γ : Context Atom} {p : Proc Atom}
     rw [Finmap.entries_insert_of_notMem (hnotK g hg Δ k hk)]
     simp only [Context.mapKeys, Finmap.entries_insert_of_notMem hk,
       Multiset.map_cons]
-  have hunionE : ∀ Δ₁ Δ₂ : Context Atom, Finmap.Disjoint Δ₁ Δ₂ →
-      (Δ₁ ∪ Δ₂).entries = Δ₁.entries + Δ₂.entries := by
-    intro Δ₁ Δ₂ hd
-    have hdis : Disjoint Δ₁.entries Δ₂.entries := by
-      refine Multiset.disjoint_left.mpr ?_
-      intro e he1 he2
-      obtain ⟨k, v⟩ := e
-      have hk1 : k ∈ Δ₁ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he1
-      have hk2 : k ∈ Δ₂ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he2
-      exact hd k hk1 hk2
-    rw [Multiset.Nodup.ext (Finmap.nodup_entries _)
-      (Multiset.nodup_add.2 ⟨Finmap.nodup_entries _,
-        Finmap.nodup_entries _, hdis⟩)]
-    rintro ⟨k, v⟩
-    rw [Multiset.mem_add, ← Finmap.mem_lookup_iff,
-      ← Finmap.mem_lookup_iff, ← Finmap.mem_lookup_iff,
-      Finmap.mem_lookup_union]
-    constructor
-    · rintro (h | ⟨_, h⟩)
-      · exact Or.inl h
-      · exact Or.inr h
-    · rintro (h | h)
-      · exact Or.inl h
-      · exact Or.inr ⟨fun hk => hd k hk
-          (Finmap.mem_of_lookup_eq_some h), h⟩
   have hdisjK : ∀ (g : PiCalculus.Name → PiCalculus.Name)
       (hg : Function.Injective g) (Δ₁ Δ₂ : Context Atom),
       Finmap.Disjoint Δ₁ Δ₂ →
@@ -525,8 +502,9 @@ theorem HasType.rename {Γ : Context Atom} {p : Proc Atom}
       Context.mapKeys g hg (Δ₁ ∪ Δ₂) = Δ₁.mapKeys g hg ∪ Δ₂.mapKeys g hg := by
     intro g hg Δ₁ Δ₂ hd
     apply Finmap.ext
-    rw [hunionE _ _ (hdisjK g hg Δ₁ Δ₂ hd)]
-    simp only [Context.mapKeys, hunionE _ _ hd, Multiset.map_add]
+    rw [Context.entries_union_of_disjoint (hdisjK g hg Δ₁ Δ₂ hd)]
+    simp only [Context.mapKeys, Context.entries_union_of_disjoint hd,
+      Multiset.map_add]
   have hliftK : ∀ (g : PiCalculus.Name → PiCalculus.Name)
       (hg : Function.Injective g) (Δ : Context Atom),
       Context.mapKeys (liftRename g) (hlinj g hg) Δ.lift = (Δ.mapKeys g hg).lift := by
@@ -654,35 +632,6 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
     intro Δ h
     obtain ⟨x, hx, hxy⟩ := (hmemL Δ _).mp h
     exact hl0ne x hxy
-  have hunionE : ∀ Δ₁ Δ₂ : Context Atom, Finmap.Disjoint Δ₁ Δ₂ →
-      (Δ₁ ∪ Δ₂).entries = Δ₁.entries + Δ₂.entries := by
-    intro Δ₁ Δ₂ hd
-    have hdis : Disjoint Δ₁.entries Δ₂.entries := by
-      refine Multiset.disjoint_left.mpr ?_
-      intro e he1 he2
-      obtain ⟨k, v⟩ := e
-      have hk1 : k ∈ Δ₁ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he1
-      have hk2 : k ∈ Δ₂ := by
-        rw [Finmap.mem_def]
-        exact Multiset.mem_map_of_mem Sigma.fst he2
-      exact hd k hk1 hk2
-    rw [Multiset.Nodup.ext (Finmap.nodup_entries _)
-      (Multiset.nodup_add.2 ⟨Finmap.nodup_entries _,
-        Finmap.nodup_entries _, hdis⟩)]
-    rintro ⟨k, v⟩
-    rw [Multiset.mem_add, ← Finmap.mem_lookup_iff,
-      ← Finmap.mem_lookup_iff, ← Finmap.mem_lookup_iff,
-      Finmap.mem_lookup_union]
-    constructor
-    · rintro (h | ⟨_, h⟩)
-      · exact Or.inl h
-      · exact Or.inr h
-    · rintro (h | h)
-      · exact Or.inl h
-      · exact Or.inr ⟨fun hk => hd k hk
-          (Finmap.mem_of_lookup_eq_some h), h⟩
   have hmk : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ : Context Atom),
       (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
       ∃ Δ' : Context Atom,
@@ -731,7 +680,8 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
       Finmap.Disjoint Δ₁ Δ₂ → Finmap.Disjoint Δ₁' Δ₂' →
       (Δ₁' ∪ Δ₂').entries = (Δ₁ ∪ Δ₂).entries.map (fun e => ⟨g e.1, e.2⟩) := by
     intro g Δ₁ Δ₂ Δ₁' Δ₂' h1 h2 hd hd'
-    rw [hunionE _ _ hd', hunionE _ _ hd, h1, h2, Multiset.map_add]
+    rw [Context.entries_union_of_disjoint hd',
+      Context.entries_union_of_disjoint hd, h1, h2, Multiset.map_add]
   have hinjL : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ : Context Atom),
       (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
       ∀ x, (x = .var 0 ∨ ∃ x₀ ∈ Δ, PiCalculus.liftName 0 x₀ = x) →
@@ -750,6 +700,20 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         have heq : g x₀ = g y₀ := hl0inj hxy
         have heqx : x₀ = y₀ := hg x₀ hx₀ y₀ hy₀ heq
         rw [heqx]
+  have hinjLift : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ : Context Atom)
+      (a : Logic.CLL.Proposition Atom),
+      (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
+      ∀ x ∈ (Δ.lift).insert (.var 0) a, ∀ y ∈ (Δ.lift).insert (.var 0) a,
+      liftRename g x = liftRename g y → x = y := by
+    intro g Δ a hg x hx y hy hxy
+    have hcases : ∀ z ∈ (Δ.lift).insert (.var 0) a,
+        z = .var 0 ∨ ∃ z₀ ∈ Δ, PiCalculus.liftName 0 z₀ = z := by
+      intro z hz
+      rw [Finmap.mem_insert] at hz
+      obtain rfl | hz := hz
+      · exact Or.inl rfl
+      · exact Or.inr ((hmemL Δ _).mp hz)
+    exact hinjL g Δ hg x (hcases x hx) y (hcases y hy) hxy
   have key : ∀ {Δ : Context Atom} {q : Proc Atom}, HasType Δ q →
       ∀ (g : PiCalculus.Name → PiCalculus.Name),
       (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
@@ -857,50 +821,12 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
                 (fun e => ⟨liftRename g e.1, e.2⟩) :=
           himgIns (liftRename g) _ _ (.var 0) a.dual hLiftΔ (hvar0 Δ) hgkΔ
         rw [hlr0] at hInsΓ hInsΔ
-        have hgPΓ : ∀ x ∈ ((Γ.lift).insert (.var 0) a),
-            ∀ y ∈ ((Γ.lift).insert (.var 0) a),
-            liftRename g x = liftRename g y → x = y := by
-          intro x hx y hy hxy
-          have hx' :
-              x = .var 0 ∨ ∃ x₀ ∈ Γ, PiCalculus.liftName 0 x₀ = x := by
-            rw [Finmap.mem_insert] at hx
-            obtain rfl | hx := hx
-            · exact Or.inl rfl
-            · obtain ⟨x₀, hx₀, heq⟩ := (hmemL Γ _).mp hx
-              exact Or.inr ⟨x₀, hx₀, heq⟩
-          have hy' :
-              y = .var 0 ∨ ∃ y₀ ∈ Γ, PiCalculus.liftName 0 y₀ = y := by
-            rw [Finmap.mem_insert] at hy
-            obtain rfl | hy := hy
-            · exact Or.inl rfl
-            · obtain ⟨y₀, hy₀, heq⟩ := (hmemL Γ _).mp hy
-              exact Or.inr ⟨y₀, hy₀, heq⟩
-          exact hinjL g Γ hgΓ x hx' y hy' hxy
-        have hgPΔ : ∀ x ∈ ((Δ.lift).insert (.var 0) a.dual),
-            ∀ y ∈ ((Δ.lift).insert (.var 0) a.dual),
-            liftRename g x = liftRename g y → x = y := by
-          intro x hx y hy hxy
-          have hx' :
-              x = .var 0 ∨ ∃ x₀ ∈ Δ, PiCalculus.liftName 0 x₀ = x := by
-            rw [Finmap.mem_insert] at hx
-            obtain rfl | hx := hx
-            · exact Or.inl rfl
-            · obtain ⟨x₀, hx₀, heq⟩ := (hmemL Δ _).mp hx
-              exact Or.inr ⟨x₀, hx₀, heq⟩
-          have hy' :
-              y = .var 0 ∨ ∃ y₀ ∈ Δ, PiCalculus.liftName 0 y₀ = y := by
-            rw [Finmap.mem_insert] at hy
-            obtain rfl | hy := hy
-            · exact Or.inl rfl
-            · obtain ⟨y₀, hy₀, heq⟩ := (hmemL Δ _).mp hy
-              exact Or.inr ⟨y₀, hy₀, heq⟩
-          exact hinjL g Δ hgΔ x hx' y hy' hxy
         have hp' : HasType ((Γ'.lift).insert (.var 0) a)
             (p.rename (liftRename g)) :=
-          ihp (liftRename g) hgPΓ _ hInsΓ
+          ihp (liftRename g) (hinjLift g Γ a hgΓ) _ hInsΓ
         have hq' : HasType ((D'.lift).insert (.var 0) a.dual)
             (q.rename (liftRename g)) :=
-          ihq (liftRename g) hgPΔ _ hInsΔ
+          ihq (liftRename g) (hinjLift g Δ a.dual hgΔ) _ hInsΔ
         rw [heq]
         exact HasType.cut hp' hq' hd'
     | @tensor Γ Δ x a b p q hp hq hdisj hxΓ hxΔ ihp ihq =>
@@ -974,28 +900,9 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
                 (fun e => ⟨liftRename g e.1, e.2⟩) :=
           himgIns (liftRename g) _ _ (.var 0) a hLiftΓ (hvar0 Γ) hgkΓ
         rw [hlr0] at hInsΓ
-        have hgPΓ : ∀ x ∈ ((Γ.lift).insert (.var 0) a),
-            ∀ y ∈ ((Γ.lift).insert (.var 0) a),
-            liftRename g x = liftRename g y → x = y := by
-          intro x hx y hy hxy
-          have hx' :
-              x = .var 0 ∨ ∃ x₀ ∈ Γ, PiCalculus.liftName 0 x₀ = x := by
-            rw [Finmap.mem_insert] at hx
-            obtain rfl | hx := hx
-            · exact Or.inl rfl
-            · obtain ⟨x₀, hx₀, heq⟩ := (hmemL Γ _).mp hx
-              exact Or.inr ⟨x₀, hx₀, heq⟩
-          have hy' :
-              y = .var 0 ∨ ∃ y₀ ∈ Γ, PiCalculus.liftName 0 y₀ = y := by
-            rw [Finmap.mem_insert] at hy
-            obtain rfl | hy := hy
-            · exact Or.inl rfl
-            · obtain ⟨y₀, hy₀, heq⟩ := (hmemL Γ _).mp hy
-              exact Or.inr ⟨y₀, hy₀, heq⟩
-          exact hinjL g Γ hgΓ x hx' y hy' hxy
         have hp' : HasType ((Γ'.lift).insert (.var 0) a)
             (p.rename (liftRename g)) :=
-          ihp (liftRename g) hgPΓ _ hInsΓ
+          ihp (liftRename g) (hinjLift g Γ a hgΓ) _ hInsΓ
         have hsubP : ∀ k ∈ Δ.insert x b,
             k ∈ (Γ ∪ Δ).insert x (.tensor a b) := by
           intro k hk

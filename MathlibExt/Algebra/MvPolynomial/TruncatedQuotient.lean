@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -122,7 +122,6 @@ private theorem exists_comb_mul_u (hab : a < b) (c : Fin b → ℤ) :
     ∃ c' : Fin b → ℤ, comb (p := p) (n := n) (a := a) c * u = comb c' := by
   classical
   obtain ⟨b', rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
-
   refine ⟨Fin.cons 0 (fun i : Fin b' => c (Fin.castSucc i)) +
     Pi.single ⟨a, hab⟩ (c (Fin.last b')), ?_⟩
   rw [comb_add, comb_single]

@@ -1,9 +1,16 @@
 # Frobenius numbers of consecutive star numbers
 
 - [Star numbers](star.md)
+- [Successive star numbers](star-succ-eq.md)
+- [Star succ mul inverse mod Eq](star-succ-mul-inverse-mod-eq.md)
 - [Representation count for three consecutive star numbers](star-rep-count.md)
 - [$p$-Frobenius number of three consecutive star numbers](is-pfrobenius-star-number.md)
 - [$p$-Sylvester number of three consecutive star numbers](p-sylvester-star-count.md)
+- [Star Rep Count eq nat Card](star-rep-count-eq-nat-card.md)
+- [Is PFrobenius Star Number iff](is-pfrobenius-star-number-iff.md)
+- [Star Rep Count le add mul](star-rep-count-le-add-mul.md)
+- [Star Rep Count Candidates](star-rep-count-candidates.md)
+- [Star Rep Count eq star Rep Count Candidates](star-rep-count-eq-star-rep-count-candida.md)
 - [Three consecutive star numbers are relatively prime](gcd-star-succ-succ.md)
 - [Frobenius numbers of three consecutive star numbers for $6 \le n \le 9$](exists-is-pfrobenius-number-star-of-le-n.md)
 - [Frobenius numbers of three consecutive star numbers for $n \ge 10$](exists-is-pfrobenius-number-star-of-ten.md)

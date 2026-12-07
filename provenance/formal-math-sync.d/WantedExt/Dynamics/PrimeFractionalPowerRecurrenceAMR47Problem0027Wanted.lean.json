@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/PrimeFractionalPowerRecurrenceAMR47Problem0027Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b4523e54f6765f51f0bd32413e9343d5147cec7ceb573d4761b76c67b86c820", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a67a5174f2f9ec2964cf1bc6f44818a0f4bbac101caecbea646aa15c05e8fe15"}
+  ]
+}

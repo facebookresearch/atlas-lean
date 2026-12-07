@@ -20,3 +20,5 @@ the standard Gaussian on $\mathbb{R}^n$.
 - [A product of measures with densities](pi-with-density.md)
 - [Tonelli for products](lintegral-fintype-prod-eq-prod.md): used to compare the two sides on boxes.
 - [Iterated integrals of a product of one-variable functions](lmarginal-prod.md): the same computation, one coordinate at a time.
+- [Absolute continuity of finite products of probability measures](pi-absolutely-continuous-fintype.md): products of probability measures keep absolute continuity factor by factor.
+- [Marginal of a measure with density on a finite product](map-remove-nth-with-density.md): deleting a coordinate of a measure with density integrates the density in that coordinate.

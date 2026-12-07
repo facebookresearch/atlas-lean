@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/HierarchyStrictness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21a304c14a9dbce03e49f4b26964cac1e32e25c00bd3bfa5615778c2bc1a9a41", "rationale": "Also: Move the proved `hierarchy_strict` to CSLibExt/TheoryOfComputation/HierarchyStrictness.lean and re-export it here.", "upstream_sha256": "d16ca2015201790681b2084bd6e81de40b4906586bbd9a7269ac687c949ed02d"}
+  ]
+}

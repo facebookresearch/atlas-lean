@@ -1,3 +1,5 @@
 # Feasible instances of MAXIMUM DISTINGUISHED ONES
 
-An instance is feasible when some satisfying assignment sets at least $K$ variables of $Z$ to true (variables beyond the assignment read as false).
+Some assignment of length `|X| + |Z|` satisfies every clause and sets at least `K` variables
+of `Z` (the variables `|X|, …, |X| + |Z| - 1`) to true (variables beyond the assignment read as
+false).

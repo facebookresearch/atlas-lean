@@ -447,9 +447,16 @@ array `U n i / Bₙ` fails the Lindeberg condition. -/
 theorem not_lindeberg_dominantSizes {μ : Measure Ω} [IsProbabilityMeasure μ]
     (U : ℕ → ℕ → Ω → ℝ) {c : ℝ} (hc : 0 < c)
     (hmeas : ∀ n, ∀ i ∈ range n, Measurable (U n i))
-    (hint2 : ∀ n, ∀ i ∈ range n, Integrable (fun ω => (U n i ω) ^ 2) μ)
     (hvar : ∀ n, ∀ i ∈ range n, ∫ ω, (U n i ω) ^ 2 ∂μ = c * dominantSizes n i) :
     ¬ LindebergConditionTriangular (fun n i ω => U n i ω / √(rowVariance U μ n)) μ := by
+  have hint2 : ∀ n, ∀ i ∈ range n, Integrable (fun ω => (U n i ω) ^ 2) μ := fun n i hi => by
+    by_contra h
+    have hd : 0 < dominantSizes n i := by
+      unfold dominantSizes; split_ifs with h0
+      exacts [mem_range.1 (h0 ▸ hi), one_pos]
+    have := hvar n i hi
+    rw [integral_undef h] at this
+    linarith [mul_pos hc (Nat.cast_pos.2 hd : (0 : ℝ) < dominantSizes n i)]
   have hV : ∀ n, rowVariance U μ n = c * totalSize dominantSizes n := by
     intro n
     rw [rowVariance, totalSize, Nat.cast_sum, mul_sum]

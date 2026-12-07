@@ -259,16 +259,17 @@ theorem measureReal_empiricalMDP_largeRowError (M : MDP S A ℝ) (hM : M.Stochas
 variable [Nonempty S] [Nonempty A]
 
 /-- **Generative-model sample bound (restricted, non-minimax).** For each state-action pair,
-take `n > 0` independent samples with the true next-state law. With rewards in `[0,1]`, if
-`n ≥ 2 (|S| + log (|S||A|/δ)) / η²`, then with probability at least `1 - δ` every empirical
-row has `L¹` error at most `η`, and the optimal action values differ by at most `γη/(1-γ)²`.
+take `n > 0` independent samples with the true next-state law. Let `0 ≤ γ < 1`, `η > 0` and
+`δ > 0`. With rewards in `[0,1]`, if `n ≥ 2 (|S| + log (|S||A|/δ)) / η²`, then with probability
+at least `1 - δ` every empirical row has `L¹` error at most `η`, and the optimal action values
+differ by at most `γη/(1-γ)²`.
 The two conclusions hold on the same event. Neither cross-row independence nor an upper bound
-on `η` is needed. The proof unions over subsets of next states and then uses the simulation
-lemma. It does not give the minimax sample complexity.
+on `η` is needed. It does not give the minimax sample complexity.
 
 Source: Agarwal, Brantley, Jiang, Kakade, and Sun, *Reinforcement Learning: Theory and Algorithms*,
-June 27, 2026 draft, Proposition 2.1 and Lemmas 2.2–2.3. The subset union bound gives the
-additive sample threshold. -/
+June 27, 2026 draft, Lemmas 2.2–2.3; cf. Proposition 2.1, which assumes
+`N ≥ c|S| log(c|S||A|/δ) / ((1-γ)⁴ ε²)` samples per state–action pair, for an accuracy
+`ε ∈ (0, 1/(1-γ))` and an unspecified absolute constant `c`. -/
 theorem measureReal_empiricalMDP_accurate (M : MDP S A ℝ) (hM : M.Stochastic)
     (X : S → A → Fin n → Ω → S) (hX : ∀ s a i, Measurable (X s a i))
     (hI : ∀ s a, iIndepFun (X s a) μ)
