@@ -9,4 +9,5 @@ Sparse Bayesian multiple regression of a phenotype on all genotyped variants at 
 - [Proportion Variance Explained](proportion-variance-explained.md)
 - [Calibrated Effect Variance](calibrated-effect-variance.md)
 - [Uniform Odds Density](uniform-odds-density.md)
+- [Pve calibrated effect size prior](pve-calibrated-effect-size-prior-2.md)
 - [Prior on effect size calibrated by the proportion of variance explained](pve-calibrated-effect-size-prior.md)
