@@ -21,7 +21,10 @@ namespace WantedExt.Biology.McKendrickMaturationWanted
 
 open MeasureTheory
 
-/-- Coefficients and initial data for the maturation models. All scalar bounds are real,
+/-- Coefficients and initial data for the maturation models: the ageing rate `V`, the
+mortality `μ`, the maturation-age density `K`, the clearance `γ`, the initial age density
+`f` and the history `ρ` (functions `ℝ → ℝ`), the influx `F : ℝ × ℝ → ℝ`, and the real
+numbers `β`, `t₀`, `Vmin`, `Vmax`, `Vstar`, `γmax` and `x₀`. All scalar bounds are real,
 hence finite. The values of the age density at negative ages are unused. -/
 structure Parameters where
   V : ℝ → ℝ
@@ -39,8 +42,11 @@ structure Parameters where
   x₀ : ℝ
   ρ : ℝ → ℝ
 
-/-- Shared restrictions, including a Lebesgue probability density on nonnegative ages.
-`IntegrableOn` includes almost-everywhere strong measurability and absolute integrability. -/
+/-- Shared restrictions: `β > 0`; `V` is continuous with `0 < Vmin ≤ V t ≤ Vmax` for every
+`t` and `V t = Vstar` for `t ≤ t₀`; `μ` is continuous and nonnegative; and `K` is a Lebesgue
+probability density on nonnegative ages: `K a ≥ 0` for `a ≥ 0`, `K` is integrable on
+`[0, ∞)` and `∫_{[0,∞)} K = 1`. `IntegrableOn` includes almost-everywhere strong
+measurability and absolute integrability. -/
 structure AdmissibleParameters (p : Parameters) : Prop where
   birth_positive : 0 < p.β
   ageing_continuous : Continuous p.V
@@ -53,36 +59,44 @@ structure AdmissibleParameters (p : Parameters) : Prop where
   density_integrable : IntegrableOn p.K (Set.Ici 0) volume
   density_normalized : (∫ a in Set.Ici (0 : ℝ), p.K a) = 1
 
-/-- The maturation-age survival function. -/
+/-- The maturation-age survival function `S(a) = 1 - ∫₀ᵃ K(σ) dσ`. -/
 noncomputable def survival (p : Parameters) (a : ℝ) : ℝ :=
   1 - ∫ σ in (0 : ℝ)..a, p.K σ
 
-/-- The maturation hazard along an ageing path at time `t`. -/
+/-- The maturation hazard along an ageing path at time `t`: `h_t(a) = V(t) K(a) / S(a)`,
+with `S` the survival function. -/
 noncomputable def hazard (p : Parameters) (t a : ℝ) : ℝ :=
   p.V t * p.K a / survival p a
 
-/-- The number of immature individuals maturing per unit time. -/
+/-- The number of immature individuals maturing per unit time,
+`∫_{[0,∞)} h_t(a) n(t, a) da`, with `h_t` the hazard. -/
 noncomputable def maturationInflux (p : Parameters) (n : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ a in Set.Ici (0 : ℝ), hazard p t a * n t a
 
-/-- Age accumulated over the preceding `φ` units of time. -/
+/-- Age accumulated over the preceding `φ` units of time at the ageing rate `V`:
+`a_t(φ) = ∫_{t-φ}^t V(s) ds`. -/
 noncomputable def accumulatedAge (p : Parameters) (t φ : ℝ) : ℝ :=
   ∫ s in (t - φ)..t, p.V s
 
-/-- The integrand in the distributed-delay influx, before multiplication by `V(t)`. -/
+/-- The integrand in the distributed-delay influx, before multiplication by `V(t)`:
+`K(a_t(φ)) · (β x(t - φ) / V(t - φ)) · exp(-∫_{t-φ}^t μ(x(s)) ds)`, with `a_t(φ)` the
+accumulated age. -/
 noncomputable def delayKernel (p : Parameters) (x : ℝ → ℝ) (t φ : ℝ) : ℝ :=
   p.K (accumulatedAge p t φ) * (p.β * x (t - φ) / p.V (t - φ)) *
     Real.exp (-(∫ s in (t - φ)..t, p.μ (x s)))
 
-/-- The distributed-delay maturation influx. -/
+/-- The distributed-delay maturation influx `x̄(t) = V(t) ∫_{[0,∞)} k_t(φ) dφ`, with `k_t`
+the delay kernel. -/
 noncomputable def delayInflux (p : Parameters) (x : ℝ → ℝ) (t : ℝ) : ℝ :=
   p.V t * ∫ φ in Set.Ici (0 : ℝ), delayKernel p x t φ
 
-/-- A classical solution of the age-structured equations on the interior
-`t > t₀`, `a > 0`, with birth boundary and initial data on their closed domains.
-Joint continuity of `n` on the closed time–age domain links the interior to these
-data; right continuity of `x` at `t₀` links its future values to its value there.
-The coupling integral is required to be finite at every real time. -/
+/-- A classical solution of the age-structured equations: `n` is jointly continuous on
+`[t₀, ∞) × [0, ∞)`, `x` is right-continuous at `t₀`, `S(a) > 0` for `a ≥ 0`, and the coupling
+integrand `a ↦ h_t(a) n(t, a)` is integrable on `[0, ∞)` at every real time `t`; for `t > t₀`
+and `a > 0` both partial derivatives of `n` exist and
+`∂ₜn(t, a) + V(t) ∂ₐn(t, a) = -(μ(x(t)) + h_t(a)) n(t, a)`; `V(t) n(t, 0) = β x(t)` for
+`t ≥ t₀`; `n(t₀, a) = f(a)` and `f(a) ≥ 0` for `a ≥ 0`;
+`x'(t) = F(x(t), ∫_{[0,∞)} h_t(a) n(t, a) da) - γ(x(t)) x(t)` for `t > t₀`; and `x(0) = x₀`. -/
 structure IsAgeStructuredSolution (p : Parameters) (n : ℝ → ℝ → ℝ)
     (x : ℝ → ℝ) : Prop where
   density_continuous : ContinuousOn (Function.uncurry n) (Set.Ici p.t₀ ×ˢ Set.Ici 0)
@@ -100,10 +114,13 @@ structure IsAgeStructuredSolution (p : Parameters) (n : ℝ → ℝ → ℝ)
     HasDerivAt x (p.F (x t, maturationInflux p n t) - p.γ (x t) * x t) t
   mature_initial : x 0 = p.x₀
 
-/-- A solution of the separately specified delay initial-value problem.
-The history conditions concern only `(-∞, t₀]`; right continuity of `x` at `t₀`
-links the future solution to `ρ(t₀)`. Integrability of both the inner
-mortality integral and the outer kernel excludes totalized divergent integrals. -/
+/-- A solution of the separately specified delay initial-value problem: `x` is
+right-continuous at `t₀`; `F` and `γ` are `C¹`, `F(u, v) > 0` when `u > 0` or `v > 0`,
+`F(0, 0) = 0` and `γ(u) < γmax` for every `u`; the history `ρ` is bounded and uniformly
+continuous on `(-∞, t₀]`; for `t > t₀`, `s ↦ μ(x(s))` is interval integrable on
+`[t - φ, t]` for every `φ ≥ 0` and the delay kernel `φ ↦ k_t(φ)` is integrable on `[0, ∞)`;
+`x'(t) = F(x(t), x̄(t)) - γ(x(t)) x(t)` for `t > t₀`, with `x̄` the delay influx; and
+`x(s) = ρ(s)` for `s ≤ t₀`. -/
 structure IsDelaySolution (p : Parameters) (x : ℝ → ℝ) : Prop where
   mature_initial_continuous : ContinuousWithinAt x (Set.Ici p.t₀) p.t₀
   influx_C1 : ContDiff ℝ 1 p.F
