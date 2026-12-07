@@ -165,8 +165,9 @@ variable [Fintype S]
 def poolSucc (E : EffectiveTS Atom S X) (P : Finset Atom) (x : X) : Finset X :=
   ((Finset.univ : Finset S) ×ˢ P).biUnion (E.succ x)
 
-/-- The configurations reached from `init` along words with atoms in `P`, computed by
-exploring the finite universe `E.univ P`. -/
+/-- Run `(E.univ P).card` rounds of pool-restricted exploration from `init`; when every state in
+`init` has its atoms in `P`, this equals the set of states reachable from `init` along words with
+atoms in `P` (see `mem_reachPool_iff`). -/
 def reachPool (E : EffectiveTS Atom S X) (P : Finset Atom) (init : Finset X) : Finset X :=
   explore (E.poolSucc P) init (E.univ P).card
 
@@ -204,6 +205,8 @@ theorem reflTransGen_poolSucc_iff (E : EffectiveTS Atom S X) {P : Finset Atom} {
       refine Relation.ReflTransGen.head (E.mem_poolSucc.mpr ⟨p, hw p (by simp), hs⟩) ?_
       exact ih fun q hq => hw q (by simp [hq])
 
+/-- Exactness of `reachPool`: when every state in `init` has its atoms in `P`, `E.reachPool P init`
+is the exact set of states reachable from `init` along words with atoms in `P`. -/
 theorem mem_reachPool_iff (E : EffectiveTS Atom S X) {P : Finset Atom} {init : Finset X}
     (hinit : ∀ x ∈ init, E.atoms x ⊆ P) {y : X} :
     y ∈ E.reachPool P init ↔

@@ -195,14 +195,14 @@ structure Candidate (S : Type*) where
   desc : RADesc S (Fin n) r
 
 /-- The DRA candidates of size `m`: at most `m` states with a single initial state, between `1`
-and `m` registers, and at most `m` rules, each with a guard of depth at most `m`. Small
-candidates come first: the number of states, then the number of registers, increases. -/
+and `m` registers, and at most `m` rules, each with a guard of depth at most `m`, enumerated in
+increasing order of state count `n`, initial state `q₀`, and register count `r`. -/
 def candidates (S : Type*) [FinEnum S] (m : ℕ) : List (Candidate S) :=
   (List.range (m + 1)).flatMap fun n => (List.finRange n).flatMap fun q₀ =>
     ((List.range m).map (· + 1)).flatMap fun r => (List.finRange n).sublists.flatMap fun acc =>
       (listsUpTo (allRules S n r m) m).map fun rules => ⟨n, r, ⟨[q₀], acc, rules⟩⟩
 
-/-- Every candidate has a positive number of registers. -/
+/-- Every enumerated candidate has a positive number of registers. -/
 theorem r_pos_of_mem_candidates {m : ℕ} {c : Candidate S} (hc : c ∈ candidates S m) :
     0 < c.r := by
   simp only [candidates, List.mem_flatMap, List.mem_map, List.mem_range] at hc
@@ -218,9 +218,9 @@ theorem toRA_eq_of {Q Atom : Type*} {r : ℕ} (D : RADesc S Q r)
   simp only [RADesc.toRA, RegisterAutomaton.mk.injEq]
   exact ⟨Set.ext h₁, Set.ext h₂, Set.ext h₃⟩
 
-/-- **Completeness of the enumeration.** Every deterministic register automaton over equality
-atoms with finitely many control states and `r ≥ 1` registers is, up to renaming its states,
-described by some candidate with `r` registers and as many states. -/
+/-- **Completeness of the enumeration.** For every deterministic register automaton `A` over
+equality atoms with finitely many control states and `r ≥ 1` registers, some enumerated candidate
+has `r` registers, `Nat.card Q` states, deterministic transitions, and the same language as `A`. -/
 theorem exists_mem_candidates {Q Atom : Type*} [Finite Q] {r : ℕ}
     (A : RegisterAutomaton (eqStructure Atom) S Q r) (hr : 0 < r) (hdet : A.IsDeterministic) :
     ∃ m, ∃ c ∈ candidates S m, c.r = r ∧ c.n = Nat.card Q ∧
