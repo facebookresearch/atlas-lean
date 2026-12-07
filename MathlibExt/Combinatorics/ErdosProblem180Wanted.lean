@@ -293,8 +293,8 @@ If the `G ∈ F` chosen by the conjecture is `K_{1,2}`, the matching graph on `n
 vertices avoids `G` and has at least `C + 1` edges; if it is `2 K_2`, the star on `n₀ + C + 2`
 vertices avoids `G` and has at least `C + 1` edges. In both cases `edgeCount Ga ≤ C * edgeCount Fa`
 fails for every `F`-free `Fa` on the same vertex set, whatever `C > 0` and `n₀` are. Source:
-Erdős Problems #180, https://www.erdosproblems.com/180; OpenAI, Ten Advances in Mathematics and
-Theoretical Computer Science, Chapter 10 (2026), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
+Erdős Problems #180, https://www.erdosproblems.com/180 (accessed 7 December 2026);
+OpenAI, Ten Advances in Mathematics and Theoretical Computer Science, Chapter 10 (2026), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h
