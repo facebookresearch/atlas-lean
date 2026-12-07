@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PeriodicGroupFiniteMaximalSubgroupKourovka3Problem9Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "343ffab52f11d923488a69f91201fcf5e19e026c4aebb17abbbd470b238e2cc7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6c4b216137ff18224f93833a4f179042bafe47b6f3fb64a0afed41023786ddf2"}
+  ]
+}

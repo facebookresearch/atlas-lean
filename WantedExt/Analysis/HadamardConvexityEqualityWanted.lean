@@ -29,7 +29,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.HadamardConvexityEqualityWanted
 
-/-! Source record `AMR-022-2018` (Problem 2.18). -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-2018`), CC BY 4.0 (Problem 2.18). -/
 
 /-- Log maximum modulus L(s) = log M(e^s, f). -/
 noncomputable def logMaxModulus (f : ℂ → ℂ) (s : ℝ) : ℝ :=
