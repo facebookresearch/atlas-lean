@@ -14,6 +14,7 @@
 - [Nested encryption is secure when all but one key is revealed](nested-encryption-security.md)
 - [Semantic security implies security against parity prediction](parity-prediction-from-semantic-security.md)
 - [Perfectly secret ciphers have zero semantic-security advantage](perfect-secrecy-zero-semantic-advantage.md)
+- [Ptxt Game](ptxt-game.md)
 - [Plaintext integrity (fresh-message unforgeability)](plaintext-integrity.md)
 - [Encrypt-then-MAC with an unauthenticated IV loses ciphertext integrity](partial-tag-encrypt-then-mac.md)
 - [The one-block PRF cipher is not CCA secure](one-block-prf-cipher-not-cca.md)

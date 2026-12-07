@@ -4,7 +4,11 @@ Let $E$ be the set of candidate regulatory edges (transcription factor, target g
 
 $$\bar r_i = \frac{1}{M}\sum_{j=1}^{M} P_{i,j},$$
 
-and the **community network** lists edges in increasing order of $\bar r_i$ (a Borda count). The rule uses only ranks, so it is invariant under any strictly increasing transformation of each method's internal confidence scores and needs no calibration across methods.
+and the **community network** lists edges in increasing order of $\bar r_i$ (a Borda count).
+
+## Remarks
+
+The rule uses only ranks, so it is invariant under any strictly increasing transformation of each method's internal confidence scores and needs no calibration across methods.
 
 ## Evaluation
 

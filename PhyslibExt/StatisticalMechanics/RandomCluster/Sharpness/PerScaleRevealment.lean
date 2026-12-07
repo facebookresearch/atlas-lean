@@ -183,20 +183,11 @@ lemma psr_revealAdapt_le_connBox_frontier {μ : ConfigSpace E → ℝ} (hpos : �
           + Lindeberg.mean μ
             (fun X => if ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k)
                       then (1 : ℝ) else 0) := by
-  classical
-  obtain ⟨σ, hσ⟩ := clusterOrder_exists (TopIncident endU endV (vertexBoundary d k)) nE hnE
-  have hm1 : 1 ≤ (Finset.univ.filter (TopIncident endU endV (vertexBoundary d k))).card :=
-    Finset.Nonempty.card_pos hne
-  have hmn : (Finset.univ.filter (TopIncident endU endV (vertexBoundary d k))).card ≤ nE := by
-    rw [← hnE, ← Finset.card_univ]; exact Finset.card_filter_le _ _
-  set e : E := σ ⟨(Finset.univ.filter (TopIncident endU endV (vertexBoundary d k))).card - 1,
-      by omega⟩ with hedef
-  have hsymm : (σ.symm e : ℕ) =
-      (Finset.univ.filter (TopIncident endU endV (vertexBoundary d k))).card - 1 := by
-    rw [hedef, Equiv.symm_apply_apply]
-  have htop : TopIncident endU endV (vertexBoundary d k) e := by rw [hσ e, hsymm]; omega
-  refine ⟨σ, e, htop, ?_⟩
-  exact psr_revealAdapt_le_connBox_of_pos hpos hμ1 σ hinj hcoh hadj k n hσ e (by rw [hsymm])
+  obtain ⟨σ, e, htop, hfront⟩ := frontierConn_clusterOrder endU endV
+    (vertexBoundary d k) (vertexBoundary d n) nE hnE hne
+  exact ⟨σ, e, htop, revealAdapt_le_connBox hpos hμ1 σ
+    (indicatorConn endU endV (vertexBoundary d k) (vertexBoundary d n))
+    hinj hcoh hadj k e hfront⟩
 
 end Lattice
 

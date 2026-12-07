@@ -18,10 +18,6 @@ $$\max_j \bigl\lvert u_j^n - u(x_j, t_n)\bigr\rvert \le \varepsilon_0 + \frac{T}
 because the local truncation error is at most $\tfrac{\Delta t}{2}$ times the bracket, by Taylor's theorem, and the error grows by at most
 that per step. The values are nodal samples; for $D = 0$ this is the periodic upwind step.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - L. R. Hellevik, *Numerical Methods for Engineers*, NTNU, Section 7.3, criterion for positive coefficients, Equations 7.18–7.21, <https://leifh.folk.ntnu.no/teaching/tkt4140/>.

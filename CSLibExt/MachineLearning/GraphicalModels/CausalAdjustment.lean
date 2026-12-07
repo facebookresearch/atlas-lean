@@ -402,16 +402,22 @@ theorem joint_eq_intervene_mul_cpt {k : Fin n} {a : α} {x : Fin n → α}
     mul_comm, hx]
   rfl
 
+omit [Nonempty α] in
+/-- A set `N` whose members are exactly the nodes that are not descendants of any node of `A` is
+ancestral. -/
+private lemma isAncestral_of_mem_iff_not_isDescendant (A : Finset (Fin n)) {N : Finset (Fin n)}
+    (hN : ∀ j, j ∈ N ↔ ∀ m ∈ A, ¬b.IsDescendant m j) : b.IsAncestral N := by
+  intro i j hE hj
+  rw [hN] at hj ⊢
+  exact fun m hm hi => hj m hm (Relation.ReflTransGen.tail hi hE)
+
 /-- **The intervention `do(X_k = a)` does not change the law of the non-descendants of `k`.** -/
 theorem marginal_intervene_of_not_isDescendant [Fintype α] (k : Fin n) (a : α)
     {S : Finset (Fin n)} (hS : ∀ i ∈ S, ¬b.IsDescendant k i) (x' : Fin n → α) :
     marginal (b.intervene k a).joint ↑S x' = marginal b.joint ↑S x' := by
   classical
   set N := univ.filter fun j => ¬b.IsDescendant k j
-  have hN : b.IsAncestral N := by
-    intro i j hE hj
-    simp only [N, mem_filter, mem_univ, true_and] at hj ⊢
-    exact fun hi => hj (Relation.ReflTransGen.tail hi hE)
+  have hN : b.IsAncestral N := b.isAncestral_of_mem_iff_not_isDescendant {k} fun j => by simp [N]
   have hN' : (b.intervene k a).IsAncestral N := by
     intro i j hE hj
     refine hN ?_ hj
@@ -425,6 +431,17 @@ theorem marginal_intervene_of_not_isDescendant [Fintype α] (k : Fin n) (a : α)
   have hjk : j ≠ k := fun h => (mem_filter.1 hj).2 (h ▸ .refl)
   simp [intervene, hjk]
   rfl
+
+omit [Nonempty α] in
+/-- If `u → r` is an arrow and `r ≠ u`, then not every path from `r` to `u` beginning with an
+arrow into `r` is blocked by `S`: the path `[r, u]` has no interior node. -/
+private lemma not_forall_pathBlocked_of_edge {S : Set (Fin n)} {r u : Fin n} (hru : r ≠ u)
+    (hE : b.Edge u r) :
+    ¬∀ p, b.IsPath r u p → (∃ h : 1 < p.length, b.Edge p[1] r) → b.PathBlocked S p := by
+  intro h
+  obtain ⟨i, hi, -⟩ := h [r, u] ⟨by simp [hru], List.IsChain.cons_cons (Or.inr hE) (.singleton _),
+    rfl, rfl⟩ ⟨by simp, hE⟩
+  simp at hi
 
 /-- **The back-door adjustment** (Pearl 1995; Pearl 2009, Theorem 3.3.2): if the
 set `Z` contains no descendant of the treatment node `k` and blocks every path between `k` and
@@ -448,12 +465,7 @@ theorem backdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (Z : Fin
   have hkZ : k ∉ Z := fun h => hdesc k h .refl
   set Pk := univ.filter fun i => b.Edge i k ∧ i ∉ Z with hPkdef
   have hPk : ∀ i ∈ Pk, b.Edge i k ∧ i ∉ Z := fun i hi => (mem_filter.1 hi).2
-  have hyPk : y ∉ Pk := by
-    intro hy
-    obtain ⟨i, hi, hb⟩ : b.PathBlocked (Z : Set (Fin n)) [k, y] :=
-      hblock [k, y] ⟨by simp [hky], List.IsChain.cons_cons (Or.inr (hPk y hy).1) (.singleton _),
-        rfl, rfl⟩ ⟨by simp, (hPk y hy).1⟩
-    simp at hi
+  have hyPk : y ∉ Pk := fun hy => b.not_forall_pathBlocked_of_edge hky (hPk y hy).1 hblock
   have hPkC : Disjoint Pk (insert k Z) := disjoint_left.2 fun p hp hpC => by
     rcases mem_insert.1 hpC with h | h
     · exact lt_irrefl _ (h ▸ (hPk p hp).1).1
@@ -479,18 +491,8 @@ theorem backdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (Z : Fin
     updateFinset (Function.update (Function.update (fun _ => a₀) y v) k a) Z z with hxb
   have hxk : xb k = a := by simp [hxb, updateFinset, hkZ]
   have hxy : xb y = v := by simp [hxb, updateFinset, hyZ, Ne.symm hky]
-  have hres : ∀ x : Fin n → α, (fun i : Z => x i) = z ↔ ∀ i ∈ Z, x i = xb i := by
-    intro x
-    constructor
-    · rintro h i hi
-      have := congrFun h ⟨i, hi⟩
-      simp only at this
-      rw [this]
-      simp [hxb, updateFinset, hi]
-    · intro h
-      funext i
-      rw [h i i.2]
-      simp [hxb, updateFinset]
+  have hres : ∀ x : Fin n → α, (fun i : Z => x i) = z ↔ ∀ i ∈ Z, x i = xb i := fun x => by
+    simp +contextual [funext_iff, hxb, updateFinset]
   have c1 : ∑ x with x y = v ∧ (fun i : Z => x i) = z, Q x = marginal Q ↑(insert y Z) xb := by
     simp only [marginal_coe]
     refine sum_congr (filter_congr fun x _ => ?_) fun _ _ => rfl
@@ -574,21 +576,15 @@ theorem frontdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (M : Fi
   obtain ⟨a₀⟩ := (inferInstance : Nonempty α)
   set Pk := univ.filter fun i => b.Edge i k with hPkdef
   set PaM := univ.filter fun i => i ∉ M ∧ i ≠ k ∧ ∃ j ∈ M, b.Edge i j with hPaMdef
-  have hPkM : Disjoint Pk M := disjoint_left.2 fun p hp hpM => by
-    have hE := (mem_filter.1 hp).2
-    have hkp : k ≠ p := fun h => hkM (h ▸ hpM)
-    obtain ⟨i, hi, -⟩ := hkm p hpM [k, p] ⟨by simp [hkp],
-      List.IsChain.cons_cons (Or.inr hE) (.singleton _), rfl, rfl⟩ ⟨by simp, hE⟩
-    simp at hi
+  have hPkM : Disjoint Pk M := disjoint_left.2 fun p hp hpM =>
+    b.not_forall_pathBlocked_of_edge (fun h : k = p => hkM (h ▸ hpM)) (mem_filter.1 hp).2
+      (hkm p hpM)
   have hPkk : Disjoint Pk {k} := disjoint_singleton_right.2 fun h =>
     lt_irrefl _ (mem_filter.1 h).2.1
   have hyPaM : y ∉ PaM := by
     intro hy
     obtain ⟨-, -, m0, hm0, hE⟩ := (mem_filter.1 hy).2
-    have hm0y : m0 ≠ y := fun h => hyM (h ▸ hm0)
-    obtain ⟨i, hi, -⟩ := hmy m0 hm0 [m0, y] ⟨by simp [hm0y],
-      List.IsChain.cons_cons (Or.inr hE) (.singleton _), rfl, rfl⟩ ⟨by simp, hE⟩
-    simp at hi
+    exact b.not_forall_pathBlocked_of_edge (fun h : m0 = y => hyM (h ▸ hm0)) hE (hmy m0 hm0)
   have hPaMC : Disjoint PaM (insert k M) := disjoint_left.2 fun p hp hpC => by
     obtain ⟨h1, h2, -⟩ := (mem_filter.1 hp).2
     rcases mem_insert.1 hpC with h | h
@@ -640,18 +636,8 @@ theorem frontdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (M : Fi
   have hxk : xb k = a := by simp [hxb, updateFinset, hkM]
   have hxy : xb y = v := by simp [hxb, updateFinset, hyM, Ne.symm hky]
   have hxa : Function.update xb k a = xb := by rw [← hxk, Function.update_eq_self]
-  have hres : ∀ x : Fin n → α, (fun i : M => x i) = m ↔ ∀ i ∈ M, x i = xb i := by
-    intro x
-    constructor
-    · rintro h i hi
-      have := congrFun h ⟨i, hi⟩
-      simp only at this
-      rw [this]
-      simp [hxb, updateFinset, hi]
-    · intro h
-      funext i
-      rw [h i i.2]
-      simp [hxb, updateFinset]
+  have hres : ∀ x : Fin n → α, (fun i : M => x i) = m ↔ ∀ i ∈ M, x i = xb i := fun x => by
+    simp +contextual [funext_iff, hxb, updateFinset]
   have hxaM : ∀ a', ∀ i ∈ M, Function.update xb k a' i = xb i := fun a' i hi =>
     Function.update_of_ne (fun h => hkM (by rw [← h]; exact hi)) _ _
   have hresa : ∀ a' (x : Fin n → α), (fun i : M => x i) = m ↔
@@ -736,10 +722,8 @@ theorem frontdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (M : Fi
   set R := (b.mutilateSet M xb).joint with hRdef
   have hD : marginal R' ↑({y} : Finset (Fin n)) xb = marginal R ↑({y} : Finset (Fin n)) xb := by
     set N := univ.filter fun j => ¬(b.mutilateSet M xb).IsDescendant k j with hNdef
-    have hN2 : (b.mutilateSet M xb).IsAncestral N := by
-      intro i j hE hj
-      simp only [N, mem_filter, mem_univ, true_and] at hj ⊢
-      exact fun hi => hj (Relation.ReflTransGen.tail hi hE)
+    have hN2 : (b.mutilateSet M xb).IsAncestral N :=
+      (b.mutilateSet M xb).isAncestral_of_mem_iff_not_isDescendant {k} fun j => by simp [N]
     have hN1 : (b.mutilateSet (insert k M) xb).IsAncestral N := by
       intro i j hE hj
       obtain ⟨hE', hj'⟩ := (b.edge_mutilateSet_iff _ _).1 hE
@@ -764,10 +748,7 @@ theorem frontdoor_adjustment [Fintype α] [DecidableEq α] (k y : Fin n) (M : Fi
       marginal P ↑({k} : Finset (Fin n)) (Function.update xb k a') := by
     intro a'
     set N := univ.filter fun j => ∀ m' ∈ M, ¬b.IsDescendant m' j with hNdef
-    have hNb : b.IsAncestral N := by
-      intro i j hE hj
-      simp only [N, mem_filter, mem_univ, true_and] at hj ⊢
-      exact fun m' hm' hi => hj m' hm' (Relation.ReflTransGen.tail hi hE)
+    have hNb : b.IsAncestral N := b.isAncestral_of_mem_iff_not_isDescendant M fun j => by simp [N]
     have hNM : (b.mutilateSet M xb).IsAncestral N := fun i j hE hj =>
       hNb ((b.edge_mutilateSet_iff _ _).1 hE).1 hj
     refine marginal_eq_of_tables (b.mutilateSet M xb) b hNM hNb (fun j hj x => ?_)

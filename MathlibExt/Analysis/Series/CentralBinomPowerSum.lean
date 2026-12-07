@@ -25,26 +25,18 @@ open scoped BigOperators
 private lemma conv_symm (N : ℕ) :
     ∑ k ∈ Finset.range (N + 1), k * (Nat.centralBinom k * Nat.centralBinom (N - k)) =
     ∑ k ∈ Finset.range (N + 1), (N - k) * (Nat.centralBinom k * Nat.centralBinom (N - k)) := by
-  rw [← Finset.sum_range_reflect
-      (fun k => k * (Nat.centralBinom k * Nat.centralBinom (N - k))) (N + 1)]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [Finset.mem_range] at hj
-  have e1 : N + 1 - 1 - j = N - j := by omega
-  have e3 : N - (N - j) = j := Nat.sub_sub_self (by omega)
-  rw [e1, e3, mul_comm (Nat.centralBinom (N - j)) (Nat.centralBinom j)]
+  have h := (Finset.Nat.sum_antidiagonal_swap (n := N)
+    (f := fun p => p.1 * (Nat.centralBinom p.1 * Nat.centralBinom p.2))).symm
+  simp only [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Prod.swap_prod_mk] at h
+  simpa only [mul_comm (Nat.centralBinom (N - _)) (Nat.centralBinom _)] using h
 
 private lemma conv_symm_succ (N : ℕ) :
     ∑ k ∈ Finset.range (N + 1), ((N - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (N - k)) =
     ∑ k ∈ Finset.range (N + 1), (k + 1) * (Nat.centralBinom k * Nat.centralBinom (N - k)) := by
-  rw [← Finset.sum_range_reflect
-      (fun k => (k + 1) * (Nat.centralBinom k * Nat.centralBinom (N - k))) (N + 1)]
-  apply Finset.sum_congr rfl
-  intro j hj
-  simp only [Finset.mem_range] at hj
-  have e1 : N + 1 - 1 - j = N - j := by omega
-  have e3 : N - (N - j) = j := Nat.sub_sub_self (by omega)
-  rw [e1, e3, mul_comm (Nat.centralBinom (N - j)) (Nat.centralBinom j)]
+  have h := Finset.Nat.sum_antidiagonal_swap (n := N)
+    (f := fun p => (p.1 + 1) * (Nat.centralBinom p.1 * Nat.centralBinom p.2))
+  simp only [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Prod.swap_prod_mk] at h
+  simpa only [mul_comm (Nat.centralBinom (N - _)) (Nat.centralBinom _)] using h
 
 /-- Convolution of central binomial coefficients equals `4 ^ n`. -/
 private lemma conv_centralBinom (n : ℕ) :
@@ -133,73 +125,43 @@ private lemma norm4x_lt_one (x : ℝ) (hx : |x| < 1 / 4) : ‖(4 * |x| : ℝ)‖
   have := abs_nonneg x
   linarith
 
-private lemma summable_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * x ^ n) := by
-  have hgeo := summable_geometric_of_norm_lt_one (norm4x_lt_one x hx)
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hgeo
-  intro n
-  rw [norm_mul]
-  have hC := norm_centralBinom_le n
-  have hxp : ‖x ^ n‖ ≤ |x| ^ n := by
-    rw [norm_pow, Real.norm_eq_abs]
-  calc ‖(Nat.centralBinom n : ℝ)‖ * ‖x ^ n‖
-      ≤ 4 ^ n * |x| ^ n := mul_le_mul hC hxp (norm_nonneg _) (by positivity)
-    _ = (4 * |x|) ^ n := by rw [mul_pow]
-
-private lemma summable_centralBinom_pow_mul (m : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * (n : ℝ) ^ m * x ^ n) := by
+/-- If the weight satisfies `0 ≤ f n ≤ n ^ m` for every `n`, then
+`∑ centralBinom n * f n * x ^ n` is summable for `|x| < 1/4`, by comparison with
+`∑ n ^ m * (4 * |x|) ^ n`. -/
+private lemma summable_centralBinom_weight (m : ℕ) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
+    (hf_le : ∀ n, f n ≤ (n : ℝ) ^ m) (x : ℝ) (hx : |x| < 1 / 4) :
+    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * f n * x ^ n) := by
   have hgeo := summable_pow_mul_geometric_of_norm_lt_one m (norm4x_lt_one x hx)
   apply Summable.of_norm
   apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hgeo
   intro n
-  rw [norm_mul, norm_mul]
-  have hC := norm_centralBinom_le n
-  have hxp : ‖x ^ n‖ ≤ |x| ^ n := by
-    rw [norm_pow, Real.norm_eq_abs]
-  have hnp : ‖(n : ℝ) ^ m‖ ≤ (n : ℝ) ^ m := by
-    rw [norm_pow, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
-  have h1 : ‖(Nat.centralBinom n : ℝ)‖ * ‖(n : ℝ) ^ m‖ ≤ 4 ^ n * (n : ℝ) ^ m :=
-    mul_le_mul hC hnp (norm_nonneg _) (by positivity)
-  calc ‖(Nat.centralBinom n : ℝ)‖ * ‖(n : ℝ) ^ m‖ * ‖x ^ n‖
-      ≤ (4 ^ n * (n : ℝ) ^ m) * |x| ^ n :=
-        mul_le_mul h1 hxp (norm_nonneg _) (by positivity)
+  rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs (f n), abs_of_nonneg (hf0 n),
+    Real.norm_eq_abs x]
+  have h1 : ‖(Nat.centralBinom n : ℝ)‖ * f n ≤ 4 ^ n * (n : ℝ) ^ m :=
+    mul_le_mul (norm_centralBinom_le n) (hf_le n) (hf0 n) (by positivity)
+  calc ‖(Nat.centralBinom n : ℝ)‖ * f n * |x| ^ n
+      ≤ (4 ^ n * (n : ℝ) ^ m) * |x| ^ n := mul_le_mul_of_nonneg_right h1 (by positivity)
     _ = (n : ℝ) ^ m * (4 * |x|) ^ n := by ring
 
+private lemma summable_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
+    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * x ^ n) := by
+  simpa using summable_centralBinom_weight 0 (fun _ => 1) (fun _ => zero_le_one)
+    (fun n => (pow_zero (n : ℝ)).ge) x hx
+
+private lemma summable_centralBinom_pow_mul (m : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
+    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * (n : ℝ) ^ m * x ^ n) :=
+  summable_centralBinom_weight m (fun n => (n : ℝ) ^ m) (fun n => by positivity)
+    (fun n => le_refl _) x hx
+
 private lemma summable_centralBinom_desc (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) := by
-  have hgeo := summable_pow_mul_geometric_of_norm_lt_one k (norm4x_lt_one x hx)
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hgeo
-  intro n
-  rw [norm_mul, norm_mul]
-  have hC := norm_centralBinom_le n
-  have hxp : ‖x ^ n‖ ≤ |x| ^ n := by
-    rw [norm_pow, Real.norm_eq_abs]
-  have hdk : ‖(((n.descFactorial k : ℕ)) : ℝ)‖ ≤ (n : ℝ) ^ k := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
-    exact_mod_cast Nat.descFactorial_le_pow n k
-  have h1 : ‖(Nat.centralBinom n : ℝ)‖ * ‖(((n.descFactorial k : ℕ)) : ℝ)‖
-      ≤ 4 ^ n * (n : ℝ) ^ k :=
-    mul_le_mul hC hdk (norm_nonneg _) (by positivity)
-  calc ‖(Nat.centralBinom n : ℝ)‖ * ‖(((n.descFactorial k : ℕ)) : ℝ)‖ * ‖x ^ n‖
-      ≤ (4 ^ n * (n : ℝ) ^ k) * |x| ^ n :=
-        mul_le_mul h1 hxp (norm_nonneg _) (by positivity)
-    _ = (n : ℝ) ^ k * (4 * |x|) ^ n := by ring
+    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) :=
+  summable_centralBinom_weight k (fun n => (n.descFactorial k : ℝ)) (fun n => Nat.cast_nonneg _)
+    (fun n => by exact_mod_cast Nat.descFactorial_le_pow n k) x hx
 
 /-- Norm-summability for the Cauchy product. -/
 private lemma summable_norm_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
     Summable (fun n : ℕ => ‖(Nat.centralBinom n : ℝ) * x ^ n‖) := by
-  have hgeo := summable_geometric_of_norm_lt_one (norm4x_lt_one x hx)
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hgeo
-  intro n
-  rw [norm_mul]
-  have hC := norm_centralBinom_le n
-  have hxp : ‖x ^ n‖ ≤ |x| ^ n := by
-    rw [norm_pow, Real.norm_eq_abs]
-  calc ‖(Nat.centralBinom n : ℝ)‖ * ‖x ^ n‖
-      ≤ 4 ^ n * |x| ^ n := mul_le_mul hC hxp (norm_nonneg _) (by positivity)
-    _ = (4 * |x|) ^ n := by rw [mul_pow]
+  simpa only [Real.norm_eq_abs] using (summable_centralBinom_mul x hx).abs
 
 private lemma norm4x'_lt_one (x : ℝ) (hx : |x| < 1 / 4) : ‖(4 * x : ℝ)‖ < 1 := by
   have h4 : ‖(4 : ℝ)‖ = 4 := by rw [Real.norm_eq_abs]; norm_num
@@ -455,38 +417,13 @@ private lemma step_rec (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
   have hshU : HasSum (fun n : ℕ => ((n + 1 : ℕ) : ℝ)
       * ((Nat.centralBinom (n + 1) : ℝ) * (((n + 1).descFactorial k : ℕ) : ℝ) * x ^ (n + 1)))
       (∑' n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)) := by
-    have hshift_summ := (summable_nat_add_iff 1).mpr hsU
-    have hV := hshift_summ.hasSum
-    have hU' := (hasSum_nat_add_iff (f := fun n : ℕ => (n : ℝ)
-      * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)) 1).mp hV
-    rw [Finset.sum_range_one] at hU'
-    have hSeq : (∑' n : ℕ, (fun m : ℕ => (m : ℝ)
-        * ((Nat.centralBinom m : ℝ) * ((m.descFactorial k : ℕ) : ℝ) * x ^ m)) (n + 1))
-        = (∑' n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-          - ((0 : ℕ) : ℝ)
-            * ((Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0) := by
-      have huniq := HasSum.unique hU' hsU.hasSum
-      linarith
-    rw [hSeq] at hV
-    simp only [Nat.cast_zero, zero_mul, sub_zero] at hV
-    exact hV
+    simpa only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero] using
+      (hasSum_nat_add_iff' 1).mpr hsU.hasSum
   have hshT : HasSum (fun n : ℕ => (Nat.centralBinom (n + 1) : ℝ)
       * (((n + 1).descFactorial k : ℕ) : ℝ) * x ^ (n + 1))
       ((∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
         - (Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0) := by
-    have hshift_summ := (summable_nat_add_iff 1).mpr hsT
-    have hV := hshift_summ.hasSum
-    have hT' := (hasSum_nat_add_iff (f := fun n : ℕ => (Nat.centralBinom n : ℝ)
-      * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) 1).mp hV
-    rw [Finset.sum_range_one] at hT'
-    have hSeq : (∑' n : ℕ, (fun m : ℕ => (Nat.centralBinom m : ℝ)
-        * ((m.descFactorial k : ℕ) : ℝ) * x ^ m) (n + 1))
-        = (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
-          - (Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0 := by
-      have huniq := HasSum.unique hT' hsT.hasSum
-      linarith
-    rw [hSeq] at hV
-    exact hV
+    simpa only [Finset.sum_range_one] using (hasSum_nat_add_iff' 1).mpr hsT.hasSum
   have hLHS : HasSum (fun n : ℕ => ((n : ℝ) + 1 - (k : ℝ))
       * ((Nat.centralBinom (n + 1) : ℝ) * (((n + 1).descFactorial k : ℕ) : ℝ)) * x ^ (n + 1))
       ((∑' n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))

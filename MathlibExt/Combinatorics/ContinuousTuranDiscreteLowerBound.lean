@@ -394,6 +394,18 @@ public theorem opx_isBigO_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
 
 end ContinuousUpperBound
 
+/-- **Continuous Turán numbers versus 0-1 matrix extremal functions.** Let $P$ be a finite subset
+of $\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix
+extremal function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
+$\mathrm{opx}(n, P) = \Theta(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers,
+with constants depending on $P$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.1
+(`integers-2024-A1-thm-3-1`). -/
+public theorem opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
+    (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ)) :=
+  ⟨opx_isBigO_patternEx hP, patternEx_isBigO_opx hP⟩
+
 end
 
 end MetaMathlibExt
