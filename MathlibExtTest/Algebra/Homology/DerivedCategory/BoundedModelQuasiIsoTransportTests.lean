@@ -68,8 +68,8 @@ def rationalInclusionHomotopyEquiv : HomotopyEquiv rationalSingle rationalEnlarg
   homotopyInvHomId := by
     have h : Homotopy
         ((biprod.snd : rationalEnlarged ⟶ rationalCone) ≫ biprod.inr) 0 := by
-      simpa only [Category.id_comp, Category.comp_id, Category.zero_comp,
-        Category.comp_zero] using
+      simpa only [Category.id_comp, Category.comp_id, Limits.zero_comp,
+        Limits.comp_zero] using
         (rationalConeContracting.compLeft (biprod.snd : rationalEnlarged ⟶ rationalCone)).
           compRight (biprod.inr : rationalCone ⟶ rationalEnlarged)
     simpa only [biprod.total, add_zero] using
@@ -110,7 +110,7 @@ theorem rationalInclusion_not_isIso : ¬ IsIso rationalInclusion := by
     calc
       𝟙 rationalCone = (biprod.inr : rationalCone ⟶ rationalEnlarged) ≫ biprod.snd :=
         biprod.inr_snd.symm
-      _ = 0 := by rw [hsnd, Category.comp_zero]
+      _ = 0 := by rw [hsnd, Limits.comp_zero]
   exact rationalCone_not_isZero ((IsZero.iff_id_eq_zero rationalCone).2 hid)
 
 /-- A concrete proper quasi-isomorphism is provided rather than assumed. -/
