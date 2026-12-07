@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.LcmTripleDenseSetErdosProblem487Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #487, https://www.erdosproblems.com/487 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006896 (`EP-487`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006896 (`EP-487`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Positive density" is positive natural density, the repository's `Set.HasPosDensity`: the proportion
 of `A` in `[0, N)` tends to some `α > 0`. Positive upper density would make the statement false:
