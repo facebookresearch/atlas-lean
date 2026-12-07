@@ -127,6 +127,15 @@ noncomputable def firstThresholdTime {n : ℕ}
   let accepted := Finset.univ.filter (fun t => b ω.1 t ≤ ω.2 (ω.1 t))
   exact if h : accepted.Nonempty then (accepted.min' h : WithTop (Fin (n + 1))) else ⊤
 
+/-!
+## Threshold rules
+
+`IsNonadaptive` fixes item-indexed thresholds before observations. `IsAdaptive` lets the
+arriving item's threshold depend on the set of previously arrived items. `IsTimeIndexed`
+fixes thresholds by arrival position, irrespective of item identity. All accept the first
+value meeting its threshold, including ties.
+-/
+
 def IsNonadaptive {n : ℕ} (τ : ArrivalSample n → WithTop (Fin (n + 1))) : Prop :=
   ∃ θ : Fin (n + 1) → ℝ, τ = firstThresholdTime (fun π t => θ (π t))
 
@@ -150,17 +159,11 @@ The joint law is known before choosing a rule. Coordinate variables are Borel me
 excluding empty families. Stopping times allow irrevocable acceptance of at most one item,
 with zero reward on no acceptance. Integrability of the stopping reward is stated explicitly.
 
-Adversarial order is fixed and known; relabeling items makes it the identity order without
-changing the infimum over instances. The i.i.d. model restricts to identical coordinate laws.
+In adversarial order the items are indexed in their fixed, known arrival order. The i.i.d. model restricts to identical coordinate laws.
 Random order (prophet secretary) averages uniformly over all permutations, with only arrived
 identities and values revealed. In order selection, the supremum also chooses a permutation
-before any reward is observed. Rules may depend on the instance's known law.
-
-`IsNonadaptive` fixes item-indexed thresholds before observations. `IsAdaptive` lets the
-arriving item's threshold depend on the set of previously arrived items. `IsTimeIndexed`
-fixes thresholds by arrival position, irrespective of item identity. All accept the first
-value meeting its threshold, including ties. These classify threshold rules; the ratio's
-supremum ranges over all admissible stopping rules.
+before any reward is observed. Rules may depend on the instance's known law. The supremum
+ranges over all admissible stopping rules.
 
 Sources: J. Correa, P. Foncea, R. Hoeksma, T. Oosterwijk and T. Vredeveld,
 *Posted Price Mechanisms and Optimal Threshold Strategies for Random Arrivals*,
