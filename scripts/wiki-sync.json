@@ -167420,6 +167420,7 @@
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.successProb": "ab1b5450e7e28620",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.utreeEdgeLengths": "73f09bb2de0e29a3",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.utreeSplitSet": "fd6d5519f91282cb",
+"WantedExt.Biology.KosambiMapFunctionWanted.kosambiMapFunction": "569c660f9b74cd5e",
 "WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted.IsEdgePath": "702e0dd80051b412",
 "WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted.IsEdgeReversal": "76ef9b920bf8c554",
 "WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted.IsMasterSolution": "35799bafcf96e43b",
