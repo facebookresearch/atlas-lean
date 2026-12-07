@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
 public import MathlibExt.Geometry.LatticePointAsymptotics
 public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesFloorQuotientOddCountAsymptotic
+public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticSeries
 public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountOneAsymptoticSeries
 public import MathlibExt.NumberTheory.RoundedShiftedFractionResiduesShiftedFloorResidueCountAsymptoticIntegral
 
@@ -71,29 +72,6 @@ public theorem_wanted shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
         ∑ i ∈ Finset.range (n + 1),
           (⌊((n : ℝ) - ν) / (r + i * m - α)⌋ -
             ⌊((n : ℝ) - ν) / (r + 1 + i * m - α)⌋)
-
-/-- **Series asymptotics for the shifted floor residue counts with $2 \le r \le m$.** Let $r$ and
-$m$ be natural numbers with $2 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with
-$0 \le \alpha < 1$ and $0 \le \nu < 1$. For a natural number $n$ let
-$\mathcal N_{n,\alpha,\nu,r,m}$ be the number of integers $k$ with $1 \le k \le n$ such that
-$\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$, and put
-
-$$S = \sum_{i \ge 0} \Bigl( \frac{1}{r + im - \alpha} - \frac{1}{r + 1 + im - \alpha} \Bigr).$$
-
-Then there is a constant $C$ such that
-$\bigl| \mathcal N_{n,\alpha,\nu,r,m} - nS \bigr| \le C \sqrt n$ for every natural number
-$n \ge 1$ with $\nu \le n\alpha$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 34 (`jis-2024-24.2.5-cor-34`). -/
-public theorem_wanted shiftedFloorResidueCount_asymptotic_series (r m : ℕ)
-    (hr : 2 ≤ r) (hrm : r ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1)
-    (hν₀ : 0 ≤ ν) (hν₁ : ν < 1) :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ν ≤ n * α →
-      |(shiftedFloorResidueCount n α ν r m : ℝ) -
-          n * ∑' i : ℕ, (1 / ((r : ℝ) + i * m - α) - 1 / ((r : ℝ) + 1 + i * m - α))|
-        ≤ C * Real.sqrt n
 
 /-- **Limiting densities of the shifted floor residue counts.** Let $r$ and $m$ be natural
 numbers with $1 \le r \le m$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$

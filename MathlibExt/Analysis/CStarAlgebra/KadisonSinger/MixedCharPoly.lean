@@ -92,6 +92,12 @@ private lemma ksMixedDifferential_smul {σ : Type*}
         simp [Algebra.smul_def]
       rw [hpd, ← smul_sub, ih]
 
+private lemma ksMixedDifferential_zero {σ : Type*} (is : List σ) :
+    mixedDifferential is (0 : MvPolynomial σ ℂ) = 0 := by
+  induction is with
+  | nil => rfl
+  | cons i is ih => rw [mixedDifferential_cons]; simp [ih]
+
 private lemma ksMixedDifferential_sum_smul {σ ι : Type*}
     [Fintype ι] (is : List σ) (a : ι → ℂ)
     (p : ι → MvPolynomial σ ℂ) :
@@ -101,12 +107,7 @@ private lemma ksMixedDifferential_sum_smul {σ ι : Type*}
       mixedDifferential is (∑ i ∈ s, a i • p i) =
         ∑ i ∈ s, a i • mixedDifferential is (p i) := by
     induction s using Finset.induction_on with
-    | empty =>
-        have hzero : mixedDifferential is (0 : MvPolynomial σ ℂ) = 0 := by
-          induction is with
-          | nil => rfl
-          | cons j js ih => rw [mixedDifferential_cons]; simp [ih]
-        simpa using hzero
+    | empty => simpa using ksMixedDifferential_zero is
     | @insert i s hi ih =>
         simp only [Finset.sum_insert hi]
         rw [ksMixedDifferential_add, ksMixedDifferential_smul, ih]
@@ -209,6 +210,16 @@ private lemma ksMixedDet_update_matrix {m : ℕ} {d : Type*} [Fintype d] [Decida
   rw [hsum]
   abel
 
+/-- Let `R` be a commutative ring and `σ` a type with decidable equality. For `i : σ`,
+`x : σ → R`, `t : R` and `p : MvPolynomial σ R`, evaluating the partial derivative
+`pderiv i p` at `Function.update x i t` equals evaluating at `t` the derivative of the
+polynomial obtained from `p` by fixing every variable `j ≠ i` to `x j`. -/
+private lemma ksEval_update_pderiv {σ R : Type*} [CommRing R]
+    (i : σ) [DecidableEq σ] (x : σ → R) (t : R) (p : MvPolynomial σ R) :
+    MvPolynomial.eval (Function.update x i t) (pderiv i p) =
+      (ksSpecializeAt i x p).derivative.eval t := by
+  rw [← ksEval_specializeAt, ksSpecializeAt_pderiv]
+
 /-- **Rank-one coefficients make the mixed determinant polynomial affine.** Let
 $A_1, \dots, A_m$ be square complex matrices whose rows and columns are indexed by a finite set
 $d$, and suppose that $A_i = u v^{\mathsf T}$ for some index $i$ and vectors
@@ -238,13 +249,8 @@ public theorem mixedDetPolynomial_pderiv_sq_eq_zero_of_eq_vecMulVec
   have hqdd : Polynomial.derivative (Polynomial.derivative q) = 0 := by
     rw [hq]
     simp
-  have hs : ksSpecializeAt (Sum.inr i) z
-      (pderiv (Sum.inr i) (pderiv (Sum.inr i) (mixedDetPolynomial A))) = 0 := by
-    rw [ksSpecializeAt_pderiv, ksSpecializeAt_pderiv]
-    simpa only [q] using hqdd
-  have heval := congrArg (Polynomial.eval (z (Sum.inr i))) hs
-  rw [ksEval_specializeAt] at heval
-  simpa using heval
+  rw [map_zero, ← Function.update_eq_self (Sum.inr i) z, ksEval_update_pderiv,
+    ksSpecializeAt_pderiv, hqdd, Polynomial.eval_zero]
 
 /-- **Mixed characteristic polynomial.** For square complex matrices $A_1, \dots, A_m$ whose rows
 and columns are indexed by a finite set $d$, consider the mixed determinant polynomial
@@ -274,19 +280,8 @@ private lemma ksAgreeAtZero_pderiv_of_ne {σ : Type*} [DecidableEq σ]
     rw [ksEval_specializeAt, ksEval_specializeAt]
     rw [Function.update_comm hji.symm]
     exact h (Function.update z j t)
-  calc
-    MvPolynomial.eval x (pderiv j p) =
-        (ksSpecializeAt j x (pderiv j p)).eval (x j) := by
-      rw [ksEval_specializeAt]
-      simp
-    _ = (ksSpecializeAt j x p).derivative.eval (x j) := by
-      rw [ksSpecializeAt_pderiv]
-    _ = (ksSpecializeAt j x q).derivative.eval (x j) := by rw [hspecial]
-    _ = (ksSpecializeAt j x (pderiv j q)).eval (x j) := by
-      rw [ksSpecializeAt_pderiv]
-    _ = MvPolynomial.eval x (pderiv j q) := by
-      rw [ksEval_specializeAt]
-      simp
+  change MvPolynomial.eval x (pderiv j p) = MvPolynomial.eval x (pderiv j q)
+  rw [← Function.update_eq_self j x, ksEval_update_pderiv, ksEval_update_pderiv, hspecial]
 
 private lemma ksAgreeAtZero_mixedDifferential {σ : Type*} [DecidableEq σ]
     {i : σ} {p q : MvPolynomial σ ℂ} (is : List σ) (hi : i ∉ is)
@@ -348,11 +343,8 @@ private lemma ksEval_one_sub_pderiv_mixedDetPolynomial
         Matrix.detLinear B (A i) := by
     calc
       MvPolynomial.eval (Function.update z (Sum.inr i) 0)
-          (pderiv (Sum.inr i) (mixedDetPolynomial A)) =
-          (ksSpecializeAt (Sum.inr i) z
-            (pderiv (Sum.inr i) (mixedDetPolynomial A))).eval 0 := by
-        rw [ksEval_specializeAt]
-      _ = q.derivative.eval 0 := by rw [ksSpecializeAt_pderiv]
+          (pderiv (Sum.inr i) (mixedDetPolynomial A)) = q.derivative.eval 0 :=
+        ksEval_update_pderiv (Sum.inr i) z 0 (mixedDetPolynomial A)
       _ = q.coeff 1 := by
         rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative]
         simp
@@ -457,9 +449,8 @@ private lemma ksEval_one_sub_pderiv_zero_eq_eval_neg_one
     MvPolynomial.eval (Function.update x i 0) (p - pderiv i p) =
         MvPolynomial.eval (Function.update x i 0) p -
           MvPolynomial.eval (Function.update x i 0) (pderiv i p) := by rw [map_sub]
-    _ = q.eval 0 - (ksSpecializeAt i x (pderiv i p)).eval 0 := by
-      rw [ksEval_specializeAt, ksEval_specializeAt]
-    _ = q.eval 0 - q.derivative.eval 0 := by rw [ksSpecializeAt_pderiv]
+    _ = q.eval 0 - q.derivative.eval 0 := by
+      rw [ksEval_specializeAt, ksEval_update_pderiv]
     _ = q.eval (-1) := (ksEval_neg_one_eq_eval_zero_sub_derivative q hqdd).symm
     _ = MvPolynomial.eval (Function.update x i (-1)) p := ksEval_specializeAt i x (-1) p
 
@@ -485,12 +476,6 @@ private lemma ksSetVariables_update_of_not_mem {σ : Type*} [DecidableEq σ]
   · subst j
     simp [ksSetVariables, hi]
   · simp [ksSetVariables, hji]
-
-private lemma ksMixedDifferential_zero {σ : Type*} (is : List σ) :
-    mixedDifferential is (0 : MvPolynomial σ ℂ) = 0 := by
-  induction is with
-  | nil => rfl
-  | cons i is ih => rw [mixedDifferential_cons]; simp [ih]
 
 private lemma ksEval_mixedDifferential_zero_eq_eval_neg_one
     {σ : Type*} [DecidableEq σ] (is : List σ) (p : MvPolynomial σ ℂ) (x : σ → ℂ)
@@ -663,17 +648,7 @@ public theorem mixedCharacteristicPolynomial_eq_charpoly_sum_of_eq_vecMulVec
     · simp [ksSetVariables, is, z]
     · simp [ksSetVariables, is, z, List.mem_finRange]
   have hspecial : Polynomial.eval x (mixedCharacteristicPolynomial A) =
-      MvPolynomial.eval z q := by
-    change (Polynomial.evalRingHom x)
-      ((eval₂Hom Polynomial.C (Sum.elim (fun _ ↦ Polynomial.X) (fun _ ↦ 0))) q) = _
-    change ((Polynomial.evalRingHom x).comp
-      (eval₂Hom Polynomial.C (Sum.elim (fun _ ↦ Polynomial.X) (fun _ ↦ 0)))) q = _
-    congr 1
-    apply MvPolynomial.ringHom_ext
-    · intro a
-      simp
-    · intro k
-      rcases k with _ | i <;> simp [z]
+      MvPolynomial.eval z q := ksEval_mixedCharacteristicPolynomial A x
   rw [hspecial]
   rw [← hzero, ksEval_mixedDifferential_zero_eq_eval_neg_one is p z hnodup hmulti, hneg]
   rw [eval_mixedDetPolynomial, Matrix.eval_charpoly]
