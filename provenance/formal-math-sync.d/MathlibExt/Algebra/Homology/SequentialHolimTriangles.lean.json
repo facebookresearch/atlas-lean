@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimTriangles.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "93092ac37afa38f52f8acee4839fe8e8d610de990de5ea20ca32059ac1df34dc",
+      "rationale": "Construct the original native inverse-rotated product-difference connecting triangle of a countable complex tower and identify its actual strict and coefficient holim map components."
+    }
+  ]
+}

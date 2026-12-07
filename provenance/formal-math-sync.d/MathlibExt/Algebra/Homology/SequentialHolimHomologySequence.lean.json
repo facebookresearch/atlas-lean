@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimHomologySequence.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "1467ea064040347b60b624e113312ad7862c240dabc8c56d6f9e1a69a9d0bd55",
+      "rationale": "Earn the exact native five-object holim homology sequence and its actual complex-homology presentation, native stage maps and coefficient boundary comparison."
+    }
+  ]
+}

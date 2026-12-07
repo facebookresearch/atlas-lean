@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactSequenceCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "64ae07bb32f6a7a56dcde410018f13d641053b0f9aa776cfe92e267669ffb1ab",
+      "rationale": "Map finite exact composable-arrow sequences by exact coefficients using native consecutive-zero equations and short-complex exactness preservation."
+    }
+  ]
+}

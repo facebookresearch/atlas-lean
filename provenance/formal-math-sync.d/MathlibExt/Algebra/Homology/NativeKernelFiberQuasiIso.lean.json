@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/NativeKernelFiberQuasiIso.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ba6ce6ba858dcc1d97d1511704cccab2bdccf52d027bbc6f18d98a0c18c8b5b5",
+      "rationale": "Earn the actual kernel-to-native-fiber quasi-isomorphism from an original short exact cochain row and native acyclic identity-cone quotient."
+    }
+  ]
+}

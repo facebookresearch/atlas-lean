@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialComplexDerivedEvaluation.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f3cdef70a7da1e851e904220108bc96c7b9c51706d1383a236c87ee2230b3579",
+      "rationale": "Earn actual degreewise first and higher derived-limit comparisons in the complex-tower abelian category under explicit exact-product and injective-resolution hypotheses."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimMilnorCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "8e159ab0feb8e85910919f510b8b05f6a47b5b97f211c190ce65e39077659801",
+      "rationale": "Construct the actual coefficient map of native LES and Milnor rows from original product, holim and limit maps, and bind the actual phantom kernel map to its actual R1lim coefficient map."
+    }
+  ]
+}

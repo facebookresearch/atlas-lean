@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialHolimFinsuppPhantoms.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "90206f0accee1b5d3e8ca9acf6f1ac158e30f9d935334ba0099622aafbfd732c",
+      "rationale": "Use the original nonzero finite-support R1lim class to earn an explicit native holim phantom, zero stage and edge values, nonzero native diagonal image and zero native W image."
+    }
+  ]
+}

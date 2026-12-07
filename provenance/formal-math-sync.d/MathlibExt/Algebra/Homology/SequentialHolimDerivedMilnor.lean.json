@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimDerivedMilnor.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a215067b6fcc9e82dfa77137aed28f7b558df4a2a730b58175982a79e519ccfb",
+      "rationale": "Extract the actual R1lim-to-native-holim-to-lim Milnor row without a difference-epimorphism hypothesis, retaining actual maps, phantom kernels and higher derived vanishing."
+    }
+  ]
+}
