@@ -13,9 +13,11 @@ $$
 1. $P_L$ is symmetric and closed, and its adjoint is $P_L^*\psi = -i\psi'$ on $D(P_L^*) = D_{\max}(0, L)$.
 2. Both solutions $\psi_\pm(x) = C_\pm e^{\mp x}$ of $P_L^*\psi_\pm = \pm i\psi_\pm$ lie in $L^2(0, L)$, so the deficiency indices of $P_L$ are $(1, 1)$.
 3. The self-adjoint extensions of $P_L$ are the operators $P_{L, \theta}\psi = -i\psi'$, $\theta \in [0, 2\pi)$, on
+
 $$
 D(P_{L, \theta}) = \left\{ \psi \in D_{\max}(0, L) : \psi(L) = e^{i\theta} \psi(0) \right\}.
 $$
+
 4. Each $P_{L, \theta}$ has purely discrete spectrum $\{(2\pi k + \theta)/L : k \in \mathbb{Z}\}$, with orthonormal eigenfunctions $L^{-1/2} e^{i(2\pi k + \theta)x/L}$.
 
 ## Depends on

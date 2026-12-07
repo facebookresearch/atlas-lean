@@ -15,6 +15,7 @@ into pure-point, absolutely continuous, and singular continuous subspaces.
 $$
 \operatorname{ran} W_+(H, H_0) = \operatorname{ran} W_-(H, H_0) = \mathcal{H}_{\mathrm{ac}}(H).
 $$
+
 2. **Asymptotic completeness:** The pair $(H, H_0)$ is **asymptotically complete** if $W_\pm(H, H_0)$ are complete and $\mathcal{H}_{\mathrm{sc}}(H) = \{0\}$, so that
 
 $$
