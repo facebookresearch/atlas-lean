@@ -83,3 +83,19 @@ example : (17 : ℕ) ^ 2 % 26 = 3 := by
   obtain ⟨_, h, _⟩ := pow_mod_eqs_of_orderOf_eq_six 13 1 2 17
     (by decide) (by decide) (by decide) (Or.inr rfl) (by decide) horder
   exact_mod_cast (show ((17 ^ 2 % 26 : ℕ) : ℤ) = 3 from h)
+
+-- Base three has order 6 modulo 7, so this exercises the Q = 1 case.
+example : 3 ^ 2 % 7 = 2 ∧ 3 ^ 4 % 7 = 4 ∧ 3 ^ 5 % 7 = 5 ∧ 3 ^ 3 % 7 = 6 := by
+  have horder : orderOf ((3 : ℕ) : ZMod (7 ^ 1)) = 6 * 7 ^ 0 := by
+    rw [show 6 * 7 ^ 0 = 6 by decide, orderOf_eq_iff (by decide : 0 < 6)]
+    decide
+  have h := pow_mod_relations_of_orderOf_eq_six_mul 7 1 0 3 (by decide) (by decide) horder
+  exact ⟨h.1, h.2.1, by decide, h.2.2.2.1⟩
+
+-- Modulo 49 the same base has order 42, giving Q = 7 and different residues.
+example : 3 ^ 14 % 49 = 30 ∧ 3 ^ 28 % 49 = 18 ∧
+    3 ^ 7 % 49 + 3 ^ 35 % 49 = 50 ∧ 3 ^ 21 % 49 = 48 ∧ 49 ≡ 7 [MOD 42] := by
+  have horder : orderOf ((3 : ℕ) : ZMod (7 ^ 2)) = 6 * 7 ^ 1 := by
+    rw [show 6 * 7 ^ 1 = 42 by decide, orderOf_eq_iff (by decide : 0 < 42)]
+    decide
+  exact pow_mod_relations_of_orderOf_eq_six_mul 7 2 1 3 (by decide) (by decide) horder
