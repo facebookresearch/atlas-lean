@@ -68,22 +68,23 @@ open MathlibExt.Matrix Domains.Biology.Dynamics.StochasticMatrixModel
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 
 /-- **Dynamical trichotomy for positively density-dependent stochastic matrix models**
-(Schreiber 2017, Theorem 3.1). For the model `X_{t+1} = A(X_t, ξ_{t+1}) X_t` on `[0,∞)^n`
-satisfying A1–A5 (i.i.d. environments in a separable metric space; continuous nonnegative
-entries; positive feedback; primitivity; finite logarithmic moments), there are deterministic
-growth rates `r₀ : EReal` (possibly `-∞`) and `rInfty : EReal` (possibly `+∞`), with
-finite-density rates `r c` nondecreasing in `c` and tending to `rInfty`, such that the
-`(1/t) log ‖·‖` limits hold almost surely, and: if `r₀ > 0` then `‖X_t‖ → ∞` almost surely
-for every `X_0 ≫ 0`; if `rInfty < 0` then `X_t → 0` almost surely from every nonnegative
-`X_0`; if `r₀ < 0 < rInfty` then for every `ε > 0` there are `cstar > c_ > 0` with extinction
-with probability at least `1 - ε` from `x ≤ c_ 1` and `‖X_t‖ → ∞` with probability at
-least `1 - ε` from `x ≥ cstar 1` (conditional probabilities given `X_0 = x` are probabilities
-over the environments for the trajectory from `x`).
-
-The positivity of the dimension, measurability of the environments, the `ContinuousOn`
-reading of A2 on the nonnegative cone, and the co-norm moment of A5 (stated as almost sure
-positivity plus integrability of `log⁺` of the inverse, equivalent to the paper's finite
-expectation) are supplied as made explicit here.
+(Schreiber 2017, Theorem 3.1). For `n ≥ 1` and the model `X_{t+1} = A(X_t, ξ_{t+1}) X_t` on
+`[0,∞)^n`, assume: (A1) the environments `ξ_0, ξ_1, …` are measurable, independent and
+identically distributed random variables in a separable metric space `E` with its Borel
+σ-algebra; (A2) the entries `A_ij(x, ξ)` are nonnegative for `x ≥ 0` and jointly continuous in
+`(x, ξ)` on `[0,∞)^n × E`; (A3) `A_ij(x, ξ) ≥ A_ij(y, ξ)` whenever `x ≥ y ≥ 0`; (A4)
+`A(x, ξ)^τ ≫ 0` for some `τ` and all `x ≫ 0` and `ξ ∈ E`; (A5) `𝔼 log⁺ ‖A(c 1, ξ_0)‖ < ∞` for
+every `c ≥ 0`, and there is `c₀ > 0` such that for every `c ≥ c₀` the co-norm of
+`A(c 1, ξ_τ) ⋯ A(c 1, ξ_1)` is positive almost surely and `log⁺` of its reciprocal is
+integrable. Vectors carry the sup norm and matrices the induced operator norm. Then there are
+deterministic growth rates `r₀ : EReal` (possibly `-∞`) and `rInfty : EReal` (possibly `+∞`),
+with finite-density rates `r c` nondecreasing in `c` and tending to `rInfty`, such that the
+`(1/t) log ‖·‖` limits hold almost surely, and: if `r₀ > 0` then `‖X_t‖ → ∞` almost surely for
+every `X_0 ≫ 0`; if `rInfty < 0` then `X_t → 0` almost surely from every nonnegative `X_0`; if
+`r₀ < 0 < rInfty` then for every `ε > 0` there are `cstar > c_ > 0` with extinction with
+probability at least `1 - ε` from `x ≤ c_ 1` and `‖X_t‖ → ∞` with probability at least `1 - ε`
+from `x ≥ cstar 1` (conditional probabilities given `X_0 = x` are probabilities over the
+environments for the trajectory from `x`).
 
 Sources: S. J. Schreiber, "A Dynamical Trichotomy for Structured Populations Experiencing
 Positive Density-Dependence in Stochastic Environments", Springer Proceedings in Mathematics
