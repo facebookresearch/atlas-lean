@@ -1,3 +1,4 @@
 # Minimal CTMCExplosion Time
 
-The explosion time, including infinity for a path that does not explode.
+The explosion time is the supremum of the jump times, with value infinity when they are
+unbounded.

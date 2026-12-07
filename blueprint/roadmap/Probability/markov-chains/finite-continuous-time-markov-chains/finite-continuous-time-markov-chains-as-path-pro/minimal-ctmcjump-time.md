@@ -1,3 +1,3 @@
 # Minimal CTMCJump Time
 
-Jump times for a sequence whose coordinate `n` is the holding time `S_{n+1}`.
+The nth jump time is the sum of the first n holding times; the zeroth jump time is zero.
