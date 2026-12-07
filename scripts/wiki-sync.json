@@ -33698,6 +33698,7 @@
 "Cslib.Crypto.Framework.simulate": "14839964445c5d11",
 "Cslib.Crypto.Framework.sq_sub_div_card_le_winProb_rewind": "509fa7121bbc8361",
 "Cslib.Crypto.Framework.sq_sub_mul_le_winProb_rewind_of_atom_le": "5daf0ef194003d77",
+"Cslib.Crypto.Framework.statisticalIndistinguishability": "d6add9f787da8d73",
 "Cslib.Crypto.Framework.statisticallyIndistinguishable_iff_exists_rat_bound": "c1595bf7f5c57296",
 "Cslib.Crypto.Framework.statisticallyIndistinguishable_iff_negligibleAdv_totalVariationDist": "01f4917f1e15ff12",
 "Cslib.Crypto.Framework.tcrAdvantage": "db825d4620f81570",

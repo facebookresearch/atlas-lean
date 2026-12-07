@@ -6,7 +6,9 @@ $$\Pr[X_n \in E] \le \Pr[Y_n \in E] + \varepsilon(n).$$
 
 Equivalently, the total variation (statistical) distance $\Delta(X_n, Y_n) = \sup_E |\Pr[X_n \in E] - \Pr[Y_n \in E]|$ is negligible. No bound is placed on the support size or on the lengths of the strings in the supports.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 - [Negligible functions](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/negligible.md)
