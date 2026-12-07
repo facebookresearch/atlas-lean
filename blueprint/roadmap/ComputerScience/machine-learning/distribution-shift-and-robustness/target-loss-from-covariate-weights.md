@@ -8,10 +8,6 @@ $$
 \mathbb E_Q[L]=\mathbb E_P[w(X)L].
 $$
 
-## Proof
-
-Integrate the conditional mean loss at $x$ against $q_X(x)$. On the target support that conditional mean is the same under $P$. Substitute $q_X=w p_X$ and integrate under the source feature law. Where $q_X=0$ there is no contribution; absolute continuity ensures no target mass is lost where $p_X=0$. This is a population identity, not a guarantee that large weights can be estimated precisely.
-
 ## Expansion
 
 Proof prerequisites:
