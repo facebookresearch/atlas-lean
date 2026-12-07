@@ -13,7 +13,7 @@ When the number $k$ of registers of the deterministic automaton is fixed, the pr
 
 ## Proof depends on
 
-- [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md)
+- [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](../../../ComputerScience/concurrency-and-distributed-systems/distributed-consensus-and-fault-tolerance/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md)
 
 ## Expansion
 

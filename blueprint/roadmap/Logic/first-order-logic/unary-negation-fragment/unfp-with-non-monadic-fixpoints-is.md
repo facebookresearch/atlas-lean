@@ -13,7 +13,7 @@ By contrast, satisfiability and finite satisfiability for UNFP itself are decida
 
 ## Proof depends on
 
-- [Containment of Datalog queries is undecidable](../../../ComputerScience/databases/datalog/containment-of-datalog-queries-is-undecidable.md)
+- [Containment of Datalog queries is undecidable](../../../ComputerScience/databases-and-information-retrieval/datalog-and-logical-databases/datalog/containment-of-datalog-queries-is-undecidable.md)
 
 ## Expansion
 

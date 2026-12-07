@@ -23,11 +23,11 @@ algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorit
 [quantum algorithms](quantum-algorithms/README.md).
 [Cryptography](cryptography/README.md) proves the security of encryption, authentication,
 signature and identification schemes by reductions between games, and develops differential
-privacy. [Databases](databases/README.md) covers relational algebra, functional dependencies and
+privacy. [Databases](databases-and-information-retrieval/README.md) covers relational algebra, functional dependencies and
 normal forms, and transaction concurrency control.
 
-[Process calculi](process-calculi/README.md), the third largest field, is mostly
-[session types](process-calculi/session-types/README.md) for the π-calculus, with subject reduction and progress for
+[Process calculi](concurrency-and-distributed-systems/process-calculi/README.md), the third largest field, is mostly
+[session types](concurrency-and-distributed-systems/binary-session-types/README.md) for the π-calculus, with subject reduction and progress for
 typed processes. [Type systems and lambda calculi](programming-languages/simply-typed-lambda-calculus-and-nbe/README.md) has
 [Hindley–Milner type inference](programming-languages/polymorphism-and-advanced-type-systems/hindley-milner-type-inference/README.md), where
 Algorithm W is sound and complete and finds principal types, relational parametricity for
@@ -48,16 +48,16 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Algorithmic models and classical problems](algorithmic-models-and-classical-problems/README.md)
 - [Computational geometry and computer graphics](computational-geometry-and-graphics/README.md)
 - [Computer security](computer-security/README.md)
-- [Computer systems](computer-systems/README.md)
-- [Concurrent systems and protocols](concurrent-systems-and-protocols/README.md)
+- [Computer systems](computer-systems-and-networking/README.md)
+- [Concurrent systems and protocols](concurrency-and-distributed-systems/README.md)
 - [Cryptography](cryptography/README.md)
 - [Data structures](data-structures/README.md)
-- [Databases](databases/README.md)
-- [Program logics and verification](formal-verification/README.md)
+- [Databases](databases-and-information-retrieval/README.md)
+- [Formal verification](formal-verification/README.md)
 - [Graph algorithms](graph-algorithms/README.md)
 - [Heuristic search and planning](heuristic-search-and-planning/README.md)
+- [Human computer interaction](human-computer-interaction/README.md)
 - [Machine learning](machine-learning/README.md)
 - [Not yet classified](not-yet-classified/README.md)
-- [Process calculi and behavioural equivalence](process-calculi/README.md)
-- [Programming language semantics](programming-languages/README.md)
+- [Programming languages](programming-languages/README.md)
 - [Quantum algorithms](quantum-algorithms/README.md)

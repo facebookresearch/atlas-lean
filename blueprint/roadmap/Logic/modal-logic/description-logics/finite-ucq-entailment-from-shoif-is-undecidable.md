@@ -18,7 +18,7 @@ Finite and unrestricted entailment differ: the SHOIF knowledge base with $\mathr
 
 - [Concept](../alc-description-logic/concept.md)
 - [Interpretation](../alc-description-logic/interpretation.md)
-- [Answers of a conjunctive query](../../../ComputerScience/databases/conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../../../ComputerScience/databases-and-information-retrieval/conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

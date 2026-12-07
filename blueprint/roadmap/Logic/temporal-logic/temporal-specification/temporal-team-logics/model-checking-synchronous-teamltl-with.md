@@ -22,7 +22,7 @@ TeamLTL with Boolean negation is complete for third-order arithmetic (Lück), wh
 
 ## Proof depends on
 
-- [Büchi acceptance for lossy counter machines is Σ⁰₁-complete](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/buchi-acceptance-for-lossy-counter-machines-sigma01-complete.md)
+- [Büchi acceptance for lossy counter machines is Σ⁰₁-complete](../../../../ComputerScience/concurrency-and-distributed-systems/distributed-consensus-and-fault-tolerance/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/buchi-acceptance-for-lossy-counter-machines-sigma01-complete.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Correctness of the executable satisfiability test](../../model-checking-for-linear-temporal-logic/sat-b-iff.md)
 

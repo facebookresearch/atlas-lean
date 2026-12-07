@@ -14,9 +14,9 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 
 - [CTL formulas](../../../../../Logic/temporal-logic/computation-tree-logic/formula.md)
 - [Epistemic formulas](../../../../../Logic/modal-logic/epistemic-logic/formula.md)
-- [Relational schema](../../../../databases/dependencies-and-the-chase/relational-schema.md)
-- [Database instance](../../../../databases/dependencies-and-the-chase/instance.md)
-- [Active domain of a database instance](../../../../databases/dependencies-and-the-chase/active-domain.md)
+- [Relational schema](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/relational-schema.md)
+- [Database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/instance.md)
+- [Active domain of a database instance](../../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/active-domain.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

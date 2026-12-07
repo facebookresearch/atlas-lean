@@ -22,11 +22,11 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Depends on
 
-- [Datalog programs and the immediate consequence operator](../../ComputerScience/databases/datalog/datalog-programs-and-the-immediate-consequence-operator.md)
+- [Datalog programs and the immediate consequence operator](../../ComputerScience/databases-and-information-retrieval/datalog-and-logical-databases/datalog/datalog-programs-and-the-immediate-consequence-operator.md)
 
 ## Proof depends on
 
-- [Least model equals least fixpoint for Datalog](../../ComputerScience/databases/datalog/least-model-equals-least-fixpoint-for-datalog.md)
+- [Least model equals least fixpoint for Datalog](../../ComputerScience/databases-and-information-retrieval/datalog-and-logical-databases/datalog/least-model-equals-least-fixpoint-for-datalog.md)
 
 ## Sources
 

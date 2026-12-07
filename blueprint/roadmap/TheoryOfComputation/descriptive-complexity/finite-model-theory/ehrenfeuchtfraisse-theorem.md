@@ -21,7 +21,7 @@ one without, admits a winning strategy for the Duplicator in the $k$-round game.
 ## Related topics
 
 - [Even cardinality is not first-order definable](even-cardinality-is-not-first-order-definable.md): an application over the empty signature and over finite linear orders.
-- [Connectivity is not first-order definable on finite graphs](../../../ComputerScience/databases/query-language-expressiveness/connectivity-is-not-first-order-definable-on-finite-graphs.md): an application to finite graphs.
+- [Connectivity is not first-order definable on finite graphs](../../../ComputerScience/databases-and-information-retrieval/datalog-and-logical-databases/query-language-expressiveness/connectivity-is-not-first-order-definable-on-finite-graphs.md): an application to finite graphs.
 
 ## Sources
 

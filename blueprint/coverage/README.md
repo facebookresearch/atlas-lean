@@ -70,7 +70,7 @@ Computer-science developments, including algorithms applied to other domains.
 - [Proof theory](../roadmap/Logic/proof-theory/README.md)
 - [Type-theoretic foundations](../roadmap/Logic/type-theoretic-foundations/README.md)
 - [Propositional dynamic logic](../roadmap/Logic/modal-logic/propositional-dynamic-logic/README.md)
-- [Databases](../roadmap/ComputerScience/databases/README.md)
+- [Databases](../roadmap/ComputerScience/databases-and-information-retrieval/README.md)
 - [Machine learning](../roadmap/ComputerScience/machine-learning/README.md)
 - [Heuristic search and planning](../roadmap/ComputerScience/heuristic-search-and-planning/README.md)
 - [Quantum algorithms](../roadmap/ComputerScience/quantum-algorithms/README.md)

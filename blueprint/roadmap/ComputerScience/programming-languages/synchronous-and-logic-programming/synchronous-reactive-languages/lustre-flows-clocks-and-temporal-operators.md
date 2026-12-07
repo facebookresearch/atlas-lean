@@ -17,7 +17,7 @@ The value sequences of flows are compared in the prefix order of Kahn's stream s
 
 ## Depends on
 
-- [Streams and the prefix order](../../../concurrent-systems-and-protocols/kahn-process-networks/streams-and-the-prefix-order.md)
+- [Streams and the prefix order](../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/kahn-process-networks/streams-and-the-prefix-order.md)
 
 ## Proof depends on
 

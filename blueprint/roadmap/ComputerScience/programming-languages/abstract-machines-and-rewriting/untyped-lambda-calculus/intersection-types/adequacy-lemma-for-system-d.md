@@ -22,7 +22,7 @@ that the reduction sequences from a strongly normalizing term have bounded lengt
 
 ## Proof depends on
 
-- [Kőnig's lemma for inverse systems](../../../../process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): with the reduction sequences of length $i$ from a term as the $i$-th level, each with finitely many one-step extensions, unbounded lengths would give an infinite reduction sequence
+- [Kőnig's lemma for inverse systems](../../../../concurrency-and-distributed-systems/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): with the reduction sequences of length $i$ from a term as the $i$-th level, each with finitely many one-step extensions, unbounded lengths would give an infinite reduction sequence
 
 ## Sources
 

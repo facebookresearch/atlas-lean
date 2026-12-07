@@ -22,7 +22,7 @@ $$\mathrm{WFOMC}(\Phi, n, w_R, \bar w_R) = \big((w_R + \bar w_R)^n - \bar w_R^{\
 
 ## Depends on
 
-- [Tuple-independent probabilistic databases and query probability](../../../databases/probabilistic-databases/tuple-independent-probabilistic-databases.md)
+- [Tuple-independent probabilistic databases and query probability](../../../databases-and-information-retrieval/schema-dependencies-and-data-exchange/probabilistic-databases/tuple-independent-probabilistic-databases.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ Hence inclusion and equivalence for $\omega$-languages of Petri nets lie far bey
 ## Depends on
 
 - [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Place/transition Petri nets](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/place-transition-petri-nets.md)
+- [Place/transition Petri nets](../../../../ComputerScience/concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/part-01/place-transition-petri-nets.md)
 - [Büchi acceptance condition](../../emptiness-of-b-chi-automata/mem-language-iff.md)
 
 ## Proof depends on

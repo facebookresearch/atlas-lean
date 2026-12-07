@@ -21,7 +21,7 @@ The theorem also holds for discrete random variables with finite or countably in
 
 ## Proof depends on
 
-- [Word consequences over all monoids and over finite monoids](../../../ComputerScience/databases/dependencies-and-the-chase/implication-proofs/monoid-word-consequences.md)
+- [Word consequences over all monoids and over finite monoids](../../../ComputerScience/databases-and-information-retrieval/schema-dependencies-and-data-exchange/dependencies-and-the-chase/implication-proofs/monoid-word-consequences.md)
 
 ## Expansion
 

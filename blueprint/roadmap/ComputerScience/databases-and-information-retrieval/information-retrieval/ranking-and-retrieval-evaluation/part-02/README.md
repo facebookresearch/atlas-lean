@@ -1,0 +1,16 @@
+# Part 2 of 2
+
+- [BIM rank equivalence, ties included](ranked-at-least-posterior-eq.md)
+- [Rel Lik pos](rel-lik-pos.md)
+- [Rel Lik](rel-lik.md)
+- [Average precision and test collections](remaining-clauses-of-ranked-retrieval-evaluation-metrics-and.md)
+- [RSJ weight as a BIM coefficient](rsj-eq-bim-weight.md)
+- [Zero RSJ boundary](rsj-eq-zero-iff.md)
+- [Negative RSJ boundary](rsj-neg-iff.md)
+- [Rsj](rsj.md)
+- [Rsv](rsv.md)
+- [Shape of the BM25 term weight](shape-of-the-bm25-term-weight.md)
+- [Robertson–Spärck Jones weight of a term in every document](sign-of-the-robertson-sparck-jones-idf.md)
+- [Binary limit of one term, signed coefficient](tendsto-bm25-term-score-nhds-gt-zero.md)
+- [Binary limit with BIM coefficients](tendsto-sum-bm25-term-score-coeff.md)
+- [Binary limit of a query score](tendsto-sum-bm25-term-score-nhds-gt-zero.md)

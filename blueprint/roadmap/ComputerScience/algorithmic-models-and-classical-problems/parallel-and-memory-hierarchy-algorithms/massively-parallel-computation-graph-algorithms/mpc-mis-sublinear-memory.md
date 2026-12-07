@@ -12,9 +12,9 @@ Sparsify the LOCAL desire-level MIS algorithm: run it in phases of $R = O(\sqrt{
 
 ## Proof depends on
 
-- [The LOCAL model](../../../concurrent-systems-and-protocols/distributed-execution-models/the-local-model.md)
-- [Randomized MIS in O(log Delta) + polylog-size deterministic time](../../../concurrent-systems-and-protocols/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/randomized-mis-log-delta-shattering.md)
-- [Graph shattering after a randomized pre-shattering phase](../../../concurrent-systems-and-protocols/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/graph-shattering-lemma.md)
+- [The LOCAL model](../../../concurrency-and-distributed-systems/distributed-consensus-and-fault-tolerance/distributed-execution-models/part-02/the-local-model.md)
+- [Randomized MIS in O(log Delta) + polylog-size deterministic time](../../../concurrency-and-distributed-systems/distributed-graph-algorithms/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/randomized-mis-log-delta-shattering.md)
+- [Graph shattering after a randomized pre-shattering phase](../../../concurrency-and-distributed-systems/distributed-graph-algorithms/local-distributed-algorithms/deterministic-colouring-and-mis-in-local-and-congest/graph-shattering-lemma.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ The number of matrices ($9$) and the dimension ($3$) are fixed; only the entries
 
 ## Proof depends on
 
-- [König's lemma for finitely branching graphs](../../../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+- [König's lemma for finitely branching graphs](../../../../../concurrency-and-distributed-systems/petri-nets-and-concurrency-models/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
 
 ## Expansion
 

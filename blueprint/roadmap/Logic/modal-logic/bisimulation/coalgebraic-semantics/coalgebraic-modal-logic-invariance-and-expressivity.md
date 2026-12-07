@@ -11,7 +11,7 @@ Let $T$ be a functor on sets and let each modal operator be interpreted by a [pr
 
 Invariance is an induction on formulas whose modal step is exactly naturality: for a morphism, $\gamma^{-1} \circ (Tf)^{-1} = f^{-1} \circ \delta^{-1}$, and naturality gives $(Tf)^{-1} \circ [\![L]\!]_D = [\![L]\!]_C \circ f^{-1}$.
 
-The finitary hypothesis matters. On Kripke frames, coalgebras of the full powerset functor, the basic modal language with finite conjunctions characterizes bisimilarity on image-finite frames but not on all frames; for arbitrary frames one needs infinitary conjunctions. The finite powerset functor is finitary, and for it the box lifting already gives an expressive logic: this is the one-relation case of the [Hennessy–Milner theorem](../../../../ComputerScience/process-calculi/hennessy-milner-logic/hennessy-milner-theorem.md) for image-finite systems.
+The finitary hypothesis matters. On Kripke frames, coalgebras of the full powerset functor, the basic modal language with finite conjunctions characterizes bisimilarity on image-finite frames but not on all frames; for arbitrary frames one needs infinitary conjunctions. The finite powerset functor is finitary, and for it the box lifting already gives an expressive logic: this is the one-relation case of the [Hennessy–Milner theorem](../../../../ComputerScience/concurrency-and-distributed-systems/behavioral-equivalence-and-transition-systems/hennessy-milner-logic/hennessy-milner-theorem.md) for image-finite systems.
 
 ## Depends on
 
