@@ -28,3 +28,4 @@ Statistics of identity-by-descent segment sharing used to classify the genealogi
 - [Chromosome Specification](chromosome-specification.md)
 - [Genome CM](genome-cm.md)
 - [Specification](specification.md)
+- [Phase Free IBIS](phase-free-ibis.md)

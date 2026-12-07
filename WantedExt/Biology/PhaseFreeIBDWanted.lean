@@ -203,7 +203,9 @@ window, stopping at the first running-fraction exceedance, excessive per-window 
 chromosome end independently on each chromosome; trim to the last clean window, then apply
 strict genetic-length and marker
 minimums. IBD tolerates one mismatch per window (default 7 cM); IBD2 tolerates two (default 2 cM)
-within IBD regions. The remainder is IBD1. Genome-wide cM coverage gives `k1 / 4 + k2 / 2`;
+within IBD regions. Calling IBD2 only inside retained IBD segments is this formalization's choice,
+not the source's rule: Seidman et al. (2020) track IBD2 segments side by side with IBD. The
+remainder is IBD1. Genome-wide cM coverage gives `k1 / 4 + k2 / 2`;
 add `0.00138`
 and apply KING's degree intervals and duplicate/monozygotic-twin bound.
 
