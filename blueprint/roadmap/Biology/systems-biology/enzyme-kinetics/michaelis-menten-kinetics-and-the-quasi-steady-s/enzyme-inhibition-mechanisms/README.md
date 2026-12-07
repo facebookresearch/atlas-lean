@@ -8,7 +8,6 @@ Explicit reversible-inhibition mechanisms built on the Michaelis–Menten reacti
 - [Reactions of the competitive-inhibition mechanism](reaction-2.md)
 - [Competitive Inhibition](competitive-inhibition.md)
 - [Rate Constants](rate-constants.md)
-- [Inhibitor Complex Rate](inhibitor-complex-rate.md)
 - [Solution of the competitive-inhibition system](is-solution-2.md)
 - [Substrate Dissociation](substrate-dissociation.md)
 - [Species](species.md)
