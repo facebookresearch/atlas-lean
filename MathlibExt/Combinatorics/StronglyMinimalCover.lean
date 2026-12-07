@@ -89,11 +89,12 @@ private theorem cover_contains_tail {X : Set ℕ} (h : IsVertexCover doublingEdg
     ((cover_doublingEdges_iff X).mp h u v (by omega) (by omega)).resolve_left hu⟩
 
 /--
-**Aharoni's strongly minimal cover conjecture is false.** There are a type $V$, a set $E$ of
-finite subsets of $V$ (the edges of a hypergraph) and a natural number $k$ such that every edge in
-$E$ is nonempty and has at most $k$ elements, but no strongly minimal cover of $E$ exists. Here a
-cover of $E$ is a set $X \subseteq V$ that meets every edge in $E$, and a cover $X$ is strongly
-minimal if $|X \setminus X'| \le |X' \setminus X|$, as cardinals, for every cover $X'$ of $E$.
+**Negation of Aharoni's strongly minimal cover conjecture, as a statement.** There are a type $V$, a
+set $E$ of finite subsets of $V$ (the edges of a hypergraph) and a natural number $k$ such that
+every edge in $E$ is nonempty and has at most $k$ elements, but no strongly minimal cover of $E$
+exists. Here a cover of $E$ is a set $X \subseteq V$ that meets every edge in $E$, and a cover $X$
+is strongly minimal if $|X \setminus X'| \le |X' \setminus X|$, as cardinals, for every cover $X'$
+of $E$.
 
 Hollom and Randall Shaw (Section 3.4) show that the graph on $\mathbb{N}$ whose edges are the
 pairs $\{u, v\}$ with $2u \le v$ has no strongly minimal vertex cover, so already hypergraphs with

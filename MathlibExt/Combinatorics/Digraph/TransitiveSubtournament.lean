@@ -477,9 +477,9 @@ private theorem hasChain_fifteen (T : Rel) (ht : IsTournament T) :
     ⟨oriented_of_records hu hr, counts_of_tight hu hr 4 _ hsu⟩
 
 /--
-**Erdős Problem 1216 is false.** It is not the case that $f(n) = \lfloor \log_2 n \rfloor + 1$ for
-every $n \ge 1$, where $f(n)$ is the largest $m$ such that every tournament on $n$ vertices
-contains a transitive subtournament on $m$ vertices.
+**Negation of Erdős Problem 1216, as a statement.** It is not the case that
+$f(n) = \lfloor \log_2 n \rfloor + 1$ for every $n \ge 1$, where $f(n)$ is the largest $m$ such that
+every tournament on $n$ vertices contains a transitive subtournament on $m$ vertices.
 
 Reid and Parker proved $f(n) \ge \lfloor \log_2 n + 4 - \log_2 7 \rfloor$ for all $n \ge 14$; at
 $n = 14$ this gives $f(14) \ge 5 > 4 = \lfloor \log_2 14 \rfloor + 1$, while Stearns' bound
