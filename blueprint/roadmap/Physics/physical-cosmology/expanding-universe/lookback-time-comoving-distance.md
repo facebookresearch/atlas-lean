@@ -9,9 +9,8 @@ redshift coordinates: `H (1 / a t - 1) = deriv a t / a t`.
 Let `c > 0` be the speed of light, and define the redshift `z t = 1 / a t - 1` and the integrals
 `tL u = ∫₀ᵘ dv / ((1 + v) * H v)` and `DC u = c * ∫₀ᵘ dv / H v`. Then `z t₀ = 0`, and for each
 `t ∈ [tₑ, t₀]`, setting `u = z t`, one has `0 ≤ u ≤ z tₑ`, `tL u = t₀ - t` (the elapsed cosmic
-time) and `DC u = c * ∫ₜᵗ₀ dτ / a τ` (the radial comoving distance, by radial null propagation,
-measured on today's spatial slice because `a t₀ = 1`). Both integrals vanish at zero redshift,
-and for every `u ∈ [0, z tₑ]` with `u > 0`, one has `c * tL u < DC u`.
+time) and `DC u = c * ∫ₜᵗ₀ dτ / a τ` (the radial comoving distance). Both integrals vanish at zero
+redshift, and for every `u ∈ [0, z tₑ]` with `u > 0`, one has `c * tL u < DC u`.
 
 The open model interval supplies ordinary derivatives at the endpoints of the observation
 segment without imposing higher regularity. No spatial curvature or matter-content assumption
