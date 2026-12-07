@@ -41,7 +41,8 @@ namespace MathlibExt.GroupTheory.InvolutionEngelTwoGroupDerivedLengthKourovka18P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.57 (D. V.
-Lytkina). UnsolvedMath record UM-00701486 (`KOU-18.57`), dataset ulamai/UnsolvedMath v1.8.0.
+Lytkina). UnsolvedMath record UM-00701486 (`KOU-18.57`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `[x, u] = x⁻¹ u⁻¹ x u` and `[x, u, u] = [[x, u], u]` (replacing `x` by `x⁻¹` turns the condition for
 the other commutator convention into this one). Bounded derived length means one `d` with `G⁽ᵈ⁾ = 1`
