@@ -41,7 +41,8 @@ noncomputable def motorVelocity {N : ℕ} [NeZero N] (d : ℝ)
     (u w p : Fin N → ℝ) : ℝ :=
   ∑ j, p j * motorGenerator u w (fun z => d * (z : ℝ) / (N : ℝ)) (j : ℕ)
 
-/-- Derrida resistance weight; all internal-state indices are reduced modulo `N`. -/
+/-- Derrida resistance weight `r j = (1 / u j) * (1 + ∑ k ∈ [1, N - 1], ∏ i ∈ [1, k],
+w (j + i) / u (j + i))`; all internal-state indices are reduced modulo `N`. -/
 noncomputable def resistance {N : ℕ} [NeZero N] (u w : Fin N → ℝ)
     (j : Fin N) : ℝ :=
   (1 / u j) * (1 + ∑ k ∈ Finset.Icc 1 (N - 1),
@@ -62,14 +63,19 @@ noncomputable def singleStateDiffusivity (d u w : ℝ) : ℝ :=
   deriv (deriv (singleStateCumulantRate d u w)) 0 / 2
 
 /-- **Fisher–Kolomeisky–Derrida tightly coupled periodic stepping motor.**
-Positive periodic rates on `N ≥ 1` internal states, positive cycle length `d`, chemical
-free energy `Δμ`, and inverse temperature `β = (k_B T)⁻¹ > 0` obey local detailed
-balance at every load. There is a stationary internal law, its resistance normalizer
-is positive, and its mean lifted drift has the exact Derrida formula. The stall load
-is `Δμ / d`, with positive drift precisely below stall and negative drift above it.
-For one internal state, the drift and effective diffusivity have the stated explicit
-forms, randomness is `coth (β * (Δμ - F * d) / 2) > 1` below stall, and mechanical
-power divided by chemical power is `F * d / Δμ < 1` at positive sub-stall loads.
+Rates `u F j > 0` and `w F j > 0` on `N ≥ 1` internal states, with cycle length `d > 0`,
+chemical free energy `Δμ > 0` and inverse temperature `β = (k_B T)⁻¹ > 0`, obey local
+detailed balance `∏ j, u F j / w F j = exp (β * (Δμ - F * d))` at every load `F`. Then a
+stationary internal law exists, and every stationary law `p` has `0 < resistance (u F) (w F) j`
+for every `j`, `resistancePartition (u F) (w F) = ∑ j, resistance (u F) (w F) j > 0`,
+`p j = resistance (u F) (w F) j / resistancePartition (u F) (w F)` for every `j`, and drift
+`motorVelocity d (u F) (w F) p = d * (1 - exp (-β * (Δμ - F * d))) / ∑ j, resistance (u F) (w F) j`.
+The stall load is `Δμ / d`: the drift is positive exactly below it, zero exactly at it and
+negative exactly above it. For one internal state the drift is `d * (u F 0 - w F 0)`,
+`singleStateDiffusivity d (u F 0) (w F 0) = (1 / 2) * d ^ 2 * (u F 0 + w F 0)`, the randomness
+`2 * singleStateDiffusivity d (u F 0) (w F 0) / (d * motorVelocity d (u F) (w F) p)` is
+`coth (β * (Δμ - F * d) / 2) > 1` below stall, and mechanical power divided by chemical power,
+`F * v / (Δμ * v / d)` with `v` the drift, is `F * d / Δμ < 1` at positive sub-stall loads.
 Here `coth x` is written `Real.cosh x / Real.sinh x`; the partition-function energies
 are auxiliary resistance energies, not an equilibrium model for the motor.
 
@@ -77,7 +83,8 @@ Sources: B. Derrida, "Velocity and diffusion constant of a periodic one-dimensio
 hopping model", Journal of Statistical Physics 31 (1983), 433–450, Sec. 2,
 https://doi.org/10.1007/BF01019492; M. E. Fisher and A. B. Kolomeisky, "The force
 exerted by a molecular motor", PNAS 96 (1999), 6597–6602, Eqs. (1)–(9), (16)–(19),
-(A1)–(A2), https://doi.org/10.1073/pnas.96.12.6597. -/
+(A1)–(A2), https://doi.org/10.1073/pnas.96.12.6597. The sources do not prove the
+partition-function form `resistancePartition` of the normalizer. -/
 theorem_wanted tightly_coupled_periodic_motor (N : ℕ) [NeZero N]
     (d Δμ β : ℝ) (hd : 0 < d) (hΔμ : 0 < Δμ) (hβ : 0 < β)
     (u w : ℝ → Fin N → ℝ)
