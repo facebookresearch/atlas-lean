@@ -25694,6 +25694,7 @@
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
   "WantedExt/Chemistry/MolarReactionGibbsEnergyWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction Gibbs energy and equilibrium constants"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
+  "WantedExt/Chemistry/SelfiesChainGrammarWanted": {"to": "Chemistry/chemical-informatics-and-molecular-design", "title": "Molecular string representations"},
   "WantedExt/Chemistry/TaylorArisDispersionWanted": {"to": "Chemistry/chemical-kinetics", "title": "Residence-time distributions"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
