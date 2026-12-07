@@ -6,9 +6,7 @@ The prime generator that, on input $1^n$, draws up to $3n^2$ uniform $n$-bit odd
 
 (a) Each composite candidate passes $n$ rounds with probability at most $4^{-n}$; union over the candidates. (b) All $3n^2$ candidates are composite with probability at most $(1 - 1/(3n))^{3n^2} \le e^{-n}$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [The Miller–Rabin test](../../../../algebraic-and-numerical-algorithms/miller-rabin-primality-test/miller-rabin.md)
 - [RSA key](../../rsa-cryptosystem/key.md)
