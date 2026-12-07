@@ -20,10 +20,6 @@ proportional to the infection hazard of a member of group $j$ placed in a fully 
 
 $$1-Z(\beta,\vec v)=\big(1+O(e^{-c\beta})\big)\sum_{j=1}^{n}\Big[v_j\exp\Big(-\varepsilon\frac{\beta}{\gamma}e_j\Big)+(N_j-v_j)\exp\Big(-\frac{\beta}{\gamma}e_j\Big)\Big].$$
 
-In particular, for $v>0$ and $\vec v=\vec v^{\,*}$ below, $\frac{1-Z(\beta,\vec v^{\,*})}{\sum_j v^*_j\exp(-\varepsilon\beta e_j/\gamma)}=1+O(e^{-c\beta})$.
-
-The source's Lemma 1 (Lemma 2 in its Appendix A, "uniformly in $\vec v\in V$") prints $\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ for every admissible $\vec v$. That form drops the unvaccinated survivors and fails for some allocations: with $n=2$, $e_1=1<e_2=4$, $\varepsilon=1/2$ and $\vec v=(0,v)$, group 1 keeps at least $N_1e^{-\beta/\gamma}$ survivors (as $z_k\le N_k$), while the denominator is $ve^{-2\beta/\gamma}$, so the ratio tends to infinity. The page states the corrected form above, which keeps both terms; the theorem below is not affected.
-
 **Theorem (asymptotically optimal allocation).** Order the groups so that $e_1\le e_2\le\dots\le e_n$ and let $j^*$ be the largest index with $\sum_{k\le j^*}N_k\le v$. The allocation that fills the least exposed groups first,
 
 $$\vec v^{\,*}=\Big(N_1,\dots,N_{j^*},\;v-\sum_{k=1}^{j^*}N_k,\;0,\dots,0\Big),$$
@@ -35,6 +31,8 @@ $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})
 ## Remarks
 
 **The source's version.** Gavish and Katriel (2022, §6(a)) write: "A single infected member of group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ individuals of group $k$ throughout its period $\gamma^{-1}$ of infectivity. The matrix $M$ is known as the next generation matrix, and the basic reproductive number $R_0$ is the spectral radius of $M$ [5,35]."
+
+In arXiv:2202.03909, the source's Lemma 1 (Section 5.3) prints "$\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ as, $\beta\to\infty$" (Lemma 2, in its Appendix A, adds "uniformly in $\vec{v} \in \mathcal{V}$"). Its proof in Appendix A, "setting $w_j(\beta) = \beta(N_j - z_j(\beta))$", reads at (27): "$w_j(\beta) = \left( \beta(N_j - v_j) \exp \left[ -\frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] + \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] \right) (1 + O(e^{-c\beta})) = \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] (1 + O(e^{-c\beta})), \quad 1 \le j \le n$".
 
 ## Depends on
 
@@ -48,4 +46,4 @@ At high transmission almost every unvaccinated person is infected, so $z_k\appro
 ## Sources
 
 - Nir Gavish, Guy Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counterintuitive allocations", Proceedings of the Royal Society B: Biological Sciences 289 (2022), 20221525, Section 6(a) (the next generation matrix and $R_0$), <https://doi.org/10.1098/rspb.2022.1525>. Published version of arXiv:2202.03909, cited next; locators there refer to the arXiv version.
-- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs), <https://doi.org/10.48550/arXiv.2202.03909>.
+- N. Gavish and G. Katriel, "Optimal vaccination at high reproductive numbers: sharp transitions and counter-intuitive allocations", arXiv:2202.03909 (2022), Section 2 (exposure index and Theorem 1), Section 5 (model, final size equations in Section 5.2, Lemma 1 in Section 5.3) and Appendix A (proofs; Lemma 2 and its proof, (27)), <https://doi.org/10.48550/arXiv.2202.03909>.
