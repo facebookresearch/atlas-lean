@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/DPiNormalSubgroupKourovka13Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2d4f447dccc911258180a914f9aca32968258f1db625767003ab8819687d04b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fc7830f37f13226207b57e1257f8d2de3f8dc442339e1f9518ba9b93d341e455"}
+  ]
+}

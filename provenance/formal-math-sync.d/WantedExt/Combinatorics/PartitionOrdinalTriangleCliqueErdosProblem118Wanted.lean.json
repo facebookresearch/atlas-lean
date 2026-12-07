@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/PartitionOrdinalTriangleCliqueErdosProblem118Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ba8e6ebaee5d2d00c274ad31a4f12cc71041e0a32f3539c0930a98f94eb2a225", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ca3f1f712e92b49743c01625203237db506f8724fe4d00e9dff50096d94d0a50"}
+  ]
+}

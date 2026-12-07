@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PerfectRightOrderableGroupKourovka2Problem71Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f60054a1039296bb0013e5e439a52c51c3bb656d8646728c2e0120c7ee2ed86", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a6d39c10e94a20d6683c15f3c6ff25d349473ee40ef9781f7fd7e6f2f5116437"}
+  ]
+}
