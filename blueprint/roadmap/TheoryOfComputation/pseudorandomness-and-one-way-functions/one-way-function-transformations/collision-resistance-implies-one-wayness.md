@@ -6,7 +6,9 @@ Let $H$ be a keyed hash family mapping $\mathrm{in}(n)$-bit inputs to $\mathrm{o
 
 Given an inverter, the collision finder samples $x$, inverts $(k, H_k(x))$ and outputs the returned preimage together with $x$. Since all but a negligible fraction of inputs lie in fibers of size at least two (at most $2^{\mathrm{out}}$ inputs have no sibling), and the inverter's view is independent of which element of the fiber was sampled, the returned preimage differs from $x$ with probability at least about half of the inversion probability.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
