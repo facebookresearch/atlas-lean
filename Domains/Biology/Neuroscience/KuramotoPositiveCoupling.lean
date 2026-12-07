@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.EndpointMapMultigraph.OrientedIncidence
+public import MathlibExt.LinearAlgebra.Matrix.MoorePenrose
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Basic.Real.Sign
@@ -17,7 +18,12 @@ public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import MathlibExt.Basic.Real.Sign
 import MathlibExt.LinearAlgebra.Matrix.ObtuseFamily
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.QuadraticForm.Dual
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pi
@@ -45,17 +51,19 @@ nonnegative or positive solutions `δ`.
 
 * `kuramotoNetworkField_edgeCouplingMatrix`: the matrix form `θ̇ = ω - B D(x) δ`, and
   `edgeCouplingMatrix_transpose`: the coupling matrix of edge weights is symmetric.
-* `kuramoto_phaseLocked`: a solution with constant phase differences rotates at the mean
-  frequency, satisfies `B D(x) δ = ω̃`, and has time-averaged cosines `cos x_ij`; conversely, every
-  solution `x` of `B D(x) δ = ω̃` gives a phase-locked solution.
+* `kuramoto_phaseLocked`: on a nonempty set of oscillators, a solution with constant phase
+  differences rotates at the mean frequency, satisfies `B D(x) δ = ω̃`, and has time-averaged
+  cosines `cos x_ij`; conversely, if the differences `x(θ₀)` of phases `θ₀` solve
+  `B D(x) δ = ω̃`, then `t ↦ θ₀ + ω_mean t` is a phase-locked solution.
 * `exists_nonneg_weights_iff_mem_hull`: `δ ≥ 0` exists exactly when the target lies in the cone of
   the columns of `B̄ = B sign(D(x))` (`signedIncidenceMatrix`), and
   `exists_nonneg_weights_iff_of_sign_eq`: feasibility depends on `x` only through the signs of
   `sin x_e`.
 * `exists_nonneg_weights_of_obtuse`: on a set `S` of edges with pairwise obtuse columns of
   `B D(x)`, positive projections of the target and the target in the range of `B_{:,S}`, the
-  weights `δ_S = X ω̃` on `S` and `0` elsewhere work, where `X = (Cᵀ C)⁻¹ Cᵀ` satisfies the four
-  Penrose equations for `C = B_{:,S} D_{S,S}(x)`, and `δ_S` is positive.
+  weights `δ_S = C† ω̃` on `S` and `0` elsewhere work, where `C† = (Cᵀ C)⁻¹ Cᵀ` is the
+  Moore–Penrose inverse (`Matrix.moorePenrose`) of `C = B_{:,S} D_{S,S}(x)`, and `δ_S` is
+  positive.
 * `exists_pos_weights_of_hamiltonianPath`: a directed Hamiltonian path of the graph of `B̄`
   (`IsIncidenceHamiltonianPath`) with positive projections gives weights `δ > 0`, and
   `hamiltonianPath_condition_iff`: these projections are positive exactly when the natural
@@ -76,14 +84,13 @@ nonnegative or positive solutions `δ`.
   correction hold for every real matrix `B` and every target `w`; the source states them for the
   oriented incidence matrix and the centered natural frequencies. The phase differences `x` need not
   come from phases.
-* **The pseudoinverse.** Mathlib does not define the Moore–Penrose pseudoinverse `C†` of a
-  rectangular matrix, which the source's formula `δ_S = C† ω̃` uses for
-  `C = B_{:,S} D_{S,S}(x)`. In the obtuse-set condition `Cᵀ C` is invertible, and
-  `exists_nonneg_weights_of_obtuse` states the four Penrose equations for `X = (Cᵀ C)⁻¹ Cᵀ`,
-  which determine `C†`, so `X = C†`. The columns of `C` are linearly independent by conditions (a)
-  and (b) alone (`linearIndependent_of_dotProduct_nonpos`), so the source's passage to an
+* **The pseudoinverse.** The source's formula `δ_S = C† ω̃` for `C = B_{:,S} D_{S,S}(x)` is
+  stated with `Matrix.moorePenrose`, the Moore–Penrose inverse of a rectangular real matrix. In
+  the obtuse-set condition `Cᵀ C` is invertible and `C† = (Cᵀ C)⁻¹ Cᵀ`, the source's second
+  expression. The columns of `C` are linearly independent by conditions (a) and (b) alone
+  (`LinearMap.BilinForm.linearIndependent_of_pairwise_le_zero`), so the source's passage to an
   independent subset of `S` when they are not is never needed, and `δ_S` is strictly positive
-  (`pos_of_sum_smul_eq_of_dotProduct_nonpos`), where the source states `δ_S ≥ 0`.
+  (`pos_of_sum_smul_eq_of_dotProduct_nonpos`), as the source states.
 * **Hamiltonian paths.** A path is given by an ordering `order : Fin (k + 1) ≃ V` of the vertices
   and arcs `arcs : Fin k → E` whose columns in `B̄` are `e_{order (i+1)} - e_{order i}`. The proof
   writes the target minus a small positive weight `ε` on every edge off the path as a combination
@@ -220,40 +227,14 @@ private theorem signedIncidenceMatrix_apply (B : Matrix V E ℝ) (x : E → ℝ)
     signedIncidenceMatrix B x v e = B v e * Real.sign (Real.sin (x e)) := by
   simp [signedIncidenceMatrix, Matrix.mul_diagonal]
 
-omit [DecidableEq E] in
-/- A matrix times a vector is the combination of its columns. -/
-private theorem mulVec_eq_sum_cols (B : Matrix V E ℝ) (y : E → ℝ) :
-    B *ᵥ y = ∑ e, y e • fun v => B v e := by
-  funext v
-  simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
-
 /- `B D(x) δ` as a combination of columns. -/
 private theorem mulVec_phaseSine_eq_sum (B : Matrix V E ℝ) (x δ : E → ℝ) :
     B *ᵥ (phaseSineMatrix x *ᵥ δ) = ∑ e, (Real.sin (x e) * δ e) • fun v => B v e := by
-  rw [phaseSineMatrix_mulVec, mulVec_eq_sum_cols]
+  rw [phaseSineMatrix_mulVec, Matrix.mulVec_eq_sum]
+  simp only [op_smul_eq_smul]
+  rfl
 
 end Basic
-
-private theorem sign_mul_abs (r : ℝ) : Real.sign r * |r| = r := by
-  rcases lt_trichotomy r 0 with h | h | h
-  · rw [Real.sign_of_neg h, abs_of_neg h]; ring
-  · rw [h, abs_zero, mul_zero]
-  · rw [Real.sign_of_pos h, abs_of_pos h, one_mul]
-
-private theorem div_abs_eq_sign (r : ℝ) : r / |r| = Real.sign r := by
-  rcases lt_trichotomy r 0 with h | h | h
-  · rw [Real.sign_of_neg h, abs_of_neg h, div_neg, div_self h.ne]
-  · rw [h, abs_zero, div_zero, Real.sign_zero]
-  · rw [Real.sign_of_pos h, abs_of_pos h, div_self h.ne']
-
-private theorem sign_mul_self_eq_abs (r : ℝ) : Real.sign r * r = |r| := by
-  rcases lt_trichotomy r 0 with h | h | h
-  · rw [Real.sign_of_neg h, abs_of_neg h]; ring
-  · rw [h, abs_zero, mul_zero]
-  · rw [Real.sign_of_pos h, abs_of_pos h, one_mul]
-
-private theorem sign_mul_sign_of_ne_zero {r : ℝ} (h : r ≠ 0) : Real.sign r * Real.sign r = 1 := by
-  rcases Real.sign_apply_eq_of_ne_zero r h with h' | h' <;> rw [h'] <;> norm_num
 
 /-- **The coupling matrix of edge weights is symmetric.** For a multigraph whose edges `e` run
 from `tail e` to `head e`, with weights `δ`, the coupling matrix `A` (`edgeCouplingMatrix`)
@@ -272,16 +253,6 @@ theorem edgeCouplingMatrix_transpose [Fintype E] [DecidableEq V] (head tail : E 
 section Incidence
 
 variable [Fintype V] [Fintype E] [DecidableEq V] (head tail : E → V)
-
-/- Every column of an oriented incidence matrix sums to zero. -/
-private theorem sum_orientedIncidence_mulVec (y : E → ℝ) :
-    ∑ v, (orientedIncidence head tail *ᵥ y) v = 0 := by
-  simp only [Matrix.mulVec, dotProduct, orientedIncidence_apply]
-  rw [Finset.sum_comm]
-  refine Finset.sum_eq_zero fun e _ => ?_
-  simp only [sub_mul, Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_ite_eq, Finset.sum_ite_eq]
-  simp
 
 /- The contribution of one edge, from `a` to `b` with weight `d`, to the coupling term of `i`. -/
 private theorem coupling_term (a b i : V) (d : ℝ) (f : V → ℝ) :
@@ -342,10 +313,10 @@ matrix (`phaseSineMatrix`).
    network, whose differences do not depend on `t`.
 
 Source: T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, "Functional control of oscillator
-networks", Nature Communications 13 (2022), 4721, Results, Eqs. (2)–(4), and Methods, "Matrix form
-of Eq. (1) and phase-locked solutions", for an undirected graph with edges `(i, j)`, `i < j`,
-oriented from `i` to `j`, and the correlation coefficients `ρ_ij = ⟨cos(θ_j(t) - θ_i(t))⟩_t` of Eq.
-(2). -/
+networks", Nature Communications 13 (2022), 4721, Eq. (2), Results, Eqs. (3)–(4), and Methods,
+"Matrix form of Eq. (1) and phase-locked solutions", for an undirected graph with edges `(i, j)`,
+`i < j`, oriented from `i` to `j`, and the correlation coefficients
+`ρ_ij = ⟨cos(θ_j(t) - θ_i(t))⟩_t` of Eq. (2). -/
 theorem kuramoto_phaseLocked [Nonempty V] [DecidableEq E] (δ : E → ℝ) (ω : V → ℝ) :
     (∀ θ : ℝ → V → ℝ,
       (∀ t, HasDerivAt θ (kuramotoNetworkField (edgeCouplingMatrix head tail δ) ω (θ t)) t) →
@@ -460,7 +431,7 @@ theorem exists_nonneg_weights_iff_mem_hull (B : Matrix V E ℝ) (x : E → ℝ) 
       intro e
       funext v
       simp only [Pi.smul_apply, smul_eq_mul, signedIncidenceMatrix_apply]
-      have := sign_mul_abs (Real.sin (x e))
+      have := Real.sign_mul_abs (Real.sin (x e))
       calc Real.sin (x e) * δ e * B v e =
             (Real.sign (Real.sin (x e)) * |Real.sin (x e)|) * δ e * B v e := by rw [this]
         _ = |Real.sin (x e)| * δ e * (B v e * Real.sign (Real.sin (x e))) := by ring
@@ -482,7 +453,7 @@ theorem exists_nonneg_weights_iff_mem_hull (B : Matrix V E ℝ) (x : E → ℝ) 
     rw [hcs e]
     funext v
     simp only [Pi.smul_apply, smul_eq_mul, signedIncidenceMatrix_apply]
-    rw [← div_abs_eq_sign]
+    rw [← Real.div_abs_eq_sign]
     ring
 
 /-- **Feasibility with nonnegative weights depends only on the signs of the sines.** Let `B` be a
@@ -536,11 +507,11 @@ of edges such that
 (b) `(w ⬝ B_{:,e}) sin x_e > 0` for every `e ∈ S`, and
 (c) `w` lies in the range of `B_{:,S}`, the columns of `B` in `S`.
 
-Let `C = B_{:,S} D_{S,S}(x)`, where `D(x)` is the sine matrix (`phaseSineMatrix`). Then `Cᵀ C` is
-invertible, and `X = (Cᵀ C)⁻¹ Cᵀ` satisfies the four Penrose equations `C X C = C`, `X C X = X`,
-`(C X)ᵀ = C X` and `(X C)ᵀ = X C`, which characterize the Moore–Penrose pseudoinverse `C†` of
-`C`; `δ_S = X w` is the unique solution of `C δ_S = w` and is entrywise positive; and the weights
-`δ` equal to `δ_S` on `S` and to `0` elsewhere satisfy `δ ≥ 0` and `B D(x) δ = w`.
+Let `C = B_{:,S} D_{S,S}(x)`, where `D(x)` is the sine matrix (`phaseSineMatrix`), and let `C†` be
+its Moore–Penrose inverse (`Matrix.moorePenrose`). Then `Cᵀ C` is invertible and
+`C† = (Cᵀ C)⁻¹ Cᵀ`; `δ_S = C† w` is the unique solution of `C δ_S = w` and is entrywise positive;
+and the weights `δ` equal to `δ_S` on `S` and to `0` elsewhere satisfy `δ ≥ 0` and
+`B D(x) δ = w`.
 
 Source: T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, "Functional control of oscillator
 networks", Nature Communications 13 (2022), 4721, Results, "Feasible functional patterns in positive
@@ -554,13 +525,14 @@ theorem exists_nonneg_weights_of_obtuse [Fintype V] (B : Matrix V E ℝ) (x : E 
     (hc : w ∈ LinearMap.range (B.submatrix id ((↑) : S → E)).mulVecLin) :
     let C : Matrix V S ℝ :=
       B.submatrix id ((↑) : S → E) * (phaseSineMatrix x).submatrix ((↑) : S → E) ((↑) : S → E)
-    let X : Matrix S V ℝ := (Cᵀ * C)⁻¹ * Cᵀ
-    IsUnit (Cᵀ * C) ∧
-      (C * X * C = C ∧ X * C * X = X ∧ (C * X)ᵀ = C * X ∧ (X * C)ᵀ = X * C) ∧
-      C *ᵥ (X *ᵥ w) = w ∧ (∀ e, 0 < (X *ᵥ w) e) ∧ (∀ d : S → ℝ, C *ᵥ d = w → d = X *ᵥ w) ∧
-      ∃ δ : E → ℝ, 0 ≤ δ ∧ (∀ e (he : e ∈ S), δ e = (X *ᵥ w) ⟨e, he⟩) ∧
+    IsUnit (Cᵀ * C) ∧ moorePenrose C = (Cᵀ * C)⁻¹ * Cᵀ ∧
+      C *ᵥ (moorePenrose C *ᵥ w) = w ∧ (∀ e, 0 < (moorePenrose C *ᵥ w) e) ∧
+      (∀ d : S → ℝ, C *ᵥ d = w → d = moorePenrose C *ᵥ w) ∧
+      ∃ δ : E → ℝ, 0 ≤ δ ∧ (∀ e (he : e ∈ S), δ e = (moorePenrose C *ᵥ w) ⟨e, he⟩) ∧
         (∀ e ∉ S, δ e = 0) ∧ B *ᵥ (phaseSineMatrix x *ᵥ δ) = w := by
-  intro C X
+  intro C
+  classical
+  set X : Matrix S V ℝ := (Cᵀ * C)⁻¹ * Cᵀ with hXdef
   have hC : ∀ v (e : S), C v e = B v e * Real.sin (x e) :=
     submatrix_mul_phaseSine_apply B x S
   have hs : ∀ e ∈ S, Real.sin (x e) ≠ 0 := fun e he h => by
@@ -577,8 +549,21 @@ theorem exists_nonneg_weights_of_obtuse [Fintype V] (B : Matrix V E ℝ) (x : E 
   have hpos : ∀ e : S, 0 < w ⬝ᵥ col e := fun e => by
     rw [hcol_eq, dotProduct_smul_col, mul_comm]
     exact hb e e.2
-  have hli := linearIndependent_of_dotProduct_nonpos hobt hpos
-  have hCsum : ∀ d : S → ℝ, C *ᵥ d = ∑ e, d e • col e := fun d => mulVec_eq_sum_cols C d
+  have hdot : ∀ u v : V → ℝ, Matrix.toBilin' (1 : Matrix V V ℝ) u v = u ⬝ᵥ v := fun u v => by
+    simp [Matrix.toBilin'_apply']
+  have hli : LinearIndependent ℝ col :=
+    LinearMap.BilinForm.linearIndependent_of_pairwise_le_zero (Matrix.toBilin' 1)
+      (fun u hu => by
+        change 0 < Matrix.toBilin' (1 : Matrix V V ℝ) u u
+        rw [hdot]
+        exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg (u i))
+          (Ne.symm fun h => hu (dotProduct_self_eq_zero.1 h)))
+      (Matrix.toBilin' 1 w) col (fun i => by rw [hdot]; exact hpos i)
+      (fun i j hij => by simp only [hdot]; exact hobt i j hij)
+  have hCsum : ∀ d : S → ℝ, C *ᵥ d = ∑ e, d e • col e := fun d => by
+    rw [Matrix.mulVec_eq_sum]
+    simp only [op_smul_eq_smul]
+    rfl
   have hCinj : Function.Injective C.mulVec := by
     intro d₁ d₂ h
     have h0 : ∑ e, (d₁ - d₂) e • col e = 0 := by
@@ -591,22 +576,17 @@ theorem exists_nonneg_weights_of_obtuse [Fintype V] (B : Matrix V E ℝ) (x : E 
   have ha'' : B.submatrix id ((↑) : S → E) *ᵥ a = w := ha'
   set d₀ : S → ℝ := fun e => a e / Real.sin (x e) with hd₀
   have hd₀sol : C *ᵥ d₀ = w := by
-    rw [hCsum, ← ha'', mulVec_eq_sum_cols]
+    rw [hCsum, ← ha'', Matrix.mulVec_eq_sum]
+    simp only [op_smul_eq_smul]
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [hcol_eq, smul_smul, hd₀, div_mul_cancel₀ _ (hs e e.2)]
     rfl
   -- `Cᵀ C` is invertible
   have hunit : IsUnit (Cᵀ * C) := by
-    refine Matrix.mulVec_injective_iff_isUnit.1 fun d₁ d₂ h => hCinj ?_
-    have hz : (Cᵀ * C) *ᵥ (d₁ - d₂) = 0 := by rw [Matrix.mulVec_sub, h, sub_self]
-    have hdot : (C *ᵥ (d₁ - d₂)) ⬝ᵥ (C *ᵥ (d₁ - d₂)) = 0 := by
-      have := congrArg (fun y => (d₁ - d₂) ⬝ᵥ y) hz
-      rw [dotProduct_zero, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-        Matrix.vecMul_transpose] at this
-      exact this
-    have := dotProduct_self_eq_zero.1 hdot
-    rw [Matrix.mulVec_sub, sub_eq_zero] at this
-    exact this
+    have hg : (Cᵀ * C).PosDef := by
+      simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+        Matrix.PosDef.conjTranspose_mul_self C hCinj
+    exact hg.isUnit
   have hdet : IsUnit (Cᵀ * C).det := (Matrix.isUnit_iff_isUnit_det _).1 hunit
   have hformula : X *ᵥ w = d₀ := by
     change ((Cᵀ * C)⁻¹ * Cᵀ) *ᵥ w = d₀
@@ -623,9 +603,11 @@ theorem exists_nonneg_weights_of_obtuse [Fintype V] (B : Matrix V E ℝ) (x : E 
     change (C * ((Cᵀ * C)⁻¹ * Cᵀ))ᵀ = C * ((Cᵀ * C)⁻¹ * Cᵀ)
     simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_nonsing_inv,
       Matrix.mul_assoc]
-  refine ⟨hunit, ⟨by rw [Matrix.mul_assoc, hXC, Matrix.mul_one], by rw [hXC, Matrix.one_mul],
-    hCX, by rw [hXC, Matrix.transpose_one]⟩, by rw [hformula, hd₀sol],
-    fun e => by rw [hformula]; exact hd₀pos e,
+  have hMP : X = moorePenrose C := Matrix.IsMoorePenroseInverse.eq_moorePenrose
+    ⟨by rw [Matrix.mul_assoc, hXC, Matrix.mul_one], by rw [hXC, Matrix.one_mul], hCX,
+      by rw [hXC, Matrix.transpose_one]⟩
+  rw [← hMP]
+  refine ⟨hunit, hXdef, by rw [hformula, hd₀sol], fun e => by rw [hformula]; exact hd₀pos e,
     fun d hd => by rw [hformula]; exact hCinj (hd.trans hd₀sol.symm), ?_⟩
   -- the extension by zero
   refine ⟨fun e => if he : e ∈ S then d₀ ⟨e, he⟩ else 0, fun e => ?_, fun e he => ?_,
@@ -674,7 +656,7 @@ theorem hamiltonianPath_condition_iff [Fintype V] [DecidableEq V] (B : Matrix V 
   have hB : ∀ v, B v (arcs i) =
       Real.sign s * ((if v = order i.succ then 1 else 0) - if v = order i.castSucc then 1 else 0) :=
     fun v => by
-      rw [← hcol v, mul_comm, mul_assoc, sign_mul_sign_of_ne_zero hs, mul_one]
+      rw [← hcol v, mul_comm, mul_assoc, Real.sign_mul_sign_of_ne_zero hs, mul_one]
   have hdot0 : (centeredFrequencies ω ⬝ᵥ fun v => B v (arcs i)) =
       Real.sign s * (ω (order i.succ) - ω (order i.castSucc)) := by
     simp only [dotProduct, hB, mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
@@ -682,7 +664,7 @@ theorem hamiltonianPath_condition_iff [Fintype V] [DecidableEq V] (B : Matrix V 
     ring
   have hdot : (centeredFrequencies ω ⬝ᵥ fun v => B v (arcs i)) * s =
       |s| * (ω (order i.succ) - ω (order i.castSucc)) := by
-    rw [hdot0, ← sign_mul_self_eq_abs]
+    rw [hdot0, ← Real.sign_mul_self_eq_abs]
     ring
   rw [hdot]
   have habs : 0 < |s| := abs_pos.2 hs
@@ -751,7 +733,7 @@ theorem exists_pos_weights_of_hamiltonianPath (x : E → ℝ) (ω : V → ℝ) {
     have h1 := hPcol i v
     rw [signedIncidenceMatrix_apply] at h1
     simp only [hc_def, Pi.smul_apply, smul_eq_mul, ← h1]
-    have := sign_mul_abs (s i)
+    have := Real.sign_mul_abs (s i)
     calc s i * B v (arcs i) = (Real.sign (s i) * |s i|) * B v (arcs i) := by rw [this]
       _ = |s i| * (B v (arcs i) * Real.sign (Real.sin (x (arcs i)))) := by
         rw [hs_def]; ring
@@ -822,7 +804,9 @@ theorem exists_pos_weights_of_hamiltonianPath (x : E → ℝ) (ω : V → ℝ) {
         hsumw, hsumg, mul_zero, sub_zero]
   have ha' : ∑ i, a i • P i = w - ε • g := by
     rw [← ha, Matrix.mulVecLin_apply]
-    exact (mulVec_eq_sum_cols _ a).symm
+    rw [Matrix.mulVec_eq_sum]
+    simp only [op_smul_eq_smul]
+    rfl
   -- the path weights
   set coeff : Fin k → ℝ := fun i => a i / |s i| with hcoeff
   have hcomb : ∑ i, coeff i • c i = w - ε • g := by
@@ -882,10 +866,11 @@ columns of `B̄ = B sign(D(x))` (`signedIncidenceMatrix`, `PointedCone.hull`); t
 `α ↦ ∑_e α_e²` is strictly convex; and when the set is nonempty there is exactly one optimal
 correction (`IsOptimalWeightCorrection`), a correction in the set minimizing `∑_e α_e²`.
 
-Source: T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, "Functional control of oscillator
-networks", Nature Communications 13 (2022), 4721, Results, "Optimal interventions for desired
-functional patterns", Problem (11), which states that the minimization problem (11) is convex, for
-the oriented incidence matrix `B` of an undirected graph and the centered natural frequencies. -/
+Source: derived here, for Problem (11) of T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti,
+"Functional control of oscillator networks", Nature Communications 13 (2022), 4721, Results,
+"Optimal interventions for desired functional patterns", which is stated there to be a convex
+problem, for the oriented incidence matrix `B` of an undirected graph and the centered natural
+frequencies. -/
 theorem existsUnique_isOptimalWeightCorrection (B : Matrix V E ℝ) (x : E → ℝ)
     (w : V → ℝ) (δ : E → ℝ) :
     Convex ℝ {α : E → ℝ | B *ᵥ (phaseSineMatrix x *ᵥ (δ + α)) = w ∧ 0 ≤ δ + α} ∧
@@ -974,25 +959,10 @@ theorem existsUnique_isOptimalWeightCorrection (B : Matrix V E ℝ) (x : E → �
     · exact hmin ⟨⟨hβ1, hβ2⟩, hβR⟩
     · exact le_trans hα'K.2 (le_of_lt (not_le.1 hβR))
   refine ⟨α', hopt, fun β hβ => ?_⟩
-  -- uniqueness: the midpoint of two optimal corrections would be better
-  have h1 := hopt.2.2 β hβ.1 hβ.2.1
-  have h2 := hβ.2.2 α' hopt.1 hopt.2.1
-  have hmid : ((1 / 2 : ℝ) • β + (1 / 2 : ℝ) • α') ∈ F :=
-    hconv ⟨hβ.1, hβ.2.1⟩ ⟨hopt.1, hopt.2.1⟩ (by norm_num) (by norm_num) (by norm_num)
-  have h3 := hβ.2.2 _ hmid.1 hmid.2
-  have hsq : ∑ e, ((1 / 2 : ℝ) • β + (1 / 2 : ℝ) • α') e ^ 2 =
-      (∑ e, β e ^ 2) / 2 + (∑ e, α' e ^ 2) / 2 - (∑ e, (β e - α' e) ^ 2) / 4 := by
-    rw [Finset.sum_div, Finset.sum_div, Finset.sum_div, ← Finset.sum_add_distrib,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    ring
-  have hdiff : ∑ e, (β e - α' e) ^ 2 = 0 := le_antisymm (by linarith)
-    (Finset.sum_nonneg fun e _ => sq_nonneg _)
-  funext e
-  have := (Finset.sum_eq_zero_iff_of_nonneg fun e _ => sq_nonneg (β e - α' e)).1 hdiff e
-    (Finset.mem_univ e)
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 this)
+  -- uniqueness: a strictly convex function has at most one minimizer on a convex set
+  exact (hstrict.subset (Set.subset_univ F) hconv).eq_of_isMinOn
+    (isMinOn_iff.2 fun γ hγ => hβ.2.2 γ hγ.1 hγ.2) (isMinOn_iff.2 fun γ hγ => hopt.2.2 γ hγ.1 hγ.2)
+    ⟨hβ.1, hβ.2.1⟩ ⟨hopt.1, hopt.2.1⟩
 
 end Correction
 
