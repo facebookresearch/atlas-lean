@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleDualHighArityPrimePower
+import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleWordReflection
+import Mathlib.Data.ZMod.Basic
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 
 /-!
@@ -100,7 +102,9 @@ private theorem quartics32 {T : Type} (a b : Fin 4 → (T ⟶ S))
       _ = (a (w 0) * a (w 1) * a (w 2)) * b (w 3) +
           (a (w 0) * a (w 1) * a (w 3)) * b (w 2) +
           (a (w 0) * a (w 2) * a (w 3)) * b (w 1) +
-          (a (w 1) * a (w 2) * a (w 3)) * b (w 0) := by ring
+          (a (w 1) * a (w 2) * a (w 3)) * b (w 0) := by
+            simp only [add_mul]
+            ac_rfl
       _ = 0 := by simp only [triple, zero_mul, add_zero]
 
 private theorem reflects32 (T : Type) (x : Fin 4 → (T ⟶ E))
@@ -126,11 +130,13 @@ private theorem reflects32 (T : Type) (x : Fin 4 → (T ⟶ E))
     obtain ⟨u, hu⟩ := divisible l t
     rw [hr, hs, hu]
     calc
-      _ = (4 : S) ^ 3 * (r * s * u) := by ring
+      _ = (4 : S) ^ 3 * (r * s * u) := by
+        simp only [pow_succ, pow_zero, one_mul]
+        ac_rfl
       _ = 0 := by rw [show (4 : S) ^ 3 = 0 by decide, zero_mul]
   simpa only [entries] using quartics32 a b triple w
 
-example : IsPullback (map 3 4 (aug S)) (inc[E]) (inc[S]) (power[S]) :=
+private theorem nativePullback32 : IsPullback (map 3 4 (aug S)) (inc[E]) (inc[S]) (power[S]) :=
   (isPullback_map_iff_reflects_words 3 4 (aug S)).2 reflects32
 
 private def goodScalars : Fin 4 → S := ![4, 12, 20, 28]
@@ -169,7 +175,7 @@ example : (goodLift ≫ coord E 3 4 0) PUnit.unit = ((4, 1) : S × S) ∧
   simp only [goodLift, lift_coord]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-example : IsPullback (map 3 4 (aug S)) (inc[E]) (inc[S]) (power[S]) :=
+private theorem threshold32 : IsPullback (map 3 4 (aug S)) (inc[E]) (inc[S]) (power[S]) :=
   (isPullback_dualAugmentation_highArity_primePower_iff (p := 2) (e := 5) Nat.prime_two
     (by decide) 3 0 (by decide) (evaluate S)).2 (by decide)
 

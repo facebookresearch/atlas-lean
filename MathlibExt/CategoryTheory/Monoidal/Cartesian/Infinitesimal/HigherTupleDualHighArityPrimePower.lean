@@ -8,10 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import
-  MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleDualAugmentationIdeal
 public import Mathlib.Algebra.Order.Floor.Div
-public import Mathlib.Data.ZMod.QuotientRing
+public import Mathlib.CategoryTheory.Monoidal.Types.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Defs
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.DualNumber
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleRingMap
+import Mathlib.Data.ZMod.Basic
+import Mathlib.RingTheory.Int.Basic
+import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleDualAugmentationIdeal
 
 /-!
 # The high-arity dual augmentation over prime-power residue rings
@@ -28,9 +33,11 @@ open scoped CommRingObj RingObj
 
 namespace CategoryTheory.higherInfinitesimalsTuple
 
+universe u
+
 local notation "A[" p "," e "]" => ZMod (p ^ e)
 
-private theorem primePowerIdeal {H : Type*} [CommRing H] {p e : ℕ}
+private theorem primePowerIdeal {H : Type u} [CommRing H] {p e : ℕ}
     (hp : p.Prime) (eval : H ≃+* A[p,e]) (I : Ideal H) :
     ∃ t ≤ e, I = Ideal.span {(p : H) ^ t} := by
   let f : ℤ →+* H := eval.symm.toRingHom.comp (Int.castRingHom A[p,e])
@@ -54,7 +61,7 @@ private theorem primePowerIdeal {H : Type*} [CommRing H] {p e : ℕ}
     _ = Ideal.span {(p : H) ^ t} := by
       rw [Ideal.map_span, Set.image_singleton, map_natCast, Nat.cast_pow]
 
-private theorem principalPowerZero {H : Type*} [CommRing H] {p e : ℕ}
+private theorem principalPowerZero {H : Type u} [CommRing H] {p e : ℕ}
     (hp : p.Prime) (eval : H ≃+* A[p,e]) (t s : ℕ) :
     Ideal.span ({(p : H) ^ t} : Set H) ^ s = ⊥ ↔ e ≤ s * t := by
   rw [Ideal.span_singleton_pow, Ideal.span_singleton_eq_bot, ← pow_mul, Nat.mul_comm t s]
@@ -64,7 +71,7 @@ private theorem principalPowerZero {H : Type*} [CommRing H] {p e : ℕ}
       rw [map_pow, map_natCast, map_zero, ← Nat.cast_pow, ZMod.natCast_eq_zero_iff,
         Nat.pow_dvd_pow_iff_le_right hp.one_lt]
 
-private theorem generatedIdealThreshold {H : Type*} [CommRing H] {p e k : ℕ}
+private theorem generatedIdealThreshold {H : Type u} [CommRing H] {p e k : ℕ}
     (hp : p.Prime) (eval : H ≃+* A[p,e]) (hk : 0 < k) :
     (∀ a : Fin k → H, Ideal.span (Set.range a) ^ (k + 1) = ⊥ →
       Ideal.span (Set.range a) ^ k = ⊥) ↔ e ≤ k * (e ⌈/⌉ (k + 1)) := by
