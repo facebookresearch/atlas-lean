@@ -26,6 +26,9 @@ ultrafilter. Finite support prevents it from being an image of a nonprincipal ul
 
 Source: S. M. Corson, *On homomorphic images of ultraproducts*, Section 2,
 https://arxiv.org/abs/2503.09228.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.12`), CC BY 4.0.
 -/
 
 @[expose] public section
