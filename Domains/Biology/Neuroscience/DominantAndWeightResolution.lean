@@ -14,16 +14,16 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 
 /-!
-# Dendrite-AND and the weight resolution of threshold neurons
+# Dominant AND and the weight resolution of threshold neurons
 
-A binary neuron receives `n` binary inputs. The dendrite-AND fires when a dominant input `i₀` is
-active together with at least one other input: for `n ≥ 3` and `i₀` the first input it is
+A binary neuron receives `n` binary inputs. The dominant AND (D-AND) fires when a dominant input
+`i₀` is active together with at least one other input: for `n ≥ 3` and `i₀` the first input it is
 `X₁ ∧ (X₂ ∨ ⋯ ∨ Xₙ)`. A linear threshold unit (LTU), a point neuron, fires when the weighted sum of
 its active inputs reaches a threshold. A sub-linear threshold unit (SLTU) has dendrites with binary
 synapses whose input saturates at one, `E(y) = min (y, 1)`, and fires when the sum of the saturated
 dendritic inputs reaches a threshold.
 
-For `n ≥ 3` the dendrite-AND is positive and linearly separable, but an LTU computing it needs a
+For `n ≥ 3` the dominant AND is positive and linearly separable, but an LTU computing it needs a
 dominant weight at least `n - 1` resolution units when its weights and threshold are integers and
 every weight is at least one unit, and the weights `n - 1, 1, …, 1` with threshold `n` attain this.
 With real weights the dominant weight exceeds `n - 2` times any lower bound of the weights, and no
@@ -32,7 +32,7 @@ dendrite receives the dominant input, the other the remaining inputs, and the th
 
 ## Main results
 
-* `dendriteAnd_weight_ratio`: the statements above.
+* `dominantAnd_weight_ratio`: the statements above.
 
 ## Implementation notes
 
@@ -46,7 +46,9 @@ parameters both for the LTU and the SLTU without loss of generality". Their Prop
 that "to implement the D-AND, an LTU requires that an input has a synaptic weight `n − 1` times
 bigger than the smallest synaptic weight"; its proof bounds the threshold below by `n × w_min`.
 Their Figure 3 shows the LTU with weights `n − 1, 1, …, 1` and threshold `n`, and the SLTU with two
-saturating dendrites and threshold `2`.
+saturating dendrites and threshold `2`. They name the function after its dominant input: "The
+D-AND computation gets its name from the fact that it requires the activation of a dominant (D)
+input AND the activation of another input".
 
 ## References
 
@@ -61,15 +63,15 @@ saturating dendrites and threshold `2`.
 
 open Finset
 
-namespace Domains.Biology.Neuroscience.DendriteAndWeightResolution
+namespace Domains.Biology.Neuroscience.DominantAndWeightResolution
 
-/-- **Dendrite-AND.** For a dominant input `i₀ : Fin n` and binary inputs `X : Fin n → Bool`,
-`dendriteAnd i₀ X` is true if and only if `X i₀` is true and `X j` is true for some `j ≠ i₀`.
+/-- **Dominant AND.** For a dominant input `i₀ : Fin n` and binary inputs `X : Fin n → Bool`,
+`dominantAnd i₀ X` is true if and only if `X i₀` is true and `X j` is true for some `j ≠ i₀`.
 
 Source: introduced here, for the dominant AND `fₙ(X) = X₁ ∧ (X₂ ∨ ⋯ ∨ Xₙ)` of R. D. Cazé,
 M. Stimberg, F1000Research 9 (2020) 1174, equation (5) (version 3, the version read), which is
 stated there with the dominant input `X₁`. -/
-def dendriteAnd {n : ℕ} (i₀ : Fin n) (X : Fin n → Bool) : Bool :=
+def dominantAnd {n : ℕ} (i₀ : Fin n) (X : Fin n → Bool) : Bool :=
   X i₀ && decide (∃ j, j ≠ i₀ ∧ X j = true)
 
 /-- **Linear threshold unit.** For weights `w : Fin n → ℝ`, a threshold `Θ : ℝ` and binary inputs
@@ -78,7 +80,8 @@ def dendriteAnd {n : ℕ} (i₀ : Fin n) (X : Fin n → Bool) : Bool :=
 
 Source: introduced here, for the linear threshold unit of R. D. Cazé, M. Stimberg, F1000Research 9
 (2020) 1174, Definition 3 (version 3, the version read), which is stated there for weights and a
-threshold in given sets `𝒲` and `𝒯` of possible values. -/
+threshold in given sets `𝒲` and `𝒯` of possible values, chosen from a finite set of numbers, and
+used there with "integer-valued and non-negative parameters" (Methods, after Definition 5). -/
 noncomputable def ltu {n : ℕ} (w : Fin n → ℝ) (Θ : ℝ) (X : Fin n → Bool) : Bool :=
   decide (Θ ≤ ∑ i, if X i then w i else 0)
 
@@ -111,22 +114,22 @@ private lemma sum_all_but {n : ℕ} (w : Fin n → ℝ) (i₀ : Fin n) :
   simp only [decide_eq_true_eq]
   rw [← Finset.sum_filter, Finset.filter_ne']
 
-/-- What an LTU computing the dendrite-AND must satisfy, from three inputs: it is silent when all
+/-- What an LTU computing the dominant AND must satisfy, from three inputs: it is silent when all
 inputs but the dominant one are active and when only the dominant one is, and it fires when the
 dominant input and one other input are active. -/
 private lemma ltu_constraints {n : ℕ} {i₀ : Fin n} {w : Fin n → ℝ} {Θ : ℝ}
-    (h : ltu w Θ = dendriteAnd i₀) :
+    (h : ltu w Θ = dominantAnd i₀) :
     (∑ j ∈ univ.erase i₀, w j) < Θ ∧ w i₀ < Θ ∧ ∀ k, k ≠ i₀ → Θ ≤ w i₀ + w k := by
-  have hX : ∀ X, ltu w Θ X = dendriteAnd i₀ X := fun X => congrFun h X
+  have hX : ∀ X, ltu w Θ X = dominantAnd i₀ X := fun X => congrFun h X
   refine ⟨?_, ?_, fun k hk => ?_⟩
   · have h1 := hX fun j => decide (j ≠ i₀)
-    simp only [ltu, dendriteAnd, sum_all_but] at h1
+    simp only [ltu, dominantAnd, sum_all_but] at h1
     simpa using h1
   · have h1 := hX fun j => decide (j = i₀)
-    simp only [ltu, dendriteAnd, sum_single] at h1
+    simp only [ltu, dominantAnd, sum_single] at h1
     simpa using h1
   · have h1 := hX fun j => decide (j = i₀ ∨ j = k)
-    simp only [ltu, dendriteAnd, sum_pair w hk] at h1
+    simp only [ltu, dominantAnd, sum_pair w hk] at h1
     have : ∃ j, j ≠ i₀ ∧ (j = i₀ ∨ j = k) := ⟨k, hk, Or.inr rfl⟩
     simpa [this] using h1
 
@@ -175,46 +178,50 @@ private lemma one_le_count_others_iff {n : ℕ} (i₀ : Fin n) (X : Fin n → Bo
       (fun i _ => by split_ifs <;> norm_num) (mem_erase.2 ⟨hj, mem_univ j⟩)
     simpa [hXj] using this
 
-/-- **Dendrite-AND needs a weight ratio of `n - 1` in a linear threshold unit.** Let `n ≥ 3` and
+/-- **Dominant AND needs a weight ratio of `n - 1` in a linear threshold unit.** Let `n ≥ 3` and
 let `i₀ : Fin n` be the dominant input. Then:
 
-1. `dendriteAnd i₀` is positive: it is monotone for the pointwise order on inputs;
-2. `dendriteAnd i₀` is linearly separable: `ltu w Θ = dendriteAnd i₀` for some real weights `w`
+1. `dominantAnd i₀` is positive: it is monotone for the pointwise order on inputs;
+2. `dominantAnd i₀` is linearly separable: `ltu w Θ = dominantAnd i₀` for some real weights `w`
    and threshold `Θ`;
 3. if integer weights `w` and an integer threshold `Θ` with `1 ≤ w j` for every `j` give
-   `ltu w Θ = dendriteAnd i₀`, then `n - 1 ≤ w i₀`;
+   `ltu w Θ = dominantAnd i₀`, then `n - 1 ≤ w i₀`;
 4. the weights `w i₀ = n - 1` and `w j = 1` for `j ≠ i₀`, with threshold `n`, give
-   `ltu w n = dendriteAnd i₀`;
-5. if real weights `w` and a real threshold `Θ` give `ltu w Θ = dendriteAnd i₀`, and `wmin ≤ w j`
+   `ltu w n = dominantAnd i₀`;
+5. if real weights `w` and a real threshold `Θ` give `ltu w Θ = dominantAnd i₀`, and `wmin ≤ w j`
    for every `j`, then `(n - 2) wmin < w i₀`;
 6. the two dendrites with binary weights `w 0 j = (j = i₀)` and `w 1 j = (j ≠ i₀)`, with
-   threshold `2`, give `sltu w 2 = dendriteAnd i₀`;
+   threshold `2`, give `sltu w 2 = dominantAnd i₀`;
 7. no real weights `w` with `w j ∈ {0, 1}` for every `j` and real threshold `Θ` give
-   `ltu w Θ = dendriteAnd i₀`.
+   `ltu w Θ = dominantAnd i₀`.
 
 The source's version: Proposition 1 states that "to implement the D-AND, an LTU requires that an
 input has a synaptic weight `n − 1` times bigger than the smallest synaptic weight", and its proof
-concludes `w₁ ≥ w_min (n − 1)` from a threshold of at least `n × w_min`. Figure 3 shows the LTU
-with weights `n − 1, 1, …, 1` and threshold `n`, and the SLTU whose two saturating dendrites receive
-`X₂, …, Xₙ` and `X₁`, each with weight `1`, and whose threshold is `2`.
+concludes `w₁ ≥ w_min (n − 1)` from a threshold of at least `n × w_min`; this holds for
+`w_min = 1`, as in part 3, but not for every smallest weight: for `n = 3`, the weights `3, 2, 2`
+with threshold `5` compute the D-AND. Figure 3 shows the LTU with weights `n − 1, 1, …, 1` and
+threshold `n`, and the SLTU whose two saturating dendrites receive `X₂, …, Xₙ` and `X₁`, each with
+weight `1`, and whose threshold is `2`.
 
 Source: R. D. Cazé, M. Stimberg, *Neurons with dendrites can perform linearly separable
 computations with low resolution synaptic weights*, F1000Research 9 (2020) 1174 (version 3, the
-version read): Methods, Definitions 2–5; Results, "Implementing the D-AND for an arbitrary number
-of input variables", equation (5), Figure 3 and Proposition 1. Parts 1, 5 and 7 are derived
-here. -/
-theorem dendriteAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
-    Monotone (dendriteAnd i₀) ∧
-    (∃ (w : Fin n → ℝ) (Θ : ℝ), ltu w Θ = dendriteAnd i₀) ∧
+version read): Methods, Definitions 2–5; Results, "Implementation of computations with three input
+variables" and Table 2, for `n = 3`, which list the D-AND among the positive threshold functions
+and, with the D-OR, among "the remaining classes" that "require heterogeneous synaptic weights";
+Results, "Implementing the D-AND for an arbitrary number of input variables", equation (5),
+Figure 3 and Proposition 1. Part 1 for `n ≥ 4`, and parts 5 and 7, are derived here. -/
+theorem dominantAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
+    Monotone (dominantAnd i₀) ∧
+    (∃ (w : Fin n → ℝ) (Θ : ℝ), ltu w Θ = dominantAnd i₀) ∧
     (∀ (w : Fin n → ℤ) (Θ : ℤ), (∀ j, 1 ≤ w j) →
-      ltu (fun i => (w i : ℝ)) Θ = dendriteAnd i₀ → (n : ℤ) - 1 ≤ w i₀) ∧
-    ltu (fun i => if i = i₀ then (n : ℝ) - 1 else 1) n = dendriteAnd i₀ ∧
+      ltu (fun i => (w i : ℝ)) Θ = dominantAnd i₀ → (n : ℤ) - 1 ≤ w i₀) ∧
+    ltu (fun i => if i = i₀ then (n : ℝ) - 1 else 1) n = dominantAnd i₀ ∧
     (∀ (w : Fin n → ℝ) (Θ wmin : ℝ), (∀ j, wmin ≤ w j) →
-      ltu w Θ = dendriteAnd i₀ → ((n : ℝ) - 2) * wmin < w i₀) ∧
-    sltu ![fun j => decide (j = i₀), fun j => decide (j ≠ i₀)] 2 = dendriteAnd i₀ ∧
-    ¬ ∃ (w : Fin n → ℝ) (Θ : ℝ), (∀ j, w j = 0 ∨ w j = 1) ∧ ltu w Θ = dendriteAnd i₀ := by
+      ltu w Θ = dominantAnd i₀ → ((n : ℝ) - 2) * wmin < w i₀) ∧
+    sltu ![fun j => decide (j = i₀), fun j => decide (j ≠ i₀)] 2 = dominantAnd i₀ ∧
+    ¬ ∃ (w : Fin n → ℝ) (Θ : ℝ), (∀ j, w j = 0 ∨ w j = 1) ∧ ltu w Θ = dominantAnd i₀ := by
   have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have hattain : ltu (fun i => if i = i₀ then (n : ℝ) - 1 else 1) n = dendriteAnd i₀ := by
+  have hattain : ltu (fun i => if i = i₀ then (n : ℝ) - 1 else 1) n = dominantAnd i₀ := by
     funext X
     have hsplit : (∑ i, if X i then (if i = i₀ then (n : ℝ) - 1 else 1) else 0) =
         (if X i₀ then (n : ℝ) - 1 else 0) + ∑ i ∈ univ.erase i₀, if X i then (1 : ℝ) else 0 := by
@@ -226,7 +233,7 @@ theorem dendriteAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
     obtain ⟨hT0, hT1⟩ := count_others_mem (by omega) i₀ X
     have hiff := one_le_count_others_iff i₀ X
     rw [Bool.eq_iff_iff]
-    simp only [ltu, dendriteAnd, decide_eq_true_eq, Bool.and_eq_true, hsplit]
+    simp only [ltu, dominantAnd, decide_eq_true_eq, Bool.and_eq_true, hsplit]
     by_cases hX : X i₀ = true
     · simp only [hX, ↓reduceIte, true_and]
       rw [← hiff]
@@ -236,7 +243,7 @@ theorem dendriteAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
   refine ⟨?_, ⟨_, _, hattain⟩, ?_, hattain, ?_, ?_, ?_⟩
   · intro Z X hZX
     rw [Bool.le_iff_imp]
-    simp only [dendriteAnd, Bool.and_eq_true, decide_eq_true_eq]
+    simp only [dominantAnd, Bool.and_eq_true, decide_eq_true_eq]
     rintro ⟨hZ, j, hj, hZj⟩
     exact ⟨Bool.le_iff_imp.1 (hZX i₀) hZ, j, hj, Bool.le_iff_imp.1 (hZX j) hZj⟩
   · intro w Θ hw h
@@ -268,7 +275,7 @@ theorem dendriteAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
     obtain ⟨hT0, hT1⟩ := count_others_mem (by omega) i₀ X
     have hiff := one_le_count_others_iff i₀ X
     rw [Bool.eq_iff_iff]
-    simp only [sltu, dendriteAnd, decide_eq_true_eq, Bool.and_eq_true, Fin.sum_univ_two,
+    simp only [sltu, dominantAnd, decide_eq_true_eq, Bool.and_eq_true, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [hD₀, hD₁, ← hiff]
     by_cases hX : X i₀ = true
@@ -306,4 +313,4 @@ theorem dendriteAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
     rw [hk1 k hk] at this
     linarith
 
-end Domains.Biology.Neuroscience.DendriteAndWeightResolution
+end Domains.Biology.Neuroscience.DominantAndWeightResolution
