@@ -24994,6 +24994,7 @@
   "WantedExt/ComputerScience/BidirectionalTypingWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Type checking for the simply typed lambda calculus"},
   "WantedExt/ComputerScience/Binary32AddNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/Binary32MulNormalWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
+  "WantedExt/ComputerScience/BlumResiduesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/DifferentialPrivacyWanted": {"to": "ComputerScience/cryptography", "title": "Differential privacy"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
