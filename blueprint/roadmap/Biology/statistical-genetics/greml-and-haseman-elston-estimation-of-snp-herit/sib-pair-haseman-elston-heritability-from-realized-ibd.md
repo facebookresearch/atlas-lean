@@ -1,6 +1,6 @@
 # Sib-pair Haseman–Elston heritability from realized genome-wide IBD
 
-Let $n$ full-sib pairs with non-inbred parents have phenotypes $(Y_{i1}, Y_{i2})$, phenotypic variance $\sigma_P^2$, sib intraclass correlation $t$, and estimated genome-wide IBD proportions $\pi_i$, whose variance across pairs is $\operatorname{Var}(\pi)$ (about $0.0015$ for the human genome; see the [variance of genome-wide IBD sharing](variance-of-genome-wide-ibd-sharing-between-full-sibs.md)). Regress the squared differences on realized sharing,
+Let $n$ full-sib pairs with non-inbred parents have phenotypes $(Y_{i1}, Y_{i2})$, phenotypic variance $\sigma_P^2$, sib intraclass correlation $t$, and realized genome-wide IBD proportions $\pi_i$, whose variance across pairs is $\operatorname{Var}(\pi)$ (about $0.0015$ for the human genome; see the [variance of genome-wide IBD sharing](variance-of-genome-wide-ibd-sharing-between-full-sibs.md)). Regress the squared differences on realized sharing,
 
 $$(Y_{i1} - Y_{i2})^2 = \alpha + \beta\, \pi_i + e_i .$$
 
