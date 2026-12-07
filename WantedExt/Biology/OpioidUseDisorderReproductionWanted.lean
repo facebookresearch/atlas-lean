@@ -36,13 +36,16 @@ structure Parameters where
   α2 : ℝ≥0
   ε : ℝ≥0
 
-/-- The new-infection vector field `ℱ` in compartment order `(I, T, R, S)`. -/
+/-- The new-infection vector field `ℱ` in compartment order `(I, T, R, S)`:
+`ℱ(I, T, R, S) = (β S I / N, 0, 0, 0)`, where `N = I + T + R + S`. -/
 noncomputable def newInfectionField (p : Parameters) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let N := x 0 + x 1 + x 2 + x 3
   ![(p.β : ℝ) * x 3 * x 0 / N, 0, 0, 0]
 
-/-- The net-transfer vector field `𝒱` in compartment order `(I, T, R, S)`;
-the model is `x' = ℱ x - 𝒱 x`. -/
+/-- The net-transfer vector field `𝒱` in compartment order `(I, T, R, S)`, with components
+`H + (ω + μ + δ) I - α1 R - α2 R I / N - κ T`, `(κ + ρ + μ) T - H`,
+`(α1 + μ) R + α2 R I / N - ω I - ρ T` and `β S I / N + μ S - Λ`, where `N = S + I + T + R` and
+`H = (η1 I + η2 (R / N) I + η3 (S / N) I) / (1 + ε T)`; the model is `x' = ℱ x - 𝒱 x`. -/
 noncomputable def transferField (p : Parameters) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let I := x 0
   let T := x 1
@@ -61,13 +64,17 @@ the same equilibrium is `(Λ / μ, 0, 0, 0)`. -/
 noncomputable def disorderFreeEquilibrium (p : Parameters) : Fin 4 → ℝ :=
   ![0, 0, 0, (p.Λ : ℝ) / p.μ]
 
-/-- New-infection Jacobian at a positive disorder-free equilibrium, in compartment
-order `(I, T, R)`. Only `β S I / N` counts as a new infection. -/
+/-- The matrix `F = diag(β, 0, 0)`, with rows and columns in compartment order `(I, T, R)`.
+As `reproductionNumber` states, it is the new-infection Jacobian at a positive disorder-free
+equilibrium. Only `β S I / N` counts as a new infection. -/
 def newInfectionMatrix (p : Parameters) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![(p.β : ℝ), 0, 0]
 
-/-- Jacobian of the net transfers other than new infections at a positive disorder-free
-equilibrium, in compartment order `(I, T, R)`. -/
+/-- The matrix
+`V = [[μ + δ + η1 + η3 + ω, -κ, -α1], [-(η1 + η3), κ + ρ + μ, 0], [-ω, -ρ, α1 + μ]]`,
+with rows and columns in compartment order `(I, T, R)`. As `reproductionNumber` states, it is
+the Jacobian of the net transfers other than new infections at a positive disorder-free
+equilibrium. -/
 def transferMatrix (p : Parameters) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![(p.μ : ℝ) + p.δ + p.η1 + p.η3 + p.ω, -(p.κ : ℝ), -(p.α1 : ℝ);
      -((p.η1 : ℝ) + p.η3), (p.κ : ℝ) + p.ρ + p.μ, 0;
