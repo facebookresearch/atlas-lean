@@ -5,8 +5,7 @@ In the [Steindl model of random income growth](steindl-model-of-random-income-gr
 
 1. the transition is
 
-    $$p(x, t) = \begin{cases} \zeta e^{-\zeta x}, & 0 \le x < \mu t, \\ \zeta_0\, e^{-\zeta_0 x + (\zeta_0 - \zeta)\mu t}, & x > \mu t, \end{cases}$$
-;
+    $$p(x, t) = \begin{cases} \zeta e^{-\zeta x}, & 0 \le x < \mu t, \\ \zeta_0\, e^{-\zeta_0 x + (\zeta_0 - \zeta)\mu t}, & x > \mu t, \end{cases};$$
 
 2. for every $x > 0$, $p(x, t) = p_\infty(x)$ for all $t > x/\mu$, while $-\partial_x \log p(x, t) = \zeta_0$ for $x > \mu t$. So the local exponent at $x$ keeps its old value $\zeta_0$ until time $x/\mu$ and then jumps to $\zeta$, and the exponent of the far tail never changes in finite time.
 
