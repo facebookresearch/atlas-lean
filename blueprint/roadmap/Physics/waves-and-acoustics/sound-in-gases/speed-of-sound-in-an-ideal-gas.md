@@ -8,17 +8,17 @@ $$\partial_t\rho_1+\rho_0\partial_xu = 0,\qquad \rho_0\partial_tu = -\partial_xp
 
 implies that each $C^2$ solution component $\rho_1$, $p_1$, $u$ satisfies $f_{tt} = c^2f_{xx}$. If the disturbance is a single wave travelling toward $+x$, that is $p_1 = P(x-ct)$ and $u = U(x-ct)$ with $P,U\in C^1$, then $p_1-\rho_0cu$ is a constant. If both disturbances vanish ahead of the wave, the constant is zero and $p_1=\rho_0 c u$. More generally it suffices that $P=\rho_0 c U$ at any one point. Without those assumptions the relation can fail: a uniform pressure offset, or a superposition of waves moving in both directions, does not satisfy it. At fixed temperature $c$ does not depend on $p_0$; an isothermal law $p\propto\rho$ would give the smaller speed $\sqrt{p_0/\rho_0}$.
 
-## Depends on
-
-- [Pressure–volume invariant of a reversible adiabat](../../../Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-p-v.md)
-
-## Proof depends on
-
-- [Pressure–volume invariant of a reversible adiabat](../../../Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-p-v.md)
-
 ## Expansion
 
 Differentiate $p = p_0(\rho/\rho_0)^\gamma$ at $\rho_0$ to get $c^2 = \gamma p_0/\rho_0$. Differentiate the linearised continuity equation in $t$ and the momentum equation in $x$, and eliminate the mixed derivative of $u$. For $p_1 = P(x-ct)$ and $u = U(x-ct)$ the momentum equation gives $-\rho_0cU' = -P'$, so $P-\rho_0cU$ is constant, and the constant is fixed by any point where both vanish.
+
+Statement prerequisites:
+
+- [Pressure–volume invariant of a reversible adiabat](../../../Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-p-v.md)
+
+Proof prerequisites:
+
+- [Pressure–volume invariant of a reversible adiabat](../../../Chemistry/chemical-thermodynamics/first-law-of-thermodynamics-for-the-ideal-gas/adiabatic-invariant-p-v.md)
 
 ## Sources
 
