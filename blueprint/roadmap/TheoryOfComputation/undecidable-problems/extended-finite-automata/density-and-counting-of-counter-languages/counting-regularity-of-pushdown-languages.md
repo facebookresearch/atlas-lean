@@ -2,13 +2,13 @@
 
 It is undecidable whether a given real-time pushdown automaton with at most two accepting computations per word and at most one stack reversal accepts a counting-regular language, and equally whether its complement is counting-regular.
 
-**Theorem.** It is undecidable, given a (finite) [pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md) $M$, with finitely many states and stack symbols, that is real-time (it reads one input symbol at every move), $2$-ambiguous (every word has at most two accepting computations) and $1$-reversal-bounded (in every computation the stack height changes at most once from non-decreasing to non-increasing), whether $\overline{L(M)}$ is [counting-regular](counting-regular-and-slender-languages.md). It is also undecidable, given such an $M$, whether $L(M)$ is counting-regular.
+**Theorem.** It is undecidable, given a (finite) [pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md) $M$, with finitely many states and stack symbols, that is real-time (it reads one input symbol at every move), $2$-ambiguous (every word has at most two accepting computations) and $1$-reversal-bounded (in every computation the stack height changes at most once from non-decreasing to non-increasing), whether $\overline{L(M)}$ is [counting-regular](counting-regular-and-slender-languages.md). It is also undecidable, given such an $M$, whether $L(M)$ is counting-regular.
 
 The bound on ambiguity cannot be lowered to one: languages of unambiguous reversal-bounded pushdown automata are always strongly counting-regular. The source also shows that it is undecidable, given two real-time $1$-reversal-bounded deterministic pushdown automata accepting strongly counting-regular languages, whether the intersection of their languages is counting-regular (Theorem 27).
 
 ## Depends on
 
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Counting-regular languages](counting-regular-and-slender-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

@@ -1,0 +1,17 @@
+# Part 2 of 2
+
+- [Parameterized realizability in token rings is undecidable](parameterized-realizability-in-token-rings-is-un.md)
+- [Realizability of specifications over infinite words](realizability-of-specifications-over-infinite.md)
+- [Realizing a parity specification by a transducer](realizes.md)
+- [Register transducer synthesis from data-word specifications](register-transducer-synthesis-from-data-word.md)
+- [Run of a deterministic parity specification](run.md)
+- [Strategy of the system](strategy.md)
+- [Symmetric synthesis for a two-process pipeline is undecidable](symmetric-synthesis-for-a-two-process-pipeline.md)
+- [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-is-undecid.md)
+- [Register transducer synthesis from nondeterministic register automata is undecidable](synthesis-from-nondeterministic-register-automata.md)
+- [Register transducer synthesis from universal register automata is undecidable](synthesis-from-universal-register-automata.md)
+- [The synthesis parity game of a specification](synthesis-game.md)
+- [The GR(1) winning region as a nested fixpoint](the-gr-1-winning-region-as-a-nested-fixpoint.md)
+- [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
+- [Winning region of the system in a GR(1) game](winning-region.md)
+- [Winning strategy of the system in a GR(1) game](wins-from.md)

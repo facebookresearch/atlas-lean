@@ -10,8 +10,8 @@ The theory of an automatic structure in first-order logic extended with the quan
 
 ## Depends on
 
-- [Kleene's theorem](../../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regular-iff-exists-regex.md)
-- [Regular relations](../../../regular-languages/automata-and-expressions/rational-relations-and-transductions/regular-and-automatic-relations/regular-relations.md)
+- [Kleene's theorem](../../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md)
+- [Regular relations](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/regular-and-automatic-relations/regular-relations.md)
 
 
 ## Proof depends on

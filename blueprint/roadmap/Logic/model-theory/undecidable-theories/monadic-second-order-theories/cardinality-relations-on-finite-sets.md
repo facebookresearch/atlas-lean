@@ -17,7 +17,7 @@ Its *size set* is $\mathcal{I}(R) = \{(|X_1|,\dots,|X_n|) : (X_1,\dots,X_n) \in 
 ## Depends on
 
 - [Monadic second-order theory of linear orders](monadic-second-order-theory-of-linear-orders.md)
-- [Weak monadic second-order logic of $k$ successors](../../../../TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/weak-monadic-second-order-logic-of-k-successors.md)
+- [Weak monadic second-order logic of $k$ successors](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/weak-monadic-second-order-logic-of-k-successors.md)
 
 ## Proof depends on
 

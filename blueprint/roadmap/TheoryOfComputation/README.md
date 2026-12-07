@@ -12,10 +12,10 @@ theorem $\mathrm{NL} = \mathrm{coNL}$ and Ladner's theorem, and
 Baker–Gill–Solovay [oracles](hierarchy-theorems-and-barriers/relativization-and-oracle-separations/README.md) relative
 to which P and NP differ or coincide.
 
-In [regular languages](regular-languages/README.md), Kleene's theorem identifies the languages of finite automata with
-those of regular expressions, and [minimization](regular-languages/minimization/README.md) rests on the Myhill–Nerode
-theorem. [Context-free languages](context-free-languages/README.md) has normal forms, CYK and Earley recognizers, the
-equivalence of grammars with [pushdown automata](context-free-languages/grammars-and-pushdown-automata/README.md), and
+In [regular languages](automata-and-formal-languages/README.md), Kleene's theorem identifies the languages of finite automata with
+those of regular expressions, and [minimization](automata-and-formal-languages/automaton-minimization-and-algebraic-theory/README.md) rests on the Myhill–Nerode
+theorem. [Context-free languages](automata-and-formal-languages/context-free-grammars-and-parsing/README.md) has normal forms, CYK and Earley recognizers, the
+equivalence of grammars with [pushdown automata](automata-and-formal-languages/context-free-grammars-and-parsing/README.md), and
 the pumping and Ogden lemmas, and [decision procedures](decision-procedures/README.md) decide emptiness and
 equivalence of finite automata and emptiness of context-free grammars.
 
@@ -37,29 +37,26 @@ lower bounds, but only a constant number with shared random bits, and
 turns lower bounds against a fixed input distribution into lower bounds for randomized
 algorithms.
 
-- [Turing machines](turing-machines/README.md)
-- [Equivalence of models of computation](equivalence-of-models/README.md)
-- [Computability and undecidability](computability/README.md)
-- [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
-- [Undecidable problems](undecidable-problems/README.md)
-- [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
-- [Finite automata and regular languages](regular-languages/README.md)
-- [Automata on infinite words and infinite games](omega-automata-and-games/README.md)
-- [Context-free languages](context-free-languages/README.md)
-- [Context-sensitive languages](context-sensitive-languages/README.md)
-- [Complexity classes](complexity-classes/README.md)
-- [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
-- [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
-- [Counting complexity](counting-complexity/README.md)
-- [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)
-- [Communication complexity](communication-complexity/README.md)
-- [Boolean circuit complexity](circuit-complexity/README.md)
 - [Algebraic complexity](algebraic-complexity/README.md)
+- [Finite automata and regular languages](automata-and-formal-languages/README.md)
+- [Boolean circuit complexity](circuit-complexity/README.md)
+- [Communication complexity](communication-complexity/README.md)
+- [Completeness for other complexity classes](completeness-other-classes/README.md)
+- [Complexity classes](complexity-classes/README.md)
+- [Computability and undecidability](computability/README.md)
+- [Counting complexity](counting-complexity/README.md)
+- [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
+- [Degrees of unsolvability and the arithmetical hierarchy](degrees-and-hierarchies/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
+- [Equivalence of models of computation](equivalence-of-models/README.md)
+- [Fine-grained and exponential-time complexity](fine-grained-complexity/README.md)
+- [Hierarchy theorems and proof barriers](hierarchy-theorems-and-barriers/README.md)
 - [Kolmogorov complexity](kolmogorov-complexity/README.md)
+- [Not yet classified](not-yet-classified/README.md)
 - [NP-completeness](np-completeness/README.md)
 - [Probabilistically checkable proofs and inapproximability](pcp-and-inapproximability/README.md)
-- [Completeness for other complexity classes](completeness-other-classes/README.md)
 - [Problems solvable in polynomial time](polynomial-time-problems/README.md)
-- [Fine-grained and exponential-time complexity](fine-grained-complexity/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Pseudorandomness and one-way functions](pseudorandomness-and-one-way-functions/README.md)
+- [Randomized, interactive and quantum complexity](randomized-and-quantum-complexity/README.md)
+- [Turing machines](turing-machines/README.md)
+- [Undecidable problems](undecidable-problems/README.md)
