@@ -28,5 +28,5 @@ for uniform $\alpha \leftarrow \mathbb{F}_p$.
 ## Sources
 
 - A. Kate, G. M. Zaverucha, and I. Goldberg, "Constant-Size Commitments to Polynomials and Their Applications", *ASIACRYPT 2010*, LNCS 6477, Section 3 ([DOI 10.1007/978-3-642-17373-8_11](https://doi.org/10.1007/978-3-642-17373-8_11)).
-- A. Chiesa, Y. Hu, M. Maller, P. Mishra, N. Vesely, and N. Ward, "Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS", *EUROCRYPT 2020*, LNCS 12105, Section 4 ([DOI 10.1007/978-3-030-45721-1_26](https://doi.org/10.1007/978-3-030-45721-1_26)).
+- A. Chiesa, Y. Hu, M. Maller, P. Mishra, N. Vesely, and N. Ward, "Marlin: Preprocessing zkSNARKs with Universal and Updatable SRS", *EUROCRYPT 2020*, LNCS 12105, Sections 2.2 and 2.5 ([DOI 10.1007/978-3-030-45721-1_26](https://doi.org/10.1007/978-3-030-45721-1_26)).
 - G. Fuchsbauer, E. Kiltz, and J. Loss, "The Algebraic Group Model and its Applications", *CRYPTO 2018*, LNCS 10992 ([DOI 10.1007/978-3-319-96881-0_2](https://doi.org/10.1007/978-3-319-96881-0_2)).
