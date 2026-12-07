@@ -26,7 +26,7 @@ $$
 
 ## Context
 
-Standard undergraduate-to-graduate continuum model of lattice vibrations, improving on the single-frequency Einstein oscillator model by retaining low-frequency acoustic phonons with $\omega \propto |\mathbf{k}|$.
+Continuum model of lattice vibrations, improving on the single-frequency Einstein oscillator model by retaining low-frequency acoustic phonons with $\omega \propto |\mathbf{k}|$.
 
 ## Depends on
 

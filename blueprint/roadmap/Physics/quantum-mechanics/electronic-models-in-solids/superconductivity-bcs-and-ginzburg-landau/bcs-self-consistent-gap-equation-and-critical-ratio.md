@@ -32,7 +32,7 @@ $$
 
 ## Context
 
-Central quantitative prediction of BCS theory: the non-analytic exponential dependence $\Delta(0) \sim e^{-1/(N(0)V)}$ (invisible to finite-order perturbation theory) and the material-independent weak-coupling ratio $2\Delta(0)/(k_B T_c) \approx 3.53$.
+Quantitative prediction of BCS theory: the non-analytic exponential dependence $\Delta(0) \sim e^{-1/(N(0)V)}$ (invisible to finite-order perturbation theory) and the material-independent weak-coupling ratio $2\Delta(0)/(k_B T_c) \approx 3.53$.
 
 ## Depends on
 

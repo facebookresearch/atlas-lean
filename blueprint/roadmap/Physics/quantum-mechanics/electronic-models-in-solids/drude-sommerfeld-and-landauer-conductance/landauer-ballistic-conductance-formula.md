@@ -26,7 +26,7 @@ In particular, for a reflectionless ballistic quantum point contact ($T_n(E_F) =
 
 ## Context
 
-Foundational theorem of mesoscopic quantum transport explaining quantized conductance plateaus in quantum point contacts and separating contact resistance $G_0^{-1}$ from bulk scattering.
+Theorem of mesoscopic quantum transport explaining quantized conductance plateaus in quantum point contacts and separating contact resistance $G_0^{-1}$ from bulk scattering.
 
 ## Depends on
 

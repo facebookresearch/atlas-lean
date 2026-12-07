@@ -24,7 +24,7 @@ with $P > 0$ representing repulsive barriers, $P < 0$ attractive wells, and $P =
 
 ## Context
 
-Standard exactly solvable undergraduate-to-graduate continuum model of electronic band formation, obtained as the zero-width constant-area limit of the original rectangular-barrier potential of Kronig and Penney (1931).
+Exactly solvable continuum model of electronic band formation, obtained as the zero-width constant-area limit of the original rectangular-barrier potential of Kronig and Penney (1931).
 
 ## Depends on
 

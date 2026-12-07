@@ -26,7 +26,7 @@ If instead $t < 0$, the dispersion keeps the same formula with $E_{\min} = \vare
 
 ## Context
 
-Canonical single-band tight-binding dispersion in solid-state physics. On a finite periodic chain of $N \ge 1$ sites with Born–von Kármán boundary conditions $\psi_{n+N} = \psi_n$, the allowed momenta are the $N$ quantized values $k_m = \frac{2\pi m}{Na}$ lying in $[-\pi/a, \pi/a)$, whose eigenvalues sample the same curve $E(k_m)$.
+Single-band tight-binding dispersion. On a finite periodic chain of $N \ge 1$ sites with Born–von Kármán boundary conditions $\psi_{n+N} = \psi_n$, the allowed momenta are the $N$ quantized values $k_m = \frac{2\pi m}{Na}$ lying in $[-\pi/a, \pi/a)$, whose eigenvalues sample the same curve $E(k_m)$.
 
 ## Depends on
 
