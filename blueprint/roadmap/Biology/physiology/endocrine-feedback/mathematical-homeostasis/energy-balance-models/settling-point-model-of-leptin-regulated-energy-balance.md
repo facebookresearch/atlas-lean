@@ -20,14 +20,6 @@ where the first term is energy intake (food intake $k_4(1-L_b/(k_5+L_b))$, equal
 
 The source contrasts this "settling point" model with a "set-point" model in which intake and expenditure follow proportional–integral feedback on the deviation of brain leptin from a set point; it argues from simulations of leptin deficiency, leptin resistance and dietary changes that the settling-point model, or a combination with a set point acting only at low leptin, fits the data better. Those comparisons are numerical findings for the fitted parameter values.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source states no parameter domains; the positivity of the parameters, the constancy and positivity of $V_b$, and the restriction of solutions to positive fat energy and non-negative plasma leptin are taken here. The source's Table 1 gives positive values for $k_1,\dots,k_8$, $R_{\mathrm{syn}}$, $\mathrm{GFR}$, $\mathrm{RC}$ and $\rho_{\mathrm{food}}$; its negative entries $a_1,a_2$ belong to the set-point comparison model, and it does not list $V_b$, $\rho_{\mathrm{fat}}$ or $FFM$. The saturating terms are Michaelis–Menten functions of $L_p$ and $L_b$; the source's symbols $\mathrm{BloodVolume}$, $\mathrm{RenClearance}$, $\mathrm{Lep}_{\mathrm{plasma}}$ and $\mathrm{Lep}_{\mathrm{Brain}}$ are written $V_b$, $\mathrm{RC}$, $L_p$ and $L_b$.
