@@ -166281,6 +166281,7 @@
 "WantedExt.Biology.CrossBasisExposureLagResponseWanted.delayedEffect": "f9bf68b6d4b88755",
 "WantedExt.Biology.CrossBasisExposureLagResponseWanted.lagContrast": "cec05e62e0714e49",
 "WantedExt.Biology.CrossBasisExposureLagResponseWanted.response": "f2b4c875499a9c28",
+"WantedExt.Biology.CyclicShiftPermutationTestWanted.cyclicShiftPermutationTest": "5767ce479388cdff",
 "WantedExt.Biology.DelayedViscoelasticWanted.charFun": "fb2f943a9686a285",
 "WantedExt.Biology.DelayedViscoelasticWanted.re_neg_of_charFun_eq_zero": "a80c1e9c095bc7d2",
 "WantedExt.Biology.DepthCharacterizationWanted.AdmissibleLengths": "e33e19b4070ba613",
