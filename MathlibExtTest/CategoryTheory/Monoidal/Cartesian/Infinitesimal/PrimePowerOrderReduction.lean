@@ -93,4 +93,57 @@ example : diskReduction (sourceFour PUnit.unit) = targetFour PUnit.unit ∧
   have hinj := (mono_iff_injective (higherInfinitesimals.ι Small 2)).1 inferInstance
   exact ⟨hinj (hv.trans (point_read _ _).symm), hv, by decide⟩
 
+private abbrev Target4 := ZMod 4
+private abbrev ringReduction4 := ZMod.castHom (by decide : 4 ∣ 16) Target4
+private abbrev diskReduction4 : higherInfinitesimals Large 2 ⟶ higherInfinitesimals Target4 2 :=
+  primePowDiskReduction (p := 2) (m := 2) (n := 4) (by decide) (by decide) (by decide)
+    (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) 2
+
+private theorem diskReduction4_factors : diskReduction4 ≫ higherInfinitesimals.ι Target4 2 =
+    higherInfinitesimals.ι Large 2 ≫ (↾fun a ↦ ringReduction4 a) := by
+  unfold diskReduction4 primePowDiskReduction
+  exact equalizer.lift_ι _ _
+
+/-- At the saturation threshold the source point with nonzero coordinate `4` reduces
+through the actual equalizer lift to the independently constructed target point `0`. -/
+example : higherInfinitesimals.ι Large 2 (sourceFour PUnit.unit) ≠ 0 ∧
+    diskReduction4 (sourceFour PUnit.unit) = point (0 : Target4) (by decide) PUnit.unit ∧
+    higherInfinitesimals.ι Target4 2 (diskReduction4 (sourceFour PUnit.unit)) = 0 := by
+  have hs := point_read (4 : Large) (by decide)
+  have hcast : ringReduction4 (4 : Large) = 0 := by decide
+  have hf := ConcreteCategory.congr_hom diskReduction4_factors (sourceFour PUnit.unit)
+  change higherInfinitesimals.ι Target4 2 (diskReduction4 (sourceFour PUnit.unit)) =
+    ringReduction4 (higherInfinitesimals.ι Large 2 (sourceFour PUnit.unit)) at hf
+  have ht := hf.trans ((congrArg ringReduction4 hs).trans hcast)
+  have hinj := (mono_iff_injective (higherInfinitesimals.ι Target4 2)).1 inferInstance
+  exact ⟨fun h ↦ (by decide : (4 : Large) ≠ 0) (hs.symm.trans h),
+    hinj (ht.trans (point_read (0 : Target4) (by decide)).symm), ht⟩
+
+/-- The order-two target point `2` modulo four is admissible but has no source lift.
+Every possible source coordinate with zero cube reduces to zero. -/
+example : ¬ ∃ x : higherInfinitesimals Large 2,
+    diskReduction4 x = point (2 : Target4) (by decide) PUnit.unit := by
+  rintro ⟨x, hx⟩
+  let q : higherInfinitesimals Large 2 ⟶ Large := higherInfinitesimals.ι Large 2
+  have hq : q ^ 3 = 0 := by
+    simpa only [Category.id_comp] using comp_ι_pow Large 2 (𝟙 (higherInfinitesimals Large 2))
+  have hp : (q x) ^ 3 = (0 : Large) := (cube_read q x).symm.trans
+    (congrArg (fun g : higherInfinitesimals Large 2 ⟶ Large ↦ g x) hq)
+  let e := ZMod.finEquiv 16
+  have hall : ∀ a : Fin 16, e a ^ 3 = 0 → ringReduction4 (e a) = 0 := by decide
+  have hz := hall (e.symm (q x))
+  rw [e.apply_symm_apply] at hz
+  have hf := ConcreteCategory.congr_hom diskReduction4_factors x
+  change higherInfinitesimals.ι Target4 2 (diskReduction4 x) = ringReduction4 (q x) at hf
+  have ht := congrArg (higherInfinitesimals.ι Target4 2) hx
+  exact (by decide : (2 : Target4) ≠ 0)
+    ((point_read (2 : Target4) (by decide)).symm.trans (ht.symm.trans (hf.trans (hz hp))))
+
+/-- The general saturation law also gives image membership at this threshold. -/
+example (y : higherInfinitesimals Target4 2) :
+    y ∈ Set.range diskReduction4 ↔ higherInfinitesimals.ι Target4 2 y = 0 :=
+  mem_range_primePowDiskReduction_iff_zero (p := 2) (m := 2) (n := 4)
+    (by decide) (by decide) (by decide) (fun _ _ ↦ rfl) (fun _ ↦ rfl)
+    (fun _ _ ↦ rfl) (fun _ ↦ rfl) 2 (by decide) y
+
 end PrimePowerOrderReductionTests
