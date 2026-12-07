@@ -24,8 +24,9 @@ open Cslib.Algorithms.Lean.Online.BinPacking
 example (bins : List (List ℕ)) (h : IsPacking [6, 5, 4] 10 bins) : 2 ≤ bins.length := by
   have := ((packings_volume_bound ([6, 5, 4], 10, 0) (by decide)).2.2.1 bins h).2
     (by norm_num)
-  norm_num at this
-  exact this
+  have h : (3 / 2 : ℝ) ≤ bins.length := by norm_num at this; exact this
+  have h1 : (1 : ℝ) < bins.length := by linarith
+  exact Nat.succ_le_of_lt (by exact_mod_cast h1)
 
 example : JointlyOverfull 10 [6] [5] :=
   ((packings_volume_bound ([6, 5, 4], 10, 0) (by decide)).2.2.2 [6] [5]).2 (by decide)
