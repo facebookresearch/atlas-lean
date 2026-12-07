@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.OpenGardenProblem618Wanted
 
-/-! Source record `UM-00003040-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OPG-618`),
+CC BY 4.0. -/
 /-- Every bijection `π : ℕ → ℕ` is strictly increasing or strictly decreasing on some four-term
 arithmetic progression `a, a + d, a + 2 * d, a + 3 * d` with `0 < d`. -/
 def conjecture : Prop :=
