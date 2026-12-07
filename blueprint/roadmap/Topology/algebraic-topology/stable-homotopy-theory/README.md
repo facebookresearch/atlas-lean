@@ -13,6 +13,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Sequential spectra of based spaces](sequential-spectra.md)
 - [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
 - [Suspension spectra](suspension-spectra.md)
+- [The stable Snaith splitting of the infinite loop space of a sphere](snaith-splitting-of-qsphere.md)
 - [Homotopy groups of a spectrum](stable-homotopy-groups.md)
 - [The smash product of spectra](smash-product-of-spectra.md)
 - [Homotopy ring spectra](homotopy-ring-spectra.md)
