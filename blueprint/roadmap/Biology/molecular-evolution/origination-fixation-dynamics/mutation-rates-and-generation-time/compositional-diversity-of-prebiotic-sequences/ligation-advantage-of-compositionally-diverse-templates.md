@@ -10,13 +10,13 @@ $$R=\frac{p_{\mathrm{high}}}{p_{\mathrm{low}}}=\frac{1-(1-p_1p_2)^N}{p_1\bigl[1-
 
 satisfies $R\ge1$, with equality if and only if $N=1$.
 
-## Depends on
-
-- [Relative Diversity](relative-diversity.md)
-
 ## Expansion
 
 Fix $p_2$ and set $g(t)=1-(1-tp_2)^N$ for $t\in[0,1]$. Then $g(0)=0$ and $g''(t)=-N(N-1)p_2^2(1-tp_2)^{N-2}$, so $g$ is concave, strictly when $N\ge2$. Concavity with $g(0)=0$ gives $g(p_1)\ge p_1\,g(1)$, strictly for $0<p_1<1$ when $N\ge2$, which is $p_{\mathrm{high}}\ge p_{\mathrm{low}}$. For $N=1$ both probabilities are $p_1p_2$. The source states the ratio and the conclusion $R>1$, deferring the derivation to its supplementary data; the reading of $N$ as the number of sites and the concavity proof are given here. The consequence drawn in the source is that internally diverse sequences are better templates and so propagate their sequence information preferentially, which it tested with binary DNA templates of varying $C_3$.
+
+Statement prerequisites:
+
+- [Relative Diversity](relative-diversity.md)
 
 ## Sources
 
