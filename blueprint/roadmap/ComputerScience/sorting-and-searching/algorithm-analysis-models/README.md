@@ -1,5 +1,10 @@
 # Algorithm analysis models
 
+- [Expected Cost](expected-cost.md)
+- [Expected Time eq expected Cost](expected-time-eq-expected-cost.md)
+- [Smoothed Complexity](smoothed-complexity-2.md)
+- [Normalized Worst Case](normalized-worst-case.md)
+- [Has Polynomial Smoothed Complexity](has-polynomial-smoothed-complexity.md)
 - [Smoothed complexity](smoothed-complexity.md)
 - [Cost-instrumented computations](cost-instrumented-computations.md)
 - [Comparison trees](comparison-trees.md)
