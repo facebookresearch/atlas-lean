@@ -340,12 +340,21 @@ private theorem odd_multiple_twelve (m : ℕ) :
     rw [six_mul_block]
     ring
 
+/-- If `p` is prime, `u * B = (p ^ e) ^ 2 * c + r` and `p ∤ r`, then `p ^ e` is coprime
+to `B`. -/
+private theorem coprime_of_residue {p e u B c r : ℕ} (hp : p.Prime)
+    (hres : u * B = (p ^ e) ^ 2 * c + r) (hr : ¬ p ∣ r) : (p ^ e).Coprime B := by
+  have h : (p ^ e).Coprime (u * B) := by
+    rw [hres, pow_two, mul_assoc, Nat.coprime_mul_left_add_right]
+    exact (hp.coprime_iff_not_dvd.mpr hr).pow_left e
+  exact (Nat.coprime_mul_iff_right.mp h).2
+
 private theorem eq_id_of_blocks (f : ArithmeticFunction ℂ) (hf : f.IsMultiplicative)
     (hblock : ∀ a l : ℕ, f (block a l) = block a l) : ∀ n : ℕ, f n = n := by
-  have extract {n a l b r : ℕ} (he : block b r = n * block a l) (hc : n.Coprime (block a l))
-      (hpos : 0 < block a l) : f n = n := by
+  have extract {n m b r : ℕ} (he : block b r = n * m) (hc : n.Coprime m) (hm : f m = m)
+      (hpos : 0 < m) : f n = n := by
     have h := hblock b r
-    rw [he, hf.map_mul_of_coprime hc, hblock, Nat.cast_mul] at h
+    rw [he, hf.map_mul_of_coprime hc, hm, Nat.cast_mul] at h
     exact mul_right_cancel₀ (by exact_mod_cast hpos.ne') h
   have oddPower {p e : ℕ} (hp : p.Prime) (ho : p % 2 = 1) (he : 0 < e) :
       f (p ^ e) = (p ^ e : ℕ) := by
@@ -356,25 +365,15 @@ private theorem eq_id_of_blocks (f : ArithmeticFunction ℂ) (hf : f.IsMultiplic
     by_cases h47 : p ∣ 47
     · obtain ⟨hprod, hres⟩ := odd_multiple_twelve m
       rw [← hm] at hprod hres
-      refine extract hprod ((hp.coprime_iff_not_dvd.mpr ?_).pow_left e) (by omega)
-      intro hd
-      have hpN : p ∣ p ^ e := dvd_pow_self _ he.ne'
-      have hpd : p ∣ (p ^ e) ^ 2 * (1728 * m ^ 2 + 5184 * m + 3096) :=
-        dvd_mul_of_dvd_left (hpN.trans (dvd_pow_self _ (by decide))) _
-      rw [hres, ← Nat.dvd_add_iff_right hpd] at hd
-      have hg := Nat.dvd_gcd h47 hd
-      rw [show Nat.gcd 47 506 = 1 by decide] at hg
-      exact hp.not_dvd_one hg
+      have h506 : ¬ p ∣ 506 := fun hd => by
+        have hg := Nat.dvd_gcd h47 hd
+        rw [show Nat.gcd 47 506 = 1 by decide] at hg
+        exact hp.not_dvd_one hg
+      exact extract hprod (coprime_of_residue hp ((one_mul _).trans hres) h506) (hblock _ _)
+        (by omega)
     · obtain ⟨hprod, hres⟩ := odd_multiple_six m
       rw [← hm] at hprod hres
-      refine extract hprod ((hp.coprime_iff_not_dvd.mpr ?_).pow_left e) (by omega)
-      intro hd
-      have hpN : p ∣ p ^ e := dvd_pow_self _ he.ne'
-      have hpd : p ∣ (p ^ e) ^ 2 * (108 * m ^ 2 + 324 * m + 207) :=
-        dvd_mul_of_dvd_left (hpN.trans (dvd_pow_self _ (by decide))) _
-      apply h47
-      rw [Nat.dvd_add_iff_right hpd, ← hres]
-      exact dvd_mul_of_dvd_right hd _
+      exact extract hprod (coprime_of_residue hp hres h47) (hblock _ _) (by omega)
   have oddFixed : ∀ n : ℕ, Odd n → f n = n := by
     apply Nat.recOnPosPrimePosCoprime
     · intro p e hp he ho
@@ -403,11 +402,8 @@ private theorem eq_id_of_blocks (f : ArithmeticFunction ℂ) (hf : f.IsMultiplic
         rw [six_mul_block]
         dsimp [u, v]
         ring
-      have h := hblock 0 (6 * n)
-      rw [hprod, hf.map_mul_of_coprime hc, oddFixed (u * v) (hu.mul hv)] at h
-      rw [Nat.cast_mul (α := ℂ) n (u * v)] at h
       have hpos : 0 < u * v := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
-      exact mul_right_cancel₀ (Nat.cast_ne_zero.mpr hpos.ne') h
+      exact extract hprod hc (oddFixed (u * v) (hu.mul hv)) hpos
     · exact oddPower hp hpodd he
   · simp
   · simpa using hf.map_one
