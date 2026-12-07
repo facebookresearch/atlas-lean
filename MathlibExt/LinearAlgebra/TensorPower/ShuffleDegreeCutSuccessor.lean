@@ -33,14 +33,14 @@ namespace TensorPower
 
 For p,q≥0 with p+q=n, the left successor sends the cut (p,q) of n to (p+1,q), a weak cut of
 n+1. -/
-def leftSuccessorDegreeCut {n : ℕ} (z : ShuffleDegreeCut n) : ShuffleDegreeCut (n + 1) :=
+def leftSuccessorDegreeCut {n : ℕ} (z : DoubleComplex.Diag n) : DoubleComplex.Diag (n + 1) :=
   ⟨(z.val.1 + 1, z.val.2), by have h := z.property; omega⟩
 
 /-- Increasing the second block of a weak cut.
 
 For p,q≥0 with p+q=n, the right successor sends the cut (p,q) of n to (p,q+1), a weak cut of
 n+1. -/
-def rightSuccessorDegreeCut {n : ℕ} (z : ShuffleDegreeCut n) : ShuffleDegreeCut (n + 1) :=
+def rightSuccessorDegreeCut {n : ℕ} (z : DoubleComplex.Diag n) : DoubleComplex.Diag (n + 1) :=
   ⟨(z.val.1, z.val.2 + 1), by have h := z.property; omega⟩
 
 private theorem position_symm_succ (n : ℕ) (i : Fin (n + 1)) :
@@ -67,9 +67,9 @@ private theorem position_symm_castSucc (n : ℕ) (i : Fin (n + 1)) :
 For an additive commutative monoid T and f on weak cuts of n+1, ∑cuts f = f(0,n+1) + ∑p+q=n
 f(p+1,q). Both p and q in the second sum may be zero. -/
 theorem sum_shuffleDegreeCuts_left_successor {T : Type*} [AddCommMonoid T]
-    (n : ℕ) (f : ShuffleDegreeCut (n + 1) → T) :
-    (∑ z : ShuffleDegreeCut (n + 1), f z) =
-      f (leftUnitDegreeCut (n + 1)) + ∑ z : ShuffleDegreeCut n, f (leftSuccessorDegreeCut z) := by
+    (n : ℕ) (f : DoubleComplex.Diag (n + 1) → T) :
+    (∑ z : DoubleComplex.Diag (n + 1), f z) =
+      f (leftUnitDegreeCut (n + 1)) + ∑ z : DoubleComplex.Diag n, f (leftSuccessorDegreeCut z) := by
   classical
   rw [← (shuffleDegreeCutPosition (n + 1)).symm.sum_comp f, Fin.sum_univ_succ]
   have hzero : (shuffleDegreeCutPosition (n + 1)).symm 0 = leftUnitDegreeCut (n + 1) := by
@@ -84,9 +84,9 @@ theorem sum_shuffleDegreeCuts_left_successor {T : Type*} [AddCommMonoid T]
 For an additive commutative monoid T and f on weak cuts of n+1, ∑cuts f = ∑p+q=n f(p,q+1) +
 f(n+1,0), with p,q≥0. -/
 theorem sum_shuffleDegreeCuts_right_successor {T : Type*} [AddCommMonoid T]
-    (n : ℕ) (f : ShuffleDegreeCut (n + 1) → T) :
-    (∑ z : ShuffleDegreeCut (n + 1), f z) =
-      (∑ z : ShuffleDegreeCut n, f (rightSuccessorDegreeCut z)) + f (rightUnitDegreeCut (n + 1)) :=
+    (n : ℕ) (f : DoubleComplex.Diag (n + 1) → T) :
+    (∑ z : DoubleComplex.Diag (n + 1), f z) =
+      (∑ z : DoubleComplex.Diag n, f (rightSuccessorDegreeCut z)) + f (rightUnitDegreeCut (n + 1)) :=
         by
   classical
   rw [← (shuffleDegreeCutPosition (n + 1)).symm.sum_comp f, Fin.sum_univ_castSucc]
