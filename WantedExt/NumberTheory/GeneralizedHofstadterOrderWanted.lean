@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparis
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFLeSucc
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofCountEqWitnesses
+public import MathlibExt.NumberTheory.GeneralizedHofstadterSingleAntecedent
 
 /-!
 # Pointwise order of generalized Hofstadter functions
@@ -100,34 +101,6 @@ public theorem_wanted hofstadterF_iterate_eventual_order_succ {k : ℕ} (hk : 1 
         ∀ᶠ n in atTop, (hofstadterF (k + 1))^[k + j + 1] n < (hofstadterF k)^[k + j] n) ∧
       (∀ j : ℕ, (α' ≤ (j : ℝ) / (j + 1) ∨ k < j) →
         ∀ᶠ n in atTop, (hofstadterF k)^[k + j] n < (hofstadterF (k + 1))^[k + j + 1] n)
-
-open Classical in
-/-- **Values with exactly one preimage under a Hofstadter function.** Let $k \ge 1$, let
-$\alpha > 0$ satisfy $\alpha^k + \alpha - 1 = 0$ and let $\beta > 0$ satisfy
-$\beta^k - \beta^{k-1} - 1 = 0$. Write $f^j$ for the $j$-fold iterate of a function $f$ and let
-$F_k$ be the generalized Hofstadter function. Let $\tau_k$ be the substitution on letters with
-$\tau_k(k) = k\,1$ and $\tau_k(i) = i + 1$ for $1 \le i < k$, let $x_k$ be the infinite word fixed
-by $\tau_k$ that is the limit of the words $\tau_k^m(k)$, write $x_k[0:n)$ for its prefix of
-length $n$ and let $L_k(n) = |\tau_k(x_k[0:n))|$. Let $U_k(n)$ be the number of $j$ with
-$0 \le j < n$ for which exactly one natural number $m$ satisfies $F_k(m) = j$. Then for every
-$n \ge 1$, $U_k(n) = 2n - 1 - L_k(n - 1)$ and $U_k(n) = n - F_k^{k-1}(n - 1)$. Moreover
-$U_k(n)/n \to 1 - \alpha^{k-1}$ as $n \to \infty$, and $1 - \alpha^{k-1} = 2 - \beta$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 18 (`jis-2026-26.3.3-prop-18`). -/
-public theorem_wanted hofstadter_single_antecedent_count {k : ℕ} (hk : 1 ≤ k) {α β : ℝ}
-    (hα : 0 < α ∧ α ^ k + α - 1 = 0) (hβ : 0 < β ∧ β ^ k - β ^ (k - 1) - 1 = 0) :
-    (∀ n, 0 < n →
-      ((Finset.range n).filter fun j => Nat.card {m // hofstadterF k m = j} = 1).card =
-          2 * n - 1 - hofL k (n - 1) ∧
-        ((Finset.range n).filter fun j => Nat.card {m // hofstadterF k m = j} = 1).card =
-          n - (hofstadterF k)^[k - 1] (n - 1)) ∧
-      Tendsto (fun n : ℕ =>
-          (((Finset.range n).filter fun j => Nat.card {m // hofstadterF k m = j} = 1).card : ℝ) /
-            n) atTop (𝓝 (1 - α ^ (k - 1))) ∧
-      1 - α ^ (k - 1) = 2 - β
-
 
 /-- **Points where $L_k^j$ exceeds $L_{k+1}^{j+1}$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
 point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every

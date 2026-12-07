@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterSingleAntecedent.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9da49643dffb878819d9473c890c8769a0558b2c957cef729c7f1603f0a41077", "rationale": "Move and prove the unique-preimage count and limiting proportion from WantedExt/NumberTheory/GeneralizedHofstadterOrderWanted.lean, and retain the public re-export."}
+  ]
+}
