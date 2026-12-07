@@ -20,11 +20,13 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 namespace Cslib.CodingTheory.ReedSolomon
 
-/-- The enumeration of the multiplicative coset `g⟨ω⟩` of size `a * N`. -/
+/-- The points `g * ω ^ i` for `i < a * N`. When `g ≠ 0` and `ω` is a primitive `(a * N)`-th
+root of unity, they enumerate the multiplicative coset `g⟨ω⟩` of size `a * N`. -/
 def cosetPoints {F : Type*} [Field F] (a N : ℕ) (g ω : F) (i : Fin (a * N)) : F :=
   g * ω ^ i.val
 
-/-- The enumeration of the powered coset, with one point for each fiber. -/
+/-- The points `(g * ω ^ i) ^ a` for `i < N`. When `g ≠ 0` and `ω` is a primitive `(a * N)`-th
+root of unity, they enumerate the powered coset `(g⟨ω⟩)ᵃ`, with one point for each fiber. -/
 def poweredCosetPoints {F : Type*} [Field F] (a N : ℕ) (g ω : F) (i : Fin N) : F :=
   (g * ω ^ i.val) ^ a
 
