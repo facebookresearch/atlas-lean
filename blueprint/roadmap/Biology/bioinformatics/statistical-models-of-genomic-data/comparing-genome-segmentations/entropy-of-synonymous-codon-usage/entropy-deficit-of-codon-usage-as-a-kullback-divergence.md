@@ -20,9 +20,7 @@ the squared Kullback distance between $r$ and the uniform-synonymous extension. 
 
 $$\sum_{B\in\beta}r^M_B\Big(\frac{r_B}{r^M_B}-1\Big)^2=\sum_{A\in\alpha}q_A\,N^\beta(A)\,\mathrm{hz}_A(\beta)-1,\qquad \mathrm{hz}_A(\beta)=\sum_{B\subseteq A}\Big(\frac{r_B}{q_A}\Big)^2,$$
 
-and $\Delta^q(\beta,r)$ is at most this quantity,
-
-where $\mathrm{hz}_A(\beta)$ is the homozygosity of amino acid $A$, the quantity underlying the effective number of codons.
+and $\Delta^q(\beta,r)$ is at most this quantity, where $\mathrm{hz}_A(\beta)$ is the homozygosity of amino acid $A$, the quantity underlying the effective number of codons.
 
 ## Informally uses
 
