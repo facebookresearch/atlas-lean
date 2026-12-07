@@ -37,14 +37,10 @@ label is the full input product, every non-sink rectangle is covered by its chil
 rectangles, and every sink output is valid throughout its rectangle. The representation
 preserves the vertices, root, edges, rectangle points, and sink outputs.
 
-The vertex type is finite, as in the cited sources, even though the terse page omits this
-hypothesis. Its size is the natural-number node count `Fintype.card V`, counting a shared
-vertex once. The input and output types need not be finite. Unary nodes are allowed, and
-the covering rectangles may overlap. The root condition follows the rooted-DAG convention
-in Garg–Göös–Kamath–Sokolov, §§2.1–2.2.
-
-Tree-like instances give ordinary protocols; their communication cost is `Protocol.depth`.
-General instances describe the communication content of monotone circuits and dag-like proofs.
+The vertex type is finite, as in the cited sources. Its size is the natural-number node count
+`Fintype.card V`, counting a shared vertex once. The input and output types need not be finite.
+Unary nodes are allowed, and the covering rectangles may overlap. The root condition follows the
+rooted-DAG convention in Garg–Göös–Kamath–Sokolov, §§2.1–2.2.
 
 Sources: A. A. Razborov, "Unprovability of lower bounds on circuit size in certain fragments of
 bounded arithmetic", Izvestiya Mathematics 59 (1995), 205–227; D. Sokolov, "Dag-like communication
