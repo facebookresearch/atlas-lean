@@ -26,7 +26,7 @@ transvections; Muliarchyk's Theorem 1.1 addresses that question.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 10.46 (V. M. Petechuk). UnsolvedMath record
-UM-00700661 (`KOU-10.46`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700661 (`KOU-10.46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Unipotent means that `g - 1` is nilpotent. The ring is assumed nontrivial since the zero ring has
 no elementary transvections. The commutator is `[x, y] = x y x⁻¹ y⁻¹`. The convention `x⁻¹ y⁻¹ x y`

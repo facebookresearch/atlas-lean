@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SimpleGroupUnboundedCommutatorLengthKourovka14P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.13 (V. G.
-Bardakov). UnsolvedMath record UM-00700998 (`KOU-14.13`), dataset ulamai/UnsolvedMath v1.8.0.
+Bardakov). UnsolvedMath record UM-00700998 (`KOU-14.13`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The commutator length of `z ∈ [G, G]` is the least number of commutators `x y x⁻¹ y⁻¹` whose product
 is `z`; unbounded means that for every `n` some `z ∈ [G, G]` is not a product of `n` commutators.
