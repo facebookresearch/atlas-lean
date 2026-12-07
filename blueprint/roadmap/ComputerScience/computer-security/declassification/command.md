@@ -1,3 +1,4 @@
-# Command
+# Command of the low-event-knowledge language
 
-The while language, including ordinary and declassifying assignments.
+The while language, including ordinary
+and declassifying assignments.
