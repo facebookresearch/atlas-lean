@@ -47,7 +47,7 @@ splits? This is true if `G` is finite.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.76 (E. A. Palyutin). UnsolvedMath record
-UM-00701505 (`KOU-18.76`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701505 (`KOU-18.76`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The extension is an injective `i : Multiplicative A →* E` and a surjective `π : E →* G` with `range
 i = ker π` and `e · i(a) · e⁻¹ = i(π(e) a)` (left multiplication, the action in the resolving

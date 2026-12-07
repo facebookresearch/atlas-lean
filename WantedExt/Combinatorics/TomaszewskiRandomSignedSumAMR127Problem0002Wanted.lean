@@ -27,7 +27,7 @@ namespace MathlibExt.Combinatorics.TomaszewskiRandomSignedSumAMR127Problem0002Wa
 /-!
 Source: R. O'Donnell, Open Problems in Analysis of Boolean Functions (2012), arXiv:1204.6447,
 Problem 2 (Tomaszewski's Conjecture). UnsolvedMath record UM-00800433 (`AMR-127-0002`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The uniform probability on `{-1, 1}ⁿ` is counting measure divided by `2ⁿ`, so the target says that
 at least half of the `2ⁿ` sign vectors satisfy `|⟨a, x⟩| ≤ 1` (non-strict, as in the source and in
