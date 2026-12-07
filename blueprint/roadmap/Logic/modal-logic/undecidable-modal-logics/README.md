@@ -2,6 +2,7 @@
 
 Associative, many-valued and spatial modal logics, and properties of modal logics such as completeness, whose decision problems are undecidable or not recursively enumerable.
 
+- [Algebraic semantics of associative modal logics](algebraic-semantics-of-associative-modal-logics/README.md)
 - [Associative normal modal logic](associative-normal-modal-logic.md)
 - [Associative modal logics valid on the union frame are undecidable](associative-modal-logics-below-the-union-frame.md)
 - [Completeness for completely additive algebras is undecidable](completeness-for-completely-additive-algebras.md)

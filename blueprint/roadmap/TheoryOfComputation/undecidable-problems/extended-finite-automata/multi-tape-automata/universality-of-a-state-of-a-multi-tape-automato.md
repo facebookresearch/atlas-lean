@@ -4,7 +4,7 @@ No algorithm decides whether every configuration is accepted from a given state 
 two-tape automata with three states.
 
 **Theorem.** Given a $d$-tape automaton $\mathcal{M}$ and a state $q$ of $\mathcal{M}$, in the sense of
-[multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md), it is undecidable whether $q$ is universal.
+[multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md), it is undecidable whether $q$ is [universal](is-universal.md).
 The problem remains undecidable when restricted to $2$-tape automata with $3$ states.
 
 In the restricted version $d = 2$ and the number of states is $3$, but the alphabets and the transitions are part of the input.
@@ -14,6 +14,7 @@ self-affine attractor equals $[0, 1]^d$.
 ## Depends on
 
 - [Multi-tape automata on infinite words](multi-tape-automata-on-infinite-words.md)
+- [Universal states](is-universal.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

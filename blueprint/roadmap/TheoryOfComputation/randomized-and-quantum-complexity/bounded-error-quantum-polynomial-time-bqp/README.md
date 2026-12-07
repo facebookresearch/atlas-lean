@@ -29,7 +29,10 @@
 - [Polynomial-time uniform generator of gate approximants](polynomial-time-uniform-generator-of-gate-approximants.md)
 - [Certified rational approximation of cos/sin(2 pi / 2^k) and 1/sqrt 2](certified-rational-approximation-of-cos-sin-and-1-sqrt-2.md)
 - [The Clifford group on $n$ qubits](clifford-group-on-n-qubits.md)
+- [Stabilizer group](is-stabilizer-group.md)
+- [Joint `+1` eigenspace of a subgroup of the Pauli group](stabilizer-code-space.md)
 - [Stabilizer groups and stabilizer states](stabilizer-groups-and-stabilizer-states.md)
+- [Structure of stabilizer groups and their stabilizer states](stabilizer-group-state.md)
 - [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
 - [Exact Gaussian-rational Toffoli and multi-controlled NOT decompositions](exact-2-local-gaussian-rational-toffoli-and-multi-controlled.md)
 - [Snapping approximate values to exact Gaussian-rational unitaries](snapping-approximate-values-to-exact-gaussian-rational-unita.md)
@@ -102,6 +105,9 @@
 - [Exact action on clean ancillas:](apply-circuit-mcnot-gates.md)
 - [Basis states:](apply-circuit-mcnot-gates-single.md)
 - [Ancillas return to `0`:](apply-circuit-mcnot-gates-eq-zero-of-anc.md)
+- [List-recoverable code](is-list-recoverable.md)
+- [Natural agreement threshold](is-list-recoverable-iff-ceil.md)
+- [Zero-error list recovery](is-list-recoverable-zero-iff.md)
 
 ## Related topics
 
