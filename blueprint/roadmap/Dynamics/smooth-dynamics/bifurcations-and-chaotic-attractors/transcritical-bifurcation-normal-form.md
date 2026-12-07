@@ -26,11 +26,13 @@ $$
 f_x\bigl(x^*(\mu), \mu\bigr) = x^*(\mu)\, g_x\bigl(x^*(\mu), \mu\bigr) = -f_{x\mu}(0, 0)\,\mu + o(\mu).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
 - [Stability from the sign of `F` on both sides of a zero](../stability-of-equilibria/is-lyapunov-stable-of-pos-of-neg.md)
