@@ -10,7 +10,7 @@ Let $X$ be a stochastically continuous [affine process](affine-process-kst.md), 
    $\Phi(t+s, u) = \Phi(t, u)\,\Phi(s, \psi(t, u))$ and $\psi(t+s, u) = \psi(s, \psi(t, u))$;
 5. $\Phi$ and $\psi$ are jointly continuous on $\mathcal Q$;
 6. with the other arguments fixed, $u_I \mapsto \Phi(t, u)$ and $u_I \mapsto \psi(t, u)$ are analytic on $\{u_I : \mathrm{Re}\,u_I < 0,\ (t, u) \in \mathcal Q\}$;
-7. if $(t, u), (t, w) \in \mathcal Q$ with $\mathrm{Re}\,u \le \mathrm{Re}\,w$, then $|\Phi(t, u)| \le \Phi(t, \mathrm{Re}\,w)$ and
+7. if $(t, u) \in \mathcal Q$ and $w \in \mathcal U$ with $\mathrm{Re}\,u \le \mathrm{Re}\,w$, then $(t, \mathrm{Re}\,w) \in \mathcal Q$, $|\Phi(t, u)| \le \Phi(t, \mathrm{Re}\,w)$ and
    $\mathrm{Re}\,\psi(t, u) \le \psi(t, \mathrm{Re}\,w)$.
 
 ## Depends on

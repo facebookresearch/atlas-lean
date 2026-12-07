@@ -12,7 +12,7 @@ $$
 $$
 
 with $x = (y, z)$, where $\psi'_R(t, u, q) = q$, $\psi'_Z(t, u, q)$ $= e^{\beta_Zt}w + q\int_0^te^{\beta_Z(t-s)}\lambda_Z\,ds$, and $\phi'$, $\psi'_Y$ solve
-$\phi'(t, u, q)$ $= \int_0^tF(\psi'_Y(s, u, q), \psi'_Z(s, u, q))\,ds + t\ell q$ and $\psi'_Y(t, u, q)$ $= \int_0^tR^Y(\psi'_Y(s, u, q), \psi'_Z(s, u, q))\,ds + t\lambda_Yq$ (with $\psi'_Y(0, u, q) = v$).
+$\phi'(t, u, q)$ $= \int_0^tF(\psi'_Y(s, u, q), \psi'_Z(s, u, q))\,ds + t\ell q$ and $\psi'_Y(t, u, q)$ $= v + \int_0^tR^Y(\psi'_Y(s, u, q), \psi'_Z(s, u, q))\,ds + t\lambda_Yq$ (with $\psi'_Y(0, u, q) = v$).
 
 ## Depends on
 
@@ -38,4 +38,4 @@ Theorem 2.16(ii).
 
 ## Sources
 
-- D. Duffie, D. Filipović and W. Schachermayer, "Affine processes and applications in finance", *Annals of Applied Probability* 13(3):984–1053, 2003, <https://doi.org/10.1214/aoap/1060202833>, Section 11 (set-up and Section 11.2, (11.5)–(11.8)) and Proposition 11.2. Read in the publisher's open-access copy (Project Euclid).
+- D. Duffie, D. Filipović and W. Schachermayer, "Affine processes and applications in finance", *Annals of Applied Probability* 13(3):984–1053, 2003, <https://doi.org/10.1214/aoap/1060202833>, Section 11 (set-up and Section 11.2, (11.5)–(11.8)) and Proposition 11.2. Read in the publisher's open-access copy (Project Euclid). The initial term $v$ in the integral equation for $\psi'_Y$ corrects equation (11.7) as printed (which omits $v$ despite $\psi'_Y(0, u, q) = v$).
