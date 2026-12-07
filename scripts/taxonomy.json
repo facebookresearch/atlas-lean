@@ -25348,6 +25348,7 @@
   "WantedExt/Biology/LassosumWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/LinearHebbianWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/LinearZROCWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LocalSNPHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
