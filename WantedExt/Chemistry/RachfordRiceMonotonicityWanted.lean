@@ -29,7 +29,9 @@ component has `K = 1`, `g` vanishes for every real argument (using Lean's total 
 so every vapour fraction in `[0, 1]` is a root.
 
 Source: M. Adewumi, *Phase Relations in Reservoir Engineering*, LibreTexts, §13.2,
-[Objective Function and Newton–Raphson Procedure](https://eng.libretexts.org/Bookshelves/Chemical_Engineering/Phase_Relations_in_Reservoir_Engineering_(Adewumi)/13%3A_Elementary_Vapor-Liquid_Equilibrium_II/13.02%3A_Objective_Function_and_Newton-Raphson_Procedure). -/
+[Objective Function and Newton–Raphson Procedure](https://eng.libretexts.org/Bookshelves/Chemical_Engineering/Phase_Relations_in_Reservoir_Engineering_(Adewumi)/13%3A_Elementary_Vapor-Liquid_Equilibrium_II/13.02%3A_Objective_Function_and_Newton-Raphson_Procedure).
+Adewumi §13.2 gives the objective and its Newton update. The source does not prove the
+monotonicity, endpoint and uniqueness criteria, or the all-real degenerate case stated here. -/
 public theorem_wanted rachford_rice_monotonicity {ι : Type*} [Fintype ι]
     (z K : ι → ℝ) (hz₀ : ∀ i, 0 ≤ z i) (hz : ∑ i, z i = 1)
     (hK : ∀ i, 0 < K i) :
