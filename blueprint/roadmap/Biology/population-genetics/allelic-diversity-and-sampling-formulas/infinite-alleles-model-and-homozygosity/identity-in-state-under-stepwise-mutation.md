@@ -13,15 +13,6 @@ two genes are in the same state with probability
 
 $$\mathbb P(X_1 = X_2) = \frac{1}{\pi} \int_0^\pi \frac{d\omega}{1 + \theta (1 - \cos\omega)} = \frac{1}{\sqrt{1 + 2\theta}}.$$
 
-## Depends on
-
-- [Coalescence time of a pair in the Kingman genealogy is Exp(1)](../../../coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/has-law-pair-coal-time-kingman-genealogy.md)
-
-## Proof depends on
-
-- [Integral of $1/(a + b\cos\theta)$ over a period](../../../../Analysis/real-functions/integration/integral-one-div-add-mul-cos-eq.md)
-- [Lintegral exp neg mul erlang](../../../../Probability/branching-processes/feller-branching-diffusion/lintegral-exp-neg-mul-erlang.md)
-
 ## Remarks
 
 For a population of $N$ diploid individuals in which each gene mutates at rate $u$ per
@@ -80,6 +71,15 @@ Derived here; no cited source states the following.
 - The Appendix of Kimmel et al. prints the conditional generating function
   $R^*(s, 0 \mid T = \tau^*)$ as $e^{2v\tau^*[1 - \psi(s)]}$, while their (6)–(8) require the
   exponent $-2v\tau^*[1 - \psi(s)]$.
+
+Statement prerequisites:
+
+- [Coalescence time of a pair in the Kingman genealogy is Exp(1)](../../../coalescent-theory/site-frequency-spectrum/pairwise-differences-under-poisson-mutation/has-law-pair-coal-time-kingman-genealogy.md)
+
+Proof prerequisites:
+
+- [Integral of $1/(a + b\cos\theta)$ over a period](../../../../Analysis/real-functions/integration/integral-one-div-add-mul-cos-eq.md)
+- [Lintegral exp neg mul erlang](../../../../Probability/branching-processes/feller-branching-diffusion/lintegral-exp-neg-mul-erlang.md)
 
 ## Sources
 
