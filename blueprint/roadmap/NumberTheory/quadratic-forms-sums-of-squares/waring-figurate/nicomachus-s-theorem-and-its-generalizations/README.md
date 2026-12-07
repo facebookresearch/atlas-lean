@@ -1,6 +1,7 @@
 # Nicomachus's theorem and its generalizations
 
 - [Nicomachean defect](nicomachean-nu.md)
+- [Nicomachean defect under concatenation](nicomachean-nu-append.md)
 - [Examples of the Nicomachean defect](nicomachean-nu-examples.md)
 - [The Nicomachean progression factor](nicomachean-alpha.md)
 - [Specializations of the Nicomachean factor at $s = 1, 2, 3$](nicomachean-alpha-one-two-three.md)

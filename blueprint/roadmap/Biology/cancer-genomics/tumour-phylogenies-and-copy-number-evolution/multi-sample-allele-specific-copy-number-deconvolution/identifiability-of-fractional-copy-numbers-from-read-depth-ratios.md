@@ -7,6 +7,7 @@ $$f_{s,p} = \sum_{i=1}^n c_{s,i}\,u_{i,p}, \qquad f^A_{s,p} = \sum_i a_{s,i}u_{i
 The read-depth ratio (RDR) $r_{s,p}$ against a matched normal is proportional to $f_{s,p}$ with an unknown sample-specific factor, and the B-allele frequency $\beta_{s,p}$ splits $f_{s,p}$ into $f^A_{s,p}, f^B_{s,p}$.
 
 **Theorem.** The fractional copy number $f_{s,p}$ of every segment in every sample is uniquely determined by the RDRs $r_{\cdot,p}$ together with either
+
 1. a clonal diploid segment $s'$ with $c_{s',i} = 2$ for every clone $i$; or
 2. two clonal segments $s', z'$ with $c_{s',i} = \omega_{s'}$ and $c_{z',i} = \omega_{z'}$ for all tumour clones $i$, such that
 

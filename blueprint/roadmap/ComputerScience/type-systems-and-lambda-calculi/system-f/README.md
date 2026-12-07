@@ -3,6 +3,8 @@
 - [The untyped β-conversion term model](the-existing-untyped-beta-conversion-term-model/README.md)
 - [Binary beta-invariant relations](binary-beta-invariant-relations/README.md)
 - [Scoped pure System F](scoped-pure-system-f/README.md)
+- [Term substitution laws and stability of full reduction](term-substitution-laws-and-stability-of-full-red/README.md)
+- [Reducibility candidates for System F](reducibility-candidates-for-system-f/README.md)
 - [Church encodings in pure System F](church-encodings-in-pure-system-f/README.md)
 - [System F erasure and closing environments](system-f-erasure-and-closing-environments/README.md)
 - [Impredicative binary interpretation of System F types](impredicative-binary-interpretation-of-system-f/README.md)

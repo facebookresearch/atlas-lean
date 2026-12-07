@@ -10,11 +10,9 @@ module
 
 public import MathlibExt.NumberTheory.LurothBorelBernstein
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.Probability.BorelCantelli
-import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -49,49 +47,6 @@ private noncomputable abbrev μ : Measure ℝ := volume.restrict (Ioc (0 : ℝ) 
 
 private instance instIsProbabilityMeasureRestrictedVolume : IsProbabilityMeasure μ :=
   ⟨by simp [μ]⟩
-
-private noncomputable def digitBlock {m : ℕ} (n : ℕ) (x : ℝ) (i : Fin m) : ℕ :=
-  lurothDigitSeq x (n + i)
-
-private theorem measurable_block {m : ℕ} {ν : Measure ℕ}
-    (h : MeasurePreserving lurothDigitSeq μ (Measure.infinitePi fun _ : ℕ => ν)) (n : ℕ) :
-    Measurable (digitBlock (m := m) n) :=
-  (measurable_pi_iff.2 fun i : Fin m => measurable_pi_apply (n + (i : ℕ))).comp h.measurable
-
-private theorem map_blocks {m : ℕ} {ν : Measure ℕ} [IsProbabilityMeasure ν]
-    (h : MeasurePreserving lurothDigitSeq μ (Measure.infinitePi fun _ : ℕ => ν)) (r : ℕ) :
-    μ.map (fun x k => digitBlock (m := m) (r + k * (m + 1)) x) =
-      Measure.infinitePi (fun _ : ℕ => Measure.pi fun _ : Fin m => ν) := by
-  let f (p : ℕ × Fin m) := r + (p.1 * (m + 1) + p.2)
-  have hf : Function.Injective f := by
-    intro p q hpq
-    have hpair : (p.1, p.2.castSucc) = (q.1, q.2.castSucc) :=
-      (Nat.divModEquiv (m + 1)).symm.injective (Nat.add_left_cancel hpq)
-    exact Prod.ext (congrArg (Prod.fst : ℕ × Fin (m + 1) → ℕ) hpair)
-      (Fin.ext (congrArg (fun u : ℕ × Fin (m + 1) => (u.2 : ℕ)) hpair))
-  let project (d : ℕ → ℕ) (p : ℕ × Fin m) := d (f p)
-  let curry := MeasurableEquiv.curry ℕ (Fin m) ℕ
-  have hproject : Measurable project := measurable_pi_iff.2 fun i => measurable_pi_apply (f i)
-  have hcomp : (fun x k => digitBlock (m := m) (r + k * (m + 1)) x) =
-      curry ∘ project ∘ lurothDigitSeq := by
-    ext x k i
-    simp [curry, project, f, digitBlock, Nat.add_assoc]
-  rw [hcomp, ← Measure.map_map curry.measurable (hproject.comp h.measurable),
-    ← Measure.map_map hproject h.measurable, h.map_eq,
-    Measure.map_infinitePi_infinitePi_of_inj (f := f) hf]
-  rw [show curry = MeasurableEquiv.curry ℕ (Fin m) ℕ from rfl,
-    Measure.infinitePi_map_curry (fun (_ : ℕ) (_ : Fin m) => ν)]
-  simp only [Measure.infinitePi_eq_pi]
-
-private theorem map_block {m : ℕ} {ν : Measure ℕ} [IsProbabilityMeasure ν]
-    (h : MeasurePreserving lurothDigitSeq μ (Measure.infinitePi fun _ : ℕ => ν)) (r : ℕ) :
-    μ.map (digitBlock (m := m) r) = Measure.pi fun _ : Fin m => ν := by
-  have he : digitBlock (m := m) r =
-      (fun d : ℕ → Fin m → ℕ => d 0) ∘ (fun x k => digitBlock (r + k * (m + 1)) x) := by
-    simp [Function.comp_def]
-  rw [he, ← Measure.map_map (measurable_pi_apply 0)
-    (measurable_pi_iff.2 fun k => measurable_block h (r + k * (m + 1))), map_blocks h,
-    Measure.infinitePi_map_eval]
 
 private def box {m : ℕ} (d : Fin m → ℕ) : Set (Fin m → ℝ) :=
   univ.pi fun i => Ico (d i : ℝ) ((d i : ℝ) + 1)
@@ -180,25 +135,6 @@ private theorem box_bounds {m : ℕ} (d : Fin m → ℕ) (hd : ∀ i, 2 ≤ d i)
 private def eligible {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) : Set (Fin m → ℕ) :=
   {d | (∀ i, 2 ≤ d i) ∧ y ≤ F (fun i => (d i : ℝ))}
 
-private theorem prob_superlevel {m : ℕ} {ν : Measure ℕ} [IsProbabilityMeasure ν]
-    (hν : ∀ d : ℕ, ν {d} = if 2 ≤ d then weight d else 0)
-    (F : (Fin m → ℝ) → ℝ) (y : ℝ) :
-    (Measure.pi fun _ : Fin m => ν) {d | y ≤ F (fun i => (d i : ℝ))} =
-      ∑' d : eligible F y, ∏ i, weight (d.val i) := by
-  classical
-  rw [← Measure.tsum_indicator_apply_singleton _ _ .of_discrete,
-    tsum_subtype (eligible F y) (fun d => ∏ i, weight (d i))]
-  apply tsum_congr
-  intro d
-  by_cases hy : y ≤ F (fun i => (d i : ℝ))
-  · by_cases hd : ∀ i, 2 ≤ d i
-    · simp [eligible, hy, hd, Measure.pi_singleton, hν]
-    · obtain ⟨i, hi⟩ := not_forall.mp hd
-      have hz : ∏ j, ν {d j} = 0 := by
-        exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hν, hi])
-      simp [eligible, hy, hd, hz]
-  · simp [eligible, hy]
-
 private def superlevel {m : ℕ} (F : (Fin m → ℝ) → ℝ) (y : ℝ) : Set (Fin m → ℝ) :=
   {x | (∀ i, 2 ≤ x i) ∧ y ≤ F x}
 
@@ -253,44 +189,6 @@ private theorem integral_bounds {m : ℕ} (F : (Fin m → ℝ) → ℝ) (hFm : M
       _ = 6 ^ m * ∫⁻ x in B, density x := by rw [hsum, ENNReal.tsum_mul_left]
       _ ≤ _ := by gcongr
 
--- A divergent series has a divergent residue class. Blocks in that class are disjoint.
-private theorem limsup_blocks_eq_one {m : ℕ} {ν : Measure ℕ} [IsProbabilityMeasure ν]
-    (h : MeasurePreserving lurothDigitSeq μ (Measure.infinitePi fun _ : ℕ => ν))
-    (S : ℕ → Set (Fin m → ℕ)) (hdiv : ∑' n, μ (digitBlock n ⁻¹' S n) = ∞) :
-    μ (limsup (fun n => digitBlock n ⁻¹' S n) atTop) = 1 := by
-  let A (n : ℕ) := digitBlock n ⁻¹' S n
-  have hsum : (∑' n, μ (A n)) =
-      ∑ r : Fin (m + 1), ∑' k : ℕ, μ (A (r + k * (m + 1))) := by
-    rw [← (Nat.divModEquiv (m + 1)).symm.tsum_eq (fun n => μ (A n)), tsum_prod',
-      tsum_comm, tsum_fintype]
-    simp only [Nat.divModEquiv_symm_apply, Nat.add_comm]
-  obtain ⟨r, hr⟩ : ∃ r : Fin (m + 1), (∑' k : ℕ, μ (A (r + k * (m + 1)))) = ∞ := by
-    have ht : (∑ r : Fin (m + 1), ∑' k : ℕ, μ (A (r + k * (m + 1)))) = ∞ :=
-      hsum.symm.trans hdiv
-    simpa only [ENNReal.sum_eq_top, Finset.mem_univ, true_and] using ht
-  let index (k : ℕ) : ℕ := r + k * (m + 1)
-  have h_indep : iIndepFun (fun k => digitBlock (m := m) (index k)) μ := by
-    apply (iIndepFun_iff_map_fun_eq_infinitePi_map (fun k => measurable_block h (index k))).2
-    rw [show (fun x k => digitBlock (m := m) (index k) x) =
-        (fun x k => digitBlock (r + k * (m + 1)) x) from rfl, map_blocks h]
-    simp_rw [map_block h]
-  have h_meas (k : ℕ) : MeasurableSet (A (index k)) :=
-    measurable_block h (index k) .of_discrete
-  have h_indepSet : iIndepSet (A ∘ index) μ := by
-    apply (iIndepSet_iff_meas_biInter h_meas).2
-    intro s
-    exact h_indep.measure_inter_preimage_eq_mul s (sets := S ∘ index) fun _ _ => .of_discrete
-  have hfull := measure_limsup_eq_one h_meas h_indepSet hr
-  have hsub : limsup (A ∘ index) atTop ⊆ limsup A atTop := by
-    intro x
-    simp only [mem_limsup_iff_frequently_mem, frequently_atTop, Function.comp_apply]
-    intro hx n
-    obtain ⟨k, hk, hxk⟩ := hx n
-    have hk' : k ≤ k * (m + 1) := Nat.le_mul_of_pos_right k (Nat.succ_pos m)
-    exact ⟨index k, by dsimp [index]; omega, hxk⟩
-  have hle : μ (limsup A atTop) ≤ μ univ := measure_mono (subset_univ _)
-  exact le_antisymm (by simpa only [measure_univ] using hle) (hfull ▸ measure_mono hsub)
-
 end volume_lurothConsecutiveDigits_zero_one_integral
 
 open volume_lurothConsecutiveDigits_zero_one_integral
@@ -327,7 +225,7 @@ public theorem volume_lurothConsecutiveDigits_zero_one_integral {m : ℕ}
   classical
   obtain ⟨ν, hprob, hν, hseq⟩ := measurePreserving_digitSeq
   let S (n : ℕ) : Set (Fin m → ℕ) := {d | Ψ n ≤ F (fun i => (d i : ℝ))}
-  let A (n : ℕ) := digitBlock n ⁻¹' S n
+  let A (n : ℕ) := (fun (x : ℝ) (i : Fin m) => lurothDigitSeq x (n + i)) ⁻¹' S n
   have hMp : 0 < M := by
     let a : Fin m → ℝ := fun _ => 2
     have ha : ∀ i, 2 ≤ a i := fun _ => le_rfl
@@ -339,10 +237,10 @@ public theorem volume_lurothConsecutiveDigits_zero_one_integral {m : ℕ}
     exact pos_of_mul_pos_left ((hpos a ha).trans_le hf) (hpos a ha).le
   let G (y : ℝ) := ∫⁻ x in superlevel F y, density x
   have hb (n : ℕ) : G (M * Ψ n) ≤ μ (A n) ∧ μ (A n) ≤ 6 ^ m * G (Ψ n) := by
-    have he : μ (A n) = (Measure.pi fun _ : Fin m => ν) (S n) := by
-      rw [show A n = digitBlock n ⁻¹' S n from rfl,
-        ← Measure.map_apply (measurable_block hseq n) .of_discrete, map_block hseq]
-    rw [he, show S n = _ from rfl, prob_superlevel hν]
+    have he : μ (A n) = (Measure.pi fun _ : Fin m => ν) (S n) :=
+      (measurePreserving_lurothDigitBlock hseq n).measure_preimage
+        (MeasurableSet.of_discrete : MeasurableSet (S n)).nullMeasurableSet
+    rw [he, lurothDigitPi_apply hν]
     exact integral_bounds F hFm hmono M hMp hM (Ψ n)
   have he : volume {x ∈ Ioc (0 : ℝ) 1 |
       ∃ᶠ n in atTop, Ψ n ≤ F (fun i => (lurothDigitSeq x (n + i) : ℝ))} =
@@ -350,7 +248,7 @@ public theorem volume_lurothConsecutiveDigits_zero_one_integral {m : ℕ}
     rw [Measure.restrict_apply' measurableSet_Ioc]
     congr 1
     ext x
-    simp only [mem_inter_iff, mem_limsup_iff_frequently_mem, A, S, digitBlock, mem_preimage,
+    simp only [mem_inter_iff, mem_limsup_iff_frequently_mem, A, S, mem_preimage,
       mem_ofPred_eq]
     exact and_comm
   change (∑' n, G (Ψ n) < ∞ → _ = 0) ∧ (∑' n, G (M * Ψ n) = ∞ → _ = 1)
@@ -363,7 +261,7 @@ public theorem volume_lurothConsecutiveDigits_zero_one_integral {m : ℕ}
     rw [← ENNReal.tsum_mul_left] at hfinite
     exact ((tsum_le_tsum fun n => (hb n).2).trans_lt hfinite).ne
   · intro hd
-    apply limsup_blocks_eq_one hseq S
+    apply measure_limsup_lurothDigitBlock_eq_one hseq S
     exact top_unique (hd ▸ tsum_le_tsum fun n => (hb n).1)
 
 /-- **Borel–Cantelli dichotomy for Lüroth cylinder events.** Let $m \in \mathbb{N}$, let
@@ -386,18 +284,20 @@ public theorem volume_limsup_lurothPreimage_zero_one {m : ℕ}
     (∑' n, volume (A n) < ∞ → volume E = 0) ∧ (∑' n, volume (A n) = ∞ → volume E = 1) := by
   dsimp only
   obtain ⟨ν, hprob, -, hseq⟩ := measurePreserving_digitSeq
-  let B (n : ℕ) := digitBlock n ⁻¹' S n
+  let B (n : ℕ) := (fun (x : ℝ) (i : Fin m) => lurothDigitSeq x (n + i)) ⁻¹' S n
   have hA (n : ℕ) :
       volume {x ∈ Ioc (0 : ℝ) 1 | (fun i : Fin m => lurothDigitSeq x i) ∈ S n} = μ (B n) := by
-    rw [show B n = digitBlock n ⁻¹' S n from rfl,
-      ← Measure.map_apply (measurable_block hseq n) .of_discrete, map_block hseq,
-      ← map_block hseq (m := m) 0, Measure.map_apply (measurable_block hseq 0) .of_discrete,
-      Measure.restrict_apply' measurableSet_Ioc]
-    congr 1
-    ext x
-    simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage]
-    unfold digitBlock
-    simp only [zero_add, and_comm]
+    have hS : NullMeasurableSet (S n) (Measure.pi fun _ : Fin m => ν) :=
+      (MeasurableSet.of_discrete : MeasurableSet (S n)).nullMeasurableSet
+    calc
+      _ = μ ((fun (x : ℝ) (i : Fin m) => lurothDigitSeq x (0 + i)) ⁻¹' S n) := by
+        rw [Measure.restrict_apply' measurableSet_Ioc]
+        congr 1
+        ext x
+        simp only [mem_ofPred_eq, mem_inter_iff, mem_preimage, zero_add, and_comm]
+      _ = (Measure.pi fun _ : Fin m => ν) (S n) :=
+        (measurePreserving_lurothDigitBlock hseq 0).measure_preimage hS
+      _ = _ := ((measurePreserving_lurothDigitBlock hseq n).measure_preimage hS).symm
   have hE : volume {x ∈ Ioc (0 : ℝ) 1 |
       ∃ᶠ n in atTop, (fun i : Fin m => lurothDigitSeq x (n + i)) ∈ S n} =
       μ (limsup B atTop) := by
@@ -407,6 +307,6 @@ public theorem volume_limsup_lurothPreimage_zero_one {m : ℕ}
     simp only [mem_ofPred_eq, mem_inter_iff, mem_limsup_iff_frequently_mem, B, mem_preimage]
     exact and_comm
   rw [tsum_congr hA, hE]
-  exact ⟨fun h => measure_limsup_atTop_eq_zero h.ne, limsup_blocks_eq_one hseq S⟩
+  exact ⟨fun h => measure_limsup_atTop_eq_zero h.ne, measure_limsup_lurothDigitBlock_eq_one hseq S⟩
 
 end MetaMathlibExt

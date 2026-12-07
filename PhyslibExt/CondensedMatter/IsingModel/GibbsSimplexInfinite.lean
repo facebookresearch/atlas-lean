@@ -135,31 +135,29 @@ lemma gsi_minusMeasure_le_dlr_real (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
         integral_mono_of_nonneg (Eventually.of_forall (fun _ => measureReal_nonneg))
           (fvMeasure_real_integrable β h μ n _ hA) (Eventually.of_forall hpt)
 
+/-- Let `μ` be a finite measure and `ν` an infinite-volume limit of the probability measures
+`ρ n` (a weak limit along a subsequence). If `A` is closed and `μ(A) ≤ ρ n (A)` for every `n`,
+then `μ(A) ≤ ν(A)`. -/
+private lemma real_le_of_infiniteVolumeState_closed (μ : Measure (ConfigSpace (Site d)))
+    [IsFiniteMeasure μ] {ρ : ℕ → ProbabilityMeasure (ConfigSpace (Site d))}
+    {ν : ProbabilityMeasure (ConfigSpace (Site d))} (hρ : InfiniteVolumeState ρ ν)
+    {A : Set (ConfigSpace (Site d))} (hAcl : IsClosed A)
+    (hle : ∀ n, μ.real A ≤ (ρ n : Measure (ConfigSpace (Site d))).real A) :
+    μ.real A ≤ (ν : Measure (ConfigSpace (Site d))).real A := by
+  obtain ⟨φ, -, hconv⟩ := hρ
+  simp [measureReal_def, ENNReal.toReal_le_toReal] at hle ⊢
+  have hpm := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hconv hAcl
+  refine (le_limsup_of_le (by isBoundedDefault) fun b hb => ?_).trans hpm
+  obtain ⟨n, hn⟩ := hb.exists
+  exact (hle (φ n)).trans hn
+
 lemma gsi_dlr_le_plusState_closed (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (μ : Measure (ConfigSpace (Site d))) [IsProbabilityMeasure μ]
     (hμ : IsDLRState d β h μ) {A : Set (ConfigSpace (Site d))}
     (hAcl : IsClosed A) (hAinc : IsIncreasing A) :
-    μ.real A ≤ (plusState d β h : Measure (ConfigSpace (Site d))).real A := by
-  have hA : MeasurableSet A := hAcl.measurableSet
-  obtain ⟨φ, hφ, hconv⟩ := plusState_isInfiniteVolumeState d β h
-  have hfinE : ∀ n, μ A ≤ (plusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A := by
-    intro n
-    have := gsi_dlr_real_le_plusMeasure β h hβ hh μ hμ (φ n) hA hAinc
-    unfold Measure.real at this
-    rwa [ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)] at this
-  have hpm : (atTop.limsup fun n =>
-      ((plusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A))
-        ≤ (plusState d β h : Measure (ConfigSpace (Site d))) A := by
-    have := ProbabilityMeasure.limsup_measure_closed_le_of_tendsto hconv hAcl
-    simpa [Function.comp] using this
-  have hle1 : (μ A) ≤ atTop.limsup fun n =>
-      ((plusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A) :=
-    le_limsup_of_le (by isBoundedDefault) (fun b hb => by
-      obtain ⟨n, hn⟩ := hb.exists; exact (hfinE n).trans hn)
-  have hle2 : μ A ≤ (plusState d β h : Measure (ConfigSpace (Site d))) A := hle1.trans hpm
-  unfold Measure.real
-  rw [ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
-  exact hle2
+    μ.real A ≤ (plusState d β h : Measure (ConfigSpace (Site d))).real A :=
+  real_le_of_infiniteVolumeState_closed μ (plusState_isInfiniteVolumeState d β h) hAcl
+    fun n => gsi_dlr_real_le_plusMeasure β h hβ hh μ hμ n hAcl.measurableSet hAinc
 
 lemma gsi_minusState_le_dlr_open (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (μ : Measure (ConfigSpace (Site d))) [IsProbabilityMeasure μ]
@@ -167,24 +165,13 @@ lemma gsi_minusState_le_dlr_open (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (hAop : IsOpen A) (hAinc : IsIncreasing A) :
     (minusState d β h : Measure (ConfigSpace (Site d))).real A ≤ μ.real A := by
   have hA : MeasurableSet A := hAop.measurableSet
-  obtain ⟨φ, hφ, hconv⟩ := minusState_isInfiniteVolumeState d β h
-  have hfinE : ∀ n, (minusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A ≤ μ A := by
-    intro n
-    have := gsi_minusMeasure_le_dlr_real β h hβ hh μ hμ (φ n) hA hAinc
-    unfold Measure.real at this
-    rwa [ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)] at this
-  have hpm : (minusState d β h : Measure (ConfigSpace (Site d))) A ≤
-      atTop.liminf fun n => ((minusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A) := by
-    have := ProbabilityMeasure.le_liminf_measure_open_of_tendsto hconv hAop
-    simpa [Function.comp] using this
-  have hle1 : (atTop.liminf fun n =>
-      ((minusMeasure d (φ n) β h : Measure (ConfigSpace (Site d))) A)) ≤ μ A :=
-    liminf_le_of_le (by isBoundedDefault) (fun b hb => by
-      obtain ⟨n, hn⟩ := hb.exists; exact hn.trans (hfinE n))
-  have hle2 : (minusState d β h : Measure (ConfigSpace (Site d))) A ≤ μ A := hpm.trans hle1
-  unfold Measure.real
-  rw [ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
-  exact hle2
+  -- Apply the closed-set limit to the closed complement `Aᶜ`.
+  have hcompl := real_le_of_infiniteVolumeState_closed μ (minusState_isInfiniteVolumeState d β h)
+    hAop.isClosed_compl fun n => by
+      rw [probReal_compl_eq_one_sub hA, probReal_compl_eq_one_sub hA]
+      linarith [gsi_minusMeasure_le_dlr_real β h hβ hh μ hμ n hA hAinc]
+  rw [probReal_compl_eq_one_sub hA, probReal_compl_eq_one_sub hA] at hcompl
+  linarith
 
 /-! ## B. Domination on clopen events -/
 

@@ -7,6 +7,8 @@ Supercompact cardinals, defined by normal fine ultrafilters on the sets $P_\kapp
 - [A cardinal is $\kappa$-supercompact if and only if it is measurable](kappa-supercompact-iff-measurable.md)
 - [Supercompactness from embeddings of initial segments of the cumulative hierarchy](supercompactness-via-rank-initial-segments.md)
 - [Kunen inconsistency](kunen-inconsistency.md)
+- [No elementary self-embedding of a rank segment two levels above an ordinal](kunen-inconsistency-at-rank-plus-two.md)
+- [Diagonal intersections characterize normality](is-normal-fine-ultrafilter-iff-diagonal.md)
 
 ## Related topics
 
