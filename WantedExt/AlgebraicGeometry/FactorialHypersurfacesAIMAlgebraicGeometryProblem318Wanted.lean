@@ -33,7 +33,7 @@ namespace MathlibExt.AlgebraicGeometry.FactorialHypersurfacesAIMAlgebraicGeometr
 Source: AIM workshop Numerical invariants of singularities and higher-dimensional algebraic
 varieties, problem list, Problem 18 (Cheltsov),
 https://aimath.org/WWN/singularvariety/problems_final.pdf. UnsolvedMath record UM-20000318
-(`AIM-ALGEBRAIC_GEOMETRY-0318`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-ALGEBRAIC_GEOMETRY-0318`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The second question is formalized. Factoriality (every Weil divisor Cartier, `Cl(X) = ℤ`) is stated
 as: the homogeneous coordinate ring `ℂ[x₀, …, x₄] / (f)` is a unique factorization domain, an
