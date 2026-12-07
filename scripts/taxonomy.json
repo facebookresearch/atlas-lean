@@ -1736,7 +1736,6 @@
   "WantedExt/Analysis/RootsContinuityWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Roots of a polynomial depend continuously on its coefficients"},
   "WantedExt/Analysis/RudinHInfinityArcLimitsWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Limits of bounded analytic functions along rotated arcs"},
   "WantedExt/Analysis/ScalarAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
-  "WantedExt/Analysis/SchauderTychonoffWanted": {"to": "Analysis/fixed-point-theory", "title": "Fixed points by finite-dimensional approximation"},
   "MathlibExt/RingTheory/DedekindDomain/PrimeAvoidingGenerator": {"to": "RingTheory/dedekind-domains", "title": "Fractional ideals"},
   "MathlibExt/RingTheory/DedekindDomain/UnramifiedIdealDescent": {"to": "RingTheory/ramification", "title": "Galois-invariant ideals in unramified extensions"},
   "MathlibExt/RingTheory/DedekindDomain/UnramifiedMinpoly": {"to": "RingTheory/ramification", "title": "Unramified extensions and residue field extensions"},
