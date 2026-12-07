@@ -21,7 +21,8 @@ threshold quantities and the stability notions used to state the threshold theor
 
 Source: S. Mushayabasa and C. P. Bhunu, "Modeling schistosomiasis and HIV/AIDS codynamics",
 Computational and Mathematical Methods in Medicine (2011), article 846174, Section 3.2,
-Equations (24)–(27), https://doi.org/10.1155/2011/846174.
+Equations (24)–(27), https://doi.org/10.1155/2011/846174. The feasible region here bounds `M`
+without the factor `1 + σ` of the source's Eq. (25), which comes from its co-infection model.
 -/
 
 @[expose] public section
@@ -77,7 +78,9 @@ noncomputable def lambdaM (p : Params) (M : ℝ) : ℝ :=
 /-- The vector field of the model at `x = (S_H, I_B, M, S_S, I_S, P)`:
 `S_H' = Λ_H + ω I_B - (λ_P(P) + μ_H) S_H`, `I_B' = λ_P(P) S_H - (μ_H + ω + d_B) I_B`,
 `M' = N_E γ I_B - μ_M M`, `S_S' = Λ_S - (λ_M(M) + μ_S) S_S`,
-`I_S' = λ_M(M) S_S - (μ_S + d_S) I_S` and `P' = θ I_S - μ_P P`. -/
+`I_S' = λ_M(M) S_S - (μ_S + d_S) I_S` and `P' = θ I_S - μ_P P`. The infection term
+`λ_P(P) S_H` agrees with the source's Eq. (31) and Jacobian (33); its Eq. (24) prints
+`λ_H I_B`. -/
 noncomputable def field (p : Params) (x : State) : State :=
   ![p.ΛH + p.ω * x 1 - (lambdaP p (x 5) + p.μH) * x 0,
     lambdaP p (x 5) * x 0 - (p.μH + p.ω + p.dB) * x 1,
@@ -105,14 +108,16 @@ noncomputable def RB (p : Params) : ℝ := Real.sqrt (RH p * RS p)
 def nonnegative : Set State := {x | ∀ i, 0 ≤ x i}
 
 /-- The nonnegative states with `S_H + I_B ≤ Λ_H / μ_H`, `S_S + I_S ≤ Λ_S / μ_S`,
-`M ≤ N_E γ Λ_H / (μ_M μ_H)` and `P ≤ θ Λ_S / (μ_P μ_S)`. -/
+`M ≤ N_E γ Λ_H / (μ_M μ_H)` and `P ≤ θ Λ_S / (μ_P μ_S)`. The bound on `M` differs from the
+source's Eq. (25), `M ≤ γ Λ_H N_E (1 + σ) / (μ_M μ_H)`, which carries the co-infection factor
+`1 + σ`. -/
 noncomputable def feasibleRegion (p : Params) : Set State :=
   {x | x ∈ nonnegative ∧ x 0 + x 1 ≤ p.ΛH / p.μH ∧ x 3 + x 4 ≤ p.ΛS / p.μS ∧
     x 2 ≤ p.NE * p.γ * p.ΛH / (p.μM * p.μH) ∧
     x 5 ≤ p.θ * p.ΛS / (p.μP * p.μS)}
 
 /-- A forward solution is a curve `x : ℝ → State` with `x'(t) = field(x(t))` for every
-`t ≥ 0`. -/
+`t ≥ 0`, the derivative taken within `[0, ∞)`, so one-sided at `0`. -/
 def ForwardSolution (p : Params) (x : ℝ → State) : Prop :=
   IsIntegralCurveOn x (fun _ => field p) (Set.Ici 0)
 
