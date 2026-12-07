@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.SmallModularInversesSumsErdosProblem1180Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1180, https://www.erdosproblems.com/1180 (status
-PROVED). UnsolvedMath record UM-30007221 (`EP-1180`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007221 (`EP-1180`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Summands may repeat; `n` is coprime to `p` (so `n⁻¹` exists). The constant is uniform over all
 primes: the finitely many primes below the threshold of the resolving theorem are handled by sums of

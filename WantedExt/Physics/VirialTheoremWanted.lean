@@ -19,7 +19,8 @@ namespace WantedExt.Physics
 
 open Real
 
-/-- Let `R > 0` and `G > 0`. Let the density `ρ` be continuous and nonnegative on `[0, R]`,
+/-- **Virial relations and total energy of a star in hydrostatic equilibrium, as a statement.**
+Let `R > 0` and `G > 0`. Let the density `ρ` be continuous and nonnegative on `[0, R]`,
 with enclosed mass `m r = ∫ s in 0..r, 4 * π * s ^ 2 * ρ s` and positive total mass `m R`.
 Let the pressure `P` be continuously differentiable on `[0, R]` (one-sided at the ends),
 with `P R = 0` and hydrostatic equilibrium `dP/dr = -G * m r * ρ r / r ^ 2` for `0 < r ≤ R`.

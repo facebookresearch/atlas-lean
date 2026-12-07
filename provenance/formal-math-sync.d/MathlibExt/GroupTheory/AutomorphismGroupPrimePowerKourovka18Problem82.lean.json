@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AutomorphismGroupPrimePowerKourovka18Problem82.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a77c6c71d4712375041ff363ffdac7348b7fba365ce54d4df1fe6448f67e6dc", "rationale": "Moved from WantedExt/GroupTheory/AutomorphismGroupPrimePowerKourovka18Problem82Wanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/AutomorphismGroupPrimePowerKourovka18Problem82Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
