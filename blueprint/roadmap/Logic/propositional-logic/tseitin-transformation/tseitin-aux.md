@@ -9,5 +9,9 @@ gate number $k'$, then $B$ from gate $k'$, obtaining $b$, $C_B$ and $k''$; it re
 literal $g$ of variable $2k''+1$, the clauses $C_A$, then $C_B$, then the three defining clauses
 of $g$ for $a \circ b$, and $k''+1$.
 
-Its list concatenations make it quadratic; the Tseitin CNF is computed by a linear-time builder
-that produces the same clauses in another order.
+## Remarks
+
+Its list of defining clauses has exactly three clauses for each occurrence of $\wedge$, $\vee$ or
+$\to$ in $A$ ([number of defining clauses](length-tseitin-aux.md)). The [Tseitin CNF](tseitin.md)
+is built by the [accumulating builder](tseitin-acc.md) instead; after its first clause it lists a
+[permutation of the defining clauses for $k = 0$](tseitin-eq.md).

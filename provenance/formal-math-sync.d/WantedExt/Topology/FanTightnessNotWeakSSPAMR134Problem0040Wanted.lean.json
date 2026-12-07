@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8158ae2313a9fa449220b185670b9aa9f7d331d0b692664a2334b601996d280c", "rationale": "Also: Move the proved `fanTightnessImpliesWeakSSP_refuted` to MathlibExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040.lean and re-export it here.", "upstream_sha256": "666ce76adf78d93de8909ed3af97f9c392a1ac1a344706e6bd8c1ec05e68bb3e"}
+  ]
+}
