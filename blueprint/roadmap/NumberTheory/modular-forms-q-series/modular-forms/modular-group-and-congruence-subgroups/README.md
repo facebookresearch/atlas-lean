@@ -81,7 +81,6 @@
 - [Lower bound for the first diagonal entry](sqrt-three-div-two-le-im-zero-zero.md)
 - [Lower bound for the first diagonal entry on Siegel's fundamental domain](sqrt-three-div-two-le-im-zero-zero-and-m.md)
 - [The injectivity diameter in coordinates](injectivity-diameter-eq-i-inf-sqrt-quad.md)
-- [The injectivity diameter of a reduced period matrix](min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
 - [Double coset decomposition](exists-finset-mul-singleton-mul-eq-i-uni.md)
 - [The intersection with a rational conjugate has finite index in $\Gamma$](rel-index-inf-conj-ne-zero.md)
 - [A double coset of an arithmetic group is a finite union of right cosets](exists-finset-mul-singleton-mul-eq-i-uni-2.md)
