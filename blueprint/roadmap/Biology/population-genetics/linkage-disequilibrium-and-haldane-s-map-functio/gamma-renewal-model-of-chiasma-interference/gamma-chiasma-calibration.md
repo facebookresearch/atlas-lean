@@ -10,9 +10,7 @@ along the whole line; and the chiasma count is almost surely monotone in map len
 obligate uniform-anchor variant has almost surely finitely many points and at least one; at
 shape one and rate two its one-Morgan mean is three. The pseudo-likelihood `exp (−D)` of the
 calibration discrepancy `D` lies in `(0, 1]` and equals one exactly when the simulated mean is
-two. Main's `Domains.Biology.PopulationGenetics.GammaRenewalChiasma` proves the Morgan
-calibration, the half-thinning to crossovers, the gap moments and the shape-one Haldane limit
-for its model `IsGammaChiasmaModel`; they are not restated here.
+two.
 
 ## Sources
 
