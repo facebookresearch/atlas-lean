@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/FinsuppShiftConnecting.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e9780f8dca5fd1d2ad647195cf9c6a6b65d39e8966374551e2c0bfae4a22eddc",
+      "rationale": "Use the original characteristic-two finite-support extension tower. Its native connecting map takes scalar one to the existing nonzero constant-first-vector derived class; the inclusion into the extension tower kills that same class."
+    }
+  ]
+}

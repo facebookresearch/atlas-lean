@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialCohomologicalDimension.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "763c410928e502ade6844a4dca77f5ed7db92360fe3dd4246912338cf920cc6d",
+      "rationale": "Use the same injective-resolution tower and its zero positive coefficient homology in the Milnor sequence to prove that right-derived sequential limits vanish in degrees at least two."
+    }
+  ]
+}

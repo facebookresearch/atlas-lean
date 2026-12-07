@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/Sequential.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b5f529b5f5d80fc0ce9f56e36adcc50f5202433ef6d8f2c3d2458b1c1a649a2a",
+      "rationale": "Collect the natural sequential Roos exact sequence and higher derived-limit vanishing under the stated countable-product and injective-resolution hypotheses."
+    }
+  ]
+}

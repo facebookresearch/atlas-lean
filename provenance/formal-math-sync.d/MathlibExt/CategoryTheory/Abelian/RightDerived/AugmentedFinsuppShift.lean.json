@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedFinsuppShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d4878cd4a04481444bec83d47a42af1057f9ea008cd26d7e1355c76e8a041bb0",
+      "rationale": "Apply the triangular comparison to the augmented shift operator. The leading class extracts to the nonzero constant first-basis-vector class of the shift tower; after inclusion in the extension tower, a displayed constant product preimage proves its image is zero."
+    }
+  ]
+}

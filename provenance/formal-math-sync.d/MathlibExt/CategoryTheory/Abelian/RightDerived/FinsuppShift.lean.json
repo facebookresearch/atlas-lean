@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/FinsuppShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d7d2cb505dd6be5a9d5a48d7fb1b0bb6fe4430289c666cf0522948ccd7b7acfc",
+      "rationale": "Keep the prepend-zero shift on finitely supported coefficient vectors. Its inverse limit is zero, while every nonzero coefficient gives a natural nonzero class in the standard difference cokernel and actual first derived limit; finite-prefix lifts remain explicit."
+    }
+  ]
+}
