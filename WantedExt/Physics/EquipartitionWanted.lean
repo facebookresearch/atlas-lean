@@ -46,7 +46,10 @@ https://www.feynmanlectures.caltech.edu/I_41.html;
 R. Fitzpatrick, *Thermodynamics and Statistical Mechanics*, Ch. 7, "Equipartition Theorem",
 Eqs. (7.124)–(7.135), https://farside.ph.utexas.edu/teaching/sm1/Thermalhtml/node82.html;
 California Institute of Technology, *Physics 127a*, Lecture 7, "Canonical Ensemble – Simple
-Examples", Eqs. (2)–(7), http://crossgroup.caltech.edu/Ph127/a/Lecture_7.pdf. -/
+Examples", Eqs. (2)–(7), http://crossgroup.caltech.edu/Ph127/a/Lecture_7.pdf;
+R. C. Tolman, *The Principles of Statistical Mechanics* (Oxford University Press, 1938), §35,
+"The general principle of equipartition", Eqs. (35.5)–(35.6), pp. 95–97 (the general principle
+`⟨q_i ∂ε/∂q_i⟩ = kT`, which covers energies with cross terms). -/
 public theorem_wanted equipartition_quadratic {kB T β : ℝ} (hkB : 0 < kB) (hT : 0 < T)
     (hβ : β = 1 / (kB * T)) (d : ℕ) (K : (Fin d → ℝ) → ℝ) (hK : Measurable K)
     (hKint : Integrable (fun z => Real.exp (-β * K z)))
