@@ -184,4 +184,12 @@ example (y : D ((label : Empty) → emptyFactors label)) :
   rintro _ ⟨label, _⟩
   exact label.elim
 
+-- The actual map sends the independently chosen source point to the only target point.
+example (y : D ((label : Empty) → emptyFactors label)) :
+    indexedDiskFactorMorphism emptySelector p (proj (V := emptyFactors)) emptyMap
+      (carrierLimit emptyFactors) (source 11) = y := by
+  apply (mono_iff_injective (ι ((label : Empty) → emptyFactors label))).mp inferInstance
+  funext label
+  exact label.elim
+
 end SquareZeroIndexedProductFactorMorphismImageTest
