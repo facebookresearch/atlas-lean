@@ -11,7 +11,7 @@ this file records the modeling conventions that make results in different files 
 | Biological models and their theorems | `Domains/Biology/<Area>/…` |
 | Generic mathematics they need | Mathlib's taxonomy: `MathlibExt/Probability/…`, … |
 | Algorithms with correctness proofs | `CSLibExt/Bioinformatics/…` |
-| Established results whose proof is deferred | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
+| WantedExt holds target statements: established results awaiting Lean proofs, and open problems. | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
 | Tests | the mirror path under `DomainsTest/Biology/` for models; foundation and algorithm tests stay with their library |
 
 Areas: `PopulationGenetics` (with `Admixture/`, `Coalescent/` and `Diffusion/`), `Phylogenetics`,
@@ -19,7 +19,8 @@ Areas: `PopulationGenetics` (with `Admixture/`, `Coalescent/` and `Diffusion/`),
 population models), `Biophysics` (compartment and pharmacokinetic models), `Omics`
 (compositional normalization of count data), `Immunology` (population coverage of peptide
 vaccines), `Demography` (life-table quantities, crude and standardized rates over population
-categories, and Leslie-matrix demography). Distributions, Markov chains, statistics and
+categories, and Leslie-matrix demography), `Physiology` (respiratory ventilation quantities).
+Distributions, Markov chains, statistics and
 combinatorics that are not specific to biology go under `MathlibExt/Probability/…` or
 `MathlibExt/Combinatorics/…`.
 
