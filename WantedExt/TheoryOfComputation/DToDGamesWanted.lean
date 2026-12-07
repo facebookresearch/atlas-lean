@@ -31,7 +31,7 @@ structure LabelCoverGame (U V L R : ℕ) where
   constraint : Fin edgeCount → Set (Fin L × Fin R)
 
 /-- The fraction of edges satisfied by two labellings, counting edge indices.
-The value specification below uses this fraction only for a nonempty edge set. -/
+For an empty edge set this rational quotient is zero. -/
 noncomputable def satisfiedFraction {U V L R : ℕ} (G : LabelCoverGame U V L R)
     (l : Fin U → Fin L) (r : Fin V → Fin R) : ℚ :=
   (Nat.card {e : Fin G.edgeCount // (l (G.left e), r (G.right e)) ∈ G.constraint e} : ℚ) /
