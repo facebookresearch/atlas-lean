@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import MathlibExt.Analysis.Calculus.ContDiffTaylorAlgebra.Substitution
+import all MathlibExt.Analysis.Calculus.ContDiffTaylorAlgebra.Substitution
 
 /-! # Nonanalytic input for smooth Taylor quotient pullback -/
 
@@ -163,10 +163,17 @@ private theorem mixedClass_order_one : mixedClass 1 = 0 := by
 private theorem pullback_read (k : ℕ) :
     taylorQuotientPullback mixedMap_smooth (0 : E[2]) k
       (taylorAlgHom center k (fixture inc)) = (3 + mixedClass k) ^ 2 := by
+  have hX : taylorQuotientPullback mixedMap_smooth (0 : E[2]) k
+      (Ideal.Quotient.mk (idealOfVars (Fin 1) ℝ ^ (k + 1)) (X 0)) = mixedClass k := by
+    change smoothQuotientAlgEquiv (0 : E[2]) k
+      (smoothQuotientPullback mixedMap_smooth (0 : E[2]) k
+        ((smoothQuotientAlgEquiv center k).symm (Ideal.Quotient.mk _ (X 0)))) = _
+    rw [smoothQuotientAlgEquiv_symm_mk, aeval_X, smoothQuotientPullback_mk,
+      smoothQuotientAlgEquiv_mk]
+    change taylorAlgHom (0 : E[2]) k (pull inc) = mixedClass k
+    rw [pull_inc, taylor_mixed]
   rw [taylor_fixture center inc k inc_mem, map_pow, map_add, map_ofNat,
-    taylorAlgHom_increment, taylorQuotientPullback_mk, aeval_X]
-  change (3 + taylorAlgHom (0 : E[2]) k (pull inc)) ^ 2 = _
-  rw [pull_inc, taylor_mixed]
+    taylorAlgHom_increment, hX]
 
 private theorem direct_read (k : ℕ) :
     taylorAlgHom (0 : E[2]) k (pull (fixture inc)) = (3 + mixedClass k) ^ 2 := by
