@@ -8,7 +8,8 @@ The edge bound holds because each forest has at most $n - 1$ edges. For the cert
 
 ## Depends on
 
-- [Sparse k-edge-connectivity certificates and forest decompositions](sparse-k-edge-connectivity-certificate.md)
+- [k-edge-connectivity certificate](k-edge-connectivity-certificate.md)
+- [Forest decomposition of a multigraph](forest-decomposition-of-a-multigraph.md)
 
 ## Proof depends on
 

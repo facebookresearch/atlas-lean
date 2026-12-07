@@ -8,7 +8,8 @@ Scan vertices in an order that always picks an unscanned vertex with the largest
 
 ## Depends on
 
-- [Sparse k-edge-connectivity certificates and forest decompositions](sparse-k-edge-connectivity-certificate.md)
+- [k-edge-connectivity certificate](k-edge-connectivity-certificate.md)
+- [Forest decomposition of a multigraph](forest-decomposition-of-a-multigraph.md)
 - [$k$-vertex-connected graph](../vertex-connectivity/is-vertex-connected.md)
 
 ## Proof depends on
