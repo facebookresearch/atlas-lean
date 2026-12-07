@@ -19,7 +19,7 @@ since $2(N-1)\beta \ge 2$, with $1 - 3e^{-2} \approx 0.59 > 0$; the expected tim
 
 ## Depends on
 
-- [Closed form of Kimura's fixation probability](../../population-genetics/moran-model/kimura-fixation-half.md)
+- [Closed form of Kimura's fixation probability](../../population-genetics/genetic-drift-and-discrete-models/moran-model/kimura-fixation-half.md)
 
 ## Proof depends on
 

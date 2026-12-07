@@ -6,7 +6,7 @@ sampling; let $p_j$, $q_j = 1 - p_j$, $p_k$ and $q_k = 1 - p_k$ be the allele fr
 
 $$D_{jk} = \mathrm{freq}(P_jP_k)\,\mathrm{freq}(Q_jQ_k) - \mathrm{freq}(P_jQ_k)\,\mathrm{freq}(Q_jP_k)$$
 
-its [linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md). After the
+its [linkage disequilibrium](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md). After the
 census the population undergoes selection, in which $Q_j$ and $P_j$ have the relative fitnesses
 $(1 - s_j/2) : (1 + s_j/2)$, $Q_k$ and $P_k$ the relative fitnesses $(1 - s_k/2) : (1 + s_k/2)$, and fitnesses
 multiply between the loci, and then random mating and meiosis, which produce haploid propagules. The
@@ -29,9 +29,9 @@ Otto call $1 \pm s_j/2$ and $1 \pm s_k/2$ relative fitnesses and $r_{jk}$ a reco
 
 ## Depends on
 
-- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 - [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
-- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+- [Random mating with recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 - [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
 
 ## Remarks
@@ -74,7 +74,7 @@ The following are derived here, not stated in the sources.
 - The propagule frequencies are one generation of
   [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
   with the fitnesses $w$, followed by
-  [random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md) with
+  [random mating with recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md) with
   recombination fraction $r_{jk}$. After selection the frequency of $P_j$ is
   $(1 + s_j/2)(p_j\phi_k + s_kD_{jk})/\bar W$, as $x_{P_jP_k} - x_{P_jQ_k} = p_j(p_k - q_k) + 2D_{jk}$. Subtracting
   $p_j = p_j\bar W/\bar W$ with $p_j\bar W = p_j\phi_j\phi_k + p_js_js_kD_{jk}$ leaves
@@ -82,7 +82,7 @@ The following are derived here, not stated in the sources.
   $1 + s_j/2 - \phi_j = s_jq_j$ and $1 + s_j/2 - s_jp_j = 2 - \phi_j$, so this frequency is $p_j^*$; the same holds
   for $P_k$. Since $w_{P_jP_k}w_{Q_jQ_k} = w_{P_jQ_k}w_{Q_jP_k} = (1 - s_j^2/4)(1 - s_k^2/4)$, the
   disequilibrium after selection is $(1 - s_j^2/4)(1 - s_k^2/4)D_{jk}/\bar W^2$, by the formula for it in
-  [Haploid selection and the crossproduct ratio](../../haploid-selection-and-multiplicative-fitnesses/epistasis-generates-linkage-disequilibrium.md).
+  [Haploid selection and the crossproduct ratio](../../selection-and-mutation/haploid-selection-and-multiplicative-fitnesses/epistasis-generates-linkage-disequilibrium.md).
   Recombination keeps the allele frequencies and multiplies the disequilibrium by $1 - r_{jk}$, which gives
   $D_{jk}^*$. The propagule frequencies are those of the first item with $p^*$ and $D^*$ in place of $p$ and $D$.
 - For $-2 < s_j, s_k < 2$ every $w_g$ is positive, so $\bar W > 0$ and the frequencies after selection,
@@ -93,7 +93,7 @@ The following are derived here, not stated in the sources.
   selection be negative, and for $r_{jk} < 0$ or $r_{jk} > 1$ a propagule frequency can be negative.
 - With $s_j = s_k = 0$, $p_j^* = p_j$ and $p_k^* = p_k$. A marginal of a multinomial distribution is binomial, so
   given the whole history of the chain the number of $P_j$ at the next census is $\mathrm{Bin}(2N, p_j)$, the row of
-  the [neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md) $P_{2N}$ at the
+  the [neutral Wright–Fisher transition matrix](../../genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md) $P_{2N}$ at the
   current number of $P_j$, and likewise for $P_k$. The two counts need not be independent of one another.
 
 ## Sources

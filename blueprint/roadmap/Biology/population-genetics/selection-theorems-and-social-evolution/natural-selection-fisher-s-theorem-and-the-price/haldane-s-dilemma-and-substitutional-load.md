@@ -36,7 +36,7 @@ a universal evolutionary speed limit.
 
 ## Proof depends on
 
-- [Closed form for repeated haploid selection](../../haploid-selection-and-multiplicative-fitnesses/iterate-select.md)
+- [Closed form for repeated haploid selection](../../selection-and-mutation/haploid-selection-and-multiplicative-fitnesses/iterate-select.md)
 
 ## Expansion
 

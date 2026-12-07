@@ -22,7 +22,7 @@ The transition rule is a multi-colour Pólya urn with immigration: colour $i$ is
 
 ## Depends on
 
-- [Haldane's approximation $\pi(s) \approx 2s$](../../../haldane-s-survival-probability-of-a-beneficial-m/tendsto-survival-prob-div.md)
+- [Haldane's approximation $\pi(s) \approx 2s$](../../../selection-and-mutation/haldane-s-survival-probability-of-a-beneficial-m/tendsto-survival-prob-div.md)
 
 ## Proof depends on
 

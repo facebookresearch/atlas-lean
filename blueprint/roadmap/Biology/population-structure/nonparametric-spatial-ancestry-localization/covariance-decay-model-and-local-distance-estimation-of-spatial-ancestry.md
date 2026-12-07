@@ -24,7 +24,7 @@ so $\hat d_{ij}=(\hat\eta_0-\hat\eta_{ij})^{1/2}$ consistently estimates the $J$
 
 ## Depends on
 
-- [Offspring genotype law under random union of gametes](../../population-genetics/hardy-weinberg-law/offspring.md)
+- [Offspring genotype law under random union of gametes](../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md)
 
 ## Expansion
 

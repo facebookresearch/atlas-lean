@@ -1,6 +1,6 @@
 # Unbiased estimation of squared linkage disequilibrium from unphased genotypes
 
-Let $f_{AB},f_{Ab},f_{aB},f_{ab}$ be the four haplotype frequencies at two biallelic loci. Each diploid individual receives two independent haplotypes with this law (random union of gametes). Sample $n\geq4$ individuals independently. For each individual observe only the counts $i,j\in\{0,1,2\}$ of alleles $A,B$, not which alleles belong to the same haplotype. Write $g_{ij}$ for the resulting nine genotype probabilities and $N_{ij}$ for their sample counts, with the [multinomial law](../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md). The parameter is the square of the [gametic linkage disequilibrium](../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md), $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$.
+Let $f_{AB},f_{Ab},f_{aB},f_{ab}$ be the four haplotype frequencies at two biallelic loci. Each diploid individual receives two independent haplotypes with this law (random union of gametes). Sample $n\geq4$ individuals independently. For each individual observe only the counts $i,j\in\{0,1,2\}$ of alleles $A,B$, not which alleles belong to the same haplotype. Write $g_{ij}$ for the resulting nine genotype probabilities and $N_{ij}$ for their sample counts, with the [multinomial law](../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md). The parameter is the square of the [gametic linkage disequilibrium](../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md), $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$.
 
 Define $u_A(i)=i/2$, $u_a(i)=1-i/2$, $v_B(j)=j/2$, and $v_b(j)=1-j/2$. For $h\in\{A,a\}$ and $t\in\{B,b\}$ put
 
@@ -18,7 +18,7 @@ To see why, fix four ordered genotype categories with multiplicities $\alpha$. G
 
 ## Depends on
 
-- [Linkage disequilibrium of a two-locus gamete law](../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 - [Multinomial mass function](../../Probability/distributions/discrete/multinomial-distribution/multinomial-real.md)
 
 ## Proof depends on

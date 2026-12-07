@@ -8,7 +8,7 @@ $$z_1 \le \tfrac12, \qquad 2 z_0 \le z_1$$
 
 ## Depends on
 
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Expansion
 

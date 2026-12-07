@@ -16,11 +16,11 @@ $$\mathbb E A_t=M_tu\frac1{M_t}=u.$$
 
 This is an **origination** flux, not a count of substitutions completed
 in that calendar generation. Constant size recovers the canonical
-[Wright–Fisher fixation probability](../population-genetics/wright-fisher-markov-chain/measure-real-exists-eq-last.md).
+[Wright–Fisher fixation probability](../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/measure-real-exists-eq-last.md).
 
 ## Background
 
-- [Constant-size fixation probability](../population-genetics/wright-fisher-markov-chain/measure-real-exists-eq-last.md)
+- [Constant-size fixation probability](../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/measure-real-exists-eq-last.md)
 
 ## Expansion
 

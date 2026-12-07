@@ -1,6 +1,6 @@
 # Haplotype-count estimator of the squared linkage disequilibrium
 
-Take two biallelic loci with alleles $A/a$ and $B/b$, and a phased sample of $n$ haplotypes with counts $(n_{AB},n_{Ab},n_{aB},n_{ab})$, where $n=n_{AB}+n_{Ab}+n_{aB}+n_{ab}$. For population haplotype frequencies $f_{AB},f_{Ab},f_{aB},f_{ab}\ge0$ summing to one, the [linkage disequilibrium](../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) is $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$. The haplotype-count estimator of its square $D^2$ is the real number
+Take two biallelic loci with alleles $A/a$ and $B/b$, and a phased sample of $n$ haplotypes with counts $(n_{AB},n_{Ab},n_{aB},n_{ab})$, where $n=n_{AB}+n_{Ab}+n_{aB}+n_{ab}$. For population haplotype frequencies $f_{AB},f_{Ab},f_{aB},f_{ab}\ge0$ summing to one, the [linkage disequilibrium](../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) is $D=f_{AB}f_{ab}-f_{Ab}f_{aB}$. The haplotype-count estimator of its square $D^2$ is the real number
 
 $$\widehat{D^2}=\frac{n_{AB}(n_{AB}-1)\,n_{ab}(n_{ab}-1)+n_{Ab}(n_{Ab}-1)\,n_{aB}(n_{aB}-1)-2\,n_{AB}\,n_{Ab}\,n_{aB}\,n_{ab}}{n(n-1)(n-2)(n-3)},$$
 

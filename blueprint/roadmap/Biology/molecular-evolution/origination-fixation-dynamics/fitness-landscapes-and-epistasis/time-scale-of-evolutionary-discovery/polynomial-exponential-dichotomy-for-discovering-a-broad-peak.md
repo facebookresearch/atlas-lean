@@ -21,7 +21,7 @@ The lower bound holds for any population size $N$ with $4^L \gg N$, and even whe
 ## Depends on
 
 - [Weak-mutation limit justifies the origination–fixation chain](../../weak-mutation-limit-justifies-the-origination-fi.md)
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Fixation probability of the Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Expansion
 

@@ -22,7 +22,7 @@ Write the transition matrix as $e^{-Rd}I + (1-e^{-Rd})\mathbf 1\pi^\top$ with $\
 
 Statement prerequisites:
 
-- [Hardy–Weinberg proportions](../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Sources
 

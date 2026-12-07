@@ -24,7 +24,7 @@ lower recombination bound; it is not a quasi-linkage-equilibrium expansion.
 
 ## Proof depends on
 
-- [Neutral recombination identity](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+- [Neutral recombination identity](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
 
 ## Expansion
 

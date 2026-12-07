@@ -53,7 +53,7 @@ one parameter without changing equilibria.
 
 Statement prerequisites:
 
-- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Sources
 

@@ -25,7 +25,7 @@ So a population climbs an additive peak efficiently only if selection strength g
 
 ## Depends on
 
-- [Closed form of Kimura's fixation probability](../../population-genetics/moran-model/kimura-fixation-half.md)
+- [Closed form of Kimura's fixation probability](../../population-genetics/genetic-drift-and-discrete-models/moran-model/kimura-fixation-half.md)
 
 ## Proof depends on
 

@@ -24,7 +24,7 @@ The joint density factorizes as $\prod_i \tfrac1K \prod_{l,a} p_{z^{(i)} l x_l^{
 
 Statement prerequisites:
 
-- [Hardy–Weinberg proportions](../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 Proof prerequisites:
 

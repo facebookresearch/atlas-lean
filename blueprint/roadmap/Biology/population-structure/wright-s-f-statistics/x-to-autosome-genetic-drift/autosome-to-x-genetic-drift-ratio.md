@@ -18,7 +18,7 @@ With equal numbers of breeding females and males, $\rho = 3/4$, so a neutral pop
 
 ## Depends on
 
-- [Effective size for an X-linked locus](../../../population-genetics/effective-population-size/effective-size-for-x-linked-loci.md)
+- [Effective size for an X-linked locus](../../../population-genetics/genetic-drift-and-discrete-models/effective-population-size/effective-size-for-x-linked-loci.md)
 
 ## Expansion
 

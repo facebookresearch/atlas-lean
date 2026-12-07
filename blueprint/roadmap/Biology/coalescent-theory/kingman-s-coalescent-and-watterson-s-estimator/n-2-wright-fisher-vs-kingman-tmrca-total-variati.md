@@ -1,6 +1,6 @@
 # Wright–Fisher pair coalescence time against its exponential limit
 
-In the neutral haploid [Wright–Fisher model](../../population-genetics/wright-fisher-markov-chain/wright-fisher.md) with $M \ge 2$ gene copies, two distinct copies have distinct parents in each generation with probability
+In the neutral haploid [Wright–Fisher model](../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md) with $M \ge 2$ gene copies, two distinct copies have distinct parents in each generation with probability
 $1 - 1/M$, independently, so their coalescence time $T$ in generations satisfies $\mathbb P(T > k) = (1 - 1/M)^k$ for $k \in \mathbb N$. Then:
 
 - $T/M$ takes values in the lattice $\frac1M \mathbb N$, a Lebesgue-null set of full $T/M$-probability, so its total-variation distance from $\mathrm{Exp}(1)$ is exactly $1$ for every $M$: no rate in total variation exists.
@@ -12,7 +12,7 @@ for $M \ge 2$. This quantifies the [convergence of Wright–Fisher coalescence t
 
 ## Depends on
 
-- [Neutral Wright–Fisher transition matrix](../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+- [Neutral Wright–Fisher transition matrix](../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 
 ## Related topics
 

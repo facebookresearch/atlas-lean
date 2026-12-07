@@ -13,7 +13,7 @@ So different sites are asymptotically independent, and the across-genome histogr
 
 ## Depends on
 
-- [Luria–Delbrück distribution](../../../../population-genetics/luria-delbr-ck-distribution/ld-pmf.md)
+- [Luria–Delbrück distribution](../../../../population-genetics/selection-and-mutation/luria-delbr-ck-distribution/ld-pmf.md)
 
 ## Expansion
 

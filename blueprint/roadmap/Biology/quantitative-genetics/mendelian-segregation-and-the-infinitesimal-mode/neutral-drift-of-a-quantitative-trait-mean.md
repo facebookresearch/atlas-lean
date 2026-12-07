@@ -19,7 +19,7 @@ The closed recursion $1-G_{t+1}=\bigl(1-\frac1{2N}\bigr)(1-G_t)$ holds for the p
 
 ## Proof depends on
 
-- [One-step martingale property of the Wright–Fisher allele count](../../population-genetics/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
+- [One-step martingale property of the Wright–Fisher allele count](../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
 
 ## Expansion
 
@@ -28,7 +28,7 @@ A full proof page must establish:
 - Part 1, from $\mathbb E[z_{f_i}\mid\text{generation }t]=\bar z_t$ and $\mathbb E[R_i\mid\text{choices}]=0$.
 - Part 2, by conditioning on parental choices: the midparent values of distinct offspring are independent with variance $\sigma_t^2/2$; the residuals are uncorrelated with them and with each other; $\mathbb E\bigl[\tfrac12(F_{f_i}+F_{m_i})\bigr]=\bar F_t$.
 - The common-residual comparison.
-- The gene-copy identity recursion for $G_t$ (the probability that two distinct copies share a parental copy is $1/(2N)$, as in the [geometric decay of heterozygosity](../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)), and the $N=2$ computation for $\bar F_1$ (a selfed offspring of a non-inbred parent has inbreeding $\tfrac12$).
+- The gene-copy identity recursion for $G_t$ (the probability that two distinct copies share a parental copy is $1/(2N)$, as in the [geometric decay of heterozygosity](../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)), and the $N=2$ computation for $\bar F_1$ (a selfed offspring of a non-inbred parent has inbreeding $\tfrac12$).
 - The relation between $\mathbb E[\bar F_{t+1}]$ and $G_t$, distinguishing within- and between-individual identity.
 
 ## Sources

@@ -24,7 +24,7 @@ By linearity, $\mathbb{E}[S^{\mathrm c} \mid g^{\mathrm m}, g^{\mathrm f}] = \su
 
 Statement prerequisites:
 
-- [Mendel's law of segregation](../../../../../population-genetics/hardy-weinberg-law/transmit.md)
+- [Mendel's law of segregation](../../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/transmit.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ for grid times $s, t \in M^{-1}\mathbb{Z} \cap [0, T]$, and $\mathbb{E}\lvert Y^
 ## Proof depends on
 
 - [One generation of the neutral Wright–Fisher chain](wf-step.md)
-- [Neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md)
+- [Neutral Wright–Fisher transition matrix](../../genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 - [Kolmogorov–Chentsov tightness criterion in $C([0,T])$](../../../../Probability/convergence-of-measures/kolmogorov-chentsov-tightness-criterion.md)
 
 ## Expansion

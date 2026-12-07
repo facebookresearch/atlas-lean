@@ -24,7 +24,7 @@ The decomposition is the variance of a sum. The martingale property of neutral W
 
 ## Depends on
 
-- [One-step martingale property of the Wright–Fisher allele count](../../population-genetics/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
+- [One-step martingale property of the Wright–Fisher allele count](../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
 
 ## Sources
 

@@ -9,7 +9,7 @@ with the multiplicative viabilities $w_1 = (1 + s_A)(1 + s_B)$, $w_2 = 1 + s_A$,
 $w_4 = 1$, where $s_A, s_B > 0$ are the advantages of the locally adapted alleles $A$ and $B$, gives
 $y_i = w_iz_i/\bar w$, with the
 [mean fitness](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md)
-$\bar w = \sum_i w_iz_i$. [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+$\bar w = \sum_i w_iz_i$. [Random mating with recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 with recombination fraction $r \in [0, 1/2]$ turns $y$ into the zygote frequencies $x'$ of the next
 generation. Let $x^*$ be an equilibrium of this map with $x_1^* > 0$, and let $z^*$, $y^*$ and $\bar w^*$ be
 the values of $z$, $y$ and $\bar w$ at $x^*$.
@@ -32,11 +32,11 @@ $\lambda = 1$ when $r = 0$.
 
 - [One generation of haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 - [Mean fitness of a population](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md)
-- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+- [Random mating with recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 
 ## Proof depends on
 
-- [Classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+- [Classical form of the recombination recursion](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
 - [Positivity of mean fitness on the simplex](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-pos.md)
 - [Haploid selection preserves total frequency one](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/sum-select.md)
 
@@ -45,7 +45,7 @@ $\lambda = 1$ when $r = 0$.
 This argument is the page's own. Since the $w_i$ are positive and $z^*$ is a probability vector,
 $\bar w^* > 0$ and $y^*$ sums to $1$. Since $z_1^* = (1 - m)x_1^*$, the frequency of $AB$ after selection is
 $y_1^* = (1 - m)w_1x_1^*/\bar w^* = \lambda x_1^*$, so $\lambda > 1$ when $y_1^* > x_1^*$. When $r = 0$, the
-[classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+[classical form of the recombination recursion](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
 gives $x^* = y^*$ at the equilibrium, so $\lambda = 1$.
 
 ## Remarks
@@ -70,7 +70,7 @@ diploid selection, (4) (pp. 421–424). These approximations are not part of the
 
 Derived here; no cited source states the following.
 
-- With $D = y_1y_4 - y_2y_3$ the [linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- With $D = y_1y_4 - y_2y_3$ the [linkage disequilibrium](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
   after selection and $D^*$ its value at $x^*$, $\lambda = 1 + rD^*/x_1^*$: the classical form of the recombination
   recursion gives $x_1^* = y_1^* - rD^*$, and $y_1^* = \lambda x_1^*$. So recombination decreases the frequency of
   $AB$ exactly when $rD^* > 0$.

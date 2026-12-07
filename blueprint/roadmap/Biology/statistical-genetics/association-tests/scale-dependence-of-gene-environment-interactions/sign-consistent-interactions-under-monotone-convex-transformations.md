@@ -20,7 +20,7 @@ Exponential, logarithmic, square-root and power transformations are all monotone
 
 ## Depends on
 
-- [Hardy–Weinberg equilibrium](../../../population-genetics/hardy-weinberg-law/offspring-offspring.md)
+- [Hardy–Weinberg equilibrium](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-offspring.md)
 
 ## Expansion
 

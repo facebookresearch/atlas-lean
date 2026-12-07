@@ -3,7 +3,7 @@
 Take the neutral Wright-Fisher chain with an integer $M\ge2$ gene copies
 and fixed initial count $i$ with $0<i<M$. Let
 $H(j)=2(j/M)(1-j/M)$, so $H(i)>0$. For an integer horizon $T\ge1$ and
-$0<\delta<1$, the [geometric-decay identity](../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+$0<\delta<1$, the [geometric-decay identity](../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
 gives
 
 $$\frac{\mathbb E_i H(X_T)}{H(i)}=(1-1/M)^T.$$
@@ -33,11 +33,11 @@ horizon-independent 50/500-style population-size rule.
 
 ## Depends on
 
-- [Heterozygosity of a Wright-Fisher state](../population-genetics/wright-fisher-markov-chain/heterozygosity.md)
+- [Heterozygosity of a Wright-Fisher state](../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/heterozygosity.md)
 
 ## Proof depends on
 
-- [Geometric decay of heterozygosity](../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+- [Geometric decay of heterozygosity](../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
 
 ## Expansion
 

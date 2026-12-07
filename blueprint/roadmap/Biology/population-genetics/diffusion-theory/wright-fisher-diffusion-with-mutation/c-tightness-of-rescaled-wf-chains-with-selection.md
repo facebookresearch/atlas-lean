@@ -20,7 +20,7 @@ Hence the step processes $t \mapsto X^M_{\lfloor tM \rfloor}$ are C-tight in $D(
 ## Proof depends on
 
 - [Tightness of interpolated rescaled WF chains in C([0,T])](../wright-fisher-semigroup-and-moment-duality/tightness-of-interpolated-rescaled-wf-chains-in.md)
-- [Neutral Wright–Fisher transition matrix](../../wright-fisher-markov-chain/wright-fisher.md)
+- [Neutral Wright–Fisher transition matrix](../../genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 
 ## Expansion

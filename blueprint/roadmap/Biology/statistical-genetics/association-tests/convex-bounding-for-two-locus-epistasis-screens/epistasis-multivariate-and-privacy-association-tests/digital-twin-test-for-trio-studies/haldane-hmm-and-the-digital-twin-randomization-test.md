@@ -20,7 +20,7 @@ $$v = \frac{1 + \#\{k : t^* \le t_k\}}{K + 1}.$$
 
 ## Depends on
 
-- [Haldane's map function](../../../../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
+- [Haldane's map function](../../../../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 - [Valid p-value](../../../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
 ## Proof depends on

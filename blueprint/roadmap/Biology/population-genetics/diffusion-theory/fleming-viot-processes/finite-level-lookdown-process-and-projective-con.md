@@ -39,7 +39,7 @@ For the mixture assertion, start the consistent family with the conditionally ii
 
 ## Related topics
 
-- [Moran model](../../moran-model/README.md)
+- [Moran model](../../genetic-drift-and-discrete-models/moran-model/README.md)
 
 ## Scope
 

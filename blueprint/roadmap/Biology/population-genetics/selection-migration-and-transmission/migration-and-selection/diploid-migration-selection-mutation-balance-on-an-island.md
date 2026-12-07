@@ -25,7 +25,7 @@ Indeed $\Delta q$ times the (positive) mean fitness equals $g(q)$, so $g$ and $\
 ## Depends on
 
 - [Migration–selection balance on an island](migration-selection-balance-on-an-island.md)
-- [Hardy–Weinberg proportions](../../hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Proof depends on
 

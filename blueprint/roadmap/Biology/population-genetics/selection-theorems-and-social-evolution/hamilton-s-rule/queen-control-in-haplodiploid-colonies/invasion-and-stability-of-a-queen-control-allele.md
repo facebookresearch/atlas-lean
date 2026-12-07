@@ -17,7 +17,7 @@ If $p' > p$, condition 1 is strictly weaker than condition 2, so three regimes o
 ## Depends on
 
 - [Colony dynamics model for worker-sterility alleles](../non-reproductive-workers-in-haplodiploid-colonies/colony-dynamics-model-for-worker-sterility-alleles.md)
-- [Mendel's law of segregation](../../../hardy-weinberg-law/transmit.md)
+- [Mendel's law of segregation](../../../mendelian-foundations-and-mating/hardy-weinberg-law/transmit.md)
 
 ## Proof depends on
 

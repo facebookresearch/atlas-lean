@@ -19,7 +19,7 @@ despite population identifiability.
 ## Background
 
 - [Evidence lower bound](elbo-le-log-lik.md)
-- [Population identification of two-locus haplotypes](../../../../Biology/population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/two-locus-haplotype-frequencies-are-identified-b.md)
+- [Population identification of two-locus haplotypes](../../../../Biology/population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/two-locus-haplotype-frequencies-are-identified-b.md)
 
 ## Expansion
 

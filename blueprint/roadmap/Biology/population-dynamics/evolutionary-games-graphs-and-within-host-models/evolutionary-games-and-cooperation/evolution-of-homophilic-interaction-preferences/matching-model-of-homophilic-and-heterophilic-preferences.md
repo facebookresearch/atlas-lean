@@ -12,7 +12,7 @@ and an individual's expected payoff is the average of $\pi_{ij}$ over the compos
 
 ## Depends on
 
-- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/moran-model/frequency-dependent-moran-fixation-product-formu.md)
+- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/frequency-dependent-moran-fixation-product-formu.md)
 
 ## Remarks
 

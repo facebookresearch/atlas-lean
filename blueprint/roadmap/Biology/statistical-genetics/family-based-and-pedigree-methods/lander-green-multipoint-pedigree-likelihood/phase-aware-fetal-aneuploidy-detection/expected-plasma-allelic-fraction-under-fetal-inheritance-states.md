@@ -9,7 +9,7 @@ $$\pi(H_{12}) = \frac{\tfrac32 f + (1 - f)}{3f + 2(1 - f)} = \frac12, \qquad \pi
 ## Depends on
 
 - [Inheritance Vector](../inheritance-vector.md): the maternal inheritance state records which maternal homolog was transmitted
-- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): transmission of one parental homolog per meiosis
+- [Mendel's law of segregation](../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/transmit.md): transmission of one parental homolog per meiosis
 
 ## Expansion
 

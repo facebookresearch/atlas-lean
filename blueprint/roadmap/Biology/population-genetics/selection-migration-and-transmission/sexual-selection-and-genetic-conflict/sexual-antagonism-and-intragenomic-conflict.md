@@ -1,7 +1,7 @@
 # Sexual antagonism and intragenomic conflict
 
 Sex-specific viability, parent-of-origin effects and biased transmission
-are distinct mechanisms. The [two-sex boundary stability theorem](../../unequal-allele-frequencies-in-the-sexes-and-x-li/stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
+are distinct mechanisms. The [two-sex boundary stability theorem](../../mendelian-foundations-and-mating/unequal-allele-frequencies-in-the-sexes-and-x-li/stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
 specifies the first in a deterministic autosomal model, with
 Mendelian gametes and separately normalized fitnesses.
 Its strict boundary protection test is not a theorem of unique interior

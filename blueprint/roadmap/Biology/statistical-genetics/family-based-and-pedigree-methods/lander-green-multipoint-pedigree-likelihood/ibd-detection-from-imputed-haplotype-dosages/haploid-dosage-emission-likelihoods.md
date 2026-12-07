@@ -1,6 +1,6 @@
 # Haploid-dosage emission likelihoods for IBD states
 
-At a biallelic marker with alternative-allele frequency $p \in (0,1)$, let the observed data be the four **haploid dosages** $D = (x_{1A}, x_{1B}, x_{2A}, x_{2B})$, $x_h = P(g_h = 1) \in [0,1]$, the probabilities that each phased haplotype carries the alternative allele. Assume [Hardy–Weinberg proportions](../../../../population-genetics/hardy-weinberg-law/offspring.md) for the prior $P(\mathbf g)$ of the latent alleles $\mathbf g = (g_{1A}, g_{1B}, g_{2A}, g_{2B}) \in \{0,1\}^4$, and $P(\mathbf g \mid D) = \prod_h [g_h x_h + (1-g_h)(1-x_h)]$. Up to a factor that is the same for all states,
+At a biallelic marker with alternative-allele frequency $p \in (0,1)$, let the observed data be the four **haploid dosages** $D = (x_{1A}, x_{1B}, x_{2A}, x_{2B})$, $x_h = P(g_h = 1) \in [0,1]$, the probabilities that each phased haplotype carries the alternative allele. Assume [Hardy–Weinberg proportions](../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md) for the prior $P(\mathbf g)$ of the latent alleles $\mathbf g = (g_{1A}, g_{1B}, g_{2A}, g_{2B}) \in \{0,1\}^4$, and $P(\mathbf g \mid D) = \prod_h [g_h x_h + (1-g_h)(1-x_h)]$. Up to a factor that is the same for all states,
 
 $$P(D \mid s) \propto \sum_{\mathbf g \in \{0,1\}^4} \frac{P(\mathbf g \mid D)}{P(\mathbf g)}\, P(\mathbf g \mid s). \qquad (5)$$
 

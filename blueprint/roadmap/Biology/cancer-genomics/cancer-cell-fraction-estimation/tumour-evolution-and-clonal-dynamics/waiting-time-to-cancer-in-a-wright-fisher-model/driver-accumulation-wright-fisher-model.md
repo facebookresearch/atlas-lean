@@ -24,7 +24,7 @@ Because only the first appearance of a cell with at least $k$ mutated drivers ma
 
 ## Depends on
 
-- [Neutral Wright–Fisher transition matrix](../../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+- [Neutral Wright–Fisher transition matrix](../../../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 
 ## Expansion
 

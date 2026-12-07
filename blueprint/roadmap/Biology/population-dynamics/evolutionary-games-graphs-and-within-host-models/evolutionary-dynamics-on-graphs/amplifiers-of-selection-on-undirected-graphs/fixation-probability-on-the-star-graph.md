@@ -20,7 +20,7 @@ that is, $\rho(r, S_N) \simeq \frac{1 - r^{-2}}{1 - r^{-2N}}$, the Clique formul
 
 ## Depends on
 
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Fixation probability of the Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Proof sketch
 

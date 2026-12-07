@@ -22,7 +22,7 @@ The **look-ahead objective** $f_{\mathrm{LAS}}(x, y, r, T-t)$ (selection $x$, ma
 
 ## Depends on
 
-- [Haldane's map function](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
+- [Haldane's map function](../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 
 ## Proof depends on
 

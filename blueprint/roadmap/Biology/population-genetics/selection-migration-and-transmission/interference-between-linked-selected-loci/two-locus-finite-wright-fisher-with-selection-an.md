@@ -5,7 +5,7 @@ $g\in\{AB,Ab,aB,ab\}$ and $r\in[0,1/2]$.
 The state space is the four-part compositions $n$ of $M$, with
 $x_g=n_g/M$. First use canonical [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 to form $y_g=x_gw_g/\sum_hx_hw_h$. Then use canonical
-[recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+[recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 to form $p_{ab}=(1-r)y_{ab}+r(\sum_vy_{av})(\sum_uy_{ub})$.
 Equivalently $p_g=y_g-e_grD(y)$ with $e=(1,-1,-1,1)$.
 Finally draw the next composition $m$ by $M$ independent categorical
@@ -18,13 +18,13 @@ using $0^0=1$. These are nonnegative numbers summing to one, so this
 defines a finite Markov chain. There is no mutation in this model.
 With equal fitnesses each single-locus allele-count process, with respect
 to the full chain's history, has the canonical
-[neutral Wright–Fisher transition kernel](../../wright-fisher-markov-chain/wright-fisher.md).
+[neutral Wright–Fisher transition kernel](../../genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md).
 
 ## Depends on
 
 - [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
-- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
-- [Neutral Wright–Fisher kernel](../../wright-fisher-markov-chain/wright-fisher.md)
+- [Random mating with recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+- [Neutral Wright–Fisher kernel](../../genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 
 ## Expansion
 
@@ -36,7 +36,7 @@ $y=x$, so conditional on the complete past the next $A$ count is
 $\operatorname{Binomial}(M,n_A/M)$, and likewise for $B$.
 The two locus-count processes need not be independent of one another.
 The finite sampling kernel is built from [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) and
-[recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
+[recombination](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
 viability-selection/meiosis recursion.
 
 The following are derived here, not stated in the sources. When the fitnesses are multiplicative,

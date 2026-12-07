@@ -3,7 +3,7 @@
 Let a disease follow a log-additive polygenic model in which variant $i$ has minor allele frequency
 $p_i \in (0,1)$ and per-allele log odds ratio $\beta_i$, estimated by $\hat\beta_i$ with standard error
 $\tau_i$, the variants being approximately independent and each genotype $G_i \in \{0,1,2\}$ following
-the [Hardy–Weinberg genotype law](../../../population-genetics/hardy-weinberg-law/offspring.md), so that
+the [Hardy–Weinberg genotype law](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md), so that
 $\operatorname{Var}(G_i) = 2p_i(1-p_i)$. Let $\lambda > 1$ be the overall familial relative risk to
 first-degree relatives, a [recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
 taken as an external input (the source uses $\lambda = 2$). The source's estimator of the proportion of
@@ -22,7 +22,7 @@ nothing confines it to $[0,1]$.
 ## Depends on
 
 - [Risch's recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
-- [Offspring genotype law under random union of gametes](../../../population-genetics/hardy-weinberg-law/offspring.md)
+- [Offspring genotype law under random union of gametes](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md)
 
 ## Expansion
 
