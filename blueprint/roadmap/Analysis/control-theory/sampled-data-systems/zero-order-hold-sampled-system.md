@@ -11,8 +11,6 @@ Then:
 3. if $A = 0$ then $G = \delta B$;
 4. if $A$ is invertible then $G = A^{-1} (e^{\delta A} - I) B$.
 
-Part 1 is Duhamel's formula with the constant forcing $B u_k$, started at time $k\delta$; on $[k\delta, (k+1)\delta]$ the state agrees with that solution, because $e^{-tA}$ times their difference has zero derivative there. Part 2 holds because $A^{(\delta)} = f(A)$ for the entire function $f(s) = \sum_{j \ge 0} \frac{\delta^{j+1}}{(j+1)!} s^j$, which satisfies $s f(s) = e^{\delta s} - 1$ and $f(0) = \delta$; parts 3 and 4 follow.
-
 ## Expansion
 
 Proof prerequisites:
