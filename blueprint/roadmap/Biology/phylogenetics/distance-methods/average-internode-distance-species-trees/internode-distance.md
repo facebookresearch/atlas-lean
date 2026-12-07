@@ -1,4 +1,4 @@
 # Internode Distance
 
-Number of unrooted edges separating `x` and `y`, including pendant edges. On the cluster
-set of a labelled binary tree, this is its unrooted graph distance.
+Number of unrooted edges separating `x` and `y`, including pendant edges: the splits of
+`unrootedSplits G` that put `x` and `y` on different sides.
