@@ -26,7 +26,7 @@ whose right side is a sum of positive semidefinite matrices with nonnegative coe
 
 The classification algorithm repeatedly picks an unexplored parameter point, solves the dual problem there, and, if a certificate exists, grows the surrounding box while dual feasibility holds, then removes the box from the search space and adds it to the inconsistent set. Unlike grid sampling, a single small SDP discards a full-dimensional region, and no feasible parameter can be missed by falling between grid points. Certified boxes grow with distance from the feasible region, so the maximal perturbation $\eta$ also indicates promising search directions. When no parameter of a candidate mechanism survives, the model structure is rejected; in a branched enzymatic pathway this discriminates whether a metabolite cooperatively activates one conversion, since the model without that effect requires an implausibly large measurement tolerance to fit the data.
 
-## Depends on
+Statement prerequisites:
 
 - [Semidefinite relaxation for steady-state data consistency](semidefinite-relaxation-for-steady-state-data-consistency.md)
 
