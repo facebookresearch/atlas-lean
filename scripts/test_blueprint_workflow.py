@@ -1449,11 +1449,13 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                 self.assertRegex(step["uses"], r"@[0-9a-f]{40}\Z")
 
     def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
-                  changed: str | None = None, event: str = "pull_request", lean: bool = True):
+                  changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
+                  removed: str = ""):
         """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
-        when *lean*, a Lean file, from the commit BASE names; with a git that fails when *changed* is None. Returns the
-        result, the job summary and the arguments uv got."""
+        when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
+        *existing* and *removed* name; with a git that fails when *changed* is None. Returns the result, the job
+        summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
@@ -1466,11 +1468,17 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             git = lambda *args: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t",
                                                 *args], check=True, capture_output=True, text=True).stdout.strip()
             git("init", "-q", "-b", "main")
+            for path in [*existing.split(), *removed.split()]:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text("before\n")
+            git("add", "-A")
             git("commit", "-q", "--allow-empty", "-m", "base")
             base = git("rev-parse", "HEAD")
             for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("changed\n")
+            for path in removed.split():
+                (root / path).unlink()
             git("add", "-A")
             git("commit", "-q", "-m", "change")
         if report is not None:
@@ -1543,10 +1551,17 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         if shutil.which("jq") is None:
             self.skipTest("jq is not installed")
         pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": ["Ext.edited (Algebra/edited.md)"]}'
-        for changed, event in (("", "pull_request"), ("blueprint/links/Algebra.jsonl", "pull_request"),
-                               ("blueprint/roadmap/Algebra/fresh.md", "merge_group")):
+        # It may also edit pages the base has, as when it fixes the linked page of a declaration it restates and that
+        # page's item on its folder page: an edit of pages the base has, and of no other graph file, keeps it a Lean
+        # pull request.
+        page, folder = "blueprint/roadmap/Algebra/edited.md", "blueprint/roadmap/Algebra/README.md"
+        for changed, event, existing in (("", "pull_request", ""), ("blueprint/links/Algebra.jsonl", "pull_request", ""),
+                                         ("blueprint/roadmap/Algebra/fresh.md", "merge_group", ""),
+                                         (page, "pull_request", page),
+                                         (f"{page} {folder}", "pull_request", f"{page} {folder}"),
+                                         (f"blueprint/links/Algebra.jsonl {page}", "pull_request", page)):
             with self.subTest(changed=changed, event=event):
-                result, summary, _ = self.run_check(1, pages, changed=changed, event=event)
+                result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
                 self.assertEqual(result.returncode, 0)
                 self.assertNotIn("::warning", result.stdout)
                 self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
@@ -1566,6 +1581,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               result.stdout)
                 self.assertIn("\n    blueprint/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
                 self.assertIn("A Lean pull request runs no sync", summary)
+                self.assertIn("by hand the linked pages of the\ndeclarations it restates", summary)
                 self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
                 self.assertNotIn("In step: no", summary)
                 self.assertNotIn("error: a link", summary)
@@ -1581,6 +1597,21 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                               ("blueprint/links/Algebra.jsonl", False), (None, True)):
             with self.subTest(changed=changed, lean=lean):
                 result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
+                self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
+        # An edited page with no Lean, a page it adds beside one it edits, a page it deletes or moves (a deletion
+        # beside an addition, with no renames), and an edited file of the roadmap that is no page are a graph pull
+        # request's.
+        for changed, existing, removed, lean in ((page, page, "", False),
+                                                 (f"{page} blueprint/roadmap/Algebra/fresh.md", page, "", True),
+                                                 ("", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/moved/edited.md", "", page, True),
+                                                 ("blueprint/roadmap/Algebra/figure.svg", "blueprint/roadmap/Algebra/"
+                                                  "figure.svg", "", True)):
+            with self.subTest(changed=changed, removed=removed, lean=lean):
+                result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean, existing=existing,
+                                                    removed=removed)
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
                 self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)

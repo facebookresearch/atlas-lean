@@ -21,14 +21,6 @@ where $\arcsin:[-1,1]\to[-\pi/2,\pi/2]$ is its principal branch and the angle is
 
 The input is a point **on** the reference ellipsoid. The definition is not a height-dependent coordinate-conversion algorithm or a datum transformation. The reading route compares it with [geocentric latitude and the spherical model](README.md#reference-surfaces-and-latitudes).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. P. Snyder, [*Map Projections: A Working Manual*, USGS Professional Paper 1395 (1987)](https://pubs.usgs.gov/pp/1395/report.pdf), §2 “Longitude and latitude,” pp. 8–10, for the latitude range and north/south convention; §3 “The datum and the Earth as an ellipsoid,” pp. 11–19, especially “Auxiliary latitudes,” p. 13, for geodetic latitude as the angle made by the ellipsoid normal with the equatorial plane. The formula writes that signed normal angle using the principal inverse sine.
