@@ -23,6 +23,9 @@ Panageas). The statement is wanted; the module
 `Cslib.GameTheory.MultiplicativeWeightsZeroSum` proves that plain multiplicative weights moves
 away from interior equilibria instead.
 
+The statement takes the entries of the matrix in `[0, 1]`, the costs of optimistic Hedge: adding a
+constant to the matrix does not change the iterates, and scaling it rescales the step size.
+
 ## References
 
 * C. Daskalakis and I. Panageas, "Last-Iterate Convergence: Zero-Sum Games and Constrained
@@ -56,15 +59,18 @@ time"; they add that OMWU "has two phases ... where the stepsize is constant but
 when we move from phase one to phase two", and in the proof the step size changes from `η` to an
 "appropriate choice of `η'`" once the first phase has reached the round `T`. The first version of
 the article (arXiv:1807.04252v1) states the theorem with one constant step size throughout.
-Adding a constant to `A` does not change the iterates, and scaling it rescales the step size, so
-entries in `[0, 1]` lose no generality. Optimistic Hedge starts its previous losses at zero, so
-its first update uses twice the first loss, where Daskalakis and Panageas repeat the uniform
-start (`x⁰ = x¹`); from the second round on both follow the same optimistic update, and they
-note that their proof works from interior starting pairs.
+
+The source does not prove the convergence of this run. Optimistic Hedge starts its previous
+losses at zero, so its first update uses twice the first loss, where Daskalakis and Panageas
+start from `x⁰ = x¹` uniform; from the second round on both follow the same optimistic update.
+Their footnote 5 says that their proof also works if the two starting points are in the interior,
+"however the choice of η depends on the initial distributions as well and not only on n, m,
+A". The starting pair here depends on `η`, and tends to the uniform pair as `η → 0`.
 
 Source: C. Daskalakis and I. Panageas, "Last-Iterate Convergence: Zero-Sum Games and
-Constrained Min-Max Optimization", ITCS 2019, arXiv:1807.04252v5 (the version read),
-Theorem 2.7 with the remark after it and footnote 5, and the proof of Theorem 2.7 in Sect. 3. -/
+Constrained Min-Max Optimization", ITCS 2019, arXiv:1807.04252v5 (the version read):
+Theorem 2.7, the remark after it and its proof in Sect. 3, for the run from `x⁰ = x¹` uniform,
+and footnote 5 for starting points in the interior. -/
 public theorem_wanted optimisticHedge_tendsto_of_unique (n : Fin 2 → ℕ) [∀ i, NeZero (n i)]
     (A : Fin (n 0) → Fin (n 1) → ℝ) (cost : Fin 2 → (∀ i, Fin (n i)) → ℝ)
     (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1)

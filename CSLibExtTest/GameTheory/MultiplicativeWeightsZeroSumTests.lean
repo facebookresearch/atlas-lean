@@ -21,6 +21,8 @@ import Mathlib.Tactic.NormNum
   `((2/3, 1/3), (1/2, 1/2))`, which is not an equilibrium, so the divergence from the
   equilibrium never decreases and the smallest coordinate tends to zero; and from the uniform
   starts the time averages are `ε_T`-approximate equilibria with `ε_T = 2 log 2 / (η T) + η / 4`.
+* Zero-sum matching pennies, with payoffs `±1`: from the uniform starts the time averages are
+  `ε_T`-approximate equilibria with `ε_T = 2 log 2 / (η T) + η`.
 * Rock–paper–scissors, with payoffs in `[0, 1]` and the uniform equilibrium: from
   `((1/2, 1/4, 1/4), (1/3, 1/3, 1/3))` the divergence never decreases and the smallest coordinate
   tends to zero.
@@ -29,6 +31,7 @@ import Mathlib.Tactic.NormNum
 namespace CSLibExtTest.GameTheory.MultiplicativeWeightsZeroSum
 
 open Cslib.GameTheory.MultiplicativeWeightsZeroSum MathlibExt.GameTheory.LemkeHowsonWanted
+open MathlibExt.GameTheory MathlibExt.Probability.LearningTheory.NoRegretEquilibrium
 open Finset Filter Convexity
 open scoped Topology
 
@@ -139,13 +142,12 @@ example {η : ℝ} (hη : 0 < η) :
     (run_x penA penB η twoThirds half) (run_y penA penB η twoThirds half)
   exact ⟨h.1, (h.2.1 pen_not_nash).1⟩
 
--- From the uniform starts, the time averages of `T ≥ 1` rounds are `ε_T`-approximate equilibria
--- with `ε_T = 2 log 2 / (η T) + η / 4`.
-example {η : ℝ} (hη : 0 < η) {T : ℕ} (hT : 0 < T) (i' : Fin 2) :
-    ∑ j, penA i' j * ((∑ t : Fin T, (run penA penB η half half t).2.weights j) / T) ≤
-      ∑ i, ∑ j, (∑ t : Fin T, (run penA penB η half half t).1.weights i) / T * penA i j *
-        ((∑ t : Fin T, (run penA penB η half half t).2.weights j) / T) +
-        (2 * Real.log 2 / (η * T) + η / 4) := by
+-- From the uniform starts, the time averages of `T ≥ 1` rounds form an additive
+-- `ε_T`-approximate equilibrium with `ε_T = 2 log 2 / (η T) + η / 4`.
+example {η : ℝ} (hη : 0 < η) {T : ℕ} (hT : 0 < T) :
+    IsAdditiveApproxBimatrixNash (2 * Real.log 2 / (η * T) + η / 4) penA penB
+      (avgStrategy hT fun t => (run penA penB η half half t).1)
+      (avgStrategy hT fun t => (run penA penB η half half t).2) := by
   have h := multiplicativeWeights_diverge_zeroSum penA penB 1 (fun i j => by simp [penB])
     half half pen_nash (fun i => by simp [half]) (fun j => by simp [half]) hη
     (fun t => (run penA penB η half half t).1) (fun t => (run penA penB η half half t).2)
@@ -153,18 +155,41 @@ example {η : ℝ} (hη : 0 < η) {T : ℕ} (hT : 0 < T) (i' : Fin 2) :
     (run_x penA penB η half half) (run_y penA penB η half half)
   have h01 : ∀ i j, 0 ≤ penA i j ∧ penA i j ≤ 1 := fun i j => by
     unfold penA; split_ifs <;> norm_num
-  have hb := (h.2.2 h01).2.1 T hT
-  have hinf : ⨅ i, (run penA penB η half half 0).1.weights i = 1 / 2 := by
-    simp [run, half]
-  have hinf' : ⨅ j, (run penA penB η half half 0).2.weights j = 1 / 2 := by
-    simp [run, half]
-  simp only [hinf, hinf'] at hb
-  have e : (Real.log (1 / (1 / 2)) + Real.log (1 / (1 / 2))) / (η * T) + η / 4 =
-      2 * Real.log 2 / (η * T) + η / 4 := by
-    norm_num
-    ring
-  rw [e] at hb
-  exact hb.1 i'
+  have hb := ((h.2.2.1 0 1 one_pos h01).2.1 T hT).1
+  have hu := h.2.2.2 (fun i => by simp [run, half]) (fun j => by simp [run, half])
+  simp only [hu.1, hu.2] at hb
+  convert hb using 2 <;> push_cast <;> ring
+
+/-! ### Zero-sum matching pennies -/
+
+-- The row player wins `1` when the coins match and loses `1` otherwise.
+private def zpenA (i j : Fin 2) : ℝ := if i = j then 1 else -1
+
+private def zpenB (i j : Fin 2) : ℝ := -zpenA i j
+
+private theorem zpen_nash : IsBimatrixNash zpenA zpenB half half := by
+  rw [isBimatrixNash_iff_forall_pure_deviation_le]
+  refine ⟨fun i => ?_, fun j => ?_⟩
+  · fin_cases i <;> simp [bilinPayoff, half, zpenA, Finsupp.single_apply, Fin.sum_univ_two]
+  · fin_cases j <;> simp [bilinPayoff, half, zpenA, zpenB, Finsupp.single_apply, Fin.sum_univ_two]
+
+-- With payoffs in `[-1, 1]`, from the uniform starts the time averages of `T ≥ 1` rounds form an
+-- additive `ε_T`-approximate equilibrium with `ε_T = 2 log 2 / (η T) + η`.
+example {η : ℝ} (hη : 0 < η) {T : ℕ} (hT : 0 < T) :
+    IsAdditiveApproxBimatrixNash (2 * Real.log 2 / (η * T) + η) zpenA zpenB
+      (avgStrategy hT fun t => (run zpenA zpenB η half half t).1)
+      (avgStrategy hT fun t => (run zpenA zpenB η half half t).2) := by
+  have h := multiplicativeWeights_diverge_zeroSum zpenA zpenB 0 (fun i j => by simp [zpenB])
+    half half zpen_nash (fun i => by simp [half]) (fun j => by simp [half]) hη
+    (fun t => (run zpenA zpenB η half half t).1) (fun t => (run zpenA zpenB η half half t).2)
+    (fun i => by simp [run, half]) (fun j => by simp [run, half])
+    (run_x zpenA zpenB η half half) (run_y zpenA zpenB η half half)
+  have hab : ∀ i j, -1 ≤ zpenA i j ∧ zpenA i j ≤ 1 := fun i j => by
+    unfold zpenA; split_ifs <;> norm_num
+  have hb := ((h.2.2.1 (-1) 1 (by norm_num) hab).2.1 T hT).1
+  have hu := h.2.2.2 (fun i => by simp [run, half]) (fun j => by simp [run, half])
+  simp only [hu.1, hu.2] at hb
+  convert hb using 2 <;> push_cast <;> ring
 
 /-! ### Rock–paper–scissors -/
 
