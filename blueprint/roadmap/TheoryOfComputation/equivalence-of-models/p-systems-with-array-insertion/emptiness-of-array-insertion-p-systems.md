@@ -8,7 +8,9 @@ A *sequential P system* $\Pi=(G,\mu,R,i_0)$ consists of an array grammar $G$ wit
 
 **Theorem (Freund, Ivanov, Oswald and Subramanian).** For every $k\ge1$, it is undecidable, given a one-dimensional array insertion P system $\Pi$ with membrane tree of height at most $k$, whether $L_t(\Pi)$ is empty. The abstract states this for insertion rules, and Lemma 3 builds, from an instance of the Post correspondence problem, an array insertion P system with a membrane tree of height one whose language is empty exactly when the instance has no solution. In the source's notation, Corollary 4 states the same undecidability for the family $\mathcal L_t(DI\text{-}LP^{\langle k\rangle})$, where $DI$ allows deletion and insertion rules.
 
-With array deletion as well, the systems are computationally complete; in dimension $d\ge2$, emptiness is undecidable already for contextual array grammars without membranes.
+## Remarks
+
+The source's claims beyond the statement above. Freund, Ivanov, Oswald and Subramanian, abstract: "Then we show computational completeness of P systems using (one-dimensional) array insertion and deletion rules even of norm one only."
 
 ## Expansion
 
