@@ -19,3 +19,4 @@ These are the field case of the page on
 - [Degree of multiplication by n](degree-of-multiplication-by-n.md)
 - [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md)
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
+- [Isogenies of abelian varieties over a field](subsingleton-of-very-ample-structure-she.md)
