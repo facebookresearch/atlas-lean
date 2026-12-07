@@ -18,7 +18,8 @@ open Set Matrix Real
 
 namespace WantedExt.Physics
 
-/-- A Newtonian point charge enters a uniform transverse electric slab at the origin with
+/-- **Electric-slab and magnetic-circle deflection of a Newtonian charge.**
+A Newtonian point charge enters a uniform transverse electric slab at the origin with
 velocity `v e₁`. Its charge is nonzero, its mass, entry speed and slab length are positive, and
 the screen is a nonnegative distance `h` beyond the slab. The electric field `E` is signed. The
 electric position `x` has velocity `u` on nonnegative times; `u` is right-continuous at entry
