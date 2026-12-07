@@ -1458,11 +1458,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- **Expected absorption time of the two-graph Moran process.** For real matrices `W_R` and `W_M`
 on a finite vertex set `V`, a real `r` and a set `S` of vertices, the sum over `t ≥ 0` of
 `∑_T Pᵗ(S, T)` over the sets `T` other than `∅` and `V`, where `P = transitionMatrix W_R W_M r`;
-the sum is read as `0` when the series does not converge. When `W_R` and `W_M` are row-stochastic,
-`r > 0` and `V` is nonempty, `P` is a stochastic matrix under which `∅` and `V` are absorbing, the
-term of index `t` is the probability `P(τ > t)` that the process started from `S` has not reached
-`∅` or `V` by step `t`, and the sum, when the series converges, is the expected value of the
-absorption time `τ`.
+the sum is read as `0` unless the series converges absolutely. When `W_R` and `W_M` are
+row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic matrix under which `∅` and `V` are
+absorbing, the term of index `t` is the probability `P(τ > t)` that the process started from `S` has
+not reached `∅` or `V` by step `t`, and the sum, when the series converges, is the expected value of
+the absorption time `τ`.
 
 Source: introduced here, for the absorption time `τ` of T. Melissourgos, S. E. Nikoletseas,
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific

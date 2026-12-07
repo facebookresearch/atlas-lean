@@ -98,8 +98,7 @@ Source: introduced here, for the two-graph Moran process of T. Melissourgos, S. 
 C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
 connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
 version read), Section 2 (the process) and Section 5, Eq. (1) (its transition probabilities),
-which is stated there for the row-stochastic weight matrices of strongly connected directed graphs
-and `r > 0`. -/
+which is stated there for the row-stochastic weight matrices of directed graphs and `r > 0`. -/
 noncomputable def transitionMatrix (WR WM : Matrix V V ℝ) (r : ℝ) :
     Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (weight WR WM r)
@@ -107,10 +106,10 @@ noncomputable def transitionMatrix (WR WM : Matrix V V ℝ) (r : ℝ) :
 /-- **Fixation probability from a set of mutants.** For real matrices `W_R` and `W_M` on a finite
 vertex set `V`, a real `r` and a set `S` of vertices, the limit as `n → ∞` of the entry
 `Pⁿ(S, V)` of the `n`-th power of `P = transitionMatrix W_R W_M r` at the whole vertex set
-(`BdDbMoran.fixationProbFrom`); `limUnder` gives an unspecified value where the limit does not
-exist. When `W_R` and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic
-matrix under which `V` is absorbing, `Pⁿ(S, V)` is the probability that every vertex holds a mutant
-after `n` steps, and the limit is the probability that the mutants started from `S` take over.
+(`BdDbMoran.fixationProbFrom`), with an unspecified value where the limit does not exist. When `W_R`
+and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic matrix under which
+`V` is absorbing, `Pⁿ(S, V)` is the probability that every vertex holds a mutant after `n` steps,
+and the limit is the probability that the mutants started from `S` take over.
 
 Source: introduced here, for the probability `f(S)` of fixation from the mutant set `S` of
 T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
@@ -1006,9 +1005,8 @@ Goldberg, Richerby and Serna, which state it for one graph.
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
 77–96, numbering of arXiv:1710.07365v3 (the version read), Section 5, Theorem 5 and Corollaries 6
-and 7; J. Díaz, L. A. Goldberg,
-D. Richerby and M. Serna, "Absorption time of the Moran process", Random Structures Algorithms 49
-(2016) 137–159, Theorem 6. -/
+and 7; J. Díaz, L. A. Goldberg, D. Richerby and M. Serna, "Absorption time of the Moran process",
+Random Structures Algorithms 49 (2016) 137–159, Theorem 6. -/
 theorem fixationFrom_mono [Nonempty V] (hR : WR ∈ Matrix.rowStochastic ℝ V)
     (hM : WM ∈ Matrix.rowStochastic ℝ V) (hirr : ∀ i j, ∃ k : ℕ, 0 < (WM ^ k) i j) {r r' : ℝ}
     (hr : 0 < r) (hrr : r ≤ r') :
