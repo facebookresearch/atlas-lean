@@ -9,6 +9,7 @@ Economies with many interacting markets: exchange economies, Walras' law, existe
 - [Scale invariance of equilibrium prices](is-walrasian-equilibrium-smul-iff.md)
 - [Walras' law: exhausted budgets give excess demand of value zero](dot-product-excess-demand-eq-zero.md)
 - [Fisher markets](fisher-markets/README.md)
+- [General equilibrium under uncertainty and market incompleteness](uncertainty-and-incomplete-markets/README.md)
 - [Large economies and asymmetric information](large-economies-and-asymmetric-information/README.md)
 - [Computational market equilibrium](computational-market-equilibrium/README.md)
 - [Production networks](production-networks/README.md)

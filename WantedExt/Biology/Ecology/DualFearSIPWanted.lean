@@ -29,15 +29,15 @@ coexistence equilibrium `E₄`, where the characteristic polynomial of the Jacob
   along the branch of equilibria give nonconstant periodic solutions near `E₄` for fear levels
   arbitrarily close to the critical value.
 
-Both are applications of classical bifurcation theorems (Sotomayor 1973; Hopf 1942), whose proofs
-need the implicit function theorem, a center manifold or Lyapunov–Schmidt reduction and, for the
-Hopf bifurcation, the eigenvalue curves of `MathlibExt.CubicHopf`; neither theorem is in the
-library. The source's other statements formalized here (nonnegativity, boundedness, the
-existence and local stability of the susceptible-only equilibrium, the local stability of the
-equilibria under the Routh–Hurwitz conditions, and the failure of `C¹` at the extinction state)
-are proved in `Domains.Biology.Ecology.DualFearSIP`. Its Theorems 5.5 and 5.6 (transcritical
-bifurcations at the infection-free equilibrium `E₃` in `k₁` and in `k₂`) and Theorem 7.2
-(extinction of the infected prey for large `d₁`) are not formalized here.
+Both are applications of classical bifurcation theorems, Sotomayor's theorem and the Hopf
+bifurcation theorem, whose proofs need the implicit function theorem, a center manifold or
+Lyapunov–Schmidt reduction and, for the Hopf bifurcation, the eigenvalue curves of
+`MathlibExt.CubicHopf`; neither theorem is in the library. The source's other statements formalized
+here (nonnegativity, boundedness, the existence and local stability of the susceptible-only
+equilibrium, the local stability of the equilibria under the Routh–Hurwitz conditions, and the
+failure of `C¹` at the extinction state) are proved in `Domains.Biology.Ecology.DualFearSIP`. Its
+Theorems 5.5 and 5.6 (transcritical bifurcations at the infection-free equilibrium `E₃` in `k₁` and
+in `k₂`) and Theorem 7.2 (extinction of the infected prey for large `d₁`) are not formalized here.
 
 The fear level varied is `k₁` when `κ k = (k, k₂)` and `k₂` when `κ k = (k₁, k)`.
 
@@ -45,10 +45,10 @@ The fear level varied is `k₁` when `κ k = (k, k₂)` and `k₂` when `κ k = 
 
 * K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, *Dual fear phenomenon in an
   eco-epidemiological model with prey aggregation*, Eur. Phys. J. Plus 139 (2024) 518,
-  <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering as in arXiv:2308.06772,
-  Theorems 5.1–5.4.
-* L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed., Springer (2001), §4.2,
-  Theorem 1 (Sotomayor's theorem), and §4.4 (the Hopf bifurcation theorem).
+  <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering of arXiv:2308.06772v1 (the version
+  read), Theorems 5.1–5.4.
+* L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed., Springer (1996), Chapter 4,
+  Theorem 1 (Sotomayor), p. 330.
 -/
 
 @[expose] public section
@@ -80,10 +80,10 @@ eigenvalue to be simple.
 
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772, Theorems 5.1 and 5.2; the zero eigenvalue and the two nondegeneracy conditions
+arXiv:2308.06772v1, Theorems 5.1 and 5.2; the zero eigenvalue and the two nondegeneracy conditions
 are those of the proof of Theorem 5.1, and the simplicity of the zero eigenvalue is a hypothesis
-of Sotomayor's theorem (L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed.,
-Springer (2001), §4.2, Theorem 1). -/
+of Sotomayor's theorem (L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed.,
+Springer (1996), Chapter 4, Theorem 1 (Sotomayor), p. 330). -/
 theorem_wanted saddleNode_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kstar : ℝ) (hk : 0 < kstar)
     (E : Fin 3 → ℝ) (hE : ∀ i, 0 < E i) (heq : p.fieldAt (κ kstar).1 (κ kstar).2 E = 0)
@@ -118,9 +118,8 @@ The source's version: a Hopf bifurcation occurs near the coexistence equilibrium
 
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772, Theorems 5.3 and 5.4; the periodic solutions are those of the Hopf
-bifurcation theorem (L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed., Springer
-(2001), §4.4). -/
+arXiv:2308.06772v1, Theorems 5.3 and 5.4; the periodic solutions are those of the Hopf
+bifurcation theorem. -/
 theorem_wanted hopf_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kH : ℝ) (hk : 0 < kH)
     (e : ℝ → Fin 3 → ℝ) (he : ∀ᶠ k in 𝓝 kH, p.fieldAt (κ k).1 (κ k).2 (e k) = 0)
