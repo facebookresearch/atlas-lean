@@ -4,13 +4,11 @@ A [finite ground normal logic program](normal-logic-program.md) $P$ over atoms $
 
 A program whose rules all have empty positive bodies is tight; $p \leftarrow p$ is not.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normal logic program](normal-logic-program.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

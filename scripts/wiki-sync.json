@@ -43152,6 +43152,7 @@
 "Cslib.LogicProgramming.NormalProgram.IsDefinite": "80ffcb08f3b42388",
 "Cslib.LogicProgramming.NormalProgram.IsFinModel": "56fa07e248ad0fc4",
 "Cslib.LogicProgramming.NormalProgram.IsModel": "de67e05f5751d1f1",
+"Cslib.LogicProgramming.NormalProgram.Wanted.tightness": "ba1ceb54d86041d6",
 "Cslib.LogicProgramming.NormalProgram.atoms": "73ef599461990ed0",
 "Cslib.LogicProgramming.NormalProgram.bodyHolds_iff_finBodyHolds_trace": "403deda2a34df430",
 "Cslib.LogicProgramming.NormalProgram.coe_trace": "238d93bbf196fcc2",
