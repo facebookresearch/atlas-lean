@@ -167615,6 +167615,7 @@
 "WantedExt.Physics.honeycombSites": "47ce8bb5eea6e3ed",
 "WantedExt.Physics.honeycomb_tightBinding": "fe5927bcd114e755",
 "WantedExt.Physics.ideal_incompressible_pitot_static_speed": "0d584dc94d5a1d8a",
+"WantedExt.Physics.imageCharge_groundedPlane": "ccf8d9308405f4d6",
 "WantedExt.Physics.isotropic_elastic_moduli": "3f07661200a098af",
 "WantedExt.Physics.josephson_phase_equations": "bd52af267bdf3817",
 "WantedExt.Physics.kelvin_circulation_constant": "77f265fdcab32d02",

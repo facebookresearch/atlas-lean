@@ -12,17 +12,13 @@ $$E_3(x_1, x_2, 0) = -\frac{q a}{2\pi\epsilon_0 (a^2 + \varrho^2)^{3/2}}, \qquad
 
 so the surface charge $\sigma = \epsilon_0 E_3 = -qa/(2\pi (a^2 + \varrho^2)^{3/2})$ has total $\int_{\mathbb R^2} \sigma = -q$. The force on $q$ from the induced charge equals the Coulomb force of the image: magnitude $q^2/(4\pi\epsilon_0 (2a)^2)$, directed toward the plane.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
-
 ## Expansion
 
 Harmonicity follows from that of $1/|x|$ and translation. On $x_3 = 0$ the two distances are equal. Differentiating gives each charge's normal field $-qa/(4\pi\epsilon_0 (a^2 + \varrho^2)^{3/2})$, which add. The total induced charge is $-qa \int_0^\infty \varrho (a^2 + \varrho^2)^{-3/2} d\varrho = -q$. The field of $\sigma$ in the upper half-space equals the field of the image there, which gives the force. That $\phi$ is the only potential with these properties is the uniqueness theorem of electrostatics on the half-space; the source takes it for granted.
+
+Proof prerequisites:
+
+- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
 
 ## Sources
 
