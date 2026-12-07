@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/753.lean` (google-deepmind/formal-conjectures, commit
+a7daf4f79d12490e88adee51e51ce0fac3b24bd7):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.AlonComplementaryListColoring
