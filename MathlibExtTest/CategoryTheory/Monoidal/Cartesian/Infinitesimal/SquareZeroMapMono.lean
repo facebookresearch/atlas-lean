@@ -79,6 +79,24 @@ as a square-zero point. -/
 example : red16.hom (2 : ZMod 16) = 0 ∧ (2 : ZMod 16) ^ 2 ≠ 0 ∧ (2 : ZMod 16) ^ 4 = 0 := by
   decide
 
+/-- The same reduction fails carrier cancellation: the point with value `2` at `true`
+and `0` at `false` has the same composite as the zero carrier point. -/
+example : ¬ Mono red16.hom := by
+  let two : Bool ⟶ ZMod 16 := TypeCat.ofHom fun t ↦ if t then 2 else 0
+  let z : Bool ⟶ ZMod 16 := 0
+  have same : two ≫ red16.hom = z ≫ red16.hom := by
+    apply ConcreteCategory.hom_ext
+    intro t
+    change r16 (if t then 2 else 0) = r16 0
+    cases t <;> decide
+  have distinct : two ≠ z := by
+    intro h
+    have hv := congrArg (fun p : Bool ⟶ ZMod 16 ↦ p true) h
+    change (2 : ZMod 16) = 0 at hv
+    exact (by decide : (2 : ZMod 16) ≠ 0) hv
+  intro h
+  exact distinct ((cancel_mono red16.hom).mp same)
+
 private abbrev eight := varying (8 : ZMod 16) (by decide)
 
 /-- The native disk map of the nil-kernel reduction directly collides with its zero point. -/
