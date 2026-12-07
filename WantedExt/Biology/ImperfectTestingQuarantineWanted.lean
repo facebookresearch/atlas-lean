@@ -34,7 +34,8 @@ structure Parameters where
   σB : ℝ
   τB : ℝ
 
-/-- The non-quarantined mixing population; coordinates are `(S, Q_S, I, Q_I, R, Q_R)`. -/
+/-- The mixing population `N - Q_S - Q_I - Q_R`: the population `N` minus the three quarantined
+compartments. Coordinates are `(S, Q_S, I, Q_I, R, Q_R)`. -/
 def mixingPopulation (p : Parameters) (x : Fin 6 → ℝ) : ℝ :=
   p.N - x 1 - x 3 - x 5
 
@@ -42,8 +43,15 @@ def mixingPopulation (p : Parameters) (x : Fin 6 → ℝ) : ℝ :=
 def totalPopulation (x : Fin 6 → ℝ) : ℝ :=
   x 0 + x 1 + x 2 + x 3 + x 4 + x 5
 
-/-- The diagnostic-test SIR vector field, in coordinate order `(S, Q_S, I, Q_I, R, Q_R)`.
-Transmission is defined on the domain `mixingPopulation p x > 0`. -/
+/-- The diagnostic-test SIR vector field, in coordinate order `(S, Q_S, I, Q_I, R, Q_R)`. With
+`M = N - Q_S - Q_I - Q_R`, its components are
+`S' = -β S I / M + α R + φ (1 - τ_B) Q_S - ρ (1 - τ_A) S`,
+`Q_S' = ρ (1 - τ_A) S - φ (1 - τ_B) Q_S`,
+`I' = β S I / M - ρ σ_A I - γ I`,
+`Q_I' = ρ σ_A I - γ Q_I`,
+`R' = γ (I + Q_I) - ρ (1 - τ_A) R + φ σ_B Q_R - α R` and
+`Q_R' = ρ (1 - τ_A) R - φ σ_B Q_R`.
+Transmission is defined on the domain `M > 0`. -/
 noncomputable def vectorField (p : Parameters) (x : Fin 6 → ℝ) : Fin 6 → ℝ :=
   ![-p.β * x 0 * x 2 / mixingPopulation p x + p.α * x 4 +
       p.φ * (1 - p.τB) * x 1 - p.ρ * (1 - p.τA) * x 0,
@@ -54,11 +62,13 @@ noncomputable def vectorField (p : Parameters) (x : Fin 6 → ℝ) : Fin 6 → �
       p.φ * p.σB * x 5 - p.α * x 4,
     p.ρ * (1 - p.τA) * x 4 - p.φ * p.σB * x 5]
 
-/-- Appearance of new infections in infected coordinates `(I, Q_I)`. -/
+/-- The appearance of new infections in the infected coordinates `(I, Q_I)`:
+`(β S I / (N - Q_S - Q_I - Q_R), 0)`, so new infections enter only `I`. -/
 noncomputable def newInfections (p : Parameters) (x : Fin 6 → ℝ) : Fin 2 → ℝ :=
   ![p.β * x 0 * x 2 / mixingPopulation p x, 0]
 
-/-- Net transfers other than new infections, with infected dynamics `ℱ - 𝒱`. -/
+/-- The net transfers other than new infections in the infected coordinates `(I, Q_I)`:
+`(ρ σ_A I + γ I, γ Q_I - ρ σ_A I)`. -/
 def infectionTransfers (p : Parameters) (x : Fin 6 → ℝ) : Fin 2 → ℝ :=
   ![p.ρ * p.σA * x 2 + p.γ * x 2, p.γ * x 3 - p.ρ * p.σA * x 2]
 
