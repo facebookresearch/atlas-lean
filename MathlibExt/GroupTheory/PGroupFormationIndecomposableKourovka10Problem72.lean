@@ -24,7 +24,8 @@ We prove that the formation of all finite `p`-groups is indecomposable.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.72 (L. A.
-Shemetkov). UnsolvedMath record UM-00700687 (`KOU-10.72`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700687 (`KOU-10.72`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A formation is an isomorphism-closed class of finite groups (in `Type`) that contains the trivial
 group and is closed under quotients and subdirect products; the product is Gaschütz's `𝔉 ∘ 𝔊` (`G ∈

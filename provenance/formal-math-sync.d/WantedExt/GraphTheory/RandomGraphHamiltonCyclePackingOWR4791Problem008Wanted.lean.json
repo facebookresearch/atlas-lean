@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RandomGraphHamiltonCyclePackingOWR4791Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0343ad7e9adb73b865724832f05c4d545e793bb38b5ed037aeb379364a39a77e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "928f0850c31543a088638be5be9930b0ab43c3c8ed6fac98ccbc79ade00c97e4"}
+  ]
+}
