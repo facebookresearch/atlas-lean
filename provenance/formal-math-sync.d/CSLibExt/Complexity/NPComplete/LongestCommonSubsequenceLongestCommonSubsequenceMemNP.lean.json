@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/LongestCommonSubsequenceLongestCommonSubsequenceMemNP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff23d42556fb1d36ec91a7d8951ab3d00249a32bf1ab96d9729c45791459b8af", "rationale": "Moved `LongestCommonSubsequenceInstance`, `LongestCommonSubsequenceFeasible`, `longestCommonSubsequenceDec` from WantedExt/Complexity/NPComplete/LongestCommonSubsequenceWanted.lean when `longestCommonSubsequence_mem_NP` was proved, preserving their names, definitions and statements. Also: The definitions now live in CSLibExt/Complexity/NPComplete/LongestCommonSubsequenceDefs.lean, which this module imports."}
+  ]
+}

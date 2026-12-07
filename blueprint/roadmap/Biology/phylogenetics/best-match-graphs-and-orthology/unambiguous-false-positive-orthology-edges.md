@@ -21,6 +21,8 @@ For an edge of a BMG it does not depend on the explaining tree (Lemma 11).
 ## Depends on
 
 - [Best match graph of a leaf-colored tree](best-match-graph.md)
+- [Is Best Match Graph](informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
+- [Orthology is contained in the reciprocal best match graph](reciprocal-best-matches-and-orthology/orthology-is-contained-in-the-reciprocal-best-match-graph.md)
 
 ## Expansion
 
