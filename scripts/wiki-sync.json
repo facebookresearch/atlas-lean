@@ -151119,6 +151119,7 @@
 "MetaMathlibExt.exists_gammaZero_pow_eq_single": "fc2522c0b79c0545",
 "MetaMathlibExt.exists_gammaZero_pow_eq_single_zmod": "bb94ff072f7c999c",
 "MetaMathlibExt.exists_generalizedTribonacci_basis": "7d8859e43db65c78",
+"MetaMathlibExt.exists_globalMinimalModel_unique": "63aea011b7d4a914",
 "MetaMathlibExt.exists_goldenRatio_nicomachean_sequence": "49be7f2f80126d86",
 "MetaMathlibExt.exists_goldenRatio_pow_ge_factorial": "f89a15703b637995",
 "MetaMathlibExt.exists_gridLRamseyProperty": "34884b634d00c9ba",
