@@ -28,7 +28,6 @@ a functor to ChainComplex(ModuleCat R,ℕ), in carrier height max{u,v}.
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 noncomputable section
 

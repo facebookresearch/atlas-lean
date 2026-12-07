@@ -52,6 +52,19 @@
 - [Gale-Shapley serves every preference profile with $n$ proposers and $n$ receivers](exists-rankings-gs-matching.md)
 - [Deferred acceptance is a man-optimal stable mechanism](exists-is-man-optimal-stable-mechanism.md)
 
+## Rankings, preference orders and the Gale–Shapley matching
+
+- [A ranking is determined by its preference order](to-order-injective.md)
+- [Rankings and preference orders correspond one to one](ranking-equiv.md)
+- [The correspondence sends a ranking to its preference order](ranking-equiv-apply.md)
+- [Rank-function orders are ranking orders](rank-order-eq-to-order.md)
+- [The men's preferences of a profile are the proposers' preferences of its rankings](man-prefs-eq-mprefs.md)
+- [The women's preferences of a profile are the receivers' preferences of its rankings](woman-prefs-eq-wprefs.md)
+- [The Gale–Shapley matching is a stable matching of its profile](is-stable-matching-gs-matching.md)
+- [The Gale–Shapley matching is man-optimal stable](is-man-optimal-stable-gs-matching.md)
+- [The man-optimal stable matching is the Gale–Shapley matching](is-man-optimal-stable-iff-eq-gs-matching.md)
+- [Receiver-proposing deferred acceptance is stable](is-stable-gs-matching-symm.md)
+
 ## Related topics
 
 - [Stable matching mechanisms and incentives](../../../../GameTheory/matching-markets/stable-matching-mechanisms-and-incentives/README.md): deferred acceptance read as a mechanism, and its incentive properties (Roth 1982).

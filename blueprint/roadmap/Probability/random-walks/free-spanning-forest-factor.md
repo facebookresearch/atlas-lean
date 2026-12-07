@@ -8,7 +8,7 @@ Take any increasing exhaustion by nonempty finite connected subgraphs of $G$ who
 
 ## Depends on
 
-- [Graph-coded free spanning-forest cylinder law](free-spanning-forest-cylinder-law.md)
+- [Free uniform spanning forest factor rule](free-spanning-forests/free-spanning-forest-cylinder-law.md)
 
 ## Expansion
 

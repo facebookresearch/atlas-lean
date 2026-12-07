@@ -1,4 +1,4 @@
-# Kasai's algorithm runs in linear time
+# Kasai's algorithm has cost at most $4n$
 
 Let $\alpha$ be a type with decidable equality, $s$ a list of length $n$ over $\alpha$, and $sa$ any
 permutation of $0, 1, \dots, n - 1$. Then [Kasai's algorithm](kasai.md) on $s$ and $sa$ has cost at

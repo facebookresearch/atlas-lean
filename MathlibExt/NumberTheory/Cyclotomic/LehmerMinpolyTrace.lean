@@ -17,6 +17,26 @@ import Mathlib.RingTheory.SimpleRing.Principal
 
 namespace MetaMathlibExt
 
+/-- Let `x` be an element of a field `K` of characteristic zero, integral over `ℤ`, with
+`x ^ n = 1` for some `0 < n`. Then the minimal polynomial of `x + x⁻¹` over `ℤ` equals that of
+`r + r ^ (n - 1)`, where `r` is the root of `AdjoinRoot (minpoly ℤ x)`. -/
+private theorem minpoly_add_inv_eq_minpoly_root {K : Type*} [Field K] [CharZero K] {n : ℕ}
+    (hn : 0 < n) {x : K} (hpow : x ^ n = 1) (hint : IsIntegral ℤ x) :
+    minpoly ℤ (x + x⁻¹) = minpoly ℤ (AdjoinRoot.root (minpoly ℤ x) +
+      AdjoinRoot.root (minpoly ℤ x) ^ (n - 1)) := by
+  have hinv : x⁻¹ = x ^ (n - 1) :=
+    (eq_inv_of_mul_eq_one_right ((mul_pow_sub_one hn.ne' x).trans hpow)).symm
+  -- The embedding `AdjoinRoot (minpoly ℤ x) → K` sending the root to `x`.
+  let φ : AdjoinRoot (minpoly ℤ x) →ₐ[ℤ] K :=
+    (Algebra.adjoin ℤ ({x} : Set K)).val.comp (minpoly.equivAdjoin hint).toAlgHom
+  have hφinj : Function.Injective φ :=
+    Subtype.coe_injective.comp (minpoly.equivAdjoin hint).injective
+  have hroot : φ (AdjoinRoot.root (minpoly ℤ x)) = x := by
+    change ((minpoly.equivAdjoin hint) (AdjoinRoot.root (minpoly ℤ x)) : K) = x
+    rw [minpoly.coe_equivAdjoin hint]
+    exact AdjoinRoot.Minpoly.coe_toAdjoin_mk_X
+  rw [← minpoly.algHom_eq φ hφinj, map_add, map_pow, hroot, hinv]
+
 private theorem minpoly_add_inv_eq_of_minpoly_eq {K : Type*} [Field K] [CharZero K]
     {L : Type*} [Field L] [CharZero L] {n : ℕ} (hn : 0 < n)
     {zeta : K} {omega : L}
@@ -24,102 +44,8 @@ private theorem minpoly_add_inv_eq_of_minpoly_eq {K : Type*} [Field K] [CharZero
     (hmin : minpoly ℤ zeta = minpoly ℤ omega)
     (hintK : IsIntegral ℤ zeta) (hintC : IsIntegral ℤ omega) :
     minpoly ℤ (zeta + zeta⁻¹) = minpoly ℤ (omega + omega⁻¹) := by
-  have memK0 : zeta ∈ Algebra.adjoin ℤ ({zeta} : Set K) :=
-    Algebra.self_mem_adjoin_singleton ℤ zeta
-  have memC0 : omega ∈ Algebra.adjoin ℤ ({omega} : Set L) :=
-    Algebra.self_mem_adjoin_singleton ℤ omega
-  have memK : zeta + zeta ^ (n - 1) ∈ Algebra.adjoin ℤ ({zeta} : Set K) :=
-    add_mem memK0 (pow_mem memK0 (n - 1))
-  have memC : omega + omega ^ (n - 1) ∈ Algebra.adjoin ℤ ({omega} : Set L) :=
-    add_mem memC0 (pow_mem memC0 (n - 1))
-  have hn1 : n - 1 + 1 = n := by omega
-  have hinvK : zeta⁻¹ = zeta ^ (n - 1) := by
-    have h1 : zeta ^ (n - 1) * zeta = 1 := by
-      rw [← pow_succ, hn1]
-      exact hpowK
-    exact (eq_inv_of_mul_eq_one_left h1).symm
-  have hinvC : omega⁻¹ = omega ^ (n - 1) := by
-    have h1 : omega ^ (n - 1) * omega = 1 := by
-      rw [← pow_succ, hn1]
-      exact hpowC
-    exact (eq_inv_of_mul_eq_one_left h1).symm
-  have hrootK : (minpoly.equivAdjoin hintK) (AdjoinRoot.root (minpoly ℤ zeta)) =
-      (⟨zeta, memK0⟩ : ↥(Algebra.adjoin ℤ ({zeta} : Set K))) := by
-    have h1 := minpoly.coe_equivAdjoin hintK
-    have h2 := AdjoinRoot.Minpoly.coe_toAdjoin_mk_X (R := ℤ) (S := K) (x := zeta)
-    apply Subtype.ext
-    change ((minpoly.equivAdjoin hintK) (AdjoinRoot.root (minpoly ℤ zeta)) : K) = zeta
-    rw [h1]
-    exact h2
-  have hrootC : (minpoly.equivAdjoin hintC) (AdjoinRoot.root (minpoly ℤ omega)) =
-      (⟨omega, memC0⟩ : ↥(Algebra.adjoin ℤ ({omega} : Set L))) := by
-    have h1 := minpoly.coe_equivAdjoin hintC
-    have h2 := AdjoinRoot.Minpoly.coe_toAdjoin_mk_X (R := ℤ) (S := L) (x := omega)
-    apply Subtype.ext
-    change ((minpoly.equivAdjoin hintC) (AdjoinRoot.root (minpoly ℤ omega)) : L) = omega
-    rw [h1]
-    exact h2
-  have keyK : ∀ {Q : Polynomial ℤ} (_ : minpoly ℤ zeta = Q),
-      ∃ e : AdjoinRoot Q ≃ₐ[ℤ] ↥(Algebra.adjoin ℤ ({zeta} : Set K)),
-        e (AdjoinRoot.root Q) = ⟨zeta, memK0⟩ := by
-    intro Q hQ
-    subst hQ
-    exact ⟨minpoly.equivAdjoin hintK, hrootK⟩
-  have keyC : ∀ {Q : Polynomial ℤ} (_ : minpoly ℤ omega = Q),
-      ∃ e : AdjoinRoot Q ≃ₐ[ℤ] ↥(Algebra.adjoin ℤ ({omega} : Set L)),
-        e (AdjoinRoot.root Q) = ⟨omega, memC0⟩ := by
-    intro Q hQ
-    subst hQ
-    exact ⟨minpoly.equivAdjoin hintC, hrootC⟩
-  obtain ⟨eK, hK⟩ := keyK hmin
-  obtain ⟨eC, hC⟩ := keyC rfl
-  have hgen : (eK.symm.trans eC) ⟨zeta, memK0⟩ = ⟨omega, memC0⟩ := by
-    have hsymm : eK.symm ⟨zeta, memK0⟩ = AdjoinRoot.root (minpoly ℤ omega) := by
-      have h := congrArg (⇑eK.symm) hK
-      rw [AlgEquiv.symm_apply_apply] at h
-      exact h.symm
-    calc (eK.symm.trans eC) ⟨zeta, memK0⟩ = eC (eK.symm ⟨zeta, memK0⟩) := rfl
-      _ = eC (AdjoinRoot.root (minpoly ℤ omega)) := by rw [hsymm]
-      _ = ⟨omega, memC0⟩ := hC
-  have htrace : (eK.symm.trans eC) ⟨zeta + zeta ^ (n - 1), memK⟩ =
-      ⟨omega + omega ^ (n - 1), memC⟩ := by
-    have hdecompK : (⟨zeta + zeta ^ (n - 1), memK⟩ :
-        ↥(Algebra.adjoin ℤ ({zeta} : Set K))) =
-        ⟨zeta, memK0⟩ + ⟨zeta, memK0⟩ ^ (n - 1) := Subtype.ext (by simp)
-    have hdecompC : (⟨omega, memC0⟩ + ⟨omega, memC0⟩ ^ (n - 1) :
-        ↥(Algebra.adjoin ℤ ({omega} : Set L))) = ⟨omega + omega ^ (n - 1), memC⟩ :=
-      Subtype.ext (by simp)
-    calc (eK.symm.trans eC) ⟨zeta + zeta ^ (n - 1), memK⟩
-        = (eK.symm.trans eC) (⟨zeta, memK0⟩ + ⟨zeta, memK0⟩ ^ (n - 1)) := by
-          rw [hdecompK]
-      _ = (eK.symm.trans eC) ⟨zeta, memK0⟩ +
-          ((eK.symm.trans eC) ⟨zeta, memK0⟩) ^ (n - 1) := by rw [map_add, map_pow]
-      _ = ⟨omega, memC0⟩ + ⟨omega, memC0⟩ ^ (n - 1) := by rw [hgen]
-      _ = ⟨omega + omega ^ (n - 1), memC⟩ := hdecompC
-  have msub : minpoly ℤ (⟨zeta + zeta ^ (n - 1), memK⟩ :
-      ↥(Algebra.adjoin ℤ ({zeta} : Set K))) =
-      minpoly ℤ (⟨omega + omega ^ (n - 1), memC⟩ :
-        ↥(Algebra.adjoin ℤ ({omega} : Set L))) := by
-    have h := minpoly.algEquiv_eq (eK.symm.trans eC) ⟨zeta + zeta ^ (n - 1), memK⟩
-    rw [htrace] at h
-    exact h.symm
-  have downK : minpoly ℤ (zeta + zeta ^ (n - 1)) =
-      minpoly ℤ (⟨zeta + zeta ^ (n - 1), memK⟩ :
-        ↥(Algebra.adjoin ℤ ({zeta} : Set K))) :=
-    minpoly.algHom_eq (Subalgebra.val (Algebra.adjoin ℤ ({zeta} : Set K)))
-      Subtype.coe_injective ⟨zeta + zeta ^ (n - 1), memK⟩
-  have downC : minpoly ℤ (omega + omega ^ (n - 1)) =
-      minpoly ℤ (⟨omega + omega ^ (n - 1), memC⟩ :
-        ↥(Algebra.adjoin ℤ ({omega} : Set L))) :=
-    minpoly.algHom_eq (Subalgebra.val (Algebra.adjoin ℤ ({omega} : Set L)))
-      Subtype.coe_injective ⟨omega + omega ^ (n - 1), memC⟩
-  calc minpoly ℤ (zeta + zeta⁻¹) = minpoly ℤ (zeta + zeta ^ (n - 1)) := by rw [hinvK]
-    _ = minpoly ℤ (⟨zeta + zeta ^ (n - 1), memK⟩ :
-      ↥(Algebra.adjoin ℤ ({zeta} : Set K))) := downK
-    _ = minpoly ℤ (⟨omega + omega ^ (n - 1), memC⟩ :
-      ↥(Algebra.adjoin ℤ ({omega} : Set L))) := msub
-    _ = minpoly ℤ (omega + omega ^ (n - 1)) := downC.symm
-    _ = minpoly ℤ (omega + omega⁻¹) := by rw [hinvC]
+  rw [minpoly_add_inv_eq_minpoly_root hn hpowK hintK,
+    minpoly_add_inv_eq_minpoly_root hn hpowC hintC, hmin]
 
 /-- **The real cyclotomic polynomial is the minimal polynomial of $\zeta + \zeta^{-1}$.** Let $K$
 be a field of characteristic zero, let $n > 2$ be a natural number, and let $\zeta \in K$ be a

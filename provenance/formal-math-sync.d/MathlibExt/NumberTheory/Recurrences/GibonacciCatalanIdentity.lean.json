@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/GibonacciCatalanIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ca5164976e7321acd35a7a7e0f6e880ac52a42131ab49cdcf6d27160b88ffe0", "rationale": "Moved and proved Adegoke Proposition 43, equation (147), from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean, preserving the name, statement, and ATLAS-edited docstring whose backport is still pending (Atlas wiki audit, #986). The upstream digest is for the original wanted module. Also: Move and prove Adegoke’s two-sequence Catalan-type identity (Proposition 45) with its original statement and public re-export.", "upstream_sha256": "6f9335f8eb5c4c34e6b006efe3ff94412a5031b46d8be6a5501c4d6b5f948e1a"}
+  ]
+}

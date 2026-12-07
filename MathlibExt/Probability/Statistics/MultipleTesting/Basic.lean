@@ -40,6 +40,9 @@ error rate (FWER) is the probability of this event.
   bounded count is valid unconditionally.
 * `falseDiscoveryProportion_nonneg`, `falseDiscoveryProportion_le_one`, `fdp_eq_sum`.
 * `valid_measureReal_le`: the real-valued form of validity.
+* `isValidPValue_iff_forall_mem_Ioo`: for a probability measure or the zero measure, validity for
+  every `t ∈ [0, 1]` is equivalent to validity for every `ε ∈ (0, 1)`, the condition that defines a
+  p-variable in Vovk and Wang (2020), Eq. (4).
 * `stepUpIndex`: the step-up index for a fixed threshold sequence `c`, with `stepUpIndex_le`,
   `stepUpIndex_le_numBelow`, `le_stepUpIndex`, `numBelow_stepUpIndex`, `stepUpIndex_eq_sup`.
 * `numBelow_update_le`, `numBelow_update_eq`, `stepUp_leave_one_out`: replacing one p-value by `0`
@@ -51,6 +54,9 @@ error rate (FWER) is the probability of this event.
 
 * E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer (2005),
   §3.3 (p-values) and §9.1 (multiple testing).
+* V. Vovk and R. Wang, *Combining p-values via averaging*, Biometrika 107 (2020),
+  <https://doi.org/10.1093/biomet/asaa027>, Eq. (4) (p-variables); numbering of the preprint
+  <https://arxiv.org/abs/1212.4966>, version 5.
 -/
 
 @[expose] public section
@@ -77,39 +83,6 @@ theorem isValidPValue_of_hasLaw_uniform {μ : Measure Ω} {X : Ω → ℝ}
   calc volume (Set.Iic t ∩ Set.Icc 0 1) ≤ volume (Set.Icc 0 t) :=
         measure_mono fun x hx => ⟨hx.2.1, hx.1⟩
     _ = ENNReal.ofReal t := by simp
-
-/-- **Validity from conditional validity.** Let `S` be a measurable count that is at most `N`
-almost surely, and let `P` agree with `q (S ω)` wherever `S ω ≤ N`. If each `q t` is a valid
-p-value conditionally on `S = t` (for `t ≤ N`), then `P` is valid under `μ`.
-
-This is the law of total probability: `μ {P ≤ s} ≤ ∑ₜ μ {S = t} μ[P ≤ s | S = t] ≤ s`. -/
-theorem isValidPValue_of_forall_cond {μ : Measure Ω} [IsProbabilityMeasure μ] {S : Ω → ℕ}
-    (hS : Measurable S) {N : ℕ} (hSN : ∀ᵐ ω ∂μ, S ω ≤ N) {P : Ω → ℝ} {q : ℕ → Ω → ℝ}
-    (hPq : ∀ ω, S ω ≤ N → P ω = q (S ω) ω)
-    (hq : ∀ t ≤ N, IsValidPValue (μ[|S ⁻¹' {t}]) (q t)) : IsValidPValue μ P := by
-  intro s hs
-  have hsub : {ω | P ω ≤ s} ≤ᵐ[μ]
-      (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t} ∩ {ω | q t ω ≤ s} : Set Ω) := by
-    filter_upwards [hSN] with ω hω hP
-    simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-      Set.mem_ofPred_eq, Finset.mem_range, exists_prop]
-    exact ⟨S ω, Nat.lt_succ_of_le hω, rfl, by rwa [← hPq ω hω]⟩
-  have hdisj : (Finset.range (N + 1) : Set ℕ).PairwiseDisjoint fun t => S ⁻¹' {t} :=
-    fun a _ b _ hab => Set.disjoint_left.2 fun ω ha hb => hab (ha.symm.trans hb)
-  calc μ {ω | P ω ≤ s}
-      ≤ μ (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t} ∩ {ω | q t ω ≤ s}) := measure_mono_ae hsub
-    _ ≤ ∑ t ∈ Finset.range (N + 1), μ (S ⁻¹' {t} ∩ {ω | q t ω ≤ s}) := measure_biUnion_finset_le _ _
-    _ = ∑ t ∈ Finset.range (N + 1), μ[{ω | q t ω ≤ s} | S ⁻¹' {t}] * μ (S ⁻¹' {t}) :=
-        Finset.sum_congr rfl fun t _ =>
-          (cond_mul_eq_inter (hS (measurableSet_singleton t)) _ μ).symm
-    _ ≤ ∑ t ∈ Finset.range (N + 1), ENNReal.ofReal s * μ (S ⁻¹' {t}) := by
-        gcongr with t ht
-        exact hq t (Nat.lt_succ_iff.1 (Finset.mem_range.1 ht)) s hs
-    _ = ENNReal.ofReal s * μ (⋃ t ∈ Finset.range (N + 1), S ⁻¹' {t}) := by
-        rw [← Finset.mul_sum,
-          measure_biUnion_finset hdisj fun t _ => hS (measurableSet_singleton t)]
-    _ ≤ ENNReal.ofReal s * 1 := by gcongr; exact prob_le_one
-    _ = ENNReal.ofReal s := mul_one _
 
 /-- **Validity from conditional validity, unbounded count.** Let `S` be a measurable count and
 let `P` agree almost everywhere with `q (S ω)`. If each `q t` is a valid p-value conditionally on
@@ -147,6 +120,22 @@ theorem isValidPValue_of_forall_cond_of_ne_zero {μ : Measure Ω} [IsProbability
         rw [ENNReal.tsum_mul_left, measure_iUnion hdisj hSm]
     _ ≤ ENNReal.ofReal s * 1 := by gcongr; exact prob_le_one
     _ = ENNReal.ofReal s := mul_one _
+
+/-- **Validity from conditional validity.** Let `S` be a measurable count that is at most `N`
+almost surely, and let `P` agree with `q (S ω)` wherever `S ω ≤ N`. If each `q t` is a valid
+p-value conditionally on `S = t` (for `t ≤ N`), then `P` is valid under `μ`.
+
+This is the law of total probability: `μ {P ≤ s} ≤ ∑ₜ μ {S = t} μ[P ≤ s | S = t] ≤ s`. -/
+theorem isValidPValue_of_forall_cond {μ : Measure Ω} [IsProbabilityMeasure μ] {S : Ω → ℕ}
+    (hS : Measurable S) {N : ℕ} (hSN : ∀ᵐ ω ∂μ, S ω ≤ N) {P : Ω → ℝ} {q : ℕ → Ω → ℝ}
+    (hPq : ∀ ω, S ω ≤ N → P ω = q (S ω) ω)
+    (hq : ∀ t ≤ N, IsValidPValue (μ[|S ⁻¹' {t}]) (q t)) : IsValidPValue μ P := by
+  refine isValidPValue_of_forall_cond_of_ne_zero hS (P := P) (q := q)
+    (by filter_upwards [hSN] with ω hω using hPq ω hω) fun t ht => hq t ?_
+  -- Only `t ≤ N` can have positive probability, since `S ≤ N` almost surely.
+  by_contra! hNt
+  have hnull : μ {ω | ¬ S ω ≤ N} = 0 := ae_iff.1 hSN
+  exact ht (measure_mono_null (fun ω (hω : S ω = t) => not_le.2 (hω ▸ hNt)) hnull)
 
 /-- The number of p-values that are at most `t`. -/
 noncomputable def numBelow (p : Fin m → ℝ) (t : ℝ) : ℕ :=
@@ -195,6 +184,29 @@ theorem valid_measureReal_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : Ω → ℝ} (hX : IsValidPValue μ X) {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     μ.real {ω | X ω ≤ t} ≤ t :=
   ENNReal.toReal_le_of_le_ofReal ht₀ (hX t ⟨ht₀, ht₁⟩)
+
+/-- **Valid p-values: the open unit interval suffices.** Let $\mu$ be a probability measure or
+the zero measure. A real random variable $X$ is a valid p-value under $\mu$, that is
+$\mu(X \le t) \le t$ for every $t \in [0, 1]$, if and only if
+$\mu(X \le \varepsilon) \le \varepsilon$ for every $\varepsilon \in (0, 1)$: the defining
+condition (4) of a p-variable in Vovk and Wang (2020). -/
+theorem isValidPValue_iff_forall_mem_Ioo {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
+    {X : Ω → ℝ} :
+    IsValidPValue μ X ↔ ∀ ε ∈ Set.Ioo (0 : ℝ) 1, μ {ω | X ω ≤ ε} ≤ ENNReal.ofReal ε := by
+  refine ⟨fun h ε hε => h ε (Set.Ioo_subset_Icc_self hε), fun h t ht => ?_⟩
+  rcases ht.2.eq_or_lt with rfl | ht1
+  · simpa using prob_le_one
+  rcases ht.1.eq_or_lt with rfl | ht0
+  · rw [ENNReal.ofReal_zero]
+    refine ENNReal.le_of_forall_pos_le_add fun δ hδ _ => ?_
+    have hε : min (δ : ℝ) (1 / 2) ∈ Set.Ioo (0 : ℝ) 1 :=
+      ⟨lt_min (by exact_mod_cast hδ) (by norm_num), (min_le_right _ _).trans_lt (by norm_num)⟩
+    calc μ {ω | X ω ≤ 0} ≤ μ {ω | X ω ≤ min (δ : ℝ) (1 / 2)} :=
+          measure_mono fun ω (hω : X ω ≤ 0) => hω.trans hε.1.le
+      _ ≤ ENNReal.ofReal (min (δ : ℝ) (1 / 2)) := h _ hε
+      _ ≤ ENNReal.ofReal δ := ENNReal.ofReal_le_ofReal (min_le_left _ _)
+      _ = 0 + δ := by rw [ENNReal.ofReal_coe_nnreal, zero_add]
+  · exact h t ⟨ht0, ht1⟩
 
 /-- The FDP as a sum over true nulls of the per-hypothesis contributions
 `1[i ∈ R] / max |R| 1`. -/

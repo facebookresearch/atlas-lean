@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PedOverpartitionsDissectionsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "830488ecaa0d970c66440748feb091aefe52685dce41dcfa601c65680006a6aa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986). Also: Move the proved `qEulerProduct_sq_div_three_dissection` to MathlibExt/Combinatorics/Enumerative/Partition/EulerQuotientThreeDissection.lean and re-export it here. Also: Move the proved `qEulerProduct_fourth_two_dissection` to MathlibExt/Combinatorics/Enumerative/Partition/QEulerProductFourthTwoDissection.lean and re-export it here. Also: Move the proved `qPochhammerInf_five_dissection` to MathlibExt/NumberTheory/RamanujanFiveDissection.lean and re-export it here. Also: Move the proved `qPochhammerInf_seven_dissection` to MathlibExt/NumberTheory/PedOverpartitionsDissectionsQPochhammerInfSevenDissection.lean and re-export it here.", "upstream_sha256": "bb61f95730550771b0ddf91d9b69c4a177da149c239bf3119fa3ad9652fa6d0a"}
+  ]
+}

@@ -8,17 +8,13 @@ $$
 f(x^*) - f(x) \le \ell(x, x^*).
 $$
 
-Then $f$ attains its maximum $f^* = f(x^*) = \max_{\mathcal X} f$. The condition is a one-sided Lipschitz condition at
-$x^*$ only: it bounds how fast $f$ decreases near $x^*$, and $f$ may be discontinuous elsewhere.
+The condition says that $f$ does not decrease too fast around the maximizer $x^*$; the sources call it a locally
+one-sided Lipschitz assumption.
 
 ## Sources
 
-- R. Munos, *Optimistic optimization of a deterministic function without the knowledge of its smoothness*, Advances
-  in Neural Information Processing Systems 24 (NeurIPS 2011), Assumption 2.
+- R. Munos, *Optimistic optimization of a deterministic function without the knowledge of its smoothness*, Advances in
+  Neural Information Processing Systems 24 (NeurIPS 2011), Assumption 2 and the remark after it.
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.2.2, Assumption 2 and Figure 3.5.
-
-## Depends on
-
-- [Semi-metric](semi-metric.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/GameTheory/SnortKnightGraph.lean", "published_sha256": "80f694b75f9c2187716e77963f2b28f20d8819742342797a5901e875f0d9dbaa", "rationale": "Move the knight graph and its decidable adjacency instance from WantedExt/GraphTheory/SnortOppositionsWanted.lean and prove the Peaceable Knights parity criterion (Theorem 9), preserving the existing declaration names, statements and docstrings."}
+  ]
+}

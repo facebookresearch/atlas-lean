@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GoldenRatioBinomialSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3e9a7469c12cba870aa64fa581a908eab05bee9d4150771007129acf303387cf", "rationale": "Prove Farhi’s golden-ratio series using Ramanujan’s convergent Lagrange series. Move the existing statement and docstring unchanged to MathlibExt and keep the public re-export."}
+  ]
+}

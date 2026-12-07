@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageDegenerateSecondOrderSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c544a5b4dab7dd38237ca9baf1fa3811bfc0b3faf3eda314e6dda6b8029d4d48", "rationale": "Moved `lucasAllAveragesIntegral` from WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean when `degenerate_secondOrder_sums` was proved, preserving their names, definitions and statements. Also: Re-export lucasAllAveragesIntegral from the already imported LucasPeriodAverage module. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

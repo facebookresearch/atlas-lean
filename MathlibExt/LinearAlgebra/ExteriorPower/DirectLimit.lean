@@ -19,6 +19,7 @@ public import MathlibExt.LinearAlgebra.ExteriorAlgebra.DirectLimit
 For a coherent system of `R`-modules over a nonempty directed preorder and every `n : ℕ`, the
 comparison `lim_i Λ^n_R M_i → Λ^n_R(lim_i M_i)` sends the class of a stage element to its
 exterior image under the stage map.
+The source Module.DirectLimit uses the supplied index-equality decision.
 
 Every finite tuple in the module limit has representatives in one common stage. This gives the
 wedge formula, and the comparison is both injective and surjective, hence an `R`-linear
@@ -36,18 +37,16 @@ universe u v w
 namespace exteriorPower
 
 variable (R : Type u) [CommRing R]
-  {I : Type v} [Preorder I] [IsDirectedOrder I] [Nonempty I]
+  {I : Type v} [Preorder I]
   (M : I → Type w) [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
   (f : ∀ i j, i ≤ j → M i →ₗ[R] M j) [DirectedSystem M (f · · ·)]
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. For `n : ℕ` and `i≤j`, the homogeneous transition is `exteriorPower.map n f_ij
 : Λ^n_R M_i →ₗ[R] Λ^n_R M_j`. -/
 def directLimitTransition (n : ℕ) (i j : I) (h : i ≤ j) :
     (⋀[R]^n (M i)) →ₗ[R] (⋀[R]^n (M j)) := map n (f i j h)
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 For every `n : ℕ`, the maps `Λ^n f_ij` satisfy identity and composition and form
@@ -70,7 +69,8 @@ instance directLimitTransition_directedSystem (n : ℕ) : DirectedSystem
     exact DFunLike.congr_fun ((map_comp (f i j hij) (f j k hjk)).symm.trans
       (congrArg (map n) h)) x
 
-open Classical in
+variable [IsDirectedOrder I] [Nonempty I] [DecidableEq I]
+
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i
@@ -89,7 +89,6 @@ def directLimitComparison (n : ℕ) :
       exact DFunLike.congr_fun ((map_comp (f i j h) (DirectLimit.Module.of R I M f j)).symm.trans
         (congrArg (map n) hof)) x)
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i
@@ -101,7 +100,7 @@ theorem directLimitComparison_of (n : ℕ) (i : I) (x : ⋀[R]^n (M i)) :
       map n (DirectLimit.Module.of R I M f i) x := by
   rw [directLimitComparison, Module.DirectLimit.lift_of]
 
-open Classical in
+omit [DecidableEq I] in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i
@@ -127,7 +126,6 @@ theorem exists_common_stage (n : ℕ) (a : Fin n → DirectLimit M f) :
       · rw [Fin.cons_succ]
         exact (DirectLimit.Module.of_f).trans (hb q)
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i
@@ -146,7 +144,7 @@ theorem directLimitComparison_surjective (n : ℕ) :
   rw [directLimitComparison_of, map_apply_ιMulti]
   exact congrArg (ιMulti R n) (funext hb)
 
-open Classical in
+omit [DecidableEq I] in
 private theorem powerToAlgebra_compatibility (n : ℕ) (i j : I) (h : i ≤ j) (x : ⋀[R]^n (M i)) :
     ((DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a))
         (ExteriorAlgebra.directLimitTransition R M f) j).toLinearMap.comp
@@ -155,14 +153,15 @@ private theorem powerToAlgebra_compatibility (n : ℕ) (i j : I) (h : i ≤ j) (
         (ExteriorAlgebra.directLimitTransition R M f) i).toLinearMap.comp
       (Submodule.subtype (⋀[R]^n (M i)))) x := by
   change DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a))
-      (ExteriorAlgebra.directLimitTransition R M f) j (map n (f i j h) x : ExteriorAlgebra R (M j)) =
+      (ExteriorAlgebra.directLimitTransition R M f) j (map n (f i j h) x : ExteriorAlgebra R (M j))
+          =
     DirectLimit.Algebra.of (fun a => ExteriorAlgebra R (M a))
       (ExteriorAlgebra.directLimitTransition R M f) i (x : ExteriorAlgebra R (M i))
   rw [coe_map]
   exact DirectLimit.Algebra.of_f (R := R) (G := fun a => ExteriorAlgebra R (M a))
-    (f := ExteriorAlgebra.directLimitTransition R M f) (i := i) (j := j) h (x : ExteriorAlgebra R (M i))
+    (f := ExteriorAlgebra.directLimitTransition R M f) (i := i) (j := j) h (x : ExteriorAlgebra R (M
+        i))
 
-open Classical in
 private def powerToAlgebra (n : ℕ) :
     Module.DirectLimit (fun i => ⋀[R]^n (M i)) (directLimitTransition R M f n) →ₗ[R]
       ExteriorAlgebra.directLimitAlgebra R M f :=
@@ -171,7 +170,6 @@ private def powerToAlgebra (n : ℕ) :
       (ExteriorAlgebra.directLimitTransition R M f) i).toLinearMap.comp (Submodule.subtype _))
     (powerToAlgebra_compatibility R M f n)
 
-open Classical in
 private theorem powerToAlgebra_of (n : ℕ) (i : I) (x : ⋀[R]^n (M i)) :
     powerToAlgebra R M f n
         (Module.DirectLimit.of R I (fun i => ⋀[R]^n (M i)) (directLimitTransition R M f n) i x) =
@@ -180,7 +178,6 @@ private theorem powerToAlgebra_of (n : ℕ) (i : I) (x : ⋀[R]^n (M i)) :
   rw [powerToAlgebra, Module.DirectLimit.lift_of]
   rfl
 
-open Classical in
 private theorem powerToAlgebra_eq_zero (n : ℕ)
     (z : Module.DirectLimit (fun i => ⋀[R]^n (M i)) (directLimitTransition R M f n))
     (hz : powerToAlgebra R M f n z = 0) : z = 0 := by
@@ -202,13 +199,11 @@ private theorem powerToAlgebra_eq_zero (n : ℕ)
       have htransition : directLimitTransition R M f n i j hij x = 0 := hp
       rw [htransition, map_zero]
 
-open Classical in
 private theorem powerToAlgebra_injective (n : ℕ) : Function.Injective (powerToAlgebra R M f n) := by
   intro x y hxy
   have hz : powerToAlgebra R M f n (x - y) = 0 := by rw [map_sub, hxy, sub_self]
   exact sub_eq_zero.mp (powerToAlgebra_eq_zero R M f n (x - y) hz)
 
-open Classical in
 private theorem fromDirectLimit_comp_powerToAlgebra (n : ℕ) :
     (ExteriorAlgebra.fromDirectLimit R M f).toLinearMap.comp (powerToAlgebra R M f n) =
       (Submodule.subtype (⋀[R]^n (DirectLimit M f))).comp (directLimitComparison R M f n) := by
@@ -225,22 +220,22 @@ private theorem fromDirectLimit_comp_powerToAlgebra (n : ℕ) :
   rw [powerToAlgebra_of, ExteriorAlgebra.fromDirectLimit_of, directLimitComparison_of]
   exact (coe_map (DirectLimit.Module.of R I M f i) x).symm
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i
 Λ^n_R M_i` in modules, with stage maps `v_i`. For every `n : ℕ`, `directLimitComparison R M f
 n : C_n → Λ^n_R L` is injective. -/
-theorem directLimitComparison_injective (n : ℕ) : Function.Injective (directLimitComparison R M f n) := by
+theorem directLimitComparison_injective (n : ℕ) : Function.Injective (directLimitComparison R M f n)
+    := by
   intro x y hxy
   apply powerToAlgebra_injective R M f n
   apply (ExteriorAlgebra.directLimitEquiv R M f).injective
   have hx := LinearMap.congr_fun (fromDirectLimit_comp_powerToAlgebra R M f n) x
   have hy := LinearMap.congr_fun (fromDirectLimit_comp_powerToAlgebra R M f n) y
-  exact hx.trans ((congrArg (fun z : ⋀[R]^n (DirectLimit M f) => (z : ExteriorAlgebra R (DirectLimit M f)))
+  exact hx.trans ((congrArg (fun z : ⋀[R]^n (DirectLimit M f) => (z : ExteriorAlgebra R (DirectLimit
+      M f)))
     hxy).trans hy.symm)
 
-open Classical in
 /-- Let `R` be a commutative ring, `I` a preorder, `M_i` be `R`-modules, and `f_ij : M_i →ₗ[R]
 M_j` for `i≤j`. Assume `f_ii=id` and `f_jk ∘ f_ij=f_ik`, so the maps form a `DirectedSystem`.
 Assume `I` nonempty and directed. Write `L=colim_i M_i`, `u_i : M_i → L`, and `C_n=colim_i

@@ -1,6 +1,13 @@
 # Declassification
 
 - [Attacker knowledge for programs with low events](attacker-knowledge.md)
+- [Assignment transition](tr-assign.md)
+- [Transitions into a terminated configuration](tr-terminated-iff.md)
+- [Completed configurations are terminal](terminated-is-terminal.md)
+- [Complete trace of `skip`](emits-skip-terminated-iff.md)
+- [Terminating trace language of a high assignment](trace-language-assign-high.md)
+- [Initial knowledge of a high assignment](mem-initial-knowledge-assign-high-iff.md)
+- [Knowledge at the empty observation](termination-insensitive-knowledge-nil.md)
 - [Monotonicity of attacker knowledge](monotonicity-of-attacker-knowledge.md)
 - [Noninterference is constancy of attacker knowledge](noninterference-as-constant-knowledge.md)
 - [Gradual release](gradual-release.md)
