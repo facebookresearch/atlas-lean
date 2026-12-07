@@ -1,3 +1,4 @@
 # Principal Utility
 
-Principal utility from a contract, evaluated at the action chosen by the response function.
+The principal's utility is the expected reward minus the expected payment for the action that
+the response function assigns to the contract.
