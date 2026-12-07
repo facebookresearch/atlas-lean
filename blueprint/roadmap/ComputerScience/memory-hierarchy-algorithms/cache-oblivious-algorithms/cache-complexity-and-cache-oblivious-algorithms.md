@@ -10,7 +10,9 @@ An algorithm is *cache aware* if it contains parameters, set at compile time or 
 
 The sources define $W$ and $Q$ as functions of the input size and leave implicit how inputs of the same size are combined.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The ideal-cache model](the-ideal-cache-model.md)
 
