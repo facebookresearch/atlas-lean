@@ -4,7 +4,7 @@
 
 $$\mathbb P(\xi = 0) = 1 - r, \qquad \mathbb P(\xi = k) = r p (1-p)^{k-1}, \quad k \ge 1,$$
 
-with $0 < p < 1$, $0 \le r \le 1$, $p \ne r$, and mean $m = r/p$. Embed an infinitely old population in the plane in the usual monotone way and, for consecutive tips $i-1, i$ of the present generation, let $H_i$ be the number of generations back to their most recent common ancestor. The sequence $(H_i)_{i \ge 1}$ is the *coalescent point process* (CPP). For a fixed depth $T \in \mathbb N$, let $N_T = \min\{i \ge 1 : H_i > T\}$, set $H_0 = T$, and let $\mathbf T^{p,r}$ be the ultrametric oriented tree with node depths $H_1, \dots, H_{N_T - 1}$ (the genealogy of the tips descending from one ancestor $T$ generations back).
+with $0 < p < r \le 1$ and mean $m = r/p > 1$. Embed an infinitely old population in the plane in the usual monotone way and, for consecutive tips $i-1, i$ of the present generation, let $H_i$ be the number of generations back to their most recent common ancestor. The sequence $(H_i)_{i \ge 1}$ is the *coalescent point process* (CPP). For a fixed depth $T \in \mathbb N$, let $N_T = \min\{i \ge 1 : H_i > T\}$, set $H_0 = T$, and let $\mathbf T^{p,r}$ be the ultrametric oriented tree with node depths $H_1, \dots, H_{N_T - 1}$ (the genealogy of the tips descending from one ancestor $T$ generations back).
 
 **Proposition (i.i.d. branch lengths).** The $H_i$ are i.i.d. with
 
@@ -18,7 +18,7 @@ $$\mathbb P(\mathbf T^{p,r} = \tau) = \mathbb P(H > T) \prod_{i=1}^{n-1} \mathbb
 
 $$\mathbb P(H_{y,i} > n) = \frac{r - p}{y(1-p)\, m^n - [\,y(1-p) - (r-p)\,]}, \qquad n \ge 0.$$
 
-The likelihood of a Bernoulli$(y)$-sampled tree is the formula above with $H$ replaced by $H_y$. The tail has the algebraic shape of a linear-fractional CPP tail with $p_y = 1 - y(1-p)$ and $r_y = 1 - y(1-p) + r - p$, but these need not be offspring-law parameters: for $p = y = 1/2$ and $r = 1$ they give $r_y = 5/4 > 1$.
+The likelihood of a Bernoulli$(y)$-sampled tree is the formula above with $H$ replaced by $H_y$. The tail has the algebraic shape of a linear-fractional CPP tail with $p_y = 1 - y(1-p)$ and $r_y = 1 - y(1-p) + r - p$, but its geometric factor remains the original mean $m = r/p$, not the formal ratio $r_y/p_y$. These need not be offspring-law parameters: for $p = y = 1/2$ and $r = 1$ they give $r_y = 5/4 > 1$.
 
 **Embedding.** For $0 < r \le 1$, a $(p,r)$-linear-fractional process is the integer-time skeleton of a linear birth-death process started from one individual, with birth and death rates
 
@@ -38,4 +38,4 @@ Linear-fractional laws are mixtures of a point mass at $0$ and a shifted geometr
 
 ## Sources
 
-- Natalia Cardona-Tobón and Sandra Palau, "The coalescent of a sample from a linear-fractional branching process", *Theoretical Population Biology* 171 (2026), 22–28, <https://doi.org/10.1016/j.tpb.2026.05.001>. Numbering as in the preprint arXiv:2506.17470v1, <https://arxiv.org/abs/2506.17470v1>: Proposition 2.1, Lemma 2.2, Lemma 2.3, Lemma 2.4 and Lemma 3.1.
+- Natalia Cardona-Tobón and Sandra Palau, "The coalescent of a sample from a linear-fractional branching process", *Theoretical Population Biology* 171 (2026), 22–28, <https://doi.org/10.1016/j.tpb.2026.05.001>. Numbering as in the preprint arXiv:2506.17470v1, <https://arxiv.org/abs/2506.17470v1>: Section 1 (supercriticality assumption), Proposition 2.1, Lemma 2.2, Lemma 2.3, Lemma 2.4 and Lemma 3.1.
