@@ -59557,7 +59557,6 @@
 "EuclideanGeometry.CompassConstruction.Step.finite": "87729a1801e5bf54",
 "EuclideanGeometry.CompassConstruction.Step.points_subset": "b8d8dc529b43b3b8",
 "EuclideanGeometry.CompassConstruction.Step.radius_pos": "09ba311e74de1c47",
-"EuclideanGeometry.CompassConstruction.compassOnlyPoints": "587fa6b8a582af82",
 "EuclideanGeometry.CompassConstruction.constructible_of_mem": "1b78618ef0dc9a93",
 "EuclideanGeometry.CompassConstruction.through": "53508ada7f3d6319",
 "EuclideanGeometry.HasConvexNGon": "733b6c9a21c21990",
