@@ -17,6 +17,18 @@ open MetaMathlibExt Polynomial UniqueFactorizationMonoid
 
 namespace MonicConvolutionTest
 
+-- The constant monic polynomial 1 contributes one divisor.
+example :
+    ∑ᶠ f ∈ {f : (ZMod 2)[X] | f.Monic ∧ f.natDegree ≤ 0},
+      monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f = 1 := by
+  rw [monic_sum_divisorCount_natDegree_le (F := ZMod 2) 0] <;> norm_num [ZMod.card]
+
+-- The two monic linear polynomials each contribute two divisors.
+example :
+    ∑ᶠ f ∈ {f : (ZMod 2)[X] | f.Monic ∧ f.natDegree ≤ 1},
+      monicDirichletConv (fun _ => (1 : ℂ)) (fun _ => 1) f = 5 := by
+  rw [monic_sum_divisorCount_natDegree_le (F := ZMod 2) 1] <;> norm_num [ZMod.card]
+
 example (α β : (ZMod 2)[X] → ℂ) :
     monicConvPartialSum α β (1 - ((X : (ZMod 2)[X]) * X).natDegree) = 0 := by
   apply monicConvPartialSum_of_neg
