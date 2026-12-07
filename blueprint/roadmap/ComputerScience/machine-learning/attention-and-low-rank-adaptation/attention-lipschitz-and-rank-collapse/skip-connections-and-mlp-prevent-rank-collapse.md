@@ -1,6 +1,6 @@
 # Skip connections and MLPs counteract pure-attention rank collapse
 
-Adding position-wise $\lambda$-Lipschitz MLPs relaxes the pure-attention contraction threshold by $\lambda$, while adding residual skip connections admits parameterizations whose rank-one residual never decays below the input residual.
+With position-wise $\lambda$-Lipschitz MLPs the rate of pure-attention rank collapse can be controlled by the Lipschitz constants of the MLPs, while adding residual skip connections admits parameterizations whose rank-one residual never decays below the input residual.
 
 Consider modifying a depth-$L$ ($L \ge 1$) multi-head self-attention network with $H$ heads, key dimension $d_k \ge 1$, and head weight-norm product bound $\|W_{QK}^{(\ell, h)}\|_1 \|W_V^{(\ell, h)}\|_{1, \infty} \le \beta$:
 
@@ -10,7 +10,7 @@ Consider modifying a depth-$L$ ($L \ge 1$) multi-head self-attention network wit
     \|\operatorname{res}(X^{(L)})\|_{1, \infty} \le \left(\frac{4 \beta H \lambda}{\sqrt{d_k}}\right)^{\frac{3^L - 1}{2}} \|\operatorname{res}(X^{(0)})\|_{1, \infty}^{3^L}.
     $$
 
-    Thus MLPs shift the sufficient contraction threshold to $4 \beta H \lambda d_k^{-1/2} \|R_0\|_{1,\infty}^2 < 1$ (where $R_0 = \operatorname{res}(X^{(0)})$): whenever $\lambda$ is small enough to satisfy this upper-bound threshold, doubly exponential collapse still occurs, whereas large $\lambda$ vacates the upper bound.
+    This amounts to a doubly exponential rate of convergence, and the rate can be controlled by the Lipschitz constants of the MLPs.
 
 2. **Residual skip connections (Claim 3.1).** For an attention network equipped with residual skip connections $X^{(\ell)} = X^{(\ell-1)} + \mathrm{SAN}_\ell(X^{(\ell-1)})$, there exist infinitely many parameterizations (for example, $W_V = 0$, or choices making the self-attention update orthogonal to the input representation) for which the depth-$L$ residual satisfies $\|R_L\|_{1,\infty} \ge \|R_0\|_{1,\infty}$ (where $R_\ell = \operatorname{res}(X^{(\ell)})$) for all $L \ge 1$.
 
