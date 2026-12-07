@@ -14,8 +14,8 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Quantum adiabatic evolution and instantaneous spectral gap](quantum-adiabatic-evolution-and-instantaneous-spectral-gap.md)
 - [Rigorous quantum adiabatic theorem and inverse-gap-squared scaling](rigorous-quantum-adiabatic-theorem-and-gap-scaling.md)
 - [Spectral gap of the adiabatic Grover Hamiltonian](adiabatic-unstructured-search-and-local-schedule-speedup.md)
-- [Adiabatic search with the linear schedule takes time of order N](adiabatic-search-schedules.md)
-- [Adiabatic search with a gap-adapted schedule takes time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
+- [Adiabatic search with the linear schedule succeeds in time of order N](adiabatic-search-schedules.md)
+- [Adiabatic search with a gap-adapted schedule succeeds in time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
 - [Roland–Cerf local adiabatic search time](roland-cerf-local-adiabatic-search.md)
 
 ## Related topics

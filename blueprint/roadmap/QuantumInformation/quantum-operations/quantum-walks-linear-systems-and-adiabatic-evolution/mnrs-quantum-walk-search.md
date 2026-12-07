@@ -7,10 +7,8 @@ Let $P$ be an ergodic reversible Markov chain on a finite state space $X$ with s
 (Magniez–Nayak–Roland–Santha 2011, Theorem 3, numbered as in arXiv:quant-ph/0608026) If the unmarked ergodic reversible chain $P$ has absolute spectral gap $\delta = 1 - \max_{j \ge 2} |\lambda_j(P)| > 0$ and setup, update, and checking costs $\mathsf{S}, \mathsf{U}, \mathsf{C}$, the MNRS quantum walk algorithm, with high probability, determines whether $M$ is empty or finds an element of $M$, at total cost
 
 $$
-O\!\left(\mathsf{S} + \frac{1}{\sqrt{\varepsilon}}\left(\frac{1}{\sqrt{\delta}}\, \mathsf{U} + \mathsf{C}\right)\right),
+O\!\left(\mathsf{S} + \frac{1}{\sqrt{\varepsilon}}\left(\frac{1}{\sqrt{\delta}}\, \mathsf{U} + \mathsf{C}\right)\right).
 $$
-
-generalizing Grover's $O(1/\sqrt{\varepsilon})$ speedup (the complete graph where $\delta = 1$) to arbitrary Markov chains.
 
 ## Proof sketch
 
