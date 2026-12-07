@@ -35,6 +35,11 @@ from the current state (`W.toDTMC`), almost everywhere under the history law. Th
 distribution is unrestricted, and histories of probability zero impose no condition. A
 deterministic walk is one with `W.Deterministic`.
 
+Gamarnik (§3) specifies that “the next state is chosen to be $Q(t)+\Delta$ with probability
+$p(\Lambda,\Delta)$” on face $\Lambda$; Poonen (§11) assumes rational probabilities for these
+increments. The condition above expresses that one-step rule as a test on a supplied trajectory law
+with unrestricted initial distribution.
+
 Sources: David Gamarnik, "On the Undecidability of Computing Stationary
 Distributions and Large Deviation Rates for Constrained Random Walks",
 *Mathematics of Operations Research* 32(2) (2007), 257–265,
