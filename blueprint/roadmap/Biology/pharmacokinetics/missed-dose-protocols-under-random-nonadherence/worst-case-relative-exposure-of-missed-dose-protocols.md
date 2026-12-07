@@ -46,4 +46,4 @@ For the boost protocol, the constant sequence $\xi \equiv 1$ gives $Z = 1$, and 
 
 ## Sources
 
-- Elijah D. Counterman and Sean D. Lawley, "What should patients do if they miss a dose of medication? A theoretical approach", *Journal of Pharmacokinetics and Pharmacodynamics* 48 (2021), 873–892, <https://doi.org/10.1007/s10928-021-09777-6>; theorem and proof locators verified in the authors' manuscript arXiv:2102.05442 (2021), Section 2.1.5 (Theorem 1, Eq. (23)) and Appendix Section A.4 (Theorem 7 and Proof of Theorem 7, Eq. (72)), <https://doi.org/10.48550/arXiv.2102.05442>.
+- Elijah D. Counterman and Sean D. Lawley, "What should patients do if they miss a dose of medication? A theoretical approach", *Journal of Pharmacokinetics and Pharmacodynamics* 48 (2021), 873–892, <https://doi.org/10.1007/s10928-021-09777-6> (Section 2.1.5 Theorem 1, Appendix Section A.4 Theorem 3); theorem and proof locators verified in the authors' manuscript arXiv:2102.05442 (2021), Section 2.1.5 (Theorem 1, Eq. (23)) and Appendix Section A.4 (Theorem 7 and Proof of Theorem 7, Eq. (72)), <https://doi.org/10.48550/arXiv.2102.05442>.
