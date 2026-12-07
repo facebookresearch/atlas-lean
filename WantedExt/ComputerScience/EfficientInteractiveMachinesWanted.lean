@@ -88,8 +88,9 @@ noncomputable def Machine.run {tapes states width : ℕ} (M : Machine tapes stat
   | 0 => PMF.pure (M.initial κ)
   | n + 1 => (M.run κ E n).bind (M.advance κ E)
 
-/-- Probability of ever signaling halt, as the supremum of the increasing finite-horizon
-halting probabilities. Infinite executions remain represented by the missing probability mass. -/
+/-- Probability of ever signaling halt, as the supremum over `n` of the probability that the
+execution is halted after `n` transitions. Infinite executions remain represented by the missing
+probability mass. -/
 noncomputable def Machine.haltingProbability {tapes states width : ℕ}
     (M : Machine tapes states width) (κ : ℕ+) (E : Environment width) : ℝ≥0∞ :=
   ⨆ n : ℕ, (M.run κ E n).toOuterMeasure {x | x.configuration.Halted}
@@ -98,9 +99,9 @@ noncomputable def Machine.haltingProbability {tapes states width : ℕ}
 def Machine.AlmostSurelyHalts {tapes states width : ℕ} (M : Machine tapes states width) : Prop :=
   ∀ (κ : ℕ+) (E : Environment width), M.haltingProbability κ E = 1
 
-/-- Probability that lifetime machine time exceeds a deadline. The step counter is monotone
-and freezes at halt, so the supremum includes overruns arbitrarily late in the interaction,
-including across multiple invocations, without charging the environment's work. -/
+/-- Probability that lifetime machine time exceeds a deadline. Input deliveries add no machine
+steps and the counter is never reset at a reply, so the supremum counts overruns arbitrarily late
+in the interaction, across invocations, without charging the environment's work. -/
 noncomputable def Machine.overrunProbability {tapes states width : ℕ}
     (M : Machine tapes states width) (κ : ℕ+) (E : Environment width) (deadline : ℕ) : ℝ :=
   (⨆ n : ℕ, (M.run κ E n).toOuterMeasure {x | deadline < x.steps}).toReal
