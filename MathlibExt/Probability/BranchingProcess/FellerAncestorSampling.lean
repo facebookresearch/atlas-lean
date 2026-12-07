@@ -8,11 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.Data.ENNReal.Basic
+public import MathlibExt.Probability.IIDRepeatProbability
+import Mathlib.Basic.ENNReal.BigOperators
 
 /-!
 # Sampling from a fixed number of Feller families
@@ -48,18 +47,50 @@ public theorem sum_ancestorSamplingWeight {l : ℕ} (mass : Fin (l + 1) → ℝ�
     change totalFamilyMass mass * (totalFamilyMass mass)⁻¹ = 1
     exact mul_inv_cancel₀ h
 
+/-- The law of one sampled family label, concentrated on label `0` when total mass is zero. -/
+public noncomputable def ancestorSamplingPMF {l : ℕ} (mass : Fin (l + 1) → ℝ≥0) :
+    PMF (Fin (l + 1)) :=
+  PMF.ofFintype (fun i => (ancestorSamplingWeight mass i : ℝ≥0∞)) (by
+    rw [← ENNReal.ofNNReal_finsetSum, sum_ancestorSamplingWeight, ENNReal.coe_one])
+
+@[simp]
+public theorem ancestorSamplingPMF_apply {l : ℕ} (mass : Fin (l + 1) → ℝ≥0)
+    (i : Fin (l + 1)) : ancestorSamplingPMF mass i = (ancestorSamplingWeight mass i : ℝ≥0∞) :=
+  PMF.ofFintype_apply _ _
+
 /-- Number of distinct families represented by the sample. Repeated draws from the same family
 count once. -/
 public def sampledAncestorCount {l n : ℕ} (label : Fin n → Fin (l + 1)) : ℕ :=
   (Finset.univ.image label).card
 
 /-- Given the family masses, the probability of representing exactly `k` families in `n`
-independent draws. Sum the product weights of the ordered label sequences with that count. -/
+independent draws from the law of one sampled family. -/
 public noncomputable def sampledAncestorCountWeight {l : ℕ}
     (mass : Fin (l + 1) → ℝ≥0) (n k : ℕ) : ℝ≥0∞ :=
-  ∑ label : Fin n → Fin (l + 1),
-    if sampledAncestorCount label = k then ∏ j, (ancestorSamplingWeight mass (label j) : ℝ≥0∞)
-    else 0
+  ((ancestorSamplingPMF mass).iidTuple n).toOuterMeasure {label | sampledAncestorCount label = k}
+
+/-- Evaluate the count event by summing the masses of its ordered tuples. -/
+public theorem sampledAncestorCountWeight_eq_sum {l : ℕ}
+    (mass : Fin (l + 1) → ℝ≥0) (n k : ℕ) :
+    sampledAncestorCountWeight mass n k =
+      ∑ label : Fin n → Fin (l + 1),
+        if sampledAncestorCount label = k then
+          ∏ j, (ancestorSamplingWeight mass (label j) : ℝ≥0∞)
+        else 0 := by
+  classical
+  rw [sampledAncestorCountWeight, PMF.toOuterMeasure_apply_fintype]
+  refine Finset.sum_congr rfl fun label _ => ?_
+  by_cases h : sampledAncestorCount label = k <;> simp [Set.indicator, h]
+
+/-- There cannot be more represented families than there are draws. -/
+public theorem sampledAncestorCountWeight_eq_zero_of_lt {l n k : ℕ}
+    (mass : Fin (l + 1) → ℝ≥0) (h : n < k) : sampledAncestorCountWeight mass n k = 0 := by
+  rw [sampledAncestorCountWeight_eq_sum]
+  refine Finset.sum_eq_zero fun label _ => ?_
+  have hcard : sampledAncestorCount label ≤ n := calc
+    sampledAncestorCount label ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_image_le
+    _ = n := by simp
+  simp [ne_of_lt (hcard.trans_lt h)]
 
 /-- The closed probability in Burden–Griffiths equation (7) for a positive population ancestor
 count `l`, sample size `n` and sample ancestor count `k`. Its source domain is `0 < l`, `0 < n`
