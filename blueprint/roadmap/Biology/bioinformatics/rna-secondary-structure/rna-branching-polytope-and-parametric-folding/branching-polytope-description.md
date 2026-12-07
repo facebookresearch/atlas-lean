@@ -33,6 +33,9 @@ of `F` is optimal; every `θ` determines a unique face `F`, the set of minimizer
 those with count vector in `F`; and for generic `θ` there is a vertex `v`, realized by a tree,
 such that the optimal trees are exactly those with count vector `v`.
 
+The source states the interior claim for every choice of parameters (arXiv:0904.3700 v1,
+Section 3.2, opening paragraph); this statement adds the hypothesis `θ ≠ 0`.
+
 ## Sources
 
 - V. Hower and C. E. Heitsch, "Parametric Analysis of RNA Branching Configurations", Bulletin of Mathematical Biology 73 (2011), 754–776, https://doi.org/10.1007/s11538-010-9607-3. Numbering follows "Parametric analysis of RNA folding", arXiv:0904.3700 v1 (2009), Section 2.1, Equation (3); Section 3.1, Proposition 3.1.1; Section 3.2, opening paragraph and Proposition 3.2.1; Section 3.3.1, Proposition 3.3.1 and its following Remark; Sections 3.3.2 and 4, https://doi.org/10.48550/arXiv.0904.3700.

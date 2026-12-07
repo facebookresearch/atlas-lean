@@ -61,9 +61,7 @@ def vertices (n : ℕ) : Set (ℝ × ℝ × ℝ) :=
   if Even n then Set.range (evenVertices n) else Set.range (oddVertices n)
 
 /-- **Candidate facet normals.** For `n : ℕ`, the five vectors, indexed by `Fin 5`,
-`(1, 0, 0)`, `(0, 0, 1)`, `(-1, 2, 1)`, `(1, 1 - n, 2 - n)` and `(0, 1, 1)`. Paired with
-`bounds n`, the first four give the facets for every `n` and the fifth gives a facet only
-when `n` is even (`facetIndices n`). -/
+`(1, 0, 0)`, `(0, 0, 1)`, `(-1, 2, 1)`, `(1, 1 - n, 2 - n)` and `(0, 1, 1)`. -/
 def normals (n : ℕ) : Fin 5 → ℝ × ℝ × ℝ :=
   ![(1, 0, 0), (0, 0, 1), (-1, 2, 1), (1, 1 - (n : ℝ), 2 - (n : ℝ)), (0, 1, 1)]
 
@@ -213,6 +211,9 @@ of `F` is optimal; every `θ` determines a unique face `F`, the set of minimizer
 `P`, with `θ` in the relative interior of its normal cone, and the optimal trees are exactly
 those with count vector in `F`; and for generic `θ` there is a vertex `v`, realized by a tree,
 such that the optimal trees are exactly those with count vector `v`.
+
+The source states the interior claim for every choice of parameters (arXiv:0904.3700 v1,
+Section 3.2, opening paragraph); this statement adds the hypothesis `θ ≠ 0`.
 
 Source: V. Hower and C. E. Heitsch, "Parametric Analysis of RNA Branching Configurations",
 Bulletin of Mathematical Biology 73 (2011), 754–776,
