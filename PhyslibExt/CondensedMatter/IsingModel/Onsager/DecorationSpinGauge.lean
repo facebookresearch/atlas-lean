@@ -81,6 +81,26 @@ lemma ons_spinVertexGauge_ne_zero
     (zpow_ne_zero _ (ons_spinPhase_ne_zero L a))
     (zpow_ne_zero _ (ons_spinPhase_ne_zero L b))
 
+/-- Let `L` be a nonzero natural, `a : Fin 2` and `u = ons_spinPhase L a`, so that
+`u ^ L = (-1) ^ a.val`. If `e p q s : ℤ` satisfy `e + p = q + (L : ℤ) * s`, then
+`u ^ e * u ^ p = (-1) ^ ((a.val : ℤ) * s) * u ^ q`. -/
+private lemma ons_spinPhase_zpow_wrap
+    (L : ℕ) [NeZero L] (a : Fin 2) (e p q s : ℤ)
+    (h : e + p = q + (L : ℤ) * s) :
+    ons_spinPhase L a ^ e * ons_spinPhase L a ^ p =
+      (-1 : ℂ) ^ ((a.val : ℤ) * s) * ons_spinPhase L a ^ q := by
+  let u := ons_spinPhase L a
+  have hu : u ≠ 0 := ons_spinPhase_ne_zero L a
+  have hpow : u ^ (L : ℤ) = (-1 : ℂ) ^ (a.val : ℤ) := by
+    rw [zpow_natCast, zpow_natCast]
+    exact ons_spinPhase_pow_side L a
+  calc
+    u ^ e * u ^ p = u ^ (q + (L : ℤ) * s) := by rw [← zpow_add₀ hu, h]
+    _ = u ^ q * (u ^ (L : ℤ)) ^ s := by rw [zpow_add₀ hu, _root_.zpow_mul]
+    _ = (-1 : ℂ) ^ ((a.val : ℤ) * s) * u ^ q := by
+      rw [hpow, ← _root_.zpow_mul]
+      ring
+
 lemma ons_spinPhase_zpow_x_gauge
     (L : ℕ) [Fact (2 < L)] (a : Fin 2) (d : ons_Dart L) :
     ons_spinPhase L a ^ ons_dirExponentX d.2 *
@@ -88,35 +108,9 @@ lemma ons_spinPhase_zpow_x_gauge
       (-1 : ℂ) ^ ((a.val : ℤ) * ons_xWrapSign d) *
         ons_spinPhase L a ^
           ((ons_dirStep L d.2 d.1).1.val : ℤ) := by
-  let u := ons_spinPhase L a
-  have hu : u ≠ 0 := ons_spinPhase_ne_zero L a
-  have hpow : u ^ (L : ℤ) = (-1 : ℂ) ^ (a.val : ℤ) := by
-    rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L a
   have hexp := ons_dirExponentX_eq_val_diff_add_wrap d
-  have hadd : ons_dirExponentX d.2 + (d.1.1.val : ℤ) =
-      ((ons_dirStep L d.2 d.1).1.val : ℤ) +
-        (L : ℤ) * ons_xWrapSign d := by
-    omega
-  calc
-    u ^ ons_dirExponentX d.2 * u ^ (d.1.1.val : ℤ) =
-        u ^ (ons_dirExponentX d.2 + (d.1.1.val : ℤ)) :=
-      (zpow_add₀ hu _ _).symm
-    _ = u ^ (((ons_dirStep L d.2 d.1).1.val : ℤ) +
-        (L : ℤ) * ons_xWrapSign d) := by rw [hadd]
-    _ = u ^ ((ons_dirStep L d.2 d.1).1.val : ℤ) *
-        u ^ ((L : ℤ) * ons_xWrapSign d) :=
-      zpow_add₀ hu _ _
-    _ = u ^ ((ons_dirStep L d.2 d.1).1.val : ℤ) *
-        (u ^ (L : ℤ)) ^ ons_xWrapSign d := by
-      rw [_root_.zpow_mul]
-    _ = u ^ ((ons_dirStep L d.2 d.1).1.val : ℤ) *
-        ((-1 : ℂ) ^ (a.val : ℤ)) ^ ons_xWrapSign d := by
-      rw [hpow]
-    _ = (-1 : ℂ) ^ ((a.val : ℤ) * ons_xWrapSign d) *
-        u ^ ((ons_dirStep L d.2 d.1).1.val : ℤ) := by
-      rw [← _root_.zpow_mul]
-      ring
+  exact ons_spinPhase_zpow_wrap L a (ons_dirExponentX d.2) (d.1.1.val : ℤ)
+    ((ons_dirStep L d.2 d.1).1.val : ℤ) (ons_xWrapSign d) (by omega)
 
 lemma ons_spinPhase_zpow_y_gauge
     (L : ℕ) [Fact (2 < L)] (b : Fin 2) (d : ons_Dart L) :
@@ -125,35 +119,9 @@ lemma ons_spinPhase_zpow_y_gauge
       (-1 : ℂ) ^ ((b.val : ℤ) * ons_yWrapSign d) *
         ons_spinPhase L b ^
           ((ons_dirStep L d.2 d.1).2.val : ℤ) := by
-  let v := ons_spinPhase L b
-  have hv : v ≠ 0 := ons_spinPhase_ne_zero L b
-  have hpow : v ^ (L : ℤ) = (-1 : ℂ) ^ (b.val : ℤ) := by
-    rw [zpow_natCast, zpow_natCast]
-    exact ons_spinPhase_pow_side L b
   have hexp := ons_dirExponentY_eq_val_diff_add_wrap d
-  have hadd : ons_dirExponentY d.2 + (d.1.2.val : ℤ) =
-      ((ons_dirStep L d.2 d.1).2.val : ℤ) +
-        (L : ℤ) * ons_yWrapSign d := by
-    omega
-  calc
-    v ^ ons_dirExponentY d.2 * v ^ (d.1.2.val : ℤ) =
-        v ^ (ons_dirExponentY d.2 + (d.1.2.val : ℤ)) :=
-      (zpow_add₀ hv _ _).symm
-    _ = v ^ (((ons_dirStep L d.2 d.1).2.val : ℤ) +
-        (L : ℤ) * ons_yWrapSign d) := by rw [hadd]
-    _ = v ^ ((ons_dirStep L d.2 d.1).2.val : ℤ) *
-        v ^ ((L : ℤ) * ons_yWrapSign d) :=
-      zpow_add₀ hv _ _
-    _ = v ^ ((ons_dirStep L d.2 d.1).2.val : ℤ) *
-        (v ^ (L : ℤ)) ^ ons_yWrapSign d := by
-      rw [_root_.zpow_mul]
-    _ = v ^ ((ons_dirStep L d.2 d.1).2.val : ℤ) *
-        ((-1 : ℂ) ^ (b.val : ℤ)) ^ ons_yWrapSign d := by
-      rw [hpow]
-    _ = (-1 : ℂ) ^ ((b.val : ℤ) * ons_yWrapSign d) *
-        v ^ ((ons_dirStep L d.2 d.1).2.val : ℤ) := by
-      rw [← _root_.zpow_mul]
-      ring
+  exact ons_spinPhase_zpow_wrap L b (ons_dirExponentY d.2) (d.1.2.val : ℤ)
+    ((ons_dirStep L d.2 d.1).2.val : ℤ) (ons_yWrapSign d) (by omega)
 
 lemma ons_dirPhase_spin_mul_vertexGauge
     (L : ℕ) [Fact (2 < L)] (a b : Fin 2) (d : ons_Dart L) :

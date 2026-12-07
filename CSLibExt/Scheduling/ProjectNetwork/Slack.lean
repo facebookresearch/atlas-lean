@@ -116,6 +116,15 @@ theorem add_sum_map_le_of_forall_add_le [IsOrderedAddMonoid R] {τ : V → R}
     rw [List.map_cons, List.sum_cons, ← add_assoc]
     exact (add_le_add_left h2 _).trans h1
 
+/-- A walk on `l₁ ++ a :: l₂` from `o` to `d` splits into a walk on `l₁` from `o` to the tail
+of `a` and a walk on `l₂` from the head of `a` to `d`. -/
+private theorem walk_append_cons {l₁ l₂ : List E} {a : E} {o d : V}
+    (h : IsArcWalk tail head o d (l₁ ++ a :: l₂)) :
+    IsArcWalk tail head o (tail a) l₁ ∧ IsArcWalk tail head (head a) d l₂ := by
+  obtain ⟨m, h₁, h₂⟩ := walk_append h
+  obtain ⟨hm, h₂⟩ := walk_cons_pair h₂
+  exact ⟨hm ▸ h₁, h₂⟩
+
 /-- In a network whose only closed walk is the empty one, no walk repeats an arc. -/
 private theorem nodup_of_isArcWalk (hacyc : ∀ v (l : List E), IsArcWalk tail head v v l → l = [])
     {o o' : V} {l : List E} (hl : IsArcWalk tail head o o' l) : l.Nodup := by
@@ -125,10 +134,7 @@ private theorem nodup_of_isArcWalk (hacyc : ∀ v (l : List E), IsArcWalk tail h
     obtain ⟨-, hrest⟩ := walk_cons_pair hl
     refine List.nodup_cons.2 ⟨fun hmem => ?_, ih hrest⟩
     obtain ⟨b, c, rfl⟩ := List.append_of_mem hmem
-    obtain ⟨m, hb, hc⟩ := walk_append hrest
-    obtain ⟨hm, -⟩ := walk_cons_pair hc
-    rw [← hm] at hb
-    exact List.cons_ne_nil a b (hacyc _ _ (walk_cons_mk rfl hb))
+    exact List.cons_ne_nil a b (hacyc _ _ (walk_cons_mk rfl (walk_append_cons hrest).1))
 
 /-- In a finite network whose only closed walk is the empty one, there are finitely many walks
 between two events. -/
@@ -227,21 +233,26 @@ theorem critical_path_slack [IsOrderedAddMonoid R] [Finite E] {tail head : E →
   have hself : longestDuration tail head d s s = 0 := longestDuration_self hacyc s
   simp only [totalFloat, latestStart, earliestStart]
   generalize longestDuration tail head d = ℓ at hle hfrom hto hself ⊢
-  -- The slack of an event and the float of an arc, as bounds on walk durations.
-  have hslack : ∀ v, ℓ s t - ℓ v t - ℓ s v = ℓ s t - (ℓ s v + ℓ v t) := fun v => by abel
-  have hfloat : ∀ e, ℓ s t - ℓ (head e) t - ℓ s (tail e) - d e =
-      ℓ s t - (ℓ s (tail e) + d e + ℓ (head e) t) := fun e => by abel
-  have hvertex : ∀ v, ℓ s v + ℓ v t ≤ ℓ s t := fun v => by
-    obtain ⟨l₁, h₁, e₁⟩ := hfrom v
-    obtain ⟨l₂, h₂, e₂⟩ := hto v
-    have := hle (walk_append_mk h₁ h₂)
-    rwa [List.map_append, List.sum_append, e₁, e₂] at this
-  have harc : ∀ e, ℓ s (tail e) + d e + ℓ (head e) t ≤ ℓ s t := fun e => by
-    obtain ⟨l₁, h₁, e₁⟩ := hfrom (tail e)
-    obtain ⟨l₂, h₂, e₂⟩ := hto (head e)
-    have := hle (walk_append_mk h₁ (walk_cons_mk rfl h₂))
-    rwa [List.map_append, List.sum_append, List.map_cons, List.sum_cons, e₁, e₂,
-      ← add_assoc] at this
+  -- For a walk `m` from `a` to `b`, `ℓ s t - ℓ b t - ℓ s a - d(m)` is nonnegative, and it is zero
+  -- exactly when some walk of duration `ℓ s t` from `s` to `t` is a walk from `s` to `a`, then
+  -- `m`, then a walk from `b` to `t`. The slack of an event is the case `m = []`, and the float of
+  -- an arc `e` is the case `m = [e]`.
+  have hthrough : ∀ {a b : V} {m : List E}, IsArcWalk tail head a b m →
+      0 ≤ ℓ s t - ℓ b t - ℓ s a - (m.map d).sum ∧
+      (ℓ s t - ℓ b t - ℓ s a - (m.map d).sum = 0 ↔ ∃ l₁ l₂, IsArcWalk tail head s a l₁ ∧
+        IsArcWalk tail head b t l₂ ∧ ((l₁ ++ m ++ l₂).map d).sum = ℓ s t) := fun {a b m} hm => by
+    have hsplit : ℓ s t - ℓ b t - ℓ s a - (m.map d).sum =
+        ℓ s t - (ℓ s a + (m.map d).sum + ℓ b t) := by abel
+    rw [hsplit, sub_nonneg, sub_eq_zero]
+    obtain ⟨l₁, h₁, e₁⟩ := hfrom a
+    obtain ⟨l₂, h₂, e₂⟩ := hto b
+    have hbound := hle (walk_append_mk (walk_append_mk h₁ hm) h₂)
+    simp only [List.map_append, List.sum_append, e₁, e₂] at hbound
+    refine ⟨hbound, fun h0 => ⟨l₁, l₂, h₁, h₂, ?_⟩, fun ⟨l₁', l₂', h₁', h₂', hl⟩ => ?_⟩
+    · simp only [List.map_append, List.sum_append, e₁, e₂, h0]
+    · refine le_antisymm ?_ hbound
+      simp only [← hl, List.map_append, List.sum_append]
+      exact add_le_add (add_le_add (hle h₁') le_rfl) (hle h₂')
   -- The earliest starts meet every arc's duration.
   have hES : ∀ e, ℓ s (tail e) + d e ≤ ℓ s (head e) := fun e => by
     obtain ⟨l, hl, hsum⟩ := hfrom (tail e)
@@ -256,7 +267,7 @@ theorem critical_path_slack [IsOrderedAddMonoid R] [Finite E] {tail head : E →
       exact le_sub_iff_add_le'.2 this
   refine ⟨⟨⟨fun v => ℓ s v, hES, by simp only [hself, sub_zero]⟩,
     by rintro _ ⟨τ, hτ, rfl⟩; exact hlower τ hτ⟩, fun hd => ?_, fun v => ?_,
-    fun v => ⟨fun h0 => ?_, ?_⟩, fun e => ?_, fun e => ⟨fun h0 => ?_, ?_⟩⟩
+    fun v => ?_, fun e => ?_, fun e => ?_⟩
   · -- With nonnegative durations every event of a schedule lies between the source and the sink.
     have hsum : ∀ l : List E, 0 ≤ (l.map d).sum := fun l =>
       List.sum_nonneg fun x hx => by
@@ -273,35 +284,18 @@ theorem critical_path_slack [IsOrderedAddMonoid R] [Finite E] {tail head : E →
       exact (hbetween _ hES v).1
     · rintro _ ⟨τ, hτ, h0, -, rfl⟩
       simpa [h0] using hlower τ hτ
-  · rw [hslack, sub_nonneg]
-    exact hvertex v
-  · rw [hslack, sub_eq_zero] at h0
-    obtain ⟨l₁, h₁, e₁⟩ := hfrom v
-    obtain ⟨l₂, h₂, e₂⟩ := hto v
-    exact ⟨l₁, l₂, h₁, h₂, by rw [List.map_append, List.sum_append, e₁, e₂, h0]⟩
-  · rintro ⟨l₁, l₂, h₁, h₂, hsum⟩
-    rw [List.map_append, List.sum_append] at hsum
-    rw [hslack, sub_eq_zero]
-    refine le_antisymm ?_ (hvertex v)
-    rw [← hsum]
-    exact add_le_add (hle h₁) (hle h₂)
-  · rw [hfloat, sub_nonneg]
-    exact harc e
-  · rw [hfloat, sub_eq_zero] at h0
-    obtain ⟨l₁, h₁, e₁⟩ := hfrom (tail e)
-    obtain ⟨l₂, h₂, e₂⟩ := hto (head e)
-    refine ⟨l₁ ++ e :: l₂, walk_append_mk h₁ (walk_cons_mk rfl h₂), ?_, by simp⟩
-    rw [List.map_append, List.sum_append, List.map_cons, List.sum_cons, e₁, e₂, h0, add_assoc]
-  · rintro ⟨l, hl, hsum, hmem⟩
+  · simpa using (hthrough (walk_nil (o := v))).1
+  · simpa using (hthrough (walk_nil (o := v))).2
+  · simpa using (hthrough (walk_singleton (a := e) rfl rfl)).1
+  · have hzero := (hthrough (walk_singleton (a := e) rfl rfl)).2
+    rw [List.map_singleton, List.sum_singleton] at hzero
+    rw [hzero]
+    refine ⟨fun ⟨l₁, l₂, h₁, h₂, hsum⟩ => ⟨l₁ ++ e :: l₂,
+      walk_append_mk h₁ (walk_cons_mk rfl h₂), by rwa [List.append_cons], by simp⟩, ?_⟩
+    rintro ⟨l, hl, hsum, hmem⟩
     obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hmem
-    obtain ⟨m, h₁, h₂⟩ := walk_append hl
-    obtain ⟨hm, h₂⟩ := walk_cons_pair h₂
-    rw [← hm] at h₁
-    rw [List.map_append, List.sum_append, List.map_cons, List.sum_cons] at hsum
-    rw [hfloat, sub_eq_zero]
-    refine le_antisymm ?_ (harc e)
-    rw [← hsum, add_assoc]
-    exact add_le_add (hle h₁) (add_le_add le_rfl (hle h₂))
+    obtain ⟨h₁, h₂⟩ := walk_append_cons hl
+    exact ⟨l₁, l₂, h₁, h₂, by rwa [List.append_cons] at hsum⟩
 
 /-- **Zero slack at both endpoints does not make an activity critical.** In the project network
 with events `0` (the source `s`), `1` and `2` (the sink `t`) and arcs `s → t`, `s → 1` and

@@ -5,9 +5,11 @@ A [measurable cardinal](../measurable-cardinal.md) $\kappa$ carries normal measu
 - [Normal ultrafilter](normal-ultrafilter.md)
 - [A cardinal is measurable if and only if it carries a normal measure](measurable-iff-normal-ultrafilter.md)
 - [Normal measures extend the club filter](normal-ultrafilters-extend-the-club-filter.md)
+- [Diagonal intersections in a normal measure](normal-measure-diagonal-intersection.md)
 - [Rowbottom's theorem](rowbottom-theorem.md)
 - [The generalized continuum hypothesis cannot first fail at a measurable cardinal](gch-at-a-measurable-cardinal.md)
 - [Ultrapowers of the universe by measures](ultrapowers-of-the-universe.md)
+- [Is Normal pure](is-normal-pure.md)
 
 ## Related topics
 

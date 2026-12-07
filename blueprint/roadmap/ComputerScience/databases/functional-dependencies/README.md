@@ -2,6 +2,7 @@
 
 - [Functional dependency](fd.md)
 - [A functional dependency holds in a relation](holds-in.md)
+- [Functional dependencies hold exactly when there is no violating pair](holds-in-iff-not-exists-violation.md)
 - [A relation satisfies a set of dependencies](satisfies.md)
 - [Entailment of functional dependencies](entails.md)
 - [Derivability with Armstrong's axioms](derives.md)

@@ -331,6 +331,16 @@ private theorem mul_inv_dyckGF {k : ℕ} (hk : 1 ≤ k) :
   rw [sub_mul, one_mul, ← hpow]
   linear_combination hG
 
+/-- Let `k ≥ 1` and let `G` be the augmented `(k+1)`-Dyck generating function over `ℚ`. If
+`(1 - X * G ^ (k + 1)) * F = R`, then `F = R * G`. -/
+private theorem eq_mul_dyckGF_of_mul_eq {k : ℕ} (hk : 1 ≤ k) {F R : PowerSeries ℚ}
+    (h : (1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) * F = R) :
+    F = R * dyckGF (k + 1) := by
+  let u : (PowerSeries ℚ)ˣ := Units.mkOfMulEqOne (dyckGF (k + 1))
+    (1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) (mul_eq_one_symm (mul_inv_dyckGF hk))
+  have h' : (↑(u⁻¹) : PowerSeries ℚ) * F = R := h
+  exact (u.inv_mul_eq_iff_eq_mul.mp h').trans (mul_comm (dyckGF (k + 1)) R)
+
 /-- The total-count series, evaluated at `t = 1`. -/
 private theorem eval_returnGF {k : ℕ} (hk : 1 ≤ k) :
     PowerSeries.map ev1 (returnGF k) =
@@ -338,15 +348,8 @@ private theorem eval_returnGF {k : ℕ} (hk : 1 ≤ k) :
   have eq0 := congrArg (PowerSeries.map ev1) (returnGF_eq hk)
   simp only [map_mul, map_sub, map_one, map_pow, map_ev1_C_X, one_mul,
     PowerSeries.map_X, map_ev1_dyckGFPoly] at eq0
-  calc PowerSeries.map ev1 (returnGF k)
-      = PowerSeries.map ev1 (returnGF k) *
-          ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) * dyckGF (k + 1)) := by
-        rw [mul_inv_dyckGF hk, mul_one]
-    _ = ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-          PowerSeries.map ev1 (returnGF k)) * dyckGF (k + 1) := by ring
-    _ = (PowerSeries.X * dyckGF (k + 1) ^ k) * dyckGF (k + 1) := by rw [eq0]
-    _ = PowerSeries.X * dyckGF (k + 1) ^ (k + 1) := by
-        rw [mul_assoc, ← pow_succ]
+  rw [eq_mul_dyckGF_of_mul_eq hk eq0]
+  ring
 
 /-- The first-moment series, evaluated at `t = 1`. -/
 private theorem eval_derivT_returnGF {k : ℕ} (hk : 1 ≤ k) :
@@ -355,56 +358,14 @@ private theorem eval_derivT_returnGF {k : ℕ} (hk : 1 ≤ k) :
   have eq1 := congrArg (PowerSeries.map ev1) (derivT_returnGF_eq hk)
   simp only [map_mul, map_sub, map_one, map_pow, map_neg, map_ev1_C_X, one_mul,
     PowerSeries.map_X, map_ev1_dyckGFPoly, map_add] at eq1
-  have hF0 := eval_returnGF hk
   have hD1eq : (1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
         PowerSeries.map ev1 (derivT (returnGF k)) =
       PowerSeries.X * dyckGF (k + 1) ^ k +
         (PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
           PowerSeries.map ev1 (returnGF k) := by
     linear_combination eq1
-  calc PowerSeries.map ev1 (derivT (returnGF k))
-      = PowerSeries.map ev1 (derivT (returnGF k)) *
-          ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) * dyckGF (k + 1)) := by
-        rw [mul_inv_dyckGF hk, mul_one]
-    _ = ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-          PowerSeries.map ev1 (derivT (returnGF k))) * dyckGF (k + 1) := by ring
-    _ = (PowerSeries.X * dyckGF (k + 1) ^ k +
-          (PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-            PowerSeries.map ev1 (returnGF k)) * dyckGF (k + 1) := by rw [hD1eq]
-    _ = PowerSeries.X * dyckGF (k + 1) ^ (k + 1) +
-          PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 3) := by
-        rw [hF0, add_mul]
-        have e1 : (PowerSeries.X * dyckGF (k + 1) ^ k) * dyckGF (k + 1) =
-            PowerSeries.X * dyckGF (k + 1) ^ (k + 1) := by
-          rw [mul_assoc, ← pow_succ]
-        have e2 : ((PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-              (PowerSeries.X * dyckGF (k + 1) ^ (k + 1))) * dyckGF (k + 1) =
-            PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 3) := by
-          have hp : dyckGF (k + 1) ^ (k + 1) * dyckGF (k + 1) ^ (k + 1) *
-              dyckGF (k + 1) = dyckGF (k + 1) ^ (2 * k + 3) := by
-            rw [← pow_add (dyckGF (k + 1)) (k + 1) (k + 1),
-              ← pow_succ (dyckGF (k + 1)) ((k + 1) + (k + 1))]
-            congr 1
-            omega
-          calc ((PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-                  (PowerSeries.X * dyckGF (k + 1) ^ (k + 1))) * dyckGF (k + 1)
-              = PowerSeries.X ^ 2 * (dyckGF (k + 1) ^ (k + 1) *
-                  dyckGF (k + 1) ^ (k + 1) * dyckGF (k + 1)) := by ring
-            _ = PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 3) := by rw [hp]
-        rw [e1, e2]
-    _ = PowerSeries.X * dyckGF (k + 1) ^ (k + 1) *
-          (1 + PowerSeries.X * dyckGF (k + 1) ^ (k + 2)) := by
-        have hp : dyckGF (k + 1) ^ (2 * k + 3) =
-            dyckGF (k + 1) ^ (k + 1) * dyckGF (k + 1) ^ (k + 2) := by
-          rw [← pow_add (dyckGF (k + 1)) (k + 1) (k + 2)]
-          congr 1
-          omega
-        rw [hp]
-        ring
-    _ = PowerSeries.X * dyckGF (k + 1) ^ (k + 1) * dyckGF (k + 1) := by
-        rw [← dyckGF_eq hk]
-    _ = PowerSeries.X * dyckGF (k + 1) ^ (k + 2) := by
-        rw [mul_assoc, ← pow_succ]
+  rw [eq_mul_dyckGF_of_mul_eq hk hD1eq, eval_returnGF hk]
+  linear_combination (-(PowerSeries.X * dyckGF (k + 1) ^ (k + 1))) * dyckGF_eq hk
 
 /-- The falling-factorial-moment series, evaluated at `t = 1`. -/
 private theorem eval_derivT_derivT_returnGF {k : ℕ} (hk : 1 ≤ k) :
@@ -413,29 +374,8 @@ private theorem eval_derivT_derivT_returnGF {k : ℕ} (hk : 1 ≤ k) :
   have eq2 := congrArg (PowerSeries.map ev1) (derivT_derivT_returnGF_eq hk)
   simp only [map_mul, map_sub, map_one, map_pow, map_ev1_C_X, one_mul, map_ofNat,
     PowerSeries.map_X, map_ev1_dyckGFPoly] at eq2
-  have hD1 := eval_derivT_returnGF hk
-  calc PowerSeries.map ev1 (derivT (derivT (returnGF k)))
-      = PowerSeries.map ev1 (derivT (derivT (returnGF k))) *
-          ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) * dyckGF (k + 1)) := by
-        rw [mul_inv_dyckGF hk, mul_one]
-    _ = ((1 - PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-          PowerSeries.map ev1 (derivT (derivT (returnGF k)))) * dyckGF (k + 1) :=
-        by ring
-    _ = (2 * (PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-          PowerSeries.map ev1 (derivT (returnGF k))) * dyckGF (k + 1) := by rw [eq2]
-    _ = 2 * PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 4) := by
-        rw [hD1]
-        have hp : dyckGF (k + 1) ^ (k + 1) * dyckGF (k + 1) ^ (k + 2) *
-            dyckGF (k + 1) = dyckGF (k + 1) ^ (2 * k + 4) := by
-          rw [← pow_add (dyckGF (k + 1)) (k + 1) (k + 2),
-            ← pow_succ (dyckGF (k + 1)) ((k + 1) + (k + 2))]
-          congr 1
-          omega
-        calc (2 * (PowerSeries.X * dyckGF (k + 1) ^ (k + 1)) *
-                (PowerSeries.X * dyckGF (k + 1) ^ (k + 2))) * dyckGF (k + 1)
-            = 2 * PowerSeries.X ^ 2 * (dyckGF (k + 1) ^ (k + 1) *
-                dyckGF (k + 1) ^ (k + 2) * dyckGF (k + 1)) := by ring
-          _ = 2 * PowerSeries.X ^ 2 * dyckGF (k + 1) ^ (2 * k + 4) := by rw [hp]
+  rw [eq_mul_dyckGF_of_mul_eq hk eq2, eval_derivT_returnGF hk]
+  ring
 
 /-! ### Extracting the moments as coefficients -/
 
@@ -594,6 +534,26 @@ end kBoxPaths_returns_mean_variance
 
 open kBoxPaths_returns_mean_variance PowerSeries
 
+/-- Let `0 < d` and suppose that the natural number `c` satisfies `c = m / d * C(d, N)` in `ℚ`.
+Then `d * c = m * C(d, N)`, and if moreover `0 < N`, then `N * c = m * C(d - 1, N - 1)`. -/
+private theorem mul_eq_of_cast_eq_div_mul_choose {d m N c : ℕ} (hd : 0 < d)
+    (hRat : (c : ℚ) = (m : ℚ) / (d : ℚ) * (d.choose N : ℚ)) :
+    d * c = m * d.choose N ∧ (0 < N → N * c = m * (d - 1).choose (N - 1)) := by
+  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hd.ne'
+  rw [div_mul_eq_mul_div] at hRat
+  have hcount : d * c = m * d.choose N := by
+    rw [mul_comm d]
+    exact_mod_cast (eq_div_iff hdQ).mp hRat
+  refine ⟨hcount, fun hN => ?_⟩
+  have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
+  rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
+  apply mul_left_cancel₀ hd.ne'
+  calc
+    d * (N * c) = N * (d * c) := by ring
+    _ = N * (m * d.choose N) := by rw [hcount]
+    _ = m * (d.choose N * N) := by ring
+    _ = d * (m * (d - 1).choose (N - 1)) := by rw [← hc]; ring
+
 /-- **Number of $k$-box paths of size $n$.** Let $k \ge 1$ and $n \ge 1$, and let $f_{k,n}$ be
 the number of $k$-box paths of size $n$. Then
 $$
@@ -619,14 +579,10 @@ public theorem card_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
   have hd : d = (k + 1) * (N + 1) + N := by dsimp [d]; omega
   have hprod : 0 < (k + 1) * (N + 1) := by positivity
   have hdpos : 0 < d := by omega
-  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hdpos.ne'
   have hRat := card_kBoxPaths_rat_succ (N := N) hk
   change ((kBoxPaths k (N + 1)).card : ℚ) =
       ((k + 1 : ℕ) : ℚ) / (d : ℚ) * (d.choose N : ℚ) at hRat
-  rw [div_mul_eq_mul_div] at hRat
-  have hcount : d * (kBoxPaths k (N + 1)).card = (k + 1) * d.choose N := by
-    rw [mul_comm d]
-    exact_mod_cast (eq_div_iff hdQ).mp hRat
+  obtain ⟨hcount, hcount'⟩ := mul_eq_of_cast_eq_div_mul_choose hdpos hRat
   constructor
   · change d * (kBoxPaths k (N + 1)).card = d.choose (N + 1)
     apply mul_right_cancel₀ (Nat.succ_ne_zero N)
@@ -639,14 +595,7 @@ public theorem card_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
       (k + 1) * ((k + 2) * (N + 1) - 2).choose (N + 1 - 2)
     have hsub : (k + 2) * (N + 1) - 2 = d - 1 := by dsimp [d]; omega
     rw [Nat.add_sub_cancel, hsub, show N + 1 - 2 = N - 1 by omega]
-    have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
-    rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
-    apply mul_left_cancel₀ hdpos.ne'
-    calc
-      d * (N * (kBoxPaths k (N + 1)).card) = N * (d * (kBoxPaths k (N + 1)).card) := by ring
-      _ = N * ((k + 1) * d.choose N) := by rw [hcount]
-      _ = (k + 1) * (d.choose N * N) := by ring
-      _ = d * ((k + 1) * (d - 1).choose (N - 1)) := by rw [← hc]; ring
+    exact hcount' (by omega)
 
 /-- **Mean and variance of the number of returns of $k$-box paths.** Let $k \ge 1$ and $n \ge 1$,
 and let $R(\mu)$ be the number of returns (steps ending on the $x$-axis) of a path $\mu$. The
@@ -881,7 +830,6 @@ public theorem card_kBoxPaths_returns {k n j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j
     dsimp [m, d]
     omega
   have hdpos : 0 < d := by rw [← hd]; positivity
-  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hdpos.ne'
   have hcast : ((k : ℚ) + 2) * (N : ℚ) + (m : ℚ) = (d : ℚ) := by exact_mod_cast hd
   have hcoeff := markerSlice_returnGF_succ hk (j - 1)
   rw [hj', hm] at hcoeff
@@ -890,21 +838,13 @@ public theorem card_kBoxPaths_returns {k n j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j
   have hRat : (c : ℚ) = (m : ℚ) / (d : ℚ) * (d.choose N : ℚ) := by
     rw [← coeff_markerSlice_returnGF k n j hn0, hcoeff, coeff_X_pow_mul', ite_eq_left hjn]
     exact hRaney
-  rw [div_mul_eq_mul_div] at hRat
-  have hcount : d * c = m * d.choose N := by
-    rw [mul_comm d]
-    exact_mod_cast (eq_div_iff hdQ).mp hRat
+  obtain ⟨hcount, hcount'⟩ := mul_eq_of_cast_eq_div_mul_choose hdpos hRat
   refine ⟨hcount, ?_⟩
   intro hjn'
   have hN : 0 < N := by dsimp [N]; omega
   change N * c = m * ((k + 2) * n - j - 2).choose (N - 1)
   have hsub : (k + 2) * n - j - 2 = d - 1 := by dsimp [d]; omega
   rw [hsub]
-  have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
-  rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
-  apply mul_left_cancel₀ hdpos.ne'
-  calc
-    _ = m * (d.choose N * N) := by rw [← mul_left_comm N d c, hcount]; ring
-    _ = _ := by rw [← hc]; ring
+  exact hcount' hN
 
 end MetaMathlibExt

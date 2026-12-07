@@ -70,50 +70,6 @@ open Node
 
 variable {f : X → ℝ} {n : ℕ} {e : ℕ → Node K}
 
-/- A node of depth `0` is the root. -/
-theorem _root_.Cslib.MachineLearning.OptimisticOptimization.Node.eq_root_of_fst_eq_zero
-    {m : Node K} (h : m.1 = 0) : m = Node.root := by
-  obtain ⟨d, i⟩ := m
-  simp only at h
-  subst h
-  have := i.2
-  simp only [pow_zero, Nat.lt_one_iff] at this
-  exact Node.ext_iff'.2 ⟨rfl, this⟩
-
-/- A node lies in the tree `expansionTrees e s` iff it is the root or a child of one of
-`e 0, …, e (s - 1)`. -/
-theorem mem_expansionTrees {s : ℕ} {m : Node K} :
-    m ∈ expansionTrees e s ↔ m = Node.root ∨ ∃ s' < s, ∃ k, (e s').child k = m := by
-  induction s with
-  | zero => simp [expansionTrees_zero]
-  | succ s ih =>
-    rw [expansionTrees_succ, mem_expand, ih]
-    constructor
-    · rintro ((h | ⟨s', hs', k, hk⟩) | ⟨k, hk⟩)
-      · exact Or.inl h
-      · exact Or.inr ⟨s', by omega, k, hk⟩
-      · exact Or.inr ⟨s, by omega, k, hk⟩
-    · rintro (h | ⟨s', hs', k, hk⟩)
-      · exact Or.inl (Or.inl h)
-      · rcases Nat.lt_succ_iff_lt_or_eq.1 hs' with hs' | rfl
-        · exact Or.inl (Or.inr ⟨s', hs', k, hk⟩)
-        · exact Or.inr ⟨k, hk⟩
-
-/- For `0 < K`, a node is a leaf of `expansionTrees e s` iff it lies in it and is none of
-`e 0, …, e (s - 1)`. -/
-theorem isLeaf_expansionTrees_iff (hK : 0 < K) {s : ℕ} {m : Node K} :
-    IsLeaf (expansionTrees e s) m ↔ m ∈ expansionTrees e s ∧ ∀ s' < s, e s' ≠ m := by
-  constructor
-  · rintro ⟨hm, hleaf⟩
-    refine ⟨hm, fun s' hs' he ↦ hleaf ⟨0, hK⟩ ?_⟩
-    rw [← he]
-    exact expansionTrees_mono e (Nat.succ_le_of_lt hs') (child_mem_expand _ _ _)
-  · rintro ⟨hm, hne⟩
-    refine ⟨hm, fun k hk ↦ ?_⟩
-    rcases mem_expansionTrees.1 hk with h | ⟨s', hs', k', hk'⟩
-    · exact child_ne_root _ _ h
-    · exact hne s' hs' (child_inj.1 hk').1
-
 /- For `0 < K`, if each `e s`, `s < n`, is a leaf of `expansionTrees e s`, then `e` is injective
 on the times `s < n`. -/
 theorem injOn_of_isLeaf (hK : 0 < K) (hleaf : ∀ s < n, IsLeaf (expansionTrees e s) (e s)) :

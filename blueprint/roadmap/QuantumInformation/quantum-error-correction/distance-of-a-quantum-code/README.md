@@ -23,3 +23,11 @@ Here "distance at least $d$" is defined with the Pauli operators of [CSS codes](
 ## Sources
 
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Sections 7.2, 7.3.1 and 7.9.1.
+
+- [Exact distance is at most the block length](distance-le.md)
+
+- [Existence of an exact distance](exists-is-nkdquantum-code.md)
+
+- [Distance at least one](has-distance-at-least-one.md)
+
+- [Exact distance via a Pauli witness](is-nkdquantum-code-iff.md)

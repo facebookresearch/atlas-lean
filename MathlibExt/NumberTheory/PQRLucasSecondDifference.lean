@@ -21,14 +21,16 @@ $x, y, p, q$ with $p \ne 0$, we express the second-kind $(p,q)$-$r$-Lucas polyno
 type $s$ as a difference of two $(p,q)$-$r$-Fibonacci terms. The division-free binomial
 coefficients allow any natural $s$, including values outside the source's range $1 \le s \le r$,
 and the difference formula does not require $q \ne 0$. For $n \ge r$ and $q \ne 0$, the second
-Fibonacci recurrence and weighted homogeneity give the recurrence-type formula.
+Fibonacci recurrence and weighted homogeneity give both the splitting and the recurrence-type
+formulas.
 
 ## References
 
 * Sadjia Abbad and Hacène Belbachir, *The r-Fibonacci Polynomial and Its Companion Sequences
   Linked with Some Classical Sequences*, INTEGERS 25 (2025), Article A38, pp. 1–20,
-  Definition 1 and Theorem 2, equation (5) (p. 6), Definition 2 and Theorem 3, parts 2–3
-  (p. 8). We split the sum as in the proof on pp. 9–10 and use the second recurrence with
+  Definition 1 and Theorem 2, equation (5) (p. 6), Definition 2 and Theorem 3, parts 1–3
+  (p. 8). The splitting formula has $n \ge r$ and extends to every natural $s$.
+  We split the sum as in the proof on pp. 9–10 and use the second recurrence with
   both variables divided by $p$. https://math.colgate.edu/~integers/z38/z38.pdf#page=8
 * We use `MetaMathlibExt.pqRFibonacci_succ_eq_right` from
   `MathlibExt.NumberTheory.PQRFibonacciPolynomial`, and use the same successor expansion
@@ -208,6 +210,54 @@ private theorem pqRFibonacci_weighted_scale {R : Type*} [CommSemiring R] (r n m 
   rw [mul_pow, mul_pow, ← pow_mul, ← he]
   ring
 
+-- Scale the second Fibonacci recurrence to use the same shifted term in both Lucas formulas.
+private theorem pqRFibonacci_div_succ_eq_add {K : Type*} [Field K] {r n : ℕ}
+    (hr : 1 ≤ r) (hn : r ≤ n) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m : ℕ) :
+    pqRFibonacci r (x / p) (y / p) p q m (n + 1) = x * pqRFibonacci r x y p q m n +
+      (q / p) ^ (n - r) * y * pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r) := by
+  let t := q / p
+  let z := y * p ^ r * q ^ m / q ^ r
+  have hquot (v : K) : q * (v / p) = t * v := by
+    rw [mul_div_left_comm, mul_comm v]
+  have hz : q ^ (m + 1) * (y / p) = t ^ (r + 1) * z := by
+    dsimp only [t, z]
+    rw [div_pow, pow_succ q m, pow_succ q r, pow_succ p r]
+    field_simp [hp, hq]
+  have hU := pqRFibonacci_succ_eq_right hr hn (x / p) (y / p) p q m
+  rw [mul_div_cancel₀ x hp, mul_div_cancel₀ y hp, hquot x, hquot y, hz] at hU
+  have hscale : t * y * pqRFibonacci r (t * x) (t ^ (r + 1) * z) p q m (n - r) =
+      t ^ (n - r) * y * pqRFibonacci r x z p q m (n - r) := by
+    cases n - r with
+    | zero => simp only [pqRFibonacci_zero, mul_zero]
+    | succ j =>
+      rw [pqRFibonacci_weighted_scale, pow_succ t j]
+      ring
+  rw [hscale] at hU
+  exact hU
+
+/-- **Splitting formula for second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
+$r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
+$q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
+parameters $p, q, m$, and $\mathbb{V}_n(x, y)$ for the second-kind $(p, q)$-analogue of the
+$r$-Lucas polynomial of type $s$ with the same parameters. Then for every natural number
+$n \ge r$,
+$$
+\mathbb{V}_n(x, y) = U_{n+1}(x/p, y/p) + s\,y\,(q/p)^{n-r}\,U_{n-r}(x, y p^r q^m / q^r).
+$$
+
+Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
+Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
+Article A38, Theorem 3, part 1 (`integers-2025-A38-thm-3`). -/
+public theorem pqRLucasSecond_eq_pqRFibonacci_add {K : Type*} [Field K] {r n : ℕ}
+    (hr : 1 ≤ r) (hn : r ≤ n) (s : ℕ) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m : ℕ) :
+    pqRLucasSecond r s x y p q m n
+      = pqRFibonacci r (x / p) (y / p) p q m (n + 1)
+        + s * y * (q / p) ^ (n - r) * pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r)
+    := by
+  rw [pqRLucasSecond_eq_succ_mul_sub hr s x y p q hp m n,
+    pqRFibonacci_div_succ_eq_add hr hn x y p q hp hq m]
+  ring
+
 /-- **Recurrence-type formula for second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
 $r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
 $q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
@@ -230,29 +280,8 @@ public theorem pqRLucasSecond_eq_mul_add {K : Type*} [Field K] {r n : ℕ}
       = x * pqRFibonacci r x y p q m n
         + (1 + s) * (q / p) ^ (n - r) * y *
             pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r) := by
-  let t := q / p
-  let z := y * p ^ r * q ^ m / q ^ r
-  change pqRLucasSecond r s x y p q m n =
-    x * pqRFibonacci r x y p q m n + (1 + s) * t ^ (n - r) * y * pqRFibonacci r x z p q m (n - r)
-  have hcancel (v : K) : p * (v / p) = v := (mul_comm _ _).trans (div_mul_cancel₀ v hp)
-  have hquot (v : K) : q * (v / p) = t * v := by
-    simp only [t, div_eq_mul_inv]
-    ring
-  have hz : q ^ (m + 1) * (y / p) = t ^ (r + 1) * z := by
-    dsimp only [t, z]
-    rw [div_pow, pow_succ q m, pow_succ q r, pow_succ p r]
-    field_simp [hp, hq]
-  have hU := pqRFibonacci_succ_eq_right hr hn (x / p) (y / p) p q m
-  rw [hcancel x, hcancel y, hquot x, hquot y, hz] at hU
-  have hscale : t * y * pqRFibonacci r (t * x) (t ^ (r + 1) * z) p q m (n - r) =
-      t ^ (n - r) * y * pqRFibonacci r x z p q m (n - r) := by
-    cases n - r with
-    | zero => simp only [pqRFibonacci_zero, mul_zero]
-    | succ j =>
-      rw [pqRFibonacci_weighted_scale, pow_succ t j]
-      ring
-  rw [hscale] at hU
-  rw [pqRLucasSecond_eq_succ_mul_sub hr s x y p q hp m n, hU]
+  rw [pqRLucasSecond_eq_succ_mul_sub hr s x y p q hp m n,
+    pqRFibonacci_div_succ_eq_add hr hn x y p q hp hq m]
   ring
 
 end MetaMathlibExt

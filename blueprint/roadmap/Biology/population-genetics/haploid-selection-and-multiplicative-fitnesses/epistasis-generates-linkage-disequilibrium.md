@@ -2,7 +2,7 @@
 
 Consider haplotypes $AB$, $Ab$, $aB$, $ab$ of two biallelic loci in an infinite haploid population, with
 frequencies $x_1, x_2, x_3, x_4 \ge 0$ summing to $1$, positive fitnesses $w_1, w_2, w_3, w_4$ and mean
-fitness $\bar w = \sum_i x_i w_i$. [Haploid selection](../natural-selection-fisher-s-theorem-and-the-price/select.md) without recombination gives $x_i' = x_i w_i / \bar w$, so
+fitness $\bar w = \sum_i x_i w_i$. [Haploid selection](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) without recombination gives $x_i' = x_i w_i / \bar w$, so
 the [linkage disequilibrium](../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) $D = x_1 x_4 - x_2 x_3$ becomes
 
 $$D' = \frac{x_1 x_4\, w_1 w_4 - x_2 x_3\, w_2 w_3}{\bar w^{\,2}},$$
@@ -23,7 +23,7 @@ disequilibrium from linkage equilibrium when both loci are polymorphic.
 
 ## Depends on
 
-- [One generation of haploid selection](../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [One generation of haploid selection](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 - [Linkage disequilibrium of a two-locus gamete law](../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Sources

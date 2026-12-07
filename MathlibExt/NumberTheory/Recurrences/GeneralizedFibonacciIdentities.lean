@@ -17,6 +17,25 @@ import Mathlib.Algebra.Order.Star.Int
 import MathlibExt.NumberTheory.BinetClosedForm
 import MathlibExt.NumberTheory.Recurrences.HoradamGeneralizedCatalanIdentity
 
+/-!
+# Identities for generalized Fibonacci sequences
+
+These results concern second-order sequences with recurrence $W_{k+2} = p W_{k+1} + W_k$.
+For the companion Binet formula, $p$ is real, the sequence is indexed by the integers, and the
+sum of the two Binet terms (with the companion signs) equals $W_{j+1} + W_{j-1}$ at every
+integer index $j$. The identity also holds at $p = 0$, which the source excludes.
+
+## References
+
+- Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, Lemma 13 and equations (65)–(67), p. 24.
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf#page=24
+- Abdelhak Taane, Ihab-Eddine Djellas, and Mohammed Mekkaoui,
+  *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*,
+  Journal of Integer Sequences 29 (2026), Article 26.2.5, preliminary results.
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Djellas/djellas7.tex
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -67,6 +86,14 @@ theorem generalizedFibonacci_binet (p : ℝ) (W : ℕ → ℝ)
     Real.sqrt (p ^ 2 + 4) by ring]
   ring
 
+/-- A sequence `X : ℤ → ℝ` with `X (k + 2) = p * X (k + 1) + X k` for every integer `k` also
+satisfies `X k = p * X (k - 1) + X (k - 2)` for every integer `k`. -/
+private theorem rec_sub_two {X : ℤ → ℝ} {p : ℝ} (hX : ∀ k : ℤ, X (k + 2) = p * X (k + 1) + X k)
+    (k : ℤ) : X k = p * X (k - 1) + X (k - 2) := by
+  have h := hX (k - 2)
+  rw [sub_add_cancel, show k - 2 + 1 = k - 1 by ring] at h
+  exact h
+
 /-- **Mixed identity for generalized Fibonacci sequences.** Let $p$ be a real number and let
 $W, F : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{k+2} = p W_{k+1} + W_k$ and
 $F_{k+2} = p F_{k+1} + F_k$ for every integer $k$, with $F_0 = 0$ and $F_1 = 1$. Then for all
@@ -80,18 +107,10 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
       = p * (F ((k + 1) - 2) * W (n - 2) - F ((k + 1) - 3) * W (n - 1))
         + (F (k - 2) * W (n - 2) - F (k - 3) * W (n - 1)) := by
     intro k
-    have hFk : F k = p * F (k - 1) + F (k - 2) := by
-      have h := hFrec (k - 2)
-      have e0 : (k - 2) + 2 = k := by ring
-      have e1 : (k - 2) + 1 = k - 1 := by ring
-      rw [e0, e1] at h
-      exact h
+    have hFk : F k = p * F (k - 1) + F (k - 2) := rec_sub_two hFrec k
     have hFk1 : F (k - 1) = p * F (k - 2) + F (k - 3) := by
-      have h := hFrec (k - 3)
-      have e0 : (k - 3) + 2 = k - 1 := by ring
-      have e1 : (k - 3) + 1 = k - 2 := by ring
-      rw [e0, e1] at h
-      exact h
+      rw [rec_sub_two hFrec (k - 1)]
+      ring_nf
     have e1 : (k + 2) - 2 = k := by ring
     have e2 : (k + 2) - 3 = k - 1 := by ring
     have e3 : (k + 1) - 2 = k - 1 := by ring
@@ -104,11 +123,8 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
         + ((-1 : ℝ) ^ (k - 1) * W (n - k + 1)) := by
     intro k
     have hW : W (n - k + 1) = p * W (n - k) + W (n - k - 1) := by
-      have h := hWrec (n - k - 1)
-      have e0 : (n - k - 1) + 2 = n - k + 1 := by ring
-      have e1 : (n - k - 1) + 1 = n - k := by ring
-      rw [e0, e1] at h
-      exact h
+      rw [rec_sub_two hWrec (n - k + 1)]
+      ring_nf
     have hm1 : (k + 2 : ℤ) - 1 = (k - 1) + 2 := by ring
     have hm2 : (k + 1 : ℤ) - 1 = (k - 1) + 1 := by ring
     have eW1 : n - (k + 2 : ℤ) + 1 = n - k - 1 := by ring
@@ -126,23 +142,17 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     ring
   have hFm1 : F (-1) = 1 := by
     have h := hFrec (-1)
-    have e0 : (-1 : ℤ) + 2 = 1 := by ring
-    have e1 : (-1 : ℤ) + 1 = 0 := by ring
-    rw [e0, e1, hF0, hF1] at h
+    norm_num [hF0, hF1] at h
     linarith
   have hFm2 : F (-2) = -p := by
     have h := hFrec (-2)
-    have e0 : (-2 : ℤ) + 2 = 0 := by ring
-    have e1 : (-2 : ℤ) + 1 = -1 := by ring
-    rw [e0, e1, hF0, hFm1] at h
+    norm_num [hF0, hFm1] at h
     linarith
   have hFm3 : F (-3) = 1 + p ^ 2 := by
     have h := hFrec (-3)
-    have e0 : (-3 : ℤ) + 2 = -1 := by ring
-    have e1 : (-3 : ℤ) + 1 = -2 := by ring
-    rw [e0, e1, hFm1, hFm2] at h
-    have hsq : p * (-p) = -p ^ 2 := by ring
+    norm_num [hFm1, hFm2] at h
     linarith [h]
+  have hWn : W n = p * W (n - 1) + W (n - 2) := rec_sub_two hWrec n
   have hG0 : F ((0 : ℤ) - 2) * W (n - 2) - F ((0 : ℤ) - 3) * W (n - 1)
       = (-1 : ℝ) ^ ((0 : ℤ) - 1) * W (n - (0 : ℤ) + 1) := by
     have e1 : (0 : ℤ) - 2 = -2 := by ring
@@ -153,17 +163,8 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     have hz : ((-1 : ℝ) ^ (-1 : ℤ)) = -1 := by simp
     rw [hz]
     have hWn1 : W (n + 1) = p * W n + W (n - 1) := by
-      have h := hWrec (n - 1)
-      have e0 : (n - 1) + 2 = n + 1 := by ring
-      have e1' : (n - 1) + 1 = n := by ring
-      rw [e0, e1'] at h
-      exact h
-    have hWn : W n = p * W (n - 1) + W (n - 2) := by
-      have h := hWrec (n - 2)
-      have e0 : (n - 2) + 2 = n := by ring
-      have e1' : (n - 2) + 1 = n - 1 := by ring
-      rw [e0, e1'] at h
-      exact h
+      rw [rec_sub_two hWrec (n + 1)]
+      ring_nf
     rw [hWn1, hWn]
     ring
   have hG1 : F ((1 : ℤ) - 2) * W (n - 2) - F ((1 : ℤ) - 3) * W (n - 1)
@@ -174,12 +175,6 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     have e4 : n - (1 : ℤ) + 1 = n := by ring
     rw [e1, e2, e3, e4, hFm1, hFm2]
     simp only [one_mul, neg_mul, sub_neg_eq_add, zpow_ofNat, pow_zero]
-    have hWn : W n = p * W (n - 1) + W (n - 2) := by
-      have h := hWrec (n - 2)
-      have e0 : (n - 2) + 2 = n := by ring
-      have e1' : (n - 2) + 1 = n - 1 := by ring
-      rw [e0, e1'] at h
-      exact h
     linarith [hWn]
   have hGrec' : ∀ k : ℤ, (fun mm : ℤ => F (mm - 2) * W (n - 2) - F (mm - 3) * W (n - 1)) (k + 2)
       = p * (fun mm : ℤ => F (mm - 2) * W (n - 2) - F (mm - 3) * W (n - 1)) (k + 1)
@@ -316,5 +311,53 @@ theorem generalizedFibonacci_binet_cassini_and_ratio_limit (p a b : ℤ) (W F : 
   · simpa using generalizedFibonacci_tendsto_ratio (p : ℝ) hpR (fun j : ℕ => W j)
       (by simpa [hW0] using ha)
       (by simpa [hW1] using hb) hV
+
+/-- **Companion Binet formula for generalized Fibonacci sequences.** Let $p$ be a real number and
+let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for every integer $j$. Put
+$\sigma = (p + \sqrt{p^2 + 4})/2$ and $\tau = (p - \sqrt{p^2 + 4})/2$. Then for every integer
+$j$,
+$$
+(W_1 - W_0 \tau) \sigma^j + (W_1 - W_0 \sigma) \tau^j = W_{j+1} + W_{j-1}.
+$$
+
+Here $A = W_1 - W_0 \tau$ and $B = W_1 - W_0 \sigma$ are the Binet constants of $W$, so that
+$W_j = (A \sigma^j - B \tau^j)/(\sigma - \tau)$.
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Lemma 13
+(`jis-2024-24.6.2-lem-13`). -/
+public theorem generalizedFibonacci_binet_add_eq_add
+    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (σ τ : ℝ)
+    (hσ : σ = (p + √(p ^ 2 + 4)) / 2) (hτ : τ = (p - √(p ^ 2 + 4)) / 2) (j : ℤ) :
+    (W 1 - W 0 * τ) * σ ^ j + (W 1 - W 0 * σ) * τ ^ j = W (j + 1) + W (j - 1) := by
+  have hsum : σ + τ = p := by rw [hσ, hτ]; ring
+  have hprod : σ * τ = -1 := by
+    rw [hσ, hτ]
+    linear_combination -(Real.sq_sqrt (by positivity : 0 ≤ p ^ 2 + 4)) / 4
+  have hσ₀ : σ ≠ 0 := fun h => by simp [h] at hprod
+  have hτ₀ : τ ≠ 0 := fun h => by simp [h] at hprod
+  have hσ₂ : σ ^ 2 = p * σ + 1 := by linear_combination σ * hsum - hprod
+  have hτ₂ : τ ^ 2 = p * τ + 1 := by linear_combination τ * hsum - hprod
+  have pow_rec (r : ℝ) (hr₀ : r ≠ 0) (hr₂ : r ^ 2 = p * r + 1) (i : ℤ) :
+      r ^ (i + 2) = p * r ^ (i + 1) + r ^ i := by
+    rw [zpow_add₀ hr₀ i 2, zpow_add_one₀ hr₀, zpow_ofNat, hr₂]
+    ring
+  refine seq_eq_of_rec_aux
+    (fun i => (W 1 - W 0 * τ) * σ ^ i + (W 1 - W 0 * σ) * τ ^ i)
+    (fun i => W (i + 1) + W (i - 1)) p ?_ ?_ ?_ ?_ j
+  · intro i
+    rw [pow_rec σ hσ₀ hσ₂, pow_rec τ hτ₀ hτ₂]
+    ring
+  · intro i
+    rw [show i + 2 + 1 = i + 1 + 2 by omega, hW (i + 1),
+      show i + 2 - 1 = i - 1 + 2 by omega, hW (i - 1),
+      show i - 1 + 1 = i + 1 - 1 by omega]
+    ring
+  · have hm := hW (-1)
+    norm_num at hm ⊢
+    linear_combination hm - W 0 * hsum
+  · have hp := hW 0
+    norm_num at hp ⊢
+    linear_combination W 1 * hsum - 2 * W 0 * hprod - hp
 
 end MetaMathlibExt

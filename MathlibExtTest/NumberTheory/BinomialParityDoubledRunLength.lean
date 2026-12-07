@@ -66,4 +66,31 @@ example : ((∑ k ∈ Finset.range 12,
   rw [runLengthTransform_choose_eight_mul_sub_period_three, runLengthTransform_eleven]
   decide
 
+-- The empty expansion contributes 1.
+example : (∑ k ∈ Finset.range 1, ((6 * k).choose (0 + 3 * k) * (0 : ℕ).choose k) % 2) = 1 := by
+  decide
+
+example : runLengthTransform (fun i => if Even i then 1 else (i / 2 + 1 : ℤ)) 0 = 1 :=
+  runLengthTransform_zero _
+
+-- A single run of length 3 contributes 2; the odd products are at k = 3 and k = 5.
+private theorem alternating_sum_seven :
+    (∑ k ∈ Finset.range 8, ((6 * k).choose (7 + 3 * k) * (7 : ℕ).choose k) % 2) = 2 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+-- 1011₂ has one run of length 1 and one of length 2. The only odd product is at k = 9.
+example : (∑ k ∈ Finset.range 12, ((6 * k).choose (11 + 3 * k) * (11 : ℕ).choose k) % 2) = 1 := by
+  simp only [Nat.choose_eq_fast_choose]
+  decide
+
+example : runLengthTransform (fun i => if Even i then 1 else (i / 2 + 1 : ℤ)) 11 = 1 := by
+  rw [runLengthTransform_eleven]
+  decide
+
+-- Client of the public theorem at a value where the transform is not 1.
+example : runLengthTransform (fun i => if Even i then 1 else (i / 2 + 1 : ℤ)) 7 = 2 := by
+  rw [← runLengthTransform_choose_six_mul_alternating, alternating_sum_seven]
+  rfl
+
 end MetaMathlibExt
