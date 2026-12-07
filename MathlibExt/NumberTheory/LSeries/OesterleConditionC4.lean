@@ -15,12 +15,11 @@ public import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
 /-!
 # Oesterlé's condition (C4) from a symmetric-square continuation
 
-Let `Ψ(s) = Σ ψ_n n^{-s}` agree with `L(s)` for `Re s > 2`, and let `S` be a function holomorphic
-near `Re w ≥ 2`, of exponential type less than `π/2` there, with `S(2) ≠ 0` and
-`S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`, the product running over the prime
-factors of `N` (empty for `N = 0`). This is the shape of the symmetric square `S(w) = L(Sym² f, w)`
-of a normalized newform `f` of weight 2 on `Γ₀(N)`, with `L(s) = L(f, s) L(f ⊗ λ, s)`; the
-hypotheses on `S` are not proved here. Then `Ψ` satisfies Oesterlé's condition (C4) for every
+Let `Ψ(s) = Σ ψ_n n^{-s}` be absolutely convergent for `Re s > 1` and agree with `L(s)` for
+`Re s > 2`, and let `S` be a function holomorphic near `Re w ≥ 2`, of exponential type less than
+`π/2` there, with `S(2) ≠ 0` and `S(w) = L(w/2) ζ(w - 1) ∏_{p ∣ N} (1 - p^{1-w})` for `Re w > 4`,
+the product running over the prime factors of `N` (empty for `N = 0`). Then `Ψ` satisfies
+Oesterlé's condition (C4) for every
 `M > 0`: `Ψ` extends to `Ψ'(s) = S(2s) / (ζ(2s - 1) ∏_{p ∣ N} (1 - p^{1-2s}))`, holomorphic on an
 open set containing `Re s ≥ 1`, with a simple zero at `s = 1`, and `M^s Γ(s)² Ψ'(s)` is of rapid
 decay in the vertical strips of `Re s ≥ 1`.
@@ -107,10 +106,6 @@ containing `Re w ≥ 2`, with `S(2) ≠ 0`, of exponential type less than `π/2`
 Oesterlé's condition (C4) with `γ(s) = M^s Γ(s)²`: it extends to a function `Ψ'` holomorphic on
 an open set containing `Re s ≥ 1`, with a simple zero at `s = 1` (`Ψ'(1) = 0` and
 `deriv Ψ' 1 ≠ 0`), and `γΨ'` is of rapid decay in the vertical strips of `Re s ≥ 1`.
-
-For a normalized newform `f` of weight 2 on `Γ₀(N)`, `S` is the symmetric square of `f` and
-`L(s) = L(f, s) L(f ⊗ λ, s)` with `λ(n) = (-1)^{Ω(n)}`, which is Oesterlé's `Ψ` in §4.1; the
-hypotheses on `S` are not proved here.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C4) of §3 (p. 314) and §4.1, with
