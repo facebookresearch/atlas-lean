@@ -1,6 +1,6 @@
 # Conjecture holds
 
-Vinogradov's conjecture, that for every $\varepsilon>0$ the least quadratic non-residue $n_p$ modulo a prime $p$ satisfies $n_p\leq p^{\varepsilon}$ for all sufficiently large primes $p$, is open. It is stated as Conjecture 2.5 in K. McGown, E. Treviño, The least quadratic non-residue, https://campus.lakeforest.edu/trevino/SurveyLeastNonResidue.pdf.
+Vinogradov's conjecture, that for every $\varepsilon>0$ the least quadratic non-residue $n_p$ modulo a prime $p$ satisfies $n_p\leq p^{\varepsilon}$ for all sufficiently large primes $p$, is stated as Conjecture 2.5 in K. McGown, E. Treviño, The least quadratic non-residue, https://campus.lakeforest.edu/trevino/SurveyLeastNonResidue.pdf.
 
 Source: E. Carneiro, M. Milinovich, E. Quesada-Herrera, A. P. Ramos,
 'Fourier optimization, the least quadratic non-residue, and the least prime in an arithmetic

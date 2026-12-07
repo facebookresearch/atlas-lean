@@ -1,6 +1,6 @@
 # Rapid Growth Case holds
 
-Barreto, Kang, Kim, Kovač and Zhang prove irrationality whenever $\limsup a_n^{1/\phi^n}=\infty$ (Bull. London Math. Soc. 58 (2026), e70457).
+Barreto, Kang, Kim, Kovač and Zhang prove irrationality whenever $\limsup a_n^{1/\phi^n}=\infty$, where $\phi=(1+\sqrt5)/2$ (Bull. London Math. Soc. 58 (2026), e70457).
 
 Source: K. Barreto, J. Kang, S.-H. Kim, V.
 Kovac, S. Zhang, Irrationality of rapidly converging series: a problem of Erdos and Graham,

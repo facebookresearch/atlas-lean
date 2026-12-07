@@ -1,6 +1,6 @@
 # Conjecture holds
 
-The conjecture in OEIS A113252, that every odd-indexed term $a(2n+1)$ of the sequence is a perfect square, is open. It is posed in OEIS A113252, https://oeis.org/A113252.
+That every odd-indexed term $a(2n+1)$ of the sequence is a perfect square is stated as a conjecture in OEIS A113252, https://oeis.org/A113252.
 
 Source: OEIS A113252, https://oeis.org/A113252;
 formal-conjectures OeisA113252.conjecture,
