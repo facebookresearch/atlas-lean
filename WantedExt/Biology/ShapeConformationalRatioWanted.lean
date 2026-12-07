@@ -32,7 +32,9 @@ noncomputable def pairedDensity (x : ℝ) : ℝ :=
       Real.exp (-(t ^ (-(1 / (0.762581 : ℝ)))))
   else 0
 
-/-- Weighted convolution for an interior ratio; zero outside the parameter interval. -/
+/-- For `0 < p < 1`, the weighted convolution
+`x ↦ ∫ y, unpairedDensity (y / p) * pairedDensity ((x - y) / (1 - p)) / (p * (1 - p))`
+of the rescaled unpaired and center-paired densities; zero for `p` outside `(0, 1)`. -/
 noncomputable def shapeDensity (p x : ℝ) : ℝ :=
   if p ∈ Set.Ioo (0 : ℝ) 1 then
     ∫ y : ℝ, unpairedDensity (y / p) * pairedDensity ((x - y) / (1 - p)) /
@@ -47,7 +49,9 @@ noncomputable def sampleReference (k ℓ : ℕ) : Measure (Sample k ℓ) :=
   (Measure.pi fun _ : Fin k => (volume : Measure ℝ)).prod
     (Measure.pi fun _ : Fin ℓ => (volume : Measure ℝ))
 
-/-- The first group is unpaired in structure A; the second is unpaired in structure B. -/
+/-- The product `(∏ i, shapeDensity p (x.1 i)) * ∏ j, shapeDensity (1 - p) (x.2 j)` over
+`k + ℓ` reactivities: the first group (`k` positions) is unpaired in structure A, the
+second (`ℓ` positions) is unpaired in structure B. -/
 noncomputable def sampleDensity (k ℓ : ℕ) (p : ℝ) (x : Sample k ℓ) : ℝ :=
   (∏ i : Fin k, shapeDensity p (x.1 i)) *
     ∏ j : Fin ℓ, shapeDensity (1 - p) (x.2 j)
