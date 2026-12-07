@@ -5,4 +5,3 @@
 - [Is Littlestone Tree](is-littlestone-tree.md)
 - [Has Littlestone Tree](has-littlestone-tree.md)
 - [Littlestone Dimension](littlestone-dimension.md)
-- [Infinite Littlestone trees](has-infinite-littlestone-tree.md)
