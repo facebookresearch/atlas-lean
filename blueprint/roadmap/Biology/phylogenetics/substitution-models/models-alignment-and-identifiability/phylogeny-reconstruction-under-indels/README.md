@@ -1,3 +1,4 @@
 # Phylogeny reconstruction under indels
 
-- [Polylogarithmic sequence length for phylogeny reconstruction under the CFN-indel model](polylogarithmic-sequence-length-for-phylogeny-reconstruction-under-cfn-indel.md)
+- [Polylog sequence length for symmetric CFN-indel](polylog-sequence-length-for-symmetric-cfn-indel.md)
+- [Polylog sequence length for asymmetric CFN-indel](polylog-sequence-length-for-asymmetric-cfn-indel.md)

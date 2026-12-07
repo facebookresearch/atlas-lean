@@ -1,4 +1,6 @@
-# Polylogarithmic sequence length for phylogeny reconstruction under the CFN-indel model
+# Polylog sequence length for asymmetric CFN-indel
+
+This page asks how long the root sequence must be for an algorithm to recover a phylogenetic tree of bounded depth from unaligned leaf bitstrings. The bits evolve under the CFN-indel model, and the insertion and deletion probabilities on an edge may differ by a small amount.
 
 **Model (CFN-Indel).** A rooted binary model tree $T$ with $n$ leaves carries a uniformly random bitstring of length $k$ at the root. Along each edge $e$, independently for every bit and simultaneously:
 
@@ -12,11 +14,9 @@ $$\lambda(e) = -\Big[\ln\big(1 - 2p_S(e)\big) + \ln\big(1 - p_D(e)\big) - \tfrac
 
 and assume the $\Delta$-branch model: $\lambda(e)$ is an integer multiple of $\lambda_{\min}$, with $\lambda_{\min} \le \lambda(e) < \lambda_{\max}$.
 
-**Theorem (symmetric case).** Suppose $T$ is balanced, $p_I(e) = p_D(e)$ for all $e$, $\lambda_{\max} \le \ln\sqrt2$ (below the Kesten–Stigum threshold) and $\lambda_{\min} = \Omega(1/\mathrm{polylog}\,n)$. Then for a sufficiently large constant $\kappa$, root sequence length $k = O(\log^\kappa n)$ suffices for an algorithm (TreeReconstruct) to recover $T$ with high probability. In particular the substitution and indel probabilities may all be constants.
+The depth of a node is the number of edges on the path from the node to the root, and $T$ need not be balanced. Here $\mathrm{polylog}\,n$ stands for $(\log n)^c$ with $c$ a constant. So $\lambda_{\min} = \Omega(1/\mathrm{polylog}\,n)$ means that $\lambda_{\min} \ge c'/(\log n)^c$ for some constants $c, c' > 0$. The value $\ln\sqrt2$ is the Kesten–Stigum threshold of the CFN model. TreeReconstruct is the source's distance-based algorithm, which takes the leaf bitstrings (through their signatures) and $\lambda_{\min}$ and outputs a tree.
 
-**Theorem (asymmetric case).** Let $h$ be the maximum depth of $T$. If $h \le \log^\alpha n$ and $|p_I(e) - p_D(e)| \le \beta\log\log n/h$ for constants $\alpha, \beta$, with the same bounds on $\lambda$, then root length $O(\log^\kappa n)$ suffices for a sufficiently large $\kappa = \kappa(\alpha,\beta)$.
-
-Previous indel-tolerant reconstructions needed either polynomial sequence length or vanishing indel rates; here both the sequence length matches the substitution-only Kesten–Stigum regime up to the polylog exponent and indel rates are constant.
+**Theorem.** Let $h$ be the maximum depth of $T$. If $h \le \log^\alpha n$ and $|p_I(e) - p_D(e)| \le \beta\log\log n/h$ for all edges $e$, for constants $\alpha, \beta$, and if $\lambda_{\max} \le \ln\sqrt2$ and $\lambda_{\min} = \Omega(1/\mathrm{polylog}\,n)$, then root length $O(\log^\kappa n)$ suffices for a sufficiently large $\kappa = \kappa(\alpha,\beta)$: with it, an algorithm (TreeReconstruct) recovers $T$ with high probability.
 
 ## Expansion
 
@@ -26,4 +26,4 @@ The source remarks, without a formal statement, that the drift allowance $O(\log
 
 ## Sources
 
-- Arun Ganesh and Qiuyi Zhang, "Optimal sequence length requirements for phylogenetic tree reconstruction with indels", Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing (2019), 721–732, <https://doi.org/10.1145/3313276.3316345>; numbering as in arXiv:1811.01121: Preliminaries (CFN-Indel model, edge length, signatures, and the main theorems for the symmetric and asymmetric cases) and the section "Asymmetric Probabilities".
+- Arun Ganesh and Qiuyi Zhang, "Optimal sequence length requirements for phylogenetic tree reconstruction with indels", Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing (2019), 721–732, <https://doi.org/10.1145/3313276.3316345>; arXiv:1811.01121: Preliminaries, main theorem for the asymmetric case.

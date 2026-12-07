@@ -32,7 +32,9 @@ These are the two theorems of Section 3 (YOU) and the two theorems of Section 4 
 
 ## Proof depends on
 
-- [Stein bounds for mixtures of normal distributions](stein-bounds-for-mixtures-of-normal-distributions.md)
+- [Kolmogorov bound for normal mixtures](kolmogorov-bound-for-normal-mixtures.md)
+- [Wasserstein bound for normal mixtures](wasserstein-bound-for-normal-mixtures.md)
+- [Kolmogorov distance between two normals](kolmogorov-distance-between-two-normals.md)
 
 ## Sources
 
