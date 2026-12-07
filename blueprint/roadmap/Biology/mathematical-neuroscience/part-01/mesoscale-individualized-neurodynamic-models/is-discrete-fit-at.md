@@ -1,3 +1,4 @@
 # Is Discrete Fit At
 
-Discrete-time fitting constraint at time `t` with sampling interval `Δt`.
+x(t + Δt) − x(t) = Δt (F(x(t)) + ε(t)), where F is the noise-free MINDy vector field with
+connectivity matrix W, decay rates D, curvatures α and hyperparameter b, and ε is the noise.
