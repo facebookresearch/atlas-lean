@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/QuasiIdentitiesGeometricEquivalenceKourovka14Problem71.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f87656ff0636c10974a3b00ff24420efb15abfce15b699110d9b1940340b331d", "rationale": "Moved from WantedExt/GroupTheory/QuasiIdentitiesGeometricEquivalenceKourovka14Problem71Wanted.lean (retired row) when its theorem_wanted sameQuasiIdentitiesImpliesGeometricallyEquivalent_refuted was proved: same declaration names and statements, and the wreath-group and ultrapower proof of the refutation. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NormalClosureMinimalElementKourovka11Problem82.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db56ee36a8faacd467180c03ab2d2d9d6c269e19b779081d6cf8970b07e6bfb3", "rationale": "Move the definition and statement from WantedExt/GroupTheory/NormalClosureMinimalElementKourovka11Problem82Wanted.lean when proving the negative answer to Kourovka 11.82, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/NormalClosureMinimalElementKourovka11Problem82Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

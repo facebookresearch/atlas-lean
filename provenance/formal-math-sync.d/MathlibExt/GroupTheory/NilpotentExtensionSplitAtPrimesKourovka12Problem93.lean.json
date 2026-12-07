@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NilpotentExtensionSplitAtPrimesKourovka12Problem93.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "22ae5efef6b5a338bda2cb80b4e467c9d0b06598b0bbb506343416efc3e7bbc6", "rationale": "Moved from WantedExt/GroupTheory/NilpotentExtensionSplitAtPrimesKourovka12Problem93Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

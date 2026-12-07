@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PermutedProductsCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b52ec152ef43c5d0b3e10d87740001c42e1422cbbc50449b64bcb9de0b3eacf", "rationale": "Moved from WantedExt/GroupTheory/PermutedProductsCountKourovka18Problem50Wanted.lean when its wanted theorem was proved, preserving declaration names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PermutedProductsCountKourovka18Problem50Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The module docstring now also carries the module docstring of WantedExt/GroupTheory/PermutedProductsCountKourovka18Problem50Wanted.lean (record id UM-00701479, with its source and scope notes), which was lost when #7344 deleted that file as this module took its theorem. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

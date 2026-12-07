@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupPartitionAbelianComponentKourovka15Problem26.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ab84cec3b89bca83e64f7763b64a683fa2709e849970bf31b5e5aa92363751e", "rationale": "Moved from WantedExt/GroupTheory/PGroupPartitionAbelianComponentKourovka15Problem26Wanted.lean when the wanted statement was proved, preserving the declaration names, statements and docstrings. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

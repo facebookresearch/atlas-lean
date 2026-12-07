@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c7591faa3f3fa31de3f0977145c347f1627d2da8eca5a685d16409353bf48d8e", "rationale": "Move the definitions and theorem from WantedExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72Wanted.lean upon proving the wanted statement, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

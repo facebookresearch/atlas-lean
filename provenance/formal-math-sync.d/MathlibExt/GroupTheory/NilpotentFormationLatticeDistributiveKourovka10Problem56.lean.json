@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NilpotentFormationLatticeDistributiveKourovka10Problem56.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc1946f52de99336a9508e30e5377441739987784311a4d0415cb20425d9322c", "rationale": "Moved from WantedExt/GroupTheory/NilpotentFormationLatticeDistributiveKourovka10Problem56Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/NilpotentFormationLatticeDistributiveKourovka10Problem56Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

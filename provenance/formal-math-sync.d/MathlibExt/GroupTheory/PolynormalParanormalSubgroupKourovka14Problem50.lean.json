@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PolynormalParanormalSubgroupKourovka14Problem50.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de1cdfd9bfae68b33147c3a34b18ed694bb26dbec928200192534a37f57dfb85", "rationale": "Moved from WantedExt/GroupTheory/PolynormalParanormalSubgroupKourovka14Problem50Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PolynormalParanormalSubgroupKourovka14Problem50Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

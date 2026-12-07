@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/RadicalHereditaryFormation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c878a818a4dc0a01c6fa4aa1aea108ce202adb95fe6a5192d9179e71df8a685", "rationale": "Moved from WantedExt/GroupTheory/RadicalHereditaryFormationKourovka12Problem7Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/RadicalHereditaryFormationKourovka12Problem7Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

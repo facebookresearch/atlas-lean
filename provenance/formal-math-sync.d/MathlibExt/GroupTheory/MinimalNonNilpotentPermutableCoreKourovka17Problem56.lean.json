@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/MinimalNonNilpotentPermutableCoreKourovka17Problem56.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "58f7f8bb90ec60f6ea7a0d554b5cb1e96f89973393269b8879486351415979fe", "rationale": "Moved from WantedExt/GroupTheory/MinimalNonNilpotentPermutableCoreKourovka17Problem56Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/MinimalNonNilpotentPermutableCoreKourovka17Problem56Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

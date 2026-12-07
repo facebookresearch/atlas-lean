@@ -220,7 +220,7 @@ theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := b
   exact (finite_conj_commute hrel).eq
 
 /--
-**One-relator groups need not be locally embeddable into finite groups (Kourovka 3.15(a)).**
+**Negation of Kourovka 3.15(a) on local embeddability of one-relator groups, as a statement.**
 The one-relator group $\langle a,b \mid a b^2 a^{-1} = b^3\rangle$ is not locally embeddable
 into finite groups. Source: E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in
 Group Theory: The Kourovka Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved

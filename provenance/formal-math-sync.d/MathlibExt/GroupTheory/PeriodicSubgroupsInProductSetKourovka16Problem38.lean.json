@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0be6524d394e30adc54f2a38644a7fe9a7c6adb062c9d411235078657c03b71b", "rationale": "Moved from WantedExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38Wanted.lean when the wanted statement was proved. The names and statements are unchanged. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Its header keeps the record ids of the retired wanted module WantedExt/GroupTheory/PeriodicSubgroupsInProductSetKourovka16Problem38Wanted.lean. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

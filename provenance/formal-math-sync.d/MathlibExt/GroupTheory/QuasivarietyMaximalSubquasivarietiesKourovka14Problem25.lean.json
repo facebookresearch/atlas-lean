@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/QuasivarietyMaximalSubquasivarietiesKourovka14Problem25.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a52b00e7a23fbdaf85dd73225b24f9de09456da97b4433f7abd2e355309a145", "rationale": "Moved from WantedExt/GroupTheory/QuasivarietyMaximalSubquasivarietiesKourovka14Problem25Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/QuasivarietyMaximalSubquasivarietiesKourovka14Problem25Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

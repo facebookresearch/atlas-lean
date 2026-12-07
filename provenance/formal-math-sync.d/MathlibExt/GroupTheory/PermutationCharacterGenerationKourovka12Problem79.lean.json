@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PermutationCharacterGenerationKourovka12Problem79.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b9349e25f020b79f3ffbab61b9efe8e4dcec62fce09ef57af5ef70e62708393", "rationale": "Move the declarations from WantedExt/GroupTheory/PermutationCharacterGenerationKourovka12Problem79Wanted.lean when proving the refutation of Strunkov’s criterion, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PermutationCharacterGenerationKourovka12Problem79Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

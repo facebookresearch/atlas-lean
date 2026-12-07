@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/QuaternionWordMapRealPartRange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "112632159b62eec72e5a019f51f245a464013385b0cde16d493e9cf737a3471f", "rationale": "Moved from WantedExt/GroupTheory/WordMapTraceRangeKourovka16Problem69Wanted.lean when the quaternion real-part statement was proved, with the same declaration names and statements. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

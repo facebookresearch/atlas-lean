@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/QuasiNilpotentMaximalSubgroupsKourovka2Problem3.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84f5652667298025aa3fef851a627ea1332bfa6a178e3857101b4a05ec920b9d", "rationale": "Move the Formal-Math-derived definitions and refutation from the WantedExt file for Kourovka Notebook Problem 2.3; prove the refutation using Mazurov’s group. Also: use Mathlib's cyclic lift and restore the wanted signature's formatting. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

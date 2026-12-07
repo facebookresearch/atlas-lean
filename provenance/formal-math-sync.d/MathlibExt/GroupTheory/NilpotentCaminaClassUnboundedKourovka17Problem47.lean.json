@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e9c2d4133f0f0bfbb6bdbf9dbad1d93a3f92e59013132cf7d3dbebe35d37c67", "rationale": "moved from WantedExt/GroupTheory/NilpotentCaminaClassUnboundedKourovka17Problem47Wanted.lean when the wanted statement was proved; same names and statements Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

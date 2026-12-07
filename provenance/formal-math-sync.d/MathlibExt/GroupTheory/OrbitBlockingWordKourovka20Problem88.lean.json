@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OrbitBlockingWordKourovka20Problem88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2cc2fe1869d18301fffbd911059db503d5a12d08f2a2d726a8feff4e9e7e727b", "rationale": "Moved from WantedExt/GroupTheory/OrbitBlockingWordKourovka20Problem88Wanted.lean when the orbit-blocking theorem was proved. The declaration names and statements are preserved. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

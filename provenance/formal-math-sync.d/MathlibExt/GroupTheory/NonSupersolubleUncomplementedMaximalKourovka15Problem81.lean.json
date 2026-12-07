@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23dd437e71f56bf9975c09dcedcc4a08a8a5fd2b05366386ad0ce2fa415e61ef", "rationale": "Moved from WantedExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81Wanted.lean when the wanted theorem was proved, preserving the names and statements. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

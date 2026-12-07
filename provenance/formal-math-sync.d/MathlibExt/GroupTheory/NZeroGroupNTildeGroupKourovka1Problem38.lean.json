@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a599c3a0ba9ea8c6fdb2d3f318c31f532761e95beedc8e9c325570ff9faa865", "rationale": "Moved the definitions and the statement from WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted.lean when the wanted statement was proved, preserving their names and statements; the proof is new. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

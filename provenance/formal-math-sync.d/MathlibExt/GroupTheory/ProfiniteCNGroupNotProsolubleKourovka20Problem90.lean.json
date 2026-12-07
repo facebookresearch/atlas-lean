@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ProfiniteCNGroupNotProsolubleKourovka20Problem90.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "07103df8bf3d2460c39b97cfa3cf3cb405b51e22affffaede1fa22717ef7bc53", "rationale": "Moved from WantedExt/GroupTheory/ProfiniteCNGroupNotProsolubleKourovka20Problem90Wanted.lean when the existence theorem was proved. The public declarations keep their names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ProfiniteCNGroupNotProsolubleKourovka20Problem90Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The November 25 review by akiezun requested a theorem docstring identifying the constant and diagonal matrix generators. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PermutationCharactersIndependentKourovka11Problem9.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5caeafb21115a83c8f215b5d0b14835df2adf6f7133e450427a6f59809c3047a", "rationale": "Moved from WantedExt/GroupTheory/PermutationCharactersIndependentKourovka11Problem9Wanted.lean when its wanted theorem was proved. The declaration names, statements, definitions and docstrings are preserved. Also: Its header keeps the record ids of the retired wanted module WantedExt/GroupTheory/PermutationCharactersIndependentKourovka11Problem9Wanted.lean. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

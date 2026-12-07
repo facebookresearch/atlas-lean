@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OuterAutomorphismMetabelianKourovka11Problem26.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b1efa9ebdba49f672723c2dd21ebf76129d53d10a45ed96f18ca937cf3ae900", "rationale": "Moved from WantedExt/GroupTheory/OuterAutomorphismMetabelianKourovka11Problem26Wanted.lean when its wanted statement was proved, preserving declaration names and statements. Also: groupNotOuterAutOfMetabelian now uses Subgroup.derivedSeries instead of its deprecated root alias derivedSeries, as in the last version of the wanted file; the definition is unchanged once the alias is unfolded. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}

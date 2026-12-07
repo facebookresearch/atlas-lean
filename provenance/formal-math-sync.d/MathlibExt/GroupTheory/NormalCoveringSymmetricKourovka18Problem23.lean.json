@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NormalCoveringSymmetricKourovka18Problem23.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b00b9d2b239c4847c45570e86cc0989c647c6e80e70d96c5cb80aa82307c678", "rationale": "Moved from WantedExt/GroupTheory/NormalCoveringSymmetricKourovka18Problem23Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/NormalCoveringSymmetricKourovka18Problem23Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The covering proof now uses Mathlib's set stabilizer membership lemma directly. Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}
