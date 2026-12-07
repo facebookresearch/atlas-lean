@@ -34961,7 +34961,7 @@
 "Cslib.Crypto.TorusLWE.tlweLaw": "75e9620187cd430a",
 "Cslib.Crypto.TorusLWE.tlwePhase": "ad01c2b259fc65c2",
 "Cslib.Crypto.TorusLWE.tlweSample": "03b0b9711aa94f27",
-"Cslib.Crypto.TorusLWE.torusLWESamples": "12808816dd159677",
+"Cslib.Crypto.TorusLWE.torusLWESamples": "522b49c0a5ab060e",
 "Cslib.Crypto.TorusLWE.torusPolynomialMk": "66a563e8a7446f9d",
 "Cslib.Crypto.TorusLWE.torusPolynomialUniform": "7bd15d43d9b75eef",
 "Cslib.Crypto.TorusLWE.trlweDecrypt": "cae80992329dedf9",

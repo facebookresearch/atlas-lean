@@ -155,10 +155,9 @@ phases are `tlweSample`, `trlweSample`, `tlwePhase`, and `trlwePhase`; secrets a
 vectors or binary-coefficient polynomials. The TRLWE degree is `N = 2 ^ r`.
 
 The TLWE Gaussian is centered, its variance is nonnegative, and it is independent of the
-uniform mask. The TRLWE polynomial error law is a probability-measure parameter: the page
-specifies its sample equation without fixing that law. Message spaces are finite and
-nonempty, including `dyadicMessages p`; nearest rounding uses the torus metric and allows
-either choice at a tie.
+uniform mask. The TRLWE error law is an arbitrary probability measure. Message spaces are
+finite and nonempty, including `dyadicMessages p`; nearest rounding uses the torus metric and
+allows either choice at a tie.
 
 Source: I. Chillotti, N. Gama, M. Georgieva, and M. Izabachène, *TFHE: Fast Fully
 Homomorphic Encryption over the 𝕋*, Journal of Cryptology (2020), IACR ePrint 2018/421. -/
