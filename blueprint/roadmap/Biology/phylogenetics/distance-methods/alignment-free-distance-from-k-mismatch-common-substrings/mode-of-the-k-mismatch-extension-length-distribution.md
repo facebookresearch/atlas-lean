@@ -27,10 +27,6 @@ smoothed empirical length distribution gives
 
 $$\hat{p} \approx \frac{m_E + 1 - k}{m_E + 1}.$$
 
-## Depends on
-
-- [Jukes–Cantor distance](../../substitution-models/jukes-cantor-model/jc-distance.md)
-
 ## Expansion
 
 Conditional on the exact match being homologous ($j^* = i$), positions after it are independent
@@ -40,6 +36,10 @@ $P(j^* = i) \ll P(j^* \ne i)$, so moment estimators built on the average match l
 background matches. Because $p > q$, choosing $k$ large separates $m_H$ from $m_B$, and the location of
 the homologous peak, unlike its height, does not depend on the unknown mixing weight. The estimate is
 then insensitive to the background fraction and works on real sequences with indels.
+
+Statement prerequisites:
+
+- [Jukes–Cantor distance](../../substitution-models/jukes-cantor-model/jc-distance.md)
 
 ## Sources
 
