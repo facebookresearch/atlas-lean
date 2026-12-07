@@ -11,7 +11,11 @@ Moreover, condition 2 holds for one norm on $\mathbb{K}^{n \times n}$ if and onl
 
 ## Remarks
 
-Sontag (Proposition C.5.1, part 2) proves that every solution of the real or complex difference equation $\xi(k + 1) = A \xi(k)$ tends to $0$ if and only if every eigenvalue of $A$ has modulus less than $1$, and (Definition C.5.2) calls such a matrix *convergent*, or discrete-time Hurwitz. His proof uses the Jordan form (Lemma A.3.2): for $k \ge n$, each entry of $A^k$ is a finite linear combination of terms $c\, k^i \lambda^k$ with $\lambda$ a nonzero eigenvalue of $A$ and $i < n$; conversely, an eigenvector of an eigenvalue of modulus at least $1$ gives a solution that does not tend to $0$. The exponential bound of condition 2, its independence of the norm and the admissible rates are refinements that Sontag does not state.
+**The source's claims beyond the statement above.**
+
+> The complex matrix $A$ is said to be […] convergent or discrete-time Hurwitz if all of its eigenvalues have magnitude less than 1.
+
+— E. D. Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Definition C.5.2, p. 492.
 
 ## Expansion
 
