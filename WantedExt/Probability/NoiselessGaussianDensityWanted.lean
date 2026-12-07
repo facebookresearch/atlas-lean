@@ -97,6 +97,6 @@ public theorem_wanted noiselessGaussianModels (d m n : ℕ) (W : Type*) [Measura
       lowerBallDensity (Measure.dirac s.val) B (WithLp.toLp 2 v) = ∞ ∧
       pointwiseGaussianDensity (Measure.dirac s.val) B v = 0) ∧
     (∃ (ν : Measure (Labels 1)) (f g : Labels 1 → ℝ≥0∞),
-      ¬ ν ≪ volume ∧ f =ᵐ[volume] g ∧ ¬ f =ᵐ[ν] g)
+      ν.MutuallySingular volume ∧ f =ᵐ[volume] g ∧ ¬ f =ᵐ[ν] g)
 
 end WantedExt.Probability.NoiselessGaussianDensity
