@@ -58,8 +58,12 @@ private abbrev bigDivides : (∏ i, dst i) ∣ ∏ i, src i :=
   Finset.prod_dvd_prod_of_dvd dst src (fun i _ ↦ divides i)
 private abbrev srcCRT := finiteCRTHigherTupleIso src coprimeSrc 3 2
 private abbrev dstCRT := finiteCRTHigherTupleIso dst coprimeDst 3 2
-private abbrev bigCast := zmodHigherTupleCast bigDivides 3 2
-private abbrev smallCast (i : Fin 3) := zmodHigherTupleCast (divides i) 3 2
+local notation "tupleCast[" a "," b "," d "]" =>
+  map 3 2 (CommRingObjCat.Hom.mk (↾(ZMod.castHom d (ZMod a))) :
+    CommRingObjCat.mk (ZMod b) ⟶ CommRingObjCat.mk (ZMod a))
+
+private abbrev bigCast := tupleCast[∏ i, dst i,∏ i, src i,bigDivides]
+private abbrev smallCast (i : Fin 3) := tupleCast[dst i,src i,divides i]
 
 private def values (j : Fin 2) : ℕ := ![30, 60] j
 private def entry (j : Fin 2) : T ⟶ A src := ↾fun _ ↦ values j
@@ -79,7 +83,7 @@ private theorem pointCoord (j : Fin 2) : coord (A src) 3 2 j (point PUnit.unit) 
   ConcreteCategory.congr_hom (lift_coord (A src) 3 2 entry words j) PUnit.unit
 
 private theorem castCoord {a b : ℕ} (d : a ∣ b) (x : locus (ZMod b)) (j : Fin 2) :
-    coord (ZMod a) 3 2 j (zmodHigherTupleCast d 3 2 x) =
+    coord (ZMod a) 3 2 j (tupleCast[a,b,d] x) =
       ZMod.castHom d (ZMod a) (coord (ZMod b) 3 2 j x) :=
   ConcreteCategory.congr_hom (map_coord 3 2
     (⟨↾(ZMod.castHom d (ZMod a))⟩ : CommRingObjCat.mk (ZMod b) ⟶
