@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountFiveHundredSeventySixMulAddTwentyFour
 
 /-!
 # Congruences for overcubic partition triples
@@ -98,19 +99,6 @@ public theorem_wanted overcubicTripleCount_congruences_four_mul_args (n α : ℕ
       overcubicTripleCount (5184 * n + 216) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (5184 * n + 3672) ≡ 0 [ZMOD 8] ∧
       overcubicTripleCount (64 * 81 ^ (α + 2) * n + 216 * 81 ^ (α + 1)) ≡ 0 [ZMOD 8]
-
-/-- **Overcubic partition triples of $576n+24$ modulo 8.** Let $\mathrm{bt}(n)$ be the number of
-overcubic partition triples of $n$, and let $f_1 = \prod_{m \ge 1} (1 - q^m)$. For every natural
-number $n$, $\mathrm{bt}(576n+24) \equiv 4 c_n \pmod 8$, where $c_n$ is the coefficient of $q^n$
-in $f_1$; that is, $\sum_{n \ge 0} \mathrm{bt}(576n+24) q^n \equiv 4 f_1 \pmod 8$.
-
-This is the $\alpha = 0$ case of the paper's statement.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 6,
-eq. (25), case `α = 0` (`integers-2024-A80-thm-6`). -/
-public theorem_wanted overcubicTripleCount_fiveHundredSeventySix_mul_add_twentyFour (n : ℕ) :
-    overcubicTripleCount (576 * n + 24) ≡ 4 * coeff n (𝔣 1) [ZMOD 8]
 
 /-- **Congruences for overcubic partition triples at arguments congruent to 8 modulo 16.** Let
 $\mathrm{bt}(n)$ be the number of overcubic partition triples of $n$. For all natural numbers $n$
