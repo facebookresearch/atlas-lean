@@ -60,8 +60,10 @@ noncomputable def failureAdvantage {K D R : Type*} [DecidableEq D]
     let out := run k ρ
     !agrees (H.hash k) n out (extractTable (H.hash k) n default out))
 
-/-- **State extraction from multi-opening Merkle commitments.** Fix a polynomially bounded
-table size and a collision-resistant keyed node-hash family. A prover's random tape determines
+/-- **State extraction from multi-opening Merkle commitments.** Fix a polynomial `size` with
+natural coefficients, so that the table length at security parameter `s` is exactly
+`size.eval s` (hence nondecreasing in `s`), not merely polynomially bounded, and fix a
+collision-resistant keyed node-hash family. A prover's random tape determines
 one root and a transcript of polynomially many openings at adaptively chosen positions, possibly
 from several runs using that same root. The explicit extractor returns one table agreeing with
 every accepted opening, unless the explicit reduction finds a hash collision. The probability
