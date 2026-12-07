@@ -79,7 +79,10 @@ function is imposed only in this converse, to match the continuous definition of
 Source: G. Ansmann and T. Bollenbach, "Building clone-consistent ecosystem models",
 PLoS Computational Biology 17(2) (2021), e1008635,
 https://doi.org/10.1371/journal.pcbi.1008635, Equations (5)–(6), (31)–(37),
-Methods Theorem 1 and Lemmas 1–3, restricted to scalar parameters. -/
+Methods Theorem 1 and Lemmas 1–3, restricted to scalar parameters. The source does not prove the
+factorization through finitely many weighted sums, which it states as its Eq (6); its Theorem 1
+gives the closure. The source defines impact functions by its conditions I1–I4 alone, without
+continuity. -/
 public theorem_wanted impactFunctions_eq_powerSumAlgebra_closure (n : ℕ) :
     impactFunctions n =
       ((powerSumAlgebra n).topologicalClosure : Set C(Community n, ℝ)) ∧
