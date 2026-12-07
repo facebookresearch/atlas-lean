@@ -86,4 +86,56 @@ example : ¬ ∃ x : D Large, diskMap x = point wrongValue wrongWords PUnit.unit
   rw [e.apply_symm_apply] at ho
   exact ho hc hread
 
+private abbrev Mod4 := ZMod 4
+private abbrev reduceTo4 := ZMod.castHom (by decide : 4 ∣ 16) Mod4
+private abbrev saturatedMap : D Large ⟶ D Mod4 :=
+  primePowerTupleReduction (p := 2) (m := 2) (n := 4) (by decide) (by decide) (by decide)
+    (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) 2 2
+
+private def zeroPoint : PUnit ⟶ D Mod4 :=
+  point (fun _ ↦ 0) (fun _ _ _ ↦ by simp)
+
+/-- At saturation the entire map is constant at the native tuple lifted from zero
+coordinates. This follows from the source's constant words and ordinary residue reduction. -/
+example : saturatedMap = (↾fun _ ↦ zeroPoint PUnit.unit) := by
+  apply higherInfinitesimalsTuple.hom_ext Mod4 2 2
+  intro i
+  apply ConcreteCategory.ext_apply
+  intro x
+  let q : D Large ⟶ Large := coord Large 2 2 i
+  have h := prod_coord Large 2 2 (𝟙 (D Large)) (fun _ ↦ i)
+  simp only [Category.id_comp] at h
+  change (∏ _ : Fin 3, q) = 0 at h
+  rw [Fin.prod_univ_three] at h
+  have hc : q x * q x * q x = 0 := congrArg (fun f : D Large ⟶ Large ↦ f x) h
+  let e := ZMod.finEquiv 16
+  have hfinite : ∀ a : Fin 16, e a * e a * e a = 0 → reduceTo4 (e a) = 0 := by decide
+  have hz := hfinite (e.symm (q x))
+  rw [e.apply_symm_apply] at hz
+  have hl : saturatedMap ≫ coord Mod4 2 2 i = q ≫ (↾fun a ↦ reduceTo4 a) := by
+    unfold saturatedMap primePowerTupleReduction
+    exact lift_coord _ _ _ _ _ _
+  have ht : coord Mod4 2 2 i (zeroPoint PUnit.unit) = 0 := point_coord _ _ i
+  exact (ConcreteCategory.congr_hom hl x).trans ((hz hc).trans ht.symm)
+
+private def emptyPoint (A : Type) [CommRing A] : PUnit ⟶ higherInfinitesimalsTuple A 2 0 :=
+  lift A 2 0 (fun i ↦ i.elim0) (fun w ↦ (w 0).elim0)
+
+private abbrev emptyReduction :
+    higherInfinitesimalsTuple Large 2 0 ⟶ higherInfinitesimalsTuple Small 2 0 :=
+  primePowerTupleReduction (p := 2) (m := 3) (n := 4) (by decide) (by decide) (by decide)
+    (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) 2 0
+
+/-- The independently lifted empty source tuple maps to the independently lifted empty
+target tuple. In fact it is a preimage of any supplied target point at arity zero. -/
+example : emptyPoint Large ≫ emptyReduction = emptyPoint Small ∧
+    ∀ y : higherInfinitesimalsTuple Small 2 0,
+      emptyReduction (emptyPoint Large PUnit.unit) = y := by
+  have h : emptyPoint Large ≫ emptyReduction = emptyPoint Small :=
+    higherInfinitesimalsTuple.hom_ext Small 2 0 (fun i ↦ i.elim0)
+  refine ⟨h, fun y ↦ ?_⟩
+  have hy : emptyPoint Small = (↾fun _ : PUnit ↦ y) :=
+    higherInfinitesimalsTuple.hom_ext Small 2 0 (fun i ↦ i.elim0)
+  exact ConcreteCategory.congr_hom (h.trans hy) PUnit.unit
+
 end PrimePowerTupleOrderReductionTests
