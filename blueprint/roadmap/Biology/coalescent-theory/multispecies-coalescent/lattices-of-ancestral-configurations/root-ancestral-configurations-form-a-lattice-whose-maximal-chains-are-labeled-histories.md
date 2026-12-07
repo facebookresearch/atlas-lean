@@ -12,7 +12,7 @@
 
 ## Expansion
 
-The join of $a$ and $b$ is obtained by coalescing lineages of $a$ and of $b$ until both reach a common configuration; this process ends at the configuration of the two root-adjacent lineages, so joins exist, and finiteness with a top element gives meets. A cover relation in $C(S)$ coalesces exactly one pair of sibling lineages, i.e. moves one internal node of $G$ above the species-tree root. A maximal chain from all leaves to the two root children therefore records the internal non-root nodes one at a time, each after its descendants, which is precisely a labeled history. The lattice view turns enumerations of root configurations and labeled histories into counts of elements and of maximal chains of $C(S)$.
+The join of $a$ and $b$ is obtained by coalescing lineages of $a$ and of $b$ until both reach a common configuration; this process ends at the configuration of the two root-adjacent lineages, so joins exist, and finiteness with a top element gives meets. A cover relation in $C(S)$ coalesces exactly one pair of sibling lineages, i.e. moves one internal node of $G$ from above the species-tree root to below it. A maximal chain from all leaves to the two root children therefore records the internal non-root nodes one at a time, each after its descendants, which is precisely a labeled history. The lattice view turns enumerations of root configurations and labeled histories into counts of elements and of maximal chains of $C(S)$.
 
 ## Sources
 
