@@ -25737,6 +25737,7 @@
   "WantedExt/NumberTheory/GibonacciPolynomialSquareSumsRevisitedWanted": {"to": "NumberTheory/linear-recurrences/fibonacci-polynomials", "title": "Sums of powers of gibonacci polynomials"},
   "WantedExt/NumberTheory/GlaisherDivisorsInfiniteProductsWanted": {"to": "NumberTheory/modular-forms-q-series/theta-q-series-partitions", "title": "Glaisher's divisor functions and infinite products"},
   "WantedExt/NumberTheory/GleefulNumbersWanted": {"to": "NumberTheory/additive-number-theory", "title": "Sums of powers of consecutive primes"},
+  "WantedExt/NumberTheory/GlobalMinimalWeierstrassWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Birch and Swinnerton-Dyer conjecture"},
   "WantedExt/NumberTheory/GobelNonIntegralityWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Göbel sequences"},
   "WantedExt/NumberTheory/GobelResidueWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Göbel sequences"},
   "WantedExt/NumberTheory/GobelSequenceWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Göbel sequences"},
