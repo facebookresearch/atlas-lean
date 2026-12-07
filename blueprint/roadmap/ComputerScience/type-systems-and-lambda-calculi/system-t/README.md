@@ -1,5 +1,11 @@
 # Gödel's System T
 
+- [Tm](tm.md)
+- [Rename](rename.md)
+- [Lift Sub](lift-sub.md)
+- [Subst](subst.md)
+- [Instantiate](instantiate.md)
+- [Is Reduction](is-reduction.md)
 - [Gödel's System T](godel-s-system-t.md)
 - [Strong normalization of System T](strong-normalization-of-system-t.md)
 - [Church–Rosser property of System T](church-rosser-property-of-system-t.md)
