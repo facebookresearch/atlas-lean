@@ -40,28 +40,27 @@ public import MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBall
 
 open MeasureTheory
 open scoped ENNReal
+open MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted (Rn IsRadial)
 
 namespace WantedExt.Biology.SeedLossWanted
-
-/-- **The plane.** The habitat patch lives in `ℝ²`, as `EuclideanSpace ℝ (Fin 2)`. -/
-abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 /-- **Seed loss probability.** For a set `H ⊆ ℝ²`, a real `A` and a function `f : ℝ² → ℝ`,
 `seedLossProb H A f = (1/A) ∫_{x' ∈ H} ∫_{x ∈ Hᶜ} f(x - x') dx dx'`. When `A` is the area of `H`
 and `f` is the density of the seed displacement, independent of the parent's position, which is
 uniform on `H`, this is the probability that a seed lands outside `H` (Hafner and Meyer (2024),
 Proposition 1). -/
-noncomputable def seedLossProb (H : Set Plane) (A : ℝ) (f : Plane → ℝ) : ℝ :=
+noncomputable def seedLossProb (H : Set (Rn 2)) (A : ℝ) (f : Rn 2 → ℝ) : ℝ :=
   (1 / A) * ∫ x' in H, ∫ x in Hᶜ, f (x - x') ∂volume ∂volume
 
 /-- **Mean dispersal distance.** For a function `f : ℝ² → ℝ`, `meanDispersalDist f = ∫ ‖x‖ f(x) dx`.
-When `f` is the density of the displacement `X_d`, this is the expectation `E‖X_d‖`. -/
-noncomputable def meanDispersalDist (f : Plane → ℝ) : ℝ :=
+When `f` is the density of the displacement `X_d` and `E‖X_d‖ < ∞`, this is the expectation
+`E‖X_d‖`. -/
+noncomputable def meanDispersalDist (f : Rn 2 → ℝ) : ℝ :=
   ∫ x, ‖x‖ * f x ∂volume
 
 /-- **Dispersal densities.** A dispersal kernel: a nonnegative measurable integrable function
 integrating to `1`. -/
-def IsDispersalDensity (f : Plane → ℝ) : Prop :=
+def IsDispersalDensity (f : Rn 2 → ℝ) : Prop :=
   (∀ x, 0 ≤ f x) ∧ Measurable f ∧ Integrable f volume ∧ (∫ x, f x ∂volume) = 1
 
 /-- **Perimeter-to-area bounds on seed loss.** Let `H ⊆ ℝ²` be open, of finite area
@@ -70,17 +69,17 @@ boundary. Let `f_d` be a dispersal density with mean dispersal distance `μ = E|
 the seed loss probability satisfies `p ≤ μL/(2A)`, and if `f_d` is radial (`f_d(x) = f_d(y)`
 whenever `‖x‖ = ‖y‖`), `p ≤ μL/(πA)`.
 
-Source: Hafner and Meyer (2024), Theorem 7; preprint arXiv:2404.09947. -/
+Source: Hafner and Meyer (2024), Theorem 7; preprint arXiv:2404.09947v1, Theorem 7. -/
 public theorem_wanted seedLossProb_le
-    (H : Set Plane) (hHopen : IsOpen H)
+    (H : Set (Rn 2)) (hHopen : IsOpen H)
     (A : ℝ) (hA : (volume H).toReal = A) (hAfin : volume H < ∞) (hApos : 0 < A)
     (L : ℝ) (hL : (μH[(1 : ℝ)] (frontier H)).toReal = L)
     (hLfin : μH[(1 : ℝ)] (frontier H) < ∞)
-    (f : Plane → ℝ) (hf : IsDispersalDensity f)
+    (f : Rn 2 → ℝ) (hf : IsDispersalDensity f)
     (μ : ℝ) (hμ : meanDispersalDist f = μ)
     (hμfin : Integrable (fun x => ‖x‖ * f x) volume) :
     seedLossProb H A f ≤ μ * L / (2 * A) ∧
-      (MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted.IsRadial (n := 2) f →
+      (IsRadial (n := 2) f →
         seedLossProb H A f ≤ μ * L / (Real.pi * A))
 
 end WantedExt.Biology.SeedLossWanted
