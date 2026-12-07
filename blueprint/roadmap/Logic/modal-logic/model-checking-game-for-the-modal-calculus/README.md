@@ -119,10 +119,12 @@ In the binder-stack game, a position consists of a subformula, a world, and a st
 
 For example, in the one-world reflexive model, $\mu X.\,\nu Y.\,X$ is false and Verifier loses the only infinite play, whose least recurring priority is $1$. See the [regression play](counterexample-parity-win-false.md) and the [denotation of the formula](counterexample-sat-false.md).
 
-The substitution presentation instead unfolds by capture-avoiding substitution. Hofmann and Rueß use dependency-sensitive nesting depth $d$, with priority $2d+1$ on $\mu$ and $2d$ on $\nu$, and the greatest recurring priority decides. Their [preprint](https://arxiv.org/abs/1401.1693), §3.2, Theorem 2 and Corollary 1 (pp. 8–9), proves the satisfaction-to-winning direction by induction and its converse using duality and determinacy. The finite-priority determinacy theorem allows infinitely many positions (§3, Theorem 1, pp. 4–5); their transition systems assume total accessibility (§2, p. 3). The correctness pages below include the terminal rule for a modality with no successor.
+For the variant of the game that unfolds a fixpoint by substitution, assigns $\mu X.\psi$ the priority $2\,\mathrm{nd}(\mu X.\psi) + 1$ and $\nu X.\psi$ the
+priority $2\,\mathrm{nd}(\nu X.\psi)$, where $\mathrm{nd}$ is the fixpoint nesting depth, and lets the largest recurring priority decide, the theorem holds
+for arbitrary, possibly infinite, transition systems. Satisfaction implies a win for Verifier by induction on the formula, and the
+converse follows by dualizing the formula and using determinacy.
 
-- [The substitution model-checking game for a closed μ-calculus formula](substitution-model-checking-game.md)
-- [The binder-stack and substitution games have the same positional winner](binder-stack-and-substitution-games.md)
-- [Satisfaction is winning the substitution model-checking game](substitution-game-iff-satisfaction.md)
+This variant is from M. Hofmann and H. Rueß, [*Certification for μ calculus with winning strategies*](https://arxiv.org/abs/1401.1693v1), arXiv:1401.1693v1: §2, Lemma 1 (p. 3), §3, Theorem 1 (pp. 4–5), and §3.2, Theorem 2 and Corollary 1 (pp. 7–9). The preprint's transition relations are total (§2, p. 3). For semantic duality, see M. Hofmann, C. Neukirchen and H. Rueß, [*Certification for μ-Calculus with Winning Strategies*](https://doi.org/10.1007/978-3-319-32582-8_8), SPIN 2016, §2.1, Lemma 1 (p. 114). See also [positional determinacy for parity games on arbitrary arenas](../../../TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md).
+
 - [Satisfaction is winning the binder-stack model-checking game](binder-stack-game-iff-satisfaction.md)
 - [Approximants and signatures for the modal μ-calculus](approximants-and-signatures-for-the-modal.md)

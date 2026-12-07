@@ -13,12 +13,14 @@ Let $M$ be a Kripke model, $\rho$ an environment, $\varphi$ a closed modal μ-ca
 - [Parity winning condition](parity-win.md)
 - [Verifier has a winning strategy](verifier-wins.md)
 
-## Proof depends on
+## Expansion
 
-- [The binder-stack and substitution games have the same positional winner](binder-stack-and-substitution-games.md)
-- [Satisfaction is winning the substitution model-checking game](substitution-game-iff-satisfaction.md)
+Bradfield and Stirling reduce the game theorem to the two directions of the fundamental semantic theorem in §3.6. State the following proof prerequisites from that section:
+
+- The definition of a well-founded pre-model: a locally consistent annotation with a choice function whose infinite dependency trails have a greatest-fixpoint variable as their outermost infinitely recurring variable (p. 10).
+- Soundness of well-founded pre-models (Theorem 3.1, p. 10): every annotated subformula holds at its annotated state.
+- The converse (Theorem 3.2, pp. 10–11): satisfaction yields a locally consistent annotation and a choice function making a well-founded pre-model. Its signature construction uses ordinal approximants, not just the finite-state approximants.
 
 ## Sources
 
-- J. Bradfield and C. Stirling, [*Modal μ-calculi*](https://www.julianbradfield.org/Research/MLH-bradstir.pdf), *Handbook of Modal Logic*, Elsevier, 2007, §4.4, Theorem 4.6 (author copy, pp. 15–16): subformula game with an outermost recurring variable and a positional winning strategy.
-- J. Bradfield and I. Walukiewicz, [*The mu-calculus and model checking*](https://www.labri.fr/perso/igw/Papers/igw-mu.pdf), *Handbook of Model Checking*, Springer, 2018, §2.3.2, Theorem 6 (author copy, pp. 14–17): satisfaction and winning in the substitution presentation.
+- J. Bradfield and C. Stirling, [*Modal μ-calculi*](https://www.julianbradfield.org/Research/MLH-bradstir.pdf), *Handbook of Modal Logic*, Elsevier, 2007, §4.4, Theorem 4.6 (author copy, pp. 15–16): positional correctness, the outermost recurring variable rule, and the terminal rule for a modality with no successor. Theorem 4.6 refers back to §3.6, Theorems 3.1–3.2 (pp. 10–11).
