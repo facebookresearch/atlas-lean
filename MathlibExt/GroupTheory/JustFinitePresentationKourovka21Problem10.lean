@@ -37,7 +37,7 @@ infinite group.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.10 (Y. Barnea). UnsolvedMath record
-UM-00002519 (`KOU-21.10`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00002519 (`KOU-21.10`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Presentations have finitely many generators `Fin n` and a finite set `R` of relators, as in the
 resolving paper ("a finite presentation"); removing `r` gives `PresentedGroup (R.erase r)`.

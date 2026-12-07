@@ -30,8 +30,9 @@ namespace MathlibExt.GroupTheory.QuasiNilpotentMaximalSubgroupsKourovka2Problem3
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.3 (Ya. G.
-Berkovich, M. I. Kravchuk). UnsolvedMath record UM-00700082 (`KOU-2.3`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Berkovich, M. I. Kravchuk). UnsolvedMath record UM-00700082 (`KOU-2.3`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 This is the Berkovich-Kravchuk notion, not the quasinilpotent groups of the generalized Fitting
 subgroup. `N_A(X) = N_G(X) ∩ A` and maximal subgroups are coatoms. "The classes coincide" is stated

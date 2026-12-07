@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.AutomorphismQuotientRealizationWanted
 
-/-! Source record `KOU-21.97__2606`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.97`), CC BY 4.0. -/
 
 /-- Kourovka Notebook Problem 21.97 [KOU-21.97]: is it true that for every
 positive rational `r` there exists a finite group `G` with
