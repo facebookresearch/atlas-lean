@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.PolyaAeppliFellerWanted
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+public import MathlibExt.Probability.BranchingProcess.FellerGenealogy
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -25,17 +26,11 @@ open WantedExt.Biology.PolyaAeppliFellerWanted
 open MathlibExt.Probability.LinearBirthDeath
 open scoped NNReal ENNReal BigOperators
 
-/-- Effective birth rate at remaining time `s > 0`, including the critical value. -/
-noncomputable def effectiveBirthRate (α s : ℝ) : ℝ :=
-  if α = 0 then 1 / s else α / (1 - Real.exp (-α * s))
-
-/-- Effective death rate at remaining time `s > 0`, including the critical value. -/
-noncomputable def effectiveDeathRate (α s : ℝ) : ℝ :=
-  if α = 0 then 1 / s else α * Real.exp (-α * s) / (1 - Real.exp (-α * s))
-
-/-- Birth rate per ancestral lineage on `0 ≤ u < t`. -/
+/-- The birth rate per ancestral lineage at time $u$, for $0 \le u < t$:
+$\alpha / (1 - e^{-\alpha (t - u)})$ when $\alpha \ne 0$ and $1 / (t - u)$ when $\alpha = 0$, that
+is, `birthRate α (t - u)`. -/
 noncomputable def coalescentBirthRate (α t u : ℝ) : ℝ :=
-  effectiveBirthRate α (t - u)
+  MathlibExt.Probability.FellerGenealogy.birthRate α (t - u)
 
 /-- Population masses, terminal family measures, ordered ancestral labels, and parents.
 Active indices at time `u` are the natural numbers below its lineage count. -/
@@ -70,10 +65,8 @@ abbrev branchingHistory {Ω : Type*} (X : ℝ → Ω → ℝ≥0)
          F rs.1.1 rs.1.2 ω))) inferInstance
 
 /-- The spatial branching flow of the Feller diffusion. Its conditional Laplace
-functional is specified against the entire branching history through each time. Together
-with the cumulative composition law this fixes joint laws on every finite time grid:
-disjoint spatial intervals branch independently, with exponent `fellerLaplaceExponent`.
-The population has continuous paths and generator `x f'' / 2 + α x f'`.
+functional, with exponent `fellerLaplaceExponent`, is specified against the entire branching
+history through each time. The population has continuous paths and generator `x f'' / 2 + α x f'`.
 Only positive elapsed times are used; no diagonal family measure is prescribed. -/
 def IsFellerBranchingFlow {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℝ → Ω → ℝ≥0) (F : ℝ → ℝ → Ω → FiniteMeasure ℝ)
@@ -203,7 +196,16 @@ structure GenealogyRealization where
   /-- Population and genealogy coordinates. -/
   genealogy : SampleSpace → GenealogySample
 
-/-- The pure-birth and reconstructed-tree conclusions, including survival and rate limits. -/
+/-- The coalescent-tree conclusions for a genealogy with drift $\alpha$ observed at time $t$: on
+$[0, t)$ the tree is a pure-birth process with per-lineage rate `coalescentBirthRate α t`; that rate
+tends to infinity as $u \uparrow t$; the terminal mass is positive with positive probability, and
+conditional on that event the number of lineages tends to infinity almost surely as $u \uparrow t$;
+and for every $0 < s < t$, with $b$ = `birthRate α s` and $d$ = `deathRate α s`, the rates satisfy
+$b, d > 0$, $b - d = \alpha$ and $d / b = e^{-\alpha s}$, these relations determine $b$ and $d$
+when $\alpha \ne 0$, both rates tend to $1/s$ as $\alpha \to 0$, and on $[0, t - s]$ the
+per-lineage rate equals $b (1 - p_0(t - s - u))$, with $p_0$ the extinction probability of the
+linear birth–death process with rates $b$ and $d$, and the tree is a pure-birth process with that
+rate. -/
 def FellerCoalescentTreeLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (G : Ω → GenealogySample) (α t : ℝ) : Prop :=
   IsPureBirthLaw P G (coalescentBirthRate α t) (Ico 0 t) ∧
@@ -212,13 +214,13 @@ def FellerCoalescentTreeLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   (∀ᵐ ω ∂cond P {ω | 0 < populationMass t (G ω)},
     Tendsto (fun u => lineageCount u (G ω)) (𝓝[<] t) atTop) ∧
   (∀ s : ℝ, 0 < s → s < t →
-    let b := effectiveBirthRate α s
-    let d := effectiveDeathRate α s
+    let b := MathlibExt.Probability.FellerGenealogy.birthRate α s
+    let d := MathlibExt.Probability.FellerGenealogy.deathRate α s
     0 < b ∧ 0 < d ∧ b - d = α ∧ d / b = Real.exp (-α * s) ∧
     (α ≠ 0 → ∀ b' d' : ℝ,
       b' - d' = α → d' / b' = Real.exp (-α * s) → b' = b ∧ d' = d) ∧
-    Tendsto (fun β => effectiveBirthRate β s) (𝓝 0) (𝓝 (1 / s)) ∧
-    Tendsto (fun β => effectiveDeathRate β s) (𝓝 0) (𝓝 (1 / s)) ∧
+    Tendsto (fun β => MathlibExt.Probability.FellerGenealogy.birthRate β s) (𝓝 0) (𝓝 (1 / s)) ∧
+    Tendsto (fun β => MathlibExt.Probability.FellerGenealogy.deathRate β s) (𝓝 0) (𝓝 (1 / s)) ∧
     (∀ u ∈ Icc 0 (t - s),
       coalescentBirthRate α t u = b * (1 - extinctionProb b d (t - s - u))) ∧
     IsPureBirthLaw P G
@@ -235,7 +237,7 @@ The rate diverges at `t`, and the lineage count tends almost surely to infinity
 conditional on positive terminal mass. This conditioning has positive probability;
 extinct trees are empty. For `0 < s < t`, the restriction to `[0,t-s]` is the
 reconstructed linear birth–death tree with the same founders, effective rates
-`effectiveBirthRate α s` and `effectiveDeathRate α s`, and per-lineage rate
+`birthRate α s` and `deathRate α s`, and per-lineage rate
 `b * (1 - extinctionProb b d (t - s - u))`. Both rates are positive, their difference
 is `α`, and their ratio is `exp (-α*s)`. These relations determine the rates uniquely
 for `α ≠ 0`; the critical rates are `1/s`, the limits as `α → 0`.

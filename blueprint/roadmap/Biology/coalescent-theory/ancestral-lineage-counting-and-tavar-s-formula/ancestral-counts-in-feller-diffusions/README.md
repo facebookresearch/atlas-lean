@@ -1,7 +1,5 @@
 # Ancestral counts in Feller diffusions
 
-- [Effective Birth Rate](effective-birth-rate.md)
-- [Effective Death Rate](effective-death-rate.md)
 - [Coalescent Birth Rate](coalescent-birth-rate.md)
 - [Genealogy Sample](genealogy-sample.md)
 - [Population Mass](population-mass.md)
@@ -18,6 +16,7 @@
 - [Is Pure Birth Law](is-pure-birth-law.md)
 - [Genealogy Realization](genealogy-realization.md)
 - [Feller Coalescent Tree Law](feller-coalescent-tree-law.md)
+- [Feller diffusion coalescent tree](feller-coalescent-tree.md)
 - [Feller diffusion coalescent tree as an inhomogeneous pure-birth process](feller-diffusion-coalescent-tree-as-an-inhomogeneous-pure-birth-process.md)
 - [Feller branching Laplace exponent](feller-laplace-exponent.md)
 - [Survival rate of Feller families](feller-mu.md)
