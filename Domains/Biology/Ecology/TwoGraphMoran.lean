@@ -19,27 +19,30 @@ import Mathlib.Tactic.Ring
 # The Moran process with type-specific connection graphs
 
 The Moran process of Melissourgos, Nikoletseas, Raptopoulos and Spirakis in which residents and
-mutants reproduce along different weighted directed graphs. Residents use the row-stochastic weight
-matrix `W_R` and mutants the row-stochastic weight matrix `W_M`. In each step a vertex is chosen
-with probability proportional to its fitness, `1` for a resident and `r` for a mutant, and places
-an offspring of its own type on a vertex chosen with its type's weights. The process runs on the
-sets of vertices that hold mutants, as a replacement process of `BdDbMoran`.
+mutants reproduce along different weighted directed graphs. Residents use the weight matrix `W_R`
+and mutants the weight matrix `W_M`. When both are row-stochastic and `r > 0`, in each step a
+vertex is chosen with probability proportional to its fitness, `1` for a resident and `r` for a
+mutant, and places an offspring of its own type on a vertex chosen with its type's weights. The
+process runs on the sets of vertices that hold mutants, as a replacement process of `BdDbMoran`.
 
 ## Main definitions
 
 - `transitionMatrix WR WM r`: the transition matrix on the sets of mutants.
-- `fixationFrom WR WM r S`: the probability that mutants take over from the set `S`.
-- `fixationProb WR WM r`: the fixation probability of a single mutant at a uniformly random vertex.
+- `fixationFrom WR WM r S`: the limit of the `n`-step weight from `S` to the whole vertex set, the
+  probability that mutants take over from `S` when the process is a Markov chain.
+- `fixationProb WR WM r`: the average of `fixationFrom` over the single vertices.
 
 ## Main results
 
 - `flux_iff_isothermal_conditions`: the conditions of the generalized isothermal theorem give the
-  flux condition, and are equivalent to it when both weight matrices have zero diagonals.
-- `generalized_isothermal_theorem`: under those conditions, or under the flux condition alone, the
-  fixation probability from every set of mutants is the Moran one, for every `r > 0`.
+  flux condition, and are equivalent to it when one of the weight matrices has a zero diagonal.
+- `generalized_isothermal_theorem`: when `W_M` is irreducible, under those conditions, or under
+  the flux condition alone, the fixation probability from every set of mutants is the Moran one,
+  for every `r > 0`.
 - `fixationProb_le`: when `W_R` has a zero diagonal, the fixation probability of a single mutant is
   at most `1 - 1/(r + n)`.
-- `fixationFrom_mono`: the fixation probability is monotone in `r` and in the set of mutants.
+- `fixationFrom_mono`: when `W_M` is irreducible, the fixation probability is monotone in `r` and
+  in the set of mutants.
 - `fixationFrom_mirror`: exchanging residents and mutants, and `r` with `1/r`.
 
 ## Implementation notes
@@ -58,6 +61,8 @@ sets of vertices that hold mutants, as a replacement process of `BdDbMoran`.
   arXiv:1710.07365.
 - J. Díaz, L. A. Goldberg, D. Richerby and M. Serna, "Absorption time of the Moran process",
   Random Structures Algorithms 49 (2016) 137–159.
+
+The theorem numbers are those of arXiv:1710.07365v3, the version read.
 -/
 
 @[expose] public section
@@ -72,45 +77,60 @@ open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
--- The weight of the pair `(u, v)`: `u` is chosen with probability proportional to its fitness,
--- and places its offspring on `v` with probability `w^M_{uv}` if it is a mutant and `w^R_{uv}` if
--- it is a resident.
+-- The weight of the pair `(u, v)`: `f_S(u) / ∑_w f_S(w)` times `w^M_{uv}` if `u` is a mutant and
+-- `w^R_{uv}` if it is a resident, with `x / 0` read as `0`.
 noncomputable def weight (WR WM : Matrix V V ℝ) (r : ℝ) (S : Finset V) (u v : V) : ℝ :=
   fitness r S u / (∑ w, fitness r S w) * (if u ∈ S then WM u v else WR u v)
 
-/-- **The Moran process with a resident graph and a mutant graph.** The transition matrix, on the
-sets `S` of vertices that hold mutants, of the Moran process on the vertices `V` in which residents
-use the weight matrix `W_R` and mutants the weight matrix `W_M`: in one step a vertex `u` is chosen
-with probability `f_S(u) / ∑_w f_S(w)`, where the fitness `f_S(u)` is `r` for `u ∈ S` and `1`
-otherwise, and it places an offspring of its own type on the vertex `v` with probability
-`w^M_{uv}` if `u` is a mutant and `w^R_{uv}` if it is a resident. The entry at `(S, T)` is the
-total probability of the pairs `(u, v)` that lead from `S` to `T` (`BdDbMoran.replacementMatrix`).
+/-- **The Moran process with a resident graph and a mutant graph.** For real matrices `W_R` and
+`W_M` on a finite vertex set `V` and a real `r`, the matrix indexed by the sets of vertices whose
+entry at `(S, T)` is the sum of `f_S(u) / ∑_w f_S(w)` times `w^M_{uv}` if `u ∈ S` and `w^R_{uv}`
+otherwise, over the ordered pairs `(u, v)` of vertices for which the set `S ∪ {v}` if `u ∈ S`, and
+`S \ {v}` otherwise, is `T` (`BdDbMoran.replacementMatrix`). Here `f_S(u)` is `r` for `u ∈ S` and
+`1` otherwise, and `x / 0` is read as `0`, which applies when the total fitness is `0`. When `W_R`
+and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, these entries are the probabilities of
+one step of the Moran process in which the residents use the weights `W_R` and the mutants the
+weights `W_M`: a vertex `u` is chosen with probability proportional to its fitness, and it places
+an offspring of its own type on the vertex `v` with probability `w^M_{uv}` if it is a mutant and
+`w^R_{uv}` if it is a resident.
 
-Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
-of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 2 (the process) and Section 5, Eq. (1) (its transition
-probabilities). -/
+Source: introduced here, for the two-graph Moran process of T. Melissourgos, S. E. Nikoletseas,
+C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
+connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
+version read), Section 2 (the process) and Section 5, Eq. (1) (its transition probabilities),
+which is stated there for the row-stochastic weight matrices of strongly connected directed graphs
+and `r > 0`. -/
 noncomputable def transitionMatrix (WR WM : Matrix V V ℝ) (r : ℝ) :
     Matrix (Finset V) (Finset V) ℝ :=
   replacementMatrix (weight WR WM r)
 
-/-- **Fixation probability from a set of mutants.** For the process `transitionMatrix W_R W_M r`
-started with mutants on the set `S`, the limit as `n → ∞` of the probability that every vertex holds
-a mutant after `n` steps (`BdDbMoran.fixationProbFrom`).
+/-- **Fixation probability from a set of mutants.** For real matrices `W_R` and `W_M` on a finite
+vertex set `V`, a real `r` and a set `S` of vertices, the limit as `n → ∞` of the entry
+`Pⁿ(S, V)` of the `n`-th power of `P = transitionMatrix W_R W_M r` at the whole vertex set
+(`BdDbMoran.fixationProbFrom`); `limUnder` gives an unspecified value where the limit does not
+exist. When `W_R` and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, `P` is a stochastic
+matrix under which `V` is absorbing, `Pⁿ(S, V)` is the probability that every vertex holds a mutant
+after `n` steps, and the limit is the probability that the mutants started from `S` take over.
 
-Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
+Source: introduced here, for the probability `f(S)` of fixation from the mutant set `S` of
+T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 2 (the probability `f(S)` of fixation from the mutant set `S`). -/
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 2, which is stated there for
+the row-stochastic weight matrices of strongly connected directed graphs and `r > 0`. -/
 noncomputable def fixationFrom (WR WM : Matrix V V ℝ) (r : ℝ) (S : Finset V) : ℝ :=
   fixationProbFrom (transitionMatrix WR WM r) S
 
-/-- **Fixation probability of a single mutant.** The average `f = (1/n) ∑_u f({u})` over the `n`
-vertices of the fixation probability from a single mutant at `u` (`fixationFrom`), that is, the
-probability that mutants take over when the first mutant is placed at a uniformly random vertex.
+/-- **Fixation probability of a single mutant.** For real matrices `W_R` and `W_M` on a finite
+vertex set `V` with `n` vertices and a real `r`, the average `(1/n) ∑_u fixationFrom W_R W_M r {u}`
+over the vertices `u`, with `x / 0` read as `0`, so that an empty vertex set gives `0`. When `W_R`
+and `W_M` are row-stochastic, `r > 0` and `V` is nonempty, it is the probability that the mutants
+take over when the first mutant is placed at a uniformly random vertex.
 
-Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
-of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 2 (the fixation probability `f`). -/
+Source: introduced here, for the fixation probability `f` of T. Melissourgos, S. E. Nikoletseas,
+C. L. Raptopoulos and P. G. Spirakis, "An extension of the Moran process using type-specific
+connection graphs", J. Comput. System Sci. 124 (2022) 77–96, numbering of arXiv:1710.07365v3 (the
+version read), Section 2, which is stated there for the row-stochastic weight matrices of strongly
+connected directed graphs and `r > 0`. -/
 noncomputable def fixationProb (WR WM : Matrix V V ℝ) (r : ℝ) : ℝ :=
   (∑ u, fixationFrom WR WM r {u}) / Fintype.card V
 
@@ -156,7 +176,7 @@ private theorem weight_pos [Nonempty V] (hr : 0 < r) {S : Finset V} {u v : V} (h
   exact mul_pos (div_pos (fitness_pos hr S u) (sum_fitness_pos hr S)) huv
 
 -- An irreducible nonnegative matrix has an entry leaving every nonempty proper subset.
-theorem exists_pos_of_irreducible {W : Matrix V V ℝ} (hW : ∀ i j, 0 ≤ W i j)
+private theorem exists_pos_of_irreducible {W : Matrix V V ℝ} (hW : ∀ i j, 0 ≤ W i j)
     (hirr : ∀ i j, ∃ k : ℕ, 0 < (W ^ k) i j) {S : Finset V} (hS0 : S ≠ ∅) (hSU : S ≠ univ) :
     ∃ u ∈ S, ∃ v ∉ S, 0 < W u v := by
   by_contra! h
@@ -311,9 +331,10 @@ weight matrices `W_R` and `W_M` on a finite vertex set `V`:
 1. if `W_M` is doubly stochastic and `w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}` for all `i, j`,
    then for every set `S` the resident flux into `S` equals the mutant flux out of it:
    `∑_{i ∉ S} ∑_{j ∈ S} w^R_{ij} = ∑_{i ∉ S} ∑_{j ∈ S} w^M_{ji}`;
-2. when both matrices have zero diagonals, this flux condition for every `S` with
-   `∅ ≠ S ≠ V` holds exactly when both conditions of the theorem hold: `W_R` and `W_M` are doubly
-   stochastic, `∑_{j ≠ i} w^R_{ji} = ∑_{j ≠ i} w^M_{ji} = 1` for every `i`, and
+2. when one of the two matrices has a zero diagonal (`w^R_{ii} = 0` for every `i`, or
+   `w^M_{ii} = 0` for every `i`), this flux condition for every `S` with `∅ ≠ S ≠ V` holds exactly
+   when both conditions of the theorem hold: `W_R` and `W_M` are doubly stochastic,
+   `∑_{j ≠ i} w^R_{ji} = ∑_{j ≠ i} w^M_{ji} = 1` for every `i`, and
    `w^R_{ij} + w^R_{ji} = w^M_{ij} + w^M_{ji}` for all `i, j`.
 
 Source's version: Melissourgos, Nikoletseas, Raptopoulos and Spirakis state that the two
@@ -321,12 +342,12 @@ conditions are equivalent to the flux condition (Lemma 10).
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 5, Lemma 10. -/
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 5, Lemma 10. -/
 theorem flux_iff_isothermal_conditions (hR : WR ∈ Matrix.rowStochastic ℝ V)
     (hM : WM ∈ Matrix.rowStochastic ℝ V) :
     (((∀ i, ∑ j, WM j i = 1) → (∀ i j, WR i j + WR j i = WM i j + WM j i) →
       ∀ S : Finset V, ∑ i ∈ Sᶜ, ∑ j ∈ S, WR i j = ∑ i ∈ Sᶜ, ∑ j ∈ S, WM j i)) ∧
-    ((∀ i, WR i i = 0) → (∀ i, WM i i = 0) →
+    (((∀ i, WR i i = 0) ∨ (∀ i, WM i i = 0)) →
       ((∀ S : Finset V, S ≠ ∅ → S ≠ univ →
           ∑ i ∈ Sᶜ, ∑ j ∈ S, WR i j = ∑ i ∈ Sᶜ, ∑ j ∈ S, WM j i) ↔
         ((∀ i, ∑ j, WR j i = 1) ∧ (∀ i, ∑ j, WM j i = 1) ∧
@@ -335,7 +356,7 @@ theorem flux_iff_isothermal_conditions (hR : WR ∈ Matrix.rowStochastic ℝ V)
   have hRrow := Matrix.sum_row_of_mem_rowStochastic hR
   have hMrow := Matrix.sum_row_of_mem_rowStochastic hM
   refine ⟨fun hMcol hsym S => (flux_iff_inner hRrow hMcol S).mpr (inner_of_sym hsym Sᶜ),
-    fun hdR hdM => ⟨fun hflux => ?_, fun ⟨_, hMcol, _, _, hsym⟩ S _ _ =>
+    fun hd => ⟨fun hflux => ?_, fun ⟨_, hMcol, _, _, hsym⟩ S _ _ =>
       (flux_iff_inner hRrow hMcol S).mpr (inner_of_sym hsym Sᶜ)⟩⟩
   -- the reverse direction
   have hrow_erase : ∀ (W : Matrix V V ℝ), (∀ i, ∑ j, W i j = 1) → (∀ i, W i i = 0) →
@@ -344,9 +365,13 @@ theorem flux_iff_isothermal_conditions (hR : WR ∈ Matrix.rowStochastic ℝ V)
   -- a vertex is not the whole vertex set
   have hsingle : ∀ i : V, ({i} : Finset V) ≠ univ := by
     intro i h
-    have h1 := hRrow i
-    rw [← h, sum_singleton, hdR i] at h1
-    exact zero_ne_one h1
+    rcases hd with hdR | hdM
+    · have h1 := hRrow i
+      rw [← h, sum_singleton, hdR i] at h1
+      exact zero_ne_one h1
+    · have h1 := hMrow i
+      rw [← h, sum_singleton, hdM i] at h1
+      exact zero_ne_one h1
   have herase : ∀ i : V, univ.erase i ≠ ∅ := by
     intro i h
     apply hsingle i
@@ -356,6 +381,46 @@ theorem flux_iff_isothermal_conditions (hR : WR ∈ Matrix.rowStochastic ℝ V)
     have : k ∈ univ.erase i := mem_erase.mpr ⟨hk, mem_univ k⟩
     rw [h] at this
     simp at this
+  -- the flux condition on the complement of a vertex, and the traces of `W_R` and `W_M` agree
+  have hco : ∀ k, ∑ j ∈ univ.erase k, WM j k = 1 - WR k k := by
+    intro k
+    have h := hflux (univ.erase k) (herase k) (fun h => by
+      have hk : k ∈ univ.erase k := by rw [h]; exact mem_univ k
+      simp at hk)
+    have hc : (univ.erase k)ᶜ = {k} := by
+      ext x
+      simp [eq_comm]
+    rw [hc, sum_singleton, sum_singleton] at h
+    have hrowk : ∑ j ∈ univ.erase k, WR k j = 1 - WR k k := by
+      rw [← hRrow k, ← add_sum_erase univ _ (mem_univ k)]
+      ring
+    linarith
+  have htrace : ∑ k, WR k k = ∑ k, WM k k := by
+    have hsum : ∑ k, ∑ j ∈ univ.erase k, WM j k = ∑ k, (1 - WR k k) :=
+      sum_congr rfl fun k _ => hco k
+    have hL : ∀ k, ∑ j ∈ univ.erase k, WM j k = ∑ j, WM j k - WM k k := fun k => by
+      rw [← add_sum_erase univ _ (mem_univ k)]
+      ring
+    simp only [hL, sum_sub_distrib] at hsum
+    have hcols : ∑ k, ∑ j, WM j k = Fintype.card V := by
+      rw [sum_comm]
+      simp [hMrow]
+    rw [hcols] at hsum
+    simp only [sum_const, card_univ, nsmul_eq_mul, mul_one] at hsum
+    linarith
+  -- so both diagonals vanish
+  have hzero : ∀ (W : Matrix V V ℝ), W ∈ Matrix.rowStochastic ℝ V → ∑ k, W k k = 0 →
+      ∀ i, W i i = 0 := fun W hW h0 i =>
+    (sum_eq_zero_iff_of_nonneg fun k _ => Matrix.nonneg_of_mem_rowStochastic hW).mp h0 i
+      (mem_univ i)
+  obtain ⟨hdR, hdM⟩ : (∀ i, WR i i = 0) ∧ (∀ i, WM i i = 0) := by
+    rcases hd with hdR | hdM
+    · refine ⟨hdR, hzero WM hM ?_⟩
+      rw [← htrace]
+      simp [hdR]
+    · refine ⟨hzero WR hR ?_, hdM⟩
+      rw [htrace]
+      simp [hdM]
   have hoffM : ∀ i, ∑ j ∈ univ.erase i, WM j i = 1 := by
     intro i
     have h := hflux (univ.erase i) (herase i) (fun h => by
@@ -430,7 +495,7 @@ and the case `r = 1` are derived here.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 5, Theorem 9 and Lemma 10. -/
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 5, Theorem 9 and Lemma 10. -/
 theorem generalized_isothermal_theorem [Nonempty V] (hR : WR ∈ Matrix.rowStochastic ℝ V)
     (hM : WM ∈ Matrix.rowStochastic ℝ V) (hirr : ∀ i j, ∃ k : ℕ, 0 < (WM ^ k) i j)
     (hr : 0 < r) :
@@ -695,7 +760,7 @@ vertex is derived here.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 5, Theorem 8. -/
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 5, Theorem 8. -/
 theorem fixationProb_le [Nonempty V] (hR : WR ∈ Matrix.rowStochastic ℝ V)
     (hM : WM ∈ Matrix.rowStochastic ℝ V) (hdR : ∀ i, WR i i = 0) (hr : 0 < r) :
     (∀ v, fixationFrom WR WM r {v} ≤ r / (∑ i, WR i v + r)) ∧
@@ -940,7 +1005,8 @@ Goldberg, Richerby and Serna, which state it for one graph.
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 5, Theorem 5 and Corollaries 6 and 7; J. Díaz, L. A. Goldberg,
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 5, Theorem 5 and Corollaries 6
+and 7; J. Díaz, L. A. Goldberg,
 D. Richerby and M. Serna, "Absorption time of the Moran process", Random Structures Algorithms 49
 (2016) 137–159, Theorem 6. -/
 theorem fixationFrom_mono [Nonempty V] (hR : WR ∈ Matrix.rowStochastic ℝ V)
@@ -1069,7 +1135,7 @@ connected directed graphs (Claim 13 and Lemma 12).
 
 Source: T. Melissourgos, S. E. Nikoletseas, C. L. Raptopoulos and P. G. Spirakis, "An extension
 of the Moran process using type-specific connection graphs", J. Comput. System Sci. 124 (2022)
-77–96, arXiv:1710.07365, Section 6, Lemma 12 and Claim 13. -/
+77–96, numbering of arXiv:1710.07365v3 (the version read), Section 6, Lemma 12 and Claim 13. -/
 theorem fixationFrom_mirror [Nonempty V] (hR : WR ∈ Matrix.rowStochastic ℝ V)
     (hM : WM ∈ Matrix.rowStochastic ℝ V) (hirrM : ∀ i j, ∃ k : ℕ, 0 < (WM ^ k) i j)
     (hr : 0 < r) :
