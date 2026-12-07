@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.Basic
 public import MathlibExt.GameTheory.StrategicGame
@@ -18,6 +17,10 @@ public import MathlibExt.GameTheory.StrategicGame
 
 Two physicians share an antibiotic stock depleted by each treatment; coarsening the
 diagnostic signal to high/low can make treating only high-signal patients an equilibrium.
+
+This module gives the game, its stationary Markov rules, the values and Markov perfection; the
+module `Domains.Biology.CoarsenedSignalMarkovPerfect` proves when the high-signal profile is
+Markov perfect, `highOnlyProfile_isMarkovPerfect_iff`.
 -/
 
 @[expose] public section
@@ -122,26 +125,5 @@ no physician gains from any unilateral deviation to another stationary Markov ru
 E-state `0, …, M`. -/
 def IsMarkovPerfect (G : DichotomousGame) (M : ℕ) (σ : Fin 2 → ℕ → TreatRule) : Prop :=
   ∀ k : Fin (M + 1), (continuationGame G k.val).IsNash σ
-
-/-- **Coarsened signals make high-signal treatment a Markov perfect equilibrium.** Under
-the dichotomous signal, the symmetric profile in which both physicians treat only
-high-signal patients in every E-state is a Markov perfect equilibrium if and only if the
-gap between the two posteriors is at least the prior probability of infection,
-`pH - pL ≥ P(B)`. The condition involves only the information structure (`pH`, `pL`,
-`F T`), not the utilities, the effectiveness levels or the depletion rate. The hypotheses are
-`α > 0`, `r1 < r2`, `M ≥ 1`, `0 < F(T) < 1`, and `0 ≤ pL < T ≤ pH ≤ 1` for the posteriors, which
-the source obtains as the conditional expectations `E[p | p ≥ T]` and `E[p | p < T]` of a
-strictly positive continuous density on `[0,1]`.
-
-Sources: M. Diamant, S. Baruch, E. Kassem, K. Muhsen, D. Samet, M. Leshno, U. Obolski,
-"A game theoretic approach reveals that discretizing clinical information can reduce
-antibiotic misuse", Nature Communications 12:1148 (2021), Methods (model, Eqs (4)–(5),
-(11)–(17)), Theorem 9 and Claim 8,
-https://doi.org/10.1038/s41467-021-21088-5, PMCID PMC7895914. -/
-public theorem_wanted highOnlyProfile_isMarkovPerfect_iff (G : DichotomousGame) (M : ℕ)
-    (hα : 0 < G.α) (hr : G.r1 < G.r2) (hM : 1 ≤ M)
-    (hq0 : 0 < G.F G.T) (hq1 : G.F G.T < 1)
-    (hpL : 0 ≤ G.pL) (hLT : G.pL < G.T) (hTH : G.T ≤ G.pH) (hpH1 : G.pH ≤ 1) :
-    IsMarkovPerfect G M highOnlyProfile ↔ G.pH - G.pL ≥ priorProb G
 
 end WantedExt.Biology.CoarsenedSignalEquilibriumWanted
