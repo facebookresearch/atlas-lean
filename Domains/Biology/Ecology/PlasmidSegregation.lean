@@ -1554,12 +1554,13 @@ private theorem plasmidBlock_eq_zero_of_maxCopies_eq_one {P : PlasmidLoadParams}
   ring
 
 /-- **Without a source of plasmid-free cells the plasmid need not be lost.** There are
-parameters `P` with `ẑ = 1`,
-`b = 0` and `β(1) = 0`, a segregation strategy with values in `[0, 1/2]`, a constant environment
-and a solution `u` of the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0`, `u_0(0) = 0`
-and `y(0) ≠ 0`, such that the plasmid-bearing block (`plasmidBlock`) is irreducible
-(`IsSupportIrreducible`) and `λ̂₀ = 1 > λ₁` for the spectral bound `λ₁` (`plasmidGrowthBound`),
-but `∑_{z ≥ 1} u_z(t) / N(t)` does not tend to `0`.
+parameters `P` with `ẑ = 1`, `b = 0` and `β(1) = 0`, a segregation strategy with values in
+`[0, 1/2]`, a constant environment `α` and a solution `u` of the plasmid-load model
+(`IsPlasmidLoadSolution`) with `u(0) ≥ 0`, `u_0(0) = 0` and `y(0) = (u_1(0), …, u_ẑ(0)) ≠ 0`, such
+that the plasmid-bearing block (`plasmidBlock`) is irreducible (`IsSupportIrreducible`) and
+`λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds = 1 > λ₁` for the spectral bound `λ₁`
+(`plasmidGrowthBound`), but `∑_{z ≥ 1} u_z(t) / N(t)`, with `N(t) = ∑_z u_z(t)`, does not tend
+to `0`.
 
 Source: derived here, for Theorem 1 of K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller,
 "Evolutionary model for the unequal segregation of high copy plasmids", PLoS Computational Biology
@@ -1621,9 +1622,11 @@ with `ẑ = 1`, `b = 0`, `β(1) = 1`, `β(0, α) = 1` and `μ(0, α) = 0` withou
 `β(0, α) = 0` and `μ(0, α) = 3` with it, a segregation strategy with values in `[0, 1/2]`, an
 environment of period `2` that has no antibiotic on `[2k, 2k + 1)` and the antibiotic on
 `[2k + 1, 2k + 2)`, and a solution `u` of the plasmid-load model (`IsPlasmidLoadSolution`) with
-`u(0) ≥ 0` and `y(0) ≠ 0`, such that the plasmid-bearing block (`plasmidBlock`) is irreducible
-(`IsSupportIrreducible`) and `λ̂₀ = -1 < λ₁` for the spectral bound `λ₁` (`plasmidGrowthBound`),
-but `y(t) / N(t)` converges to `c ŷ` for no `c > 0` and no vector `ŷ` with positive entries.
+`u(0) ≥ 0` and `y(0) ≠ 0`, where `y(t) = (u_1(t), …, u_ẑ(t))`, such that the plasmid-bearing block
+(`plasmidBlock`) is irreducible (`IsSupportIrreducible`) and
+`λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds = -1 < λ₁` for the spectral bound `λ₁`
+(`plasmidGrowthBound`), but `y(t) / N(t)`, with `N(t) = ∑_z u_z(t)`, converges to `c ŷ` for no
+`c > 0` and no vector `ŷ` with positive entries.
 
 Source: derived here, for Theorem 1 of K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller,
 "Evolutionary model for the unequal segregation of high copy plasmids", PLoS Computational Biology
