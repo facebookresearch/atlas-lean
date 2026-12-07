@@ -29,15 +29,6 @@ fugacity for an ideal-gas bulk.
 
 Graduate level. IAST is the default prediction of CO2/N2, CO2/CH4 and hydrocarbon selectivities in metal–organic frameworks.
 
-## Depends on
-
-- [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
-- [Reduced spreading pressure](reduced-spreading-pressure.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 If each $\Pi_i$ is continuous, strictly increasing and unbounded with $\Pi_i(0^+) = 0$, the common value $\Pi$
@@ -46,6 +37,11 @@ fugacities are uniquely determined. They give a solution in the sense above only
 root, which holds for example when $q_i^0(f) > 0$ for every $f > 0$; without it the root can sit where a pure loading
 vanishes (both components with $q^0(f) = f(f-1)^2$ and $f_i = 1/2$ force $P_i^0 = 1$). This existence and uniqueness
 statement is a separate result, not part of the definition. In practice the equations are solved numerically.
+
+Statement prerequisites:
+
+- [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
+- [Reduced spreading pressure](reduced-spreading-pressure.md)
 
 ## Sources
 
