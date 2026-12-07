@@ -1,5 +1,17 @@
 # Quasigeostrophic energy and enstrophy
 
+- [Field](field.md)
+- [Joint](joint.md)
+- [Dt](dt.md)
+- [Dx](dx.md)
+- [Dy](dy.md)
+- [Smooth Near](smooth-near.md)
+- [Periodic Seam](periodic-seam.md)
+- [Zero Walls](zero-walls.md)
+- [Potential Vorticity](potential-vorticity.md)
+- [Transport Residual](transport-residual.md)
+- [Energy](energy.md)
+- [Enstrophy](enstrophy.md)
 - [The Jacobian is antisymmetric and vanishes on the diagonal](jacobian-antisymm-self.md)
 - [The enstrophy flux divergence is q times the Jacobian](enstrophy-flux-divergence.md)
 - [Energy-density rate in the flux form with a non-divergence residual](energy-flux-divergence.md)
