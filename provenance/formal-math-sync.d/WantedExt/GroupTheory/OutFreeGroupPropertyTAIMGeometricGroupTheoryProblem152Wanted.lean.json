@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OutFreeGroupPropertyTAIMGeometricGroupTheoryProblem152Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "694d7ccac5ae84c41f484299b30be67b9e3d80cd3d3304b9c4678e86254f0b53", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 49bf630ff (Address Codex review: Kourovka 5.9 over G, shared Out(F_n) API). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "045e4a33c658f5f7893a60cb0880120e970ef9f14507a0d59d9b43e18ace148d"}
+  ]
+}

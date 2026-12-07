@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ZeroDensityCycleLengthsErdosProblem72Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "84fc461c2e14bca3fe469d5b402db056aa4a2d520cd8a0056209453d7046b2e9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ee24f261fcf052522398a4202eb5d77fed6549f05a6200c51f8f772ef7a1d80f"}
+  ]
+}
