@@ -21,7 +21,7 @@ colouring avoids all the required triples, both colours occur arbitrarily far ou
 differently coloured points at distance two force one colour to persist from some point on.
 
 Source: T. F. Bloom, Erdős Problems, Problem #645, https://www.erdosproblems.com/645 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006965 (`EP-645`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006965 (`EP-645`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ℕ` is the positive integers, so `x ≥ 1` (the colour of `0` plays no role); colourings are functions
 to `Bool`. Compared with the formal-conjectures statement `ErdosProblems/645.lean` (equivalent; no
