@@ -167244,6 +167244,8 @@
 "WantedExt.Biology.IntronClustersWanted.intronClusters_from_splitReads": "0c528a1e0510ee2c",
 "WantedExt.Biology.IntronClustersWanted.splitReadCounts": "f6236be73e82eba3",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.IonEquationsWanted.concentrationRates": "3cd2e15b251790ed",
+"WantedExt.Biology.IonEquationsWanted.ion_equations": "de2e1f0f8115572b",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.BecomesInfectiveAt": "ac0226b43755b805",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.IsDistributedResistance": "870c6b355da7114e",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.IsFixedResistance": "6f7d497613c47857",

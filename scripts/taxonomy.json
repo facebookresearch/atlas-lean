@@ -22984,6 +22984,7 @@
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/IntronClustersWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
+  "WantedExt/Biology/IonEquationsWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Cell volume and pump–leak models", "folder": "cell-volume-and-pump-leak"},
   "WantedExt/Biology/KermackMcKendrickDoseThresholdWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models", "folder": "separable-heterogeneity-in-kermack-mckendrick-models"},
   "WantedExt/Biology/KestenStigumMaxLikelihoodWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
