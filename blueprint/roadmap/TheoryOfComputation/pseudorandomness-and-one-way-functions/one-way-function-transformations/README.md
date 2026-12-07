@@ -1,5 +1,7 @@
 # Transformations and Separations of One-Way Functions
 
+- [Hash With Key](hash-with-key.md)
+- [Collision Finder Of Inverter](collision-finder-of-inverter.md)
 - [Compressing collision-resistant hash families are one-way](collision-resistance-implies-one-wayness.md)
 - [One-way functions put NP outside BPP](one-way-functions-put-np-outside-bpp.md)
 - [Normalizing the output length of a one-way function](normalizing-one-way-function-output-length.md)
