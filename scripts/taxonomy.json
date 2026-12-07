@@ -2321,6 +2321,7 @@
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
   "WantedExt/TheoryOfComputation/IntegerWeightedAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter ω-automata"},
+  "WantedExt/TheoryOfComputation/KRWCompositionWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/LL1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Semantic LL(1) predictive parsing"},
   "WantedExt/TheoryOfComputation/LR1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "LR(1) grammars"},
   "WantedExt/TheoryOfComputation/LTLSafetyAutomatonWanted": {"to": "Logic/temporal-logic", "title": "Büchi automata for a fragment of linear temporal logic"},
