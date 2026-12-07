@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FinitelyGeneratedFrobeniusGroupKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.54 (V. P.
-Shunkov). UnsolvedMath record UM-00700396 (`KOU-6.54`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700396 (`KOU-6.54`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Frobenius groups are `IsFrobeniusGroup F H` of `FrobeniusGroupShared`, the definition of Problem
 6.53: `G = F ⋊ H` with `H ∩ Hᵍ = 1` for `g ∉ H` and `F \ {1} = G \ ⋃ Hᵍ`, plus non-trivial `F` and

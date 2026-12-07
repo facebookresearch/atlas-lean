@@ -38,7 +38,7 @@ The sign-pattern and realizability definitions are moved from
 Source: B. Shapiro, *Problems around polynomials: the good, the bad and the ugly...*, Arnold
 Math. J. 1 (2015), Conjecture 7 (J. Forsgård, V. Kostov, B. Shapiro),
 https://arxiv.org/abs/1503.05295.
-UnsolvedMath record UM-02200012 (`AMR-021-0012`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-02200012 (`AMR-021-0012`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 The realization predicate uses simple real roots, as in Cheriha–Gati–Kostov, not the
 counting-with-multiplicity convention in Shapiro's list and Forsgård–Kostov–Shapiro.
 -/
