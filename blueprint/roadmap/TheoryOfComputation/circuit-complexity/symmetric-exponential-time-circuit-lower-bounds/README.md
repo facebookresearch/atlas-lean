@@ -13,3 +13,5 @@
 - [Chen–Hirahara–Ren: S2E/1 requires circuit size 2^n/n, hence so do Σ2E, (Σ2E ∩ Π2E)/1 and ZPE^NP/1](chr-s2e-advice-near-maximum-lower-bound.md)
 - [Li: S2E is not in i.o.-SIZE[2^n/n], giving almost-everywhere bounds for Σ2E ∩ Π2E and ZPE^NP](li-s2e-almost-everywhere-lower-bound.md)
 - [Li: zero-error pseudodeterministic NP-oracle constructions on every length for Ramsey graphs, rigid matrices, extractors and codes](li-pseudodeterministic-np-oracle-explicit-constructions.md)
+
+- [EWith Oracle](ewith-oracle.md)

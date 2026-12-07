@@ -6,12 +6,14 @@ $\Delta_3\mathrm{E}=\mathrm{E}^{\Sigma_2\mathrm{P}}$ contains a language $L$ suc
 
 By Shannon's counting argument, for large $n$ some truth table of length $2^n$ has circuit complexity above $2^n/n$. Define $L$ on length $n$ by the lexicographically first such truth table. It is found bit by bit: for a prefix $p$, the question whether some extension of $p$ has no circuit of size $2^n/n$ is a $\Sigma_2$ question of length $2^{O(n)}$, answered by the $\Sigma_2\mathrm{P}$ oracle in exponential time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The universal levels of the polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/pi-k.md)
 - [Polynomial time with an oracle](../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Shannon: most Boolean functions need exponential circuits](../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
