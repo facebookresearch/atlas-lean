@@ -25,12 +25,11 @@ Fourier coefficients of the independent-inclusion planted law on retained terms,
 coefficients beyond the vertex cutoff. The planted mixed moment is
 `(ω / n) ^ |V(T) ∪ S|`. Consequently the null average of the linear pseudo-expectation fools
 every test whose nonzero Fourier terms satisfy `|S| ≤ d` and `|V(T) ∪ S| ≤ τ`.
-Here the degree bound is built into `Monomial n d`. The conditions `0 < n` and `0 ≤ ω ≤ n`
-ensure that the independent-inclusion law is a probability distribution.
+Here the degree bound is built into `Monomial n d`.
 
 Source: B. Barak, S. B. Hopkins, J. A. Kelner, P. K. Kothari, A. Moitra and A. Potechin,
 *A nearly tight sum-of-squares lower bound for the planted clique problem*, SIAM Journal on
-Computing 48(2), 2019, https://doi.org/10.1137/17M1138236; arXiv:1604.03084v2, §2.1,
+Computing 48(2), 2019, 687–735, https://doi.org/10.1137/17M1138236; arXiv:1604.03084v2, §2.1,
 Definition 5.1, Lemmas 5.2–5.3 and Appendix A.1.
 -/
 public theorem_wanted pseudoCalibration (n d τ : ℕ) (ω : ℝ)
