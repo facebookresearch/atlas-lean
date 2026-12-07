@@ -20,15 +20,15 @@ import Batteries.Util.ProofWanted
 `Domains.Biology.Dynamics.ReplicatorMutatorEquilibria` reduces the interior equilibria of the
 `d`-player two-strategy replicator–mutator dynamics to the positive roots of a polynomial of
 degree `d + 1`, bounds their number by Descartes' rule of signs, and settles the two-player
-social dilemmas. This module states what is left: the parity half of Descartes' rule, Avendaño's
-exact count by sign changes of `(t + 1)^n P`, the stability of the two-player equilibria, and
-the expected number of equilibria in random games.
+social dilemmas with the signs of the field's derivative. This module states what is left: the
+parity half of Descartes' rule, Avendaño's exact count by the sign changes of `(t + 1)^n P`,
+and the expected number of equilibria in random games.
 
 ## References
 
 * M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
   deterministic and random games*, arXiv:1904.09805 (2019): Lemma 2.5, Theorem 2.7,
-  Corollary 2.8, Section 2.2 and Propositions 3.2 and 3.3.
+  Corollary 2.8 and Propositions 3.2 and 3.3.
 * M. Avendaño, *The number of roots of a lacunary bivariate polynomial on a line*, Journal of
   Symbolic Computation 45 (2010) 1223–1231, as cited there for Theorem 2.7.
 -/
@@ -46,8 +46,13 @@ positive roots counted with multiplicity differs from the number of sign changes
 coefficient sequence by an even number.
 
 Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Lemma 2.5, which states the rule in
-this form, citing it as classical. Mathlib's `Polynomial.roots_countP_pos_le_signVariations`
-gives the inequality; the source does not prove the parity statement, and it is stated here. -/
+this form, citing it as classical, and proves none of it. Two ingredients of the classical
+proof are missing from the libraries: that the parity of `Polynomial.signVariations` is decided
+by whether the leading and the lowest nonzero coefficient have the same sign, which
+`Mathlib/Data/List/SignVariations.lean` does not record, and that the parity of the number of
+positive roots is decided by the signs of the polynomial near `0` and at `+∞`, which needs the
+factorization `P = Q * ∏ (X - r) ^ m` over the positive roots with `Q` of constant sign on the
+positive half-line. -/
 theorem_wanted signVariations_sub_roots_countP_pos_even (P : Polynomial ℝ) (hP : P ≠ 0) :
     ∃ m : ℕ, P.signVariations = P.roots.countP (0 < ·) + 2 * m
 
@@ -65,22 +70,6 @@ theorem_wanted signVariations_mul_X_add_one_pow_eventually_eq (P : Polynomial �
           (((X : Polynomial ℝ) + 1) ^ m * P).signVariations) ∧
       ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
         (((X : Polynomial ℝ) + 1) ^ n * P).signVariations = P.roots.countP (0 < ·)
-
-/-- **Stability of the two-player social-dilemma equilibria.** In a two-player game with payoffs
-`a₁₁ = 1`, `a₁₂ = S`, `a₂₁ = T` and `a₂₂ = 0` and a mutation probability `0 < q < 1/2`, in the
-Snowdrift game (`2 ≥ T > 1 > S > 0`) and in the Harmony game (`1 > T ≥ 0`, `1 ≥ S > 0`) the
-equilibrium `x = 0` is unstable and the interior equilibrium is stable: the derivative of the
-replicator–mutator field is positive at `0` and negative at the interior equilibrium.
-
-Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Section 2.2, which calls `x = 0`
-unstable and the interior equilibrium stable in both games. The source gives no derivative
-computation, and the statement is deferred here. -/
-theorem_wanted deriv_replicatorMutatorField_two {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 2)
-    (hgame : (T ≤ 2 ∧ 1 < T ∧ S < 1 ∧ 0 < S) ∨ (T < 1 ∧ 0 ≤ T ∧ S ≤ 1 ∧ 0 < S)) :
-    0 < deriv (replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T)) 0 ∧
-      ∀ x ∈ Set.Ioo (0 : ℝ) 1,
-        replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T) x = 0 →
-        deriv (replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T)) x < 0
 
 /-- **Expected number of equilibria in a random game.** Let the payoffs `a k` and `b k`,
 `k < d`, be independent standard Gaussian random variables, let `c k` be the coefficients of the

@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.RuleOfSigns
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.BigOperators.Field
@@ -43,7 +46,9 @@ Snowdrift and Harmony games.
   makes every interior point an equilibrium;
 * `replicatorMutatorField_two`, `two_player_dilemma_equilibria`: the two-player field factors
   as `x` times a quadratic whose value at `1` is `-q`, and the Snowdrift and Harmony games have
-  exactly one interior equilibrium besides `x = 0`.
+  exactly one interior equilibrium besides `x = 0`;
+* `deriv_replicatorMutatorField_two`: in those games the field's derivative is positive at
+  `x = 0` and negative at every interior equilibrium.
 
 ## Implementation notes
 
@@ -51,9 +56,8 @@ Snowdrift and Harmony games.
 polynomials `A` and `B`; its coefficients are the `c k` of the source, with `c 0 = -q b 0`,
 `c (d+1) = q a (d-1)` and `c k = q a (k-2) C(d-1, k-2) + (q-1) (a (k-1) - b (k-1)) C(d-1, k-1)
 - q b k C(d-1, k)` in between. The parity half of Descartes' rule, Avendaño's exact count by
-the sign changes of `(t + 1)^n P`, the stability of the two-player equilibria and the expected
-number of equilibria in random games are stated in
-`WantedExt.Biology.ReplicatorMutatorEquilibriaWanted`.
+the sign changes of `(t + 1)^n P` and the expected number of equilibria in random games are
+stated in `WantedExt.Biology.ReplicatorMutatorEquilibriaWanted`.
 
 The undocumented `payoffPoly`, `eval_payoffPoly`, `payoffAvg_div`, `dilemmaRow` and
 `dilemmaCol` are the payoff generating polynomial, its values, the substituted average payoff
@@ -321,7 +325,75 @@ theorem two_player_dilemma_equilibria {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 
   · exact absurd h (ne_of_gt hy.1)
   · exact h
 
+/-- **The two-player equilibria are unstable at the boundary and stable inside.** In a
+two-player game with payoffs `a₁₁ = 1`, `a₁₂ = S`, `a₂₁ = T` and `a₂₂ = 0` and a mutation
+probability `0 < q < 1/2`, in the Snowdrift game (`2 ≥ T > 1 > S > 0`) and in the Harmony game
+(`1 > T ≥ 0`, `1 ≥ S > 0`), the derivative of the replicator–mutator field is positive at
+`x = 0` and negative at every equilibrium `x ∈ (0, 1)`. This is the linearization criterion:
+the equilibrium `x = 0` is repelling and the interior equilibrium attracting.
+
+Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Section 2.2, which calls `x = 0`
+unstable and the interior equilibrium stable in the Snowdrift game. The derivative signs are
+derived here; stability in the sense of a solution of the differential equation is not stated
+here. -/
+theorem deriv_replicatorMutatorField_two {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 2)
+    (hgame : (T ≤ 2 ∧ 1 < T ∧ S < 1 ∧ 0 < S) ∨ (T < 1 ∧ 0 ≤ T ∧ S ≤ 1 ∧ 0 < S)) :
+    0 < deriv (replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T)) 0 ∧
+      ∀ x ∈ Set.Ioo (0 : ℝ) 1,
+        replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T) x = 0 →
+        deriv (replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T)) x < 0 := by
+  set A : ℝ := T + S - 1 with hA
+  set B : ℝ := 1 - T - 2 * S + q * (S - 1 - T) with hB
+  set C : ℝ := S + q * (T - S) with hC
+  have hfun : replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T) =
+      fun x => A * x ^ 3 + B * x ^ 2 + C * x := by
+    funext x
+    rw [(replicatorMutatorField_two q T S x).1]
+    ring
+  have hderiv : ∀ x : ℝ, deriv (replicatorMutatorField 2 q (dilemmaRow S) (dilemmaCol T)) x =
+      3 * A * x ^ 2 + 2 * B * x + C := by
+    intro x
+    rw [hfun]
+    have h : HasDerivAt (fun x : ℝ => A * x ^ 3 + B * x ^ 2 + C * x)
+        (3 * A * x ^ 2 + 2 * B * x + C) x := by
+      have hp3 : HasDerivAt (fun x : ℝ => x ^ 3) ((3 : ℕ) * x ^ (3 - 1)) x := hasDerivAt_pow 3 x
+      have hp2 : HasDerivAt (fun x : ℝ => x ^ 2) ((2 : ℕ) * x ^ (2 - 1)) x := hasDerivAt_pow 2 x
+      have hid : HasDerivAt (fun x : ℝ => x) 1 x := hasDerivAt_id x
+      have := ((hp3.const_mul A).add (hp2.const_mul B)).add (hid.const_mul C)
+      convert this using 1
+      push_cast
+      ring
+    rw [h.deriv]
+  have h0 : 0 < C := by
+    rcases hgame with ⟨-, hT, hS, hS0⟩ | ⟨hT, hT0, hS, hS0⟩
+    · rw [hC]; nlinarith
+    · rw [hC]; nlinarith
+  have h1 : A + B + C < 0 := by
+    have := (replicatorMutatorField_two q T S 1).2
+    rw [hA, hB, hC]
+    nlinarith [this]
+  refine ⟨by rw [hderiv]; simpa using h0, fun x hx hx0 => ?_⟩
+  have hroot : A * x ^ 2 + B * x + C = 0 := by
+    rw [(replicatorMutatorField_two q T S x).1] at hx0
+    rcases mul_eq_zero.1 hx0 with h | h
+    · exact absurd h (ne_of_gt hx.1)
+    · exact h
+  rw [hderiv]
+  -- `A x² + B x + C = 0` with `C > 0` and `A + B + C < 0` forces `2 A x + B < 0`
+  have hi : A * x + B < 0 := by
+    have hxpos := hx.1
+    nlinarith [hroot, h0, hxpos]
+  have hii : A + A * x + B < 0 := by
+    have hx1 : x < 1 := hx.2
+    nlinarith [hroot, h1, hx1]
+  have hlin : 2 * A * x + B < 0 := by
+    rcases le_or_gt A 0 with hA0 | hA0
+    · nlinarith [hx.1, hi]
+    · nlinarith [hx.1, hx.2, hii]
+  nlinarith [hx.1, hroot, hlin]
+
 end Domains.Biology.Dynamics.ReplicatorMutator
+
 
 
 
