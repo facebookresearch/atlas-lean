@@ -9,11 +9,12 @@ Weak monotonicity implies positive association of differences: for outcomes $a, 
 ## Depends on
 
 - [Affine maximizer and weighted Groves mechanism](affine-maximizer-and-weighted-groves-mechanism.md)
-- [Weak monotonicity and cyclic monotonicity of social choice rules](weak-monotonicity-and-cyclic-monotonicity-of-social-choice-rules.md)
+- [Weak monotonicity of a social choice rule](is-weakly-monotone.md)
 
 ## Proof depends on
 
-- [Implementable rules are weakly monotone; cyclic monotonicity characterizes implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md)
+- [Rochet's characterization of implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md)
+- [Cyclic monotonicity implies weak monotonicity](is-weakly-monotone-2.md)
 
 ## Sources
 

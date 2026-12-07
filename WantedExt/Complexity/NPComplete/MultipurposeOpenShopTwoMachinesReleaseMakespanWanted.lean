@@ -25,9 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespanDefs
 
 @[expose] public section
 
@@ -53,12 +51,12 @@ job `i` (that of its last operation)?
 This is Brucker and Knust's `OMPM2|r_i|C_max`, which they classify as NP-hard in the strong
 sense, citing Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982 erratum), whose
 two-machine open shop `O2|r_i|C_max` is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. It is
-`OMPM||C_max` (`MultipurposeOpenShopMakespanWanted`) with `m = 2` and release dates: the instance
+`OMPM||C_max` (`MultipurposeOpenShopMakespanDefs`) with `m = 2` and release dates: the instance
 pairs that module's instance (`m`, the machine sets, one list of processing times per job, `K`)
 with the list of release dates, and `WellFormed` is that module's well-formedness plus `m = 2`
 and one release date per job. The schedule is `IsMPMOpenShopSchedule`
-(`MultipurposeOpenShopPrecedenceMakespanWanted`) with the makespan bound through `completionTime`
-(`MultipurposeFlowShopPrecedenceMakespanWanted`), as in `OMPM||C_max`, plus `r_i ≤ σ i s` for
+(`MultipurposeOpenShopPrecedenceMakespanDefs`) with the makespan bound through `completionTime`
+(`MultipurposeFlowShopPrecedenceMakespanDefs`), as in `OMPM||C_max`, plus `r_i ≤ σ i s` for
 every operation `(i, s)`. Binary encoding of all numbers. Membership in NP: the machines and
 start times (each at most `K`) are a certificate checked in polynomial time.
 
@@ -70,34 +68,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: an `OMPM||C_max` instance (the number `m` of machines, the stage machine sets,
-one list of processing times per job, the bound `K`) and the release dates `r_i`, one per job. -/
-abbrev MultipurposeOpenShopTwoMachinesReleaseMakespanInstance :=
-  MultipurposeOpenShopMakespanInstance × List ℕ
-
-/-- Well-formedness of an instance: a well-formed `OMPM||C_max` instance with `m = 2` machines
-and one release date per job. -/
-def WellFormed (i : MultipurposeOpenShopTwoMachinesReleaseMakespanInstance) : Prop :=
-  MultipurposeOpenShopMakespan.WellFormed i.1 ∧ i.1.1 = 2 ∧ i.2.length = i.1.2.2.1.length
-
-/-- Some MPM open-shop schedule of the jobs starts no operation of job `i` before `r_i` and has
-makespan at most `K`. -/
-def MultipurposeOpenShopTwoMachinesReleaseMakespanFeasible
-    (i : MultipurposeOpenShopTwoMachinesReleaseMakespanInstance) : Prop :=
-  ∃ σ : Job i.1 → Stage i.1 → ℕ, ∃ a : Job i.1 → Stage i.1 → Fin i.1.1,
-    IsMPMOpenShopSchedule i.1.1 i.1.2.1 (processingTime i.1) σ a ∧
-      (∀ (j : Job i.1) (s : Stage i.1), i.2.getD j 0 ≤ σ j s) ∧
-      ∀ j, completionTime (processingTime i.1) σ j ≤ i.1.2.2.2
-
-open Classical in
-/-- `OMPM2|r_i|C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopTwoMachinesReleaseMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeOpenShopTwoMachinesReleaseMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopTwoMachinesReleaseMakespanFeasible i)
-  | none => false
 
 /-- **`OMPM2|r_i|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

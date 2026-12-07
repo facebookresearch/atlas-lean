@@ -113,13 +113,8 @@ theorem bac_gap_mem_rightComplement (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ)
     · simp [Function.update]
   have hgapc : (![c + 1, r] : Site 2) ∈ bac_boxMinusL ω n := by
     have := hseg 0 (Nat.zero_le m); rwa [e0] at this
-  have hnc : (![n, r] : Site 2) ∈ bac_boxMinusL ω n := by
-    have := hseg m le_rfl; rwa [em] at this
-  have hn : 0 ≤ n := le_trans hr0 hrn
-  have hyR : (![n, r] : Site 2) ∈ rightSide 0 n 0 n := by
-    refine ⟨?_, by simp⟩
-    rw [mem_rect]; exact ⟨by simp [hn], by simp, by simpa using hr0, by simpa using hrn⟩
-  refine ⟨hgapc, ![n, r], hyR, hnc, ?_⟩
+  obtain ⟨hnc, y, hyR, hyc, hny⟩ := bac_rightWall_mem_rightComplement ω n _hnoH hr0 hrn
+  refine ⟨hgapc, y, hyR, hyc, Reachable.trans ?_ hny⟩
   have hsub0 : (⟨![c + 1, r], hgapc⟩ : bac_boxMinusL ω n)
       = ⟨Function.update (![c + 1, r] : Site 2) 0 ((![c + 1, r] : Site 2) 0 + ((0 : ℕ) : ℤ)),
           hseg 0 (Nat.zero_le m)⟩ := Subtype.ext e0.symm
@@ -240,6 +235,35 @@ theorem bac_wall_face_from_horiz_edge {f g : Site 2} {c : ℤ}
       have h2 : f 1 + 1 = c := by have := congrFun e2 1; simpa using this
       omega
 
+/-- In the wall configuration, a lattice edge `{p, q}` with both endpoints in `[0, 2]²` and
+exactly one endpoint in the left cluster is the horizontal edge `(0, c)–(1, c)` for some
+`0 ≤ c ≤ 2`. -/
+private theorem bac_wall_bdEdge_eq_horiz {p q : Site 2} (hpq : (hypercubicLattice 2).Adj p q)
+    (hp : p ∈ rect 0 2 0 2) (hq : q ∈ rect 0 2 0 2)
+    (hbd : p ∈ bcd_leftReach bcc_wallCfg 2 ↔ q ∉ bcd_leftReach bcc_wallCfg 2) :
+    ∃ c : ℤ, 0 ≤ c ∧ c ≤ 2 ∧ s(p, q) = s(![0, c], ![1, c]) := by
+  wlog hpL : p ∈ bcd_leftReach bcc_wallCfg 2 generalizing p q
+  · have hqL : q ∈ bcd_leftReach bcc_wallCfg 2 := by
+      by_contra hqn; exact hpL (hbd.mpr hqn)
+    obtain ⟨c, hc0, hc2, hedge⟩ := this hpq.symm hq hp (by tauto) hqL
+    exact ⟨c, hc0, hc2, by rw [Sym2.eq_swap, hedge]⟩
+  have hqL : q ∉ bcd_leftReach bcc_wallCfg 2 := hbd.mp hpL
+  have hp0 : p 0 = 0 := rdv_leftReach_wall_x0 hpL
+  have hqne : q 0 ≠ 0 := fun hq00 => hqL ((bac_wall_leftReach_iff hq).mpr hq00)
+  have hpq_diff := hpq
+  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hpq_diff
+  rw [mem_rect] at hp hq
+  have hq0 : q 0 = 1 := by
+    by_contra hne
+    have hsamecol : p 0 = q 0 ∨ (p 0 - q 0).natAbs = 1 := by
+      rcases Int.natAbs_eq (p 0 - q 0) with he | he <;> omega
+    omega
+  have h1 : p 1 = q 1 := by omega
+  set c := p 1 with hc
+  have hpe : p = ![0, c] := by funext i; fin_cases i <;> simp [hp0, hc]
+  have hqe : q = ![1, c] := by funext i; fin_cases i <;> simp [hq0, ← h1, hc]
+  exact ⟨c, hp.2.2.1, hp.2.2.2, by rw [hpe, hqe]⟩
+
 /-- In the wall configuration every face carrying a barrier edge is `![0, b]` with
 `b ∈ {-1, 0, 1, 2}`. -/
 theorem bac_wall_barrierFace_col0 {f g : Site 2}
@@ -253,54 +277,10 @@ theorem bac_wall_barrierFace_col0 {f g : Site 2}
     · exact hadj'
     · exact hadj'.symm
   rw [bdEdge_mk] at hbd
-  have hpq_diff := hpadj
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hpq_diff
-  rw [mem_rect] at hp hq
-  by_cases hpL : p ∈ bcd_leftReach bcc_wallCfg 2
-  · have hqL : q ∉ bcd_leftReach bcc_wallCfg 2 := (hbd.mp hpL)
-    have hp0 : p 0 = 0 := rdv_leftReach_wall_x0 hpL
-    have hq0 : q 0 = 1 := by
-      have hqne : q 0 ≠ 0 := by
-        intro hq00
-        exact hqL ((bac_wall_leftReach_iff (by rw [mem_rect]; exact hq)).mpr hq00)
-      by_contra hne
-      have hsamecol : p 0 = q 0 ∨ (p 0 - q 0).natAbs = 1 := by
-        rcases Int.natAbs_eq (p 0 - q 0) with he | he <;> omega
-      omega
-    have h1 : p 1 = q 1 := by omega
-    refine ⟨?_, ?_⟩
-    · set c := p 1 with hc
-      have hpe : p = ![0, c] := by funext i; fin_cases i <;> simp [hp0, hc]
-      have hqe : q = ![1, c] := by funext i; fin_cases i <;> simp [hq0, ← h1, hc]
-      have hedge : sharedPrimalEdge f g = s(![0, c], ![1, c]) := by rw [hpq, hpe, hqe]
-      exact bac_wall_face_from_horiz_edge hadj hedge |>.1
-    · set c := p 1 with hc
-      have hpe : p = ![0, c] := by funext i; fin_cases i <;> simp [hp0, hc]
-      have hqe : q = ![1, c] := by funext i; fin_cases i <;> simp [hq0, ← h1, hc]
-      have hedge : sharedPrimalEdge f g = s(![0, c], ![1, c]) := by rw [hpq, hpe, hqe]
-      have hf := bac_wall_face_from_horiz_edge hadj hedge
-      have hb : 0 ≤ c ∧ c ≤ 2 := ⟨hp.2.2.1, hp.2.2.2⟩
-      rcases hf.2 with h | h <;> omega
-  · have hqL : q ∈ bcd_leftReach bcc_wallCfg 2 := by
-      by_contra hqn; exact hpL (hbd.mpr hqn)
-    have hq0 : q 0 = 0 := rdv_leftReach_wall_x0 hqL
-    have hp0 : p 0 = 1 := by
-      have hpne : p 0 ≠ 0 := by
-        intro hp00
-        exact hpL ((bac_wall_leftReach_iff (by rw [mem_rect]; exact hp)).mpr hp00)
-      by_contra hne
-      have : p 0 = q 0 ∨ (p 0 - q 0).natAbs = 1 := by
-        rcases Int.natAbs_eq (p 0 - q 0) with he | he <;> omega
-      omega
-    have h1 : p 1 = q 1 := by omega
-    set c := p 1 with hc
-    have hpe : p = ![1, c] := by funext i; fin_cases i <;> simp [hp0, hc]
-    have hqe : q = ![0, c] := by funext i; fin_cases i <;> simp [hq0, ← h1, hc]
-    have hedge : sharedPrimalEdge f g = s(![0, c], ![1, c]) := by
-      rw [hpq, hpe, hqe, Sym2.eq_swap]
-    have hf := bac_wall_face_from_horiz_edge hadj hedge
-    have hb : 0 ≤ c ∧ c ≤ 2 := ⟨hp.2.2.1, hp.2.2.2⟩
-    exact ⟨hf.1, by rcases hf.2 with h | h <;> omega⟩
+  obtain ⟨c, hc0, hc2, hedge⟩ := bac_wall_bdEdge_eq_horiz hpadj hp hq hbd
+  rw [hedge] at hpq
+  have hf := bac_wall_face_from_horiz_edge hadj hpq
+  exact ⟨hf.1, by rcases hf.2 with h | h <;> omega⟩
 
 /-- In the wall configuration the faces `![0, b]`, `b ∈ {-1, 0, 1, 2}`, reach `![0, 0]` in the
 box face barrier. -/

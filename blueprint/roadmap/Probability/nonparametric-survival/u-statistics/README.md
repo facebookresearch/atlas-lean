@@ -9,6 +9,7 @@
 - [Hájek projection of a U-statistic](hajek-projection.md)
 - [Hájek projection of a symmetric kernel](hajek-projection-eq-of-symm.md)
 - [The first Hoeffding projection of a square-integrable kernel is square-integrable](mem-lp-hoeffding-proj-one.md)
+- [Integral hoeffding Proj one](integral-hoeffding-proj-one.md)
 - [Covariance of a U-statistic with a first-order projection term](integral-u-statistic-sub-mul-hoeffding-p.md)
 - [Hájek projection: the L² identity](integral-sq-u-statistic-sub-hajek-projec.md)
 - [Asymptotic variance of a U-statistic](tendsto-mul-variance-u-statistic.md)

@@ -21,3 +21,5 @@ Controllability, stability and feedback control of biological interaction networ
 - [Network topology and drug-induced signaling reactivation](network-topology-and-drug-induced-signaling-reactivation/README.md)
 - [Symmetry and network observability](symmetry-and-network-observability/README.md)
 - [Dynamic resource allocation](dynamic-resource-allocation/README.md)
+- [Antithetic integral feedback](antithetic-integral-feedback/README.md)
+- [Multistationarity and uniqueness of equilibria](multistationarity-and-uniqueness-of-equilibria/README.md)

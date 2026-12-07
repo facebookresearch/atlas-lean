@@ -43,3 +43,5 @@
 - [Cushman's lower bound for the real sum-product exponent](cushman-current-lower-bound-holds.md)
 
 - [Solymosi's finite sum-product inequality](solymosi-sum-product.md)
+
+- [A level minimum is no greater than the ratio of a set at that level](sum-product-level-minimum-le-sum-product.md)

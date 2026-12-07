@@ -14,3 +14,4 @@
 - [Irreducibility over the algebraic closure persists under generic specialization](exists-ne-zero-and-forall-irreducible-ma.md)
 - [Polynomial expansion is finite and flat of rank a power](finite-and-flat-and-finrank-expand-eq-po.md)
 - [Rigidity of a binary rational polynomial under a dilation](exists-eq-c-mul-x-add-x-pow-of-total-deg.md)
+- [Kronecker’s zero certificate for bivariate integer polynomials](kronecker-zero.md)

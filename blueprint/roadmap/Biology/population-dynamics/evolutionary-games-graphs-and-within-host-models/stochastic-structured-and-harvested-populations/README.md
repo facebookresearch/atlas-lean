@@ -19,3 +19,4 @@ Birth-death and branching processes, quasi-stationary distributions, structured 
 - [Singular harvesting and seeding of interacting stochastic populations](singular-harvesting-and-seeding-of-interacting-stochastic-populations/README.md)
 - [Task allocation in social insect colonies](task-allocation-in-social-insect-colonies/README.md)
 - [Yoccoz–Birkeland population model](yoccoz-birkeland-population-model/README.md)
+- [Schaefer Gordon](schaefer-gordon/README.md)

@@ -68,29 +68,19 @@ lemma fkgq_freeFiniteMeasure_fkg
         (boxRestrict d N ⁻¹' S₁ ∩ boxRestrict d N ⁻¹' S₂) := by
   let T₁ := boxRestrictLE d hNm ⁻¹' S₁
   let T₂ := boxRestrictLE d hNm ⁻¹' S₂
-  have hT₁inc : IsIncreasing T₁ := fun a b hab ha =>
-    hS₁ (boxRestrictLE_monotone d hNm hab) ha
-  have hT₂inc : IsIncreasing T₂ := fun a b hab ha =>
-    hS₂ (boxRestrictLE_monotone d hNm hab) ha
-  have heq₁ : boxRestrict d N ⁻¹' S₁ = boxRestrict d m ⁻¹' T₁ := by
+  have hT₁inc : IsIncreasing T₁ := IsUpperSet.preimage hS₁ (boxRestrictLE_monotone d hNm)
+  have hT₂inc : IsIncreasing T₂ := IsUpperSet.preimage hS₂ (boxRestrictLE_monotone d hNm)
+  have hlift (S : Set (ConfigSpace (Sym2 (boxVerts d N)))) :
+      boxRestrict d N ⁻¹' S = boxRestrict d m ⁻¹' (boxRestrictLE d hNm ⁻¹' S) := by
     ext omega
-    simp only [T₁, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have heq₂ : boxRestrict d N ⁻¹' S₂ = boxRestrict d m ⁻¹' T₂ := by
-    ext omega
-    simp only [T₂, Set.mem_preimage, boxRestrictLE_boxRestrict]
-  have hmeas₁ : MeasurableSet (boxRestrict d m ⁻¹' T₁) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeas₂ : MeasurableSet (boxRestrict d m ⁻¹' T₂) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  have hmeascap : MeasurableSet (boxRestrict d m ⁻¹' (T₁ ∩ T₂)) :=
-    (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-  rw [heq₁, heq₂, <- Set.preimage_inter,
+    simp only [Set.mem_preimage, boxRestrictLE_boxRestrict]
+  rw [hlift S₁, hlift S₂, <- Set.preimage_inter,
     freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T₁ hmeas₁,
+      (zero_lt_one.trans_le hq) T₁ (measurableSet_boxRestrict_preimage m T₁),
     freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T₂ hmeas₂,
+      (zero_lt_one.trans_le hq) T₂ (measurableSet_boxRestrict_preimage m T₂),
     freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) (T₁ ∩ T₂) hmeascap]
+      (zero_lt_one.trans_le hq) (T₁ ∩ T₂) (measurableSet_boxRestrict_preimage m (T₁ ∩ T₂))]
   have hfkg := fkProb_positively_associated_events (boxGraph d m) hp hp1 hq
     hT₁inc hT₂inc
   calc
@@ -141,6 +131,23 @@ lemma fkgq_freeInfiniteVolume_fkg
   filter_upwards [eventually_ge_atTop N] with m hm
   exact fkgq_freeFiniteMeasure_fkg N m hm hp hp1 hq hS₁ hS₂
 
+/-- An event that depends only on the edges of the box `Λ_N` is the pull-back, under restriction
+to `Λ_N`, of its pull-back under the extension `extendEdge d N` of box configurations. -/
+private lemma eq_boxRestrict_preimage_extendEdge_of_dependsOn
+    (N : Nat) {A : Set (ConfigSpace (Sym2 (Site d)))}
+    (hAdep : StatMech.DependsOn A (Set.range (edgeIncl d N))) :
+    A = boxRestrict d N ⁻¹' (extendEdge d N ⁻¹' A) := by
+  have hrestrict_extend (omega : ConfigSpace (Sym2 (Site d))) :
+      ∀ e ∈ Set.range (edgeIncl d N),
+        omega e = extendEdge d N (boxRestrict d N omega) e := by
+    rintro _ ⟨eb, rfl⟩
+    rw [extendEdge_eq_of_range]
+    rfl
+  ext omega
+  apply hAdep omega (extendEdge d N (boxRestrict d N omega))
+  intro e he
+  exact (hrestrict_extend omega e he).symm
+
 /-- FKG inequality for the free infinite-volume measure, `q ≥ 1`, for increasing events that
 depend only on the edges of a box. -/
 theorem fkgq_freeInfiniteVolume_fkg_of_dependsOn
@@ -153,30 +160,10 @@ theorem fkgq_freeInfiniteVolume_fkg_of_dependsOn
         (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real B <=
       (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
         (A ∩ B) := by
-  let S₁ : Set (ConfigSpace (Sym2 (boxVerts d N))) := extendEdge d N ⁻¹' A
-  let S₂ : Set (ConfigSpace (Sym2 (boxVerts d N))) := extendEdge d N ⁻¹' B
-  have hS₁ : IsIncreasing S₁ := fun a b hab ha =>
-    hA (monotone_extendEdge d N hab) ha
-  have hS₂ : IsIncreasing S₂ := fun a b hab ha =>
-    hB (monotone_extendEdge d N hab) ha
-  have hrestrict_extend (omega : ConfigSpace (Sym2 (Site d))) :
-      ∀ e ∈ Set.range (edgeIncl d N),
-        omega e = extendEdge d N (boxRestrict d N omega) e := by
-    rintro _ ⟨eb, rfl⟩
-    rw [extendEdge_eq_of_range]
-    rfl
-  have heq₁ : A = boxRestrict d N ⁻¹' S₁ := by
-    ext omega
-    apply hAdep omega (extendEdge d N (boxRestrict d N omega))
-    intro e he
-    exact (hrestrict_extend omega e he).symm
-  have heq₂ : B = boxRestrict d N ⁻¹' S₂ := by
-    ext omega
-    apply hBdep omega (extendEdge d N (boxRestrict d N omega))
-    intro e he
-    exact (hrestrict_extend omega e he).symm
-  rw [heq₁, heq₂]
-  exact fkgq_freeInfiniteVolume_fkg N hp hp1 hq hS₁ hS₂
+  rw [eq_boxRestrict_preimage_extendEdge_of_dependsOn N hAdep,
+    eq_boxRestrict_preimage_extendEdge_of_dependsOn N hBdep]
+  exact fkgq_freeInfiniteVolume_fkg N hp hp1 hq
+    (isIncreasing_preimage_extendEdge d N hA) (isIncreasing_preimage_extendEdge d N hB)
 
 /-! ## C. Decreasing intersections -/
 
@@ -200,9 +187,9 @@ lemma fkgq_freeInfiniteVolume_fkg_iInter
     (fun n => boxRestrict d (N n) ⁻¹' S₁ n)
     (fun n => boxRestrict d (N n) ⁻¹' S₂ n) hanti₁ hanti₂
   · intro n
-    exact (continuous_boxRestrict d (N n)).measurable MeasurableSet.of_discrete
+    exact measurableSet_boxRestrict_preimage (N n) (S₁ n)
   · intro n
-    exact (continuous_boxRestrict d (N n)).measurable MeasurableSet.of_discrete
+    exact measurableSet_boxRestrict_preimage (N n) (S₂ n)
   · intro n
     exact fkgq_freeInfiniteVolume_fkg (N n) hp hp1 hq (hS₁ n) (hS₂ n)
 

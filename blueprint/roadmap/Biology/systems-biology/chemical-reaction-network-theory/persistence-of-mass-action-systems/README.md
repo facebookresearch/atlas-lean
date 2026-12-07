@@ -6,3 +6,6 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Persistence of $\kappa$-variable lower-endotactic systems with two-dimensional stoichiometric subspace](persistence-of-weakly-reversible-systems-with-two-dimensional-stoichiometric-subspace-further-results.md)
 - [Persistence and the global attractor conjecture](persistence-and-the-global-attractor-conjecture/README.md)
 - [Siphons and binomial primary decomposition](siphons-and-binomial-primary-decomposition/README.md)
+- [Siphon Persistence](siphon-persistence/README.md)
+- [Strongly Endotactic Permanence](strongly-endotactic-permanence/README.md)
+- [Low Dimensional Persistence](low-dimensional-persistence/README.md)

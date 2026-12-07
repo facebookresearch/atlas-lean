@@ -156,9 +156,7 @@ private theorem orthogonal_matrix_form (T : V ≃ₗᵢ[ℝ] V) :
   have hRin : ∀ (i : Fin k) (p q : Fin (d' i)),
       R i p q = ⟪(bW (σ i) p : V), T (bW (σ i) q : V)⟫ := by
     intro i p q
-    simp only [hR, LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
-      OrthonormalBasis.repr_apply_apply]
-    rfl
+    exact LinearMap.toMatrixOrthonormal_apply_apply (bW (σ i)) _ p q
   refine ⟨k, W', d', θ', b, R, horth', hsup', hblock', Tuple.monotone_sort θ,
     fun i => ⟨hθ0 _, hθπ _, (hcasesform _).1⟩,
     fun i p q => by rw [hRin]; exact (hcasesform _).2 p q,
@@ -166,9 +164,8 @@ private theorem orthogonal_matrix_form (T : V ≃ₗᵢ[ℝ] V) :
   ext ⟨i, p⟩ ⟨j, q⟩
   have hL : LinearMap.toMatrix b.toBasis b.toBasis T.toLinearMap ⟨i, p⟩ ⟨j, q⟩
       = ⟪(bW (σ i) p : V), T (bW (σ j) q : V)⟫ := by
-    simp only [LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
-      OrthonormalBasis.repr_apply_apply, OrthonormalBasis.coe_toBasis, hB]
-    rfl
+    rw [← hB ⟨i, p⟩, ← hB ⟨j, q⟩]
+    exact LinearMap.toMatrixOrthonormal_apply_apply b T.toLinearMap ⟨i, p⟩ ⟨j, q⟩
   rw [hL]
   by_cases hij : i = j
   · subst hij
@@ -207,10 +204,9 @@ theorem LinearIsometryEquiv.exists_orthonormalBasis_toMatrix_eq_blockDiagonal' (
     have hu1 : ‖u‖ = 1 := b.orthonormal.1 _
     have hentry : ⟪u, T u⟫ = Real.cos (θ i) := by
       have h := congrFun (congrFun hmat ⟨i, ⟨0, hd⟩⟩) ⟨i, ⟨0, hd⟩⟩
-      rw [Matrix.blockDiagonal'_apply_eq, hrot i, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h),
-        LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
-        OrthonormalBasis.repr_apply_apply, OrthonormalBasis.coe_toBasis] at h
-      exact h
+      rw [Matrix.blockDiagonal'_apply_eq, hrot i, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)] at h
+      exact (LinearMap.toMatrixOrthonormal_apply_apply b T.toLinearMap
+        ⟨i, ⟨0, hd⟩⟩ ⟨i, ⟨0, hd⟩⟩).symm.trans h
     have hc := LinearIsometryEquiv.cos_rotationBlockAngle (hblock i) (hmem i ⟨0, hd⟩) hu1
     rw [real_inner_comm, hentry] at hc
     exact Real.injOn_cos ⟨(hbnd i).1, (hbnd i).2.1⟩
@@ -298,9 +294,8 @@ theorem Matrix.exists_mem_orthogonalGroup_transpose_mul_mul_eq_reindex_blockDiag
     rw [hentry]
     have hRHS : Matrix.reindex e e (Matrix.blockDiagonal' R) p q
         = ⟪b (e.symm p), orthogonalMatrixIsometry A hA (b (e.symm q))⟫ := by
-      rw [Matrix.reindex_apply, ← hmat, Matrix.submatrix_apply, LinearMap.toMatrix_apply,
-        OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply]
-      rfl
+      rw [Matrix.reindex_apply, ← hmat, Matrix.submatrix_apply]
+      exact LinearMap.toMatrixOrthonormal_apply_apply b _ (e.symm p) (e.symm q)
     rw [hRHS]
     have hb'p : b' p = b (e.symm p) := by simp [hb']
     have hb'q : b' q = b (e.symm q) := by simp [hb']

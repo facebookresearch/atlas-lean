@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -262,37 +262,41 @@ namespace ChordVieta
 
 variable {x₁ x₂ x₃ L M : ℚ}
 
+/-- Let `x₁, x₂, x₃` satisfy `ChordVieta` for `L, M`, let `g c = 0`, and let `f` equal the
+nonzero constant `k` at `c` and `g` elsewhere. If `g x₁ * g x₂ * g x₃ = s ^ 2`, and every
+`ChordVieta y₁ y₂ y₃ L M` with `y₃ = c` has `g y₁ * g y₂ = k`, then `f x₁ * f x₂ * f x₃` is
+a square. -/
+private theorem exists_prod_eq_sq_of_pair {f g : ℚ → ℚ} {c k s : ℚ}
+    (h : ChordVieta x₁ x₂ x₃ L M) (hk : k ≠ 0) (hgc : g c = 0)
+    (hf_eq : ∀ x, x = c → f x = k) (hf_ne : ∀ x, x ≠ c → f x = g x)
+    (hs : g x₁ * g x₂ * g x₃ = s ^ 2)
+    (hpair : ∀ {y₁ y₂ y₃ : ℚ}, ChordVieta y₁ y₂ y₃ L M → y₃ = c → g y₁ * g y₂ = k) :
+    ∃ t : ℚ, f x₁ * f x₂ * f x₃ = t ^ 2 := by
+  have hne : ∀ {a b : ℚ}, g a * g b = k → b ≠ c := fun hab hb =>
+    hk (by rw [← hab, hb, hgc, mul_zero])
+  by_cases e1 : x₁ = c
+  · have hp : g x₂ * g x₃ = k := hpair h.perm₁ e1
+    rw [hf_eq _ e1, hf_ne _ (fun e2 => hne (hpair h.perm₂ e2) e1), hf_ne _ (hne hp)]
+    exact ⟨k, by linear_combination k * hp⟩
+  by_cases e2 : x₂ = c
+  · have hp : g x₃ * g x₁ = k := hpair h.perm₂ e2
+    rw [hf_ne _ e1, hf_eq _ e2, hf_ne _ (fun e3 => hne (hpair h e3) e2)]
+    exact ⟨k, by linear_combination k * hp⟩
+  by_cases e3 : x₃ = c
+  · rw [hf_ne _ e1, hf_ne _ e2, hf_eq _ e3]
+    exact ⟨k, by linear_combination k * hpair h e3⟩
+  rw [hf_ne _ e1, hf_ne _ e2, hf_ne _ e3]
+  exact ⟨s, hs⟩
+
 private theorem exists_dFst_prod_eq_sq (h : ChordVieta x₁ x₂ x₃ L M) :
-    ∃ s : ℚ, dFst x₁ * dFst x₂ * dFst x₃ = s ^ 2 := by
-  by_cases h1 : x₁ = 12 <;> by_cases h2 : x₂ = 12 <;> by_cases h3 : x₃ = 12
-  · exact absurd (h.perm₁.prod_pair_of_twelve h1) (by rw [h2]; norm_num)
-  · exact absurd (h.perm₁.prod_pair_of_twelve h1) (by rw [h2]; norm_num)
-  · exact absurd (h.prod_pair_of_twelve h3) (by rw [h1]; norm_num)
-  · rw [dFst_of_eq h1, dFst_of_ne h2, dFst_of_ne h3]
-    exact ⟨400, by linear_combination (400 : ℚ) * h.perm₁.prod_pair_of_twelve h1⟩
-  · exact absurd (h.prod_pair_of_twelve h3) (by rw [h2]; norm_num)
-  · rw [dFst_of_ne h1, dFst_of_eq h2, dFst_of_ne h3]
-    exact ⟨400, by linear_combination (400 : ℚ) * h.perm₂.prod_pair_of_twelve h2⟩
-  · rw [dFst_of_ne h1, dFst_of_ne h2, dFst_of_eq h3]
-    exact ⟨400, by linear_combination (400 : ℚ) * h.prod_pair_of_twelve h3⟩
-  · rw [dFst_of_ne h1, dFst_of_ne h2, dFst_of_ne h3]
-    exact ⟨12 * L + M, h.prod_sub_twelve⟩
+    ∃ s : ℚ, dFst x₁ * dFst x₂ * dFst x₃ = s ^ 2 :=
+  h.exists_prod_eq_sq_of_pair (g := fun x => x - 12) (by norm_num) (by norm_num)
+    (fun _ => dFst_of_eq) (fun _ => dFst_of_ne) h.prod_sub_twelve (·.prod_pair_of_twelve)
 
 private theorem exists_dSnd_prod_eq_sq (h : ChordVieta x₁ x₂ x₃ L M) :
-    ∃ s : ℚ, dSnd x₁ * dSnd x₂ * dSnd x₃ = s ^ 2 := by
-  by_cases h1 : x₁ = -4 <;> by_cases h2 : x₂ = -4 <;> by_cases h3 : x₃ = -4
-  · exact absurd (h.perm₁.prod_pair_of_neg_four h1) (by rw [h2]; norm_num)
-  · exact absurd (h.perm₁.prod_pair_of_neg_four h1) (by rw [h2]; norm_num)
-  · exact absurd (h.prod_pair_of_neg_four h3) (by rw [h1]; norm_num)
-  · rw [dSnd_of_eq h1, dSnd_of_ne h2, dSnd_of_ne h3]
-    exact ⟨144, by linear_combination (-144 : ℚ) * h.perm₁.prod_pair_of_neg_four h1⟩
-  · exact absurd (h.prod_pair_of_neg_four h3) (by rw [h2]; norm_num)
-  · rw [dSnd_of_ne h1, dSnd_of_eq h2, dSnd_of_ne h3]
-    exact ⟨144, by linear_combination (-144 : ℚ) * h.perm₂.prod_pair_of_neg_four h2⟩
-  · rw [dSnd_of_ne h1, dSnd_of_ne h2, dSnd_of_eq h3]
-    exact ⟨144, by linear_combination (-144 : ℚ) * h.prod_pair_of_neg_four h3⟩
-  · rw [dSnd_of_ne h1, dSnd_of_ne h2, dSnd_of_ne h3]
-    exact ⟨M - 4 * L, h.prod_add_four⟩
+    ∃ s : ℚ, dSnd x₁ * dSnd x₂ * dSnd x₃ = s ^ 2 :=
+  h.exists_prod_eq_sq_of_pair (g := fun x => x + 4) (by norm_num) (by norm_num)
+    (fun _ => dSnd_of_eq) (fun _ => dSnd_of_ne) h.prod_add_four (·.prod_pair_of_neg_four)
 
 private theorem isSqClass_dFst (h : ChordVieta x₁ x₂ x₃ L M) :
     IsSqClass (dFst x₁ * dFst x₂) (dFst x₃) := by
@@ -479,18 +483,15 @@ private theorem hspaceOneThree_int :
 
 private theorem hspace_one_three_insoluble : ¬ ∃ z₁ z₂ : ℚ, z₁ ^ 2 - 3 * z₂ ^ 2 = -16 := by
   rintro ⟨z₁, z₂, h⟩
-  have hd₁ : ((z₁.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₁.den_nz
-  have hd₂ : ((z₂.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₂.den_nz
-  have hn₁ : (z₁.num : ℚ) = z₁ * (z₁.den : ℚ) := (div_eq_iff hd₁).mp (Rat.num_div_den z₁)
-  have hn₂ : (z₂.num : ℚ) = z₂ * (z₂.den : ℚ) := (div_eq_iff hd₂).mp (Rat.num_div_den z₂)
-  refine hspaceOneThree_int ((z₁.den : ℤ) * (z₂.den : ℤ)).natAbs
-    (z₁.num * (z₂.den : ℤ)) (z₂.num * (z₁.den : ℤ)) ((z₁.den : ℤ) * (z₂.den : ℤ)) rfl
-    (mul_ne_zero (by exact_mod_cast z₁.den_nz) (by exact_mod_cast z₂.den_nz)) ?_
-  have key : (((z₁.num * (z₂.den : ℤ)) ^ 2 - 3 * (z₂.num * (z₁.den : ℤ)) ^ 2
-      + 16 * ((z₁.den : ℤ) * (z₂.den : ℤ)) ^ 2 : ℤ) : ℚ) = 0 := by
+  obtain ⟨⟨D, hD⟩, hz⟩ :=
+    IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) ![z₁, z₂]
+  simp [IsLocalization.IsInteger, RingHom.mem_rangeS, Algebra.smul_def] at hz
+  obtain ⟨⟨a₁, ha₁ : (a₁ : ℚ) = D * z₁⟩, ⟨a₂, ha₂ : (a₂ : ℚ) = D * z₂⟩⟩ := hz
+  refine hspaceOneThree_int D.natAbs a₁ a₂ D rfl (nonZeroDivisors.ne_zero hD) ?_
+  have key : ((a₁ ^ 2 - 3 * a₂ ^ 2 + 16 * D ^ 2 : ℤ) : ℚ) = 0 := by
     push_cast
-    rw [hn₁, hn₂]
-    linear_combination ((z₁.den : ℚ) * (z₂.den : ℚ)) ^ 2 * h
+    rw [ha₁, ha₂]
+    linear_combination (D : ℚ) ^ 2 * h
   exact_mod_cast key
 
 private theorem hspaceTwoTwo_int :
@@ -532,32 +533,22 @@ private theorem hspaceTwoTwo_int :
 private theorem hspace_two_two_insoluble :
     ¬ ∃ z₁ z₂ z₃ : ℚ, 2 * z₁ ^ 2 - 2 * z₂ ^ 2 = -16 ∧ 2 * z₁ ^ 2 - 4 * z₃ ^ 2 = -25 := by
   rintro ⟨z₁, z₂, z₃, h₁, h₂⟩
-  have hd₁ : ((z₁.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₁.den_nz
-  have hd₂ : ((z₂.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₂.den_nz
-  have hd₃ : ((z₃.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₃.den_nz
-  have hn₁ : (z₁.num : ℚ) = z₁ * (z₁.den : ℚ) := (div_eq_iff hd₁).mp (Rat.num_div_den z₁)
-  have hn₂ : (z₂.num : ℚ) = z₂ * (z₂.den : ℚ) := (div_eq_iff hd₂).mp (Rat.num_div_den z₂)
-  have hn₃ : (z₃.num : ℚ) = z₃ * (z₃.den : ℚ) := (div_eq_iff hd₃).mp (Rat.num_div_den z₃)
-  set D : ℤ := (z₁.den : ℤ) * (z₂.den : ℤ) * (z₃.den : ℤ) with hD
-  have hDne : D ≠ 0 := by
-    refine mul_ne_zero (mul_ne_zero ?_ ?_) ?_ <;> exact_mod_cast Rat.den_nz _
-  refine hspaceTwoTwo_int D.natAbs
-    (z₁.num * ((z₂.den : ℤ) * (z₃.den : ℤ)))
-    (z₂.num * ((z₁.den : ℤ) * (z₃.den : ℤ)))
-    (z₃.num * ((z₁.den : ℤ) * (z₂.den : ℤ))) D rfl hDne ⟨?_, ?_⟩
-  · have key : ((2 * (z₁.num * ((z₂.den : ℤ) * (z₃.den : ℤ))) ^ 2
-        - 2 * (z₂.num * ((z₁.den : ℤ) * (z₃.den : ℤ))) ^ 2 + 16 * D ^ 2 : ℤ) : ℚ) = 0 := by
-      rw [hD]
+  obtain ⟨⟨D, hD⟩, hz⟩ :=
+    IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) ![z₁, z₂, z₃]
+  simp [IsLocalization.IsInteger, RingHom.mem_rangeS, Algebra.smul_def] at hz
+  obtain ⟨a₁, ha₁ : (a₁ : ℚ) = D * z₁⟩ := hz 0
+  obtain ⟨a₂, ha₂ : (a₂ : ℚ) = D * z₂⟩ := hz 1
+  obtain ⟨a₃, ha₃ : (a₃ : ℚ) = D * z₃⟩ := hz 2
+  refine hspaceTwoTwo_int D.natAbs a₁ a₂ a₃ D rfl (nonZeroDivisors.ne_zero hD) ⟨?_, ?_⟩
+  · have key : ((2 * a₁ ^ 2 - 2 * a₂ ^ 2 + 16 * D ^ 2 : ℤ) : ℚ) = 0 := by
       push_cast
-      rw [hn₁, hn₂]
-      linear_combination ((z₁.den : ℚ) * (z₂.den : ℚ) * (z₃.den : ℚ)) ^ 2 * h₁
+      rw [ha₁, ha₂]
+      linear_combination (D : ℚ) ^ 2 * h₁
     exact_mod_cast key
-  · have key : ((2 * (z₁.num * ((z₂.den : ℤ) * (z₃.den : ℤ))) ^ 2
-        - 4 * (z₃.num * ((z₁.den : ℤ) * (z₂.den : ℤ))) ^ 2 + 25 * D ^ 2 : ℤ) : ℚ) = 0 := by
-      rw [hD]
+  · have key : ((2 * a₁ ^ 2 - 4 * a₃ ^ 2 + 25 * D ^ 2 : ℤ) : ℚ) = 0 := by
       push_cast
-      rw [hn₁, hn₃]
-      linear_combination ((z₁.den : ℚ) * (z₂.den : ℚ) * (z₃.den : ℚ)) ^ 2 * h₂
+      rw [ha₁, ha₃]
+      linear_combination (D : ℚ) ^ 2 * h₂
     exact_mod_cast key
 
 private theorem hspaceTwoSix_int :
@@ -594,18 +585,15 @@ private theorem hspaceTwoSix_int :
 private theorem hspace_two_six_insoluble : ¬ ∃ z₂ z₃ : ℚ, 12 * z₃ ^ 2 - 6 * z₂ ^ 2 = 9 := by
   rintro ⟨z₂, z₃, h⟩
   have h3 : 4 * z₃ ^ 2 - 2 * z₂ ^ 2 = 3 := by linarith
-  have hd₂ : ((z₂.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₂.den_nz
-  have hd₃ : ((z₃.den : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr z₃.den_nz
-  have hn₂ : (z₂.num : ℚ) = z₂ * (z₂.den : ℚ) := (div_eq_iff hd₂).mp (Rat.num_div_den z₂)
-  have hn₃ : (z₃.num : ℚ) = z₃ * (z₃.den : ℚ) := (div_eq_iff hd₃).mp (Rat.num_div_den z₃)
-  refine hspaceTwoSix_int ((z₂.den : ℤ) * (z₃.den : ℤ)).natAbs
-    (z₂.num * (z₃.den : ℤ)) (z₃.num * (z₂.den : ℤ)) ((z₂.den : ℤ) * (z₃.den : ℤ)) rfl
-    (mul_ne_zero (by exact_mod_cast z₂.den_nz) (by exact_mod_cast z₃.den_nz)) ?_
-  have key : ((4 * (z₃.num * (z₂.den : ℤ)) ^ 2 - 2 * (z₂.num * (z₃.den : ℤ)) ^ 2
-      - 3 * ((z₂.den : ℤ) * (z₃.den : ℤ)) ^ 2 : ℤ) : ℚ) = 0 := by
+  obtain ⟨⟨D, hD⟩, hz⟩ :=
+    IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℤ) ![z₂, z₃]
+  simp [IsLocalization.IsInteger, RingHom.mem_rangeS, Algebra.smul_def] at hz
+  obtain ⟨⟨a₂, ha₂ : (a₂ : ℚ) = D * z₂⟩, ⟨a₃, ha₃ : (a₃ : ℚ) = D * z₃⟩⟩ := hz
+  refine hspaceTwoSix_int D.natAbs a₂ a₃ D rfl (nonZeroDivisors.ne_zero hD) ?_
+  have key : ((4 * a₃ ^ 2 - 2 * a₂ ^ 2 - 3 * D ^ 2 : ℤ) : ℚ) = 0 := by
     push_cast
-    rw [hn₂, hn₃]
-    linear_combination ((z₂.den : ℚ) * (z₃.den : ℚ)) ^ 2 * h3
+    rw [ha₂, ha₃]
+    linear_combination (D : ℚ) ^ 2 * h3
   exact_mod_cast key
 
 private theorem isSqClass_one_fourHundred : IsSqClass 1 (400 : ℚ) := ⟨20, by norm_num, by norm_num⟩
