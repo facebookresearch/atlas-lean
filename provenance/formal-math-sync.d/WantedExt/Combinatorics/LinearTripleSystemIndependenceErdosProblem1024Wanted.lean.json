@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d264cace70d77532364d6e6f42b3c2211199588336af307878d4757e92fecfbf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the definitions `IsLinearTripleSystem` to MathlibExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Defs.lean and import them here.", "upstream_sha256": "0531442eb6a5412c2c823942309ba88bac5fb0a438a2b403933eb7e6c2a30be7"}
+    {"path": "WantedExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac3113775692a6e0f6adc7a13b6ec470a0082cbf536463609118ab5e0a4da744", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the definitions `IsLinearTripleSystem` to MathlibExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Defs.lean and import them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0531442eb6a5412c2c823942309ba88bac5fb0a438a2b403933eb7e6c2a30be7"}
   ]
 }
