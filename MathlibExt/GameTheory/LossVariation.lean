@@ -47,7 +47,6 @@ open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*} [∀ i, Fintype (A i)]
 
--- The expectation of `f` under the product of the weight vectors `w j`.
 -- The expected value of a `[0, 1]`-valued function under two product laws.
 private theorem abs_expect_sub_le (f : (∀ j, A j) → ℝ) (hf : ∀ s, 0 ≤ f s ∧ f s ≤ 1)
     (w v : ∀ j, A j → ℝ) (hw0 : ∀ k b, 0 ≤ w k b) (hw1 : ∀ k, ∑ b, w k b = 1)
@@ -101,13 +100,13 @@ strategies. Then:
    `∑_{t < T} ‖ℓᵢ(x^{t+1}) - ℓᵢ(x^t)‖²_∞ ≤ (m - 1) ∑_{j ≠ i} ∑_{t < T} ‖x_j^{t+1} - x_j^t‖₁²`,
    where `m` is the number of players and `‖·‖_∞` is the largest absolute value of a coordinate.
 
+Source's version: Syrgkanis et al. state it with every player's utilities in `[0, 1]`, action sets
+of a common size and consecutive plays of the dynamics.
+
 Source: V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized
 Learning in Games*, NeurIPS 2015, arXiv:1507.00407v5, proof of Theorem 4 (the bound by the sum of
-the total variations of the marginals, and Jensen's inequality).
-
-Source's version: Syrgkanis et al. state it with every player's utilities in `[0, 1]`, action sets
-of a common size and consecutive plays of the dynamics; the factor `1/2`, and the statement for
-any two profiles and any sequence of profiles, are derived here. -/
+the total variations of the marginals, and Jensen's inequality); the factor `1/2`, and the
+statement for any two profiles and any sequence of profiles, are derived here. -/
 theorem lossVector_sub_le (u : ι → (∀ j, A j) → ℝ) (i : ι) (hu : ∀ s, 0 ≤ u i s ∧ u i s ≤ 1) :
     (∀ (x y : ∀ j, StdSimplex ℝ (A j)) (a : A i),
       |expectedPayoff u (Function.update x i (StdSimplex.single a)) i -
