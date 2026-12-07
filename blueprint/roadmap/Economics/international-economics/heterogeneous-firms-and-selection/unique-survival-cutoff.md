@@ -10,7 +10,6 @@ $$f J(\varphi^*) = f_E \qquad\text{and}\qquad B/w = f (\varphi^*)^{1-\sigma}.$$
 
 $J$ is decreasing, strictly so where $G(\varphi^*) < 1$, with $J(\varphi^*) \to \infty$ as $\varphi^* \to 0$ and $J(\varphi^*) \to 0$ as $\varphi^* \to \infty$; hence there is a unique equilibrium cutoff $\varphi^*$ and a unique market demand $B/w$. Neither depends on the sector's expenditure $X$ or input supply $L$.
 
-**Proof.** The zero-profit condition gives $B/w = f(\varphi^*)^{1-\sigma}$; substituting into free entry gives $f J(\varphi^*) = f_E$. The integrand is nonnegative, continuous and nonincreasing in $\varphi^*$ and tends to $+\infty$ pointwise as $\varphi^* \to 0$, and it is dominated by $(\varphi/\varphi^*)^{\sigma-1}$, whose integral tends to $0$ as $\varphi^* \to \infty$ by integrability; so the limits follow by monotone and dominated convergence, and $f_E > 0$ is attained exactly once.
 
 ## Depends on
 

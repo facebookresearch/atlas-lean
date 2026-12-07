@@ -11,7 +11,6 @@ and let $M$ be the [mobile-expenditure ratio](mobile-expenditure-ratio-is-increa
 1. For every $\lambda \in (0, 1)$, $v_1 - v_2$ at the instantaneous equilibrium has the sign of $\ln q(M(\lambda))$.
 2. $M$ maps the set $\mathcal L_0 \cap (0, 1)$ of interior steady states bijectively onto $\mathcal N_0$. In particular the two sets have the same number of elements, and $1/2 \in \mathcal L_0$ corresponds to $1 \in \mathcal N_0$.
 
-**Proof.** (1) For $\lambda \in (0, 1)$, the natural variables at $\lambda$ solve the natural system at $M(\lambda)$, so $(v_1/v_2)^\sigma = q(M(\lambda))$ by uniqueness, and $\sigma > 0$. (2) By the instantaneous-equilibrium page, $\lambda \in (0, 1)$ belongs to $\mathcal L_0$ exactly when $v_1 = v_2$ at the instantaneous equilibrium. By (1) that holds exactly when $M(\lambda) \in \mathcal N_0$. $M$ is a bijection of $(0, 1)$ onto $(0, \infty)$. Finally $M(1/2) = 1$ and $q(1) = 1$.
 
 ## Depends on
 

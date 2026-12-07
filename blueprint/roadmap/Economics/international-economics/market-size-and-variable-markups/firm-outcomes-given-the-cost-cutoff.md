@@ -6,7 +6,6 @@ In the [Melitz–Ottaviano model](melitz-ottaviano-model.md), consider the close
 
 More productive firms charge lower prices but higher markups, because their marginal cost meets marginal revenue on a less elastic part of the linear demand curve.
 
-**Proof.** By the inverse demand, a consumed variety's demand per consumer is $q^c = (\alpha - \eta Q^c_i - p)/\gamma$, positive exactly below the choke price $\alpha - \eta Q^c_i$. The marginal domestic firm, of cost $c_{Di}$, earns zero profit, so the choke price equals $c_{Di}$ and total demand is $L_i(c_{Di} - p)/\gamma$. A firm of cost $c$ maximizes $(p - c)L_i(c_{Di} - p)/\gamma$, so $p = (c_{Di} + c)/2$; substituting gives the markup, revenue $pL_i(c_{Di} - p)/\gamma$ and profit $(p - c)L_i(c_{Di} - p)/\gamma$.
 
 ## Depends on
 

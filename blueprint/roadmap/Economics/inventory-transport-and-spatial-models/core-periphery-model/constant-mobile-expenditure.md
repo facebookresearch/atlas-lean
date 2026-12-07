@@ -6,11 +6,6 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), fix $\la
 
 $$\lambda w_1 + (1 - \lambda)w_2 = 1.$$
 
-**Proof.** Multiply the wage equation of region 1, $w_1^{\sigma} = Y_1G_1^{\sigma-1} + T^{1-\sigma}Y_2G_2^{\sigma-1}$, by $\lambda w_1^{1-\sigma}$, and that of region 2 by $(1 - \lambda)w_2^{1-\sigma}$, and add:
-
-$$\lambda w_1 + (1 - \lambda)w_2 = Y_1G_1^{\sigma-1}\bigl[\lambda w_1^{1-\sigma} + (1 - \lambda)(Tw_2)^{1-\sigma}\bigr] + Y_2G_2^{\sigma-1}\bigl[\lambda(Tw_1)^{1-\sigma} + (1 - \lambda)w_2^{1-\sigma}\bigr].$$
-
-By the price-index equations the brackets equal $G_1^{1-\sigma}$ and $G_2^{1-\sigma}$, so the right side is $Y_1 + Y_2$, and by the income equations $Y_1 + Y_2 = \mu\bigl(\lambda w_1 + (1 - \lambda)w_2\bigr) + 1 - \mu$. Writing $E = \lambda w_1 + (1 - \lambda)w_2$, this says $E = \mu E + 1 - \mu$, that is $(1 - \mu)(E - 1) = 0$, and $\mu < 1$ gives $E = 1$.
 
 ## Depends on
 

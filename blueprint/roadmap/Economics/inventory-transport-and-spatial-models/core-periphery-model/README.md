@@ -16,7 +16,7 @@ Agglomeration forces come from love of variety and market size, which raise real
 - [The natural state space of the core–periphery model](natural-state-space.md)
 - [The mobile-expenditure ratio is an increasing bijection](mobile-expenditure-ratio-is-increasing.md)
 - [Interior steady states in the natural state space](interior-steady-states-in-the-natural-state-space.md)
-- [Closed form of the natural system and the number of its steady states](closed-form-of-the-natural-system.md)
+- [Closed form of the footloose-entrepreneur real-wage ratio](closed-form-of-the-natural-system.md)
 - [Behavior near the symmetric steady state](behavior-near-the-symmetric-steady-state.md)
 - [Break and sustain points of the core–periphery model](break-and-sustain-points.md)
 - [Sustain and break sets, and the sustain point comes first](sustain-and-break-sets.md)

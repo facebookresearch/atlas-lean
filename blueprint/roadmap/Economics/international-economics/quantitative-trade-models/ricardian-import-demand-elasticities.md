@@ -22,17 +22,6 @@ $$X_{ij} = \frac{c_{ij}^{1-\sigma}J_i(c_{\cdot j})}{\sum_{i'}c_{i'j}^{1-\sigma}J
 
     (The term $i = j$ is $0$ because $d\ln c_{jj} = 0$.)
 
-**Proof.** By (14),
-
-$$\ln(X_{ij}/X_{jj}) = (1 - \sigma)(\ln c_{ij} - \ln c_{jj}) + \ln J_i - \ln J_j,$$
-
-which depends on $(w, \tau)$ only through $c_{\cdot j}$.
-
-(1) For $i' \ne j$, $\partial\ln c_{k j}/\partial\ln\tau_{i'j} = \delta_{ki'}$. Differentiate.
-
-(2) The chain rule along the path, with $d\ln c_{jj} = 0$ and $\lambda_{ij}/\lambda_{jj} = X_{ij}/X_{jj}$.
-
-(3) Solve (2) for $d\ln c_{ij}$ when $i \ne j$ and substitute into $d\ln W_j = -\sum_i\lambda_{ij}\,d\ln c_{ij}$.
 
 ## Depends on
 
@@ -40,7 +29,7 @@ which depends on $(w, \tau)$ only through $c_{\cdot j}$.
 
 ## Proof depends on
 
-No page: the proof differentiates the labeled reduced form (14), as shown above.
+No page.
 
 ## Sources
 

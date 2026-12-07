@@ -16,7 +16,6 @@ $$B_j = \ln Y_j - \ln\sum_{i'}\chi_{i'j}N_{i'}w_{i'}^{\varepsilon'}\tau_{i'j}^{\
 
 and the pair term $\nu_{ij} = \ln\chi_{ij}$. In particular, under R3′ the partial elasticity of bilateral imports with respect to $\tau_{ij}$ in (24) is the trade elasticity $\varepsilon$.
 
-**Proof.** Take logarithms of the displayed form; all factors are positive.
 
 ## Depends on
 
@@ -24,7 +23,7 @@ and the pair term $\nu_{ij} = \ln\chi_{ij}$. In particular, under R3′ the part
 
 ## Proof depends on
 
-No page: the proof takes logarithms, as shown above.
+No page.
 
 ## Sources
 

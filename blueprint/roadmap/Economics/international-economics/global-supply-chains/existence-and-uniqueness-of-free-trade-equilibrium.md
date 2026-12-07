@@ -4,7 +4,6 @@ In the model of the page [free trade equilibrium with sequential production](fre
 
 **Theorem.** There exists a unique free trade equilibrium. In it, the pattern of vertical specialization $(S_1, \dots, S_C)$ and the export levels are given by the [difference equations for specialization and exports](specialization-and-export-difference-equations.md), and the wages $(w_1, \dots, w_C)$ and export prices by the [difference equations for wages and prices](wage-and-price-difference-equations.md).
 
-**Proof sketch (the source's).** In the specialization equations the one free parameter is the initial input $Q_0$; $S_C$ is decreasing in $Q_0$, which is chosen so that $S_C = S$, and the remaining output levels follow from the production function and [vertical specialization](vertical-specialization.md). In the wage and price equations, given $(N_1, \dots, N_C)$, the one free parameter is $w_1$, and the monotonicity of $p_C$ in $w_1$ fixes it by $p_C = 1$; the other prices follow from the zero-profit condition.
 
 ## Depends on
 

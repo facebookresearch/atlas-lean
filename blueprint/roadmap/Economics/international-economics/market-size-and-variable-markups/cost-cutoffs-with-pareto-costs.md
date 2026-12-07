@@ -11,11 +11,6 @@ In the [Melitz–Ottaviano model](melitz-ottaviano-model.md), suppose productivi
 
 So larger markets have lower cutoffs (tougher competition, higher average productivity), and a multilateral reduction in $\tau$ lowers every domestic cutoff.
 
-**Proof.** A firm of country $i$ with cost $c$ sells in market $n$ exactly when $\tau_{ni}c \le c_{Dn}$ (the choke price there), earning $\frac{L_n}{4\gamma}(c_{Dn} - \tau_{ni}c)^2$ by the [firm outcomes](firm-outcomes-given-the-cost-cutoff.md) with delivered cost $\tau_{ni}c$. With $G(c) = (c/c_M)^k$ and the substitution $c = c_{Dn}t/\tau_{ni}$,
-
-$$\int_0^{c_{Dn}/\tau_{ni}} (c_{Dn} - \tau_{ni}c)^2 \, dG(c) = \frac{k\,c_{Dn}^{k+2}}{\tau_{ni}^k c_M^k} \int_0^1 (1 - t)^2 t^{k-1} \, dt = \frac{2\,c_{Dn}^{k+2}}{(k+1)(k+2)\,\tau_{ni}^k c_M^k},$$
-
-using the Beta integral $B(k, 3) = 2/(k(k+1)(k+2))$. Free entry, expected profit equal to $f_E$, therefore reads $\sum_n L_n \tau_{ni}^{-k} c_{Dn}^{k+2} = \gamma\phi$ for every $i$ (with $\tau_{ii} = 1$). In autarky this is part 1. With $\tau_{ni} = \tau$ for $n \ne i$, put $x_n = L_n c_{Dn}^{k+2}$: the system is $Tx = \gamma\phi\mathbf 1$ with $T = (1 - \tau^{-k})I + \tau^{-k}\mathbf 1\mathbf 1^{\top}$, whose eigenvalues $1 - \tau^{-k}$ and $1 + (N-1)\tau^{-k}$ are positive as $\tau > 1$, so its unique solution is $x_n = \gamma\phi/(1 + (N - 1)\tau^{-k})$. The export cutoff $c_{Xni} = c_{Dn}/\tau$ is the selling condition above.
 
 ## Depends on
 

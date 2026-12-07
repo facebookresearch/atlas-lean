@@ -4,7 +4,7 @@ In an industry where entrants pay a sunk cost $f_E > 0$ to draw their productivi
 
 $$f \int_{\varphi^*}^\infty [(\varphi/\varphi^*)^{\sigma-1} - 1] \, dG(\varphi) = f_E,$$
 
-independent of market size; among $N \ge 2$ symmetric countries that also exchange a numeraire good, produced in each of them and traded at no cost (so that all wages equal $1$), with an iceberg cost $\tau \ge 1$ and a fixed cost $f_X$ of serving each foreign market, only firms above the export cutoff $\tau (f_X/f)^{1/(\sigma-1)}\varphi^*$ export.
+independent of market size.
 
 ## Idea
 

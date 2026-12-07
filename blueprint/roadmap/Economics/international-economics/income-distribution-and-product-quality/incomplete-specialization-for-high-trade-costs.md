@@ -4,23 +4,6 @@ In the setting of the [trade equilibrium with incomplete specialization and two 
 
 **Theorem.** There is $c \in (0, 1)$, depending only on the fixed data, such that whenever $\lambda_L < c$ and $\lambda_H < c$ (that is, $t_L$ and $t_H$ are large enough), a trade equilibrium with incomplete specialization exists, and it is unique.
 
-**Proof.** Write $z_q = x_q/(1 + \lambda_q)$, so $x_q/2 < z_q \le x_q$. For a country $k$, by the proof of the [unique autarky equilibrium](unique-autarky-equilibrium-with-two-qualities.md) applied with break-even sales $z_q$, population $N = N^k$ and distribution $G^k$, the positive solution of the country-$k$ equations is $\tilde n^k_L = t^kN^k/z_L$, $\tilde n^k_H = (1 - t^k)N^k/z_H$, where $t^k \in (0, 1)$ is the unique zero of $h(t) = \mathbb E^k[r_L(y; t)] - t = (1 - t) - \mathbb E^k[r_H(y; t)]$, with $r_L = a\phi_L/(a\phi_L + b\phi_H)$, $r_H = 1 - r_L$, $a = (tN/z_L)^{\theta_L}$ and $b = ((1 - t)N/z_H)^{\theta_H}$.
-
-*Bounds uniform in $\lambda$.* Let
-
-$$g_L(y) = \frac{(N/x_L)^{\theta_L}\phi_L(y)}{(N/x_L)^{\theta_L}\phi_L(y) + (2N/x_H)^{\theta_H}\phi_H(y)}, \qquad g_H(y) = \frac{(N/x_H)^{\theta_H}\phi_H(y)}{(2N/x_L)^{\theta_L}\phi_L(y) + (N/x_H)^{\theta_H}\phi_H(y)},$$
-
-positive functions that do not depend on $\lambda$, and $\gamma_q = \mathbb E^k[g_q] > 0$. For $t \le 1/2$: $a \ge t^{\theta_L}(N/x_L)^{\theta_L}$, $a \le (N/(2z_L))^{\theta_L} \le (N/x_L)^{\theta_L}$ and $b \le (N/z_H)^{\theta_H} \le (2N/x_H)^{\theta_H}$, so $r_L \ge t^{\theta_L}g_L$ and $\mathbb E^k[r_L]/t \ge t^{\theta_L - 1}\gamma_L$. For $t \ge 1/2$: $b \ge (1 - t)^{\theta_H}(N/x_H)^{\theta_H}$, $b \le (N/x_H)^{\theta_H}$ and $a \le (N/z_L)^{\theta_L} \le (2N/x_L)^{\theta_L}$, so $\mathbb E^k[r_H]/(1 - t) \ge (1 - t)^{\theta_H - 1}\gamma_H$. Put
-
-$$\sigma^k = \min\bigl(1/2, \gamma_L^{1/(1 - \theta_L)}, \gamma_H^{1/(1 - \theta_H)}\bigr) > 0.$$
-
-Since $\theta_q < 1$, for $0 < t < \sigma^k$ we get $\mathbb E^k[r_L]/t > 1$, so $h(t) > 0$; and for $1 - \sigma^k < t < 1$ we get $\mathbb E^k[r_H]/(1 - t) > 1$, so $h(t) < 0$. Hence $\sigma^k \le t^k \le 1 - \sigma^k$, for every $\lambda_L, \lambda_H \in (0, 1)$.
-
-*Conclusion.* Let $\sigma = \min(\sigma^R, \sigma^P)$ and $c = \sigma\min(N^R/N^P, N^P/N^R) \in (0, 1)$. Since both countries use the same $z_q$,
-
-$$\frac{\tilde n^R_L}{\tilde n^P_L} = \frac{t^RN^R}{t^PN^P} \in \Bigl[\sigma\frac{N^R}{N^P}, \frac{1}{\sigma}\frac{N^R}{N^P}\Bigr], \qquad \frac{\tilde n^R_H}{\tilde n^P_H} = \frac{(1 - t^R)N^R}{(1 - t^P)N^P} \in \Bigl[\sigma\frac{N^R}{N^P}, \frac{1}{\sigma}\frac{N^R}{N^P}\Bigr],$$
-
-and both intervals lie in $[c, 1/c]$. So if $\lambda_q < c$ for both $q$, then $\lambda_q < \tilde n^R_q/\tilde n^P_q < 1/\lambda_q$, and part 2 of the [trade-equilibrium theorem](trade-equilibrium-with-incomplete-specialization.md) gives existence and uniqueness.
 
 ## Depends on
 

@@ -7,15 +7,6 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), for $\la
 1. $M$ is continuous and strictly increasing on $[0, 1)$, $M(0) = 0$, and $M(\lambda) \to \infty$ as $\lambda \to 1^-$. Hence $M$ is an increasing bijection of $[0, 1)$ onto $[0, \infty)$, and $M(1/2) = 1$.
 2. Skilled workers' expenditure in region 1, $\lambda w_1 = M(\lambda)/(1 + M(\lambda))$, is strictly increasing in $\lambda$ on $[0, 1)$.
 
-**Proof.** (1) Continuity follows from the instantaneous-equilibrium page, since $w_2 > 0$ and $1 - \lambda > 0$ on $[0, 1)$. $M(0) = 0$ and $M > 0$ on $(0, 1)$.
-
-*Injectivity on $(0, 1)$.* Let $\lambda \in (0, 1)$ and $\eta = M(\lambda)$. By part 1 of [the natural state space](natural-state-space.md), the natural variables at $\lambda$ solve the natural system at $\eta$, so by part 2 they are $(Y(\eta), \Delta(\eta), q(\eta))$. The wage-ratio identity there gives $(w_1/w_2)^\sigma = R(Y(\eta), \Delta(\eta))$, so $\omega = w_1/w_2$ is determined by $\eta$. Then $\lambda/(1 - \lambda) = \eta/\omega$ is determined by $\eta$, and so is $\lambda$.
-
-*Limit at $1$.* As $\lambda \to 1^-$, $w_1$ and $w_2$ tend to their positive values at $\lambda = 1$, so $M(\lambda) \to \infty$.
-
-A continuous injective function on an interval is strictly monotone, and $M(0) < M(\lambda)$ for $\lambda > 0$, so $M$ is strictly increasing. It is onto $[0, \infty)$ by the intermediate value theorem. At $\lambda = 1/2$ the instantaneous equilibrium is, by uniqueness, the symmetric solution with $w_1 = w_2 = 1$ ([the symmetric steady state](symmetric-steady-state.md)), so $M(1/2) = 1$.
-
-(2) By [constant mobile expenditure](constant-mobile-expenditure.md), $\lambda w_1 + (1 - \lambda)w_2 = 1$, so $\lambda w_1 = M/(1 + M)$, which is increasing in $M$.
 
 ## Depends on
 

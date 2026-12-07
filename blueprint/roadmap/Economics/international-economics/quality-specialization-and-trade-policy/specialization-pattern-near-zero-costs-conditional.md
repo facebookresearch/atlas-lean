@@ -8,17 +8,6 @@ In the setting of [no-entry inequalities and demand ratios at fixed transport co
 2. *(Footnote 37, conditional.)* Under the same hypotheses, for all sufficiently large $n$, no two countries both produce two common qualities in $e_n$.
 3. *(Two countries, two qualities, conditional.)* Let $K = 2$, $Q = \{L, H\}$ and any populations, and suppose in Assumption C that $m = (\bar n_L, \bar n_H)$ is the [integrated equilibrium](integrated-equilibrium.md). If $\bar d^R_q \ne \bar d^P_q$, then for all sufficiently large $n$, quality $q$ is not produced in both countries in $e_n$.
 
-**Proof.** Each $G^j_q$ is continuous at $m$: its integrand is continuous in $\tilde n$ and bounded by $N^j/\tilde n_q$, which is bounded near $m$ because $m_q > 0$; apply dominated convergence. With $K$ and $Q$ finite, if a statement failed for infinitely many $n$, the same countries and qualities would witness the failure along a subsequence.
-
-(1) Suppose that along a subsequence $k$ produces $q$ and $k' > k$ produces $q' < q$. By part 2 of the fixed-cost page,
-
-$$G^{k'}_{q'}(\tilde n^{k',n})/G^k_{q'}(\tilde n^{k,n}) \ge G^{k'}_q(\tilde n^{k',n})/G^k_q(\tilde n^{k,n}).$$
-
-Letting $n \to \infty$ gives $G^{k'}_{q'}(m)/G^k_{q'}(m) \ge G^{k'}_q(m)/G^k_q(m)$. But the [Lemma 1 page](log-supermodular-quality-demand.md), applied at $m$ with $k' > k$ and $q > q'$, gives $G^{k'}_q(m)/G^{k'}_{q'}(m) > G^k_q(m)/G^k_{q'}(m)$, which is the strict reverse inequality.
-
-(2) If along a subsequence $k \ne k'$ both produce $q \ne q'$, part 3 of the fixed-cost page and the limit give $G^{k'}_q(m)/G^k_q(m) = G^{k'}_{q'}(m)/G^k_{q'}(m)$. Ordering the two countries and the two qualities, this contradicts the strict inequality of Lemma 1 at $m$.
-
-(3) If along a subsequence both countries produce $q$, part 1 of the fixed-cost page gives $G^R_q(\tilde n^{R,n}) = G^P_q(\tilde n^{P,n})$, and in the limit $G^R_q(\bar n) = G^P_q(\bar n)$, that is $\bar d^R_q = \bar d^P_q$ by (18). This contradicts the hypothesis.
 
 ## Depends on
 

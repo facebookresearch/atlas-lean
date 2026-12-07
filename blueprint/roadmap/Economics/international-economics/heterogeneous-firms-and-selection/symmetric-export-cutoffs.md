@@ -8,7 +8,6 @@ $$B(\varphi^*)^{\sigma-1} = f, \qquad B\tau^{1-\sigma}(\varphi^*_X)^{\sigma-1} =
 
 with $J$ as for the [survival cutoff](unique-survival-cutoff.md). Hence $\varphi^*_X = \tau (f_X/f)^{1/(\sigma-1)} \varphi^*$, so that only the more productive firms export ($\varphi^*_X > \varphi^*$) exactly when $\tau^{\sigma-1} f_X > f$; and since $\tau$ does not enter the free-entry condition, a change in $\tau$ moves $\varphi^*$ and $\varphi^*_X$ in opposite directions.
 
-**Proof.** With a common market demand $B$, the zero-profit conditions give $B = f(\varphi^*)^{1-\sigma}$ and $B\tau^{1-\sigma} = f_X(\varphi_X^*)^{1-\sigma}$, and substituting them into free entry, $\int [\pi_D(\varphi)^+ + (N-1)\pi_X(\varphi)^+] \, dG(\varphi) = f_E$, gives $fJ(\varphi^*) + f_X(N-1)J(\varphi_X^*) = f_E$; dividing the zero-profit conditions gives $\varphi_X^* = \tau(f_X/f)^{1/(\sigma-1)}\varphi^*$. As a function of $B$, the left side of the free-entry condition, $fJ((f/B)^{1/(\sigma-1)}) + f_X(N-1)J(\tau(f_X/B)^{1/(\sigma-1)})$, is continuous and strictly increasing on the values of $B$ where it is positive, tends to $0$ as $B \to 0$ and to $\infty$ as $B \to \infty$, by the properties of $J$ on the [survival-cutoff page](unique-survival-cutoff.md); so exactly one $B$ satisfies it. If $\tau$ rises, $\varphi_X^*$ rises for a given $\varphi^*$, so $J(\varphi_X^*)$ falls, and since $J$ is decreasing and $\tau$ does not enter the free-entry condition, $\varphi^*$ must fall; a fall in $\tau$ has the opposite effects.
 
 ## Depends on
 

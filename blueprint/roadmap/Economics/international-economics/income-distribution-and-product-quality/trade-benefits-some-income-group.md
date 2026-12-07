@@ -11,13 +11,6 @@ the autarky and trade values of the index with which, in the source, the average
 1. The set of incomes $y$ with $\tilde v(y) > v(y)$ has positive probability under $G^k$.
 2. If $\tilde n_L > n_L$ and $\tilde n_H > n_H$, then $\tilde v(y) > v(y)$ for every income $y$.
 
-**Proof.** (2) Each term of $\tilde v$ exceeds the corresponding term of $v$, since $\theta_q > 0$ and $\phi_q > 0$.
-
-(1) Suppose instead that $\tilde v \le v$ holds $G^k$-almost surely. By (2) and since a probability measure gives the whole line measure $1$, it is not the case that $\tilde n_L > n_L$ and $\tilde n_H > n_H$; so $\tilde n_q \le n_q$ for some $q$, and since $\theta_q < 1$, $\tilde n_q^{\theta_q - 1} \ge n_q^{\theta_q - 1}$. The country-$k$ equation for $q$ in trade and in autarky then gives
-
-$$\frac{x_q}{1 + \lambda_q} = N^k\,\mathbb E^k\Bigl[\frac{\tilde n_q^{\theta_q - 1}\phi_q(y)}{\tilde v(y)}\Bigr] \ge N^k\,\mathbb E^k\Bigl[\frac{n_q^{\theta_q - 1}\phi_q(y)}{v(y)}\Bigr] = x_q,$$
-
-which is impossible because $\lambda_q = e^{-t_qq/\theta_q} > 0$ and $x_q > 0$.
 
 ## Depends on
 
@@ -26,7 +19,7 @@ which is impossible because $\lambda_q = e^{-t_qq/\theta_q} > 0$ and $x_q > 0$.
 
 ## Proof depends on
 
-No page: the proof compares the two market-clearing equations, as shown above.
+No page.
 
 ## Sources
 

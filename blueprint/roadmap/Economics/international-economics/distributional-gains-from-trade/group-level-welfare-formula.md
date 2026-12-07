@@ -8,7 +8,6 @@ $$\hat W_{ig} = \prod_{s} \hat\lambda_{iis}^{-\beta_{is}/\theta_s} \cdot \prod_{
 
 The first factor is the multi-sector gains-from-trade formula of Arkolakis, Costinot and Rodríguez-Clare, common to all groups; the second captures the distributional effect, through the reallocation of the group across sectors, scaled by the dispersion $1/\kappa_{ig}$ of workers' sectoral abilities.
 
-**Proof.** Cobb–Douglas preferences give $\hat W_{ig} = \hat Y_{ig} \prod_s \hat P_{is}^{-\beta_{is}}$. From the price index and the trade shares with $\hat T_{is} = 1$, $\hat P_{is} = \hat w_{is} \hat\lambda_{iis}^{1/\theta_s}$; from [sectoral labor supply](roy-labor-supply-with-frechet-abilities.md) with $\hat A_{igs} = 1$, $\hat Y_{ig} = \hat w_{is} \hat\pi_{igs}^{-1/\kappa_{ig}}$ for every $s$. Substitute, using $\sum_s \beta_{is} = 1$.
 
 ## Depends on
 

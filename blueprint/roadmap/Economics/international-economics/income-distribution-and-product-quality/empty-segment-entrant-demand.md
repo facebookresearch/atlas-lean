@@ -6,7 +6,6 @@ $$d_q(n_q, n_{q'}) = N\,\mathbb E\Bigl[\frac{n_q^{\theta_q - 1}\phi_q(y)}{n_q^{\
 
 **Theorem.** For each fixed $n_{q'} > 0$, $d_q(n_q, n_{q'}) \to +\infty$ as $n_q \to 0^+$.
 
-**Proof.** For $0 < n_q \le 1$ the denominator is at most $\phi_q(y) + n_{q'}^{\theta_{q'}}\phi_{q'}(y)$, so the integrand is at least $n_q^{\theta_q - 1}g(y)$ with $g = \phi_q/(\phi_q + n_{q'}^{\theta_{q'}}\phi_{q'}) \in (0, 1)$. Hence $d_q \ge Nn_q^{\theta_q - 1}\mathbb E[g]$ with $\mathbb E[g] > 0$, which tends to $+\infty$ because $\theta_q < 1$.
 
 ## Depends on
 
