@@ -35,21 +35,26 @@ noncomputable def timeCross {T : ℕ} (u v : Fin T → ℂ) : ℂ :=
 noncomputable def power {N T : ℕ} (w : Fin N → Fin T → ℂ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ n, (T : ℝ)⁻¹ * ∑ t, Complex.normSq (w n t)
 
-/-- Normalized spatial complex coherence; division gives zero when either power is zero. -/
+/-- The spatial coherence of `u` and `v`: the location average $\frac1N\sum_n$ of the time cross
+moments `timeCross (u n) (v n)`, divided by $\sqrt{\mathrm{power}\,u \cdot \mathrm{power}\,v}$;
+it is $0$ when either power is $0$. -/
 noncomputable def spatialCoherence {N T : ℕ} (u v : Fin N → Fin T → ℂ) : ℂ :=
   ((N : ℂ)⁻¹ * ∑ n, timeCross (u n) (v n)) /
     (Real.sqrt (power u * power v) : ℂ)
 
-/-- Complex wavelet driver model with a common positive power rescaling. -/
+/-- The driver model $c \sum_k \beta_k\, w_{k,n}(t)$: the combination of the driver transforms `w k`
+with complex coefficients `β k`, times the common real factor `c`. -/
 noncomputable def driverModel {N T K : ℕ} (w : Fin K → Fin N → Fin T → ℂ)
     (β : Fin K → ℂ) (c : ℝ) (n : Fin N) (t : Fin T) : ℂ :=
   (c : ℂ) * ∑ k, β k * w k n t
 
-/-- Synchrony attributed to the included drivers. -/
+/-- The synchrony attributable to the drivers: the synchrony of `model` times the squared magnitude
+of the spatial coherence of `response` with `model`. -/
 noncomputable def attributableSynchrony {N T : ℕ} (response model : Fin N → Fin T → ℂ) : ℝ :=
   synchrony model * Complex.normSq (spatialCoherence response model)
 
-/-- Explained synchrony fraction, with value zero when response synchrony is zero. -/
+/-- `attributableSynchrony response model` divided by `synchrony response`; it is $0$ when the
+response synchrony is $0$. -/
 noncomputable def explainedFraction {N T : ℕ} (response model : Fin N → Fin T → ℂ) : ℝ :=
   attributableSynchrony response model / synchrony response
 
@@ -71,7 +76,7 @@ make observed finite-sample cross moments vanish. A response is decomposed into 
 the normalized fitted model, an additional influence `extra`, and residual noise `noise`.
 With unit response and model power, coherence equals `a`, and response synchrony is
 attributable synchrony plus additional synchrony plus `power noise / N`. Thus absence of
-additional influences gives the page's approximation with an explicit error at most `1/N`,
+additional influences gives the source's approximation with an explicit error at most `1/N`,
 and zero residual power gives exact equality. Strict excess requires positive additional
 synchrony. The explained fraction is stated for positive response synchrony, with a zero
 case separately.

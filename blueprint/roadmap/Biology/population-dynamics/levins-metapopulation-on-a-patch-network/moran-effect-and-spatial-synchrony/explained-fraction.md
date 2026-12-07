@@ -1,3 +1,4 @@
 # Explained Fraction
 
-Explained synchrony fraction, with value zero when response synchrony is zero.
+`attributableSynchrony response model` divided by `synchrony response`; it is $0$ when the
+response synchrony is $0$.
