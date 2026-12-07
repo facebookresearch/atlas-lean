@@ -66,10 +66,6 @@ nonzero complex and no common reaction) or over reactions (at least one common r
 The target observables are the ambient observable species that occur in the piece.
 The finiteness and incidence conditions make explicit the source's reaction-network convention.
 
-The source's Example 4.5, which is not part of this statement, shows that the elimination
-containment can be strict: for `X₁ ⇄ X₂`, eliminating `X₁` gives the zero ideal for the union,
-whereas the piece `X₂ → X₁` retains the invariant `κ₂ x₂`.
-
 Source: E. Gross, H. Harrington, N. Meshkat and A. Shiu, "Joining and decomposing reaction
 networks", Journal of Mathematical Biology (2020), Sections 2.3 and 4, in particular
 Lemma 4.3, Proposition 4.4 and Example 4.5, https://doi.org/10.1007/s00285-020-01477-y. -/
