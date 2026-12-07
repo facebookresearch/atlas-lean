@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.GREML
+public import Domains.Biology.StatisticalGenetics.LDScoreLiability
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Order.Filter.Extr
 
@@ -19,27 +20,32 @@ open MeasureTheory ProbabilityTheory
 
 namespace WantedExt.Biology.StatisticalGenetics.PrediXcan
 
-/-- Genetically regulated expression from reference-allele counts. -/
+/-- The genetically regulated expression `∑ k, w k * x k` of `M` markers, with real weights
+`w k` and reference-allele counts `x k ∈ {0, 1, 2}` (Gamazon et al. 2015, Methods, Eq. (2)). -/
 def grex (M : ℕ) (w : Fin M → ℝ) (x : Fin M → Fin 3) : ℝ :=
   ∑ k, w k * (x k).val
 
-/-- The elastic-net objective on a nonempty set of reference individuals.
-The squared Euclidean norms and the ℓ¹ norm are written as finite sums. -/
+/-- The elastic-net objective
+`(1 / (2 |s|)) ∑ i ∈ s, (Y i - grex M w (X i)) ^ 2 + penalty * ((1 - α) / 2 * ∑ k, w k ^ 2 +
+α * ∑ k, |w k|)` on a set `s` of reference individuals, with no intercept. For `s = ∅` the
+data term is `0` (`x / 0 = 0`). -/
 noncomputable def elasticNet (N M : ℕ) (s : Finset (Fin N))
     (X : Fin N → Fin M → Fin 3) (Y : Fin N → ℝ) (α penalty : ℝ) (w : Fin M → ℝ) : ℝ :=
   (∑ i ∈ s, (Y i - grex M w (X i)) ^ 2) / (2 * (s.card : ℝ)) +
     penalty * (((1 - α) / 2) * ∑ k, w k ^ 2 + α * ∑ k, |w k|)
 
-/-- The permitted gene-level association procedures. -/
+/-- One of four gene-level association procedures: linear, logistic or Cox regression, or a
+rank correlation (Spearman); Gamazon et al. (2015) name these as examples. -/
 inductive AssociationMethod
   | linear
   | logistic
   | cox
   | rankCorrelation
 
-/-- An association-test specification. The parameter is the expression
-coefficient for a regression, or the population rank correlation for a rank test.
-Cox responses include event/censoring indicators in addition to observed times. -/
+/-- An association-test specification on `N` individuals: a method, a predictor value and a
+response for each individual, event/censoring indicators used by Cox regression, and a null
+set of values of the test's parameter (the expression coefficient for a regression, the
+population rank correlation for a rank test). -/
 structure AssociationTest (N : ℕ) where
   method : AssociationMethod
   predictor : Fin N → ℝ
@@ -47,14 +53,22 @@ structure AssociationTest (N : ℕ) where
   event : Fin N → Bool
   null : Set ℝ
 
-/-- Population squared correlation, with value zero for a constant predictor. -/
-noncomputable def predictionRSquared (Ω : Type*) [MeasurableSpace Ω]
-    (μ : Measure Ω) (Y P : Ω → ℝ) : ℝ :=
-  covariance Y P μ ^ 2 / (variance Y μ * variance P μ)
+/-- Data and conditions for a reference-trained, gene-indexed PrediXcan analysis: for each
+gene, elastic-net fits with α = 1/2 for every candidate penalty on every training fold (the
+folds hold individuals out), the penalty minimising the held-out mean squared error, the
+full-sample elastic-net fit at that penalty, LASSO fits (α = 1) for every penalty,
+single-marker least-squares fits with intercept and their marginal scores, the imputed GReX of
+each GWAS individual, and one association test per gene with null `{0}`.
 
-/-- Data and correctness conditions for a reference-trained, gene-indexed
-PrediXcan analysis. A fold assignment implements cross-validation on held-out
-individuals; each candidate is fitted separately on every training fold. -/
+It also requires two population facts. The accuracy ceiling: for a probability measure,
+measurable genotypes `x`, square-integrable noise `ε` independent of `x`, expression equal to
+`grex M w x + ε` almost surely and of positive variance, the squared correlation `corrSq` of
+the expression with any square-integrable function of the genotypes is at most
+`Var(grex M w x) / Var(expression)`. The mixed-model covariance: for a standardized genotype
+matrix `Z`, nonnegative `σ_local²` and `σ_e²`, square-integrable genetic and noise effects
+that are independent, with genetic covariance `GRM(Z) σ_local²` and uncorrelated noise of
+variance `σ_e²`, the response `C b + genetic + noise` has covariance
+`GRM(Z) σ_local² + I σ_e²`. -/
 structure Analysis (N M G F L W : ℕ)
     (X : Fin N → Fin M → Fin 3) (Y : Fin G → Fin N → ℝ)
     (fold : Fin N → Fin F) (penalty : Fin L → ℝ)
@@ -95,7 +109,8 @@ structure Analysis (N M G F L W : ℕ)
     (∀ᵐ ω ∂μ, expression ω = grex M w (x ω) + ε ω) →
     0 < variance expression μ →
     ∀ (predict : (Fin M → Fin 3) → ℝ), MemLp (fun ω => predict (x ω)) 2 μ →
-      predictionRSquared Ω μ expression (fun ω => predict (x ω)) ≤
+      MathlibExt.Biology.StatisticalGenetics.LDScoreLiability.corrSq μ expression
+          (fun ω => predict (x ω)) ≤
         variance (fun ω => grex M w (x ω)) μ / variance expression μ
   localCovariance : ∀ (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (P : ℕ)
@@ -130,8 +145,9 @@ existing GRM on standardized local SNPs. This covariance model supports
 estimating cis-heritability; a finite-sample estimate is not asserted to be an
 exact upper bound.
 
-Finite nonempty candidate paths and nonempty training folds describe the
-cross-validation inputs. Measurability, finite second moments, and positive
+A nonempty reference sample (0 < N), a finite nonempty list of nonnegative candidate
+penalties, and nonempty training folds describe the cross-validation inputs.
+Measurability, finite second moments, and positive
 expression variance make the source's population variance and R² well-defined.
 A constant predictor has R² = 0. The association data specify the design and
 null, not a particular significance-test calibration. Binary phenotypes are
