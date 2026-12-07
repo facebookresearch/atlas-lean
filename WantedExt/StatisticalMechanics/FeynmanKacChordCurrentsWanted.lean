@@ -22,11 +22,10 @@ open scoped NNReal
 
 namespace WantedExt.StatisticalMechanics
 
-/-- The signed current along chord `l` through time `t`, obtained from increasingly fine
-uniform partitions of `[0, t]`. On a right-continuous path with finitely many jumps on this
-interval and distinct chord endpoints, these sums are eventually the number of forward chord
-jumps minus reverse chord jumps. A jump at `t` is included; the initial state is not a jump.
-The finite-state CTMC has such paths almost surely. -/
+/-- The signed current along chord `l` through time `t` of a path `x`: the limit, as `n → ∞`, of
+`∑_{k=0}^{n} M.increment l (x (k t / (n + 1))) (x ((k + 1) t / (n + 1)))`, the sum of the chord's
+signed increments between consecutive points of the uniform partition of `[0, t]` into `n + 1`
+pieces, from `x 0` up to and including `x t` (`limUnder`, so `0` if the limit does not exist). -/
 noncomputable def chordCurrent {Ω ι : Type*} [DecidableEq Ω]
     (M : SchnakenbergNetwork Ω ι) (l : ι) (t : ℝ≥0) (x : ℝ≥0 → Ω) : ℝ :=
   limUnder atTop fun n : ℕ =>
