@@ -51,12 +51,6 @@ ammonia:
 | protein | 2.0 | 2.0 | 2.0 |
 | pH | 7.4 | 7.4 | 7.3 |
 
-## Depends on
-
-None.
-
-## Proof depends on
-
 ## Context
 
 The page follows the source's Eqs. (19)–(22) and Tables 1–2. From the Model and parameter text it uses the
