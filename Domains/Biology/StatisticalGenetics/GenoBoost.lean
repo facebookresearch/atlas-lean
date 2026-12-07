@@ -65,9 +65,16 @@ response for disease status `yᵢ ∈ {+1, -1}` and `p_{t,i} = 1 / (1 + exp(-F_t
 sums for the sample weights and the genotypes at a variant, and the update for a learning rate
 `0 < γ ≤ 1` (Methods, "Overview of the GenoBoost algorithm", Algorithm 1, Eqs (1)–(7)). They
 give the intercept and the slope as "the parameters for the optimal GenoBoost scores under the
-additive model" and set the class means for the non-additive model. The conditions under which
-these minimize the loss, the uniqueness, the consequence of the selection and the Newton reading
-of the working quantities are derived here.
+additive model" and set the class means for the non-additive model, which they call "the provably
+optimal genotype-dependent scores" (Results, "Overview of the GenoBoost study"); they refer to
+their Supplementary Methods, Theorems 1–7, for the proofs of optimality, which were not read. The
+conditions under which these minimize the loss, the uniqueness, the consequence of the selection,
+the Newton reading of the working quantities and the proofs of this module are derived here.
+
+`MathlibExt.Probability.Statistics.GLM.IRLS.workingResponse` is the working response
+`η + (y - μ) / w` of iteratively reweighted least squares for a generalized linear model. For the
+logistic model with labels `y* = (1 + y) / 2` and `y ∈ {1, -1}`, it exceeds `workingResponse y η`
+by the linear predictor `η`, as a test checks.
 
 ## References
 
@@ -185,7 +192,7 @@ noncomputable def boostUpdate {X : Type*} (F : X → ℝ) (γ : ℝ) (f : X → 
 
 /-! ### The loss in terms of the class sums -/
 
-/-- **The loss of a genotype-coded score depends on the data through the class sums.** For
+/-- **The loss of a genotype-coded score in terms of the class sums.** For
 weights `w`, responses `z`, genotypes `g : ι → Fin 3` and scores `a : Fin 3 → ℝ` of the classes,
 
 $$\sum_i w_i \big(a_{g(i)} - z_i\big)^2 = \sum_{k} \big(W_k a_k^2 - 2 U_k a_k\big)
@@ -233,10 +240,12 @@ with equality only for `c = c*` and `α = α*`.
 
 Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
 boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eqs (2) and (3), give `c*` and `α*`
-as the parameters of the optimal additive scores, for the sample weights and working responses of
-a logistic boosting step. The condition on the class sums, the uniqueness and the proof are
-derived here: the pair `(c*, α*)` solves the normal equations
+read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
+Algorithm 1, Eqs (2) and (3), give `c*` and `α*` as the parameters of the optimal additive
+scores, for the sample weights and working responses of a logistic boosting step, and refer to
+their Supplementary Methods, Theorems 1–7, for the proof of optimality, which was not read. The
+condition on the class sums, the uniqueness and this proof are derived here: the pair
+`(c*, α*)` solves the normal equations
 `c ∑ W_k + α ∑ k W_k = ∑ U_k`, `c ∑ k W_k + α ∑ k² W_k = ∑ k U_k`, so the loss of `(c, α)`
 exceeds that of `(c*, α*)` by `∑_k W_k ((c - c*) + k (α - α*))²`. -/
 theorem additive_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ) (g : ι → Fin 3)
@@ -321,11 +330,14 @@ and if every class has positive weight, equality holds only for `s = s*`.
 
 Source: R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis and S. Morishita, *A polygenic score method
 boosted by non-additive models*, Nature Communications 15 (2024) 4433 (the published version,
-read on PubMed Central, PMC11522481), Methods, Algorithm 1, Eq. (4), set `s*_k = U_k / W_k` for
-the non-additive model, for the sample weights and working responses of a logistic boosting step.
-That `s*` minimizes the loss, the condition for uniqueness and the proof are derived here: by
-`sum_mul_sq_sub_eq`, the loss of `s` exceeds that of `s*` by `∑_k W_k (s_k - s*_k)²`, and a class
-of weight `0` has `U_k = 0` and does not enter the loss. -/
+read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algorithm",
+Algorithm 1, Eq. (4), set `s*_k = U_k / W_k` for the non-additive model, for the sample weights and
+working responses of a logistic boosting step; Results, "Overview of the GenoBoost study", call
+these "the provably optimal genotype-dependent scores", with the proof in their Supplementary
+Methods, Theorems 1–7, which was not read. The convention for an empty class, the condition for
+uniqueness and this proof are derived here: by `sum_mul_sq_sub_eq`, the loss of `s` exceeds that
+of `s*` by `∑_k W_k (s_k - s*_k)²`, and a class of weight `0` has `U_k = 0` and does not enter
+the loss. -/
 theorem genotypeSpecific_isMinimizer {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) (z : ι → ℝ)
     (g : ι → Fin 3) (s : Fin 3 → ℝ) :
     ∑ i, w i * (classResponse w z g (g i) / classWeight w g (g i) - z i) ^ 2 ≤
@@ -409,8 +421,11 @@ read on PubMed Central, PMC11522481), Methods, "Overview of the GenoBoost algori
 Algorithm 1, Eqs (1)–(7), give `wᵢ`, `zᵢ`, the class sums, `c_v` and `α_v` as the parameters of
 the optimal additive scores, `U_v(k) / W_v(k)` as the scores of the non-additive model, and the
 selection of the variant whose score has the smallest loss before the update `F + γ f`
-(`boostUpdate`) with `0 < γ ≤ 1`. Clause 1, the conditions and the uniqueness in clauses 2 and 3,
-and clause 4 are derived here. -/
+(`boostUpdate`) with `0 < γ ≤ 1`; Results, "Overview of the GenoBoost study", call the scores
+`U_v(k) / W_v(k)` "the provably optimal genotype-dependent scores". They refer to their
+Supplementary Methods, Theorems 1–7, for the proofs of optimality, which were not read. Clause 1,
+the conditions and the uniqueness in clauses 2 and 3, clause 4 and these proofs are derived
+here. -/
 theorem genoBoost_step {X V : Type*} {N : ℕ} (xs : Fin N → X) (y : Fin N → ℝ)
     (hy : ∀ i, y i = 1 ∨ y i = -1) (F : X → ℝ) (G : V → X → Fin 3) :
     let θ : Fin N → ℝ := fun i => F (xs i)

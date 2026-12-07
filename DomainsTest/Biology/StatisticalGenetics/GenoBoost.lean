@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.GenoBoost
+import MathlibExt.Probability.Statistics.GLM.IRLS
 import Mathlib.Tactic.NormNum
 
 /-! # Regression checks for the logistic boosting step
@@ -21,7 +22,10 @@ the class sums `W = (1, 1, 1)` and `U = (0, 1, 2)`, and the additive fit `c = 0`
 both minimizer theorems apply. For one individual with genotype `1`,
 `W₀ W₁ + W₁ W₂ + 4 W₀ W₂ = 0`, and the additive formulas, read with `x / 0 = 0`, give a score with
 a larger loss than another additive score. The first clause of `genoBoost_step` gives the working
-response of a case at log-odds `0`, and the boosting update adds the scaled score. -/
+response of a case at log-odds `0`. With the labels `y* = (1 + y) / 2`, the mean `σ` and the
+weight `workingWeight`, the working response of iteratively reweighted least squares in
+`MathlibExt.Probability.Statistics.GLM.IRLS` exceeds `workingResponse` by the log-odds. The
+boosting update adds the scaled score. -/
 
 namespace DomainsTest.Biology.StatisticalGenetics.GenoBoost
 
@@ -106,6 +110,17 @@ example : additiveIntercept ![0, 1, 0] ![0, 1, 0] = 0 ∧ additiveSlope ![0, 1, 
 example : workingResponse 1 0 = ((1 + 1) / 2 - sigmoid 0) / workingWeight 0 :=
   ((genoBoost_step (X := Fin 1) (V := Unit) id (fun _ => 1) (fun _ => Or.inl rfl) (fun _ => 0)
     (fun _ _ => 0)).1 0).2.2
+
+/-- The working response of iteratively reweighted least squares, for the identity design, the
+labels `y* = (1 + y) / 2`, the mean `σ` and the weight `workingWeight`, is the log-odds plus
+`workingResponse`. -/
+example {N : ℕ} (y : Fin N → ℝ) (hy : ∀ i, y i = 1 ∨ y i = -1) (θ : Fin N → ℝ) (i : Fin N) :
+    MathlibExt.Probability.Statistics.GLM.IRLS.workingResponse (1 : Matrix (Fin N) (Fin N) ℝ)
+        (fun j => (1 + y j) / 2) sigmoid workingWeight θ i =
+      θ i + workingResponse (y i) (θ i) := by
+  have h := ((genoBoost_step id y hy θ fun (_ : Unit) _ => (0 : Fin 3)).1 i).2.2
+  simp only [id] at h
+  rw [MathlibExt.Probability.Statistics.GLM.IRLS.workingResponse, Matrix.one_mulVec, h]
 
 /-- The boosting update with learning rate `1/2` adds half the score. -/
 example (F f : ℕ → ℝ) (x : ℕ) : boostUpdate F (1 / 2) f x = F x + f x / 2 := by
