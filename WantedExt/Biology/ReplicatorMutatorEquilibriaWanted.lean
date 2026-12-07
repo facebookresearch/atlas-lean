@@ -20,9 +20,9 @@ import Batteries.Util.ProofWanted
 `Domains.Biology.Dynamics.ReplicatorMutatorEquilibria` reduces the interior equilibria of the
 `d`-player two-strategy replicator–mutator dynamics to the positive roots of a polynomial of
 degree `d + 1`, bounds their number by Descartes' rule of signs, and settles the two-player
-social dilemmas with the signs of the field's derivative. This module states what is left: the
-parity half of Descartes' rule, Avendaño's exact count by the sign changes of `(t + 1)^n P`,
-and the expected number of equilibria in random games.
+social dilemmas with the signs of the field's derivative. This module states the parity half of
+Descartes' rule, Avendaño's exact count by the sign changes of `(t + 1)^n P`, and the expected
+number of equilibria in random games.
 
 ## References
 
@@ -45,14 +45,10 @@ open Domains.Biology.Dynamics.ReplicatorMutator
 positive roots counted with multiplicity differs from the number of sign changes of the
 coefficient sequence by an even number.
 
-Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Lemma 2.5, which states the rule in
-this form, citing it as classical, and proves none of it. Two ingredients of the classical
-proof are missing from the libraries: that the parity of `Polynomial.signVariations` is decided
-by whether the leading and the lowest nonzero coefficient have the same sign, which
-`Mathlib/Data/List/SignVariations.lean` does not record, and that the parity of the number of
-positive roots is decided by the signs of the polynomial near `0` and at `+∞`, which needs the
-factorization `P = Q * ∏ (X - r) ^ m` over the positive roots with `Q` of constant sign on the
-positive half-line. -/
+Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2019) 641–663,
+Lemma 2.5 in the numbering of arXiv:1904.09805v2, which states the rule in this form and proves
+none of it. -/
 theorem_wanted signVariations_sub_roots_countP_pos_even (P : Polynomial ℝ) (hP : P ≠ 0) :
     ∃ m : ℕ, P.signVariations = P.roots.countP (0 < ·) + 2 * m
 
@@ -60,10 +56,10 @@ theorem_wanted signVariations_sub_roots_countP_pos_even (P : Polynomial ℝ) (hP
 of sign changes of the coefficients of `(X + 1) ^ n * P` is non-increasing in `n`, and for all
 large `n` it equals the number of positive roots of `P` counted with multiplicity.
 
-Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Theorem 2.7 and Corollary 2.8, which
-credit M. Avendaño, Journal of Symbolic Computation 45 (2010) 1223–1231, for the theorem and
-derive the count from it. The source gives no proof of Avendaño's theorem, which rests on
-Pólya's theorem on polynomials positive on the positive half-line, and it is stated here. -/
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Theorem 2.7 and Corollary 2.8 in the numbering of arXiv:1904.09805v2, which credit
+M. Avendaño, *Descartes' rule of signs is exact!*, Journal of Algebra 324 (2010) 2884–2892, for
+the theorem and derive the count from it; the source gives no proof of it. -/
 theorem_wanted signVariations_mul_X_add_one_pow_eventually_eq (P : Polynomial ℝ) (hP : P ≠ 0) :
     (∀ m n : ℕ, m ≤ n →
         (((X : Polynomial ℝ) + 1) ^ n * P).signVariations ≤
@@ -88,13 +84,18 @@ equilibria, that is of distinct positive roots of the equilibrium polynomial, is
 
 for `q ≠ 1/2`, and one more than that for `q = 1/2`.
 
-Source: M. H. Duong and T. A. Han, arXiv:1904.09805 (2019), Theorem 3.1 and Propositions 3.2
-and 3.3, which derive the formula from the Edelman–Kostlan expected number of real roots. The
-Kac–Rice formula it rests on is not in the libraries, so the statement is deferred here. -/
+Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2019) 641–663,
+Theorem 3.1 and Propositions 3.2 and 3.3 in the numbering of arXiv:1904.09805v2, which derive
+the formula from the Edelman–Kostlan expected number of real roots, for a mutation probability
+`0 ≤ q ≤ 1/2`. For `q = 1/2` the source writes the kernel through the cofactor `t A + B` of a
+diagonal covariance; the two integrands agree away from `t = 1`, where `P = (t - 1) (t A + B)/2`,
+and the form here is the covariance of the coefficients `c k`, which the source does not state
+in this form. -/
 theorem_wanted expected_card_equilibria_gaussian {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (d : ℕ) (hd : 2 ≤ d) (q : ℝ) (a b : ℕ → Ω → ℝ)
-    (hlaw : ∀ k, HasLaw (a k) (gaussianReal 0 1) P ∧ HasLaw (b k) (gaussianReal 0 1) P)
-    (hindep : iIndepFun (fun p : ℕ × Bool => if p.2 then a p.1 else b p.1) P)
+    (hlaw : ∀ k < d, HasLaw (a k) (gaussianReal 0 1) P ∧ HasLaw (b k) (gaussianReal 0 1) P)
+    (hindep : iIndepFun (fun p : {k : ℕ // k < d} × Bool =>
+      if p.2 then a p.1.1 else b p.1.1) P)
     (c : ℕ → Ω → ℝ)
     (hc : ∀ k ω, c k ω =
       (equilibriumPoly d q (fun j => a j ω) (fun j => b j ω)).coeff k)
