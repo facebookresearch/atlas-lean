@@ -78,3 +78,5 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Basis Sign](basis-sign.md)
 
 - [Inward Differential](inward-differential.md)
+
+- [Outward-first orientation of a smooth boundary](outward-first-boundary-orientation-2.md)
