@@ -16,14 +16,6 @@ $$
 
 Because $\mathbb{E}[(w^\top u)^2] \ge 0$, the half-space $\theta_M > 0$ is forward invariant. In the adiabatic limit $\tau_\theta \ll \tau_w$, the sliding threshold tracks its quasi-steady value $\theta_M(w) = \mathbb{E}[(w^\top u)^2] / v_0$, ensuring negative feedback because scaling $w \mapsto c w$ ($c > 1$) scales $v$ by $c$ while raising $\theta_M$ by the factor $c^2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. L. Bienenstock, L. N. Cooper, and P. W. Munro, "Theory for the development of neuron selectivity: orientation specificity and binocular interaction in visual cortex," *Journal of Neuroscience* 2(1) (1982), 32–48. <https://doi.org/10.1523/JNEUROSCI.02-01-00032.1982>
