@@ -29,17 +29,11 @@ noncomputable def survival (F : Measure ℝ) (t : ℝ) : ℝ≥0∞ :=
 noncomputable def survivalEndpoint (F : Measure ℝ) : ℝ≥0∞ :=
   ⨆ t : {t : ℝ // 0 ≤ t ∧ 0 < survival F t}, ENNReal.ofReal t.val
 
-/-- IICR is the extended quotient on nonnegative times with positive survival;
-`none` denotes an undefined value. -/
+/-- The IICR at time `t`: `some (survival F t / f t)`, the strict survival `F (t, ∞)` divided
+by the density value `f t` in `[0, ∞]` (so `∞` where `f t = 0`), when `0 ≤ t` and the survival
+is positive; `none` (undefined) otherwise. -/
 noncomputable def iicr (F : Measure ℝ) (f : ℝ → ℝ≥0∞) (t : ℝ) : Option ℝ≥0∞ :=
   if 0 ≤ t ∧ 0 < survival F t then some (survival F t / f t) else none
-
-/-- The existing hazard-measure density for a specified density of `F`. -/
-theorem hazardMeasure_eq_of_density (F : Measure ℝ) (f : ℝ → ℝ≥0∞)
-    (hf : Measurable f) (hdensity : volume.withDensity f = F) :
-    hazardMeasure F = volume.withDensity (fun t => f t * (F (Ici t))⁻¹) := by
-  subst F
-  exact hazardMeasure_withDensity hf
 
 /-- The inverse instantaneous coalescence rate (IICR) of the law `F` of an almost surely
 finite, nonnegative pairwise coalescence time is `R(t) / f(t)`, the reciprocal of the
