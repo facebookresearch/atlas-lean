@@ -460,4 +460,98 @@ example : (∀ j, ∑ i, hiddenData i j = 0) ∧
     simpa [hzero, proj, hiddenData, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply]
       using hr.symm
 
+private abbrev unordered : Fin 2 → ℝ := ![1, 2]
+private abbrev diagData : Mat := diagonal unordered
+
+-- A one-column approximation leaves error 1, while the total squared energy is 5.
+private theorem diagData_gap : singularSeq diagData 1 < singularSeq diagData 0 := by
+  have htot := frobenius_sub_truncSVD_sq diagData 0
+  have hzero : truncSVD diagData 0 = 0 := by simp [truncSVD]
+  rw [hzero, sub_zero, ← frobSq_eq_norm_sq,
+    show Finset.Ico 0 2 = {0, 1} by decide] at htot
+  let B : Mat := diagonal ![0, 2]
+  have hr : B.rank ≤ 1 := by
+    dsimp only [B]
+    rw [rank_diagonal, Fintype.card_subtype, Finset.univ_fin2]
+    norm_num [Finset.filter_insert, Finset.filter_singleton]
+  have htail := singularTailSq_le_frobSq_sub diagData B hr
+  rw [singularTailSq_eq_sum_Ico, show Finset.Ico 1 2 = {1} by decide] at htail
+  norm_num [frobSq, diagData, B, unordered, Fin.sum_univ_two, diagonal_apply] at htot htail
+  change 5 = singularSeq diagData 0 ^ 2 + singularSeq diagData 1 ^ 2 at htot
+  have hb : singularSeq diagData 1 ≤ 1 := (abs_le.mp htail).2
+  by_contra! hn
+  have h₀ := mul_self_le_mul_self ((toEuclideanLin diagData).singularValues_nonneg 0) (hn.trans hb)
+  have h₁ := mul_self_le_mul_self ((toEuclideanLin diagData).singularValues_nonneg 1) hb
+  change singularSeq diagData 0 * singularSeq diagData 0 ≤ 1 * 1 at h₀
+  change singularSeq diagData 1 * singularSeq diagData 1 ≤ 1 * 1 at h₁
+  linarith only [htot, h₀, h₁]
+
+private theorem diagData_rank : diagData.rank = 2 := by
+  apply (rank_of_isUnit diagData _).trans (Fintype.card_fin 2)
+  apply (isUnit_iff_isUnit_det _).mpr
+  norm_num [diagData, unordered, det_fin_two, diagonal_apply]
+
+private theorem diagData_simple :
+    Function.Injective (fun j : Fin (whiten (1 : Mat) 1 diagData).rank ↦
+      singularSeq (whiten (1 : Mat) 1 diagData) j) := by
+  have hw : whiten (1 : Mat) 1 diagData = diagData := by simp [whiten, CFC.sqrt_one]
+  rw [hw]
+  intro j k he
+  apply Fin.ext
+  have hj : j.val < 2 := j.isLt.trans_le diagData_rank.le
+  have hk : k.val < 2 := k.isLt.trans_le diagData_rank.le
+  by_contra hn
+  rcases (show j.val = 0 ∧ k.val = 1 ∨ j.val = 1 ∧ k.val = 0 by omega) with h | h
+  · exact diagData_gap.ne' (by simpa only [h.1, h.2] using he)
+  · exact diagData_gap.ne (by simpa only [h.1, h.2] using he)
+
+private theorem ascending_solution : IsGMDSolution (1 : Mat) 1 diagData (-1) unordered (-1) := by
+  refine ⟨⟨by simp, by simp, fun j ↦ ?_⟩, ?_⟩
+  · fin_cases j <;> norm_num [unordered]
+  · intro U S V _
+    have hfit : (-1 : Mat) * diagonal unordered * (-1 : Mat)ᵀ = diagData := by simp [diagData]
+    have hz : weightedFrobSq (1 : Mat) 1 (0 : Mat) = 0 := by simp [weightedFrobSq]
+    rw [hfit, sub_self, hz, weightedFrobSq_eq_frobSq_sqrt PosSemidef.one PosSemidef.one,
+      frobSq_eq_norm_sq]
+    exact sq_nonneg _
+
+-- The leading value is in slot 1, not slot 0, of this exact, ascending-order minimizer.
+-- The sign obtained for its left column must work for its right column as well.
+example : let h : 2 ≤ (whiten (1 : Mat) 1 diagData).rank := by
+            rw [rank_whiten_of_posDef PosDef.one PosDef.one, diagData_rank]
+          ∃ e : ℝ, (e = 1 ∨ e = -1) ∧
+            (-1 : Mat).col 1 = e • (canonicalLeft 1 1 diagData h).col 0 ∧
+            (-1 : Mat).col 1 = e • (canonicalRight 1 1 diagData h).col 0 := by
+  intro h
+  obtain ⟨π, ε, hπε⟩ := ascending_solution.exists_signed_permutation PosDef.one PosDef.one
+    diagData_rank.ge diagData_simple
+  have hlt : unordered (π 1) < unordered (π 0) := by
+    rw [(hπε 1).2.1, (hπε 0).2.1]
+    simpa [whiten, CFC.sqrt_one] using diagData_gap
+  have hslot : π 0 = 1 := by
+    have hz : π 0 ≠ 0 := by
+      intro he
+      rw [he] at hlt
+      generalize π 1 = k at hlt
+      fin_cases k <;> norm_num [unordered] at hlt
+    generalize π 0 = k at hz ⊢
+    fin_cases k <;> simp_all
+  exact ⟨ε 0, (hπε 0).1, by simpa only [hslot] using (hπε 0).2.2⟩
+
+-- With one of two positive components retained, both columns use the same leading index and sign.
+example {U V : Matrix (Fin 2) (Fin 1) ℝ} {S : Fin 1 → ℝ}
+    (h : IsGMDSolution (1 : Mat) 1 diagData U S V) :
+    let hq : 1 ≤ (whiten (1 : Mat) 1 diagData).rank := by
+      rw [rank_whiten_of_posDef PosDef.one PosDef.one, diagData_rank]; decide
+    S 0 = singularSeq diagData 0 ∧ ∃ e : ℝ, (e = 1 ∨ e = -1) ∧
+      U.col 0 = e • (canonicalLeft 1 1 diagData hq).col 0 ∧
+      V.col 0 = e • (canonicalRight 1 1 diagData hq).col 0 := by
+  intro hq
+  have hq' : 1 ≤ diagData.rank := by rw [diagData_rank]; decide
+  obtain ⟨π, ε, hπε⟩ := h.exists_signed_permutation PosDef.one PosDef.one hq' diagData_simple
+  have hi : π 0 = 0 := Subsingleton.elim _ _
+  obtain ⟨he, hv, hU, hV⟩ := hπε 0
+  rw [hi] at hU hV
+  exact ⟨by simpa [hi, whiten, CFC.sqrt_one] using hv, ε 0, he, hU, hV⟩
+
 end Matrix.GeneralizedMatrixDecomposition.Tests

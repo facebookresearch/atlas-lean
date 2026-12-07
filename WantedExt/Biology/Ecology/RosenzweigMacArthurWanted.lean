@@ -21,13 +21,13 @@ Theorem 1). Raising `K` past `K_H = a + 2λ` destabilizes the equilibrium: Rosen
 of enrichment.
 
 `Domains.Biology.Ecology.RosenzweigMacArthur` defines the parameters, the vector field, its
-solutions on `[0, ∞)`, `λ` and `(λ, x*)`, and proves case (i) (`Params.tendsto_preyOnly`).
-Recorded here: cases (ii) and (iii) for solutions on `[0, ∞)` with positive initial densities. In
-case (iii), Cheng's Theorem 1 is stated as existence, uniqueness and stability of the limit
-cycle: a nonconstant periodic solution exists; every nonconstant periodic solution has its orbit;
-and the orbit is stable, in that every positive solution starting close enough to it approaches
-it (distance to the orbit tends to `0`). Global attraction of every positive solution other than
-the equilibrium is not claimed.
+solutions on `[0, ∞)`, `λ` and `(λ, x*)`, and proves cases (i) (`Params.tendsto_preyOnly`) and
+(ii) (`Params.tendsto_coexistenceEq`). Recorded here: case (iii) for solutions on `[0, ∞)` with
+positive initial densities. Cheng's Theorem 1 is stated as existence, uniqueness and stability of
+the limit cycle: a nonconstant periodic solution exists; every nonconstant periodic solution has
+its orbit; and the orbit is stable, in that every positive solution starting close enough to it
+approaches it (distance to the orbit tends to `0`). Global attraction of every positive solution
+other than the equilibrium is not claimed.
 
 Sources: K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math.
 Anal. 12 (1981) 541–548, doi:10.1137/0512047, Theorem 1 and §1; M. L. Rosenzweig, "Paradox of
@@ -52,17 +52,6 @@ open Domains.Biology.Ecology.RosenzweigMacArthur (Params)
 namespace Params
 
 variable (p : Params)
-
-/-- **Case (ii): stable coexistence below the Hopf threshold.** For positive parameters with
-`m > D₀` and `λ < K ≤ a + 2λ`, the coexistence equilibrium `(λ, x*)` has both coordinates positive
-and every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to it.
-
-Source: Cheng (1981), §1. -/
-public theorem_wanted tendsto_coexistenceEq (hm : p.D₀ < p.m) (h₁ : p.lam < p.K)
-    (h₂ : p.K ≤ p.a + 2 * p.lam) :
-    0 < p.coexistenceEq.1 ∧ 0 < p.coexistenceEq.2 ∧
-      ∀ z : ℝ → ℝ × ℝ, p.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
-        Tendsto z atTop (𝓝 p.coexistenceEq)
 
 /-- **Case (iii): paradox of enrichment and Cheng's unique limit cycle.** For positive parameters
 with `m > D₀` and `K > a + 2λ`,

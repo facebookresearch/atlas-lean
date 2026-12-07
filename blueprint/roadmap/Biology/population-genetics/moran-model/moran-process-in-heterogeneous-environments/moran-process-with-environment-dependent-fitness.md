@@ -25,7 +25,7 @@ and neutrality holds iff $a_1 a_2 = b_1 b_2$. Equal mean rates, $a_1 + a_2 = b_1
 
 ## Proof depends on
 
-- [Absorption probabilities and mean times of a finite Markov chain](../../../../Probability/markov-chains/finite-markov-chains/absorption-probabilities-and-mean-absorption-tim.md)
+- [Dirichlet equation for absorption probabilities](../../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Expansion
 
