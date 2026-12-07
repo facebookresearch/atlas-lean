@@ -10,6 +10,7 @@ of a composite, and the constancy of the degree.
 - [Belyi's theorem](belyi-s-theorem.md)
 - [A curve has a finite morphism to the projective line](finite-morphism-to-the-projective-line.md)
 - [Finitely many branch points in characteristic zero](branch-points-of-a-finite-morphism-of-curves.md)
+- [Branch Value Complement](branch-value-complement.md)
 - [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md)
 - [Moving finitely many rational points to $0$, $1$ and $\infty$](three-point-reduction.md)
 - [Critical values of the three-point reduction](three-point-reduction-critical-values.md)
