@@ -62,7 +62,8 @@ def TransmissionRule (I : Type*) (n : ℕ) (owner : I → Fin n)
   ∀ m j a b, (a, b) ∈ τ m j →
     ∀ i, owner i = m → x b j i = x a m i
 
-/-- Completion times that may update node `j`'s buffer for the block owned by `m`. -/
+/-- For `j = m`, the end times of node `j`'s computation intervals; for `j ≠ m`, the end times of
+the transmission intervals from `m` to `j`. -/
 def UpdateTimes (n : ℕ) (σ : Schedule n) (τ : TransmissionIntervals n)
     (j m : Fin n) : Set ℝ :=
   {t | (j = m ∧ ∃ a, (Activity.compute, a, t) ∈ σ j) ∨
