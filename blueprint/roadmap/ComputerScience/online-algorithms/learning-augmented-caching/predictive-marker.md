@@ -19,7 +19,8 @@ The evictions of a phase decompose into disjoint chains, one per clean page. A c
 
 ## Proof depends on
 
-- [The randomized marking algorithm and the harmonic lower bound for paging](../competitive-paging/randomized-marking-algorithm-and-the-harmonic-lower-bound.md)
+- [Marking algorithm is 2H_k-competitive for paging](../competitive-paging/marking-algorithm-is-2h-k-competitive-for-paging.md)
+- [Harmonic lower bound H_k for randomized paging](../competitive-paging/harmonic-lower-bound-h-k-for-randomized-paging.md)
 
 ## Sources
 
