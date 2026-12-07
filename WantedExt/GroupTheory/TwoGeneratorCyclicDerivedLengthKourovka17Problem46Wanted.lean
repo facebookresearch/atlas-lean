@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.TwoGeneratorCyclicDerivedLengthKourovka17Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.46 (B. M.
-Veretennikov). UnsolvedMath record UM-00701348 (`KOU-17.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Veretennikov). UnsolvedMath record UM-00701348 (`KOU-17.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The target is the bound of the resolution: derived length at most `4`, that is `G⁽⁴⁾ = 1`
 (`Subgroup.derivedSeries G 4 = ⊥`), for every prime `p`. The derived subgroup of `⟨x, y⟩` is the
