@@ -132,6 +132,18 @@ private theorem ff3_dominoes_matching {n : ℕ} {T : Finset (Finset (TilingCell 
     simp only [ff3Dominoes, Finset.mem_filter] at hd₁ hd₂
     exact hT.2.1 d₁ hd₁.1 d₂ hd₂.1 hne
 
+/-- If cells `x` and `y` of a set `d` of cells lie in columns `k` and `k + 1`, then
+`{x, y}` is a subset of `d` with exactly two elements. -/
+private theorem ff3_fault_pair_subset {n k : ℕ} {d : Finset (TilingCell n)}
+    {x y : TilingCell n} (hx : x ∈ d) (hy : y ∈ d) (hxcol : x.2.val = k)
+    (hycol : y.2.val = k + 1) :
+    ({x, y} : Finset (TilingCell n)) ⊆ d ∧ ({x, y} : Finset (TilingCell n)).card = 2 := by
+  have hxy : x ≠ y := by
+    intro h
+    subst y
+    omega
+  exact ⟨Finset.insert_subset hx (Finset.singleton_subset_iff.mpr hy), Finset.card_pair hxy⟩
+
 private theorem ff3_dominoes_faultFree {n : ℕ} {T : Finset (Finset (TilingCell n))}
     (hvalid : ∀ d ∈ T, IsSquareOrDomino d) (hT : IsVerticalFaultFree T) :
     IsVerticalFaultFree (ff3Dominoes T) := by
@@ -140,17 +152,7 @@ private theorem ff3_dominoes_faultFree {n : ℕ} {T : Finset (Finset (TilingCell
   refine ⟨d, ?_, x, hxd, y, hyd, hrow, hx, hy⟩
   simp only [ff3Dominoes, Finset.mem_filter]
   refine ⟨hd, ?_⟩
-  have hxy : x ≠ y := by
-    intro h
-    subst y
-    omega
-  have htwo : ({x, y} : Finset (TilingCell n)) ⊆ d := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl
-    · exact hxd
-    · exact hyd
-  have hcardTwo : ({x, y} : Finset (TilingCell n)).card = 2 := by simp [hxy]
+  obtain ⟨htwo, hcardTwo⟩ := ff3_fault_pair_subset hxd hyd hx hy
   have hcardLower : 2 ≤ d.card := by
     rw [← hcardTwo]
     exact Finset.card_le_card htwo
@@ -519,20 +521,10 @@ private theorem ff3_fault_domino_eq_horizontal {n : ℕ}
     (hx : x ∈ d) (hy : y ∈ d) (k : Fin n) (hrow : x.1 = y.1)
     (hxcol : x.2.val = k.val) (hycol : y.2.val = k.val + 1) :
     d = ff3HorizontalDomino x.1 k := by
-  have hxy : x ≠ y := by
-    intro h
-    subst y
-    omega
-  have hsub : ({x, y} : Finset (TilingCell (n + 1))) ⊆ d := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl
-    · exact hx
-    · exact hy
+  obtain ⟨hsub, hcardTwo⟩ := ff3_fault_pair_subset hx hy hxcol hycol
   have hpair : ({x, y} : Finset (TilingCell (n + 1))) = d := by
     apply Finset.eq_of_subset_of_card_le hsub
-    rw [hd.1]
-    simp [hxy]
+    rw [hd.1, hcardTwo]
   have hx' : x = (x.1, k.castSucc) := by
     apply Prod.ext
     · rfl
@@ -681,6 +673,19 @@ private def ff3TailCount (R : Type) [Semiring R] (n : ℕ) (p : ff3Profile) : R 
 private def ff3TransferCount (R : Type) [Semiring R] (n : ℕ) : R :=
   ∑ p, ff3Boundary R p * ff3TailCount R n p
 
+/-- The number of paths of length `n + 1` starting from rows `a` is the sum, over profiles
+`q`, of the number of column fillings from `a` to `q` times the number of paths of length
+`n` starting from `q`. -/
+private theorem ff3_card_path_succ (a : Finset (Fin 3)) (n : ℕ) :
+    Nat.card (ff3Path a (n + 1)) =
+      ∑ q : ff3Profile, ff3ColumnCount a (ff3ProfileRows q) *
+        Nat.card (ff3Path (ff3ProfileRows q) n) := by
+  change Nat.card (Σ q : ff3Profile,
+    ff3ColumnFilling a (ff3ProfileRows q) × ff3Path (ff3ProfileRows q) n) = _
+  rw [Nat.card_sigma]
+  simp_rw [Nat.card_prod, Nat.card_eq_fintype_card (α := ff3ColumnFilling a _)]
+  rfl
+
 private theorem ff3_card_path_rows (p : ff3Profile) : ∀ n,
     Nat.card (ff3Path (ff3ProfileRows p) n) = ff3TailCount ℕ n p := by
   intro n
@@ -693,19 +698,8 @@ private theorem ff3_card_path_rows (p : ff3Profile) : ∀ n,
       classical
       simp [ff3TailCount, Matrix.one_apply]
   | succ n ih =>
-      change Nat.card (Σ q : ff3Profile,
-        ff3ColumnFilling (ff3ProfileRows p) (ff3ProfileRows q) ×
-          ff3Path (ff3ProfileRows q) n) = _
-      rw [Nat.card_sigma]
-      simp_rw [Nat.card_prod]
-      change (∑ q : ff3Profile,
-        Nat.card (ff3ColumnFilling (ff3ProfileRows p) (ff3ProfileRows q)) *
-          Nat.card (ff3Path (ff3ProfileRows q) n)) = _
-      simp_rw [Nat.card_eq_fintype_card]
-      change (∑ q : ff3Profile,
-        ff3ColumnCount (ff3ProfileRows p) (ff3ProfileRows q) *
-          Fintype.card (ff3Path (ff3ProfileRows q) n)) = _
-      simp_rw [← Nat.card_eq_fintype_card, ff3_columnCount_profiles, ih]
+      rw [ff3_card_path_succ]
+      simp_rw [ff3_columnCount_profiles, ih]
       simp only [ff3TailCount, pow_succ', Matrix.mul_apply]
       simp_rw [Finset.mul_sum]
       rw [Finset.sum_comm]
@@ -718,16 +712,8 @@ private theorem ff3_card_path_rows (p : ff3Profile) : ∀ n,
 
 private theorem ff3_card_path_empty_succ (n : ℕ) :
     Nat.card (ff3Path ∅ (n + 1)) = ff3TransferCount ℕ n := by
-  change Nat.card (Σ p : ff3Profile,
-    ff3ColumnFilling ∅ (ff3ProfileRows p) × ff3Path (ff3ProfileRows p) n) = _
-  rw [Nat.card_sigma]
-  simp_rw [Nat.card_prod]
-  change (∑ p : ff3Profile, Nat.card (ff3ColumnFilling ∅ (ff3ProfileRows p)) *
-    Nat.card (ff3Path (ff3ProfileRows p) n)) = _
-  simp_rw [Nat.card_eq_fintype_card]
-  change (∑ p : ff3Profile, ff3ColumnCount ∅ (ff3ProfileRows p) *
-    Fintype.card (ff3Path (ff3ProfileRows p) n)) = _
-  simp_rw [← Nat.card_eq_fintype_card, ff3_columnCount_left, ff3_card_path_rows]
+  rw [ff3_card_path_succ]
+  simp_rw [ff3_columnCount_left, ff3_card_path_rows]
   rfl
 
 private theorem ff3_card_path_empty_zero : Nat.card (ff3Path ∅ 0) = 3 := by
