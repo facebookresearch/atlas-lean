@@ -42,7 +42,8 @@ def admissiblePaths (n : ℕ) : Set (Fin (n + 1) → ℤ) :=
 def positionPath {Ω : Type*} (X : ℕ → Ω → ℤ) (n : ℕ) (ω : Ω) : Fin (n + 1) → ℤ :=
   fun k => walkPosition X k ω
 
-/-- Every admissible length-`n` increment pattern has probability `2⁻ⁿ`. -/
+/-- For independent fair ±1-valued random variables on a probability space, every admissible
+length-`n` increment pattern has probability `2⁻ⁿ`. -/
 lemma step_pattern_probability {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : ℕ → Ω → ℤ)
     (hMeas : ∀ i, Measurable (X i)) (hIndep : iIndepFun X μ)
