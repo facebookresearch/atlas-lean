@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/FeedbackArcSetDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c6a96cb6dd7de5f2335e8a438bb43557d3a5f87e9e5573fe1d9ea71f1f8ea418", "rationale": "Moved `FeedbackArcSetInstance`, `DAdj`, `WellFormed`, `FeedbackArcSetFeasible`, `feedbackArcSetDec` from WantedExt/Complexity/NPComplete/FeedbackArcSetWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}
