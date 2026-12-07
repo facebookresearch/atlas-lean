@@ -25439,6 +25439,7 @@
   "WantedExt/Biology/NestedSubclassAccuracyWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Neurons, channels and neural coding"},
   "WantedExt/Biology/NeuropercolationPhaseTransitionWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neuropercolation with long-range axons"},
   "WantedExt/Biology/NondimensionalTuringWanted": {"to": "Biology/pattern-formation", "title": "Bespoke Turing systems"},
+  "WantedExt/Biology/NonsequentialTwoSitePhosphorylationWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Steady states of post-translational modification systems", "folder": "steady-states-of-post-translational-modification-systems"},
   "WantedExt/Biology/OLAMeasureBoundWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Order-dependent tree dissimilarities"},
   "WantedExt/Biology/Omics/ChromosomeConformationMetricFilteringWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
