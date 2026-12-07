@@ -11,6 +11,7 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [The condition `v³ = v'²` under the weighted action of a unit](pow-two-mul-cube-eq-pow-three-mul-sq-iff.md)
 - [Subrings not required to contain 1](subring.md)
 - [Subfield](subfield.md)
+- [Mapping sums of squares](map.md)
 - [Amalgams of finite rings](amalgams-of-finite-rings/README.md)
 - [Subring containing the identity](subring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
