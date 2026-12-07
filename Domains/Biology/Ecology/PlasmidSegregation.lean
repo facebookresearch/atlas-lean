@@ -1011,13 +1011,13 @@ of the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
 rate of plasmid-free cells `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` exists. If
 `λ̂₀ < λ₁`, there is an `ε > 0` with `∑_{z ≥ 1} u_z(t) / N(t) ≥ ε` at arbitrarily late times `t`.
 
-Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
-unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
-1.
-
 Source's version: if the limit `λ̂₀` exists and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some
 `c > 0`, where `y(t) = (u_1(t), …, u_ẑ(t))` and `ŷ` is a vector with positive entries and
-`A ŷ = λ₁ ŷ`, and the population has a stable plasmid-bearing subpopulation. -/
+`A ŷ = λ₁ ŷ`, and the population has a stable plasmid-bearing subpopulation.
+
+Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
+unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
+1. -/
 theorem exists_frequently_le_plasmidShare [NeZero P.maxCopies] {p : Fin P.maxCopies → ℝ}
     (hb : 0 ≤ P.replicationRate) (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
     (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) (1 / 2)) (hirr : IsSupportIrreducible (P.plasmidBlock p))
@@ -1232,12 +1232,12 @@ the plasmid-load model (`IsPlasmidLoadSolution`) with `u(0) ≥ 0` and
 `y(t) / N(t) → c ŷ` for some `c > 0`, where `y(t) = (u_1(t), …, u_ẑ(t))`: a stable
 plasmid-bearing subpopulation.
 
+Source's version: if the limit `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` exists
+and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some `c > 0`.
+
 Source: K. Münch, R. Münch, R. Biedendieck, D. Jahn and J. Müller, "Evolutionary model for the
 unequal segregation of high copy plasmids", PLoS Computational Biology 15 (2019), e1006724, Theorem
-1.
-
-Source's version: if the limit `λ̂₀ = lim_{t → ∞} (1/t) ∫₀ᵗ (β(0, α(s)) - μ(0, α(s))) ds` exists
-and `λ̂₀ < λ₁`, then `y(t) / N(t) → c ŷ` for some `c > 0`. -/
+1. -/
 theorem tendsto_plasmidProfile_of_eventually_const [NeZero P.maxCopies]
     {p : Fin P.maxCopies → ℝ} (hb : 0 ≤ P.replicationRate)
     (hβ : ∀ z, 1 ≤ z → z ≤ P.maxCopies → 0 ≤ P.divisionRate z)
