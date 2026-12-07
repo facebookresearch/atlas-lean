@@ -358,6 +358,11 @@ real $c > 1/4$ there is a simple graph $G$ with infinite chromatic number such t
 $m > 0$, every set of exactly $m$ vertices of $G$ contains an independent set of $G$ with at least
 $m/2 - cm$ elements.
 
+As of 7 December 2026, Erdős Problem 750 is solved in that form only: the Lean statement
+`conjecture_holds`, the nonnegative form stated above, is proved in this library (Lean 4, Mathlib
+commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`, `Classical.choice`,
+`Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 erdosproblems.com/750 poses: "Let $f(m)$ be some function such that $f(m)\to \infty$ as
 $m\to \infty$. Does there exist a graph $G$ of infinite chromatic number such that every subgraph on
 $m$ vertices contains an independent set of size at least $\frac{m}{2}-f(m)$?" That $f$ takes
