@@ -24,6 +24,14 @@ The following hold for every conserved-pool presentation.
 
 When $q=0$ the reduced coordinates are empty and the class is the single point $s_{\mathrm{ref}}$; when $p=0$ there is no conserved pool and $B$ is invertible.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Every column of $N$ lies in $\operatorname{im}N=\operatorname{im}B$, and the columns of $B$ are linearly independent, so each column of $N$ has unique coordinates in that basis; these coordinates form $N_R$, and $\operatorname{rank}N_R=\operatorname{rank}(BN_R)=q$ because $B$ is injective. The left kernel of $N$ is $(\operatorname{im}N)^{\perp}$, so $\ker L=((\operatorname{im}N)^{\perp})^{\perp}=\operatorname{im}N$ and $LB=0$. Item 2 follows because $Ls=T$ means $s-s_{\mathrm{ref}}\in\ker L=\operatorname{im}B$ and $B$ is injective. Item 3: $Nv=B(N_Rv)$ vanishes exactly when $N_Rv$ does, and $LN=0$ gives $\tfrac{d}{dt}Ls=LNv=0$. Item 4: two bases of the same subspace differ by an invertible change of basis, and uniqueness of $N_R$ gives the second relation.

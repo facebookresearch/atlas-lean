@@ -44,6 +44,10 @@ The dynamic clause is stated on every closed interval `[a, b]`, with `a ≤ b` a
 holding almost everywhere with respect to Lebesgue measure. Concentrations range over
 all of `ℝ^M`; no positivity or nonempty-index assumption is imposed.
 
+Smallbone et al. build the link matrix from the linearly independent rows of `N ε'` and
+report Reder's stoichiometric version `N = L' N_r'`, with `N_r'` the linearly independent
+rows of `N`; here `B` is any basis of `im N` and `L` any basis of the left kernel.
+
 Source: K. Smallbone, E. Simeonidis, N. Swainston and P. Mendes,
 "Towards a genome-scale kinetic model of cellular metabolism", BMC Systems Biology 4
 (2010), article 6, doi:10.1186/1752-0509-4-6, Methods, "Control analysis", equations
