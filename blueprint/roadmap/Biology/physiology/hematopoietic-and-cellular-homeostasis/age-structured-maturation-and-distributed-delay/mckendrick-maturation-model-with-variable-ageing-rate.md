@@ -48,10 +48,6 @@ The source writes the initial condition of the mature population as $x(0) = x_0$
 The source proposes a relation between these systems in Theorem 2.1. Only the two separately specified models
 are defined here; neither their equivalence nor a change-of-variables theorem is asserted.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - T. Cassidy, M. Craig and A. R. Humphries, "Equivalences between age structured models and state dependent distributed delay differential equations", *Mathematical Biosciences and Engineering* 16(5) (2019), 5419–5450, <https://doi.org/10.3934/mbe.2019270>; published version, Section 2: the bounds on $V_a$, Equations (2.1), (2.2) and (2.4), Theorem 2.1 and its proof (pages 5421–5424); Section 3: Equations (3.1)–(3.3) and the bounded uniformly continuous history class (pages 5425–5426).
