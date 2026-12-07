@@ -25,7 +25,8 @@ all subformations of `𝔉(G)` finite?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.31 (V. A.
-Vedernikov). UnsolvedMath record UM-00701223 (`KOU-16.31`), dataset ulamai/UnsolvedMath v1.8.0.
+Vedernikov). UnsolvedMath record UM-00701223 (`KOU-16.31`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Stated for finite `G`, where the Archive's counterexample lives, so the refutation is the stronger
 statement. Formations are classes of finite groups in `Type` closed under homomorphic images and
