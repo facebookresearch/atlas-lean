@@ -4988,6 +4988,7 @@
   "CSLibExt/Foundations/Semantics/LTS/WeakCslibBridge": {"to": "ComputerScience/process-calculi", "title": "Bisimulation"},
   "CSLibExt/Foundations/Semantics/LinearLoop/ChangeOfVariables": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "CSLibExt/Foundations/Semantics/LinearLoop/LinearConstraints": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
+  "CSLibExt/Foundations/Semantics/LinearLoop/MultipathTransitions": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "CSLibExt/Foundations/Semantics/PlaceTransitionNet": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "CSLibExt/Foundations/Semantics/WeakMemory/X86TSOAbstractMachine": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Weak memory models"},
   "CSLibExt/Foundations/Semantics/WeakMemory/X86TSOSequentialConsistency": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Weak memory models"},
