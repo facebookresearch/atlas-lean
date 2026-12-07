@@ -10,3 +10,11 @@
 ## Further mathematical reading
 
 - [Selection estimates depend on what the frequency record observes](detecting-selection-reading-guide.md)
+
+## Initial relative fitness from a frequency trajectory
+
+- [First Detected Pair eq some iff](first-detected-pair-eq-some-iff.md)
+- [Estimate eq none iff](estimate-eq-none-iff.md)
+- [Pair Slope logistic](pair-slope-logistic.md)
+- [Estimate logistic](estimate-logistic.md)
+- [Pair Slope of fitness contrast](pair-slope-of-fitness-contrast.md)

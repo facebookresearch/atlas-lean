@@ -81,10 +81,7 @@ private def incHeadComp {k : ℕ} (c : Composition k) : Composition (k + 1) wher
     · omega
     · exact c.blocks_pos (List.mem_of_mem_tail hi)
   blocks_sum := by
-    have h : c.blocks.headI + c.blocks.tail.sum = c.blocks.sum := by
-      cases c.blocks with
-      | nil => simp
-      | cons b t => simp
+    have h := List.headI_add_tail_sum c.blocks
     have hs := c.blocks_sum
     simp only [List.sum_cons]
     omega
@@ -112,10 +109,7 @@ private def tailComp {k : ℕ} (d : Composition (k + 1)) (h : d.blocks.headI = 1
   blocks := d.blocks.tail
   blocks_pos hi := d.blocks_pos (List.mem_of_mem_tail hi)
   blocks_sum := by
-    have hsum : d.blocks.headI + d.blocks.tail.sum = d.blocks.sum := by
-      cases d.blocks with
-      | nil => simp
-      | cons b t => simp
+    have hsum := List.headI_add_tail_sum d.blocks
     have hs := d.blocks_sum
     omega
 /-- Decrease the first part of a composition by one. -/
@@ -128,10 +122,7 @@ private def decHeadComp {k : ℕ} (d : Composition (k + 1)) (h : d.blocks.headI 
       omega
     · exact d.blocks_pos (List.mem_of_mem_tail hi)
   blocks_sum := by
-    have hsum : d.blocks.headI + d.blocks.tail.sum = d.blocks.sum := by
-      cases d.blocks with
-      | nil => simp
-      | cons b t => simp
+    have hsum := List.headI_add_tail_sum d.blocks
     have hs := d.blocks_sum
     have hg := headI_ge_one d (Nat.succ_pos k)
     simp only [List.sum_cons]
@@ -327,6 +318,11 @@ private theorem pow_consOneComp (μ : ℝ) {k : ℕ} (c : Composition k) (hk : 0
   have hlen_eq : c.length = (c.length - 1) + 1 := (Nat.sub_add_cancel hlen).symm
   nth_rewrite 1 [hlen_eq]
   rw [pow_succ']
+/-- A scalar moves inside `integralDivX` onto the second factor of a product:
+`r • integralDivX (f * g) = integralDivX (f * (r • g))`. -/
+private theorem integralDivX_mul_smul (r : ℝ) (f g : ℝ⟦X⟧) :
+    r • integralDivX (f * g) = integralDivX (f * (r • g)) := by
+  rw [← integralDivX_smul, ← mul_smul_comm]
 /-- The sum over `k + 1` in terms of the sum over `k`. -/
 private theorem sum_succ_aux (D : LandenData) (β γ : Fin D.s → ℝ) (μ : ℝ) {k : ℕ}
     (hk : 0 < k) :
@@ -353,21 +349,7 @@ private theorem sum_succ_aux (D : LandenData) (β γ : Fin D.s → ℝ) (μ : �
     intro c
     rw [pow_consOneComp μ c hk, polylogRev_consOneComp D β γ c hk, mul_smul]
   simp_rw [hinc, hcon]
-  have hβ : ∀ c : Composition k,
-      μ ^ (c.length - 1) •
-          integralDivX (D.formSeries β * D.polylogRev β γ c.blocks) =
-        integralDivX (D.formSeries β *
-          (μ ^ (c.length - 1) • D.polylogRev β γ c.blocks)) := by
-    intro c
-    rw [← integralDivX_smul, ← mul_smul_comm]
-  have hγ : ∀ c : Composition k,
-      μ ^ (c.length - 1) •
-          integralDivX (D.formSeries γ * D.polylogRev β γ c.blocks) =
-        integralDivX (D.formSeries γ *
-          (μ ^ (c.length - 1) • D.polylogRev β γ c.blocks)) := by
-    intro c
-    rw [← integralDivX_smul, ← mul_smul_comm]
-  simp_rw [hβ, hγ]
+  simp_rw [integralDivX_mul_smul (μ ^ _)]
   rw [← integralDivX_sum, ← Finset.smul_sum, ← integralDivX_sum, ← Finset.mul_sum,
     ← Finset.mul_sum]
   rw [formSeries_add_smul, add_mul, smul_mul_assoc, integralDivX_add, integralDivX_smul]

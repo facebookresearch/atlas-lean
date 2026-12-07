@@ -164,12 +164,11 @@ end Interval
 
 end MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
 
-namespace WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted
+namespace MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
 
 open _root_.CategoryTheory
 open MathlibExt.CategoryTheory.DGModelContracts MathlibExt.CategoryTheory.DGQuasiFunctorModels
 open MathlibExt.CategoryTheory.DGScalarExtensionModels
-open MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
 
 universe u
 
@@ -190,4 +189,4 @@ def native_restriction_composite_identity (k : Type u) [CommRing k]
   exact ⟨fun M => eqToIso (cancel M), fun M x =>
     eqToHom_map (moduleEvaluationFunctor x) (cancel M)⟩
 
-end WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted
+end MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits

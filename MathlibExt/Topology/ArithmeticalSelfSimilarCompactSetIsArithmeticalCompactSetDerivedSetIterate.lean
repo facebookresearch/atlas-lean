@@ -18,8 +18,11 @@ import Mathlib.Topology.Algebra.GroupWithZero
 
 The `n`-th derived set of an arithmetical compact set is arithmetical.
 
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 7.
+## References
+
+* J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24 (2024), Article A21,
+  pp. 1–22, Proposition 2 (layer scaling, p. 3) and Proposition 7 (p. 6).
+  https://doi.org/10.5281/zenodo.10680405
 -/
 
 namespace MetaMathlibExt
@@ -38,6 +41,18 @@ public theorem IsSelfSimilarCompactSet.isCompact_iterate_derivedSet {K : Set ℝ
     rw [Function.iterate_succ_apply']
     exact ih.of_isClosed_subset (isClosed_derivedSet _)
       ((isClosed_iff_derivedSet_subset _).mp ih.isClosed)
+
+/-- **Shifting layers by iterating the derived set.** For every set $K \subseteq \mathbb{R}$ and
+natural numbers $j$ and $w$, the $w$-th layer of the $j$-th derived set of $K$ is the
+$(w + j)$-th layer of $K$. -/
+public theorem selfSimilarLayer_iterate_derivedSet {K : Set ℝ} (j w : ℕ) :
+    selfSimilarLayer (derivedSet^[j] K) w = selfSimilarLayer K (w + j) := by
+  induction j generalizing w with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', ← selfSimilarLayer_succ, ih]
+    congr 1
+    omega
 
 namespace isArithmeticalCompactSet_derivedSet_iterate
 
@@ -197,15 +212,6 @@ private theorem layer_index_nat {K : Set ℝ} {μ ρ : ℕ} (hK : IsQuasiArithme
   have h := isQuasiArithmeticalCompactSet_layer_index hK hv hw
   have hz : (v : ℤ) + q * μ = w + p * μ := by linarith
   exact_mod_cast hz
-
-private theorem layer_shift {K : Set ℝ} (j w : ℕ) :
-    selfSimilarLayer (derivedSet^[j] K) w = selfSimilarLayer K (w + j) := by
-  induction j generalizing w with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ← selfSimilarLayer_succ, ih]
-    congr 1
-    omega
 
 private theorem iInter_subset_singleton {K : Set ℝ} {μ ρ : ℕ}
     (hK : IsQuasiArithmeticalCompactSet K μ ρ) :
@@ -439,7 +445,7 @@ private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
     refine ⟨v + κ n' + j, Ustar - j, ?_⟩
     rw [← hr1] at hUstar
     have hUeq : Ustar = (Ustar - j) + j := (Nat.sub_add_cancel hum).symm
-    rw [hUeq, ← layer_shift j (Ustar - j)] at hUstar
+    rw [hUeq, ← selfSimilarLayer_iterate_derivedSet j (Ustar - j)] at hUstar
     exact hUstar
   set ℓ := sInf {ℓ : ℕ | ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u} with hℓ
   have hℓmem : ∃ u, (m : ℝ) / (ρ : ℝ) ^ ℓ ∈ selfSimilarLayer K u :=
@@ -463,7 +469,7 @@ private theorem gaugeIndex_eq {K : Set ℝ} {μ ρ : ℕ}
   have hvK' : (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer (derivedSet^[j] K) uS' :=
     huS'mem
   have hUmem : (m : ℝ) / (ρ : ℝ) ^ ℓ' ∈ selfSimilarLayer K (uS' + j) := by
-    rw [layer_shift j uS'] at hvK'
+    rw [selfSimilarLayer_iterate_derivedSet j uS'] at hvK'
     exact hvK'
   have hcore := layer_index_nat hK hvK hUmem
   have hgK : stabilityGaugeIndex K μ ρ m = ((ℓ * μ : ℕ) : ℤ) - (uS : ℤ) := rfl
@@ -586,8 +592,10 @@ private theorem mem_layer_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
     rw [hpow]
     exact (layer_mem_smul_iff hK v _).mpr h1
 
-private theorem layer_image_mul_pow {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) (v j : ℕ) :
+/-- **Scaling self-similar layers.** If `K` is self-similar with module `μ` and ratio `ρ`,
+multiplication by `ρ ^ j` takes its layer of index `v + j * μ` onto its layer of index `v`. -/
+public theorem _root_.MetaMathlibExt.IsSelfSimilarCompactSet.layer_image_mul_pow
+    {K : Set ℝ} {μ : ℕ} {ρ : ℝ} (hK : IsSelfSimilarCompactSet K μ ρ) (v j : ℕ) :
     (fun y => ρ ^ j * y) '' selfSimilarLayer K (v + j * μ) = selfSimilarLayer K v := by
   ext x
   constructor
@@ -635,7 +643,7 @@ private theorem shiftEnum_onto {K : Set ℝ} {μ ρ : ℕ}
   by_cases hvn : n ≤ v
   · have efun : shiftEnum μ ρ n t v = t (v - n) :=
       funext fun β => shiftEnum_eq_of_le μ ρ n t hvn β
-    rw [efun, htK (v - n), layer_shift n (v - n)]
+    rw [efun, htK (v - n), selfSimilarLayer_iterate_derivedSet n (v - n)]
     congr 1
     omega
   · have efun : shiftEnum μ ρ n t v = fun β => (ρ : ℝ) ^ n * t (v + n * μ - n) β :=
@@ -652,8 +660,8 @@ private theorem shiftEnum_onto {K : Set ℝ} {μ ρ : ℕ}
       have hμ := Nat.le_mul_of_pos_right n (module_pos hKq)
       omega
     have hw : v + n * μ - n + n = v + n * μ := Nat.sub_add_cancel hle
-    rw [efun, himg, htK (v + n * μ - n), layer_shift n (v + n * μ - n), hw]
-    exact layer_image_mul_pow hKq.isSelfSimilarCompactSet v n
+    rw [efun, himg, htK (v + n * μ - n), selfSimilarLayer_iterate_derivedSet n (v + n * μ - n), hw]
+    exact hKq.isSelfSimilarCompactSet.layer_image_mul_pow v n
 
 private theorem gaugeSet_eq {K : Set ℝ} {μ ρ : ℕ}
     (hKq : IsQuasiArithmeticalCompactSet K μ ρ) (n : ℕ) {m k : ℕ} (hm0 : m ≠ 0) :

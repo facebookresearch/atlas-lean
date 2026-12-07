@@ -50,6 +50,18 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Section 2, definition of `𝒜_{n,
 public def wordsEndingIn {n : ℕ} (S : Finset (Fin n → ℕ)) (k : ℕ) : Finset (Fin n → ℕ) :=
   S.filter fun w => ∃ i : Fin n, i.val + 1 = n ∧ w i = k
 
+/-- **Membership in a last-letter class.** A word belongs to the class of words in `S` ending
+in `k` exactly when it belongs to `S`, has positive length, and has value `k` at its last index. -/
+public theorem mem_wordsEndingIn_iff {n : ℕ} {S : Finset (Fin n → ℕ)} {w : Fin n → ℕ} {k : ℕ} :
+    w ∈ wordsEndingIn S k ↔ w ∈ S ∧ ∃ h : 0 < n, w ⟨n - 1, by omega⟩ = k := by
+  rw [wordsEndingIn, Finset.mem_filter]
+  refine and_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨i, hi, hw⟩
+    refine ⟨by omega, ?_⟩
+    rwa [show (⟨n - 1, by omega⟩ : Fin n) = i from Fin.ext (by change n - 1 = i.val; omega)]
+  · rintro ⟨h, hw⟩
+    exact ⟨⟨n - 1, by omega⟩, by change n - 1 + 1 = n; omega, hw⟩
+
 /-- **Area distribution.** For a finite set $S$ of words of length $n$ with letters in the
 natural numbers, the area distribution of $S$ is the polynomial
 $\sum_{w \in S} q^{\operatorname{area}(w)}$ in $\mathbb{Z}[q]$, where the area of a word is the

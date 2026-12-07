@@ -16,7 +16,7 @@ so prior causal probabilities are proportional to per-SNP heritabilities. In a l
 
 ## Depends on
 
-- [Stratified LD-score regression](../stratified-ld-score-regression/integral-chi-sq-of-annot.md)
+- [Stratified LD-score regression](../ld-score-regression-and-summary-statistics/stratified-ld-score-regression/integral-chi-sq-of-annot.md)
 - [Posterior inclusion probability](pip.md)
 
 ## Expansion

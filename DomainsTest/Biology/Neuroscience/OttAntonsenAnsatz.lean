@@ -18,6 +18,7 @@ import Mathlib.Tactic.Ring
 open Complex Set
 open WantedExt.Biology.Neuroscience.OttAntonsenWanted
 open Domains.Biology.Neuroscience.OttAntonsenAnsatz
+open Domains.Biology.Neuroscience.OttAntonsenDensity
 
 -- At w = -i, F = 2, α = 1/2, the forcing contributes 3/4 and the damping -1/2.
 example : ansatzField 0 (-I) 2 (1 / 2) = (1 / 4 : ℂ) := by
@@ -100,3 +101,59 @@ example : ∃ α : ℝ → ℂ,
   exact ⟨α, hα₀, hα, hdisk, fun t ht ↦
     (huniq (fun s : ℝ ↦ (↑(Real.exp (-s) / 2) : ℂ))
       half_exp_decay.1 half_exp_decay.2.1 t ht).symm⟩
+
+private noncomputable def halfLinear (s : ℝ) : ℂ := ((s / 2 : ℝ) : ℂ)
+
+-- At θ = 0 the density along α(s) = s/2 is a quotient of two real quadratics.
+-- Their derivatives at zero are respectively 0 and -1, giving +1/(2π).
+private theorem density_time_deriv :
+    HasDerivAt (fun s ↦ poissonDensity (halfLinear s) 0) (1 / (2 * Real.pi)) 0 := by
+  have heq (s : ℝ) : poissonDensity (halfLinear s) 0 =
+      ((1 - (s / 2) ^ 2) / (1 - s / 2) ^ 2) / (2 * Real.pi) := by
+    rw [poissonDensity_eq_div_norm_sq, mul_comm (2 * Real.pi), ← div_div]
+    simp only [halfLinear, ofReal_zero, zero_mul, exp_zero, mul_one]
+    rw [← ofReal_one, ← ofReal_sub, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+      Complex.norm_real, Real.norm_eq_abs, sq_abs]
+  simp_rw [heq]
+  have hs : HasDerivAt (fun s : ℝ ↦ s / 2) (1 / 2) 0 :=
+    (hasDerivAt_id' (0 : ℝ)).div_const 2
+  have hN : HasDerivAt (fun s : ℝ ↦ 1 - (s / 2) ^ 2) 0 0 := by
+    simpa using (hs.pow 2).const_sub 1
+  have hD : HasDerivAt (fun s : ℝ ↦ (1 - s / 2) ^ 2) (-1) 0 := by
+    convert (hs.const_sub 1).pow 2 using 1
+    norm_num
+  simpa using (hN.div hD (by norm_num)).div_const (2 * Real.pi)
+
+-- α(0) = 0 gives constant angular density, and the drive at θ = 0 has slope -1.
+-- This computes the flux derivative separately, without the continuity theorem.
+private theorem density_flux_deriv :
+    HasDerivAt (fun φ ↦ velocity 0 0 1 φ * poissonDensity (halfLinear 0) φ)
+      (-(1 / (2 * Real.pi))) 0 := by
+  have hp (φ : ℝ) : poissonDensity (halfLinear 0) φ = 1 / (2 * Real.pi) := by
+    simp [halfLinear, poissonDensity_eq_div_norm_sq]
+  simp_rw [hp, velocity_eq]
+  have h := ((hasDerivAt_id' (0 : ℝ)).ofReal_comp.mul_const I).neg.cexp
+  have hI : HasDerivAt (fun φ : ℝ ↦ (exp (-(φ * I))).im) (-1) 0 := by
+    simpa [Function.comp_def] using imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) h
+  simpa [neg_div] using hI.mul_const (1 / (2 * Real.pi))
+
+example :
+    HasDerivAt (fun s ↦ poissonDensity (halfLinear s) 0) (1 / (2 * Real.pi)) 0 ∧
+    HasDerivAt (fun φ ↦ velocity 0 0 1 φ * poissonDensity (halfLinear 0) φ)
+      (-(1 / (2 * Real.pi))) 0 ∧ (1 / (2 * Real.pi)) + -(1 / (2 * Real.pi)) = 0 :=
+  ⟨density_time_deriv, density_flux_deriv, add_neg_cancel _⟩
+
+-- The theorem's two witnesses agree with the independently computed derivatives.
+example : ∃ a b : ℝ, HasDerivAt (fun s ↦ poissonDensity (halfLinear s) 0) a 0 ∧
+    HasDerivAt (fun φ ↦ velocity 0 0 1 φ * poissonDensity (halfLinear 0) φ) b 0 ∧
+    (a, b) = (1 / (2 * Real.pi), -(1 / (2 * Real.pi))) := by
+  have h : HasDerivAt halfLinear (ansatzField 0 0 1 (halfLinear 0)) 0 := by
+    have h₀ : halfLinear 0 = 0 := by simp [halfLinear]
+    have hf : ansatzField 0 0 1 (halfLinear 0) = ((1 / 2 : ℝ) : ℂ) := by
+      rw [h₀, ansatzField_eq_damping_add, Complex.ofReal_div]
+      norm_num
+    rw [hf]
+    exact ((hasDerivAt_id' (0 : ℝ)).div_const 2).ofReal_comp
+  obtain ⟨a, b, ha, hb, _⟩ := continuity_poissonDensity 0 0 (fun _ ↦ 1) halfLinear 0 0 h (by
+    simp [halfLinear])
+  exact ⟨a, b, ha, hb, Prod.ext (ha.unique density_time_deriv) (hb.unique density_flux_deriv)⟩

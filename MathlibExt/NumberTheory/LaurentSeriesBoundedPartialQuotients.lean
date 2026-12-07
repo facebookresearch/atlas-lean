@@ -60,6 +60,152 @@ Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Artic
 def polyToLaurentInv (p : Polynomial K) : LaurentSeries K :=
   Polynomial.aeval (laurentInvVar K) p
 
+/-- **The polynomial embedding sends zero to zero.** Over a field $K$,
+`polyToLaurentInv (0 : Polynomial K) = 0` in $K((x^{-1}))$. -/
+theorem polyToLaurentInv_zero : polyToLaurentInv (0 : Polynomial K) = 0 := by
+  simp [polyToLaurentInv]
+
+/-- **The polynomial embedding sends one to one.** Over a field $K$,
+`polyToLaurentInv (1 : Polynomial K) = 1` in $K((x^{-1}))$. -/
+theorem polyToLaurentInv_one : polyToLaurentInv (1 : Polynomial K) = 1 := by
+  simp [polyToLaurentInv]
+
+/-- **The image of a constant polynomial.** For $c$ in a field $K$,
+`polyToLaurentInv (Polynomial.C c) = HahnSeries.C c`, the constant Laurent series $c$. -/
+theorem polyToLaurentInv_C (c : K) : polyToLaurentInv (Polynomial.C c) = HahnSeries.C c := by
+  rw [polyToLaurentInv, Polynomial.aeval_C, LaurentSeries.algebraMap_apply, HahnSeries.C_apply]
+
+/-- **The polynomial embedding preserves addition.** For $P, Q ∈ K[x]$ over
+a field $K$, `polyToLaurentInv (P + Q) = polyToLaurentInv P + polyToLaurentInv Q`. -/
+theorem polyToLaurentInv_add (P Q : Polynomial K) :
+    polyToLaurentInv (P + Q) = polyToLaurentInv P + polyToLaurentInv Q :=
+  map_add (Polynomial.aeval (laurentInvVar K)) P Q
+
+/-- **The polynomial embedding preserves subtraction.** For $P, Q ∈ K[x]$
+over a field $K$, `polyToLaurentInv (P - Q) = polyToLaurentInv P - polyToLaurentInv Q`. -/
+theorem polyToLaurentInv_sub (P Q : Polynomial K) :
+    polyToLaurentInv (P - Q) = polyToLaurentInv P - polyToLaurentInv Q :=
+  map_sub (Polynomial.aeval (laurentInvVar K)) P Q
+
+/-- **The polynomial embedding preserves multiplication.** For $P, Q ∈ K[x]$
+over a field $K$, `polyToLaurentInv (P * Q) = polyToLaurentInv P * polyToLaurentInv Q`. -/
+theorem polyToLaurentInv_mul (P Q : Polynomial K) :
+    polyToLaurentInv (P * Q) = polyToLaurentInv P * polyToLaurentInv Q :=
+  map_mul (Polynomial.aeval (laurentInvVar K)) P Q
+
+section
+
+open HahnSeries
+
+private theorem aeval_monomial_single (n : ℕ) (c : K) :
+    (Polynomial.aeval (laurentInvVar K)) (Polynomial.monomial n c) =
+      single (-(n : ℤ)) c := by
+  rw [Polynomial.aeval_monomial, LaurentSeries.algebraMap_apply, C_apply]
+  simp [laurentInvVar, single_pow, single_mul_single]
+
+private theorem coeff_polyToLaurentInv (T : Polynomial K) (m : ℤ) :
+    (polyToLaurentInv T).coeff m = if m ≤ 0 then T.coeff (-m).toNat else 0 := by
+  have hsum : polyToLaurentInv T =
+      ∑ i ∈ Finset.range (T.natDegree + 1), single (-(i : ℤ)) (T.coeff i) := by
+    conv_lhs => rw [Polynomial.as_sum_range T]
+    unfold polyToLaurentInv
+    rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [aeval_monomial_single]
+  rw [hsum, coeff_sum]
+  by_cases hm : m ≤ 0
+  · have hnonneg : 0 ≤ -m := by omega
+    set k := (-m).toNat with hk
+    have hkm : (-(k : ℤ)) = m := by
+      rw [hk, Int.toNat_of_nonneg hnonneg]
+      omega
+    have hmk : m = (-(k : ℤ)) := hkm.symm
+    rw [Finset.sum_eq_single k]
+    · simp only [coeff_single, hmk, ↓reduceIte]
+      simp [hm, hk]
+    · intro b _ hb
+      simp only [coeff_single]
+      have hne : m ≠ (-(b : ℤ)) := by
+        intro h
+        apply hb
+        have h2 : (b : ℤ) = (k : ℤ) := by omega
+        exact Nat.cast_injective h2
+      simp [hne]
+    · intro hk_mem
+      simp only [coeff_single]
+      have hlt : T.natDegree < k := by
+        simp only [Finset.mem_range, not_lt] at hk_mem
+        omega
+      have hcoeff : T.coeff k = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hlt
+      simp [hcoeff]
+  · simp only [hm, ↓reduceIte]
+    apply Finset.sum_eq_zero
+    intro i _
+    simp only [coeff_single]
+    have hne : m ≠ (-(i : ℤ)) := by omega
+    simp [hne]
+
+/-- **Order of a polynomial in the Laurent embedding.** This is the
+negative natural degree, with both sides zero for the zero polynomial. -/
+public theorem order_polyToLaurentInv (T : Polynomial K) :
+    (polyToLaurentInv T).order = -(T.natDegree : ℤ) := by
+  by_cases hT : T = 0
+  · subst hT
+    simp [polyToLaurentInv_zero]
+  · have hcoeff : T.coeff T.natDegree ≠ 0 := by
+      rw [Polynomial.coeff_natDegree]
+      exact Polynomial.leadingCoeff_ne_zero.mpr hT
+    have ha0 : (-(T.natDegree : ℤ)) ≤ 0 := by omega
+    have htoNat : (-(-(T.natDegree : ℤ))).toNat = T.natDegree := by
+      simp [Int.toNat_natCast]
+    have hne_coeff : (polyToLaurentInv T).coeff (-(T.natDegree : ℤ)) ≠ 0 := by
+      simp only [coeff_polyToLaurentInv, ha0, ↓reduceIte, htoNat]
+      exact hcoeff
+    have hne : polyToLaurentInv T ≠ 0 := ne_zero_of_coeff_ne_zero hne_coeff
+    apply le_antisymm
+    · exact order_le_of_coeff_ne_zero hne_coeff
+    · by_contra! hlt
+      have hz := coeff_order_eq_zero.not.mpr hne
+      apply hz
+      simp only [coeff_polyToLaurentInv]
+      by_cases hm0 : (polyToLaurentInv T).order ≤ 0
+      · simp only [hm0, ↓reduceIte]
+        apply Polynomial.coeff_eq_zero_of_natDegree_lt
+        have hnonneg : 0 ≤ -((polyToLaurentInv T).order) := by omega
+        have h2 : (((-((polyToLaurentInv T).order)).toNat : ℕ) : ℤ) =
+            -((polyToLaurentInv T).order) := Int.toNat_of_nonneg hnonneg
+        omega
+      · simp [hm0]
+
+/-- **The Laurent embedding preserves nonvanishing.** For a field $K$ and a nonzero polynomial
+$T \in K[x]$, its image `polyToLaurentInv T` is nonzero in $K((x^{-1}))$. -/
+public theorem polyToLaurentInv_ne_zero (T : Polynomial K) (hT : T ≠ 0) :
+    polyToLaurentInv T ≠ 0 := by
+  have hcoeff : T.coeff T.natDegree ≠ 0 := by
+    rw [Polynomial.coeff_natDegree]
+    exact Polynomial.leadingCoeff_ne_zero.mpr hT
+  have ha0 : (-(T.natDegree : ℤ)) ≤ 0 := by omega
+  have htoNat : (-(-(T.natDegree : ℤ))).toNat = T.natDegree := by
+    simp [Int.toNat_natCast]
+  have hne_coeff : (polyToLaurentInv T).coeff (-(T.natDegree : ℤ)) ≠ 0 := by
+    simp only [coeff_polyToLaurentInv, ha0, ↓reduceIte, htoNat]
+    exact hcoeff
+  exact ne_zero_of_coeff_ne_zero hne_coeff
+
+/-- **Injectivity of the Laurent embedding.** A polynomial over a
+field is determined by its image in the Laurent series field. -/
+public theorem polyToLaurentInv_injective : Function.Injective (polyToLaurentInv (K := K)) := by
+  intro T1 T2 h
+  have hsub : polyToLaurentInv (T1 - T2) = 0 := by
+    rw [polyToLaurentInv_sub, h, sub_self]
+  have hzero : T1 - T2 = 0 := by
+    by_contra hne
+    exact polyToLaurentInv_ne_zero _ hne hsub
+  exact sub_eq_zero.mp hzero
+
+end
+
 /-- **The polynomial variable embeds as the Laurent variable.** Let $K$ be a field. The
 embedding $K[x] \to K((x^{-1}))$ sends the polynomial $x$ to the element $x$ of
 $K((x^{-1}))$.
@@ -185,6 +331,30 @@ def laurentConvDen (α : LaurentSeries K) : ℕ → LaurentSeries K
   | 0 => 0
   | 1 => 1
   | n + 2 => laurentPartialQuotient α (n + 1) * laurentConvDen α (n + 1) + laurentConvDen α n
+
+/-- **Convergent data at shifted index zero.** For a Laurent series $α$ over a
+field $K$, `laurentConvNum α 0 = 1` and `laurentConvDen α 0 = 0`.
+These are $P_{-1} = 1$ and $Q_{-1} = 0$ in the notation of Chaichana, Chitmung, and Laohakosol. -/
+theorem laurentConv_zero (α : LaurentSeries K) :
+    laurentConvNum α 0 = 1 ∧ laurentConvDen α 0 = 0 := ⟨rfl, rfl⟩
+
+/-- **Convergent data at shifted index one.** For a Laurent series $α$ over a
+field $K$, `laurentConvNum α 1 = laurentPartialQuotient α 0` and `laurentConvDen α 1 = 1`,
+i.e. $P_0 = b_0$, $Q_0 = 1$. -/
+theorem laurentConv_one (α : LaurentSeries K) :
+    laurentConvNum α 1 = laurentPartialQuotient α 0 ∧ laurentConvDen α 1 = 1 := ⟨rfl, rfl⟩
+
+/-- **Recurrence of the shifted convergent sequences.** Let $K$ be a field and
+$\alpha \in K((x^{-1}))$ have partial quotients $b_n$. For $n \ge 0$, the numerator and
+denominator at Lean index $n+2$ are
+$P_{n+1} = b_{n+1} P_n + P_{n-1}$ and $Q_{n+1} = b_{n+1} Q_n + Q_{n-1}$, respectively.
+The terms $P_j, Q_j$ use Lean index $j+1$, and $b_j$ uses index $j$. -/
+theorem laurentConv_succ_succ (α : LaurentSeries K) (n : ℕ) :
+    (laurentConvNum α (n + 2) =
+      laurentPartialQuotient α (n + 1) * laurentConvNum α (n + 1) + laurentConvNum α n) ∧
+    (laurentConvDen α (n + 2) =
+      laurentPartialQuotient α (n + 1) * laurentConvDen α (n + 1) + laurentConvDen α n) :=
+  ⟨rfl, rfl⟩
 
 /-- **The convergent $P_1 / Q_1$ of a Laurent series.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ have partial quotients $b_0, b_1, \dots$. Let $P_n$ and $Q_n$ be the

@@ -21,8 +21,9 @@ import Mathlib.Topology.Sequences
 /-!
 # Real interlacing and coefficientwise limits
 
-At fixed degrees, the real root lists have bounded coordinates. A common subsequence of both
-lists converges, preserving the weak inequalities. Evaluating the factorizations identifies
+For coefficientwise convergence to nonzero limit polynomials, if the degrees eventually equal
+those of the respective limits, the real root coordinates are bounded. A common subsequence of
+both lists converges, preserving the weak inequalities. Evaluating the factorizations identifies
 both limit lists with the roots, counted with multiplicity, of the corresponding limit
 polynomials. This proves the fixed-degree form of Fisk's Corollary 1.41 used in Kölbl's
 Proposition 3, without requiring the roots to be distinct.

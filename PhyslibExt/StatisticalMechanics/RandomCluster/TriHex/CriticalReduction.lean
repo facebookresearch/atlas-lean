@@ -273,6 +273,16 @@ lemma hexagonalFKCriticalPolynomial_eq_zero_of_phaseBoundary
 
 /-! ## C. Critical points from duality -/
 
+/-- For `q > 0`, `pcTri ∈ (0, 1)` and `pcHex = dualParam pcTri q`, the triangular critical cubic
+vanishes at the edge odds of `pcTri` iff the hexagonal cubic vanishes at those of `pcHex`. -/
+private lemma triangularFKCritical_iff_hexagonalFKCritical_of_dualParam
+    {q pcTri pcHex : ℝ} (hq : 0 < q) (hpcTri : pcTri ∈ Ioo (0 : ℝ) 1)
+    (hdual : dualParam pcTri q = pcHex) :
+    triangularFKCriticalPolynomial q (fkEdgeOdds pcTri) = 0 ↔
+      hexagonalFKCriticalPolynomial q (fkEdgeOdds pcHex) = 0 := by
+  simpa only [triangularFKCriticalSurface_diagonal, hexagonalFKCriticalSurface_diagonal, hdual]
+    using (triangularFKCriticalSurface_iff_hexagonal_dualParam hpcTri hpcTri hpcTri hq)
+
 lemma triHexCriticalPolynomials_of_dualThreshold_of_triangularPhase
     {q pcTri pcHex : ℝ}
     (hq : 0 < q)
@@ -283,12 +293,7 @@ lemma triHexCriticalPolynomials_of_dualThreshold_of_triangularPhase
       hexagonalFKCriticalPolynomial q (fkEdgeOdds pcHex) = 0 := by
   have htri := triangularFKCriticalPolynomial_eq_zero_of_phaseBoundary
     hpcTri hphase
-  have hproduct := fkEdgeOdds_mul_dualParam hpcTri.1 hpcTri.2 hq
-  rw [hdual] at hproduct
-  have hy : fkEdgeOdds pcTri ≠ 0 :=
-    div_ne_zero (ne_of_gt hpcTri.1) (by linarith [hpcTri.2])
-  exact ⟨htri,
-    hexagonalFKCritical_of_dual_triangular hy hproduct htri⟩
+  exact ⟨htri, (triangularFKCritical_iff_hexagonalFKCritical_of_dualParam hq hpcTri hdual).1 htri⟩
 
 lemma triHexCriticalPolynomials_of_dualThreshold_of_hexagonalPhase
     {q pcTri pcHex : ℝ}
@@ -301,12 +306,7 @@ lemma triHexCriticalPolynomials_of_dualThreshold_of_hexagonalPhase
       hexagonalFKCriticalPolynomial q (fkEdgeOdds pcHex) = 0 := by
   have hhex := hexagonalFKCriticalPolynomial_eq_zero_of_phaseBoundary
     hpcHex hphase
-  have hproduct := fkEdgeOdds_mul_dualParam hpcTri.1 hpcTri.2 hq
-  rw [hdual] at hproduct
-  have hyHex : fkEdgeOdds pcHex ≠ 0 :=
-    div_ne_zero (ne_of_gt hpcHex.1) (by linarith [hpcHex.2])
-  exact ⟨triangularFKCritical_of_dual_hexagonal hyHex hproduct hhex,
-    hhex⟩
+  exact ⟨(triangularFKCritical_iff_hexagonalFKCritical_of_dualParam hq hpcTri hdual).2 hhex, hhex⟩
 
 /-- Transfer hypothesis: subcritical exponential decay on the triangular lattice below `pcTri`
 implies it on the hexagonal lattice below `pcHex`. -/
@@ -388,12 +388,7 @@ lemma triHexCriticalPolynomials_one_of_starTriangle_of_dualThreshold
         Universality.starPatABC) :
     hexagonalFKCriticalPolynomial 1 (fkEdgeOdds pcHex) = 0 := by
   have htri := triangularFKCriticalPolynomial_one_of_starTriangle hpcTri hstt
-  have hproduct := fkEdgeOdds_mul_dualParam (q := (1 : ℝ))
-    hpcTri.1 hpcTri.2 (by norm_num)
-  rw [hdual] at hproduct
-  have hy : fkEdgeOdds pcTri ≠ 0 :=
-    div_ne_zero (ne_of_gt hpcTri.1) (by linarith [hpcTri.2])
-  exact hexagonalFKCritical_of_dual_triangular hy hproduct htri
+  exact (triangularFKCritical_iff_hexagonalFKCritical_of_dualParam one_pos hpcTri hdual).1 htri
 
 end PeriodicPlanar
 end FK

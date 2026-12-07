@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/OddDesignatedSummands.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a4c6bbbe72953c27aa5236ddab39570508318cdecf86968eee03f91b094286c2", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsWanted.lean when the odd-argument congruence was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the integral two-dissection of the odd designated-summand partition generating function. Also: Expose the initial counts, the Euler product substitution identity, and the fourth-power congruence for reuse. Also: Place the generic Euler-product lemmas in their own modules and restore the reciprocal-dissection credit."}
+  ]
+}
