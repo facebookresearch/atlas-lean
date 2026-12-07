@@ -33,22 +33,17 @@ and `F_A`, and let `(Vhat, Ahat)` be a coupling of `V` and `A` on one
 probability space (so `Vhat` has the law of `V` and `Ahat` has the law of `A`).
 Under the race model, the bimodal distribution function `F_VA` is triggered by
 whichever channel finishes first:
-`F_VA t = P(Vhat ≤ t or Ahat ≤ t) = F_V t + F_A t - Hhat(t, t)`, where `Hhat`
-is the joint distribution function of the coupling. Then for all `t ≥ 0`,
+`F_VA t = P(Vhat ≤ t or Ahat ≤ t)`. Then for all `t ≥ 0`,
 `max (F_V t) (F_A t) ≤ F_VA t ≤ min (F_V t + F_A t) 1`.
-The bounds are sharp: if `Vhat` and `Ahat` are comonotone (`Monovary Vhat Ahat`:
-their increments always agree in sign, maximal positive dependence) then
-`F_VA t = max (F_V t) (F_A t)`, and if they are countermonotone
-(`Antivary Vhat Ahat`: their increments always disagree in sign, maximal negative
-dependence) then
-`F_VA t = min (F_V t + F_A t) 1`; via Sklar's theorem these are the diagonal
-of the Fréchet–Hoeffding bounds `max (u + v - 1) 0 ≤ C(u, v) ≤ min u v`
-on the copula of the coupling.
+Moreover, if `Vhat` and `Ahat` are comonotone (`Monovary Vhat Ahat`: their increments always
+agree in sign) then `F_VA t = max (F_V t) (F_A t)`, and if they are countermonotone
+(`Antivary Vhat Ahat`: their increments always disagree in sign) then
+`F_VA t = min (F_V t + F_A t) 1`.
 
 Source: the inequality is due to J. O. Miller, "Divided attention: Evidence for coactivation with
 redundant signals", Cognitive Psychology 14 (1982), 247–279,
-https://doi.org/10.1016/0010-0285(82)90010-X. The coupling and copula presentation and the clauses
-on attaining the bounds follow H. Colonius, "An invitation to coupling and copulas: With
+https://doi.org/10.1016/0010-0285(82)90010-X. The coupling formulation and the clauses on attaining
+the bounds follow H. Colonius, "An invitation to coupling and copulas: With
 applications to multisensory modeling", Journal of Mathematical Psychology 74 (2016), 2–10,
 https://doi.org/10.1016/j.jmp.2016.02.004. Preprint version: arXiv:1511.05303 (2015), Section 3.1
 (Theorems 12 and 14), Section 3.5 (Example 16) and Section 4 (Example 20),
