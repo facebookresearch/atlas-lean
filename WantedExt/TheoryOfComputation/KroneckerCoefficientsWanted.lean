@@ -85,21 +85,20 @@ def schurRestriction (V W : Type*) [AddCommGroup V] [Module ℂ V]
   (schurAction (V ⊗[ℂ] W) eν).comp (tensorGL V W)
 
 /-- **Kronecker coefficients of the symmetric group.** For partitions `α`, `μ`, `ν` of `N`,
-`g(α, μ, ν)` is the multiplicity of the irreducible Specht representation `[ν]` in
-`[α] ⊗ [μ]`, and its complex cast is the average of the product of the three characters.
-Equivalently, it is the multiplicity of `V_α(ℂ^a) ⊗ V_μ(ℂ^b)` in the restriction of
-`V_ν(ℂ^a ⊗ ℂ^b)` to `GL_a × GL_b`. The height bounds express the
-standard indexing condition for irreducible polynomial `GL_r` representations; height is
-`colLen 0`. The labeling equivalences express that all three partitions have size `N`.
+`g(α, μ, ν)` is the multiplicity of the irreducible Specht representation `[ν]` in `[α] ⊗ [μ]`, and
+its complex cast is the average of the product of the three characters. The three complex Specht
+representations are irreducible. Let ℓ count rows. For natural numbers a,b with ℓ(α) ≤ a, ℓ(μ) ≤ b
+and ℓ(ν) ≤ ab, the external tensor product V_α(ℂ^a) ⊗ V_μ(ℂ^b) is irreducible for GL_a × GL_b, and
+its multiplicity in the restriction of V_ν(ℂ^a ⊗ ℂ^b) along (g,h) ↦ g ⊗ h is g(α,μ,ν). The height
+bounds express the standard indexing condition for irreducible polynomial `GL_r` representations;
+height is `colLen 0`. The labeling equivalences express that all three partitions have size `N`.
 
 Sources: P. Bürgisser, C. Ikenmeyer, G. Panova, *No occurrence obstructions in geometric
 complexity theory*, J. Amer. Math. Soc. 32 (2019), 163–193, §1, arXiv:1604.06431;
 C. Ikenmeyer, K. D. Mulmuley, M. Walter, *On vanishing of Kronecker coefficients*,
 Comput. Complexity 26 (2017), 949–992, arXiv:1507.02955;
 C. Ikenmeyer, G. Panova, *Rectangular Kronecker coefficients and plethysms in geometric
-complexity theory*, Adv. Math. 319 (2017), 40–66.
-The rectangular determinant-orbit application uses symmetric rectangular coefficients for
-exact orbit multiplicities, as distinguished in the first source, §1(b). -/
+complexity theory*, Adv. Math. 319 (2017), 40–66. -/
 public theorem_wanted kronecker_coefficients {N : ℕ} {α μ ν : YoungDiagram}
     (eα : Fin N ≃ Cell α) (eμ : Fin N ≃ Cell μ) (eν : Fin N ≃ Cell ν) :
     (relabel α eα).IsIrreducible ∧ (relabel μ eμ).IsIrreducible ∧
