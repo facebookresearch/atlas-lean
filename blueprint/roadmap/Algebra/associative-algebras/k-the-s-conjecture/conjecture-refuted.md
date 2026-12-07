@@ -2,7 +2,7 @@
 
 There exist a ring $R$ (associative, with identity) and nil left
 ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that the sum
-$I + J$ is not nil. **This is open.** It is posed in G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig reduzibel ist, *Math. Z.* 32 (1930), 161–186; see A. Smoktunowicz, Some results in noncommutative ring theory, *Proc. ICM Madrid 2006*, Vol. II, EMS (2006), 259–269, Section 2.
+$I + J$ is not nil. The conjecture it negates, Köthe's conjecture, is posed in G. Köthe, Die Struktur der Ringe, deren Restklassenring nach dem Radikal vollständig reduzibel ist, *Math. Z.* 32 (1930), 161–186; see A. Smoktunowicz, Some results in noncommutative ring theory, *Proc. ICM Madrid 2006*, Vol. II, EMS (2006), 259–269, Section 2.
 
 ## Sources
 

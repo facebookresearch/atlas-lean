@@ -1,6 +1,6 @@
 # Conjecture holds
 
-Whether every set $A\subset\mathbb{R}$ of positive measure contains an affine copy of $\{1,\frac{1}{2},\frac{1}{4},\ldots\}$, the dyadic case of the Erdős similarity problem, is open. It is posed in B. Green, 100 open problems, Problem 94, https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf.
+Whether every set $A\subset\mathbb{R}$ of positive measure contains an affine copy of $\{1,\frac{1}{2},\frac{1}{4},\ldots\}$, the dyadic case of the Erdős similarity problem, is posed in B. Green, 100 open problems, Problem 94, https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf.
 
 Source: OpenAI, "The geometric case of the Erdos
 similarity conjecture" (Oct 5 2026); "The dyadic case..." (Sep 25 2026),
