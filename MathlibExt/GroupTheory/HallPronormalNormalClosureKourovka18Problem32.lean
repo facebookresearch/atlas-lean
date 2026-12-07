@@ -57,8 +57,9 @@ namespace MathlibExt.GroupTheory.HallPronormalNormalClosureKourovka18Problem32Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.32 (E. P.
-Vdovin, D. O. Revin). UnsolvedMath record UM-00701461 (`KOU-18.32`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Vdovin, D. O. Revin). UnsolvedMath record UM-00701461 (`KOU-18.32`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A Hall subgroup `H` has `|H|` coprime to `|G : H|`. `H` is pronormal in `K` when, for every `g ∈ K`,
 `H` and `H^g` are conjugate by an element of `⟨H, H^g⟩`; conjugation is written with `MulAut.conj`,
