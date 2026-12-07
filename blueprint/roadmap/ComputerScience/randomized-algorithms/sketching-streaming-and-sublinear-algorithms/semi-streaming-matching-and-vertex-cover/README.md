@@ -10,3 +10,5 @@
 - [Space lower bound for beating 1/(1 + ln 2) in single-pass edge-arrival matching](edge-arrival-matching-space-lower-bound.md)
 - [Bernstein's (2/3 - eps)-approximate matching in random-order semi-streams](random-order-streaming-two-thirds-matching.md)
 - [Beating two-thirds for random-order streaming matching](beating-two-thirds-random-order-matching.md)
+- [Semi-streaming connectivity via a spanning forest](semi-streaming-spanning-forest-connectivity.md)
+- [Semi-streaming bipartiteness testing](semi-streaming-bipartiteness.md)
