@@ -9,7 +9,7 @@ Replace $F_k$ by a random function using PRF security; a polynomial-time prepara
 ## Depends on
 
 - [Pseudorandom quantum state generators](pseudorandom-quantum-states.md)
-- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
+- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/prfsecure.md)
 - [Haar-random states and t-copy indistinguishability](haar-random-states.md)
 
 ## Sources

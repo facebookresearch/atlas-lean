@@ -8,7 +8,7 @@ Functions of $B_2$-complexity below $2n-2$ have a structural weakness (gate elim
 
 ## Depends on
 
-- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-functions/prfsecure.md)
+- [Asymptotic PRF security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-functions/prfsecure.md)
 - [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
 
 ## Sources

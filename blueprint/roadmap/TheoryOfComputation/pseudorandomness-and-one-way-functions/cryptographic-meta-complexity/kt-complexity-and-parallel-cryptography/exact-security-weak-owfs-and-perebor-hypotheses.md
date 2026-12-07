@@ -27,7 +27,7 @@ Both directions follow the Liu–Pass template with tight parameters. From a wea
 ## Proof depends on
 
 - [Conditionally entropy-preserving pseudorandom generators from one-way functions](../../meta-complexity-and-one-way-functions/conditionally-entropy-preserving-prgs.md)
-- [Degree-3 decomposable randomized encodings of log-depth computations](../../../../ComputerScience/cryptography/public-key/obfuscation-and-witness-encryption/compact-functional-encryption-to-obfuscation/nc0-randomized-encoding.md)
+- [Degree-3 decomposable randomized encodings of log-depth computations](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/obfuscation-and-witness-encryption/compact-functional-encryption-to-obfuscation/nc0-randomized-encoding.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ In *rational secret sharing*, $n$ parties hold shares of a secret under a $(t, n
 
 ## Depends on
 
-- [Verifiable secret sharing](../../../ComputerScience/cryptography/signatures-and-protocols/secure-multiparty-computation/verifiable-secret-sharing.md)
+- [Verifiable secret sharing](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/secure-multiparty-computation/verifiable-secret-sharing.md)
 - [Strategic Game](../../not-yet-classified/part-02/strategic-game/strategic-game.md)
 
 ## Sources

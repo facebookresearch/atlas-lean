@@ -10,7 +10,7 @@ The oracle provides an $\mathsf{NP}$-complete language's solutions (so $\mathsf{
 
 - [Pseudorandom quantum state generators](pseudorandom-quantum-states.md)
 - [Impagliazzo's five worlds](../impagliazzo-s-five-worlds/impagliazzo-five-worlds.md)
-- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/public-key/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
+- [Black-box constructions and oracle separations](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/hardness-assumptions/black-box-constructions-and-oracle-separations.md)
 
 ## Sources
 

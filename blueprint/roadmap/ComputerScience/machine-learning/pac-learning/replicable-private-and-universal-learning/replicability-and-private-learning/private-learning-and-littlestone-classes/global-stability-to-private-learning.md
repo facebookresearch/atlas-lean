@@ -19,8 +19,8 @@ With high probability $h_D$ appears in at least an $\eta/2$ fraction of the $k$ 
 
 ## Proof depends on
 
-- [The Laplace mechanism is differentially private](../../../../../cryptography/laplace-and-exponential-mechanisms/laplace-mechanism-differentially-private.md)
-- [Utility of the exponential mechanism](../../../../../cryptography/laplace-and-exponential-mechanisms/exp-mechanism-utility.md)
+- [The Laplace mechanism is differentially private](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/laplace-mechanism-differentially-private.md)
+- [Utility of the exponential mechanism](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/exp-mechanism-utility.md)
 
 ## Sources
 

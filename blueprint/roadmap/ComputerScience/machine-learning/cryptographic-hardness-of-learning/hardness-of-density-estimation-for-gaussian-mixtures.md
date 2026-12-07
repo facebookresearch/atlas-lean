@@ -24,7 +24,7 @@ A good expansion adds pages for:
 
 - [Homogeneous continuous learning with errors (hCLWE)](homogeneous-continuous-lwe.md)
 - [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
-- [Distinguishing advantage](../../cryptography/security-games/games-and-advantages/advantage.md)
+- [Distinguishing advantage](../../cryptography/security-games-and-reductions/games-and-advantages/advantage.md)
 
 ## Proof depends on
 

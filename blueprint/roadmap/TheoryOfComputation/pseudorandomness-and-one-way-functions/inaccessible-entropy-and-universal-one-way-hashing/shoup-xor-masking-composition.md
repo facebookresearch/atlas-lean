@@ -12,7 +12,7 @@ A cascade collision on the committed target produces a collision at some step $i
 
 ## Depends on
 
-- [Target collision resistance](../../../ComputerScience/cryptography/security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
+- [Target collision resistance](../../../ComputerScience/cryptography/idealized-models-and-hardness-assumptions/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 

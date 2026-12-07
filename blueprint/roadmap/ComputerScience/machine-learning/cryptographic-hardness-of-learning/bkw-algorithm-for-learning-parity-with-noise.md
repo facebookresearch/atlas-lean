@@ -20,11 +20,11 @@ Failure events. The hit indicators of the $R$ batches are independent with a com
 
 ## Depends on
 
-- [Learning parity with noise](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/learning-parity-with-noise.md)
+- [Learning parity with noise](../../cryptography/lattice-post-quantum-and-advanced-encryption/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/learning-parity-with-noise.md)
 
 ## Proof depends on
 
-- [Piling-up lemma](../../cryptography/symmetric-key/piling-up-lemma-and-toy-substitution-permutation/piling-up.md)
+- [Piling-up lemma](../../cryptography/pseudorandomness-and-block-ciphers/piling-up-lemma-and-toy-substitution-permutation/piling-up.md)
 - [Two-sided Hoeffding inequality for Bernoulli sums](../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
 
 ## Sources

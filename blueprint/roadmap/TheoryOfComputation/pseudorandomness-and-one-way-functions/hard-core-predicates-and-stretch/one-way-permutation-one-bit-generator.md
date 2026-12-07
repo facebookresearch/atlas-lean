@@ -10,11 +10,11 @@ Since $f$ is a permutation, $f(s)$ is uniform, so a distinguisher between $G(s)$
 
 - [Hard-core predicate of a function](hard-core-predicate.md)
 - [One-way permutation families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-permutation.md)
-- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/prgsecure.md)
+- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/prgsecure.md)
 
 ## Proof depends on
 
-- [Predicting a hidden bit from a distinguishing test](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/predicting-a-bit-from-a-distinguishing-test.md)
+- [Predicting a hidden bit from a distinguishing test](../../../ComputerScience/cryptography/security-games-and-reductions/computational-indistinguishability-of-ensembles/predicting-a-bit-from-a-distinguishing-test.md)
 - [Goldreich–Levin for arbitrary one-way functions](goldreich-levin-for-arbitrary-one-way-functions.md)
 
 ## Sources

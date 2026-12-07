@@ -15,7 +15,7 @@ The following forms are derived here and are not stated in the cited sources. It
 ## Depends on
 
 - [Hockey-stick divergence](hockey-stick-divergence.md)
-- [Differential privacy](../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
+- [Differential privacy](../../../ComputerScience/security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 
 ## Sources
 

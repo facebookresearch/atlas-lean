@@ -9,12 +9,12 @@ Replace $Q$ by a $\gamma$-cover $Q'$ under the uniform measure, of size $(41/\ga
 ## Depends on
 
 - [Smoothed adversaries in online learning](smoothed-adversary.md)
-- [Differential privacy](../../../cryptography/differential-privacy/differentially-private.md)
+- [Differential privacy](../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 - [Private learning requires log-star of the Littlestone dimension samples](../../pac-learning/replicable-private-and-universal-learning/replicability-and-private-learning/private-learning-and-littlestone-classes/private-learning-requires-log-star-littlestone.md)
 
 ## Proof depends on
 
-- [Private multiplicative weights answers exponentially many counting queries](../../../cryptography/privacy-accounting-lower-bounds-and-private-learning/fingerprinting-lower-bounds-and-adaptive-data-analysis/private-multiplicative-weights.md)
+- [Private multiplicative weights answers exponentially many counting queries](../../../security-and-privacy/differential-privacy-and-private-ml/privacy-accounting-lower-bounds-and-private-learning/fingerprinting-lower-bounds-and-adaptive-data-analysis/private-multiplicative-weights.md)
 
 ## Sources
 

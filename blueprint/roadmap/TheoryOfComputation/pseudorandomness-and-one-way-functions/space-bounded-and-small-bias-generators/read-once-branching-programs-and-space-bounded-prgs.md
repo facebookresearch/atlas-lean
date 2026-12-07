@@ -6,7 +6,7 @@ $$\bigl|\Pr[P(G(U_d)) = 1] - \Pr[P(U_\ell) = 1]\bigr| \le \varepsilon.$$
 
 ## Depends on
 
-- [Distinguishing advantage](../../../ComputerScience/cryptography/security-games/games-and-advantages/advantage.md)
+- [Distinguishing advantage](../../../ComputerScience/cryptography/security-games-and-reductions/games-and-advantages/advantage.md)
 
 ## Sources
 

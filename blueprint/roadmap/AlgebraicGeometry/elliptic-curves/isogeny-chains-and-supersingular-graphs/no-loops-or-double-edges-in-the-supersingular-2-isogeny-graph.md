@@ -7,13 +7,13 @@ Let $p$ be a prime with $p\equiv 1\pmod{840}$, where $840=2^3\cdot3\cdot5\cdot7$
 1. $E$ has no endomorphism of degree $2$; equivalently, $E/H\not\cong E$ for every subgroup $H$ of order $2$;
 2. if $H\ne H'$ are subgroups of order $2$ of $E(\bar{\mathbb{F}}_p)$, then $E/H\not\cong E/H'$.
 
-Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism group $\{\pm1\}$, so the [supersingular $2$-isogeny graph](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md), whose edges from a curve are its three subgroups of order $2$ (kernels, not neighbouring $j$-invariants), is undirected, $3$-regular and simple.
+Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism group $\{\pm1\}$, so the [supersingular $2$-isogeny graph](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md), whose edges from a curve are its three subgroups of order $2$ (kernels, not neighbouring $j$-invariants), is undirected, $3$-regular and simple.
 
 ## Depends on
 
 - [Supersingular elliptic curves](../supersingular-elliptic-curves/is-supersingular.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
-- [Supersingular l-isogeny graphs](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
+- [Supersingular l-isogeny graphs](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
 
 ## Proof depends on
 
@@ -22,8 +22,8 @@ Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism grou
 - [Supersingularity is an isogeny invariant](../isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
 - [Multiplication by m has degree m squared](../isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
-- [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
-- [The quaternion algebra ramified at p and infinity and its maximal orders](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/quaternion-algebra-bp.md)
+- [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
+- [The quaternion algebra ramified at p and infinity and its maximal orders](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/quaternion-algebra-bp.md)
 
 ## Expansion
 

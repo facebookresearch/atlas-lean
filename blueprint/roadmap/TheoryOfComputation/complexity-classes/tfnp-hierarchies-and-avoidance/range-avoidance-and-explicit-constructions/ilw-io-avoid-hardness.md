@@ -11,7 +11,7 @@ From an instance of a $\mathrm{coNP}$-complete problem one builds expanding circ
 ## Depends on
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
+- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/program-obfuscation/indistinguishability-and-virtual-black-box.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ For a $[0,1]$-valued function $f$, $\mathbb{E}[f(A(S))] = \int_0^1 \Pr[f(A(S)) >
 
 ## Depends on
 
-- [Differential privacy](../../../../cryptography/differential-privacy/differentially-private.md)
+- [Differential privacy](../../../../security-and-privacy/differential-privacy-and-private-ml/differential-privacy/differentially-private.md)
 - [Uniform stability](../is-uniformly-stable.md)
 
 ## Proof depends on

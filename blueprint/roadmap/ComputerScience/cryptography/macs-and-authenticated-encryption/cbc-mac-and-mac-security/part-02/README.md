@@ -1,0 +1,18 @@
+# Part 2 of 2
+
+- [Nonce Respecting](nonce-respecting.md)
+- [The pair adversary of Lemma 7.1](pair-of-batch.md)
+- [PRF(UHF) composition, multi-query form](prf-advantage-prf-uhf-le-batch.md)
+- [PRF(UHF) composition](prf-advantage-prf-uhf-le.md)
+- [PRF-based MACs resist verification queries without a multiplicative loss](prf-mac-with-verification-queries.md)
+- [The PRF adversary in the real world](prf-real-prf-uhf.md)
+- [The PRF adversary of Theorem 7.7](prf-reduction.md)
+- [PRF(UHF) composition](prf-uhf.md)
+- [The queries of an oracle algorithm, as its output](query-log.md)
+- [Run MACVerification](run-macverification.md)
+- [Running the query log](run-query-log.md)
+- [Sign Then Verify](sign-then-verify.md)
+- [To Verification](to-verification.md)
+- [Verification queries do not weaken strong MAC security](verification-queries-equivalence.md)
+- [Single pairs bound multi-query collisions](win-prob-batch-collision-game-le.md)
+- [A statistical universal hash function resists every pair adversary](win-prob-pair-collision-game-le.md)

@@ -9,8 +9,8 @@ where $H(B_n \mid X_n)$ is the conditional Shannon entropy. That is, efficient p
 ## Depends on
 
 - [Conditional entropy of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
-- [Computational pseudoentropy](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/computational-pseudoentropy.md)
+- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Computational pseudoentropy](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/computational-pseudoentropy.md)
 
 ## Sources
 

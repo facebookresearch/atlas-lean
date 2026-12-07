@@ -15,9 +15,9 @@ The proof follows the GapMCSP argument with indistinguishability-secure randomiz
 
 - [Levin reductions (witness-preserving many-one reductions)](levin-reductions.md)
 - [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/program-obfuscation/indistinguishability-and-virtual-black-box.md)
+- [Indistinguishability and virtual black-box obfuscation](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/program-obfuscation/indistinguishability-and-virtual-black-box.md)
 - [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Learning with errors](../../../../ComputerScience/cryptography/public-key/hardness-assumptions/learning-with-errors.md)
+- [Learning with errors](../../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/hardness-assumptions/learning-with-errors.md)
 
 ## Proof depends on
 

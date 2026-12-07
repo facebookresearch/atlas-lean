@@ -13,7 +13,7 @@ A pure private learner is a distribution over hypotheses with the property that 
 
 ## Proof depends on
 
-- [Utility of the exponential mechanism](../../../../../cryptography/laplace-and-exponential-mechanisms/exp-mechanism-utility.md)
+- [Utility of the exponential mechanism](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/exp-mechanism-utility.md)
 
 ## Sources
 

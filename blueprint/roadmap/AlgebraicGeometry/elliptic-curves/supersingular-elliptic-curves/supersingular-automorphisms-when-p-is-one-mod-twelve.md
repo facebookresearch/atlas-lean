@@ -1,6 +1,6 @@
 # Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12
 
-When $p\equiv1\pmod{12}$, the curves with $j=0$ and $j=1728$ are ordinary in characteristic $p$, so every supersingular curve has automorphism group $\{\pm1\}$. This is why the [supersingular isogeny graph](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md), whose edges are kernels, can then be drawn undirected.
+When $p\equiv1\pmod{12}$, the curves with $j=0$ and $j=1728$ are ordinary in characteristic $p$, so every supersingular curve has automorphism group $\{\pm1\}$. This is why the [supersingular isogeny graph](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md), whose edges are kernels, can then be drawn undirected.
 
 Let $p$ be a prime with $p\equiv1\pmod{12}$ and $\bar{\mathbb{F}}_p$ an algebraic closure of $\mathbb{F}_p$. Then the elliptic curves over $\bar{\mathbb{F}}_p$ with $j=0$ and with $j=1728$ are not [supersingular](is-supersingular.md), and every supersingular elliptic curve $E$ over $\bar{\mathbb{F}}_p$ has $\operatorname{Aut}(E)=\{\pm1\}$. Consequently, for every prime $\ell\ne p$ and supersingular $E$, $E'$, the number of subgroups of order $\ell$ of $E$ with quotient isomorphic to $E'$ equals the number of subgroups of order $\ell$ of $E'$ with quotient isomorphic to $E$.
 
@@ -8,7 +8,7 @@ Let $p$ be a prime with $p\equiv1\pmod{12}$ and $\bar{\mathbb{F}}_p$ an algebrai
 
 - [Supersingular elliptic curves](is-supersingular.md)
 - [Automorphism groups of elliptic curves](../automorphism-group-of-an-elliptic-curve.md)
-- [Supersingular l-isogeny graphs](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
+- [Supersingular l-isogeny graphs](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/supersingular-isogeny-graph.md)
 
 ## Proof depends on
 

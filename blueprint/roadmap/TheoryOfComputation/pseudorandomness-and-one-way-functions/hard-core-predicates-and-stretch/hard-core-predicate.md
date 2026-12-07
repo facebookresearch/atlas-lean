@@ -8,7 +8,7 @@ is negligible in $n$. A function with a hard-core predicate need not be one-way 
 
 ## Depends on
 
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 - [Negligible functions](../../complexity-classes/time-and-space-complexity-classes/negligible.md)
 
 ## Sources

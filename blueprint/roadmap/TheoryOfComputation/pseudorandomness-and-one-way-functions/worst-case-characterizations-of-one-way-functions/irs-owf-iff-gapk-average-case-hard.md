@@ -20,7 +20,7 @@ Item 1 implies item 3 because a pseudorandom generator stretching $n^{\varepsilo
 ## Proof depends on
 
 - [Ilango–Ren–Santhanam: a coding theorem plus average-case hardness of additive approximation yields one-way functions](irs-coding-theorem-plus-hardness-gives-owf.md)
-- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
+- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
 - [Few strings have small complexity](../../kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
 
 ## Sources

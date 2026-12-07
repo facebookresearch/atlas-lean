@@ -16,12 +16,12 @@ Items 2, 3, 4 are successively weaker, and item 1 implies item 2 because a one-w
 ## Depends on
 
 - [One-way functions exist](../impagliazzo-s-five-worlds/owfexists.md)
-- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/signatures-and-protocols/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
+- [Zero-knowledge interactive proofs](../../../ComputerScience/cryptography/zero-knowledge-snarks-and-mpc/zero-knowledge-and-arguments/zero-knowledge-interactive-proofs.md)
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 
 ## Proof depends on
 
-- [Goldreich–Micali–Wigderson: zero-knowledge proofs for NP from one-way functions](../../../ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/commitments-and-zero-knowledge-for-np/gmw-zero-knowledge-for-np.md)
+- [Goldreich–Micali–Wigderson: zero-knowledge proofs for NP from one-way functions](../../../ComputerScience/cryptography/signatures-and-commitments/commitment-schemes/commitments-and-zero-knowledge-for-np/gmw-zero-knowledge-for-np.md)
 - [Computational knowledge complexity k(n) of an interactive proof](computational-knowledge-complexity.md)
 - [Auxiliary-input one-way functions](auxiliary-input-one-way-functions.md)
 - [Ilango–Ren–Santhanam: one-way functions exist iff GapMCSP is average-case hard on some locally samplable distribution](irs-owf-iff-gapmcsp-hard-on-local-distribution.md)

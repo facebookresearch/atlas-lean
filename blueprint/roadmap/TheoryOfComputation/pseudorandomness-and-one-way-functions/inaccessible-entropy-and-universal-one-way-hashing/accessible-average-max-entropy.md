@@ -11,7 +11,7 @@ $F$ has *inaccessible entropy* $\Delta(n)$ if its accessible average max-entropy
 ## Depends on
 
 - [Real sample entropy of a function](real-sample-entropy.md)
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 - [Negligible functions](../../complexity-classes/time-and-space-complexity-classes/negligible.md)
 
 ## Sources

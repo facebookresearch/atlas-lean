@@ -9,13 +9,13 @@ For the correct grid point, the three extractions are replaced by uniform string
 ## Depends on
 
 - [Samplable pseudoentropy pair with a prediction gap](samplable-pseudoentropy-pair.md)
-- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/prgsecure.md)
+- [Asymptotic PRG security relative to a class of distinguishers](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/prgsecure.md)
 
 ## Proof depends on
 
 - [Uniform hard-core lemma: dense masks fooling efficient sequence tests](uniform-hard-core-lemma-dense-masks.md)
 - [Extraction from many independent samples with public side information](repeated-extraction-with-side-information.md)
-- [XOR of independently seeded generators is pseudorandom if one is](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generator-attacks-and-transformations/xor-of-independently-seeded-generators.md)
+- [XOR of independently seeded generators is pseudorandom if one is](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generator-attacks-and-transformations/xor-of-independently-seeded-generators.md)
 - [Stretch amplification of a one-bit pseudorandom generator](../hard-core-predicates-and-stretch/prg-stretch-amplification.md)
 
 ## Sources

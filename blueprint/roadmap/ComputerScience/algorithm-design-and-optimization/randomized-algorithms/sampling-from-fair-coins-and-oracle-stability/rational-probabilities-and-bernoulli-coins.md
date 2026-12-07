@@ -8,7 +8,7 @@ Induction on the program: the probability of an output is an average, with ratio
 
 ## Depends on
 
-- [Probabilistic oracle program and its semantics against a stateful handler](../../../cryptography/security-games/probabilistic-oracle-programs/probabilistic-oracle-program.md)
+- [Probabilistic oracle program and its semantics against a stateful handler](../../../cryptography/security-games-and-reductions/probabilistic-oracle-programs/part-02/probabilistic-oracle-program.md)
 
 ## Proof depends on
 

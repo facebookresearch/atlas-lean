@@ -20,7 +20,7 @@ For example, for $p=2$ the only class has $j=0$ and $24$ automorphisms; for $p=3
 
 ## Proof depends on
 
-- [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
+- [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/lattice-post-quantum-and-advanced-encryption/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
 
 ## Expansion
 

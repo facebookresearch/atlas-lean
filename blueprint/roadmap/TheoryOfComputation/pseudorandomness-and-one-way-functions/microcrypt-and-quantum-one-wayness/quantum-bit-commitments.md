@@ -4,7 +4,7 @@ A *non-interactive quantum bit commitment in canonical form* is a pair of quantu
 
 ## Depends on
 
-- [The binding experiment](../../../ComputerScience/cryptography/signatures-and-protocols/commitment-schemes/the-computational-binding-game-for-keyed-commitm/binding-game.md)
+- [The binding experiment](../../../ComputerScience/cryptography/signatures-and-commitments/commitment-schemes/the-computational-binding-game-for-keyed-commitm/binding-game.md)
 - [Monotonicity of fidelity under channels](../../../QuantumInformation/quantum-operations/monotonicity-of-fidelity-under-channels.md)
 - [BQP](../../complexity-classes/time-and-space-complexity-classes/bqp.md)
 

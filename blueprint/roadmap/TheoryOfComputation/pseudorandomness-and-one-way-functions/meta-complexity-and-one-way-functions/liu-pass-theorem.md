@@ -14,7 +14,7 @@ For (a) implies (c): from a one-way function build a pseudorandom generator; str
 ## Proof depends on
 
 - [Yao's amplification: weak one-way functions yield strong one-way functions](../one-way-function-transformations/yao-weak-to-strong-amplification.md)
-- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
+- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
 
 ## Sources
 

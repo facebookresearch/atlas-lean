@@ -14,7 +14,7 @@ A class $G$ is **irreducible** if for every point $x$ some label $b$ keeps the L
 ## Proof depends on
 
 - [Finite Littlestone dimension implies private learnability](littlestone-classes-are-privately-learnable.md)
-- [The exponential mechanism is differentially private](../../../../../cryptography/laplace-and-exponential-mechanisms/exp-mechanism-differentially-private.md)
+- [The exponential mechanism is differentially private](../../../../../security-and-privacy/differential-privacy-and-private-ml/laplace-and-exponential-mechanisms/exp-mechanism-differentially-private.md)
 
 ## Sources
 

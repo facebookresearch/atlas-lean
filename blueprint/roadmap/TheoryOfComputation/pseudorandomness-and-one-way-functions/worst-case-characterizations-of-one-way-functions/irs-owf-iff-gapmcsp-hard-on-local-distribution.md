@@ -21,7 +21,7 @@ Item 1 implies item 3: a pseudorandom function family yields an $N^{\delta}$-loc
 ## Proof depends on
 
 - [Ilango–Ren–Santhanam: a coding theorem plus average-case hardness of additive approximation yields one-way functions](irs-coding-theorem-plus-hardness-gives-owf.md)
-- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
+- [Pseudorandom generators exist if and only if one-way functions exist](../../../ComputerScience/cryptography/pseudorandomness-and-block-ciphers/pseudorandom-generators/pseudorandom-generators-exist-if-and-only-if.md)
 - [Razborov-Rudich: the natural proofs barrier](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/razborov-rudich-natural-proofs.md)
 
 ## Sources

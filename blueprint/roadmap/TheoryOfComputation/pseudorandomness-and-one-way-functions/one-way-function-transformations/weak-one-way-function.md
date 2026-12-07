@@ -9,7 +9,7 @@ Any preimage counts as a success. A (strongly) one-way function is one for which
 ## Depends on
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
+- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games-and-reductions/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 
 ## Sources
 

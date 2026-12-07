@@ -12,12 +12,12 @@ Hybrid over the queries: the $i$-th hybrid answers the first $i$ queries with $O
 
 ## Depends on
 
-- [Probabilistic oracle program and its semantics against a stateful handler](../../../cryptography/security-games/probabilistic-oracle-programs/probabilistic-oracle-program.md)
+- [Probabilistic oracle program and its semantics against a stateful handler](../../../cryptography/security-games-and-reductions/probabilistic-oracle-programs/part-02/probabilistic-oracle-program.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
-- [Hybrid argument](../../../cryptography/security-games/games-and-advantages/advantage-le-sum.md)
+- [Hybrid argument](../../../cryptography/security-games-and-reductions/games-and-advantages/advantage-le-sum.md)
 
 ## Sources
 

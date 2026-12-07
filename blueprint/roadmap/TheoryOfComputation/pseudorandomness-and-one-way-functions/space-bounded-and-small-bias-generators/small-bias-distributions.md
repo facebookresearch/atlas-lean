@@ -8,7 +8,7 @@ A generator is an *$\varepsilon$-bias generator* if its output on a uniform seed
 
 ## Depends on
 
-- [Distinguishing advantage](../../../ComputerScience/cryptography/security-games/games-and-advantages/advantage.md)
+- [Distinguishing advantage](../../../ComputerScience/cryptography/security-games-and-reductions/games-and-advantages/advantage.md)
 
 ## Sources
 
