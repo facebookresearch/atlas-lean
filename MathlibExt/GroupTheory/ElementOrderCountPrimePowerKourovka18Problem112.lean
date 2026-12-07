@@ -27,7 +27,7 @@ prime-power order.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.112 (W. J.
-Shi). UnsolvedMath record UM-00701540 (`KOU-18.112`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00701540 (`KOU-18.112`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Element orders are `orderOf`; the identity has order `1 = p⁰`, so the conclusion is stated for
 non-identity elements (`IsPrimePow` excludes `1`).
