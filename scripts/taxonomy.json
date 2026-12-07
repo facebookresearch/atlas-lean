@@ -23153,6 +23153,7 @@
   "WantedExt/Biology/Neuroscience/PulseCoupledSynchronyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/Neuroscience/SiegertFormulaWanted": {"to": "Biology/mathematical-neuroscience", "title": "Siegert mean first-passage formula"},
   "WantedExt/Biology/Neuroscience/SpikeTriggeredAverageWanted": {"to": "Biology/mathematical-neuroscience", "title": "Consistency of the spike-triggered average"},
+  "WantedExt/Biology/NoisePowerSpectralDensityWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
   "WantedExt/Biology/Omics/ConfoundedGLMErrorBoundsWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Confounded exponential-family GLMs"},
   "WantedExt/Biology/OneStepControllabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/OneThirdPowerLawWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
