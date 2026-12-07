@@ -20,7 +20,7 @@ with $\bar\gamma=\frac1C\sum_c\gamma_c$. Only the deviation $\gamma_c-\bar\gamma
 
 $$\operatorname{Var}\bigl(\varepsilon_{ic}-\bar\varepsilon_{i\cdot}\bigr)=\sigma^2(1-\rho)\Bigl(1-\frac1C\Bigr),$$
 
-so the noise in the specific component falls as the cross-context noise correlation $\rho$ rises.
+so the noise in the specific component does not increase as the cross-context noise correlation $\rho$ rises.
 
 ## Depends on
 
@@ -28,10 +28,10 @@ so the noise in the specific component falls as the cross-context noise correlat
 
 ## Expansion
 
-Items 1 and 2 are the one-way analysis-of-variance identity with individuals as groups: the specific deviations sum to zero within each individual, which kills the cross term. Item 3 is linearity of the context average. For item 4, $\operatorname{Var}\bar\varepsilon_{i\cdot}=\operatorname{Cov}(\varepsilon_{ic},\bar\varepsilon_{i\cdot})=\sigma^2[1+(C-1)\rho]/C$, so $\operatorname{Var}(\varepsilon_{ic}-\bar\varepsilon_{i\cdot})=\sigma^2-\sigma^2[1+(C-1)\rho]/C$. This is the mechanism behind the source's remark that the power to detect context specificity increases with the correlation of intra-individual noise. Items 2 to 4 are derived here from the stated definitions. With missing contexts the same construction, averaging over the contexts observed for each individual, keeps the within-individual zero-sum property but the scaling constants change.
+The source notes that its decomposition has "the property that as the correlation of intra-individual noise across contexts increases, the power to detect context-specificity also increases" (Methods, "A formal description of CONTENT").
 
-The source contrasts this with a per-gene linear mixed model (orthogonal tissue decomposition), whose posterior-mean random intercept plays the role of the shared component; the source states that the two decompositions coincide in the infinite-sample limit.
+The source compares this decomposition with orthogonal tissue decomposition (OTD), for which "a mixed effects model is fit as follows: an individual’s expression across all tissues is set as the outcome, the shared expression is modeled as a random individual-level intercept and is estimated using the posterior mean, and the specific expression is treated as the residuals from the fit model (after adjusting for covariates). Under infinite sample sizes, the components of OTD are equivalent to CONTENT(Shared) and CONTENT(Specific)." (Methods, "Comparison to other methods").
 
 ## Sources
 
-- M. Thompson, M. G. Gordon, A. Lu, A. Tandon, E. Halperin, A. Gusev, C. J. Ye, B. Balliu and N. Zaitlen, "Multi-context genetic modeling of transcriptional regulation resolves novel disease loci", Nature Communications 13 (2022), 5704, Methods ("Decomposing multilevel data", Equations (1) to (5)), <https://doi.org/10.1038/s41467-022-33212-0> (PMC9519579).
+- M. Thompson, M. G. Gordon, A. Lu, A. Tandon, E. Halperin, A. Gusev, C. J. Ye, B. Balliu and N. Zaitlen, "Multi-context genetic modeling of transcriptional regulation resolves novel disease loci", Nature Communications 13 (2022), 5704, Methods ("Decomposing multilevel data", Equations (1) to (5); "A formal description of CONTENT"; "Comparison to other methods"), <https://doi.org/10.1038/s41467-022-33212-0> (PMC9519579).
