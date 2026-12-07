@@ -283,7 +283,11 @@ theorem le_edgeCount_starGraph (C n : Nat) (hn : C + 2 ≤ n) :
       exact Prod.ext (Fin.ext (by dsimp only; omega)) rfl
 
 /--
-Resolved false, proved in Lean. Take `F = {K_{1,2}, 2 K_2}` (`starGraph 3` and `matchGraph 4`),
+The family consisting of a two-edge star and two disjoint edges refutes the unrestricted
+finite-family assertion in Erdős Problem 180. This is Hunter's folklore example recorded on the
+problem page and recalled before Theorem 1.1 of the source; both forbidden graphs are forests, so
+it does not bear on the corrected conjecture, where every forbidden graph must contain a cycle.
+Take `F = {K_{1,2}, 2 K_2}` (`starGraph 3` and `matchGraph 4`),
 which is finite and nonempty. Every `F`-free graph has at most one edge (`edgeCount_le_one`).
 If the `G ∈ F` chosen by the conjecture is `K_{1,2}`, the matching graph on `n₀ + 2 C + 2`
 vertices avoids `G` and has at least `C + 1` edges; if it is `2 K_2`, the star on `n₀ + C + 2`
@@ -291,8 +295,6 @@ vertices avoids `G` and has at least `C + 1` edges. In both cases `edgeCount Ga 
 fails for every `F`-free `Fa` on the same vertex set, whatever `C > 0` and `n₀` are. Source:
 Erdős Problems #180, https://www.erdosproblems.com/180; OpenAI, Ten Advances in Mathematics and
 Theoretical Computer Science, Chapter 10 (2026), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem180`; the Lean proof is new and was not
-imported from elsewhere.
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h
