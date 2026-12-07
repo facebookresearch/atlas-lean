@@ -26,8 +26,12 @@ This module defines the seven species (`Species`), the seven reactions (`Reactio
 source and product complexes (`mixedSrc`, `mixedProd`), the network (`mixedNetwork`) with
 its rate constants (`mixedRates`), the component rates (`inhibitorRate`, `esComplexRate`,
 `eiComplexRate`, `esiComplexRate`, `enzymeRate`), the dissociation constants (`dissocEI`,
-`dissocESI`) and the excluded complexes (`cxEIplusS`, `cxESI`, `cxEI`), and proves that
-the mass-action vector field of `mixedNetwork` is exactly the mixed-inhibition system
+`dissocESI`) and the excluded complexes (`cxEIplusS`, `cxESI`, `cxEI`), and proves that,
+for rate constants `k₁, k₂, k₃, kb₃, k₄, kb₄ > 0` and `kb ≥ 0`, all seven components of
+the mass-action vector field of `mixedNetwork` equal the mixed-inhibition system, that
+the network has no step `EI + S ⇌ ESI` in either direction, that no reaction from `ESI`
+or `EI` produces `P`, and the formulas `michaelisConstant k₁ kb k₂ = (kb + k₂) / k₁`,
+`dissocEI k₃ kb₃ = kb₃ / k₃` and `dissocESI k₄ kb₄ = kb₄ / k₄`
 (`massActionField_mixedNetwork`).
 
 Sources: A. Pesaresi, "Mixed and non-competitive enzyme inhibition: underlying mechanisms
