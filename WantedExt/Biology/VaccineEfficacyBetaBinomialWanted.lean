@@ -25,13 +25,15 @@ open MeasureTheory ProbabilityTheory Set
 open Cslib.MachineLearning.Bayesian
 open Domains.Biology.Epidemiology.VaccineEfficacy
 
-/-- The conditional vaccine-arm case probability for surveillance-time ratio `r > 0`
-and efficacy `v < 1`. Outside this domain the formula uses totalized real division. -/
+/-- For a surveillance-time ratio `r > 0` and a vaccine efficacy `v < 1`, the probability
+`r (1 - v) / (1 + r (1 - v))` that a case falls in the vaccine arm, given the total number of
+cases. The same formula is used for all real `r`, `v`, with `x / 0 = 0`. -/
 noncomputable def binomialProbability (r v : ℝ) : ℝ :=
   r * (1 - v) / (1 + r * (1 - v))
 
-/-- Efficacy corresponding to a vaccine-arm case probability `θ ∈ (0, 1)` and
-surveillance-time ratio `r > 0`. Outside this domain the formula uses totalized real division. -/
+/-- For `r > 0` and `θ ∈ (0, 1)`, the vaccine efficacy `1 - θ / (r (1 - θ))`, the efficacy
+whose vaccine-arm case probability `binomialProbability r` is `θ`. The same formula is used for
+all real `r`, `θ`, with `x / 0 = 0`. -/
 noncomputable def efficacyOfBinomialProbability (r θ : ℝ) : ℝ :=
   1 - θ / (r * (1 - θ))
 
