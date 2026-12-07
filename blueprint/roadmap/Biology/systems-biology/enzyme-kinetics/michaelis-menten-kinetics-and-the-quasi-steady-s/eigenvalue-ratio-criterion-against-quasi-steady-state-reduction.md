@@ -22,7 +22,9 @@ $$\frac{\lambda_1}{\lambda_2} \ll 1 \iff \frac{Ke_0}{(K_M + e_0)^2} \ll 1 ;$$
 
 when this quantity is not small, no quasi-steady-state reduction (standard, total, or any other) can be valid, locally and hence globally.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Michaelis constant](michaelis-constant.md)
 
