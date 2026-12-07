@@ -11,6 +11,8 @@
 - [The zeroth primorial norm is one](quad-primorial-norm-zero.md)
 - [Schatunowsky set of a number field](quad-schatunowsky-set.md)
 - [One is not in the Schatunowsky set](one-not-mem-quad-schatunowsky-set.md)
+- [Infinite set Of Pred exists is Prime ne bot abs Norm eq](infinite-set-of-pred-exists-is-prime-ne.md)
+- [Quad Prime Norm succ eq nth](quad-prime-norm-succ-eq-nth.md)
 - [Unit groups of imaginary quadratic fields](imag-quadratic-units-is-cyclic-card.md)
 - [Ratios of consecutive prime ideal norms in an imaginary quadratic field tend to $1$](tendsto-quad-prime-norm-succ-div.md)
 - [Prime norm powers eventually fall below the quadratic primorial](exists-quad-prime-norm-pow-lt-quad-primo.md)
