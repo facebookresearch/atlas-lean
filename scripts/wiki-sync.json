@@ -166470,6 +166470,7 @@
 "WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted.exists_freeBoundary_limit": "ea711fbe4cd6ff53",
 "WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted.highRiskSet": "6725f4ec30bb597d",
 "WantedExt.Biology.Epidemiology.SISRecruitmentFreeBoundaryWanted.riskFunction": "8368ffd48d058e83",
+"WantedExt.Biology.Epidemiology.SemiDiscreteSISExtinctionWanted.exponential_extinction": "45e38ab792c1243a",
 "WantedExt.Biology.Epidemiology.SemiDiscreteSISStrongOrderWanted.IsSISSolution": "eca078699967b436",
 "WantedExt.Biology.Epidemiology.SemiDiscreteSISStrongOrderWanted.gridPt": "0936076408dd6a5c",
 "WantedExt.Biology.Epidemiology.SemiDiscreteSISStrongOrderWanted.schemeX": "cb5e8cedd752f7d1",
