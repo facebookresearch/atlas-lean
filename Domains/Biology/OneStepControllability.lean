@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Card
+import Mathlib.Logic.Function.Basic
 
 /-!
 # One-step controllability of a nonlinear network from a minimum dominating set
@@ -19,6 +19,15 @@ A directed network on `n` nodes with discrete-time dynamics, whose local maps de
 in-neighbours, driven under Conditions (#1) and (#2) to any target state in `D ^ n` in one
 step, using node controls on a minimum dominating set and edge controls on the edges leaving
 it.
+
+Source: V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco,
+V. Sunitha, G. Bagler, J.-M. Schwartz and D. L. Robertson, "Network controllability
+analysis of intracellular signalling reveals viruses are actively controlling
+molecular systems", Scientific Reports 9 (2019), 2066,
+https://doi.org/10.1038/s41598-018-38224-9, PMCID: PMC6375943; J. C. Nacher and
+T. Akutsu, "Dominating scale-free networks with variable scaling exponent:
+heterogeneous networks are not difficult to control", New Journal of Physics 14
+(2012), 073005.
 -/
 
 @[expose] public section
@@ -75,7 +84,7 @@ https://doi.org/10.1038/s41598-018-38224-9, PMCID: PMC6375943; J. C. Nacher and
 T. Akutsu, "Dominating scale-free networks with variable scaling exponent:
 heterogeneous networks are not difficult to control", New Journal of Physics 14
 (2012), 073005. -/
-public theorem_wanted oneStepControllability_of_minimumDominatingSet {n : ℕ}
+public theorem oneStepControllability_of_minimumDominatingSet {n : ℕ}
     (E : Fin n → Fin n → Prop)
     (f : (i : Fin n) → (Fin n → ℝ) → ℝ)
     (D : Set ℝ) (U : Finset (Fin n))
@@ -85,6 +94,37 @@ public theorem_wanted oneStepControllability_of_minimumDominatingSet {n : ℕ}
     (hsteer : ∀ (i j : Fin n), E j i → ∀ (x : Fin n → ℝ) (b : ℝ),
       b ∈ D → ∃ a : ℝ, f i (Function.update x j a) = b)
     (a b : Fin n → ℝ) (hb : ∀ i : Fin n, b i ∈ D) :
-    ∃ u : Control n, controlledStep E f U a u = b
+    ∃ u : Control n, controlledStep E f U a u = b := by
+  have hdom : ∀ i : Fin n, ∃ j : Fin n, i ∉ U → j ∈ U ∧ E j i := by
+    intro i
+    by_cases hi : i ∈ U
+    · exact ⟨i, fun h => absurd hi h⟩
+    · obtain ⟨j, hjU, hji⟩ := hU.1 i hi
+      exact ⟨j, fun _ => ⟨hjU, hji⟩⟩
+  obtain ⟨j, hj⟩ := Classical.skolem.mp hdom
+  have hstv : ∀ i : Fin n, ∃ s : ℝ,
+      i ∉ U → f i (Function.update a (j i) s) = b i := by
+    intro i
+    by_cases hi : i ∈ U
+    · exact ⟨0, fun h => absurd hi h⟩
+    · obtain ⟨s, hs⟩ := hsteer i (j i) (hj i hi).2 a (b i) (hb i)
+      exact ⟨s, fun _ => hs⟩
+  obtain ⟨s, hs⟩ := Classical.skolem.mp hstv
+  refine ⟨(b, fun j' i => if j' = j i then s i else a j'), ?_⟩
+  funext i
+  simp only [controlledStep]
+  by_cases hi : i ∈ U
+  · rw [ite_eq_left hi]
+  · rw [ite_eq_right hi]
+    have hagree : ∀ j' : Fin n, E j' i →
+        (if j' ∈ U then (if j' = j i then s i else a j') else a j') =
+        Function.update a (j i) (s i) j' := by
+      intro j' _
+      by_cases h : j' = j i
+      · subst h
+        rw [ite_eq_left (hj i hi).1, ite_eq_left rfl, Function.update_self]
+      · rw [ite_eq_right h, Function.update_of_ne h]
+        by_cases hU' : j' ∈ U <;> simp [hU']
+    exact (hlocal i _ _ hagree).trans (hs i hi)
 
 end WantedExt.Biology.OneStepControllabilityWanted
