@@ -1,9 +1,11 @@
 # Intensity reflectance at an acoustic tissue interface
 
-For real impedances $Z_1,Z_2$, define the total intensity-reflectance function
+For real impedances $Z_1,Z_2$, define the total intensity-reflectance function:
+
 $$
 R(Z_1,Z_2)=\left(\frac{Z_2-Z_1}{Z_2+Z_1}\right)^2.
 $$
+
 When $Z_1+Z_2=0$, use $x/0=0$.
 
 ## Remarks
