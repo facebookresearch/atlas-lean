@@ -24,7 +24,8 @@ namespace MathlibExt.Analysis.DilatedMultiplesPositiveMeasureErdosProblem1197Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1197, https://www.erdosproblems.com/1197 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007238 (`EP-1197`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007238 (`EP-1197`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `E` is Lebesgue measurable (Borel measurable in Lean), its measure may be infinite, and
 `r · E = {r e : e ∈ E}`. No set `E` containing an interval `(a, b)` with `0 < a < b` can be a
