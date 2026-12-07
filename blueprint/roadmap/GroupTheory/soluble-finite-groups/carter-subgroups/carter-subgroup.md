@@ -2,12 +2,14 @@
 
 A subgroup $K$ of a group $G$ is a **Carter subgroup** if $K$ is nilpotent and self-normalizing: $N_G(K)=K$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
-## Proof depends on
+Proof prerequisites:
 
 This is a definition.
 
