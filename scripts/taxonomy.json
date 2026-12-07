@@ -25013,6 +25013,7 @@
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MaxTwoSatRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
+  "WantedExt/ComputerScience/MaximalPalindromicRadiiWanted": {"to": "ComputerScience/string-algorithms", "title": "Palindromes, LCP Arrays and Multipattern Matching"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/MoserTardosWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Moser-Tardos Algorithmic Local Lemma"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
