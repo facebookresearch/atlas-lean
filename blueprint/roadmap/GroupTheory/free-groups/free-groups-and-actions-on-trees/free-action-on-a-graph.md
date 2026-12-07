@@ -13,7 +13,7 @@ Statement prerequisites:
 
 ## Remarks
 
-Löh's Example 3.1.9 and Proposition 3.1.10: the left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
+The source's claims beyond the statement above. Löh, *Geometric Group Theory* (version of July 29, 2022), Proposition 3.1.10 (Free actions on Cayley graphs), p. 59: "Let $G$ be a group and let $S$ be a generating set of $G$. Then the left translation action on the Cayley graph $\operatorname{Cay}(G, S)$ is free if and only if $S$ does not contain any elements of order 2."
 
 ## Background
 
