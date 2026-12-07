@@ -50,7 +50,7 @@ $$c \, h(D) \ge \min\Bigl(1, \prod_{p \in P(d)} \frac{|G_p(1)|}{1 + p^{-1}}\Bigr
 
 The proof is Oesterlé's §§3.1–3.5, with the arithmetic inputs of §1: [the conditions give the hypotheses of the proof's steps](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), and [closing the proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md) gives the theorem with $c = \sup\bigl(\lambda, c_8(\lambda)\bigr)$ for any $\lambda \ge \lambda_0$, $c_8(\lambda)$ being a constant depending only on $\lambda$, $\Psi$ and $M$.
 
-- [The conditions of Théorème 2 give the hypotheses of its proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), for (C1) in coefficient form, $|Q_d^{\mathrm{réd}}| = h(D)$ and the hypotheses of the fundamental identity and of the evaluation of $J(U)$
+- [The conditions of Théorème 2 give the hypotheses of its proof](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/conditions-give-proof-hypotheses.md), for (C1) in coefficient form, $|Q_d^{\mathrm{réd}}| = h(D)$, $\Psi = (s - 1)\Psi_1$ with the rectangle of the evaluation of $J(U)$, and $F = (s - 1)^3 F_1$
 - [Closing the proof of Théorème 2](goldfeld-oesterle-class-number-criterion-proof/theorem-two-assembly/closing-the-proof-of-theorem-two.md), for the case distinction $d \ge e^{\lambda h(D)}$ and the constant $c$
 
 - [A split prime to the power of the class number is at least $|D|/4$](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), for §1.4 a) in Lemme 1 of §3.5
