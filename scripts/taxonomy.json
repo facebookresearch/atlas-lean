@@ -29024,6 +29024,7 @@
   "Domains/Biology/Ecology/RockPaperScissorsStability": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "Domains/Biology/Ecology/RosenzweigMacArthur": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "Domains/Biology/Ecology/SchaeferGordon": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, structured and harvested populations"},
+  "Domains/Biology/Ecology/SeedLoss": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "Domains/Biology/Ecology/SingularStrategyClassificationBranchingPoint": {"to": "Biology/population-dynamics", "title": "Classification of adaptive-dynamics singular strategies"},
   "Domains/Biology/Ecology/SingularStrategyClassificationConvergenceStableIffAndGradient": {"to": "Biology/population-dynamics", "title": "Classification of adaptive-dynamics singular strategies"},
   "Domains/Biology/Ecology/SingularStrategyClassificationLocalInvasion": {"to": "Biology/population-dynamics", "title": "Classification of adaptive-dynamics singular strategies"},
