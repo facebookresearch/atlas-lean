@@ -23,7 +23,8 @@ local notation "#ₛ" i => Term.var (Sum.inr i)
 local notation:50 i:51 " ∈ₒ " j:51 => Language.adj.boundedFormula₂ (#ₛ i) (#ₛ j)
 local notation:50 i:51 " =ₒ " j:51 => Term.bdEqual (#ₛ i) (#ₛ j)
 
-/-- The object-language axiom of choice for families of nonempty, pairwise disjoint sets.
+/-- The object-language axiom of choice: for every set of nonempty, pairwise disjoint sets,
+there is a set that meets each of them in exactly one element.
 Source: Peter Koepke, *Models of Set Theory I* (2013), §1. -/
 def ZFCAxiom.choice : Language.graph.Sentence :=
   let nonemptyMembers : Language.graph.BoundedFormula Empty 1 :=
