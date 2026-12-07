@@ -8,6 +8,7 @@ For full $\mathrm{CTL}_{\mathcal{ALC}}$ with rigid roles, concept satisfiability
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [TBox semantics and root satisfiability](ctl-dl-tbox.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Deterministic time classes on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
 
 ## Proof depends on
 
@@ -15,7 +16,7 @@ None.
 
 ## Expansion
 
-The upper bound uses a variant of the quasimodel construction for many-dimensional modal logics. The lower bound uses the nonelementary satisfiability bounds for the [product logics](../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md) $\mathbf{S4}\times\mathbf K$ and $\mathbf K\times\mathbf K$, corresponding in the paper to the fragments with only $\mathsf{EF}$ and only $\mathsf{EX}$, respectively. A further expansion should identify the quasimodel existence and decision results and link the product lower bounds and the translations used for the lower bound.
+The upper bound uses a variant of the quasimodel construction for many-dimensional modal logics. The lower bound uses the nonelementary satisfiability bounds for the [product logics](../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md) $\mathbf{S4}\times\mathbf K$ and $\mathbf K\times\mathbf K$, corresponding in the paper to the fragments with only $\mathsf{EF}$ and only $\mathsf{EX}$, respectively. A further expansion should identify the quasimodel existence and decision results and link the product lower bounds and the translations used for the lower bound. It should also link a definition of elementary time bounds, which no page yet gives: membership in $\mathrm{DTIME}$ of a $k$-fold exponential for some fixed $k$.
 
 ## Sources
 
