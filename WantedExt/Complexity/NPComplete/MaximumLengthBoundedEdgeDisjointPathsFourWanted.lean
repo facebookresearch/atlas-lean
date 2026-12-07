@@ -25,10 +25,11 @@ variable occurring at most three times is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted
+public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs
 
 @[expose] public section
 
@@ -44,8 +45,9 @@ does `G` contain `J` or more mutually edge-disjoint paths from `s` to `t`, none 
 than `4` edges?
 
 This is `fixedBoundDec 4` from
-`WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted`, whose
-statement covers every fixed `K ≥ 5`. Garey and Johnson list `K = 4` as open; Bley and Neto
+`CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs`; the
+statements of `WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted`
+cover every fixed `K ≥ 5`. Garey and Johnson list `K = 4` as open; Bley and Neto
 settled it: the proof of their Theorem 3 (MEDP(4) is APX-hard) builds, from a MAX-k-SAT(3)
 instance with variables `I` and clauses `L`, a simple graph in which truth assignments
 satisfying `r` clauses correspond to sets of `6|I| + r` edge-disjoint 4-bounded `s-t` paths in
@@ -57,20 +59,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS is NP-complete for `K = 4`.** Source: Bley
-and Neto (2010), Theorem 3 and its proof; Tovey (1984); Garey and Johnson (1979), [ND41],
-comment (open there). -/
-public theorem_wanted maximumLengthBoundedEdgeDisjointPathsFour_npComplete :
-    fixedBoundDec 4 ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (fixedBoundDec 4)
+/-- **MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS belongs to NP for `K = 4`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumLengthBoundedEdgeDisjointPathsFour_mem_NP :
+    fixedBoundDec 4 ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS for `K = 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bley and Neto (2010), Theorem 3 and its proof; Tovey
+(1984); Garey and Johnson (1979), [ND41], comment (open there). -/
+public theorem_wanted satDec_polyManyOneRed_maximumLengthBoundedEdgeDisjointPathsFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (fixedBoundDec 4)
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFour

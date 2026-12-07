@@ -21,10 +21,9 @@ doi:10.1016/j.jda.2004.08.015 (journal version).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CenterStringEditDistanceDefs
 
 @[expose] public section
 
@@ -50,41 +49,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the alphabet size `|Σ|`, the strings `s₁, …, sₙ`, and the bound `K`. -/
-abbrev CenterStringEditDistanceInstance := ℕ × List (List ℕ) × ℕ
+/-- **CENTER STRING under the edit distance belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted centerStringEditDistance_mem_NP :
+    centerStringEditDistanceDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the alphabet is nonempty, the list of strings is nonempty,
-and every letter of every string lies in `Σ`. -/
-def WellFormed (i : CenterStringEditDistanceInstance) : Prop :=
-  0 < i.1 ∧ i.2.1 ≠ [] ∧ ∀ s ∈ i.2.1, ∀ a ∈ s, a < i.1
+/-- **SAT reduces to CENTER STRING under the edit distance.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some string `t` over `Σ` is within edit distance `K` of every `sᵢ`. -/
-def CenterStringEditDistanceFeasible (i : CenterStringEditDistanceInstance) : Prop :=
-  ∃ t : List ℕ, (∀ a ∈ t, a < i.1) ∧
-    ∀ s ∈ i.2.1, (Cslib.Algorithms.Lean.editDistance t s).ret.distance ≤ i.2.2
-
-open Classical in
-/-- CENTER STRING under the edit distance as a decision problem over bitstrings. -/
-noncomputable def centerStringEditDistanceDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CenterStringEditDistanceInstance) x with
-  | some i => decide (WellFormed i ∧ CenterStringEditDistanceFeasible i)
-  | none => false
-
-/-- **CENTER STRING under the edit distance is NP-complete.** Source: Nicolas and Rivals
-(2003, 2005). -/
-public theorem_wanted centerStringEditDistance_npComplete :
-    centerStringEditDistanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L centerStringEditDistanceDec
+For the underlying NP-hardness result: Nicolas and Rivals (2003, 2005). -/
+public theorem_wanted satDec_polyManyOneRed_centerStringEditDistance :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec centerStringEditDistanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.CenterStringEditDistance

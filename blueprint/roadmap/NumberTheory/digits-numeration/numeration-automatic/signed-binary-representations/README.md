@@ -15,3 +15,4 @@
 - [Doubling {−1, 1}-perfect numbers](is-sperfect-neg-one-one-two-mul.md)
 - [Even {−1, 1}-perfect numbers](is-sperfect-neg-one-one-two-pow-mul-iff.md)
 - [Integers that are one plus a signed sum of powers of two](one-add-signed-pow-two-sum-iff.md)
+- [Binary encoding of signed power-of-two sums](is-signed-pow-two-sum-iff-exists-bits.md)

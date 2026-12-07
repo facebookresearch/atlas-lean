@@ -4,6 +4,7 @@
 - [Sunflower-free families](is-ksunflower-free.md)
 - [Erdős–Szemerédi sunflower conjecture for $k \ge 4$](conjecture.md)
 - [The Erdős–Szemerédi sunflower bound for $k \ge 4$](conjecture-holds.md)
+- [A sunflower bound of order `(r log w) ^ w`](exists-is-delta-system-of-log-pow-lt-car.md)
 - [Sunflower](is-sunflower.md)
 - [Bounded-size set systems](is-system.md)
 - [Sunflower lower bound](lower-bound.md)
