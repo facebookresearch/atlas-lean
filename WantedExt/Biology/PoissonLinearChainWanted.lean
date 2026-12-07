@@ -20,21 +20,23 @@ namespace WantedExt.Biology.PoissonLinearChainWanted
 open MeasureTheory
 open scoped BigOperators
 
-/-- Accumulated Poisson intensity between entry time `τ` and observation time `t`. -/
+/-- The accumulated Poisson intensity `∫ s in τ..t, r s` between entry time `τ` and observation
+time `t`. -/
 noncomputable def intensity (r : ℝ → ℝ) (t τ : ℝ) : ℝ :=
   ∫ s in τ..t, r s
 
-/-- Weight for exactly `j - 1` events after entry, for stage indices `j ≥ 1`. -/
+/-- The stage weight `I ^ (j - 1) / (j - 1)! * exp (-I)` with `I = intensity r t τ`, for stage
+indices `j ≥ 1`. -/
 noncomputable def stageKernel (r : ℝ → ℝ) (j : ℕ) (t τ : ℝ) : ℝ :=
   intensity r t τ ^ (j - 1) / (Nat.factorial (j - 1) : ℝ) *
     Real.exp (-intensity r t τ)
 
-/-- Survival through fewer than `k` Poisson events, for `k ≥ 1` and `0 ≤ τ ≤ t`. -/
+/-- The survival weight `∑ j ∈ [1, k], stageKernel r j t τ`, for `k ≥ 1` and `0 ≤ τ ≤ t`. -/
 noncomputable def survival (r : ℝ → ℝ) (k : ℕ) (t τ : ℝ) : ℝ :=
   ∑ j ∈ Finset.Icc 1 k, stageKernel r j t τ
 
-/-- The density `r t * stageKernel r k t τ` at `t` of the `k`-th event of a Poisson process with
-rate `r` started at `τ`, for `k ≥ 1` and `0 ≤ τ ≤ t`. -/
+/-- The function `r t * stageKernel r k t τ`, for `k ≥ 1` and `0 ≤ τ ≤ t`; when `r ≥ 0` it is the
+density at `t` of the `k`-th event of a Poisson process with rate `r` started at `τ`. -/
 noncomputable def eventDensity (r : ℝ → ℝ) (k : ℕ) (t τ : ℝ) : ℝ :=
   r t * stageKernel r k t τ
 
@@ -98,8 +100,8 @@ Source: P. J. Hurtado and A. S. Kirosingh, "Generalizations of the 'Linear Chain
 Incorporating more flexible dwell time distributions into mean field ODE models", Journal of
 Mathematical Biology 79 (2019), 1831–1883, https://doi.org/10.1007/s00285-019-01412-w;
 preprint arXiv:1808.07571v1 (2018), https://doi.org/10.48550/arXiv.1808.07571, with the same
-numbering: Section 3.4, Lemma 2 and Theorem 3; Section 3.1.2, Definition 1; Section 3.3,
-Corollary 1. -/
+section, lemma and theorem numbering: Section 3.4, Lemma 2 and Theorem 3; Section 3.1.2,
+Definition 1; Section 3.3, Corollary 1. -/
 public theorem_wanted meanField_iff_stageChain
     (r IX IY : ℝ → ℝ) (SY : ℝ → ℝ → ℝ) (k : ℕ) (x₀ y₀ : ℝ)
     (x y : ℝ → ℝ) (hk : 1 ≤ k) (hx₀ : 0 ≤ x₀) (hy₀ : 0 ≤ y₀)
