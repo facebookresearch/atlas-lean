@@ -25122,6 +25122,7 @@
   "MathlibExt/Analysis/Fourier/AddCircleMulti/Derivative": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Fourier coefficients of derivatives on the torus"},
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
+  "WantedExt/Biology/AdaptiveShrinkageWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate", "folder": "adaptive-shrinkage-and-local-false-sign-rate"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AndersonChaplainWanted": {"to": "Biology/pattern-formation", "title": "Continuum models of tumour-induced angiogenesis"},
