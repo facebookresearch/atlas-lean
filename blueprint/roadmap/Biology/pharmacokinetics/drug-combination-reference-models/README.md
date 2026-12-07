@@ -11,3 +11,4 @@ Reference ("no interaction") predictions for the effect of a two-drug combinatio
 - [Loewe additivity consistency condition for two dose–response curves](loewe-consistent.md)
 - [Loewe additivity consistency condition](loewe-additivity-consistency-condition.md)
 - [Combination Index](combination-index.md)
+- [Loewe additivity and the combination index](loewe-additivity-characterization.md)

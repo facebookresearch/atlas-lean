@@ -21,28 +21,33 @@ namespace WantedExt.Biology.LoeweAdditivityWanted
 
 open MathlibExt.Biology.Biophysics.Pharmacodynamics
 
-/-- The dose-normalized sum for two agents, indexed by `0` and `1`. Its interpretation as a
-combination index requires positive single-agent inverse doses at the effect `y`. -/
+/-- The combination index $x_0 / X_0(y) + x_1 / X_1(y)$ of doses $x$ at effect $y$, for single-agent
+inverse doses $X_j(y)$, with the convention $x / 0 = 0$. -/
 noncomputable def combinationIndex (X : Fin 2 → ℝ → ℝ) (x : Fin 2 → ℝ) (y : ℝ) : ℝ :=
   x 0 / X 0 y + x 1 / X 1 y
 
-/-- Loewe additivity on a common attainable effect scale in `[0, 1]`: strictly increasing
-single-agent curves determine positive inverse doses, the unit combination-index isobole is
-the segment joining the two single-agent doses, and the index decreases strictly with effect.
-Given an admissible reference with index one, an observed effect is equal to, greater than,
-or less than that reference exactly when its index is equal to, less than, or greater than one.
+/-- **Loewe additivity and the combination index.** Let $S \subseteq [0, 1]$ be a set of effects
+and, for each agent $j$, let $f_j$ be strictly increasing on a dose domain
+$D_j \subseteq [0, \infty)$, with $X_j(y) \in D_j$, $X_j(y) > 0$ and $f_j(X_j(y)) = y$ for every
+$y \in S$. Let the doses $x_0, x_1$ be nonnegative and not both zero. Then $X_j(y)$ is the unique
+dose in $D_j$ with effect $y$; the unit isobole $\{u, v \ge 0 : u / X_0(y) + v / X_1(y) = 1\}$ is
+the segment from $(X_0(y), 0)$ to $(0, X_1(y))$; the combination index decreases strictly on $S$;
+and if it equals one at $y_L \in S$, then at $y_c \in S$ it equals, is less than, or is greater than
+one exactly when $y_c = y_L$, $y_c > y_L$, or $y_c < y_L$.
 
-The Hill specialization uses the existing baseline-plus-increment response, with increment
-`Eupper - Emin`, and its inverse concentration. It gives the negative-power reference equation
-on the shared interior range. Positive doses attain precisely each single-agent interior range;
-an observed effect outside either range therefore has no positive inverse dose for CI evaluation.
-Existence of a reference for distinct agents is conditional, rather than implied by monotonicity.
-Nonnegative doses with at least one positive and positive inverse doses exclude zero-denominator
-and zero-dose degeneracies. Identical agents have the single-agent response at the pooled dose.
+For Hill curves with $0 \le E_{\min,j} < E_{\mathrm{upper},j} \le 1$, $m_j > 0$ and $h_j > 0$, the
+shared interior range $S = (\max_j E_{\min,j}, \min_j E_{\mathrm{upper},j})$ lies in $[0, 1]$;
+positive doses attain exactly the interior range $(E_{\min,j}, E_{\mathrm{upper},j})$; and on $S$
+the combination index is
+$\sum_j (x_j / m_j) ((y - E_{\min,j}) / (E_{\mathrm{upper},j} - y))^{-1/h_j}$, so a reference effect
+with index one satisfies the negative-power reference equation. The Hill curve, its inverse, its
+monotonicity and the identical-agents case are `response`, `inverseConcentration`,
+`response_strictMonoOn`, `response_inverseConcentration`, `response_eq` and
+`loewe_additivity_consistency_condition`.
 
-Sources: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in
-complex dose-response landscapes using an interaction potency model", Computational and
-Structural Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(11) and Figure 1,
+Sources: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
+dose-response landscapes using an interaction potency model", Computational and Structural
+Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(7), (10) and (11),
 https://doi.org/10.1016/j.csbj.2015.09.001; S. Loewe, "The problem of synergism and antagonism of
 combined drugs", Arzneimittelforschung 3 (1953), 285–290. -/
 public theorem_wanted loeweAdditivity_characterization :
@@ -68,27 +73,12 @@ public theorem_wanted loeweAdditivity_characterization :
       let X := fun j => inverseConcentration (Emin j) (Eupper j - Emin j) (m j) (h j)
       let S := Set.Ioo (max (Emin 0) (Emin 1)) (min (Eupper 0) (Eupper 1))
       (S ⊆ Set.Icc 0 1) ∧
-      (∀ j, StrictMonoOn (f j) (Set.Ici 0)) ∧
-      (∀ j y, y ∈ S → 0 < X j y ∧ f j (X j y) = y ∧
-        X j y = m j * ((y - Emin j) / (Eupper j - y)) ^ (1 / h j)) ∧
-      (∀ j C, 0 ≤ C → f j C = Emin j + (Eupper j - Emin j) *
-        ((C / m j) ^ h j / (1 + (C / m j) ^ h j))) ∧
       (∀ j y, (∃ C : ℝ, 0 < C ∧ f j C = y) ↔ y ∈ Set.Ioo (Emin j) (Eupper j)) ∧
       (∀ (x : Fin 2 → ℝ) y, y ∈ S → combinationIndex X x y =
         (x 0 / m 0) * ((y - Emin 0) / (Eupper 0 - y)) ^ (-1 / h 0) +
         (x 1 / m 1) * ((y - Emin 1) / (Eupper 1 - y)) ^ (-1 / h 1)) ∧
       (∀ (x : Fin 2 → ℝ) yL, yL ∈ S → combinationIndex X x yL = 1 →
         (x 0 / m 0) * ((yL - Emin 0) / (Eupper 0 - yL)) ^ (-1 / h 0) +
-          (x 1 / m 1) * ((yL - Emin 1) / (Eupper 1 - yL)) ^ (-1 / h 1) = 1 ∧
-        yL < min (Eupper 0) (Eupper 1))) ∧
-    (∀ (Emin Eupper m h x1 x2 : ℝ)
-      (hParameters : 0 ≤ Emin ∧ Emin < Eupper ∧ Eupper ≤ 1 ∧ 0 < m ∧ 0 < h)
-      (hDose : 0 ≤ x1 ∧ 0 ≤ x2) (hNonzero : 0 < x1 ∨ 0 < x2),
-      let X := inverseConcentration Emin (Eupper - Emin) m h
-      (∀ yL : ℝ, (Emin < yL ∧ yL < Eupper ∧ x1 / X yL + x2 / X yL = 1) ↔
-        yL = response Emin (Eupper - Emin) m h (x1 + x2)) ∧
-      response Emin (Eupper - Emin) m h (x1 + x2) =
-        Emin + (Eupper - Emin) *
-          (((x1 + x2) / m) ^ h / (1 + ((x1 + x2) / m) ^ h)))
+          (x 1 / m 1) * ((yL - Emin 1) / (Eupper 1 - yL)) ^ (-1 / h 1) = 1))
 
 end WantedExt.Biology.LoeweAdditivityWanted
