@@ -141,7 +141,9 @@ theorem vecMul_orientedIncidence_apply [Fintype V] (x : V → ℝ) (e : E) :
 
 /-- **The entries of an oriented incidence image sum to zero.** For finitely many vertices and
 edges and every real vector `y` on the edges, the entries of `orientedIncidence end₁ end₂ *ᵥ y`
-sum to `0`. -/
+sum to `0`.
+
+Source: derived here. -/
 theorem sum_orientedIncidence_mulVec [Fintype V] [Fintype E] (y : E → ℝ) :
     ∑ v, (orientedIncidence end₁ end₂ *ᵥ y) v = 0 := by
   have h1 : (fun _ => (1 : ℝ)) ᵥ* orientedIncidence end₁ end₂ = 0 := by
