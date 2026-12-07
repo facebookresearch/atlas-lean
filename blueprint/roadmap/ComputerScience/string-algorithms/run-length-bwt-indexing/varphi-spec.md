@@ -1,7 +1,7 @@
-# The function φ on text positions
+# Cyclic predecessor and successor laws in suffix-array order
 
-For a nonempty text, `varphi` maps each
-suffix-array row to the preceding row, wrapping the first row to the last. It
+For a nonempty text, `varphi`
+maps each suffix-array row to the preceding row, wrapping the first row to the last. It
 permutes the text positions; its inverse advances one row and wraps the last row
 to the first. For `sp ≤ ep < s.length`, its first `ep - sp + 1` iterates from
 row `ep` enumerate rows `ep, ep - 1, …, sp`.
