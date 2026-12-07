@@ -1,14 +1,14 @@
 # Delay reconstruction by self-prediction-optimal transfer entropy
 
-Let $(X_t)$ and $(Y_t)$ be jointly stationary discrete-time random processes admitting finite-dimensional state-space (delay-embedding) representations $\mathbf{X}_t^{d_x}$ and $\mathbf{Y}_t^{d_y}$, the state of each process being a sufficient statistic for its own future. Suppose $X$ drives $Y$ with a single interaction delay $\delta > 0$, so that $Y_t$ depends on $X$ only through $\mathbf{X}_{t-\delta}^{d_x}$ (beyond its own past state $\mathbf{Y}_{t-1}^{d_y}$). For a delay parameter $u$, the **self-prediction-optimal transfer entropy** is the conditional mutual information
+Let $(X_t)$ and $(Y_t)$ be jointly stationary discrete-time random processes admitting finite-dimensional state-space (delay-embedding) representations $\mathbf{X}_t^{d_x}$ and $\mathbf{Y}_t^{d_y}$, the state of each process being a sufficient statistic for its own future. Suppose $X$ drives $Y$ with a single interaction delay $\delta \in \mathbb{Z}_{>0}$, so that $Y_t$ depends on $X$ only through $\mathbf{X}_{t-\delta}^{d_x}$ (beyond its own past state $\mathbf{Y}_{t-1}^{d_y}$). For a positive integer delay parameter $u$, the **self-prediction-optimal transfer entropy** is the conditional mutual information
 
 $$\mathrm{TE}_{\mathrm{SPO}}(X \to Y, t, u) = I\big(Y_t \,;\, \mathbf{X}_{t-u}^{d_x} \,\big|\, \mathbf{Y}_{t-1}^{d_y}\big),$$
 
 in which the target's past state is always taken immediately before the predicted sample (lag one), whatever the source lag $u$.
 
-**Theorem.** $\mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,u)$ is maximal at $u = \delta$, that is, $\mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,u) \le \mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,\delta)$ for every $u$; this remains true when there is additional coupling from $Y$ back to $X$. Hence the interaction delay is a maximizer,
+**Theorem.** $\mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,u)$ is maximal at $u = \delta$, that is, $\mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,u) \le \mathrm{TE}_{\mathrm{SPO}}(X\to Y,t,\delta)$ for every positive integer $u$; this remains true when there is additional coupling from $Y$ back to $X$. Hence the interaction delay is a maximizer,
 
-$$\delta \in \arg\max_u \mathrm{TE}_{\mathrm{SPO}}(X \to Y, t, u),$$
+$$\delta \in \arg\max_{u \in \mathbb{Z}_{>0}} \mathrm{TE}_{\mathrm{SPO}}(X \to Y, t, u),$$
 
 and it is recovered as the argmax whenever the maximizer is unique.
 
