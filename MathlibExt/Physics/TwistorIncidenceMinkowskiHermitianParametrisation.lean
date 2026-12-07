@@ -91,7 +91,7 @@ private theorem inner_det (t x y z : ℝ) :
   push_cast
   linear_combination (y : ℂ) ^ 2 * hI
 
-/-- Scaling the determinant by the normalisation factor. -/
+/-- If `2 * c ^ 2 = 1` and `D = R` in `ℂ`, then `2 * (c ^ 2 * D) = R`. -/
 private theorem scale_det_eq (c D R : ℂ) (h2c : 2 * c ^ 2 = 1) (hM : D = R) :
     2 * (c ^ 2 * D) = R := by
   rw [← hM]
