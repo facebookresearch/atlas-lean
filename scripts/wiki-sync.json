@@ -169302,6 +169302,7 @@
 "ProbabilityTheory.mgf_le_exp_of_nonneg_of_le": "74186df68384e57e",
 "ProbabilityTheory.mgf_le_of_abs_le": "9423c4d4cbb84f5a",
 "ProbabilityTheory.mgf_sq_stdGaussian": "210e350cf412af47",
+"ProbabilityTheory.mixedMomentGrowth_tail_le": "82768f6779d81d8b",
 "ProbabilityTheory.mlr_threshold_np_clauses": "c5b717816a6391c2",
 "ProbabilityTheory.mm1kRateMatrix": "a199e0977ddf2588",
 "ProbabilityTheory.mmsDeathRate": "c35adf59c3573f93",
