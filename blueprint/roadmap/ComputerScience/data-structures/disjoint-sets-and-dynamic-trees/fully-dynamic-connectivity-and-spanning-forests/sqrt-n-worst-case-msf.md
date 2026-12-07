@@ -13,7 +13,7 @@ Frederickson partitions a spanning tree into clusters of $\Theta(\sqrt{m})$ vert
 
 ## Proof depends on
 
-- [Kruskal's algorithm gives a minimum spanning forest](../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
+- [Kruskal's algorithm gives a minimum spanning forest](../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
 ## Sources
 

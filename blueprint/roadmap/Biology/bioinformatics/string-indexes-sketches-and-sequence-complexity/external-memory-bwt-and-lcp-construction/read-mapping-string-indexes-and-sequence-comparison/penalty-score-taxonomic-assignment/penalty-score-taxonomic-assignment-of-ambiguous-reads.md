@@ -31,7 +31,7 @@ $\mathrm{TP} = \emptyset$). The read is assigned to a node minimizing $\mathrm{P
 
 ## Proof depends on
 
-- [Constant-time lowest common ancestor queries after linear preprocessing](../../../../../../ComputerScience/data-structures/range-query-structures/advanced-data-structures/linear-preprocessing-lowest-common-ancestor.md)
+- [Constant-time lowest common ancestor queries after linear preprocessing](../../../../../../ComputerScience/data-structures/range-query-and-spatial-structures/advanced-data-structures/linear-preprocessing-lowest-common-ancestor.md)
 
 ## Expansion
 

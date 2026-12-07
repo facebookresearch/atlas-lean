@@ -14,7 +14,7 @@ contains $v$ as a subsequence, and every 6 consecutive symbols of $w$ contain a 
 
 ## Depends on
 
-- [Edmonds–Karp maximum flow](../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp.md)
+- [Edmonds–Karp maximum flow](../../../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/edmonds-karp.md)
 
 ## Remarks
 
