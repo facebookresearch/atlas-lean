@@ -1,6 +1,6 @@
-# Scottish Book Problem 144 is false as stated
+# Negation of Scottish Book Problem 144 as stated, as a statement
 
-The Scottish Book Problem 144 claim fails: some
+Some
 separable real Banach space $E$ admits no injective map $f$ from its unit sphere $K$ to $[0, 1]$
 such that the image under $f$ of every nonempty open subset of $K$ has positive Lebesgue outer
 measure.
