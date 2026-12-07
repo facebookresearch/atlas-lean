@@ -98,13 +98,15 @@ def survivalSet (κ ℓ : ℕ) {Ω : Type*} [MeasurableSpace Ω]
   {ω | ∀ n, 0 < totalPop κ ℓ (X n ω)}
 
 /-- **Quasispecies distribution of the sharp-peak Galton–Watson process.**
-Each individual of type `u` has Poisson(`A(u)`) children with `A(w*) = σ > 1`
+Fix an alphabet size `κ ≥ 2`, and genome lengths `ℓ ≥ 1` and mutation probabilities
+`0 < q < 1` along a sequence with `ℓ → ∞`, `q → 0` and `ℓq → a ∈ (0,∞)`. Starting from one
+individual, each individual of type `u` has Poisson(`A(u)`) children with `A(w*) = σ > 1`
 and `A = 1` elsewhere, mutating independently per locus with probability `q`.
-The process survives with positive probability. Conditionally on non-extinction,
-in the joint limit `ℓ → ∞`, `q → 0`, `ℓq → a ∈ (0,∞)`, the inner `n → ∞` limits
-of the Hamming-class frequencies exist almost surely and their outer limits are
-`0` for every `k` when `σe^{-a} ≤ 1`, and the quasispecies weights
-`(σe^{-a}-1)(a^k/k!)∑_{i≥1}i^k/σ^i` when `σe^{-a} > 1` (the error threshold).
+The process survives with positive probability. Conditionally on non-extinction, for each
+Hamming class `k` and each term of the sequence, the class frequency converges almost surely,
+as the generation `n → ∞`, to a deterministic limit `L`; along the sequence these limits tend
+to `0` for every `k` when `σe^{-a} ≤ 1`, and to the quasispecies weights
+`(σe^{-a}-1)(a^k/k!)∑_{i≥1}i^k/σ^i` when `σe^{-a} > 1`.
 
 The single-individual initial condition follows the source model section, and
 the almost-sure inner limits follow its appeal to the multitype Galton–Watson
