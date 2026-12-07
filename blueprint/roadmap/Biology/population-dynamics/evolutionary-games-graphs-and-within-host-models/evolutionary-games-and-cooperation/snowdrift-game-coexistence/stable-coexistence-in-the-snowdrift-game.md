@@ -18,12 +18,14 @@ Since $f_C - f_D > 0$ for $x < x^*$ and $< 0$ for $x > x^*$, every solution star
 
 **Biological instance.** Yeast cells that secrete invertase hydrolyse sucrose outside the cell and capture only a small fraction of the resulting glucose and fructose; mixed cultures of producers and non-producing cheaters converge to coexistence, as snowdrift-type and nonlinear public goods models predict. When population density changes on the same time scale as strain frequencies, the coupled eco-evolutionary dynamics can instead be bistable, with collapse below a threshold of cooperators.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
 - [Rest point of the replicator equation](../../../replicator-dynamics/is-rest-point.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Rest points in the interior are equalizers](../../../replicator-dynamics/is-rest-point-iff.md)
 - [Present strategies stay present](../../../replicator-dynamics/pos-of-pos.md)
