@@ -239,6 +239,13 @@ theorem normConst_pos {v : ℝ≥0} (hv : v ≠ 0) (n : ℕ) : 0 < (√(2 * π *
   have : (0 : ℝ) < v := lt_of_le_of_ne v.2 (Ne.symm (by exact_mod_cast hv))
   positivity
 
+/-- For nonzero $v \in \mathbb{R}_{\ge 0}$ (so $v > 0$) and $c > 0$,
+$c e^{-a/(2v)} \le c e^{-b/(2v)}$ if and only if $b \le a$. -/
+private theorem mul_exp_neg_div_le_iff {v : ℝ≥0} (hv : v ≠ 0) {c : ℝ} (hc : 0 < c) {a b : ℝ} :
+    c * exp (-a / (2 * v)) ≤ c * exp (-b / (2 * v)) ↔ b ≤ a := by
+  have hv' : (0 : ℝ) < 2 * v := mul_pos zero_lt_two (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hv))
+  rw [mul_le_mul_iff_right₀ hc, exp_le_exp, div_le_div_iff_of_pos_right hv', neg_le_neg_iff]
+
 omit [DecidableEq ι] in
 /-- **The Gaussian likelihood decreases with the residual sum of squares.** Let $X$ be a real
 matrix with $m$ rows and columns indexed by a finite set $\iota$, let $y \in \mathbb{R}^m$ and
@@ -249,11 +256,8 @@ $\mathrm{RSS}(\theta') \le \mathrm{RSS}(\theta)$. -/
 theorem gaussLikelihood_le_iff {X : Matrix (Fin m) ι ℝ} {y : Fin m → ℝ} {v : ℝ≥0} (hv : v ≠ 0)
     (θ θ' : ι → ℝ) :
     gaussLikelihood X y v θ ≤ gaussLikelihood X y v θ' ↔ rss X y θ' ≤ rss X y θ := by
-  have hv' : (0 : ℝ) < 2 * v := by
-    have : (0 : ℝ) < v := lt_of_le_of_ne v.2 (Ne.symm (by exact_mod_cast hv))
-    linarith
-  rw [gaussLikelihood_eq, gaussLikelihood_eq, mul_le_mul_iff_right₀ (normConst_pos hv m),
-    exp_le_exp, div_le_div_iff_of_pos_right hv', neg_le_neg_iff]
+  rw [gaussLikelihood_eq, gaussLikelihood_eq]
+  exact mul_exp_neg_div_le_iff hv (normConst_pos hv m)
 
 omit [DecidableEq ι] in
 /-- **Least squares is maximum likelihood.** Let $X$ be a real matrix with $m$ rows and columns
@@ -436,12 +440,8 @@ theorem ridgePosterior_le_iff {X : Matrix (Fin m) ι ℝ} {y : Fin m → ℝ} {v
     (hτ : τ ≠ 0) (θ θ' : ι → ℝ) :
     ridgePosterior X y v τ θ ≤ ridgePosterior X y v τ θ' ↔
       ridge X y (v / τ) θ' ≤ ridge X y (v / τ) θ := by
-  have hv' : (0 : ℝ) < 2 * v := by
-    have : (0 : ℝ) < v := lt_of_le_of_ne v.2 (Ne.symm (by exact_mod_cast hv))
-    linarith
-  rw [ridgePosterior_eq X y hv, ridgePosterior_eq X y hv,
-    mul_le_mul_iff_right₀ (mul_pos (normConst_pos hv m) (normConst_pos hτ _)), exp_le_exp,
-    div_le_div_iff_of_pos_right hv', neg_le_neg_iff]
+  rw [ridgePosterior_eq X y hv, ridgePosterior_eq X y hv]
+  exact mul_exp_neg_div_le_iff hv (mul_pos (normConst_pos hv m) (normConst_pos hτ _))
 
 /-- **The ridge estimate maximizes the ridge posterior.** Let $X$ be a real design matrix with $m$
 rows and columns indexed by a finite type $\iota$, let $y \in \mathbb{R}^m$, and let $v$ and $\tau$
@@ -538,13 +538,9 @@ theorem lassoPosterior_le_iff {X : Matrix (Fin m) ι ℝ} {y : Fin m → ℝ} {v
     {b : NNReal} (hb : b ≠ 0) (θ θ' : ι → ℝ) :
     lassoPosterior X y v b θ ≤ lassoPosterior X y v b θ' ↔
       lasso X y (2 * v / b) θ' ≤ lasso X y (2 * v / b) θ := by
-  have hv' : (0 : ℝ) < 2 * v := by
-    have : (0 : ℝ) < v := lt_of_le_of_ne v.2 (Ne.symm (by exact_mod_cast hv))
-    linarith
   have hb' : (0 : ℝ) < b := lt_of_le_of_ne b.2 (Ne.symm (by exact_mod_cast hb))
-  rw [lassoPosterior_eq X y hv hb, lassoPosterior_eq X y hv hb,
-    mul_le_mul_iff_right₀ (mul_pos (normConst_pos hv m) (by positivity)), exp_le_exp,
-    div_le_div_iff_of_pos_right hv', neg_le_neg_iff]
+  rw [lassoPosterior_eq X y hv hb, lassoPosterior_eq X y hv hb]
+  exact mul_exp_neg_div_le_iff hv (mul_pos (normConst_pos hv m) (by positivity))
 
 omit [DecidableEq ι] in
 /-- **Convexity of the lasso objective.** Let $X$ be a real matrix with $m$ rows and columns
@@ -703,25 +699,19 @@ theorem leaveOneOut_leverage_residual {X : Matrix (Fin m) ι ℝ} (y : Fin m →
   have hGdU : IsUnit Gd.det := by
     rw [hdet, isUnit_iff_ne_zero]
     exact mul_ne_zero (isUnit_iff_ne_zero.mp hG) h1
-  -- `Gd v = G v - (x ⬝ v) x` and `G u = x`
-  have hGdmul : ∀ v, Gd *ᵥ v = G *ᵥ v - (x ⬝ᵥ v) • x := fun v => by
-    rw [hGd, sub_mulVec, vecMulVec_mulVec, op_smul_eq_smul]
-  have hGinv : ∀ v, G *ᵥ (G⁻¹ *ᵥ v) = v := fun v => by
-    rw [mulVec_mulVec, mul_nonsing_inv _ hG, one_mulVec]
-  have hGu : G *ᵥ u = x := hGinv x
-  -- Sherman–Morrison applied to `x` and to `b`, by direct normal-equation algebra
-  have hGdx : Gd⁻¹ *ᵥ x = (1 - h)⁻¹ • u := by
-    apply inv_mulVec_eq_of_mulVec_eq hGdU
-    rw [hGdmul, mulVec_smul, hGu, dotProduct_smul, ← hhdef, smul_eq_mul, ← sub_smul,
-      show (1 - h)⁻¹ - (1 - h)⁻¹ * h = 1 by field_simp, one_smul]
-  set s := x ⬝ᵥ (G⁻¹ *ᵥ b) with hs
-  have hGdb : Gd⁻¹ *ᵥ b = G⁻¹ *ᵥ b + (s / (1 - h)) • u := by
-    apply inv_mulVec_eq_of_mulVec_eq hGdU
-    rw [hGdmul, mulVec_add, mulVec_smul, hGinv, hGu, dotProduct_add, dotProduct_smul, ← hs,
-      ← hhdef, smul_eq_mul, add_sub_assoc, ← sub_smul,
-      show s / (1 - h) - (s + s / (1 - h) * h) = 0 by field_simp; ring, zero_smul, add_zero]
-  have hq : x ⬝ᵥ (Gd⁻¹ *ᵥ x) = h / (1 - h) := by
-    rw [hGdx, dotProduct_smul, smul_eq_mul, ← hhdef, inv_mul_eq_div]
+  -- Sherman–Morrison against `x`, from `G⁻¹ - Gd⁻¹ = G⁻¹ (Gd - G) Gd⁻¹`
+  have hSM : ∀ w, x ⬝ᵥ (Gd⁻¹ *ᵥ w) = (x ⬝ᵥ (G⁻¹ *ᵥ w)) / (1 - h) := fun w => by
+    have hU : IsUnit G ↔ IsUnit Gd := by
+      rw [Matrix.isUnit_iff_isUnit_det, Matrix.isUnit_iff_isUnit_det]
+      exact iff_of_true hG hGdU
+    have key := congrArg (fun M => x ⬝ᵥ (M *ᵥ w)) (Matrix.inv_sub_inv hU)
+    rw [show Gd - G = -vecMulVec x x by rw [hGd]; abel, sub_mulVec, dotProduct_sub,
+      ← mulVec_mulVec, ← mulVec_mulVec, neg_mulVec, vecMulVec_mulVec, op_smul_eq_smul,
+      mulVec_neg, mulVec_smul, ← hu, dotProduct_neg, dotProduct_smul, ← hhdef,
+      smul_eq_mul] at key
+    rw [eq_div_iff h1]
+    nlinarith
+  have hq : x ⬝ᵥ (Gd⁻¹ *ᵥ x) = h / (1 - h) := hSM x
   refine ⟨hGdU, fun θ => ?_, hq, ?_, ?_⟩
   · -- the deleted estimate solves the normal equations of the row-zeroed data
     refine (rss_le_iff_normal _ _ _).mpr ?_ θ
@@ -729,8 +719,7 @@ theorem leaveOneOut_leverage_residual {X : Matrix (Fin m) ι ℝ} (y : Fin m →
       mul_nonsing_inv _ hGdU, one_mulVec]
   · rw [hq, show 1 + h / (1 - h) = (1 - h)⁻¹ by field_simp; ring, div_inv_eq_mul,
       div_mul_cancel₀ _ h1]
-  · rw [mulVec_sub, mulVec_smul, dotProduct_sub, dotProduct_smul, hGdb, hGdx, dotProduct_add,
-      dotProduct_smul, dotProduct_smul, ← hs, ← hhdef, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+  · rw [mulVec_sub, mulVec_smul, dotProduct_sub, dotProduct_smul, hSM b, hq, smul_eq_mul]
     field_simp
     ring
 
