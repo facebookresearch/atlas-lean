@@ -1,4 +1,6 @@
 # Statistically Sound
 
-Language soundness against every prover with finite, nonempty uniform coins, with no
-computational restriction, when the verifier samples its challenge uniformly.
+Statistical soundness with error $\varepsilon$: for every statement with no witness and every
+prover with finite, nonempty uniform coins and arbitrary commitment and response functions, the
+probability of acceptance against an independent uniform challenge is at most $\varepsilon$. There
+is no computational restriction on the prover.
