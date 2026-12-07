@@ -12,17 +12,13 @@ is true iff there are functions $f_1, \dots, f_k$ on $M$ such that $M \models \f
 
 **Special quantifiers.** $\mathsf{H}_n$ has universal variables $x_1, \dots, x_n$ and existential variables $y_1, \dots, y_n$, with $y_i$ depending only on $x_i$. $\mathsf{E}_n$ has universal variables $x_1, x_2$ and existential variables $y_1, \dots, y_n, z_1, \dots, z_n$, with each $y_i$ depending only on $x_1$ and each $z_i$ only on $x_2$. $\mathsf{H}_\omega = \{\mathsf{H}_n\}_{n \geq 2}$, and similarly $\mathsf{E}_\omega$.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Ehrenfeucht's sentence $\neg\exists t\, \mathsf{H}_2 xzyw\, ((y = w \leftrightarrow x = z) \wedge t \neq y)$ says that every injection of the universe into itself is onto, that is, the universe is finite. For the logic of all Henkin quantifiers, $\Sigma^1_1 \le L(\mathcal H) \le \Delta^1_2$ in expressive power (Enderton; Walkoe; Theorem 1 of the source). Both inequalities are strict: the first because $L(\mathcal H)$ is closed under negation and $\Sigma^1_1$ is not, the second by a theorem of M. Mostowski. $L_\sigma(\mathsf{H}_2)$ is decidable for monadic $\sigma$ and undecidable for $\sigma$ with one unary function symbol (Krynicki and Lachlan).
+
+Statement prerequisites:
+
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 
