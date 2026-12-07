@@ -1,4 +1,4 @@
-# Dijkstra–Scholten termination detection for diffusing computations
+# Termination detection guarantee of the Dijkstra–Scholten overlay
 
 In a finite network
 with a designated root, initially only the root is active, and a passive process cannot become

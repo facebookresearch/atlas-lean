@@ -143,7 +143,7 @@ def Stopped {P Q M : Type*} {G : Digraph P} (π : Protocol G Q M) (active : Q �
   ∀ n, N ≤ n → (∀ i, ¬active ((Cs n).state i).localState) ∧
     (basicStep π (es n).proc ((Cs n).state (es n).proc) (es n).delivered).2 = 0
 
-/-- **Dijkstra–Scholten termination detection for diffusing computations.** In a finite network
+/-- **Termination detection guarantee of the Dijkstra–Scholten overlay.** In a finite network
 with a designated root, initially only the root is active, and a passive process cannot become
 active or send a basic message without receiving one. The overlay retains the acknowledgement
 of the engaging message, immediately acknowledges non-engaging messages, and detaches when
