@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Economics.Consumer.ExpenditureDuality
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Domains.Economics.Consumer.Roy
 
 @[expose] public section
 
@@ -34,7 +34,7 @@ at the optimum. No budget-exhaustion assumption is imposed on competing demands.
 Source: J. G. Riley, *Essential Microeconomics*, Chapter 4.3 (Consumer choice and
 duality), Proposition 4.3-3 (Roy's Identity),
 http://www.econ.ucla.edu/riley/ESSMICRO/R4/R4-3.pdf. -/
-public theorem_wanted roy_identity {ι : Type*} [Fintype ι] [DecidableEq ι]
+public theorem roy_identity {ι : Type*} [Fintype ι] [DecidableEq ι]
     (u : (ι → ℝ) → ℝ) (p₀ x₀ : ι → ℝ) (w₀ : ℝ)
     (v' : ((ι → ℝ) × ℝ) →L[ℝ] ℝ)
     (hp : ∀ i, 0 < p₀ i)
@@ -46,6 +46,8 @@ public theorem_wanted roy_identity {ι : Type*} [Fintype ι] [DecidableEq ι]
       indirectUtility u (Set.Ici 0) q.1 q.2) v' (p₀, w₀))
     (hwealth : v' (0, 1) ≠ 0) :
     (∀ i, x₀ i = -v' (Pi.single i 1, 0) / v' (0, 1)) ∧
-      ∀ y : ι → ℝ, IsMarshallianDemand u (Set.Ici 0) p₀ w₀ y → y = x₀
+      ∀ y : ι → ℝ, IsMarshallianDemand u (Set.Ici 0) p₀ w₀ y → y = x₀ :=
+  ⟨fun i => roys_identity hbdd hx hdiff hwealth i,
+    fun y hy => isMarshallianDemand_unique_of_hasFDerivAt hbdd hy hx hdiff hwealth⟩
 
 end Economics.Consumer
