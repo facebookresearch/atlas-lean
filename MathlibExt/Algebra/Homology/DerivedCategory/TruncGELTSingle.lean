@@ -7,16 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source code copied from:
+Source code adapted from:
 
 `StacksFrontier/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean`
 (AxiomMath/Stacks, https://github.com/AxiomMath/Stacks,
 revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source files carry no individual author or copyright notice.
-Modification notice: the original 337-line module payload was copied verbatim;
-retain its declaration and proof code and supplement the copyright and
-mathematical reference text.
+Modification notice: adapted for Atlas. Prop-valued local instance bindings
+use `have` in place of `haveI`; the source attribution, licence and
+mathematical statements and constructions are retained.
 -/
 
 module

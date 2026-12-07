@@ -32,7 +32,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean",
-      "published_sha256": "d714e7dddc27eaec600ad95fa6d5877c1d51b38db0cb1d034229875d8aa291d3",
+      "published_sha256": "115502b79c10727ebf1fd17fcacd9475ce7b26c55dd7c35bdb64fc007f4ac8f0",
       "classification": "copied AxiomMath/Stacks declaration and proof code; Meta/source notices and mathematical documentation updated",
       "has_imported_legacy_origin_row": false
     },
