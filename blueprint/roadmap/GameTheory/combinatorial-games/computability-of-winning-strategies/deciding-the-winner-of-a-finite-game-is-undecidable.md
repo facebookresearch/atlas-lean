@@ -2,9 +2,7 @@
 
 No algorithm decides, given the number of moves and a program for the winning function, which player has a winning strategy in a finite game of perfect information whose moves are natural numbers.
 
-**Theorem.** The following problem is undecidable. Input: $m \ge 1$ and a program computing a function $W \colon \mathbb{N}^m \to \{\mathrm{A}, \mathrm{B}\}$. Question: does player A have a [winning strategy](first-wins.md) in the [game](finite-games-with-a-computable-winning-function.md) $\mathcal{G}(m, W)$? The proof in the source uses only one-move games ($m = 1$).
-
-Exactly one of the players has a winning strategy (Kalmár), so the question "which player has a winning strategy?" is the same problem.
+**Theorem.** The following problem is undecidable. Input: $m \ge 1$ and a program computing a total function $W \colon \mathbb{N}^m \to \{\mathrm{A}, \mathrm{B}\}$. Question: does player A have a [winning strategy](first-wins.md) in the [game](finite-games-with-a-computable-winning-function.md) $\mathcal{G}(m, W)$? That is, no program halts on every such input with the correct answer; on other inputs it may answer anything or run forever.
 
 ## Expansion
 
@@ -15,11 +13,14 @@ Statement prerequisites:
 - [Finite games with a computable winning function](finite-games-with-a-computable-winning-function.md)
 - [First Wins](first-wins.md)
 - [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 Proof prerequisites:
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Exactly one of the players has a winning strategy (Kalmár, as Poonen states in §14.1; see [exactly one wins](exactly-one-wins.md)), so the question "which player has a winning strategy?" is the same problem.
 
 ## Sources
 
