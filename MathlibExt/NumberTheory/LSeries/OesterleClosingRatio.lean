@@ -18,8 +18,10 @@ public import MathlibExt.NumberTheory.QuadraticForms.OesterleClosingEstimates
 Let `M > 0`, `c₁ ≠ 0` and let `c₂`, `c₃` be constants. There are `λ₀` and `c₇(λ) → 0` such that
 the following holds for every `λ ≥ λ₀`, every fundamental discriminant `-d` with class number `h`
 and `d ≥ e^{λh}`, every `P ⊆ P(d)` (the primes dividing `d` other than the largest one) and all
-`α_p, β_p, α'_p, β'_p` satisfying Oesterlé's condition (C2). With `U = oesterleU d h`,
-`V = (d/4)^{1/h}` and Oesterlé's constants `α₅` and `α₆`: `V ≥ e²`, `α₆ > 0`,
+`α_p, β_p, α'_p, β'_p` satisfying Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`
+for every prime `p`. With `U = oesterleU d h`, `V = (d/4)^{1/h}`, Oesterlé's `α₅` with `c₄ = M/72`
+in place of the printed `c₄ = M/96` (exposé 631, Proposition 1 a), p. 317), and Oesterlé's `α₆`
+with `P` in place of `P(d)`: `V ≥ e²`, `α₆ > 0`,
 `α₅/α₆ ≤ 1 + c₇(λ)` and `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`. `λ₀` and `c₇` depend
 only on `M`, `c₁`, `c₂` and `c₃`, not on `d`, `h`, `P` or the `α_p, β_p, α'_p, β'_p`
 (`MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le`).
@@ -184,14 +186,12 @@ private lemma exp_two_le_cV {d h : ℕ} {lam : ℝ} (hh : 1 ≤ h) (hlam : 2 + l
 
 /-- **A bound for `(1 + U^{-1/2})^{2 log₂ h}`.** Let `h ≥ 1` be a natural number, `U > 0`,
 `ε ≤ 1` and `L` real numbers with `|(h/√U)(|L| + 3)⁴| ≤ ε`. Then
-`|(1 + U^{-1/2})^{2 log₂ h} - 1| ≤ ε`.
-
-The factor `(|L| + 3)⁴` is at least `81`, so `h/√U ≤ ε/81`; with `u = U^{-1/2}` and
-`s = 2 log₂ h < 2h`, `(1 + u)^s - 1 ≤ e^{us} - 1 ≤ 2us ≤ 4ε/81 ≤ ε`. The proof is worked out
-here. -/
+`|(1 + U^{-1/2})^{2 log₂ h} - 1| ≤ ε`. -/
 theorem one_add_rpow_neg_half_rpow_sub_one_le {U ε L : ℝ} {h : ℕ} (hh : 1 ≤ h)
     (hU : 0 < U) (hε : ε ≤ 1) (hb : |(h : ℝ) / √U * (|L| + 3) ^ 4| ≤ ε) :
     |(1 + U ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 (h : ℝ)) - 1| ≤ ε := by
+  -- The factor `(|L| + 3)⁴` is at least `81`, so `h/√U ≤ ε/81`; with `u = U^{-1/2}` and
+  -- `s = 2 log₂ h < 2h`, `(1 + u)^s - 1 ≤ e^{us} - 1 ≤ 2us ≤ 4ε/81 ≤ ε`.
   have hhR : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hsU : 0 < √U := sqrt_pos.2 hU
   have hx0 : 0 ≤ (h : ℝ) / √U := by positivity
@@ -377,7 +377,8 @@ any constants (in the application, `c₁`, `c₂`, `c₃` are the constants of t
 `d ≥ e^{λh}`, let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`), where `m = oesterleM h`
 is the least integer `m ≥ 1` with `m² + m ≥ h/2`, or `3/2` if `h = 4`, let `V = (d/4)^{1/h}`,
 `P(d)` the set of primes dividing `d` other than the largest one, `P ⊆ P(d)`, and let
-`α_p, β_p, α'_p, β'_p` satisfy (C2). With `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
+`α_p, β_p, α'_p, β'_p` satisfy (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime `p`.
+With `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
 `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)`, where `c₄ = M/72`,
 `c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} max(2, log 4M)` (the constants of the bound for
 `J(U*)`; Oesterlé prints `c₄ = M/96`, p. 317, and the larger `M/72` is used here), and
@@ -385,14 +386,14 @@ is the least integer `m ≥ 1` with `m² + m ≥ h/2`, or `3/2` if `h = 4`, let 
 `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)`, and even
 `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`, which absorbs the primes of `P(d)` at least
 `U`. The statement is existential and does not record Oesterlé's claim that `λ₀` and `c₇` are
-effectively computable: in the proof, `c₇(λ)` is the least admissible constant, bounded above
-by an explicit `F(ε)` for `λ` beyond a threshold depending on `ε`. `λ₀` and `c₇` depend only on
-`M`, `c₁`, `c₂`, `c₃`, not on `G`, `d` or `h`.
+effectively computable. `λ₀` and `c₇` depend only on `M`, `c₁`, `c₂`, `c₃`, not on `G`, `d` or
+`h`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` (p. 319, "on vérifie
-aisément"), with `α₆` taken over any `P ⊆ P(d)`, such as the primes of `P(d)` below `U`, in
-place of `P(d)`. -/
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` with `α₆ > 0` and
+`α₅/α₆ ≤ 1 + c₇(λ)` (p. 319, "on vérifie aisément"), with `α₆` taken over any `P ⊆ P(d)`, such
+as the primes of `P(d)` below `U`, in place of `P(d)`; `V ≥ e²` and the bound for
+`α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p)` are derived here. No source cited here states this step. -/
 theorem exists_closingConstants_ratio_le {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc₁ : c₁ ≠ 0) (c₂ : ℂ)
     (c₃ : ℝ) :
     ∃ lam₀ : ℝ, ∃ c₇ : ℝ → ℝ, Tendsto c₇ atTop (𝓝 0) ∧ ∀ lam : ℝ, lam₀ ≤ lam → ∀ d : ℕ,
