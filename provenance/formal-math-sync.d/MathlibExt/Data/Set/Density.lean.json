@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Data/Set/Density.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d5fe9a300b6a111ade6e4294f59e872a4a2c33ac2e0d1d785ca73982fcd8a2b", "rationale": "ATLAS retains a repository-specific density implementation that differs from the formal-math version; backport is pending.", "upstream_sha256": "538c227dbc50f6555fe2875d7f4e17eeadd820f833c5bd81b40f244b23520db8"}
+  ]
+}
