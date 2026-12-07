@@ -178,7 +178,6 @@ theorem exists_stationary_lt_of_regressive (hα : ℵ₀ < Order.cof α) {S : Se
   exact hmem
 
 omit [WellFoundedLT α] in
-
 theorem isClub_Ici (z : α) : IsClub (Ici z) :=
   ⟨fun _ ht ht0 _ _ hx => ht0.elim fun _ hy => (ht hy).trans (hx.1 hy),
     fun y => ⟨max y z, le_max_right _ _, le_max_left _ _⟩⟩
@@ -206,7 +205,7 @@ theorem cof_Iio_ord_of_isRegular.{u} {lam : Cardinal.{u}} (hlam : lam.IsRegular)
 
 theorem sSup_lt_ord_of_isRegular.{u} {lam : Cardinal.{u}} (hlam : lam.IsRegular)
     {S : Set Ordinal.{u}} (hS : S ⊆ Set.Iio lam.ord)
-    (hcard : #(↥S) < Cardinal.lift.{u+1} lam) :
+    (hcard : #(↥S) < Cardinal.lift.{u + 1} lam) :
     sSup S < lam.ord := by
   have hcof : Order.cof ↥(Set.Iio lam.ord) = Cardinal.lift.{u+1} lam :=
     cof_Iio_ord_of_isRegular hlam

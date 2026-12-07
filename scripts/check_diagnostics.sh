@@ -13,10 +13,16 @@ if ! lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt MathlibExtTest 
   exit 1
 fi
 
+# grep exits 0 on a match, 1 on no match and above 1 when it cannot read the log.
+grep_status=0
 violations="$(grep -E \
   "declaration uses .sorry.|Using .native_decide. is not allowed in mathlib" \
-  "$LOG" || true)"
-if [[ -n "$violations" ]]; then
+  "$LOG")" || grep_status=$?
+if [[ "$grep_status" -gt 1 ]]; then
+  echo "FAIL [diagnostics]: could not scan the build output (grep exited $grep_status)." >&2
+  exit 1
+fi
+if [[ "$grep_status" -eq 0 ]]; then
   echo "FAIL [diagnostics]: forbidden compiler diagnostic:" >&2
   printf '%s\n' "$violations" >&2
   exit 1

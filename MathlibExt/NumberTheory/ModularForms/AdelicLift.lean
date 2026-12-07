@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -53,11 +53,6 @@ namespace NumberField.AdelicLevel
 
 variable (R : Type*) [CommRing R] [IsDedekindDomain R] (K : Type*) [Field K]
   [Algebra R K] [IsFractionRing R K]
-
-/-- The component of an archimedean `GL(2)` element at one infinite place. -/
-def archComponent (w : InfinitePlace K) :
-    GL (Fin 2) (InfiniteAdeleRing K) →* GL (Fin 2) w.Completion :=
-  Matrix.GeneralLinearGroup.map (archEval K w)
 
 variable {R} in
 theorem idealBound_of_ne_bot {N : Ideal R} (hN : N ≠ ⊥) (v : HeightOneSpectrum R) :

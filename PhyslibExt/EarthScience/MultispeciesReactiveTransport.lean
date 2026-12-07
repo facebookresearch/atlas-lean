@@ -69,10 +69,12 @@ namespace EarthScience
 `[a, b]`, at time `t`. Species concentrations are `c t x : Fin n → ℝ`,
 fluxes `J t x : Fin n → ℝ`, the stoichiometric matrix is
 `S : Fin n → Fin m → ℝ`, and `r : (Fin n → ℝ) → Fin m → ℝ` is the reaction
-rate vector. Suppose that at every `x ∈ [a, b]` each concentration
-`c_i(·, x)` has time derivative `(S *ᵥ r(c))_i - ∂ₓ J_i` at `t` (that is,
-`c_t + ∂ₓ J = S *ᵥ r(c)` with `c_t` existing) and each flux `J_i(t, ·)` is
-differentiable at `x`. If `l` is a conservation vector,
+rate vector. Suppose that at every `x` between `a` and `b`, that is, in
+`Set.uIcc a b = [min a b, max a b]`, each concentration `c_i(·, x)` has time
+derivative `(S *ᵥ r(c))_i - ∂ₓ J_i` at `t` (that is, `c_t + ∂ₓ J = S *ᵥ r(c)`
+with `c_t` existing) and each flux `J_i(t, ·)` is differentiable at `x`, and
+that each `x ↦ ∂ₜc_i(t, x)` and each `x ↦ ∂ₓJ_i(t, x)` is interval integrable
+between `a` and `b`. If `l` is a conservation vector,
 `∑ i, l i * S i j = 0` for every reaction `j`, then the integral of
 `l ⬝ᵥ c_t` over `[a, b]` equals minus the boundary flux
 `l ⬝ᵥ J(t, b) - l ⬝ᵥ J(t, a)`; the reaction term drops out. Without
@@ -162,17 +164,17 @@ theorem multispecies_integrated (n m : ℕ) (c J : ℝ → ℝ → Fin n → ℝ
   rw [hB_eq] at hsum_zero
   linarith
 
-/-- Multispecies mass balance on a one-dimensional box `[a, b]`, at time
-`t`. Under the hypotheses of `multispecies_integrated`, the conserved
-inventory `t ↦ ∫ x in a..b, l ⬝ᵥ c t x` has derivative
-`-(l ⬝ᵥ J(t, b) - l ⬝ᵥ J(t, a))` at `t`: it changes only by the net boundary
-flux. Two further hypotheses are explicit: `hswap`, differentiation under the
-integral sign per species (each `t ↦ ∫ x in a..b, c t x i` has derivative
-`∫ x in a..b, ∂ₜ c t x i` at `t`), and `hc_all`, interval integrability of
-every species concentration on `[a, b]` at every time `t'`, which is used to
-split the inventory into per-species integrals. Without `a ≤ b` this is a
-signed identity for the oriented integral; the inventory interpretation
-requires `a ≤ b`. -/
+/-- Multispecies mass balance on a one-dimensional box `[a, b]`, at time `t`. Suppose that at
+every `x` between `a` and `b` each concentration `c_i(·, x)` has time derivative
+`(S *ᵥ r(c))_i - ∂ₓ J_i` at `t` and each flux `J_i(t, ·)` has derivative `∂ₓ J_i(t, x)` at `x`,
+that `∑ i, l i * S i j = 0` for every reaction `j`, and that `x ↦ ∂ₜ c_i(t, x)` and
+`x ↦ ∂ₓ J_i(t, x)` are interval integrable between `a` and `b`. Then the conserved inventory
+`t ↦ ∫ x in a..b, l ⬝ᵥ c t x` has derivative `-(l ⬝ᵥ J(t, b) - l ⬝ᵥ J(t, a))` at `t`: it changes
+only by the net boundary flux. It also assumes `hswap`, differentiation under the integral sign
+per species (each `t ↦ ∫ x in a..b, c t x i` has derivative `∫ x in a..b, ∂ₜ c t x i` at `t`),
+and `hc_all`, interval integrability of every species concentration between `a` and `b` at every
+time `t'`. Without `a ≤ b` this is a signed identity for the oriented integral; the inventory
+interpretation requires `a ≤ b`. -/
 theorem multispecies_mass_balance (n m : ℕ)
     (c J : ℝ → ℝ → Fin n → ℝ)
     (S : Fin n → Fin m → ℝ) (r : (Fin n → ℝ) → Fin m → ℝ)

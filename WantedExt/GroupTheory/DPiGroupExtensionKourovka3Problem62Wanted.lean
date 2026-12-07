@@ -17,7 +17,7 @@ an extension of a `D_π`-group by a `D_π`-group always a `D_π`-group?
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.DPiHallIntersectionKourovka18Problem31Wanted
+public import MathlibExt.GroupTheory.DPiHallIntersectionKourovka18Problem31
 
 @[expose] public section
 
@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.DPiGroupExtensionKourovka3Problem62Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.62 (L. A.
-Shemetkov). UnsolvedMath record UM-00700210 (`KOU-3.62`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700210 (`KOU-3.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `D_π`-groups are the `IsDPiGroup` of the Kourovka 18.31 entry, which transcribes the definition of
 3.62 (any two maximal `π`-subgroups conjugate), reused here. An extension of a `D_π`-group by a

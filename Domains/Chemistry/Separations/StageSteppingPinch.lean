@@ -21,9 +21,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Stage stepping cannot cross a pinch
 
-The equilibrium curve and operating line are those of Lamm and Jarboe,
-*Chemical Engineering Separations: A Handbook for Students*, §1.5, equations 22.2 and 20.7.
-The result concerns only the order of the finite iterates of the stipulated map.
+The rectifying operating line is Equation 20.7 of Lamm and Jarboe,
+*Chemical Engineering Separations: A Handbook for Students*, §1.5. The equilibrium curve is
+obtained from their relative-volatility definition (Equation 22.2) in the binary,
+constant-relative-volatility case. The result concerns only the order of the finite iterates
+of the stipulated map.
 -/
 
 public section
@@ -33,12 +35,18 @@ open scoped Function
 
 namespace Chemistry.Separations
 
-/-- The rectifying stage map `T` is the operating line followed by the inverse of the equilibrium
-curve. Both curves and the displayed inverse take values in the unit interval there, and `T` is
-strictly increasing there (so the monotonicity hypothesis on `[xp, x₀]` follows). If `xp` is fixed
-and the operating line lies strictly below the equilibrium curve on `(xp, x₀]`, then each step
-there satisfies `xp < T x < x`. All finite iterates from `x₀` remain in `(xp, x₀]` and are strictly
-decreasing. -/
+/-- For relative volatility `α > 1`, reflux ratio `R > 0`, and distillate composition
+`0 < xD < 1`, the equilibrium curve `α*x / (1 + (α-1)*x)`, operating line
+`ℓ(x) = (R*x + xD) / (R+1)`, and inverse `ι(y) = y / (α - (α-1)*y)` map `[0, 1]`
+into itself. The map `ι` is the two-sided inverse of the equilibrium curve on `[0, 1]`,
+and the stage map `T = ι ∘ ℓ` is strictly increasing on `[0, 1]`.
+
+If `0 ≤ xp < x₀ ≤ 1`, `T xp = xp`, and the operating line lies strictly below the equilibrium
+curve on `(xp, x₀]`, then `xp < T x < x` for every `x` in that interval. All finite iterates
+from `x₀` stay in `(xp, x₀]` and form a strictly decreasing sequence.
+
+Source: Lamm and Jarboe, *Chemical Engineering Separations: A Handbook for Students*,
+§1.5, Equations 20.7 and 22.2 (model only; the iterate result is derived here). -/
 theorem stageStepping_cannotCrossPinch {α R xD xp x₀ : ℝ} (hα : 1 < α) (hR : 0 < R)
     (hxD : xD ∈ Ioo 0 1) (hxp : 0 ≤ xp) (hstart : xp < x₀) (hx₀ : x₀ ≤ 1) :
     let unit := Icc (0 : ℝ) 1

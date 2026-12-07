@@ -25,11 +25,9 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS15] FLOW-SHOP SCHED
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
-public import WantedExt.Complexity.NPComplete.FlowShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopChainsDefs
 
 @[expose] public section
 
@@ -45,7 +43,7 @@ and at most one immediate successor), and an overall deadline `D ∈ ℤ⁺`. QU
 flow-shop schedule for `J` that meets the overall deadline (makespan `C_max ≤ D`) such that,
 whenever `j` precedes `k`, job `k` starts only after job `j` is completed (`C_j ≤ B_k`)?
 
-This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopSchedulingWanted`) with `m = 2` and chain
+This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`) with `m = 2` and chain
 precedence constraints added (`F2|chains|Cmax`; without precedence constraints the
 two-processor problem is solvable in polynomial time, Johnson 1954). The instance type
 `FlowShopScheduling.FlowShopSchedulingInstance`, the task lengths `FlowShopScheduling.len` and
@@ -68,67 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the [SS15] instance of `FlowShopSchedulingWanted` (the number of processors
-`m`, one list of task lengths per job, and the deadline `D`), and the arcs `(j, k)` of the
-chains, `j` the immediate predecessor of `k`. -/
-abbrev TwoProcessorFlowShopChainsInstance :=
-  FlowShopScheduling.FlowShopSchedulingInstance × List (ℕ × ℕ)
+/-- **TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorFlowShopChains_mem_NP :
+    twoProcessorFlowShopChainsDec ∈ Cslib.Complexity.NP
 
-/-- The arc relation of the chains: `j` is the immediate predecessor of `k` when the pair
-`(j, k)` is listed. -/
-def Arc (i : TwoProcessorFlowShopChainsInstance) (j k : Fin i.1.2.1.length) : Prop :=
-  ((j : ℕ), (k : ℕ)) ∈ i.2
+/-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the [SS15] instance is well-formed (`0 < m`, every job has
-`m` tasks, `0 < D`), `m = 2`, every arc names two jobs, no two distinct arcs share their tail
-(at most one immediate successor) or their head (at most one immediate predecessor), and the
-arcs have no cycle. -/
-def WellFormed (i : TwoProcessorFlowShopChainsInstance) : Prop :=
-  FlowShopScheduling.WellFormed i.1 ∧ i.1.1 = 2 ∧
-    (∀ a ∈ i.2, a.1 < i.1.2.1.length ∧ a.2 < i.1.2.1.length) ∧
-    (∀ a ∈ i.2, ∀ b ∈ i.2, a.1 = b.1 → a = b) ∧
-    (∀ a ∈ i.2, ∀ b ∈ i.2, a.2 = b.2 → a = b) ∧
-    ∀ j, ¬ Relation.TransGen (Arc i) j j
-
-/-- Some schedule `σ p j` (start of job `j`'s task on processor `p`) ends every task by `D`,
-runs one task at a time on each processor, runs each job's tasks in processor order, and starts
-job `k` (its task on the first processor) no earlier than the completion of its immediate
-predecessor `j` (of `j`'s task on the last processor). -/
-def TwoProcessorFlowShopChainsFeasible (i : TwoProcessorFlowShopChainsInstance) : Prop :=
-  ∃ σ : Fin i.1.1 → Fin i.1.2.1.length → ℕ,
-    (∀ p j, σ p j + FlowShopScheduling.len i.1 p j ≤ i.1.2.2) ∧
-    (∀ p j k, j ≠ k →
-      σ p j + FlowShopScheduling.len i.1 p j ≤ σ p k ∨
-        σ p k + FlowShopScheduling.len i.1 p k ≤ σ p j) ∧
-    (∀ (p : Fin i.1.1) (hp : p.1 + 1 < i.1.1) j,
-      σ p j + FlowShopScheduling.len i.1 p j ≤ σ ⟨p.1 + 1, hp⟩ j) ∧
-    ∀ j k, Arc i j k → ∀ p q : Fin i.1.1, p.1 + 1 = i.1.1 → q.1 = 0 →
-      σ p j + FlowShopScheduling.len i.1 p j ≤ σ q k
-
-open Classical in
-/-- TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS as a decision problem
-over bitstrings. -/
-noncomputable def twoProcessorFlowShopChainsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorFlowShopChainsInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorFlowShopChainsFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS is NP-complete.**
-Source: Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(h); Brucker and Knust's
-classification (`F2|chains|Cmax`). -/
-public theorem_wanted twoProcessorFlowShopChains_npComplete :
-    twoProcessorFlowShopChainsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFlowShopChainsDec
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(h);
+Brucker and Knust's classification (`F2|chains|Cmax`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFlowShopChains :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFlowShopChainsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopChains
