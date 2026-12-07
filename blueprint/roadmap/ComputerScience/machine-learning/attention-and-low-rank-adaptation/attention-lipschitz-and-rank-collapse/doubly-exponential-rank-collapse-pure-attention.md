@@ -1,6 +1,6 @@
 # Doubly exponential rank collapse in pure self-attention
 
-In a depth-$L$ pure multi-head self-attention network without skip connections or MLPs, whenever the initial rank-one residual is small ($4\beta H d_k^{-1/2} \|\operatorname{res}(X^{(0)})\|_{1,\infty}^2 < 1$), the residual $\|\operatorname{res}(X^{(L)})\|_{1,\infty}$ decays doubly exponentially with depth $L$.
+In a depth-$L$ pure multi-head self-attention network without skip connections or MLPs, the rank-one residual $\|\operatorname{res}(X^{(L)})\|_{1,\infty}$ is at most a constant depending on the weights, $H$, $d_k$ and $L$ times the $3^L$-th power of the initial residual, which amounts to a doubly exponential rate of convergence.
 
 Consider a depth-$L$ ($L \ge 1$) pure multi-head self-attention network (without residual connections, layer normalization, or position-wise MLPs) with $H \ge 1$ heads per layer, key dimension $d_k \ge 1$, and layer maps
 
@@ -16,7 +16,7 @@ $$
 \|\operatorname{res}(X^{(L)})\|_{1, \infty} \le \left(\frac{4 \beta H}{\sqrt{d_k}}\right)^{\frac{3^L - 1}{2}} \|\operatorname{res}(X^{(0)})\|_{1, \infty}^{3^L}.
 $$
 
-In particular, whenever $4 \beta H d_k^{-1/2} \|R_0\|_{1, \infty}^2 < 1$ (with $R_0 = \operatorname{res}(X^{(0)})$), the distance $\|\operatorname{res}(X^{(L)})\|_{1, \infty}$ from $X^{(L)}$ to the set of matrices with identical rows decays **doubly exponentially** with depth $L$, at rate $\exp(-c \cdot 3^L)$; this does not by itself give a limit for the common row. Each attention layer contributes a cubic power $3$ because one factor comes from $\operatorname{res}(X^{(\ell-1)})$ in the value term and two factors come from bounding the row variation of the bilinear score matrix $X^{(\ell-1)} W_{QK} (X^{(\ell-1)})^\top$.
+This amounts to a doubly exponential rate of convergence. Each attention layer contributes a cubic power $3$ because one factor comes from $\operatorname{res}(X^{(\ell-1)})$ in the value term and two factors come from bounding the row variation of the bilinear score matrix $X^{(\ell-1)} W_{QK} (X^{(\ell-1)})^\top$.
 
 ## Depends on
 

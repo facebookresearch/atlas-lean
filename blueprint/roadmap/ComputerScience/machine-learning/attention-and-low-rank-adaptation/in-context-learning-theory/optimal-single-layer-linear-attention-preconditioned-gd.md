@@ -12,11 +12,7 @@ Consider the in-context linear regression model with i.i.d. covariates $x_1, \do
 
     (implemented by $W_K^\top W_Q$ carrying $\Gamma^*$ up to scalar rescaling) achieves a global minimum of the single-layer linear attention population risk, implementing one step of preconditioned gradient descent from $w_0 = 0$.
 
-2. **Isotropic noisy covariates ($\Sigma = I_d$, $\sigma > 0$; Mahankali, Hashimoto, and Ma, Theorem 1).** For $\Sigma = I_d$ and positive noise variance $\sigma^2 > 0$, the global minimizers of the single-layer linear attention risk implement one step of isotropic gradient descent with optimal step size
-
-    $$
-    \eta^* = \frac{n}{n + d + 1 + \sigma^2}.
-    $$
+2. **Isotropic noisy covariates ($\Sigma = I_d$, $\sigma > 0$; Mahankali, Hashimoto, and Ma, Theorem 1).** For $\Sigma = I_d$ and positive noise variance $\sigma^2 > 0$, the global minimizers of the single-layer linear attention risk implement one step of isotropic gradient descent with the optimal step size of Theorem 1.
 
 3. **Anisotropic covariates with matched inverse-covariance prior (Mahankali, Hashimoto, and Ma, Theorem 2).** When $x_i \sim \mathcal{N}(0, \Sigma)$ and the task prior is $w \sim \mathcal{N}(0, \Sigma^{-1})$ with $\sigma > 0$, global minimizers implement one step of preconditioned gradient descent with preconditioner $\Sigma^{-1}$ up to scalar scaling.
 

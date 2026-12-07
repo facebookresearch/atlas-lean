@@ -2,7 +2,7 @@
 
 Replacing dot-product scores by negative squared Euclidean distances with tied query-key weights makes self-attention globally Lipschitz, with $\ell_2$ constant $O(\sqrt{n}\log n)$ and $\ell_\infty$ constant $O(\log n)$.
 
-Let $n \ge 2$, $d \ge 1$, and $d_k \ge 1$ be integers, and let $W_Q \in \mathbb{R}^{d \times d_k}$ and $W_V \in \mathbb{R}^{d \times d_v}$ be weight matrices. Define the single-head **$\ell_2$ self-attention** layer (with tied query-key projection $W_K = W_Q$, scaled matrix $A = W_Q W_Q^\top / \sqrt{d_k}$, and output projection $W_V$) by
+Let $n \ge 2$, $d \ge 1$ and $H \ge 1$ be integers with $H$ dividing $d$, let $d_k = d/H$ be the head dimension, and let $W_Q, W_V \in \mathbb{R}^{d \times d/H}$ be the weight matrices of a head. Define the single-head **$\ell_2$ self-attention** layer (with tied query-key projection $W_K = W_Q$, scaled matrix $A = W_Q W_Q^\top / \sqrt{d_k}$, and output projection $W_V$) by
 
 $$
 F_{L^2}(X) = P(X) X A W_V, \qquad P_{ij}(X) = \frac{\exp\!\left(-\dfrac{\|(x_i - x_j)^\top W_Q\|_2^2}{\sqrt{d_k}}\right)}{\sum_{m=1}^{n} \exp\!\left(-\dfrac{\|(x_i - x_m)^\top W_Q\|_2^2}{\sqrt{d_k}}\right)}.
@@ -24,7 +24,7 @@ Then $F_{L^2}$ is globally Lipschitz on $\mathbb{R}^{n \times d}$ (Kim, Papamaka
     \operatorname{Lip}_\infty(F_{L^2}) \le \left(4 \phi^{-1}(n - 1) + \frac{1}{\sqrt{d_k}}\right) \|W_Q\|_\infty \|W_Q^\top\|_\infty \|W_V^\top\|_\infty = O(\log n).
     $$
 
-For multi-head $\ell_2$ self-attention with $H$ heads ($d_k = D / H$) and output matrix $W^O$, the proof in Appendix F replaces $\|W_Q\|_2^2 \|W_V\|_2$ by $\|W^O\|_2 \sqrt{\sum_h \|W^{Q,h}\|_2^4 \|W^{V,h}\|_2^2}$.
+For multi-head $\ell_2$ self-attention with $H$ heads ($d_k = d / H$) and output matrix $W^O$, the proof in Appendix F replaces $\|W_Q\|_2^2 \|W_V\|_2$ by $\|W^O\|_2 \sqrt{\sum_h \|W^{Q,h}\|_2^4 \|W^{V,h}\|_2^2}$.
 
 ## Depends on
 
