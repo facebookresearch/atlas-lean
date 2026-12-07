@@ -80,6 +80,27 @@ example :
   change ((1 : ℤ) + 1) / 2 ≠ 1 / 2 + 1 / 2
   decide
 
+private theorem readAction (z : FreeAbelianGroup ℤ) :
+    (Zₐ).a z = FreeAbelianGroup.lift (fun x : ℤ ↦ x) z := by
+  change AddCommGrpCat.adj.counit.app (AddCommGrpCat.of ℤ) z = _
+  rw [← AddCommGrpCat.adj.homEquiv_symm_id]
+  unfold AddCommGrpCat.adj
+  rw [Adjunction.mkOfHomEquiv_homEquiv]
+  rfl
+
+-- Any algebra retraction would send the sum of two copies of the generator to an even integer.
+example (s : SplitMono doubleHom) : False := by
+  let r : ℤ → ℤ := fun x ↦ s.retraction.f x
+  let w : FreeAbelianGroup ℤ := FreeAbelianGroup.of 1 + FreeAbelianGroup.of 1
+  have hadd := ConcreteCategory.congr_hom s.retraction.h w
+  change (Zₐ).a (FreeAbelianGroup.map r w) = r ((Zₐ).a w) at hadd
+  simp only [w, readAction, map_add, FreeAbelianGroup.map_of_apply,
+    FreeAbelianGroup.lift_apply_of] at hadd
+  change r 1 + r 1 = r (1 + 1) at hadd
+  have hsplit := ConcreteCategory.congr_hom (congrArg Monad.Algebra.Hom.f s.id) (1 : ℤ)
+  change r (1 + 1) = 1 at hsplit
+  omega
+
 example : ¬ Nonempty (SplitMono doubleHom) ∧ ∀ n, Nonempty (SplitMono (emHomDegree doubleHom n)) :=
   doubleHom_not_splitMono_and_emHomDegree_splitMono
 
