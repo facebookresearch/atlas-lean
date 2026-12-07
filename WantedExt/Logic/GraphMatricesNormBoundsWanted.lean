@@ -26,8 +26,11 @@ noncomputable def edgeSign {n : ℕ} (G : SimpleGraph (Fin n)) (e : Sym2 (Fin n)
   if e ∈ G.edgeSet then 1 else -1
 
 open Classical in
-/-- Rows and columns are ordered injective tuples. Each entry sums over injective vertex
-labelings with the prescribed boundary tuples, without imposing an adjacency condition. -/
+/-- For a finite simple graph α with ordered boundary tuples U and V and an ambient simple graph G
+on n vertices, the rows I and columns J are ordered tuples of distinct ambient vertices of the
+lengths of U and V, respectively. The (I, J) entry sums over all injective vertex labelings σ of α
+that send U to I and V to J in order. Each labeling contributes the product, over all edges of α, of
++1 if the image edge is present in G and −1 if it is absent. -/
 noncomputable def graphMatrix {t u v : ℕ} (α : SimpleGraph (Fin t))
     (U : Fin u ↪ Fin t) (V : Fin v ↪ Fin t) (n : ℕ) (G : SimpleGraph (Fin n)) :
     Matrix (Fin u ↪ Fin n) (Fin v ↪ Fin n) ℝ :=
@@ -61,12 +64,13 @@ Here high probability means that for every positive error tolerance, this bound 
 probability at most that tolerance for all sufficiently large `n`; the constant and logarithmic
 power depend only on the shape and its ordered boundary tuples. Separators may contain endpoints.
 
-Sources: C. Jones, A. Potechin, G. Rajendran, M. Tulsiani, J. Xu,
-“Sum-of-Squares Lower Bounds for Sparse Independent Set”, arXiv:2111.09250, Corollary 6.64
-(from Theorems 6.60 and A.7), specialized to `p = 1/2`; K. Ahn, D. Medarametla, A. Potechin,
-“Graph matrices: norm bounds and applications”, arXiv:1604.03423, Theorem 2.24;
-B. Barak, S. B. Hopkins, J. Kelner, P. K. Kothari, A. Moitra, A. Potechin,
-“A nearly tight sum-of-squares lower bound for the planted clique problem”, arXiv:1604.03084. -/
+Sources: C. Jones, A. Potechin, G. Rajendran, M. Tulsiani, J. Xu, “Sum-of-Squares Lower Bounds for
+Sparse Independent Set”, arXiv:2111.09250, §6.10, Theorem 6.60 for ordered tuples at `p = 1/2`;
+Corollary 6.64 gives the related set-indexed bound with the isolated-vertex term, not this
+ordered-tuple statement; K. Ahn, D. Medarametla, A. Potechin, “Graph matrices: norm bounds and
+applications”, arXiv:1604.03423, Theorem 2.24; B. Barak, S. B. Hopkins, J. Kelner, P. K. Kothari, A.
+Moitra, A. Potechin, “A nearly tight sum-of-squares lower bound for the planted clique problem”,
+arXiv:1604.03084. -/
 public theorem_wanted graphMatrix_norm_bound {t u v : ℕ} (α : SimpleGraph (Fin t))
     (U : Fin u ↪ Fin t) (V : Fin v ↪ Fin t) :
     ∃ (C : ℝ) (k : ℕ), 0 < C ∧ ∀ ε : ℝ, 0 < ε →
