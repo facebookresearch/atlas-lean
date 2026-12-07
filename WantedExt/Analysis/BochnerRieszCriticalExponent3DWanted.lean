@@ -133,10 +133,12 @@ The three-dimensional Bochner--Riesz conjecture `bochnerRieszConjecture`: for ev
 with Hölder conjugate `p'` and every order above `criticalExponent p`, the Bochner--Riesz
 multiplier of that order has a bounded extension to `Lᵖ(ℝ³)` (`HasBoundedExtension`).
 
-This is open. Wu proved it in the range `13/4 ≤ max p p'`, which Guo, Oh, Wang, Wu and Zhang
-recovered by a different argument. OpenAI's manuscript "Local smoothing for the Euclidean wave
-equation" (25 October 2026, released in the openai/math repository, not peer reviewed) claims
-the Bochner--Riesz conjecture in every dimension `n ≥ 2` (Theorem 10.1).
+Wu (2023, §1; read in arXiv:2008.13043v2, 2020) states the Bochner--Riesz conjecture in `ℝⁿ` as
+Conjecture 1.1 and presents his range `13/4 ≤ max p p'` as "a small improvement of the Bochner-Riesz
+conjecture in ℝ³"; Guo, Oh, Wang, Wu and Zhang (2025, Remark 1.4; read in arXiv:2104.11188v1)
+recovered that range by a different argument. OpenAI's manuscript "Local smoothing for the Euclidean
+wave equation" (25 October 2026, released in the openai/math repository, unrefereed) claims the
+Bochner--Riesz conjecture in every dimension `n ≥ 2` (Theorem 10.1).
 
 Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description and table of upper bounds; S. Wu, On
@@ -152,11 +154,11 @@ public theorem_wanted bochnerRieszConjecture_holds : bochnerRieszConjecture
 /--
 The conjectured value `C77 = 3` (`conjecturalValue`).
 
-This is open. Optimization Problems record 77a gives `C₇₇ = 3` as the conjectured value and
-`3 ≤ C₇₇ ≤ 13/4` as the best established range, the upper bound being Wu's. OpenAI's
-manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in the
-openai/math repository, not peer reviewed) claims the Bochner--Riesz conjecture in every
-dimension `n ≥ 2` (Theorem 10.1).
+Optimization Problems record 77a (at commit `2c1968cd`, 26 September 2026) writes: "The conjectural
+value is `C₇₇ = 3`, and the best established range is `3 ≤ C₇₇ ≤ 13/4`", the upper bound being Wu's.
+OpenAI's manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in
+the openai/math repository, unrefereed) claims the Bochner--Riesz conjecture in every dimension
+`n ≥ 2` (Theorem 10.1).
 
 Source: Optimization Problems record 77a (`optimizationproblems/constants/77a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; S. Wu, On the Bochner–Riesz
