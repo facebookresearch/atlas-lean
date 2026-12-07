@@ -23,7 +23,7 @@ At state $s$, $\mathbb P_J(\psi)$ holds if the [path probability](../../../tempo
 
 ## Remarks
 
-The [PCTL presentation over Markov decision processes](../../../temporal-logic/probabilistic-model-checking/pctl.md) instead permits arbitrary state negation, all four inequality bounds, and bounded until, but has no primitive weak until. On a Markov chain the path probability needs no quantification over adversaries. The usual eventual and always operators are abbreviated by strong and weak until, respectively.
+The [PCTL presentation over Markov decision processes](../../../temporal-logic/probabilistic-model-checking/pctl.md) instead permits arbitrary state negation, all four inequality bounds, and bounded until, but has no primitive weak until. On a Markov chain the path probability needs no quantification over adversaries. Castro, Kilmurray and Piterman (§2, p. 213) introduce the usual abbreviations $\mathsf F$ and $\mathsf G$.
 
 ## Sources
 
