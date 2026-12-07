@@ -70,7 +70,7 @@ has a Nash equilibrium from every initial state.
   CONCUR 2011, LNCS 6901, pp. 482-496, Springer, 2011, numbering of arXiv:1109.6220v1: §3, which
   credits the existence of Nash equilibria in turn-based games to F. Thuijsman and
   T. E. S. Raghavan, "Perfect information stochastic games and related classes", International
-  Journal of Game Theory 26 (1997), 403–408; and §5, Proposition 15 (positional punishing
+  Journal of Game Theory 26 (1997), 403–408; and §6, Proposition 15 (positional punishing
   profiles from a turn-based two-player zero-sum game) and Lemma 16 (pure equilibria that follow
   a play and punish the first deviation).
 -/
@@ -708,8 +708,6 @@ private theorem mainAct_legal (D : Data G hTB) (s : State) : IsLegal G s (mainAc
 private noncomputable def mainState (D : Data G hTB) (s0 : State) (n : ℕ) : State :=
   (fun s => G.trans s (mainAct D s))^[n] s0
 
-private theorem mainState_zero (D : Data G hTB) (s0 : State) : mainState D s0 0 = s0 := rfl
-
 private theorem mainState_succ (D : Data G hTB) (s0 : State) (n : ℕ) :
     mainState D s0 (n + 1) = G.trans (mainState D s0 n) (mainAct D (mainState D s0 n)) :=
   Function.iterate_succ_apply' _ _ _
@@ -955,12 +953,9 @@ private theorem payoff_le_of_deviation [Finite Player] [Finite State] [Finite Ac
   have hmain' : (D.val i (mainState D s0 t0) : EReal) ≤
       meanPayoffInf (fun t => (G.reward i (mainState D s0 (t + t0)) : ℝ)) := hmain
   -- the chain of inequalities
-  have hb : ∀ n, |(G.reward i (trajStates x n) : ℝ)| ≤ rewardBound G i :=
-    fun n => abs_reward_le G i _
-  have hb' : ∀ n, |(G.reward i (mainState D s0 n) : ℝ)| ≤ rewardBound G i :=
-    fun n => abs_reward_le G i _
   rw [limitAveragePayoff_eq, limitAveragePayoff_eq,
-    ← Cslib.Games.meanPayoffInf_shift hb (t0 + 1), ← Cslib.Games.meanPayoffInf_shift hb' t0]
+    ← Cslib.Games.meanPayoffInf_shift (fun n => (G.reward i (trajStates x n) : ℝ)) (t0 + 1),
+    ← Cslib.Games.meanPayoffInf_shift (fun n => (G.reward i (mainState D s0 n) : ℝ)) t0]
   calc meanPayoffInf (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ))
       ≤ meanPayoffSup (fun t => (G.reward i (trajStates x (t + (t0 + 1))) : ℝ)) :=
         Cslib.Games.meanPayoffInf_le_meanPayoffSup _

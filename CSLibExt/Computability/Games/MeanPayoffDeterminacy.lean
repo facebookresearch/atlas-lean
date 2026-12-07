@@ -36,13 +36,10 @@ averages are MathlibExt's `cesaroMean` of the weight sequence, as in
 * `Cslib.Games.Arena.biPositionallyDetermined_meanPayoffAtLeast`: for every real threshold `x`,
   the objective "lower mean payoff at least `x`" is bi-positionally determined
   (`Cslib.Games.Arena.BiPositionallyDetermined`).
-* `Cslib.Games.Arena.value_target_le_of_owner_even` and
-  `Cslib.Games.Arena.value_source_le_of_owner_odd`: such values do not increase along an edge
-  out of a vertex of `.even` and do not decrease along an edge out of a vertex of `.odd`.
 * `Cslib.Games.Arena.le_meanPayoffInf_of_closedWalk`: a play whose edges lie in a set of edges
   all of whose closed walks have average weight at least `c` has lower mean payoff at least `c`.
 * `Cslib.Games.meanPayoffInf_shift` and `Cslib.Games.meanPayoffSup_shift`: dropping a finite
-  prefix of a bounded sequence changes neither mean payoff.
+  prefix of a real sequence changes neither mean payoff.
 
 ## Implementation notes
 
@@ -61,6 +58,9 @@ averages are MathlibExt's `cesaroMean` of the weight sequence, as in
   average weight at least the value. Removing closed walks from the prefixes of a play then
   bounds its lower mean payoff (`le_meanPayoffInf_of_closedWalk`). The argument for `.odd` is the
   same for the weights `-w`.
+* Such values do not increase along an edge out of a vertex of `.even` and do not decrease along
+  an edge out of a vertex of `.odd` (`Cslib.Games.Arena.value_target_le_of_owner_even` and
+  `Cslib.Games.Arena.value_source_le_of_owner_odd`, undocumented).
 * Plays, strategies, consistency and positionality are those of `Cslib.Games.Arena`. The value
   iteration of `Cslib.Algorithms.Lean.MarkovDecision` (`bellman_contracting`) is for a single
   maximizing agent, which does not cover the minimum at the vertices of `.odd`, and
@@ -81,7 +81,7 @@ averages are MathlibExt's `cesaroMean` of the weight sequence, as in
   "Positional strategies for mean payoff games", *International Journal of Game Theory* 8
   (1979).
 * N. Fijalkow, "Introduction", Chapter 1 of the same book: §1.9 on quantitative objectives
-  and thresholds, and Definition 1.7.
+  and thresholds, and Definitions 1.7 and 1.10.
 -/
 
 @[expose] public section
@@ -130,6 +130,17 @@ theorem meanPayoffSup_eq_neg_meanPayoffInf_neg (ρ : ℕ → ℝ) :
     simp [cesaroMean_neg]
   rw [meanPayoffInf, h, EReal.liminf_neg, neg_neg, meanPayoffSup]
 
+private theorem cesaroMean_const (c : ℝ) (n : ℕ) : cesaroMean (fun _ => c) n = c := by
+  have h : ((n : ℝ) + 1) ≠ 0 := by positivity
+  simp [cesaroMean]
+  field_simp
+
+theorem meanPayoffInf_const (c : ℝ) : meanPayoffInf (fun _ => c) = c := by
+  simp [meanPayoffInf, cesaroMean_const]
+
+theorem meanPayoffSup_const (c : ℝ) : meanPayoffSup (fun _ => c) = c := by
+  simp [meanPayoffSup, cesaroMean_const]
+
 /-- If the partial sums of `ρ - c` are bounded below, the lower mean payoff is at least `c`. -/
 private theorem le_meanPayoffInf_of_sum_sub_ge {ρ : ℕ → ℝ} {c K : ℝ}
     (h : ∀ n, -K ≤ ∑ t ∈ range n, (ρ t - c)) : (c : EReal) ≤ meanPayoffInf ρ := by
@@ -151,36 +162,85 @@ private theorem le_meanPayoffInf_of_sum_sub_ge {ρ : ℕ → ℝ} {c K : ℝ}
   push_cast at hsum
   nlinarith
 
-/-- If `u - v` tends to `0`, the limit inferior of `u` in the extended reals is at most that of
-`v`. -/
-private theorem liminf_coe_le_of_tendsto_sub {u v : ℕ → ℝ}
-    (h : Tendsto (fun n => u n - v n) atTop (𝓝 0)) :
-    liminf (fun n => (u n : EReal)) atTop ≤ liminf (fun n => (v n : EReal)) atTop := by
-  refine EReal.ge_of_forall_gt_iff_ge.mp fun z hz => ?_
-  refine EReal.ge_of_forall_gt_iff_ge.mp fun y hy => ?_
-  have hy' : y < z := EReal.coe_lt_coe_iff.mp hy
-  have hu : ∀ᶠ n in atTop, (z : EReal) < u n := eventually_lt_of_lt_liminf hz
-  have hd : ∀ᶠ n in atTop, u n - v n < z - y :=
-    h.eventually (gt_mem_nhds (by linarith))
-  refine Filter.le_liminf_of_le (h := ?_)
-  filter_upwards [hu, hd] with n hun hdn
-  have : z < u n := EReal.coe_lt_coe_iff.mp hun
-  exact EReal.coe_le_coe_iff.mpr (by linarith)
+/-- If `v n = l n * u n + c n` with `l n > 0`, `l → 1` and `c → 0`, every real below the limit
+inferior of `u` in the extended reals is below that of `v`. -/
+private theorem lt_liminf_of_affine {u v l c : ℕ → ℝ} (hl : Tendsto l atTop (𝓝 1))
+    (hl0 : ∀ n, 0 < l n) (hc : Tendsto c atTop (𝓝 0)) (hv : ∀ n, v n = l n * u n + c n) {x : ℝ}
+    (hx : (x : EReal) < liminf (fun n => (u n : EReal)) atTop) :
+    (x : EReal) < liminf (fun n => (v n : EReal)) atTop := by
+  obtain ⟨y, hxy, hy⟩ := EReal.lt_iff_exists_real_btwn.mp hx
+  have hxy' : x < y := EReal.coe_lt_coe_iff.mp hxy
+  have hu : ∀ᶠ n in atTop, (y : EReal) < u n := eventually_lt_of_lt_liminf hy
+  have hlim : Tendsto (fun n => l n * y + c n) atTop (𝓝 y) := by
+    simpa using (hl.mul_const y).add hc
+  have hz : ∀ᶠ n in atTop, (x + y) / 2 < l n * y + c n :=
+    hlim.eventually (lt_mem_nhds (by linarith))
+  have hle : (((x + y) / 2 : ℝ) : EReal) ≤ liminf (fun n => (v n : EReal)) atTop := by
+    refine Filter.le_liminf_of_le (h := ?_)
+    filter_upwards [hu, hz] with n hun hzn
+    have hun' : y < u n := EReal.coe_lt_coe_iff.mp hun
+    refine EReal.coe_le_coe_iff.mpr ?_
+    rw [hv n]
+    nlinarith [hl0 n]
+  exact lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by linarith)) hle
 
-private theorem liminf_coe_eq_of_tendsto_sub {u v : ℕ → ℝ}
-    (h : Tendsto (fun n => u n - v n) atTop (𝓝 0)) :
+/-- If `v n = l n * u n + c n` with `l n > 0`, `l → 1` and `c → 0`, then `u` and `v` have the
+same limit inferior in the extended reals. -/
+private theorem liminf_eq_of_affine {u v l c : ℕ → ℝ} (hl : Tendsto l atTop (𝓝 1))
+    (hl0 : ∀ n, 0 < l n) (hc : Tendsto c atTop (𝓝 0)) (hv : ∀ n, v n = l n * u n + c n) :
     liminf (fun n => (u n : EReal)) atTop = liminf (fun n => (v n : EReal)) atTop := by
-  refine le_antisymm (liminf_coe_le_of_tendsto_sub h) (liminf_coe_le_of_tendsto_sub ?_)
-  simpa using h.neg
+  have hl' : Tendsto (fun n => (l n)⁻¹) atTop (𝓝 1) := by
+    simpa using hl.inv₀ one_ne_zero
+  have hc' : Tendsto (fun n => -(c n / l n)) atTop (𝓝 0) := by
+    simpa using (hc.div hl one_ne_zero).neg
+  have hu : ∀ n, u n = (l n)⁻¹ * v n + -(c n / l n) := fun n => by
+    rw [hv n]
+    field_simp [(hl0 n).ne']
+    ring
+  refine le_antisymm ?_ ?_
+  · by_contra h
+    obtain ⟨x, hx1, hx2⟩ := EReal.lt_iff_exists_real_btwn.mp (not_le.mp h)
+    exact absurd (lt_liminf_of_affine hl hl0 hc hv hx2) (not_lt.mpr hx1.le)
+  · by_contra h
+    obtain ⟨x, hx1, hx2⟩ := EReal.lt_iff_exists_real_btwn.mp (not_le.mp h)
+    exact absurd (lt_liminf_of_affine hl' (fun n => inv_pos.mpr (hl0 n)) hc' hu hx2)
+      (not_lt.mpr hx1.le)
 
-/-- The averages of a bounded sequence and of its shift by `k` differ by a quantity tending to
-`0`. -/
-private theorem tendsto_cesaroMean_shift_sub {ρ : ℕ → ℝ} {C : ℝ} (hC : ∀ n, |ρ n| ≤ C) (k : ℕ) :
-    Tendsto (fun n => cesaroMean ρ (n + k) - cesaroMean (fun t => ρ (t + k)) n) atTop (𝓝 0) := by
+/-- **Prefix independence of the lower mean payoff.** Dropping the first `k` terms of a real
+sequence does not change its lower mean payoff.
+
+Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent, and by
+duality so is `MeanPayoff⁻`.
+
+Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
+*Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1 and the remark after its
+proof. -/
+theorem meanPayoffInf_shift (ρ : ℕ → ℝ) (k : ℕ) :
+    meanPayoffInf (fun t => ρ (t + k)) = meanPayoffInf ρ := by
   set S := ∑ t ∈ range k, ρ t with hS
-  have key : ∀ n : ℕ, cesaroMean ρ (n + k) - cesaroMean (fun t => ρ (t + k)) n =
-      S / ((n : ℝ) + k + 1) -
-        cesaroMean (fun t => ρ (t + k)) n * (k / ((n : ℝ) + k + 1)) := by
+  have hden : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n : ℕ => (n : ℝ) + k + 1) atTop atTop :=
+      tendsto_atTop_add_const_right _ _
+        (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
+    exact h1.inv_tendsto_atTop.congr fun n => by simp [one_div]
+  have hc : Tendsto (fun n : ℕ => S / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
+    have := hden.const_mul S
+    rw [mul_zero] at this
+    exact this.congr fun n => mul_one_div _ _
+  have hl : Tendsto (fun n : ℕ => ((n : ℝ) + 1) / ((n : ℝ) + k + 1)) atTop (𝓝 1) := by
+    have hk : Tendsto (fun n : ℕ => (k : ℝ) / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
+      have := hden.const_mul (k : ℝ)
+      rw [mul_zero] at this
+      exact this.congr fun n => mul_one_div _ _
+    have := (tendsto_const_nhds (x := (1 : ℝ))).sub hk
+    rw [sub_zero] at this
+    refine this.congr fun n => ?_
+    have h2 : (0 : ℝ) < (n : ℝ) + k + 1 := by positivity
+    field_simp
+    ring
+  have hl0 : ∀ n : ℕ, 0 < ((n : ℝ) + 1) / ((n : ℝ) + k + 1) := fun n => by positivity
+  have hv : ∀ n : ℕ, cesaroMean ρ (n + k) = ((n : ℝ) + 1) / ((n : ℝ) + k + 1) *
+      cesaroMean (fun t => ρ (t + k)) n + S / ((n : ℝ) + k + 1) := by
     intro n
     have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     have h2 : (0 : ℝ) < (n : ℝ) + k + 1 := by positivity
@@ -193,62 +253,22 @@ private theorem tendsto_cesaroMean_shift_sub {ρ : ℕ → ℝ} {C : ℝ} (hC : 
     push_cast
     field_simp
     ring
-  have hb : ∀ n, |cesaroMean (fun t => ρ (t + k)) n| ≤ C := by
-    intro n
-    have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    rw [cesaroMean, abs_div, abs_of_pos h1, div_le_iff₀ h1]
-    calc |∑ t ∈ range (n + 1), ρ (t + k)| ≤ ∑ t ∈ range (n + 1), |ρ (t + k)| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _t ∈ range (n + 1), C := Finset.sum_le_sum fun t _ => hC _
-      _ = C * ((n : ℝ) + 1) := by simp [mul_comm]
-  have hden : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun n : ℕ => (n : ℝ) + k + 1) atTop atTop :=
-      tendsto_atTop_add_const_right _ _
-        (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-    exact h1.inv_tendsto_atTop.congr fun n => by simp [one_div]
-  have hA : Tendsto (fun n : ℕ => S / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
-    have := hden.const_mul S
-    rw [mul_zero] at this
-    exact this.congr fun n => mul_one_div _ _
-  have hB : Tendsto (fun n : ℕ =>
-      cesaroMean (fun t => ρ (t + k)) n * (k / ((n : ℝ) + k + 1))) atTop (𝓝 0) := by
-    have hk : Tendsto (fun n : ℕ => (k : ℝ) / ((n : ℝ) + k + 1)) atTop (𝓝 0) := by
-      have := hden.const_mul (k : ℝ)
-      rw [mul_zero] at this
-      exact this.congr fun n => mul_one_div _ _
-    refine squeeze_zero_norm (fun n => ?_) (by simpa using hk.const_mul C)
-    rw [Real.norm_eq_abs, abs_mul]
-    have hk0 : 0 ≤ (k : ℝ) / ((n : ℝ) + k + 1) := by positivity
-    rw [abs_of_nonneg hk0]
-    exact mul_le_mul_of_nonneg_right (hb n) hk0
-  simpa [key] using hA.sub hB
-
-/-- **Prefix independence of the lower mean payoff.** Dropping the first `k` terms of a bounded
-real sequence does not change its lower mean payoff.
-
-Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent, and by
-duality so is `MeanPayoff⁻`.
-
-Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
-*Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1 and the remark after its
-proof. -/
-theorem meanPayoffInf_shift {ρ : ℕ → ℝ} {C : ℝ} (hC : ∀ n, |ρ n| ≤ C) (k : ℕ) :
-    meanPayoffInf (fun t => ρ (t + k)) = meanPayoffInf ρ := by
   rw [meanPayoffInf, meanPayoffInf, ← liminf_nat_add (fun n => ((cesaroMean ρ n : ℝ) : EReal)) k]
-  exact (liminf_coe_eq_of_tendsto_sub (tendsto_cesaroMean_shift_sub hC k)).symm
+  exact liminf_eq_of_affine (u := cesaroMean fun t => ρ (t + k))
+    (v := fun n => cesaroMean ρ (n + k)) hl hl0 hc hv
 
-/-- **Prefix independence of the upper mean payoff.** Dropping the first `k` terms of a bounded
-real sequence does not change its upper mean payoff.
+/-- **Prefix independence of the upper mean payoff.** Dropping the first `k` terms of a real
+sequence does not change its upper mean payoff.
 
 Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent.
 
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
 *Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1. -/
-theorem meanPayoffSup_shift {ρ : ℕ → ℝ} {C : ℝ} (hC : ∀ n, |ρ n| ≤ C) (k : ℕ) :
+theorem meanPayoffSup_shift (ρ : ℕ → ℝ) (k : ℕ) :
     meanPayoffSup (fun t => ρ (t + k)) = meanPayoffSup ρ := by
   rw [meanPayoffSup_eq_neg_meanPayoffInf_neg, meanPayoffSup_eq_neg_meanPayoffInf_neg]
   congr 1
-  exact meanPayoffInf_shift (ρ := fun t => -ρ t) (fun n => by simpa using hC n) k
+  exact meanPayoffInf_shift (fun t => -ρ t) k
 
 /-! ### Plays, positional strategies and walks -/
 
@@ -406,7 +426,13 @@ such that every closed walk `e 0, …, e (p - 1)` of `p ≥ 1` edges of `S` (eac
 adjacent one, and the last by the first) has total weight at least `c * p`. Then every play all
 of whose edges lie in `S` has lower mean payoff at least `c`.
 
-Source: derived here. -/
+Source's version: in a finite one-player arena with integer weights, no play from a vertex has a
+larger mean payoff than the largest mean payoff of a cycle reachable from it, as the play
+decomposes into a prefix and infinitely many cycles.
+
+Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
+N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, partial proof of
+Theorem 4.4. -/
 theorem le_meanPayoffInf_of_closedWalk [Finite A.Vertex] [Finite A.Edge] (S : A.Edge → Prop)
     (w : A.Edge → ℝ) (c : ℝ)
     (hS : ∀ (e : ℕ → A.Edge) (p : ℕ), 0 < p → (∀ t < p, S (e t)) →
@@ -1014,10 +1040,8 @@ private theorem value_along_edge [Finite A.Edge] {w : A.Edge → ℝ} {val : A.V
   let ρ := outcome σ τ (A.target e)
   have hρ := outcome_consistent σ τ (A.target e)
   have hstart : ρ.start = A.target e := rfl
-  have hC : ∀ n, |w ((Play.cons e ρ hstart.symm).edges n)| ≤ ∑ e', |w e'| :=
-    fun n => abs_weight_le w _
-  have hinf := meanPayoffInf_shift hC 1
-  have hsup := meanPayoffSup_shift hC 1
+  have hinf := meanPayoffInf_shift (fun n => w ((Play.cons e ρ hstart.symm).edges n)) 1
+  have hsup := meanPayoffSup_shift (fun n => w ((Play.cons e ρ hstart.symm).edges n)) 1
   change meanPayoffInf (fun t => w (ρ.edges t)) = _ at hinf
   change meanPayoffSup (fun t => w (ρ.edges t)) = _ at hsup
   constructor
@@ -1088,11 +1112,13 @@ every arena with finitely many vertices and finitely many edges, for every real 
 edges and from every vertex, one player wins the objective "lower mean payoff at least `x`" with
 a positional strategy.
 
-Source's version: for integer weights, `MeanPayoff⁻` is uniformly bi-positional over finite
-arenas: whoever has a strategy ensuring a threshold from a vertex has a positional one.
+Source's version: for integer weights, mean-payoff games are bi-positionally determined, from
+the uniform bi-positionality of `MeanPayoff⁻` over finite arenas: whoever has a strategy ensuring
+a threshold from a vertex has a positional one.
 
-Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
-N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, Theorem 4.4, with
+Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
+*Games on Graphs*, numbering of arXiv:2305.10546v2, §5.2; A. Casares, P. Ohlmann and
+P. Vandenhove, "Positionality and memory", Chapter 4 of the same book, Theorem 4.4, with
 Definition 1.10 of N. Fijalkow, "Introduction", Chapter 1 of the same book. -/
 theorem Arena.biPositionallyDetermined_meanPayoffAtLeast (x : ℝ) :
     Arena.BiPositionallyDetermined (meanPayoffAtLeast x) := by
