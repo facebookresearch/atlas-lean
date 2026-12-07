@@ -394,6 +394,36 @@ class NameTitle(unittest.TestCase):
                 self.assertEqual(wiki.name_title(name), wiki.humanize(name))
 
 
+class LabelRest(unittest.TestCase):
+    """A bold run a docstring opens with is a label of its own when it ends with a stop or with its line."""
+
+    def test_a_label_gives_what_follows_and_a_sentence_stays_whole(self) -> None:
+        cases = {
+            "**Conjecture holds.** Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**. Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**: every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**\nEvery nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds.**": "",
+            "**Upper bound holds** only when n is even.": None,
+            "**Upper bound holds.** only when n is even.": None,
+        }
+        for text, rest in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(wiki.label_rest(text, wiki.BOLD_TITLE.match(text)), rest)
+
+    def test_a_page_shows_what_it_shows_and_the_description_keeps_the_whole_statement(self) -> None:
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Kothe Conjecture", slug="conjecture-holds", location="Algebra",
+            description="**Conjecture holds.** Every nil ideal is nil.", declaration="theorem", lean=None,
+            statement=True, proof=False, names=[], path=wiki.ROADMAP / "Algebra/conjecture-holds.md",
+            shown="Every nil ideal is nil.",
+        )
+        page = wiki.render_target(target, None)
+        self.assertIn("# Kothe Conjecture\n\nEvery nil ideal is nil.\n", page)
+        self.assertNotIn("Conjecture holds", page)
+        self.assertEqual(target.description, "**Conjecture holds.** Every nil ideal is nil.")
+
+
 class Citations(unittest.TestCase):
     def _page(self, citations: list[str]) -> str:
         target = wiki.Target(
