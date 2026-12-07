@@ -1,7 +1,12 @@
 # Continuous Local Search and Gradient Descent
 
 - [ITER and the EITHER-SOLUTION combinator for building PPAD ∩ PLS-complete problems](iter-and-either-solution.md)
-- [Approximate local min-max equilibria of constrained smooth objectives and the trivial, local and global regimes](approximate-local-min-max-equilibrium.md)
+- [Epsilon-delta local min-max equilibrium](epsilon-delta-local-min-max-equilibrium.md)
+- [Existence of local-regime min-max equilibria](existence-of-local-regime-min-max-equilibria.md)
+- [Local min-max is equivalent to GDA fixed points](local-min-max-is-equivalent-to-gda-fixed-points.md)
+- [No existence guarantee in the global regime](no-existence-guarantee-in-the-global-regime.md)
+- [Fixed points of the jointly projected GDA map](fixed-points-of-the-jointly-projected-gda-map.md)
+- [Joint and slice GDA fixed points are equivalent](joint-and-slice-gda-fixed-points-are-equivalent.md)
 - [Well-behaved arithmetic circuits and Lipschitz violation witnesses for continuous total search problems](well-behaved-arithmetic-circuits.md)
 - [EITHER-SOLUTION(END-OF-LINE, ITER) is PPAD ∩ PLS-complete](either-solution-eol-iter-complete.md)
 - [Daskalakis–Skoulakis–Zampetakis: local min-max equilibria of smooth objectives are PPAD-complete in the local regime](local-min-max-ppad-complete.md)
