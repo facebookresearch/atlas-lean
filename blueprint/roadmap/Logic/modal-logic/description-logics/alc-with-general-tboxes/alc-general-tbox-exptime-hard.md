@@ -1,6 +1,6 @@
 # Reducing the Boolean formula game to general-TBox ALC satisfiability
 
-There is a [polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md) from [Player 2 winning the Boolean formula game](boolean-formula-game-exptime-complete.md) to concept satisfiability with respect to finite general ALC TBoxes. The reduction uses just one role and queries a single atomic concept.
+There is a [polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md) from [Player 2 winning the Boolean formula game](boolean-formula-game-dec.md) to concept satisfiability with respect to finite general ALC TBoxes. The reduction uses just one role and queries a single atomic concept.
 
 **Construction.** Let the game have target formula $\varphi$, initial assignment $v_0$, and variable partition $\Gamma_1,\Gamma_2$. Use a concept name $P_i$ for each variable $p_i$, a name $F_i$ to mark that $p_i$ was flipped on the move *into* a state, names $S_1,S_2$ to identify whose turn it is, a root name $I$, and a role $r$ for moves. Write $F_{\mathrm{skip}}$ for $\bigsqcap_i\neg F_i$. The query is $I$, and the inclusions enforce:
 
@@ -13,16 +13,21 @@ There is a [polynomial-time many-one reduction](../../../TheoryOfComputation/np-
 
 ## Depends on
 
-- [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
-- [TBox](../alc-description-logic/tbox.md)
-- [The Boolean formula game decision problem](boolean-formula-game-exptime-complete.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Concept Satisfiable](../../alc-description-logic/concept-satisfiable.md)
+- [TBox](../../alc-description-logic/tbox.md)
+- [The Boolean formula game decision problem](boolean-formula-game-dec.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 
-- [Models TBox](../alc-description-logic/models-tbox.md)
-- [ALC interpretation](../alc-description-logic/interpretation.md)
+- [Models TBox](../../alc-description-logic/models-tbox.md)
+- [ALC interpretation](../../alc-description-logic/interpretation.md)
+
+## Expansion
+
+Check the winning-strategy reduction against the published textbook's general-TBox lower-bound proof, including the exact conditions on legal successors at each player's turn. Separate the encoding and the extraction of a strategy from a model if needed for formalization.
 
 ## Sources
 
-- U. Sattler and T. Schneider, “Description Logics: a Nice Family of Logics — Complexity, Part 2”, ESSLLI, 18 August 2016, <https://esslli2016.unibz.it/wp-content/uploads/2015/10/Day4a-Complexity.pdf>, slides 19–25 (game and winning-strategy trees) and 26–33 (the reduction, inclusions 1–8, and correctness).
+- F. Baader, I. Horrocks, C. Lutz and U. Sattler, *Description Logics: A Textbook*, Oxford-hosted author draft, <https://www.cs.ox.ac.uk/people/ian.horrocks/dlbook/main.pdf>, §6.1.2 (pp. 69–71), including Lemma 6.7, presents the strategy-tree reduction. The [published Chapter 5 summary](https://doi.org/10.1017/9781139025355.005) states the EXPTIME-completeness result but does not give the construction.
+- U. Sattler and T. Schneider, “Description Logics: a Nice Family of Logics — Complexity, Part 2”, ESSLLI, 18 August 2016, [19 January 2025 archive snapshot](https://web.archive.org/web/20250119073711/https://esslli2016.unibz.it/wp-content/uploads/2015/10/Day4a-Complexity.pdf), slides 26–33 (supplementary: inclusions 1–8 and the strategy-tree equivalence).

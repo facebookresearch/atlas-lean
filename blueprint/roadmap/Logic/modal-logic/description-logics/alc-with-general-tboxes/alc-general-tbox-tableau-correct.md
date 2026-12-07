@@ -1,6 +1,6 @@
 # Correctness of the subset-blocking tableau for general ALC TBoxes
 
-For an ALC concept $C_0$ and a finite general ALC TBox $T$, the [subset-blocking tableau](alc-general-tbox-subset-blocking-tableau.md) terminates, and has a complete clash-free branch if and only if $C_0$ is [satisfiable with respect to](../alc-description-logic/concept-satisfiable.md) $T$.
+For an ALC concept $C_0$ and a finite general ALC TBox $T$, the [subset-blocking tableau](alc-general-tbox-subset-blocking-tableau.md) terminates, and has a complete clash-free branch if and only if $C_0$ is [satisfiable with respect to](../../alc-description-logic/concept-satisfiable.md) $T$.
 
 **Proof idea.** Every label uses subconcepts of the two inputs in negation normal form. Labels only grow along a branch. A name can generate only finitely many successors, one per existential restriction lacking a witness. If infinitely many names generated successors, choose generating steps in time order with strictly increasing source names, which is possible since each name generates only finitely often and has only finitely many predecessors in the enumeration. Two of those steps would use the same label, so at the later step the earlier name's current label would still contain that label. That step would be blocked. With finitely many generators, all rules on one branch can make only finitely many additions. Finite branching of the search then gives termination.
 
@@ -9,8 +9,8 @@ A model of $C_0$ and $T$ guides the choices of disjuncts and provides witnesses 
 ## Depends on
 
 - [Subset-blocking tableau for ALC with a general TBox](alc-general-tbox-subset-blocking-tableau.md)
-- [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
-- [Models TBox](../alc-description-logic/models-tbox.md)
+- [Concept Satisfiable](../../alc-description-logic/concept-satisfiable.md)
+- [Models TBox](../../alc-description-logic/models-tbox.md)
 
 ## Proof depends on
 

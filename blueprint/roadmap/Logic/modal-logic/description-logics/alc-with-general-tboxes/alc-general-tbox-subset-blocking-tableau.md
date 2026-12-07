@@ -1,6 +1,6 @@
 # Subset-blocking tableau for ALC with a general TBox
 
-Given an ALC concept $C_0$ and a finite general TBox $T$, put $C_0$ and the [global concept](alc-tbox-single-global-concept.md) $\widehat C_T$ in negation normal form, with $\top$ and $\bot$ read as in the [ordinary ALC tableau](alc-tableau-algorithm.md). Start the tableau with the single ABox $\{C_0(x_0)\}$. Enumerate individual names starting with $x_0$, and whenever a rule creates a name use the next one in the current ABox. For each branch ABox $\mathcal A$, write $L_{\mathcal A}(x)=\{D\mid D(x)\in\mathcal A\}$.
+Given an ALC concept $C_0$ and a finite general TBox $T$, put $C_0$ and the [global concept](alc-tbox-single-global-concept.md) $\widehat C_T$ in negation normal form, with $\top$ and $\bot$ read as in the [ordinary ALC tableau](../alc-tableau-algorithm.md). Start the tableau with the single ABox $\{C_0(x_0)\}$. Enumerate individual names starting with $x_0$, and whenever a rule creates a name use the first name of the enumeration that does not occur in the current ABox, so that it comes after every name already used. For each branch ABox $\mathcal A$, write $L_{\mathcal A}(x)=\{D\mid D(x)\in\mathcal A\}$.
 
 Use the ordinary ALC rules for conjunction, disjunction and universal restriction. Add a rule that puts $\widehat C_T(x)$ into $\mathcal A$ for each name $x$ occurring there, if it is not already present. Use the ordinary existential rule with one further condition: it may not generate a successor at a name $x$ if some earlier name $y$ in $\mathcal A$ satisfies $L_{\mathcal A}(x)\subseteq L_{\mathcal A}(y)$. In that case $y$ *blocks* $x$. Blocking suppresses only successor generation; it is tested on the current ABox, so an added assertion can break a block. Existing explicit successors still receive the ordinary universal rule.
 
@@ -8,10 +8,10 @@ Keep both alternatives of disjunction and stop on a branch when it has a clash o
 
 ## Depends on
 
-- [Concept](../alc-description-logic/concept.md)
-- [TBox](../alc-description-logic/tbox.md)
-- [ABox](../alc-description-logic/abox.md)
-- [Tableau algorithm for ALC](alc-tableau-algorithm.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [TBox](../../alc-description-logic/tbox.md)
+- [ABox](../../alc-description-logic/abox.md)
+- [Tableau algorithm for ALC](../alc-tableau-algorithm.md)
 - [A single global concept for an ALC TBox](alc-tbox-single-global-concept.md)
 
 ## Proof depends on
