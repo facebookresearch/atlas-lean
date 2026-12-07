@@ -1025,7 +1025,8 @@ class RemergeTests(unittest.TestCase):
         it. They are resolved through the stand-in sync, or, with *real*, through this repository's own sync."""
         repo = Fixture(self.temp / name)
         if real:
-            for script in ("sync_wiki.py", "generate_wiki.py", "card_moves.py", "extract_v2_lean_dependencies.py"):
+            for script in ("sync_wiki.py", "generate_wiki.py", "graph_files.py", "card_moves.py",
+                           "extract_v2_lean_dependencies.py"):
                 shutil.copy(SCRIPTS / script, repo.root / "scripts" / script)
             shutil.copy(SCRIPTS.parent / "mkdocs.yml", repo.root / "mkdocs.yml")
         else:

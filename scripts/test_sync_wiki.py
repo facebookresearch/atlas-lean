@@ -19,6 +19,9 @@ from unittest.mock import patch
 from scripts import extract_v2_lean_dependencies as extract
 from scripts import generate_wiki as wiki
 from scripts import sync_wiki as sync
+from scripts import graph_files
+# The layout module's own tests, run with the sync's, whose job lists the test modules it runs.
+from scripts.test_graph_files import DigestTests, PathTests, PlacementTests, SidecarTests  # noqa: F401
 
 # The ids of rows a test unlinks or keeps: every committed row has one (What the tools own), and lean-facts keeps it.
 UNLINKED, KEPT = "af_0000000000000000000000a1", "af_0000000000000000000000a2"
@@ -2017,6 +2020,49 @@ class Declarations(Vault):
                                       extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}})])
             with self.assertRaises(SystemExit):
                 sync.apply_declarations(targets, index)
+
+    def test_a_placement_a_sidecar_holds_names_only_a_folder_that_exists(self) -> None:
+        # As above, with the placement in the module's sidecar (graph_files) and none in scripts/taxonomy.json.
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
+                                  object=[{"location": {"declaration": "Ext.old"}}])])
+        wiki.TAXONOMY.parent.mkdir(parents=True, exist_ok=True)
+        wiki.TAXONOMY.write_text(json.dumps({"placements": {}}))
+        sidecar = wiki.VAULT / "modules" / "MathlibExt" / "Other.json"
+        sidecar.parent.mkdir(parents=True)
+        sidecar.write_text(json.dumps({"schema": graph_files.SCHEMA, "placement": {
+            "to": "Algebra/groups", "title": "Alpha", "folder": "alpha-entry"}}))
+        targets = [declaration("Ext.old", "old", "Old", "Text.")]
+        index = SimpleNamespace(declarations={"Ext.old": None})
+        with self.assertRaisesRegex(SystemExit, "names the folder 'alpha-entry'"):
+            sync.apply_declarations(targets, index)
+        self.page("Algebra/groups/alpha-entry/README.md", "# Alpha\n")
+        sync.apply_declarations(targets, index)
+
+    def test_the_whole_projects_baseline_keeps_a_sidecars_digests_there(self) -> None:
+        # The run that writes the whole baseline (declarations without --base) leaves each digest where it is: a
+        # sidecar's in the sidecar, the rest in scripts/wiki-sync.json, so that no digest is held twice.
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n- [Kept](kept.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.page("Algebra/groups/kept.md", "# Kept\n\nKept text.\n")
+        self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
+                                  object=[{"location": {"declaration": "Ext.old"}}]),
+                       self.about("Algebra/groups/kept.md", id="af_000000000000000000000002",
+                                  object=[{"location": {"declaration": "Ext.kept"}}])])
+        state = self.tmp / "scripts" / "wiki-sync.json"
+        state.parent.mkdir(parents=True, exist_ok=True)
+        state.write_text(json.dumps({"docstrings": {"Ext.kept": "stale", "Ext.gone": "x"}}, indent=0) + "\n")
+        sidecar = wiki.VAULT / "modules" / "MathlibExt" / "Old.json"
+        sidecar.parent.mkdir(parents=True)
+        sidecar.write_text(json.dumps({"schema": graph_files.SCHEMA, "docstrings": {"Ext.old": "stale"}}))
+        targets = [declaration("Ext.old", "old", "Old", "New text."), declaration("Ext.kept", "kept", "Kept", "Kept text.")]
+        index = SimpleNamespace(declarations={"Ext.old": None, "Ext.kept": None})
+        with patch.object(sync, "STATE", state):
+            report = sync.apply_declarations(targets, index)
+        self.assertEqual(json.loads(state.read_text())["docstrings"], {"Ext.kept": sync.digest("Kept text.")})
+        self.assertEqual(json.loads(sidecar.read_text())["docstrings"], {"Ext.old": sync.digest("New text.")})
+        self.assertIn("Ext.old (Algebra/groups/old.md)", report["changed"])
 
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it
@@ -4017,6 +4063,61 @@ class ScopedRun(unittest.TestCase):
                          sync.digest("The order of a subgroup divides the order of a finite group."))
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["wiki_changes"]), (0, "sync"))
+
+    def test_placements_and_digests_a_sidecar_holds_read_and_write_as_in_todays_files(self) -> None:
+        # The base keeps the module's placement and the Lagrange digest in the module's sidecar, and the rest in
+        # today's files: the run places, reports and writes as it does with all of them in today's files, a digest
+        # staying where it is and a new one going to today's file.
+        sidecar = "blueprint/modules/MathlibExt/Algebra/Groups.json"
+        placement = self.TAXONOMY["placements"]["MathlibExt/Algebra/Groups"]
+        self.write("scripts/taxonomy.json", json.dumps({**self.TAXONOMY, "placements": {}}))
+        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {
+            "Ext.backlog": sync.digest("A result that has no page yet.")}}, indent=0) + "\n")
+        digests = {"Ext.lagrange": sync.digest(self.LAGRANGE)}
+        self.write(sidecar, graph_files.sidecar_bytes({"schema": graph_files.SCHEMA, "placement": placement,
+                                                       "docstrings": digests}).decode())
+        self.git("add", "-A")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "a sidecar")
+        self.base = self.git("rev-parse", "HEAD")
+        finite = "The order of a subgroup divides the order of a finite group."
+        self.groups(lagrange=finite, more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["missing"], report["changed"]),
+                         (1, ["Ext.fresh"], ["Ext.lagrange (Algebra/groups/group-basics/lagrange.md)"]), out + err)
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertEqual(sorted(report["written"]), [
+            "blueprint/links/Algebra.jsonl", sidecar, "blueprint/roadmap/Algebra/groups/group-basics/README.md",
+            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md", "scripts/wiki-sync.json"])
+        self.assertEqual(json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"], {
+            "Ext.backlog": sync.digest("A result that has no page yet."), "Ext.fresh": sync.digest("A new result.")})
+        self.assertEqual(graph_files.parse_sidecar((self.root / sidecar).read_bytes(), sidecar),
+                         {"schema": graph_files.SCHEMA, "placement": placement,
+                          "docstrings": {"Ext.lagrange": sync.digest(finite)}})
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
+        # The check replays the sidecar; the files a graph-sync batch may change (written_by_sync) still leave it out.
+        self.assertTrue(sync.replayed(sidecar))
+        self.assertFalse(sync.written_by_sync(sidecar))
+        self.assertEqual(sync.base_baseline(self.base), {"Ext.backlog": sync.digest("A result that has no page yet."),
+                                                         "Ext.lagrange": sync.digest(self.LAGRANGE)})
+        # A module both layouts place, or a digest both hold, stops the run.
+        self.write("scripts/taxonomy.json", json.dumps(self.TAXONOMY))
+        with self.assertRaisesRegex(SystemExit, "placed both in scripts/taxonomy.json and by their sidecars: "
+                                                "MathlibExt/Algebra/Groups"):
+            self.run_sync()
+        self.write("scripts/taxonomy.json", json.dumps({**self.TAXONOMY, "placements": {}}))
+        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {"Ext.lagrange": sync.digest(finite)}}))
+        status, out, err = self.run_sync_status("--check")
+        self.assertEqual(status, 2)
+        self.assertIn("error: docstring digests held twice: Ext.lagrange (scripts/wiki-sync.json and "
+                      "blueprint/modules/MathlibExt/Algebra/Groups.json)", err)
+
+    def run_sync_status(self, *flags: str) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            status = sync.main(["declarations", "--base", self.base, *flags])
+        return status, out.getvalue(), err.getvalue()
 
     def test_a_renamed_declaration_stops_the_run_until_its_link_follows(self) -> None:
         self.groups(name="lagrange_divides")

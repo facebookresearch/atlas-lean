@@ -34,6 +34,11 @@ from autoform_cli.lean import index_project
 from autoform_cli.markdown import article_parts, link_targets, outside_fences
 from autoform_cli.status import DEFINITION_DECLARATIONS
 
+if __package__:
+    from . import graph_files
+else:
+    import graph_files
+
 ROOT = Path(__file__).resolve().parent.parent
 VAULT = ROOT / "blueprint"
 ROADMAP = VAULT / "roadmap"
@@ -811,10 +816,15 @@ def topic_title(name: str) -> str:
 
 
 def load_taxonomy() -> dict:
+    """scripts/taxonomy.json, its placements both layouts' (graph_files): its own, then those of the module sidecars
+    of the tree it is in. The run stops on a wrong schema, a sidecar it cannot read, or a module both place."""
     taxonomy = json.loads(TAXONOMY.read_text(encoding="utf-8"))
     if taxonomy.get("schema") != TAXONOMY_SCHEMA:
         raise SystemExit(f"{TAXONOMY.relative_to(ROOT)}: expected schema {TAXONOMY_SCHEMA}")
-    return taxonomy
+    try:
+        return graph_files.with_sidecars(taxonomy, graph_files.beside(TAXONOMY, graph_files.TAXONOMY))
+    except graph_files.LayoutError as error:
+        raise SystemExit(str(error))
 
 
 # A topic folder's name a placement may give (topic_folders): a slug, as slugify writes one, of any length a folder name

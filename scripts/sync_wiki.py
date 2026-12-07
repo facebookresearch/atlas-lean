@@ -155,6 +155,7 @@ import tempfile
 import unicodedata
 from urllib.parse import urlsplit
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -164,10 +165,12 @@ if __package__:
     from . import card_moves
     from . import extract_v2_lean_dependencies as extract
     from . import generate_wiki as wiki
+    from . import graph_files
 else:
     import card_moves
     import extract_v2_lean_dependencies as extract
     import generate_wiki as wiki
+    import graph_files
 
 LINKS = wiki.VAULT / "links"
 NAMESPACE = "org.autoform"
@@ -279,6 +282,36 @@ def with_sections(body: str, sections: list[tuple[str, list[str]]]) -> str:
     if sources:
         return body[: sources.start()] + block + body[sources.start():]
     return body + "\n" + block.rstrip("\n") + "\n"
+
+
+def baseline_source() -> graph_files.Checkout:
+    """Where the docstring baseline is (see STATE): scripts/wiki-sync.json and the module sidecars of the tree it is
+    in, which a run that reads another tree's baseline moves together (see relocated and graph_files.beside)."""
+    return graph_files.beside(STATE, graph_files.DIGESTS)
+
+
+def placed_taxonomy() -> dict:
+    """scripts/taxonomy.json as this run reads it (wiki.TAXONOMY), its placements both layouts' (graph_files), or {}
+    when there is none; the run stops on a sidecar it cannot read or a module both layouts place."""
+    if not wiki.TAXONOMY.is_file():
+        return {}
+    try:
+        return graph_files.with_sidecars(json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")),
+                                         graph_files.beside(wiki.TAXONOMY, graph_files.TAXONOMY))
+    except graph_files.LayoutError as error:
+        raise SystemExit(str(error))
+
+
+def read_baseline() -> dict[str, str] | None:
+    """The docstring baseline, both layouts' digests (graph_files.digests), or None when there is none yet."""
+    found = graph_files.digests(baseline_source())
+    return found.entries if found.exists else None
+
+
+def digest_module(targets: dict) -> Callable[[str], str | None]:
+    """The module, as scripts/taxonomy.json keys it, of the declaration a key of *targets* names, for a digest's
+    sidecar (graph_files.digests_written)."""
+    return lambda key: "/".join(targets[key].module) if key in targets and targets[key].module else None
 
 
 def links_file(path: Path) -> Path:
@@ -2832,7 +2865,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
     # A placement names only a folder that exists: the run stops on any other before it writes.
-    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    taxonomy = placed_taxonomy()
     if missing_named := missing_named_folders(taxonomy, cards):
         raise SystemExit("; ".join(missing_named))
     named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
@@ -3065,17 +3098,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         # The baseline takes the scope's entries alone, and is not written when it takes none; the rows go where
         # they belong (see insert_rows).
         if scope.digests:
-            state = json.loads(STATE.read_text())["docstrings"] if STATE.is_file() else {}
-            for key, value in scope.digests.items():
-                if value is None:
-                    state.pop(key, None)
-                else:
-                    state[key] = value
-            text = json.dumps({"docstrings": dict(sorted(state.items()))}, indent=0, ensure_ascii=False) + "\n"
-            if not STATE.is_file() or STATE.read_text() != text:
-                STATE.parent.mkdir(parents=True, exist_ok=True)
-                STATE.write_text(text)
-                written.add(STATE)
+            written.update(graph_files.write_digests(baseline_source(), scope.digests, digest_module(current)))
         for path in sorted({path for path, _ in added}):
             insert_rows(path, [row for other, row in added if other == path])
             written.add(path)
@@ -3093,7 +3116,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     report["gone"] = sorted(
         f"{key} ({path.relative_to(wiki.ROADMAP)})" for key, path in pages.items() if key not in current and not declared(key, index)
     )
-    before = json.loads(STATE.read_text())["docstrings"] if STATE.is_file() else None
+    before = read_baseline()
     digests = {key: docstring_digest(target) for key, target in current.items()}
     if before is not None:
         changed = [f"{key} ({pages[key].relative_to(wiki.ROADMAP)})"
@@ -3104,7 +3127,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         changed += [f"{key} ({pages[key].relative_to(wiki.ROADMAP)}; docstring removed)" for key in removed]
         digests.update({key: before[key] for key in removed})
         report["changed"] = sorted(changed)
-    STATE.write_text(json.dumps({"docstrings": dict(sorted(digests.items()))}, indent=0, ensure_ascii=False) + "\n")
+    graph_files.write_digests(baseline_source(), digests, digest_module(current), whole=True)
     write_annotations(files)
     return report
 
@@ -3325,6 +3348,12 @@ def written_by_sync(path: str) -> bool:
     """Whether a run of declarations may write *path*: a page or a folder page, a links file, or the baseline."""
     return (path.startswith("blueprint/roadmap/") or LINKS_FILE.fullmatch(path) is not None
             or path == "scripts/wiki-sync.json")
+
+
+def replayed(path: str) -> bool:
+    """Whether a check replays the sync on *path* (see sync_output): what written_by_sync names, and a module's
+    sidecar (graph_files), where the baseline may hold digests."""
+    return written_by_sync(path) or graph_files.kind_of(path) == "sidecar"
 
 
 def extract_tree(base: str, into: Path, wanted) -> dict[str, str]:
@@ -3610,11 +3639,9 @@ def base_view(base: str, taxonomy: dict, changed: frozenset[str]) -> dict:
 
 
 def base_baseline(base: str) -> dict[str, str]:
-    """The docstring baseline of commit *base* (see STATE), empty if it has none."""
-    path = STATE.relative_to(wiki.ROOT).as_posix()
-    if not git("ls-tree", "--name-only", "--full-tree", base, "--", path).strip():
-        return {}
-    return json.loads(git("cat-file", "blob", ":".join((base, path))))["docstrings"]
+    """The docstring baseline of commit *base* (see STATE), both layouts' (graph_files.digests), empty if it has
+    none."""
+    return graph_files.read_digests(graph_files.Commit(base, wiki.ROOT))
 
 
 def base_folders(base: str) -> set[str]:
@@ -3713,7 +3740,7 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
     written_at = {key: page for key, row in rows if key and (page := subject_path(row) or written_page(row))}
     own = {key: module_file(keyed[key]) for key in sorted(now.keys() - old.keys() | (now.keys() & base["deprecated"]))
            if not deprecated(keyed[key])}
-    state = json.loads(STATE.read_text())["docstrings"] if STATE.is_file() else {}
+    state = read_baseline() or {}
     entries: dict[str, str | None] = {key: value for key, value in now.items() if old.get(key) != value or key in own}
     gone = (old.keys() | (base["declared"] - head["declared"])) - now.keys()
     # A page whose declaration lost its docstring keeps the digest the base's baseline had for it, if any.
@@ -3942,14 +3969,14 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
     writer would, keeping what it writes: on its plan's other problems and on what it leaves for an editor (see
     unfinished). Either makes the changes not the sync's. *plan_of* gives the plan (see scoped_plan) of the wiki at
     hand, and *apply* writes one (see apply_plan) with the ids given."""
-    differences = [f"{path}: the sync never writes it" for path in paths if not written_by_sync(path)]
+    differences = [f"{path}: the sync never writes it" for path in paths if not replayed(path)]
     ids = {page_key(row): row["id"] for _, _, row in numbered_rows()
            if isinstance(row.get("id"), str) and subject_path(row) is not None}
     with tempfile.TemporaryDirectory(prefix="atlas-sync-") as folder:
         # Resolved, as the paths the tools compare with it are.
         scratch = Path(folder).resolve()
         vault, state = scratch / "blueprint", scratch / "scripts" / "wiki-sync.json"
-        modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith("blueprint/links/"))
+        modes = extract_tree(base, scratch, lambda path: replayed(path) or path.startswith("blueprint/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
         done, problems = None, []
@@ -3979,7 +4006,7 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
         # the index's instead, so the two must agree (see disagreeing).
         staged = index_entries()
         modes_read = filemode()
-        for path in sorted({path for path in paths if written_by_sync(path)}
+        for path in sorted({path for path in paths if replayed(path)}
                            | {path.relative_to(scratch).as_posix() for path in written}):
             mine, theirs = scratch / path, wiki.ROOT / path
             linked = theirs.is_symlink() or os.path.realpath(theirs) != str(theirs)
@@ -4213,6 +4240,15 @@ def run_ids() -> int:
 
 
 def main(argv: list[str]) -> int:
+    try:
+        return run_command(argv)
+    except graph_files.LayoutError as error:
+        # A record both layouts hold, or a module sidecar that cannot be read (graph_files).
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+
+
+def run_command(argv: list[str]) -> int:
     if len(argv) == 3 and argv[0] == "import":
         return run_import(Path(argv[1]), Path(argv[2]))
     if len(argv) == 2 and argv[0] == "lean-facts":

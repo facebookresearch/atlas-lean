@@ -817,6 +817,9 @@ class CheckCodeTests(unittest.TestCase):
             reader.stdout.read(1)
             return text
         self.assertIn("scripts/taxonomy.json", [path for path in modes if preflight.is_data(path)])
+        # A module's sidecar (scripts/graph_files.py) is data, as the taxonomy and the baseline it shares records with.
+        self.assertTrue(preflight.is_data("blueprint/modules/MathlibExt/Algebra/Groups.json"))
+        self.assertFalse(preflight.is_check_code("blueprint/modules/MathlibExt/Algebra/Groups.json", "100644"))
         try:
             self.assertEqual(data_naming_other_files(records, read), {})  # data names no file but data (see DATA)
         finally:

@@ -140,10 +140,12 @@ from urllib.parse import unquote, urlsplit
 if __package__:
     from . import card_moves
     from . import generate_wiki as wiki
+    from . import graph_files
     from . import sync_wiki as sync
 else:
     import card_moves
     import generate_wiki as wiki
+    import graph_files
     import sync_wiki as sync
 
 NAVIGATIONS = ("topic", "module", "transparent")
@@ -213,6 +215,9 @@ class Plan:
     source: Folder | None = None
     #: scripts/taxonomy.json's text the new text was made from: the file must still read so when it is written.
     taxonomy_base: str | None = None
+    #: The module sidecars whose placement moves (graph_files), by path from the repository's root: each one's new
+    #: bytes and the bytes they were made from, which the file must still hold when it is written.
+    sidecars: dict[str, tuple[bytes, bytes]] = field(default_factory=dict)
     #: The commits whose fragments came from elsewhere, besides BASE's (published_commits).
     published: Sources | None = None
 
@@ -613,6 +618,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
     kind = level(folder_path, taxonomy)
     notes: list[str] = []
     taxonomy_text = taxonomy_base = None
+    sidecars: dict[str, tuple[bytes, bytes]] = {}
     if mode == "nest":
         names = []
         for given in options.entries:
@@ -646,7 +652,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
         group.children = folder.ordered(names)
         groups = [group]
         if kind == "field":
-            taxonomy_base, taxonomy_text = subfield_taxonomy(folder_path, group, folder, taxonomy, notes)
+            taxonomy_base, taxonomy_text, sidecars = subfield_taxonomy(folder_path, group, folder, taxonomy, notes)
     elif mode == "parts":
         entries = folder.ordered(list(folder.entries))
         if len(entries) <= wiki.MAX_CHILDREN:
@@ -724,7 +730,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
     if unlisted:
         notes.append(f"not listed on {folder_path}/README.md, now listed after the listed ones: {', '.join(unlisted)}")
     return Plan(mode, folder_path, options.base_sha, groups, moves, ledger, pages, new_rows, moved, taxonomy_text,
-                notes, folder, taxonomy_base)
+                notes, folder, taxonomy_base, sidecars=sidecars)
 
 
 def all_groups(group: Group):
@@ -822,12 +828,13 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
 
 
 def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: dict,
-                      notes: list[str]) -> tuple[str, str]:
+                      notes: list[str]) -> tuple[str, str, dict[str, tuple[bytes, bytes]]]:
     """scripts/taxonomy.json with *group* a new last subfield of the field *field_path*, and placed there every
     placement of the field that places a page it receives (by the module of the declaration the page's row credits) or
     names a topic folder it receives (by the slug of its title, as generate_wiki names a topic folder), with every
     placement of the field that shares one of their titles; refused when one of those also places a page the field
-    keeps."""
+    keeps. A placement a module's sidecar holds (graph_files) moves there: the sidecars that change come with their
+    new bytes and those they were made from."""
     subject, slug = field_path.split("/")
     spec = next(spec for spec in taxonomy["subjects"][subject]["fields"] if spec["slug"] == slug)
     subfields = {sub["slug"] for sub in spec["subfields"]}
@@ -874,14 +881,30 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
                       f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
                       + "; nest them too, or regroup inside a topic instead")
     text = (wiki.ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
-    if json.loads(text) != taxonomy:
+    source = graph_files.beside(wiki.ROOT / "scripts" / "taxonomy.json", graph_files.TAXONOMY)
+    try:
+        found = graph_files.placements(source)
+    except graph_files.LayoutError as error:
+        raise Refused(f"the placements cannot be read: {error}") from None
+    if graph_files.with_sidecars(json.loads(text), source) != taxonomy:
         raise Refused("scripts/taxonomy.json changed while this planned; run again")
     edited = with_subfield(text, subject, slug, {"slug": group.slug, "title": group.title,
                                                   "description": group.description})
-    edited = with_places(edited, {key: {**placements[key], "to": group.path} for key in keys})
+    edited = with_places(edited, {key: {**placements[key], "to": group.path} for key in keys
+                                  if found.where[key] == graph_files.TAXONOMY})
+    sidecars = {}
+    for key in keys:
+        if (path := found.where[key]) == graph_files.TAXONOMY:
+            continue
+        if not stat.S_ISREG(os.lstat(wiki.ROOT / path).st_mode):
+            raise Refused(f"{path}: not a regular file (a symbolic link, say), which this would read through and "
+                          "rewrite whole; make it one first")
+        base = (wiki.ROOT / path).read_bytes()
+        sidecars[path] = (graph_files.sidecar_written(found.sidecars[key], "placement",
+                                                      {**placements[key], "to": group.path}), base)
     notes.append(f"taxonomy: subfield {group.path} added; {len(keys)} placements moved there"
                  + (f" (topics: {', '.join(sorted(titles))})" if titles else ""))
-    return text, edited
+    return text, edited, sidecars
 
 
 def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]]:
@@ -2154,6 +2177,14 @@ def describe(plan_: Plan, log) -> None:
         for line in difflib.unified_diff(before, plan_.taxonomy.split("\n"), lineterm="", n=0):
             if not line.startswith(("---", "+++", "@@")):
                 log(f"  {line[:1]} {line[1:]}")
+    for path, (data, base) in sorted(plan_.sidecars.items()):
+        import difflib  # noqa: F811 (as for the taxonomy's lines above)
+
+        log(f"{path}:")
+        for line in difflib.unified_diff(base.decode("utf-8").split("\n"), data.decode("utf-8").split("\n"),
+                                         lineterm="", n=0):
+            if not line.startswith(("---", "+++", "@@")):
+                log(f"  {line[:1]} {line[1:]}")
     for note in plan_.notes:
         log(f"note: {note}")
 
@@ -2338,6 +2369,9 @@ def main(argv: list[str]) -> int:
             journal.write(wiki.ROOT / "scripts" / "taxonomy.json", plan_.taxonomy.encode("utf-8"),
                           base=plan_.taxonomy_base.encode("utf-8"))
             log("wrote scripts/taxonomy.json")
+        for path, (data, base) in sorted(plan_.sidecars.items()):
+            journal.write(wiki.ROOT / path, data, base=base)
+            log(f"wrote {path}")
         fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, options.fragment, options.base)
         log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
         if options.skip_checks:
