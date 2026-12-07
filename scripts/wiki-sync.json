@@ -168573,6 +168573,7 @@
 "WantedExt.Biology.ProteinFamilyPottsWanted.profileProbability": "fbcbd8e80dd75833",
 "WantedExt.Biology.ProteinFamilyPottsWanted.profileScore": "487fa95f654f3e1f",
 "WantedExt.Biology.QSSAContractPremisesWanted.contract_premises_satisfiable": "da0c133f9c49c87a",
+"WantedExt.Biology.QuadraticEndemicEquilibriumWanted.endemic_equilibrium_classification": "6cdcdd5e6641f187",
 "WantedExt.Biology.QuarantineEfficacyWanted.infectedRestriction": "37219e60f4738543",
 "WantedExt.Biology.QuarantineEfficacyWanted.infectionWeights": "54aca6e2859bbe07",
 "WantedExt.Biology.QuarantineEfficacyWanted.initialInfected": "e34071edc1dcec87",
