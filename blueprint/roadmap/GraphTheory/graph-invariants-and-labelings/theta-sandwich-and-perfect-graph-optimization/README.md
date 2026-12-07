@@ -11,3 +11,8 @@
 - [The strict vector chromatic number equals theta of the complement](strict-vector-chromatic-number-equals-theta.md)
 - [Polynomial-time stable sets, cliques and optimal colorings of perfect graphs](perfect-graph-optimization-algorithms.md)
 - [Kawarabayashi-Thorup-Yoneda coloring of 3-colorable graphs with O~(n^0.19747) colors](kawarabayashi-thorup-yoneda-three-coloring.md)
+- [Is Vector Coloring](is-vector-coloring.md)
+- [Is Strict Vector Coloring](is-strict-vector-coloring.md)
+- [Vector Chromatic Number](vector-chromatic-number.md)
+- [Strict Vector Chromatic Number](strict-vector-chromatic-number.md)
+- [Vector Coloring SDPFeasible](vector-coloring-sdpfeasible.md)
