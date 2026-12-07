@@ -15,14 +15,6 @@ Set $N_k=a_k^\dagger a_k$; juxtaposition is composition, with the right factor a
 
 Each delta ket maps to one multiple of a delta ket or to zero. Extension by finite linearity therefore stays in $\mathcal D_K$, and defines every finite word in the ladders on the same domain. For basis indices $r,n$, the coefficient of $|r\rangle$ in $a_k^\dagger|n\rangle$ is nonzero exactly when $r=n+e_k$, when it is $\sqrt{r_k}$. This is the coefficient of $|n\rangle$ in $a_k|r\rangle$. Thus $\langle v,a_k^\dagger w\rangle=\langle a_kv,w\rangle$ on $\mathcal D_K$. No bounded operator on the completion is asserted. In particular, the zero vector and the unit vacuum ket are different: $a_k|0\rangle=0$ but $a_k^\dagger|0\rangle=|e_k\rangle$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - David Tong, *Quantum Field Theory*, [§2.1.1, Eqs. (2.84)–(2.92)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S2.html#SS1.SSS1) and [§2.4, “Multi-Particle States, Bosonic Statistics and Fock Space,” Eqs. (2.123)–(2.126)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S2.html#SS4.SSSx1). Tong's repeatedly created kets need not be normalized; here $|n\rangle$ is a unit basis ket.
