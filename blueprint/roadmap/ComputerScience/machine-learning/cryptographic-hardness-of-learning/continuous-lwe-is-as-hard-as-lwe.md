@@ -27,7 +27,8 @@ A good expansion adds pages for:
 
 ## Depends on
 
-- [Continuous learning with errors (CLWE)](continuous-lwe.md)
+- [Decision continuous learning with errors](decision-continuous-learning-with-errors.md)
+- [Worst-case to average-case reduction for CLWE](worst-case-to-average-case-reduction-for-clwe.md)
 - [Learning with errors](../../cryptography/public-key/hardness-assumptions/learning-with-errors.md)
 - [Distinguishing advantage](../../cryptography/security-games/games-and-advantages/advantage.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)

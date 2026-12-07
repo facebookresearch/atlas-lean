@@ -7,4 +7,5 @@ These pages connect finite-domain Markov logic networks to weighted model counti
 - [The partition function of a Markov logic network is a weighted first-order model count](markov-logic-partition-function-as-weighted-model-count.md)
 - [Weighted model counting for two-variable sentences is polynomial in the domain size](two-variable-weighted-model-counting-is-domain-liftable.md)
 - [A three-variable sentence whose model count is #P₁-complete](a-three-variable-sentence-with-sharp-p1-complete-model-count.md)
-- [Finite partial exchangeability and counting statistics](finite-partial-exchangeability-and-counting-statistics.md)
+- [Mixture of uniforms for partial exchangeability](mixture-of-uniforms-for-partial-exchangeability.md)
+- [Counting statistic for exchangeable blocks](counting-statistic-for-exchangeable-blocks.md)

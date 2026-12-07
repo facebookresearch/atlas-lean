@@ -24,7 +24,8 @@ The mixture form follows from $\rho(y)\rho_\beta(k-\gamma\langle y,w\rangle)=\rh
 
 ## Depends on
 
-- [Continuous learning with errors (CLWE)](continuous-lwe.md)
+- [Decision continuous learning with errors](decision-continuous-learning-with-errors.md)
+- [Worst-case to average-case reduction for CLWE](worst-case-to-average-case-reduction-for-clwe.md)
 
 ## Proof depends on
 

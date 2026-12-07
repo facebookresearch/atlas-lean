@@ -7,4 +7,5 @@
 - [No external regret implies no swap regret, and Littlestone games have correlated equilibria](no-external-regret-implies-no-swap-regret.md)
 - [Swap regret polylogarithmic in the number of actions](polylog-rounds-swap-regret.md)
 - [Query and communication complexity of approximate correlated equilibria](correlated-equilibrium-query-communication-complexity.md)
-- [Exponential dependence on the inverse swap regret is necessary](swap-regret-exponential-lower-bound.md)
+- [Swap regret lower bound for l1-bounded rewards](swap-regret-lower-bound-for-l1-bounded-rewards.md)
+- [Unnormalized swap regret lower bound](unnormalized-swap-regret-lower-bound.md)

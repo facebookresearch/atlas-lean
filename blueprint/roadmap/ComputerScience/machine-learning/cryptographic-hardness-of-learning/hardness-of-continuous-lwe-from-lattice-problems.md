@@ -24,7 +24,8 @@ A good expansion adds pages for:
 
 ## Depends on
 
-- [Continuous learning with errors (CLWE)](continuous-lwe.md)
+- [Decision continuous learning with errors](decision-continuous-learning-with-errors.md)
+- [Worst-case to average-case reduction for CLWE](worst-case-to-average-case-reduction-for-clwe.md)
 - [Homogeneous continuous learning with errors (hCLWE)](homogeneous-continuous-lwe.md)
 - [Approximate lattice problems GapSVP and SIVP](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
 - [Discrete Gaussian sampling problem](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/discrete-gaussian-sampling-problem.md)
