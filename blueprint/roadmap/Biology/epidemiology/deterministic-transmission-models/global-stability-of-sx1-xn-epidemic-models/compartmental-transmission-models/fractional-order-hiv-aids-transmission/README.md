@@ -1,3 +1,4 @@
 # Fractional-order HIV/AIDS transmission
 
-- [Uniform stability of a Caputo fractional HIV/AIDS model with chronic stage](uniform-stability-of-a-caputo-fractional-hiv-aids-model.md)
+- [Uniform asymptotic stability of the disease-free equilibrium of a Caputo HIV/AIDS model](uniform-asymptotic-stability-of-the-disease-free.md)
+- [Endemic equilibrium of the Caputo HIV/AIDS model: uniform asymptotic stability](endemic-equilibrium-of-the-caputo-hiv-aids-model.md)
