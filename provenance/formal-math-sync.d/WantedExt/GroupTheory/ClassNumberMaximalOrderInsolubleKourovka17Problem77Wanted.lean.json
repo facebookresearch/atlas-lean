@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ClassNumberMaximalOrderInsolubleKourovka17Problem77Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "327eca3dc4d6370fdb234a28d863146050e4eb5e5bb8c7eb4c962ed58a659c2c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a01b23e91da299e63b7dfcb36697d0ee5cb41329952fb7616c9cafcc404c663"}
+  ]
+}
