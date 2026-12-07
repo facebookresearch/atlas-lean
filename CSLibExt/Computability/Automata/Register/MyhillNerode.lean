@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Automata.Register.Complement
 public import CSLibExt.Computability.Languages.Congruences.Nerode
 
 import Mathlib.Basic.Finite.Sigma
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 
 /-!
@@ -488,24 +489,21 @@ theorem orbitFinite_nerodeClass_of_dra {Sig : ℕ → Type*} {Atom S : Type*}
   obtain ⟨π, hπ⟩ := Quotient.exact hq
   exact ⟨π⁻¹, by dsimp only at hπ ⊢; rw [← hπ, inv_smul_smul]⟩
 
-/-- **Theorem 3 (reverse direction for equality atoms):** if an equivariant data language `L` over
-equality atoms has an orbit-finite Myhill–Nerode quotient, then `L` is recognized by a syntactic
-deterministic register automaton (with `r ≥ 1` registers). -/
-theorem draRecognizable_of_orbitFinite_nerodeClass {Atom S : Type*} [Infinite Atom]
-    [Finite S] {L : Language (S × Atom)}
-    (hL : IsEquivariantLang (Equiv.Perm Atom) L)
-    (hOF : OrbitFinite (Equiv.Perm Atom) Atom (Set.univ : Set (DataNerodeClass L hL))) :
-    IsDRARecognizable (eqStructure Atom) L := by
+/-- The equality-atom Nerode construction with a prescribed positive register budget `r`.
+If all representatives of a collection of at most `l` orbits have support size at most `r`,
+it needs at most `l * r ^ r` control states (an orbit and a register allocation). -/
+theorem exists_dra_of_nerode_bounds {Atom S : Type*} [Infinite Atom] [DecidableEq Atom]
+    [Finite S] {L : Language (S × Atom)} (hL : IsEquivariantLang (Equiv.Perm Atom) L)
+    {l r : ℕ} (hr_pos : 0 < r)
+    (horb : HasAtMostOrbits (Equiv.Perm Atom) (Set.univ : Set (DataNerodeClass L hL)) l)
+    (hdim : ∀ q : DataNerodeClass L hL, (permSupp (Atom := Atom) q).card ≤ r) :
+    ∃ n ≤ l * r ^ r, ∃ D : RegisterAutomaton (eqStructure Atom) S (Fin n) r,
+      D.IsDeterministic ∧ D.language = L := by
   classical
   let _ := Fintype.ofFinite S
-  obtain ⟨l, reps, -, -, hcov⟩ :=
-    (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mp hOF
-  let r : ℕ := max 1 (reps.sup fun x => (permSupp (Atom := Atom) x).card)
-  have hr_pos : 0 < r := Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_max_left _ _)
+  obtain ⟨reps, hcard, -, hcov⟩ := horb
   let d : ↥reps → ℕ := fun o => (permSupp (Atom := Atom) o.1).card
-  have hd_le : ∀ o : ↥reps, d o ≤ r := fun o =>
-    (Finset.le_sup (f := fun x => (permSupp (Atom := Atom) x).card) o.2).trans
-      (Nat.le_max_right _ _)
+  have hd_le : ∀ o : ↥reps, d o ≤ r := fun o => hdim o.1
   have henum : ∀ o : ↥reps, Nonempty (Fin (d o) ≃ ↥(permSupp (Atom := Atom) o.1)) := fun o =>
     ⟨Fintype.equivOfCardEq (by simp [d])⟩
   let enum : ∀ o : ↥reps, Fin (d o) ≃ ↥(permSupp (Atom := Atom) o.1) := fun o =>
@@ -926,8 +924,43 @@ theorem draRecognizable_of_orbitFinite_nerodeClass {Atom S : Type*} [Infinite At
       rw [← DataNerodeClass.accepting_equivariant (hL := hL) π] at hacc'
       change c.state.1.1 ∈ DataNerodeClass.Accepting L hL
       exact Set.smul_mem_smul_set_iff.mp hacc'
-  rw [← hAlang]
-  exact isDRARecognizable_of_finite hr_pos A hAdet
+  have hQcard : Nat.card Q ≤ l * r ^ r := by
+    change Nat.card (Σ o : ↥reps, Fin (d o) ↪ Fin r) ≤ _
+    rw [Nat.card_sigma]
+    calc ∑ o : ↥reps, Nat.card (Fin (d o) ↪ Fin r) ≤ ∑ _o : ↥reps, r ^ r := by
+            apply Finset.sum_le_sum
+            intro o _
+            have he := Nat.card_le_card_of_injective
+              (fun f : Fin (d o) ↪ Fin r => (f : Fin (d o) → Fin r))
+              Function.Embedding.coe_injective
+            exact he.trans (by simpa [Nat.card_fun] using Nat.pow_le_pow_right hr_pos (hd_le o))
+      _ = reps.card * r ^ r := by simp
+      _ ≤ l * r ^ r := Nat.mul_le_mul_right _ hcard
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin Q
+  have hn : Nat.card Q = n := (Nat.card_congr e).trans (Nat.card_fin n)
+  exact ⟨n, hn ▸ hQcard, A.reindex e, A.isDeterministic_reindex e hAdet,
+    (A.language_reindex e).trans hAlang⟩
+
+/-- **Theorem 3 (reverse direction for equality atoms):** if an equivariant data language `L` over
+equality atoms has an orbit-finite Myhill–Nerode quotient, then `L` is recognized by a syntactic
+deterministic register automaton (with `r ≥ 1` registers). -/
+theorem draRecognizable_of_orbitFinite_nerodeClass {Atom S : Type*} [Infinite Atom]
+    [Finite S] {L : Language (S × Atom)} (hL : IsEquivariantLang (Equiv.Perm Atom) L)
+    (hOF : OrbitFinite (Equiv.Perm Atom) Atom (Set.univ : Set (DataNerodeClass L hL))) :
+    IsDRARecognizable (eqStructure Atom) L := by
+  classical
+  obtain ⟨l, reps, hcard, hsub, hc⟩ :=
+    (orbitFinite_iff_exists_hasAtMostOrbits (fun _ => Set.smul_set_univ)).mp hOF
+  let r := max 1 (reps.sup fun q => (permSupp (Atom := Atom) q).card)
+  have hdim (q : DataNerodeClass L hL) : (permSupp (Atom := Atom) q).card ≤ r := by
+    obtain ⟨p, hp, π, rfl⟩ := hc q (Set.mem_univ _)
+    change (permSupp (Atom := Atom) (π • p)).card ≤ r
+    rw [permSupp_smul, Finset.card_image_of_injective _ π.injective]
+    exact (Finset.le_sup (f := fun q => (permSupp (Atom := Atom) q).card) hp).trans
+      (le_max_right _ _)
+  have hr : 0 < r := Nat.zero_lt_one.trans_le (Nat.le_max_left _ _)
+  obtain ⟨n, _, D, hD, hDL⟩ := exists_dra_of_nerode_bounds hL hr ⟨reps, hcard, hsub, hc⟩ hdim
+  exact ⟨r, hr, Fin n, inferInstance, D, hD, hDL⟩
 
 /-- **Theorem 3** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021; Bojańczyk, Klin, and Lasota,
 LMCS 2014, Thm. 3.8 & Thm. 6.4) for equality atoms: an equivariant data language `L` over
