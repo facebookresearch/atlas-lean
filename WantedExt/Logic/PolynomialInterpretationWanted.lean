@@ -51,9 +51,13 @@ structure PolynomialInterpretation (L : FirstOrder.Language.{u, v}) where
   occurs : ∀ {n : ℕ} (f : L.Functions (n + 1)) (i : Fin (n + 1)),
     ∃ s ∈ (poly f).support, 1 ≤ s i
 
-/-- The operations, term polynomials and comparison induced by a polynomial
-interpretation: the algebra operations on positive integers, the recursive
-extension to terms, and the pointwise strict comparison. -/
+/-- The semantics of a polynomial interpretation on the positive integers consists of symbol
+operations, term polynomials, and a strict comparison satisfying the following laws. For each
+function symbol `f` of arity `n` and each positive integer tuple `a`, the operation returns the
+positive integer `P_f(a)`. The polynomial of a variable is `P_x = X_x`; for an application,
+`P_{f(t₁,…,tₙ)} = P_f(P_{t₁},…,P_{tₙ})`. For terms `s` and `t` over the same variables, `s` exceeds
+`t` if and only if `P_s(a) > P_t(a)` for every assignment `a` of positive integers to those
+variables. -/
 structure Semantics {L : FirstOrder.Language.{u, v}} (I : PolynomialInterpretation L) where
   /-- The operation `f_𝒜` on positive integers induced by `P_f`. -/
   funEval : ∀ {n : ℕ}, L.Functions n → (Fin n → PNat) → PNat
