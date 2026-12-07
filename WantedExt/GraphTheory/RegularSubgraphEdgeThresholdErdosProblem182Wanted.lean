@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.RegularSubgraphEdgeThresholdErdosProblem182Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #182, https://www.erdosproblems.com/182 (status
-PROVED). UnsolvedMath record UM-30006753 (`EP-182`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006753 (`EP-182`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `k`-regular subgraph is a subgraph with at least one vertex in which every vertex has exactly `k`
 neighbours; without nonemptiness the empty subgraph would qualify. `≪ n^{1 + o(1)}` is stated as:
