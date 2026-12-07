@@ -1,3 +1,3 @@
 # Real Function
 
-The functions in the real scalar Presburger language.
+The function symbols are binary addition and unary multiplication by the fixed scalar α.
