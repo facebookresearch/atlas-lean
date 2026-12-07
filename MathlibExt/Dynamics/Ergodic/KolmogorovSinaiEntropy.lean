@@ -593,11 +593,11 @@ private lemma partitionEntropy_le_join {ι κ : Type*} [Fintype ι] [Fintype κ]
   simp only [Set.inter_comm (η _)]
   exact negMulLog_sum_le _ _ fun _ _ => ENNReal.toReal_nonneg
 
-/-- For a probability measure `μ`, a finite measurable partition `η` modulo `μ`-null sets
-has entropy at least that of the coarse family `ξ` if every atom of `η` is contained in its
-selected member of `ξ`. The coarse family consists of measurable sets that are literally
-pairwise disjoint, not just disjoint modulo null sets. Entropies use natural logarithms,
-with zero-mass sets contributing zero. -/
+/-- Let `μ` be a probability measure on `Ω`. Let `ξ : ι → Set Ω` be a finitely indexed family
+of measurable sets that are literally pairwise disjoint, not just disjoint modulo null sets.
+Let `η : κ → Set Ω` be a finite measurable partition modulo `μ`-null sets. If every atom `η j`
+is contained in its selected set `ξ (select j)`, then `H(ξ) ≤ H(η)`. Entropies use natural
+logarithms, with zero-mass sets contributing zero. -/
 public theorem partitionEntropy_le_of_disjoint_refinement {ι κ : Type*} [Fintype ι] [Fintype κ]
     {ξ : ι → Set Ω} {η : κ → Set Ω} (hξ : ∀ i, MeasurableSet (ξ i))
     (hdisj : Pairwise fun i j => Disjoint (ξ i) (ξ j)) (hη : IsMeasurablePartition μ η)
