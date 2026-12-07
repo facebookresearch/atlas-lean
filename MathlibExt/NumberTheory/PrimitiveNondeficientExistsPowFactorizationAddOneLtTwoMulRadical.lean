@@ -17,7 +17,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.PrimitiveNondeficient
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import MathlibExt.NumberTheory.PrimitiveNondeficientGrun
 import MathlibExt.NumberTheory.PrimitiveNondeficientPuchta
 
@@ -46,48 +46,54 @@ private theorem three_le_of_mem_primeFactors (n q : ℕ) (hno : Odd n)
   have h2 := hprime.two_le
   omega
 
-/-- The radical exceeds twice the phi-product for a non-deficient number. -/
+/-- The supremum bound exceeds two for a non-deficient number with a prime factor. -/
+private theorem two_lt_abundancySup (n : ℕ) (hn : IsNondeficient n)
+    (hne : n.primeFactors.Nonempty) : 2 < abundancySup n := by
+  have hnpos : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn.1
+  have hindex : 2 ≤ abundancyIndex n := by
+    rw [abundancyIndex, le_div_iff₀ hnpos]
+    exact_mod_cast hn.2
+  apply hindex.trans_lt
+  have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
+    have h : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p :=
+      Nat.prod_primeFactors_pow_factorization hn.1
+    simpa only [Nat.cast_prod, Nat.cast_pow] using congrArg (fun m : ℕ => (m : ℚ)) h
+  rw [abundancyIndex, Nat.sum_divisors hn.1, hprod]
+  simp only [Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib, abundancySup]
+  refine Finset.prod_lt_prod_of_nonempty₀ ?_ ?_ hne
+  · intro p hp
+    have hp0 : (0 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos
+    apply div_pos _ (pow_pos hp0 _)
+    exact Finset.sum_pos (fun i _ => pow_pos hp0 i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
+  · intro p hp
+    have hp1 : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
+    rw [div_lt_div_iff₀ (pow_pos (zero_lt_one.trans hp1) _) (sub_pos.mpr hp1),
+      geom_sum_mul, pow_succ']
+    exact sub_lt_self _ zero_lt_one
+
+/-- The supremum bound is the radical divided by the product of the primes minus one. -/
+private theorem abundancySup_eq_div (n : ℕ) :
+    abundancySup n = ((∏ q ∈ n.primeFactors, q : ℕ) : ℚ)
+      / ((∏ p ∈ n.primeFactors, (p - 1) : ℕ) : ℚ) := by
+  have hcast : ∀ p ∈ n.primeFactors, ((p : ℚ) - 1) = (((p - 1 : ℕ)) : ℚ) := by
+    intro p hp
+    have hpp := (Nat.mem_primeFactors.mp hp).1
+    rw [Nat.cast_sub hpp.one_le]
+    simp
+  simp only [abundancySup, Finset.prod_div_distrib]
+  congr 1
+  · exact (Nat.cast_prod _ _).symm
+  · rw [Nat.cast_prod]
+    apply Finset.prod_congr rfl
+    intro p hp
+    exact hcast p hp
+
+/-- The radical exceeds twice the phi-product for a non-deficient number with a prime factor. -/
 private theorem radical_gt_two_mul_phi (n : ℕ) (hn : IsNondeficient n)
     (hne : n.primeFactors.Nonempty) :
     2 * ∏ p ∈ n.primeFactors, (p - 1) < ∏ q ∈ n.primeFactors, q := by
-  obtain ⟨p₁, hp₁⟩ := hne
-  have hH2 : 2 < abundancySup n := by
-    have hnpos : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn.1
-    have hindex : 2 ≤ abundancyIndex n := by
-      rw [abundancyIndex, le_div_iff₀ hnpos]
-      exact_mod_cast hn.2
-    apply hindex.trans_lt
-    have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
-      have h : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p :=
-        Nat.prod_primeFactors_pow_factorization hn.1
-      simpa only [Nat.cast_prod, Nat.cast_pow] using congrArg (fun m : ℕ => (m : ℚ)) h
-    rw [abundancyIndex, Nat.sum_divisors hn.1, hprod]
-    simp only [Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib, abundancySup]
-    refine Finset.prod_lt_prod_of_nonempty₀ ?_ ?_ ⟨p₁, hp₁⟩
-    · intro p hp
-      have hp0 : (0 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos
-      apply div_pos _ (pow_pos hp0 _)
-      exact Finset.sum_pos (fun i _ => pow_pos hp0 i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-    · intro p hp
-      have hp1 : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
-      rw [div_lt_div_iff₀ (pow_pos (zero_lt_one.trans hp1) _) (sub_pos.mpr hp1),
-        geom_sum_mul, pow_succ']
-      exact sub_lt_self _ zero_lt_one
-  have hdiv : abundancySup n = ((∏ q ∈ n.primeFactors, q : ℕ) : ℚ)
-      / ((∏ p ∈ n.primeFactors, (p - 1) : ℕ) : ℚ) := by
-    have hcast : ∀ p ∈ n.primeFactors, ((p : ℚ) - 1) = (((p - 1 : ℕ)) : ℚ) := by
-      intro p hp
-      have hpp := (Nat.mem_primeFactors.mp hp).1
-      rw [Nat.cast_sub hpp.one_le]
-      simp
-    simp only [abundancySup, Finset.prod_div_distrib]
-    congr 1
-    · exact (Nat.cast_prod _ _).symm
-    · rw [Nat.cast_prod]
-      apply Finset.prod_congr rfl
-      intro p hp
-      exact hcast p hp
-  rw [hdiv] at hH2
+  have hH2 := two_lt_abundancySup n hn hne
+  rw [abundancySup_eq_div n] at hH2
   have hphi : (0 : ℚ) < ((∏ p ∈ n.primeFactors, (p - 1) : ℕ) : ℚ) := by
     have hpos : 0 < ∏ p ∈ n.primeFactors, (p - 1) := by
       apply Finset.prod_pos
@@ -100,7 +106,7 @@ private theorem radical_gt_two_mul_phi (n : ℕ) (hn : IsNondeficient n)
     (lt_div_iff₀ hphi).mp hH2
   exact_mod_cast hlt
 
-/-- A prime ratio over a prime is positive. -/
+/-- For a natural number `q ≥ 2`, the ratio `q / (q - 1)` is positive. -/
 private theorem prime_ratio_pos {q : ℕ} (hq : 2 ≤ q) :
     0 < (q : ℚ) / ((q : ℚ) - 1) := by
   have h1 : (1 : ℚ) < (q : ℚ) := by exact_mod_cast (by omega : 1 < q)
@@ -176,28 +182,7 @@ private theorem card_three_primeFactors (n : ℕ) (hno : Odd n)
   have hq2prime : q₂.Prime := Nat.prime_of_mem_primeFactors hq2S
   have hH := abundancySup_eq_three_mul n h3mem
   rw [hT, Finset.prod_pair hlt.ne] at hH
-  have hH2 : 2 < abundancySup n := by
-    have hnpos : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn.1.1
-    have hindex : 2 ≤ abundancyIndex n := by
-      rw [abundancyIndex, le_div_iff₀ hnpos]
-      exact_mod_cast hn.1.2
-    apply hindex.trans_lt
-    have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
-      have h : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p :=
-        Nat.prod_primeFactors_pow_factorization hn.1.1
-      simpa only [Nat.cast_prod, Nat.cast_pow] using congrArg (fun m : ℕ => (m : ℚ)) h
-    rw [abundancyIndex, Nat.sum_divisors hn.1.1, hprod]
-    simp only [Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib, abundancySup]
-    refine Finset.prod_lt_prod_of_nonempty₀ ?_ ?_ ⟨3, h3mem⟩
-    · intro p hp
-      have hp0 : (0 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos
-      apply div_pos _ (pow_pos hp0 _)
-      exact Finset.sum_pos (fun i _ => pow_pos hp0 i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-    · intro p hp
-      have hp1 : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
-      rw [div_lt_div_iff₀ (pow_pos (zero_lt_one.trans hp1) _) (sub_pos.mpr hp1),
-        geom_sum_mul, pow_succ']
-      exact sub_lt_self _ zero_lt_one
+  have hH2 := two_lt_abundancySup n hn.1 ⟨3, h3mem⟩
   have hprod : (4 : ℚ) / 3
       < (q₁ : ℚ) / ((q₁ : ℚ) - 1) * ((q₂ : ℚ) / ((q₂ : ℚ) - 1)) := by
     rw [hH] at hH2
@@ -680,21 +665,7 @@ private theorem puchta_gives_goal (n : ℕ) (hn : IsPrimitiveNondeficient n)
         = abundancySup n
           * (((∏ q ∈ n.primeFactors, q : ℕ) : ℚ)
             - 2 * ((∏ p ∈ n.primeFactors, (p - 1) : ℕ) : ℚ)) := by
-      have hdiv : abundancySup n = ((∏ q ∈ n.primeFactors, q : ℕ) : ℚ)
-          / ((∏ p ∈ n.primeFactors, (p - 1) : ℕ) : ℚ) := by
-        have hcast : ∀ p ∈ n.primeFactors, ((p : ℚ) - 1) = (((p - 1 : ℕ)) : ℚ) := by
-          intro p hp
-          have hpp := (Nat.mem_primeFactors.mp hp).1
-          rw [Nat.cast_sub hpp.one_le]
-          simp
-        simp only [abundancySup, Finset.prod_div_distrib]
-        congr 1
-        · exact (Nat.cast_prod _ _).symm
-        · rw [Nat.cast_prod]
-          apply Finset.prod_congr rfl
-          intro p hp
-          exact hcast p hp
-      rw [hdiv]
+      rw [abundancySup_eq_div n]
       field_simp
     have hgt : (10 : ℚ) < abundancySup n
         * (((∏ q ∈ n.primeFactors, q : ℕ) : ℚ)
@@ -746,28 +717,7 @@ private theorem exists_small_four (n : ℕ) (hno : Odd n)
     ∃ p ∈ n.primeFactors,
       p ^ (n.factorization p + 1) < 2 * ∏ q ∈ n.primeFactors, q := by
   obtain ⟨h3mem, h3min⟩ := mem_three_of_card_three_or_four n hno hn (Or.inr hk)
-  have hH2 : 2 < abundancySup n := by
-    have hnpos : (0 : ℚ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn.1.1
-    have hindex : 2 ≤ abundancyIndex n := by
-      rw [abundancyIndex, le_div_iff₀ hnpos]
-      exact_mod_cast hn.1.2
-    apply hindex.trans_lt
-    have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
-      have h : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p :=
-        Nat.prod_primeFactors_pow_factorization hn.1.1
-      simpa only [Nat.cast_prod, Nat.cast_pow] using congrArg (fun m : ℕ => (m : ℚ)) h
-    rw [abundancyIndex, Nat.sum_divisors hn.1.1, hprod]
-    simp only [Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib, abundancySup]
-    refine Finset.prod_lt_prod_of_nonempty₀ ?_ ?_ ⟨3, h3mem⟩
-    · intro p hp
-      have hp0 : (0 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos
-      apply div_pos _ (pow_pos hp0 _)
-      exact Finset.sum_pos (fun i _ => pow_pos hp0 i) ⟨0, Finset.mem_range.mpr (Nat.succ_pos _)⟩
-    · intro p hp
-      have hp1 : (1 : ℚ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
-      rw [div_lt_div_iff₀ (pow_pos (zero_lt_one.trans hp1) _) (sub_pos.mpr hp1),
-        geom_sum_mul, pow_succ']
-      exact sub_lt_self _ zero_lt_one
+  have hH2 := two_lt_abundancySup n hn.1 ⟨3, h3mem⟩
   have hne4 : n.primeFactors.Nonempty := Finset.card_pos.mp (by omega)
   have hvalid := radical_gt_two_mul_phi n hn.1 hne4
   have hTcard : (n.primeFactors.erase 3).card = 3 := by

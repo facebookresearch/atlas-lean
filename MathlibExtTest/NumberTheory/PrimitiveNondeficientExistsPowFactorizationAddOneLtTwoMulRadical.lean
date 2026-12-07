@@ -11,7 +11,16 @@ module
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.PrimitiveNondeficientExistsPowFactorizationAddOneLtTwoMulRadical
 
-/-! # Tests for the small-component bound with three or four prime factors -/
+/-!
+# Tests for the small-component bound with three or four prime factors
+
+The examples exercise the three-prime and four-prime cases at 945 and 3465.
+
+Statements from Joshua Zelinsky, "Must a Primitive Non-Deficient
+Number Always Have a Small Component?", *Journal of Integer
+Sequences* 29 (2026), Article 26.4.3
+(<https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.tex>).
+-/
 
 namespace MathlibExtTest.NumberTheory.PrimitiveNondeficientExistsPowFactorizationAddOneLtTwoMulRadical
 

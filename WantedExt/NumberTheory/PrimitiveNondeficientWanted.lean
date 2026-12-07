@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 # Must a primitive non-deficient number always have a small component?
 
-Based on Joshua Zelinsky, "Must a Primitive Non-Deficient
+Statements from Joshua Zelinsky, "Must a Primitive Non-Deficient
 Number Always Have a Small Component?", *Journal of Integer
 Sequences* 29 (2026), Article 26.4.3
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.tex>).
