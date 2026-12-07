@@ -84,7 +84,8 @@ private lemma mapped_hom_nonzero : hF.hom 0 (-1) ≠ 0 := by
   norm_num at h1
 
 private lemma original_desc_identity : desc φ α h = 𝟙 T := by
-  ext i
+  apply HomologicalComplex.hom_ext
+  intro i
   have hi : c.Rel i (i + 1) := by
     change i + 1 = i + 1
     rfl
@@ -94,7 +95,7 @@ private lemma original_desc_identity : desc φ α h = 𝟙 T := by
   · simpa only [α, inr_f, id_f, Category.comp_id] using inrX_desc_f φ α h i
 
 example :
-    (F.map zeroIso.inv ≫ hF.hom 0 (-1) ≫ F.map reader).hom (1 : ℚ) = 1 ∧
+    (F.map zeroIso.inv ≫ hF.hom 0 (-1) ≫ F.map reader).hom (1 : ℚ) = (1 : ℚ) ∧
     hF.hom 0 (-1) ≠ 0 ∧
     (mapHomologicalComplexObjIso φ F).hom ≫
         desc ((F.mapHomologicalComplex c).map φ)
@@ -102,7 +103,7 @@ example :
       𝟙 ((F.mapHomologicalComplex c).obj T) := by
   refine ⟨?_, mapped_hom_nonzero, ?_⟩
   · rw [mapped_hom_reader]
-    rfl
+    exact AddCommGrpCat.id_apply (F.obj V) (1 : ℚ)
   · change (mapHomologicalComplexObjIso φ F).hom ≫
         desc ((F.mapHomologicalComplex c).map φ)
           ((F.mapHomologicalComplex c).map α) (mappedNullHomotopy φ F α h) =

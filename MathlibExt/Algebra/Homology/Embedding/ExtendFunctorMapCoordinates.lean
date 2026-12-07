@@ -50,11 +50,9 @@ theorem mapHomologicalComplexExtendIso_inv_app_f
       (((F.mapHomologicalComplex c).obj K).extendXIso e h).hom :=
     F.mapHomologicalComplexExtendIso_hom_app_f e K i i' h
   change θ.inv.f i' ≫ (((F.mapHomologicalComplex c).obj K).extendXIso e h).hom = _
-  calc
-    _ = θ.inv.f i' ≫ (θ.hom.f i' ≫ F.map ((K.extendXIso e h).hom)) :=
-      congrArg (fun f => θ.inv.f i' ≫ f) hF.symm
-    _ = F.map ((K.extendXIso e h).hom) := by
-      rw [← Category.assoc, hθ, Category.id_comp]
+  have hcoord := congrArg (fun f => θ.inv.f i' ≫ f) hF
+  rw [← Category.assoc, hθ, Category.id_comp] at hcoord
+  exact hcoord.symm
 
 /-- A coefficient-mapped inverse retained coordinate commutes with the
 inverse canonical comparison. -/

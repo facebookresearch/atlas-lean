@@ -55,25 +55,27 @@ theorem mapHomologicalComplexExtendIso_coefficient_naturality (η : F ⟶ G) :
         G.map ((K.extendXIso e rfl).hom) =
       (((G.mapHomologicalComplex c).obj K).extendXIso e rfl).hom :=
       G.mapHomologicalComplexExtendIso_hom_app_f e K i (e.f i) rfl
-    simp only [comp_f, Category.assoc]
-    change (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫
-        (((G.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫
-          G.map ((K.extendXIso e rfl).hom)) =
-      ((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫
-        η.app ((K.extend e).X (e.f i)) ≫ G.map ((K.extendXIso e rfl).hom)
-    calc
-      _ = (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫
-          (((G.mapHomologicalComplex c).obj K).extendXIso e rfl).hom :=
-        congrArg (fun f => (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫ f) hG
-      _ = (((F.mapHomologicalComplex c).obj K).extendXIso e rfl).hom ≫
-          η.app (K.X i) := by
-        rw [HomologicalComplex.extendMap_f _ e rfl]
-        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-      _ = ((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫
-          F.map ((K.extendXIso e rfl).hom) ≫ η.app (K.X i) := by
-        simpa only [Category.assoc] using
-          (congrArg (fun f => f ≫ η.app (K.X i)) hF).symm
-      _ = _ := by rw [η.naturality ((K.extendXIso e rfl).hom)]
+    have hret : (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫
+        (((G.mapHomologicalComplex c).obj K).extendXIso e rfl).hom =
+      (((F.mapHomologicalComplex c).obj K).extendXIso e rfl).hom ≫ η.app (K.X i) := by
+      rw [HomologicalComplex.extendMap_f _ e rfl]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    have hl := congrArg
+      (fun f => (extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫ f) hG
+    have hf := congrArg (fun f => f ≫ η.app (K.X i)) hF
+    have hr := congrArg
+      (fun f => ((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫ f)
+      (η.naturality ((K.extendXIso e rfl).hom))
+    have hc :
+        ((extendMap ((η.mapHomologicalComplex c).app K) e).f (e.f i) ≫
+          ((G.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i)) ≫
+            G.map ((K.extendXIso e rfl).hom) =
+        (((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i) ≫
+          η.app ((K.extend e).X (e.f i))) ≫ G.map ((K.extendXIso e rfl).hom) :=
+      (Category.assoc _ _ _).trans
+        (hl.trans (hret.trans (hf.symm.trans
+          ((Category.assoc _ _ _).trans (hr.trans (Category.assoc _ _ _).symm)))))
+    simpa only [comp_f, Category.assoc] using hc
   · exact (((F.mapHomologicalComplex c).obj K).isZero_extend_X e n
       (fun i h => hn ⟨i, h⟩)).eq_of_src _ _
 
@@ -89,10 +91,7 @@ theorem mapHomologicalComplexExtendIso_identity :
     have hX : ((((𝟭 C).mapHomologicalComplex c).obj K).extendXIso e
         (i := i) (i' := e.f i) rfl).hom =
         (K.extendXIso e (i := i) (i' := e.f i) rfl).hom := by rfl
-    rw [hX, Functor.id_map] at h
-    change ((mapHomologicalComplexExtendIso (𝟭 C) e).hom.app K).f (e.f i) ≫
-      (K.extendXIso e rfl).hom = (K.extendXIso e rfl).hom
-    exact h
+    simpa only [hX, Functor.id_map, id_f, Category.id_comp] using h
   · exact (K.isZero_extend_X e n (fun i h => hn ⟨i, h⟩)).eq_of_src _ _
 
 section Composition
@@ -116,17 +115,16 @@ theorem mapHomologicalComplexExtendIso_comp :
     simp only [comp_f, Functor.mapHomologicalComplex_map_f, Category.assoc]
     change ((mapHomologicalComplexExtendIso (F ⋙ H) e).hom.app K).f (e.f i) ≫
         H.map (F.map ((K.extendXIso e rfl).hom)) =
-      ((H.mapHomologicalComplexExtendIso e).hom.app ((F.mapHomologicalComplex c).obj K)).f
-          (e.f i) ≫
-        H.map (((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i)) ≫
-          H.map (F.map ((K.extendXIso e rfl).hom))
+      (((H.mapHomologicalComplexExtendIso e).hom.app ((F.mapHomologicalComplex c).obj K)).f
+          (e.f i) ≫ H.map (((F.mapHomologicalComplexExtendIso e).hom.app K).f (e.f i))) ≫
+        H.map (F.map ((K.extendXIso e rfl).hom))
     calc
       _ = ((((F ⋙ H).mapHomologicalComplex c).obj K).extendXIso e rfl).hom := hFH
       _ = ((H.mapHomologicalComplexExtendIso e).hom.app
           ((F.mapHomologicalComplex c).obj K)).f (e.f i) ≫
           H.map ((((F.mapHomologicalComplex c).obj K).extendXIso e rfl).hom) := hH.symm
       _ = _ := by
-        rw [← H.map_comp, hF]
+        erw [Category.assoc, ← H.map_comp, hF]
   · exact ((((F ⋙ H).mapHomologicalComplex c).obj K).isZero_extend_X e n
       (fun i h => hn ⟨i, h⟩)).eq_of_src _ _
 

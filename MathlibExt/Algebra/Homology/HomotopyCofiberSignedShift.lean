@@ -70,7 +70,15 @@ theorem inlX_shiftIso_hom_f (n p q : ℤ) (hpq : p + 1 = q) :
     shiftIso_hom_fst_v φ n p q hpq
   have hsnd : θp ≫ HomologicalComplex.homotopyCofiber.sndX (φ⟦n⟧') p =
       HomologicalComplex.homotopyCofiber.sndX φ (p + n) := by
-    simpa only [snd, Cochain.ofHoms_v] using! shiftIso_hom_snd_v φ n p
+    have h := shiftIso_hom_snd_v φ n p
+    have hs : (snd (φ⟦n⟧')).v p p (add_zero p) =
+        HomologicalComplex.homotopyCofiber.sndX (φ⟦n⟧') p :=
+      Cochain.ofHoms_v _ p
+    have ht : (snd φ).v (p + n) (p + n) (add_zero (p + n)) =
+        HomologicalComplex.homotopyCofiber.sndX φ (p + n) :=
+      Cochain.ofHoms_v _ (p + n)
+    rw [hs, ht] at h
+    exact h
   have hpn : (ComplexShape.up ℤ).Rel (p + n) (q + n) := by
     change (p + n) + 1 = q + n
     omega
@@ -103,7 +111,15 @@ theorem inrX_shiftIso_hom_f (n p : ℤ) :
     shiftIso_hom_fst_v φ n p (p + 1) rfl
   have hsnd : θp ≫ HomologicalComplex.homotopyCofiber.sndX (φ⟦n⟧') p =
       HomologicalComplex.homotopyCofiber.sndX φ (p + n) := by
-    simpa only [snd, Cochain.ofHoms_v] using! shiftIso_hom_snd_v φ n p
+    have h := shiftIso_hom_snd_v φ n p
+    have hs : (snd (φ⟦n⟧')).v p p (add_zero p) =
+        HomologicalComplex.homotopyCofiber.sndX (φ⟦n⟧') p :=
+      Cochain.ofHoms_v _ p
+    have ht : (snd φ).v (p + n) (p + n) (add_zero (p + n)) =
+        HomologicalComplex.homotopyCofiber.sndX φ (p + n) :=
+      Cochain.ofHoms_v _ (p + n)
+    rw [hs, ht] at h
+    exact h
   have hpn : (ComplexShape.up ℤ).Rel (p + n) (p + 1 + n) := by
     change (p + n) + 1 = p + 1 + n
     omega
@@ -241,13 +257,15 @@ private lemma coefficientShiftArrowIso_naturality (η : F ⟶ G) (n : ℤ) :
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso n).inv.app K ≫
         (η.mapHomologicalComplex (ComplexShape.up ℤ)).app (K⟦n⟧)
     rw [NatTrans.shift_app (η.mapHomologicalComplex (ComplexShape.up ℤ)) n K]
-    simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+    simp only [Category.assoc, Iso.hom_inv_id_app]
+    erw [Category.comp_id]
   · change ((η.mapHomologicalComplex (ComplexShape.up ℤ)).app L)⟦n⟧' ≫
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso n).inv.app L =
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso n).inv.app L ≫
         (η.mapHomologicalComplex (ComplexShape.up ℤ)).app (L⟦n⟧)
     rw [NatTrans.shift_app (η.mapHomologicalComplex (ComplexShape.up ℤ)) n L]
-    simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+    simp only [Category.assoc, Iso.hom_inv_id_app]
+    erw [Category.comp_id]
 
 /-- The native cone-shift comparison is compatible with arbitrary additive
 coefficient transformations through the native coefficient shift isomorphisms. -/

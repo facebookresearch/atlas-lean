@@ -98,15 +98,15 @@ private def rightReader : cone.X (-1) ⟶ Q :=
 
 private lemma leftUnit_reader : leftUnit ≫ leftReader = 𝟙 Q := by
   dsimp only [leftUnit, leftReader]
-  simp only [Category.assoc]
-  erw [homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
+  erw [Category.assoc, Category.assoc,
+    homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
     biprod.inl_fst_assoc (X := point.X 0) (Y := point.X 0),
     Category.id_comp, Iso.inv_hom_id]
 
 private lemma rightUnit_reader : rightUnit ≫ rightReader = 𝟙 Q := by
   dsimp only [rightUnit, rightReader]
-  simp only [Category.assoc]
-  erw [homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
+  erw [Category.assoc, Category.assoc,
+    homotopyCofiber.inlX_fstX_assoc mappedφ 0 (-1) edge,
     biprod.inr_snd_assoc (X := point.X 0) (Y := point.X 0),
     Category.id_comp, Iso.inv_hom_id]
 

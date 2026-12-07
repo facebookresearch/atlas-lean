@@ -62,16 +62,22 @@ theorem mapHomologicalComplexObjIso_restriction :
     have hθ : inlX φ (e.f k) (e.f i) (e.rel hik) ≫
         (restrictionIso φ e).hom.f i =
       inlX (HomologicalComplex.restrictionMap φ e) k i hik := by
-      simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp, Category.comp_id] using! inlX_restrictionIso_hom_f φ e k i hik
+      have h := inlX_restrictionIso_hom_f φ e k i hik
+      simp only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv] at h
+      exact (congrArg (fun f => inlX φ (e.f k) (e.f i) (e.rel hik) ≫ f)
+        (Category.id_comp ((restrictionIso φ e).hom.f i))).symm.trans
+          (h.trans (Category.id_comp _))
     have hθF : inlX ((F.mapHomologicalComplex c').map φ)
         (e.f k) (e.f i) (e.rel hik) ≫
           (restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i =
       inlX (HomologicalComplex.restrictionMap ((F.mapHomologicalComplex c').map φ) e)
         k i hik := by
-      simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp, Category.comp_id] using!
-        inlX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e k i hik
+      have h := inlX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e k i hik
+      simp only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv] at h
+      exact (congrArg (fun f => inlX ((F.mapHomologicalComplex c').map φ)
+        (e.f k) (e.f i) (e.rel hik) ≫ f)
+        (Category.id_comp ((restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i))).
+          symm.trans (h.trans (Category.id_comp _))
     change F.map (inlX φ (e.f k) (e.f i) (e.rel hik)) ≫
         F.map ((restrictionIso φ e).hom.f i) ≫
           (mapHomologicalComplexObjXIso (HomologicalComplex.restrictionMap φ e) F i).hom =
@@ -96,14 +102,19 @@ theorem mapHomologicalComplexObjIso_restriction :
         exact hθF.symm
   · have hθ : inrX φ (e.f i) ≫ (restrictionIso φ e).hom.f i =
         inrX (HomologicalComplex.restrictionMap φ e) i := by
-      simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp, Category.comp_id] using! inrX_restrictionIso_hom_f φ e i
+      have h := inrX_restrictionIso_hom_f φ e i
+      simp only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv] at h
+      exact (congrArg (fun f => inrX φ (e.f i) ≫ f)
+        (Category.id_comp ((restrictionIso φ e).hom.f i))).symm.trans
+          (h.trans (Category.id_comp _))
     have hθF : inrX ((F.mapHomologicalComplex c').map φ) (e.f i) ≫
         (restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i =
       inrX (HomologicalComplex.restrictionMap ((F.mapHomologicalComplex c').map φ) e) i := by
-      simpa only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv,
-        Category.id_comp, Category.comp_id] using!
-        inrX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e i
+      have h := inrX_restrictionIso_hom_f ((F.mapHomologicalComplex c').map φ) e i
+      simp only [HomologicalComplex.restrictionXIso_rfl, Iso.refl_inv] at h
+      exact (congrArg (fun f => inrX ((F.mapHomologicalComplex c').map φ) (e.f i) ≫ f)
+        (Category.id_comp ((restrictionIso ((F.mapHomologicalComplex c').map φ) e).hom.f i))).
+          symm.trans (h.trans (Category.id_comp _))
     change F.map (inrX φ (e.f i)) ≫ F.map ((restrictionIso φ e).hom.f i) ≫
         (mapHomologicalComplexObjXIso (HomologicalComplex.restrictionMap φ e) F i).hom =
       F.map (inrX φ (e.f i)) ≫ (mapHomologicalComplexObjXIso φ F (e.f i)).hom ≫
