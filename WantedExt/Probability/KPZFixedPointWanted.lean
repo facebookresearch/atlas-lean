@@ -42,8 +42,9 @@ def exponentialHeight (y : EReal) : ℝ := if y = ⊥ then 0 else Real.exp y.toR
 def localHypograph (h : UC) (M : ℝ) : Set (ℝ × ℝ) :=
   {p | |p.1| ≤ M ∧ 0 ≤ p.2 ∧ p.2 ≤ exponentialHeight (h.1 p.1)}
 
-/-- Local `UC` convergence from MQR §3.1: one linear upper bound for the whole sequence,
-and Hausdorff convergence of every restricted hypograph in the exponential height coordinate. -/
+/-- Local `UC` convergence from MQR §3.1: one linear upper bound `a + b|x|` (`b > 0`) for the whole
+sequence, and, for every `M ≥ 1`, Hausdorff convergence of the hypographs restricted to `[-M, M]` in
+the exponential height coordinate. -/
 def LocallyUCConverges (u : ℕ → UC) (h : UC) : Prop :=
   (∃ a b : ℝ, 0 < b ∧ ∀ n x, (u n).1 x ≤ ((a + b * |x| : ℝ) : EReal)) ∧
     ∀ M : ℝ, 1 ≤ M → Filter.Tendsto
@@ -77,7 +78,8 @@ def airy (z : ℝ) : ℝ :=
     Real.exp (-r ^ 3 / 3 - z * r / 2) *
       Real.sin (Real.pi / 3 - Real.sqrt 3 * z * r / 2)
 
-/-- The Airy semigroup kernel `S_{t,x}(v,u)`, MQR §3.3, for `t > 0`. -/
+/-- The Airy semigroup kernel `S_{t,x}(v,u) = t^{-1/3} exp(2x³/(3t²) - (v-u)x/t) Ai(-t^{-1/3}(v-u) +
+t^{-4/3}x²)` for `t > 0`, MQR (3.11). -/
 def airyKernel (t x v u : ℝ) : ℝ :=
   t ^ (-1 / 3 : ℝ) * Real.exp (2 * x ^ 3 / (3 * t ^ 2) - (v - u) * x / t) *
     airy (-t ^ (-1 / 3 : ℝ) * (v - u) + t ^ (-4 / 3 : ℝ) * x ^ 2)
@@ -90,18 +92,24 @@ def brownianPath (v : ℝ) (ω : C(ℝ≥0, ℝ)) (s : ℝ≥0) : ℝ :=
 def hypographHittingTime (h : ℝ → EReal) (v : ℝ) (ω : C(ℝ≥0, ℝ)) : ℝ≥0∞ :=
   ⨅ s : {s : ℝ≥0 // ((brownianPath v ω s : ℝ) : EReal) ≤ h s}, (s.1 : ℝ≥0∞)
 
-/-- The hitting expectation integrand, zero if there is no hit. -/
+/-- The integrand `S_{t,x-τ}(B(τ), u) 1_{τ<∞}` of MQR (3.12), where `B(s) = v + √2 ω(s)` and `τ` is
+its hitting time of the hypograph of `h`; it is `0` when `τ = ∞`. -/
 def brownianHittingIntegrand (h : ℝ → EReal) (t x v u : ℝ) (ω : C(ℝ≥0, ℝ)) : ℝ :=
   if hypographHittingTime h v ω = ∞ then 0 else
     airyKernel t (x - (hypographHittingTime h v ω).toReal)
       (brownianPath v ω (hypographHittingTime h v ω).toNNReal) u
 
-/-- The Brownian hitting operator of MQR §3.3. -/
+/-- For a measure `W` on continuous paths, the `W`-integral of the hitting integrand; with `W` the
+law of standard Brownian motion this is the Brownian hitting operator `S^{hypo(h)}_{t,x}(v,u)` of
+MQR (3.12). -/
 def brownianHittingKernel (W : Measure C(ℝ≥0, ℝ)) (h : ℝ → EReal)
     (t x v u : ℝ) : ℝ :=
   ∫ ω, brownianHittingIntegrand h t x v u ω ∂W
 
-/-- The three-term scattering integrand, with the initial profile split at zero. -/
+/-- The `z`-integrand `S^{hypo(h⁻)}_{t,-x}(z,u) S_{t,y}(z,v) + S_{t,-x}(z,u)
+S^{hypo(h⁺)}_{t,y}(z,v) - S^{hypo(h⁻)}_{t,-x}(z,u) S^{hypo(h⁺)}_{t,y}(z,v)`, with `h⁻(r) = h(-r)`,
+`h⁺` = `h` on `[0, ∞)`, and the hitting kernels taken under `W`: the second term of MQR (3.31),
+with (3.30) expanded using `(S_{t,x})^* S_{t,-x} = I`. -/
 def scatteringIntegrand (W : Measure C(ℝ≥0, ℝ)) (h : UC)
     (t x y u v z : ℝ) : ℝ :=
   brownianHittingKernel W (fun r => h.1 (-r)) t (-x) z u * airyKernel t y z v +
@@ -109,14 +117,17 @@ def scatteringIntegrand (W : Measure C(ℝ≥0, ℝ)) (h : UC)
     brownianHittingKernel W (fun r => h.1 (-r)) t (-x) z u *
       brownianHittingKernel W h.1 t y z v
 
-/-- The extended Brownian scattering kernel of MQR §4.1. -/
+/-- The extended Brownian scattering kernel of MQR (3.31):
+`-(4π(y-x))^{-1/2} exp(-(u-v)²/(4(y-x))) 1_{x<y}` plus the `z`-integral of the scattering integrand.
+-/
 def extendedScatteringKernel (W : Measure C(ℝ≥0, ℝ)) (h : UC)
     (t x y u v : ℝ) : ℝ :=
   (if x < y then
     -Real.exp (-(u - v) ^ 2 / (4 * (y - x))) / Real.sqrt (4 * Real.pi * (y - x))
   else 0) + ∫ z, scatteringIntegrand W h t x y u v z
 
-/-- The determinant integrand in the extended-space Fredholm series. -/
+/-- The determinant `det[K_ext(x_{i(j)}, u_j; x_{i(k)}, u_k)]_{j,k<n}` integrated in the `n`-th term
+of the Fredholm series (MQR (A.1)) on `{x_1, …, x_m} × ℝ`. -/
 def fredholmIntegrand (W : Measure C(ℝ≥0, ℝ)) (h : UC) (t : ℝ)
     (m : ℕ) (x : Fin m → ℝ) (n : ℕ) (i : Fin n → Fin m) (u : Fin n → ℝ) : ℝ :=
   Matrix.det (fun j k : Fin n =>
@@ -131,7 +142,9 @@ def fredholmCoefficient (W : Measure C(ℝ≥0, ℝ)) (h : UC) (t : ℝ)
         fredholmIntegrand W h t m x n i u
           ∂(Measure.pi fun _ : Fin n => (volume : Measure ℝ))
 
-/-- The MQR Fredholm determinant, expressed by its integral series. -/
+/-- The sum over `n` of the Fredholm terms: the series (MQR (A.1)) of `det(I - χ_a K_ext χ_a)` on
+`{x_1, …, x_m} × ℝ`, the right side of MQR (3.36); the sum is `0` when the series is not summable.
+-/
 def mqrProbability (W : Measure C(ℝ≥0, ℝ)) (h : UC) (t : ℝ)
     (m : ℕ) (x a : Fin m → ℝ) : ℝ :=
   ∑' n, fredholmCoefficient W h t m x a n
@@ -140,7 +153,7 @@ def mqrProbability (W : Measure C(ℝ≥0, ℝ)) (h : UC) (t : ℝ)
 def heightCylinder (m : ℕ) (x a : Fin m → ℝ) : Set UC :=
   {h | ∀ i, h.1 (x i) ≤ (a i : EReal)}
 
-/-- Real continuous profiles, the support of the transitions at positive times. -/
+/-- Real continuous profiles: `h = f` for some continuous `f : ℝ → ℝ`. -/
 def IsContinuousProfile (h : UC) : Prop :=
   ∃ f : C(ℝ, ℝ), h.1 = fun x => (f x : EReal)
 
@@ -156,7 +169,12 @@ def IsMarkovLaw (K : ℝ≥0 → Kernel UC UC) (h₀ : UC) (P : Measure (ℝ≥0
       MeasurableSet[pastEvents s] A → MeasurableSet B →
         P (A ∩ {ω | ω (s + t) ∈ B}) = ∫⁻ ω in A, K t (ω s) B ∂P
 
-/-- Data specifying the KPZ fixed point and its laws for every deterministic initial profile. -/
+/-- Data specifying the KPZ fixed point (MQR Definition 3.12): a standard Wiener law; Markov
+transition kernels on `UC` with `transition 0 = id` and Chapman–Kolmogorov; for `t > 0` and
+increasing points, lower cylinders get the MQR Fredholm determinant (3.36); positive-time
+transitions are carried by real continuous profiles; the Brownian, scattering and Fredholm integrals
+are integrable and the series summable; the kernels are Feller; each initial profile has a canonical
+Markov law, and that law and the kernels (among those carried by continuous profiles) are unique. -/
 structure KPZFixedPoint where
   /-- Standard Wiener law on continuous paths; scattering uses the diffusion-two rescaling. -/
   wiener : Measure C(ℝ≥0, ℝ)

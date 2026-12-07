@@ -1,3 +1,3 @@
 # Is Continuous Profile
 
-Real continuous profiles, the support of the transitions at positive times.
+Real continuous profiles: `h = f` for some continuous `f : ℝ → ℝ`.
