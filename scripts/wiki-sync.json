@@ -111388,6 +111388,7 @@
 "MathlibExt.SetTheory.DeterminacyWanted.determined_of_analyticSet_of_isMeasurable": "8708aa638aa4c0d6",
 "MathlibExt.SetTheory.DeterminacyWanted.determined_of_measurableSet_borel": "aced20f844b9fff3",
 "MathlibExt.SetTheory.DeterminacyWanted.nullMeasurableSet_of_determined": "3491a98e970551d7",
+"MathlibExt.SetTheory.NormalMeasureWanted.mem_of_isClub_of_isNormal": "63956fd9ffe0e9ad",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound": "7716b992e6ef6d7d",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound.add": "6e405f547bf1d65e",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound.mul": "a9779dc559d93717",
