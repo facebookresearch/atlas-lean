@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import MathlibExt.GameTheory.CorrelatedEquilibrium
+public import MathlibExt.GameTheory.OptimisticHedgeFixedPoint
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Algebra.Group.ForwardDiff
 import MathlibExt.Analysis.FiniteDifferenceChainRule
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -20,31 +21,37 @@ import Mathlib.Algebra.BigOperators.Field
 /-!
 # Higher-order smoothness of Optimistic Hedge in games
 
-When all players of a finite game run Optimistic Hedge (`optimisticHedgeRun`) with a small step
-size `η`, their loss sequences vary like analytic functions of time on a scale of `1/(m η)`: the
-order-`h` forward differences of each player's loss vectors are at most
-`(C m η)ʰ (h + 1)^{C (h + 1)}` for every order `h ≤ log T` and every round `t` with `h ≤ t ≤ T - h`
+Let all `m` players of a finite game with losses in `[0, 1]` run Optimistic Hedge
+(`optimisticHedgeRun`) for `T` rounds with step size `0 < η ≤ c / (m (log₂ T + 3))`. Then their
+loss sequences vary like analytic functions of time on a scale of `1/(m η)`: the order-`h` forward
+differences of each player's loss vectors are at most `(C m η)ʰ (h + 1)^{C (h + 1)}` for every
+order `h ≤ log₂ T` and every round `t` with `h ≤ t ≤ T - h`
 (`abs_fwdDiff_iter_optimisticHedge_loss_le`). The constants `c = 1/400` and `C = 1200` work.
 
 ## Implementation notes
 
+* `optimisticHedgeRun` follows the update rule of the page "Optimistic Hedge in a repeated
+  normal-form game", with the same `MathlibExt.GameTheory.CorrelatedEquilibrium.pureCost` and
+  `MathlibExt.GameTheory.OptimisticHedge.expWeight` as its wanted definition
+  `MathlibExt.GameTheory.OptimisticHedge.optimisticHedge`. Proved code cannot import that wanted
+  definition, so the run is defined here.
 * The proof is the upwards induction of Daskalakis, Fishelson and Golowich (Lemma 4.4 and Claim
   B.9), with one-variable power series in place of their multivariate Taylor expansions. Restarting
-  the run at round `t` (`run_fst_restart`), the ratio of player `j`'s strategy in round `t + τ` to
-  that of round `t` is `1/(1 + U(τ))` with `U(τ) = ∑_c x(c) (exp (w_c(τ)) - 1)`, where `w_c` is
-  `-η` times a difference of cumulative losses (`cumLoss`). The exponential and `1/(1 + y)` have
-  explicit power series, so `MathlibExt.Analysis.FiniteDifferenceChainRule.abs_fwdDiff_iter_comp_le`
-  applies twice (`windowBound_exp`, `windowBound_inv`), and
+  the run at round `t`, the ratio of player `j`'s strategy in round `t + τ` to that of round `t` is
+  `1/(1 + U(τ))` with `U(τ) = ∑_c x(c) (exp (w_c(τ)) - 1)`, where `w_c` is `-η` times a difference
+  of cumulative losses. The exponential and `1/(1 + y)` have explicit power series, so
+  `MathlibExt.Analysis.FiniteDifferenceChainRule.abs_fwdDiff_iter_comp_le` applies twice, and
   `MathlibExt.Analysis.FiniteDifferenceChainRule.abs_fwdDiff_iter_prod_le` bounds the product over
   the other players. The inputs `w_c` have finite differences bounded by those of the losses of
-  lower orders, which closes the induction (`step`).
+  lower orders, which closes the induction.
 * The restart uses the loss vectors of round `t - 1`, and the induction uses order `h - j` at
   rounds `t - j`. Since `ℓ⁰ = 0` is not the loss of a played round, the range is `h ≤ t`.
 
 ## References
 
 * C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-  Games*, NeurIPS 2021, arXiv:2108.06924, Lemmas 4.4 and 4.5 and Claim B.9.
+  Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Section 2, Lemmas 4.4
+  and 4.5 and Claim B.9.
 -/
 
 @[expose] public section
@@ -52,60 +59,55 @@ order-`h` forward differences of each player's loss vectors are at most
 namespace MathlibExt.GameTheory.OptimisticHedgeSmoothness
 
 open Finset Real MathlibExt.Analysis.FiniteDifferenceChainRule
+open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost othersWeight)
+open MathlibExt.GameTheory.OptimisticHedge (expWeight expWeight_const)
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*} [∀ i, Fintype (A i)]
-  [∀ i, DecidableEq (A i)]
+variable {m : ℕ} {n : Fin m → ℕ}
 
--- Player `i`'s expected loss for action `a` when the others play the mixed strategies `x`.
-noncomputable def lossVector (u : ι → (∀ j, A j) → ℝ) (x : ∀ j, A j → ℝ) (i : ι) (a : A i) :
-    ℝ :=
-  ∑ s : (∀ j, A j), if s i = a then u i s * ∏ j ∈ univ.erase i, x j (s j) else 0
+/-- **Optimistic Hedge in a repeated game.** In a finite game with `m` players, where player `i`
+has the actions `Fin (n i)` and the loss `u i : (∀ j, Fin (n j)) → ℝ`, every player runs Optimistic
+Hedge with step size `η`. Player `i` plays the uniform mixed strategy in round `1` and, after each
+round `t ≥ 1`, updates `x_i^{t+1}(a) ∝ x_i^t(a) · exp (-η (2 ℓ_i^t(a) - ℓ_i^{t-1}(a)))`
+(`MathlibExt.GameTheory.OptimisticHedge.expWeight`), where
+`ℓ_i^t(a) = ∑_{s : s_i = a} (∏_{j ≠ i} x_j^t(s_j)) u_i(s)` is its expected loss vector in round
+`t` (`MathlibExt.GameTheory.CorrelatedEquilibrium.pureCost`) and `ℓ_i^0 = 0`. The state
+`optimisticHedgeRun u η t` is the pair `(x^{t+1}, ℓ^t)` of the strategies of round `t + 1` and the
+loss vectors of round `t`. The definition accepts any real losses and any real `η`.
 
--- Multiplicative weights: `p a exp (g a)`, normalized.
-noncomputable def expWeights {α : Type*} [Fintype α] (p g : α → ℝ) : α → ℝ :=
-  fun a => p a * exp (g a) / ∑ b, p b * exp (g b)
-
-/-- **Optimistic Hedge in a repeated game.** In a finite game with players `ι`, finite action sets
-`A i` and losses `u i : (∀ j, A j) → ℝ`, every player runs Optimistic Hedge with step size `η`.
-Player `i` plays the uniform mixed strategy in round `1` and, after each round `t ≥ 1`, updates
-`x_i^{t+1}(a) ∝ x_i^t(a) · exp (-η (2 ℓ_i^t(a) - ℓ_i^{t-1}(a)))`, where
-`ℓ_i^t(a) = ∑_{s : s_i = a} u_i(s) ∏_{j ≠ i} x_j^t(s_j)` is its expected loss vector in round `t`
-and `ℓ_i^0 = 0`. The state `optimisticHedgeRun u η t` is the pair `(x^{t+1}, ℓ^t)` of the
-strategies of round `t + 1` and the loss vectors of round `t`.
-
-This follows the update rule of the page "Optimistic Hedge in a repeated normal-form game"; the
-wanted definition `MathlibExt.GameTheory.OptimisticHedge.optimisticHedge` of that page cannot be
-imported by proved code. -/
-noncomputable def optimisticHedgeRun (u : ι → (∀ j, A j) → ℝ) (η : ℝ) :
-    ℕ → (∀ i, A i → ℝ) × (∀ i, A i → ℝ)
-  | 0 => (fun i _ => 1 / (Fintype.card (A i) : ℝ), fun _ _ => 0)
+Source: introduced here, for the Optimistic Hedge dynamics of C. Daskalakis, M. Fishelson and
+N. Golowich, *Near-Optimal No-Regret Learning in General Games*, NeurIPS 2021; numbering of
+arXiv:2108.06924v2 (the version read), Section 2, Eq. (1), which is stated there for losses in
+`[0, 1]`, `η > 0` and `ℓ⁽⁰⁾ = 0`. -/
+noncomputable def optimisticHedgeRun (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) :
+    ℕ → (∀ i, Fin (n i) → ℝ) × (∀ i, Fin (n i) → ℝ)
+  | 0 => (fun i _ => 1 / (n i : ℝ), fun _ _ => 0)
   | t + 1 =>
-    ((fun i => expWeights ((optimisticHedgeRun u η t).1 i) fun a =>
-        -η * (2 * lossVector u (optimisticHedgeRun u η t).1 i a -
+    ((fun i => expWeight ((optimisticHedgeRun u η t).1 i) fun a =>
+        -η * (2 * pureCost u (optimisticHedgeRun u η t).1 i a -
           (optimisticHedgeRun u η t).2 i a)),
-      lossVector u (optimisticHedgeRun u η t).1)
+      pureCost u (optimisticHedgeRun u η t).1)
 
 section Basic
 
-variable {α : Type*} [Fintype α]
+variable {d : ℕ}
 
-theorem expWeights_pos {p : α → ℝ} (hp : ∀ a, 0 < p a) (g : α → ℝ) (a : α) :
-    0 < expWeights p g a := by
-  have : Nonempty α := ⟨a⟩
+private theorem expWeight_pos {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) (a : Fin d) :
+    0 < expWeight p g a := by
+  have : Nonempty (Fin d) := ⟨a⟩
   exact div_pos (mul_pos (hp a) (exp_pos _))
     (sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty)
 
-theorem sum_expWeights [Nonempty α] {p : α → ℝ} (hp : ∀ a, 0 < p a) (g : α → ℝ) :
-    ∑ a, expWeights p g a = 1 := by
+private theorem sum_expWeight [NeZero d] {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) :
+    ∑ a, expWeight p g a = 1 := by
   have hZ : 0 < ∑ b, p b * exp (g b) :=
     sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty
-  simp only [expWeights, ← sum_div]
+  simp only [expWeight, ← sum_div]
   exact div_self hZ.ne'
 
-theorem expWeights_expWeights {p : α → ℝ} (hp : ∀ a, 0 < p a) (g h : α → ℝ) :
-    expWeights (expWeights p g) h = expWeights p fun a => g a + h a := by
+private theorem expWeight_expWeight {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g h : Fin d → ℝ) :
+    expWeight (expWeight p g) h = expWeight p fun a => g a + h a := by
   funext a
-  have : Nonempty α := ⟨a⟩
+  have : Nonempty (Fin d) := ⟨a⟩
   have hZ : 0 < ∑ b, p b * exp (g b) :=
     sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty
   have hZ' : 0 < ∑ b, p b * (exp (g b) * exp (h b)) :=
@@ -114,71 +116,65 @@ theorem expWeights_expWeights {p : α → ℝ} (hp : ∀ a, 0 < p a) (g h : α �
       (∑ b, p b * (exp (g b) * exp (h b))) / ∑ c, p c * exp (g c) := by
     rw [Finset.sum_div]
     exact sum_congr rfl fun b _ => by ring
-  simp only [expWeights, exp_add]
+  simp only [expWeight, exp_add]
   rw [hden]
   field_simp
 
-theorem expWeights_zero {p : α → ℝ} (hp : ∑ a, p a = 1) : expWeights p (fun _ => 0) = p := by
-  funext a
-  simp [expWeights, hp]
-
 -- The ratio of a multiplicative-weights update to its prior.
-theorem expWeights_div {p : α → ℝ} (hp : ∀ a, 0 < p a) (g : α → ℝ) (a : α) :
-    expWeights p g a / p a = 1 / ∑ b, p b * exp (g b - g a) := by
-  have : Nonempty α := ⟨a⟩
+private theorem expWeight_div {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) (a : Fin d) :
+    expWeight p g a / p a = 1 / ∑ b, p b * exp (g b - g a) := by
+  have : Nonempty (Fin d) := ⟨a⟩
   have hZ : 0 < ∑ b, p b * exp (g b) :=
     sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty
   have e : ∑ b, p b * exp (g b - g a) = (∑ b, p b * exp (g b)) / exp (g a) := by
     rw [Finset.sum_div]
     exact sum_congr rfl fun b _ => by rw [exp_sub]; ring
-  rw [e, expWeights]
+  rw [e, expWeight]
   have := (hp a).ne'
   field_simp
 
 end Basic
 
-variable {u : ι → (∀ j, A j) → ℝ} {η : ℝ}
+variable {u : Fin m → (∀ j, Fin (n j)) → ℝ} {η : ℝ}
 
-theorem run_succ_fst (u : ι → (∀ j, A j) → ℝ) (η : ℝ) (t : ℕ) (i : ι) :
-    (optimisticHedgeRun u η (t + 1)).1 i = expWeights ((optimisticHedgeRun u η t).1 i) fun a =>
+private theorem run_succ_fst (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) (t : ℕ) (i : Fin m) :
+    (optimisticHedgeRun u η (t + 1)).1 i = expWeight ((optimisticHedgeRun u η t).1 i) fun a =>
       -η * (2 * (optimisticHedgeRun u η (t + 1)).2 i a - (optimisticHedgeRun u η t).2 i a) :=
   rfl
 
-theorem run_succ_snd (u : ι → (∀ j, A j) → ℝ) (η : ℝ) (t : ℕ) :
-    (optimisticHedgeRun u η (t + 1)).2 = lossVector u (optimisticHedgeRun u η t).1 :=
+private theorem run_succ_snd (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) (t : ℕ) :
+    (optimisticHedgeRun u η (t + 1)).2 = pureCost u (optimisticHedgeRun u η t).1 :=
   rfl
 
-variable [∀ i, Nonempty (A i)]
+variable [∀ i, NeZero (n i)]
 
-theorem run_fst_pos (u : ι → (∀ j, A j) → ℝ) (η : ℝ) :
+private theorem run_fst_pos (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) :
     ∀ t i a, 0 < (optimisticHedgeRun u η t).1 i a
   | 0, i, a => by
     simp only [optimisticHedgeRun]
-    have : 0 < Fintype.card (A i) := Fintype.card_pos
-    positivity
+    exact div_pos one_pos (Nat.cast_pos.2 (NeZero.pos (n i)))
   | t + 1, i, a => by
     rw [run_succ_fst]
-    exact expWeights_pos (run_fst_pos u η t i) _ a
+    exact expWeight_pos (run_fst_pos u η t i) _ a
 
-theorem sum_run_fst (u : ι → (∀ j, A j) → ℝ) (η : ℝ) :
+private theorem sum_run_fst (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) :
     ∀ t i, ∑ a, (optimisticHedgeRun u η t).1 i a = 1
   | 0, i => by
-    simp only [optimisticHedgeRun, sum_const, card_univ, nsmul_eq_mul]
-    have : (Fintype.card (A i) : ℝ) ≠ 0 := by
-      have : 0 < Fintype.card (A i) := Fintype.card_pos
-      positivity
+    simp only [optimisticHedgeRun, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have : (n i : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne (n i))
     field_simp
   | t + 1, i => by
     rw [run_succ_fst]
-    exact sum_expWeights (run_fst_pos u η t i) _
+    exact sum_expWeight (run_fst_pos u η t i) _
 
-omit [∀ i, Nonempty (A i)] in
+omit [∀ i, NeZero (n i)] in
 -- The total weight of the profiles with a given action of player `i`.
-theorem sum_ite_prod_erase (x : ∀ j, A j → ℝ) (hx : ∀ j, ∑ a, x j a = 1) (i : ι) (a : A i) :
-    ∑ s : (∀ j, A j), (if s i = a then ∏ j ∈ univ.erase i, x j (s j) else 0) = 1 := by
-  set w : ∀ j, A j → ℝ := fun j b => if h : j = i then (if (h ▸ b : A i) = a then 1 else 0)
-    else x j b
-  have hprod : ∀ s : (∀ j, A j), (if s i = a then ∏ j ∈ univ.erase i, x j (s j) else 0) =
+private theorem sum_ite_prod_erase (x : ∀ j, Fin (n j) → ℝ) (hx : ∀ j, ∑ a, x j a = 1) (i : Fin m)
+    (a : Fin (n i)) :
+    ∑ s : (∀ j, Fin (n j)), (if s i = a then ∏ j ∈ univ.erase i, x j (s j) else 0) = 1 := by
+  set w : ∀ j, Fin (n j) → ℝ := fun j b =>
+    if h : j = i then (if (h ▸ b : Fin (n i)) = a then 1 else 0) else x j b
+  have hprod : ∀ s : (∀ j, Fin (n j)), (if s i = a then ∏ j ∈ univ.erase i, x j (s j) else 0) =
       ∏ j, w j (s j) := by
     intro s
     rw [← mul_prod_erase univ (fun j => w j (s j)) (mem_univ i)]
@@ -195,75 +191,76 @@ theorem sum_ite_prod_erase (x : ∀ j, A j → ℝ) (hx : ∀ j, ∑ a, x j a = 
     simp [w]
   · simp [w, h, hx j]
 
-theorem run_snd_mem (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) :
+private theorem run_snd_mem (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) :
     ∀ t i a, 0 ≤ (optimisticHedgeRun u η t).2 i a ∧ (optimisticHedgeRun u η t).2 i a ≤ 1
   | 0, i, a => by simp [optimisticHedgeRun]
   | t + 1, i, a => by
     rw [run_succ_snd]
     have hpos := run_fst_pos u η t
+    simp only [pureCost, othersWeight]
     refine ⟨sum_nonneg fun s _ => ?_, ?_⟩
     · split_ifs
-      · exact mul_nonneg (hu i s).1 (prod_nonneg fun j _ => (hpos j _).le)
+      · exact mul_nonneg (prod_nonneg fun j _ => (hpos j _).le) (hu i s).1
       · exact le_rfl
-    · calc lossVector u (optimisticHedgeRun u η t).1 i a
-          ≤ ∑ s : (∀ j, A j), (if s i = a then
+    · calc ∑ s : (∀ j, Fin (n j)), (if s i = a then
+            (∏ l ∈ univ.erase i, (optimisticHedgeRun u η t).1 l (s l)) * u i s else 0)
+          ≤ ∑ s : (∀ j, Fin (n j)), (if s i = a then
               ∏ j ∈ univ.erase i, (optimisticHedgeRun u η t).1 j (s j) else 0) := by
             refine sum_le_sum fun s _ => ?_
             split_ifs
-            · exact mul_le_of_le_one_left (prod_nonneg fun j _ => (hpos j _).le) (hu i s).2
+            · exact mul_le_of_le_one_right (prod_nonneg fun j _ => (hpos j _).le) (hu i s).2
             · exact le_rfl
         _ = 1 := sum_ite_prod_erase _ (sum_run_fst u η t) i a
 
 /-! ### Restarting the run -/
 
 -- The cumulative loss of player `j` since round `k + 1`, with the prediction of round `k + τ + 1`.
-noncomputable def cumLoss (u : ι → (∀ j, A j) → ℝ) (η : ℝ) (k τ : ℕ) (j : ι) (a : A j) : ℝ :=
+private noncomputable def cumLoss (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) (k τ : ℕ) (j : Fin m)
+    (a : Fin (n j)) : ℝ :=
   ∑ s ∈ range τ, (optimisticHedgeRun u η (k + 1 + s)).2 j a +
     (optimisticHedgeRun u η (k + τ)).2 j a - (optimisticHedgeRun u η k).2 j a
 
-theorem run_fst_restart (u : ι → (∀ j, A j) → ℝ) (η : ℝ) (k : ℕ) :
+private theorem run_fst_restart (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) (k : ℕ) :
     ∀ τ j, (optimisticHedgeRun u η (k + τ)).1 j =
-      expWeights ((optimisticHedgeRun u η k).1 j) fun a => -η * cumLoss u η k τ j a
+      expWeight ((optimisticHedgeRun u η k).1 j) fun a => -η * cumLoss u η k τ j a
   | 0, j => by
     have : (fun a => -η * cumLoss u η k 0 j a) = fun _ => 0 := by
       funext a
       simp [cumLoss]
-    rw [this, expWeights_zero (sum_run_fst u η k j)]
+    rw [this, expWeight_const (sum_run_fst u η k j) (fun _ => rfl)]
     rfl
   | τ + 1, j => by
     rw [show k + (τ + 1) = k + τ + 1 by ring, run_succ_fst, run_fst_restart u η k τ j,
-      expWeights_expWeights (run_fst_pos u η k j)]
+      expWeight_expWeight (run_fst_pos u η k j)]
     congr 1
     funext a
     simp only [cumLoss, sum_range_succ, show k + 1 + τ = k + τ + 1 by ring,
       show k + (τ + 1) = k + τ + 1 by ring]
     ring
 
-theorem run_fst_restart_div (u : ι → (∀ j, A j) → ℝ) (η : ℝ) (k τ : ℕ) (j : ι) (b : A j) :
+private theorem run_fst_restart_div (u : Fin m → (∀ j, Fin (n j)) → ℝ) (η : ℝ) (k τ : ℕ) (j : Fin m)
+    (b : Fin (n j)) :
     (optimisticHedgeRun u η (k + τ)).1 j b / (optimisticHedgeRun u η k).1 j b =
       1 / (1 + ∑ c, (optimisticHedgeRun u η k).1 j c *
         (exp (-η * cumLoss u η k τ j c - -η * cumLoss u η k τ j b) - 1)) := by
-  rw [run_fst_restart, expWeights_div (run_fst_pos u η k j)]
+  rw [run_fst_restart, expWeight_div (run_fst_pos u η k j)]
   congr 1
   simp only [mul_sub, mul_one, sum_sub_distrib, sum_run_fst u η k j]
   ring
 
 /-! ### Linearity of finite differences -/
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
-  [∀ i, Nonempty (A i)] in
-theorem fwdDiff_iter_sum_mul {β : Type*} (S : Finset β) (c : β → ℝ) (G : β → ℕ → ℝ) (n t : ℕ) :
-    (fwdDiff 1)^[n] (fun τ => ∑ s ∈ S, c s * G s τ) t =
-      ∑ s ∈ S, c s * (fwdDiff 1)^[n] (G s) t := by
+private theorem fwdDiff_iter_sum_mul {β : Type*} (S : Finset β) (c : β → ℝ) (G : β → ℕ → ℝ)
+    (q t : ℕ) :
+    (fwdDiff 1)^[q] (fun τ => ∑ s ∈ S, c s * G s τ) t =
+      ∑ s ∈ S, c s * (fwdDiff 1)^[q] (G s) t := by
   simp only [fwdDiff_iter_eq_sum_shift, smul_eq_mul, zsmul_eq_mul, mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun s _ => sum_congr rfl fun r _ => by ring
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
-  [∀ i, Nonempty (A i)] in
-theorem fwdDiff_iter_add_const (f : ℕ → ℝ) (c : ℝ) {n : ℕ} (hn : 1 ≤ n) (t : ℕ) :
-    (fwdDiff 1)^[n] (fun τ => f τ + c) t = (fwdDiff 1)^[n] f t := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+private theorem fwdDiff_iter_add_const (f : ℕ → ℝ) (c : ℝ) {q : ℕ} (hq : 1 ≤ q) (t : ℕ) :
+    (fwdDiff 1)^[q] (fun τ => f τ + c) t = (fwdDiff 1)^[q] f t := by
+  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
   have h : (fun τ => f τ + c) = f + fun _ => c := rfl
   have h0 : (fwdDiff 1 f + fun _ : ℕ => (0 : ℝ)) = fwdDiff 1 f := by
     funext τ
@@ -274,12 +271,10 @@ theorem fwdDiff_iter_add_const (f : ℕ → ℝ) (c : ℝ) {n : ℕ} (hn : 1 ≤
 /-! ### The chain-rule stages -/
 
 -- Finite differences on the window `0, …, h` decaying like `ε aʲ j^{B j}`.
-def WindowBound (ε a : ℝ) (B h : ℕ) (v : ℕ → ℝ) : Prop :=
+private def WindowBound (ε a : ℝ) (B h : ℕ) (v : ℕ → ℝ) : Prop :=
   ∀ j s, j + s ≤ h → |(fwdDiff 1)^[j] v s| ≤ ε * (a ^ j * (j : ℝ) ^ (B * j))
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
-  [∀ i, Nonempty (A i)] in
-theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
+private theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
     (hε6 : ε ≤ 1 / 6) {w : ℕ → ℝ} (hw : WindowBound ε a B h w) :
     WindowBound (6 * ε) a B h fun τ => exp (w τ) - 1 := by
   intro j s hjs
@@ -308,9 +303,7 @@ theorem windowBound_exp {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (
       h0 (fun j' s' hj' => by simpa [add_assoc] using hw j' (s + s') (by omega))
     simpa using this
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
-  [∀ i, Nonempty (A i)] in
-theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
+private theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (hε : 0 ≤ ε)
     (hε6 : ε ≤ 1 / 6) {v : ℕ → ℝ} (hv : WindowBound ε a B h v) :
     (∀ s, s ≤ h → |1 / (1 + v s)| ≤ 1 + 2 * ε) ∧
       ∀ j s, 1 ≤ j → j + s ≤ h →
@@ -337,7 +330,8 @@ theorem windowBound_inv {ε a : ℝ} {B h : ℕ} (hB : 3 ≤ B) (ha : 0 ≤ a) (
 
 /-! ### The induction -/
 
-theorem abs_cumLoss_le (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) (k τ : ℕ) (j : ι) (a : A j) :
+private theorem abs_cumLoss_le (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) (k τ : ℕ) (j : Fin m)
+    (a : Fin (n j)) :
     |cumLoss u η k τ j a| ≤ τ + 1 := by
   have hs : ∑ s ∈ range τ, (optimisticHedgeRun u η (k + 1 + s)).2 j a ≤ τ := by
     calc ∑ s ∈ range τ, (optimisticHedgeRun u η (k + 1 + s)).2 j a ≤ ∑ _s ∈ range τ, (1 : ℝ) :=
@@ -350,19 +344,17 @@ theorem abs_cumLoss_le (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) (k τ : ℕ) 
   rw [abs_le]
   constructor <;> simp only [cumLoss] <;> linarith
 
-omit [∀ i, Nonempty (A i)] in
-theorem fwdDiff_cumLoss (k : ℕ) (j : ι) (a : A j) :
+omit [∀ i, NeZero (n i)] in
+private theorem fwdDiff_cumLoss (k : ℕ) (j : Fin m) (a : Fin (n j)) :
     fwdDiff 1 (fun τ => cumLoss u η k τ j a) = fun τ =>
       2 * (optimisticHedgeRun u η (k + 1 + τ)).2 j a - (optimisticHedgeRun u η (k + τ)).2 j a := by
   funext τ
   simp only [fwdDiff, cumLoss, sum_range_succ, show k + (τ + 1) = k + 1 + τ by ring]
   ring
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] [∀ i, DecidableEq (A i)]
-  [∀ i, Nonempty (A i)] in
-theorem fwdDiff_iter_two_sub (f : ℕ → ℝ) (m k τ : ℕ) :
-    (fwdDiff 1)^[m] (fun τ => 2 * f (k + 1 + τ) - f (k + τ)) τ =
-      2 * (fwdDiff 1)^[m] f (k + 1 + τ) - (fwdDiff 1)^[m] f (k + τ) := by
+private theorem fwdDiff_iter_two_sub (f : ℕ → ℝ) (q k τ : ℕ) :
+    (fwdDiff 1)^[q] (fun τ => 2 * f (k + 1 + τ) - f (k + τ)) τ =
+      2 * (fwdDiff 1)^[q] f (k + 1 + τ) - (fwdDiff 1)^[q] f (k + τ) := by
   simp only [fwdDiff_iter_eq_sum_shift, zsmul_eq_mul, mul_sum, ← sum_sub_distrib, smul_eq_mul,
     mul_one]
   refine sum_congr rfl fun r _ => ?_
@@ -370,28 +362,25 @@ theorem fwdDiff_iter_two_sub (f : ℕ → ℝ) (m k τ : ℕ) :
   ring
 
 -- One step of the induction on the order of the finite difference.
-theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} (hα : 0 < α) (hη : 0 < η)
-    (hε : (Fintype.card ι : ℝ) * (2 * η * (h + 1) + 6 * η / α) ≤ 1 / 100)
-    (ih : ∀ h' < h, ∀ t, h' ≤ t → t + h' ≤ T → ∀ j (a : A j),
+private theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} (hα : 0 < α)
+    (hη : 0 < η)
+    (hε : (m : ℝ) * (2 * η * (h + 1) + 6 * η / α) ≤ 1 / 100)
+    (ih : ∀ h' < h, ∀ t, h' ≤ t → t + h' ≤ T → ∀ j (a : Fin (n j)),
       |(fwdDiff 1)^[h'] (fun τ => (optimisticHedgeRun u η τ).2 j a) t| ≤
         α ^ h' * ((h' + 1 : ℕ) : ℝ) ^ (3 * (h' + 1)))
-    (hh : 1 ≤ h) {t : ℕ} (ht : h ≤ t) (htT : t + h ≤ T) (i : ι) (a : A i) :
+    (hh : 1 ≤ h) {t : ℕ} (ht : h ≤ t) (htT : t + h ≤ T) (i : Fin m) (a : Fin (n i)) :
     |(fwdDiff 1)^[h] (fun τ => (optimisticHedgeRun u η τ).2 i a) t| ≤
       α ^ h * ((h + 1 : ℕ) : ℝ) ^ (3 * (h + 1)) := by
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
-  set m : ℝ := (Fintype.card ι : ℝ)
-  have hm : 1 ≤ m := by
-    have : 0 < Fintype.card ι := Fintype.card_pos_iff.2 ⟨i⟩
-    change (1 : ℝ) ≤ (Fintype.card ι : ℝ)
-    exact_mod_cast this
+  have hm : (1 : ℝ) ≤ m := by exact_mod_cast Fin.pos i
   set ε₁ : ℝ := 2 * η * (h + 1) + 6 * η / α with hε₁
   have hε₁0 : 0 ≤ ε₁ := by positivity
-  have hε₁m : m * ε₁ ≤ 1 / 100 := hε
+  have hε₁m : (m : ℝ) * ε₁ ≤ 1 / 100 := hε
   have hε₁s : ε₁ ≤ 1 / 100 := by nlinarith
   set x := (optimisticHedgeRun u η k).1
   have hx := run_fst_pos u η k
   -- the weights' exponents
-  have hw : ∀ j (c b : A j), WindowBound ε₁ α 3 h fun τ =>
+  have hw : ∀ j (c b : Fin (n j)), WindowBound ε₁ α 3 h fun τ =>
       -η * cumLoss u η k τ j c - -η * cumLoss u η k τ j b := by
     intro j c b j' s hjs
     rcases Nat.eq_zero_or_pos j' with h0 | h0
@@ -421,7 +410,7 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
             (fwdDiff 1)^[m' + 1] (fun τ => cumLoss u η k τ j b) s) := by
         simp only [fwdDiff_iter_eq_sum_shift, zsmul_eq_mul, mul_sum, ← sum_sub_distrib]
         refine sum_congr rfl fun r _ => by ring
-      have hcum : ∀ c' : A j, |(fwdDiff 1)^[m' + 1] (fun τ => cumLoss u η k τ j c') s| ≤
+      have hcum : ∀ c' : Fin (n j), |(fwdDiff 1)^[m' + 1] (fun τ => cumLoss u η k τ j c') s| ≤
           3 * (α ^ m' * ((m' + 1 : ℕ) : ℝ) ^ (3 * (m' + 1))) := by
         intro c'
         rw [Function.iterate_succ_apply, fwdDiff_cumLoss,
@@ -453,9 +442,9 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
             field_simp
         _ ≤ ε₁ * (α ^ (m' + 1) * P) := mul_le_mul_of_nonneg_right h6 (by positivity)
   -- the ratios of the strategies to those of round `k + 1`
-  set U : ∀ j, A j → ℕ → ℝ := fun j b τ => ∑ c, x j c *
+  set U : ∀ j, Fin (n j) → ℕ → ℝ := fun j b τ => ∑ c, x j c *
     (exp (-η * cumLoss u η k τ j c - -η * cumLoss u η k τ j b) - 1)
-  have hU : ∀ j (b : A j), WindowBound (6 * ε₁) α 3 h (U j b) := by
+  have hU : ∀ j (b : Fin (n j)), WindowBound (6 * ε₁) α 3 h (U j b) := by
     intro j b j' s hjs
     have he := fun c => windowBound_exp le_rfl hα.le hε₁0 (by linarith) (hw j c b) j' s hjs
     simp only [U]
@@ -468,16 +457,16 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
           exact mul_le_mul_of_nonneg_left (he c) (hx j c).le
       _ = 6 * ε₁ * (α ^ j' * (j' : ℝ) ^ (3 * j')) := by
           rw [← sum_mul, sum_run_fst u η k j, one_mul]
-  have hF := fun j (b : A j) =>
+  have hF := fun j (b : Fin (n j)) =>
     windowBound_inv le_rfl hα.le (by positivity) (by linarith) (hU j b)
-  have hratio : ∀ j (b : A j) τ, (optimisticHedgeRun u η (k + τ)).1 j b / x j b =
+  have hratio : ∀ j (b : Fin (n j)) τ, (optimisticHedgeRun u η (k + τ)).1 j b / x j b =
       1 / (1 + U j b τ) := fun j b τ => run_fst_restart_div u η k τ j b
   -- the products over the other players
   set S := univ.erase i
   have hS : (S.card : ℝ) ≤ m := by
-    change (S.card : ℝ) ≤ (Fintype.card ι : ℝ)
-    exact_mod_cast (card_erase_le.trans (card_univ (α := ι)).le)
-  set G : (∀ j, A j) → ℕ → ℝ := fun s τ =>
+    have : S.card ≤ m := card_erase_le.trans (by rw [card_univ, Fintype.card_fin])
+    exact_mod_cast this
+  set G : (∀ j, Fin (n j)) → ℕ → ℝ := fun s τ =>
     ∏ j ∈ S, (optimisticHedgeRun u η (k + τ)).1 j (s j) / x j (s j)
   have hG : ∀ s, |(fwdDiff 1)^[h] (G s) 0| ≤
       (1 + 84 * ε₁) ^ S.card * (α ^ h * (h : ℝ) ^ (3 * h)) := by
@@ -491,14 +480,14 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
       exact Fintype.prod_equiv e _ _ fun y => by rw [Equiv.symm_apply_apply]
     rw [hre]
     have hb := abs_fwdDiff_iter_prod_le (k := S.card) (n := h) (t := 0) le_rfl hα.le
-      (fun r τ => (optimisticHedgeRun u η (k + τ)).1 (e.symm r : ι) (s (e.symm r)) /
+      (fun r τ => (optimisticHedgeRun u η (k + τ)).1 (e.symm r : Fin m) (s (e.symm r)) /
         x (e.symm r) (s (e.symm r)))
       (β := fun _ => 1 + 2 * (6 * ε₁)) (ε := fun _ => 6 * (6 * ε₁)) (fun _ => by positivity)
       (fun r s' hs' => by
         rw [zero_add, hratio]
         exact (hF _ _).1 s' hs')
       (fun r j' s' hj' hjs' => by
-        have hfun : (fun τ => (optimisticHedgeRun u η (k + τ)).1 (e.symm r : ι)
+        have hfun : (fun τ => (optimisticHedgeRun u η (k + τ)).1 (e.symm r : Fin m)
             (s (e.symm r)) / x (e.symm r) (s (e.symm r))) =
             fun τ => 1 / (1 + U (e.symm r) (s (e.symm r)) τ) := by
           funext τ
@@ -510,12 +499,13 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
     exact hb
   -- player `i`'s losses in terms of the products
   have hloss : (fun τ => (optimisticHedgeRun u η (τ + (k + 1))).2 i a) = fun τ =>
-      ∑ s : (∀ j, A j), (if s i = a then u i s * ∏ j ∈ S, x j (s j) else 0) * G s τ := by
+      ∑ s : (∀ j, Fin (n j)), (if s i = a then u i s * ∏ j ∈ S, x j (s j) else 0) * G s τ := by
     funext τ
-    rw [show τ + (k + 1) = k + τ + 1 by ring, run_succ_snd, lossVector]
+    rw [show τ + (k + 1) = k + τ + 1 by ring, run_succ_snd, pureCost]
     refine sum_congr rfl fun s _ => ?_
     split_ifs
-    · simp only [G, mul_assoc, ← prod_mul_distrib]
+    · simp only [G, othersWeight, S]
+      rw [mul_comm _ (u i s), mul_assoc, ← prod_mul_distrib]
       congr 1
       refine prod_congr rfl fun j _ => ?_
       rw [mul_div_assoc']
@@ -539,9 +529,9 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
       _ ≤ 8 := by linarith [exp_one_lt_d9]
   rw [hshift, hloss, fwdDiff_iter_sum_mul]
   have hA : 0 ≤ α ^ h * (h : ℝ) ^ (3 * h) := by positivity
-  calc |∑ s : (∀ j, A j), (if s i = a then u i s * ∏ j ∈ S, x j (s j) else 0) *
+  calc |∑ s : (∀ j, Fin (n j)), (if s i = a then u i s * ∏ j ∈ S, x j (s j) else 0) *
         (fwdDiff 1)^[h] (G s) 0|
-      ≤ ∑ s : (∀ j, A j), (if s i = a then ∏ j ∈ S, x j (s j) else 0) *
+      ≤ ∑ s : (∀ j, Fin (n j)), (if s i = a then ∏ j ∈ S, x j (s j) else 0) *
           ((1 + 84 * ε₁) ^ S.card * (α ^ h * (h : ℝ) ^ (3 * h))) := by
         refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun s _ => ?_)
         rw [abs_mul]
@@ -573,47 +563,41 @@ theorem step (hu : ∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) {T h : ℕ} {α : ℝ} 
 
 /-! ### The theorem -/
 
-universe uι uA
-
-/-- **Higher-order smoothness of Optimistic Hedge iterates.** There are constants `c > 0` and
-`C > 0` such that the following holds for every finite game with players `ι` (`m` of them),
-nonempty finite action sets and losses in `[0, 1]`, every `T ≥ 1` and every step size `η` with
-`0 < η ≤ c / (m (log T + 3))`, when all players run Optimistic Hedge (`optimisticHedgeRun`, whose
-second component in state `τ` is the loss vectors `ℓ^τ` of round `τ`). For every player `i`, action
-`a`, order `h` with `h ≤ log T` and round `t` with `1 ≤ t`, `h ≤ t` and `t + h ≤ T`, the order-`h`
-forward difference of player `i`'s losses,
-`(Δʰ ℓ_i)^t(a) = ∑_{k=0}^{h} (-1)^{h-k} C(h, k) ℓ_i^{t+k}(a)`, satisfies
+/-- **Higher-order smoothness of Optimistic Hedge iterates.** There are a real constant `c > 0` and
+a natural number `C > 0` such that the following holds for every finite game with `m` players, in
+which player `i` has the nonempty action set `Fin (n i)` and losses in `[0, 1]`, every `T ≥ 1` and
+every step size `η` with `0 < η ≤ c / (m (log₂ T + 3))`, when all players run Optimistic Hedge
+(`optimisticHedgeRun`, whose second component in state `τ` is the loss vectors `ℓ^τ` of round `τ`).
+For every player `i`, action `a`, order `h` with `h ≤ log₂ T` and round `t` with `1 ≤ t`, `h ≤ t`
+and `t + h ≤ T`, the order-`h` forward difference of player `i`'s losses,
+`(Δʰ ℓ_i)^t(a) = ∑_{k=0}^{h} (-1)^{h-k} (h choose k) ℓ_i^{t+k}(a)`, satisfies
 `|(Δʰ ℓ_i)^t(a)| ≤ (C m η)ʰ (h + 1)^{C (h + 1)}`.
 
+Source's version: Daskalakis, Fishelson and Golowich state the bound for every round `t ≤ T - h`,
+as `αʰ h^{3h+1}` for `α ∈ (0, 1/(H + 3))` and `η ≤ α/(36 e⁵ m)`, with `H = log₂ T`.
+
 Source: C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General
-Games*, NeurIPS 2021, arXiv:2108.06924, Lemma 4.4 and Claim B.9. They state the bound for every
-round `t ≤ T - h`, as `αʰ h^{3h+1}` for `α ∈ (0, 1/(H + 3))` and `η ≤ α/(36 e⁵ m)`, with
-`H = log T`. The range `h ≤ t`, the form of the constants and the normalization `(h + 1)` are
-derived here. -/
+Games*, NeurIPS 2021; numbering of arXiv:2108.06924v2 (the version read), Lemma 4.4 and Claim B.9;
+the range `h ≤ t`, the form of the constants and the normalization `(h + 1)` are derived here. -/
 theorem abs_fwdDiff_iter_optimisticHedge_loss_le :
     ∃ (c : ℝ) (C : ℕ), 0 < c ∧ 0 < C ∧
-      ∀ {ι : Type uι} [Fintype ι] [DecidableEq ι] {A : ι → Type uA} [∀ i, Fintype (A i)]
-        [∀ i, DecidableEq (A i)] [∀ i, Nonempty (A i)] (u : ι → (∀ j, A j) → ℝ),
+      ∀ (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)] (u : Fin m → (∀ j, Fin (n j)) → ℝ),
         (∀ i s, 0 ≤ u i s ∧ u i s ≤ 1) → ∀ (T : ℕ) (η : ℝ), 1 ≤ T → 0 < η →
-        η ≤ c / (Fintype.card ι * (Real.log T + 3)) →
-        ∀ (h t : ℕ), (h : ℝ) ≤ Real.log T → 1 ≤ t → h ≤ t → t + h ≤ T → ∀ i (a : A i),
+        η ≤ c / (m * (Real.logb 2 T + 3)) →
+        ∀ (h t : ℕ), (h : ℝ) ≤ Real.logb 2 T → 1 ≤ t → h ≤ t → t + h ≤ T → ∀ i (a : Fin (n i)),
           |(fwdDiff 1)^[h] (fun τ => (optimisticHedgeRun u η τ).2 i a) t| ≤
-            ((C : ℝ) * Fintype.card ι * η) ^ h * ((h + 1 : ℕ) : ℝ) ^ (C * (h + 1)) := by
+            ((C : ℝ) * m * η) ^ h * ((h + 1 : ℕ) : ℝ) ^ (C * (h + 1)) := by
   refine ⟨1 / 400, 1200, by norm_num, by norm_num, ?_⟩
-  intro ι _ _ A _ _ _ u hu T η hT hη hηc h t hlog ht1 hht htT i a
-  set m : ℝ := (Fintype.card ι : ℝ)
-  have hm : 1 ≤ m := by
-    have : 0 < Fintype.card ι := Fintype.card_pos_iff.2 ⟨i⟩
-    change (1 : ℝ) ≤ (Fintype.card ι : ℝ)
-    exact_mod_cast this
-  have hlogT : 0 ≤ Real.log T := Real.log_nonneg (by exact_mod_cast hT)
+  intro m n _ u hu T η hT hη hηc h t hlog ht1 hht htT i a
+  have hm : (1 : ℝ) ≤ m := by exact_mod_cast Fin.pos i
+  have hlogT : 0 ≤ Real.logb 2 T := Real.logb_nonneg (by norm_num) (by exact_mod_cast hT)
   set α : ℝ := 1200 * m * η with hα
   have hα0 : 0 < α := by positivity
-  have hηm : η * m * (Real.log T + 3) ≤ 1 / 400 := by
+  have hηm : η * m * (Real.logb 2 T + 3) ≤ 1 / 400 := by
     rw [le_div_iff₀ (by positivity)] at hηc
     linarith
   -- the bound with exponent `3`, by strong induction on the order
-  have key : ∀ h : ℕ, (h : ℝ) ≤ Real.log T → ∀ t, h ≤ t → t + h ≤ T → ∀ j (b : A j),
+  have key : ∀ h : ℕ, (h : ℝ) ≤ Real.logb 2 T → ∀ t, h ≤ t → t + h ≤ T → ∀ j (b : Fin (n j)),
       |(fwdDiff 1)^[h] (fun τ => (optimisticHedgeRun u η τ).2 j b) t| ≤
         α ^ h * ((h + 1 : ℕ) : ℝ) ^ (3 * (h + 1)) := by
     intro h

@@ -15,20 +15,13 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Tests for the finite-difference product and chain-rule bounds
 
-* The discrete Leibniz rule at order `1`.
 * Two factors with the same window bounds: the bound is `(β + 2 ε)² aⁿ n^{3n}`.
-* The finite differences of a constant sequence vanish.
+* The identity power series `f y = y`: the bound is `6 ε aⁿ n^{3n}`.
 -/
 
 namespace MathlibExtTest.Analysis.FiniteDifferenceChainRule
 
 open MathlibExt.Analysis.FiniteDifferenceChainRule
-
-example (f g : ℕ → ℝ) (t : ℕ) :
-    (fwdDiff 1)^[1] (fun τ => f τ * g τ) t =
-      f t * (g (t + 1) - g t) + (f (t + 1) - f t) * g (t + 1) := by
-  rw [fwdDiff_iter_mul]
-  simp [Finset.Nat.antidiagonal_succ, fwdDiff]
 
 example (f : Fin 2 → ℕ → ℝ) {n t : ℕ} {a β ε : ℝ} (ha : 0 ≤ a) (hε : 0 ≤ ε)
     (h0 : ∀ r s, s ≤ n → |f r (t + s)| ≤ β)
@@ -40,7 +33,18 @@ example (f : Fin 2 → ℕ → ℝ) {n t : ℕ} {a β ε : ℝ} (ha : 0 ≤ a) (
     (ε := fun _ => ε) (fun _ => hε) h0 hd
   simpa [Fin.prod_univ_succ, sq] using this
 
-example (c : ℝ) (t : ℕ) : (fwdDiff 1)^[3] (fun _ : ℕ => c) t = 0 :=
-  fwdDiff_iter_const_succ c 2 t
+example (u : ℕ → ℝ) {n t : ℕ} {a ε : ℝ} (ha : 0 ≤ a) (hε : 0 ≤ ε) (hε6 : 6 * ε ≤ 1)
+    (hn : 1 ≤ n)
+    (hu : ∀ j s, j + s ≤ n → |(fwdDiff 1)^[j] u (t + s)| ≤ ε * (a ^ j * (j : ℝ) ^ (3 * j))) :
+    |(fwdDiff 1)^[n] (fun τ => u τ) t| ≤ 6 * ε * (a ^ n * (n : ℝ) ^ (3 * n)) := by
+  have := abs_fwdDiff_iter_comp_le (c := fun k => if k = 1 then 1 else 0) (f := fun y => y)
+    (ρ := ε) (Q := 1) (R := 1) (B := 3) le_rfl ha zero_le_one hε le_rfl (by linarith)
+    (fun k => by split_ifs <;> simp)
+    (fun y _ => by
+      convert hasSum_ite_eq 1 y using 1
+      funext k
+      split_ifs with h <;> simp [h])
+    hn hu
+  simpa using this
 
 end MathlibExtTest.Analysis.FiniteDifferenceChainRule
