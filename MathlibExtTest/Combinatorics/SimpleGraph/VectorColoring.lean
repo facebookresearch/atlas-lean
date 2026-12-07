@@ -18,7 +18,8 @@ import Mathlib.Tactic.NormNum
 
 On the single-edge graph `⊤ : SimpleGraph (Fin 2)`, antipodal unit vectors are a strict and a
 non-strict vector `2`-coloring, a non-strict but not a strict vector `3`-coloring, and their Gram
-matrix is feasible for the vector-coloring program at `α = -1`.
+matrix is feasible for the vector-coloring program at `α = -1`. On the edgeless graph on one
+vertex, both chromatic numbers are `1` and neither is attained.
 -/
 
 namespace MathlibExtTest.Combinatorics.SimpleGraph.VectorColoring
@@ -60,5 +61,46 @@ example : (⊤ : SimpleGraph (Fin 2)).VectorColoringSDPFeasible (-1)
   ⟨(MathlibExt.Combinatorics.Optimization.GoemansWilliamson.sdpFeasible_gram
       (fun _ _ => 0) norm_antipodal).1,
     fun _ _ h => by rw [Matrix.gram_apply, inner_antipodal h]⟩
+
+/-- The unit vector of the ambient space of the edgeless graph on one vertex. -/
+noncomputable def e₁ : EuclideanSpace ℝ (Fin (Fintype.card (Fin 1))) :=
+  EuclideanSpace.single ⟨0, by simp⟩ 1
+
+/-- On the edgeless graph on one vertex, every real `k > 1`, and only those, admits a vector
+coloring. -/
+theorem setOf_isVectorColoring_bot :
+    {k : ℝ | ∃ u, (⊥ : SimpleGraph (Fin 1)).IsVectorColoring k u} = Set.Ioi 1 := by
+  ext k
+  constructor
+  · rintro ⟨u, hk, -, -⟩
+    exact hk
+  · intro hk
+    exact ⟨fun _ => e₁, hk, fun _ => by simp [e₁], fun _ _ h => by simp at h⟩
+
+/-- On the edgeless graph on one vertex, every real `k > 1`, and only those, admits a strict
+vector coloring. -/
+theorem setOf_isStrictVectorColoring_bot :
+    {k : ℝ | ∃ u, (⊥ : SimpleGraph (Fin 1)).IsStrictVectorColoring k u} = Set.Ioi 1 := by
+  ext k
+  constructor
+  · rintro ⟨u, hk, -, -⟩
+    exact hk
+  · intro hk
+    exact ⟨fun _ => e₁, hk, fun _ => by simp [e₁], fun _ _ h => by simp at h⟩
+
+example : (⊥ : SimpleGraph (Fin 1)).vectorChromaticNumber = 1 := by
+  rw [vectorChromaticNumber, setOf_isVectorColoring_bot, csInf_Ioi]
+
+example : (⊥ : SimpleGraph (Fin 1)).strictVectorChromaticNumber = 1 := by
+  rw [strictVectorChromaticNumber, setOf_isStrictVectorColoring_bot, csInf_Ioi]
+
+/-- Neither infimum is attained: no parameter `k = 1` admits a coloring. -/
+example : ¬ ∃ u, (⊥ : SimpleGraph (Fin 1)).IsVectorColoring 1 u := by
+  rintro ⟨u, h, -⟩
+  exact lt_irrefl _ h
+
+example : ¬ ∃ u, (⊥ : SimpleGraph (Fin 1)).IsStrictVectorColoring 1 u := by
+  rintro ⟨u, h, -⟩
+  exact lt_irrefl _ h
 
 end MathlibExtTest.Combinatorics.SimpleGraph.VectorColoring
