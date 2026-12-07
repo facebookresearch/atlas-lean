@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.OrderFourAutomorphismNilpotentSeriesKourovka11P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.126 (P. V.
-Shumyatskiĭ). UnsolvedMath record UM-00700818 (`KOU-11.126`), dataset ulamai/UnsolvedMath v1.8.0.
+Shumyatskiĭ). UnsolvedMath record UM-00700818 (`KOU-11.126`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A normal series means `M` and `N` are normal in `G`. `N / M` nilpotent of class at most 2 is `[[N,
 N], N] ≤ M`; `M` nilpotent of class at most `h` is `γ_{h+1}(M) = 1`, written with Mathlib's

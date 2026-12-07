@@ -6,7 +6,9 @@ For every cost-sharing game on a finite set $A$ with $n = |A|$, the Shapley valu
 
 Exactly $|S|!(n-1-|S|)!$ orderings have predecessor set $S$ for agent $i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Shapley's formula](../shapley-value/shapley-formula.md)
 - [Cooperative game with transferable utility](../shapley-value/coop-game.md)
