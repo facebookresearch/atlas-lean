@@ -19,14 +19,6 @@ The empty set is always admissible.
 
 **Limits.** Arguments have no internal structure in this framework; frameworks may be infinite, and nothing requires them to be *finitary*, that is, to give each argument only finitely many attackers.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2, Definition 2 (argumentation framework), Remark 4 (a set attacks an argument), Definition 5 (conflict-free), Definition 6 (acceptable, admissible), Definition 7 (preferred extension), Examples 3, 8 and 9, the self-attacking framework in the proof of Lemma 15, and Definition 27 (finitary frameworks, p. 330).
