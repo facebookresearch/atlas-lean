@@ -13,15 +13,18 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
+public import MathlibExt.Probability.Statistics.Longitudinal.GEE.Unbiasedness
 
 @[expose] public section
 
 namespace WantedExt.Biology.GeneralizedEstimatingEquationsWanted
 
-open Matrix MeasureTheory ProbabilityTheory
+open Matrix MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.Longitudinal
 open scoped BigOperators
 
-/-- Clustered Pearson residuals, without the scale factor. -/
+/-- For cluster `i` and observation `t`, the unscaled Pearson residual at `β` is
+`(yᵢₜ − μᵢₜ(β)) / √(v(μᵢₜ(β)))`. It is zero when the variance factor is nonpositive, by the
+real square-root and division conventions. -/
 noncomputable def pearsonResiduals {K p : ℕ} (n : Fin K → ℕ)
     (μ : (i : Fin K) → (Fin p → ℝ) → Fin (n i) → ℝ) (v : ℝ → ℝ)
     (y : (i : Fin K) → Fin (n i) → ℝ) (β : Fin p → ℝ) :
@@ -32,7 +35,8 @@ noncomputable def pearsonResiduals {K p : ℕ} (n : Fin K → ℕ)
 known inverse link `h` and variance function `v`, and only specified marginal means and
 variances. The wanted data are the estimating function and its set of solutions, allowing
 an empty solution set. Working correlation and scale estimates are functions of the complete
-array of Pearson residuals. The Jacobian is the derivative of the marginal mean map.
+array of Pearson residuals. The estimating function is `GEE.geeEstFun` of the clusters' mean maps
+and plug-in working covariances, with Jacobians `GEE.meanJacobian`.
 Working independence yields the ordinary GLM independence quasi-score, and singleton clusters
 yield the scalar quasi-likelihood equation regardless of the working correlation parameter.
 
@@ -68,14 +72,13 @@ public def_wanted generalizedEstimatingEquations
     let A := fun i β => diagonal (fun t => v (μ i β t))
     let sqrtA := fun i β => diagonal (fun t => Real.sqrt (A i β t t))
     let V := fun i β => φhat β • (sqrtA i β * R i (αhat β) * sqrtA i β)
-    let D := fun i β => LinearMap.toMatrix'
-      (fderiv ℝ (μ i) β : (Fin p → ℝ) →ₗ[ℝ] Fin (n i) → ℝ)
+    let D := fun i β => GEE.meanJacobian (μ i) β
     let admissible := fun β =>
       (∀ i, DifferentiableAt ℝ (μ i) β) ∧
       (∀ i t, 0 < v (μ i β t)) ∧ 0 < φhat β ∧ (∀ i, (R i (αhat β)).PosDef)
     { gee : ((Fin p → ℝ) → Fin p → ℝ) × Set (Fin p → ℝ) //
       (∀ β, admissible β →
-        gee.1 β = ∑ i, ((D i β)ᵀ * (V i β)⁻¹) *ᵥ (Y i ω - μ i β)) ∧
+        gee.1 β = GEE.geeEstFun μ V (fun i => Y i ω) β) ∧
       (∀ βhat, βhat ∈ gee.2 ↔ admissible βhat ∧ gee.1 βhat = 0) ∧
       (∀ β, admissible β → (∀ i, R i (αhat β) = 1) → ∀ k,
         gee.1 β k = ∑ i, ∑ t,
