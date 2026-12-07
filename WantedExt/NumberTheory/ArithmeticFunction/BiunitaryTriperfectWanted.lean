@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectExis
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectEq2160OfFactorizationTwoEqFour
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryPrimeDivisorGeSeven
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisorPowerOfTwo
+public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectSigmaBiunitaryTwoPowCases
 
 /-!
 # Biunitary triperfect numbers divisible by `27`
@@ -30,6 +31,8 @@ Statements from Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers o
 Form*, Journal of Integer Sequences 28 (2025), Article 25.4.5.
 `MetaMathlibExt.four_le_factorization_two_of_biunitaryTriperfect` is in
 `MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfect`.
+`MetaMathlibExt.sigmaBiunitary_two_pow_cases` is in
+`MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectSigmaBiunitaryTwoPowCases`.
 
 Following Wall (as quoted in the paper's introduction), a divisor `d` of `n` is biunitary when
 `gcd₁(d, n / d) = 1`, where `gcd₁(a, b)` is the greatest common unitary divisor of `a` and `b`
@@ -62,30 +65,6 @@ Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Cert
 Journal of Integer Sequences 28 (2025), Article 25.4.5, Theorem 1 (`jis-2025-25.4.5-thm-1`). -/
 public theorem_wanted sigmaBiunitary_eq_three_mul_iff_of_twentySeven_dvd (N : ℕ) (hN : 0 < N)
     (h27 : 27 ∣ N) : sigmaBiunitary N = 3 * N ↔ N = 2160
-
-/-- **Prime factors of the biunitary divisor sum of a power of $2$.** Let $e$, $s$ and $\delta$
-be natural numbers with $\delta \in \{0, 1\}$ and $e = 2s - 1 - \delta$, suppose $e \ge 6$ and
-$e \notin \{8, 12\}$, and write $\sigma^{**}$ for the biunitary divisor sum. Then at least one of
-the following holds:
-(a) $\delta = 0$ and $\sigma^{**}(2^e)$ has two distinct prime factors $q_1, q_2$ with
-$5 < q_i \le 2^s - 1$ for $i = 1, 2$;
-(b) $5 \mid \sigma^{**}(2^e)$;
-(c) $\sigma^{**}(2^e)$ has two distinct prime factors $q_1, q_2$ such that each $q_i$ equals
-$2^{s-1} - 1$ or $2^s + 1$ or satisfies $5 < q_i$ and $q_i^2 \le 2^s - 3$, and if some $q_i$
-equals $2^{s-1} - 1$ or $2^s + 1$, then $4 \mid s$ and $\delta = 1$.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 7 (`jis-2025-25.4.5-lem-7`). -/
-public theorem_wanted sigmaBiunitary_two_pow_cases (e s δ : ℕ) (hδ : δ ≤ 1)
-    (hes : e + 1 + δ = 2 * s) (he : 6 ≤ e) (he8 : e ≠ 8) (he12 : e ≠ 12) :
-    (δ = 0 ∧ ∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁.Prime ∧ q₂.Prime ∧ q₁ ∣ sigmaBiunitary (2 ^ e) ∧
-        q₂ ∣ sigmaBiunitary (2 ^ e) ∧ 5 < q₁ ∧ q₁ ≤ 2 ^ s - 1 ∧ 5 < q₂ ∧ q₂ ≤ 2 ^ s - 1) ∨
-      5 ∣ sigmaBiunitary (2 ^ e) ∨
-      (∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁.Prime ∧ q₂.Prime ∧ q₁ ∣ sigmaBiunitary (2 ^ e) ∧
-        q₂ ∣ sigmaBiunitary (2 ^ e) ∧
-        ∀ q ∈ ({q₁, q₂} : Finset ℕ),
-          (q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1 ∨ (5 < q ∧ q ^ 2 ≤ 2 ^ s - 3)) ∧
-            ((q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1) → 4 ∣ s ∧ δ = 1))
 
 end
 
