@@ -13,8 +13,9 @@ public import MathlibExt.Combinatorics.EndpointMapMultigraph.FiniteMultigraph
 /-!
 # Tests for finite multigraphs and cut conductance
 
-A self-loop has weight `1/2` and an edge between two distinct vertices has weight `1`; the
-induced graphs keep the expected vertices, and expanders bound the conductance.
+A self-loop has weight `1/2` and an edge between two distinct vertices has weight `1`; a
+self-loop and each endpoint of an edge have degree `1`; a one-vertex graph has conductance `1`;
+the induced graphs keep the expected vertices, and expanders bound the conductance.
 -/
 
 @[expose] public section
@@ -56,5 +57,39 @@ example (G : FiniteMultigraph) (S : Finset G.Vertex) :
 
 /-- A `φ`-expander has conductance at least `φ`. -/
 example (G : FiniteMultigraph) (φ : ℝ) (h : G.IsExpander φ) : φ ≤ G.conductance := h.2.2
+
+/-- A self-loop counts once: the loop's vertex has degree `1`. -/
+example : loopGraph.degree () = 1 := by
+  simp [FiniteMultigraph.degree, EndpointMapMultigraph.weightedDegree,
+    FiniteMultigraph.loopOnceWeight, loopGraph]
+  norm_num
+  rfl
+
+/-- Each endpoint of a single edge has degree `1`. -/
+example : edgeGraph.degree false = 1 := by
+  simp [FiniteMultigraph.degree, EndpointMapMultigraph.weightedDegree,
+    FiniteMultigraph.loopOnceWeight, edgeGraph]
+  rfl
+
+/-- A one-vertex graph has no admissible cut, so its conductance is `1`. -/
+example : loopGraph.conductance = 1 := by
+  classical
+  unfold FiniteMultigraph.conductance
+  dsimp only
+  split_ifs with hne
+  swap
+  · rfl
+  exfalso
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨⟨S, hS⟩, -, -⟩ := Finset.mem_image.mp hx
+  have h := (Finset.mem_filter.mp hS).2
+  simp only [FiniteMultigraph.IsAdmissibleCut] at h
+  obtain ⟨h1, h2⟩ := h
+  rcases Finset.eq_empty_or_nonempty S with rfl | ⟨u, hu⟩
+  · simp [FiniteMultigraph.volume, EndpointMapMultigraph.volume] at h1
+  · have hS' : S = Finset.univ := Finset.eq_univ_of_forall fun w => by
+      cases w; cases u; exact hu
+    subst hS'
+    simp [FiniteMultigraph.volume, EndpointMapMultigraph.volume] at h2
 
 end EndpointMapMultigraphFiniteMultigraphTest

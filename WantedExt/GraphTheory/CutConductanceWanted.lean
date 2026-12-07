@@ -17,23 +17,17 @@ namespace WantedExt.GraphTheory.CutConductance
 
 open EndpointMapMultigraph
 
-/-- Cut conductance and expansion use the loop-once degrees and positive-volume cuts of
-`EndpointMapMultigraph.FiniteMultigraph`. For every finite undirected multigraph, the degree
-equals the number of incident edges, including each self-loop once. At each vertex of `S`, the
-number of added self-loops is `deg_G(v) - deg_{G[S]}(v)`, so the completed induced graph
-preserves the original degree.
-Its conductance is at most that of the ordinary induced graph. Both conductances use the
-empty-cut-family value `1`; isolated vertices are not positive-volume cuts. Near expansion
-counts all cut edges in the original graph, including edges leaving the enclosing set.
-
-The value `1` for an empty cut family is a convention of this formalization; the source sets
-conductance `1` only for a single vertex.
+/-- **Cut conductance and degree-preserving induced subgraphs.** For every finite multigraph `G`:
+* every vertex `v` has degree equal to the number of edges incident to `v`, a self-loop counted
+  once;
+* for every vertex set `S` and `v ∈ S`, `boundaryDegree S v = deg_G(v) - deg_{G[S]}(v)`;
+* for every vertex set `S` and `v ∈ S`, the degree of `v` in the degree-preserving induced graph
+  `G{S}` equals `deg_G(v)`;
+* for every vertex set `S`, the conductance of `G{S}` is at most that of `G[S]`.
 
 Sources: T. Saranurak and D. Wang, *Expander decomposition and pruning: faster, stronger, and
 simpler*, Proc. SODA 2019, pp. 2616–2635, doi:10.1137/1.9781611975482.162, §1 with footnote 1
-and Definition 3.1 in §3.1; arXiv:1812.08958v2;
-Ravi Kannan, Santosh Vempala, and Adrian Vetta, *On Clusterings: Good, Bad and Spectral*,
-J. ACM 51(3), 2004. -/
+and Definition 3.1 in §3.1; arXiv:1812.08958v2. -/
 public theorem_wanted cutConductanceAndDegreePreservingInducedSubgraphs
     (G : FiniteMultigraph) :
     (∀ v : G.Vertex, G.degree v =
