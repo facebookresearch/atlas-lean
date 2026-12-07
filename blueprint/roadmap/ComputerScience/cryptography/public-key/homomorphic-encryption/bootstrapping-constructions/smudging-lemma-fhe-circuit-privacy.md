@@ -26,11 +26,13 @@ In FHE circuit-privacy constructions, adding super-polynomially larger uniform s
 
 For (1), both $U$ and $e + U$ place probability mass $1 / (2 B_{\mathrm{sm}} + 1)$ on every point of their respective support intervals of size $2 B_{\mathrm{sm}} + 1$. The symmetric difference between $I$ and $e + I$ has at most $2|e|$ points, so half the $\ell_1$-distance is at most $|e| / (2 B_{\mathrm{sm}} + 1) \le B / B_{\mathrm{sm}}$. Part (2) follows by subadditivity of statistical distance across $m$ independent product coordinates.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Statistical distance bounds advantage](../../../security-games/games-and-advantages/advantage-map-le-dist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Statistical distance bounds advantage](../../../security-games/games-and-advantages/advantage-map-le-dist.md)
 - [Hybrid argument](../../../security-games/games-and-advantages/advantage-le-sum.md)
