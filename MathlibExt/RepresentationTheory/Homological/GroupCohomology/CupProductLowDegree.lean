@@ -26,7 +26,7 @@ H¹(G,A) ⊗ H¹(G,B) → H²(G,A ⊗ B) agrees with the bilinear low-degree cup
 The degree-(1,2) pairing also agrees with `cupOneTwo`, induced by the cocycle
 `(g,h,j) ↦ x(g) ⊗ g·y(h,j)`. On one-cocycle representatives x and y, both degree-(1,1)
 products give the class of
-(g,h) ↦ x(g) ⊗ g·y(h). The comparison uses the native cycle inclusions and homology projections.
+(g,h) ↦ x(g) ⊗ g·y(h). The comparison uses cycle inclusions and homology projections.
 -/
 
 @[expose] public section
@@ -94,7 +94,8 @@ theorem cup_one_one_eq_tensorLift (A B : Rep k G) :
   simpa only [TensorProduct.lift.tmul] using cup_one_one_eq_cupOneOne A B a b
 
 private theorem pairCycles_one_two
-    (G : Type u) [Group G] (k : Type u) [CommRing k] (A B : Rep k G) (x : cocycles₁ A) (y : cocycles₂ B) :
+    (G : Type u) [Group G] (k : Type u) [CommRing k] (A B : Rep k G)
+    (x : cocycles₁ A) (y : cocycles₂ B) :
     ((inhomogeneousCupPairing G k A B).pairCycles 1 2).hom
         ((isoCocycles₁ A).inv x ⊗ₜ[k] (isoCocycles₂ B).inv y) =
       (isoCocycles₃ (A ⊗ B)).inv (cupCocycleOneTwo A B x y) := by
