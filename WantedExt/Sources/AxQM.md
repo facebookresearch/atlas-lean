@@ -21,7 +21,9 @@ statement keeps its AxQM docstring and source context (`open`s, section variable
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
 replaced (Exercise 12.27, documented in its docstring), and `generalized_klein_inequality`
 (Problem 11.1) takes its section's finite dimension as a binder, as AxQM's `theorem` assumes it,
-with its docstring restated to give its hypotheses. A stratified audit of 40 AxQM tasks
+with its docstring restated to give its hypotheses; the docstring of the proved
+`commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (Theorem 2.2) is rewritten to state its
+scalars and limit its source's credit. A stratified audit of 40 AxQM tasks
 found 36 faithful to their book items, 3 with minor issues, 1 vacuous (Exercise 12.38, not
 ported), and none false. Each ported statement was also read against its cited item and checked
 for a short Mathlib proof; statements with one are listed under "Not ported" below.
@@ -90,7 +92,7 @@ remain with its rights holders, and nothing granted above extends to them.
 
 | declaration | source file | authoritative source | Lean variant/scope |
 |---|---|---|---|
-| commute_iff_exists_orthonormalBasis_forall_apply_eq_smul | MathlibExt/Analysis/InnerProductSpace/SimultaneousDiagonalization.lean | Nielsen and Chuang, Theorem 2.2; AxQM `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (`AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
+| commute_iff_exists_orthonormalBasis_forall_apply_eq_smul | MathlibExt/Analysis/InnerProductSpace/SimultaneousDiagonalization.lean | Nielsen and Chuang, Theorem 2.2; AxQM `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` (`AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted`; docstring rewritten to state the scalars and limit the source's credit |
 | isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |
 | isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie | MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean | Nielsen and Chuang, Exercise 4.49; AxQM `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` (`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement, proved; first ported as a `theorem_wanted` |

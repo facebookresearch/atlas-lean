@@ -17,9 +17,10 @@ Authors: Winston Yin, Frank Koppens
 The adapted portion is the statement of `commute_iff_exists_orthonormalBasis_forall_apply_eq_smul`
 and its docstring, which AxQM states, without proof, as
 `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul`. Changes made: the
-theorem is renamed into this file's namespace; its docstring ends with a `Source:` paragraph, as
-when the statement was first ported as a wanted statement; the proof is new. The attribution notices
-of AxQM's NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+theorem is renamed into this file's namespace; its docstring is rewritten to state the scalars and
+what symmetry means and to limit the source's credit, and ends with a `Source:` paragraph; the
+proof is new. The attribution notices of AxQM's NOTICE file that pertain to this statement are
+reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -59,14 +60,16 @@ open Module.End
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] {A B : E →ₗ[𝕜] E}
 
-/-- **Simultaneous diagonalization theorem** (Nielsen & Chuang, *Quantum Computation and Quantum
-Information*, Theorem 2.2). Two symmetric operators `A` and `B` on a finite-dimensional inner
-product space commute if and only if there is an orthonormal basis of common eigenvectors — an
-orthonormal basis with respect to which both `A` and `B` are diagonal. (Over `𝕜 = ℂ`, `IsSymmetric`
-is Hermiticity, recovering the textbook statement.)
+/-- **Simultaneous diagonalization theorem.** Let $E$ be a finite-dimensional inner product space
+over the real or the complex numbers, and let $A$ and $B$ be symmetric linear operators on $E$:
+$\langle Ax, y\rangle = \langle x, Ay\rangle$ and $\langle Bx, y\rangle = \langle x, By\rangle$
+for all $x, y \in E$. Then $A$ and $B$ commute if and only if there is an orthonormal basis of $E$
+of common eigenvectors of $A$ and $B$, that is, an orthonormal basis with respect to which both $A$
+and $B$ are diagonal.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 2.2;
-formalized by Axiomatic AI as
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, 2000, Theorem 2.2, p. 77, which states the complex case, for Hermitian
+operators; the real case is derived here. Formalized by Axiomatic AI as
 `LinearMap.IsSymmetric.commute_iff_exists_orthonormalBasis_forall_apply_eq_smul` in
 `AxQM/ToMathlib/Analysis/InnerProductSpace/JointEigenspace.lean` (Axiomatic-AI/AxQM, branch
 `independent`, 2ccf167; difficulty band small).
