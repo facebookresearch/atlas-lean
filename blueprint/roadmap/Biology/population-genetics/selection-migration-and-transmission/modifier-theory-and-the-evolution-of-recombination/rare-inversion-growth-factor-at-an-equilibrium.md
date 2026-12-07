@@ -28,18 +28,6 @@ $$\lambda = \frac{(1 - m)\,w_1}{\bar w^*}.$$
 Then $\lambda > 1$ when recombination decreases the frequency of $AB$, that is, when $x_1^* < y_1^*$, and
 $\lambda = 1$ when $r = 0$.
 
-## Depends on
-
-- [One generation of haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
-- [Mean fitness of a population](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md)
-- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
-
-## Proof depends on
-
-- [Classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
-- [Positivity of mean fitness on the simplex](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-pos.md)
-- [Haploid selection preserves total frequency one](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/sum-select.md)
-
 ## Proof sketch
 
 This argument is the page's own. Since the $w_i$ are positive and $z^*$ is a probability vector,
@@ -82,6 +70,18 @@ Derived here; no cited source states the following.
   when $rD^* = 0$. For $r > 0$ the sign of $\lambda - 1$ is the sign of $D^*$.
 - The identity for $\lambda$, its proof and the signs above use only the positivity of the viabilities, so
   they hold for any viabilities $w_1, w_2, w_3, w_4 > 0$.
+
+Statement prerequisites:
+
+- [One generation of haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Mean fitness of a population](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness.md)
+- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
+
+Proof prerequisites:
+
+- [Classical form of the recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+- [Positivity of mean fitness on the simplex](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-pos.md)
+- [Haploid selection preserves total frequency one](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/sum-select.md)
 
 ## Sources
 
