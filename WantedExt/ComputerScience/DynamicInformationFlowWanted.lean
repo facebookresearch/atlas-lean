@@ -30,7 +30,9 @@ background; the recursive value relation below is the page's distinct H-equivale
 
 namespace Cslib.Security.InformationFlow.UniversalLabelling
 
-/-- The eight expression forms of the reference lambda calculus. -/
+/-- Expressions of the reference lambda calculus: variables, constants, abstractions `λx.e`,
+application, reference allocation `ref e`, dereference `!e`, assignment `e₁ := e₂` and labelling
+`⟨k⟩e`. -/
 inductive Expr (L C : Type*) where
   | var (x : Nat)
   | const (c : C)
@@ -64,7 +66,9 @@ abbrev Env (L C : Type*) := Nat → Option (Value L C)
 /-- Stores are partial maps from addresses to values. -/
 abbrev Store (L C : Type*) := Nat → Option (Value L C)
 
-/-- Value H-equivalence, including identical labels on the closure clause. -/
+/-- Value H-equivalence: two values are H-equivalent if they are equal, if both labels are at least
+`H`, or if they are closures with the same variable, body and label whose environments have the same
+domain and are pointwise H-equivalent. -/
 inductive ValueEquiv {L C : Type*} [LE L] (H : L) : Value L C → Value L C → Prop where
   | equal (v : Value L C) : ValueEquiv H v v
   | high (v₁ v₂ : Value L C) (h₁ : H ≤ v₁.label) (h₂ : H ≤ v₂.label) :
@@ -77,7 +81,7 @@ inductive ValueEquiv {L C : Type*} [LE L] (H : L) : Value L C → Value L C → 
 def EnvEquiv {L C : Type*} [LE L] (H : L) (θ₁ θ₂ : Env L C) : Prop :=
   ∀ x, Option.Rel (ValueEquiv H) (θ₁ x) (θ₂ x)
 
-/-- Compatibility constrains only addresses present in both stores. -/
+/-- Two stores are H-compatible if the values they hold at every common address are H-equivalent. -/
 def StoreCompatible {L C : Type*} [LE L] (H : L) (σ₁ σ₂ : Store L C) : Prop :=
   ∀ a v₁ v₂, σ₁ a = some v₁ → σ₂ a = some v₂ → ValueEquiv H v₁ v₂
 
