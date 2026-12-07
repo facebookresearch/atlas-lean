@@ -135,9 +135,9 @@ def degreeZeroFiberCokernelIso : cokernel ((degreeZeroFiber f).d 0 1) ≅ cokern
 def degreeZeroFiberHomologyZeroIso : (degreeZeroFiber f).homology 0 ≅ kernel f := by
   have hprev : (degreeZeroFiber f).d (-1) 0 = 0 :=
     (isZero_degreeZeroFiber_X f (-1) (by omega) (by omega)).eq_of_src _ _
-  let eH := (degreeZeroFiber f).isoHomologyπ (i := -1) (j := 0) (by rfl) hprev
+  let eH := (degreeZeroFiber f).isoHomologyπ (i := -1) (j := 0) ((ComplexShape.up ℤ).prev_eq' (by rfl)) hprev
   let eK := IsLimit.conePointUniqueUpToIso
-    ((degreeZeroFiber f).cyclesIsKernel (i := 0) (j := 1) (by rfl))
+    ((degreeZeroFiber f).cyclesIsKernel (i := 0) (j := 1) ((ComplexShape.up ℤ).next_eq' (by rfl)))
     (kernelIsKernel ((degreeZeroFiber f).d 0 1))
   exact eH.symm ≪≫ eK ≪≫ degreeZeroFiberKernelIso f
 
@@ -145,9 +145,9 @@ def degreeZeroFiberHomologyZeroIso : (degreeZeroFiber f).homology 0 ≅ kernel f
 def degreeZeroFiberHomologyOneIso : (degreeZeroFiber f).homology 1 ≅ cokernel f := by
   have hnext : (degreeZeroFiber f).d 1 2 = 0 :=
     (isZero_degreeZeroFiber_X f 2 (by omega) (by omega)).eq_of_tgt _ _
-  let eH := (degreeZeroFiber f).isoHomologyι (i := 1) (j := 2) (by rfl) hnext
+  let eH := (degreeZeroFiber f).isoHomologyι (i := 1) (j := 2) ((ComplexShape.up ℤ).next_eq' (by rfl)) hnext
   let eQ := IsColimit.coconePointUniqueUpToIso
-    ((degreeZeroFiber f).opcyclesIsCokernel (i := 0) (j := 1) (by rfl))
+    ((degreeZeroFiber f).opcyclesIsCokernel (i := 0) (j := 1) ((ComplexShape.up ℤ).prev_eq' (by rfl)))
     (cokernelIsCokernel ((degreeZeroFiber f).d 0 1))
   exact eH ≪≫ eQ ≪≫ degreeZeroFiberCokernelIso f
 
