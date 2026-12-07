@@ -8,4 +8,6 @@
 - [Solutions of a HEYAWAKE grid](solves.md)
 - [Feasible HEYAWAKE instances](heyawake-feasible.md)
 - [HEYAWAKE as a decision problem](heyawake-dec.md)
+- [HEYAWAKE belongs to NP](heyawake-mem-np.md)
+- [SAT reduces to HEYAWAKE](sat-dec-poly-many-one-red-heyawake.md)
 - [HEYAWAKE is NP-complete](heyawake-np-complete.md)

@@ -6,6 +6,6 @@ $$U = \sum_{i=1}^{m} \sum_{j=1}^{n} \Big(\mathbf 1[Y_j < X_i] + \tfrac12\, \math
 
 be the Mann–Whitney statistic, with ties counted one half. Then
 
-$$\mathbb{E}[U] = mn \int\!\!\int k(a,b)\, d\mu_Y(b)\, d\mu_X(a) = mn\Big(P(Y < X) + \tfrac12 P(Y = X)\Big),$$
+$$\mathbb{E}[U] = mn \int\!\!\int k(a,b)\, d\mu_Y(b)\, d\mu_X(a),$$
 
-where $k(a,b) = \mathbf 1[b < a] + \tfrac12 \mathbf 1[b = a]$ and $X \sim \mu_X$, $Y \sim \mu_Y$ are independent.
+where $k(a,b) = \mathbf 1[b < a] + \tfrac12 \mathbf 1[b = a]$.

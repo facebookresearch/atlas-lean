@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Dynamics.ToricSteadyStates
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -161,5 +162,139 @@ example : ¬ ∃ x : Fin 2 → ℝ, (∀ s, 0 < x s) ∧ massActionField paralle
   have hx₀ : x 0 = 2 := by linarith
   rw [hx₀] at h₁
   linarith [hx 1]
+
+open Domains.Biology.Dynamics.ToricSteadyStates
+
+private def productY (i s : Fin 2) : ℕ := ![![0, 0], ![1, 1]] i s
+
+private noncomputable def productRates : Fin 2 → Fin 2 → ℝ := ![![0, 1], ![1, 0]]
+
+private theorem product_sigma (w : Fin 2 → ℝ) (s : Fin 2) :
+    sigmaMap productY productRates w s = w 0 - w 1 := by
+  fin_cases s <;> rw [sigmaMap_apply] <;>
+    norm_num [productY, productRates, Fin.sum_univ_two, sub_eq_add_neg]
+
+private theorem product_mem_ker (w : Fin 2 → ℝ) :
+    w ∈ LinearMap.ker (sigmaMap productY productRates) ↔ w 0 = w 1 := by
+  rw [LinearMap.mem_ker, funext_iff]
+  simp only [product_sigma, Pi.zero_apply, sub_eq_zero, forall_const]
+
+private noncomputable def productBasis :
+    Module.Basis Unit ℝ (LinearMap.ker (sigmaMap productY productRates)) :=
+  (Module.Basis.singleton Unit ℝ).map
+    { toFun := fun a => ⟨fun _ => a, (product_mem_ker _).mpr rfl⟩
+      invFun := fun w => w.val 0
+      left_inv := fun _ => rfl
+      right_inv := fun w => Subtype.ext (funext fun i => by
+        fin_cases i
+        · rfl
+        · exact (product_mem_ker _).mp w.property)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+
+private theorem productBasis_apply (i : Unit) (c : Fin 2) :
+    (productBasis i : Fin 2 → ℝ) c = 1 := by
+  simp only [productBasis, Module.Basis.map_apply, Module.Basis.singleton_apply]
+  rfl
+
+-- With basis vector (1,1) and complexes (0,0), (1,1), the binomial is x₀ x₁ = 1.
+private theorem product_binomial (x : Fin 2 → ℝ) (hx : ∀ s, 0 < x s) :
+    SolvesBinomials productY productBasis (fun _ => ()) x ↔ x 0 * x 1 = 1 := by
+  rw [solvesBinomials_iff_monomial_ratios _ _ _ _ hx (by simp [productBasis_apply])]
+  constructor
+  · intro h
+    simpa [productBasis_apply, productY, Fin.prod_univ_two] using h 0 1 rfl
+  · intro h c c' _
+    fin_cases c <;> fin_cases c' <;> simp [productBasis_apply, productY, Fin.prod_univ_two, h]
+
+-- Compute the positive locus and the uniqueness of its first-coordinate parameter
+-- independently of the theorem under test.
+example (x : Fin 2 → ℝ) (hx : ∀ s, 0 < x s) :
+    SolvesBinomials productY productBasis (fun _ => ()) x ↔
+      ∃! t : ℝ, 0 < t ∧ x = ![t, t⁻¹] := by
+  rw [product_binomial x hx]
+  constructor
+  · intro h
+    have hinv : (x 0)⁻¹ = x 1 := inv_eq_of_mul_eq_one_right h
+    refine ⟨x 0, ⟨hx 0, funext fun i => ?_⟩, ?_⟩
+    · fin_cases i <;> simp [hinv]
+    · intro t ht
+      exact (congrFun ht.2 0).symm
+  · rintro ⟨t, ⟨ht, rfl⟩, _⟩
+    simpa using mul_inv_cancel₀ ht.ne'
+
+private def productA (_ : Unit) (s : Fin 2) : ℤ := ![1, -1] s
+
+-- Signed powers in the parametrization give (2,1/2) at parameter 2.
+example : (fun s : Fin 2 => ∏ w : Unit, (2 : ℝ) ^ productA w s) = ![2, 1 / 2] := by
+  funext s
+  fin_cases s <;> norm_num [productA, Fintype.prod_unique]
+
+private theorem product_ker (v : Fin 2 → ℝ) :
+    (∀ w, ∑ s, (productA w s : ℝ) * v s = 0) ↔
+      v ∈ Submodule.span ℝ {u | ∃ c c' : Fin 2, u = fun s => (productY c' s : ℝ) - productY c s} := by
+  have hrow (w : Unit) : ∑ s, (productA w s : ℝ) * v s = v 0 - v 1 := by
+    norm_num [productA, Fin.sum_univ_two, sub_eq_add_neg]
+  simp only [hrow, sub_eq_zero, forall_const]
+  constructor
+  · intro h
+    let d (s : Fin 2) : ℝ := (productY 1 s : ℝ) - productY 0 s
+    have hd : d ∈ Submodule.span ℝ
+        {u | ∃ c c' : Fin 2, u = fun s => (productY c' s : ℝ) - productY c s} :=
+      Submodule.subset_span ⟨0, 1, rfl⟩
+    suffices v = v 0 • d by
+      nth_rw 1 [this]
+      exact Submodule.smul_mem _ _ hd
+    funext s
+    fin_cases s <;> simp [d, productY, ← h]
+  · intro h
+    refine Submodule.span_induction (p := fun u _ => u 0 = u 1) ?_ ?_ ?_ ?_ h
+    · rintro _ ⟨c, c', rfl⟩
+      fin_cases c <;> fin_cases c' <;> norm_num [productY]
+    · rfl
+    · intro u v _ _ hu hv
+      simp only [Pi.add_apply, hu, hv]
+    · intro a u _ hu
+      simp only [Pi.smul_apply, hu]
+
+-- Isolate the defining equation of Condition 3.1: it has no public introduction lemma.
+private theorem product_condition31
+    (h : ∀ c : Fin 2, (productBasis () : Fin 2 → ℝ) c ≠ 0) :
+    Condition31 productY productRates productBasis (fun _ => ()) := by
+  unfold Condition31
+  rintro ⟨⟩ c
+  exact ⟨fun _ => rfl, fun _ => h c⟩
+
+-- Client: the theorem yields a positive parameter for the independently checked point (2,1/2).
+example : ∃ t : Unit → ℝ, (∀ w, 0 < t w) ∧
+    (![2, 1 / 2] : Fin 2 → ℝ) = fun s => ∏ w, t w ^ productA w s := by
+  have h31 : Condition31 productY productRates productBasis (fun _ => ()) := by
+    apply product_condition31
+    simp [productBasis_apply]
+  have hκ (c c' : Fin 2) : 0 ≤ productRates c c' := by
+    fin_cases c <;> fin_cases c' <;> norm_num [productRates]
+  have hbase : massActionField productY productRates (fun _ => 1) = 0 := by
+    rw [massActionField_eq_sigmaMap]
+    funext s
+    rw [product_sigma]
+    simp
+  obtain ⟨h34, h36⟩ := (exists_pos_steadyState_iff productY hκ productBasis
+    (fun _ => ()) h31).mp ⟨fun _ => 1, fun _ => zero_lt_one, hbase⟩
+  have hA : LinearIndependent ℝ fun w s => (productA w s : ℝ) := by
+    rw [linearIndependent_unique_iff]
+    intro h
+    simpa [productA] using congrFun h 0
+  have hker (v : Fin 2 → ℝ) :
+      (∀ w, ∑ s, (productA w s : ℝ) * v s = 0) ↔
+        v ∈ Submodule.span ℝ {u | ∃ c c' : Fin 2, (fun _ : Fin 2 => ()) c = (fun _ => ()) c' ∧
+          u = fun s => (productY c' s : ℝ) - productY c s} := by
+    simpa only [true_and] using product_ker v
+  have hp (s : Fin 2) : 0 < (![2, 1 / 2] : Fin 2 → ℝ) s := by
+    fin_cases s <;> norm_num
+  have hs : SolvesBinomials productY productBasis (fun _ => ()) ![2, 1 / 2] := by
+    rw [product_binomial _ hp]
+    norm_num
+  simpa only [one_mul] using ((pos_solutions_eq_monomial_image productY hκ productBasis
+    (fun _ => ()) h31 h34 h36 productA hA hker (fun _ => zero_lt_one) hbase).1 _ hp).mp hs
 
 end DomainsTest.Biology.Dynamics.ToricSteadyStates

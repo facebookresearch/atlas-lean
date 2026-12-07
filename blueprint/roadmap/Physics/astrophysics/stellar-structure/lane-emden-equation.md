@@ -16,15 +16,7 @@ $$
 
 In that case $m(\alpha\xi) = -4\pi\alpha^3\rho_c\,\xi^2\theta'(\xi)$.
 
-The structure depends on $K$, $\rho_c$ and $G$ only through the scales $\alpha$ and $\rho_c$: one solution $\theta$ of the dimensionless problem describes the whole family of polytropes of index $n$. The equation of state is mechanical only; it ties pressure to density without reference to temperature.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The density and the mass depend on $K$, $\rho_c$ and $G$ only through the scales $\alpha$ and $\rho_c$, and the pressure also carries the scale $K\rho_c^{1 + 1/n}$: one solution $\theta$ of the dimensionless problem describes the whole family of polytropes of index $n$. The equation of state is mechanical only; it ties pressure to density without reference to temperature.
 
 ## Expansion
 

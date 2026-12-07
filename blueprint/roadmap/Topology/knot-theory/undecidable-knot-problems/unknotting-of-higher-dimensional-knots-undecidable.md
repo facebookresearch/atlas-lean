@@ -23,5 +23,5 @@ The proof reduces the halting problem to triviality of knots. Kervaire showed th
 
 ## Sources
 
-- Bjorn Poonen, *Undecidable problems: a sampler*, in: Interpreting Gödel: Critical Essays (J. Kennedy, ed.), Cambridge University Press, 2014, pp. 211–241, https://doi.org/10.1017/CBO9780511756306.015, read in the copy arXiv:1204.0299v2, where the definitions, the statement and the classical and $2$-dimensional cases are in Section 7.3 ("Knot theory").
+- Bjorn Poonen, *Undecidable problems: a sampler*, in: Interpreting Gödel: Critical Essays (J. Kennedy, ed.), Cambridge University Press, 2014, pp. 211–241, https://doi.org/10.1017/CBO9780511756306.015, read in the copy arXiv:1204.0299v2, where the definitions, the statement and the classical and $2$-dimensional cases are in Section 7.3 ("Knot theory"), pp. 11–12 of that copy.
 - Alexander Nabutovsky and Shmuel Weinberger, *Algorithmic unsolvability of the triviality problem for multidimensional knots*, Comment. Math. Helv. 71 (1996), no. 1, 426–434, https://doi.org/10.1007/BF02566428, read in the scan of the published article at http://math.uchicago.edu/~shmuel/NW-knots.pdf: Theorem 1 on p. 426 (the statement and the input formats), its proof on pp. 427–429 and Lemma 2 on p. 429, proved on pp. 429–431.

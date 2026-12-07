@@ -19,12 +19,14 @@ import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResi
 For an odd prime $p$ and a natural number $l \le p-1$, set $k=(p-1)/2$. For
 $1 \le n \le p$, the scaled Göbel term $n g_{k,l}(n)$ and the residue walk from $l$
 have the same residue modulo $p$. In particular, $g_{k,l}(p)$ is $p$-integral
-exactly when the walk ends at $0$ or $p$.
+exactly when the walk ends at $0$ or $p$. When $p \equiv 1 \pmod 4$ and $l < p$ is odd,
+the diagonal comparison forces the walk to end at $p$, giving $p$-integrality.
 
 ## References
 
 * Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel Sequences*,
-  Journal of Integer Sequences **29** (2026), Article 26.3.8, pp. 1–25, Definition 5 and Lemma 6.
+  Journal of Integer Sequences **29** (2026), Article 26.3.8, pp. 1–25. See Definition 5 and
+  Lemma 6 (p. 6), Proposition 9 (p. 7), and Theorem 1(b), odd case (p. 4; proof on p. 8).
 -/
 
 namespace MetaMathlibExt
@@ -178,5 +180,25 @@ public theorem gobelSequence_half_pred_congruent_residue_walk
     · have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
       rw [or_iff_right (mul_ne_zero hp0 hgp), padicValRat.mul hp0 hgp, padicValRat.self hp.one_lt]
       omega
+
+/-- **Odd starting values give a $p$-integral $p$-th term when $p \equiv 1 \pmod 4$.** Let $p$ be
+a prime with $p \equiv 1 \pmod 4$, write $k = (p-1)/2$, and let $g_{k,l}$ denote the
+$(k,l)$-Göbel sequence. Then for every odd natural number $l < p$, the term $g_{k,l}(p)$ lies in
+the localization $\mathbb{Z}_{(p)}$, that is, its $p$-adic valuation is nonnegative.
+
+Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-
+Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Theorem 1(b), odd
+case. -/
+public theorem gobelSequence_half_pred_mem_localization_of_one_mod_four_of_odd
+    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 1) :
+    ∀ l, Odd l → l < p → 0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p) := by
+  intro l hlodd hlp
+  have hpodd : Odd p := ⟨p / 2, by omega⟩
+  have hzig := diagonal_isZigzagBelow_gobelResidueWalk_of_odd p l hp hpodd hlodd hlp
+  have hlow : p ≤ gobelResidueWalk p l p := by
+    exact_mod_cast hzig.le hp.pos le_rfl
+  have hwalk := le_antisymm (gobelResidueWalk_le p l hlp p) hlow
+  exact (gobelSequence_half_pred_congruent_residue_walk p l hp hpodd (by omega)).2.mpr
+    (Or.inr hwalk)
 
 end MetaMathlibExt

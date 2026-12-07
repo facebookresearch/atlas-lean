@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Nat.PadicValNat
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Data.Nat.PadicValNat
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 
 /-!
@@ -20,19 +20,25 @@ import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 The maximal power of the base dividing a positive integer determines its exponent.
 Dividing the remaining factor by the base determines the block and its nonzero residue.
 
-For a natural base $B \ge 2$, a complex parameter $q$, and a sequence of complex coefficients,
-the parametric identity assumes summability of the weighted nonmultiples (indexed by exponent,
-block and residue) and of the weighted multiples (indexed by exponent and block). At an index
-of divisibility exponent $v$, the first family gives one term of weight $q^v$, and the second
-gives terms of weights $q^j(q-1)$ for $0 \le j < v$. Subtracting the finite geometric sum of
-these weights leaves one, even at $q = 1$.
+For a natural base $B \ge 2$, two complex weight functions, and complex coefficients, the
+weighted identity assumes summability of both weighted families: nonmultiples indexed by
+exponent, block and residue, and multiples indexed by exponent and block. At an index of
+exponent $v$, the nonmultiples contribute the first weight at $v$ once, and the multiples
+contribute the second weight at each $0 \le j < v$.
+
+The parametric identity takes the weights to be $q^j$ and $-q^j(q-1)$ for a complex parameter $q$,
+with the same summability requirements. Finite geometric cancellation leaves a coefficient of
+one at every positive index, even at $q = 1$.
 
 ## References
 
 * Christophe Vignat and Michael Milgram, *Curious Multisection Identities by Index Factorization*,
   Journal of Integer Sequences 27 (2024), Article 24.5.5, pp. 1–37. Proposition 7, equations (44)
-  and (46), gives the two identities in product form; the proof of equation (53) in Section 4
-  gives the regrouping by divisibility exponent.
+  and (46), gives the two parametric and multiples-regrouping identities in product form.
+  Proposition 8, equation (53), gives the weighted identity in sum form and proves it by counting
+  occurrences at each divisibility exponent.
+* The proof of the weighted identity adapts the regrouping from the original proof of
+  `tsum_baseAdic_parametric_multisection` in `MathlibExt.Analysis.Series.BaseAdicMultiples`.
 * The multiple-index equivalence generalizes `evenEquiv` in
   `MathlibExt.Analysis.Series.TwoAdicDoubleMultisection`, which uses the same finite fibers in
   `tsum_twoAdic_parametric_multisection`.
@@ -166,6 +172,58 @@ public theorem tsum_baseAdic_multiples_regroup (B : ℕ) (hB : 2 ≤ B) (c : ℕ
   simp only [Function.comp_def, indexEquiv_summand] at h
   exact (h.prod_fiberwise fun _ => hasSum_fintype _).tsum_eq
 
+/-- **Weighted base-B multisection of a series.** Let $B \ge 2$ be a natural number, let
+$\varphi, \chi : \mathbb{N} \to \mathbb{C}$ be weights and let $(c_m)_{m \ge 1}$ be a sequence
+of complex numbers, and for $m \ge 1$ let $\nu_B(m)$ be the largest $k$ with $B^k \mid m$.
+Suppose that the family $\varphi(j) c_{(Bn-k) B^j}$ indexed by the triples $(j, n, k)$ with
+$j \ge 0$, $n \ge 1$ and $1 \le k \le B - 1$ is summable, and that the family
+$\chi(j) c_{Bn \cdot B^j}$ indexed by the pairs $(j, n)$ with $j \ge 0$ and $n \ge 1$ is
+summable. Then
+$$\sum_{j \ge 0,\, n \ge 1} \Bigl( \sum_{k=1}^{B-1} \varphi(j) c_{(Bn-k) B^j} +
+\chi(j) c_{Bn \cdot B^j} \Bigr) = \sum_{m \ge 1} \Bigl( \varphi(\nu_B(m)) +
+\sum_{k < \nu_B(m)} \chi(k) \Bigr) c_m.$$
+
+Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
+Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
+Proposition 8, base-`b` sum form (`jis-2024-24.5.5-prop-8`). -/
+public theorem tsum_baseAdic_weighted_multisection (B : ℕ) (hB : 2 ≤ B)
+    (φ χ c : ℕ → ℂ)
+    (hlow : Summable fun x : ℕ × ℕ × Fin (B - 1) =>
+      φ x.1 * c ((B * (x.2.1 + 1) - (x.2.2 + 1)) * B ^ x.1))
+    (htop : Summable fun x : ℕ × ℕ => χ x.1 * c (B * (x.2 + 1) * B ^ x.1)) :
+    ∑' x : ℕ × ℕ, (∑ i : Fin (B - 1), φ x.1 * c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)
+        + χ x.1 * c (B * (x.2 + 1) * B ^ x.1))
+      = ∑' m : ℕ, (φ (padicValNat B (m + 1))
+          + ∑ k ∈ Finset.range (padicValNat B (m + 1)), χ k) * c (m + 1) := by
+  let f (x : (ℕ × ℕ) × Fin (B - 1)) :=
+    φ x.1.1 * c ((B * (x.1.2 + 1) - (x.2 + 1)) * B ^ x.1.1)
+  have hf : Summable f := ((Equiv.prodAssoc ℕ ℕ (Fin (B - 1))).hasSum_iff.mpr hlow.hasSum).summable
+  have hrows : HasSum (fun x : ℕ × ℕ =>
+      ∑ i : Fin (B - 1), φ x.1 * c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)) (∑' x, f x) :=
+    hf.hasSum.prod_fiberwise fun _ => hasSum_fintype _
+  -- Each positive index occurs once in the nonzero residue classes.
+  have hlowGrouped : HasSum (fun m : ℕ => φ (padicValNat B (m + 1)) * c (m + 1))
+      (∑' x, f x) := by
+    refine ((indexEquiv hB).symm.hasSum_iff.mpr hf.hasSum).congr_fun fun m => ?_
+    change _ = f ((indexEquiv hB).symm m)
+    dsimp only [f]
+    rw [← indexEquiv_index hB, Equiv.apply_symm_apply]
+    rfl
+  -- In the multiples, the fiber over each index consists of the exponents below its valuation.
+  have htopGrouped : HasSum (fun m : ℕ =>
+      (∑ j : Fin (padicValNat B (m + 1)), χ j) * c (m + 1))
+      (∑' x : ℕ × ℕ, χ x.1 * c (B * (x.2 + 1) * B ^ x.1)) := by
+    refine (((multipleIndexEquiv hB).symm.hasSum_iff.mpr htop.hasSum).sigma
+      fun _ => hasSum_fintype _).congr_fun fun m => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    dsimp only [Function.comp_apply]
+    rw [← multipleIndexEquiv_index hB, Equiv.apply_symm_apply]
+    rfl
+  refine (hrows.add htop.hasSum).tsum_eq.trans ?_
+  refine ((hlowGrouped.add htopGrouped).congr_fun fun m => ?_).tsum_eq.symm
+  rw [Fin.sum_univ_eq_sum_range, add_mul]
+
 /-- **Parametric base-B multisection of a series.** Let $B \ge 2$ be a natural number, let $q$
 be a complex number and let $(c_m)_{m \ge 1}$ be a sequence of complex numbers. Suppose that the
 family $q^j c_{(Bn-k) B^j}$ indexed by the triples $(j, n, k)$ with $j \ge 0$, $n \ge 1$ and
@@ -185,30 +243,15 @@ public theorem tsum_baseAdic_parametric_multisection (B : ℕ) (hB : 2 ≤ B) (q
     ∑' x : ℕ × ℕ, (q ^ x.1 * ∑ i : Fin (B - 1), c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)
         - q ^ x.1 * (q - 1) * c (B * (x.2 + 1) * B ^ x.1))
       = ∑' m : ℕ, c (m + 1) := by
-  let f (x : (ℕ × ℕ) × Fin (B - 1)) :=
-    q ^ x.1.1 * c ((B * (x.1.2 + 1) - (x.2 + 1)) * B ^ x.1.1)
-  have hf : Summable f := ((Equiv.prodAssoc ℕ ℕ (Fin (B - 1))).hasSum_iff.mpr hlow.hasSum).summable
-  have hrows : HasSum (fun x : ℕ × ℕ =>
-      q ^ x.1 * ∑ i : Fin (B - 1), c ((B * (x.2 + 1) - (i + 1)) * B ^ x.1)) (∑' x, f x) := by
-    simpa only [f, Finset.mul_sum] using hf.hasSum.prod_fiberwise (fun x => hasSum_fintype _)
-  have hlowGrouped : HasSum (fun m : ℕ => q ^ padicValNat B (m + 1) * c (m + 1)) (∑' x, f x) := by
-    refine ((indexEquiv hB).symm.hasSum_iff.mpr hf.hasSum).congr_fun fun m => ?_
-    change _ = f ((indexEquiv hB).symm m)
-    dsimp only [f]
-    rw [← indexEquiv_index hB, Equiv.apply_symm_apply]
-    rfl
-  have htopGrouped : HasSum (fun m : ℕ =>
-      ((∑ j : Fin (padicValNat B (m + 1)), q ^ (j : ℕ)) * (q - 1)) * c (m + 1))
-      (∑' x : ℕ × ℕ, q ^ x.1 * (q - 1) * c (B * (x.2 + 1) * B ^ x.1)) := by
-    refine (((multipleIndexEquiv hB).symm.hasSum_iff.mpr htop.hasSum).sigma
-      fun _ => hasSum_fintype _).congr_fun fun m => ?_
-    rw [Finset.sum_mul, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    dsimp only [Function.comp_apply]
-    rw [← multipleIndexEquiv_index hB, Equiv.apply_symm_apply]
-    rfl
-  refine (hrows.sub htop.hasSum).tsum_eq.trans ?_
-  refine ((hlowGrouped.sub htopGrouped).congr_fun fun m => ?_).tsum_eq.symm
-  rw [Fin.sum_univ_eq_sum_range, geom_sum_mul, ← sub_mul, sub_sub_cancel, one_mul]
+  calc
+    _ = ∑' m : ℕ, (q ^ padicValNat B (m + 1) -
+        ∑ k ∈ Finset.range (padicValNat B (m + 1)), q ^ k * (q - 1)) * c (m + 1) := by
+      simpa only [Finset.mul_sum, neg_mul, Finset.sum_neg_distrib, ← sub_eq_add_neg] using
+        tsum_baseAdic_weighted_multisection B hB (fun j => q ^ j) (fun j => -(q ^ j * (q - 1)))
+          c hlow (by simpa only [neg_mul] using htop.neg)
+    _ = _ := by
+      congr 1
+      funext m
+      rw [← Finset.sum_mul, geom_sum_mul, sub_sub_cancel, one_mul]
 
 end MetaMathlibExt

@@ -412,6 +412,26 @@ theorem integral_exp_mul {L a b : ℝ} (hL : L ≠ 0) :
   rw [h]
   exact (sub_div _ _ _).symm
 
+/-- **Norm bound for the integral of $y^s/s$ along a path.** Let $y > 0$, $a \le b$ and $m > 0$
+be real numbers, and let $s : \mathbb{R} \to \mathbb{C}$ be a continuous path with
+$m \le |s(x)|$ for every $x$. Then
+$$\left|\int_a^b \frac{y^{s(x)}}{s(x)}\,dx\right|
+\le \frac{1}{m}\int_a^b \exp(\operatorname{Re}(s(x))\log y)\,dx,$$
+where $y^s$ is the principal complex power. -/
+private lemma norm_integral_cpow_div_le {y a b m : ℝ} (hy : 0 < y) (hab : a ≤ b) (hm : 0 < m)
+    (s : ℝ → ℂ) (hs : Continuous s) (hsm : ∀ x, m ≤ ‖s x‖) :
+    ‖∫ x : ℝ in a..b, (y : ℂ) ^ s x / s x‖
+      ≤ (∫ x : ℝ in a..b, Real.exp (Real.log y * (s x).re)) / m := by
+  have hpt : ∀ x, ‖(y : ℂ) ^ s x / s x‖ ≤ Real.exp (Real.log y * (s x).re) / m := by
+    intro x
+    rw [norm_div, norm_cpow_ofReal hy, mul_comm (s x).re (Real.log y)]
+    exact div_le_div_of_nonneg_left (Real.exp_nonneg _) hm (hsm x)
+  rw [← intervalIntegral.integral_div]
+  exact intervalIntegral.norm_integral_le_of_norm_le hab
+    (Filter.Eventually.of_forall fun x _ => hpt x)
+    ((Real.continuous_exp.comp (continuous_const.mul (Complex.continuous_re.comp hs))).div_const m
+      |>.intervalIntegrable _ _)
+
 /-- **Horizontal side bound for the Perron integrand when $y > 1$.** Let $y > 1$, let $U > 0$,
 $c > 0$ and $T > 0$ be real numbers, and let $\tau = T$ or $\tau = -T$. Then
 $$\left|\int_{-U}^{c} \frac{y^{x+i\tau}}{x+i\tau}\,dx\right| \le \frac{\exp(c\log y)}{T\log y},$$
@@ -423,56 +443,17 @@ theorem horiz_side_bound_gt_one {y U c T e : ℝ} (hy : 0 < y) (hy1 : 1 < y)
       ≤ Real.exp (Real.log y * c) / Real.log y / T := by
   have hL : 0 < Real.log y := Real.log_pos hy1
   have hab : -U ≤ c := le_of_lt ((neg_lt_zero.mpr hU).trans hc)
-  have hpt : ∀ x : ℝ, ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)
-      / ((x : ℂ) + (e : ℂ) * Complex.I)‖
-      ≤ Real.exp (Real.log y * x) / T := by
-    intro x
-    have hre : ((x : ℂ) + (e : ℂ) * Complex.I).re = x := by
-      simp [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im]
-    have him : |(((x : ℂ) + (e : ℂ) * Complex.I).im)| = T := by
-      have him' : ((x : ℂ) + (e : ℂ) * Complex.I).im = e := by
-        simp [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-          Complex.I_re, Complex.I_im]
-      rw [him']
-      rcases he with rfl | rfl
-      · exact abs_of_pos hT
-      · rw [abs_neg]; exact abs_of_pos hT
-    have hTs : T ≤ ‖(x : ℂ) + (e : ℂ) * Complex.I‖ := by
-      have h := Complex.abs_im_le_norm ((x : ℂ) + (e : ℂ) * Complex.I)
-      rwa [him] at h
-    have hnorm : ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * x) := by
-      have h := norm_cpow_ofReal hy ((x : ℂ) + (e : ℂ) * Complex.I)
-      rwa [hre, mul_comm x _] at h
-    have e1 : ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)
-        / ((x : ℂ) + (e : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * x) * (1 / ‖(x : ℂ) + (e : ℂ) * Complex.I‖) := by
-      rw [norm_div, hnorm, div_eq_mul_one_div]
-    have e2 : Real.exp (Real.log y * x) / T
-        = Real.exp (Real.log y * x) * (1 / T) := div_eq_mul_one_div _ _
-    rw [e1, e2]
-    apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
-    exact one_div_le_one_div_of_le hT hTs
-  have hInt := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume)
-    (g := fun x => Real.exp (Real.log y * x) / T)
-    hab (Filter.Eventually.of_forall fun x _ => hpt x)
-    ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).div_const T
-      |>.intervalIntegrable _ _)
-  have hval : ∫ x : ℝ in (-U)..c, Real.exp (Real.log y * x) / T
-      = (Real.exp (Real.log y * c) - Real.exp (Real.log y * (-U)))
-        / Real.log y / T := by
-    have hfun : (fun x => Real.exp (Real.log y * x) / T)
-        = fun x => (1 / T) * Real.exp (Real.log y * x) := by
-      funext x; ring
-    rw [hfun, intervalIntegral.integral_const_mul,
-      integral_exp_mul (ne_of_gt hL)]
-    ring
-  rw [hval] at hInt
-  apply hInt.trans
-  apply div_le_div_of_nonneg_right _ hT.le
-  apply div_le_div_of_nonneg_right _ hL.le
-  exact sub_le_self _ (Real.exp_nonneg _)
+  have hTs : ∀ x : ℝ, T ≤ ‖(x : ℂ) + (e : ℂ) * Complex.I‖ := fun x => by
+    have h := Complex.abs_im_le_norm ((x : ℂ) + (e : ℂ) * Complex.I)
+    rcases he with rfl | rfl <;> simpa [abs_of_pos hT] using h
+  calc _ ≤ _ := norm_integral_cpow_div_le hy hab hT
+          (fun x : ℝ => (x : ℂ) + (e : ℂ) * Complex.I) (by fun_prop) hTs
+    _ = (Real.exp (Real.log y * c) - Real.exp (Real.log y * (-U))) / Real.log y / T := by
+          simp [integral_exp_mul hL.ne']
+    _ ≤ _ := by
+          apply div_le_div_of_nonneg_right _ hT.le
+          apply div_le_div_of_nonneg_right _ hL.le
+          exact sub_le_self _ (Real.exp_nonneg _)
 
 /-- **Bound for the integral of $y^s/s$ along a vertical segment.** Let $y, d, T$ be real numbers
 with $y > 0$, $d \neq 0$ and $T > 0$, and write $y^s = e^{s \log y}$. Then
@@ -484,39 +465,12 @@ theorem vert_side_bound {y d T : ℝ} (hy : 0 < y) (hd : d ≠ 0) (hT : 0 < T) :
       / ((d : ℂ) + (t : ℂ) * Complex.I)‖
       ≤ 2 * T * (Real.exp (Real.log y * d) / |d|) := by
   have hab : -T ≤ T := le_of_lt (neg_lt_self hT)
-  have hpt : ∀ t : ℝ, ‖(y : ℂ) ^ ((d : ℂ) + (t : ℂ) * Complex.I)
-      / ((d : ℂ) + (t : ℂ) * Complex.I)‖
-      ≤ Real.exp (Real.log y * d) / |d| := by
-    intro t
-    have hre : ((d : ℂ) + (t : ℂ) * Complex.I).re = d := by
-      simp [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im]
-    have hds : |d| ≤ ‖(d : ℂ) + (t : ℂ) * Complex.I‖ := by
-      have h := Complex.abs_re_le_norm ((d : ℂ) + (t : ℂ) * Complex.I)
-      rwa [hre] at h
-    have hnorm : ‖(y : ℂ) ^ ((d : ℂ) + (t : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * d) := by
-      have h := norm_cpow_ofReal hy ((d : ℂ) + (t : ℂ) * Complex.I)
-      rwa [hre, mul_comm d _] at h
-    have e1 : ‖(y : ℂ) ^ ((d : ℂ) + (t : ℂ) * Complex.I)
-        / ((d : ℂ) + (t : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * d) * (1 / ‖(d : ℂ) + (t : ℂ) * Complex.I‖) := by
-      rw [norm_div, hnorm, div_eq_mul_one_div]
-    have e2 : Real.exp (Real.log y * d) / |d|
-        = Real.exp (Real.log y * d) * (1 / |d|) := div_eq_mul_one_div _ _
-    rw [e1, e2]
-    apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
-    exact one_div_le_one_div_of_le (abs_pos.mpr hd) hds
-  have hInt := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume)
-    (g := fun _ => Real.exp (Real.log y * d) / |d|)
-    hab (Filter.Eventually.of_forall fun t _ => hpt t)
-    (continuous_const.intervalIntegrable _ _)
-  have hval : ∫ t : ℝ in (-T)..T, Real.exp (Real.log y * d) / |d|
-      = 2 * T * (Real.exp (Real.log y * d) / |d|) := by
-    rw [intervalIntegral.integral_const, smul_eq_mul]
-    ring
-  rw [hval] at hInt
-  exact hInt
+  have hds : ∀ t : ℝ, |d| ≤ ‖(d : ℂ) + (t : ℂ) * Complex.I‖ := fun t => by
+    simpa using Complex.abs_re_le_norm ((d : ℂ) + (t : ℂ) * Complex.I)
+  refine (norm_integral_cpow_div_le hy hab (abs_pos.mpr hd)
+    (fun t : ℝ => (d : ℂ) + (t : ℂ) * Complex.I) (by fun_prop) hds).trans_eq ?_
+  simp [intervalIntegral.integral_const]
+  ring
 
 /-- **Bound for the integral of $y^s/s$ along the left vertical side.** Let $y, U, T$ be real
 numbers with $y > 0$, $U > 0$ and $T > 0$, and write $y^s = e^{s \log y}$. Then
@@ -542,6 +496,65 @@ theorem vert_side_bound_right {y U T : ℝ} (hy : 0 < y) (hU : 0 < U) (hT : 0 < 
   have h := vert_side_bound (d := U) hy (ne_of_gt hU) hT
   rwa [abs_of_pos hU] at h
 
+/-- **Rectangle integral of $y^s/s$ reduced to that of $1/s$.** Let $y, a, b, T$ be real numbers
+with $y > 0$, $a \ne 0$, $b \ne 0$ and $T \ne 0$, and write $y^s = e^{s \log y}$. Then the
+integral of $y^s/s$ over the boundary of the rectangle with corners $a - iT$ and $b + iT$ equals
+the corresponding integral of $1/s$:
+$$\int_a^b \frac{y^{x-iT}}{x-iT}\,dx - \int_a^b \frac{y^{x+iT}}{x+iT}\,dx
++ i\left(\int_{-T}^{T} \frac{y^{b+it}}{b+it}\,dt - \int_{-T}^{T} \frac{y^{a+it}}{a+it}\,dt\right)
+= \int_a^b \frac{dx}{x-iT} - \int_a^b \frac{dx}{x+iT}
++ i\left(\int_{-T}^{T} \frac{dt}{b+it} - \int_{-T}^{T} \frac{dt}{a+it}\right).$$ -/
+private lemma rect_cpow_div_eq_rect_one_div {y a b T : ℝ} (hy : 0 < y) (ha : a ≠ 0)
+    (hb : b ≠ 0) (hT : T ≠ 0) :
+    (∫ x : ℝ in a..b, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
+        / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
+      - (∫ x : ℝ in a..b, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
+        / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
+      + Complex.I * ((∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((b : ℂ) + (t : ℂ) * Complex.I)
+          / ((b : ℂ) + (t : ℂ) * Complex.I))
+        - (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((a : ℂ) + (t : ℂ) * Complex.I)
+          / ((a : ℂ) + (t : ℂ) * Complex.I)))
+      = (∫ x : ℝ in a..b, (1 : ℂ) / (x + -T * Complex.I))
+        - (∫ x : ℝ in a..b, (1 : ℂ) / (x + T * Complex.I))
+        + Complex.I * ((∫ t : ℝ in (-T)..T, (1 : ℂ) / (b + t * Complex.I))
+          - (∫ t : ℝ in (-T)..T, (1 : ℂ) / (a + t * Complex.I))) := by
+  have hne : ∀ u v : ℝ, u ≠ 0 ∨ v ≠ 0 → (u : ℂ) + (v : ℂ) * Complex.I ≠ 0 := by
+    intro u v huv h
+    have hre := congrArg Complex.re h
+    have him := congrArg Complex.im h
+    simp at hre him
+    tauto
+  have hRcont : Continuous (perronRemainder y) :=
+    (perronRemainder_differentiable y).continuous
+  have hsplit : ∀ (u v : ℝ) (s : ℝ → ℂ), Continuous s → (∀ x, s x ≠ 0) →
+      ∫ x : ℝ in u..v, (y : ℂ) ^ s x / s x
+        = (∫ x : ℝ in u..v, perronRemainder y (s x)) + ∫ x : ℝ in u..v, (1 : ℂ) / s x := by
+    intro u v s hs hs0
+    have hRint : IntervalIntegrable (fun x => perronRemainder y (s x)) volume u v :=
+      (hRcont.comp hs).intervalIntegrable _ _
+    have h1int : IntervalIntegrable (fun x => (1 : ℂ) / s x) volume u v :=
+      (continuous_const.div hs hs0).intervalIntegrable _ _
+    rw [← intervalIntegral.integral_add hRint h1int]
+    exact intervalIntegral.integral_congr fun x _ => cpow_div_eq_remainder_add hy (hs0 x)
+  rw [hsplit a b (fun x : ℝ => (x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) (by fun_prop)
+      fun x => hne x (-T) (Or.inr (neg_ne_zero.mpr hT)),
+    hsplit a b (fun x : ℝ => (x : ℂ) + ((T : ℝ) : ℂ) * Complex.I) (by fun_prop)
+      fun x => hne x T (Or.inr hT),
+    hsplit (-T) T (fun t : ℝ => (b : ℂ) + (t : ℂ) * Complex.I) (by fun_prop)
+      fun t => hne b t (Or.inl hb),
+    hsplit (-T) T (fun t : ℝ => (a : ℂ) + (t : ℂ) * Complex.I) (by fun_prop)
+      fun t => hne a t (Or.inl ha)]
+  have hR : (∫ x : ℝ in a..b, perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
+        - (∫ x : ℝ in a..b, perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
+        + Complex.I • (∫ t : ℝ in (-T)..T, perronRemainder y ((b : ℂ) + (t : ℂ) * Complex.I))
+        - Complex.I • (∫ t : ℝ in (-T)..T, perronRemainder y ((a : ℂ) + (t : ℂ) * Complex.I))
+        = 0 :=
+    Complex.integral_boundary_rect_eq_zero_of_differentiableOn
+      (perronRemainder y) (Complex.mk a (-T)) (Complex.mk b T)
+      ((perronRemainder_differentiable y).differentiableOn)
+  simp only [smul_eq_mul, Complex.ofReal_neg] at hR ⊢
+  linear_combination hR
+
 /-- **Rectangle integral of $y^s/s$ around the origin.** Let $y, U, c, T$ be real numbers with
 $y > 0$, $U > 0$, $c > 0$ and $T > 0$, and write $y^s = e^{s \log y}$. Then
 $$\int_{-U}^{c} \frac{y^{x - iT}}{x - iT}\,dx - \int_{-U}^{c} \frac{y^{x + iT}}{x + iT}\,dx +
@@ -563,108 +576,8 @@ theorem rect_identity_gt_one {y U c T : ℝ} (hy : 0 < y) (hU : 0 < U) (hc : 0 <
         - (∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
           / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)))
       = 2 * Real.pi * Complex.I := by
-  have hbot : ∀ x : ℝ, ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-    intro x h
-    have h2 := congrArg Complex.im h
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
-      Complex.I_re, Complex.I_im, Complex.zero_im] at h2
-    linarith [hT]
-  have htop : ∀ x : ℝ, ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-    intro x h
-    have h2 := congrArg Complex.im h
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
-      Complex.I_re, Complex.I_im, Complex.zero_im] at h2
-    linarith [hT]
-  have hright : ∀ t : ℝ, ((c : ℂ) + (t : ℂ) * Complex.I) ≠ 0 := by
-    intro t h
-    have h2 := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.zero_re] at h2
-    linarith [hc]
-  have hleft : ∀ t : ℝ, (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I) ≠ 0 := by
-    intro t h
-    have h2 := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.zero_re] at h2
-    linarith [hU]
-  have hRcont : Continuous (perronRemainder y) :=
-    (perronRemainder_differentiable y).continuous
-  have hsplit_b : (∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-        / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-      = (∫ x : ℝ in (-U)..c, perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        + (∫ x : ℝ in (-U)..c, (1 : ℂ) / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)) := by
-    have hfun : (fun (x : ℝ) => (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        = fun (x : ℝ) => perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          + 1 / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) :=
-      funext fun x => cpow_div_eq_remainder_add hy (hbot x)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const)) (fun x => hbot x)).intervalIntegrable _ _
-  have hsplit_t : (∫ x : ℝ in (-U)..c, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-        / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-      = (∫ x : ℝ in (-U)..c, perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        + (∫ x : ℝ in (-U)..c, (1 : ℂ) / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)) := by
-    have hfun : (fun (x : ℝ) => (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        = fun (x : ℝ) => perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          + 1 / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I) :=
-      funext fun x => cpow_div_eq_remainder_add hy (htop x)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const)) (fun x => htop x)).intervalIntegrable _ _
-  have hsplit_r : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-        / ((c : ℂ) + (t : ℂ) * Complex.I))
-      = (∫ t : ℝ in (-T)..T, perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I))
-        + (∫ t : ℝ in (-T)..T, (1 : ℂ) / ((c : ℂ) + (t : ℂ) * Complex.I)) := by
-    have hfun : (fun (t : ℝ) => (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-          / ((c : ℂ) + (t : ℂ) * Complex.I))
-        = fun (t : ℝ) => perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I)
-          + 1 / ((c : ℂ) + (t : ℂ) * Complex.I) :=
-      funext fun t => cpow_div_eq_remainder_add hy (hright t)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))
-        (fun t => hright t)).intervalIntegrable _ _
-  have hsplit_l : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-        / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-      = (∫ t : ℝ in (-T)..T, perronRemainder y (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        + (∫ t : ℝ in (-T)..T, (1 : ℂ) / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
-    have hfun : (fun (t : ℝ) => (y : ℂ) ^ (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        = fun (t : ℝ) => perronRemainder y (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          + 1 / (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I) :=
-      funext fun t => cpow_div_eq_remainder_add hy (hleft t)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))
-        (fun t => hleft t)).intervalIntegrable _ _
-  have hR := Complex.integral_boundary_rect_eq_zero_of_differentiableOn
-    (perronRemainder y) (Complex.mk (-U) (-T)) (Complex.mk c T)
-    ((perronRemainder_differentiable y).differentiableOn)
-  have hR' : (∫ x : ℝ in (-U)..c,
-          perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        - (∫ x : ℝ in (-U)..c,
-          perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        + Complex.I • (∫ t : ℝ in (-T)..T,
-          perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I))
-        - Complex.I • (∫ t : ℝ in (-T)..T,
-          perronRemainder y (((-U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        = 0 := hR
-  have h1 := boundary_rect_one_div (a := -U) (b := c)
-    (neg_lt_zero.mpr hU) hc hT
-  rw [← Complex.ofReal_neg] at h1
-  rw [hsplit_b, hsplit_t, hsplit_r, hsplit_l]
-  simp only [smul_eq_mul] at hR'
-  linear_combination hR' + h1
+  rw [rect_cpow_div_eq_rect_one_div hy (neg_ne_zero.mpr hU.ne') hc.ne' hT.ne']
+  exact boundary_rect_one_div (neg_lt_zero.mpr hU) hc hT
 
 /-- **Horizontal side bound for the Perron integrand on $[c, U]$.** Let $y > 0$ with
 $\log y \ne 0$, let $c \le U$ and $T > 0$ be real numbers, and let $\tau = T$ or $\tau = -T$.
@@ -680,52 +593,12 @@ theorem horiz_side_bound_exact {y U c T e : ℝ} (hy : 0 < y)
       / ((x : ℂ) + (e : ℂ) * Complex.I)‖
       ≤ (Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
         / Real.log y / T := by
-  have hpt : ∀ x : ℝ, ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)
-      / ((x : ℂ) + (e : ℂ) * Complex.I)‖
-      ≤ Real.exp (Real.log y * x) / T := by
-    intro x
-    have hre : ((x : ℂ) + (e : ℂ) * Complex.I).re = x := by
-      simp [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im]
-    have him : |(((x : ℂ) + (e : ℂ) * Complex.I).im)| = T := by
-      have him' : ((x : ℂ) + (e : ℂ) * Complex.I).im = e := by
-        simp [Complex.add_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-          Complex.I_re, Complex.I_im]
-      rw [him']
-      rcases he with rfl | rfl
-      · exact abs_of_pos hT
-      · rw [abs_neg]; exact abs_of_pos hT
-    have hTs : T ≤ ‖(x : ℂ) + (e : ℂ) * Complex.I‖ := by
-      have h := Complex.abs_im_le_norm ((x : ℂ) + (e : ℂ) * Complex.I)
-      rwa [him] at h
-    have hnorm : ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * x) := by
-      have h := norm_cpow_ofReal hy ((x : ℂ) + (e : ℂ) * Complex.I)
-      rwa [hre, mul_comm x _] at h
-    have e1 : ‖(y : ℂ) ^ ((x : ℂ) + (e : ℂ) * Complex.I)
-        / ((x : ℂ) + (e : ℂ) * Complex.I)‖
-        = Real.exp (Real.log y * x) * (1 / ‖(x : ℂ) + (e : ℂ) * Complex.I‖) := by
-      rw [norm_div, hnorm, div_eq_mul_one_div]
-    have e2 : Real.exp (Real.log y * x) / T
-        = Real.exp (Real.log y * x) * (1 / T) := div_eq_mul_one_div _ _
-    rw [e1, e2]
-    apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
-    exact one_div_le_one_div_of_le hT hTs
-  have hInt := intervalIntegral.norm_integral_le_of_norm_le (μ := MeasureTheory.volume)
-    (g := fun x => Real.exp (Real.log y * x) / T)
-    hcU (Filter.Eventually.of_forall fun x _ => hpt x)
-    ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).div_const T
-      |>.intervalIntegrable _ _)
-  have hval : ∫ x : ℝ in c..U, Real.exp (Real.log y * x) / T
-      = (Real.exp (Real.log y * U) - Real.exp (Real.log y * c))
-        / Real.log y / T := by
-    have hfun : (fun x => Real.exp (Real.log y * x) / T)
-        = fun x => (1 / T) * Real.exp (Real.log y * x) := by
-      funext x; ring
-    rw [hfun, intervalIntegral.integral_const_mul, integral_exp_mul hL]
-    ring
-  rw [hval] at hInt
-  exact hInt
+  have hTs : ∀ x : ℝ, T ≤ ‖(x : ℂ) + (e : ℂ) * Complex.I‖ := fun x => by
+    have h := Complex.abs_im_le_norm ((x : ℂ) + (e : ℂ) * Complex.I)
+    rcases he with rfl | rfl <;> simpa [abs_of_pos hT] using h
+  refine (norm_integral_cpow_div_le hy hcU hT
+    (fun x : ℝ => (x : ℂ) + (e : ℂ) * Complex.I) (by fun_prop) hTs).trans_eq ?_
+  simp [integral_exp_mul hL]
 
 /-- **Rectangle integral of $y^s/s$ with the pole outside.** Let $y, U, c, T$ be real numbers with
 $y > 0$, $0 < c < U$ and $T > 0$, and write $y^s = e^{s \log y}$. Then
@@ -748,108 +621,8 @@ theorem rect_identity_lt_one {y U c T : ℝ} (hy : 0 < y) (hcU : c < U) (hc : 0 
         - (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
           / ((c : ℂ) + (t : ℂ) * Complex.I)))
       = 0 := by
-  have hU : 0 < U := lt_trans hc hcU
-  have hbot : ∀ x : ℝ, ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-    intro x h
-    have h2 := congrArg Complex.im h
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
-      Complex.I_re, Complex.I_im, Complex.zero_im] at h2
-    linarith [hT]
-  have htop : ∀ x : ℝ, ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I) ≠ 0 := by
-    intro x h
-    have h2 := congrArg Complex.im h
-    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re,
-      Complex.I_re, Complex.I_im, Complex.zero_im] at h2
-    linarith [hT]
-  have hright : ∀ t : ℝ, (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I) ≠ 0 := by
-    intro t h
-    have h2 := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.zero_re] at h2
-    linarith [hU]
-  have hleft : ∀ t : ℝ, ((c : ℂ) + (t : ℂ) * Complex.I) ≠ 0 := by
-    intro t h
-    have h2 := congrArg Complex.re h
-    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.zero_re] at h2
-    linarith [hc]
-  have hRcont : Continuous (perronRemainder y) :=
-    (perronRemainder_differentiable y).continuous
-  have hsplit_b : (∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-        / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-      = (∫ x : ℝ in c..U, perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        + (∫ x : ℝ in c..U, (1 : ℂ) / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)) := by
-    have hfun : (fun (x : ℝ) => (y : ℂ) ^ ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        = fun (x : ℝ) => perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I)
-          + 1 / ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I) :=
-      funext fun x => cpow_div_eq_remainder_add hy (hbot x)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const)) (fun x => hbot x)).intervalIntegrable _ _
-  have hsplit_t : (∫ x : ℝ in c..U, (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-        / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-      = (∫ x : ℝ in c..U, perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        + (∫ x : ℝ in c..U, (1 : ℂ) / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)) := by
-    have hfun : (fun (x : ℝ) => (y : ℂ) ^ ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        = fun (x : ℝ) => perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I)
-          + 1 / ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I) :=
-      funext fun x => cpow_div_eq_remainder_add hy (htop x)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (Complex.continuous_ofReal.add
-        (continuous_const.mul continuous_const)) (fun x => htop x)).intervalIntegrable _ _
-  have hsplit_r : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-        / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-      = (∫ t : ℝ in (-T)..T, perronRemainder y (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        + (∫ t : ℝ in (-T)..T, (1 : ℂ) / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)) := by
-    have hfun : (fun (t : ℝ) => (y : ℂ) ^ (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        = fun (t : ℝ) => perronRemainder y (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I)
-          + 1 / (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I) :=
-      funext fun t => cpow_div_eq_remainder_add hy (hright t)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))
-        (fun t => hright t)).intervalIntegrable _ _
-  have hsplit_l : (∫ t : ℝ in (-T)..T, (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-        / ((c : ℂ) + (t : ℂ) * Complex.I))
-      = (∫ t : ℝ in (-T)..T, perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I))
-        + (∫ t : ℝ in (-T)..T, (1 : ℂ) / ((c : ℂ) + (t : ℂ) * Complex.I)) := by
-    have hfun : (fun (t : ℝ) => (y : ℂ) ^ ((c : ℂ) + (t : ℂ) * Complex.I)
-          / ((c : ℂ) + (t : ℂ) * Complex.I))
-        = fun (t : ℝ) => perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I)
-          + 1 / ((c : ℂ) + (t : ℂ) * Complex.I) :=
-      funext fun t => cpow_div_eq_remainder_add hy (hleft t)
-    rw [hfun, intervalIntegral.integral_add]
-    · exact (hRcont.comp (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))).intervalIntegrable _ _
-    · exact (Continuous.div continuous_const (continuous_const.add
-        (Complex.continuous_ofReal.mul continuous_const))
-        (fun t => hleft t)).intervalIntegrable _ _
-  have hR := Complex.integral_boundary_rect_eq_zero_of_differentiableOn
-    (perronRemainder y) (Complex.mk c (-T)) (Complex.mk U T)
-    ((perronRemainder_differentiable y).differentiableOn)
-  have hR' : (∫ x : ℝ in c..U,
-          perronRemainder y ((x : ℂ) + ((-T : ℝ) : ℂ) * Complex.I))
-        - (∫ x : ℝ in c..U,
-          perronRemainder y ((x : ℂ) + ((T : ℝ) : ℂ) * Complex.I))
-        + Complex.I • (∫ t : ℝ in (-T)..T,
-          perronRemainder y (((U : ℝ) : ℂ) + (t : ℂ) * Complex.I))
-        - Complex.I • (∫ t : ℝ in (-T)..T,
-          perronRemainder y ((c : ℂ) + (t : ℂ) * Complex.I))
-        = 0 := hR
-  have h1 := boundary_rect_one_div_outside (a := c) (b := U) hc hcU.le hT
-  rw [← Complex.ofReal_neg] at h1
-  rw [hsplit_b, hsplit_t, hsplit_r, hsplit_l]
-  simp only [smul_eq_mul] at hR'
-  linear_combination hR' + h1
+  rw [rect_cpow_div_eq_rect_one_div hy hc.ne' (hc.trans hcU).ne' hT.ne']
+  exact boundary_rect_one_div_outside hc hcU.le hT
 
 /-- **Truncated Perron bound for $y > 1$.** Let $y > 1$, $c > 0$ and $T > 0$ be real numbers, and
 let $K(y, c, T) = \frac{1}{2\pi}\int_{-T}^{T} \frac{y^{c+it}}{c+it}\,dt$ be the truncated Perron

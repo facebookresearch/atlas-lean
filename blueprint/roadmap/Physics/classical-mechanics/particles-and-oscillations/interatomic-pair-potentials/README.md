@@ -20,3 +20,7 @@
 - [Born–Landé lattice energy](born-lande-energy.md)
 - [Born Lande Energy neg of pos](born-lande-energy-neg-of-pos.md)
 - [The Born–Landé factor lies in (0, 1)](born-lande-energy-factor-mem.md)
+
+## E. Periodic boundary conditions
+
+- [Cut-off restriction of the minimum image convention](cut-off-restriction-of-the-minimum-image-convention.md)

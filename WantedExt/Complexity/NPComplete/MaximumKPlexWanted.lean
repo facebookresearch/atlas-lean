@@ -16,6 +16,7 @@ maximum k-plex problem", Operations Research 59(1) (2011), 133-142, doi:10.1287/
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -43,11 +44,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, and the size `c`. -/
@@ -83,12 +82,17 @@ noncomputable def maximumKPlexDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ MaximumKPlexFeasible k i)
   | none => false
 
-/-- **MAXIMUM K-PLEX is NP-complete** for every fixed positive integer `k`. Source:
-Balasundaram, Butenko and Hicks (2011), Theorem 2. -/
-public theorem_wanted maximumKPlex_npComplete (k : ℕ) (hk : 1 ≤ k) :
-    maximumKPlexDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (maximumKPlexDec k)
+/-- **MAXIMUM K-PLEX belongs to NP for every fixed positive integer `k`.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumKPlex_mem_NP (k : ℕ) (hk : 1 ≤ k) :
+    maximumKPlexDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM K-PLEX for every fixed positive integer `k`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Balasundaram, Butenko and Hicks (2011), Theorem 2. -/
+public theorem_wanted satDec_polyManyOneRed_maximumKPlex (k : ℕ) (hk : 1 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (maximumKPlexDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumKPlex

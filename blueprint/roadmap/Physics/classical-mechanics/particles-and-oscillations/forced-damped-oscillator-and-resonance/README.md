@@ -36,6 +36,7 @@
 - [The particular response has the particular velocity as derivative](has-deriv-at-particular-response.md)
 - [The particular velocity has derivative −Ω² times the response](has-deriv-at-particular-velocity.md)
 - [For D ≠ 0, the particular response solves the forced equation](particular-response-solves.md)
+- [Absorbed power and half-power width of a driven damped oscillator](half-power-width-of-a-driven-oscillator.md)
 
 ## Forced response, phase space and uniqueness
 

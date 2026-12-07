@@ -583,6 +583,22 @@ theorem decodeOracleCodeFuel_eq_decode {fuel tag payload : ℕ}
     rw [Nat.unpair_pair]
     exact hcomp.symm
 
+/-- **The first unpairing component is below a pairing with positive first argument.** Let
+$\langle a, b \rangle$ denote the pairing of natural numbers and $(p_1, p_2)$ the unpairing of $p$.
+For all natural numbers $t$ and $p$ with $t \ge 1$, $p_1 < \langle t, p \rangle$.
+Source: Rogers, *Theory of Recursive Functions and Effective Computability*,
+§1.3 (pairing functions). -/
+private theorem unpair_fst_lt_pair {t p : ℕ} (ht : 1 ≤ t) : p.unpair.1 < Nat.pair t p :=
+  lt_of_le_of_lt (Nat.unpair_left_le p) (pair_gt_snd_of_pos ht)
+
+/-- **The second unpairing component is below a pairing with positive first argument.** Let
+$\langle a, b \rangle$ denote the pairing of natural numbers and $(p_1, p_2)$ the unpairing of $p$.
+For all natural numbers $t$ and $p$ with $t \ge 1$, $p_2 < \langle t, p \rangle$.
+Source: Rogers, *Theory of Recursive Functions and Effective Computability*,
+§1.3 (pairing functions). -/
+private theorem unpair_snd_lt_pair {t p : ℕ} (ht : 1 ≤ t) : p.unpair.2 < Nat.pair t p :=
+  lt_of_le_of_lt (Nat.unpair_right_le p) (pair_gt_snd_of_pos ht)
+
 /-- **The decoder, by cases on the tag.** Write $\langle t, p \rangle$ for the pairing of natural
 numbers used by the Gödel numbering of oracle codes, $(p_1, p_2)$ for the unpairing of $p$ (so that
 $\langle p_1, p_2 \rangle = p$), and $\mathrm{dec}(n)$ for the result of the computable decoder on
@@ -644,18 +660,10 @@ theorem decodeOracleCode_pair (tag payload : ℕ) :
     · simp [decodeOracleCode, decodeOracleCodeFuel, Nat.unpair_pair, hp]
   · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
         Nat.pair 4 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 4 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 4)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 4)
     have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
         Nat.pair 4 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 4 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 4)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 4)
     have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 4 payload)
       (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
     have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 4 payload)
@@ -667,18 +675,10 @@ theorem decodeOracleCode_pair (tag payload : ℕ) :
     simp
   · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
         Nat.pair 5 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 5 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 5)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 5)
     have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
         Nat.pair 5 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 5 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 5)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 5)
     have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 5 payload)
       (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
     have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 5 payload)
@@ -690,18 +690,10 @@ theorem decodeOracleCode_pair (tag payload : ℕ) :
     simp
   · have hsub1 : Nat.pair payload.unpair.1.unpair.1 payload.unpair.1.unpair.2 <
         Nat.pair 6 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 6 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 6)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_fst_lt_pair (by decide : 1 ≤ 6)
     have hsub2 : Nat.pair payload.unpair.2.unpair.1 payload.unpair.2.unpair.2 <
         Nat.pair 6 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 6 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 6)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact unpair_snd_lt_pair (by decide : 1 ≤ 6)
     have e1 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 6 payload)
       (tag := payload.unpair.1.unpair.1) (payload := payload.unpair.1.unpair.2) hsub1
     have e2 := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 6 payload)
@@ -712,10 +704,7 @@ theorem decodeOracleCode_pair (tag payload : ℕ) :
     rw [e1, e2]
     simp
   · have hsub : Nat.pair payload.unpair.1 payload.unpair.2 < Nat.pair 7 payload := by
-      have h2 : payload < Nat.pair 7 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 7)
-      rw [Nat.pair_unpair]
-      omega
+      rw [Nat.pair_unpair]; exact pair_gt_snd_of_pos (by decide : 1 ≤ 7)
     have e := decodeOracleCodeFuel_eq_decode (fuel := Nat.pair 7 payload)
       (tag := payload.unpair.1) (payload := payload.unpair.2) hsub
     rw [Nat.pair_unpair] at e
@@ -1005,16 +994,10 @@ theorem decodeIsSomeStep_correct (m : ℕ) :
       simp [decodeIsSomeStep, hLlen, Nat.unpair_pair]
     rw [hstep]
     by_cases hp : payload = 0 <;> simp [decodeIsSome_pair, hp]
-  · have hsub1 : payload.unpair.1 < Nat.pair 4 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 4 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 4)
-      omega
-    have hsub2 : payload.unpair.2 < Nat.pair 4 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 4 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 4)
-      omega
+  · have hsub1 : payload.unpair.1 < Nat.pair 4 payload :=
+      unpair_fst_lt_pair (by decide : 1 ≤ 4)
+    have hsub2 : payload.unpair.2 < Nat.pair 4 payload :=
+      unpair_snd_lt_pair (by decide : 1 ≤ 4)
     have hl1 := hlookup _ hsub1
     have hl2 := hlookup _ hsub2
     have hstep : decodeIsSomeStep () L =
@@ -1024,16 +1007,10 @@ theorem decodeIsSomeStep_correct (m : ℕ) :
     rw [hstep]
     cases ha : decodeIsSome payload.unpair.1 <;> cases hb : decodeIsSome payload.unpair.2 <;>
       simp [decodeIsSome_pair, ha, hb]
-  · have hsub1 : payload.unpair.1 < Nat.pair 5 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 5 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 5)
-      omega
-    have hsub2 : payload.unpair.2 < Nat.pair 5 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 5 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 5)
-      omega
+  · have hsub1 : payload.unpair.1 < Nat.pair 5 payload :=
+      unpair_fst_lt_pair (by decide : 1 ≤ 5)
+    have hsub2 : payload.unpair.2 < Nat.pair 5 payload :=
+      unpair_snd_lt_pair (by decide : 1 ≤ 5)
     have hl1 := hlookup _ hsub1
     have hl2 := hlookup _ hsub2
     have hstep : decodeIsSomeStep () L =
@@ -1043,16 +1020,10 @@ theorem decodeIsSomeStep_correct (m : ℕ) :
     rw [hstep]
     cases ha : decodeIsSome payload.unpair.1 <;> cases hb : decodeIsSome payload.unpair.2 <;>
       simp [decodeIsSome_pair, ha, hb]
-  · have hsub1 : payload.unpair.1 < Nat.pair 6 payload := by
-      have h1 : payload.unpair.1 ≤ payload := Nat.unpair_left_le _
-      have h2 : payload < Nat.pair 6 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 6)
-      omega
-    have hsub2 : payload.unpair.2 < Nat.pair 6 payload := by
-      have h1 : payload.unpair.2 ≤ payload := Nat.unpair_right_le _
-      have h2 : payload < Nat.pair 6 payload :=
-        pair_gt_snd_of_pos (by decide : 1 ≤ 6)
-      omega
+  · have hsub1 : payload.unpair.1 < Nat.pair 6 payload :=
+      unpair_fst_lt_pair (by decide : 1 ≤ 6)
+    have hsub2 : payload.unpair.2 < Nat.pair 6 payload :=
+      unpair_snd_lt_pair (by decide : 1 ≤ 6)
     have hl1 := hlookup _ hsub1
     have hl2 := hlookup _ hsub2
     have hstep : decodeIsSomeStep () L =

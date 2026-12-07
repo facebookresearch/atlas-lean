@@ -18,11 +18,9 @@ K. P. Eswaran and R. E. Tarjan, "Augmentation problems", SIAM Journal on Computi
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
+public import CSLibExt.Complexity.NPComplete.BiconnectivityAugmentationDefs
 
 @[expose] public section
 
@@ -46,52 +44,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n`, edge list of `G`, weight matrix `w` (row `u`, column `v`
-holds `w({u, v})`), and the bound `B`. -/
-abbrev BiconnectivityAugmentationInstance := ℕ × List (ℕ × ℕ) × List (List ℕ) × ℕ
+/-- **BICONNECTIVITY AUGMENTATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted biconnectivityAugmentation_mem_NP :
+    biconnectivityAugmentationDec ∈ Cslib.Complexity.NP
 
-/-- The weight of the pair `{u, v}`. -/
-def weight (w : List (List ℕ)) (u v : ℕ) : ℕ := (w.getD u []).getD v 0
+/-- **SAT reduces to BICONNECTIVITY AUGMENTATION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Well-formedness of an instance: `n ≥ 3`; the edge list is simple (in range, no loops, no
-repeated edge in either orientation); `w` is an `n × n` symmetric matrix with positive
-off-diagonal entries; and `B` is positive. -/
-def WellFormed (i : BiconnectivityAugmentationInstance) : Prop :=
-  3 ≤ i.1 ∧ i.2.1.Nodup ∧
-    (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    i.2.2.1.length = i.1 ∧ (∀ row ∈ i.2.2.1, row.length = i.1) ∧
-    (∀ u < i.1, ∀ v < i.1, weight i.2.2.1 u v = weight i.2.2.1 v u) ∧
-    (∀ u < i.1, ∀ v < i.1, u ≠ v → 0 < weight i.2.2.1 u v) ∧ 0 < i.2.2.2
-
-/-- Some list `E'` of pairs of distinct vertices has total weight at most `B`, and adding its
-pairs to `G` gives a biconnected graph. -/
-def BiconnectivityAugmentationFeasible (i : BiconnectivityAugmentationInstance) : Prop :=
-  ∃ E' : List (ℕ × ℕ), (∀ e ∈ E', e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2) ∧
-    (E'.map fun e => weight i.2.2.1 e.1 e.2).sum ≤ i.2.2.2 ∧
-    (Cslib.Complexity.Karp.edgeGraph i.1 (i.2.1 ++ E')).IsVertexConnected 2
-
-open Classical in
-/-- BICONNECTIVITY AUGMENTATION as a decision problem over bitstrings. -/
-noncomputable def biconnectivityAugmentationDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BiconnectivityAugmentationInstance) x with
-  | some i => decide (WellFormed i ∧ BiconnectivityAugmentationFeasible i)
-  | none => false
-
-/-- **BICONNECTIVITY AUGMENTATION is NP-complete.** Source: Garey and Johnson (1979),
-[ND18]; Eswaran and Tarjan (1976). -/
-public theorem_wanted biconnectivityAugmentation_npComplete :
-    biconnectivityAugmentationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L biconnectivityAugmentationDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND18]; Eswaran and Tarjan
+(1976). -/
+public theorem_wanted satDec_polyManyOneRed_biconnectivityAugmentation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec biconnectivityAugmentationDec
 
 end MetaMathlibExt.Complexity.NPComplete.BiconnectivityAugmentation
