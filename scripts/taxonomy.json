@@ -2281,6 +2281,7 @@
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
+  "WantedExt/TheoryOfComputation/AntimirovPartialDerivativesWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Derivatives of regular expressions"},
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/BalancedSeparatorTreewidthWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
