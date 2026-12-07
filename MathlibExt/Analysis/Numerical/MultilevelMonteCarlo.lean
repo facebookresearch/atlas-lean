@@ -12,6 +12,7 @@ public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.Probability.Statistics.EstimationRisk
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
@@ -40,11 +41,15 @@ public section
 namespace MathlibExt.Analysis.Numerical.MultilevelMonteCarlo
 
 open MeasureTheory ProbabilityTheory Set
+open MathlibExt.Probability.Statistics.EstimationRisk
+  (meanSquaredError_eq_variance_add_sq_expectation_sub meanSquaredError_eq_integral)
 open scoped BigOperators
 
-/-- **Extra cost factor for multilevel Monte Carlo.** For bias exponent `α`, variance exponent `β`,
-and tolerance `ε`, the total cost bound is proportional to `ε⁻²` times this factor: `1` if `β > 1`,
-`(log ε)²` if `β = 1`, and `ε^(-(1-β)/α)` if `β < 1`. -/
+/-- **Extra cost factor for multilevel Monte Carlo.** Under the hypotheses of the multilevel
+allocation theorem, including `α ≥ 1/2`, `β > 0` and `0 < ε < exp (-1)`, its bound on the sum
+of the specified level costs is a tolerance-independent constant times `ε⁻²` times this factor.
+The factor is `1` if `β > 1`, `(log ε)²` if `β = 1`, and `ε^(-(1-β)/α)` if `0 < β < 1`. This
+function specifies the multiplier, not the cost or running time of an algorithm. -/
 @[expose] noncomputable def levelFactor (α β ε : ℝ) : ℝ :=
   if 1 < β then 1 else if β = 1 then (Real.log ε) ^ 2 else ε ^ (-(1 - β) / α)
 
@@ -358,31 +363,22 @@ private theorem sum_level_differences (m : ℕ → ℝ) (L : ℕ) :
       rw [ih]
       ring
 
-private theorem mse_decomposition {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : Ω → ℝ} (hY : MemLp Y 2 μ) (m : ℝ) :
-    (∫ ω, (Y ω - m) ^ 2 ∂μ) = variance Y μ + ((∫ ω, Y ω ∂μ) - m) ^ 2 := by
-  have hshift : MemLp (fun ω => Y ω - m) 2 μ := hY.sub (memLp_const m)
-  have hmean : (∫ ω, Y ω - m ∂μ) = (∫ ω, Y ω ∂μ) - m := by
-    rw [integral_sub (hY.integrable one_le_two) (integrable_const m), integral_const]
-    simp
-  have hv : variance (fun ω => Y ω - m) μ = variance Y μ := by
-    rw [variance_sub_const hY.aestronglyMeasurable]
-  have h := variance_eq_sub hshift
-  simp only [Pi.pow_apply, hmean, hv] at h
-  exact (eq_sub_iff_add_eq.mp h).symm
+/-- **Three-regime complexity of multilevel Monte Carlo** (the allocation and cost bounds of
+Giles, Theorem 3.1). Let `P` and `approx l` be square-integrable on a common probability space.
+Write `h_l = T / M^l`, with `T > 0` and integer `M ≥ 2`. For every finest level `L` and every
+allocation of positive integer sample counts `N`, the hypotheses supply a family `Y L N` of
+jointly independent, square-integrable level estimators on that same space. Their means are the
+successive differences of the approximation means, starting with the level-zero mean. The bias
+`|E[approx l] - E[P]|` is at most `c₁ h_l^α`; the variance of the supplied estimator at level `l`
+is at most `c₂ h_l^β / N_l`, and its specified cost is at most `c₃ N_l / h_l`. The exponents satisfy
+`α ≥ 1/2` and `β > 0`, and `c₁`, `c₂`, and `c₃` are positive.
 
-/-- **Three-regime complexity of multilevel Monte Carlo** (Giles, Theorem 3.1).
-Let `P` and `approx l` be square-integrable on a probability space, and let the step at level `l`
-be `T / M^l` for `T > 0` and an integer `M ≥ 2`. For each finest level and positive integer sample
-allocation, `Y` specifies the independent square-integrable estimators. Their means are the
-successive differences of the approximation means, starting with the level-zero mean. Assume the
-bias is at most `c₁ h^α`, the variance at each level is at most `c₂ h^β / N`, and the cost is at most
-`c₃ N / h`, with `α ≥ 1/2`, `β > 0`, and positive constants `c₁`, `c₂`, `c₃`.
-For every `0 < ε < exp (-1)` there is a finest level and an allocation with all counts positive
-whose summed estimator has mean square error strictly less than `ε²`. The total cost is at most a
-constant, independent of `ε`, times `ε⁻²`, `ε⁻² (log ε)²`, or `ε^(-2-(1-β)/α)` according as
-`β > 1`, `β = 1`, or `β < 1`. The hypothesis is on the variance of the level differences after
-coupling; no claim about the strong order of an underlying discretization is required. -/
+For every `0 < ε < exp (-1)` there exist `L` and positive integer counts `N` so that the mean
+squared error of the summed estimator against `E[P]` is strictly less than `ε²`. Under these
+hypotheses, the sum of the specified level costs is bounded by a constant independent of `ε`
+times `ε⁻²` times `levelFactor α β ε`: the multiplier is `1` if `β > 1`, `(log ε)²` if `β = 1`,
+and `ε^(-(1-β)/α)` if `0 < β < 1`. The theorem chooses the counts; it does not construct the
+level estimators, prove rates for a time integrator, or give a runtime guarantee. -/
 theorem exists_allocation_mse_lt_cost_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (P : Ω → ℝ) (approx : ℕ → Ω → ℝ) (hP : MemLp P 2 μ)
     (hApprox : ∀ l, MemLp (approx l) 2 μ)
@@ -442,7 +438,13 @@ theorem exists_allocation_mse_lt_cost_le {Ω : Type*} [MeasurableSpace Ω] {μ :
     simpa only [heq] using hvariance
   refine ⟨L, N, hN, ?_, ?_⟩
   · change (∫ ω, (S ω - (∫ z, P z ∂μ)) ^ 2 ∂μ) < ε ^ 2
-    rw [mse_decomposition hSq]
+    let μp : ProbabilityMeasure Ω := ⟨μ, inferInstance⟩
+    have hMSE := meanSquaredError_eq_variance_add_sq_expectation_sub
+      (W := S) (μ := μp) (θ := (∫ z, P z ∂μ)) hSq
+    rw [meanSquaredError_eq_integral] at hMSE
+    change (∫ ω, (S ω - (∫ z, P z ∂μ)) ^ 2 ∂μ) =
+      variance S μ + ((∫ ω, S ω ∂μ) - (∫ z, P z ∂μ)) ^ 2 at hMSE
+    rw [hMSE]
     have hsq := pow_le_pow_left₀ (abs_nonneg _) hBiasS 2
     rw [sq_abs] at hsq
     nlinarith only [hVarS, hsq, (by positivity : 0 < ε ^ 2)]
