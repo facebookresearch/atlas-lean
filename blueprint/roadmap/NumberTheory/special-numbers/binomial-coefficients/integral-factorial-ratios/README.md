@@ -15,4 +15,4 @@
 - [Erdős Problem 728: factorial divisibility with a logarithmic excess](conjecture.md)
 - [Erdős Problem 728 holds: factorial divisibility with a logarithmic excess](conjecture-holds.md)
 - [Erdős Problem 729: smooth denominators of $n!/(a!\,b!)$](conjecture-2.md)
-- [Erdős Problem 729 holds: smooth denominators of $n!/(a!\,b!)$](conjecture-holds-2.md)
+- [Erdős Problem 729, as a statement](conjecture-holds-2.md)
