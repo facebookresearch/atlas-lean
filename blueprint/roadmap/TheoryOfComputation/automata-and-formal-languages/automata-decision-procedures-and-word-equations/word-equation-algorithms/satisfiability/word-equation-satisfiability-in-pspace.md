@@ -15,13 +15,13 @@ Satisfiability does not change if solutions may use further letters, since such 
 
 - [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [Nondeterministic space classes](../../../../complexity-classes/time-and-space-complexity-classes/nspace.md)
-- [Polynomial space for decision problems](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Nondeterministic space classes](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/nspace.md)
+- [Polynomial space for decision problems](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 
 - [Soundness and completeness of recompression](../recompression/recompression-is-sound-and-complete.md)
-- [Savitch's theorem: NPSPACE = PSPACE](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem: NPSPACE = PSPACE](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

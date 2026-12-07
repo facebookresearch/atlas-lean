@@ -11,13 +11,13 @@ The proof has two independent parts: [SINGLE-MACHINE SCHEDULING WITH RELEASE TIM
 ## Depends on
 
 - [Single-machine scheduling with release times and deadlines as a decision problem](release-deadlines-scheduling-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SINGLE-MACHINE SCHEDULING WITH RELEASE TIMES AND DEADLINES belongs to NP](release-deadlines-scheduling-mem-np.md)
 - [SAT reduces to SINGLE-MACHINE SCHEDULING WITH RELEASE TIMES AND DEADLINES](sat-dec-poly-many-one-red-release-deadli.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

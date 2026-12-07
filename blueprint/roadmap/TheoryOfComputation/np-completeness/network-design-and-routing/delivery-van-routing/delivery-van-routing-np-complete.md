@@ -9,7 +9,7 @@ The proof has two independent parts: [DELIVERY VAN ROUTING belongs to NP](delive
 ## Depends on
 
 - [DELIVERY VAN ROUTING as a decision problem](delivery-van-routing-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

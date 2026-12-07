@@ -9,7 +9,7 @@ The proof has two independent parts: [BANKS WINNER belongs to NP](banks-winner-m
 ## Depends on
 
 - [BANKS WINNER as a decision problem](banks-winner-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

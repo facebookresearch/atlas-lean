@@ -9,7 +9,7 @@ By Kitaev-Watrous and Marriott-Watrous assume a QMAM protocol with completeness 
 ## Depends on
 
 - [Quantum Merlin-Arthur-Merlin games (QMAM)](quantum-merlin-arthur-merlin-games.md)
-- [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

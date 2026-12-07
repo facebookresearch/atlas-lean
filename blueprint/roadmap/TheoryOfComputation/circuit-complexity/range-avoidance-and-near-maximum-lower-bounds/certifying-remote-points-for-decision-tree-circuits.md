@@ -25,7 +25,7 @@ The XOR principle reduces the claim $C(x)=b$ to strong refutation of $t$-XOR ins
 ## Depends on
 
 - [The remote point problem](remote-point-problem.md)
-- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
+- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../structural-complexity/search-problems-and-tfnp/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 
 ## Proof depends on
 

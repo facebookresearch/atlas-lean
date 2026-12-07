@@ -9,7 +9,7 @@ In each connected component, fix a vertex and try each of its $L$ labels. A labe
 ## Depends on
 
 - [The Unique Games Conjecture](../pcp-constructions/the-unique-games-conjecture.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 - [The word-RAM model](../../fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources

@@ -12,11 +12,11 @@ The proof has two independent parts: [ISOMORPHIC SPANNING TREE belongs to NP for
 ## Depends on
 
 - [The decision problem ISOMORPHIC SPANNING TREE for 3-stars](isomorphic-spanning-tree-three-star-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [ISOMORPHIC SPANNING TREE belongs to NP for 3-stars](isomorphic-spanning-tree-three-star-mem.md)
 - [SAT reduces to ISOMORPHIC SPANNING TREE for 3-stars](sat-dec-poly-many-one-red-isomorphic-spa-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

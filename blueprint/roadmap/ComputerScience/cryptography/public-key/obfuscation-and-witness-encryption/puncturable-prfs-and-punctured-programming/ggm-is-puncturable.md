@@ -9,7 +9,7 @@ For $x\ne x^{*}$, let $i$ be the first index with $x_i\ne x^{*}_i$; the $i$-th s
 ## Depends on
 
 - [Puncturable pseudorandom functions](puncturable-prf.md)
-- [One-way function families](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Proof depends on
 

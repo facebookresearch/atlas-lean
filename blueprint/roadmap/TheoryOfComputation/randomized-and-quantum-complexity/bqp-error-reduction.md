@@ -11,8 +11,8 @@ at most $2 e^{-k/18} \le 2^{-p(n)}$.
 
 ## Depends on
 
-- [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
-- [Applying a 2-local gate to a state](../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [BQP](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
+- [Applying a 2-local gate to a state](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/apply-gate.md)
 
 ## Proof depends on
 

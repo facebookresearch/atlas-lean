@@ -9,13 +9,13 @@ The proof has two independent parts: [WEIGHTED RADIUS with 0/1 lengths belongs t
 ## Depends on
 
 - [WEIGHTED RADIUS WITH LENGTHS 0 AND 1 as a decision problem](weighted-radius-zero-one-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [WEIGHTED RADIUS with 0/1 lengths belongs to NP for `K = 1`](weighted-radius-zero-one-mem-np.md)
 - [SAT reduces to WEIGHTED RADIUS with 0/1 lengths for `K = 1`](sat-dec-poly-many-one-red-weighted-radiu.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

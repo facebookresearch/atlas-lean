@@ -9,13 +9,13 @@ The proof has two independent parts: [FEEDBACK VERTEX SET on `k`-regular Hamilto
 ## Depends on
 
 - [FEEDBACK VERTEX SET ON k-REGULAR HAMILTONIAN GRAPHS as a decision problem](feedback-vertex-set-regular-hamiltonian.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs belongs to NP for every fixed `k ≥ 4`](feedback-vertex-set-regular-hamiltonian-2-2.md)
 - [SAT reduces to FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs for every fixed `k ≥ 4`](sat-dec-poly-many-one-red-feedback-verte-11.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

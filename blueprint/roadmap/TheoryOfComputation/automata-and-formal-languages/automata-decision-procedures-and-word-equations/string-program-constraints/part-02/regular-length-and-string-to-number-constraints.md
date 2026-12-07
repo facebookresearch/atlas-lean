@@ -10,18 +10,18 @@ $$
 
 where $\mathrm{len}(w) = |w|$, $\mathrm{sn}(u) = [\![u]\!]$, and $R_0, R_1, \dots$ enumerate the regular languages over $\Sigma$. The theory $T^{\mathrm{RE}}_{\mathrm{ln}}$ is the first-order theory of this structure without string concatenation. Its *existential fragment* consists of existentially quantified Boolean combinations of string equations $s = t$ between string variables and constants, memberships $R(s)$, and linear constraints with binary integer constants over integer terms built from integer variables, $\mathrm{len}(s)$ and $\mathrm{sn}(s)$. A regular language is given by a deterministic finite automaton and contributes the number of states of its minimal automaton to the size.
 
-1. The existential fragment of $T^{\mathrm{RE}}_{\mathrm{ln}}$ is decidable in [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md).
+1. The existential fragment of $T^{\mathrm{RE}}_{\mathrm{ln}}$ is decidable in [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md).
 2. The existential fragment of *generalised Semënov arithmetic*, the theory of $\langle \mathbb{N}, 0, 1, +, 2^{(\cdot)}, \{R\} \rangle$, is decidable in EXPSPACE. Here $2^{(\cdot)}$ is the relation $\{(a, 2^a)\}$, and each predicate $R$, of some arity $k$, is given by a regular language $L \subseteq (\{0, 1\}^k)^*$ of synchronized $k$-tuples of binary numerals (most significant digit first, shorter numerals padded by the all-zero letter), and holds of the tuples of numbers that are values of words of $0^* L$; regular atoms occur only positively.
 
 The source gives no lower bound beyond the PSPACE-hardness of generalised Semënov arithmetic, which expresses emptiness of intersections of deterministic automata. The full first-order theory of generalised Semënov arithmetic is undecidable, and smallest solutions of its existential formulas can have non-elementary bit-length. Adding concatenation to the string theory makes its existential fragment undecidable (a result of Berzish, Day, Ganesh, Kulczynski, Manea, Mora and Nowotka, cited by the source). Neither part concerns decimal conversion or the failure conventions of string-to-integer functions in solvers.
 
 ## Depends on
 
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

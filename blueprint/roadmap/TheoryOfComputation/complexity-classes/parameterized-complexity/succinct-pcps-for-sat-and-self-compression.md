@@ -17,14 +17,14 @@ For item 1, let the verifier have proof size $n^C$, $q=O(1)$ queries and randomn
 
 - [Instance compression of parametric problems](instance-compression-of-parametric-problems.md)
 - [OR-SAT is not compressible unless NP ⊆ coNP/poly](or-sat-is-not-compressible-unless-np-in-conp-poly.md)
-- [The complexity class NP](../the-classes-p-np-and-conp/np.md)
-- [The polynomial hierarchy](../time-and-space-complexity-classes/ph.md)
+- [The complexity class NP](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [The polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 
 - [OR-SAT is not compressible unless NP ⊆ coNP/poly](or-sat-is-not-compressible-unless-np-in-conp-poly.md)
 - [The PCP theorem: NP = PCP(O(log n), O(1))](../../pcp-and-inapproximability/pcp-theorem.md)
-- [Cook–Levin theorem: SAT is NP-complete](../../np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Sources
 

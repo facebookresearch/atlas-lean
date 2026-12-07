@@ -15,11 +15,11 @@ Consequently context unification over $\Sigma$ is in $\mathrm{PSPACE}$. The boun
 
 - [Context unification](context-unification.md)
 - [Size-minimal solutions](is-size-minimal.md)
-- [Polynomial space for decision problems](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 
-- [Savitch's theorem: NPSPACE = PSPACE](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem: NPSPACE = PSPACE](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

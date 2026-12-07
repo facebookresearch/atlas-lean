@@ -9,7 +9,7 @@ Amplify the error of a $\mathrm{BPP}$ machine to $2^{-n}$ on $m$ random bits. As
 ## Depends on
 
 - [Symmetric alternation: the classes S2TIME[T], S2P and S2E](symmetric-alternation-s2p-s2e.md)
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 
 ## Proof depends on
 

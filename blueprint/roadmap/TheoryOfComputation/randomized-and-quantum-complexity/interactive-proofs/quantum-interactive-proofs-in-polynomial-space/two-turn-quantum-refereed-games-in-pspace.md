@@ -8,7 +8,7 @@ The value of the game is the value of a min-max problem over two compact sets of
 
 ## Depends on
 
-- [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 

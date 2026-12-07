@@ -9,7 +9,7 @@ By the defining property of $\widetilde{\mathrm{eq}}$, $q$ agrees with $g$ on th
 ## Depends on
 
 - [The multilinear equality polynomial on the Boolean hypercube](eq-polynomial.md)
-- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ The proof has two independent parts: [MULTIPLE CHOICE SCHEDULING WITHIN INTERVAL
 ## Depends on
 
 - [MULTIPLE-CHOICE SCHEDULING WITHIN INTERVALS as a decision problem](multiple-choice-scheduling-within-interv-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

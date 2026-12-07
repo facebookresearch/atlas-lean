@@ -11,13 +11,13 @@ The proof has two independent parts: [HAMILTONIAN CYCLE (UNDIRECTED) belongs to 
 ## Depends on
 
 - [HAMILTONIAN CYCLE (UNDIRECTED) as a decision problem](hamiltonian-cycle-undirected-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN CYCLE (UNDIRECTED) belongs to NP](hamiltonian-cycle-undirected-mem-np.md)
 - [SAT reduces to HAMILTONIAN CYCLE (UNDIRECTED)](sat-dec-poly-many-one-red-hamiltonian-cy.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

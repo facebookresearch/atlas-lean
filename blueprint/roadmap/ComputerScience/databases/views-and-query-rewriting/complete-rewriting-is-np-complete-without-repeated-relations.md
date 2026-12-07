@@ -8,7 +8,7 @@ by reduction from exact cover by 3-sets.
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

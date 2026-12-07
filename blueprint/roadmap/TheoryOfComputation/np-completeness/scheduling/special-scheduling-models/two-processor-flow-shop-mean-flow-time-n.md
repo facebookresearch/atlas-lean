@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME bel
 ## Depends on
 
 - [TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME as a decision problem](two-processor-flow-shop-mean-flow-time-d.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME belongs to NP](two-processor-flow-shop-mean-flow-time-m.md)
 - [SAT reduces to TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME](sat-dec-poly-many-one-red-two-processor.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -11,7 +11,7 @@ Correctness: if every internal vertex received a value, the root value $x$ would
 ## Depends on
 
 - [GGM-tree evaluation: every vertex value of the GGM tree GGM_T of C on input x is computable in time Õ(|C| log T)](ggm-tree-vertex-evaluation.md)
-- [Polynomial time with an oracle](../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
+- [Polynomial time with an oracle](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/pwith-oracle.md)
 
 ## Sources
 

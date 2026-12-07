@@ -18,8 +18,8 @@ Otherwise let $s(n)$ be the minimum circuit size of $L$ at length $n$ and pad: $
 
 ## Depends on
 
-- [The class MA (Merlin–Arthur)](../../complexity-classes/time-and-space-complexity-classes/ma.md)
-- [Circuit complexity of a Boolean function and truth tables](../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [The class MA (Merlin–Arthur)](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/ma.md)
+- [Circuit complexity of a Boolean function and truth tables](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on
 

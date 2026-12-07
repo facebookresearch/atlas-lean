@@ -4,12 +4,12 @@ The language $\{\langle \varphi, k\rangle : \varphi \text{ is a CNF formula with
 
 ## Depends on
 
-- [The counting class $\#P$](../../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
 
 ## Proof depends on
 
 - [The sum-check protocol](the-sum-check-protocol.md)
-- [PRIMES is in P](../../polynomial-time-problems/aks-primality-test/primes-in-p.md)
+- [PRIMES is in P](../../structural-complexity/tractable-problems-and-p-completeness/aks-primality-test/primes-in-p.md)
 
 ## Expansion
 

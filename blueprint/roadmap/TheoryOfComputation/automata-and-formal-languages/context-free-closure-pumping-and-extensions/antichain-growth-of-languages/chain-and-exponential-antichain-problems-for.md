@@ -4,7 +4,7 @@ For context-free grammars over a partially ordered alphabet it is undecidable wh
 
 **Theorem.** Order words [lexicographically](antichain-growth-of-a-language.md) by a partial order on their alphabet. There is no algorithm that decides, given a finite partially ordered alphabet $\Sigma$ and a context-free grammar $G$ over $\Sigma$, whether $L(G)$ is a chain (the problem CFG-Chain). There is no algorithm that decides, given such $\Sigma$ and $G$, whether $L(G)$ has exponential antichain growth (the problem CFG-ExpAntichain).
 
-For [regular languages](../../regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md), given by NFAs, exponential antichain growth is decidable in [polynomial time](../../../complexity-classes/the-classes-p-np-and-conp/p.md) (Theorem 18 of the source). Every context-free language has either polynomial or exponential antichain growth (Theorem 34), so the second problem is also that of deciding which of the two cases holds.
+For [regular languages](../../regular-languages-and-finite-automata/kleene-s-theorem/is-regular-iff-exists-regex.md), given by NFAs, exponential antichain growth is decidable in [polynomial time](../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md) (Theorem 18 of the source). Every context-free language has either polynomial or exponential antichain growth (Theorem 34), so the second problem is also that of deciding which of the two cases holds.
 
 ## Depends on
 

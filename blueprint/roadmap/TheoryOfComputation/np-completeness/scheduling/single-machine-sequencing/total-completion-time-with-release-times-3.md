@@ -9,13 +9,13 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TOTAL COMPLETION TI
 ## Depends on
 
 - [SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES as a decision problem](total-completion-time-with-release-times-2-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES belongs to NP](part-03/total-completion-time-with-release-times-3-2.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-total-completi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [RECOGNITION OF COMPARABILITY GRAPHS OF POS
 ## Depends on
 
 - [RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d as a decision problem](comparability-graph-dimension-recognitio-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d belongs to NP for every fixed d ≥ 3](comparability-graph-dimension-recognitio-4-2.md)
 - [SAT reduces to RECOGNITION OF COMPARABILITY GRAPHS OF POSET DIMENSION AT MOST d, for every fixed d ≥ 3](sat-dec-poly-many-one-red-comparability.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

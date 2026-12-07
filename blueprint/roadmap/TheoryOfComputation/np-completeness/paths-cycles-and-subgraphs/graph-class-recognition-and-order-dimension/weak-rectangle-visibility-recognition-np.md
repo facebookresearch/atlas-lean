@@ -9,13 +9,13 @@ The proof has two independent parts: [RECOGNITION OF WEAK RECTANGLE VISIBILITY G
 ## Depends on
 
 - [Weak Rectangle Visibility Recognition Dec](weak-rectangle-visibility-recognition-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS belongs to NP](part-02/weak-rectangle-visibility-recognition-me.md)
 - [SAT reduces to RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS](part-02/sat-dec-poly-many-one-red-weak-rectangle.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

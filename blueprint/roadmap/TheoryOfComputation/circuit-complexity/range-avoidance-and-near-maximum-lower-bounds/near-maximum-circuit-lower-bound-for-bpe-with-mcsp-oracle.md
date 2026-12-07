@@ -16,12 +16,12 @@ The Lu–Oliveira–Santhanam pseudodeterministic PRG with seed length $n^{\vare
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
-- [Circuit complexity of a Boolean function and truth tables](../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [Circuit complexity of a Boolean function and truth tables](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on
 
-- [Bounded relativization](../../hierarchy-theorems-and-barriers/relativization-and-oracle-separations/bounded-relativization.md)
+- [Bounded relativization](../../structural-complexity/hierarchy-theorems-and-barriers/relativization-and-oracle-separations/bounded-relativization.md)
 - [Lu–Oliveira–Santhanam pseudodeterministic PRG](../../randomized-and-quantum-complexity/bounded-error-probabilistic-classes-rp-and-bpp/pseudodeterministic-algorithms/lu-oliveira-santhanam-pseudodeterministic-prg.md)
 
 ## Sources

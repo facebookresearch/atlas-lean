@@ -9,13 +9,13 @@ The proof has two independent parts: [PACKING INTEGER PROGRAMMING belongs to NP]
 ## Depends on
 
 - [Packing Integer Programming Dec](packing-integer-programming-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PACKING INTEGER PROGRAMMING belongs to NP](packing-integer-programming-mem-np.md)
 - [SAT reduces to PACKING INTEGER PROGRAMMING](sat-dec-poly-many-one-red-packing-intege.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

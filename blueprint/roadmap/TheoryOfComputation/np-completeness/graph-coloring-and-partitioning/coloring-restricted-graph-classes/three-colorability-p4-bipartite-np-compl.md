@@ -9,13 +9,13 @@ The proof has two independent parts: [3-COLORABILITY OF P_4-BIPARTITE GRAPHS bel
 ## Depends on
 
 - [3-COLORABILITY OF P4-BIPARTITE GRAPHS as a decision problem](three-colorability-p4-bipartite-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [3-COLORABILITY OF P_4-BIPARTITE GRAPHS belongs to NP](three-colorability-p4-bipartite-mem-np.md)
 - [SAT reduces to 3-COLORABILITY OF P_4-BIPARTITE GRAPHS](sat-dec-poly-many-one-red-three-colorabi-4.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

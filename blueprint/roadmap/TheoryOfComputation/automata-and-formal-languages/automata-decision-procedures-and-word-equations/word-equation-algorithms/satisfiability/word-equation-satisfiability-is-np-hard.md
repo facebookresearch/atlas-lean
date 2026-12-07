@@ -13,7 +13,7 @@ For general word equations, the cited sources give NP-hardness as the best lower
 
 - [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [The complexity class NP](../../../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

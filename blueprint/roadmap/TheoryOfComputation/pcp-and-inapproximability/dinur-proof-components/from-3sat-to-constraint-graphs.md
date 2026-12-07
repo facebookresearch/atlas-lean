@@ -13,7 +13,7 @@ A clause vertex carries the values of its three literals and the edge to each va
 ## Depends on
 
 - [Assignment testers](../pcp-constructions/assignment-testers.md)
-- [Cook–Levin theorem: SAT is NP-complete](../../np-completeness/cook-levin/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
 
 ## Sources
 

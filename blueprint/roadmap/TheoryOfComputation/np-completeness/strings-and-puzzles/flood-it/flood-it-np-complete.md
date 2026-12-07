@@ -11,13 +11,13 @@ The proof has two independent parts: [FLOOD-IT belongs to NP for every fixed num
 ## Depends on
 
 - [FLOOD-IT with c colors as a decision problem](flood-it-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FLOOD-IT belongs to NP for every fixed number of colors `c ≥ 3`](flood-it-mem-np.md)
 - [SAT reduces to FLOOD-IT for every fixed number of colors `c ≥ 3`](sat-dec-poly-many-one-red-flood-it.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

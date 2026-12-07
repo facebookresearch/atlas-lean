@@ -7,7 +7,7 @@ Let $A$ be a finite alphabet of constants with at least two letters (the standin
 ## Depends on
 
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on

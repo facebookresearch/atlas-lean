@@ -12,11 +12,11 @@ The proof has two independent parts: [GEOMETRIC STEINER TREE in the `L∞` metri
 ## Depends on
 
 - [The decision problem GEOMETRIC STEINER TREE in the L∞ metric](l-infinity-steiner-tree-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GEOMETRIC STEINER TREE in the `L∞` metric belongs to NP](l-infinity-steiner-tree-mem-np.md)
 - [SAT reduces to GEOMETRIC STEINER TREE in the `L∞` metric](sat-dec-poly-many-one-red-l-infinity-ste.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

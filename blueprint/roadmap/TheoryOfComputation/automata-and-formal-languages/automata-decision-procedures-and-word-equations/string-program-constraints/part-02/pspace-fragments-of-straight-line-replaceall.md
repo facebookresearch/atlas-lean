@@ -7,7 +7,7 @@ Let $C$ be a replaceAll-only formula of [straight-line replaceAll constraints](s
 - A *diamond* in $G_C$ is a pair of distinct paths from a vertex $z$ to a vertex $z' \neq z$ that share no vertex other than $z$ and $z'$; $z$ is its source and $z'$ its destination. A diamond with source $z_2$ is *reachable* from a diamond with destination $z_1'$ if $z_2$ is reachable from $z_1'$ (possibly $z_2 = z_1'$). The *diamond index* $\mathrm{Idx}(G_C)$ is the maximum length $n$ of a sequence $\Delta_1, \dots, \Delta_n$ of diamonds in which each $\Delta_{i+1}$ is reachable from $\Delta_i$, and $0$ if there is no diamond.
 - The *l-length* of a path is its number of l-edges, and the *l-length* $\mathrm{Len}(G_C)$ of $G_C$ is the maximum l-length of its paths, $0$ if there are no edges.
 
-Every diamond uses an l-edge, so $\mathrm{Idx}(G_C) \le \mathrm{Len}(G_C)$. For every constant $c$, satisfiability is [PSPACE](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)-complete for each of the following fragments:
+Every diamond uses an l-edge, so $\mathrm{Idx}(G_C) \le \mathrm{Len}(G_C)$. For every constant $c$, satisfiability is [PSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)-complete for each of the following fragments:
 
 1. the single-letter case with $\mathrm{Idx}(G_C) \le c$;
 2. the constant-string case with $\mathrm{Len}(G_C) \le c$;
@@ -18,11 +18,11 @@ The bounds refer to the replaceAll-only formula. A graph that ignored concatenat
 ## Depends on
 
 - [Straight-line replaceAll constraints](straight-line-replaceall-constraints.md)
-- [The complexity class PSPACE](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The complexity class PSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 
 ## Proof depends on
 
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

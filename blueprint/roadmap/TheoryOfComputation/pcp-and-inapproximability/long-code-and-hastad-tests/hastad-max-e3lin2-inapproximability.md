@@ -9,7 +9,7 @@ Reduce from Label Cover with soundness $\eta(\varepsilon, \delta)$: replace each
 ## Depends on
 
 - [Label Cover (projection games)](../two-prover-games-and-parallel-repetition/label-cover-projection-games.md)
-- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [TRAVELING SALESMAN WITH TIME WINDOWS: FEAS
 ## Depends on
 
 - [Tsp Time Windows Feasibility Dec](tsp-time-windows-feasibility-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY belongs to NP](tsp-time-windows-feasibility-mem-np.md)
 - [SAT reduces to TRAVELING SALESMAN WITH TIME WINDOWS: FEASIBILITY](sat-dec-poly-many-one-red-tsp-time-windo.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

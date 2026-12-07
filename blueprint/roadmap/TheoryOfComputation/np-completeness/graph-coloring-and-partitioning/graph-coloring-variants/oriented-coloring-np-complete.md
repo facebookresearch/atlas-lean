@@ -9,13 +9,13 @@ The proof has two independent parts: [ORIENTED k-COLORING belongs to NP for ever
 ## Depends on
 
 - [ORIENTED k-COLORING as a decision problem](oriented-coloring-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [ORIENTED k-COLORING belongs to NP for every fixed `k ≥ 4`](oriented-coloring-mem-np.md)
 - [SAT reduces to ORIENTED k-COLORING for every fixed `k ≥ 4`](sat-dec-poly-many-one-red-oriented-color.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

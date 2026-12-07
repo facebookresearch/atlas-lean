@@ -9,13 +9,13 @@ The proof has two independent parts: [`1|chains(l)|Cmax` belongs to NP](part-02/
 ## Depends on
 
 - [SINGLE-MACHINE SCHEDULING WITH CHAINS AND A TIME LAG, MAKESPAN as a decision problem](single-machine-chains-time-lag-makespan-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`1|chains(l)|Cmax` belongs to NP](part-02/single-machine-chains-time-lag-makespan-4-2.md)
 - [SAT reduces to `1|chains(l)|Cmax`](part-02/sat-dec-poly-many-one-red-single-machine.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

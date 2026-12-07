@@ -12,7 +12,7 @@ most $s(n)$, not by assuming independent witness blocks.
 ## Depends on
 
 - [QMA for promise problems](local-hamiltonian-problem/qmapromise.md)
-- [Polynomial-time computable functions](../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time computable functions](../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ Satisfiability of straight-line string constraints with concatenation, transduce
 
 Let $\mathrm{SL}$ be the class of [straight-line string constraints](straight-line-string-constraints.md) over a finite alphabet $\Sigma$: a straight-line conjunction of assignments $x_i = y_1 \cdots y_n$ ($n \ge 1$) and $x_i = R(y)$, with $R$ given by a transducer, together with a Boolean combination of atoms $P(x)$ with $P$ given by a nondeterministic finite automaton; sizes are those of the explicitly written constraint.
 
-1. The satisfiability problem for $\mathrm{SL}$ is [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)-complete.
+1. The satisfiability problem for $\mathrm{SL}$ is [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)-complete.
 2. There is a polynomial $p$ such that every satisfiable $\varphi \in \mathrm{SL}$ has a solution in which every word has length at most $2^{2^{p(|\varphi|)}}$.
 
 The lower bound already holds with functional transducers.
@@ -12,12 +12,12 @@ The lower bound already holds with functional transducers.
 ## Depends on
 
 - [Straight-line string constraints](straight-line-string-constraints.md)
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 
 - [Acyclic transducer constraints are PSPACE-complete](../part-01/acyclic-transducer-constraints-are-pspace-complete.md)
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

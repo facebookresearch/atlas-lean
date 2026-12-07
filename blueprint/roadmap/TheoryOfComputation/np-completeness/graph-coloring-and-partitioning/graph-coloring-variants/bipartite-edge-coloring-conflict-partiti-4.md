@@ -9,13 +9,13 @@ The proof has two independent parts: [BIPARTITE EDGE COLORING WITH CONFLICT PART
 ## Depends on
 
 - [BIPARTITE EDGE COLORING WITH CONFLICT PARTITION as a decision problem](bipartite-edge-coloring-conflict-partiti-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [BIPARTITE EDGE COLORING WITH CONFLICT PARTITION belongs to NP](bipartite-edge-coloring-conflict-partiti-4-2.md)
 - [SAT reduces to BIPARTITE EDGE COLORING WITH CONFLICT PARTITION](sat-dec-poly-many-one-red-bipartite-edge.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

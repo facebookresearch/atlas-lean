@@ -11,7 +11,7 @@ equations.
 
 ## Depends on
 
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Proof depends on
 

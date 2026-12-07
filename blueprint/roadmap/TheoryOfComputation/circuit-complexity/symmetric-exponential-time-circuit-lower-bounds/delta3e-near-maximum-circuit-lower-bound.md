@@ -8,8 +8,8 @@ By Shannon's counting argument, for large $n$ some truth table of length $2^n$ h
 
 ## Depends on
 
-- [The universal levels of the polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/pi-k.md)
-- [Polynomial time with an oracle](../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
+- [The universal levels of the polynomial hierarchy](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pi-k.md)
+- [Polynomial time with an oracle](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/pwith-oracle.md)
 
 ## Proof depends on
 

@@ -4,8 +4,8 @@ Let $H$ be a uniformly random function from $\{0,1\}^*$ to $\{0,1\}$ (a *random 
 
 ## Depends on
 
-- [Search relations](../../../complexity-classes/total-search-problems/search-rel.md)
-- [BQP](../../../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [Search relations](../../../structural-complexity/search-problems-and-tfnp/total-search-problems/search-rel.md)
+- [BQP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Sources
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDI
 ## Depends on
 
 - [UNBOUNDED PARALLEL BATCHING, WEIGHTED TARDINESS as a decision problem](unbounded-parallel-batching-weighted-tar.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (`1|p-batch|Σw_iT_i`) belongs to NP](unbounded-parallel-batching-weighted-tar-2-2.md)
 - [SAT reduces to UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (`1|p-batch|Σw_iT_i`)](sat-dec-poly-many-one-red-unbounded-para-4.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

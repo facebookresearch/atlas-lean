@@ -12,7 +12,7 @@ No uniform statement is made when $k$ is part of the input: with $k$ unbounded e
 ## Depends on
 
 - [Quadratic, regular and regular-ordered word equations](../part-02/restricted-classes-of-word-equations.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on

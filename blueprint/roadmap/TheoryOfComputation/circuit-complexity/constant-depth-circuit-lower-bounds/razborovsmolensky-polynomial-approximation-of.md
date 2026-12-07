@@ -4,7 +4,7 @@ Let $p$ be a prime and $C$ a circuit of depth $d$ and size $s$ with unbounded fa
 
 ## Depends on
 
-- [The class $\mathsf{ACC}^0$](../../complexity-classes/time-and-space-complexity-classes/acc0.md)
+- [The class $\mathsf{ACC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/acc0.md)
 
 ## Sources
 

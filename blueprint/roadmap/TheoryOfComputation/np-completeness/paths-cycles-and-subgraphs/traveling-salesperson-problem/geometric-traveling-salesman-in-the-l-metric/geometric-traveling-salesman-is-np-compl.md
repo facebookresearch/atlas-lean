@@ -9,13 +9,13 @@ The proof has two independent parts: [GEOMETRIC TRAVELING SALESMAN belongs to NP
 ## Depends on
 
 - [Geometric Traveling Salesman LInfinity Dec](geometric-traveling-salesman-linfinity-d.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GEOMETRIC TRAVELING SALESMAN belongs to NP in the `L∞` metric](geometric-traveling-salesman-linfinity-m.md)
 - [SAT reduces to GEOMETRIC TRAVELING SALESMAN in the `L∞` metric](sat-dec-poly-many-one-red-geometric-trav.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

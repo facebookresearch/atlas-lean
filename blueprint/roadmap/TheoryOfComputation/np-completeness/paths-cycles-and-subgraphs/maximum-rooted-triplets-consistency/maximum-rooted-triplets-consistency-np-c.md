@@ -12,11 +12,11 @@ The proof has two independent parts: [MAXIMUM ROOTED TRIPLETS CONSISTENCY belong
 ## Depends on
 
 - [The decision problem MAXIMUM ROOTED TRIPLETS CONSISTENCY](maximum-rooted-triplets-consistency-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MAXIMUM ROOTED TRIPLETS CONSISTENCY belongs to NP](maximum-rooted-triplets-consistency-mem.md)
 - [SAT reduces to MAXIMUM ROOTED TRIPLETS CONSISTENCY](sat-dec-poly-many-one-red-maximum-rooted.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

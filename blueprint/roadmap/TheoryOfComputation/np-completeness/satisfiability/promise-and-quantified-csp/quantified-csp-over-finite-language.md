@@ -10,9 +10,9 @@ and the question is whether it is true in $(D;\Gamma)$. $\mathrm{QCSP}(\Gamma)\i
 
 ## Depends on
 
-- [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
-- [Polynomial space on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/pspace.md)
-- [TQBF is PSPACE-complete](../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [Finite relational templates and the homomorphism problem CSP(A)](../../../structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/finite-templates-and-csp-of-a.md)
+- [Polynomial space on multi-tape machines](../../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/pspace.md)
+- [TQBF is PSPACE-complete](../../../structural-complexity/completeness-beyond-np/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 

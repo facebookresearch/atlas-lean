@@ -9,13 +9,13 @@ The proof has two independent parts: [`FMPM|prec; p_ij = 1|ΣC_i` belongs to NP]
 ## Depends on
 
 - [MULTI-PURPOSE MACHINE FLOW SHOP WITH PRECEDENCE, TOTAL COMPLETION TIME as a decision problem](multipurpose-flow-shop-precedence-total-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`FMPM|prec; p_ij = 1|ΣC_i` belongs to NP](multipurpose-flow-shop-precedence-total-4-2.md)
 - [SAT reduces to `FMPM|prec; p_ij = 1|ΣC_i`](sat-dec-poly-many-one-red-multipurpose-f-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

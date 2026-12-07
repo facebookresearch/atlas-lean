@@ -11,7 +11,7 @@ where $\widetilde{z}$ is the $s'$-variate multilinear polynomial that agrees wit
 ## Depends on
 
 - [Rank-1 constraint systems](../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
-- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
 

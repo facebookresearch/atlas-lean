@@ -14,11 +14,11 @@ The proof has two independent parts: [`OMPT|tree; r_i; p_ij = 1|C_max` belongs t
 ## Depends on
 
 - [The decision problem MPT OPEN SHOP, TREE PRECEDENCE, RELEASE DATES (OMPT|tree; r_i; p_ij = 1|C_max)](multiprocessor-task-open-shop-tree-relea-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`OMPT|tree; r_i; p_ij = 1|C_max` belongs to NP](multiprocessor-task-open-shop-tree-relea-3-2.md)
 - [SAT reduces to `OMPT|tree; r_i; p_ij = 1|C_max`](sat-dec-poly-many-one-red-multiprocessor-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

@@ -9,13 +9,13 @@ The proof has two independent parts: [REGISTER SUFFICIENCY FOR LOOPS belongs to 
 ## Depends on
 
 - [Register Sufficiency For Loops Dec](register-sufficiency-for-loops-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [REGISTER SUFFICIENCY FOR LOOPS belongs to NP](register-sufficiency-for-loops-mem-np.md)
 - [SAT reduces to REGISTER SUFFICIENCY FOR LOOPS](sat-dec-poly-many-one-red-register-suffi-3.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -30,7 +30,7 @@ runs in constant time; this is why the threshold $T(n) \ge n + 1$ appears in the
 
 ## Depends on
 
-- [Time-bounded multi-tape machine](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
+- [Time-bounded multi-tape machine](../../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
 - [Decidability by multi-stack machines](../decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

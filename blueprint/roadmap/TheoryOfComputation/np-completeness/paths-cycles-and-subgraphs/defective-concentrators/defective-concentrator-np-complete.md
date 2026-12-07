@@ -9,13 +9,13 @@ The proof has two independent parts: [DEFECTIVE CONCENTRATOR belongs to NP](defe
 ## Depends on
 
 - [DEFECTIVE CONCENTRATOR as a decision problem](defective-concentrator-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DEFECTIVE CONCENTRATOR belongs to NP](defective-concentrator-mem-np.md)
 - [SAT reduces to DEFECTIVE CONCENTRATOR](sat-dec-poly-many-one-red-defective-conc.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

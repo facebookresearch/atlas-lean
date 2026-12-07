@@ -13,8 +13,8 @@ containing query is comparison-free, which the cited proof uses, and links it un
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
-- [The universal levels of the polynomial hierarchy](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pi-k.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
+- [The universal levels of the polynomial hierarchy](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pi-k.md)
 
 ## Proof depends on
 

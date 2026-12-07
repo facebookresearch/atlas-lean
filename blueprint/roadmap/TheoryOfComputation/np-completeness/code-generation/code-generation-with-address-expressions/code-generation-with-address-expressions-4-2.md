@@ -9,13 +9,13 @@ The proof has two independent parts: [CODE GENERATION WITH ADDRESS EXPRESSIONS w
 ## Depends on
 
 - [CODE GENERATION WITH ADDRESS EXPRESSIONS with B = 128 and C = 127 as a decision problem](code-generation-with-address-expressions-3-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` belongs to NP](code-generation-with-address-expressions-4-3.md)
 - [SAT reduces to CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127`](sat-dec-poly-many-one-red-code-generatio.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

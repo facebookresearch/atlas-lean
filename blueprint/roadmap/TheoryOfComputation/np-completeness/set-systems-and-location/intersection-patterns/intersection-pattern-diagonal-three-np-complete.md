@@ -9,13 +9,13 @@ The proof has two independent parts: [INTERSECTION PATTERN with all diagonal ent
 ## Depends on
 
 - [INTERSECTION PATTERN WITH ALL DIAGONAL ENTRIES 3 as a decision problem](intersection-pattern-diagonal-three-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INTERSECTION PATTERN with all diagonal entries 3 belongs to NP](intersection-pattern-diagonal-three-mem.md)
 - [SAT reduces to INTERSECTION PATTERN with all diagonal entries 3](sat-dec-poly-many-one-red-intersection-p.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

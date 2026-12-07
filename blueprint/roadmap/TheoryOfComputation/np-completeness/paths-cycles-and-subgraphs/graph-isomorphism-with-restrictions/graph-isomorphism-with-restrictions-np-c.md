@@ -10,13 +10,13 @@ The proof has two independent parts: [GRAPH ISOMORPHISM WITH RESTRICTIONS belong
 ## Depends on
 
 - [GRAPH ISOMORPHISM WITH RESTRICTIONS as a decision problem](graph-isomorphism-with-restrictions-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GRAPH ISOMORPHISM WITH RESTRICTIONS belongs to NP](graph-isomorphism-with-restrictions-mem.md)
 - [SAT reduces to GRAPH ISOMORPHISM WITH RESTRICTIONS](sat-dec-poly-many-one-red-graph-isomorph.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [HULL NUMBER belongs to NP on bipartite gra
 ## Depends on
 
 - [HULL NUMBER on bipartite graphs as a decision problem](hull-number-bipartite-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HULL NUMBER belongs to NP on bipartite graphs](hull-number-bipartite-mem-np.md)
 - [SAT reduces to HULL NUMBER on bipartite graphs](sat-dec-poly-many-one-red-hull-number-bi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

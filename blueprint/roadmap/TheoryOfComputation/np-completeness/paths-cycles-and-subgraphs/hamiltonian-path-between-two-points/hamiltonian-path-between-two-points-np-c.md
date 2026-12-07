@@ -10,7 +10,7 @@ The proof has two independent parts: [HAMILTONIAN PATH BETWEEN TWO POINTS belong
 ## Depends on
 
 - [HAMILTONIAN PATH BETWEEN TWO POINTS as a decision problem](hamiltonian-path-between-two-points-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

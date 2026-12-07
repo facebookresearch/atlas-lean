@@ -11,7 +11,7 @@ Use the language $\mathrm{SL}$ of [two-way transducers keep path feasibility dec
 
 Then:
 
-1. Path feasibility of $\mathrm{SL}[\circ, \mathrm{replaceAll}, \mathrm{reverse}, \mathrm{FFT}]$ is [EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)-complete.
+1. Path feasibility of $\mathrm{SL}[\circ, \mathrm{replaceAll}, \mathrm{reverse}, \mathrm{FFT}]$ is [EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)-complete.
 2. Path feasibility of $\mathrm{SL}[\circ, \mathrm{sreplaceAll}, \mathrm{reverse}, \mathrm{FT}]$ is EXPSPACE-complete.
 3. Path feasibility of $\mathrm{SL}[\circ, \mathrm{sreplaceAll}, \mathrm{reverse}, \mathrm{FT}]$ extended with length assertions is EXPSPACE-complete.
 
@@ -20,13 +20,13 @@ Length assertions cannot be added to the first fragment: with a variable replace
 ## Depends on
 
 - [Two-way transducers keep path feasibility decidable](../part-02/two-way-transducers-keep-path-feasibility-decidable.md)
-- [The class EXPSPACE](../../../../complexity-classes/time-and-space-complexity-classes/expspace.md)
+- [The class EXPSPACE](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/expspace.md)
 
 ## Proof depends on
 
 - [Straight-line transducer constraints are EXPSPACE-complete](../part-02/straight-line-transducer-constraints-are-expspace-complete.md)
 - [Straight-line replaceAll with regular patterns is in EXPSPACE](../part-02/straight-line-replaceall-with-regular-patterns-is-in-expspace.md)
-- [Savitch's theorem](../../../../complexity-classes/savitch.md)
+- [Savitch's theorem](../../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
 
 ## Expansion
 

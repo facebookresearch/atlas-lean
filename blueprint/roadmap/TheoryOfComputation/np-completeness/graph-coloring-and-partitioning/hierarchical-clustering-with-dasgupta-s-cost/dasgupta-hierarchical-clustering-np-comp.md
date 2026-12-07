@@ -9,13 +9,13 @@ The proof has two independent parts: [HIERARCHICAL CLUSTERING with Dasgupta's co
 ## Depends on
 
 - [HIERARCHICAL CLUSTERING with Dasgupta's cost as a decision problem](dasgupta-hierarchical-clustering-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HIERARCHICAL CLUSTERING with Dasgupta's cost belongs to NP](dasgupta-hierarchical-clustering-mem-np.md)
 - [SAT reduces to HIERARCHICAL CLUSTERING with Dasgupta's cost](sat-dec-poly-many-one-red-dasgupta-hiera.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

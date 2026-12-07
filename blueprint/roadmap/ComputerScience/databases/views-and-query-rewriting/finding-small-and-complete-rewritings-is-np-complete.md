@@ -10,7 +10,7 @@ and let $k$ be smaller than the number of atoms in the body of $Q$. Each of the 
 ## Depends on
 
 - [Rewritings of conjunctive queries using views](rewritings-of-conjunctive-queries-using-views.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

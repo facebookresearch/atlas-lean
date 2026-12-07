@@ -11,13 +11,13 @@ The proof has two independent parts: [NOT-ALL-EQUAL 3-SAT belongs to NP](nae-thr
 ## Depends on
 
 - [NOT-ALL-EQUAL 3-SAT as a decision problem](nae-three-sat-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [NOT-ALL-EQUAL 3-SAT belongs to NP](nae-three-sat-mem-np.md)
 - [SAT reduces to NOT-ALL-EQUAL 3-SAT](sat-dec-poly-many-one-red-nae-three-sat.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

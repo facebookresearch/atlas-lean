@@ -9,13 +9,13 @@ The proof has two independent parts: [INTERSECTION GRAPH FOR RECTANGLES ON A GRI
 ## Depends on
 
 - [INTERSECTION GRAPH FOR RECTANGLES ON A GRID as a decision problem](intersection-graph-for-rectangles-on-agr-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INTERSECTION GRAPH FOR RECTANGLES ON A GRID belongs to NP](intersection-graph-for-rectangles-on-agr-3-2.md)
 - [SAT reduces to INTERSECTION GRAPH FOR RECTANGLES ON A GRID](sat-dec-poly-many-one-red-intersection-g.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

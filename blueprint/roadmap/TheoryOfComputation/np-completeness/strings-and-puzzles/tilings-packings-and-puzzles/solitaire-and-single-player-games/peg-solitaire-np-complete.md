@@ -9,13 +9,13 @@ The proof has two independent parts: [PEG SOLITAIRE (GENERALIZED HI-Q) belongs t
 ## Depends on
 
 - [Peg Solitaire Dec](peg-solitaire-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PEG SOLITAIRE (GENERALIZED HI-Q) belongs to NP](peg-solitaire-mem-np.md)
 - [SAT reduces to PEG SOLITAIRE (GENERALIZED HI-Q)](sat-dec-poly-many-one-red-peg-solitaire-2.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

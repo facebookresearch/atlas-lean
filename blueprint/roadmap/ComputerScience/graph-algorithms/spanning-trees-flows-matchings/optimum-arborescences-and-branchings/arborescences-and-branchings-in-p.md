@@ -9,7 +9,7 @@ At most $n$ contraction rounds, each polynomial in the table size; the magnitude
 ## Depends on
 
 - [The Chu-Liu/Edmonds algorithm](chu-liu-edmonds-algorithm.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 

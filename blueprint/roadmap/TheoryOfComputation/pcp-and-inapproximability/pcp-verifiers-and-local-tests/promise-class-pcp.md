@@ -8,7 +8,7 @@ No condition is imposed on inputs outside $\Pi_{\mathrm{yes}} \cup \Pi_{\mathrm{
 
 ## Depends on
 
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Sources
 

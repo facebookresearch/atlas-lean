@@ -9,13 +9,13 @@ The proof has two independent parts: [JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TAR
 ## Depends on
 
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED TARDINESS as a decision problem](job-shop-fixed-jobs-weighted-tardiness-d.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` belongs to NP for every fixed `k ≥ 3`](job-shop-fixed-jobs-weighted-tardiness-m.md)
 - [SAT reduces to JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-job-shop-fixed-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

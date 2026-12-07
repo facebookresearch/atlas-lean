@@ -9,13 +9,13 @@ The proof has two independent parts: [UNDIRECTED TWO-COMMODITY INTEGRAL FLOW bel
 ## Depends on
 
 - [Unit Capacity Dec](unit-capacity-dec-2.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNDIRECTED TWO-COMMODITY INTEGRAL FLOW belongs to NP when every capacity is `1`](undirected-two-commodity-integral-flow-u.md)
 - [SAT reduces to UNDIRECTED TWO-COMMODITY INTEGRAL FLOW when every capacity is `1`](sat-dec-poly-many-one-red-undirected-two.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

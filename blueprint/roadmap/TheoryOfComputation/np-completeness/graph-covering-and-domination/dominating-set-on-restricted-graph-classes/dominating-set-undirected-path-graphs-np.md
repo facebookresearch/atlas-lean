@@ -9,13 +9,13 @@ The proof has two independent parts: [DOMINATING SET for undirected path graphs 
 ## Depends on
 
 - [DOMINATING SET ON UNDIRECTED PATH GRAPHS as a decision problem](dominating-set-undirected-path-graphs-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DOMINATING SET for undirected path graphs belongs to NP](part-01/dominating-set-undirected-path-graphs-me.md)
 - [SAT reduces to DOMINATING SET for undirected path graphs](part-01/sat-dec-poly-many-one-red-dominating-set-19.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

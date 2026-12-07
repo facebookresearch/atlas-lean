@@ -9,13 +9,13 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS WITH RE
 ## Depends on
 
 - [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES as a decision problem](tardy-tasks-with-release-times-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP](part-03/tardy-tasks-with-release-times-mem-np.md)
 - [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES](part-03/sat-dec-poly-many-one-red-tardy-tasks-wi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

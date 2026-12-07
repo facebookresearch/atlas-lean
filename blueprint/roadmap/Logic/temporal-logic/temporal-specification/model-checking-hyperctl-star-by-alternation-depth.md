@@ -1,7 +1,7 @@
 # Complexity of HyperCTL* model checking
 
-Let $g_c(0, y) = y$ and $g_c(x, y) = c^{g_c(x - 1, y)}$ be towers of exponentials, with $\mathrm{NSPACE}(g_c(-1, y))$ read as $\mathrm{NLOGSPACE}$, the class [NL](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nl.md), and let
-[nondeterministic space classes](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nspace.md) be as usual.
+Let $g_c(0, y) = y$ and $g_c(x, y) = c^{g_c(x - 1, y)}$ be towers of exponentials, with $\mathrm{NSPACE}(g_c(-1, y))$ read as $\mathrm{NLOGSPACE}$, the class [NL](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nl.md), and let
+[nondeterministic space classes](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/nspace.md) be as usual.
 
 **Theorem (Clarkson, Finkbeiner, Koleini, Micinski, Rabe and Sánchez).** The model checking problem for [HyperCTL*](hyperctl-star.md) specifications $\varphi$ of alternation depth $k$ on
 finite, explicitly given Kripke structures $K$, measured in the size of the formula, is complete for $\mathrm{NSPACE}(g_c(k, |\varphi|))$; and for a fixed specification of alternation depth $k$,
@@ -13,8 +13,8 @@ measure as the alternation depth of the translated HyperCTL* formula, which also
 ## Depends on
 
 - [HyperCTL*](hyperctl-star.md)
-- [The complexity class NL](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nl.md)
-- [Nondeterministic space classes](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/nspace.md)
+- [The complexity class NL](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nl.md)
+- [Nondeterministic space classes](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/nspace.md)
 
 ## Expansion
 

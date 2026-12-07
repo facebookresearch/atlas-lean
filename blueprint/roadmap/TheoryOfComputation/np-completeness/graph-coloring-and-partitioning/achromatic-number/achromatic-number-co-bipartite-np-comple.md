@@ -11,13 +11,13 @@ The proof has two independent parts: [ACHROMATIC NUMBER belongs to NP for comple
 ## Depends on
 
 - [ACHROMATIC NUMBER on complements of bipartite graphs as a decision problem](achromatic-number-co-bipartite-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [ACHROMATIC NUMBER belongs to NP for complements of bipartite graphs](achromatic-number-co-bipartite-mem-np.md)
 - [SAT reduces to ACHROMATIC NUMBER for complements of bipartite graphs](sat-dec-poly-many-one-red-achromatic-num.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

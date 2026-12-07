@@ -9,7 +9,7 @@ The proof has two independent parts: [DOMINATING SET on partial grid graphs belo
 ## Depends on
 
 - [DOMINATING SET ON PARTIAL GRID GRAPHS as a decision problem](dominating-set-partial-grid-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

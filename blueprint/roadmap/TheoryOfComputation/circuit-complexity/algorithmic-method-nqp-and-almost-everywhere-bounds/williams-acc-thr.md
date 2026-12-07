@@ -8,8 +8,8 @@ Each linear threshold gate on $n$ inputs is equivalent, over a domain partitione
 
 ## Depends on
 
-- [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
-- [The class $\mathsf{ACC}^0$](../../complexity-classes/time-and-space-complexity-classes/acc0.md)
+- [The complexity class NEXP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
+- [The class $\mathsf{ACC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/acc0.md)
 
 ## Proof depends on
 

@@ -13,11 +13,11 @@ The proof has two independent parts: [k-PATH-FREE DOMINATING SET belongs to NP f
 ## Depends on
 
 - [The decision problem k-PATH-FREE DOMINATING SET (directed)](k-path-free-dominating-set-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [k-PATH-FREE DOMINATING SET belongs to NP for every fixed `k ≥ 2`](k-path-free-dominating-set-mem-np.md)
 - [SAT reduces to k-PATH-FREE DOMINATING SET for every fixed `k ≥ 2`](sat-dec-poly-many-one-red-k-path-free-do.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

@@ -9,13 +9,13 @@ The proof has two independent parts: [UNIT-TIME PARALLEL-TASK SCHEDULING with to
 ## Depends on
 
 - [UNIT-TIME PARALLEL TASKS, TOTAL COMPLETION TIME as a decision problem](unit-parallel-task-completion-time-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNIT-TIME PARALLEL-TASK SCHEDULING with total completion time bound (`P|sizeⱼ, pⱼ = 1|∑ Cⱼ`) belongs to NP](unit-parallel-task-completion-time-mem-n.md)
 - [SAT reduces to UNIT-TIME PARALLEL-TASK SCHEDULING with total completion time bound (`P|sizeⱼ, pⱼ = 1|∑ Cⱼ`)](sat-dec-poly-many-one-red-unit-parallel.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

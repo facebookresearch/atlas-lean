@@ -11,7 +11,7 @@ verifier's own circuit accepts, which is at least $2/3$ on inputs in the languag
 ## Depends on
 
 - [Quantum interactive proofs (QIP) and IP subset QIP](quantum-interactive-proofs-and-ip-subset-qip.md)
-- [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Proof depends on
 

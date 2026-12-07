@@ -12,7 +12,7 @@ The bound holds for every such code, in particular for a Huffman code of the inp
 
 - [Ordinary word equation](../../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [Nondeterministic space classes](../../../../complexity-classes/time-and-space-complexity-classes/nspace.md)
+- [Nondeterministic space classes](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/nspace.md)
 
 ## Proof depends on
 

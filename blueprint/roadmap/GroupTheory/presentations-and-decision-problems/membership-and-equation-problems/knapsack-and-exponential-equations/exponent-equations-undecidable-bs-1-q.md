@@ -20,7 +20,7 @@ The source also proves that the knapsack problem for $\mathrm{BS}(1, q)$ is NP-c
 - [Group](../../../group-basics/group.md)
 - [The Baumslag–Solitar group BS(1, n)](../../../profinite-and-topological-groups/subgroup-separability-of-baumslag-solitar-groups/bs1.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

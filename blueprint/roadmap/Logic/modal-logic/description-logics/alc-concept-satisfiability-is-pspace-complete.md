@@ -1,20 +1,20 @@
 # ALC concept satisfiability is PSPACE-complete
 
-The problem of deciding whether an ALC concept is satisfiable with respect to the empty TBox, in the sense of [concept satisfiability](../alc-description-logic/concept-satisfiable.md), is complete for [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md) under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md).
+The problem of deciding whether an ALC concept is satisfiable with respect to the empty TBox, in the sense of [concept satisfiability](../alc-description-logic/concept-satisfiable.md), is complete for [PSPACE](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md) under [polynomial-time many-one reductions](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md).
 
 **Proof idea.** Membership: explore the tree model depth first, nondeterministically choosing disjuncts and keeping only one path of the tree with the direct successors of its individuals, which needs polynomial space; NPSPACE = PSPACE. Hardness: a reduction from the validity of quantified Boolean formulas.
 
 ## Depends on
 
 - [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
-- [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
-- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Polynomial space for decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
+- [Polynomial-time many-one reduction](../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Proof depends on
 
 - [Finite tree model property of ALC](finite-tree-model-property-of-alc.md)
-- [Savitch's theorem: NPSPACE = PSPACE](../../../TheoryOfComputation/complexity-classes/savitch.md)
-- [TQBF is PSPACE-complete](../../../TheoryOfComputation/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [Savitch's theorem: NPSPACE = PSPACE](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/savitch.md)
+- [TQBF is PSPACE-complete](../../../TheoryOfComputation/structural-complexity/completeness-beyond-np/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 

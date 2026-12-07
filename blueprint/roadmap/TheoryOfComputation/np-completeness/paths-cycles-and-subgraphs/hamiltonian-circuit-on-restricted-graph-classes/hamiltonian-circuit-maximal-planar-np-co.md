@@ -9,13 +9,13 @@ The proof has two independent parts: [HAMILTONIAN CIRCUIT on maximal planar grap
 ## Depends on
 
 - [HAMILTONIAN CIRCUIT ON MAXIMAL PLANAR GRAPHS as a decision problem](hamiltonian-circuit-maximal-planar-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN CIRCUIT on maximal planar graphs belongs to NP](hamiltonian-circuit-maximal-planar-mem-n.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT on maximal planar graphs](sat-dec-poly-many-one-red-hamiltonian-ci-8.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

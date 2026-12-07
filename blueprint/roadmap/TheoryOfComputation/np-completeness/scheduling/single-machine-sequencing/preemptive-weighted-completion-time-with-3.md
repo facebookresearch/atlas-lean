@@ -9,7 +9,7 @@ The proof has two independent parts: [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED
 ## Depends on
 
 - [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES as a decision problem](preemptive-weighted-completion-time-with-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [INTERVAL EDGE-COLORABILITY OF BIPARTITE GR
 ## Depends on
 
 - [INTERVAL EDGE-COLORABILITY OF BIPARTITE GRAPHS as a decision problem](interval-edge-colorability-bipartite-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INTERVAL EDGE-COLORABILITY OF BIPARTITE GRAPHS belongs to NP](interval-edge-colorability-bipartite-mem.md)
 - [SAT reduces to INTERVAL EDGE-COLORABILITY OF BIPARTITE GRAPHS](sat-dec-poly-many-one-red-interval-edge.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

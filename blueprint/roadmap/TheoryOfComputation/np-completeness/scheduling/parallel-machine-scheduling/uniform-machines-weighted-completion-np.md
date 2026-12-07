@@ -9,13 +9,13 @@ The proof has two independent parts: [UNIFORM PARALLEL MACHINE SCHEDULING, total
 ## Depends on
 
 - [UNIFORM MACHINES, WEIGHTED COMPLETION TIME as a decision problem](uniform-machines-weighted-completion-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), belongs to NP for every fixed number `m ≥ 2` of machines](part-02/uniform-machines-weighted-completion-mem.md)
 - [SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines](part-02/sat-dec-poly-many-one-red-uniform-machin-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

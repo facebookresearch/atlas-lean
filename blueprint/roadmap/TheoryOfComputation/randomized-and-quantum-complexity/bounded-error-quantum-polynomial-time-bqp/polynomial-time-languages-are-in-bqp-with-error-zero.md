@@ -9,7 +9,7 @@ returns its label with probability $1$.
 
 ## Depends on
 
-- [BQP](../../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Let $g$ be a polynomial in $m$ variables over a finite field $\mathbb{F}$ with d
 
 ## Depends on
 
-- [The class IP](../../complexity-classes/time-and-space-complexity-classes/ip.md)
+- [The class IP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/ip.md)
 
 ## Expansion
 

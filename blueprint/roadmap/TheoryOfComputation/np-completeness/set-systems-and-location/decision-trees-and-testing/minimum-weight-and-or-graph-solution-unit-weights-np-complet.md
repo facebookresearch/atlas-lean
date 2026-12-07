@@ -9,13 +9,13 @@ The proof has two independent parts: [MINIMUM WEIGHT AND/OR GRAPH SOLUTION belon
 ## Depends on
 
 - [MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights as a decision problem](minimum-weight-and-or-graph-solution-unit-weights-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MINIMUM WEIGHT AND/OR GRAPH SOLUTION belongs to NP with unit weights](minimum-weight-and-or-graph-solution-uni-2.md)
 - [SAT reduces to MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights](sat-dec-poly-many-one-red-minimum-weight.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

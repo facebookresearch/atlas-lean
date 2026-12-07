@@ -9,13 +9,13 @@ The proof has two independent parts: [BANDWIDTH for caterpillars with hairs of l
 ## Depends on
 
 - [BANDWIDTH ON CATERPILLARS WITH HAIRS OF LENGTH AT MOST 3 as a decision problem](bandwidth-caterpillars-hair-length-three.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [BANDWIDTH for caterpillars with hairs of length at most 3 belongs to NP](bandwidth-caterpillars-hair-length-three-2-2.md)
 - [SAT reduces to BANDWIDTH for caterpillars with hairs of length at most 3](sat-dec-poly-many-one-red-bandwidth-cate.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [`OMPT2||ΣC_i` belongs to NP](multiprocess
 ## Depends on
 
 - [TWO-MACHINE MULTIPROCESSOR TASK OPEN SHOP, TOTAL COMPLETION TIME as a decision problem](multiprocessor-task-open-shop-two-machin-9.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`OMPT2||ΣC_i` belongs to NP](multiprocessor-task-open-shop-two-machin-10-2.md)
 - [SAT reduces to `OMPT2||ΣC_i`](sat-dec-poly-many-one-red-multiprocessor-8.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

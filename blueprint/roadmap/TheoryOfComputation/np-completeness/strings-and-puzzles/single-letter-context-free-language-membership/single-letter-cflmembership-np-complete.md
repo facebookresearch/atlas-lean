@@ -9,7 +9,7 @@ The proof has two independent parts: [SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBER
 ## Depends on
 
 - [SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP as a decision problem](single-letter-cflmembership-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

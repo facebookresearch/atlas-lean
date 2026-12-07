@@ -9,13 +9,13 @@ The proof has two independent parts: [TWO PARALLEL MACHINES WITH A SINGLE SERVER
 ## Depends on
 
 - [TWO MACHINES WITH A SINGLE SERVER AND UNIT SETUP TIMES, MAXIMUM LATENESS as a decision problem](single-server-two-machines-unit-setup-ma-5.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`) belongs to NP](single-server-two-machines-unit-setup-ma-6-2.md)
 - [SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`)](sat-dec-poly-many-one-red-single-server-5.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

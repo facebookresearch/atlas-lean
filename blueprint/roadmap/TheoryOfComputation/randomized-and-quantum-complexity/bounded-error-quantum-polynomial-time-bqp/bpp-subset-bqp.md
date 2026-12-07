@@ -13,8 +13,8 @@ CNOT gates) and unbiased coins from $\sqrt{\mathrm{NOT}}$.
 
 ## Background
 
-- [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md): the verifier definition used here.
-- [BQP](../../complexity-classes/time-and-space-complexity-classes/bqp.md): the circuit definition used here.
+- [BPP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md): the verifier definition used here.
+- [BQP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md): the circuit definition used here.
 - [BQP is contained in PSPACE](bqp-subset-pspace.md): the upper bound proved in the same paper.
 
 ## Sources

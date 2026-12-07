@@ -11,13 +11,13 @@ The proof has two independent parts: [CHROMATIC NUMBER OF `H`-FREE GRAPHS belong
 ## Depends on
 
 - [CHROMATIC NUMBER OF H-FREE GRAPHS as a decision problem](chromatic-number-hfree-graphs-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CHROMATIC NUMBER OF `H`-FREE GRAPHS belongs to NP for every graph `H` that is not an induced subgraph of `P₄` or of `P₁ + P₃`](chromatic-number-hfree-graphs-mem-np.md)
 - [SAT reduces to CHROMATIC NUMBER OF `H`-FREE GRAPHS for every graph `H` that is not an induced subgraph of `P₄` or of `P₁ + P₃`](sat-dec-poly-many-one-red-chromatic-numb.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

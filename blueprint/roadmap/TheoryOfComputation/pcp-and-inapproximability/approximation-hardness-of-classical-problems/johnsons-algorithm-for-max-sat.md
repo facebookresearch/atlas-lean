@@ -9,7 +9,7 @@ A uniformly random assignment satisfies a clause with $k$ distinct literals with
 ## Depends on
 
 - [The MAX-3SAT objective](../approximability-of-max-3sat/max3-satval.md)
-- [Polynomial time on multi-tape machines](../../complexity-classes/time-and-space-classes-on-multi-tape-machines/p.md)
+- [Polynomial time on multi-tape machines](../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 
 ## Sources
 

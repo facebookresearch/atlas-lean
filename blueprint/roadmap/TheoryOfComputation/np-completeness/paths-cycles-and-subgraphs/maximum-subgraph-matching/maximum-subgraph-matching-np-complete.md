@@ -12,7 +12,7 @@ The proof has two independent parts: [MAXIMUM SUBGRAPH MATCHING belongs to NP](m
 ## Depends on
 
 - [The decision problem MAXIMUM SUBGRAPH MATCHING](maximum-subgraph-matching-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

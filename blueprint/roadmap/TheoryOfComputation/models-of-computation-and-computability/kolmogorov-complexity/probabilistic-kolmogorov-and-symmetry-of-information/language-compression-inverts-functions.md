@@ -9,7 +9,7 @@ Given $f$, take $D_n$ to output $(x,f(x))$ for uniform $x$ and $L=\{(x,y):f(x)=y
 ## Depends on
 
 - [Average-case symmetry of information, conditional coding and language compression over samplable pairs](average-case-kolmogorov-principles-over-samplable-pairs.md)
-- [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
+- [One-way function families](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
 
 ## Proof depends on
 

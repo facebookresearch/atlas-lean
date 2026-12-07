@@ -10,13 +10,13 @@ The proof has two independent parts: [GENERALIZED HYPERTREE WIDTH AT MOST 3 belo
 ## Depends on
 
 - [GENERALIZED HYPERTREE WIDTH AT MOST 3 as a decision problem](generalized-hypertree-width-three-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP](generalized-hypertree-width-three-mem-np.md)
 - [SAT reduces to GENERALIZED HYPERTREE WIDTH AT MOST 3](sat-dec-poly-many-one-red-generalized-hy.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

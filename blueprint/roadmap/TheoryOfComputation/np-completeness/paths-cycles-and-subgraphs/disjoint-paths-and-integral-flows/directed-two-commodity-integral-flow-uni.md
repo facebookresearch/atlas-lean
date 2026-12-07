@@ -9,13 +9,13 @@ The proof has two independent parts: [DIRECTED TWO-COMMODITY INTEGRAL FLOW belon
 ## Depends on
 
 - [DIRECTED TWO-COMMODITY INTEGRAL FLOW WITH UNIT CAPACITIES as a decision problem](unit-capacity-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [DIRECTED TWO-COMMODITY INTEGRAL FLOW belongs to NP when every capacity is `1` and `R₁ = 1`](directed-two-commodity-integral-flow-uni-2.md)
 - [SAT reduces to DIRECTED TWO-COMMODITY INTEGRAL FLOW when every capacity is `1` and `R₁ = 1`](sat-dec-poly-many-one-red-directed-two-c-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [3-DEDICATED PROCESSOR SCHEDULING belongs t
 ## Depends on
 
 - [3-DEDICATED PROCESSOR SCHEDULING as a decision problem](three-dedicated-processor-scheduling-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [3-DEDICATED PROCESSOR SCHEDULING belongs to NP](three-dedicated-processor-scheduling-mem.md)
 - [SAT reduces to 3-DEDICATED PROCESSOR SCHEDULING](sat-dec-poly-many-one-red-three-dedicate.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

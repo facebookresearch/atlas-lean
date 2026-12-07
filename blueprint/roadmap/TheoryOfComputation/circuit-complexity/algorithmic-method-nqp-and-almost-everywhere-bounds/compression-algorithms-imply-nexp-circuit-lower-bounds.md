@@ -10,9 +10,9 @@ Suppose $\mathsf{NEXP}\subseteq\mathcal{C}$. Refining the Impagliazzo–Kabanets
 
 ## Depends on
 
-- [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
-- [Circuit complexity of a Boolean function and truth tables](../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
-- [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
+- [The complexity class NEXP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
+- [Circuit complexity of a Boolean function and truth tables](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [Polynomial time with polynomial advice](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ppoly.md)
 
 ## Proof depends on
 

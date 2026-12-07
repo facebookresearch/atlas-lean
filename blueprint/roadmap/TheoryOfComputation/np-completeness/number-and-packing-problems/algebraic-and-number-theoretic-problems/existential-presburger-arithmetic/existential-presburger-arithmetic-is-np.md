@@ -9,13 +9,13 @@ The proof has two independent parts: [EXISTENTIAL PRESBURGER ARITHMETIC belongs 
 ## Depends on
 
 - [Existential Presburger Arithmetic Dec](existential-presburger-arithmetic-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EXISTENTIAL PRESBURGER ARITHMETIC belongs to NP](existential-presburger-arithmetic-mem-np.md)
 - [SAT reduces to EXISTENTIAL PRESBURGER ARITHMETIC](sat-dec-poly-many-one-red-existential-pr.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

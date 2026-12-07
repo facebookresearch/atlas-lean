@@ -9,13 +9,13 @@ The proof has two independent parts: [PARTITION INTO ISOMORPHIC SUBGRAPHS, in Ga
 ## Depends on
 
 - [PARTITION INTO INDUCED ISOMORPHIC SUBGRAPHS as a decision problem](partition-into-induced-isomorphic-subgra-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PARTITION INTO ISOMORPHIC SUBGRAPHS, in Garey and Johnson's induced form, belongs to NP](partition-into-induced-isomorphic-subgra-4-2.md)
 - [SAT reduces to PARTITION INTO ISOMORPHIC SUBGRAPHS, in Garey and Johnson's induced form,](sat-dec-poly-many-one-red-partition-into-6.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

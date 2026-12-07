@@ -11,13 +11,13 @@ The inclusions compare time bounds, once NP is identified with $\mathrm{NTIME}[n
 ## Depends on
 
 - [Nondeterministic quasi-polynomial time](nqp-class.md)
-- [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [The complexity class NEXP](../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [The complexity class NP](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NEXP](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Proof depends on
 
-- [Nondeterministic time hierarchy](../../hierarchy-theorems-and-barriers/nondet-time-hierarchy.md): only its general form for time-constructible bounds gives the two separations; the case $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$ gives neither.
-- [Nondeterministic time classes](../../complexity-classes/time-and-space-complexity-classes/ntime.md): $\mathrm{NP} \subseteq \mathrm{NQP}$ also needs NP, defined by polynomial-time verifiers, to lie in $\mathrm{NTIME}[n^{O(1)}]$.
+- [Nondeterministic time hierarchy](../../structural-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/nondet-time-hierarchy.md): only its general form for time-constructible bounds gives the two separations; the case $\mathrm{NTIME}(n^{2}) \not\subseteq \mathrm{NTIME}(n)$ gives neither.
+- [Nondeterministic time classes](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ntime.md): $\mathrm{NP} \subseteq \mathrm{NQP}$ also needs NP, defined by polynomial-time verifiers, to lie in $\mathrm{NTIME}[n^{O(1)}]$.
 
 ## Sources
 

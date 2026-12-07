@@ -16,7 +16,7 @@ Item 1 implies item 3 by the inversion-to-coding lemma, item 3 implies items 2 a
 ## Depends on
 
 - [Average-case symmetry of information, conditional coding and language compression over samplable pairs](average-case-kolmogorov-principles-over-samplable-pairs.md)
-- [One-way functions exist](../../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way functions exist](../../../pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 - [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
 
 ## Proof depends on

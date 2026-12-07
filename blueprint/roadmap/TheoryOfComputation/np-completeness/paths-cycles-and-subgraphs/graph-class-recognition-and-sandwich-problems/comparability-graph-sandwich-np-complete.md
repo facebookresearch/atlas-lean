@@ -9,13 +9,13 @@ The proof has two independent parts: [COMPARABILITY GRAPH SANDWICH belongs to NP
 ## Depends on
 
 - [COMPARABILITY GRAPH SANDWICH as a decision problem](comparability-graph-sandwich-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COMPARABILITY GRAPH SANDWICH belongs to NP](comparability-graph-sandwich-mem-np.md)
 - [SAT reduces to COMPARABILITY GRAPH SANDWICH](sat-dec-poly-many-one-red-comparability-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

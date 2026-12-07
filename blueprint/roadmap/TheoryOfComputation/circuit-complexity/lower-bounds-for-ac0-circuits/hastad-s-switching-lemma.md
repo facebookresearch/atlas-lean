@@ -4,7 +4,7 @@ Let $F$ be a $k$-DNF or a $k$-CNF formula on $n$ variables and $p \in (0, 1/5)$ 
 
 ## Depends on
 
-- [Evaluation of a flat Boolean circuit](../../complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
+- [Evaluation of a flat Boolean circuit](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/circuit-eval.md)
 
 ## Sources
 

@@ -14,8 +14,8 @@ Map a 3-CNF $\varphi$ on $n$ variables to $\psi=\mathrm{Disj}(\varphi,\mathrm{PH
 ## Depends on
 
 - [The Proof Analysis Problem PAP and analyzable proof systems](proof-analysis-problem.md)
-- [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
-- [Levin reductions (witness-preserving many-one reductions)](../../../../TheoryOfComputation/pseudorandomness-and-one-way-functions/cryptographic-meta-complexity/limits-of-np-hardness/levin-reductions.md)
+- [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/cook-levin-for-dense-cnf-sat-on-the-canonical-cl/cook-levin-sat-np-complete.md)
+- [Levin reductions (witness-preserving many-one reductions)](../../../../TheoryOfComputation/structural-complexity/meta-complexity/cryptographic-meta-complexity/limits-of-np-hardness/levin-reductions.md)
 
 ## Proof depends on
 

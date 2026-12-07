@@ -13,7 +13,7 @@ The proof removes one $\exists$ or $\forall$ quantifier at a time, replacing it 
 
 ## Depends on
 
-- [The polynomial hierarchy](../complexity-classes/time-and-space-complexity-classes/ph.md)
+- [The polynomial hierarchy](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/ph.md)
 
 ## Proof depends on
 

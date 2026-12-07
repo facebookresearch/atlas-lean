@@ -12,14 +12,14 @@ The proof runs the iterative win-win paradigm. Brute force solves the instance $
 
 ## Depends on
 
-- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
-- [The class MA (Merlin–Arthur)](../../complexity-classes/time-and-space-complexity-classes/ma.md)
-- [Circuit complexity of a Boolean function and truth tables](../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../structural-complexity/search-problems-and-tfnp/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
+- [The class MA (Merlin–Arthur)](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/ma.md)
+- [Circuit complexity of a Boolean function and truth tables](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on
 
 - [Korten: solving Avoid yields hard truth tables](../range-avoidance-and-near-maximum-lower-bounds/korten-avoid-to-hard-truth-table.md)
-- [Korten: constructing a hard truth table is APEPP-complete under P^NP reductions](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/korten-hard-truth-table-apepp-complete.md)
+- [Korten: constructing a hard truth table is APEPP-complete under P^NP reductions](../../structural-complexity/search-problems-and-tfnp/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/korten-hard-truth-table-apepp-complete.md)
 - [The PCP theorem: NP = PCP(O(log n), O(1))](../../pcp-and-inapproximability/pcp-theorem.md)
 
 ## Sources

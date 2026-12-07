@@ -9,8 +9,8 @@ Fortnow's original proof analyzes the simulator directly: on NO instances the si
 ## Depends on
 
 - [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](promise-szk-and-hvszk.md)
-- [The class coAM](../../../complexity-classes/time-and-space-complexity-classes/co-am.md)
-- [The class $\mathsf{AM}$ (Arthur–Merlin)](../../../complexity-classes/time-and-space-complexity-classes/am.md)
+- [The class coAM](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/co-am.md)
+- [The class $\mathsf{AM}$ (Arthur–Merlin)](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/am.md)
 
 ## Proof depends on
 

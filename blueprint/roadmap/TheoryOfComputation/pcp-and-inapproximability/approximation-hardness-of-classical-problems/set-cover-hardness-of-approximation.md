@@ -10,7 +10,7 @@ A satisfying labelling gives a cover of cost $2m$ after weighting. Conversely, a
 
 - [Label Cover (projection games)](../two-prover-games-and-parallel-repetition/label-cover-projection-games.md)
 - [Partition gadget for Set Cover hardness](partition-gadget-for-set-cover.md)
-- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

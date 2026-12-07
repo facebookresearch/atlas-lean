@@ -10,13 +10,13 @@ The proof has two independent parts: [HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXI
 ## Depends on
 
 - [HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 as a decision problem](hamiltonian-circuit-grid-graphs-max-degr.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 belongs to NP](hamiltonian-circuit-grid-graphs-max-degr-2-2.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3](sat-dec-poly-many-one-red-hamiltonian-ci.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

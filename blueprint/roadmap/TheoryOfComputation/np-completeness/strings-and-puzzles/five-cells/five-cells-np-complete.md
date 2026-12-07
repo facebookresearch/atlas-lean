@@ -10,13 +10,13 @@ The proof has two independent parts: [FIVE CELLS belongs to NP](five-cells-mem-n
 ## Depends on
 
 - [FIVE CELLS as a decision problem](five-cells-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [FIVE CELLS belongs to NP](five-cells-mem-np.md)
 - [SAT reduces to FIVE CELLS](sat-dec-poly-many-one-red-five-cells.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

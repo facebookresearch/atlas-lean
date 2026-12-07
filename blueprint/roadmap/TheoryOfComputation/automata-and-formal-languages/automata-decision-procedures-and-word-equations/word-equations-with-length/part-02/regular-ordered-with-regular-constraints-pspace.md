@@ -11,7 +11,7 @@ Let the input be a word equation $\alpha = \beta$ over an alphabet of constants 
 
 - [Word equations with length and regular constraints](../part-01/length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
-- [Polynomial space for decision problems](../../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial space for decision problems](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 
 ## Proof depends on

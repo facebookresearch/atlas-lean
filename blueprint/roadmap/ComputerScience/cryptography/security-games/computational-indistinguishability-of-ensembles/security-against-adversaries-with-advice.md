@@ -6,7 +6,7 @@ An *adversary with advice* is a pair $(A, \alpha)$ where $A$ is a probabilistic 
 
 - [Probabilistic polynomial-time Turing machines](../asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
 - [Negligible advantage](../asymptotic-security/negligible-adv.md)
-- [Evaluation of a flat Boolean circuit](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/circuit-eval.md)
+- [Evaluation of a flat Boolean circuit](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/circuit-eval.md)
 
 ## Sources
 

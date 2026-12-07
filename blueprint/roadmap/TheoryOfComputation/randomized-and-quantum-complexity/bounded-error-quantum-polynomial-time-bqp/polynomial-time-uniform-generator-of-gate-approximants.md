@@ -22,9 +22,9 @@ representation-specific and needs its own derivation or source.
 
 ## Depends on
 
-- [Encoded 2-local quantum gate](../../complexity-classes/time-and-space-complexity-classes/qgate.md)
-- [Well-formed quantum gate](../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
-- [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Encoded 2-local quantum gate](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate.md)
+- [Well-formed quantum gate](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/qgate-well-formed.md)
+- [Polynomial-time computable functions](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

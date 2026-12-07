@@ -14,7 +14,7 @@ complementation (Immerman; Szelepcsényi).
 
 ## Proof depends on
 
-- [Immerman-Szelepcsenyi theorem: NL = coNL](../../../complexity-classes/immerman-szelepcsenyi.md)
+- [Immerman-Szelepcsenyi theorem: NL = coNL](../../../structural-complexity/time-and-space-classes/containments-between-time-and-space-classes/immerman-szelepcsenyi.md)
 
 ## Expansion
 

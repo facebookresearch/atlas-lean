@@ -4,7 +4,7 @@ A table $\mathbf{T}\in\mathbb{F}^{N}$ indexed by $\{0,1\}^{\log N}$ is *$c$-deco
 
 ## Depends on
 
-- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
+- [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
 

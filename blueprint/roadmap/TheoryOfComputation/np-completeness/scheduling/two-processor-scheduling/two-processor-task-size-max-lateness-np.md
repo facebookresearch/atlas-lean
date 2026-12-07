@@ -9,13 +9,13 @@ The proof has two independent parts: [ONE- AND TWO-PROCESSOR TASKS ON TWO PROCES
 ## Depends on
 
 - [TWO-PROCESSOR SCHEDULING WITH TASK SIZES, MAXIMUM LATENESS as a decision problem](two-processor-task-size-max-lateness-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [ONE- AND TWO-PROCESSOR TASKS ON TWO PROCESSORS, maximum lateness (`P2|size_i|Lmax`) belongs to NP](two-processor-task-size-max-lateness-mem.md)
 - [SAT reduces to ONE- AND TWO-PROCESSOR TASKS ON TWO PROCESSORS, maximum lateness (`P2|size_i|Lmax`)](sat-dec-poly-many-one-red-two-processor-12.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

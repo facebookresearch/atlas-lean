@@ -11,7 +11,7 @@ The proof has two independent parts: [3-SAT WITH BOUNDED OCCURRENCES belongs to 
 ## Depends on
 
 - [3-SAT with bounded occurrences as a decision problem](bounded-occurrence-three-sat-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

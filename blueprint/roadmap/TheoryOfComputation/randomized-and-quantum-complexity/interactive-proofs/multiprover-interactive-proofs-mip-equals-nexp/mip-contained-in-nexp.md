@@ -17,12 +17,12 @@ Let $L \in \mathrm{MIP}$ be decided by a probabilistic polynomial-time verifier 
 ## Depends on
 
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
-- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [The complexity class NEXP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Proof depends on
 
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
-- [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
+- [The complexity class NEXP](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-04/nexp.md)
 
 ## Sources
 

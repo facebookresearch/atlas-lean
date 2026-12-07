@@ -8,8 +8,8 @@ By the PCP theorem every NP language has a verifier with $O(\log n)$ randomness,
 
 ## Depends on
 
-- [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [NP-complete decision problems](../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [The complexity class NP](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [NP-complete decision problems](../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

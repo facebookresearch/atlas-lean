@@ -10,7 +10,7 @@ For $x \in L$ some transcript of polynomially many messages together with the ve
 
 Statement prerequisites:
 
-- [The complexity class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Sources
 

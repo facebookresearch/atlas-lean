@@ -16,10 +16,10 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [BQP](../complexity-classes/time-and-space-complexity-classes/bqp.md)
+- [BQP](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/bqp.md)
 - [Quantum interaction semantics](quantum-interaction-semantics.md)
-- [The class IP](../complexity-classes/time-and-space-complexity-classes/ip.md)
-- [Polynomial space for decision problems](../complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [The class IP](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/ip.md)
+- [Polynomial space for decision problems](../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 - [Quantum channel](../../QuantumInformation/quantum-operations/quantum-channel.md)
 
 ## Proof depends on

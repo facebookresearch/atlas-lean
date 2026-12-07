@@ -5,7 +5,7 @@ A $k$-round *public-coin interactive oracle proof* (IOP) for a relation $\mathca
 ## Depends on
 
 - [Zero-knowledge interactive proofs](../zero-knowledge-interactive-proofs.md)
-- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pcp.md)
+- [Probabilistically checkable proofs](../../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-05/pcp.md)
 
 ## Sources
 

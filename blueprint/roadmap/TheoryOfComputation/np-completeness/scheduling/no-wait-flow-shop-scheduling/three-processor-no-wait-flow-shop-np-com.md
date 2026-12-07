@@ -9,13 +9,13 @@ The proof has two independent parts: [THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULI
 ## Depends on
 
 - [THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING as a decision problem](three-processor-no-wait-flow-shop-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING belongs to NP](three-processor-no-wait-flow-shop-mem-np.md)
 - [SAT reduces to THREE-PROCESSOR NO-WAIT FLOW-SHOP SCHEDULING](sat-dec-poly-many-one-red-three-processo.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -20,7 +20,7 @@ Suppose $\mathrm{NQP} \subseteq \mathcal{C}\text{-}\mathrm{SIZE}[2^{\log^k n}]$ 
 ## Proof depends on
 
 - [Murray–Williams easy witness lemma for NQP and NP](mw-easy-witness-nqp.md)
-- [Nondeterministic time hierarchy](../../hierarchy-theorems-and-barriers/nondet-time-hierarchy.md)
+- [Nondeterministic time hierarchy](../../structural-complexity/hierarchy-theorems-and-barriers/time-hierarchy-theorem/nondet-time-hierarchy.md)
 
 ## Sources
 

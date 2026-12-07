@@ -10,13 +10,13 @@ The proof has two independent parts: [H-DECOMPOSITION belongs to NP for every fi
 
 - [H-DECOMPOSITION as a decision problem](hdecomposition-h-decomposition-dec.md)
 - [Patterns with a component of at least three edges](hdecomposition-valid-pattern.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [H-DECOMPOSITION belongs to NP for every fixed `H` with a connected component of at least three edges](h-decomposition-mem-np.md)
 - [SAT reduces to H-DECOMPOSITION for every fixed `H` with a connected component of at least three edges](sat-dec-poly-many-one-red-h-decompositio.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

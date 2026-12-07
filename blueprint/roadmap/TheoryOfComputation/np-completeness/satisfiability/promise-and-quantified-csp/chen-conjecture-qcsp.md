@@ -6,8 +6,8 @@ The **Chen Conjecture** (Hubie Chen, "Meditations on Quantified Constraint Satis
 
 - [Polynomially and exponentially generated powers (PGP and EGP)](polynomially-exponentially-generated-powers.md)
 - [Quantified constraint satisfaction QCSP(Γ) over a finite constraint language](quantified-csp-over-finite-language.md)
-- [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Polynomial space on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/pspace.md)
+- [The complexity class NP](../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
+- [Polynomial space on multi-tape machines](../../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/pspace.md)
 
 ## Sources
 

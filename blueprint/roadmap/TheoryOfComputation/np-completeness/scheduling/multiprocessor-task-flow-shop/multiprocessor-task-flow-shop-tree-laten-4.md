@@ -14,11 +14,11 @@ The proof has two independent parts: [`FMPT|tree; p_ij = 1|L_max` belongs to NP]
 ## Depends on
 
 - [The decision problem MPT FLOW SHOP WITH TREE PRECEDENCE AND UNIT TIMES (FMPT|tree; p_ij = 1|L_max)](multiprocessor-task-flow-shop-tree-laten-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`FMPT|tree; p_ij = 1|L_max` belongs to NP](multiprocessor-task-flow-shop-tree-laten-4-2.md)
 - [SAT reduces to `FMPT|tree; p_ij = 1|L_max`](sat-dec-poly-many-one-red-multiprocessor.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

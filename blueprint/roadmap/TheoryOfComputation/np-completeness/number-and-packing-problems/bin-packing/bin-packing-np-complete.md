@@ -10,7 +10,7 @@ The proof has two independent parts: [BIN PACKING belongs to NP](bin-packing-mem
 ## Depends on
 
 - [The bin packing decision problem](bin-packing-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

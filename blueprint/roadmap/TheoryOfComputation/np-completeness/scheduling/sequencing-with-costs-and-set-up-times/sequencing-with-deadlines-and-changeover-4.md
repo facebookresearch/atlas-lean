@@ -9,13 +9,13 @@ The proof has two independent parts: [SEQUENCING WITH DEADLINES AND CHANGEOVER C
 ## Depends on
 
 - [SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS as a decision problem](sequencing-with-deadlines-and-changeover-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS belongs to NP](sequencing-with-deadlines-and-changeover-4-2.md)
 - [SAT reduces to SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS](sat-dec-poly-many-one-red-sequencing-wit.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

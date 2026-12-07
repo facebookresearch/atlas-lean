@@ -9,13 +9,13 @@ The proof has two independent parts: [GRAPH 3-COLORABILITY of segment intersecti
 ## Depends on
 
 - [3-COLORABILITY OF SEGMENT INTERSECTION GRAPHS as a decision problem](three-colorability-segment-intersection-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GRAPH 3-COLORABILITY of segment intersection graphs belongs to NP](three-colorability-segment-intersection-4-2.md)
 - [SAT reduces to GRAPH 3-COLORABILITY of segment intersection graphs](sat-dec-poly-many-one-red-three-colorabi-7.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

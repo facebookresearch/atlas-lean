@@ -9,13 +9,13 @@ The proof has two independent parts: [EQUAL-PROCESSING-TIME WEIGHTED TARDINESS W
 ## Depends on
 
 - [SINGLE-MACHINE EQUAL PROCESSING TIMES WITH RELEASE DATES, WEIGHTED TARDINESS as a decision problem](equal-processing-time-release-weighted-t-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`) belongs to NP](part-01/equal-processing-time-release-weighted-t-3-2.md)
 - [SAT reduces to EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (`1|p_i=p;r_i|Σw_iT_i`)](part-01/sat-dec-poly-many-one-red-equal-processi.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

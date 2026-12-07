@@ -10,7 +10,7 @@ The proof has two independent parts: [PRECOLORING EXTENSION belongs to NP](preco
 ## Depends on
 
 - [PRECOLORING EXTENSION as a decision problem](precoloring-extension-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

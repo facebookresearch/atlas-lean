@@ -5,7 +5,7 @@ The problem $\mathrm{LexLinRF}(\mathbb{Q})$, whether a rational multipath [linea
 ## Depends on
 
 - [Lexicographic-linear ranking functions](lexicographic-linear-ranking-functions.md)
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 - [Linear-constraint loops](linear-constraint-loops.md)
 
 ## Proof depends on

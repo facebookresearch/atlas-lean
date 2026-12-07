@@ -10,7 +10,7 @@ For $\ell \ge n/(1 - H(\delta)) + 1$, solutions exist by a Hamming-ball counting
 
 ## Depends on
 
-- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
+- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../structural-complexity/search-problems-and-tfnp/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 
 ## Sources
 

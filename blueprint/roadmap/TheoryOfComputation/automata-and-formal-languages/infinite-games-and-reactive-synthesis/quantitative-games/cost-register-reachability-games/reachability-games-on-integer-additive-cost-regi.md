@@ -7,7 +7,7 @@ register automaton with integer registers.
 [reachability games on additive cost register automata](reachability-games-on-additive-cost-register-aut.md), and a budget $k$, it is
 undecidable whether the system has a winning strategy with budget $k$ (Theorem 7 of the source).
 
-The reduction already uses the budget $k = 0$. With registers over $\mathbb{N}$, solving these games is [EXPTIME](../../../../complexity-classes/time-and-space-complexity-classes/exp.md)-complete, so the
+The reduction already uses the budget $k = 0$. With registers over $\mathbb{N}$, solving these games is [EXPTIME](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md)-complete, so the
 undecidability comes from integer, possibly negative, register updates.
 
 ## Depends on

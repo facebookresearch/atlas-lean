@@ -2,7 +2,7 @@
 
 The program of the raw-input membership machine, on its [stacks](k-4.md) and [labels](lab-4.md),
 with Boolean internal state. At the copy of a normalizer label it runs the
-[list normalizer](../../cook-levin/conversions-between-bit-string-encodings/a-finite-list-nat-canonicalizer/README.md)'s instruction on its copied stacks, except that the
+[list normalizer](../../../structural-complexity/cook-levin-and-np-theory/conversions-between-bit-string-encodings/a-finite-list-nat-canonicalizer/README.md)'s instruction on its copied stacks, except that the
 normalizer's halting labels $\mathsf{good}$ and $\mathsf{bad}$ become $\mathsf{move1}$ and
 $\mathsf{bad}$. At $\mathsf{move1}$ it moves the bits of the normalizer's output stack onto the
 buffer one at a time, then goes to $\mathsf{move2}$; at $\mathsf{move2}$ it moves the bits of the

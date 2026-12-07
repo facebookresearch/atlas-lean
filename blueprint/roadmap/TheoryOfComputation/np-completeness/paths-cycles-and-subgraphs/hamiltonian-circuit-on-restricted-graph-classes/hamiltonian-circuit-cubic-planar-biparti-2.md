@@ -9,13 +9,13 @@ The proof has two independent parts: [HAMILTONIAN CIRCUIT belongs to NP on 2-con
 ## Depends on
 
 - [HAMILTONIAN CIRCUIT ON 2-CONNECTED CUBIC PLANAR BIPARTITE GRAPHS as a decision problem](hamiltonian-circuit-cubic-planar-biparti.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [HAMILTONIAN CIRCUIT belongs to NP on 2-connected cubic planar bipartite graphs](hamiltonian-circuit-cubic-planar-biparti-2-2.md)
 - [SAT reduces to HAMILTONIAN CIRCUIT on 2-connected cubic planar bipartite graphs](sat-dec-poly-many-one-red-hamiltonian-ci-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

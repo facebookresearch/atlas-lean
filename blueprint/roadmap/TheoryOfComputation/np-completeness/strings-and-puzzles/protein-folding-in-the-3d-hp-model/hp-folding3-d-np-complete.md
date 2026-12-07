@@ -11,13 +11,13 @@ The proof has two independent parts: [PROTEIN FOLDING IN THE 3D HP MODEL belongs
 ## Depends on
 
 - [PROTEIN FOLDING IN THE HP MODEL as a decision problem](../protein-folding-in-the-2d-hp-model/hp-folding-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [PROTEIN FOLDING IN THE 3D HP MODEL belongs to NP](hp-folding3-d-mem-np.md)
 - [SAT reduces to PROTEIN FOLDING IN THE 3D HP MODEL](sat-dec-poly-many-one-red-hp-folding3-d.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

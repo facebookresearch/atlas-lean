@@ -16,12 +16,12 @@ Here $\#P_1$ is the class of functions in $\#P$ whose inputs are words over a on
 ## Depends on
 
 - [Weighted first-order model count](weighted-first-order-model-count.md)
-- [The counting class $\#P$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
 
 ## Proof depends on
 
 - [Weighted first-order model count](weighted-first-order-model-count.md)
-- [The counting class $\#P$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/sharp-p.md)
+- [The counting class $\#P$](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-06/sharp-p.md)
 
 ## Expansion
 

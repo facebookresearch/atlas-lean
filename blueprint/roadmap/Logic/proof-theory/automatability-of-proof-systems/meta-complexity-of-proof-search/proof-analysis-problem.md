@@ -20,7 +20,7 @@ When $\varphi$ is satisfiable it has no refutation at all, so every Resolution l
 
 - [The Atserias–Müller reduction from SAT to resolution proof size](../am-reduction-formula.md)
 - [Automatable proof systems](../automatable-proof-system.md)
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md)
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 

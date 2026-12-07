@@ -9,13 +9,13 @@ The proof has two independent parts: [SOLVABILITY OF PEG SOLITAIRE ON GRAPHS bel
 ## Depends on
 
 - [SOLVABILITY OF PEG SOLITAIRE ON GRAPHS as a decision problem](peg-solitaire-on-graphs-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SOLVABILITY OF PEG SOLITAIRE ON GRAPHS belongs to NP](peg-solitaire-on-graphs-mem-np.md)
 - [SAT reduces to SOLVABILITY OF PEG SOLITAIRE ON GRAPHS](sat-dec-poly-many-one-red-peg-solitaire.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -9,13 +9,13 @@ The proof has two independent parts: [NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUC
 ## Depends on
 
 - [Non Divisibility Of Cyclotomic Type Products Dec](non-divisibility-of-cyclotomic-type-prod-3.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP](non-divisibility-of-cyclotomic-type-prod-4.md)
 - [SAT reduces to NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS](sat-dec-poly-many-one-red-non-divisibili.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

@@ -8,7 +8,7 @@ already when the winning condition is given by a deterministic pushdown automato
 
 The undecidability comes from the stack of the specification automaton, which is not synchronized with the call-return structure of
 the game graph. For winning conditions given by visibly pushdown automata, whose stack follows the calls and returns, the modular game
-problem is decidable, and [EXPTIME](../../../../complexity-classes/time-and-space-complexity-classes/exp.md)-complete for deterministic or universal [Büchi](../../../omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md) and co-Büchi visibly pushdown specifications.
+problem is decidable, and [EXPTIME](../../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/exp.md)-complete for deterministic or universal [Büchi](../../../omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md) and co-Büchi visibly pushdown specifications.
 
 ## Depends on
 

@@ -17,7 +17,7 @@ The proof has two independent parts: [MINIMAX APPROVAL VOTING belongs to NP](min
 ## Depends on
 
 - [The decision problem MINIMAX APPROVAL VOTING](minimax-approval-voting-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

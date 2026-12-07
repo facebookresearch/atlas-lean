@@ -9,13 +9,13 @@ The proof has two independent parts: [UNSPLITTABLE FLOW belongs to NP](unsplitta
 ## Depends on
 
 - [Unsplittable Flow Dec](unsplittable-flow-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [UNSPLITTABLE FLOW belongs to NP](unsplittable-flow-mem-np.md)
 - [SAT reduces to UNSPLITTABLE FLOW](sat-dec-poly-many-one-red-unsplittable-f.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

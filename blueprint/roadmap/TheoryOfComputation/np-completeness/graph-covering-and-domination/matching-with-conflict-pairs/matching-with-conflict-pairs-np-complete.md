@@ -12,11 +12,11 @@ The proof has two independent parts: [MATCHING WITH CONFLICT PAIRS belongs to NP
 ## Depends on
 
 - [The decision problem MATCHING WITH CONFLICT PAIRS](matching-with-conflict-pairs-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MATCHING WITH CONFLICT PAIRS belongs to NP](matching-with-conflict-pairs-mem-np.md)
 - [SAT reduces to MATCHING WITH CONFLICT PAIRS](sat-dec-poly-many-one-red-matching-with.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

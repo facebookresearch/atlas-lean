@@ -12,9 +12,9 @@ Instances are encoded as bitstrings in a format whose well-formedness is decidab
 
 - [MDD consistency](mdd-consistency.md): ordered MDDs, feasible paths and MDD consistency.
 - [AMONG and SEQUENCE constraints](sequence-constraint.md): the constraint.
-- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reduction.
-- [The complexity class NP](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/np.md): NP-hardness.
-- [The complexity class P](../../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/binary-encoding-of-cnf-formulas/poly-many-one-red.md): the reduction.
+- [The complexity class NP](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md): NP-hardness.
+- [The complexity class P](../../../../TheoryOfComputation/structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md): the conclusion unless P $=$ NP.
 
 ## Proof depends on
 

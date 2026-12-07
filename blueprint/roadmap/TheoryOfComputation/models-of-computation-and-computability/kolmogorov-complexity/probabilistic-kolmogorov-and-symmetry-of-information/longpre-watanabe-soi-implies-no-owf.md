@@ -9,8 +9,8 @@ For injective $f$ and uniformly random $x\in\{0,1\}^n$: $x$ determines $f(x)$ ef
 ## Depends on
 
 - [Polynomial-time symmetry of information hypothesis for K^t and pK^t](polynomial-time-symmetry-of-information-hypothesis.md)
-- [One-way function families](../../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [One-way functions exist](../../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/owfexists.md)
+- [One-way function families](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
+- [One-way functions exist](../../../pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/owfexists.md)
 - [Probabilistic time-bounded Kolmogorov complexity pK^t and its conditional form](pkt-probabilistic-time-bounded-kolmogorov-complexity.md)
 
 ## Proof depends on

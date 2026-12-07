@@ -9,13 +9,13 @@ The proof has two independent parts: [CLIQUE on unit 3-track interval graphs bel
 ## Depends on
 
 - [CLIQUE on unit 3-track interval graphs as a decision problem](clique-unit-three-track-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CLIQUE on unit 3-track interval graphs belongs to NP](clique-unit-three-track-mem-np.md)
 - [SAT reduces to CLIQUE on unit 3-track interval graphs](sat-dec-poly-many-one-red-clique-unit-th-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

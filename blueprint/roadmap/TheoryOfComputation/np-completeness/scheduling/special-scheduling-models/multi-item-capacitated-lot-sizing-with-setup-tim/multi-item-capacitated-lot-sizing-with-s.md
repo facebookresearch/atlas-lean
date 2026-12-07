@@ -9,13 +9,13 @@ The proof has two independent parts: [MULTI-ITEM CAPACITATED LOT SIZING WITH SET
 ## Depends on
 
 - [Capacitated Lot Sizing Setup Times Dec](capacitated-lot-sizing-setup-times-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY belongs to NP](capacitated-lot-sizing-setup-times-mem-n.md)
 - [SAT reduces to MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY](sat-dec-poly-many-one-red-capacitated-lo.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

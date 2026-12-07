@@ -9,13 +9,13 @@ The proof has two independent parts: [F2;R1|p_ij=1;t_i|Σw_iT_i belongs to NP](r
 ## Depends on
 
 - [TWO-MACHINE UNIT-TIME ROBOT FLOW SHOP, WEIGHTED TARDINESS as a decision problem](robot-flow-shop-unit-weighted-tardiness-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [F2;R1|p_ij=1;t_i|Σw_iT_i belongs to NP](robot-flow-shop-unit-weighted-tardiness-4-2.md)
 - [SAT reduces to F2;R1|p_ij=1;t_i|Σw_iT_i](sat-dec-poly-many-one-red-robot-flow-sho-14.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

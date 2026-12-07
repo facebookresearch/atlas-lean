@@ -9,7 +9,7 @@ The proof has two independent parts: [CAPACITY ASSIGNMENT belongs to NP](capacit
 ## Depends on
 
 - [CAPACITY ASSIGNMENT as a decision problem](capacity-assignment-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

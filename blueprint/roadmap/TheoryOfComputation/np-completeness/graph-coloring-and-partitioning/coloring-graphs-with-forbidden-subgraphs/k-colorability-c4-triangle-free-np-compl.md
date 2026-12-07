@@ -9,13 +9,13 @@ The proof has two independent parts: [GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE
 ## Depends on
 
 - [GRAPH COLORING ON (C4, K3)-FREE GRAPHS as a decision problem](k-colorability-c4-triangle-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE GRAPHS belongs to NP](k-colorability-c4-triangle-free-mem-np.md)
 - [SAT reduces to GRAPH K-COLORABILITY OF (C4,TRIANGLE)-FREE GRAPHS](sat-dec-poly-many-one-red-k-colorability.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

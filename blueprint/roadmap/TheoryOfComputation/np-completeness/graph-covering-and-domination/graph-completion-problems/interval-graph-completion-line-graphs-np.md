@@ -9,13 +9,13 @@ The proof has two independent parts: [INTERVAL GRAPH COMPLETION for edge graphs 
 ## Depends on
 
 - [INTERVAL GRAPH COMPLETION ON LINE GRAPHS as a decision problem](interval-graph-completion-line-graphs-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [INTERVAL GRAPH COMPLETION for edge graphs belongs to NP](interval-graph-completion-line-graphs-me.md)
 - [SAT reduces to INTERVAL GRAPH COMPLETION for edge graphs](sat-dec-poly-many-one-red-interval-graph.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

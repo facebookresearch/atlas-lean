@@ -19,7 +19,7 @@ If $\mathsf{NP}\subseteq\mathsf{BPP}$, approximate counting and uniform sampling
 
 ## Proof depends on
 
-- [One-way functions imply P ≠ NP](../../../pseudorandomness-and-one-way-functions/owf-implies-p-ne-np.md)
+- [One-way functions imply P ≠ NP](../../../pseudorandomness/complexity-foundations-of-cryptography/one-way-function-transformations/owf-implies-p-ne-np.md)
 - [The universal time-bounded sampler hits every x with probability about 2^{−pK^t(x|y)}](universal-time-bounded-sampler-and-pkt.md)
 - [Stockmeyer: approximate counting of #P functions in BPP^NP](../../../counting-complexity/stockmeyer-approximate-counting.md)
 - [Pairwise-independent hashing by affine maps over GF(2)](../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)

@@ -9,13 +9,13 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING with two process
 ## Depends on
 
 - [TWO-PROCESSOR MULTIPROCESSOR SCHEDULING as a decision problem](multiprocessor-scheduling-two-processors-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](part-01/multiprocessor-scheduling-two-processors-4-2.md)
 - [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](part-01/sat-dec-poly-many-one-red-multiprocessor-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

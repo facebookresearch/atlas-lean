@@ -9,13 +9,13 @@ The proof has two independent parts: [SINGLE-MACHINE SCHEDULING WITH REJECTION (
 ## Depends on
 
 - [SINGLE-MACHINE WEIGHTED COMPLETION TIME WITH REJECTION as a decision problem](single-machine-weighted-completion-with-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) belongs to NP](part-02/single-machine-weighted-completion-with-4-2.md)
 - [SAT reduces to SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time)](part-02/sat-dec-poly-many-one-red-single-machine-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

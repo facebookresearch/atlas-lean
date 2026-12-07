@@ -9,13 +9,13 @@ The proof has two independent parts: [CHORDAL EDGE DELETION belongs to NP](chord
 ## Depends on
 
 - [CHORDAL EDGE DELETION as a decision problem](chordal-edge-deletion-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [CHORDAL EDGE DELETION belongs to NP](chordal-edge-deletion-mem-np.md)
 - [SAT reduces to CHORDAL EDGE DELETION](sat-dec-poly-many-one-red-chordal-edge-d.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

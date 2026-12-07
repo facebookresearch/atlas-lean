@@ -9,13 +9,13 @@ The proof has two independent parts: [GENE DUPLICATION (species tree inference) 
 ## Depends on
 
 - [GENE DUPLICATION (species tree inference) as a decision problem](gene-duplication-species-tree-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [GENE DUPLICATION (species tree inference) belongs to NP](gene-duplication-species-tree-mem-np.md)
 - [SAT reduces to GENE DUPLICATION (species tree inference)](sat-dec-poly-many-one-red-gene-duplicati.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

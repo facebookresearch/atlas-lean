@@ -9,13 +9,13 @@ The proof has two independent parts: [NON-TAUTOLOGY OF 3DNF belongs to NP](non-t
 ## Depends on
 
 - [NON-TAUTOLOGY OF 3DNF as a decision problem](non-tautology3-dnf-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [NON-TAUTOLOGY OF 3DNF belongs to NP](non-tautology3-dnf-mem-np.md)
 - [SAT reduces to NON-TAUTOLOGY OF 3DNF](sat-dec-poly-many-one-red-non-tautology3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

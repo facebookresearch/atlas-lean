@@ -8,7 +8,7 @@ Walk from the root to $(i,j)$ along the binary expansion of $j$, applying $C$ on
 
 ## Proof depends on
 
-- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../complexity-classes/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
+- [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](../../structural-complexity/search-problems-and-tfnp/tfnp-hierarchies-and-avoidance/range-avoidance-and-explicit-constructions/range-avoidance-problem.md)
 
 ## Sources
 

@@ -9,13 +9,13 @@ The proof has two independent parts: [BOUNDED POST CORRESPONDENCE PROBLEM belong
 ## Depends on
 
 - [BOUNDED POST CORRESPONDENCE as a decision problem](bounded-post-correspondence-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [BOUNDED POST CORRESPONDENCE PROBLEM belongs to NP](bounded-post-correspondence-mem-np.md)
 - [SAT reduces to BOUNDED POST CORRESPONDENCE PROBLEM](sat-dec-poly-many-one-red-bounded-post-c.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

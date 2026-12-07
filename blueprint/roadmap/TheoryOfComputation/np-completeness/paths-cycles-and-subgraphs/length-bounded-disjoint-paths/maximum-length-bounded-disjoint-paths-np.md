@@ -12,11 +12,11 @@ The proof has two independent parts: [MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belo
 ## Depends on
 
 - [The decision problem MAXIMUM LENGTH-BOUNDED DISJOINT PATHS](maximum-length-bounded-disjoint-paths-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP](maximum-length-bounded-disjoint-paths-me.md)
 - [SAT reduces to MAXIMUM LENGTH-BOUNDED DISJOINT PATHS](sat-dec-poly-many-one-red-maximum-length-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)

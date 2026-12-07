@@ -10,7 +10,7 @@ $q'$ on the tableau of $q$; hardness is by reduction from exact cover.
 
 - [Containment, equivalence and homomorphisms of conjunctive queries](cores-and-minimization/containment-equivalence-and-homomorphisms-of-conjunctive-queries.md)
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

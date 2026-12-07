@@ -9,7 +9,7 @@ The proof has two independent parts: [INTEGRITY PRESERVING CUT belongs to NP](in
 ## Depends on
 
 - [INTEGRITY PRESERVING CUT as a decision problem](integrity-preserving-cut-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

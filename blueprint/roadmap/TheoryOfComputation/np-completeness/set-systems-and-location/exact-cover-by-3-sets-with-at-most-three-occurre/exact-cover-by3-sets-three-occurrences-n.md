@@ -10,13 +10,13 @@ The proof has two independent parts: [EXACT COVER BY 3-SETS with at most three o
 ## Depends on
 
 - [EXACT COVER BY 3-SETS with at most three occurrences per element as a decision problem](exact-cover-by3-sets-three-occurrences-d.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [EXACT COVER BY 3-SETS with at most three occurrences per element belongs to NP](exact-cover-by3-sets-three-occurrences-m.md)
 - [SAT reduces to EXACT COVER BY 3-SETS with at most three occurrences per element](sat-dec-poly-many-one-red-exact-cover-by.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

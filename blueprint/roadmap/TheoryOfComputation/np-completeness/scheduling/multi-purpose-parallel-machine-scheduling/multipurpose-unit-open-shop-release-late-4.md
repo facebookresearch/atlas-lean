@@ -9,13 +9,13 @@ The proof has two independent parts: [`OMPM|p_ij=1;r_i|ΣU_i` belongs to NP](mul
 ## Depends on
 
 - [UNIT-TIME MULTI-PURPOSE MACHINE OPEN SHOP WITH RELEASE DATES, LATE JOBS as a decision problem](multipurpose-unit-open-shop-release-late-3.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [`OMPM|p_ij=1;r_i|ΣU_i` belongs to NP](multipurpose-unit-open-shop-release-late-4-2.md)
 - [SAT reduces to `OMPM|p_ij=1;r_i|ΣU_i`](sat-dec-poly-many-one-red-multipurpose-u-2.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

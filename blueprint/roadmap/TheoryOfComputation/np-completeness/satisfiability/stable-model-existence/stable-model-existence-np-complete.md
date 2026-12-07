@@ -9,13 +9,13 @@ The proof has two independent parts: [STABLE MODEL EXISTENCE belongs to NP](stab
 ## Depends on
 
 - [STABLE MODEL EXISTENCE as a decision problem](stable-model-existence-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [STABLE MODEL EXISTENCE belongs to NP](stable-model-existence-mem-np.md)
 - [SAT reduces to STABLE MODEL EXISTENCE](sat-dec-poly-many-one-red-stable-model-e.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

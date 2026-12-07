@@ -21,7 +21,7 @@ The constant $K$ matters: for functional transducers on finite words and general
 ## Depends on
 
 - [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
-- [The class coNP](../../../../complexity-classes/the-classes-p-np-and-conp/co-np.md)
+- [The class coNP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/co-np.md)
 - [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

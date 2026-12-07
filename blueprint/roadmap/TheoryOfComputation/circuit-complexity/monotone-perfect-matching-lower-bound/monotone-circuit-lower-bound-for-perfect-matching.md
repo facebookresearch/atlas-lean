@@ -10,16 +10,16 @@ $$
 
 the logical permanent of the $m\times m$ adjacency matrix. $f_m$ is monotone.
 
-A circuit here is a [well-formed](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/well-formed-circuit.md) [monotone flat circuit](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-monotone-circuit.md) on the $m^2$ inputs $x_{i,j}$ (taken in row-major order) that has [fan-in at most two](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-fan-in-le-two.md); it computes $f_m$ when, for every input, its last gate has the value of $f_m$ under the [evaluation of flat circuits](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/circuit-eval.md).
+A circuit here is a [well-formed](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/well-formed-circuit.md) [monotone flat circuit](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-monotone-circuit.md) on the $m^2$ inputs $x_{i,j}$ (taken in row-major order) that has [fan-in at most two](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-fan-in-le-two.md); it computes $f_m$ when, for every input, its last gate has the value of $f_m$ under the [evaluation of flat circuits](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/circuit-eval.md).
 
 **Theorem.** There is a constant $c>0$ such that, for all sufficiently large $m$, every such circuit computing $f_m$ has at least $m^{c\log m}$ gates other than input gates.
 
 ## Depends on
 
-- [Monotone circuits](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-monotone-circuit.md): the circuit model.
-- [Circuits of fan-in at most two](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/is-fan-in-le-two.md): the fan-in restriction of the theorem.
-- [Well-formed flat circuits](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/well-formed-circuit.md): gates refer only to earlier gates.
-- [Evaluation of a flat Boolean circuit](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/circuit-eval.md): the gate values, and the last gate as output.
+- [Monotone circuits](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-monotone-circuit.md): the circuit model.
+- [Circuits of fan-in at most two](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-fan-in-le-two.md): the fan-in restriction of the theorem.
+- [Well-formed flat circuits](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-07/well-formed-circuit.md): gates refer only to earlier gates.
+- [Evaluation of a flat Boolean circuit](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-02/circuit-eval.md): the gate values, and the last gate as output.
 
 ## Proof depends on
 

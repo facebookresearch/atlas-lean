@@ -9,7 +9,7 @@ The proof has two independent parts: [INTEGRAL FLOW WITH BUNDLES with unit capac
 ## Depends on
 
 - [INTEGRAL FLOW WITH BUNDLES OF UNIT CAPACITY as a decision problem](integral-flow-bundles-unit-capacities-de.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

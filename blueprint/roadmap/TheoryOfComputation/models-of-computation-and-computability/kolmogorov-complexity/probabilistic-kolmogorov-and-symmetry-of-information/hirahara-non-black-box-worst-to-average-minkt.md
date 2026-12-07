@@ -13,9 +13,9 @@ Given $x$ with $K^t(x)=k$, encode $x$ by an error-correcting code and feed it to
 ## Proof depends on
 
 - [Sandwich bounds: K(x) − O(log t) ≤ pK^t(x) ≤ rK^t(x), K^t(x) up to constants and time overhead](pkt-sandwich-between-kolmogorov-and-time-bounded.md)
-- [Heuristica](../../../pseudorandomness-and-one-way-functions/impagliazzo-s-five-worlds/heuristica.md)
+- [Heuristica](../../../pseudorandomness/complexity-foundations-of-cryptography/impagliazzo-s-five-worlds/heuristica.md)
 - [Few strings have small complexity](../incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
-- [Pseudorandom generators against circuits](../../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
+- [Pseudorandom generators against circuits](../../../pseudorandomness/pseudorandom-generators-and-derandomization/derandomization/pseudorandom-generators-against-circuits.md)
 
 ## Sources
 

@@ -10,13 +10,13 @@ The compression problem for a circuit class $\mathcal{C}$: given the truth table
 
 ## Expansion
 
-Each item extracts structure from the random-restriction proof of the corresponding lower bound and finds the structure greedily. For $\mathsf{AC}^0$, the switching lemma gives a DNF with few terms, and the greedy Set-Cover algorithm over all $3^n$ restriction terms finds a DNF at most $n$ times larger. For formulas, high-probability shrinkage gives a decision tree whose leaves are mostly sublinear-size subformulas; a generalized Set-Cover heuristic for functions of the form $C_1\vee\dots\vee C_\ell\vee C_{\ell+1}$, with small $C_1,\dots,C_\ell$ and $C_{\ell+1}$ accepting few inputs, recovers a small circuit. For read-once branching programs, the nodes at depth $n-k$ split the function into at most $3sn$ pairs of functions on disjoint variable sets. Such compression algorithms are a special kind of [natural property](../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md) in the sense of Razborov and Rudich.
+Each item extracts structure from the random-restriction proof of the corresponding lower bound and finds the structure greedily. For $\mathsf{AC}^0$, the switching lemma gives a DNF with few terms, and the greedy Set-Cover algorithm over all $3^n$ restriction terms finds a DNF at most $n$ times larger. For formulas, high-probability shrinkage gives a decision tree whose leaves are mostly sublinear-size subformulas; a generalized Set-Cover heuristic for functions of the form $C_1\vee\dots\vee C_\ell\vee C_{\ell+1}$, with small $C_1,\dots,C_\ell$ and $C_{\ell+1}$ accepting few inputs, recovers a small circuit. For read-once branching programs, the nodes at depth $n-k$ split the function into at most $3sn$ pairs of functions on disjoint variable sets. Such compression algorithms are a special kind of [natural property](../../structural-complexity/hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md) in the sense of Razborov and Rudich.
 
 ## Depends on
 
-- [Circuit complexity of a Boolean function and truth tables](../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
-- [The class $\mathsf{AC}^0$](../../complexity-classes/time-and-space-complexity-classes/ac0.md)
-- [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Circuit complexity of a Boolean function and truth tables](../../structural-complexity/meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+- [The class $\mathsf{AC}^0$](../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-01/ac0.md)
+- [Polynomial-time computable functions](../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/is-poly-time.md)
 
 ## Proof depends on
 

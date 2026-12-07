@@ -9,7 +9,7 @@ The proof has two independent parts: [CLIQUE on Hamiltonian graphs belongs to NP
 ## Depends on
 
 - [CLIQUE ON HAMILTONIAN GRAPHS as a decision problem](clique-hamiltonian-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

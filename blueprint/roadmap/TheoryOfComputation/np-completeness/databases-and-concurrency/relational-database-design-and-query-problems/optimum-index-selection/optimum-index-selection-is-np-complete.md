@@ -9,7 +9,7 @@ The proof has two independent parts: [OPTIMUM INDEX SELECTION belongs to NP](opt
 ## Depends on
 
 - [Optimum Index Selection Dec](optimum-index-selection-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

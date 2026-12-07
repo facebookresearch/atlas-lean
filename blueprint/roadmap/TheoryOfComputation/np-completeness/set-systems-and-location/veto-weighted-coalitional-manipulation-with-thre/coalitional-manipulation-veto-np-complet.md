@@ -9,7 +9,7 @@ The proof has two independent parts: [CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULA
 ## Depends on
 
 - [CONSTRUCTIVE COALITIONAL WEIGHTED MANIPULATION for veto with three candidates as a decision problem](coalitional-manipulation-veto-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 

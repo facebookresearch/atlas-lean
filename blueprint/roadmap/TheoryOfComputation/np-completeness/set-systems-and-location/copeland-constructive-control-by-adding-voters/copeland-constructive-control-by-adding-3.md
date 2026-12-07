@@ -9,13 +9,13 @@ The proof has two independent parts: [COPELAND^α CONSTRUCTIVE CONTROL BY ADDING
 ## Depends on
 
 - [COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS as a decision problem](copeland-constructive-control-by-adding-2.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS belongs to NP for every rational `0 ≤ α ≤ 1`](copeland-constructive-control-by-adding-3-2.md)
 - [SAT reduces to COPELAND^α CONSTRUCTIVE CONTROL BY ADDING VOTERS for every rational `0 ≤ α ≤ 1`](sat-dec-poly-many-one-red-copeland-const.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [Cook–Levin theorem](../../../structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources

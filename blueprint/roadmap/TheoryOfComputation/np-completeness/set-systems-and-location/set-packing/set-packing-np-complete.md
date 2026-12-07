@@ -10,7 +10,7 @@ The proof has two independent parts: [SET PACKING belongs to NP](set-packing-mem
 ## Depends on
 
 - [The SET PACKING decision problem](set-packing-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
