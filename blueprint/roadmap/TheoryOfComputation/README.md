@@ -2,10 +2,10 @@
 
 The mathematical study of what can be computed and at what cost: machine models, computability and undecidability, automata and formal languages, and computational complexity.
 
-The theory of [NP-completeness](np-completeness/README.md)
+The theory of [NP-completeness](np-hard-graph-problems/README.md)
 starts from the [Cook–Levin theorem](structural-complexity/cook-levin-and-np-theory/README.md), that SAT is in NP and every problem in NP
 reduces to it by a polynomial-time many-one reduction, and establishes NP-completeness problem by problem, from
-variants of [satisfiability](np-completeness/satisfiability/README.md) to Hamiltonian cycles, clique, graph coloring
+variants of [satisfiability](np-hard-problems-beyond-graphs/README.md) to Hamiltonian cycles, clique, graph coloring
 and subset sum. [Complexity classes](structural-complexity/time-and-space-classes/README.md) has Savitch's theorem, the Immerman–Szelepcsényi
 theorem $\mathrm{NL} = \mathrm{coNL}$ and Ladner's theorem, and
 [hierarchy theorems and barriers](structural-complexity/hierarchy-theorems-and-barriers/README.md) has the time hierarchy theorem and the
@@ -38,15 +38,15 @@ turns lower bounds against a fixed input distribution into lower bounds for rand
 algorithms.
 
 - [Automata and formal languages](automata-and-formal-languages/README.md)
-- [Boolean circuit complexity](circuit-and-algebraic-complexity/README.md)
-- [Communication complexity](communication-query-and-lower-bounds/README.md)
+- [Circuit and algebraic complexity](circuit-and-algebraic-complexity/README.md)
+- [Communication, query and lower-bound models](communication-query-and-lower-bounds/README.md)
 - [Decision procedures for automata, grammars and strings](decision-procedures/README.md)
 - [Descriptive complexity](descriptive-complexity/README.md)
 - [Models of computation and computability](models-of-computation-and-computability/README.md)
-- [Not yet classified](not-yet-classified/README.md)
-- [NP-completeness](np-completeness/README.md)
-- [Fine-grained and exponential-time complexity](parameterized-and-fine-grained-complexity/README.md)
+- [NP-completeness](np-hard-graph-problems/README.md)
+- [NP-hard combinatorial, logic and scheduling problems](np-hard-problems-beyond-graphs/README.md)
+- [Parameterized and fine-grained complexity](parameterized-and-fine-grained-complexity/README.md)
 - [Pseudorandomness and derandomization](pseudorandomness/README.md)
 - [Quantum computation and complexity](quantum-computation/README.md)
-- [Randomized, interactive and quantum complexity](randomized-counting-and-interactive-complexity/README.md)
+- [Randomized, counting and interactive complexity](randomized-counting-and-interactive-complexity/README.md)
 - [Structural complexity theory](structural-complexity/README.md)

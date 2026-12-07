@@ -15,7 +15,7 @@ In particular the problem is NP-hard, and if it lies in NP, then so does satisfi
 
 - [A free submonoid that codes constants by two variables](free-submonoid-coding-constants.md)
 - [Satisfiability of unary word-equation systems is NP-hard](../satisfiability/word-equation-satisfiability-is-np-hard.md)
-- [NP-hardness transfers along reductions](../../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../../np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Expansion
 

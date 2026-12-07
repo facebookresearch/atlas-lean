@@ -23,8 +23,8 @@ Use the definitions of DS-trees, $S$-consistency, relation graphs and $P_3(R)$ f
 
 ## Proof depends on
 
-- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
-- [INDEPENDENT-SET is NP-hard](../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-hard.md)
+- [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
+- [INDEPENDENT-SET is NP-hard](../../../../TheoryOfComputation/np-hard-graph-problems/independent-sets-and-cliques/clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-hard.md)
 
 ## Expansion
 

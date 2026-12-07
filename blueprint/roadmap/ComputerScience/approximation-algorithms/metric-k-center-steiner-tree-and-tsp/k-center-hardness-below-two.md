@@ -11,7 +11,7 @@ For a graph $G$, the distance $d_G$ with $d_G(u,v) = 1$ for adjacent $u \ne v$, 
 
 ## Proof depends on
 
-- [DOMINATING SET is NP-complete](../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/dominating-set/dominating-set-np-complete.md)
+- [DOMINATING SET is NP-complete](../../../TheoryOfComputation/np-hard-graph-problems/dominating-sets/dominating-set/dominating-set-np-complete.md)
 
 ## Sources
 

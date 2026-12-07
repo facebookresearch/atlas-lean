@@ -10,7 +10,7 @@ number $r$ of role instances and the fact size $k$ are given in unary while the 
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [3SAT is NP-hard](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 
 ## Sources
 

@@ -25,7 +25,7 @@ finitely valid if and only if $\neg\varphi$ is not finitely satisfiable.
 
 ## Proof depends on
 
-- [3-COLOR is NP-hard](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-3-coloring/part-09/col3-dec-np-hard.md)
+- [3-COLOR is NP-hard](../../../TheoryOfComputation/np-hard-graph-problems/vertex-and-list-coloring/graph-3-coloring/part-09/col3-dec-np-hard.md)
 - [Data, expression and combined complexity of query evaluation](../query-language-expressiveness/data-expression-and-combined-complexity-of-query-evaluation.md)
 - [Satisfiability of relational calculus queries is undecidable](../query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md)
 

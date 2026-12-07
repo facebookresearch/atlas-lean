@@ -20,7 +20,7 @@ Formalize the rational separation certificate independently of the real approxim
 
 ## Related topics
 
-- [MAX-CUT feasibility](../../../np-completeness/graph-coloring-and-partitioning/maximum-cut/max-cut-feasible.md) describes the decision predicate, not the scaled reduction output.
+- [MAX-CUT feasibility](../../../np-hard-graph-problems/graph-cuts-and-bisection/maximum-cut/max-cut-feasible.md) describes the decision predicate, not the scaled reduction output.
 
 ## Sources
 

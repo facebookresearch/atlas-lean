@@ -18,7 +18,7 @@ The expected-detection-time objective is not submodular, so the greedy guarantee
 
 ## Proof depends on
 
-- [SET COVER is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/set-cover/set-cover-np-complete.md)
+- [SET COVER is NP-complete](../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/set-cover/set-cover-np-complete.md)
 
 ## Expansion
 

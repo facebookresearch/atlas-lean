@@ -80,7 +80,7 @@ MAX DICUT (§7).
   $\log(1/\varepsilon)$.
 - [Lagrange duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md): the
   dual of (P) is the eigenvalue bound of Delorme and Poljak (survey §5).
-- [Maximum cut](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/maximum-cut/README.md):
+- [Maximum cut](../../../TheoryOfComputation/np-hard-graph-problems/graph-cuts-and-bisection/maximum-cut/README.md):
   NP-completeness of the problem being approximated.
 - [Inapproximability of MAX-CUT](../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/inapproximability-of-max-cut/README.md):
   the hardness side: MAX-CUT has no polynomial-time approximation scheme unless P = NP. Stronger

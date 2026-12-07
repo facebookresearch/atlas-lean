@@ -14,9 +14,9 @@ $q'$ on the tableau of $q$; hardness is by reduction from exact cover.
 
 ## Proof depends on
 
-- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../TheoryOfComputation/np-completeness/databases-and-concurrency/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
+- [CONJUNCTIVE QUERY CONTAINMENT is NP-complete](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/database-design-and-query-hardness/conjunctive-query-containment/conjunctive-query-containment-np-complet.md)
 - [Homomorphism theorem for conjunctive queries with constants](cores-and-minimization/homomorphism-theorem-for-conjunctive-queries-with-constants.md)
-- [EXACT COVER is NP-complete](../../../TheoryOfComputation/np-completeness/set-systems-and-location/exact-cover/exact-cover-np-complete.md)
+- [EXACT COVER is NP-complete](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-cover/exact-cover-np-complete.md)
 
 ## Sources
 

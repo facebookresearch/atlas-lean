@@ -11,7 +11,7 @@ Given an instance of Partition with total $S$, answer directly if the list is em
 - [Polynomial time on multi-tape machines](../../../../structural-complexity/time-and-space-classes/time-and-space-classes-on-multi-tape-machines/p.md)
 - [The complexity class NP](../../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 - [NP-complete decision problems](../../../../structural-complexity/time-and-space-classes/mahaney-s-theorem/npcomplete.md)
-- [Feasible bin packing instances](../../../../np-completeness/number-and-packing-problems/bin-packing/bin-packing-feasible.md)
+- [Feasible bin packing instances](../../../../np-hard-problems-beyond-graphs/bin-packing-and-integer-programming/bin-packing/bin-packing-feasible.md)
 
 ## Sources
 

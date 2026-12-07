@@ -8,7 +8,7 @@ programs, not that every non-tight program is a counterexample.
 
 ## Depends on
 
-- [Stable models of a normal logic program](../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
+- [Stable models of a normal logic program](../../TheoryOfComputation/np-hard-problems-beyond-graphs/constraint-satisfaction-and-logic-problems/stable-model-existence/is-stable-model.md)
 - [Clark completion of a normal program](logic-programs/clark-completion-of-a-normal-program.md)
 - [Tight normal program](logic-programs/tight-normal-program.md)
 

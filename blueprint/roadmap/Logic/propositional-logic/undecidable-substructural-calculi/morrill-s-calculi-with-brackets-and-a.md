@@ -24,7 +24,7 @@ Neither calculus has a cut rule. Removing the additive connectives and their rul
 
 ## Depends on
 
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ Constant-free equations always have periodic solutions, such as the morphism sen
 ## Proof depends on
 
 - [Satisfiability of unary word-equation systems is NP-hard](../satisfiability/word-equation-satisfiability-is-np-hard.md)
-- [NP-hardness transfers along reductions](../../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../../np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 - [Commuting words are powers of a common word](../../word-equations-with-length/part-01/commuting-words-are-powers-of-a-common-word.md)
 - [Unique primitive root of a word](unique-primitive-root.md)
 - [Nonperiodic morphisms preserve primitivity of binary words](primitive-images-of-binary-primitive-words.md)

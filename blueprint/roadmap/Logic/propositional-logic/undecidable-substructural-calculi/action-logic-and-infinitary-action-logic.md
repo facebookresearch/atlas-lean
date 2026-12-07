@@ -24,7 +24,7 @@ A *logic between* $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ is any set $\mathcal{
 
 ## Depends on
 
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-hard-problems-beyond-graphs/automata-grammars-and-program-schemes/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 

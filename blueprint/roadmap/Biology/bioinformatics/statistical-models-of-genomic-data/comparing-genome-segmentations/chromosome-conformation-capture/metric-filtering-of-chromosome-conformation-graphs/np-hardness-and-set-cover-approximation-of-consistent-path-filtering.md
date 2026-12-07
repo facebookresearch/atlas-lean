@@ -12,7 +12,7 @@ The case $k = 2$ (only triangles must satisfy the triangle inequality) is ConsT;
 
 ## Proof depends on
 
-- [INDEPENDENT-SET is NP-hard](../../../../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-hard.md)
+- [INDEPENDENT-SET is NP-hard](../../../../../../TheoryOfComputation/np-hard-graph-problems/independent-sets-and-cliques/clique-independent-set-and-vertex-cover/part-08/ind-set-dec-np-hard.md)
 
 ## Expansion
 

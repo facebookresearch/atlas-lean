@@ -12,7 +12,7 @@ Let $A$ be a finite alphabet of constants with at least two letters (the standin
 
 ## Proof depends on
 
-- [0-1 INTEGER PROGRAMMING FEASIBILITY is NP-complete](../../../../np-completeness/number-and-packing-problems/0-1-integer-programming/zero-one-ilp-np-complete.md)
+- [0-1 INTEGER PROGRAMMING FEASIBILITY is NP-complete](../../../../np-hard-problems-beyond-graphs/bin-packing-and-integer-programming/0-1-integer-programming/zero-one-ilp-np-complete.md)
 
 ## Expansion
 

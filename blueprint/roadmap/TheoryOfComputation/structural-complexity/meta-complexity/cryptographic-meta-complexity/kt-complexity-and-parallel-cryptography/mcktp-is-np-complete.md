@@ -20,7 +20,7 @@ A program that names the $\ell$ sets of an optimal cover reconstructs each bit $
 
 - [Conditional KT complexity and the Minimum Conditional KT Problem McKTP](conditional-kt-complexity-and-mcktp.md)
 - [The complexity class NP](../../../time-and-space-classes/the-classes-p-np-and-conp/np.md)
-- [The SET COVER decision problem](../../../../np-completeness/set-systems-and-location/set-cover/set-cover-dec.md)
+- [The SET COVER decision problem](../../../../np-hard-problems-beyond-graphs/set-covering-packing-and-matching/set-cover/set-cover-dec.md)
 
 ## Proof depends on
 

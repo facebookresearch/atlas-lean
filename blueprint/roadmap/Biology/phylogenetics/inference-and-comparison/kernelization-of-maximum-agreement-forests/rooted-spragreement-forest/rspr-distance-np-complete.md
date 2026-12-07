@@ -18,7 +18,7 @@ The proof has two independent parts: [rSPR DISTANCE belongs to NP](rspr-distance
 - [rSPR DISTANCE belongs to NP](rspr-distance-mem-np.md)
 - [SAT reduces to rSPR DISTANCE](sat-dec-poly-many-one-red-rspr-distance.md)
 - [Cook–Levin theorem](../../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../../../TheoryOfComputation/np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

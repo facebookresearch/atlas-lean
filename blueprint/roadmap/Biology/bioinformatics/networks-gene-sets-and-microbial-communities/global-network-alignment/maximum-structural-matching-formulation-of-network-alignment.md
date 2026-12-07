@@ -23,7 +23,7 @@ $$s(M) = \sum_{(i,j)\in M} \sigma(i,j) + \sum_{\{(i,j),(k,l)\} \subseteq M,\ (i,
 ## Proof depends on
 
 - [Matching polytope](../../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md)
-- [SUBGRAPH ISOMORPHISM is NP-complete](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/subgraph-isomorphism/subgraph-isomorphism-np-complete.md)
+- [SUBGRAPH ISOMORPHISM is NP-complete](../../../../TheoryOfComputation/np-hard-graph-problems/subgraph-isomorphism-and-common-subgraphs/subgraph-isomorphism/subgraph-isomorphism-np-complete.md)
 
 ## Expansion
 

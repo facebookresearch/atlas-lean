@@ -1,0 +1,28 @@
+# NP-hard combinatorial, logic and scheduling problems
+
+Catalog of NP-complete and NP-hard problems beyond graphs (Garey–Johnson A3–A12): satisfiability and CSP, set systems, location and social choice, numbers and packing, scheduling, databases, concurrency, code generation, strings and puzzles.
+
+- [K sat and monotone satisfiability](k-sat-and-monotone-satisfiability/README.md)
+- [Max sat circuits and tautology](max-sat-circuits-and-tautology/README.md)
+- [Constraint satisfaction and logic problems](constraint-satisfaction-and-logic-problems/README.md)
+- [Program inequivalence and algebraic sat](program-inequivalence-and-algebraic-sat/README.md)
+- [Set covering packing and matching](set-covering-packing-and-matching/README.md)
+- [Facility location and assignment](facility-location-and-assignment/README.md)
+- [Election control and manipulation](election-control-and-manipulation/README.md)
+- [Winner determination and coalitions](winner-determination-and-coalitions/README.md)
+- [Hypergraphs testing and combinatorial sets](hypergraphs-testing-and-combinatorial-sets/README.md)
+- [Subset sum partition and knapsack](subset-sum-partition-and-knapsack/README.md)
+- [Bin packing and integer programming](bin-packing-and-integer-programming/README.md)
+- [Algebra lattices and coding hardness](algebra-lattices-and-coding-hardness/README.md)
+- [Single machine and deadline scheduling](single-machine-and-deadline-scheduling/README.md)
+- [Parallel and dedicated machine scheduling](parallel-and-dedicated-machine-scheduling/README.md)
+- [Flow job and open shop scheduling](flow-job-and-open-shop-scheduling/README.md)
+- [Precedence and resource scheduling](precedence-and-resource-scheduling/README.md)
+- [Database design and query hardness](database-design-and-query-hardness/README.md)
+- [Concurrency protection and code generation](concurrency-protection-and-code-generation/README.md)
+- [String matching and compression hardness](string-matching-and-compression-hardness/README.md)
+- [Bioinformatics alignment and phylogeny](bioinformatics-alignment-and-phylogeny/README.md)
+- [Automata grammars and program schemes](automata-grammars-and-program-schemes/README.md)
+- [Nikoli loop and region puzzles](nikoli-loop-and-region-puzzles/README.md)
+- [Grid placement and logic puzzles](grid-placement-and-logic-puzzles/README.md)
+- [Tiling completion and board puzzles](tiling-completion-and-board-puzzles/README.md)

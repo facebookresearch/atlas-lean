@@ -17,8 +17,8 @@ For general word equations, the cited sources give NP-hardness as the best lower
 
 ## Proof depends on
 
-- [EXACT COVER BY 3-SETS is NP-complete](../../../../np-completeness/set-systems-and-location/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
-- [NP-hardness transfers along reductions](../../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [EXACT COVER BY 3-SETS is NP-complete](../../../../np-hard-problems-beyond-graphs/set-covering-packing-and-matching/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
+- [NP-hardness transfers along reductions](../../../../np-hard-problems-beyond-graphs/k-sat-and-monotone-satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Expansion
 
