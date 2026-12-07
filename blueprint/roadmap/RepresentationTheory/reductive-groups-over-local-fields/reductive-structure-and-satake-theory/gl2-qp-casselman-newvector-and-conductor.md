@@ -14,9 +14,9 @@ $$K_1(\mathfrak{p}^n) = \left\{\begin{pmatrix} a & b \\ c & d \end{pmatrix} \in 
 
     $$\dim_{\mathbb{C}} V^{K_1(\mathfrak{p}^n)} = n - c(\pi) + 1.$$
 
-4. For a nontrivial additive character $\psi$ of $F$ of conductor $\mathcal{O}_F$, the local $\varepsilon$-factor of $\pi$ satisfies $\varepsilon(s, \pi, \psi)$ scales as $q^{-c(\pi)(s - 1/2)} \varepsilon(1/2, \pi, \psi)$, so $c(\pi)$ coincides with the $\varepsilon$-factor conductor exponent.
+4. For a nontrivial additive character $\psi$ of $F$ of conductor $\mathcal{O}_F$, the local $\varepsilon$-factor of $\pi$ satisfies $\varepsilon(s, \pi, \psi) = q^{-c(\pi)(s - 1/2)} \varepsilon(1/2, \pi, \psi)$, so $c(\pi)$ coincides with the $\varepsilon$-factor conductor exponent.
 
-Boundary and hypothesis check: $c(\pi) = 0$ holds if and only if $\pi$ is unramified; the untwisted Steinberg representation has $c(\mathrm{St}_2) = 1$; supercuspidal representations always have $c(\pi) \ge 2$. The infinite-dimensionality hypothesis cannot be dropped: a one-dimensional character $\chi \circ \det$ with ramified $\chi$ of conductor $\mathfrak{p}^m$ ($m \ge 1$) has $V^{K_1(\mathfrak{p}^n)} = \{0\}$ for all $n \ge 0$ because $\det(K_1(\mathfrak{p}^n)) = \mathcal{O}_F^\times$.
+Boundary check: $c(\pi) = 0$ holds if and only if $\pi$ is unramified; the untwisted Steinberg representation has $c(\mathrm{St}_2) = 1$; supercuspidal representations always have $c(\pi) \ge 2$.
 
 ## Depends on
 
@@ -34,5 +34,5 @@ Boundary and hypothesis check: $c(\pi) = 0$ holds if and only if $\pi$ is unrami
 ## Sources
 
 - W. Casselman, "On some results of Atkin and Lehner", Math. Ann. 201 (1973), 301–314, Theorem 1, pp. 302–306 ([DOI](https://doi.org/10.1007/BF01428197)).
-- R. Schmidt, "Some remarks on local newforms for GL(2)", J. Ramanujan Math. Soc. 17 (2002), 115–147, §2.1, Theorem 2.1.2 ([JRMS](https://www.ramanujanmathsociety.org/publications/jrms/)).
+- R. Schmidt, "Some remarks on local newforms for GL(2)", J. Ramanujan Math. Soc. 17 (2002), 115–147, §2.1, Theorem 2.1.2.
 - D. Bump, *Automorphic Forms and Representations*, Cambridge University Press, 1997, §4.7 (Newforms and local conductors for $\mathrm{GL}_2$) ([DOI](https://doi.org/10.1017/CBO9780511609572)).

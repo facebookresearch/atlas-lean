@@ -11,8 +11,6 @@ Let $G = \mathrm{GL}_2(\mathbb{R})$, let $K = \mathrm{O}(2)$ be its standard max
 3. **Limit of discrete series ($k = 1$).** When $\chi_1 \chi_2^{-1} = \mathrm{sgn}$ (so $s_1 = s_2$ and $\epsilon_1 \ne \epsilon_2$), $\mathcal{B}(\chi_1, \chi_2)$ is irreducible as a $(\mathfrak{g}, \mathrm{O}(2))$-module (splitting into two irreducible $(\mathfrak{g}, \mathrm{SO}(2))$-modules of lowest weights $\pm 1$) and is called a **limit of discrete series** of weight $1$.
 4. **Exhaustiveness.** Every irreducible admissible $(\mathfrak{g}, K)$-module of $\mathrm{GL}_2(\mathbb{R})$ is isomorphic to one of: (a) an irreducible finite-dimensional representation; (b) an irreducible principal series $\mathcal{B}(\chi_1, \chi_2)$ (including weight-$1$ limits of discrete series), uniquely determined up to swapping $\chi_1$ and $\chi_2$; or (c) a discrete series $D_k(\chi_1, \chi_2)$ of weight $k \ge 2$ (matching the archimedean component of a holomorphic weight-$k$ cusp form).
 
-Boundary check: using Bump's normalization of the Casimir operator $\Delta$ (Bump §2.2), the Casimir eigenvalue on $\mathcal{B}(\chi_1, \chi_2)$ with $s_1 + s_2 = 0$ is $\frac{1}{4} - \left(\frac{s_1 - s_2}{2}\right)^2$, and on $D_k$ (unitary central character) is $\frac{k}{2}(1 - \frac{k}{2})$, matching the weight-$k$ hyperbolic Laplacian eigenvalue.
-
 ## Depends on
 
 - [Harish-Chandra modules](../representations-of-real-reductive-groups/harish-chandra-modules.md), for $(\mathfrak{g}, K)$-modules and admissibility

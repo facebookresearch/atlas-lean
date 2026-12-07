@@ -24,7 +24,7 @@ $$\hat{f}(y) = \int_F f(x)\,\psi(xy)\,dx, \qquad f \in \mathcal{S}(F).$$
 
     $$\gamma(s, \chi, \psi) = \varepsilon(s, \chi, \psi)\,\frac{L(1 - s, \chi^{-1})}{L(s, \chi)}.$$
 
-Boundary and denominator conditions: $\psi$ must be nontrivial so that self-dual Haar measure and $\hat{f}$ are defined; the local $L$-factor $L(s, \chi)$ is nowhere vanishing on $\mathbb{C}$ (being the reciprocal of a polynomial in $q^{-s}$), so the denominators $L(s, \chi)$ and $L(1-s, \chi^{-1})$ never vanish. Replacing $\psi$ by $\psi_a(x) = \psi(ax)$ ($a \in F^\times$) multiplies $\varepsilon(s, \chi, \psi)$ by $\chi(a)\lvert a \rvert_F^{s - 1/2}$.
+Boundary and denominator conditions: $\psi$ must be nontrivial so that self-dual Haar measure and $\hat{f}$ are defined; the local $L$-factor $L(s, \chi)$ is nowhere vanishing on $\mathbb{C}$ (being the reciprocal of a polynomial in $q^{-s}$), so the denominators $L(s, \chi)$ and $L(1-s, \chi^{-1})$ never vanish.
 
 The page restricts to non-archimedean $F$ of characteristic $0$.
 
