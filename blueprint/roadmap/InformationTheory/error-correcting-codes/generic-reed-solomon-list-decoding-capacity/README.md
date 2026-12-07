@@ -19,7 +19,7 @@
 - [Column span](column-span.md)
 - [Field of a generic $k \times n$ matrix](generic-field.md)
 - [Generic matrix](generic-matrix.md)
-- [Generic Matrix](generic-matrix-2.md)
+- [Generic matrix with prescribed zeros](generic-matrix-2.md)
 - [Higher order MDS codes $\mathrm{MDS}(\ell)$](is-higher-order-mds.md)
 - [MDS code](is-mds.md)
 - [$\mathrm{MDS}(2)$ is MDS, and $\mathrm{MDS}(\ell)$ is monotone in $\ell$](is-higher-order-mds-two-iff-is-mds-and-o.md)
