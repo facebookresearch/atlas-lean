@@ -24,7 +24,7 @@ $$\eta\big|_{v = 0} = \frac{\gamma_d}{\gamma_b} \frac{(1 - \gamma_b)^2}{(1 + \ga
 
 ## Depends on
 
-- [Long-run expected calendar-time rate of neutral substitution](../../../molecular-evolution/long-run-neutral-substitution-rate-law-of-large.md)
+- [Long-run expected calendar-time rate of neutral substitution](../../../molecular-evolution/origination-fixation-and-neutral-theory/long-run-neutral-substitution-rate-law-of-large.md)
 
 ## Expansion
 
