@@ -1,6 +1,6 @@
 # Effect of one recorded presence on rarefied pan and core counts
 
-Changing one recorded zero to one can change the rarefied pan and core by different amounts. The other selected rows must all miss the family for the pan to gain it, but must all record it for the core to gain it.
+Changing one recorded zero to one can change the rarefied pan and core by different amounts.
 
 Fix a table on $N\ge1$ distinct rows and a finite catalog, with a binary observation at every entry. A family is initially recorded in $d$ rows. Change its entry in one of the other rows from zero to one, so $0\le d<N$; leave everything else unchanged. Average over the same uniform design on $k$-subsets before and after the change, $1\le k\le N$. Write $\Delta P$ and $\Delta C$ for the new minus old expected sizes of the observed union and intersection. Then
 
