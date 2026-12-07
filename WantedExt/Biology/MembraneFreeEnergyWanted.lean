@@ -52,10 +52,13 @@ structure Geometry where
   position : ℝ → Space ≃ₜ Space
   referenceTime : ℝ
 
-/-- The fixed outer domain. -/
+/-- The fixed outer domain: the points where the outer level function is negative,
+`{x | g.outerLevel x < 0}`. -/
 def Geometry.domain (g : Geometry) : Set Space := {x | g.outerLevel x < 0}
 
-/-- The two open fluid regions, with the intracellular region indexed by `0`. -/
+/-- The two fluid regions at time `t`, inside the outer domain: the intracellular region (index
+`0`), `g.domain ∩ {x | g.membraneLevel t x < 0}`, and the extracellular region (index `1`),
+`g.domain ∩ {x | 0 < g.membraneLevel t x}`. -/
 def Geometry.region (g : Geometry) (s : Fin 2) (t : ℝ) : Set Space :=
   g.domain ∩ {x | if s = 0 then g.membraneLevel t x < 0 else 0 < g.membraneLevel t x}
 
@@ -105,50 +108,65 @@ noncomputable def Model.chemicalPotential {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) (k : Fin N) : ℝ :=
   fderiv ℝ m.entropy (m.concentration s t x) (Pi.single k 1)
 
-/-- Entropic water potential `ω - ∑ cₖ μₖ`. -/
+/-- The entropic water potential `σ(c) - ∑ₖ cₖ μₖ`, where `σ = m.entropy` is the entropy density,
+`c = m.concentration s t x` the side-`s` concentrations at `(t, x)` and
+`μₖ = m.chemicalPotential s t x k` the chemical potentials. -/
 noncomputable def Model.entropicWaterPotential {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) : ℝ :=
   m.entropy (m.concentration s t x) -
     ∑ k, m.concentration s t x k * m.chemicalPotential s t x k
 
-/-- Newtonian stress; the Euclidean adjoint is the transpose of the velocity gradient. -/
+/-- The Newtonian stress `η (∇u + (∇u)ᵀ) - p I` on side `s` at `(t, x)`, with `η = m.viscosity`,
+`u = m.velocity s t` and `p = m.pressure s t x`; `(∇u)ᵀ` is the Euclidean adjoint of the velocity
+gradient. -/
 noncomputable def Model.stress {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) : Space →L[ℝ] Space :=
   m.viscosity • (fderiv ℝ (m.velocity s t) x + (fderiv ℝ (m.velocity s t) x).adjoint) -
     m.pressure s t x • ContinuousLinearMap.id ℝ Space
 
-/-- Water potential including the normal mechanical stress on the selected face. -/
+/-- The water potential on side `s` at `(t, x)`: the entropic water potential minus the normal
+stress, `m.entropicWaterPotential s t x - n · (Σ n)`, with `n = g.normal t x` and
+`Σ = m.stress s t x`. -/
 noncomputable def Model.waterPotential {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) : ℝ :=
   m.entropicWaterPotential s t x -
     inner ℝ (g.normal t x) (m.stress s t x (g.normal t x))
 
-/-- Total advective and diffusive solute flux in the stationary spatial frame. -/
+/-- The total flux of solute `k` on side `s` at `(t, x)` in the stationary frame:
+`cₖ u - (cₖ Dₖ / (k_B T)) ∇μₖ`, with `cₖ = m.concentration s t x k`, `u = m.velocity s t x`,
+`Dₖ = m.diffusion s k`, `k_B T = m.thermalEnergy` and `μₖ = m.chemicalPotential s t · k`. -/
 noncomputable def Model.soluteFlux {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) (k : Fin N) : Space :=
   m.concentration s t x k • m.velocity s t x -
     (m.concentration s t x k * m.diffusion s k / m.thermalEnergy) •
       gradient (fun y => m.chemicalPotential s t y k) x
 
-/-- Viscous and diffusive bulk dissipation density. -/
+/-- The bulk dissipation density on side `s` at `(t, x)`: `η ‖∇u‖² + ∑ₖ (cₖ Dₖ / (k_B T)) ‖∇μₖ‖²`,
+where `‖∇u‖²` is the squared Frobenius norm of the velocity gradient (`velocityGradientSq`),
+`η = m.viscosity`, and `cₖ`, `Dₖ`, `k_B T` and `μₖ` are as in the solute flux. -/
 noncomputable def Model.bulkDissipationDensity {g : Geometry} {N : ℕ}
     (m : Model g N) (s : Fin 2) (t : ℝ) (x : Space) : ℝ :=
   m.viscosity * velocityGradientSq (m.velocity s t) x +
     ∑ k, (m.concentration s t x k * m.diffusion s k / m.thermalEnergy) *
       ‖gradient (fun y => m.chemicalPotential s t y k) x‖ ^ 2
 
-/-- Passive water and solute dissipation density on the membrane. -/
+/-- The passive membrane dissipation density at `(t, x)`: `[ψ] j_w + ∑ₖ [μₖ] jₖ`, where `[·]` is the
+jump (intracellular minus extracellular) of the water potential `ψ` and of the chemical potentials
+`μₖ`, `j_w = m.waterFlux t x` and `jₖ = m.passiveSoluteFlux t x k`. -/
 noncomputable def Model.passiveDissipationDensity {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) (x : Space) : ℝ :=
   jump (fun s => m.waterPotential s t x) * m.waterFlux t x +
     ∑ k, jump (fun s => m.chemicalPotential s t x k) * m.passiveSoluteFlux t x k
 
-/-- Signed power of active pumps; passivity is not required of this term. -/
+/-- The active power density at `(t, x)`: `∑ₖ [μₖ] aₖ`, the jumps (intracellular minus
+extracellular) of the chemical potentials times the active solute fluxes
+`aₖ = m.activeSoluteFlux t x k`; no sign is imposed on it. -/
 noncomputable def Model.activePowerDensity {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) (x : Space) : ℝ :=
   ∑ k, jump (fun s => m.chemicalPotential s t x k) * m.activeSoluteFlux t x k
 
-/-- Solute free energy, integrated separately over the two fluid regions. -/
+/-- The solute free energy at time `t`: `∑ₛ ∫_{g.region s t} σ(cₛ(t, x)) dx`, the entropy density
+`σ = m.entropy` of the side-`s` concentrations integrated separately over the two fluid regions. -/
 noncomputable def Model.soluteFreeEnergy {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   ∑ s : Fin 2, ∫ x in g.region s t, m.entropy (m.concentration s t x)
@@ -158,17 +176,23 @@ noncomputable def Model.totalFreeEnergy {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   m.soluteFreeEnergy t + m.elasticEnergy (g.configuration t)
 
-/-- Bulk passive dissipation `I_p`. -/
+/-- The bulk passive dissipation `I_p` at time `t`:
+`∑ₛ ∫_{g.region s t} m.bulkDissipationDensity s t x dx`, the bulk dissipation density integrated
+over the two fluid regions. -/
 noncomputable def Model.bulkDissipation {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   ∑ s : Fin 2, ∫ x in g.region s t, m.bulkDissipationDensity s t x
 
-/-- Membrane passive dissipation `J_p`. -/
+/-- The membrane passive dissipation `J_p` at time `t`: the passive dissipation density
+`m.passiveDissipationDensity t` integrated over the membrane against the surface measure
+`g.surfaceMeasure t`. -/
 noncomputable def Model.passiveDissipation {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   ∫ x, m.passiveDissipationDensity t x ∂g.surfaceMeasure t
 
-/-- Signed membrane pump power `J_a`. -/
+/-- The signed membrane pump power `J_a` at time `t`: the active power density
+`m.activePowerDensity t` integrated over the membrane against the surface measure
+`g.surfaceMeasure t`. -/
 noncomputable def Model.activePower {g : Geometry} {N : ℕ}
     (m : Model g N) (t : ℝ) : ℝ :=
   ∫ x, m.activePowerDensity t x ∂g.surfaceMeasure t
@@ -239,8 +263,14 @@ structure SmoothFields {g : Geometry} {N : ℕ} (m : Model g N) (a b : ℝ) : Pr
       (g.surfaceMeasure t)
   energy_continuous : ContinuousOn m.totalFreeEnergy (Icc a b)
 
-/-- Bulk equations, membrane transport and elastic variation, and the fixed outer-wall
-conditions. All membrane equations use intracellular-outward orientation on both faces. -/
+/-- For `t` in `(a, b)`: in each fluid region, advection–diffusion
+`∂ₜcₖ + ∇·(cₖ u) = ∇·((cₖ Dₖ / (k_B T)) ∇μₖ)`, Stokes flow `η Δu - ∇p = 0` and incompressibility
+`∇·u = 0`; on the membrane, on both faces, solute conservation `Jₖ·n = cₖ (w·n) + jₖ + aₖ` and
+osmotic slip `u - w = j_w n`, with `w` the membrane velocity and `n` the normal pointing out of the
+intracellular region, force balance `[Σ n] = F` and the elastic variation
+`d/dt E(configuration) = -∫ F·w dS`; on the outer wall, no extracellular solute flux `Jₖ·ν = 0` and
+no slip `u = 0`. For `t` in `[a, b]`, the passivity inequalities `[μₖ] jₖ ≥ 0` and `[ψ] j_w ≥ 0`
+hold on the membrane. -/
 structure MembraneEquations {g : Geometry} {N : ℕ} (m : Model g N) (a b : ℝ) : Prop where
   advection_diffusion : ∀ t ∈ Ioo a b, ∀ s x, x ∈ g.region s t → ∀ k,
     deriv (fun r => m.concentration s r x k) t +
@@ -291,7 +321,10 @@ variation is a hypothesis, while the total-energy identity is a conclusion.
 
 Source: Y. Mori, C. Liu and R. S. Eisenberg, "A Model of Electrodiffusion and Osmotic
 Water Flow and its Energetic Structure" (2011), Section 2, Theorem 2.1,
-https://doi.org/10.48550/arXiv.1101.5193. -/
+https://doi.org/10.48550/arXiv.1101.5193. The source takes one diffusion coefficient
+per solute and a hyperelastic membrane; the source does not prove the identity for
+diffusion coefficients that differ between the two regions or for an elastic energy
+given only through its power identity. -/
 theorem_wanted membrane_free_energy_identity (g : Geometry) (N : ℕ) (m : Model g N)
     (a b : ℝ) (hab : a < b) (hgeometry : SmoothGeometry g a b)
     (hfields : SmoothFields m a b) (hequations : MembraneEquations m a b) :
