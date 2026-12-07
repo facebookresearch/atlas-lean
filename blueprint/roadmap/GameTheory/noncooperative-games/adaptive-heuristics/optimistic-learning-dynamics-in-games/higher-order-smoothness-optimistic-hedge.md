@@ -1,9 +1,9 @@
 # Higher-order smoothness of Optimistic Hedge iterates
 
-For a sequence $z = (z^t)_{t \ge 1}$ in a normed space, define the finite difference $(\Delta z)^t = z^{t+1} - z^t$ and $\Delta^h = \Delta \circ \Delta^{h - 1}$. If all players of a finite game with losses in $[0, 1]$ run Optimistic Hedge for $T$ rounds with $H = \log T$ and step size $\eta \le c/(m (H + 3))$ for a sufficiently small absolute constant $c > 0$, then for every player $i$, every $0 \le h \le H$ and every $t \le T - h$, the loss vectors satisfy
+For a sequence $z = (z^t)_{t \ge 1}$ in a normed space, define the finite difference $(\Delta z)^t = z^{t+1} - z^t$ and $\Delta^h = \Delta \circ \Delta^{h - 1}$. If all players of a finite game with losses in $[0, 1]$ run Optimistic Hedge for $T$ rounds with $H = \log T$ and step size $\eta \le c/(m (H + 3))$ for a sufficiently small absolute constant $c > 0$, then for every player $i$, every $0 \le h \le H$ and every round $t$ with $h \le t \le T - h$, the loss vectors satisfy
 
 $$
-\bigl\lVert (\Delta^h \ell_i)^t \bigr\rVert_\infty \le O(m\eta)^{h}\, h^{O(h)} \quad \text{for all } t,
+\bigl\lVert (\Delta^h \ell_i)^t \bigr\rVert_\infty \le O(m\eta)^{h}\, h^{O(h)} \quad \text{for } h \le t \le T - h,
 $$
 
 so loss sequences in Optimistic Hedge dynamics vary like analytic functions of time on a scale of $1/(m\eta)$.
