@@ -16,5 +16,5 @@ containing $\varphi$ and closed under the following rules:
 
 ## Sources
 
-- D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–194, clauses (a)–(i) and Lemmas 6.1–6.2 (closure; leastness follows by induction on the recursive clauses).
-- A. Platzer, [*Theory of Dynamic Logic*](https://www.cs.cmu.edu/~fp/courses/15816-s10/lectures/25-DLtheo.pdf), 15-816 Lecture 25, April 27, 2010, Definition 1, pp. L25.1–L25.2, and Lemma 6(3), pp. L25.5–L25.6, in a diamond presentation.
+- D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–194, clauses (a)–(i) and Lemmas 6.1–6.2 (closure under the rules).
+- A. Platzer, [*Theory of Dynamic Logic*](https://www.cs.cmu.edu/~fp/courses/15816-s10/lectures/25-DLtheo.pdf), 15-816 Lecture 25, April 27, 2010, Definition 1, pp. L25.1–L25.2, and Lemma 6(3), pp. L25.5–L25.6 (the least closed set, in a diamond presentation).

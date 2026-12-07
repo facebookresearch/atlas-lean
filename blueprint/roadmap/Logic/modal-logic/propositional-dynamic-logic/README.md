@@ -21,6 +21,7 @@ supplies the countermodel uses standard reachability for iteration.
 - [Nonstandard interpretations for the PDL completeness proof](pdl-nonstandard-interpretation.md)
 - [The Fischer–Ladner filtration of a PDL interpretation](pdl-filtration.md)
 - [PDL filtration lemma](pdl-filtration-lemma.md)
+- [Lindenbaum's lemma for the Segerberg system](segerberg-lindenbaum.md)
 - [The canonical nonstandard PDL interpretation](pdl-canonical-nonstandard-interpretation.md)
 - [Weak completeness of the Segerberg system for PDL](segerberg-weak-completeness.md)
 - [Small model property for PDL](pdl-small-model-property.md)

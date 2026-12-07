@@ -20,7 +20,7 @@ at the corresponding world of a standard model.
 
 - [The canonical nonstandard PDL interpretation](pdl-canonical-nonstandard-interpretation.md)
 - [PDL filtration lemma](pdl-filtration-lemma.md)
-- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md) (the maximal consistent extension).
+- [Lindenbaum's lemma for the Segerberg system](segerberg-lindenbaum.md)
 
 ## Sources
 
