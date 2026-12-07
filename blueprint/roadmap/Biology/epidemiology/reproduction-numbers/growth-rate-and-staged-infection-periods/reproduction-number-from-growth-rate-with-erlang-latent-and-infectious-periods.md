@@ -16,11 +16,13 @@ Special cases:
 
 For fixed means $1/\sigma$ and $1/\gamma$ and fixed $r$, the map $m \mapsto (1 + r/(m\sigma))^{m}$ is increasing, so concentrating the latent period around its mean increases the reproduction number implied by the observed growth rate. The doubling time is $t_d = \log 2 / r$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [For β ≥ 0 and σ, γ > 0, the SEIR R₀ = ρ(F V⁻¹) equals β / γ](../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Reproductive number from growth rate and generation interval](../euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
 - [Moment generating function of the gamma distribution](../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
