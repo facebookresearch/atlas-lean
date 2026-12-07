@@ -36,7 +36,7 @@ its source.
 
 So the hypothesis `MultiplicationGaloisCovering` of the Galois conjugation of the class of
 multiplication by `n` reduces, over a separably closed field, to `n_{A_K}` being finite, étale and
-surjective (item 2 of the page "Isogenies of abelian schemes").
+surjective.
 -/
 
 @[expose] public noncomputable section
