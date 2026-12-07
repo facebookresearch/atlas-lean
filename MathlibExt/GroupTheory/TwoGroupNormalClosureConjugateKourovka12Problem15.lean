@@ -27,6 +27,9 @@ preserves a filtration with successive dimensions $2,2,2,1$.
 For each element we identify a quotient in which its image is a central involution or
 the identity. The fiber over that image is its conjugacy class. Equal normal closures
 therefore force conjugacy, while two explicit commutators fail to commute.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-12.15`), CC BY 4.0.
 -/
 
 @[expose] public section
