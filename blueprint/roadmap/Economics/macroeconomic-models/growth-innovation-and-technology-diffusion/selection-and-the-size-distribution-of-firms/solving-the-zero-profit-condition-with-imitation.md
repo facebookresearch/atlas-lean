@@ -55,6 +55,7 @@ of the source's argument.
 ## Proof depends on
 
 - [Exit-barrier parameter increases with the drift](exit-barrier-parameter-increases-with-the-drift.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Sources
 

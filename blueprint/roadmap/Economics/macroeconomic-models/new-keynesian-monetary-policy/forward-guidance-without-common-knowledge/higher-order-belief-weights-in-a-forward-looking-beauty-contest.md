@@ -77,7 +77,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
 ## Sources
 

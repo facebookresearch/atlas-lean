@@ -65,7 +65,8 @@ None.
 
 ## Proof depends on
 
-None.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
+- [Tonelli's theorem for lower integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 

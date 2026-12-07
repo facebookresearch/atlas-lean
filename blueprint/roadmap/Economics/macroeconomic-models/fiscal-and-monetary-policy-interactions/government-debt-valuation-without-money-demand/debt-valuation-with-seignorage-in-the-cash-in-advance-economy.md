@@ -48,7 +48,7 @@ form counts seignorage as the interest saved on money; the second counts it as i
 
 ## Proof depends on
 
-None.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
 
 ## Sources
 

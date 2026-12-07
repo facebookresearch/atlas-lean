@@ -42,7 +42,7 @@ equivalently $\eta_G \le (1-\gamma)/(1-\varepsilon)$. Its proof is in the Supple
 
 ## Depends on
 
-None.
+- [Roy's identity](../../../consumer-theory/duality-of-expenditure-and-indirect-utility/roy-s-identity.md)
 
 ## Proof depends on
 

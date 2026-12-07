@@ -51,7 +51,7 @@ the stated relations.
 
 ## Proof depends on
 
-None.
+- [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
 
 ## Sources
 
