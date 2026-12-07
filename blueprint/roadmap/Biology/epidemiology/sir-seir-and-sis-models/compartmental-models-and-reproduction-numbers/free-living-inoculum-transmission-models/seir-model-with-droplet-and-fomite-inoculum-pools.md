@@ -25,13 +25,13 @@ $$\beta_D = \frac{\mu\, R_0}{(\beta_A \tau_A + \beta_S \tau_S)\, N\, \tau_D}, \q
 
 With masks worn by everyone, $R_0$ is multiplied by the factor obtained by replacing $\beta_A, \beta_S, \beta_D, \beta_F$ with $m_A\beta_A, m_S\beta_S, m_D\beta_D, m_F\beta_F$; with $m_A = m_S = m$ the shedding term scales by $m$ and the result is $m\,(\mu\, m_D + (1 - \mu)\, m_F)\,R_0$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 The infected-and-inoculum subsystem is linear near the disease-free state with $S \approx N$. The expected sojourn of the index case in $I_A$ and $I_S$ is $\tau_A$ and $\tau_S$, so the expected total droplet output is $\beta_A \tau_A + \beta_S \tau_S$. A unit of droplet inoculum causes on average $\beta_D N \tau_D$ new infections before it deposits, and the deposited unit then causes $\beta_F N \tau_F$ more before losing viability; summing gives $R_0$. The same number is the spectral radius of the next-generation operator obtained by treating $E, I_A, I_S, D, F$ as the infected compartments, since new infections enter only through $E$, which makes the next-generation matrix rank one with its single nonzero eigenvalue equal to the expected number of infections caused by one exposed individual. The $q^2$ lock-down effect is the product of a factor $q$ on shedding and a factor $q$ on uptake. In the source analysis the population was split into facemask wearers and non-wearers sharing the same inoculum pools; the single-population form above is the model as written in the paper's equations.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
