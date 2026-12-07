@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ChoosabilityScalingErdosProblem632Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3adf2281d19d24791f6c125d8b4d97e57af464690a2d04b0455fd656477daba", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1f9e7b95a393f139a9efb8102e7471b0f1e4688e9454736f545faa514e4fe6ee"}
+  ]
+}
