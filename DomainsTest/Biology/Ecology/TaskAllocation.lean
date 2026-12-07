@@ -18,7 +18,10 @@ import Mathlib.Tactic.NormNum
 A colony with two task groups, `r = 10`, `b = 1`, `s = 2`, mortalities `(1, 2)` and unit
 thresholds, demand growths and efficiencies:
 * it satisfies the hypotheses of `ResponseThresholdColony.two_task_allocation`, so its equilibrium
-  with the smaller colony is unstable, and those of `ResponseThresholdColony.basic_dynamics`;
+  with the smaller colony is unstable;
+* with the roots that `ResponseThresholdColony.exists_alleeRoots` gives, it satisfies the hypotheses
+  of `ResponseThresholdColony.basic_dynamics`, so every solution started in the state space with
+  `N(0) > Nₘ⁻` and not all demands `0` ends up with at most `N₁⁺` workers;
 * the empty colony with every worker inside and demands `(5, 5)` is an equilibrium, at which
   neither `D₁ = γ₁ / (α₁ x₁)` nor `r N^(s-1) / (b + N^s) = μ₁ x₁ + μ₂ x₂` holds: the equilibrium
   relations need `N ≠ 0`.
@@ -69,6 +72,23 @@ example : ∃ N₁m N₁p Nmm Nmp : ℝ, 0 < N₁m ∧
       (∀ N, 0 ≤ N → P₀.alleeGap 2 N = 0 → N = Nmm ∨ N = Nmp) :=
   exists_alleeRoots (by norm_num [P₀]) (by norm_num [P₀]) (by norm_num [P₀]) one_pos
     (by norm_num) P₀_condition
+
+/-- The test colony satisfies the hypotheses of `basic_dynamics`, with the roots of
+`exists_alleeRoots`: every solution started in the state space with `N(0) > Nₘ⁻` and not all
+demands `0` ends up with at most `N₁⁺` workers. -/
+example : ∃ N₁p Nmm : ℝ, ∀ z : ℝ → ℝ × (Fin 2 → ℝ) × (Fin 2 → ℝ),
+    MathlibExt.Analysis.ODE.IsForwardSolution P₀.colonyField z → z 0 ∈ stateSpace (Fin 2) →
+      Nmm < (z 0).1 → 0 < P₀.totalStimulus (z 0).2.2 →
+        Filter.limsup (fun t => (z t).1) Filter.atTop ≤ N₁p := by
+  obtain ⟨N₁m, N₁p, Nmm, Nmp, h0, h1m, h1p, hmm, hmp, hle, hlt, hle', -, -, -⟩ :=
+    exists_alleeRoots (P := P₀) (by norm_num [P₀]) (by norm_num [P₀]) (by norm_num [P₀]) one_pos
+      (by norm_num [P₀]) P₀_condition
+  have hb := basic_dynamics P₀_positive (by norm_num [P₀]) one_pos (μₘ := 2)
+    (fun i => by fin_cases i <;> norm_num [P₀]) (fun i => by fin_cases i <;> norm_num [P₀])
+    ⟨h0, lt_of_le_of_lt hle (hlt.trans_le hle'), h1m, h1p⟩
+    ⟨h0.trans_le hle, hlt, hmm, hmp⟩
+  refine ⟨N₁p, Nmm, fun z hz hz0 hN hW => ?_⟩
+  exact ((hb.1 z hz hz0 ((h0.trans_le hle).trans hN) hW).2.1 hN).2.2.1
 
 /-- **The equilibrium relations fail for the empty colony.** With no workers, every worker inside
 and demands `(5, 5)`, the field vanishes, but `D₁ = 5 ≠ γ₁ / (α₁ x₁) = 1` and the recruitment `0`
