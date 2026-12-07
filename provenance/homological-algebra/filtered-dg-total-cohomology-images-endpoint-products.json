@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "family": "DG products on total-cohomology filtrations and endpoint windows",
+  "source_origin": "Atlas-authored reusable general mathematical Source",
+  "author": "@toskua",
+  "source_commit": "5f4de54b29b7a543668fbef07505be89eb6e3906",
+  "source_tree": "54e5d8ecdd78c87e8d3032c1f58c60200080c141",
+  "source_unit_sha256": "bc79a27a29bbd1afbff402dff278ba4d634bde3ce1e3802118a950d687861869",
+  "own_lean_lines": 2038,
+  "owned_modules": 10,
+  "production_modules": 9,
+  "client_modules": 1,
+  "new_client_clauses": 10,
+  "modules": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/CohomologyFiltration.lean",
+      "lines": 126,
+      "sha256": "24984475605a2176b10b3c35ca2adc865d6624e11321f481110407f7af7882f4",
+      "git_blob_oid": "cc1cb4db264760b6e967337e37f6218f9169bcf8",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/EndpointComparison.lean",
+      "lines": 210,
+      "sha256": "544d0f25768310ee592f0c41ce8a21c5f102f196e4a55b86b42e7428237f2932",
+      "git_blob_oid": "30bc04f0f7480636783463d6e4d34d2e518f427f",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/EndpointWindowProduct.lean",
+      "lines": 261,
+      "sha256": "608fc6ed041465658e602f7e4ffe13e2244d67c2310ed80c84a99963b18bd57f",
+      "git_blob_oid": "372be202e876143d7c30b7fa37432faf9e485051",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/GradedProduct.lean",
+      "lines": 208,
+      "sha256": "6f3c8e877e4dbae6998390f462733de4a26938eac37530deb1bf81a95c5a20ac",
+      "git_blob_oid": "956d3b813ffcb654319551486da459dba59884c5",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/ImageFiltration.lean",
+      "lines": 240,
+      "sha256": "a206131c1b458398b60c3fd989d95e9bde9714a107ff98969597424941f202ae",
+      "git_blob_oid": "3bc194f3a846d8f70d1909f0ce0673abbf3a6016",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/ImageNaturality.lean",
+      "lines": 166,
+      "sha256": "4084014475d4b569e26f7d89fe78af37b257fa257f11c3665bf12742c0cf3353",
+      "git_blob_oid": "d79f151b89691528741a8f94658b7d1b298b6dc5",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/ImageProduct.lean",
+      "lines": 98,
+      "sha256": "66d13ff09df82e79e5d2723298c4ba2cf170f29296094a1449365f6b9ee4ce4f",
+      "git_blob_oid": "b6a9a690953ebe6bcae16414d41081a22339f050",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/ImageQuotients.lean",
+      "lines": 96,
+      "sha256": "3e813d695b978920635fbc0f41e71fbcd029952a00df18b2a3e0bbc5a32ad647",
+      "git_blob_oid": "7121f985d2dbfc0effa7494c85a93dccbc911559",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/KernelFiltration.lean",
+      "lines": 263,
+      "sha256": "c372e6a82ddd5e1f1ad1b5d83dd9518fc6e4aaa43c62487068a094cf2a8a6706",
+      "git_blob_oid": "ece8aba49a1268d7c6a25188543f4f9df48ebcf5",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/FilteredDGPairing/IntegralEndpointImages.lean",
+      "lines": 370,
+      "sha256": "8900d9e31fe48bf272398c02cd13ea30fbd3db18954778ba85f138043bd48f25",
+      "git_blob_oid": "5d3ddaff631ef87ca92b4518b66a46fff6d4b19a",
+      "client_clauses": 10
+    }
+  ],
+  "public_parent": {
+    "pr": 26149,
+    "head": "e8a567a3f9346353d1e3341779745bffda59714e",
+    "provider_union": "bad9dffe4b84c1e255ca859b387d71770da363dd",
+    "whole_API_client_and_source_history": "inherited unchanged"
+  },
+  "inherited_public_source_providers": [
+    {
+      "pr": 12795,
+      "head": "d0f796083afa8129e62c8202262c659cd7aa4a68"
+    },
+    {
+      "pr": 12710,
+      "head": "342cc3a0626dc5542c3469e373fe3bf5a9844ec6"
+    },
+    {
+      "pr": 12797,
+      "head": "a2cd8acbeb79fac7f71b5fb461d59f290644c473"
+    }
+  ],
+  "lean_toolchain": "4.36",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "formal_math_backport": "pending; no upstream source pin asserted",
+  "Native": "UNPERFORMED",
+  "ABI": "UNPERFORMED",
+  "finite_page_to_endpoint_stabilization_comparison": "separate; not claimed",
+  "associativity_or_unit_propagation": "separate; not claimed"
+}
