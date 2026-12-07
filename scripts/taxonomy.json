@@ -25962,6 +25962,7 @@
   "WantedExt/Probability/Percolation/RSWCriticalBondWanted": {"to": "Probability/percolation/crossings", "title": "Russo–Seymour–Welsh theory"},
   "WantedExt/Probability/Percolation/ThetaContinuityWanted": {"to": "Probability/percolation/phase-transition", "title": "Percolation probability and critical point"},
   "WantedExt/Probability/PercolationPhaseTransitionCayleyAMR11Problem0026Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
+  "WantedExt/Probability/PlanarFirstPassageWanted": {"to": "Probability/percolation", "title": "Planar first passage"},
   "WantedExt/Probability/Process/BSDEWanted": {"to": "Probability/stochastic-calculus", "title": "Backward stochastic differential equations"},
   "WantedExt/Probability/Process/BrownianStrongMarkovWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
   "WantedExt/Probability/Process/LevyCharacterizationWanted": {"to": "Probability/stochastic-calculus", "title": "Itô's formula"},

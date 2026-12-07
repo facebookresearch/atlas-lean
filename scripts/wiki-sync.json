@@ -106709,6 +106709,7 @@
 "MathlibExt.Probability.PermutationTupleKernel.uniformRow_apply": "e40d6c8fd1438f99",
 "MathlibExt.Probability.PermutationTupleKernel.uniformRow_vecMul_kernel": "aff42b5ce480e027",
 "MathlibExt.Probability.PermutationTupleKernel.uniformRow_vecMul_orderedKernel": "55d3dde5e85a8efb",
+"MathlibExt.Probability.PlanarFirstPassageWanted.planarFirstPassage_iff": "64bd810d680a7d6f",
 "MathlibExt.Probability.PoincareMixing.isMixedAt_mono": "dfca70dcbcbcdb12",
 "MathlibExt.Probability.PoincareMixing.isMixedAt_of_poincare": "f885a17411d15017",
 "MathlibExt.Probability.PoincareMixing.lazy_mem_rowStochastic_and_detailedBalance": "820279ab8f6d3b6d",
