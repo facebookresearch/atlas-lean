@@ -79,10 +79,7 @@ and Soundararajan (2002; arXiv:math/0111013, abstract) "show that for a positive
 primitive Dirichlet characters chi, the associated Dirichlet L-function L(s,chi) has no zeros on the
 positive real axis." Sachpazis (2026, Introduction) writes: "Even though it is widely believed that
 Landau-Siegel zeroes are unlikely to exist, their improbable presence can have intriguing
-implications." In an untitled, undated announcement (unrefereed), Levent Alpöge writes: "I believe I
-have, working with Claude, discovered a proof of the Riemann Hypothesis. In fact, the method easily
-extends much further, resolving the so-called Generalized Riemann Hypothesis". He adds: "I decided
-to only present Lean."
+implications."
 
 Source: H. Iwaniec, Conversations on the exceptional character, in Analytic Number Theory (A.
 Perelli and C. Viola, eds.), Lecture Notes in Math. 1891, Springer, 2006, 97–132,
@@ -90,8 +87,7 @@ https://doi.org/10.1007/978-3-540-36364-4_3, §1; J. B. Conrey and K. Soundarara
 quadratic Dirichlet L-functions, Invent. Math. 150 (2002), no. 1, 1–44,
 https://doi.org/10.1007/s00222-002-0227-x (arXiv:math/0111013); S. Sachpazis, Primes in arithmetic
 progressions under the presence of Landau–Siegel zeroes, J. London Math. Soc. (2) 114 (2026), no. 4,
-e70741, https://doi.org/10.1112/jlms.70741, Introduction (quoted from arXiv:2511.16452v2, p. 2); L.
-Alpöge, untitled, undated announcement (unrefereed), https://alpo.ge/remark.pdf.
+e70741, https://doi.org/10.1112/jlms.70741, Introduction (quoted from arXiv:2511.16452v2, p. 2).
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
@@ -108,10 +104,7 @@ and Soundararajan (2002; arXiv:math/0111013, abstract) "show that for a positive
 primitive Dirichlet characters chi, the associated Dirichlet L-function L(s,chi) has no zeros on the
 positive real axis." Sachpazis (2026, Introduction) writes: "Even though it is widely believed that
 Landau-Siegel zeroes are unlikely to exist, their improbable presence can have intriguing
-implications." In an untitled, undated announcement (unrefereed), Levent Alpöge writes: "I believe I
-have, working with Claude, discovered a proof of the Riemann Hypothesis. In fact, the method easily
-extends much further, resolving the so-called Generalized Riemann Hypothesis". He adds: "I decided
-to only present Lean."
+implications."
 
 Source: H. Iwaniec, Conversations on the exceptional character, in Analytic Number Theory (A.
 Perelli and C. Viola, eds.), Lecture Notes in Math. 1891, Springer, 2006, 97–132,
@@ -119,8 +112,7 @@ https://doi.org/10.1007/978-3-540-36364-4_3, §1; J. B. Conrey and K. Soundarara
 quadratic Dirichlet L-functions, Invent. Math. 150 (2002), no. 1, 1–44,
 https://doi.org/10.1007/s00222-002-0227-x (arXiv:math/0111013); S. Sachpazis, Primes in arithmetic
 progressions under the presence of Landau–Siegel zeroes, J. London Math. Soc. (2) 114 (2026), no. 4,
-e70741, https://doi.org/10.1112/jlms.70741, Introduction (quoted from arXiv:2511.16452v2, p. 2); L.
-Alpöge, untitled, undated announcement (unrefereed), https://alpo.ge/remark.pdf.
+e70741, https://doi.org/10.1112/jlms.70741, Introduction (quoted from arXiv:2511.16452v2, p. 2).
 -/
 public theorem_wanted landauSiegelZeroExistence_refuted : ¬ landauSiegelZeroExistence
 
