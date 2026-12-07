@@ -27469,6 +27469,7 @@
   "WantedExt/ComputerScience/PrefixFreePRFWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/PrivateERMAndSCOWanted": {"to": "ComputerScience/cryptography", "title": "Privacy Accounting, Lower Bounds and Private Learning", "folder": "privacy-accounting-lower-bounds-and-private-learning"},
+  "WantedExt/ComputerScience/PrivateInformationRetrievalWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Private Information Retrieval"},
   "WantedExt/ComputerScience/ProcessWorkingSetWanted": {"to": "ComputerScience/computer-systems", "title": "Working sets"},
   "WantedExt/ComputerScience/QuantumOneTimePadWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Shannon Perfect Secrecy"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
