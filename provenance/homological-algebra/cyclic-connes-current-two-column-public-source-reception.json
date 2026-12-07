@@ -2,7 +2,7 @@
   "schema": "homological-algebra-public-source-reception-v1",
   "public_source_commits": [
     "d3ee4ea1c223419c0fd820f0ca7862f05c6f368f",
-    "f96ba7fff43ba496d10202698c205c9566cb2c9f"
+    "d7d211befbbdc27a2bc8dedecb2abed8a04b9e2d"
   ],
   "source_files": [
     {
@@ -55,5 +55,8 @@
     "Loday, Cyclic Homology"
   ],
   "Native": "UNPERFORMED",
-  "compiled": false
+  "compiled": false,
+  "retained_prior_provider_source_commit": "7395fada9fafbe7d81bfee688c5ab67162804776",
+  "retained_original_public20062_source_commit": "f96ba7fff43ba496d10202698c205c9566cb2c9f",
+  "source_binding_role": "Atlas source reception; actual formal provider origins stay in inherited formal-sync rows."
 }
