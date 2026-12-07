@@ -98,12 +98,16 @@ def IsClassicalDensity (N : ℕ) (Ω : Set (Space N)) (T : ℝ) (u : Field N) : 
   ContinuousOn (fun z => fderiv ℝ (fderiv ℝ (fun x => u (x, z.2))) z.1)
     (cylinder N Ω T)
 
-/-- The shared mixed interaction polynomial in both population equations. -/
+/-- The mixed interaction polynomial `P_M(u, m) = Σ_{k=1}^{M} u^k m^{M-k+1}` shared by both
+population equations. -/
 noncomputable def mixedInteraction (M : ℕ) (u m : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 M, u ^ k * m ^ (M - k + 1)
 
 /-- Positive classical solutions of the coupled population system, with zero lateral
-boundary values and zero initial values. The final-time derivative is taken from within
+boundary values and zero initial values. The system is
+`∂_t u - d₁ Δu + α·∇u = l u + a₁ (-u² - P_M(u, m)) + q₁` and
+`∂_t m - d₂ Δm + β·∇m = v m + a₂ (-m² - P_M(u, m)) + q₂` in `Ω × (0,T]`, where `P_M` is the
+mixed interaction polynomial. The final-time derivative is taken from within
 `(0,T]`; the drift term is the spatial differential applied to the constant drift vector. -/
 def IsPopulationSolution (N : ℕ) (Ω : Set (Space N)) (T d₁ d₂ : ℝ)
     (α β : Space N) (M : ℕ) (l v a₁ a₂ q₁ q₂ u m : Field N) : Prop :=
@@ -135,7 +139,8 @@ noncomputable def fluxMeasure (N : ℕ) (Λ : Set (Space N)) (T : ℝ) :
   ((Measure.euclideanHausdorffMeasure (N - 1)).restrict Λ).prod
     (volume.restrict (Set.Ioc 0 T))
 
-/-- Average boundary flux with the prescribed observation weight. -/
+/-- The weighted boundary flux `∫_{Λ×(0,T]} (∂u/∂ν) w dS dt` of `u` with observation weight `w`,
+taken with respect to the flux measure, with no normalisation. -/
 noncomputable def averageFlux (N : ℕ) (Ω Λ : Set (Space N)) (T : ℝ)
     (ν : Space N → Space N) (w u : Field N) : ℝ :=
   ∫ z, normalDerivative N Ω ν u z * w z ∂fluxMeasure N Λ T
