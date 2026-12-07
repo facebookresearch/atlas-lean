@@ -16,11 +16,15 @@ $$P(g_1 \sim g_2) = \rho(g_1, g_2)\,\frac{n - p}{2n(n-1)},$$
 
 where $\rho = 4$ if both contigs are single genes, $2$ if exactly one is, and $1$ otherwise. For $n = p$ these probabilities are $1$ for adjacencies in the data and $0$ otherwise. The factor $p(S) = \frac{n - p}{2n(n-1)}$ measures the fragmentation of genome $S$.
 
-**Scaffolding by parsimony.** For gene-tree nodes $v_1, v_2$ of the same species, let $c_1(v_1, v_2)$ and $c_0(v_1, v_2)$ be the minimum total cost of adjacency gains ($\mathrm{Gain}$) and breakages ($\mathrm{Br}$) explaining the extant adjacencies below them, given that $v_1 v_2$ is, respectively is not, an adjacency. On extant leaves the costs are set to
+**Scaffolding by parsimony.** For a base $b > 1$ and a breakage cost $\mathrm{Br} > 0$, on extant leaves the costs are set to
 
-$$c_1(v_1, v_2) = -\log_b P(v_1 \sim v_2), \qquad c_0(v_1, v_2) = -\log_b\big(1 - P(v_1 \sim v_2)\big),$$
+$$c_1(v_1, v_2) = -\log_b P(v_1 \sim v_2), \qquad c_0(v_1, v_2) = -\log_b\big(1 - P(v_1 \sim v_2)\big).$$
 
-and the remaining dynamic program over pairs of reconciled gene trees is unchanged, running in $O(g^2 k^2)$ time for $g$ gene trees of size at most $k$. Requiring $c_1 < c_0 + \mathrm{Br}$, so that an adjacency present in the closest ancestor is always proposed, gives $b > \big((1 - p(S))/p(S)\big)^{1/\mathrm{Br}}$.
+Requiring $c_1 < c_0 + \mathrm{Br}$, so that an adjacency present in the closest ancestor is always proposed, gives $b > \big((1 - p(S))/p(S)\big)^{1/\mathrm{Br}}$.
+
+## Remarks
+
+For gene-tree nodes $v_1, v_2$ of the same species, let $c_1(v_1, v_2)$ and $c_0(v_1, v_2)$ be the minimum total cost of adjacency gains ($\mathrm{Gain}$) and breakages ($\mathrm{Br}$) explaining the extant adjacencies below them, given that $v_1 v_2$ is, respectively is not, an adjacency. The remaining dynamic program over pairs of reconciled gene trees is unchanged, running in $O(g^2 k^2)$ time for $g$ gene trees of size at most $k$.
 
 ## Expansion
 
