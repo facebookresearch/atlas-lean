@@ -22,6 +22,7 @@ The two maximal conservative selections are $\{C_\Diamond,I_{\Diamond\Box}\}$ an
 - [CK birelational models](ck-birelational-model.md)
 - [Soundness and strong completeness of CK](ck-soundness-and-completeness.md)
 - [Soundness and strong completeness of the CK axiom extensions](ck-extension-soundness-and-completeness.md)
+- [Conservativity of CK over the box-only system](ck-box-fragment.md)
 
 ## Sources
 
