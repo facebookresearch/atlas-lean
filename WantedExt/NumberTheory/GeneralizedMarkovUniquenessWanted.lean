@@ -29,25 +29,13 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Finset
-
-/-- **Unique maximal generalized Markov triple.** Let $k$ and $b$ be natural numbers. The number
-$b$ is the maximum of a unique $k$-generalized Markov triple up to order if there is a
-$k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$, and every
-$k$-generalized Markov triple $(a', b, c')$ with $a' \le b$ and $c' \le b$ satisfies
-$(a', c') = (a, c)$ or $(a', c') = (c, a)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Conjecture 1.8. -/
-public def HasUniqueMaxGenMarkovTriple (k b : ℕ) : Prop :=
-  ∃ a c, IsGenMarkovTriple k a b c ∧ a ≤ b ∧ c ≤ b ∧
-    ∀ a' c', IsGenMarkovTriple k a' b c' → a' ≤ b → c' ≤ b →
-      (a' = a ∧ c' = c) ∨ (a' = c ∧ c' = a)
 
 /-- **A unique maximum is a generalized Markov number.** Let $k$ and $b$ be natural numbers.
 If $b$ is the maximum of a unique $k$-generalized Markov triple up to order, then $b$ is a
@@ -59,17 +47,6 @@ public theorem HasUniqueMaxGenMarkovTriple.isGenMarkovNumber {k b : ℕ}
     (h : HasUniqueMaxGenMarkovTriple k b) : IsGenMarkovNumber k b := by
   obtain ⟨a, c, h, -⟩ := h
   exact ⟨a, c, h⟩
-
-/-- **Uniqueness criterion via the congruence $x^2 + kx + 1 \equiv 0 \pmod{b}$.** Let $k$ be a
-natural number and let $b$ be a $k$-generalized Markov number with $b \ne 1$ and $b \ne k + 2$.
-If the congruence $x^2 + kx + 1 \equiv 0 \pmod{b}$ has at most two solutions $x$ with
-$0 \le x < b$, then $b$ is the maximum of a unique $k$-generalized Markov triple up to order.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.5. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_of_congruenceCount_le_two {k b : ℕ}
-    (hb : IsGenMarkovNumber k b) (hb1 : b ≠ 1) (hbk : b ≠ k + 2)
-    (hcount : genMarkovCongruenceCount k b ≤ 2) : HasUniqueMaxGenMarkovTriple k b
 
 /-- **Generalized Markov numbers $p$ and $2p$ are unique maxima.** Let $k$ be a natural number
 and $p$ a prime. If $b$ is a $k$-generalized Markov number with $b = p$ or $b = 2p$, then $b$ is
