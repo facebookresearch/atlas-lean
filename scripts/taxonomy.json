@@ -27401,6 +27401,7 @@
   "WantedExt/ComputerScience/BinarySearchTreePointSetsWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "The Geometric View of Binary Search Tree Access"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
+  "WantedExt/ComputerScience/DisjunctiveStableModelsWanted": {"to": "ComputerScience/databases", "title": "Datalog"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures", "folder": "contextual-bandits-and-bellman-complexity-measures"},
   "WantedExt/ComputerScience/ExternalMemorySortingWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "External memory algorithms"},
