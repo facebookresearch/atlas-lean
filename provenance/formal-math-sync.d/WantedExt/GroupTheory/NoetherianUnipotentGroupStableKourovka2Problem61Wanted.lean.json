@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NoetherianUnipotentGroupStableKourovka2Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e7247a788e9d91659714d99393c053789e059d653f82e541e9add3377c4d2134", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "22ed5277794a91224c8052aad525de240fbe0786938348aabd41e75cab60c2b2"}
+  ]
+}
