@@ -24,3 +24,4 @@
 - [Input length](input-length.md)
 - [Honest Failure](honest-failure.md)
 - [Adversary Success](adversary-success.md)
+- [One-way puzzles](one-way-puzzle.md)
