@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.FreeSolubleTestElementKourovka14Problem88Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.88 (B. Fine,
-V. Shpilrain). UnsolvedMath record UM-00701072 (`KOU-14.88`), dataset ulamai/UnsolvedMath v1.8.0.
+V. Shpilrain). UnsolvedMath record UM-00701072 (`KOU-14.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The free soluble group of rank `2` and derived length `d` is `F₂/F₂⁽ᵈ⁾`, the quotient of the free
 group on two generators by the `d`-th term of its derived series. The question is read for every `d

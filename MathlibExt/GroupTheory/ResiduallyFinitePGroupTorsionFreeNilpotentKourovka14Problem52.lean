@@ -29,7 +29,8 @@ converse true?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.52 (Yu. V.
-Kuz'min). UnsolvedMath record UM-00701037 (`KOU-14.52`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuz'min). UnsolvedMath record UM-00701037 (`KOU-14.52`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Residually `𝒫`: every `g ≠ 1` lies outside some normal subgroup `N` with `G / N ∈ 𝒫`. The converse
 is stated for finitely generated groups, as in the problem.

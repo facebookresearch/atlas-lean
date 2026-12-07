@@ -47,10 +47,11 @@ containing `Re s ≥ 1`, with a simple zero at `s = 1`, and `γΨ'` is of rapid 
 the vertical strips of `Re s ≥ 1` (`RapidDecayInStrips`). Then there is a constant `c > 0`,
 depending only on `M` and `Ψ`, with the following property. Let `D = -d` be a fundamental
 discriminant with `d > 4`, `h(D)` its Gauss class number, `χ_D` the Kronecker symbol,
-`ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`, the Dirichlet coefficients of `ζ_K(s)/ζ(2s)` for
-`K = ℚ(√D)`), and `P(d)` the set of primes dividing `d` other than the largest. Let
+`K = ℚ(√D)`, and `P(d)` the set of primes dividing `d` other than the largest. Let
 `G(s) = Σ g_n n^{-s}` satisfy:
-* (C1) `G(s) ≪ (ζ_K(s - 1/2)/ζ(2s - 1))²`, that is `|g_n| ≤ √n (ν_D ⋆ ν_D)(n)`;
+* (C1) `|g_n| ≤ √n (ν_D ⋆ ν_D)(n)` for `n ≥ 1`, with `ν_D = |μ| ⋆ χ_D`. Oesterlé writes (C1) as
+  `G(s) ≪ (ζ_K(s−1/2)/ζ(2s−1))²`, which takes this form once `ν_D` is identified with the
+  coefficients of `ζ_K(s)/ζ(2s)` (his (1.3.2)); that identification is not proved here.
 * (C2) `G = ∏_p G_p` for `Re s > 3/2`, with
   `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))`
   (`eulerFactor`) and `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`;

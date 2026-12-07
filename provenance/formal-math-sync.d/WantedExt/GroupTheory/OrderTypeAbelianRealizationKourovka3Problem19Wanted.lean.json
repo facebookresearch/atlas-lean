@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OrderTypeAbelianRealizationKourovka3Problem19Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "823a3d12548399301703bf35c263d8c3507f1f2a85de49d824f3e43660681025", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "02bebc51f2a82a537fb5c544f29f6441909a7ed7abbb9d8d37a97c4ae8b9750f"}
+  ]
+}

@@ -156,8 +156,7 @@ the largest one.
 The split discriminants are handled by `37^{h(D)} ≥ |D|/4`, the discriminants `-3` and `-4` by
 `h(D) ≥ 1`, and the others by Théorème 2 for the datum, with
 `min(1, ∏ |G_p(1)|/(1 + p^{-1})) ≥ ϑ(d)` by the bound for Oesterlé's Euler factor. This is
-Oesterlé's Théorème 1 (without its effectivity clause) under the hypothesis that such data exist,
-which Oesterlé obtains from Gross–Zagier's newform `f₁` and its twists.
+Oesterlé's Théorème 1 (without its effectivity clause) under the hypothesis that such data exist.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, Théorème 1 (p. 310) and its proof in §4.3
