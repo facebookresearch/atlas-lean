@@ -74,7 +74,7 @@ imports `WantedExt`.
 | `CSLibExt` | Reusable, completed computer-science developments | `MathlibExt` |
 | `PhyslibExt` | Reusable, completed physics developments that extend Physlib | `MathlibExt`, `CSLibExt` |
 | `Domains` | Proved models specific to an application domain | `MathlibExt`, `CSLibExt`, `PhyslibExt` |
-| `WantedExt` | Established results with deferred Lean work | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
+| `WantedExt` | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
 | `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each one mirrors | That library and what it may import |
 
 `WantedExt` states its results as direct `theorem_wanted` or `def_wanted`
@@ -130,7 +130,8 @@ A graph PR changes the ATLAS wiki: `blueprint/roadmap/`, `blueprint/links/`,
 `scripts/wiki-sync.json`, the card move ledger (`scripts/card-moves.jsonl` and
 `scripts/card-moves.d/`), or
 `scripts/mathgraph-map.jsonl`, except for a Lean PR's edits for the
-declarations it renames, moves or removes, and a graph-sync batch (below).
+declarations it renames, moves, removes or restates, and a graph-sync batch
+(below).
 Hold it against the [graph rules](docs/BLUEPRINT.md#graph-rules) and the
 [graph PR requirements](CONTRIBUTING.md#graph-prs). The required
 `check the graph` job's move-ledger step checks the ledger from its rows (and,
@@ -156,21 +157,41 @@ only warns about, what `autoform audit` reports, and what only a reader can:
 | **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](docs/BLUEPRINT.md#cards)); a card never carries dependency sections. |
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 
-A Lean pull request leaves pages, placements and docstring digests to the next
-graph-sync batch: don't ask it for them
+A Lean pull request leaves its new declarations' pages, annotation rows and
+folder-list items, placements and docstring digests to the next graph-sync
+batch: don't ask it for them
 ([Lean pull requests and graph pull requests](CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
-Check instead:
+It carries what the batch cannot write, so check:
 
-- that its only wiki changes are for the declarations it renames, moves or
-  removes: links pointed at their successors, keeping their article ids, or
-  reference links removed, and the `held` markers and `duplicates` entries that
-  name them updated as well, which `check the graph` does not check. Removing a
-  page's own declaration with no successor is a graph change;
-- that each `Place:` line names a field that fits its module, and that a new
-  module in a folder that is no subject has one;
-- for each page `graph sync` lists as its declaration's docstring changed, that
-  the page still says what the declaration states, or that the PR opens a
-  page-problem issue for it.
+- that each docstring it adds or changes states exactly what its declaration
+  states, every hypothesis and convention that changes the meaning, with its
+  source's credit and any limit on it, and makes no mathematical claim beyond
+  the declaration: the batch makes pages from docstrings, and no later review
+  compares those pages with the Lean;
+- that its `Graph:` line names every planned page it proves, fixes or extends,
+  compound ones included, and, when it brings in work of unmerged pull requests,
+  their article ids and lines, and none of a pull request that has merged into
+  `main`, and that each new module that
+  [Say how a pull request touches the graph](CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  asks a `Place:` line of has one, naming a field that fits it, new being
+  counted against `main`;
+- that for each page linked to a declaration whose statement it changes, or
+  whose link it points at a successor that states something else, it fixes the
+  page as [Writing pages](docs/BLUEPRINT.md#writing-pages) says for a linked
+  page, and its item on its folder page if the fix changes its title. A
+  declaration that would no longer state its page's main result changes only in
+  a graph pull request that unlinks the page
+  ([Say how a pull request touches the graph](CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph));
+- that its other wiki changes are only for the declarations it renames, moves or
+  removes, beyond those page fixes: links pointed at their successors, keeping
+  their article ids, or reference links removed, and the `held` markers and
+  `duplicates` entries that name them updated as well, which `check the graph`
+  does not check. Removing a page's own declaration with no successor is a graph
+  change;
+- for each other page `graph sync` lists as its declaration's docstring
+  changed, the declaration's statement unchanged, that the page still says what
+  the declaration states, or that a page-problem issue or graph pull request
+  the PR links takes the page on.
 
 Review a graph-sync batch by running `python3 scripts/graph_batch.py verify`
 on its exact head, from an up-to-date checkout of `main`, then reading what it
