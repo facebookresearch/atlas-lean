@@ -19,3 +19,5 @@
 - [Step pattern probability](step-pattern-probability.md)
 
 - [Walk Position](walk-position.md)
+
+- [Finite path counting](finite-path-counting.md)
