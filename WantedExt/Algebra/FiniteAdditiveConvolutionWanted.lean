@@ -29,10 +29,10 @@ def fourPropAll : Prop :=
   ∀ (p q : Polynomial ℝ) (n : ℕ), FourProp p q n
 
 /--
-**The statement that** for every natural number $n$ and all real polynomials $p$ and $q$ that are
-monic of degree $n$ and each have $n$ real roots counted with multiplicity,
-$1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$, read in the extended nonnegative reals,
-where $1/0 = \infty$ and $1/\infty = 0$.
+**The finite free Stam inequality.** The statement that for every natural number $n$ and all real
+polynomials $p$ and $q$ that are monic of degree $n$ and each have $n$ real roots counted with
+multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_n q)$, read in the extended
+nonnegative reals, where $1/0 = \infty$ and $1/\infty = 0$.
 
 J. Garza Vargas, N. Srivastava and Z. Stier state this inequality for any two monic real-rooted
 polynomials of degree $n$ as Theorem B.1 of "The finite free Stam inequality", Appendix B.4 of the
