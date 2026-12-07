@@ -14946,7 +14946,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mathematical-hemodynamics/microcirculation/three-node-network-model-of-hematocrit-transport.md"}], "id": "af_5ed46d24a4ed3d9a09e2e989", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mathematical-hemodynamics/reduced-arterial-models/README.md"}], "id": "af_16bb98344ec2b807214ebf45"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mathematical-hemodynamics/reduced-arterial-models/damped-one-dimensional-blood-flow-model.md"}], "id": "af_262aba0585f85add482a9267", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mean-arterial-pressure.md"}], "id": "af_34de32c0f9f20c9e0e718e73", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mean-arterial-pressure.md"}], "id": "af_34de32c0f9f20c9e0e718e73", "object": [{"location": {"declaration": "WantedExt.Biology.MeanArterialPressureWanted.meanArterialPressure"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/stroke-volume.md"}], "id": "af_7c89d7143dcfb323859bb050", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/vessel-resistance-under-poiseuille-s-law.md"}], "id": "af_f6a6f55fc436c8733e05b543", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/endocrine-feedback/README.md"}], "id": "af_1befbeec49a45fa1aa44a324"}

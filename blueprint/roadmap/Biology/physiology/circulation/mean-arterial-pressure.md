@@ -6,10 +6,6 @@ $$
 \mathrm{MAP}=\frac{1}{T}\int_0^T p(t)\,dt.
 $$
 
-## Depends on
-
-## Proof depends on
-
 ## Expansion
 
 The time mean lies between the minimum $\mathrm{DBP}$ and the maximum $\mathrm{SBP}$. OpenStax gives the approximation $\mathrm{DBP}+\mathrm{PP}/3$, where the pulse pressure is $\mathrm{PP}=\mathrm{SBP}-\mathrm{DBP}$. At $120/80$ mmHg the approximation is about $93$ mmHg. It is not an identity: traces with the same extrema can spend different fractions of the cycle at higher pressures.
