@@ -10,3 +10,7 @@ fields under the injectivity hypothesis on directional derivatives.
 - [Directional derivatives along combinations and brackets of vector fields](directional-derivatives-of-brackets.md)
 - [Derivations of an algebra object form a Lie module](derivations-form-a-lie-module.md)
 - [Vector fields form a Lie algebra](vector-fields-form-a-lie-algebra.md)
+- [Derivations Commutator](derivations-commutator.md)
+- [Derivations Bracket](derivations-bracket.md)
+- [Derivations Anchor](derivations-anchor.md)
+- [Anchor Derivations](anchor-derivations.md)
