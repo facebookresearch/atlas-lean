@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MultisetSequenceLoop.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e4394fa45d8440018c693a409cb6f3dcefa056fc4821bf8bdb963f2945c2872", "rationale": "Move the inventory definitions and statement from WantedExt/Combinatorics/MultisetSequenceLoopWanted.lean when proving the short-loop theorem, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MultisetSequenceLoopWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}
