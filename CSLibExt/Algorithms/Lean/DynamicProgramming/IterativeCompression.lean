@@ -137,8 +137,9 @@ and size-`k + 1` deletion set `X`, whose removal from `P` leaves a graph in `goo
 with `P` the set of the first `j` vertices for some `j`, the oracle must either give a deletion
 set of size at most `k` in `P` leaving a graph in `good`, or correctly report that none exists.
 The result contains a deletion set of size at most `k` for the full graph leaving a graph in
-`good`, or certifies that none exists. This is the vertex-deletion loop of Cygan et al.,
-*Parameterized Algorithms*, §§4.1–4.1.1. -/
+`good`, or certifies that none exists. Cygan et al., *Parameterized Algorithms*, §§4.1–4.1.1,
+give this vertex-deletion loop and state the compression contract for positive `k`; the
+empty-prefix formulation here also covers `k = 0`. -/
 public def iterativeCompression :
     {r : Option (Finset (Fin n)) // r.elim
       (¬ ∃ Y : Finset (Fin n), Y.card ≤ k ∧ good (G.induce (↑Yᶜ : Set (Fin n))))
