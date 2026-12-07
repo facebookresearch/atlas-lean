@@ -295,10 +295,11 @@ $(1/2 - \varepsilon)n$ vertices, each adjacent to two distinct vertices of $T$.
 
 J. Ma and Q. Tang's unrefereed note states: "In this note we disprove this conjecture by
 constructing graphs with more than $n^2/4$ edges in which every triangle has at most
-$(2 - \sqrt{5/2} + o(1))n$ vertices adjacent to at least two of its vertices." The proof below uses
-the construction of their Theorem 2.1, an independent set completely joined to disjoint cliques,
-with an independent set of $8s$ vertices and five cliques of $3s$ vertices, so that $n = 23s$ and at
-most $11s = (1/2 - 1/46)n$ vertices are adjacent to two vertices of any triangle.
+$(2 - \sqrt{5/2} + o(1))n$ vertices adjacent to at least two of its vertices."
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: J. Ma and Q. Tang, On Erdős Problem #1034, note (unrefereed),
 http://staff.ustc.edu.cn/~jiema/Erdos-1034.pdf, Theorem 2.1 and its proof; T. F. Bloom, Erdős
@@ -307,6 +308,10 @@ commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines 19479
 status "disproved", last update 2025-12-04).
 -/
 theorem conjecture_refuted : ¬ conjecture := by
+  -- This proof uses the construction of Ma and Tang's Theorem 2.1, an independent set completely
+  -- joined to disjoint cliques, with an independent set of 8s vertices and five cliques of 3s
+  -- vertices, so that n = 23s and at most 11s = (1/2 - 1/46)n vertices are adjacent to two vertices
+  -- of any triangle.
   intro h
   obtain ⟨N, hN⟩ := eventually_atTop.1 (h (1 / 46) (by norm_num))
   -- Let `s = N + 1`. The graph `CliqueJoin.graph (8 * s) 5 (3 * s)`, carried to the
