@@ -12,11 +12,13 @@ Consequently the statistical distances satisfy $\delta(\bigotimes_i p_i, \bigoti
 
 The log-likelihood ratio of a product is the sum of coordinate log-likelihood ratios, and the expectation of each summand under the product is the coordinate divergence. Pinsker's inequality $\delta \le \sqrt{D/2}$ applied to the products gives the distance bounds.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kullback–Leibler divergence of finite probability laws](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-to-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Csiszár–Kullback–Pinsker inequality with zero entries allowed](../csiszar-kullback-pinsker-of-nonneg.md)
 
