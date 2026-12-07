@@ -90,3 +90,29 @@ Reading: Osborne and Rubinstein (1994), §3.3; Roughgarden, [No-Regret Dynamics,
 - [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): the correlated equilibria are the feasible set of a linear program, and linear duality proves that it is nonempty (Hart and Schmeidler 1989).
 - [Revelation principle](../../mechanism-design/revelation-principle/README.md): the reduction to direct, obeyed recommendations is the revelation argument for mechanisms with private information.
 - [Common knowledge and the agreement theorem](../common-knowledge-and-the-agreement-theorem/README.md): the partition model with a common prior that underlies Aumann's Bayesian view of correlated equilibrium.
+
+- [Cyclic gain](cyclic-gain.md)
+
+- [Cyclic max gain](cyclic-max-gain.md)
+
+- [Diagonal Law](diagonal-law.md)
+
+- [Diagonal Law expectation](diagonal-law-expectation.md)
+
+- [Diagonal Play](diagonal-play.md)
+
+- [Expected fixed](expected-fixed.md)
+
+- [Expected follow](expected-follow.md)
+
+- [Expected shift](expected-shift.md)
+
+- [Expected single switch](expected-single-switch.md)
+
+- [Game Cost](game-cost.md)
+
+- [Is Coarse Correlated Eq diagonal Law](is-coarse-correlated-eq-diagonal-law.md)
+
+- [Not is Correlated Eq diagonal Law](not-is-correlated-eq-diagonal-law.md)
+
+- [Row Payoff](row-payoff.md)
