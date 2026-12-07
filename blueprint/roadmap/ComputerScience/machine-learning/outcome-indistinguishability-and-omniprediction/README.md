@@ -1,5 +1,7 @@
 # Outcome Indistinguishability and Omniprediction
 
+- [Bernoulli Loss](bernoulli-loss.md)
+- [Omnipredictor with a supplied post-processing](is-omnipredictor.md)
 - [Omnipredictors](omnipredictor.md)
 - [Access](access.md)
 - [Batch](batch.md)
@@ -19,3 +21,4 @@
 - [Oracle-efficient online multicalibration and omniprediction](online-multicalibration-omniprediction.md)
 - [Swap omniprediction, swap multicalibration and swap agnostic learning are equivalent](swap-omniprediction-equivalence.md)
 - [Unbiased high-dimensional predictions give downstream decision makers no swap regret](high-dimensional-unbiased-prediction-swap-regret.md)
+- [Bayes omnipredictor](bayes-is-omnipredictor.md)
