@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSequences
+public import MathlibExt.GameTheory.Matching.CollegeAdmissions
 
 @[expose] public section
 
@@ -17,27 +17,22 @@ namespace MetaMathlibExt.GraphTheory.HospitalsResidents
 
 open MathlibExt.Order
 open MetaMathlibExt.StableMatchingSequences
+open MathlibExt.GameTheory.Matching.CollegeAdmissions (roster mem_roster Assignment Blocks IsStable)
 
-/-- Hospital quotas and strict preferences. `none` is the outside option; a partner is
-acceptable exactly when preferred to `none`. Ordering unacceptable partners does not affect
-matchings or blocking pairs. -/
+/-- Each hospital has a positive integer quota. Each resident strictly ranks hospitals and the
+outside option; each hospital strictly ranks residents and the outside option. A partner is
+acceptable when ranked above the outside option. -/
 structure Market (R H : Type*) where
   quota : H → ℕ
   quota_pos : ∀ h, 1 ≤ quota h
   residentPrefs : R → StrictTotalOrder (Option H)
   hospitalPrefs : H → StrictTotalOrder (Option R)
 
-/-- The residents assigned to a hospital; `none` means that a resident is unmatched. -/
-noncomputable def assignedResidents {R H : Type*} [Fintype R]
-    (μ : R → Option H) (h : H) : Finset R := by
-  classical
-  exact Finset.univ.filter fun r => μ r = some h
-
 /-- A feasible matching respects mutual acceptability and hospital quotas. -/
 def IsMatching {R H : Type*} [Fintype R] (M : Market R H) (μ : R → Option H) : Prop :=
   (∀ r h, μ r = some h →
     (M.residentPrefs r).lt (some h) none ∧ (M.hospitalPrefs h).lt (some r) none) ∧
-  ∀ h, (assignedResidents μ h).card ≤ M.quota h
+  ∀ h, (roster μ h).card ≤ M.quota h
 
 /-- A mutually acceptable pair blocks when the resident wants the hospital and the hospital
 has a vacancy or prefers the resident to an assignee. -/
@@ -46,8 +41,8 @@ def IsBlockingPair {R H : Type*} [Fintype R] (M : Market R H)
   (M.residentPrefs r).lt (some h) none ∧
   (M.hospitalPrefs h).lt (some r) none ∧
   (M.residentPrefs r).lt (some h) (μ r) ∧
-  ((assignedResidents μ h).card < M.quota h ∨
-    ∃ r' ∈ assignedResidents μ h, (M.hospitalPrefs h).lt (some r) (some r'))
+  ((roster μ h).card < M.quota h ∨
+    ∃ r' ∈ roster μ h, (M.hospitalPrefs h).lt (some r) (some r'))
 
 /-- **Many-to-one Hospitals–Residents stability.** For finite sets of residents and hospitals,
 positive hospital quotas and strict, possibly incomplete preference lists, construct the
@@ -65,10 +60,43 @@ The American Mathematical Monthly 69(1) (1962), 9–15; A. E. Roth, "On the Allo
 Residents to Rural Hospitals: A General Property of Two-Sided Matching Markets",
 Econometrica 54(2) (1986), 425–427; A. E. Roth and M. A. O. Sotomayor, Two-Sided Matching:
 A Study in Game-Theoretic Modeling and Analysis, Cambridge University Press (1990). -/
-def_wanted hospitalsResidentsStableMatching (R H : Type*) [Fintype R] [Fintype H]
+def hospitalsResidentsStableMatching (R H : Type*) [Fintype R] [Fintype H]
     (M : Market R H) :
     { stable : (R → Option H) → Prop // ∀ μ,
-      stable μ ↔ IsMatching M μ ∧ ∀ r h, ¬ IsBlockingPair M μ r h }
+      stable μ ↔ IsMatching M μ ∧ ∀ r h, ¬ IsBlockingPair M μ r h } :=
+  ⟨fun μ => ∃ a : Assignment R H M.quota, a.assign = μ ∧
+      IsStable M.residentPrefs M.hospitalPrefs a, fun μ => by
+    constructor
+    · rintro ⟨a, rfl, hr, hh, hb⟩
+      refine ⟨⟨fun r h hrh => ⟨?_, ?_⟩, a.capacity⟩, fun r h ⟨_, hha, hlt, hv⟩ => hb r h ⟨hlt, ?_⟩⟩
+      · rcases (M.residentPrefs r).total (Option.some_ne_none h) with k | k
+        · exact k
+        · exact absurd (show (M.residentPrefs r).lt none (a.assign r) by rw [hrh]; exact k) (hr r)
+      · rcases (M.hospitalPrefs h).total (Option.some_ne_none r) with k | k
+        · exact k
+        · exact absurd k (hh r h hrh)
+      · rcases hv with hv | ⟨r', hr', hlt'⟩
+        · exact Or.inl ⟨hv, hha⟩
+        · exact Or.inr ⟨r', mem_roster.mp hr', hlt'⟩
+    · rintro ⟨⟨hacc, hcap⟩, hnb⟩
+      refine ⟨⟨μ, hcap⟩, rfl, fun r k => ?_, fun r h hrh k => ?_, fun r h hbl => ?_⟩
+      · change (M.residentPrefs r).lt none (μ r) at k
+        cases e : μ r with
+        | none => rw [e] at k; exact (M.residentPrefs r).irrefl none k
+        | some h =>
+          rw [e] at k
+          exact (M.residentPrefs r).irrefl none ((M.residentPrefs r).trans k (hacc r h e).1)
+      · exact (M.hospitalPrefs h).irrefl none ((M.hospitalPrefs h).trans k (hacc r h hrh).2)
+      · obtain ⟨hlt, hv⟩ := hbl
+        change (M.residentPrefs r).lt (some h) (μ r) at hlt
+        have hra : (M.residentPrefs r).lt (some h) none := by
+          cases e : μ r with
+          | none => rw [e] at hlt; exact hlt
+          | some h' => rw [e] at hlt; exact (M.residentPrefs r).trans hlt (hacc r h' e).1
+        rcases hv with ⟨hv, hha⟩ | ⟨t, ht, hlt'⟩
+        · exact hnb r h ⟨hra, hha, hlt, Or.inl hv⟩
+        · exact hnb r h ⟨hra, (M.hospitalPrefs h).trans hlt' (hacc t h ht).2, hlt,
+            Or.inr ⟨t, mem_roster.mpr ht, hlt'⟩⟩⟩
 
 /-- In the complete, quota-one case, feasibility and absence of blocking agree with the
 existing stable perfect-matching predicate. -/
@@ -85,9 +113,9 @@ theorem isMatching_and_noBlockingPair_iff_isStableMatching
     (IsMatching M (fun r => some (μ r)) ∧
       ∀ r h, ¬ IsBlockingPair M (fun r => some (μ r)) r h) ↔ IsStableMatching P μ := by
   classical
-  have assigned (h : Fin n) : assignedResidents (fun r => some (μ r)) h = {μ.symm h} := by
+  have assigned (h : Fin n) : roster (fun r => some (μ r)) h = {μ.symm h} := by
     ext r
-    simp [assignedResidents, ← μ.eq_symm_apply]
+    simp [← μ.eq_symm_apply]
   have feasible : IsMatching M (fun r => some (μ r)) := by
     constructor
     · intro r h _

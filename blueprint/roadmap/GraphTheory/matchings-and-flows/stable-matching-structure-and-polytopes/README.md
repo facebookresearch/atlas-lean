@@ -4,7 +4,6 @@
 - [The blocking lemma for deferred acceptance](blocking-lemma-deferred-acceptance.md)
 - [The core of the marriage game equals the set of stable matchings](core-equals-stable-matchings.md)
 - [Market](market.md)
-- [Assigned Residents](assigned-residents.md)
 - [Is Matching](is-matching.md)
 - [Is Blocking Pair](is-blocking-pair.md)
 - [Many-to-one Hospitals-Residents markets](hospitals-residents-markets.md)
