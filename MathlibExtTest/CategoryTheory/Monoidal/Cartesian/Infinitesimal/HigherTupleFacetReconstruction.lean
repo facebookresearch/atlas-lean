@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleFacetReconstruction
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleFacetReconstruction
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.Algebra.DualNumber
@@ -62,6 +62,28 @@ private theorem rebuilt_read (i : Fin 3) (j : Fin 2) :
     rebuilt ≫ coord R 1 3 (labels i j) = (↾fun _ ↦ goodValue (labels i j)) := by
   unfold rebuilt
   rw [reconstructFromCover_coord, goodLocal_coord]
+
+-- Every possible chosen local read comes from the given value at its source label.
+private theorem literalRebuiltRead (j : Fin 3) :
+    rebuilt ≫ coord R 1 3 j = (↾fun _ ↦ goodValue j) := by
+  unfold rebuilt reconstructFromCover
+  rw [lift_coord]
+  unfold gluedCoord
+  dsimp only
+  let h : CoversWords 1 (labels (n := 2)) := omittedOne_coversWords (by decide)
+  have hj := (label_covered h j).choose_spec.choose_spec
+  rw [goodLocal_coord, hj]
+
+example : ((rebuilt ≫ coord R 1 3 0) PUnit.unit).snd = 1 ∧
+    ((rebuilt ≫ coord R 1 3 1) PUnit.unit).snd = 2 ∧
+    ((rebuilt ≫ coord R 1 3 2) PUnit.unit).snd = 3 := by
+  rw [literalRebuiltRead 0, literalRebuiltRead 1, literalRebuiltRead 2]
+  exact ⟨rfl, rfl, rfl⟩
+
+-- The actual proper-facet restrictions are read by the original selector.
+example (i : Fin 3) (j : Fin 2) :
+    rebuilt ≫ select R 1 (labels i) ≫ coord R 1 2 j = goodLocal i ≫ coord R 1 2 j := by
+  rw [select_coord, literalRebuiltRead, goodLocal_coord]
 
 -- Read two different proper facets of the actual reconstruction.
 example : ((rebuilt ≫ select R 1 (labels (2 : Fin 3)) ≫ coord R 1 2 0) PUnit.unit).snd = 1 := by
