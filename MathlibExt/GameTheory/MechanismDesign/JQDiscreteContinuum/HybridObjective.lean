@@ -32,11 +32,14 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant RevenueCurveLaw
 
-/-- The finite-buyer factor in Program (P1), using the paper's left virtual CDFs. -/
+/-- For a finite buyer set `s` and revenue curves `r i`, the left virtual-CDF product `∏ i ∈ s,
+virtualCDF (r i) x` at `x`. -/
 noncomputable def hybridCDFProduct {ι : Type*} (s : Finset ι) (r : ι → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∏ i ∈ s, virtualCDF (r i) x
 
-/-- The actual virtual-surplus objective of a continuum plus finitely many buyers. -/
+/-- For a finite buyer set `s`, revenue curves `r i`, and cutoff `γ`, the hybrid Program (P1)
+virtual-surplus objective `2 + ∫ x in Ioi 1, (1 - hybridCDFProduct s r x * Real.exp (-Q (max x
+γ)))`. -/
 noncomputable def hybridP1Objective {ι : Type*} (s : Finset ι) (r : ι → ℝ → ℝ)
     (γ : ℝ) : ℝ :=
   2 + ∫ x in Ioi (1 : ℝ), (1 - hybridCDFProduct s r x * Real.exp (-Q (max x γ)))
@@ -51,8 +54,9 @@ private theorem measurable_hybridCDFProduct {ι : Type*} (s : Finset ι) (r : ι
     Measurable (hybridCDFProduct s r) :=
   Finset.measurable_prod s fun i _ => (virtualCDF_monotone (r i)).measurable
 
-/-- Concavity and continuity suffice for absolute integrability of the hybrid objective.
-On the tail its integrand is bounded by the continuum tail plus the sum of the buyer tails. -/
+/-- For any finite buyer set `s`, cutoff `γ`, and revenue curves `r i` that are concave and
+continuous on `[0, 1]` for all `i ∈ s`, the hybrid integrand `fun x => 1 - hybridCDFProduct s r
+x * Real.exp (-Q (max x γ))` is integrable on `(1, ∞)`. -/
 theorem integrableOn_hybridP1Integrand {ι : Type*} (s : Finset ι) (r : ι → ℝ → ℝ) (γ : ℝ)
     (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (r i))
     (hc : ∀ i ∈ s, ContinuousOn (r i) (Icc 0 1)) :
@@ -138,10 +142,12 @@ private theorem continuum_difference_intervalIntegrable {a b : ℝ} (ha : 1 ≤ 
   refine ((h1.sub hi).sub he).congr_fun (fun x _ => ?_) measurableSet_Ioc
   simp only [Pi.sub_apply, integrand, sub_sub_cancel]
 
-/-- **JQ Lemma 20, from (E1) to the actual objective.** All buyers except `k` are unchanged.
-Above the old cutoff the changed buyer's two virtual CDFs agree (in the algorithm they are
-both one). On `(γ',γ]` the penalty is at most the right-hand integral in (E1), whether or
-not the unchanged buyers have unit CDFs there. -/
+/-- **One-step hybrid objective monotonicity from (E1).** Let `k ∈ s` and `1 < γ' ≤ γ`. Suppose
+the old curves `r i` and new curves `r' i` are concave and continuous on `[0, 1]` for every `i ∈
+s`, `r' i = r i` for `i ≠ k`, `virtualCDF (r k) x = virtualCDF (r' k) x` for all `x > γ`, and
+inequality (E1) holds: `∫ x in γ'..γ, (exp (-Q x) - exp (-Q γ')) ≤ ∫ x in 1..γ, hybridCDFProduct
+(s.erase k) r x * (virtualCDF (r k) x * exp (-Q γ) - virtualCDF (r' k) x * exp (-Q γ'))`. Then
+`hybridP1Objective s r γ ≤ hybridP1Objective s r' γ'`. -/
 theorem hybridP1Objective_le_of_E1 {ι : Type*} [DecidableEq ι] (s : Finset ι)
     {k : ι} (hk : k ∈ s) {r r' : ι → ℝ → ℝ} {γ γ' : ℝ}
     (hγ' : 1 < γ') (hcut : γ' ≤ γ)
@@ -246,9 +252,12 @@ theorem hybridP1Objective_zeroShare {ι : Type*} (s : Finset ι) (r : ι → ℝ
     · exact (ne_of_gt (strictAntiOn_R hγ' (hγ'.trans h) h) hR).elim
   rw [he]
 
-/-- One full pass in the natural order on `Fin n`. The complete family at each stage may
-include both transformed and untransformed buyers; only the indexed buyer is changed in
-that step. No feasibility, selection, termination, or mechanism-level identity is presumed. -/
+/-- **Full-pass hybrid objective monotonicity.** For stages `0, …, n` with `1 < γ k`, `γ (k + 1)
+≤ γ k`, every curve `r k i` concave and continuous on `[0, 1]`, only buyer `k` changing at step
+`k : Fin n`, `virtualCDF (r k k) x = virtualCDF (r (k + 1) k) x` for all `x > γ k`, and
+inequality (E1) holding at each step `k : Fin n`, the hybrid objective does not decrease over
+the pass: `hybridP1Objective Finset.univ (r 0) (γ 0) ≤ hybridP1Objective Finset.univ (r n) (γ
+n)`. -/
 theorem hybridP1Objective_le_after_pass {n : ℕ} (r : ℕ → Fin n → ℝ → ℝ) (γ : ℕ → ℝ)
     (hγ : ∀ k ≤ n, 1 < γ k)
     (hcut : ∀ k < n, γ (k + 1) ≤ γ k)
