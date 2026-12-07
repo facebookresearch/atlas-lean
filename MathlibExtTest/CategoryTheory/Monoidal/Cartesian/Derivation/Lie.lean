@@ -98,7 +98,7 @@ example : lift ((r ≫ i) • d₁) d₂ ≫ derivationsBracket i =
 
 /-- The pointwise action `(c • δ) x = c * δ x`. -/
 example : derivationValue x (c • d₁) = c * derivationValue x d₁ := by
-  rw [derivationValue_derivation_smul, ModuleObj.regular_smul_eq_mul]
+  rw [derivationValue_derivation_smul, smul_eq_mul]
 
 /-- Evaluation is `R`-bilinear. -/
 example : lift d₁ ((r ≫ i) * x) ≫ derivationsAnchor i =
