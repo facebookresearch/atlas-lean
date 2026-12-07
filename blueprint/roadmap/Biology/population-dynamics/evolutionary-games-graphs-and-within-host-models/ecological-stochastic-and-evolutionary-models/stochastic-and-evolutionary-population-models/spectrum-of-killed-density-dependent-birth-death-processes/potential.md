@@ -1,3 +1,3 @@
 # Potential
 
-The potential with derivative `log (d / b)` on the positive half-line.
+The potential `H(x) = ∫_{xstar}^{x} log (d s / b s) ds`, normalised by `H(xstar) = 0`.
