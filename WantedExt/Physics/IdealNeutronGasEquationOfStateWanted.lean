@@ -24,14 +24,11 @@ namespace WantedExt.Physics
 
 open Real
 
-/-- Let `m > 0` be the neutron mass and `ħ, c > 0`. For a Fermi momentum `p_F ≥ 0` put
-`x = p_F / (m * c) ≥ 0` and `t = 4 * arsinh x`. The neutron number density of a zero-temperature
-gas of free neutrons (spin degeneracy `2`, all states with momentum below `p_F` filled, no
-interactions) is `n x = x ^ 3 * m ^ 3 * c ^ 3 / (3 * π ^ 2 * ħ ^ 3)`, inverted for `N ≥ 0` by
-`x = (3 * π ^ 2 * ħ ^ 3 * N) ^ (1 / 3) / (m * c)` (real power). Put
-`K = m ^ 4 * c ^ 5 / (32 * π ^ 2 * ħ ^ 3)`; the energy density, including rest-mass energy, and the
-pressure are `ε t = K * (sinh t - t)` and `p t = K / 3 * (sinh t - 8 * sinh (t / 2) + 3 * t)`. Then
-`K = π * m ^ 4 * c ^ 5 / (4 * h ^ 3)` with `h = 2 * π * ħ`, and for `x ≥ 0`
+/-- Let `m > 0`, `ħ > 0` and `c > 0`. Put `K = m ^ 4 * c ^ 5 / (32 * π ^ 2 * ħ ^ 3)`,
+`ε t = K * (sinh t - t)`, `p t = K / 3 * (sinh t - 8 * sinh (t / 2) + 3 * t)`,
+`n x = x ^ 3 * m ^ 3 * c ^ 3 / (3 * π ^ 2 * ħ ^ 3)` and
+`x(N) = (3 * π ^ 2 * ħ ^ 3 * N) ^ (1 / 3) / (m * c)` (real power). Then
+`K = π * m ^ 4 * c ^ 5 / (4 * h ^ 3)` with `h = 2 * π * ħ`, and for `x ≥ 0`, at `t = 4 * arsinh x`,
 `ε = 4 * K * (x * (1 + 2 * x ^ 2) * √(1 + x ^ 2) - arsinh x)` and
 `p = 4 * K / 3 * (x * (2 * x ^ 2 - 3) * √(1 + x ^ 2) + 3 * arsinh x)`. Moreover:
 
@@ -44,20 +41,24 @@ pressure are `ε t = K * (sinh t - t)` and `p t = K / 3 * (sinh t - 8 * sinh (t 
    is `x ^ 2 / (3 * (1 + x ^ 2))` for `x ≥ 0`, so `0 < dP/dε < 1 / 3` for `t > 0`; at the vacuum
    endpoint `t = 0` (where `ε = 0`) the right derivative of `P` on `[0, ∞)` is
    `tanh (0 / 4) ^ 2 / 3 = 0`; and `P e / e → 1 / 3` as `e → ∞`;
-3. zero-temperature consistency: with `ε` and `p` regarded as functions of the density `N ≥ 0`,
+3. with `ε` and `p` taken at `t = 4 * arsinh (x(N))` for `N ≥ 0`,
    `ε` is differentiable in `N` on `[0, ∞)` (one-sided at the vacuum endpoint `N = 0`) and
    `p = N * dε/dN - ε`;
 4. low density: as `x → 0` (with `x ≥ 0`), `ε = m * c ^ 2 * n * (1 + O(x ^ 2))` and
    `p = (3 * π ^ 2) ^ (2 / 3) * ħ ^ 2 / (5 * m) * n ^ (5 / 3) * (1 + O(x ^ 2))`, a polytrope of
    index `3 / 2`.
 
-The model assumes zero temperature, a pure neutron gas with no protons or electrons, and no
-nuclear interaction.
+In the sources, `m` is the neutron mass and `x = p_F / (m * c)` for a Fermi momentum `p_F ≥ 0`;
+`n`, `ε` and `p` are the number density, the energy density including rest-mass energy, and the
+pressure of a zero-temperature gas of free neutrons (spin degeneracy `2`, all states with momentum
+below `p_F` filled, no interactions, no protons or electrons).
 
 Sources: J. R. Oppenheimer and G. M. Volkoff, *On Massive Neutron Cores*, Physical Review 55
 (1939), 374–381, abstract; R. R. Silbar and S. Reddy, *Neutron stars for undergraduates*,
 American Journal of Physics 72 (2004), 892–905, [arXiv:nucl-th/0309041v2][silbar-reddy],
-Eqs. (10), (13), (14) and (38), with Sections IV A and IV C for the neutron mass.
+Eqs. (7), (10), (13), (14) and (38), with Sections IV A and IV C for the neutron mass and
+Section IV B for `p / ε → 1 / 3`. The sources do not prove the parametrization in `t`, parts 1
+and 2 beyond `p / ε → 1 / 3`, or the `O(x ^ 2)` terms of part 4.
 
 [silbar-reddy]: https://arxiv.org/abs/nucl-th/0309041v2 -/
 public theorem_wanted idealNeutronGas_equationOfState {m ħ c : ℝ} (hm : 0 < m) (hħ : 0 < ħ)
