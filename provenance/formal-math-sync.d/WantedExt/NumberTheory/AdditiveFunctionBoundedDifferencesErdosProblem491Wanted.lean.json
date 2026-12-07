@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/AdditiveFunctionBoundedDifferencesErdosProblem491Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "015553653e5b8c2fe644565f51528e877353b74b198cd1e79cba61aa4bcc56e1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "529aa9ee9c75cf31793643c4633d0d9122f3ea488492d888892acba163b16511"}
+  ]
+}
