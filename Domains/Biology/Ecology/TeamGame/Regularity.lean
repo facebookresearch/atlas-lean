@@ -30,7 +30,8 @@ If the initial strategy of the constrained adaptive dynamics of the team game is
   (`hasContDiffRep_gradient_succ`). So `L^(m+1)` sends `L^p[0, 1]` into `C^m`.
 * Splitting the exponential series after its term of order `k`,
   `exp(t L) f = ∑_{n ≤ k} tⁿ/n! Lⁿ f + L^(k+1) R f` for a bounded operator `R`
-  (`exp_smul_eq_sum_add`), and each term is `C^k` when `f` is.
+  (MathlibExt's `MathlibExt.Analysis.ODE.LinearFlow.exp_smul_eq_sum_add`), and each term is `C^k`
+  when `f` is.
 * The result, `hasContDiffRep_adaptiveSolution`, is undocumented; the page theorem
   `Domains.Biology.Ecology.TeamGame.constrainedAdaptiveDynamics` collects it.
 
@@ -48,11 +49,13 @@ open scoped ENNReal Topology Nat ContDiff
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.Analysis.ODE.LinearFlow (linearFlow exp_smul_eq_sum_add)
+
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 local notation "E" => Lp ℝ p unitMeasure
 
-/-- **`C^k` element of `L^p[0, 1]`.** An element of `L^p[0, 1]` is `C^k` if it has a
+/-- **C^k element of Lᵖ of the unit interval.** An element of `L^p[0, 1]` is `C^k` if it has a
 representative that is `k` times continuously differentiable on `[0, 1]`.
 
 Source: introduced here, for the regularity `f₀ ∈ C^k([0, 1])` of C.-J. Karlsson, P. Gerlee and
@@ -153,8 +156,10 @@ theorem hasContDiffRep_gradient_succ {k : ℕ} {f : E} (hf : HasContDiffRep k f)
     filter_upwards [coeFn_gradient f, he'] with x h1 hx
     rw [h1, gradientFun_eq (integrable_extend f), intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ hx,
       intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩,
-      intervalIntegral_congr_of_ae he ⟨le_rfl, zero_le_one⟩ hx,
-      intervalIntegral_congr_of_ae he ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩]
+      intervalIntegral.integral_congr_ae_restrict (ae_restrict_of_ae_restrict_of_subset
+        (uIoc_subset_uIcc.trans (uIcc_subset_Icc ⟨le_rfl, zero_le_one⟩ hx)) he),
+      intervalIntegral.integral_congr_ae_restrict (ae_restrict_of_ae_restrict_of_subset
+        (uIoc_subset_uIcc.trans (uIcc_subset_Icc ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩)) he)]
 
 -- `A_c f` is continuous.
 theorem hasContDiffRep_projectedGradient_zero (f : E) : HasContDiffRep 0 (projectedGradient f) := by
@@ -183,7 +188,8 @@ theorem gainsDerivative_projectedGradient : GainsDerivative (projectedGradient :
   ⟨hasContDiffRep_projectedGradient_zero, fun _ _ => hasContDiffRep_projectedGradient_succ⟩
 
 -- `L^(n+1) f = L (Lⁿ f)`.
-theorem pow_succ_apply (L : E →L[ℝ] E) (n : ℕ) (f : E) : (L ^ (n + 1)) f = L ((L ^ n) f) := by
+private theorem pow_succ_apply (L : E →L[ℝ] E) (n : ℕ) (f : E) :
+    (L ^ (n + 1)) f = L ((L ^ n) f) := by
   rw [pow_succ', mul_apply_eq_comp]
 
 -- `L^(m+1)` sends `L^p[0, 1]` into `C^m`.
@@ -200,53 +206,11 @@ theorem GainsDerivative.pow {L : E →L[ℝ] E} (hL : GainsDerivative L) {k : �
   | zero => simpa using hf
   | succ m ih => rw [pow_succ_apply]; exact (hL.2 k _ ih).mono (Nat.le_succ k)
 
--- `(c A) B = c (A B)` for operators.
-theorem smul_mul_operator (c : ℝ) (A B : E →L[ℝ] E) : (c • A) * B = c • (A * B) := by
-  ext g : 1
-  simp only [mul_apply_eq_comp, smul_apply]
-
--- `A (c B) = c (A B)` for operators.
-theorem mul_smul_operator (c : ℝ) (A B : E →L[ℝ] E) : A * (c • B) = c • (A * B) := by
-  ext g : 1
-  simp only [mul_apply_eq_comp, smul_apply, map_smul]
-
--- `(t L)ⁿ = tⁿ Lⁿ` for operators.
-theorem smul_pow_operator (t : ℝ) (L : E →L[ℝ] E) (n : ℕ) : (t • L) ^ n = t ^ n • L ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih, pow_succ, pow_succ, smul_mul_operator, mul_smul_operator, smul_smul]
-
--- The exponential series split after its term of order `k`.
-theorem exp_smul_eq_sum_add (L : E →L[ℝ] E) (t : ℝ) (k : ℕ) :
-    ∃ R : E →L[ℝ] E, NormedSpace.exp (t • L) =
-      ∑ n ∈ Finset.range (k + 1), ((n ! : ℝ)⁻¹ * t ^ n) • L ^ n +
-        (t ^ (k + 1)) • (L ^ (k + 1) * R) := by
-  set y := t • L
-  have hsum := NormedSpace.expSeries_summable' (𝕂 := ℝ) y
-  have hb : Summable fun i : ℕ => (((i + (k + 1))! : ℝ)⁻¹) • y ^ i := by
-    refine Summable.of_norm_bounded (NormedSpace.norm_expSeries_summable' (𝕂 := ℝ) y) fun i => ?_
-    rw [norm_smul, norm_smul]
-    refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by positivity), abs_of_pos (by positivity)]
-    exact inv_anti₀ (by positivity) (by exact_mod_cast Nat.factorial_le (Nat.le_add_right i _))
-  refine ⟨∑' i : ℕ, (((i + (k + 1))! : ℝ)⁻¹) • y ^ i, ?_⟩
-  rw [NormedSpace.exp_eq_tsum ℝ]
-  beta_reduce
-  rw [← hsum.sum_add_tsum_nat_add (k + 1)]
-  congr 1
-  · refine Finset.sum_congr rfl fun n _ => ?_
-    rw [smul_pow_operator, smul_smul]
-  · have : ∀ i : ℕ, (((i + (k + 1))! : ℝ)⁻¹) • y ^ (i + (k + 1)) =
-        y ^ (k + 1) * ((((i + (k + 1))! : ℝ)⁻¹) • y ^ i) := fun i => by
-      rw [mul_smul_operator, pow_add, (Commute.pow_pow_self y i (k + 1)).eq]
-    rw [tsum_congr this, hb.tsum_mul_left, smul_pow_operator, smul_mul_operator]
-
 -- The flow of `L` preserves `C^k`.
 theorem GainsDerivative.linearFlow {L : E →L[ℝ] E} (hL : GainsDerivative L) {k : ℕ} {f : E}
     (hf : HasContDiffRep k f) (t : ℝ) : HasContDiffRep k (linearFlow L t f) := by
   obtain ⟨R, hR⟩ := exp_smul_eq_sum_add L t k
-  have h1 : TeamGame.linearFlow L t f = NormedSpace.exp (t • L) f := rfl
+  have h1 : MathlibExt.Analysis.ODE.LinearFlow.linearFlow L t f = NormedSpace.exp (t • L) f := rfl
   have h2 : NormedSpace.exp (t • L) f =
       (∑ n ∈ Finset.range (k + 1), ((n ! : ℝ)⁻¹ * t ^ n) • (L ^ n) f) +
         (t ^ (k + 1)) • (L ^ (k + 1)) (R f) := by

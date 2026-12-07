@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.IndefiniteIntegral
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.Tent
 
 /-!
 # The function-valued team game
@@ -48,13 +50,16 @@ The proofs:
   (`payoff_eq`), which is continuous and nondecreasing. Since payoffs scale with the team, at an
   equilibrium every admissible deviation `g` of team `i` has `E[g, S_i] ≤ 0` against the sum `S_i`
   of the other teams, with equality for the team's own strategy.
-* Testing with tent functions near `0`, `a` and `1`, weighted so that the deviation has `w = 0`,
+* Testing with tent functions (MathlibExt's `MathlibExt.MeasureTheory.Tent.tent`) near `0`, `a`
+  and `1`, weighted so that the deviation has `w = 0`,
   and letting their width tend to `0`, gives `∫₀ᵃ S_i ≤ a ∫₀¹ S_i` for every `a`
   (`intervalIntegral_le_of_forall_payoff_nonpos`). Equality of the payoffs then gives `w(f_i) = 0`
   for every team, so `w(S_i) = 0`, which forces `∫₀ᵃ S_i = a ∫₀¹ S_i`: each `S_i`, hence the total
   and each team, is constant almost everywhere.
-* The identities `∫₀¹ f(x) ∫₀ˣ g = ∫₀¹ g(y) ∫_y¹ f` (`integral_mul_integral_swap`) come from
-  Fubini's theorem on the triangle.
+* The identities `∫₀¹ f(x) ∫₀ˣ g = ∫₀¹ g(y) ∫_y¹ f` come from Fubini's theorem on the triangle,
+  MathlibExt's `MathlibExt.MeasureTheory.IndefiniteIntegral.integral_mul_integral_swap`. They also
+  give the zero-sum symmetry `E[g, f] = -E[f, g]` (`payoff_swap`); the payoff is bilinear
+  (`payoff_add_left`, `payoff_add_right`, `payoff_smul_left`, `payoff_smul_right`).
 
 ## References
 
@@ -73,10 +78,14 @@ open scoped Topology
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.MeasureTheory.IndefiniteIntegral (integral_mul_integral_swap)
+open MathlibExt.MeasureTheory.Tent
+
 /-! ### The game -/
 
 /-- **Payoff of the team game.** The payoff `E[f, g] = ∫₀¹ f(x) (∫₀ˣ g - ∫ₓ¹ g) dx` to a team
-with strategy `f` against a team with strategy `g`.
+with strategy `f` against a team with strategy `g`, with the integral of a non-integrable function
+read as `0`.
 
 Source: introduced here, for the payoff of C.-J. Karlsson, P. Gerlee and J. Rowlett, "An adaptive
 dynamics framework for microbial ecology and evolution", Sci. Rep. 15 (2025), 24307; numbering of
@@ -85,8 +94,8 @@ measurable strategies. -/
 noncomputable def payoff (f g : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, f x * ((∫ y in (0 : ℝ)..x, g y) - ∫ y in x..1, g y)
 
-/-- **Mean competitive ability.** `MCA(f) = ∫₀¹ x f(x) dx / ∫₀¹ f(x) dx`, read as `0` when
-`∫₀¹ f = 0`.
+/-- **Mean competitive ability of the team game.** `MCA(f) = ∫₀¹ x f(x) dx / ∫₀¹ f(x) dx`, read as
+`0` when `∫₀¹ f = 0`, with the integral of a non-integrable function read as `0`.
 
 Source: introduced here, for the mean competitive ability of C.-J. Karlsson, P. Gerlee and
 J. Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15
@@ -95,11 +104,8 @@ there for strategies with `∫₀¹ f > 0`. -/
 noncomputable def meanAbility (f : ℝ → ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..1, x * f x) / ∫ x in (0 : ℝ)..1, f x
 
-/-- **Excess of the mean competitive ability.** `w(f) = ∫₀¹ (x - 1/2) f(x) dx`.
-
-Source: introduced here, for the function `w` of C.-J. Karlsson, P. Gerlee and J. Rowlett, "An
-adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15 (2025), 24307;
-numbering of arXiv:2401.17090v1 (the version read), §3.1, Eq. (10). -/
+-- The excess of the mean competitive ability, `w(f) = ∫₀¹ (x - 1/2) f(x) dx`, with the integral
+-- of a non-integrable function read as `0` (Karlsson, Gerlee and Rowlett, §3.1, Eq. (10)).
 noncomputable def mcaExcess (f : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, (x - 1 / 2) * f x
 
@@ -153,53 +159,6 @@ noncomputable def teamGame (P : (ℝ → ℝ) → Prop) (hP : P fun _ => 1) (ι 
   payoff i σ := payoff (σ i) fun x => ∑ j ∈ Finset.univ.erase i, (σ j : ℝ → ℝ) x
   strategy_nonempty _ := ⟨⟨_, hP⟩⟩
 
-/-! ### Fubini on the triangle -/
-
--- `∫₀¹ f(x) ∫₀ˣ g = ∫₀¹ g(y) ∫_y¹ f` for integrable `f` and `g`.
-theorem integral_mul_integral_swap {f g : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 1)
-    (hg : IntervalIntegrable g volume 0 1) :
-    ∫ x in (0 : ℝ)..1, f x * ∫ y in (0 : ℝ)..x, g y =
-      ∫ y in (0 : ℝ)..1, g y * ∫ x in y..1, f x := by
-  set μ := volume.restrict (Ioc (0 : ℝ) 1)
-  have hf' : Integrable f μ := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).1 hf
-  have hg' : Integrable g μ := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).1 hg
-  set T : Set (ℝ × ℝ) := {p | p.2 < p.1}
-  have hT : MeasurableSet T := measurableSet_lt measurable_snd measurable_fst
-  set F : ℝ × ℝ → ℝ := T.indicator fun p => f p.1 * g p.2
-  have hF : Integrable F (μ.prod μ) := (hf'.mul_prod hg').indicator hT
-  have hL : ∀ x ∈ Ioc (0 : ℝ) 1, f x * (∫ y in (0 : ℝ)..x, g y) = ∫ y, F (x, y) ∂μ := by
-    intro x hx
-    have h1 : (∫ y in (0 : ℝ)..x, g y) = ∫ y in Ioc 0 1 ∩ Iio x, g y := by
-      rw [intervalIntegral.integral_of_le hx.1.le, integral_Ioc_eq_integral_Ioo,
-        show Ioc (0 : ℝ) 1 ∩ Iio x = Ioo 0 x by
-          ext y; simp only [mem_inter_iff, mem_Ioc, mem_Iio, mem_Ioo]
-          constructor
-          · rintro ⟨⟨h1, -⟩, h2⟩; exact ⟨h1, h2⟩
-          · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.le.trans hx.2⟩, h2⟩]
-    rw [h1, ← setIntegral_indicator measurableSet_Iio, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-    by_cases hy : y < x
-    · simp [F, T, hy]
-    · simp [F, T, hy]
-  have hR : ∀ y ∈ Ioc (0 : ℝ) 1, g y * (∫ x in y..1, f x) = ∫ x, F (x, y) ∂μ := by
-    intro y hy
-    have h1 : (∫ x in y..1, f x) = ∫ x in Ioc 0 1 ∩ Ioi y, f x := by
-      rw [intervalIntegral.integral_of_le hy.2,
-        show Ioc (0 : ℝ) 1 ∩ Ioi y = Ioc y 1 by
-          ext x; simp only [mem_inter_iff, mem_Ioc, mem_Ioi]
-          constructor
-          · rintro ⟨⟨-, h2⟩, h3⟩; exact ⟨h3, h2⟩
-          · rintro ⟨h1, h2⟩; exact ⟨⟨hy.1.trans h1, h2⟩, h1⟩]
-    rw [h1, ← setIntegral_indicator measurableSet_Ioi, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    by_cases hxy : y < x
-    · simp [F, T, hxy, mul_comm]
-    · simp [F, T, hxy]
-  rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
-    setIntegral_congr_fun measurableSet_Ioc hL, setIntegral_congr_fun measurableSet_Ioc hR]
-  exact integral_integral_swap hF
-
-
 /-! ### Payoff identities -/
 
 section Identities
@@ -207,7 +166,7 @@ section Identities
 variable {f g : ℝ → ℝ}
 
 -- `∫₀¹` integrability passes to subintervals of `[0, 1]`.
-theorem intervalIntegrable_sub {h : ℝ → ℝ} (hh : IntervalIntegrable h volume 0 1) {a b : ℝ}
+private theorem intervalIntegrable_sub {h : ℝ → ℝ} (hh : IntervalIntegrable h volume 0 1) {a b : ℝ}
     (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) : IntervalIntegrable h volume a b :=
   hh.mono_set (by
     rw [uIcc_of_le zero_le_one]
@@ -267,56 +226,77 @@ theorem meanAbility_le_iff (hf : IntervalIntegrable f volume 0 1)
     ring
   rw [meanAbility, div_le_iff₀ h0, hw, sub_nonpos]
 
+-- `x ↦ f(x) ∫₀ˣ g` is integrable on `[0, 1]`.
+private theorem intervalIntegrable_mul_primitive (hf : IntervalIntegrable f volume 0 1)
+    (hg : IntervalIntegrable g volume 0 1) :
+    IntervalIntegrable (fun x => f x * ∫ y in (0 : ℝ)..x, g y) volume 0 1 :=
+  hf.mul_continuousOn (intervalIntegral.continuousOn_primitive_interval
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).1 hg |>.mono_set
+      (uIcc_of_le zero_le_one).le))
+
+-- `x ↦ f(x) ∫ₓ¹ g` is integrable on `[0, 1]`.
+private theorem intervalIntegrable_mul_primitive_left (hf : IntervalIntegrable f volume 0 1)
+    (hg : IntervalIntegrable g volume 0 1) :
+    IntervalIntegrable (fun x => f x * ∫ y in x..1, g y) volume 0 1 :=
+  hf.mul_continuousOn (intervalIntegral.continuousOn_primitive_interval_left
+    ((intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).1 hg |>.mono_set
+      (uIcc_of_le zero_le_one).le))
+
+-- The payoff is the difference of the two triangle integrals.
+private theorem payoff_eq_sub (hf : IntervalIntegrable f volume 0 1)
+    (hg : IntervalIntegrable g volume 0 1) :
+    payoff f g = (∫ x in (0 : ℝ)..1, f x * ∫ y in (0 : ℝ)..x, g y) -
+      ∫ x in (0 : ℝ)..1, f x * ∫ y in x..1, g y := by
+  rw [payoff, ← intervalIntegral.integral_sub (intervalIntegrable_mul_primitive hf hg)
+    (intervalIntegrable_mul_primitive_left hf hg)]
+  refine intervalIntegral.integral_congr fun x _ => ?_
+  simp only [mul_sub]
+
+-- **The team game is zero-sum and symmetric.** For integrable `f` and `g`,
+-- `E[g, f] = -E[f, g]`.
+theorem payoff_swap (hf : IntervalIntegrable f volume 0 1) (hg : IntervalIntegrable g volume 0 1) :
+    payoff g f = -payoff f g := by
+  rw [payoff_eq_sub hf hg, payoff_eq_sub hg hf, integral_mul_integral_swap zero_le_one hf hg,
+    integral_mul_integral_swap zero_le_one hg hf]
+  ring
+
+-- **The payoff is additive in the first team**, for integrable teams.
+theorem payoff_add_left {f' : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 1)
+    (hf' : IntervalIntegrable f' volume 0 1) (hg : IntervalIntegrable g volume 0 1) :
+    payoff (fun x => f x + f' x) g = payoff f g + payoff f' g := by
+  have h1 : ∫ x in (0 : ℝ)..1, (f x + f' x) * ∫ y in (0 : ℝ)..x, g y =
+      (∫ x in (0 : ℝ)..1, f x * ∫ y in (0 : ℝ)..x, g y) +
+        ∫ x in (0 : ℝ)..1, f' x * ∫ y in (0 : ℝ)..x, g y := by
+    rw [← intervalIntegral.integral_add (intervalIntegrable_mul_primitive hf hg)
+      (intervalIntegrable_mul_primitive hf' hg)]
+    simp only [add_mul]
+  have h2 : ∫ x in (0 : ℝ)..1, (f x + f' x) * ∫ y in x..1, g y =
+      (∫ x in (0 : ℝ)..1, f x * ∫ y in x..1, g y) + ∫ x in (0 : ℝ)..1, f' x * ∫ y in x..1, g y := by
+    rw [← intervalIntegral.integral_add (intervalIntegrable_mul_primitive_left hf hg)
+      (intervalIntegrable_mul_primitive_left hf' hg)]
+    simp only [add_mul]
+  rw [payoff_eq_sub (hf.add hf') hg, payoff_eq_sub hf hg, payoff_eq_sub hf' hg]
+  rw [h1, h2]
+  ring
+
+-- **The payoff is additive in the second team**, for integrable teams.
+theorem payoff_add_right {g' : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 1)
+    (hg : IntervalIntegrable g volume 0 1) (hg' : IntervalIntegrable g' volume 0 1) :
+    payoff f (fun x => g x + g' x) = payoff f g + payoff f g' := by
+  rw [← neg_neg (payoff f (fun x => g x + g' x)), ← payoff_swap hf (hg.add hg'),
+    payoff_add_left hg hg' hf, payoff_swap hg hf, payoff_swap hg' hf]
+  ring
+
+-- **The payoff scales with the second team.**
+theorem payoff_smul_right (t : ℝ) (f g : ℝ → ℝ) :
+    payoff f (fun x => t * g x) = t * payoff f g := by
+  unfold payoff
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun x _ => ?_
+  simp only [intervalIntegral.integral_const_mul]
+  ring
+
 end Identities
-
-/-! ### Tent functions -/
-
--- The tent function on the base `[c, c + ε]`.
-noncomputable def tent (c ε x : ℝ) : ℝ := max 0 (min (x - c) (c + ε - x))
-
--- The tent function is continuous.
-theorem continuous_tent (c ε : ℝ) : Continuous (tent c ε) :=
-  continuous_const.max
-    ((continuous_id.sub continuous_const).min (continuous_const.sub continuous_id))
-
--- The tent function is nonnegative.
-theorem tent_nonneg (c ε x : ℝ) : 0 ≤ tent c ε x := le_max_left _ _
-
--- The tent function vanishes left of its support.
-theorem tent_eq_zero_of_le {c ε x : ℝ} (h : x ≤ c) : tent c ε x = 0 :=
-  max_eq_left (min_le_of_left_le (by linarith))
-
--- The tent function vanishes right of its support.
-theorem tent_eq_zero_of_ge {c ε x : ℝ} (h : c + ε ≤ x) : tent c ε x = 0 :=
-  max_eq_left (min_le_of_right_le (by linarith))
-
--- For `k` on `[c, c + ε]` at least `m`, the weighted value `k x * tent c ε x` is at least
--- `m * tent c ε x`.
-theorem mul_tent_ge {c ε m : ℝ} {k : ℝ → ℝ} (hk : ∀ x ∈ Icc c (c + ε), m ≤ k x) (x : ℝ) :
-    m * tent c ε x ≤ k x * tent c ε x := by
-  by_cases h1 : x ≤ c
-  · rw [tent_eq_zero_of_le h1]; simp
-  by_cases h2 : c + ε ≤ x
-  · rw [tent_eq_zero_of_ge h2]; simp
-  push Not at h1 h2
-  exact mul_le_mul_of_nonneg_right (hk x ⟨h1.le, h2.le⟩) (tent_nonneg _ _ _)
-
--- An upper bound of `k` on the support bounds its product with the tent function.
-theorem mul_tent_le {c ε m : ℝ} {k : ℝ → ℝ} (hk : ∀ x ∈ Icc c (c + ε), k x ≤ m) (x : ℝ) :
-    k x * tent c ε x ≤ m * tent c ε x := by
-  have := mul_tent_ge (k := fun x => -k x) (m := -m) (fun x hx => neg_le_neg (hk x hx)) x
-  linarith
-
--- A tent function supported in `[0, 1]` has positive integral.
-theorem integral_tent_pos {c ε : ℝ} (hc : 0 ≤ c) (hε : 0 < ε) (hcε : c + ε ≤ 1) :
-    0 < ∫ x in (0 : ℝ)..1, tent c ε x := by
-  have hpos : 0 < ∫ x in c..c + ε, tent c ε x := by
-    refine intervalIntegral.intervalIntegral_pos_of_pos_on
-      ((continuous_tent c ε).intervalIntegrable _ _) (fun x hx => ?_) (by linarith)
-    exact lt_max_of_lt_right (lt_min (by linarith [hx.1]) (by linarith [hx.2]))
-  refine hpos.trans_le (intervalIntegral.integral_mono_interval hc (by linarith) hcε
-    (Eventually.of_forall fun x => tent_nonneg c ε x)
-    ((continuous_tent c ε).intervalIntegrable _ _))
 
 /-! ### Best responses against a team -/
 
@@ -533,7 +513,7 @@ section Congr
 variable {f g : ℝ → ℝ}
 
 -- Interval integrals inside `[0, 1]` see a function only up to null sets of `[0, 1]`.
-theorem intervalIntegral_congr_of_ae {h h' : ℝ → ℝ}
+private theorem intervalIntegral_congr_of_ae {h h' : ℝ → ℝ}
     (hh : ∀ᵐ x ∂(volume.restrict (Icc (0 : ℝ) 1)), h x = h' x) {a b : ℝ}
     (ha : a ∈ Icc (0 : ℝ) 1) (hb : b ∈ Icc (0 : ℝ) 1) :
     ∫ x in a..b, h x = ∫ x in a..b, h' x := by
@@ -739,7 +719,8 @@ theorem isNash_iff_ae_const {P : (ℝ → ℝ) → Prop} (hP : IsStrategyClass P
       have hD0 : ∀ a ∈ Icc (0 : ℝ) 1, 0 ≤ D a := fun a ha => by
         have := hcum i a ha; simp only [D]; linarith
       have hDint : ∫ a in (0 : ℝ)..1, D a = 0 := by
-        have hswap := integral_mul_integral_swap (f := fun _ => (1 : ℝ)) intervalIntegrable_const
+        have hswap := integral_mul_integral_swap (f := fun _ => (1 : ℝ)) zero_le_one
+          intervalIntegrable_const
           (hSi i)
         simp only [one_mul, intervalIntegral.integral_const, smul_eq_mul, mul_one] at hswap
         have hw : mcaExcess (S i) = 0 := by

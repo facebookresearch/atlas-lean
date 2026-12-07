@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Ecology.TeamGame.Operator
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.IndefiniteIntegral
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -56,6 +57,8 @@ open scoped ENNReal Topology
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.MeasureTheory.LpProbability (weightedIntegral_apply)
+
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 /-! ### A continuous representative of `A f` -/
@@ -87,29 +90,20 @@ theorem coeFn_adaptiveOperator (f : Lp ℝ p unitMeasure) :
 /-! ### Functions with linear primitives -/
 
 -- If `∫₀ˣ f = c x` on `[0, 1]`, then `f = c` almost everywhere on `[0, 1]`.
-theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} (hg : Integrable (extend g) volume) {c : ℝ}
-    (h : ∀ x ∈ Icc (0 : ℝ) 1, ∫ y in (0 : ℝ)..x, extend g y = c * x) :
-    g =ᵐ[unitMeasure] fun _ => c := by
-  have hderiv := LocallyIntegrable.ae_hasDerivAt_integral hg.locallyIntegrable
-  rw [unitMeasure, Measure.restrict_congr_set Ioo_ae_eq_Icc.symm,
-    EventuallyEq, ae_restrict_iff' measurableSet_Ioo]
-  filter_upwards [hderiv] with x hx hxI
-  have h1 := hx 0
-  have h2 : HasDerivAt (fun y => ∫ t in (0 : ℝ)..y, extend g t) c x := by
-    have hlin : HasDerivAt (fun y : ℝ => c * y) c x := by
-      simpa using (hasDerivAt_id x).const_mul c
-    refine hlin.congr_of_eventuallyEq ?_
-    filter_upwards [Ioo_mem_nhds hxI.1 hxI.2] with y hy
-    exact h y (Ioo_subset_Icc_self hy)
-  have := h1.unique h2
-  simpa [extend, indicator_of_mem (Ioo_subset_Icc_self hxI)] using this
+private theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} (hg : Integrable (extend g) volume)
+    {c : ℝ} (h : ∀ x ∈ Icc (0 : ℝ) 1, ∫ y in (0 : ℝ)..x, extend g y = c * x) :
+    g =ᵐ[unitMeasure] fun _ => c :=
+  MathlibExt.MeasureTheory.IndefiniteIntegral.ae_eq_of_intervalIntegral_eq_mul
+    (integrable_extend_iff.1 hg) fun x hx => by
+      rw [sub_zero, ← intervalIntegral_extend ⟨le_rfl, zero_le_one⟩ hx]
+      exact h x hx
 
 /-! ### Eigenvalues -/
 
 -- **Eigenvectors of the constrained operator.** On `L^p[0, 1]`, `1 ≤ p ≤ ∞`, if `A f = λ f` with
 -- `f ≠ 0`, then `λ = 0` and `f` is constant.
 theorem eq_constLp_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (hf : f ≠ 0)
-    (h : adaptiveOperator f = l • f) : l = 0 ∧ ∃ c, f = constLp c := by
+    (h : adaptiveOperator f = l • f) : l = 0 ∧ ∃ c, f = Lp.const p unitMeasure c := by
   have hrep : ∀ᵐ x ∂unitMeasure, adaptiveFun f x = l * f x := by
     filter_upwards [coeFn_adaptiveOperator f, Lp.coeFn_smul l f] with x h1 h2
     rw [← h1, h, h2, Pi.smul_apply, smul_eq_mul]
@@ -138,9 +132,10 @@ theorem eq_constLp_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (
       rw [gradientFun_eq he, hF1] at this
       linarith
     refine Lp.ext ?_
-    filter_upwards [ae_eq_of_intervalIntegral_eq_mul he hlin, coeFn_constLp (p := p) (κ / 2)]
+    filter_upwards [ae_eq_of_intervalIntegral_eq_mul he hlin, Lp.coeFn_const p unitMeasure (κ / 2)]
       with x h1 h2
     rw [h1, h2]
+    rfl
   · exfalso
     -- `f` is bounded
     obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -163,8 +158,11 @@ theorem eq_constLp_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (
       · rw [hκ, ite_eq_right h0, zero_mul]
     have hfA : ∫ x, f x * adaptiveFun f x ∂unitMeasure = 0 := by
       have hc : Integrable (fun x => f x * (x - 1 / 2)) unitMeasure := by
-        simpa [mul_comm] using integrable_weight_mul (p := p)
-          (continuous_id.sub continuous_const) f
+        simpa [mul_comm] using (integrable_of_lp f).bdd_mul
+          (continuous_id.sub continuous_const).aestronglyMeasurable.restrict
+          ((ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun x hx => by
+            rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]) :
+            ∀ᵐ x ∂unitMeasure, ‖x - 1 / 2‖ ≤ (1 : ℝ))
       have hg : Integrable (fun x => f x * gradientFun f x) unitMeasure := by
         simpa [mul_comm] using (integrable_of_lp f).bdd_mul
           (continuous_gradientFun he).aestronglyMeasurable.restrict
@@ -197,21 +195,14 @@ theorem eq_constLp_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (
 
 /-! ### Stationary points -/
 
--- The constant `0` is the zero of `L^p[0, 1]`.
-omit hp in
-theorem constLp_zero : (constLp 0 : Lp ℝ p unitMeasure) = 0 := by
-  refine Lp.ext ?_
-  filter_upwards [coeFn_constLp (p := p) 0, Lp.coeFn_zero ℝ p unitMeasure] with x h1 h2
-  rw [h1, h2]; rfl
-
 -- **Stationary points of the constrained adaptive dynamics.** On `L^p[0, 1]`, `1 ≤ p ≤ ∞`, the
 -- solutions of `A f = 0` are exactly the constant functions.
 theorem adaptiveOperator_eq_zero_iff (f : Lp ℝ p unitMeasure) :
-    adaptiveOperator f = 0 ↔ ∃ c, f = constLp c := by
+    adaptiveOperator f = 0 ↔ ∃ c, f = Lp.const p unitMeasure c := by
   constructor
   · intro h
     by_cases hf : f = 0
-    · exact ⟨0, by rw [hf, constLp_zero]⟩
+    · exact ⟨0, by rw [hf, map_zero]⟩
     · exact (eq_constLp_of_adaptiveOperator_eq hf (by rw [h, zero_smul])).2
   · rintro ⟨c, rfl⟩
     exact adaptiveOperator_const c
