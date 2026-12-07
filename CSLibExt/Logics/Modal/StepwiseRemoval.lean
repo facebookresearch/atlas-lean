@@ -67,6 +67,15 @@ def ofBasic : Cslib.Modal.Formula Atom → Formula Unit Atom
   | .imp φ ψ => .or (.neg (ofBasic φ)) (ofBasic ψ)
   | .box φ => (ofBasic φ).box ()
 
+/-- **Embedding of the basic modal language at an index.** Ordinary Atlas modal formulas
+translate into stepwise-removal formulas at a chosen relation index `i`: atoms and falsity map
+to themselves, an implication `φ → ψ` to `¬φ ∨ ψ`, and `□φ` to the box at index `i`. -/
+def ofBasicAt (i : Index) : Cslib.Modal.Formula Atom → Formula Index Atom
+  | .atom a => .atom a
+  | .bot => .bot
+  | .imp φ ψ => .or (.neg (ofBasicAt i φ)) (ofBasicAt i ψ)
+  | .box φ => (ofBasicAt i φ).box i
+
 end Formula
 
 variable {World : Type u} {Index : Type v} {Atom : Type w}
@@ -74,6 +83,41 @@ variable {World : Type u} {Index : Type v} {Atom : Type w}
 /-- Regard a single-relation Atlas Kripke model as an indexed CSLib modal model. -/
 def ofKripke (M : KripkeModel World Atom) : Model World Unit Atom :=
   ⟨⟨fun _ s next ↦ M.rel s (next PUnit.unit)⟩, M.valuation⟩
+
+/-- **Relational models with indexed accessibility relations.** A relational model is a
+nonempty type of worlds with one accessibility relation per index and a valuation of the
+proposition letters. Deleting a world from a relational model restricts its relations and its
+valuation to the remaining worlds, which form a relational model again if a world other than the
+deleted one remains, rather than keeping the whole model and recording which worlds survive.
+Van Benthem, Mierzewski and Zaffora Blando (Definition 1.1) use a relational model `(W, R, V)`
+with a single relation `R ⊆ W × W`; here there is one relation for each index. -/
+structure RelModel (World : Type u) (Index : Type v) (Atom : Type w) where
+  /-- There is at least one world. -/
+  nonempty_world : Nonempty World
+  /-- The accessibility relations, one per index. -/
+  rel : Index → World → World → Prop
+  /-- The atoms true at each world. -/
+  valuation : World → Atom → Prop
+
+namespace RelModel
+
+/-- **Kripke models as constant-indexed relational models.** An ordinary Kripke model gives a
+relational model with its accessibility relation at every index. When the index type is
+nonempty, distinct Kripke models give distinct relational models; at an empty index type,
+two Kripke models that differ only in their relations give the same one. -/
+def ofKripke (M : KripkeModel World Atom) : RelModel World Index Atom :=
+  ⟨M.nonempty_world, fun _ ↦ M.rel, M.valuation⟩
+
+/-- **Deletion submodel** `M - {t}`. Removing the world `t` restricts both the accessibility
+relations and the valuation to the surviving worlds. A surviving world `s ≠ t` witnesses that
+the submodel is nonempty. Van Benthem, Mierzewski and Zaffora Blando (Definition 1.1) remove `t`
+from a model `(W, R, V)` with a single relation `R`; here every relation of the family is
+restricted. -/
+def deletePoint (M : RelModel World Index Atom) (t s : World) (hne : t ≠ s) :
+    RelModel { w : World // w ≠ t } Index Atom :=
+  ⟨⟨⟨s, fun h ↦ hne h.symm⟩⟩, fun i a b ↦ M.rel i a.val b.val, fun a p ↦ M.valuation a.val p⟩
+
+end RelModel
 
 /-- Satisfaction in the submodel induced by the set of surviving worlds `U`.
 The evaluation world is a member of `U`. A deletion cannot remove the evaluation world,

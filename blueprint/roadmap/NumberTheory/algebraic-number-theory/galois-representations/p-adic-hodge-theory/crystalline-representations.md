@@ -22,7 +22,10 @@ endomorphism, and $K \otimes_{K_0} D_{\mathrm{cris}}(V) = D_{\mathrm{dR}}(V)$ ca
 
 ## Proof depends on
 
-- [Structure of the rings of periods](structure-of-the-period-rings.md), for the injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$ and the properties of $A_{\mathrm{cris}}$ (its item 2)
+- [The ring A_cris and its embedding in B_dR^+](period-rings/a-cris-and-b-cris/a-cris.md), for the properties of $A_{\mathrm{cris}}$ (Propositions 7.4–7.5)
+- [The element t lies in A_cris, and the ring B_cris](period-rings/a-cris-and-b-cris/t-in-a-cris.md), for $t \in A_{\mathrm{cris}}$ and $B_{\mathrm{cris}} = A_{\mathrm{cris}}[1/p][1/t]$ (Proposition 7.6)
+- [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](period-rings/a-cris-and-b-cris/frobenius-on-b-cris.md), for $\varphi$, $\varphi(t) = pt$ and its commuting with $G_K$
+- [Injectivity of K ⊗_{K_0} B_cris → B_dR and the Galois invariants of B_cris](period-rings/a-cris-and-b-cris/k-tensor-b-cris-into-b-dr.md), for the injectivity of $K \otimes_{K_0} B_{\mathrm{cris}} \to B_{\mathrm{dR}}$ and $B_{\mathrm{cris}}^{G_K} = K_0$ (Proposition 7.8)
 - [Tate–Sen theorem on the Galois cohomology of C(i)](tate-sen-theorem.md), for the regularity of $B_{\mathrm{cris}}$
 
 ## Sources

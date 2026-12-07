@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumSumOfSquaresWanted
+public import CSLibExt.Complexity.NPComplete.MinimumSumOfSquaresFixedKDefs
 
 @[expose] public section
 
@@ -37,7 +35,7 @@ For a fixed integer `K ≥ 2`: INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ�
 and a positive integer `J`, where `K ≤ |A|`. QUESTION: can `A` be partitioned into `K` disjoint
 sets `A₁, A₂, …, A_K` such that `∑_{i=1}^{K} (∑_{a ∈ A_i} s(a))² ≤ J`?
 
-This is [SP19] (`WantedExt.Complexity.NPComplete.MinimumSumOfSquaresWanted`) with `K` no longer
+This is [SP19] (`CSLibExt.Complexity.NPComplete.MinimumSumOfSquaresDefs`) with `K` no longer
 part of the instance but a parameter of the problem, one problem for each `K`; the theorem
 states NP-completeness for every fixed `K ≥ 2`. The sizes, `J`, well-formedness (positive sizes,
 `K ≤ |A|`, positive `J`) and the question are those of that module, applied to `(s, K, J)`.
@@ -65,34 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance for a fixed `K`: the sizes `s(a)` of the elements of `A` (element `a` is the
-`a`-th entry) and the bound `J`. -/
-abbrev MinimumSumOfSquaresFixedKInstance := List ℕ × ℕ
-
-/-- The [SP19] instance with `K` sets. -/
-def withK (K : ℕ) (i : MinimumSumOfSquaresFixedKInstance) :
-    MinimumSumOfSquares.MinimumSumOfSquaresInstance :=
-  (i.1, K, i.2)
-
-/-- Well-formedness of an instance for `K`: the [SP19] instance with `K` sets is well formed
-(every size positive, `0 < K ≤ |A|`, `J` positive). -/
-def WellFormed (K : ℕ) (i : MinimumSumOfSquaresFixedKInstance) : Prop :=
-  MinimumSumOfSquares.WellFormed (withK K i)
-
-/-- Some partition of `A` into `K` disjoint sets has sum of squares at most `J` (the [SP19]
-question). -/
-def MinimumSumOfSquaresFixedKFeasible (K : ℕ) (i : MinimumSumOfSquaresFixedKInstance) : Prop :=
-  MinimumSumOfSquaresFeasible (withK K i)
-
-open Classical in
-/-- MINIMUM SUM OF SQUARES with `K` sets as a decision problem over bitstrings. -/
-noncomputable def minimumSumOfSquaresFixedKDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumSumOfSquaresFixedKInstance) x with
-  | some i => decide (WellFormed K i ∧ MinimumSumOfSquaresFixedKFeasible K i)
-  | none => false
 
 /-- **MINIMUM SUM OF SQUARES with a fixed number `K ≥ 2` of sets belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

@@ -217,6 +217,37 @@ lemma PeriodicPlaneEmbedding.axisSwap_verticalCrossingEvent_subset_horizontalCro
   exact hreach
 
 omit [Countable V] in
+/-- If `|E.coordinates (E.edgeArc hxy u - E.vertex x) i| ≤ B` for every adjacent pair `x, y`, every
+arc parameter `u` and every coordinate `i`, then the same bound holds for `E.axisSwap`. -/
+private lemma PeriodicPlaneEmbedding.axisSwap_edgeArc_bound
+    (E : PeriodicPlaneEmbedding P) {B : Real}
+    (hB : ∀ {x y : V} (hxy : P.graph.Adj x y) (u) (i : Fin 2),
+      |E.coordinates (E.edgeArc hxy u - E.vertex x) i| ≤ B) :
+    ∀ {x y : V} (hxy : P.axisSwap.graph.Adj x y) (u) (i : Fin 2),
+      |E.axisSwap.coordinates (E.axisSwap.edgeArc hxy u - E.axisSwap.vertex x) i| ≤ B := by
+  intro x y hxy u i
+  change |axisSwapCoordinates (E.coordinates (E.edgeArc hxy u - E.vertex x)) i| ≤ B
+  rw [axisSwapCoordinates_apply]
+  exact hB hxy u (Fin.rev i)
+
+omit [Countable V] in
+/-- For a probability measure `mu` and a filter `l`, if the vertical crossing probabilities of
+`[a k, b k] × [c k, d k]` for the swapped embedding tend to one along `l`, then so do the
+horizontal crossing probabilities of `[c k, d k] × [a k, b k]` for the original embedding. -/
+private lemma PeriodicPlaneEmbedding.horizontalCrossing_tendsto_one_of_axisSwap_verticalCrossing
+    (E : PeriodicPlaneEmbedding P)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    {ι : Type*} {l : Filter ι} (a b c d : ι → Real)
+    (hvertical : Tendsto (fun k ↦ mu.real
+      (E.axisSwap.verticalCrossingEvent (a k) (b k) (c k) (d k))) l (nhds 1)) :
+    Tendsto (fun k ↦ mu.real
+      (E.horizontalCrossingEvent (c k) (d k) (a k) (b k))) l (nhds 1) :=
+  hvertical.squeeze tendsto_const_nhds
+    (fun k ↦ measureReal_mono
+      (E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent (a k) (b k) (c k) (d k)))
+    (fun _ ↦ measureReal_le_one)
+
+omit [Countable V] in
 /-- If the joined boundary-arm events of the swapped embedding have probability tending to one, so
 do horizontal crossings of the middle third of the corresponding strips. -/
 lemma
@@ -238,24 +269,12 @@ lemma
       (E.horizontalCrossingEvent
         ((2 * c n + d n) / 3) ((c n + 2 * d n) / 3)
         (r n) (r n + height n))) atTop (nhds 1) := by
-  have hBswap : ∀ {x y : V} (hxy : P.axisSwap.graph.Adj x y)
-      (u) (i : Fin 2),
-      |E.axisSwap.coordinates
-        (E.axisSwap.edgeArc hxy u - E.axisSwap.vertex x) i| ≤ B := by
-    intro x y hxy u i
-    change |axisSwapCoordinates
-      (E.coordinates (E.edgeArc hxy u - E.vertex x)) i| ≤ B
-    rw [axisSwapCoordinates_apply]
-    exact hB hxy u (Fin.rev i)
   have hvertical :=
     E.axisSwap.verticalCrossing_tendsto_one_of_finiteStripJoinedBoundaryArms
-      mu B hBswap hB0 r c d height lower upper hgap harms
-  exact hvertical.squeeze tendsto_const_nhds
-    (fun n ↦ measureReal_mono
-      (E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent
-        (r n) (r n + height n)
-        ((2 * c n + d n) / 3) ((c n + 2 * d n) / 3)))
-    (fun _ ↦ measureReal_le_one)
+      mu B (E.axisSwap_edgeArc_bound hB) hB0 r c d height lower upper hgap harms
+  exact E.horizontalCrossing_tendsto_one_of_axisSwap_verticalCrossing mu
+    r (fun n ↦ r n + height n) (fun n ↦ (2 * c n + d n) / 3) (fun n ↦ (c n + 2 * d n) / 3)
+    hvertical
 
 /-! ## C. Horizontal crossings with probability tending to one -/
 
@@ -276,19 +295,10 @@ lemma PeriodicPlaneEmbedding.exists_horizontalCrossing_measureReal_gt_of_unique
       mu.real (E.horizontalCrossingEvent
         ((2 * s + (s + t)) / 3) ((s + 2 * (s + t)) / 3)
         r (r + n)) := by
-  have hBswap : ∀ {x y : V} (hxy : P.axisSwap.graph.Adj x y)
-      (u) (i : Fin 2),
-      |E.axisSwap.coordinates
-        (E.axisSwap.edgeArc hxy u - E.axisSwap.vertex x) i| ≤ B := by
-    intro x y hxy u i
-    change |axisSwapCoordinates
-      (E.coordinates (E.edgeArc hxy u - E.vertex x)) i| ≤ B
-    rw [axisSwapCoordinates_apply]
-    exact hB hxy u (Fin.rev i)
   obtain ⟨n, hmn, hvertical⟩ :=
     E.axisSwap.exists_verticalCrossing_measureReal_gt_of_unique
       mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
-        r B s hB0 hBswap t ht m hepsilon
+        r B s hB0 (E.axisSwap_edgeArc_bound hB) t ht m hepsilon
   refine ⟨n, hmn, hvertical.trans_le (measureReal_mono ?_)⟩
   exact E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent
     r (r + n) ((2 * s + (s + t)) / 3) ((s + 2 * (s + t)) / 3)
@@ -311,34 +321,14 @@ lemma PeriodicPlaneEmbedding.exists_cofinal_horizontalCrossing_tendsto_one_of_un
         (E.horizontalCrossingEvent
           ((2 * s + (s + t)) / 3) ((s + 2 * (s + t)) / 3)
           r (r + height k))) atTop (nhds 1) := by
-  have hBswap : ∀ {x y : V} (hxy : P.axisSwap.graph.Adj x y)
-      (u) (i : Fin 2),
-      |E.axisSwap.coordinates
-        (E.axisSwap.edgeArc hxy u - E.axisSwap.vertex x) i| ≤ B := by
-    intro x y hxy u i
-    change |axisSwapCoordinates
-      (E.coordinates (E.edgeArc hxy u - E.vertex x)) i| ≤ B
-    rw [axisSwapCoordinates_apply]
-    exact hB hxy u (Fin.rev i)
   obtain ⟨height, hheight, hvertical⟩ :=
     E.axisSwap.exists_cofinal_verticalCrossing_tendsto_one_of_unique
       mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
-        r B s hB0 hBswap t ht
-  have hle : ∀ k,
-      mu.real (E.axisSwap.verticalCrossingEvent r (r + height k)
-        ((2 * s + (s + t)) / 3) ((s + 2 * (s + t)) / 3)) ≤
-      mu.real (E.horizontalCrossingEvent
-        ((2 * s + (s + t)) / 3) ((s + 2 * (s + t)) / 3)
-        r (r + height k)) := fun k =>
-    measureReal_mono
-      (E.axisSwap_verticalCrossingEvent_subset_horizontalCrossingEvent
-        r (r + height k) ((2 * s + (s + t)) / 3)
-          ((s + 2 * (s + t)) / 3))
-  refine ⟨height, hheight,
-    tendsto_of_tendsto_of_tendsto_of_le_of_le hvertical
-      tendsto_const_nhds hle ?_⟩
-  intro k
-  exact measureReal_le_one
+        r B s hB0 (E.axisSwap_edgeArc_bound hB) t ht
+  exact ⟨height, hheight,
+    E.horizontalCrossing_tendsto_one_of_axisSwap_verticalCrossing mu
+      (fun _ ↦ r) (fun k ↦ r + height k)
+      (fun _ ↦ (2 * s + (s + t)) / 3) (fun _ ↦ (s + 2 * (s + t)) / 3) hvertical⟩
 
 /-- Dual version of `exists_cofinal_horizontalCrossing_tendsto_one_of_unique`: under positive
 association (FKG) and almost-sure existence and uniqueness of the infinite cluster for the dual

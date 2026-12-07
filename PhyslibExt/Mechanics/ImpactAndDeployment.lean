@@ -624,25 +624,8 @@ lemma zeno_accumulation {g e u₀ : ℝ} (hg : 0 < g) (hu : 0 < u₀) (he0 : 0 <
 lemma summable_flightDuration_iff {g e u₀ : ℝ} (hg : 0 < g) (hu : 0 < u₀) (he : 0 ≤ e) :
     Summable (flightDuration g e u₀) ↔ e < 1 := by
   have hc : 0 < 2 * u₀ / g := div_pos (mul_pos (by norm_num) hu) hg
-  constructor
-  · intro hsum
-    by_contra hcon
-    have hge : 1 ≤ e := not_lt.mp hcon
-    have htend : Filter.Tendsto (flightDuration g e u₀) Filter.atTop (nhds 0) :=
-      hsum.tendsto_atTop_zero
-    have hge1 : ∀ n, 2 * u₀ / g ≤ flightDuration g e u₀ n := by
-      intro n
-      rw [flightDuration_eq]
-      calc 2 * u₀ / g = 2 * u₀ / g * 1 := by ring
-        _ ≤ 2 * u₀ / g * e ^ n :=
-          mul_le_mul_of_nonneg_left (one_le_pow₀ hge) hc.le
-    have hle : 2 * u₀ / g ≤ 0 :=
-      ge_of_tendsto htend (Filter.Eventually.of_forall hge1)
-    linarith
-  · intro he1
-    have hgeom : Summable (fun n => e ^ n) := summable_geometric_of_lt_one he he1
-    have hmul := hgeom.mul_left (2 * u₀ / g)
-    exact (summable_congr (flightDuration_eq g e u₀)).mpr hmul
+  rw [summable_congr (flightDuration_eq g e u₀), summable_mul_left_iff hc.ne',
+    summable_geometric_iff_norm_lt_one (ξ := e), Real.norm_eq_abs, abs_of_nonneg he]
 
 /-! ## I. No dwell-time lower bound for the Zeno family -/
 
@@ -653,10 +636,7 @@ lemma zeno_no_dwell {g e u₀ : ℝ} (hg : 0 < g) (hu : 0 < u₀) (he0 : 0 < e) 
   rintro ⟨δ, hδ, hd⟩
   have hsum : Summable (flightDuration g e u₀) :=
     (summable_flightDuration_iff hg hu he0.le).mpr he1
-  have htend : Filter.Tendsto (flightDuration g e u₀) Filter.atTop (nhds 0) :=
-    hsum.tendsto_atTop_zero
-  have hle : δ ≤ 0 := ge_of_tendsto htend (Filter.Eventually.of_forall hd)
-  linarith
+  exact (not_le_of_gt hδ) (ge_of_tendsto' hsum.tendsto_atTop_zero hd)
 
 /-! ## J. The boundary cases `e = 1` and `e = 0` -/
 
@@ -671,13 +651,7 @@ lemma elastic_events_finite {g u₀ : ℝ} (hg : 0 < g) (hu : 0 < u₀) :
     rw [flightDuration_eq]
     simp
   refine ⟨?_, ?_⟩
-  · intro hsum
-    have htend : Filter.Tendsto (flightDuration g 1 u₀) Filter.atTop (nhds 0) :=
-      hsum.tendsto_atTop_zero
-    have hfun : flightDuration g 1 u₀ = fun _ => 2 * u₀ / g := funext hconst
-    rw [hfun] at htend
-    have hzero : 2 * u₀ / g = 0 := tendsto_const_nhds_iff.mp htend
-    linarith
+  · exact fun hsum => (lt_irrefl (1 : ℝ)) ((summable_flightDuration_iff hg hu zero_le_one).mp hsum)
   · intro H
     exact (Robotics.Hybrid.events_finite_of_dwell hc (fun k => (hconst k).ge) H).1
 
