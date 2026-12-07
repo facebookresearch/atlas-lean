@@ -6,43 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+
+/-!
 # Proportion expression across transcripts (pext)
 
-Let a gene have transcripts `t = 1, …, T` with expression levels `e_t ≥ 0` in a
-given tissue, and let a variant fall inside the gene. Annotation assigns the
-variant a consequence on each transcript; let `S` be the set of transcripts on
-which it has the consequence of interest (for instance predicted loss of
-function). The **expression of the annotation** is `E = ∑_{t ∈ S} e_t`, and the
-**proportion expression across transcripts** is the normalized quantity
-`pext = E / ∑_{t=1}^T e_t ∈ [0, 1]`, defined when the gene is expressed
-(`∑ e_t > 0`). It is the share of the gene's transcriptional output in that
-tissue that carries the annotated consequence.
-
-Two properties make it a useful filter on variant annotations. It is invariant
-under rescaling all transcript expression in a tissue, so tissues of different
-sequencing depth are comparable. And it is a weighted indicator:
-`pext = ∑_t w_t 𝟙{t ∈ S}` with weights `w_t = e_t / ∑_s e_s` summing to one, so
-it interpolates between the binary annotation on a canonical transcript (`w` a
-point mass) and the fraction of transcripts affected (`w` uniform).
-
-Averaging over tissues gives a single score per variant; values below `0.1`,
-between, and above `0.9` separate unexpressed, intermediate, and
-near-constitutive regions. `pext = 1` when every expressed transcript is
-affected, and `pext ≈ 0` when the annotation rests on transcripts not expressed
-there.
+This module defines annotation expression, total expression, transcript weights,
+and pext. For nonnegative transcript expression with positive total expression,
+`pext_properties` proves bounds in `[0, 1]`, invariance under positive rescaling,
+the weighted indicator representation, and normalization of the weights.
 
 Sources: B. B. Cummings, K. J. Karczewski, J. A. Kosmicki et al., "Transcript
 expression-aware annotation improves rare variant interpretation", Nature 581
 (2020), 452–458, Results ("pext score summarizes isoform expression", Figs. 2–3)
 and Methods, https://doi.org/10.1038/s41586-020-2329-2, PMCID PMC7334198.
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Fin
 
 @[expose] public section
 
@@ -78,11 +63,23 @@ indicator sum `∑_{t ∈ S} w_t` with weights `w_t = e_t / ∑_s e_s` summing t
 
 Source: Cummings et al., Nature 581 (2020), 452–458,
 https://doi.org/10.1038/s41586-020-2329-2. -/
-public theorem_wanted pext_properties (T : ℕ) (e : Fin T → ℝ) (S : Finset (Fin T))
+public theorem pext_properties (T : ℕ) (e : Fin T → ℝ) (S : Finset (Fin T))
     (he : ∀ t, 0 ≤ e t) (hexpr : 0 < totalExpression T e) :
     (0 ≤ pext T e S ∧ pext T e S ≤ 1) ∧
     (∀ c : ℝ, 0 < c → pext T (fun t => c * e t) S = pext T e S) ∧
     (pext T e S = ∑ t ∈ S, transcriptWeight T e t) ∧
-    (∑ t, transcriptWeight T e t = 1)
+    (∑ t, transcriptWeight T e t = 1) := by
+  have hnonneg : 0 ≤ annotationExpression T e S :=
+    Finset.sum_nonneg fun t _ => he t
+  have hle : annotationExpression T e S ≤ totalExpression T e :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S) fun t _ _ => he t
+  refine ⟨⟨div_nonneg hnonneg hexpr.le, (div_le_one₀ hexpr).2 hle⟩, ?_, ?_, ?_⟩
+  · intro c hc
+    simp only [pext, annotationExpression, totalExpression, ← Finset.mul_sum]
+    exact mul_div_mul_left _ _ hc.ne'
+  · simp only [pext, annotationExpression, totalExpression, transcriptWeight,
+      Finset.sum_div]
+  · simpa only [transcriptWeight, ← Finset.sum_div, totalExpression] using
+      div_self hexpr.ne'
 
 end WantedExt.Biology.ProportionExpressionWanted
