@@ -16,14 +16,6 @@ $$
 
 Given finite presynaptic spike times $\{t_j^{(m)}\}$ at synapse $j$ and postsynaptic spike times $\{t_{\mathrm{post}}^{(k)}\}$, the *all-to-all additive pair-based STDP update* increments $w_j$ by $\sum_{k,m} W\bigl(t_{\mathrm{post}}^{(k)} - t_j^{(m)}\bigr)$: each pair's increment is applied at the later of its two spike times, in time order, and the weight is clipped to the hard-bound interval $[0, w_{\max}]$ after each increment.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. Song, K. D. Miller, and L. F. Abbott, "Competitive Hebbian learning through spike-timing-dependent synaptic plasticity," *Nature Neuroscience* 3(9) (2000), 919–926. <https://doi.org/10.1038/78829>
