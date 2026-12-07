@@ -25,8 +25,8 @@ namespace WantedExt.Probability.ExactTwoSidedSignTestWanted
 noncomputable def positiveCount {n : ℕ} (x : Fin n → ℝ) (m₀ : ℝ) : ℕ :=
   (Finset.univ.filter fun i => m₀ < x i).card
 
-/-- Exact two-sided null-reference probability, including counts at equal distance
-from `n / 2` to the observed count. -/
+/-- For natural numbers $n$ and $s$, let $B$ have the binomial distribution with $n$ trials and
+success probability $1/2$. The exact two-sided sign-test p-value is $\Pr(|2B-n|\ge |2s-n|)$. -/
 noncomputable def twoSidedPValue (n s : ℕ) : ℝ :=
   (binomialProbMeasure n ⟨1 / 2, by norm_num⟩ : Measure ℝ).real
     {x | |2 * x - (n : ℝ)| ≥ |2 * (s : ℝ) - (n : ℝ)|}
