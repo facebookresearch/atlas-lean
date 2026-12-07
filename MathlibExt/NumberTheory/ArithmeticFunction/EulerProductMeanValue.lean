@@ -334,6 +334,13 @@ private lemma emv_primePow_summable {k : ℕ} (f : (Fin k → ℕ) → ℂ)
     Finset.prod_eq_single i h0' h1', hsinglei, hsumexp, norm_div, norm_pow,
     Complex.norm_natCast]
 
+/-- If `(p, e) ↦ F p (e + 1)` is summable over pairs of a prime `p` and `e : ℕ`, then
+for each prime `p` the sequence `e ↦ F p e` is summable. -/
+private lemma emv_summable_slice_of_succ (F : ℕ → ℕ → ℝ)
+    (hF : Summable (fun q : Nat.Primes × ℕ => F q.1 (q.2 + 1))) (p : Nat.Primes) :
+    Summable (fun e : ℕ => F p e) :=
+  (summable_nat_add_iff 1).mp (hF.prod_factor p)
+
 /-- Summability of `‖g n‖ / n` from summability over prime powers. -/
 private lemma emv_summable_norm_div (g : ArithmeticFunction ℂ)
     (hg : g.IsMultiplicative)
@@ -362,13 +369,8 @@ private lemma emv_summable_norm_div (g : ArithmeticFunction ℂ)
     intro q
     simp only [hFdef, hhdef, Nat.cast_pow]
   have hper : ∀ (p : ℕ) (hp : Nat.Prime p),
-      Summable (fun e : ℕ => h (p ^ e)) := by
-    intro p hp
-    have hslice : Summable (fun e : ℕ => F ((⟨p, hp⟩ : Nat.Primes), e)) :=
-      hF.comp_injective (fun a b hab => congrArg Prod.snd hab)
-    have hshift : Summable (fun e : ℕ => h (p ^ (e + 1))) :=
-      hslice.congr (fun e => rfl)
-    exact (summable_nat_add_iff 1).mp hshift
+      Summable (fun e : ℕ => h (p ^ e)) := fun p hp =>
+    emv_summable_slice_of_succ (fun p e => h (p ^ e)) hF ⟨p, hp⟩
   have hpernorm : ∀ (p : ℕ) (hp : Nat.Prime p),
       Summable (fun n : ℕ => ‖h (p ^ n)‖) := by
     intro p hp
@@ -753,24 +755,8 @@ private lemma emv_slice_summable {k : ℕ} (f : (Fin k → ℕ) → ℂ)
     (i : Fin k) (p : Nat.Primes) : Summable (fun e : ℕ =>
       ‖((↑ArithmeticFunction.moebius : ArithmeticFunction ℂ) * emvF f i)
         ((((p : ℕ))) ^ e)‖ / (((((p : ℕ))) : ℝ) ^ e)) := by
-  have hprime := emv_primePow_summable f hmult h1 hsumm i
-  set Fp : Nat.Primes × ℕ → ℝ := fun q =>
-    ‖emvG f i ((((q.1 : ℕ))) ^ (q.2 + 1))‖ / (((((q.1 : ℕ))) : ℝ) ^ (q.2 + 1)) with hFpdef
-  have hinj : Function.Injective (fun e : ℕ => (p, e)) := by
-    intro a b hab
-    exact congrArg Prod.snd hab
-  have hs0 : Summable (fun e : ℕ => Fp (p, e)) :=
-    hprime.comp_injective hinj
-  have hs0e : Summable (fun e : ℕ => ‖emvG f i ((((p : ℕ))) ^ (e + 1))‖ /
-      (((((p : ℕ))) : ℝ) ^ (e + 1))) := by
-    apply hs0.congr
-    intro e
-    rfl
-  have hs1 : Summable (fun e : ℕ => ‖emvG f i ((((p : ℕ))) ^ e)‖ /
-      (((((p : ℕ))) : ℝ) ^ e)) :=
-    (summable_nat_add_iff (f := fun e => ‖emvG f i ((((p : ℕ))) ^ e)‖ /
-      (((((p : ℕ))) : ℝ) ^ e)) 1).mp hs0e
-  exact hs1
+  exact emv_summable_slice_of_succ (fun p e => ‖emvG f i (p ^ e)‖ / (p : ℝ) ^ e)
+    (emv_primePow_summable f hmult h1 hsumm i) p
 
 /-- Euler product for one coordinate, with the local factor from
 `emv_local_factor`. -/
