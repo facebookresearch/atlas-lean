@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.MetabelianizationDecisionProblemsKourovka12Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.98 (V. E.
-Shpil'rain). UnsolvedMath record UM-00700915 (`KOU-12.98`), dataset ulamai/UnsolvedMath v1.8.0.
+Shpil'rain). UnsolvedMath record UM-00700915 (`KOU-12.98`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Words over `F = F(x₀, …, x_{n-1})` are coded as `List (Fin n × Bool)`, as in
 `WordProblemSolvableShared`. A recursively defined normal subgroup is a recursively enumerable one
