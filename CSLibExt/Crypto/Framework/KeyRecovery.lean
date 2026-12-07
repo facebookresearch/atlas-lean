@@ -43,7 +43,8 @@ def IsKeyRecoveryQueryBounded {K X R : Type*} (A : R → OracleComp X X K) (q : 
 `F` is a family of permutations and each `A r` is a terminating adaptive oracle algorithm.
 The key and coins are drawn uniformly and independently. Only forward queries `x ↦ F k x`
 are available. Recovery requires the output to equal the sampled key `k`, even when distinct
-keys induce the same permutation. The rate is the probability of success itself.
+keys induce the same permutation. The rate is `winProb (keyRecoveryGame A F)`, the probability
+of success itself.
 
 Sources: Bellare and Rogaway, *Introduction to Modern Cryptography*, §4.7, Definition 4.12,
 https://web.cs.ucdavis.edu/~rogaway/classes/227/spring05/book/main.pdf;
