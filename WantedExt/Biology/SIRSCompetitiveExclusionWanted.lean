@@ -26,7 +26,11 @@ namespace WantedExt.Biology.SIRSCompetitiveExclusionWanted
 open Filter
 open scoped Topology
 
-/-- The two variants are indexed by `Fin 2`, with index `0` representing variant 1. -/
+/-- Parameters of the two-variant SIRS model: the recruitment rate $\Lambda$ (`lambda`), the
+death rates $d_S$, $d_{I_i}$ and $d_R$ (`dS`, `dI i`, `dR`), the transmission rates $\beta_i$
+(`beta i`), recovery rates $\gamma_i$ (`gamma i`), detection rates $\rho_i$ (`rho i`) and the
+waning rate $\delta$ (`delta`), for the variants $i = 1, 2$. The two variants are indexed by
+`Fin 2`, with index `0` representing variant 1. The structure imposes no sign constraints. -/
 structure Params where
   lambda : ℝ
   dS : ℝ
@@ -47,7 +51,11 @@ def stateSpace : Set State := {x | ∀ k, 0 ≤ x k}
 noncomputable def removal (p : Params) (i : Fin 2) : ℝ :=
   p.gamma i + p.rho i + p.dI i
 
-/-- The two-variant SIRS vector field, with one shared immune class and no co-infection. -/
+/-- The two-variant SIRS vector field, with one shared immune class and no co-infection: in
+the notation of `Params`, at the state $(S, I_1, I_2, R)$ it is
+$S' = \Lambda - \beta_1 S I_1 - \beta_2 S I_2 - d_S S + \delta R$,
+$I_i' = \beta_i S I_i - (\gamma_i + \rho_i + d_{I_i}) I_i$ for $i = 1, 2$, and
+$R' = (\gamma_1 + \rho_1) I_1 + (\gamma_2 + \rho_2) I_2 - (d_R + \delta) R$. -/
 noncomputable def field (p : Params) (x : State) : State :=
   ![p.lambda - p.beta 0 * x 0 * x 1 - p.beta 1 * x 0 * x 2 - p.dS * x 0 + p.delta * x 3,
     p.beta 0 * x 0 * x 1 - removal p 0 * x 1,
@@ -55,7 +63,9 @@ noncomputable def field (p : Params) (x : State) : State :=
     (p.gamma 0 + p.rho 0) * x 1 + (p.gamma 1 + p.rho 1) * x 2 -
       (p.dR + p.delta) * x 3]
 
-/-- The variant-specific reproduction number. -/
+/-- The variant-specific reproduction number
+$R_{0i} = \frac{\beta_i}{\gamma_i + \rho_i + d_{I_i}} \cdot \frac{\Lambda}{d_S}$, in the notation
+of `Params`. -/
 noncomputable def reproductionNumber (p : Params) (i : Fin 2) : ℝ :=
   p.beta i / removal p i * (p.lambda / p.dS)
 
@@ -72,7 +82,7 @@ noncomputable def R0 (p : Params) : ℝ :=
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
     (infectionMatrix p) (removalMatrix p)
 
-/-- The disease-free equilibrium. -/
+/-- The disease-free equilibrium $(S, I_1, I_2, R) = (\Lambda / d_S, 0, 0, 0)$. -/
 noncomputable def diseaseFree (p : Params) : State := ![p.lambda / p.dS, 0, 0, 0]
 
 /-- The single-variant equilibrium, including its algebraic continuation below threshold. -/
