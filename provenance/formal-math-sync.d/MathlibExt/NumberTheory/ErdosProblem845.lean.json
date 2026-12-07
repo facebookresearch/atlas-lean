@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosProblem845.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4fc528c488d0c3fe793ac4ee0c41af4608bdc6dee9bf5e5887980d8197ee213b", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem845Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: Add a dated status line to the docstring of conjecture_refuted: the Lean statement is proved in this library."}
+  ]
+}

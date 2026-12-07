@@ -409,6 +409,10 @@ $n! / (a! \, b!)$ in lowest terms.
 
 The statement was resolved in the affirmative by Barreto and Leeham.
 
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: External Lean proof
 of Erdős Problem 729,
 https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/v4.29.1/ErdosProblems/Erdos729.lean.
