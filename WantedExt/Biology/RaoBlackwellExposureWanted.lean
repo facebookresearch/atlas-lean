@@ -100,17 +100,17 @@ with nonnegative cutoff `λ ≥ 0`.
 Then the Rao–Blackwellized estimator `raoBlackwellEstimate` is unbiased for `β`
 conditional on selection; the denominator `selectionProb σ η lam x` equals
 the selection probability given `X = x`, that is, the `N(0, η²)` mass of the
-selection slice; and the plug-in variance `raoBlackwellVariance` has
+selection slice; and the variance estimate `raoBlackwellVariance` has
 conditional expectation given selection equal to the conditional variance of
 the estimator.
 
-Source: Z. Xie, W. Zhang, J. Wang, C. Wu, "Winner's Curse Free Robust Mendelian
-Randomization with Summary Data", Journal of the American Statistical Association
-(2026), Sections 2 and 3.2, https://doi.org/10.1080/01621459.2025.2587321;
-X. Ma, J. Wang, C. Wu, "Breaking the winner's curse in Mendelian randomization:
-Rerandomized inverse variance weighted estimator", Annals of Statistics 51(1) (2023), 211–232,
-https://doi.org/10.1214/22-AOS2247, Lemmas 1 and 3 (numbering of arXiv:2302.10470), for the
-first and third conjuncts. -/
+Sources: the first conjunct, Z. Xie, W. Zhang, J. Wang, C. Wu, "Winner's Curse Free Robust
+Mendelian Randomization with Summary Data", Journal of the American Statistical Association
+(2026), Section 3.2, https://doi.org/10.1080/01621459.2025.2587321, and X. Ma, J. Wang, C. Wu,
+"Breaking the winner's curse in Mendelian randomization: Rerandomized inverse variance weighted
+estimator", Annals of Statistics 51(1) (2023), 211–232, https://doi.org/10.1214/22-AOS2247,
+Lemma 1; the second conjunct, Ma, Wang and Wu, Section 5.2; the third conjunct, Ma, Wang and
+Wu, Lemma 3 (numbering of arXiv:2302.10470). -/
 theorem_wanted rao_blackwell_exposure_unbiased {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (X Z : Ω → ℝ) (β σ η lam : ℝ)

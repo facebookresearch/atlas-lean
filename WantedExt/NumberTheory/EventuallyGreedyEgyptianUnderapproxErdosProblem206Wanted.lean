@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.EventuallyGreedyEgyptianUnderapproxErdosProble
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #206, https://www.erdosproblems.com/206 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006764 (`EP-206`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006764 (`EP-206`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The eventually greedy property is Kovač's formulation of the question of Erdős and Graham: there are
 positive denominators `m 0 < m 1 < ⋯` and `n₀` with `∑_{k < n} 1 / m k = R_n(x)` for all `n ≥ n₀`.

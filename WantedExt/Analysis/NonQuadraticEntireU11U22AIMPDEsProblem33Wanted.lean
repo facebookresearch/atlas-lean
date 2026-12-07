@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.NonQuadraticEntireU11U22AIMPDEsProblem33Wanted
 /-!
 Source: AimPL: Nonlinear PDEs in real and complex geometry, Section 1 (Monge-Ampère equations),
 https://aimpl.org/nonlinpdegeom/1/, Problem 1.45 (Xiangwen Zhang). UnsolvedMath record UM-20002421
-(`AIM-PDES-0033`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-PDES-0033`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `u₁₁` and `u₂₂` are the second derivatives of the coordinate slices of `u : ℝ × ℝ → ℝ`. Mooney and
 Savin study `(u₁₁u₂₂)^{1/2} = 1` for `u` convex along coordinate lines (their equation (1), elliptic
