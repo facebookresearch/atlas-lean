@@ -23,3 +23,4 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Ramanujan's formula for the alternating zeta function at $-r$](ramanujan-part1-ch7-entry2-faulhaber.md)
 - [Even zeta values and Bernoulli numbers](zeta-even-integers-bernoulli.md)
 - [Statement of the Riemann hypothesis](riemann-hypothesis-statement.md)
+- [Zeta zeros and moments](zeta-zeros-and-moments/README.md)
