@@ -38214,7 +38214,7 @@
 "Cslib.Crypto.Identification.linearSigma_verify_eq_true_iff": "56f2729734c651b1",
 "Cslib.Crypto.LFSR.generator": "4c20025b46bdf3d5",
 "Cslib.Crypto.LFSR.output": "a3fb9a813694bb60",
-"Cslib.Crypto.LFSR.output_recurrence": "0e8d8fb785a435ae",
+"Cslib.Crypto.LFSR.output_recurrence": "6e9fbed579120b98",
 "Cslib.Crypto.LFSR.step": "7fb2d0f3c5586e1f",
 "Cslib.Crypto.LeftoverHash.collisionProbability_eq_winProb": "48317eac8ebff168",
 "Cslib.Crypto.LeftoverHash.isBoundedUniversal_of_isUniversalOn": "642e8ee7579e9f66",
