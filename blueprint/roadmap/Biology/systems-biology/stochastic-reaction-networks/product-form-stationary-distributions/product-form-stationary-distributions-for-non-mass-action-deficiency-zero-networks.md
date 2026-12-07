@@ -8,7 +8,7 @@ $\dot x = \sum_k \kappa_k x^{\nu_k} (\nu_k' - \nu_k)$, and $c \in \mathbb{R}^d_{
 **complex-balanced equilibrium** if for every complex $\eta$,
 $\sum_{k : \nu_k = \eta} \kappa_k c^{\nu_k} = \sum_{k : \nu_k' = \eta} \kappa_k c^{\nu_k}$.
 
-**Anderson–Craciun–Kurtz form.** If $\lambda_k(x) = \kappa_k \prod_{i=1}^{d}\prod_{j=0}^{\nu_{ki} - 1}
+**Anderson–Craciun–Kurtz form.** When every $\alpha_i$ of the assumption below equals $1$, the theorem below is the Anderson–Craciun–Kurtz form: if $\lambda_k(x) = \kappa_k \prod_{i=1}^{d}\prod_{j=0}^{\nu_{ki} - 1}
 \theta_i(x_i - j)$ with $\theta_i(0) = 0$ and $\theta_i(z) > 0$ for $z \ge 1$ (mass action is $\theta_i(z) = z$) and the mass-action
 system has a complex-balanced equilibrium $c$, then
 
