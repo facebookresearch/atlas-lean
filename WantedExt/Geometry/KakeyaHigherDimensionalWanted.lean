@@ -62,8 +62,8 @@ has Minkowski and Hausdorff dimension 3", where, in their Section 1, "A *Besicov
 compact set `K ⊂ ℝⁿ` that contains a unit line segment pointing in every direction."
 
 OpenAI's manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in
-the openai/math repository, unrefereed) claims that every subset of `ℝⁿ` containing a unit line
-segment in each direction has Hausdorff dimension `n` (Corollary 9.1).
+the openai/math repository, unrefereed) states in its Corollary 9.1, for `n ≥ 2`: "Every subset of
+`ℝⁿ` containing a unit line segment in each direction has Hausdorff dimension `n`."
 
 Source: H. Wang and J. Zahl, 'Sticky Kakeya sets and the sticky Kakeya conjecture', J. Amer. Math.
 Soc. 39(2) (2026), 515–585, https://doi.org/10.1090/jams/1067 (arXiv:2210.09581), Section 1, first
