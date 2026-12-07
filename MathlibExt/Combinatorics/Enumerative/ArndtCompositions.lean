@@ -247,15 +247,13 @@ theorem arndtCompositionCount_add_two (n k : ℕ) :
   · intro c hc
     obtain ⟨hs, hv⟩ := mem_filter.mp hc
     rw [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.sum_univ_succ] at hs
-    have hb := hv.1 (Fin.succ 0)
-    have hba := hv.2 0 (Fin.succ 0) rfl rfl
+    rw [← Fin.cons_self_tail c, ← Fin.cons_self_tail (Fin.tail c), valid_cons] at hv
+    obtain ⟨hb, hba, htail⟩ := hv
     change 0 < c 1 at hb
     change c 1 < c 0 at hba
     change c 0 + (c 1 + ∑ i : Fin k, c i.succ.succ) = n at hs
     apply (mem_pieces _ _ _).mpr
-    refine ⟨by dsimp; omega, by dsimp; omega, rfl, ?_⟩
-    exact ⟨fun i ↦ hv.1 i.succ.succ, fun i j hi hj ↦
-      hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
+    exact ⟨by dsimp; omega, by dsimp; omega, rfl, htail⟩
   · rintro ⟨⟨s, t⟩, j, c⟩ hz
     obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
     simp [split, join, ht, show j + 1 ≤ s by dsimp at hj; omega]

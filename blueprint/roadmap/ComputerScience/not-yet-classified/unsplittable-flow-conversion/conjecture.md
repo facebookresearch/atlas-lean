@@ -20,3 +20,4 @@ of the arc $e$; and $d_{\max}$ is the largest demand.
 - S. Morell and M. Skutella, *Single source unsplittable flows with arc-wise lower and upper bounds*, Math. Program. 192 (2022), 477–496, Section 1.1, p. 478, and Section 5, Conjecture 2, p. 491, <https://doi.org/10.1007/s10107-021-01704-4>.
 - M. Skutella, *Approximating the single source unsplittable min-cost flow problem*, Math. Program. 91 (2002), 493–514, <https://doi.org/10.1007/s101070100260>. The refereed version of the manuscript cited next. Locators and quotations are those of the author's manuscript.
 - M. Skutella, *Approximating the single source unsplittable min-cost flow problem*, author's manuscript, Preprint 685 (2000) of the Institut für Mathematik, Technische Universität Berlin, as revised on 25 April 2001, Section 7, p. 21, <https://doi.org/10.14279/depositonce-14730>.
+- Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OWR-2489-003`), CC BY 4.0.
