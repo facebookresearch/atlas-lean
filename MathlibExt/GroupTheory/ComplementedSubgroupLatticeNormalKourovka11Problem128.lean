@@ -28,7 +28,8 @@ The theorem `normalSubgroupOfKGroupIsKGroup_refuted` gives a counterexample.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.128 (M.
-Emaldi). UnsolvedMath record UM-00700820 (`KOU-11.128`), dataset ulamai/UnsolvedMath v1.8.0.
+Emaldi). UnsolvedMath record UM-00700820 (`KOU-11.128`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `A ∩ B = 1` and `⟨A, B⟩ = G` are `A ⊓ B = ⊥` and `A ⊔ B = ⊤` in the subgroup lattice, that is
 `IsCompl A B`, so a `K`-group is a group whose subgroup lattice is complemented: Mathlib's
