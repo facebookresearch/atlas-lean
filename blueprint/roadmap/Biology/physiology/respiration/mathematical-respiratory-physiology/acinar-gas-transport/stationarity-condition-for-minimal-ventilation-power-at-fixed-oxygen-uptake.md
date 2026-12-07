@@ -16,9 +16,9 @@ $$\frac{d}{dT}\,\mathcal P\bigl(A(T), T\bigr) = A(T)\, R\, S_0^2\; G(T), \qquad 
 
 so the constrained critical periods are the zeros of $G$, and they depend on $R$ and $C$ only through the product $RC$.
 
-## Depends on
+## Remarks
 
-## Proof depends on
+The source's version: in Noël and Mauroy (2019), Section 2.6, $A(T)$ is the amplitude fixed by the oxygen-flow constraint $f_{O_2}(A, T) = F$, computed numerically from their transport model, and they state the derivative formula, the search for zeros of $G$ and the dependence on $RC$ only for that function. The statement here takes instead any positive amplitude function differentiable on an open interval of positive periods.
 
 ## Sources
 
