@@ -21,14 +21,12 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.RiemannHypothesisWanted
 
-/-! Source record `FC-RiemannHypothesis`, ported from FormalConjectures
-`Millennium/RiemannHypothesis.lean`. The Riemann Hypothesis (all non-trivial
-zeros of $\zeta$ have real part $1/2$) and its generalization to Dirichlet
-$L$-functions. Mathlib's `RiemannHypothesis` remains the canonical RH target
-and is not redefined here. `trivialZeros` is inlined (absent from Mathlib).
-The extended RH for Dedekind zeta functions is intentionally omitted: Mathlib's
-`NumberField.dedekindZeta` is the naive Dirichlet series, making the naive
-statement provably false. RH and Dirichlet GRH were reported, unrefereed in November 2026. -/
+/-! The Riemann Hypothesis (all non-trivial zeros of $\zeta$ have real part $1/2$) and its
+generalization to Dirichlet $L$-functions, ported from FormalConjectures
+`Millennium/RiemannHypothesis.lean`. Mathlib's `RiemannHypothesis` remains the canonical RH target
+and is not redefined here. `trivialZeros` is inlined (absent from Mathlib). The extended RH for
+Dedekind zeta functions is intentionally omitted: Mathlib's `NumberField.dedekindZeta` is the naive
+Dirichlet series, making the naive statement provably false. -/
 
 open Classical in
 /-- Let $\chi$ be a Dirichlet character; `trivialZeros` is the set of trivial
@@ -50,19 +48,36 @@ def generalized_riemann_hypothesis : Prop :=
     s.re = 1 / 2
 
 /--
-Claimed to hold (unrefereed): RH and GRH for Dirichlet L-functions are claimed to be proved in the Lean development
-announced by Levent Alpöge on 20 November 2026. The Lean FRO and Mathlib Initiative endorsed the
-verification on 21 November; Andrew Sutherland completed independent kernel and
-statement-comparison checks on 25 November. The registered primitive-character statement follows
-from the reported critical-strip theorem and the classical functional equation/trivial-zero
-classification. This resolution does not cover the omitted Dedekind-zeta generalization. The
-external proof is not imported here. Source: Andrew Sutherland, Verification files for the Lean
-proof of the Riemann Hypothesis, updated 25 November 2026, What was verified, Theorems 1 and
-3-5, https://math.mit.edu/~drew/grh/; Lean FRO and Mathlib Initiative, joint statement on the
-Riemann Hypothesis, 21 November 2026,
-https://leanprover-community.github.io/blog/posts/riemann-hypothesis/; NIST Digital Library of
-Mathematical Functions, section 25.15, Dirichlet L-functions, functional equation and zeros,
-https://dlmf.nist.gov/25.15. Moved from `OpenConjectures/NumberTheory/RiemannHypothesis`.
+The statement that for every modulus `q` with `NeZero q`, every primitive Dirichlet character `χ`
+modulo `q` and every `s : ℂ` with `χ.LFunction s = 0` that is not the cast of an integer in
+`trivialZeros χ`, `s.re = 1 / 2` (the Generalized Riemann Hypothesis
+`generalized_riemann_hypothesis`).
+
+Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and
+its extension to general classes of L-functions, is probably the most important open problem in pure
+mathematics today." In an untitled, undated announcement (unrefereed; PDF created 20 November 2026),
+Levent Alpöge writes: "I believe I have, working with Claude, discovered a proof of the Riemann
+Hypothesis. In fact, the method easily extends much further, resolving the so-called Generalized
+Riemann Hypothesis". He adds: "I decided to only present Lean." Andrew Sutherland's record
+"Verification files for the Lean proof of the Riemann Hypothesis" (page last updated
+27 November 2026) lists, among five theorems given "exactly as they appear in the challenge file,
+which imports only Mathlib", `LFunction_eq_zero_re_of_isPrimitive`, "the form in which the
+Generalized Riemann Hypothesis for Dirichlet L-functions is usually stated", and adds: "'GRH' here
+means Dirichlet L-functions: all moduli and all characters. Dedekind zeta functions, Hecke
+L-functions and automorphic L-functions in general are not among the statements that were checked."
+
+Source: E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe
+and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108,
+quoted from the Clay Mathematics Institute's PDF of the book,
+https://www.claymath.org/library/monographs/MPPc.pdf; L. Alpöge, untitled, undated announcement
+(unrefereed), [alpo.ge/remark.pdf](https://alpo.ge/remark.pdf), archived at
+[web.archive.org/web/20261120141958/…/remark.pdf](https://web.archive.org/web/20261120141958/https://alpo.ge/remark.pdf)
+(PDF created 20 November 2026; SHA-256
+3fc97784b71ddd44ff8aa0a177e99622a1c61b13cfa843a0989ee4a7a0cfeb8d); A. Sutherland, Verification files
+for the Lean proof of the Riemann Hypothesis, https://math.mit.edu/~drew/grh/, page last updated
+2026-11-27 17:27 UTC (challenge export sha256
+bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9), archived at
+https://web.archive.org/web/20261128173007/https://math.mit.edu/~drew/grh/.
 -/
 public theorem_wanted generalized_riemann_hypothesis_holds : generalized_riemann_hypothesis
 
