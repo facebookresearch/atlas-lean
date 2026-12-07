@@ -16,10 +16,14 @@ $$p\le\frac{\mu L}{\pi A}.$$
 
 The source's claims beyond the statement above.
 
-> The integral of $n(x)$ around the closed curve $\partial H$ vanishes.
+> The integral of $n(x)$ around the closed curve $\partial H$ vanishes, […]
 
-— Hafner and Meyer, arXiv:2404.09947v1, proof of Theorem 7.
+— Hafner and Meyer, Bull. Math. Biol. 86 (2024), 141, proof of Theorem 7; arXiv:2404.09947v1, proof of Theorem 7.
+
+> Because dividing a habitat patch into two components via a narrow roadway may increase total perimeter L without substantially altering area or seed loss, the bounds of Theorem 7 may significantly overestimate seed loss for disconnected habitats.
+
+— Hafner and Meyer, Bull. Math. Biol. 86 (2024), 141, §6.2, pp. 17–18; arXiv:2404.09947v1, §6.2, pp. 17–18.
 
 ## Sources
 
-- Benjamin Hafner and Katherine Meyer, "Bounding Seed Loss from Isolated Habitat Patches", *Bulletin of Mathematical Biology* 86 (2024), 141, <https://doi.org/10.1007/s11538-024-01367-0>. Preprint version: arXiv:2404.09947v1 (2024), Proposition 1 (double-integral form of $p$) and Theorem 7 (main bounds); "Sharpness of bounds" is §7 there and Appendix B in the journal, <https://doi.org/10.48550/arXiv.2404.09947>.
+- Benjamin Hafner and Katherine Meyer, "Bounding Seed Loss from Isolated Habitat Patches", *Bulletin of Mathematical Biology* 86 (2024), 141, <https://doi.org/10.1007/s11538-024-01367-0>. Preprint version: arXiv:2404.09947v1 (2024), Proposition 1 (double-integral form of $p$) and Theorem 7 (main bounds), <https://doi.org/10.48550/arXiv.2404.09947>.

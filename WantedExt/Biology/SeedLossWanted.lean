@@ -23,7 +23,7 @@ of the topological boundary of `H`; the density, measurability and finite-mean h
 the standard rendering of the source's setting.
 
 Sources: B. Hafner and K. Meyer, "Bounding seed loss from isolated habitat patches", Bull.
-Math. Biol. 86 (2024), 141, doi:10.1007/s11538-024-01367-0; arXiv:2404.09947 (2024),
+Math. Biol. 86 (2024), 141, doi:10.1007/s11538-024-01367-0; arXiv:2404.09947v1 (2024),
 Theorem 7 (Proposition 1, Lemma 2, Proposition 4, Lemmas 5–6).
 -/
 module
@@ -35,33 +35,16 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBall
+public import Domains.Biology.Ecology.SeedLoss
 
 @[expose] public section
 
 open MeasureTheory
 open scoped ENNReal
 open MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted (Rn IsRadial)
+open Domains.Biology.Ecology.SeedLoss
 
 namespace WantedExt.Biology.SeedLossWanted
-
-/-- **Seed loss probability.** For a set `H ⊆ ℝ²`, a real `A` and a function `f : ℝ² → ℝ`,
-`seedLossProb H A f = (1/A) ∫_{x' ∈ H} ∫_{x ∈ Hᶜ} f(x - x') dx dx'`. When `A` is the area of `H`
-and `f` is the density of the seed displacement, independent of the parent's position, which is
-uniform on `H`, this is the probability that a seed lands outside `H` (Hafner and Meyer (2024),
-Proposition 1). -/
-noncomputable def seedLossProb (H : Set (Rn 2)) (A : ℝ) (f : Rn 2 → ℝ) : ℝ :=
-  (1 / A) * ∫ x' in H, ∫ x in Hᶜ, f (x - x') ∂volume ∂volume
-
-/-- **Mean dispersal distance.** For a function `f : ℝ² → ℝ`, `meanDispersalDist f = ∫ ‖x‖ f(x) dx`.
-When `f` is the density of the displacement `X_d` and `E‖X_d‖ < ∞`, this is the expectation
-`E‖X_d‖`. -/
-noncomputable def meanDispersalDist (f : Rn 2 → ℝ) : ℝ :=
-  ∫ x, ‖x‖ * f x ∂volume
-
-/-- **Dispersal densities.** A dispersal kernel: a nonnegative measurable integrable function
-integrating to `1`. -/
-def IsDispersalDensity (f : Rn 2 → ℝ) : Prop :=
-  (∀ x, 0 ≤ f x) ∧ Measurable f ∧ Integrable f volume ∧ (∫ x, f x ∂volume) = 1
 
 /-- **Perimeter-to-area bounds on seed loss.** Let `H ⊆ ℝ²` be open, of finite area
 `A = volume(H) > 0` and finite perimeter `L`, the 1-dimensional Hausdorff measure of its
