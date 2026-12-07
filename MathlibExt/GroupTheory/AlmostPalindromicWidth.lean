@@ -28,7 +28,7 @@ From `WantedExt/GroupTheory/AlmostPalindromicWidthKourovka19Problem8Wanted.lean`
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.8 (V. G. Bardakov). UnsolvedMath record
-UM-00701556 (`KOU-19.8`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701556 (`KOU-19.8`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Words are lists of letters `(i, b)` (`i : Fin 2`, `b = false` for an inverse letter), not
 necessarily reduced, as in Staiger's paper, and represent elements via `FreeGroup.mk`. Allowing

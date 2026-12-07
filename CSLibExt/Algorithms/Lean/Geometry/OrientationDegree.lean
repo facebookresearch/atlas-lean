@@ -116,14 +116,14 @@ theorem ClassifiesRightTurns.two_le_totalDegree {F : MvPolynomial (Fin 6) ℝ}
   norm_num at h₁ h₂ h₃ h₄
   linarith
 
-/-- The total degree of the determinant itself attains the lower bound. -/
+/-- The orientation determinant has total degree two. -/
 theorem totalDegree_orientationDet : orientationDet.totalDegree = 2 := by
   exact totalDegree_orientationDet_le.antisymm (by
     simpa only [totalDegree_neg] using classifiesRightTurns_neg_orientationDet.two_le_totalDegree)
 
 /-- **The orientation predicate has algebraic degree two.** For ordered triples of real points
 in Cartesian coordinates, two is the least total degree of a polynomial that is positive
-exactly on strict right turns. The negative determinant attains this minimum. -/
+exactly on strict right turns. -/
 theorem orientation_predicate_has_algebraic_degree_two :
     IsLeast (totalDegree '' {F : MvPolynomial (Fin 6) ℝ | ClassifiesRightTurns F}) 2 := by
   refine ⟨⟨-orientationDet, classifiesRightTurns_neg_orientationDet, ?_⟩, ?_⟩

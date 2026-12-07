@@ -38,4 +38,33 @@ example : MetaMathlibExt.negRFibonacci 2 (6 / 7 : ℚ) (Units.mk0 (1 / 7) (by no
     (by apply Polynomial.funext; intro t; simp [Fin.prod_univ_succ]; ring) 3
   rw [h]; norm_num [Fin.sum_univ_succ]
 
+open MetaMathlibExt
+
+-- `X^3 - 7X + 6` also tests the companion formula with nonzero `x` and `y⁻¹ ≠ 1`.
+private abbrev companionUnit : ℚˣ := Units.mk0 (1 / 7) (by norm_num)
+
+-- Compute the seed cases and the first recurrence step without using the Binet formula.
+example : negRLucas 2 (6 / 7 : ℚ) companionUnit 0 = ∑ k, (![-3, 1, 2] : Fin 3 → ℚ) k ^ 0 := by
+  rw [negRLucas_zero]
+  norm_num [Fin.sum_univ_succ]
+
+example : negRLucas 2 (6 / 7 : ℚ) companionUnit 1 = ∑ k, (![-3, 1, 2] : Fin 3 → ℚ) k ^ 1 := by
+  rw [negRLucas_succ_of_lt (n := 0) _ _ (by decide)]
+  norm_num [Fin.sum_univ_succ]
+
+example : negRLucas 2 (6 / 7 : ℚ) companionUnit 2 = ∑ k, (![-3, 1, 2] : Fin 3 → ℚ) k ^ 2 := by
+  rw [negRLucas_self _ _ (by decide)]
+  norm_num [Fin.sum_univ_succ, companionUnit, Units.val_inv_eq_inv_val]
+
+example : negRLucas 2 (6 / 7 : ℚ) companionUnit 3 = ∑ k, (![-3, 1, 2] : Fin 3 → ℚ) k ^ 3 := by
+  rw [negRLucas_succ_of_le (n := 2) _ _ (by decide) (by decide)]
+  norm_num [negRLucas_succ_of_lt (r := 2) (n := 0) _ _ (by decide), negRLucas_zero,
+    Fin.sum_univ_succ, companionUnit, Units.val_inv_eq_inv_val]
+
+-- API client: the order-two companion term at index three is `-18`.
+example : negRLucas 2 (6 / 7 : ℚ) companionUnit 3 = -18 := by
+  rw [negRLucas_eq_sum_roots (by decide) _ _ ![-3, 1, 2] (by decide)
+    (by apply Polynomial.funext; intro t; simp [Fin.prod_univ_succ, companionUnit]; ring)]
+  norm_num [Fin.sum_univ_succ]
+
 end MathlibExtTest.NumberTheory.RFibonacciPolynomialNegRFibonacciEqSumRoots

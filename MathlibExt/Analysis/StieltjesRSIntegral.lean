@@ -236,21 +236,24 @@ theorem rsSum_const (c : ℝ) (h : ℝ → ℝ) (T : TaggedPartition a b) :
 
 /-! ### Bounds on Riemann–Stieltjes sums -/
 
+/-- For `f` of bounded variation on `[a, b]` and `u : ℕ → ℝ` monotone with values in `[a, b]`,
+the sum of `|f (u (i + 1)) - f (u i)|` over `i < n` is at most the total variation of `f` on
+`[a, b]`. -/
+private theorem sum_abs_sub_le_variation_of_monotone {f : ℝ → ℝ} (hf : BoundedVariationOn f (Icc a b))
+    {u : ℕ → ℝ} (hu : Monotone u) (hmem : ∀ i, u i ∈ Icc a b) (n : ℕ) :
+    ∑ i ∈ range n, |f (u (i + 1)) - f (u i)| ≤ (eVariationOn f (Icc a b)).toReal := by
+  have hle := eVariationOn.sum_le (f := f) (n := n) hu hmem
+  have hne : ∀ i ∈ range n, edist (f (u (i + 1))) (f (u i)) ≠ ⊤ := fun _ _ => edist_ne_top _ _
+  simpa only [ENNReal.toReal_sum hne, ← dist_edist, Real.dist_eq] using
+    ENNReal.toReal_mono hf hle
+
 /-- The absolute increments of `h` along a partition are bounded by the total variation of `h` on
 `[a, b]`. -/
 theorem Partition.sum_abs_sub_le_variation (P : Partition a b) {h : ℝ → ℝ}
     (hh : BoundedVariationOn h (Icc a b)) :
     ∑ i ∈ range P.n, |h (P.pointN (i + 1)) - h (P.pointN i)| ≤
-      (eVariationOn h (Icc a b)).toReal := by
-  have hle := eVariationOn.sum_le (f := h) (n := P.n) P.monotone_pointN P.pointN_mem_Icc
-  have hne : ∀ i ∈ range P.n, edist (h (P.pointN (i + 1))) (h (P.pointN i)) ≠ ⊤ :=
-    fun _ _ => edist_ne_top _ _
-  calc ∑ i ∈ range P.n, |h (P.pointN (i + 1)) - h (P.pointN i)|
-      = (∑ i ∈ range P.n, edist (h (P.pointN (i + 1))) (h (P.pointN i))).toReal := by
-        rw [ENNReal.toReal_sum hne]
-        refine sum_congr rfl fun i _ => ?_
-        rw [edist_dist, Real.dist_eq, ENNReal.toReal_ofReal (abs_nonneg _)]
-    _ ≤ (eVariationOn h (Icc a b)).toReal := ENNReal.toReal_mono hh hle
+      (eVariationOn h (Icc a b)).toReal :=
+  sum_abs_sub_le_variation_of_monotone hh P.monotone_pointN P.pointN_mem_Icc P.n
 
 /-- **Bound against a bounded-variation integrator.** If `|f| ≤ M` on `[a, b]`, then every
 Riemann–Stieltjes sum of `f` against `h` is at most `M` times the total variation of `h` on
@@ -320,16 +323,8 @@ theorem abs_rsSum_le_of_abs_le {f h : ℝ → ℝ} {B M : ℝ} (hh : ∀ x ∈ I
   set m := T.n - 1
   have hF : ∀ i, |F i| ≤ M := fun i => hfM _ (T.tagN_mem_Icc i)
   have hH : ∀ i, |H i| ≤ B := fun i => hh _ (T.toPartition.pointN_mem_Icc i)
-  have hvar : ∑ i ∈ range m, |F (i + 1) - F i| ≤ (eVariationOn f (Icc a b)).toReal := by
-    have hle := eVariationOn.sum_le (f := f) (n := m) T.monotone_tagN T.tagN_mem_Icc
-    have hne : ∀ i ∈ range m, edist (f (T.tagN (i + 1))) (f (T.tagN i)) ≠ ⊤ :=
-      fun _ _ => edist_ne_top _ _
-    calc ∑ i ∈ range m, |F (i + 1) - F i|
-        = (∑ i ∈ range m, edist (f (T.tagN (i + 1))) (f (T.tagN i))).toReal := by
-          rw [ENNReal.toReal_sum hne]
-          refine sum_congr rfl fun i _ => ?_
-          rw [edist_dist, Real.dist_eq, ENNReal.toReal_ofReal (abs_nonneg _)]
-      _ ≤ _ := ENNReal.toReal_mono hf hle
+  have hvar : ∑ i ∈ range m, |F (i + 1) - F i| ≤ (eVariationOn f (Icc a b)).toReal :=
+    sum_abs_sub_le_variation_of_monotone hf T.monotone_tagN T.tagN_mem_Icc m
   change |∑ i ∈ range T.n, F i * (H (i + 1) - H i)| ≤ _
   rw [hn, sum_range_succ_mul_sub_eq]
   calc |F m * H (m + 1) - F 0 * H 0 - ∑ i ∈ range m, (F (i + 1) - F i) * H (i + 1)|
@@ -480,33 +475,31 @@ theorem HasRSIntegral.abs_le {f h : ℝ → ℝ} {I C : ℝ} (hI : HasRSIntegral
 
 /-! ### Linearity -/
 
-theorem HasRSIntegral.add_left {f g h : ℝ → ℝ} {I J : ℝ} (hf : HasRSIntegral f h a b I)
-    (hg : HasRSIntegral g h a b J) : HasRSIntegral (f + g) h a b (I + J) := by
+/-- If `S T = S₁ T + S₂ T` for every tagged partition `T` of `[a, b]`, and `S₁` and `S₂` converge
+in the refinement sense to `I` and `J`, then `S` converges in the refinement sense to `I + J`. -/
+private theorem hasRSIntegral_add_aux {S₁ S₂ S : TaggedPartition a b → ℝ} {I J : ℝ}
+    (hS : ∀ T, S T = S₁ T + S₂ T)
+    (h₁ : ∀ ε > 0, ∃ P : Partition a b, ∀ T, T.toPartition.IsRefinement P → |S₁ T - I| < ε)
+    (h₂ : ∀ ε > 0, ∃ P : Partition a b, ∀ T, T.toPartition.IsRefinement P → |S₂ T - J| < ε) :
+    ∀ ε > 0, ∃ P : Partition a b, ∀ T, T.toPartition.IsRefinement P → |S T - (I + J)| < ε := by
   intro ε hε
-  obtain ⟨P, hP⟩ := hf (ε / 2) (by linarith)
-  obtain ⟨Q, hQ⟩ := hg (ε / 2) (by linarith)
+  obtain ⟨P, hP⟩ := h₁ (ε / 2) (by linarith)
+  obtain ⟨Q, hQ⟩ := h₂ (ε / 2) (by linarith)
   refine ⟨P.common Q, fun T hT => ?_⟩
   have h1 := hP T (hT.trans (P.common_isRefinement_left Q))
   have h2 := hQ T (hT.trans (P.common_isRefinement_right Q))
-  rw [rsSum_add_left]
-  calc |rsSum f h T + rsSum g h T - (I + J)| = |(rsSum f h T - I) + (rsSum g h T - J)| := by
-        ring_nf
-    _ ≤ |rsSum f h T - I| + |rsSum g h T - J| := abs_add_le _ _
+  rw [hS]
+  calc |S₁ T + S₂ T - (I + J)| = |(S₁ T - I) + (S₂ T - J)| := by ring_nf
+    _ ≤ |S₁ T - I| + |S₂ T - J| := abs_add_le _ _
     _ < ε := by linarith
 
+theorem HasRSIntegral.add_left {f g h : ℝ → ℝ} {I J : ℝ} (hf : HasRSIntegral f h a b I)
+    (hg : HasRSIntegral g h a b J) : HasRSIntegral (f + g) h a b (I + J) :=
+  hasRSIntegral_add_aux (rsSum_add_left f g h) hf hg
+
 theorem HasRSIntegral.add_right {f g h : ℝ → ℝ} {I J : ℝ} (hg : HasRSIntegral f g a b I)
-    (hh : HasRSIntegral f h a b J) : HasRSIntegral f (g + h) a b (I + J) := by
-  intro ε hε
-  obtain ⟨P, hP⟩ := hg (ε / 2) (by linarith)
-  obtain ⟨Q, hQ⟩ := hh (ε / 2) (by linarith)
-  refine ⟨P.common Q, fun T hT => ?_⟩
-  have h1 := hP T (hT.trans (P.common_isRefinement_left Q))
-  have h2 := hQ T (hT.trans (P.common_isRefinement_right Q))
-  rw [rsSum_add_right]
-  calc |rsSum f g T + rsSum f h T - (I + J)| = |(rsSum f g T - I) + (rsSum f h T - J)| := by
-        ring_nf
-    _ ≤ |rsSum f g T - I| + |rsSum f h T - J| := abs_add_le _ _
-    _ < ε := by linarith
+    (hh : HasRSIntegral f h a b J) : HasRSIntegral f (g + h) a b (I + J) :=
+  hasRSIntegral_add_aux (rsSum_add_right f g h) hg hh
 
 private theorem hasRSIntegral_smul_aux {S : TaggedPartition a b → ℝ} {I : ℝ} (c : ℝ)
     (hS : ∀ ε > 0, ∃ P : Partition a b, ∀ T : TaggedPartition a b,

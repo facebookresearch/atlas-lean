@@ -19,8 +19,24 @@ import MathlibExt.Analysis.Asymptotics.CatalanAsymptoticExpansion
 # Hurwitz zeta and paperfolding series at odd arguments
 
 We express the Hurwitz zeta value at three quarters and each odd integer greater than one
-in terms of the Riemann zeta value and an even-index Euler number. We also evaluate the
-signed paperfolding Dirichlet series at those integers.
+in terms of the Riemann zeta value and an even-index Euler number. At arguments $2k+1$ with
+$k \ge 1$, we evaluate the signed paperfolding Dirichlet series and use it with the
+Thue–Morse Dirichlet series to express the difference between zeta and an Euler-number
+multiple of $\pi^{2k+1}$.
+
+## References
+
+* László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet Series*,
+  Journal of Integer Sequences 28 (2025), Article 25.4.4, pp. 1–10, Lemma 3, Lemma 5,
+  Corollary 7, and Theorem 2 (statement p. 3, proof §4, p. 7).
+  <https://cs.uwaterloo.ca/journals/JIS/VOL28/Toth/toth47.pdf>
+* László Tóth, *Linear Combinations of Dirichlet Series Associated with the Thue-Morse Sequence*,
+  INTEGERS 22 (2022), Article A98, pp. 1–9, Theorem 1, second proof, pp. 4–5.
+  <https://math.colgate.edu/~integers/w98/w98.pdf>
+* Jean-Paul Allouche and Jonathan Sondow, *Summation of Rational Series Twisted by Strongly
+  B-Multiplicative Coefficients*, The Electronic Journal of Combinatorics 22(1) (2015),
+  Article P1.59, Theorem 12, p. 8 (the signed paperfolding evaluation cited by Tóth).
+  <https://doi.org/10.37236/4630>
 -/
 
 namespace MetaMathlibExt
@@ -299,5 +315,150 @@ public theorem tsum_neg_one_pow_paperfolding (k : ℕ) (hk : 1 ≤ k) :
     _ = (S - (1 / (2 : ℝ) ^ s) * S) * (2 * (2 : ℝ) ^ s * (2 * k).factorial) := by
       field_simp
     _ = _ := by rw [hbalance]; exact hdiff
+
+-- Tóth's Thue–Morse identity, with the two parity splittings of his second proof.
+private lemma hasSum_thueMorse_weighted {s : ℕ} (hs : 1 < s) :
+    HasSum (fun n : ℕ => ((2 : ℝ) ^ s)⁻¹ *
+      (((2 : ℝ) ^ s + 1) * ((thueMorse n).toNat : ℝ) +
+        ((2 : ℝ) ^ s - 1) * ((thueMorse (n + 1)).toNat : ℝ)) * term s (n + 1))
+      (∑' n, term s n) := by
+  let a := ((2 : ℝ) ^ s)⁻¹
+  let C (n : ℕ) := term s (n + 1)
+  let D (n : ℕ) := term s (2 * n + 1)
+  let t (n : ℕ) : ℝ := (thueMorse n).toNat
+  have ht : Summable (term s) := Real.summable_one_div_nat_pow.mpr hs
+  have hC : Summable C := ht.comp_injective (i := (· + 1)) (by intro x y h; dsimp at h; omega)
+  have hD : Summable D := ht.comp_injective (i := fun n => 2 * n + 1) (by
+    intro x y h
+    dsimp at h
+    omega)
+  have hbit (b : ℕ → Bool) {F : ℕ → ℝ} (hF : Summable F) (hF₀ : ∀ n, 0 ≤ F n) :
+      Summable (fun n => (b n).toNat * F n) := by
+    refine Summable.of_nonneg_of_le (fun n => mul_nonneg (Nat.cast_nonneg _) (hF₀ n)) ?_ hF
+    intro n
+    cases b n <;> simp [hF₀]
+  have hC₀ (n : ℕ) : 0 ≤ C n := by dsimp [C, term]; positivity
+  have hD₀ (n : ℕ) : 0 ≤ D n := by dsimp [D, term]; positivity
+  have hA : Summable (fun n => t n * C n) := hbit thueMorse hC hC₀
+  have hB : Summable (fun n => t (n + 1) * C n) := hbit (fun n => thueMorse (n + 1)) hC hC₀
+  have hO : Summable (fun n => t n * D n) := hbit thueMorse hD hD₀
+  have heven (n : ℕ) : t (2 * n) = t n := by simp [t, thueMorse_double]
+  have hodd (n : ℕ) : t (2 * n + 1) = 1 - t n := by
+    simp only [t, thueMorse_double_add_one]
+    cases thueMorse n <;> norm_num
+  have hscale (n : ℕ) : C (2 * n + 1) = a * C n := by
+    change term s (2 * n + 1 + 1) = _
+    rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega]
+    simp [term, C, a, Nat.cast_mul, mul_pow, div_eq_mul_inv, mul_comm]
+  have hsplitA : (∑' n, t n * C n) =
+      (∑' n, t n * D n) + a * ((∑' n, C n) - (∑' n, t n * C n)) := by
+    apply (HasSum.even_add_odd (f := fun n => t n * C n) ?_ ?_).tsum_eq
+    · exact hO.hasSum.congr_fun fun n => by rw [heven]
+    · refine ((hC.hasSum.sub hA.hasSum).mul_left a).congr_fun fun n => ?_
+      rw [hodd, hscale]
+      ring
+  have hsplitB : (∑' n, t (n + 1) * C n) =
+      ((∑' n, D n) - (∑' n, t n * D n)) + a * (∑' n, t (n + 1) * C n) := by
+    apply (HasSum.even_add_odd (f := fun n => t (n + 1) * C n) ?_ ?_).tsum_eq
+    · refine (hD.hasSum.sub hO.hasSum).congr_fun fun n => ?_
+      rw [hodd]
+      change (1 - t n) * D n = D n - t n * D n
+      ring
+    · refine (hB.hasSum.mul_left a).congr_fun fun n => ?_
+      rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega, heven, hscale]
+      ring
+  have hsplitC : (∑' n, C n) = (∑' n, D n) + a * (∑' n, C n) :=
+    (HasSum.even_add_odd (f := C) hD.hasSum
+      ((hC.hasSum.mul_left a).congr_fun hscale)).tsum_eq
+  have hCeq : (∑' n, C n) = ∑' n, term s n := by
+    rw [ht.tsum_eq_zero_add]
+    have hs₀ : s ≠ 0 := by omega
+    simp [C, term, hs₀]
+  have hvalue : (1 + a) * (∑' n, t n * C n) + (1 - a) * (∑' n, t (n + 1) * C n) =
+      ∑' n, term s n := by
+    rw [← hCeq]
+    linear_combination hsplitA + hsplitB - hsplitC
+  rw [← hvalue]
+  refine ((hA.hasSum.mul_left (1 + a)).add (hB.hasSum.mul_left (1 - a))).congr_fun fun n => ?_
+  change a * (((2 : ℝ) ^ s + 1) * t n + ((2 : ℝ) ^ s - 1) * t (n + 1)) * C n = _
+  have ha : a * (2 : ℝ) ^ s = 1 := inv_mul_cancel₀ (by positivity)
+  linear_combination (t n * C n + t (n + 1) * C n) * ha
+
+/-- **Tóth's paperfolding and Thue–Morse series for $\zeta(2k+1)$.** Let $(f_n)_{n \ge 0}$ be the
+regular paperfolding sequence and $(t_n)_{n \ge 0}$ the Thue–Morse sequence, both indexed from
+$0$, and let $E_{2k}$ be the even-index Euler number. For every integer $k \ge 1$,
+$$
+\zeta(2k+1) - \frac{2^{2k-1} |E_{2k}| \pi^{2k+1}}{(2k)!} =
+\sum_{n \ge 0} \frac{N_k(n)}{(n+1)^{2k+1}},
+$$
+where
+$$
+N_k(n) = (2^{4k+1} - 2^{2k})(2 f_n - 1) +
+2^{-(2k+1)} \bigl((2^{2k+1} + 1) t_n + (2^{2k+1} - 1) t_{n+1}\bigr).
+$$
+
+In the source's indexing $b_n = f_{n-1}$ for $n \ge 1$ (so $b_{2n} = b_n$, $b_{4n+1} = 0$ and
+$b_{4n+3} = 1$), the right side is $\sum_{n \ge 1} N(n;k)/n^{2k+1}$ with
+$N(n;k) = (2^{4k+1} - 2^{2k})(2b_n - 1) +
+2^{-(2k+1)}((2^{2k+1} + 1) t_{n-1} + (2^{2k+1} - 1) t_n)$.
+
+Source: László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet
+Series*, Journal of Integer Sequences 28 (2025), Article 25.4.4, Theorem 2
+(`jis-2025-25.4.4-thm-2`); `bₙ`, `tₙ` read from arXiv:2508.04151v1. -/
+public theorem riemannZeta_two_mul_add_one_sub_eq_tsum_paperfolding_thueMorse (k : ℕ)
+    (hk : 1 ≤ k) :
+    riemannZeta (2 * k + 1) - (2 : ℂ) ^ (2 * k - 1) / (2 * k).factorial *
+        ((|chapter5EulerEven k| : ℤ) : ℂ) * (Real.pi : ℂ) ^ (2 * k + 1) =
+      ((∑' n : ℕ, (((2 : ℝ) ^ (4 * k + 1) - 2 ^ (2 * k)) *
+            (2 * ((paperfoldingSeq n).toNat : ℝ) - 1) +
+          ((2 : ℝ) ^ (2 * k + 1))⁻¹ * (((2 : ℝ) ^ (2 * k + 1) + 1) * ((thueMorse n).toNat : ℝ) +
+            ((2 : ℝ) ^ (2 * k + 1) - 1) * ((thueMorse (n + 1)).toNat : ℝ))) /
+          ((n + 1 : ℕ) : ℝ) ^ (2 * k + 1) : ℝ) : ℂ) := by
+  let s := 2 * k + 1
+  have hs : 1 < s := by dsimp [s]; omega
+  let c : ℝ := 2 ^ (4 * k + 1) - 2 ^ (2 * k)
+  let E : ℝ := (2 : ℝ) ^ (2 * k - 1) / (2 * k).factorial *
+    ((|chapter5EulerEven k| : ℤ) : ℝ) * Real.pi ^ s
+  have hcoef : c = (2 : ℝ) ^ (2 * k - 1) * (2 ^ (2 * k + 2) - 2) := by
+    dsimp [c]
+    rw [mul_sub, ← pow_add, ← pow_succ]
+    congr 2 <;> omega
+  have hden : (2 : ℝ) ^ (2 * k + 2) - 2 ≠ 0 := by
+    rw [pow_succ (2 : ℝ) s]
+    have hp : 1 < (2 : ℝ) ^ s := one_lt_pow₀ (by norm_num) (by omega)
+    linarith
+  have hsigned : (∑' n, signedTerm s n) =
+      Real.pi ^ s * ((|chapter5EulerEven k| : ℤ) : ℝ) /
+        ((2 ^ (2 * k + 2) - 2) * (2 * k).factorial) := by
+    calc
+      (∑' n, signedTerm s n) =
+          ∑' n : ℕ, (-1 : ℝ) ^ (paperfoldingSeq n).toNat / ((n + 1 : ℕ) : ℝ) ^ s :=
+        tsum_congr fun _ => (div_eq_mul_one_div _ _).symm
+      _ = _ := tsum_neg_one_pow_paperfolding k hk
+  have hp : HasSum (fun n : ℕ => c * (2 * ((paperfoldingSeq n).toNat : ℝ) - 1) *
+      term s (n + 1)) (-E) := by
+    have hp := (summable_signedTerm hs).hasSum.mul_left (-c)
+    have hvalue : -c * (∑' n, signedTerm s n) = -E := by
+      rw [hsigned, hcoef]
+      dsimp [E]
+      field_simp
+    rw [hvalue] at hp
+    refine hp.congr_fun fun n => ?_
+    have hsign (b : Bool) : (2 : ℝ) * (b.toNat : ℝ) - 1 = -((-1 : ℝ) ^ b.toNat) := by
+      cases b <;> norm_num
+    rw [hsign, signedTerm]
+    ring
+  have htotal := (hp.add (hasSum_thueMorse_weighted hs)).tsum_eq
+  have hreal : (∑' n, term s n) - E =
+      ∑' n : ℕ, (c * (2 * ((paperfoldingSeq n).toNat : ℝ) - 1) +
+        ((2 : ℝ) ^ s)⁻¹ * (((2 : ℝ) ^ s + 1) * ((thueMorse n).toNat : ℝ) +
+          ((2 : ℝ) ^ s - 1) * ((thueMorse (n + 1)).toNat : ℝ))) / ((n + 1 : ℕ) : ℝ) ^ s := by
+    rw [sub_eq_neg_add]
+    refine htotal.symm.trans (tsum_congr fun n => ?_)
+    rw [← add_mul, term, mul_one_div]
+  rw [show (2 * (k : ℂ) + 1) = (s : ℂ) by simp [s], riemann_series s hs]
+  simpa only [s, E, c, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_pow,
+    Complex.ofReal_div, Complex.ofReal_intCast, Complex.ofReal_natCast, Complex.ofReal_ofNat,
+    Complex.ofReal_one] using congrArg Complex.ofReal hreal
 
 end MetaMathlibExt

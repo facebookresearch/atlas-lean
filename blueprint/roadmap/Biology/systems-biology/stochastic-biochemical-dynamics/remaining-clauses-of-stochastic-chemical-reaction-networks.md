@@ -18,7 +18,7 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 - [Stochastic mass-action propensity](../stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 - [State after one reaction firing](../stochastic-mass-action-metabolic-control-and-flu/fire.md)
 

@@ -1,4 +1,4 @@
-# Dimension bounds for Lp embeddings
+# Lp dimension bounds
 
 - [Universal subpolynomial dimension reduction in real Lp](lp-dimension-reduction-positive-distortion.md)
 - [Universal isometric dimension bounds in real Lp](lp-isometric-dimension-bounds.md)

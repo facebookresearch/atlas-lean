@@ -22,6 +22,8 @@ Consensus in synchronous rounds when processes may crash. The model on these pag
 - [Consensus against $T$ crashes, at most one per round, needs more than $T$ rounds](not-solves-one-per-round.md)
 - [Solving consensus against $f \ge T$ crashes includes one crash per round](solves-one-per-round-of-solves.md)
 - [Consensus with $f$ crash failures needs $f + 1$ rounds](f-add-one-le-of-solves.md)
+- [Flood Set](flood-set.md)
+- [Flood Set solves](flood-set-solves.md)
 
 ## Related topics
 

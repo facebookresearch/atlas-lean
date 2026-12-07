@@ -211,20 +211,10 @@ theorem extendComponent_comparison (a : r.Latching j)
     (extendComponent_latching r w a l)
   rw [← Category.assoc, latchingMap_ι r, lowerLatchingMap_ι] at h
   change G.map (r.latchingComparison g) ≫ extendComponent r w a l = lowerComponent r a l c at h
-  have e : r.latchingCompose a c = b := r.latchingCompose_comparison g hb
-  let app : (z : {z : r.Latching j // r.degree (r.latchingSource z) <
-      r.degree (r.latchingSource a)}) → G.obj (r.latchingSource z.val) ⟶ cF.pt :=
-    fun z => l.app z.val z.property
-  have es : (⟨r.latchingCompose a c, r.latchingCompose_lt a c⟩ :
-      {z : r.Latching j // r.degree (r.latchingSource z) < r.degree (r.latchingSource a)}) =
-      ⟨b, hb⟩ := Subtype.ext e
-  have hApp : ∀ z z', z = z' → HEq (app z) (app z') := by
-    intro z z' hz
-    cases hz
-    rfl
-  have he := hApp _ _ es
-  have he' : lowerComponent r a l c = l.app b hb := eq_of_heq he
-  exact h.trans he'
+  refine h.trans ?_
+  unfold lowerComponent
+  congr 1
+  exact r.latchingCompose_comparison g hb
 
 end Colimits
 
@@ -614,20 +604,10 @@ theorem extendComponent_comparison (a : r.Matching j)
     (extendComponent_matching r w a l)
   rw [Category.assoc, matchingMap_π r, lowerMatchingMap_π] at h
   change extendComponent r w a l ≫ F.map (r.matchingComparison g) = lowerComponent r a l c at h
-  have e : r.matchingCompose a c = b := r.matchingCompose_comparison g hb
-  let app : (z : {z : r.Matching j // r.degree (r.matchingTarget z) <
-      r.degree (r.matchingTarget a)}) → cG.pt ⟶ F.obj (r.matchingTarget z.val) :=
-    fun z => l.app z.val z.property
-  have es : (⟨r.matchingCompose a c, r.matchingCompose_lt a c⟩ :
-      {z : r.Matching j // r.degree (r.matchingTarget z) < r.degree (r.matchingTarget a)}) =
-      ⟨b, hb⟩ := Subtype.ext e
-  have hApp : ∀ z z', z = z' → HEq (app z) (app z') := by
-    intro z z' hz
-    cases hz
-    rfl
-  have he := hApp _ _ es
-  have he' : lowerComponent r a l c = l.app b hb := eq_of_heq he
-  exact h.trans he'
+  refine h.trans ?_
+  unfold lowerComponent
+  congr 1
+  exact r.matchingCompose_comparison g hb
 
 end Limits
 

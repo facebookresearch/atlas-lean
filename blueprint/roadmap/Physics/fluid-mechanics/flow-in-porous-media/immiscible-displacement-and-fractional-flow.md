@@ -7,10 +7,6 @@ and positive total mobility, the fractional flow $f = \lambda_w/(\lambda_w + \la
 mobilities is needed, positive total mobility alone does not suffice. Capillary pressure, gravity and thermal effects are excluded from
 this model.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - PERM Inc., *Fundamentals of Fluid Flow in Porous Media*, Chapter 4, Buckley–Leverett theory: fractional flow, assumptions and the frontal advance equation, <https://perminc.com/resources/fundamentals-of-fluid-flow-in-porous-media/chapter-4-immiscible-displacement/buckley-leverett-theory/>.

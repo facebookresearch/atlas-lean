@@ -1,6 +1,6 @@
 # Sum of the ℓ¹ norms of the reaction vectors
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and finite reaction set $\rho$. The sum of the [ℓ¹ norms](l1-norm.md) of its
 [reaction vectors](reaction-vector.md) $\zeta_r$ is
 

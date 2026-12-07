@@ -7,4 +7,4 @@ This resolves [Erdős Problem 587 (largest sets with no square subset sum)](max-
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #587, https://www.erdosproblems.com/587.
-- H. H. Nguyen and V. H. Vu, Squares in sumsets, in An Irregular Mind (2010), 491–524, arXiv:0811.1311.
+- H. H. Nguyen and V. H. Vu, Squares in sumsets, in An Irregular Mind, Bolyai Soc. Math. Stud. 21 (2010), 491–524, https://doi.org/10.1007/978-3-642-14444-8_14, arXiv:0811.1311, (1) and Example 1.2 (lower bound, after Erdős) and Theorem 1.4, (7) (upper bound).

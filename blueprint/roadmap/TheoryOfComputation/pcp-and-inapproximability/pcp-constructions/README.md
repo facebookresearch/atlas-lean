@@ -7,3 +7,7 @@
 - [The Unique Games Conjecture](the-unique-games-conjecture.md)
 - [Binary 3SAT gap reduction to simple translation unique games](translation-unique-games-binary-sat-gap.md)
 - [Perfect-completeness gap for two-to-one projection games](perfect-completeness-two-to-one-game-gap.md)
+- [Unique games](is-unique-game.md)
+- [Satisfaction of one unique-game edge](ug-edge-sat.md)
+- [Satisfied-edge count of a labelling](ug-sat-count.md)
+- [Optimum of a unique game](ug-opt.md)

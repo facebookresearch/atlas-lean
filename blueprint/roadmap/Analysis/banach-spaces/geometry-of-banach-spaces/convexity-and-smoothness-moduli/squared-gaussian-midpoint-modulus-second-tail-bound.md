@@ -7,6 +7,7 @@ $$0<\tfrac14\Pr(|G|\ge8\sqrt6/t)\le H(t).$$
 ## Depends on
 
 - The squared-Gaussian product law and the specified averaged cofinite modulus.
+- [Positive midpoint modulus for exponential tree multipliers](exponential-multipliers-positive-midpoint-modulus.md)
 
 ## Proof depends on
 
