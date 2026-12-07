@@ -47279,6 +47279,7 @@
 "Cslib.RationalSubsetMembership.image": "21768d70e55b37eb",
 "Cslib.RationalSubsetMembership.image_kstar_eq_closure": "084dd115f18164fd",
 "Cslib.RationalSubsetMembership.isRational_iff_exists_dfa": "6b939a2dd0d4d63b",
+"Cslib.RazborovSmolenskyApproximationWanted.razborov_smolensky_approximation_wanted": "05f8bf4f8883252e",
 "Cslib.ReactiveSynthesisWanted.DetParitySpec": "83d30ea609b1e8a4",
 "Cslib.ReactiveSynthesisWanted.DetParitySpec.run": "88829f7607daec11",
 "Cslib.ReactiveSynthesisWanted.Realizes": "b169e3bd75a01fe3",

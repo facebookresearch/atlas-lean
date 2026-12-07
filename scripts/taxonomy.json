@@ -2345,6 +2345,7 @@
   "WantedExt/TheoryOfComputation/QCMAWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
+  "WantedExt/TheoryOfComputation/RazborovSmolenskyApproximationWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Constant depth circuit lower bounds"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
