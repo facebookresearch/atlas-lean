@@ -9,12 +9,12 @@ The oracle is a family of Haar-random unitaries (giving PRS) together with a $\m
 ## Depends on
 
 - [Pseudorandom quantum state generators](pseudorandom-quantum-states.md)
-- [QMA for promise problems](../../../randomized-and-quantum-complexity/local-hamiltonian-problem/qmapromise.md)
+- [QMA for promise problems](../../../quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/qmapromise.md)
 - [Pseudorandom unitaries](pseudorandom-unitaries.md)
 
 ## Proof depends on
 
-- [BQP is contained in PP](../../../randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pp.md)
+- [BQP is contained in PP](../../../quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/bqp-subset-pp.md)
 
 ## Sources
 

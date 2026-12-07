@@ -18,7 +18,7 @@ The construction adapts the Fiat–Naor data structure for function inversion: v
 
 ## Proof depends on
 
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

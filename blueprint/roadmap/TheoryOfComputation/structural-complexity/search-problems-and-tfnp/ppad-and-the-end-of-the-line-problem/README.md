@@ -26,4 +26,4 @@ Insisting on a sink rather than "a sink or another source" gives the class PPADS
 - [Sperner's lemma](../../../../Combinatorics/polytopes-simplicial-complexes/sperner-s-lemma/README.md): a door-counting parity argument of exactly the END-OF-THE-LINE kind.
 - [Correlated equilibria](../../../../GameTheory/noncooperative-games/correlated-equilibria/README.md): by contrast, a correlated equilibrium can be found in polynomial time in many succinctly represented games (Papadimitriou, *Algorithmic Game Theory*, Theorem 2.6).
 - [NP-completeness](../../../np-completeness/README.md): the notion that does not fit total search problems unless NP = coNP.
-- [Boolean circuit complexity](../../../circuit-complexity/README.md): END-OF-THE-LINE instances are presented by Boolean circuits.
+- [Boolean circuit complexity](../../../circuit-and-algebraic-complexity/README.md): END-OF-THE-LINE instances are presented by Boolean circuits.

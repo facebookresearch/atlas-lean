@@ -14,4 +14,4 @@
 
 - [Relativization and oracle separations](../relativization-and-oracle-separations/README.md): the earlier barrier of Baker, Gill and Solovay against diagonalization-style proofs.
 - [Algebrization barrier](../algebrization-barrier/README.md): the later barrier of Aaronson and Wigderson, covering arithmetization.
-- [Monotone circuit lower bound for clique](../../../circuit-complexity/monotone-circuit-lower-bound-for-clique/README.md): Razborov's approximation method for monotone circuits; the natural proofs framework is about nonmonotone models.
+- [Monotone circuit lower bound for clique](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/monotone-circuit-lower-bound-for-clique/README.md): Razborov's approximation method for monotone circuits; the natural proofs framework is about nonmonotone models.

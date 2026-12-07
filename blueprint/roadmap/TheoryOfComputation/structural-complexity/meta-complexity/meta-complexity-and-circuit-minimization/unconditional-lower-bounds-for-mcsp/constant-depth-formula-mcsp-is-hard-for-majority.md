@@ -25,12 +25,12 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Razborov: majority is not in AC0(mod 2)](../../../../circuit-complexity/razborov-majority-not-in-ac0-mod-two.md)
-- [Smolensky's theorem: MOD_q is not in AC0(p)](../../../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [Razborov: majority is not in AC0(mod 2)](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/razborov-majority-not-in-ac0-mod-two.md)
+- [Smolensky's theorem: MOD_q is not in AC0(p)](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
 - [Two-sided Hoeffding inequality for Bernoulli sums](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/hoeffding-bernoulli-sum-abs-tail.md)
 - [McDiarmid's inequality, upper tail](../../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md)
 - [McDiarmid's inequality, lower tail](../../../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-integral-sub-ge-le-of-bound.md)
-- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-complexity/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 - [Bertrand's postulate for consecutive primes](../../../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/bonse-s-inequality/bonse-nth-succ-lt.md)
 
 ## Sources

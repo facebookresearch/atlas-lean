@@ -22,7 +22,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Depends on
 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
-- [Isomorphism of graph codes](../../../../fine-grained-complexity/graph-isomorphism-in-quasipolynomial-time/isomorphic.md)
+- [Isomorphism of graph codes](../../../../parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/graph-isomorphism-in-quasipolynomial-time/isomorphic.md)
 - [ZPP](../../../time-and-space-classes/time-and-space-complexity-classes/part-07/zpp.md)
 - [The class RP](../../../time-and-space-classes/time-and-space-complexity-classes/part-06/rp.md)
 

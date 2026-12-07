@@ -16,7 +16,7 @@ For injective $f$ and uniformly random $x\in\{0,1\}^n$: $x$ determines $f(x)$ ef
 ## Proof depends on
 
 - [Few strings have small complexity](../incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

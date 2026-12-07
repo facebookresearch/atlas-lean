@@ -13,7 +13,7 @@ Follow the Atserias-Müller template, proving the required lower bound in the un
 ## Proof depends on
 
 - [Atserias–Müller: automating resolution is NP-hard](atserias-muller.md)
-- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/ggks-dag-lifting.md)
+- [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](../../../TheoryOfComputation/communication-query-and-lower-bounds/communication-complexity/randomized-and-dag-like-lifting/part-02/ggks-dag-lifting.md)
 
 ## Sources
 

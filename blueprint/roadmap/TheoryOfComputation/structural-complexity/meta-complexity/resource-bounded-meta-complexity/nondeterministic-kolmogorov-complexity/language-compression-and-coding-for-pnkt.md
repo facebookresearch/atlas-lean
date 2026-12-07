@@ -31,7 +31,7 @@ For language compression take $k=\lceil\log|A_n|\rceil+2$ and a pairwise-indepen
 
 ## Proof depends on
 
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 
 ## Sources
 

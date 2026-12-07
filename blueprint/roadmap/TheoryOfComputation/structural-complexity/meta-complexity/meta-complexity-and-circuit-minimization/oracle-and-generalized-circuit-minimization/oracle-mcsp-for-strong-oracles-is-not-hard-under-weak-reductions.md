@@ -36,10 +36,10 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Proof depends on
 
 - [Space hierarchy theorem for space-constructible bounds](../../../hierarchy-theorems-and-barriers/space-hierarchy-theorem/space-hierarchy-theorem-for-space-constructible.md)
-- [Depth-d circuit size of parity](../../../../circuit-complexity/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
+- [Depth-d circuit size of parity](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 - [Succinct 3SAT is NEXP-complete](../../../completeness-beyond-np/succinct-3sat/succinct-three-sat-nexp-complete.md)
 - [Succinct Circuit Value is EXP-complete](../../../completeness-beyond-np/succinct-circuit-value-problem/succinct-circuit-value-exp-complete.md)
-- [Randomized reduction from the polynomial hierarchy to parity satisfiability](../../../../counting-complexity/randomized-reduction-from-ph-to-parity-sat.md)
+- [Randomized reduction from the polynomial hierarchy to parity satisfiability](../../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/randomized-reduction-from-ph-to-parity-sat.md)
 
 ## Sources
 

@@ -19,11 +19,11 @@ $$\sum_{j=1}^{p} \mathrm{weight}(M[i_j]) - \gamma\, r(S).$$
 ## Depends on
 
 - [Complexity of haplotype-aware sequence-to-graph alignment](complexity-of-haplotype-aware-sequence-to-graph-alignment.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Proof depends on
 
-- [SETH implies the Orthogonal Vectors hypothesis](../../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
+- [SETH implies the Orthogonal Vectors hypothesis](../../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/seth-implies-the-orthogonal-vectors-hypothesis.md)
 
 ## Expansion
 

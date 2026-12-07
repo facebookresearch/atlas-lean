@@ -19,7 +19,7 @@ For part 1, $m$ product gates and one addition gate turn a circuit for $(G_1, \d
 
 - [Polynomial calculus](../polynomial-calculus.md)
 - [Linear and circuit-restricted Ideal Proof Systems](linear-and-restricted-ideal-proof-systems.md)
-- [Valiant's VP versus VNP conjecture](../../../../TheoryOfComputation/algebraic-complexity/valiant-s-vp-versus-vnp-conjecture.md)
+- [Valiant's VP versus VNP conjecture](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/arithmetic-circuits/valiant-s-vp-versus-vnp-conjecture.md)
 
 ## Proof depends on
 

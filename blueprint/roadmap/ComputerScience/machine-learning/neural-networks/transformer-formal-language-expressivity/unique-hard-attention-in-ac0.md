@@ -21,7 +21,7 @@ By contrast, for **average-hard (saturated) attention** (AHAT), which distribute
 ## Background
 
 - [Hard-attention transformers cannot compute Parity or 2-Dyck](hard-attention-cannot-compute-parity.md): impossibility of Parity via random restrictions
-- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md): Furst–Saxe–Sipser lower bound placing Parity outside non-uniform AC0
+- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md): Furst–Saxe–Sipser lower bound placing Parity outside non-uniform AC0
 
 ## Sources
 

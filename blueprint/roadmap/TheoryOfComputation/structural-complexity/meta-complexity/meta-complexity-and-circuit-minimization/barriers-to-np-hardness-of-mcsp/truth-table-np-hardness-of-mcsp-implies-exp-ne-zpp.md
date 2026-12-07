@@ -33,11 +33,11 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - [ZPP](../../../time-and-space-classes/time-and-space-complexity-classes/part-07/zpp.md)
 - [The complexity class NP](../../../time-and-space-classes/the-classes-p-np-and-conp/np.md)
 - [The class E](../../../time-and-space-classes/time-and-space-complexity-classes/part-02/e.md)
-- [Polynomial-time Turing (Cook) reduction](../../../../randomized-and-quantum-complexity/interactive-proofs/closure-of-ip-under-reductions/polynomial-time-turing-reduction.md)
+- [Polynomial-time Turing (Cook) reduction](../../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/polynomial-time-turing-reduction.md)
 
 ## Proof depends on
 
-- [Adleman's theorem: BPP is contained in P/poly](../../../../randomized-and-quantum-complexity/adleman.md)
+- [Adleman's theorem: BPP is contained in P/poly](../../../../randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/bounded-error-probabilistic-classes-rp-and-bpp/adleman.md)
 
 ## Sources
 

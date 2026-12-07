@@ -13,7 +13,7 @@ Enumerating $S_x$ and evaluating a probabilistic algorithm on input $x$ with eac
 ## Depends on
 
 - [Pseudorandom generators against circuits](../derandomization/pseudorandom-generators-against-circuits.md)
-- [Polynomial-time reduction between promise problems](../../../randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
+- [Polynomial-time reduction between promise problems](../../../quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
 
 ## Sources
 

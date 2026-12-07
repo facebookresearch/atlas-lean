@@ -1,0 +1,16 @@
+# Fine-grained hypotheses
+
+- [Sparse triangles and thin products](sparse-triangles-and-thin-products/README.md)
+- [Binary CNF encodings on finite-stack Turing machines](binary-cnf-on-finite-stack-machines.md)
+- [Dynamic graph problems](dynamic-graph-problems.md)
+- [Edit distance has no strongly subquadratic algorithm unless SETH fails](edit-distance-has-no-strongly-subquadratic.md)
+- [Uniform exact CNF counting on finite-stack Turing machines](exact-cnf-counting-on-finite-stack-machines.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](exponential-time-hypothesis-and-strong.md)
+- [Fine-grained reductions](fine-grained-reductions.md)
+- [OMv-hardness of dynamic subgraph connectivity](omv-hardness-of-dynamic-subgraph-connectivity.md)
+- [SETH implies the Orthogonal Vectors hypothesis](seth-implies-the-orthogonal-vectors-hypothesis.md)
+- [The 3SUM, APSP and Orthogonal Vectors hypotheses](the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
+- [The online matrix-vector multiplication conjecture](the-online-matrix-vector-multiplication.md)
+- [The word-RAM model](the-word-ram-model.md)
+- [Zero infimum of deterministic 3-SAT rates on finite-stack machines](three-sat-exponential-rate-on-finite-stack-machines.md)
+- [Unconditional fixed-dimension WL equivalence time lower bounds](unconditional-wl-equivalence-time-lower-bounds.md)

@@ -20,8 +20,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Razborov: majority is not in AC0(2)](../../../../circuit-complexity/razborov-majority-not-in-ac0-mod-two.md)
-- [Smolensky's theorem: MOD_q is not in AC0(p)](../../../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [Razborov: majority is not in AC0(2)](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/razborov-majority-not-in-ac0-mod-two.md)
+- [Smolensky's theorem: MOD_q is not in AC0(p)](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
 
 ## Sources
 

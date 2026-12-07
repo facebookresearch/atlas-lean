@@ -36,7 +36,7 @@ Cryptographic schemes and their correctness and security reductions: the game-ba
 - [Natural proofs barrier](../../TheoryOfComputation/structural-complexity/hierarchy-theorems-and-barriers/natural-proofs-barrier/README.md):
   Razborov and Rudich's link from cryptography back to circuit lower bounds: pseudorandom function
   families in P/poly rule out natural proofs of lower bounds against P/poly.
-- [Graph isomorphism and Arthur–Merlin proofs](../../TheoryOfComputation/randomized-and-quantum-complexity/graph-isomorphism-and-arthur-merlin-proofs/README.md):
+- [Graph isomorphism and Arthur–Merlin proofs](../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/graph-isomorphism-and-arthur-merlin-proofs/README.md):
   the complexity of the problem behind the graph-isomorphism zero-knowledge proof.
 
 - [Entropy and randomness extraction](randomness-extraction/README.md)

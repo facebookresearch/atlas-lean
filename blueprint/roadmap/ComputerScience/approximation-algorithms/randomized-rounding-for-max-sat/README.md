@@ -39,7 +39,7 @@ suitable functions $f$.
 
 - [Maximum satisfiability](../../../TheoryOfComputation/np-completeness/satisfiability/maximum-satisfiability/README.md):
   NP-completeness of the problem being approximated.
-- [Approximability of MAX-3SAT](../../../TheoryOfComputation/pcp-and-inapproximability/approximability-of-max-3sat/README.md):
+- [Approximability of MAX-3SAT](../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/approximability-of-max-3sat/README.md):
   Håstad's theorem that $\frac78$ is optimal for MAX 3SAT, the hardness side of these guarantees.
 - [Goemans–Williamson MAX-CUT algorithm](../goemans-williamson-max-cut-algorithm/README.md): the
   semidefinite successor, which also gives a $0.758$-approximation for MAX SAT (J. ACM 1995, §7).

@@ -22,7 +22,7 @@ Soundness is by induction on the proof and completeness by rewriting both sides 
 
 ## Depends on
 
-- [Arithmetic circuit](../../../../TheoryOfComputation/algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
+- [Arithmetic circuit](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/arithmetic-circuits/arithmetic-circuit.md)
 
 ## Proof depends on
 

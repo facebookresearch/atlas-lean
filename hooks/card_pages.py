@@ -524,6 +524,8 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     card's and a statement's: an address has one owner, as scripts/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
+    page_moved: dict[str, str] = {}
+    folder_moved: set[str] = set()
     # Each article moved into each address, by kind: two such moves would make its history branch.
     arrived: set[tuple[str, str, str]] = set()
     claims: dict[str, dict[str, list[tuple[str, str]]]] = {"card": defaultdict(list), "statement": defaultdict(list)}
@@ -545,6 +547,10 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                  f"{path}:{number}: {row['article_id']} moves into {row['to']} a second time; an article moves into "
                  "an address once")
             moved.add((kind, row[kind]))
+            if kind == "page":
+                page_moved[row[kind]] = row["article_id"]
+            else:
+                folder_moved.add(row[kind])
             arrived.add((kind, row["article_id"], row["to"]))
             ledger.rows.append((kind, row[kind], row["to"]))
         elif set(row) == {"statement", "page", "replaced_by"}:
@@ -563,10 +569,20 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
             ledger.retired[row["card"]] = (row["folder"], row["replaced_by"])
             ledger.rows.append(("card", row["card"], row["folder"], row["replaced_by"]))
             claims["card"][row["folder"]].append((row["card"], row["replaced_by"]))
-    addresses = {address for _, address in moved}
     folders = {folder for folder, _ in ledger.retired.values()}
+    through = {**ledger.retired, **ledger.statements}
     for statement, (page, _) in sorted(ledger.statements.items()):
-        need(page not in addresses and page not in folders, f"{LEDGER}: {page} is the last address of the retired "
+        at = statement
+        seen = {at}
+        while at in through:
+            at = through[at][1]
+            if at in seen:
+                at = None
+                break
+            seen.add(at)
+        page_conflict = page in page_moved and (at is None or page_moved[page] != at)
+        need(not page_conflict and page not in folder_moved and page not in folders,
+             f"{LEDGER}: {page} is the last address of the retired "
              f"statement {statement}, and moved or was a retired card's too; an address has one owner")
     for kind, at_address in claims.items():
         for address, found in sorted(at_address.items()):

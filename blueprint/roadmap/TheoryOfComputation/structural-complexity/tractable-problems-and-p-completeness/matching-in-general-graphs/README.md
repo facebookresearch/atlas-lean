@@ -5,5 +5,5 @@
 
 ## Related topics
 
-- [Complexity of the permanent](../../../counting-complexity/complexity-of-the-permanent/README.md):
+- [Complexity of the permanent](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/complexity-of-the-permanent/README.md):
   counting perfect matchings, even in bipartite graphs, is $\#P$-complete (Valiant).

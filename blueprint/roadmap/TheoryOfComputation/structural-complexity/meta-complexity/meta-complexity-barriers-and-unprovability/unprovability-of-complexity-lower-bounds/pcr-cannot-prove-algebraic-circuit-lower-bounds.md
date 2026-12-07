@@ -12,7 +12,7 @@ The proof reduces the negation of the iterated weak rank principle, that an $m \
 
 ## Depends on
 
-- [Arithmetic circuits](../../../../algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
+- [Arithmetic circuits](../../../../circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/arithmetic-circuits/arithmetic-circuit.md)
 
 ## Proof depends on
 

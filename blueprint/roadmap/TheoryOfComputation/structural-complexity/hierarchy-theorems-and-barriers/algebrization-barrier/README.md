@@ -13,5 +13,5 @@
 
 ## Related topics
 
-- [IP = PSPACE](../../../randomized-and-quantum-complexity/ip-eq-pspace.md): the theorem proved by
+- [IP = PSPACE](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md): the theorem proved by
   arithmetization, the technique this barrier was designed to cover.

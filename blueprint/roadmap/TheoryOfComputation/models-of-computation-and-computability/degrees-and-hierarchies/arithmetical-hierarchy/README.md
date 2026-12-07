@@ -8,6 +8,7 @@
 - [The first projection of the pairing function is computable](computable-unpair-fst.md)
 - [The second projection of the pairing function is computable](computable-unpair-snd.md)
 - [The emptiness index set is Π⁰₁-complete](emptiness-index-set-is-pi01-complete.md)
+- [Hindman](exists-computable-coloring-no-pi-three-h.md)
 - [The arithmetical hierarchy is strict](hierarchy-strict.md)
 - [The class Δₙ of the arithmetical hierarchy](is-delta.md)
 - [The arithmetical class $\Pi_n$](is-pi.md)

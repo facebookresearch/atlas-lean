@@ -5,7 +5,7 @@ The incremental thresholded minimum-cost flow problem is given a directed graph 
 ## Depends on
 
 - [Integral minimum-cost flow instances with polynomially bounded data](../almost-linear-flow-interior-point-method/integral-min-cost-flow-instance.md)
-- [Dynamic graph problems](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
+- [Dynamic graph problems](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 
 ## Sources
 

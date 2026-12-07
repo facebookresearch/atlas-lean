@@ -9,7 +9,7 @@ Reduce from Bipartite Permutation Independent Set on $k \times k$ grids, which h
 ## Depends on
 
 - [Partial MCSP (MCSP*)](partial-minimum-circuit-size-problem.md)
-- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../fine-grained-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
+- [Exponential Time Hypothesis and Strong Exponential Time Hypothesis](../../../parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/exponential-time-hypothesis-and-strong.md)
 
 ## Sources
 

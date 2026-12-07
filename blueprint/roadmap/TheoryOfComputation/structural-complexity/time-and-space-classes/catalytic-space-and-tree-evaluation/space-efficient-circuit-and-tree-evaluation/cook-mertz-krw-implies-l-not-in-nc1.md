@@ -14,7 +14,7 @@ Recall that Cook–Mertz evaluate $\mathrm{TreeEval}$ in space $O(\log n\cdot\lo
 ## Proof depends on
 
 - [Cook–Mertz: Tree Evaluation in space O(h log k / log h + h), i.e. O(log^2 n / log log n)](cook-mertz-treeeval-space-log-squared-over-loglog.md)
-- [NC^1 is contained in L](../../../../circuit-complexity/parallel-complexity-class-nc/nc1-subset-logspace.md)
+- [NC^1 is contained in L](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/parallel-complexity-class-nc/nc1-subset-logspace.md)
 
 ## Sources
 

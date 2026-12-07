@@ -12,7 +12,7 @@ By Cook and Reckhow, any two Frege systems simulate each other with a polynomial
 
 ## Expansion
 
-Under the informal correspondence between proof systems and circuit classes, the lines of polynomial-size bounded-depth Frege proofs are non-uniform $\mathrm{AC}^0$ functions, just as resolution lines are clauses and Frege lines are $\mathrm{NC}^1$ formulas. This is why random-restriction methods for $\mathrm{AC}^0$ circuits, such as [Håstad's switching lemma](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md), are the standard source of lower bounds for these systems. Extending the connectives by modular counting gates gives [AC$^0[p]$-Frege](ac0p-frege-systems.md), and replacing them by threshold gates gives [TC$^0$-Frege](tc0-frege-systems.md).
+Under the informal correspondence between proof systems and circuit classes, the lines of polynomial-size bounded-depth Frege proofs are non-uniform $\mathrm{AC}^0$ functions, just as resolution lines are clauses and Frege lines are $\mathrm{NC}^1$ formulas. This is why random-restriction methods for $\mathrm{AC}^0$ circuits, such as [Håstad's switching lemma](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md), are the standard source of lower bounds for these systems. Extending the connectives by modular counting gates gives [AC$^0[p]$-Frege](ac0p-frege-systems.md), and replacing them by threshold gates gives [TC$^0$-Frege](tc0-frege-systems.md).
 
 ## Depends on
 

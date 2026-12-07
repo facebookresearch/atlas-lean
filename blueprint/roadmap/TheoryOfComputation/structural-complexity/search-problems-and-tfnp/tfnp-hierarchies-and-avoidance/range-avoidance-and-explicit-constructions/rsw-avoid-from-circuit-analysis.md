@@ -12,7 +12,7 @@ Encode the candidate non-image as a PCP of proximity for the statement that it i
 
 ## Proof depends on
 
-- [Williams: NEXP is not contained in ACC0](../../../../circuit-complexity/williams-nexp-not-in-acc0.md)
+- [Williams: NEXP is not contained in ACC0](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/algorithmic-method-nqp-and-almost-everywhere-bounds/williams-nexp-not-in-acc0.md)
 
 ## Sources
 

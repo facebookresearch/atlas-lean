@@ -22,15 +22,15 @@ Given a polynomial-space machine $M^A$ with polynomial-length queries, encode re
 
 - [Aaronson-Wigderson: the algebrization barrier](../algebrization-barrier/aaronson-wigderson-algebrization.md)
 - [Algebraic extension oracles](../algebrization-barrier/is-algebraic-extension.md)
-- [IP = PSPACE (Shamir)](../../../randomized-and-quantum-complexity/ip-eq-pspace.md)
-- [The sum-check protocol](../../../randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [IP = PSPACE (Shamir)](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md)
+- [The sum-check protocol](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 
 ## Proof depends on
 
 - [Aaronson-Wigderson: the algebrization barrier](../algebrization-barrier/aaronson-wigderson-algebrization.md)
 - [Algebraic extension oracles](../algebrization-barrier/is-algebraic-extension.md)
-- [IP = PSPACE (Shamir)](../../../randomized-and-quantum-complexity/ip-eq-pspace.md)
-- [The sum-check protocol](../../../randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [IP = PSPACE (Shamir)](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md)
+- [The sum-check protocol](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 
 ## Sources
 

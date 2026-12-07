@@ -18,7 +18,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Depends on
 
-- [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../../randomized-and-quantum-complexity/interactive-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
+- [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [BPP](../../../time-and-space-classes/time-and-space-complexity-classes/part-01/bpp.md)
 

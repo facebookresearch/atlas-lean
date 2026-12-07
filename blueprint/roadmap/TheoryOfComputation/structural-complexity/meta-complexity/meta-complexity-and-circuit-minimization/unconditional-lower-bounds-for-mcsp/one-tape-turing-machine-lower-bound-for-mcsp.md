@@ -29,7 +29,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-complexity/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
 ## Sources
 

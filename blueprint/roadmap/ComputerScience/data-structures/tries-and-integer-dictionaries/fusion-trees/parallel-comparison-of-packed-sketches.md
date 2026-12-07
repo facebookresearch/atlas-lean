@@ -9,7 +9,7 @@ Each field of the packed word holds $2^s + \mathrm{sketch}_i \ge t$ before subtr
 ## Depends on
 
 - [Significant bits and perfect sketch of a key set](perfect-sketch-of-a-key-set.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

@@ -18,9 +18,9 @@ Without one-way functions one can efficiently approximate, up to a constant fact
 
 ## Proof depends on
 
-- [Pairwise-independent hashing by affine maps over GF(2)](../../../counting-complexity/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
+- [Pairwise-independent hashing by affine maps over GF(2)](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/counting-and-the-polynomial-hierarchy/pairwise-independent-hashing-by-affine-maps.md)
 - [One-way function families](../../../structural-complexity/time-and-space-classes/time-and-space-complexity-classes/part-03/is-one-way-function.md)
-- [Stockmeyer: approximate counting of #P functions in BPP^NP](../../../counting-complexity/stockmeyer-approximate-counting.md)
+- [Stockmeyer: approximate counting of #P functions in BPP^NP](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/karp-luby-algorithm-for-dnf-counting/stockmeyer-approximate-counting.md)
 
 ## Sources
 

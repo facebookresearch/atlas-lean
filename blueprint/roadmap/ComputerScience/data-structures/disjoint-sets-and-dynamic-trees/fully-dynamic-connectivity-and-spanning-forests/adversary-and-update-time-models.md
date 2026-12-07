@@ -9,7 +9,7 @@ Let $\mathcal{A}$ be a randomized dynamic algorithm processing an online sequenc
 
 ## Depends on
 
-- [Dynamic graph problems](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
+- [Dynamic graph problems](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 - [Amortized cost of an operation](../../amortized-analysis/amortized-cost.md)
 - [Las Vegas and Monte Carlo algorithms](../../../randomized-algorithms/probabilistic-analysis-tools/las-vegas-and-monte-carlo-algorithms.md)
 

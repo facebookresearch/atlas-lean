@@ -19,13 +19,13 @@ The source states the theorem with the hypothesis that $\mathrm{CSP}(\Gamma)_{1,
 - [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/polymorphism-clone-of-a-finite-structure.md)
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-02/wnu-taylor-siggers-cyclic-operations.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
+- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
-- [MIP* is contained in RE](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
+- [The halting problem reduces to the entangled value gap problem](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/halting-problem-reduces-to-entangled-value-gap.md)
+- [MIP* is contained in RE](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/mip-star-is-contained-in-re.md)
 - [Bulatov and Zhuk: the CSP dichotomy theorem for finite templates](../../../../TheoryOfComputation/structural-complexity/cook-levin-and-np-theory/finite-domain-csp-dichotomy/part-01/bulatov-zhuk-csp-dichotomy-theorem.md)
 
 ## Expansion

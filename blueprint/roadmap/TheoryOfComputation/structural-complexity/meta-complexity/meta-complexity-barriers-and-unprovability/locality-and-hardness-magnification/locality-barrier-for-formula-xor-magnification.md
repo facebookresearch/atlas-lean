@@ -18,7 +18,7 @@ Item 1 is read off the magnification proof: it reduces an MCSP instance by parit
 
 - [Formula-XOR circuits and their local oracle extension](formula-xor-circuits.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
-- [Nondeterministic quasi-polynomial time](../../../../circuit-complexity/algorithmic-method-nqp-and-almost-everywhere-bounds/nqp-class.md)
+- [Nondeterministic quasi-polynomial time](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/algorithmic-method-nqp-and-almost-everywhere-bounds/nqp-class.md)
 
 ## Proof depends on
 

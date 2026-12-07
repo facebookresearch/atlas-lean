@@ -16,7 +16,7 @@ Suppose one-way functions do not exist. Then the probability $D(x)$ of a sample 
 ## Proof depends on
 
 - [Few strings have small complexity](../../../models-of-computation-and-computability/kolmogorov-complexity/incompressible-strings-and-kolmogorov-complexity/card-lt-two-pow.md)
-- [Stockmeyer: approximate counting of #P functions in BPP^NP](../../../counting-complexity/stockmeyer-approximate-counting.md)
+- [Stockmeyer: approximate counting of #P functions in BPP^NP](../../../randomized-counting-and-interactive-complexity/counting-and-modular-classes/karp-luby-algorithm-for-dnf-counting/stockmeyer-approximate-counting.md)
 
 ## Sources
 

@@ -4,8 +4,8 @@ A *De Morgan circuit* on $n$ inputs is a straight-line program whose gates are b
 
 ## Depends on
 
-- [Boolean gates](../../../circuit-complexity/boolean-circuits/boolean-gate.md)
-- [Shannon: most Boolean functions need exponential circuits](../../../circuit-complexity/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Boolean gates](../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/boolean-circuits/boolean-gate.md)
+- [Shannon: most Boolean functions need exponential circuits](../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
 ## Sources
 

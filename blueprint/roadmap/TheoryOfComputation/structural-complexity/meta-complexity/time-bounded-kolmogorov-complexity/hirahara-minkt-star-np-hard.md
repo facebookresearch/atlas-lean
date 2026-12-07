@@ -15,8 +15,8 @@ Reduce from $\mathrm{GapCMMSA}_{g,\varepsilon}$ with small soundness $\varepsilo
 
 ## Proof depends on
 
-- [Collective Minimum Monotone Satisfying Assignment (CMMSA)](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/collective-minimum-monotone-satisfying-assignment.md)
-- [Min-Rep reduction: Label Cover to CMMSA, and NP-hardness of GapCMMSA](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/label-cover-to-cmmsa-reduction.md)
+- [Collective Minimum Monotone Satisfying Assignment (CMMSA)](../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/two-prover-games-and-parallel-repetition/collective-minimum-monotone-satisfying-assignment.md)
+- [Min-Rep reduction: Label Cover to CMMSA, and NP-hardness of GapCMMSA](../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/two-prover-games-and-parallel-repetition/label-cover-to-cmmsa-reduction.md)
 - [Few strings have small time-bounded complexity](few-strings-have-small-time-bounded-complexity.md)
 
 ## Sources

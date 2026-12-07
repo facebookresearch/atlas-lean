@@ -24,8 +24,8 @@ The sources leave the constants unspecified. One explicit instantiation uses tha
 
 - [Learning size-s circuits from a dense property of functions with large circuit complexity](learning-from-a-property-useful-against-circuits.md)
 - [The CIKK learner's hypotheses are circuits of size $2^{O(g + e + \ell)}$ times the test size](cikk-learner-hypothesis-size.md)
-- [Razborov–Smolensky polynomial approximation of AC0[p]](../../../circuit-complexity/constant-depth-circuit-lower-bounds/razborovsmolensky-polynomial-approximation-of.md)
-- [Razborov: majority is not in AC0[mod 2]](../../../circuit-complexity/razborov-majority-not-in-ac0-mod-two.md)
+- [Razborov–Smolensky polynomial approximation of AC0[p]](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/constant-depth-circuit-lower-bounds/razborovsmolensky-polynomial-approximation-of.md)
+- [Razborov: majority is not in AC0[mod 2]](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/razborov-majority-not-in-ac0-mod-two.md)
 
 ## Sources
 

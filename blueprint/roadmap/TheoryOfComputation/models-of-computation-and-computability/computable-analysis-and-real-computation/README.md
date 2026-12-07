@@ -7,3 +7,4 @@ Blum–Shub–Smale real machines, real halting problems, computable curves, com
 - [Computability of conditional distributions](computability-of-conditional-distributions/README.md)
 - [Computable curves](computable-curves/README.md)
 - [Computable winning strategies](computable-winning-strategies/README.md)
+- [Coding](prefix-coding/README.md)

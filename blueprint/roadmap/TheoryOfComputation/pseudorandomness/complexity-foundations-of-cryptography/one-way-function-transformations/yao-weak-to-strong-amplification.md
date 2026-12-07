@@ -13,7 +13,7 @@ From an inverter $B$ for $F$ with success $\varepsilon$, build $A$ for $f$ that 
 
 ## Proof depends on
 
-- [Error reduction for BPP](../../../randomized-and-quantum-complexity/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
+- [Error reduction for BPP](../../../randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
 
 ## Sources
 

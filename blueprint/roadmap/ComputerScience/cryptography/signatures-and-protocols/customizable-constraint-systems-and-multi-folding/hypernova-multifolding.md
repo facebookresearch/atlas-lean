@@ -14,7 +14,7 @@ Completeness: the sum-check claim equals $\sum_j\gamma^{j}v_j$ by the previous l
 
 ## Proof depends on
 
-- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 
 ## Sources
 

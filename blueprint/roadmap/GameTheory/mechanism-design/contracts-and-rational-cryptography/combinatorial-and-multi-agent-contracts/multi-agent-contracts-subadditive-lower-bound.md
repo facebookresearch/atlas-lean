@@ -15,7 +15,7 @@ Give all agents the same cost and start from a symmetric subadditive reward func
 ## Proof depends on
 
 - [The multi-agent contract problem reduces to maximizing a set function](multi-agent-contract-set-function-reduction.md)
-- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 
