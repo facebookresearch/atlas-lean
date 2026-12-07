@@ -291,8 +291,7 @@ private theorem rho_triangles_at : ∀ z : Omega1_local, TrianglesAt z := by
   · have hCeq : ladderBelow z a ha = ladderBelow z b hbz :=
       ladderBelow_eq_of_step_eq hab hbz hs
     constructor
-    · let n := max (rho a b) (rho b z)
-      rw [rho_eq_of_lt ha]
+    · rw [rho_eq_of_lt ha]
       apply max_le
       · rw [hCeq]
         exact (ladderBelow_card_le_rho hbz).trans (le_max_right _ _)
@@ -322,8 +321,7 @@ private theorem rho_triangles_at : ∀ z : Omega1_local, TrianglesAt z := by
             (max_le
               (hxbnd.trans (le_max_right _ _))
               (le_max_left _ _))
-    · let n := max (rho a z) (rho b z)
-      have hbs : b ≤ sa := by
+    · have hbs : b ≤ sa := by
         rw [hs]
         exact le_step hbz
       rcases hbs.eq_or_lt with hba | hblt
@@ -524,9 +522,6 @@ private abbrev Key := ℕ ×ₗ ℕ
 private noncomputable def key (x z : Omega1_local) : Key :=
   toLex (rho x z, nu x (rho x z))
 
-private theorem key_fst (x z : Omega1_local) :
-    (ofLex (key x z)).1 = rho x z := rfl
-
 private theorem key_small_finite (z : Omega1_local) (q : Key) :
     {x | x < z ∧ key x z ≤ q}.Finite := by
   apply (rho_small_finite z (ofLex q).1).subset
@@ -563,10 +558,6 @@ private theorem key_injOn (z : Omega1_local) :
     have hsecond' : nu x (rho y z) = nu y (rho y z) := by
       simpa [hr] using hsecond
     exact (Nat.ne_of_lt hnu) hsecond'.symm
-
-private theorem key_ne {x y z : Omega1_local} (hxy : x < y) (hyz : y < z) :
-    key x z ≠ key y z := by
-  exact fun h => hxy.ne (key_injOn z (hxy.trans hyz) hyz h)
 
 private theorem key_eq_of_gt {x y z : Omega1_local} (hxy : x < y) (hyz : y < z)
     (hgt : key y z < key x z) :
