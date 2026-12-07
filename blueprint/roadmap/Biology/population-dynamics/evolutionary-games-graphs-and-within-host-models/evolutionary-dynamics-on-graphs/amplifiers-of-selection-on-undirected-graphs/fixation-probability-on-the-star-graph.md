@@ -10,6 +10,8 @@ Then
 
 $$\rho(r, S_N) = \frac{N-1}{N}\cdot\frac{h_l - 1}{h_c\,h_l^{\,N-1} - 1} + \frac1N\cdot\frac{h_c - 1}{h_c\,h_l^{\,N-1} - 1},$$
 
+where a mutant placed on a leaf fixes with probability $(h_l-1)/(h_c h_l^{N-1}-1)$ and one placed on the centre with probability $(h_c-1)/(h_c h_l^{N-1}-1)$.
+
 In the neutral case $r = 1$ we have $h_c = h_l = 1$ and both quotients are $0/0$; there, by symmetry of uniform placement, $\rho(1, S_N) = 1/N$, which is also the limit of the formula as $r \to 1$.
 
 For fixed $r > 1$ (the source states this approximation for advantageous mutants; for $0 < r < 1$ the ratio below does not tend to $1$, and at $r = 1$ the right-hand side is $0/0$)
