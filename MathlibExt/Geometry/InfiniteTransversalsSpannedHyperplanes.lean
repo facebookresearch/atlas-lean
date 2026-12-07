@@ -27,7 +27,8 @@ namespace MathlibExt.Geometry.InfiniteTransversalsSpannedHyperplanesWanted
 
 @[expose] public section
 
-/-! Source record `OWR-1183-011`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-1183-011`), CC BY 4.0. -/
 
 namespace ITSP
 
