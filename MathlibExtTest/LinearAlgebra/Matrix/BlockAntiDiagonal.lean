@@ -10,8 +10,10 @@ module
 
 import MathlibExt.LinearAlgebra.Matrix.BlockAntiDiagonal
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 import MathlibExt.LinearAlgebra.Matrix.SpectralRadiusMulComm
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -20,7 +22,10 @@ and two on the other (`L = (1 1)`, `M = (1 1)ᵀ`) is irreducible, with `ρ(L M)
 `ρ([[0, L], [M, 0]])² = 2`, so the hypothesis of the eigenvector theorem is satisfiable for
 rectangular blocks (non-vacuity witness); the spectral identity holds for the nilpotent
 `[[0, 1], [0, 0]]`; and with `1 × 1` zero blocks the matrix is reducible, as is the `1 × 1` zero
-matrix `L M`. -/
+matrix `L M`. The eigenpair `(2, (1, 1))` of `M L = [[1, 1], [1, 1]]`, whose eigenvalues are `0` and
+`2`, gives `ρ(M L) = 2` through `spectralRadius_eq_of_perron`, and the lemma applies to the
+eigenpair that `Matrix.IsIrreducible.perron_frobenius` gives for any irreducible matrix, whose
+spectral radius is then the eigenvalue of a positive eigenvector. -/
 
 open Matrix
 
@@ -97,6 +102,34 @@ example :
       (spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ))).toReal ^ 2 • y :=
   have h := exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂ isIrreducible_star
   ⟨h.1, h.2.2.2⟩
+
+/-- `spectralRadius_eq_of_perron` applies to the eigenpair `(2, (1, 1))` of the nonnegative
+`M L = [[1, 1], [1, 1]]`, whose characteristic polynomial is `μ (μ - 2)`: `ρ(M L) = 2`. -/
+example : spectralRadius ℂ ((M * L).map (algebraMap ℝ ℂ)) = ENNReal.ofReal 2 := by
+  refine spectralRadius_eq_of_perron (v := fun _ => 1) (fun i j => ?_) two_pos (fun _ => one_pos)
+    ?_ fun μ hμ => ?_
+  · rw [M_mul_L]
+    fin_cases i <;> fin_cases j <;> norm_num
+  · rw [M_mul_L]
+    ext i
+    fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_two]
+  · rw [M_mul_L, Matrix.det_fin_two] at hμ
+    simp at hμ
+    have h : μ * (μ - 2) = 0 := by linear_combination hμ
+    rcases mul_eq_zero.1 h with h0 | h2
+    · simp [h0]
+    · rw [sub_eq_zero.1 h2]
+      norm_num
+
+/-- Every irreducible real matrix `K`, on a nonempty finite index type, has a positive eigenvector
+for an eigenvalue `r > 0` that is its spectral radius: `spectralRadius_eq_of_perron` applies to the
+eigenpair that `Matrix.IsIrreducible.perron_frobenius` gives. -/
+example {k : Type} [Fintype k] [DecidableEq k] [Nonempty k] {K : Matrix k k ℝ}
+    (hK : K.IsIrreducible) :
+    ∃ r : ℝ, ∃ v : k → ℝ, 0 < r ∧ (∀ i, 0 < v i) ∧ K *ᵥ v = r • v ∧
+      spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) = ENNReal.ofReal r := by
+  obtain ⟨r, v, hr, hv, hKv, hbound⟩ := hK.perron_frobenius
+  exact ⟨r, v, hr, hv, hKv, spectralRadius_eq_of_perron hK.nonneg hr hv hKv hbound⟩
 
 /-! ### Boundary cases -/
 

@@ -73,155 +73,57 @@ theorem partialTotalStepCochain_g_comp_X₃Iso_hom_heq (p : ℕ) :
         (B.partialTotalStepCochainX₃Iso p).hom)
       (HomologicalComplex.extendMap
         (B.partialTotalRowQuotient p) ComplexShape.embeddingDownNat) := by
+  dsimp only [partialTotalStepCochainShortComplex,
+    partialTotalStepCochainX₃Iso]
+  rw [ShortComplex.map_g, Functor.mapIso_hom, eqToIso.hom, eqToHom_map]
+  refine (comp_eqToHom_heq _ _).trans ?_
   cases p with
-  | zero =>
-      apply heq_of_eq
-      let E := ComplexShape.embeddingDownNat.extendFunctor C
-      let R := B.partialTotalStepShortComplex 0
-      let hX₃ : R.X₃ = B.totalRow 0 :=
-        B.partialTotalStepShortComplex_X₃ 0
-      have hh : hX₃ = rfl := Subsingleton.elim _ _
-      have hEqToIso :
-          (eqToIso hX₃).hom = 𝟙 (B.totalRow 0) := by
-        rw [hh]
-        rfl
-      have hMapIso :
-          (E.mapIso (eqToIso hX₃)).hom =
-            𝟙 (E.obj (B.totalRow 0)) := by
-        change E.map (eqToIso hX₃).hom =
-          𝟙 (E.obj (B.totalRow 0))
-        rw [hEqToIso]
-        exact E.map_id R.X₃
-      have hMapG : E.map R.g =
-          E.map (B.partialTotalRowQuotient 0) := by
-        exact congrArg (fun f => E.map f)
-          B.partialTotalStepShortComplex_g_zero
-      dsimp only [partialTotalStepCochainShortComplex,
-        partialTotalStepCochainX₃Iso]
-      change E.map R.g ≫ (E.mapIso (eqToIso hX₃)).hom =
-        E.map (B.partialTotalRowQuotient 0)
-      rw [hMapG, hMapIso]
-      exact Category.comp_id _
-  | succ m =>
-      apply heq_of_eq
-      let E := ComplexShape.embeddingDownNat.extendFunctor C
-      let R := B.partialTotalStepShortComplex (m + 1)
-      let hX₃ : R.X₃ = B.totalRow (m + 1) :=
-        B.partialTotalStepShortComplex_X₃ (m + 1)
-      have hh : hX₃ = rfl := Subsingleton.elim _ _
-      have hEqToIso :
-          (eqToIso hX₃).hom = 𝟙 (B.totalRow (m + 1)) := by
-        rw [hh]
-        rfl
-      have hMapIso :
-          (E.mapIso (eqToIso hX₃)).hom =
-            𝟙 (E.obj (B.totalRow (m + 1))) := by
-        change E.map (eqToIso hX₃).hom =
-          𝟙 (E.obj (B.totalRow (m + 1)))
-        rw [hEqToIso]
-        exact E.map_id R.X₃
-      have hMapG : E.map R.g =
-          E.map (B.partialTotalRowQuotient (m + 1)) := by
-        exact congrArg (fun f => E.map f)
-          (B.partialTotalStepShortComplex_g_succ m)
-      dsimp only [partialTotalStepCochainShortComplex,
-        partialTotalStepCochainX₃Iso]
-      change E.map R.g ≫ (E.mapIso (eqToIso hX₃)).hom =
-        E.map (B.partialTotalRowQuotient (m + 1))
-      rw [hMapG, hMapIso]
-      exact Category.comp_id _
+  | zero => rw [partialTotalStepShortComplex_g_zero]; rfl
+  | succ m => rw [partialTotalStepShortComplex_g_succ]; rfl
 
-set_option backward.isDefEq.respectTransparency false in
+/-- Let `K` and `T` be complexes of shape `ComplexShape.down ℕ` over an abelian
+category `C`. For an equality `h : K = T`, `e = ComplexShape.embeddingDownNat` and
+`n : ℕ`, the component at `e.f n` of `extendMap (eqToHom h) e` is heterogeneously
+equal to `(T.extendXIso e rfl).inv`, and that of `extendMap (eqToHom h.symm) e` to
+`(T.extendXIso e rfl).hom`. -/
+private theorem extendMap_eqToHom_f_heq
+    {K T : HomologicalComplex C (ComplexShape.down ℕ)} (h : K = T) (n : ℕ) :
+    HEq ((HomologicalComplex.extendMap (eqToHom h) ComplexShape.embeddingDownNat).f
+        (ComplexShape.embeddingDownNat.f n))
+      (T.extendXIso ComplexShape.embeddingDownNat (i := n)
+        (i' := ComplexShape.embeddingDownNat.f n) rfl).inv ∧
+    HEq ((HomologicalComplex.extendMap (eqToHom h.symm) ComplexShape.embeddingDownNat).f
+        (ComplexShape.embeddingDownNat.f n))
+      (T.extendXIso ComplexShape.embeddingDownNat (i := n)
+        (i' := ComplexShape.embeddingDownNat.f n) rfl).hom := by
+  subst h
+  let e := ComplexShape.embeddingDownNat
+  have hK : (K.extend e).X (e.f n) = K.X n := by
+    change HomologicalComplex.extend.X K (e.r (e.f n)) = K.X n
+    rw [e.r_eq_some rfl]
+    rfl
+  have hIso : K.extendXIso e rfl = eqToIso hK := rfl
+  simp only [eqToHom_refl, HomologicalComplex.extendMap_id, HomologicalComplex.id_f]
+  rw [hIso, eqToIso.hom, eqToIso.inv]
+  exact ⟨(eqToHom_heq_id_cod _ _ hK.symm).symm, (eqToHom_heq_id_dom _ _ hK).symm⟩
+
 /-- Supported component of the inverse step-row cochain isomorphism. -/
 theorem partialTotalStepCochainX₃Iso_inv_f_heq (p n : ℕ) :
     HEq ((B.partialTotalStepCochainX₃Iso p).inv.f
       (ComplexShape.embeddingDownNat.f n))
       ((B.totalRow p).extendXIso
         ComplexShape.embeddingDownNat (i := n)
-          (i' := ComplexShape.embeddingDownNat.f n) rfl).hom := by
-  let e := ComplexShape.embeddingDownNat
-  let K := (B.partialTotalStepShortComplex p).X₃
-  let T := B.totalRow p
-  let hStep : K = T := by
-    simpa only [K, T] using B.partialTotalStepShortComplex_X₃ p
-  have hK : (K.extend e).X (e.f n) = K.X n := by
-    change HomologicalComplex.extend.X K (e.r (e.f n)) = K.X n
-    rw [e.r_eq_some rfl]
-    rfl
-  have hT : (T.extend e).X (e.f n) = T.X n := by
-    change HomologicalComplex.extend.X T (e.r (e.f n)) = T.X n
-    rw [e.r_eq_some rfl]
-    rfl
-  let hX : K.X n = T.X n :=
-    congr_fun (congr_arg HomologicalComplex.X hStep) n
-  have hTHom : (T.extendXIso e rfl).hom = eqToHom hT := by
-    dsimp only [HomologicalComplex.extendXIso,
-      HomologicalComplex.extend.XIso]
-    rfl
-  have hKInv : (K.extendXIso e rfl).inv = eqToHom hK.symm := by
-    dsimp only [HomologicalComplex.extendXIso,
-      HomologicalComplex.extend.XIso]
-    rfl
-  change HEq
-    ((HomologicalComplex.extendMap (eqToHom hStep.symm) e).f (e.f n))
-    ((T.extendXIso e rfl).hom)
-  rw [HomologicalComplex.extendMap_f (φ := eqToHom hStep.symm)
-    (e := e) rfl, HomologicalComplex.eqToHom_f, hTHom, hKInv]
-  have hConj :
-      HEq (eqToHom hT ≫ eqToHom hX.symm ≫ eqToHom hK.symm)
-        (eqToHom hX.symm) :=
-    (CategoryTheory.conj_eqToHom_iff_heq
-      (eqToHom hT ≫ eqToHom hX.symm ≫ eqToHom hK.symm)
-      (eqToHom hX.symm) hT hK).mp rfl
-  exact hConj.trans
-    ((CategoryTheory.eqToHom_heq_id_dom _ _ hX.symm).trans
-      (CategoryTheory.eqToHom_heq_id_cod _ _ hT).symm)
+          (i' := ComplexShape.embeddingDownNat.f n) rfl).hom :=
+  (extendMap_eqToHom_f_heq (B.partialTotalStepShortComplex_X₃ p) n).2
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Supported component of the forward step-row cochain isomorphism. -/
 theorem partialTotalStepCochainX₃Iso_hom_f_heq (p n : ℕ) :
     HEq ((B.partialTotalStepCochainX₃Iso p).hom.f
       (ComplexShape.embeddingDownNat.f n))
       ((B.totalRow p).extendXIso
         ComplexShape.embeddingDownNat (i := n)
-          (i' := ComplexShape.embeddingDownNat.f n) rfl).inv := by
-  let e := ComplexShape.embeddingDownNat
-  let K := (B.partialTotalStepShortComplex p).X₃
-  let T := B.totalRow p
-  let hStep : K = T := by
-    simpa only [K, T] using B.partialTotalStepShortComplex_X₃ p
-  have hK : (K.extend e).X (e.f n) = K.X n := by
-    change HomologicalComplex.extend.X K (e.r (e.f n)) = K.X n
-    rw [e.r_eq_some rfl]
-    rfl
-  have hT : (T.extend e).X (e.f n) = T.X n := by
-    change HomologicalComplex.extend.X T (e.r (e.f n)) = T.X n
-    rw [e.r_eq_some rfl]
-    rfl
-  let hX : K.X n = T.X n :=
-    congr_fun (congr_arg HomologicalComplex.X hStep) n
-  have hKHom : (K.extendXIso e rfl).hom = eqToHom hK := by
-    dsimp only [HomologicalComplex.extendXIso,
-      HomologicalComplex.extend.XIso]
-    rfl
-  have hTInv : (T.extendXIso e rfl).inv = eqToHom hT.symm := by
-    dsimp only [HomologicalComplex.extendXIso,
-      HomologicalComplex.extend.XIso]
-    rfl
-  change HEq
-    ((HomologicalComplex.extendMap (eqToHom hStep) e).f (e.f n))
-    ((T.extendXIso e rfl).inv)
-  rw [HomologicalComplex.extendMap_f (φ := eqToHom hStep)
-    (e := e) rfl, HomologicalComplex.eqToHom_f, hKHom, hTInv]
-  have hConj :
-      HEq (eqToHom hK ≫ eqToHom hX ≫ eqToHom hT.symm)
-        (eqToHom hX) :=
-    (CategoryTheory.conj_eqToHom_iff_heq
-      (eqToHom hK ≫ eqToHom hX ≫ eqToHom hT.symm)
-      (eqToHom hX) hK hT).mp rfl
-  exact hConj.trans
-    ((CategoryTheory.eqToHom_heq_id_cod _ _ hX).trans
-      (CategoryTheory.eqToHom_heq_id_dom _ _ hT.symm).symm)
+          (i' := ComplexShape.embeddingDownNat.f n) rfl).inv :=
+  (extendMap_eqToHom_f_heq (B.partialTotalStepShortComplex_X₃ p) n).1
 
 /-- Mapping-cone homology of the `p`th filtration step in bidegree `(p,q)`
 is canonically the homology of the signed `p`th row in total degree `p+q`.

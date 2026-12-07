@@ -6,18 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua
-/-
-Portions of this file are adapted from:
-
-`SyntheticGeometry/DifferentialCohesive/RelativeFunctorAdjunction.lean`,
-`SyntheticGeometry/DifferentialCohesive/RelativeFunctoriality.lean`, and
-`SyntheticGeometry/DifferentialCohesive/RelativeShapeFunctoriality.lean` (SyntheticGeometry):
-Copyright (c) 2026. All rights reserved.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Original author: @toskua.
--/
-
 module
 
 public import MathlibExt.CategoryTheory.Adjunction.PushoutPullback

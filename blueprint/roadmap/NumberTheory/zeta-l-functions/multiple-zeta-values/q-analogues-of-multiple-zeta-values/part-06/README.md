@@ -5,6 +5,8 @@
 - [Combinatorial form of Bradley–Zhao duality](bz-chain-sum-dual.md)
 - [Empty partial Schlesinger–Zudilin sum](sz-qmzvpartial-nil.md)
 - [Schlesinger–Zudilin coefficients from finite partial sums](coeff-sz-qmzv-eq-coeff-partial.md)
+- [Empty partial OOZ sum](ooz-qmzvpartial-nil.md)
+- [Coefficients of a nonempty OOZ-qMZV](coeff-ooz-qmzv-cons.md)
 - [The SZ dual index](sz-dual-index.md)
 - [The SZ dual of $(2)$](sz-dual-index-two.md)
 - [Bradley–Zhao dual index](bz-dual-index.md)

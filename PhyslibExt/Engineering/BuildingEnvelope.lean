@@ -70,6 +70,14 @@ noncomputable abbrev affineProfile (a b θ : ℝ) : ℝ :=
     affineProfile a b θ = (1 - θ) * a + θ * b :=
   AffineMap.lineMap_apply_ring a b θ
 
+/-- For `θ ∈ [0, 1]`, the affine profile lies between its endpoint
+values: `affineProfile a b θ ∈ Set.uIcc a b`, i.e.
+`min a b ≤ affineProfile a b θ ≤ max a b`. -/
+private lemma affineProfile_mem_uIcc (a b : ℝ) {θ : ℝ}
+    (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
+    affineProfile a b θ ∈ Set.uIcc a b :=
+  segment_eq_uIcc a b ▸ lineMap_mem_segment ℝ a b ⟨hθ0, hθ1⟩
+
 /-- Conservative one-layer no-supersaturation certificate.
 
 Let `psat` be a saturation-pressure curve, monotone on positive
@@ -89,25 +97,10 @@ lemma affine_no_supersaturation {psat : ℝ → ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     0 < affineProfile Tl Tr θ
       ∧ affineProfile pl pr θ ≤ psat (affineProfile Tl Tr θ) := by
-  have h1θ : 0 ≤ 1 - θ := by linarith
-  have hTl_min : min Tl Tr ≤ Tl := min_le_left _ _
-  have hTr_min : min Tl Tr ≤ Tr := min_le_right _ _
-  have h1 : (1 - θ) * min Tl Tr ≤ (1 - θ) * Tl :=
-    mul_le_mul_of_nonneg_left hTl_min h1θ
-  have h2 : θ * min Tl Tr ≤ θ * Tr :=
-    mul_le_mul_of_nonneg_left hTr_min hθ0
-  have hminT : min Tl Tr ≤ affineProfile Tl Tr θ := by
-    rw [affineProfile_apply]
-    linarith
-  have hpl : pl ≤ max pl pr := le_max_left _ _
-  have hpr : pr ≤ max pl pr := le_max_right _ _
-  have h3 : (1 - θ) * pl ≤ (1 - θ) * max pl pr :=
-    mul_le_mul_of_nonneg_left hpl h1θ
-  have h4 : θ * pr ≤ θ * max pl pr :=
-    mul_le_mul_of_nonneg_left hpr hθ0
-  have hP : affineProfile pl pr θ ≤ max pl pr := by
-    rw [affineProfile_apply]
-    linarith
+  have hminT : min Tl Tr ≤ affineProfile Tl Tr θ :=
+    (affineProfile_mem_uIcc Tl Tr hθ0 hθ1).1
+  have hP : affineProfile pl pr θ ≤ max pl pr :=
+    (affineProfile_mem_uIcc pl pr hθ0 hθ1).2
   have hmin_pos : 0 < min Tl Tr := lt_min hTl hTr
   have hTpos : 0 < affineProfile Tl Tr θ := lt_of_lt_of_le hmin_pos hminT
   have hmem_min : min Tl Tr ∈ Set.Ioi 0 := Set.mem_Ioi.mpr hmin_pos

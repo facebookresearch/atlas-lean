@@ -495,17 +495,8 @@ lemma hexagonalTransShellEvent_betaMean_eq_centeredFullMass
 
 lemma hexagonalTransBox_subset_double
     {n k : Nat} {x : Site 2} (hx : x ∈ box 2 n) (hkn : 2 * k < n) :
-    hexagonalTransBox (2 * k) x ⊆ box 2 (2 * n) := by
-  intro y hy i
-  have hyi : ((y - x) i).natAbs <= 2 * k := hy i
-  have hxi : (x i).natAbs <= n := hx i
-  have heq : y i = (y i - x i) + x i := by ring
-  calc
-    (y i).natAbs = ((y i - x i) + x i).natAbs := by rw [← heq]
-    _ <= (y i - x i).natAbs + (x i).natAbs := Int.natAbs_add_le _ _
-    _ = ((y - x) i).natAbs + (x i).natAbs := by simp [Pi.sub_apply]
-    _ <= 2 * k + n := Nat.add_le_add hyi hxi
-    _ <= 2 * n := by omega
+    hexagonalTransBox (2 * k) x ⊆ box 2 (2 * n) :=
+  triangularTransBox_subset_double hx hkn
 
 open scoped Classical in
 lemma hexagonalTransBox_outer_margin
@@ -514,19 +505,9 @@ lemma hexagonalTransBox_outer_margin
     hexagonalTransBoxIncl (hexagonalTransBox_subset_double hx hkn) y ∉
       hexagonalBoxShell (2 * n) (2 * n) := by
   intro hybdry
-  have hycoord := (Finset.mem_filter.mp hybdry).2.2
-  have hybox : y.1.1 ∈ box 2 (2 * n - 1) := by
-    intro i
-    have hyi : ((y.1.1 - x) i).natAbs <= 2 * k := y.2.1 i
-    have hxi : (x i).natAbs <= n := hx i
-    have heq : y.1.1 i = (y.1.1 i - x i) + x i := by ring
-    calc
-      (y.1.1 i).natAbs = ((y.1.1 i - x i) + x i).natAbs := by rw [← heq]
-      _ <= (y.1.1 i - x i).natAbs + (x i).natAbs := Int.natAbs_add_le _ _
-      _ = ((y.1.1 - x) i).natAbs + (x i).natAbs := by simp [Pi.sub_apply]
-      _ <= 2 * k + n := Nat.add_le_add hyi hxi
-      _ <= 2 * n - 1 := by omega
-  exact hycoord hybox
+  have hySite : y.1.1 ∈ vertexBoundary 2 (2 * n) := (Finset.mem_filter.mp hybdry).2
+  exact triangularTransBox_outer_margin hx hkn ⟨y.1.1, y.2.1⟩
+    (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hySite⟩)
 
 lemma hexagonal_adj_sub_right (x : Site 2) {y z : HexVertex}
     (hyz : hexagonalGraph.Adj y z) :
