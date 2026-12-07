@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/MultiplicativeSignMeanValueErdosProblem239Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9878a043147fb50156d499faf343bcd67b51ab12f63657062891ca14c4da067", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e9d640fe01f79f69fc0e816f442322871616d03c0f1887705737a0bed5de686c"}
+  ]
+}
