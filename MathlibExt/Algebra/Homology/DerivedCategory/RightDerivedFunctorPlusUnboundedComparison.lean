@@ -22,12 +22,18 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.KInjectiveRightDerived
 /-!
 # Bounded and unbounded right-derived functors
 
-Both functors compute on the same bounded-below complexes of injective objects.
-Their universal units therefore give a canonical natural comparison after
-including the bounded-below derived category into the unbounded derived category.
-The comparison preserves the actual unit and its factorization along maps of
-complexes. A Grothendieck abelian category supplies genuine unbounded existence
-through its functorial K-injective resolutions.
+Let C and D be abelian categories with derived categories, let C have enough
+injectives, and let F : C → D be additive. Assume that every integer-indexed
+cochain complex in C admits a quasi-isomorphism to a K-injective complex (`hC`).
+The bounded-below right derived functor and an unbounded right derived functor
+then compute on the same bounded-below complexes of injectives. Their units give
+a natural isomorphism after inclusion in the unbounded derived category.
+
+The comparison, unit, naturality and homology laws in `section Comparison` all
+use this resolution hypothesis and the specified unbounded functor and unit.
+They retain the factorization along cochain maps. In a Grothendieck abelian
+category the resolution hypothesis follows from existence of K-injective
+resolutions, giving the bounded-to-total specialization.
 -/
 
 @[expose] public section
@@ -44,8 +50,8 @@ variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
   [Abelian C] [Abelian D] [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
   (F : C ⥤ D) [F.Additive]
 
-/-- The unbounded unit restricted to bounded-below homotopy complexes, with the
-native localization and inclusion comparisons at its target. -/
+/-- Restrict the unbounded unit to bounded-below homotopy complexes and transport
+its target through `DerivedCategory.Plus.QhCompιIsoιCompQh`. -/
 def rightDerivedFunctorRestrictionUnit
     (RF : DerivedCategory C ⥤ DerivedCategory D)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -75,8 +81,9 @@ theorem rightDerivedFunctorRestrictionUnit_app
 
 variable [EnoughInjectives C]
 
-/-- The actual bounded-below right-derived unit after inclusion in the unbounded
-derived category. Its source is the same termwise functor used by the unbounded unit. -/
+/-- The bounded-below unit `F.rightDerivedFunctorPlusUnith`, followed by inclusion
+in the unbounded derived category. Its source is the same termwise functor as the
+unbounded unit. -/
 def rightDerivedFunctorPlusInclusionUnit :
     HomotopyCategory.Plus.ι C ⋙
         (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⟶
@@ -96,8 +103,8 @@ def rightDerivedFunctorPlusInclusionUnit :
     (Functor.associator DerivedCategory.Plus.Qh F.rightDerivedFunctorPlus
       DerivedCategory.Plus.ι).hom
 
-/-- On a bounded homotopy complex, the inclusion unit is the image of the native
-bounded-below unit under the inclusion functor. -/
+/-- On a bounded-below homotopy complex, the inclusion unit is the image of
+`F.rightDerivedFunctorPlusUnith` under the inclusion functor. -/
 theorem rightDerivedFunctorPlusInclusionUnit_app (K : HomotopyCategory.Plus C) :
     F.rightDerivedFunctorPlusInclusionUnit.app K =
       (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app K) := by
@@ -137,8 +144,10 @@ private theorem isKInjective_bounded_injective (I : HomotopyCategory.Plus C)
   letI : CochainComplex.IsStrictlyGE I.obj.as n := hn
   exact CochainComplex.isKInjective_of_injective I.obj.as n
 
-/-- The restriction of a genuine unbounded right derived functor is a right derived
-functor on bounded-below complexes: bounded injective models are K-injective. -/
+/-- If every cochain complex in C admits a quasi-isomorphism to a K-injective
+complex (`hC`), restricting the unbounded right derived functor `RF` gives a right
+derived functor on bounded-below complexes. Bounded-below complexes of injectives
+are K-injective. -/
 theorem rightDerivedFunctorRestriction_isRightDerivedFunctor
     (hC : ∀ K : CochainComplex C ℤ, ∃ (I : CochainComplex C ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q)
@@ -162,8 +171,10 @@ theorem rightDerivedFunctorRestriction_isRightDerivedFunctor
     T.isIso_rightDerivedUnit_app_of_isKInjective DerivedCategory.Qh RF α K.obj.as
   simpa only [rightDerivedFunctorRestrictionUnit_app] using h
 
-/-- The bounded and unbounded right-derived functors agree after inclusion, with
-the natural isomorphism determined by their actual universal units. -/
+/-- If every cochain complex in C admits a quasi-isomorphism to a K-injective
+complex (`hC`), `F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι` and
+`DerivedCategory.Plus.ι ⋙ RF` agree. Their universal units determine this natural
+isomorphism. -/
 def rightDerivedFunctorPlusUnboundedIso
     (hC : ∀ K : CochainComplex C ℤ, ∃ (I : CochainComplex C ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q)
@@ -177,6 +188,14 @@ def rightDerivedFunctorPlusUnboundedIso
   exact Functor.rightDerivedUnique _ _ F.rightDerivedFunctorPlusInclusionUnit
     (F.rightDerivedFunctorRestrictionUnit RF α) (HomotopyCategory.Plus.quasiIso C)
 
+/-!
+## Comparison under K-injective resolutions
+
+The comparison and its unit, naturality and homology laws assume `hC`: every
+cochain complex in C admits a quasi-isomorphism to a K-injective complex. The
+unbounded functor RF is equipped with the stated universal unit α.
+-/
+
 section Comparison
 
 variable
@@ -187,7 +206,7 @@ variable
       DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
 
-/-- The comparison commutes with the actual universal units as natural transformations. -/
+/-- The comparison commutes with the universal units as natural transformations. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusUnboundedIso_unit :
     F.rightDerivedFunctorPlusInclusionUnit ≫
@@ -200,8 +219,8 @@ theorem rightDerivedFunctorPlusUnboundedIso_unit :
       F.rightDerivedFunctorPlusInclusionUnit (HomotopyCategory.Plus.quasiIso C)
       (DerivedCategory.Plus.ι ⋙ RF) (F.rightDerivedFunctorRestrictionUnit RF α)
 
-/-- The component comparison carries the image of the native bounded unit to the
-unbounded unit at the same homotopy complex. -/
+/-- The component comparison carries the included bounded-below unit
+`F.rightDerivedFunctorPlusUnith` to the unbounded unit at the same homotopy complex. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusUnboundedIso_unit_app (K : HomotopyCategory.Plus C) :
     (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app K) ≫
@@ -236,7 +255,7 @@ theorem rightDerivedFunctorPlusUnboundedIso_map_unit
     (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app K) ≫ z) hn).trans
       ((Category.assoc _ _ _).symm.trans (htail.trans hα.symm))
 
-/-- The comparison is the unique natural map commuting with its two actual units. -/
+/-- The comparison is the unique natural map commuting with its two units. -/
 theorem rightDerivedFunctorPlusUnboundedIso_hom_unique
     (γ : F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι ⟶
       DerivedCategory.Plus.ι ⋙ RF)
@@ -248,7 +267,7 @@ theorem rightDerivedFunctorPlusUnboundedIso_hom_unique
     (hγ.trans (F.rightDerivedFunctorPlusUnboundedIso_unit hC RF α).symm)
 
 /-- Every integer-degree homology of the bounded model agrees naturally with the
-homology of the genuine unbounded right-derived model. -/
+homology of the unbounded right-derived model. -/
 def rightDerivedFunctorPlusUnboundedHomologyIso (n : ℤ) :
     F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       DerivedCategory.Plus.ι ⋙ RF ⋙ DerivedCategory.homologyFunctor D n :=
@@ -258,8 +277,8 @@ def rightDerivedFunctorPlusUnboundedHomologyIso (n : ℤ) :
       (DerivedCategory.homologyFunctor D n) ≪≫
     Functor.associator DerivedCategory.Plus.ι RF (DerivedCategory.homologyFunctor D n)
 
-/-- The native map from a termwise image to its bounded derived model, followed by
-the canonical comparison with the genuine unbounded model. -/
+/-- The cochain unit `F.rightDerivedFunctorPlusUnit` from the termwise image to the
+bounded-below derived model, followed by the comparison with the unbounded model. -/
 def rightDerivedFunctorPlusToUnbounded :
     (F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q) ⋙ DerivedCategory.Plus.ι ⟶
       DerivedCategory.Plus.Q ⋙ (DerivedCategory.Plus.ι ⋙ RF) :=
@@ -268,7 +287,8 @@ def rightDerivedFunctorPlusToUnbounded :
       DerivedCategory.Plus.ι).hom ≫
     whiskerLeft DerivedCategory.Plus.Q (F.rightDerivedFunctorPlusUnboundedIso hC RF α).hom
 
-/-- The comparison map from a termwise image uses the actual native cochain unit. -/
+/-- The component of the termwise-to-unbounded comparison factors through
+`F.rightDerivedFunctorPlusUnit` and the bounded-to-unbounded isomorphism. -/
 theorem rightDerivedFunctorPlusToUnbounded_app (K : CochainComplex.Plus C) :
     (F.rightDerivedFunctorPlusToUnbounded hC RF α).app K =
       (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnit.app K) ≫
@@ -277,7 +297,7 @@ theorem rightDerivedFunctorPlusToUnbounded_app (K : CochainComplex.Plus C) :
   simp only [rightDerivedFunctorPlusToUnbounded, NatTrans.comp_app,
     whiskerLeft_app, whiskerRight_app, Functor.associator_hom_app, Category.id_comp]
 
-/-- Actual maps of cochain complexes commute with the termwise-to-unbounded comparison. -/
+/-- maps of cochain complexes commute with the termwise-to-unbounded comparison. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusToUnbounded_naturality
     {K L : CochainComplex.Plus C} (q : K ⟶ L) :
@@ -314,8 +334,9 @@ private theorem comparison_fourFactors {E : Type*} [Category E]
   simp only [Category.assoc]
   rw [hn, ← Category.assoc u j, hu]
 
-/-- On a bounded cochain complex the termwise comparison is the actual unbounded
-unit, transported by the native homotopy and derived localization comparisons. -/
+/-- On a bounded-below cochain complex, the termwise comparison is the unbounded
+unit transported through `DerivedCategory.quotientCompQhIso` and
+`F.mapHomotopyCategoryFactors`. -/
 theorem rightDerivedFunctorPlusToUnbounded_cochain_unit (K : CochainComplex.Plus C) :
     (F.rightDerivedFunctorPlusToUnbounded hC RF α).app K =
       (DerivedCategory.quotientCompQhIso D).inv.app
@@ -401,8 +422,9 @@ section Grothendieck
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/-- The canonical total right-derived functor supplied by the actual K-injective
-factory restricts to the native bounded-below right-derived functor. -/
+/-- In a Grothendieck abelian category, the total right derived functor of F on
+the unbounded derived category, restricted to bounded-below complexes, is naturally
+isomorphic to `F.rightDerivedFunctorPlus` after inclusion, compatibly with their units. -/
 def rightDerivedFunctorPlusTotalIso :
     F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι ≅
       DerivedCategory.Plus.ι ⋙
@@ -415,7 +437,7 @@ def rightDerivedFunctorPlusTotalIso :
     ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
       DerivedCategory.Qh (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)))
 
-/-- The canonical bounded-to-total comparison preserves the actual total-derived unit. -/
+/-- The canonical bounded-to-total comparison preserves the total-derived unit. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusTotalIso_unit_app (K : HomotopyCategory.Plus C) :
     (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app K) ≫

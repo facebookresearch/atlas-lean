@@ -23,11 +23,15 @@ public import MathlibExt.Algebra.Homology.KInjective.FunctorialResolution
 /-!
 # Computing right derived functors on K-injective complexes
 
-A K-injective complex is a terminal computing object for a pointwise right
-derived functor. Actual quasi-isomorphisms into K-injective complexes therefore
-give pointwise existence, and the universal unit is invertible on those models.
-The functorial resolution in a Grothendieck abelian category supplies the
-replacement data without a boundedness or cohomological-dimension assumption.
+A K-injective complex is a terminal computing object for pointwise right
+derivation with respect to quasi-isomorphisms. If every cochain complex admits
+a quasi-isomorphism to a K-injective complex, every functor on the homotopy
+category has a pointwise right derived functor. Its universal unit is invertible
+on K-injective complexes. Grothendieck abelian categories satisfy this resolution
+hypothesis without a boundedness or cohomological-dimension assumption.
+
+For K-injective resolutions, see N. Spaltenstein, "Resolutions of unbounded
+complexes", Compositio Mathematica 65 (1988), 121–154.
 -/
 
 @[expose] public section
@@ -81,8 +85,9 @@ private theorem pointwiseAtKInjective
     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).Q _]
   exact ⟨_, colimitOfDiagramTerminal (terminalKInjectiveIndex _ I) _⟩
 
-/-- Actual quasi-isomorphisms into K-injective complexes give pointwise right
-derived functors for every functor on the homotopy category. -/
+/-- If every cochain complex admits a quasi-isomorphism to a K-injective complex,
+every functor on the homotopy category has a pointwise right derived functor with
+respect to quasi-isomorphisms. -/
 theorem hasPointwiseRightDerivedFunctor_of_exists_kInjective_resolutions
     {C : Type uC} [Category.{vC} C] [Abelian C]
     {H : Type uH} [Category.{vH} H]
@@ -99,8 +104,9 @@ theorem hasPointwiseRightDerivedFunctor_of_exists_kInjective_resolutions
     (by rwa [HomotopyCategory.quotient_map_mem_quasiIso_iff])]
   exact pointwiseAtKInjective F I
 
-/-- The universal right-derived unit is invertible at a K-injective complex.
-The conclusion follows from the terminal index computing the pointwise Kan extension. -/
+/-- For a functor with pointwise right derivation, its universal unit is invertible
+at a K-injective complex. That complex is a terminal computing index for the
+pointwise Kan extension. -/
 theorem isIso_rightDerivedUnit_app_of_isKInjective
     {C : Type uC} [Category.{vC} C] [Abelian C]
     {D : Type uD} [Category.{vD} D] {H : Type uH} [Category.{vH} H]
@@ -127,8 +133,9 @@ theorem isIso_rightDerivedUnit_app_of_isKInjective
       (Category.comp_id _))
   exact hunit ▸ hIso
 
-/-- The existing functorial K-injective resolution supplies pointwise right
-derivation on the entire homotopy category of a Grothendieck abelian category. -/
+/-- In a Grothendieck abelian category, every functor on the homotopy category has
+a pointwise right derived functor with respect to quasi-isomorphisms, since every
+cochain complex admits a K-injective resolution. -/
 instance hasPointwiseRightDerivedFunctor_of_isGrothendieckAbelian
     {C : Type uC} [Category.{vC} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
     {H : Type uH} [Category.{vH} H]
