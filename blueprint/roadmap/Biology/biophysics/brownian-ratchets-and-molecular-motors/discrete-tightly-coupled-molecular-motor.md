@@ -25,11 +25,13 @@ $$r(F) = \frac{2 D_{\mathrm{eff}}(F)}{d\, v(F)} = \coth\!\left(\frac{\beta(\Delt
 
 and for $0 < F < F_{\mathrm{stall}}$ the thermodynamic mechanical efficiency is $\eta(F) = F v(F) / (\Delta\mu\, v(F) / d) = F d / \Delta\mu < 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
 
