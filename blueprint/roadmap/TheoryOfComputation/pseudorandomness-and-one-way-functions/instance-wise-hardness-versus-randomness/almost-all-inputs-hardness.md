@@ -6,7 +6,9 @@ We say that $f$ **cannot be computed in probabilistic time $T$ on almost all inp
 
 This is stronger than the usual requirement that $A$ fail on at least one input of each large length. The infinitely-often variant asks for an infinite set $S\subseteq\mathbb{N}$ such that every $T$-time $A$ fails on every $x$ with $|x|\in S$ and $|x|$ large enough. Hardness for a distribution family $\{X_n\}$ with success bound $\mu$ means that $\Pr_{x\sim X_n}[A \text{ computes } f \text{ on } x]\le\mu$ for all large $n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 
