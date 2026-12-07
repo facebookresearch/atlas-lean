@@ -17,18 +17,18 @@ Writing $P_d$ for the induced prior probability of $d$ delimited species, the va
 
 Under Prior 1, for every $s \ge 3$, $P_1 = P_2 = P_s$.
 
-## Depends on
+## Expansion
+
+Every guide tree has exactly one representation with $U = \varnothing$ (one species), exactly one with $U$ equal to the root alone (two species), and exactly one with $U$ equal to all internal nodes ($s$ species). Under Prior 1 each of the three classes therefore receives total weight $(2s-3)!!$, which proves $P_1 = P_2 = P_s$. For $s = 4$ the 12 caterpillar guide trees generate 4 representations each and the 3 balanced trees generate 5 each, so the Prior 1 normalizing constant is $12 \cdot 4 + 3 \cdot 5 = 63$; under Prior 0 the fully resolved balanced tree has 2 labelled histories, giving $Z = 12 \cdot 4 + 3 \cdot 6 = 66$. Both priors put the same mass on the several representations of one biological model (for instance the one-species model appears once per guide tree), and both favour fewer species than a uniform prior over the 7, 41, 346 and 3797 distinct models for $s = 3, 4, 5, 6$, or than a uniform prior over the $5, 15, 52, 203$ delimitations (Bell numbers). Under the multispecies coalescent the posterior then weights each representation by its marginal likelihood, integrated over population sizes $\theta$, divergence times $\tau$ and the gene trees.
+
+Statement prerequisites:
 
 - [Rooted binary species tree with branch lengths](../../../coalescent-theory/multispecies-coalescent/species-tree.md)
 - [Ranked labeled history](../../../coalescent-theory/ranked-labeled-histories-of-coalescent-trees/ranked-history.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Schröder's count of rooted binary phylogenetic trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-rooted-binary-tree.md)
-
-## Expansion
-
-Every guide tree has exactly one representation with $U = \varnothing$ (one species), exactly one with $U$ equal to the root alone (two species), and exactly one with $U$ equal to all internal nodes ($s$ species). Under Prior 1 each of the three classes therefore receives total weight $(2s-3)!!$, which proves $P_1 = P_2 = P_s$. For $s = 4$ the 12 caterpillar guide trees generate 4 representations each and the 3 balanced trees generate 5 each, so the Prior 1 normalizing constant is $12 \cdot 4 + 3 \cdot 5 = 63$; under Prior 0 the fully resolved balanced tree has 2 labelled histories, giving $Z = 12 \cdot 4 + 3 \cdot 6 = 66$. Both priors put the same mass on the several representations of one biological model (for instance the one-species model appears once per guide tree), and both favour fewer species than a uniform prior over the 7, 41, 346 and 3797 distinct models for $s = 3, 4, 5, 6$, or than a uniform prior over the $5, 15, 52, 203$ delimitations (Bell numbers). Under the multispecies coalescent the posterior then weights each representation by its marginal likelihood, integrated over population sizes $\theta$, divergence times $\tau$ and the gene trees.
 
 ## Sources
 
