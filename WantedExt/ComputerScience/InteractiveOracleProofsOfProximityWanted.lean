@@ -81,7 +81,8 @@ noncomputable def execution {F A C : Type*} {n : ℕ}
     PMF (Bool × Finset (OracleLocation n)) :=
   run f P v (fun i => Fin.elim0 i) [] ∅
 
-/-- Relative Hamming distance on a domain of size `n`; the IOPP definition requires `0 < n`. -/
+/-- Relative Hamming distance on a domain of size `n`: for `0 < n`, the number of coordinates
+where the two words differ, divided by `n`. The IOPP definition requires `0 < n`. -/
 noncomputable def relativeDistance {F : Type*} [DecidableEq F] {n : ℕ} (f g : Fin n → F) : ℝ :=
   (hammingDist f g : ℝ) / n
 
@@ -98,8 +99,9 @@ universally over cheating provers. Queries count distinct locations across the i
 prover oracle: repeated reads count once, and coordinates in different messages count separately.
 
 The finite nonempty evaluation domain `L` is enumerated injectively by `α : Fin n → F`.
-The reused `code α d` has the strict polynomial degree bound `degree < d`, and its rate is
-`ρ = d / n`. The nonempty-domain convention makes relative Hamming distance a normalized
+The reused `code α d` has the strict polynomial degree bound `degree < d` with `d ≤ n`, and
+its rate is `ρ = d / n ≤ 1`. The soundness error `ε` is nonnegative.
+The nonempty-domain convention makes relative Hamming distance a normalized
 fraction of coordinates. Oracle messages have finite prescribed lengths and alphabet `A`;
 challenges lie in `C`.
 The well-founded verifier computation models terminating interaction with private fair coins;
@@ -113,7 +115,7 @@ with Fewer Queries", CRYPTO 2024, IACR ePrint 2024/390. -/
 def_wanted interactiveOracleProofsOfProximity
     {F A C : Type*} [Field F] [DecidableEq F] {n d : ℕ}
     (α : Fin n → F) (hα : Function.Injective α) (hn : 0 < n)
-    (ρ δ ε : ℝ) (hρ : ρ = (d : ℝ) / n) (q : ℕ) :
+    (hd : d ≤ n) (ρ δ ε : ℝ) (hρ : ρ = (d : ℝ) / n) (hε : 0 ≤ ε) (q : ℕ) :
     {S : Set (Verifier F A C n []) // ∀ v, v ∈ S ↔
       (∀ f : Fin n → F, f ∈ code α d →
         ∃ P : Prover A C, ((execution v f P).map Prod.fst) true = 1) ∧
