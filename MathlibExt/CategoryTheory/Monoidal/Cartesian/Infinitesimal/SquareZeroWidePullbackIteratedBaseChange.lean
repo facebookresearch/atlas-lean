@@ -62,15 +62,15 @@ private theorem isRingHom_of_binary_legs {P Q X Y Z : RingObjCat C}
       add_hom := PullbackCone.IsLimit.hom_ext lim (ha l) (ha r)
       mul_hom := PullbackCone.IsLimit.hom_ext lim (hm l) (hm r) }
 
+local notation "carrierCone[" cone "]" =>
+  (WidePullbackCone.mk (RingObjCat.Hom.hom (WidePullbackCone.base cone))
+    (fun j ↦ RingObjCat.Hom.hom (WidePullbackCone.π cone j))
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition cone j)))
+
 section Supplied
 
 variable {J : Type w} {B B' : RingObjCat C} {R S : J → RingObjCat C}
   {f : ∀ j, R j ⟶ B} {d : ∀ j, S j ⟶ B'}
-
-/-- The carrier cone with exactly the projections of the supplied ring cone. -/
-abbrev wideRingCarrierCone (s : WidePullbackCone f) : WidePullbackCone (fun j ↦ U[f j]) :=
-  WidePullbackCone.mk U[s.base] (fun j ↦ U[s.π j])
-    (fun j ↦ congrArg RingObjCat.Hom.hom (s.condition j))
 
 /-- The supplied binary pullback cones on the wide cone point and each factor, with
 commuting maps between the two wide ring cones. Limit witnesses refer to the carrier cones. -/
@@ -90,24 +90,15 @@ structure WideRingBaseChange (s : WidePullbackCone f) (t : WidePullbackCone d) (
   /-- Projection to an old factor commutes with the supplied comparison legs. -/
   compatible : ∀ j, t.π j ≫ factor j = total ≫ s.π j
 
-variable {s : WidePullbackCone f} {t : WidePullbackCone d} {g : B' ⟶ B}
-  (z : WideRingBaseChange s t g)
-  [HasDisk[B.X]] [HasDisk[B'.X]] [HasDisk[t.pt.X]]
-  [∀ j, HasDisk[(R j).X]] [∀ j, HasDisk[(S j).X]]
-  [HasWidePullback D[B.X] (fun j ↦ D[(R j).X]) (fun j ↦ disk[f j])]
-  [HasWidePullback D[B'.X] (fun j ↦ D[(S j).X]) (fun j ↦ disk[d j])]
-  [HasPullback (WidePullback.base (fun j ↦ disk[f j])) (disk[g])]
-
-/-- The one-step disk base-change comparison on the supplied ring cones. -/
-abbrev WideRingBaseChange.diskIso (lim : IsLimit (wideRingCarrierCone s)) :
-    widePullback D[B'.X] (fun j ↦ D[(S j).X]) (fun j ↦ disk[d j]) ≅
-    pullback (WidePullback.base (fun j ↦ disk[f j])) (disk[g]) :=
-  diskWideBaseChangeIso (fun j ↦ congrArg RingObjCat.Hom.hom (s.condition j)) lim
-    z.totalComm z.totalLimit z.factorComm z.factorLimit
-    (fun j ↦ congrArg RingObjCat.Hom.hom (t.condition j))
-    (fun j ↦ congrArg RingObjCat.Hom.hom (z.compatible j))
-
 end Supplied
+
+local notation "compare[" src "," dst "," changeData "," lim "]" =>
+  (diskWideBaseChangeIso
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition src j)) lim
+    (WideRingBaseChange.totalComm changeData) (WideRingBaseChange.totalLimit changeData)
+    (WideRingBaseChange.factorComm changeData) (WideRingBaseChange.factorLimit changeData)
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition dst j))
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WideRingBaseChange.compatible changeData j)))
 
 private def pasteRingIso {X Y Z Z' P Q V : RingObjCat C}
     (f : X ⟶ Z) (g : Y ⟶ Z) (g' : Z' ⟶ Y)
@@ -283,10 +274,10 @@ variable [HasPullback (WidePullback.base (fun j : J ↦ disk[f₀ j])) (disk[g�
   [HasPullback (pullback.snd (WidePullback.base (fun j : J ↦ disk[f₀ j])) (disk[g₁]))
     (disk[g₂])]
   [HasPullback (WidePullback.base (fun j : J ↦ disk[f₀ j])) (disk[g₂ ≫ g₁])]
-  (lim₀ : IsLimit (wideRingCarrierCone s₀)) (lim₁ : IsLimit (wideRingCarrierCone s₁))
+  (lim₀ : IsLimit carrierCone[s₀]) (lim₁ : IsLimit carrierCone[s₁])
 
 private theorem comparison_snd (z : WideRingBaseChange s₀ s₁ g₁) :
-    (z.diskIso lim₀).hom ≫ pullback.snd b₀ (disk[g₁]) = b₁ :=
+    (compare[s₀, s₁, z, lim₀]).hom ≫ pullback.snd b₀ (disk[g₁]) = b₁ :=
   diskWideBaseChangeIso_hom_snd _ _ _ _ _ _ _ _
 
 /-- The successive one-step comparisons followed by the native binary pullback
@@ -294,27 +285,27 @@ pasting map and the transport along functoriality of the disk maps. -/
 def diskWideIteratedBaseChangeHom :
     @widePullback J C _ D[B₂.X] (fun j ↦ D[(R₂ j).X]) (fun j ↦ disk[f₂ j]) wide₂ ⟶
       pullback (WidePullback.base (fun j : J ↦ disk[f₀ j])) (disk[g₂ ≫ g₁]) :=
-  (z₂.diskIso lim₁).hom ≫ nativeDiskPaste b₀ (disk[g₁]) (disk[g₂]) (disk[g₂ ≫ g₁])
-    b₁ (z₁.diskIso lim₀).hom (comparison_snd lim₀ z₁) (map_comp U[g₂] U[g₁]).symm
+  (compare[s₁, s₂, z₂, lim₁]).hom ≫ nativeDiskPaste b₀ (disk[g₁]) (disk[g₂]) (disk[g₂ ≫ g₁])
+    b₁ (compare[s₀, s₁, z₁, lim₀]).hom (comparison_snd lim₀ z₁) (map_comp U[g₂] U[g₁]).symm
 
 /-- Successive and direct disk base change agree after transport by the original
 pasted factor maps. The final base projection is retained even for an empty family. -/
 theorem diskWideBaseChange_paste :
-    diskWideBaseChangePasteMap z₁ z₂ z₃ ≫ (z₃.diskIso lim₀).hom =
+    diskWideBaseChangePasteMap z₁ z₂ z₃ ≫ (compare[s₀, s₃, z₃, lim₀]).hom =
       diskWideIteratedBaseChangeHom z₁ z₂ lim₀ lim₁ := by
   let a := diskWideBaseChangePasteMap z₁ z₂ z₃
-  let left := a ≫ (z₃.diskIso lim₀).hom
+  let left := a ≫ (compare[s₀, s₃, z₃, lim₀]).hom
   let right := diskWideIteratedBaseChangeHom z₁ z₂ lim₀ lim₁
   let fst := pullback.fst b₀ (disk[g₂ ≫ g₁])
   let snd := pullback.snd b₀ (disk[g₂ ≫ g₁])
   have hl : left ≫ snd = b₂ := by
-    change (a ≫ (z₃.diskIso lim₀).hom) ≫ snd = b₂
-    have hd : (z₃.diskIso lim₀).hom ≫ snd = b₃ :=
+    change (a ≫ (compare[s₀, s₃, z₃, lim₀]).hom) ≫ snd = b₂
+    have hd : (compare[s₀, s₃, z₃, lim₀]).hom ≫ snd = b₃ :=
       diskWideBaseChangeIso_hom_snd _ _ _ _ _ _ _ _
     rw [Category.assoc, hd]
     exact WidePullback.lift_base _ _ _ _
   have hr : right ≫ snd = b₂ := by
-    have hd : (z₂.diskIso lim₁).hom ≫ pullback.snd b₁ (disk[g₂]) = b₂ :=
+    have hd : (compare[s₁, s₂, z₂, lim₁]).hom ≫ pullback.snd b₁ (disk[g₂]) = b₂ :=
       diskWideBaseChangeIso_hom_snd _ _ _ _ _ _ _ _
     change diskWideIteratedBaseChangeHom z₁ z₂ lim₀ lim₁ ≫
       pullback.snd b₀ (disk[g₂ ≫ g₁]) = b₂
@@ -324,13 +315,13 @@ theorem diskWideBaseChange_paste :
   · change left ≫ fst = right ≫ fst
     apply WidePullback.hom_ext (diskArrows f₀)
     · intro j
-      have hd₃ : (z₃.diskIso lim₀).hom ≫ fst ≫ wideFactorOf f₀ j =
+      have hd₃ : (compare[s₀, s₃, z₃, lim₀]).hom ≫ fst ≫ wideFactorOf f₀ j =
           wideFactorOf f₃ j ≫ disk[z₃.factor j] :=
         diskWideBaseChangeIso_hom_π _ _ _ _ _ _ _ _ j
-      have hd₁ : (z₁.diskIso lim₀).hom ≫ pullback.fst b₀ (disk[g₁]) ≫ wideFactorOf f₀ j =
+      have hd₁ : (compare[s₀, s₁, z₁, lim₀]).hom ≫ pullback.fst b₀ (disk[g₁]) ≫ wideFactorOf f₀ j =
           wideFactorOf f₁ j ≫ disk[z₁.factor j] :=
         diskWideBaseChangeIso_hom_π _ _ _ _ _ _ _ _ j
-      have hd₂ : (z₂.diskIso lim₁).hom ≫ pullback.fst b₁ (disk[g₂]) ≫ wideFactorOf f₁ j =
+      have hd₂ : (compare[s₁, s₂, z₂, lim₁]).hom ≫ pullback.fst b₁ (disk[g₂]) ≫ wideFactorOf f₁ j =
           wideFactorOf f₂ j ≫ disk[z₂.factor j] :=
         diskWideBaseChangeIso_hom_π _ _ _ _ _ _ _ _ j
       have he : disk[k j] ≫ disk[z₃.factor j] =

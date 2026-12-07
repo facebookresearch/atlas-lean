@@ -27,6 +27,19 @@ namespace SquareZeroWidePullbackIteratedBaseChangeTest
 
 attribute [local instance] PointwiseRingTest.typeCommRingObj
 
+local notation "carrierCone[" cone "]" =>
+  (WidePullbackCone.mk (RingObjCat.Hom.hom (WidePullbackCone.base cone))
+    (fun j ↦ RingObjCat.Hom.hom (WidePullbackCone.π cone j))
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition cone j)))
+
+local notation "compare[" src "," dst "," changeData "," lim "]" =>
+  (diskWideBaseChangeIso
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition src j)) lim
+    (WideRingBaseChange.totalComm changeData) (WideRingBaseChange.totalLimit changeData)
+    (WideRingBaseChange.factorComm changeData) (WideRingBaseChange.factorLimit changeData)
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WidePullbackCone.condition dst j))
+    (fun j ↦ congrArg RingObjCat.Hom.hom (WideRingBaseChange.compatible changeData j)))
+
 private abbrev internalObj (A : CommRingCat) := RingObjCat.mk (C := Type) A
 private def internal {A B : CommRingCat} (f : A ⟶ B) : internalObj A ⟶ internalObj B where
   hom := ↾fun x ↦ f.hom x
@@ -75,7 +88,7 @@ private def canonical (f : ∀ j, A j ⟶ B) : Model f where
     exact (compatible_mem _).mp x.property j
 
 private def canonicalLimit (f : ∀ j, A j ⟶ B) :
-    IsLimit (wideRingCarrierCone (canonical f).cone) := by
+    IsLimit carrierCone[(canonical f).cone] := by
   refine WidePullbackCone.IsLimit.mk _ (fun s ↦ ↾fun x ↦ ⟨(s.base x, fun j ↦ s.π j x),
     (compatible_mem _).mpr fun j ↦ congrArg (fun k : s.pt ⟶ B ↦ k x) (s.condition j)⟩) ?_ ?_ ?_
   · intro s
@@ -114,8 +127,8 @@ private abbrev changedData : WideRingBaseChange m.cone (changed m g).cone (inter
   factorLimit j := (Types.pullbackLimitCone (internal (f j)).hom (internal g).hom).isLimit
   compatible _ := RingObjCat.hom_ext rfl
 
-private def changedLimit (hm : IsLimit (wideRingCarrierCone m.cone)) :
-    IsLimit (wideRingCarrierCone (changed m g).cone) := by
+private def changedLimit (hm : IsLimit carrierCone[m.cone]) :
+    IsLimit carrierCone[(changed m g).cone] := by
   let old (s : WidePullbackCone (fun j ↦ (internal (newLeg (f := f) g j)).hom)) : s.pt ⟶ m.point :=
     WidePullbackCone.IsLimit.lift hm (s.base ≫ (internal g).hom)
       (fun j ↦ s.π j ≫ (internal (factorCone (f := f) g j).fst).hom) (by
@@ -223,7 +236,7 @@ private def input : Unit ⟶ Q₂ J := WidePullback.lift finalPoint
     rfl)
 
 private abbrev directPath (J : Type) := diskWideBaseChangePasteMap (z₁ J) (z₂ J) (z₃ J) ≫
-  ((z₃ J).diskIso (lim₀ J)).hom
+  (compare[(m₀ J).cone, (m₃ J).cone, z₃ J, lim₀ J]).hom
 private abbrev iteratedPath (J : Type) := diskWideIteratedBaseChangeHom
   (z₁ J) (z₂ J) (lim₀ J) (lim₁ J)
 
@@ -244,7 +257,7 @@ private theorem sourceValue (j : J) :
 private theorem directFactor (j : J) :
     (input values sq agree ≫ directPath J ≫ oldFst J ≫ WidePullback.π fs₀ j ≫ ι (A₀ : Type)) () =
       values j := by
-  let e := (z₃ J).diskIso (lim₀ J)
+  let e := compare[(m₀ J).cone, (m₃ J).cone, z₃ J, lim₀ J]
   let a₃ := map ((z₃ J).factor j).hom
   have he : e.hom ≫ oldFst J ≫ WidePullback.π fs₀ j = WidePullback.π fs₃ j ≫ a₃ :=
     diskWideBaseChangeIso_hom_π _ _ _ _ _ _ _ _ j
@@ -264,8 +277,8 @@ private theorem directFactor (j : J) :
 private theorem iteratedFactor (j : J) :
     (input values sq agree ≫ iteratedPath J ≫ oldFst J ≫ WidePullback.π fs₀ j ≫ ι (A₀ : Type)) () =
       values j := by
-  let e₁ := (z₁ J).diskIso (lim₀ J)
-  let e₂ := (z₂ J).diskIso (lim₁ J)
+  let e₁ := compare[(m₀ J).cone, (m₁ J).cone, z₁ J, lim₀ J]
+  let e₂ := compare[(m₁ J).cone, (m₂ J).cone, z₂ J, lim₁ J]
   let arrows₁ := fun j : J ↦ map (internal (newLeg (f := f₀) g₁ j)).hom
   have h₁ : e₁.hom ≫ pullback.fst (b₀ J) (map (internal g₁).hom) ≫ WidePullback.π fs₀ j =
       WidePullback.π arrows₁ j ≫ map ((z₁ J).factor j).hom :=
@@ -284,7 +297,7 @@ private theorem iteratedFactor (j : J) :
 
 private theorem directBase :
     (input values sq agree ≫ directPath J ≫ newSnd J ≫ ι (B₂ : Type)) () = 30 := by
-  let e := (z₃ J).diskIso (lim₀ J)
+  let e := compare[(m₀ J).cone, (m₃ J).cone, z₃ J, lim₀ J]
   have he : e.hom ≫ newSnd J = WidePullback.base (fs₃ (J := J)) :=
     diskWideBaseChangeIso_hom_snd _ _ _ _ _ _ _ _
   have he' := congrArg (· ≫ ι (B₂ : Type)) he
@@ -297,7 +310,7 @@ private theorem directBase :
 
 private theorem iteratedBase :
     (input values sq agree ≫ iteratedPath J ≫ newSnd J ≫ ι (B₂ : Type)) () = 30 := by
-  let e₂ := (z₂ J).diskIso (lim₁ J)
+  let e₂ := compare[(m₁ J).cone, (m₂ J).cone, z₂ J, lim₁ J]
   have he : e₂.hom ≫ pullback.snd (b₁ J) (map (internal g₂).hom) = b₂ J :=
     diskWideBaseChangeIso_hom_snd _ _ _ _ _ _ _ _
   have he' := congrArg (· ≫ ι (B₂ : Type)) he
