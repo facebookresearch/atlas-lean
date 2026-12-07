@@ -24,10 +24,11 @@ Liu, Cao and Wu treat the edges of the square `[0, 1]²` as a heteroclinic cycle
 corners, `(0, 0) → (1, 0) → (1, 1) → (0, 1) → (0, 0)`. With `Δ(u) = g(β u) - g(-β u)`, they show
 from its characteristic matrix (Appendix B) that the cycle is repelling when
 `Δ(S₀ - P₀) Δ(T₁ - R₁) > Δ(S₁ - P₁) Δ(T₀ - R₀)` and asymptotically stable when the reverse holds.
-With their Theorem 1 and the Poincaré–Bendixson theorem they conclude (Appendices C–E) that
-interior forward orbits accumulate on periodic orbits when the interior equilibrium is unstable and
-the cycle repelling, and interior backward orbits do when the interior equilibrium is stable and
-the cycle asymptotically stable. None of this is proved here.
+With their Theorem 1 and the Poincaré–Bendixson theorem they obtain a periodic orbit under each set
+of conditions (Theorem 2 and Corollary 2). The proof of Theorem 2 selects an interior solution whose
+ω-limit set contains no rest point, giving one periodic orbit. Corollaries 1 and 2 call the orbits
+stable and unstable limit cycles, but Definition 3 requires a limit cycle to be isolated; the
+proofs cited here do not establish isolation. None of this is proved here.
 
 ## Implementation notes
 
@@ -36,12 +37,11 @@ the cycle asymptotically stable. None of this is proved here.
   the heteroclinic cycle from the characteristic matrix of its saddles (their Appendix B) and the
   Poincaré–Bendixson theorem. The last is
   `MathlibExt.Dynamics.PoincareBendixsonWanted.Dynamics.poincare_bendixson`, on
-  `EuclideanSpace ℝ (Fin 2)`. The stability of the heteroclinic cycle, and the exclusion of the
-  interior equilibrium from limit sets of other orbits, are not formalized.
-* The statement asserts periodic orbits and limit sets, not limit cycles. Liu, Cao and Wu call an
-  isolated closed orbit a limit cycle (Definition 3); their proofs of Corollaries 1 and 2
-  (Appendices D and E) find a periodic orbit in an annulus that orbits enter and do not leave, or
-  leave and do not enter, and do not show that it is isolated.
+  `EuclideanSpace ℝ (Fin 2)`. The stability of the heteroclinic cycle is not formalized.
+* The statement asserts existence of periodic orbits, not their stability or isolation. Liu, Cao
+  and Wu call an isolated closed orbit a limit cycle (Definition 3); their proofs of Corollaries 1
+  and 2 (Appendices D and E) find a periodic orbit in an annulus that orbits enter and do not leave,
+  or leave and do not enter, and do not show that it is isolated.
 * As in `local_stability`, the statement assumes `β > 0` and `g'(0) > 0`.
 * Equation numbers are those printed in arXiv:2210.10552v1.
 
@@ -67,19 +67,16 @@ continuously differentiable with `g'(0) > 0`, and let `β, ε, θ > 0`. Write
 
 1. If `(S₀ - P₀)/(R₀ - T₀) < (P₁ - S₁)/(T₁ - R₁)` and
    `Δ(S₁ - P₁) Δ(T₀ - R₀) < Δ(S₀ - P₀) Δ(T₁ - R₁)`, there is a nonconstant periodic solution
-   with values in `Q`. Moreover, for every solution `γ` on `[0, ∞)` with `γ 0 ∈ Q` other than the
-   interior equilibrium, the ω-limit set `⋂ s, closure (γ '' [s, ∞))` is the orbit of a
-   nonconstant periodic solution with values in `Q`.
+   with values in `Q`.
 2. If `(P₁ - S₁)/(T₁ - R₁) < (S₀ - P₀)/(R₀ - T₀)` and
    `Δ(S₀ - P₀) Δ(T₁ - R₁) < Δ(S₁ - P₁) Δ(T₀ - R₀)`, there is a nonconstant periodic solution
-   with values in `Q`. Moreover, for every solution `γ` on `(-∞, 0]` with `γ 0 ∈ Q` other than
-   the interior equilibrium, the α-limit set `⋂ s, closure (γ '' (-∞, s])` is the orbit of a
-   nonconstant periodic solution with values in `Q`.
+   with values in `Q`.
 
-Liu, Cao and Wu's version (Theorem 2 and Corollaries 1 and 2): for `g` with values in `[0, 1]`,
-positive, strictly increasing and continuously differentiable, and `β ≥ 0`, the system has a
-periodic orbit and a stable limit cycle under the conditions of 1, Eqs. (7) and (8), and an
-unstable limit cycle under those of 2, Eqs. (9) and (10).
+Liu, Cao and Wu's version assumes `g` is positive, strictly increasing and continuously
+differentiable, with values in `[0, 1]`, and `β ≥ 0`. Theorem 2 and Corollary 2 assert existence
+of a periodic orbit under the conditions of 1 and 2, respectively. Corollaries 1 and 2 call those
+orbits stable and unstable limit cycles (Eqs. (7)–(10)); Definition 3 requires a limit cycle to be
+isolated, which their proofs of the corollaries do not establish.
 
 Source: Y. Liu, L. Cao and B. Wu, "General non-linear imitation leads to limit cycles in
 eco-evolutionary dynamics", Chaos, Solitons & Fractals 165 (2022), 112817, numbering of
@@ -95,13 +92,7 @@ public theorem_wanted periodic_orbits {G : Game} (hG : G.IsDominanceReversal) {g
           (g (β * (G.T₁ - G.R₁)) - g (β * (G.R₁ - G.T₁))) →
       (∃ T : ℝ, 0 < T ∧ ∃ p : ℝ → Fin 2 → ℝ, IsIntegralCurve p (fun _ => G.field g β ε θ) ∧
         (∀ t, p (t + T) = p t) ∧ G.field g β ε θ (p 0) ≠ 0 ∧
-        ∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) ∧
-      ∀ γ : ℝ → Fin 2 → ℝ, IsIntegralCurveOn γ (fun _ => G.field g β ε θ) (Set.Ici 0) →
-        γ 0 ∈ (Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) → γ 0 ≠ G.interiorEquilibrium θ →
-        ∃ T : ℝ, 0 < T ∧ ∃ p : ℝ → Fin 2 → ℝ, IsIntegralCurve p (fun _ => G.field g β ε θ) ∧
-          (∀ t, p (t + T) = p t) ∧ G.field g β ε θ (p 0) ≠ 0 ∧
-          (∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) ∧
-          (⋂ s : ℝ, closure (γ '' Set.Ici s)) = Set.range p) ∧
+        ∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1)) ∧
     ((G.P₁ - G.S₁) / (G.T₁ - G.R₁) < (G.S₀ - G.P₀) / (G.R₀ - G.T₀) →
       (g (β * (G.S₀ - G.P₀)) - g (β * (G.P₀ - G.S₀))) *
           (g (β * (G.T₁ - G.R₁)) - g (β * (G.R₁ - G.T₁))) <
@@ -109,12 +100,6 @@ public theorem_wanted periodic_orbits {G : Game} (hG : G.IsDominanceReversal) {g
           (g (β * (G.T₀ - G.R₀)) - g (β * (G.R₀ - G.T₀))) →
       (∃ T : ℝ, 0 < T ∧ ∃ p : ℝ → Fin 2 → ℝ, IsIntegralCurve p (fun _ => G.field g β ε θ) ∧
         (∀ t, p (t + T) = p t) ∧ G.field g β ε θ (p 0) ≠ 0 ∧
-        ∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) ∧
-      ∀ γ : ℝ → Fin 2 → ℝ, IsIntegralCurveOn γ (fun _ => G.field g β ε θ) (Set.Iic 0) →
-        γ 0 ∈ (Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) → γ 0 ≠ G.interiorEquilibrium θ →
-        ∃ T : ℝ, 0 < T ∧ ∃ p : ℝ → Fin 2 → ℝ, IsIntegralCurve p (fun _ => G.field g β ε θ) ∧
-          (∀ t, p (t + T) = p t) ∧ G.field g β ε θ (p 0) ≠ 0 ∧
-          (∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1) ∧
-          (⋂ s : ℝ, closure (γ '' Set.Iic s)) = Set.range p)
+        ∀ t, p t ∈ Set.univ.pi fun _ => Set.Ioo (0 : ℝ) 1))
 
 end WantedExt.Biology.Ecology.ImitationEnvironmentDynamicsWanted
