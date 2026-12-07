@@ -91,3 +91,7 @@ A set of hypotheses may contain both functional and inclusion dependencies. Impl
 - [The chase is terminal](is-terminal-chase.md)
 - [Every terminal result is the chase](chase-eq-of-is-terminal.md)
 - [The chase preserves answers on satisfying relations](answers-chase.md)
+
+## Finite completeness of the inclusion dependency rules
+
+- [Derives](derives.md)
