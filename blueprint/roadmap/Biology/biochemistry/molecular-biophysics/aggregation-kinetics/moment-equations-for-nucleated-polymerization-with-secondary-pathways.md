@@ -22,14 +22,6 @@ This page is a definition: the moment pair is the source's reduced model, obtain
 
 Related main pages: the [nucleated polymerization models of prion strains](../../../systems-biology/nucleated-polymerization-models-of-prion-strains/README.md) are a moment-closed aggregate number and mass system with breakage and the return of sub-nucleus fragments to monomers, but with production and clearance and without secondary nucleation or end depolymerization; a different model, not a duplicate.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. I. A. Cohen et al., "Nucleated polymerization with secondary pathways. I. Time evolution of the principal moments", *The Journal of Chemical Physics* 135(6) (2011), 065105, [doi.org](https://doi.org/10.1063/1.3608916). Cited from the authors' accepted manuscript in PubMed Central, [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC5017532/): the Introduction, after Eq. (1), for the definition of $m_{\mathrm{tot}}$; Eqs. (2)–(7); the text after Eq. (3) on the condition $f(t, j) = 0$ for $j < n_c$ and on the nucleus size $n_2$; the text after Eq. (6); and Section IV A for $m(t) = m_{\mathrm{tot}} - M(t)$.
