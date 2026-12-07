@@ -91,14 +91,18 @@ example : Module.finrank ℂ Sym = 3 ∧ (∀ a, dot *ᵥ triplet a = triplet a)
   have h := (MathlibExt.Physics.spin_exchange_identity 2 swap swap_tensor).2.1
   exact ⟨h.1, fun a => h.2.1 (triplet a) (triplet_mem a), h.2.2 singlet singlet_mem⟩
 
-private def totalSpin : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  ∑ a, (σ a ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-    (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ σ a) ^ 2
+private noncomputable def S : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := fun a => (3 / 2 : ℂ) • σ a
 
-example : dot = 2 • swap - 1 ∧ totalSpin = (4 : ℂ) • (1 + swap) ∧
-    (∀ a, totalSpin *ᵥ triplet a = (8 : ℂ) • triplet a) ∧ totalSpin *ᵥ singlet = 0 := by
-  have h := (MathlibExt.Physics.spin_exchange_identity 2 swap swap_tensor).2.2.1
-  norm_num only [Complex.ofReal_ofNat, one_smul] at h
+private noncomputable def S₁S₂ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := ∑ a, S a ⊗ₖ S a
+
+private noncomputable def SS : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  ∑ a, (S a ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) +
+    (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ S a) ^ 2
+
+example : S₁S₂ = (9 / 4 : ℂ) • (2 • swap - 1) ∧ SS = (9 : ℂ) • (1 + swap) ∧
+    (∀ a, SS *ᵥ triplet a = (18 : ℂ) • triplet a) ∧ SS *ᵥ singlet = 0 := by
+  have h := (MathlibExt.Physics.spin_exchange_identity 3 swap swap_tensor).2.2.1
+  norm_num only [Complex.ofReal_ofNat] at h
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact h.1
   · exact h.2.1
@@ -106,10 +110,10 @@ example : dot = 2 • swap - 1 ∧ totalSpin = (4 : ℂ) • (1 + swap) ∧
     exact h.2.2.1 (triplet a) (triplet_mem a)
   · exact h.2.2.2 singlet singlet_mem
 
-example : (∀ a, (-(3 : ℂ) • dot) *ᵥ triplet a = (-3 : ℂ) • triplet a) ∧
-    (-(3 : ℂ) • dot) *ᵥ singlet = (9 : ℂ) • singlet := by
-  have h := (MathlibExt.Physics.spin_exchange_identity 2 swap swap_tensor).2.2.2.1 3
-  norm_num only [Complex.ofReal_ofNat, one_smul] at h
+example : (∀ a, (-(3 : ℂ) • S₁S₂) *ᵥ triplet a = (-(27 / 4) : ℂ) • triplet a) ∧
+    (-(3 : ℂ) • S₁S₂) *ᵥ singlet = (81 / 4 : ℂ) • singlet := by
+  have h := (MathlibExt.Physics.spin_exchange_identity 3 swap swap_tensor).2.2.2.1 3
+  norm_num only [Complex.ofReal_ofNat] at h
   exact ⟨fun a => h.1 (triplet a) (triplet_mem a), h.2 singlet singlet_mem⟩
 
 private def site3 (A : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin 3) :
