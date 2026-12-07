@@ -234,8 +234,7 @@ section Auction
 variable {ι : Type*} [Fintype ι] {T : ι → Type*} [∀ i, Fintype (T i)] {κ : Type*} [Fintype κ]
 
 /-- **Revenue.** For weights `f i t` on the types of each bidder `i` and interim payments `p i t`,
-the revenue is `∑_i ∑_t f i t p i t`, the expected revenue when `f` gives the probabilities of the
-types.
+the revenue is `∑_i ∑_t f i t p i t`.
 
 Source: introduced here, for the expected revenue of Y. Cai, N. R. Devanur and S. M. Weinberg,
 STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the version read):
@@ -246,7 +245,7 @@ def revenue (f p : ∀ i, T i → ℝ) : ℝ :=
 
 /-- **Virtual welfare.** For values `v`, weights `f`, flows `λ` and an interim allocation `π`, the
 virtual welfare of `π` is `∑_i ∑_t f i t ∑_j π i t j Φ i t j`, where `Φ i` are the virtual values of
-`λ i`; it is the expected virtual welfare when `f` gives the probabilities of the types.
+`λ i`.
 
 Source: introduced here, for the expected virtual welfare of Y. Cai, N. R. Devanur and
 S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021), numbering of arXiv:1812.01577v1 (the
@@ -268,8 +267,7 @@ prefers its truthful report to every report in `T i ∪ {∅}`. Then:
    `∑_i ∑_t f i t ∑_j π' i t j Φ i t j ≤ c` for all `π' ∈ F`, the revenue is at most `c`.
 
 Cai, Devanur and Weinberg take the types to be value vectors, `f i` the probabilities of
-independent types and `F` the set of feasible interim allocations; then the revenue and the
-virtual welfare are expectations.
+independent types and `F` the set of feasible interim allocations.
 
 Source: Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021),
 numbering of arXiv:1812.01577v1 (the version read): §3, Lemma 4, Definition 5 and Theorem 6. -/
@@ -488,8 +486,7 @@ with `π ∈ P` such that:
 3. `π` maximizes this virtual welfare over `P`.
 
 Cai, Devanur and Weinberg take the types to be value vectors, `f i` the probabilities of
-independent types and `P` the set of feasible interim allocations; then the revenue and the
-virtual welfare are expectations.
+independent types and `P` the set of feasible interim allocations.
 
 Source: Y. Cai, N. R. Devanur and S. M. Weinberg, STOC 2016; SIAM J. Comput. 50(3) (2021),
 numbering of arXiv:1812.01577v1 (the version read): §3, Figures 1 and 2, and Theorem 6. -/
