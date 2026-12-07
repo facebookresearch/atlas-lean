@@ -22,11 +22,6 @@ The linearization at $(T_0,0,0,0)$ has a positive eigenvalue (initial exponentia
 if and only if $R_0 > 1$. An antiviral that blocks virion production with effectiveness
 $\varepsilon \in [0,1]$ ($p \mapsto (1-\varepsilon)p$) gives $(1-\varepsilon)R_0$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
-
 ## Expansion
 
 Every eclipse-phase cell survives to become productive (there is no death in $I_1$), and a
@@ -41,6 +36,11 @@ Because the target-cell pool is not replenished, every infection eventually reso
 controls only the initial growth and, through target-cell depletion, the peak. The source assumes
 that any antiviral reduces $R_0$ by the factor $1 - \varepsilon$, which is exact for production
 blocking; blocking entry ($\beta \mapsto (1-\varepsilon)\beta$) also changes the absorption term.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
 
 ## Sources
 
