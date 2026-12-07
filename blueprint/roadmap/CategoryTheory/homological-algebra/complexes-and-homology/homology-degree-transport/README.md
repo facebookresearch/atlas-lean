@@ -3,6 +3,7 @@
 - [Cycles Iso Of Eq](cycles-iso-of-eq.md)
 - [Homology Iso Of Eq](homology-iso-of-eq.md)
 - [Opcycles Iso Of Eq](opcycles-iso-of-eq.md)
+- [Homology Iso Of Eq hom apply heq](homology-iso-of-eq-hom-apply-heq.md)
 - [Homology Iso Of Eq refl](homology-iso-of-eq-refl.md)
 - [Homology Iso Of Eq hom trans](homology-iso-of-eq-hom-trans.md)
 - [Homology Iso Of Eq trans](homology-iso-of-eq-trans.md)

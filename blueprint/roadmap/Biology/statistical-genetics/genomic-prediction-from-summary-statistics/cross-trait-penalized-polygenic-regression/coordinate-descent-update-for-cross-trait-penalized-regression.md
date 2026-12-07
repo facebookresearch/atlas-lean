@@ -25,7 +25,7 @@ As $\gamma\to\infty$ the MCP update tends to the Lasso update.
 ## Depends on
 
 - [Cross-trait Laplacian-penalized least squares](cross-trait-laplacian-penalized-least-squares.md): the objective being minimized
-- [Standardized genotype matrix](../../ld-score-regression/is-standardized.md): the standardization $\sum_i x_{kij} = 0$, $\sum_i x_{kij}^2 = n_k$
+- [Standardized genotype matrix](../../ld-score-regression-and-summary-statistics/ld-score-regression/is-standardized.md): the standardization $\sum_i x_{kij} = 0$, $\sum_i x_{kij}^2 = n_k$
 - [Soft thresholding](../../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/soft-threshold.md): the operator $\operatorname{sgn}(b)(|b|-\lambda_1)_+$ in both updates
 
 ## Proof depends on

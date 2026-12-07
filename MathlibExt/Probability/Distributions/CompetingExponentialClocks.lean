@@ -41,7 +41,7 @@ private theorem measurableSet_raceEvent {Ω : Type*} [MeasurableSpace Ω] {n : �
   exact (hX j measurableSet_Ioi).inter
     (MeasurableSet.iInter fun i => measurableSet_lt (hX j) (hX i))
 
-private theorem expMeasure_real_Ioi_of_nonneg {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
+public theorem expMeasure_real_Ioi_of_nonneg {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
     (expMeasure r).real (Ioi x) = Real.exp (-(r * x)) := by
   let _ := isProbabilityMeasure_expMeasure hr
   rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,

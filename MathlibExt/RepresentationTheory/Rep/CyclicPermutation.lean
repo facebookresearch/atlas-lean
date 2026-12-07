@@ -15,7 +15,6 @@ public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.RepresentationTheory.Rep.Basic
 public import Mathlib.RepresentationTheory.Rep.Res
 public import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
 
 /-!
 # Character-twisted cyclic permutation representations
@@ -188,24 +187,6 @@ theorem cyclicPermutationDiagonal_comp_augmentation
   change (∑ _i : ZMod ell, a) = ell • a
   rw [Finset.sum_const, Finset.card_univ, ZMod.card]
 
-/-- Every i∈ZMod 2 is either 0 or 1. -/
-theorem zmodTwo_eq_zero_or_one (i : ZMod 2) : i = 0 ∨ i = 1 := by
-  fin_cases i
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-/-- For any additive commutative monoid M and f:ZMod 2→M,
-∑_i f(i)=f(0)+f(1). -/
-theorem sum_zmodTwo {M : Type*} [AddCommMonoid M] (f : ZMod 2 → M) :
-    (∑ i : ZMod 2, f i) = f 0 + f 1 := by
-  calc
-    (∑ i : ZMod 2, f i) =
-        ∑ i : Fin 2, f (ZMod.finEquiv 2 i) :=
-      (Equiv.sum_comp (ZMod.finEquiv 2).toEquiv f).symm
-    _ = f 0 + f 1 := by
-      rw [Fin.sum_univ_two]
-      rfl
-
 /-- Let G be a group, χ:G→Multiplicative(ZMod 2) a character,
 and A a ZMod 2-linear G-representation. The diagonal δ:A→Pχ(A)
 is constant inclusion and ε:Pχ(A)→A is summation of the two coordinates.
@@ -249,11 +230,15 @@ theorem cyclicPermutation_two_exact
     refine ⟨f 0, ?_⟩
     change (fun _i : ZMod 2 => f 0) = f
     funext i
-    rcases zmodTwo_eq_zero_or_one i with rfl | rfl
-    · rfl
-    · have hpair : f 0 + f 1 = 0 := by
+    by_cases hi : i = 0
+    · subst i
+      rfl
+    · have hi1 : i = 1 := Fin.eq_one_of_ne_zero i hi
+      subst i
+      have hpair : f 0 + f 1 = 0 := by
         rw [cyclicPermutationAugmentation_apply] at hsum
-        simpa only [sum_zmodTwo] using hsum
+        change (∑ i : Fin 2, f i) = 0 at hsum
+        exact (Fin.sum_univ_two f).symm.trans hsum
       have hself : f 0 + f 0 = 0 := by
         calc
           f 0 + f 0 = (2 : ℕ) • f 0 := (two_nsmul _).symm
@@ -266,7 +251,7 @@ theorem cyclicPermutation_two_exact
     rw [← ha]
     change (∑ _i : ZMod 2, a) = 0
     calc
-      (∑ _i : ZMod 2, a) = a + a := sum_zmodTwo _
+      (∑ _i : ZMod 2, a) = a + a := Fin.sum_univ_two _
       _ = (2 : ℕ) • a := (two_nsmul _).symm
       _ = (2 : ZMod 2) • a :=
         (Nat.cast_smul_eq_nsmul (ZMod 2) 2 a).symm

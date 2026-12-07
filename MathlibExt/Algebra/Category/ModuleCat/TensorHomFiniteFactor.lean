@@ -13,7 +13,7 @@ module
 
 public import Mathlib.Algebra.Module.Torsion.Basic
 
-public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorQuotient
+public import MathlibExt.Algebra.Category.ModuleCat.AnnihilatorTuple
 public import MathlibExt.LinearAlgebra.TensorProduct.HomFiniteFactorScalar
 
 /-!
@@ -53,26 +53,22 @@ theorem finiteProjectiveTensorFactorHomTensor_bijective (P N U : ModuleCat.{v} R
     Function.Bijective (TensorProduct.rTensorHomToHomRTensor (.id R) P N U) := by
   let I := Module.annihilator R (P × N × U)
   let S := R ⧸ I
-  have hN : I ≤ Module.annihilator R N := by
-    rw [show I = Module.annihilator R P ⊓ Module.annihilator R N ⊓
-      Module.annihilator R U from annihilator_tuple R P N U]
-    exact inf_le_left.trans inf_le_right
-  have hU : I ≤ Module.annihilator R U := by
-    rw [show I = Module.annihilator R P ⊓ Module.annihilator R N ⊓
-      Module.annihilator R U from annihilator_tuple R P N U]
-    exact inf_le_right
-  letI : Module S N := ((Module.isTorsionBySet_iff_subset_annihilator R N).mpr hN).module
-  letI : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
-  letI : IsScalarTower R S N :=
+  have hN : I ≤ Module.annihilator R N :=
+    annihilator_tuple_le_middle R P N U
+  have hU : I ≤ Module.annihilator R U :=
+    annihilator_tuple_le_right R P N U
+  let : Module S N := ((Module.isTorsionBySet_iff_subset_annihilator R N).mpr hN).module
+  let : Module S U := ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).module
+  let : IsScalarTower R S N :=
     ((Module.isTorsionBySet_iff_subset_annihilator R N).mpr hN).isScalarTower
-  letI : IsScalarTower R S U :=
+  let : IsScalarTower R S U :=
     ((Module.isTorsionBySet_iff_subset_annihilator R U).mpr hU).isScalarTower
-  letI : Small.{v} S := small_annihilatorQuotient R (P × N × U)
-  letI : CategoryTheory.Projective (ModuleCat.of S U) :=
+  let : Small.{v} S := small_annihilatorQuotient R (P × N × U)
+  let : CategoryTheory.Projective (ModuleCat.of S U) :=
     annihilatorQuotient_projective R I U hU
-  letI : Module.Projective S U :=
+  let : Module.Projective S U :=
     ModuleCat.projective_of_module_projective (ModuleCat.of S U)
-  letI : Module.Finite S U := annihilatorQuotient_finite R I U hU
+  let : Module.Finite S U := annihilatorQuotient_finite R I U hU
   have hs : Function.Surjective (algebraMap R S) := Ideal.Quotient.mk_surjective (I := I)
   let e := TensorProduct.homTensorFiniteFactorEquivOfSurjectiveScalars
     (R := R) (S := S) (P := P) (N := N) (U := U) hs

@@ -153,6 +153,51 @@ private theorem isLive_congr {ι : Type*} {fi : Fintype ι} {d1 d2 : DecidableEq
   subst h
   rfl
 
+/-- If request `(i, k)` has deadline at most `T` and has received less than its
+required work under the EDF schedule at a slot `s` with
+`windowStart tasks T ≤ s ≤ deadline tasks i k`, then
+`windowStart tasks T ≤ release tasks i k`. -/
+private theorem windowStart_le_release_of_unfinished {ι : Type*} [Fintype ι]
+    [LinearOrder ι] [DecidableEq ι] (tasks : TaskSet ι) (T s : ℕ) (i : ι)
+    (k : ℕ) (hlo : windowStart tasks T ≤ s) (hsd : s ≤ deadline tasks i k)
+    (hdl : deadline tasks i k ≤ T)
+    (hC : receivedWork tasks (produceSchedule tasks (deadlineRule tasks)) i k s <
+      (tasks i).C) :
+    windowStart tasks T ≤ release tasks i k := by
+  by_contra hcon
+  have hlt : release tasks i k < windowStart tasks T := not_le.mp hcon
+  let : DecidablePred (fun s =>
+      ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
+        deadline tasks i k ≤ T) :=
+    fun _ => Classical.propDecidable _
+  cases hmax : ((Finset.range T).filter (fun s =>
+      ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
+        deadline tasks i k ≤ T)).max with
+  | bot =>
+    have hw0 : windowStart tasks T = 0 := by
+      unfold windowStart
+      rw [hmax]
+    rw [hw0] at hlt
+    omega
+  | coe m =>
+    have hwm : windowStart tasks T = m + 1 := by
+      unfold windowStart
+      rw [hmax]
+    have hmem := Finset.mem_of_max hmax
+    rw [Finset.mem_filter, Finset.mem_range] at hmem
+    obtain ⟨_, hnone⟩ := hmem
+    rw [hwm] at hlo hlt
+    have hlive_at_m : IsLive tasks (produceSchedule tasks (deadlineRule tasks))
+        i k m := by
+      unfold IsLive
+      refine ⟨?_, ?_, ?_⟩
+      · omega
+      · omega
+      · exact lt_of_le_of_lt
+          (receivedWork_mono tasks (produceSchedule tasks (deadlineRule tasks))
+            i k m s (by omega)) hC
+    exact hnone ⟨i, k, hlive_at_m, hdl⟩
+
 private theorem slot_serves_inside {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (T s : ℕ)
     (hlo : windowStart tasks T ≤ s) (hhi : s < T) (i : ι)
@@ -180,41 +225,9 @@ private theorem slot_serves_inside {ι : Type*} [Fintype ι] [LinearOrder ι]
     | inr heq =>
       obtain ⟨heq2, _⟩ := heq
       omega
-  have hrel : windowStart tasks T ≤ release tasks i k := by
-    by_contra hcon
-    have hlt : release tasks i k < windowStart tasks T := not_le.mp hcon
-    obtain ⟨_, ht, hC⟩ := hlive
-    letI : DecidablePred (fun s =>
-        ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
-          deadline tasks i k ≤ T) :=
-      fun _ => Classical.propDecidable _
-    cases hmax : ((Finset.range T).filter (fun s =>
-        ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
-          deadline tasks i k ≤ T)).max with
-    | bot =>
-      have hw0 : windowStart tasks T = 0 := by
-        unfold windowStart
-        rw [hmax]
-      rw [hw0] at hlt
-      omega
-    | coe m =>
-      have hwm : windowStart tasks T = m + 1 := by
-        unfold windowStart
-        rw [hmax]
-      have hmem := Finset.mem_of_max hmax
-      rw [Finset.mem_filter, Finset.mem_range] at hmem
-      obtain ⟨_, hnone⟩ := hmem
-      rw [hwm] at hlo hlt
-      have hlive_at_m : IsLive tasks (produceSchedule tasks (deadlineRule tasks))
-          i k m := by
-        unfold IsLive
-        refine ⟨?_, ?_, ?_⟩
-        · omega
-        · omega
-        · exact lt_of_le_of_lt
-            (receivedWork_mono tasks (produceSchedule tasks (deadlineRule tasks))
-              i k m s (by omega)) hC
-      exact hnone ⟨i, k, hlive_at_m, hdl⟩
+  have hrel : windowStart tasks T ≤ release tasks i k :=
+    windowStart_le_release_of_unfinished tasks T s i k hlo hlive.2.1.le hdl
+      hlive.2.2
   exact ⟨k, hcr, hlive, hdl, hrel⟩
 
 private theorem mem_insideRequests {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -610,6 +623,23 @@ private theorem inside_demand_eq_sum_fiber {ι : Type*} [Fintype ι] [DecidableE
   intro i _
   exact fiber_sum_eq_card_mul tasks i a b
 
+theorem overflow_of_demand_exceeds {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (tasks : TaskSet ι) (sched : Schedule ι) (a b : ℕ)
+    (h : b - a < (insideRequests tasks a b).sum (fun p => (tasks p.1).C)) :
+    ∃ t, t ≤ b ∧ OverflowAt tasks sched t := by
+  by_contra hcon
+  have hful : ∀ p ∈ insideRequests tasks a b, (tasks p.1).C ≤
+      receivedWork tasks sched p.1 p.2 (deadline tasks p.1 p.2) := by
+    intro p hp
+    obtain ⟨i, k, rfl, _, _, hb⟩ := mem_insideRequests tasks a b p hp
+    by_contra hlt
+    have hlt' : receivedWork tasks sched i k (deadline tasks i k) <
+        (tasks i).C := not_le.mp hlt
+    have hov : OverflowAt tasks sched (deadline tasks i k) := ⟨i, k, rfl, hlt'⟩
+    exact hcon ⟨deadline tasks i k, hb, hov⟩
+  have hle := demand_le_window_of_fulfilled tasks sched a b hful
+  omega
+
 theorem overflow_of_util_gt_one {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (hU : 1 < utilization tasks) :
     ∃ t, t ≤ maxPhase tasks +
@@ -745,20 +775,8 @@ theorem overflow_of_util_gt_one {ι : Type*} [Fintype ι] [LinearOrder ι]
   have hlt : b - a < (insideRequests tasks a b).sum (fun p => (tasks p.1).C) := by
     rw [hba]
     exact hWlt
-  have hful : ∀ p ∈ insideRequests tasks a b, (tasks p.1).C ≤
-      receivedWork tasks (produceSchedule tasks (deadlineRule tasks)) p.1 p.2
-        (deadline tasks p.1 p.2) := by
-    intro p hp
-    obtain ⟨i, k, rfl, _, _, hb⟩ := mem_insideRequests tasks a b p hp
-    by_contra hlt2
-    have hlt' : receivedWork tasks (produceSchedule tasks (deadlineRule tasks)) i k
-        (deadline tasks i k) < (tasks i).C := not_le.mp hlt2
-    have hov : OverflowAt tasks (produceSchedule tasks (deadlineRule tasks))
-        (deadline tasks i k) := ⟨i, k, rfl, hlt'⟩
-    exact hcon ⟨deadline tasks i k, hb, hov⟩
-  have hle := demand_le_window_of_fulfilled tasks
-    (produceSchedule tasks (deadlineRule tasks)) a b hful
-  omega
+  exact hcon (overflow_of_demand_exceeds tasks
+    (produceSchedule tasks (deadlineRule tasks)) a b hlt)
 
 theorem edf_window_served_eq_length {ι : Type*} [Fintype ι] [LinearOrder ι]
     [DecidableEq ι] (tasks : TaskSet ι) (T : ℕ)
@@ -900,50 +918,11 @@ theorem edf_window_served_eq_length {ι : Type*} [Fintype ι] [LinearOrder ι]
     Finset.sum_congr rfl (fun p hp => hper p hp)
   rw [hsum, ← hcard, hunion, Nat.card_Ico]
 
-theorem overflow_of_demand_exceeds {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (tasks : TaskSet ι) (sched : Schedule ι) (a b : ℕ)
-    (h : b - a < (insideRequests tasks a b).sum (fun p => (tasks p.1).C)) :
-    ∃ t, t ≤ b ∧ OverflowAt tasks sched t := by
-  by_contra hcon
-  have hful : ∀ p ∈ insideRequests tasks a b, (tasks p.1).C ≤
-      receivedWork tasks sched p.1 p.2 (deadline tasks p.1 p.2) := by
-    intro p hp
-    obtain ⟨i, k, rfl, _, _, hb⟩ := mem_insideRequests tasks a b p hp
-    by_contra hlt
-    have hlt' : receivedWork tasks sched i k (deadline tasks i k) <
-        (tasks i).C := not_le.mp hlt
-    have hov : OverflowAt tasks sched (deadline tasks i k) := ⟨i, k, rfl, hlt'⟩
-    exact hcon ⟨deadline tasks i k, hb, hov⟩
-  have hle := demand_le_window_of_fulfilled tasks sched a b hful
-  omega
-
 theorem inside_demand_le_util_mul_window {ι : Type*} [Fintype ι] [DecidableEq ι]
     (tasks : TaskSet ι) (a b : ℕ) :
     ((insideRequests tasks a b).sum (fun p => (tasks p.1).C) : ℚ) ≤
       ((b - a : ℕ) : ℚ) * utilization tasks := by
-  have hdisj : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) (fun i =>
-      ((Finset.range b).filter
-        (fun k => a ≤ release tasks i k ∧ deadline tasks i k ≤ b)).image
-        (fun k => (i, k))) := by
-    intro i _ j _ hne
-    rw [Function.onFun, Finset.disjoint_left]
-    intro p hp1 hp2
-    rw [Finset.mem_image] at hp1 hp2
-    obtain ⟨k₁, _, heq1⟩ := hp1
-    obtain ⟨k₂, _, heq2⟩ := hp2
-    have hpair : (i, k₁) = (j, k₂) := heq1.trans heq2.symm
-    exact hne (congrArg Prod.fst hpair)
-  have hsum : (insideRequests tasks a b).sum (fun p => (tasks p.1).C) =
-      (Finset.univ : Finset ι).sum (fun i =>
-        ((Finset.range b).filter
-          (fun k => a ≤ release tasks i k ∧ deadline tasks i k ≤ b)).card *
-          (tasks i).C) := by
-    unfold insideRequests
-    rw [Finset.sum_biUnion hdisj]
-    apply Finset.sum_congr rfl
-    intro i _
-    exact fiber_sum_eq_card_mul tasks i a b
-  rw [← Nat.cast_sum, hsum, Nat.cast_sum]
+  rw [← Nat.cast_sum, inside_demand_eq_sum_fiber tasks a b, Nat.cast_sum]
   have hper : ∀ i ∈ (Finset.univ : Finset ι),
       ((((Finset.range b).filter
         (fun k => a ≤ release tasks i k ∧ deadline tasks i k ≤ b)).card *
@@ -1103,45 +1082,14 @@ private theorem overflow_mem_inside {ι : Type*} [Fintype ι] [LinearOrder ι]
     have hdead' := hdead
     unfold deadline at hdead'
     omega
-  have hrel : windowStart tasks T ≤ release tasks i k := by
-    by_contra hcon
-    have hlt : release tasks i k < windowStart tasks T := not_le.mp hcon
-    have hC : receivedWork tasks (produceSchedule tasks (deadlineRule tasks))
-        i k T < (tasks i).C := by
-      have hrw := hov
-      unfold RequestOverflow at hrw
-      rwa [hdead] at hrw
-    letI : DecidablePred (fun s =>
-        ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
-          deadline tasks i k ≤ T) :=
-      fun _ => Classical.propDecidable _
-    cases hmax : ((Finset.range T).filter (fun s =>
-        ¬ ∃ i k, IsLive tasks (produceSchedule tasks (deadlineRule tasks)) i k s ∧
-          deadline tasks i k ≤ T)).max with
-    | bot =>
-      have hw0 : windowStart tasks T = 0 := by
-        unfold windowStart
-        rw [hmax]
-      rw [hw0] at hlt
-      omega
-    | coe m =>
-      have hwm : windowStart tasks T = m + 1 := by
-        unfold windowStart
-        rw [hmax]
-      have hmem := Finset.mem_of_max hmax
-      rw [Finset.mem_filter, Finset.mem_range] at hmem
-      obtain ⟨hmT, hnone⟩ := hmem
-      rw [hwm] at hlt
-      have hlive_at_m : IsLive tasks (produceSchedule tasks (deadlineRule tasks))
-          i k m := by
-        unfold IsLive
-        refine ⟨?_, ?_, ?_⟩
-        · omega
-        · omega
-        · exact lt_of_le_of_lt
-            (receivedWork_mono tasks (produceSchedule tasks (deadlineRule tasks))
-              i k m T (by omega)) hC
-      exact hnone ⟨i, k, hlive_at_m, hdead.le⟩
+  have hC : receivedWork tasks (produceSchedule tasks (deadlineRule tasks))
+      i k T < (tasks i).C := by
+    have hrw := hov
+    unfold RequestOverflow at hrw
+    rwa [hdead] at hrw
+  have hrel : windowStart tasks T ≤ release tasks i k :=
+    windowStart_le_release_of_unfinished tasks T T i k (windowStart_le tasks T)
+      hdead.ge hdead.le hC
   unfold insideRequests
   rw [Finset.mem_biUnion]
   refine ⟨i, Finset.mem_univ i, ?_⟩

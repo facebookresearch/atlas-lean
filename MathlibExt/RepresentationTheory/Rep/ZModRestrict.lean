@@ -11,8 +11,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.RepresentationTheory.Rep.Basic
+public import MathlibExt.RepresentationTheory.Rep.ToZMod
 
 /-!
 # Integral scalar restriction of residue-ring representations
@@ -20,7 +20,8 @@ public import Mathlib.RepresentationTheory.Rep.Basic
 Let n∈ℕ, G a group in universe u and A a ZMod n-representation
 with coefficient carrier in universe v. The additive group of A
 has its integer-module structure, and each G-action map is ℤ-linear.
-This gives the integral representation Res(A) on the same carrier.
+This gives the integral representation Res(A) on the same carrier, using
+the target-modulus-zero case of `Rep.toZMod`.
 
 An integer z acts by its residue in ZMod n on A.
 Coefficient morphisms and isomorphisms retain their underlying maps
@@ -45,19 +46,9 @@ the carrier and G-action. The case n=0 is included.
 Res(A) is the ℤ-linear representation on the additive group
 of A, using the original G-action and integer scalar action. -/
 noncomputable def zmodRestrictInt (n : ℕ) (A : Rep.{v} (ZMod n) G) :
-    Rep ℤ G :=
-  Rep.of
-    { toFun := fun g => (A.ρ g).toAddMonoidHom.toIntLinearMap
-      map_one' := by
-        apply LinearMap.ext
-        intro x
-        change A.ρ 1 x = x
-        exact DFunLike.congr_fun (map_one A.ρ) x
-      map_mul' := fun g h => by
-        apply LinearMap.ext
-        intro x
-        change A.ρ (g * h) x = A.ρ g (A.ρ h x)
-        exact DFunLike.congr_fun (map_mul A.ρ g h) x }
+    Rep ℤ G := by
+  letI : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
+  exact Rep.of (Rep.toZMod 0 A.ρ)
 
 /-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation
 with carrier universe v. The scalar restriction Res(A) to ℤ keeps
@@ -75,19 +66,9 @@ For g∈G and x in the coefficient carrier, the action satisfies
 @[simp]
 theorem zmodRestrictInt_action (n : ℕ) (A : Rep.{v} (ZMod n) G)
     (g : G) (x : zmodRestrictInt n A) :
-    (zmodRestrictInt n A).ρ g x = A.ρ g x :=
-  rfl
-
-/-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation
-with carrier universe v. The scalar restriction Res(A) to ℤ keeps
-the carrier and G-action. The case n=0 is included.
-For z∈ℤ and x∈Res(A), its integer scalar has value
-z•x=(z mod n)•_A x. -/
-theorem zmodRestrictInt_smul (n : ℕ) (A : Rep.{v} (ZMod n) G)
-    (z : ℤ) (x : zmodRestrictInt n A) :
-    z • x = A.hV2.smul (z : ZMod n) x := by
-  let _ : Module (ZMod n) (zmodRestrictInt n A : Type v) := A.hV2
-  exact (Int.cast_smul_eq_zsmul (ZMod n) z x).symm
+    (zmodRestrictInt n A).ρ g x = A.ρ g x := by
+  let _ : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
+  exact Rep.toZMod_apply 0 A.ρ g x
 
 /-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation
 with carrier universe v. The scalar restriction Res(A) to ℤ keeps

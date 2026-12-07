@@ -6,12 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+  Mathlib/Algebra/Category/Grp/ZModuleEquivalence.lean
+  https://github.com/leanprover-community/mathlib4
+  Revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Copyright (c) 2020 Kim Morrison. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kim Morrison
+The adapted portion is the integer-linear-map construction for an additive homomorphism.
+-/
+
 -- Authors: @toskua, Avocado
 module
 public import Mathlib.CategoryTheory.Action.Continuous
 public import Mathlib.CategoryTheory.Action.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Topology.Basic
 public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
+public import Mathlib.GroupTheory.GroupAction.Hom
 
 /-!
 # Discrete continuous actions on abelian groups
@@ -22,11 +34,17 @@ precisely G-equivariant additive maps: such maps are integer-linear for the give
 actions and continuous from the discrete source. Hom addition is pointwise, and forgetting the
 action retains the group and its additive maps.
 
-Additive equivariant bijections are isomorphisms. For a group G, every element of an object has
-an open stabilizer. When G is a topological group, open stabilizers are equivalent to joint
-continuity for an additive action on a discrete group. Restriction along a continuous monoid
-homomorphism pulls back the action and preserves the coefficient groups and maps, with identity,
-composition and equal-map comparison isomorphisms.
+Additive equivariant bijections are isomorphisms. For a group G, Mathlib's
+`stabilizer_isOpen`, applied to `underlying X`, gives open stabilizers. When G is a
+topological group, `continuousSMul_iff_stabilizer_isOpen` gives the joint-continuity
+characterization for discrete coefficients.
+Restriction along a continuous monoid homomorphism pulls back the action and preserves
+the coefficient groups and maps, with identity, composition and equal-map comparisons.
+
+For groups, the related `DiscreteGModules.ContinuousGModule` category in
+`MathlibExt/RepresentationTheory/Continuous/DiscreteGModules.lean` uses integer modules
+with discrete topology supplied by its forgetful functor. This category instead permits
+monoids and retains the supplied discrete topological integer modules.
 -/
 
 @[expose] public section
@@ -75,19 +93,13 @@ instance instDiscreteTopology (X : DiscreteAbelianAction.{u, v} G) :
 instance instContinuousSMul (X : DiscreteAbelianAction.{u, v} G) :
     ContinuousSMul G (underlying X) := X.obj.property
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. For g∈G and x in the underlying
 group of X, g•x equals the value at x of the action endomorphism ρ_X(g). This is the specified
 additive action. -/
 @[simp] lemma smul_def (X : DiscreteAbelianAction.{u, v} G)
     (g : G) (x : underlying X) :
     g • x = (X.obj.obj.ρ g).asHom.hom x := rfl
-
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
-abelian groups in coefficient universe v, independent of u. For an object X, the map G×X→X
-sending (g,x) to g•x is continuous. Joint continuity is part of its continuous-action structure. -/
-lemma continuous_action (X : DiscreteAbelianAction.{u, v} G) :
-    Continuous (fun p : G × underlying X => p.1 • p.2) := continuous_smul
 
 /-- For a monoid G with a topology in u, this functor sends discrete continuous abelian actions in v
 to their underlying abelian groups. An action morphism is sent to its same additive function,
@@ -110,14 +122,14 @@ instance : (forget (G := G)).Faithful where
     intro x
     exact congrArg (fun k => k.hom x) h
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. The value of the forgetful functor
 at X is the abelian group of its underlying topological integer module. The carrier and addition
 are retained. -/
 @[simp] lemma forget_obj (X : DiscreteAbelianAction.{u, v} G) :
     (forget G).obj X = AddCommGrpCat.of (underlying X) := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. For f:X→Y, this additive map between
 the underlying groups is the carrier function of f. It forgets the equivariance and continuity
 conditions without changing values. -/
@@ -151,28 +163,24 @@ def addHomContinuousLinearMap (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X]
     (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X] (f : X →+ Y) (x : X) :
     addHomContinuousLinearMap X Y f x = f x := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
-abelian groups in coefficient universe v, independent of u. This set consists of additive maps f
-between the underlying groups satisfying f(g•x)=g•f(x) for every g∈G and x∈X. -/
-abbrev EquivariantAddHom (X Y : DiscreteAbelianAction.{u, v} G) :=
-  {f : underlying X →+ underlying Y // ∀ (g : G) (x : underlying X), f (g • x) = g • f x}
-
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. Given an additive f:X→Y satisfying
 f(g•x)=g•f(x), this construction makes it a categorical morphism. Its integer linearity follows
 from additivity and continuity from the discrete source. -/
 def ofAddHom {X Y : DiscreteAbelianAction.{u, v} G}
-    (f : EquivariantAddHom X Y) : X ⟶ Y :=
+    (f : underlying X →+[G] underlying Y) : X ⟶ Y :=
   ObjectProperty.homMk (ObjectProperty.homMk
-    { hom := TopModuleCat.ofHom (addHomContinuousLinearMap (underlying X) (underlying Y) f.1)
+    { hom := TopModuleCat.ofHom
+        (addHomContinuousLinearMap (underlying X) (underlying Y) f.toAddMonoidHom)
       comm := fun g => by
         ext x
-        exact f.2 g x })
+        exact f.map_smul' g x })
 
 @[simp] lemma homToAdd_ofAddHom {X Y : DiscreteAbelianAction.{u, v} G}
-    (f : EquivariantAddHom X Y) : homToAdd (ofAddHom f) = f.1 := rfl
+    (f : underlying X →+[G] underlying Y) :
+    homToAdd (ofAddHom f) = f.toAddMonoidHom := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. For f:X→Y, g∈G and x∈X, the
 underlying additive map satisfies f(g•x)=g•f(x). This is the categorical action-commuting square
 evaluated on x. -/
@@ -181,20 +189,23 @@ lemma homToAdd_equivariant {X Y : DiscreteAbelianAction.{u, v} G}
     homToAdd f (g • x) = g • homToAdd f x :=
   congrArg (fun h => h.hom x) (f.hom.hom.comm g)
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. There is a bijection between
 morphisms X→Y and additive maps of the underlying groups with f(g•x)=g•f(x). The two directions
 retain the same carrier functions. -/
 def homEquiv (X Y : DiscreteAbelianAction.{u, v} G) :
-    (X ⟶ Y) ≃ EquivariantAddHom X Y where
-  toFun f := ⟨homToAdd f, homToAdd_equivariant f⟩
+    (X ⟶ Y) ≃ (underlying X →+[G] underlying Y) where
+  toFun f :=
+    { __ := homToAdd f
+      map_smul' := homToAdd_equivariant f }
   invFun := ofAddHom
   left_inv f := by
     apply (forget G).map_injective
     ext x
     rfl
   right_inv f := by
-    apply Subtype.ext
+    apply DFunLike.ext
+    intro x
     rfl
 
 section Objects
@@ -239,7 +250,7 @@ lemma of_smul (g : G) (x : M) :
 
 end Objects
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. For a morphism f:X→Y whose
 underlying additive function is bijective, this is an isomorphism X≅Y with forward map f. Its
 inverse additive equivalence is equivariant, and its discrete source makes it continuous. -/
@@ -247,14 +258,16 @@ def isoOfBijective {X Y : DiscreteAbelianAction.{u, v} G}
     (f : X ⟶ Y) (h : Function.Bijective (homToAdd f)) : X ≅ Y := by
   let e : underlying X ≃+ underlying Y :=
     { __ := homToAdd f, __ := Equiv.ofBijective (homToAdd f) h }
-  let inverse : EquivariantAddHom Y X := ⟨e.symm.toAddMonoidHom, by
-    intro g y
-    apply e.injective
-    change e (e.symm (g • y)) = e (g • e.symm y)
-    rw [e.apply_symm_apply]
-    change g • y = homToAdd f (g • e.symm y)
-    rw [homToAdd_equivariant]
-    exact congrArg (fun z => g • z) (e.apply_symm_apply y).symm⟩
+  let inverse : underlying Y →+[G] underlying X :=
+    { __ := e.symm.toAddMonoidHom
+      map_smul' := by
+        intro g y
+        apply e.injective
+        change e (e.symm (g • y)) = e (g • e.symm y)
+        rw [e.apply_symm_apply]
+        change g • y = homToAdd f (g • e.symm y)
+        rw [homToAdd_equivariant]
+        exact congrArg (fun z => g • z) (e.apply_symm_apply y).symm }
   exact
     { hom := f
       inv := ofAddHom inverse
@@ -271,7 +284,7 @@ def isoOfBijective {X Y : DiscreteAbelianAction.{u, v} G}
     (f : X ⟶ Y) (h : Function.Bijective (homToAdd f)) :
     (isoOfBijective f h).hom = f := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions on
+/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. If f:X→Y is a morphism and its
 underlying additive map is bijective, then f is an isomorphism in the discrete action category. -/
 lemma isIso_of_bijective {X Y : DiscreteAbelianAction.{u, v} G}
@@ -283,8 +296,8 @@ and action again gives an object canonically isomorphic to X. The forward and in
 maps are identities. -/
 def ofUnderlyingIso (X : DiscreteAbelianAction.{u, v} G) :
     of G (underlying X) ≅ X where
-  hom := ofAddHom ⟨AddMonoidHom.id _, fun _ _ => rfl⟩
-  inv := ofAddHom ⟨AddMonoidHom.id _, fun _ _ => rfl⟩
+  hom := ofAddHom { __ := AddMonoidHom.id _, map_smul' := fun _ _ => rfl }
+  inv := ofAddHom { __ := AddMonoidHom.id _, map_smul' := fun _ _ => rfl }
   hom_inv_id := by
     apply (forget G).map_injective
     ext x
@@ -296,32 +309,11 @@ def ofUnderlyingIso (X : DiscreteAbelianAction.{u, v} G) :
 
 end DiscreteAbelianAction
 
-namespace DiscreteAbelianAction
-
-variable {G : Type u} [Group G] [TopologicalSpace G]
-
-/-- Let G be a group with a topology, X a jointly continuous additive action on a discrete abelian
-group and x∈X. The stabilizer subgroup {g:g•x=x} is open in G, as the inverse image of the open
-singleton {x} under its orbit map. -/
-lemma stabilizer_isOpen (X : DiscreteAbelianAction.{u, v} G) (x : underlying X) :
-    IsOpen (MulAction.stabilizer G x : Set G) := _root_.stabilizer_isOpen G x
-
-variable [IsTopologicalGroup G]
-
-/-- Let G be a topological group and M a discrete abelian group with a distributive G-action. Joint
-continuity of G×M→M is equivalent to openness of the stabilizer subgroup of each x∈M. The monoid
-and coefficient sizes need no equality or finiteness condition. -/
-lemma continuousSMul_iff_open_stabilizers (M : Type v) [AddCommGroup M]
-    [TopologicalSpace M] [DiscreteTopology M] [DistribMulAction G M] :
-    ContinuousSMul G M ↔ ∀ x : M, IsOpen (MulAction.stabilizer G x : Set G) :=
-  continuousSMul_iff_stabilizer_isOpen
-
-end DiscreteAbelianAction
 end CategoryTheory
 
 universe w a
 
-namespace GaloisUnits
+namespace CategoryTheory.DiscreteAbelianAction
 
 section ModuleRestriction
 variable {G : Type u} {H : Type v} [Monoid G] [Monoid H]
@@ -331,27 +323,27 @@ variable {G : Type u} {H : Type v} [Monoid G] [Monoid H]
 φ:H→G, restriction sends a discrete abelian G-action M to the H-action h•x=φ(h)•x. Its
 coefficient group may have a third independent universe, and all additive morphisms are
 retained. -/
-def restrictModules (φ : H →ₜ* G) :
+def res (φ : H →ₜ* G) :
     DiscreteAbelianAction.{u, w} G ⥤ DiscreteAbelianAction.{v, w} H :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ ContAction.res (TopModuleCat.{w} ℤ) φ)
     (fun X => X.property)
 
-@[simp] theorem restrictModules_underlying (φ : H →ₜ* G)
+@[simp] theorem res_underlying (φ : H →ₜ* G)
     (M : DiscreteAbelianAction.{u, w} G) :
-    DiscreteAbelianAction.underlying ((restrictModules φ).obj M) =
+    DiscreteAbelianAction.underlying ((res φ).obj M) =
       DiscreteAbelianAction.underlying M := rfl
 
-@[simp, nolint simpNF] -- simpNF only sees `restrictModules_underlying` in the coercion's type
-theorem restrictModules_action (φ : H →ₜ* G)
+@[simp, nolint simpNF] -- simpNF only sees `res_underlying` in the coercion's type
+theorem res_action (φ : H →ₜ* G)
     (M : DiscreteAbelianAction.{u, w} G) (h : H)
     (x : DiscreteAbelianAction.underlying M) :
-    (((restrictModules φ).obj M).obj.obj.ρ h).asHom.hom x =
+    (((res φ).obj M).obj.obj.ρ h).asHom.hom x =
       (M.obj.obj.ρ (φ h)).asHom.hom x := rfl
 
-@[simp] theorem restrictModules_map (φ : H →ₜ* G)
+@[simp] theorem res_map (φ : H →ₜ* G)
     {M N : DiscreteAbelianAction.{u, w} G} (f : M ⟶ N) :
-    DiscreteAbelianAction.homToAdd ((restrictModules φ).map f) =
+    DiscreteAbelianAction.homToAdd ((res φ).map f) =
       DiscreteAbelianAction.homToAdd f := rfl
 end ModuleRestriction
 
@@ -363,7 +355,7 @@ variable {G : Type u} {H : Type v} {J : Type a}
 /-- For a monoid G with a topology, pullback along id_G is naturally isomorphic to the identity
 functor on discrete continuous abelian G-actions. Each comparison component has the identity
 additive map on the coefficient group. -/
-def restrictModulesId : restrictModules (ContinuousMonoidHom.id G) ≅
+def resId : res (ContinuousMonoidHom.id G) ≅
     𝟭 (DiscreteAbelianAction.{u, w} G) :=
   NatIso.ofComponents fun M => ObjectProperty.isoMk _
     (ObjectProperty.isoMk _ ((Action.resId (TopModuleCat.{w} ℤ)).app M.obj.obj))
@@ -371,32 +363,32 @@ def restrictModulesId : restrictModules (ContinuousMonoidHom.id G) ≅
 /-- For continuous monoid homomorphisms φ:H→G and ψ:J→H, restriction along φ∘ψ is naturally
 isomorphic to restriction along φ followed by ψ. The comparison acts as identity on each
 coefficient group, with independent group and coefficient universes. -/
-def restrictModulesComp (φ : H →ₜ* G) (ψ : J →ₜ* H) :
-    restrictModules (φ.comp ψ) ≅ restrictModules φ ⋙ restrictModules ψ :=
+def resComp (φ : H →ₜ* G) (ψ : J →ₜ* H) :
+    res (φ.comp ψ) ≅ res φ ⋙ res ψ :=
   NatIso.ofComponents fun M => ObjectProperty.isoMk _
     ((ContAction.resComp (TopModuleCat.{w} ℤ) ψ φ).app M.obj)
 
 /-- For continuous monoid homomorphisms φ,φ′:H→G with φ=φ′, their restriction functors on discrete
 continuous abelian actions are naturally isomorphic. The coefficient groups and the additive
 component maps are identified by identity. -/
-def restrictModulesCongr (φ φ' : H →ₜ* G) (h : φ = φ') :
-    restrictModules.{u, v, w} φ ≅ restrictModules φ' :=
+def resCongr (φ φ' : H →ₜ* G) (h : φ = φ') :
+    res.{u, v, w} φ ≅ res φ' :=
   NatIso.ofComponents fun M => ObjectProperty.isoMk _
     ((ContAction.resCongr (TopModuleCat.{w} ℤ) φ φ' h).app M.obj)
 
-@[simp] theorem restrictModulesId_hom (M : DiscreteAbelianAction.{u, w} G) :
-    DiscreteAbelianAction.homToAdd (restrictModulesId.hom.app M) =
+@[simp] theorem resId_hom (M : DiscreteAbelianAction.{u, w} G) :
+    DiscreteAbelianAction.homToAdd (resId.hom.app M) =
       AddMonoidHom.id (DiscreteAbelianAction.underlying M) := rfl
 
-@[simp] theorem restrictModulesComp_hom (φ : H →ₜ* G) (ψ : J →ₜ* H)
+@[simp] theorem resComp_hom (φ : H →ₜ* G) (ψ : J →ₜ* H)
     (M : DiscreteAbelianAction.{u, w} G) :
-    DiscreteAbelianAction.homToAdd ((restrictModulesComp φ ψ).hom.app M) =
+    DiscreteAbelianAction.homToAdd ((resComp φ ψ).hom.app M) =
       AddMonoidHom.id (DiscreteAbelianAction.underlying M) := rfl
 
-@[simp] theorem restrictModulesCongr_hom (φ φ' : H →ₜ* G) (h : φ = φ')
+@[simp] theorem resCongr_hom (φ φ' : H →ₜ* G) (h : φ = φ')
     (M : DiscreteAbelianAction.{u, w} G) :
-    DiscreteAbelianAction.homToAdd ((restrictModulesCongr φ φ' h).hom.app M) =
+    DiscreteAbelianAction.homToAdd ((resCongr φ φ' h).hom.app M) =
       AddMonoidHom.id (DiscreteAbelianAction.underlying M) := rfl
 end RestrictionComparisons
 
-end GaloisUnits
+end CategoryTheory.DiscreteAbelianAction

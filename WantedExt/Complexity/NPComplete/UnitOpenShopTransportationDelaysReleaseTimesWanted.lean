@@ -20,12 +20,9 @@ update 2006).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysReleaseTimesDefs
 
 @[expose] public section
 
@@ -54,8 +51,8 @@ derives new complexity results; the full text was not available to this formaliz
 
 The instance, the jobs, the release dates, the delays and the well-formedness (every list of pairs
 `(r_j, t_j)` with a bound is an instance) are those of the flow shop `F2|p_ij=1; t_i; r_i|∑ C_i`
-(`UnitFlowShopTransportationDelaysReleaseTimesWanted`). A schedule is the open-shop schedule of
-`UnitOpenShopTransportationDelaysWanted` (`O2|p_ij=1; t_i|C_max`):
+(`UnitFlowShopTransportationDelaysReleaseTimesDefs`). A schedule is the open-shop schedule of
+`UnitOpenShopTransportationDelaysDefs` (`O2|p_ij=1; t_i|C_max`):
 `IsUnitOpenShopScheduleWithDelays` with the job delays, i.e. the operations on each machine, and the
 two operations of each job, start at different times, and the two operations of job `j`, in either
 order, are separated by at least `t_j`; here both operations of job `j` also start no earlier than
@@ -69,39 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some open-shop schedule with the job delays starts both operations of every job no earlier
-than its release date and has total completion time `∑_j C_j` at most `K`, where
-`C_j = max (σ 0 j) (σ 1 j) + 1`. -/
-def UnitOpenShopTransportationDelaysReleaseTimesFeasible
-    (i : UnitFlowShopTransportationDelaysReleaseTimesInstance) : Prop :=
-  ∃ σ : Fin 2 → Job i → ℕ, IsUnitOpenShopScheduleWithDelays (delay i) σ ∧
-    (∀ m j, releaseDate i j ≤ σ m j) ∧
-    ∑ j, (max (σ 0 j) (σ 1 j) + 1) ≤ i.2
+/-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopTransportationDelaysReleaseTimes_mem_NP :
+    unitOpenShopTransportationDelaysReleaseTimesDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` as a decision problem over
-bitstrings. -/
-noncomputable def unitOpenShopTransportationDelaysReleaseTimesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopTransportationDelaysReleaseTimesInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopTransportationDelaysReleaseTimesFeasible i)
-  | none => false
+/-- **SAT reduces to OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i;r_i|∑ C_i` is NP-complete.** Source:
-Brucker, Cheng, Knust and Shakhlevich (2004); Brucker and Knust, scheduling classification,
-class `o_tra`. -/
-public theorem_wanted unitOpenShopTransportationDelaysReleaseTimes_npComplete :
-    unitOpenShopTransportationDelaysReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopTransportationDelaysReleaseTimesDec
+For the underlying NP-hardness result: Brucker, Cheng, Knust and Shakhlevich (2004); Brucker and
+Knust, scheduling classification, class `o_tra`. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopTransportationDelaysReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopTransportationDelaysReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysReleaseTimes

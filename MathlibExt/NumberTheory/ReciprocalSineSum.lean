@@ -10,9 +10,14 @@ module
 
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import MathlibExt.NumberTheory.IncompleteExponentialSum
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Nat.Prime.Int
 import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.NumberTheory.Harmonic.Bounds
 
@@ -25,6 +30,17 @@ length `B`, `MetaMathlibExt.sum_min_one_div_abs_sin_lt`. Both proofs order the d
 absolute residues, through one comparison lemma for a monotone function of the reciprocal
 values, and apply the same pointwise cosecant bound. For the capped sum, the harmonic part is
 split at `⌊p/(πB)⌋₊` and bounded with Mathlib's estimates for harmonic numbers.
+
+For a prime `p`, integers `a`, `b` and `c` with `p ∤ a`, and a natural length
+`sqrt p < B < p / 2`, the square of the incomplete quadratic exponential sum has two bounds.
+The shifted products in the square are geometric sums with multiplier `2 * a`; applying the
+capped and plain reciprocal-sine bounds gives the two estimates in Proposition 6.1.
+
+## References
+
+* Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25 (2025),
+  Article A48, Lemmas 3.2 and 3.3, and Proposition 6.1, equations (6.1)–(6.3) (p. 10).
+  https://math.colgate.edu/~integers/z48/z48.pdf
 -/
 
 namespace MetaMathlibExt
@@ -561,5 +577,246 @@ public theorem sum_min_one_div_abs_sin_lt (p : ℕ) (hp : p.Prime) (a : ℤ)
     _ < (p / Real.pi) * (Real.log (Real.pi * B ^ 2 / p) + 1 + Real.pi * B / p) +
           p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) :=
         add_lt_add_left (sum_min_one_div_abs_sin_lt.main_sum_lt p B hp hB₁) _
+
+open Complex
+open scoped ComplexConjugate
+
+-- Split the square into its diagonal and its two conjugate triangles.
+private theorem norm_sq_sum_eq_sum_correlation (B : ℕ) (f : ℕ → ℂ) (hf : ∀ x, ‖f x‖ = 1) :
+    ‖∑ x ∈ Icc 1 B, f x‖ ^ 2 = (B : ℝ) + 2 *
+      ∑ h ∈ Icc 1 (B - 1), (∑ x ∈ Icc 1 (B - h), f (x + h) * conj (f x)).re := by
+  let K (x y : ℕ) := (f y * conj (f x)).re
+  have hsym (x y : ℕ) : K x y = K y x := by
+    simp only [K, mul_re, conj_re, conj_im]; ring
+  have hdiag (x : ℕ) : K x x = 1 := by
+    change (f x * conj (f x)).re = 1
+    rw [Complex.mul_conj', ← ofReal_pow, ofReal_re, hf, one_pow]
+  have hprod : ‖∑ x ∈ Icc 1 B, f x‖ ^ 2 =
+      ∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico 1 (B + 1), K x y := by
+    rw [← Finset.Ico_add_one_right_eq_Icc]
+    let S := ∑ x ∈ Ico 1 (B + 1), f x
+    have h := congrArg Complex.re (Complex.mul_conj' S)
+    simp only [← ofReal_pow, ofReal_re] at h
+    rw [← h]
+    change Complex.reCLM (S * conj S) = _
+    simp only [S, map_sum, mul_sum, sum_mul, Complex.reCLM_apply, K]
+  have hsplit (x : ℕ) (hx : x ∈ Ico 1 (B + 1)) :
+      ∑ y ∈ Ico 1 (B + 1), K x y =
+        (∑ y ∈ Ico 1 x, K x y) + 1 + ∑ y ∈ Ico (x + 1) (B + 1), K x y := by
+    obtain ⟨hx1, hx2⟩ := mem_Ico.mp hx
+    rw [← sum_Ico_consecutive (K x) hx1 hx2.le,
+      ← sum_Ico_consecutive (K x) (Nat.le_succ x) (by omega : x + 1 ≤ B + 1),
+      Nat.Ico_succ_singleton, sum_singleton, hdiag, add_assoc]
+  have hswap : (∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico 1 x, K x y) =
+      ∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico (x + 1) (B + 1), K x y := by
+    rw [sum_Ico_Ico_comm']
+    exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => hsym _ _
+  have hshift : (∑ x ∈ Ico 1 (B + 1), ∑ y ∈ Ico (x + 1) (B + 1), K x y) =
+      ∑ h ∈ Icc 1 (B - 1), ∑ x ∈ Icc 1 (B - h), K x (x + h) := by
+    rw [sum_sigma', sum_sigma']
+    refine sum_nbij' (fun v ↦ ⟨v.2 - v.1, v.1⟩) (fun v ↦ ⟨v.2, v.2 + v.1⟩)
+      ?_ ?_ ?_ ?_ ?_
+    · rintro ⟨x, y⟩ hy
+      simp only [mem_sigma, mem_Ico, mem_Icc] at hy ⊢
+      omega
+    · rintro ⟨h, x⟩ hx
+      simp only [mem_sigma, mem_Ico, mem_Icc] at hx ⊢
+      omega
+    · rintro ⟨x, y⟩ hy
+      simp only [mem_sigma, mem_Ico] at hy
+      change (⟨x, x + (y - x)⟩ : Σ _ : ℕ, ℕ) = ⟨x, y⟩
+      rw [show x + (y - x) = y by omega]
+    · rintro ⟨h, x⟩ _
+      simp
+    · rintro ⟨x, y⟩ hy
+      simp only [mem_sigma, mem_Ico] at hy
+      change K x y = K x (x + (y - x))
+      rw [show x + (y - x) = y by omega]
+  rw [hprod, sum_congr rfl hsplit, sum_add_distrib, sum_add_distrib, hswap, sum_const,
+    nsmul_eq_mul, mul_one, Nat.card_Ico, Nat.add_sub_cancel, hshift]
+  simp_rw [K, ← Complex.reCLM_apply, ← map_sum]
+  ring
+
+-- The chord formula gives the second bound for a finite geometric progression on the unit circle.
+private theorem norm_geometric_le_min (θ : ℝ) (hθ : Real.sin (θ / 2) ≠ 0) (m : ℕ) :
+    ‖∑ x ∈ Icc 1 m, (exp (I * (θ : ℂ))) ^ x‖ ≤ min (m : ℝ) (1 / |Real.sin (θ / 2)|) := by
+  let z := exp (I * (θ : ℂ))
+  have hz : ‖z‖ = 1 := Complex.norm_exp_I_mul_ofReal θ
+  apply le_min
+  · calc
+      _ ≤ ∑ x ∈ Icc 1 m, ‖z ^ x‖ := norm_sum_le _ _
+      _ = m := by simp [norm_pow, hz, Nat.card_Icc]
+  · have hchord : ‖z - 1‖ = 2 * |Real.sin (θ / 2)| := by
+      rw [Complex.norm_exp_I_mul_ofReal_sub_one θ, Real.norm_eq_abs, abs_mul,
+        abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hh := congrArg (fun w : ℂ => ‖w‖) (geom_sum_Ico_mul z (by omega : 1 ≤ m + 1))
+    rw [norm_mul, hchord, Finset.Ico_add_one_right_eq_Icc] at hh
+    have hle := norm_sub_le (z ^ (m + 1)) (z ^ 1)
+    simp only [norm_pow, hz, one_pow] at hle
+    apply (le_div_iff₀ (abs_pos.mpr hθ)).2
+    linarith
+
+-- Apply the geometric bound to the linear phase in each shifted product.
+private theorem norm_sq_quadratic_le_correlation_bound (p : ℕ) (hp : p.Prime) (a b c : ℤ)
+    (ha : ¬ (p : ℤ) ∣ 2 * a) (B : ℕ) (hB : B < p) :
+    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ ^ 2 ≤
+      (B : ℝ) + 2 * ∑ h ∈ Icc 1 (B - 1),
+        min ((B - h : ℕ) : ℝ) (1 / |Real.sin (Real.pi * (2 * a : ℤ) * h / p)|) := by
+  let A (x : ℕ) : ℝ := 2 * Real.pi * ((a * x ^ 2 + b * x + c : ℤ) : ℝ) / p
+  let f (x : ℕ) := exp (I * (A x : ℂ))
+  have hf (x : ℕ) : f x = exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p) := by
+    unfold f A
+    push_cast
+    ring_nf
+  simp_rw [← hf]
+  rw [norm_sq_sum_eq_sum_correlation B f (fun x => Complex.norm_exp_I_mul_ofReal (A x))]
+  gcongr with h hh
+  let θ : ℝ := 2 * (Real.pi * (2 * a : ℤ) * h / p)
+  let α : ℝ := 2 * Real.pi * ((a * h ^ 2 + b * h : ℤ) : ℝ) / p
+  have hhalf : θ / 2 = Real.pi * (2 * a : ℤ) * h / p := by dsimp only [θ]; ring
+  have hsin : Real.sin (θ / 2) ≠ 0 := by
+    intro hs
+    rw [hhalf, Real.sin_eq_zero_iff] at hs
+    obtain ⟨z, hz⟩ := hs
+    have hreal : (z : ℝ) * p = ((2 * a : ℤ) : ℝ) * h := by
+      have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+      rw [eq_div_iff hp0] at hz
+      apply mul_left_cancel₀ Real.pi_ne_zero
+      linear_combination hz
+    have hint : z * (p : ℤ) = (2 * a) * (h : ℤ) := by exact_mod_cast hreal
+    have hprime := Nat.prime_iff_prime_int.mp hp
+    have hdvd : (p : ℤ) ∣ (2 * a) * (h : ℤ) := ⟨z, by rw [← hint, mul_comm]⟩
+    have hdiv := (hprime.dvd_mul.mp hdvd).resolve_left ha
+    have hn : p ∣ h := Int.natCast_dvd_natCast.mp hdiv
+    obtain ⟨hh1, hh2⟩ := mem_Icc.mp hh
+    exact (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) hn
+  have hphase (x : ℕ) : f (x + h) * conj (f x) = exp (I * (α : ℂ)) * exp (I * (θ : ℂ)) ^ x := by
+    simp only [f, ← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal,
+      ← Complex.exp_nat_mul, ← Complex.exp_add]
+    congr 1
+    dsimp only [A, α, θ]
+    push_cast
+    ring
+  simp_rw [hphase, ← mul_sum]
+  apply (Complex.re_le_norm _).trans
+  rw [norm_mul, Complex.norm_exp_I_mul_ofReal, one_mul]
+  rw [← hhalf]
+  exact norm_geometric_le_min θ hsin (B - h)
+
+-- Rational certificates for the two rounded coefficients in Proposition 6.1.
+private theorem cochrane_log_pi_bound : 2 / Real.pi * (Real.log Real.pi + 1) < 1.366 := by
+  have he := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1.145) 8
+  have hs : (3.1416 : ℝ) < ∑ i ∈ range 8, (1.145 : ℝ) ^ i / i.factorial := by
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hlog : Real.log Real.pi < 1.145 :=
+    (Real.log_lt_iff_lt_exp Real.pi_pos).mpr (Real.pi_lt_d4.trans (hs.trans_le he))
+  rw [mul_comm, ← mul_div_assoc, div_lt_iff₀ Real.pi_pos]
+  linarith [Real.pi_gt_d4]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1000000 in
+-- The kernel checks the exact rational harmonic number at 1024.
+private theorem cochrane_gamma_bound : 2 / Real.pi * Real.eulerMascheroniConstant < 0.368 := by
+  have hh : (harmonic 1024 : ℝ) ≤ 7.50918078 := by
+    have hc : harmonic 1024 ≤ (750918078 / 100000000 : ℚ) := by decide +kernel
+    have hcast : (harmonic 1024 : ℝ) ≤ ((750918078 / 100000000 : ℚ) : ℝ) := by exact_mod_cast hc
+    norm_num at hcast ⊢
+  have hlog : (6.931471803 : ℝ) < Real.log 1024 := by
+    rw [show (1024 : ℝ) = 2 ^ (10 : ℕ) by norm_num, Real.log_pow]
+    linarith [Real.log_two_gt_d9]
+  have hg := Real.eulerMascheroniConstant_lt_eulerMascheroniSeq' 1024
+  rw [Real.eulerMascheroniSeq', ite_eq_right (by decide : (1024 : ℕ) ≠ 0)] at hg
+  norm_num only [Nat.cast_ofNat] at hg
+  rw [mul_comm, ← mul_div_assoc, div_lt_iff₀ Real.pi_pos]
+  linarith [Real.pi_gt_d4]
+
+
+/-- **Square of an incomplete quadratic exponential sum.** Let $p$ be a prime, write
+$e_p(t) = e^{2\pi i t/p}$, let $a, b, c$ be integers with $p \nmid a$, let $B$ be an integer with
+$\sqrt{p} < B < p/2$, and put $S = \sum_{x=1}^{B} e_p(a x^2 + b x + c)$ and
+$R = \frac{2pB(B+1)}{\pi(p^2 - B^2)}$. Then $|S|^2$ is at most the minimum of
+$\frac{2p}{\pi} \log \frac{B^2}{p} + 1.366 p + 3B + R$ and
+$\frac{2p}{\pi} \log B + 0.368 p + B + \frac{p}{\pi B} + R$.
+
+Source: Todd Cochrane, *Explicit Estimates for Incomplete Exponential Sums*, INTEGERS 25
+(2025), Article A48, Proposition 6.1 (`integers-2025-A48-prop-6-1`). -/
+public theorem norm_sq_incomplete_quadratic_sum_le (p : ℕ) (hp : p.Prime) (a b c : ℤ)
+    (ha : ¬ (p : ℤ) ∣ a) (B : ℕ) (hB₁ : Real.sqrt p < B) (hB₂ : (B : ℝ) < p / 2) :
+    ‖∑ x ∈ Icc 1 B, exp (2 * Real.pi * I * ((a * x ^ 2 + b * x + c : ℤ) : ℂ) / p)‖ ^ 2 ≤
+      min (2 * p / Real.pi * Real.log ((B : ℝ) ^ 2 / p) + 1.366 * p + 3 * B +
+            2 * p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)))
+        (2 * p / Real.pi * Real.log B + 0.368 * p + B + p / (Real.pi * B) +
+            2 * p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2))) := by
+  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hBpos : 0 < (B : ℝ) := (Real.sqrt_nonneg _).trans_lt hB₁
+  have hBN : 1 ≤ B := by
+    have h : 0 < B := by exact_mod_cast hBpos
+    omega
+  have hBp : B < p := by exact_mod_cast (show (B : ℝ) < p by linarith)
+  have hp2 : 2 < p := by
+    have h : (1 : ℝ) ≤ B := by exact_mod_cast hBN
+    exact_mod_cast (show (2 : ℝ) < p by linarith)
+  have ha2 : ¬ (p : ℤ) ∣ 2 * a := by
+    intro hd
+    rcases (Nat.prime_iff_prime_int.mp hp).dvd_mul.mp hd with hd | hd
+    · exact (Nat.not_dvd_of_pos_of_lt (by decide) hp2) (Int.natCast_dvd_natCast.mp hd)
+    · exact ha hd
+  have hBπ : Real.sqrt (p / Real.pi) < (B : ℝ) := by
+    apply lt_of_le_of_lt (Real.sqrt_le_sqrt _) hB₁
+    exact div_le_self hpR.le (by linarith [Real.pi_gt_three])
+  let r (h : ℕ) := 1 / |Real.sin (Real.pi * (2 * a : ℤ) * h / p)|
+  let f (h : ℕ) := min ((B - h : ℕ) : ℝ) (r h)
+  have hr (h : ℕ) : 0 ≤ r h := by dsimp only [r]; positivity
+  have htri := norm_sq_quadratic_le_correlation_bound p hp a b c ha2 B hBp
+  change _ ≤ (B : ℝ) + 2 * ∑ h ∈ Icc 1 (B - 1), f h at htri
+  have extend (g : ℕ → ℝ) (hfg : ∀ h, f h ≤ g h) (hg : ∀ h, 0 ≤ g h) :
+      ∑ h ∈ Icc 1 (B - 1), f h ≤ ∑ h ∈ Icc 1 B, g h := by
+    refine (sum_le_sum fun h _ => hfg h).trans (sum_le_sum_of_subset_of_nonneg ?_ ?_)
+    · exact Icc_subset_Icc le_rfl (Nat.sub_le _ _)
+    · exact fun h _ _ => hg h
+  have hmin := extend (fun h => min (B : ℝ) (r h))
+    (fun h => min_le_min (by exact_mod_cast Nat.sub_le B h) le_rfl)
+    (fun h => le_min hBpos.le (hr h))
+  have hplain := extend r (fun h => min_le_right _ _) hr
+  have hs₁ := sum_min_one_div_abs_sin_lt p hp (2 * a) ha2 B hBπ hB₂
+  have hs₂ := sum_one_div_abs_sin_lt p hp (2 * a) ha2 B hBN hB₂
+  have hlog : Real.log (Real.pi * (B : ℝ) ^ 2 / p) =
+      Real.log Real.pi + Real.log ((B : ℝ) ^ 2 / p) := by
+    rw [mul_div_assoc, Real.log_mul Real.pi_ne_zero (by positivity)]
+  have hlinear : (p : ℝ) / Real.pi * (Real.pi * B / p) = B := by
+    field_simp
+  have hc₁ := mul_le_mul_of_nonneg_right cochrane_log_pi_bound.le hpR.le
+  have hc₂ := mul_le_mul_of_nonneg_right cochrane_gamma_bound.le hpR.le
+  have hhalf : (2 * (p : ℝ) / Real.pi) * (1 / (2 * B)) = p / (Real.pi * B) := by
+    ring
+  let R : ℝ := p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2))
+  apply le_min
+  · have h := hmin.trans hs₁.le
+    rw [hlog] at h
+    calc
+      _ ≤ B + 2 * ((p : ℝ) / Real.pi *
+          (Real.log Real.pi + Real.log ((B : ℝ) ^ 2 / p) + 1 + Real.pi * B / p) + R) := by
+        exact htri.trans (add_le_add_right
+          (mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 2)) _)
+      _ = 2 * p / Real.pi * Real.log ((B : ℝ) ^ 2 / p) +
+          (2 / Real.pi * (Real.log Real.pi + 1)) * p + 3 * B + 2 * R := by
+        rw [mul_add ((p : ℝ) / Real.pi), hlinear]
+        ring
+      _ ≤ 2 * p / Real.pi * Real.log ((B : ℝ) ^ 2 / p) + 1.366 * p + 3 * B + 2 * R := by
+        linarith only [hc₁]
+      _ = _ := by dsimp only [R]; ring
+  · have h := hplain.trans hs₂.le
+    calc
+      _ ≤ B + 2 * ((p : ℝ) / Real.pi *
+          (Real.log B + Real.eulerMascheroniConstant + 1 / (2 * B)) + R) := by
+        exact htri.trans (add_le_add_right
+          (mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 2)) _)
+      _ = 2 * p / Real.pi * Real.log B +
+          (2 / Real.pi * Real.eulerMascheroniConstant) * p + B +
+          (2 * p / Real.pi) * (1 / (2 * B)) + 2 * R := by ring
+      _ ≤ 2 * p / Real.pi * Real.log B + 0.368 * p + B + p / (Real.pi * B) + 2 * R := by
+        rw [hhalf]
+        linarith only [hc₂]
+      _ = _ := by dsimp only [R]; ring
 
 end MetaMathlibExt

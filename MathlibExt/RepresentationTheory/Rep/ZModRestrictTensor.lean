@@ -9,11 +9,11 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.LinearAlgebra.TensorProduct.ZModRestrict
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
 public import MathlibExt.RepresentationTheory.Rep.ZModRestrict
 
 /-!
-# Tensor compatibility for restriction from `ZMod n` to `ℤ`
+# Tensor compatibility for restriction from residue rings to the integers
 
 Let `G` be a group in universe `u`, `n` a natural number, and `A`, `B`
 representations of `G` over `ZMod n` whose coefficient carriers lie in universe zero.
@@ -46,23 +46,18 @@ coefficients. The group universe is independent, and `n = 0` is allowed. -/
 noncomputable def zmodRestrictIntTensorRepresentationEquiv
     (n : ℕ) (A B : Rep.{0} (ZMod n) G) :
     (zmodRestrictInt n A ⊗ zmodRestrictInt n B).ρ.Equiv
-      (zmodRestrictInt n (A ⊗ B)).ρ :=
-  Representation.Equiv.mk
-    (TensorProduct.zmodRestrictIntEquiv n A B) (fun g => by
+      (zmodRestrictInt n (A ⊗ B)).ρ := by
+  letI : TensorProduct.CompatibleSMul ℤ (ZMod n) A B :=
+    TensorProduct.CompatibleSMul.of_algebraMap_surjective A B ZMod.intCast_surjective
+  exact Representation.Equiv.mk
+    (TensorProduct.equivOfCompatibleSMul ℤ (ZMod n) ℤ A B).symm (fun g => by
       apply LinearMap.ext
       intro z
       induction z using TensorProduct.inductionOn with
       | tmul x y =>
           let xA : A := x
           let yB : B := y
-          change TensorProduct.zmodRestrictIntEquiv n A B
-              (A.ρ g xA ⊗ₜ[ℤ] B.ρ g yB) =
-            (A ⊗ B).ρ g
-              (TensorProduct.zmodRestrictIntEquiv n A B
-                (xA ⊗ₜ[ℤ] yB))
-          rw [TensorProduct.zmodRestrictIntEquiv_apply_tmul,
-            TensorProduct.zmodRestrictIntEquiv_apply_tmul]
-          change A.ρ g x ⊗ₜ[ZMod n] B.ρ g y =
+          change A.ρ g xA ⊗ₜ[ZMod n] B.ρ g yB =
             TensorProduct.map (A.ρ g) (B.ρ g)
               (x ⊗ₜ[ZMod n] y)
           exact (TensorProduct.map_tmul (A.ρ g) (B.ρ g) xA yB).symm
@@ -84,7 +79,6 @@ noncomputable def zmodRestrictIntTensorIso
 /-- For representations `A`, `B` of a group `G` over `ZMod n` with coefficient
 carriers in universe zero, the forward tensor comparison sends `x ⊗ₜ[ℤ] y` to
 `x ⊗ₜ[ZMod n] y` for every `x ∈ A`, `y ∈ B`. This holds for every `n : ℕ`. -/
-@[simp]
 theorem zmodRestrictIntTensorIso_hom_tmul
     (n : ℕ) (A B : Rep.{0} (ZMod n) G) (x : A) (y : B) :
     @DFunLike.coe
@@ -102,7 +96,6 @@ theorem zmodRestrictIntTensorIso_hom_tmul
 /-- For representations `A`, `B` of a group `G` over `ZMod n` with coefficient
 carriers in universe zero, the inverse tensor comparison sends `x ⊗ₜ[ZMod n] y` to
 `x ⊗ₜ[ℤ] y` for every `x ∈ A`, `y ∈ B`. This holds for every `n : ℕ`. -/
-@[simp]
 theorem zmodRestrictIntTensorIso_inv_tmul
     (n : ℕ) (A B : Rep.{0} (ZMod n) G) (x : A) (y : B) :
     @DFunLike.coe

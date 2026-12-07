@@ -47,4 +47,40 @@ noncomputable def fibrantFactorizationData (d : CofibrantGenerationData C κ) :
   exact (SmallObject.functorialFactorizationData d.J κ).ofLE
     (by rw [d.J_rlp, fibrations_llp]) d.J_rlp.le
 
+section RawFields
+
+variable (d : CofibrantGenerationData C κ)
+
+/-- The complete I middle functor is exactly the original fixed-cardinal small-object functor. -/
+theorem cofibrantFactorizationData_Z :
+    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
+    d.cofibrantFactorizationData.Z = (SmallObject.functorialFactorizationData d.I κ).Z := rfl
+
+/-- The complete J middle functor is the original small-object functor at the same cardinal. -/
+theorem fibrantFactorizationData_Z :
+    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
+    d.fibrantFactorizationData.Z = (SmallObject.functorialFactorizationData d.J κ).Z := rfl
+
+/-- Membership conversion keeps the entire original I left natural transformation. -/
+theorem cofibrantFactorizationData_i :
+    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
+    d.cofibrantFactorizationData.i = (SmallObject.functorialFactorizationData d.I κ).i := rfl
+
+/-- Membership conversion keeps the entire original I right natural transformation. -/
+theorem cofibrantFactorizationData_p :
+    letI : d.I.IsCardinalForSmallObjectArgument κ := d.I_smallObject
+    d.cofibrantFactorizationData.p = (SmallObject.functorialFactorizationData d.I κ).p := rfl
+
+/-- Membership conversion keeps the entire original J left natural transformation. -/
+theorem fibrantFactorizationData_i :
+    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
+    d.fibrantFactorizationData.i = (SmallObject.functorialFactorizationData d.J κ).i := rfl
+
+/-- Membership conversion keeps the entire original J right natural transformation. -/
+theorem fibrantFactorizationData_p :
+    letI : d.J.IsCardinalForSmallObjectArgument κ := d.J_smallObject
+    d.fibrantFactorizationData.p = (SmallObject.functorialFactorizationData d.J κ).p := rfl
+
+end RawFields
+
 end HomotopicalAlgebra.CofibrantGenerationData

@@ -13,6 +13,7 @@ module
 
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.LowDegreeThree
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.ZModRestrictLowDegree
+public import Mathlib.Algebra.Module.TransferInstance
 
 /-!
 # Degree-three cohomology under integral scalar restriction
@@ -48,15 +49,11 @@ identity on the underlying coefficient group. -/
 noncomputable abbrev cochains₃ZModRestrictIntEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
     (G × G × G → A) ≃+ (G × G × G → Rep.zmodRestrictInt n A) where
-  toFun f p := zmodRestrictIntCoefficientAddEquiv n A (f p)
-  invFun f p := (zmodRestrictIntCoefficientAddEquiv n A).symm (f p)
-  left_inv f := by
-    funext p
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (f p)
-  right_inv f := by
-    funext p
-    exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply (f p)
-  map_add' f g := by funext p; exact map_add _ _ _
+  toFun f p := f p
+  invFun f p := f p
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
 
 @[simp]
 theorem cochains₃ZModRestrictIntEquiv_apply
@@ -74,53 +71,46 @@ preserving every three-cocycle value. -/
 noncomputable abbrev cocycles₃ZModRestrictIntEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
     cocycles₃ A ≃+ cocycles₃ (Rep.zmodRestrictInt n A) where
-  toFun z := ⟨fun p => zmodRestrictIntCoefficientAddEquiv n A (z p), by
-    rw [mem_cocycles₃_def]
+  toFun z := ⟨(fun p => z p : G × G × G → Rep.zmodRestrictInt n A), by
+    refine (mem_cocycles₃_def (A := Rep.zmodRestrictInt n A) _).mpr ?_
     intro g h i j
-    simpa only [map_add, map_sub, map_zero,
-      zmodRestrictIntCoefficientAddEquiv_action] using congrArg
-        (zmodRestrictIntCoefficientAddEquiv n A)
-        ((mem_cocycles₃_def z).mp z.property g h i j)⟩
-  invFun z := ⟨fun p =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (z p), by
-    rw [mem_cocycles₃_def]
+    change A.ρ g (z (h, i, j)) - z (g * h, i, j) +
+      z (g, h * i, j) - z (g, h, i * j) + z (g, h, i) = 0
+    exact (mem_cocycles₃_def z).mp z.property g h i j⟩
+  invFun z := ⟨(fun p => z p : G × G × G → A), by
+    let zA : G × G × G → A := fun p => z p
+    refine (mem_cocycles₃_def (A := A) _).mpr ?_
     intro g h i j
-    simpa only [map_add, map_sub, map_zero,
-      zmodRestrictIntCoefficientAddEquiv_symm_action] using congrArg
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
-        ((mem_cocycles₃_def z).mp z.property g h i j)⟩
+    have hz := (mem_cocycles₃_def z).mp z.property g h i j
+    change A.ρ g (zA (h, i, j)) - zA (g * h, i, j) +
+      zA (g, h * i, j) - zA (g, h, i * j) + zA (g, h, i) = 0 at hz ⊢
+    exact hz⟩
   left_inv z := by
     apply cocycles₃_ext
     intro g h i
-    change (zmodRestrictIntCoefficientAddEquiv n A).symm
-      (zmodRestrictIntCoefficientAddEquiv n A (z (g, h, i))) = z (g, h, i)
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply _
+    rfl
   right_inv z := by
     apply cocycles₃_ext
     intro g h i
-    change zmodRestrictIntCoefficientAddEquiv n A
-      ((zmodRestrictIntCoefficientAddEquiv n A).symm (z (g, h, i))) = z (g, h, i)
-    exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply _
+    rfl
   map_add' x y := by
     apply cocycles₃_ext
     intro g h i
-    change zmodRestrictIntCoefficientAddEquiv n A
-        (x (g, h, i) + y (g, h, i)) = _
-    exact map_add (zmodRestrictIntCoefficientAddEquiv n A) _ _
+    rfl
 
 @[simp]
 theorem cocycles₃ZModRestrictIntEquiv_apply
     (n : ℕ) (A : Rep (ZMod n) G) (z : cocycles₃ A)
     (g h i : G) :
     cocycles₃ZModRestrictIntEquiv n A z (g, h, i) = z (g, h, i) :=
-  zmodRestrictIntCoefficientAddEquiv_apply n A _
+  rfl
 
 @[simp]
 theorem cocycles₃ZModRestrictIntEquiv_symm_apply
     (n : ℕ) (A : Rep (ZMod n) G)
     (z : cocycles₃ (Rep.zmodRestrictInt n A)) (g h i : G) :
     (cocycles₃ZModRestrictIntEquiv n A).symm z (g, h, i) = z (g, h, i) :=
-  zmodRestrictIntCoefficientAddEquiv_symm_apply n A _
+  rfl
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
@@ -135,40 +125,23 @@ theorem mem_coboundaries₃_zmodRestrictInt_iff
         coboundaries₃ (Rep.zmodRestrictInt n A) := by
   constructor
   · rintro ⟨x, hx⟩
-    refine ⟨fun p => zmodRestrictIntCoefficientAddEquiv n A (x p), ?_⟩
+    refine ⟨(fun p => x p : G × G → Rep.zmodRestrictInt n A), ?_⟩
     funext p
     have hxp := congrFun hx p
     change A.ρ p.1 (x (p.2.1, p.2.2)) -
         x (p.1 * p.2.1, p.2.2) + x (p.1, p.2.1 * p.2.2) -
         x (p.1, p.2.1) = f p at hxp
-    change (Rep.zmodRestrictInt n A).ρ p.1
-          (zmodRestrictIntCoefficientAddEquiv n A (x (p.2.1, p.2.2))) -
-        zmodRestrictIntCoefficientAddEquiv n A (x (p.1 * p.2.1, p.2.2)) +
-        zmodRestrictIntCoefficientAddEquiv n A (x (p.1, p.2.1 * p.2.2)) -
-        zmodRestrictIntCoefficientAddEquiv n A (x (p.1, p.2.1)) =
-      zmodRestrictIntCoefficientAddEquiv n A (f p)
-    rw [← zmodRestrictIntCoefficientAddEquiv_action,
-      ← map_sub, ← map_add, ← map_sub, hxp]
+    change A.ρ p.1 (x (p.2.1, p.2.2)) -
+      x (p.1 * p.2.1, p.2.2) + x (p.1, p.2.1 * p.2.2) - x (p.1, p.2.1) = f p
+    exact hxp
   · rintro ⟨x, hx⟩
-    refine ⟨fun p => (zmodRestrictIntCoefficientAddEquiv n A).symm (x p), ?_⟩
+    let xA : G × G → A := fun p => x p
+    refine ⟨xA, ?_⟩
     funext p
     have hxp := congrFun hx p
-    change (Rep.zmodRestrictInt n A).ρ p.1 (x (p.2.1, p.2.2)) -
-        x (p.1 * p.2.1, p.2.2) + x (p.1, p.2.1 * p.2.2) -
-        x (p.1, p.2.1) =
-      zmodRestrictIntCoefficientAddEquiv n A (f p) at hxp
-    change A.ρ p.1
-          ((zmodRestrictIntCoefficientAddEquiv n A).symm
-            (x (p.2.1, p.2.2))) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
-          (x (p.1 * p.2.1, p.2.2)) +
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
-          (x (p.1, p.2.1 * p.2.2)) -
-        (zmodRestrictIntCoefficientAddEquiv n A).symm
-          (x (p.1, p.2.1)) = f p
-    rw [← zmodRestrictIntCoefficientAddEquiv_symm_action,
-      ← map_sub, ← map_add, ← map_sub, hxp]
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply (f p)
+    change A.ρ p.1 (xA (p.2.1, p.2.2)) -
+      xA (p.1 * p.2.1, p.2.2) + xA (p.1, p.2.1 * p.2.2) - xA (p.1, p.2.1) = f p at hxp ⊢
+    exact hxp
 
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
@@ -178,33 +151,29 @@ B³(G,A)≅B³(G,Res(A)), with the same coefficient-valued functions. -/
 noncomputable abbrev coboundaries₃ZModRestrictIntEquiv
     (n : ℕ) (A : Rep (ZMod n) G) :
     coboundaries₃ A ≃+ coboundaries₃ (Rep.zmodRestrictInt n A) where
-  toFun b := ⟨fun p => zmodRestrictIntCoefficientAddEquiv n A (b p),
+  toFun b := ⟨(fun p => b p : G × G × G → Rep.zmodRestrictInt n A),
     (mem_coboundaries₃_zmodRestrictInt_iff n A b).mp b.property⟩
-  invFun b := ⟨fun p =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (b p), by
-    let f : G × G × G → A := fun p =>
-      (zmodRestrictIntCoefficientAddEquiv n A).symm (b p)
+  invFun b := ⟨(fun p => b p : G × G × G → A), by
+    let f : G × G × G → A := fun p => b p
     change f ∈ coboundaries₃ A
     apply (mem_coboundaries₃_zmodRestrictInt_iff n A f).mpr
     have heq : cochains₃ZModRestrictIntEquiv n A f = (b : G × G × G → _) := by
       funext p
-      exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply _
+      rfl
     rw [heq]
     exact b.property⟩
   left_inv b := by
     apply coboundaries₃_ext
     intro g h i
-    exact (zmodRestrictIntCoefficientAddEquiv n A).symm_apply_apply _
+    rfl
   right_inv b := by
     apply coboundaries₃_ext
     intro g h i
-    exact (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply _
+    rfl
   map_add' x y := by
     apply coboundaries₃_ext
     intro g h i
-    change zmodRestrictIntCoefficientAddEquiv n A
-        (x (g, h, i) + y (g, h, i)) = _
-    exact map_add (zmodRestrictIntCoefficientAddEquiv n A) _ _
+    rfl
 
 /-!
 # Third cohomology and cocycle classes
@@ -260,11 +229,10 @@ theorem H3ZModRestrictIntToFun_H3π
     ((H3Representative A (H3π A z) : G × G × G → A) - z)).mp hsource
   have heq : cochains₃ZModRestrictIntEquiv n A
       ((H3Representative A (H3π A z) : G × G × G → A) - z) =
-    (fun p => zmodRestrictIntCoefficientAddEquiv n A
-      (H3Representative A (H3π A z) p) -
-      zmodRestrictIntCoefficientAddEquiv n A (z p)) := by
+    (fun p => H3Representative A (H3π A z) p - z p :
+      G × G × G → Rep.zmodRestrictInt n A) := by
     funext p
-    exact map_sub (zmodRestrictIntCoefficientAddEquiv n A) _ _
+    rfl
   rw [heq] at htarget
   exact htarget
 
@@ -323,29 +291,17 @@ theorem H3ZModRestrictIntInvToFun_H3π
       (H3Representative_spec (Rep.zmodRestrictInt n A)
         (H3π (Rep.zmodRestrictInt n A) z))
   let f : G × G × G → A := fun p =>
-    (zmodRestrictIntCoefficientAddEquiv n A).symm
-      (H3Representative (Rep.zmodRestrictInt n A)
-        (H3π (Rep.zmodRestrictInt n A) z) p) -
-    (zmodRestrictIntCoefficientAddEquiv n A).symm (z p)
+    H3Representative (Rep.zmodRestrictInt n A)
+      (H3π (Rep.zmodRestrictInt n A) z) p - z p
   change f ∈ coboundaries₃ A
   apply (mem_coboundaries₃_zmodRestrictInt_iff n A f).mpr
-  change (fun p => zmodRestrictIntCoefficientAddEquiv n A (f p)) ∈
+  change (fun p => (show Rep.zmodRestrictInt n A from f p)) ∈
     coboundaries₃ (Rep.zmodRestrictInt n A)
-  have heq : (fun p => zmodRestrictIntCoefficientAddEquiv n A (f p)) =
+  have heq : (fun p => (show Rep.zmodRestrictInt n A from f p)) =
       ((H3Representative (Rep.zmodRestrictInt n A)
           (H3π (Rep.zmodRestrictInt n A) z) :
             G × G × G → Rep.zmodRestrictInt n A) - z) := by
     funext p
-    dsimp only [f]
-    rw [map_sub]
-    change zmodRestrictIntCoefficientAddEquiv n A
-          ((zmodRestrictIntCoefficientAddEquiv n A).symm
-            (H3Representative (Rep.zmodRestrictInt n A)
-              (H3π (Rep.zmodRestrictInt n A) z) p)) -
-        zmodRestrictIntCoefficientAddEquiv n A
-          ((zmodRestrictIntCoefficientAddEquiv n A).symm (z p)) = _
-    rw [(zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply,
-      (zmodRestrictIntCoefficientAddEquiv n A).apply_symm_apply]
     rfl
   rw [heq]
   exact hsource

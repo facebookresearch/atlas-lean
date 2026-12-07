@@ -8,17 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.ConsecutiveCyclicStackCount
-public import MathlibExt.Combinatorics.Enumerative.CyclicPatternAvoidingStacks
 public import MathlibExt.Combinatorics.Enumerative.CyclicSortingMachine123Iterates
-public import MathlibExt.Combinatorics.Enumerative.CyclicSortingMachineReductionLength
 public import MathlibExt.Combinatorics.Enumerative.CyclicSortingMachineSuperimpose
+public import MathlibExt.Combinatorics.Enumerative.CyclicPatternAvoidingStacksCyclicSortingMachine321IdentityOrbitPeriod
 
 /-!
 # Cyclic-pattern-avoiding stacks
 
-Statements from Alex Zhan and Stella Bie, *Cyclic-Pattern-Avoiding Stacks*, INTEGERS 26 (2026),
+This module re-exports the proved theorem
+`MetaMathlibExt.cyclicSortingMachine_321_identity_orbit_period`,
+along with its other imports `MathlibExt.Combinatorics.Enumerative.ConsecutiveCyclicStackCount`,
+`MathlibExt.Combinatorics.Enumerative.CyclicSortingMachine123Iterates`, and
+`MathlibExt.Combinatorics.Enumerative.CyclicSortingMachineSuperimpose`. The statement comes from
+Alex Zhan and Stella Bie, *Cyclic-Pattern-Avoiding Stacks*, INTEGERS 26 (2026),
 Article A15.
 
 Permutations of `[n]` are lists `π` with `π ~ [1, …, n]` (`List.range' 1 n`, which is also the
@@ -30,22 +33,3 @@ stack is emptied from top to bottom onto the output. West's map `s` forbids the 
 cyclic map `s_[σ]` forbids every rotation of `σ` as a pattern, and the consecutive cyclic map
 `s^[σ]` forbids every rotation of `σ` as a consecutive pattern. `SC_[σ] = s ∘ s_[σ]`.
 -/
-
-namespace MetaMathlibExt
-
-/-- **Eventual periodicity of the identity under $SC_{[321]}$.** Let $n \ge 4$, let
-$c = \lceil (2n-1)/3 \rceil$, and let $SC_{[321]}^k$ be the $k$-fold iterate of the cyclic
-avoidance machine $SC_{[321]}$. For every natural number $m \ge \lceil (n-1-c)/2 \rceil$,
-$SC_{[321]}^m(12 \cdots n) = SC_{[321]}^{m+c}(12 \cdots n)$.
-
-Equivalently, $c = \lfloor (2n+1)/3 \rfloor$ and
-$\lceil (n-1-c)/2 \rceil = \lfloor (n-c)/2 \rfloor$.
-
-Source: Alex Zhan and Stella Bie, *Cyclic-Pattern-Avoiding Stacks*, INTEGERS 26 (2026),
-Article A15, Theorem 2 (`integers-2026-A15-thm-2`). -/
-public theorem_wanted cyclicSortingMachine_321_identity_orbit_period {n m : ℕ} (hn : 4 ≤ n)
-    (hm : (n - (2 * n + 1) / 3) / 2 ≤ m) :
-    (cyclicSortingMachine [3, 2, 1])^[m] (List.range' 1 n) =
-      (cyclicSortingMachine [3, 2, 1])^[m + (2 * n + 1) / 3] (List.range' 1 n)
-
-end MetaMathlibExt

@@ -170,91 +170,83 @@ private theorem sum_fiber_Icc {α : ℝ} {k : ℕ} (h1 : 1 / ((k : ℝ) + 1) < �
         have m2 := ceil_div_mono hα (show T + 1 ≤ T + 1 + 1 by omega)
         omega
 
+/-- For `1 / (k + 1) < α < 1 / k`, if every fiber above `M` has exactly `d` elements, then
+`1 / α = d`: telescoping gives `⌈(M + N + 1) / α⌉₊ = N * d + ⌈(M + 1) / α⌉₊` for all `N`,
+so `N * (d - 1 / α)` stays in a fixed interval of length `1`. -/
+private theorem inv_eq_of_eventually_eq {α : ℝ} {k : ℕ} (h1 : 1 / ((k : ℝ) + 1) < α)
+    (h2 : α < 1 / (k : ℝ)) {d M : ℕ}
+    (hM : ∀ t : ℕ, M < t → {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = d) :
+    1 / α = d := by
+  obtain ⟨_, hα, _, _⟩ := bounds h1 h2
+  have hceil : ∀ N : ℕ,
+      N * d + ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ = ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ := by
+    intro N
+    rcases Nat.eq_zero_or_pos N with rfl | hNpos
+    · simp
+    have htele := sum_fiber_Icc h1 h2 (M + N) (M + 1) (by omega) (by omega)
+    have hall : ∀ t ∈ Finset.Icc (M + 1) (M + N),
+        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = d := by
+      intro t ht
+      apply hM
+      rw [Finset.mem_Icc] at ht
+      omega
+    have hsum : ∑ t ∈ Finset.Icc (M + 1) (M + N),
+        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = N * d := by
+      rw [Finset.sum_congr rfl hall, Finset.sum_const, Nat.card_Icc, smul_eq_mul]
+      congr 1
+      omega
+    have hmono : ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ ≤ ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ :=
+      ceil_div_mono hα (by omega)
+    omega
+  have hbound : ∀ N : ℕ,
+      ((M : ℝ) + 1) / α - ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ ≤ (N : ℝ) * (d - 1 / α) ∧
+        (N : ℝ) * (d - 1 / α) < ((M : ℝ) + 1) / α - ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ + 1 := by
+    intro N
+    have hBcast : (N : ℝ) * d + (⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) =
+        (⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) := by exact_mod_cast hceil N
+    have hsplit : ((M + N + 1 : ℕ) : ℝ) / α = ((M : ℝ) + 1) / α + (N : ℝ) / α := by
+      push_cast
+      ring
+    have hle := Nat.le_ceil (((M + N + 1 : ℕ) : ℝ) / α)
+    have hlt := Nat.ceil_lt_add_one (div_nonneg (Nat.cast_nonneg (M + N + 1)) hα.le)
+    rw [← hBcast, hsplit] at hle hlt
+    have hgap : (N : ℝ) * (d - 1 / α) = (N : ℝ) * d - (N : ℝ) / α := by ring
+    constructor <;> linarith
+  by_contra hne
+  have hpos : 0 < |(d : ℝ) - 1 / α| := abs_pos.mpr (sub_ne_zero.mpr (Ne.symm hne))
+  obtain ⟨N, hN⟩ := exists_nat_gt (1 / |(d : ℝ) - 1 / α|)
+  have hgrow : 1 < (N : ℝ) * |(d : ℝ) - 1 / α| := (div_lt_iff₀ hpos).mp hN
+  have h0 := hbound 0
+  rw [Nat.cast_zero, zero_mul] at h0
+  have hsmall : |(N : ℝ) * (d - 1 / α)| < 1 :=
+    abs_lt.mpr ⟨by linarith [hbound N], by linarith [hbound N]⟩
+  rw [abs_mul, Nat.abs_cast] at hsmall
+  linarith
+
 /-- Fibers cannot be eventually constant: the telescoped count would miss the ceil bounds. -/
 private theorem not_eventually_eq {α : ℝ} {k : ℕ} (h1 : 1 / ((k : ℝ) + 1) < α)
     (h2 : α < 1 / (k : ℝ)) (d : ℕ) (hd : k = d ∨ k + 1 = d) :
     ¬∃ M, ∀ t : ℕ, M < t →
       {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = d := by
-  obtain ⟨_, hα, hlo, hhi⟩ := bounds h1 h2
+  obtain ⟨_, _, hlo, hhi⟩ := bounds h1 h2
   rintro ⟨M, hM⟩
+  have hinv := inv_eq_of_eventually_eq h1 h2 hM
   rcases hd with rfl | rfl
-  · have hδ : (0 : ℝ) < 1 / α - k := by linarith
-    obtain ⟨N, hN⟩ := exists_nat_gt
-      (max ((((⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℕ) : ℝ) - ((M : ℝ) + 1) / α + 1) / (1 / α - k)) 0)
-    have hNpos : 0 < N := by
-      have h0 : (0 : ℝ) < N := lt_of_le_of_lt (le_max_right _ _) hN
-      exact_mod_cast h0
-    have hNgrow : ((⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℕ) : ℝ) - ((M : ℝ) + 1) / α + 1 <
-        (N : ℝ) * (1 / α - k) := by
-      have hlt := lt_of_le_of_lt (le_max_left _ _) hN
-      exact (div_lt_iff₀ hδ).mp hlt
-    have htele := sum_fiber_Icc h1 h2 (M + N) (M + 1) (by omega) (by omega)
-    have hall : ∀ t ∈ Finset.Icc (M + 1) (M + N),
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k := by
-      intro t ht
-      apply hM
-      rw [Finset.mem_Icc] at ht
-      omega
-    have hsum : ∑ t ∈ Finset.Icc (M + 1) (M + N),
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = N * k := by
-      rw [Finset.sum_congr rfl hall, Finset.sum_const, Nat.card_Icc, smul_eq_mul]
-      congr 1
-      omega
-    have hmono : ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ ≤ ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ :=
-      ceil_div_mono hα (by omega)
-    have hB : N * k + ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ = ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ := by
-      omega
-    have hBcast : (N : ℝ) * k + (⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) =
-        (⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) := by exact_mod_cast hB
-    have hcast : ((M + N + 1 : ℕ) : ℝ) = (M : ℝ) + (N : ℝ) + 1 := by push_cast; ring
-    have hceil_lo : ((M : ℝ) + (N : ℝ) + 1) / α ≤ (N : ℝ) * k + ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ := by
-      have h := Nat.le_ceil (((M + N + 1 : ℕ) : ℝ) / α)
-      rwa [← hBcast, hcast] at h
-    have hsplitM : ((M : ℝ) + (N : ℝ) + 1) / α = ((M : ℝ) + 1) / α + (N : ℝ) / α := by ring
-    have hδdef : (N : ℝ) * (1 / α - k) = (N : ℝ) / α - (N : ℝ) * k := by ring
-    linarith [hceil_lo, hsplitM, hδdef, hNgrow]
-  · have hε : (0 : ℝ) < (k : ℝ) + 1 - 1 / α := by linarith
-    obtain ⟨N, hN⟩ := exists_nat_gt
-      (max ((((M : ℝ) + 1) / α + 1 - ((⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℕ) : ℝ) + 1) /
-        ((k : ℝ) + 1 - 1 / α)) 0)
-    have hNpos : 0 < N := by
-      have h0 : (0 : ℝ) < N := lt_of_le_of_lt (le_max_right _ _) hN
-      exact_mod_cast h0
-    have hNgrow : ((M : ℝ) + 1) / α + 1 - ((⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℕ) : ℝ) + 1 <
-        (N : ℝ) * ((k : ℝ) + 1 - 1 / α) := by
-      have hlt := lt_of_le_of_lt (le_max_left _ _) hN
-      exact (div_lt_iff₀ hε).mp hlt
-    have htele := sum_fiber_Icc h1 h2 (M + N) (M + 1) (by omega) (by omega)
-    have hall : ∀ t ∈ Finset.Icc (M + 1) (M + N),
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k + 1 := by
-      intro t ht
-      apply hM
-      rw [Finset.mem_Icc] at ht
-      omega
-    have hsum : ∑ t ∈ Finset.Icc (M + 1) (M + N),
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = N * (k + 1) := by
-      rw [Finset.sum_congr rfl hall, Finset.sum_const, Nat.card_Icc, smul_eq_mul]
-      congr 1
-      omega
-    have hmono : ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ ≤ ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ :=
-      ceil_div_mono hα (by omega)
-    have hB : N * (k + 1) + ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ = ⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ := by
-      omega
-    have hBcast : (N : ℝ) * ((k + 1 : ℕ) : ℝ) + (⌈((M + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) =
-        (⌈((M + N + 1 : ℕ) : ℝ) / α⌉₊ : ℝ) := by exact_mod_cast hB
-    have hcast : ((M + N + 1 : ℕ) : ℝ) = (M : ℝ) + (N : ℝ) + 1 := by push_cast; ring
-    have hnonneg : (0 : ℝ) ≤ ((M + N + 1 : ℕ) : ℝ) / α :=
-      div_nonneg (Nat.cast_nonneg _) hα.le
-    have hceil_hi : (N : ℝ) * ((k + 1 : ℕ) : ℝ) + ⌈((M + 1 : ℕ) : ℝ) / α⌉₊ <
-        ((M : ℝ) + (N : ℝ) + 1) / α + 1 := by
-      have h := Nat.ceil_lt_add_one hnonneg
-      rwa [← hBcast, hcast] at h
-    have hsplitM : ((M : ℝ) + (N : ℝ) + 1) / α = ((M : ℝ) + 1) / α + (N : ℝ) / α := by ring
-    have hεdef : (N : ℝ) * ((k : ℝ) + 1 - 1 / α) =
-        (N : ℝ) * ((k + 1 : ℕ) : ℝ) - (N : ℝ) / α := by
-      push_cast
-      ring
-    linarith [hceil_hi, hsplitM, hεdef, hNgrow]
+  · linarith
+  · push_cast at hinv
+    linarith
+
+/-- If every fiber has `a` or `b` elements and only finitely many fibers have `a` elements,
+then every fiber above some `M` has `b` elements. -/
+private theorem eventually_eq_of_finite {α : ℝ} {a b : ℕ}
+    (hor : ∀ t : ℕ, {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = a ∨
+      {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = b)
+    (hfin : {t : ℕ | {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = a}.Finite) :
+    ∃ M, ∀ t : ℕ, M < t → {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = b := by
+  obtain ⟨M, hM⟩ := hfin.bddAbove
+  refine ⟨M, fun t ht ↦ (hor t).resolve_left fun h ↦ ?_⟩
+  have hle := (mem_upperBounds.mp hM) t h
+  omega
 
 end beatty_floor_fiber_card_eq_or_eq_succ
 
@@ -273,32 +265,13 @@ public theorem beatty_floor_fiber_card_eq_or_eq_succ {α : ℝ} {k : ℕ}
       {t : ℕ | {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k}.Infinite ∧
       {t : ℕ | {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k + 1}.Infinite := by
   refine ⟨fun t ↦ beatty_floor_fiber_card_eq_or_eq_succ.fiber_eq_or h1 h2 t, ?_, ?_⟩
-  · by_contra hfin
-    rw [Set.not_infinite] at hfin
-    obtain ⟨M, hM⟩ := hfin.bddAbove
-    have hev : ∀ t : ℕ, M < t →
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k + 1 := by
-      intro t ht
-      rcases beatty_floor_fiber_card_eq_or_eq_succ.fiber_eq_or h1 h2 t with h | h
-      · exfalso
-        have hmem : t ∈ {t : ℕ | {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k} := h
-        have hle := (mem_upperBounds.mp hM) t hmem
-        omega
-      · exact h
+  · intro hfin
     exact beatty_floor_fiber_card_eq_or_eq_succ.not_eventually_eq h1 h2 (k + 1) (Or.inr rfl)
-      ⟨M, hev⟩
-  · by_contra hfin
-    rw [Set.not_infinite] at hfin
-    obtain ⟨M, hM⟩ := hfin.bddAbove
-    have hev : ∀ t : ℕ, M < t →
-        {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k := by
-      intro t ht
-      rcases beatty_floor_fiber_card_eq_or_eq_succ.fiber_eq_or h1 h2 t with h | h
-      · exact h
-      · exfalso
-        have hmem : t ∈ {t : ℕ | {n : ℕ | 0 < n ∧ ⌊(n : ℝ) * α⌋ = t}.ncard = k + 1} := h
-        have hle := (mem_upperBounds.mp hM) t hmem
-        omega
-    exact beatty_floor_fiber_card_eq_or_eq_succ.not_eventually_eq h1 h2 k (Or.inl rfl) ⟨M, hev⟩
+      (beatty_floor_fiber_card_eq_or_eq_succ.eventually_eq_of_finite
+        (beatty_floor_fiber_card_eq_or_eq_succ.fiber_eq_or h1 h2) hfin)
+  · intro hfin
+    exact beatty_floor_fiber_card_eq_or_eq_succ.not_eventually_eq h1 h2 k (Or.inl rfl)
+      (beatty_floor_fiber_card_eq_or_eq_succ.eventually_eq_of_finite
+        (fun t ↦ (beatty_floor_fiber_card_eq_or_eq_succ.fiber_eq_or h1 h2 t).symm) hfin)
 
 end MetaMathlibExt

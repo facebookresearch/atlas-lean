@@ -29,20 +29,23 @@ noncomputable section
 
 open CategoryTheory
 
-namespace groupCohomology
+namespace Rep
 
-variable {G : Type} [Group G]
+universe u v w
 
-/-- Let `r : J →* G` be a group homomorphism, `n : ℕ`, and `A` a representation
+variable {G : Type u} [Group G]
+
+/-- **Restricting scalars from ℤ/nℤ to ℤ commutes with restriction along a group homomorphism.**
+Let `r : J →* G` be a group homomorphism, `n : ℕ`, and `A` a representation
 of `G` over `ZMod n`. Restricting `A` to `J` and then restricting scalars to `ℤ`
 gives a representation isomorphic to the one obtained in the reverse order.
 The isomorphism is the identity on coefficients, and both `J`-actions are the
 original action precomposed with `r`. This includes `n = 0`. -/
 noncomputable def zmodRestrictIntResIso
-    {J : Type} [Group J] (n : ℕ) (r : J →* G)
-    (A : Rep (ZMod n) G) :
+    {J : Type v} [Group J] (n : ℕ) (r : J →* G)
+    (A : Rep.{w} (ZMod n) G) :
     Rep.zmodRestrictInt n (Rep.res r A) ≅
       Rep.res r (Rep.zmodRestrictInt n A) :=
-  eqToIso (by rfl)
+  Iso.refl _
 
-end groupCohomology
+end Rep

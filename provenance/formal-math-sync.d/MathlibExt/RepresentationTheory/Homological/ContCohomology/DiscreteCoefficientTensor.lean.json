@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/ContCohomology/DiscreteCoefficientTensor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f29c25027232d70d4fa7805d8f67dfaf27e19bb9a3a45c2ef8cd1fad4d659ed2",
+      "rationale": "Meta license/header adaptation and expanded mathematical module/declaration documentation describing discrete tensor coefficient representations, their joint continuous action and equivariant tensor maps. The unused profinite restriction is replaced by an arbitrary group with topology; carrier/ring/group universe bounds and joint continuity hypotheses are retained. The redundant profinite import is removed; all construction and proof bodies otherwise match the recorded upstream code.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "55d45c8cb3be2c29f32c7416207daeeec495f008ab1dd7a5f782c04ecb31a05f"
+    }
+  ]
+}

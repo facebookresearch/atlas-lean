@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TotienomialCoefficient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "787417716b38bf4315f2add392cbb07e8ba41b418ca9871cfca38f949d428ceb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the zero-based factorial product and a denominator-clearing criterion for nonzero factorials. Also: Replace the denominator-clearing criterion with the signed prefix-sum formula for binomial coefficients of power sequences.", "upstream_sha256": "549358fbf97b8df6d942f215cd0731008d0ffa1370b5b46361164d62d8d4577b"}
+  ]
+}

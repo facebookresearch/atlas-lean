@@ -12,3 +12,7 @@
 - [Pedigree-conditioned coalescence under selfing](pedigree-conditioned-coalescence-under-selfing/README.md)
 - [Lethal equivalents and the inbreeding load](lethal-equivalents-and-the-inbreeding-load.md)
 - [Runs of homozygosity](runs-of-homozygosity/README.md)
+
+## Further mathematical reading
+
+- [Genealogies conditioned on a pedigree](population-genetics-reading-guide.md)

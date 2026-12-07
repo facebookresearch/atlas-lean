@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.ModularForms.JInvariantSurjective
 set_option autoImplicit false
 
 open UpperHalfPlane Filter
+open scoped MatrixGroups
 
 #check @PeriodPair.G_ofTau_eq_tsum_eisSummand
 #check @PeriodPair.g₂_ofTau
@@ -37,6 +38,10 @@ open UpperHalfPlane Filter
 #check @WLight.isClosed_range_jFunction
 #check @WLight.surjective_jFunction
 #check @WLight.jFunction_image_fd
+#check @WLight.jFunction_eq_iff
+#check @WLight.exists_eq_smul_of_jFunction_eq
+#check @WLight.jFunctionOrbit
+#check @WLight.bijective_jFunctionOrbit
 #check @PeriodPair.mdifferentiable_jInvariant_ofTau
 #check @PeriodPair.tendsto_norm_jInvariant_ofTau_atImInfty
 #check @PeriodPair.surjective_jInvariant_ofTau
@@ -61,3 +66,12 @@ example : ∀ᶠ τ in atImInfty, (10 : ℝ) ^ 6 < ‖WLight.jFunction τ‖ :=
 example : (PeriodPair.ofTau (UpperHalfPlane.I : ℂ) UpperHalfPlane.I.im_pos.ne').jInvariant =
     WLight.jFunction UpperHalfPlane.I :=
   PeriodPair.jInvariant_ofTau_eq_jFunction _
+
+/-- `j` takes the same value at `τ` and at `-1/τ`. -/
+example (τ : ℍ) : ∃ γ : SL(2, ℤ), ModularGroup.S • τ = γ • τ :=
+  (WLight.jFunction_eq_iff τ (ModularGroup.S • τ)).mp
+    (ModularCurve.E4_cube_div_discriminant_smul _ τ).symm
+
+/-- Every complex number is `j` of exactly one orbit of `SL₂(ℤ)`. -/
+example (w : ℂ) : ∃! x : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ, WLight.jFunctionOrbit x = w :=
+  WLight.bijective_jFunctionOrbit.existsUnique w

@@ -41,7 +41,6 @@ variable [HasProducts.{p} A] [HasColimitsOfSize.{p, p} A]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
--- V1 failed implicit instance checks for the same sheaf/presheaf stalk aliases.
 /-- Point adjunction unit projects to the geometric germ.
 
 At object `U` and point-fiber element `z`, the unit section map followed by the product

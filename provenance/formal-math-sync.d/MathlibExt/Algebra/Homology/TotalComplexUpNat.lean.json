@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/TotalComplexUpNat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4b34eac53b82f9117a3d652fd99816dc7fd0aa8cc354c34af8fb2a0dc7e2207", "rationale": "ATLAS mathematical documentation and retained upstream attribution describe nonnegative cochain totalization and its signed transposition. The public finite-antidiagonal result now reuses the existing downNatTotalFiberFinite proof of the identical p+q fiber; the total shape, symmetry signs, finite-coproduct hypotheses and universes are unchanged. The current hosted proof-style diagnostic is repaired by using let instead of letI for the same proposition-valued finite-fiber witness. Every mathematical statement, sign, universe, instance hypothesis and other proof term remains unchanged; no setting is disabled.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "67bf798f467efd0738c18e615fb311ec18e13844d5027b46ee220f4e435aa7e2"}
+  ]
+}

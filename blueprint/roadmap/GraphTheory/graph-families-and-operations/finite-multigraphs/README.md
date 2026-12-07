@@ -8,3 +8,4 @@
 - [Circuits in an edge set](is-circuit.md)
 - [Cut of a vertex set](cut.md)
 - [Degree counts incident edges in a loopless edge set](degree-within-eq-card-incident-of-loople.md)
+- [The weighted dart Laplacian in degree-minus-adjacency form](the-weighted-dart-laplacian-in-degree-minus-adja/README.md)

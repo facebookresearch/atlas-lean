@@ -12,16 +12,14 @@ public import MathlibExt.LinearAlgebra.TensorProduct.ModuleMap
 public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
-# Semilinear maps for changing commuting coefficient actions
+# Semilinear maps for commuting tensor-algebra actions
 
-Let k be a commutative semiring and φ:A→A′, ψ:B→B′ maps of semiring k-algebras, whose endpoints
-may be noncommutative. For compatible commuting endpoint actions on M,N, a k-linear f satisfying
-f(a•x)=φ(a)•f(x) and f(b•x)=ψ(b)•f(x) is semilinear for τ=φ⊗ψ:A⊗_kB→A′⊗_kB′.
-
-Tensor semilinearity conversely gives both endpoint semilinearities and ground k-linearity. The
-constructions form a bijection between tensor-semilinear maps and k-linear maps satisfying the
-two equivariance equations. They retain the functions and preserve composition of underlying
-additive maps, in independent endpoint and carrier universes.
+Let k be a commutative semiring and A,B,A′,B′ k-algebras. The k-modules M,N have factor
+module structures whose actions commute and are compatible with the ground scalars.
+For algebra homomorphisms φ:A→A′ and ψ:B→B′, put Φ=φ⊗ψ. A k-linear f:M→N satisfying
+f(a•x)=φ(a)•f(x) and f(b•x)=ψ(b)•f(x) becomes Φ-semilinear for the tensor actions.
+Conversely, tensor semilinearity recovers both factor equivariances and the ground-linear
+map. These identifications respect semilinear composition and its coefficient homomorphism.
 -/
 
 @[expose] public section
@@ -45,11 +43,9 @@ variable {k : Type u} [CommSemiring k]
   [IsScalarTower k A' N] [IsScalarTower k B' N]
   [SMulCommClass A B M] [SMulCommClass A' B' N]
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. For k-linear f with f(a•x)=φ(a)•f(x) and
-f(b•x)=ψ(b)•f(x), this is the τ-semilinear map on the derived tensor module actions. Its
-function is f and f(t•x)=τ(t)•f(x) for all t∈A⊗_kB. -/
+/-- Over a commutative semiring k, let M,N have compatible commuting factor actions and let φ:A→A′,
+ψ:B→B′ be k-algebra homomorphisms. A k-linear f with f(a•x)=φ(a)•f(x) and f(b•x)=ψ(b)•f(x) gives
+a (φ⊗ψ)-semilinear map with value f(x). -/
 def ofSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B') (f : M →ₗ[k] N)
     (hA : ∀ (a : A) (x : M), f (a • x) = φ a • f x)
     (hB : ∀ (b : B) (x : M), f (b • x) = ψ b • f x) :
@@ -65,18 +61,14 @@ def ofSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B') (f : M →ₗ[k]
   | tmul a b => rw [smul_def, Algebra.TensorProduct.map_tmul, smul_def, hA, hB]
   | add z w hz hw => rw [add_smul, f.map_add, hz, hw, map_add, add_smul]
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. For k-linear f with both equivariance equations,
-the constructed τ-semilinear map sends x to f(x) for every x∈M. -/
+/-- For the compatible commuting tensor actions over a commutative semiring k, the tensor-semilinear
+map constructed from a φ,ψ-equivariant k-linear f evaluates to f(x). -/
 theorem ofSemilinearMap_apply (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : M →ₗ[k] N) (hA hB) (x : M) :
     ofSemilinearMap φ ψ f hA hB x = f x := rfl
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. A τ-semilinear f:M→N gives the φ-semilinear map
-on the same function, satisfying f(a•x)=φ(a)•f(x). -/
+/-- Over a commutative semiring k, a (φ⊗ψ)-semilinear map between modules with compatible commuting
+factor actions restricts to a φ-semilinear map with the same values. -/
 def toLeftSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
       letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
@@ -92,10 +84,8 @@ def toLeftSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
   change f (a • x) = φ a • f x
   simpa only [Algebra.TensorProduct.map_tmul, map_one, smul_def, one_smul] using h
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. A τ-semilinear f:M→N gives the ψ-semilinear map
-on the same function, with f(b•x)=ψ(b)•f(x). -/
+/-- Over a commutative semiring k, a (φ⊗ψ)-semilinear map between modules with compatible commuting
+factor actions restricts to a ψ-semilinear map with the same values. -/
 def toRightSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
       letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
@@ -111,10 +101,8 @@ def toRightSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
   change f (b • x) = ψ b • f x
   simpa only [Algebra.TensorProduct.map_tmul, map_one, smul_def, one_smul] using h
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. A τ-semilinear f gives this k-linear map with the
-same function. The algebra-map identities and scalar towers yield f(c•x)=c•f(x) for every c∈k. -/
+/-- Over a commutative semiring k, a (φ⊗ψ)-semilinear map between modules with compatible commuting
+factor actions gives a k-linear map with the same values. -/
 def toGroundLinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
       letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
@@ -126,11 +114,9 @@ def toGroundLinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
   change h ((algebraMap k A c) • x) = φ (algebraMap k A c) • h x at hx
   simpa only [φ.commutes, IsScalarTower.algebraMap_smul, RingHom.id_apply] using hx
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. This is the bijection between τ-semilinear maps
-M→N and k-linear maps f with both equations f(a•x)=φ(a)•f(x) and f(b•x)=ψ(b)•f(x). Restriction
-is the forward map, and tensor-semilinear construction is the inverse. -/
+/-- Over a commutative semiring k and compatible commuting factor actions, identify (φ⊗ψ)-semilinear
+maps M→N with the subtype of k-linear maps satisfying f(a•x)=φ(a)•f(x) and f(b•x)=ψ(b)•f(x), for
+k-algebra homomorphisms φ,ψ. -/
 def semilinearMapEquiv (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B') :
     (letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
      letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
@@ -147,8 +133,8 @@ def semilinearMapEquiv (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B') :
       exact h⟩
   invFun f := ofSemilinearMap φ ψ f.1 f.2.1 f.2.2
   left_inv f := by
-    letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
-    letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
+    let : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
+    let : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
     apply LinearMap.ext
     intro x
     rfl
@@ -158,26 +144,21 @@ def semilinearMapEquiv (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B') :
     intro x
     rfl
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. For k-linear equivariant f and x∈M, restricting
-its constructed tensor-semilinear map to φ-semilinearity has value f(x). -/
+/-- For compatible commuting tensor actions over a commutative semiring k, restricting the
+tensor-semilinear map of a φ,ψ-equivariant k-linear f to the left factor retains f(x). -/
 theorem toLeftSemilinearMap_ofSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : M →ₗ[k] N) (hA hB) (x : M) :
     toLeftSemilinearMap φ ψ (ofSemilinearMap φ ψ f hA hB) x = f x := rfl
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. For k-linear equivariant f and x∈M, restricting
-its constructed map to ψ-semilinearity sends x to f(x). -/
+/-- For compatible commuting tensor actions over a commutative semiring k, restricting the
+tensor-semilinear map of a φ,ψ-equivariant k-linear f to the right factor retains f(x). -/
 theorem toRightSemilinearMap_ofSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : M →ₗ[k] N) (hA hB) (x : M) :
     toRightSemilinearMap φ ψ (ofSemilinearMap φ ψ f hA hB) x = f x := rfl
 
-/-- Let k be a commutative semiring and A,B,A′,B′ semiring k-algebras. Let M,N be k-semimodules with
-compatible commuting A,B-actions on M and A′,B′-actions on N, in independent universes. Let
-φ:A→A′ and ψ:B→B′ be k-algebra maps and τ=φ⊗ψ. For k-linear f satisfying both equations, the
-ground-linear map of its constructed τ-semilinear map equals f as a k-linear map. -/
+/-- For compatible commuting tensor actions over a commutative semiring k, the ground-linear
+restriction of the tensor-semilinear map of a φ,ψ-equivariant k-linear f equals f as a k-linear
+map. -/
 theorem toGroundLinearMap_ofSemilinearMap (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (f : M →ₗ[k] N) (hA hB) :
     toGroundLinearMap φ ψ (ofSemilinearMap φ ψ f hA hB) = f := by
@@ -192,15 +173,10 @@ variable {A'' : Type a''} {B'' : Type b''} [Semiring A''] [Semiring B'']
   [AddCommMonoid P] [Module k P] [Module A'' P] [Module B'' P]
   [IsScalarTower k A'' P] [IsScalarTower k B'' P] [SMulCommClass A'' B'' P]
 
-/-- Let k be a commutative semiring and A,B,A′,B′,A″,B″ semiring k-algebras in independent
-universes. Let M,N,P be k-semimodules with compatible commuting A,B-actions on M, A′,B′-actions
-on N and A″,B″-actions on P. Take algebra maps φ:A→A′, ψ:B→B′, φ′:A′→A″ and ψ′:B′→B″.
-
-Let f:M→N and g:N→P be k-linear and satisfy f(a•x)=φ(a)•f(x), f(b•x)=ψ(b)•f(x),
-g(a′•y)=φ′(a′)•g(y) and g(b′•y)=ψ′(b′)•g(y). The additive map underlying the composite of their
-constructed tensor-semilinear maps equals the map constructed from g∘f with endpoints φ′∘φ and
-ψ′∘ψ. The equality is at the additive-map level, with tensor scalar maps identified by their
-composition law. -/
+/-- For compatible commuting factor actions over a commutative semiring k, composing the
+tensor-semilinear maps of equivariant k-linear f:M→N and g:N→P equals the tensor-semilinear map
+of g∘f. Its scalar homomorphism is the tensor product of the factor composites, with the
+composition triple supplied by the tensor-map composition law. -/
 theorem ofSemilinearMap_comp (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (φ' : A' →ₐ[k] A'') (ψ' : B' →ₐ[k] B'')
     (f : M →ₗ[k] N) (g : N →ₗ[k] P)
@@ -208,16 +184,30 @@ theorem ofSemilinearMap_comp (φ : A →ₐ[k] A') (ψ : B →ₐ[k] B')
     (hB : ∀ (b : B) (x : M), f (b • x) = ψ b • f x)
     (hA' : ∀ (a : A') (x : N), g (a • x) = φ' a • g x)
     (hB' : ∀ (b : B') (x : N), g (b • x) = ψ' b • g x) :
-    (ofSemilinearMap φ' ψ' g hA' hB').toAddMonoidHom.comp
-        (ofSemilinearMap φ ψ f hA hB).toAddMonoidHom =
-      (ofSemilinearMap (φ'.comp φ) (ψ'.comp ψ) (g.comp f)
+    letI : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
+    letI : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
+    letI : Module (A'' ⊗[k] B'') P := TensorProduct.Algebra.module
+    letI : RingHomCompTriple
+        (Algebra.TensorProduct.map φ ψ).toRingHom
+        (Algebra.TensorProduct.map φ' ψ').toRingHom
+        (Algebra.TensorProduct.map (φ'.comp φ) (ψ'.comp ψ)).toRingHom :=
+      ⟨by
+        exact (congrArg
+          (fun h : (A ⊗[k] B) →ₐ[k] (A'' ⊗[k] B'') => h.toRingHom)
+          (Algebra.TensorProduct.map_comp φ' φ ψ' ψ)).symm⟩
+    (ofSemilinearMap φ' ψ' g hA' hB').comp
+        (ofSemilinearMap φ ψ f hA hB) =
+      ofSemilinearMap (φ'.comp φ) (ψ'.comp ψ) (g.comp f)
         (fun a x => by
           change g (f (a • x)) = φ' (φ a) • g (f x)
           rw [hA, hA'])
         (fun b x => by
           change g (f (b • x)) = ψ' (ψ b) • g (f x)
-          rw [hB, hB'])).toAddMonoidHom := by
-  apply AddMonoidHom.ext
+          rw [hB, hB']) := by
+  let : Module (A ⊗[k] B) M := TensorProduct.Algebra.module
+  let : Module (A' ⊗[k] B') N := TensorProduct.Algebra.module
+  let : Module (A'' ⊗[k] B'') P := TensorProduct.Algebra.module
+  apply LinearMap.ext
   intro x
   rfl
 

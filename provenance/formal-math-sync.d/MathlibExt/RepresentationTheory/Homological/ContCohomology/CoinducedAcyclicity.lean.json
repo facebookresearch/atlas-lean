@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/RepresentationTheory/Homological/ContCohomology/CoinducedAcyclicity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "cfc364fcb6efa0fad580375286af17e53413211f929d45c3b4a971ca49eb3221",
+      "rationale": "Meta license/header adaptation and expanded mathematical module/declaration documentation describing the diagonal coinduction contraction and positive continuous-cohomology zero objects over locally compact groups. The existing positive continuous-homology representative/boundary API is imported and used by the actual acyclicity proof, replacing two direct predecessor calculations. All mathematical statements, locally compact-group assumptions and remaining proof bodies retain the recorded upstream contracts.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a16c913b9f329a76484b3e41a6087878bbfe7608c4a0e725cf9cb3b24346eb38"
+    }
+  ]
+}
