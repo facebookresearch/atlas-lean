@@ -31,8 +31,11 @@ check_declared_libraries() {
 
 check_no_symlinks() {
   local hits
-  hits="$(find CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
-    -type l -print | LC_ALL=C sort)"
+  if ! hits="$(find CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt \
+    -type l -print | LC_ALL=C sort)"; then
+    echo "FAIL [symlinks]: could not enumerate symlinked paths in the audited libraries." >&2
+    return 1
+  fi
   if [[ -n "$hits" ]]; then
     echo "FAIL [symlinks]: audited libraries must not contain symlinked paths." >&2
     printf '%s\n' "$hits" | sed 's/^/  /' >&2

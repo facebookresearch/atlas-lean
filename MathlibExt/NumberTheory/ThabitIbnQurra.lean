@@ -28,15 +28,22 @@ private theorem thabit_two_pow_sigma (n : ℕ) :
   rw [Nat.sum_divisors_prime_pow Nat.prime_two]
   simpa using Nat.geomSum_eq (m := 2) (by norm_num) (n + 1)
 
+/-- For $n \ge 2$, the power $2^{n-1}$ is at least $2$, and $2^n = 2 \cdot 2^{n-1}$ and
+$2^{n+1} = 4 \cdot 2^{n-1}$. -/
+private theorem thabit_pow_facts (n : ℕ) (hn : 2 ≤ n) :
+    2 ≤ 2 ^ (n - 1) ∧ 2 ^ n = 2 * 2 ^ (n - 1) ∧ 2 ^ (n + 1) = 4 * 2 ^ (n - 1) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [Nat.add_sub_cancel]
+  refine ⟨?_, by ring, by ring⟩
+  simpa using Nat.pow_le_pow_right (n := 2) (by norm_num) (show 1 ≤ m by omega)
+
 private theorem thabit_parameter_successors (n p q r : ℕ) (hn : 2 ≤ n)
     (hp : p = 3 * 2 ^ n - 1) (hq : q = 3 * 2 ^ (n - 1) - 1)
     (hr : r = 9 * 2 ^ (2 * n - 1) - 1) :
     p + 1 = 6 * 2 ^ (n - 1) ∧
       q + 1 = 3 * 2 ^ (n - 1) ∧
       r + 1 = 18 * 2 ^ (n - 1) * 2 ^ (n - 1) := by
-  have hpow_n : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [show n = 1 + (n - 1) by omega, pow_add]
-    norm_num
+  obtain ⟨_, hpow_n, _⟩ := thabit_pow_facts n hn
   have hpow_two_n : 2 ^ (2 * n - 1) = 2 ^ n * 2 ^ (n - 1) := by
     rw [show 2 * n - 1 = n + (n - 1) by omega, pow_add]
   constructor
@@ -58,16 +65,10 @@ private theorem thabit_parameter_product (n p q r : ℕ) (hn : 2 ≤ n)
     p * q < r ∧
       p * q + r = 9 * 2 ^ (n - 1) * (2 ^ (n + 1) - 1) := by
   obtain ⟨hp1, hq1, hr1⟩ := thabit_parameter_successors n p q r hn hp hq hr
-  have ha : 2 ≤ 2 ^ (n - 1) := by
-    have h := Nat.pow_le_pow_right (n := 2) (by norm_num) (show 1 ≤ n - 1 by omega)
-    norm_num at h
-    exact h
+  obtain ⟨ha, _, hpow_next⟩ := thabit_pow_facts n hn
   constructor
   · nlinarith
-  · have hpow_next : 2 ^ (n + 1) = 4 * 2 ^ (n - 1) := by
-      rw [show n + 1 = 2 + (n - 1) by omega, pow_add]
-      norm_num
-    rw [hpow_next]
+  · rw [hpow_next]
     have hsum : p * q + r + 9 * 2 ^ (n - 1) =
         36 * 2 ^ (n - 1) * 2 ^ (n - 1) := by
       nlinarith
@@ -88,10 +89,7 @@ private theorem thabit_coprime_data (n p q r : ℕ) (hn : 2 ≤ n)
     (2 ^ n).Coprime p ∧ (2 ^ n).Coprime q ∧
       (2 ^ n).Coprime r ∧ p.Coprime q := by
   obtain ⟨hp1, hq1, hr1⟩ := thabit_parameter_successors n p q r hn hp hq hr
-  have ha : 2 ≤ 2 ^ (n - 1) := by
-    have h := Nat.pow_le_pow_right (n := 2) (by norm_num) (show 1 ≤ n - 1 by omega)
-    norm_num at h
-    exact h
+  obtain ⟨ha, _, _⟩ := thabit_pow_facts n hn
   have hp_ne_two : p ≠ 2 := by nlinarith
   have hq_ne_two : q ≠ 2 := by nlinarith
   have hr_ne_two : r ≠ 2 := by nlinarith
@@ -128,9 +126,7 @@ private theorem thabit_sigma_targets (n p q r : ℕ) (hn : 2 ≤ n)
       (2 ^ (n + 1) - 1) * (r + 1) = 2 ^ n * (p * q + r) := by
   obtain ⟨hp1, hq1, hr1⟩ := thabit_parameter_successors n p q r hn hp hq hr
   obtain ⟨_, hpqr⟩ := thabit_parameter_product n p q r hn hp hq hr
-  have hpow_n : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [show n = 1 + (n - 1) by omega, pow_add]
-    norm_num
+  obtain ⟨_, hpow_n, _⟩ := thabit_pow_facts n hn
   constructor
   · rw [hp1, hq1, hpow_n, hpqr]
     ring
@@ -173,18 +169,11 @@ theorem thabit_ibn_qurra :
   have hsigma_r : ∑ d ∈ Nat.divisors (2 ^ n * r), d =
       2 ^ n * (p * q + r) :=
     (thabit_sigma_r n r pr h2r).trans htarget_r
-  have hproper_pqr : ∑ d ∈ Nat.properDivisors (2 ^ n * p * q), d = 2 ^ n * r := by
-    apply Nat.add_right_cancel (m := 2 ^ n * p * q)
-    rw [← Nat.sum_divisors_eq_sum_properDivisors_add_self]
-    calc
-      ∑ d ∈ Nat.divisors (2 ^ n * p * q), d = 2 ^ n * (p * q + r) := hsigma_pqr
-      _ = 2 ^ n * r + 2 ^ n * p * q := by ring
-  have hproper_r : ∑ d ∈ Nat.properDivisors (2 ^ n * r), d = 2 ^ n * p * q := by
-    apply Nat.add_right_cancel (m := 2 ^ n * r)
-    rw [← Nat.sum_divisors_eq_sum_properDivisors_add_self]
-    calc
-      ∑ d ∈ Nat.divisors (2 ^ n * r), d = 2 ^ n * (p * q + r) := hsigma_r
-      _ = 2 ^ n * p * q + 2 ^ n * r := by ring
+  rw [Nat.sum_divisors_eq_sum_properDivisors_add_self] at hsigma_pqr hsigma_r
+  have hproper_pqr : ∑ d ∈ Nat.properDivisors (2 ^ n * p * q), d = 2 ^ n * r :=
+    Nat.add_right_cancel (m := 2 ^ n * p * q) (hsigma_pqr.trans (by ring))
+  have hproper_r : ∑ d ∈ Nat.properDivisors (2 ^ n * r), d = 2 ^ n * p * q :=
+    Nat.add_right_cancel (m := 2 ^ n * r) (hsigma_r.trans (by ring))
   exact ⟨hlt, hproper_pqr, hproper_r⟩
 
 end

@@ -160,6 +160,13 @@ end Pic0
 
 variable {K F}
 
+/-- Multiplying a function by a scalar from the base field `K` does not increase its adic
+valuation at a place. -/
+private theorem Place.adicValuation_smul_le (v : Place K F) (c : K) (x : F) :
+    v.adicValuation (c • x) ≤ v.adicValuation x := by
+  rw [Algebra.smul_def, map_mul]
+  exact mul_le_of_le_one_left' (v.adicValuation_algebraMap_le_one c)
+
 /-- The Riemann-Roch space of a divisor: functions whose poles are bounded by
 the divisor at every place. -/
 def LSpace (D : Divisor K F) : Submodule K F where
@@ -172,14 +179,7 @@ def LSpace (D : Divisor K F) : Submodule K F where
     exact (Valuation.map_add _ _ _).trans (max_le (hf v) (hg v))
   smul_mem' := by
     intro c f hf v
-    change v.adicValuation (c • f) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) * v.adicValuation f
-        ≤ 1 * v.adicValuation f := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation f := one_mul _
-      _ ≤ exp (D v) := hf v
+    exact (v.adicValuation_smul_le c f).trans (hf v)
 
 /-- The dimension of the Riemann-Roch space of a divisor. -/
 noncomputable def ell (D : Divisor K F) : ℕ := Module.finrank K (LSpace D)
@@ -243,14 +243,7 @@ def repartitionsOf (K F : Type*) [Field K] [Field F] [Algebra K F]
   smul_mem' := by
     intro c α hα v
     change v.adicValuation (c • (α : Place K F → F) v) ≤ exp (D v)
-    rw [Algebra.smul_def, map_mul]
-    calc v.adicValuation (algebraMap K F c) *
-          v.adicValuation ((α : Place K F → F) v)
-        ≤ 1 * v.adicValuation ((α : Place K F → F) v) := by
-          gcongr
-          exact v.adicValuation_algebraMap_le_one c
-      _ = v.adicValuation ((α : Place K F → F) v) := one_mul _
-      _ ≤ exp (D v) := hα v
+    exact (v.adicValuation_smul_le c ((α : Place K F → F) v)).trans (hα v)
 
 /-- Principal repartitions: the diagonally embedded function field. -/
 def principalRepartitions (K F : Type*) [Field K] [Field F] [Algebra K F] :

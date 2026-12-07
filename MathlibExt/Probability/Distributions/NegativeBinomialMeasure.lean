@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Distributions.NegativeBinomial
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import MathlibExt.Probability.Distributions.Gamma
 
 /-!
 # The negative binomial law as a measure on `ℕ`
@@ -89,5 +90,30 @@ theorem integral_negBinomialMeasure {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ
   funext k
   simp only [htoReal, id_eq, smul_eq_mul]
   ring
+
+/-- For positive real size and nonnegative mean, the canonical negative-binomial atom at a natural
+count is the gamma-ratio formula of Risso et al., equation (1), including count zero. -/
+theorem negBinomialMeasure_real_singleton_eq_gamma {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (k : ℕ) :
+    (negBinomialMeasure θ μ).real {k} =
+      Real.Gamma (θ + k) / (Real.Gamma (k + 1) * Real.Gamma θ) *
+        (θ / (θ + μ)) ^ θ * (μ / (θ + μ)) ^ k := by
+  rw [negBinomialMeasure_real_singleton hθ hμ, negBinomialReal,
+    ProbabilityTheory.Gamma_add_nat_eq hθ, Real.Gamma_nat_eq_factorial]
+  field_simp [(Real.Gamma_pos_of_pos hθ).ne']
+
+/-- For positive real size and nonnegative NB mean, a nonnegative observable on natural counts
+whose mass-weighted values sum to `m` is integrable against the NB measure, with integral `m`. -/
+theorem integrable_and_integral_negBinomialMeasure_of_hasSum {θ μ : ℝ}
+    (hθ : 0 < θ) (hμ : 0 ≤ μ) {f : ℕ → ℝ} {m : ℝ}
+    (hf : ∀ k, 0 ≤ f k) (hs : HasSum (fun k => f k * negBinomialReal θ μ k) m) :
+    Integrable f (negBinomialMeasure θ μ) ∧ (∫ k, f k ∂negBinomialMeasure θ μ) = m := by
+  have hn (k : ℕ) := negBinomialReal_nonneg hθ hμ k
+  have hsum : Summable (fun k : ℕ => (ENNReal.ofReal (negBinomialReal θ μ k)).toReal * ‖f k‖) := by
+    simpa only [ENNReal.toReal_ofReal (hn _), Real.norm_of_nonneg (hf _), mul_comm]
+      using hs.summable
+  refine ⟨integrable_sum_dirac (x := id) (fun _ => ENNReal.ofReal_ne_top) hsum, ?_⟩
+  refine (hasSum_integral_sum_dirac (f := f) (x := id) (fun _ => ENNReal.ofReal_ne_top)
+    hsum).unique ?_
+  simpa only [id_eq, ENNReal.toReal_ofReal (hn _), smul_eq_mul, mul_comm] using hs
 
 end ProbabilityTheory

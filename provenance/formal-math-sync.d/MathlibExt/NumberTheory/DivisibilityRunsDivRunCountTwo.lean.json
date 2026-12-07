@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DivisibilityRunsDivRunCountTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79509125fa628ad3dd0432d5024c42237deafe9ee5ce3390853d02af32a3ff27", "rationale": "Prove the length-two run-count asymptotic moved from WantedExt by combining the exact count with the divisor-sum estimate of Dirichlet. Also: Sort the private imports, drop the redundant exponential-bounds import, and use the Mathlib square-root bound."}
+  ]
+}

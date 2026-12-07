@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/PartitionDiamondsEulerMahonianWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cfdd914ed7edc1125bb3243a7f6bafa0266c39619397dcfe074d3a6668aff800", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #977) Also: Move the Euler–Mahonian recurrence and the completed definitions and results to the publicly imported proved module. Also: Move the proved `partitionDiamond_genFun` to the existing publicly imported MathlibExt module; preserve the other wanted statements and the legacy import. Also: Move the proved `multifoldPartitionDiamond_genFun` to the existing publicly imported MathlibExt module and preserve the other wanted declaration and the legacy import. Also: Prove the link-weight coefficient formula for Schmidt-type partition diamonds, preserving its original statement and public re-export.", "upstream_sha256": "7cdc48f964632500a44c6e8e5d93c966b8739859ff619c98b50958a31f6473a4"}
+  ]
+}

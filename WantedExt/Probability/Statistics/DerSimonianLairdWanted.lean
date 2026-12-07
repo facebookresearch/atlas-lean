@@ -33,30 +33,4 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.Moments.Covariance
 public import MathlibExt.Probability.Statistics.CochranQ
-public import MathlibExt.Probability.Statistics.DerSimonianLaird
-
-@[expose] public section
-
-namespace WantedExt.Probability.Statistics.DerSimonianLairdWanted
-
-open MeasureTheory ProbabilityTheory MathlibExt.Probability.Statistics.MetaAnalysis
-
-variable {k : ℕ}
-
-/-- **Bias of the moment estimators.** Under the hypotheses
-of `integral_cochranQ` (probability measure `μ`, `k ≥ 2`, sampling variances `v_i > 0`,
-`Δ² ≥ 0`, `y_i = m + δ_i + e_i` with the random-effects model assumptions), the untruncated
-estimator `(Q - (k - 1)) / (S₁ - S₂ / S₁)` has expectation `Δ²`, the DerSimonian–Laird estimator
-`Δ̂²` is nonnegative, and `E Δ̂² ≥ Δ²`.
-
-Sources: R. DerSimonian and N. Laird, "Meta-analysis in clinical trials", Control. Clin. Trials 7
-(1986) 177–188, p. 183. -/
-public theorem_wanted momentEstimator_unbiased_dlEstimator_bias {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (hk : 2 ≤ k) (v : Fin k → ℝ) (hv : ∀ i, 0 < v i)
-    (Δsq m : ℝ) (hΔ : 0 ≤ Δsq) (δ e : Fin k → Ω → ℝ)
-    (hmodel : RandomEffectsModel μ δ e v Δsq) :
-    ∫ ω, momentEstimator v (fun i => m + δ i ω + e i ω) ∂μ = Δsq ∧
-      (∀ ω, 0 ≤ dlEstimator v (fun i => m + δ i ω + e i ω)) ∧
-      Δsq ≤ ∫ ω, dlEstimator v (fun i => m + δ i ω + e i ω) ∂μ
-
-end WantedExt.Probability.Statistics.DerSimonianLairdWanted
+public import MathlibExt.Probability.Statistics.DerSimonianLairdBias

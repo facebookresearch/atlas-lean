@@ -67,8 +67,8 @@ theorem lpFamilyLinearMap_apply (phi : ∀ i, Canonical A (B i))
     (hBound : ∀ i a, ‖phi i a‖ ≤ ‖a‖) (a : A) (i : I) :
     lpFamilyLinearMap phi hBound a i = phi i a := rfl
 
-/-- The original lp∞ norm of the CP family value is at most ‖a‖, including
-an empty index type. -/
+/-- If the coordinate maps satisfy `∀ i a, ‖phi i a‖ ≤ ‖a‖` (the hypothesis `hBound`), then the
+original lp∞ norm of the CP family value is at most ‖a‖, including an empty index type. -/
 theorem norm_lpFamilyLinearMap_apply_le (phi : ∀ i, Canonical A (B i))
     (hBound : ∀ i a, ‖phi i a‖ ≤ ‖a‖) (a : A) :
     ‖lpFamilyLinearMap phi hBound a‖ ≤ ‖a‖ := by
@@ -97,7 +97,8 @@ theorem hilbertSumLinearMap_apply (phi : ∀ i, Canonical A (H i →L[ℂ] H i))
     (hBound : ∀ i a, ‖phi i a‖ ≤ ‖a‖) (a : A) (z : lp H 2) (i : I) :
     hilbertSumLinearMap phi hBound a z i = phi i a (z i) := rfl
 
-/-- The Hilbert-sum linear map is contractive for the original Hilbert norm. -/
+/-- If the coordinate maps satisfy `∀ i a, ‖phi i a‖ ≤ ‖a‖` (the hypothesis `hBound`), then the
+Hilbert-sum linear map is contractive for the original Hilbert norm. -/
 theorem norm_hilbertSumLinearMap_apply_le (phi : ∀ i, Canonical A (H i →L[ℂ] H i))
     (hBound : ∀ i a, ‖phi i a‖ ≤ ‖a‖) (a : A) :
     ‖hilbertSumLinearMap phi hBound a‖ ≤ ‖a‖ :=

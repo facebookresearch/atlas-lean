@@ -20,10 +20,9 @@ C. H. Papadimitriou, "The complexity of the capacitated tree problem", Networks 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CapacitatedSpanningTreeWanted
+public import CSLibExt.Complexity.NPComplete.CapacitatedSpanningTreeUnitRequirementsCapacityThreeDefs
 
 @[expose] public section
 
@@ -57,37 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed CAPACITATED SPANNING TREE instance in which
-every edge `(u, v, c, l)` has `c = 3`, and every vertex `v ≠ v₀` has `r(v) = 1`. -/
-def WellFormed (i : CapacitatedSpanningTreeInstance) : Prop :=
-  CapacitatedSpanningTree.WellFormed i ∧ (∀ e ∈ i.2.1, e.2.2.1 = 3) ∧
-    ∀ v < i.1, v ≠ i.2.2.1 → i.2.2.2.1.getD v 0 = 1
+/-- **CAPACITATED SPANNING TREE with all requirements 1 and all capacities 3 belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted capacitatedSpanningTreeUnitRequirementsCapacityThree_mem_NP :
+    capacitatedSpanningTreeUnitRequirementsCapacityThreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- CAPACITATED SPANNING TREE with unit requirements and capacities 3 as a decision problem over
-bitstrings. -/
-noncomputable def capacitatedSpanningTreeUnitRequirementsCapacityThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CapacitatedSpanningTreeInstance) x with
-  | some i => decide (WellFormed i ∧ CapacitatedSpanningTreeFeasible i)
-  | none => false
+/-- **SAT reduces to CAPACITATED SPANNING TREE with all requirements 1 and all capacities 3.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **CAPACITATED SPANNING TREE with all requirements 1 and all capacities 3 is NP-complete.**
-Source: Garey and Johnson (1979), [ND5], comment; Papadimitriou (1978). -/
-public theorem_wanted capacitatedSpanningTreeUnitRequirementsCapacityThree_npComplete :
-    capacitatedSpanningTreeUnitRequirementsCapacityThreeDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            capacitatedSpanningTreeUnitRequirementsCapacityThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND5], comment; Papadimitriou
+(1978). -/
+public theorem_wanted satDec_polyManyOneRed_capacitatedSpanningTreeUnitRequirementsCapacityThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacitatedSpanningTreeUnitRequirementsCapacityThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedSpanningTreeUnitRequirementsCapacityThree

@@ -1,0 +1,15 @@
+# DISCRETE (r|X_p)-MEDIANOID
+
+- [DISCRETE (r|X_p)-MEDIANOID is NP-complete](discrete-r-x-p-medianoid-is-np-complete.md)
+- [Competitive Location Medianoid Instance](competitive-location-medianoid-instance.md)
+- [Endpoints](endpoints.md)
+- [Graph](graph.md)
+- [Edge Length](edge-length.md)
+- [Walk Length](walk-length.md)
+- [Weight](weight.md)
+- [Well Formed](well-formed-2.md)
+- [Captured](captured.md)
+- [Competitive Location Medianoid Feasible](competitive-location-medianoid-feasible.md)
+- [Competitive Location Medianoid Dec](competitive-location-medianoid-dec.md)
+- [DISCRETE (r|X_p)-MEDIANOID belongs to NP](competitive-location-medianoid-mem-np.md)
+- [SAT reduces to DISCRETE (r|X_p)-MEDIANOID](sat-dec-poly-many-one-red-competitive-lo.md)

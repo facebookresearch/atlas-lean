@@ -39,3 +39,26 @@ example (hvar : 0 < nullVariance (fun _ : Fin 2 => 1 / 2) ![-1, 1]) :
   rw [likelihood_zero] at h
   norm_num [Fin.sum_univ_two] at h
   exact h
+
+-- Compute the two masses from the null mean 0 and variance 1. The first loses 1/4 and
+-- the second gains 1/4, so the tilted masses still sum to one.
+example :
+    let P₀ : Fin 2 → ℝ := fun _ => 1 / 2
+    let S : Fin 2 → ℝ := ![-1, 1]
+    linearModel P₀ S 1 (1 / 2) 0 = 1 / 4 ∧ linearModel P₀ S 1 (1 / 2) 1 = 3 / 4 ∧
+      (∑ v, linearModel P₀ S 1 (1 / 2) v) = 1 := by
+  intro P₀ S
+  have hμ : ∑ v, P₀ v * S v = 0 := by norm_num [P₀, S, Fin.sum_univ_two]
+  have hσ : ∑ v, P₀ v * (S v - 0) ^ 2 = 1 := by norm_num [P₀, S, Fin.sum_univ_two]
+  have h₀ : linearModel P₀ S 1 (1 / 2) 0 = 1 / 4 := by
+    rw [linearModel_eq_of_mean_variance P₀ S 1 (1 / 2) 0 hμ hσ]
+    norm_num [P₀, S]
+  have h₁ : linearModel P₀ S 1 (1 / 2) 1 = 3 / 4 := by
+    rw [linearModel_eq_of_mean_variance P₀ S 1 (1 / 2) 1 hμ hσ]
+    norm_num [P₀, S]
+  exact ⟨h₀, h₁, by rw [Fin.sum_univ_two, h₀, h₁]; norm_num⟩
+
+-- Client of the total-mass API at the same nonzero tilt.
+example (hvar : 0 < nullVariance (fun _ : Fin 2 => 1 / 2) ![-1, 1]) :
+    (∑ v, linearModel (fun _ : Fin 2 => 1 / 2) ![-1, 1] 1 (1 / 2) v) = 1 :=
+  sum_linearModel _ _ (by norm_num [Fin.sum_univ_two]) hvar 1 (1 / 2)

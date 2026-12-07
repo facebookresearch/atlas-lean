@@ -211,37 +211,7 @@ def isColimit (B : LowerSet P) :
         (order (pOrder := pOrder) S orders hDirected hMono hRestrict hBelow hCover).toPreorder
         pOrder.toPreorder (Under X) (inferInstance : Category.{v} (Under X))
         f Q.diagram Y b L B) := by
-  let ls := lower S orders hDirected hMono hRestrict hBelow hCover
-  let gs := InitialOrderCellTreeReindex.tree S orders hDirected hMono hRestrict
-    hInitial hBelow hCover T
-  let ho := InitialOrderCellTreeCompatibility.objects_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hObjects
-  let hm := InitialOrderCellTreeCompatibility.maps_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T hMaps
-  let bs := OriginalRefiningStageComparison.comparison S orders hDirected hMono hRestrict
-    hInitial hBelow hCover T Y beta
-  let hb := OriginalRefiningStageComparison.components_overlap S orders hDirected hMono
-    hRestrict hInitial hBelow hCover T Y beta hBetas
-  let f := wholeLabels S orders hDirected hMono hRestrict hBelow hCover
-  let ds := OriginalLowerStagePieces.pieces S hMono B
-  have hUnion := OriginalLowerStagePieces.pieces_union S hMono hCover B
-  let hc := fun (i : I) (p : P) (hp : p ∈ ds.obj i) => hp.2
-  let hu := fun i : I =>
-    @OrderIsoLowerColimitTransport.isColimit
-      (lower S orders hDirected hMono hRestrict hBelow hCover i) (S i) P
-      (restrictedOrder S orders hDirected hMono hRestrict hBelow hCover i)
-      (orders i) pOrder.toPreorder (Under X) (inferInstance : Category.{v} (Under X))
-      (stageIso S orders hDirected hMono hRestrict hInitial hBelow hCover i)
-      (localLabels S orders hBelow i) (letI := orders i; (T i).diagram) Y (beta i) L
-      (ds.obj i) (hLocal i (ds.obj i) inf_le_right)
-  let pGlobal := order S orders hDirected hMono hRestrict hBelow hCover
-  let fs := fun i : I => letI := pGlobal; (gs i).diagram
-  let : IsDirectedOrder I := ⟨hDirected⟩
-  have hUP := @InitialComparisonFilteredLowerColimit.isColimit P I P pGlobal
-    (@Preorder.smallCategory I iOrder) (inferInstance : IsFiltered I)
-    pOrder.toPreorder (Under X) (inferInstance : Category.{v} (Under X))
-    ls fs hCover ho hm f Y bs hb L ds hc hu
-  rw [hUnion] at hUP
-  exact hUP
+  exact rawIsColimit S orders hDirected hMono hRestrict hInitial hBelow hCover T hObjects
+    hMaps Y beta hBetas L hLocal B
 
 end CategoryTheory.SmallObject.OriginalInitialFamilyLowerColimits
