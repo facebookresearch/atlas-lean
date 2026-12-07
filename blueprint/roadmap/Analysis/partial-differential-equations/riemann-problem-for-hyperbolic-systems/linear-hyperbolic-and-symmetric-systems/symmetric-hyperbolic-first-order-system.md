@@ -16,14 +16,6 @@ $$
 
 More generally, a system $A^0(x, t) \partial_t u + \sum_{j=1}^n A^j(x, t) \partial_{x_j} u + B(x, t) u = f$ is symmetric hyperbolic if $A^0$ and all $A^j$ are symmetric and $A^0(x, t) \ge \theta I_m$ uniformly for some $\theta > 0$. Examples include Maxwell's equations, linearized acoustics, linearized elastodynamics, and the wave equation written in first-order form.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [K. O. Friedrichs, Symmetric hyperbolic linear differential equations, *Comm. Pure Appl. Math.* 7 (1954), 345–392](https://doi.org/10.1002/cpa.3160070206), Section 1, pp. 345–349.
