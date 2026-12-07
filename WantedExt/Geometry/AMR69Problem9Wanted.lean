@@ -67,15 +67,15 @@ a C^{k−8} isometric embedding of (B_{r_k}, g) in R³ for the C^k metric g with
 "For any sufficiently smooth metric with Gauss curvature changing sign cleanly, a sufficiently
 smooth local isometric embedding in R³ was obtained in Lin [6]"; "For any smooth metric with Gauss
 curvature changing sign cleanly, a smooth local isometric embedding in R³ was derived by Nakamura
-and Maeda [7]"; and "For smooth metrics of nonpositive Gauss curvatures with certain nondegeneracy,
-Han, Hong, and Lin [3] derived a local smooth isometric embedding in R³." Their references
-(pp. 322–323) are: [8] A. V. Pogorelov, Dokl. Akad. Nauk SSSR 198(1) (1971), 42–43 (Soviet Math.
-Dokl. 12 (1971), 729–730); [4] H. Jacobowitz, Indiana Univ. Math. J. 21(3) (1971), 249–254,
-https://doi.org/10.1512/iumj.1971.21.21019; [5] C.-S. Lin, J. Differential Geom. 21(2) (1985),
-213–230, https://doi.org/10.4310/jdg/1214439563; [6] C.-S. Lin, Comm. Pure Appl. Math. 39(6) (1986),
-867–887, https://doi.org/10.1002/cpa.3160390607; [7] G. Nakamura and Y. Maeda, Trans. Amer. Math.
-Soc. 313(1) (1989), 1–51, https://doi.org/10.2307/2001064; [3] Q. Han, J.-X. Hong and C.-S. Lin, J.
-Differential Geom. 63(3) (2003), 475–520, https://doi.org/10.4310/jdg/1090426772.
+and Maeda [7]"; and "For smooth metrics of non-positive Gauss curvatures with certain
+non-degeneracy, Han, Hong, and Lin [3] derived a local smooth isometric embedding in R³." Their
+references (pp. 322–323) are: [8] A. V. Pogorelov, Dokl. Akad. Nauk SSSR 198(1) (1971), 42–43
+(Soviet Math. Dokl. 12 (1971), 729–730); [4] H. Jacobowitz, Indiana Univ. Math. J. 21(3) (1971),
+249–254, https://doi.org/10.1512/iumj.1971.21.21019; [5] C.-S. Lin, J. Differential Geom. 21(2)
+(1985), 213–230, https://doi.org/10.4310/jdg/1214439563; [6] C.-S. Lin, Comm. Pure Appl. Math. 39(6)
+(1986), 867–887, https://doi.org/10.1002/cpa.3160390607; [7] G. Nakamura and Y. Maeda, Trans. Amer.
+Math. Soc. 313(1) (1989), 1–51, https://doi.org/10.2307/2001064; [3] Q. Han, J.-X. Hong and C.-S.
+Lin, J. Differential Geom. 63(3) (2003), 475–520, https://doi.org/10.4310/jdg/1090426772.
 
 Source: N. Nadirashvili and Y. Yuan, Improving Pogorelov's isometric embedding counterexample, Calc.
 Var. Partial Differential Equations 32(3) (2008), 319–323, abstract, §1 (pp. 319–320) and references
