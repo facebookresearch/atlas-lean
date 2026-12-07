@@ -13,14 +13,6 @@ Payoffs are normalized to $[0, R_{\max}]$. A history of length $t$ is a sequence
 
 **Adversarial mixing time.** For $\varepsilon > 0$, a policy $\pi$ belongs to $\Pi_M(\varepsilon, T)$ if for every start state $s$, every adversary policy $\rho$ and every $t \ge T$, $U_M(s, \pi, \rho, t) > U_M(\pi) - \varepsilon$. The $\varepsilon$-return mixing time of $\pi$ is the smallest $T$ with $\pi \in \Pi_M(\varepsilon, T)$. The source writes $\mathrm{Opt}(\Pi_M(\varepsilon, T))$ for the optimal expected $T$-step undiscounted average return among the policies in $\Pi_M(\varepsilon, T)$; the pages that use it say from which start states it is taken.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Stochastic games replace the environment's randomness by an adversary when a stochastic model is inappropriate, and the guaranteed values are probabilistic maximin values. The source argues that the minimum over start states in $U_M(\pi)$ is the right target for learning, since an agent can only learn about states it can visit often, and notes that in irreducible games the optimal long-run value does not depend on the start state and is attained by a stationary policy. For an MDP the adversarial mixing time is a one-sided variant of the [$\varepsilon$-return mixing time](epsilon-return-mixing-time.md) of Kearns and Singh: only $T$-step averages falling short of the long-run value count, with a strict inequality, while Kearns and Singh bound the deviation in both directions. For an ergodic stationary policy it is therefore at most the Kearns–Singh $\varepsilon'$-return mixing time for every $\varepsilon' < \varepsilon$, and it can be much smaller when the averages overshoot their limit.

@@ -22270,6 +22270,8 @@
 "Cslib.Algorithms.Lean.MarkovDecision.FirstHitPath.weight": "f32535dcf9c251b9",
 "Cslib.Algorithms.Lean.MarkovDecision.FirstHitPath.weight_eq_prod_of_step_weights": "e171b85660f21330",
 "Cslib.Algorithms.Lean.MarkovDecision.FirstHitPath.weight_eq_zero_of_step_eq_zero": "0ca6c0de25ce8d08",
+"Cslib.Algorithms.Lean.MarkovDecision.FixedSumStochasticGame.Specification": "da2081cb90089bb0",
+"Cslib.Algorithms.Lean.MarkovDecision.FixedSumStochasticGame.fixedSumStochasticGame_spec": "5c8c1e47c2974bb0",
 "Cslib.Algorithms.Lean.MarkovDecision.History": "1ca90b0692faf80f",
 "Cslib.Algorithms.Lean.MarkovDecision.History.Legal": "e07c7e8784ef20c2",
 "Cslib.Algorithms.Lean.MarkovDecision.History.cons": "cfec531dba2c4c02",
