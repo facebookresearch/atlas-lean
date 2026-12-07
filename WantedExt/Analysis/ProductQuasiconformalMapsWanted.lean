@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AIM-ANALYSIS-0126`), CC BY 4.0.
 # Product quasiconformal mappings of the plane
 

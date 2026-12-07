@@ -27,8 +27,8 @@ universe u
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem38Wanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-21.38`),
-CC BY 4.0 (KOU-21.38). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.38`), CC BY 4.0. -/
 
 /-- **Spread at least $k$.** A group $G$ has spread at least $k$, for a natural number $k$, when for
 every family $x_1, \dots, x_k$ of nontrivial elements of $G$, not necessarily distinct, there is an

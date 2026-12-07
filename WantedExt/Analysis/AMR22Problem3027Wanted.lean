@@ -19,7 +19,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.AMR22Problem3027Wanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AMR-022-3027`), CC BY 4.0. -/
 -- Harmonic on an open set in ℝⁿ: twice continuously differentiable and
 -- vanishing Laplacian. The Laplacian is the sum of second pure partial

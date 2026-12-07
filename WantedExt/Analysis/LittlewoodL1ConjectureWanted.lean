@@ -21,7 +21,7 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.LittlewoodL1ConjectureWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `AMR-022-4019`), CC BY 4.0 (Research Problems in Function Theory,
 Problem 4.19). -/
 

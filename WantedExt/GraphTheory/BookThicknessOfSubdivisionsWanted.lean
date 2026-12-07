@@ -19,8 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GraphTheory.BookThicknessOfSubdivisionsWanted
 
-/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OPG-34908`),
-CC BY 4.0. Book thickness of a graph versus its once-subdivided graph:
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-34908`), CC BY 4.0. Book thickness of a graph versus its once-subdivided graph:
 whether `bt(G)` is bounded by a function of `bt(G')`. -/
 
 /-- `G'` is the graph obtained by subdividing each edge of `G` exactly once:
