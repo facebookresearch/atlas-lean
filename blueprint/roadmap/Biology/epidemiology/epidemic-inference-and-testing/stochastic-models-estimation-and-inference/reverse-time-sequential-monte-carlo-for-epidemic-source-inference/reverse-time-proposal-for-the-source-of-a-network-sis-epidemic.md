@@ -12,13 +12,13 @@ $$ \hat\pi\big(l(v) = J \mid \text{rest}\big) \propto \frac{\alpha|N_v^J| + \var
 
 with a weight $w(v)$ (powers of $2$ on grid networks) favoring reverse-time infections that move toward the centroid of the infected set. Inserted into the Green's-function-ratio construction, this yields a reverse-time sequential Monte Carlo estimator of the source likelihood surface whose maximizers concentrate on one or two neighboring vertices near the true source on grids up to $100\times100$.
 
-## Depends on
-
-- [Green's function ratios as conditional sampling ratios](greens-function-ratios-as-conditional-sampling-ratios.md)
-
 ## Expansion
 
 Forward simulation rarely reproduces the observed configuration because recoveries erase history and there is no natural reaction coordinate: the maximal infection size creates large outbreaks but does not favor the observed vertices. In reverse time the chain starts at the observed set and shrinks to the empty set, so the unknown origin is integrated over automatically. The single-vertex conditional law is exact if a vertex's neighbors were frozen, since its label then flips between rates $\alpha|N_v^J|$ and $\beta$; the $\varepsilon$ term is needed because in reverse time a vertex with no infected neighbors may become infected (a leaf of an infection that receded).
+
+Statement prerequisites:
+
+- [Green's function ratios as conditional sampling ratios](greens-function-ratios-as-conditional-sampling-ratios.md)
 
 ## Sources
 
