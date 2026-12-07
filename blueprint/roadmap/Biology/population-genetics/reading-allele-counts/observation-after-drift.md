@@ -14,14 +14,16 @@ Conditional on $X$, the mean is $X/M$ and the variance is $(X/M)(1-X/M)/n$. The 
 
 Take $M=n=4$, $i=2$. With replacement the terms are $1/16$ and $3/64$, giving $7/64$. If instead the observer takes a census without replacement, then $Y=X$ and the variance is only $1/16$. The second calculation changes the observation law, not the inheritance model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Neutral Wright–Fisher transition matrix](../wright-fisher-markov-chain/wright-fisher.md)
 - [Allele frequency of a Wright–Fisher state](../wright-fisher-markov-chain/coe-z.md)
 - [Binomial count from independent equal-probability draws](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-const.md)
 - [Variance under a finite weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/variance.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Wright–Fisher rows are binomial laws](../wright-fisher-markov-chain/wright-fisher-prob-eq-binomial.md)
 - [Allele frequency of a Wright–Fisher state](../wright-fisher-markov-chain/coe-z.md)

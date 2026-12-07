@@ -4962,7 +4962,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/README.md"}], "id": "af_773f7f5c92118ee0535e8119"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/README.md"}], "id": "af_d351f5b80c0f1a4664c9c906"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/graduate.md"}], "id": "af_38d724f373a06bf486430163"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/observation-after-drift.md"}], "id": "af_5203b3b380d16b62cdcf6f08", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/joint-weights.md"}], "id": "af_0e91864949a98227e37bb3f8", "object": [{"location": {"declaration": "WantedExt.Biology.NeutralDriftSampleVarianceWanted.jointWeights"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/observation-after-drift.md"}], "id": "af_5203b3b380d16b62cdcf6f08", "object": [{"location": {"declaration": "WantedExt.Biology.NeutralDriftSampleVarianceWanted.variance_sampleFrequency"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/reading-allele-counts/undergraduate.md"}], "id": "af_58fb91280b7f3cf3b28a87ff"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/selection-migration-and-transmission/README.md"}], "id": "af_9d13bbcb6ad9e9f5b68c982f"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/population-genetics/allelic-diversity-and-sampling-formulas/allele-counts-and-the-coalescent-with-killing/README.md"}], "id": "af_ef51404ac278fc2e1d44b289", "extensions": {"org.autoform": {"navigation": "module"}}}
