@@ -23026,6 +23026,7 @@
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PartitionedLikelihoodInconsistencyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
+  "WantedExt/Biology/PerfectPhylogenyMixtureWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Nested perfect phylogeny mixtures"},
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/PhylogeneticShapleyRankingWanted": {"to": "Biology/phylogenetics", "title": "Versions of the phylogenetic Shapley value"},
