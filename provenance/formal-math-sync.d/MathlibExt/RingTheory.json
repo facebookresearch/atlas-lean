@@ -122,6 +122,24 @@
     {"path": "MathlibExt/RingTheory/RamificationInertia/Valuation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7c35553526515eda517d2c259594c646a7b1989700793804a92077d33113cb17", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0); Restate docstrings to match the Lean statements (Atlas wiki audit, #991)", "upstream_sha256": "c6227f2e3d7d025481dd64c1bff7bb94328280f18151365d423fa8636e4a0c97"},
     {"path": "MathlibExt/RingTheory/RelativePDerivation.lean", "disposition": "identical", "published_sha256": "b07a4fb2a8f955adba2bf4306daaf878f466cfcc9dd0de5fa3f6038efb4b1b57", "upstream_sha256": "a39175617ffab1b086cffd49f143f5aa265a83d338608b73ff73f0927530cec0"},
     {"path": "MathlibExt/RingTheory/Spectrum/Prime/GroupAction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6eda40235f1d09bbb5fad29d1f6f34ef9209af6c396cbfdfa4b6a06227867c86", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991)", "upstream_sha256": "7b37270d69aea2a9d53662ba30c5f39a982febe515e00e7c56749c9dd7b3ffb5"},
-    {"path": "MathlibExt/RingTheory/ZeroDivisorGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6aae4cf695425270120290edf8ab24dd6c433d6f2115fa4851ae5f49df9a0d7a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991)", "upstream_sha256": "27ec6733e093de9da4a10b67bbb59e808602dae794b3fbeb382b5f0a5705e043"}
+    {"path": "MathlibExt/RingTheory/ZeroDivisorGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6aae4cf695425270120290edf8ab24dd6c433d6f2115fa4851ae5f49df9a0d7a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991)", "upstream_sha256": "27ec6733e093de9da4a10b67bbb59e808602dae794b3fbeb382b5f0a5705e043"},
+    {
+      "path": "MathlibExt/RingTheory/MvPolynomial/HomogeneousVariable.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "53b1027881a7078b72f2541bf531833aa94f40c12bc3e4d8e4ff6622975f65a8",
+      "rationale": "Give mathematical documentation of homogeneous polynomial projections, multiplication by a variable and support-based total-degree cutoffs over arbitrary commutative semirings. Preserve all variable worlds and zero-semiring cases, with original author attribution and unchanged-code formatting.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c93ebeaab0ec59fefa249d712b9ad7132165617179be6fb7fc98f453179e085a"
+    },
+    {
+      "path": "MathlibExt/RingTheory/MvPolynomial/Augmentation.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7d66ebe6d168813fa3a453ee4034e11a98da2cc8e5b365001689d8a9fc628652",
+      "rationale": "The polynomial augmentation ideal and its canonical quotient comparison. Preserve the archived source/proofs/hypotheses/worlds and legal attribution; only required whitespace wrapping differs. Exact originating body hash verified against immutable9a495da. Native/backport pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "96f359b5e6aa1f7d24aac7b7ba110c358f0f6f28a5157a1d58faf8d9440f0f73"
+    }
   ]
 }

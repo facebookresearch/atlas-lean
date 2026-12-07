@@ -542,6 +542,78 @@
     {"path": "MathlibExt/Algebra/VirtualRackConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76fde2d76571078fbcc91c992ef85d0595667b91b9a68b6507463fc42de605fc", "rationale": "Move VirtualRackIso unchanged from VirtualQuandleWanted and prove virtualRackIso_iff_isConj in the production library, preserving the theorem statement and docstring. Also: Reuse the VirtualRackIso definition already moved to MathlibExt/Algebra/VirtualQuandle.lean rather than defining it here."},
     {"path": "MathlibExt/Algebra/WeightedHawaiiConjecture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "588fa75f6ba8fa28e3d76aecc50e6a5fec54fc0e89a3399662bc960182743182", "rationale": "Move the upstream-derived proposition `weightedHawaiiConjecture` and its docstring from `WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted.lean` and prove the counterexample under its existing qualified name. Also: the docstrings cite Shapiro's Conjecture 11 and Katkova–Tyaglov–Vishnyakova's Conjecture 1.4, and the refutation's docstring states the quartic its proof uses, with the sources of its count and factorisation."},
     {"path": "MathlibExt/Algebra/ZModPermutationPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00560bd17a5cc8e928111a7bdb3bc7575e3eb5a3aa90996961c59091cd3cb864", "rationale": "Move the prime-field permutation polynomial theorem from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Algebra/PermutationPolynomialsWanted.lean that Formal-Math does not have yet (its backport is still owed)."},
-    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."}
+    {"path": "MathlibExt/Algebra/ZModPowerSum.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124", "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."},
+    {
+      "path": "MathlibExt/Algebra/Homology/KoszulComplex/Polynomial.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "792a5ae16058741fdf720419a3e795d1c065e01e7e908991fe6e15f615b0cc97",
+      "rationale": "Give mathematical documentation of the polynomial-variable Koszul complex, positive-cycle exactness, free/projective terms and the actual augmentation projective resolution over the polynomial ring. Preserve arbitrary coefficient rings and variable types, lifted target worlds, signed differentials and original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "bb41ef318d2a0c423ff0c5f8ead675c40690fc051f095f499ee7d040d42df400"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/KoszulComplex/Polynomial/Coordinates.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c993c05a6ce470a615f03e08f71923d9568c95150beea26ebc46b3c72f5edb05",
+      "rationale": "Give mathematical documentation of finite-support exterior coordinates, the signed polynomial Koszul differential, homogeneous projections and total-degree filtration. Preserve the actual ground- and polynomial-linear maps, independent worlds and ordered-index hypotheses, with original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2e68b5bebc876957c9c436945cb59e84cdb39d879946ac04f090dfa4ce519a2b"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/KoszulComplex/Polynomial/Homogeneous.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "752c613062c545d0786b4cc38128177da9d1ca719785e14bc0fcc848a102103b",
+      "rationale": "Give mathematical documentation of additive coefficient-homogeneous projections and signed Koszul deletion in an ordered exterior basis, including the exact homogeneous-cycle boundary laws. Preserve all coefficient/variable worlds, ordered-index hypotheses and original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c0703c584e3bcfd86b676135a0a97b7fb37e76770ef2129551cb869166de47d0"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/KoszulComplexPolynomialCoordinates.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3e80c397941c0ad6dd7503d1e3f79131b43f76e1c7eb012768dab7324c6d268e",
+      "rationale": "Retain the existing public entrypoint for polynomial Koszul coefficient coordinates and filtration through its canonical owner. Preserve the mathematical introduction, import route and original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ffe168d46196890ea0bd5202d570186ae1ba181e26d21c505436b097d6a66402"
+    },
+    {
+      "path": "MathlibExt/Algebra/Lie/UniversalEnveloping/AugmentationIdeal.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d12197bc6d69b0151e11a0098ee0724b9c7f1027df35adb5f7eae68e8ff8a4e3",
+      "rationale": "Give mathematical documentation of the augmentation kernel as the ground-ring submodule spanned by generator-ended products and its left-multiplication stability. Preserve arbitrary Lie algebras, independent scalar/Lie worlds and the actual augmentation maps, with original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a4068155faacb63642e319e47adbc6c3d25d4a1eb6be9ddddc535eb03fc9e6d3"
+    },
+    {
+      "path": "MathlibExt/Algebra/Lie/UniversalEnveloping/PBW/ExponentCoordinates.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "285303c30b59887cf7eacaec4a492f0df3665a8adc74efee37b8a82bcae0c0a0",
+      "rationale": "Give mathematical documentation of finite-exponent PBW basis coordinates and their ground-linear polynomial equivalence under the given ordered Lie basis. Preserve independent scalar/Lie/index worlds and all original basis hypotheses and author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "564747401c009fe9b345a973651ef37033b7a68a7728dba08d255ee1e0990cb7"
+    },
+    {
+      "path": "MathlibExt/Algebra/Lie/UniversalEnveloping/PBW/FilteredCoordinates.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1ec8585f8e92b4303ddec4154546e97827f202c5be3fb90c1f6eaea43d944b4a",
+      "rationale": "Give mathematical documentation of filtered ground-module PBW polynomial coordinates and leading right-generator multiplication modulo the lower stage. Preserve every map and all independent worlds and ordered-basis hypotheses without claiming an algebra equivalence, with original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3c0251f2d1ebb1389a7717e683848cf5d738d6e202370859ca58b48ed9f2d8e1"
+    },
+    {
+      "path": "MathlibExt/Algebra/Lie/UniversalEnveloping/PBW/FilteredNormalization.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "06f0bf5bba869458add2753753967aaf16ab2e1fcf5023487eca0e514ade3877",
+      "rationale": "Give mathematical documentation of length-bounded PBW normal forms and the strictly lower-degree bracket-contraction error. Preserve all normalization maps, ordered-basis hypotheses and independent worlds, with original author attribution.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "24181f0dcd385ae59694222359d826229a98be6d95de01f1d0a8e00237dffbad"
+    }
   ]
 }
