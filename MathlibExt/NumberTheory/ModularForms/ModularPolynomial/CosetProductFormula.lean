@@ -37,7 +37,7 @@ repeats that proof's opening line for line. That proof is in turn adapted from
 The upstream notice, as it appears in the headers of both `SlashInvariant.lean` and
 `Symmetry.lean`, reads:
 
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
