@@ -7,6 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
+/-
+Author: @toskua
+-/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings

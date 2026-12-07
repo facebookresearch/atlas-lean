@@ -54,3 +54,14 @@ Topics added since this subject's fields were last revised.
 - [Class size times centralizer order, for every group](mk-set-of-is-conj-mul-mk-centralizer.md)
 - [Word Hyperbolic Four Point](is-word-hyperbolic.md)
 - [Kourovka21 Point96 Source Formulation](statement.md)
+
+## Additional APIs
+
+- [Central Extension](central-extension/README.md)
+- [Normalized Cocycle Extension](normalized-cocycle-extension/README.md)
+- [Permutation Bilinear Cocycle](permutation-bilinear-cocycle/README.md)
+- [Permutation Bilinear Monomial Extension](permutation-bilinear-monomial-extension/README.md)
+- [Permutation Bilinear Schur Tits Cocycle](permutation-bilinear-schur-tits-cocycle/README.md)
+- [Permutation Bilinear Tits Action](permutation-bilinear-tits-action/README.md)
+- [Permutation Bilinear Tits Stabilization](permutation-bilinear-tits-stabilization/README.md)
+- [Permutation Schur Cocycle](permutation-schur-cocycle/README.md)
