@@ -17,15 +17,17 @@ public import Mathlib.Data.Nat.Factorial.BigOperators
 
 This file supports Lemme 5.2 of É. Gaudron and G. Rémond, *Théorème des périodes et degrés
 minimaux d'isogénies*, read in arXiv:1105.1230v1, p. 15, which bounds the polynomial
-`P = ∏_{j = 1 - S}^{S - 1} (X - j)`. Lemme 5.2 itself is not stated in this file.
+`P = ∏_{j = 1 - S}^{S - 1} (X - j)` for an integer `S ≥ 1`. Lemme 5.2 itself is not stated in
+this file.
 
 * `P(z) = z ∏_{j = 1}^{S - 1} (z² - j²)`, over any commutative ring.
 * Two consequences of Euler's product `sin πt = πt ∏_{j ≥ 1} (1 - t²/j²)`:
-  `(S - 1)!² |sin πt| ≤ π |t| ∏_{j = 1}^{S - 1} |t² - j²|` for `|t| ≤ S`, and, at `t = i`,
+  `(S - 1)!² |sin πt| ≤ π |t| ∏_{j = 1}^{S - 1} |t² - j²|` for real `t` with `|t| ≤ S`, and,
+  from the substitution `t = i` in Euler's product (not in that bound),
   `∏_{j = 1}^{n} (j² + 1) ≤ n!² sh(π)/π`.
 * Bounds for the factors `z² - j²` near `1`, used for the upper bound of `|P|`.
-* A product of nonnegative affine functions on an interval is at least the smaller of its values
-  at the two ends, by the weighted inequality of arithmetic and geometric means.
+* A product of nonnegative affine functions of `l ∈ [0, 1]` is at least the smaller of its values
+  at `l = 0` and `l = 1`, by the weighted inequality of arithmetic and geometric means.
 -/
 
 @[expose] public section
@@ -53,8 +55,8 @@ theorem prod_Ioo_sub_eq {R : Type*} [CommRing R] (S : ℕ) (z : R) :
     push_cast
     ring
 
--- For `|t| ≤ S + 1`, `S!² |sin πt| ≤ π |t| ∏_{j = 1}^{S} |t² - j²|`: the factors `1 - t²/j²` of
--- Euler's product with `j > S` lie in `[0, 1]`.
+-- For real `t` with `|t| ≤ S + 1`, `S!² |sin πt| ≤ π |t| ∏_{j = 1}^{S} |t² - j²|`: the factors
+-- `1 - t²/j²` of Euler's product with `j > S` lie in `[0, 1]`.
 theorem factorial_sq_mul_abs_sin_le {S : ℕ} {t : ℝ} (ht : |t| ≤ S + 1) :
     (S ! : ℝ) ^ 2 * |Real.sin (π * t)| ≤
       π * |t| * ∏ j ∈ range S, |t ^ 2 - ((j : ℝ) + 1) ^ 2| := by
