@@ -27,15 +27,17 @@ namespace Cslib.Crypto.SymmetricKey.MaskCorrelation
 
 open Cslib.Crypto.SymmetricKey.PilingUp
 
-/-- The integer Walsh matrix, indexed by the input mask first and the output mask second.
-The exponent is the combined parity bit, interpreted as zero or one. -/
+/-- For a map $S$ from $n$-bit to $m$-bit vectors, the integer Walsh matrix has input masks $u$ as
+rows and output masks $v$ as columns. Its entry $W_S(u,v)$ is the sum over all $n$-bit inputs $x$ of
+$+1$ if $u\cdot x=v\cdot S(x)$ and $-1$ otherwise, with both dot products taken modulo two. -/
 noncomputable def walshMatrix {n m : ℕ} (S : (Fin n → Bool) → (Fin m → Bool)) :
     Matrix (Fin n → Bool) (Fin m → Bool) ℤ :=
   Matrix.of fun u v =>
     ∑ x : Fin n → Bool, (-1 : ℤ) ^ (parity u x ^^ parity v (S x)).toNat
 
-/-- The signed mask-correlation matrix with rational entries, normalized by the number
-`2 ^ n` of inputs. -/
+/-- For a map $S$ from $n$-bit to $m$-bit vectors, the rational signed correlation at input mask $u$
+and output mask $v$ is $C_S(u,v)=W_S(u,v)/2^n$, where $W_S(u,v)$ is the number of inputs on which
+the two masked parities agree minus the number on which they disagree. -/
 noncomputable def correlationMatrix {n m : ℕ} (S : (Fin n → Bool) → (Fin m → Bool)) :
     Matrix (Fin n → Bool) (Fin m → Bool) ℚ :=
   Matrix.of fun u v => (walshMatrix S u v : ℚ) / 2 ^ n
