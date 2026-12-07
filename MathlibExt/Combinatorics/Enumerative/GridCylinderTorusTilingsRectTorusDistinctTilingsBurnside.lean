@@ -97,11 +97,12 @@ private theorem rectCellAction_shift_mul_torus {g h : DihedralGroup 4}
   rcases hg with rfl | rfl | rfl | rfl <;> rcases hh with rfl | rfl | rfl | rfl <;>
     rcases hgh with hgh | hgh | hgh | hgh <;>
     (first | exact absurd hgh (by decide) | rw [hgh]) <;>
+    refine Prod.ext ?_ ?_ <;>
     simp [-DihedralGroup.r_zero, rectCellAction_r_zero, rectCellAction_r_two,
       rectCellAction_sr_zero, rectCellAction_sr_two, rectShiftAut, torusAut,
       cellR2, cellF, cellR2F, show (0 : ZMod 4) ≠ 2 by decide,
       show (2 : ZMod 4) ≠ 0 by decide] <;>
-    refine ⟨?_, ?_⟩ <;> ring
+    ring
 
 private abbrev TorusGroup (n m : ℕ) (R : Subgroup (DihedralGroup 4))
     (hR : ∀ g ∈ R, g = .r 0 ∨ g = .r 2 ∨ g = .sr 0 ∨ g = .sr 2) :=
