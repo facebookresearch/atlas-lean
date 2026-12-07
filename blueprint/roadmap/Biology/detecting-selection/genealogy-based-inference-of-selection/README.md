@@ -24,3 +24,4 @@ Likelihood inference of a selection coefficient and of the allele-frequency traj
 - [Message Step](message-step.md)
 - [Message Tables](message-tables.md)
 - [Inference Work](inference-work.md)
+- [Structured Coalescent HMM](structured-coalescent-hmm.md)
