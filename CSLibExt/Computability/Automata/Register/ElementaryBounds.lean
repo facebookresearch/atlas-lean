@@ -96,7 +96,10 @@ private theorem inputOrbit_le (q₁ r₁ q₂ r₂ : ℕ) :
     _ ≤ 2 ^ n * v := Nat.mul_le_mul_right _ hq
     _ = _ := (pow_add _ _ _).symm
 
-private theorem state_budgets (q₁ r₁ q₂ r₂ : ℕ) :
+/-- Elementary majorants of the numerical budgets of `exists_dra_of_complementary_nras`: the
+register budget `detRegisterBound l d` is at most `2 ^ registerExponent n`, and the control budget
+times the number of register-valuation orbits is at most `2 ^ (2 ^ configExponent n)`. -/
+theorem state_budgets (q₁ r₁ q₂ r₂ : ℕ) :
     let n := pairDimension q₁ r₁ q₂ r₂
     let l := pairOrbitBound q₁ r₁ q₂ r₂
     let d := max r₁ r₂
