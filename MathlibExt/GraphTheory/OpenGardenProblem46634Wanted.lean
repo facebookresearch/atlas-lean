@@ -10,11 +10,20 @@ LICENSE file in the root directory of this source tree.
 Source record `OPG-46634`
 # Large induced forests in planar graphs
 
-Open Problem Garden, node 46634 (Albertson–Berman conjecture).
+Open Problem Garden, node 46634 (Albertson–Berman conjecture, posed by M. O. Albertson and
+D. M. Berman in "A conjecture on planar graphs", in *Graph Theory and Related Topics*, ed. J. A.
+Bondy and U. S. R. Murty, Academic Press, 1979).
+
+This module states the conjecture and the negation of that statement. The negation rests on a
+counterexample reported in an unrefereed preprint, arXiv:2608.17350v1 (submitted 18 August 2026), in
+which Heejae Jung writes in the abstract: "We disprove the conjecture with an explicit 31-vertex
+plane triangulation $T$ satisfying $a(T)=15$." Here $a(T)$ is the maximum number of vertices in an
+induced forest of $T$. The kernel checks the planarity of the graph and the upper bound `15`; the
+claim that `15` is attained is part of the preprint's claim and is not formalized here.
 
 Planarity is the shared straight-line planarity predicate `SimpleGraph.IsPlanar` of `MathlibExt`
-(a crossing-free straight-line drawing; by Fáry's theorem this is planarity for finite simple
-graphs). An induced forest is a vertex set whose induced subgraph is acyclic.
+(a crossing-free straight-line drawing). For finite simple graphs, planarity is equivalent to
+admitting an injective crossing-free straight-line drawing (István Fáry, 1948). An induced forest is a vertex set whose induced subgraph is acyclic.
 -/
 module
 
@@ -36,8 +45,12 @@ import Std.Tactic.BVDecide.Normalize.Prop
 
 namespace MathlibExt.GraphTheory.OpenGardenProblem46634Wanted
 
-/-- The Albertson–Berman conjecture: every planar graph on `n` vertices has an induced forest with
-at least `n / 2` vertices. -/
+/-- The Albertson–Berman conjecture (M. O. Albertson and D. M. Berman, 1979): every planar graph on
+`n` vertices has an induced forest with at least `n / 2` vertices.
+
+Remark on status: a counterexample is reported in the unrefereed preprint arXiv:2608.17350v1
+(submitted 18 August 2026) by Heejae Jung, and `conjecture_refuted` states the formal negation of
+this proposition. This remark is not part of the proposition. -/
 def conjecture : Prop :=
   ∀ (V : Type) [Fintype V] (G : SimpleGraph V), G.IsPlanar →
     ∃ S : Finset V, (G.induce (S : Set V)).IsAcyclic ∧ Fintype.card V ≤ 2 * S.card
@@ -822,16 +835,27 @@ end
 end Jung
 
 /--
-The Albertson–Berman conjecture is false: `Jung.jungGraph`, the 31-vertex plane triangulation of H.
-Jung (arXiv:2608.17350), is planar (`Jung.jungGraph_planar`, a kernel-checked straight-line drawing)
-and no induced forest of it has more than `15` vertices (`Jung.bound`, kernel-checked tables), while
-`2 * 15 < 31`. Jung's statement that the maximum is exactly `15` needs an induced forest on `15`
-vertices as well; only the upper bound is proved here. Source: H. Jung, A 15/31 counterexample
-family to the Albertson-Berman conjecture, arXiv:2608.17350 (2026),
-https://arxiv.org/abs/2608.17350; Open Problem Garden, Large induced forest in a planar graph (node
-46634), https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph, which also
-records counterexamples of M. Makarov (39 vertices, `a(G) = 19`, arXiv:2608.13964) and of W. Cames
-van Batenburg (House of Graphs 57246).
+**Negation of the Albertson–Berman conjecture, as a statement.**
+
+The Albertson–Berman conjecture (M. O. Albertson and D. M. Berman, "A conjecture on planar graphs",
+in *Graph Theory and Related Topics*, Academic Press, 1979) is `conjecture`. In the unrefereed
+preprint arXiv:2608.17350v1 (submitted 18 August 2026), Heejae Jung writes in the abstract: "We
+disprove the conjecture with an explicit 31-vertex plane triangulation $T$ satisfying $a(T)=15$."
+Here $a(T)$ is the maximum number of vertices in an induced forest of $T$.
+
+This theorem states `¬ conjecture` and proves it from Jung's graph `Jung.jungGraph` (31 vertices,
+given by adjacency bitmasks): it is planar (`Jung.jungGraph_planar`, a kernel-checked straight-line
+drawing) and no induced forest of it has more than `15` vertices (`Jung.bound`, kernel-checked
+tables), while `2 * 15 < 31`. `Jung.bound` is an upper bound of `15`; that the maximum is exactly
+`15` also needs an induced forest on `15` vertices, which is part of Jung's claim and is not proved
+here. For finite simple graphs, planarity is equivalent to admitting an injective crossing-free
+straight-line drawing (István Fáry, 1948).
+
+Source: H. Jung, A 15/31 counterexample family to the Albertson-Berman conjecture, arXiv:2608.17350
+(2026), https://arxiv.org/abs/2608.17350; Open Problem Garden, Large induced forest in a planar
+graph (node 46634), https://www.openproblemgarden.org/op/large_induced_forest_in_a_planar_graph,
+which also records counterexamples of M. Makarov (39 vertices, `a(G) = 19`, arXiv:2608.13964) and
+of W. Cames van Batenburg (House of Graphs 57246).
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h
