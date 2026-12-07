@@ -1858,7 +1858,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/README.md"}], "id": "af_6423073aab30ad5d39792620"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/dirac-monopole-charge-quantization.md"}], "id": "af_2b25843b5bc4b292e2044162", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/README.md"}], "id": "af_ef18f6a182ec86485744e05d"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/box-mode-data.md"}], "id": "af_678673e8f27c801c98c152cc", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/box-mode-data.md"}], "id": "af_678673e8f27c801c98c152cc", "object": [{"location": {"declaration": "WantedExt.Physics.periodicBox_massiveScalarModes"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/box-wave-orthonormality.md"}], "id": "af_222e042937b61a3033ec044d", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/classical-box-mode-equation.md"}], "id": "af_9d2c7ad2075301c8e8498c1d", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/creation-energy-step.md"}], "id": "af_e2e4659a2289d32f16f9e995", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
