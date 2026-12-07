@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f353001b5112674f12ccf1efbb141f2f07d7e4c7150cd3d83706c23b593a9ed", "rationale": "Moved `uncoveredBelow` and `uncoveredCountNotLittleO` from WantedExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean when `uncoveredCountNotLittleO_refuted` was proved, preserving their names, definitions and namespace."}
+    {"path": "MathlibExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f08f62ae2e6391d2e252e771f0d8ab29df3530f283e4845da836a79987aff77", "rationale": "Moved `uncoveredBelow` and `uncoveredCountNotLittleO` from WantedExt/NumberTheory/SparseModuliUncoveredCountErdosProblem280Wanted.lean when `uncoveredCountNotLittleO_refuted` was proved, preserving their names, definitions and namespace. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
