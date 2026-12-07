@@ -120,4 +120,45 @@ example : ∃ f : (D 1 ⊗ D 2) ⟶ D 0, f ≫ coord A 0 = prodMap 1 2 :=
   (orderDiskProduct_factors_iff_primePower (fun _ _ ↦ rfl) (fun _ ↦ rfl) Nat.prime_two
     (by decide) 1 2 0).mpr (by decide)
 
+private theorem nativePower (k : ℕ) (x : D k) : (coord A k x) ^ (k + 1) = 0 := by
+  have h := comp_ι_pow A k (𝟙 (D k))
+  rw [Category.id_comp] at h
+  have he := ConcreteCategory.congr_hom h x
+  change ((coord A k) ^ (k + 1)) x = (0 : A) at he
+  rw [powAt (coord A k) k] at he
+  exact he
+
+-- Both equations force a factor of four, so the actual product vanishes.
+private theorem saturatedProduct : prodMap 1 2 = 0 := by
+  let e := ZMod.finEquiv 16
+  have square : ∀ i : Fin 16, e i ^ 2 = 0 → e i = 4 * ((i.val / 4 : ℕ) : A) := by decide
+  have cube : ∀ i : Fin 16, e i ^ 3 = 0 → e i = 4 * ((i.val / 4 : ℕ) : A) := by decide
+  apply ConcreteCategory.ext_apply
+  intro x
+  change coord A 1 x.1 * coord A 2 x.2 = (0 : A)
+  let i := e.symm (coord A 1 x.1)
+  let j := e.symm (coord A 2 x.2)
+  have hi : e i = coord A 1 x.1 := e.apply_symm_apply _
+  have hj : e j = coord A 2 x.2 := e.apply_symm_apply _
+  rw [← hi, ← hj, square i (hi.symm ▸ nativePower 1 x.1), cube j (hj.symm ▸ nativePower 2 x.2),
+    mul_mul_mul_comm, show (4 : A) * 4 = 0 by decide, zero_mul]
+
+private theorem saturatedEquation : prodMap 1 2 ^ (0 + 1) = 0 := by
+  simpa only [Nat.zero_add, pow_one] using saturatedProduct
+
+private def saturatedLift : (D 1 ⊗ D 2) ⟶ D 0 :=
+  lift A 0 (prodMap 1 2) saturatedEquation
+
+example : saturatedLift ≫ coord A 0 = prodMap 1 2 := lift_ι A 0 _ saturatedEquation
+
+example : coord A 0 (saturatedLift (point 1 4 (by decide) PUnit.unit,
+    point 2 12 (by decide) PUnit.unit)) = 0 := by
+  let x := point 1 4 (by decide) PUnit.unit
+  let y := point 2 12 (by decide) PUnit.unit
+  change coord A 0 (saturatedLift (x, y)) = _
+  have h := ConcreteCategory.congr_hom (lift_ι A 0 _ saturatedEquation) ((x, y) : D 1 ⊗ D 2)
+  change coord A 0 (saturatedLift (x, y)) = coord A 1 x * coord A 2 y at h
+  rw [h, show coord A 1 x = 4 from readPoint 1 4 _, show coord A 2 y = 12 from readPoint 2 12 _]
+  decide
+
 end PrimePowerOrderProductTest
