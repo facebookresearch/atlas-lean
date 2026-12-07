@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.HelouTerjanianTwo
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.RealizableCombinatorialSequencesNotIsAlmostRealizableSeqCatalanMotzkinSchroder
+public import MathlibExt.NumberTheory.RealizableCombinatorialSequencesDoldRealizableDombTypeSum
 
 namespace MetaMathlibExt
 
@@ -49,16 +50,6 @@ Sequences 27 (2024), Article 24.3.3, Definition 3 and Theorem 13. -/
 theorem isAlmostRealizableSeq_binomialPowerSeq (r s : ℕ) (hr : 0 < r) :
     IsAlmostRealizableSeq fun n => binomialPowerSeq r s n :=
   ⟨1, one_pos, by simpa using binomial_power_sequence_dold_realizable r s hr⟩
-
-/-- **Domb-type sums are Dold realizable.** For all natural numbers $r \ge 1$, $s$ and $t$, the
-integer sequence $(D(n, r, s, t))_{n \ge 0}$ of Domb-type sums
-$D(n, r, s, t) = \sum_{k=0}^{n} \binom{n}{k}^r \binom{2k}{k}^s \binom{2(n-k)}{n-k}^t$ is Dold
-realizable.
-
-Source: Geng-Rui Zhang, *Realizability of Some Combinatorial Sequences*, Journal of Integer
-Sequences 27 (2024), Article 24.3.3, Theorem 15 (`jis-2024-24.3.3-thm-15`). -/
-public theorem_wanted doldRealizable_dombTypeSum (r s t : ℕ) (hr : 1 ≤ r) :
-    doldRealizable fun n => ((dombTypeSum n r s t : ℕ) : ℤ)
 
 /-- **Even-binomial-type sums are Dold realizable.** Let $r \ge 1$, $s$, $t$ and $u$ be natural
 numbers with $t + u \ge 1$, and let
