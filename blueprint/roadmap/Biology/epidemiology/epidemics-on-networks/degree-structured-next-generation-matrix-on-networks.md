@@ -14,7 +14,7 @@ $$R_0 = \rho\big((K_{km})\big) \qquad \text{(Eq. 11)},$$
 
 with invasion threshold $R_0 = 1$.
 
-**Corollary (uncorrelated networks).** If degrees are uncorrelated across edges, $[km]/(m[m]) = kP(k)/\langle k \rangle$ with degree distribution $P$, $K$ has rank one and
+**Corollary (uncorrelated networks).** If degrees are uncorrelated across edges, $[km]/(m[m]) = kP(k)/\langle k \rangle$ with degree distribution $P$, $K$ has rank at most one, with rank exactly one when $\tau > 0$ and some degree is at least $2$ (otherwise $K = 0$), and
 
 $$R_0 = p\,\frac{\langle k^2\rangle - \langle k\rangle}{\langle k \rangle}.$$
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/InfiniteWord/GutkovskiyModTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c090f7711c3406b0bafb24fbf39d9356e3500f8d28e6ca217fadc51b5fef4d71", "rationale": "Moved from WantedExt/Combinatorics/Words/IrvineConjectureWanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
