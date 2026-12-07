@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProductDivisibleAbelianPGroupsKourovka1Problem78Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "babe74acbfb92a258af0ad72c553bbf246c94ffe620ea72a240d9a61ed712315", "rationale": "ATLAS-side docstring edit not in formal-math (#10070): the docstrings state the definitions for every natural number p and qualify the readings that hold only for prime p. No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "24eb6d80db64d2766f87ab7c51e016c217b5e7541690e0ddcc12a864cef25fc2"}
+  ]
+}
