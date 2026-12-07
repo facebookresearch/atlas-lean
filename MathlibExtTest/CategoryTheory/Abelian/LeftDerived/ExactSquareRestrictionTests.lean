@@ -217,8 +217,20 @@ private theorem pastedSquare_eq_composite (n : ℕ) :
     restriction residueIdentity restriction (Functor.leftUnitor restriction)
     integerIdentity residueIdentity residueIdentity (scalarSquare 2) secondSquare
     (𝟙 (restriction.obj residueObject)) (𝟙 residueObject) n
-  simpa only [derivedSquare, secondDerivedSquare, compositeDerivedSquare, compositeSquare,
-    Functor.leftUnitor_hom_app, Functor.map_id, Category.id_comp, Category.comp_id] using h
+  change
+    ((integerIdentity.leftDerived n).map (𝟙 (restriction.obj residueObject)) ≫
+      (derivedSquare 2 n).app residueObject) ≫
+        restriction.map ((residueIdentity.leftDerived n).map (𝟙 residueObject) ≫
+          (secondDerivedSquare n).app residueObject) ≫
+        𝟙 (restriction.obj ((residueIdentity.leftDerived n).obj residueObject)) =
+      (integerIdentity.leftDerived n).map
+        ((𝟙 (restriction.obj residueObject)) ≫ restriction.map (𝟙 residueObject) ≫
+          (𝟙 (restriction.obj residueObject))) ≫
+        (compositeDerivedSquare n).app residueObject at h
+  rw [restriction.map_id residueObject] at h
+  have hF := (integerIdentity.leftDerived n).map_id (restriction.obj residueObject)
+  have hG := (residueIdentity.leftDerived n).map_id residueObject
+  simpa only [hF, hG, Category.id_comp, Category.comp_id] using h
 
 private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
   apply NatTrans.ext
@@ -227,9 +239,10 @@ private theorem compositeSquare_eq_four : compositeSquare = scalarSquare 4 := by
   change (𝟙 (restriction.obj X)) ≫ ((2 : ℤ) • 𝟙 (restriction.obj X)) ≫
       restriction.map ((2 : ℤ) • 𝟙 X) ≫ (𝟙 (restriction.obj X)) =
     (4 : ℤ) • 𝟙 (restriction.obj X)
-  simp only [Functor.map_zsmul, Functor.map_id, Category.id_comp, Category.comp_id,
+  simp only [Functor.map_zsmul, Category.id_comp, Category.comp_id,
     Preadditive.comp_zsmul]
-  simpa only [smul_smul, show (2 : ℤ) * 2 = 4 by norm_num]
+  rw [restriction.map_id X]
+  erw [Category.comp_id, smul_smul]
 
 private theorem compositeDerivedSquare_eq_four (n : ℕ) :
     compositeDerivedSquare n = derivedSquare 4 n := by
