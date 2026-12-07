@@ -1,5 +1,9 @@
 # The FRI Proximity Test for Reed–Solomon Codes
 
+- [Coset Points](coset-points.md)
+- [Powered Coset Points](powered-coset-points.md)
+- [Coset Components](coset-components.md)
+- [Coset Fold](coset-fold.md)
 - [Reed–Solomon folding over multiplicative cosets](reed-solomon-coset-folding.md)
 - [Proximity gaps and correlated agreement for Reed–Solomon codes](reed-solomon-proximity-gaps.md)
 - [The FRI protocol](fri-protocol.md)
