@@ -47,7 +47,9 @@ The deletion map `S ↦ S_A` is the missing data, stated here as `auxiliaryDelet
 its defining equations `AuxiliaryDeletionSpec`: assignments to `A` disappear, all guards
 and all other assignments are kept, deletion recurses into every subcommand including
 `await` bodies, and a sequence drops a side emptied by deletion (`EmptiedBy`), becoming
-`skip` only when both sides are emptied. Parallel composition keeps its arity, with an
+`skip` only when both sides are emptied. Emptiness is structural: a side is emptied when no
+original command of it survives deletion, so an original `skip` is never emptied and is kept,
+even when it is all that remains of a sequence. Parallel composition keeps its arity, with an
 emptied component becoming `skip`. Only deletion-caused emptiness simplifies, so deletion
 by the empty set is the identity. The wanted declaration requires both specifications, so
 it states the occurrence definition together with the deletion equations.
@@ -58,13 +60,20 @@ every program. Auxiliary variables are ordinary program variables, present in th
 they are not logical (specification) variables, which no program assigns.
 -/
 
-/-- A statement `S` is *emptied by deletion* when deleting the assignments to `A` turns it
-into `skip` although it was not `skip` already. Only such deletion-caused emptiness lets a
-sequential composition drop a side; pre-existing `skip` operands are preserved as-is. -/
-public def EmptiedBy
-    (f : (A : Set Nat) → {atomic : Bool} → Program atomic → Program atomic)
-    (A : Set Nat) {atomic : Bool} (S : Program atomic) : Prop :=
-  f A S = Program.skip ∧ S ≠ Program.skip
+/-- A statement is *emptied by deleting the assignments to `A`* when no original command of it
+survives the deletion: an assignment is emptied exactly when its target lies in `A`, a sequence
+exactly when both of its sides are emptied, and `skip`, conditionals, loops, `await` and
+parallel composition are never emptied (`skip` survives, and the others are rebuilt). Only such
+deletion-caused emptiness lets a sequential composition drop a side; original `skip` operands
+are kept. -/
+public def EmptiedBy (A : Set Nat) : {atomic : Bool} → Program atomic → Prop
+  | _, .skip => False
+  | _, .assign x _ => x ∈ A
+  | _, .seq c d => EmptiedBy A c ∧ EmptiedBy A d
+  | _, .ite _ _ _ => False
+  | _, .while _ _ => False
+  | _, .await _ _ => False
+  | _, .par _ _ => False
 
 /-- **Occurrence characterization of auxiliary variables.** A set `A` of simple variables is
 a set of auxiliary variables of `S` exactly when every occurrence in `S` of a variable of
@@ -97,10 +106,12 @@ public def AuxiliaryOccurrenceSpec : Prop :=
           (∀ x ∈ A, ¬ g.Occurs x) ∧ Program.Auxiliary A c)
 
 /-- **Defining equations of auxiliary-assignment deletion `S_A`.** Assignments to variables
-of `A` disappear; every guard and every other assignment is kept verbatim; deletion
+of `A` disappear; `skip`, every guard and every other assignment are kept verbatim; deletion
 recurses into both branches of conditionals, loop bodies, `await` bodies and both
-components of parallel composition. A sequence drops a side emptied by deletion and
-becomes `skip` only when both sides are emptied. -/
+components of parallel composition. A sequence drops each side that `EmptiedBy` marks as
+emptied, that is, a side none of whose original commands survives, and returns the deletion of
+the other side; it is replaced by a new `skip` only when both sides are emptied. A surviving
+side whose deletion happens to be `skip` (an original `skip`) is kept. -/
 public def AuxiliaryDeletionSpec
     (f : (A : Set Nat) → {atomic : Bool} → Program atomic → Program atomic) : Prop :=
   (∀ (A : Set Nat) {atomic : Bool}, f A (Program.skip : Program atomic) = Program.skip)
@@ -108,10 +119,10 @@ public def AuxiliaryDeletionSpec
         (x ∈ A → f A (Program.assign x rhs : Program atomic) = Program.skip)
           ∧ (x ∉ A → f A (Program.assign x rhs : Program atomic) = Program.assign x rhs))
     ∧ (∀ (A : Set Nat) {atomic : Bool} (c d : Program atomic),
-        (EmptiedBy f A c → EmptiedBy f A d → f A (Program.seq c d) = Program.skip)
-          ∧ (EmptiedBy f A c → ¬EmptiedBy f A d → f A (Program.seq c d) = f A d)
-          ∧ (¬EmptiedBy f A c → EmptiedBy f A d → f A (Program.seq c d) = f A c)
-          ∧ (¬EmptiedBy f A c → ¬EmptiedBy f A d →
+        (EmptiedBy A c → EmptiedBy A d → f A (Program.seq c d) = Program.skip)
+          ∧ (EmptiedBy A c → ¬EmptiedBy A d → f A (Program.seq c d) = f A d)
+          ∧ (¬EmptiedBy A c → EmptiedBy A d → f A (Program.seq c d) = f A c)
+          ∧ (¬EmptiedBy A c → ¬EmptiedBy A d →
               f A (Program.seq c d) = Program.seq (f A c) (f A d)))
     ∧ (∀ (A : Set Nat) {atomic : Bool} (g : BExp) (c d : Program atomic),
         f A (Program.ite g c d) = Program.ite g (f A c) (f A d))
