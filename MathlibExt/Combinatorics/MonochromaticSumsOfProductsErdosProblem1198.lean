@@ -39,7 +39,8 @@ We prove `monochromaticSumsOfProducts_refuted` by comparing the accuracy of high
 low binary approximations by powers of two.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1198, https://www.erdosproblems.com/1198 (status
-DISPROVED). UnsolvedMath record UM-30007239 (`EP-1198`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007239 (`EP-1198`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The index sets are nonempty, finite and pairwise disjoint, `k ≥ 1`, and the excluded trivial
 expressions are `k = 1` with `|S₁| = 1`; the elements `aᵢ` themselves need not have that colour (as
