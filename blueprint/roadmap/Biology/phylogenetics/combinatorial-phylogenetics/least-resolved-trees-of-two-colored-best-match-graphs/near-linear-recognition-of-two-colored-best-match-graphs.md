@@ -14,7 +14,9 @@ Disconnected inputs are handled componentwise, since a digraph is a BMG with a g
 
 ## Depends on
 
-- [Support set of a two-colored best match graph](support-set-of-a-two-colored-best-match-graph.md)
+- [2-BMG support set equals root support leaves](2-bmg-support-set-equals-root-support-leaves.md)
+- [Components of a 2-BMG minus root support leaves](components-of-a-2-bmg-minus-root-support-leaves.md)
+- [Recursive structure of the LRT of a 2-BMG](recursive-structure-of-the-lrt-of-a-2-bmg.md)
 
 ## Expansion
 
