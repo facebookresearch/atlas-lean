@@ -22,3 +22,5 @@
 - [Control-flow integrity](control-flow-integrity/README.md)
 - [Memory safety](memory-safety/README.md)
 - [Oblivious RAM](oblivious-ram/README.md)
+- [Intransitive noninterference](intransitive-noninterference/README.md)
+- [Opacity](opacity/README.md)
