@@ -22,7 +22,8 @@ noncomputable def lassoObjective {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (y : Fin n → ℝ) (lam : ℝ) (β : Fin p → ℝ) : ℝ :=
   dotProduct (y - X.mulVec β) (y - X.mulVec β) + 2 * lam * ∑ j, |β j|
 
-/-- The summary-statistic objective, retaining the response sum of squares `c`. -/
+/-- The summary-statistic LASSO objective `c + βᵀ R β − 2 βᵀ r + 2 lam ∑ j, |β j|`, retaining the
+response sum of squares `c`. -/
 noncomputable def summaryObjective {p : ℕ} (c : ℝ) (R : Matrix (Fin p) (Fin p) ℝ)
     (r : Fin p → ℝ) (lam : ℝ) (β : Fin p → ℝ) : ℝ :=
   c + dotProduct β (R.mulVec β) - 2 * dotProduct β r + 2 * lam * ∑ j, |β j|
