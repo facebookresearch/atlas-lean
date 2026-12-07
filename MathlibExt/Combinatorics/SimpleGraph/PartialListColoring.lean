@@ -644,9 +644,9 @@ theorem lambdaMin_three : lambdaMin G 3 = 14 := by
 end Noel
 
 /--
-**Negation of Iradmusa's Conjecture 1 on partial list coloring, as a statement to prove.** The
-statement that there exist a finite simple graph `G` with choice number `χ_ℓ`
-(`G.IsChoiceNumber χ_ℓ`) and natural numbers `r` and `s` with `1 ≤ r ≤ s ≤ χ_ℓ` such that
+**Negation of Iradmusa's Conjecture 1 on partial list coloring, as a statement.** The statement that
+there exist a finite simple graph `G` with choice number `χ_ℓ` (`G.IsChoiceNumber χ_ℓ`) and natural
+numbers `r` and `s` with `1 ≤ r ≤ s ≤ χ_ℓ` such that
 `(lambdaMin G r : ℚ) / r < (lambdaMin G s : ℚ) / s`, where `lambdaMin G t` is the least, over all
 assignments of lists of `t` colors to the vertices of `G`, of the largest number of vertices that
 can be properly colored from their lists.
