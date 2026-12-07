@@ -40,12 +40,13 @@ theorem matrixMeasure_neg_one : matrixMeasure (-(1 : ℝ →L[ℝ] ℝ)) = -1 :=
 
 /-- For every input `v`, the system `ẋ = -x + v(t)` on `ℝ` is contracting with rate `1` and
 gain `1`. -/
-theorem isContractingWith_neg_add (v : ℝ → ℝ) : IsContractingWith (fun x t => -x + v t) 1 1 := by
+theorem isContractingSystemWith_neg_add (v : ℝ → ℝ) :
+    IsContractingSystemWith (fun x t => -x + v t) 1 1 := by
   have hJ : ∀ t, 0 ≤ t → ∀ x : ℝ,
       HasFDerivAt (fun y => -y + v t) (-(1 : ℝ →L[ℝ] ℝ)) x := fun t _ x =>
     ((hasFDerivAt_id x).neg).add_const (v t)
-  have h := isContractingWith_of_matrixMeasure_le (J := fun _ _ => -(1 : ℝ →L[ℝ] ℝ)) hJ
-    (fun _ _ => continuous_const) (ContinuousLinearEquiv.refl ℝ ℝ) (c := 1)
+  have h := isContractingSystemWith_of_matrixMeasure_le (J := fun _ _ => -(1 : ℝ →L[ℝ] ℝ)) hJ
+    (ContinuousLinearEquiv.refl ℝ ℝ) (c := 1)
     (fun _ _ _ => by simp [matrixMeasure_neg_one])
   simpa using h
 
@@ -55,7 +56,7 @@ example {ι : Type} (g : ℝ → ℝ → ℝ → ℝ) (Ψ : (ι → ℝ) → ℝ
     (hsol : IsQuorumNetworkSolution (fun x z _ => -x + z) g Ψ x z) (i j : ι) (t : ℝ)
     (ht : 0 ≤ t) : |x i t - x j t| ≤ Real.exp (-t) * |x i 0 - x j 0| := by
   have h := ((quorumSensing_synchronization.{0, 0, 0, 0, 0}).1 (fun x z _ => -x + z) 1 1
-    one_pos isContractingWith_neg_add g Ψ x z hsol i j).1 t ht
+    one_pos isContractingSystemWith_neg_add g Ψ x z hsol i j).1 t ht
   simpa [Real.norm_eq_abs] using h
 
 /-! ### Groups with local media that do not converge to each other -/
@@ -91,9 +92,9 @@ theorem not_tendsto_across_groups :
     IsGroupQuorumNetworkSolution (ι := Fin 2) (G := Fin 2) id (fun _ x z _ => -x + z)
         (fun _ z v _ => -z + v) (fun p X => 3 * X ⟨p, rfl⟩ ^ 2 / (1 + X ⟨p, rfl⟩ ^ 2))
         (fun _ => ∅) (fun _ z => z) state state ∧
-      (∀ v : ℝ → ℝ, IsContractingWith (fun x t => -x + v t) 1 1) ∧
+      (∀ v : ℝ → ℝ, IsContractingSystemWith (fun x t => -x + v t) 1 1) ∧
       ¬ Tendsto (fun t => ‖state 0 t - state 1 t‖) atTop (𝓝 0) := by
-  refine ⟨⟨fun i t _ => ?_, fun p t _ => ?_⟩, isContractingWith_neg_add, ?_⟩
+  refine ⟨⟨fun i t _ => ?_, fun p t _ => ?_⟩, isContractingSystemWith_neg_add, ?_⟩
   · show HasDerivWithinAt (fun _ => state i 0) _ _ _
     convert hasDerivWithinAt_const t (Ici (0 : ℝ)) (state i 0) using 1
     simp [state]
