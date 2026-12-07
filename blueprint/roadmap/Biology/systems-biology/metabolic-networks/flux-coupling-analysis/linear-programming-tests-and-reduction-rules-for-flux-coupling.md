@@ -1,6 +1,6 @@
 # Linear programming tests and reduction rules for flux coupling
 
-Use the flux cone $C$, the coupling relations $\xrightarrow{=0}, \xleftrightarrow{=0}, \backsim, \mapsto$ and the reversibility classes (fully reversible $\mathrm{Frev}$, pseudo-irreversible $\mathrm{Prev}$, irreversible $\mathrm{Irev}$, blocked $\mathrm{Blk}$) of [flux coupling relations](flux-coupling-relations-and-kernel-test-for-full-coupling.md), and assume blocked reactions have been deleted and every reversible reaction whose flux has constant sign on $C$ has been made irreversible (flipping its column if needed), so that $\mathrm{Irev}$ is the set of irreversible reactions and every reaction of $\mathrm{Prev}$ takes both signs on $C$.
+Use the flux cone $C$, the coupling relations $\xrightarrow{=0}$ ([directional coupling](directional-coupling.md)), $\xleftrightarrow{=0}$ ([partial coupling](partial-coupling.md)), $\backsim$ ([full coupling](flux-coupling-relations-and-kernel-test-for-full-coupling.md)) and $\mapsto$ ([uncoupling witness](uncoupling-witness.md)), and the reversibility classes (fully reversible $\mathrm{Frev}$, pseudo-irreversible $\mathrm{Prev}$, irreversible $\mathrm{Irev}$, blocked $\mathrm{Blk}$) of [reversibility classes of reactions](reversibility-classes-of-reactions.md), and assume blocked reactions have been deleted and every reversible reaction whose flux has constant sign on $C$ has been made irreversible (flipping its column if needed), so that $\mathrm{Irev}$ is the set of irreversible reactions and every reaction of $\mathrm{Prev}$ takes both signs on $C$.
 
 **Where coupling can occur.** For unblocked $i \ne j$ a coupling is possible only in three situations.
 
@@ -23,6 +23,10 @@ Use the flux cone $C$, the coupling relations $\xrightarrow{=0}, \xleftrightarro
 ## Depends on
 
 - [Flux coupling relations and the kernel test for full coupling](flux-coupling-relations-and-kernel-test-for-full-coupling.md)
+- [Directional Coupling](directional-coupling.md)
+- [Partial Coupling](partial-coupling.md)
+- [Uncoupling Witness](uncoupling-witness.md)
+- [Reversibility classes of reactions](reversibility-classes-of-reactions.md)
 
 ## Expansion
 
