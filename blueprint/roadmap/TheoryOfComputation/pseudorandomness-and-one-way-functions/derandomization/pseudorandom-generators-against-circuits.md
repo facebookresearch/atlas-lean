@@ -6,7 +6,9 @@ $$\bigl|\Pr[C(G_n(U_{\ell(n)})) = 1] - \Pr[C(U_n) = 1]\bigr| \le \varepsilon(n),
 
 where $U_k$ is uniform on $\{0,1\}^k$. For derandomization one further requires that $G_n$ be computable in time $2^{O(\ell(n))}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Polynomial time with polynomial advice](../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
 

@@ -10,3 +10,6 @@
 - [Greedy design](greedy-design.md)
 - [Combinatorial design](is-design.md)
 - [Encoding of a list of blocks](encode-design.md)
+- [Generator Family](generator-family.md)
+- [Uniform Acceptance](uniform-acceptance.md)
+- [Is Exponential Time](is-exponential-time.md)
