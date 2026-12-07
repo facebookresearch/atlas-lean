@@ -442,12 +442,11 @@ private lemma isListColorable_of_no_clique {n k t : ℕ} (G : SimpleGraph (Fin n
     exact False.elim (hnot R (by omega) hC)
 
 /--
-Resolved true: Alon proved `χ_L(G) ≪ (log log n / log n) n` almost surely for `G(n, 1/2)`, and Alon,
-Krivelevich and Sudakov sharpened this to `χ_L(G) ≍ n / log n`; erdosproblems.com/799 lists the
-problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #799,
-https://www.erdosproblems.com/799 (status PROVED); resolution: N. Alon, Choice numbers of graphs: a
-probabilistic approach, Combin. Probab. Comput. 1 (1992), 107-114, χ_L(G(n, 1/2)) ≪ (log log n / log
-n) n almost surely (erdosproblems.com/799), https://doi.org/10.1017/S0963548300000122.
+For every ε > 0, the proportion of labelled n-vertex graphs with list chromatic number at most εn
+tends to 1. T. F. Bloom, Erdős Problems #799, answer paragraph (https://www.erdosproblems.com/799,
+accessed 2026-12-07): “The answer is yes”. Alon (1992), proof of Corollary 1.3, uses “with
+probability that tends to 1 as n tends to infinity” and proves the stronger O(n log log n / log n)
+upper bound; this theorem states only the o(n) conclusion.
 -/
 public theorem listChromaticNumberSublinearAlmostAll_holds :
     listChromaticNumberSublinearAlmostAll := by
