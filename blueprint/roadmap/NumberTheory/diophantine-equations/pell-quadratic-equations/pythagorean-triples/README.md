@@ -9,6 +9,8 @@
 - [Amato's parameter set for the cathetus $3$ contains $1$](one-mem-amato-cathetus-params-three.md)
 - [$2$ is an Amato parameter for the cathetus $4$](two-mem-amato-cathetus-params-four.md)
 - [Products of Pythagorean triples through a cathetus](pythagorean-cathetus-product.md)
+- [Factorized equation for a rational Pythagorean triple](mem-rat-pythagorean-triples-iff-mul.md)
+- [Amato's product in sum and difference coordinates](pythagorean-triple-mul-eq-half-sub-add.md)
 - [Amato's product of triples](pythagorean-triple-mul.md)
 - [Amato's product of $(3, 4, 5)$ with itself](pythagorean-triple-mul-three-four-five.md)
 - [Right identity for Amato's product](pythagorean-triple-mul-one.md)

@@ -153,4 +153,45 @@ example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [] :=
 example : ∃ ℓ w, wideGenCohnTree 1 ℓ w = wideGenCohnTree 1 0 [false] :=
   (cohn_at_path 0 (markov_first_left 1)).mem_wideGenCohnTree (by decide) (by decide)
 
+-- The wide root and its right child have different middle matrices: their (1,2)-entries
+-- are 1 and 3, computed from the corresponding Markov vertices.
+example : (wideGenCohnTree 1 0 []).2.1 ≠ (wideGenCohnTree 1 0 [true]).2.1 := by
+  have hmarkov : wideGenMarkovTree 1 [true] = (1, 3, 1) := by
+    rw [← List.nil_append [true], wideGenMarkovTree_append_singleton, wideGenMarkovTree_nil,
+      genMarkovVieta_true]
+    decide
+  intro h
+  have hroot := (cohn_at_path 0 (wideGenMarkovTree_nil 1)).upper_right_entries.2.1
+  have hchild := (cohn_at_path 0 hmarkov).upper_right_entries.2.1
+  rw [h, hchild] at hroot
+  norm_num at hroot
+
+-- These two paths have the same first step and equal middle (1,2)-entries, but the
+-- concrete middle matrices computed above differ (already in their (1,1)-entries).
+example : (wideGenCohnTree 0 1 [false, false]).2.1 ≠
+    (wideGenCohnTree 0 1 [false, true]).2.1 := by
+  rw [← genCohnTree_eq_wideGenCohnTree 0 1 [false],
+    ← genCohnTree_eq_wideGenCohnTree 0 1 [true], classical_left, classical_right]
+  decide
+
+example (w : List Bool) (h : (wideGenCohnTree 1 0 w).2.1 = (wideGenCohnTree 1 0 []).2.1) :
+    w = [] :=
+  wideGenCohnTree_snd_injective 1 0 h
+
+-- Exhaust the endpoint pairs up to the first nontrivial maximum. This uses the Markov
+-- equation, not the characteristic-number theorem or a Cohn-tree calculation.
+example : ∀ a c : Fin 6, IsGenMarkovTriple 0 5 a.val c.val ↔
+    (a.val = 1 ∧ c.val = 2) ∨ (a.val = 2 ∧ c.val = 1) := by
+  simp only [isGenMarkovTriple_iff]
+  decide
+
+-- At x = 2, the two orders use opposite signs, and neither order satisfies the other sign.
+example : ((5 : ℤ) ∣ 1 * 2 - 2) ∧ ¬ ((5 : ℤ) ∣ 1 * 2 + 2) ∧
+    ¬ ((5 : ℤ) ∣ 2 * 2 - 1) ∧ ((5 : ℤ) ∣ 2 * 2 + 1) := by decide
+
+example : (1 = (2 : ℕ) ∧ 2 = 1) ∨ (1 = 1 ∧ 2 = 2) :=
+  markov_eq_of_characteristic_number_eq (m := 5) (x := 2) (by decide)
+    (by norm_num [isGenMarkovTriple_iff]) (by norm_num [isGenMarkovTriple_iff])
+    (by decide) (by decide) (by decide) (Or.inl (by decide)) (Or.inr (by decide))
+
 end MathlibExtTest.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree

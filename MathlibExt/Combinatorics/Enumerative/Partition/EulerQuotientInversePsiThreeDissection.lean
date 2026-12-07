@@ -31,13 +31,19 @@ cubic eta-quotient identity then give the reciprocal three-dissection.
 For complex $q$ with $|q| < 1$, multiplying the product three-dissections of $\psi(q)$ and
 $\varphi(-q)$ gives the three-dissection of $f_1 f_2$, where $f_k = (q^k;q^k)_\infty$.
 The $q$ cross terms combine to $-q f_9 f_{18}$ after canceling the nonzero Euler factors.
+The dissection of $\psi(-q)$ on the same unit disk follows by substituting $-q$ in the positive
+three-dissection and splitting each signed Euler product into its even and odd powers.
 
 ## References
 
 - Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions with
   Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 2, Equation (20), p. 4; the two
-  factors are given in Lemma 3, Equation (21), p. 4, and Lemma 5, p. 5.
+  factors are given in Lemma 3, Equation (21), p. 4, and Lemma 5, p. 5. Lemma 4, p. 4, gives the
+  signed psi dissection; Equation (13), p. 3, gives the product form of $\psi(-q)$.
   https://math.colgate.edu/~integers/aa62/aa62.pdf#page=4
+- Robson da Silva and James A. Sellers, *Infinitely Many Congruences for k-Regular Partitions with
+  Designated Summands*, Bulletin of the Brazilian Mathematical Society, New Series 51 (2020),
+  pp. 357–370, cited by da Silva for Lemma 4. https://doi.org/10.1007/s00574-019-00156-x
 - Michael D. Hirschhorn and James A. Sellers, *A Congruence Modulo 3 for Partitions into Distinct
   Non-Multiples of Four*, Journal of Integer Sequences 17 (2014), Article 14.9.6, p. 5, cited by
   da Silva for the product identity. https://cs.uwaterloo.ca/journals/JIS/VOL17/Sellers/sellers32.html
@@ -96,6 +102,15 @@ private lemma twice_exponent (a b : ℕ) (n : ℤ) :
   push_cast
   linear_combination (a : ℤ) * twice_tri n + (b : ℤ) * twice_tri (-n)
 
+/-- The theta term `f(q^a, q^b)` at index `n` is `q ^ m` when `a n (n + 1) + b n (n - 1) = 2 m`. -/
+private lemma theta_term_eq_pow (q : ℂ) (a b : ℕ) (n : ℤ) (m : ℕ)
+    (h : (a : ℤ) * (n * (n + 1)) + (b : ℤ) * (n * (n - 1)) = 2 * m) :
+    ramanujanThetaTerm (q ^ a) (q ^ b) n = q ^ m := by
+  rw [theta_term]
+  congr 1
+  have := twice_exponent a b n
+  omega
+
 -- For A, the even indices map to residue 0, and the odd indices to residue 2.
 -- For B, all indices map to residue 1, reversing the progression.
 private def psiClasses : ℤ ⊕ ℤ ≃ ℤ where
@@ -125,35 +140,25 @@ private lemma psi_split {q : ℂ} (hq : ‖q‖ < 1) :
   have hA : ‖q ^ 3 * q ^ 6‖ < 1 := by rw [← pow_add]; exact h 9 (by decide)
   have hB : ‖q ^ 9 * q ^ 27‖ < 1 := by rw [← pow_add]; exact h 36 (by decide)
   let term := ramanujanThetaTerm q (q ^ 3)
-  have ht (n : ℤ) : term n = q ^ (1 * tri n + 3 * tri (-n)) := by
-    simpa only [term, pow_one] using theta_term q 1 3 n
+  have ht (n : ℤ) : term n = ramanujanThetaTerm (q ^ 1) (q ^ 3) n := by rw [pow_one]
   have ha := (hasSum_theta hA).congr_fun (g := fun n ↦ term (psiClasses (.inl n))) fun n ↦ by
-    rw [ht, theta_term]
-    apply congrArg (q ^ ·)
-    apply Int.ofNat_inj.mp
-    apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-    change 2 * (↑(1 * tri (if n % 2 = 0 then 3 * (n / 2) else -3 * (n / 2) - 1) +
-        3 * tri (-(if n % 2 = 0 then 3 * (n / 2) else -3 * (n / 2) - 1))) : ℤ) = _
+    rw [ht, theta_term q 3 6 n]
+    apply theta_term_eq_pow
+    rw [twice_exponent]
+    dsimp only [psiClasses, Equiv.coe_fn_mk, Sum.elim_inl]
     split_ifs with hn
     · have he : n = 2 * (n / 2) := by omega
-      rw [twice_exponent, twice_exponent]
       conv_rhs => rw [he]
-      push_cast
       ring
     · have he : n = 2 * (n / 2) + 1 := by omega
-      rw [twice_exponent, twice_exponent]
       conv_rhs => rw [he]
-      push_cast
       ring
   have hb := ((hasSum_theta hB).mul_left q).congr_fun
     (g := fun n ↦ term (psiClasses (.inr n))) fun n ↦ by
-      rw [ht, theta_term, ← pow_succ']
-      apply congrArg (q ^ ·)
-      apply Int.ofNat_inj.mp
-      apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-      change 2 * (↑(1 * tri (1 - 3 * n) + 3 * tri (-(1 - 3 * n))) : ℤ) = _
-      rw [Nat.cast_add (9 * tri n + 27 * tri (-n)) 1, mul_add, twice_exponent, twice_exponent]
-      push_cast
+      rw [ht, theta_term q 9 27 n, ← pow_succ']
+      apply theta_term_eq_pow
+      rw [Nat.cast_add, mul_add (2 : ℤ), twice_exponent]
+      dsimp only [psiClasses, Equiv.coe_fn_mk, Sum.elim_inr]
       ring
   have hs := HasSum.sum (f := term ∘ psiClasses) ha hb
   exact (hasSum_theta hψ).unique (psiClasses.hasSum_iff.mp hs)
@@ -163,13 +168,9 @@ private lemma theta_neg_diag {x : ℂ} (hx : ‖x‖ < 1) :
     ramanujanThetaRaw (-x) (-x) = P (x ^ 2) (x ^ 2) * P x (x ^ 2) ^ 2 := by
   obtain ⟨-, -, hj⟩ := jacobi_triple_product 1 (-x) one_ne_zero (by simpa using hx)
   have ht (n : ℤ) : ramanujanThetaTerm (-x) (-x) n = (1 : ℂ) ^ n * (-x) ^ (n * n).toNat := by
-    have he : 1 * tri n + 1 * tri (-n) = (n * n).toNat := by
-      apply Int.ofNat_inj.mp
-      apply (mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0))
-      rw [Int.toNat_of_nonneg (mul_self_nonneg n), twice_exponent]
-      ring
-    rw [one_zpow, one_mul, ← he]
-    simpa only [pow_one] using theta_term (-x) 1 1 n
+    rw [one_zpow, one_mul]
+    simpa only [pow_one] using theta_term_eq_pow (-x) 1 1 n (n * n).toNat
+      (by rw [Int.toNat_of_nonneg (mul_self_nonneg n)]; ring)
   simp only [ramanujanThetaRaw, ht, hj]
   have h₂ := norm_pow_lt hx two_ne_zero
   have he := hasProd_qPochhammerInf (x ^ 2) (x ^ 2) h₂
@@ -349,5 +350,65 @@ public theorem qPochhammer_three_dissection_product_one_two (q : ℂ) (hq : ‖q
       rw [hψ, hφ]
       field_simp
       ring
+
+open QPochhammer in
+private lemma qPochhammerInfRaw_neg_diag {q : ℂ} (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw (-q) (-q) =
+      qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 3 /
+        (qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 4) (q ^ 4)) := by
+  have hneg : ‖-q‖ < 1 := by simpa only [norm_neg] using hq
+  have h := qPochhammerInfRaw_split (-q) (-q) hneg 2
+  rw [Fin.prod_univ_two] at h
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one, ← sq, neg_sq] at h
+  rw [h, (ramanujan_psi_f_chi_eq_qPochhammer q hq).2.2.1, div_mul_eq_mul_div, ← pow_succ]
+
+open QPochhammer eulerFunction_one_div_two_sq_eq in
+/--
+**3-dissection of the product form of Ramanujan's psi function at negated argument.** Let $q$ be
+a complex number with $|q| < 1$, and for $k \ge 1$ let
+$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
+q-Pochhammer product. Then
+$$\frac{f_1 f_4}{f_2} = \frac{f_3 f_{12} f_{18}^5}{f_6^2 f_9^2 f_{36}^2} -
+q \frac{f_9 f_{36}}{f_{18}}.$$
+
+Here $f_1 f_4/f_2$ is the product form of $\psi(-q)$, where
+$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$ is Ramanujan's theta function.
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 4.
+-/
+public theorem ramanujanPsi_neg_dissection (q : ℂ) (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw q q * qPochhammerInfRaw (q ^ 4) (q ^ 4) /
+        qPochhammerInfRaw (q ^ 2) (q ^ 2) =
+      qPochhammerInfRaw (q ^ 3) (q ^ 3) *
+          qPochhammerInfRaw (q ^ 12) (q ^ 12) *
+          qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 5 /
+        (qPochhammerInfRaw (q ^ 6) (q ^ 6) ^ 2 *
+          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 *
+          qPochhammerInfRaw (q ^ 36) (q ^ 36) ^ 2) -
+      q * qPochhammerInfRaw (q ^ 9) (q ^ 9) *
+          qPochhammerInfRaw (q ^ 36) (q ^ 36) /
+        qPochhammerInfRaw (q ^ 18) (q ^ 18) := by
+  have h := ramanujanPsi_three_dissection (-q) (by simpa only [norm_neg] using hq)
+  simp only [(by decide : Even (2 : ℕ)).neg_pow, (by decide : Even (6 : ℕ)).neg_pow,
+    (by decide : Even (18 : ℕ)).neg_pow, (by decide : Odd (3 : ℕ)).neg_pow,
+    (by decide : Odd (9 : ℕ)).neg_pow] at h
+  rw [qPochhammerInfRaw_neg_diag hq, qPochhammerInfRaw_neg_diag (norm_pow_lt hq (by decide)),
+    qPochhammerInfRaw_neg_diag (norm_pow_lt hq (by decide))] at h
+  simp only [← pow_mul, show 3 * 2 = 6 by decide, show 3 * 4 = 12 by decide,
+    show 9 * 2 = 18 by decide, show 9 * 4 = 36 by decide] at h
+  have hn (k : ℕ) (hk : k ≠ 0) : qPochhammerInfRaw (q ^ k) (q ^ k) ≠ 0 :=
+    diag_ne_zero (norm_pow_lt hq hk)
+  have n₁ := diag_ne_zero hq
+  have n₂ := hn 2 (by decide)
+  have n₃ := hn 3 (by decide)
+  have n₄ := hn 4 (by decide)
+  have n₆ := hn 6 (by decide)
+  have n₉ := hn 9 (by decide)
+  have n₁₂ := hn 12 (by decide)
+  have n₁₈ := hn 18 (by decide)
+  have n₃₆ := hn 36 (by decide)
+  convert h using 1 <;> field_simp
+  ring
 
 end MetaMathlibExt

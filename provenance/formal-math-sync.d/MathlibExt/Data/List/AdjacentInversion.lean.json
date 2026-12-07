@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Data/List/AdjacentInversion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8aeb5ed9a808b72fb4daa060adeaafa9c6a4a90bea7ac47d82c5d104544c788", "rationale": "Compared with the recorded source commit 9a495da20622: Add the Atlas header and exact occurrence-count/first-descent documentation. Explain why the existing natural-valued length-first inversion weight is exported for explicit contraction inequalities, and remove the unnecessary tactic combinator. Keep all executable counts, first-search results and arbitrary linear-order hypotheses. Backport these exact legal/documentation/API changes; retain the original source-body hash. State the actual linear-order hypothesis in the standalone no-adjacent-descent theorem documentation. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "967682b4e09ae1ffde70a41a2ac7586d7106a3dfb237b279404855f91a2cfc42"}
+  ]
+}

@@ -19,3 +19,5 @@
 - [Unique solvability of the inf-sup variational problem](exists-unique-apply-eq.md)
 - [Stability bound for the inf-sup variational problem](exists-apply-eq-and-norm-le.md)
 - [Babuška–Brezzi theorem for saddle-point problems](babuska-brezzi-theorem-for-saddle-point-problems.md)
+- [Kernel Form](kernel-form.md)
+- [Is Solution](is-solution.md)

@@ -8,6 +8,11 @@ The relation is in the notation of the [partition relation for cardinals](partit
 
 - [Partition relation for cardinals](partition-relation.md)
 
+## Proof depends on
+
+- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md), for a maximal subset all of whose pairs have the first colour when $\kappa$ is regular
+- [Regular cardinals are unbounded below an uncountable limit cardinal](../../large-cardinals/inaccessible-cardinals/regular-cardinals-are-unbounded-below-an.md), for a strictly increasing sequence of regular cardinals with supremum $\kappa$ when $\kappa$ is singular
+
 ## Sources
 
 - J. D. Monk, *Notes on Set Theory*, lecture notes, University of Colorado Boulder, edition of July 22, 2024, <http://euclid.colorado.edu/~monkd/full.pdf>: Chapter 12, the definition of $\kappa \to (\lambda, \mu)^2$ and Theorem 12.58 (Dushnik, Miller) with its proof.

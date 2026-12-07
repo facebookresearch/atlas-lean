@@ -21,6 +21,7 @@ The first theorem combines the circularity of $S(N^-)$ with a characterization o
 - [Network quartet distance and the grove of displayed trees](network-quartet-distance-grove-identity.md)
 - [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
 - [Quartet concordance factors depend only on the unrooted quartet network](../multispecies-coalescent/quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md)
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Proof depends on
 

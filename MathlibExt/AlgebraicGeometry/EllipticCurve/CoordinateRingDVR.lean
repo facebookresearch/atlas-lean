@@ -49,6 +49,13 @@ private theorem local_equation {x₀ y₀ : F} (h : W.Equation x₀ y₀) :
     at h0 hW ⊢
   linear_combination hW - h0
 
+/-- In a commutative ring, if `a * b = c * d` and `d` is a unit, then `c` is a multiple of `a`,
+so `span {c, a} = span {a}`. -/
+private theorem span_pair_eq_span_singleton_of_mul_eq {R : Type*} [CommRing R] {a b c d : R}
+    (h : a * b = c * d) (hd : IsUnit d) : Ideal.span {c, a} = Ideal.span {a} :=
+  Submodule.span_insert_eq_span <|
+    Ideal.mem_span_singleton.mpr (hd.dvd_mul_right.mp (h ▸ dvd_mul_right a b))
+
 variable [IsAlgClosed F] [W.IsElliptic]
 
 /-- **The local rings of an elliptic curve at its affine points are discrete valuation rings.**
@@ -86,7 +93,8 @@ theorem isDiscreteValuationRing_localization {P : Ideal W.CoordinateRing} (hP0 :
         Ideal.span {ι (XClass W x₀), ι (YClass W (C y₀))} := by
       rw [Ideal.map_span, Set.image_pair]
     exact this
-  have hloc := local_equation heq
+  have hl := congrArg ι (local_equation heq)
+  rw [map_mul, map_mul] at hl
   have hprinc : (IsLocalRing.maximalIdeal R).IsPrincipal := by
     rw [nonsingular_iff'] at hns
     rcases hns.2 with he | hc
@@ -100,15 +108,7 @@ theorem isDiscreteValuationRing_localization {P : Ideal W.CoordinateRing} (hP0 :
               (3 * x₀ + W.a₂)) _ hX)
             convert this using 1
             ring))
-      have hXmem : ι (XClass W x₀) ∈ Submodule.span R {ι (YClass W (C y₀))} := by
-        rw [Submodule.mem_span_singleton]
-        refine ⟨ι (YClass W (C y₀) + algebraMap F W.CoordinateRing W.a₁ * XClass W x₀ +
-          algebraMap F W.CoordinateRing (2 * y₀ + W.a₁ * x₀ + W.a₃)) * ↑hv.unit⁻¹, ?_⟩
-        have hl := congrArg ι hloc
-        rw [map_mul, map_mul] at hl
-        rw [smul_eq_mul]
-        linear_combination (↑hv.unit⁻¹ : R) * hl + ι (XClass W x₀) * hv.mul_val_inv
-      exact ⟨ι (YClass W (C y₀)), by rw [hmax]; exact Submodule.span_insert_eq_span hXmem⟩
+      exact ⟨_, hmax.trans (span_pair_eq_span_singleton_of_mul_eq hl hv)⟩
     · -- `Y' + a₁ X' + c` is a unit, so `Y' ∈ (X')` and the maximal ideal is `(X')`.
       have hu := hunit (YClass W (C y₀) + algebraMap F W.CoordinateRing W.a₁ * XClass W x₀ +
         algebraMap F W.CoordinateRing (2 * y₀ + W.a₁ * x₀ + W.a₃))
@@ -118,17 +118,8 @@ theorem isDiscreteValuationRing_localization {P : Ideal W.CoordinateRing} (hP0 :
               (Ideal.mul_mem_left _ (algebraMap F W.CoordinateRing W.a₁) hX)
             convert this using 1
             ring))
-      have hYmem : ι (YClass W (C y₀)) ∈ Submodule.span R {ι (XClass W x₀)} := by
-        rw [Submodule.mem_span_singleton]
-        refine ⟨ι (XClass W x₀ ^ 2 + algebraMap F W.CoordinateRing (3 * x₀ + W.a₂) * XClass W x₀ +
-          algebraMap F W.CoordinateRing (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ - W.a₁ * y₀)) *
-            ↑hu.unit⁻¹, ?_⟩
-        have hl := congrArg ι hloc
-        rw [map_mul, map_mul] at hl
-        rw [smul_eq_mul]
-        linear_combination -(↑hu.unit⁻¹ : R) * hl + ι (YClass W (C y₀)) * hu.mul_val_inv
-      exact ⟨ι (XClass W x₀), by
-        rw [hmax, Set.pair_comm]; exact Submodule.span_insert_eq_span hYmem⟩
+      exact ⟨_, by
+        rw [hmax, Set.pair_comm]; exact span_pair_eq_span_singleton_of_mul_eq hl.symm hu⟩
   have hnf : ¬IsField R := by
     rw [IsLocalRing.isField_iff_maximalIdeal_eq, hmax]
     intro hbot

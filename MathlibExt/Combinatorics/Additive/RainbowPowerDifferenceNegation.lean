@@ -241,4 +241,20 @@ public theorem eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff
     rw [Nat.cast_succ, ← add_assoc, add_right_comm x]
     exact hx' j (by omega)
 
+/-- **Rainbow-free 3-colorings modulo a prime have a singleton color class.** Let $p$ be a prime
+and $k$ a natural number, and let $c$ be a coloring of $\mathbb{Z}/p\mathbb{Z}$ with three colors
+that uses every color and is rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/p\mathbb{Z}$
+with $x - y = z^k$ have $c(x), c(y), c(z)$ pairwise distinct. Then some color is taken by exactly
+one element of $\mathbb{Z}/p\mathbb{Z}$.
+
+Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
+Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Corollary 1
+(`integers-2024-A105-cor-1`). -/
+public theorem exists_card_colorClass_eq_one_of_rainbowFree_powDiff
+    (p k : ℕ) [Fact p.Prime] (c : ZMod p → Fin 3) (hc : Function.Surjective c)
+    (hrf : ∀ x y z : ZMod p, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z)) :
+    ∃ i : Fin 3, Nat.card {a : ZMod p // c a = i} = 1 := by
+  refine ⟨c 0, Nat.card_eq_one_iff_exists.mpr ⟨⟨0, rfl⟩, fun a ↦ ?_⟩⟩
+  exact Subtype.ext (eq_zero_of_color_eq_color_zero_of_rainbowFree_powDiff p k c hc hrf a.1 a.2)
+
 end MetaMathlibExt

@@ -14,14 +14,6 @@ Its invariances are immediate. Relabelling the nuclei by a permutation $P$ repla
 
 That a labelled point configuration is itself determined, up to Euclidean isometries including reflections, by its matrix of pairwise distances is a standard fact of distance geometry. It is context here, not a result of this page: proving it needs the centred Gram reconstruction and an extension-of-isometry argument.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A formal development takes a finite index type for the nuclei, charges in $\mathbb{R}_{>0}$ and positions in a Euclidean space with the injectivity hypothesis, defines $\mathbf{M}$ by the display, and proves symmetry, invariance under isometries, the conjugation law under relabelling, and the recovery of charges and distances from the entries, the first of these from strict monotonicity of the real power $z \mapsto z^{2.4}$. Reconstruction of the configuration from its distance matrix is a separate statement and would be a prerequisite of any page that asserts it.

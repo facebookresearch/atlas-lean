@@ -15,3 +15,11 @@ Spectral collocation differentiates a function by differentiating a global inter
 
 - L. N. Trefethen, *Finite Difference and Spectral Methods for Ordinary and Partial Differential Equations*, unpublished text, 1996, available from the author's web page, Chapter 7, "Fourier spectral methods", and Chapter 8, "Chebyshev spectral methods". <https://people.maths.ox.ac.uk/trefethen/pdetext.html>
 - T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 9.5, "Trigonometric interpolation", and Section 10.3, "Differentiation matrices". <https://fncbook.com/trig>, <https://fncbook.com/diffmats>
+
+- [Action on sampled values](cheb-differentiation-mul-vec.md)
+
+- [Exactness on polynomials](cheb-differentiation-mul-vec-polynomial.md)
+
+- [Higher derivatives by matrix powers](cheb-differentiation-pow-mul-vec.md)
+
+- [Cheb Differentiation pow succ eq zero](cheb-differentiation-pow-succ-eq-zero.md)
