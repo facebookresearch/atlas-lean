@@ -16,7 +16,9 @@ where $p_{ij},q_{ij}\in\{1,\dots,c_i\}$.
 
 ## Depends on
 
-- [Łukasiewicz normal form of multivalued network functions](lukasiewicz-normal-form-of-multivalued-network-functions.md)
+- [Odot, neg and constants are functionally complete](odot-neg-and-constants-are-functionally-complete.md)
+- [Canonical form of odot-neg functions](canonical-form-of-odot-neg-functions.md)
+- [Reduction of networks to odot-neg networks](reduction-of-networks-to-odot-neg-networks.md)
 
 ## Expansion
 
