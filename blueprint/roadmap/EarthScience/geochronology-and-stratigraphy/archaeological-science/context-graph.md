@@ -15,10 +15,12 @@ A positive-length directed path is a chain of one or more accepted arrows. On an
 - T. S. Dye and C. E. Buck, [“Archaeological sequence diagrams and Bayesian chronological models,” *Computing the Sequence Diagram*: “Identification of Contexts,” “Observed Stratigraphic Relationships” (Fig. 3) and “Parts of Once-Whole Contexts”](https://eprints.whiterose.ac.uk/id/eprint/90295/1/accepted_paper.pdf). These distinguish a register, observation pairs and correlations, and specify the younger-first arc convention used in the paper.
 - E. C. Harris, *Principles of Archaeological Stratigraphy*, 2nd ed., [ch. 5, “The laws of archaeological stratigraphy,” and ch. 7 on interfaces](https://www.sciencedirect.com/book/monograph/9780123266514/principles-of-archaeological-stratigraphy).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Digraphs and acyclicity](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/is-acyclic.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. The graph is defined from the register and the accepted rows.
