@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/ZielonkaSolverWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "518b95ae2e9a51ca973cbbaab2ee800ec4acc6d9085994c5ca32822fe182d8d2", "rationale": "Define zielonkaSolve in CSLibExt/Computability/Games/ZielonkaSolver.lean, keeping its name and docstring, and refer to the definition in zielonka_solver_wanted; this module publicly imports that module.", "upstream_sha256": "c6512a76d2af98b356ab7ffbffedfc3ff773a27e47224c76c075ecb58e537cd7"}
+  ]
+}
