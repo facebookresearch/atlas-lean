@@ -1,3 +1,4 @@
 # Fitting Domain
 
-Parameters over which numerical maximum-likelihood fitting is performed.
+The parameter set {(R, ρ) : R > 0, 0 < ρ < 1} over which the likelihood is maximised
+numerically.
