@@ -10,7 +10,6 @@ What does an interaction between a recorded marker and an exposure mean, and wha
 ## Mathematical reading order
 
 - [Admissible Law](admissible-law.md)
-- [Additive Interaction](additive-interaction.md)
 - [Additive interaction of four conditional risks](four-cell-additive-contrast.md)
 - [Additive Interaction eq four Risks](additive-interaction-eq-four-risks.md)
 - [A standardized risk difference averages stratum differences](target-mix-and-risk-difference.md)
