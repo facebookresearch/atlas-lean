@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartTruncationTower.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2ffa419718eb7b5bf5bf997ea2eca00afdf310807718d074c88a3ae32e2eded7",
+      "rationale": "Construct the literal native lower smart-truncation tower and original projection factor equations, with earned component and cohomology isomorphism ranges."
+    }
+  ]
+}

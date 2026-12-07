@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NativeRlimUnboundedFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f0ac17a2e72e1f69f5e672ae5c3546712be4b8d717ef01f73bd2d155d17223ca",
+      "rationale": "Read the original genuinely unbounded F2 finite-support phantom as a nonzero actual native Rlim H1 class through the actual native model unit and earned realization; retain zero native stage values."
+    }
+  ]
+}

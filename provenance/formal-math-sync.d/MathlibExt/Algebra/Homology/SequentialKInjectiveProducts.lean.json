@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialKInjectiveProducts.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b7f6ac91115a0df2ea0f4e623c41bff467fdf8fd07361cd27a0a44fcffe79b45",
+      "rationale": "Assemble actual native homotopies through original product evaluation charts and earn K-injectivity of countable products and native shifted cones; derive degree injectivity by native product and biproduct APIs."
+    }
+  ]
+}

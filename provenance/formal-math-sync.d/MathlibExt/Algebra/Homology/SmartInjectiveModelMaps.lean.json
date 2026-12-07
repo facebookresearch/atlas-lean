@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartInjectiveModelMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2f89ca73d7322333131c5f428926b8b827e388328a61f7ffaaf4ad1624fec173",
+      "rationale": "Construct literal augmentation-compatible model maps, homotopy identity/composition laws and actual native homotopy-model and derived-localization functors."
+    }
+  ]
+}

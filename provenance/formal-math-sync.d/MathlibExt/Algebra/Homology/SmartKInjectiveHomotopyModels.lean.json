@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartKInjectiveHomotopyModels.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "726a634e263a1d912e1d76b76de1775e7ba739ebf9d7108b03da65e1a79d06bd",
+      "rationale": "Earn full faithful and essentially surjective native derived representation by actual unbounded K-injective homotopy objects, with no supplied output equivalence."
+    }
+  ]
+}

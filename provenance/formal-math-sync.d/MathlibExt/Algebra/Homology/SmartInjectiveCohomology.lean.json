@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SmartInjectiveCohomology.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "0ab5e69e2d1a4d5a89444fe7afa712c5913c2802bc5ffc78909f95aa1c21029c",
+      "rationale": "Earn eventual-constant model cohomology cones and concrete first-limit vanishing from native smart-cut comparison ranges and actual split cohomology transitions."
+    }
+  ]
+}

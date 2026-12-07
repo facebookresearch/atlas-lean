@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/KInjectiveMonoLift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "e00cba4abf0a687021a0d973c6cbd7c7a0775eb6db62f1a74828f63401288be2",
+      "rationale": "Correct actual native K-injective homotopy lifts into literal cochain factorizations through injective degree extensions of a mono quasi-isomorphism."
+    }
+  ]
+}
