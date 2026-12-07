@@ -22,12 +22,13 @@ Let `k` be a commutative ring, `G` a finite group, `H ≤ G` a subgroup and `B` 
 ## Main results
 
 * `TateCohomology.coindIsoNeg`: the isomorphism, the composite of
-  - `Coind_H^G B ≅ Ind_H^G B` (`Rep.indCoindIso`, as `H` has finite index),
+  - `Coind_H^G B ≅ Ind_H^G B` (`(Rep.indCoindIso B).symm`, as `H` has finite index),
   - the identification `TateCohomology.isoGroupHomology` of `Ĥ^{-(n+1)}` with `H_n` for `G`,
   - Shapiro's isomorphism `groupHomology.indIso H B n : H_n(G, Ind_H^G B) ≅ H_n(H, B)`,
   - and `TateCohomology.isoGroupHomology` for `H`.
 * `TateCohomology.coindIsoNeg_hom_comp_isoGroupHomology_hom`: under the identifications
-  `TateCohomology.isoGroupHomology`, it is `groupHomology.indIso` after `Rep.indCoindIso`.
+  `TateCohomology.isoGroupHomology`, it is the map on group homology induced by
+  `(Rep.indCoindIso B).inv`, followed by `(groupHomology.indIso H B n).hom`.
 
 ## Scope
 
@@ -54,9 +55,9 @@ variable {k G : Type u} [CommRing k] [Group G] [Fintype G] (H : Subgroup G) [Fin
 /-- Shapiro's lemma for Tate cohomology in degrees `≤ -2`: for a finite group `G`, a subgroup `H`,
 an `H`-representation `B` and `n ≥ 1`, the isomorphism
 `Ĥ^{-(n+1)}(G, Coind_H^G B) ≅ Ĥ^{-(n+1)}(H, B)` obtained from `Coind_H^G B ≅ Ind_H^G B`
-(`Rep.indCoindIso`), Shapiro's isomorphism `groupHomology.indIso H B n` on group homology, and the
-identifications `TateCohomology.isoGroupHomology` of `Ĥ^{-(n+1)}` with `H_n` for `G` and for
-`H`. -/
+(`(Rep.indCoindIso B).symm`), Shapiro's isomorphism `groupHomology.indIso H B n` on group
+homology, and the identifications `TateCohomology.isoGroupHomology` of `Ĥ^{-(n+1)}` with `H_n`
+for `G` and for `H`. -/
 noncomputable def coindIsoNeg (B : Rep.{u} k H) (n : ℕ) [NeZero n] :
     tateCohomology (coind H.subtype B) (-(n + 1 : ℤ)) ≅ tateCohomology B (-(n + 1 : ℤ)) := by
   classical
