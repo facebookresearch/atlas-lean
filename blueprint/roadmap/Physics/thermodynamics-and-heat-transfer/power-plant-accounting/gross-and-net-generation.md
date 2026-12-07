@@ -6,13 +6,11 @@ For a reporting boundary enclosing a generating station, let $G$ be gross electr
 
 Neither $G$ nor $S$ is thermal energy input. A reading in megawatts is power, not interval generation; electricity accumulated over time is reported, for example, in megawatt-hours.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dimension of power in the ISQ](../../quantities-and-measurement/engineering-isq-dimensions-and-unit-conversions/power-dim.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

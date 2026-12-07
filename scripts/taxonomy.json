@@ -25900,6 +25900,7 @@
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
   "WantedExt/Physics/GrayAtmosphereEddingtonWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
+  "WantedExt/Physics/GrossNetElectricityGenerationWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Civilian power-plant accounting"},
   "WantedExt/Physics/HahnSpinEchoWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/HelicalMotionWanted": {"to": "Physics/fields-electromagnetism", "title": "Charged particle motion"},
   "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
