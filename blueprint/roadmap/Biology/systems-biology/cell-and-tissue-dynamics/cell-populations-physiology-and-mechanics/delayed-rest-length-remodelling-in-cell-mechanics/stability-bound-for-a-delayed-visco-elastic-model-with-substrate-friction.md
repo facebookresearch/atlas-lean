@@ -26,4 +26,5 @@ Stability requires all roots in the open left half-plane. Splitting the characte
 
 ## Sources
 
-- M. A. Dawi and J. J. Muñoz, "Stability bounds of a delay visco-elastic rheological model with substrate friction", arXiv:2101.07372 (2021), Section 2 (model), Section 3.1 (characteristic equation, analytical bounds and Proposition 1), Section 4 (nonlinear strain model), <https://doi.org/10.48550/arXiv.2101.07372>.
+- M. A. Dawi and J. J. Muñoz, "Stability bounds of a delay visco-elastic rheological model with substrate friction", Journal of Mathematical Biology 83 (2021), article 71, <https://doi.org/10.1007/s00285-021-01699-8>.
+- Preprint: arXiv:2101.07372 (2021), Section 2 (model), Section 3.1 (characteristic equation, analytical bounds and Proposition 1), Section 4 (nonlinear strain model), <https://doi.org/10.48550/arXiv.2101.07372>. The section numbers are the preprint's.
