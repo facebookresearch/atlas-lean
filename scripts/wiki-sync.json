@@ -19125,6 +19125,7 @@
 "Cslib.Algorithms.Lean.Arborescence.isBranching_transpose_some_iff": "b8ffe55a7c98f3a8",
 "Cslib.Algorithms.Lean.Arborescence.isBranching_transpose_some_iff_exists_parent": "550dc303fc295355",
 "Cslib.Algorithms.Lean.Arborescence.parent_cost_eq_sum_arcs": "8979828f3bf0928e",
+"Cslib.Algorithms.Lean.Arborescence.spanningArborescencesAndBranchings_spec": "dff273061013d777",
 "Cslib.Algorithms.Lean.ArcConsistency.ArcConsistent": "b708e0fb1a99fcfb",
 "Cslib.Algorithms.Lean.ArcConsistency.BacktrackFree": "f1ead27b161ea3f4",
 "Cslib.Algorithms.Lean.ArcConsistency.BacktrackFree.exists_isSolution": "a1805fedba26b6bc",
