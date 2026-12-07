@@ -18,7 +18,7 @@ The *DPLL system with learning* $\mathcal{L}$ adds two rules:
 
 The **Restart** rule $M \parallel F \Longrightarrow \emptyset \parallel F$ may be added. A derivation for $F$ starts from $\emptyset \parallel F$. A state is *final with respect to Basic DPLL* if no rule of $\mathcal{B}$ applies to it.
 
-The literals of $M$ after the $i$-th decision literal and before the next one form *decision level* $i$. Learn models conflict-driven clause learning, typically applied to the backjump clause right after Backjump. Forget models lemma deletion, and Restart models solver restarts. Chronological backtracking is the special case of Backjump in which the backjump clause consists of the negations of all decision literals.
+The $i$-th decision literal and the literals of $M$ after it and before the next one form *decision level* $i$. Learn models conflict-driven clause learning, typically applied to the backjump clause right after Backjump. Forget models lemma deletion, and Restart models solver restarts. Chronological backtracking is the special case of Backjump in which the backjump clause consists of the negations of all decision literals.
 
 ## Sources
 
