@@ -23,6 +23,17 @@ at which `J - μ D` has a nonreal pair of eigenvalues with positive real part.
 instance to `J = [[1, 0, 1], [0, 2, 1], [8, -27, -6]]`, whose characteristic polynomial is
 `(z + 1)³`, with `i₁, i₂` the first two indices.)
 
+## Remarks
+
+**Source says:** Villar-Sepúlveda and Champneys prove (i) in Lemma 8 and find the neutral mode in
+(ii) in Proposition 1's proof: using Lemmas 9 and 11 and the intermediate value theorem, they find
+a root of their `q` below `μ*`. Proposition 1 states that three is the minimum number of components
+for a wave instability in the paper's sense (a pure imaginary pair). The source does not prove the
+crossing in (ii) or the positive-real-part nonreal pair in (iii); Section 4, p. 20, treats
+Proposition 1 as implying a crossing from negative to positive real part but supplies no proof of
+that implication. The matrix example in (iii) is not in the source.
+
 ## Sources
 
 - E. Villar-Sepúlveda and A. R. Champneys, "General conditions for Turing and wave instabilities in reaction–diffusion systems", J. Math. Biol. 86 (2023), 39, Section 3, Lemmas 8–11 and Proposition 1, https://doi.org/10.1007/s00285-023-01870-3.
+- Section 4, p. 20, of the same article.
