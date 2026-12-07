@@ -1,6 +1,6 @@
 # Target prediction loss from source covariate weights
 
-To transport the loss of a fixed predictor, a change in the frequency of inputs can be corrected by an input-density ratio. That ratio cannot correct a change in what the label means at the same input.
+To transport the loss of a fixed predictor, a change in the frequency of inputs can be corrected by an input-density ratio.
 
 **Theorem (importance-weighted risk under covariate shift).** Under source law $P$ and target law $Q$, let $X\in\mathbb R^d$ have respective densities $p_X,q_X$ with respect to Lebesgue measure and let $Y\in\{0,1\}$. Assume $Q_X\ll P_X$ and choose a common version of the conditional label law on the target support (the two conditional laws agree $Q_X$-almost everywhere). Fix a measurable predictor $f$ and a measurable **nonnegative** loss $L=\ell(X,Y,f(X))$ with finite target mean. Let the finite importance ratio be $w(x)=q_X(x)/p_X(x)$ where $p_X(x)>0$, set to zero on source-null exceptions. With these almost-everywhere conventions,
 
