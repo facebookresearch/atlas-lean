@@ -34,8 +34,8 @@ A greedy run is any sequence of reversals in which each reversal is a greedy cho
 permutation other than the identity; every choice the algorithm may make is covered. Theorem 1
 is stated as: every greedy run has at most `φ(π)` reversals, and some greedy run reaches the
 identity. Corollary 1 is stated as `greedyRun_length_le_two_mul_udist`, from Theorem 1 and
-`ub_le_two_mul_udist`. The `O(n²)` time and `O(n)` space bounds, and the paper's exact branch-and-bound
-algorithm, are not stated.
+`ub_le_two_mul_udist`. The `O(n²)` time and `O(n)` space bounds, and the paper's exact
+branch-and-bound algorithm, are not stated.
 
 Unsigned permutations, block reversals, the framed breakpoint count `φ` and the reversal distance
 are the canonical `UValid`, `revBlock`, `ubreaks` and `udist` of
