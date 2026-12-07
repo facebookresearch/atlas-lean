@@ -112,10 +112,6 @@ def rateConstants (k₁ kb k₂ k₃ kb₃ : ℝ) : Reaction → ℝ
   | .bindI => k₃
   | .unbindI => kb₃
 
-/-- The mass-action rate of the enzyme–inhibitor complex, `y' = k₃ e i - k₋₃ y`. -/
-def inhibitorComplexRate (k₃ kb₃ i y e : ℝ) : ℝ :=
-  k₃ * e * i - kb₃ * y
-
 /-- **Solution of the competitive-inhibition system.** Functions `ℝ → ℝ` with a
 two-sided derivative at every `t ≥ 0`, `t = 0` included, satisfying
 `s' = -k₁ e s + k₋₁ c`, `i' = -k₃ e i + k₋₃ y`, `p' = k₂ c`,
@@ -127,10 +123,10 @@ structure IsSolution (k₁ kb k₂ k₃ kb₃ : ℝ) (s i e c y p : ℝ → ℝ)
   hasDerivAt_complex : ∀ t, 0 ≤ t →
     HasDerivAt c (complexRate k₁ kb k₂ (s t) (c t) (e t)) t
   hasDerivAt_inhibitorComplex : ∀ t, 0 ≤ t →
-    HasDerivAt y (inhibitorComplexRate k₃ kb₃ (i t) (y t) (e t)) t
+    HasDerivAt y (-substrateRate k₃ kb₃ (i t) (y t) (e t)) t
   hasDerivAt_enzyme : ∀ t, 0 ≤ t →
-    HasDerivAt e (-complexRate k₁ kb k₂ (s t) (c t) (e t) -
-      inhibitorComplexRate k₃ kb₃ (i t) (y t) (e t)) t
+    HasDerivAt e (-complexRate k₁ kb k₂ (s t) (c t) (e t) +
+      substrateRate k₃ kb₃ (i t) (y t) (e t)) t
   hasDerivAt_product : ∀ t, 0 ≤ t → HasDerivAt p (k₂ * c t) t
 
 /-- The substrate dissociation constant `K_S = k₋₁/k₁`. Meaningful for `k₁ > 0`; for `k₁ = 0` the
@@ -159,12 +155,12 @@ theorem_wanted massActionField_eq_rates (k₁ kb k₂ k₃ kb₃ : ℝ)
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.I =
       substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.E =
-      (-complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) -
-        inhibitorComplexRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E)) ∧
+      (-complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) +
+        substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E)) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.ES =
       complexRate k₁ kb k₂ (x Species.S) (x Species.ES) (x Species.E) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.EI =
-      inhibitorComplexRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
+      -substrateRate k₃ kb₃ (x Species.I) (x Species.EI) (x Species.E) ∧
     competitiveInhibition.massActionField (rateConstants k₁ kb k₂ k₃ kb₃) x Species.P =
       k₂ * x Species.ES
 
