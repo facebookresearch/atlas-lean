@@ -15,7 +15,13 @@
 - [Stoichiometric subspace](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Deficiency of a chemical reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
 - [Weakly reversible reaction network](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
-- [Sign-vector criterion for unique complex balancing equilibria of generalized mass action systems](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/sign-vector-criterion-for-unique-complex-balancing-equilibria-of-generalized-mass-action-systems.md)
+- [GMA complex balancing implies weak reversibility](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/gma-complex-balancing-implies-weak-reversibility.md)
+- [GMA deficiencies of weakly reversible networks](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/gma-deficiencies-of-weakly-reversible-networks.md)
+- [Kinetic deficiency zero gives complex balancing](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/kinetic-deficiency-zero-gives-complex-balancing.md)
+- [GMA complex balancing equilibria are log-linear](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/gma-complex-balancing-equilibria-are-log-linear.md)
+- [Sign-vector criterion for coset uniqueness](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/sign-vector-criterion-for-coset-uniqueness.md)
+- [Shared sign vectors allow multiple equilibria](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/shared-sign-vectors-allow-multiple-equilibria.md)
+- [Equal sign vectors: one equilibrium per class](../../../monomial-dependency-of-mass-action-systems/generalized-mass-action-systems/equal-sign-vectors-one-equilibrium-per-class.md)
 
 ## Expansion
 

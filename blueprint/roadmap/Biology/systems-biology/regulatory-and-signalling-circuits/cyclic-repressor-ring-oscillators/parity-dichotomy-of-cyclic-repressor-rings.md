@@ -23,7 +23,12 @@ Cell-free experiments in a microfluidic reactor that emulates growth by periodic
 
 ## Depends on
 
-- [Balanced species graphs and orthant monotonicity](../../reaction-network-structure/monotone-systems-and-sign-consistency/balanced-species-graphs-and-orthant-monotonicity.md)
+- [Harary balance criterion for species graphs](../../reaction-network-structure/monotone-systems-and-sign-consistency/harary-balance-criterion-for-species-graphs.md)
+- [Kamke's theorem for monotone systems](../../reaction-network-structure/monotone-systems-and-sign-consistency/kamke-s-theorem-for-monotone-systems.md)
+- [No attracting periodic orbits in monotone ODEs](../../reaction-network-structure/monotone-systems-and-sign-consistency/no-attracting-periodic-orbits-in-monotone-odes.md)
+- [Irreducible Jacobians imply strong monotonicity](../../reaction-network-structure/monotone-systems-and-sign-consistency/irreducible-jacobians-imply-strong-monotonicity.md)
+- [Hirsch generic convergence theorem](../../reaction-network-structure/monotone-systems-and-sign-consistency/hirsch-generic-convergence-theorem.md)
+- [Dancer's unique steady state stability theorem](../../reaction-network-structure/monotone-systems-and-sign-consistency/dancer-s-unique-steady-state-stability-theorem.md)
 
 ## Sources
 
