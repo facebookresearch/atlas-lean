@@ -14,14 +14,6 @@ Site calibration means $r_g(s)=s$ for every attained score at that site. Pooled 
 
 At forecast $1/4$, let two sites record two and eight events in twenty encounters each. The pooled fraction is $10/40$, but neither $2/20$ nor $8/20$ equals $1/4$. If the second site contributes no encounters instead, its fraction is undefined, not an observed zero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Vaicenavicius et al., [“Evaluating model calibration in classification”](https://proceedings.mlr.press/v89/vaicenavicius19a/vaicenavicius19a.pdf), AISTATS (2019), §3.1 and §4.4, paragraph “Classical reliability diagrams.” The finite table uses the uniform empirical law, restricted to the indicated site or pooled without restriction.
