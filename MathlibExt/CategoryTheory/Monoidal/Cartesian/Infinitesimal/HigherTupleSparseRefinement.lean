@@ -121,19 +121,6 @@ local notation "restrictExtension" => widePullbackTupleSparseRefinementMap
   f k n oldBlocks newBlocks oldPiece newPiece base oldPoints newPoints s oldLimit newLimit
   oldBase parent contained refines
 
-/-- A still omitted label keeps precisely its chosen tuple under refinement. -/
-theorem widePullbackTupleSparseRefinement_omitted
-    (y : (∀ i : {i : I // ¬∃ a, i ∈ newBlocks a},
-      {y : T ⟶ Tuple[i.val] // y ≫ map k n (f i.val) = base}))
-    (i : {i : I // ¬∃ a, i ∈ newBlocks a}) :
-    oldEquiv (restrictExtension ((newEquiv).symm y))
-      ⟨i.val, fun ⟨a, h⟩ ↦ i.property ⟨parent a, contained a h⟩⟩ = y i := by
-  apply Subtype.ext
-  have e := congrArg (fun c : (∀ i : {i : I // ¬∃ a, i ∈ newBlocks a},
-      {y : T ⟶ Tuple[i.val] // y ≫ map k n (f i.val) = base}) ↦ (c i).val)
-    ((newEquiv).apply_symm_apply y)
-  exact e
-
 /-- An old choice lies in the image precisely when every newly covered coordinate
 is the prescribed projection of its new block. -/
 theorem mem_range_widePullbackTupleSparseRefinement_iff
