@@ -537,24 +537,27 @@ private theorem map_some_prefix_terminated_drop_iff {S α : List σ} {i : ℕ} (
   · exact fun h => ⟨hi, isPrefix_of_map_some_prefix_append_none h⟩
   · exact fun h => (h.2.map some).trans (List.prefix_append _ _)
 
+/-- At an occurrence of `α` at `i`, the entry at index `|α|` of `S.drop i` mapped by
+`x ↦ t (some x)`, followed by `t none`, is `t` of the right character of the occurrence. -/
+private theorem getElem?_map_drop_append_of_matchAt {β : Type*} (t : Option σ → β)
+    {S α : List σ} {i : ℕ} (h : MatchAt α S i) :
+    ((S.drop i).map (fun x => t (some x)) ++ [t none])[α.length]? =
+      some (t (rightChar S α i)) := by
+  have hlen : α.length ≤ S.length - i := by simpa using h.2.length_le
+  rw [rightChar, List.getElem?_append, List.length_map, List.length_drop]
+  by_cases hlt : α.length < S.length - i
+  · have hi : i + α.length < S.length := by omega
+    simp [hlt, List.getElem?_eq_getElem hi]
+  · have hi : S.length ≤ i + α.length := by omega
+    simp [hlt, Nat.sub_eq_zero_of_le hlen, List.getElem?_eq_none hi]
+
 -- In the terminated suffix at an occurrence of `α`, the symbol after `α` is its right
 -- character, the terminator standing for `†`.
 private theorem map_some_append_prefix_terminated_drop {S α : List σ} {i : ℕ} (h : MatchAt α S i) :
     α.map some ++ [rightChar S α i] <+: (terminated S).drop i := by
-  rw [append_singleton_prefix_iff, map_some_prefix_terminated_drop_iff h.1, List.length_map]
-  refine ⟨h, ?_⟩
-  have hlen := h.2.length_le
-  rw [List.length_drop] at hlen
-  rw [terminated_drop S h.1, rightChar]
-  by_cases hlt : α.length < S.length - i
-  · rw [List.getElem?_append_left (by rw [List.length_map, List.length_drop]; exact hlt),
-      List.getElem?_map, List.getElem?_drop,
-      List.getElem?_eq_getElem (by omega : i + α.length < S.length)]
-    rfl
-  · have he : α.length = S.length - i := by omega
-    have h0 : S[i + α.length]? = none := List.getElem?_eq_none (by omega)
-    rw [List.getElem?_append_right (by rw [List.length_map, List.length_drop]; omega), h0]
-    simp [he]
+  rw [append_singleton_prefix_iff, map_some_prefix_terminated_drop_iff h.1, List.length_map,
+    terminated_drop S h.1]
+  exact ⟨h, getElem?_map_drop_append_of_matchAt id h⟩
 
 -- A path below which the terminated suffix at `i` continues tags an occurrence at `i`.
 private theorem exists_map_some_of_append_cons_eq {S : List σ} {w s : List (Option σ)}
@@ -712,18 +715,8 @@ private theorem map_coe_prefix_suffix_iff {S α : List σ} {p : ℕ} (hp : p ≤
 
 private theorem getElem?_suffix_length {S α : List σ} {p : ℕ} (h : MatchAt α S p) :
     (suffix (withSentinel S) p)[α.length]? = some (toBot (rightChar S α p)) := by
-  have hlen := h.2.length_le
-  rw [List.length_drop] at hlen
-  rw [suffix_withSentinel S p h.1, rightChar]
-  by_cases hlt : α.length < S.length - p
-  · rw [List.getElem?_append_left (by rw [List.length_map, List.length_drop]; exact hlt),
-      List.getElem?_map, List.getElem?_drop,
-      List.getElem?_eq_getElem (by omega : p + α.length < S.length)]
-    rfl
-  · have he : α.length = S.length - p := by omega
-    have h0 : S[p + α.length]? = none := List.getElem?_eq_none (by omega)
-    rw [List.getElem?_append_right (by rw [List.length_map, List.length_drop]; omega), h0]
-    simp [he, toBot]
+  rw [suffix_withSentinel S p h.1]
+  exact getElem?_map_drop_append_of_matchAt toBot h
 
 variable [LinearOrder σ]
 
