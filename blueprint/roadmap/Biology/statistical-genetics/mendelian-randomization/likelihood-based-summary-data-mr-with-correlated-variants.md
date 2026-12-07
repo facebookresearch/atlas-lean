@@ -13,14 +13,14 @@ Estimates of $\beta_L$ follow by maximizing the likelihood (or by Bayesian metho
 
 $$\hat\beta_{\mathrm{IVW}} = \frac{\sum_k X_k Y_k \sigma_{Yk}^{-2}}{\sum_k X_k^2 \sigma_{Yk}^{-2}}.$$
 
-## Depends on
-
-- [Inverse-variance-weighted estimator](ivw.md)
-- [IVW estimator minimizes the weighted residual sum of squares](ivw-le-weighted-ssr.md)
-
 ## Expansion
 
 With $\xi = X$ fixed, the log-likelihood in $\beta_L$ is $-\frac12\sum_k (Y_k - \beta_L X_k)^2/\sigma_{Yk}^2$ up to constants, a weighted least-squares problem through the origin whose solution is the IVW ratio. Keeping $\xi$ free propagates the uncertainty in $X_k$, which is why the likelihood method gives wider, better-calibrated intervals when the risk-factor associations are imprecise, while the IVW standard error $\big(\sum_k X_k^2\sigma_{Yk}^{-2}\big)^{-1/2}$ is over-precise. Correlated variants enter only through the off-diagonal covariances; ignoring them overstates precision.
+
+Statement prerequisites:
+
+- [Inverse-variance-weighted estimator](ivw.md)
+- [IVW estimator minimizes the weighted residual sum of squares](ivw-le-weighted-ssr.md)
 
 ## Sources
 
