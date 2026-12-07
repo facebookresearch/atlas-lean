@@ -168925,6 +168925,7 @@
 "WantedExt.Physics.TwistorIncident": "3166217dd246feb5",
 "WantedExt.Physics.allowedBetaSpectrum_shape": "d6577605f6d9bd76",
 "WantedExt.Physics.anderson_operator_exists_ae": "7c06c4becfe1097b",
+"WantedExt.Physics.anisotropic_fourier_entropy_production": "b371d538a30c2574",
 "WantedExt.Physics.bareSlab_criticality": "c6e5062955e6926e",
 "WantedExt.Physics.betatron_condition": "728c518541e32071",
 "WantedExt.Physics.buckley_leverett_characteristics_before_shocks": "2d8cc5a5e7aeed5a",
