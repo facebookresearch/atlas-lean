@@ -197,4 +197,122 @@ example : ((insertion.symm (extra false)).val.val none ≫ coord Extra 2 2 1) PU
     (point_read (extraValues true) (extraWords true) 1).trans (by decide),
     (point_read (prescribedValues 0) (oldWords 0) 0).trans (by rfl)⟩
 
+private theorem insertedOldRead (v : Bool) (i : I) (c : Fin 2) :
+    (((restriction (insertion.symm (extra v)).val).val i) ≫
+      coord (ZMod (oldMod i)) 2 2 c) PUnit.unit = prescribedValues i c := by
+  change (point (prescribedValues i) (oldWords i) ≫ coord (ZMod (oldMod i)) 2 2 c)
+    PUnit.unit = _
+  exact point_read (prescribedValues i) (oldWords i) c
+
+/-- Each positive insertion retains all four original coordinates. -/
+example (v : Bool) :
+    (((restriction (insertion.symm (extra v)).val).val 0) ≫ coord (ZMod (oldMod 0)) 2 2 0)
+      PUnit.unit = 6 ∧
+    (((restriction (insertion.symm (extra v)).val).val 0) ≫ coord (ZMod (oldMod 0)) 2 2 1)
+      PUnit.unit = 2 ∧
+    (((restriction (insertion.symm (extra v)).val).val 1) ≫ coord (ZMod (oldMod 1)) 2 2 0)
+      PUnit.unit = 6 ∧
+    (((restriction (insertion.symm (extra v)).val).val 1) ≫ coord (ZMod (oldMod 1)) 2 2 1)
+      PUnit.unit = 6 :=
+  ⟨(insertedOldRead v 0 0).trans (by rfl), (insertedOldRead v 0 1).trans (by rfl),
+    (insertedOldRead v 1 0).trans (by rfl), (insertedOldRead v 1 1).trans (by rfl)⟩
+
+private def blockedMod : I → ℕ := ![8, 18]
+private abbrev BlockedLcm := Finset.univ.lcm blockedMod
+private abbrev BlockedOld := ZMod BlockedLcm
+private abbrev blockedFullMod (i : Option I) : ℕ := Option.rec 27 blockedMod i
+private abbrev blockedRestrict :=
+  finiteCRTTupleFamilyRestrict blockedFullMod Option.some crtModel castModel 2 2 (T := T)
+private theorem blockedNonzero : ∀ i, blockedMod i ≠ 0 := by decide
+private def blockedValues : ∀ i : I, Fin 2 → ZMod (blockedMod i) :=
+  Fin.cases ![6, 0] (fun _ ↦ ![6, 0])
+private theorem blockedWords (i : I) :
+    ∀ a b c, blockedValues i a * blockedValues i b * blockedValues i c = 0 := by
+  have h : ∀ i a b c, blockedValues i a * blockedValues i b * blockedValues i c = 0 :=
+    by decide
+  exact h i
+private theorem blockedPairValues : ∀ i j c,
+    ZMod.castHom (Nat.gcd_dvd_left (blockedMod i) (blockedMod j))
+      (ZMod (Nat.gcd (blockedMod i) (blockedMod j))) (blockedValues i c) =
+    ZMod.castHom (Nat.gcd_dvd_right (blockedMod i) (blockedMod j))
+      (ZMod (Nat.gcd (blockedMod i) (blockedMod j))) (blockedValues j c) := by decide
+
+private def blockedPrescribed : FiniteCRTTupleFamily blockedMod 2 2 T := by
+  refine ⟨fun i ↦ point (blockedValues i) (blockedWords i), ?_⟩
+  intro i j
+  apply hom_ext (ZMod (Nat.gcd (blockedMod i) (blockedMod j))) 2 2
+  intro c
+  apply ConcreteCategory.ext_apply
+  intro t
+  cases t
+  rw [map_read, map_read, point_read, point_read]
+  exact blockedPairValues i j c
+
+private abbrev blockedEquiv := finiteNoncoprimeCRTTupleEquiv
+  (T := T) blockedMod 2 2 blockedNonzero
+private abbrev blockedRecombined := blockedEquiv.symm blockedPrescribed
+private def blockedAnswer : Fin 2 → BlockedOld := ![6, 0]
+private abbrev blockedResidue (i : I) : BlockedOld →+* ZMod (blockedMod i) :=
+  ZMod.castHom (Finset.dvd_lcm (Finset.mem_univ i)) _
+private theorem blockedAnswerReads : ∀ i c,
+    blockedResidue i (blockedAnswer c) = blockedValues i c := by decide
+
+private theorem blockedRecombinedRead (c : Fin 2) :
+    (blockedRecombined ≫ coord BlockedOld 2 2 c) PUnit.unit = blockedAnswer c := by
+  let values (i : I) : ZMod (blockedMod i) :=
+    (blockedPrescribed.val i ≫ coord (ZMod (blockedMod i)) 2 2 c) PUnit.unit
+  have h : ∃ z : BlockedOld, ∀ i, blockedResidue i z = values i :=
+    ⟨blockedAnswer c, fun i ↦ (blockedAnswerReads i c).trans
+      (point_read (blockedValues i) (blockedWords i) c).symm⟩
+  unfold blockedRecombined blockedEquiv finiteNoncoprimeCRTTupleEquiv
+  simp only [Equiv.coe_fn_symm_mk, lift_coord]
+  change h.choose = blockedAnswer c
+  apply finite_residue_ext blockedMod blockedNonzero
+  intro i
+  exact (h.choose_spec i).trans ((point_read (blockedValues i) (blockedWords i) c).trans
+    (blockedAnswerReads i c).symm)
+
+example : BlockedLcm = 72 ∧ Nat.gcd 27 BlockedLcm = 9 ∧
+    (blockedRecombined ≫ coord BlockedOld 2 2 0) PUnit.unit = 6 ∧
+    (blockedRecombined ≫ coord BlockedOld 2 2 1) PUnit.unit = 0 :=
+  ⟨by decide, by decide, (blockedRecombinedRead 0).trans (by decide),
+    (blockedRecombinedRead 1).trans (by decide)⟩
+
+private def blockedExtraValues : Fin 2 → Extra := ![3, 0]
+private theorem blockedExtraWords :
+    ∀ a b c, blockedExtraValues a * blockedExtraValues b * blockedExtraValues c = 0 := by decide
+private abbrev blockedExtra := point blockedExtraValues blockedExtraWords
+
+private theorem dvdBlockedLcm : 9 ∣ BlockedLcm := by decide
+private theorem dvdBlocked18 : 9 ∣ blockedMod 1 := by decide
+private theorem dvdBlocked27 : 9 ∣ 27 := by decide
+
+/-- The literal overlap maps read different values on two admissible tuples. -/
+example :
+    ((blockedRecombined ≫ castTuple[9,BlockedLcm,dvdBlockedLcm]) ≫ coord (ZMod 9) 2 2 0)
+      PUnit.unit = 6 ∧
+    ((blockedExtra ≫ castTuple[9,27,dvdBlocked27]) ≫ coord (ZMod 9) 2 2 0) PUnit.unit = 3 := by
+  rw [map_read, map_read, blockedRecombinedRead, point_read]
+  decide
+
+/-- An extending family would already have to agree on the old 18–new 27 pair. -/
+example : ¬∃ y : FiniteCRTTupleFamily blockedFullMod 2 2 T,
+    blockedRestrict y = blockedPrescribed ∧ y.val none = blockedExtra := by
+  rintro ⟨y, hy, he⟩
+  have read18 : y.val (some 1) = blockedPrescribed.val 1 :=
+    congrArg (fun w : FiniteCRTTupleFamily blockedMod 2 2 T ↦ w.val 1) hy
+  have h := y.property (some 1) none
+  change y.val (some 1) ≫ castTuple[9,blockedMod 1,dvdBlocked18] =
+    y.val none ≫ castTuple[9,27,dvdBlocked27] at h
+  rw [read18, he] at h
+  have mismatch := ConcreteCategory.congr_hom
+    (congrArg (fun w : T ⟶ D (ZMod 9) ↦ w ≫ coord (ZMod 9) 2 2 0) h) PUnit.unit
+  change ((point (blockedValues 1) (blockedWords 1) ≫
+      castTuple[9,blockedMod 1,dvdBlocked18]) ≫ coord (ZMod 9) 2 2 0) PUnit.unit =
+    ((blockedExtra ≫ castTuple[9,27,dvdBlocked27]) ≫ coord (ZMod 9) 2 2 0) PUnit.unit at mismatch
+  rw [map_read, map_read, point_read, point_read] at mismatch
+  exact (by decide :
+    ZMod.castHom (by decide : 9 ∣ blockedMod 1) (ZMod 9) (blockedValues 1 0) ≠
+      ZMod.castHom (by decide : 9 ∣ 27) (ZMod 9) (blockedExtraValues 0)) mismatch
+
 end HigherTupleCRTInsertFiberTests
