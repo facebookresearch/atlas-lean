@@ -33,8 +33,13 @@ open Filter Topology
 def admissibleStates (v : ℝ) : Set (Fin 4 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 1 ≤ 1 - v ∧ x 2 + x 3 ≤ v}
 
-/-- Equation (16) with the susceptible fractions eliminated using Remark 4.
-The factor `2` accounts for contacts initiated by either individual. -/
+/-- The mean-field vector field of equation (16) on `(Iₙ, Qₙ, Iᵥ, Qᵥ)`, with
+`Sₙ = 1 - v - Iₙ - Qₙ` and `Sᵥ = v - Iᵥ - Qᵥ` (Remark 4). With
+`cₙ = 2 λ Sₙ ((θ / (1 - v) + 1 - θ) (1 - σ_n) Iₙ + (1 - θ) (1 - σ_v) Iᵥ)` and
+`cᵥ = 2 λ (1 - γ_t) Sᵥ ((1 - θ) (1 - σ_n) Iₙ + (θ / v + 1 - θ) (1 - σ_v) Iᵥ)`, its components are
+`(1 - p_q) cₙ - (β + τ) Iₙ`, `p_q cₙ + τ Iₙ - β Qₙ`, `(1 - p_q (1 - γ_q)) cᵥ - (β + τ) Iᵥ` and
+`p_q (1 - γ_q) cᵥ + τ Iᵥ - β Qᵥ`. The factor `2` accounts for contacts initiated by either
+individual. -/
 noncomputable def meanField (v θ lam p_q γ_t γ_q σ_n σ_v β τ : ℝ)
     (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   let c_n := 2 * lam * (1 - v - x 0 - x 1) *
@@ -46,12 +51,15 @@ noncomputable def meanField (v θ lam p_q γ_t γ_q σ_n σ_v β τ : ℝ)
     (1 - p_q * (1 - γ_q)) * c_v - (β + τ) * x 2,
     p_q * (1 - γ_q) * c_v + τ * x 2 - β * x 3]
 
-/-- The quantity `ξ` in equation (18). -/
+/-- The quantity `ξ` of equation (18): `(1 - p_q) (1 - σ_n) (θ + (1 - θ) (1 - v)) +
+(1 - γ_t) (1 - p_q (1 - γ_q)) (1 - σ_v) (θ + (1 - θ) v)`. -/
 noncomputable def xi (v θ p_q γ_t γ_q σ_n σ_v : ℝ) : ℝ :=
   (1 - p_q) * (1 - σ_n) * (θ + (1 - θ) * (1 - v)) +
     (1 - γ_t) * (1 - p_q * (1 - γ_q)) * (1 - σ_v) * (θ + (1 - θ) * v)
 
-/-- The critical testing rate `τ̄` in equation (17). -/
+/-- The critical testing rate `τ̄` of equation (17):
+`λ ξ - β + λ √(ξ ^ 2 - 4 θ (1 - γ_t) (1 - p_q) (1 - p_q (1 - γ_q)) (1 - σ_n) (1 - σ_v))`, with
+`ξ` as in `xi`. -/
 noncomputable def testingThreshold (v θ lam p_q γ_t γ_q σ_n σ_v β : ℝ) : ℝ :=
   let ξ := xi v θ p_q γ_t γ_q σ_n σ_v
   lam * ξ - β + lam * Real.sqrt (ξ ^ 2 -
