@@ -2,7 +2,8 @@
 
 On $\mathbb{R}^d \times [0, T]$, a classical solution of the mean field game system is a pair
 $(u, m)$, continuous on $\mathbb{R}^d \times [0, T]$ and of class $C^2$ in space and $C^1$ in time on
-$\mathbb{R}^d \times (0, T)$, with
+$\mathbb{R}^d \times (0, T)$. The derivatives $\partial_t u$, $Du$, $D^2u$, $\partial_t m$, $Dm$ and $D^2m$ are jointly
+continuous in $(x,t)$ there. The pair satisfies
 
 $$\begin{aligned}
 -\partial_t u - \Delta u + \tfrac12 |Du|^2 &= F(x, m(t)), \\
