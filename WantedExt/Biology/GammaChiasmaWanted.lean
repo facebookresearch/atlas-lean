@@ -10,7 +10,6 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.GammaMoments
 public import MathlibExt.Probability.Process.PoissonProcess
-public import Domains.Biology.PopulationGenetics.Linkage
 public import Mathlib.Probability.UniformOn
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.Independence.InfinitePi
@@ -63,21 +62,6 @@ noncomputable def windowCount (a : ℝ) (ℓ : ℝ≥0) (ω : Sample) : ℕ :=
 
 noncomputable def chiasmaCount (t : ℝ≥0) (ω : Sample) : ℕ := windowCount 0 t ω
 
-/-- Participation of a fixed chromatid in the `n`-th chiasma to the right of zero. -/
-def participates (c : Chromatid) (n : ℕ) (ω : Sample) : Bool :=
-  decide ((if c.1 then (chiasmaChoice (true, n) ω).2
-    else (chiasmaChoice (true, n) ω).1) = c.2)
-
-noncomputable def crossoverCount (c : Chromatid) : ℝ≥0 → Sample → ℕ :=
-  PoissonProcess.thinning chiasmaCount (participates c)
-
-noncomputable def segregatedCount (t : ℝ≥0) (ω : Sample) : ℕ :=
-  crossoverCount (segregation 0 ω) t ω
-
-/-- Standard deviation divided by the mean of an inter-chiasma gap. -/
-noncomputable def gapCV (v r : ℝ) : ℝ :=
-  Real.sqrt (variance id (gammaMeasure v r)) / (∫ x, x ∂gammaMeasure v r)
-
 /-- The obligate variant anchors a uniform first chiasma inside the chromosome and
 runs independent ordinary gamma renewals outward. The anchor occurs only once. -/
 noncomputable def obligateIndices (ℓ : ℝ≥0) (ω : Sample) : Set (Option (Bool × ℕ)) :=
@@ -92,41 +76,43 @@ noncomputable def obligateIndices (ℓ : ℝ≥0) (ω : Sample) : Set (Option (B
 noncomputable def obligateCount (ℓ : ℝ≥0) (ω : Sample) : ℕ :=
   (obligateIndices ℓ ω).ncard
 
-/-- Simulated count mean on a 100 cM (one Morgan) bivalent. -/
+/-- The expected number of chiasmata of the obligate-chiasma variant on a one-Morgan (100 cM)
+bivalent, when the gaps have the gamma law with shape `v` and rate `r`. -/
 noncomputable def obligateMean (v r : ℝ) : ℝ :=
   ∫ ω, (obligateCount 1 ω : ℝ) ∂modelMeasure v r
 
 noncomputable def obligateSD (v r : ℝ) : ℝ :=
   Real.sqrt (variance (fun ω => (obligateCount 1 ω : ℝ)) (modelMeasure v r))
 
-/-- Simulation discrepancy targeting two chiasmata on a one-Morgan bivalent. -/
+/-- The discrepancy `(2 − u)² / (0.05² + δ²)` between a simulated mean chiasma count `u`, with
+simulated standard deviation `δ`, and the target of two chiasmata on a one-Morgan bivalent. -/
 noncomputable def calibrationDiscrepancy (u δ : ℝ) : ℝ :=
   (2 - u) ^ 2 / ((0.05 : ℝ) ^ 2 + δ ^ 2)
 
 noncomputable def calibrationLikelihood (u δ : ℝ) : ℝ :=
   Real.exp (-calibrationDiscrepancy u δ)
 
-/-- **Gamma chiasma model, Morgan calibration, and no-interference limit.**
-For every real shape `v ≥ 1`, ordinary gaps have shape `v` and scale `1 / (2v)`.
-The independent product construction uses the length-biased origin-containing gap and a
-uniform origin within it to realize stationarity, rather than starting an ordinary renewal
-at the chromosome boundary. Its finite window counts have intensity two per Morgan.
-Independent uniform chromatid choices give half-thinning, intensity one and expected
-crossover count equal to map length, also for the independently segregated chromatid.
-Gap mean, variance and coefficient of variation are `1/2`, `1/(4v)` and `v^(-1/2)`.
-At shape one, chiasmata and crossovers are Poisson of rates two and one; odd crossover
-counts give Haldane's recombination fraction. The obligate uniform-anchor variant has
-at least one point and changes the count law: at shape one and rate two its one-Morgan
-mean is three, so its parameters require simulation calibration. The discrepancy and
-pseudo-likelihood use simulated mean `u` and standard deviation `δ`, without assuming
-that the obligate mean already equals two.
+/-- **Two-sided stationary gamma chiasma construction, obligate variant and calibration.**
+For every real shape `v ≥ 1`, ordinary gaps have shape `v` and rate `2v`. The independent
+product construction uses the length-biased origin-containing gap and a uniform origin within
+it, rather than starting an ordinary renewal at the chromosome boundary. It is a probability
+measure with independent gaps of the ordinary gamma law, independent uniform chiasma choices
+and independent uniform segregations, the segregations independent of the rest. Window counts
+are measurable, almost surely finite and integrable; their joint law is invariant under shifts
+along the whole line; and the chiasma count is almost surely monotone in map length. The
+obligate uniform-anchor variant has almost surely finitely many points and at least one; at
+shape one and rate two its one-Morgan mean is three. The pseudo-likelihood `exp (−D)` of the
+calibration discrepancy `D` lies in `(0, 1]` and equals one exactly when the simulated mean is
+two. Main's `Domains.Biology.PopulationGenetics.GammaRenewalChiasma` proves the Morgan
+calibration, the half-thinning to crossovers, the gap moments and the shape-one Haldane limit
+for its model `IsGammaChiasmaModel`; they are not restated here.
 
 Source: W. Wong, E. A. Wenger, D. L. Hartl and D. F. Wirth, "Modeling the genetic relatedness
 of Plasmodium falciparum parasites following meiotic recombination and cotransmission",
 PLoS Computational Biology 14 (2018), e1005923, https://doi.org/10.1371/journal.pcbi.1005923,
 Methods, "Simulating meiosis and recombination" and "Model selection: Non-obligate vs
-obligate chiasma model". Stationary calibration, thinning and the Haldane connection are
-the derived consequences stated here. -/
+obligate chiasma model", where the obligate variant's parameters are calibrated by
+simulation. -/
 theorem_wanted gamma_chiasma_calibration (v : ℝ) (hv : 1 ≤ v) :
     let P := modelMeasure v (2 * v)
     IsProbabilityMeasure P ∧
@@ -134,8 +120,7 @@ theorem_wanted gamma_chiasma_calibration (v : ℝ) (hv : 1 ≤ v) :
     iIndepFun (fun i : Bool × ℕ => gap i.1 i.2) P ∧
     (∀ a : ℝ, ∀ ℓ : ℝ≥0, Measurable (windowCount a ℓ) ∧
       (∀ᵐ ω ∂P, (windowIndices a ℓ ω).Finite) ∧
-      Integrable (fun ω => (windowCount a ℓ ω : ℝ)) P ∧
-      (∫ ω, (windowCount a ℓ ω : ℝ) ∂P) = 2 * ℓ) ∧
+      Integrable (fun ω => (windowCount a ℓ ω : ℝ)) P) ∧
     (∀ a : ℝ, ∀ n : ℕ, ∀ s : Fin n → ℝ, ∀ ℓ : Fin n → ℝ≥0,
       P.map (fun ω i => windowCount (a + s i) (ℓ i) ω) =
         P.map (fun ω i => windowCount (s i) (ℓ i) ω)) ∧
@@ -146,30 +131,6 @@ theorem_wanted gamma_chiasma_calibration (v : ℝ) (hv : 1 ≤ v) :
     iIndepFun segregation P ∧
     IndepFun (fun ω b => segregation b ω)
       (fun ω => (ω.1, ω.2.1, ω.2.2.1, ω.2.2.2.1)) P ∧
-    (∀ c : Chromatid,
-      (∀ n : ℕ, Measurable (participates c n) ∧ P {ω | participates c n ω} = 1 / 2) ∧
-      iIndepFun (participates c) P ∧
-      IndepFun (fun ω t => chiasmaCount t ω) (fun ω n => participates c n ω) P ∧
-      (∀ ℓ : ℝ≥0, Measurable (crossoverCount c ℓ) ∧
-        Integrable (fun ω => (crossoverCount c ℓ ω : ℝ)) P ∧
-        (∫ ω, (crossoverCount c ℓ ω : ℝ) ∂P) = ℓ)) ∧
-    (∀ ℓ : ℝ≥0, Integrable (fun ω => (segregatedCount ℓ ω : ℝ)) P ∧
-      (∫ ω, (segregatedCount ℓ ω : ℝ) ∂P) = ℓ) ∧
-    (∫ x, x ∂gammaMeasure v (2 * v)) = 1 / 2 ∧
-    variance id (gammaMeasure v (2 * v)) = 1 / (4 * v) ∧
-    gapCV v (2 * v) = v ^ (-(1 / 2 : ℝ)) ∧
-    (1 < v → gapCV v (2 * v) < gapCV 1 2) ∧
-    (v = 1 → gammaMeasure v (2 * v) = expMeasure 2 ∧
-      IsPoissonProcess chiasmaCount 2 P ∧
-      (∀ c : Chromatid, IsPoissonProcess (crossoverCount c) 1 P ∧
-        ∀ s d : ℝ≥0,
-          HasLaw (fun ω => crossoverCount c (s + d) ω - crossoverCount c s ω)
-            (poissonMeasure d) P ∧
-          P.real {ω | Odd (crossoverCount c (s + d) ω - crossoverCount c s ω)} =
-            MathlibExt.Biology.PopulationGenetics.Linkage.haldane d ∧
-          P.real {ω | Odd (crossoverCount c (s + d) ω - crossoverCount c s ω)} =
-            (1 - Real.exp (-2 * (d : ℝ))) / 2) ∧
-      IsPoissonProcess segregatedCount 1 P) ∧
     (∀ r : ℝ, 0 < r → ∀ ℓ : ℝ≥0, 0 < ℓ →
       ∀ᵐ ω ∂modelMeasure v r, (obligateIndices ℓ ω).Finite ∧ 1 ≤ obligateCount ℓ ω) ∧
     obligateMean 1 2 = 3 ∧
