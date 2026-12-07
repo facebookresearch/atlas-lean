@@ -15,6 +15,11 @@ commProb_closed (manifest `manifests/problems/commProb_closed.toml`, rev 1, subm
 Browning) — distributed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). lean-eval ships no `NOTICE` file. Changes made:
 the statement is proved in this file; the proof and the helper lemmas are new.
+
+`LeanEval/GroupTheory/CommProbClosed.lean` (leanprover/lean-eval):
+Copyright holder: the lean-eval contributors; the source file carries no copyright notice.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Thomas Browning (problem submitter)
 -/
 module
 
