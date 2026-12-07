@@ -28,6 +28,12 @@ poles bijectively onto the specified rectangle. All angles are in radians; the c
 `lam₀` is arbitrary. `P` is the spherical parametrization whose squared norm is given by
 `EarthScience.spherical_point_norm_sq`.
 
+The projection sends `(φ, λ)` to `(x, y) = (R * (λ - lam₀), R * sin φ)`, where `λ` is the
+continuous longitude of the chosen chart `(c, c + 2π)` and `λ - lam₀` is not reduced. Snyder's
+formulas for the sphere (§10, p. 77, after (10-2b)) instead add or subtract 360° to bring
+`λ - lam₀` within ±180°, so a cell that is one rectangle here can be split at that seam on
+Snyder's map.
+
 The partial derivatives `u` and `v` are computed from the ambient derivative of `P`.
 `J` is their cross product's Euclidean norm, and `areaS` is its parametric surface-area integral.
 The patch is smooth, injective and regular on the compact parameter rectangle, and `J` is
