@@ -4,7 +4,9 @@ Let $(U_k, D_k)$, $k \ge 1$, be i.i.d. pairs of nonnegative random variables (wi
 
 Proof. Let $N(t) = \max\{k : T_k \le t\}$ and $R(t)$ the up time in $[0, t]$. By the strong law, $T_k/k \to m_u + m_d > 0$ and $\frac1k\sum_{i \le k}U_i \to m_u$ almost surely; so $T_k < \infty$ for all $k$, $N(t) \to \infty$, and $T_{N(t)} \le t < T_{N(t)+1}$ gives $N(t)/t \to 1/(m_u + m_d)$. Since $\sum_{i \le N(t)}U_i \le R(t) \le \sum_{i \le N(t)+1}U_i$, both bounds divided by $t$ tend to $m_u/(m_u + m_d)$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md): strong law of large numbers for i.i.d. integrable sequences.
 

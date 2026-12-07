@@ -2528,6 +2528,7 @@
   "WantedExt/Probability/MarkovPathMeasureWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
   "WantedExt/Probability/MaximumDomainOfAttractionWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/AffineMinimumMeanSquareErrorWanted": {"to": "Probability/foundations", "title": "Conditional expectation as the best predictor"},
+  "WantedExt/Probability/AlternatingRenewalUpTimeWanted": {"to": "Probability/nonparametric-survival", "title": "Reliability and monitoring"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
   "CSLibExt/Computability/Circuit/AnnotatedArrival": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
