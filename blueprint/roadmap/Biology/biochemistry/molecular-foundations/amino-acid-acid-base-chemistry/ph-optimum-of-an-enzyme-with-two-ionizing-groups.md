@@ -1,6 +1,6 @@
 # pH optimum of an enzyme with two ionizing groups
 
-If an enzyme is active only in the form that has lost one of two dissociable protons, its rate at a given pH is $v=V/(1+10^{\,pK_1-\mathrm{pH}}+10^{\,\mathrm{pH}-pK_2})$. The rate traces a bell-shaped curve, symmetric about the optimum $\mathrm{pH}=(pK_1+pK_2)/2$, where it reaches $V/(1+2\cdot10^{-(pK_2-pK_1)/2})$; on a log scale its slopes tend to $+1$ at low pH and $-1$ at high pH.
+If an enzyme is active only in the form that has lost one of two dissociable protons, its rate at a given pH is $v=V/(1+10^{\,pK_1-\mathrm{pH}}+10^{\,\mathrm{pH}-pK_2})$. The rate traces a bell-shaped curve.
 
 **Setting.** An enzyme has two dissociable protons and exists in three forms, $\mathrm{EH_2}$, $\mathrm{EH^-}$ and $\mathrm E^{2-}$ (charges may be shifted by a constant), with macroscopic stepwise acid dissociation constants $K_1,K_2>0$ as in the [proton binding polynomial](proton-binding-polynomial-and-mean-charge.md) with $N=2$: at equilibrium, with ideal activities and hydrogen-ion concentration $h>0$,
 
@@ -13,9 +13,7 @@ Write $pK_j=-\log_{10}K_j$, $\mathrm{pH}=-\log_{10}h$, $E_{\mathrm T}=[\mathrm{E
 **Statement.**
 
 1. $v(\mathrm{pH})=\dfrac{V}{1+10^{\,pK_1-\mathrm{pH}}+10^{\,\mathrm{pH}-pK_2}}$, equivalently $\log_{10}v=\log_{10}V-\log_{10}\big(1+10^{\,pK_1-\mathrm{pH}}+10^{\,\mathrm{pH}-pK_2}\big)$. In particular $0<v<V$.
-2. With $\mathrm{pH}^*=(pK_1+pK_2)/2$, $v(\mathrm{pH}^*+t)=v(\mathrm{pH}^*-t)$ for every real $t$; $v$ is strictly increasing for $\mathrm{pH}<\mathrm{pH}^*$ and strictly decreasing for $\mathrm{pH}>\mathrm{pH}^*$; and its maximum is $v(\mathrm{pH}^*)=V/(1+2\cdot10^{-\Delta/2})$.
-3. $\dfrac{d\log_{10}v}{d\,\mathrm{pH}}\to+1$ as $\mathrm{pH}\to-\infty$ and $\to-1$ as $\mathrm{pH}\to+\infty$.
-4. At $\mathrm{pH}=pK_1$ and at $\mathrm{pH}=pK_2$ the rate is $V/(2+10^{-\Delta})$. So when $\Delta\ge2$, the maximum is at least $V/1.2$ and the rate at each $pK$ is between $V/2.01$ and $V/2$.
+2. At $\mathrm{pH}=pK_1$ and at $\mathrm{pH}=pK_2$ the rate is $V/(2+10^{-\Delta})$.
 
 ## Context
 
@@ -31,7 +29,7 @@ Enzyme kinetics. Item 1 is the double-ionization model to which the first source
 
 ## Expansion
 
-*Derivation.* Item 1: from the equilibrium relations, $[\mathrm{EH_2}]=(h/K_1)[\mathrm{EH^-}]$ and $[\mathrm E^{2-}]=(K_2/h)[\mathrm{EH^-}]$, so $[\mathrm{EH^-}]/E_{\mathrm T}=1/(1+h/K_1+K_2/h)$; this is the fraction $p_1$ of the [proton binding polynomial](proton-binding-polynomial-and-mean-charge.md) with $N=2$. Also $h/K_1=10^{\,pK_1-\mathrm{pH}}$ and $K_2/h=10^{\,\mathrm{pH}-pK_2}$. The denominator exceeds $1$, so $0<v<V$. Item 2: put $D(\mathrm{pH})=10^{\,pK_1-\mathrm{pH}}+10^{\,\mathrm{pH}-pK_2}$. At $\mathrm{pH}=\mathrm{pH}^*+t$, $pK_1-\mathrm{pH}=-\Delta/2-t$ and $\mathrm{pH}-pK_2=-\Delta/2+t$, so $D=10^{-\Delta/2}(10^{-t}+10^{t})$. This is even in $t$, and $10^{t}+10^{-t}$ is strictly increasing for $t>0$ with minimum $2$ at $t=0$; since $v=V/(1+D)$, the claims follow. Item 3: $d\log_{10}v/d\,\mathrm{pH}=(10^{\,pK_1-\mathrm{pH}}-10^{\,\mathrm{pH}-pK_2})/(1+D)$, and the first term dominates as $\mathrm{pH}\to-\infty$ and the second as $\mathrm{pH}\to+\infty$. Item 4: at $\mathrm{pH}=pK_1$, $D=1+10^{-\Delta}$, and at $\mathrm{pH}=pK_2$, $D=10^{-\Delta}+1$. For $\Delta\ge2$, $2\cdot10^{-\Delta/2}\le0.2$ and $10^{-\Delta}\le0.01$.
+*Derivation.* Item 1: from the equilibrium relations, $[\mathrm{EH_2}]=(h/K_1)[\mathrm{EH^-}]$ and $[\mathrm E^{2-}]=(K_2/h)[\mathrm{EH^-}]$, so $[\mathrm{EH^-}]/E_{\mathrm T}=1/(1+h/K_1+K_2/h)$; this is the fraction $p_1$ of the [proton binding polynomial](proton-binding-polynomial-and-mean-charge.md) with $N=2$. Also $h/K_1=10^{\,pK_1-\mathrm{pH}}$ and $K_2/h=10^{\,\mathrm{pH}-pK_2}$. The denominator exceeds $1$, so $0<v<V$.
 
 ## Sources
 
