@@ -57,34 +57,30 @@ namespace WantedExt.Biology.RaoBlackwellExposureWanted
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-/-- The upper rescaled selection cutoff `A₊ = -x / (ση) + λ / η` for an observed
-exposure estimate `x`, known standard error `σ`, randomization scale `η`, and
-threshold `λ`, with `x / 0 = 0`; `rao_blackwell_exposure_unbiased` assumes `σ > 0`
-and `η > 0`. -/
+/-- The upper rescaled selection cutoff `A₊ = -x / (ση) + λ / η` for an observed exposure estimate
+`x`, known standard error `σ`, randomization scale `η`, and threshold `λ`, with `x / 0 = 0` (Xie et
+al. 2026, Section 3.2). -/
 noncomputable def cutPlus (σ η lam x : ℝ) : ℝ := -x / (σ * η) + lam / η
 
-/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η`, with `x / 0 = 0`;
-`rao_blackwell_exposure_unbiased` assumes `σ > 0` and `η > 0`. -/
+/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η`, with `x / 0 = 0` (Xie et al. 2026,
+Section 3.2). -/
 noncomputable def cutMinus (σ η lam x : ℝ) : ℝ := -x / (σ * η) - lam / η
 
-/-- The conditional selection probability `1 - Φ(A₊) + Φ(A₋)` given the exposure
-estimate `x`; this is the denominator of the Rao–Blackwellized estimator.
-For `λ ≥ 0` this equals the `N(0, η²)` mass of the selection slice
-(`rao_blackwell_exposure_unbiased`); for `λ < 0` the two tails overlap and the formula
-double-counts. -/
+/-- The denominator `1 - Φ(A₊) + Φ(A₋)` of `raoBlackwellEstimate`, with `A₊ = cutPlus σ η lam x` and
+`A₋ = cutMinus σ η lam x` (Xie et al. 2026, Section 3.2); see `rao_blackwell_exposure_unbiased`. -/
 noncomputable def selectionProb (σ η lam x : ℝ) : ℝ :=
   1 - cdf (gaussianReal 0 1) (cutPlus σ η lam x) + cdf (gaussianReal 0 1) (cutMinus σ η lam x)
 
 /-- The Rao–Blackwellized exposure estimate
-`β̂_RB = x - (σ / η) (φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋))`. -/
+`β̂_RB = x - (σ / η) (φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋))` (Xie et al. 2026, Section 3.2). -/
 noncomputable def raoBlackwellEstimate (σ η lam x : ℝ) : ℝ :=
   x - σ / η * (gaussianPDFReal 0 1 (cutPlus σ η lam x) -
     gaussianPDFReal 0 1 (cutMinus σ η lam x)) / selectionProb σ η lam x
 
-/-- An estimate of the conditional variance of `raoBlackwellEstimate` given selection,
+/-- The variance estimate
 `σ² [1 - (A₊ φ(A₊) - A₋ φ(A₋)) / (η² (1 - Φ(A₊) + Φ(A₋)))
-+ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`,
-unbiased by `rao_blackwell_exposure_unbiased`; it can be negative. -/
++ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`
+of Xie et al. 2026, Section 3.2; see `rao_blackwell_exposure_unbiased`. -/
 noncomputable def raoBlackwellVariance (σ η lam x : ℝ) : ℝ :=
   σ ^ 2 * (1 - (cutPlus σ η lam x * gaussianPDFReal 0 1 (cutPlus σ η lam x) -
       cutMinus σ η lam x * gaussianPDFReal 0 1 (cutMinus σ η lam x)) / η ^ 2 /
@@ -92,8 +88,8 @@ noncomputable def raoBlackwellVariance (σ η lam x : ℝ) : ℝ :=
     ((gaussianPDFReal 0 1 (cutPlus σ η lam x) - gaussianPDFReal 0 1 (cutMinus σ η lam x)) /
       selectionProb σ η lam x) ^ 2 / η ^ 2)
 
-/-- The randomized selection event `{ω | |X ω / σ + Z ω| > λ}` for an exposure
-estimate `X` and pseudo-noise `Z`: the selected set `S_λ` at one SNP. -/
+/-- The randomized selection event `{ω | |X ω / σ + Z ω| > λ}` for an exposure estimate `X` and
+pseudo-noise `Z`: the selected set `S_λ` at one SNP (Xie et al. 2026, Section 3.2). -/
 def selectedSet {Ω : Type*} (X Z : Ω → ℝ) (σ lam : ℝ) : Set Ω :=
   {ω | |X ω / σ + Z ω| > lam}
 
@@ -106,7 +102,7 @@ conditional on selection; the denominator `selectionProb σ η lam x` equals
 the selection probability given `X = x`, that is, the `N(0, η²)` mass of the
 selection slice; and the plug-in variance `raoBlackwellVariance` has
 conditional expectation given selection equal to the conditional variance of
-the estimator. The recommended default is `η = 0.5`.
+the estimator.
 
 Source: Z. Xie, W. Zhang, J. Wang, C. Wu, "Winner's Curse Free Robust Mendelian
 Randomization with Summary Data", Journal of the American Statistical Association
