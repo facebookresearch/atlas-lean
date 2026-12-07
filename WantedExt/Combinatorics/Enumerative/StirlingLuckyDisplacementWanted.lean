@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyUnluckyCar
 
@@ -59,18 +60,6 @@ Theorem 2.12 (`jis-2024-24.6.7-thm-18`). -/
 public theorem_wanted extremely_lucky_stirling_equiv_dyckWord (n : ℕ) :
     Nonempty ({w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} ≃
       {p : DyckWord // p.semilength = n})
-
-/-- **Extremely lucky Stirling permutations are counted by the Catalan numbers.** For every
-positive integer $n$, the number of Stirling permutations $w$ of order $n$ that are extremely
-lucky, that is, whose set $\mathrm{Lucky}(w)$ of lucky cars has exactly $n$ elements, is the
-Catalan number $C_n$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Corollary 2.14 (`jis-2024-24.6.7-cor-20`). -/
-public theorem_wanted card_extremely_lucky_stirling (n : ℕ) (hn : 1 ≤ n) :
-    Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} =
-      catalan n
 
 /-- **When $\{1, n - 1, 2n - 2\}$ is an admissible lucky set.** For every integer $n \ge 4$, the
 set $\{1, n - 1, 2n - 2\}$ is an $n$-admissible lucky set if and only if $n$ is even.
