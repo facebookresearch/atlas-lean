@@ -12,6 +12,9 @@ LICENSE file in the root directory of this source tree.
 Statements from Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024.
 
+`tsum_lucasPoly_even_pow_even_index` is proved in
+`MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsTsumLucasPolyEvenPowEvenIndex`.
+
 The Fibonacci polynomials `f_n(x)` (`f_0 = 0`, `f_1 = 1`) and Lucas polynomials `ℓ_n(x)`
 (`ℓ_0 = 2`, `ℓ_1 = x`), both with `g_{n+2} = x g_{n+1} + g_n`, are the existing
 `generalizedFibonacciPolynomial` sequences over `ℤ[X]`; `Δ² = x² + 4`. Real-variable statements
