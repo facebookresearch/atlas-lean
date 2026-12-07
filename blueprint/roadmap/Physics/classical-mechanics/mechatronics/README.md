@@ -10,6 +10,9 @@ A positioning stage has a motor, a transmission, a moving load, a sensor and a d
 ## Models and mathematical results
 
 - [A count-window error bound for encoder velocity](fixed-window-encoder-speed-error-bound.md)
+- [Model](model.md)
+- [Encoder Displacement](encoder-displacement.md)
+- [Armature equation](armature-equation.md)
 - [Benchtop positioning stage with a geared DC motor and incremental encoder](benchtop-positioning-stage-model.md)
 - [Fixed-window incremental encoder speed estimate](fixed-window-incremental-encoder-speed-estimate.md)
 - [Joint torque limits as intervals of path acceleration](actuator-torque-limits-along-a-prescribed-path.md)
