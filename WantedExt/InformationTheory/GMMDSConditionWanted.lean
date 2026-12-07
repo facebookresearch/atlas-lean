@@ -26,8 +26,9 @@ def IsMDSGenerator {F : Type*} [Field F] {k n : ℕ}
   exact Module.finrank F (LinearCode.ofGenerator G) = k ∧
     (LinearCode.ofGenerator G).minDist = ((n - k + 1 : ℕ) : ℕ∞)
 
-/-- The generic matrix attaining `Z`: prescribed entries are zero, and every other entry is
-an independent indeterminate in the field of rational functions over `F`. -/
+/-- **Generic matrix with prescribed zeros.** The generic matrix attaining `Z`: prescribed entries
+are zero, and every other entry is an independent indeterminate in the field of rational functions
+over `F`. -/
 noncomputable def genericMatrix (F : Type*) [Field F] {k n : ℕ}
     (Z : Fin k → Finset (Fin n)) :
     Matrix (Fin k) (Fin n) (FractionRing (MvPolynomial (Fin k × Fin n) F)) :=
