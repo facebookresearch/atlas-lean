@@ -256,7 +256,7 @@ theorem anonymousReserveRevenue_cutoff_eq_benchmark [Nonempty (Fin n)] (ha : 0 �
 
 /-- For `0 ≤ a < b`, `g` continuous on `[a, b]` and positive at every point of `[a, b]`,
 `∫_a^b g = 1`, and a nondecreasing virtual value: the density optimum belongs to
-`optimalSupportRevenueSet`, realized by the cutoff reserve auction on the carriers `[a, b]`. -/
+`optimalSupportRevenueSet (iidLawIcc n g a b)`. -/
 theorem optimalIcc_mem_optimalSupportRevenueSet (ha : 0 ≤ a) (hab : a < b)
     (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b)) :
@@ -287,10 +287,8 @@ theorem isGreatest_optimalSupportRevenueSet_Icc (ha : 0 ≤ a) (hab : a < b)
 
 /-- Let the independent buyers share a density `g` on `[a, b]`, with `0 ≤ a < b`, continuous and
 positive everywhere on that closed interval and of mass one. Suppose the virtual value is
-nondecreasing on `[a, b]`. The carrier optimum on these marginals equals the integral of the
-virtual-score
-auction's signed total payment under the product law. The equality is obtained from an attained
-greatest element, not from assigning a finite value to an unbounded real supremum. -/
+nondecreasing on `[a, b]`. Then `optimalSupportRevenue (iidLawIcc n g a b)` equals the integral of
+the virtual-score auction's signed total payment under the product law. -/
 theorem optimalSupportRevenue_iidLawIcc_eq (ha : 0 ≤ a) (hab : a < b)
     (hgc : ContinuousOn g (Icc a b)) (hgpos : ∀ t ∈ Icc a b, 0 < g t)
     (hg1 : ∫ t in a..b, g t = 1) (hreg : MonotoneOn (virtualValue g a b hg1) (Icc a b)) :
@@ -303,8 +301,7 @@ theorem optimalSupportRevenue_iidLawIcc_eq (ha : 0 ≤ a) (hab : a < b)
 positive everywhere on that closed interval and of mass one. Suppose the virtual value is
 nondecreasing on `[a, b]`. For at least one buyer, the anonymous-reserve benchmark equals
 `ENNReal.ofReal` of
-the optimum over support-admissible mechanisms. The equality uses the density tie comparison;
-it does not extend that comparison to laws with atoms. -/
+the optimum over support-admissible mechanisms. This theorem does not cover laws with atoms. -/
 theorem anonymousReserveBenchmark_eq_ofReal_optimalSupportRevenue_Icc [Nonempty (Fin n)]
     (ha : 0 ≤ a) (hab : a < b) (hgc : ContinuousOn g (Icc a b))
     (hgpos : ∀ t ∈ Icc a b, 0 < g t) (hg1 : ∫ t in a..b, g t = 1)
