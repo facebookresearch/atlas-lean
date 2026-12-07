@@ -5,6 +5,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 ## Reading order
 
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Carbohydrate conversions](carbohydrate-conversions/README.md): net reactions that turn sugars and related compounds into intermediates of the central pathways.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
