@@ -2180,6 +2180,7 @@
   "WantedExt/GraphTheory/EvenHoleFreeBisimplicialAIMCombinatoricsProblem277Wanted": {"to": "GraphTheory/graph-coloring", "title": "Even-hole-free graphs"},
   "WantedExt/GraphTheory/EvenHoleFreeChromaticAIMCombinatoricsProblem276Wanted": {"to": "GraphTheory/graph-coloring", "title": "Even-hole-free graphs"},
   "WantedExt/GraphTheory/ExplicitLosslessExpandersWanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graphs"},
+  "WantedExt/GraphTheory/ExtremalSampledOrdersWanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
   "WantedExt/GraphTheory/FiniteSubgraphChromaticGrowthErdosProblem110Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/FolkmanGraphExistsErdosProblem582Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Folkman graphs"},
   "WantedExt/GraphTheory/GroneMerrisLaplacianMajorizationAIMLinearAlgebraProblem18Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Spectral inequalities for graphs"},
