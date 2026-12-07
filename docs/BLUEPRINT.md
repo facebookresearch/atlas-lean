@@ -1140,6 +1140,23 @@ batch's pull request lands with a merge commit, as the merge queue lands it,
 never squashed or rebased: the tools read a pull request's head as the second
 parent of the merge that landed it.
 
+**Merged-PR lists.** `make` and `verify` find the pull requests a batch's range
+merged, whose descriptions give `Place:` lines and `Graph:` claims, from the
+merge queue's merges on `main`'s first-parent history, `Merge pull request #N
+from …`. A `main` that merges some pull requests otherwise, as a squash of one
+parent or within a merge of integrated trees, needs `--merged merged.json`
+with both commands: a list of every pull request the range merged, each with
+its number, its commit, whose change from its first parent is the pull
+request's own, and its kind, `merge`, `squash` or `fix-squash`, oldest first,
+for the commit the batch is made on. `python3 scripts/merged_list.py <base>
+<head>` writes it from git's history alone, so that a reviewer can regenerate
+it and compare. The list can only add pull requests: both commands refuse one
+that leaves out or renumbers a merge queue's merge on the first-parent
+history, that names a commit outside the range, a number or a commit twice, a
+`merge` that is not that pull request's merge or a squash of more than one
+parent, or that lists a commit after one of its descendants. `verify` must be
+given the list `make` took.
+
 ### Mathlib-credited pages
 
 A page may state a Mathlib declaration instead of an ATLAS one when the wiki
