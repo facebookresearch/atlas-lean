@@ -29,7 +29,8 @@ product appear in the square of a group element.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.10 (V. V.
-Bludov). UnsolvedMath record UM-00700928 (`KOU-13.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Bludov). UnsolvedMath record UM-00700928 (`KOU-13.10`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Derived length `k` is read as `G⁽ᵏ⁾ = 1` (at most `k`), which is equivalent: a bound for exact
 lengths can be made monotone. `A` generates `G`; the subsets of `A` of size at most `f(k)` are

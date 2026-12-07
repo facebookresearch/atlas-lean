@@ -2,7 +2,9 @@
 
 The *van Emde Boas layout* of a complete binary tree of height $h$ stores it in a contiguous array as follows: cut the tree at depth $\lfloor h/2 \rfloor$ into a *top tree* consisting of the top $\lfloor h/2 \rfloor$ levels and the *bottom trees* below it; lay out the top tree recursively, followed by the bottom trees laid out recursively in left-to-right order. A tree of height $1$ is a single node, laid out trivially. Prokop states the cut as giving at most $2^{\lfloor h/2 \rfloor}$ bottom subtrees of height at most $\lceil h/2 \rceil$; for a complete binary tree of height $h$ (height counting levels) both hold with equality: there are exactly $2^{\lfloor h/2 \rfloor}$ bottom trees, each of height $h - \lfloor h/2 \rfloor = \lceil h/2 \rceil$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The ideal-cache model](../cache-oblivious-algorithms/the-ideal-cache-model.md)
 

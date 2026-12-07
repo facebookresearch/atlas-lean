@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -448,13 +448,23 @@ private theorem min_card_le (S S' : Finset ℕ) (t : ℕ) (h1 : ∀ x ∈ S, x <
         split_ifs at hxy <;> omega
     omega
 
+/-- Assume `i ≠ c`. Suppose `a - single l 1 ∈ D` for every `a ∈ A` and every `l` with
+`1 ≤ a l`. If `x ∈ J i c A (key i c u)`, `1 ≤ mv i c u x l`,
+`mv i c u x - single l 1 = mv i c v x'`, and `x ≤ u i + u c` implies `x' ≤ v i + v c`, then
+`x' ∈ J i c D (key i c v)`. -/
+private theorem sub_single_mem_J {A D : Finset (Fin (n + 1) →₀ ℕ)}
+    (hAD : ∀ a ∈ A, ∀ l : Fin (n + 1), 1 ≤ a l → a - Finsupp.single l 1 ∈ D)
+    {u v : Fin (n + 1) →₀ ℕ} {x x' : ℕ} {l : Fin (n + 1)} (hx : x ∈ J i c A (key i c u))
+    (hl : 1 ≤ mv i c u x l) (heq : mv i c u x - Finsupp.single l 1 = mv i c v x')
+    (hx' : x ≤ u i + u c → x' ≤ v i + v c) : x' ∈ J i c D (key i c v) := by
+  rw [mem_J, key_apply_c hic, mv_key hic] at hx ⊢
+  exact ⟨hx' hx.1, heq ▸ hAD _ hx.2 l hl⟩
+
 private theorem sub_single_mem_comp {A D : Finset (Fin (n + 1) →₀ ℕ)}
     (hAD : ∀ a ∈ A, ∀ l : Fin (n + 1), 1 ≤ a l → a - Finsupp.single l 1 ∈ D)
     {u : Fin (n + 1) →₀ ℕ} (hu : u ∈ comp i c A) (l : Fin (n + 1)) (hl : 1 ≤ u l) :
     u - Finsupp.single l 1 ∈ comp i c D := by
   rw [mem_comp_iff hic] at hu ⊢
-  have hmem : ∀ x ∈ J i c A (key i c u), x ≤ u i + u c ∧ mv i c u x ∈ A := fun x hx => by
-    have := (mem_J i c).1 hx; rw [key_apply_c hic, mv_key hic] at this; exact this
   by_cases hli : l = i
   · subst hli
     have e1 : (u - Finsupp.single l 1 : Fin (n + 1) →₀ ℕ) l = u l - 1 := by simp
@@ -464,11 +474,8 @@ private theorem sub_single_mem_comp {A D : Finset (Fin (n + 1) →₀ ℕ)}
       refine Finset.card_le_card_of_injOn (fun x => x - 1) (fun x hx => ?_) ?_
       · rw [Finset.coe_erase, Set.mem_sdiff, Finset.mem_coe, Set.mem_singleton_iff] at hx
         obtain ⟨hx, hx0⟩ := hx
-        obtain ⟨hxle, hxA⟩ := hmem x hx
-        rw [Finset.mem_coe, mem_J, key_apply_c hic, mv_key hic]
-        refine ⟨by rw [Finsupp.tsub_apply, Finsupp.tsub_apply]; simp [hic]; omega, ?_⟩
-        have := hAD _ hxA l (by rw [mv_apply_i]; omega)
-        rwa [mv_sub_single_i hic u x (by omega) hl] at this
+        exact sub_single_mem_J hic hAD hx (by rw [mv_apply_i]; omega)
+          (mv_sub_single_i hic u x (by omega) hl) fun hxle => by simp [hic]; omega
       · intro x hx y hy hxy
         rw [Finset.coe_erase, Set.mem_sdiff, Finset.mem_coe, Set.mem_singleton_iff] at hx hy
         simp only at hxy
@@ -482,27 +489,18 @@ private theorem sub_single_mem_comp {A D : Finset (Fin (n + 1) →₀ ℕ)}
     have key_le : min (J i l A (key i l u)).card (u i + u l) ≤
         (J i l D (key i l (u - Finsupp.single l 1))).card := by
       refine min_card_le _ _ (u i + u l) (fun x hx hxt => ?_) (fun x hx hx1 => ?_)
-      · obtain ⟨-, hxA⟩ := hmem x hx
-        rw [mem_J, key_apply_c hic, mv_key hic]
-        refine ⟨by rw [Finsupp.tsub_apply, Finsupp.tsub_apply]; simp [Ne.symm hic]; omega, ?_⟩
-        have := hAD _ hxA l (by rw [mv_apply_c hic]; omega)
-        rwa [mv_sub_single_c hic u x hl] at this
-      · obtain ⟨hxle, hxA⟩ := hmem x hx
-        rw [mem_J, key_apply_c hic, mv_key hic]
-        refine ⟨by rw [Finsupp.tsub_apply, Finsupp.tsub_apply]; simp [Ne.symm hic]; omega, ?_⟩
-        have := hAD _ hxA i (by rw [mv_apply_i]; omega)
-        rwa [mv_sub_single_i' hic u x hx1 hl] at this
+      · exact sub_single_mem_J hic hAD hx (by rw [mv_apply_c hic]; omega)
+          (mv_sub_single_c hic u x hl) fun _ => by simp [Ne.symm hic]; omega
+      · exact sub_single_mem_J hic hAD hx (by rw [mv_apply_i]; omega)
+          (mv_sub_single_i' hic u x hx1 hl) fun hxle => by simp [Ne.symm hic]; omega
     have : u i < u i + u l := by omega
     omega
   · have e1 : (u - Finsupp.single l 1 : Fin (n + 1) →₀ ℕ) i = u i := by simp [hli]
     rw [e1]
     have : (J i c A (key i c u)).card ≤ (J i c D (key i c (u - Finsupp.single l 1))).card := by
       refine Finset.card_le_card fun x hx => ?_
-      obtain ⟨hxle, hxA⟩ := hmem x hx
-      rw [mem_J, key_apply_c hic, mv_key hic]
-      refine ⟨by rw [Finsupp.tsub_apply, Finsupp.tsub_apply]; simp [hli, hlc]; omega, ?_⟩
-      have := hAD _ hxA l (by rw [mv_apply_ne hli hlc]; exact hl)
-      rwa [mv_sub_single_ne hic hli hlc u x] at this
+      exact sub_single_mem_J hic hAD hx (by rw [mv_apply_ne hli hlc]; exact hl)
+        (mv_sub_single_ne hic hli hlc u x) fun hxle => by simp [hli, hlc]; omega
     omega
 
 private theorem card_Bplus_le_comp (W e : ℕ) (X : Finset (Fin (n + 1) →₀ ℕ)) (hiW : (i : ℕ) < W)
