@@ -265,9 +265,7 @@ Blasiak, Church, Cohn, Grochow, Naslund, Sawin and Umans (Discrete Anal. 2017:3,
 arXiv:1605.06702v3, §1) prove: "There exists an absolute constant
 $\delta = 2\varepsilon = 0.05663\dots$ such that if $H \cong (\mathbb{Z}/q\mathbb{Z})^n$ for some
 prime power $q$, then every tricolored sum-free set in $H$ has size at most
-$3 \cdot |H|^{1-\frac{\delta}{\log q}}$." That a set $S$ as above with no multicolored sunflower is
-tricolored sum-free ($x_a + y_b + z_c = 0$ only for $a = b = c$), so that this bound gives the
-statement, is our step.
+$3 \cdot |H|^{1-\frac{\delta}{\log q}}$."
 
 Source: N. Alon, A. Shpilka and C. Umans, On sunflowers and matrix multiplication, 2012 IEEE 27th
 Conference on Computational Complexity (CCC 2012), 214–223, https://doi.org/10.1109/CCC.2012.26,

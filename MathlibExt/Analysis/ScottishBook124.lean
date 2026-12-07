@@ -317,14 +317,10 @@ The upper limit $x$ in place of the posed upper limit $1$, and the integrability
 $f \equiv 1$ and the nonzero function $y(t) = t - 1/2$ satisfy the equation with the posed upper
 limit $1$, and that they do not satisfy it with upper limit $x$ for every $x \in [0, 1]$.
 
-E. C. Titchmarsh's convolution theorem implies the statement; that deduction is ours.
-
 Source: J. Marcinkiewicz, Problem 124 of the Scottish Book, typescript PDF p. 58, printed p. 55; R.
 D. Mauldin (ed.), The Scottish Book. Mathematics from the Scottish Café, Birkhäuser, Boston, 1981,
 pp. 211–212, as reported in N. Kuznetsov, The legacy of Józef Marcinkiewicz: four hallmarks of
-genius, arXiv:1910.03480v2 (24 January 2020), p. 2, https://arxiv.org/abs/1910.03480v2; E. C.
-Titchmarsh, The zeros of certain integral functions, Proc. London Math. Soc. s2-25 (1926), 283–302,
-https://doi.org/10.1112/plms/s2-25.1.283.
+genius, arXiv:1910.03480v2 (24 January 2020), p. 2, https://arxiv.org/abs/1910.03480v2.
 -/
 theorem marcinkiewicz124_holds : ScottishBookProblem124Claim := by
   intro f hf hf0 y hy hzero

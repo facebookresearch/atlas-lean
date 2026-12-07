@@ -361,9 +361,7 @@ $m/2 - cm$ elements.
 erdosproblems.com/750 poses: "Let $f(m)$ be some function such that $f(m)\to \infty$ as
 $m\to \infty$. Does there exist a graph $G$ of infinite chromatic number such that every subgraph on
 $m$ vertices contains an independent set of size at least $\frac{m}{2}-f(m)$?" That $f$ takes
-nonnegative values, as in (i), is our reading, and a forced one: for a real-valued $f$ with
-$f(1) < -1/2$ no graph has the property asked for, since a single vertex contains no independent set
-of size at least $1/2 - f(1) > 1$.
+nonnegative values, as in (i), is our reading, and a forced one.
 
 The page also writes: "In [Er69b] Erdős conjectures this for $f(m)=\epsilon m$ for any fixed
 $\epsilon>0$. This follows from a result of Erdős, Hajnal, and Szemerédi [EHS82], as described by
