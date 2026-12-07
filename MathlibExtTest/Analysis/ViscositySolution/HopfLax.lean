@@ -73,3 +73,40 @@ example (c : ℝ) (x : Plane) :
   have h := hopfLax_isViscositySolution (fun p : Dual => ‖p‖ ^ 2) quadratic_convex
     quadratic_superlinear (fun _ => c) ⟨0, LipschitzWith.const c⟩ ⟨|c|, fun _ => le_rfl⟩
   exact h.2 x
+
+private noncomputable def tracePoint : Plane := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
+
+-- The spatial points may vary as the times approach zero from above. The limit at this point
+-- is 1, in contrast to the raw zero-time infimum, which is 0.
+example (x : ℕ → Plane) (t : ℕ → ℝ) (hx : Tendsto x atTop (𝓝 tracePoint))
+    (ht : Tendsto t atTop (𝓝 0)) (htpos : ∀ᶠ n in atTop, 0 < t n) :
+    let g : Plane → ℝ := fun y => min ‖y‖ 1
+    let L : Plane → ℝ := fun v => ⨆ p : Dual, (p v - ‖p‖ ^ 2)
+    let u : Plane × ℝ → ℝ := fun q => ⨅ y : Plane, q.2 * L (q.2⁻¹ • (q.1 - y)) + g y
+    Tendsto (fun n => u (x n, t n)) atTop (𝓝 1) ∧ u (tracePoint, 0) = 0 := by
+  let g : Plane → ℝ := fun y => min ‖y‖ 1
+  let L : Plane → ℝ := fun v => ⨆ p : Dual, (p v - ‖p‖ ^ 2)
+  let u : Plane × ℝ → ℝ := fun q => ⨅ y : Plane, q.2 * L (q.2⁻¹ • (q.1 - y)) + g y
+  change Tendsto (fun n => u (x n, t n)) atTop (𝓝 1) ∧ u (tracePoint, 0) = 0
+  have hg0 (y : Plane) : 0 ≤ g y := le_min (norm_nonneg y) zero_le_one
+  have hgb : ∀ y, |g y| ≤ 1 := fun y => by
+    rw [abs_of_nonneg (hg0 y)]
+    exact min_le_right _ _
+  have hpoint : g tracePoint = 1 := by simp [g, tracePoint]
+  constructor
+  · have h := hopfLax_isViscositySolution (fun p : Dual => ‖p‖ ^ 2) quadratic_convex
+      quadratic_superlinear g ⟨1, clipped_norm_lipschitz⟩ ⟨1, hgb⟩
+    have htrace : Tendsto u (𝓝[univ ×ˢ Ioi 0] (tracePoint, 0)) (𝓝 (g tracePoint)) := h.2 _
+    have hpath : Tendsto (fun n => (x n, t n)) atTop
+        (𝓝[(univ : Set Plane) ×ˢ Ioi (0 : ℝ)] (tracePoint, 0)) :=
+      tendsto_nhdsWithin_iff.2 ⟨hx.prodMk_nhds ht, htpos.mono (fun _ hn => ⟨mem_univ _, hn⟩)⟩
+    rw [hpoint] at htrace
+    exact htrace.comp hpath
+  · have hb : BddBelow (range g) := by
+      refine ⟨0, ?_⟩
+      rintro _ ⟨y, rfl⟩
+      exact hg0 y
+    have hz : g 0 = 0 := by simp [g]
+    change (⨅ y : Plane, (0 : ℝ) * L ((0 : ℝ)⁻¹ • (tracePoint - y)) + g y) = 0
+    simp only [zero_mul, zero_add]
+    exact le_antisymm ((ciInf_le hb (0 : Plane)).trans_eq hz) (le_ciInf hg0)

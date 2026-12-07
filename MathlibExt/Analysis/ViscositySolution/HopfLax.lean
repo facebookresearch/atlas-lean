@@ -176,17 +176,22 @@ private theorem derivative_split (p : E × ℝ →L[ℝ] ℝ) (v : E) :
     p (v, 1) = p ((0, 1) + (v, 0)) := congrArg p h
     _ = _ := by rw [map_add] <;> rfl
 
-/-- **The Hopf–Lax formula** (Hopf 1965, Lax 1957; Calder, *Lecture notes on viscosity
-solutions*, 2024, §6.2, which defers the full proof to Evans, *Partial Differential Equations*,
-Chapter 10). Let `H` be a convex superlinear Hamiltonian on the dual `E*` of a
-finite-dimensional real inner product space (`H(p)/‖p‖ → ∞`), `L(v) = sup_p (p v - H(p))` its
-Legendre transform, and `g` bounded and Lipschitz. Then
+/-- **The Hopf–Lax formula** (Hopf 1965, Lax 1957; J. Calder, *Lecture notes on viscosity
+solutions*, version of 30 July 2024, §6.2, which defers the full proof to Evans, *Partial
+Differential Equations*, Chapter 10). Let `E` be a finite-dimensional real inner product space,
+`H` a convex real-valued Hamiltonian on its continuous dual with `H(p)/‖p‖ → ∞` as `‖p‖ → ∞`,
+`L(v) = sup_p (p v - H(p))` its Legendre transform, and `g : E → ℝ` bounded and Lipschitz.
+For positive times the real-valued formula
 `u(x, t) = inf_y (t L((x - y)/t) + g(y))`
-is a viscosity solution of `u_t + H(D_x u) = 0` on `E × (0, ∞)` (the gradient of a function on
-`E × ℝ` is a functional `p`, with time component `p (0, 1)` and space component `p ∘ inl`), and
-`u(x, t) → g(x)` as `(x', t) → (x, 0)` with `t > 0`. Under these hypotheses `L` and `u` are real
-valued. Calder also states that `u` is the unique viscosity solution; uniqueness is not part of
-this statement. -/
+is a viscosity solution of `u_t + H(D_x u) = 0` on `E × (0, ∞)`. The derivative of a test
+function on `E × ℝ` is a functional `p`, with time component `p (0, 1)` and space component
+`p ∘ inl`.
+
+For every `x ∈ E`, the joint initial trace is `u(x', t) → g(x)` as `(x', t) → (x, 0)` with `t > 0`.
+Thus the positive-time solution extends continuously to `t = 0` by assigning the value `g(x)`.
+By contrast, evaluating the raw Lean formula at time zero makes its action term vanish, so it
+returns `inf_y g(y)`, independent of `x`, which need not equal `g(x)`. Calder also states uniqueness
+of the viscosity solution; uniqueness is not part of this theorem. -/
 theorem hopfLax_isViscositySolution (H : (E →L[ℝ] ℝ) → ℝ) (hconv : ConvexOn ℝ univ H)
     (hsuper : Tendsto (fun p => H p / ‖p‖) (cocompact (E →L[ℝ] ℝ)) atTop)
     (g : E → ℝ) (hgLip : ∃ K, LipschitzWith K g) (hgb : ∃ C, ∀ x, |g x| ≤ C) :
