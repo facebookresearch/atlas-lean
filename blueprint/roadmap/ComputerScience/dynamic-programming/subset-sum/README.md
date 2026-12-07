@@ -18,3 +18,10 @@
 - [Polynomial event bound for exact subset sum with polynomially bounded inputs](exact-subset-sum-time-le-of-values-le-po.md)
 - [Optimality of exact subset sum](exact-subset-sum-optimal.md)
 - [Optimality of exact subset sum for distinct positive inputs](exact-subset-sum-optimal-of-positive.md)
+
+## Coalition counts and voting power
+
+- [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
+- [Include–exclude recurrence for coalition counts by size and weight](include-exclude-recurrence-for-coalition-counts.md)
+- [Pivotal coalitions of each size from the coalition counts](pivotal-coalitions-of-each-size-from-coalition-counts.md)
+- [Exact Shapley–Shubik power from the coalition counts](shapley-shubik-power-from-coalition-counts.md)

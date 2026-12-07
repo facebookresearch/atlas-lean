@@ -18,13 +18,13 @@ $$D > D_c = \bigl(\sqrt{F - G} + \sqrt{F}\bigr)^2.$$
 
 Writing $F' = F - 1$ and $G' = G - 1$, the only kinetic requirement is $F' > G' > 0$; any $D > D_c$ gives a nonempty band, and a long enough domain then contains an unstable mode.
 
-## Depends on
-
-- [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
-
 ## Expansion
 
 The rescaled Jacobian is $\begin{pmatrix} 1 & 1 \\ -F & -G \end{pmatrix}$. Stability without diffusion needs trace $1 - G < 0$ and determinant $F - G > 0$. Since $\operatorname{tr}(J - k^2\operatorname{diag}(1,D)) = 1 - G - (1 + D)k^2 < 0$, a mode is unstable exactly when $h(k^2) < 0$, and $h$ takes a negative value at some $k^2 > 0$ iff its vertex $k^2 = (D - G)/(2D)$ is positive and its discriminant is positive. The classical diffusion condition $D_v f_u + D_u g_v > 2\sqrt{D_u D_v (f_u g_v - f_v g_u)}$ becomes $D - G > 2\sqrt{D(F - G)}$, equivalently $(\sqrt{D} - \sqrt{F - G})^2 > F$ with $\sqrt{D} > \sqrt{F-G}$, which is $\sqrt{D} > \sqrt{F - G} + \sqrt{F}$. In words, inhibition of the inhibitor by the activator must exceed self-inhibition, which must exceed self-activation.
+
+Statement prerequisites:
+
+- [Diffusion-driven instability (Turing 1952)](../turing-patterns-and-diffusion-driven-instability/turing-instability.md)
 
 ## Sources
 

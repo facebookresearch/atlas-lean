@@ -55,3 +55,4 @@
 - [For σ, γ > 0 and β ≥ 0, F − V is Hurwitz exactly when β < γ](is-hurwitz-iff.md)
 - [For σ, γ > 0 and β ≥ 0, F − V has an eigenvalue with Re > 0 iff β > γ](exists-re-pos-iff.md)
 - [Herd immunity threshold under gamma-distributed susceptibility or connectivity](heterogeneous-susceptibility-herd-immunity-threshold.md)
+- [SEIR models with exposed-stage transmission and quarantine](seir-models-with-exposed-stage-transmission-and-quarantine/README.md)

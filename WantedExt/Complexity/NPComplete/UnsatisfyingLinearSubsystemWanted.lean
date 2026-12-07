@@ -23,10 +23,9 @@ doi:10.1016/S0304-3975(97)00115-1 (approximability of Min ULR).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumWeightSolutionToLinearEquationsWanted
+public import CSLibExt.Complexity.NPComplete.UnsatisfyingLinearSubsystemDefs
 
 @[expose] public section
 
@@ -52,7 +51,7 @@ homogeneous equations `x = 0` satisfies every equation, so the affine system `Ax
 formulation stated here. Membership in NP: a certificate is the set of satisfied equations, whose
 solvability over `ℚ` is decided in polynomial time by Gaussian elimination.
 
-The system is the instance type of `MinimumWeightSolutionToLinearEquationsWanted`, reused: the
+The system is the instance type of `MinimumWeightSolutionToLinearEquationsDefs`, reused: the
 number `n` of variables, the list of equations `(a, β)` (row `a` of `A` as `n` encoded integers,
 right-hand side `β`), and the bound `K`; each integer is a pair of naturals
 `(positive part, negative part)` decoded by `intOf`, as in `ZeroOneILPWanted`. `m` is the length
@@ -62,42 +61,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The value `a · x` of the left-hand side of the equation with row `a` at `x`. -/
-def rowValue {n : ℕ} (a : List (ℕ × ℕ)) (x : Fin n → ℚ) : ℚ :=
-  ∑ j : Fin n, (intOf (a.getD j (0, 0)) : ℚ) * x j
+/-- **UNSATISFYING LINEAR SUBSYSTEM belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unsatisfyingLinearSubsystem_mem_NP :
+    unsatisfyingLinearSubsystemDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every row has `n` entries, and `0 < K ≤ m`. -/
-def WellFormed (i : MinimumWeightSolutionToLinearEquationsInstance) : Prop :=
-  (∀ e ∈ i.2.1, e.1.length = i.1) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
+/-- **SAT reduces to UNSATISFYING LINEAR SUBSYSTEM.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some rational `x` leaves at most `K` equations unsatisfied: the equations `(a, β)` with
-`a · x ≠ β` number at most `K`. -/
-def UnsatisfyingLinearSubsystemFeasible (i : MinimumWeightSolutionToLinearEquationsInstance) :
-    Prop :=
-  ∃ x : Fin i.1 → ℚ, (i.2.1.filter fun e => rowValue e.1 x ≠ intOf e.2).length ≤ i.2.2
-
-open Classical in
-/-- UNSATISFYING LINEAR SUBSYSTEM as a decision problem over bitstrings. -/
-noncomputable def unsatisfyingLinearSubsystemDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumWeightSolutionToLinearEquationsInstance) x with
-  | some i => decide (WellFormed i ∧ UnsatisfyingLinearSubsystemFeasible i)
-  | none => false
-
-/-- **UNSATISFYING LINEAR SUBSYSTEM is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-UNSATISFYING LINEAR SUBSYSTEM; Amaldi and Kann (1995). -/
-public theorem_wanted unsatisfyingLinearSubsystem_npComplete :
-    unsatisfyingLinearSubsystemDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unsatisfyingLinearSubsystemDec
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM UNSATISFYING LINEAR SUBSYSTEM;
+Amaldi and Kann (1995). -/
+public theorem_wanted satDec_polyManyOneRed_unsatisfyingLinearSubsystem :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unsatisfyingLinearSubsystemDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnsatisfyingLinearSubsystem
