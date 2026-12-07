@@ -1,3 +1,16 @@
 # Clonal fitness inference from mutation trees
 
+- [Position](position.md)
+- [Compatible](compatible.md)
+- [Ancestors](ancestors.md)
+- [Birth Time](birth-time.md)
+- [Fitness Estimate](fitness-estimate.md)
+- [Rate Likelihood](rate-likelihood.md)
+- [Next Time](next-time.md)
+- [Two Clone Path](two-clone-path.md)
+- [Heuristic Fit](heuristic-fit.md)
+- [Before Birth](before-birth.md)
+- [Interval Model](interval-model.md)
+- [Mutation Likelihood](mutation-likelihood.md)
+- [Mutation Log Likelihood](mutation-log-likelihood.md)
 - [Closed-form clone fitness from mutation order under replicator dynamics](closed-form-clone-fitness-from-mutation-order-under-replicator-dynamics.md)
