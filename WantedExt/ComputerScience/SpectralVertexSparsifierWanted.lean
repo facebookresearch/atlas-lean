@@ -29,9 +29,11 @@ noncomputable def schurComplementOnto {V : Type*} [Fintype V] [DecidableEq V]
   let LNT : Matrix N T ℝ := L.submatrix Subtype.val Subtype.val
   LTT - LTN * LNN⁻¹ * LNT
 
-/-- The two Loewner bounds defining a `(1 ± ε)` spectral vertex sparsifier. The endpoint
-maps of the candidate graph take values in the terminal subtype, so its vertex set is `T`.
-Loewner inequalities are expressed by positive semidefinite matrix differences. -/
+/-- Writing `S` for the Schur complement of the input Laplacian onto `T` and `L_H` for the
+Laplacian of the candidate graph, the candidate graph on `T` is a `(1 ± ε)` spectral vertex
+sparsifier when `(1 − ε) S ≼ L_H ≼ (1 + ε) S`. The endpoint maps of the candidate graph take
+values in the terminal subtype, so its vertex set is `T`. Loewner inequalities are expressed by
+positive semidefinite matrix differences. -/
 noncomputable def IsSpectralVertexSparsifier {V E F : Type*}
     [Fintype V] [Fintype E] [Fintype F]
     [DecidableEq V] [DecidableEq E] [DecidableEq F]

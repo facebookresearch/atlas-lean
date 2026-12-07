@@ -59228,7 +59228,7 @@
 "EndpointMapMultigraph.IsLaplacianFlow.not_tendsto_const_of_componentAverage_ne": "50d8ef268e35c1d7",
 "EndpointMapMultigraph.IsLaplacianFlow.tendsto_averageConsensusVector": "fca9905d04ffc6e8",
 "EndpointMapMultigraph.IsLaplacianFlow.vertexAverage_eq_initial": "64643e143fa06f6c",
-"EndpointMapMultigraph.IsSpectralVertexSparsifier": "a7842cec1bb849e6",
+"EndpointMapMultigraph.IsSpectralVertexSparsifier": "c187e8554be6bf7c",
 "EndpointMapMultigraph.IsUnitFlow": "ed9ad8abbe0005a5",
 "EndpointMapMultigraph.Separates": "587b80a82e7bfb96",
 "EndpointMapMultigraph.TriangleExpansion.Labels": "1892e8256058942d",
