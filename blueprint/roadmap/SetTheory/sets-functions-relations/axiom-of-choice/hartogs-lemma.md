@@ -1,10 +1,11 @@
 # Hartogs' lemma in ZF: for every set, some ordinal does not inject into it
 
-Use the first-order language of set theory with equality and membership, and Zermelo–Fraenkel set theory without the axiom of choice (ZF), including every instance of the separation and replacement schemata. ZF proves the sentence: for every set $X$ there is a von Neumann ordinal $\alpha$ such that no function from $\alpha$ to $X$ is injective. The least such ordinal, the *Hartogs number* of $X$, is the set of the von Neumann ordinals isomorphic to well-orderings of subsets of $X$; ZF proves that this set exists and is an ordinal by the power set, separation and replacement axioms. The statement is about derivability in ZF. The corresponding fact about ambient sets in classical foundations with choice is immediate, since the initial ordinal of the successor cardinal of $|X|$ does not inject into $X$; that ambient fact is not this node.
+Use the first-order language of set theory with equality and membership, and Zermelo–Fraenkel set theory without the axiom of choice (ZF), including every instance of the separation and replacement schemata. ZF proves the sentence: for every set $X$ there is a von Neumann ordinal $\alpha$ such that no function from $\alpha$ to $X$ is injective. One such ordinal is the set of the von Neumann ordinals isomorphic to well-orderings of subsets of $X$: ZF proves, by the power set, separation and replacement axioms, that this set exists, that it is a transitive set of von Neumann ordinals and so a von Neumann ordinal, and that no function from it to $X$ is injective. The statement is about derivability in ZF. The corresponding fact about ambient sets in classical foundations with choice is immediate, since the initial ordinal of the successor cardinal of $|X|$ does not inject into $X$; that ambient fact is not this node.
 
 ## Depends on
 
-- First-order set language, the ZF axioms with the separation and replacement schemata and their deductive system; von Neumann ordinals, well-orderings and injective functions defined inside ZF.
+- [Zermelo–Fraenkel set theory ZF as a first-order theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zf-axioms.md)
+- Von Neumann ordinals, well-orderings and injective functions defined inside ZF.
 
 ## Proof depends on
 
