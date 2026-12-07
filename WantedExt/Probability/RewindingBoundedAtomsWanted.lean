@@ -27,9 +27,8 @@ samples an answer from `answer s t`. A run succeeds when `ok s t a` is true. If 
 samples its own challenge and a fresh answer conditional on that challenge.
 
 For uniform challenges, `κ = 1 / Fintype.card T` gives `ε ^ 2 - ε / Fintype.card T ≤ δ`.
-The atom bound is conditional on each state; a bound on the unconditional challenge law does
-not suffice. As in the discrete framework, the state and answer laws are arbitrary `PMF`s;
-only the challenge type is required to be finite.
+As in the discrete framework, the state and answer laws are arbitrary `PMF`s; only the
+challenge type is required to be finite.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023,
 §19.1, Lemma 19.2 and Exercise 19.5(a), extended to state-dependent challenge laws by the
