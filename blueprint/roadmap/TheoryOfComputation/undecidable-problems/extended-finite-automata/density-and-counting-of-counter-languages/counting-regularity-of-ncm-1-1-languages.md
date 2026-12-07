@@ -2,13 +2,17 @@
 
 It is undecidable whether a given real-time nondeterministic one-counter machine whose counter makes at most one reversal accepts a counting-regular language, and equally whether its complement is counting-regular.
 
-**Theorem.** It is undecidable, given a real-time machine $M$ in $\mathrm{NCM}(1, 1)$ (a [one-way nondeterministic one-counter machine](reversal-bounded-counter-machines.md) whose counter makes at most one reversal and which reads one input symbol at every move), whether $\overline{L(M)}$ is [counting-regular](counting-regular-and-slender-languages.md). It is also undecidable, given such an $M$, whether $L(M)$ is counting-regular.
+**Theorem.** It is undecidable, given a real-time machine $M$ in $\mathrm{NCM}(1, 1)$ (a [one-way nondeterministic one-counter machine](one-way-reversal-bounded-counter-machines.md) whose counter makes at most one reversal and which reads one input symbol at every move), whether $\overline{L(M)}$ is [counting-regular](counting-regular-and-slender-languages.md). It is also undecidable, given such an $M$, whether $L(M)$ is counting-regular.
 
 The machine built in the proof is $1$-reversal-bounded but not finitely ambiguous; the source proves the same undecidability for one-way $2$-ambiguous nondeterministic one-counter machines without a reversal bound (Theorem 30).
 
 ## Depends on
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Counting-regular languages](counting-regular-and-slender-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

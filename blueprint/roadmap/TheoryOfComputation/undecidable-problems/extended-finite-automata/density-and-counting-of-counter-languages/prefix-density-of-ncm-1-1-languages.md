@@ -8,7 +8,11 @@ For deterministic machines the problem is decidable: prefix-density is decidable
 
 ## Depends on
 
-- [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
+- [One-way reversal-bounded counter machines](one-way-reversal-bounded-counter-machines.md)
+- [Simulating reversals by one-reversal counters](simulating-reversals-by-one-reversal-counters.md)
+- [Emptiness is decidable for NCM machines](emptiness-is-decidable-for-ncm-machines.md)
+- [Inclusion and universality are decidable for DCM](inclusion-and-universality-are-decidable-for-dcm.md)
+- [Universality is undecidable for NCM(1, 1) machines](universality-is-undecidable-for-ncm-1-1-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
