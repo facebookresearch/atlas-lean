@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.RamseyTuranKFourErdosProblem615Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #615, https://www.erdosproblems.com/615 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006952 (`EP-615`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006952 (`EP-615`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The claim is required only for all sufficiently large `n` (weaker than for every `n`, so its
 refutation is stronger); `log` is the natural logarithm and `indepNum` is Mathlib's independence

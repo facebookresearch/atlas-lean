@@ -26,7 +26,7 @@ From `WantedExt/Combinatorics/CohenMacaulayPartitionabilityAMR156Problem0005Want
 
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 6 (Stanley–Garsia partitionability conjecture). UnsolvedMath record UM-00801179
-(`AMR-156-0005`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-156-0005`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Finite abstract simplicial complexes on the vertex set `ℕ`, links and reduced rational Betti numbers
 are those of `MathlibExt/Combinatorics/RationalSimplicialHomologyShared.lean`. Cohen–Macaulay over
