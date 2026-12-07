@@ -21,21 +21,30 @@ between form classes and proper ideal classes is
 for the maximal order.
 
 Oesterlé's Théorème 1 gives an effectively computable constant $C$ with
-$\vartheta(d) \log d \le C\, h(D)$ for every such $D$; his §5.1 states that $C = 7000$ is
-admissible, referring the computation to his announced article *Résolution effective du problème du
-nombre de classes des corps quadratiques imaginaires*. The proof applies Goldfeld's theorem to a
-modular form that Gross and Zagier showed to have an $L$-function vanishing to order at least $3$
-at $s = 1$.
+$\vartheta(d) \log d \le C\, h(D)$ for every such $D$
+([the bound up to a constant](oesterle-class-number-bound-effective.md)); his
+§5.1 states that $C = 7000$ is admissible for the modular form $f_1$ of his §4.3, referring the
+computation to his announced article *Résolution effective du problème du nombre de classes des corps
+quadratiques imaginaires*. His later survey (1988, II §9) gives the consequences
+$h(-d) = 3 \Rightarrow \log d \le 21000$ and $h(-d) = 5 \Rightarrow \log d \le 35000$.
 
 ## Expansion
 
-A good expansion has pages for Goldfeld's theorem, which turns a suitable modular form whose
-$L$-function vanishes to order at least $3$ at $s = 1$ into an effective lower bound for $h(D)$ in
-terms of $\vartheta(|D|) \log |D|$ (Goldfeld 1976; Oesterlé §3 gives a simplified proof); for the
-elliptic curve of Gross and Zagier whose $L$-function vanishes to order $3$ at $s = 1$
-(Gross–Zagier, Chapter I, Proposition (7.4)), which provides that modular form (Oesterlé §4); and for the
-computation of the admissible constant $C = 7000$, which §5.1 defers to Oesterlé's announced
-article. Each page states its result precisely, with the locators below.
+This node is still to be broken down. A good expansion states and links:
+
+- the inequality with some constant,
+  [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md),
+  whose proof uses [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md),
+  [Goldfeld's conditions for newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md),
+  [Gross and Zagier's triple zero](../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md),
+  [the signs of quadratic twists](../../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md)
+  and the [split-prime bound](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md);
+- the value $C = 7000$: for the finitely many data $(M, \Psi)$ of §4.3, the constants $c_1, c_2, c_3$ of
+  §3.2, $c_4, c_5, c_6$ of Proposition 1 (with $c_5 = \frac{\pi}{12} N^{3/2}$ and
+  $c_1 = 2\pi \prod_{p \mid N} \frac{p}{p - 1} \iint_{D_0(N)} f(\tau) \overline{f(\tau)} \, |d\tau \wedge d\bar\tau|$ by §4.1),
+  the threshold $\lambda_0$ and the function $c_7(\lambda)$ of §3.5, made explicit and combined with the split
+  case $\log d \le h(D) \log 37 + \log 4$ into $C = 7000$. §5.1 refers this computation to Oesterlé's
+  announced article.
 
 ## Depends on
 
@@ -43,9 +52,14 @@ article. Each page states its result precisely, with the locators below.
 - [Fundamental imaginary quadratic discriminant](../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)
 - [Prime number](../../primes-primality/prime-number.md)
 
+## Proof depends on
+
+- [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md), whose constants the value $C = 7000$ evaluates
+
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, Théorème 1 (p. 310), §§1.2–1.3 (p. 311–312) and §5.1 (p. 321), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
 - Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [proof of Proposition 2.6, p. 615](https://doi.org/10.1017/S0305004125101825), which quotes the bound in this form.
-- D. Goldfeld, *The class number of quadratic fields and the conjectures of Birch and Swinnerton-Dyer*, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 3 (1976), 623–663.
-- B. Gross and D. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320, Chapter I, Proposition (7.4), p. 231 (the elliptic curve whose $L$-function vanishes to order $3$ at $s = 1$) and Theorem (8.1), p. 232 (the resulting class number estimate).
+- D. Goldfeld, *The class number of quadratic fields and the conjectures of Birch and Swinnerton-Dyer*, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 3 (1976), 623–663, Theorem 1 (p. 624), [https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/](https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/).
+- B. Gross and D. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320, Chapter I, Proposition (7.4), p. 231 (the elliptic curve whose $L$-function vanishes to order $3$ at $s = 1$) and Theorem (8.1), p. 232 (the resulting class number estimate), [https://doi.org/10.1007/BF01388809](https://doi.org/10.1007/BF01388809).
+- J. Oesterlé, *Le problème de Gauss sur le nombre de classes*, Enseign. Math. (2) 34 (1988), 43–67, II §9 (p. 66), [https://doi.org/10.5169/seals-56588](https://doi.org/10.5169/seals-56588).
