@@ -25115,6 +25115,7 @@
   "WantedExt/Analysis/Optimization/FletcherReevesWanted": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},
   "WantedExt/Analysis/Optimization/TrustRegionWanted": {"to": "Analysis/numerical-analysis", "title": "Trust-region methods"},
   "WantedExt/Analysis/PDE/EllipticRegularityWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of elliptic equations"},
+  "WantedExt/Analysis/PDE/FriedrichsSymmetricHyperbolicWanted": {"to": "Analysis/partial-differential-equations", "title": "Riemann problem for hyperbolic systems"},
   "WantedExt/Analysis/PDE/LaplaceMeanValueWanted": {"to": "Analysis/potential-theory", "title": "Maximum principle for harmonic functions"},
   "WantedExt/Analysis/ParabolicLiouvilleCriticalExponentOWR1050Problem012Wanted": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
   "WantedExt/Analysis/PathSignature/TreeLikeWanted": {"to": "Analysis/rough-paths-and-path-signatures", "title": "Tree-like paths and uniqueness of the signature"},
