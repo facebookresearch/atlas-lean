@@ -105,13 +105,18 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the standard `propext`, `Classical.choice` and `Quot.sound`. For a proof in
   this repository, that check is the axiom check of the required build; a proof
   elsewhere counts only when it is in a public library cited at a fixed
-  version, with a documented check that it proves the statement. Either way,
-  such a proof settles exactly the statement it proves: when its Lean form is
-  narrower than the page's statement, such as a special case or a restricted
-  class, the page says that the statement is solved in that form only, and a
-  refutation likewise settles only the form it refutes; when that form is a
-  special case of the page's statement, the statement's refutation is a
-  consequence (below). Other unrefereed work (a preprint, report, draft,
+  version, with a documented check, a comparator or kernel check, that the
+  proof proves a named Lean statement, such as Mathlib's `RiemannHypothesis`.
+  Either way, such a proof settles exactly the statement it proves: when its
+  Lean form is narrower than the page's statement, such as a special case or a
+  restricted class, the page says that the statement is solved in that form
+  only, and a refutation likewise settles only the form it refutes; when that
+  form is a special case of the page's statement, the statement's refutation is
+  a consequence (below). When the Lean statement proved differs in form from
+  the page's statement or from the library's Lean statement of it, such as a
+  `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
+  statement was proved, unless the two are shown equivalent in Lean or by a
+  settling source. Other unrefereed work (a preprint, report, draft,
   manuscript, submission under review, online answer, blog post or talk), an
   open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
   Notebook settle nothing, at any version, though a page may cite them beside a
