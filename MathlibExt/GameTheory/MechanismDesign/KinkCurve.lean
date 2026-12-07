@@ -36,8 +36,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-- **A selling quantile identified by maximality.** If `q ∈ [0, 1]` sells at `p` and every larger
-quantile in `[0, 1]` does not, `sellQuantile r p = q`. -/
+/-- **A selling quantile identified by maximality.** Assume `r(0) ≥ 0`. If `q ∈ [0, 1]` sells at
+`p` (`p * q ≤ r q`) and every larger quantile `x ∈ [0, 1]` satisfies `r x < p * x`, then
+`sellQuantile r p = q`. -/
 theorem sellQuantile_eq_of_forall_lt (h0 : 0 ≤ r 0) {p q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1)
     (hsell : p * q ≤ r q) (hmax : ∀ x ∈ Icc (0 : ℝ) 1, q < x → r x < p * x) :
     sellQuantile r p = q := by
@@ -47,12 +48,13 @@ theorem sellQuantile_eq_of_forall_lt (h0 : 0 ≤ r 0) {p q : ℝ} (hq : q ∈ Ic
   push Not at hlt
   exact absurd hx.2 (not_le.mpr (hmax x hx.1 hlt))
 
-/-- **Selling probability of a curve affine up to its selling quantile.** If `r` is continuous on
-`[0, 1]` with `r(0) ≥ 0`, `Q = sellQuantile r β > 0`, `r(q) = b + m q` on `[0, Q]` with `b ≥ 0`, and
-`β Q = r(Q)`, every price `p > β` sells with probability `b/(p - m)`. No kink is needed.
+/-- **Selling quantile of a curve affine up to its cutoff.** If `r` is continuous on `[0, 1]`
+with `r(0) ≥ 0`, `Q = sellQuantile r β > 0`, `r(q) = b + m * q` on `[0, Q]` with `b ≥ 0`, and `β
+* Q = b + m * Q`, then for every `p > β`, `sellQuantile r p = b / (p - m)`. No kink is needed.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1 (Definition 2, the tail
-form `1 - b/(p - m)`). -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3, Definition 2 and Case I.1, give the corresponding left-CDF formula `1 - b / (p - m)` for
+the value distributions in their setting; the curve statement here is derived. -/
 theorem sellQuantile_eq_div_of_affine (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0)
     {β Q b m : ℝ}
     (hQ : sellQuantile r β = Q) (hQ0 : 0 < Q) (haff : ∀ q ∈ Icc 0 Q, r q = b + m * q)
@@ -111,11 +113,13 @@ private lemma lt_beta_mul {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) (hQx : Q < x) :
     mul_lt_mul_of_pos_right (hkink.trans hmβ) (sub_pos.mpr hQx)
   linarith
 
-/-- **Selling probability of a kinked affine curve.** Let `r` be concave on `[0, 1]`, affine
-`r(q) = b + m q` on `[0, Q]` with `b > 0`, `Q ∈ (0, 1)`, `β Q = r(Q)`, and `∂₊r(Q) < m` (a kink at
-`Q`). Every price `p > β` sells with probability `b/(p - m)`.
+/-- **Selling quantile of a kinked affine curve.** Let `r` be concave on `[0, 1]` with `r(0) ≥
+0`, affine `r(q) = b + m * q` on `[0, Q]` with `b > 0`, `Q ∈ (0, 1)`, `β * Q = b + m * Q`, and
+`rightSlope r Q < m` (a kink at `Q`). For every `p > β`, `sellQuantile r p = b / (p - m)`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1 (second bullet). -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3, Definition 2 and Case I.1, give the corresponding left-CDF formula `1 - b / (p - m)` for
+the value distributions in their setting; the curve statement here is derived. -/
 theorem sellQuantile_eq_div_of_kink (h0 : 0 ≤ r 0) {p : ℝ} (hp : β < p) :
     sellQuantile r p = b / (p - m) := by
   have hmβ := m_lt_beta hQ hb hβQ
@@ -133,11 +137,12 @@ theorem sellQuantile_eq_div_of_kink (h0 : 0 ≤ r 0) {p : ℝ} (hp : β < p) :
       nlinarith [hx.1, hQ.1]
 
 omit hb hβQ hkink in
-/-- **The raise on the affine part is a segment.** Under the hypotheses of
-`sellQuantile_eq_div_of_kink` with `r` continuous on `[0, 1]`, for `b < c ≤ b + Q (m - ∂₊r(Q))` the
-raise `interceptHull r c` is the segment from `(0, c)` to `(Q, r(Q))` on `[0, Q]`.
+/-- **The raise on the affine part is a segment.** Let `r` be concave and continuous on `[0,
+1]`, with `Q ∈ (0, 1)` and `r(q) = b + m * q` on `[0, Q]`. If `b < c ≤ b + Q * (m - rightSlope r
+Q)`, then for every `q ∈ [0, Q]`, `interceptHull r c q = c + (b + m * Q - c) / Q * q`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1 (Figure 6(b)). -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3, Case I.1 (Figure 6(b)). -/
 theorem interceptHull_eq_segment (hc : ContinuousOn r (Icc 0 1)) {c : ℝ} (hbc : b < c)
     (hcQ : c ≤ b + Q * (m - rightSlope r Q)) {q : ℝ} (hq : q ∈ Icc 0 Q) :
     interceptHull r c q = c + (b + m * Q - c) / Q * q := by
@@ -192,11 +197,15 @@ theorem interceptHull_eq_segment (hc : ContinuousOn r (Icc 0 1)) {c : ℝ} (hbc 
       simp only [σ, t]; field_simp; ring
     linarith
 
-/-- **Selling probability after the raise.** Under the hypotheses of `interceptHull_eq_segment`,
-with `r` of the shape of Lemma 2 with peak quantile `a`, every price `p > β` sells with probability
-`c/(p - σ)` for the raised curve, `σ = (b + m Q - c)/Q`.
+/-- **Selling quantile after the raise.** Let `r` be continuous and concave on `[0, 1]`, with
+`r(0) ≥ 0`. Suppose `0 < Q < 1`, `r(q) = b + m * q` on `[0, Q]`, `b > 0`, `β * Q = r(Q)` and
+`rightSlope r Q < m`. For some `0 < a < 1`, suppose `r` is nondecreasing on `[0, a]` and `r(q) =
+r(a) * (1 - q) / (1 - a)` on `[a, 1]`. If `b < c ≤ b + Q * (m - rightSlope r Q)` and `p > β`,
+then `sellQuantile (interceptHull r c) p = c / (p - σ)`, where `σ = (r(Q) - c) / Q`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3, Case I.1 (second bullet). -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3, Definition 2 and Case I.1, give the corresponding left-CDF formula for the value
+distributions in their setting; the curve statement here is derived. -/
 theorem sellQuantile_interceptHull_eq_div_of_kink {a : ℝ} (hc : ContinuousOn r (Icc 0 1))
     (h0r : 0 ≤ r 0)
     (ha0 : 0 < a) (ha1 : a < 1) (hmono : MonotoneOn r (Icc 0 a))
