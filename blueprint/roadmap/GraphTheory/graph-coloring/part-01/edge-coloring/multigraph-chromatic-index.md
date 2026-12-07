@@ -2,14 +2,12 @@
 
 Let $M$ be an [edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md) with vertex type $V$ and a finite edge type $E$; $M$ has no loops, and distinct edges may join the same two vertices. For a natural number $k$, a *proper edge colouring of $M$ with $k$ colours* is a map $c \colon E \to \{0, 1, \dots, k-1\}$ such that $c(e) \ne c(f)$ whenever $e$ and $f$ are adjacent in the [line graph](../../../paths-cycles-connectivity/eulerian-circuits/line-graph.md) of $M$, that is, whenever $e \ne f$ and some vertex is an endpoint of both; parallel edges thus get distinct colours. The *chromatic index* $\chi'(M)$ is the least $k$ for which $M$ has a proper edge colouring with $k$ colours (such $k$ exist, for instance $k = |E|$), with the convention $\chi'(M) = 0$ when $E$ is empty.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
 - [Line graph of an edge-indexed multigraph](../../../paths-cycles-connectivity/eulerian-circuits/line-graph.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
