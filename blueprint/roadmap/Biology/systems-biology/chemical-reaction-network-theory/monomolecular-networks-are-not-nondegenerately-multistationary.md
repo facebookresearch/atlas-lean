@@ -1,10 +1,20 @@
 # Monomolecular networks are not nondegenerately multistationary
 
-Let $G$ be a reaction network with species $x \in \mathbb{R}^s_{\ge 0}$, stoichiometric subspace $S = \operatorname{span}\{y' - y : y \to y' \in G\}$, and mass-action vector field $f_\kappa$ for positive rate constants $\kappa$. Stoichiometric compatibility classes are $P = (x_0 + S) \cap \mathbb{R}^s_{\ge 0}$. A steady state $x^*$ is **nondegenerate** if $\operatorname{Im}\big(df_\kappa(x^*)|_S\big) = S$. $G$ is **multistationary** (respectively **nondegenerately multistationary**) if for some $\kappa > 0$ some class $P$ contains at least two positive (respectively nondegenerate positive) steady states.
+Let $G$ be a reaction network with species $x \in \mathbb{R}^s_{\ge 0}$, stoichiometric subspace $S = \operatorname{span}\{y' - y : y \to y' \in G\}$, and mass-action vector field $f_\kappa$ for positive rate constants $\kappa$. Stoichiometric compatibility classes are $P = (x_0 + S) \cap \mathbb{R}^s_{\ge 0}$. A steady state $x^*$ is **nondegenerate** if $\operatorname{Im}\big(df_\kappa(x^*)|_S\big) = S$. $G$ is **nondegenerately multistationary** if for some $\kappa > 0$ some class $P$ contains at least two nondegenerate positive steady states.
 
 **Proposition.** If every reactant complex of $G$ is either a single species with coefficient one or the zero complex, then $G$ is not nondegenerately multistationary.
 
-The word "nondegenerately" cannot be dropped: for $G = \{0 \xleftarrow{\kappa_1} A \xrightarrow{\kappa_2} 2A\}$ the ODE is $\dot x_A = (\kappa_2 - \kappa_1) x_A$, so if $\kappa_1 = \kappa_2$ every positive $x_A$ is a degenerate steady state, and otherwise there is none. Multistationarity is also not inherited by enlarging a network: $\{0 \rightleftharpoons A,\ 2A \rightleftharpoons 3A\}$ is multistable, but adding $A \to B$ produces a network with no positive steady state for any rate constants, because $x_B$ grows without bound.
+## Remarks
+
+The source's claims beyond the statement above.
+
+Gross, Harrington, Meshkat and Shiu, Section 5.2, Remark 5.4: "We can not remove ‘nondegenerately’ from the statement of Proposition 5.3. This fact was illustrated by Joshi and Shiu (2017) via the network $G = \{0 \leftarrow A \to 2A\}$. Its only reactant, $A$, is monomolecular. If the two rate constants are equal, then every positive value of $x_A$ is a degenerate steady state. When the two rate constants differ, then the resulting system admits no positive steady states. Thus, $G$ is multistationary, but only degenerately so."
+
+Gross, Harrington, Meshkat and Shiu, Section 5.3, Example 5.5: "(Having a multistable subnetwork does *not* imply multistability.) The following network is multistable (Joshi 2013):"
+
+$$0 \leftrightarrow A \quad 2A \leftrightarrow 3A.$$
+
+"However, adding the reaction $A \to B$ to the network yields a network with no positive steady states (for any choice of rate constants). Indeed, the concentration of $B$ goes to $\infty$."
 
 ## Expansion
 
