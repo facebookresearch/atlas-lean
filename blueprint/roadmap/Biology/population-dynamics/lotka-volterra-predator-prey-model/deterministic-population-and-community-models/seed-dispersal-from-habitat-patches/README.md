@@ -1,6 +1,5 @@
 # Seed dispersal from habitat patches
 
-- [The plane](plane.md)
 - [Seed loss probability](seed-loss-prob.md)
 - [Mean dispersal distance](mean-dispersal-dist.md)
 - [Dispersal densities](is-dispersal-density.md)
