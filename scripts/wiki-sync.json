@@ -16461,6 +16461,7 @@
 "Chemistry.Symmetry.two_le_of_ne": "392cad1b2b179718",
 "Chemistry.Symmetry.vectorRepresentation": "2ce1487a5657a6f6",
 "Chemistry.TetrahedralConfigurationWanted.configuration": "72ec9cf73244eddd",
+"Chemistry.TetrahedralConfigurationWanted.placementMulAction": "f5b93c2e318de769",
 "Chemistry.TetrahedralConfigurationWanted.tetrahedral_configuration": "fb790886670c5677",
 "Chemistry.Thermodynamics.FundamentalRelation": "f78ca4ba65363608",
 "Chemistry.Thermodynamics.FundamentalRelation.differentiableAt": "aa934b447fcf8c61",
