@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ThreePowerfulSummandsErdosProblem941Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "50b0cee72accc6f0a71dc601d3966855e73feb04e572cff0019504d42abf1160", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5c8e8de6eef83480009ec14cdb1115b5a6a9e57932a0f2cd7ddd1e1204eac735"}
+  ]
+}
