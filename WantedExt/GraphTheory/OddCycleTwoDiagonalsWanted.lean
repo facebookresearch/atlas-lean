@@ -50,14 +50,13 @@ def conjecture : Prop :=
     HasOddCycleTwoDiagonals G
 
 /--
-Resolved true: Resolved true: erdosproblems.com/1091 records that the K_4-free question was
+Resolved true: erdosproblems.com/1091 records that the K_4-free question was
 solved in the affirmative by Voss (Graphs having circuits with at least two chords, J. Combin.
-Theory Ser. B 32 (1982) 264-285). The omitted f(r) generalization was answered negatively
+Theory Ser. B 32 (1982) 264-285). The f(r) generalization was answered negatively
 (Alexeev et al., arXiv:2604.06609). Source: T. F. Bloom, Erdős Problem #1091, erdosproblems.com
 (live page, LaTeX source and forum threads read 2026-10-22), https://www.erdosproblems.com/1091;
 H.-J. Voss, Graphs having circuits with at least two chords, J. Combin. Theory Ser. B 32 (1982),
-264-285, https://doi.org/10.1016/0095-8956(82)90054-8. Moved from
-`OpenConjectures/GraphTheory/OddCycleTwoDiagonals`.
+264-285, https://doi.org/10.1016/0095-8956(82)90054-8.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
