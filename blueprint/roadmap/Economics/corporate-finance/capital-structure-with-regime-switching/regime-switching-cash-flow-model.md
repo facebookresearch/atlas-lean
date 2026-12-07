@@ -10,12 +10,14 @@ $$
 
 is the abandonment value, the value of a perpetual claim to the after-tax operating profit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and has no proof.
 
