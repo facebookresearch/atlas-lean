@@ -45,7 +45,7 @@ two [agree up to sign](../construction-of-the-cassels-tate-pairing/weil-pairing-
 - [The Cassels–Tate pairing kills the divisible subgroups](cassels-tate-pairing-kills-divisible-subgroups.md)
 - [The left kernel of the Cassels–Tate pairing is the divisible subgroup](left-kernel-of-the-cassels-tate-pairing.md)
 - [The right kernel of the Cassels–Tate pairing is the divisible subgroup](right-kernel-of-the-cassels-tate-pairing.md)
-- [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/finiteness-of-selmer-groups.md), for the finite orders compared in the right-kernel argument
+- [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md), for the finite orders compared in the right-kernel argument
 
 ## Sources
 

@@ -5,8 +5,8 @@ $K$ with [dual](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-var
 finite set of places of $K$ containing the archimedean places, the places of bad reduction of $A$ and the places above
 the primes dividing $m$; $A^\vee$ has good reduction outside $S$ too, the dual of an abelian scheme being one. Let $K_S$, $G_S$, $A_m = A[m](\bar K) \subseteq A(K_S)$ and
 $S_S(K, A^\vee)_m = \ker\bigl(H^1(G_S, A^\vee_m) \to \bigoplus_{v \in S} H^1(K_v, A^\vee)\bigr)$ be as in
-[The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/selmer-and-shafarevich-tate-groups.md)
-and [the reduction lemma](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md),
+[The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md)
+and [the reduction lemma](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md),
 and write $H^0(K_v, A)$ for $A(K_v)$ at the finite places and for the Tate cohomology group $\hat H^0$ at the archimedean
 places. For $v \in S$ let
 
@@ -47,8 +47,8 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/selmer-and-shafarevich-tate-groups.md), for $G_S$ and $S_S(K, A^\vee)_m$
-- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$
+- [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $G_S$ and $S_S(K, A^\vee)_m$
+- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
 - [Dual abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/dual-abelian-scheme.md), for the good reduction of $A^\vee$ outside $S$, needed to apply the reduction lemma to $A^\vee$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)

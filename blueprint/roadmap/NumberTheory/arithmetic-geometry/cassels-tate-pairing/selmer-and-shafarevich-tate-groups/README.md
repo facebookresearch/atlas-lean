@@ -1,4 +1,4 @@
-# Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety
+# Selmer and Shafarevich–Tate groups
 
 The Selmer and Shafarevich–Tate groups of an
 [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) $A$ over a number
