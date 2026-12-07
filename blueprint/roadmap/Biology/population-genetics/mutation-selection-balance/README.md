@@ -40,7 +40,7 @@
 - [Mutation–selection balance in a haploid population](haploid-mutation-selection-balance.md)
 - [Mutation–selection balance for a recessive allele](recessive-mutation-selection-balance.md)
 
-- [Poisson equilibrium of multiplicative mutation–selection balance](multilocus-multiplicative-mutation-selection-poi.md)
+- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)
 
@@ -64,3 +64,12 @@
 - [Ancestral structures of the mutation–selection equation](ancestral-structures-of-the-mutation-selection-equation/README.md)
 - [Mutation–selection with pairwise interaction](mutation-selection-with-pairwise-interaction/README.md)
 - [Markov chain representation of mutation selection equilibria](markov-chain-representation-of-mutation-selection-equilibria/README.md)
+
+## Killed ancestral selection graph duality for the mutation–selection equation
+
+- [Equilibrium](equilibrium.md)
+- [The law of the line count of the killed ancestral selection graph](is-line-count-law.md)
+- [Moran Network](moran-network.md)
+- [Moran Rate](moran-rate.md)
+- [The Moran model of size `N`](moran-model.md)
+- [Killed ancestral selection graph duality for the mutation–selection equation](duality-and-absorption.md)
