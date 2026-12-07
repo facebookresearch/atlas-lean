@@ -6,7 +6,9 @@ If a one-way function $f$ exists, then there is a one-way function $g$ and a pol
 
 Pad each image with a self-delimiting suffix to a fixed polynomial bound on output lengths at that input length, tagging with the length so that preimages are preserved. For length preservation, apply $g$ to a prefix of the input whose length is chosen so that the padded output fits in the full input length, and output the padded image; an inverter for the new function yields one for $g$ at the shorter length.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 
