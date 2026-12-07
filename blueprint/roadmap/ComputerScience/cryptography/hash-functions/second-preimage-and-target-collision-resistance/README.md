@@ -1,5 +1,10 @@
 # Second-Preimage and Target Collision Resistance
 
+- [Hash Family](hash-family.md)
+- [Uniform Coins](uniform-coins.md)
+- [PPTCollision Finder](pptcollision-finder.md)
+- [Second Preimage Succ](second-preimage-succ.md)
+- [Second Preimage Resistant](second-preimage-resistant-2.md)
 - [Second-preimage resistance](second-preimage-resistance.md)
 - [A one-way function need not be second-preimage resistant](one-way-without-second-preimage-resistance.md)
 - [Few inputs lack a second preimage, and inversion is at most twice as easy as second preimages](second-preimage-counting-and-inversion.md)
