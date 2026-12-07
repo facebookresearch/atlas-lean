@@ -96,7 +96,8 @@ example : ∃ α : ℝ, α ∈ Set.Ioo (2 : ℝ) (3 : ℝ) ∧
   · simpa using heq
 
 -- Negative boundary test 1: `gijswijtGlueConcat_suffix_block` fails at `t = 1` (not `2 ≤ t`).
--- All other hypotheses (`1 ≤ m`) hold, yet `B_1^{(1)} = [] ++ T_1^{(1)} ++ [1]` with `Y = [1] ≠ []`.
+-- All other hypotheses (`1 ≤ m`) hold, yet `B_1^{(1)} = [] ++ T_1^{(1)} ++ [1]`
+-- with `Y = [1] ≠ []`.
 example : ¬ (∀ X Y : List ℕ,
     gijswijtBlock 1 1 = X ++ gijswijtGlueConcat 1 1 ++ Y → Y = []) := by
   intro h
