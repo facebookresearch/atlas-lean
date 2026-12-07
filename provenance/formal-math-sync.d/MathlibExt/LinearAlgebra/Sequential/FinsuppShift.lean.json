@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/Sequential/FinsuppShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c20a366eddab1a6502c92568bc2ab7e665dd4344e61eb93535ad891efe649c77",
+      "rationale": "Authored general finite-support shift, coefficient-natural derived-limit or augmented triangular client. Existing general APIs and actual quotient maps are retained. Backport reconciliation is pending."
+    }
+  ]
+}

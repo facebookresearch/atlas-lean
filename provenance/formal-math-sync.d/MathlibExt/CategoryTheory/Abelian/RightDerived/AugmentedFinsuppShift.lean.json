@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedFinsuppShift.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d4878cd4a04481444bec83d47a42af1057f9ea008cd26d7e1355c76e8a041bb0",
+      "rationale": "Authored general finite-support shift, coefficient-natural derived-limit or augmented triangular client. Existing general APIs and actual quotient maps are retained. Backport reconciliation is pending."
+    }
+  ]
+}
