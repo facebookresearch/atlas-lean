@@ -6,6 +6,10 @@ $$\mathbb P_\nu(H_y>kL)\leq\mathbb P_\nu(R_y>kL)\leq(1-\varepsilon)^k.$$
 
 In particular both times are almost surely finite and have finite second moment. Under $\mathbb P_y$ the positive-time convention makes $R_y$ the first return to $y$, even though $H_y=0$.
 
+## Remarks
+
+The source's claims beyond the statement above. Levin and Peres, in the proof of Lemma 1.13, display (1.18) for a chain started at a state $x$: $\mathbb P_x(\tau_y^+>kr)\le(1-\varepsilon)^k$.
+
 ## Expansion
 
 Statement prerequisites:

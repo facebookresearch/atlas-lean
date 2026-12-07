@@ -33,7 +33,9 @@ value infinity. When started at `y`, `H = 0` and `R` is the first positive-time 
 Source: Levin and Peres, with contributions by Wilmer, *Markov Chains and Mixing
 Times*, second edition (2017), Lemma 1.13 and equations (1.17)–(1.18)
 ([source](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf)). The second-moment conclusion
-follows by summing the tails with consecutive differences of squares. -/
+follows by summing the tails with consecutive differences of squares. Levin and Peres, (1.18), give
+`P_x(τ_y⁺ > k r) ≤ (1 - ε)^k` for a chain started at a state `x`; since the constants are uniform in
+`x`, averaging over `x` gives the same bound for any initial law. -/
 theorem_wanted exists_uniform_geometric_return_tail
     {M : ℕ} (P : StochasticMatrix M) (hirr : P.IsIrreducible) :
     ∃ L : ℕ, ∃ ε : ℝ, 1 ≤ L ∧ 0 < ε ∧ ε < 1 ∧
