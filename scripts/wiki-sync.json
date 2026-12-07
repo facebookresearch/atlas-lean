@@ -39045,7 +39045,7 @@
 "Cslib.Crypto.SparseErrorLPN.Transcript": "5b0ec5560f2329d2",
 "Cslib.Crypto.SparseErrorLPN.distinguish": "3447138f851105bb",
 "Cslib.Crypto.SparseErrorLPN.encodeTranscript": "b01b131a92c19c99",
-"Cslib.Crypto.SparseErrorLPN.errorMass": "5daae9422522d554",
+"Cslib.Crypto.SparseErrorLPN.errorMass": "8211c3189e0f68ee",
 "Cslib.Crypto.SparseErrorLPN.idealExperiment": "506c4a254f5e2a64",
 "Cslib.Crypto.SparseErrorLPN.realExperiment": "853acaa91bbfc08f",
 "Cslib.Crypto.SparseErrorLPN.sparseErrorLPN": "149a0f43f0e5f05a",
