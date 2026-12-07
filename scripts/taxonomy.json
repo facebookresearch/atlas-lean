@@ -25949,6 +25949,7 @@
   "WantedExt/Probability/IsotropicConstantBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Isotropic constant of log-concave laws"},
   "WantedExt/Probability/KLSBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Kannan–Lovász–Simonovits conjecture"},
   "WantedExt/Probability/LangevinMonteCarloWanted": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Langevin Monte Carlo"},
+  "WantedExt/Probability/LazySwitchChainWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
   "WantedExt/Probability/LinearCoverTimeExponentiallyUnlikelyAMR99Problem0083Wanted": {"to": "Probability/random-walks", "title": "Cover times of random walks on graphs"},
   "WantedExt/Probability/LittlesLawWanted": {"to": "Probability/queueing-theory", "title": "Little's law"},
   "WantedExt/Probability/LongClusterGiantComponentAMR99Problem0044Wanted": {"to": "Probability/percolation/phase-transition", "title": "Giant components in percolation on expanders"},

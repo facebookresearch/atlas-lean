@@ -106138,6 +106138,7 @@
 "MathlibExt.Probability.LazySwitchChain.kernel_eq_half_uniform": "f4220631e1912f84",
 "MathlibExt.Probability.LazySwitchChain.kernel_nonneg": "f65b7e6f0181e09a",
 "MathlibExt.Probability.LazySwitchChain.kernel_of_lt_four": "3ea35695b3524601",
+"MathlibExt.Probability.LazySwitchChain.lazySwitchChain_spec": "7a61e322b7ac9e2c",
 "MathlibExt.Probability.LazySwitchChain.proposalCount": "936722ded791c2e3",
 "MathlibExt.Probability.LazySwitchChain.sum_kernel": "8012ac037d336a97",
 "MathlibExt.Probability.LazySwitchChain.sum_kernel_of_lt_four": "33141d0967ee1b52",
