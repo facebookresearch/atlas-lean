@@ -8,13 +8,13 @@ $$\hat\tau_{\mathrm{AIE}}(\pi) = \frac{1}{n} \sum_{i=1}^{n} \sum_{\{j \ne i \,:\
 
 **Theorem.** $\mathbb{E}\{\hat\tau_{\mathrm{AIE}}(\pi)\} = \tau_{\mathrm{AIE}}(\pi)$, and likewise $\mathbb{E}\{\hat\tau_{\mathrm{ADE}}(\pi)\} = \tau_{\mathrm{ADE}}(\pi)$, for the [average direct and indirect effects](average-direct-and-indirect-effects-under-interference.md).
 
-## Depends on
-
-- [Average direct, indirect and overall effects under interference](average-direct-and-indirect-effects-under-interference.md)
-
 ## Expansion
 
 $W_i Y_j = W_i Y_j(w_i = 1; W_{-i})$, and $W_i$ is independent of $W_{-i}$, so $\mathbb{E}\{W_i Y_j / \pi_i\} = \mathbb{E}\{Y_j(w_i = 1; W_{-i})\}$; similarly for the control term. Summing over pairs with $E_{ij} = 1$ recovers every nonzero term of $\tau_{\mathrm{AIE}}$, since pairs with $E_{ij} = 0$ contribute zero by assumption. Dropping the pairs with $E_{ij} = 0$ removes terms with mean zero, so a sparse interference graph *can* improve precision; it need not, since removing a single edge can also remove a cancellation between terms and increase the variance. The theorem asserts only unbiasedness.
+
+Statement prerequisites:
+
+- [Average direct, indirect and overall effects under interference](average-direct-and-indirect-effects-under-interference.md)
 
 ## Sources
 
