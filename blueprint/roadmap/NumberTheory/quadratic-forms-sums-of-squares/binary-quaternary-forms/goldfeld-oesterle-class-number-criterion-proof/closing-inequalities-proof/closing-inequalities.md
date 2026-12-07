@@ -16,9 +16,7 @@ $$|G(U, 1)| \ge \alpha_2 \prod_{p \in P_U(d)} |G_p(1)|, \qquad \alpha_2 = \Bigl(
 
 $$\operatorname{Re}\Bigl(\frac{G'(U, 1)}{G(U, 1)}\Bigr) \ge \sum_{p \in P_U(d)} \operatorname{Re}\Bigl(\frac{G_p'(1)}{G_p(1)}\Bigr) - \alpha_3, \qquad \alpha_3 = \frac{4V^{-1/2}}{1 - V^{-1}} \log V,$$
 
-$$\sup_{s \in \Delta} \frac{|G(U, s)|}{|G(U, 1)|} \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}, \qquad \alpha_4 = \frac{(1 + V^{-1/2})^2}{(1 - V^{-1/4})^4},$$
-
-and indeed $|G(U, s)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2} |G(U, 1)|$ for every $s$ with $\operatorname{Re} s \ge 3/4$;
+$$\sup_{s \in \Delta} \frac{|G(U, s)|}{|G(U, 1)|} \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}, \qquad \alpha_4 = \frac{(1 + V^{-1/2})^2}{(1 - V^{-1/4})^4};$$
 
 consequently (3.5.5)–(3.5.6)
 
@@ -37,7 +35,6 @@ $M$ but not on $G$, $K$, $h$ or $d$, and tending to $0$ as $\lambda \to +\infty$
 $\alpha_6 > 0$ and $\alpha_5/\alpha_6 \le 1 + c_7(\lambda)$ whenever $\lambda \ge \lambda_0$ and $d \ge e^{\lambda h}$.
 
 Oesterlé prints the products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ over $P(d)$ (pp. 318–319); this page takes the primes of $P(d)$ below $U$, as [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md) does, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
-The proof gives $\lambda_0$ and $c_7(\lambda)$ explicitly.
 
 ## Proof
 
