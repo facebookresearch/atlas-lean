@@ -40,11 +40,6 @@ instantiation has score at least `σ / n`. Positivity is required only for the l
 conclusions, and nonemptiness only for the existential conclusion. These are raw scores,
 before the practical Bonferroni correction.
 
-For Poisson motif occurrence counts `C i : Ω → ℕ` with laws `poissonMeasure (r i)` and
-observed counts `c i`, take `X i ω = (C i ω : ℝ)` and `k i = (c i : ℝ)`. The laws supply
-almost-everywhere measurability and identify the individual probabilities with
-`poissonTailProbability (r i) (c i)`. No Poisson assumption restricts the general bound.
-
 Source: J. M. Carlson, A. Chakravarty, R. S. Khetani and R. H. Gross,
 "Bounded search for de novo identification of degenerate cis-regulatory elements",
 BMC Bioinformatics 7:254 (2006), Lemmas 1–2, Corollary 1, Equations 4–5 and Theorem 1,
