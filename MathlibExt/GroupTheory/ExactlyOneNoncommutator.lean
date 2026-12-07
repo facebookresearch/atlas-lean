@@ -1164,7 +1164,7 @@ namespace MathlibExt.GroupTheory.ExactlyOneNoncommutatorKourovka17Problem76Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.76 (D. MacHale). UnsolvedMath record
-UM-00701378 (`KOU-17.76`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701378 (`KOU-17.76`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A commutator is an element `x⁻¹ y⁻¹ x y`; the target asks for a finite group of order greater than
 `2` whose set of non-commutators has exactly one element (`Set.ncard`).
