@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Cslib.MachineLearning.PACLearning.Defs
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.List.TakeDrop
+
+/-! # Infinite Littlestone trees -/
 
 public section
 
