@@ -8,12 +8,14 @@
 2. *(Bimolecular two-reaction atoms.)* Of the $386$ reversible, bimolecular, two-reaction fully open CFSTRs, exactly $35$ admit multiple positive mass-action steady states; each of these admits multiple nondegenerate ones and contains a unique minimal multistationary subnetwork, and under the embedded-network relation these $35$ subnetworks have $11$ minimal elements, which are the bimolecular two-reaction CFSTR atoms of multistationarity.
 3. *(Classification.)* A bimolecular, two-reaction fully open CFSTR admits multiple nondegenerate positive mass-action steady states if and only if it contains one of the $35$ minimal subnetworks as a sub-CFSTR, if and only if it contains one of the $11$ atoms as an embedded network. A fully open CFSTR with any number of reactions, not necessarily bimolecular, that contains one of the $35$ as a sub-CFSTR or one of the $11$ atoms as an embedded network admits multiple nondegenerate positive mass-action steady states.
 
-The one-reaction atoms, and the arithmetic criterion for multistationarity of a fully open network with one non-flow reaction, are on [Multistationarity of fully open networks with one non-flow reaction](../multistationarity-of-fully-open-networks/multistationarity-of-fully-open-networks-with-one-non-flow-reaction.md).
+The one-reaction atoms, and the arithmetic criterion for multistationarity of a fully open network with one non-flow reaction, are on [Multistationarity of fully open networks with one non-flow reaction](../multistationarity-of-fully-open-networks/one-reaction-fully-open-networks-mss-criterion.md).
 
 ## Depends on
 
 - [Lifting multistationarity from subnetworks and embedded networks](lifting-multistationarity-from-subnetworks-and-embedded-networks.md)
-- [Multistationarity of fully open networks with one non-flow reaction](../multistationarity-of-fully-open-networks/multistationarity-of-fully-open-networks-with-one-non-flow-reaction.md)
+- [One-reaction fully open networks: MSS criterion](../multistationarity-of-fully-open-networks/one-reaction-fully-open-networks-mss-criterion.md)
+- [One-reaction CFSTR atoms of multistationarity](../multistationarity-of-fully-open-networks/one-reaction-cfstr-atoms-of-multistationarity.md)
+- [Embedded atom reactions imply multistationarity](../multistationarity-of-fully-open-networks/embedded-atom-reactions-imply-multistationarity.md)
 - [Mass-action vector field](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion

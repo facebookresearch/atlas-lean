@@ -1,6 +1,6 @@
 # Uninhibited RAFs by enumeration of inhibitor subsets
 
-**Setting.** A CRS with inhibition is $Q = (X, \mathcal R, C, I, F)$, where $(X, \mathcal R, C, F)$ is a catalytic reaction system as in [pseudo-RAF theory](pseudo-raf-sets-and-the-alternating-maxraf-algorithm.md) and $(x, r) \in I$ means that molecule $x$ inhibits reaction $r$. A **u-RAF** is an RAF $\mathcal R'$ such that no reaction of $\mathcal R'$ is inhibited by a molecule of $\mathrm{cl}_{\mathcal R'}(F)$. Assume without loss of generality that no reaction is inhibited by a food molecule (such reactions lie in no u-RAF). Let $X_I \subseteq X$ be the molecules that inhibit at least one reaction. For $K \subseteq X_I$ let $\mathcal R - K$ be the set of reactions that have no product in $K$ and whose inhibitors (if any) all lie in $K$, and let $Q_K = (X, \mathcal R - K, C, F)$.
+**Setting.** A CRS with inhibition is $Q = (X, \mathcal R, C, I, F)$, where $(X, \mathcal R, C, F)$ is a catalytic reaction system as in [pseudo-RAF theory](rafs-are-exactly-the-f-generated-pseudo-rafs.md) and $(x, r) \in I$ means that molecule $x$ inhibits reaction $r$. A **u-RAF** is an RAF $\mathcal R'$ such that no reaction of $\mathcal R'$ is inhibited by a molecule of $\mathrm{cl}_{\mathcal R'}(F)$. Assume without loss of generality that no reaction is inhibited by a food molecule (such reactions lie in no u-RAF). Let $X_I \subseteq X$ be the molecules that inhibit at least one reaction. For $K \subseteq X_I$ let $\mathcal R - K$ be the set of reactions that have no product in $K$ and whose inhibitors (if any) all lie in $K$, and let $Q_K = (X, \mathcal R - K, C, F)$.
 
 **Proposition.** $Q$ has a u-RAF if and only if $Q_K$ has an RAF for some $K \subseteq X_I$. Moreover, every maximal u-RAF of $Q$ is the maxRAF of $Q_K$ for some $K$, so the number of maximal u-RAFs of $Q$ is at most $|\{K \subseteq X_I : Q_K \text{ has an RAF}\}| \le 2^{|X_I|}$.
 
@@ -10,7 +10,10 @@ Consequently, although deciding whether a CRS with inhibition has a u-RAF is NP-
 
 ## Depends on
 
-- [Pseudo-RAF sets and the alternating maxRAF algorithm](pseudo-raf-sets-and-the-alternating-maxraf-algorithm.md)
+- [RAFs are exactly the F-generated pseudo-RAFs](rafs-are-exactly-the-f-generated-pseudo-rafs.md)
+- [Unions of pseudo-RAFs and the maximum pseudo-RAF](unions-of-pseudo-rafs-and-the-maximum-pseudo-raf.md)
+- [Monotonicity of the RAF and pseudo-RAF operators](monotonicity-of-the-raf-and-pseudo-raf-operators.md)
+- [Correctness of the alternating maxRAF algorithm](correctness-of-the-alternating-maxraf-algorithm.md)
 
 ## Expansion
 

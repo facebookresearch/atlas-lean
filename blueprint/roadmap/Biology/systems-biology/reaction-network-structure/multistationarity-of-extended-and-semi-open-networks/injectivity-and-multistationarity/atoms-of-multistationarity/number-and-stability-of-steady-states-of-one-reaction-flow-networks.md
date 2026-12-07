@@ -26,7 +26,9 @@ Species with $b_i = a_i$ sit at $x_i = \kappa_i/c_i$ at steady state and can be 
 
 ## Depends on
 
-- [Multistationarity of fully open networks with one non-flow reaction](../multistationarity-of-fully-open-networks/multistationarity-of-fully-open-networks-with-one-non-flow-reaction.md)
+- [One-reaction fully open networks: MSS criterion](../multistationarity-of-fully-open-networks/one-reaction-fully-open-networks-mss-criterion.md)
+- [One-reaction CFSTR atoms of multistationarity](../multistationarity-of-fully-open-networks/one-reaction-cfstr-atoms-of-multistationarity.md)
+- [Embedded atom reactions imply multistationarity](../multistationarity-of-fully-open-networks/embedded-atom-reactions-imply-multistationarity.md)
 - [Mass-action vector field](../../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion

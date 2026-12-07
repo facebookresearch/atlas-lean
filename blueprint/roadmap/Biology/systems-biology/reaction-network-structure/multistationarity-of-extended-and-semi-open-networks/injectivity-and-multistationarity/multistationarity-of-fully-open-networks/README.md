@@ -1,3 +1,5 @@
 # Multistationarity of fully open networks
 
-- [Multistationarity of fully open networks with one non-flow reaction](multistationarity-of-fully-open-networks-with-one-non-flow-reaction.md)
+- [One-reaction fully open networks: MSS criterion](one-reaction-fully-open-networks-mss-criterion.md)
+- [One-reaction CFSTR atoms of multistationarity](one-reaction-cfstr-atoms-of-multistationarity.md)
+- [Embedded atom reactions imply multistationarity](embedded-atom-reactions-imply-multistationarity.md)
