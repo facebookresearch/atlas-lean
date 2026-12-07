@@ -35,7 +35,8 @@ noncomputable def circularExp {ℓ : ℕ} {PK SK C R : Type*}
     (S.enc kp.1 (if b then encode kp.2 else fun _ => false)).map fun c =>
       A.guess kp.1 c r
 
-/-- Supply an encryption of the paired secret key as public auxiliary input to `pubCpaGame`.
+/-- Supply an encryption of the supplied encoding of the paired secret key as public auxiliary
+input to `pubCpaGame`.
 The ordinary challenge still uses the original encryption algorithm and public key. -/
 noncomputable def withEncryptedSecretKey {ℓ : ℕ} {PK SK C : Type*}
     (S : PKEScheme (Fin ℓ → Bool) PK SK C) (encode : SK → Fin ℓ → Bool) :
