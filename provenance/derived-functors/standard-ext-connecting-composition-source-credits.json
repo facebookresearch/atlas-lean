@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "description": "Signed contravariant Ext connecting naturality, projective-middle dimension shifting, composition of regular-presentation transport and integral modulus-six computations.",
+  "authors": [
+    "@toskua",
+    "Codex"
+  ],
+  "public_source_parent": {
+    "repository": "https://github.com/facebookresearch/atlas-lean",
+    "pull_request": 17197,
+    "commit": "982481a1b0e2954a30ce45e8cd230da1f302cd10"
+  },
+  "mathlib": {
+    "repository": "https://github.com/leanprover-community/mathlib4",
+    "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "license": "Apache-2.0"
+  },
+  "canonical_existing_owners": [
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/ExactSequences.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean",
+    "Mathlib/Algebra/Homology/DerivedCategory/Ext/Linear.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExt.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExtNaturality.lean",
+    "MathlibExt/Algebra/Category/ModuleCat/RegularElementExtFunctor.lean"
+  ],
+  "new_files": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/ContravariantConnectingNaturality.lean",
+      "source_sha256": "77bd083feefbf55156d1b823f8bcae7ecee2aa4b5c948097b5966584a1b371d4",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/RegularElementExtComposition.lean",
+      "source_sha256": "1bd2cbc66f4cfb48838f326841a33f9f63d17449f8dcd808fe2f7102dafc2eb8",
+      "classification": "authored general API"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedCategory/ExtDimensionShiftZModSix.lean",
+      "source_sha256": "4589656713ae89b9bfe252ad36bce6441c9a7c2b8750928b20a2b328ad740ff9",
+      "classification": "authored importing client"
+    }
+  ]
+}
