@@ -1,6 +1,6 @@
 # Lagarias' inequality for every positive integer
 
-For every positive integer $n$,
+The statement that for every positive integer $n$,
 
 $$
 \sigma(n) \le H_n + e^{H_n} \log H_n,
@@ -12,6 +12,12 @@ $n$-th harmonic number.
 This is the Riemann hypothesis read through Lagarias' elementary criterion, which states that the
 Riemann hypothesis holds if and only if the inequality holds for every positive integer $n$.
 
+## Remarks
+
+**The source's claims beyond the statement above.** Lagarias (*Amer. Math. Monthly* 109 (2002), 534–543; arXiv:math/0008177v2, §1) states as his Problem E that $\sigma(n) \le H_n + \exp(H_n) \log(H_n)$ for each $n \ge 1$, "with equality only for n = 1", and proves that "Problem E is equivalent to the Riemann hypothesis" (Theorem 1.1).
+
+Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+
 ## Proof depends on
 
 - [Riemann hypothesis](zeros-of-the-riemann-zeta-function/riemann-hypothesis.md)
@@ -20,5 +26,5 @@ Riemann hypothesis holds if and only if the inequality holds for every positive 
 ## Sources
 
 - J. C. Lagarias, *An elementary problem equivalent to the Riemann hypothesis*, Amer. Math. Monthly 109 (2002), 534–543, arXiv:math/0008177, for the criterion.
-- A. Sutherland, *Verification files for the Lean proof of the Riemann Hypothesis*, <https://math.mit.edu/~drew/grh/>, section "Arithmetic consequences": combining the library with an independent formalization of Robin's and Lagarias's criteria (kimihiro64/Robin1984, commit `acab1a3`) gives `robin_inequality` and `lagarias_inequality` in Lean, with no hypotheses.
-- Proof of the Riemann hypothesis: L. Alpöge, released 2026-11-20 as a Lean library (<https://alpo.ge/remark.pdf>). The Lean and Mathlib communities certified the statement and the proof of the Riemann hypothesis in a joint statement of 2026-11-21 endorsed by the Lean FRO and the Mathlib Initiative (<https://leanprover-community.github.io/blog/posts/riemann-hypothesis/>); independent checks by A. Sutherland (<https://math.mit.edu/~drew/grh/>). Source mirror: <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>.
+- E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108, quoted from the Clay Mathematics Institute's PDF of the book, https://www.claymath.org/library/monographs/MPPc.pdf.
+- Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis, joint statement, 21 November 2026 (byline as revised on 23 November 2026), https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.

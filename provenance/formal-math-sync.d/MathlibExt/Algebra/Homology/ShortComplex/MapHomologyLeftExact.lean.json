@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/ShortComplex/MapHomologyLeftExact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42a93e93dd7446b905554f751bb55d689faca4038a7f106948deacf8e9affc83", "rationale": "Retain the original copyright and author notice, add the Atlas prefix, and rewrite the module and declaration documentation for the left-exact homology edge H(F(S)) to F(H(S)), separating it from the stronger isomorphism assumptions. This is not a header-only change and does not claim complete source-byte identity. Immutable upstream comparison: 9a495da20622876d4a72852b4de7e0921e976bc0. Wrap inherited overlong documentation at 100 columns without changing nonwhitespace tokens. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "84fccddf1c39718cc6b96cb02afa84824aa895ecab89f681d6911b567dcb8ba6"}
+  ]
+}

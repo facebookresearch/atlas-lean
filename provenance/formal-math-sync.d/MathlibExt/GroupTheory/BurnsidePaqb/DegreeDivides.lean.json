@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/BurnsidePaqb/DegreeDivides.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f8468865a1826d39aeb4c537da9d79f4c9fa6a7db63ccaa05227a04be83161a", "rationale": "Removes internal tracking references from comments and docstrings; formal-math needs the same cleanup. The Authors line also names the AI as Meta Muse. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b27eeb86d8b431ea9e5d67af288449e082ad890a65cc2c808aa9aed7f319064b"}
+  ]
+}
