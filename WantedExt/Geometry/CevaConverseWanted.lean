@@ -26,8 +26,10 @@ namespace Affine.Triangle
 
 /-- **Converse of Ceva's theorem with signed ratios.** In a real affine space, let `t` be a
 triangle and let `d i` lie on the opposite side line, different from `t.points (i + 2)`.
-The signed ratio `ρ i` is specified by `hρ`. If the three ratios multiply to one, each `d i`
-also differs from `t.points (i + 1)`, and the cevians are concurrent or pairwise parallel.
+The signed ratio `ρ i` is defined by
+`d i -ᵥ t.points (i + 1) = ρ i • (t.points (i + 2) -ᵥ d i)`. If the three ratios multiply to one,
+each `d i` also differs from `t.points (i + 1)`, and the cevians are concurrent or pairwise
+parallel.
 This includes the real affine plane and requires no Euclidean structure.
 
 Sources: Roger A. Johnson, *Modern Geometry* (1929), §§214–215, pp. 145–146,
