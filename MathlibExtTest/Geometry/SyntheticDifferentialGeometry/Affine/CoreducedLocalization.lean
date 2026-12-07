@@ -129,4 +129,82 @@ example : (e.inv.app Stage (ULift.up reducedPoint.op)).down.unop inverseDenomina
     algebraMap ℝ (DualNumber ℝ) ((2 : ℝ)⁻¹) := by
   rw [actualInverse, nativePoint_inverseDenominator]
 
+private abbrev baseIso := finiteRealProductShapeUnitIso.{0} (Fin 2)
+
+private theorem reducedPoint_restrict :
+    ofHom (IsScalarTower.toAlgHom ℝ Base Loc) ≫ reducedPoint = ofHom reducedBasePoint := by
+  apply CommAlgCat.hom_ext
+  apply AlgHom.ext
+  intro a
+  change IsLocalization.liftAlgHom (denom_units reducedBasePoint reducedBasePoint_denom_unit)
+    (algebraMap Base Loc a) = reducedBasePoint a
+  exact IsLocalization.lift_eq (denom_units reducedBasePoint reducedBasePoint_denom_unit) a
+
+private theorem baseComponentInv :
+    inv ((shapeUnit.app (uliftYoneda.{0}.obj (op (of ℝ Base)))).app Stage) =
+      baseIso.inv.app Stage := by
+  apply IsIso.inv_eq_of_hom_inv_id
+  have h : baseIso.hom = shapeUnit.app (uliftYoneda.{0}.obj (op (of ℝ Base))) :=
+    finiteRealProductShapeUnitIso_hom.{0} (Fin 2)
+  rw [← h]
+  exact baseIso.hom_inv_id_app Stage
+
+private def baseInverse : of ℝ Base ⟶ Test :=
+  (baseIso.inv.app Stage (ULift.up (ofHom reducedBasePoint).op)).down.unop
+
+private theorem baseInverse_indicator : baseInverse (Pi.single (0 : Fin 2) 1) = 1 := by
+  have h := finiteRealProductShapeUnitIso_inv_app.{0} (Fin 2) Test (ofHom reducedBasePoint)
+  have hi : IsIdempotentElem (baseInverse (Pi.single (0 : Fin 2) 1)) := h.1.idem 0
+  apply eq_of_isNilpotent_sub_of_isIdempotentElem hi (by simp [IsIdempotentElem])
+  apply mem_nilradical.mp
+  apply Ideal.Quotient.eq_zero_iff_mem.mp
+  let q := Ideal.Quotient.mkₐ ℝ (nilradical (DualNumber ℝ))
+  change q ((baseInverse (Pi.single (0 : Fin 2) 1) : DualNumber ℝ) - 1) = 0
+  have hr : q (baseInverse (Pi.single (0 : Fin 2) 1)) =
+      algebraMap ℝ RedTest (evalZero (Pi.single (0 : Fin 2) 1)) := h.2.1 0
+  rw [map_sub, hr, map_one]
+  simp [evalZero]
+  exact sub_self (1 : DualNumber ℝ ⧸ nilradical (DualNumber ℝ))
+
+private theorem baseInverse_denom :
+    baseInverse denom = algebraMap ℝ (DualNumber ℝ) (2 : ℝ) := by
+  have hs : denom = algebraMap ℝ Base (2 : ℝ) * Pi.single (0 : Fin 2) 1 := by
+    funext i
+    by_cases h : i = 0
+    · subst i
+      simp [denom]
+    · simp [denom, h]
+  change baseInverse.hom denom = _
+  rw [hs, map_mul, baseInverse.hom.commutes]
+  change algebraMap ℝ (DualNumber ℝ) (2 : ℝ) * baseInverse (Pi.single (0 : Fin 2) 1) = _
+  rw [baseInverse_indicator, mul_one]
+
+private theorem baseInverse_units : ∀ s : M, IsUnit (baseInverse.hom s) :=
+  denom_units baseInverse.hom (by
+    change IsUnit (baseInverse denom)
+    rw [baseInverse_denom]
+    exact real_two_unit.map (algebraMap ℝ (DualNumber ℝ)))
+
+private theorem actualInverse_lift :
+    ((e.inv.app Stage (ULift.up reducedPoint.op)).down.unop).hom =
+      IsLocalization.liftAlgHom baseInverse_units := by
+  rw [localizationShapeUnitIso_inv_app]
+  apply IsLocalization.algHom_ext M
+  apply AlgHom.ext
+  intro a
+  change localizationPointLift M Test reducedPoint (algebraMap Base Loc a) =
+    IsLocalization.liftAlgHom baseInverse_units (algebraMap Base Loc a)
+  rw [localizationPointLift_algebraMap, IsLocalization.liftAlgHom_apply,
+    IsLocalization.lift_eq, reducedPoint_restrict, baseComponentInv]
+  rfl
+
+example : (e.inv.app Stage (ULift.up reducedPoint.op)).down.unop inverseDenominator =
+    algebraMap ℝ (DualNumber ℝ) ((2 : ℝ)⁻¹) := by
+  change ((e.inv.app Stage (ULift.up reducedPoint.op)).down.unop).hom inverseDenominator = _
+  rw [actualInverse_lift]
+  apply (IsLocalization.lift_mk'_spec baseInverse_units 1 _ ⟨denom, Submonoid.mem_powers _⟩).2
+  rw [map_one]
+  change 1 = baseInverse denom * algebraMap ℝ (DualNumber ℝ) ((2 : ℝ)⁻¹)
+  rw [baseInverse_denom, ← map_mul, mul_inv_cancel₀ two_ne_zero, map_one]
+
 end CoreducedLocalizationTest
