@@ -25229,6 +25229,7 @@
   "WantedExt/Biology/ChemotaxisMayNowakBoundednessWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Chemotaxis May–Nowak model with saturated conversion"},
   "WantedExt/Biology/CircularNetworkReconstructionWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/CisQTLBetaApproximationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
+  "WantedExt/Biology/CladeSizeMetaconceptWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance metaconcepts"},
   "WantedExt/Biology/CloneFitnessWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
   "WantedExt/Biology/CoarsenedSignalEquilibriumWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Antibiotic treatment games with resistance depletion", "folder": "antibiotic-treatment-games-with-resistance-depletion"},
   "WantedExt/Biology/CoevolvingRockPaperScissorsWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
