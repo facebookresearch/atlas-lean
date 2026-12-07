@@ -736,8 +736,7 @@ Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, 
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
 fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
 https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (20), where the left side is written
-`τ⁽²⁾ = ∑_i ∑_j π_i p⁽²⁾_ij τ_ij` (Eq. (13), with `p⁽²⁾` the two-step walk); the two forms agree by
-reversibility (Eq. (1)). -/
+`τ⁽²⁾ = ∑_i ∑_j π_i p⁽²⁾_ij τ_ij` (Eq. (13), with `p⁽²⁾` the two-step walk). -/
 theorem sum_statDist_mul_sum_sum_transProb_mul (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j)
     (hsymm : W.IsSymm) (hloop : ∀ i, W i i = 0)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) {τ : Fin N → Fin N → ℝ}
