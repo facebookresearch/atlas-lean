@@ -66,13 +66,14 @@ second moment under `D`. These hypotheses give an integrable product for any two
 def IsCorrelationAlternative (D Q : Measure Ω) : Prop :=
   IsProbabilityMeasure Q ∧ Q ≪ D ∧ MemLp (centeredDensity D Q) 2 D
 
-/-- **Pairwise correlation.** For admissible alternatives `Q` and `R`, this is the absolute
+/-- **Pairwise correlation.** For admissible alternatives `Q` and `R`, this is the signed
 inner product of their centered likelihood ratios in `L²(D)`. Outside that domain the
 raw expression uses the totalized Bochner integral and is not an admissibility test.
 
-Source: Feldman et al., arXiv:1201.1214v6, §2.3 (p. 8). -/
+Source: Feldman et al., arXiv:1201.1214v6, §2.3 (p. 8). This helper is the inner product
+inside the absolute value in the paper's pairwise correlation. -/
 noncomputable def pairwiseCorrelation (D Q R : Measure Ω) : ℝ :=
-  |∫ x, centeredDensity D Q x * centeredDensity D R x ∂D|
+  ∫ x, centeredDensity D Q x * centeredDensity D R x ∂D
 
 /-- **Average correlation.** Average the absolute pairwise correlations over all ordered
 pairs in the finite family `H`, including the diagonal. The formula is used only for
@@ -80,13 +81,14 @@ nonempty admissible subfamilies in the dimension predicate.
 
 Source: Feldman et al., arXiv:1201.1214v6, §2.3 (p. 8). -/
 noncomputable def averageCorrelation (D : Measure Ω) (H : Finset (Measure Ω)) : ℝ :=
-  (∑ Q ∈ H, ∑ R ∈ H, pairwiseCorrelation D Q R) / (H.card : ℝ) ^ 2
+  (∑ Q ∈ H, ∑ R ∈ H, |pairwiseCorrelation D Q R|) / (H.card : ℝ) ^ 2
 
-/-- **Admissible average-correlation dimension level.** At level `d > 0`, every nonempty
-subfamily `G` of `H` with `|H| ≤ d * |G|` must have average correlation at most `γ`. For finite
-positive `d` this is the source's threshold `|G| ≥ |H| / d`. At `d = ∞` it tests every
-nonempty subfamily. The finite family must itself be nonempty and all its members must be
-admissible alternatives to the reference probability `D`.
+/-- **Admissible average-correlation dimension level.** Fix `γ > 0`. At level `d > 0`, every
+nonempty subfamily `G` of `H` with `|H| ≤ d * |G|` must have average correlation at most `γ`.
+For finite positive `d` this is the source's threshold `|G| ≥ |H| / d`. The convention `d = ∞`
+tests every nonempty subfamily. The finite family must itself be nonempty and all its members
+must be admissible alternatives to the reference probability `D`. Neither `γ ≤ 0` nor `d = 0`
+is allowed.
 
 Source: Feldman et al., arXiv:1201.1214v6, Definition 2.5. -/
 def IsAverageCorrelationLevel (D : Measure Ω) (H : Finset (Measure Ω)) (γ : ℝ)
@@ -96,9 +98,10 @@ def IsAverageCorrelationLevel (D : Measure Ω) (H : Finset (Measure Ω)) (γ : �
     ∀ G ⊆ H, G.Nonempty → (H.card : ℝ≥0∞) ≤ d * (G.card : ℝ≥0∞) →
       averageCorrelation D G ≤ γ
 
-/-- **Statistical dimension of a finite family.** The supremum of the admissible levels,
-with zero for no admissible level. `IsAverageCorrelationLevel` tests a level itself rather
-than merely comparing it with this supremum.
+/-- **Statistical dimension of a finite family.** The supremum of the admissible levels for
+`γ > 0`, in `[0, ∞]`. If there is no admissible level (in particular if `γ ≤ 0`), the value is zero.
+Even a finite positive supremum need not itself be admissible; use `IsAverageCorrelationLevel`
+to test the boundary. If the levels are unbounded, the supremum is `∞`.
 
 Source: Feldman et al., arXiv:1201.1214v6, Definition 2.5; the supremum interpretation
 allows a boundary level to be unattained. -/
@@ -106,8 +109,10 @@ noncomputable def averageCorrelationDimension (D : Measure Ω) (H : Finset (Meas
     (γ : ℝ) : ℝ≥0∞ :=
   sSup {d | IsAverageCorrelationLevel D H γ d}
 
-/-- **Finite witness for a decision dimension level.** Some finite subfamily of the alternatives
-must satisfy the level predicate. The rest of the alternative class is not tested.
+/-- **Finite witness for a decision dimension level.** Some nonempty finite subfamily of the
+alternatives must satisfy `IsAverageCorrelationLevel` at the specified `γ > 0` and `d > 0`.
+The rest of the alternative class is not tested. In particular, comparing `d` with the
+numerical supremum is not a substitute for exhibiting a witness at `d`.
 
 Source: Feldman et al., arXiv:1201.1214v6, Definition 3.6. -/
 def HasDecisionDimensionWitness (D : Measure Ω) (alternatives : Set (Measure Ω))
@@ -116,8 +121,9 @@ def HasDecisionDimensionWitness (D : Measure Ω) (alternatives : Set (Measure Ω
     IsAverageCorrelationLevel D H γ d
 
 /-- **Statistical dimension of a decision problem.** To distinguish `D` from `alternatives`,
-take the supremum of levels certified by some finite subfamily of `alternatives`. An empty
-class has dimension zero, and unbounded levels give dimension `∞`.
+take the supremum in `[0, ∞]` of levels certified by some nonempty finite subfamily at `γ > 0`.
+An empty class or nonpositive `γ` gives zero, and unbounded levels give `∞`. A finite or infinite
+supremum need not itself be witnessed; use `HasDecisionDimensionWitness` to test a specific level.
 
 Source: Feldman et al., arXiv:1201.1214v6, Definition 3.6, and the supremum formulation in
 Feldman, arXiv:1608.02198v2, §6.2. -/
