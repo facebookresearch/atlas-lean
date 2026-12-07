@@ -22,10 +22,6 @@ open MathlibExt.Biology.Dynamics.MichaelisMenten
 and complex agree throughout the closed window `[0, t₁]`, including `t₁ = 0`. Rates, total
 enzyme and initial concentrations are arbitrary real numbers.
 
-In particular, a window solution agrees with any independently supplied global mass-action
-solution having the same initial substrate and complex and initial total enzyme `e₀`:
-`IsSolution.isSolutionOn` supplies the second window solution. This asserts no global existence.
-
 Sources: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies
 in Mathematics 140, American Mathematical Society (2012), Theorem 2.2 and the opening uniqueness
 argument of Section 2.6, pp. 38 and 50–51 in the author's preliminary version,
