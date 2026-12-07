@@ -4,3 +4,7 @@ On an open Euclidean set, a smooth test function has compact support, but the co
 
 - [Variable-order neighbourhoods in the space of test functions](variable-order-test-function-neighbourhoods.md)
 - [Convergence of test functions](convergence-of-test-functions.md)
+- [Is Admissible Radius](is-admissible-radius.md)
+- [Mixed Partial](mixed-partial.md)
+- [Variable Order Ball](variable-order-ball.md)
+- [Of Is Test Function On](of-is-test-function-on.md)
