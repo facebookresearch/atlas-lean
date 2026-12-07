@@ -20,7 +20,7 @@ Let k be a commutative ring and M,V k-modules. For n,m ≥ 0, define Bₙ(m) on 
 over labelings f : Fin n → Fin m. Each summand is sign(sort(f)) times the place permutation
 sort(f), and it fixes the coefficient in M. Stable sorting gives Bₙ(l)Bₙ(m) = Bₙ(lm).
 
-For m > 0 the signed integer operation is Lₙ(m) = (-1)^(m-1)Bₙ(m). Its composition retains the
+For m > 0 the parameter-signed operation is Lₙ(m) = (-1)^(m-1)Bₙ(m). Its composition retains the
 scalar (-1)^((l-1)(m-1)). These operators are defined over every commutative ring. For Eulerian
 convolution and its integer parameters, see J.-L. Loday, Cyclic Homology, 2nd ed., §4.5.
 -/
@@ -93,26 +93,28 @@ theorem coefficientIntegralConvolutionOperator_zero_parameter (n : ℕ) (hn : 0 
   rw [coefficientIntegralConvolutionOperator,
     Equiv.Perm.integralConvolutionElement_zero_parameter k n hn, map_zero]
 
-/-- The signed integer lambda operator.
+/-- The parameter-signed integral convolution operator.
 
 For a commutative ring k, k-modules M,V and m > 0, Lₙ(m) is the endomorphism (-1)^(m-1)Bₙ(m)
 of M ⊗ V⊗n, where Bₙ(m) is signed stable-sort convolution. -/
 def coefficientTrueIntegerLambdaOperator (n m : ℕ) (hm : 0 < m) :
     Module.End k (M ⊗[k] TensorPower k n V) :=
+  let _ := hm
   coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-    (Equiv.Perm.trueLambdaElement k n m hm)
+    (Equiv.Perm.parameterSignedConvolutionElement k n m)
 
-/-- The parameter sign in integer lambda.
+/-- The parameter sign in coefficient convolution.
 
 For a commutative ring k, k-modules M,V and m > 0, Lₙ(m) = (-1)^(m-1) · Bₙ(m) on M ⊗ V⊗n. -/
 theorem coefficientTrueIntegerLambdaOperator_eq_signed (n m : ℕ) (hm : 0 < m) :
     coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n m hm =
       (-1 : k) ^ (m - 1) •
         coefficientIntegralConvolutionOperator (k := k) (M := M) (V := V) n m := by
-  rw [coefficientTrueIntegerLambdaOperator, Equiv.Perm.trueLambdaElement, map_smul]
+  rw [coefficientTrueIntegerLambdaOperator, Equiv.Perm.parameterSignedConvolutionElement,
+    map_smul]
   rfl
 
-/-- The parity scalar in integer lambda composition.
+/-- The parity scalar in parameter-signed convolution composition.
 
 For a commutative ring k, k-modules M,V and l,m > 0, Lₙ(l) ∘ Lₙ(m) = (-1)^((l-1)(m-1)) ·
 Lₙ(lm) on M ⊗ V⊗n. -/
@@ -123,10 +125,11 @@ theorem coefficientTrueIntegerLambdaOperator_comp (n l m : ℕ) (hl : 0 < l) (hm
           coefficientTrueIntegerLambdaOperator (k := k) (M := M) (V := V) n (l * m)
             (Nat.mul_pos hl hm) := by
   change coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-      (Equiv.Perm.trueLambdaElement k n l hl) *
+      (Equiv.Perm.parameterSignedConvolutionElement k n l) *
     coefficientPermutationGroupAlgebraAction (k := k) (M := M) (V := V) n
-      (Equiv.Perm.trueLambdaElement k n m hm) = _
-  rw [← map_mul, Equiv.Perm.trueLambdaElement_mul k n l m hl hm, map_smul]
+      (Equiv.Perm.parameterSignedConvolutionElement k n m) = _
+  rw [← map_mul, Equiv.Perm.parameterSignedConvolutionElement_mul k n l m hl hm,
+    map_smul]
   rfl
 
 end TensorPower
