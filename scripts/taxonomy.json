@@ -21363,6 +21363,7 @@
   "MathlibExt/NumberTheory/ModularForms/EisensteinHecke": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Hecke operators"},
   "MathlibExt/NumberTheory/ModularForms/EisensteinTwoGamma0": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "The weight-two Eisenstein form on Γ₀(p)"},
   "MathlibExt/NumberTheory/ModularForms/EisensteinWeightOneRep": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
+  "MathlibExt/NumberTheory/ModularForms/EisensteinWeightTwoBasis": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Eisenstein series"},
   "MathlibExt/NumberTheory/ModularForms/EisensteinWeightTwoCharacters": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Eisenstein series"},
   "MathlibExt/NumberTheory/ModularForms/EisensteinWeightTwoIndependence": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Eisenstein series"},
   "MathlibExt/NumberTheory/ModularForms/EpsteinSeriesInvariance": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular forms and the slash action"},
