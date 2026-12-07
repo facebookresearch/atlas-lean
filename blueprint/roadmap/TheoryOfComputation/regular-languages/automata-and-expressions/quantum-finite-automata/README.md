@@ -17,3 +17,4 @@ deterministic automata.
 - [Measure Many Weight](measure-many-weight.md)
 - [Acceptance Weight](acceptance-weight.md)
 - [Recognizes With Bounded Error](recognizes-with-bounded-error.md)
+- [Acceptance probabilities of one-way quantum finite automata](acceptance-probability.md)
