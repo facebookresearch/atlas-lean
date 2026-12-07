@@ -26,7 +26,7 @@ the equality both for simple groups and for arbitrary finite groups.
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.80 (K. W.
 Roggenkamp; S. P. Strunkov). UnsolvedMath record UM-00700898 (`KOU-12.80`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Blocks of defect zero are counted by the irreducible complex characters of `p`-defect zero: each
 such block contains exactly one irreducible character `χ`, characterized by `|G|ₚ ∣ χ(1)` (Brauer);

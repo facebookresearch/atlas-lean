@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.DerivedSubgroupInclusionFreeGroupKourovka13Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.62 (V. P.
-Shaptala). UnsolvedMath record UM-00700980 (`KOU-13.62`), dataset ulamai/UnsolvedMath v1.8.0.
+Shaptala). UnsolvedMath record UM-00700980 (`KOU-13.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free groups of every rank (`FreeGroup α`, `α : Type`); `[U, U]` is the commutator subgroup `⁅U, U⁆`
 of `U` as a subgroup of the free group.

@@ -33,7 +33,7 @@ From `WantedExt/GroupTheory/CentreDerivedRankExtensionKourovka21Problem150Wanted
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.150 (V. I. Zenkov). UnsolvedMath record
-UM-00002659 (`KOU-21.150`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00002659 (`KOU-21.150`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As in the resolving examples, `B` is a subgroup of `G` mapping isomorphically onto `G / A`, i.e. a
 complement (`A ⊓ B = ⊥`, `A ⊔ B = ⊤`); `G` is finite and elementary abelian means abelian of prime

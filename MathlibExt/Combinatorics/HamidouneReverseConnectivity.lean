@@ -34,7 +34,8 @@ each nonroot vertex points to the root of its partner copy. This raises the out-
 while preserving the two-vertex separators. Joining a reversed copy of the resulting
 digraph to the original supplies the minimum in-degree as well.
 
-The original formalization cites the UnsolvedMath record UM-20001066 (v1.8.0).
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `AIM-COMBINATORICS-0191`), CC BY 4.0.
 `IsDirectedPath` follows the OpenConjectures entry `DirectedPathTwiceMinimumOutdegree`.
 `internalVertices` and `HasInternallyDisjointPaths` follow `AIMCombinatoricsProblem191`.
 -/

@@ -55,7 +55,8 @@ edge count of the blow-up are proved here directly.
 
 namespace MathlibExt.Combinatorics.ErdosProblem574Wanted
 
-/-! Source record `EP-574` (Erdős Problem 574). -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-574`),
+CC BY 4.0 (Erdős Problem 574). -/
 
 /-- **Graphs without cycles of lengths $2k-1$ and $2k$.** For a natural number $k$, a simple
 graph $G$ is free of the cycle lengths $2k-1$ and $2k$ when it contains no copy of the cycle

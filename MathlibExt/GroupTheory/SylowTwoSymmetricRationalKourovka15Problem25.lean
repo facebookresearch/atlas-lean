@@ -26,7 +26,8 @@ From `WantedExt/GroupTheory/SylowTwoSymmetricRationalKourovka15Problem25Wanted.l
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.25 (Ya. G.
-Berkovich). UnsolvedMath record UM-00701113 (`KOU-15.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00701113 (`KOU-15.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Rationality is stated through the standard equivalent conjugacy criterion: a finite group is
 rational if and only if every element `g` is conjugate to `gᵏ` for every `k` coprime to the order of

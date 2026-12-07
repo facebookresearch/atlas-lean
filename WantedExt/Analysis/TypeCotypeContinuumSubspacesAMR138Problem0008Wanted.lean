@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.TypeCotypeContinuumSubspacesAMR138Problem0008Wante
 /-!
 Source: P. Dodos, J. Lopez-Abad and S. Todorcevic, Banach spaces and Ramsey theory: some open
 problems, RACSAM 104 (2010), arXiv:1006.2668, Problem 8. UnsolvedMath record UM-00800745
-(`AMR-138-0008`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-138-0008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Banach spaces are real. Type and cotype are Rademacher type and cotype with the average
 `2⁻ⁿ ∑_ε ‖∑ᵢ εᵢ xᵢ‖` over sign vectors (by Kahane's inequality the `L^r` average for any finite

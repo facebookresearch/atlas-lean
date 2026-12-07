@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/92.lean` (google-deepmind/formal-conjectures, commit
+bcc513da238ecb22dcbd9063aebecc08b5d6b8a6):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 92
 -/
 module
@@ -60,12 +70,24 @@ noncomputable def possible_f_values (n : ℕ) : Set ℕ :=
 /-- Maximal equidistance number for `n` planar points. -/
 noncomputable def f (n : ℕ) : ℕ := sSup <| possible_f_values n
 
-/-- `f` is `n^{o(1)}` (weak variant, claimed disproved (unrefereed)). -/
+/--
+Erdős Problem 92 asks whether $f(n)\leq n^{o(1)}$, where $f(n)$ is the largest number such that some
+set $A$ of $n$ points in the plane has at least $f(n)$ points of $A$ equidistant from each $x\in A$.
+It is posed in Erdős Problems, Problem 92 (erdosproblems.com/92), which reports (as of 28
+November 2026) that “the recent disproof of [90] also disproves this”, Problem 90 citing a paper by
+W. Sawin (arXiv:2605.20579, unrefereed).
+-/
 def conjectureWeak : Prop :=
   ∃ o : ℕ → ℝ,
     o =o[atTop] (1 : ℕ → ℝ) ∧ ∀ n, (f n : ℝ) ≤ n ^ (o n)
 
-/-- `f` is `n^{c/log log n}` (strong variant, claimed disproved (unrefereed)). -/
+/--
+The strong form of Erdős Problem 92 asks whether even $f(n)<n^{O(1/\log\log n)}$, where $f(n)$ is
+the largest number such that some set $A$ of $n$ points in the plane has at least $f(n)$ points of
+$A$ equidistant from each $x\in A$. It is posed in Erdős Problems, Problem 92
+(erdosproblems.com/92), which reports (as of 28 November 2026) that “the recent disproof of [90]
+also disproves this”, Problem 90 citing a paper by W. Sawin (arXiv:2605.20579, unrefereed).
+-/
 def conjectureStrong : Prop :=
   ∃ c > 0, ∀ᶠ n in atTop, (f n : ℝ) ≤ n ^ (c / (n : ℝ).log.log)
 

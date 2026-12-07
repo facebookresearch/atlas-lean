@@ -31,7 +31,7 @@ weights on edges of Schreier graphs to detect elements in subgroup abelianizatio
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.124 (V. E. Shpilrain). UnsolvedMath
-record UM-00700816 (`KOU-11.124`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700816 (`KOU-11.124`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The free group `F` is `FreeGroup α` on an arbitrary basis `α : Type` (any rank, as in the resolving
 paper); non-cyclic is `¬ IsCyclic`. `[R, R]` is the commutator subgroup `⁅R, R⁆`, taken in `F`.

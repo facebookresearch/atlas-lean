@@ -31,7 +31,8 @@ We prove the negative answer using Button’s action on a rank-two lattice.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.2 (R. C.
-Alperin). UnsolvedMath record UM-00701194 (`KOU-16.2`), dataset ulamai/UnsolvedMath v1.8.0.
+Alperin). UnsolvedMath record UM-00701194 (`KOU-16.2`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally subgroup-separable is the problem's separability condition for finitely generated subgroups
 (LERF), as in the resolving paper: Button states Problem 16.2 as asking whether a finitely generated

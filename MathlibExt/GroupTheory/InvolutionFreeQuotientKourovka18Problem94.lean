@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.InvolutionFreeQuotientKourovka18Problem94Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.94 (A. I.
-Sozutov). UnsolvedMath record UM-00701523 (`KOU-18.94`), dataset ulamai/UnsolvedMath v1.8.0.
+Sozutov). UnsolvedMath record UM-00701523 (`KOU-18.94`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Without involutions means `g² = 1 → g = 1`; `⟨(aⁿ)^G⟩` is the normal closure of `aⁿ`.
 -/

@@ -17,3 +17,7 @@
 - [Subtracting a partial derivative preserves real stability](sub-pderiv-2.md)
 - [The mixed differential preserves stability](mixed-differential.md)
 - [The mixed differential preserves real stability](mixed-differential-2.md)
+
+## The monotone column permanent theorem
+
+- [Monotone Column Permanent](is-real-stable-permanent-add-column-vars.md)

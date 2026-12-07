@@ -56,7 +56,8 @@ infinitely many orbits, so the homomorphism is injective.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.10 (A. M. W.
-Glass). UnsolvedMath record UM-00700830 (`KOU-12.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Glass). UnsolvedMath record UM-00700830 (`KOU-12.10`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 Resolution: H. D. Macpherson, in: Ordered groups and infinite permutation groups (Mathematics and
 its Applications 354), Kluwer, Dordrecht, 1996, 221-230, Kourovka Archive, Problem 12.10: "Yes, it
 can", https://arxiv.org/abs/1401.0300v49.

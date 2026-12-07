@@ -29,7 +29,8 @@ the invariant algebra has no zero divisors when every point orbit is infinite.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.29 (P. J.
-Cameron). UnsolvedMath record UM-00700947 (`KOU-13.29`), dataset ulamai/UnsolvedMath v1.8.0.
+Cameron). UnsolvedMath record UM-00700947 (`KOU-13.29`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Elements of `A` are functions on finite subsets vanishing above some size, and the product `(fg)(X)
 = ∑_{Y ⊆ X} f(Y) g(X ∖ Y)` restricts to the problem's product on `Vₙ × Vₘ` and extends it

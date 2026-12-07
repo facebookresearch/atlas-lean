@@ -24,7 +24,7 @@ From `WantedExt/Combinatorics/StronglyMinimalCoverOpenGardenProblem690Wanted.lea
 
 Source: Open Problem Garden, Strong matchings and covers (node 690; R. Aharoni),
 http://www.openproblemgarden.org/op/strong_matchings_and_covers. UnsolvedMath record UM-00003304
-(`OPG-690`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OPG-690`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 This module states the cover part of the conjecture. Its matching part is the statement
 `boundedEdgesStronglyMaximalMatching` of

@@ -28,7 +28,8 @@ exists.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.24 (M.
-Chiodo, R. Vyas). UnsolvedMath record UM-00701572 (`KOU-19.24`), dataset ulamai/UnsolvedMath v1.8.0.
+Chiodo, R. Vyas). UnsolvedMath record UM-00701572 (`KOU-19.24`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite presentability is Mathlib's `Group.IsFinitelyPresented`; `G : Type`.
 

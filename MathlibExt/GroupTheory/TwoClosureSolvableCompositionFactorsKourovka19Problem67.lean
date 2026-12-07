@@ -46,7 +46,8 @@ Its 2-closure permits every affine coordinate permutation and has `PSL(3, 2)` as
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.67 (I.
-Ponomarenko). UnsolvedMath record UM-00701615 (`KOU-19.67`), dataset ulamai/UnsolvedMath v1.8.0.
+Ponomarenko). UnsolvedMath record UM-00701615 (`KOU-19.67`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G⁽²⁾` is the set of permutations mapping every pair `(α, β)` into its `G`-orbit (written as the
 subgroup it generates, which it already is). A composition factor of `G⁽²⁾` is a simple group onto
