@@ -37,7 +37,8 @@ abbrev degree (R : Type u) [Ring R]
     (N : CochainComplex (ModuleCat.{w} R) ℤ) (n : ℤ) :=
   ⨁ i : {pq : ℤ × ℤ // pq.1 + pq.2 = n}, component R M N i.1.1 i.1.2
 
-/-- A homogeneous balanced pure tensor in the total direct sum. -/
+/-- For $m\in M^p$, $x\in N^q$ and $p+q=n$, this is the element of the degree-$n$ direct sum
+with $m\otimes_R x$ in summand $(p,q)$ and zero in every other summand. -/
 def pure (R : Type u) [Ring R]
     (M : CochainComplex (ModuleCat.{v} Rᵐᵒᵖ) ℤ)
     (N : CochainComplex (ModuleCat.{w} R) ℤ) (p q n : ℤ) (h : p + q = n)
