@@ -8,19 +8,19 @@ $$
 
 ## Why use a set?
 
-An episode belongs once even when two labels normalize to the same concept or several paths lead to the root. A direct annotation also counts for its own concept. The count describes recorded evidence, not all disease present in the population. **Derived count bound.** Removing a positive annotation can only remove witnesses: if $J'\subseteq J$, then $S_{J'}(c)\subseteq S_J(c)$. This bound presumes that the remaining annotations, concept meanings, hierarchy and eligible episodes are unchanged.
+An episode belongs once even when two labels normalize to the same concept or several paths lead to the root. A direct annotation also counts for its own concept. The count describes recorded evidence, not all disease present in the population.
 
 ## Work it out
 
 Let $R$ parent $A,B$ and let both parent $X$. With one episode directly annotated at $X$, there are two paths from $R$ to $X$ but only one witness episode in $S_J(R)$. What if an episode is annotated only at $R$? Its root membership has a zero-length path; it need not belong to either child's support. Thus child coverage, not merely the existence of a root, is needed to reconstruct the root from the children.
 
-## Depends on
+## Expansion
+
+**Monotonicity of support** (a derived consequence, which the linked declaration does not state). Removing a positive annotation can only remove witnesses: if $J'\subseteq J$, then $S_{J'}(c)\subseteq S_J(c)$, and so $N_{J'}(c)\le N_J(c)$ since $E$ is finite. This presumes that the remaining annotations, concept meanings, hierarchy and eligible episodes are unchanged.
+
+Statement prerequisites:
 
 - [Binary relation as a set of ordered pairs](../../../../../SetTheory/sets-functions-relations/binary-relations-as-sets-of-pairs/binary-relation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
