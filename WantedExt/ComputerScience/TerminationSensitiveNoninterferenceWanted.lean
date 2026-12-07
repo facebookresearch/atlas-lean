@@ -23,7 +23,9 @@ A deterministic imperative language with total expressions and guards. Security 
 
 namespace Cslib.Security.InformationFlow.TerminationSensitive
 
-/-- Commands with total store-valued expressions and Boolean guards. -/
+/-- Commands over stores `V → α`: `skip`, the assignment `x := e` of a total expression
+`e : (V → α) → α`, sequencing `c₁; c₂`, the conditional `if b then c₁ else c₂` and the loop
+`while b do body`, with Boolean guards `b : (V → α) → Bool`. -/
 inductive Command (V α : Type*) where
   | skip
   | assign (x : V) (e : (V → α) → α)
