@@ -467,6 +467,12 @@ noncomputable def wellCellRate {n : ℕ} (Δx : {x : ℝ // 0 < x}) (F : Fin (n 
     (q : Fin n → ℝ) (i : Fin n) : ℝ :=
   discreteBalance Δx F i + q i / Δx
 
+/-- The signed transport and well rates in a cell, written in terms of its two face fluxes. -/
+lemma wellCellRate_apply {n : ℕ} (Δx : {x : ℝ // 0 < x}) (F : Fin (n + 1) → ℝ)
+    (q : Fin n → ℝ) (i : Fin n) :
+    wellCellRate Δx F q i = -(F i.succ - F i.castSucc) / (Δx : ℝ) + q i / (Δx : ℝ) := by
+  rw [wellCellRate, discreteBalance_apply]
+
 /-- Enthalpy flux through face `j`: the signed mass flux `Fm j` times the specific enthalpy
 `specificEnthalpy (ef j) (pf j) (ρf j)` of the fluid crossing the face (flow work counted once,
 inside the enthalpy). The face densities are positive (`_hρf`): at `ρ = 0` Lean's `x / 0 = 0`

@@ -32,7 +32,7 @@ So Trakhtenbrot's theorem carries over to $\epsilon$-logic for $\epsilon>0$; by 
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
-- [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/validity-of-first-order-sentences-is-undecidable.md)
+- [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
 - [Satisfiability of relational calculus queries is undecidable](../../../ComputerScience/databases/query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md)
 
 ## Expansion

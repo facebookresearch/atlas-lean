@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/KCenterDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2608f19735a93dfa2750497cf100b0a2827461514810ea355a5177ff50766f29", "rationale": "Moved `KCenterInstance`, `WellFormed`, `KCenterFeasible`, `kCenterDec` from WantedExt/Complexity/NPComplete/KCenterWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

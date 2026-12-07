@@ -1,3 +1,6 @@
 # Feasible instances of SURAROMU
 
-An instance is feasible when some single loop through white cell centres starts and ends at the circle cell, crosses every gate exactly once at a right angle and touches gates nowhere else, and, in one of the two directions around the loop from the circle cell, every gate numbered $k$ is the $k$-th gate crossed.
+Some cycle of the grid graph through the circle cell satisfies the rules: it uses white cells
+only, exactly one cell of every gate lies on it, the circle cell, where the cycle starts and ends,
+counting twice, and in one of its two directions from the circle cell every gate numbered `k` is
+the `k`-th gate passed.

@@ -8,3 +8,4 @@ This resolves [Erdős Problem 1180 (residues as bounded sums of inverses of smal
 
 - T. F. Bloom, Erdős Problems, Problem #1180, https://www.erdosproblems.com/1180.
 - I. E. Shparlinski, On a question of Erdős and Graham, Arch. Math. (Basel) 78 (2002), 445–448.
+- E. Croot, Sums of the form $1/x_1^k + \dots + 1/x_n^k$ modulo a prime, Integers 4 (2004), #A20, Theorem 2 (the case $k = 1$).

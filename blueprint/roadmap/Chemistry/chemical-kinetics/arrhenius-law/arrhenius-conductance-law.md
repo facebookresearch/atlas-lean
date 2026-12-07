@@ -26,6 +26,10 @@ fitted window by window.
 
 Undergraduate level. Most reported conductive MOFs show semiconducting, thermally activated conductance; tabulated activation energies (for example 0.27 eV for Fe2(DSBDC) against 0.41 eV for Fe2(DOBDC)) come from this model, and pellet values also include grain-boundary contributions.
 
+## Remarks
+
+The identity $\ln G = \ln G_0 - (E_a/k_B)(1/T)$ for a positive prefactor is also stated for every real activation energy, Boltzmann constant and temperature in [the logarithm of the Arrhenius conductance](log-arrhenius-conductance.md).
+
 ## Depends on
 
 None.

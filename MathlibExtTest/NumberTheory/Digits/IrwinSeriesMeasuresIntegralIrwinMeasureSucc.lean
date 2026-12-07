@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
+import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for digit decomposition of the Irwin measures
@@ -66,5 +67,39 @@ example (f : ℝ → ℝ) (hf : Measurable f)
       f 0 + (1 / (2 : ℝ)) * ∫ x in Set.Ico (0 : ℝ) 1, f (1 + x) ∂irwinMeasure 2 0 0 (by decide) := by
   simpa [Finset.sum_range_succ] using
     integral_irwinMeasure_zero 2 0 (by decide) (by decide) f hf hbounded
+
+-- The left half keeps the index because its leading digit is 0, not the counted digit 1.
+example (k : ℕ) (hk : 1 ≤ k) :
+    (irwinMeasure 2 1 k (by decide) (Set.Ico 0 (1 / 2 : ℝ))).toReal = 1 := by
+  have h := irwinMeasure_Ico_rescale_digit 2 1 (by decide) (by decide) 0 (by decide)
+    0 1 le_rfl le_rfl k hk
+  simp only [show (0 : ℕ) ≠ 1 by decide] at h
+  rw [irwinMeasure_Ico_zero_one 2 1 (by decide) (by decide)] at h
+  norm_num at h
+  exact h
+
+-- The right half lowers the index: its leading digit equals the counted digit.
+private theorem binary_right_mass (k : ℕ) (hk : 1 ≤ k) :
+    (irwinMeasure 2 1 k (by decide) (Set.Ico (1 / 2 : ℝ) 1)).toReal = 1 := by
+  have h := irwinMeasure_Ico_rescale_digit 2 1 (by decide) (by decide) 1 (by decide)
+    0 1 le_rfl le_rfl k hk
+  rw [irwinMeasure_Ico_zero_one 2 1 (by decide) (by decide)] at h
+  norm_num at h
+  exact h
+
+-- The independently computed masses are eventually 1, giving the predicted limit.
+example : Filter.Tendsto
+    (fun k : ℕ => (irwinMeasure 2 1 k (by decide) (Set.Ico (1 / 2 : ℝ) 1)).toReal)
+    Filter.atTop (nhds 1) :=
+  tendsto_const_nhds.congr'
+    (Filter.eventually_atTop.2 ⟨1, fun k hk => (binary_right_mass k hk).symm⟩)
+
+-- A client can use the exact grid statement on a union of three quarter cells.
+example (k : ℕ) (hk : 2 ≤ k) :
+    (irwinMeasure 2 1 k (by decide) (Set.Ico 0 (3 / 4 : ℝ))).toReal = 3 / 2 := by
+  have h := (irwinMeasure_interval_convergence 2 1 (by decide) (by decide)).1 0 (3 / 4)
+    (by norm_num) (by norm_num) (by norm_num) 2 ⟨0, by norm_num⟩ ⟨3, by norm_num⟩ k hk
+  norm_num at h
+  exact h
 
 end MathlibExtTest.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc

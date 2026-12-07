@@ -7,4 +7,5 @@
 - [Nim heap](nim-heap.md)
 - [Equivalence of impartial games](equiv.md)
 - [Recursive characterization of P-positions](is-p-iff.md)
+- [Options in a sum of impartial games](mem-game-sum-moves-iff.md)
 - [Sprague–Grundy theorem](sprague-grundy.md)

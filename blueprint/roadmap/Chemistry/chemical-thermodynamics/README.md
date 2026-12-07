@@ -18,3 +18,6 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Lattice-gas models of intercalation electrodes](lattice-gas-models-of-intercalation-electrodes/README.md)
 - [Reaction Gibbs energy and equilibrium constants](reaction-gibbs-energy-and-equilibrium-constants/README.md)
 - [Biochemical thermodynamics at specified pH and pMg](biochemical-transformed-thermodynamics/README.md)
+- [Quantum statistics and fluctuations](quantum-statistics-and-fluctuations/README.md)
+- [Dilute vacancy equilibrium](dilute-vacancy-equilibrium/README.md)
+- [Homogeneous nucleation barrier](homogeneous-nucleation/README.md)

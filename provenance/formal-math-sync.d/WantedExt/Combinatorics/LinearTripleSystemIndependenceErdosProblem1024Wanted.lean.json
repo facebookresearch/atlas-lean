@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d264cace70d77532364d6e6f42b3c2211199588336af307878d4757e92fecfbf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the definitions `IsLinearTripleSystem` to MathlibExt/Combinatorics/LinearTripleSystemIndependenceErdosProblem1024Defs.lean and import them here.", "upstream_sha256": "0531442eb6a5412c2c823942309ba88bac5fb0a438a2b403933eb7e6c2a30be7"}
+  ]
+}

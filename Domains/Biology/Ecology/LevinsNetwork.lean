@@ -12,12 +12,14 @@ public import Domains.Biology.Ecology.LevinsMetapopulation
 public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import MathlibExt.LinearAlgebra.Matrix.PerronFrobenius
 public import MathlibExt.Analysis.ODE.InvariantRegions
+import MathlibExt.Analysis.ODE.RectangularInvariant
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # The Levins metapopulation on a patch network
@@ -88,6 +90,12 @@ Box invariance applies the orthant-invariance theorem of
 `MathlibExt.Analysis.ODE.InvariantRegions` to the pair `(p, 1 - p)` on `ι ⊕ ι`, whose vector
 field is polynomial and points inward on the boundary of the orthant.
 
+`exists_isSolution_and_lipschitzOnWith`, an undocumented public lemma, gives global existence on
+the box: for `C ≥ 0` and `e ≥ 0` there is a solution on `[0, ∞)` from every point of `[0, 1]^ι`,
+and the field is Lipschitz on `[0, 1]^ι`. It applies
+`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` to the polynomial field, which points
+into the box on its faces.
+
 Both threshold statements use a linear Lyapunov function `L = ∑_j w_j p_j`. For `R₀ < 1`,
 `C - diag e` is Hurwitz, so `diag e - Cᵀ` is a nonsingular M-matrix and `w = (diag e - Cᵀ)⁻¹ 𝟙`
 is positive with `wᵀ (C - diag e) = -𝟙ᵀ`; dropping the nonpositive term `-p_j (C p)_j` gives
@@ -96,6 +104,13 @@ is positive with `wᵀ (C - diag e) = -𝟙ᵀ`; dropping the nonpositive term `
 gives `w > 0` and `r ≥ R₀` with `wᵀ C = r (w ⊙ e)ᵀ`; while every `p_j ≤ 1 - 1/R₀ - δ`,
 `L' ≥ r δ ∑ e_j w_j p_j ≥ r δ (min e) L`, so `L` would grow exponentially past its bound
 `∑ w_j`.
+
+`ofReal_le_spectralRadius_of_le_sum`, an undocumented public lemma, is the Collatz–Wielandt lower
+bound for the persistence number: for `C ≥ 0`, `e > 0`, a nonzero `w ≥ 0` and `r ≥ 0` with
+`r e_i w_i ≤ ∑_j w_j C_ji` for every patch `i`, the spectral radius `ρ(C diag(e)⁻¹)` is at least
+`r`. When `R₀ = 1` that spectral radius is `1`, so the eigenvalue `r` of the Perron–Frobenius
+left vector of `exists_perron_left` is at most `1`; the die-out theorem of
+`Domains.Biology.Epidemiology.MultigroupSISThreshold` uses this.
 
 ## References
 
@@ -186,6 +201,36 @@ private theorem contDiff_liftField (C : Matrix ι ι ℝ) (e : ι → ℝ) :
   cases k with
   | inl i => simp only [liftField, Sum.elim_inl]; fun_prop
   | inr i => simp only [liftField, Sum.elim_inr]; fun_prop
+
+omit [DecidableEq ι] in
+-- Global existence on the box, with a Lipschitz constant of the field there. For `C ≥ 0` and
+-- `e ≥ 0` there is a solution on `[0, ∞)` from every point of `[0, 1]^ι`, and the field is
+-- Lipschitz on `[0, 1]^ι` with some constant `K`: the field is polynomial, and it points into the
+-- box on its faces (`p_i' = (C p)_i ≥ 0` where `p_i = 0`, `p_i' = -e_i ≤ 0` where `p_i = 1`), so
+-- `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` applies.
+theorem exists_isSolution_and_lipschitzOnWith (hC : ∀ i j, 0 ≤ C i j) (he : ∀ i, 0 ≤ e i) :
+    (∀ p₀ : ι → ℝ, (∀ i, p₀ i ∈ Icc 0 1) → ∃ p : ℝ → ι → ℝ, IsSolution C e p ∧ p 0 = p₀) ∧
+      ∃ K, LipschitzOnWith K (field C e) (Icc (0 : ι → ℝ) 1) := by
+  have hF : ContDiff ℝ 1 (field C e) := by
+    refine contDiff_pi.2 fun i => ?_
+    simp only [field, mulVec, dotProduct]
+    fun_prop
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_Icc : IsCompact (Icc (0 : ι → ℝ) 1)) hF.locallyLipschitz.locallyLipschitzOn
+  refine ⟨fun p₀ hp₀ => ?_, K, hK⟩
+  have hin : ∀ y ∈ Icc (0 : ι → ℝ) 1, ∀ i,
+      (y i = (0 : ι → ℝ) i → 0 ≤ field C e y i) ∧ (y i = (1 : ι → ℝ) i → field C e y i ≤ 0) := by
+    intro y hy i
+    constructor
+    · intro hyi
+      simp only [field, hyi, Pi.zero_apply, sub_zero, one_mul, mul_zero]
+      exact Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hy.1 j)
+    · intro hyi
+      simp only [field, hyi, Pi.one_apply, sub_self, zero_mul, zero_sub, mul_one]
+      exact neg_nonpos.2 (he i)
+  obtain ⟨p, hp0, -, hp⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
+    (fun _ => zero_le_one) hK hin 0 (x₀ := p₀) ⟨fun i => (hp₀ i).1, fun i => (hp₀ i).2⟩
+  exact ⟨p, ⟨fun t ht => hp t ht⟩, hp0⟩
 
 namespace IsSolution
 
@@ -459,6 +504,31 @@ theorem exists_perron_left [Nonempty ι] (hC : C.IsIrreducible) (he : ∀ i, 0 <
     rw [h2, div_eq_iff (he i).ne'] at h1
     rw [h1]
     ring
+
+-- The Collatz–Wielandt lower bound for the persistence number: for `C ≥ 0`, `e > 0`, a nonzero
+-- `w ≥ 0` and `r ≥ 0` with `r e_i w_i ≤ ∑_j w_j C_ji` for every patch `i`, the spectral radius
+-- `ρ(C diag(e)⁻¹)`, whose real value is `R₀`, is at least `r`. The matrix `K_ij = C_ji / e_i` is
+-- the transpose of `C diag(e)⁻¹` and satisfies `K w ≥ r w`, so this is
+-- `le_spectralRadius_of_smul_le_mulVec` for `K`.
+theorem ofReal_le_spectralRadius_of_le_sum (hC : ∀ i j, 0 ≤ C i j) (he : ∀ i, 0 < e i)
+    {w : ι → ℝ} (hw : 0 ≤ w) (hw0 : w ≠ 0) {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ i, r * e i * w i ≤ ∑ j, w j * C j i) :
+    ENNReal.ofReal r ≤ spectralRadius ℂ ((C * (diagonal e)⁻¹).map (algebraMap ℝ ℂ)) := by
+  set K : Matrix ι ι ℝ := Matrix.of fun i j => C j i / e i with hK_def
+  have hKT : C * (diagonal e)⁻¹ = Kᵀ := by
+    rw [inv_diagonal_of_pos he]
+    ext i j
+    simp [K, mul_diagonal, div_eq_mul_inv]
+  have hKw : r • w ≤ K *ᵥ w := by
+    intro i
+    have h2 : (K *ᵥ w) i = (∑ j, w j * C j i) / e i := by
+      simp only [mulVec, dotProduct, hK_def, of_apply, Finset.sum_div]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    rw [Pi.smul_apply, smul_eq_mul, h2, le_div_iff₀ (he i)]
+    linarith [h i]
+  have hK0 : ∀ i j, 0 ≤ K i j := fun i j => div_nonneg (hC j i) (he i).le
+  rw [hKT, transpose_map, spectralRadius_transpose]
+  exact le_spectralRadius_of_smul_le_mulVec hK0 hw hw0 hr hKw
 
 /-- **Uniform weak persistence above the threshold.** Let there be at least one patch, `C`
 irreducible (nonnegative, and for all patches `i`, `j`, `i = j` included, a chain

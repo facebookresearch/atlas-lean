@@ -3,7 +3,7 @@
 The decision problem INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING belongs to NP, and every decision
 problem in NP has a polynomial-time many-one reduction to it.
 
-The language uses indexed leaves and the [perfect phylogeny](../../../../Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md) predicate, which accepts constant sites and edges without a site; the hardness references use one leaf per distinct haplotype and a site on every edge. Both formulations are equivalent to the four-gamete condition on the haplotype matrix (no two sites show all four gametes), so the cited hardness applies to this language.
+The language uses indexed leaves and the [perfect phylogeny](../../../../Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-perfect-phylogeny.md) predicate, which accepts constant sites and edges without a site; the hardness references use one leaf per distinct haplotype and a site on every edge. With indexed leaves, of which a well-formed instance has at least two, a perfect phylogeny exists exactly when no two sites of the haplotype matrix show all four gametes (the four-gamete condition, [`exists_perfectPhylogeny_iff`](../../../../Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)).
 
 ## Sources
 

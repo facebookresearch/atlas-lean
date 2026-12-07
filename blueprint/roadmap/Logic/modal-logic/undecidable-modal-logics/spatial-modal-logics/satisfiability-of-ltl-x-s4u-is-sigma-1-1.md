@@ -2,7 +2,7 @@
 
 Satisfiability of the spatio-temporal logic combining linear temporal logic over the natural numbers with the topological logic S4u is Σ¹₁-complete, and already its fragment with only "always" and "eventually" is undecidable over finite flows of time and under the finite state assumption.
 
-**Theorem (Gabelaia, Kontchakov, Kurucz, Wolter and Zakharyaschev).** For the logics of the page on [topological temporal models](spatio-temporal-logic-ptl-x-s4u.md):
+**Theorem (Gabelaia, Kontchakov, Kurucz, Wolter and Zakharyaschev).** For the logics of the page on [topological temporal models](../model.md):
 
 1. the satisfiability problem for $\mathrm{LTL} \times \mathrm{S4}_u$ formulas in tt-models (over the flow of time $(\mathbb N, <)$) is $\Sigma^1_1$-complete (Theorem 1.20 of the survey);
 2. the satisfiability problem for $\mathrm{LTL}_\Box \times \mathrm{S4}_u$ formulas in arbitrary finite tt-models is undecidable, and so is the satisfiability problem for $\mathrm{LTL}_\Box \times \mathrm{S4}_u$ formulas in tt-models satisfying the finite state assumption (Theorem 1.21).
@@ -11,7 +11,11 @@ For the full language with past operators, the journal paper states that satisfi
 
 ## Depends on
 
-- [Topological temporal models and the spatio-temporal logic PTL × S4u](spatio-temporal-logic-ptl-x-s4u.md)
+- [Model](../model.md)
+- [Satisfies](../satisfies.md)
+- [Nat Satisfiable](../nat-satisfiable.md)
+- [In Fragment](../in-fragment-2.md)
+- [Finite State](../finite-state.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

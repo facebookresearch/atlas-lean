@@ -53,22 +53,12 @@ public import MathlibExt.NumberTheory.FkPerfectNotIsNearFPerfectTwoPowMulPrime
 public import MathlibExt.NumberTheory.FkPerfectNotKlDeficientPerfectWithTwoPowMul
 public import MathlibExt.NumberTheory.FkPerfectIsDeficientFPerfectTwoPowMulPrimeImp
 public import MathlibExt.NumberTheory.FkPerfectSquarefreeOdd
+public import MathlibExt.NumberTheory.DeficientPerfectPrimePower
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.FkPerfectWanted
-
-/-- **$[k,\ell]$-deficient-perfect prime powers for $k \ge 2$.** Let $p$ be a prime and let $a$,
-$k$ and $\ell$ be natural numbers with $k \ge 2$. If $p^a$ is $[k,\ell]$-deficient-perfect, then
-$p = 2$ and $a = 1$.
-
-Source: Flora Jeba S, Anirban Roy, Pankaj Jyoti Mahanta,
-and Manjil P. Saikia, "On Near `F_k`-Perfect and Deficient
-`F_k`-Perfect Numbers", Theorem 5. -/
-theorem_wanted isKLDeficientPerfect_prime_pow_imp
-    (p a k l : ℕ) (hp : p.Prime) (hk : 2 ≤ k) :
-    IsKLDeficientPerfect k l (p ^ a) → p = 2 ∧ a = 1
 
 end MathlibExt.NumberTheory.FkPerfectWanted
