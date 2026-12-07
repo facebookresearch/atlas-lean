@@ -27582,6 +27582,7 @@
   "WantedExt/ComputerScience/SpectralVertexSparsifierWanted": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Decremental SSSP and Dynamic Vertex Sparsifiers"},
   "WantedExt/ComputerScience/SplayTreeDictionaryAmortizedWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay Tree Locality Theorems"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
+  "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
