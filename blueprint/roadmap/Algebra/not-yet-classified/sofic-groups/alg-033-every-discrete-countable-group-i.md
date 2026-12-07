@@ -1,4 +1,4 @@
-# (ALG-033) Every discrete countable group is sofic
+# Soficity of every countable group
 
-[ALG-033] Every discrete countable group is sofic. (Discreteness is
-automatic: no topology is imposed.)
+The statement that every countable group `G` satisfies
+`IsSofic G`. (Discreteness is automatic: no topology is imposed.) Stated as a proposition only.
