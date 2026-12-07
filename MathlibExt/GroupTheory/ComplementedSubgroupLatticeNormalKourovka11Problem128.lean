@@ -563,9 +563,9 @@ private theorem normal_not_complemented : ¬ ComplementedLattice (Subgroup N) :=
   have := congrFun hzero x
   simp [hx', hn hx, hz] at this
 
-/-- **Normal subgroups of $K$-groups need not be $K$-groups.** There is a group $G$ whose subgroup
-lattice is complemented (a $K$-group) with a normal subgroup $N$ whose own subgroup lattice is not
-complemented; so Kourovka Problem 11.128 has a negative answer.
+/-- **Negation of normal subgroups of $K$-groups being $K$-groups, as a statement.** There is a
+group $G$ whose subgroup lattice is complemented (a $K$-group) with a normal subgroup $N$ whose own
+subgroup lattice is not complemented; so Kourovka Problem 11.128 has a negative answer.
 
 The Kourovka Archive answers 11.128 "No, it is not" (Obraztsov).
 
