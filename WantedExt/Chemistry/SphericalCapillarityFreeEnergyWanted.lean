@@ -32,7 +32,7 @@ is independent of interface orientation. All numerical values use consistent uni
 
 Source: University of Cambridge DoITPoMS, *Avoidance of Crystallization in Biological
 Systems*, "Nucleation and crystallization", displayed free-energy formula for a spherical
-nucleus, https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php. -/
+ice nucleus in pure water, https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php. -/
 public def_wanted sphericalCapillarityFreeEnergy (ΔGv γ : ℝ)
     (hΔGv : ΔGv < 0) (hγ : 0 < γ) :
     { W : ℝ≥0 → ℝ //
