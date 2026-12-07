@@ -2,6 +2,9 @@
 
 Algorithms for the planar convex hull problem beyond the monotone chain scan, and the algebraic decision tree lower bounds that make $O(n \log n)$ and $O(n \log h)$ optimal.
 
+- [Planar Turn](planar-turn.md)
+- [Hull Chain Trace](hull-chain-trace.md)
+- [Planar Hull Vertices](planar-hull-vertices.md)
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 - [Jarvis's march](jarvis-s-march.md)
 - [Divide-and-conquer upper hull](divide-and-conquer-upper-hull.md)
