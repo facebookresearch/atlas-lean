@@ -1,0 +1,22 @@
+{
+  "Native": "UNPERFORMED",
+  "actual_boundary_theorems": [
+    "HomologicalComplex.HomologySequence.\u03b4_naturality",
+    "CochainComplex.mappingCone.homologySequence\u03b4_triangleh",
+    "CochainComplex.mappingCone.descShortComplex_naturality"
+  ],
+  "actual_models": "Existing alternating and regular Connes totals and their actual frozen P/J maps and homotopies",
+  "actual_prefix_constructor": "Native ShortComplex.Exact.lift through the two existing cokernel sequences",
+  "actual_public_parent25206": "1d7a0e663d4ff04f9c0f9223964b22004c5cea90",
+  "code_and_frozen_history_of_all_parent_providers_preserved": true,
+  "coefficient_exactness": "Native degreewise retained-cell retractions and Splitting.ofExactOfRetraction",
+  "coefficient_flatness_assumed": false,
+  "coefficient_functor": "Native projectiveResolution lifts and homotopy-category quotient, with native homology factors",
+  "integrity": "UNPERFORMED",
+  "mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "new_left_unit_fixture_or_cyclic_engine": false,
+  "old_historical_source_cache_privacy": "INCOMPLETE",
+  "output_equivalence_or_isomorphism_inputs": false,
+  "source_aggregate_sha256": "fc5c20c36423a5a8bf3f0a125e3290d406787daded2cd086f83ea3567f537e17",
+  "source_snapshot": "7057c6fa83a3c9cd585341eb47658bcea51b2fa4"
+}
