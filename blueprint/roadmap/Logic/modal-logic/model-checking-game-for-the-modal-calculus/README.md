@@ -113,5 +113,12 @@
 - [The fragment game's winning region is contained in Wins](fragment-canonical-to-wins.md)
 - [Wins is the winning region of the fragment game](fragment-wins-iff-winning-region.md)
 
-- [Fundamental theorem of the μ-calculus model-checking game](fundamental-theorem-of-the-calculus-model.md)
+## Correctness of the model-checking game
+
+In $\mu X.\,\nu Y.\,X$, repeatedly unfolding the outer $\mu$ binder decides the infinite play: its binder-stack priority is $1$, and Verifier loses. See the [regression play](counterexample-parity-win-false.md) and the [denotation of the formula](counterexample-sat-false.md).
+
+- [The substitution model-checking game for a closed μ-calculus formula](substitution-model-checking-game.md)
+- [The binder-stack and substitution games have the same positional winner](binder-stack-and-substitution-games.md)
+- [Satisfaction is winning the substitution model-checking game](substitution-game-iff-satisfaction.md)
+- [Satisfaction is winning the binder-stack model-checking game](binder-stack-game-iff-satisfaction.md)
 - [Approximants and signatures for the modal μ-calculus](approximants-and-signatures-for-the-modal.md)
