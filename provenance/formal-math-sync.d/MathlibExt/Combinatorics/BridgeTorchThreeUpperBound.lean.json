@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/BridgeTorchThreeUpperBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3cc697d51f42ae9d0e5b1dd15de941a89e126768802ca347d78a46b8cf0316de", "rationale": "Moved from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean when the capacity-three upper bound was proved, preserving its name and statement. The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `closedForm_U_integral_and_near_V` and `bridgeTime_three_le_sub_six` from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean when proved, with the same names and statements. Prove the six-step upper bound by extending an optimal schedule. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
