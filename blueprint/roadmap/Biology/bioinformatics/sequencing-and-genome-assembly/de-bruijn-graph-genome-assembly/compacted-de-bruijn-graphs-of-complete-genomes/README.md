@@ -1,3 +1,4 @@
 # Compacted de Bruijn graphs of complete genomes
 
-- [Junction positions determine the compacted de Bruijn graph](junction-positions-determine-the-compacted-de-bruijn-graph.md)
+- [Junction substrings match non-branching paths](junction-substrings-match-non-branching-paths.md)
+- [Expected number of false-positive junctions](expected-number-of-false-positive-junctions.md)
