@@ -29,7 +29,7 @@ namespace MathlibExt.Analysis.ChaoticSemigroupOperatorsOWR1323Problem013Wanted
 Source: A. Peris and J. A. Conejero, Chaotic operators in C0-semigroups, open problem 5, in
 Mini-Workshop: Hypercyclicity and Linear Chaos, Oberwolfach Reports 3 (2006), Report 37/2006, p.
 2272, DOI 10.4171/OWR/2006/37. UnsolvedMath record UM-30000576 (`OWR-1323-013`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `C₀`-semigroup is a family `T : ℝ≥0 → (X →L[ℂ] X)` with `T 0 = id`, `T (s + t) = T s ∘ T t` and `t
 ↦ T t x` continuous (the report's `lim_{t → s} T_t x = T_s x`). Chaos follows the report:

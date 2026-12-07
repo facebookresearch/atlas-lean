@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.OneRelatorLocallyEmbeddableFiniteKourovka3Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.15 (M. I.
-Kargapolov). UnsolvedMath record UM-00700169 (`KOU-3.15`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700169 (`KOU-3.15`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `U`-embeddability in finite groups is stated as local embeddability: every finite subset `M` maps
 injectively into a finite group preserving the products `x y` with `x, y, x y ∈ M`. This is

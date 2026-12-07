@@ -29,7 +29,7 @@ namespace MathlibExt.Probability.CauchySelfNormalizedBoundAIMProbabilityProblem2
 Source: AimPL: Stein's method and applications in high-dimensional statistics, Problem 1.15,
 http://aimpl.org/steinhd/1/ (remark: the inequality is Example 4 of arXiv:1808.03204 and holds for
 any symmetric increments). UnsolvedMath record UM-20002581 (`AIM-PROBABILITY-0023`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The variables are i.i.d. standard Cauchy (location `0`, scale `1`; Mathlib's `cauchyMeasure 0 1`),
 as in Howard et al.'s example; scaling the variables by `γ > 0` turns the event for `(m, x)` into

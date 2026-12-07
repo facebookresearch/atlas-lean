@@ -29,8 +29,9 @@ namespace MathlibExt.GroupTheory.HallOvergroupCPiDPiKourovka17Problem44Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.44 (E. P.
-Vdovin, D. O. Revin). UnsolvedMath record UM-00701346 (`KOU-17.44`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Vdovin, D. O. Revin). UnsolvedMath record UM-00701346 (`KOU-17.44`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `π : Set ℕ` (only its primes matter). A Hall `π`-subgroup has `π`-number order and `π'`-number
 index; a maximal `π`-subgroup is a `π`-subgroup contained in no larger one. A `C_π`-group has a Hall

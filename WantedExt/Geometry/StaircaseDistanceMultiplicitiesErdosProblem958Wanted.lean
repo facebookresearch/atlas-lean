@@ -27,7 +27,8 @@ namespace MathlibExt.Geometry.StaircaseDistanceMultiplicitiesErdosProblem958Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #958, https://www.erdosproblems.com/958 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30007100 (`EP-958`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30007100 (`EP-958`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Multiplicities count unordered pairs (MathlibExt's `distanceMultiplicity`): `n - 1, …, 1` add up to
 `C(n, 2)`, the number of unordered pairs, so 'ordered pairs' cannot be meant. Only the direction
