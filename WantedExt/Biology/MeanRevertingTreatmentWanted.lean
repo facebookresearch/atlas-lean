@@ -20,20 +20,26 @@ namespace WantedExt.Biology.MeanRevertingTreatmentWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
-/-- The treatment recovery rate, with deterministic initial value and mean, driven by `B`. -/
+/-- The treatment recovery rate `kbar + ouPathSolution κ σk (kinit - kbar) (fun u => B u ω) t`: the
+pathwise Ornstein–Uhlenbeck process with mean-reversion rate `κ`, volatility `σk`, long-run mean
+`kbar` and initial value `kinit`, driven by the path of `B`, that is
+`kbar + e^{-κt} (kinit - kbar) + σk (B t ω - e^{-κt} B 0 ω - κ ∫_0^t e^{-κ(t-u)} B u ω du)`. -/
 noncomputable def recoveryProcess {Ω : Type*} (κ σk kbar kinit : ℝ)
     (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   kbar + ouPathSolution κ σk (kinit - kbar) (fun u => B u.toNNReal ω) t
 
-/-- An integrand stopped at a stopping time; values at time zero do not affect its integral. -/
+/-- The integrand `H` cut off after `τ`: `H t ω` when `t ≤ τ ω`, and `0` otherwise (that is,
+`H_t 1_{t ≤ τ}`), for any `τ : Ω → ℝ≥0`. -/
 noncomputable def stoppedIntegrand {Ω : Type*} (H : ℝ≥0 → Ω → ℝ)
     (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) : ℝ :=
   if t ≤ τ ω then H t ω else 0
 
-/-- A continuous local Itô integral on a finite horizon, specified using the existing `L²`
-integral after stopping. The increasing stopping times eventually cover the whole horizon
-almost surely. Thus this definition admits local square integrability, without interpreting
-the totalized `L²` integral outside its approximation domain. -/
+/-- `J` is a continuous local Itô integral of `H` against `B` on `[0, T]`: `H` and `J` are
+progressive for `F`; almost surely `t ↦ J t ω` is continuous on `[0, T]` and `J 0 ω = 0`; and there
+are stopping times `τ n ≤ T`, nondecreasing in `n`, with `τ n ω = T` for all large `n` almost
+surely, such that for every `n` and `t ≤ T` the cut-off integrand `stoppedIntegrand H (τ n)` is
+Itô-approximable on `[0, t]` and
+`J (min t (τ n ω)) ω = itoIntegral P F B (stoppedIntegrand H (τ n)) t ω` almost surely. -/
 def IsLocalItoIntegral {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B H : ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
     (J : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -47,8 +53,11 @@ def IsLocalItoIntegral {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
       ∀ n, ∀ t ≤ T, ∀ᵐ ω ∂P,
         J (min t (τ n ω)) ω = itoIntegral P F B (stoppedIntegrand H (τ n)) t ω
 
-/-- The positive solution of `dY/Y = b dt + v dB`, in stochastic-exponential form.
-The drift is genuinely integrable, and the identities hold simultaneously on the horizon. -/
+/-- `Y` has the stochastic-exponential form of a solution of `dY = Y (b dt + v dB)` with `Y 0 = y₀`
+on `[0, T]`: `Y` is progressive and there is a local Itô integral `J` of `v` against `B` on `[0, T]`
+(`IsLocalItoIntegral P F B v T J`) such that, almost surely, `u ↦ b u ω - (v u ω)^2 / 2` is
+integrable on `[0, T]`, `t ↦ Y t ω` is continuous on `[0, T]`, and for every `t ≤ T`, `0 < Y t ω`
+and `Y t ω = y₀ exp(∫_0^t (b u ω - (v u ω)^2 / 2) du + J t ω)`. -/
 def IsGeometricSolution {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B b v : ℝ≥0 → Ω → ℝ) (y₀ : ℝ) (T : ℝ≥0)
     (Y : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -62,11 +71,12 @@ def IsGeometricSolution {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
           Y t ω = y₀ * Real.exp
             ((∫ u in (0 : ℝ)..t, b u.toNNReal ω - (v u.toNNReal ω) ^ 2 / 2) + J t ω)
 
-/-- Admissible real treatment allocations and their infected states in the low-infection
-model. There is no interval constraint on `α`. Local square integrability is also required
-pathwise. The reciprocal state-price process `Z` is specified in the wanted statement;
-`I/Z` must be a true martingale, expressing the complete-market budget condition. Terminal
-losses may be infinite. The same equation is the self-financing Merton–Wachter wealth equation. -/
+/-- An admissible treatment allocation `α` with infected state `I` in the low-infection model: `α`
+is progressive with `∫_0^T (α u ω σ)^2 du < ∞` almost surely (no bound is imposed on `α`); `I` has
+the stochastic-exponential form of a solution of `dI = I ((r + α σ X) dt + α σ dB)` with `I 0 = i₀`
+on `[0, T]` (`IsGeometricSolution P F B (r + α σ X) (α σ) i₀ T I`); and
+`t ↦ I (min t T) / Z (min t T)` is an `F`-martingale under `P`. The terminal loss of `I` may be
+infinite. -/
 def IsAdmissible {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B X Z : ℝ≥0 → Ω → ℝ) (r σ i₀ : ℝ) (T : ℝ≥0)
     (α I : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -77,70 +87,75 @@ def IsAdmissible {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω)
       (fun t ω => α t ω * σ) i₀ T I ∧
     Martingale (fun t ω => I (min t T) ω / Z (min t T) ω) F P
 
-/-- Nonnegative extended terminal loss. Minimizing it maximizes the negative power utility
-`E[-I(T)^(1-γ)/(1-γ)]` when `γ < 0`; infinite losses are retained rather than totalized. -/
+/-- The terminal loss `∫ (I T ω)^(1-γ) / (1-γ) dP(ω)`, computed in `[0, ∞]` with negative values of
+the integrand counted as `0`; it may be infinite. -/
 noncomputable def terminalLoss {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (γ : ℝ) (T : ℝ≥0) (I : ℝ≥0 → Ω → ℝ) : ℝ≥0∞ :=
   ∫⁻ ω, ENNReal.ofReal (Real.rpow (I T ω) (1 - γ) / (1 - γ)) ∂P
 
-/-- The negative of half the linear Riccati coefficient. -/
+/-- `riccatiRate κ σx γ = κ - (1 - 1/γ) σx`. -/
 noncomputable def riccatiRate (κ σx γ : ℝ) : ℝ :=
   κ - (1 - 1 / γ) * σx
 
-/-- The positive square root of the reduced Riccati discriminant. -/
+/-- `√(riccatiRate κ σx γ ^ 2 - σx^2 / γ * (1/γ - 1))`, the nonnegative square root, taken to be `0`
+when the radicand is negative. -/
 noncomputable def riccatiRoot (κ σx γ : ℝ) : ℝ :=
   Real.sqrt ((riccatiRate κ σx γ) ^ 2 - σx ^ 2 / γ * (1 / γ - 1))
 
-/-- Denominator of the zero-initialized Riccati solution. -/
+/-- `(ρ + δ) - (ρ - δ) e^{-2δτ}`, with `ρ = riccatiRate κ σx γ` and `δ = riccatiRoot κ σx γ`. -/
 noncomputable def riccatiDenominator (κ σx γ τ : ℝ) : ℝ :=
   riccatiRate κ σx γ + riccatiRoot κ σx γ -
     (riccatiRate κ σx γ - riccatiRoot κ σx γ) * Real.exp (-2 * riccatiRoot κ σx γ * τ)
 
-/-- The deterministic quadratic coefficient `A_{0,1}`. -/
+/-- The quadratic coefficient `(1/γ - 1) (1 - e^{-2δτ}) / ((ρ + δ) - (ρ - δ) e^{-2δτ})`, with
+`ρ = riccatiRate κ σx γ` and `δ = riccatiRoot κ σx γ` (the value is `0` where the denominator
+vanishes). -/
 noncomputable def coefficient₁ (κ σx γ τ : ℝ) : ℝ :=
   (1 / γ - 1) * (1 - Real.exp (-2 * riccatiRoot κ σx γ * τ)) /
     riccatiDenominator κ σx γ τ
 
-/-- The deterministic linear coefficient `A_{0,2}`, by variation of constants. -/
+/-- The linear coefficient `∫_0^τ κ xbar A(s) exp(∫_s^τ (σx^2/γ A(u) - ρ) du) ds`, with
+`A = coefficient₁ κ σx γ` and `ρ = riccatiRate κ σx γ`. -/
 noncomputable def coefficient₂ (κ σx xbar γ τ : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..τ, κ * xbar * coefficient₁ κ σx γ s *
     Real.exp (∫ u in s..τ, σx ^ 2 / γ * coefficient₁ κ σx γ u - riccatiRate κ σx γ)
 
-/-- The deterministic constant coefficient `A_{0,3}`. -/
+/-- The constant coefficient `∫_0^τ (σx^2/2 (A(s) + C(s)^2/γ) + κ xbar C(s) + (1 - γ) r) ds`, with
+`A = coefficient₁ κ σx γ` and `C = coefficient₂ κ σx xbar γ`. -/
 noncomputable def coefficient₃ (r κ σx xbar γ τ : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..τ,
     σx ^ 2 / 2 * (coefficient₁ κ σx γ s + (coefficient₂ κ σx xbar γ s) ^ 2 / γ) +
       κ * xbar * coefficient₂ κ σx xbar γ s + (1 - γ) * r
 
-/-- The exponential-quadratic kernel `H₀(x,τ)`. -/
+/-- The exponential-quadratic kernel `exp((A(τ) x^2/2 + C(τ) x + E(τ)) / γ)`, with
+`A = coefficient₁ κ σx γ`, `C = coefficient₂ κ σx xbar γ` and `E = coefficient₃ r κ σx xbar γ`. -/
 noncomputable def kernel (r κ σx xbar γ x τ : ℝ) : ℝ :=
   Real.exp ((coefficient₁ κ σx γ τ * x ^ 2 / 2 +
     coefficient₂ κ σx xbar γ τ * x + coefficient₃ r κ σx xbar γ τ) / γ)
 
-/-- Optimal allocation: the myopic allocation plus the mean-reversion hedging correction. -/
+/-- The allocation `X t ω / (γ σ) + σx / (|γ| σ) (A(T - t) X t ω + C(T - t))`, with
+`A = coefficient₁ κ σx γ` and `C = coefficient₂ κ σx xbar γ`: a myopic term plus a mean-reversion
+hedging term. -/
 noncomputable def optimalAllocation {Ω : Type*} (X : ℝ≥0 → Ω → ℝ)
     (κ σ σx xbar γ : ℝ) (T t : ℝ≥0) (ω : Ω) : ℝ :=
   X t ω / (γ * σ) + σx / (|γ| * σ) *
     (coefficient₁ κ σx γ ((T : ℝ) - t) * X t ω +
       coefficient₂ κ σx xbar γ ((T : ℝ) - t))
 
-/-- **Optimal treatment under mean-reverting uncertainty.** In the low-infection SIR
-approximation, the treatment-control problem is the Merton–Wachter complete-market problem,
-with infection as wealth, treatment as the risky allocation, and treatment risk as the Sharpe
-ratio. For `κ > 0`, `σ < 0`, `γ < 0`, and `σk/σ < 0`, there is a unique optimum, given by
+/-- **Optimal treatment under mean-reverting uncertainty.** In the low-infection SIR approximation,
+for `κ > 0`, `σ < 0`, `γ < 0`, and `σk/σ < 0`, there is a unique optimum, given by
 `optimalAllocation`, and its state is `Z^(1/γ) H₀(X,T-t)`. The process `Z` solves
-`dZ/Z = (r+X²) dt + X dB` with the stated initial normalization. The quadratic coefficient
-solves the zero-initialized scalar Riccati equation for every nonnegative time; the remaining
-coefficients are its deterministic integrals.
+`dZ/Z = (r+X²) dt + X dB` with the stated initial normalization. The quadratic coefficient solves
+the zero-initialized scalar Riccati equation for every nonnegative time; the remaining coefficients
+are its deterministic integrals.
 
 We spell out the standard stochastic-control conventions: a probability space with a usual
-filtration, Brownian increments independent of the past, a finite nonnegative horizon,
-positive deterministic initial infection, and progressively measurable, locally
-square-integrable real controls satisfying the complete-market budget-martingale condition.
-This condition rules out loss of budget through strict local martingales, which would alter
-the decreasing infection-utility problem. Uniqueness means equality of controls almost everywhere in
-time and probability, and indistinguishability of the continuous infected states on the
-horizon. The extended loss includes competitors with infinite expected loss.
+filtration, Brownian increments independent of the past, a finite nonnegative horizon, positive
+deterministic initial infection, and progressively measurable, locally square-integrable real
+controls satisfying the complete-market budget-martingale condition. This condition rules out loss
+of budget through strict local martingales. Uniqueness means equality of controls almost everywhere
+in time and probability, and indistinguishability of the continuous infected states on the horizon.
+The extended loss includes competitors with infinite expected loss.
 
 Source: N. M. Gatto and H. Schellhorn, "Optimal control of the SIR model in the presence of
 transmission and treatment uncertainty", Mathematical Biosciences 333 (2021), 108539,
