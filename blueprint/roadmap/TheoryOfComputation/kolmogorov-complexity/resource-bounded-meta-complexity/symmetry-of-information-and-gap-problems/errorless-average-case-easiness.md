@@ -22,16 +22,12 @@ $\mathrm{AvgP}$ is the class of distributional problems that admit an errorless 
 
 Errorless schemes are equivalent to algorithms of average polynomial running time in Levin's sense: run the scheme with $\delta=1/2,1/4,\dots$ until it does not fail, and conversely stop an average-polynomial-time algorithm after $(p(n)/\delta)^{1/\varepsilon}$ steps and output $\bot$. An errorless scheme becomes an error-prone one by answering $0$ in place of $\bot$, so $\mathrm{AvgP}$-membership implies $\mathrm{HeurP}$-membership.
 
-## Depends on
+Statement prerequisites:
 
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [NP relative to an oracle](../../../complexity-classes/time-and-space-complexity-classes/npwith-oracle.md)
 - [The polynomial hierarchy](../../../complexity-classes/time-and-space-complexity-classes/ph.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
