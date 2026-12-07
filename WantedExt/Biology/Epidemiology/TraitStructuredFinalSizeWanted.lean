@@ -49,10 +49,8 @@ open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
 Borel `σ`-algebra and Euclidean metric, witnessed by an isometric embedding with Borel image),
 a probability measure `Φ`, a population size `N`, an integrated infectivity kernel `k₀`, and a
 next-generation operator `K₀` on `L¹(Φ)`. The source works on the space `𝒴` of bounded
-measurable functions with the supremum norm and takes `R₀` as the spectral radius there; since
-`k₀` is bounded, the kernel operator factors through `L∞(Φ)`, so that spectral radius equals
-the Gelfand radius `generationGrowth K₀` on `L¹(Φ)` formalized here (the nonzero spectra of `AB`
-and `BA` agree). -/
+measurable functions with the supremum norm and takes `R₀` as the spectral radius there
+(Section 3). -/
 structure TraitModel (Ω : Type*) [MetricSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] where
   /-- Ambient trait dimension: traits embed isometrically into `ℝⁿ`. -/
   n : ℕ
@@ -72,8 +70,7 @@ namespace TraitModel
 /-- Standing hypotheses: the embedding is an isometry with Borel image, `Φ` is a probability
 measure, `N > 0`, `k₀` is nonnegative, bounded and jointly measurable, and `K₀` acts by the
 kernel. The joint measurability and boundedness of `k₀` are the source's standing regularity
-(Section 2): with a bounded kernel they make the iterated kernels agree with the powers of `K₀`
-by Fubini, and are needed for the integrals below. -/
+(Section 2), and are needed for the integrals below. -/
 structure Admissible {Ω : Type*} [MetricSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω]
     (M : TraitModel Ω) : Prop where
   /-- The trait metric is the Euclidean distance via `embed`. -/
@@ -132,9 +129,7 @@ end TraitModel
 open TraitModel
 
 /-- **Final size equation for trait-structured epidemics** (Bootsma, Chan, Diekmann and Inaba).
-With `R₀ = generationGrowth K₀` the Gelfand radius of the next-generation operator on `L¹(Φ)`
-(which equals the source's spectral radius on bounded measurable functions with the supremum
-norm; see `TraitModel`):
+With `R₀ = generationGrowth K₀` the Gelfand radius of the next-generation operator on `L¹(Φ)`:
 
 1. `F` is order preserving on bounded measurable real profiles (the bounds ensure the kernel
    integrals are integrable).

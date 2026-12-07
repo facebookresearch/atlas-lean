@@ -23083,7 +23083,7 @@
   "WantedExt/Biology/EigenRotationWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/TimeModulatedHawkesWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
-  "WantedExt/Biology/Epidemiology/TraitStructuredFinalSizeWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models"},
+  "WantedExt/Biology/Epidemiology/TraitStructuredFinalSizeWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models", "folder": "separable-heterogeneity-in-kermack-mckendrick-models"},
   "WantedExt/Biology/Epidemiology/VirusCTLSaturatedStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Virus and CTL response on multi-epitope networks"},
   "WantedExt/Biology/EpisodeSupportWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/Ecology/BevertonHoltCushingHensonWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
