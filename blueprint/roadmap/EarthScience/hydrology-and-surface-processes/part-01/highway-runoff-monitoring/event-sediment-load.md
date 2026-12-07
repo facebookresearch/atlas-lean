@@ -18,11 +18,9 @@ If a flow-proportional composite represents an interval with $V_i>0$, multiplyin
 
 One mg/L is one g/m³, so 20 mg/L over 3 m³ represents 60 g, not 60 kg. This is a unit-conversion example, not a field observation.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
