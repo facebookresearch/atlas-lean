@@ -15,14 +15,6 @@ $$
 where the names of each output term are among the freshly generated ones, and two branches on the same channel have input terms that are not unifiable after renaming (determinism).
 
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The restrictions keep the secrecy problem decidable for this class with unboundedly many sessions, and the determinism condition makes trace equivalence of two $C_{pp}$ protocols decidable, by reduction to language equivalence of real-time generalized deterministic pushdown automata.
