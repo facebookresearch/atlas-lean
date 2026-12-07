@@ -10,14 +10,6 @@ A stateful network connects hosts and finite-state middleboxes by directed packe
 
 **Safety.** The *safety verification problem* for a semantics asks, given a network, whether no error configuration is reachable from the initial configuration.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Middleboxes model firewalls, load balancers, caches and similar devices whose forwarding depends on the history of packets seen. The relaxations are justified for many real middleboxes, whose behavior does not depend on packet order across channels or which can lose their state. Under the unordered semantics safety is decidable and EXPSPACE-complete (Velner and coauthors), because channels become multisets; the source designs abstract interpretations whose precision corresponds to these semantics.
