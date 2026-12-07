@@ -161,6 +161,18 @@ example : ((wordOrderDefectQuotientEquiv 1 2 I base.1
     (defect.ker.mkQ (direction 1))).1) w₁ = delta :=
   (congrFun (LinearMap.quotKerEquivRange_apply_mk defect (direction 1)) w₁).trans first_defect
 
+private theorem second_defect_w₂ : defect (direction 2) w₂ = delta := by
+  rw [wordOrderDefect_apply]
+  change wordCorrection base.1 (translation.symm (relaxed 2)).1 w₂ = _
+  rw [correction_two, wordZeroLiftTranslation_symm_apply, wordZeroLiftTranslation_symm_apply,
+    wordZeroLiftOrderInclusion_apply, wordZeroLiftOrderInclusion_apply]
+  change (four - four) * 0 + (eps - 0) * four = delta
+  rw [mul_zero, zero_add, sub_zero, mul_comm eps four, four_eps]
+
+example : ((wordOrderDefectQuotientEquiv 1 2 I base.1
+    (defect.ker.mkQ (direction 2))).1) w₂ = delta :=
+  (congrFun (LinearMap.quotKerEquivRange_apply_mk defect (direction 2)) w₂).trans second_defect_w₂
+
 private abbrev retainedDirection :=
   wordZeroDirectionOrderInclusion ideal_sq h base ((wordZeroLiftTranslation ideal_sq base).symm
     retained)
