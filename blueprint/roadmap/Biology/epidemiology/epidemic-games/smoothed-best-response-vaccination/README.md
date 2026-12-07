@@ -2,7 +2,8 @@
 
 Epidemic models in which susceptibles decide to vaccinate by a logit (smoothed best-response) rule applied to the payoff difference between the current force of infection and a perceived vaccine cost. The rationality parameter $k$ interpolates between indifferent choice ($k=0$) and the discontinuous best response ($k \to \infty$), and it enters the basic reproduction number through the vaccination rate at the disease-free state.
 
-- [Threshold dynamics of the SIRV model with logit vaccination decisions](threshold-dynamics-of-the-sirv-model-with-logit-vaccination-decisions.md)
+- [Disease-free threshold of the logit SIRV model](disease-free-threshold-of-the-logit-sirv-model.md)
+- [Stable endemic equilibrium of logit SIRV model](stable-endemic-equilibrium-of-logit-sirv-model.md)
 - [Parameters of the SIRV model with logit vaccination decisions](params.md)
 - [Smoothed best response of the SIRV model with logit vaccination decisions](vacc-prob.md)
 - [Vector field of the SIRV model with logit vaccination decisions](field.md)
