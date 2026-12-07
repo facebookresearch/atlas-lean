@@ -11,7 +11,10 @@ module
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Notation.Support
 public import Mathlib.Data.Set.Card
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Basic.Finite.Sigma
 import Mathlib.Data.Fintype.BigOperators
 
@@ -31,7 +34,9 @@ counted here is exactly $S_n \cup \{0\}$ for `n > 0`.
 ## References
 
 * Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-  pp. 1–45, Definition 17 and Proposition 4.
+  pp. 1–45, Definition 17 and Propositions 4–5. The generating function in Proposition 5
+  (pp. 31–32) holds on an open interval about zero for lists of length at least two with a
+  nonzero head. https://math.colgate.edu/~integers/z25/z25.pdf
 -/
 
 namespace MetaMathlibExt
@@ -324,17 +329,24 @@ private noncomputable def wordEquiv (L : List ℕ) (he : L.getD 0 0 ≠ 0) {n : 
     headAndTail L n ≃ blockWords L n :=
   Equiv.ofBijective _ ⟨fromHeadAndTail_injective L n, fromHeadAndTail_surjective L he hn⟩
 
+private theorem blockWords_zero (L : List ℕ) : blockWords L 0 = {0} := by
+  ext ε
+  simp only [blockWords, Set.mem_ofPred_eq, Set.mem_singleton_iff, Nat.not_lt_zero]
+  constructor
+  · rintro ⟨I, h, hI⟩
+    funext i
+    exact h.2.2.2 i (fun p hp _ => hI p hp)
+  · rintro rfl
+    exact ⟨∅, ⟨by simp, by simp, by simp, fun _ _ => rfl⟩, by simp⟩
+
 private lemma finite_blockWords (L : List ℕ) (he : L.getD 0 0 ≠ 0) (n : ℕ) :
     Finite ↥(blockWords L n) := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases hn : n = 0
     · subst n
-      have hz (ε : blockWords L 0) : ε.val = 0 := by
-        obtain ⟨I, h, hb⟩ := ε.property
-        funext i
-        exact h.2.2.2 i (fun p hp _ => Nat.not_lt_zero _ (hb p hp))
-      exact Finite.of_injective (fun _ => ()) (fun ε δ _ => Subtype.ext ((hz ε).trans (hz δ).symm))
+      rw [blockWords_zero]
+      infer_instance
     · have (j : Fin n) : Finite ↥(blockWords L (n - (j.val + 1))) :=
         ih _ (by have := j.isLt; omega)
       exact Finite.of_equiv _ (wordEquiv L he (Nat.pos_of_ne_zero hn))
@@ -401,5 +413,202 @@ public theorem lStarBlockSumCount_recurrence (L : List ℕ) (hL : 2 ≤ L.length
         rw [Finset.sum_range_succ]
         simp only [Nat.add_comm 1, hN, add_mul, one_mul]
         ac_rfl
+
+/-- **The empty block-sum count.** For every list $L$ of natural numbers, $C_0 = 1$, where $C_n$
+is the number of sums of disjoint proper $L^*$-blocks with support intervals inside $[1, n]$:
+for $n = 0$ the zero function is the only such sum.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Proposition 4 (arXiv:2308.12872v1, Section 4.1, `S_0 = {0}`). -/
+public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 = 1 := by
+  change (blockWords L 0).ncard = 1
+  rw [blockWords_zero, Set.ncard_singleton]
+
+private def blockCountWeight (L : List ℕ) (j : ℕ) : ℕ :=
+  if j = L.length then 1 + L.getD (j - 1) 0 else L.getD (j - 1) 0
+
+-- One recurrence for all degrees, with the two exceptional coefficients made explicit.
+private theorem blockCount_weighted_recurrence (L : List ℕ) (hL : 2 ≤ L.length)
+    (he : L.getD 0 0 ≠ 0) (n : ℕ) :
+    lStarBlockSumCount L n + (if n = L.length then 1 else 0) =
+      (if n = 0 then 1 else 0) + ∑ j ∈ Finset.Icc 1 L.length,
+        if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0 := by
+  have hN : 1 ≤ L.length := by omega
+  have hsplit (f : ℕ → ℕ) :
+      ∑ j ∈ Finset.Icc 1 L.length, f j = (∑ j ∈ Finset.Ico 1 L.length, f j) + f L.length := by
+    simpa only [Finset.Ico_add_one_right_eq_Icc] using Finset.sum_Ico_succ_top hN f
+  have hshort (hn : n < L.length) :
+      (∑ j ∈ Finset.Icc 1 L.length,
+        if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0) =
+      ∑ j ∈ Finset.Icc 1 n, L.getD (j - 1) 0 * lStarBlockSumCount L (n - j) := by
+    calc
+      _ = ∑ j ∈ Finset.Icc 1 n,
+          if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0 := by
+        symm
+        apply Finset.sum_subset (Finset.Icc_subset_Icc le_rfl hn.le)
+        intro j hj hnot
+        have hj' := Finset.mem_Icc.mp hj
+        exact ite_eq_right (fun hjn => hnot (Finset.mem_Icc.mpr ⟨hj'.1, hjn⟩))
+      _ = _ := Finset.sum_congr rfl fun j hj => by
+        have hjn := (Finset.mem_Icc.mp hj).2
+        rw [ite_eq_left hjn, blockCountWeight, ite_eq_right (hjn.trans_lt hn).ne]
+  have hlong (hn : L.length ≤ n) :
+      (∑ j ∈ Finset.Icc 1 L.length,
+        if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0) =
+      (∑ j ∈ Finset.Ico 1 L.length, L.getD (j - 1) 0 * lStarBlockSumCount L (n - j)) +
+        (1 + L.getD (L.length - 1) 0) * lStarBlockSumCount L (n - L.length) := by
+    rw [hsplit, ite_eq_left hn, blockCountWeight, ite_eq_left rfl]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    have hjN := (Finset.mem_Ico.mp hj).2
+    rw [ite_eq_left (hjN.le.trans hn), blockCountWeight, ite_eq_right hjN.ne]
+  by_cases h0 : n = 0
+  · subst n
+    rw [hshort (by omega), Finset.Icc_eq_empty_of_lt (by decide : 0 < 1)]
+    simp [lStarBlockSumCount_zero, show (0 : ℕ) ≠ L.length by omega]
+  have hn : 1 ≤ n := by omega
+  have hrec := lStarBlockSumCount_recurrence L hL he
+  rcases lt_trichotomy n L.length with hlt | rfl | hgt
+  · simpa only [hlt.ne, h0, ite_false, add_zero, zero_add, hshort hlt] using hrec.1 n hn hlt.le
+  · have h := hrec.1 L.length hN le_rfl
+    rw [hsplit] at h
+    rw [hlong le_rfl, ite_eq_left rfl, ite_eq_right h0, zero_add]
+    simp only [Nat.sub_self, lStarBlockSumCount_zero, mul_one] at h ⊢
+    omega
+  · simpa only [hgt.ne', h0, ite_false, add_zero, zero_add, hlong hgt.le] using hrec.2 n hgt
+
+private theorem blockCount_le_pow (L : List ℕ) (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
+    (B : ℕ) (hB : 1 ≤ B) (hw : ∑ j ∈ Finset.Icc 1 L.length, blockCountWeight L j ≤ B)
+    (n : ℕ) : lStarBlockSumCount L n ≤ B ^ n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    cases n with
+    | zero => simp [lStarBlockSumCount_zero]
+    | succ n =>
+      have hr := blockCount_weighted_recurrence L hL he (n + 1)
+      rw [ite_eq_right (Nat.succ_ne_zero n), zero_add] at hr
+      calc
+        lStarBlockSumCount L (n + 1) ≤ _ := Nat.le_add_right _ _
+        _ = ∑ j ∈ Finset.Icc 1 L.length,
+            if j ≤ n + 1 then blockCountWeight L j * lStarBlockSumCount L (n + 1 - j) else 0 := hr
+        _ ≤ ∑ j ∈ Finset.Icc 1 L.length, blockCountWeight L j * B ^ n := by
+          apply Finset.sum_le_sum
+          intro j hj
+          split
+          · have hj1 := (Finset.mem_Icc.mp hj).1
+            apply Nat.mul_le_mul_left
+            exact (ih _ (by omega)).trans (pow_le_pow_right₀ hB (by omega))
+          · exact Nat.zero_le _
+        _ ≤ B ^ (n + 1) := by
+          rw [← Finset.sum_mul, pow_succ']
+          exact Nat.mul_le_mul_right _ hw
+
+/-- **Generating function of the $L^\ast$-block-sum counts.** Let $L = (e_1, \dots, e_N)$ be a
+list of natural numbers with $N \ge 2$ and $e_1 \ne 0$. For each $k$ let $C_k$ be the number of
+coefficient functions that are sums of disjoint proper $L^*$-blocks with support intervals inside
+$[1, k]$ (the zero function included), and put
+$f(x) = 1 - \sum_{k=1}^{N-1} e_k x^k - (1 + e_N) x^N$. Then there is a real $r > 0$ such that for
+every real $x$ with $-r < x < r$ the series $\sum_{k \ge 0} C_k x^k$ converges absolutely, with
+sum $(1 - x^N) / f(x)$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Proposition 5 (`integers-2025-A25-prop-5`; arXiv:2308.12872v1, Section 4.1). -/
+public theorem hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
+    (he : L.getD 0 0 ≠ 0) :
+    ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (-r) r,
+      HasSum (fun k => (lStarBlockSumCount L k : ℝ) * x ^ k)
+        ((1 - x ^ L.length) / (1 - ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * x ^ k -
+          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length)) := by
+  let s := Finset.Icc 1 L.length
+  let w := blockCountWeight L
+  let B := 1 + ∑ j ∈ s, w j
+  have hB : 1 ≤ B := Nat.le_add_right _ _
+  have hBR : (1 : ℝ) ≤ B := by exact_mod_cast hB
+  have hpos : 0 < (B : ℝ) := zero_lt_one.trans_le hBR
+  have hN : 0 < L.length := by omega
+  refine ⟨1 / (2 * (B : ℝ)), by positivity, fun x hx => ?_⟩
+  have hxabs : |x| < 1 / (2 * (B : ℝ)) := abs_lt.mpr hx
+  have hsmall : (B : ℝ) * |x| < 1 := by
+    have h := (lt_div_iff₀ (by positivity : 0 < 2 * (B : ℝ))).mp hxabs
+    linarith
+  let a : ℕ → ℝ := fun n => (lStarBlockSumCount L n : ℝ) * x ^ n
+  have ha : Summable a := by
+    apply (summable_geometric_of_lt_one (mul_nonneg hpos.le (abs_nonneg x)) hsmall).of_norm_bounded
+    intro n
+    have hb := blockCount_le_pow L hL he B hB (Nat.le_add_left _ _) n
+    have hb' : (lStarBlockSumCount L n : ℝ) ≤ (B : ℝ) ^ n := by exact_mod_cast hb
+    rw [show ‖a n‖ = (lStarBlockSumCount L n : ℝ) * |x| ^ n by simp [a, Real.norm_eq_abs,
+      abs_mul, abs_pow], mul_pow]
+    exact mul_le_mul_of_nonneg_right hb' (pow_nonneg (abs_nonneg x) _)
+  let p := ∑' n, a n
+  let shift : ℕ → ℕ → ℝ := fun j n =>
+    if j ≤ n then (w j : ℝ) * (lStarBlockSumCount L (n - j) : ℝ) * x ^ n else 0
+  -- Multiplication by a monomial translates the sequence, filling the initial gap with zeros.
+  have hshift (j : ℕ) : HasSum (shift j) (((w j : ℝ) * x ^ j) * p) := by
+    have hinj : Function.Injective (fun k : ℕ => k + j) := fun _ _ => Nat.add_right_cancel
+    have hz (n : ℕ) (hn : n ∉ Set.range (fun k : ℕ => k + j)) : shift j n = 0 := by
+      apply ite_eq_right
+      intro hj
+      exact hn ⟨n - j, Nat.sub_add_cancel hj⟩
+    apply (hinj.hasSum_iff hz).mp
+    convert ha.hasSum.mul_left ((w j : ℝ) * x ^ j) using 1
+    funext k
+    simp only [Function.comp_apply, shift, a, Nat.le_add_left, ite_true, Nat.add_sub_cancel,
+      pow_add]
+    ring
+  have hweighted : HasSum (fun n => ∑ j ∈ s, shift j n)
+      (∑ j ∈ s, ((w j : ℝ) * x ^ j) * p) :=
+    hasSum_sum (fun j _ => hshift j)
+  have hcoeff (n : ℕ) :
+      a n - (∑ j ∈ s, shift j n) =
+        (if n = 0 then 1 else 0) - (if n = L.length then x ^ L.length else 0) := by
+    have hr := congrArg (fun k : ℕ => (k : ℝ) * x ^ n) (blockCount_weighted_recurrence L hL he n)
+    push_cast at hr
+    simp only [add_mul, Finset.sum_mul, ite_mul, zero_mul, one_mul] at hr
+    change a n + (if n = L.length then x ^ n else 0) = (if n = 0 then x ^ n else 0) +
+      ∑ j ∈ s, shift j n at hr
+    rcases eq_or_ne n 0 with rfl | h0
+    · simp only [hN.ne, ite_false, pow_zero] at hr ⊢
+      linarith only [hr]
+    · rcases eq_or_ne n L.length with rfl | hn
+      · simp only [h0, ite_false] at hr ⊢
+        linarith only [hr]
+      · simp only [h0, hn, ite_false] at hr ⊢
+        linarith only [hr]
+  have hprod : p - (∑ j ∈ s, ((w j : ℝ) * x ^ j) * p) = 1 - x ^ L.length :=
+    (ha.hasSum.sub hweighted).unique
+      (((hasSum_ite_eq 0 (1 : ℝ)).sub (hasSum_ite_eq L.length (x ^ L.length))).congr_fun hcoeff)
+  have hw : ∑ j ∈ s, (w j : ℝ) * x ^ j =
+      (∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : ℝ) * x ^ j) +
+        (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length := by
+    dsimp only [s]
+    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_succ_top (by omega)]
+    simp only [w, blockCountWeight, ite_true, Nat.cast_add, Nat.cast_one]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    rw [ite_eq_right (Finset.mem_Ico.mp hj).2.ne]
+  rw [← Finset.sum_mul, hw] at hprod
+  let d := 1 - (∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : ℝ) * x ^ j) -
+    (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length
+  have hp : p * d = 1 - x ^ L.length := by
+    calc
+      p * d = p - ((∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : ℝ) * x ^ j) +
+          (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length) * p := by
+        dsimp only [d]
+        ring
+      _ = _ := hprod
+  -- The numerator is nonzero on this interval, so the product identity also rules out a pole.
+  have hx1 : |x| < 1 := (le_mul_of_one_le_left (abs_nonneg x) hBR).trans_lt hsmall
+  have hpow : |x ^ L.length| < 1 := by
+    rw [abs_pow]
+    exact pow_lt_one₀ (abs_nonneg x) hx1 hN.ne'
+  have hd : d ≠ 0 := by
+    intro hz
+    have hzero : 1 - x ^ L.length = 0 := by simpa only [hz, mul_zero] using hp.symm
+    rw [(sub_eq_zero.mp hzero).symm, abs_one] at hpow
+    exact lt_irrefl _ hpow
+  exact (show p = (1 - x ^ L.length) / d from (eq_div_iff hd).mpr hp) ▸ ha.hasSum
 
 end MetaMathlibExt

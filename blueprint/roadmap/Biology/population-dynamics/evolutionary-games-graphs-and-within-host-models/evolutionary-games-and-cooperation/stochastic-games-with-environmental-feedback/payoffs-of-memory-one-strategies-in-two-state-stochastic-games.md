@@ -14,6 +14,10 @@ $$\gamma(p,\tilde p) = \sum_{i=1}^{2} \Big( v^i_{CC} + \tfrac12 (v^i_{CD} + v^i_
 
 With continuation probability $\delta < 1$ and first-round distribution $v_0$, the same formulas hold with the discounted occupation vector $v = (1-\delta)\, v_0 \sum_{t \ge 0} (\delta M)^t = (1-\delta)\, v_0 (I_8 - \delta M)^{-1}$.
 
+## Depends on
+
+- [Stationary distribution](../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+
 ## Proof depends on
 
 - [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)

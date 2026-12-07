@@ -7,6 +7,7 @@ In either of the resulting spaces, let $H$ be a finite set closed under ancestor
 ## Depends on
 
 - The interval segment norm, dual coordinate extensions and finite-head projection above.
+- [Finite lower-head projections in a segment coordinate space](finite-lower-head-projections.md)
 
 ## Proof depends on
 

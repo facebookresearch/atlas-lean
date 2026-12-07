@@ -16,6 +16,23 @@ namespace MathlibExtTest.RepetendTable.InverseColumns
 
 open MetaMathlibExt
 
+-- The inverse of `2` modulo `7` is `4`. The last digits of `0.001…` in base `2` and
+-- `0.021…` in base `4` are both `1`.
+example : 2 ^ (3 - 1) % 7 = 4 ∧ (2 ^ (3 - 1) % 7) ^ 3 / 7 % (2 ^ (3 - 1) % 7) = 1 ∧
+    2 ^ 3 / 7 % 2 = 1 := by decide
+
+example : (2 ^ (3 - 1) % 7) ^ 3 / 7 % (2 ^ (3 - 1) % 7) = 2 ^ 3 / 7 % 2 := by
+  have horder : orderOf (2 : ZMod 7) = 3 := by
+    rw [orderOf_eq_iff (by decide : 0 < 3)]
+    decide
+  exact repetend_last_column_inv_eq 7 3 2 (by decide) (by decide) horder
+
+-- At modulus `1`, the only representative is `0` and both expressions evaluate to `0`.
+example : (0 ^ (1 - 1) % 1) ^ 1 / 1 % (0 ^ (1 - 1) % 1) = 0 ∧ 0 ^ 1 / 1 % 0 = 0 := by decide
+
+-- At base `1`, reduction modulo the base also gives zero on both sides.
+example : (1 ^ (1 - 1) % 7) ^ 1 / 7 % (1 ^ (1 - 1) % 7) = 0 ∧ 1 ^ 1 / 7 % 1 = 0 := by decide
+
 -- Test section: a concrete table. The bases of order `5` modulo `11` are `3`, `4`, `5` and `9`;
 -- the order is computed through `orderOf_eq_iff`.
 theorem rows_eleven :
@@ -58,5 +75,26 @@ example (L j : ℕ) :
     let B := (Finset.Ico 1 1).filter fun b => Nat.Coprime b 1 ∧ orderOf (b : ZMod 1) = L
     (B.val.map fun b => b ^ (j + 1) / 1 % b) = 0 := by
   simp
+
+-- Here `2` has order `10` modulo `11`, and `3 * 7 ≡ 1 (mod 10)`. Although `x = 2` is not
+-- coprime to `10`, the two digits are both `3` (from the residues `2^2 ≡ 4` and `2^6 ≡ 9`).
+example : (2 ^ (2 * 3) % 11) ^ (7 + 1) / 11 % (2 ^ (2 * 3) % 11) = 3 ∧
+    (2 ^ 2 % 11) ^ (3 + 1) / 11 % (2 ^ 2 % 11) = 3 := by decide
+
+example : (2 ^ (2 * 3) % 11) ^ (7 + 1) / 11 % (2 ^ (2 * 3) % 11) =
+    (2 ^ 2 % 11) ^ (3 + 1) / 11 % (2 ^ 2 % 11) := by
+  have horder : orderOf (2 : ZMod 11) = 10 := by
+    rw [orderOf_eq_iff (by decide : 0 < 10)]
+    decide
+  exact repetend_digit_pow_mul_eq_of_mul_modEq_one 11 2 10 2 3 7 (by decide) horder
+    (by decide) (by decide)
+
+-- In the order-one case `j = 0` is allowed. Both expressions reduce to zero in base `1`.
+example : (5 ^ (1 * 0) % 4) ^ (2 + 1) / 4 % (5 ^ (1 * 0) % 4) = 0 ∧
+    (5 ^ 1 % 4) ^ (0 + 1) / 4 % (5 ^ 1 % 4) = 0 := by decide
+
+-- At the zero modulus both digit expressions compute to zero via natural-number division.
+example : (1 ^ (2 * 3) % 0) ^ (7 + 1) / 0 % (1 ^ (2 * 3) % 0) = 0 ∧
+    (1 ^ 2 % 0) ^ (3 + 1) / 0 % (1 ^ 2 % 0) = 0 := by decide
 
 end MathlibExtTest.RepetendTable.InverseColumns

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Homology.Single
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtension
 public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionMinimalExtensionNoBoundaryQuotient
+public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionDeligneLatticeHodgeSpecialization
 
 /-!
 # The unipotent curve Hodge-module boundary construction
@@ -43,18 +44,6 @@ public theorem_wanted minimal_extension_good_hodge_filtration
     (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0)
     (E : PeriodExtension C e H b) : GoodHodgeFiltration C e H b E
 
-/-- Specialization of the completed geometric Hodge lattice has exactly
-the limiting Hodge fiber, with no chosen unrelated filtration. The Hodge
-lattice lies in the Deligne lattice, where the constant coefficient is the
-value at the closed point. -/
-public theorem_wanted deligne_lattice_hodge_specialization
-    (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V]
-    (C : RationalComplexification V) (r : ℕ)
-    (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
-    (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
-    (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0)
-    (E : PeriodExtension C e H b) (p : ℤ) :
-    ((hodgeLattice C e H b E p).restrictScalars ℂ).map (constantCoefficient C e) = E.F 0 (-p)
 
 /-- The local minimal-extension de Rham complex realizes the IC boundary
 stalk: its unshifted degree-zero cohomology is exactly the horizontal

@@ -14,6 +14,8 @@ Statements from Benjamin Earp-Lynch, Simon Earp-Lynch, Omar Kihel and Puntani Po
 Fibonacci Quarterly 62 (2024), no. 3 (primary text: arXiv:2607.09105). The statement
 `exists_remainders_weighted_power_sum` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumExistsRemaindersWeightedPowerSum`.
+The statement `lucasV_quadratic_eq_pm_discr_zpow` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLucasVQuadraticEqPmDiscrZpow`.
 
 `U_n(x, y)` and `V_n(x, y)` are `lucasU P n` and `lucasV P n` with `x = P.p`, `y = P.q` (so
 `y ≠ 0`); `D = x² - 4y` and `α = (x + √D)/2`.
@@ -32,38 +34,14 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumAlphaBounds
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumExistsRemaindersWeightedPowerSum
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLogBoundsNeg
+public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLogBoundsPos
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumParameterBound
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumRemainderPos
+public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLucasVQuadraticEqPmDiscrZpow
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Logarithmic bounds for weighted Lucas power sums when $y > 0$.** Let $x$ and $y > 0$ be
-integers with $|y + 1| \le x$ and $D = x^2 - 4y > 0$, let $(U_m)$ be the Lucas sequence with
-parameters $(x, y)$, given by $U_0 = 0$, $U_1 = 1$ and $U_{m+2} = x U_{m+1} - y U_m$, and let
-$\alpha = (x + \sqrt{D})/2$. Let $k$ be a natural number and $n$, $p$, $q$ positive integers
-with $\sum_{j=1}^k j U_j^p = U_n^q$. If $k \ge 2$, then
-$\log_\alpha k + p \log_\alpha x + (k - 2)p < q(n - \log_\alpha \sqrt{D})$. If $k \ge 3$, then
-$q \log_\alpha x + (n - 2)q < \log_\alpha k + p(k + 1 - \log_\alpha \sqrt{D}) -
-\log_\alpha(\alpha^p - 1)$.
-
-The hypothesis $D > 0$ is added to the statement of the paper: for $x = 2$, $y = 1$ one has
-$\alpha = 1$, and $\log_\alpha$ is undefined.
-
-Source: Benjamin Earp-Lynch, Simon Earp-Lynch, Omar Kihel and Puntani Pongsumpun, *Extension of the
-Equation ∑ j F_j^p = F_n^q to a Family of Lucas Sequences*, The Fibonacci Quarterly 62 (2024),
-no. 3, Lemma 2.5 (`fq-2024-earplynch07182024-lem-2.5`). -/
-public theorem_wanted weighted_power_sum_log_bounds_of_pos (P : LucasSequenceParams)
-    (hypos : 0 < P.q) (hy : |P.q + 1| ≤ P.p) (hD : 0 < P.p ^ 2 - 4 * P.q) {n k p q : ℕ}
-    (hn : 0 < n) (hp : 0 < p) (hq : 0 < q)
-    (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
-    let D : ℝ := P.p ^ 2 - 4 * P.q
-    let α : ℝ := (P.p + Real.sqrt D) / 2
-    (2 ≤ k → Real.logb α k + p * Real.logb α P.p + ((k : ℝ) - 2) * p <
-      q * (n - Real.logb α (Real.sqrt D))) ∧
-    (3 ≤ k → q * Real.logb α P.p + ((n : ℝ) - 2) * q <
-      Real.logb α k + p * ((k : ℝ) + 1 - Real.logb α (Real.sqrt D)) - Real.logb α (α ^ p - 1))
 
 /-- **Valuation of $U_n$ at a prime dividing the discriminant.** Let $x \ge 1$ and $y \ne 0$ be
 coprime integers with $|y + 1| \le x$, let $(U_m)$ be the Lucas sequence with parameters $(x, y)$,
@@ -85,28 +63,6 @@ public theorem_wanted padicValInt_lucasU_of_dvd_discr (P : LucasSequenceParams) 
     (ℓ ∣ n → padicValInt ℓ (lucasU P n) = padicValNat ℓ n + padicValInt ℓ (lucasU P ℓ) - 1) ∧
     (¬ ℓ ∣ n → padicValInt ℓ (lucasU P n) = 0) ∧
     (5 ≤ ℓ → padicValInt ℓ (lucasU P ℓ) = 1)
-
-/-- **A quadratic equation in the companion Lucas sequence.** Let $x$ be a positive integer,
-let $(V_n)$ be the companion Lucas sequence with parameters $(x, -1)$, given by $V_0 = 2$,
-$V_1 = x$ and $V_{n+2} = x V_{n+1} + V_n$, and let $D = x^2 + 4$. Let $p, q, k$ be natural numbers
-with $p$ odd and $q, k$ positive. If
-$$
-V_p k^2 + (V_p - 2) k - 1 = \pm D^{p-q} V_p^2
-$$
-in $\mathbb{Q}$, where the exponent $p - q$ may be negative, then $(p, q, k, x)$ is one of
-$(1, 1, 1, 1)$, $(1, 1, 2, 1)$ and $(1, 1, 2, 5)$.
-
-Source: Benjamin Earp-Lynch, Simon Earp-Lynch, Omar Kihel and Puntani Pongsumpun, *Extension of the
-Equation ∑ j F_j^p = F_n^q to a Family of Lucas Sequences*, The Fibonacci Quarterly 62 (2024),
-no. 3, Lemma 2.7 (`fq-2024-earplynch07182024-lem-2.7`). -/
-public theorem_wanted lucasV_quadratic_eq_pm_discr_zpow (P : LucasSequenceParams)
-    (hyP : P.q = -1) {p q k : ℕ} (hx : 0 < P.p) (hp : Odd p) (hq : 0 < q) (hk : 0 < k)
-    (h : let V : ℚ := lucasV P p
-      let D : ℚ := (P.p : ℚ) ^ 2 + 4
-      V * k ^ 2 + (V - 2) * k - 1 = D ^ ((p : ℤ) - q) * V ^ 2 ∨
-        V * k ^ 2 + (V - 2) * k - 1 = -(D ^ ((p : ℤ) - q) * V ^ 2)) :
-    (p = 1 ∧ q = 1 ∧ k = 1 ∧ P.p = 1) ∨ (p = 1 ∧ q = 1 ∧ k = 2 ∧ P.p = 1) ∨
-      (p = 1 ∧ q = 1 ∧ k = 2 ∧ P.p = 5)
 
 /-- **Solutions of $1 + 2x^p = U_n^q$ for Lucas sequences with $y = \pm 1$.** Let $x$ be a
 positive integer, let $y \in \{1, -1\}$, and let $(U_m)$ be the Lucas sequence with parameters

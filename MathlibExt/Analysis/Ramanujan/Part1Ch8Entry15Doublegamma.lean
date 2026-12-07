@@ -583,6 +583,27 @@ private theorem ch8Entry15_p_sq_isBigO :
     rw [ch8Entry15_p_eq]
     ring
 
+/-- If `A =O[atTop] ch8Entry15Q`, `B =O[atTop] ch8Entry15Q` and
+`A - B =O[atTop] ch8Entry15Q ^ 2`, then `A ^ 3 - B ^ 3 =O[atTop] ch8Entry15Q ^ 4`, via
+`A ^ 3 - B ^ 3 = (A - B) * (A ^ 2 + A * B + B ^ 2)`. -/
+private theorem ch8Entry15_cube_sub_isBigO {A B : ℝ → ℂ} (hA : A =O[atTop] ch8Entry15Q)
+    (hB : B =O[atTop] ch8Entry15Q)
+    (hAB : (fun x => A x - B x) =O[atTop] (fun x => ch8Entry15Q x ^ 2)) :
+    (fun x => A x ^ 3 - B x ^ 3) =O[atTop] (fun x => ch8Entry15Q x ^ 4) := by
+  have hbracket : (fun x => A x ^ 2 + A x * B x + B x ^ 2) =O[atTop]
+      (fun x => ch8Entry15Q x ^ 2) := by
+    have hmul : (fun x => A x * B x) =O[atTop] (fun x => ch8Entry15Q x ^ 2) := by
+      convert hA.mul hB using 1
+      ext x
+      ring
+    exact (hA.pow 2).add hmul |>.add (hB.pow 2)
+  have h := hAB.mul hbracket
+  convert h using 1
+  · ext x
+    ring
+  · ext x
+    ring
+
 private theorem ch8Entry15_p_cube_isBigO :
     (fun x : ℝ => ch8Entry15P x ^ 3 - ch8Entry15Q x ^ 3 / 24 ^ 3) =O[atTop]
       (fun x => ch8Entry15Q x ^ 4) := by
@@ -590,22 +611,11 @@ private theorem ch8Entry15_p_cube_isBigO :
     convert isBigO_const_mul_self (1 / 24 : ℂ) ch8Entry15Q atTop using 1
     ext x
     ring
-  have hbracket : (fun x : ℝ => ch8Entry15P x ^ 2 +
-      ch8Entry15P x * (ch8Entry15Q x / 24) + (ch8Entry15Q x / 24) ^ 2)
-      =O[atTop] (fun x => ch8Entry15Q x ^ 2) := by
-    have hmul : (fun x : ℝ => ch8Entry15P x * (ch8Entry15Q x / 24))
-        =O[atTop] (fun x => ch8Entry15Q x ^ 2) := by
-      convert ch8Entry15_p_isBigO_q.mul hlinear using 1
-      ext x
-      ring
-    have h := (ch8Entry15_p_isBigO_q.pow 2).add hmul |>.add (hlinear.pow 2)
-    exact h
-  have h := ch8Entry15_p_sub_linear_isBigO.mul hbracket
+  have h := ch8Entry15_cube_sub_isBigO ch8Entry15_p_isBigO_q hlinear
+    ch8Entry15_p_sub_linear_isBigO
   convert h using 1
-  · ext x
-    ring
-  · ext x
-    ring
+  ext x
+  ring
 
 private def ch8Entry15Cubic (c z : ℂ) : ℂ :=
   1 + c * z + (c * z) ^ 2 / 2 + (c * z) ^ 3 / 6
@@ -813,23 +823,9 @@ private theorem ch8Entry15_s_sq_isBigO :
 
 private theorem ch8Entry15_s_cube_isBigO :
     (fun x : ℝ => ch8Entry15S x ^ 3 - ch8Entry15Q x ^ 3) =O[atTop]
-      (fun x => ch8Entry15Q x ^ 4) := by
-  have hbracket : (fun x : ℝ => ch8Entry15S x ^ 2 +
-      ch8Entry15S x * ch8Entry15Q x + ch8Entry15Q x ^ 2) =O[atTop]
-      (fun x => ch8Entry15Q x ^ 2) := by
-    have hmul : (fun x : ℝ => ch8Entry15S x * ch8Entry15Q x) =O[atTop]
-        (fun x => ch8Entry15Q x ^ 2) := by
-      convert ch8Entry15_s_isBigO_q.mul (isBigO_refl ch8Entry15Q atTop) using 1
-      ext x
-      ring
-    exact (ch8Entry15_s_isBigO_q.pow 2).add hmul |>.add
-      ((isBigO_refl ch8Entry15Q atTop).pow 2)
-  have h := ch8Entry15_s_sub_q_isBigO.mul hbracket
-  convert h using 1
-  · ext x
-    ring
-  · ext x
-    ring
+      (fun x => ch8Entry15Q x ^ 4) :=
+  ch8Entry15_cube_sub_isBigO ch8Entry15_s_isBigO_q (isBigO_refl ch8Entry15Q atTop)
+    ch8Entry15_s_sub_q_isBigO
 
 private def ch8Entry15ApproxS (n : ℂ) (x : ℝ) : ℂ :=
   1 - n / 6 * ch8Entry15S x + (10 * n ^ 2 + 11 * n) / 720 * ch8Entry15S x ^ 2 -
