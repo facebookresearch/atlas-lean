@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "family": "Native finite-page and endpoint product stabilization for filtered DG pairings",
+  "source_origin": "Atlas-authored reusable general mathematical Source",
+  "author": "@toskua",
+  "source_commit": "b75636d86b1e2a010ffc76f7aad8c3feef40b103",
+  "source_tree": "2232325babbf9d4929ed671c23e61039be086099",
+  "source_unit_sha256": "eb22895e20caddd0628c356c681d2d6503e3ffcb199f8a687852c56919ad8f5b",
+  "own_Lean_lines": 1976,
+  "owned_modules": 15,
+  "production_modules": 14,
+  "client_modules": 1,
+  "client_lines": 204,
+  "new_client_clauses": 10,
+  "modules": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/FiniteQuotientProduct.lean",
+      "lines": 103,
+      "sha256": "142f2b52414088a9088f2b938a1e4e0a5b62b8ee407f7f9ee05faa4a00e4542b",
+      "git_blob_oid": "888f746fc893eba915849daf4b86d9f435cae7d7",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/FiniteWindowCohomology.lean",
+      "lines": 189,
+      "sha256": "36752ca396bd0eec5525b70ed4364da2ed587076a393000cbceba9b7e571616a",
+      "git_blob_oid": "6731a8c3f8821b6f1c2d2d5a3bff96068fd3aea1",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/FiniteWindowNaturality.lean",
+      "lines": 134,
+      "sha256": "2fe1fd55ee1c048387176c7122d9f6741935dad287d4405c892d9b7355c41717",
+      "git_blob_oid": "b772fa115834dc760219de8bf275bd75adee85ce",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/OneStep.lean",
+      "lines": 189,
+      "sha256": "72fa9957e0a8a64bf09a11695dfb3cf4815166bad7dd94ef4546740ec1d662f3",
+      "git_blob_oid": "7a256395589b58fbff71147e36fa8f85f8411153",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/OneStepPageComparison.lean",
+      "lines": 157,
+      "sha256": "2c6c35e245883aae390e4be2f5f39da8f07f7e440676e71adc59002db35de907",
+      "git_blob_oid": "342f30eb33db891ad4b9ded81f5ad12102b660f0",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/OneStepPageNaturality.lean",
+      "lines": 88,
+      "sha256": "3f8b78dee1fdce1b093ba897255d6aabb8133e388128a9efdbb2e448a90043db",
+      "git_blob_oid": "7efc4e4944d7eeb45017cb6fc8eb03bf7f035050",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/OneStepPageProduct.lean",
+      "lines": 110,
+      "sha256": "abda71d88e5776a747d07ca9eb2b7e9e6d2e5473b8884d1983e9944ff4e77efb",
+      "git_blob_oid": "1fd3b5869619031c961305ac9847825b75c2c182",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/PageEndpointProduct.lean",
+      "lines": 131,
+      "sha256": "d85823200fc6173eaaa7689f8480d1081b2241eaf1e9d15530bb16c1e02883fe",
+      "git_blob_oid": "423d5ff130e3121be68f1449f4542e3ffe18a6f7",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/SinglePairing.lean",
+      "lines": 131,
+      "sha256": "473531b345a0b74c1a27cc6ee496a33c16a3be4ac65294385cf540cecd83c577",
+      "git_blob_oid": "4e421aac21555976ea7beca987bdbc8848081225",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/FilteredDGPairing/StabilizedPageProduct.lean",
+      "lines": 86,
+      "sha256": "8de4e2b4d420b001800c08756e0921e78409532240112809095e8584f09509db",
+      "git_blob_oid": "b7f3e7ba139bb33890cff82e1715334b9c3b424c",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointWindowRepresentatives.lean",
+      "lines": 161,
+      "sha256": "1d39410a670ed17955dd263ceae61c992918031631b9aef535e0517e02dc48af",
+      "git_blob_oid": "a320908d415711fba2140e671f7149952a138427",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/PageEndpointComparison.lean",
+      "lines": 100,
+      "sha256": "cfae860f3c8f17e5b7a8da3939a4e01477c10584adf05a5f8e60dca25971f5ec",
+      "git_blob_oid": "8984ef5fa05fdf3fd235f7384bf10915db464927",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/PageEndpointNaturality.lean",
+      "lines": 70,
+      "sha256": "03612e935dfc8de93b247a50190653249c7e9ed24405f2cdb024c68bfcb2ae0d",
+      "git_blob_oid": "91305d231fa03751fc8580c6d6bbfe023a45d47d",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StabilizedPageComparison.lean",
+      "lines": 123,
+      "sha256": "94ddd7db5f048dab644975368ca604004a1ed2b520c341b0c6051b2a5e7d7ecc",
+      "git_blob_oid": "d8029fdb63039a230c1f1353957e20b44305dc2e",
+      "client_clauses": 0
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/FilteredDGPairing/IntegralStabilizedPageProducts.lean",
+      "lines": 204,
+      "sha256": "b345fdb28f82d0baf56ce9306d21e9544bf19766a9f803600dc83a4a29d4be2b",
+      "git_blob_oid": "46084391058d33863a3c30b73b5aa5bc7cedb9a7",
+      "client_clauses": 10
+    }
+  ],
+  "public_parent": {
+    "pr": 26399,
+    "head": "e6fe33f5ecc19ca464fb251d4d003bc0b5924ce4",
+    "whole_source_API_client_and_history": "inherited unchanged"
+  },
+  "inherited_public_ancestors": [
+    {
+      "pr": 26149,
+      "head": "e8a567a3f9346353d1e3341779745bffda59714e"
+    },
+    {
+      "source_union": "bad9dffe4b84c1e255ca859b387d71770da363dd"
+    },
+    {
+      "pr": 12795,
+      "head": "d0f796083afa8129e62c8202262c659cd7aa4a68"
+    },
+    {
+      "pr": 12710,
+      "head": "342cc3a0626dc5542c3469e373fe3bf5a9844ec6"
+    },
+    {
+      "pr": 12797,
+      "head": "a2cd8acbeb79fac7f71b5fb461d59f290644c473"
+    }
+  ],
+  "lean_toolchain": "4.36",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "formal_math_backport": "pending; no upstream source pin asserted",
+  "stabilization_hypotheses": "all original omitted lower/upper interval vanishings retained for the generic page-to-endpoint product theorem",
+  "client_bounds": "earned from actual one-step cochain diagrams",
+  "output_product_comparison_iso_or_laws_assumed": false,
+  "Native": "UNPERFORMED",
+  "ABI": "UNPERFORMED",
+  "remaining_distinct_frontiers": [
+    "original DG algebra associativity/unit propagation",
+    "native homology-to-successor transition identification"
+  ]
+}
