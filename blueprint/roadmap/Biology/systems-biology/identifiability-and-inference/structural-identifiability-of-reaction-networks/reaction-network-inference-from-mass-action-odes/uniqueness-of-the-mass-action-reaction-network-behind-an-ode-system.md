@@ -18,8 +18,10 @@ $$\frac{dx_s}{dt} = \sum_{j} c_{j,s}\, k_j \prod_{t} x_t^{a_{j,t}}, \qquad c_{j,
 
 1. some reaction network satisfying Conditions 1–3 generates the system if and only if $a_{j,s} + c_{j,s} \ge 0$ for every term $j$ and every species $s$;
 2. in that case, the network with one reaction for each term $j$, with parameter $k_j$, reactants $a_j$ and products
-$$b_{j,s} = a_{j,s} + c_{j,s}, \qquad s = 1, \dots, n,$$
-satisfies Conditions 1–3 and generates the system;
+
+    $$b_{j,s} = a_{j,s} + c_{j,s}, \qquad s = 1, \dots, n,$$
+
+    satisfies Conditions 1–3 and generates the system;
 3. every network satisfying Conditions 1–3 that generates the system is this network up to relabelling its reactions: there is a bijection from its reactions to the terms that sends each reaction with parameter $k_r$ and reactants $a_r$ to the term $(k_r, a_r)$ and preserves its products.
 
 ## Remarks
