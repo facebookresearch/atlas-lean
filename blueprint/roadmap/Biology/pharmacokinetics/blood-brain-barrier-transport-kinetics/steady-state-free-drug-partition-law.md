@@ -23,7 +23,7 @@ $$K_{p,uu}=\frac{K_3V_p}{(K_4+K_{\mathrm{met}})V_T}.$$
 
 ## Derivation
 
-These balances reconstruct only the brain-side free and bound pools of Figure 19A, not the source's full arterial, capillary and tissue model. The source displays the solved ratio rather than these balance equations. Substitute $J=0$ into the assumed free-pool balance, then divide by the positive quantity $(K_4+K_{\mathrm{met}})V_TL_F$. This is an algebraic consequence of those balances, not a claim that free-pool stationarity alone implies binding equilibrium.
+Hammarlund-Udenaes et al. (2008), Equations (4)–(7), state the steady-state mass balance of the unbound brain pool with influx clearance $CL_{\mathrm{in}}$, total brain outflow clearance $CL_{\mathrm{out}}$ (including BBB efflux and brain metabolism), and an equilibrated peripheral compartment, giving $K_{p,uu}=CL_{\mathrm{in}}/CL_{\mathrm{out}}$ independent of reversible tissue partitioning. Pardridge (2022), Section 11.1, Figure 19A and Equation (2), specifies the corresponding brain-side pool rates with $CL_{\mathrm{in}}=K_3V_p$ and $CL_{\mathrm{out}}=(K_4+K_{\mathrm{met}})V_T$ (and displays the solved ratio rather than the balance equations). Substituting $J=0$ into the assumed free-pool balance and dividing by the positive quantity $(K_4+K_{\mathrm{met}})V_TL_F$ gives the displayed formula; this is an algebraic consequence of those balances, not a claim that free-pool stationarity alone implies binding equilibrium.
 
 The PMC MathML for Equation (2) has mismatched delimiters. The denominator grouping $(K_4+K_{\mathrm{met}})V_T$ used here follows the source's stated reduction to Equation (3), with $PS_{\mathrm{influx}}=K_3V_p$ and $PS_{\mathrm{efflux}}=K_4V_T$.
 
@@ -31,4 +31,5 @@ The parameters may include zero influx. The assumptions exclude zero plasma conc
 
 ## Sources
 
+- M. Hammarlund-Udenaes, M. Fridén, S. Syvänen and A. Gupta, "On the rate and extent of drug delivery to the brain", *Pharmaceutical Research* 25(8) (2008) 1737–1750, Section "Extent of Drug Concentration Equilibration between Brain and Blood", Equations (4)–(7), <https://doi.org/10.1007/s11095-007-9502-2> (PMC2469271).
 - W. M. Pardridge, "A historical review of brain drug delivery", *Pharmaceutics* 14(6) (2022) 1283, Section 11.1, Figure 19 and Equation (2), <https://doi.org/10.3390/pharmaceutics14061283> (PMC9229021).

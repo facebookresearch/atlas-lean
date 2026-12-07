@@ -1,6 +1,6 @@
 # Unbound brain-to-plasma partition coefficient
 
-The concentration ratio used for the unbound brain-to-plasma partition coefficient compares free drug in the brain extravascular space with free drug in brain-capillary plasma. The source evaluates this ratio at steady state in its compartment model.
+The concentration ratio used for the unbound brain-to-plasma partition coefficient compares free drug in the brain extravascular space with free drug in brain-capillary plasma. Pardridge (2022) evaluates this ratio by solving the compartment model of Figure 19A, and Hammarlund-Udenaes et al. (2008) define and evaluate $K_{p,uu}$ at steady state.
 
 Let $L_F>0$ be the free drug concentration in brain-capillary plasma and $L_M\geq 0$ the free drug concentration in the brain extravascular space, expressed in the same concentration units. The model treats interstitial and intracellular water as one extravascular pool. Define the dimensionless coefficient
 
@@ -24,3 +24,4 @@ None.
 ## Sources
 
 - W. M. Pardridge, "A historical review of brain drug delivery", *Pharmaceutics* 14(6) (2022) 1283, Section 11.1, Figure 19 and Equation (3), <https://doi.org/10.3390/pharmaceutics14061283> (PMC9229021).
+- M. Hammarlund-Udenaes, M. Fridén, S. Syvänen and A. Gupta, "On the rate and extent of drug delivery to the brain", *Pharmaceutical Research* 25(8) (2008) 1737–1750, Section "Extent of Drug Concentration Equilibration between Brain and Blood", Equation (3), <https://doi.org/10.1007/s11095-007-9502-2> (PMC2469271).
