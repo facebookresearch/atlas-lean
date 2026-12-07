@@ -18,11 +18,13 @@ A family that occurred in neither, one or both of the original rows contributes 
 
 Pool $\{u,v\}$ and $\{v,w\}$ in a three-row collection with remaining row $\{v,x\}$. The fraction for u rises from $1/3$ to $1/2$; the fraction for v stays one. If pooling meant intersection instead, u would vanish from the pooled row, so the stated rule would fail.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Family presence and frequency in a finite collection](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Family presence and frequency in a finite collection](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 
