@@ -25,7 +25,8 @@ We prove that every finite group is isomorphic to the outer automorphism group o
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.59 (D.
-MacHale). UnsolvedMath record UM-00701251 (`KOU-16.59`), dataset ulamai/UnsolvedMath v1.8.0.
+MacHale). UnsolvedMath record UM-00701251 (`KOU-16.59`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `K ≅ Aut G / Inn G` is stated as a surjective homomorphism `Aut G → K` whose kernel is the group of
 inner automorphisms (the range of `MulAut.conj`), equivalent by the first isomorphism theorem.
