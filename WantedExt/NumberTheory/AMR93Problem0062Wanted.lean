@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AMR-093-0062`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-093-0062`), CC BY 4.0.
 # The value of the de Bruijn–Newman constant
 
 Wikipedia, *List of unsolved problems in mathematics* (revision 1366636767), Number theory.

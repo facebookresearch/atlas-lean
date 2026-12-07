@@ -23,7 +23,8 @@ witness 10063351640161.
 
 namespace MathlibExt.NumberTheory.NonSquarefreeBaseTwoPseudoprimeWanted
 
-/-! Source record `UnsolvedMath GUY-A12a` (numeric id `1875`), "Square Pseudoprimes". -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GUY-A12a`), CC BY 4.0 (numeric id `1875`), "Square Pseudoprimes". -/
 
 /-- **Guy's question on non-squarefree base-two pseudoprimes beyond $10^{13}$.** The statement
 that there is a natural number $n > 10^{13}$ that is a Fermat pseudoprime to base $2$ (a
