@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.StableModelExistenceDefs
 public import CSLibExt.Languages.LogicProgramming.LeastHerbrandModel
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.Basic
+public import CSLibExt.Languages.LogicProgramming.NormalProgram.Definite
 
 @[expose] public section
 
@@ -19,14 +20,11 @@ namespace Cslib.LogicProgramming.DefiniteStableModelWanted
 
 open MetaMathlibExt.Complexity.NPComplete.StableModelExistence
 
-/-- Encode a finite ground normal program using the list representation of stable models. -/
+/-- Encode a finite ground normal program on natural-number atoms as a list of rules, each given
+by its head, positive body and negative body. -/
 noncomputable def toStableModelInstance (P : NormalProgram ℕ) :
     StableModelExistenceInstance :=
   P.toList.map fun r => (r.head, r.pos.toList, r.neg.toList)
-
-/-- The definite clauses with the same heads and positive bodies as the rules of `P`. -/
-noncomputable def toDefiniteClauses (P : NormalProgram ℕ) : Set (DefiniteClause ℕ) :=
-  (fun r : GroundRule ℕ => (⟨r.head, r.pos.toList⟩ : DefiniteClause ℕ)) '' (P : Set _)
 
 /-- A definite finite ground program has exactly one stable model, its least Herbrand model.
 Ground atoms use natural-number labels, as required by the stable-model representation;
@@ -41,6 +39,6 @@ theorem_wanted unique_stableModel_eq_leastModel (P : NormalProgram ℕ) (hP : P.
     let M := Cslib.Algorithms.SAT.Horn.close (reduct (toStableModelInstance P) ∅) ∅
     IsStableModel (toStableModelInstance P) M ∧
       (∀ N : Finset ℕ, IsStableModel (toStableModelInstance P) N → N = M) ∧
-      (M : Set ℕ) = Cslib.LogicProgramming.leastModel (toDefiniteClauses P)
+      (M : Set ℕ) = Cslib.LogicProgramming.leastModel P.toDefiniteClauses
 
 end Cslib.LogicProgramming.DefiniteStableModelWanted
