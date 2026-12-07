@@ -50,7 +50,7 @@ namespace MathlibExt.Combinatorics.KSumMultisetDeterminesSetErdosProblem494Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #494, https://www.erdosproblems.com/494 (status
-PROVED). UnsolvedMath record UM-30006901 (`EP-494`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006901 (`EP-494`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Taken with `|A|` large in terms of `k`, as erdosproblems.com/494 does: the literal question fails
 for `|A| = k` (rotations about the centroid) and `|A| = 2k` (Tao). `A_k` is a multiset, and `|A| =
