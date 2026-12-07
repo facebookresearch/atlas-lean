@@ -43,6 +43,21 @@ $\sum_{k=1}^{N-1} e_k \omega^k + (1 + e_N) \omega^N = 1$: the sequence $p_m / \o
 convex combination of its next $N$ terms, with positive weight on the first of them, so it attains
 its infimum at $m = 0$ and is constant. Thus $\tilde Q_m = \tilde Q_0^{\,m+1}$, and the lemma
 follows by shifting the series.
+
+For a list $L$ of length at least $2$ with nonzero first entry and a strictly decreasing sequence
+$Q$ in $(0, 1)$ evaluating $E^*$ bijectively onto $(0, 1)$, `tsum_lStarInf_mul_eq` shows that
+$\varepsilon$ and $\inf(\varepsilon)$ have the same value for $\varepsilon \in E^*$. In the
+finite-support case the long recursion pays for the unit removed from the last nonzero digit;
+when there is no last nonzero digit the coefficient function is unchanged.
+
+## References
+
+- Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+  Definition 19 and Lemma 4, p. 12; Theorem 6, Equation (6), p. 12 (long recursion);
+  Lemma 16, p. 32 (geometric scaling). https://math.colgate.edu/~integers/z25/z25.pdf
+- Sungkon Chang, *The weak converse of Zeckendorf’s Theorem*, Research in Number Theory 7 (2021),
+  Article 48, Theorem 24, cited for the fundamental sequence and the long recursion by
+  Theorem 6 of the 2025 paper.
 -/
 
 namespace MetaMathlibExt
@@ -59,6 +74,59 @@ Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (20
 Section 2 (arXiv:2308.12872v1, Section 2.3). -/
 public def lStarCollection (L : List ℕ) : Set (ℕ → ℕ) :=
   {ε | ε ≠ 0 ∧ ∃ I, IsLStarBlockSum L I ε}
+
+/-- **The coefficient function $\inf(\varepsilon)$.** Let $L$ be a list of natural numbers and
+$\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function, with indices starting at $0$.
+If $\varepsilon$ has a last nonzero entry, at index $c$, then $\inf(\varepsilon)$ agrees with
+$\varepsilon$ at the indices $i < c$, equals $\varepsilon_c - 1$ at $c$, and agrees with the
+maximal $L^*$-block starting at index $c + 1$ at the indices $i > c$. Otherwise, that is, when
+$\varepsilon$ has infinite support or is zero, $\inf(\varepsilon) = \varepsilon$.
+
+In the paper's one-based indexing the last nonzero entry sits at index $c + 1$, and
+$\inf(\varepsilon) = \operatorname{res}_{c+1}(\varepsilon) - \beta^{c+1} + \bar\beta^{c+2}$,
+where $\operatorname{res}_{c+1}(\varepsilon)$ keeps the entries of $\varepsilon$ at the indices
+at most $c + 1$, $\beta^{c+1}$ has a single entry $1$ at index $c + 1$ and zeros elsewhere, and
+$\bar\beta^{c+2}$ is the maximal $L^*$-block starting at index $c + 2$ (all in paper indices).
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Section 2 (arXiv:2308.12872v1, Section 2.3). -/
+public noncomputable def lStarInf (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
+  classical
+  exact if h : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 then
+    fun i => if i < h.choose then ε i else if i = h.choose then ε i - 1
+      else maxLStarBlock L (h.choose + 1) i
+  else ε
+
+/-- **$\inf(\varepsilon) = \varepsilon$ for infinite support.** Let $L$ be a list of natural
+numbers and $\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function with infinitely many
+nonzero entries (for every $c$ there is $i > c$ with $\varepsilon_i \ne 0$). Then
+$\inf(\varepsilon) = \varepsilon$, where $\inf$ is taken with respect to $L$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Section 2 (arXiv:2308.12872v1, Section 2.3). -/
+public theorem lStarInf_of_infinite_support (L : List ℕ) {ε : ℕ → ℕ}
+    (hε : ∀ c, ∃ i, c < i ∧ ε i ≠ 0) : lStarInf L ε = ε := by
+  have h : ¬ ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := by
+    rintro ⟨c, -, hc⟩
+    obtain ⟨i, hi, hne⟩ := hε c
+    exact hne (hc i hi)
+  simp [lStarInf, h]
+
+/-- **The lower representative at a last nonzero digit.** If $\varepsilon_c \ne 0$ and every
+later entry is zero, then $\inf(\varepsilon)$ agrees with $\varepsilon$ before $c$, has digit
+$\varepsilon_c - 1$ at $c$, and is the maximal $L^*$-block starting at $c+1$ after $c$. -/
+public theorem lStarInf_of_last_nonzero (L : List ℕ) {ε : ℕ → ℕ} {c : ℕ}
+    (hc : ε c ≠ 0) (hzero : ∀ i, c < i → ε i = 0) :
+    (∀ i < c, lStarInf L ε i = ε i) ∧ lStarInf L ε c = ε c - 1 ∧
+      ∀ i, c < i → lStarInf L ε i = maxLStarBlock L (c + 1) i := by
+  have h : ∃ j, ε j ≠ 0 ∧ ∀ i, j < i → ε i = 0 := ⟨c, hc, hzero⟩
+  have hchoose : h.choose = c := by
+    rcases lt_trichotomy h.choose c with hlt | heq | hgt
+    · exact (hc (h.choose_spec.2 c hlt)).elim
+    · exact heq
+    · exact (h.choose_spec.1 (hzero _ hgt)).elim
+  rw [lStarInf, dite_eq_left h, hchoose]
+  exact ⟨fun i hi => by simp [hi], by simp, fun i hi => by simp [not_lt_of_ge hi.le, hi.ne']⟩
 
 end
 
@@ -870,5 +938,47 @@ public theorem tsum_maxLStarBlock_mul_eq (L L' : List ℕ) (hL : 2 ≤ L.length)
   refine tsum_congr fun j => ?_
   rw [mlb_add, hgeom (j + s), hgeom j]
   ring
+
+/-- **$\varepsilon$ and $\inf(\varepsilon)$ have the same value.** Let $L$ be a list of natural
+numbers of length at least $2$ with nonzero first entry, let $E^*$ be the set of nonzero
+coefficient functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many
+disjoint proper $L^*$-blocks, and let $Q$ be a strictly decreasing sequence in $(0, 1)$ such that
+$\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a bijection from $E^*$ onto $(0, 1)$; indices
+start at $0$. For $\varepsilon \in E^*$ define $\inf(\varepsilon)$ as follows: if $\varepsilon$
+has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$; otherwise, with $c$
+the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees with $\varepsilon$
+at the indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees at the indices
+above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then every
+$\varepsilon \in E^*$ satisfies $\sum_k \varepsilon_k Q_k = \sum_k \inf(\varepsilon)_k Q_k$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Lemma 4 (`integers-2025-A25-lem-4`; arXiv:2308.12872v1, Section 2.3). -/
+public theorem tsum_lStarInf_mul_eq (L : List ℕ) (hL : 2 ≤ L.length)
+    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
+    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
+      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) :
+    ∑' k, (ε k : ℝ) * Q k = ∑' k, (lStarInf L ε k : ℝ) * Q k := by
+  classical
+  by_cases hlast : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0
+  · obtain ⟨c, hc, hzero⟩ := hlast
+    obtain ⟨hbefore, hat, hafter⟩ := lStarInf_of_last_nonzero L hc hzero
+    have h : FundHyp L Q := ⟨hL, he, hQ, fun n => (hQ01 n).1, fun n => (hQ01 n).2, hbij⟩
+    have hterm (k : ℕ) : (lStarInf L ε k : ℝ) * Q k =
+        (ε k : ℝ) * Q k + (maxLStarBlock L (c + 1) k : ℝ) * Q k -
+          (if k = c then Q c else 0) := by
+      rcases lt_trichotomy k c with hk | hkc | hk
+      · simp [hbefore k hk, hk.ne, maxLStarBlock_of_lt (show k < c + 1 by omega)]
+      · subst k
+        simp [hat, maxLStarBlock_of_lt (Nat.lt_succ_self c),
+          Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hc)]
+        ring
+      · simp [hafter k hk, hk.ne', hzero k hk]
+    have hs : Summable (fun k => if k = c then Q c else 0) :=
+      summable_of_ne_finset_zero (s := {c}) fun k hk =>
+        ite_eq_right (by simpa using hk)
+    rw [tsum_congr hterm, ((h.summable_of_mem hε).add (h.summable_mlb _)).tsum_sub hs,
+      (h.summable_of_mem hε).tsum_add (h.summable_mlb _), h.tsum_mlb, pSeq_succ,
+      tsum_eq_single c (fun k hk => ite_eq_right hk), ite_eq_left rfl, add_sub_cancel_right]
+  · simp [lStarInf, hlast]
 
 end MetaMathlibExt

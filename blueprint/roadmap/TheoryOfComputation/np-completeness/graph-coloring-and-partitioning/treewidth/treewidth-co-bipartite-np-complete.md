@@ -2,6 +2,22 @@
 
 The decision problem TREEWIDTH ON CO-BIPARTITE GRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [TREEWIDTH OF CO-BIPARTITE GRAPHS belongs to NP](treewidth-co-bipartite-mem-np.md), and [SAT reduces to TREEWIDTH OF CO-BIPARTITE GRAPHS](sat-dec-poly-many-one-red-treewidth-co-b.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [TREEWIDTH ON CO-BIPARTITE GRAPHS as a decision problem](treewidth-co-bipartite-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [TREEWIDTH OF CO-BIPARTITE GRAPHS belongs to NP](treewidth-co-bipartite-mem-np.md)
+- [SAT reduces to TREEWIDTH OF CO-BIPARTITE GRAPHS](sat-dec-poly-many-one-red-treewidth-co-b.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - S. Arnborg, D. G. Corneil and A. Proskurowski, "Complexity of finding embeddings in a k-tree", SIAM Journal on Algebraic and Discrete Methods 8 (1987), 277-284, doi:10.1137/0608024.

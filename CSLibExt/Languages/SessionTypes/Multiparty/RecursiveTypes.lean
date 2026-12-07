@@ -70,7 +70,7 @@ def RecType.Graph.labelPairs {L α β : Type} [DecidableEq L] (branches : List (
     | _, _ => none
 
 /-- `List.lookup` on a cons entry, as an `if` on the label. -/
-private theorem lookup_cons_ite' {L α : Type} [DecidableEq L] (label entryLabel : L)
+theorem lookup_cons_ite' {L α : Type} [DecidableEq L] (label entryLabel : L)
     (value : α) (rest : List (L × α)) :
     List.lookup label ((entryLabel, value) :: rest) =
       if label = entryLabel then some value else List.lookup label rest := by
@@ -293,7 +293,7 @@ private theorem RecType.Branches.labelsCheck_iff_aux {A C L : Type} [DecidableEq
       | cons hl hh ht => exact ⟨⟨hl, hh⟩, ht⟩
 
 /-- Label-valid branch lists have distinct labels. -/
-private theorem RecType.Branches.labels_nodup_of_labelsValid {A C L : Type} :
+theorem RecType.Branches.labels_nodup_of_labelsValid {A C L : Type} :
     ∀ (branches : RecType.Branches A C L), branches.LabelsValid → branches.labels.Nodup
   | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries]
   | .cons label head tail, h => by
@@ -366,7 +366,7 @@ def RecType.hnf {A C L : Type} (G : RecType A C L) : RecType A C L :=
 
 mutual
 /-- Closedness is monotone in the number of enclosing binders. -/
-private theorem RecType.closedAt_mono {A C L : Type} :
+theorem RecType.closedAt_mono {A C L : Type} :
     ∀ (G : RecType A C L) (m n : Nat), m ≤ n → G.closedAt m = true →
       G.closedAt n = true
   | .end, _, _, _, _ => rfl
@@ -378,7 +378,7 @@ private theorem RecType.closedAt_mono {A C L : Type} :
     omega
 
 /-- Closedness of branch lists is monotone in the number of enclosing binders. -/
-private theorem RecType.Branches.closedAt_mono {A C L : Type} :
+theorem RecType.Branches.closedAt_mono {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (m n : Nat), m ≤ n →
       branches.closedAt m = true → branches.closedAt n = true
   | .nil, _, _, _, _ => rfl
@@ -390,7 +390,7 @@ end
 
 mutual
 /-- Shifting does not change a type closed under at most `cutoff` binders. -/
-private theorem RecType.liftAt_of_closedAt {A C L : Type} :
+theorem RecType.liftAt_of_closedAt {A C L : Type} :
     ∀ (G : RecType A C L) (bound cutoff : Nat), bound ≤ cutoff →
       G.closedAt bound = true → G.liftAt cutoff = G
   | .end, _, _, _, _ => rfl
@@ -411,7 +411,7 @@ private theorem RecType.liftAt_of_closedAt {A C L : Type} :
     simp only [h1, ↓reduceIte]
 
 /-- Shifting does not change a branch list closed under at most `cutoff` binders. -/
-private theorem RecType.Branches.liftAt_of_closedAt {A C L : Type} :
+theorem RecType.Branches.liftAt_of_closedAt {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (bound cutoff : Nat), bound ≤ cutoff →
       branches.closedAt bound = true → branches.liftAt cutoff = branches
   | .nil, _, _, _, _ => rfl
@@ -932,7 +932,7 @@ private theorem RecType.treeEq_of_hnf_eq {A C L : Type} [DecidableEq L]
     exact ⟨a', h1, h2.symm⟩⟩
 
 /-- The head normal form of a closed guarded type is a completion, an action or a choice. -/
-private theorem RecType.hnf_cases {A C L : Type} {G : RecType A C L}
+theorem RecType.hnf_cases {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) :
     G.hnf = .end ∨ (∃ head next, G.hnf = .act head next) ∨
       ∃ head branches, G.hnf = .choice head branches := by
@@ -974,6 +974,27 @@ theorem RecType.TreeEq.coind {A C L : Type} [DecidableEq L]
     (hR : ∀ G G', R G G' → RecType.HeadMatch R G.hnf G'.hnf)
     {G G' : RecType A C L} (h : R G G') : G.TreeEq G' := by
   exact ⟨R, h, RecType.isBisimulation_of_headMatch hR⟩
+
+/-- Two recursive types whose head normal forms match, with tree-equal continuations, are
+tree-equal. Unlike `RecType.treeEq_iff_head`, this direction needs no closedness or
+guardedness. -/
+theorem RecType.treeEq_of_headMatch {A C L : Type} [DecidableEq L] {G G' : RecType A C L}
+    (hm : RecType.HeadMatch RecType.TreeEq G.hnf G'.hnf) : G.TreeEq G' := by
+  refine ⟨fun a b => (a = G ∧ b = G') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
+  have hm' : RecType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
+    RecType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
+  intro a b hab obs
+  rcases hab with ⟨rfl, rfl⟩ | hab
+  · exact ⟨RecType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
+      obtain ⟨a', h1, h2⟩ := RecType.headMatch_forward
+        (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
+        (RecType.HeadMatch.flip hm') obs b' htr
+      exact ⟨a', h1, h2⟩⟩
+  · exact ⟨fun a' htr => by
+      obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
+      exact ⟨b', h1, Or.inr h2⟩, fun b' htr => by
+      obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
+      exact ⟨a', h1, Or.inr h2⟩⟩
 
 /-- On closed guarded types, regular-tree equality is exactly head correspondence with
 tree-equal continuations. -/
@@ -1052,22 +1073,7 @@ theorem RecType.treeEq_iff_head {A C L : Type} [DecidableEq L]
             rw [h2] at h4
             cases h4
             exact hn
-  · intro hm
-    refine ⟨fun a b => (a = G ∧ b = G') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
-    have hm' : RecType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
-      RecType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
-    intro a b hab obs
-    rcases hab with ⟨rfl, rfl⟩ | hab
-    · exact ⟨RecType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := RecType.headMatch_forward
-          (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
-          (RecType.HeadMatch.flip hm') obs b' htr
-        exact ⟨a', h1, h2⟩⟩
-    · exact ⟨fun a' htr => by
-        obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
-        exact ⟨b', h1, Or.inr h2⟩, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
-        exact ⟨a', h1, Or.inr h2⟩⟩
+  · exact RecType.treeEq_of_headMatch
 
 /-- For a closed guarded type, folding and unfolding denote the same tree. -/
 theorem RecType.treeEq_unfold {A C L : Type} [DecidableEq L] {G : RecType A C L}
@@ -1210,7 +1216,7 @@ def RecType.Graph.obsLTS {A C L : Type} [DecidableEq L]
 mutual
 /-- Simultaneous substitution of closed types for the free indices (index `depth + j` becomes
 `env[j]`); bound indices below `depth` are kept. -/
-private def RecType.substEnv {A C L : Type} :
+def RecType.substEnv {A C L : Type} :
     Nat → List (RecType A C L) → RecType A C L → RecType A C L
   | _, _, .end => .end
   | depth, env, .act head next =>
@@ -1222,7 +1228,7 @@ private def RecType.substEnv {A C L : Type} :
     if index < depth then .var index else env.getD (index - depth) (.var index)
 
 /-- Simultaneous substitution in every continuation of a branch list. -/
-private def RecType.Branches.substEnv {A C L : Type} :
+def RecType.Branches.substEnv {A C L : Type} :
     Nat → List (RecType A C L) → RecType.Branches A C L →
       RecType.Branches A C L
   | _, _, .nil => .nil
@@ -1328,7 +1334,7 @@ private theorem RecType.Branches.length_entries_le {A C L : Type} :
 
 mutual
 /-- Substitution of closed types closes the free indices. -/
-private theorem RecType.closedAt_substEnv {A C L : Type} :
+theorem RecType.closedAt_substEnv {A C L : Type} :
     ∀ (G : RecType A C L) (depth : Nat) (env : List (RecType A C L)),
       G.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
         (RecType.substEnv depth env G).closedAt depth = true
@@ -1354,7 +1360,7 @@ private theorem RecType.closedAt_substEnv {A C L : Type} :
         (he _ (List.getElem_mem h2))
 
 /-- Substitution of closed types in a branch list. -/
-private theorem RecType.Branches.closedAt_substEnv {A C L : Type} :
+theorem RecType.Branches.closedAt_substEnv {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (depth : Nat) (env : List (RecType A C L)),
       branches.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
         (RecType.Branches.substEnv depth env branches).closedAt depth = true
@@ -1413,7 +1419,7 @@ end
 
 mutual
 /-- Substitution does not change a type with no free index at or above `index`. -/
-private theorem RecType.substAt_of_closedAt {A C L : Type} :
+theorem RecType.substAt_of_closedAt {A C L : Type} :
     ∀ (G : RecType A C L) (bound index : Nat) (value : RecType A C L),
       G.closedAt bound = true → bound ≤ index → G.substAt index value = G
   | .end, _, _, _, _, _ => rfl
@@ -1431,7 +1437,7 @@ private theorem RecType.substAt_of_closedAt {A C L : Type} :
     simp only [RecType.substAt, h1, ↓reduceIte]
 
 /-- Substitution does not change a closed branch list. -/
-private theorem RecType.Branches.substAt_of_closedAt {A C L : Type} :
+theorem RecType.Branches.substAt_of_closedAt {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (bound index : Nat) (value : RecType A C L),
       branches.closedAt bound = true → bound ≤ index → branches.substAt index value = branches
   | .nil, _, _, _, _, _ => rfl
@@ -1445,7 +1451,7 @@ end
 mutual
 /-- Substituting for the innermost free index after a simultaneous substitution of the outer
 ones is the simultaneous substitution of all of them. -/
-private theorem RecType.substAt_substEnv {A C L : Type} :
+theorem RecType.substAt_substEnv {A C L : Type} :
     ∀ (G : RecType A C L) (depth : Nat) (value : RecType A C L)
       (env : List (RecType A C L)),
       G.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
@@ -1485,7 +1491,7 @@ private theorem RecType.substAt_substEnv {A C L : Type} :
           (he _ (List.getElem_mem h4)) (Nat.zero_le _)
 
 /-- The same composition for a branch list. -/
-private theorem RecType.Branches.substAt_substEnv {A C L : Type} :
+theorem RecType.Branches.substAt_substEnv {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (depth : Nat) (value : RecType A C L)
       (env : List (RecType A C L)),
       branches.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
@@ -1502,7 +1508,7 @@ end
 
 mutual
 /-- Substituting an empty environment does not change a type with no free index. -/
-private theorem RecType.substEnv_nil {A C L : Type} :
+theorem RecType.substEnv_nil {A C L : Type} :
     ∀ (G : RecType A C L) (depth : Nat), G.closedAt depth = true →
       RecType.substEnv depth [] G = G
   | .end, _, _ => rfl
@@ -1517,7 +1523,7 @@ private theorem RecType.substEnv_nil {A C L : Type} :
     simp only [RecType.substEnv, hc, ↓reduceIte]
 
 /-- Substituting an empty environment in a branch list. -/
-private theorem RecType.Branches.substEnv_nil {A C L : Type} :
+theorem RecType.Branches.substEnv_nil {A C L : Type} :
     ∀ (branches : RecType.Branches A C L) (depth : Nat), branches.closedAt depth = true →
       RecType.Branches.substEnv depth [] branches = branches
   | .nil, _, _ => rfl
@@ -2170,7 +2176,7 @@ def RecType.treeEqB {A C L : Type} [DecidableEq A] [DecidableEq C] [DecidableEq 
     [(graph.root, graph'.root)] []
 
 /-- A found label belongs to an entry. -/
-private theorem lookup_mem' {L α : Type} [DecidableEq L] (label : L) :
+theorem lookup_mem' {L α : Type} [DecidableEq L] (label : L) :
     ∀ (entries : List (L × α)) (value : α), List.lookup label entries = some value →
       (label, value) ∈ entries := by
   intro entries value h
@@ -2184,7 +2190,7 @@ private theorem lookup_isSome_of_mem' {L α : Type} [DecidableEq L] :
   fun _ entry h => List.lookup_isSome_iff.2 ⟨entry, h, by simp⟩
 
 /-- Members of `RecType.Graph.labelPairs` are successors found under one label. -/
-private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List (L × α)}
+theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} {pair : α × β}
     (h : pair ∈ RecType.Graph.labelPairs entries entries') :
     ∃ label, List.lookup label entries = some pair.1 ∧
@@ -2199,7 +2205,7 @@ private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List 
   exact ⟨entry.1, h1, h2⟩
 
 /-- Successors found under one label are in `RecType.Graph.labelPairs`. -/
-private theorem labelPairs_mem {L α β : Type} [DecidableEq L] {entries : List (L × α)}
+theorem labelPairs_mem {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} {label : L} {a : α} {b : β}
     (ha : List.lookup label entries = some a) (hb : List.lookup label entries' = some b) :
     (a, b) ∈ RecType.Graph.labelPairs entries entries' := by
@@ -3050,7 +3056,7 @@ theorem GlobalType.toRec_guarded {P S L : Type} (G : GlobalType P S L) : G.toRec
 
 mutual
 /-- The embedding keeps the labels of a branch list. -/
-private theorem GlobalType.Branches.labels_toRec {P S L : Type} :
+theorem GlobalType.Branches.labels_toRec {P S L : Type} :
     ∀ (branches : GlobalType.Branches P S L), branches.toRec.labels = branches.labels
   | .nil => rfl
   | .cons label _ tail => by
@@ -3355,7 +3361,7 @@ private theorem LocalType.Branches.braceEq_iff {P S L : Type} [DecidableEq P] [D
 
 mutual
 /-- The embedding keeps the labels of a finite local branch list. -/
-private theorem LocalType.Branches.labels_toRec {P S L : Type} :
+theorem LocalType.Branches.labels_toRec {P S L : Type} :
     ∀ (branches : LocalType.Branches P S L), branches.toRec.labels = branches.labels
   | .nil => rfl
   | .cons label _ tail => by
@@ -3365,7 +3371,7 @@ private theorem LocalType.Branches.labels_toRec {P S L : Type} :
 end
 
 /-- The embedding commutes with `lookup`. -/
-private theorem LocalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] :
+theorem LocalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] :
     ∀ (branches : LocalType.Branches P S L) (label : L),
       branches.toRec.lookup label = (branches.lookup label).map LocalType.toRec
   | .nil, _ => rfl
@@ -3377,7 +3383,7 @@ private theorem LocalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] :
       exact LocalType.Branches.lookup_toRec tail label
 
 /-- An embedded finite local type is its own head normal form. -/
-private theorem LocalType.hnf_toRec {P S L : Type} (T : LocalType P S L) :
+theorem LocalType.hnf_toRec {P S L : Type} (T : LocalType P S L) :
     T.toRec.hnf = T.toRec := by
   apply RecType.hnf_of_leadingMus_eq_zero
   cases T <;> rfl

@@ -39,8 +39,8 @@ example : bcWeightW G2 ⊥ (fun _ => 0) 2 (fun _ => false) *
       bcWeightW G2 ⊥ (fun _ => 1 / 2) 2 (fun _ => true) ≤
     bcWeightW G2 ⊥ (fun _ => 0) 2 ((fun _ => false) ⊓ fun _ => true) *
       bcWeightW G2 ⊥ (fun _ => 1 / 2) 2 ((fun _ => false) ⊔ fun _ => true) :=
-  bcWeightW_cross_params_of_nonneg G2 ⊥ (fun _ => le_rfl) (fun _ => one_pos)
-    (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num) one_le_two _ _
+  bcWeightW_cross_params_of_nonneg G2 ⊥ (fun _ => le_rfl) (fun _ => by norm_num)
+    (fun _ => by norm_num) one_le_two _ _
 
 /-- "The edge `s(0, 1)` is open" is increasing. -/
 theorem edgeOpen_isIncreasing :
@@ -53,7 +53,7 @@ theorem edgeOpen_isIncreasing :
 
 -- Larger parameters make the open edge more likely.
 example := bcProbW_mono_params_of_nonneg G2 ⊥ (pf1 := fun _ => 0) (pf2 := fun _ => 1 / 2)
-  (fun _ => le_rfl) (fun _ => one_pos) (fun _ => by norm_num) (fun _ => by norm_num)
-  (fun _ => by norm_num) one_le_two edgeOpen_isIncreasing
+  (fun _ => le_rfl) (fun _ => by norm_num) (fun _ => by norm_num) one_le_two
+  edgeOpen_isIncreasing
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.WeightedParameterMonotone

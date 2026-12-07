@@ -103,7 +103,7 @@ theorem bernoulliLikelihood_eq_pow {n : ℕ} (x : Fin n → Bool) (θ : ℝ) :
         (1 - θ) ^ (n - (Finset.univ.filter (fun i => x i = true)).card) := by
         rw [h1, h2, hcard]
 
-/-- All successes: the sample proportion is `1`. -/
+/-- For `0 < n`, all successes give sample proportion `1`. -/
 theorem sampleProportion_eq_one_of_all_true {n : ℕ} (x : Fin n → Bool)
     (hn : 0 < n) (hx : ∀ i, x i = true) : sampleProportion x = 1 := by
   unfold sampleProportion
@@ -267,6 +267,74 @@ private theorem log_likelihood_bridge {n k : ℕ} (hn : 0 < n) (hkn : k ≤ n)
   field_simp
   ring
 
+/-- For `0 < n`, `0 < k < n` and `θ ∈ [0, 1]`, the likelihood `θ ^ k * (1 - θ) ^ (n - k)` is at
+most its value at the sample proportion `k / n`, and equality holds only at `θ = k / n`. -/
+private theorem pow_mul_pow_le_and_eq_imp_at_sample {n k : ℕ} (hn : 0 < n)
+    (hk0 : 0 < k) (hkn : k < n)
+    {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
+    θ ^ k * (1 - θ) ^ (n - k) ≤ ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) ∧
+      (θ ^ k * (1 - θ) ^ (n - k) = ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) →
+        θ = (k : ℝ) / n) := by
+  obtain ⟨h0, h1⟩ := Set.mem_Icc.mp hθ
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hkR : (0 : ℝ) < k := by exact_mod_cast hk0
+  have hknR : (k : ℝ) < n := by exact_mod_cast hkn
+  have hphat0 : (0 : ℝ) < (k : ℝ) / n := div_pos hkR hnR
+  have hphat1 : (k : ℝ) / n < 1 := (div_lt_one hnR).mpr hknR
+  have h1phat0 : (0 : ℝ) < 1 - (k : ℝ) / n := sub_pos.mpr hphat1
+  have hRHS : (0 : ℝ) < ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) :=
+    mul_pos (pow_pos hphat0 k) (pow_pos h1phat0 _)
+  have hnk : 0 < n - k := by omega
+  by_cases hθ0 : θ = 0
+  · rw [hθ0, zero_pow (ne_of_gt hk0), zero_mul]
+    exact ⟨hRHS.le, fun hcon => absurd hcon hRHS.ne⟩
+  · by_cases hθ1 : θ = 1
+    · rw [hθ1, sub_self, zero_pow (ne_of_gt hnk), mul_zero]
+      exact ⟨hRHS.le, fun hcon => absurd hcon hRHS.ne⟩
+    · have hθ0' : (0 : ℝ) < θ := lt_of_le_of_ne h0 (Ne.symm hθ0)
+      have hθ1' : θ < 1 := lt_of_le_of_ne h1 hθ1
+      have h1θ0 : (0 : ℝ) < 1 - θ := sub_pos.mpr hθ1'
+      have hLHS : (0 : ℝ) < θ ^ k * (1 - θ) ^ (n - k) :=
+        mul_pos (pow_pos hθ0' k) (pow_pos h1θ0 _)
+      have hθle : (⟨θ, hθ0'.le⟩ : NNReal) ≤ 1 := by exact_mod_cast hθ1'.le
+      have hphatle : (⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) ≤ 1 := by
+        exact_mod_cast hphat1.le
+      have eθ : Real.log (θ ^ k * (1 - θ) ^ (n - k)) = -((n : ℝ) * Real.log 2)
+          * (InformationTheory.crossEntropy (empPMF k n hkn.le)
+            (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)).toReal :=
+        log_likelihood_bridge hn hkn.le _ hθle hθ0' hθ1'
+      have ephat : Real.log (((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k))
+          = -((n : ℝ) * Real.log 2)
+          * (InformationTheory.crossEntropy (empPMF k n hkn.le)
+            (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
+        log_likelihood_bridge hn hkn.le _ hphatle hphat0 hphat1
+      have hCEeq := crossEntropy_emp_bernoulli_self hkn.le _ hphatle rfl
+      have hneθ := crossEntropy_emp_bernoulli_ne_top hkn.le _ hθle hθ0' hθ1'
+      have hCneg : -((n : ℝ) * Real.log 2) < 0 :=
+        neg_lt_zero.mpr (mul_pos hnR (Real.log_pos one_lt_two))
+      refine ⟨?_, fun hcon => ?_⟩
+      · have hGibbs := InformationTheory.shannonEntropy_le_crossEntropy
+          (empPMF k n hkn.le) (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
+        rw [← Real.log_le_log_iff hLHS hRHS, eθ, ephat, hCEeq]
+        exact mul_le_mul_of_nonpos_left (ENNReal.toReal_mono hneθ hGibbs) hCneg.le
+      · have hlogeq := congrArg Real.log hcon
+        rw [eθ, ephat, hCEeq] at hlogeq
+        have hGibbsEq : InformationTheory.crossEntropy (empPMF k n hkn.le)
+              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
+            = ENNReal.ofReal (InformationTheory.shannonEntropy (empPMF k n hkn.le)) :=
+          (ENNReal.toReal_eq_toReal_iff' hneθ ENNReal.ofReal_ne_top).mp
+            (mul_left_cancel₀ hCneg.ne hlogeq)
+        have hbb : PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle
+            = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle :=
+          ((InformationTheory.crossEntropy_eq_shannonEntropy_iff _ _).mp hGibbsEq).trans
+            (empPMF_eq_bernoulli hkn.le _ hphatle rfl)
+        have hOfReal : ENNReal.ofReal θ = ENNReal.ofReal ((k : ℝ) / n) :=
+          calc ENNReal.ofReal θ = PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle true :=
+                (bernoulli_true_eq _ hθle).symm
+            _ = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle true := by rw [hbb]
+            _ = ENNReal.ofReal ((k : ℝ) / n) := bernoulli_true_eq _ hphatle
+        exact (ENNReal.ofReal_eq_ofReal_iff hθ0'.le hphat0.le).mp hOfReal
+
 private theorem pow_mul_pow_le_at_sample {n k : ℕ} (hn : 0 < n) (hkn : k ≤ n)
     {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) :
     θ ^ k * (1 - θ) ^ (n - k)
@@ -285,149 +353,15 @@ private theorem pow_mul_pow_le_at_sample {n k : ℕ} (hn : 0 < n) (hkn : k ≤ n
       exact pow_le_one₀ h0 h1
     · have hk0' : 0 < k := by omega
       have hkn'' : k < n := by omega
-      have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-      have hkR : (0 : ℝ) < k := by exact_mod_cast hk0'
-      have hknR : (k : ℝ) < n := by exact_mod_cast hkn''
-      have hphat0 : (0 : ℝ) < (k : ℝ) / n := div_pos hkR hnR
-      have hphat1 : (k : ℝ) / n < 1 := (div_lt_one hnR).mpr hknR
-      have h1phat0 : (0 : ℝ) < 1 - (k : ℝ) / n := sub_pos.mpr hphat1
-      have hRHS : (0 : ℝ) < ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) :=
-        mul_pos (pow_pos hphat0 k) (pow_pos h1phat0 _)
-      have hnk : 0 < n - k := by omega
-      by_cases hθ0 : θ = 0
-      · rw [hθ0, zero_pow (ne_of_gt hk0'), zero_mul]
-        exact le_of_lt hRHS
-      · by_cases hθ1 : θ = 1
-        · rw [hθ1, sub_self, zero_pow (ne_of_gt hnk), mul_zero]
-          exact le_of_lt hRHS
-        · have hθ0' : (0 : ℝ) < θ := lt_of_le_of_ne h0 (Ne.symm hθ0)
-          have hθ1' : θ < 1 := lt_of_le_of_ne h1 hθ1
-          have h1θ0 : (0 : ℝ) < 1 - θ := sub_pos.mpr hθ1'
-          have hLHS : (0 : ℝ) < θ ^ k * (1 - θ) ^ (n - k) :=
-            mul_pos (pow_pos hθ0' k) (pow_pos h1θ0 _)
-          have hθle : (⟨θ, hθ0'.le⟩ : NNReal) ≤ 1 := by exact_mod_cast hθ1'.le
-          have hphatle : (⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) ≤ 1 := by
-            exact_mod_cast hphat1.le
-          have hq0θ : (0 : ℝ) < ((⟨θ, hθ0'.le⟩ : NNReal) : ℝ) := hθ0'
-          have hq1θ : ((⟨θ, hθ0'.le⟩ : NNReal) : ℝ) < 1 := hθ1'
-          have hq0p : (0 : ℝ) < ((⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) : ℝ) := hphat0
-          have hq1p : ((⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) : ℝ) < 1 := hphat1
-          have eθ : Real.log (θ ^ k * (1 - θ) ^ (n - k)) = -((n : ℝ) * Real.log 2)
-              * (InformationTheory.crossEntropy (empPMF k n hkn)
-                (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)).toReal :=
-            log_likelihood_bridge hn hkn _ hθle hq0θ hq1θ
-          have ephat : Real.log (((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k))
-              = -((n : ℝ) * Real.log 2)
-              * (InformationTheory.crossEntropy (empPMF k n hkn)
-                (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
-            log_likelihood_bridge hn hkn _ hphatle hq0p hq1p
-          have hGibbs := InformationTheory.shannonEntropy_le_crossEntropy
-            (empPMF k n hkn) (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
-          have hCEeq := crossEntropy_emp_bernoulli_self hkn _ hphatle rfl
-          rw [← hCEeq] at hGibbs
-          have hneθ := crossEntropy_emp_bernoulli_ne_top hkn _ hθle hq0θ hq1θ
-          have hmono := ENNReal.toReal_mono hneθ hGibbs
-          have hCneg : -((n : ℝ) * Real.log 2) < 0 :=
-            neg_lt_zero.mpr (mul_pos hnR (Real.log_pos one_lt_two))
-          rw [← Real.log_le_log_iff hLHS hRHS, eθ, ephat]
-          exact mul_le_mul_of_nonpos_left hmono hCneg.le
+      exact (pow_mul_pow_le_and_eq_imp_at_sample hn hk0' hkn'' hθ).1
 
 private theorem pow_mul_pow_lt_of_ne_at_sample {n k : ℕ} (hn : 0 < n)
     (hk0 : 0 < k) (hkn : k < n)
     {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1) (hne : θ ≠ (k : ℝ) / n) :
     θ ^ k * (1 - θ) ^ (n - k)
       < ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) := by
-  obtain ⟨h0, h1⟩ := Set.mem_Icc.mp hθ
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hkR : (0 : ℝ) < k := by exact_mod_cast hk0
-  have hknR : (k : ℝ) < n := by exact_mod_cast hkn
-  have hphat0 : (0 : ℝ) < (k : ℝ) / n := div_pos hkR hnR
-  have hphat1 : (k : ℝ) / n < 1 := (div_lt_one hnR).mpr hknR
-  have h1phat0 : (0 : ℝ) < 1 - (k : ℝ) / n := sub_pos.mpr hphat1
-  have hRHS : (0 : ℝ) < ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) :=
-    mul_pos (pow_pos hphat0 k) (pow_pos h1phat0 _)
-  have hnk : 0 < n - k := by omega
-  by_cases hθ0 : θ = 0
-  · rw [hθ0, zero_pow (ne_of_gt hk0), zero_mul]
-    exact hRHS
-  · by_cases hθ1 : θ = 1
-    · rw [hθ1, sub_self, zero_pow (ne_of_gt hnk), mul_zero]
-      exact hRHS
-    · have hθ0' : (0 : ℝ) < θ := lt_of_le_of_ne h0 (Ne.symm hθ0)
-      have hθ1' : θ < 1 := lt_of_le_of_ne h1 hθ1
-      have h1θ0 : (0 : ℝ) < 1 - θ := sub_pos.mpr hθ1'
-      have hLHS : (0 : ℝ) < θ ^ k * (1 - θ) ^ (n - k) :=
-        mul_pos (pow_pos hθ0' k) (pow_pos h1θ0 _)
-      have hle : θ ^ k * (1 - θ) ^ (n - k)
-          ≤ ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) :=
-        pow_mul_pow_le_at_sample hn (le_of_lt hkn) hθ
-      have hne' : θ ^ k * (1 - θ) ^ (n - k)
-          ≠ ((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k) := by
-        intro hcon
-        have hθle : (⟨θ, hθ0'.le⟩ : NNReal) ≤ 1 := by exact_mod_cast hθ1'.le
-        have hphatle : (⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) ≤ 1 := by
-          exact_mod_cast hphat1.le
-        have hq0θ : (0 : ℝ) < ((⟨θ, hθ0'.le⟩ : NNReal) : ℝ) := hθ0'
-        have hq1θ : ((⟨θ, hθ0'.le⟩ : NNReal) : ℝ) < 1 := hθ1'
-        have hq0p : (0 : ℝ) < ((⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) : ℝ) := hphat0
-        have hq1p : ((⟨(k : ℝ) / n, hphat0.le⟩ : NNReal) : ℝ) < 1 := hphat1
-        have eθ : Real.log (θ ^ k * (1 - θ) ^ (n - k)) = -((n : ℝ) * Real.log 2)
-            * (InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)).toReal :=
-          log_likelihood_bridge hn (le_of_lt hkn) _ hθle hq0θ hq1θ
-        have ephat : Real.log (((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k))
-            = -((n : ℝ) * Real.log 2)
-            * (InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
-          log_likelihood_bridge hn (le_of_lt hkn) _ hphatle hq0p hq1p
-        have hlogeq : Real.log (θ ^ k * (1 - θ) ^ (n - k))
-            = Real.log (((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k)) := by
-          rw [hcon]
-        rw [eθ, ephat] at hlogeq
-        have hCne : -((n : ℝ) * Real.log 2) ≠ 0 :=
-          ne_of_lt (neg_lt_zero.mpr (mul_pos hnR (Real.log_pos one_lt_two)))
-        have hToRealEq : (InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)).toReal
-            = (InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
-          mul_left_cancel₀ hCne hlogeq
-        have hneθ :=
-          crossEntropy_emp_bernoulli_ne_top (le_of_lt hkn) _ hθle hq0θ hq1θ
-        have hnep :=
-          crossEntropy_emp_bernoulli_ne_top (le_of_lt hkn) _ hphatle hq0p hq1p
-        have hCEθ := (ENNReal.ofReal_toReal hneθ).symm
-        have hCEp := (ENNReal.ofReal_toReal hnep).symm
-        have hCECE : InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
-            = InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle) := by
-          rw [hCEθ, hCEp, hToRealEq]
-        have hCEeq := crossEntropy_emp_bernoulli_self (le_of_lt hkn) _ hphatle rfl
-        have hGibbsEq : InformationTheory.crossEntropy (empPMF k n (le_of_lt hkn))
-              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
-            = ENNReal.ofReal
-              (InformationTheory.shannonEntropy (empPMF k n (le_of_lt hkn))) := by
-          rw [hCECE]; exact hCEeq
-        have hbern :=
-          (InformationTheory.crossEntropy_eq_shannonEntropy_iff _ _).mp hGibbsEq
-        have hemp := empPMF_eq_bernoulli (le_of_lt hkn) _ hphatle rfl
-        have hbb : PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle
-            = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle :=
-          hbern.trans hemp
-        have htrue : PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle true
-            = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle true :=
-          congrArg (fun P : PMF Bool => P true) hbb
-        have h1 : PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle true = ENNReal.ofReal θ :=
-          bernoulli_true_eq _ _
-        have h2 : PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle true
-            = ENNReal.ofReal ((k : ℝ) / n) :=
-          bernoulli_true_eq _ _
-        have hOfReal : ENNReal.ofReal θ = ENNReal.ofReal ((k : ℝ) / n) :=
-          h1.symm.trans (htrue.trans h2)
-        have hθeq : θ = (k : ℝ) / n :=
-          (ENNReal.ofReal_eq_ofReal_iff hθ0'.le hphat0.le).mp hOfReal
-        exact hne hθeq
-      exact lt_of_le_of_ne hle hne'
+  obtain ⟨hle, heq⟩ := pow_mul_pow_le_and_eq_imp_at_sample hn hk0 hkn hθ
+  exact lt_of_le_of_ne hle (fun hcon => hne (heq hcon))
 
 /-- **Bernoulli MLE (ST09.T01).** For a nonempty sample, the Bernoulli
 likelihood at any `θ ∈ [0, 1]` is at most the likelihood at the sample

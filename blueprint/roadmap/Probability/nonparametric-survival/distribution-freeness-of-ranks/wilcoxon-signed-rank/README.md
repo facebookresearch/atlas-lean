@@ -1,0 +1,17 @@
+# The Wilcoxon signed-rank test
+
+- [Signed-rank statistic](signed-rank-statistic.md)
+- [Coordinate Sign Flip](coordinate-sign-flip.md)
+- [Map coordinate Sign Flip eq](map-coordinate-sign-flip-eq.md)
+- [Ae nonzero abs injective](ae-nonzero-abs-injective.md)
+- [Signed Magnitude](signed-magnitude.md)
+- [Abs signed Magnitude](abs-signed-magnitude.md)
+- [Signed Magnitude pos iff](signed-magnitude-pos-iff.md)
+- [Signed Rank Statistic signed Magnitude](signed-rank-statistic-signed-magnitude.md)
+- [Card signed Rank Statistic sign Choices](card-signed-rank-statistic-sign-choices.md)
+- [Card signed Rank Statistic sign Flips](card-signed-rank-statistic-sign-flips.md)
+- [Number of subsets with a given sum](subset-sum-count.md)
+- [Exact null law of the signed-rank statistic](measure-real-signed-rank-statistic-eq.md)
+- [Wilcoxon's normal null](measure-real-signed-rank-statistic-eq-of.md)
+- [Moments and symmetry of the null law](subset-sum-moments-symm.md)
+- [Wilcoxon's worked cases](subset-sum-count-examples.md)

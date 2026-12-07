@@ -16,12 +16,23 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanEntry30
 
 /-!
 # Product forms of Ramanujan's theta functions
 
 We express the specializations ψ and f of the general theta function and the products
-χ(q) and χ(-q) as quotients of Euler products on the open unit disk.
+χ(q) and χ(-q) as quotients of Euler products on the open unit disk. There we also obtain a
+2-dissection of the square of Euler's product from the even and odd theta terms.
+
+## References
+
+* Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions
+  with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1, equation (14), p. 4.
+  https://math.colgate.edu/~integers/aa62/aa62.pdf
+* B. C. Berndt, *Ramanujan's Notebooks, Part III*, Springer, 1991, p. 40, Entry 25
+  (i), (ii), (v), and (vi), cited by da Silva; the proof here uses the sum and difference
+  identities of Chapter 16, Entry 30 (ii)–(iii), via `ramanujanTheta_entry30`.
 -/
 
 namespace MetaMathlibExt
@@ -182,5 +193,93 @@ public theorem ramanujan_psi_f_chi_eq_qPochhammer (q : ℂ) (hq : ‖q‖ < 1) :
   · rw [hf, eq_div_iff (mul_ne_zero h₁ne h₄ne)]
     linear_combination qPochhammerInfRaw (q ^ 2) (q ^ 2) * hχ
   · exact (eq_div_iff (diagonal_ne_zero h₂)).2 hs₁.symm
+
+end MetaMathlibExt
+
+namespace MetaMathlibExt
+
+open QPochhammer ramanujan_psi_f_chi_eq_qPochhammer
+
+/--
+**2-dissection of the square of Euler's product.** Let $q$ be a complex number with $|q| < 1$,
+and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the
+raw infinite q-Pochhammer product. Then
+$$f_1^2 = \frac{f_2 f_8^5}{f_4^2 f_{16}^2} - 2q \frac{f_2 f_{16}^2}{f_8}.$$
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
+-/
+public theorem qPochhammer_two_dissection_square (q : ℂ) (hq : ‖q‖ < 1) :
+    qPochhammerInfRaw q q ^ 2 =
+      qPochhammerInfRaw (q ^ 2) (q ^ 2) *
+          qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
+        (qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
+          qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) -
+      2 * q * qPochhammerInfRaw (q ^ 2) (q ^ 2) *
+          qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
+        qPochhammerInfRaw (q ^ 8) (q ^ 8) := by
+  by_cases hq₀ : q = 0
+  · subst q
+    have hz : qPochhammerInfRaw 0 0 = 1 := by rw [qPochhammerInfRaw_eq_tprod]; simp
+    simp [hz]
+  have hnorm (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hq hk
+  have h₂ := hnorm 2 (by decide)
+  have h₄ := hnorm 4 (by decide)
+  have h₈ := hnorm 8 (by decide)
+  have h₁₆ := hnorm 16 (by decide)
+  have hf₂ := diagonal_ne_zero h₂
+  have hf₄ := diagonal_ne_zero h₄
+  have hf₈ := diagonal_ne_zero h₈
+  have hf₁₆ := diagonal_ne_zero h₁₆
+  obtain ⟨-, hsum, hdiff⟩ := ramanujanTheta_entry30 q q (by rwa [← sq])
+  rw [show q ^ 3 * q = q ^ 4 by ring, show q * q ^ 3 = q ^ 4 by ring] at hsum
+  specialize hdiff hq₀
+  rw [div_self hq₀, show q ^ 5 * q ^ 3 = q ^ 8 by ring] at hdiff
+  have hparity : ramanujanThetaRaw (-q) (-q) = ramanujanThetaRaw (q ^ 4) (q ^ 4) -
+      q * ramanujanThetaRaw 1 (q ^ 8) := by
+    linear_combination (1 / 2 : ℂ) * (hsum - hdiff)
+  have hprodNeg := ramanujanThetaRaw_eq_qPochhammerInfRaw (a := -q) (b := -q)
+    (by rw [neg_mul_neg, ← sq]; exact h₂)
+  rw [neg_mul_neg, neg_neg, ← sq] at hprodNeg
+  have hneg : ramanujanThetaRaw (-q) (-q) =
+      qPochhammerInfRaw q q ^ 2 / qPochhammerInfRaw (q ^ 2) (q ^ 2) := by
+    rw [hprodNeg, (ramanujan_psi_f_chi_eq_qPochhammer q hq).2.2.2]
+    field_simp
+  have hbase4 : q ^ 4 * q ^ 4 = q ^ 8 := by ring
+  have hprod4 := ramanujanThetaRaw_eq_qPochhammerInfRaw (a := q ^ 4) (b := q ^ 4)
+    (by rwa [hbase4])
+  rw [hbase4] at hprod4
+  have hchi4 := (ramanujan_psi_f_chi_eq_qPochhammer (q ^ 4) h₄).2.2.1
+  rw [show (q ^ 4) ^ 2 = q ^ 8 by ring, show (q ^ 4) ^ 4 = q ^ 16 by ring] at hchi4
+  have heven : ramanujanThetaRaw (q ^ 4) (q ^ 4) =
+      qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
+        (qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 * qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) := by
+    rw [hprod4, hchi4]
+    field_simp
+  -- The first factor of (-1; r)∞ is 2 and its tail is (-r; r)∞.
+  have hhead (r : ℂ) (hr : ‖r‖ < 1) :
+      qPochhammerInfRaw (-1) r = 2 * qPochhammerInfRaw (-r) r := by
+    have htail : HasProd (fun n : ℕ => 1 - (-1 : ℂ) * r ^ (n + 1))
+        (qPochhammerInfRaw (-r) r) :=
+      (hasProd_qPochhammerInf (-r) r hr).congr_fun (fun n => by rw [pow_succ]; ring)
+    rw [qPochhammerInfRaw_eq_tprod, tprod_eq_zero_mul' htail.multipliable, htail.tprod_eq]
+    norm_num
+  have hpair := pair_prod (q ^ 8) (q ^ 8) h₈
+  rw [show (q ^ 8) ^ 2 = q ^ 16 by ring] at hpair
+  have hquot : qPochhammerInfRaw (-(q ^ 8)) (q ^ 8) =
+      qPochhammerInfRaw (q ^ 16) (q ^ 16) / qPochhammerInfRaw (q ^ 8) (q ^ 8) :=
+    (eq_div_iff hf₈).2 (by rw [mul_comm]; exact hpair)
+  have hprod8 := ramanujanThetaRaw_eq_qPochhammerInfRaw (a := 1) (b := q ^ 8)
+    (by simpa only [one_mul] using h₈)
+  simp only [one_mul] at hprod8
+  have hodd : ramanujanThetaRaw 1 (q ^ 8) =
+      2 * qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 / qPochhammerInfRaw (q ^ 8) (q ^ 8) := by
+    rw [hprod8, hhead _ h₈, hquot]
+    field_simp
+  rw [hneg, heven, hodd, div_eq_iff hf₂] at hparity
+  convert hparity using 1
+  ring
 
 end MetaMathlibExt

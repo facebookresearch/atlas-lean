@@ -11,10 +11,6 @@ The conjecture fails for $\varepsilon = 0$, since a fully satisfiable unique gam
 of the constraints in expectation, so $n \ge \frac1\delta$ is necessary, and it is known that $n \ge 2^{\Omega(1/\varepsilon)}$ is necessary. The graph may be assumed regular
 and undirected.
 
-## Depends on
-
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
-
 ## Sources
 
 - S. Khot, "On the Unique Games Conjecture", *Proceedings of the 25th IEEE Conference on Computational Complexity*, 2010, <https://cs.nyu.edu/~khot/papers/UGCSurvey.pdf>: Section 2.4 (Definition 2.4, the conjecture and the remarks following it).

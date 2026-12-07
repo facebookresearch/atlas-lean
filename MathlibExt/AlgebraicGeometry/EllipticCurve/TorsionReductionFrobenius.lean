@@ -73,9 +73,13 @@ a Frobenius element at `O` satisfies it because `ρ` vanishes on the maximal ide
 ## References
 
 * J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006,
-  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter V, §8, p. 223 (the Frobenius element `F_𝔭`
-  at a prime `𝔭` over `p` of the ring of integers `𝒪_K` of a finite Galois extension `K` of `ℚ`,
-  characterised by `F_𝔭 𝔭 = 𝔭` and `F_𝔭 x ≡ x^p mod 𝔭` for all `x ∈ 𝒪_K`), and Proposition 8.3
+  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter V, §8, pp. 222–223 (for a prime `𝔭` over
+  `p` of the ring of integers `𝒪_K` of a finite Galois extension `K` of `ℚ`, the decomposition
+  group of `𝔭` maps onto `Gal(k(𝔭)/𝔽_p)`, isomorphically if and only if `p` is unramified in `K`;
+  a Frobenius element `F_𝔭` at `𝔭` is an element of the decomposition group mapping to `x ↦ x^p`,
+  that is, an element with `F_𝔭 𝔭 = 𝔭` and `F_𝔭 x ≡ x^p mod 𝔭` for all `x ∈ 𝒪_K`; it is a lift
+  determined up to the kernel of that map, the inertia group of `𝔭`, and it is unique exactly when
+  `p` is unramified in `K`), and Proposition 8.3
   with its proof, p. 224 (for an elliptic curve `E` over `ℚ` with good reduction `E_p` at a prime
   `p ≠ ℓ`, the reduction map `P ↦ P̄` induces an isomorphism `T_ℓ E → T_ℓ E_p`, and a Frobenius
   element at `p` and the arithmetic Frobenius `x ↦ x^p` on the algebraic closure of `𝔽_p` have the

@@ -11,10 +11,12 @@ C-finite, P-recursive and MC-finite sequences, Binet formulas, Skolem–Mahler�
 - [General conditional sequences](general-conditional-sequences/README.md)
 - [Growth of linear recurrence sequences](growth-of-linear-recurrence-sequences/README.md)
 - [Isobaric polynomials](isobaric-polynomials/README.md)
+- [Linear recurrences as observations of matrix dynamics](linear-recurrences-as-observations-of-matrix-dyn/README.md)
 - [MC-finite sequences](mc-finite-sequences/README.md)
 - [Mod-mod representations of C-recursive sequences](mod-mod-representations-of-c-recursive-sequences/README.md)
 - [Nonlinear floor recurrences satisfying linear recurrences](nonlinear-floor-recurrences-satisfying-linear-re/README.md)
 - [Second-order recurrences from seed triples](second-order-recurrences-from-seed-triples/README.md)
+- [Small entries of the one-variable circuit array](small-entries-of-the-one-variable-circuit-array/README.md)
 - [Binet formula for second-order linear recurrences](binet-closed-form-second-order.md)
 - [Skolem–Mahler–Lech theorem](skolem-mahler-lech.md)
 

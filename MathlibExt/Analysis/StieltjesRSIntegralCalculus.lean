@@ -651,6 +651,20 @@ private theorem mem_restrict (P : Partition a b) (hac : a ≤ c) (hcb : c ≤ b)
   · exact Or.inr (Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_filter.mpr
       ⟨Finset.mem_image_of_mem _ (mem_univ _), h⟩)))
 
+/-- Let `a ≤ c ≤ b`, and suppose every tagged partition of `[a, b]` refining `P` has
+Riemann–Stieltjes sum within `ε` of `I`. If the tagged partition `A` of `[a, c]` contains the points
+of `restrictLeft P` and the tagged partition `B` of `[c, b]` contains those of `restrictRight P`,
+then `|rsSum f h A + rsSum f h B - I| < ε`. -/
+private theorem abs_rsSum_add_sub_lt_of_restrict {f h : ℝ → ℝ} {I ε : ℝ} {P : Partition a b}
+    (hP : ∀ G : TaggedPartition a b, G.IsRefinement P → |rsSum f h G - I| < ε)
+    (hac : a ≤ c) (hcb : c ≤ b) {A : TaggedPartition a c} {B : TaggedPartition c b}
+    (hA : (restrictLeft P hac).pointSet ⊆ A.pointSet)
+    (hB : (restrictRight (a := a) P hcb).pointSet ⊆ B.pointSet) :
+    |rsSum f h A + rsSum f h B - I| < ε := by
+  obtain ⟨G, hGset, hGsum⟩ := exists_glue A B
+  rw [← hGsum]
+  exact hP G fun x hx => (hGset x).mpr ((mem_restrict P hac hcb hx).imp (@hA x) (@hB x))
+
 /-- **Restriction to a left subinterval.** If `∫ₐᵇ f dh` exists and `a ≤ c ≤ b`, then
 `∫ₐᶜ f dh` exists. -/
 theorem HasRSIntegral.rsIntegrable_left {f h : ℝ → ℝ} {I : ℝ} (hI : HasRSIntegral f h a b I)
@@ -658,22 +672,11 @@ theorem HasRSIntegral.rsIntegrable_left {f h : ℝ → ℝ} {I : ℝ} (hI : HasR
   refine rsIntegrable_of_cauchy fun ε hε => ?_
   obtain ⟨P, hP⟩ := hI (ε / 2) (by linarith)
   refine ⟨restrictLeft P hac, fun T T' hT hT' => ?_⟩
-  obtain ⟨G, hGset, hGsum⟩ := exists_glue T (restrictRight (a := a) P hcb).leftTag
-  obtain ⟨G', hG'set, hG'sum⟩ := exists_glue T' (restrictRight (a := a) P hcb).leftTag
-  have h1 := hP G fun x hx => by
-    rcases mem_restrict P hac hcb hx with h | h
-    · exact (hGset x).mpr (Or.inl (hT h))
-    · exact (hGset x).mpr (Or.inr h)
-  have h2 := hP G' fun x hx => by
-    rcases mem_restrict P hac hcb hx with h | h
-    · exact (hG'set x).mpr (Or.inl (hT' h))
-    · exact (hG'set x).mpr (Or.inr h)
-  rw [hGsum, hG'sum] at *
-  calc |rsSum f h T - rsSum f h T'|
-      = |(rsSum f h T + rsSum f h (restrictRight (a := a) P hcb).leftTag - I) -
-          (rsSum f h T' + rsSum f h (restrictRight (a := a) P hcb).leftTag - I)| := by ring_nf
-    _ ≤ _ := abs_sub _ _
-    _ ≤ ε := by linarith
+  have h1 := abs_lt.mp (abs_rsSum_add_sub_lt_of_restrict hP hac hcb
+    (B := (restrictRight (a := a) P hcb).leftTag) hT subset_rfl)
+  have h2 := abs_lt.mp (abs_rsSum_add_sub_lt_of_restrict hP hac hcb
+    (B := (restrictRight (a := a) P hcb).leftTag) hT' subset_rfl)
+  exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
 
 /-- **Restriction to a right subinterval.** If `∫ₐᵇ f dh` exists and `a ≤ c ≤ b`, then
 `∫_c^b f dh` exists. -/
@@ -682,22 +685,11 @@ theorem HasRSIntegral.rsIntegrable_right {f h : ℝ → ℝ} {I : ℝ} (hI : Has
   refine rsIntegrable_of_cauchy fun ε hε => ?_
   obtain ⟨P, hP⟩ := hI (ε / 2) (by linarith)
   refine ⟨restrictRight P hcb, fun T T' hT hT' => ?_⟩
-  obtain ⟨G, hGset, hGsum⟩ := exists_glue (restrictLeft (b := b) P hac).leftTag T
-  obtain ⟨G', hG'set, hG'sum⟩ := exists_glue (restrictLeft (b := b) P hac).leftTag T'
-  have h1 := hP G fun x hx => by
-    rcases mem_restrict P hac hcb hx with h | h
-    · exact (hGset x).mpr (Or.inl h)
-    · exact (hGset x).mpr (Or.inr (hT h))
-  have h2 := hP G' fun x hx => by
-    rcases mem_restrict P hac hcb hx with h | h
-    · exact (hG'set x).mpr (Or.inl h)
-    · exact (hG'set x).mpr (Or.inr (hT' h))
-  rw [hGsum, hG'sum] at *
-  calc |rsSum f h T - rsSum f h T'|
-      = |(rsSum f h (restrictLeft (b := b) P hac).leftTag + rsSum f h T - I) -
-          (rsSum f h (restrictLeft (b := b) P hac).leftTag + rsSum f h T' - I)| := by ring_nf
-    _ ≤ _ := abs_sub _ _
-    _ ≤ ε := by linarith
+  have h1 := abs_lt.mp (abs_rsSum_add_sub_lt_of_restrict hP hac hcb
+    (A := (restrictLeft (b := b) P hac).leftTag) subset_rfl hT)
+  have h2 := abs_lt.mp (abs_rsSum_add_sub_lt_of_restrict hP hac hcb
+    (A := (restrictLeft (b := b) P hac).leftTag) subset_rfl hT')
+  exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
 
 /-- **Additivity over adjacent intervals (Apostol, Theorem 7.4).** If `∫ₐᵇ f dh = I` and
 `a ≤ c ≤ b`, then both `∫ₐᶜ f dh` and `∫_c^b f dh` exist and add up to `I`. -/
@@ -1075,8 +1067,8 @@ theorem rsIntegrable_of_regulated_of_monotoneOn {g V : ℝ → ℝ} (hab : a ≤
     (fun x hx => (hcont x hx).imp (fun h => (continuousWithinAt_oneSided h).2)
       (fun h => (continuousWithinAt_oneSided h).2))
 
-/-- **Existence against a bounded-variation integrator, one-sided form.** Let `g` be regulated on
-`[a, b]` and let `f` have bounded variation on `[a, b]`. If `g` and `f` have no common
+/-- **Existence against a bounded-variation integrator, one-sided form.** For `a ≤ b`, let `g` be
+regulated on `[a, b]` and let `f` have bounded variation on `[a, b]`. If `g` and `f` have no common
 discontinuity on the same side (at every point one of them is right-continuous and one of them is
 left-continuous, within `[a, b]`), then `∫ₐᵇ g df` exists. -/
 theorem rsIntegrable_of_regulated_of_boundedVariationOn_oneSided {g f : ℝ → ℝ} (hab : a ≤ b)

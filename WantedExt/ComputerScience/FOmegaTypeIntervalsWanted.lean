@@ -1,0 +1,409 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Languages.LambdaCalculus.References.Syntax
+public import Mathlib.Data.Nat.Notation
+
+/-!
+# The calculus F-omega with type intervals
+
+Stucki and Giarrusso's calculus $F^\omega_{\cdot\cdot}$ extends Girard's $F^\omega$ with a top
+type $\top$ and a bottom type $\bot$, and replaces the kind of proper types by interval kinds
+$A..B$. With dependent arrow kinds $(X{:}J) \to K$ it expresses bounded quantification, bounded
+type operators and singleton kinds. This file gives its syntax (Fig. 1 of the source) and
+records, as one wanted construction, its declarative system (Figs. 3 and 4): the judgments of
+context formation, kind formation, kinding, subkinding, kinded subtyping, kind and type
+equality and typing, whose relation of kinded subtyping poses the subtyping problem.
+
+## Presentation
+
+Variables are de Bruijn indices into a single context holding both term and type bindings, the
+newest binding at index `0`, as in the source's Agda mechanization. The binders are `Ty.all`,
+`Ty.lam` and `Kind.darr` (in their second argument), and `Tm.lam` and `Tm.tlam` (in their
+body). `Ctx.lookup` shifts a binding found in the context into the scope of the whole context.
+The side condition $X \notin \mathrm{fv}(A)$ of the $\eta$-rules is built into the de Bruijn
+form `.lam J (.app A.shift (.var 0))`.
+
+The judgments are bundled as relations in `Judgments`. `Judgments.Closed` has one field per
+inference rule of Figs. 3 and 4, and the declarative system is the least bundle closed under
+them (`Judgments.IsDeclarativeSystem`), so that each of its relations holds exactly on the
+derivable judgments. The source's figures also show some premises in gray, validity conditions
+that extend the system only temporarily in its proof of validity and are shown there to be
+redundant; the rules below omit them, as the source's declarative system does.
+
+## References
+
+* Sandro Stucki and Paolo G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
+  Intervals*, Proc. ACM Program. Lang. 5 (ICFP), Article 69 (2021),
+  https://doi.org/10.1145/3473574; extended version arXiv:2107.01883v1, Sections 2 and 3,
+  Fig. 1 (syntax) and Figs. 3 and 4 (the declarative rules).
+-/
+
+@[expose] public section
+
+namespace Cslib.Languages.LambdaCalculus.FOmegaInt
+
+mutual
+
+/-- Types of $F^\omega_{\cdot\cdot}$: variables, $\top$, $\bot$, function types $A \to B$,
+universal types $\forall X{:}K.\,A$, operator abstractions $\lambda X{:}K.\,A$ and operator
+applications $A\,B$. `all K A` and `lam K A` bind index `0` in `A`. -/
+inductive Ty : Type where
+  /-- A type variable, as a de Bruijn index. -/
+  | var : ℕ → Ty
+  /-- The top type $\top$. -/
+  | top : Ty
+  /-- The bottom type $\bot$. -/
+  | bot : Ty
+  /-- The function type $A \to B$. -/
+  | arr : Ty → Ty → Ty
+  /-- The universal type $\forall X{:}K.\,A$. -/
+  | all : Kind → Ty → Ty
+  /-- The operator abstraction $\lambda X{:}K.\,A$. -/
+  | lam : Kind → Ty → Ty
+  /-- The operator application $A\,B$. -/
+  | app : Ty → Ty → Ty
+
+/-- Kinds of $F^\omega_{\cdot\cdot}$: interval kinds $A..B$ and dependent arrow kinds
+$(X{:}J) \to K$; `darr J K` binds index `0` in `K`. -/
+inductive Kind : Type where
+  /-- The interval kind $A..B$ of the proper types between $A$ and $B$. -/
+  | intv : Ty → Ty → Kind
+  /-- The dependent arrow kind $(X{:}J) \to K$. -/
+  | darr : Kind → Kind → Kind
+
+end
+
+mutual
+
+/-- Rename the free variables of a type by a renaming $\rho : \mathbb{N} \to \mathbb{N}$: each
+free index $n$ becomes $\rho(n)$, and under the binders of $\forall X{:}K.\,A$ and
+$\lambda X{:}K.\,A$ the body $A$ is renamed by the lift of $\rho$, which sends $0$ to $0$ and
+$n + 1$ to $\rho(n) + 1$. -/
+def Ty.rename (ρ : ℕ → ℕ) : Ty → Ty
+  | .var n => .var (ρ n)
+  | .top => .top
+  | .bot => .bot
+  | .arr A B => .arr (A.rename ρ) (B.rename ρ)
+  | .all K A => .all (K.rename ρ) (A.rename (References.Term.liftRen ρ))
+  | .lam K A => .lam (K.rename ρ) (A.rename (References.Term.liftRen ρ))
+  | .app A B => .app (A.rename ρ) (B.rename ρ)
+
+/-- Rename the free variables of a kind by a renaming $\rho : \mathbb{N} \to \mathbb{N}$: both
+bounds of an interval kind $A..B$ are renamed by $\rho$, and in a dependent arrow kind
+$(X{:}J) \to K$ the domain $J$ is renamed by $\rho$ and $K$ by the lift of $\rho$, which sends
+$0$ to $0$ and $n + 1$ to $\rho(n) + 1$. -/
+def Kind.rename (ρ : ℕ → ℕ) : Kind → Kind
+  | .intv A B => .intv (A.rename ρ) (B.rename ρ)
+  | .darr J K => .darr (J.rename ρ) (K.rename (References.Term.liftRen ρ))
+
+end
+
+/-- Weaken a type by one binding: $A$ with every free index $n$ replaced by $n + 1$, the renaming
+of $A$ by $n \mapsto n + 1$. -/
+def Ty.shift (A : Ty) : Ty := A.rename Nat.succ
+
+/-- Weaken a kind by one binding: $K$ with every free index $n$ replaced by $n + 1$, the renaming
+of $K$ by $n \mapsto n + 1$. -/
+def Kind.shift (K : Kind) : Kind := K.rename Nat.succ
+
+/-- Lift a substitution $\sigma$ of types for indices under one binder: the lift keeps index $0$ and
+sends $n + 1$ to $\sigma(n)$ weakened by one binding. -/
+def liftSub (σ : ℕ → Ty) : ℕ → Ty
+  | 0 => .var 0
+  | n + 1 => (σ n).shift
+
+mutual
+
+/-- Capture-avoiding simultaneous substitution in a type: each free index $n$ becomes the type
+$\sigma(n)$, and under the binders of $\forall X{:}K.\,A$ and $\lambda X{:}K.\,A$ the body $A$ is
+substituted by the lift of $\sigma$, which keeps index $0$ and sends $n + 1$ to $\sigma(n)$
+weakened by one binding. -/
+def Ty.subst (σ : ℕ → Ty) : Ty → Ty
+  | .var n => σ n
+  | .top => .top
+  | .bot => .bot
+  | .arr A B => .arr (A.subst σ) (B.subst σ)
+  | .all K A => .all (K.subst σ) (A.subst (liftSub σ))
+  | .lam K A => .lam (K.subst σ) (A.subst (liftSub σ))
+  | .app A B => .app (A.subst σ) (B.subst σ)
+
+/-- Capture-avoiding simultaneous substitution in a kind: both bounds of an interval kind $A..B$
+are substituted by $\sigma$, and in a dependent arrow kind $(X{:}J) \to K$ the domain $J$ is
+substituted by $\sigma$ and $K$ by the lift of $\sigma$. -/
+def Kind.subst (σ : ℕ → Ty) : Kind → Kind
+  | .intv A B => .intv (A.subst σ) (B.subst σ)
+  | .darr J K => .darr (J.subst σ) (K.subst (liftSub σ))
+
+end
+
+/-- The substitution of `B` for index `0`, lowering the other indices. -/
+def single (B : Ty) : ℕ → Ty
+  | 0 => B
+  | n + 1 => .var n
+
+/-- $A[X := B]$ for the variable `0` bound around `A`. -/
+def Ty.instantiate (A B : Ty) : Ty := A.subst (single B)
+
+/-- $K[X := B]$ for the variable `0` bound around `K`. -/
+def Kind.instantiate (K : Kind) (B : Ty) : Kind := K.subst (single B)
+
+/-- The kind $* = \bot..\top$ of all proper types. -/
+def Kind.star : Kind := .intv .bot .top
+
+/-- The non-dependent arrow kind $J \to K$, the arrow kind $(X{:}J) \to K$ with `X` not free
+in `K`. -/
+def Kind.arrow (J K : Kind) : Kind := .darr J K.shift
+
+/-- Terms of $F^\omega_{\cdot\cdot}$: variables, abstractions $\lambda x{:}A.\,t$, applications
+$s\,t$, type abstractions $\lambda X{:}K.\,t$ and type applications $t\,A$. `lam A t` and
+`tlam K t` bind index `0` in `t`. -/
+inductive Tm : Type where
+  /-- A term variable, as a de Bruijn index. -/
+  | var : ℕ → Tm
+  /-- The abstraction $\lambda x{:}A.\,t$. -/
+  | lam : Ty → Tm → Tm
+  /-- The application $s\,t$. -/
+  | app : Tm → Tm → Tm
+  /-- The type abstraction $\lambda X{:}K.\,t$. -/
+  | tlam : Kind → Tm → Tm
+  /-- The type application $t\,A$. -/
+  | tapp : Tm → Ty → Tm
+
+/-- A context binding: a term variable of a type, $x{:}A$, or a type variable of a kind,
+$X{:}K$. -/
+inductive Binding : Type where
+  /-- A term variable binding $x{:}A$. -/
+  | tp : Ty → Binding
+  /-- A type variable binding $X{:}K$. -/
+  | kd : Kind → Binding
+
+/-- Weaken a binding by one binding: $x{:}A$ becomes $x{:}A'$ and $X{:}K$ becomes $X{:}K'$, where
+$A'$ and $K'$ are $A$ and $K$ with every free index $n$ replaced by $n + 1$. -/
+def Binding.shift : Binding → Binding
+  | .tp A => .tp A.shift
+  | .kd K => .kd K.shift
+
+/-- Typing contexts $\Gamma ::= \emptyset \mid \Gamma, x{:}A \mid \Gamma, X{:}K$, newest binding
+first. -/
+abbrev Ctx : Type := List Binding
+
+/-- The binding of index `n` in `Γ`, moved into the scope of all of `Γ`. -/
+def Ctx.lookup : Ctx → ℕ → Option Binding
+  | [], _ => none
+  | b :: _, 0 => some b.shift
+  | _ :: Γ, n + 1 => (Ctx.lookup Γ n).map Binding.shift
+
+/-- The judgment forms of the declarative system of $F^\omega_{\cdot\cdot}$, as relations: context
+formation $\Gamma\ \mathsf{ctx}$, kind formation $\Gamma \vdash K\ \mathsf{kd}$, kinding
+$\Gamma \vdash A : K$, subkinding $\Gamma \vdash J \le K$, kinded subtyping
+$\Gamma \vdash A \le B : K$, kind equality $\Gamma \vdash J = K$, type equality
+$\Gamma \vdash A = B : K$ and typing $\Gamma \vdash t : A$. -/
+structure Judgments where
+  /-- Context formation $\Gamma\ \mathsf{ctx}$. -/
+  ctxWf : Ctx → Prop
+  /-- Kind formation $\Gamma \vdash K\ \mathsf{kd}$. -/
+  kindWf : Ctx → Kind → Prop
+  /-- Kinding $\Gamma \vdash A : K$. -/
+  hasKind : Ctx → Ty → Kind → Prop
+  /-- Subkinding $\Gamma \vdash J \le K$. -/
+  isSubkind : Ctx → Kind → Kind → Prop
+  /-- Kinded subtyping $\Gamma \vdash A \le B : K$. -/
+  isSubtype : Ctx → Ty → Ty → Kind → Prop
+  /-- Kind equality $\Gamma \vdash J = K$. -/
+  kindEq : Ctx → Kind → Kind → Prop
+  /-- Type equality $\Gamma \vdash A = B : K$. -/
+  typeEq : Ctx → Ty → Ty → Kind → Prop
+  /-- Typing $\Gamma \vdash t : A$. -/
+  hasType : Ctx → Tm → Ty → Prop
+
+namespace Judgments
+
+/-- Closure of a bundle of judgments under the inference rules of the declarative system of
+$F^\omega_{\cdot\cdot}$ (Figs. 3 and 4 of the source), one field per rule. -/
+structure Closed (S : Judgments) : Prop where
+  /-- C-Empty. -/
+  c_empty : S.ctxWf []
+  /-- C-TmBind (binding a type variable $X{:}K$). -/
+  c_kd {Γ : Ctx} {K : Kind} : S.ctxWf Γ → S.kindWf Γ K → S.ctxWf (.kd K :: Γ)
+  /-- C-TpBind (binding a term variable $x{:}A$). -/
+  c_tp {Γ : Ctx} {A : Ty} : S.ctxWf Γ → S.hasKind Γ A .star → S.ctxWf (.tp A :: Γ)
+  /-- Wf-Intv. -/
+  wf_intv {Γ : Ctx} {A B : Ty} :
+    S.hasKind Γ A .star → S.hasKind Γ B .star → S.kindWf Γ (.intv A B)
+  /-- Wf-DArr. -/
+  wf_darr {Γ : Ctx} {J K : Kind} :
+    S.kindWf Γ J → S.kindWf (.kd J :: Γ) K → S.kindWf Γ (.darr J K)
+  /-- K-Var. -/
+  k_var {Γ : Ctx} {X : ℕ} {K : Kind} :
+    S.ctxWf Γ → Γ.lookup X = some (.kd K) → S.hasKind Γ (.var X) K
+  /-- K-Top. -/
+  k_top {Γ : Ctx} : S.ctxWf Γ → S.hasKind Γ .top .star
+  /-- K-Bot. -/
+  k_bot {Γ : Ctx} : S.ctxWf Γ → S.hasKind Γ .bot .star
+  /-- K-Arr. -/
+  k_arr {Γ : Ctx} {A B : Ty} :
+    S.hasKind Γ A .star → S.hasKind Γ B .star → S.hasKind Γ (.arr A B) .star
+  /-- K-All. -/
+  k_all {Γ : Ctx} {K : Kind} {A : Ty} :
+    S.kindWf Γ K → S.hasKind (.kd K :: Γ) A .star → S.hasKind Γ (.all K A) .star
+  /-- K-Abs. -/
+  k_abs {Γ : Ctx} {J K : Kind} {A : Ty} :
+    S.kindWf Γ J → S.hasKind (.kd J :: Γ) A K → S.hasKind Γ (.lam J A) (.darr J K)
+  /-- K-App. -/
+  k_app {Γ : Ctx} {J K : Kind} {A B : Ty} :
+    S.hasKind Γ A (.darr J K) → S.hasKind Γ B J → S.hasKind Γ (.app A B) (K.instantiate B)
+  /-- K-Sing: $\Gamma \vdash A : B..C$ narrows to $\Gamma \vdash A : A..A$. -/
+  k_sing {Γ : Ctx} {A B C : Ty} : S.hasKind Γ A (.intv B C) → S.hasKind Γ A (.intv A A)
+  /-- K-Sub. -/
+  k_sub {Γ : Ctx} {A : Ty} {J K : Kind} :
+    S.hasKind Γ A J → S.isSubkind Γ J K → S.hasKind Γ A K
+  /-- SK-Intv: contravariant in the lower and covariant in the upper bound. -/
+  sk_intv {Γ : Ctx} {A₁ A₂ B₁ B₂ : Ty} :
+    S.isSubtype Γ A₂ A₁ .star → S.isSubtype Γ B₁ B₂ .star →
+      S.isSubkind Γ (.intv A₁ B₁) (.intv A₂ B₂)
+  /-- SK-DArr: contravariant in the domain and covariant in the codomain. -/
+  sk_darr {Γ : Ctx} {J₁ J₂ K₁ K₂ : Kind} :
+    S.kindWf Γ (.darr J₁ K₁) → S.isSubkind Γ J₂ J₁ → S.isSubkind (.kd J₂ :: Γ) K₁ K₂ →
+      S.isSubkind Γ (.darr J₁ K₁) (.darr J₂ K₂)
+  /-- ST-Refl. -/
+  st_refl {Γ : Ctx} {A : Ty} {K : Kind} : S.hasKind Γ A K → S.isSubtype Γ A A K
+  /-- ST-Trans. -/
+  st_trans {Γ : Ctx} {A B C : Ty} {K : Kind} :
+    S.isSubtype Γ A B K → S.isSubtype Γ B C K → S.isSubtype Γ A C K
+  /-- ST-Top. -/
+  st_top {Γ : Ctx} {A B C : Ty} : S.hasKind Γ A (.intv B C) → S.isSubtype Γ A .top .star
+  /-- ST-Bot. -/
+  st_bot {Γ : Ctx} {A B C : Ty} : S.hasKind Γ A (.intv B C) → S.isSubtype Γ .bot A .star
+  /-- ST-$\beta_1$. -/
+  st_beta₁ {Γ : Ctx} {J K : Kind} {A B : Ty} :
+    S.hasKind (.kd J :: Γ) A K → S.hasKind Γ B J →
+      S.isSubtype Γ (.app (.lam J A) B) (A.instantiate B) (K.instantiate B)
+  /-- ST-$\beta_2$. -/
+  st_beta₂ {Γ : Ctx} {J K : Kind} {A B : Ty} :
+    S.hasKind (.kd J :: Γ) A K → S.hasKind Γ B J →
+      S.isSubtype Γ (A.instantiate B) (.app (.lam J A) B) (K.instantiate B)
+  /-- ST-$\eta_1$. -/
+  st_eta₁ {Γ : Ctx} {J K : Kind} {A : Ty} :
+    S.hasKind Γ A (.darr J K) →
+      S.isSubtype Γ (.lam J (.app A.shift (.var 0))) A (.darr J K)
+  /-- ST-$\eta_2$. -/
+  st_eta₂ {Γ : Ctx} {J K : Kind} {A : Ty} :
+    S.hasKind Γ A (.darr J K) →
+      S.isSubtype Γ A (.lam J (.app A.shift (.var 0))) (.darr J K)
+  /-- ST-Arr: contravariant in the domain and covariant in the codomain. -/
+  st_arr {Γ : Ctx} {A₁ A₂ B₁ B₂ : Ty} :
+    S.isSubtype Γ A₂ A₁ .star → S.isSubtype Γ B₁ B₂ .star →
+      S.isSubtype Γ (.arr A₁ B₁) (.arr A₂ B₂) .star
+  /-- ST-All: contravariant in the kind of the bound variable, covariant in the body. -/
+  st_all {Γ : Ctx} {K₁ K₂ : Kind} {A₁ A₂ : Ty} :
+    S.hasKind Γ (.all K₁ A₁) .star → S.isSubkind Γ K₂ K₁ →
+      S.isSubtype (.kd K₂ :: Γ) A₁ A₂ .star →
+        S.isSubtype Γ (.all K₁ A₁) (.all K₂ A₂) .star
+  /-- ST-Abs: pointwise subtyping of operators at a common kind. -/
+  st_abs {Γ : Ctx} {J J₁ J₂ K : Kind} {A₁ A₂ : Ty} :
+    S.hasKind Γ (.lam J₁ A₁) (.darr J K) → S.hasKind Γ (.lam J₂ A₂) (.darr J K) →
+      S.isSubtype (.kd J :: Γ) A₁ A₂ K →
+        S.isSubtype Γ (.lam J₁ A₁) (.lam J₂ A₂) (.darr J K)
+  /-- ST-App: congruence for application with equal arguments. -/
+  st_app {Γ : Ctx} {J K : Kind} {A₁ A₂ B₁ B₂ : Ty} :
+    S.isSubtype Γ A₁ A₂ (.darr J K) → S.typeEq Γ B₁ B₂ J →
+      S.isSubtype Γ (.app A₁ B₁) (.app A₂ B₂) (K.instantiate B₁)
+  /-- ST-Bnd$_1$ (bound projection, lower bound). -/
+  st_bnd₁ {Γ : Ctx} {A B₁ B₂ : Ty} : S.hasKind Γ A (.intv B₁ B₂) → S.isSubtype Γ B₁ A .star
+  /-- ST-Bnd$_2$ (bound projection, upper bound). -/
+  st_bnd₂ {Γ : Ctx} {A B₁ B₂ : Ty} : S.hasKind Γ A (.intv B₁ B₂) → S.isSubtype Γ A B₂ .star
+  /-- ST-Intv (interval introduction). -/
+  st_intv {Γ : Ctx} {A₁ A₂ B C : Ty} :
+    S.isSubtype Γ A₁ A₂ (.intv B C) → S.isSubtype Γ A₁ A₂ (.intv A₁ A₂)
+  /-- ST-Sub (subsumption along subkinding). -/
+  st_sub {Γ : Ctx} {A₁ A₂ : Ty} {J K : Kind} :
+    S.isSubtype Γ A₁ A₂ J → S.isSubkind Γ J K → S.isSubtype Γ A₁ A₂ K
+  /-- SK-AntiSym, the rule of kind equality. -/
+  sk_antiSym {Γ : Ctx} {J K : Kind} :
+    S.isSubkind Γ J K → S.isSubkind Γ K J → S.kindEq Γ J K
+  /-- ST-AntiSym, the rule of type equality. -/
+  st_antiSym {Γ : Ctx} {A B : Ty} {K : Kind} :
+    S.isSubtype Γ A B K → S.isSubtype Γ B A K → S.typeEq Γ A B K
+  /-- T-Var. -/
+  t_var {Γ : Ctx} {x : ℕ} {A : Ty} :
+    S.ctxWf Γ → Γ.lookup x = some (.tp A) → S.hasType Γ (.var x) A
+  /-- T-Abs. -/
+  t_abs {Γ : Ctx} {A B : Ty} {t : Tm} :
+    S.hasKind Γ A .star → S.hasKind Γ B .star → S.hasType (.tp A :: Γ) t B.shift →
+      S.hasType Γ (.lam A t) (.arr A B)
+  /-- T-App. -/
+  t_app {Γ : Ctx} {A B : Ty} {s t : Tm} :
+    S.hasType Γ s (.arr A B) → S.hasType Γ t A → S.hasType Γ (.app s t) B
+  /-- T-TAbs. -/
+  t_tabs {Γ : Ctx} {K : Kind} {A : Ty} {t : Tm} :
+    S.kindWf Γ K → S.hasType (.kd K :: Γ) t A → S.hasType Γ (.tlam K t) (.all K A)
+  /-- T-TApp. -/
+  t_tapp {Γ : Ctx} {K : Kind} {A B : Ty} {t : Tm} :
+    S.hasType Γ t (.all K A) → S.hasKind Γ B K → S.hasType Γ (.tapp t B) (A.instantiate B)
+  /-- T-Sub. -/
+  t_sub {Γ : Ctx} {A B : Ty} {t : Tm} :
+    S.hasType Γ t A → S.isSubtype Γ A B .star → S.hasType Γ t B
+
+/-- Inclusion of bundles of judgments, relation by relation. -/
+def Le (S T : Judgments) : Prop :=
+  (∀ Γ, S.ctxWf Γ → T.ctxWf Γ) ∧
+  (∀ Γ K, S.kindWf Γ K → T.kindWf Γ K) ∧
+  (∀ Γ A K, S.hasKind Γ A K → T.hasKind Γ A K) ∧
+  (∀ Γ J K, S.isSubkind Γ J K → T.isSubkind Γ J K) ∧
+  (∀ Γ A B K, S.isSubtype Γ A B K → T.isSubtype Γ A B K) ∧
+  (∀ Γ J K, S.kindEq Γ J K → T.kindEq Γ J K) ∧
+  (∀ Γ A B K, S.typeEq Γ A B K → T.typeEq Γ A B K) ∧
+  (∀ Γ t A, S.hasType Γ t A → T.hasType Γ t A)
+
+/-- `S` is the declarative system of $F^\omega_{\cdot\cdot}$: the least bundle of judgments
+closed under the rules of Figs. 3 and 4, so that each of its relations holds exactly on the
+derivable judgments. -/
+structure IsDeclarativeSystem (S : Judgments) : Prop where
+  /-- Every rule of the declarative system is valid in `S`. -/
+  closed : S.Closed
+  /-- `S` holds only on derivable judgments: it is contained in every closed bundle. -/
+  least : ∀ T : Judgments, T.Closed → S.Le T
+
+end Judgments
+
+/-- **The declarative system of $F^\omega_{\cdot\cdot}$.** The declarative system of the
+calculus $F^\omega_{\cdot\cdot}$ of Stucki and Giarrusso, over the syntax above (terms, types
+with $\top$ and $\bot$, interval and dependent arrow kinds, contexts): the mutually defined
+judgments of context formation, kind formation, kinding, subkinding, kinded subtyping, kind and
+type equality and typing, as the least bundle of relations closed under the rules of Figs. 3
+and 4 (`Judgments.Closed`), so that each relation holds exactly on the derivable judgments.
+Moreover:
+
+* kind and type equality are each the conjunction of two subkinding, respectively subtyping,
+  judgments (rules SK-AntiSym and ST-AntiSym);
+* the subtyping problem, which asks given $\Gamma$, $A$, $B$ and $K$ whether
+  $\Gamma \vdash A \le B : K$ is derivable, is the membership problem of the relation
+  `isSubtype` of the system, which by leastness holds exactly on the derivable judgments;
+* the interval kind $A..B$ is inhabited by exactly the proper types between $A$ and $B$
+  (Section 3.1): $\Gamma \vdash C : A..B$ if and only if $\Gamma \vdash C : *$,
+  $\Gamma \vdash A \le C : *$ and $\Gamma \vdash C \le B : *$, where $* = \bot..\top$.
+
+The validity conditions shown in gray in Figs. 3 and 4 are omitted, as in the source's
+declarative system, which shows them redundant.
+
+Source: S. Stucki and P. G. Giarrusso, *A Theory of Higher-Order Subtyping with Type
+Intervals*, Proc. ACM Program. Lang. 5 (ICFP), Article 69 (2021) (arXiv:2107.01883v1),
+Sections 2 and 3, Fig. 1 and Figs. 3 and 4. -/
+def_wanted declarativeSystem :
+    {S : Judgments //
+      S.IsDeclarativeSystem ∧
+      (∀ Γ J K, S.kindEq Γ J K ↔ S.isSubkind Γ J K ∧ S.isSubkind Γ K J) ∧
+      (∀ Γ A B K, S.typeEq Γ A B K ↔ S.isSubtype Γ A B K ∧ S.isSubtype Γ B A K) ∧
+      (∀ Γ A B C, S.hasKind Γ C (.intv A B) ↔
+        S.hasKind Γ C .star ∧ S.isSubtype Γ A C .star ∧ S.isSubtype Γ C B .star)}
+
+end Cslib.Languages.LambdaCalculus.FOmegaInt
