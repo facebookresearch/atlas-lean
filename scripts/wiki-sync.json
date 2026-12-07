@@ -186759,6 +186759,7 @@
 "WantedExt.Analysis.SecondOrderSufficientConditionWanted.isStrictLocalMin_of_fderiv_eq_zero_of_posDef": "678e17d3f8cccfdc",
 "WantedExt.Analysis.SubspaceIterationWanted.spectralProjector": "b8f83738fb27794f",
 "WantedExt.Analysis.SubspaceIterationWanted.subspace_iteration_convergence": "cdc574098488e1f9",
+"WantedExt.Analysis.UniformlyParabolicMaximumPrincipleWanted.weak_maximum_principle": "47b3cde81c174b6f",
 "WantedExt.Biology.AdaptiveShrinkageWanted.adaptive_shrinkage_model": "1fc5403362512170",
 "WantedExt.Biology.AdaptiveShrinkageWanted.likelihood": "b63d84aa33563c82",
 "WantedExt.Biology.AdaptiveShrinkageWanted.posterior": "f66a9265a2974581",
