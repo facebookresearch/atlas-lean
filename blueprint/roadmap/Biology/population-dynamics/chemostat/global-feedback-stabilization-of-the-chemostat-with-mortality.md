@@ -4,7 +4,7 @@ Consider the chemostat with biomass $X > 0$, substrate $S \in (0, S_{\mathrm{in}
 
 $$ \dot X = \big(p_0\mu(S) - b - D\big) X, \qquad \dot S = D(S_{\mathrm{in}} - S) - \mu(S) X , $$
 
-where $\mu$ is bounded and $C^1$ on $[0,\infty)$ with $\mu(0) = 0$ and $\mu(S) > 0$ for $S > 0$. Fix a target dilution $D^* > 0$ with equilibrium $(X^*, S^*) \in (0,\infty)\times(0,S_{\mathrm{in}})$, so $p_0\mu(S^*) = b + D^*$ and $X^* = D^*(S_{\mathrm{in}} - S^*)/\mu(S^*)$. Under constant dilution this equilibrium is unstable whenever $\mu'(S^*) < 0$ (substrate inhibition, e.g. Haldane kinetics).
+where $\mu$ is bounded and $C^1$ on $[0,\infty)$ with $\mu(0) = 0$ and $\mu(S) > 0$ for $S > 0$. Fix a target dilution $D^* > 0$ with equilibrium $(X^*, S^*) \in (0,\infty)\times(0,S_{\mathrm{in}})$, so $p_0\mu(S^*) = b + D^*$ and $X^* = D^*(S_{\mathrm{in}} - S^*)/\mu(S^*)$.
 
 **Theorem.** Assume (A): $p_0\mu(S) > b$ for all $S \in [S^*, S_{\mathrm{in}}]$. Then for every $\delta > 0$ and $\alpha \in [0,1)$ the positive, locally Lipschitz feedback
 
@@ -19,6 +19,10 @@ The logarithmic coordinates $x_1 = \ln\big(\mu(S^*)X/(D^*(S_{\mathrm{in}}-S))\bi
 Statement prerequisites:
 
 - [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md)
+
+## Remarks
+
+**The source's claims beyond the statement above.** "The equilibrium point $(X^*, S^*) \in (0, +\infty) \times (0, S_{\text{in}})$ of (5) is unstable when $\mu'(S^*) < 0$." (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 2, Fact 1)
 
 ## Sources
 
