@@ -107,14 +107,13 @@ The problem is solved in the form of this Lean statement only.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1077, https://www.erdosproblems.com/1077 (status
 record: teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml,
-lines 20295–20299, informal status "disproved", last update 2025-12-29); Lean disproof of Erdős
-Problem 1077, plby/lean-proofs at commit dfe2d78128b493c572cf525b1b8edf4897fb7664,
-https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos1077.lean#L265.
+lines 20295–20299, informal status "disproved", last update 2025-12-29).
 -/
 theorem mainPositive_refuted : ¬ mainPositive := by
   -- This proof takes ε = 1/2 and α = 1/6, and as witness a complete bipartite graph with two parts
   -- of n^(2/3) vertices, completed by isolated vertices to n vertices. A Lean disproof also appears
-  -- in plby/lean-proofs (see the source line of the docstring).
+  -- in plby/lean-proofs at commit dfe2d78128b493c572cf525b1b8edf4897fb7664,
+  -- https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos1077.lean#L265.
   classical
   intro claim
   obtain ⟨D, hD⟩ := (claim (1 / 2) (by norm_num) (by norm_num)
