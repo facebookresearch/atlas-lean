@@ -1,5 +1,6 @@
 # Neron models
 
+- [The extension of a homomorphism to Néron models is a homomorphism](is-mon-hom-map.md)
 - [Prod hom eq](prod-hom-eq.md)
 - [Néron model of a product](prod.md)
 - [Prod model](prod-model.md)

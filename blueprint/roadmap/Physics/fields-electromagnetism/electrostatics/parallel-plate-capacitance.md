@@ -12,14 +12,6 @@ $$C = \frac{\epsilon_0 A}{d}.$$
 
 For finite plates this is the idealization that neglects the fringing field at the edges.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 By symmetry the disk field at a point on its axis is normal; integrating rings gives $(\sigma/2\epsilon_0)\operatorname{sgn}(z)\,(1 - |z|/\sqrt{z^2 + R^2})$ at height $z$ above the centre, which tends to $\sigma/(2\epsilon_0)$. Superpose the two sheets with opposite signs and integrate $E_3$ across the gap. The source obtains the sheet field from Gauss's law on a pillbox.

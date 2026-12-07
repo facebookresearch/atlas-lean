@@ -754,60 +754,42 @@ private theorem lapIccEqIoc (N : ℕ) : Finset.Icc 1 N = Finset.Ioc 0 N := by
 private theorem lapPrimeAntidiagCard (m : ℕ) (hm0 : m ≠ 0) :
     m.primeFactors.card
       = (m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1)).card := by
-  refine Finset.card_bij (fun p _ => (p, m / p)) ?_ ?_ ?_
-  · intro p hp
-    rw [Nat.mem_primeFactors] at hp
-    obtain ⟨hpp, hdvd, -⟩ := hp
-    rw [Finset.mem_filter]
-    refine ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨?_, hm0⟩, hpp⟩
-    exact Nat.mul_div_cancel' hdvd
-  · intro p _ q _ hpq
-    exact congrArg Prod.fst hpq
-  · intro x hx
-    rw [Finset.mem_filter] at hx
-    obtain ⟨hxmem, hxp⟩ := hx
-    obtain ⟨hxx, -⟩ := Nat.mem_divisorsAntidiagonal.mp hxmem
-    have hx1 : x.1 ≠ 0 := Nat.left_ne_zero_of_mem_divisorsAntidiagonal hxmem
-    have hdiv : m / x.1 = x.2 :=
-      Nat.div_eq_of_eq_mul_left (Nat.pos_of_ne_zero hx1)
-        (by rw [mul_comm x.2 x.1]; exact hxx.symm)
-    refine ⟨x.1, ?_, ?_⟩
-    · rw [Nat.mem_primeFactors]
-      exact ⟨hxp, ⟨x.2, hxx.symm⟩, hm0⟩
-    · show (x.1, m / x.1) = x
-      rw [hdiv]
+  rw [← Nat.map_div_right_divisors, Finset.filter_map, Finset.card_map]
+  show m.primeFactors.card = (m.divisors.filter Nat.Prime).card
+  congr 1
+  ext p
+  simp [Nat.mem_primeFactors_of_ne_zero hm0, hm0, and_comm]
+
+/-- If `m` is an almost prime of level `k + 1`, then the restricted Dirichlet product
+`f|₁ * g|ₖ` at `m` is the sum of `f p * g (m / p)` over the distinct prime factors `p`
+of `m`. -/
+private theorem lapRestrictOneMulApply (k m : ℕ) (f g : ArithmeticFunction ℝ)
+    (hm : Nat.IsAlmostPrime (k + 1) m) :
+    ((lapRestrictAlmostPrime 1 f) * (lapRestrictAlmostPrime k g)) m =
+      ∑ p ∈ m.primeFactors, f p * g (m / p) := by
+  have hm1 : Nat.IsAlmostPrime (1 + k) m := by
+    rwa [Nat.add_comm 1 k]
+  have hfilter : m.divisorsAntidiagonal.filter (fun x => Nat.IsAlmostPrime 1 x.1)
+      = m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1) :=
+    Finset.filter_congr (fun x _ => Nat.isAlmostPrime_one_iff)
+  rw [lapRestrictMulApply, ite_eq_left hm1, hfilter, Finset.sum_filter,
+    Nat.sum_divisorsAntidiagonal (fun a b => if Nat.Prime a then f a * g b else 0),
+    ← Finset.sum_filter, ← Nat.primeFactors_eq_to_filter_divisors_prime]
 
 /-- The `ω`-term as a Dirichlet product. -/
 private theorem lapOmegaTerm (k m : ℕ) (hm : Nat.IsAlmostPrime (k + 1) m) :
     (ArithmeticFunction.cardDistinctFactors m : ℝ) / (m : ℝ) =
       ((lapRestrictAlmostPrime 1 lapInvFun)
         * (lapRestrictAlmostPrime k lapInvFun)) m := by
-  have hm0 : m ≠ 0 := by
-    obtain ⟨hm0, -⟩ := hm
-    exact hm0
-  have hm1 : Nat.IsAlmostPrime (1 + k) m := by
-    have e : 1 + k = k + 1 := by omega
-    rw [e]
-    exact hm
-  rw [lapRestrictMulApply, ite_eq_left hm1]
-  have hfilter : m.divisorsAntidiagonal.filter (fun x => Nat.IsAlmostPrime 1 x.1)
-      = m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1) :=
-    Finset.filter_congr (fun x _ => Nat.isAlmostPrime_one_iff)
-  rw [hfilter]
-  have hterm : ∀ x ∈ m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1),
-      lapInvFun x.1 * lapInvFun x.2 = ((m : ℝ))⁻¹ := by
-    intro x hx
-    rw [Finset.mem_filter] at hx
-    obtain ⟨hxmem, -⟩ := hx
-    obtain ⟨hxx, -⟩ := Nat.mem_divisorsAntidiagonal.mp hxmem
-    rw [lapInvFunApply, lapInvFunApply]
-    have hcast : ((x.1 * x.2 : ℕ) : ℝ) = (m : ℝ) := by rw [hxx]
-    rw [← hcast, Nat.cast_mul, mul_inv_rev, mul_comm]
+  rw [lapRestrictOneMulApply k m lapInvFun lapInvFun hm]
+  have hterm : ∀ p ∈ m.primeFactors, lapInvFun p * lapInvFun (m / p) = ((m : ℝ))⁻¹ := by
+    intro p hp
+    rw [lapInvFunApply, lapInvFunApply, ← mul_inv, ← Nat.cast_mul,
+      Nat.mul_div_cancel' (Nat.dvd_of_mem_primeFactors hp)]
   have hω : m.primeFactors.card = ArithmeticFunction.cardDistinctFactors m := by
     rw [cardDistinctFactors_eq_length_dedup_primeFactorsList, ← Nat.toFinset_factors]
     exact List.card_toFinset _
-  rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv,
-    ← hω, lapPrimeAntidiagCard m hm0]
+  rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv, ← hω]
 
 /-- The restricted reciprocal sum over an interval is `T_k`. -/
 private theorem lapInnerSum (k M : ℕ) :
@@ -836,6 +818,20 @@ private theorem lapOuterTerm (k N d : ℕ) :
   · have hdp : ¬ Nat.Prime d := fun hp => hd1 (Nat.isAlmostPrime_one_iff.mpr hp)
     rw [ite_eq_right hd1, ite_eq_right hdp, zero_mul]
 
+/-- Restricting a sum over `[1, N]` of the restricted Dirichlet product `f|ᵢ * g|ⱼ` to
+the almost primes of level `j + i` does not change it, since the product vanishes
+elsewhere. -/
+private theorem lapSumFilterRestrictMul (i j N : ℕ) (f g : ArithmeticFunction ℝ) :
+    ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (j + i) m),
+        ((lapRestrictAlmostPrime i f) * (lapRestrictAlmostPrime j g)) m =
+      ∑ m ∈ Finset.Icc 1 N,
+        ((lapRestrictAlmostPrime i f) * (lapRestrictAlmostPrime j g)) m := by
+  refine Finset.sum_filter_of_ne (fun m _ hne => ?_)
+  rw [Nat.add_comm j i]
+  by_contra hm
+  rw [lapRestrictMulApply, ite_eq_right hm] at hne
+  exact hne rfl
+
 /-- The `ω`-identity. -/
 private theorem lapOmegaIdentity (k N : ℕ) :
     ∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 1) m),
@@ -847,22 +843,8 @@ private theorem lapOmegaIdentity (k N : ℕ) :
         ((lapRestrictAlmostPrime 1 lapInvFun)
           * (lapRestrictAlmostPrime k lapInvFun)) m :=
     fun m hm => lapOmegaTerm k m (Finset.mem_filter.mp hm).2
-  have hLHS : (∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 1) m),
-        (ArithmeticFunction.cardDistinctFactors m : ℝ) / (m : ℝ))
-      = ∑ m ∈ Finset.Icc 1 N,
-        ((lapRestrictAlmostPrime 1 lapInvFun)
-          * (lapRestrictAlmostPrime k lapInvFun)) m := by
-    rw [Finset.sum_congr rfl hC, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases hm : Nat.IsAlmostPrime (k + 1) m
-    · rw [ite_eq_left hm]
-    · have hm' : ¬ Nat.IsAlmostPrime (1 + k) m := by
-        have e : 1 + k = k + 1 := by omega
-        rw [e]
-        exact hm
-      rw [ite_eq_right hm, lapRestrictMulApply, ite_eq_right hm']
-  rw [hLHS, lapIccEqIoc, lapRestrictSumIoc, ← lapIccEqIoc N,
+  rw [Finset.sum_congr rfl hC, lapSumFilterRestrictMul 1 k N lapInvFun lapInvFun,
+    lapIccEqIoc, lapRestrictSumIoc, ← lapIccEqIoc N,
     Finset.sum_congr rfl (fun d _ => lapOuterTerm k N d), ← Finset.sum_filter]
 
 /-- Lower bound. -/
@@ -1102,22 +1084,6 @@ private theorem lapNonsqLe (k N : ℕ) :
         ((lapRestrictAlmostPrime 2 lapSquareFun)
           * (lapRestrictAlmostPrime k lapInvFun)) m :=
     Finset.sum_le_sum (fun m hm => lapNonsqTerm k m (Finset.mem_filter.mp hm).2)
-  have hext : (∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 2) m),
-        ((lapRestrictAlmostPrime 2 lapSquareFun)
-          * (lapRestrictAlmostPrime k lapInvFun)) m)
-      = ∑ m ∈ Finset.Icc 1 N,
-        ((lapRestrictAlmostPrime 2 lapSquareFun)
-          * (lapRestrictAlmostPrime k lapInvFun)) m := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases hm : Nat.IsAlmostPrime (k + 2) m
-    · rw [ite_eq_left hm]
-    · have hm' : ¬ Nat.IsAlmostPrime (2 + k) m := by
-        have e : 2 + k = k + 2 := by omega
-        rw [e]
-        exact hm
-      rw [ite_eq_right hm, lapRestrictMulApply, ite_eq_right hm']
   have h4 : (∑ d ∈ Finset.Ioc 0 N,
         (lapRestrictAlmostPrime 2 lapSquareFun) d *
           (∑ e ∈ Finset.Ioc 0 (N / d), (lapRestrictAlmostPrime k lapInvFun) e))
@@ -1144,7 +1110,8 @@ private theorem lapNonsqLe (k N : ℕ) :
           * (lapRestrictAlmostPrime k lapInvFun)) m := h2
     _ = ∑ m ∈ Finset.Icc 1 N,
         ((lapRestrictAlmostPrime 2 lapSquareFun)
-          * (lapRestrictAlmostPrime k lapInvFun)) m := hext
+          * (lapRestrictAlmostPrime k lapInvFun)) m :=
+        lapSumFilterRestrictMul 2 k N lapSquareFun lapInvFun
     _ = ∑ d ∈ Finset.Ioc 0 N,
         (lapRestrictAlmostPrime 2 lapSquareFun) d *
           (∑ e ∈ Finset.Ioc 0 (N / d),
@@ -1499,48 +1466,13 @@ private theorem lapLogTerm (k m : ℕ) (hm : Nat.IsAlmostPrime (k + 1) m) :
       ((lapRestrictAlmostPrime 1 ArithmeticFunction.log)
         * (lapRestrictAlmostPrime k
           (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ))) m := by
-  have hm0 : m ≠ 0 := hm.1
-  have hm1 : Nat.IsAlmostPrime (1 + k) m := by
-    have e : 1 + k = k + 1 := by omega
-    rwa [e]
-  rw [lapRestrictMulApply, ite_eq_left hm1]
-  have hfilter : m.divisorsAntidiagonal.filter (fun x => Nat.IsAlmostPrime 1 x.1)
-      = m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1) :=
-    Finset.filter_congr (fun x _ => Nat.isAlmostPrime_one_iff)
-  rw [hfilter]
-  have hterm : ∀ x ∈ m.divisorsAntidiagonal.filter (fun x => Nat.Prime x.1),
-      ArithmeticFunction.log x.1 * (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ) x.2
-        = Real.log ((x.1 : ℕ) : ℝ) := by
-    intro x hx
-    rw [Finset.mem_filter] at hx
-    obtain ⟨hxmem, -⟩ := hx
-    have hx2 : x.2 ≠ 0 := Nat.right_ne_zero_of_mem_divisorsAntidiagonal hxmem
-    rw [ArithmeticFunction.log_apply, lapZetaRestrict x.2 hx2, mul_one]
-  rw [Finset.sum_congr rfl hterm]
-  refine Finset.sum_bij (fun p _ => (p, m / p)) ?_ ?_ ?_ ?_
-  · intro p hp
-    rw [Nat.mem_primeFactors] at hp
-    obtain ⟨hpp, hdvd, -⟩ := hp
-    rw [Finset.mem_filter]
-    refine ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨?_, hm0⟩, hpp⟩
-    exact Nat.mul_div_cancel' hdvd
-  · intro p _ q _ hpq
-    exact congrArg Prod.fst hpq
-  · intro x hx
-    rw [Finset.mem_filter] at hx
-    obtain ⟨hxmem, hxp⟩ := hx
-    obtain ⟨hxx, -⟩ := Nat.mem_divisorsAntidiagonal.mp hxmem
-    have hx1 : x.1 ≠ 0 := Nat.left_ne_zero_of_mem_divisorsAntidiagonal hxmem
-    have hdiv : m / x.1 = x.2 :=
-      Nat.div_eq_of_eq_mul_left (Nat.pos_of_ne_zero hx1)
-        (by rw [mul_comm x.2 x.1]; exact hxx.symm)
-    refine ⟨x.1, ?_, ?_⟩
-    · rw [Nat.mem_primeFactors]
-      exact ⟨hxp, ⟨x.2, hxx.symm⟩, hm0⟩
-    · show (x.1, m / x.1) = x
-      rw [hdiv]
-  · intro p hp
-    rfl
+  rw [lapRestrictOneMulApply k m ArithmeticFunction.log
+    (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ) hm]
+  apply Finset.sum_congr rfl
+  intro p hp
+  have hdiv : m / p ≠ 0 :=
+    (Nat.div_pos (Nat.le_of_mem_primeFactors hp) (Nat.pos_of_mem_primeFactors hp)).ne'
+  rw [ArithmeticFunction.log_apply, lapZetaRestrict (m / p) hdiv, mul_one]
 
 /-- The restricted log-sum over an interval is `θ`. -/
 private theorem lapInnerTheta (M : ℕ) :
@@ -1590,27 +1522,14 @@ private theorem lapThetaSumEq (k N : ℕ) :
           * (lapRestrictAlmostPrime k
             (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ))) m :=
     fun m hm => lapLogTerm k m (Finset.mem_filter.mp hm).2
-  have hLHS : (∑ m ∈ (Finset.Icc 1 N).filter (fun m => Nat.IsAlmostPrime (k + 1) m),
-        ∑ p ∈ m.primeFactors, Real.log ((p : ℕ) : ℝ))
-      = ∑ m ∈ Finset.Icc 1 N,
-        ((lapRestrictAlmostPrime 1 ArithmeticFunction.log)
-          * (lapRestrictAlmostPrime k
-            (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ))) m := by
-    rw [Finset.sum_congr rfl hC, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro m _
-    by_cases hm : Nat.IsAlmostPrime (k + 1) m
-    · rw [ite_eq_left hm]
-    · have hm' : ¬ Nat.IsAlmostPrime (1 + k) m := by
-        have e : 1 + k = k + 1 := by omega
-        rwa [e]
-      rw [ite_eq_right hm, lapRestrictMulApply, ite_eq_right hm']
   have hcomm : (lapRestrictAlmostPrime 1 ArithmeticFunction.log)
         * (lapRestrictAlmostPrime k (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ))
         = (lapRestrictAlmostPrime k (↑ArithmeticFunction.zeta : ArithmeticFunction ℝ))
         * (lapRestrictAlmostPrime 1 ArithmeticFunction.log) :=
     mul_comm _ _
-  rw [hLHS, lapIccEqIoc, hcomm, lapRestrictSumIoc, ← lapIccEqIoc N,
+  rw [Finset.sum_congr rfl hC,
+    lapSumFilterRestrictMul 1 k N ArithmeticFunction.log ArithmeticFunction.zeta,
+    lapIccEqIoc, hcomm, lapRestrictSumIoc, ← lapIccEqIoc N,
     Finset.sum_congr rfl (fun e _ => lapOuterTheta k N e), ← Finset.sum_filter]
 
 /-- The distinct-prime log-sum equals the log of the radical. -/

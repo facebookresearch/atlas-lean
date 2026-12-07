@@ -240,6 +240,17 @@ private lemma joinStep_iterate_badIndicator {n j : ℕ} (hn : 2 ≤ n)
     exact_mod_cast hpos.ne'
   exact (mul_eq_zero.mp h).resolve_right hchoose
 
+/-- If every fibre `τ ⁻¹' {ps}` with `ps ∉ S` has measure zero (countable codomain, finite
+measure), then `τ ω ∈ S` almost surely. -/
+private lemma ae_mem_of_measureReal_preimage_eq_zero {μ : Measure Ω} [IsFiniteMeasure μ]
+    {α : Type*} [Countable α] {τ : Ω → α} {S : Set α}
+    (h : ∀ ps ∉ S, μ.real (τ ⁻¹' {ps}) = 0) :
+    ∀ᵐ ω ∂μ, τ ω ∈ S := by
+  rw [ae_iff]
+  have hset : {ω | ¬ τ ω ∈ S} = ⋃ ps : {ps // ps ∉ S}, τ ⁻¹' {ps.1} := by ext; simp
+  rw [hset]
+  exact measure_iUnion_null fun ps => (measureReal_eq_zero_iff).mp (h ps.1 ps.2)
+
 private lemma ae_levelInvariant {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} (hn : 2 ≤ n)
     {τ : Ω → List (List ℕ)}
     (hτ_law : ∀ ps, μ.real (τ ⁻¹' {ps}) =
@@ -247,15 +258,8 @@ private lemma ae_levelInvariant {μ : Measure Ω} [IsProbabilityMeasure μ] {n :
     ∀ᵐ ω ∂μ, ∀ k ∈ Finset.Icc 2 n,
       levelInvariant n k ((τ ω).getD (n - k) []) := by
   obtain ⟨F, hF0, hF⟩ := exists_finset_randomJoining (n - 1) (List.replicate n 1)
-  have haeF : ∀ᵐ ω ∂μ, τ ω ∈ F := by
-    rw [ae_iff]
-    have hset : {ω | ¬ τ ω ∈ F} =
-        ⋃ ps : {ps // ps ∉ F}, τ ⁻¹' {ps.1} := by
-      ext ω
-      simp
-    rw [hset]
-    refine measure_iUnion_null fun ps => ?_
-    rw [← measureReal_eq_zero_iff, hτ_law, hF0 _ ps.2]
+  have haeF : ∀ᵐ ω ∂μ, τ ω ∈ F :=
+    ae_mem_of_measureReal_preimage_eq_zero fun ps hps => by rw [hτ_law, hF0 _ hps]
   have hBad0 : ∀ ps ∈ F.filter (fun ps =>
       ¬ ∀ k ∈ Finset.Icc 2 n, levelInvariant n k (ps.getD (n - k) [])),
       randomJoining (n - 1) (List.replicate n 1) ps = 0 := by
@@ -291,18 +295,9 @@ private lemma ae_levelInvariant {μ : Measure Ω} [IsProbabilityMeasure μ] {n :
       rw [ite_eq_right hkbad]
     rwa [hbad1, mul_one] at hterm
   have haeBad : ∀ᵐ ω ∂μ, τ ω ∉ F.filter (fun ps =>
-      ¬ ∀ k ∈ Finset.Icc 2 n, levelInvariant n k (ps.getD (n - k) [])) := by
-    rw [ae_iff]
-    have hset : {ω | ¬ τ ω ∉ F.filter (fun ps =>
-        ¬ ∀ k ∈ Finset.Icc 2 n, levelInvariant n k (ps.getD (n - k) []))} =
-        ⋃ ps : {ps // ps ∈ F.filter (fun ps =>
-          ¬ ∀ k ∈ Finset.Icc 2 n, levelInvariant n k (ps.getD (n - k) []))},
-          τ ⁻¹' {ps.1} := by
-      ext ω
-      simp
-    rw [hset]
-    refine measure_iUnion_null fun ps => ?_
-    rw [← measureReal_eq_zero_iff, hτ_law, hBad0 _ ps.2]
+      ¬ ∀ k ∈ Finset.Icc 2 n, levelInvariant n k (ps.getD (n - k) [])) :=
+    ae_mem_of_measureReal_preimage_eq_zero (S := {ps | ps ∉ F.filter _}) fun ps hps => by
+      rw [hτ_law, hBad0 _ (not_not.mp hps)]
   filter_upwards [haeF, haeBad] with ω hFω hBadω
   intro k hk
   by_contra hnot

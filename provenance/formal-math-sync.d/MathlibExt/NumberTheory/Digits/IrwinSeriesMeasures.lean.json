@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesMeasures.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "67339f77733cd74007e01299d1df9e8a0c51d1a34716318127299804a354de14", "rationale": "Moved the remaining completed Irwin series definitions and lemmas from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean when the ordinary moment recurrence properties were proved, with the same names and statements. Also: Give public statements of the ordinary-moment integral formula and Irwin-measure finiteness from summable string weights. Also: Expose digit counts across a suffix split, the support criterion for the reciprocal terms, and the sum identified by HasSum. Also: Keep the HasSum bridge out of the graph and state the reciprocal-term criterion using the quotient condition in every base. Also: Replace the convenience bridge with an identity that reindexes the reciprocal series over its support, and spell out division by zero in the support criterion."}
+  ]
+}

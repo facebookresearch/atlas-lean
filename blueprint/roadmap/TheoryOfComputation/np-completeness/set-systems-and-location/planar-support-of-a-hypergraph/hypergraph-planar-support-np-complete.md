@@ -3,6 +3,22 @@
 The decision problem PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) belongs to NP, and
 every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) belongs to NP](hypergraph-planar-support-mem-np.md), and [SAT reduces to PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM)](sat-dec-poly-many-one-red-hypergraph-pla.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) as a decision problem](hypergraph-planar-support-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM) belongs to NP](hypergraph-planar-support-mem-np.md)
+- [SAT reduces to PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM)](sat-dec-poly-many-one-red-hypergraph-pla.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - D. S. Johnson and H. O. Pollak, "Hypergraph planarity and the complexity of drawing Venn diagrams", Journal of Graph Theory 11(3) (1987), 309-325, doi:10.1002/jgt.3190110306 (abstract: "We conclude by showing that the general problem of determining whether such diagrams exist is NP-complete.").

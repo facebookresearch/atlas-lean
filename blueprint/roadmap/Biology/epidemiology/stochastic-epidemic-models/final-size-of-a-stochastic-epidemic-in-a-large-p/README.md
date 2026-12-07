@@ -100,3 +100,4 @@ root of $1 - \tau = e^{-R_0 \tau}$.
 - [For all δ, θ > 0, P(F < δN) ≥ q − θ eventually as N → ∞](eventually-le-measure-real-final-size-lt.md)
 - [With R₀ > 1, 0 < δ < τ and few immune, P(F/N < δ) tends to q](tendsto-measure-real-final-size-div-lt.md)
 - [For R₀ > 1, 0 < δ < τ, few immune: P(F/N within δ of τ) tends to 1 − q](tendsto-measure-real-abs-final-size-div.md)
+- [Chain-binomial SVIR model with contact-driven vaccination](chain-binomial-svir-model-with-contact-driven-vaccination/README.md)

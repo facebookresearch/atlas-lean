@@ -21,6 +21,7 @@
 - [Second moments of the holding times](integral-t-mul-t.md)
 - [Time to the most recent common ancestor of the whole population under Kingman’s coalescent](time-to-the-most-recent-common-ancestor-of-the-w.md)
 - [Law of the total branch length of Kingman's coalescent](law-of-the-total-branch-length-of-kingman-s-coal.md)
+- [Laplace transform of the time to the most recent common ancestor in Kingman's coalescent](tmrca-laplace-transform.md)
 
 ## Watterson's estimator
 
@@ -51,3 +52,8 @@
 - [Genealogy of stationary continuous-state branching populations](genealogy-of-stationary-continuous-state-branching-populations/README.md)
 - [Sample genealogies of critical birth–death processes](sample-genealogies-of-critical-birth-death-processes/README.md)
 - [Mutation-rate ratio from segregating-site counts](mutation-rate-ratio-from-segregating-site-counts.md)
+
+## Mutation-rate ratios from segregating-site counts
+
+- [Count Ratio Estimate](count-ratio-estimate.md)
+- [Target Adjusted Estimate](target-adjusted-estimate.md)

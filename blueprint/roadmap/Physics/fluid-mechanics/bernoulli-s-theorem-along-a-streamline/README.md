@@ -8,3 +8,4 @@
 
 - [The Bernoulli head has zero derivative along the velocity](bernoulli-head-directional-deriv-eq-zero.md)
 - [The Bernoulli head is constant along a streamline](bernoulli-along-streamline.md)
+- [Ideal incompressible Pitot-static speed](ideal-pitot-static-speed.md)

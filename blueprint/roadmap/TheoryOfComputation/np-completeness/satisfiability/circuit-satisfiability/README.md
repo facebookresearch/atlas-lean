@@ -15,4 +15,6 @@
 - [Well-formed circuit-satisfiability instances](well-formed.md)
 - [Satisfiable circuit instances](circuit-sat-feasible.md)
 - [The CIRCUIT SAT decision problem](circuit-sat-dec.md)
+- [CIRCUIT SAT belongs to NP](circuit-sat-mem-np.md)
+- [3SAT reduces to CIRCUIT SAT](sat3-dec-poly-many-one-red-circuit-sat.md)
 - [CIRCUIT SAT is NP-complete](circuit-sat-np-complete.md)

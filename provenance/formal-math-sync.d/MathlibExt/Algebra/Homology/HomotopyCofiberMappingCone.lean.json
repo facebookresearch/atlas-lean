@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomotopyCofiberMappingCone.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d374883fc5dd9a1f6e73f76702594e9e2ae5af8b7721ae40b94d12adb80076e6",
+      "rationale": "General MathlibExt API imported from the recorded immutable source, with Atlas mathematical documentation and original authors/license retained. Native 4.36 adaptation and default resource limits; mathematical statements, maps, signs and independent universes preserved. Mathematical docs state graded-pairing, homology/cokernel, homotopy-cofiber and Kunneth/UCT contracts with exact shapes, worlds and signs; all code tokens and legal text remain unchanged, with obsolete nonlegal verification prose removed where recorded.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "bf970cebd58e96a57bdb4514262734d86c479927cbd5116858567c4699644b67"
+    }
+  ]
+}

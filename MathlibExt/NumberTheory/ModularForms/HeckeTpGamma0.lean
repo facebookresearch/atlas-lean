@@ -285,7 +285,7 @@ private theorem coe_mapGL (γ : SL(2, ℤ)) :
   rfl
 
 /- `ModularForm.val_heckeUpperMatrix`, with the entries cast from integers. -/
-private theorem val_heckeUpperMatrix_eq_map {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
+theorem val_heckeUpperMatrix_eq_map {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
     ((heckeUpperMatrix p j : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (!![1, (j : ℤ); 0, (p : ℤ)]).map (Int.cast : ℤ → ℝ) := by
   rw [val_heckeUpperMatrix hp]
@@ -293,7 +293,7 @@ private theorem val_heckeUpperMatrix_eq_map {p : ℕ} (hp : p ≠ 0) (j : ℕ) :
   fin_cases i <;> fin_cases l <;> simp
 
 /- `ModularForm.val_heckeDiagMatrix`, with the entries cast from integers. -/
-private theorem val_heckeDiagMatrix_eq_map {p : ℕ} (hp : p ≠ 0) :
+theorem val_heckeDiagMatrix_eq_map {p : ℕ} (hp : p ≠ 0) :
     ((heckeDiagMatrix p : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
       (!![(p : ℤ), 0; 0, 1]).map (Int.cast : ℤ → ℝ) := by
   rw [val_heckeDiagMatrix hp]

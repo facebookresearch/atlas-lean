@@ -56,7 +56,8 @@ private theorem weighted_profile_growth {u₀ : ℝ → ℝ}
   rw [abs_mul, mul_assoc]
   exact mul_le_mul (hM y) (h y) (abs_nonneg _) hM0
 
-/-- The velocity is the heat average of the initial velocity weighted by its positive profile. -/
+/-- For a continuous, bounded initial velocity and `ν > 0`, the velocity is the heat average of
+the initial velocity weighted by its positive profile. -/
 theorem burgersSolution_eq_weighted_heat {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ t x : ℝ) :
     burgersSolution ν u₀ x₀ t x =
@@ -76,7 +77,8 @@ theorem burgersSolution_eq_weighted_heat {u₀ : ℝ → ℝ} (hu : Continuous u
   field_simp
   ring
 
-/-- Every closed interval containing the initial velocity contains the constructed solution. -/
+/-- For a continuous initial velocity and `ν > 0`, every closed interval containing the initial
+velocity contains the constructed solution. -/
 theorem burgersSolution_mem_Icc {u₀ : ℝ → ℝ} (hu : Continuous u₀) {a b ν : ℝ}
     (hν : 0 < ν) (h : ∀ x, u₀ x ∈ Icc a b) (x₀ t x : ℝ) :
     burgersSolution ν u₀ x₀ t x ∈ Icc a b := by
@@ -110,8 +112,9 @@ theorem burgersSolution_mem_Icc {u₀ : ℝ → ℝ} (hu : Continuous u₀) {a b
       heatSolution (fun y => b * f y) (ν * t) x at hr
     simpa only [heatSolution_const_mul] using hr
 
-/-- The initial uniform absolute bound is preserved at all nonnegative times
-(and by the stationary extension at negative times). -/
+/-- For a continuous initial velocity `u₀` and `ν > 0`, the initial uniform absolute bound
+`|u₀| ≤ M` is preserved at all nonnegative times (and by the stationary extension at negative
+times). -/
 theorem abs_burgersSolution_le {u₀ : ℝ → ℝ} (hu : Continuous u₀) {M ν : ℝ}
     (hν : 0 < ν) (hb : ∀ x, |u₀ x| ≤ M) (x₀ t x : ℝ) :
     |burgersSolution ν u₀ x₀ t x| ≤ M :=
@@ -129,8 +132,8 @@ theorem burgersFromHeat_continuous_of_exp_growth {f : ℝ → ℝ} (hf : ContDif
       ((heatSolution_continuous_of_exp_growth hf.continuous hg).comp hs)
       (fun p => ne_of_gt (heatSolution_pos_of_exp_growth hf.continuous hg hp (ν * p.1) p.2)))
 
-/-- Bounded continuous initial velocity yields a jointly continuous solution up to time zero.
-The all-real-time statement includes the stationary extension at negative times. -/
+/-- For `ν > 0`, bounded continuous initial velocity yields a jointly continuous solution up to
+time zero. The all-real-time statement includes the stationary extension at negative times. -/
 theorem burgersSolution_continuous_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ : ℝ) :
     Continuous (Function.uncurry (burgersSolution ν u₀ x₀)) :=
@@ -138,7 +141,8 @@ theorem burgersSolution_continuous_of_bounded {u₀ : ℝ → ℝ} (hu : Continu
     (initialHeatProfile_hasExpGrowth hb hν x₀) (initialHeatProfile_deriv_hasExpGrowth hu hb hν x₀)
     (initialHeatProfile_pos ν u₀ x₀) ν
 
-/-- Initial recovery permits space and time to approach the boundary together. -/
+/-- For a continuous, bounded initial velocity and `ν > 0`, initial recovery permits space and
+time to approach the boundary together. -/
 theorem burgersSolution_tendsto_initial_of_bounded {u₀ : ℝ → ℝ} (hu : Continuous u₀)
     (hb : ∃ M, ∀ x, |u₀ x| ≤ M) {ν : ℝ} (hν : 0 < ν) (x₀ x : ℝ) :
     Tendsto (Function.uncurry (burgersSolution ν u₀ x₀)) (𝓝 (0, x)) (𝓝 (u₀ x)) := by
