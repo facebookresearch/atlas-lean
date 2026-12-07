@@ -25,7 +25,11 @@ namespace WantedExt.Biology.ChemostatFeedbackStabilizationWanted
 def stateSpace (Sin : ℝ) : Set (Fin 2 → ℝ) :=
   {x | 0 < x 0 ∧ 0 < x 1 ∧ x 1 < Sin}
 
-/-- The dilution feedback of Karafyllis, Loko, Krstić and Chaillet, Theorem 1. -/
+/-- The dilution feedback at a state with biomass `X = x 0` and substrate `S = x 1`: the dilution
+`D(X, S) = Dstar μ(S) X / (μ(Sstar) Xstar)`, plus
+`δ b μ(Sstar)^(-(1 + α)) |μ(S) - μ(Sstar)|^(1 + α)` when `S ≤ Sstar`. Karafyllis, Loko, Krstić and
+Chaillet give this law as their equation (10), for `δ > 0`, `α ∈ [0, 1)`, `b ≥ 0` and an
+equilibrium (2) with `Dstar > 0`. -/
 noncomputable def feedback (μ : ℝ → ℝ) (b Dstar Xstar Sstar δ α : ℝ)
     (x : Fin 2 → ℝ) : ℝ :=
   Dstar * μ (x 1) * x 0 / (μ Sstar * Xstar) +
@@ -39,11 +43,12 @@ noncomputable def closedLoopField (μ : ℝ → ℝ) (p₀ b Sin Dstar Xstar Sst
   Domains.Biology.Dynamics.Chemostat.vectorField (fun S ↦ p₀ * μ S)
     (feedback μ b Dstar Xstar Sstar δ α x) Sin p₀ x - ![b * x 0, 0]
 
-/-- **Global feedback stabilization of the chemostat with mortality.** For bounded `C¹`
-growth on `[0, ∞)`, zero at zero and positive on `(0, ∞)`, fix a positive target equilibrium
-with dilution `Dstar`. Assume `p₀ μ(S) > b` throughout `[Sstar, Sin]`. For every `δ > 0`
-and `0 ≤ α < 1`, `feedback` is positive and locally Lipschitz on `stateSpace Sin`, and
-globally asymptotically stabilizes the target for the balances
+/-- **Global feedback stabilization of the chemostat with mortality.** For `p₀ > 0`, a
+mortality rate `b ≥ 0` and bounded `C¹` growth on `[0, ∞)`, zero at zero and positive on
+`(0, ∞)`, fix a target dilution `Dstar > 0` and an equilibrium `(Xstar, Sstar)` at that
+dilution, with `Xstar > 0` and `0 < Sstar < Sin`. Assume `p₀ μ(S) > b` throughout
+`[Sstar, Sin]`. For every `δ > 0` and `0 ≤ α < 1`, `feedback` is positive and locally Lipschitz
+on `stateSpace Sin`, and globally asymptotically stabilizes the target for the balances
 `X' = (p₀ μ(S) - b - D) X`, `S' = D (Sin - S) - μ(S) X`.
 
 Global asymptotic stability includes the equilibrium identities, existence and uniqueness
