@@ -27948,6 +27948,7 @@
   "WantedExt/GroupTheory/IntegerGroupTopologyPowerSumKourovka15Problem79Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Group topologies"},
   "WantedExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Integrable groups"},
   "WantedExt/GroupTheory/IntegralGroupRingJordanDecompositionKourovka16Problem104Wanted": {"to": "GroupTheory/group-rings", "title": "Jordan decomposition in integral group rings"},
+  "WantedExt/GroupTheory/InteriorTilesPositiveDensityWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/InvariantRingPoincareSeriesKourovka12Problem36Wanted": {"to": "RingTheory/invariant-theory", "title": "Poincaré series of modular invariant rings"},
   "WantedExt/GroupTheory/InvolutionClassOddProductsKourovka10Problem62Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Involutions in periodic groups"},
   "WantedExt/GroupTheory/InvolutionFewCommutingInvolutionsKourovka11Problem96Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Involution centralizers"},
