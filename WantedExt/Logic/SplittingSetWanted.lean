@@ -15,11 +15,14 @@ public import CSLibExt.Languages.LogicProgramming.NormalProgram.Basic
 
 namespace Cslib.LogicProgramming.NormalProgram
 
-/-- A splitting-set predicate together with its defining rule-syntax closure condition. -/
+/-- A splitting-set predicate together with its defining equivalence: a set `U` of atoms splits a
+finite ground normal program `P` exactly when every rule `r ∈ P` with `r.head ∈ U` has all its
+positive body atoms `r.pos` and all its negated body atoms `r.neg` in `U`. -/
 structure SplittingSetSpec (α : Type*) where
   /-- Whether a set of atoms splits a finite ground normal program. -/
   isSplittingSet : NormalProgram α → Set α → Prop
-  /-- A rule whose head belongs to the set has both bodies contained in the set. -/
+  /-- `isSplittingSet P U` holds exactly when every rule `r ∈ P` with `r.head ∈ U` has every atom of
+  `r.pos` and every atom of `r.neg` in `U`. -/
   isSplittingSet_iff : ∀ (P : NormalProgram α) (U : Set α),
     isSplittingSet P U ↔
       ∀ (r : GroundRule α), r ∈ P → r.head ∈ U →
