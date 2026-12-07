@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatter
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsReduciblePatternSets
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass219
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass99
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass206
 
 namespace MetaMathlibExt
 
@@ -93,25 +94,6 @@ public theorem_wanted weakAscent_wilf_class93 :
         ((weakAscentAvoiders {[0, 1, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1]} n).ncard : ℤ)) *
         ((1 - 2 * PowerSeries.X) * (1 - PowerSeries.X) ^ 2) =
       PowerSeries.X * (2 * PowerSeries.X ^ 2 - 2 * PowerSeries.X + 1)
-
-/-- **Weak-ascent Wilf equivalence in Class 206.** For every natural number $n$, the number of
-weak ascent sequences of length $n$ avoiding every pattern in $\{100, 102, 120, 210\}$ equals
-the number avoiding every pattern in $\{101, 102, 120, 201\}$, the number avoiding every
-pattern in $\{101, 102, 120, 210\}$ and the number avoiding every pattern in
-$\{102, 110, 120, 210\}$.
-
-That is, the four sets are WA-Wilf equivalent.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 10 (`integers-2025-A80-thm-10`). -/
-public theorem_wanted weakAscent_wilf_class206 (n : ℕ) :
-    (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1]} n).ncard ∧
-      (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard ∧
-      (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
-        (weakAscentAvoiders {[1, 0, 2], [1, 1, 0], [1, 2, 0], [2, 1, 0]} n).ncard
 
 /-- **Generating function for weak ascent sequences avoiding 101, 102, 110 and 201.** Let $a_n$
 be the number of weak ascent sequences of length $n$ that avoid each of the patterns $101$,
