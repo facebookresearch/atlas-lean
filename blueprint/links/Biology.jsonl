@@ -18605,7 +18605,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulatory-and-microvascular-hemodynamics-reading-guide.md"}], "id": "af_a23509b9dcbd85b9aaa3ede9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/README.md"}], "id": "af_2f9cd6fb55d440040b749654"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/alternans/README.md"}], "id": "af_4cda880831c6bd16aea7d6ba"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/alternans/iterated-map-model-of-calcium-cycling-and-calcium-alternans.md"}], "id": "af_a03a80f7b1335c3ca27c8a3f", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/alternans/iterated-map-model-of-calcium-cycling-and-calcium-alternans.md"}], "id": "af_a03a80f7b1335c3ca27c8a3f", "object": [{"location": {"declaration": "WantedExt.Biology.CalciumCyclingWanted.iteratedMap"}}]}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/alternans/parameters.md"}], "id": "af_df6fae31234781294093bfb7", "object": [{"location": {"declaration": "WantedExt.Biology.CalciumCyclingWanted.Parameters"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/membrane-models/README.md"}], "id": "af_84c6cdba8d9510a52cd291ea"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/membrane-models/folded-singularities-of-a-three-variable-action-potential-model.md"}], "id": "af_b813078519a00e4b95c73cb6", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/electrophysiology/spiral-waves/README.md"}], "id": "af_5334c2ea404d94a66bf4adda"}
