@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- A. Baltag and B. Renne, "Dynamic Epistemic Logic", *Stanford Encyclopedia of Philosophy*, [§2.1, “The axiomatic theory PAL”](https://plato.stanford.edu/entries/dynamic-epistemic/#PAL-theory), and [Appendix D, “Normal modal logic”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-D-normal-ML.html), specialized to multi-modal K. The source takes negation and conjunction as primitive and writes $[a]G$ for $K_a G$.
+- A. Baltag and B. Renne, "Dynamic Epistemic Logic", *Stanford Encyclopedia of Philosophy*, [§2.1, “The axiomatic theory PAL”](https://plato.stanford.edu/entries/dynamic-epistemic/#PAL-theory), and [Appendix D, “Normal modal logic”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-D-normal-ML.html), specialized to multi-modal K. The source takes negation and conjunction as primitive and writes $[a]G$ for $K_a G$. [Appendix E, §1, “Schematic validity”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-E-PAL.html#Pub-Tautology) distinguishes formula metavariables from the letter in the first reduction scheme.
