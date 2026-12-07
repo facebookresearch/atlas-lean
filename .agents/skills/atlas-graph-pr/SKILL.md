@@ -24,7 +24,9 @@ request's base branch.
    if your launch instructions also require an `af_` id, include the
    annotation's id as well as the node id.
 3. **Make the change** from current upstream `main`, after searching the wiki
-   and the pinned Mathlib for the result:
+   and the pinned Mathlib for the result (the
+   [duplicate check](../atlas-duplicate-check/SKILL.md) lists the nearest
+   pages and declarations):
    - expand a node as [Expanding a node](../../../docs/BLUEPRINT.md#expanding-a-node)
      says, or complete an imported page in place as
      [Pages imported from mathgraph](../../../docs/BLUEPRINT.md#pages-imported-from-mathgraph)
