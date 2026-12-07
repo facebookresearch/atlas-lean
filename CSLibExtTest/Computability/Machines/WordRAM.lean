@@ -65,4 +65,38 @@ example : (step [.complement 1 (.imm (w 5))] initial).map (fun s => (s.regs 1).v
 
 example : LogarithmicWordSize Nat.log2 := ⟨1, 2, le_rfl, fun _ _ => by simp⟩
 
+-- Neither branch target is the fall-through PC (1); that slot would instead fault on division.
+private def branchProgram : List (Instruction cfg) :=
+  [.branch .eq (.reg 0) (.imm (w 0)) 3 8,
+    .binary .div 1 (.imm (w 1)) (.imm (w 0)), .halt, .halt]
+
+private def branchHalt : State cfg := { initial with pc := 3 }
+private def faultInput : State cfg := { initial with regs := fun _ => w 1 }
+private def branchFault : State cfg := { faultInput with pc := 8 }
+
+example : RunningTime branchProgram initial 1 := ⟨branchHalt, rfl, rfl⟩
+
+-- The false branch itself succeeds; only the next fetch fails, and PC 8 is not a halt.
+example : runFor branchProgram 1 faultInput = some branchFault ∧
+    step branchProgram branchFault = none ∧
+    halted branchProgram branchFault = false ∧
+    runFor branchProgram 2 faultInput = none := ⟨rfl, rfl, rfl, rfl⟩
+
+example : ¬ RunningTime branchProgram faultInput 1 := by
+  rintro ⟨finish, hrun, hhalt⟩
+  have heq : finish = branchFault := Option.some.inj (hrun.symm.trans
+    (show runFor branchProgram 1 faultInput = some branchFault from rfl))
+  subst finish
+  change false = true at hhalt
+  cases hhalt
+
+private def haltNow : List (Instruction cfg) := [.halt]
+
+example : RunningTime haltNow initial 0 := ⟨initial, rfl, rfl⟩
+
+example : runFor haltNow 1 initial = none ∧ runFor branchProgram 2 initial = none := ⟨rfl, rfl⟩
+
+example : ((BinaryOp.compare .eq).eval (wordOfNat 0 0) (wordOfNat 0 0)).map Fin.val =
+    some 0 := by decide
+
 end Cslib.WordRAM.Tests
