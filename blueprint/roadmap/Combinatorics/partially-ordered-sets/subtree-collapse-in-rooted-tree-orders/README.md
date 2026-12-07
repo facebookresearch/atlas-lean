@@ -1,0 +1,15 @@
+# Subtree collapse in rooted tree orders
+
+- [Collapse onto the root of a subtree](collapse.md)
+- [A collapse moves a node to an ancestor](collapse-le.md)
+- [A collapse either keeps a node or moves it to the subtree root](collapse-eq-self-or-eq.md)
+- [The nodes sent to the subtree root are those of the subtree](collapse-eq-iff-le.md)
+- [Collapsing keeps an antichain family an antichain](not-lt-collapse.md)
+- [Two collapses with the same subtree members have the same level sets](ker-collapse-eq.md)
+- [An antichain reduction is determined by the ancestor chains](eq-of-le-of-le.md)
+- [An antichain reduction is a function of the family it reduces](ker-le-ker-of-le.md)
+- [No entry of the reduced family is a strict ancestor of a node of the reduction](not-lt-of-le.md)
+- [An antichain reduction is coarser than the collapse onto one of its nodes](ker-collapse-le.md)
+- [The collapse onto a node takes that node at least as often](card-le-card-collapse.md)
+- [An optimal antichain reduction collapses a single subtree](exists-collapse-le-of-le.md)
+- [Subtree sums split over the children](sum-filter-le-eq-add-sum-cov-by.md)

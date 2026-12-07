@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DistinctPrimeFactorsShiftsErdosProblem248Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b9ebf96648e982a94fe7ad34bc000afd1b65e5a6dcd18837a43bf7549f32803", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "86feddc589e8983a7e6fd6c81803ad4442020dcf3d019fec9c57c799cb88d52a"}
+  ]
+}

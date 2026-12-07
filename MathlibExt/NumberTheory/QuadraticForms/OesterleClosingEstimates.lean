@@ -20,17 +20,17 @@ In the last step of Oesterlé's proof of the Goldfeld–Oesterlé class number b
 pp. 318–319), the constants `α₅` and `α₆` must satisfy `α₆ > 0` and `α₅/α₆ ≤ 1 + c₇(λ)`, with
 `c₇(λ) → 0` as `λ → ∞`, whenever `d ≥ e^{λh}`. Here `U = (√d/2)^{1/m}` with
 `1 ≤ m ≤ √(h/2) + 1`, `V = (d/4)^{1/h}`, and `P` is a set of primes with at most `log₂ h + 1`
-elements; for a fundamental discriminant `-d` with class number `h`, `m` is Oesterlé's parameter
-of §3.5 and `P` is his `P(d)`, the primes dividing `d` other than the largest one. This file shows
-that six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P`:
+elements; these bounds on `m` and `P` are hypotheses. The intended application takes, for a
+fundamental discriminant `-d` with class number `h`, Oesterlé's parameter `m` of §3.5 and his
+`P(d)`, the primes dividing `d` other than the largest one; that they satisfy these bounds is not
+shown here. This file shows that six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`,
+`m` and `P`:
 
 * three terms of `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅) h/√d`, where
   `α₁ = (1 + h/U)(1 + V⁻¹)/(1 - V⁻¹)`: `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`;
 * in `α₆`, the term `∏_{p ∈ P} (1 - p^{-1/4})^{-2} (log d)⁻¹`, without its factor `c₃α₄/|c₁|`;
-* two upper bounds standing in for source terms of `α₆`: `V^{-1/4} log V`, which bounds
-  `α₃ = 4V^{-1/2}(1 - V⁻¹)⁻¹ log V` up to a constant factor, and
-  `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`, standing in for the sum over `P(d)` of
-  `Re(G'_p(1)/G_p(1))` divided by `log d`.
+* the two estimates `|V^{-1/4} log V| ≤ ε` and
+  `|(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)| ≤ ε`.
 
 The other terms of `α₅` and `α₆` (the powers of `V` in `α₁`, `α₂` and `α₄`, and `c₂ (log d)⁻¹`)
 are not treated here. The first four bounds use `exp(-y) y^k ≤ k!` and
@@ -237,12 +237,11 @@ elements. Then each of the following has absolute value at most `ε`:
 
 * `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`, terms of Oesterlé's `α₅` (with `h/U` inside
   `α₁`);
-* `V^{-1/4} log V`, an upper bound standing in, up to a constant factor, for Oesterlé's
-  `α₃ = 4V^{-1/2}(1 - V⁻¹)⁻¹ log V` in `α₆`;
+* `V^{-1/4} log V`, whose absolute value is at most `ε`.
 * `(log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2}`, the product term of `α₆` without its factor
   `c₃α₄/|c₁|`;
-* `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`, an upper bound standing in for the sum over
-  `P(d)` of `Re(G'_p(1)/G_p(1))` in `α₆`, divided by `log d`.
+* the normalised prime sum `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`,
+  whose absolute value is at most `ε`.
 
 So these six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P` subject to
 `d ≥ e^{λh}`; the other terms of `α₅` and `α₆` are not covered. For `M ≤ 0`, `log(dM/U)` is

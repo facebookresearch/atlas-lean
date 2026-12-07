@@ -133,15 +133,6 @@ and `m = 3/2` when `h = 4`), `V = (d/4)^{1/h}` and `P(d)` the set of primes divi
 the largest one. Then `1 ≤ ∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)` with
 `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})` (Oesterlé's (3.5.1)).
 
-The principal form has `a = 1`. The forms with `a(q)` having a prime factor `≥ U` number at most
-`h` and have `a(q) ≥ U`. The others have `U`-smooth `a(q)`; the number of `q` with `a(q) = n` is at
-most the coefficient `b_n` of the reduced-forms series, which is the coefficient `ν_n` of
-`ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2), `reducedFormsCoeffs_eq_nu`), and
-`∑_{n U-smooth} ν_n/n = ∏_{p < U} ∑_k ν(p^k) p^{-k}`, whose factors are `1` at
-inert primes, `1 + 1/p` at ramified primes (all in `P(d)`, the largest prime divisor of `d` being
-`≥ U`), and `(1 + 1/p)/(1 - 1/p) ≤ (1 + V^{-1})/(1 - V^{-1})` at the at most one split prime below
-`U`, which is `≥ V` (Oesterlé's Lemme 1).
-
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.1) and `α₁` (p. 318), with §1.3,
 (1.3.2) (p. 312); the proof is recomputed. -/
