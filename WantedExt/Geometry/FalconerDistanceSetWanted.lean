@@ -9,15 +9,13 @@ LICENSE file in the root directory of this source tree.
 /-
 # Source requests for the Falconer distance threshold
 
-The implemented Euclidean model and elementary laws are upstream. These eight
-source-labelled propositions are private ProofWanted data, not assumed proofs.
-Source specifications are adapted from the retained C34a work by
-`/root/audit_c1a_final`; the supported split is local Codex work by
-`/root/finish_c32_saved`.
+The Euclidean model and the proved planar lower bound are in MathlibExt.
+The remaining source-labelled propositions adapt the C34a catalogue.
 -/
 module
 
-public import MathlibExt.Geometry.FalconerDistanceSet
+public import MathlibExt.Geometry.FalconerDistanceSetLowerBound
+public import MathlibExt.Geometry.FalconerLatticeExamples
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -54,18 +52,6 @@ Source: Guth, Iosevich, Ou, and Wang, arXiv:1808.09346v1, Theorem 1.1, lines 80-
 def guthIosevichOuWang2018PlanarSufficiency : Prop :=
   FalconerDistanceSet.planarThresholdProperty ((5 : ℝ≥0∞) / 4)
 
-/-- **Statement of Falconer's measure-zero distance set examples.** This is the proposition
-that for every integer $d \ge 2$ and every $s$ with $0 \le s \le d/2$, there is a compact set
-$E \subseteq \mathbb{R}^d$ of Hausdorff dimension exactly $s$ whose distance set
-$\{\|x - y\| : x, y \in E\}$ has one-dimensional Lebesgue measure zero.
-
-Source: GIOW, arXiv:1808.09346v1, introduction line 76. Dimensions use actual
-Hausdorff dimension and distance sets use actual one-dimensional Lebesgue measure. -/
-def falconer1985LatticeExamples : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ s : ℝ≥0∞, s ≤ (d : ℝ≥0∞) / 2 →
-    ∃ E : Set (EuclideanSpace ℝ (Fin d)), IsCompact E ∧
-      dimH E = s ∧ volume (FalconerDistanceSet.distanceSet E) = 0
-
 /-- **Statement of the upper bound $3/2$ for the planar distance threshold.** This is the
 proposition that the planar distance threshold, the infimum of all $s \in [0, 2]$ such that
 every compact set $E \subseteq \mathbb{R}^2$ of Hausdorff dimension strictly greater than $s$
@@ -95,16 +81,6 @@ Source: optimization catalogue C34a, GIOW (2018) upper row. -/
 def upperBound_GIOW2018 : Prop :=
   FalconerDistanceSet.planarDistanceThreshold ≤ (5 : ℝ≥0∞) / 4
 
-/-- **Statement of the lower bound $1$ for the planar distance threshold.** This is the
-proposition that the planar distance threshold, the infimum of all $s \in [0, 2]$ such that
-every compact set $E \subseteq \mathbb{R}^2$ of Hausdorff dimension strictly greater than $s$
-has a distance set $\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue measure,
-is at least $1$.
-
-Source: optimization catalogue C34a and GIOW's endpoint lattice examples, line 76. -/
-def lowerBound_Falconer1985 : Prop :=
-  (1 : ℝ≥0∞) ≤ FalconerDistanceSet.planarDistanceThreshold
-
 /-- **Falconer's distance set theorem.** For every integer $d \ge 2$ and every compact set
 $E \subseteq \mathbb{R}^d$ whose Hausdorff dimension is strictly greater than $(d+1)/2$, the
 distance set $\{\|x - y\| : x, y \in E\}$ has positive one-dimensional Lebesgue measure.
@@ -126,14 +102,6 @@ distance set $\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue m
 Source: GIOW, arXiv:1808.09346v1, Theorem 1.1, lines 80-81. -/
 theorem_wanted guthIosevichOuWang2018PlanarSufficiency_holds :
   guthIosevichOuWang2018PlanarSufficiency
-
-/-- **Falconer's measure-zero distance set examples.** For every integer $d \ge 2$ and every
-$s$ with $0 \le s \le d/2$, there is a compact set $E \subseteq \mathbb{R}^d$ of Hausdorff
-dimension exactly $s$ whose distance set $\{\|x - y\| : x, y \in E\}$ has one-dimensional
-Lebesgue measure zero.
-
-Source: GIOW, arXiv:1808.09346v1, endpoint-inclusive lattice report, line 76. -/
-theorem_wanted falconer1985LatticeExamples_holds : falconer1985LatticeExamples
 
 /-- **Falconer's upper bound for the planar distance threshold.** The planar distance
 threshold, the infimum of all $s \in [0, 2]$ such that every compact set
@@ -158,13 +126,5 @@ $\{|x - y| : x, y \in E\}$ of positive Lebesgue measure, is at most $5/4$.
 
 Source: optimization catalogue C34a, GIOW (2018) upper row. -/
 theorem_wanted upperBound_GIOW2018_holds : upperBound_GIOW2018
-
-/-- **Falconer's lower bound for the planar distance threshold.** The planar distance
-threshold, the infimum of all $s \in [0, 2]$ such that every compact set
-$E \subseteq \mathbb{R}^2$ of Hausdorff dimension strictly greater than $s$ has a distance set
-$\{\|x - y\| : x, y \in E\}$ of positive one-dimensional Lebesgue measure, is at least $1$.
-
-Source: optimization catalogue C34a and GIOW, arXiv:1808.09346v1, line 76. -/
-theorem_wanted lowerBound_Falconer1985_holds : lowerBound_Falconer1985
 
 end FalconerDistanceSetWanted

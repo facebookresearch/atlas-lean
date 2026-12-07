@@ -31,7 +31,7 @@ namespace MathlibExt.Geometry.ProjectivelyUniquePolytopesOWR11136Problem019Wante
 Source: G. M. Ziegler (joint work with K. Adiprasito), Polytopes with low-dimensional realization
 spaces, in Discrete Geometry, Oberwolfach Reports 8 (2011), Report 44/2011, pp. 2522-2525, Question
 1, DOI 10.4171/OWR/2011/44. UnsolvedMath record UM-30001891 (`OWR-11136-019`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Question 1 as printed omits "projectively unique" (literally every `d ≥ 2` has infinitely many
 combinatorial types, e.g. `n`-gons); the report's definitions and its answer for `d ≤ 3` (finitely
@@ -55,17 +55,17 @@ def IsPolytopeVertexSet {d : ℕ} (V : Finset (EuclideanSpace ℝ (Fin d))) : Pr
   affineSpan ℝ (V : Set (EuclideanSpace ℝ (Fin d))) = ⊤ ∧
     ConvexIndependent ℝ ((↑) : ↥(V : Set (EuclideanSpace ℝ (Fin d))) → EuclideanSpace ℝ (Fin d))
 
-/-- `F` is the vertex set of a facet of the polytope with vertex set `V`: the points of `V` on
-which some nonzero linear functional attains its maximum over `V`, spanning an affine subspace of
-dimension `d - 1`. -/
+/-- `F` is the vertex set of a facet of the polytope with vertex set `V`: the nonempty set of all
+points of `V` at which some nonzero linear functional attains its maximum over `V`, spanning an
+affine subspace of dimension `d - 1`. Nonemptiness says that the functional attains its bound `c`
+on `V`; without it the empty set would pass for a facet of a segment. In dimension `0` there are no
+facets. -/
 def IsFacetVertexSet {d : ℕ} (V F : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=
-  F ⊆ V ∧ (∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ), ℓ ≠ 0 ∧ (∀ v ∈ V, ℓ v ≤ c) ∧
-    ∀ v ∈ V, (v ∈ F ↔ ℓ v = c)) ∧
+  F ⊆ V ∧ F.Nonempty ∧ (∃ (ℓ : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) (c : ℝ), ℓ ≠ 0 ∧
+    (∀ v ∈ V, ℓ v ≤ c) ∧ ∀ v ∈ V, (v ∈ F ↔ ℓ v = c)) ∧
     Module.finrank ℝ (vectorSpan ℝ (F : Set (EuclideanSpace ℝ (Fin d)))) + 1 = d
 
-/-- `f` is a combinatorial equivalence between the polytopes with vertex sets `V` and `W`: a
-bijection of vertex sets carrying facets exactly onto facets (vertex-facet incidences determine
-the face lattice). -/
+/-- `f` is a bijection of `V` onto `W` carrying facets exactly onto facets (`IsFacetVertexSet`). -/
 def IsCombinatorialEquivalence {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (V W : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=
   Set.BijOn f V W ∧ ∀ F ⊆ V, (IsFacetVertexSet V F ↔ IsFacetVertexSet W (F.image f))

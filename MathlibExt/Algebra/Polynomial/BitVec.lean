@@ -25,8 +25,10 @@ The construction is adapted from `polyW` in
 `eth/proof/variables/VariableBound/Field/Alg.lean` at
 https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5.
 
-Attribution notice: eth, a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section
@@ -159,5 +161,27 @@ theorem monicModulus_natDegree {s : Nat} (g : BitVec s) : g.monicModulus.natDegr
     simpa [toPolynomial] using Polynomial.degree_ofCoeffList_lt
       (g.toBoolListLE.map fun b => if b then (1 : ZMod 2) else 0))).trans
     (Polynomial.natDegree_X_pow s)
+
+/-- The taps word of a monic binary polynomial recovers it as the canonical
+modulus `X^s + taps`: `(f.toBitVec s).monicModulus = f` whenever `f.Monic` and
+`f.natDegree = s`. -/
+theorem monicModulus_toBitVec {s : Nat} (f : Polynomial (ZMod 2))
+    (hf : f.Monic) (hd : f.natDegree = s) :
+    (f.toBitVec s).monicModulus = f := by
+  ext n
+  rw [BitVec.monicModulus, Polynomial.coeff_add, Polynomial.coeff_X_pow,
+    BitVec.coeff_toPolynomial]
+  by_cases hn : n < s
+  · rw [ite_eq_right hn.ne, zero_add, Polynomial.toBitVec,
+      BitVec.getLsbD_cast, BitVec.getLsbD_ofBoolListLE,
+      List.getD_eq_getElem _ _ (by simpa using hn), List.getElem_ofFn,
+      Polynomial.if_decide_eq_one_zmod_two]
+  · by_cases heq : n = s
+    · subst n
+      rw [ite_eq_left rfl, BitVec.getLsbD_of_ge _ _ le_rfl]
+      simp [← hd, hf.coeff_natDegree]
+    · have hsn : s < n := by omega
+      rw [ite_eq_right hsn.ne', BitVec.getLsbD_of_ge _ _ hsn.le]
+      simp [Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt hsn)]
 
 end BitVec

@@ -4,13 +4,7 @@ A *term rewriting system* over a signature $\Sigma$ and a set of variables $V$ i
 
 ## Depends on
 
-- [Terms for unification](../first-order-unification/term.md)
-
-## Expansion
-
-This page becomes ready once these prerequisites are stated:
-
-- N-ary ranked-signature adapter for curried unification (proof prerequisite)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

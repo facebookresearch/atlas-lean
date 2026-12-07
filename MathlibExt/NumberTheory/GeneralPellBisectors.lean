@@ -44,6 +44,17 @@ The fundamental solution of the negative Pell equation and the coordinates of it
 (`MetaMathlibExt.negPellF`, `MetaMathlibExt.negPellG`) satisfy the norm identity
 $f_n^2 - d g_n^2 = (-1)^n$ and the comparison $g_n \le f_n$
 (`MetaMathlibExt.negPellG_le_negPellF`).
+
+## References
+
+- Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+  Rational Slopes*, INTEGERS 24 (2024), Article A111, pp. 1–26. The negative Pell identities
+  used here are Proposition 5, equations (23) and (24), and Proposition 6(a), equations (27)
+  and (28).
+- Thomas Koshy, *Pell and Pell–Lucas Numbers with Applications*, Springer, 2014, §2.4, cited
+  by Hirotsu for Proposition 5.
+- Paulo Ribenboim, *The New Book of Prime Number Records*, Springer, 1996, Chapter 2, IV,
+  cited by Hirotsu for the more general Lucas-sequence formulas behind Proposition 6.
 -/
 
 @[expose] public section
@@ -74,6 +85,25 @@ theorem bisector_slope_equation (a b c : ℝ) (hab : |a| ≠ |b|) (hc : c ≠ 0)
   have h := (div_eq_div_iff (by positivity) (by positivity)).mp hbis
   apply_fun (fun x : ℝ ↦ x ^ 2) at h
   simpa (disch := positivity) only [mul_pow, sq_abs, Real.sq_sqrt] using h
+
+/-- **Symmetries of the bisector equation.** Let $a, b, c$ be real numbers with
+$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1)$. Then the triples $(-a, -b, -c)$ and $(b, a, c)$
+satisfy the same equation, and so does $(a, b, -c^{-1})$ when $c \ne 0$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 2(a)
+(`integers-2024-A111-prop-2`). -/
+theorem bisector_equation_symm (a b c : ℝ)
+    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
+    (c ≠ 0 → (a - -c⁻¹) ^ 2 * (b ^ 2 + 1) = (b - -c⁻¹) ^ 2 * (a ^ 2 + 1)) ∧
+      (-a - -c) ^ 2 * ((-b) ^ 2 + 1) = (-b - -c) ^ 2 * ((-a) ^ 2 + 1) ∧
+      (b - c) ^ 2 * (a ^ 2 + 1) = (a - c) ^ 2 * (b ^ 2 + 1) := by
+  refine ⟨?_, ?_, h.symm⟩
+  · intro hc
+    -- After clearing denominators, the difference is the negative of the original difference.
+    field_simp [hc]
+    linear_combination -h
+  · linear_combination h
 
 -- Squarefreeness is part of the source statement. The sign choice uses only the Pell equations.
 set_option linter.unusedVariables false in
@@ -192,6 +222,32 @@ theorem even_of_abs_sq_sub_mul_sq_zero_mod_eight (d z : ℤ) (hd : d % 8 = 5)
   have hx := Int.sq_emod_eight x
   have hy := Int.sq_emod_eight y
   omega
+
+/-- **Solutions of |x² − dy²| = z are even when d ≡ 1 and z ≡ 4 (mod 8).** Let $d$ and $z$ be
+integers with $d \equiv 1 \pmod 8$ and $z \equiv 4 \pmod 8$. If integers $x$ and $y$ satisfy
+$|x^2 - dy^2| = z$, then $x$ and $y$ are both even.
+
+The paper also assumes $z > 1$; this is not needed. The second sentence of part (c) of the
+paper's lemma, on the fundamental unit, is not formalized.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Lemma 1(c), first sentence
+(`integers-2024-A111-lem-1`). -/
+theorem even_of_abs_sq_sub_mul_sq_four_mod_eight (d z : ℤ) (hd : d % 8 = 1)
+    (hz : z % 8 = 4) (x y : ℤ) (h : |x ^ 2 - d * y ^ 2| = z) : Even x ∧ Even y := by
+  -- The two possible signs have the same residue modulo eight.
+  have emod_eq_four (n : ℤ) (hn : |n| = z) : n % 8 = 4 := by
+    rcases abs_cases n with ⟨hs, _⟩ | ⟨hs, _⟩ <;> rw [hs] at hn <;> omega
+  have hmod := emod_eq_four _ h
+  rw [Int.sub_emod, Int.mul_emod d, hd, one_mul, Int.emod_emod] at hmod
+  -- Of the square residues 0, 1 and 4, only 0 and 4 differ by 4 modulo eight.
+  suffices hxy : Even (x ^ 2) ∧ Even (y ^ 2) by simpa [Int.even_pow] using hxy
+  simp only [Int.even_iff]
+  have h₂ : (2 : ℤ) ∣ 8 := by decide
+  rw [← Int.emod_emod_of_dvd (x ^ 2) h₂, ← Int.emod_emod_of_dvd (y ^ 2) h₂]
+  rcases Int.sq_emod_eight x with hx | hx | hx <;>
+    rcases Int.sq_emod_eight y with hy | hy | hy <;> norm_num [hx, hy] at hmod <;>
+    norm_num [hx, hy]
 
 -- The hypotheses `1 < d`, `Squarefree d` and `z ≠ 0` from the source are not needed.
 set_option linter.unusedVariables false in
@@ -396,6 +452,23 @@ theorem negPell_succ (d n : ℕ) :
       negPellG d (n + 1) = negPellF d n * negPellFundY d + negPellG d n * negPellFundX d := by
   simp [negPellF, negPellG, pow_succ]
 
+/-- **Addition of indices in the negative Pell sequences.** Let $d$ be a natural number, let
+$(X, Y)$ be the solution of $x^2 - d y^2 = -1$ in natural numbers with least positive $Y$, with
+$X = Y = 0$ if there is none, and define integers $f_n, g_n$ by
+$(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$, computed formally with $(\sqrt{d})^2 = d$. Then for all
+natural numbers $i, j$,
+
+$$f_{i+j} = f_i f_j + d g_i g_j, \qquad g_{i+j} = f_i g_j + g_i f_j.$$
+
+The source assumes that $d > 1$ is square-free and that a solution exists; neither is needed.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 6(a), equations (27) and (28). -/
+theorem negPell_add (d i j : ℕ) :
+    negPellF d (i + j) = negPellF d i * negPellF d j + d * negPellG d i * negPellG d j ∧
+      negPellG d (i + j) = negPellF d i * negPellG d j + negPellG d i * negPellF d j := by
+  constructor <;> simp only [negPellF, negPellG, pow_add, Zsqrtd.re_mul, Zsqrtd.im_mul]
+
 /-- **The negative Pell sequences for d = 2 at n = 1.** Let $(X, Y)$ be the solution of
 $x^2 - 2y^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$ and
 $g_n$ be the integers with $(X + Y\sqrt 2)^n = f_n + g_n \sqrt 2$. Then $f_1 = g_1 = 1$.
@@ -408,12 +481,8 @@ theorem negPellF_two_one : negPellF 2 1 = 1 ∧ negPellG 2 1 = 1 := by
 
 namespace negPellG_le_negPellF
 
-/-- The fundamental solution is positive and solves the equation, given an
-integral solution. -/
-private theorem fund {d : ℕ} (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
-    0 < negPellFundY d ∧ 0 < negPellFundX d ∧
-      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
+private theorem fund_spec {d : ℕ} (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
+    0 < negPellFundY d ∧ negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
   obtain ⟨x, y, hxy⟩ := hneg
   have hy0 : y ≠ 0 := by
     rintro rfl
@@ -424,8 +493,15 @@ private theorem fund {d : ℕ} (hd : 1 < d)
     rw [Int.natCast_natAbs, Int.natCast_natAbs, sq_abs, sq_abs]
     exact h1
   have hnat' : x.natAbs ^ 2 + 1 = d * y.natAbs ^ 2 := by exact_mod_cast hnat
-  have hspec := negPellFund_spec (d := d)
-    ⟨y.natAbs, Int.natAbs_pos.mpr hy0, x.natAbs, hnat'⟩
+  exact negPellFund_spec ⟨y.natAbs, Int.natAbs_pos.mpr hy0, x.natAbs, hnat'⟩
+
+/-- The fundamental solution is positive and solves the equation, given an
+integral solution. -/
+private theorem fund {d : ℕ} (hd : 1 < d)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
+    0 < negPellFundY d ∧ 0 < negPellFundX d ∧
+      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
+  have hspec := fund_spec hneg
   refine ⟨hspec.1, ?_, hspec.2⟩
   rcases Nat.eq_zero_or_pos (negPellFundX d) with h0 | hpos
   · exfalso
@@ -511,6 +587,22 @@ private theorem growth {d : ℕ} (hd : 1 < d)
         linarith [hterm]
 
 end negPellG_le_negPellF
+
+/-- **Signed norm of a negative Pell power.** Let $d$ be a natural number for which
+$x^2 - d y^2 = -1$ has an integer solution. Let $(X, Y)$ be its solution with $X \ge 0$ and $Y$
+least positive. For each natural number $n$, define integers $f_n, g_n$ by
+$(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$, computed formally with $(\sqrt{d})^2 = d$. Then
+
+$$f_n^2 - d g_n^2 = (-1)^n.$$
+
+The identity also holds at $d = 1$, where $(X, Y) = (0, 1)$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 5, equation (24). -/
+theorem negPell_norm_of_solvable (d : ℕ)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) :
+    negPellF d n ^ 2 - d * negPellG d n ^ 2 = (-1) ^ n :=
+  negPellG_le_negPellF.norm (negPellG_le_negPellF.fund_spec hneg).2 n
 
 /-- **Comparison of the negative Pell sequences.** Let $d > 1$ be a natural number such that
 $x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its fundamental solution (the one with

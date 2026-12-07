@@ -23,11 +23,12 @@ problem 3-Colourability: NP-complete, with the reference to Barbato and Bezzi (2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.ClusterDeletionWanted
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
@@ -99,12 +98,18 @@ noncomputable def threeColorabilityMonopolarDec :
   | some i => decide (WellFormed i ∧ ThreeColorabilityMonopolarFeasible i)
   | none => false
 
-/-- **3-COLORABILITY OF MONOPOLAR GRAPHS is NP-complete.** Source: Barbato and Bezzi (2021);
-Garey and Johnson (1979), [GT4] (parent problem); ISGCI, class "monopolar". -/
-public theorem_wanted threeColorabilityMonopolar_npComplete :
-    threeColorabilityMonopolarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityMonopolarDec
+/-- **3-COLORABILITY OF MONOPOLAR GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityMonopolar_mem_NP :
+    threeColorabilityMonopolarDec ∈ Cslib.Complexity.NP
+
+/-- **3SAT reduces to 3-COLORABILITY OF MONOPOLAR GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Barbato and Bezzi (2021); Garey and Johnson (1979), [GT4]
+(parent problem); ISGCI, class "monopolar". -/
+public theorem_wanted sat3Dec_polyManyOneRed_threeColorabilityMonopolar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.sat3Dec threeColorabilityMonopolarDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityMonopolar

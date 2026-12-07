@@ -1,0 +1,17 @@
+# Stable matchings with singles
+
+- [Is IR](is-ir.md)
+- [Blocks](blocks.md)
+- [Is IR iff acceptable](is-ir-iff-acceptable.md)
+- [Is IR of is Complete List](is-ir-of-is-complete-list.md)
+- [Exists favorite](exists-favorite.md)
+- [Favorite unique](favorite-unique.md)
+- [Rejects](rejects.md)
+- [Proposal Step](proposal-step.md)
+- [Proposals](proposals.md)
+- [Available](available.md)
+- [Offers](offers.md)
+- [Man favorite iff](man-favorite-iff.md)
+- [Woman favorite iff](woman-favorite-iff.md)
+- [Exists is Stable Single](exists-is-stable-single.md)
+- [Stable matchings with singles](card-le-twice-of-is-stable.md)

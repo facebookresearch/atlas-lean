@@ -17,6 +17,30 @@ import Mathlib.SetTheory.Cardinal.Basic
 
 Hollom and Randall Shaw's graph on the natural numbers refutes Aharoni's conjecture that every
 hypergraph with nonempty edges of bounded size has a strongly minimal vertex cover.
+
+## Record carried over from the retired wanted module
+
+From `WantedExt/Combinatorics/StronglyMinimalCoverOpenGardenProblem690Wanted.lean`:
+
+Source: Open Problem Garden, Strong matchings and covers (node 690; R. Aharoni),
+http://www.openproblemgarden.org/op/strong_matchings_and_covers. UnsolvedMath record UM-00003304
+(`OPG-690`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
+This module states the cover part of the conjecture. Its matching part is the statement
+`boundedEdgesStronglyMaximalMatching` of
+`WantedExt/Combinatorics/StronglyMaximalMatchingAMR29Problem0084Wanted.lean` (EGRES list), refuted
+by Hollom and Randall Shaw, Theorem 1.2; the page's second conjecture (the hypergraph of independent
+sets of a graph, meant as covering the vertex set by independent sets, i.e. strongly minimal
+colourings, refuted by their Theorem 1.5) is not formalized. The hypergraph is encoded as in that
+module: a set `E` of finite edges `Finset V`, with `V` and `E` possibly infinite; cardinalities are
+compared as cardinals. Edges are required to be nonempty: an empty edge meets no set, so a
+hypergraph with an empty edge has no cover at all.
+
+Current location: `WantedExt/Combinatorics/StronglyMaximalMatchingAMR29Problem0084Wanted.lean` has
+since been retired. The matching statement `boundedEdgesStronglyMaximalMatching`, with the
+hypergraph encoding it uses (`IsMatching`, `IsStronglyMaximal`), is now in
+`MathlibExt/Combinatorics/StronglyMaximalMatchingAMR29Problem0084.lean`, where
+`boundedEdgesStronglyMaximalMatching_refuted` refutes it.
 -/
 
 @[expose] public section
@@ -65,15 +89,24 @@ private theorem cover_contains_tail {X : Set ℕ} (h : IsVertexCover doublingEdg
     ((cover_doublingEdges_iff X).mp h u v (by omega) (by omega)).resolve_left hu⟩
 
 /--
-**Aharoni's strongly minimal cover conjecture is false.** There are a type $V$, a set $E$ of
-finite subsets of $V$ (the edges of a hypergraph) and a natural number $k$ such that every edge in
-$E$ is nonempty and has at most $k$ elements, but no strongly minimal cover of $E$ exists. Here a
-cover of $E$ is a set $X \subseteq V$ that meets every edge in $E$, and a cover $X$ is strongly
-minimal if $|X \setminus X'| \le |X' \setminus X|$, as cardinals, for every cover $X'$ of $E$.
+**Negation of Aharoni's strongly minimal cover conjecture, as a statement.** There are a type $V$, a
+set $E$ of finite subsets of $V$ (the edges of a hypergraph) and a natural number $k$ such that
+every edge in $E$ is nonempty and has at most $k$ elements, but no strongly minimal cover of $E$
+exists. Here a cover of $E$ is a set $X \subseteq V$ that meets every edge in $E$, and a cover $X$
+is strongly minimal if $|X \setminus X'| \le |X' \setminus X|$, as cardinals, for every cover $X'$
+of $E$.
 
 Hollom and Randall Shaw (Section 3.4) show that the graph on $\mathbb{N}$ whose edges are the
 pairs $\{u, v\}$ with $2u \le v$ has no strongly minimal vertex cover, so already hypergraphs with
 all edges of size $2$ need not have a strongly minimal cover.
+
+As of 7 December 2026, the Lean statement `boundedEdgesStronglyMinimalCover_refuted` is proved in
+this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). L. Hollom and B. Randall Shaw, “Counterexamples to
+conjectures on strong maximality and minimality”, Electron. J. Combin. 33(2) (2026), #P2.11,
+doi:10.37236/14948, write (abstract): “we construct 3-uniform hypergraphs without strongly maximal
+matchings and without strongly minimal covers”.
 
 Source: Open Problem Garden, Strong
 matchings and covers (node 690; R. Aharoni),

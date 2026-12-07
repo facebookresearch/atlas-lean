@@ -12,7 +12,8 @@ The exact-source consumers reproduce the theorem types from
 `Theorems/Thm_Monoid_CoprodI_isTree_cosetGraph.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0.
 The upstream NOTICE also credits Mathlib and its respective authors under Apache 2.0.
 -/
 
@@ -30,7 +31,7 @@ private theorem exactSource {G : Fin 2 → Type*} [∀ i, Group (G i)] [∀ i, F
       (Fin (1 + H.index - H.index / Nat.card (G 0) - H.index / Nat.card (G 1))) H) :=
   Monoid.CoprodI.nonempty_freeGroupBasis_fin_kuroshRank H hH
 
-theorem exactSourceIsTree {G : Fin 2 → Type*} [∀ i, Group (G i)] :
+private theorem exactSourceIsTree {G : Fin 2 → Type*} [∀ i, Group (G i)] :
     (SimpleGraph.fromRel fun v w : (i : Fin 2) ×
         (Monoid.CoprodI G ⧸ (Monoid.CoprodI.of (M := G) (i := i)).range) =>
         v.1 ≠ w.1 ∧ ∃ g : Monoid.CoprodI G,
