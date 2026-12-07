@@ -1,6 +1,12 @@
 # Pseudorandom Function Constructions
 
 - [Naor–Reingold pseudorandom function](naor-reingold-prf.md)
+- [Bounded Input](bounded-input.md)
+- [Prefix Free Distinguisher](prefix-free-distinguisher.md)
+- [Prefix Free PRFSecure](prefix-free-prfsecure.md)
+- [Append Block](append-block.md)
+- [Extendable](extendable.md)
+- [Extendable prefix-free pseudorandom function](extendable-prefix-free-prf.md)
 - [Prefix-free pseudorandom function](prefix-free-pseudorandom-function.md)
 - [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-a-prf.md)
 - [Several independent keys of a pseudorandom function](multi-key-prf-hybrid.md)
