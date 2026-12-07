@@ -14,7 +14,9 @@ A sharper form holds for every $n$: $H(p) \ge (n - 1)(1 - 2\delta)$. The mass of
 
 Two related facts follow from the chain rule $H(X, Y) = H(X) + H(Y \mid X)$: truncating a distribution on $\{0,1\}^m$ to its first $k \le m$ bits lowers its entropy by at most $m - k$, since the dropped bits have conditional entropy at most $m - k$; and appending $k$ independent uniform bits raises it by exactly $k$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Shannon entropy](../shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
 - [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)

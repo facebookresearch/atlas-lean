@@ -64991,6 +64991,7 @@
 "InformationTheory.quantizedConditionalEntropy_singleton": "8977490efe7b457c",
 "InformationTheory.selfInformationNatsZeroExtension": "c7b5b7d050a9c716",
 "InformationTheory.shannonEntropy": "e2c5c7686eb3408e",
+"InformationTheory.shannonEntropyLowerBoundOfDistanceToUniform": "1c61f83e9331c55e",
 "InformationTheory.shannonEntropyNats": "4fc5033e125ba3e7",
 "InformationTheory.shannonEntropyNats_eq_mul_log_two": "6978388dfa785d5a",
 "InformationTheory.shannonEntropyNats_eq_sum_mul_selfInformation": "09b0f260d4b16044",
