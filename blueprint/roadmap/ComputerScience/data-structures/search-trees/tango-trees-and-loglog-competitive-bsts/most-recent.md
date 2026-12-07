@@ -1,3 +1,4 @@
 # Most Recent
 
-Accesses are listed oldest first; only accesses in this node's subtree are considered.
+The most recent access lying in the subtree of the node at an address, if any; accesses are
+listed oldest first.

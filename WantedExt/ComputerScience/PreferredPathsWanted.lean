@@ -20,13 +20,16 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.BinarySearchTree.PreferredPaths
 
-/-- Root-to-node addresses use `false` for left and `true` for right. -/
+/-- The path code of the node at a root-to-node address (`false` = left, `true` = right): the root
+has code 1, and an address whose first step is left (right), followed by an address `a`, has code
+`2c` (`2c + 1`), where `c` is the code of `a`. -/
 def addressIndex : List Bool → PosNum
   | [] => .one
   | false :: address => .bit0 (addressIndex address)
   | true :: address => .bit1 (addressIndex address)
 
-/-- Breadth-first numbering starts at one, with children numbered `2*i` and `2*i+1`. -/
+/-- The breadth-first index of the node at an address: the root is 1, and the left and right
+children of the node with index `i` have indices `2i` and `2i + 1`. -/
 def heapIndex (address : List Bool) : ℕ :=
   address.foldl (fun i right => 2 * i + if right then 1 else 0) 1
 
@@ -44,7 +47,9 @@ def rightRegion {n : ℕ} (P : BinaryTree (Fin n)) (address : List Bool) : Set (
 
 /-- A complete BST on all keys: occupied breadth-first positions are exactly `1, …, n`,
 each key occurs once, and left/right descendants are strictly smaller/larger than their root.
-`Fin n` represents the source's `[n]` by `key ↦ key.val + 1`. -/
+`Fin n` represents the source's `[n]` by `key ↦ key.val + 1`. Demaine, Harmon, Iacono and
+Pătraşcu (FOCS 2004, Sec. 2) take the reference tree perfect, with `n` one less than a power of
+two. -/
 def IsReferenceTree {n : ℕ} (P : BinaryTree (Fin n)) : Prop :=
   (∀ address, (P.get (addressIndex address)).isSome ↔ heapIndex address ≤ n) ∧
   (∀ key, ∃! address, P.get (addressIndex address) = some key) ∧
@@ -52,7 +57,8 @@ def IsReferenceTree {n : ℕ} (P : BinaryTree (Fin n)) : Prop :=
     (∀ x ∈ subtreeKeys P (address ++ [false]), x < key) ∧
     (∀ x ∈ rightRegion P address, key < x))
 
-/-- Accesses are listed oldest first; only accesses in this node's subtree are considered. -/
+/-- The most recent access lying in the subtree of the node at an address, if any; accesses are
+listed oldest first. -/
 noncomputable def mostRecent {n : ℕ} (P : BinaryTree (Fin n))
     (history : List (Fin n)) (address : List Bool) : Option (Fin n) := by
   classical
