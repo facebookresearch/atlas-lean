@@ -56,12 +56,13 @@ with constant magnitude. Below `kJ` there is a growing mode with frequency `iγ`
 `2π / ‖k‖` exceeds the Jeans length `lambdaJ = 2π / kJ = sqrt (πcₛ² / (Gρ₀))`. The Jeans mass in the
 convention `MJ = (4/3)πρ₀lambdaJ³` equals `(4/3)πρ₀ (πcₛ² / (Gρ₀))^(3/2)`, with real exponent.
 
-The Jeans swindle discards the background potential: a zero background potential is inconsistent
-with the background Poisson equation when `ρ₀ ≠ 0`. Only the perturbation Poisson equation is
-imposed here. The plane waves are smooth, so their ordinary derivatives express the PDEs.
+The background potential is set to zero (the Jeans swindle), and only the perturbation Poisson
+equation is imposed.
 
 Source: MIT OpenCourseWare, *8.902 Astrophysics II*, Fall 2004, lecture notes, Section 1.12,
-“Stability: Jeans mass and spiral structure”, Eqs. (1.174)–(1.186).
+“Stability: Jeans mass and spiral structure”, Eqs. (1.174)–(1.186), for the perturbation equations,
+the scalar dispersion relation and the length and mass convention; the notes do not construct the
+vector amplitudes for the converse direction.
 https://ocw.mit.edu/courses/8-902-astrophysics-ii-fall-2004/ -/
 public theorem_wanted jeans_instability (G ρ₀ cₛ : ℝ) (hG : 0 < G) (hρ₀ : 0 < ρ₀)
     (hcₛ : 0 < cₛ) (k : EuclideanSpace ℝ (Fin 3)) (hk : k ≠ 0) (ω C : ℂ) (hC : C ≠ 0) :
