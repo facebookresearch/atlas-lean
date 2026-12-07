@@ -22829,6 +22829,7 @@
   "WantedExt/Biology/Biophysics/ToricDynamicalSystemsWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/Biophysics/WeaklyReversiblePositiveSteadyStateWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Weakly reversible deficiency-zero realizations"},
   "WantedExt/Biology/BlackSigatokaBackwardBifurcationWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Backward bifurcation from mate-limited spore production", "folder": "backward-bifurcation-from-mate-limited-spore-production"},
+  "WantedExt/Biology/BlahutArimotoContinuousOutputsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "First passage under signal inactivation"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/BoltzmannFluxDistributionWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
   "WantedExt/Biology/BronchialMucusBalanceWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
