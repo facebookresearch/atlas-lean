@@ -14,7 +14,12 @@ Empirically, almost all MAAs found in random networks, and all those obtained fr
 
 ## Depends on
 
-- [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors.md)
+- [Trap spaces do not depend on the update scheme](trap-spaces-do-not-depend-on-the-update-scheme.md)
+- [Every trap space contains an attractor](every-trap-space-contains-an-attractor.md)
+- [MAA's least subspace is not a minimal trap space](maa-s-least-subspace-is-not-a-minimal-trap-space.md)
+- [Acyclic or single-sign networks have no MAAs](acyclic-or-single-sign-networks-have-no-maas.md)
+- [Cycle-sign path condition excludes MAAs](cycle-sign-path-condition-excludes-maas.md)
+- [L-cuttable Boolean networks have no MAAs](l-cuttable-boolean-networks-have-no-maas.md)
 
 ## Expansion
 
