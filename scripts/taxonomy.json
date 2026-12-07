@@ -27467,6 +27467,7 @@
   "WantedExt/ComputerScience/AggregateSignatureBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "WantedExt/ComputerScience/AjtaiRelaxedBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
+  "WantedExt/ComputerScience/AttackerKnowledgeWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
   "WantedExt/ComputerScience/BM25TermWeightWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/BestResponseCalibrationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
   "WantedExt/ComputerScience/BidirectionalTypingWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Type checking for the simply typed lambda calculus"},
