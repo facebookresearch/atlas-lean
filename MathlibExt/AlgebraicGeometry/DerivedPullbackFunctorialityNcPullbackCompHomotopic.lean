@@ -587,6 +587,21 @@ public theorem ncPullback_comp_homotopic {X Y Z : Prestack k} (f : X ⟶ Y) (g :
   rw [pullbackOf_comp] at ⊢
   exact hhom
 
+/-- Let `f : X ⟶ Y` be a map of prestacks over a commutative ring `k`, with fixed injectively
+fibrant replacements of the negative-cyclic cochain diagrams on affine families of `Y` and `X`
+(`GY` and `GX`). If two maps `ℓ` and `ℓ'` from the reindexed replacement on `Y` to the
+replacement on `X` both extend the augmentation on `X` along the reindexed augmentation on `Y`
+(`IsNCPullbackLift`), their induced maps of limits `ncPullbackOf f GY GX ℓ` and
+`ncPullbackOf f GY GX ℓ'` are cochain homotopic. -/
+public theorem
+    _root_.WantedExt.AlgebraicGeometry.DerivedPullbackFunctorialityWanted.ncPullbackOf_homotopic
+    {X Y : Prestack k} (f : X ⟶ Y)
+    (GY : GlobalNCModel D p NC Y) (GX : GlobalNCModel D p NC X)
+    {ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
+    (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
+    Nonempty (Homotopy (ncPullbackOf f GY GX ℓ) (ncPullbackOf f GY GX ℓ')) :=
+  pullbackOf_homotopic f hℓ hℓ'
+
 end NC
 
 end MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic

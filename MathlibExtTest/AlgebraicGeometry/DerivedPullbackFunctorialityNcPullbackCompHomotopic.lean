@@ -9,11 +9,12 @@ module
 
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
 import Mathlib.Algebra.Homology.Homotopy
+import Mathlib.Algebra.Homology.HomotopyCategory
 
 /-!
-# Corollaries of NC pullback composition up to homotopy
+# Corollaries of global negative-cyclic pullback homotopies
 
-Symmetry of the composition homotopy and homotopy for triple composites.
+Symmetry and triple composition, and independence of the lift in the cochain homotopy category.
 -/
 
 @[expose] public section
@@ -25,10 +26,12 @@ namespace MathlibExtTest.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbac
 open _root_.CategoryTheory
 open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 open MathlibExt.AlgebraicGeometry.DerivedPrestackMapping
+open MathlibExt.AlgebraicGeometry.DerivedAffineFamilies (reindex)
 open MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
 open MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
 open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
 open MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
+open WantedExt.AlgebraicGeometry.DerivedPullbackFunctorialityWanted (ncPullbackOf_homotopic)
 
 universe u
 
@@ -54,5 +57,17 @@ theorem comp_homotopic_triple {W X Y Z : Prestack k} (f : W ⟶ X) (g : X ⟶ Y)
   obtain ⟨H1⟩ := ncPullback_comp_homotopic (f ≫ g) h GW GY GZ
   obtain ⟨H2⟩ := ncPullback_comp_homotopic f g GW GX GY
   exact ⟨H1.trans (H2.compLeft (ncPullback h GZ GY))⟩
+
+-- The chosen lift and an arbitrary compatible lift agree in the cochain homotopy category.
+example {X Y : Prestack k} (f : X ⟶ Y)
+    (GY : GlobalNCModel D p NC Y) (GX : GlobalNCModel D p NC X)
+    {ℓ : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
+    (hℓ : IsNCPullbackLift f GY GX ℓ) :
+    (HomotopyCategory.quotient (ModuleCat.{u + 1} k) (.up ℤ)).map (ncPullback f GY GX) =
+      (HomotopyCategory.quotient (ModuleCat.{u + 1} k) (.up ℤ)).map
+        (ncPullbackOf f GY GX ℓ) := by
+  rw [ncPullback_eq_ncPullbackOf]
+  obtain ⟨H⟩ := ncPullbackOf_homotopic f GY GX (ncPullbackLift_spec f GY GX) hℓ
+  exact HomotopyCategory.eq_of_homotopy _ _ H
 
 end MathlibExtTest.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
