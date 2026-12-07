@@ -24,7 +24,9 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.HardyWeinberg
 open scoped ENNReal BigOperators
 
-/-- State `true` is HBD and state `false` is non-HBD. -/
+/-- The two-state law with mixing coefficient ρ: mass ρ on the HBD state (`true`) and 1 − ρ on
+the non-HBD state (`false`); it is the law redrawn after a coancestry change and the stationary
+law. -/
 noncomputable def stateMass (ρ : unitInterval) (s : Bool) : ℝ :=
   if s then (ρ : ℝ) else 1 - (ρ : ℝ)
 
@@ -46,7 +48,11 @@ noncomputable def pathMass (n : ℕ) (d : ℕ → ℝ) (R : ℝ) (ρ : unitInter
     (s : Fin (n + 1) → Bool) : ℝ :=
   stateMass ρ (s 0) * ∏ j : Fin n, transition R ρ (d j) (s j.castSucc) (s j.succ)
 
-/-- Forward weights for observations at markers numbered from zero. -/
+/-- Forward weights for observations at markers numbered from zero:
+$\alpha_0(t) = \pi(t)\, e_0(t, g_0)$ and
+$\alpha_{k+1}(t) = e_{k+1}(t, g_{k+1}) \sum_s \alpha_k(s)\, T_{d_k}(s, t)$, where
+$\pi = (\rho, 1 - \rho)$, $T_d$ is the 1R transition matrix for distance $d$ and $e_m$ is the
+emission law at marker $m$. -/
 noncomputable def forward {A : Type*} (d : ℕ → ℝ) (R : ℝ) (ρ : unitInterval)
     (p : ℕ → PMF A) (g : ℕ → Sym2 A) : ℕ → Bool → ℝ
   | 0, t => stateMass ρ t * (emission (p 0) t (g 0)).toReal
@@ -58,7 +64,8 @@ noncomputable def likelihood {A : Type*} (n : ℕ) (d : ℕ → ℝ) (R : ℝ)
     (ρ : unitInterval) (p : ℕ → PMF A) (g : ℕ → Sym2 A) : ℝ :=
   ∑ t : Bool, forward d R ρ p g n t
 
-/-- Parameters over which numerical maximum-likelihood fitting is performed. -/
+/-- The parameter set {(R, ρ) : R > 0, 0 < ρ < 1} over which the likelihood is maximised
+numerically. -/
 def fittingDomain : Set (ℝ × unitInterval) :=
   {θ | 0 < θ.1 ∧ 0 < (θ.2 : ℝ) ∧ (θ.2 : ℝ) < 1}
 
