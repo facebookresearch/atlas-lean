@@ -12,11 +12,10 @@ scale priors, gamma precision priors, and multiplicative-gamma shrinkage. `Gon` 
 covariate designs; `Gnn` uses the kriged factors `Kno * K⁻¹ * F`. Measured entries are selected by
 `observations`; the law of `Gon` and `Gnn` given them is `posteriorPredictionLaw`.
 
-The finite dimensions and positive parameters ensure proper Gaussian and gamma laws. `K` is
-positive definite, so its inverse is an ordinary inverse. Gamma arguments are shape and rate;
+`K` is positive definite, and the scale, precision and increment parameters are positive.
+Gamma arguments are shape and rate;
 `δshape` and `δrate` specify the increment priors without asserting realized monotonic shrinkage.
 The source instance is `δshape r = if r.val = 0 then α₁ else α₂` and
 `δrate r = if r.val = 0 then β₁ else β₂`, with all four parameters positive.
 The index map `group` specifies scale sharing: `s = L` and `group l r = l` gives the shared
-`σ²_l` convention; distinct groups give `σ²_lk`. The paper fits the posterior by Gibbs sampling;
-no convergence or computational-efficiency claim is part of this model specification.
+`σ²_l` convention; distinct groups give `σ²_lk`.
