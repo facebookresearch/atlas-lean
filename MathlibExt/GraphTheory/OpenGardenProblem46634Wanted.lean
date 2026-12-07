@@ -23,7 +23,8 @@ claim that `15` is attained is part of the preprint's claim and is not formalize
 
 Planarity is the shared straight-line planarity predicate `SimpleGraph.IsPlanar` of `MathlibExt`
 (a crossing-free straight-line drawing). For finite simple graphs, planarity is equivalent to
-admitting an injective crossing-free straight-line drawing (István Fáry, 1948). An induced forest is a vertex set whose induced subgraph is acyclic.
+admitting an injective crossing-free straight-line drawing (István Fáry, 1948).
+An induced forest is a vertex set whose induced subgraph is acyclic.
 -/
 module
 
