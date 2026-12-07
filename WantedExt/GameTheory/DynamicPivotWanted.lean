@@ -29,10 +29,13 @@ abbrev OthersState {ι : Type*} (Θ : ι → Type*) (i : ι) := ∀ j : {j // j 
 def restrictState {ι : Type*} {Θ : ι → Type*} (i : ι) (s : State Θ) :
     OthersState Θ i := fun j => s j.1
 
-/-- Chronological history of actual states, reported states, and allocations. -/
+/-- The history of length `t`: the actual states, reported states and allocations of periods
+`0, …, t - 1`, in order. -/
 abbrev History (S A : Type*) (t : ℕ) := Fin t → S × S × A
 
-/-- Full-information behavioral policies may also retain their public reports. -/
+/-- A policy chooses, in each period `t`, a random pair (report profile, allocation) by a Markov
+kernel from the length-`t` history of actual states, reports and allocations and the actual
+current state. -/
 structure AllocationPolicy (S A : Type*) [MeasurableSpace S] [MeasurableSpace A] where
   kernel : ∀ t, Kernel (History S A t × S) (S × A)
   markov : ∀ t, IsMarkovKernel (kernel t)
@@ -75,7 +78,8 @@ instance nextKernel_markov {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
       (x.1.2, x.2.2)) (by fun_prop))) (measurable_nextHistory t)
   infer_instance
 
-/-- The law of the actual state, report, and allocation after `n` further periods. -/
+/-- From a length-`t` history and the actual current state, the law of the actual state, report
+profile and allocation `n` periods later under the policy `π`. -/
 noncomputable def periodLaw {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (K : Kernel (S × A) S) (π : AllocationPolicy S A) :
     (n t : ℕ) → Kernel (History S A t × S) (S × S × A)
@@ -130,7 +134,9 @@ noncomputable def stationaryPolicy {S A : Type*} [MeasurableSpace S] [Measurable
     (measurable_snd.prodMk (hα.comp measurable_snd))
   markov _ := inferInstance
 
-/-- An agent sees public reports and allocations, its own past states, and its current state. -/
+/-- A reporting strategy of agent `i` chooses, in each period, a random report of its state by a
+Markov kernel from the past public reports and allocations, its own past states and its current
+state. -/
 structure ReportingStrategy {ι A : Type*} (Θ : ι → Type*)
     [∀ i, MeasurableSpace (Θ i)] [MeasurableSpace A] (i : ι) where
   kernel : ∀ t, Kernel ((Fin t → State Θ × A) × (Fin t → Θ i) × Θ i) (Θ i)
@@ -177,7 +183,9 @@ noncomputable def qWelfare {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
     (K : Kernel (S × A) S) (δ : ℝ) (w : S → A → ℝ) (W : S → ℝ)
     (s : S) (a : A) : ℝ := w s a + δ * ∫ s', W s' ∂K (s, a)
 
-/-- Current externality and the discounted difference of without-agent continuation welfare. -/
+/-- Agent `i`'s payment at the report profile `s`: the others' welfare at the allocation
+`αWithout i` chosen without `i` minus their welfare at `α s`, plus `δ` times the difference of
+the expected values of `WWithout i` at the others' next state after those two allocations. -/
 noncomputable def pivotPayment {ι A : Type*} {Θ : ι → Type*}
     [Fintype ι] [DecidableEq ι] [∀ i, MeasurableSpace (Θ i)] [MeasurableSpace A]
     (v : ∀ i, Θ i → A → ℝ) (N : ∀ i, Kernel (OthersState Θ i × A) (OthersState Θ i))
@@ -194,8 +202,8 @@ noncomputable def pivotPayment {ι A : Type*} {Θ : ι → Type*}
 Econometrica, 2010; Parkes and Singh, *An MDP-Based Approach to Online Mechanism Design*,
 2003; Parkes, *Online Mechanisms*, in *Algorithmic Game Theory*, 2007).
 
-There are finitely many agents and allocations, and nonempty standard Borel private state
-spaces. Priors and allocation-dependent Markov kernels are fixed, common-knowledge data.
+There are finitely many agents, a finite nonempty set of allocations, a discount factor
+`0 < δ < 1`, and nonempty standard Borel private state spaces. Priors and allocation-dependent Markov kernels are fixed, common-knowledge data.
 The product equations express independence. Expected absolute value flows are uniformly
 bounded over periods and policies for the independent prior and for each starting profile;
 the bound may depend on that profile. Valuations need not be uniformly bounded over states.
@@ -203,8 +211,7 @@ Measurability is the usual condition needed to define the stochastic model and i
 
 Optimal welfare is the supremum of expected discounted welfare over full-information
 behavioral policies. Efficient stationary policies attain it and solve the integral Bellman
-equations. The imported finite-state MDP value iteration is not applied to general state
-spaces; the imported VCG welfare definitions supply the finite-agent welfare aggregation.
+equations.
 
 Payments use reports, while transitions and value flows use actual states. At every history
 and actual current profile, truthfulness against truthful opponents is optimal among all
