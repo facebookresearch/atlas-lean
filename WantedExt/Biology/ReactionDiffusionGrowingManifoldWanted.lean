@@ -86,9 +86,9 @@ def tangentProjection {M : Type*} [TopologicalSpace M]
   ∑ i, inner ℝ w (mvfderiv (𝓡∂ 2) (s.embedding t) p (b i)) •
     mvfderiv (𝓡∂ 2) (s.embedding t) p (b i)
 
-/-- Eulerian differentiation on a moving surface follows its normal velocity.
-For an ambient extension this includes the normal-velocity derivative, so no choice
-of extension with vanishing normal derivative is required. -/
+/-- Eulerian differentiation on a moving surface follows its normal velocity: for an ambient
+extension h it is the time derivative of h at the surface point plus the derivative of h along
+the normal part of the surface velocity. -/
 def eulerianDerivative {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace 2) M] [IsManifold (𝓡∂ 2) ∞ M]
     (s : GrowingSurface M) (h : ℝ → Ambient → ℝ) (t : ℝ) (p : M) : ℝ :=
@@ -179,8 +179,8 @@ almost everywhere; periodic seams and collapsed centres need not be physical bou
 
 The surface is represented by a fixed material manifold and a moving embedding. Smooth
 extensions of the parametrization and classical ambient extensions of the concentrations
-implement derivatives up to the domain boundary. Eulerian differentiation uses normal
-surface motion, making the statement independent of normal derivatives of those extensions.
+implement derivatives up to the domain boundary. Eulerian differentiation uses the normal motion
+of the surface.
 Time derivatives at zero are right derivatives. A material unit normal is the normalized
 pull-back of a physical conormal covector; it is asserted to point outward in the rectangle.
 
@@ -188,6 +188,12 @@ The ellipse specialization includes its polar determinant, Cartesian anisotropic
 and boundary flux, and the isotropic disk equation and polar radial Neumann condition.
 Positive ellipse axes are the lengths of its semiaxes; no positivity of the concentrations
 or orthogonality of the general coordinates is required.
+
+The credited equations of Section 2 do not state the pulled-back boundary condition or the
+coordinate normal, the identification of the edge alpha = 1 as the boundary, the Cartesian form
+of the ellipse system and of its boundary condition, the disk equation with the Cartesian
+Laplacian, or the radial Neumann condition; Equation 17 as printed omits the diffusion
+coefficients delta_1, delta_2 that Equations 6 and 25 carry.
 
 Source: A. L. Krause, M. A. Ellis and R. A. Van Gorder, "Influence of curvature, growth,
 and anisotropy on the evolution of Turing patterns on growing manifolds", Bulletin of
