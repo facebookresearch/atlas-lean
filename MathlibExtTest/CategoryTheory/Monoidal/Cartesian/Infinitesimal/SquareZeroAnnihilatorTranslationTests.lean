@@ -123,8 +123,13 @@ private def outside : Bool ⟶ D :=
 example : CartesianMonoidalCategory.lift outside d ≫ multiply R ≠
     CartesianMonoidalCategory.toUnit Bool ≫ zero R := by
   intro h
-  have hm := (annihilatorFibre_condition R outside d).1 h
-  have hm' := congrArg (fun f : Bool ⟶ R ↦ f false) hm
+  have hcoord := congrArg (fun f : Bool ⟶ D ↦ f ≫ ι R) h
+  have hproduct : (CartesianMonoidalCategory.lift outside d ≫ multiply R) ≫ ι R =
+      (outside ≫ ι R) * (d ≫ ι R) := by
+    rw [Category.assoc, multiply_ι, MonObj.comp_mul]
+    simp
+  rw [hproduct, toUnit_zero_ι] at hcoord
+  have hm' := congrArg (fun f : Bool ⟶ R ↦ f false) hcoord
   change (outside ≫ ι R) false * (d ≫ ι R) false = 0 at hm'
   have ho : (outside ≫ ι R) false = other :=
     congrArg (fun f : Bool ⟶ R ↦ f false) (firstOrderInfinitesimals.lift_ι _ _)
