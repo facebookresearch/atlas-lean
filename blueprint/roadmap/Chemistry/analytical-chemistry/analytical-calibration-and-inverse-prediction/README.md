@@ -1,5 +1,7 @@
 # Analytical calibration and inverse prediction
 
+- [Inverse calibration error budget](inverse-calibration-error-budget/README.md)
+
 ## Gauss-Markov unbiasedness and BLUE
 
 - [Expectation of an affine map of mean-zero errors](expectation-const-add-mul-vec.md)

@@ -45,8 +45,9 @@ for every natural number `n` that is a unit of `O`. This file shows:
 * `MathlibExt.Algebra.Module.Torsion.TateModule.linearEquivOfLevels`: compatible isomorphisms of the
   torsion levels `A[p^n] ≃+ B[p^n]` give a `ℤ_p`-linear isomorphism of Tate modules.
 
-Bijectivity compares the injective reduction map with the count `#W(K)[n] = n²` over an
-algebraically closed field (`WeierstrassCurve.card_torsion_of_isAlgClosed`).
+Bijectivity compares the injective reduction map with the count `#W(K)[n] = n²` for `n`
+invertible in `O`, over an algebraically closed field
+(`WeierstrassCurve.card_torsion_of_isAlgClosed`).
 
 ## References
 
@@ -57,7 +58,8 @@ algebraically closed field (`WeierstrassCurve.card_torsion_of_isAlgClosed`).
   of rank `2` with `T_ℓ E / ℓ^n T_ℓ E ≃ E(k)_{ℓ^n}`), and Chapter V, §8,
   proof of Proposition 8.3, p. 224 (for an elliptic curve `E` over `ℚ` with good reduction `E_p`
   at a prime `p ≠ ℓ`, the reduction map `P ↦ P̄` induces an isomorphism `T_ℓ E → T_ℓ E_p`, and a
-  Frobenius element at `p` and the Frobenius of `𝔽_p` have the same action on `T_ℓ E`).
+  Frobenius element at `p` and the arithmetic Frobenius `x ↦ x^p` on the algebraic closure of
+  `𝔽_p` have the same action on `T_ℓ E`).
 -/
 
 public section

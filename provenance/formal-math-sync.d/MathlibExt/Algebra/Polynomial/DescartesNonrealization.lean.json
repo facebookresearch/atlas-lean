@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/DescartesNonrealization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c555a5586e753e855fcaa6741f59c1bbf3443ad687a339a2832c17f3a9321cb6", "rationale": "Move the four predicates from WantedExt/Algebra/DescartesSignPatternRealizabilityAMR21Problem0012Wanted.lean without changing their definitions and replace the deferred result with a proof of the degree-nine counterexample."}
+  ]
+}

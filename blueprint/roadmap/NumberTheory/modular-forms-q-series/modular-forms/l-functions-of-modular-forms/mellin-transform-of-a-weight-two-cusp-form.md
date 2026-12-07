@@ -1,7 +1,7 @@
 # Mellin transform of a weight-two cusp form
 
-Let $N$ be a natural number and let $f \in S_2(\Gamma_0(N))$ be a [cusp form](../cusp-form.md)
-of weight $2$ for [$\Gamma_0(N)$](../congruence-subgroup-gamma0.md), with
+Let $N$ be a natural number and let $f \in S_2(\Gamma_0(N))$ be a [cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-form.md)
+of weight $2$ for [$\Gamma_0(N)$](../modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), with
 $q$-expansion coefficients $a_n$, so that $f(z) = \sum_{n \ge 1} a_n e^{2\pi i n z}$, and let
 $L(f, s) = \sum_{n \ge 1} a_n n^{-s}$. If $s \in \mathbb{C}$ satisfies $\operatorname{Re}(s) > 0$ and
 $\sum_{n \ge 1} \lvert a_n \rvert n^{-\operatorname{Re}(s)}$ converges, then the integral $\int_0^\infty f(it) \, t^{s-1} \, dt$

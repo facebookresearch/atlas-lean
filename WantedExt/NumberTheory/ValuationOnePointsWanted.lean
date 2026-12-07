@@ -17,6 +17,8 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import MathlibExt.NumberTheory.ValuationOnePoints
 public import MathlibExt.NumberTheory.ValuationOnePointsCardCommonLiftPadicValOfGradientsIndependent
+public import MathlibExt.NumberTheory.ValuationOnePointsUnivariate
+public import MathlibExt.NumberTheory.ValuationOnePointsSumExpectationDistinctTuplesEq
 
 /-!
 # Points of valuation 1 for a polynomial in two variables
@@ -38,18 +40,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Few residues modulo $p^2$ with valuation above one.** Let $g \in \mathbb{Z}[x]$ be a
-non-zero polynomial of degree $d$ with non-zero discriminant. Then there is a natural number $P$
-such that for every prime $p \ge P$, at most $d$ integers $x$ with $0 \le x < p^2$ satisfy
-$p^2 \mid g(x)$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Corollary 1
-(`integers-2026-A82-cor-1`). -/
-public theorem_wanted card_padicVal_gt_one_le_natDegree (g : Polynomial ℤ) (hg : g ≠ 0)
-    (hdisc : g.discr ≠ 0) :
-    ∃ P : ℕ, ∀ p : ℕ, p.Prime → P ≤ p →
-      ((Finset.range (p ^ 2)).filter fun x : ℕ => (p : ℤ) ^ 2 ∣ g.eval (x : ℤ)).card ≤ g.natDegree
 
 /-- **Common lifts of two points with dependent gradients.** Let $p$ be a prime, let
 $f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $(r_1, s_1)$ and
@@ -108,19 +98,6 @@ public theorem_wanted card_common_lift_padicVal_of_gradients_dependent {p : ℕ}
     (rankOne → n₁ = p * (p - 1) ∧ n₂ = 0 ∧ n₃ = p) ∧
       (¬ rankOne → n₁ = p * (p - 2) ∧ n₂ = p ∧ n₃ = 0)
 
-/-- **Points of $C_f(\mathbb{F}_p)$.** For $f \in \mathbb{Z}[x, y]$ and a natural number $p$,
-$C_f(\mathbb{F}_p)$ is the set of pairs $(r, s)$ of natural numbers with $r, s < p$ such that $p$
-divides $f(r, s)$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 1 (definition of
-`C_f(𝔽_p)` and `m = |C_f(𝔽_p)|`). -/
-public noncomputable def valuationCurvePoints (f : MvPolynomial (Fin 2) ℤ) (p : ℕ) :
-    Finset (ℕ × ℕ) := by
-  classical exact
-    (Finset.range p ×ˢ Finset.range p).filter fun rs : ℕ × ℕ =>
-      (p : ℤ) ∣ MvPolynomial.eval ![(rs.1 : ℤ), rs.2] f
-
 /-- **$C_f(\mathbb{F}_p)$ has at most $p^2$ points.** For every $f \in \mathbb{Z}[x, y]$ and
 every natural number $p$, the set $C_f(\mathbb{F}_p)$ of pairs $(r, s)$ of natural numbers with
 $r, s < p$ such that $p$ divides $f(r, s)$ has at most $p^2$ elements.
@@ -134,53 +111,6 @@ public theorem valuationCurvePoints_card_le (f : MvPolynomial (Fin 2) ℤ) (p : 
   unfold valuationCurvePoints
   refine (Finset.card_filter_le _ _).trans ?_
   simp [Finset.card_product, sq]
-
-/-- **Valuation row of a point.** For $f \in \mathbb{Z}[x, y]$ with partial derivatives $f_x$ and
-$f_y$, a natural number $p$ and a pair $(r, s)$ of natural numbers, the valuation row at $(r, s)$
-is the vector $(f_x(r, s), f_y(r, s), q)$ reduced modulo $p$, an element of
-$(\mathbb{Z}/p\mathbb{Z})^3$, where $q$ is $f(r, s)/p$ rounded down ($q = 0$ when $p = 0$).
-These are the rows of the matrix in the paper's eq. (2); when $p$ divides $f(r, s)$, the
-division by $p$ is exact.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 1, eq. (2). -/
-public noncomputable def valuationRow (f : MvPolynomial (Fin 2) ℤ) (p : ℕ) (rs : ℕ × ℕ) :
-    Fin 3 → ZMod p :=
-  ![((MvPolynomial.eval ![(rs.1 : ℤ), rs.2] (MvPolynomial.pderiv 0 f) : ℤ) : ZMod p),
-    ((MvPolynomial.eval ![(rs.1 : ℤ), rs.2] (MvPolynomial.pderiv 1 f) : ℤ) : ZMod p),
-    ((MvPolynomial.eval ![(rs.1 : ℤ), rs.2] f / p : ℤ) : ZMod p)]
-
-/-- **Distinct $k$-tuples of points of $C_f(\mathbb{F}_p)$.** For $f \in \mathbb{Z}[x, y]$ and
-natural numbers $p$ and $k$, let $C_f(\mathbb{F}_p)$ be the set of pairs $(r, s)$ of natural
-numbers with $r, s < p$ such that $p$ divides $f(r, s)$. The distinct $k$-tuples of points of
-$C_f(\mathbb{F}_p)$ are the $k$-tuples $(P_1, \dots, P_k)$ with every $P_i$ in $C_f(\mathbb{F}_p)$
-and $P_i \ne P_j$ for $i \ne j$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 1 (definition of
-`m_k(f, p)`) and Section 3 (sums over `l₁ ≠ l₂ ≠ ⋯ ≠ l_k`). -/
-public noncomputable def valuationDistinctTuples (f : MvPolynomial (Fin 2) ℤ) (p k : ℕ) :
-    Finset (Fin k → ℕ × ℕ) := by
-  classical exact
-    (Fintype.piFinset fun _ : Fin k => valuationCurvePoints f p).filter Function.Injective
-
-/-- **Rank-two tuple count $m_k(f, p)$.** For $f \in \mathbb{Z}[x, y]$ and natural numbers $p$
-and $k$, let $C_f(\mathbb{F}_p)$ be the set of pairs $(r, s)$ of natural numbers with $r, s < p$
-such that $p$ divides $f(r, s)$. Then $m_k(f, p)$ is the number of $k$-tuples
-$P = (P_1, \dots, P_k)$ of pairwise distinct points of $C_f(\mathbb{F}_p)$ such that the
-$k \times 3$ matrix $B_k(P)$ over $\mathbb{Z}/p\mathbb{Z}$ whose $i$-th row is the valuation row
-at $P_i$ has rank $2$ and the $k \times 2$ submatrix of its first two columns also has
-rank $2$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 1 (definition of
-`m_k(f, p)` after eq. (2)). -/
-public noncomputable def valuationRankTwoTupleCount (f : MvPolynomial (Fin 2) ℤ) (p k : ℕ) :
-    ℕ := by
-  classical exact
-    ((valuationDistinctTuples f p k).filter fun P =>
-      (Matrix.of fun i j => valuationRow f p (P i) j).rank = 2 ∧
-        (Matrix.of fun i (j : Fin 2) => valuationRow f p (P i) j.castSucc).rank = 2).card
 
 /-- **The rank-two tuple count vanishes for $k = 1$.** For every $f \in \mathbb{Z}[x, y]$ and
 every prime $p$, the rank-two tuple count $m_1(f, p)$ is $0$: a matrix with a single row has rank
@@ -197,41 +127,6 @@ public theorem valuationRankTwoTupleCount_one (f : MvPolynomial (Fin 2) ℤ) (p 
   rintro P - ⟨h, -⟩
   have := Matrix.rank_le_height (Matrix.of fun i j => valuationRow f p (P i) j)
   omega
-
-/-- **Rank-one tuple count $o_k(f, p)$.** For $f \in \mathbb{Z}[x, y]$ and natural numbers $p$
-and $k$, let $C_f(\mathbb{F}_p)$ be the set of pairs $(r, s)$ of natural numbers with $r, s < p$
-such that $p$ divides $f(r, s)$. Then $o_k(f, p)$ is the number of $k$-tuples
-$P = (P_1, \dots, P_k)$ of pairwise distinct points of $C_f(\mathbb{F}_p)$ such that the
-$k \times 3$ matrix $B_k(P)$ over $\mathbb{Z}/p\mathbb{Z}$ whose $i$-th row is the valuation row
-at $P_i$ has rank $1$ and the first two columns of $B_k(P)$ are not both zero.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 3 (definition of
-`o_k(f, p)` before Proposition 6). -/
-public noncomputable def valuationRankOneTupleCount (f : MvPolynomial (Fin 2) ℤ) (p k : ℕ) :
-    ℕ := by
-  classical exact
-    ((valuationDistinctTuples f p k).filter fun P =>
-      (Matrix.of fun i j => valuationRow f p (P i) j).rank = 1 ∧
-        (Matrix.of fun i (j : Fin 2) => valuationRow f p (P i) j.castSucc) ≠ 0).card
-
-/-- **Common lift count.** Let $f \in \mathbb{Z}[x, y]$, let $p$ and $k$ be natural numbers and
-let $P = ((r_1, s_1), \dots, (r_k, s_k))$ be a $k$-tuple of pairs of natural numbers. The common
-lift count of $P$ is the number of pairs $(a, b)$ of natural numbers with $a, b < p$ such that
-$p^2$ divides $f(r_i + ap, s_i + bp)$ for every $i$.
-
-For a prime $p$ this says that every lift $(r_i + ap, s_i + bp)$ has $p$-adic valuation of $f$
-greater than $1$ (a zero value counts as valuation greater than $1$); divided by $p^2$, the count
-is the probability of this event for a uniformly random $(a, b) \in \mathbb{F}_p^2$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Section 3 (definition of the
-indicator random variables `Y_{x,y}`). -/
-public noncomputable def valuationCommonLiftCount (f : MvPolynomial (Fin 2) ℤ) (p k : ℕ)
-    (P : Fin k → ℕ × ℕ) : ℕ := by
-  classical exact
-    ((Finset.range p ×ˢ Finset.range p).filter fun kl : ℕ × ℕ => ∀ i,
-      (p : ℤ) ^ 2 ∣ MvPolynomial.eval ![((P i).1 : ℤ) + kl.1 * p, ((P i).2 : ℤ) + kl.2 * p] f).card
 
 /-- **The common lift count is at most $p^2$.** For every $f \in \mathbb{Z}[x, y]$, all natural
 numbers $p$ and $k$ and every $k$-tuple $P$ of pairs of natural numbers, the common lift count of
@@ -283,39 +178,6 @@ eq. (3). -/
 public def ValuationConjectureOne (f : MvPolynomial (Fin 2) ℤ) : Prop :=
   ∀ k ≥ 2, Filter.Tendsto (fun p : ℕ => (valuationRankTwoTupleCount f p k : ℝ) / (p : ℝ) ^ 2)
     (Filter.atTop ⊓ Filter.principal {p : ℕ | p.Prime}) (nhds 1)
-
-/-- **Sum of expectations over distinct tuples of points.** Let $p$ be a prime, let
-$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $C_f(\mathbb{F}_p)$
-be the set of pairs of integers $0 \le r, s < p$ with $p \mid f(r, s)$. Suppose that no
-$(r, s) \in C_f(\mathbb{F}_p)$ has $p \mid f_x(r, s)$ and $p \mid f_y(r, s)$, and let $k \ge 1$.
-For a $k$-tuple $P$ of points of $C_f(\mathbb{F}_p)$, let $N(P)$ be the number of pairs
-$(a, b)$ with $0 \le a, b < p$ such that $p^2 \mid f(r + ap, s + bp)$ for every point $(r, s)$
-of $P$. Then
-$$
-\sum_P \frac{N(P)}{p^2} = \frac{m_k(f, p)}{p^2} + \frac{o_k(f, p)}{p},
-$$
-where $P$ runs over the $k$-tuples of pairwise distinct points of $C_f(\mathbb{F}_p)$. Here
-$m_k(f, p)$ is the number of such $P$ whose matrix $B_k(P)$, with rows
-$(f_x(r, s), f_y(r, s), f(r, s)/p)$ modulo $p$ at the points of $P$, has rank $2$ and whose first
-two columns have rank $2$, and $o_k(f, p)$ is the number of such $P$ for which $B_k(P)$ has rank
-$1$ and its first two columns are not both zero.
-
-In the paper's notation the left side is $\sum_{l_1 \ne \dots \ne l_k} E[Y_{l_1} \cdots Y_{l_k}]$
-(eq. (15)). The hypothesis is the paper's standing assumption of Section 3 at this $p$; its
-proof uses it to rule out rank $0$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Proposition 6, eq. (15)
-(`integers-2026-A82-prop-6`). -/
-public theorem_wanted sum_expectation_distinct_tuples_eq {p : ℕ} (hp : p.Prime)
-    (f : MvPolynomial (Fin 2) ℤ)
-    (hns : ∀ r < p, ∀ s < p, (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] f →
-      ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 0 f) ∧
-        (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 1 f)))
-    {k : ℕ} (hk : 1 ≤ k) :
-    ∑ P ∈ valuationDistinctTuples f p k, (valuationCommonLiftCount f p k P : ℝ) / (p : ℝ) ^ 2 =
-      (valuationRankTwoTupleCount f p k : ℝ) / (p : ℝ) ^ 2 +
-        (valuationRankOneTupleCount f p k : ℝ) / p
 
 /-- **Sums of expectations over distinct tuples tend to one.** Let $f \in \mathbb{Z}[x, y]$ have
 partial derivatives $f_x$ and $f_y$, and for a prime $p$ let $C_f(\mathbb{F}_p)$ be the set of

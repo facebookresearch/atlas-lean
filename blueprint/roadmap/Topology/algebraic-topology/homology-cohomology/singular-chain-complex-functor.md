@@ -1,0 +1,3 @@
+# Singular chain complex functor
+
+Let $\mathcal A$ be a preadditive category with coproducts indexed by sets in the universe of the spaces. For a coefficient object $A\in\mathcal A$ and a topological space $X$, take the singular simplicial set of $X$. In degree $n$, form the coproduct of copies of $A$ indexed by all continuous maps $\Delta^n\to X$. In positive degrees the differential is the alternating sum of the face maps induced by precomposition with $\Delta^{n-1}\hookrightarrow\Delta^n$. This gives a functor from $\mathcal A$ to the category of functors from topological spaces to nonnegatively graded chain complexes in $\mathcal A$.

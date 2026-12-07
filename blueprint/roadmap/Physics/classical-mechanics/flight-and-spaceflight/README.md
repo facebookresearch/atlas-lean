@@ -13,3 +13,5 @@ attitude with reaction wheels, and mission resource ledgers.
 - [Spacecraft radiator temperature bounds and battery loss heat](spacecraft-radiator-temperature-bounds-and-batte/README.md)
 
 - [Minimum-effort intercept guidance is proportional navigation](minimum-effort-intercept-guidance-is-proportional-navigation.md)
+
+- [Aerospace engineering curriculum: aeronautics and astronautics](aerospace-curriculum.md)

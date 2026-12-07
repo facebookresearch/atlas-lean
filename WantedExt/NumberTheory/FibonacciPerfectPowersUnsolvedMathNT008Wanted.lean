@@ -36,8 +36,9 @@ whether there are infinitely many; the statement asks whether there are others b
 ones; the target answers both.
 -/
 
-/-- The record's question, with the answer "no": the only Fibonacci numbers of the form `a ^ b`
-with `a > 1` and `b > 1` are `F₆ = 8 = 2 ^ 3` and `F₁₂ = 144 = 12 ^ 2`. -/
+/-- The record's question, with the answer "no": every Fibonacci number of the form `a ^ b` with
+`a > 1` and `b > 1` is `8` or `144`. (Both occur, `F₆ = 8 = 2 ^ 3` and `F₁₂ = 144 = 12 ^ 2`, but
+that is not part of the statement.) -/
 def fibonacciPerfectPowers : Prop :=
   ∀ n a b : ℕ, 1 < a → 1 < b → Nat.fib n = a ^ b → Nat.fib n = 8 ∨ Nat.fib n = 144
 

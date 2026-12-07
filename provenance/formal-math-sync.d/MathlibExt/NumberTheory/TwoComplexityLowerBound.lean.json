@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TwoComplexityLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3215f5072b784dc2738c38f096c669133180ccf5fee7b3601cb0f04a05efad2", "rationale": "Move the lower bound with additive constant two from WantedExt/NumberTheory/TwoComplexityWanted.lean when proving it, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/TwoComplexityWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

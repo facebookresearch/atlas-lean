@@ -7,3 +7,6 @@ Kahn's semantics of networks of deterministic processes communicating through un
 - [Kahn process networks](kahn-process-networks.md)
 - [The Kahn principle](kahn-principle.md)
 - [Continuity of the least solution of a Kahn network](continuity-of-the-kahn-semantics.md)
+- [Le iff get?](le-iff-get.md)
+- [Finite prefixes](of-list-le-of-list-iff.md)
+- [Eq of of Stream le](eq-of-of-stream-le.md)

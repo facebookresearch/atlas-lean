@@ -5,4 +5,6 @@ Rational points, zero-cycles and point counts of varieties over number fields an
 - [Faltings's theorem](faltings-s-theorem/README.md)
 - [Neron model group laws](neron-model-group-laws/README.md)
 - [Neron models](neron-models/README.md)
+- [Neron models under base change](neron-models-under-base-change/README.md)
+- [The scheme theoretic closure of finitely many rational points](is-finite-and-flat-image-of-sections.md)
 - [The Weil conjectures](weil-conjectures.md)

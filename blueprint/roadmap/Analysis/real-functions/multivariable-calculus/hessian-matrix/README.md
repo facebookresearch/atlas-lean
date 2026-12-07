@@ -8,3 +8,4 @@
 - [The second derivative is nonnegative at a local minimum](deriv-deriv-nonneg.md)
 - [Second-derivative test, necessary condition](is-local-min-hessian-quadratic-nonneg.md)
 - [Second-order sufficient condition for a strict local minimum](strict-local-min-of-positive-definite-hessian.md)
+- [Hessian bound on the error of the first-order model on a ball](hessian-error-certificate.md)

@@ -245,7 +245,8 @@ theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
       mul_nonneg (mul_nonneg hn_nonneg hD) hP
     linarith
 
-/-- Nonnegativity is preserved along the AIMD orbit. -/
+/-- For `a > 0` and `b > 0`, nonnegativity is preserved along the AIMD orbit: from nonnegative
+loads, every iterate is nonnegative. -/
 theorem aimd_orbit_nonneg {n : ℕ} {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) :
     ∀ (t : ℕ) (i : Fin n), 0 ≤ ((aimdStep a b goal)^[t] x0) i := by
@@ -263,8 +264,7 @@ theorem aimd_orbit_nonneg {n : ℕ} {a b goal : ℝ}
     · exact mul_nonneg (le_of_lt hb0) (ih i)
     · exact add_nonneg (ih i) (le_of_lt ha)
 
-/-- A positive total stays positive along the AIMD orbit, so the fairness
-denominator never degenerates from such a start. -/
+/-- For `a > 0` and `b > 0`, a positive total stays positive along the AIMD orbit. -/
 theorem aimd_orbit_total_pos {n : ℕ} {a b goal : ℝ}
     (ha : 0 < a) (hb0 : 0 < b) (x0 : Fin n → ℝ) (hxt : 0 < total x0) :
     ∀ t : ℕ, 0 < total ((aimdStep a b goal)^[t] x0) := by
