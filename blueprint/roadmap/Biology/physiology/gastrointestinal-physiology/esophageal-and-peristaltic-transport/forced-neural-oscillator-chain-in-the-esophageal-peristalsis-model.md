@@ -28,10 +28,6 @@ For $i=1$, omit the terms $bE_{i-1}$ and $dI_{i-1}$, as in the source's rostral 
 The source obtains the inputs $S_{E,i},S_{I,i}$ from mechanosensory feedback; in this subsystem they are supplied.
 No spatial interpolation or fluid boundary condition is part of this definition.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - G. Elisha, S. Halder, X. Liu, D. A. Carlson, P. J. Kahrilas, J. E. Pandolfino, N. A. Patankar, "Modeling based insights into mechanical dysfunction in esophageal motility disorders", *PLOS Computational Biology* 21(12) (2025), e1013778, published version, Methods, "Neural circuitry", Eqs. (4)–(6), Eq. (8) and the following definition of $\sigma_\theta$; "Initial and boundary conditions", Eq. (17) and the rostral $b=d=0$ convention, <https://doi.org/10.1371/journal.pcbi.1013778>.
