@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+public import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 
 @[expose] public section
 
@@ -45,7 +46,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
 /-! ## Value laws and regularity -/
 
-/-- Left-continuous CDF `F(p) = Pr[x < p]`. -/
+/-- The strict lower-tail mass `μ.real (Iio p)`. When `μ` is a probability measure, this is the
+left-continuous CDF `Pr[x < p]`. -/
 noncomputable def leftCDF (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Iio p)
 
 /-- A law of a nonnegative value. -/
@@ -69,33 +71,40 @@ def IsRegular (μ : Measure ℝ) : Prop :=
 
 /-! ## Anonymous pricing -/
 
-/-- Expected revenue of the anonymous price `p` for independent marginals `μ`. -/
+/-- The formula `p * (1 - ∏ i, leftCDF (μ i) p)`. When each `μ i` is a probability measure, this
+equals the expected receipt of the anonymous posted price `p` under `Measure.pi μ`. -/
 noncomputable def apRevenueAt {n : ℕ} (μ : Fin n → Measure ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, leftCDF (μ i) p)
 
 /-! ## Direct mechanisms, BIC and interim IR -/
 
-/-- A direct single-item mechanism on `n` bidders: allocation probabilities and payments as
-functions of the reported profile. -/
+/-- Raw allocation and payment maps `(Fin n → ℝ) → Fin n → ℝ` for `n` bidders. Feasibility and
+integrability are stated separately in `Mechanism.IsAdmissible`. -/
 structure Mechanism (n : ℕ) where
-  /-- Probability that bidder `i` receives the item. -/
+  /-- Raw allocation value assigned to bidder `i` at a reported profile. -/
   alloc : (Fin n → ℝ) → Fin n → ℝ
-  /-- Expected payment of bidder `i`. -/
+  /-- Raw payment value assigned to bidder `i` at a reported profile. -/
   pay : (Fin n → ℝ) → Fin n → ℝ
 
 namespace Mechanism
 
 variable {n : ℕ} (μ : Fin n → Measure ℝ) (M : Mechanism n)
 
-/-- Interim allocation of bidder `i` reporting `t` while the others report truthfully. -/
+/-- Slice integral `SingleParameter.interimAlloc (Measure.pi μ) M.alloc i t`. When the
+marginals `μ` are probability measures and the slice is integrable, this is bidder `i`'s
+interim allocation at report `t`. -/
 noncomputable def interimAlloc (i : Fin n) (t : ℝ) : ℝ :=
-  ∫ v, M.alloc (Function.update v i t) i ∂Measure.pi μ
+  SingleParameter.interimAlloc (Measure.pi μ) M.alloc i t
 
-/-- Interim payment of bidder `i` reporting `t`. -/
+/-- Slice integral `SingleParameter.interimPayment (Measure.pi μ) M.pay i t`. When the
+marginals `μ` are probability measures and the slice is integrable, this is bidder `i`'s
+interim payment at report `t`. -/
 noncomputable def interimPay (i : Fin n) (t : ℝ) : ℝ :=
-  ∫ v, M.pay (Function.update v i t) i ∂Measure.pi μ
+  SingleParameter.interimPayment (Measure.pi μ) M.pay i t
 
-/-- Ex-post feasibility and the integrability needed for interim quantities and revenue. -/
+/-- Ex-post allocation feasibility (`0 ≤ M.alloc b i` and `∑ i, M.alloc b i ≤ 1`) together with
+`Measure.pi μ`-integrability of every real own-report slice of `M.alloc` and `M.pay` and of each
+coordinate payment `v ↦ M.pay v i`. Joint measurability of `M.alloc` is not required here. -/
 def IsAdmissible : Prop :=
   (∀ b i, 0 ≤ M.alloc b i) ∧ (∀ b, ∑ i, M.alloc b i ≤ 1) ∧
     (∀ i t, Integrable (fun v => M.alloc (Function.update v i t) i) (Measure.pi μ)) ∧
@@ -109,39 +118,50 @@ def IsBIC : Prop :=
   ∀ i, ∀ᵐ t ∂μ i, ∀ t',
     t * M.interimAlloc μ i t' - M.interimPay μ i t' ≤ t * M.interimAlloc μ i t - M.interimPay μ i t
 
-/-- Interim individual rationality. -/
+/-- Marginal almost-everywhere interim individual rationality: for each bidder `i` and `μ
+i`-a.e. type `t`, `0 ≤ t * M.interimAlloc μ i t - M.interimPay μ i t`. -/
 def IsInterimIR : Prop :=
   ∀ i, ∀ᵐ t ∂μ i, 0 ≤ t * M.interimAlloc μ i t - M.interimPay μ i t
 
-/-- Expected revenue under truthful reports. -/
+/-- The product integral `∫ v, ∑ i, M.pay v i ∂Measure.pi μ`. Under `IsAdmissible` with
+probability marginals, this is the mechanism's expected total payment under truthful reports. -/
 noncomputable def revenue : ℝ := ∫ v, ∑ i, M.pay v i ∂Measure.pi μ
 
-/-- The mechanisms the optimum ranges over. -/
+/-- The mechanism class `M.IsAdmissible μ ∧ M.IsBIC μ ∧ M.IsInterimIR μ`: ex-post feasible
+mechanisms with integrable real own-report slices and payments, all-real-report BIC, and
+marginal-a.e. interim IR (without requiring joint allocation measurability). -/
 def IsBayesOptimalCandidate : Prop := M.IsAdmissible μ ∧ M.IsBIC μ ∧ M.IsInterimIR μ
 
 end Mechanism
 
 /-! ## The headline, as locked targets -/
 
-/-- Upper half of JQ Theorem 1: for every finite independent regular instance, every BIC,
-interim IR mechanism earns at most `C*` times any upper bound `A` of anonymous-pricing
-revenue (equivalently `OPT ≤ C* · AP`, with `AP = sup_{p ≥ 0} AP(p)`). -/
+/-- Upper-bound target proposition for the `IsBayesOptimalCandidate` class: for every finite
+independent regular instance `μ`, every `M` satisfying `M.IsBayesOptimalCandidate μ` (without
+requiring joint allocation measurability), and every real upper bound `A` with `apRevenueAt μ p
+≤ A` for all `p ≥ 0`, `M.revenue μ ≤ AnonymousPricingConstant.cStar * A`. This states an upper
+bound for this specific mechanism class rather than identifying it with Myerson's auction
+revenue. -/
 def JQTheorem1Upper : Prop :=
   ∀ (n : ℕ) (μ : Fin n → Measure ℝ), (∀ i, IsRegular (μ i)) →
     ∀ (M : Mechanism n), M.IsBayesOptimalCandidate μ →
       ∀ A : ℝ, (∀ p, 0 ≤ p → apRevenueAt μ p ≤ A) → M.revenue μ ≤ AnonymousPricingConstant.cStar * A
 
-/-- Lower half of JQ Theorem 1: the constant cannot be improved. For every `ε > 0` some finite
-independent regular instance, with positive anonymous-pricing revenue bounded by `A > 0`,
-admits a BIC, interim IR mechanism earning at least `(C* - ε) A`. Finite instances only:
-the source's limiting instances are approximated, never instantiated with infinite values. -/
+/-- Lower-approximation target proposition for the `IsBayesOptimalCandidate` class: for every `ε
+> 0`, there exist a finite independent regular instance `μ`, a positive upper bound `A > 0` on
+anonymous-pricing revenue (`apRevenueAt μ p ≤ A` for all `p ≥ 0`), and a mechanism `M`
+satisfying `M.IsBayesOptimalCandidate μ` with `(AnonymousPricingConstant.cStar - ε) * A ≤
+M.revenue μ`. Note that `0 < A` bounds `apRevenueAt μ` above and does not itself assert a price
+with strictly positive anonymous-pricing revenue. -/
 def JQTheorem1Lower : Prop :=
   ∀ ε > 0, ∃ (n : ℕ) (μ : Fin n → Measure ℝ), (∀ i, IsRegular (μ i)) ∧
     ∃ A > 0, (∀ p, 0 ≤ p → apRevenueAt μ p ≤ A) ∧
       ∃ M : Mechanism n,
         M.IsBayesOptimalCandidate μ ∧ (AnonymousPricingConstant.cStar - ε) * A ≤ M.revenue μ
 
-/-- JQ Theorem 1: `sup OPT / AP = C*` over finite independent regular single-item instances. -/
+/-- Conjunction `JQTheorem1Upper ∧ JQTheorem1Lower` of the upper-bound and lower-approximation
+target propositions for the `IsBayesOptimalCandidate` class over finite independent regular
+instances. -/
 def JQTheorem1 : Prop := JQTheorem1Upper ∧ JQTheorem1Lower
 
 end MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
