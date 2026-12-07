@@ -26,7 +26,10 @@ So reducing travel out of the high-risk region can raise or lower $\mathcal R_0$
 
 ## Depends on
 
-- [Endemic patterns on non-strongly-connected transportation networks](endemic-patterns-on-non-strongly-connected-transportation-networks.md)
+- [Global stability of total population with travel](global-stability-of-total-population-with-travel.md)
+- [R0 threshold on strongly connected networks](r0-threshold-on-strongly-connected-networks.md)
+- [Block classification on reducible networks](block-classification-on-reducible-networks.md)
+- [Global attractor on any transport network](global-attractor-on-any-transport-network.md)
 
 ## Expansion
 
