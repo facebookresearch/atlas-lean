@@ -22,13 +22,15 @@ $$
 
 Because $P_j(N < \infty) = 1$, the two terminal events partition the probability space up to a null set, so $P_1(\Lambda_N \ge b) = 1 - \beta$ and $P_0(\Lambda_N \le a) = 1 - \alpha$. Substituting gives the bounds and $\alpha + \beta \le (1 - \alpha)e^a + (1 - \beta)e^{-b}$, which strictly separates $\alpha + \beta < 1$ because $e^a < 1 < e^b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's inequality on the acceptance of the alternative](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-one-ge.md)
 - [Wald's inequality on the acceptance of the null hypothesis](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-zero-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's inequality on the acceptance of the alternative](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-accept-one-ge.md)
