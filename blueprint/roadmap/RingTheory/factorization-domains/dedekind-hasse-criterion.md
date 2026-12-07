@@ -4,12 +4,14 @@ Let $R$ be an integral domain and $f \colon R \to \mathbb{N}$ a function with $f
 
 The proof follows the proof that a Euclidean domain is a principal ideal domain: in a nonzero ideal $I$ choose $\beta \in I \setminus \{0\}$ with $f(\beta)$ least; if some $\alpha \in I$ were not divisible by $\beta$, the element $\lambda\alpha - \mu\beta$ of $I$ would be nonzero with a smaller value of $f$. An integral domain with a Euclidean function $d \colon R \setminus \{0\} \to \mathbb{N}$ satisfies the hypothesis for $f = d + 1$ on nonzero elements and $f(0) = 0$, with $\lambda = 1$ and $\mu$ the quotient of $\alpha$ by $\beta$, since $\beta \nmid \alpha$ makes the remainder nonzero; the criterion also applies to rings that are not Euclidean. It is an elective topic of the undergraduate route.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../Algebra/rings-and-fields/domain.md)
 - [Principal ideal ring and principal ideal domain](principal-ideal-ring.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Ideal of a ring](../commutative-rings/ideal.md)
 
