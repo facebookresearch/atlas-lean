@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.QuantumGates.CircuitSemantics
 public import CSLibExt.Computability.Complexity.QuantumGates.InputFraming
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
@@ -116,9 +115,8 @@ private theorem bitEncode_boolList_length (x : List Bool) :
     simp only [List.length_singleton]
     omega
 
-/-- The framed input length is linear in the parameter, puzzle, and advice
-lengths. Thus advice and every honestly sampled puzzle give input length
-polynomial in the security parameter, even for very short puzzles. -/
+/-- The framed input has length `12n + 6|s| + 3|a| + 3`, where `a` is the advice for `n`;
+in particular it is at least `12n + 3`. -/
 theorem NonuniformAdversary.input_length (A : NonuniformAdversary) (n : ℕ)
     (s : List Bool) :
     (A.input n s).length = 12 * n + 6 * s.length + 3 * (A.advice n).length + 3 := by
@@ -163,8 +161,9 @@ encode each parameter's circuit, including its classical post-processing.
 The uniform interpreter bounds gate-description generation and classical
 post-processing as well as gate count and qubit count. This permits
 non-uniform families, rather than only uniform adversaries. The adversary
-input frames `(1^n, s)` and the advice, so resources are polynomial in `n`
-on sampler outputs; they are not bounded only in the puzzle length. The
+input frames `(1^n, s)` and the advice, so the adversary's resources are
+measured in `n`, the puzzle length and the advice length; no declaration here
+bounds the length of sampled puzzles. The
 rational-entry circuit model is the repository's presentation convention.
 
 Both probabilities use normalized Born weights. Negligibility is Mathlib's
@@ -172,16 +171,19 @@ Both probabilities use normalized Born weights. Negligibility is Mathlib's
 correctness means negligible honest failure. This is the classical-output
 quantum relaxation of one-way functions with a quantum sampler.
 
+Khurana and Tomer's adversaries also receive polynomial-size quantum advice
+states (arXiv:2310.11526v4, Definition 3.2 and Section 3.1), and their verifier
+is an algorithm halting on every input; here the advice is classical and the
+verifier is any Boolean function.
+
 Source: Dakshita Khurana and Kabir Tomer, "Commitments from Quantum
 One-Wayness", STOC 2024, https://arxiv.org/abs/2310.11526. -/
-def_wanted oneWayPuzzle :
-    { P : QuantumProcedure (List Bool × List Bool) →
-        (List Bool → List Bool → Bool) → Prop //
-      ∀ S V, P S V ↔
-        Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
-          (honestFailure S V) ∧
-        ∀ A : NonuniformAdversary,
-          Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
-            (adversarySuccess S V A) }
+def oneWayPuzzle (S : QuantumProcedure (List Bool × List Bool))
+    (V : List Bool → List Bool → Bool) : Prop :=
+  Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+      (honestFailure S V) ∧
+    ∀ A : NonuniformAdversary,
+      Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+        (adversarySuccess S V A)
 
 end Cslib.OneWayPuzzleWanted
