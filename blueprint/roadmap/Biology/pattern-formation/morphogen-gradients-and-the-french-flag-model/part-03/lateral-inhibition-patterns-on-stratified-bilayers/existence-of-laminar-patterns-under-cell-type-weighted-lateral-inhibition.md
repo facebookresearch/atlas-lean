@@ -1,10 +1,10 @@
 # Existence of laminar patterns under cell-type-weighted lateral inhibition
 
-**Model.** Cells are the vertices of an undirected connected graph $\mathcal G$ arranged as a bilayer of two cell types (luminal $L$ and basal $B$) with periodic boundaries, $N \in 2\mathbb N$ cells. Contact weights are $w_{ij} = w_1 > 0$ for touching cells of the same type, $w_{ij} = w_2 > 0$ for touching cells of different types, and $0$ otherwise. Every cell has $n_1$ same-type and $n_2$ other-type neighbours, so $N_w = n_1 w_1 + n_2 w_2$ and the cell-type ratio $R_\tau = n_1/n_2$ are the same for all cells. Each cell runs a single-input single-output (SISO) lateral-inhibition system
+**Model.** Cells are the vertices of an undirected connected graph $\mathcal G$ arranged as a bilayer of two cell types (luminal $L$ and basal $B$) with periodic boundaries, $N \in 2\mathbb N$ cells. Contact weights are $w_{ij} = w_1 > 0$ for touching cells of the same type, $w_{ij} = w_2 > 0$ for touching cells of different types, and $0$ otherwise. Every cell has $n_1 \ge 1$ same-type and $n_2 \ge 1$ other-type neighbours, so $N_w = n_1 w_1 + n_2 w_2$ and the cell-type ratio $R_\tau = n_1/n_2$ are the same for all cells. Each cell runs a single-input single-output (SISO) lateral-inhibition system
 
 $$\dot{\mathbf x}_i = \mathbf f(\mathbf x_i, u_i), \qquad y_i = h(\mathbf x_i), \qquad u_i = \frac{1}{N_w} \sum_j w_{ij}\, y_j,$$
 
-with $\mathbf f, h$ continuously differentiable (for Notch–Delta, $y_i$ is Delta and the input is the weighted average of neighbouring Delta). The static input–output characteristic $T = h \circ S$, where $S(u)$ is the steady state for constant input $u$, is assumed positive, bounded and decreasing, and $u^*$ is the homogeneous steady-state input, $u^* = T(u^*)$.
+with $\mathbf f, h$ continuously differentiable (for Notch–Delta, $y_i$ is Delta and the input is the weighted average of neighbouring Delta). The static input–output characteristic $T = h \circ S$, where $S(u)$ is the steady state for constant input $u$, is assumed positive, bounded and decreasing on the nonnegative inputs, and continuously differentiable there, and $u^* \ge 0$ is the homogeneous steady-state input, $u^* = T(u^*)$.
 
 **Theorem (existence of laminar patterns).** Suppose the layers $P_L$ and $P_B$ are equitable partitions of $\mathcal G$ whose reduced graphs are bipartite. If $n_1 w_1 < n_2 w_2$ and
 

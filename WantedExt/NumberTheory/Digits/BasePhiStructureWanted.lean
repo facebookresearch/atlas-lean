@@ -13,7 +13,7 @@ public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
-public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
+public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsComplete
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
