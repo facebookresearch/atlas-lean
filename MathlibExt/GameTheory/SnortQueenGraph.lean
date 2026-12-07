@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.GameTheory.SnortAlmostOppositionStrategy
 import Mathlib.Data.Fin.Rev
-import all MathlibExt.GameTheory.SnortBishopGraph
+import MathlibExt.GameTheory.SnortBishopGraph
 
 /-!
 # Peaceable Queens
