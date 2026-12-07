@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/NativeKernelFiber.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "ff94962fa4e79565767bca03bae0f67d2ebcf151e06029ef7a9a51115fd2d4b5",
+      "rationale": "Construct actual kernel maps into native shifted-cone fibers, their two component formulas and original arrow-induced identity-fiber quotient."
+    }
+  ]
+}
