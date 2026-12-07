@@ -55,6 +55,12 @@ probabilities, since the sets `A ×ˢ B₀ × ⋯ × B_{n-1}` with `B_t` measura
 generating the σ-algebra on `(Fin (n + 1) → S) × (Fin n → ℝ)`, and `A` is a finite union of
 points. The space of states carries a discrete σ-algebra;
 `Sum.instDiscreteMeasurableSpaceOfDiscrete` provides one on a sum of two discrete spaces.
+`P` is any real matrix and the `q s' s` any measures; a negative entry of `P` counts as `0`, and
+`pathLaw P q n s` is a probability measure when `P` is column-stochastic and the `q s' s` are
+probability measures (`isProbabilityMeasure_pathLaw`). It is not the finite-dimensional
+distributions of main's Markov chains without rewards (`markovFDD`), nor CSLibExt's path measure
+of a chain on infinite paths, nor Mathlib's trajectory measures of a sequence of kernels: it
+carries the transition rewards, and its recursive form gives the first-step formula directly.
 Supporting public lemmas: `measurable_consStep`, `measurable_pathPrefix`,
 `isFiniteMeasure_pathLaw`, `isProbabilityMeasure_pathLaw`, `consStep_preimage_singleton_prod_pi`
 and `integral_pathLaw_succ`.
@@ -122,13 +128,13 @@ theorem consStep_preimage_singleton_prod_pi [DecidableEq S] (s : S) {n : ℕ} (x
     tauto
   · simp [h]
 
-/-- **Finite-horizon law of a Markov chain with transition rewards.** For a matrix `P` on a finite
-set `S` of states (`P s' s` the probability of moving from `s` to `s'`), reward laws `q s' s` on
-the transitions, a horizon `n` and a starting state `s`, the measure on
-`(Fin (n + 1) → S) × (Fin n → ℝ)`, the states `x₀, …, xₙ` and the rewards `r₀, …, r_{n-1}`, of the
-chain started at `s`: the point mass at the path `(s)` for `n = 0`, and
-`∑_{s'} P s' s` times the image of `q s' s ⊗ pathLaw P q n s'` under putting `s` in front of the
-states and the first reward in front of the rewards for `n + 1`.
+/-- **Finite-horizon law of a Markov chain with transition rewards.** For a real matrix `P` on a
+finite set `S` of states (`P s' s` for a move from `s` to `s'`, read as `0` where it is negative),
+measures `q s' s` on the rewards of the transitions, a horizon `n` and a starting state `s`, the
+measure on `(Fin (n + 1) → S) × (Fin n → ℝ)` (the states `x₀, …, xₙ` and the rewards
+`r₀, …, r_{n-1}`) defined by recursion on `n`: the point mass at the path `(s)` for `n = 0`, and
+for `n + 1` the sum over `s'` of `P s' s` times the image of `q s' s ⊗ pathLaw P q n s'` under
+putting `s` in front of the states and the first reward in front of the rewards.
 
 Source: introduced here. -/
 noncomputable def pathLaw [Fintype S] (P : Matrix S S ℝ) (q : S → S → Measure ℝ) :
@@ -171,10 +177,10 @@ theorem isProbabilityMeasure_pathLaw [∀ i j, IsProbabilityMeasure (q i j)]
     rw [pathLaw, FunLike.coe_sum, Finset.sum_apply, Finset.sum_congr rfl fun s' _ => h1 s',
       ← ENNReal.ofReal_sum_of_nonneg fun s' _ => hP s' s, hcol s, ENNReal.ofReal_one]
 
-/-- **Cylinder probabilities of the finite-horizon law.** Let the reward laws `q s' s` be finite
-measures. For every horizon `n`, starting state `s`, states `x₀, …, xₙ` and measurable sets
-`B₀, …, B_{n-1}` of rewards, the probability under `pathLaw P q n s` that the states are
-`x₀, …, xₙ` and each reward `r_t` lies in `B_t` is
+/-- **Cylinder probabilities of the finite-horizon law.** Let the reward measures `q s' s` be
+finite. For every horizon `n`, starting state `s`, states `x₀, …, xₙ` and measurable sets
+`B₀, …, B_{n-1}` of rewards, the `pathLaw P q n s`-measure of the paths whose states are
+`x₀, …, xₙ` and whose rewards satisfy `r_t ∈ B_t` is
 `[x₀ = s] ∏_{t<n} P(x_{t+1}, x_t) q(x_{t+1}, x_t)(B_t)`, with `P(x_{t+1}, x_t)` read as `0` when it
 is negative.
 
@@ -245,10 +251,10 @@ private theorem measure_prod_eq_sum [DiscreteMeasurableSpace S] {n : ℕ} {Y : T
       rw [← (mem_singleton_iff.1 (mem_prod.1 hz).1), (mem_singleton_iff.1 (mem_prod.1 hz').1)])
   · exact fun x _ => (measurableSet_singleton x).prod hE
 
-/-- **Uniqueness of the finite-horizon laws.** Let the reward laws `q s' s` be finite measures and
-`μ` a finite measure on paths `ℕ → S × ℝ` whose cylinder probabilities are those of the chain
-started at `s`: for every `n`, states `x₀, …, xₙ` and measurable sets `B₀, …, B_{n-1}`, the
-probability that the path visits `x₀, …, xₙ` and each reward `r_t` lies in `B_t` is
+/-- **Uniqueness of the finite-horizon laws.** Let the reward measures `q s' s` be finite and `μ`
+a finite measure on paths `ℕ → S × ℝ` whose cylinder sets have the measures of the chain started
+at `s`: for every `n`, states `x₀, …, xₙ` and measurable sets `B₀, …, B_{n-1}`, the `μ`-measure
+of the paths that visit `x₀, …, xₙ` with each reward `r_t` in `B_t` is
 `[x₀ = s] ∏_{t<n} P(x_{t+1}, x_t) q(x_{t+1}, x_t)(B_t)`. Then for every `n` the law of the states
 `x₀, …, xₙ` and the rewards `r₀, …, r_{n-1}` under `μ` is `pathLaw P q n s`.
 
@@ -301,7 +307,7 @@ of the states `x₀, …, x_{n+1}` and the rewards `r₀, …, rₙ`, the integr
 `F` at the path that starts at `s`, pays `r` and continues as the rest; `P(s', s)` is read as `0`
 when it is negative.
 
-Source: derived here, from the definition of `pathLaw`. -/
+Source: derived here. -/
 theorem lintegral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (n : ℕ) (s : S)
     {F : (Fin (n + 2) → S) × (Fin (n + 1) → ℝ) → ℝ≥0∞} (hF : Measurable F) :
     ∫⁻ z, F z ∂pathLaw P q (n + 1) s =
@@ -327,8 +333,8 @@ theorem integral_pathLaw_succ [∀ i j, IsFiniteMeasure (q i j)] (hP : ∀ i j, 
     integral_map (measurable_consStep s n).aemeasurable hF.aestronglyMeasurable]
 
 /-- **Law of the state at time `n`.** Let `P` have nonnegative entries and the reward laws `q s' s`
-be probability measures. For every horizon `n` and states `s`, `s''`, the probability under
-`pathLaw P q n s` that the state at time `n` is `s''` is the entry `(Pⁿ)(s'', s)`.
+be probability measures. For every horizon `n` and states `s`, `s''`, the `pathLaw P q n s`-measure
+of the paths whose state at time `n` is `s''` is the entry `(Pⁿ)(s'', s)`.
 
 Source: derived here, by induction on `n`. -/
 theorem pathLaw_state_last [DecidableEq S] [DiscreteMeasurableSpace S]
