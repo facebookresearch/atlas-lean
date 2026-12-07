@@ -15,7 +15,11 @@ For the upper bound, write $N=2^{n}$; since $\sum_i|\langle e_i|x\rangle|^{2}=1$
 
 ## Depends on
 
-- [Quantum Kolmogorov complexity based on classical descriptions](quantum-kolmogorov-complexity.md)
+- [Complexity of a pure state relative to a machine](complexity-of-a-pure-state-relative-to-a-machine.md)
+- [Invariance of quantum Kolmogorov complexity](invariance-of-quantum-kolmogorov-complexity.md)
+- [Quantum Kolmogorov complexity of a pure state](quantum-kolmogorov-complexity-of-a-pure-state.md)
+- [Consistency of quantum Kolmogorov complexity](consistency-of-quantum-kolmogorov-complexity.md)
+- [Quantum K equals prefix K on classical objects](quantum-k-equals-prefix-k-on-classical-objects.md)
 
 ## Proof depends on
 
