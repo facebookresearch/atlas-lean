@@ -2,4 +2,5 @@
 
 Logistic birth–death process with a small pairwise competition rate and the asymptotics of its extinction time.
 
-- [Extinction-time asymptotics of a birth–death process with weak competition](extinction-time-asymptotics-under-weak-competition.md)
+- [Extinction time from a fixed initial size](extinction-time-from-a-fixed-initial-size.md)
+- [Extinction time from a large initial size](extinction-time-from-a-large-initial-size.md)
