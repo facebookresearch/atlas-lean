@@ -1,5 +1,11 @@
 # Tsirelson's Problem and the Connes Embedding Conjecture
 
+- [Is Faithful Normal Tracial State](is-faithful-normal-tracial-state.md)
+- [Is Hyperfinite II₁](is-hyperfinite-ii.md)
+- [Tracial Null](tracial-null.md)
+- [Embeds In Tracial Ultrapower](embeds-in-tracial-ultrapower.md)
+- [Has Matricial Microstates](has-matricial-microstates.md)
+- [Connes Embedding Conjecture](connes-embedding-conjecture-2.md)
 - [The Connes embedding conjecture](connes-embedding-conjecture.md)
 - [Quantum correlation sets C_q, C_qs, C_qa and C_qc](quantum-correlation-sets-q-qs-qa-qc.md)
 - [Kirchberg's conjecture on tensor products of free group C*-algebras](kirchbergs-qwep-conjecture.md)
