@@ -24,7 +24,8 @@ from reconstructed trees.
 
 ## Depends on
 
-- [Identifiability of the time-dependent fossilized birth–death model](identifiability-of-the-time-dependent-fossilized-birth-death-model.md)
+- [FBD complete tree model is identifiable](fbd-complete-tree-model-is-identifiable.md)
+- [FBD reconstructed tree model is identifiable](fbd-reconstructed-tree-model-is-identifiable.md)
 
 ## Expansion
 
