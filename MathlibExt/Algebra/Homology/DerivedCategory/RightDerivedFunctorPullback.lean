@@ -8,6 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0.
+
+Source file: StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedEtale.lean
+Repository: https://github.com/AxiomMath/Stacks
+Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
+License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Modifications: descend a comparison along an exact functor from a universal
+source unit, without requiring the source coefficient functor to be exact.
 -/
 module
 
@@ -20,8 +27,8 @@ public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 A comparison `τ : F ⟶ G ⋙ H`, with `G` exact, and a unit for the target
 functor induce a unit on the source homotopy category. A universal unit
 for `RF` then descends this comparison to `RF ⟶ G.mapDerivedCategory ⋙ RH`.
-The construction uses the action of the exact functor `G`, its factorization isomorphism, and right-derived descent. Exactness of `F` is not
-required.
+The construction uses the action of the exact functor `G`, its factorization
+isomorphism, and right-derived descent. The source functor `F` is additive.
 -/
 
 @[expose] public section

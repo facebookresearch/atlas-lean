@@ -24,6 +24,10 @@ comparison of sheaves. Reindexing the product functor then identifies
 direct images of skyscraper sheaves. The inverse-image stalk comparison
 follows from the two adjunctions and uniqueness of their left adjoints.
 All abelian coefficients retain the universe `max u w`.
+
+## References
+
+* The Stacks Project, Section 59.36, Tags 03PZ, 03Q0 and 03Q1.
 -/
 
 @[expose] public noncomputable section
@@ -334,16 +338,23 @@ private theorem comapCoefficientStalkIso_toPresheafFiber.{w}
   let b := Φ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
   let c := Δ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
   let e := comapCoefficientStalkIso.{u, w} f s
-  have h := Adjunction.homEquiv_leftAdjointUniq_hom_app (a.comp b) c F
-  change (a.comp b).homEquiv F (Δ.sheafFiber.obj F) (e.hom.app F) = c.unit.app F at h
-  have hcomp := congrFun
-    (congrArg Equiv.toFun
-      (congrFun (congrFun (Adjunction.comp_homEquiv a b) F) (Δ.sheafFiber.obj F)))
-    (e.hom.app F)
-  have hh : a.homEquiv F _ (b.homEquiv (L.obj F) _ (e.hom.app F)) = c.unit.app F :=
-    hcomp.symm.trans h
-  change a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
-    (b.homEquiv (L.obj F) _ (e.hom.app F)) = c.unit.app F at hh
+  have hunit := CategoryTheory.unit_conjugateEquiv_symm c (a.comp b)
+    (Φ.skyscraperSheafFunctorCompSheafPushforwardContinuous (smallEtaleBaseChange f)
+      (CoverPreserving.of_isContinuous (F := smallEtaleBaseChange f)
+        (J := Y.smallEtaleTopology) (K := X.smallEtaleTopology))
+      AddCommGrpCat.{max u w}).inv F
+  have hu : (a.comp b).unit.app F ≫
+      (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).map
+        (e.hom.app F) = c.unit.app F := by
+    simpa only [e, comapCoefficientStalkIso,
+      GrothendieckTopology.Point.sheafFiberComapIso, Iso.symm_hom,
+      conjugateIsoEquiv,
+      GrothendieckTopology.Point.skyscraperSheafFunctorCompSheafPushforwardContinuous,
+      Iso.refl_inv, NatTrans.id_app, Category.comp_id] using hunit.symm
+  have hh : a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
+      (b.homEquiv (L.obj F) _ (e.hom.app F)) = c.unit.app F := by
+    simpa only [Adjunction.comp_unit_app, Adjunction.homEquiv_apply,
+      Functor.comp_map, CategoryTheory.Functor.map_comp, Category.assoc] using hu
   let V' := (smallEtaleBaseChange f).obj V
   let M := Δ.sheafFiber.obj F
   let u : F.obj.obj (op V) ⟶ (L.obj F).obj.obj (op V') :=

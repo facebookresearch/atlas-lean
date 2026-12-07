@@ -92,8 +92,8 @@ instance smallEtaleInverseImageAbelian_preservesFiniteLimits.{w}
   exact preservesFiniteLimits_of_reflects_of_preserves
     (smallEtaleInverseImageAbelian.{u, w} f) (smallEtaleCoefficientStalkFamily.{u, w} X)
 
-/-- Inverse image on small étale abelian sheaves is exact at the original
-common coefficient universe. -/
+/-- For `f : X ⟶ Y`, inverse image of abelian sheaves with coefficients
+in `AddCommGrpCat.{max u w}` preserves finite limits and finite colimits. -/
 theorem smallEtaleInverseImageAbelian_exact.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     exactFunctor
       (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max u w})

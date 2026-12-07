@@ -24,6 +24,10 @@ smallness and a coseparator at the coefficient universe `max u w`. This
 construction does not require a larger-universe Kan extension of every
 presheaf. The adjunction then gives its constant-sheaf comparison and
 the induced map on global sections.
+
+## References
+
+* The Stacks Project, Section 59.36, Tags 03PZ, 03Q0 and 03Q1.
 -/
 
 @[expose] public section
@@ -44,8 +48,9 @@ abbrev smallEtaleDirectImageAbelian.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
   (smallEtaleBaseChange f).sheafPushforwardContinuous AddCommGrpCat.{max u w}
     Y.smallEtaleTopology X.smallEtaleTopology
 
-/-- Direct image preserves limits because its underlying presheaf functor is
-precomposition and the sheaf-to-presheaf functor reflects limits. -/
+/-- For `f : X ⟶ Y`, direct image of `AddCommGrpCat.{max u w}`-valued sheaves
+preserves limits indexed by categories whose objects and morphisms lie
+in universe `max u w`. -/
 instance smallEtaleDirectImageAbelian_preservesLimits.{w} {X Y : Scheme.{u}} (f : X ⟶ Y) :
     PreservesLimitsOfSize.{max u w, max u w} (smallEtaleDirectImageAbelian.{u, w} f) := by
   let R := smallEtaleDirectImageAbelian.{u, w} f

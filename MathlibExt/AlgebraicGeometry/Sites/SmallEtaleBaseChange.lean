@@ -7,7 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-/- Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0. -/
+/-
+Portions adapted from AxiomMath/Stacks, licensed under Apache 2.0.
+
+Source files:
+* StacksFrontier/AlgebraicGeometry/EtaleCohomology/GlobalSectionsClosed/InverseImage.lean
+* StacksFrontier/AlgebraicGeometry/EtaleCohomology/BaseChangeContinuous.lean
+Repository: https://github.com/AxiomMath/Stacks
+Revision: ea58435651f8d008abd1b5ec5e534e75a56957bb
+License: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Modifications: use the restricted-over pullback functor and its finite-limit
+instance, and compare it with the existing geometric and Kummer functors.
+-/
 
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
@@ -23,6 +34,10 @@ A scheme morphism `f : X ⟶ Y` induces the base-change functor
 formula is the pullback, and its compositor is the compositor
 for restricted over categories. Direct images of sheaves consequently compose
 for arbitrary coefficient categories.
+
+## References
+
+* The Stacks Project, Section 59.36, Tags 03PZ, 03Q0 and 03Q1.
 -/
 
 @[expose] public section
@@ -37,22 +52,31 @@ namespace AlgebraicGeometry.Scheme
 
 /-- A morphism `f : X ⟶ Y` induces the base-change functor `Y.Etale ⥤ X.Etale`. -/
 def smallEtaleBaseChange {X Y : Scheme.{u}} (f : X ⟶ Y) : Y.Etale ⥤ X.Etale :=
-  MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f
+  let _ : MorphismProperty.HasPullbacksAlong (@AlgebraicGeometry.Etale.{u}) f :=
+    ⟨fun _ _ ↦ inferInstance⟩
+  let _ : MorphismProperty.IsStableUnderBaseChangeAlong (@AlgebraicGeometry.Etale.{u}) f :=
+    ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
+  MorphismProperty.Over.pullback (@AlgebraicGeometry.Etale.{u}) ⊤ f
 
-/-- The base-change functor is the one used by the small étale geometry API. -/
+/-- For `f : X ⟶ Y`, the restricted-over pullback `Y.Etale ⥤ X.Etale`
+is naturally isomorphic to the functor sending `V ⟶ Y` to `V ×_Y X ⟶ X`
+and each étale morphism to its pullback map. -/
 def smallEtaleBaseChangeGeometryIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
     smallEtaleBaseChange f ≅
-      MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f := Iso.refl _
-
-/-- In universe zero, base change agrees with the functor used by the Kummer API. -/
-def smallEtaleBaseChangeKummerIso {X Y : Scheme.{0}} (f : X ⟶ Y) :
-    smallEtaleBaseChange f ≅
-      MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality.baseChange f :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (by
+      MathlibExt.AlgebraicGeometry.SmallEtaleGeometry.etaleBaseChange f :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro U V a
     simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
     apply (Scheme.Etale.forget X).map_injective
     rfl)
+
+/-- For universe-zero schemes and `f : X ⟶ Y`, the functors
+`smallEtaleBaseChange f` and `SmallEtaleKummerFunctoriality.baseChange f`
+are naturally isomorphic. -/
+def smallEtaleBaseChangeKummerIso {X Y : Scheme.{0}} (f : X ⟶ Y) :
+    smallEtaleBaseChange f ≅
+      MathlibExt.AlgebraicGeometry.SmallEtaleKummerFunctoriality.baseChange f :=
+  Iso.refl _
 
 /-- For an étale morphism `V ⟶ Y`, the scheme underlying its base change
 along `f : X ⟶ Y` is isomorphic to `X ×_Y V`. -/
@@ -75,23 +99,8 @@ instance smallEtaleBaseChange_preservesFiniteLimits {X Y : Scheme.{u}} (f : X �
   let : P.HasPullbacksAlong f := ⟨fun _ _ ↦ inferInstance⟩
   let : P.IsStableUnderBaseChangeAlong f :=
     ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-  let F := smallEtaleBaseChange f
-  let G := Scheme.Etale.forget Y
-  let H := Scheme.Etale.forget X
-  have hcomp : G ⋙ Over.pullback f = F ⋙ H := rfl
-  let : PreservesLimitsOfShape WalkingCospan (F ⋙ H) := by
-    rw [← hcomp]
-    infer_instance
-  let : PreservesLimitsOfShape WalkingCospan F :=
-    preservesLimitsOfShape_of_reflects_of_preserves F H
-  let : PreservesLimit (Functor.empty.{0} Y.Etale) (F ⋙ H) := by
-    rw [← hcomp]
-    infer_instance
-  let : PreservesLimit (Functor.empty.{0} Y.Etale) F :=
-    preservesLimit_of_reflects_of_preserves F H
-  let : PreservesLimitsOfShape (Discrete PEmpty.{1}) F :=
-    preservesLimitsOfShape_pempty_of_preservesTerminal F
-  exact preservesFiniteLimits_of_preservesTerminal_and_pullbacks F
+  change PreservesFiniteLimits (MorphismProperty.Over.pullback P ⊤ f)
+  infer_instance
 
 /-- Small étale base change is representably flat. -/
 instance smallEtaleBaseChange_representablyFlat {X Y : Scheme.{u}} (f : X ⟶ Y) :
