@@ -72,6 +72,33 @@ private abbrev anchored := pairIso.inv ((1 : G), (2 : Fin 3))
 private abbrev firstProjection : P ⟶ R := prod.fst
 private abbrev secondProjection : P ⟶ points := prod.snd
 
+-- Compute each forward value directly from the actual cocone and product projections.
+example : componentsEquiv G points (gen (a * b) 0) = (1 : Fin 3) ∧
+    componentsEquiv G points (gen (b * a) 0) = (2 : Fin 3) := by
+  constructor
+  · let p := pairIso.inv (a * b, (0 : Fin 3))
+    change colimit.desc Q (anchoredCocone G points) (colimit.ι Q star p) = _
+    refine (ConcreteCategory.congr_hom (colimit.ι_desc (anchoredCocone G points) star) p).trans ?_
+    have hp₁ : firstProjection.hom.app star p = a * b := by
+      rw [← sectionPairIso_fst G points, Iso.inv_hom_id_apply]
+    have hp₂ : secondProjection.hom.app star p = (0 : Fin 3) := by
+      rw [← sectionPairIso_snd G points, Iso.inv_hom_id_apply]
+    change points.obj.map (move ((pairIso.hom p).1⁻¹)) (pairIso.hom p).2 = _
+    rw [sectionPairIso_fst, sectionPairIso_snd, hp₁, hp₂]
+    change ((a * b)⁻¹ : G).symm (0 : Fin 3) = 1
+    decide
+  · let p := pairIso.inv (b * a, (0 : Fin 3))
+    change colimit.desc Q (anchoredCocone G points) (colimit.ι Q star p) = _
+    refine (ConcreteCategory.congr_hom (colimit.ι_desc (anchoredCocone G points) star) p).trans ?_
+    have hp₁ : firstProjection.hom.app star p = b * a := by
+      rw [← sectionPairIso_fst G points, Iso.inv_hom_id_apply]
+    have hp₂ : secondProjection.hom.app star p = (0 : Fin 3) := by
+      rw [← sectionPairIso_snd G points, Iso.inv_hom_id_apply]
+    change points.obj.map (move ((pairIso.hom p).1⁻¹)) (pairIso.hom p).2 = _
+    rw [sectionPairIso_fst, sectionPairIso_snd, hp₁, hp₂]
+    change ((b * a)⁻¹ : G).symm (0 : Fin 3) = 2
+    decide
+
 private theorem anchored_fst : firstProjection.hom.app star anchored = (1 : G) := by
   rw [← sectionPairIso_fst G points, Iso.inv_hom_id_apply]
 
