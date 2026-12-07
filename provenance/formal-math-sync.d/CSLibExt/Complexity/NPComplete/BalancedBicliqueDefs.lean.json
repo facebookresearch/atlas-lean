@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/BalancedBicliqueDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0b57ad34986ee3921b64b5c77ba36638bdda64af8aa0e253df11164561b0ace", "rationale": "Moved `BalancedBicliqueInstance`, `Graph`, `WellFormed`, `BalancedBicliqueFeasible`, `balancedBicliqueDec` from WantedExt/Complexity/NPComplete/BalancedBicliqueWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

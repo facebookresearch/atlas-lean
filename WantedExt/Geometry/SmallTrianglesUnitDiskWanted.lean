@@ -20,6 +20,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Geometry.SmallTrianglesUnitDiskWanted
 
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GREEN-050`), CC BY 4.0. -/
+
 noncomputable section
 
 /-- Points of the Euclidean plane `EuclideanSpace ℝ (Fin 2)`. -/
@@ -52,14 +55,15 @@ def conjecture : Prop :=
 end
 
 /--
-The negation of the small-triangle conjecture `conjecture`: there is `ε > 0` such that, for
-infinitely many `n`, some set of `n` points in the closed unit disk determines no triangle, with
-three distinct vertices among the points, of area at most `n ^ (-2 + ε)`.
+The negation of `conjecture`, as a statement: there is `ε > 0` such that, for infinitely many `n`,
+some set of `n` points in the closed unit disk determines no triangle, with three distinct vertices
+among the points, of area at most `n ^ (-2 + ε)`.
 
-Its form for `n` points in the unit square, `Δ(n) ≤ C_ε n^(-2+ε)` for every `ε > 0`, where `Δ(n)` is
-the largest possible smallest triangle area, is open: D. Zakharov, *Small triangles*, J. London
-Math. Soc. 113 (2026), no. 3, e70447, §3 ("many believe … that it is 'almost' true") and §6 ("the
-conjectured `Δ(N) ≲ N^(-2+o(1))`").
+Zakharov (2026, §3 and §6) presents its form for `n` points in the unit square,
+`Δ(n) ≤ C_ε n^(-2+ε)` for every `ε > 0`, where `Δ(n)` is the largest possible smallest triangle
+area, as a conjecture: "many believe … that it is 'almost' true" (§3), and "the conjectured
+`Δ(N) ≲ N^(-2+o(1))`" (§6): D. Zakharov, *Small triangles*, J. London Math. Soc. 113 (2026), no. 3,
+e70447.
 
 OpenAI's preprint *A power improvement in the Heilbronn triangle lower bound* (OpenAI Math Release,
 25 September 2026), an unrefereed manuscript, claims in its Theorem 1.1 absolute constants
