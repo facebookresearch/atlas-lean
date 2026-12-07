@@ -109,6 +109,7 @@ def ADJ : Nat :=
   1757413376 + 2147483648 * (
   1400897536 + 2147483648 * (
   1040187392))))))))))))))))))))))))))))))
+/-- The adjacency bitmask of vertex `v`: bit `u` is set exactly when `u` is a neighbour of `v`. -/
 def nb (v : Nat) : Nat := (ADJ >>> (31 * v)) % 2147483648
 
 /-- Population count of the lowest `k` bits (written with the recursor so that the kernel
@@ -165,25 +166,34 @@ theorem cores_valid : cores.all valid = true := by decide +kernel
 /-- Certificate that the induced subgraph on `m` has a cycle: some listed core lies inside `m`. -/
 def cert (m : Nat) : Bool := cores.any fun c => (c &&& m) == c
 
+/-- The bound on the number of vertices of an acyclic set inside gadget 1 (vertices 7 to 18),
+given its attachment `z` (vertices 0, 1, 6): 5 when `z = 3`, and 6 otherwise. -/
 def g1 (z : Nat) : Nat := if z = 3 then 5 else 6
+
+/-- The bound on the number of vertices of an acyclic set inside gadget 2 (vertices 19 to 30),
+given its attachment `z` (vertices 2, 3, 6): 5 when `z = 12`, and 6 otherwise. -/
 def g2 (z : Nat) : Nat := if z = 12 then 5 else 6
 
 theorem tblC_ok :
     ∀ y < 128, cert y = true ∨ pcF 31 y + g1 (y &&& 67) + g2 (y &&& 76) ≤ 15 :=
     by decide +kernel
 
-/-- Leaf check, gadget 1: a set with more than `g1` vertices in the gadget has a cycle. -/
+/-- Leaf check for gadget 1 on the vertex set `m` (bit `v` set when `v` is in `m`): either `m`
+has at most `g1 (m &&& 67)` vertices in gadget 1, or some listed core lies inside `m`. -/
 def leaf1 (m : Nat) : Bool := !decide (g1 (m &&& 67) < pcF 31 (m &&& 524160)) || cert m
 
-/-- Leaf check, gadget 2. -/
+/-- Leaf check for gadget 2 on the vertex set `m` (bit `v` set when `v` is in `m`): either `m`
+has at most `g2 (m &&& 76)` vertices in gadget 2, or some listed core lies inside `m`. -/
 def leaf2 (m : Nat) : Bool := !decide (g2 (m &&& 76) < pcF 31 (m &&& 2146959360)) || cert m
 
-/-- One eighth of the gadget-1 table. -/
+/-- For every attachment `z` of gadget 1 (a subset of vertices 0, 1, 6) and every gadget-1 mask
+in the 512-mask block number `H` (of eight), `leaf1` holds for the vertex set made of the two. -/
 def chunk1 (H : Nat) : Bool :=
   allBelow 128 fun z => !((z &&& 67) == z) ||
     allBelow 8 fun h => allBelow 64 fun l => leaf1 (z + 128 * (64 * (8 * H + h) + l))
 
-/-- One eighth of the gadget-2 table. -/
+/-- For every attachment `z` of gadget 2 (a subset of vertices 2, 3, 6) and every gadget-2 mask
+in the 512-mask block number `H` (of eight), `leaf2` holds for the vertex set made of the two. -/
 def chunk2 (H : Nat) : Bool :=
   allBelow 128 fun z => !((z &&& 76) == z) ||
     allBelow 8 fun h => allBelow 64 fun l => leaf2 (z + 524288 * (64 * (8 * H + h) + l))
@@ -343,7 +353,8 @@ def okPair (a b c d : Nat) : Bool :=
   (a == c && decide (ori a b d ≠ 0)) || (a == d && decide (ori a b c ≠ 0)) ||
   (b == c && decide (ori a b d ≠ 0)) || (b == d && decide (ori a b c ≠ 0))
 
-/-- The planarity table for first-edge start vertices `v` with `v % 8 = r`. -/
+/-- For every edge `v w` with `v % 8 = r` and every edge `x y` of the graph, `okPair v w x y`
+holds: the two edges are drawn without crossing. -/
 def planChunk (r : Nat) : Bool :=
   allBelow 31 fun v => !(v % 8 == r) || allBelow 31 fun w => !adjB v w ||
     allBelow 31 fun x => allBelow 31 fun y => !adjB x y || okPair v w x y
@@ -401,7 +412,8 @@ theorem symmOK : ∀ u v : Fin 31, (nb u).testBit v = true → (nb v).testBit u 
 theorem irreflOK : ∀ u : Fin 31, ¬ (nb u).testBit u = true := by
   decide +kernel
 
-/-- The triangulation. -/
+/-- Jung's graph has vertices 0 through 30; vertices `u` and `v` are adjacent exactly when bit `v`
+of the stored adjacency mask `nb u` of `u` is set. -/
 def jungGraph : SimpleGraph (Fin 31) where
   Adj u v := (nb u).testBit v = true
   symm := ⟨fun u v h => symmOK u v h⟩
