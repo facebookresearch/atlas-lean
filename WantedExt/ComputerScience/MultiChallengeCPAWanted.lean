@@ -92,6 +92,9 @@ Both advantages use `|Pr[correct guess] - 1/2|`. The bound includes `Q = 0`; `du
 message for an unused equal-message challenge when the selected index is not reached.
 Only oracle queries are modelled, with no running-time claim.
 
+Bellare et al. (Theorem 4) state this for adversaries whose only oracle is the left-or-right
+oracle, with every query counted toward `Q`, and `Q ≥ 1`.
+
 Sources: M. Bellare, A. Desai, E. Jokipii and P. Rogaway, *A Concrete Security Treatment of
 Symmetric Encryption*, FOCS 1997; D. Boneh and V. Shoup, *A Graduate Course in Applied
 Cryptography*, version 0.6, 2023. -/

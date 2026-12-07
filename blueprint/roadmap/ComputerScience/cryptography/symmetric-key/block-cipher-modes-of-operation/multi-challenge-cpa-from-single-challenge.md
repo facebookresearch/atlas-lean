@@ -6,13 +6,11 @@ Let a symmetric cipher be secure in the CPA experiment with one left-or-right ch
 
 Hybrid $H_i$ answers the first $i$ challenges with the right message and the rest with the left; the reduction plants its challenge at a random index and uses its encryption oracle for the others.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [CPA indistinguishability experiment](../../security-games/generic-security-games/cpa-game.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Hybrid argument](../../security-games/games-and-advantages/advantage-le-sum.md)
 
