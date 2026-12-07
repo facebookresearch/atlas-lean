@@ -90,6 +90,12 @@ theorem sum_tangencyDirection {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [dotProduct_smul]
   simp [smul_eq_mul]
 
+/-- For positive definite `S` and at least one asset, `C = 1ᵀ S⁻¹ 1` is positive. -/
+private theorem one_dotProduct_inv_mulVec_one_pos {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [Nonempty ι] {S : Matrix ι ι ℝ} (hS : S.PosDef) :
+    0 < (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1) := by
+  simpa using hS.inv.dotProduct_mulVec_pos (one_ne_zero : (1 : ι → ℝ) ≠ 0)
+
 /-- Orientation: for positive definite `S` and at least one asset, the tangency direction has
 positive total weight iff the risk-free return is
 below `μ_GMV = (1ᵀ S⁻¹ μ) / (1ᵀ S⁻¹ 1)`. -/
@@ -97,15 +103,7 @@ theorem sum_tangencyDirection_pos_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {S : Matrix ι ι ℝ} (hS : S.PosDef) (μ : ι → ℝ) (r : ℝ) :
     0 < ∑ i, tangencyDirection S μ r i ↔
       r < ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ μ)) / ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) := by
-  have h1ne : (1 : ι → ℝ) ≠ 0 := by
-    intro hcon
-    obtain ⟨i⟩ := ‹Nonempty ι›
-    have hi := congrFun hcon i
-    simp at hi
-  have hC : 0 < (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1) := by
-    have h := hS.inv.dotProduct_mulVec_pos h1ne
-    simpa using h
-  rw [sum_tangencyDirection, lt_div_iff₀ hC, sub_pos]
+  rw [sum_tangencyDirection, lt_div_iff₀ (one_dotProduct_inv_mulVec_one_pos hS), sub_pos]
 
 /-- Normalization: when `1ᵀ z ≠ 0` the tangency portfolio is fully invested. -/
 theorem sum_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -147,20 +145,48 @@ private theorem excess_ne_zero_of_ne {ι : Type*} [Fintype ι] [DecidableEq ι] 
     (μ - r • (1 : ι → ℝ)) ≠ 0 := by
   intro he
   have hμ : μ = r • (1 : ι → ℝ) := sub_eq_zero.mp he
-  have h1ne : (1 : ι → ℝ) ≠ (0 : ι → ℝ) := by
-    intro hcon
-    obtain ⟨i⟩ := ‹Nonempty ι›
-    have hi := congrFun hcon i
-    simp at hi
-  have hC : 0 < (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1) := by
-    have h := hS.inv.dotProduct_mulVec_pos h1ne
-    simpa using h
-  have hCne : ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) ≠ 0 := ne_of_gt hC
+  have hCne : ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) ≠ 0 := ne_of_gt (one_dotProduct_inv_mulVec_one_pos hS)
   have hA : (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ μ) = r * ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) := by
     rw [hμ, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
   have hdiv : ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ μ)) / ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) = r := by
     rw [hA, mul_div_cancel_right₀ _ hCne]
   exact hr hdiv.symm
+
+/-- For positive definite `S`, write `e = μ - r 1`, `q = eᵀ S⁻¹ e` and `s = 1ᵀ z` for the
+tangency direction `z = S⁻¹ e`. If `s ≠ 0`, the tangency portfolio has excess return
+`μᵀ w - r = q / s` and variance `wᵀ S w = q / s ^ 2`. -/
+private theorem excess_and_variance_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {S : Matrix ι ι ℝ} (hS : S.PosDef) (μ : ι → ℝ) (r : ℝ)
+    (hsne : ∑ i, tangencyDirection S μ r i ≠ 0) :
+    μ ⬝ᵥ tangencyPortfolio S μ r - r =
+        (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) /
+          ∑ i, tangencyDirection S μ r i ∧
+      tangencyPortfolio S μ r ⬝ᵥ (S *ᵥ tangencyPortfolio S μ r) =
+        (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) /
+          (∑ i, tangencyDirection S μ r i) ^ 2 := by
+  set e : ι → ℝ := μ - r • (1 : ι → ℝ) with he_def
+  set z : ι → ℝ := tangencyDirection S μ r with hz_def
+  set s : ℝ := ∑ i, tangencyDirection S μ r i with hs_def
+  have hz : z = S⁻¹ *ᵥ e := rfl
+  have hwT : tangencyPortfolio S μ r = s⁻¹ • z := rfl
+  have hsum : ∑ i, tangencyPortfolio S μ r i = 1 := sum_tangencyPortfolio S μ r hsne
+  have hSz : S *ᵥ z = e := by rw [hz]; exact mulVec_inv_mulVec_cancel hS e
+  constructor
+  · -- numerator: μ ⬝ w_T - r = q / s
+    have h1 : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = e ⬝ᵥ (tangencyPortfolio S μ r) := by
+      rw [he_def]
+      exact excess_eq_of_sum_one μ (tangencyPortfolio S μ r) r hsum
+    rw [h1, hwT, dotProduct_smul, smul_eq_mul]
+    -- e ⬝ (s⁻¹ • z) = s⁻¹ * (e ⬝ z); e ⬝ z = e ⬝ (S⁻¹ e)
+    have hez : e ⬝ᵥ z = e ⬝ᵥ (S⁻¹ *ᵥ e) := by rw [hz]
+    rw [hez, div_eq_mul_inv, mul_comm]
+  · -- denominator quadratic: w_T ⬝ S w_T = q / s^2
+    rw [hwT, Matrix.mulVec_smul, hSz, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+      smul_eq_mul]
+    have hze : z ⬝ᵥ e = e ⬝ᵥ (S⁻¹ *ᵥ e) := by
+      rw [hz, dotProduct_comm]
+    rw [hze]
+    field_simp
 
 /-- For positive definite `S` and at least one asset, the Sharpe ratio of the tangency portfolio
 is `√((μ - r 1)ᵀ S⁻¹ (μ - r 1))` when the
@@ -179,35 +205,11 @@ theorem sharpeRatio_tangencyPortfolio {ι : Type*} [Fintype ι] [DecidableEq ι]
     excess_ne_zero_of_ne hS μ (ne_of_lt hr)
   have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
     pos_quad_of_posDef hS.inv he
+  -- numerator μ ⬝ w_T - r = q / s and denominator quadratic w_T ⬝ S w_T = q / s^2
+  obtain ⟨hnum, hden⟩ := excess_and_variance_tangencyPortfolio hS μ r hsne
   -- abbreviations
   set e : ι → ℝ := μ - r • (1 : ι → ℝ) with he_def
-  set z : ι → ℝ := tangencyDirection S μ r with hz_def
   set s : ℝ := ∑ i, tangencyDirection S μ r i with hs_def
-  have hz : z = S⁻¹ *ᵥ e := rfl
-  have hwT : tangencyPortfolio S μ r = s⁻¹ • z := rfl
-  have hsum : ∑ i, tangencyPortfolio S μ r i = 1 := sum_tangencyPortfolio S μ r hsne
-  have hSz : S *ᵥ z = e := by rw [hz]; exact mulVec_inv_mulVec_cancel hS e
-  -- numerator: μ ⬝ w_T - r = q / s
-  have hnum : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = ((e ⬝ᵥ (S⁻¹ *ᵥ e)) / s) := by
-    have h1 : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = e ⬝ᵥ (tangencyPortfolio S μ r) := by
-      rw [he_def]
-      exact excess_eq_of_sum_one μ (tangencyPortfolio S μ r) r hsum
-    rw [h1, hwT, dotProduct_smul, smul_eq_mul]
-    -- e ⬝ (s⁻¹ • z) = s⁻¹ * (e ⬝ z); e ⬝ z = e ⬝ (S⁻¹ e)
-    have hez : e ⬝ᵥ z = e ⬝ᵥ (S⁻¹ *ᵥ e) := by rw [hz]
-    rw [hez, div_eq_mul_inv, mul_comm]
-  -- S w_T = s⁻¹ • e
-  have hSwT : S *ᵥ (tangencyPortfolio S μ r) = s⁻¹ • e := by
-    rw [hwT, Matrix.mulVec_smul, hSz]
-  -- denominator quadratic: w_T ⬝ S w_T = q / s^2
-  have hden : (tangencyPortfolio S μ r) ⬝ᵥ (S *ᵥ (tangencyPortfolio S μ r)) =
-      (e ⬝ᵥ (S⁻¹ *ᵥ e)) / s ^ 2 := by
-    rw [hwT, Matrix.mulVec_smul, hSz, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-      smul_eq_mul]
-    have hze : z ⬝ᵥ e = e ⬝ᵥ (S⁻¹ *ᵥ e) := by
-      rw [hz, dotProduct_comm]
-    rw [hze]
-    field_simp
   -- combine
   unfold sharpeRatio quadForm
   rw [hnum, hden]
@@ -301,41 +303,16 @@ theorem sharpeRatio_le_sharpeRatio_tangencyPortfolio {ι : Type*} [Fintype ι] [
   rw [hexcess]
   -- goal: (e⬝w)/√(w⬝Sw) ≤ √q
   rw [div_le_iff₀ hsqrtb]
-  -- goal: e⬝w ≤ √q * √(w⬝Sw)
-  have hcs := csq_sharpe hS e w
-  -- e⬝w ≤ √(q * (w⬝Sw)) = √q * √(w⬝Sw)
-  have hsqrt_eq : Real.sqrt ((e ⬝ᵥ (S⁻¹ *ᵥ e)) * (w ⬝ᵥ (S *ᵥ w))) =
-      Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := by
-    -- need 0 ≤ q for sqrt_mul
-    have hqnn2 : 0 ≤ e ⬝ᵥ (S⁻¹ *ᵥ e) := by
-      have : 0 ≤ (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := hqnn
-      simpa [he_def] using this
-    exact Real.sqrt_mul hqnn2 _
-  have habs : e ⬝ᵥ w ≤ |(e ⬝ᵥ w)| := le_abs_self _
-  have hsqrt_abs : Real.sqrt ((e ⬝ᵥ w) ^ 2) = |(e ⬝ᵥ w)| := Real.sqrt_sq_eq_abs _
-  have hle : Real.sqrt ((e ⬝ᵥ w) ^ 2) ≤ Real.sqrt ((e ⬝ᵥ (S⁻¹ *ᵥ e)) * (w ⬝ᵥ (S *ᵥ w))) :=
-    Real.sqrt_le_sqrt hcs
-  rw [hsqrt_abs, hsqrt_eq] at hle
-  -- hle : |e⬝w| ≤ √q * √b, so e⬝w ≤ √q * √b
-  calc e ⬝ᵥ w ≤ |(e ⬝ᵥ w)| := habs
-    _ ≤ Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := hle
-    _ = Real.sqrt ((μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ)))) *
-        Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := by rw [he_def]
+  -- goal: e⬝w ≤ √q * √(w⬝Sw) = √(q * (w⬝Sw)), by Cauchy-Schwarz (e⬝w)^2 ≤ q * (w⬝Sw)
+  rw [← Real.sqrt_mul hqnn]
+  exact Real.le_sqrt_of_sq_le (csq_sharpe hS e w)
 
 -- s < 0 iff μ_GMV < r
 private theorem sum_tangencyDirection_neg_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     {S : Matrix ι ι ℝ} (hS : S.PosDef) (μ : ι → ℝ) (r : ℝ) :
     ∑ i, tangencyDirection S μ r i < 0 ↔
       ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ μ)) / ((1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1)) < r := by
-  have h1ne : (1 : ι → ℝ) ≠ 0 := by
-    intro hcon
-    obtain ⟨i⟩ := ‹Nonempty ι›
-    have hi := congrFun hcon i
-    simp at hi
-  have hC : 0 < (1 : ι → ℝ) ⬝ᵥ (S⁻¹ *ᵥ 1) := by
-    have h := hS.inv.dotProduct_mulVec_pos h1ne
-    simpa using h
-  rw [sum_tangencyDirection, div_lt_iff₀ hC, sub_neg]
+  rw [sum_tangencyDirection, div_lt_iff₀ (one_dotProduct_inv_mulVec_one_pos hS), sub_neg]
 
 -- Sharpe(w_T) = -√q when s < 0
 private theorem sharpeRatio_tangencyPortfolio_neg {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -351,28 +328,9 @@ private theorem sharpeRatio_tangencyPortfolio_neg {ι : Type*} [Fintype ι] [Dec
     excess_ne_zero_of_ne hS μ (ne_of_gt hr)
   have hq : 0 < (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) :=
     pos_quad_of_posDef hS.inv he
+  obtain ⟨hnum, hden⟩ := excess_and_variance_tangencyPortfolio hS μ r hsne
   set e : ι → ℝ := μ - r • (1 : ι → ℝ) with he_def
-  set z : ι → ℝ := tangencyDirection S μ r with hz_def
   set s : ℝ := ∑ i, tangencyDirection S μ r i with hs_def
-  have hz : z = S⁻¹ *ᵥ e := rfl
-  have hwT : tangencyPortfolio S μ r = s⁻¹ • z := rfl
-  have hsum : ∑ i, tangencyPortfolio S μ r i = 1 := sum_tangencyPortfolio S μ r hsne
-  have hSz : S *ᵥ z = e := by rw [hz]; exact mulVec_inv_mulVec_cancel hS e
-  have hnum : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = ((e ⬝ᵥ (S⁻¹ *ᵥ e)) / s) := by
-    have h1 : μ ⬝ᵥ (tangencyPortfolio S μ r) - r = e ⬝ᵥ (tangencyPortfolio S μ r) := by
-      rw [he_def]
-      exact excess_eq_of_sum_one μ (tangencyPortfolio S μ r) r hsum
-    rw [h1, hwT, dotProduct_smul, smul_eq_mul]
-    have hez : e ⬝ᵥ z = e ⬝ᵥ (S⁻¹ *ᵥ e) := by rw [hz]
-    rw [hez, div_eq_mul_inv, mul_comm]
-  have hden : (tangencyPortfolio S μ r) ⬝ᵥ (S *ᵥ (tangencyPortfolio S μ r)) =
-      (e ⬝ᵥ (S⁻¹ *ᵥ e)) / s ^ 2 := by
-    rw [hwT, Matrix.mulVec_smul, hSz, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-      smul_eq_mul]
-    have hze : z ⬝ᵥ e = e ⬝ᵥ (S⁻¹ *ᵥ e) := by
-      rw [hz, dotProduct_comm]
-    rw [hze]
-    field_simp
   unfold sharpeRatio quadForm
   rw [hnum, hden]
   have hqnn : 0 ≤ e ⬝ᵥ (S⁻¹ *ᵥ e) := le_of_lt hq
@@ -418,29 +376,8 @@ theorem sharpeRatio_tangencyPortfolio_le_of_lt {ι : Type*} [Fintype ι] [Decida
   rw [hexcess]
   -- goal: -√q ≤ (e⬝w)/√b
   rw [le_div_iff₀ hsqrtb]
-  -- goal: -√q * √b ≤ e⬝w
-  have hcs := csq_sharpe hS e w
-  have hsqrt_eq : Real.sqrt ((e ⬝ᵥ (S⁻¹ *ᵥ e)) * (w ⬝ᵥ (S *ᵥ w))) =
-      Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w)) := by
-    have hqnn2 : 0 ≤ e ⬝ᵥ (S⁻¹ *ᵥ e) := by
-      have : 0 ≤ (μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ))) := hqnn
-      simpa [he_def] using this
-    exact Real.sqrt_mul hqnn2 _
-  have hsqrt_abs : Real.sqrt ((e ⬝ᵥ w) ^ 2) = |(e ⬝ᵥ w)| := Real.sqrt_sq_eq_abs _
-  have hle : Real.sqrt ((e ⬝ᵥ w) ^ 2) ≤ Real.sqrt ((e ⬝ᵥ (S⁻¹ *ᵥ e)) * (w ⬝ᵥ (S *ᵥ w))) :=
-    Real.sqrt_le_sqrt hcs
-  rw [hsqrt_abs, hsqrt_eq] at hle
-  -- hle : |e⬝w| ≤ √q * √b, so -√q*√b ≤ e⬝w
-  have hneg : -(Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w))) ≤ e ⬝ᵥ w := by
-    have h1 : -(Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w))) ≤ -|(e ⬝ᵥ w)| :=
-      neg_le_neg hle
-    have h2 : -|(e ⬝ᵥ w)| ≤ e ⬝ᵥ w := neg_abs_le _
-    exact le_trans h1 h2
-  have hconv : -Real.sqrt ((μ - r • (1 : ι → ℝ)) ⬝ᵥ (S⁻¹ *ᵥ (μ - r • (1 : ι → ℝ)))) *
-      Real.sqrt (w ⬝ᵥ (S *ᵥ w)) =
-      -(Real.sqrt (e ⬝ᵥ (S⁻¹ *ᵥ e)) * Real.sqrt (w ⬝ᵥ (S *ᵥ w))) := by
-    rw [he_def, neg_mul]
-  rw [hconv]
-  exact hneg
+  -- goal: -√q * √b = -√(q * b) ≤ e⬝w, by Cauchy-Schwarz (e⬝w)^2 ≤ q * b
+  rw [neg_mul, ← Real.sqrt_mul hqnn]
+  exact Real.neg_sqrt_le_of_sq_le (csq_sharpe hS e w)
 
 end MathlibExt.Probability.Finance.TangencyPortfolio

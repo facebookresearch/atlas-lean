@@ -47,8 +47,7 @@ def IsMetric (d : X → X → ℝ) : Prop :=
 def splitMetric (A : Finset X) (x y : X) : ℝ :=
   if (x ∈ A ∧ y ∉ A) ∨ (x ∉ A ∧ y ∈ A) then 1 else 0
 
-/-- `d` is a **split metric**: `d = c · δ_A` for a proper nonempty `A` and `c > 0` (a metric with
-exactly two zero-distance classes). -/
+/-- `d` is a **split metric**: `d = c · δ_A` for a proper nonempty `A` and `c > 0`. -/
 def IsSplitMetric (d : X → X → ℝ) : Prop :=
   ∃ A : Finset X, ∃ c : ℝ, A.Nonempty ∧ A ≠ Finset.univ ∧ 0 < c ∧
     ∀ x y, d x y = c * splitMetric A x y

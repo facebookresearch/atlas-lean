@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovUniquenessVieta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a39e0803f71e8c9b948bceb320489bffd4535bc7d75601ad14a0a79e738db2e3", "rationale": "Moved `IsInducedGenSecondMarkovSolution` from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean when `vieta` was proved, preserving their names, definitions and statements. Also: Expose a characterization of induced solutions by the equation, positivity and divisibility. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

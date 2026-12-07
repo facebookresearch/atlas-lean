@@ -31,7 +31,7 @@ So sustained mosquito–behavior oscillations can arise from the feedback alone,
 
 ## Depends on
 
-- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../../systems-biology/three-variable-repressilator/hopf-bifurcation-theorem.md)
+- [Statement of the local Hopf bifurcation theorem on ℝᴺ](../../../systems-biology/regulatory-and-signalling-circuits/three-variable-repressilator/hopf-bifurcation-theorem.md)
 
 ## Proof depends on
 

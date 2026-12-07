@@ -1,0 +1,19 @@
+# Structural identifiability of LTI state-space structures from transfer-function invariants
+
+**Structures.** A controlled continuous-time linear time-invariant (LTI) state-space structure $M$ assigns to each parameter $\boldsymbol\theta$ in a nonempty open set $\Theta \subseteq \mathbb R^p$ the system
+
+$$\dot{\mathbf x}(t) = \mathbf A(\boldsymbol\theta)\mathbf x(t) + \mathbf B(\boldsymbol\theta)\mathbf u(t), \qquad \mathbf y(t) = \mathbf C(\boldsymbol\theta)\mathbf x(t), \qquad \mathbf x(0) = \mathbf x_0(\boldsymbol\theta),$$
+
+with $\mathbf x \in \mathbb R^n$, $\mathbf u \in \mathbb R^m$, $\mathbf y \in \mathbb R^k$ and $n, k, p \ge 1$. Its output on an input $\mathbf u$ is $\mathbf y(t, \mathbf u; \boldsymbol\theta) = \mathbf C e^{t\mathbf A}\mathbf x_0 + \int_0^t \mathbf C e^{(t-r)\mathbf A}\mathbf B\,\mathbf u(r)\,dr$. Fix an observation horizon $\tau > 0$; the admissible inputs are all inputs continuous on $[0, \tau]$. When there are no inputs ($m = 0$), assume that $\mathbf A(\boldsymbol\theta)\mathbf x_0(\boldsymbol\theta) \ne 0$ (the initial state is not an equilibrium) for almost every $\boldsymbol\theta \in \Theta$.
+
+**Indistinguishability and invariants.** The indistinguishable set of $\boldsymbol\theta \in \Theta$ is $\mathcal I(\boldsymbol\theta) = \{\boldsymbol\theta' \in \Theta : \mathbf y(t,\mathbf u;\boldsymbol\theta') = \mathbf y(t,\mathbf u;\boldsymbol\theta)$ for every admissible $\mathbf u$ and every $t \in [0,\tau]\}$. The transfer matrices $\mathbf V = \mathbf C(s\mathbf I_n - \mathbf A)^{-1}\mathbf x_0$ and $\mathbf W = \mathbf C(s\mathbf I_n - \mathbf A)^{-1}\mathbf B$ have rational entries in $s$. Writing each entry in lowest terms with a monic denominator, the invariant vector $\boldsymbol\phi(\boldsymbol\theta)$ lists, for the entries of $\mathbf V$ in output order and then those of $\mathbf W$ in output-then-input order, the numerator coefficients of degrees $0, \dots, n$ followed by the denominator coefficients of degrees $0, \dots, n$.
+
+**Theorem.** For all $\boldsymbol\theta, \boldsymbol\theta' \in \Theta$, the two parameter values give identical outputs on $[0, \tau]$ for every admissible input if and only if $\boldsymbol\phi(\boldsymbol\theta') = \boldsymbol\phi(\boldsymbol\theta)$. Hence $\mathcal I(\boldsymbol\theta) = \{\boldsymbol\theta' \in \Theta : \boldsymbol\phi(\boldsymbol\theta') = \boldsymbol\phi(\boldsymbol\theta)\}$ for every $\boldsymbol\theta \in \Theta$. No minimality assumption is imposed, and known or parameter-dependent initial conditions contribute through $\mathbf V$.
+
+## Proof sketch
+
+The output of an LTI system is determined by $\mathbf V$ and $\mathbf W$, and a rational function in lowest terms with monic denominator is uniquely determined by its coefficients, so these coefficients are a complete set of output invariants. If the structure is not generically minimal (pole–zero cancellation occurs for almost all $\boldsymbol\theta$), the unprocessed transfer functions have a spurious extra factor; cancelling it is required before reading off invariants, otherwise the test equations are wrong. The resulting polynomial equations are solved symbolically (e.g. by Gröbner bases); for almost every $\boldsymbol\theta$, countably many solutions mean structural local identifiability and the unique solution $\boldsymbol\theta' = \boldsymbol\theta$ means structural global identifiability (see the criteria page).
+
+## Sources
+
+- Jason M. Whyte, "Model Structures and Structural Identifiability: What? Why? How?", in *MATRIX Book Series*, Springer International Publishing, 2021, 185–213, <https://doi.org/10.1007/978-3-030-62497-2_10>. Preprint version: arXiv:2101.06382 (2021), definitions of input–output and state-space systems, LTI and positive LTI structures, the structural identifiability definition, the transfer-matrix definition and degree property, and the identifiability-testing proposition, <https://doi.org/10.48550/arXiv.2101.06382>.

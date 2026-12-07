@@ -90,8 +90,8 @@ variable {s : Cocone (rootAdjoinedUnderCokernelDiagram I D)} (hs : IsColimit s)
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. The supported cocone has
 vertex a:I→s.pt and carrier legs λ_j. Its cokernel has zero terms below degree zero, obtained
 from the colimit of the diagram's cokernel reductions. -/
@@ -107,8 +107,8 @@ def rootAdjoinedUnderCokernelCocone : Cocone D where
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. The target complex of
 the lifted supported cocone is exactly s.pt. The new under arrow has this carrier codomain. -/
 @[simp]
@@ -119,8 +119,8 @@ theorem rootAdjoinedUnderCokernelCocone_right :
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. The lifted supported
 under arrow equals a=s_★:I→s.pt. Thus the fixed-source map is retained from the enlarged carrier
 cocone. -/
@@ -132,8 +132,8 @@ theorem rootAdjoinedUnderCokernelCocone_hom :
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. For every j∈J, the
 target component of the lifted diagram leg is λ_j=s_j:X_j→s.pt. It is an under morphism because
 a_j≫λ_j=a. -/
@@ -145,8 +145,8 @@ theorem rootAdjoinedUnderCokernelCocone_ι (j : J) :
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. The lifted cocone of D
 is colimiting in 𝒰_I. The construction uses the root-adjoined carrier universal property and
 supports arbitrary diagram shapes. -/
@@ -157,8 +157,8 @@ def isColimitRootAdjoinedUnderCokernelCocone :
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. Applying the
 fixed-source cokernel functor to the lifted cocone gives a colimit cocone of j↦coker(a_j), with
 point coker(a). -/
@@ -170,8 +170,8 @@ def isColimitRootAdjoinedUnderCokernelReduction :
 /-- Let C be abelian in object/morphism universes u,v, c a complex shape on ℤ, and I a c-shaped
 complex. Let 𝒰_I be arrows I→X with cokernel terms zero in degrees n<0. For a category J in
 object/morphism universes w,w' and D:J→𝒰_I, adjoin an initial index ★ to J: its carrier diagram
-has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j. Let J have
-object/morphism universes w,w', assume C has J-colimits, and let s be a colimit cocone of this
+has value I at ★, the target X_j at j, and source arrow a_j:I→X_j on ★→j.
+Assume C has J-colimits, and let s be a colimit cocone of this
 root-adjoined carrier diagram. Write a=s_★:I→s.pt and λ_j=s_j:X_j→s.pt. For each j, if
 q_j:X_j→coker(a_j) and q_a:s.pt→coker(a), then q_j≫coker(λ_j)=λ_j≫q_a. Both sides map the
 carrier X_j to the cokernel of the star arrow. -/

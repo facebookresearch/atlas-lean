@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/ModelCategory/IntMonoidalPreservesColimits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4fb297d91213a16b41f41d83978138df27ca4abb193d34bcc8f76a7057472340", "rationale": "Retain the general tensor, enveloping bialgebra or comonoid API with mathematical Atlas documentation and original author/license notices. Arbitrary-ring hypotheses, coefficient and diagram universes, and actual tensor and functor maps are preserved; this packet changes only the documented set-image and typed client proof boundaries.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4bef5059c918527156b0ec60f54a2e4114732dfa9eb2aaf9d4b5abd48cf2d749"}
+  ]
+}

@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.HomogeneousResultant
+public import MathlibExt.AlgebraicGeometry.HomogeneousResultantUnique
 
 /-!
 # Homogeneous multivariate resultants
@@ -40,9 +41,5 @@ universe u
 theorem_wanted exists_homogeneousResultant (n : ℕ) (d : Fin (n + 1) → ℕ)
     (hd : ∀ i, 0 < d i) : Nonempty (UniversalResultant.{u} n d)
 
-/-- The normalization and defining laws identify a unique polynomial. -/
-theorem_wanted homogeneousResultant_unique (n : ℕ) (d : Fin (n + 1) → ℕ)
-    (hd : ∀ i, 0 < d i) (P Q : UniversalResultant.{u} n d) :
-    P.polynomial = Q.polynomial
 
 end WantedExt.AlgebraicGeometry.HomogeneousResultantWanted

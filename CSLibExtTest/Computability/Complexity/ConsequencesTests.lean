@@ -69,6 +69,9 @@ example : ¬ PolyManyOneRed (fun _ => false) (fun _ => true) := by
 
 example {L : DecisionProblem} (h : NPHard L) (hP : L ∈ P) : NP ⊆ P := h.NP_subset_P hP
 example {L : DecisionProblem} (h : NPComplete L) (hP : L ∈ P) : P = NP := h.P_eq_NP hP
+example {L : DecisionProblem} (h : NPComplete L) : L ∈ P ↔ P = NP := h.mem_P_iff_P_eq_NP
+example {L : DecisionProblem} (h : NPComplete L) (hPNP : P = NP) : L ∈ P :=
+  h.mem_P_iff_P_eq_NP.2 hPNP
 
 -- Compatibility is definitional: these are the original classes, not look-alike definitions.
 example : MetaMathlibExt.ComplexityTheory.P ⊆ MetaMathlibExt.ComplexityTheory.NP := P_subset_NP

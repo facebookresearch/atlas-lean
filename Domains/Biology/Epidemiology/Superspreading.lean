@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BranchingProcess.GaltonWatson
+public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.RingTheory.Binomial
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -37,10 +38,14 @@ from the Galton–Watson file).
 
 * `nbPmf R k n`: the negative-binomial probability of `n` offspring.
 * `nbPgf R k s`: `(1 + (R / k) (1 - s))^{-k}`.
-* `nbOffspring R k`: the negative-binomial offspring law as a measure on `ℕ`.
+* `nbOffspring R k`: the negative-binomial offspring law as a measure on `ℕ`, the negative
+  binomial law `negBinomialMeasure k R` with size `k` and mean `R`.
 
 ## Main results
 
+* `nbPmf_eq_negBinomialReal`: for all real `R` and `k`, the formula `nbPmf R k n` equals
+  `negBinomialReal k R n`, the negative binomial formula with size `k` and mean `R`; for `k > 0` and
+  `R ≥ 0` this common value is the probability of `n` offspring.
 * `hasSum_nbPmf_mul_pow`: `∑ₙ P(Z = n) sⁿ = G_k(s)` for `s ∈ [0, 1]` (the pgf identity).
 * `pgf_nbOffspring`: the generating function of `nbOffspring R k` is `nbPgf R k` on `[0, 1]`.
 * `nbPgf_antitone`: for fixed `R ≥ 0` and `s ∈ [0, 1]`, `G_k(s)` is nonincreasing in `k > 0`.
@@ -83,20 +88,22 @@ noncomputable def nbPgf (R k s : ℝ) : ℝ :=
 
 /-- The negative-binomial offspring law as a measure on `ℕ`. -/
 noncomputable def nbOffspring (R k : ℝ) : Measure ℕ :=
-  Measure.sum fun n => ENNReal.ofReal (nbPmf R k n) • Measure.dirac n
+  ProbabilityTheory.negBinomialMeasure k R
+
+/-- The offspring formula `nbPmf R k n` equals the negative binomial formula
+`negBinomialReal k R n` with size `k` and mean `R`, for all real `R` and `k`, as
+`C(k + n - 1, n) = k⁽ⁿ⁾ / n!`. For `k > 0` and `R ≥ 0` this common value is the probability of `n`
+offspring. -/
+theorem nbPmf_eq_negBinomialReal (R k : ℝ) (n : ℕ) :
+    nbPmf R k n = ProbabilityTheory.negBinomialReal k R n := by
+  rw [nbPmf, ProbabilityTheory.negBinomialReal, Ring.choose_eq_smul,
+    Polynomial.descPochhammer_smeval_eq_ascPochhammer, Polynomial.ascPochhammer_smeval_eq_eval,
+    smul_eq_mul, show k + n - 1 - n + 1 = k by ring, inv_mul_eq_div]
 
 /-- The negative-binomial probabilities are nonnegative for `k > 0`, `R ≥ 0`. -/
 theorem nbPmf_nonneg {R k : ℝ} (hk : 0 < k) (hR : 0 ≤ R) (n : ℕ) : 0 ≤ nbPmf R k n := by
-  have hc : 0 ≤ Ring.choose (k + n - 1) n := by
-    rw [Ring.choose_eq_smul, Polynomial.descPochhammer_smeval_eq_ascPochhammer,
-      Polynomial.ascPochhammer_smeval_eq_eval, smul_eq_mul]
-    have he : k + n - 1 - n + 1 = k := by ring
-    rw [he]
-    exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
-      (ascPochhammer_pos n k hk).le
-  exact mul_nonneg
-    (mul_nonneg hc (Real.rpow_nonneg (div_nonneg hk.le (by linarith)) _))
-    (pow_nonneg (div_nonneg hR (by linarith)) _)
+  rw [nbPmf_eq_negBinomialReal]
+  exact ProbabilityTheory.negBinomialReal_nonneg hk hR n
 
 /-- **Generating-function identity**: for `k > 0`, `R ≥ 0` and `s ∈ [0, 1]`,
 `∑ₙ P(Z = n) sⁿ = (1 + (R / k) (1 - s))^{-k}`. -/
@@ -135,15 +142,8 @@ theorem hasSum_nbPmf_mul_pow {R k : ℝ} (hk : 0 < k) (hR : 0 ≤ R) {s : ℝ}
 
 /-- The negative-binomial offspring law is a probability measure (`k > 0`, `R ≥ 0`). -/
 theorem isProbabilityMeasure_nbOffspring {R k : ℝ} (hk : 0 < k) (hR : 0 ≤ R) :
-    IsProbabilityMeasure (nbOffspring R k) := by
-  have hsum : HasSum (nbPmf R k) 1 := by
-    simpa [nbPgf] using hasSum_nbPmf_mul_pow hk hR (s := 1) (by simp)
-  constructor
-  rw [nbOffspring, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
-    smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_tsum_of_nonneg (nbPmf_nonneg hk hR) hsum.summable,
-    hsum.tsum_eq, ENNReal.ofReal_one]
+    IsProbabilityMeasure (nbOffspring R k) :=
+  ProbabilityTheory.isProbabilityMeasure_negBinomialMeasure hk hR
 
 /-- The generating function of the negative-binomial offspring law is `nbPgf` on `[0, 1]`. -/
 theorem pgf_nbOffspring {R k : ℝ} (hk : 0 < k) (hR : 0 ≤ R) {s : ℝ}
@@ -155,8 +155,8 @@ theorem pgf_nbOffspring {R k : ℝ} (hk : 0 < k) (hR : 0 ≤ R) {s : ℝ}
       rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hs.1 n)]
       exact pow_le_one₀ hs.1 hs.2
   simp only [pgf, id_eq]
-  rw [nbOffspring, integral_sum_measure hi]
-  simp only [integral_smul_measure, integral_dirac, smul_eq_mul]
+  rw [nbOffspring, ProbabilityTheory.negBinomialMeasure, integral_sum_measure hi]
+  simp only [integral_smul_measure, integral_dirac, smul_eq_mul, ← nbPmf_eq_negBinomialReal]
   simp only [ENNReal.toReal_ofReal (nbPmf_nonneg hk hR _)]
   exact (hasSum_nbPmf_mul_pow hk hR hs).tsum_eq
 

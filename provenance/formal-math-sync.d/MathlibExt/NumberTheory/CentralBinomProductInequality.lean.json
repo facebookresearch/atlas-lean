@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CentralBinomProductInequality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "446f011de021a87feaa3ce87d8d876ed8b5e0fe3d19185e0754b5507a11cf662", "rationale": "Move Allen's inequality from WantedExt/NumberTheory/CentralBinomProductEquationWanted.lean to MathlibExt when proved, with the same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/CentralBinomProductEquationWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove the Stănică binomial bounds using the strict Stirling remainder difference in the central case."}
+  ]
+}
