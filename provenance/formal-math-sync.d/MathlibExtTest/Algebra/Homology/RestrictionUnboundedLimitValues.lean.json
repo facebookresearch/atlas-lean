@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/RestrictionUnboundedLimitValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "4acce9891b86c2433ddf650b8d8a5993dc929d767d8f281f9205b50d74f793b6",
+      "rationale": "Compute nonzero all-integer restriction/Rlim values through independent native source and target units despite noninjective coefficient stages."
+    }
+  ]
+}

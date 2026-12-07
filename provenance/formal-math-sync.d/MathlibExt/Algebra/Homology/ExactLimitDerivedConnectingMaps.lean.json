@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitDerivedConnectingMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "dcf7601f33f8f7db923b141b91075ad598bcfbfe62c30b9414b93b365c45bf20",
+      "rationale": "Construct the actual triangle comparison and native connecting-map square, with product preservation earning its triangle isomorphism."
+    }
+  ]
+}

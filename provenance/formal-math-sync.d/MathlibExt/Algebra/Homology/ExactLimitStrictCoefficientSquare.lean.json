@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitStrictCoefficientSquare.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "27d8b083940de39e3f75fbac5ac7f24d764bbb56a58280abe0a7f6066ce3280b",
+      "rationale": "Bind the original degreewise limit.post map to the actual strict/cochain-limit and native holim augmentation square."
+    }
+  ]
+}

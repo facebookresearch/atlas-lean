@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitModelHomologyValues.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "5b326e0fa173290dd994ef1700f07a5dd5950987d68dea56999434ec1a7b56c2",
+      "rationale": "Compute original homology maps through actual native units without requiring coefficient-image injectivity or K-injectivity."
+    }
+  ]
+}

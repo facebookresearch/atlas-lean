@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactSystemCoefficientUnits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f783eb1d4b0290627b10f5338eb23eb62942f43b739126edaee945f5305fe72e",
+      "rationale": "Earn original mapped-system Rlim unit computation from actual injective-degree sections, then native right composed derivation for exact coefficients."
+    }
+  ]
+}

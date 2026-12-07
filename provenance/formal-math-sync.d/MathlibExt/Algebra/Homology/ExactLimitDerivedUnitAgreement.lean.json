@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ExactLimitDerivedUnitAgreement.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "21818235d643f7da7b16a41f83cfc8c3fdf12e795e4308d50aa8f5e03ca22510",
+      "rationale": "Earn equality of actual native ordinary-limit derivation and original holim descent through their literal unit factors and native uniqueness."
+    }
+  ]
+}
