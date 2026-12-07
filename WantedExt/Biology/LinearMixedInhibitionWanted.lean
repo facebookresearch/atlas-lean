@@ -26,15 +26,17 @@ noncomputable def inhibitorRatio (K : ℝ≥0∞) (i : ℝ) : ℝ :=
 noncomputable def inhibitorFactor (K : ℝ≥0∞) (i : ℝ) : ℝ :=
   1 + inhibitorRatio K i
 
-/-- The steady-state initial rate in free substrate `s` and free inhibitor `i`. -/
+/-- The steady-state initial rate `V*s / (Km*(1 + i/Kic) + s*(1 + i/Kiu))` in free substrate `s`
+and free inhibitor `i`, with `i/∞ = 0`. -/
 noncomputable def linearMixedRate (V Km : ℝ) (Kic Kiu : ℝ≥0∞) (s i : ℝ) : ℝ :=
   V * s / (Km * inhibitorFactor Kic i + s * inhibitorFactor Kiu i)
 
-/-- The apparent limiting rate at free inhibitor concentration `i`. -/
+/-- The apparent limiting rate `V/(1 + i/Kiu)` at free inhibitor concentration `i`. -/
 noncomputable def apparentV (V : ℝ) (Kiu : ℝ≥0∞) (i : ℝ) : ℝ :=
   V / inhibitorFactor Kiu i
 
-/-- The apparent Michaelis constant at free inhibitor concentration `i`. -/
+/-- The apparent Michaelis constant `Km*(1 + i/Kic)/(1 + i/Kiu)` at free inhibitor
+concentration `i`. -/
 noncomputable def apparentKm (Km : ℝ) (Kic Kiu : ℝ≥0∞) (i : ℝ) : ℝ :=
   Km * inhibitorFactor Kic i / inhibitorFactor Kiu i
 
