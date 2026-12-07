@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ZeckendorfSubcollection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3247aaf45a59523446d102c8b652b3746d0820ea4eab8093e250de5ec129b92", "rationale": "Moved from WantedExt/NumberTheory/Digits/ZeckendorfBinaryExpansionWanted.lean when the subcollection reduction was proved. The definitions, declaration names, statements and docstrings are unchanged. Also: Clarify the zero-based indices for basis digits and carries in the collection docstring at Deicyde's review request. Also: Move the unchanged subcollectionCount definition here and prove subcollectionCount_eval_eq_eval_bar by comparing the two evaluations on a common lower segment. Credit the published sources in the module references. Also: Prove the moved fundamental-sequence theorem using ranks of finite initial segments, with its statement and docstring unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
