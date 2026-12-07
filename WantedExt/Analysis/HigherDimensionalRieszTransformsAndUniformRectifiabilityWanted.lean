@@ -10,10 +10,10 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `lean/ComparatorChallenges/RieszQuantitative.lean` in openai/math,
-revision `3344da59991ed94f9ba711217b29c1d760badfa6` (the definitions `kernel`, `truncated`,
-`ADRegularWithConstant`, `RieszL2BoundedWithConstant` and `BallImageConclusion`, adapted here as
-`rieszKernel`, `truncatedRieszTransform`, `AhlforsRegular`, `RieszTransformsBounded` and
-`HasBigPiecesOfLipschitzImages`).
+revision `3344da59991ed94f9ba711217b29c1d760badfa6` (the abbreviation `Ambient` and the
+definitions `kernel`, `truncated`, `ADRegularWithConstant`, `RieszL2BoundedWithConstant` and
+`BallImageConclusion`, adapted here as `Ambient`, `rieszKernel`, `truncatedRieszTransform`,
+`AhlforsRegular`, `RieszTransformsBounded` and `HasBigPiecesOfLipschitzImages`).
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (project attribution in `lean/formalization.yaml`).
