@@ -12,10 +12,6 @@ $$\frac{dM}{dt} = f_M\,E - \delta_M\,M,$$
 
 with nonnegative initial data $P(0) > 0$, $E(0) = E_0 > 0$, and $M(0) = 0$.
 
-## Remarks
-
-This three-compartment ODE is a standard canonical synthesis of the antigen-driven effector proliferation, contraction, and memory-differentiation frameworks reviewed by Antia, Ganusov, and Ahmed (2005) and Wodarz (2007).
-
 ## Depends on
 
 None.
