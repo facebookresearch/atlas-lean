@@ -11,7 +11,9 @@ The statement is for the standard numbering only: for a general depth-based numb
 
 ## Depends on
 
-- [Consistency of generalized STAR node numberings](consistency-of-generalized-star-node-numberings.md)
+- [Expected STAR distances fit the species tree](expected-star-distances-fit-the-species-tree.md)
+- [Statistical consistency of generalized STAR](statistical-consistency-of-generalized-star.md)
+- [Strictly decreasing numberings give strong fits](strictly-decreasing-numberings-give-strong-fits.md)
 
 ## Expansion
 
