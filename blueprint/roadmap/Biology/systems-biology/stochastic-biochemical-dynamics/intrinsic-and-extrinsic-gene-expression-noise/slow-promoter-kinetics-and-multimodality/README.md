@@ -19,4 +19,5 @@ Stochastic gene regulatory networks in which promoter (DNA-binding) transitions 
 - [Conditional Law](conditional-law.md)
 - [Reduced Generator](reduced-generator.md)
 - [Protein Marginal](protein-marginal.md)
+- [Poisson-mixture limit under slow promoter kinetics](tendsto-stationary-poisson-mixture.md)
 - [Poisson-mixture limit of the chemical master equation under slow promoter kinetics](poisson-mixture-limit-of-the-chemical-master-equation-under-slow-promoter-kinetics.md)

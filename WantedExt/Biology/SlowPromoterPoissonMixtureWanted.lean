@@ -130,7 +130,8 @@ noncomputable def reducedGenerator {N L R : ℕ} (G : Network N L R) : Matrix (F
 
 end Network
 
-/-- The stationary law of the monomer copy numbers, summing out promoters and multimers. -/
+/-- The monomer marginal of a function `p` on states: the sum over promoter configurations and
+multimer counts. -/
 noncomputable def proteinMarginal {N L : ℕ} (p : State N L → ℝ) (x : Fin N → ℕ) : ℝ :=
   ∑ d, ∑' u : Fin N → ℕ, p (d, Sum.elim x u)
 
