@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DoublingSequenceSubsumDensityErdosProblem347Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e60fe1aa038b3004bf597f2f95f498cfc29d22f00cb0c37ce1afde4228fe883", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e0659f18a8e1b5b84d60b0c9897d193fde2f2393e9f2bde1b55217f721a2f98c"}
+  ]
+}
