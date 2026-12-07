@@ -25,12 +25,20 @@ namespace MathlibExt.Biology.StatisticalGenetics.FineMapping
 open MeasureTheory ProbabilityTheory Matrix WithLp MetaMathlibExt
 open scoped NNReal ENNReal
 
-/-- The population-specific Gaussian mean for a shared binary causal configuration. -/
+/-- The population-specific Gaussian mean for a shared binary causal configuration: for an LD
+matrix `S`, a vector `ncp` of non-centrality parameters and a causal configuration `c` on `M`
+SNPs, the vector `S (ncp ∘ 1_c)`, whose `j`-th entry is `∑ k, S j k * ncp k * [c k]`
+(Kichaev and Pasaniuc 2015, Equation 3). -/
 noncomputable def transEthnicMean (M : ℕ) (S : Matrix (Fin M) (Fin M) ℝ)
     (ncp : Fin M → ℝ) (c : Fin M → Bool) : EuclideanSpace ℝ (Fin M) :=
   toLp 2 (S *ᵥ fun j => ncp j * if c j then 1 else 0)
 
-/-- Conditional evidence from independent populations at one locus. -/
+/-- Conditional evidence from independent populations at one locus: for LD matrices `S p`,
+non-centrality vectors `ncp p` and observed Z-score vectors `z p` of the populations `p < P`, and
+one causal configuration `c` shared by all populations, the product over `p` of the multivariate
+normal density formula `multivariateGaussianPDFReal` with mean `transEthnicMean M (S p) (ncp p) c`
+and covariance `S p`, evaluated at `z p` (a density when `S p` is positive definite)
+(Kichaev and Pasaniuc 2015, Equations 4 and 6). -/
 noncomputable def transEthnicEvidence (M P : ℕ)
     (S : Fin P → Matrix (Fin M) (Fin M) ℝ) (ncp : Fin P → Fin M → ℝ)
     (z : Fin P → EuclideanSpace ℝ (Fin M)) (c : Fin M → Bool) : ℝ :=
@@ -47,10 +55,11 @@ Bernoulli variables with probabilities `sigmoid (γ · A)`.
 The product law of independent loci has the stated mixture likelihood as its Lebesgue density.
 Bayes' configuration posterior is the normalized product of population densities and prior
 weights, expressed using `pip`; each SNP inclusion probability is its marginal over all
-configurations containing that SNP. The normalization is strictly positive. Regular conditional
-probabilities are identified almost everywhere under the observation law, as required for
-conditioning on continuously distributed Z-scores. SNP counts may vary by locus; no restriction
-on the number of causal SNPs or equality of population effects is imposed.
+configurations containing that SNP. The normalization is strictly positive. The source does not
+state this positivity. Regular conditional probabilities are identified almost everywhere under the
+observation law, as required for conditioning on continuously distributed Z-scores. SNP counts may
+vary by locus; no restriction on the number of causal SNPs or equality of population effects is
+imposed.
 
 Source: G. Kichaev and B. Pasaniuc, "Leveraging Functional-Annotation Data in Trans-ethnic
 Fine-Mapping Studies", American Journal of Human Genetics 97 (2015), 260–271, Material and
