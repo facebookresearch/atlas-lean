@@ -6,17 +6,21 @@
 - the *chord depth* $\Delta_N=\max_S\min\{d(x,y;\mathcal{C}(S)):S\in\mathcal{S}|_{x,y}\}$, where $\mathcal{C}(S)$ is the set of splits compatible with $S$;
 - the *maximum incompatibility* $\Omega_N=\max_S\sum_{S'\in\mathcal{I}(S)}w(S')$, where $\mathcal{I}(S)$ is the set of splits incompatible with $S$.
 
-Let $\tau,R>0$. A dissimilarity, that is a symmetric map $\hat d:X\times X\to[0,+\infty]$ with $\hat d(x,x)=0$, is a $(\tau,R)$-*distorted metric* of $N$ if $|d(x,y)-\hat d(x,y)|<\tau$ whenever $d(x,y)<R+\tau$ or $\hat d(x,y)<R+\tau$: estimates are accurate only on short distances, as with distances estimated from finite DNA sequences.
+Let $\tau,R>0$. A dissimilarity, that is a symmetric map $\hat d:X\times X\to[0,+\infty]$ with $\hat d(x,x)=0$, is a $(\tau,R)$-*distorted metric* of $N$ if $\hat d(x,y)$ is finite and $|d(x,y)-\hat d(x,y)|<\tau$ whenever $d(x,y)<R+\tau$ or $\hat d(x,y)<R+\tau$: estimates are accurate only on short distances, as with distances estimated from finite DNA sequences.
 
-**Theorem.** Let $N$ be a circular network. Given a $(\tau,R)$-distorted metric $\hat d$ with
+**Model of computation.** A program has finitely many stacks of reals and acts on them by pushing rational constants, copying, popping, the four arithmetic operations (with $x/0=0$), comparison with $0$, jumps and halting; each instruction is one step, with exact real arithmetic.
 
-$$\tau<\tfrac14\epsilon_N\qquad\text{and}\qquad R>3\Delta_N+7\Omega_N+\tfrac52\epsilon_N,$$
+**Theorem.** There is one program and one polynomial $p$ such that the following holds for every circular network $N$ on $n$ taxa, all upper bounds $\Delta\ge\Delta_N$ and $\Omega\ge\Omega_N$, and every $(\tau,R)$-distorted metric $\hat d$ of $N$ with
 
-the split set $\mathcal{S}$ can be reconstructed in polynomial time from the input $X$, $\tau$, $\Delta_N$, $\Omega_N$ and $\hat d$, together with weight estimates $\hat w:\mathcal{S}\to(0,+\infty)$ satisfying $|\hat w(S)-w(S)|<2\tau$ for every split.
+$$\tau<\tfrac14\epsilon_N\qquad\text{and}\qquad R>3\Delta+7\Omega+\tfrac52\epsilon_N.$$
 
-The linear dependence on $\Omega_N$ is necessary: there are pairs of distinct circular networks, with all split weights $1$, that cannot be distinguished from a distorted metric whose accuracy radius is sublinear in the maximum incompatibility.
+Given only the number of taxa, $\tau$, $\Delta$, $\Omega$ and the matrix of $\hat d$ (and no splits or weights), the program halts within $p(n)$ steps and outputs exactly the splits of $\mathcal{S}$, each once, each with a weight estimate $\hat w(S)>0$ satisfying $|\hat w(S)-w(S)|<2\tau$.
 
 ## Remarks
+
+The source states its result with the network's own parameters and without a model of computation (Theorem 1): "Suppose $N = (X, \mathcal{S}, w)$ is a circular network. Given a $(\tau, R)$-distorted metric with $\tau < \frac14 \epsilon_N$ and $R > 3\Delta_N + 7\Omega_N + \frac52 \epsilon_N$, the split set $\mathcal{S}$ can be reconstructed in polynomial time together with weight estimates $\hat w : \mathcal{S} \to (0, +\infty)$ satisfying $|\hat w(S) - w(S)| < 2\tau$." Taking $\Delta=\Delta_N$ and $\Omega=\Omega_N$ above gives that form.
+
+The linear dependence on $\Omega_N$ is necessary (Example 1): there are pairs of distinct circular networks, with all split weights $1$, that cannot be distinguished from a distorted metric whose accuracy radius is sublinear in the maximum incompatibility.
 
 The source's definition fixes the signs of the tolerance and the radius: "Suppose $\mathcal{N}=(\mathcal{X},\mathcal{S},w)$ is a split network with associated metric $d$. Let $\tau,R>0$. We say that a dissimilarity $\hat{d}:\mathcal{X}\times\mathcal{X}\to[0,+\infty]$ is a $(\tau,R)$-distorted metric of $\mathcal{N}$ if $\hat{d}$ is accurate on "short" distances" (Definition 6, Section 1.1). Its dissimilarities are symmetric with zero diagonal: "We refer to a function $d:\mathcal{X}\times\mathcal{X}\to[0,+\infty]$ as a dissimilarity over $\mathcal{X}$ if it is symmetric and $d(x,x)=0$ for all $x$." (Section 1.1, before Definition 4).
 
