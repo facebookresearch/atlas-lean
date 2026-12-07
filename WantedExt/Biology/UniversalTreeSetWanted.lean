@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Order.Lattice.Nat
+public import CSLibExt.Biology.UniversalTreeSetNormalizedIncompatibilityPosAndLeOne
 
 /-! # Minimal size of a universal tree set
 
@@ -54,34 +55,6 @@ namespace WantedExt.Biology.UniversalTreeSetWanted
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 
-/-- A family of `k` unrooted binary phylogenetic trees on `n` taxa is a **universal tree
-set** when every split of the taxon set — every `A` with both sides `A` and `Aᶜ`
-nonempty — is displayed by some tree, that is, when either side `A` or `Aᶜ` lies in its
-edge splits. -/
-def IsUniversalTreeSet (n k : ℕ) (trees : Fin k → UnrootedBinaryTree (Fin n)) : Prop :=
-  ∀ A : Finset (Fin n), A.Nonempty → Aᶜ.Nonempty →
-    ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)
-
-/-- The **universal incompatibility** `U(n)`: the minimum size of a universal tree set on
-`n` taxa. -/
-noncomputable def universalIncompatibility (n : ℕ) : ℕ :=
-  sInf {k : ℕ | ∃ trees : Fin k → UnrootedBinaryTree (Fin n), IsUniversalTreeSet n k trees}
-
-/-- The least number of trees needed to display every split of a split system `S`,
-counted up to complement as in `IsUniversalTreeSet`. Following the source, a tree set
-has size `k ≥ 1`, so the minimum is over `1 ≤ k`. -/
-noncomputable def minTreesForSplitSystem (n : ℕ) (S : Finset (Finset (Fin n))) : ℕ :=
-  sInf {k : ℕ | 1 ≤ k ∧ ∃ trees : Fin k → UnrootedBinaryTree (Fin n),
-    ∀ A ∈ S, ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)}
-
-/-- The **normalized incompatibility** of a split system `S` on `n` taxa: the least number
-of trees displaying `S` divided by `U(n)`.
-
-Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Section 5
-(`Norm(N)`). -/
-noncomputable def normalizedIncompatibility (n : ℕ) (S : Finset (Finset (Fin n))) : ℝ :=
-  (minTreesForSplitSystem n S : ℝ) / (universalIncompatibility n : ℝ)
-
 /-- **Minimal size of a universal tree set** (Hendriksen and Kapust 2020, Theorem 4.1):
 for `n = 2` or `n ≥ 4`, writing `n = 2 * m` or `n = 2 * m + 1`, the universal
 incompatibility is `U(n) = ⌈(1 / 2) * C(n, m)⌉`. For `n = 3` every split is trivial and
@@ -95,17 +68,5 @@ public theorem_wanted universalIncompatibility_eq :
     (∀ n m : ℕ, (n = 2 ∨ 4 ≤ n) → (n = 2 * m ∨ n = 2 * m + 1) →
       universalIncompatibility n = ⌈(n.choose m : ℝ) / 2⌉₊)
       ∧ universalIncompatibility 3 = 1
-
-/-- **Normalized incompatibility lies in `(0, 1]`.** On `n ≥ 2` taxa, for a split system `S`
-whose members have both sides nonempty, the empty system included, the normalized
-incompatibility of `S` lies in `(0, 1]`. Here a tree set has size `k ≥ 1`, as in the source.
-
-Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Sections 2
-and 5 define the incompatibility `κ(N)` and `Norm(N) = κ(N)/U(|N|)`; the bound follows from
-them, since `κ ≥ 1` (Section 2) and `κ ≤ U(n)`. -/
-public theorem_wanted normalizedIncompatibility_pos_and_le_one :
-    ∀ n : ℕ, ∀ S : Finset (Finset (Fin n)), 2 ≤ n →
-      (∀ A ∈ S, A.Nonempty ∧ Aᶜ.Nonempty) →
-      0 < normalizedIncompatibility n S ∧ normalizedIncompatibility n S ≤ 1
 
 end WantedExt.Biology.UniversalTreeSetWanted
