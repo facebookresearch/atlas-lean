@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/CohnElkiesMagicFunctionsOWR782Problem004Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a6716adc158d032833d5606937b62f3945899a3cf375b7fdb04c00cd2f5e9c9b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4dfa4e5a7a0423d038e5881774e43976dcf2bb055d0abf6c9544b2e5bcf7e6d5"}
+  ]
+}
