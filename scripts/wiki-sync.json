@@ -111254,7 +111254,6 @@
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter4Wanted.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie": "f30f294b98df5ce4",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter4Wanted.tendsto_pow_exp_smul_mul_exp_smul": "21df1047351fc120",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.not_forall_exists_convs_eq_of_abs_sub_le": "cfba1ec05b3e2d30",
-"MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.orderFinding_good_units_card_ge": "b4feb9d8cd4c370e",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted.sum_pi_subgroup_zmod_eq_natCard_iff": "91e31de8aab55b51",
 "MathlibExt.QuantumInformation.NielsenChuang.Chapter7Wanted.exists_linear_isCycle_perm_transvecCount": "7f81435b57348758",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.ClosedUnderCollapse": "2f49f35f1bb1a50e",
