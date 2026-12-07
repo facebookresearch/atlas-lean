@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingSteps
 import Mathlib.Tactic.FinCases
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
@@ -18,8 +19,17 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Multiset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessParkingFunctionTiesEqSubTwo
+public import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardValleylessTielessParkingFunction
 
 /-!
 # Discrete statistics of parking functions: wishlist
@@ -42,8 +52,6 @@ the imported rearrangement `ascentToDescentRearrangement` is its `ν`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-open Classical
 
 set_option quotPrecheck false in
 /-- The parking functions of length `n`. -/
@@ -108,61 +116,6 @@ set_option quotPrecheck false in
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
 
-/-- **Descent generating function of parking functions.** Write a sequence of length $n$ as
-$(a_1, \dots, a_n)$; its descents are the $j \in \{1, \dots, n-1\}$ with $a_j > a_{j+1}$, and
-$\operatorname{des}$ is their number. A parking function $f$ of length $n$ is read as the sequence
-$a_j = f(j-1) + 1$. Let $PF_n$ be the set of parking functions of length $n$, $PF^{\uparrow}_n$
-the set of nondecreasing ones, and $d(n, j)$ the number of $\alpha \in PF_n$ with
-$\operatorname{des}(\alpha) = j$. For every $n \ge 1$, in the polynomial ring $\mathbb{N}[y]$,
-
-$$\sum_{\alpha \in PF_n} y^{\operatorname{des}(\alpha)} = \sum_{j=0}^{n-1} d(n, j)\, y^j =
-\sum_{\beta \in PF^{\uparrow}_n} \sum_{\pi} y^{\operatorname{des}(\pi)},$$
-
-where, for each $\beta$, $\pi$ runs over the rearrangements of $\beta$: the sequences of length
-$n$ with the same multiset of entries as $\beta$.
-
-The paper prints the middle sum from $j = 1$; it is read from $j = 0$ (at $n = 1$ the printed
-middle sum is $0$ while the other two sides are $1$). At $n = 0$ the left side is $1$ and the
-middle sum is empty, so $n \ge 1$ is assumed, as in the paper.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorems 1 and 2
-(`jis-2024-24.8.6-thm-1`, `jis-2024-24.8.6-thm-2`). -/
-public theorem_wanted parkingFunction_descent_genFun (n : ℕ) (hn : 1 ≤ n) :
-    ∑ f ∈ pfSet n, (Polynomial.X : Polynomial ℕ) ^ (desSet f).card =
-      ∑ j ∈ Finset.range n,
-        Polynomial.C ((pfSet n).filter (fun f => (desSet f).card = j)).card *
-          Polynomial.X ^ j ∧
-    ∑ j ∈ Finset.range n,
-        Polynomial.C ((pfSet n).filter (fun f => (desSet f).card = j)).card *
-          Polynomial.X ^ j =
-      ∑ β ∈ ndpfSet n, ∑ w ∈ Finset.univ.filter
-        (fun w : Fin n → Fin n => Finset.univ.val.map w = Finset.univ.val.map β),
-          (Polynomial.X : Polynomial ℕ) ^ (desSet w).card
-
-/-- **Recursion for parking functions with a given descent set.** The descent set of a word
-$w = (w_1, \dots, w_\ell)$ is $\{i : 1 \le i \le \ell - 1,\ w_i > w_{i+1}\}$, and $d(J; n)$ denotes
-the number of parking functions of length $n$ with descent set $J$. Let $n \in \mathbb{N}$, let
-$I \subseteq \{1, \dots, n - 1\}$ be nonempty with largest element $m$, and let
-$I^- = I \setminus \{m\}$. Then
-$$d(I; n) = \sum_{\beta} \sum_{X} d_X(I^-) - d(I^-; n),$$
-where $\beta$ runs over the nondecreasing parking functions of length $n$, $X$ runs over the
-distinct sub-multisets of size $m$ of the multiset of entries of $\beta$, and $d_X(I^-)$ is the
-number of words of length $m$ whose multiset of letters is $X$ and whose descent set is $I^-$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 18
-(`jis-2024-24.8.6-thm-18`). -/
-public theorem_wanted parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
-    (hI : I ⊆ Finset.Ico 1 n) (hne : I.Nonempty) :
-    (((pfSet n).filter (fun f => desSet f = I)).card : ℤ) =
-      ∑ β ∈ ndpfSet n, ∑ X ∈ ((Finset.univ.val.map β).powersetCard (I.max' hne)).toFinset,
-        ((Finset.univ.filter (fun w : Fin (I.max' hne) → Fin n =>
-          Finset.univ.val.map w = X ∧ desSet w = I.erase (I.max' hne))).card : ℤ) -
-      ((pfSet n).filter (fun f => desSet f = I.erase (I.max' hne))).card
-
 /-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
 $0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
 set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
@@ -177,75 +130,10 @@ public theorem_wanted parkingFunction_descentSet_initial_card (n k : ℕ) (hn : 
     ((((pfSet n).filter (fun f => desSet f = Finset.Icc 1 k)).card : ℕ) : ℚ) =
       1 / n * (n.choose k : ℚ) * ((2 * n - k).choose (n - k - 1) : ℚ)
 
-/-- **Peakless-tieless parking functions are counted by the Catalan numbers.** Write a parking
-function $f$ of length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. It is
-peakless-tieless if there is no $j$ with $a_{j-1} < a_j > a_{j+1}$ (a peak) and no $j$ with
-$a_j = a_{j+1}$ (a tie). For every $n \ge 1$, the number of peakless-tieless parking functions of
-length $n$ is the Catalan number $C_n$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Corollary 31
-(`jis-2024-24.8.6-cor-31`). -/
-public theorem_wanted card_peakless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) :
-    (ptpfSet n).card = catalan n
-
-/-- **Peakless-tieless parking functions by last entry.** Write a parking function $f$ of length
-$n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1 \in \{1, \dots, n\}$. It is
-peakless-tieless if there is no $j$ with $a_{j-1} < a_j > a_{j+1}$ (a peak) and no $j$ with
-$a_j = a_{j+1}$ (a tie). For natural numbers $i$ and $n$ with $1 \le i \le n$, the number of
-peakless-tieless parking functions of length $n$ with last entry $a_n = i$ is
-$$\binom{n+i-2}{i-1} \cdot \frac{n-i+1}{n}.$$
-
-This is the Catalan-triangle entry $T(n-1, i-1)$ of OEIS A009766.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Corollary 32
-(`jis-2024-24.8.6-cor-32`). -/
-public theorem_wanted card_peakless_tieless_parkingFunction_last (n i : ℕ) (hi : 1 ≤ i)
-    (hin : i ≤ n) :
-    ((((ptpfSet n).filter (fun f => ∀ j : Fin n, j.val + 1 = n → (f j : ℕ) + 1 = i)).card :
-      ℕ) : ℚ) = ((n + i - 2).choose (i - 1) : ℚ) * ((n - i + 1 : ℕ) : ℚ) / n
-
-/-- **Valleyless-tieless parking functions are counted by the Fine numbers.** Write a parking
-function $f$ of length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. It is
-valleyless-tieless if there is no $j$ with $a_{j-1} > a_j < a_{j+1}$ (a valley) and no $j$ with
-$a_j = a_{j+1}$ (a tie). For every $n \ge 1$, the number of valleyless-tieless parking functions
-of length $n$ is the Fine number $F(n+1)$, where the Fine numbers are indexed from $0$ with
-$F(0) = 1$; for $n = 1, \dots, 5$ these counts are $1, 2, 6, 18, 57$.
-
-In the offset-0 indexing of OEIS A000957 ($0, 1, 0, 1, 2, 6, 18, \dots$), $F(n+1)$ is the term
-of index $n + 2$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 33
-(`jis-2024-24.8.6-thm-33`). -/
-public theorem_wanted card_valleyless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) :
-    (((vtpfSet n).card : ℕ) : ℚ) = fineNumber (n + 1)
-
 set_option quotPrecheck false in
 /-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
 local notation "ptpfEnds" m:max r:max =>
   ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
-
-/-- **First and last entries of peakless-tieless parking functions.** A parking function
-$(a_1, \dots, a_m)$ is peakless-tieless if $a_i \ne a_{i+1}$ for all $1 \le i \le m - 1$ and there
-is no $i$ with $a_{i-1} < a_i > a_{i+1}$. Let $G_m$, $E_m$ and $L_m$ be the sets of
-peakless-tieless parking functions of length $m$ with $a_1 > a_m$, $a_1 = a_m$ and $a_1 < a_m$,
-respectively. Then $|E_{n+1}| = |L_n|$ for every $n \ge 1$, and $|G_{n+1}| = |L_{n+1}|$ for every
-$n \ge 0$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 40
-(`jis-2024-24.8.6-lem-40`). -/
-public theorem_wanted peakless_tieless_ends_card (n : ℕ) :
-    (1 ≤ n → ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a = b) =
-      ptpfEnds n (fun a b : Fin n => a < b)) ∧
-    ptpfEnds (n + 1) (fun a b : Fin (n + 1) => b < a) =
-      ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b)
 
 /-- **Peakless-tieless parking functions with first entry below the last.** For every
 $n \in \mathbb{N}$, the number of parking functions $(a_1, \dots, a_{n+1})$ of length $n + 1$
@@ -261,78 +149,6 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
 (`jis-2024-24.8.6-thm-41`). -/
 public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
     ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
-
-/-- **Every statistic encoding comes from a parking function.** Write a parking function $f$ of
-length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. Its statistic encoding is
-the word $w_1 \cdots w_{n-1}$ over the letters $A$, $D$, $T$ with $w_j = A$ if $a_j < a_{j+1}$
-(an ascent), $w_j = D$ if $a_j > a_{j+1}$ (a descent) and $w_j = T$ if $a_j = a_{j+1}$ (a tie).
-For every natural number $n$, every word of length $n - 1$ over $A$, $D$, $T$ (the empty word
-when $n = 0$) is the statistic encoding of some parking function of length $n$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 48
-(`jis-2024-24.8.6-thm-48`). -/
-public theorem_wanted exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ordering) :
-    ∃ f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w
-
-/-- **Uniquely encoded parking functions have steps of at most one and no gaps.** The statistic
-encoding of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose
-letter at each position $0 \le i \le n - 2$ is $A$, $D$ or $T$ according as $f(i) < f(i+1)$,
-$f(i) > f(i+1)$ or $f(i) = f(i+1)$. Let $f$ be a parking function of length $n$ such that every
-parking function of length $n$ with the same statistic encoding equals $f$. Then
-$|f(i+1) - f(i)| \le 1$ for all $0 \le i \le n - 2$, and for all $q < p$ in $\{0, \dots, n-1\}$,
-if $p$ is a value of $f$ then so is $q$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 49
-(`jis-2024-24.8.6-lem-49`). -/
-public theorem_wanted unique_statEnc_adjacent_and_downward_closed (n : ℕ)
-    (f : Fin n → Fin n) (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f) :
-    (∀ i j : Fin n, j.val = i.val + 1 → (f j : ℕ) ≤ f i + 1 ∧ (f i : ℕ) ≤ f j + 1) ∧
-    ∀ p q : Fin n, q < p → (∃ i, f i = p) → ∃ i, f i = q
-
-/-- **The sorted rearrangement of a uniquely encoded parking function.** The statistic encoding
-of $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the word over $\{A, D, T\}$ whose letter at
-each position $0 \le i \le n - 2$ is $A$, $D$ or $T$ according as $f(i) < f(i+1)$,
-$f(i) > f(i+1)$ or $f(i) = f(i+1)$. Let $f$ be a parking function of length $n$ such that every
-parking function of length $n$ with the same statistic encoding equals $f$, and let
-$\beta : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ be nondecreasing and take each value as often
-as $f$ does. Then the statistic encoding of $\beta$ consists of $A$'s followed by $T$'s (either
-block may be empty).
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 50
-(`jis-2024-24.8.6-lem-50`). -/
-public theorem_wanted unique_statEnc_sorted_form (n : ℕ) (f : Fin n → Fin n)
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    (β : Fin n → Fin n) (hβ : Monotone β)
-    (hβf : Finset.univ.val.map β = Finset.univ.val.map f) :
-    IsAstarTstar (statEnc n β)
-
-/-- **Valley plateaus of a uniquely encoded parking function equal $1$.** For a map
-$g : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$, its statistic encoding is the word of length
-$n - 1$ whose $k$-th letter, for $1 \le k \le n - 1$, is $<$, $=$ or $>$ according as
-$g(k-1) < g(k)$, $g(k-1) = g(k)$ or $g(k-1) > g(k)$. Let $f$ be a parking function of length $n$
-such that every parking function of length $n$ with the same statistic encoding as $f$ equals
-$f$, and write $\alpha_k = f(k-1) + 1$ for $1 \le k \le n$. If $2 \le i \le j \le n - 1$,
-$\alpha_{i-1} > \alpha_i$, $\alpha_k = \alpha_i$ for every $k$ with $i \le k \le j$, and
-$\alpha_j < \alpha_{j+1}$, then $\alpha_k = 1$ for every $k$ with $i \le k \le j$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 51
-(`jis-2024-24.8.6-lem-51`). -/
-public theorem_wanted unique_statEnc_valley_plateau_eq_one (n : ℕ) (f : Fin n → Fin n)
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    (a b c d : Fin n) (hab : a.val + 1 = b.val) (hbc : b ≤ c) (hcd : c.val + 1 = d.val)
-    (hfa : f b < f a) (hconst : ∀ k : Fin n, b ≤ k → k ≤ c → f k = f b) (hfd : f c < f d) :
-    ∀ k : Fin n, b ≤ k → k ≤ c → (f k : ℕ) = 0
 
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
@@ -350,53 +166,6 @@ public theorem_wanted unique_parkingFunction_statEnc_iff (n : ℕ)
     (∃! f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w) ↔
       (IsAstarTstar w) ∨ IsTstarDstar w
 
-/-- **Tie-and-value map.** Let $n \in \mathbb{N}$ and $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$.
-The ties of $f$ are the positions $i \in \{1, \dots, n-1\}$ with $f(i-1) = f(i)$, and its values
-are the elements of the image of $f$. Form the list of the ties in decreasing order followed by
-the values in increasing order. Then $\varphi_n(f) : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the
-map whose value at $k$ is the entry of this list at position $k$ (counting from $0$), or $k$
-itself if the list has at most $k$ entries.
-
-For nondecreasing $f$ the list has exactly $n$ entries. In the paper's one-based notation,
-$\varphi$ sends $\alpha = (a_1, \dots, a_n)$ to its tie set $\{j + 1 : a_j = a_{j+1}\}$ in
-decreasing order followed by its value set in increasing order.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, the function `φ` of
-Theorem 30 (`jis-2024-24.8.6-thm-30`), defined as in arXiv:2312.16786v1, Definition 4.2. -/
-public def peaklessTielessOfNondecreasing (n : ℕ) (f : Fin n → Fin n) : Fin n → Fin n :=
-  fun k =>
-    ((List.finRange n).reverse.filter (fun i => (List.finRange n).any fun j =>
-        Nat.beq (j.val + 1) i.val && Nat.beq (f j).val (f i).val) ++
-      (List.finRange n).filter (fun v => (List.finRange n).any fun i =>
-        Nat.beq (f i).val v.val)).getD k.val k
-
-/-- **Example of the tie-and-value map.** For $n = 6$, the tie-and-value map $\varphi$ sends
-$(0, 0, 1, 2, 3, 3)$ to $(5, 1, 0, 1, 2, 3)$; in the paper's one-based values this reads
-$\varphi(1, 1, 2, 3, 4, 4) = (6, 2, 1, 2, 3, 4)$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, the function `φ` of
-Theorem 30, Example (arXiv:2312.16786v1, Example 4.3). -/
-public theorem peaklessTielessOfNondecreasing_example :
-    peaklessTielessOfNondecreasing 6 ![0, 0, 1, 2, 3, 3] = ![5, 1, 0, 1, 2, 3] := by
-  funext k
-  fin_cases k <;> rfl
-
-/-- **Nondecreasing and peakless-tieless parking functions are in bijection.** For every
-$n \in \mathbb{N}$, the tie-and-value map $\varphi$ is a bijection from the nondecreasing parking
-functions of length $n$ onto the peakless-tieless parking functions of length $n$, that is, the
-parking functions $(a_1, \dots, a_n)$ with $a_i \ne a_{i+1}$ for all $1 \le i \le n - 1$ and no $i$
-with $a_{i-1} < a_i > a_{i+1}$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 30
-(`jis-2024-24.8.6-thm-30`; arXiv:2312.16786v1, Theorem 4.4). -/
-public theorem_wanted peaklessTielessOfNondecreasing_bijOn (n : ℕ) :
-    Set.BijOn (peaklessTielessOfNondecreasing n) ↑(ndpfSet n) ↑(ptpfSet n)
 
 set_option quotPrecheck false in
 /-- Ascent set (1-based positions) of a word `x : List ℕ`. -/
@@ -409,19 +178,6 @@ set_option quotPrecheck false in
 local notation "desList" x:max =>
   Finset.image (· + 1)
     ((Finset.range (List.length x - 1)).filter fun i => List.getD x (i + 1) 0 < List.getD x i 0)
-
-/-- **The ascent-to-descent rearrangement is injective.** The ascent-to-descent rearrangement
-$\nu$ is injective on finite words over $\mathbb{N}$: if $\nu(x) = \nu(x')$, then $x = x'$.
-
-Since $\nu$ rearranges letters, this is the same as injectivity of $\nu$ on the rearrangements of
-each fixed word.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 13 (`jis-2024-24.8.6-lem-13`). -/
-public theorem_wanted ascentToDescentRearrangement_injective :
-    Function.Injective ascentToDescentRearrangement
 
 /-- **The ascent-to-descent rearrangement matches ascent and descent sets.** Let $y$ be a finite
 word over $\mathbb{N}$ and $I$ a finite set of natural numbers. For a word $x = x_1 \cdots x_m$,
@@ -438,103 +194,6 @@ Proposition 10 (`jis-2024-24.8.6-prop-10`). -/
 public theorem_wanted ascentToDescentRearrangement_bijOn (y : List ℕ) (I : Finset ℕ) :
     Set.BijOn ascentToDescentRearrangement {x | x.Perm y ∧ ascList x = I}
       {x | x.Perm y ∧ desList x = I}
-
-/-- **Flicking valleyless-tieless parking functions.** Identify a parking function $f$ of length
-$m$ with the word $(f(0) + 1, \dots, f(m-1) + 1)$. A word $(a_1, \dots, a_m)$ has a tie if
-$a_k = a_{k+1}$ for some $k$, a peak if $a_{k-1} < a_k > a_{k+1}$ for some $k$, and a valley if
-$a_{k-1} > a_k < a_{k+1}$ for some $k$. For $1 \le i \le m$, let
-$\mathrm{flick}_i(x_1, \dots, x_m) = (x_i, x_{i-1}, \dots, x_1, x_m, x_{m-1}, \dots, x_{i+1})$,
-the block $x_m, \dots, x_{i+1}$ being empty when $i = m$. Let $D$ be the set of parking
-functions $(a_1, \dots, a_{n+1})$ with no valleys and no ties such that $a_1 = 1$ and
-$a_{n+1} > 1$, and let $\varphi$ send $v \in D$ to $\mathrm{flick}_i(v)$, where $i$ is the
-position of the strictly largest entry of $v$. Then $\varphi$ is a bijection from $D$ onto the
-set of parking functions $(b_1, \dots, b_{n+1})$ with no peaks and no ties such that
-$b_1 > b_{n+1}$.
-
-The paper's domain condition $a_{i+1} > 1$ is a typo for $a_{n+1} > 1$, its domain in the same
-display.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Proposition 37 (`jis-2024-24.8.6-prop-37`). -/
-public theorem_wanted valleyless_tieless_flick_bijOn (n : ℕ) :
-    ∃ φ : (Fin (n + 1) → Fin (n + 1)) → Fin (n + 1) → Fin (n + 1),
-      (∀ v ∈ vtpfSet (n + 1), v 0 = 0 → v (Fin.last n) ≠ 0 → ∀ p : Fin (n + 1),
-        (∀ j, j ≠ p → v j < v p) →
-        φ v = fun q => if h : q.val ≤ p.val then v ⟨p.val - q.val, by have := p.isLt; omega⟩
-          else v ⟨n + 1 + p.val - q.val, by have := q.isLt; omega⟩) ∧
-      Set.BijOn φ {v | v ∈ vtpfSet (n + 1) ∧ v 0 = 0 ∧ v (Fin.last n) ≠ 0}
-        {g | g ∈ ptpfSet (n + 1) ∧ g (Fin.last n) < g 0}
-
-set_option quotPrecheck false in
-/-- The two-row Young diagram of shape `(n, n)`. -/
-local notation "twoRowShape" n:max =>
-  YoungDiagram.ofRowLens [n, n] (by simp [List.sortedGE_cons, List.sortedGE_nil])
-
-/-- **Gudmundsson's bijection between Dyck words and standard Young tableaux.** For every $n$
-there is a map $f$ from Dyck words to semistandard Young tableaux of the two-row shape $(n, n)$
-with the following two properties. First, for every Dyck word $w$ of semilength $n$ and every
-$i \ge 1$, if the $i$th letter of $w$ is an up step $U$ then $i$ is an entry of the first row of
-$f(w)$, and if it is a down step $D$ then $i$ is an entry of the second row. Second, $f$
-restricts to a bijection from the Dyck words of semilength $n$ onto the standard tableaux of
-shape $(n, n)$, that is, those whose $2n$ entries are distinct and lie in $\{1, \dots, 2n\}$.
-
-Since $f(w)$ is standard, $i$ lies in the first row of $f(w)$ exactly when the $i$th letter of $w$
-is $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 22 (Gudmundsson, Theorem 6) (`jis-2024-24.8.6-lem-22`). -/
-public theorem_wanted exists_dyckWord_standardYoungTableau_bijOn (n : ℕ) :
-    ∃ f : DyckWord → SemistandardYoungTableau (twoRowShape n),
-      (∀ w : DyckWord, w.semilength = n → ∀ i : ℕ,
-        (w.toList[i]? = some DyckStep.U → ∃ j < n, f w 0 j = i + 1) ∧
-        (w.toList[i]? = some DyckStep.D → ∃ j < n, f w 1 j = i + 1)) ∧
-      Set.BijOn f {w | w.semilength = n}
-        {T | (∀ c ∈ twoRowShape n,
-            ∀ c' ∈ twoRowShape n, T c.1 c.2 = T c'.1 c'.2 → c = c') ∧
-          ∀ c ∈ twoRowShape n, 1 ≤ T c.1 c.2 ∧ T c.1 c.2 ≤ 2 * n}
-
-/-- **Dyck words and nondecreasing parking functions.** For every $n$ there is a map $g$ from Dyck
-words to maps $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ such that, for every Dyck word $w$ of
-semilength $n$ and every $i < n$, $g(w)(i)$ is the number of down steps $D$ of $w$ before its
-$(i+1)$st up step $U$, and $g$ restricts to a bijection from the Dyck words of semilength $n$
-onto the nondecreasing parking functions of length $n$.
-
-With one-based entries, the $i$th entry of the parking function is one plus the number of $D$s
-before the $i$th $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 23 (`jis-2024-24.8.6-lem-23`). -/
-public theorem_wanted exists_dyckWord_nondecreasing_parkingFunction_bijOn (n : ℕ) :
-    ∃ g : DyckWord → Fin n → Fin n,
-      (∀ w : DyckWord, w.semilength = n → ∀ (i : Fin n) (k : ℕ),
-        w.toList[k]? = some DyckStep.U → (w.toList.take k).count DyckStep.U = i.val →
-        ((g w i : Fin n) : ℕ) = (w.toList.take k).count DyckStep.D) ∧
-      Set.BijOn g {w | w.semilength = n} ↑(ndpfSet n)
-
-/-- **Peakless parking functions with $n - 2$ ties.** For every $n \ge 2$, the number of parking
-functions $(a_1, \dots, a_n)$ of length $n$ that have no peaks (no $i$ with $a_{i-1} < a_i$ and
-$a_i > a_{i+1}$) and exactly $n - 2$ ties (indices $i \in \{1, \dots, n - 1\}$ with
-$a_i = a_{i+1}$) is $(n - 1)n$.
-
-The paper prints $n(n + 1)$, which contradicts its own table ($2, 6, 12, 20, 30$ for
-$n = 2, \dots, 6$); its proof counts tuples with $i$ leading ones followed by $n - i \ge 1$
-copies of one value, so $1 \le i \le n - 1$ and each monotone direction contributes
-$\sum_{i=1}^{n-1} i$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 43 (`jis-2024-24.8.6-lem-43`). -/
-public theorem_wanted card_peakless_parkingFunction_ties_eq_sub_two (n : ℕ) (hn : 2 ≤ n) :
-    ((pfSet n).filter (fun f => (NoPeaks f) ∧
-      (Finset.univ.filter (fun i : Fin n => ∃ j : Fin n, j.val = i.val + 1 ∧ f i = f j)).card =
-        n - 2)).card = (n - 1) * n
 
 end
 

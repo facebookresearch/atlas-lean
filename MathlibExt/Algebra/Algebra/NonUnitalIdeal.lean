@@ -18,7 +18,9 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 
 Let `k` be a commutative ring, let `A` be a nonunital ring with a `k`-module structure, and
 let `I` be a two-sided nonunital `k`-subalgebra. The inclusion `I → A` and quotient map `q : A
-→ A/I` are nonunital algebra homomorphisms. The kernel of `q` is `I`, and `q` is surjective.
+→ A/I` are the native nonunital algebra homomorphisms `NonUnitalSubalgebraClass.subtype` and
+`Quotient.mk`. The native facts `Quotient.mk_eq_zero` and `Quotient.mk_surjective` identify
+the kernel with `I` and give surjectivity.
 
 A `KSplit` is a `k`-linear section `s : A/I → A` with `q ∘ s = id`. The section is required to
 preserve addition and scalars; its multiplication is unrestricted. A homomorphism carrying `I`
@@ -104,12 +106,9 @@ theorem mapQuotient_quotientMap (a : A) :
 
 For `f : A →ₙₐ[k] B` with `f(I) ⊆ J`, the induced map `I →ₙₐ[k] J` sends `x` to the element
 with value `f(x.val)`. The two carrier universes may be independent. -/
-def mapIdeal : ↥I →ₙₐ[k] ↥J where
-  toFun x := ⟨f x.val, hf x.val x.property⟩
-  map_zero' := Subtype.ext (map_zero f)
-  map_add' x y := Subtype.ext (map_add f x.val y.val)
-  map_mul' x y := Subtype.ext (map_mul f x.val y.val)
-  map_smul' r x := Subtype.ext (map_smul f r x.val)
+def mapIdeal : ↥I →ₙₐ[k] ↥J :=
+  NonUnitalAlgHom.codRestrict (f.comp (NonUnitalSubalgebraClass.subtype I)) J
+    (fun x => hf x.1 x.2)
 
 omit [I.IsTwoSided] [J.IsTwoSided] in
 /-- Compatibility of an induced ideal map with inclusion.
@@ -117,7 +116,8 @@ omit [I.IsTwoSided] [J.IsTwoSided] in
 For `x ∈ I`, including its image in `J` gives `f` applied to its inclusion in `A`. The formula
 requires ideal preservation and does not require two-sidedness. -/
 theorem inclusion_mapIdeal (x : ↥I) :
-    NonUnitalSubalgebraClass.subtype J (mapIdeal J f hf x) = f (NonUnitalSubalgebraClass.subtype I x) := rfl
+    NonUnitalSubalgebraClass.subtype J (mapIdeal J f hf x) =
+      f (NonUnitalSubalgebraClass.subtype I x) := rfl
 
 end Maps
 

@@ -29,8 +29,10 @@ for partitions with a prescribed largest part and length.
 
 namespace MetaMathlibExt
 
--- A partition of perimeter n with j + 1 parts has largest part n - j.
-private theorem card_filter_eq_sum_by_length (n : ℕ) (P : Multiset ℕ → Prop) [DecidablePred P] :
+/-- **Fixed-perimeter counts by length.** For a natural number $n$ and a decidable predicate `P`
+on partitions, the number of partitions of perimeter $n$ satisfying `P` is the sum over
+$0 \le j < n$ of the counts with largest part $n-j$ and exactly $j+1$ parts. -/
+public theorem card_filter_eq_sum_by_length (n : ℕ) (P : Multiset ℕ → Prop) [DecidablePred P] :
     ((fixedPerimeterPartitions n).filter P).card =
       ∑ j ∈ Finset.range n,
         ((fixedPerimeterPartitions (n - j + (j + 1) - 1)).filter fun s =>

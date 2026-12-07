@@ -22,8 +22,8 @@ e_k ∘ e_j = e_j for j = k and zero for j ≠ k.
 Write I_j = Im(e_j), with image inclusion i_j and factor p_j.
 Then p_j ∘ i_j = id_(I_j), while p_k ∘ i_j = 0 for j ≠ k.
 
-Suppose N : ι → ℕ bounds the degreewise support:
-(e_j)_n = 0 for j > N(n), and ∑_(j=0)^(N(n)) (e_j)_n = id_(K_n).
+Suppose ∑_(j=0)^(N(n)) (e_j)_n = id_(K_n).
+Orthogonality and this completeness equation force (e_j)_n = 0 for j > N(n).
 If C has countable coproducts, the image inclusions give
 ⨁_j I_j ≅ K as complexes. In degree n the inverse is the finite sum
 ∑_(j=0)^(N(n)) ι_(j,n) ∘ (p_j)_n.
@@ -53,6 +53,20 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (N : ι → ℕ)
   (hsupport : ∀ n : ι, ∀ j : ℕ, N n < j → (e j).f n = 0)
   (hsum : ∀ n : ι, (∑ j : Fin (N n + 1), (e j.val).f n) = 𝟙 (K.X n))
+
+include he hsum in
+omit [HasColimitsOfShape (Discrete ℕ) C] in
+/-- A finite complete sum of orthogonal idempotents forces every later component to vanish. -/
+theorem idempotentImage_support_of_sum (n : ι) (j : ℕ) (hj : N n < j) :
+    (e j).f n = 0 := by
+  rw [← Category.id_comp ((e j).f n), ← hsum n, Preadditive.sum_comp]
+  apply Finset.sum_eq_zero
+  intro k hk
+  have hkj : k.val ≠ j := by
+    have hkN := k.isLt
+    omega
+  rw [← HomologicalComplex.comp_f, he k.val j, ite_eq_right hkj,
+    HomologicalComplex.zero_f]
 
 include he in
 omit [HasColimitsOfShape (Discrete ℕ) C] in
@@ -103,24 +117,23 @@ theorem idempotentImage_projector_sum (n : ι) :
   simp only [← HomologicalComplex.comp_f, image.fac]
   exact hsum n
 
-include he hsupport hsum in
+include he hsum in
 /-- Let C be an abelian category with countable coproducts and
 K a complex of arbitrary shape. Suppose orthogonal idempotents e_j
-vanish in degree n for j > N(n), and their components up to N(n)
-sum to id_(K_n). The image inclusions induce the complex isomorphism
+have components up to N(n)
+summing to id_(K_n). The image inclusions induce the complex isomorphism
 ⨁_(j∈ℕ) Im(e_j) ≅ K. Its degreewise inverse is the finite sum of
 the image factors followed by coproduct inclusions. -/
 def locallyFiniteIdempotentImageComplexIso : (∐ (fun j : ℕ => image (e j))) ≅ K :=
   locallyFiniteSplitComplexCoproductIso K (fun j : ℕ => image (e j))
     (fun j => image.ι (e j)) (fun j => factorThruImage (e j))
     (idempotentImage_split K e he) (idempotentImage_cross K e he) N
-    (idempotentImage_factor_support K e N hsupport)
     (idempotentImage_projector_sum K e N hsum)
 
-include he hsupport hsum in
+include he hsum in
 /-- Let C be an abelian category with countable coproducts and
 K a complex of arbitrary shape with orthogonal idempotents e_j.
-Assume (e_j)_n = 0 for j > N(n) and
+Assume
 ∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree.
 Then ⨁_j H_n(Im(e_j)) ≅ H_n(K), with forward map induced by image
 inclusions and inverse ∑_(j=0)^(N(n)) ι_j ∘ H_n(p_j). -/
@@ -129,7 +142,6 @@ def locallyFiniteIdempotentImageHomologyIso (n : ι) :
   finiteSplitHomologyCoproductIso K (fun j : ℕ => image (e j))
     (fun j => image.ι (e j)) (fun j => factorThruImage (e j))
     (idempotentImage_split K e he) (idempotentImage_cross K e he) n (N n)
-    (idempotentImage_factor_support K e N hsupport n)
     (idempotentImage_projector_sum K e N hsum n)
 
 end HomologicalComplex

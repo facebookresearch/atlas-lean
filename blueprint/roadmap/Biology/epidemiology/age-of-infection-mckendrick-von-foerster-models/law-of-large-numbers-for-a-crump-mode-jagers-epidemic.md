@@ -30,7 +30,7 @@ where $n$ solves the same linear McKendrick–von Foerster equation with the exp
 
 ## Proof depends on
 
-- [Euler–Lotka equation for the reproductive number](../euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff-reproduction-number.md)
+- [Euler–Lotka equation for the reproductive number](../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/renewal-exp-iff-reproduction-number.md)
 
 ## Expansion
 

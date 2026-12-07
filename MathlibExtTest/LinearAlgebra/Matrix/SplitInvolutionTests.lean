@@ -56,7 +56,8 @@ private abbrev frame : (Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ)�
   Matrix.normalizedFrameUnit u v normalized
 
 example : frame.val * frame.val = 1 :=
-  Matrix.splitInvolution_mul_self (Matrix.replicateRow PUnit.{2} u) (Matrix.replicateCol PUnit.{2} v)
+  Matrix.splitInvolution_mul_self (Matrix.replicateRow PUnit.{2} u)
+    (Matrix.replicateCol PUnit.{2} v)
     (Matrix.normalizedRow_mul_column u v normalized)
 
 private abbrev corner : Matrix (PUnit.{2} ⊕ Fin 2) (PUnit.{2} ⊕ Fin 2) ℤ :=
@@ -91,7 +92,8 @@ private abbrev frameB : (Matrix (PUnit.{2} ⊕ Fin 1) (PUnit.{2} ⊕ Fin 1) B)ˣ
   Matrix.normalizedFrameUnit uB vB normalizedB
 
 example : frameB.val * frameB.val = 1 :=
-  Matrix.splitInvolution_mul_self (Matrix.replicateRow PUnit.{2} uB) (Matrix.replicateCol PUnit.{2} vB)
+  Matrix.splitInvolution_mul_self (Matrix.replicateRow PUnit.{2} uB)
+    (Matrix.replicateCol PUnit.{2} vB)
     (Matrix.normalizedRow_mul_column uB vB normalizedB)
 
 example :

@@ -11,6 +11,7 @@ module
 
 public import Mathlib.Algebra.Homology.BifunctorFlip
 public import MathlibExt.Algebra.Homology.BifunctorBraiding
+public import MathlibExt.Algebra.Homology.TotalComplexSymmetryUpInt
 
 /-!
 # Braiding tensor complexes with their total-complex signs

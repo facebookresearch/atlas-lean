@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/IrregularRecurrenceDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b93b4cded728f0bd5f79caedbd69603ed31c15ee63b7f5d73bae41977d4c0bb9", "rationale": "Move IsRegularMod and the proved dvd_all_or_not_dvd_all_of_not_isRegularMod from WantedExt/NumberTheory/VelezUniformDistributionWanted.lean, preserving their names, statements, and docstrings. Also: State the primality and recurrence hypotheses explicitly in the divisibility dichotomy docstring. Also: Move and prove Somer and Křížek’s regularity criterion for a discriminant that is a quadratic non-residue modulo p (Lemma 2.2(ii)), preserving its statement and public re-export."}
+  ]
+}

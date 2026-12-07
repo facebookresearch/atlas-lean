@@ -77,9 +77,9 @@ private lemma orthogonal (i j : ℕ) :
   have hh := hc.trans
     ((congrArg₂ (fun f g : Z₂ ⟶ Z₂ => f ≫ g) (e_component i n) (e_component j n)).trans hm)
   by_cases hij : i = j
-  · rw [if_pos hij] at hh ⊢
+  · rw [ite_eq_left hij] at hh ⊢
     exact hh.trans (e_component i n).symm
-  · rw [if_neg hij] at hh ⊢
+  · rw [ite_eq_right hij] at hh ⊢
     exact hh
 
 private abbrev bound : ℕ → ℕ := fun _ => 1
@@ -126,10 +126,10 @@ private lemma projector_sum (n : ℕ) :
 
 private abbrev complexIso : (∐ F) ≅ K :=
   locallyFiniteSplitComplexCoproductIso K F inclusion factor split cross bound
-    factor_support projector_sum
+    projector_sum
 
 private abbrev imageIso : (∐ F) ≅ K :=
-  locallyFiniteIdempotentImageComplexIso K e orthogonal bound support complete
+  locallyFiniteIdempotentImageComplexIso K e orthogonal bound complete
 
 private lemma complex_value (j : ℕ) (v : ℤ × ℤ) :
     (complexIso.hom.f 0).hom
@@ -152,7 +152,7 @@ private abbrev termIso : (∐ (fun j : ℕ => (F j).X 0)) ≅ Z₂ :=
     (fun j => (inclusion j).f 0) (fun j => (factor j).f 0) 1
     (fun j => by exact HomologicalComplex.congr_hom (split j) 0)
     (fun j k hjk => by exact HomologicalComplex.congr_hom (cross j k hjk) 0)
-    (factor_support 0) (projector_sum 0)
+    (projector_sum 0)
 
 private lemma zero_d (i j : ℕ) : K.d i j = 0 := rfl
 private abbrev coordinate : K.homology 0 ≅ Z₂ := zeroDifferentialHomologyIso K 0 zero_d
@@ -168,9 +168,9 @@ private lemma class_coordinate (v : ℤ × ℤ) : coordinate.hom.hom (classOf v)
 private abbrev H (j : ℕ) := (F j).homology 0
 private abbrev homologyIso : (∐ H) ≅ K.homology 0 :=
   finiteSplitHomologyCoproductIso K F inclusion factor split cross 0 1
-    (factor_support 0) (projector_sum 0)
+    (projector_sum 0)
 private abbrev imageHomologyIso : (∐ H) ≅ K.homology 0 :=
-  locallyFiniteIdempotentImageHomologyIso K e orthogonal bound support complete 0
+  locallyFiniteIdempotentImageHomologyIso K e orthogonal bound complete 0
 
 private lemma homology_value (j : ℕ) (v : ℤ × ℤ) :
     coordinate.hom.hom

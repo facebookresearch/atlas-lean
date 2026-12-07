@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.KoszulTensorBraiding
+public import MathlibExt.Algebra.Homology.TotalComplexSymmetryDownNat
 public import MathlibExt.Algebra.Homology.HomologicalComplex.CyclesComplex
 public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
@@ -132,41 +133,12 @@ example : ((koszulTensorBraidingIso K K).hom.f 2).hom input ≠ input := by
   rw [braided_value, input_value] at hv
   exact (by decide : (-1 : ℤ) ≠ 0) hv
 
-private instance : TotalComplexShapeSymmetrySymmetry c c c where
-  σ_symm i j := by
-    change (j * i).negOnePow = (i * j).negOnePow
-    exact congrArg Int.negOnePow (mul_comm j i)
 
 example : (koszulTensorBraidingIso K K).hom ≫ (koszulTensorBraidingIso K K).hom =
     𝟙 (HomologicalComplex.tensorObj K K) :=
   koszulTensorBraidingIso_hom_hom K K
 
 private abbrev cℕ := ComplexShape.down ℕ
-
-private instance : TotalComplexShapeSymmetry cℕ cℕ cℕ where
-  symm p q := add_comm q p
-  σ p q := (-1 : ℤˣ) ^ (p * q)
-  σ_ε₁ := by
-    intro p p' hp q
-    change p' + 1 = p at hp
-    subst p
-    change ((-1 : ℤˣ) ^ ((p' + 1) * q)) * 1 =
-      (-1 : ℤˣ) ^ q * (-1 : ℤˣ) ^ (p' * q)
-    rw [mul_one, Nat.add_mul, Nat.one_mul, pow_add]
-    exact mul_comm _ _
-  σ_ε₂ := by
-    intro p q q' hq
-    change q' + 1 = q at hq
-    subst q
-    change ((-1 : ℤˣ) ^ (p * (q' + 1))) * (-1 : ℤˣ) ^ p =
-      1 * (-1 : ℤˣ) ^ (p * q')
-    rw [Nat.mul_add, Nat.mul_one, pow_add, one_mul, mul_assoc,
-      Int.units_mul_self, mul_one]
-
-private instance : TotalComplexShapeSymmetrySymmetry cℕ cℕ cℕ where
-  σ_symm p q := by
-    change (-1 : ℤˣ) ^ (q * p) = (-1 : ℤˣ) ^ (p * q)
-    exact congrArg (fun n : ℕ => (-1 : ℤˣ) ^ n) (Nat.mul_comm q p)
 
 private abbrev Kℕ : ChainComplex C ℕ :=
   (zeroDifferentialFunctor (C := C) (ComplexShape.down ℕ)).obj (fun _ => M)

@@ -71,12 +71,14 @@ open MeasureTheory
 
 variable {k : ℕ}
 
-/-- The observed **event mass** at grid point `j` under the joint law `μ` of `(T, C)`:
-`P(min T C = j, T ≤ C)`, the probability that follow-up ends at `j` with an observed event. -/
+/-- The observed **event mass** at grid point `j` of a measure `μ` on grid pairs `(T, C)`: the real
+mass of `{min T C = j, T ≤ C}` (an infinite mass is read as `0`). For the joint law of `(T, C)` it
+is `P(min T C = j, T ≤ C)`, the probability that follow-up ends at `j` with an observed event. -/
 noncomputable def obsEventMass (μ : Measure (Fin k × Fin k)) (j : Fin k) : ℝ :=
   μ.real {ω | min ω.1 ω.2 = j ∧ ω.1 ≤ ω.2}
 
-/-- The observed **at-risk mass** at grid point `j` under the joint law `μ` of `(T, C)`:
+/-- The observed **at-risk mass** at grid point `j` of a measure `μ` on grid pairs `(T, C)`: the
+real mass of `{min T C ≥ j}` (an infinite mass is read as `0`). For the joint law of `(T, C)` it is
 `P(min T C ≥ j)`, the probability that a subject is still under observation at `j`. -/
 noncomputable def obsAtRiskMass (μ : Measure (Fin k × Fin k)) (j : Fin k) : ℝ :=
   μ.real {ω | j ≤ min ω.1 ω.2}
@@ -111,18 +113,22 @@ theorem survivalMass_eq_sum (p : PMF (Fin k)) (j : Fin k) :
   rw [survivalMass, measureReal_def, hs, PMF.toMeasure_apply_finset,
     ENNReal.toReal_sum fun t _ => p.apply_ne_top t]
 
+/-- In a linear order, `min t c = j` with `t ≤ c` holds iff `t = j` and `j ≤ c`. -/
+private theorem min_eq_and_le_iff {α : Type*} [LinearOrder α] {t c j : α} :
+    min t c = j ∧ t ≤ c ↔ t = j ∧ j ≤ c := by
+  constructor
+  · rintro ⟨h, hle⟩
+    rw [min_eq_left hle] at h
+    exact ⟨h, h ▸ hle⟩
+  · rintro ⟨rfl, h⟩
+    exact ⟨min_eq_left h, h⟩
+
 /-- The observed-event set is the rectangle `{T = j} ×ˢ {C ≥ j}`. -/
 theorem obsEvent_set_eq (j : Fin k) :
     {ω : Fin k × Fin k | min ω.1 ω.2 = j ∧ ω.1 ≤ ω.2} = {j} ×ˢ {c | j ≤ c} := by
   ext ⟨t, c⟩
   simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨h, hle⟩
-    rw [min_eq_left hle] at h
-    subst h
-    exact ⟨rfl, hle⟩
-  · rintro ⟨rfl, h⟩
-    exact ⟨min_eq_left h, h⟩
+  exact min_eq_and_le_iff
 
 /-- The at-risk set is the rectangle `{T ≥ j} ×ˢ {C ≥ j}`. -/
 theorem obsAtRisk_set_eq (j : Fin k) :
@@ -202,13 +208,7 @@ theorem causeEventMass_indepCauseLaw (pTJ : PMF (Fin k × Fin r)) (pC : PMF (Fin
       {(j, c)} ×ˢ {t | j ≤ t} := by
     ext ⟨⟨t, d⟩, s⟩
     simp only [Set.mem_ofPred_eq, Set.mem_prod, Set.mem_singleton_iff, Prod.mk.injEq]
-    constructor
-    · rintro ⟨h, hle, rfl⟩
-      rw [min_eq_left hle] at h
-      subst h
-      exact ⟨⟨rfl, rfl⟩, hle⟩
-    · rintro ⟨⟨rfl, rfl⟩, h⟩
-      exact ⟨min_eq_left h, h, rfl⟩
+    rw [← and_assoc, min_eq_and_le_iff, and_right_comm]
   rw [causeEventMass, hE, indepCauseLaw, measureReal_prod_prod, measureReal_singleton,
     survivalMass]
 

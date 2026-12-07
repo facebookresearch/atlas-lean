@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/GibonacciCandido.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b06a74a4d0439b5b229fce5458bbb3f2e9ae3a908a2902589619b28f15caece8", "rationale": "Move and prove the two- and four-sequence Candido identities from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean, preserving their names and statements. The moved docstrings keep ATLAS-side text from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove the Candido-derived gibonacci identity (Proposition 7), retaining its public import from WantedExt."}
+  ]
+}

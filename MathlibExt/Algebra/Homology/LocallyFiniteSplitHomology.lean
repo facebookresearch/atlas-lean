@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.CyclicComplexHomology
-public import MathlibExt.CategoryTheory.Linear.LocallyFiniteSplitCoproduct
+public import MathlibExt.CategoryTheory.Preadditive.LocallyFiniteSplitCoproduct
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
@@ -21,8 +21,8 @@ public import Mathlib.Algebra.Homology.HomologicalComplex
 Let C be an abelian category, K and F_j complexes of arbitrary common
 shape, and i_j : F_j → K, p_j : K → F_j chain maps with
 p_j i_j = id_(F_j) and p_k i_j = 0 for j ≠ k.
-Fix a degree n and a bound N ∈ ℕ such that (p_j)_n = 0 for j > N and
-∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n).
+Fix a degree n and N ∈ ℕ with ∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n).
+Cross vanishing and this completeness equation force the projections above N to vanish.
 
 If the coproduct of the selected objects H_n(F_j) exists, their homology
 inclusions give ⨁_j H_n(F_j) ≅ H_n(K). The inverse is the finite sum
@@ -49,7 +49,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (hsplit : ∀ j : ℕ, i j ≫ p j = 𝟙 (F j))
   (hcross : ∀ j k : ℕ, j ≠ k → i j ≫ p k = 0)
   (n : ι) (N : ℕ)
-  (hsupport : ∀ j : ℕ, N < j → (p j).f n = 0)
   (hsum : (∑ j : Fin (N + 1), (p j).f n ≫ (i j).f n) = 𝟙 (K.X n))
   [HasCoproduct (fun j : ℕ => (F j).homology n)]
 
@@ -79,10 +78,21 @@ theorem finiteSplitHomology_projector_sum :
   rw [← Functor.map_sum]
   exact hhom
 
-include hsplit hcross hsupport hsum in
+omit [HasCoproduct (fun j : ℕ => (F j).homology n)] in
+include hcross hsum in
+/-- The complete finite projector sum forces all higher homology projections to vanish. -/
+theorem finiteSplitHomology_support_of_sum (j : ℕ) (hj : N < j) :
+    homologyMap (p j) n = 0 :=
+  finiteSplitCoproduct_support_of_sum (fun k : ℕ => (F k).homology n)
+    (fun k => homologyMap (i k) n) (fun k => homologyMap (p k) n) N
+    (by
+      intro k l hkl
+      rw [← homologyMap_comp, hcross k l hkl, homologyMap_zero])
+    (finiteSplitHomology_projector_sum K F i p n N hsum) j hj
+
+include hsplit hcross hsum in
 /-- In an abelian category C, let chain maps i_j : F_j → K
 and p_j : K → F_j split orthogonally. At a fixed degree n assume
-(p_j)_n = 0 for j > N and
 ∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n), and assume the coproduct
 of H_n(F_j) exists. Then ⨁_j H_n(F_j) ≅ H_n(K), with forward
 components H_n(i_j) and inverse ∑_(j=0)^N ι_j ∘ H_n(p_j). -/
@@ -95,19 +105,16 @@ def finiteSplitHomologyCoproductIso : (∐ (fun j : ℕ => (F j).homology n)) �
     (by
       intro j k hjk
       rw [← homologyMap_comp, hcross j k hjk, homologyMap_zero])
-    (by
-      intro j hj
-      exact homologyMap_eq_zero_of_f_eq_zero (p j) n (hsupport j hj))
     (finiteSplitHomology_projector_sum K F i p n N hsum)
 
-include hsplit hcross hsupport hsum in
+include hsplit hcross hsum in
 /-- For the finite splitting data on complexes F_j,K in an
-abelian category, with support bound N and complete projector sum
+abelian category, with a complete finite projector sum
 in degree n, the forward map ⨁_j H_n(F_j) → H_n(K) has jth
 component H_n(i_j). The assumed coproduct is only that of the
 selected homology objects H_n(F_j). -/
 theorem finiteSplitHomologyCoproductIso_hom :
-    (finiteSplitHomologyCoproductIso K F i p hsplit hcross n N hsupport hsum).hom =
+    (finiteSplitHomologyCoproductIso K F i p hsplit hcross n N hsum).hom =
       Sigma.desc (fun j => homologyMap (i j) n) := rfl
 
 end HomologicalComplex

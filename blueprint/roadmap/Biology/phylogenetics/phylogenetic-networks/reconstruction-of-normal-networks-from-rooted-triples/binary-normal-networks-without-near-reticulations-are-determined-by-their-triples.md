@@ -10,6 +10,10 @@
 
 Binary level-1 normal networks have no near reticulations, so they are determined by their triples. Excluding near-sibling reticulations is necessary: if $N$ is normal with a pair of near-sibling reticulations then, apart from a structural exception, there is a non-isomorphic normal network $N'$ with $R(N')=R(N)$. Whether excluding near-stack reticulations is necessary is open.
 
+## Depends on
+
+- [Tree-child networks](../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
 Every tree-child network with at least two leaves has a cherry or a reticulated cherry $\{a,b\}$ (the parent of $b$ is a reticulation and the parent of $a$ is a parent of that reticulation). The proof is by induction on $|X|$: the rooted triples containing $a$ and $b$, together with the grandparent of $b$ not adjacent to $a$, identify the reticulated cherry in both networks, and reducing it gives smaller normal networks with equal triple sets. Near-sibling reticulations are exactly where three-leaf subtrees fail to locate the second parent of a reticulation, which four-leaf caterpillars resolve.

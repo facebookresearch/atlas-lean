@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Dynamics/SymbolicDynamics/AperiodicConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "754233e83d450a2576dc01631bd375d9b2620a539c3b881f9a87283708c423bc", "rationale": "Moved from WantedExt/Dynamics/AMR43Problem1Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/AMR43Problem1Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

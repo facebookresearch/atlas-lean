@@ -1,4 +1,4 @@
-# Machine and input models
+# Machine and inputs
 
 - [Restricted integer word RAM](restricted-integer-word-ram.md)
 - [Integer problems on the restricted word RAM](integer-word-ram-problems.md)

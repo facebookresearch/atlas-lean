@@ -35,9 +35,9 @@ variable {C : Type*} [Category* C] [MonoidalCategory C]
 With `X` equipped by `ComonObj.ofIso e`, the forward isomorphism map `e.hom` is a comonoid
 homomorphism. -/
 theorem isComonHom_ofIso {M X : C} [ComonObj M] (e : M ≅ X) :
-    letI : ComonObj X := ComonObj.ofIso e
+    let : ComonObj X := ComonObj.ofIso e
     IsComonHom e.hom := by
-  letI : ComonObj X := ComonObj.ofIso e
+  let : ComonObj X := ComonObj.ofIso e
   constructor
   · change e.hom ≫ (e.inv ≫ ComonObj.counit (X := M)) = ComonObj.counit (X := M)
     simp only [← Category.assoc, Iso.hom_inv_id, Category.id_comp]

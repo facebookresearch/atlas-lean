@@ -193,7 +193,8 @@ theorem normalizedFrameUnit_conjugateCorner (h : (∑ j, u j * v j) = 1) (x : A)
     fromBlocks (0 : Matrix PUnit PUnit A) (0 : Matrix PUnit J A) (0 : Matrix J PUnit A) X)
   ext i j
   rw [Matrix.mul_apply]
-  simp only [Matrix.replicateRow, Matrix.replicateCol, Matrix.mul_apply, Matrix.of_apply, Fintype.sum_unique]
+  simp only [Matrix.replicateRow, Matrix.replicateCol, Matrix.mul_apply, Matrix.of_apply,
+    Fintype.sum_unique]
 
 end Row
 

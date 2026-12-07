@@ -1,5 +1,7 @@
 # Büchi automata for a fragment of linear temporal logic
 
+Büchi automata for a fragment of linear temporal logic, and safety automata for the general safety fragment of LTL.
+
 - [Propositional formulas](prop-formula.md)
 - [Evaluating a propositional formula at a letter](eval.md)
 - [Propositional formulas as LTL formulas](to-ltl.md)
@@ -31,6 +33,7 @@
 - [The restricted safety fragment of LTL](safety.md)
 - [Safety formulas as LTL formulas](to-ltl-2.md)
 - [Büchi automata for the restricted safety fragment](exists-buchi-of-safety.md)
+- [Safety automata for the general safety fragment](safety-automaton-wanted.md)
 
 ## Related topics
 

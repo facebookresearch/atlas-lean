@@ -1,0 +1,7 @@
+# Lipid transport and ketone bodies
+
+Bookkeeping for circulating lipids: the Friedewald estimate of LDL cholesterol from a standard lipid panel, the ketone body ratio set by the NAD+/NADH ratio, and the daily balance of the bile salt pool.
+
+- [Friedewald estimate of LDL cholesterol](friedewald-estimate-of-ldl-cholesterol.md)
+- [Ketone body ratio set by the NAD+/NADH ratio](ketone-body-ratio-set-by-the-nad-ratio.md)
+- [Daily balance of the bile salt pool](daily-balance-of-the-bile-salt-pool.md)

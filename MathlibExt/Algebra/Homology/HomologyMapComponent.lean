@@ -41,6 +41,6 @@ theorem homologyMap_eq_of_middle (f g : S ⟶ T) (h : f.τ₂ = g.τ₂) :
     homologyMap f = homologyMap g := by
   apply (cancel_epi S.homologyπ).mp
   apply (cancel_mono T.homologyι).mp
-  simpa only [Category.assoc, π_homologyMap_ι, h]
+  simp only [Category.assoc, π_homologyMap_ι, h]
 
 end CategoryTheory.ShortComplex
