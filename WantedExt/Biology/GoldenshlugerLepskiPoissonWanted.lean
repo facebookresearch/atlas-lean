@@ -30,7 +30,8 @@ noncomputable def lpNorm (f : ℝ → ℝ) (p : ℝ≥0∞) : ℝ :=
 /-- The rescaled kernel `K_h(x) = K(x / h) / h`. -/
 noncomputable def scaledKernel (K : ℝ → ℝ) (h : ℝ) (x : ℝ) : ℝ := K (x / h) / h
 
-/-- Cumulative intensity, used as a deterministic change of time of a unit-rate process. -/
+/-- The cumulative intensity $\Lambda(t) = \max(0, \int_0^t \lambda(x)\,dx)$, used as a
+deterministic change of time of a unit-rate process. -/
 noncomputable def cumulativeIntensity (intensity : ℝ → ℝ) (t : ℝ≥0) : ℝ≥0 :=
   Real.toNNReal (∫ x in Set.Icc 0 (t : ℝ), intensity x)
 
@@ -55,19 +56,25 @@ def PoissonObservations {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 def totalCount {Ω : Type*} {n : ℕ} (count : Fin n → Ω → ℕ) (ω : Ω) : ℕ :=
   ∑ i, count i ω
 
-/-- Kernel estimate from the superposition of `n` observations. -/
+/-- The kernel estimate $\hat\lambda_h(x) = \frac{1}{n} \sum_T K_h(x - T)$, summed over all points
+$T$ of the superposition of the $n$ observations: it is normalized by the number of observations,
+not the number of points. -/
 noncomputable def kernelEstimate {Ω : Type*} {n : ℕ} (K : ℝ → ℝ)
     (count : Fin n → Ω → ℕ) (spike : Fin n → ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) (x : ℝ) : ℝ :=
   (∑ i, ∑ j ∈ Finset.range (count i ω), scaledKernel K h (x - spike i j ω)) / n
 
-/-- The random Goldenshluger–Lepski penalty. -/
+/-- The random Goldenshluger–Lepski penalty
+$(1 + \eta)(1 + \|K\|_1)\|K\|_2 \sqrt{N} / (n \sqrt{h})$, where $N$ is the total number of points of
+the superposed observations. -/
 noncomputable def penalty {Ω : Type*} {n : ℕ} (K : ℝ → ℝ) (η : ℝ)
     (count : Fin n → Ω → ℕ) (h : ℝ) (ω : Ω) : ℝ :=
   (1 + η) * (1 + lpNorm K 1) * lpNorm K 2 * Real.sqrt (totalCount count ω) /
     ((n : ℝ) * Real.sqrt h)
 
-/-- Positive-part supremum of the discrepancy between double and single smoothing. -/
+/-- The Goldenshluger–Lepski discrepancy
+$A(h) = \sup_{h' \in H} (\|K_h \star \hat\lambda_{h'} - \hat\lambda_{h'}\|_2 - \mathrm{pen}(h'))_+$
+over the bandwidth family $H$. -/
 noncomputable def discrepancy {Ω : Type*} {n : ℕ} (K : ℝ → ℝ) (η : ℝ)
     (H : Finset ℝ) (count : Fin n → Ω → ℕ) (spike : Fin n → ℕ → Ω → ℝ)
     (h : ℝ) (ω : Ω) : ℝ :=
@@ -124,28 +131,26 @@ def UniformRiskBound (K intensity : ℝ → ℝ) (Tmax η : ℝ) (n : ℕ) (H : 
       ∀ hhat : Ω → ℝ, IsGLSelector P K η H count spike hhat →
         glRisk P K intensity count spike hhat ≤ ENNReal.ofReal bound
 
-/-- Goldenshluger–Lepski oracle inequality for estimation of a nonnegative Poisson intensity
-from `n` independent observations, and its adaptive Sobolev-rate refinement.
-The intensity is zero almost everywhere outside the finite observation window `[0, Tmax]`.
-Kernels are measurable, normalized and in `L¹ ∩ L²`; intensities are in `L¹ ∩ L∞`.
-Bandwidth families are finite, nonempty subsets of the reciprocal grid. Selectors use the
-specified penalty; a measurable minimizing tie-breaking rule exists, and the bound holds
-for every such rule.
+/-- Goldenshluger–Lepski oracle inequality for estimation of a nonnegative Poisson intensity from
+`n` independent observations, and its adaptive Sobolev-rate refinement. The intensity is zero almost
+everywhere outside the finite observation window `[0, Tmax]`. Kernels are measurable, normalized and
+in `L¹ ∩ L²`; intensities are in `L¹ ∩ L∞`. Bandwidth families are finite, nonempty subsets of the
+reciprocal grid with parameter `δ > 0`. Selectors use the specified penalty with `η > 0`; a
+measurable minimizing tie-breaking rule exists, and the bound holds for every such rule.
 
-There are positive constants `C₁(‖K‖₁, η)` and
-`C₂(δ, η, ‖K‖₁, ‖K‖₂, ‖intensity‖₁, ‖intensity‖∞)`, uniform in sample size,
-kernel and intensity shapes,
-window, bandwidth family and observation law, such that the risk is at most `C₁` times the
-best bias-plus-variance value plus `C₂ / n`. For the full grid, a kernel of order at least
-`r ≥ 1` with finite absolute `r`-th moment and an `L²` weak `r`-th derivative of the intensity
-give a bound `C n^(-2r/(2r+1))`. The same selector is used for every `r`; its definition has
-no smoothness parameter. Sample sizes for which the full grid is empty are excluded.
-The nonnegative risk integral makes finiteness part of the conclusion.
+For `η > 0` and `δ > 0` there are positive constants `C₁(‖K‖₁, η)` and
+`C₂(δ, η, ‖K‖₁, ‖K‖₂, ‖intensity‖₁, ‖intensity‖∞)`, uniform in sample size, kernel and intensity
+shapes, window, bandwidth family and observation law, such that the risk is at most `C₁` times the
+best bias-plus-variance value plus `C₂ / n`. For the full grid, a kernel of order at least `r ≥ 1`
+with finite absolute `r`-th moment and an `L²` weak `r`-th derivative of the intensity give a bound
+`C n^(-2r/(2r+1))`. The same selector is used for every `r`; its definition has no smoothness
+parameter. Sample sizes for which the full grid is empty are excluded. The nonnegative risk integral
+makes finiteness part of the conclusion.
 
-Source: P. Reynaud-Bouret, V. Rivoirard, F. Grammont and C. Tuleau-Malot,
-"Goodness-of-fit tests and nonparametric adaptive estimation for spike train analysis",
-Journal of Mathematical Neuroscience 4 (2014), 3, Section 3.2.1, equations (11)–(13)
-and Theorem 2, https://doi.org/10.1186/2190-8567-4-3. -/
+Source: P. Reynaud-Bouret, V. Rivoirard, F. Grammont and C. Tuleau-Malot, "Goodness-of-fit tests and
+nonparametric adaptive estimation for spike train analysis", Journal of Mathematical Neuroscience 4
+(2014), 3, Section 3.2.1, equations (11)–(13) and Theorem 2,
+https://doi.org/10.1186/2190-8567-4-3. -/
 public theorem_wanted gl_oracle_inequality_and_adaptive_rate :
   ∃ C₁ : ℝ → ℝ → ℝ, ∃ C₂ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ,
     ∀ (K : ℝ → ℝ) (η : ℝ) (hη : 0 < η) (hKmeas : Measurable K)
