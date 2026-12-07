@@ -20,3 +20,7 @@ Physical quantities and their dimensions in the International System of Quantiti
 ## Reading guide
 
 - [Biomedical measurement: what does a sampled trace identify?](biomedical-measurement-reading-guide.md)
+
+## Geometric and intrinsic stopping fractions for photons
+
+- [Geometric and intrinsic stopping fractions for photons](geometric-intrinsic-stopping-fractions.md)
