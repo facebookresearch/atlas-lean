@@ -10,17 +10,17 @@ A *sequential P system* $\Pi=(G,\mu,R,i_0)$ consists of an array grammar $G$ wit
 
 With array deletion as well, the systems are computationally complete; in dimension $d\ge2$, emptiness is undecidable already for contextual array grammars without membranes.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-
 ## Expansion
 
 From an instance $((u_1,\dots,u_n),(v_1,\dots,v_n))$ of Post's correspondence problem over $T$, Lemma 3 builds a system with a skin membrane $0$ and inner membranes $1,\dots,n+1$ whose results are exactly the arrays $LL'h_T(w)RR'$, where $w$ ranges over the results $u_{i_1}\cdots u_{i_k}$ of solutions and $h_T(a)=aa'$ interleaves each letter with a primed copy. The skin appends a copy of some $u_i$ and sends the array into membrane $i$, which must then append the primed copy of $v_i$ and send it back; insertion contexts keep the unprimed and primed sequences interleaved, so the two concatenations stay aligned, and a final rule placing $RR'$ applies only when both have the same length. Hence $L_t(\Pi)$ is nonempty iff the instance has a solution.
+
+Statement prerequisites:
+
+- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+Proof prerequisites:
+
+- [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 
 ## Sources
 
