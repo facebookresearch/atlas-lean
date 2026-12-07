@@ -121,3 +121,94 @@ example : (smoothCapacityDist 5 2).eval 0 = 8 := by
 example (n : ℕ) (hn : 2 ≤ n) : (smoothCapacityDist n n).eval 0 = 1 := by
   rw [smoothCapacityDist_eval_zero n n hn le_rfl]
   simp
+
+-- Generate words by appending each positive letter at most one above the preceding one.
+private def smallCatalanWords : ℕ → List (List ℕ)
+  | 0 => [[]]
+  | n + 1 => (smallCatalanWords n).flatMap fun w =>
+      match w.getLast? with
+      | none => [[1]]
+      | some a => (List.range (a + 1)).map fun b => w ++ [b + 1]
+
+-- A column holds water exactly if there is a taller column on each side.
+private def noBasin (w : List ℕ) : Bool := (List.range w.length).all fun i =>
+  let a := w[i]?.getD 0
+  (w.take i).all (fun b => decide (b ≤ a)) || (w.drop (i + 1)).all (fun b => decide (b ≤ a))
+
+-- Generate smooth words independently by appending positive letters within one of the last.
+private def smallSmoothWords : ℕ → List (List ℕ)
+  | 0 => [[]]
+  | n + 1 => (smallSmoothWords n).flatMap fun w =>
+      match w.getLast? with
+      | none => [[1]]
+      | some a => ((List.range (a + 1)).filter fun b => a ≤ b + 2).map fun b => w ++ [b + 1]
+
+private def smallSmoothZeroCounts (n : ℕ) : ℕ × ℕ :=
+  let ws := (smallSmoothWords n).filter noBasin
+  (ws.length, (ws.filter fun w => w.getLast? == some 1).length)
+
+#guard [1, 2, 3, 5].map smallSmoothZeroCounts == [(1, 1), (2, 1), (5, 2), (28, 8)]
+
+example : (capacityDist (smoothWords 1)).eval 0 = 1 ∧ (smoothCapacityDist 1 1).eval 0 = 1 ∧
+    (capacityDist (smoothWords 2)).eval 0 = 2 ∧ (smoothCapacityDist 2 1).eval 0 = 1 := by
+  obtain ⟨h2, h1, _, ht2, ht1⟩ := smoothWords_zero_capacity_count (n := 2) (hn := by decide)
+  exact ⟨ht1, h1, ht2, h2.trans (by decide)⟩
+
+example : (capacityDist (smoothWords 3)).eval 0 = 5 ∧ (smoothCapacityDist 3 1).eval 0 = 2 := by
+  have h := smoothWords_zero_capacity_count (n := 3) (hn := by decide)
+  exact ⟨(h.2.2.1 (by decide)).trans (by decide), h.1.trans (by decide)⟩
+
+example : (capacityDist (smoothWords 5)).eval 0 = 28 ∧ (smoothCapacityDist 5 1).eval 0 = 8 := by
+  have h := smoothWords_zero_capacity_count (n := 5) (hn := by decide)
+  exact ⟨(h.2.2.1 (by decide)).trans (by decide), h.1.trans (by decide)⟩
+
+private def capacityZeroWords (n : ℕ) : List (List ℕ) := (smallCatalanWords n).filter noBasin
+
+private theorem counts_four :
+    ((capacityZeroWords 4).filter (fun w => w.getLast? == some 1)).length = 5 ∧
+      (capacityZeroWords 4).length = 13 := by
+  decide +kernel
+
+-- The one-letter case checks the special convention separately from the induction.
+example : (catalanCapacityDist 1 1).eval 0 = 1 := by
+  simpa using (catalanWords_zero_capacity_count 1 le_rfl).1
+
+-- At size four the only excluded word is 1212; five of the remaining words end in 1.
+example : (catalanCapacityDist 4 1).eval 0 =
+      (((capacityZeroWords 4).filter (fun w => w.getLast? == some 1)).length : ℤ) ∧
+    (capacityDist (catalanWords 4)).eval 0 = ((capacityZeroWords 4).length : ℤ) := by
+  have h := catalanWords_zero_capacity_count 4 (by decide)
+  rw [h.1, h.2, counts_four.1, counts_four.2]
+  decide +kernel
+
+-- Reuse the enumerator above, but compute depths independently from the two list segments.
+private def smallPeakCapacity (n : ℕ) : ℕ :=
+  ((smallCatalanWords n).map fun w => ((List.range w.length).map fun i =>
+    min ((w.take i).foldl max 0) ((w.drop (i + 1)).foldl max 0) - w[i]?.getD 0).sum).foldl max 0
+
+#guard ([0, 1, 2, 6, 7, 8].map smallPeakCapacity == [0, 0, 0, 3, 5, 7])
+
+-- Exercise all three residue classes, with the distributions and word sets opaque.
+example : (capacityDist (catalanWords (3 * 2))).natDegree = 3 ∧
+    (capacityDist (catalanWords (3 * 2 + 1))).natDegree = 5 ∧
+      (capacityDist (catalanWords (3 * 2 + 2))).natDegree = 7 := by
+  obtain ⟨h0, h1, h2⟩ := catalanWords_capacity_natDegree (m := 2)
+  exact ⟨h0.trans (by decide), h1.trans (by decide), h2.trans (by decide)⟩
+
+example : (capacityDist (catalanWords (3 * 0))).natDegree = 0 ∧
+    (capacityDist (catalanWords (3 * 0 + 1))).natDegree = 0 ∧
+      (capacityDist (catalanWords (3 * 0 + 2))).natDegree = 0 :=
+  catalanWords_capacity_natDegree (m := 0)
+
+-- Exercise the sharp lower bound and all three length residues.
+example : (capacityDist (catalanWords 4)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 5)).leadingCoeff = 1 ∧
+    (capacityDist (catalanWords 6)).leadingCoeff = 2 := by
+  rw [catalanWords_capacity_leadingCoeff 4 (by decide),
+    catalanWords_capacity_leadingCoeff 5 (by decide),
+    catalanWords_capacity_leadingCoeff 6 (by decide)]
+  decide
+
+-- The two distinct ridges at length six both hold three cells.
+example : wordCapacity ![1, 2, 1, 1, 1, 2] = 3 ∧
+    wordCapacity ![1, 2, 3, 1, 2, 3] = 3 := by decide

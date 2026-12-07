@@ -56,14 +56,14 @@ theorem finiteEventMass_adaptive_fibre_lower
   obtain ⟨rho, _, hrho⟩ := Finset.mem_image.mp hpsi
   have hfixed : P psi = psi := by
     rw [← hrho, hP rho]
+  have hfibreBase : ∀ omega,
+      omega ∈ (Finset.univ.filter fun omega => P omega = psi) →
+      (omega ∈ Base ↔ psi ∈ Base) := by
+    intro omega homega
+    have hproj : P omega = psi := (Finset.mem_filter.mp homega).2
+    exact hBase (hproj.trans hfixed.symm)
   by_cases hbasePsi : psi ∈ Base
-  · have hbaseFibre : ∀ omega,
-        omega ∈ (Finset.univ.filter fun omega => P omega = psi) →
-        omega ∈ Base := by
-      intro omega homega
-      have hproj : P omega = psi := (Finset.mem_filter.mp homega).2
-      exact (hBase (hproj.trans hfixed.symm)).2 hbasePsi
-    calc
+  · calc
       c * (∑ omega ∈ (Finset.univ.filter fun omega => P omega = psi),
           Base.indicator mu omega) =
           c * (∑ omega ∈
@@ -71,7 +71,7 @@ theorem finiteEventMass_adaptive_fibre_lower
             congr 1
             apply Finset.sum_congr rfl
             intro omega homega
-            rw [Set.indicator_of_mem (hbaseFibre omega homega)]
+            rw [Set.indicator_of_mem ((hfibreBase omega homega).2 hbasePsi)]
       _ ≤ ∑ omega ∈ (Finset.univ.filter fun omega => P omega = psi),
           (Arm psi).indicator mu omega := hfloor psi hpsi
       _ ≤ ∑ omega ∈ (Finset.univ.filter fun omega => P omega = psi),
@@ -81,22 +81,17 @@ theorem finiteEventMass_adaptive_fibre_lower
             by_cases harm : omega ∈ Arm psi
             · have hproj : P omega = psi := (Finset.mem_filter.mp homega).2
               have hgoal : omega ∈ Goal := hglue
-                (hbaseFibre omega homega) (by simpa [hproj] using harm)
+                ((hfibreBase omega homega).2 hbasePsi) (by simpa [hproj] using harm)
               rw [Set.indicator_of_mem harm, Set.indicator_of_mem hgoal]
             · rw [Set.indicator_of_notMem harm]
               exact Set.indicator_nonneg (fun _ _ => hmu omega) _
-  · have hnotBaseFibre : ∀ omega,
-        omega ∈ (Finset.univ.filter fun omega => P omega = psi) →
-        omega ∉ Base := by
-      intro omega homega hbase
-      have hproj : P omega = psi := (Finset.mem_filter.mp homega).2
-      exact hbasePsi ((hBase (hproj.trans hfixed.symm)).1 hbase)
-    rw [show (∑ omega ∈
+  · rw [show (∑ omega ∈
         (Finset.univ.filter fun omega => P omega = psi),
           Base.indicator mu omega) = 0 by
       apply Finset.sum_eq_zero
       intro omega homega
-      rw [Set.indicator_of_notMem (hnotBaseFibre omega homega)]]
+      rw [Set.indicator_of_notMem
+        (fun hbase => hbasePsi ((hfibreBase omega homega).1 hbase))]]
     simp only [mul_zero]
     exact Finset.sum_nonneg fun omega _ =>
       Set.indicator_nonneg (fun _ _ => hmu omega) _

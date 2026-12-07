@@ -1,0 +1,39 @@
+# Lifting freely independent unitaries
+
+Suppose $u,v\in N^\mathcal{U}$ are freely independent unitaries, then can they be lifted to sequences of pairwise $k$-independent unitaries in $N$ for all $k$?
+
+Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md).
+
+## Literature status
+
+**Question as posed.** This records the survey's question without asserting a resolution or continued openness.
+
+## Definitions and scope
+
+Use [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md).
+
+**Editorial setting.** Read the ambient algebras as II$_1$ factors in this topic. The individual source question leaves that type implicit; no result is asserted here for all tracial von Neumann algebras.
+
+**Quantifier caveat.** The source does not say whether one pair of lifts must work for every $k$ or whether the lifts may depend on $k$, nor whether $k$-independence is required at every index or only on a $\mathcal U$-large set of indices. Requiring one pair of lifts that is $k$-independent for every $k$ at every index means, by the definition of free independence, that $W^*(u_n)$ and $W^*(v_n)$ are freely independent for every $n$. Settle these choices before selecting a formal statement.
+
+No separability or finiteness hypotheses beyond those in the question are assumed.
+
+## Depends on
+
+- [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+
+## Proof depends on
+
+No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+
+## Expansion
+
+Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+## Sources
+
+- Srivatsav Kunnawalkam Elayavalli, [50 Open Problems: Ultraproduct II$_1$ factors, v3](https://arxiv.org/abs/2511.20377v3), Problem 31 (2026-08-25), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- G. Patchell and A. Shiner, [Lifting for N-independent sets in II$_1$ factors](https://arxiv.org/abs/2609.10087v1), preprint.
+
+Discovery cross-reference: `AMR-153-0031` in [UnsolvedMath v1.8.0](https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82). Statement text is taken from the primary CC0 paper, not the dataset metadata.

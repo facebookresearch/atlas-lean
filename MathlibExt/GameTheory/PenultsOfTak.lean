@@ -16,6 +16,9 @@ public import MathlibExt.GameTheory.SpragueGrundy
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Function.Iterate
+import Mathlib.Tactic.FinCases
 
 /-!
 # Penults of Impartial Tic and Impartial Tak
@@ -39,11 +42,17 @@ and is closed under adjacency to the occupied cells cannot turn a nonterminal po
 ult without the position already having a terminal option. This is a cut criterion for ruling out
 penults.
 
+On the `5 × 5` board the first player wins by taking the center and replying with a half-turn
+mirror move unless an immediate road is available. A bitboard flood fill detects roads. A
+kernel-checked certificate covers the 4,096 center-containing symmetric masks by safe caps
+and obstructions to the mirror reply.
+
 ## References
 
 * Boris Alexeev, Paul Ellis, Michael Richter, and Thotsaporn Aek Thanatipanonda,
   [*The Penults of Tak: Adventures in Impartial, Normal-Play, Positional Games*](https://math.colgate.edu/~integers/zg1/zg1.pdf),
-  INTEGERS 25 (2025), Article G1, pp. 1–18, Definitions 1 and 2 and Proposition 10.
+  INTEGERS 25 (2025), Article G1, pp. 1–18, Definitions 1 and 2,
+  Propositions 3 (pp. 4–5, Figure 4) and 10.
 * The road contraction adapts the former `road_after_reply` in
   `MathlibExt.GameTheory.PenultsOfTak.WeightedCrossBound`, in the proof of
   `impartialTak_penult_card_ge_weightedCross`.
@@ -428,6 +437,524 @@ public theorem impartialTic_dual_penult_card_le_of_four
   change (Finset.univ \ S).card + (row r).card ≤ _ at hsum
   simp at hsum
   omega
+
+/-! ### Winning on the five-by-five board -/
+
+private abbrev TakFiveCell := Fin 5 × Fin 5
+private abbrev TakFiveMask := BitVec 25
+private def cellIndex : TakFiveCell ≃ Fin 25 := finProdFinEquiv
+
+private def takBits (b : TakFiveMask) : Finset TakFiveCell :=
+  Finset.univ.filter fun p => b.getLsbD (cellIndex p).val
+
+@[local simp] private theorem mem_takBits (b : TakFiveMask) (p : TakFiveCell) :
+    p ∈ takBits b ↔ b.getLsbD (cellIndex p).val = true := by simp [takBits]
+
+private theorem takBits_injective : Function.Injective takBits := by
+  intro b c h
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  let p := cellIndex.symm ⟨i, hi⟩
+  have hp : (cellIndex p).val = i := congrArg Fin.val (cellIndex.apply_symm_apply _)
+  have hm : p ∈ takBits b ↔ p ∈ takBits c := by rw [h]
+  rw [mem_takBits, mem_takBits, hp] at hm
+  exact Bool.eq_iff_iff.mpr hm
+
+private theorem takBits_zero : takBits 0 = ∅ := by ext; simp
+
+private def leftEdge : TakFiveMask := 0x108421
+private def rightEdge : TakFiveMask := 0x1084210
+private def topEdge : TakFiveMask := 0x1f
+private def bottomEdge : TakFiveMask := 0x1f00000
+
+private theorem edge_mem : ∀ p : TakFiveCell,
+    (p ∈ takBits leftEdge ↔ p.2.val = 0) ∧ (p ∈ takBits rightEdge ↔ p.2.val + 1 = 5) ∧
+    (p ∈ takBits topEdge ↔ p.1.val = 0) ∧ (p ∈ takBits bottomEdge ↔ p.1.val + 1 = 5) := by
+  decide +kernel
+
+-- A horizontal shift must not wrap into the adjacent row.
+private def neighbors (r : TakFiveMask) : TakFiveMask :=
+  ((r <<< (1 : Nat)) &&& ~~~leftEdge) ||| ((r >>> (1 : Nat)) &&& ~~~rightEdge) |||
+    (r <<< (5 : Nat)) ||| (r >>> (5 : Nat))
+
+private def nearIndex (i j : Fin 25) : Prop :=
+  (1 ≤ j.val ∧ leftEdge.getLsbD j.val = false ∧ i.val = j.val - 1) ∨
+  (rightEdge.getLsbD j.val = false ∧ i.val = j.val + 1) ∨
+  (5 ≤ j.val ∧ i.val = j.val - 5) ∨ i.val = j.val + 5
+
+private theorem nearIndex_iff : ∀ i j : Fin 25,
+    nearIndex i j ↔ Nat.dist (cellIndex.symm i).1.val (cellIndex.symm j).1.val +
+      Nat.dist (cellIndex.symm i).2.val (cellIndex.symm j).2.val = 1 := by
+  unfold nearIndex
+  decide +kernel
+
+private theorem getBit_exists (r : TakFiveMask) (n : ℕ) :
+    r.getLsbD n = true ↔ ∃ i : Fin 25, i.val = n ∧ r.getLsbD i.val = true := by
+  exact ⟨fun h => ⟨⟨n, BitVec.lt_of_getLsbD h⟩, rfl, h⟩,
+    fun ⟨_, hi, h⟩ => hi ▸ h⟩
+
+private theorem nearIndex_test (r : TakFiveMask) (j : Fin 25) :
+    (neighbors r).getLsbD j.val = true ↔ ∃ i : Fin 25, nearIndex i j ∧ r.getLsbD i.val = true := by
+  simp only [neighbors, BitVec.getLsbD_or, BitVec.getLsbD_and, BitVec.getLsbD_not,
+    BitVec.getLsbD_shiftLeft, BitVec.getLsbD_ushiftRight, j.isLt, decide_true, Bool.true_and,
+    Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, Nat.not_lt]
+  rw [Nat.add_comm 1 j.val, Nat.add_comm 5 j.val, getBit_exists r (j.val - 1),
+    getBit_exists r (j.val + 1), getBit_exists r (j.val - 5), getBit_exists r (j.val + 5)]
+  simp only [or_assoc]
+  unfold nearIndex
+  constructor
+  · rintro (⟨⟨h, i, hi, hb⟩, he⟩ | ⟨⟨i, hi, hb⟩, he⟩ | ⟨h, i, hi, hb⟩ | ⟨i, hi, hb⟩)
+    · exact ⟨i, .inl ⟨h, he, hi⟩, hb⟩
+    · exact ⟨i, .inr (.inl ⟨he, hi⟩), hb⟩
+    · exact ⟨i, .inr (.inr (.inl ⟨h, hi⟩)), hb⟩
+    · exact ⟨i, .inr (.inr (.inr hi)), hb⟩
+  · rintro ⟨i, (⟨h, he, hi⟩ | ⟨he, hi⟩ | ⟨h, hi⟩ | hi), hb⟩
+    · exact .inl ⟨⟨h, i, hi, hb⟩, he⟩
+    · exact .inr (.inl ⟨⟨i, hi, hb⟩, he⟩)
+    · exact .inr (.inr (.inl ⟨h, i, hi, hb⟩))
+    · exact .inr (.inr (.inr ⟨i, hi, hb⟩))
+
+private theorem mem_neighbors {r : TakFiveMask} {p : TakFiveCell} :
+    p ∈ takBits (neighbors r) ↔ ∃ q ∈ takBits r, takAdjacent q p := by
+  rw [mem_takBits, nearIndex_test]
+  constructor
+  · rintro ⟨i, hadj, hi⟩
+    refine ⟨cellIndex.symm i, by simpa, takAdjacent_iff_dist_eq_one.mpr ?_⟩
+    simpa using nearIndex_iff i (cellIndex p) |>.mp hadj
+  · rintro ⟨q, hq, hadj⟩
+    refine ⟨cellIndex q, (nearIndex_iff _ _).mpr ?_, (mem_takBits _ _).mp hq⟩
+    simpa using takAdjacent_iff_dist_eq_one.mp hadj
+
+private theorem mem_bits_or (b c : TakFiveMask) (p : TakFiveCell) :
+    p ∈ takBits (b ||| c) ↔ p ∈ takBits b ∨ p ∈ takBits c := by simp
+
+private theorem mem_bits_and (b c : TakFiveMask) (p : TakFiveCell) :
+    p ∈ takBits (b &&& c) ↔ p ∈ takBits b ∧ p ∈ takBits c := by simp
+
+private def floodStep (board r : TakFiveMask) : TakFiveMask := r ||| (board &&& neighbors r)
+
+private theorem mem_floodStep (board r : TakFiveMask) (p : TakFiveCell) :
+    p ∈ takBits (floodStep board r) ↔ p ∈ takBits r ∨
+      (p ∈ takBits board ∧ ∃ q ∈ takBits r, takAdjacent q p) := by
+  simp only [floodStep, mem_bits_or, mem_bits_and, mem_neighbors]
+
+private theorem floodStep_subset (board r : TakFiveMask) :
+    takBits r ⊆ takBits (floodStep board r) :=
+  fun p hp => (mem_floodStep board r p).mpr (Or.inl hp)
+
+-- Stop early once the reachable region stops growing.
+private def flood (board : TakFiveMask) : ℕ → TakFiveMask → TakFiveMask
+  | 0, r => r
+  | fuel + 1, r =>
+    let next := floodStep board r
+    if r == next then r else flood board fuel next
+
+private theorem flood_eq_iterate (board : TakFiveMask) (fuel : ℕ) (r : TakFiveMask) :
+    flood board fuel r = (floodStep board)^[fuel] r := by
+  induction fuel generalizing r with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, flood]
+    split
+    · rename_i h
+      have hf : floodStep board r = r := (beq_iff_eq.mp h).symm
+      rw [hf, Function.iterate_fixed hf]
+    · exact ih _
+
+private theorem flood_fixed (board : TakFiveMask) (fuel : ℕ) (r : TakFiveMask)
+    (h : 25 - (takBits r).card ≤ fuel) :
+    floodStep board (flood board fuel r) = flood board fuel r := by
+  induction fuel generalizing r with
+  | zero =>
+    apply takBits_injective
+    apply (floodStep_subset board r).antisymm _ |>.symm
+    intro p _
+    have hc : (takBits r).card = Fintype.card TakFiveCell := by
+      have hh : (takBits r).card ≤ 25 := Finset.card_le_univ (takBits r)
+      change (takBits r).card = 25
+      omega
+    rw [(takBits r).eq_univ_of_card hc]
+    exact Finset.mem_univ _
+  | succ n ih =>
+    rw [flood]
+    split
+    · exact (beq_iff_eq.mp (by assumption)).symm
+    · rename_i hne
+      apply ih
+      have hstrict : takBits r ⊂ takBits (floodStep board r) :=
+        (floodStep_subset board r).ssubset_of_ne fun e => hne (beq_iff_eq.mpr (takBits_injective e))
+      have := Finset.card_lt_card hstrict
+      omega
+
+private def reachEdge (board edge : TakFiveMask) (p : TakFiveCell) : Prop :=
+  ∃ q ∈ takBits (board &&& edge),
+    Relation.ReflTransGen (fun a b => takAdjacent a b ∧ b ∈ takBits board) q p
+
+private theorem flood_sound (board edge : TakFiveMask) (n : ℕ) (r : TakFiveMask)
+    (hr : ∀ p ∈ takBits r, reachEdge board edge p) :
+    ∀ p ∈ takBits (flood board n r), reachEdge board edge p := by
+  induction n generalizing r with
+  | zero => exact hr
+  | succ n ih =>
+    rw [flood]
+    split
+    · exact hr
+    · apply ih
+      intro p hp
+      rcases (mem_floodStep board r p).mp hp with hp | ⟨hp, q, hq, hqp⟩
+      · exact hr p hp
+      · obtain ⟨a, ha, path⟩ := hr q hq
+        exact ⟨a, ha, path.tail ⟨hqp, hp⟩⟩
+
+private theorem flood_seed (board : TakFiveMask) (n : ℕ) (r : TakFiveMask) :
+    takBits r ⊆ takBits (flood board n r) := by
+  induction n generalizing r with
+  | zero => exact fun _ h => h
+  | succ n ih =>
+    rw [flood]
+    split
+    · exact fun _ h => h
+    · exact (floodStep_subset board r).trans (ih _)
+
+private def fill (board edge : TakFiveMask) : TakFiveMask := flood board 25 (board &&& edge)
+
+private theorem mem_fill (board edge : TakFiveMask) (p : TakFiveCell) :
+    p ∈ takBits (fill board edge) ↔ reachEdge board edge p := by
+  refine ⟨flood_sound _ _ _ _ (fun q hq => ⟨q, hq, .refl⟩) p, ?_⟩
+  rintro ⟨q, hq, path⟩
+  have hfix : floodStep board (fill board edge) = fill board edge :=
+    flood_fixed _ _ _ (Nat.sub_le ..)
+  induction path with
+  | refl => exact flood_seed _ _ _ hq
+  | tail _ step ih =>
+    rw [← hfix]
+    exact (mem_floodStep _ _ _).mpr (Or.inr ⟨step.2, _, ih, step.1⟩)
+
+private theorem bits_hit (r e : TakFiveMask) :
+    r &&& e ≠ 0 ↔ ∃ p ∈ takBits r, p ∈ takBits e := by
+  rw [← takBits_injective.ne_iff, takBits_zero, ← Finset.nonempty_iff_ne_empty]
+  simp only [Finset.Nonempty, mem_bits_and]
+
+private theorem road_reaches_edge (b : TakFiveMask) :
+    (fill b leftEdge &&& rightEdge ≠ 0 ∨ fill b topEdge &&& bottomEdge ≠ 0) ↔
+      takHasRoad (takBits b) := by
+  simp only [bits_hit, mem_fill, reachEdge, mem_bits_and]
+  unfold takHasRoad
+  constructor
+  · rintro (⟨z, ⟨a, ⟨ha, he⟩, path⟩, hf⟩ | ⟨z, ⟨a, ⟨ha, he⟩, path⟩, hf⟩)
+    · exact ⟨a, ha, z, path, .inl ⟨(edge_mem a).1.mp he, (edge_mem z).2.1.mp hf⟩⟩
+    · exact ⟨a, ha, z, path, .inr ⟨(edge_mem a).2.2.1.mp he, (edge_mem z).2.2.2.mp hf⟩⟩
+  · rintro ⟨a, ha, z, path, (⟨he, hf⟩ | ⟨he, hf⟩)⟩
+    · exact .inl ⟨z, ⟨a, ⟨ha, (edge_mem a).1.mpr he⟩, path⟩, (edge_mem z).2.1.mpr hf⟩
+    · exact .inr ⟨z, ⟨a, ⟨ha, (edge_mem a).2.2.1.mpr he⟩, path⟩, (edge_mem z).2.2.2.mpr hf⟩
+
+/-- **Bitboard test for a road on a $5\times5$ Tak board.** Number the cells in row-major
+order, starting at bit 0, and let the set bits of `b` give exactly the occupied cells of `S`.
+Flooding from the occupied cells of the first column or first row, adding adjacent occupied
+cells at each step, detects a road exactly when the flood meets the opposite edge after
+25 steps. The column masks are `0x108421` and `0x1084210`, and the row masks are `0x1f`
+and `0x1f00000`. -/
+public theorem takHasRoad_iff_five_bitboard (b : BitVec 25) (S : Finset (Fin 5 × Fin 5))
+    (hS : ∀ p : Fin 5 × Fin 5, p ∈ S ↔ b.getLsbD (p.2.val + 5 * p.1.val) = true) :
+    takHasRoad S ↔
+      let extend := fun r : BitVec 25 => r ||| (b &&&
+        (((r <<< (1 : Nat)) &&& ~~~0x108421) ||| ((r >>> (1 : Nat)) &&& ~~~0x1084210) |||
+          (r <<< (5 : Nat)) ||| (r >>> (5 : Nat))))
+      (extend^[25] (b &&& 0x108421)) &&& 0x1084210 ≠ 0 ∨
+        (extend^[25] (b &&& 0x1f)) &&& 0x1f00000 ≠ 0 := by
+  have hs : S = takBits b := by
+    ext p
+    exact (hS p).trans (mem_takBits b p).symm
+  rw [hs]
+  exact (road_reaches_edge b).symm.trans (by
+    simp only [fill, flood_eq_iterate]
+    rfl)
+
+private def road (b : TakFiveMask) : Bool :=
+  (fill b leftEdge &&& rightEdge != 0) || (fill b topEdge &&& bottomEdge != 0)
+
+private theorem road_iff (b : TakFiveMask) : road b = true ↔ takHasRoad (takBits b) := by
+  rw [takHasRoad_iff_five_bitboard b (takBits b) (mem_takBits b)]
+  simp only [road, Bool.or_eq_true, bne_iff_ne, fill, flood_eq_iterate]
+  rfl
+
+-- The middle bit is occupied; the high twelve bits are the reversal of the low twelve.
+private def orbitBoard (m : BitVec 12) : TakFiveMask := (m.reverse ++ 1#1) ++ m
+
+private def orbitIndex (i : Fin 25) : ℕ := min i.val i.rev.val
+
+private theorem orbitIndex_lt (i : Fin 25) (hi : i ≠ 12) : orbitIndex i < 12 := by
+  have hne : i.val ≠ 12 := fun h => hi (Fin.ext h)
+  simp only [orbitIndex, Fin.val_rev]
+  omega
+
+private theorem sameOrbit : ∀ i j : Fin 25,
+    orbitIndex i = orbitIndex j ↔ j = i ∨ j = i.rev := by
+  unfold orbitIndex
+  decide +kernel
+
+private theorem orbit_bit (m : BitVec 12) (i : Fin 25) :
+    (orbitBoard m).getLsbD i.val = (decide (i = 12) || m.getLsbD (orbitIndex i)) := by
+  have hi := i.isLt
+  have he : i = 12 ↔ i.val = 12 := Fin.ext_iff
+  simp only [orbitBoard, orbitIndex, Fin.val_rev, BitVec.getLsbD_append, BitVec.getLsbD_reverse,
+    BitVec.getMsbD_eq_getLsbD, BitVec.getLsbD_one, he]
+  by_cases hlo : i.val < 12
+  · have hne : i.val ≠ 12 := by omega
+    have hmin : min i.val (24 - i.val) = i.val := min_eq_left (by omega)
+    simp [hlo, hne, hmin]
+  by_cases hc : i.val = 12
+  · simp [hc]
+  · have hhigh : ¬ i.val - 12 < 1 := by omega
+    have hrev : i.val - 12 - 1 < 12 := by omega
+    have hmin : min i.val (24 - i.val) = 24 - i.val := min_eq_right (by omega)
+    have hsub : 12 - 1 - (i.val - 12 - 1) = 24 - i.val := by omega
+    simp [hlo, hc, hhigh, hrev, hmin, hsub]
+
+private def put (b : TakFiveMask) (i : Fin 25) : TakFiveMask := b ||| BitVec.twoPow 25 i.val
+
+private theorem bits_put (b : TakFiveMask) (i : Fin 25) :
+    takBits (put b i) = insert (cellIndex.symm i) (takBits b) := by
+  ext p
+  simp only [put, mem_takBits, BitVec.getLsbD_or, BitVec.getLsbD_twoPow, i.isLt, decide_true,
+    Bool.true_and, Bool.or_eq_true, decide_eq_true_eq, Finset.mem_insert, ← Fin.ext_iff,
+    cellIndex.eq_symm_apply]
+  simp only [or_comm, eq_comm]
+
+private def containsMask {n : ℕ} (a b : BitVec n) : Bool := (a &&& b) == a
+
+private theorem containsMask_iff {n : ℕ} {a b : BitVec n} :
+    containsMask a b = true ↔ ∀ i : ℕ, a.getLsbD i = true → b.getLsbD i = true := by
+  simp only [containsMask, beq_iff_eq]
+  constructor
+  · intro h i hi
+    have he := congrArg (fun m : BitVec n => m.getLsbD i) h
+    simpa [hi] using he
+  · intro h
+    apply BitVec.eq_of_getLsbD_eq
+    intro i _
+    rw [BitVec.getLsbD_and]
+    cases ha : a.getLsbD i
+    · rfl
+    · simp [h i ha]
+
+private theorem orbitBoard_mono {a b : BitVec 12} (hab : containsMask a b = true) :
+    takBits (orbitBoard a) ⊆ takBits (orbitBoard b) := by
+  intro p hp
+  simp only [mem_takBits, orbit_bit, Bool.or_eq_true, decide_eq_true_eq] at hp ⊢
+  exact hp.imp_right (containsMask_iff.mp hab _)
+
+private theorem takHasRoad_mono_five {S T : Finset TakFiveCell} (hST : S ⊆ T) :
+    takHasRoad S → takHasRoad T := by
+  rintro ⟨a, ha, b, path, hends⟩
+  refine ⟨a, hST ha, b, ?_, hends⟩
+  exact Relation.ReflTransGen.mono (fun _ _ h => ⟨h.1, hST h.2⟩) a b path
+
+private def addOrbit (b : BitVec 12) (i : Fin 25) : BitVec 12 :=
+  b ||| BitVec.twoPow 12 (orbitIndex i)
+
+private def eraseOrbit (b : BitVec 12) (i : Fin 25) : BitVec 12 :=
+  b &&& ~~~(BitVec.twoPow 12 (orbitIndex i))
+
+private theorem addOrbit_board (b : BitVec 12) {i : Fin 25} (hi : i ≠ 12) :
+    takBits (orbitBoard (addOrbit b i)) =
+      insert (cellIndex.symm i.rev) (insert (cellIndex.symm i) (takBits (orbitBoard b))) := by
+  ext p
+  simp only [Finset.mem_insert, mem_takBits, orbit_bit, addOrbit, BitVec.getLsbD_or,
+    BitVec.getLsbD_twoPow, orbitIndex_lt i hi, decide_true, Bool.true_and, Bool.or_eq_true,
+    decide_eq_true_eq, cellIndex.eq_symm_apply, sameOrbit]
+  tauto
+
+-- A board is admitted if it is contained in one of the safe masks. The other
+-- list gives obstructions: inserting just one member of a missing pair in
+-- an obstruction (leaving the mate empty) allows an immediate winning reply.
+private def maxima : List (BitVec 12) :=
+  [121, 299, 301, 313, 371, 373, 595, 598, 602, 615, 619, 621, 628, 632, 787, 803, 805,
+    822, 826, 828, 853, 857, 1114, 1131, 1133, 1144, 1195, 1210, 1241, 1291, 1326, 1334,
+    1338, 1340, 1357, 1363, 1365, 1366, 1369, 1383, 1388, 1396, 1427, 1443, 1458, 1489,
+    1582, 1607, 1611, 1613, 1614, 1644, 1675, 1690, 1706, 1737, 1752, 1795, 1814, 1818,
+    1830, 1861, 1862, 1884, 2233, 2343, 2357, 2358, 2389, 2483, 2513, 2599, 2605, 2606,
+    2614, 2620, 2637, 2645, 2652, 2707, 2731, 2746, 2777]
+
+private def obstructions : List (BitVec 12) :=
+  [15, 23, 27, 29, 30, 110, 118, 122, 124, 132, 194, 224, 330, 361, 376, 392, 561,
+    626, 775, 779, 781, 782, 809, 835, 850, 864, 896, 1073, 1138, 1321, 1553, 1569,
+    1584, 1618, 1634, 1801, 1832, 2114, 2144, 2312, 2816, 3072]
+
+private def admitted (b : BitVec 12) : Prop := ∃ m ∈ maxima, containsMask b m = true
+
+private def oneAway (b : TakFiveMask) : Bool := (List.finRange 25).any fun i => road (put b i)
+
+private def safeCheck (m : BitVec 12) : Bool := !(oneAway (orbitBoard m))
+
+private def obstructionCheck (o : BitVec 12) : Bool := (List.finRange 25).all fun i =>
+  !o.getLsbD (orbitIndex i) || oneAway (put (orbitBoard (eraseOrbit o i)) i)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+-- The kernel reduces a road check for each inserted cell of every safe cap.
+private theorem maxima_checked : maxima.all safeCheck = true := by decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+-- Check the road-completing replies for both ends of each occupied orbit.
+private theorem obstructions_checked : obstructions.all obstructionCheck = true := by decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+-- The disjointness check compares every obstruction against every safe cap.
+private theorem separate_checked :
+    obstructions.all (fun o => maxima.all (fun m => !containsMask o m)) = true := by decide +kernel
+
+private def coverCheck (m : BitVec 12) : Bool :=
+  maxima.any (fun s => containsMask m s) || obstructions.any (fun o => containsMask o m)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+-- The low bits run through one block at a time, covering all 4,096 masks in the kernel.
+private theorem cover_checked (hi : Fin 32) : ∀ lo : Fin 128,
+    coverCheck (BitVec.ofNat 12 (hi.val * 128 + lo.val)) = true := by
+  fin_cases hi <;> decide +kernel
+
+private theorem orbit_cover (m : BitVec 12) :
+    admitted m ∨ ∃ o ∈ obstructions, containsMask o m = true := by
+  have hm := m.isLt
+  change m.toNat < 4096 at hm
+  let hi : Fin 32 := ⟨m.toNat / 128, by omega⟩
+  let lo : Fin 128 := ⟨m.toNat % 128, Nat.mod_lt _ (by decide)⟩
+  have h := cover_checked hi lo
+  have hsum : hi.val * 128 + lo.val = m.toNat := by dsimp [hi, lo]; omega
+  have ofNat_toNat : BitVec.ofNat 12 m.toNat = m := BitVec.eq_of_toNat_eq (by simp)
+  rw [hsum, ofNat_toNat] at h
+  simpa only [coverCheck, Bool.or_eq_true, List.any_eq_true, admitted] using h
+
+private theorem no_road_after_admitted {m : BitVec 12} (hm : admitted m) (x : TakFiveCell) :
+    ¬ takHasRoad (insert x (takBits (orbitBoard m))) := by
+  obtain ⟨a, ha, hsub⟩ := hm
+  have hsafe := List.all_eq_true.mp maxima_checked a ha
+  have hno : oneAway (orbitBoard a) = false := by simpa [safeCheck] using hsafe
+  intro hr
+  have hroad := takHasRoad_mono_five (Finset.insert_subset_insert _ (orbitBoard_mono hsub)) hr
+  have h : road (put (orbitBoard a) (cellIndex x)) = true := by
+    apply (road_iff _).mpr
+    simpa only [bits_put, Equiv.symm_apply_apply] using hroad
+  have he : oneAway (orbitBoard a) = true :=
+    List.any_eq_true.mpr ⟨cellIndex x, List.mem_finRange _, h⟩
+  simp [hno] at he
+
+private theorem response_of_obstruction {m o : BitVec 12} {i : Fin 25}
+    (hm : admitted m) (ho : o ∈ obstructions) (hsub : containsMask o (addOrbit m i) = true) :
+    ∃ x, takHasRoad (insert x (insert (cellIndex.symm i) (takBits (orbitBoard m)))) := by
+  have hsep := List.all_eq_true.mp separate_checked o ho
+  have hsub := containsMask_iff.mp hsub
+  have oldBits (j : ℕ) (hj : j ≠ orbitIndex i) (h : o.getLsbD j = true) :
+      m.getLsbD j = true := by
+    simpa [addOrbit, BitVec.getLsbD_twoPow, Ne.symm hj] using hsub j h
+  have hbit : o.getLsbD (orbitIndex i) = true := by
+    by_contra! h
+    obtain ⟨a, ha, hma⟩ := hm
+    have hm' : containsMask o m = true := containsMask_iff.mpr fun j hj => by
+      apply oldBits j _ hj
+      rintro rfl
+      exact h hj
+    have hoa : containsMask o a = true := containsMask_iff.mpr fun j hj =>
+      containsMask_iff.mp hma j (containsMask_iff.mp hm' j hj)
+    have hna := List.all_eq_true.mp hsep a ha
+    simp [hoa] at hna
+  have hsmall : containsMask (eraseOrbit o i) m = true := by
+    apply containsMask_iff.mpr
+    intro j hj
+    have hn : j < 12 := BitVec.lt_of_getLsbD hj
+    simp only [eraseOrbit, BitVec.getLsbD_and, BitVec.getLsbD_not, BitVec.getLsbD_twoPow,
+      hn, decide_true, Bool.true_and, Bool.and_eq_true, Bool.not_eq_true'] at hj
+    apply oldBits j _ hj.1
+    rintro rfl
+    simp [hn] at hj
+  have hoc := List.all_eq_true.mp obstructions_checked o ho
+  have h := List.all_eq_true.mp hoc i (List.mem_finRange i)
+  have hw : oneAway (put (orbitBoard (eraseOrbit o i)) i) = true := by
+    simpa [obstructionCheck, hbit] using h
+  obtain ⟨j, _, hj⟩ := List.any_eq_true.mp hw
+  refine ⟨cellIndex.symm j, takHasRoad_mono_five ?_ ((road_iff _).mp hj)⟩
+  rw [bits_put, bits_put]
+  exact Finset.insert_subset_insert _ (Finset.insert_subset_insert _ (orbitBoard_mono hsmall))
+
+private theorem mirror_empty {m : BitVec 12} {i : Fin 25}
+    (hi : cellIndex.symm i ∉ takBits (orbitBoard m)) :
+    i ≠ 12 ∧ cellIndex.symm i.rev ∉ insert (cellIndex.symm i) (takBits (orbitBoard m)) := by
+  have hn : i ≠ 12 := by
+    rintro rfl
+    exact hi (by simp only [mem_takBits, Equiv.apply_symm_apply, orbit_bit, decide_true,
+      Bool.true_or])
+  refine ⟨hn, ?_⟩
+  have hnrev : i.rev ≠ 12 := by
+    have h : ∀ i : Fin 25, i.rev = 12 → i = 12 := by decide
+    exact fun hr => hn (h _ hr)
+  have hne : i.rev ≠ i := by
+    have h : ∀ i : Fin 25, i.rev = i → i = 12 := by decide
+    exact fun hr => hn (h _ hr)
+  have h := (sameOrbit i i.rev).mpr (.inr rfl)
+  simp only [mem_takBits, Equiv.apply_symm_apply, orbit_bit, hn, decide_false,
+    Bool.false_or] at hi
+  simp only [Finset.mem_insert, not_or, mem_takBits, Equiv.apply_symm_apply, orbit_bit,
+    hnrev, decide_false, Bool.false_or]
+  exact ⟨cellIndex.symm.injective.ne hne, by simpa only [← h] using hi⟩
+
+-- The game rank decreases after each legal mirror pair. An obstruction,
+-- instead, has a road-completing reply even before the mate is inserted.
+private theorem admitted_loses (b : BitVec 12) (hb : admitted b) :
+    ¬ placementFirstPlayerWins takHasRoad (takBits (orbitBoard b)) := by
+  suffices aux : ∀ n (m : BitVec 12), admitted m → (takBits (orbitBoard m)).card + n = 25 →
+      ¬ placementFirstPlayerWins takHasRoad (takBits (orbitBoard m)) by
+    have hcap : (takBits (orbitBoard b)).card ≤ 25 := Finset.card_le_univ _
+    exact aux (25 - (takBits (orbitBoard b)).card) b hb (by omega)
+  intro n
+  induction n using Nat.strong_induction_on
+  rename_i n ih
+  intro m hm hn h
+  obtain ⟨_, x, hx, hnext⟩ := (placementFirstPlayerWins_iff _ _).mp h
+  let i := cellIndex x
+  have hix : cellIndex.symm i = x := cellIndex.symm_apply_apply x
+  have hfree : cellIndex.symm i ∉ takBits (orbitBoard m) := hix.symm ▸ hx
+  obtain ⟨hi, hmir⟩ := mirror_empty hfree
+  rw [hix] at hmir
+  apply hnext
+  apply (placementFirstPlayerWins_iff _ _).mpr
+  refine ⟨no_road_after_admitted hm x, ?_⟩
+  rcases orbit_cover (addOrbit m i) with hnew | ⟨o, ho, hosub⟩
+  · refine ⟨cellIndex.symm i.rev, hmir, ?_⟩
+    have hpair := addOrbit_board m hi
+    rw [hix] at hpair
+    rw [← hpair]
+    have hc : (takBits (orbitBoard (addOrbit m i))).card = (takBits (orbitBoard m)).card + 2 := by
+      rw [hpair, Finset.card_insert_of_notMem hmir, Finset.card_insert_of_notMem hx]
+    have hcap : (takBits (orbitBoard (addOrbit m i))).card ≤ 25 := Finset.card_le_univ _
+    exact ih (25 - (takBits (orbitBoard (addOrbit m i))).card) (by omega) _ hnew (by omega)
+  · obtain ⟨y, hy⟩ := response_of_obstruction hm ho hosub
+    rw [hix] at hy
+    have hfree : y ∉ insert x (takBits (orbitBoard m)) := by
+      intro hy'
+      rw [Finset.insert_eq_of_mem hy'] at hy
+      exact no_road_after_admitted hm x hy
+    refine ⟨y, hfree, fun hw => ?_⟩
+    exact ((placementFirstPlayerWins_iff _ _).mp hw).1 hy
+
+/-- **The first player wins Impartial Tak on the $5 \times 5$ board.** Impartial Tak is the
+impartial placement game on the $n \times n$ board in which the players alternately place a token
+on an empty cell, play ends once the tokens contain a road, and the player unable to move loses.
+On the $5 \times 5$ board the first player wins from the empty board.
+
+Source: Boris Alexeev, Paul Ellis, Michael Richter, and Thotsaporn Aek Thanatipanonda, *The
+Penults of Tak: Adventures in Impartial, Normal-Play, Positional Games*, INTEGERS 25 (2025),
+Article G1, Proposition 3 (`integers-2025-G1-prop-3`). -/
+public theorem impartialTak_five_firstPlayerWins :
+    placementFirstPlayerWins takHasRoad (∅ : Finset (Fin 5 × Fin 5)) := by
+  have h : admitted 0 := ⟨121, by decide, by decide⟩
+  have hcenter : takBits (orbitBoard 0) = {(2, 2)} := by decide +kernel
+  have hwin := admitted_loses (0 : BitVec 12) h
+  rw [hcenter] at hwin
+  exact (placementFirstPlayerWins_iff _ _).mpr
+    ⟨not_takHasRoad_empty, (2, 2), Finset.notMem_empty _, hwin⟩
 
 end
 

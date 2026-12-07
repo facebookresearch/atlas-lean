@@ -105,6 +105,19 @@ theorem codeword_eq_of_add_mem_dual (C₁ : LinearCode (ZMod 2) (Fin n)) [Decida
     rw [this]
   · rfl
 
+/-- **Translating a CSS codeword by a codeword of `C₁`.** For a binary linear code `C₁` with
+decidable membership and `c ∈ C₁`, for all `w, v ∈ F₂ⁿ`,
+`c_w (v + c) = (-1)^{c · w} c_w v`: `v + c ∈ C₁` exactly when `v ∈ C₁`, and then
+`(v + c) · w = v · w + c · w`. -/
+private theorem codeword_add_of_mem (C₁ : LinearCode (ZMod 2) (Fin n)) [DecidablePred (· ∈ C₁)]
+    {c : Fin n → ZMod 2} (hc : c ∈ C₁) (w v : Fin n → ZMod 2) :
+    codeword C₁ w (v + c) = sign (c ⬝ᵥ w) * codeword C₁ w v := by
+  unfold codeword
+  simp only [Submodule.add_mem_iff_left C₁ hc]
+  split_ifs
+  · rw [add_dotProduct, sign_add, mul_comm (sign (v ⬝ᵥ w))]
+  · rw [mul_zero]
+
 /-- **Character sums over a binary linear code.** If some codeword `c ∈ C` has `c · u ≠ 0`, then
 `∑_{v ∈ C} (-1)^{v · u} = 0`: translating by `c` is a bijection of `C` that flips every sign
 (A. R. Calderbank and P. W. Shor, Phys. Rev. A 54 (1996), Section III, after equation (2)). -/
@@ -124,17 +137,8 @@ theorem sum_sign_eq_zero (C : LinearCode (ZMod 2) (Fin n)) [DecidablePred (· �
     conv_lhs => rw [hshift]
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hmem : v + c ∈ C ↔ v ∈ C := by
-      constructor
-      · intro hv
-        have := C.sub_mem hv hc
-        simpa using this
-      · intro hv; exact C.add_mem hv hc
-    by_cases hv : v ∈ C
-    · simp only [hmem.2 hv, hv, ite_true, add_dotProduct, sign_add, hc1, sign_one]
-      ring
-    · have hv' : v + c ∉ C := fun h => hv (hmem.1 h)
-      simp [hv, hv']
+    change codeword C u (v + c) = -codeword C u v
+    rw [codeword_add_of_mem C hc u v, hc1, sign_one, neg_one_mul]
   have : (2 : ℂ) * S = 0 := by linear_combination hneg
   simpa using this
 
@@ -216,16 +220,6 @@ theorem pauli_mulVec_codeword_of_mem (C₁ : LinearCode (ZMod 2) (Fin n))
     pauli a 0 *ᵥ codeword C₁ w = sign (a ⬝ᵥ w) • codeword C₁ w := by
   funext u
   rw [pauli_mulVec_apply, zero_dotProduct, sign_zero, one_mul, Pi.smul_apply, smul_eq_mul]
-  unfold codeword
-  have hmem : u + a ∈ C₁ ↔ u ∈ C₁ := by
-    constructor
-    · intro hu
-      have := C₁.sub_mem hu ha
-      simpa using this
-    · intro hu; exact C₁.add_mem hu ha
-  by_cases hu : u ∈ C₁
-  · simp only [hmem.2 hu, hu, ite_true, add_dotProduct, sign_add, mul_comm]
-  · have hu' : u + a ∉ C₁ := fun h => hu (hmem.1 h)
-    simp [hu, hu']
+  exact codeword_add_of_mem C₁ ha w u
 
 end Cslib.CodingTheory.CSS

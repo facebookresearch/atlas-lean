@@ -1,0 +1,3 @@
+# Error Forcing
+
+On the periodic grid $j \in \{0, \dots, N - 1\}$ with $j^+ = (j + 1) \bmod N$, write $(D_+ w)_j = (w_{j^+} - w_j)/h$, with real division by zero equal to $0$. For fields $u, v : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$, real $h, c, \Delta t$ and a step $n$, the per-step forcing of the error recursion is the pair of grid functions $(R_u^n + c\,\Delta t\, D_+ R_v^n,\ R_v^n)$, where $R_u^n$ and $R_v^n$ are the [u-update residual](../periodic-yee-residual/u-update-residual.md) and the [v-update residual](../periodic-yee-residual/v-update-residual.md) of the exact samples of $(u, v)$ at step $n$.

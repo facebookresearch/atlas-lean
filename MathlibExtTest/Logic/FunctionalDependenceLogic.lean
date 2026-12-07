@@ -12,22 +12,31 @@ import MathlibExt.Logic.FunctionalDependenceLogic
 
 namespace LFDTest
 
-open LFD
+open FirstOrder LFD
 
 private inductive Symbol : ℕ → Type
   | unary : Symbol 1
 
-private def interp : ∀ {n : ℕ}, Symbol n → (Fin n → Bool) → Prop
+private def language : Language.{0, 0} where
+  Functions _ := PEmpty
+  Relations := Symbol
+
+private def interp : ∀ {n : ℕ}, language.Relations n → (Fin n → Bool) → Prop
   | _, .unary, xs => xs 0 = true
 
-private def diagonal : Model Bool Symbol Bool where
+@[instance_reducible]
+private def structureOnBool : language.Structure Bool where
+  funMap f _ := nomatch f
+  RelMap := interp
+
+private def diagonal : Model Bool language Bool where
   nonempty := ⟨false⟩
-  interp := interp
+  toStructure := structureOnBool
   admissible := {s | s false = s true}
 
-private def full : Model Bool Symbol Bool where
+private def full : Model Bool language Bool where
   nonempty := ⟨false⟩
-  interp := interp
+  toStructure := structureOnBool
   admissible := Set.univ
 
 private def start : diagonal.admissible := ⟨fun _ ↦ false, rfl⟩
@@ -38,13 +47,27 @@ private theorem falseAtTrue (t : diagonal.admissible)
     false = t.val true :=
   (h (show false ∈ (↑({false} : Finset Bool) : Set Bool) by simp)).trans t.property
 
-private def dependence : Formula Bool Symbol false := .depend {false} true
+private def dependence : Formula Bool language false := .depend {false} true
 
-example : Formula.realize diagonal start dependence := by
+example : full.IsFull := rfl
+
+-- Agreement on a set forces agreement on each of its members in every model.
+example : Formula.Valid.{0, 0, 0, 0} (.depend {false} false : Formula Bool language false) := by
+  intro O M s t ht
+  exact ht (by simp)
+
+-- A full Boolean model contains assignments that disagree on `true`.
+example : ¬ Formula.Valid.{0, 0, 0, 0} (.depend ∅ true : Formula Bool language false) := by
+  intro h
+  have hlocal := h Bool full fullStart
+  let t : full.admissible := ⟨id, Set.mem_univ _⟩
+  exact Bool.noConfusion (hlocal t (by simp [Set.EqOn]))
+
+example : Formula.Realize diagonal start dependence := by
   intro t ht
   exact falseAtTrue t ht
 
-example : ¬ Formula.realize full fullStart dependence := by
+example : ¬ Formula.Realize full fullStart dependence := by
   intro h
   let t : full.admissible := ⟨id, Set.mem_univ _⟩
   have ht : Set.EqOn fullStart.val t.val (↑({false} : Finset Bool) : Set Bool) := by
@@ -54,19 +77,19 @@ example : ¬ Formula.realize full fullStart dependence := by
     rfl
   exact Bool.noConfusion (h t ht)
 
-private def negUnary : Formula Bool Symbol false := .neg (.atom .unary (fun _ ↦ true))
+private def negUnary : Formula Bool language false := .neg (.atom Symbol.unary (fun _ ↦ true))
 
-example : Formula.realize diagonal start (.modal {false} negUnary) := by
+example : Formula.Realize diagonal start (.modal {false} negUnary) := by
   intro t ht htTrue
   exact Bool.noConfusion ((falseAtTrue t ht).trans htTrue)
 
-example : ¬ Formula.realize diagonal start (.modal ∅ negUnary) := by
+example : ¬ Formula.Realize diagonal start (.modal ∅ negUnary) := by
   intro h
   let t : diagonal.admissible := ⟨fun _ ↦ true, rfl⟩
   exact ((Formula.realize_modal_empty diagonal start negUnary).1 h t) rfl
 
 -- On the diagonal, fixing `false` loses the attainable value `true` of the other variable.
-example : ¬ Formula.realize diagonal start (.independent {false} true) := by
+example : ¬ Formula.Realize diagonal start (.independent {false} true) := by
   intro h
   let Y : Set Bool := {true}
   change diagonal.information start ↑({false} : Finset Bool) Y =
@@ -78,5 +101,25 @@ example : ¬ Formula.realize diagonal start (.independent {false} true) := by
   obtain ⟨t, ⟨ht, hagree⟩, hY⟩ := hit
   have hvalue : t true = true := congrFun hY ⟨true, by simp [Y]⟩
   exact Bool.noConfusion ((falseAtTrue ⟨t, ht⟩ hagree).trans hvalue)
+
+-- In the full model, fixing `false` leaves every value of `true` attainable.
+example : Formula.Realize full fullStart (.independent {false} true) := by
+  change full.information fullStart ↑({false} : Finset Bool) {true} =
+    full.information fullStart ∅ {true}
+  ext r
+  constructor
+  · rintro ⟨t, ⟨ht, -⟩, rfl⟩
+    exact ⟨t, ⟨ht, by simp [Set.EqOn]⟩, rfl⟩
+  · rintro ⟨t, -, rfl⟩
+    refine ⟨fun x ↦ if x then t true else false, ⟨Set.mem_univ _, ?_⟩, ?_⟩
+    · intro x hx
+      have hx0 : x = false := by simpa using hx
+      subst hx0
+      rfl
+    · funext y
+      obtain ⟨y, hy⟩ := y
+      have hy0 : y = true := by simpa using hy
+      subst hy0
+      rfl
 
 end LFDTest

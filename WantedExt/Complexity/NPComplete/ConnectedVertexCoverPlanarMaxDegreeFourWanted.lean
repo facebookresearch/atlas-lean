@@ -21,14 +21,9 @@ Journal on Applied Mathematics 32(4) (1977), 826-834, doi:10.1137/0132071.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.VertexCover
+public import CSLibExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -59,49 +54,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, bound `K`. -/
-abbrev ConnectedVertexCoverPlanarMaxDegreeFourInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted connectedVertexCoverPlanarMaxDegreeFour_mem_NP :
+    connectedVertexCoverPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : ConnectedVertexCoverPlanarMaxDegreeFourInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, the graph
-is planar with every vertex degree at most `4`, and `0 < K ≤ |V|`. -/
-def WellFormed (i : ConnectedVertexCoverPlanarMaxDegreeFourInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (Graph i).IsPlanar ∧ (∀ v, (Graph i).degree v ≤ 4) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1
-
-/-- Some set of at most `K` vertices is a vertex cover of `G` inducing a connected subgraph. -/
-def ConnectedVertexCoverPlanarMaxDegreeFourFeasible
-    (i : ConnectedVertexCoverPlanarMaxDegreeFourInstance) : Prop :=
-  ∃ s : Finset (Fin i.1), s.card ≤ i.2.2 ∧ (Graph i).IsVertexCover (s : Set (Fin i.1)) ∧
-    ((Graph i).induce (s : Set (Fin i.1))).Connected
-
-open Classical in
-/-- CONNECTED VERTEX COVER on planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def connectedVertexCoverPlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConnectedVertexCoverPlanarMaxDegreeFourInstance) x with
-  | some i => decide (WellFormed i ∧ ConnectedVertexCoverPlanarMaxDegreeFourFeasible i)
-  | none => false
-
-/-- **CONNECTED VERTEX COVER on planar graphs of maximum degree 4 is NP-complete.** Source:
-Garey and Johnson (1979), [GT1], comment; Garey and Johnson (1977). -/
-public theorem_wanted connectedVertexCoverPlanarMaxDegreeFour_npComplete :
-    connectedVertexCoverPlanarMaxDegreeFourDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L connectedVertexCoverPlanarMaxDegreeFourDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT1], comment; Garey and Johnson
+(1977). -/
+public theorem_wanted satDec_polyManyOneRed_connectedVertexCoverPlanarMaxDegreeFour :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec connectedVertexCoverPlanarMaxDegreeFourDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFour

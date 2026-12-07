@@ -7,3 +7,4 @@ This page records the statement as a proposition. Its resolution: [A squarefree 
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #1102, https://www.erdosproblems.com/1102.
+- W. van Doorn and T. Tao, Growth rates of sequences governed by the squarefree properties of its translates, arXiv:2512.01087v2 (2025), Theorem 3; published in Acta Arithmetica 224 (2026), 173–195.

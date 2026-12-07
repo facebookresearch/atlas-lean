@@ -8,3 +8,4 @@ Equilibrium and kinetic models of a ligand binding one class of sites: the hyper
 - [Pseudo-first-order approach to binding equilibrium](pseudo-first-order-approach-to-binding-equilibrium.md)
 - [Competitive binding shift and the Cheng–Prusoff relation](competitive-binding-and-the-cheng-prusoff-relation.md)
 - [Kinetic proofreading of molecular recognition](kinetic-proofreading-of-molecular-recognition.md)
+- [Langmuir birth–death model of microarray hybridization](langmuir-birth-death-model-of-microarray-hybridization/README.md)

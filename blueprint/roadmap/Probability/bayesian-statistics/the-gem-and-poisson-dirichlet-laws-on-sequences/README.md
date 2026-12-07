@@ -8,6 +8,7 @@
 - [Mean GEM weights](integral-gem-measure-apply.md)
 - [Mean of the first GEM weight](integral-gem-measure-zero.md)
 - [GEM weights are nonnegative and sum to 1 almost surely](ae-has-sum-gem-measure.md)
+- [GEM weights are positive, with partial sums below `1`](ae-gem-measure-pos.md)
 
 ## Decreasing rearrangement and PD(θ)
 

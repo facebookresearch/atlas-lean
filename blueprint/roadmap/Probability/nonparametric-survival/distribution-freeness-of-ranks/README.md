@@ -1,11 +1,19 @@
 # Distribution-freeness of ranks
 
+- [Nonparametric statistics: from ranks and signs to smoothing](signs-ranks-and-smoothing/README.md)
 - [Rank vector of a permutation](perm-vec.md)
 - [Uniform law on rank vectors](rank-law.md)
 - [Each rank vector has probability one over n factorial](rank-law-singleton-perm-vec.md)
 - [The uniform rank law charges only rank vectors](rank-law-singleton-of-not-mem.md)
 - [Ranks of a sample from an atomless law are uniform](sample-rank-uniform-of-nonatomic.md)
 - [Ranks are independent of the order statistics](rank-indep-of-sorted.md)
+- [The Kruskal–Wallis test](kruskal-wallis/README.md)
+- [The Wilcoxon signed-rank test](wilcoxon-signed-rank/README.md)
+- [Empirical p-value against null scores](empirical-pvalue.md)
+- [Monte Carlo permutation p-values are empirical p-values](monte-carlo-permutation-pvalue-eq-empiri.md)
+- [Uniform strict rank count of an i.i.d. continuous sample](measure-rank-count-lt-eq.md)
+- [Empirical p-value with one dependent null score](abs-measure-real-empirical-pvalue-le-sub.md)
+- [Lower-tail empirical p-value with one dependent null score](abs-measure-real-empirical-pvalue-neg-le.md)
 
 ## Related topics
 
