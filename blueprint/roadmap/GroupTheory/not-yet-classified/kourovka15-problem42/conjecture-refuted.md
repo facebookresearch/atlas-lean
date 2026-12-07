@@ -1,6 +1,6 @@
 # Conjecture refuted
 
-Whether the group algebra $k[F]$ of R. Thompson's group $F$ satisfies the Ore condition over every field $k$ is posed in the Kourovka Notebook, Problem 15.42, which records (comment of 2026, V. S. Guba) that it is equivalent to Problem 12.20, the amenability of $F$; the nonamenability of $F$ is claimed in OpenAI's manuscript, expounded in S.-H. Kim and Y. Lodha, arXiv:2610.18360 (unrefereed).
+Whether the group algebra $k[F]$ of R. Thompson's group $F$ satisfies the Ore condition over every field $k$ is posed in the Kourovka Notebook, Problem 15.42, which (arXiv:1401.0300v51) marks it solved: “No, it is not true because R. Thompson's group $F$ is not amenable” (AI solution confirmed by S.-H. Kim and Y. Lodha and by M. de la Salle: OpenAI, Preprint, 2026, https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/10/12-20.pdf; S.-H. Kim and Y. Lodha, Preprint, 2026, https://arxiv.org/abs/2610.18360; M. de la Salle, Preprint, 2026; unrefereed).
 
 Source: E. I. Khukhro and V.
 D. Mazurov (eds.), Unsolved Problems in Group Theory. The Kourovka Notebook, arXiv:1401.0300v50

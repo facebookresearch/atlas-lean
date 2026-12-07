@@ -18,7 +18,7 @@ Source: K. Kawarabayashi and B. Mohar, A relaxed Hadwiger's Conjecture for list 
 Combin. Theory Ser. B 97 (2007), no. 4, 647–651, https://doi.org/10.1016/j.jctb.2006.11.002
 (Conjecture 1.3 in the preprint version, IMFM Ljubljana Preprint Series 43 (2005), 979); S. Norin
 and L. Postle, Connectivity and choosability of graphs with no `K_t` minor, J. Combin. Theory Ser. B
-158 (2023), part 1, 283–300, https://doi.org/10.1016/j.jctb.2021.02.001, abstract; OpenAI, A linear
+158 (2023), 283–300, https://doi.org/10.1016/j.jctb.2021.02.001, abstract; OpenAI, A linear
 list-coloring bound in terms of the Hadwiger number (manuscript, 23 September 2026), openai/math
 commit 231fff3d84,
 https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-linear-list-coloring-bound-in-terms-of-the-Hadwiger-number-September-23-2026/paper.pdf,

@@ -1,10 +1,9 @@
 # Upper Bound MTY2022 holds
 
-The statement that `classicalZeroFreeRegionConstant ≤ 5.558691` (`upperBound_MTY2022`).
+Record 8a of Optimization Constants in Mathematics lists the bound $C_8 \le 5.558691$, with reference M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann zeta-function, *Res. Number Theory* 10 (2024), paper 11.
 
-Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867, abstract) show "that the zeta-function has
-no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for |t| ≥ 2".
-
-Source: M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the Riemann
-zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
-https://doi.org/10.1007/s40993-023-00498-y.
+Source:
+Schoenfeld 1976 Cor. 1 as quoted in arXiv:2109.02249 (|π(x) − li(x)| < √x log x/(8π), x ≥ 2657,
+under RH), https://arxiv.org/abs/2109.02249; Wikipedia, Riemann hypothesis: first nontrivial
+zeros at imaginary parts ±14.135; von Koch's RH error bound,
+https://en.wikipedia.org/wiki/Riemann_hypothesis.

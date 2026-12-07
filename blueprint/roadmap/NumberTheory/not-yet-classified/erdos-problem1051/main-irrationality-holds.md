@@ -1,6 +1,6 @@
 # Main Irrationality holds
 
-Erdős Problem 1051 asks whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every sequence of integers $1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős Problems, Problem 1051 (erdosproblems.com/1051), which reports (as of 28 November 2026) that “[t]his was solved in the affirmative by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed), extended by Barreto, Kang, Kim, Kovač, and Zhang (arXiv:2601.21442, unrefereed).
+Erdős Problem 1051 asks whether $\sum_{n=1}^{\infty}\frac{1}{a_na_{n+1}}$ is irrational for every sequence of integers $1\leq a_1<a_2<\cdots$ with $\liminf a_n^{1/2^n}>1$. It is posed in Erdős Problems, Problem 1051 (erdosproblems.com/1051), which reports (as of 28 November 2026) “This was solved in the affirmative by Aletheia” (T. Feng et al., arXiv:2601.22401, unrefereed) and that this “was extended by Barreto, Kang, Kim, Kovač, and Zhang”, who “essentially give a complete answer” (Bull. London Math. Soc. 58 (2026), e70457).
 
 Source: K. Barreto, J. Kang, S.-H. Kim, V.
 Kovac, S. Zhang, Irrationality of rapidly converging series: a problem of Erdos and Graham,

@@ -1,14 +1,6 @@
 # Upper Bound BTY2026 unpublished Conditional holds
 
-The statement that `BTY2026ConditionalInputs` (`ImprovedLittlewoodZeroFree`,
-`BTYFinite48594ZeroFree` and `verifiedCriticalLineThroughThreeTrillion`) implies
-`classicalZeroFreeRegionConstant ≤ 4.8594` (`upperBound_BTY2026_unpublishedConditional`).
-
-In an unrefereed preprint of 23 March 2026, Bellotti, Trudgian and Yang write that the improved
-Littlewood zero-free region of the third author's thesis "would yield the following stronger
-classical zero-free region", their Theorem 2: "If t ≥ 3 then ζ(σ+it) ≠ 0 in the region
-σ > 1−1/(4.8594 log t)"; and: "once Lemma 2 is established in the range 3 ≤ t ≤ exp(56.693), the
-improved Littlewood zero-free region covers the remaining range of t, and Theorem 2 would follow."
-
-Source: C. Bellotti, T. Trudgian and A. Yang, Zero-free regions inspired by work of Heath-Brown,
-arXiv:2603.21490v1 (23 March 2026, unrefereed), §1.
+Source: Schoenfeld 1976 Cor. 1 as quoted in arXiv:2109.02249 (|π(x) − li(x)| < √x log x/(8π), x ≥ 2657,
+under RH), https://arxiv.org/abs/2109.02249; Wikipedia, Riemann hypothesis: first nontrivial
+zeros at imaginary parts ±14.135; von Koch's RH error bound,
+https://en.wikipedia.org/wiki/Riemann_hypothesis.

@@ -1,10 +1,8 @@
 # Zero Lower Bound holds
 
-The statement that `0 ≤ C62a` (`zeroLowerBound`).
+Record 62a of Optimization Constants in Mathematics lists the lower bound $C_{62a} \ge 0$, trivial from the definition.
 
-The catalogue Optimization Constants in Mathematics lists the lower bound `0` for its constant C₆₂ₐ
-as "Trivial from the definition".
-
-Source: Optimization Constants in Mathematics (crowdsourced repository teorth/optimizationproblems),
-constant C₆₂ₐ, `constants/62a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`,
-https://github.com/teorth/optimizationproblems, known lower bounds.
+Source: V. Chandee, K. Soundararajan, 'Bounding
+|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
+(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
+hypothesis', https://arxiv.org/abs/0908.2008

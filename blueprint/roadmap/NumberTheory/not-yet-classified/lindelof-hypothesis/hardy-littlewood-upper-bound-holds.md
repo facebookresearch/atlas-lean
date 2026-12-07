@@ -1,15 +1,8 @@
 # Hardy Littlewood Upper Bound holds
 
-The statement that `C62a ≤ ENNReal.ofReal (1 / 6)` (`hardyLittlewoodUpperBound`).
+Record 62a of Optimization Constants in Mathematics lists the Hardy–Littlewood bound $C_{62a} \le 1/6$, with reference A. J. Harper, La fonction zeta de Riemann dans les petits intervalles, Séminaire Bourbaki, Exposé 1159, *Astérisque* 414 (2019), 429–464, Section 2.4.
 
-Harper (2020, §2; quoted from the seminar text, p. 8) writes that "long ago Hardy and Littlewood
-proved the bound" with exponent `1/6 + ε`; the catalogue Optimization Constants in Mathematics lists
-`1/6` as the Hardy–Littlewood bound for its constant C₆₂ₐ.
-
-Source: A. J. Harper, The Riemann zeta function in short intervals [after Najnudel, and Arguin,
-Belius, Bourgade, Radziwiłł and Soundararajan], Séminaire Bourbaki, exposé 1161, Astérisque 422
-(2020), 391–414, https://doi.org/10.24033/ast.1140 (quoted from the seminar text, no 1159, March
-2019, https://www.bourbaki.fr/TEXTES/Exp1159-Harper.pdf); Optimization Constants in Mathematics
-(crowdsourced repository teorth/optimizationproblems), constant C₆₂ₐ, `constants/62a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`, https://github.com/teorth/optimizationproblems, known
-upper bounds.
+Source: V. Chandee, K. Soundararajan, 'Bounding
+|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
+(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
+hypothesis', https://arxiv.org/abs/0908.2008

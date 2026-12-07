@@ -15,8 +15,9 @@ form, that the infimum defining h_μ is attained up to constants by half-spaces"
 Klartag and Lehec (2025; arXiv:2406.01324v2, §1) state the KLS conjecture, in its Poincaré form, as
 their Conjecture 2, write that "Originally the conjecture by Kannan, Lovász and Simonovits [45] was
 formulated in terms of a Cheeger inequality rather than a Poincaré inequality, but the two
-formulations turn out to be equivalent", and write that "It is currently known that C_P(X) ≤ C · log
-n for an isotropic, log-concave random vector X in ℝⁿ".
+formulations turn out to be equivalent", [45] being Kannan, Lovász and Simonovits (1995), and write
+that "It is currently known that C_P(X) ≤ C · log n for an isotropic, log-concave random vector X in
+ℝⁿ, see [54]", [54] being Klartag (2023).
 
 Three unrefereed preprints claim proofs of the KLS conjecture: Z. Song and X. Zhang, An O(1) Bound
 for the KLS Constant, arXiv:2610.01447 (v1 1 October 2026); P. Bizeul, B. Klartag and J. Lehec,
@@ -27,4 +28,6 @@ Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
 Source: R. Kannan, L. Lovász and M. Simonovits, Isoperimetric problems for convex bodies and a
 localization lemma, Discrete Comput. Geom. 13 (1995), no. 3–4, 541–559, doi:10.1007/BF02574061; B.
 Klartag and J. Lehec, Isoperimetric inequalities in high-dimensional convex sets, Bull. Amer. Math.
-Soc. 62 (2025), no. 4, 575–642, doi:10.1090/bull/1869 (quoted from arXiv:2406.01324v2, §1).
+Soc. 62 (2025), no. 4, 575–642, doi:10.1090/bull/1869 (quoted from arXiv:2406.01324v2, §1); B.
+Klartag, Logarithmic bounds for isoperimetry and slices of convex sets, Ars Inveniendi Analytica
+(2023), Paper No. 4, 17 pp., doi:10.15781/jsjy-0b06 (arXiv:2303.14938).

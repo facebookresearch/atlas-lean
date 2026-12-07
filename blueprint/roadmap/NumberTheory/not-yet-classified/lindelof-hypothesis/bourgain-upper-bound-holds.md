@@ -1,9 +1,8 @@
 # Bourgain Upper Bound holds
 
-The statement that `C62a ≤ ENNReal.ofReal (13 / 84)` (`bourgainUpperBound`).
+Record 62a of Optimization Constants in Mathematics lists the bound $C_{62a} \le 13/84$, with reference J. Bourgain, Decoupling, exponential sums and the Riemann zeta function, *J. Amer. Math. Soc.* 30 (2017), 205–224.
 
-Bourgain (2017, abstract) writes: "In particular, this leads to an improved bound
-|ζ(1/2 + it)| ≪ t^(13/84+ε) for the zeta function on the critical line".
-
-Source: J. Bourgain, Decoupling, exponential sums and the Riemann zeta function, J. Amer. Math.
-Soc. 30 (2017), no. 1, 205–224, https://doi.org/10.1090/jams/860.
+Source: V. Chandee, K. Soundararajan, 'Bounding
+|ζ(1/2+it)| on the Riemann hypothesis', Bull. LMS 43 (2011); arXiv:0908.2008, Theorem 1.1
+(assume RH); intro: 'In 1924 Littlewood proved that RH implies a strong form of the Lindelöf
+hypothesis', https://arxiv.org/abs/0908.2008

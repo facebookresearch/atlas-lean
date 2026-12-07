@@ -11,14 +11,18 @@ nonzero points of `dualHexagonalLattice`, where `planarFourier f y = ∫ x, exp 
 
 Cohn and Elkies (2003, Conjecture 7.3; arXiv:math/0110009v3) conjectured: "There exist functions
 that satisfy the hypotheses of Theorem 3.2 and solve the sphere packing problem in dimensions 2, 8,
-and 24." Cohn (2024, §2, footnote 2; arXiv:2407.14999v1, p. 5) writes: "The linear programming bound
+and 24." Cohn (2024, §2, footnote 2; arXiv:2407.14999v1, p. 7) writes: "The linear programming bound
 also seems to be sharp in two dimensions, but no proof is known, despite the fact that the
 two-dimensional sphere packing problem itself can be solved by elementary means." OpenAI's preprint
 "A sharp Fourier certificate for planar circle packing" (OpenAI Math Release, 23 September 2026;
-unrefereed) states in its abstract: "We resolve the planar Cohn–Elkies sharpness conjecture: the
-two-point Fourier bound attains the optimal circle-packing density π/(2√3)."
+unrefereed) claims in its abstract: "We resolve the planar Cohn–Elkies sharpness conjecture: the
+two-point Fourier bound attains the optimal circle-packing density π/(2√3). We construct a radial
+Schwartz certificate and prove its global sign conditions using rigorous interval arithmetic and
+analytic estimates."
 
 Source: H. Cohn and N. Elkies, New upper bounds on sphere packings I, Ann. of Math. (2) 157(2)
 (2003), 689–714, Conjecture 7.3, https://doi.org/10.4007/annals.2003.157.689; H. Cohn, From sphere
 packing to Fourier interpolation, Bull. Amer. Math. Soc. (N.S.) 61(1) (2024), §2,
-https://doi.org/10.1090/bull/1813.
+https://doi.org/10.1090/bull/1813; OpenAI, A sharp Fourier certificate for planar circle packing
+(preprint, 23 September 2026), abstract,
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026/paper.pdf.

@@ -18,4 +18,7 @@ dimension."
 Source: E. Milman, Centro-affine differential geometry and the log-Minkowski problem, J. Eur. Math.
 Soc. 27(2) (2025), 709–772, §1, https://doi.org/10.4171/JEMS/1386; K. J. Böröczky, E. Lutwak, D.
 Yang and G. Zhang, The log-Brunn–Minkowski inequality, Adv. Math. 231(3-4) (2012), 1974–1997,
-https://doi.org/10.1016/j.aim.2012.07.015.
+https://doi.org/10.1016/j.aim.2012.07.015; OpenAI, The logarithmic Brunn–Minkowski conjecture
+(manuscript, 23 September 2026), openai/math commit 231fff3d84,
+https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026/paper.pdf,
+abstract.

@@ -12,8 +12,17 @@ Fradelizi, Meyer and Zvavitch (2023; arXiv v1) include this characterisation in 
 ("with equality if and only if K is a Hanner polytope") and write (§1) that "to find the exact lower
 bounds is still an open conjecture".
 
+They write (§3) that the case of equality in dimension 2 "was obtained [...] by Reisner [...] for
+centrally symmetric bodies", citing Reisner (1985). Iriyeh and Shibata (2020, abstract) show that
+for every 3-dimensional centrally symmetric convex body K "the volume product |K||K∘| is greater
+than or equal to 32/3 with equality if and only if K or K∘ is a parallelepiped".
+
 OpenAI, The symmetric Mahler conjecture and its equality cases, OpenAI Math Release preprint
 (22 September 2026, github.com/openai/math), claims a proof in every dimension; it is unrefereed.
 
 Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
-De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1).
+De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (quoted from arXiv:2301.06131v1); S.
+Reisner, Random polytopes and the volume-product of symmetric convex bodies, Math. Scand. 57 (1985),
+386–392, doi:10.7146/math.scand.a-12124; H. Iriyeh and M. Shibata, Symmetric Mahler's conjecture for
+the volume product in the 3-dimensional case, Duke Math. J. 169 (2020), no. 6, 1077–1134,
+doi:10.1215/00127094-2019-0072, abstract.

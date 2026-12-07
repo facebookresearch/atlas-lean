@@ -4,10 +4,9 @@
 `2 * min |N⁻(v)| |N⁺(v)| ≤ |N⁺⁺(v)| + |N⁺(v)|`, where `N⁻(v)` and `N⁺(v)` are the in- and
 out-neighborhoods of `v` and `N⁺⁺(v)` is its exact second out-neighborhood.
 
-Sullivan's AIM workshop summary (2006, arXiv:math/0605646v1, §6.1.3; unrefereed) asks it as
-Conjecture 6.7: "If we believe Seymour's second neighborhood conjecture and Conjecture 6.1
-(specifically 6.4), we might be led to ask if the following holds". OpenAI's manuscript "A proof of
-Seymour's second-neighborhood conjecture" (23 September 2026, released in the openai/math
+Sullivan's AIM workshop summary (2006, arXiv:math/0605646v1, §6.1.3, "Other Conjectures Inspired by
+(or related to) Conjecture 6.1"; unrefereed) states it as Conjecture 6.7. OpenAI's manuscript "A
+proof of Seymour's second-neighborhood conjecture" (23 September 2026, released in the openai/math
 repository, unrefereed) writes in its abstract: "This resolves Seymour's second neighborhood
 conjecture positively." The preprint of Bourneuf, Charbit, Coulomb and Thomassé (arXiv:2611.32872,
 November 2026, unrefereed) writes in its abstract: "We give a short alternative proof of Seymour's
