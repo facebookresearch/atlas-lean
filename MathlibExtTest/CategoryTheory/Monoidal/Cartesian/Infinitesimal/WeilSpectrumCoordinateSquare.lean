@@ -126,6 +126,38 @@ example : ((representation.homEquiv.symm nativePoint ≫ pi 0 ≫ coord) true).f
     firstOrderInfinitesimals.lift_ι, firstOrderInfinitesimals.lift_ι]
   exact ⟨rfl, rfl⟩
 
+-- Compute the forward map on a representative using the actual quotient lift.
+private theorem forward_residue (z : Bool ⟶ power) (p : P) :
+    letI := PolynomialLocus.scalarAlgebra R scalars Bool
+    (representation.homEquiv z : PointHom scalars Q Bool) (residue p) =
+      MvPolynomial.aeval (fun i ↦ z ≫ pi i ≫ coord) p := by
+  let := PolynomialLocus.scalarAlgebra R scalars Bool
+  unfold representation coordinateSquareRepresentableBy
+  change CategoryTheory.WeilSpectrum.powerPoint (Fin 2) scalars z (residue p) = _
+  rw [CategoryTheory.WeilSpectrum.powerPoint, CategoryTheory.WeilSpectrum.evalSquare,
+    ← AlgHom.comp_apply, Ideal.Quotient.liftₐ_comp]
+
+private theorem forward_mixed (z : Bool ⟶ power) :
+    (representation.homEquiv z : PointHom scalars Q Bool) (residue mixed) =
+      (z ≫ pi 0 ≫ coord) * (z ≫ pi 1 ≫ coord) := by
+  let := PolynomialLocus.scalarAlgebra R scalars Bool
+  rw [forward_residue z mixed]
+  simp only [mixed, map_mul, MvPolynomial.aeval_X]
+
+example :
+    (representation.homEquiv nativePower (residue mixed) true = ((0, 2) : R)) ∧
+    (representation.homEquiv nativePower (residue mixed) false = 0) := by
+  rw [forward_mixed nativePower]
+  simp only [nativePower, Pi.lift_comp_π_assoc, firstOrderInfinitesimals.lift_ι]
+  constructor <;> apply TrivSqZeroExt.ext <;> decide
+
+example :
+    (representation.homEquiv (swap ≫ nativePower) (residue mixed) false = ((0, 2) : R)) ∧
+    (representation.homEquiv (swap ≫ nativePower) (residue mixed) true = 0) := by
+  rw [forward_mixed (swap ≫ nativePower)]
+  simp only [nativePower, Category.assoc, Pi.lift_comp_π_assoc, firstOrderInfinitesimals.lift_ι]
+  constructor <;> apply TrivSqZeroExt.ext <;> decide
+
 example : (representation.homEquiv nativePower : PointHom scalars Q Bool) = nativePoint := by
   rw [← inverse_native, Equiv.apply_symm_apply]
 
