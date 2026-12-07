@@ -10,10 +10,6 @@ $$\Delta_h u_h = f \text{ on } \Omega_h, \qquad u_h = g \text{ on } \Gamma_h ,$$
 
 a linear system of $(N - 1)^2$ equations for the interior values. With unknowns and equations both ordered row by row, its matrix is symmetric, negative definite and block tridiagonal, with at most five nonzero entries in each row, as the source notes.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 2, Section 1: the meshes $\Omega_h$, $\Gamma_h$, $\bar\Omega_h$, the discrete problem (2.2), the definition of $\Delta_h$ and the properties of its matrix. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>

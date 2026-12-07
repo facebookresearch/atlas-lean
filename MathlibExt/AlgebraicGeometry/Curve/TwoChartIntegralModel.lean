@@ -64,9 +64,9 @@ public theorem subset_chartAlg (S : Set F) : S ⊆ (chartAlg R F S : Set F) := f
 
 public theorem chartAlg_mono {S S' : Set F} (h : S ⊆ S') : chartAlg R F S ≤ chartAlg R F S' := by
   intro x hx
-  rw [mem_chartAlg_iff] at hx ⊢
-  exact hx.map_of_comp_eq
-    (Subalgebra.inclusion (Algebra.adjoin_mono h)).toRingHom (RingHom.id F) (by ext; rfl)
+  exact RingHom.IsIntegralElem.of_comp
+    (f := (Subalgebra.inclusion (Algebra.adjoin_mono (R := R) h)).toRingHom)
+    (g := algebraMap (Algebra.adjoin R S') F) hx
 
 public abbrev chartIncl {S S' : Set F} (h : S ⊆ S') : chartAlg R F S →ₐ[R] chartAlg R F S' :=
   Subalgebra.inclusion (chartAlg_mono R F h)
@@ -351,11 +351,9 @@ public theorem adjoin_le_adjoin_restrictScalars (S : Set F) :
 public theorem chartAlg_le_chartAlg (S : Set F) :
     (chartAlg R F S).toSubring ≤ (chartAlg R' F S).toSubring := by
   intro x hx
-  change IsIntegral (Algebra.adjoin R' S) x
-  have hx' : IsIntegral (Algebra.adjoin R S) x := hx
-  have hle : (Algebra.adjoin R S).toSubring ≤ ((Algebra.adjoin R' S).restrictScalars R).toSubring :=
-    fun y hy => adjoin_le_adjoin_restrictScalars R F R' S hy
-  exact hx'.map_of_comp_eq (Subring.inclusion hle) (RingHom.id F) (by ext; rfl)
+  exact RingHom.IsIntegralElem.of_comp
+    (f := (Subalgebra.inclusion (adjoin_le_adjoin_restrictScalars R F R' S)).toRingHom)
+    (g := algebraMap ((Algebra.adjoin R' S).restrictScalars R) F) hx
 
 public theorem chartAlg_le_restrictScalars (S : Set F) :
     chartAlg R F S ≤ (chartAlg R' F S).restrictScalars R :=
