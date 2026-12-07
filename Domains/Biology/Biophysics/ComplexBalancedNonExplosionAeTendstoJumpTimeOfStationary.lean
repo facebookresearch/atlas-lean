@@ -22,8 +22,7 @@ any state in its support. The proof uses the Abel functional with constant obser
 
 Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
-2561–2579, Sections 3–4, Condition 1, equations (3) and (13), Definitions 1, 3 and 4, Theorems 2
-and 3 (arXiv:1708.09356).
+2561–2579, Section 3, Condition 1, equation (13), Theorem 2 (arXiv:1708.09356).
 -/
 
 @[expose] public section
