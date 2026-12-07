@@ -1,3 +1,4 @@
 # Capped Monitoring Payoff
 
-The retained-block objective on `[0, 1]`, with monitoring capped in its effect.
+The date-2 objective with monitoring's effect capped at `φbar`:
+`α * (1 - w - φbar + min m φbar) * vM - k * m ^ 2 / 2` (the cost is not capped).

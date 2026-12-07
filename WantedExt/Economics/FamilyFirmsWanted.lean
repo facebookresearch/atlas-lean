@@ -33,15 +33,20 @@ def managerPayoff (vM w φ m : ℝ) : ℝ :=
 def managerParticipates (vM c w φbar m : ℝ) : Prop :=
   c ≤ managerPayoff vM w φbar m
 
-/-- Professional-management welfare for monitoring at most the legal cap. -/
+/-- The founder's welfare under professional management at diversion cap `φbar`: shareholders'
+revenue `(1 - w - φbar + m) * vM` (retained dividends plus fair sale proceeds) less the
+monitoring cost `k * m ^ 2 / 2`. -/
 noncomputable def professionalWelfare (vM k w φbar m : ℝ) : ℝ :=
   (1 - w - φbar + m) * vM - k * m ^ 2 / 2
 
-/-- The date-2 retained-block objective on the interval `[0, φbar]`. -/
+/-- The founder's date-2 objective: his share `α` of the dividends `(1 - w - φbar + m) * vM`,
+less the monitoring cost `k * m ^ 2 / 2` (defined for every real `m`; the model uses
+`m ∈ [0, φbar]`). -/
 noncomputable def monitoringPayoff (α vM k w φbar m : ℝ) : ℝ :=
   α * (1 - w - φbar + m) * vM - k * m ^ 2 / 2
 
-/-- The retained-block objective on `[0, 1]`, with monitoring capped in its effect. -/
+/-- The date-2 objective with monitoring's effect capped at `φbar`:
+`α * (1 - w - φbar + min m φbar) * vM - k * m ^ 2 / 2` (the cost is not capped). -/
 noncomputable def cappedMonitoringPayoff (α vM k w φbar m : ℝ) : ℝ :=
   α * (1 - w - φbar + min m φbar) * vM - k * m ^ 2 / 2
 
@@ -55,7 +60,7 @@ net of any management amenity. Net professional revenue exceeds family revenue.
 The controller diverts `φ * v`, leaving `(1 - φ) * v` for shareholders, with
 `φ ∈ [0, φbar]` and `φbar ∈ [0, 1]`. A lower cap protects a larger revenue fraction.
 Under professional management the founder chooses monitoring at date 2, at cost
-`k * m ^ 2 / 2`, reducing the manager's private benefits by `m * vM`; the founder
+`k * m ^ 2 / 2` with `k > 0`, reducing the manager's private benefits by `m * vM`; the founder
 receives none of those private benefits. The manager accepts at date 1 exactly when
 his date-3 payoff at the cap reaches `c`.
 
