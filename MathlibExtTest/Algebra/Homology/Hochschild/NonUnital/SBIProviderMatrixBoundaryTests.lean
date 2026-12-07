@@ -11,7 +11,7 @@ public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.UnitalSBI
 public import Mathlib.Algebra.Algebra.NonUnitalSubalgebra
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.Matrix.Notation
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Associator
