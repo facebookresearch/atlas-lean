@@ -25044,6 +25044,7 @@
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
+  "WantedExt/ComputerScience/TcpRenoSquareRootWanted": {"to": "ComputerScience/computer-systems", "title": "Congestion control"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
