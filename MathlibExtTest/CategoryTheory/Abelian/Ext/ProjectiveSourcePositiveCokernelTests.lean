@@ -222,7 +222,7 @@ private theorem β_nonidentity : β ≠ 𝟙 F := by
 private def sourceOfTarget (t : F.obj X ⟶ F.obj Two) : X ⟶ Two := ModuleCat.ofHom
   { toFun z := z • t.hom (1 : R)
     map_add' z w := add_smul z w _
-    map_smul' z w := (mul_smul z w _).symm }
+    map_smul' z w := (mul_smul z w _) }
 
 private theorem sourceOfTarget_map (t : F.obj X ⟶ F.obj Two) : F.map (sourceOfTarget t) = t := by
   apply AddCommGrpCat.ext
