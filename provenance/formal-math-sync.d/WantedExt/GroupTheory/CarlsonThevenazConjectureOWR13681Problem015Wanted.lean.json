@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CarlsonThevenazConjectureOWR13681Problem015Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca6e473a532f6f5126082b96a7e88d0478256d321fe9f562ac7f21f6e34e0bbd", "rationale": "ATLAS-side docstring edit not in formal-math (#10070): the docstrings state the definitions for every natural number p and qualify the readings that hold only for prime p or for finite groups. No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2f78ec9a1ed92885b3682066367f5a099d0573e57b70d18e406d6cf0228f3b7d"}
+  ]
+}

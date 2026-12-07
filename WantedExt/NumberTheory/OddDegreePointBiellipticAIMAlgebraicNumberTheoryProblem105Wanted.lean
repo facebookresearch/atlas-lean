@@ -28,8 +28,9 @@ namespace MathlibExt.NumberTheory.OddDegreePointBiellipticAIMAlgebraicNumberTheo
 /-!
 Source: AIM workshop Rational and integral points on higher dimensional varieties (2002), problem
 list, https://aimath.org/WWN/qptsurface2/qptsurface2.pdf, Problem 20 (J.-L. Colliot-Thélène).
-UnsolvedMath record UM-20000453 (`AIM-ALGEBRAIC_NUMBER_THEORY-0105`), dataset ulamai/UnsolvedMath
-v1.8.0.
+UnsolvedMath record UM-20000453 (`AIM-ALGEBRAIC_NUMBER_THEORY-0105`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The statement asks for a point of the displayed affine system over a number field of odd degree. The
 quartic `t⁴ - 54t² - 117t - 243` has no rational root and no factorization into integral quadratics,
