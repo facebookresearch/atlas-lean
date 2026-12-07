@@ -16,13 +16,13 @@ $$\frac{dx_t}{dt} = \int_{\mathbb Z} h\,\big[h\,m(x_t)\,\bar z(x_t)\,\partial_1 
 
 Large population, rare mutation and small mutation steps are taken simultaneously rather than successively, under conditions keeping birth–death and invasion time scales separated.
 
-## Depends on
-
-- [Fitness gradient](../../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
-
 ## Expansion
 
 Each mutant invasion has three phases: a branching-process phase in which the mutant reaches density of order $\sigma_K$ with probability $\approx [\sigma_K h\,\partial_1 f(x,x)]_+/b$, a Lotka–Volterra phase of duration $O(\ln K/\sigma_K)$ in which mutant and resident exchange, and a final phase in which the resident goes extinct; the conditions on $u_K$ ensure that no further mutant appears before the invasion is complete. Because $\sigma_K \to 0$, the competitive Lotka–Volterra dynamics are nearly degenerate and fixation takes a diverging time, so the law of large numbers over a fixed horizon used in successive-limit proofs fails; the proof instead controls the stochastic system directly near the slow manifold. Summing trait jumps of size $\sigma_K h$ at rate $Ku_Km\,b\,\bar z$ times the invasion probability over the time scale $1/(Ku_K\sigma_K^2)$ yields the canonical-equation drift.
+
+Statement prerequisites:
+
+- [Fitness gradient](../../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
 
 ## Sources
 
