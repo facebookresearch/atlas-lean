@@ -40,9 +40,6 @@ def disprovedLowerBound : Prop := ¬ lowerBoundClaim
 there exist a positive integer `n` and a simple graph `G` on `Fin n` whose list chromatic number
 plus that of its complement is at most `n ^ (1/2 + c)`.
 
-The proof uses Alon's upper bound of order `√(n log n)`, which is below `n ^ (1/2 + c)`
-for all sufficiently large `n` when `c > 0`.
-
 Source: N. Alon, *Choice numbers of graphs: a probabilistic approach*, Combinatorics,
 Probability and Computing 1 (1992), 107–114, Corollary 1.2; see also
 [Erdős Problem 753](https://www.erdosproblems.com/753). -/
