@@ -187,7 +187,7 @@ theorem atkinLehner_properties (hf : IsGamma0Newform f) :
         ((∀ p, p.Prime → p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
           ∀ p, p.Prime → p ∣ N → ¬ p ^ 2 ∣ N → qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
         (Squarefree N → ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p) := by
-  obtain ⟨h1, ε, hε1, hε⟩ := hf.heckeULin_fricke_eigen
+  obtain ⟨h1, ε, hε1, hε⟩ := And.intro hf.heckeULin_eigen hf.exists_fricke_eq_neg_smul
   exact ⟨h1, ε, ⟨hε1, hε⟩,
     ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2,
       fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
