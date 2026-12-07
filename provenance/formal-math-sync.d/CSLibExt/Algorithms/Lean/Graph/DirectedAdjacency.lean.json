@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/DirectedAdjacency.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ab33ff309d0c7330827fd77934e4cb4d40e9ac2500dc77872cca89bccb16879", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: adjacencyEntryCount moved here verbatim from ShortestPath/Dijkstra.lean, beside the graph type (#12572). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c210c191bf26ad4e7148d6facf8fae0a302d43b0669d3b6183990f14bf0d5cdb"}
+  ]
+}

@@ -22,9 +22,9 @@ $$\varepsilon > 1 - \frac{1}{R_0}.$$
 
 ## Proof depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Threshold theorem, stability half, conditional decay form](../../next-generation-matrix-and-the-basic-reproductio/global-solution-decay-of-r0-lt-one.md)
-- [Threshold theorem, instability half, spectral form](../../next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Threshold theorem, stability half, conditional decay form](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/global-solution-decay-of-r0-lt-one.md)
+- [Threshold theorem, instability half, spectral form](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
 - [Lyapunov's indirect method, instability](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
 
 ## Proof sketch

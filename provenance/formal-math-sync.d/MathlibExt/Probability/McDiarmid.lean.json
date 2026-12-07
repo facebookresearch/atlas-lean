@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/McDiarmid.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bc0584395b7b0b8d5bfe58f6bc096059b6f8cd25075cddbae85c5a1f64ffce2", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 2021d1115 (Probability, Biology, Geometry: retire private copies of Mathlib lemmas); Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5597eb7666c5a39f49b7c0c0e2b07e7bc4a5edb0f46722880b7ac3c831f30903"}
+  ]
+}

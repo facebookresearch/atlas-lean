@@ -29,6 +29,12 @@ requested term of the complementary sequence. More generally, an interleaving fu
 locates the gap containing the requested term for any sequence with sufficiently large gaps.
 Rounding $\sqrt{2n}$ to the nearest integer locates the gap of the triangular numbers containing
 the $n$-th non-triangular number.
+For $k \ge 3$ and $n \ge 1$, the integer square root of $\lfloor 2n/(k-2) \rfloor$ locates the
+$n$-th positive non-$k$-gonal number in a gap between successive $k$-gonal numbers
+$T(k,j)=(k-2)j(j-1)/2+j$, $j \ge 1$.
+For $k > 5$ and $n \ge 1$, the same square root determines which of two consecutive gaps
+contains the $n$-th positive non-second-$k$-gonal number, where the omitted values are
+$((k - 2) j^2 + (k - 4) j)/2$ for $j \ge 1$.
 For $k > 1$ and $n \ge 1$, an integer $(k+1)$-st root narrows the search to two gaps for the $n$-th
 positive integer outside the values $m + \sum_{i=1}^m i^k$ for $m \ge 1$.
 
@@ -38,8 +44,14 @@ positive integer outside the values $m + \sum_{i=1}^m i^k$ for $m \ge 1$.
   Section 2.1, Theorems 1 and 2 (pp. 4–5). The two-step proof uses the gap comparison from
   Theorem 2.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
+  Section 2.2.1, Theorem 4, Equation (3) (pp. 8–9). Wu uses Corollary 2; the proof here uses
+  the gap-counting lemma `nthNonValue_of_gap`.
+* Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
+  Section 2.2.2, Theorem 7, Equation (5) (p. 10). Wu applies Corollary 2 (p. 7); the proof here
+  uses the same square-root and gap-counting strategy as this module's `nthNonValue_polygonal`.
+* Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.5, Theorem 11 (p. 13, third equivalent form). The proof here uses discrete
-  power bounds and this module's `nthNonValue_pyramidal_two_case_le_eight.nthNonValue_of_gap`.
+  power bounds and this module's `nthNonValue_of_gap`.
 * J. Lambek and L. Moser, *Inverse and Complementary Sequences of Natural Numbers*,
   The American Mathematical Monthly 61 (1954), pp. 454–458. Wu credits this paper for the
   iteration method and its two-step bound.
@@ -108,12 +120,10 @@ public theorem nthNonValue_sq_two : nthNonValue (fun m => m ^ 2) 2 = 3 := by
   rw [hc] at this
   simpa [nthNonValue] using this
 
-namespace nthNonValue_pyramidal_two_case_le_eight
-
-open Finset
-
-/-- Between two successive values of `f`, the number of skipped positive integers is known. -/
-private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
+open Finset in
+/-- **The non-value in a known gap.** If `f` is strictly increasing with `f 0 = 0` and `n + t`
+lies strictly between `f t` and `f (t + 1)`, then `n + t` is the `n`-th non-value of `f`. -/
+public theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
     {n t : ℕ} (hlo : f t < n + t) (hhi : n + t < f (t + 1)) :
     nthNonValue f n = n + t := by
   classical
@@ -145,6 +155,10 @@ private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f
     omega
   change Nat.nth p (n - 1) = n + t
   rw [← hcount, Nat.nth_count hmem]
+
+namespace nthNonValue_pyramidal_two_case_le_eight
+
+open Finset
 
 private def pyramidal (k j : ℕ) : ℕ :=
   j * (j + 1) * ((k - 2) * j + 5 - k) / 6
@@ -476,6 +490,128 @@ public theorem nthNonValue_sq_eq_round (n : ℕ) (hn : 1 ≤ n) :
   change n + j < (j + 1) ^ 2
   rw [show (j + 1) ^ 2 = j ^ 2 + 2 * j + 1 by ring]
   omega
+
+/-- **Formula for the non-polygonal numbers.** Let $k \ge 3$, and for $j \ge 1$ let
+$T(k, j) = (k - 2) j (j - 1)/2 + j$ be the $k$-gonal numbers. For every integer $n \ge 1$, put
+$s = \lfloor \sqrt{2n/(k - 2)} \rfloor$. Then the $n$-th positive integer that is not of the form
+$T(k, j)$ with $j \ge 1$ equals $n + s + 1$ if $(k - 2) s (s + 1) < 2n$, and $n + s$ otherwise.
+
+Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
+Article A95, Theorem 4, Equation (3). -/
+public theorem nthNonValue_polygonal (k : ℕ) (hk : 3 ≤ k) (n : ℕ) (hn : 1 ≤ n) :
+    let s := Nat.sqrt (2 * n / (k - 2))
+    nthNonValue (fun j => (k - 2) * j * (j - 1) / 2 + j) n =
+      if (k - 2) * s * (s + 1) < 2 * n then n + s + 1 else n + s := by
+  intro s
+  let a := k - 2
+  let f (j : ℕ) := a * j * (j - 1) / 2 + j
+  change nthNonValue f n = if a * s * (s + 1) < 2 * n then n + s + 1 else n + s
+  have ha : 0 < a := by omega
+  have hzero : f 0 = 0 := by simp [f]
+  have hmono : StrictMono f := by
+    apply strictMono_nat_of_lt_succ
+    intro j
+    have hnum := Nat.mul_le_mul (Nat.mul_le_mul_left a (Nat.le_succ j))
+      (Nat.sub_le_sub_right (Nat.le_succ j) 1)
+    exact Nat.add_lt_add_of_le_of_lt (Nat.div_le_div_right hnum) (Nat.lt_succ_self j)
+  -- Consecutive factors make the division by two exact.
+  have hdouble (j : ℕ) : 2 * f (j + 1) = a * j * (j + 1) + 2 * (j + 1) := by
+    have hdiv : 2 ∣ a * (j + 1) * j := by
+      rw [mul_assoc, mul_comm (j + 1) j]
+      exact dvd_mul_of_dvd_right (Nat.two_dvd_mul_add_one j) a
+    simp only [f, Nat.add_sub_cancel]
+    rw [mul_add, Nat.mul_div_cancel' hdiv, mul_right_comm a (j + 1) j]
+  have hsqlo : a * s * s ≤ 2 * n := by
+    rw [mul_assoc, mul_comm a]
+    exact (Nat.le_div_iff_mul_le ha).mp (Nat.sqrt_le _)
+  have hsqhi : 2 * n < a * (s + 1) * (s + 1) := by
+    rw [mul_assoc, mul_comm a]
+    exact (Nat.div_lt_iff_lt_mul ha).mp (Nat.lt_succ_sqrt _)
+  split_ifs with h
+  · rw [Nat.add_assoc]
+    have hnext : 2 * n < a * (s + 1) * (s + 1 + 1) :=
+      hsqhi.trans_le (Nat.mul_le_mul_left _ (Nat.le_succ _))
+    have hleft := hdouble s
+    have hright := hdouble (s + 1)
+    exact nthNonValue_of_gap hmono hzero (by omega) (by omega)
+  · have hright := hdouble s
+    refine nthNonValue_of_gap hmono hzero ?_ (by omega)
+    clear_value s
+    cases s with
+    | zero => simpa [hzero] using (show 0 < n by omega)
+    | succ j =>
+      have hlt : a * j * (j + 1) < a * (j + 1) * (j + 1) :=
+        Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self j) ha)
+          (Nat.succ_pos j)
+      have hleft := hdouble j
+      omega
+
+/-- **Formula for the non-second-polygonal numbers.** Let $k > 5$, and for $j \ge 1$ let
+$S(k, j) = ((k - 2) j^2 + (k - 4) j)/2$ be the second $k$-gonal numbers. For every integer
+$n \ge 1$, put $s = \lfloor \sqrt{2n/(k - 2)} \rfloor$. Then the $n$-th positive integer that is
+not of the form $S(k, j)$ with $j \ge 1$ equals $n + s$ if $(k - 2) s (s + 1) < 2n + 4s$, and
+$n + s - 1$ otherwise.
+
+Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
+Article A95, Theorem 7, Equation (5). -/
+public theorem nthNonValue_secondPolygonal (k : ℕ) (hk : 5 < k) (n : ℕ) (hn : 1 ≤ n) :
+    let s := Nat.sqrt (2 * n / (k - 2))
+    nthNonValue (fun j => ((k - 2) * j ^ 2 + (k - 4) * j) / 2) n =
+      if (k - 2) * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1 := by
+  intro s
+  let a := k - 2
+  let b := k - 4
+  let f (j : ℕ) := (a * j ^ 2 + b * j) / 2
+  change nthNonValue f n = if a * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1
+  have ha : 0 < a := by dsimp [a]; omega
+  have hb : 2 ≤ b := by dsimp [b]; omega
+  have hab : b + 2 = a := by dsimp [a, b]; omega
+  have hzero : f 0 = 0 := by simp [f]
+  have hdouble (j : ℕ) : 2 * f j = a * j ^ 2 + b * j := by
+    dsimp only [f]
+    apply Nat.mul_div_cancel'
+    rw [show a * j ^ 2 + b * j = b * (j * (j + 1)) + 2 * j ^ 2 by rw [← hab]; ring]
+    exact dvd_add (dvd_mul_of_dvd_right (Nat.two_dvd_mul_add_one j) b) (dvd_mul_right _ _)
+  have hmono : StrictMono f := by
+    apply strictMono_nat_of_lt_succ
+    intro j
+    have hstep : 2 * f (j + 1) = 2 * f j + a * (2 * j + 1) + b := by
+      rw [hdouble, hdouble]
+      ring
+    have hpos : 0 < a * (2 * j + 1) := Nat.mul_pos ha (by omega)
+    omega
+  have hsqlo : a * s ^ 2 ≤ 2 * n := by
+    rw [mul_comm a]
+    exact (Nat.le_div_iff_mul_le ha).mp (Nat.sqrt_le' _)
+  have hsqhi : 2 * n < a * (s + 1) ^ 2 := by
+    rw [mul_comm a]
+    exact (Nat.div_lt_iff_lt_mul ha).mp (Nat.lt_succ_sqrt' _)
+  -- The threshold is the comparison of n + s with f s, without truncated subtraction.
+  have hshift (j : ℕ) : 2 * f j + 2 * j = a * j * (j + 1) := by
+    rw [hdouble, ← hab]
+    ring
+  split_ifs with h
+  · have hcut := hshift s
+    refine nthNonValue_of_gap hmono hzero (by omega) ?_
+    have hnext := hdouble (s + 1)
+    have hlin := Nat.mul_le_mul_right (s + 1) hb
+    omega
+  · have hs : s ≠ 0 := by
+      intro hzeroS
+      simp only [hzeroS, mul_zero, zero_mul, add_zero, not_lt] at h
+      omega
+    obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hs
+    change s = j + 1 at hj
+    rw [hj] at h hsqlo ⊢
+    have hcut := hshift (j + 1)
+    rw [show n + (j + 1) - 1 = n + j by omega]
+    refine nthNonValue_of_gap hmono hzero ?_ (by omega)
+    have hprev := hshift j
+    have hlt : a * j * (j + 1) < a * (j + 1) ^ 2 := by
+      simpa only [mul_assoc, pow_two] using
+        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self j)
+          (Nat.succ_pos j)) ha
+    omega
 
 /-- **Integers not of the form $m + 1^k + \cdots + m^k$.** Let $k > 1$. For $n \ge 1$ let $a(n)$
 be the $n$-th positive integer that is not of the form $m + \sum_{i=1}^m i^k$ with $m \ge 1$, and

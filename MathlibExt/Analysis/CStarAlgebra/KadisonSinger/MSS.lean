@@ -106,6 +106,19 @@ private lemma ksPartialMatrix_succ_update
     · have hjnot : ¬j.val < k + 1 := by omega
       simp [ksPartialMatrix, hji, hjlt, hjnot, Function.update_of_ne]
 
+/-- For finite `d`, real weights `p`, complex vectors `v`, and a choice `ω i : Fin (s i)` for
+each `i : Fin m`, updating the matrix family `ksPartialMatrix p v k ω` at index `k < m` with
+`ksCovariance p v ⟨k, hk⟩` leaves the family unchanged. -/
+private lemma ksPartialMatrix_update_covariance
+    {m : ℕ} {d : Type*} [Fintype d] {s : Fin m → ℕ}
+    (p : (i : Fin m) → Fin (s i) → ℝ)
+    (v : (i : Fin m) → Fin (s i) → d → ℂ) {k : ℕ} (hk : k < m)
+    (ω : (i : Fin m) → Fin (s i)) :
+    Function.update (ksPartialMatrix p v k ω) ⟨k, hk⟩ (ksCovariance p v ⟨k, hk⟩) =
+      ksPartialMatrix p v k ω := by
+  rw [Function.update_eq_self_iff]
+  simp [ksPartialMatrix]
+
 private lemma ksPartial_polynomial_eq_weighted_sum
     {m : ℕ} {d : Type*} [Fintype d] [DecidableEq d] {s : Fin m → ℕ}
     (p : (i : Fin m) → Fin (s i) → ℝ)
@@ -121,23 +134,11 @@ private lemma ksPartial_polynomial_eq_weighted_sum
       ksPartialMatrix p v (k + 1) (Function.update ω i a) =
         Function.update B i (ksOuter (v i a)) := by
     exact ksPartialMatrix_succ_update p v hk ω a
-  have hparent : Function.update B i
-      (∑ a, (p i a : ℂ) • ksOuter (v i a)) = B := by
-    funext j
-    by_cases hji : j = i
-    · subst j
-      rw [Function.update_self]
-      change (∑ a, (p i a : ℂ) • ksOuter (v i a)) =
-        ksPartialMatrix p v k ω i
-      rw [ksPartialMatrix]
-      simp only [i, lt_self_iff_false, ↓reduceIte]
-      exact (ksCovariance_eq_sum_complex p v i).symm
-    · rw [Function.update_of_ne hji]
   calc
     mixedCharacteristicPolynomial B =
         mixedCharacteristicPolynomial
           (Function.update B i (∑ a, (p i a : ℂ) • ksOuter (v i a))) := by
-      rw [hparent]
+      rw [← ksCovariance_eq_sum_complex, ksPartialMatrix_update_covariance p v hk ω]
     _ = ∑ a, (p i a : ℂ) •
         mixedCharacteristicPolynomial (Function.update B i (ksOuter (v i a))) :=
       mixedCharacteristicPolynomial_update_sum B i (p i) (fun a ↦ ksOuter (v i a))
@@ -162,20 +163,13 @@ private lemma ksPartial_segment_isRealRooted
   have hchild : ksPartialMatrix p v (k + 1) (Function.update ω i a) =
       Function.update B i (ksOuter (v i a)) :=
     ksPartialMatrix_succ_update p v hk ω a
-  have hparent : Function.update B i (ksCovariance p v i) = B := by
-    funext j
-    by_cases hji : j = i
-    · subst j
-      rw [Function.update_self]
-      simp [B, ksPartialMatrix, i]
-    · rw [Function.update_of_ne hji]
   change ((1 - (t : ℂ)) • mixedCharacteristicPolynomial B +
     (t : ℂ) • mixedCharacteristicPolynomial
       (ksPartialMatrix p v (k + 1) (Function.update ω i a))).IsRealRooted
   rw [hchild]
   have haffine := mixedCharacteristicPolynomial_update_affine B i
     (ksCovariance p v i) (ksOuter (v i a)) t
-  rw [hparent] at haffine
+  rw [ksPartialMatrix_update_covariance p v hk ω] at haffine
   rw [← haffine]
   apply mixedCharacteristicPolynomial_isRealRooted_of_posSemidef
   intro j
@@ -318,11 +312,7 @@ public theorem finiteMSSBound : FiniteMSSBound.{u} := by
   | inr hdnonempty =>
       let A : Fin m → Matrix d d ℂ := fun i ↦
         ∑ a, p i a • Matrix.vecMulVec (v i a) (star (v i a))
-      have hA (i : Fin m) : (A i).PosSemidef := by
-        dsimp only [A]
-        apply Matrix.posSemidef_sum Finset.univ
-        intro a ha
-        exact (Matrix.posSemidef_vecMulVec_self_star (v i a)).smul (hp i a)
+      have hA (i : Fin m) : (A i).PosSemidef := ksCovariance_posSemidef p v hp i
       have hAsum : ∑ i, A i = 1 := by
         rw [← hframe]
         apply Finset.sum_congr rfl
@@ -355,10 +345,6 @@ public theorem finiteMSSBound : FiniteMSSBound.{u} := by
       calc
         ‖M‖ = M.charpoly.maxRealRoot := hM.l2_opNorm_eq_maxRealRoot_charpoly
         _ ≤ (mixedCharacteristicPolynomial A).maxRealRoot := by
-          change (Matrix.charpoly
-            (∑ i, Matrix.vecMulVec (v i (ω i)) (star (v i (ω i))))).maxRealRoot ≤
-              (mixedCharacteristicPolynomial (fun i ↦
-                ∑ a, p i a • Matrix.vecMulVec (v i a) (star (v i a)))).maxRealRoot
           exact hω
         _ ≤ (1 + Real.sqrt η) ^ 2 := by
           exact mixedCharacteristicPolynomial_maxRealRoot_le A η hη hA hAsum hAtrace

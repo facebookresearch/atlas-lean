@@ -39,8 +39,9 @@ open Classical in
 noncomputable def discrepancy (z : ℕ → ℝ) (a b : ℝ) (N : ℕ) : ℝ :=
   (((Finset.range N).filter fun n => z n ∈ Set.Icc a b).card : ℝ) - N * (b - a)
 
-/-- Erdős Problem 255: every sequence in `[0, 1]` has an interval `[a, b] ⊆ [0, 1]` with `a < b`
-on which `|D_N([a, b])|` is unbounded, i.e. `limsup_N |D_N([a, b])| = ∞`. -/
+/-- Erdős Problem 255: every sequence `z 0, z 1, …` in `[0, 1]` has an interval `[a, b] ⊆ [0, 1]`
+with `a < b` on which the discrepancy `D_N([a, b]) = #{n < N : z n ∈ [a, b]} - N (b - a)` is
+unbounded in absolute value as `N` varies, i.e. `limsup_N |D_N([a, b])| = ∞`. -/
 def unboundedDiscrepancyInterval : Prop :=
   ∀ z : ℕ → ℝ, (∀ n, z n ∈ Set.Icc (0 : ℝ) 1) →
     ∃ a b : ℝ, 0 ≤ a ∧ a < b ∧ b ≤ 1 ∧ ∀ M : ℝ, ∃ N : ℕ, M < |discrepancy z a b N|

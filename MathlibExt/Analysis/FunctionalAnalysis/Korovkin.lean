@@ -106,12 +106,7 @@ theorem tendsto_apply_of_tendsto {u : ℕ → C(I, ℝ)} {e : C(I, ℝ)}
   intro ε hε
   obtain ⟨N, hN⟩ := h ε hε
   refine ⟨N, fun n hn => ?_⟩
-  have hdist := hN n hn
-  rw [dist_eq_norm] at hdist
-  rw [Real.dist_eq]
-  calc |u n x - e x| = |(u n - e) x| := by simp [ContinuousMap.sub_apply]
-    _ ≤ ‖u n - e‖ := by rw [← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm _ _
-    _ < ε := hdist
+  exact (ContinuousMap.dist_apply_le_dist (f := u n) (g := e) x).trans_lt (hN n hn)
 
 /-- **Positive linear operators are monotone.** Let $L$ be a real-linear operator on
 $C([0, 1], \mathbb{R})$ that is positive: $(L f)(x) \ge 0$ for all $x \in [0, 1]$ whenever
@@ -176,6 +171,14 @@ theorem abs_sub_le_add_sq {f : C(I, ℝ)} {x : I} {δ ε C : ℝ} (hδ : 0 < δ)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (le_of_lt hδ) hlt 2) hC0
     linarith
 
+/-- For real numbers $K \ge 0$, $S \ge 0$ and $\varepsilon$ with
+$S < \varepsilon / (K + 1)$, we have $K S < \varepsilon$. -/
+private theorem mul_lt_of_lt_div_succ {K S ε : ℝ} (hK : 0 ≤ K) (hS : 0 ≤ S)
+    (h : S < ε / (K + 1)) : K * S < ε := by
+  have hK1 : 0 < K + 1 := by linarith
+  calc K * S ≤ (K + 1) * S := mul_le_mul_of_nonneg_right (by linarith) hS
+    _ < ε := (lt_div_iff₀' hK1).mp h
+
 /-- **Korovkin's theorem.** Write $e_0$, $e_1$ and $e_2$ for the functions $x \mapsto 1$,
 $x \mapsto x$ and $x \mapsto x^2$ in $C([0, 1], \mathbb{R})$.
 Let $(L_n)_{n \in \mathbb{N}}$ be real-linear operators on $C([0, 1], \mathbb{R})$, each
@@ -225,19 +228,15 @@ theorem korovkin {L : ℕ → C(I, ℝ) →ₗ[ℝ] C(I, ℝ)}
     have hx2 : (x : ℝ) ^ 2 ≤ 1 := by nlinarith [hx.1, hx.2, sq_nonneg ((x : ℝ) - 1)]
     -- Test-function errors at the point `x`.
     have hA : |(L n 1) x - 1| ≤ ‖L n 1 - 1‖ := by
-      calc |(L n 1) x - 1| = |(L n 1 - 1) x| := by simp [ContinuousMap.sub_apply]
-        _ ≤ ‖L n 1 - 1‖ := by rw [← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm _ _
+      simpa [Real.dist_eq, dist_eq_norm] using
+        ContinuousMap.dist_apply_le_dist (f := L n 1) (g := 1) x
     have hB : |(L n korovkinId) x - (x : ℝ)| ≤ ‖L n korovkinId - korovkinId‖ := by
-      calc |(L n korovkinId) x - (x : ℝ)| = |(L n korovkinId - korovkinId) x| := by
-            simp [ContinuousMap.sub_apply]
-        _ ≤ ‖L n korovkinId - korovkinId‖ := by
-          rw [← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm _ _
+      simpa [Real.dist_eq, dist_eq_norm] using
+        ContinuousMap.dist_apply_le_dist (f := L n korovkinId) (g := korovkinId) x
     have hD : |(L n korovkinIdSq) x - (x : ℝ) ^ 2| ≤
         ‖L n korovkinIdSq - korovkinIdSq‖ := by
-      calc |(L n korovkinIdSq) x - (x : ℝ) ^ 2| = |(L n korovkinIdSq - korovkinIdSq) x| := by
-            simp [ContinuousMap.sub_apply]
-        _ ≤ ‖L n korovkinIdSq - korovkinIdSq‖ := by
-          rw [← Real.norm_eq_abs]; exact ContinuousMap.norm_coe_le_norm _ _
+      simpa [Real.dist_eq, dist_eq_norm] using
+        ContinuousMap.dist_apply_le_dist (f := L n korovkinIdSq) (g := korovkinIdSq) x
     have hA0 : 0 ≤ (L n 1) x := hpos n 1 (fun y => by simp) x
     have hA1 : (L n 1) x ≤ 1 + ‖L n 1 - 1‖ := by
       have := le_of_abs_le hA
@@ -394,26 +393,10 @@ theorem korovkin {L : ℕ → C(I, ℝ) →ₗ[ℝ] C(I, ℝ)}
       rw [← mul_div_assoc, mul_div_mul_left ε (C + 1) (by norm_num)]
     linarith [hd1, h6, ha2, ht]
   have hCterm : C * (‖L n korovkinIdSq - korovkinIdSq‖ +
-      2 * ‖L n korovkinId - korovkinId‖ + ‖L n 1 - 1‖) < ε := by
-    have hle : C * (‖L n korovkinIdSq - korovkinIdSq‖ +
-        2 * ‖L n korovkinId - korovkinId‖ + ‖L n 1 - 1‖) ≤
-        (C + 1) * (‖L n korovkinIdSq - korovkinIdSq‖ +
-          2 * ‖L n korovkinId - korovkinId‖ + ‖L n 1 - 1‖) := by
-      apply mul_le_mul_of_nonneg_right (by linarith [hC0]) (by positivity)
-    have hlt : (C + 1) * (‖L n korovkinIdSq - korovkinIdSq‖ +
-        2 * ‖L n korovkinId - korovkinId‖ + ‖L n 1 - 1‖) < (C + 1) * (ε / (C + 1)) :=
-      mul_lt_mul_of_pos_left hsum hK
-    have hcan : (C + 1) * (ε / (C + 1)) = ε := by
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ (ne_of_gt hK)]
-    linarith
-  have hfterm : ‖f‖ * ‖L n 1 - 1‖ < ε := by
-    have hle : ‖f‖ * ‖L n 1 - 1‖ ≤ (‖f‖ + 1) * ‖L n 1 - 1‖ := by
-      apply mul_le_mul_of_nonneg_right (by linarith [norm_nonneg f]) (norm_nonneg _)
-    have hlt : (‖f‖ + 1) * ‖L n 1 - 1‖ < (‖f‖ + 1) * (ε / (‖f‖ + 1)) :=
-      mul_lt_mul_of_pos_left ha3 hM
-    have hcan : (‖f‖ + 1) * (ε / (‖f‖ + 1)) = ε := by
-      rw [← mul_div_assoc, mul_div_cancel_left₀ _ (ne_of_gt hM)]
-    linarith
+      2 * ‖L n korovkinId - korovkinId‖ + ‖L n 1 - 1‖) < ε :=
+    mul_lt_of_lt_div_succ hC0 (by positivity) hsum
+  have hfterm : ‖f‖ * ‖L n 1 - 1‖ < ε :=
+    mul_lt_of_lt_div_succ (norm_nonneg f) (norm_nonneg _) ha3
   have hmain := hnorm n
   rw [dist_eq_norm]
   have hε4 : 4 * ε = η := by rw [hεdef]; ring

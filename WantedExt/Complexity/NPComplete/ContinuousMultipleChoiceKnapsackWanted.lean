@@ -20,10 +20,9 @@ doi:10.15807/jorsj.23.28.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.Order.Field.Rat
+public import CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackDefs
 
 @[expose] public section
 
@@ -49,46 +48,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the blocks `U₁, …, Uₘ` of the partition, each a list of (size, value) pairs,
-then the bounds `B` and `K`. -/
-abbrev ContinuousMultipleChoiceKnapsackInstance := List (List (ℕ × ℕ)) × ℕ × ℕ
+/-- **CONTINUOUS MULTIPLE CHOICE KNAPSACK belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted continuousMultipleChoiceKnapsack_mem_NP :
+    continuousMultipleChoiceKnapsackDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every block is nonempty, every size and value is positive,
-and `B` and `K` are positive. -/
-def WellFormed (i : ContinuousMultipleChoiceKnapsackInstance) : Prop :=
-  (∀ g ∈ i.1, g ≠ [] ∧ ∀ u ∈ g, 0 < u.1 ∧ 0 < u.2) ∧ 0 < i.2.1 ∧ 0 < i.2.2
+/-- **SAT reduces to CONTINUOUS MULTIPLE CHOICE KNAPSACK.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- One element `uᵢ` is chosen from each block `Uᵢ`, with rational weights `0 ≤ rᵢ ≤ 1`, such
-that `∑ rᵢ s(uᵢ) ≤ B` and `∑ rᵢ v(uᵢ) ≥ K`. -/
-def ContinuousMultipleChoiceKnapsackFeasible (i : ContinuousMultipleChoiceKnapsackInstance) :
-    Prop :=
-  ∃ choice : List (ℕ × ℕ), List.Forall₂ (fun u g => u ∈ g) choice i.1 ∧
-    ∃ r : List ℚ, r.length = choice.length ∧ (∀ q ∈ r, 0 ≤ q ∧ q ≤ 1) ∧
-      (List.zipWith (fun q u => q * (u.1 : ℚ)) r choice).sum ≤ (i.2.1 : ℚ) ∧
-      (i.2.2 : ℚ) ≤ (List.zipWith (fun q u => q * (u.2 : ℚ)) r choice).sum
-
-open Classical in
-/-- CONTINUOUS MULTIPLE CHOICE KNAPSACK as a decision problem over bitstrings. -/
-noncomputable def continuousMultipleChoiceKnapsackDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ContinuousMultipleChoiceKnapsackInstance) x with
-  | some i => decide (WellFormed i ∧ ContinuousMultipleChoiceKnapsackFeasible i)
-  | none => false
-
-/-- **CONTINUOUS MULTIPLE CHOICE KNAPSACK is NP-complete.** Source: Garey and Johnson (1979),
-[MP11]; Ibaraki (1980). -/
-public theorem_wanted continuousMultipleChoiceKnapsack_npComplete :
-    continuousMultipleChoiceKnapsackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L continuousMultipleChoiceKnapsackDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP11]; Ibaraki (1980). -/
+public theorem_wanted satDec_polyManyOneRed_continuousMultipleChoiceKnapsack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec continuousMultipleChoiceKnapsackDec
 
 end MetaMathlibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsack

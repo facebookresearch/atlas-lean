@@ -38,6 +38,20 @@ open Finset StatMech.Onsager.BaseCase StatMech.Onsager.NoDoubleWind StatMech.Ons
 
 variable {n : ℕ} [NeZero n]
 
+/-- If a count `c` equals the number of entries equal to `1` among the parities `a, a, a, a + 1`
+  in `ZMod 2` (three equal parities and one odd one out), then its corner weight is `1` if the odd
+  one out `a + 1` is `1` and `-1` otherwise. -/
+private theorem cornerWeight_of_odd_one_out {c : ℕ} (a : ZMod 2)
+    (hcc : (c : ℤ) = (if a = 1 then (1 : ℤ) else 0) + (if a = 1 then 1 else 0)
+      + (if a = 1 then 1 else 0) + (if a + 1 = 1 then 1 else 0)) :
+    cornerWeight c = if a + 1 = 1 then (1 : ℤ) else -1 := by
+  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) a with rfl | rfl
+  all_goals
+    norm_num at hcc
+    norm_cast at hcc
+    rw [hcc]
+    decide
+
 /-- At a left turn made of a north step followed by a west step, the corner weight of the interior
   is `1` if the cell to the left of the walk is inside and `-1` otherwise. -/
 theorem cornerWeight_leftTurn_W (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
@@ -125,30 +139,8 @@ theorem cornerWeight_leftTurn_W (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (
   rw [hcorner]
   change cornerWeight (cornerCount (interiorCells d hclosed) (pos d (i + 1)))
       = if rayParity d (vx - 1) (vy - 1) = 1 then (1 : ℤ) else -1
-  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx vy) with h0 | h1
-  · have e1 : rayParity d (vx - 1) vy = 0 := by rw [hNW, h0]
-    have e2 : rayParity d vx (vy - 1) = 0 := by rw [hSE, h0]
-    have e3 : rayParity d (vx - 1) (vy - 1) = 1 := by rw [hSW, hSE, h0]; decide
-    have hccn : cornerCount (interiorCells d hclosed) (pos d (i + 1)) = 1 := by
-      have hz : (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ) = 1 := by
-        rw [hcc, h0, e1, e2, e3]
-        simp only [ite_eq_right (show ¬((0 : ZMod 2) = 1) from by decide)]
-        norm_num
-      exact_mod_cast hz
-    rw [hccn, e3]
-    simp only
-    decide
-  · have e1 : rayParity d (vx - 1) vy = 1 := by rw [hNW, h1]
-    have e2 : rayParity d vx (vy - 1) = 1 := by rw [hSE, h1]
-    have e3 : rayParity d (vx - 1) (vy - 1) = 0 := by rw [hSW, hSE, h1]; decide
-    have hccn : cornerCount (interiorCells d hclosed) (pos d (i + 1)) = 3 := by
-      have hz : (cornerCount (interiorCells d hclosed) (pos d (i + 1)) : ℤ) = 3 := by
-        rw [hcc, h1, e1, e2, e3]
-        simp only [ite_eq_right (show ¬((0 : ZMod 2) = 1) from by decide)]
-        norm_num
-      exact_mod_cast hz
-    rw [hccn, e3]
-    simp only [ite_eq_right (show ¬((0 : ZMod 2) = 1) from by decide)]
-    decide
+  rw [hSW, hSE]
+  rw [hNW, hSW, hSE] at hcc
+  exact cornerWeight_of_odd_one_out (rayParity d vx vy) hcc
 
 end StatMech.Onsager.LeftCornerW

@@ -200,26 +200,18 @@ theorem exists_multiplier_of_slater [AddCommGroup E] [Module ℝ E]
     have := hφA _ (hA_mem x hx)
     rwa [hdecomp] at this
   -- Nonnegativity of the coefficients, from the upward closedness of `A`.
-  have hν_nonneg : 0 ≤ ν := by
-    intro i
-    refine nonneg_of_forall_le_add_mul (K := ∑ j, f j x₀ * ν j + f₀ x₀ * μ₀) (u := u) ?_
-    intro r hr
-    have hmem : ((fun j => f j x₀ + if j = i then r else 0, f₀ x₀) : (ι → ℝ) × ℝ) ∈ A := by
-      refine ⟨x₀, hx₀D, fun j => ?_, le_rfl⟩
-      change f j x₀ ≤ f j x₀ + if j = i then r else 0
-      split_ifs <;> simp [hr]
+  have hφ_nonneg_on_cone : ∀ (v : ι → ℝ) (t : ℝ), 0 ≤ v → 0 ≤ t → 0 ≤ φ (v, t) := by
+    intro v t hv ht
+    let q₀ : (ι → ℝ) × ℝ := (fun j => f j x₀, f₀ x₀)
+    refine nonneg_of_forall_le_add_mul (K := φ q₀) (u := u) fun r hr => ?_
+    have hmem : q₀ + r • (v, t) ∈ A := by
+      refine ⟨x₀, hx₀D, fun j => ?_, ?_⟩
+      · simpa [q₀] using mul_nonneg hr (hv j)
+      · simpa [q₀] using mul_nonneg hr ht
     have := hφA _ hmem
-    rw [hdecomp] at this
-    simpa [add_mul, Finset.sum_add_distrib, ite_mul, add_assoc, add_comm, add_left_comm]
-      using this
-  have hμ₀_nonneg : 0 ≤ μ₀ := by
-    refine nonneg_of_forall_le_add_mul (K := ∑ j, f j x₀ * ν j + f₀ x₀ * μ₀) (u := u) ?_
-    intro r hr
-    have hmem : ((fun j => f j x₀, f₀ x₀ + r) : (ι → ℝ) × ℝ) ∈ A :=
-      ⟨x₀, hx₀D, fun _ => le_rfl, by linarith⟩
-    have := hφA _ hmem
-    rw [hdecomp] at this
-    linarith
+    rwa [map_add, map_smul, smul_eq_mul] at this
+  have hν_nonneg : 0 ≤ ν := fun i => hφ_nonneg_on_cone (Pi.single i 1) 0 (by simp) le_rfl
+  have hμ₀_nonneg : 0 ≤ μ₀ := hφ_nonneg_on_cone 0 1 le_rfl zero_le_one
   -- `μ₀ p ≤ u`, by letting points of `C` tend to `(0, p)`.
   have hμ₀p : μ₀ * p ≤ u := by
     refine le_of_forall_sub_mul_lt (b := ∑ i, ν i + μ₀)

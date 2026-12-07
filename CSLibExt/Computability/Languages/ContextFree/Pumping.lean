@@ -496,6 +496,15 @@ private theorem Ancestor.map_B_updateList {A : g.NT} {w : List T}
     ← List.attach_map_val (f := Ancestor.B)]
   congr 1
 
+/-- If every production output has length at most `R`, and a single
+nonterminal yields `w` through a derivation forest of height at most `n`
+with `n ≤ N`, then `|w| ≤ (max 2 R) ^ N`. -/
+private theorem length_le_pow_of_yieldsH_singleton {R : ℕ}
+    (hR : ∀ r ∈ g.rules, r.output.length ≤ R) {A : g.NT} {w : List T}
+    {n N : ℕ} (h : YieldsH g [Symbol.nonterminal A] w n) (hn : n ≤ N) :
+    w.length ≤ (max 2 R) ^ N := by
+  simpa only [List.length_singleton, one_mul] using (List.length_le_of_yieldsH hR (h.mono hn))
+
 /-- Second phase of the pumping argument: with at most `card + 1`
 levels left, recording ancestors forces a repetition. -/
 private theorem pump_aux_phase2 (hred : IsReduced g) {R : ℕ}
@@ -540,11 +549,8 @@ private theorem pump_aux_phase2 (hred : IsReduced g) {R : ℕ}
         have h := e.eqDown
         rwa [hweq] at h
       refine ⟨e.U, e.v, w, e.y, e.Z, hRoot, hgrowth e hepath, ?_, ?_⟩
-      · have hb := List.length_le_of_yieldsH hR e.hYHe
-        simp only [List.length_singleton, one_mul] at hb
-        rw [← hDown]
-        exact le_trans hb (Nat.pow_le_pow_right
-          (by have := Nat.le_max_left 2 R; omega) (hhe e hepath))
+      · rw [← hDown]
+        exact length_le_pow_of_yieldsH_singleton hR e.hYHe (hhe e hepath)
       · intro i
         simpa [List.append_assoc] using
           hroot _ (hself.iterate (Yields.of_yieldsH hY) i)
@@ -691,36 +697,25 @@ theorem IsContextFree.pumping {L : Language T} (hL : L.IsContextFree) :
   obtain ⟨g, rfl⟩ := hL
   obtain ⟨g', hlang, hne, hunit⟩ := exists_reduced_grammar g
   obtain ⟨R, hR⟩ := exists_output_length_le g'
-  refine ⟨(max 2 R) ^ ((grammarNTs g').card + 1), ?_, ?_⟩
-  · exact Nat.pow_pos (by have := Nat.le_max_left 2 R; omega)
+  have hpos : 0 < (max 2 R) ^ ((grammarNTs g').card + 1) :=
+    Nat.pow_pos (lt_max_of_lt_left Nat.two_pos)
+  refine ⟨(max 2 R) ^ ((grammarNTs g').card + 1), hpos, ?_⟩
   · intro w hw hlen
     have hwne : w ≠ [] := by
       rintro rfl
       simp only [List.length_nil] at hlen
-      have hpos : 0 < (max 2 R) ^ ((grammarNTs g').card + 1) :=
-        Nat.pow_pos (by have := Nat.le_max_left 2 R; omega)
       omega
     have hw' : w ∈ g'.language := (hlang w).mpr ⟨hw, hwne⟩
     obtain ⟨k, hY, hmin⟩ :=
       exists_minimal_yieldsH (mem_language_iff_yields.mp hw')
     have hk : (grammarNTs g').card + 1 ≤ k := by
       by_contra hlt
-      have hlenle : w.length ≤ (max 2 R) ^ k := by
-        have hle := List.length_le_of_yieldsH (g := g') hR hY
-        simpa using hle
-      have hB : 0 < max 2 R := by have := Nat.le_max_left 2 R; omega
-      have h1 : (max 2 R) ^ k ≤ (max 2 R) ^ (grammarNTs g').card :=
-        Nat.pow_le_pow_right hB (by omega)
-      have h2 : (max 2 R) ^ (grammarNTs g').card <
-          (max 2 R) ^ ((grammarNTs g').card + 1) := by
-        rw [pow_succ]
-        have hpos : 0 < (max 2 R) ^ (grammarNTs g').card :=
-          Nat.pow_pos hB
-        have h3 : (max 2 R) ^ (grammarNTs g').card * 1 <
-            (max 2 R) ^ (grammarNTs g').card * max 2 R :=
-          (Nat.mul_lt_mul_left hpos).mpr (by
-            have := Nat.le_max_left 2 R; omega)
-        rwa [mul_one] at h3
+      have hlenle : w.length ≤ (max 2 R) ^ (grammarNTs g').card :=
+        length_le_pow_of_yieldsH_singleton hR hY (by omega)
+      have hstrict : (max 2 R) ^ (grammarNTs g').card <
+          (max 2 R) ^ ((grammarNTs g').card + 1) :=
+        Nat.pow_lt_pow_right (lt_max_of_lt_left Nat.one_lt_two)
+          (Nat.lt_succ_self _)
       omega
     obtain ⟨u, v, x, y, z, hsplit, hvy, hvxy, hpump⟩ :=
       pump_aux_phase1 (S := g'.initial) (W := w)

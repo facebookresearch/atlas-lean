@@ -95,27 +95,19 @@ theorem sub_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜} {u : ℕ �
     (hu : ∀ n, T (u n) = lam n • u n) {n : ℕ} {y : E}
     (hy : y ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1))) :
     T y - lam n • y ∈ Submodule.span 𝕜 (u '' Set.Iio n) := by
-  induction hy using Submodule.span_induction with
-  | mem x hx =>
-      obtain ⟨i, hi, rfl⟩ := hx
-      by_cases hi_eq : i = n
-      · rw [hi_eq, hu n, sub_self]
-        exact Submodule.zero_mem _
-      · have hi_lt : i < n :=
-          lt_of_le_of_ne (Nat.lt_succ_iff.mp (Set.mem_Iio.mp hi)) hi_eq
-        have hmem : u i ∈ Submodule.span 𝕜 (u '' Set.Iio n) :=
-          Submodule.subset_span ⟨i, Set.mem_Iio.mpr hi_lt, rfl⟩
-        rw [hu i, ← sub_smul]
-        exact Submodule.smul_mem _ _ hmem
-  | zero =>
-      rw [map_zero, smul_zero, sub_zero]
-      exact Submodule.zero_mem _
-  | add x y _ _ hx hy =>
-      rw [map_add, smul_add, add_sub_add_comm]
-      exact Submodule.add_mem _ hx hy
-  | smul a x _ hx =>
-      rw [map_smul, smul_comm (lam n) a x, ← smul_sub]
-      exact Submodule.smul_mem _ _ hx
+  refine (Submodule.image_span_subset (T.toLinearMap - lam n • LinearMap.id)
+    (u '' Set.Iio (n + 1)) (Submodule.span 𝕜 (u '' Set.Iio n))).2 ?_ ⟨y, hy, rfl⟩
+  rintro x ⟨i, hi, rfl⟩
+  show T (u i) - lam n • u i ∈ Submodule.span 𝕜 (u '' Set.Iio n)
+  by_cases hi_eq : i = n
+  · rw [hi_eq, hu n, sub_self]
+    exact Submodule.zero_mem _
+  · have hi_lt : i < n :=
+      lt_of_le_of_ne (Nat.lt_succ_iff.mp (Set.mem_Iio.mp hi)) hi_eq
+    have hmem : u i ∈ Submodule.span 𝕜 (u '' Set.Iio n) :=
+      Submodule.subset_span ⟨i, Set.mem_Iio.mpr hi_lt, rfl⟩
+    rw [hu i, ← sub_smul]
+    exact Submodule.smul_mem _ _ hmem
 
 /-- **Invariance of spans of eigenvectors.** Let $E$ be a normed space over
 $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $T$ be a bounded linear operator on $E$, and let
@@ -126,20 +118,12 @@ theorem map_mem_span_prefix {T : E →L[𝕜] E} {lam : ℕ → 𝕜} {u : ℕ �
     (hu : ∀ n, T (u n) = lam n • u n) {n : ℕ} {y : E}
     (hy : y ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1))) :
     T y ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1)) := by
-  induction hy using Submodule.span_induction with
-  | mem x hx =>
-      obtain ⟨i, hi, rfl⟩ := hx
-      rw [hu i]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
-  | zero =>
-      rw [map_zero]
-      exact Submodule.zero_mem _
-  | add x y _ _ hx hy =>
-      rw [map_add]
-      exact Submodule.add_mem _ hx hy
-  | smul a x _ hx =>
-      rw [map_smul]
-      exact Submodule.smul_mem _ _ hx
+  refine (Submodule.image_span_subset T.toLinearMap (u '' Set.Iio (n + 1))
+    (Submodule.span 𝕜 (u '' Set.Iio (n + 1)))).2 ?_ ⟨y, hy, rfl⟩
+  rintro x ⟨i, hi, rfl⟩
+  show T (u i) ∈ Submodule.span 𝕜 (u '' Set.Iio (n + 1))
+  rw [hu i]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, hi, rfl⟩)
 
 /-- **Riesz separation for nested spans.** Let $E$ be a normed space over
 $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $(u_n)_{n \in \mathbb{N}}$ be vectors in $E$, and
@@ -157,7 +141,7 @@ theorem exists_unit_vector_far {u : ℕ → E}
   set P : Submodule 𝕜 E := Submodule.span 𝕜 (u '' Set.Iio n) with hP
   have hPfin : (u '' Set.Iio n).Finite := (Set.finite_Iio n).image u
   have : FiniteDimensional 𝕜 P := FiniteDimensional.span_of_finite 𝕜 hPfin
-  have hclosed : IsClosed (P : Set E) := Submodule.closed_of_finiteDimensional P
+  have hclosed : IsClosed (P : Set E) := Submodule.isClosed_of_finiteDimensional P
   have hd : 0 < Metric.infDist (u n) (P : Set E) :=
     (hclosed.notMem_iff_infDist_pos ⟨0, P.zero_mem⟩).mp (hnotmem n)
   obtain ⟨z, hz, hdist⟩ := (Metric.infDist_lt_iff ⟨0, P.zero_mem⟩).mp

@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [Unique complex-balanced equilibrium of a deficiency-zero network](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-deficiency.md)
+- [Unique complex-balanced equilibrium of a deficiency-zero network](../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-deficiency.md)
 
 ## Expansion
 

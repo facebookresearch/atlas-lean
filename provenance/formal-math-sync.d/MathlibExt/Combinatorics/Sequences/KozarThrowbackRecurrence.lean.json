@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Sequences/KozarThrowbackRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee0d5a713ad2dd6bb0e21d0d0185ac5a16331f97b5d01c086001e9f9b5236146", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6bdfe90c8de38f5e38d9b690ff7462acc77a1c88f5dccd7aea1fb9284a3d2cd7"}
+  ]
+}
