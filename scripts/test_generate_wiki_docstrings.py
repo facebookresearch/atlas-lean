@@ -316,6 +316,7 @@ class SafeMathMarkdown(unittest.TestCase):
         page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
         self.assertEqual(publishable_article(page)[1], ())
 
+
 class NameTitle(unittest.TestCase):
     """A page whose docstring opens with no bold title takes its title from its declaration's name."""
 
@@ -340,34 +341,49 @@ class NameTitle(unittest.TestCase):
             "MathlibExt.Analysis.ZhaoBound.Statement_refuted": "Negation of Zhao Bound",
             "MathlibExt.Analysis.TwoPartWanted.conjecture_two_holds": "Two Part (conjecture two)",
             "MathlibExt.Analysis.TwoPartWanted.question2_refuted": "Negation of Two Part (question 2)",
+            "MathlibExt.Analysis.TwoPartWanted.conjectureII_refuted": "Negation of Two Part (conjecture ii)",
             "conjecture_refuted": "Negation of Conjecture",  # no namespace to stand for it
         })
 
-    def test_a_number_is_split_from_the_word_before_it_but_not_from_a_short_one(self) -> None:
+    def test_a_remainder_that_only_starts_like_a_generic_one_is_its_own(self) -> None:
+        self.check({
+            "Ext.ZWanted.statement_of_bound_holds": "Statement of bound",
+            "Ext.ZWanted.problem2017Bound_refuted": "Negation of Problem 2017 Bound",
+            "Ext.ZWanted.conjectureWeak_holds": "Conjecture Weak",
+            "Ext.ZWanted.mainClaim_holds": "Main Claim",
+        })
+
+    def test_a_number_is_split_from_a_word_but_not_from_a_code(self) -> None:
         self.check({
             "Ext.ErdosProblem960Question2Wanted.conjecture_refuted": "Negation of Erdos Problem 960 Question 2",
             "Ext.LittlewoodL1ConjectureWanted.conjecture_holds": "Littlewood L1 Conjecture",
             "Ext.OeisA357513Wanted.a357513_supercongruence_holds": "A357513 supercongruence",
             "Ext.Groups.mathieu23Construction_holds": "Mathieu 23 Construction",
+            "Ext.Groups.finitelyManyPSL2_holds": "Finitely Many PSL2",
+            "Ext.AMR22Problem2017Wanted.conjecture_refuted": "Negation of AMR22 Problem 2017",
         })
 
-    def test_a_claim_beside_its_own_proposition_is_marked(self) -> None:
+    def test_a_claim_beside_its_own_proposition_repeats_its_title(self) -> None:
         # `X_holds` in a module that also declares `X` (the proposition it asserts, whose page is "X"), in any
-        # namespace, is "X (claim)"; its negation and a generic remainder need no mark.
-        declared = {"fourPropAll", "fourPropAll_holds", "conjecture", "conjecture_holds"}
+        # namespace, is "X (claim)", with X's title exactly; its negation and a generic remainder need no mark.
+        declared = {"fourPropAll", "fourPropAll_holds", "conjecture", "conjecture_holds", "Mathieu23Polynomial"}
         self.check({
             "Ext.ConvWanted.fourPropAll_holds": "Four Prop All (claim)",
             "Ext.ConvWanted.fourPropAll_refuted": "Negation of Four Prop All",
             "Ext.KotheConjectureWanted.conjecture_holds": "Kothe Conjecture",
+            "Ext.InverseGaloisWanted.Mathieu23Polynomial_holds": "Mathieu23 Polynomial (claim)",
         }, declared)
         self.check({"Ext.OtherWanted.fourPropAll_holds": "Four Prop All"}, {"fourPropAll_holds"})
 
     def test_a_title_repeating_its_folder_is_a_claim(self) -> None:
+        folder = ("Oeis A113255", "Erdos Problem920")
         self.check({
             "Ext.OeisA113255Wanted.conjecture_holds": "Oeis A113255 (claim)",
             "Ext.OeisA113255Wanted.conjecture_refuted": "Negation of Oeis A113255",
             "Ext.OeisA113255Wanted.square_terms_holds": "Square terms",
-        }, folder=("Oeis A113255", "OEIS A113255 square terms"))
+            "Ext.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920 (claim)",
+            "Ext.OEISWanted.oeis_a113255_holds": "Oeis a113255 (claim)",
+        }, folder=folder)
 
     def test_other_names_are_humanized_as_before(self) -> None:
         for name in ("plain_statement", "refuted_count", "holds_of_le", "holds", "refuted", "_holds", "_refuted",

@@ -809,32 +809,38 @@ def humanize(name: str) -> str:
 # the namespace, the problem it states, instead; a numbered one keeps its number.
 GENERIC_REMAINDER = re.compile(r"(?i:conjecture|statement|claim|question|problem|hypothesis|theorem|result|answer)"
                                r"(?P<which>\d+|_(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[ivx]+|[a-c])"
-                               r"|One|Two|Three|Four|Five)?")
+                               r"|One|Two|Three|Four|Five|[IVX]+)?")
 
 
 def name_title(short: str, name: str = "", declared=(), folder: tuple[str, ...] = ()) -> str:
-    """The title a declaration's page takes from its name, when its docstring opens with no bold title. A name that
-    gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict: the negation
-    of X, or X itself, as "X (claim)" when its module also declares an X (in *declared*, the last name components of
-    the module's declarations), the proposition it asserts, whose own page is "X". When X names nothing of its own (`conjecture_holds`), the namespace of the full
+    """The title a declaration's page takes from its name, when its docstring opens with no bold title.
+
+    A name that gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict:
+    the negation of X, or X itself. When X names nothing of its own (`conjecture_holds`), the namespace of the full
     *name* stands for it, less a trailing `Wanted`: `KotheConjectureWanted.conjecture_refuted` gives "Negation of Kothe
-    Conjecture". Such a title splits a number from the word before it ("Erdos Problem 920"), and is a claim too when
-    it would repeat its folder's own title, one of *folder*."""
+    Conjecture". Otherwise `X_holds` is "X (claim)" when its module also declares an X (in *declared*, the last name
+    components of the module's declarations), the proposition it asserts, whose own page "X" it then repeats exactly.
+    Other titles split a number from the word before it ("Erdos Problem 920", but "PSL2", "L1"), and one that would
+    repeat its folder's own title (one of *folder*, spaces and case aside) is a claim too."""
     def spaced(text: str) -> str:
-        return re.sub(r"(?<=[A-Za-z]{3})(?=\d)", " ", humanize(text))
+        return re.sub(r"(?<=[A-Za-z]{2}[a-z])(?=\d)", " ", humanize(text))
+
+    def key(text: str) -> str:
+        return "".join(text.split()).casefold()
 
     for suffix, prefix in (("_refuted", "Negation of "), ("_holds", "")):
         rest = short.removesuffix(suffix)
         if rest == short or not humanize(rest):
             continue
         parts = name.split(".")
-        here = parts[-1] == short and len(parts) > 1
-        space = spaced(parts[-2].removesuffix("Wanted")) if here else ""
+        space = spaced(parts[-2].removesuffix("Wanted")) if len(parts) > 1 else ""
         if space and (generic := GENERIC_REMAINDER.fullmatch(rest)):
             title = prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
+        elif not prefix and rest in declared:
+            return humanize(rest) + " (claim)"
         else:
-            title = prefix + spaced(rest) + (" (claim)" if rest in declared and not prefix else "")
-        return title + (" (claim)" if title.casefold() in {f.casefold() for f in folder} else "")
+            title = prefix + spaced(rest)
+        return title + (" (claim)" if key(title) in {key(f) for f in folder} else "")
     return humanize(short)
 
 
