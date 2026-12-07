@@ -19,8 +19,8 @@ namespace Cslib
 /-- A **history-constrained system** on a finite alphabet `Symbol` consists of a labelled
 transition system (whose state type need not be finite), an initial state, and a guard language
 of finite words for each transition. The guard assignment is total on triples; values on
-triples that are not transitions are ignored. A transition can be taken only if its guard
-contains the prefix read *before* taking that transition.
+triples that are not transitions are ignored. A step requires an underlying edge whose guard
+contains the prefix read *before* the current label is consumed.
 
 Source: L. B. Kuijer, D. Purser, H. Sinclair-Banks and P. Totzke, *History-Constrained Systems*,
 FM 2026, §2 (arXiv:2602.18143v2). -/
@@ -33,9 +33,10 @@ namespace HistoryConstrainedSystem
 
 variable {State Symbol : Type*} [Finite Symbol]
 
-/-- From a current state with an already-read prefix, follow a list of labels with a list of
-successor states. At each step check the guard against the prefix without the current label;
-append that label only after the step. The two lists must end together. -/
+/-- Follow a list of labels and a list of successor states from a current state and prefix.
+Each step needs an underlying edge to the specified successor and a guard containing the
+prefix *before* the current label. Only then append the label, preserving the order of the
+prefix. The two lists must end together. This is the step rule of Kuijer et al., §2. -/
 def RunsFrom (H : HistoryConstrainedSystem State Symbol) :
     State → List Symbol → List Symbol → List State → Prop
   | _, _, [], [] => True
@@ -45,37 +46,46 @@ def RunsFrom (H : HistoryConstrainedSystem State Symbol) :
   | _, _, _, _ => False
 
 /-- A run of the system starts at its initial state with empty prefix. The state list records
-one destination per input label, excluding the initial state. -/
+one destination per input label, excluding the initial state. The empty word has the run with
+no successor states. -/
 def Runs (H : HistoryConstrainedSystem State Symbol) (word : List Symbol)
     (states : List State) : Prop :=
   H.RunsFrom H.initial [] word states
 
-/-- A word is accepted if some run meets the underlying automaton's acceptance condition.
-That condition sees the input word and the entire run of states, including the initial state.
-For example, a final-state condition can check membership of the last state in its final set. -/
+/-- A word is accepted if some guarded run meets the underlying automaton's acceptance
+condition supplied by the caller. The condition receives the word and the full ordered state
+path, including the initial state. On the empty word it receives `[]` and `[H.initial]`.
+For example, a final-state condition can check membership of the last state in its final set.
+See Kuijer et al., §2. -/
 def Accepts (H : HistoryConstrainedSystem State Symbol)
     (accepting : List Symbol → List State → Prop) (word : List Symbol) : Prop :=
   ∃ states, H.Runs word states ∧ accepting word (H.initial :: states)
 
-/-- The language consists of the words having an accepting run. -/
+/-- The language consists of the words having an accepting guarded run for the supplied
+acceptance condition. -/
 def language (H : HistoryConstrainedSystem State Symbol)
     (accepting : List Symbol → List State → Prop) : Set (List Symbol) :=
   {word | H.Accepts accepting word}
 
-/-- The emptiness problem asks whether the accepted language contains no word. -/
+/-- The proposition that the accepted language is empty for the supplied acceptance condition.
+This is the property asked about by the emptiness problem (Kuijer et al., §2), not a decision
+procedure. -/
 def IsEmpty (H : HistoryConstrainedSystem State Symbol)
     (accepting : List Symbol → List State → Prop) : Prop :=
   H.language accepting = ∅
 
-/-- Determinism concerns the underlying system, not just the moves allowed by the guards:
-from a state, each label has at most one destination. It does not require a total transition. -/
-def IsDeterministic (H : HistoryConstrainedSystem State Symbol) : Prop :=
-  ∀ s a t u, H.lts.Tr s a t → H.lts.Tr s a u → t = u
+/-- Determinism of the underlying labelled transition system: from a state, each label has at
+most one destination, regardless of guards. It does not require a total transition relation.
+This is `LTS.Deterministic` applied to the underlying system. -/
+abbrev IsDeterministic (H : HistoryConstrainedSystem State Symbol) : Prop :=
+  H.lts.Deterministic
 
-/-- Membership in the class `X[Y]`. The underlying initial automaton with its acceptance
-condition satisfies `X`, and each actual transition has a guard in `Y`, the class of languages
-recognized by the allowed guard automata. For DFA[DFA], for instance, `X` selects deterministic
-finite automata and `Y` is the class of languages given by deterministic finite automata. -/
+/-- Membership in `X[Y]` (Kuijer et al., §2). The underlying labelled transition system, its
+initial state and the caller's acceptance condition together satisfy `X`. On every actual
+edge, even an unreachable one, the guard language belongs to `Y`. When `Y` is the class of
+languages recognized by a type of automaton, each edge may use its own recognizer of that type.
+This predicate stores no recognizer presentations: it tests the guard languages themselves,
+and ignores values of the guard assignment on non-edges. -/
 def IsOfClass (H : HistoryConstrainedSystem State Symbol)
     (accepting : List Symbol → List State → Prop)
     (X : LTS State Symbol → State → (List Symbol → List State → Prop) → Prop)
