@@ -244,9 +244,10 @@ example : ι B (map d.hom (diskIso.hom x)) = 2 ∧
 
 example : ι B (map c.hom (diskIso.inv y)) = 2 ∧
     ι F (map (p j₀.1 j₀.2).hom (map (q j₀.1).hom (diskIso.inv y))) = 30 ∧
+    ι F (map (p j₁.1 j₁.2).hom (map (q j₁.1).hom (diskIso.inv y))) = 6 ∧
     ι F (map (p j₂.1 j₂.2).hom (map (q j₂.1).hom (diskIso.inv y))) = 18 :=
   ⟨readDiskBackwardBase, (readDiskBackwardFactor j₀).trans (by decide),
-    (readDiskBackwardFactor j₂).trans (by decide)⟩
+    (readDiskBackwardFactor j₁).trans (by decide), (readDiskBackwardFactor j₂).trans (by decide)⟩
 
 example : ι B (map (b 2).hom (map (q 2).hom (diskIso.inv y))) = 2 := by
   let out := wideRingDiskCone b c q (condition groupedAr)
