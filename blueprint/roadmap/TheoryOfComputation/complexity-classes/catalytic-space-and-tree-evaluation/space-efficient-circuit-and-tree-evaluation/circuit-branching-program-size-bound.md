@@ -7,12 +7,9 @@ constants, with fan-in at most two, has a single equivalent branching program of
 constant gates; the last gate is the designated output. The logarithm is the natural logarithm.
 
 Program size counts all query entries, with the two fixed Boolean exits represented as labels.
-Thus a one-gate input circuit has a program of size one, consistent with `log 1 = 0`; constant
-circuits can have size-zero programs. No lower-size cutoff or regularized logarithm is used.
-`IsModFree` restricts the gate basis to NOT, AND, OR and Boolean constants. Together with
-`IsFanInLeTwo`, this is a standard complete Boolean basis, equivalent up to a constant-factor
-change in circuit size to the sources' fan-in-two full binary Boolean basis. Correctness means
-agreement with the last gate on every input assignment.
+No lower-size cutoff or regularized logarithm is used. `IsModFree` restricts the gate basis to
+NOT, AND, OR and Boolean constants. Correctness means agreement with the last gate on every input
+assignment.
 
 ## Sources
 
