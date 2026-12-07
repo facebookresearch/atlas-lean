@@ -1,3 +1,4 @@
 # Lower Lambert W
 
-Lower real Lambert branch on `[-exp (-1), 0)`, extended by zero elsewhere.
+The lower real Lambert branch `W₋₁`: for `-exp (-1) ≤ x < 0`, the unique `y ≤ -1` with
+`y * exp y = x`; `0` elsewhere.

@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.LambertWFunction
+public import MathlibExt.Analysis.SpecialFunctions.LambertWPrincipalBranch
 public import MathlibExt.Probability.Distributions.Gumbel
 public import CSLibExt.Bioinformatics.Alignment.ScoreSignificance.TwoSequence
 public import Mathlib.Probability.Distributions.Exponential
@@ -24,13 +25,8 @@ namespace WantedExt.Biology.SlowestFirstPassageWanted
 open MeasureTheory ProbabilityTheory Filter Topology Real
 open scoped BigOperators
 
-/-- Principal real Lambert branch on `x > -exp (-1)`, extended by zero elsewhere. -/
-noncomputable def principalLambertW (x : ℝ) : ℝ :=
-  if hx : -exp (-1) < x then
-    (Classical.choose (MetaMathlibExt.existsUnique_lambertMap_preimage x hx).exists).val
-  else 0
-
-/-- Lower real Lambert branch on `[-exp (-1), 0)`, extended by zero elsewhere. -/
+/-- The lower real Lambert branch `W₋₁`: for `-exp (-1) ≤ x < 0`, the unique `y ≤ -1` with
+`y * exp y = x`; `0` elsewhere. -/
 noncomputable def lowerLambertW (x : ℝ) : ℝ :=
   if hx : -exp (-1) ≤ x ∧ x < 0 then
     (Classical.choose
@@ -38,11 +34,12 @@ noncomputable def lowerLambertW (x : ℝ) : ℝ :=
   else 0
 
 /-- The reference centering: `log (AN)` for `p = 0`, and
-`p W₀ ((AN)^(1/p)/p)` or `p W₋₁ ((AN)^(1/p)/p)` for positive or negative `p`.
-For negative `p` the lower-branch formula has its intended meaning eventually in `N`. -/
+`p W₀ ((AN)^(1/p)/p)` or `p W₋₁ ((AN)^(1/p)/p)` for positive or negative `p`, with `W₀` the
+principal branch `MetaMathlibExt.lambertW`. For `p < 0` and `A > 0` the argument lies in
+`(-exp (-1), 0)` for all large `N`. -/
 noncomputable def referenceCenter (A p : ℝ) (N : ℕ) : ℝ :=
   if p = 0 then log (A * N)
-  else if 0 < p then p * principalLambertW ((A * N) ^ (1 / p) / p)
+  else if 0 < p then p * MetaMathlibExt.lambertW ((A * N) ^ (1 / p) / p)
   else p * lowerLambertW ((A * N) ^ (1 / p) / p)
 
 /-- For `k < N`, the `(k+1)`-st slowest of the first `N` observations,
