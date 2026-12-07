@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -48,6 +49,8 @@ theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
+The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -308,28 +311,6 @@ public theorem quasiShuffle_singleton_singleton (a b : ℕ) :
     quasiShuffle (fun a b => [a + b]) [a] [b] = [[a, b], [b, a], [a + b]] := by
   simp [quasiShuffle]
 
-/-- **SZ-qshuffle product.** The SZ-qshuffle product $\text{ш}$ of two words in the letters $p$
-and $y$ is the formal sum of words, counted with multiplicity, defined recursively by
-$\mathbf{1} \mathbin{\text{ш}} w = w \mathbin{\text{ш}} \mathbf{1} = w$ for the empty word
-$\mathbf{1}$, and, for words $u, v$,
-$y u \mathbin{\text{ш}} v = y (u \mathbin{\text{ш}} v)$,
-$p u \mathbin{\text{ш}} y v = y (p u \mathbin{\text{ш}} v)$ and
-$p u \mathbin{\text{ш}} p v = p (u \mathbin{\text{ш}} p v) + p (p u \mathbin{\text{ш}} v) +
-p (u \mathbin{\text{ш}} v)$,
-where a letter in front of a formal sum is prepended to each of its words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the SZ-qshuffle product. -/
-public def szShuffle : List Bool → List Bool → List (List Bool)
-  | [], v => [v]
-  | false :: u, v => (szShuffle u v).map (false :: ·)
-  | true :: u, [] => [true :: u]
-  | true :: u, false :: v => (szShuffle (true :: u) v).map (false :: ·)
-  | true :: u, true :: v =>
-      (szShuffle u (true :: v)).map (true :: ·) ++ (szShuffle (true :: u) v).map (true :: ·) ++
-        (szShuffle u v).map (true :: ·)
-termination_by u v => u.length + v.length
-
 /-- **SZ-qshuffle of $y$ with itself.** The SZ-qshuffle product of the one-letter word $y$ with
 itself is the single word $yy$: $y \mathbin{\text{ш}} y = yy$.
 
@@ -337,18 +318,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of the SZ-qshuffle product. -/
 public theorem szShuffle_y_y : szShuffle [false] [false] = [[false, false]] := by
   simp [szShuffle]
-
-/-- **Schlesinger–Zudilin qMZVs of words.** Write $\zeta_q^{SZ}$ for the Schlesinger–Zudilin qMZV
-of an index of natural numbers. For a word $w$ in the letters $p$ and $y$ with $r$ letters $y$,
-let $k_j$ be the number of letters $p$ between the $(j-1)$-st and the $j$-th letter $y$ of $w$
-(for $j = 1$, before the first $y$); letters $p$ after the last $y$ are ignored. The value of
-$\zeta_q^{SZ}$ on $w$ is $\zeta_q^{SZ}(k_1, \dots, k_r)$. In particular the word
-$p^{k_1} y \cdots p^{k_r} y$ is sent to $\zeta_q^{SZ}(k_1, \dots, k_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the SZ-qshuffle product (ii). -/
-public noncomputable def szQMZVWord (w : List Bool) : ℚ⟦X⟧ :=
-  szQMZV (szIndexOfWordAux 0 w)
 
 /-- **SZ-qMZV of the word of a one-entry index.** Write $\zeta_q^{SZ}$ for the Schlesinger–Zudilin
 qMZV, extended to words in the letters $p$ and $y$ by sending a word to $\zeta_q^{SZ}$ of the
@@ -378,23 +347,6 @@ Article A6, Theorem 2 (`integers-2024-A6-thm-2`). -/
 public theorem_wanted szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
     (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
     szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum
-
-/-- **Shuffle product formula for Schlesinger–Zudilin qMZVs (Singer).** Write $\zeta_q^{SZ}$ for
-the Schlesinger–Zudilin qMZV. Let $u$ and $v$ be finite lists of natural numbers that are
-SZ-admissible, that is, each is empty or has first entry at least $1$, and let $w_u$ and $w_v$
-be their words in the letters $p$ and $y$ (the index $(k_1, \dots, k_r)$ has word
-$p^{k_1} y \cdots p^{k_r} y$). Then
-$$\zeta_q^{SZ}(u)\,\zeta_q^{SZ}(v) = \sum_{w} \zeta_q^{SZ}(w),$$
-where $w$ runs, counted with multiplicity, over the terms of the SZ-qshuffle product
-$w_u \mathbin{\text{ш}} w_v$, and $\zeta_q^{SZ}$ of a word is $\zeta_q^{SZ}$ of the index read
-off it: the number of letters $p$ before each letter $y$ since the previous $y$, with letters $p$
-after the last $y$ dropped.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 3 (Singer) (`integers-2024-A6-thm-3`). -/
-public theorem_wanted szQMZV_mul_eq_sum_szShuffle (u v : List ℕ)
-    (hu : ∀ k₁ ∈ u.head?, 1 ≤ k₁) (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) :
-    szQMZV u * szQMZV v = ((szShuffle (szWord u) (szWord v)).map szQMZVWord).sum
 
 /-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
 integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
