@@ -35,10 +35,14 @@ Vanishing ahead is expressed by both profiles tending to zero at +∞; in partic
 includes profiles that are identically zero beyond a wave front. A nonzero constant pressure
 offset is a right-travelling solution that violates the impedance equality. A superposition
 of nonconstant waves travelling in both directions can also violate it; both failures are
-exhibited below as jointly C² solutions of the linearised system.
+requested below as jointly C² solutions of the linearised system.
 At fixed temperature the speed is independent of background pressure. Jointly C² solutions
 of the same continuity and momentum equations with the isothermal closure
 `p₁' = (p₀ / ρ₀) ρ₁'` satisfy the wave equation with the smaller speed `√(p₀ / ρ₀)`.
+
+The source derives the displacement wave equation and the ideal-gas sound speed. It does not
+prove the three-field adiabatic and isothermal implications in this form, the pressure–velocity
+offset and its normalisations, or the two impedance counterexamples requested here.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Volume I, New Millennium Edition (Basic Books, 2010), Sections 47-3–47-5,
