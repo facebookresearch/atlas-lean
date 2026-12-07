@@ -140,7 +140,7 @@ def AssociatedChain (q d z o : ℕ) (M : Machine q d z o) (s₀ : Configuration 
 def IsStatic (q d z o : ℕ) (M : Machine q d z o) : Prop :=
   ∀ t : Transition z o, ∃ w : ℕ+, ∀ m : Counters d, M.weight q d z o t m = w
 
-def IsPolynomial (q d z o : ℕ) (M : Machine q d z o) : Prop :=
+def IsNatPolynomial (q d z o : ℕ) (M : Machine q d z o) : Prop :=
   ∀ t : Transition z o, ∃ p : MvPolynomial (Fin d) ℕ,
     0 < p.constantCoeff ∧
       ∀ m : Counters d, M.weight q d z o t m = MvPolynomial.eval m p
@@ -179,8 +179,12 @@ state space is nonempty. Empty labels express the source's unlabeled chain.
 
 `Decisive` uses the prerequisite path measure and zero-step-inclusive positive-transition
 reachability; `decisive_iff_ae_eventually` gives its almost-sure eventual-resolution meaning.
-`IsStatic` requires constant weights, and `IsPolynomial` requires natural-number coefficients
-with a positive constant term. `IsSafeOneCounter` requires every ordinary transition to have
+`IsStatic` requires constant weights. `IsNatPolynomial` is the special case of the source's
+polynomial weights given by polynomials with natural-number coefficients and a positive
+constant term. The source (§3, after Definition 10) allows polynomials with nonnegative
+coefficients and a positive constant term whose values are positive integers, a wider class
+that includes `1 + n(n+1)/2`; that class is not encoded here.
+`IsSafeOneCounter` requires every ordinary transition to have
 `pre 0 = 1` and `post 0 ≤ 2`: it is enabled exactly when the counter is positive (at its source
 control state) and changes it by −1, 0, or +1. `DecisivenessProblem` asks for decisiveness, and
 `FiniteTargetInput` lists a finite target explicitly.
