@@ -10,17 +10,17 @@ $$
 
 Thus the right-hand side of the second identity is a lower bound on total mass, attained edge-on. A face-on pair has zero projected semiamplitudes, so their ratio does not determine the mass ratio. Eccentric orbits require a different semiamplitude formula.
 
-## Depends on
-
-- [Premises of a circular relative orbit](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/is-circular-orbit.md).
-
-## Proof depends on
-
-- [The squared period of a circular orbit](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/period-sq.md).
-
 ## Expansion
 
 Use the barycentre relation for the ratio. For the mass sum, add the two velocity amplitudes, cube, and use the period law to eliminate the cube of the separation. The trigonometric factor is at most one.
+
+Statement prerequisites:
+
+- [Premises of a circular relative orbit](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/is-circular-orbit.md).
+
+Proof prerequisites:
+
+- [The squared period of a circular orbit](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/period-sq.md).
 
 ## Sources
 
