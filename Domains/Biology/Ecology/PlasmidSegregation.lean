@@ -13,7 +13,6 @@ public import MathlibExt.Analysis.ODE.ScalarLinearVariationOfConstants
 public import Mathlib.LinearAlgebra.Matrix.Block
 import MathlibExt.Analysis.ODE.IntegralEquationComparison
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
-import MathlibExt.MeasureTheory.Integral.IntervalIntegral.UnitIntervalLimit
 import Mathlib.Analysis.Calculus.Deriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -1817,7 +1816,7 @@ theorem exists_plasmidProfile_not_tendsto :
     have hD : Tendsto (fun n : ℕ => X (n + 1) - X n) atTop (𝓝 0) := by
       have := hXn1.sub hXn
       rwa [sub_self] at this
-    have hI := MathlibExt.tendsto_intervalIntegral_nat_add_one_of_tendsto hXc hXlim
+    have hI := MathlibExt.Analysis.ODE.tendsto_intervalIntegral_nat_add_one_of_tendsto hXc hXlim
     have hrel : ∀ n : ℕ, X (n + 1) - X n = (ρ n * ∫ s in (n : ℝ)..(n + 1), X s) + 1 := by
       intro n
       have hiA : ∀ a b : ℝ, IntervalIntegrable (fun s => rf s * X s) volume a b := fun a b =>

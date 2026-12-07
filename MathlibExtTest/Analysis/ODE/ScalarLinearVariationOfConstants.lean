@@ -20,7 +20,8 @@ import Mathlib.Tactic
 * The coefficient `r = 1` on `[0, ∞)` and `-1` on `(-∞, 0)` is bounded and measurable but not
   continuous; the formula still solves the integral equation.
 * With `r ≡ 1` and `g ≡ 0`, the continuous solution `eᵗ` of `x = 1 + ∫₀ᵗ x` is the formula.
-* With a constant forcing `h ≡ L`, `∫_0^t e^{-δ (t - s)} L ds → L / δ`.
+* With a constant forcing `h ≡ L`, `∫_0^t e^{-δ (t - s)} L ds → L / δ`, and the integrals of a
+  constant over unit intervals are that constant.
 * For `χ(t) = -t`, which tends to `-∞`, late record lows exist.
 -/
 
@@ -65,6 +66,10 @@ example (t : ℝ) : Real.exp t = scalarVariationOfConstants (fun _ => 1) (fun _ 
 example (L : ℝ) : Tendsto (fun t => ∫ s in (0 : ℝ)..t, Real.exp (-(2 * (t - s))) * L) atTop
     (𝓝 (L / 2)) :=
   tendsto_integral_exp_neg_mul_sub_mul two_pos continuous_const tendsto_const_nhds 0
+
+/-- The integrals of the constant `3` over the unit intervals `[n, n + 1]` tend to `3`. -/
+example : Tendsto (fun n : ℕ => ∫ _ in (n : ℝ)..(n + 1), (3 : ℝ)) atTop (𝓝 3) :=
+  tendsto_intervalIntegral_nat_add_one_of_tendsto continuous_const tendsto_const_nhds
 
 /-- A function tending to `-∞` has late record lows: for `χ(t) = -t` every `t ≥ 0` is one. -/
 example (K : ℝ) : ∃ t, K ≤ t ∧ 0 ≤ t ∧ ∀ s ∈ Set.Icc 0 t, -t ≤ -s :=
