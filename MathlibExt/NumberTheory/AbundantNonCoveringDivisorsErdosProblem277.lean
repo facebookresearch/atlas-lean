@@ -37,6 +37,17 @@ coordinates to an integer. Multiplicativity of `sigma` gives the abundance of th
 
 namespace MathlibExt.NumberTheory.AbundantNonCoveringDivisorsErdosProblem277Wanted
 
+/-!
+Source: T. F. Bloom, Erdős Problems, Problem #277, https://www.erdosproblems.com/277 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006802 (`EP-277`), dataset ulamai/UnsolvedMath v1.8.0.
+
+A covering system with distinct moduli among the divisors `d > 1` of `n` exists exactly when some
+choice of one class `a d (mod d)` for every such `d` covers `ℤ` (extra congruences only help), so
+the negation is stated for all choices `a`. `σ = ArithmeticFunction.sigma 1`. Compared with the
+formal-conjectures statement `ErdosProblems/277.lean` (equivalent, via strict covering systems; no
+code imported).
+-/
+
 /-- Erdős Problem 277: for every `c` there is `n` with `σ(n) > c n` such that no covering system
 has distinct moduli that are divisors `d > 1` of `n`; equivalently, no choice of one residue class
 `a d (mod d)` for every divisor `d > 1` of `n` covers `ℤ`. -/
