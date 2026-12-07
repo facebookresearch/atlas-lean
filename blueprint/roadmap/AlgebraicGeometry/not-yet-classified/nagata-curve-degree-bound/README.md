@@ -1,0 +1,15 @@
+# Nagata Curve Degree Bound
+
+- [Coordinate Space](coordinate-space.md)
+- [Projective Plane](projective-plane.md)
+- [Configuration](configuration.md)
+- [Plane Polynomial](plane-polynomial.md)
+- [Is Multihomogeneous](is-multihomogeneous.md)
+- [Vanishes At Configuration](vanishes-at-configuration.md)
+- [Is Projective Zariski Closed](is-projective-zariski-closed.md)
+- [Holds For Very General](holds-for-very-general.md)
+- [Point Ideal](point-ideal.md)
+- [Has Multiplicity At Least](has-multiplicity-at-least.md)
+- [Is Effective Plane Curve](is-effective-plane-curve.md)
+- [Conjecture](conjecture.md)
+- [Conjecture holds](conjecture-holds.md)

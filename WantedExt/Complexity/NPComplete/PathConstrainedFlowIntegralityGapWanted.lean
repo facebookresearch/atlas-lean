@@ -19,7 +19,7 @@ flow is NP-complete" (credited there to H. J. Prömel, 1978).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.PathConstrainedNetworkFlowWanted
@@ -75,7 +75,7 @@ abbrev PathConstrainedFlowIntegralityGapInstance :=
   ℕ × List (ℕ × ℕ × ℕ) × ℕ × ℕ × List (List ℕ)
 
 /-- The PATH CONSTRAINED NETWORK FLOW instance with the same network and paths and the
-requirement `R = 1`, which nothing here reads. -/
+requirement `R = 1`. -/
 def toParent (i : PathConstrainedFlowIntegralityGapInstance) :
     PathConstrainedNetworkFlowInstance :=
   (i.1, i.2.1, i.2.2.1, i.2.2.2.1, i.2.2.2.2, 1)
@@ -84,8 +84,9 @@ def toParent (i : PathConstrainedFlowIntegralityGapInstance) :
 def WellFormed (i : PathConstrainedFlowIntegralityGapInstance) : Prop :=
   PathConstrainedNetworkFlow.WellFormed (toParent i)
 
-/-- Some integral path flow is feasible and its net flow into `t` is at least that of every
-feasible rational path flow (nonnegative rational amounts on the paths). -/
+/-- `s` and `t` are vertices (`s, t < n`), and some integral path flow is feasible and its net
+flow into `t` is at least that of every feasible rational path flow (nonnegative rational amounts
+on the paths). -/
 def NoIntegralityGapFeasible (i : PathConstrainedFlowIntegralityGapInstance) : Prop :=
   ∃ (hs : i.2.2.1 < i.1) (ht : i.2.2.2.1 < i.1), ∃ g : ℕ → ℕ,
     IsFeasibleFlow (fun u v : Fin i.1 => (capacity (toParent i) u v : ℝ)) ⟨i.2.2.1, hs⟩

@@ -386,13 +386,11 @@ public theorem strassen1969Upper :
   change (c.size : ℝ) ≤ 49 * (n : ℝ) ^ (w + ε)
   linarith [hseven.trans hε']
 
--- The docstring is carried over from the original request. The proof uses
--- Strassen's stronger circuit bound, not a construction of the naive circuit.
 /-- **Naive bound for square matrix multiplication.** For every field $F$, the square matrix
 multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies $\omega(F) \le 3$.
 
-Source: C15a, trivial upper bound. The general finite naive circuit
-construction is not supplied upstream, so this remains a proof request. -/
+Source: C15a, trivial upper bound. The proof weakens the stronger Strassen bound for the same
+arithmetic-circuit exponent using $7 \le 2^3$. It does not construct a naive cubic circuit. -/
 public theorem naiveUpperThree :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤ ENNReal.ofReal 3 := by

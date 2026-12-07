@@ -86,6 +86,33 @@ private theorem exists_nat_split_finset {ι : Type*} (c : ι → ℕ)
         rw [h1, h2]
         omega
 
+/-- Dense feasibility transports along an equivalence `σ : W ≃ V` of finite vertex types with
+decidable equality: if `capW p q = capV (σ p) (σ q)` for all `p q` and `f` is feasible for
+`capV` from `σ s` to `σ t`, then `fun p q => f (σ p) (σ q)` is feasible for `capW` from `s`
+to `t`. -/
+private theorem isFeasibleFlow_comap {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
+    [DecidableEq W] (σ : W ≃ V) (capV : V → V → ℝ) (capW : W → W → ℝ)
+    (hcap : ∀ p q, capW p q = capV (σ p) (σ q)) (f : V → V → ℝ) (s t : W)
+    (hf : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capV (σ s) (σ t) f) :
+    MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capW s t
+      (fun p q => f (σ p) (σ q)) := by
+  obtain ⟨hnn, hle, hcons⟩ := hf
+  refine ⟨?_, ?_, ?_⟩
+  · intro p q
+    exact hnn (σ p) (σ q)
+  · intro p q
+    rw [hcap]
+    exact hle (σ p) (σ q)
+  · intro v hvs hvt
+    have hc := hcons (σ v) (fun h => hvs (σ.injective h)) (fun h => hvt (σ.injective h))
+    have hl : (∑ u : W, f (σ u) (σ v)) = ∑ u : V, f u (σ v) :=
+      σ.sum_comp (fun u => f u (σ v))
+    have hr : (∑ w : W, f (σ v) (σ w)) = ∑ w : V, f (σ v) w :=
+      σ.sum_comp (fun w => f (σ v) w)
+    change (∑ u : W, f (σ u) (σ v)) = ∑ w : W, f (σ v) (σ w)
+    rw [hl, hr]
+    exact hc
+
 /-- Dense feasibility pulls back along a vertex equivalence. -/
 private theorem isFeasibleFlow_pullback {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (e : V ≃ Fin n) (capV : V → V → ℝ) (capF : Fin n → Fin n → ℝ)
@@ -93,25 +120,9 @@ private theorem isFeasibleFlow_pullback {V : Type*} [Fintype V] [DecidableEq V] 
     (f : Fin n → Fin n → ℝ) (s t : V)
     (hf : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capF (e s) (e t) f) :
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capV s t
-      (fun p q => f (e p) (e q)) := by
-  obtain ⟨hnn, hle, hcons⟩ := hf
-  refine ⟨?_, ?_, ?_⟩
-  · intro p q
-    exact hnn (e p) (e q)
-  · intro p q
-    have h := hle (e p) (e q)
-    rw [hcap] at h
-    simp only [e.symm_apply_apply] at h
-    exact h
-  · intro v hvs hvt
-    have hc := hcons (e v) (fun h => hvs (e.injective h)) (fun h => hvt (e.injective h))
-    have hl : (∑ u : V, f (e u) (e v)) = ∑ i : Fin n, f i (e v) :=
-      e.sum_comp (fun i => f i (e v))
-    have hr : (∑ w : V, f (e v) (e w)) = ∑ j : Fin n, f (e v) j :=
-      e.sum_comp (fun j => f (e v) j)
-    change (∑ u : V, f (e u) (e v)) = ∑ w : V, f (e v) (e w)
-    rw [hl, hr]
-    exact hc
+      (fun p q => f (e p) (e q)) :=
+  isFeasibleFlow_comap e capF capV
+    (fun p q => by rw [hcap, e.symm_apply_apply, e.symm_apply_apply]) f s t hf
 
 /-- Dense feasibility pushes forward along a vertex equivalence. -/
 private theorem isFeasibleFlow_pushforward {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
@@ -120,48 +131,31 @@ private theorem isFeasibleFlow_pushforward {V : Type*} [Fintype V] [DecidableEq 
     (G : V → V → ℝ) (s t : V)
     (hG : MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capV s t G) :
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.IsFeasibleFlow capF (e s) (e t)
-      (fun i j => G (e.symm i) (e.symm j)) := by
-  obtain ⟨hnn, hle, hcons⟩ := hG
-  refine ⟨?_, ?_, ?_⟩
-  · intro i j
-    exact hnn (e.symm i) (e.symm j)
-  · intro i j
-    have h := hle (e.symm i) (e.symm j)
-    have hc := hcap i j
-    rw [hc]
-    exact h
-  · intro k hk1 hk2
-    have hks : e.symm k ≠ s := by
-      intro hcon
-      apply hk1
-      calc k = e (e.symm k) := (e.apply_symm_apply k).symm
-        _ = e s := by rw [hcon]
-    have hkt : e.symm k ≠ t := by
-      intro hcon
-      apply hk2
-      calc k = e (e.symm k) := (e.apply_symm_apply k).symm
-        _ = e t := by rw [hcon]
-    have hc := hcons (e.symm k) hks hkt
-    have hl : (∑ i : Fin n, G (e.symm i) (e.symm k)) = ∑ u : V, G u (e.symm k) :=
-      e.symm.sum_comp (fun u => G u (e.symm k))
-    have hr : (∑ j : Fin n, G (e.symm k) (e.symm j)) = ∑ w : V, G (e.symm k) w :=
-      e.symm.sum_comp (fun w => G (e.symm k) w)
-    change (∑ i : Fin n, G (e.symm i) (e.symm k)) = ∑ j : Fin n, G (e.symm k) (e.symm j)
-    rw [hl, hr]
-    exact hc
+      (fun i j => G (e.symm i) (e.symm j)) :=
+  isFeasibleFlow_comap e.symm capV capF hcap G (e s) (e t)
+    (by rwa [e.symm_apply_apply, e.symm_apply_apply])
+
+/-- Dense flow value is invariant under composing the flow with an equivalence `σ : W ≃ V` of
+finite vertex types with decidable equality: the value of `fun p q => f (σ p) (σ q)` at `s` is
+the value of `f` at `σ s`. -/
+private theorem flowValue_comap {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W]
+    [DecidableEq W] (σ : W ≃ V) (f : V → V → ℝ) (s : W) :
+    MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue s (fun p q => f (σ p) (σ q)) =
+      MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue (σ s) f := by
+  change (∑ w : W, f (σ s) (σ w)) - (∑ u : W, f (σ u) (σ s)) =
+    (∑ w : V, f (σ s) w) - ∑ u : V, f u (σ s)
+  have hl : (∑ w : W, f (σ s) (σ w)) = ∑ w : V, f (σ s) w :=
+    σ.sum_comp (fun w => f (σ s) w)
+  have hr : (∑ u : W, f (σ u) (σ s)) = ∑ u : V, f u (σ s) :=
+    σ.sum_comp (fun u => f u (σ s))
+  rw [hl, hr]
 
 /-- Dense flow value is invariant under pullback along a vertex equivalence. -/
 private theorem flowValue_pullback {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
     (e : V ≃ Fin n) (f : Fin n → Fin n → ℝ) (s : V) :
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue s (fun p q => f (e p) (e q)) =
-      MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue (e s) f := by
-  change (∑ w : V, f (e s) (e w)) - (∑ u : V, f (e u) (e s)) =
-    (∑ j : Fin n, f (e s) j) - ∑ i : Fin n, f i (e s)
-  have hl : (∑ w : V, f (e s) (e w)) = ∑ j : Fin n, f (e s) j :=
-    e.sum_comp (fun j => f (e s) j)
-  have hr : (∑ u : V, f (e u) (e s)) = ∑ i : Fin n, f i (e s) :=
-    e.sum_comp (fun i => f i (e s))
-  rw [hl, hr]
+      MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue (e s) f :=
+  flowValue_comap e f s
 
 /-- Dense flow value is invariant under pushforward along a vertex equivalence. -/
 private theorem flowValue_pushforward {V : Type*} [Fintype V] [DecidableEq V] {n : ℕ}
@@ -169,17 +163,11 @@ private theorem flowValue_pushforward {V : Type*} [Fintype V] [DecidableEq V] {n
     MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue (e s)
         (fun i j => G (e.symm i) (e.symm j)) =
       MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.flowValue s G := by
-  change (∑ j : Fin n, G (e.symm (e s)) (e.symm j)) - (∑ i : Fin n, G (e.symm i) (e.symm (e s))) =
-    (∑ w : V, G s w) - ∑ u : V, G u s
-  simp only [e.symm_apply_apply]
-  have hl : (∑ j : Fin n, G s (e.symm j)) = ∑ w : V, G s w :=
-    e.symm.sum_comp (fun w => G s w)
-  have hr : (∑ i : Fin n, G (e.symm i) s) = ∑ u : V, G u s :=
-    e.symm.sum_comp (fun u => G u s)
-  rw [hl, hr]
+  rw [flowValue_comap e.symm G (e s), e.symm_apply_apply]
 
-/-- Integral class split: a natural dense flow bounded pointwise by aggregated
-natural capacities is the aggregate of a natural arc flow within the capacities. -/
+/-- Integral class split: on finite vertex and arc types, a natural dense flow bounded pointwise
+by the natural capacities summed over each ordered endpoint class is the aggregate of a natural
+arc flow within the capacities. -/
 theorem exists_nat_split {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} [Fintype E]
     [DecidableEq E] (tail head : E → V) (u : E → ℕ) (F : V → V → ℕ)
     (hle : ∀ p q, (F p q : ℝ) ≤
@@ -254,10 +242,9 @@ theorem exists_nat_arc_lift {V : Type*} [Fintype V] [DecidableEq V] {E : Type*} 
     rw [hagg] at h
     exact h.symm
 
-/-- Integral arc max-flow min-cut: under natural arc capacities with `s ≠ t`, a
-natural arc flow is arc-feasible, maximizes the signed source value over all real
-arc-feasible flows, is bounded by every `s`-`t` out-cut, and attains some `s`-`t`
-out-cut. -/
+/-- Integral arc max-flow min-cut: on finite vertex and arc types, under natural arc capacities
+with `s ≠ t`, a natural arc flow is arc-feasible, maximizes the signed source value over all
+real arc-feasible flows, is bounded by every `s`-`t` out-cut, and attains some `s`-`t` out-cut. -/
 theorem exists_nat_arc_max_flow_min_cut {V : Type*} [Fintype V] [DecidableEq V] {E : Type*}
     [Fintype E] [DecidableEq E] (tail head : E → V) (u : E → ℕ) (s t : V) (hst : s ≠ t) :
     ∃ g : E → ℕ,

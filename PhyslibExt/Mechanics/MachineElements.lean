@@ -198,32 +198,15 @@ private lemma last_eq_aux (n : ℕ) (m : Fin n → Mesh) (ω : Fin (n + 1) → �
     rw [hlast, hprod]
     simp
   | succ n ih =>
-    let m' : Fin n → Mesh := fun k => m k.castSucc
-    let ω' : Fin (n + 1) → ℝ := fun j => ω j.castSucc
-    have h' : IsNoSlip m' ω' := by
-      intro k
-      simp only [m', ω']
-      have hk : (k.castSucc.succ : Fin (n + 2)) = k.succ.castSucc := by
-        apply Fin.ext
-        simp
-      have hkk := h k.castSucc
-      rw [hk] at hkk
-      exact hkk
-    have ihH := ih m' ω' h'
-    simp only [m', ω'] at ihH
-    have h0 : ((0 : Fin (n + 1)).castSucc : Fin (n + 2)) = 0 := by
-      apply Fin.ext
-      simp
-    rw [h0] at ihH
-    have hLastSucc : ((Fin.last n).succ : Fin (n + 2)) = Fin.last (n + 1) := Fin.succ_last n
-    have hStep := h (Fin.last n)
-    rw [hLastSucc] at hStep
-    have hProd : trainRatio m = trainRatio m' * (m (Fin.last n)).ratio := by
-      unfold trainRatio m'
-      rw [Fin.prod_univ_castSucc]
-    rw [hProd]
-    rw [hStep]
-    rw [ihH]
+    unfold IsNoSlip at h
+    obtain ⟨h', hStep⟩ := Fin.forall_fin_succ'.mp h
+    simp only [Fin.succ_castSucc] at h'
+    rw [Fin.succ_last] at hStep
+    have ihH := ih (fun k => m k.castSucc) (fun j => ω j.castSucc) h'
+    rw [Fin.castSucc_zero] at ihH
+    rw [hStep, ihH]
+    unfold trainRatio
+    rw [Fin.prod_univ_castSucc]
     ring
 
 /-- Induction on the number of meshes for `exists_isNoSlip`, extending the motion by
@@ -236,43 +219,18 @@ private lemma exists_aux (n : ℕ) (m : Fin n → Mesh) (ω₀ : ℝ) :
     intro k
     exact k.elim0
   | succ n ih =>
-    let m' : Fin n → Mesh := fun k => m k.castSucc
-    obtain ⟨ω', hω', h0'⟩ := ih m'
-    let x : ℝ := (m (Fin.last n)).ratio * ω' (Fin.last n)
-    let ω : Fin (n + 2) → ℝ := Fin.snoc (α := fun _ => ℝ) ω' x
-    have h_last : ω (Fin.last (n + 1)) = x := by
-      simp only [ω]
-      exact Fin.snoc_last (α := fun _ => ℝ) x ω'
-    have h_cast : ∀ i : Fin (n + 1), ω i.castSucc = ω' i := by
-      intro i
-      simp only [ω]
-      exact Fin.snoc_castSucc (α := fun _ => ℝ) x ω' i
-    have h0 : ω 0 = ω₀ := by
-      have h00 : ((0 : Fin (n + 1)).castSucc : Fin (n + 2)) = 0 := by
-        apply Fin.ext
-        simp
-      have hcc := h_cast 0
-      rw [h00] at hcc
-      rw [hcc, h0']
-    refine ⟨ω, ?_, h0⟩
-    intro k
-    refine Fin.lastCases ?_ ?_ k
-    · have hSucc : ((Fin.last n).succ : Fin (n + 2)) = Fin.last (n + 1) := Fin.succ_last n
-      rw [hSucc, h_last]
-      have hcast := h_cast (Fin.last n)
-      unfold x
-      rw [← hcast]
-    · intro i
-      have hk1 : ((i.castSucc.succ : Fin (n + 2))) = i.succ.castSucc := by
-        apply Fin.ext
-        simp
-      rw [hk1]
-      rw [h_cast, h_cast]
-      have hi := hω' i
-      simp only [m'] at hi
-      exact hi
+    obtain ⟨ω', hω', h0'⟩ := ih (fun k => m k.castSucc)
+    let ω : Fin (n + 2) → ℝ :=
+      Fin.snoc (α := fun _ => ℝ) ω' ((m (Fin.last n)).ratio * ω' (Fin.last n))
+    refine ⟨ω, Fin.forall_fin_succ'.mpr ⟨?_, ?_⟩, ?_⟩
+    · intro k
+      simpa only [ω, Fin.succ_castSucc, Fin.snoc_castSucc] using hω' k
+    · simp only [ω, Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc]
+    · rw [← Fin.castSucc_zero, ← h0']
+      simp only [ω, Fin.snoc_castSucc]
 
-/-- The speed of the last shaft is the train ratio times the speed of the first shaft. -/
+/-- For speeds satisfying the no-slip constraints, the speed of the last shaft is the train ratio
+times the speed of the first shaft. -/
 lemma IsNoSlip.last_eq {m : Fin n → Mesh} {ω : Fin (n + 1) → ℝ} (h : IsNoSlip m ω) :
     ω (Fin.last n) = trainRatio m * ω 0 := by
   exact last_eq_aux n m ω h
@@ -322,8 +280,9 @@ lemma trainRatio_ne_zero {m : Fin n → Mesh} : trainRatio m ≠ 0 := by
     · exact_mod_cast (m k).driverTeeth.ne_zero
     · exact_mod_cast (m k).drivenTeeth.ne_zero
 
-/-- The last shaft turns in the sense of the first exactly when the
-number of external meshes is even. -/
+/-- The train ratio is positive exactly when the number of external meshes is even; so, on a
+no-slip motion with nonzero first-shaft speed, the last shaft turns in the sense of the first
+exactly when that number is even. -/
 lemma trainRatio_pos_iff {m : Fin n → Mesh} :
     0 < trainRatio m ↔ Even (externalCount m) := by
   rw [trainRatio_eq]
@@ -375,8 +334,8 @@ lemma IsLossless.mesh_torque {m : Fin n → Mesh} {a b : Fin n → ℝ} (h : IsL
   rw [hc] at h1
   exact h1
 
-/-- Total power balance: on every no-slip motion the power into the train through its shaft
-ports, `∑ j, shaftLoad a b j * ω j`, vanishes. -/
+/-- Total power balance: for lossless meshes, on every no-slip motion the power into the train
+through its shaft ports, `∑ j, shaftLoad a b j * ω j`, vanishes. -/
 lemma power_balance {m : Fin n → Mesh} {a b : Fin n → ℝ} {ω : Fin (n + 1) → ℝ}
     (hl : IsLossless m a b) (hω : IsNoSlip m ω) :
     ∑ j, shaftLoad a b j * ω j = 0 := by
@@ -384,41 +343,9 @@ lemma power_balance {m : Fin n → Mesh} {a b : Fin n → ℝ} {ω : Fin (n + 1)
   simp only [add_mul]
   rw [Finset.sum_add_distrib]
   simp only [Finset.sum_mul]
-  have h1 : ∀ k : Fin n, (∑ j, (if k.castSucc = j then a k else 0) * ω j) = a k * ω k.castSucc := by
-    intro k
-    have heq : ∀ j : Fin (n+1), (if k.castSucc = j then a k else 0) * ω j =
-        (if k.castSucc = j then a k * ω j else 0) := by
-      intro j
-      by_cases hj : k.castSucc = j
-      · simp [hj]
-      · simp [hj]
-    simp only [heq]
-    rw [Finset.sum_ite_eq]
-    simp
-  have h2 : ∀ k : Fin n, (∑ j, (if k.succ = j then b k else 0) * ω j) = b k * ω k.succ := by
-    intro k
-    have heq : ∀ j : Fin (n+1), (if k.succ = j then b k else 0) * ω j =
-        (if k.succ = j then b k * ω j else 0) := by
-      intro j
-      by_cases hj : k.succ = j
-      · simp [hj]
-      · simp [hj]
-    simp only [heq]
-    rw [Finset.sum_ite_eq]
-    simp
-  have e1 : (∑ j, ∑ k : Fin n, (if k.castSucc = j then a k else 0) * ω j) =
-      ∑ k, a k * ω k.castSucc := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact h1 k
-  have e2 : (∑ j, ∑ k : Fin n, (if k.succ = j then b k else 0) * ω j) =
-      ∑ k, b k * ω k.succ := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact h2 k
-  rw [e1, e2]
+  simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin (n + 1))))
+    (t := (Finset.univ : Finset (Fin n)))]
+  simp only [ite_mul, zero_mul, Fintype.sum_ite_eq]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_eq_zero
   intro k _
@@ -427,7 +354,7 @@ lemma power_balance {m : Fin n → Mesh} {a b : Fin n → ℝ} {ω : Fin (n + 1)
   rw [hwk]
   exact hlk
 
-/-- Port torque relation of a train loaded only at its first and last shafts:
+/-- Port torque relation of a train with lossless meshes, loaded only at its first and last shafts:
 `τ_in + R * τ_out = 0`. -/
 lemma torque_relation {m : Fin n → Mesh} {a b : Fin n → ℝ} (hl : IsLossless m a b)
     (htwo : ∀ j : Fin (n + 1), j ≠ 0 → j ≠ Fin.last n → shaftLoad a b j = 0) :
@@ -483,7 +410,8 @@ lemma torque_relation {m : Fin n → Mesh} {a b : Fin n → ℝ} (hl : IsLossles
     rw [hComm] at hPower
     simpa using hPower
 
-/-- The output port torque is `τ_out = -τ_in / R`. -/
+/-- For lossless meshes and a train loaded only at its first and last shafts, the output port
+torque is `τ_out = -τ_in / R`. -/
 lemma torque_out_eq {m : Fin n → Mesh} {a b : Fin n → ℝ} (hl : IsLossless m a b)
     (htwo : ∀ j : Fin (n + 1), j ≠ 0 → j ≠ Fin.last n → shaftLoad a b j = 0) :
     shaftLoad a b (Fin.last n) = -shaftLoad a b 0 / trainRatio m := by
@@ -496,7 +424,7 @@ lemma torque_out_eq {m : Fin n → Mesh} {a b : Fin n → ℝ} (hl : IsLossless 
   linarith [hRel, hC]
 
 /-- Swapping the orientation of the last shaft negates its signed speed, so the reoriented
-speed follows the negated ratio; keeping the old sign is rejected on every motion with a
+speed follows the negated ratio; keeping the old sign is rejected on every no-slip motion with a
 nonzero first-shaft speed. -/
 lemma orientation_swap {m : Fin n → Mesh} {ω : Fin (n + 1) → ℝ} (hω : IsNoSlip m ω)
     (h0 : ω 0 ≠ 0) :
@@ -554,8 +482,9 @@ noncomputable def dependentJacobian (θ₃ θ₄ : ℝ) : Matrix (Fin 2) (Fin 2)
   !![-(L.coupler * Real.sin θ₃), L.rocker * Real.sin θ₄;
     L.coupler * Real.cos θ₃, -(L.rocker * Real.cos θ₄)]
 
-/-- Velocity ratios `(ω₃ / ω₂, ω₄ / ω₂) =
-(b sin (θ₄ - θ₂) / (c sin (θ₃ - θ₄)), b sin (θ₃ - θ₂) / (d sin (θ₃ - θ₄)))`. -/
+/-- Velocity ratios `ω₃ / ω₂ = b sin (θ₄ - θ₂) / (c sin (θ₃ - θ₄))` and
+`ω₄ / ω₂ = b sin (θ₃ - θ₂) / (d sin (θ₃ - θ₄))`. With `a / 0 = 0` both are `0` at a dead center,
+`sin (θ₃ - θ₄) = 0`; the intended domain is the regular configurations. -/
 noncomputable def velocityRatio (θ₂ θ₃ θ₄ : ℝ) : ℝ × ℝ :=
   (L.crank * Real.sin (θ₄ - θ₂) / (L.coupler * Real.sin (θ₃ - θ₄)),
     L.crank * Real.sin (θ₃ - θ₂) / (L.rocker * Real.sin (θ₃ - θ₄)))

@@ -16,10 +16,13 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 The source files carry no per-file copyright notice or author list.
 Modified: the natural derived-functor comparisons are kept as a standalone module;
 no Stacks package is imported.
+The injective-resolution constructor is generalized by Toskua and Avocado
+to the preadditive setting, retaining its augmentation and mapped complex.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+public import MathlibExt.Algebra.Homology.HomologicalComplex.MapHomologyIso
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 
@@ -83,19 +86,6 @@ namespace CategoryTheory.Functor
 
 variable {A : Type*} [Category* A] [Abelian A] [HasInjectiveResolutions A]
   {B : Type*} [Category* B] [Abelian B] {B' : Type*} [Category* B'] [Abelian B']
-
-/-- A functor preserving homology commutes with the homology functors on homological
-complexes: `E.mapHomologicalComplex c ⋙ homologyFunctor B' c i ≅ homologyFunctor B c i ⋙ E`.
-
-Both sides are, definitionally, `HomologicalComplex.shortComplexFunctor` followed by a
-comparison of short-complex homology, so this is `ShortComplex.homologyFunctorIso E`
-whiskered on the left. -/
-def mapHomologicalComplexHomologyIso (E : B ⥤ B') [E.Additive] [E.PreservesHomology]
-    {ι : Type*} (c : ComplexShape ι) (i : ι) :
-    E.mapHomologicalComplex c ⋙ HomologicalComplex.homologyFunctor B' c i ≅
-      HomologicalComplex.homologyFunctor B c i ⋙ E :=
-  Functor.isoWhiskerLeft (HomologicalComplex.shortComplexFunctor B c i)
-    (ShortComplex.homologyFunctorIso E)
 
 /-- A functor preserving homology commutes with the homology functors on homotopy
 categories.  The isomorphism is lifted through the quotient functor from
@@ -171,16 +161,21 @@ def rightDerivedCompIsoOfPreservesLeftHomology {D : Type*} [Category* D] (P : D 
       ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℕ) n).map
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map ψ)) E
 
-/-- The image of an injective resolution under an additive functor which preserves homology and
-injective objects is an injective resolution of the image. -/
+/-- For preadditive categories with zero objects, and homology in the target, an additive
+functor preserving homology and injective objects maps an injective resolution to an
+injective resolution of the image. No abelian-category assumption is needed. -/
+@[simps cocomplex ι]
 noncomputable def mapInjectiveResolution {A' B'' : Type*} [Category* A'] [Category* B'']
-    [Abelian A'] [Abelian B''] (G : A' ⥤ B'') [G.Additive] [G.PreservesHomology]
+    [HasZeroObject A'] [Preadditive A'] [HasZeroObject B''] [Preadditive B'']
+    [CategoryWithHomology B''] (G : A' ⥤ B'') [G.Additive] [G.PreservesHomology]
     [G.PreservesInjectiveObjects] {F : A'} (R : InjectiveResolution F) :
     InjectiveResolution (G.obj F) where
   cocomplex := (G.mapHomologicalComplex (.up ℕ)).obj R.cocomplex
-  injective n := G.injective_obj_of_injective (R.injective n)
+  injective n := PreservesInjectiveObjects.injective_obj (R.injective n)
+  hasHomology _ := inferInstance
   ι := (HomologicalComplex.singleMapHomologicalComplex G (.up ℕ) 0).inv.app F ≫
     (G.mapHomologicalComplex (.up ℕ)).map R.ι
+  quasiIso := inferInstance
 
 /-- **Precomposing with an exact functor which preserves injective objects.** For additive
 functors `G : A ⥤ B` and `H : B ⥤ C` with `G` preserving homology and injective objects, the

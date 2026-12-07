@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
+public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition
+public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse
 
 /-!
 # Completed filtered prismatic tensor construction requests
@@ -16,8 +19,15 @@ public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
 The coefficient rings, signed finite words, relative tensor, dual
 evaluation, coefficient transitions and all finite completion maps are
 fixed native operations. The derived limit resolves the actual finite
-tower before taking products. These endpoints certify that finite
-tensor/evaluation recipe and its native projection comparisons.
+tower before taking products. The remaining request is `prismaticKInjectiveResolution`.
+The finite tensor/evaluation recipe and its native projection comparisons use these results:
+
+* `finiteTensorTransition` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition`;
+* `finiteCompletionMaps` in `MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps`,
+  which supplies the commuting squares from raw to resolved twists;
+* `completedFilteredInverse` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse`.
 
 No unfiltered tensor inversion or raw-product derived-limit equivalence
 is requested. The source inverse is realized in the completion of the
@@ -39,36 +49,12 @@ open MathlibExt (FunctorialKInjective)
 
 attribute [local instance] HasDerivedCategory.standard
 
+@[deprecated (since := "2026-12-03")]
+alias finiteCompletionMaps :=
+  MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors.finiteCompletionMaps
+
 public def_wanted prismaticKInjectiveResolution
     (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p) :
     FunctorialKInjective (PrismaticNygaardCohomology.Sheaves p A)
-
-/-- The fixed quotient-tensor transition is the original semilinear
-dual/line transition on every actual pure tensor. -/
-public theorem_wanted finiteTensorTransition
-    (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p)
-    (D : ∀ B : Basis p A, InitialLift p (ring p B))
-    (Z : ZeroReduction p A D) (T : TwistTower p A D Z) :
-    TensorTransitionNormalization p A D Z T
-
-/-- Construct the commuting squares for the fixed finite
-sheafification counit inverse and K-injective resolution unit. -/
-public def_wanted finiteCompletionMaps
-    (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p)
-    (D : ∀ B : Basis p A, InitialLift p (ring p B))
-    (Z : ZeroReduction p A D) (T : TwistTower p A D Z)
-    (R : FunctorialKInjective (PrismaticNygaardCohomology.Sheaves p A)) :
-    CompletionMaps p A D Z T R
-
-/-- The source filtered inverse evaluation is an isomorphism after
-the native derived-limit realization, with every finite projection and
-the actual source-completion comparison normalized. -/
-public theorem_wanted completedFilteredInverse
-    (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p)
-    (D : ∀ B : Basis p A, InitialLift p (ring p B))
-    (Z : ZeroReduction p A D) (T : TwistTower p A D Z)
-    (R : FunctorialKInjective (PrismaticNygaardCohomology.Sheaves p A))
-    (C : CompletionMaps p A D Z T R) :
-    CompletedFilteredInverse p A D Z T R C
 
 end WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors

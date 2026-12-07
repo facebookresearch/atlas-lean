@@ -38,3 +38,24 @@
 - [Inversion experiment](invert-game.md)
 - [Success probability of the inversion experiment](win-prob-invert-game.md)
 - [One-wayness as negligible advantage](negligible-adv-invert-game.md)
+
+## Efficient adversaries
+
+- [Efficient adversaries](efficient-adversaries.md)
+- [Probabilistic polynomial-time Turing machines](probabilistic-polynomial-time-turing-machines.md)
+
+## Interactive running time and interfaces
+
+- [Message](message.md)
+- [Environment](environment.md)
+- [Machine](machine.md)
+- [Execution](execution.md)
+- [Initial](initial.md)
+- [Advance](advance.md)
+- [Run](run.md)
+- [Halting Probability](halting-probability.md)
+- [Almost Surely Halts](almost-surely-halts.md)
+- [Overrun Probability](overrun-probability.md)
+- [Efficient interactive machines](efficient-interactive-machines.md)
+- [Efficient interfaces](efficient-interfaces.md)
+- [Elementary wrappers](elementary-wrappers.md)

@@ -12,6 +12,10 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.RingTheory.Coprime.Basic
 public import MathlibExt.Combinatorics.Additive.MPTQSets
+public import MathlibExt.Combinatorics.Additive.MPTQSetsCardFive
+public import MathlibExt.Combinatorics.Additive.MPTQSetsOneNegative
+public import MathlibExt.Combinatorics.Additive.MPTQSetsSmall
+public import MathlibExt.Combinatorics.Additive.MPTQSetsTwoNegative
 public import WantedExt.Combinatorics.Additive.UnionTwoAPNotMSTDWanted
 
 /-!
@@ -56,55 +60,6 @@ Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ S
 INTEGERS 24 (2024), Article A96, Theorem 2 (`integers-2024-A96-thm-2`). -/
 public theorem_wanted eight_le_card_of_isMPTQSet_of_pos {A : Finset ℝ} (hA : IsMPTQSet A)
     (hpos : ∀ a ∈ A, 0 < a) : 8 ≤ A.card
-
-/-- **Chu's bound for MPTQ sets with a negative element.** Every MPTQ set of real numbers that
-contains a negative number has at least $5$ elements.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 2 (`integers-2024-A96-thm-2`). -/
-public theorem_wanted five_le_card_of_isMPTQSet_of_neg {A : Finset ℝ} (hA : IsMPTQSet A)
-    (hneg : ∃ a ∈ A, a < 0) : 5 ≤ A.card
-
-/-- **Five-element sets with one negative element are not MPTQ sets.** If $A$ is a set of five
-real numbers exactly one of which is negative, then $A$ is not an MPTQ set.
-
-The source assumes the elements are nonzero; this is not needed, since a set containing $0$ is
-never an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Lemma 4 (`integers-2024-A96-lem-4`). -/
-public theorem_wanted not_isMPTQSet_of_card_five_one_neg {A : Finset ℝ} (hcard : A.card = 5)
-    (hneg : (A.filter (· < 0)).card = 1) : ¬ IsMPTQSet A
-
-/-- **Five-element sets with two negative elements are not MPTQ sets.** If $A$ is a set of five
-real numbers exactly two of which are negative, then $A$ is not an MPTQ set.
-
-The source assumes the elements are nonzero; this is not needed, since a set containing $0$ is
-never an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Lemma 5 (`integers-2024-A96-lem-5`). -/
-public theorem_wanted not_isMPTQSet_of_card_five_two_neg {A : Finset ℝ} (hcard : A.card = 5)
-    (hneg : (A.filter (· < 0)).card = 2) : ¬ IsMPTQSet A
-
-/-- **No MPTQ set has five elements.** No set of five real numbers is an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 3 (`integers-2024-A96-thm-3`). -/
-public theorem_wanted not_isMPTQSet_of_card_eq_five {A : Finset ℝ} (hcard : A.card = 5) :
-    ¬ IsMPTQSet A
-
-/-- **Adjoining multiples by a coprime prime preserves the MPTQ property.** Let $A$ be a finite
-set of integers and $p$ a prime number such that every element of $A$ is coprime to $p$, and let
-$pA = \{pa : a \in A\}$. Regarding sets of integers as sets of real numbers, $A \cup pA$ is an
-MPTQ set if and only if $A$ is an MPTQ set.
-
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 4 (`integers-2024-A96-thm-4`). -/
-public theorem_wanted isMPTQSet_union_prime_mul_iff (A : Finset ℤ) {p : ℕ} (hp : p.Prime)
-    (hcop : ∀ a ∈ A, IsCoprime a (p : ℤ)) :
-    IsMPTQSet ((A ∪ A.image ((p : ℤ) * ·)).image ((↑) : ℤ → ℝ)) ↔
-      IsMPTQSet (A.image ((↑) : ℤ → ℝ))
 
 end
 

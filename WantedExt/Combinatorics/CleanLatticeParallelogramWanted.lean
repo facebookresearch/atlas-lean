@@ -17,7 +17,14 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentVectors
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Determinant
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.InteriorPoints
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Lame
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.PairedColumns
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Reflection
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentTriangle
+public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecMemQuarters
+public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecDistStrictAnti
 
 /-!
 # Clean lattice parallelograms
@@ -42,23 +49,6 @@ open MeasureTheory
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Point reflection between the two triangles of a parallelogram.** Let $u$ and $v$ be
-linearly independent vectors in $\mathbb{R}^2$ and let $P$ be the parallelogram they span. The map
-$p \mapsto u + v - p$ is a bijection from the set of points of the triangle
-$\operatorname{conv}\{0, u, v\}$ that lie in the interior of $P$ onto the set of points of the
-triangle $\operatorname{conv}\{u, v, u + v\}$ that lie in the interior of $P$.
-
-The map sends $s u + t v$ to $(1 - s) u + (1 - t) v$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 1 (`integers-2026-A10-lem-1`). -/
-public theorem_wanted antidiagonal_triangle_bijOn {u v : ℝ × ℝ}
-    (huv : LinearIndependent ℝ ![u, v]) :
-    Set.BijOn (fun p => u + v - p)
-      (convexHull ℝ {0, u, v} ∩ interior (latticeParallelogram u v))
-      (convexHull ℝ {u, v, u + v} ∩ interior (latticeParallelogram u v))
 
 /-- **Unimodular equivalences between the parallelograms $P_{b,n}$.** For natural numbers $b$
 and $n$ let $P_{b,n}$ be the parallelogram spanned by $(1, 0)$ and $(b, n)$, with vertices
@@ -92,21 +82,6 @@ public theorem_wanted cleanParallelogram_unimodularlyEquivalent_std {u v : ℝ �
     ∃ a : ℕ, 1 ≤ a ∧ a < n ∧ Nat.Coprime a n ∧
       UnimodularlyEquivalent (latticeParallelogram u v) (stdCleanParallelogram a n)
 
-/-- **Interior lattice points of a standard clean parallelogram.** Let $1 \le a < n$ with
-$\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and
-write $\langle x \rangle = x - \lfloor x \rfloor$ for the fractional part of a real number $x$.
-The lattice points in the interior of $P_{a,n}$ are exactly the points
-$\langle k(n - a)/n \rangle \, (1, 0) + (k/n) \, (a, n)$ for $k = 1, \dots, n - 1$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 3 (`integers-2026-A10-lem-3`). -/
-public theorem_wanted interior_stdCleanParallelogram_latticePoints {a n : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hcop : Nat.Coprime a n) :
-    interior (stdCleanParallelogram a n) ∩ latticePoints =
-      (fun k : ℕ => (Int.fract ((k : ℝ) * (n - a) / n) + (k : ℝ) * a / n, (k : ℝ))) ''
-        Set.Icc 1 (n - 1)
-
 /-- **The point reflection symmetry of $P_{a,n}$.** Let $a$ and $n$ be natural numbers with
 $1 \le a < n$ and $\gcd(a, n) = 1$, let $P_{a,n} \subseteq \mathbb{R}^2$ be the parallelogram
 with vertices $(0, 0)$, $(1, 0)$, $(a, n)$, $(a + 1, n)$, and let
@@ -123,27 +98,6 @@ public theorem_wanted stdCleanParallelogram_symmetry {a n : ℕ} (ha : 1 ≤ a) 
         stdCleanParallelogram a n ∧
       Isometry fun p : ℝ × ℝ => ((a + 1 : ℝ) - p.1, (n : ℝ) - p.2)
 
-/-- **Lowest and highest interior lattice points of $P_{a,n}$ on paired vertical lines.** Let $a$
-and $n$ be natural numbers with $1 \le a < n$ and $\gcd(a, n) = 1$, let $P_{a,n}$ be the
-parallelogram with vertices $(0, 0)$, $(1, 0)$, $(a, n)$, $(a + 1, n)$, and for an integer $k$
-let $S_k$ be the set of integers $y$ such that $(k, y)$ lies in the interior of $P_{a,n}$. Let
-$k, l \ge 1$ be natural numbers with $k + l = a + 1$, and suppose that $y_L$ is the least element
-of $S_k$ and $y_H$ is the greatest element of $S_l$. Then $y_L + y_H = n$, and $(l, y_H)$ lies on
-the boundary of the convex hull of the points of $\mathbb{Z}^2$ in the interior of $P_{a,n}$ if
-and only if $(k, y_L)$ does.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 6 (`integers-2026-A10-lem-6`). -/
-public theorem_wanted stdColumn_low_add_high {a n : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hcop : Nat.Coprime a n) {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) (hkl : k + l = a + 1)
-    {yL yH : ℤ} (hL : IsLeast (stdColumn a n k) yL) (hH : IsGreatest (stdColumn a n l) yH) :
-    yL + yH = n ∧
-      ((((l : ℝ), (yH : ℝ)) ∈
-          frontier (convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints))) ↔
-        (((k : ℝ), (yL : ℝ)) ∈
-          frontier (convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints))))
-
 /-- **The last partial quotient of $n/a$ is at least $2$.** Let $a$ and $n$ be natural numbers
 with $1 \le a < n$, and let $n/a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
 $n/a$, where $q_0 = \lfloor n/a \rfloor$ and $m$ is the number of partial quotients after $q_0$
@@ -157,99 +111,6 @@ public theorem_wanted partialQuotient_last_ge_two {a n m : ℕ} (ha : 1 ≤ a) (
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
     2 ≤ partialQuotient ((n : ℚ) / a) m
 
-/-- **Distances of the convergent vectors to the line $y = (n / a) x$.** Let $1 \le a < n$ be
-coprime integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
-$n / a$, where $m$ is the least index at which it terminates, and let $v_j = (B_j, A_j)$ be its
-convergent vectors. For $p = (x, y) \in \mathbb{R}^2$ let $d(p) = |n x - a y| / \sqrt{n^2 + a^2}$
-be the distance from $p$ to the line $y = (n / a) x$. Then: if $m \ge 1$, then
-$d(v_0) < n / (2 \sqrt{n^2 + a^2})$ and $d(v_{m-1}) > 0$; for every natural number $i$ with
-$i + 1 < m$ we have $d(v_{i+1}) < d(v_i)$, so the distances strictly decrease along
-$v_0, v_1, \dots, v_{m-1}$; and for every $i$ with $1 \le i \le m - 1$, every lattice point
-$(\beta, \alpha)$ with $0 < \beta < a$, $0 < \alpha < n$, $\beta \le B_i$ and
-$(\beta, \alpha) \ne v_{i-1}, v_i$ satisfies $d(\beta, \alpha) > d(v_{i-1})$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Theorem 5 (`integers-2026-A10-thm-5`). -/
-public theorem_wanted convergentVec_dist_strictAnti {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hcop : Nat.Coprime a n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
-    let d : ℝ × ℝ → ℝ := fun p => |(n : ℝ) * p.1 - a * p.2| / √((n : ℝ) ^ 2 + a ^ 2)
-    (0 < m → d (convergentVec ((n : ℚ) / a) 0) < n / (2 * √((n : ℝ) ^ 2 + a ^ 2)) ∧
-        0 < d (convergentVec ((n : ℚ) / a) ((m : ℤ) - 1))) ∧
-      (∀ i : ℕ, i + 1 < m →
-        d (convergentVec ((n : ℚ) / a) ((i : ℤ) + 1)) < d (convergentVec ((n : ℚ) / a) i)) ∧
-      ∀ i : ℕ, 1 ≤ i → i + 1 ≤ m → ∀ β α : ℤ, 0 < β → β < a → 0 < α → α < n →
-        (β : ℝ) ≤ (convergentVec ((n : ℚ) / a) i).1 →
-        ((β : ℝ), (α : ℝ)) ≠ convergentVec ((n : ℚ) / a) ((i : ℤ) - 1) →
-        ((β : ℝ), (α : ℝ)) ≠ convergentVec ((n : ℚ) / a) i →
-        d (convergentVec ((n : ℚ) / a) ((i : ℤ) - 1)) < d ((β : ℝ), (α : ℝ))
-
-/-- **Convergent vectors in the quarters of $P_{a,n}$.** Let $1 \le a < n$ be coprime integers,
-let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where $m$ is
-the least index at which it terminates, and let $v_i$ be its convergent vectors. The lines
-$y = (n / a)(x - 1/2)$ and $y = n / 2$ cut the parallelogram $P_{a,n}$ with vertices $(0, 0)$,
-$(1, 0)$, $(a, n)$, $(a + 1, n)$ into four closed parallelograms: $P_1$ (lower left), spanned by
-$(1/2, 0)$ and $(a/2, n/2)$, and its translates $P_2 = P_1 + (1/2, 0)$ (lower right),
-$P_3 = P_1 + ((a + 1)/2, n/2)$ (upper right) and $P_4 = P_1 + (a/2, n/2)$ (upper left). Let
-$S(p) = (a + 1, n) - p$. Then for every $i$ with $0 \le i < m$: if $i$ is even, then
-$v_i \in P_1$ and $S(v_i) \in P_3$; if $i$ is odd, then $v_i + (1, 0) \in P_2$ and
-$S(v_i + (1, 0)) \in P_4$.
-
-These points form the sets $V_1$ and $V_2$ of the paper.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 8 (`integers-2026-A10-lem-8`). -/
-public theorem_wanted convergentVec_mem_quarters {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hcop : Nat.Coprime a n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) {i : ℕ} (him : i < m) :
-    let P₁ := latticeParallelogram ((1 / 2 : ℝ), 0) ((a : ℝ) / 2, (n : ℝ) / 2)
-    let S : ℝ × ℝ → ℝ × ℝ := fun p => ((a + 1 : ℝ) - p.1, (n : ℝ) - p.2)
-    let v := convergentVec ((n : ℚ) / a) i
-    (Even i → v ∈ P₁ ∧ S v ∈ (· + ((1 / 2 : ℝ) + a / 2, (n : ℝ) / 2)) '' P₁) ∧
-      (Odd i → v + (1, 0) ∈ (· + ((1 / 2 : ℝ), 0)) '' P₁ ∧
-        S (v + (1, 0)) ∈ (· + ((a : ℝ) / 2, (n : ℝ) / 2)) '' P₁)
-
-/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $1 \le a < n$ be
-integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
-$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
-integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
-and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
-interior of $T_i$ contains no lattice point, and every lattice point of $T_i$ other than its
-vertices lies on the segment $[v_{i-2}, v_i]$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 9 (`integers-2026-A10-lem-9`). -/
-public theorem_wanted convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
-    {i : ℕ} (him : i ≤ m) :
-    let v' := convergentVec ((n : ℚ) / a) ((i : ℤ) - 2)
-    let v := convergentVec ((n : ℚ) / a) i
-    ((segment ℝ v' v ∩ latticePoints).ncard : ℚ) = partialQuotient ((n : ℚ) / a) i + 1 ∧
-      interior (convexHull ℝ {0, v', v}) ∩ latticePoints = ∅ ∧
-      (convexHull ℝ {0, v', v} ∩ latticePoints) \ {0, v', v} ⊆ segment ℝ v' v
-
-/-- **A determinant of three convergent vectors.** Let $1 \le a < n$ be integers, let
-$n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where $m$ is the
-least index at which it terminates, and let $v_j = (B_j, A_j)$ be its convergent vectors. Then
-for every natural number $i$ with $i + 2 \le m$, the determinant of the $3 \times 3$ matrix with
-rows $(1, B_{i-2}, A_{i-2})$, $(1, B_i, A_i)$ and $(1, B_{i+2}, A_{i+2})$ equals
-$(-1)^{i+1} q_i q_{i+1} q_{i+2}$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 10 (`integers-2026-A10-lem-10`). -/
-public theorem_wanted convergentVec_det_three {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) {i : ℕ}
-    (him : i + 2 ≤ m) :
-    let v := convergentVec ((n : ℚ) / a)
-    let q := partialQuotient ((n : ℚ) / a)
-    Matrix.det !![1, (v ((i : ℤ) - 2)).1, (v ((i : ℤ) - 2)).2;
-        1, (v i).1, (v i).2;
-        1, (v ((i : ℤ) + 2)).1, (v ((i : ℤ) + 2)).2] =
-      (-1) ^ (i + 1) * ((q i * q (i + 1) * q (i + 2) : ℚ) : ℝ)
 
 /-- **Vertices of the interior hull of a standard clean parallelogram.** Let $1 \le a < n$ with
 $\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and let

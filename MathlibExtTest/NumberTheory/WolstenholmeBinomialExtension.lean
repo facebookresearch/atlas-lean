@@ -27,6 +27,15 @@ example : (70 : ℚ) = 6 * (5 * 7) / (1 * 3) ∧ (70 : ℚ) = (15 * 28) / (1 * 6
   simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul] at h
   exact h
 
+-- For two blocks at p = 3, check both cleared-denominator expressions independently.
+example : (9 : ℕ).choose 6 * (∏ j ∈ Finset.range 2, (j * 3 + 1).ascFactorial 2) = 3360 ∧
+    (3 : ℕ).choose 2 * (∏ j ∈ Finset.range 2, ((1 + j) * 3 + 1).ascFactorial 2) = 3360 :=
+  by decide
+
+example : (9 : ℕ).choose 6 * (∏ j ∈ Finset.range 2, (j * 3 + 1).ascFactorial 2) =
+    (3 : ℕ).choose 2 * (∏ j ∈ Finset.range 2, ((1 + j) * 3 + 1).ascFactorial 2) :=
+  choose_mul_prod_ascFactorial 3 1 2 Nat.prime_three (by decide)
+
 -- For the first derivative of a quadratic term over ℚ₂, the multiplier is two.
 example (x : ℚ_[2]) : ‖x + x‖ ≤ ‖x‖ := by
   simpa only [Nat.choose_one_right, add_nsmul, one_nsmul] using
@@ -41,3 +50,17 @@ example : Ring.choose (-2 : ℤ) 3 = -4 := by
   have h := (ringChoose_neg_mul_mul_eq 1 2 3 (by decide) (by decide)).1
   norm_num [Nat.choose] at h
   exact_mod_cast h
+
+open Polynomial
+
+-- At composite p, the two factors contribute 1 and 70 to the coefficient of X^4.
+example : (((X + 1 : ℕ[X]) ^ 8 * (X ^ 4 + 1)).coeff 4) = 71 := by
+  have h := coeff_add_one_pow_mul_X_pow_add_one_pow 4 3 2 1 (by decide)
+  norm_num [Finset.sum_range_succ, Nat.choose] at h
+  exact h
+
+-- With n < j, the second factor has exponent zero, also when p = 1.
+example : ((X + 1 : ℕ[X]) ^ 2).coeff 1 = 2 := by
+  have h := coeff_add_one_pow_mul_X_pow_add_one_pow 1 1 2 1 (by decide)
+  norm_num [Finset.sum_range_succ, Nat.choose] at h
+  exact h
