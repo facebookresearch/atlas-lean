@@ -56,9 +56,9 @@ public theorem induced_classFunction_spec (G : Type*) [Group G] [Fintype G]
       ∑ x : G, if hx : x * g * x⁻¹ ∈ H then ψ ⟨x * g * x⁻¹, hx⟩ else 0) := by
   intro φ f
   refine ⟨fun s hs g => induced_eq_sum_rightCosetRep G H k ψ hψ s hs g, fun g h => ?_, fun g => ?_⟩
-  · show ClassFunction.induced H φ (h * g * h⁻¹) = ClassFunction.induced H φ g
+  · change ClassFunction.induced H φ (h * g * h⁻¹) = ClassFunction.induced H φ g
     simpa only [inv_inv] using ClassFunction.induced_conj H φ h⁻¹ g
-  · show ClassFunction.induced H φ g = _
+  · change ClassFunction.induced H φ g = _
     rw [ClassFunction.induced_apply]
     congr 1
     refine Fintype.sum_equiv (Equiv.inv G) _ _ fun x => ?_
