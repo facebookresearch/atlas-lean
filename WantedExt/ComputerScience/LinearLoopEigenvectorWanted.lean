@@ -37,7 +37,8 @@ The guard conjunction is nonempty (`0 < m`); with an empty guard, even `A = 0` r
 and need not have a positive eigenvalue.
 
 Source: A. Tiwari, "Termination of linear programs", CAV 2004, LNCS 3114, pp. 70–82,
-Section 2, Theorems 1–2 and Corollary 2. -/
+Section 2, Theorems 1–2 and Corollary 2. In Section 2.1 the guard matrix `B` has rational entries;
+here `A` and `B` are real matrices. -/
 public theorem_wanted nonterminating_eigenvector_witness {n m : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin m) (Fin n) ℝ) (hm : 0 < m) :
     (Nonterminating A B →
