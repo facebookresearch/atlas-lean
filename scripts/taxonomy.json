@@ -25944,6 +25944,7 @@
   "WantedExt/Probability/GaussianUnitVarianceCylinderAIMConvexGeometryProblem23Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian measures restricted to convex sets"},
   "WantedExt/Probability/HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted": {"to": "Probability/markov-chains", "title": "Mixing times and hitting times of large sets"},
   "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted": {"to": "Probability/markov-chains", "title": "Interchange process on the hypercube"},
+  "WantedExt/Probability/IndependentBondsWanted": {"to": "Probability/percolation/phase-transition", "title": "Labeled Bond Percolation"},
   "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
   "WantedExt/Probability/InvariantRandomPerfectMatchingAMR11Problem0027Wanted": {"to": "Probability/random-fields", "title": "Invariant random perfect matchings"},
   "WantedExt/Probability/IsotropicConstantBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Isotropic constant of log-concave laws"},
