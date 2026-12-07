@@ -11,7 +11,8 @@ The coefficient-divisibility argument is adapted from
 `P2M/Sol/S_flt_regular.lean`, lines 521–611, in
 anthropics/fermats-last-theorem, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC; licensed under Apache 2.0.
+Copyright 2026 Anthropic, PBC
+licensed under Apache 2.0.
 That source credits the flt-regular project (Apache 2.0), copyright its
 participants: Alex J. Best, Christopher Birkbeck, Riccardo Brasca,
 Eric Rodriguez Boidi, Ruben Van de Velde, and Andrew Yang.
