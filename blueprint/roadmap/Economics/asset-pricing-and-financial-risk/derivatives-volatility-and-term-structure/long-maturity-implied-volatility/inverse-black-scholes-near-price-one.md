@@ -22,7 +22,7 @@ $$
 
 ## Proof depends on
 
-None in ATLAS. The source proof (Lemmas 3.1 and 3.2) uses only the Mills-ratio bound $|xU(x) - 1| \le 1/x^2$, proved inline in the source, and the monotonicity recorded on the implied total variance page.
+None. The source proof (Lemmas 3.1 and 3.2) uses only the Mills-ratio bound $|xU(x) - 1| \le 1/x^2$, stated in the source, and the monotonicity recorded on the implied total variance page.
 
 ## Sources
 

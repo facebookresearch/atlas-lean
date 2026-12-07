@@ -3,7 +3,7 @@
 A CGMY process is a pure-jump Lévy process whose Lévy measure has the density
 $k(x) = C e^{-G|x|}|x|^{-1-Y}$ for $x < 0$ and $C e^{-Mx}x^{-1-Y}$ for $x > 0$, with $C > 0$, $G, M > 0$ and $Y < 2$: a
 stable-like density near zero, tempered by exponential decay in each tail. The parameter $Y$ alone decides the fine
-structure: the Lévy measure is finite for $Y < 0$, and integrates $\min(1, |x|)$ exactly for $Y < 1$, which the source reads as
+structure: the Lévy measure is finite for $Y < 0$, and integrates $\min(1, |x|)$ for $Y < 1$ and diverges for $1 < Y < 2$, which the source reads as
 finite activity and finite variation of the paths.
 
 ## Idea

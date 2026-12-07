@@ -22,7 +22,7 @@ $$
 
 ## Proof depends on
 
-None in ATLAS. The source proves Corollary 6.3 in its Appendix from its Proposition 5.6 and Lemma A.6, proved within the source by real analysis on the explicit Black–Scholes functions.
+None. The source proves Corollary 6.3 in its Appendix from its Proposition 5.6 and Lemma A.6, proved within the source by real analysis on the explicit Black–Scholes functions.
 
 ## Sources
 

@@ -27,6 +27,7 @@ $\mathcal T_n$. For $n = N$ it is the constant $N$, the only element of $\mathca
 ## Depends on
 
 - [Filtrations and stopping times](../filtrations-and-stopping-times.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

@@ -26,6 +26,7 @@ generator $0$, horizon $t_i$ and the $\mathcal F_{t_i}$-measurable terminal valu
 
 - [Decoupled FBSDE with a path-dependent terminal value](decoupled-fbsde-with-a-path-dependent-terminal-value.md)
 - [Euler scheme for the forward diffusion](euler-scheme-for-the-forward-diffusion.md)
+- [Conditional expectation given a σ-field](../../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

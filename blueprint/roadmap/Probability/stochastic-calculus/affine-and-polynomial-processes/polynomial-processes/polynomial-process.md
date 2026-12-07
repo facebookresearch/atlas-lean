@@ -15,7 +15,7 @@ $x \mapsto P_tf(x)$ belongs to $\mathcal P_k$, and moreover $t \mapsto P_tf(x)$ 
 
 ## Depends on
 
-None. Every notion the statement uses is defined on this page.
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

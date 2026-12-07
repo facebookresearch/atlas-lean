@@ -27,6 +27,7 @@ equivalently $\beta_L = 2 - 4\bigl(\sqrt{\tilde q^{2} + \tilde q} - \tilde q\big
 - [Put–call parity for Black–Scholes prices](../../part-01/black-scholes-put-price-parity-and-bounds/black-scholes-put-call-parity.md)
 
 The source's proof works with the put form of the implied volatility. Since $(s - K)^{+} - (K - s)^{+} = s - K$, the model prices satisfy $C(K) - P(K) = B_0(F_0 - K)$; the Black prices with spot $B_0F_0$ and discount factor $B_0$ satisfy the same identity at every volatility by the parity page, so a volatility reproduces $P(K)$ exactly when it reproduces $C(K)$, and the put form gives the same $V(x)$.
+- [Tonelli's theorem for lower integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 

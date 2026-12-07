@@ -1,7 +1,7 @@
 # Long-maturity expansion of the implied total variance
 
-Let $(S_t)_{t \ge 0}$ be a nonnegative stochastic process, in discrete or continuous time, adapted to a filtration
-$(\mathcal F_t)$, with $S_0 = 1$ and interest rate identically zero. Assume:
+Let $(S_t)_{t \ge 0}$ be a nonnegative continuous-time stochastic process with right-continuous paths, adapted to a
+right-continuous filtration $(\mathcal F_t)_{t \ge 0}$, with $S_0 = 1$ and interest rate identically zero. Assume:
 
 1. there is a locally equivalent probability measure $P$ under which $S$ is a [local martingale](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md) and $P(S_t > 0) > 0$ for
    all $t \ge 0$ (expectations below are under $P$);
@@ -36,6 +36,7 @@ The implied volatility is $\Sigma(k, \tau) = \sqrt{V(k, \tau)/\tau}$.
 
 - [Inverse Black–Scholes function near price one](inverse-black-scholes-near-price-one.md)
 - [Bounded convergence theorem](../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
+- [Vega of a Black–Scholes call](../../part-01/black-scholes-delta-and-vega/has-deriv-at-black-scholes-call-sigma.md)
 
 ## Sources
 

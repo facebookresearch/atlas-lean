@@ -20,6 +20,7 @@ $$
 ## Depends on
 
 - [Path-space measure of a Markov semigroup](../../../markov-chains/markov-processes-from-transition-semigroups/path-measure.md)
+- [Conditional expectation given a σ-field](../../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

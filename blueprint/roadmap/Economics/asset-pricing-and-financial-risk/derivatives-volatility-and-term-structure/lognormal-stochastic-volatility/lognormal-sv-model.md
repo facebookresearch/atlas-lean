@@ -20,6 +20,7 @@ With $\tau_n = \inf\{t \ge 0 : \sigma_t > n\}$, the continuity of $\sigma$ gives
 
 - [Stochastic integral against a continuous local martingale](../../../../Probability/stochastic-calculus/it-integral/stochastic-integral-against-continuous-local-mar.md)
 - [Existence of Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
+- [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 
 ## Proof depends on
 

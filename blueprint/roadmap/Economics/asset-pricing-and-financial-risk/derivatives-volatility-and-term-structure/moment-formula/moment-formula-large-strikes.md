@@ -25,6 +25,7 @@ equivalently $\beta_R = 2 - 4\bigl(\sqrt{\tilde p^{2} + \tilde p} - \tilde p\big
 
 - [Moment bounds on call and put prices](call-and-put-price-moment-bounds.md)
 - [Dominated convergence for nonnegative functions](../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Tonelli's theorem for lower integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 

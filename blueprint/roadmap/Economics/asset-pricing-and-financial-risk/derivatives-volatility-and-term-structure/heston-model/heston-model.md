@@ -17,6 +17,7 @@ A Heston model with these parameters consists of a continuous adapted process $Y
 
 - [Existence of Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Stochastic integral against a continuous local martingale](../../../../Probability/stochastic-calculus/it-integral/stochastic-integral-against-continuous-local-mar.md)
+- [Quadratic variation of continuous local martingales](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 
 ## Proof depends on
 
