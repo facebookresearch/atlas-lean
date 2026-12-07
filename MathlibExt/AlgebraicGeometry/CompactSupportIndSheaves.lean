@@ -54,6 +54,26 @@ def ordinarySupport (F : OrdinarySheaf k X) : Set X :=
 def IsCompactSupported : ObjectProperty (OrdinarySheaf k X) :=
   fun F => IsCompact (ordinarySupport k X F)
 
+/-- **Compact support.** A sheaf of `k`-modules is compactly supported exactly when its
+ordinary support is compact. -/
+theorem isCompactSupported_iff (F : OrdinarySheaf k X) :
+    IsCompactSupported k X F ↔ IsCompact (ordinarySupport k X F) :=
+  Iff.rfl
+
+/-- **Support in a closed set.** The ordinary support of a sheaf of `k`-modules is contained
+in a closed set exactly when all stalks outside that set vanish. -/
+theorem ordinarySupport_subset_iff (F : OrdinarySheaf k X) {s : Set X} (hs : IsClosed s) :
+    ordinarySupport k X F ⊆ s ↔ ∀ x ∉ s, IsZero (F.presheaf.stalk x) := by
+  constructor
+  · intro h x hx
+    by_contra hzero
+    exact hx (h (subset_closure hzero))
+  · intro h
+    apply closure_minimal _ hs
+    intro x hx
+    by_contra hxs
+    exact hx (h x hxs)
+
 abbrev CompactSheaf := (IsCompactSupported k X).FullSubcategory
 
 /-- Native Ind construction on actual compact-supported sheaves. Its filtered index categories

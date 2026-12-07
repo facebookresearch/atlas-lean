@@ -6,7 +6,9 @@ Let $N > 0$, let $e, f$ be coprime natural numbers, and let $w$ be a unit modulo
 
 $x^e = y^{es} w^{-te} = y^{es} y^{-tf} = y^{es - ft} = y$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [RSA key](../key.md)
 

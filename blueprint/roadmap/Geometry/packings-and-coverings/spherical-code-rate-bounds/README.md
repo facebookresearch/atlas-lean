@@ -1,6 +1,6 @@
 # Spherical code rate bounds
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Asymptotic spherical code rate](spherical-code-maximum-and-rate.md)
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
 - [Eventual spherical code bound from a feasible interlacing](eventual-code-bound-from-a-feasible-interlacing.md)
@@ -16,9 +16,12 @@
 - [Norm and inner-product test for spherical codes](is-spherical-code-iff.md)
 - [Kissing configuration criterion](is-spherical-code-half-iff.md)
 - [Spherical code cardinality supremum](spherical-code-maximum.md)
+- [Is the five-dimensional kissing number forty?](five-dimensional-kissing-number-question.md)
 - [Upper bounds on spherical code sizes](spherical-code-maximum-le-iff.md)
 - [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md)
 - [Attainment of the spherical code maximum](exists-card-eq-spherical-code-maximum.md)
 - [Positivity in positive dimension](spherical-code-maximum-pos.md)
-- [Asymptotic spherical code rate](spherical-code-rate.md)
 - [Rate of a convergent normalized size sequence](spherical-code-rate-eq-of-tendsto.md)
+- [Forty points in a five-dimensional kissing configuration](forty-le-spherical-code-maximum-five-hal.md)
+- [Upper bound for the five-dimensional kissing number](spherical-code-maximum-five-half-le-fort.md)
+- [The kissing number in dimension three is twelve](spherical-code-maximum-three-half.md)

@@ -15,6 +15,11 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesTwo
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoModTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoThreeDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesOneDivF1CubeThreeDissection
 
 /-!
 # Congruences for `ℓ`-regular tripartitions, `ℓ ∈ {2, 3}` — wishlist
@@ -27,15 +32,27 @@ size `n`, i.e. `∑ T_ℓ(n) qⁿ = f_ℓ³ / f_1³` (paper, Section 1, eq. (1))
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` below. Eta-quotient identities are
 stated with denominators cleared (every `f_k` with `k ≥ 1` has constant coefficient `1`, so
 it is a unit of `ℤ⟦X⟧`). The Cui–Gu `p`-dissections (Lemmas 4 and 5) involve Ramanujan's
-`f(a, b)` with negated arguments. Lemma 5 is stated here for complex `q` with `‖q‖ < 1`, through
-`ramanujanThetaRaw` and `qPochhammerInfRaw`; Lemma 4 is `ramanujanPsi_prime_dissection`, proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection`.
+`f(a, b)` with negated arguments. Lemma 4 is `ramanujanPsi_prime_dissection`, proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection`,
+and Lemma 5, stated for complex `q` with `‖q‖ < 1` through `ramanujanThetaRaw` and
+`qPochhammerInfRaw`, is `qPochhammer_prime_dissection`, proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection`.
 
 Already stated elsewhere in this library: Lemma 2, eq. (4), is
 `qPochhammer_three_dissection_product_one_two`; Lemma 3, eq. (5), is
 `f1_cube_three_dissection`; Lemma 4 is `ramanujanPsi_prime_dissection`, in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection`;
-Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`.
+Lemma 5, eq. (8), is `qPochhammer_prime_dissection`, in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection`;
+Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`;
+`regularTripartitionCount_three_six_mul_add_four` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`;
+`regularTripartitionCount_two_mod_twelve` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoModTwelve`;
+`regularTripartitionCount_two_three_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoThreeDissection`;
+`one_div_f1_cube_three_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesOneDivF1CubeThreeDissection`.
 -/
 
 open PowerSeries
@@ -43,14 +60,6 @@ open PowerSeries
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **A congruence modulo 6 for 3-regular tripartitions.** Let $T_3(m)$ be the number of
-$3$-regular tripartitions of $m$. For every natural number $n$, $6 \mid T_3(6n + 4)$.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Corollary 3 (congruence (64)). -/
-public theorem_wanted regularTripartitionCount_three_six_mul_add_four (n : ℕ) :
-    6 ∣ regularTripartitionCount 3 (6 * n + 4)
 
 
 
@@ -74,114 +83,6 @@ public theorem_wanted f2_cube_div_f1_cube_three_dissection :
       𝔣 1 ^ 3 * (𝔣 3 ^ 7 * 𝔣 6 * 𝔣 9 * 𝔣 18 + 3 * X * 𝔣 6 ^ 4 * 𝔣 9 ^ 6 +
         6 * X ^ 2 * 𝔣 3 * 𝔣 6 ^ 3 * 𝔣 9 ^ 3 * 𝔣 18 ^ 3 +
         12 * X ^ 3 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2 * 𝔣 18 ^ 6)
-
-/-- **The 3-dissection of $1/f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$ be
-the Euler product, an integer power series in $q$. Then
-$$
-f_3^{12} = f_1^3 f_9^3 \bigl(f_1^6 + 9q f_1^3 f_9^3 + 27q^2 f_9^6\bigr)
-$$
-and
-$$
-f_3^{14} f_6^4 f_9^3 f_{18}^6 = f_1^3 \bigl(f_6^6 f_9^{18} + 3q f_3 f_6^5 f_9^{15} f_{18}^3 +
-9q^2 f_3^2 f_6^4 f_9^{12} f_{18}^6 + 8q^3 f_3^3 f_6^3 f_9^9 f_{18}^9 +
-12q^4 f_3^4 f_6^2 f_9^6 f_{18}^{12} + 16q^6 f_3^6 f_{18}^{18}\bigr).
-$$
-
-Since each $f_k$ has constant term $1$ and so is invertible, these are the identities
-$1/f_1^3 = (f_9^3/f_3^{12})(f_1^6 + 9q f_1^3 f_9^3 + 27q^2 f_9^6)$ and
-$1/f_1^3 = f_6^2 f_9^{15}/(f_3^{14} f_{18}^6) + 3q f_6 f_9^{12}/(f_3^{13} f_{18}^3) +
-9q^2 f_9^9/f_3^{12} + 8q^3 f_9^6 f_{18}^3/(f_3^{11} f_6) +
-12q^4 f_9^3 f_{18}^6/(f_3^{10} f_6^2) + 16q^6 f_{18}^{12}/(f_3^8 f_6^4 f_9^3)$, multiplied by
-$f_1^3 f_3^{12}$ and by $f_1^3 f_3^{14} f_6^4 f_9^3 f_{18}^6$ respectively.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Lemma 3, eq. (6) (`integers-2024-A86-lem-3`). -/
-public theorem_wanted one_div_f1_cube_three_dissection :
-    𝔣 3 ^ 12 = 𝔣 1 ^ 3 * 𝔣 9 ^ 3 *
-        (𝔣 1 ^ 6 + 9 * X * 𝔣 1 ^ 3 * 𝔣 9 ^ 3 + 27 * X ^ 2 * 𝔣 9 ^ 6) ∧
-      𝔣 3 ^ 14 * 𝔣 6 ^ 4 * 𝔣 9 ^ 3 * 𝔣 18 ^ 6 =
-        𝔣 1 ^ 3 * (𝔣 6 ^ 6 * 𝔣 9 ^ 18 + 3 * X * 𝔣 3 * 𝔣 6 ^ 5 * 𝔣 9 ^ 15 * 𝔣 18 ^ 3 +
-          9 * X ^ 2 * 𝔣 3 ^ 2 * 𝔣 6 ^ 4 * 𝔣 9 ^ 12 * 𝔣 18 ^ 6 +
-          8 * X ^ 3 * 𝔣 3 ^ 3 * 𝔣 6 ^ 3 * 𝔣 9 ^ 9 * 𝔣 18 ^ 9 +
-          12 * X ^ 4 * 𝔣 3 ^ 4 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 12 +
-          16 * X ^ 6 * 𝔣 3 ^ 6 * 𝔣 18 ^ 18)
-
-/-- **Cui–Gu $p$-dissection of $f_1$.** Let $p \ge 5$ be a prime, let $s = (p - 1)/6$ if
-$p \equiv 1 \pmod 6$ and $s = (-p - 1)/6$ otherwise, and let $q$ be a complex number with
-$|q| < 1$. Write $f_k = (q^k; q^k)_\infty = \prod_{m \ge 1} (1 - q^{km})$, let
-$f(a, b) = \sum_{n \in \mathbb{Z}} a^{n(n+1)/2} b^{n(n-1)/2}$ be Ramanujan's theta function, and
-let $K$ be the set of integers $k$ with $(1 - p)/2 \le k \le (p - 1)/2$ and $k \ne s$. Then
-$$
-f_1 = \sum_{k \in K} (-1)^k q^{k(3k+1)/2}
-f\bigl(-q^{(3p^2 + (6k+1)p)/2}, -q^{(3p^2 - (6k+1)p)/2}\bigr) +
-(-1)^s q^{(p^2-1)/24} f_{p^2}.
-$$
-All the divisions are exact and all the exponents of $q$ are nonnegative integers.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Lemma 5, eq. (8) (`integers-2024-A86-lem-5`),
-quoting S. Cui and N. Gu, *Arithmetic Properties of ℓ-Regular Partitions*, Adv. Appl. Math. 51
-(2013), 507–523, Theorem 2.2. The same identity is Nayaka, Dharmendra and Mahesh Kumar,
-*Divisibility Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80,
-Lemma 4, eq. (43) (`integers-2024-A80-lem-4`). -/
-public theorem_wanted qPochhammer_prime_dissection (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p)
-    (s : ℤ) (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6)
-    (q : ℂ) (hq : ‖q‖ < 1) :
-    QPochhammer.qPochhammerInfRaw q q =
-      ∑ k ∈ (Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2)).erase s,
-          (-1 : ℂ) ^ k * q ^ (k * (3 * k + 1) / 2).toNat *
-            ramanujanThetaRaw (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
-              (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat) +
-        (-1 : ℂ) ^ s * q ^ ((p ^ 2 - 1) / 24) *
-          QPochhammer.qPochhammerInfRaw (q ^ (p ^ 2)) (q ^ (p ^ 2))
-
-/-- **The 3-dissection of the 2-regular tripartition generating function.** Let $T_2(n)$ be the
-number of 2-regular tripartitions of $n$ and $f_k = \prod_{m \ge 1} (1 - q^{km})$. In the ring
-$\mathbb{Z}[[q]]$ of integer power series,
-$f_1^6 f_3 \sum_{n \ge 0} T_2(3n) q^n = f_1^5 f_2 f_3 + 12 q f_2^2 f_6^5$,
-$f_1^8 f_6 \sum_{n \ge 0} T_2(3n + 1) q^n = 3 f_2^4 f_3^5$ and
-$f_1^7 \sum_{n \ge 0} T_2(3n + 2) q^n = 6 f_2^3 f_3^2 f_6^2$.
-
-Since each $f_k$ with $k \ge 1$ is invertible in $\mathbb{Z}[[q]]$, these say
-$\sum_{n \ge 0} T_2(3n) q^n = f_2 / f_1 + 12 q f_2^2 f_6^5 / (f_1^6 f_3)$,
-$\sum_{n \ge 0} T_2(3n + 1) q^n = 3 f_2^4 f_3^5 / (f_1^8 f_6)$ and
-$\sum_{n \ge 0} T_2(3n + 2) q^n = 6 f_2^3 f_3^2 f_6^2 / f_1^7$.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Lemma 7, eqs. (10)–(12)
-(`integers-2024-A86-lem-7`). -/
-public theorem_wanted regularTripartitionCount_two_three_dissection :
-    𝔣 1 ^ 6 * 𝔣 3 * PowerSeries.mk (fun n => (regularTripartitionCount 2 (3 * n) : ℤ)) =
-        𝔣 1 ^ 5 * 𝔣 2 * 𝔣 3 + 12 * X * 𝔣 2 ^ 2 * 𝔣 6 ^ 5 ∧
-      𝔣 1 ^ 8 * 𝔣 6 * PowerSeries.mk (fun n => (regularTripartitionCount 2 (3 * n + 1) : ℤ)) =
-        3 * 𝔣 2 ^ 4 * 𝔣 3 ^ 5 ∧
-      𝔣 1 ^ 7 * PowerSeries.mk (fun n => (regularTripartitionCount 2 (3 * n + 2) : ℤ)) =
-        6 * 𝔣 2 ^ 3 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2
-
-/-- **Mod 12 congruences for 2-regular tripartitions.** Let $T_2(n)$ be the number of 2-regular
-tripartitions of $n$. For all natural numbers $\alpha$ and $n$, put
-$A_\alpha = \sum_{i=0}^{2\alpha+1} 3^{2i}$ and $B_\alpha = \sum_{i=0}^{2\alpha} 3^{2i}$. Then $12$
-divides each of $T_2(3^{4\alpha+4} n + A_\alpha + 3^{4\alpha+3})$,
-$T_2(3^{4\alpha+4} n + A_\alpha + 2 \cdot 3^{4\alpha+3})$,
-$T_2(3^{4\alpha+2} n + B_\alpha + 3^{4\alpha+1})$ and
-$T_2(3^{4\alpha+2} n + B_\alpha + 2 \cdot 3^{4\alpha+1})$.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Theorem 3, eqs. (31)–(34)
-(`integers-2024-A86-thm-3`). -/
-public theorem_wanted regularTripartitionCount_two_mod_twelve (α n : ℕ) :
-    12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 4) * n + ∑ i ∈ Finset.range (2 * α + 2), 3 ^ (2 * i) +
-          3 ^ (4 * α + 3)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 4) * n + ∑ i ∈ Finset.range (2 * α + 2), 3 ^ (2 * i) +
-          2 * 3 ^ (4 * α + 3)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 2) * n + ∑ i ∈ Finset.range (2 * α + 1), 3 ^ (2 * i) +
-          3 ^ (4 * α + 1)) ∧
-      12 ∣ regularTripartitionCount 2
-        (3 ^ (4 * α + 2) * n + ∑ i ∈ Finset.range (2 * α + 1), 3 ^ (2 * i) +
-          2 * 3 ^ (4 * α + 1))
 
 /-- **The 3-dissection of the generating function of 3-regular tripartitions.** Let $T_3(n)$ be
 the number of $3$-regular tripartitions of $n$, and for $k \ge 1$ let

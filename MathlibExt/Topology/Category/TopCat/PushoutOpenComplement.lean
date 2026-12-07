@@ -8,8 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.CategoryTheory.Limits.Types.Pushouts
+public import MathlibExt.CategoryTheory.Limits.Types.PushoutOutsideRange
 public import Mathlib.Topology.Category.TopCat.Limits.Pullbacks
+
+/-! # Pushout complements and their open subspaces
+
+The imported Type pushout laws retain points outside the attaching image.
+
+For a pushout square of topological spaces with maps `t : X₁ → X₂`,
+`l : X₁ → X₃`, `r : X₂ → X₄` and `b : X₃ → X₄`, the map
+`X₂ ⊕ X₃ → X₄` induced by `r` and `b` is a quotient map. If an open
+set `U ⊆ X₄` has empty inverse image under `r` and its inverse image
+under `b` avoids the image of `l`, then `b` restricts to a homeomorphism
+from `b⁻¹(U)` to `U`.
+-/
 
 @[expose] public section
 
@@ -17,96 +29,7 @@ open CategoryTheory CategoryTheory.Limits Topology
 
 universe u
 
-namespace CategoryTheory.Limits.Types
 
-variable {S X₁ X₂ : Type u} {f : S ⟶ X₁} {g : S ⟶ X₂}
-
-private theorem pushout_inr_injectiveOn_compl_range_aux
-    {x y : X₂} (hx : x ∉ Set.range g)
-    (h : Pushout.inr f g x = Pushout.inr f g y) : x = y := by
-  have hEqv : Relation.EqvGen (Pushout.Rel f g)
-      (Sum.inr x) (Sum.inr y) := Quot.eqvGen_exact h
-  have hInv : ∀ {a b : X₁ ⊕ X₂},
-      Relation.EqvGen (Pushout.Rel f g) a b →
-        (a = Sum.inr x ↔ b = Sum.inr x) := by
-    intro a b hab
-    induction hab with
-    | rel a b hab =>
-        rcases hab with ⟨s⟩
-        constructor
-        · intro hbad
-          cases hbad
-        · intro hbad
-          have : g s = x := Sum.inr.inj hbad
-          exact (hx ⟨s, this⟩).elim
-    | refl => exact Iff.rfl
-    | symm a b _ ih => exact ih.symm
-    | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  have hyx : Sum.inr y = Sum.inr x :=
-    (hInv hEqv).mp rfl
-  exact Sum.inr.inj hyx.symm
-
-private theorem pushout_inl_ne_inr_of_not_mem_range_aux
-    {z : X₁} {x : X₂} (hx : x ∉ Set.range g) :
-    Pushout.inl f g z ≠ Pushout.inr f g x := by
-  intro h
-  have hEqv : Relation.EqvGen (Pushout.Rel f g)
-      (Sum.inl z) (Sum.inr x) := Quot.eqvGen_exact h
-  have hInv : ∀ {a b : X₁ ⊕ X₂},
-      Relation.EqvGen (Pushout.Rel f g) a b →
-        (a = Sum.inr x ↔ b = Sum.inr x) := by
-    intro a b hab
-    induction hab with
-    | rel a b hab =>
-        rcases hab with ⟨s⟩
-        constructor
-        · intro hbad
-          cases hbad
-        · intro hbad
-          have : g s = x := Sum.inr.inj hbad
-          exact (hx ⟨s, this⟩).elim
-    | refl => exact Iff.rfl
-    | symm a b _ ih => exact ih.symm
-    | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-  have hbad : Sum.inl z = Sum.inr x := (hInv hEqv).mpr rfl
-  cases hbad
-
-theorem pushoutCocone_inr_eq_inr_of_not_mem_range_of_isColimit
-    {c : PushoutCocone f g} (hc : IsColimit c)
-    {x y : X₂} (hx : x ∉ Set.range g) (hxy : c.inr x = c.inr y) : x = y := by
-  let e : c ≅ Pushout.cocone f g :=
-    Cocone.ext
-      (IsColimit.coconePointUniqueUpToIso hc (Pushout.isColimitCocone f g))
-      (fun j ↦ IsColimit.comp_coconePointUniqueUpToIso_hom hc
-        (Pushout.isColimitCocone f g) j)
-  have hcanonical : Pushout.inr f g x = Pushout.inr f g y := by
-    convert! congrArg e.hom.hom hxy
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm x
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm y
-  exact pushout_inr_injectiveOn_compl_range_aux hx hcanonical
-
-theorem pushoutCocone_inl_ne_inr_of_not_mem_range_of_isColimit
-    {c : PushoutCocone f g} (hc : IsColimit c)
-    {z : X₁} {x : X₂} (hx : x ∉ Set.range g) : c.inl z ≠ c.inr x := by
-  intro hzx
-  let e : c ≅ Pushout.cocone f g :=
-    Cocone.ext
-      (IsColimit.coconePointUniqueUpToIso hc (Pushout.isColimitCocone f g))
-      (fun j ↦ IsColimit.comp_coconePointUniqueUpToIso_hom hc
-        (Pushout.isColimitCocone f g) j)
-  have hcanonical : Pushout.inl f g z = Pushout.inr f g x := by
-    convert! congrArg e.hom.hom hzx
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.left).symm z
-    · exact ConcreteCategory.congr_hom (e.hom.w WalkingSpan.right).symm x
-  exact pushout_inl_ne_inr_of_not_mem_range_aux (f := f) (g := g) hx hcanonical
-
-theorem pushoutCocone_inr_injectiveOn_compl_range_of_isColimit
-    {c : PushoutCocone f g} (hc : IsColimit c) :
-    Set.InjOn c.inr (Set.range g)ᶜ := by
-  intro x hx y _ hxy
-  exact pushoutCocone_inr_eq_inr_of_not_mem_range_of_isColimit hc hx hxy
-
-end CategoryTheory.Limits.Types
 
 namespace TopCat
 
@@ -114,6 +37,11 @@ variable {X₁ X₂ X₃ X₄ : TopCat.{u}}
 variable {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃}
 variable {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄}
 
+/-- Suppose `t : X₁ → X₂`, `l : X₁ → X₃`, `r : X₂ → X₄` and
+`b : X₃ → X₄` form a pushout square of topological spaces. The induced
+map `X₂ ⊕ X₃ → X₄`, equal to `r` on the first summand and to `b` on
+the second, is a quotient map. Thus it is surjective, and a subset of
+`X₄` is open exactly when its inverse images under both maps are open. -/
 theorem isQuotientMap_sumElim_of_isPushout
     (h : IsPushout t l r b) :
     IsQuotientMap (Sum.elim r b : X₂ ⊕ X₃ → X₄) := by
@@ -141,6 +69,11 @@ theorem isQuotientMap_sumElim_of_isPushout
     · obtain ⟨y, rfl⟩ := hx
       exact ⟨Sum.inr y, rfl⟩
 
+/-- Let `t : X₁ → X₂`, `l : X₁ → X₃`, `r : X₂ → X₄` and
+`b : X₃ → X₄` form a pushout square of topological spaces. Suppose
+`U ⊆ X₄` is open, `r⁻¹(U)` is empty, and `b⁻¹(U)` is disjoint from
+the image of `l`. Then the restriction `b⁻¹(U) → U` is a homeomorphism,
+where both spaces carry their subspace topologies. -/
 theorem isHomeomorph_restrictPreimage_inr_of_isPushout
     (h : IsPushout t l r b) {U : Set X₄} (hU : IsOpen U)
     (hr : r ⁻¹' U = ∅) (hl : b ⁻¹' U ⊆ (Set.range l)ᶜ) :
@@ -150,7 +83,7 @@ theorem isHomeomorph_restrictPreimage_inr_of_isPushout
   have hinj : Function.Injective (U.restrictPreimage b) := by
     intro x y hxy
     apply Subtype.ext
-    apply Types.pushoutCocone_inr_eq_inr_of_not_mem_range_of_isColimit
+    apply Types.pushoutCocone_inr_eq_inr_of_notMem_range_of_isColimit
       hType.isColimit (hl x.prop)
     exact congrArg Subtype.val hxy
   have hsurj : Function.Surjective (U.restrictPreimage b) := by
@@ -187,7 +120,7 @@ theorem isHomeomorph_restrictPreimage_inr_of_isPushout
       constructor
       · rintro ⟨x, hxA, hxb⟩
         have hxnot : x ∉ Set.range l := hl (hA'_sub hxA)
-        have hne := Types.pushoutCocone_inl_ne_inr_of_not_mem_range_of_isColimit
+        have hne := Types.pushoutCocone_inl_ne_inr_of_notMem_range_of_isColimit
           hType.isColimit (z := z) (x := x) hxnot
         exact (hne hxb.symm).elim
       · intro hz
@@ -197,7 +130,7 @@ theorem isHomeomorph_restrictPreimage_inr_of_isPushout
       constructor
       · rintro ⟨x, hxA, hxb⟩
         have hxnot : x ∉ Set.range l := hl (hA'_sub hxA)
-        have hxz := Types.pushoutCocone_inr_eq_inr_of_not_mem_range_of_isColimit
+        have hxz := Types.pushoutCocone_inr_eq_inr_of_notMem_range_of_isColimit
           hType.isColimit hxnot hxb
         simpa [hxz] using hxA
       · intro hz

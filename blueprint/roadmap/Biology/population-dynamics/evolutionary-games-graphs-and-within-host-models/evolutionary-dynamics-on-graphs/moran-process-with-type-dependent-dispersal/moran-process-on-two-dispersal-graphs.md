@@ -11,7 +11,7 @@ A mutant that disperses on more edges than the resident tends to have $\rho > 1/
 
 ## Proof depends on
 
-- [Absorption probabilities and mean times of a finite Markov chain](../../../../../Probability/markov-chains/finite-markov-chains/absorption-probabilities-and-mean-absorption-tim.md)
+- [Dirichlet equation for absorption probabilities](../../../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
 
 ## Proof sketch
 
