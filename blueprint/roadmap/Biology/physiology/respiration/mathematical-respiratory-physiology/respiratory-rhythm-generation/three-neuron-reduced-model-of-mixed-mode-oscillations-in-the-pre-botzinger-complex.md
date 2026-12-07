@@ -18,12 +18,12 @@ $$f(V) = \begin{cases} 0, & V < V_{min}, \\ (V - V_{min})/(V_{max} - V_{min}), &
 $$m_{NaP\infty}(V) = \bigl(1 + e^{(V - V_{mNaP})/k_{mNaP}}\bigr)^{-1}, \quad h_{NaP\infty}(V) = \bigl(1 + e^{(V - V_{hNaP})/k_{hNaP}}\bigr)^{-1}, \quad \tau_{hNaP}(V) = \frac{\tau_{hNaPmax}}{\cosh\bigl((V - V_{\tau hNaP})/k_{\tau hNaP}\bigr)},$$
 
 with $C > 0$, $V_{min} < V_{max}$, positive conductances, $\tau_{hNaPmax} > 0$ and nonzero slope parameters $k_{mNaP}$,
-$k_{hNaP}$, $k_{\tau hNaP}$ (these conditions, including the nonvanishing of the slopes, are page restrictions, needed for the displayed formulas to be defined; the source gives parameter values, not these conditions). Persistent-sodium activation is instantaneous;
+$k_{hNaP}$, $k_{\tau hNaP}$. The page assumes these conditions; the source gives parameter values (Table 2), not these conditions. Persistent-sodium activation is instantaneous;
 fast spiking currents are omitted.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "EL was uniformly distributed across the 3 neurons in the range [-54.5, -63.5] mV to produce one neuron that was intrinsically quiescent and two that were intrinsically oscillating at different frequencies (Figure 5B1)" (Materials and methods, "Reduced model formalization"); its Table 2 gives the synaptic connections as "$w_{ji}=w \in [0.0, 5.0]$".
+**The source's claims beyond the statement above.** "$E_L$ was uniformly distributed across the 3 neurons in the range [-54.5, -63.5] mV to produce one neuron that was intrinsically quiescent and two that were intrinsically oscillating at different frequencies (Figure 5B1)" (Materials and methods, "Reduced model formalization"); its Table 2 gives the synaptic connections as "$w_{ji}=w \in [0.0, 5.0]$".
 
 ## Depends on
 
