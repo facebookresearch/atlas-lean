@@ -25,7 +25,7 @@ namespace WantedExt.Biology.CumulativeCasesParallelTrendsWanted
 Take the setting of `sird_policy_unconfoundedness_and_att`: periods `1, …, T`, policy adoption
 at `a ∈ [2, T]`, untreated states `F` following the stochastic SIRD recurrences with the shock
 and overlap assumptions, treatment `D`, population `N` and treated cumulative cases `C₁`. The
-untreated cumulative cases are `C₀ t = N - S_t`, the treated group is `G = {D = true}`, and the
+untreated cumulative cases are `C₀ t = N - F t 0`, the treated group is `G = {D = true}`, and the
 observed outcome is `C₀ (a - 1)` before the policy (no anticipation) and
 `observed G (C₀ t) (C₁ t)` at `t`. For every `t ∈ [a, T]`:
 1. in each group `d`, the mean change of `C₀` from `a - 1` to `t` is the sum over `s ∈ [a, t]`
@@ -36,19 +36,17 @@ observed outcome is `C₀ (a - 1)` before the policy (no anticipation) and
 3. the estimand equals the ATT if the pre-policy state has the same law in both groups, or if,
    for each `s ∈ [a, t]`, the untreated group's conditional mean increment is almost surely a
    constant.
-Moreover, some model on four outcomes with overlap has unequal pre-policy state laws and both a
-nonzero untreated trend gap and a nonzero estimand-minus-ATT at `t = a`.
-
-The decomposition of the estimand into the ATT plus the untreated trend gap is
-`didEstimand_observed_eq_attPost_add`. Group means are conditional means given `D`; overlap
-gives both groups positive mass.
+Moreover, some model on four outcomes satisfying all these hypotheses has unequal pre-policy
+state laws, a nonzero untreated trend gap `E[C₀ a - C₀ (a - 1) ∣ G] - E[C₀ a - C₀ (a - 1) ∣ Gᶜ]`
+and a nonzero estimand-minus-ATT at `t = a`. Group means are conditional means given `D`.
 
 Source: B. Callaway and T. Li, "Policy evaluation during a pandemic", Journal of Econometrics
 236 (2023), 105454, https://doi.org/10.1016/j.jeconom.2023.03.009, Section 4.1, Theorem 1
 (parts 1 and 2), with the remark after it that unequal pre-policy distributions are the key
 reason the strategy breaks down; Section 4.2, Assumption 1 and Proposition 1, which gives the
 common conditional means behind part 3; Appendix A.1, Eqs. (A.1)–(A.7), for the stochastic
-SIRD setting. -/
+SIRD setting. The source does not prove part 3 or the existence claim; Proposition 1 and
+Theorem 1(i) are their basis. -/
 public theorem_wanted cumulative_cases_parallel_trends_failure :
     (∀ {Ω : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
         (μ : Measure Ω) [IsProbabilityMeasure μ]
