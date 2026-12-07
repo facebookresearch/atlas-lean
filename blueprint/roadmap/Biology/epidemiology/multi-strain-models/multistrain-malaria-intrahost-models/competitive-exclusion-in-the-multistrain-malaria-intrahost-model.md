@@ -31,7 +31,8 @@ Each strain $i$ can persist only if the healthy-cell level exceeds its break-eve
 
 ## Depends on
 
-- [Global threshold dynamics of the k-stage malaria intrahost model](global-threshold-dynamics-of-the-k-stage-malaria-intrahost-model.md)
+- [Threshold dynamics of the k-stage malaria model](threshold-dynamics-of-the-k-stage-malaria-model.md)
+- [Global stability in the Anderson-May-Gupta model](global-stability-in-the-anderson-may-gupta-model.md)
 
 ## Sources
 
