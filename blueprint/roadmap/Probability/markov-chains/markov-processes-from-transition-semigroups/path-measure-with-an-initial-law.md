@@ -6,11 +6,13 @@ $$ (\nu K_{t_0})(dy_0)\,K_{t_1-t_0}(y_0,dy_1)\cdots K_{t_m-t_{m-1}}(y_{m-1},dy_m
 
 where $(\nu K_t)(A)=\int K_t(x,A)\,\nu(dx)$. Its coordinate process $X$ has initial law $\nu$ and is Markov with the given kernels for $\mathcal F_t=\sigma(X_u:0\le u\le t)$. This is an assertion for a fixed $\nu$; it assumes joint Borel measurability of the transition function, not continuity in time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-dimensional kernel of a Markov semigroup at ordered times](finite-chain-kernel.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite Markov laws form a projective family](is-projective-measure-family-finite-law.md)
 - [Kolmogorov extension theorem](../../foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
