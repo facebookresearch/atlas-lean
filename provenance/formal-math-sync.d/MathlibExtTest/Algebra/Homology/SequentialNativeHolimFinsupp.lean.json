@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialNativeHolimFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "8e8102917da9fa1997d5e50c453f0acaacfe5c7aff7963c5f2a40c3182ce9533",
+      "rationale": "Compute the actual native holim diagonal as the original nonzero finite-support class, its actual W inclusion image as zero, and the actual native resolution descent as the same diagonal value."
+    }
+  ]
+}

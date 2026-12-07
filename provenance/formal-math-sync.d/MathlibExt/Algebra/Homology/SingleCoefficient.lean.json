@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SingleCoefficient.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a96194d3f989d35cd73ea4437f538321c8fbdae5b81fff7ff9487bcbf4208b32",
+      "rationale": "Construct the coefficient comparison of the original native single-degree functor from its actual self-degree charts and zero objects, and prove its naturality."
+    }
+  ]
+}

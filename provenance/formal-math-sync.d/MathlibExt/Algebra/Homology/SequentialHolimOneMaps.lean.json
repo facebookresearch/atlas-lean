@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimOneMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "b3030b53622169a72ff7298738b5c48f7c70b5bc1969ff091ccd2496290a486e",
+      "rationale": "Prove the original native holim H1 comparison and actual coefficient H1 map satisfy the original product quotient equations, using actual cone/product maps and canonical single-degree charts."
+    }
+  ]
+}

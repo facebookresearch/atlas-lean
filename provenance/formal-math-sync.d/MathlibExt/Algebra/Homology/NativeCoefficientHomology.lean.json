@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/NativeCoefficientHomology.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "3107fc5912e63c41f14984fc9ae2c199eda36051f1cd80e5853822876d572fee",
+      "rationale": "Characterize the native homology coefficient comparison by its actual homology inclusion and opcycle quotient, and commute native H1 quotients with actual cochain and exact coefficient maps."
+    }
+  ]
+}
