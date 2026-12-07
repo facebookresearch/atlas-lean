@@ -46,6 +46,8 @@ they agree with Khalil's definitions.
 * `not_isLyapunovStable_of_growth`: on `ℝ^ι`, a point is unstable when, near it, one coordinate
   grows at least at a fixed positive rate wherever it is positive, and forward solutions start
   arbitrarily close to the point with that coordinate positive.
+* `not_isLyapunovStable_of_signed_growth`: the same for the signed distance `σ (y i - x⋆ i)` of a
+  coordinate from that of `x⋆`, with `σ = ±1`.
 * `IsLocallyExponentiallyStable.of_continuousLinearEquiv`: local exponential stability transfers
   along a continuous linear change of coordinates.
 
@@ -217,6 +219,38 @@ theorem not_isLyapunovStable_of_growth {ι : Type*} [Fintype ι] {f : (ι → �
   have hgrowth := mul_exp_le_of_hasDerivAt (u := fun s => x s i) (u' := fun s => f (x s) i)
     (fun t ht => hasDerivAt_pi.1 (hx t ht) i) hpos (fun t ht hp => hgrow (x t) (hstay t ht) hp)
     hT0
+  linarith [hbound T hT0]
+
+/-- **Instability from a coordinate moving away.** Let `f : ℝ^ι → ℝ^ι` (sup norm), `xs : ℝ^ι`, `i`
+a coordinate, `σ = ±1` and `ρ, c > 0`. Suppose that `c σ (y i - xs i) ≤ σ f(y) i` for every `y`
+with `‖y - xs‖ < ρ` and `0 < σ (y i - xs i)`, and that for every `r > 0` some forward solution `x`
+of `x' = f(x)` has `‖x 0 - xs‖ < r` and `0 < σ (x 0 i - xs i)`. Then `xs` is not Lyapunov stable.
+
+Source: derived here. -/
+theorem not_isLyapunovStable_of_signed_growth {ι : Type*} [Fintype ι] {f : (ι → ℝ) → ι → ℝ}
+    {xs : ι → ℝ} {i : ι} {σ ρ c : ℝ} (hσ : |σ| = 1) (hρ : 0 < ρ) (hc : 0 < c)
+    (hgrow : ∀ y, ‖y - xs‖ < ρ → 0 < σ * (y i - xs i) → c * (σ * (y i - xs i)) ≤ σ * f y i)
+    (hsol : ∀ r > 0, ∃ x : ℝ → ι → ℝ, IsForwardSolution f x ∧ ‖x 0 - xs‖ < r ∧
+      0 < σ * (x 0 i - xs i)) :
+    ¬ IsLyapunovStable f xs := by
+  refine not_isLyapunovStable_of_escape hρ fun r hr => ?_
+  obtain ⟨x, hx, hx0, hpos⟩ := hsol r hr
+  refine ⟨x, hx, hx0, ?_⟩
+  by_contra! hstay
+  have hbound (t : ℝ) (ht : 0 ≤ t) : σ * (x t i - xs i) < ρ := by
+    have h1 := norm_le_pi_norm (x t - xs) i
+    rw [Pi.sub_apply, Real.norm_eq_abs] at h1
+    calc σ * (x t i - xs i) ≤ |σ * (x t i - xs i)| := le_abs_self _
+      _ = |x t i - xs i| := by rw [abs_mul, hσ, one_mul]
+      _ ≤ ‖x t - xs‖ := h1
+      _ < ρ := hstay t ht
+  have hlim : Tendsto (fun T => σ * (x 0 i - xs i) * Real.exp (c * T)) atTop atTop :=
+    (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop hc)).const_mul_atTop hpos
+  obtain ⟨T, hT0, hT⟩ := ((eventually_ge_atTop 0).and (hlim.eventually_ge_atTop ρ)).exists
+  have hgrowth := mul_exp_le_of_hasDerivAt (u := fun s => σ * (x s i - xs i))
+    (u' := fun s => σ * f (x s) i)
+    (fun t ht => ((hasDerivAt_pi.1 (hx t ht) i).sub_const (xs i)).const_mul σ) hpos
+    (fun t ht hp => hgrow (x t) (hstay t ht) hp) hT0
   linarith [hbound T hT0]
 
 /-- **Local exponential stability under a linear change of coordinates.** Let `e : E ≃L[ℝ] F` be a
