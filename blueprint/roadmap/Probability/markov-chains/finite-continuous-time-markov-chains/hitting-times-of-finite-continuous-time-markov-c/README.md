@@ -20,5 +20,7 @@
 - [Expected transition counts of a finite Markov chain up to a hitting time](expected-transition-counts-of-a-finite-ctmc-up-t.md)
 
 - [Hitting times of closed sets by continuous adapted processes are stopping times](hitting-times-of-closed-sets-by-continuous-adapt.md)
-- [Hitting times of open sets under a right-continuous filtration](usual-conditions-and-continuous-time-hitting-tim.md)
+- [Rational-time test for open-set hits](rational-time-test-for-open-set-hits.md)
+- [Stopping time for hitting an open set](stopping-time-for-hitting-an-open-set.md)
+- [An open-set hitting time need not stop](an-open-set-hitting-time-need-not-stop.md)
 - [Hitting probabilities of finite birth–death chains](hitting-probabilities-and-stationary-laws-of-bir.md)
