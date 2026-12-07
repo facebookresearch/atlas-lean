@@ -105,7 +105,8 @@ private theorem sum_qFactorial_telescoping {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 
   let qF (m : ℕ) : ℝ := ∏ j ∈ range m, qBracket q ((j : ℝ) + 1)
   let D (i : ℕ) : ℝ :=
     if i ≤ N then
-      (q - 1) ^ i * q ^ (((i * (i - 1) / 2 : ℕ) : ℝ) - ((i * N : ℕ) : ℝ)) * (qF N / qF (N - i))
+      (q - 1) ^ i * q ^ (((i * (i - 1) / 2 : ℕ) : ℝ) - ((i * N : ℕ) : ℝ)) *
+        (qF N / qF (N - i))
     else 0
   have hstep : ∀ i ∈ range (N + 1),
       (q - 1) ^ i * q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) *
@@ -125,7 +126,8 @@ private theorem sum_qFactorial_telescoping {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 
         sub_one_mul_qBracket_natCast hq1 (N - i)
       have htri : (((i + 1) * (i + 1 - 1) / 2 : ℕ) : ℝ) = ((i * (i + 1) / 2 : ℕ) : ℝ) := by
         rw [Nat.add_sub_cancel, mul_comm]
-      have hexp : q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) * q ^ (N - i) =
+      have hexp :
+          q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - (((i + 1) * N : ℕ) : ℝ)) * q ^ (N - i) =
           q ^ (((i * (i - 1) / 2 : ℕ) : ℝ) - ((i * N : ℕ) : ℝ)) := by
         rw [← Real.rpow_natCast, ← Real.rpow_add hq0]
         congr 1
@@ -373,8 +375,8 @@ private noncomputable def fallingInterpPoly (q : ℝ) (r k : ℕ) : Polynomial �
             ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
           Polynomial.X ^ (r - ℓ - 1)))
 
-private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ} (hr : 0 < r)
-    (k N : ℕ) :
+private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {r : ℕ}
+    (hr : 0 < r) (k N : ℕ) :
     (fallingInterpPoly q r k).eval (q ^ N) = q ^ (k * (k - 1) / 2) *
       ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j) := by
   have hq1' : q - 1 ≠ 0 := sub_ne_zero.mpr hq1
@@ -384,15 +386,17 @@ private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {
         ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
       Polynomial.X ^ (r - ℓ - 1)).eval (q ^ N) =
       ∑ ℓ ∈ range r, (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) * (q ^ N) ^ (r - ℓ - 1) := by
+        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
+        (q ^ N) ^ (r - ℓ - 1) := by
     rw [← Polynomial.coe_evalRingHom, map_sum]
     refine sum_congr rfl fun ℓ _ => ?_
     simp [Polynomial.coe_evalRingHom, Polynomial.eval_mul, Polynomial.eval_pow]
   have hEval : (fallingInterpPoly q r k).eval (q ^ N) =
       ((q ^ N - 1) * ∏ j ∈ range k, ((q ^ N : ℝ) - q ^ (j + 1))) *
         ((((q - 1) ^ (k + 1))⁻¹) *
-          ∑ ℓ ∈ range r, (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-            ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
+          ∑ ℓ ∈ range r,
+            (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
+              ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
             (q ^ N) ^ (r - ℓ - 1)) := by
     simp only [fallingInterpPoly, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X,
       Polynomial.eval_C, Polynomial.eval_prod, hB]
@@ -417,8 +421,10 @@ private theorem fallingInterpPoly_eval {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) {
   have hSB : (∑ ℓ ∈ range r, q ^ ((r - ℓ - 1) * N + (ℓ + 1) * k) *
       (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
         ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) =
-      q ^ k * ∑ ℓ ∈ range r, (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
-        ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) * (q ^ N) ^ (r - ℓ - 1) := by
+      q ^ k * ∑ ℓ ∈ range r,
+        (q ^ (ℓ * k) * (∏ j ∈ range ℓ, qBracket q ((r : ℝ) - 1 - j)) /
+          ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j)) *
+        (q ^ N) ^ (r - ℓ - 1) := by
     rw [mul_sum]
     refine sum_congr rfl fun ℓ hℓ => ?_
     have hden0 : ∏ j ∈ range (ℓ + 1), qBracket q (((k + r : ℕ) : ℝ) - j) ≠ 0 := by
@@ -482,7 +488,8 @@ private theorem tendsto_powerSumPoly_div_qBracket {q : ℝ} (hq0 : 0 < q) (hq1 :
     ((q - 1) ^ n)⁻¹ * ∑ j ∈ range (n + 1),
       (-1 : ℝ) ^ (n - j) * (n.choose j : ℝ) *
         (1 / qBracket q ((j + r : ℕ) : ℝ)) * ∑ t ∈ range (j + r), (q ^ x) ^ t
-  have heq : (fun x : ℝ => (powerSumPoly q r n).eval (q ^ x) / qBracket q x) =ᶠ[𝓝[≠] 0] G := by
+  have heq :
+      (fun x : ℝ => (powerSumPoly q r n).eval (q ^ x) / qBracket q x) =ᶠ[𝓝[≠] 0] G := by
     filter_upwards [self_mem_nhdsWithin] with x hx
     have hx0 : x ≠ 0 := by simpa using hx
     have hqx1 : q ^ x ≠ 1 := by
@@ -613,7 +620,7 @@ private theorem qStirlingSecond_spec {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (m 
     rw [Nat.add_sub_cancel]
     ring
 
-/-- The limit of `extendedCarlitzBetaPoly q r n 0` as `q → 1⁻` exists for every `r ≥ 1` and `n`. -/
+/-- The limit of `extendedCarlitzBetaPoly q r n 0` as `q → 1⁻` exists for `r ≥ 1` and `n`. -/
 private theorem exists_tendsto_extendedCarlitzBeta (r n : ℕ) (hr : 0 < r)
     (hspec : ∀ (q : ℝ), 0 < q → q ≠ 1 →
       extendedCarlitzBetaPoly q r n 0 = ∑ k ∈ range (n + 1),
@@ -793,7 +800,8 @@ public theorem extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q) (hq1
       rw [hPeval]
       calc ∑ k ∈ range (n + 1), S n k * (fallingInterpPoly q r k).eval (q ^ (N + 1))
           = ∑ k ∈ range (n + 1), S n k * (q ^ (k * (k - 1) / 2) *
-              ∑ i ∈ range (N + 1), q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) := by
+              ∑ i ∈ range (N + 1), q ^ (i * r) *
+                ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) := by
             refine sum_congr rfl fun k _ => ?_
             rw [fallingInterpPoly_eval hq0 hq1 hr k (N + 1)]
         _ = ∑ i ∈ range (N + 1), q ^ (r * i) * ∑ k ∈ range (n + 1),
@@ -865,7 +873,8 @@ public theorem tendsto_tsum_qBracket_bernoulli (r n : ℕ) (hr : 0 < r) (hn : 0 
           have hq1 : q ≠ 1 := ne_of_lt hq.2
           rw [(extendedCarlitzBetaPoly_closed_forms q hq.1 hq1 r).1 0 0]
           simp [hr.ne', qBracket_natCast_eq_geom_sum hq1 r]
-        have hlim0 : Tendsto (fun q : ℝ => (r : ℝ) / ∑ j ∈ range r, q ^ j) (𝓝[<] 1) (𝓝 1) := by
+        have hlim0 :
+            Tendsto (fun q : ℝ => (r : ℝ) / ∑ j ∈ range r, q ^ j) (𝓝[<] 1) (𝓝 1) := by
           have hcont : ContinuousAt (fun q : ℝ => (r : ℝ) / ∑ j ∈ range r, q ^ j) 1 := by
             refine continuousAt_const.div
               (tendsto_finsetSum (range r) fun j _ => (continuous_pow j).continuousAt) ?_
@@ -894,14 +903,16 @@ public theorem tendsto_tsum_qBracket_bernoulli (r n : ℕ) (hr : 0 < r) (hn : 0 
             ((tendsto_const_nhds (x := ((m + 2).choose j : ℝ))).mul (hq.pow j)).mul (hL j)
           simpa using (hq.pow r).mul hsum
         have hlimR : Tendsto (fun q : ℝ =>
-            (1 - q ^ (r + (m + 2))) * extendedCarlitzBetaPoly q r (m + 2) 0) (𝓝[<] 1) (𝓝 0) := by
+            (1 - q ^ (r + (m + 2))) * extendedCarlitzBetaPoly q r (m + 2) 0)
+            (𝓝[<] 1) (𝓝 0) := by
           have hq : Tendsto (fun q : ℝ => q) (𝓝[<] 1) (𝓝 1) :=
             tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
           simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub (hq.pow (r + (m + 2)))).mul
             (hL (m + 2))
         have hsumL : ∑ j ∈ range (m + 2), ((m + 2).choose j : ℝ) * L j = 0 :=
           tendsto_nhds_unique hlimL (hlimR.congr' hrec.symm)
-        have hsumB : ∑ j ∈ range (m + 2), ((m + 2).choose j : ℝ) * (bernoulli j : ℝ) = 0 := by
+        have hsumB :
+            ∑ j ∈ range (m + 2), ((m + 2).choose j : ℝ) * (bernoulli j : ℝ) = 0 := by
           have hq := sum_bernoulli (m + 2)
           have hne : (m + 2 : ℕ) ≠ 1 := by omega
           simp only [hne, ↓reduceIte] at hq

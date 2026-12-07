@@ -22,7 +22,8 @@ example :
     let P : Polynomial ℝ :=
       Polynomial.C (1 / 7) * (Polynomial.X ^ 3 - Polynomial.C 1) -
         Polynomial.C (1 / 3) * (Polynomial.X ^ 2 - Polynomial.C 1)
-    Tendsto (fun x : ℝ => P.eval ((2 : ℝ) ^ x) / qBracket 2 x) (𝓝[≠] 0) (𝓝 (-5 / 21 : ℝ)) := by
+    Tendsto (fun x : ℝ => P.eval ((2 : ℝ) ^ x) / qBracket 2 x)
+      (𝓝[≠] 0) (𝓝 (-5 / 21 : ℝ)) := by
   intro P
   have hP : ∀ N : ℕ, 0 < N → P.eval ((2 : ℝ) ^ N) = (2 : ℝ) ^ (1 * (1 - 1) / 2) *
       ∑ i ∈ range N, (2 : ℝ) ^ (i * 2) * ∏ j ∈ range 1, qBracket 2 ((i : ℝ) - j) := by
@@ -125,7 +126,8 @@ private theorem testS2_spec (m : ℕ) (x : ℝ) :
 -- `-5/21`.
 example : extendedCarlitzBetaPoly 2 2 2 0 = (8 / 105 : ℝ) ∧
     (-1 : ℝ) ^ 1 * (∏ j ∈ range 1, qBracket 2 ((j : ℝ) + 1)) *
-      (∑ i ∈ range 2, (2 : ℝ) ^ (i * 1) * (∏ j ∈ range i, qBracket 2 ((2 : ℝ) - 1 - j)) /
+      (∑ i ∈ range 2, (2 : ℝ) ^ (i * 1) *
+        (∏ j ∈ range i, qBracket 2 ((2 : ℝ) - 1 - j)) /
         ∏ j ∈ range (i + 1), qBracket 2 (((1 + 2 : ℕ) : ℝ) - j)) = (-5 / 21 : ℝ) := by
   have h := extendedCarlitzBeta_eq_sum_qStirling 2 two_pos (by norm_num) 2 2 two_pos testS2
     testS2_spec
@@ -160,7 +162,7 @@ example : Tendsto (fun q : ℝ => ∑' k : ℕ,
 
 -- Negative boundary test for `tendsto_tsum_qBracket_bernoulli`:
 -- Dropping `hr : 0 < r` (`r = 0`, while `n = 1` satisfies `0 < n`) breaks the convergence:
--- for `0 < q < 1` the series equals `-(1 - q)⁻¹`, which diverges to `-∞` instead of `B_1 = -1/2`.
+-- for `0 < q < 1` the series equals `-(1 - q)⁻¹`, diverging to `-∞` instead of `B_1 = -1/2`.
 example : ¬ Tendsto (fun q : ℝ => ∑' k : ℕ,
     ((0 : ℝ) * q ^ (0 * k) - ((1 : ℝ) + 0) * q ^ ((0 + 1) * k)) * qBracket q k ^ (1 - 1))
     (𝓝[<] 1) (𝓝 (bernoulli 1 : ℝ)) := by
