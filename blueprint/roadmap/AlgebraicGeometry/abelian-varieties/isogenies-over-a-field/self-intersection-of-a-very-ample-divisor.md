@@ -5,30 +5,30 @@ $k$ and $D$ a very ample divisor on $A$. Then the self-intersection number $(D^g
 \cdot D)$ is positive: it is the degree of $A$ in the projective embedding $A \hookrightarrow
 \mathbb{P}^N$ that the complete linear system of $D$ defines.
 
-Milne's proof, from the [steps](self-intersection-of-a-very-ample-divisor-proof/README.md): the complete
-linear system of $D$ consists of the
+Milne's proof, from the [steps](self-intersection-of-a-very-ample-divisor-proof/README.md): the linear
+system containing $D$ consists of all the
 [hyperplane sections](self-intersection-of-a-very-ample-divisor-proof/linear-system-of-a-very-ample-divisor.md)
-of $A$ in the embedding $A \hookrightarrow \mathbb{P}^N$ that it defines; intersection numbers of
-divisors are
+of $A$ in the embedding $A \hookrightarrow \mathbb{P}^N$ that $D$ defines, at least once any fixed
+component is removed; intersection numbers of divisors are
 [invariant under linear equivalence](self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md),
-so $(D^g)$ may be computed with hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$ that intersect
-properly; and for
-[hyperplanes in general position](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
-$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A)$, the number of points of
-$H_1 \cap \ldots \cap H_g \cap A$, which is positive. Two steps are still to be broken down (see below).
+and in forming $(D^g)$ Milne replaces $D$ with hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
+that intersect properly; for
+[such hyperplanes](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
+$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$, and, for hyperplanes chosen as in
+Milne's parenthetical remark, $H_1 \cap \ldots \cap H_g \cap A$ is a set of $\deg(A)$ points. Two steps
+are still to be broken down (see below).
 
 ## Expansion
 
 This node is still to be broken down at two steps. A good expansion states and links:
 
-- the agreement of the intersection numbers of divisors of the steps, defined over a perfect field
-  through divisors that intersect properly, with the intersection numbers of line bundles of
-  [Intersection numbers and Riemann–Roch for nef line bundles](../../birational-geometry/intersection-numbers-of-nef-line-bundles.md):
-  $(D_1 \cdot \ldots \cdot D_g) = (\mathcal{O}(D_1) \cdots \mathcal{O}(D_g))$. No source cited here
-  states this step.
-- the reduction from an arbitrary field $k$ to an algebraic closure $\bar{k}$: $A_{\bar{k}}$ is an
-  abelian variety, $D_{\bar{k}}$ is very ample, and the self-intersection number does not change under
-  this extension of scalars. No source cited here states this step.
+- a page, resting on a settled source, comparing the intersection numbers of divisors of the steps,
+  defined over a perfect field through divisors that intersect properly, with the intersection numbers
+  of line bundles of
+  [Intersection numbers and Riemann–Roch for nef line bundles](../../birational-geometry/intersection-numbers-of-nef-line-bundles.md);
+- a page, resting on a settled source, for the passage from an arbitrary field $k$ to an algebraic
+  closure $\bar{k}$ in this statement: the abelian variety $A_{\bar{k}}$, the divisor $D_{\bar{k}}$ and
+  its self-intersection number.
 
 ## Depends on
 
@@ -43,7 +43,7 @@ This node is still to be broken down at two steps. A good expansion states and l
 - [Intersection numbers of divisors are invariant under linear equivalence](self-intersection-of-a-very-ample-divisor-proof/intersection-numbers-under-linear-equivalence.md),
   for the invariance of $(D^g)$
 - [Hyperplane sections of an abelian variety in general position](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
-  for $((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) > 0$
+  for $((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$
 
 ## Sources
 

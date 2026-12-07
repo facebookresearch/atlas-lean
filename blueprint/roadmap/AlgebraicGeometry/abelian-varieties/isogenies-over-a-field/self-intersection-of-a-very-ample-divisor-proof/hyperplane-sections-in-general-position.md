@@ -1,20 +1,16 @@
 # Hyperplane sections of an abelian variety in general position
 
-Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over an
-algebraically closed field $k$, embedded in $\mathbb{P}^n$ by the complete linear system of a very ample
-divisor, and let $\deg(A)$ be its degree in $\mathbb{P}^n$, the number of points in which $A$ meets a
-general linear subspace of codimension $g$. Then there are hyperplanes $H_1, \ldots, H_g$ of
-$\mathbb{P}^n$ such that the hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over a field
+$k$, embedded in $\mathbb{P}^n$ by a very ample divisor. Then there are hyperplanes $H_1, \ldots, H_g$
+of $\mathbb{P}^n$ such that the hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
 [intersect properly](intersection-numbers-under-linear-equivalence.md), and then
 
 $$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0.$$
 
-The $H_i$ may even be chosen so that every point of $H_1 \cap \ldots \cap H_g \cap A$ has multiplicity
-one, so that this set has exactly $\deg(A)$ points.
+In fact, Milne adds, one can even choose the $H_i$ so that the points of intersection are of
+multiplicity one, so that $(H_1 \cap \ldots \cap H_g) \cap A$ has exactly $\deg(A)$ points.
 
-Milne does not define $\deg(A)$ in the passage cited here; this page reads it as the degree of $A$ as a
-closed subvariety of $\mathbb{P}^n$ above, and states the result over an algebraically closed field,
-where the count of points is meant. No source cited here states this step.
+The passage cited writes $\deg(A)$ for $A$ so embedded and does not define it further.
 
 ## Depends on
 

@@ -12,25 +12,28 @@ divisor of a nonzero rational function.
    of $|D_1| \cap \ldots \cap |D_n|$, that is, if this set is finite, and then
    $(D_1 \cdot \ldots \cdot D_n)$ is the sum of the $(D_1 \cdot \ldots \cdot D_n)_P$ over its points.
 2. If $(D_1 \cdot \ldots \cdot D_{n-1} \cdot D_n)_P$ and $(D_1 \cdot \ldots \cdot D_{n-1} \cdot D)_P$
-   are defined, then so is $(D_1 \cdot \ldots \cdot D_{n-1} \cdot (D_n + D))_P$, and it is their sum. By
-   this additivity the intersection numbers of 1 extend to divisors that intersect properly and are not
-   necessarily effective.
+   are defined, then so is $(D_1 \cdot \ldots \cdot D_{n-1} \cdot (D_n + D))_P$, and it is their sum.
+   Since every divisor is the difference of two effective divisors, the intersection numbers of 1
+   extend to all divisors that intersect properly, not just effective ones.
 3. Let $V$ be complete. If $D_n \sim D_n'$, then
-   $(D_1 \cdot \ldots \cdot D_n) = (D_1 \cdot \ldots \cdot D_{n-1} \cdot D_n')$, both sides being defined.
-4. For any divisors $D_1, \ldots, D_n$ on $V$ there are divisors $D_1' \sim D_1, \ldots, D_n' \sim D_n$
-   that intersect properly.
-
-For complete $V$, 3 and 4 define $(D_1 \cdot \ldots \cdot D_n)$ for any divisors $D_1, \ldots, D_n$ on
-$V$, as $(D_1' \cdot \ldots \cdot D_n')$ with the $D_i'$ of 4.
+   $(D_1 \cdot \ldots \cdot D_n) = (D_1 \cdot \ldots \cdot D_{n-1} \cdot D_n')$, when both sides are
+   defined.
+4. Let $V$ be complete. In Milne's words, "We can use the last two lemmas to define
+   (D₁ · … · Dₙ) for any divisors on a complete nonsingular variety V: choose D′₁, …, D′ₙ as in the
+   lemma, and set (D₁ · … · Dₙ) = (D′₁ · … · D′ₙ)"; the last two lemmas are 3 and his Lemma 12.8.
+   So, if divisors $D_1' \sim D_1, \ldots, D_n' \sim D_n$ intersect properly,
+   $(D_1 \cdot \ldots \cdot D_n)$ is computed as $(D_1' \cdot \ldots \cdot D_n')$. This item does not
+   assert that such $D_i'$ exist.
 
 Milne's proof of 3: by additivity it suffices to show that the number vanishes when $D_n$ is principal.
 For $n = 1$ this says that a rational function has as many zeros as poles, counted with multiplicities;
 for $n = 2$, additivity reduces to $D_1$ a curve, and the number is the degree of the pull-back of $D_2$
 to the normalization of $D_1$, which is principal. For the general case, which he reduces to this one
-"with some difficulty", and for 4, Milne refers to another text. The printed statement of Lemma 12.8
-does not say that the $D_i'$ are linearly equivalent to the $D_i$; the definition that follows it uses
-this. The printed sentence that extends the intersection numbers to divisors that are not effective
-cites Lemma 12.1, a remark on projective normality; the extension uses the additivity of Lemma 12.6.
+"with some difficulty", and for Lemma 12.8, Milne refers to another text. As printed, Lemma 12.8 does
+not say that the $D_i'$ are linearly equivalent to the $D_i$; the definition that follows it needs this
+for Lemma 12.7 to apply. The printed sentence that extends the intersection numbers to divisors that
+are not effective cites Lemma 12.1, a remark on projective normality; the extension needs the
+additivity of Lemma 12.6.
 
 ## Depends on
 

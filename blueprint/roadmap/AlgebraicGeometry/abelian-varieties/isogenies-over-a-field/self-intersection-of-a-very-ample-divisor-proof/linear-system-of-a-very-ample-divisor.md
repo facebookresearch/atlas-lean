@@ -1,17 +1,10 @@
 # The linear system of a very ample divisor on an abelian variety consists of its hyperplane sections
 
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) over a field $k$ and $D$ a
-very ample divisor on $A$: the complete linear system of $D$ defines a closed immersion
-$\varphi \colon A \hookrightarrow \mathbb{P}^n$. Then the effective divisors on $A$ linearly equivalent
-to $D$ are exactly the hyperplane sections $H \cap A = \varphi^* H$ of $A$, for the hyperplanes $H$ of
-$\mathbb{P}^n$, and no hyperplane contains $\varphi(A)$.
-
-Milne's sentence adds "at least, it is once remove any fixed component". For a very ample $D$ there is
-none: if $f_0, \ldots, f_n$ is a basis of the space of rational functions $f$ with $f = 0$ or
-$\operatorname{div}(f) + D \ge 0$, and $\varphi = (f_0 : \ldots : f_n)$, the hyperplane
-$a_0 X_0 + \ldots + a_n X_n = 0$ pulls back to $\operatorname{div}(a_0 f_0 + \ldots + a_n f_n) + D$,
-every effective divisor linearly equivalent to $D$ is of this form, and, the $f_i$ being linearly
-independent, no hyperplane contains $\varphi(A)$. No source cited here states this step.
+very ample divisor on $A$: the complete linear system of $D$ gives a closed immersion of $A$ into
+$\mathbb{P}^n$. Then $D$ defines an embedding $A \hookrightarrow \mathbb{P}^n$, and the linear system
+containing $D$ consists of all the hyperplane sections of $A$, at least, as Milne puts it, once any
+fixed component is removed.
 
 ## Depends on
 
