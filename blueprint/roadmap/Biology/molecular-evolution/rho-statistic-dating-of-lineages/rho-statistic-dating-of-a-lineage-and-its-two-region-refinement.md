@@ -27,15 +27,6 @@ the total root-to-tip mutation count over both regions divided by the number of 
 2. if the phylogeny is star-like, $t^{*}$ has the smallest variance among unbiased estimators that
    are convex combinations of the two region-specific estimators.
 
-## Depends on
-
-- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-- [Unbiased estimator](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/is-unbiased.md)
-
-## Proof depends on
-
-- [The Rao–Blackwell theorem](../../../Probability/statistical-estimation/rao-blackwell-theorem/rao-blackwell.md)
-
 ## Expansion
 
 Each sample's root-to-tip mutation count is Poisson with mean $uT$, so averaging over samples gives
@@ -46,6 +37,15 @@ Rao-Blackwellization makes the optimally weighted combination the best convex co
 for a typed sub-region can be calibrated against coding-region synonymous transitions on complete
 sequences from the same haplogroup. Founder lineages are then those that coalesce within the
 historical window of a community, which bounds the minimal number of maternal founders.
+
+Statement prerequisites:
+
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Unbiased estimator](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/is-unbiased.md)
+
+Proof prerequisites:
+
+- [The Rao–Blackwell theorem](../../../Probability/statistical-estimation/rao-blackwell-theorem/rao-blackwell.md)
 
 ## Sources
 
