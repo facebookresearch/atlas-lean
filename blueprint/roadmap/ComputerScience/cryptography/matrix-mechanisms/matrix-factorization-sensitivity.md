@@ -12,13 +12,11 @@ For matrices in standard Euclidean coordinates, $\|M\|_F = (\sum_{i,j} M_{ij}^2)
 
 If $G$ and $H$ differ only in row $i$, then $CG - CH = C_{:,i}\,(g_i - h_i)^{\mathsf T}$. This is a rank-one matrix whose Frobenius norm is $\|C_{:,i}\|_2\,\|g_i - h_i\|_2 \le \gamma\zeta$. If $G = H$, both sides are bounded trivially.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Frobenius norm](../../../Analysis/partial-differential-equations/hessian-estimates-for-the-equation/frobenius-norm.md)
 
-Proof prerequisites:
+## Proof depends on
 
 No further prerequisites: the proof is a direct computation from the definitions above.
 

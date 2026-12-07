@@ -24641,7 +24641,6 @@
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
-  "WantedExt/ComputerScience/MatrixFactorizationSensitivityWanted": {"to": "ComputerScience/cryptography", "title": "Matrix mechanisms"},
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MaxTwoSatRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
