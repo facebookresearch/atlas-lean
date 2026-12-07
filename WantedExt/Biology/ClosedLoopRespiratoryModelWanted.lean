@@ -19,8 +19,11 @@ namespace WantedExt.Biology.ClosedLoopRespiratoryModelWanted
 
 open MathlibExt.Biology.Dynamics.GoldbeterKoshland
 
-/-- Parameters of the respiratory model, with the page's positivity and slope restrictions.
-The tonic conductance is supplied by oxygen feedback rather than as a fixed parameter. -/
+/-- Parameters of the closed-loop respiratory model: real numbers C, gK, gNaP, gNa, gL, ra, rd,
+Tmax, Kp, E₁, E₂, vol₀, τLB, ζ, η, β, M, φ, σg, R, Tbody, K, c, τn, τh, EK, ENa, EL, Etonic, VT,
+Pext, θg, θn, θh, θp, θm, σn, σh, σp and σm, of which C, gK, gNaP, gNa, gL, ra, rd, Tmax, Kp, E₁,
+E₂, vol₀, τLB, ζ, η, β, M, φ, σg, R, Tbody, K, c, τn and τh are positive and the slopes σn, σh, σp
+and σm are nonzero. The tonic conductance is not a parameter: the oxygen feedback supplies it. -/
 structure Parameters where
   C : ℝ
   gK : ℝ
@@ -77,11 +80,13 @@ structure State where
   PA : ℝ
   Pa : ℝ
 
-/-- The steady-state gate `x∞(V)` for a threshold `θ` and a nonzero slope `σ`. -/
+/-- The steady-state gate `x∞(V) = 1 / (1 + exp((V - θ) / σ))` for a threshold `θ` and a nonzero
+slope `σ`. -/
 noncomputable def gateInfinity (V θ σ : ℝ) : ℝ :=
   1 / (1 + Real.exp ((V - θ) / σ))
 
-/-- The gate time constant for a positive maximal time scale `τbar`. -/
+/-- The gate time constant `τ(V) = τbar / cosh((V - θ) / (2 σ))` for a threshold `θ`, a nonzero
+slope `σ` and a positive maximal time scale `τbar`. -/
 noncomputable def gateTime (V θ σ τbar : ℝ) : ℝ :=
   τbar / Real.cosh ((V - θ) / (2 * σ))
 
