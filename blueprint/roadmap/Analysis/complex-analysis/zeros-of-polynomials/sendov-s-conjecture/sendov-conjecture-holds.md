@@ -1,4 +1,4 @@
-# Sendov's conjecture holds
+# Sendov's conjecture, as a statement to prove
 
 The statement that the Sendov radius is at most $1$ is Sendov's conjecture.
 
