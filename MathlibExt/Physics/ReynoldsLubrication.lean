@@ -186,7 +186,7 @@ cross-section is a solution `w` of the two-point problem `μ * w'' Y = P' x` for
 4. for given end pressures `P₀` and `P_L` the Reynolds equation has a twice continuously
    differentiable solution `P` with `P 0 = P₀` and `P L = P_L`, unique on `[0, L]` (values of `P`
    outside `[0, L]` play no role), and every such solution has
-   `P' x = 6 * μ * U / (h x) ^ 2 - 12 * μ * q / (h x) ^ 3` for a constant `q` determined by
+   `P' x = 6 * μ * U / (h x) ^ 2 - 12 * μ * q / (h x) ^ 3` for some constant `q` satisfying
    `P_L - P₀ = ∫ x in 0..L, (6 * μ * U * (h x)⁻¹ ^ 2 - 12 * μ * q * (h x)⁻¹ ^ 3)`.
 
 Source: R. L. Panton, *Incompressible Flow*, 4th edition, Wiley (2013), for the lubrication
