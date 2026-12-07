@@ -18,13 +18,13 @@ $$P\Big\{\lim_{\epsilon\to 0}\sup_{t_1 \ge T_{\delta,p}}|P^\epsilon_{t_1} - p^*|
 
 with $p^* = 1$ if $S_{x_1}(x_2) > 0 > S_{x_2}(x_1)$ and $p^* = 0$ if $S_{x_1}(x_2) < 0 < S_{x_2}(x_1)$. The time must depend on $p$: with $c = \partial_y S_x(y)|_{y=x}(\xi_2 - \xi_1) > 0$, Eq. (2.9) gives $\bar P(T) = pe^{cT}/(1 - p + pe^{cT})$, which equals $1/2$ at $p = 1/(1 + e^{cT})$ for any proposed $T$, and Appendix C fixes the initial value before choosing the time. Lemma 1 prints "for all $p \in [0,1]$"; the endpoints are absorbing, so (2.10) fails at the endpoint opposite $p^*$, and the statement here takes $p \in (0,1)$. So away from evolutionarily singular strategies (and, in several dimensions, for deviations not orthogonal to the selection gradient) a successful invader of a similar resident replaces it, even in a fluctuating environment.
 
-## Depends on
-
-- [Fitness Gradient](../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
-
 ## Expansion
 
 Writing the system in total size $N^\epsilon$ and frequency $P^\epsilon$, the frequency moves only at order $\epsilon$, with speed $P(1-P)\,\partial_x f(x, e_t, \theta_t)^\top(\xi_2 - \xi_1)$. Birkhoff's ergodic theorem turns the time average of $\partial_x f$ along the fast resident process into the selection gradient $\int\partial_x f\,d\mu = \partial_y S_x(y)|_{y=x}$. The stochastic averaging principle (Khasminskii; Freidlin–Wentzell) gives closeness to the averaged logistic equation on finite intervals, and stability of its boundary equilibria extends this to infinite horizons. This is the stochastic counterpart of Geritz's deterministic invasion-implies-fixation result.
+
+Statement prerequisites:
+
+- [Fitness Gradient](../../../classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
 
 ## Sources
 
