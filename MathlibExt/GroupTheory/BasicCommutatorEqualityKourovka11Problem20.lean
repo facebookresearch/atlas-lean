@@ -23,6 +23,9 @@ counterexample to Kourovka Notebook Problem 11.20.
 
 Commutators use the Kourovka–Hall convention `[x, y] = x⁻¹ y⁻¹ x y`. The formal commutators are
 ordered by weight with a linear order on their codes to break ties.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-11.20`), CC BY 4.0.
 -/
 
 @[expose] public section

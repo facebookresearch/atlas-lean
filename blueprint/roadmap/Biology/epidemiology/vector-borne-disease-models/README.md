@@ -22,3 +22,5 @@ Host–vector models of malaria, dengue and other vector-borne infections: age-s
 - [Crop–vector epidemics with biomass growth and roguing](crop-vector-epidemics-with-biomass-growth-and-roguing/README.md)
 - [Dengue with vector early-life stage](dengue-with-vector-early-life-stage/README.md)
 - [Spatial host–vector epidemic models](spatial-host-vector-epidemic-models/README.md)
+- [Prioritizing malaria elimination across areas](prioritizing-malaria-elimination-across-areas/README.md)
+- [Sterile insect release feedback control](sterile-insect-release-feedback-control/README.md)
