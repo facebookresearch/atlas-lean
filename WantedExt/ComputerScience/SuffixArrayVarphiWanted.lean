@@ -52,8 +52,8 @@ def varphiInverse {α : Type*} [LinearOrder α] (s : List α) (i : Nat) : Nat :=
   let r := (suffixArray s).idxOf i
   (suffixArray s).getD (if r + 1 < s.length then r + 1 else 0) 0
 
-/-- **The function φ on text positions.** For a nonempty text, `varphi` maps each
-suffix-array row to the preceding row, wrapping the first row to the last. It
+/-- **Cyclic predecessor and successor laws in suffix-array order.** For a nonempty text, `varphi`
+maps each suffix-array row to the preceding row, wrapping the first row to the last. It
 permutes the text positions; its inverse advances one row and wraps the last row
 to the first. For `sp ≤ ep < s.length`, its first `ep - sp + 1` iterates from
 row `ep` enumerate rows `ep, ep - 1, …, sp`.
