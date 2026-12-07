@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.PlanarStability
 public import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
+public import Mathlib.Algebra.CubicDiscriminant
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Algebra.Polynomial.Monic
@@ -30,16 +31,14 @@ polynomials arising from fractional-order epidemic models.
 namespace WantedExt.Biology.FractionalRouthHurwitzWanted
 
 /-- Fractional-order stability of a real polynomial `P` at order `α`: every
-complex root `z` of `P` satisfies `|arg z| > α * π / 2` (Eq. (2) for all roots
-of Eq. (3) of the source). -/
+complex root `z` of `P` satisfies `|arg z| > α * π / 2`, with Mathlib's convention
+`Complex.arg 0 = 0`.
+
+Source: E. Ahmed, A. S. Elgazzar, "On fractional order differential equations
+model for nonlocal epidemics", Physica A 379 (2007) 607–614, Section 2, Eq. (2) for
+all roots of Eq. (3). -/
 def IsFractionallyStable (α : ℝ) (P : Polynomial ℝ) : Prop :=
   ∀ z : ℂ, Polynomial.aeval z P = 0 → |Complex.arg z| > α * Real.pi / 2
-
-/-- Discriminant `D(P) = 18a₁a₂a₃ + (a₁a₂)² - 4a₃a₁³ - 4a₂³ - 27a₃²` of the
-monic cubic `P(λ) = λ³ + a₁λ² + a₂λ + a₃` (Definition 1 and the `n = 3` formula
-of the source). -/
-def cubicDiscriminant (a₁ a₂ a₃ : ℝ) : ℝ :=
-  18 * a₁ * a₂ * a₃ + (a₁ * a₂) ^ 2 - 4 * a₃ * a₁ ^ 3 - 4 * a₂ ^ 3 - 27 * a₃ ^ 2
 
 /-- **Fractional Routh–Hurwitz conditions in low dimension.** Let `α ∈ [0, 1)`
 and let `P(λ) = λⁿ + a₁λⁿ⁻¹ + ⋯ + aₙ` have real coefficients. All roots of `P`
@@ -55,15 +54,20 @@ satisfy `|arg λ| > απ/2` under the following conditions.
    `α ∈ [0, 1)`.
 6. Any `n`: `aₙ > 0` (the constant term of a monic `P`) is necessary.
 
+Here `D(P) = 18a₁a₂a₃ + (a₁a₂)² - 4a₃a₁³ - 4a₂³ - 27a₃²` is the discriminant `Cubic.discr` of
+the monic cubic `P(λ) = λ³ + a₁λ² + a₂λ + a₃`.
+
 The Routh–Hurwitz conditions are those of
 `MetaMathlibExt.routhHurwitzCubic_iff` (cubic) and
-`MathlibExt.Biology.Dynamics.PlanarStability.isLinearlyStable_iff` (planar);
-for `α = 1` the condition `|arg λ| > π/2` is `Re λ < 0`.
+`MathlibExt.Biology.Dynamics.PlanarStability.isLinearlyStable_iff` (planar).
 
 Source: E. Ahmed, A. S. Elgazzar, "On fractional order differential equations
 model for nonlocal epidemics", Physica A 379 (2007) 607–614, Section 2,
 Eqs. (2)–(8), Definition 1 and Proposition 1,
-https://doi.org/10.1016/j.physa.2007.01.010. -/
+https://doi.org/10.1016/j.physa.2007.01.010.
+
+The source does not prove the case `a₁ = 0 < a₂` of item 2: its
+Proposition 1(ii) names only the Routh–Hurwitz conditions and its Eq. (5). -/
 theorem_wanted fractional_routh_hurwitz_low_dim :
     (∀ (a₁ α : ℝ), 0 ≤ α → α < 1 →
       (IsFractionallyStable α (Polynomial.X + Polynomial.C a₁) ↔ 0 < a₁))
@@ -73,17 +77,17 @@ theorem_wanted fractional_routh_hurwitz_low_dim :
         ((0 < a₁ ∧ 0 < a₂) ∨ (a₁ = 0 ∧ 0 < a₂) ∨
           (a₁ < 0 ∧ a₁ ^ 2 < 4 * a₂ ∧
             |Real.arctan (Real.sqrt (4 * a₂ - a₁ ^ 2) / a₁)| > α * Real.pi / 2))))
-    ∧ (∀ (a₁ a₂ a₃ α : ℝ), 0 ≤ α → α < 1 → 0 < cubicDiscriminant a₁ a₂ a₃ →
+    ∧ (∀ (a₁ a₂ a₃ α : ℝ), 0 ≤ α → α < 1 → 0 < (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr →
       (IsFractionallyStable α
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃) ↔
         (0 < a₁ ∧ 0 < a₃ ∧ a₃ < a₁ * a₂)))
     ∧ (∀ (a₁ a₂ a₃ α : ℝ), 0 ≤ α → α < 2 / 3 →
-      cubicDiscriminant a₁ a₂ a₃ < 0 → 0 ≤ a₁ → 0 ≤ a₂ → 0 < a₃ →
+      (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr < 0 → 0 ≤ a₁ → 0 ≤ a₂ → 0 < a₃ →
       IsFractionallyStable α
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃))
-    ∧ (∀ (a₁ a₂ a₃ : ℝ), cubicDiscriminant a₁ a₂ a₃ < 0 → 0 < a₁ → 0 < a₂ →
+    ∧ (∀ (a₁ a₂ a₃ : ℝ), (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr < 0 → 0 < a₁ → 0 < a₂ →
       a₁ * a₂ = a₃ → ∀ (α : ℝ), 0 ≤ α → α < 1 →
       IsFractionallyStable α
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
