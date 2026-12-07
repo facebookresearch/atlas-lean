@@ -1,30 +1,27 @@
 # Beacon likelihood-ratio test reduces to counting yes answers
 
-A genomic beacon over $N$ genomes answers queries "is allele $A$ present at position $y$ of chromosome $z$?" with yes ($x = 1$) or no ($x = 0$). An adversary holding a target genome queries $n$ sites at which the target carries the alternate allele and records $x_1,\dots,x_n$. Let $D_N$ be the probability that none of $N$ genomes carries the alternate allele at a queried site (under the allele-frequency distribution of the population) and $\delta$ the probability that the target's allele is missing from the beacon copy through a sequencing or calling error. Assume the answers are independent across sites, with
+A genomic beacon over $N$ genomes answers queries "is allele $A$ present at position $y$ of chromosome $z$?" with yes ($x = 1$) or no ($x = 0$). An adversary holding a target genome queries $n$ sites at which the target carries the alternate allele and records $x_1,\dots,x_n$. Let $D_N$ be the probability that none of $N$ genomes carries the alternate allele at a queried site (under the allele-frequency distribution of the population; $D_{N-1}$ is $D_0$ when $N = 0$) and $\delta$ the probability that the target's allele is missing from the beacon copy through a sequencing or calling error. Assume the answers are independent across sites, with $0 < D_N < 1$, $0 < \delta D_{N-1} < 1$ and
 
 $$H_0 \ (\text{target not in beacon}): \Pr(x_i = 0) = D_N, \qquad H_1 \ (\text{target in beacon}): \Pr(x_i = 0) = \delta D_{N-1}.$$
 
-Then the log-likelihood ratio is affine in the number of yes answers,
+Then, for every sequence of answers in $\{0, 1\}$, the log-likelihood ratio is affine in the number of yes answers,
 
 $$\Lambda = \sum_{i=1}^n \Bigl[x_i \log\frac{1-D_N}{1-\delta D_{N-1}} + (1-x_i)\log\frac{D_N}{\delta D_{N-1}}\Bigr] = nB + C\sum_{i=1}^n x_i,$$
 
-with $B = \log\bigl(D_N/(\delta D_{N-1})\bigr)$ and $C = \log\bigl(\delta D_{N-1}(1-D_N)/(D_N(1-\delta D_{N-1}))\bigr)$. If $\delta D_{N-1} < D_N$ then $C < 0$, so rejecting $H_0$ when $\Lambda < t_\alpha$ is the same as rejecting when $\sum_i x_i > t_\alpha'$. Under $H_0$, $\sum_i x_i \sim \mathrm{Binomial}(n, 1-D_N)$, and the normal approximation gives the level-$\alpha$ threshold
+with $B = \log\bigl(D_N/(\delta D_{N-1})\bigr)$ and $C = \log\bigl(\delta D_{N-1}(1-D_N)/(D_N(1-\delta D_{N-1}))\bigr)$. Moreover:
 
-$$t_\alpha' \approx n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)},$$
+1. If $\delta D_{N-1} < D_N$, then $C < 0$, and $\Lambda < t$ holds exactly when $\sum_i x_i > (t - nB)/C$.
+2. Under $H_0$, the yes count $S_n = \sum_i x_i$ is $\mathrm{Binomial}(n, 1-D_N)$, and $(S_n - n(1-D_N))/\sqrt{n D_N(1-D_N)}$ converges in distribution to the standard normal law.
+3. For $0 < \alpha < 1$, let $t'_n = \inf\{t : \Pr_{H_0}(S_n \le t) \ge 1 - \alpha\}$ be the lower $(1-\alpha)$-quantile of $S_n$ under $H_0$ and $z_{1-\alpha}$ the standard normal $(1-\alpha)$-quantile. Then $\Pr_{H_0}(S_n > t'_n) \le \alpha$, and $\Pr_{H_0}(S_n > t) > \alpha$ for every $t < t'_n$. Moreover $(t'_n - n(1-D_N))/\sqrt{n D_N(1-D_N)} \to z_{1-\alpha}$, and the normal threshold $n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)}$ has rejection probability $\Pr_{H_0}\bigl(S_n > n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)}\bigr) \to \alpha$.
+4. $1.64 < z_{0.95} < 1.65$.
 
-where $z_{1-\alpha}$ is the standard normal quantile ($z_{0.95} \approx 1.65$). A data owner can evaluate $t_\alpha'$ from $N$ and the site-frequency distribution to see how many correct yes answers a beacon can return before membership becomes detectable.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-- [De Moivre–Laplace limit theorem, convergence in distribution](../../../../../../../Probability/central-limit-theorems/de-moivre-laplace-theorem/de-moivre-laplace-tendsto-in-distributio.md)
-
-## Expansion
-
-Expand the two Bernoulli log-likelihoods and collect the coefficient of $x_i$. The sign of $C$ is the sign of $\delta D_{N-1}(1-D_N) - D_N(1-\delta D_{N-1}) = \delta D_{N-1} - D_N$, so under the natural condition that a member's "no" answers are rarer than a non-member's, more yes answers mean stronger evidence of membership, and the test needs only the count. The threshold is the upper $\alpha$ quantile of the binomial count, approximated by the central limit theorem.
+- For $\alpha = 0.05$ the source computes the threshold as "$t'_\alpha = n(1.65\sigma_0 + \theta_0)$" (Aziz et al., Methods, "Risk analysis of a beacon service", the display after Eq. (6)).
+- "This analysis allows the beacon service providers and data owners to calculate the risk involved while sharing their beacon data." (Methods, introduction)
+- "Given N samples and n number of queries, this analysis will help us to determine the number of correct answers that can be returned without identifying the victim." (Methods, "Risk analysis of a beacon service")
 
 ## Sources
 
