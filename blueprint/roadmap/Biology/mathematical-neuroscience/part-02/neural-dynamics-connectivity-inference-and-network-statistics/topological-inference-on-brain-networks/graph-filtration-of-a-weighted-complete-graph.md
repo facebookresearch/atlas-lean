@@ -12,17 +12,13 @@ in which $\mathcal X_{w_{(k)}}$ is $\mathcal X_{w_{(k-1)}}$ with the edge of wei
 
 Regard a graph $G$ as a simplicial complex of dimension at most one, with vertices and edges only. Use the [Betti numbers over the two-element field](../../../../../Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md). Its Betti number $\beta_0(G)$ is the number of connected components, and $\beta_1(G)$ is its first Betti number, the number of independent cycles. The **Betti curves** of $\mathcal X$ are the functions $\epsilon\mapsto\beta_0(\mathcal X_\epsilon)$ and $\epsilon\mapsto\beta_1(\mathcal X_\epsilon)$ on $[0,\infty)$. When the weights are pairwise distinct, each is a right-continuous step function: it is constant on each interval $[w_{(k)},w_{(k+1)})$ with $0\le k<q$ and on $[w_{(q)},\infty)$, so it is determined by its values at the $q+1$ levels $w_{(0)},\dots,w_{(q)}$.
 
-## Depends on
-
-- [Betti number over the two-element field](../../../../../Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This is a derived proof, not part of the statement. For $w_{(k)}\le\epsilon<w_{(k+1)}$, the edge of weight $w_{(l)}$ satisfies $w_{(l)}>\epsilon$ exactly when $l>k$, and these are the edges of $\mathcal X_{w_{(k)}}$; for $\epsilon\ge w_{(q)}$ no edge remains. The threshold is strict, so the edge of weight $w_{(k+1)}$ is already absent at $\epsilon=w_{(k+1)}$: each interval contains its left endpoint. The Betti curves depend only on the graph $\mathcal X_\epsilon$, so they are constant on each interval. Over any coefficient field, $\beta_0$ of a graph with $p$ nodes, edge set $E$ and $c$ connected components is $c$. A graph has no $2$-simplices, so $\beta_1$ is the dimension of its cycle space, and the Euler relation of a graph gives $\beta_1=|E|-p+c$. Both Betti numbers are therefore independent of the coefficient field.
+
+Statement prerequisites:
+
+- [Betti number over the two-element field](../../../../../Topology/algebraic-topology/topological-data-analysis/persistent-homology-of-simplicial-filtrations/betti.md)
 
 ## Sources
 
