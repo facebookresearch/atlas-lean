@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeData.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8a189ddcf4614126091ce988340d0e016e9efa3960fcff415b30930b2f40b0f1",
+      "rationale": "Retain the compatible injective resolution data, mapped short exact diagram, actual right-derived connecting maps, exact five-arrow windows and naturality. Add six simp component equations fixing every longSequenceHom slot to the actual R^nF endpoint map. The nonsplit integer client constructs the scalar-two sequence morphism and three resolution lifts, checks its quotient and boundary slots on nonzero order-three classes, and evaluates the actual delta_naturality square; hypotheses, maps, endpoint degrees and category universes are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a73531b6f3e94ef056cc9b9251f9e8d828ba83c7083a09560c189443f5081c97"
+    }
+  ]
+}

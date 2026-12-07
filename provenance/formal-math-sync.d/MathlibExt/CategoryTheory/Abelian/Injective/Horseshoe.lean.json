@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Injective/Horseshoe.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1340f3383cdf4f0e66f116ebee7599e0be0a2b819dad5afabdc850f53917bd3b",
+      "rationale": "Retain the injective horseshoe constructed from the projective horseshoe in the opposite category, its prescribed endpoint resolutions, coaugmentation squares, degreewise biproduct coordinates, triangular differential and independent category universes. Remove the two never-public deprecated injective aliases and the redundant InjectiveResolution.horseshoe_shortExact wrapper after checking that no current caller uses them; keep the substantive structure-field short-exactness theorem and canonical horseshoeMiddleXIso and horseshoeSpec APIs.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "19301941e48bceba39d258e5b89bd18b3178730321cc88021c567e4fad219bc8"
+    }
+  ]
+}
