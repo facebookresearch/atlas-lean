@@ -42,4 +42,6 @@ Asset pricing by absence of arbitrage and the measurement of financial risk: sta
 - [As σ → 0⁺ the Black–Scholes call price tends to max(S0 − K e⁻ʳᵀ, 0)](part-02/tendsto-black-scholes-call-zero-vol.md)
 - [Hansen–Jagannathan bound on the Sharpe ratio](part-02/hansen-jagannathan-bound.md)
 
-## [Portfolio, arbitrage and execution](portfolio-arbitrage-and-execution/README.md)
+## Research topics
+
+- [Portfolio, arbitrage and execution](portfolio-arbitrage-and-execution/README.md)
