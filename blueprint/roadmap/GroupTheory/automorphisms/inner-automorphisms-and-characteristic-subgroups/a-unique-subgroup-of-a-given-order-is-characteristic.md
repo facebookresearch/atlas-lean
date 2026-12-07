@@ -2,12 +2,14 @@
 
 Let $G$ be a group and $H$ a finite subgroup of $G$ with $|H| = m$. If $H$ is the only subgroup of $G$ with exactly $m$ elements, then $H$ is a characteristic subgroup of $G$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Characteristic subgroup](characteristic-subgroup.md), for characteristic subgroups
 - [Subgroup](../../group-basics/subgroup.md), for subgroups
 
-## Proof depends on
+Proof prerequisites:
 
 - [Characteristic subgroup](characteristic-subgroup.md), since every automorphism maps $H$ to a subgroup with $m$ elements, which must be $H$
 
