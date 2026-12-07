@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem997Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "332e54a97936efc8e730a0083d6d10be25a03dae5f14185a403a7c9cbabc4e02", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Neutral bold titles; claims attributed to their sources and labelled unrefereed (Atlas verdict-title audit, #24731). Also: correct an author's name in the Source line (citation fixes following #24852)", "upstream_sha256": "6afa75194d29bd4e00c4b2b4e1a4449e71d176c53b91564a4ae1f75223cbbf32"}
+  ]
+}
