@@ -13,9 +13,9 @@ A plant population is spread uniformly over a habitat patch `H ⊆ ℝ²`, an op
 area `A` and perimeter `L`. Each seed is displaced from its parent at `x'` by a random vector
 `X_d` with density `f_d`, independent of `x'`, with mean dispersal distance `μ = E|X_d| < ∞`.
 The seed loss probability `p` is the chance that a random seed lands outside `H`, in
-double-integral form `p = (1/A) ∫∫_{x' ∈ H} ∫∫_{x ∈ Hᶜ} f_d(x - x') dA dA` (Proposition 1 of
-the source). Hafner and Meyer (2024) showed `p ≤ μL/(2A)`, and `p ≤ μL/(πA)` when the
-dispersal kernel is rotationally symmetric, `f_d(r, θ) = f̂_d(r)`.
+double-integral form `p = (1/A) ∫∫_{x' ∈ H} ∫∫_{x ∈ Hᶜ} f_d(x - x') dA dA` (Hafner and
+Meyer (2024), Proposition 1). Hafner and Meyer (2024) showed `p ≤ μL/(2A)`, and
+`p ≤ μL/(πA)` when the dispersal kernel is rotationally symmetric, `f_d(r, θ) = f̂_d(r)`.
 
 Recorded here: both bounds as a single statement (Theorem 7 of the source). The openness of
 `H` is the source's hypothesis. Perimeter is rendered as the 1-dimensional Hausdorff measure
@@ -34,6 +34,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBall
 
 @[expose] public section
 
@@ -45,13 +46,16 @@ namespace WantedExt.Biology.SeedLossWanted
 /-- **The plane.** The habitat patch lives in `ℝ²`, as `EuclideanSpace ℝ (Fin 2)`. -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
-/-- **Seed loss probability.** The chance that a random seed lands outside `H`, in the
-double-integral form of Proposition 1 of the source:
-`p = (1/A) ∫∫_{x' ∈ H} ∫∫_{x ∈ Hᶜ} f_d(x - x') dA dA`. -/
+/-- **Seed loss probability.** For a set `H ⊆ ℝ²`, a real `A` and a function `f : ℝ² → ℝ`,
+`seedLossProb H A f = (1/A) ∫_{x' ∈ H} ∫_{x ∈ Hᶜ} f(x - x') dx dx'`. When `A` is the area of `H`
+and `f` is the density of the seed displacement, independent of the parent's position, which is
+uniform on `H`, this is the probability that a seed lands outside `H` (Hafner and Meyer (2024),
+Proposition 1). -/
 noncomputable def seedLossProb (H : Set Plane) (A : ℝ) (f : Plane → ℝ) : ℝ :=
   (1 / A) * ∫ x' in H, ∫ x in Hᶜ, f (x - x') ∂volume ∂volume
 
-/-- **Mean dispersal distance.** `μ = E|X_d| = ∫ |x| f_d(x) dA`. -/
+/-- **Mean dispersal distance.** For a function `f : ℝ² → ℝ`, `meanDispersalDist f = ∫ ‖x‖ f(x) dx`.
+When `f` is the density of the displacement `X_d`, this is the expectation `E‖X_d‖`. -/
 noncomputable def meanDispersalDist (f : Plane → ℝ) : ℝ :=
   ∫ x, ‖x‖ * f x ∂volume
 
@@ -60,16 +64,11 @@ integrating to `1`. -/
 def IsDispersalDensity (f : Plane → ℝ) : Prop :=
   (∀ x, 0 ≤ f x) ∧ Measurable f ∧ Integrable f volume ∧ (∫ x, f x ∂volume) = 1
 
-/-- **Rotational symmetry.** The kernel depends only on the distance from the origin:
-`f_d(x) = f̂_d(|x|)` for some radial profile `f̂_d`. -/
-def IsRadial (f : Plane → ℝ) : Prop :=
-  ∃ fhat : ℝ → ℝ, ∀ x, f x = fhat ‖x‖
-
 /-- **Perimeter-to-area bounds on seed loss.** Let `H ⊆ ℝ²` be open, of finite area
-`A = volume(H) > 0` and perimeter `L`, the 1-dimensional Hausdorff measure of its boundary.
-Let `f_d` be a dispersal density with mean dispersal distance `μ = E|X_d| < ∞`. Then the seed
-loss probability satisfies `p ≤ μL/(2A)`, and if `f_d` is rotationally symmetric,
-`p ≤ μL/(πA)`.
+`A = volume(H) > 0` and finite perimeter `L`, the 1-dimensional Hausdorff measure of its
+boundary. Let `f_d` be a dispersal density with mean dispersal distance `μ = E|X_d| < ∞`. Then
+the seed loss probability satisfies `p ≤ μL/(2A)`, and if `f_d` is radial (`f_d(x) = f_d(y)`
+whenever `‖x‖ = ‖y‖`), `p ≤ μL/(πA)`.
 
 Source: Hafner and Meyer (2024), Theorem 7; preprint arXiv:2404.09947. -/
 public theorem_wanted seedLossProb_le
@@ -81,6 +80,7 @@ public theorem_wanted seedLossProb_le
     (μ : ℝ) (hμ : meanDispersalDist f = μ)
     (hμfin : Integrable (fun x => ‖x‖ * f x) volume) :
     seedLossProb H A f ≤ μ * L / (2 * A) ∧
-      (IsRadial f → seedLossProb H A f ≤ μ * L / (Real.pi * A))
+      (MathlibExt.Analysis.FunctionalAnalysis.RadialSobolevExteriorBallWanted.IsRadial (n := 2) f →
+        seedLossProb H A f ≤ μ * L / (Real.pi * A))
 
 end WantedExt.Biology.SeedLossWanted
