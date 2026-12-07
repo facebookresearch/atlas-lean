@@ -25,7 +25,8 @@ exist a finite non-abelian `p`-group `G` such that `H¹(G/Φ(G), Z(Φ(G))) = 0`?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.2 (A.
-Abdollahi). UnsolvedMath record UM-00701304 (`KOU-17.2`), dataset ulamai/UnsolvedMath v1.8.0.
+Abdollahi). UnsolvedMath record UM-00701304 (`KOU-17.2`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Φ(G)` is `frattini G` and `G/Φ(G)` acts on `Z(Φ(G))` by conjugation. A 1-cocycle of `G/Φ(G)` is
 recorded by its inflation to `G`: a map `δ : G → Z(Φ(G))` with `δ(gh) = δ(g) · g δ(h) g⁻¹` that is

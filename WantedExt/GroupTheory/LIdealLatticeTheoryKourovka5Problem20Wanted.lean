@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.LIdealLatticeTheoryKourovka5Problem20Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.20 (A. I.
-Kokorin). UnsolvedMath record UM-00700304 (`KOU-5.20`), dataset ulamai/UnsolvedMath v1.8.0.
+Kokorin). UnsolvedMath record UM-00700304 (`KOU-5.20`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A lattice-ordered abelian group is a commutative group with a lattice order invariant under
 multiplication (`CommGroup`, `Lattice`, `IsOrderedMonoid`). Its `l`-ideals are the solid subgroups
