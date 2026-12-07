@@ -139323,6 +139323,7 @@
 "MetaMathlibExt.weighted_sum_dirichletConvolution_eq": "082aecba0ba08974",
 "MetaMathlibExt.weighted_sum_fib_rpow_le_mul_rpow": "23c6c262ec5afcd0",
 "MetaMathlibExt.weighted_zero_sum_of_image": "51d456dbdfcf6e4e",
+"MetaMathlibExt.weitzenbock_inequality": "7297c1a0e48e7758",
 "MetaMathlibExt.wellApproximableSet": "9d0f8b9f97112256",
 "MetaMathlibExt.wellApproximableSet_subset_Ico": "5887aefc61087ac5",
 "MetaMathlibExt.wesleyFractionalConstant": "2583b04b3aa86a0f",

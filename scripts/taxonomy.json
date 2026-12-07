@@ -24943,6 +24943,7 @@
   "WantedExt/Geometry/WallpaperGroupsWanted": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Crystallographic groups"},
   "WantedExt/Geometry/WeakMorseInequalityWanted": {"to": "Geometry/differential-topology", "title": "Morse theory"},
   "WantedExt/Geometry/WeinsteinConjecture3DWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Weinstein conjecture"},
+  "WantedExt/Geometry/WeitzenbockWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Extremal points and inequalities"},
   "WantedExt/GraphTheory/AMR11Problem33Wanted": {"to": "Probability/random-walks", "title": "Return probabilities of random walks on Cayley graphs"},
   "WantedExt/GraphTheory/BalancedSubgraphLogDensityErdosProblem803Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Balanced subgraphs"},
   "WantedExt/GraphTheory/BipartiteMinDegreeTuranErdosProblem147Wanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
