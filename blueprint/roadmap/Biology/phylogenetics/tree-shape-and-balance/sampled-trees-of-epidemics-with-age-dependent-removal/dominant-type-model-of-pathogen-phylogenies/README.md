@@ -1,3 +1,4 @@
 # Dominant-type model of pathogen phylogenies
 
-- [The critical return time to a single type has a Cauchy-like tail](critical-return-time-to-a-single-type-has-a-cauchy-like-tail.md)
+- [Dominance turnover in the Liggett–Schinazi model](dominance-turnover-in-the-liggett-schinazi-model.md)
+- [Power-law tail of the critical hitting time](power-law-tail-of-the-critical-hitting-time.md)
