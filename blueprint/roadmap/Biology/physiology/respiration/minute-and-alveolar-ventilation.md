@@ -8,13 +8,8 @@ ventilation** and the **expired alveolar ventilation** are
 
 $$\dot V_E = V_T f, \qquad \dot V_D = V_D f, \qquad \dot V_A = (V_T - V_D) f,$$
 
-so that $\dot V_E = \dot V_A + \dot V_D$ and $0 \le \dot V_A \le \dot V_E$. The page defines alveolar ventilation;
-minute and dead-space ventilation are the bookkeeping quantities in that definition. At fixed minute ventilation and
+so that $\dot V_E = \dot V_A + \dot V_D$ and $0 \le \dot V_A \le \dot V_E$. At fixed minute ventilation and
 respiratory rate, a larger per-breath dead space leaves less alveolar ventilation.
-
-## Depends on
-
-## Proof depends on
 
 ## Sources
 
