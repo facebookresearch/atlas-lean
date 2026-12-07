@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Biology.ComputationalBiology.CherryDistributionComplete
+import Domains.Biology.ComputationalBiology.CherryDistributionComplete
 import Mathlib.Tactic.NormNum
 
 namespace WantedExt.Biology.ComputationalBiology.CherryDistributionWanted.Test
