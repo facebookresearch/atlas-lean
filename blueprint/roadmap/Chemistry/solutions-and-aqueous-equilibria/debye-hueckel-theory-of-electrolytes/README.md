@@ -2,6 +2,7 @@
 
 Ionic strength, mean ionic activity coefficients and the Debye–Hückel screened-potential model with its limiting law.
 
+- [Ionic Strength](ionic-strength-2.md)
 - [Ionic strength](ionic-strength.md)
 - [Mean ionic activity coefficient](mean-ionic-activity-coefficient.md)
 - [Debye–Hückel screened potential around an ion](debye-hueckel-screened-potential.md)

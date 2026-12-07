@@ -17,18 +17,14 @@ $I_c\approx\rho_A^*I_m$.
 
 Undergraduate physical chemistry. Lewis and Randall introduced the ionic strength empirically; the Debye–Hückel theory explains why dilute-solution activity coefficients depend on composition only through it.
 
-## Depends on
-
-- [Molality](../concentration-units-of-solutions/molality.md)
-- [Molarity](../concentration-units-of-solutions/molarity.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A definition. The single-electrolyte formula substitutes $m_\pm=\nu_\pm m$; the dilute-solution relation between the two bases is DeVoe's step at the end of Sec. 10.5.
+
+Statement prerequisites:
+
+- [Molality](../concentration-units-of-solutions/molality.md)
+- [Molarity](../concentration-units-of-solutions/molarity.md)
 
 ## Sources
 
