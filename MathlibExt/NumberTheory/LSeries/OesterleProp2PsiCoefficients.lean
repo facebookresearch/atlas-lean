@@ -16,9 +16,10 @@ public import MathlibExt.NumberTheory.LSeries.OesterleDominatingSeriesExpansion
 /-!
 # Oesterlé's condition (C1) for `L(f, s) L(f ⊗ λ, s)`, coefficientwise
 
-Let `a` be the coefficients of a normalized weight-two Hecke eigenform of level `N` (`a 1 = 1`,
-multiplicative, with the Hecke recursions at the primes `p ∤ N` and `p ∣ N`), real at the primes,
-with `|a_p| ≤ 2√p` for `p ∤ N` and `|a_p| ≤ 1` for `p ∣ N`. Then the coefficients `ψ = a ⍟ λa`
+Let `a : ℕ → ℂ` satisfy `a 1 = 1`, `a (mn) = a m a n` for coprime `m`, `n`, the recursions
+`a(p^{k+2}) = a_p a(p^{k+1}) - p a(p^k)` for primes `p ∤ N` and `a(p^{k+2}) = a_p a(p^{k+1})` for
+primes `p ∣ N`, with `a_p` real, `|a_p| ≤ 2√p` for `p ∤ N` and `|a_p| ≤ 1` for `p ∣ N`. Then the
+coefficients `ψ = a ⍟ λa`
 of `L(a, s) L(λa, s)`, `λ(n) = (-1)^{Ω(n)}`, satisfy `|ψ_n| ≤ √n z_n`, where `z_n` are the
 coefficients of `ζ(2s)²`
 (`MetaMathlibExt.norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs`).
@@ -152,9 +153,9 @@ primes `p ∣ N`, with `a_p` real, `|a_p| ≤ 2√p` for `p ∤ N` and `|a_p| �
 `ψ = a ⍟ λa`, `λ(n) = (-1)^{Ω(n)}`, satisfies `|ψ_n| ≤ √n z_n` for every `n ≥ 1`, where `z_n` are
 the coefficients of `ζ(2s)²` (`zetaTwoSqCoeffs`).
 
-For a normalized weight-two newform `f` with `a = (qExpansion 1 f).coeff`, `ψ` are the coefficients
-of `L(f, s) L(f ⊗ λ, s)`, and the bound is the first half of Oesterlé's condition (C1); this
-declaration proves only the coefficient bound.
+Oesterlé (Proposition 2) applies this bound, the first half of his condition (C1), to the
+coefficients of a normalized weight-two newform; this declaration does not prove that those
+coefficients satisfy the hypotheses above.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 (p. 314) and §4.1,
