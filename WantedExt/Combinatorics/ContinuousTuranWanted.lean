@@ -201,17 +201,6 @@ public theorem inverseAckermann_eight : inverseAckermann 8 = 3 := by
   refine ⟨by simp, fun k hk => ?_⟩
   interval_cases k <;> simp
 
-/-- **Continuous Turán numbers versus 0-1 matrix extremal functions.** Let $P$ be a finite subset
-of $\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix
-extremal function $\mathrm{ex}(n, M_P)$ of $P$ on the $n \times n$ grid satisfy
-$\mathrm{opx}(n, P) = \Theta(\mathrm{ex}(n, M_P))$ as $n \to \infty$ through the natural numbers,
-with constants depending on $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.1
-(`integers-2024-A1-thm-3-1`). -/
-public theorem_wanted opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
-
 /-- **Linear bound for permutation-like point patterns.** There is a real constant $C$ such that
 for every real $c > 0$ there is a real constant $K$ with the following property. Let
 $P \subseteq \mathbb{R}^2$ be a finite set of $k$ points whose $x$-coordinates are pairwise
@@ -348,17 +337,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
-whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
-the set obtained by deleting the last coordinate of each point of $P$. Then for every real number
-$n$, $\mathrm{opx}(n, P, d + 1) = n \cdot \mathrm{opx}(n, \mathrm{Pr}(P), d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.6
-(`integers-2024-A1-prop-5-6`). -/
-public theorem_wanted opxD_eq_mul_opxD_init {d : ℕ} (n : ℝ) {P : Set (Fin (d + 1) → ℝ)}
-    (hP : ∃ z, ∀ p ∈ P, p (Fin.last d) = z) :
-    opxD (d + 1) n P = n * opxD d n (Fin.init '' P)
 
 /-- **Rational points of an embedded open planar set.** Let $m$ be a natural number and let
 $P \subseteq \mathbb{R}^2$ be a nonempty open set. Let

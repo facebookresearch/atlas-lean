@@ -86,12 +86,8 @@ theorem isShuffle_iff_descents_at_cut {p q : ℕ} (σ : Perm (Fin (p + q))) :
     have hstep (j : Fin (p + q)) (h : j.val + 1 < p + q) (hc : j.val + 1 ≠ p) :
         σ j < σ ⟨j.val + 1, h⟩ := by
       have hnot : ¬σ j > σ ⟨j.val + 1, h⟩ := fun hd => hc (hs j h hd)
-      have hne : σ j ≠ σ ⟨j.val + 1, h⟩ := by
-        intro he
-        have hindex := congrArg Fin.val (σ.injective he)
-        change j.val = j.val + 1 at hindex
-        omega
-      exact lt_of_le_of_ne (le_of_not_gt hnot) hne
+      have hj : j < (⟨j.val + 1, h⟩ : Fin (p + q)) := Fin.lt_def.mpr (Nat.lt_succ_self j.val)
+      exact lt_of_le_of_ne (le_of_not_gt hnot) (σ.injective.ne hj.ne)
     constructor
     · cases p with
       | zero =>
@@ -134,8 +130,7 @@ theorem descentPositions_eq_empty_iff {n : ℕ} (σ : Perm (Fin n)) :
     | zero => exact Subsingleton.elim _ _
     | succ n =>
       apply (Equiv.Perm.monotone_iff σ).1
-      apply StrictMono.monotone
-      apply Fin.strictMono_iff_lt_succ.mpr
+      apply Fin.monotone_iff_le_succ.mpr
       intro i
       have hnot : ¬σ i.castSucc > σ i.succ := by
         intro hd
@@ -146,12 +141,7 @@ theorem descentPositions_eq_empty_iff {n : ℕ} (σ : Perm (Fin n)) :
             exact i.succ.isLt, hd⟩⟩
         rw [hzero] at hmem
         simp at hmem
-      have hne : σ i.castSucc ≠ σ i.succ := by
-        intro he
-        have h := congrArg Fin.val (σ.injective he)
-        simp only [Fin.val_castSucc, Fin.val_succ] at h
-        omega
-      exact lt_of_le_of_ne (le_of_not_gt hnot) hne
+      exact le_of_not_gt hnot
   · rintro rfl
     apply Finset.ext
     intro j

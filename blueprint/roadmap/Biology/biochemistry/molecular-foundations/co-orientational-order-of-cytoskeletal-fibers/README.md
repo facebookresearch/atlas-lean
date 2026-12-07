@@ -6,3 +6,4 @@ Tissue and cell architecture is organized at several scales: actin fibers, sarco
 
 - [Orientational and co-orientational order parameters](orientational-and-co-orientational-order-parameters.md)
 - [Reference limits of the co-orientational order parameter](reference-limits-of-the-co-orientational-order-parameter.md)
+- [Orientational and co-orientational order parameters of planar fibers](orientational-and-co-orientational-order.md)

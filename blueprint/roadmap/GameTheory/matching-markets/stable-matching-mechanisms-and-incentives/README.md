@@ -17,6 +17,7 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 ## Roth's impossibility theorem
 
 - [Roth's impossibility theorem](not-exists-stable-strategy-proof.md)
+- [Not exists all sizes stable strategyproof](not-exists-all-sizes-stable-strategyproo.md)
 - [In Roth's market every stable mechanism is manipulable](roth-stable-mechanism-manipulable.md)
 - [Roth's market has exactly the two stable matchings $x$ and $y$](roth-is-stable-iff.md)
 - [After $m_1$'s misreport, $x$ is the unique stable matching](roth-is-stable-man-misreport-iff.md)
@@ -70,14 +71,15 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 - [Stable lift iff](stable-lift-iff.md)
 - [Many-to-one stable matching reduces to one-to-one by quota slots](college-admissions-reduces-to-marriage.md)
 
-## Obvious strategy-proofness
+## College-optimal stable assignments via seat proposals
 
-- [Obviously strategy-proof stable matching](obviously-strategy-proof-stable-matching/README.md)
+- [Stable matching mechanisms and incentives](exists-college-optimal-stable.md)
 
-## Many-to-many markets
+## Resident deferred acceptance for college admissions
 
-- [Setwise stability in many-to-many markets](setwise-stability-in-many-to-many-markets/README.md)
-- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks/README.md)
+- [Resident DA](resident-da.md)
+- [Resident DA stable](resident-da-stable.md)
+- [Resident DA optimal](resident-da-optimal.md)
 
 ## Related topics
 
@@ -85,3 +87,8 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 - [Gale–Shapley algorithm](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/README.md): deferred acceptance computes the man-optimal stable matching, so it implements the mechanism of Roth's Theorem 5.
 - [Gibbard–Satterthwaite theorem](../../social-choice/gibbard-satterthwaite-theorem/README.md): the impossibility theorem for social choice functions that Roth's Theorem 3 parallels (Roth 1982, §1).
 - [Mechanism design](../../mechanism-design/README.md): dominant-strategy incentive compatibility and the revelation principle for mechanisms with cardinal utilities; the strategy-proofness here is the ordinal, matching-specific counterpart.
+## Obvious strategy-proofness
+- [Obviously strategy-proof stable matching](obviously-strategy-proof-stable-matching/README.md)
+## Many-to-many markets
+- [Setwise stability in many-to-many markets](setwise-stability-in-many-to-many-markets/README.md)
+- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks/README.md)

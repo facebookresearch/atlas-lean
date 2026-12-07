@@ -108,14 +108,8 @@ noncomputable def ekmanSpiralVSecond (a : ℝ) : ℝ → ℝ :=
 
 lemma ekman_spiral_hasDerivAt_u (a ζ : ℝ) :
     HasDerivAt (ekmanSpiralU a) (ekmanSpiralUPrime a ζ) ζ := by
-  have hlin1 : HasDerivAt (fun ζ : ℝ => -a * ζ) (-a) ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul (-a)
-    simpa using h
-  have hlin2 : HasDerivAt (fun ζ : ℝ => a * ζ) a ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul a
-    simpa using h
-  have hexp := hlin1.exp
-  have hcos := hlin2.cos
+  have hexp := (hasDerivAt_const_mul (x := ζ) (-a)).exp
+  have hcos := (hasDerivAt_const_mul (x := ζ) a).cos
   have h := hexp.mul hcos
   unfold ekmanSpiralU ekmanSpiralUPrime
   convert h using 1
@@ -123,14 +117,8 @@ lemma ekman_spiral_hasDerivAt_u (a ζ : ℝ) :
 
 lemma ekman_spiral_hasDerivAt_v (a ζ : ℝ) :
     HasDerivAt (ekmanSpiralV a) (ekmanSpiralVPrime a ζ) ζ := by
-  have hlin1 : HasDerivAt (fun ζ : ℝ => -a * ζ) (-a) ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul (-a)
-    simpa using h
-  have hlin2 : HasDerivAt (fun ζ : ℝ => a * ζ) a ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul a
-    simpa using h
-  have hexp := hlin1.exp
-  have hsin := hlin2.sin
+  have hexp := (hasDerivAt_const_mul (x := ζ) (-a)).exp
+  have hsin := (hasDerivAt_const_mul (x := ζ) a).sin
   have h := (hexp.mul hsin).neg
   unfold ekmanSpiralV ekmanSpiralVPrime
   convert h using 1
@@ -138,15 +126,9 @@ lemma ekman_spiral_hasDerivAt_v (a ζ : ℝ) :
 
 lemma ekman_spiral_hasDerivAt_uPrime (a ζ : ℝ) :
     HasDerivAt (ekmanSpiralUPrime a) (ekmanSpiralUSecond a ζ) ζ := by
-  have hlin1 : HasDerivAt (fun ζ : ℝ => -a * ζ) (-a) ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul (-a)
-    simpa using h
-  have hlin2 : HasDerivAt (fun ζ : ℝ => a * ζ) a ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul a
-    simpa using h
-  have hexp := hlin1.exp
-  have hcos := hlin2.cos
-  have hsin := hlin2.sin
+  have hexp := (hasDerivAt_const_mul (x := ζ) (-a)).exp
+  have hcos := (hasDerivAt_const_mul (x := ζ) a).cos
+  have hsin := (hasDerivAt_const_mul (x := ζ) a).sin
   have h := (hexp.const_mul (-a)).mul (hcos.add hsin)
   simp only [Pi.add_apply] at h
   unfold ekmanSpiralUPrime ekmanSpiralUSecond
@@ -155,15 +137,9 @@ lemma ekman_spiral_hasDerivAt_uPrime (a ζ : ℝ) :
 
 lemma ekman_spiral_hasDerivAt_vPrime (a ζ : ℝ) :
     HasDerivAt (ekmanSpiralVPrime a) (ekmanSpiralVSecond a ζ) ζ := by
-  have hlin1 : HasDerivAt (fun ζ : ℝ => -a * ζ) (-a) ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul (-a)
-    simpa using h
-  have hlin2 : HasDerivAt (fun ζ : ℝ => a * ζ) a ζ := by
-    have h := (hasDerivAt_id (x := ζ)).const_mul a
-    simpa using h
-  have hexp := hlin1.exp
-  have hcos := hlin2.cos
-  have hsin := hlin2.sin
+  have hexp := (hasDerivAt_const_mul (x := ζ) (-a)).exp
+  have hcos := (hasDerivAt_const_mul (x := ζ) a).cos
+  have hsin := (hasDerivAt_const_mul (x := ζ) a).sin
   have h := (hexp.const_mul a).mul (hsin.sub hcos)
   simp only [Pi.sub_apply] at h
   unfold ekmanSpiralVPrime ekmanSpiralVSecond
@@ -223,27 +199,13 @@ theorem ekman_spiral_decay (a : ℝ) (ha : 0 < a) :
     Filter.Tendsto (ekmanSpiralU a) Filter.atTop (nhds 0) ∧
       Filter.Tendsto (ekmanSpiralV a) Filter.atTop (nhds 0) := by
   have hexp0 := ekman_exp_decay a ha
+  unfold ekmanSpiralU ekmanSpiralV
   constructor
-  · rw [tendsto_zero_iff_abs_tendsto_zero]
-    refine squeeze_zero (fun ζ => abs_nonneg _) ?_ hexp0
-    intro ζ
-    change |ekmanSpiralU a ζ| ≤ Real.exp (-a * ζ)
-    change |Real.exp (-a * ζ) * Real.cos (a * ζ)| ≤ Real.exp (-a * ζ)
-    calc |Real.exp (-a * ζ) * Real.cos (a * ζ)|
-        = |Real.exp (-a * ζ)| * |Real.cos (a * ζ)| := abs_mul _ _
-      _ ≤ |Real.exp (-a * ζ)| * 1 :=
-          mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (abs_nonneg _)
-      _ = Real.exp (-a * ζ) := by rw [abs_of_nonneg (Real.exp_nonneg _), mul_one]
-  · rw [tendsto_zero_iff_abs_tendsto_zero]
-    refine squeeze_zero (fun ζ => abs_nonneg _) ?_ hexp0
-    intro ζ
-    change |ekmanSpiralV a ζ| ≤ Real.exp (-a * ζ)
-    change |-(Real.exp (-a * ζ) * Real.sin (a * ζ))| ≤ Real.exp (-a * ζ)
-    rw [abs_neg]
-    calc |Real.exp (-a * ζ) * Real.sin (a * ζ)|
-        = |Real.exp (-a * ζ)| * |Real.sin (a * ζ)| := abs_mul _ _
-      _ ≤ |Real.exp (-a * ζ)| * 1 :=
-          mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (abs_nonneg _)
-      _ = Real.exp (-a * ζ) := by rw [abs_of_nonneg (Real.exp_nonneg _), mul_one]
+  · have h := bdd_le_mul_tendsto_zero' (f := fun ζ : ℝ => Real.cos (a * ζ)) 1
+      (Filter.Eventually.of_forall (fun ζ => Real.abs_cos_le_one (a * ζ))) hexp0
+    simpa only [mul_comm] using h
+  · have h := bdd_le_mul_tendsto_zero' (f := fun ζ : ℝ => Real.sin (a * ζ)) 1
+      (Filter.Eventually.of_forall (fun ζ => Real.abs_sin_le_one (a * ζ))) hexp0
+    simpa only [mul_comm, neg_zero] using h.neg
 
 end EarthScience

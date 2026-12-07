@@ -26,6 +26,14 @@ particular $G$.
 - [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
+## Proof depends on
+
+- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
+- [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
+
+The proof is by induction on the formula or derivation, using these definitions.
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

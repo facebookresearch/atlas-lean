@@ -70,11 +70,8 @@ public noncomputable def chocolateBarGrundy {s : ℕ} (f : Fin s → ℕ → ℕ
     ∀ w, w < z → chocolateBarGrundy f (fun t ↦ min (x t) (f t w)) w ≠ m}
 termination_by z + ∑ t, x t
 decreasing_by
-  · have hlt : ∑ t, Function.update x i u t < ∑ t, x t := by
-      refine Finset.sum_lt_sum (fun j _ ↦ ?_) ⟨i, Finset.mem_univ _, by simpa⟩
-      by_cases hj : j = i
-      · subst hj; simp only [Function.update_self]; omega
-      · simp [Function.update_of_ne hj]
+  · have hlt : ∑ t, Function.update x i u t < ∑ t, x t :=
+      Fintype.sum_strictMono (update_lt_self_iff.mpr ‹u < x i›)
     omega
   · have hle : ∑ t, min (x t) (f t w) ≤ ∑ t, x t :=
       Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
@@ -146,9 +143,8 @@ private theorem chocolateBarGrundy_eq_xor {g h : ℕ → ℕ} (hg : HasNSPropert
     rw [← HasNSProperty.image_xor_xor_eq hg hh hx hy] at hmem
     obtain ⟨v, hv, heq⟩ := hmem
     exact hv.ne (Nat.xor_right_inj.mp heq).symm
-  apply le_antisymm (Nat.sInf_le hmissing)
+  refine IsLeast.csInf_eq ⟨hmissing, fun m hm ↦ ?_⟩
   by_contra! hlt
-  have hm := Nat.sInf_mem ⟨_, hmissing⟩
   rcases HasNSProperty.exists_of_lt_xor_xor hg hh hx hy hlt with
       ⟨u, hu, he⟩ | ⟨v, hv, he⟩ | ⟨w, hw, he⟩
   · exact hm.1 u hu ((hleft u hu).trans he.symm)
@@ -286,12 +282,8 @@ private theorem chocolateBarGrundy_eq_foldl_xor {m : ℕ} {f : Fin m → ℕ →
   have hcoord (i : Fin m) (u : ℕ) (hu : u < x i) :
       chocolateBarGrundy f (Function.update x i u) z =
         (List.ofFn (Function.update x i u)).foldl (· ^^^ ·) 0 ^^^ z := by
-    have hsum : ∑ t, Function.update x i u t < ∑ t, x t := by
-      refine Finset.sum_lt_sum (fun t _ ↦ ?_) ⟨i, Finset.mem_univ _, by simpa⟩
-      by_cases ht : t = i
-      · subst t
-        simpa only [Function.update_self] using hu.le
-      · simp only [Function.update_of_ne ht, le_rfl]
+    have hsum : ∑ t, Function.update x i u t < ∑ t, x t :=
+      Fintype.sum_strictMono (update_lt_self_iff.mpr hu)
     apply ih _ (by omega) _ _ rfl
     intro t
     by_cases ht : t = i
@@ -326,9 +318,8 @@ private theorem chocolateBarGrundy_eq_foldl_xor {m : ℕ} {f : Fin m → ℕ →
       rw [← image_foldl_xor_eq_image_min hf hx] at hmem
       obtain ⟨v, hv, heq⟩ := hmem
       exact hv.ne (Nat.xor_right_inj.mp heq).symm
-  apply le_antisymm (Nat.sInf_le hs)
+  refine IsLeast.csInf_eq ⟨hs, fun a hmiss ↦ ?_⟩
   by_contra! hlt
-  have hmiss := Nat.sInf_mem ⟨_, hs⟩
   rcases exists_of_lt_foldl_xor hf hx hlt with ⟨i, u, hu, he⟩ | ⟨w, hw, he⟩
   · exact hmiss.1 i u hu ((hcoord i u hu).trans he.symm)
   · exact hmiss.2 w hw ((hwidth w hw).trans he.symm)

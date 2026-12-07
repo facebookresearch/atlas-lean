@@ -1,6 +1,11 @@
 # Toric steady states
 
-- [Binomial steady-state ideals and monomial parametrization of positive steady states](binomial-steady-state-ideals-and-toric-parametrization.md)
+- [Existence of positive toric steady states](binomial-steady-state-ideals-and-toric-parametrization.md)
+- [Complex Pair Rates](complex-pair-rates.md)
+- [Stoichiometric Matrix](stoichiometric-matrix.md)
+- [Is Multistationarity Witness](is-multistationarity-witness.md)
+- [Is Sign Witness](is-sign-witness.md)
+- [First State](first-state.md)
 - [Sign criterion for multistationarity of networks with toric steady states](sign-criterion-for-multistationarity-with-toric-steady-states.md)
 - [Mass Action Field](mass-action-field.md)
 - [Sigma Matrix](sigma-matrix.md)
@@ -11,6 +16,5 @@
 - [Reaction-sum formula for the rate map](sigma-map-apply.md)
 - [Mass action as a linear map on monomials](mass-action-field-eq-sigma-map.md)
 - [Solves Binomials](solves-binomials.md)
-- [Existence of positive toric steady states](exists-pos-steady-state-iff.md)
 - [Monomial ratios in a binomial block](solves-binomials-iff-monomial-ratios.md)
 - [Monomial parametrization of the positive steady states](pos-solutions-eq-monomial-image.md)

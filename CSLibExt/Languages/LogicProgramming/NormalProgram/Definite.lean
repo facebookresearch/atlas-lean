@@ -56,34 +56,25 @@ namespace NormalProgram
 noncomputable def toDefiniteClauses (P : NormalProgram α) : Set (DefiniteClause α) :=
   GroundRule.toDefiniteClause '' (P : Set (GroundRule α))
 
+/-- A definite rule's body holds in `I` exactly when every body atom of its definite clause is
+in `I`. -/
+private theorem bodyHolds_iff_forall_mem_toDefiniteClause_body {r : GroundRule α}
+    (hr : r.IsDefinite) (I : Set α) :
+    r.BodyHolds I ↔ ∀ b ∈ (GroundRule.toDefiniteClause r).body, b ∈ I := by
+  have hneg : r.neg = ∅ := hr
+  simp [GroundRule.BodyHolds, GroundRule.toDefiniteClause, hneg]
+
 /-- A definite program and its set of definite clauses have the same models among all sets of
 atoms. -/
 theorem isModel_iff_isModel_toDefiniteClauses {P : NormalProgram α} (hP : P.IsDefinite)
     (I : Set α) : P.IsModel I ↔ Cslib.LogicProgramming.IsModel P.toDefiniteClauses I := by
   constructor
-  · intro h c hc hb
-    obtain ⟨r, hr_mem, hr_eq⟩ := hc
-    rw [Finset.mem_coe] at hr_mem
-    subst hr_eq
-    have hneg : r.neg = ∅ := hP r hr_mem
-    have hpos : ∀ a ∈ r.pos, a ∈ I := by
-      intro a ha
-      exact hb a (Finset.mem_toList.mpr ha)
-    have hbody : r.BodyHolds I := by
-      constructor
-      · exact hpos
-      · intro a ha
-        rw [hneg] at ha
-        exact absurd ha (Finset.notMem_empty a)
-    exact h r hr_mem hbody
+  · rintro h _ ⟨r, hr, rfl⟩ hb
+    rw [Finset.mem_coe] at hr
+    exact h r hr ((bodyHolds_iff_forall_mem_toDefiniteClause_body (hP r hr) I).2 hb)
   · intro h r hr hb_body
-    have hc : GroundRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
-      ⟨r, Finset.mem_coe.mpr hr, rfl⟩
-    have hb : ∀ b ∈ (GroundRule.toDefiniteClause r).body, b ∈ I := by
-      intro b hb_mem
-      have hfin : b ∈ r.pos := Finset.mem_toList.mp hb_mem
-      exact hb_body.1 b hfin
-    exact h _ hc hb
+    exact h _ (Set.mem_image_of_mem _ (Finset.mem_coe.mpr hr))
+      ((bodyHolds_iff_forall_mem_toDefiniteClause_body (hP r hr) I).1 hb_body)
 
 /-- A definite program and its set of definite clauses have the same immediate-consequence
 operator on all sets of atoms. -/
@@ -96,31 +87,12 @@ theorem immediateConsequence_eq_of_isDefinite {P : NormalProgram α} (hP : P.IsD
   · intro h
     rw [mem_immediateConsequence] at h
     obtain ⟨r, hr, ha, hb⟩ := h
-    have hc : GroundRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
-      ⟨r, Finset.mem_coe.mpr hr, rfl⟩
-    have hb' : ∀ b ∈ (GroundRule.toDefiniteClause r).body, b ∈ I := by
-      intro b hb_mem
-      have hfin : b ∈ r.pos := Finset.mem_toList.mp hb_mem
-      exact hb.1 b hfin
-    have ha' : (GroundRule.toDefiniteClause r).head = a := ha
-    exact ⟨GroundRule.toDefiniteClause r, hc, ha', hb'⟩
-  · intro h
-    obtain ⟨c, hc, ha, hb⟩ := h
-    obtain ⟨r, hr_mem, hr_eq⟩ := hc
-    rw [Finset.mem_coe] at hr_mem
-    subst hr_eq
-    have hneg : r.neg = ∅ := hP r hr_mem
-    have hpos : ∀ a ∈ r.pos, a ∈ I := by
-      intro a ha_mem
-      exact hb a (Finset.mem_toList.mpr ha_mem)
-    have hbody : r.BodyHolds I := by
-      constructor
-      · exact hpos
-      · intro a ha_mem
-        rw [hneg] at ha_mem
-        exact absurd ha_mem (Finset.notMem_empty a)
+    exact ⟨GroundRule.toDefiniteClause r, Set.mem_image_of_mem _ (Finset.mem_coe.mpr hr), ha,
+      (bodyHolds_iff_forall_mem_toDefiniteClause_body (hP r hr) I).1 hb⟩
+  · rintro ⟨_, ⟨r, hr, rfl⟩, ha, hb⟩
+    rw [Finset.mem_coe] at hr
     rw [mem_immediateConsequence]
-    exact ⟨r, hr_mem, ha, hbody⟩
+    exact ⟨r, hr, ha, (bodyHolds_iff_forall_mem_toDefiniteClause_body (hP r hr) I).2 hb⟩
 
 /-- `T_P` of a definite program is monotone on sets of atoms. -/
 theorem monotone_immediateConsequence_of_isDefinite {P : NormalProgram α} (hP : P.IsDefinite) :
