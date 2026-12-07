@@ -10,17 +10,13 @@ Let $X_C=(x_1,\dots,x_p)$, $p\ge1$, be distinct variables with finite domains $D
 
 The map sending an allowed tuple $(d_1,\dots,d_p)$ to the edge set $\{(x_i,d_i)\}$ is a bijection between allowed tuples and matchings of $GV(C)$ that cover $X_C$. In particular the constraint has an allowed tuple iff a maximum matching of $GV(C)$ has $p$ edges; an empty domain makes it unsatisfiable. Conversely, every finite bipartite graph with classes $L=\{1,\dots,p\}$ and $R$ is the value graph, over $V=R$, of the ALLDIFFERENT constraint with $D_i$ the set of neighbours of $i$; when $|R|=p$, the matchings covering the variables are exactly the perfect matchings of the graph.
 
-## Depends on
-
-- [Matching in a bipartite graph](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md): matchings of the value graph.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 An allowed tuple gives one edge per variable, and distinct variables receive distinct values, so the edges have distinct endpoints on both sides; conversely a covering matching assigns each variable a value of its domain, with no value used twice. Both maps are inverse to each other. The converse remark is immediate from the definition with the fixed value set $V=R$, which keeps isolated vertices of $R$; with Régin's choice $V=D_1\cup\dots\cup D_p$, isolated right vertices would be dropped and a balanced graph would no longer be literally a value graph. Bessiere, Katsirelos, Narodytska and Walsh use the remark, with all initial domains equal to $\{1,\dots,p\}$, to transfer monotone circuit lower bounds for perfect matching to ALLDIFFERENT.
+
+Statement prerequisites:
+
+- [Matching in a bipartite graph](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md): matchings of the value graph.
 
 ## Sources
 
