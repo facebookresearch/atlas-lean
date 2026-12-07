@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/JustFinitePresentationKourovka21Problem10.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "652a6c924c80bd4efe79c435a800261e72572f66caf0795fc8ad704f623f68cd", "rationale": "Moved from the wanted module when the statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/JustFinitePresentationKourovka21Problem10Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

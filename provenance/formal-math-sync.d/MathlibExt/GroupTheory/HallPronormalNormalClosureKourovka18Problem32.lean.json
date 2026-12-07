@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/HallPronormalNormalClosureKourovka18Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53924d393a84c4ad1e4637f1a80ae547a9dff75bf64fe14cdb30ee92f23608fe", "rationale": "Moved from WantedExt/GroupTheory/HallPronormalNormalClosureKourovka18Problem32Wanted.lean when the wanted statement was proved; same declaration names and statements. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

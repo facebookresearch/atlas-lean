@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FolnerPolynomialExhaustion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "723f65050c7bfa0f932829f913c539e4f9d78e9464c19665242fe3932c28ccb0", "rationale": "Moved from WantedExt/GroupTheory/FolnerPolynomialSequencePolynomialGrowthKourovka14Problem27Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FolnerPolynomialSequencePolynomialGrowthKourovka14Problem27Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

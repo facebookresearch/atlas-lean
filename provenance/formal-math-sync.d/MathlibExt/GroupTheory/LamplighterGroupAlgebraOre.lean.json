@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/LamplighterGroupAlgebraOre.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eca398da2210759efda6779f7d538093acd529f07ccc37e2266c00df87d4cd83", "rationale": "Moved from WantedExt/GroupTheory/LamplighterGroupAlgebraOreKourovka12Problem47Wanted.lean when the non-Ore statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/LamplighterGroupAlgebraOreKourovka12Problem47Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FormationVarietyPGroupsKourovka11Problem21.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d17c54af8409d3e1f2dd0fbbcfa2ff9dea143ed04b1b9613d3721f76e1b513bb", "rationale": "Moved from WantedExt/GroupTheory/FormationVarietyPGroupsKourovka11Problem21Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FormationVarietyPGroupsKourovka11Problem21Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Correct the wording of two proof comments. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

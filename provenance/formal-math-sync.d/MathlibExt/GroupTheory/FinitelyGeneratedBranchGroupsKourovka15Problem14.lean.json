@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FinitelyGeneratedBranchGroupsKourovka15Problem14.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e3abf71ff7a2757a083bf443415fe30e8d68761cf1ab4409e59fd7d5167b95a", "rationale": "Moved from WantedExt/GroupTheory/FinitelyGeneratedBranchGroupsKourovka15Problem14Wanted.lean when the wanted statement was proved, preserving the names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/FinitelyGeneratedBranchGroupsKourovka15Problem14Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove `fgBranchGroupOfExponentialGrowth_holds` using the rank-two free subgroup witness, and move its supporting growth definitions here with unchanged names and statements. Also: Prove `fgNonamenableBranchGroup_holds` using the existing rank-two free subgroup witness and move its proposition and theorem here with unchanged names and docstrings. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

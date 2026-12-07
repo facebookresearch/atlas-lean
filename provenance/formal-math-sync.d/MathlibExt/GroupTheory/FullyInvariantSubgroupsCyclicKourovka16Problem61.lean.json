@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8891b71a224817e8bb7489e63ffa2481a58cb1d2f3ed22de31cb808ab64f7e7b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: moved from WantedExt/GroupTheory/FullyInvariantSubgroupsCyclicKourovka16Problem61Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

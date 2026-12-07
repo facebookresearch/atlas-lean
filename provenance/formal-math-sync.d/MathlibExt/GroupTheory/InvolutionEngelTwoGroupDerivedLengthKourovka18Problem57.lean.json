@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/InvolutionEngelTwoGroupDerivedLengthKourovka18Problem57.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e973dc82cfdbf2eb1237cf172d15389c8ad5186a1de4dfd2321fe22031b2d977", "rationale": "Moved from WantedExt/GroupTheory/InvolutionEngelTwoGroupDerivedLengthKourovka18Problem57Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/InvolutionEngelTwoGroupDerivedLengthKourovka18Problem57Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: involutionEngelTwoGroupsBoundedDerivedLength now uses Subgroup.derivedSeries, as main's wanted definition does since it replaced the deprecated root alias derivedSeries; the definition is unchanged once the alias is unfolded. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

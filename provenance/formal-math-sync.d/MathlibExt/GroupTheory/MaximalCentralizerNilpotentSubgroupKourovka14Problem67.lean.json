@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/MaximalCentralizerNilpotentSubgroupKourovka14Problem67.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1c8183c08a9a874bb905a6ac318e40a48cde05832270d9116e85447e749f9f7", "rationale": "Moved from WantedExt/GroupTheory/MaximalCentralizerNilpotentSubgroupKourovka14Problem67Wanted.lean when the wanted statement was proved; same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/MaximalCentralizerNilpotentSubgroupKourovka14Problem67Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

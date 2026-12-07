@@ -212,11 +212,11 @@ private lemma shift_frobenius [Nontrivial C] :
     have he : y.val.left = u := hd.1 ((hiff _).mp (hf y ▸ hy) |>.trans hu.symm)
     rw [← hf y, he]
 
-/-- **Every group embeds in a Frobenius kernel (Kourovka 6.53).** Every group embeds into the
-kernel of some Frobenius group, the first answer of the Kourovka Archive to Problem 6.53
-(V. P. Shunkov), <https://arxiv.org/html/1401.0300v49#p1655>. Source: V. V. Bludov,
-*On Frobenius groups*, Siberian Mathematical Journal 38 (1997), no. 6, 1054–1056,
-first result (zbMATH review Zbl 0941.20027), <https://doi.org/10.1007/BF02675933>. -/
+/-- **Embedding of every group in a Frobenius kernel (Kourovka 6.53), as a statement.** Every group
+embeds into the kernel of some Frobenius group, the first answer of the Kourovka Archive to Problem
+6.53 (V. P. Shunkov), <https://arxiv.org/html/1401.0300v49#p1655>. Source: V. V. Bludov, *On
+Frobenius groups*, Siberian Mathematical Journal 38 (1997), no. 6, 1054–1056, first result (zbMATH
+review Zbl 0941.20027), <https://doi.org/10.1007/BF02675933>. -/
 public theorem everyGroupEmbedsInFrobeniusKernel_holds : everyGroupEmbedsInFrobeniusKernel := by
   intro K _
   let C := K × Multiplicative ℤ

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FreeActionSkewFieldEmbeddingKourovka16Problem54.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b4ae90ee13688d1aebc80ecf069c52d3cc779bf22ae8c6a470103ab8bac01020", "rationale": "Moved from WantedExt/GroupTheory/FreeActionSkewFieldEmbeddingKourovka16Problem54Wanted.lean when the negative answer to Kourovka Problem 16.54 was proved, preserving the declaration names and statements. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
