@@ -4,7 +4,7 @@ Allocating a finite population of homogeneously shaped tuning curves to optimize
 
 **Theorem.** Let $p : I \to (0, \infty)$ be a continuous probability density of a scalar stimulus $s$ on an interval $I \subseteq \mathbb{R}$. Consider a warped homogeneous Poisson population characterized by a continuous local cell density $d : I \to (0, \infty)$ and continuous response gain $g : I \to (0, \infty)$ subject to the total neuron budget $\int_I d(s)\, ds = N > 0$ and expected metabolic spike-rate budget $\int_I p(s) g(s)\, ds = R > 0$, with local Fisher information $I_F(s) = c\, g(s)\, d(s)^2$ ($c > 0$).
 
-1. *Infomax objective:* Maximizing the asymptotic mutual-information lower bound $J_{\mathrm{info}}(d, g) = \int_I p(s) \ln\sqrt{I_F(s)}\, ds$ subject to both budgets has the unique maximizer
+1. *Infomax objective:* Assume additionally that $\int_I p(s)|\ln p(s)|\,ds < \infty$. Maximizing the asymptotic mutual-information lower bound $J_{\mathrm{info}}(d, g) = \int_I p(s) \ln\sqrt{I_F(s)}\, ds$ subject to both budgets has the unique maximizer
 
     $$
     d_{\mathrm{info}}^*(s) = N\, p(s), \qquad g_{\mathrm{info}}^*(s) = R,
