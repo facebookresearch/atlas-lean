@@ -64,7 +64,8 @@ structure GrowthState where
 /-- One lineage from the origin, before any event. -/
 def initialState : GrowthState := ⟨[0], [], [0]⟩
 
-/-- Valid event choices among `k` active lineages. -/
+/-- An event is valid among `k` active lineages when it is a split at a position below `k`, or a
+merge at positions `i < j < k` whose inheritance weight lies in `[0, 1]`. -/
 def ValidEvent (k : ℕ) : Event → Prop
   | .inl i => i < k
   | .inr (i, j, γ) => i < j ∧ j < k ∧ γ ∈ Set.Icc (0 : ℝ) 1
@@ -170,21 +171,28 @@ def jumpPrefix (n : ℕ) (ω : History) : Fin n → Jump := fun i => ω i
 def jumpPrefixState (n : ℕ) (h : Fin n → Jump) : GrowthState :=
   grow (fun i => if hi : i < n then h ⟨i, hi⟩ else (0, .inl 0)) n
 
-/-- Finite-dimensional transition equations for the marked jump history.
-These constrain a supplied measure; they do not construct or normalize it. -/
+/-- Finite-dimensional transition equations for the marked jump history: for every `n`, given the
+first `n` jumps, jump `n` has law `jumpLaw birthRate ν η k`, where `k` is the number of active
+lineages after those jumps. These constrain a supplied measure; they do not construct or normalize
+it. -/
 def HasJumpLaws (P : Measure History) (birthRate ν : ℝ) (η : Measure ℝ) : Prop :=
   ∀ n, Measure.map (fun ω => (jumpPrefix n ω, ω n)) P =
     (Measure.map (jumpPrefix n) P).bind (fun h =>
       Measure.map (fun x => (h, x)) (jumpLaw birthRate ν η (jumpPrefixState n h).active.length))
 
-/-- The birth–hybridization generator, including its diagonal holding rate. -/
+/-- The birth–hybridization generator on lineage counts: rate `k * birthRate` from `k` to `k + 1`,
+rate `choose k 2 * ν` from `k` to `k - 1`, diagonal holding rate `-totalRate birthRate ν k`, and
+zero otherwise. -/
 def countGenerator (birthRate ν : ℝ) (k j : ℕ) : ℝ :=
   if j = k + 1 then (k : ℝ) * birthRate
   else if j + 1 = k then (Nat.choose k 2 : ℝ) * ν
   else if j = k then -totalRate birthRate ν k else 0
 
-/-- A time-homogeneous Markov semigroup on positive lineage counts, its finite-dimensional
-Markov equations and its right derivative at time zero. State zero is unused. -/
+/-- The lineage count is almost everywhere measurable at each time and almost surely at least `1`
+at all times, and there are Markov kernels `K t` on counts, with `K 0` the identity on positive
+counts, no mass on `0` from a positive count and the semigroup law from positive counts, such that
+the count satisfies the finite-dimensional Markov equations with `K` and the right derivative of
+`K t` at time zero from a positive count is `countGenerator birthRate ν`. State zero is unused. -/
 def HasCountDynamics (P : Measure History) (birthRate ν : ℝ) : Prop :=
   (∀ t : ℝ≥0, AEMeasurable (fun ω => lineageCount ω t) P) ∧
   (∀ᵐ ω ∂P, ∀ t : ℝ≥0, 1 ≤ lineageCount ω t) ∧
