@@ -47194,6 +47194,7 @@
 "Cslib.Probability.PMF.exists_mem_support_bind_apply_le": "adae44b823934ba2",
 "Cslib.Probability.PMF.uniformOfFintype_fin_succ": "f2ce2d8b5f7c152e",
 "Cslib.Probability.PMF.uniformOfFintype_unique": "6007e7e734e4fcc1",
+"Cslib.PromisePCPWanted.promisePCP_wanted": "87ce203d4e0f1984",
 "Cslib.QCMAWanted.ma_subset_qcma_subset_qma_wanted": "d434e1897e395769",
 "Cslib.Quantum.queryOracle": "4309b8d04036797b",
 "Cslib.Quantum.queryOracle_apply": "d700e96eed801069",
