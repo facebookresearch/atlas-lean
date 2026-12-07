@@ -31,14 +31,12 @@ noncomputable def gaussKernel {k : ℕ} (w : ℝ) (x y : Fin k → ℝ) : ℝ :=
   Real.exp (-w * ∑ i, (x i - y i) ^ 2)
 
 /-- Finite Gaussian-kernel vector field `f(x) = ∑ j, Γ(x, x̃_j) * c_j` with control
-points `ctrl` and coefficient vectors `coeff`, as produced by kernel regression of
-velocities in a reproducing kernel Hilbert space. -/
+points `ctrl` and coefficient vectors `coeff`. -/
 noncomputable def kernelField {k m : ℕ} (w : ℝ) (ctrl coeff : Fin m → Fin k → ℝ)
     (x : Fin k → ℝ) : Fin k → ℝ :=
   fun a => ∑ j, gaussKernel w x (ctrl j) * coeff j a
 
-/-- Analytic Jacobian matrix of `kernelField`, entry form of
-`J(x) = -2w * ∑ j, Γ(x, x̃_j) * c_j * (x - x̃_j)ᵀ`. -/
+/-- The matrix `J(x) = -2w * ∑ j, Γ(x, x̃_j) * c_j * (x - x̃_j)ᵀ`, entrywise. -/
 noncomputable def kernelJacobian {k m : ℕ} (w : ℝ) (ctrl coeff : Fin m → Fin k → ℝ)
     (x : Fin k → ℝ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun a b =>
@@ -54,8 +52,8 @@ def displMatrix {k m : ℕ} (ctrl : Fin m → Fin k → ℝ) (x : Fin k → ℝ)
     Matrix (Fin m) (Fin k) ℝ :=
   Matrix.of fun j b => x b - ctrl j b
 
-/-- Curvature vector of a streamline with velocity `v` and Jacobian `J`:
-`κ = (Jv * (v ⬝ v) - v * (v ⬝ Jv)) / ‖v‖⁴`, with `‖v‖⁴ = (v ⬝ᵥ v)²` (`0` at `v = 0`). -/
+/-- The vector `(Jv * (v ⬝ v) - v * (v ⬝ Jv)) / ‖v‖⁴`, with `‖v‖⁴ = (v ⬝ᵥ v)²` (`0` at
+`v = 0`). -/
 noncomputable def curvVec {k : ℕ} (J : Matrix (Fin k) (Fin k) ℝ) (v : Fin k → ℝ) :
     Fin k → ℝ :=
   fun a => ((J *ᵥ v) a * (v ⬝ᵥ v) - v a * (v ⬝ᵥ (J *ᵥ v))) / (v ⬝ᵥ v) ^ 2
@@ -84,7 +82,9 @@ Jacobian is `G = QJQᵀ`.
 Source: X. Qiu et al., "Mapping transcriptomic vector fields of single cells",
 Cell 185 (2022), https://doi.org/10.1016/j.cell.2021.12.045, STAR Methods,
 "Differential geometry analysis of the reconstructed single-cell vector field" and
-"Vector Field Reconstruction in the Reproducing Kernel Hilbert Space". -/
+"Vector Field Reconstruction in the Reproducing Kernel Hilbert Space". The source does not prove
+the two clauses along an arbitrary curve; it states the acceleration and the curvature vector on
+streamlines. -/
 public theorem_wanted gaussKernel_jacobian_accel_curvature {k m : ℕ}
     (w : ℝ) (hw : 0 < w) (ctrl coeff : Fin m → Fin k → ℝ) (x : Fin k → ℝ) :
     HasFDerivAt (kernelField w ctrl coeff)

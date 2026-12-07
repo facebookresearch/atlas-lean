@@ -4,7 +4,7 @@
 
 $$f(x) = \sum_{j=1}^{m} \Gamma(x, \tilde x_j)\, c_j, \qquad \Gamma(x, \tilde x) = \exp\bigl(-w\,\lVert x - \tilde x\rVert^2\bigr),$$
 
-with bandwidth parameter $w > 0$ and coefficient vectors $c_j \in \mathbb R^k$ (the form produced by kernel regression of velocities in a reproducing kernel Hilbert space).
+with bandwidth parameter $w > 0$ and coefficient vectors $c_j \in \mathbb R^k$.
 
 **Jacobian.** Since $\partial_x \Gamma(x, \tilde x) = -2w\,\Gamma(x, \tilde x)\,(x - \tilde x)^{\top}$,
 
@@ -20,13 +20,11 @@ where $C = [c_1, \dots, c_m]^{\top}$, $K = \operatorname{diag}\bigl(\Gamma(x, \t
 
 - in dimension $3$, the curl $\nabla \times f$ from the antisymmetric part of $J$.
 
-All are pointwise functions of $v$ and $J(x)$, hence define new vector or scalar fields on state space.
+**Back to gene space.** If $f$ is learned in coordinates $z = Q^{\top} x$ given by $k$ orthonormal principal axes $Q \in \mathbb R^{d \times k}$ of a $d$-gene space, the gene-space field $x \mapsto Q f(Q^{\top} x)$ has Jacobian $G = Q J Q^{\top}$.
 
-**Back to gene space.** If $f$ is learned in coordinates $z = Q^{\top} x$ given by $k$ orthonormal principal axes $Q \in \mathbb R^{d \times k}$ of a $d$-gene space, the gene-space field $x \mapsto Q f(Q^{\top} x)$ has Jacobian $G = Q J Q^{\top}$; $G_{ij}$ approximates the sensitivity of the velocity of gene $i$ to the expression of gene $j$.
+## Remarks
 
-## Expansion
-
-The Jacobian formula is the chain rule applied to each kernel term, and the matrix form collects the sum. The acceleration follows from $\dot x = v$ and $\frac{d}{dt}f(x(t)) = J\dot x$. For the curvature, differentiate the unit tangent $v/\lVert v\rVert$: $\frac{d}{dt}\frac{v}{\lVert v\rVert} = \frac{a}{\lVert v\rVert} - \frac{v\,(v\cdot a)}{\lVert v\rVert^3}$, then divide by $\lVert v\rVert$ and substitute $a = Jv$. The gene-space Jacobian is again the chain rule, $\partial_x [Q f(Q^{\top} x)] = Q J Q^{\top}$; it is only an approximation of the true gene-level Jacobian because the dynamics orthogonal to the $k$ retained axes are discarded.
+The source's claims beyond the statement above. Qiu et al. (2022), STAR Methods, "Vector Field Reconstruction in the Reproducing Kernel Hilbert Space": "For a function in the RKHS space, i.e., f ∈ H, The function can be evaluated at any point in X, as a summation of Gaussian kernels centered on the so-called “control points”". The same STAR Methods, "Differential geometry analysis of the reconstructed single-cell vector field": "Although acceleration and curvature are mathematically defined on streamlines, the actual calculation, as shown above, can be done pointwise using only the velocity and the Jacobian evaluated at the point of interest. Because the acceleration or the curvature can be calculated for any point in the state space, one obtains the acceleration or curvature vector field." The same section: "The obtained Jacobian G here is only an approximation of the true gene-specific Jacobian, as only k < d principal components are used."
 
 ## Sources
 
