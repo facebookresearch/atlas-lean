@@ -19,10 +19,6 @@ $$v(T) = e^{(b q^{m} - a)T}, \qquad
 x(T) = e^{(b q^{m+n} - a)T}, \qquad
 y(T) = e^{(b q^{m} - a)T} - e^{(b q^{m+n} - a)T}.$$
 
-## Proof depends on
-
-- [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
-
 ## Proof sketch
 
 The wild type keeps its identity only if none of the $m + n$ marked positions mutates, which gives
