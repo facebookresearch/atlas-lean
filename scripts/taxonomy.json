@@ -2336,6 +2336,7 @@
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/LongChoiceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance", "folder": "tfnp-hierarchies-and-avoidance"},
+  "WantedExt/TheoryOfComputation/LossyCodeWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/MSOOverWordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Logic and tree automata"},
   "WantedExt/TheoryOfComputation/MaxProductCKYWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},

@@ -14,3 +14,39 @@
 - [CL ⊆ P iff CL = CLP, and ZPP = P implies CL = CLP](cl-in-p-iff-cl-equals-clp.md)
 - [Agarwala–Mertz: bipartite matching reduces to lossy coding for NC circuits and the isolation lemma is derandomized in CL](bipartite-matching-in-lossy-nc.md)
 - [Cook–Li–Mertz–Pyne: catalytic logspace reduces to lossy coding (CL ⊆ LOSSY), so LOSSY = P implies CL = CLP](clmp-cl-in-lossy.md)
+
+- [The lossy coding problem LossyCode and the classes LOSSY\[C\]](lossy-code-problem-and-classes.md)
+
+- [Boolean Gate](boolean-gate.md)
+
+- [Circuit](circuit.md)
+
+- [Description](description.md)
+
+- [Eval](eval.md)
+
+- [Circuit Description](circuit-description.md)
+
+- [Closed](closed.md)
+
+- [Function Class](function-class.md)
+
+- [LOSSY](lossy.md)
+
+- [LOSSYIn](lossyin.md)
+
+- [Languages](languages.md)
+
+- [Lossy Code](lossy-code.md)
+
+- [Is Solution](is-solution.md)
+
+- [Description](description-2.md)
+
+- [Exists solution](exists-solution.md)
+
+- [Solutions dense](solutions-dense.md)
+
+- [Lossy Reduction](lossy-reduction.md)
+
+- [ZPIn](zpin.md)
