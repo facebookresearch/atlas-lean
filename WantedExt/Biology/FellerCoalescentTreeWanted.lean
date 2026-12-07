@@ -32,8 +32,9 @@ is, `birthRate α (t - u)`. -/
 noncomputable def coalescentBirthRate (α t u : ℝ) : ℝ :=
   MathlibExt.Probability.FellerGenealogy.birthRate α (t - u)
 
-/-- Population masses, terminal family measures, ordered ancestral labels, and parents.
-Active indices at time `u` are the natural numbers below its lineage count. -/
+/-- Population masses, terminal family measures, ancestral labels and parent maps; the genealogy
+predicate orders the labels. Active indices at time `u` are the natural numbers below its lineage
+count. -/
 abbrev GenealogySample := (ℝ → ℝ≥0) × (ℝ → FiniteMeasure ℝ) ×
   (ℝ → ℕ → ℝ) × (ℝ → ℝ → ℕ → ℕ)
 
@@ -49,7 +50,8 @@ abbrev lineageLabel (u : ℝ) (i : ℕ) (ω : GenealogySample) : ℝ := ω.2.2.1
 /-- The ancestor at time `u` of lineage `j` at time `v`. -/
 abbrev parentIndex (u v : ℝ) (j : ℕ) (ω : GenealogySample) : ℕ := ω.2.2.2 u v j
 
-/-- Number of positive terminal families; the genealogy predicate requires finiteness. -/
+/-- The number of positive terminal families at time `u`, and `0` when there are infinitely many;
+the genealogy predicate requires finiteness. -/
 noncomputable def lineageCount (u : ℝ) (ω : GenealogySample) : ℕ :=
   wholeAncestorCount (descendantFamilies u ω)
 
@@ -134,7 +136,7 @@ def IsFellerGenealogy {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
         ∀ k < lineageCount w (G ω),
           parentIndex u w k (G ω) = parentIndex u v (parentIndex v w k (G ω)) (G ω)))
 
-/-- The full unmarked tree history through `u`, including active parent maps.
+/-- The full unmarked tree history at times in `I` up to `u`, including active parent maps.
 Inactive parent coordinates are set to zero. Population and terminal family masses,
 and real spatial labels, are excluded from this conditioning σ-algebra. -/
 noncomputable abbrev treeHistory {Ω : Type*} (G : Ω → GenealogySample)
@@ -154,8 +156,9 @@ noncomputable def offspringVector (u v : ℝ) (n : ℕ) (ω : GenealogySample) :
   exact fun i => ((Finset.range (lineageCount v ω)).filter
     (fun j => parentIndex u v j ω = i.val)).card
 
-/-- Independent positive geometric offspring counts. Mathlib's `geometricMeasure`
-counts failures before success, so each coordinate is shifted by one. -/
+/-- `n` independent offspring counts on `{1, 2, …}`, each taking the value `m` with probability
+`p (1 - p)^(m - 1)`: Mathlib's `geometricMeasure` counts failures before success, so each coordinate
+is shifted by one. -/
 noncomputable def pureBirthOffspring (p : unitInterval) (n : ℕ) : Measure (Fin n → ℕ) :=
   Measure.map (fun k : Fin n → ℕ => fun i => k i + 1)
     (Measure.pi fun _ : Fin n => geometricMeasure p)
@@ -163,8 +166,9 @@ noncomputable def pureBirthOffspring (p : unitInterval) (n : ℕ) : Measure (Fin
 /-- A pure-birth tree law with per-lineage rate `rate`. Conditional on the whole
 unmarked history and the current count `n`, the child-count vector has the product
 law of `n` shifted geometric variables with `p = exp (-∫ rate)`. This constrains
-each lineage independently, including its parent assignment. Count paths are
-nondecreasing and càdlàg, with single births; zero stays zero. -/
+each lineage independently, including its parent assignment. The rate is continuous and
+nonnegative on `I`, and the counts are measurable. Count paths are nondecreasing and càdlàg, with
+single births; zero stays zero. -/
 def IsPureBirthLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (G : Ω → GenealogySample) (rate : ℝ → ℝ) (I : Set ℝ) : Prop :=
   (∀ u ∈ I, Measurable (fun ω => lineageCount u (G ω))) ∧
@@ -185,7 +189,8 @@ def IsPureBirthLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
       P {ω | ω ∈ H ∧ lineageCount u (G ω) = n ∧ offspringVector u v n (G ω) ∈ C} =
         P (H ∩ {ω | lineageCount u (G ω) = n}) * pureBirthOffspring p n C)
 
-/-- A probability-space realization, retaining its underlying measurable space. -/
+/-- A sample space with its measurable sets, a measure on it, and the population and genealogy
+coordinates of each sample point. -/
 structure GenealogyRealization where
   /-- Sample space. -/
   SampleSpace : Type
