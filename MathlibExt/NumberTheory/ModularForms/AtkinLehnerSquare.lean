@@ -42,11 +42,12 @@ theorem nonempty_of_dvd_of_coprime {q : ℕ} (hq : q ∣ N) (h : q.Coprime (N / 
   obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime h
   exact ⟨⟨N / q, (Nat.mul_div_cancel' hq).symm, u, -v, by linear_combination huv⟩⟩
 
-/-- **The integral matrix `γ₀` with `W² = q · γ₀`, for an Atkin–Lehner matrix `W`.** For an
-Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q`, with matrix `!![q a, b; N, q]`,
-`N = q R` and `q a - R b = 1`, this is the matrix
-`γ₀ = !![q a² + R b, b (a + 1); N (a + 1), R b + q]` of `SL(2, ℤ)`, so that
-`!![q a, b; N, q]² = q · γ₀`. -/
+/-- **The matrix `γ₀` of an Atkin–Lehner datum.** For an Atkin–Lehner datum
+`W : ModularForm.AtkinLehnerDatum N q`, with matrix `!![q a, b; N, q]`, `N = q R` and
+`q a - R b = 1`, this is the matrix `γ₀ = !![q a² + R b, b (a + 1); N (a + 1), R b + q]` of
+`SL(2, ℤ)`.
+
+Source: derived here. No source cited here states this step. -/
 def sqSL {q : ℕ} (W : AtkinLehnerDatum N q) : SL(2, ℤ) :=
   ⟨!![(q : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (q : ℤ) * W.R * (W.a + 1),
       (W.R : ℤ) * W.b + q],

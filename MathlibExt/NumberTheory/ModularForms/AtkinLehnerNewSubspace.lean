@@ -39,6 +39,9 @@ these are `CuspForm.fricke_mem_oldSubmoduleGamma0` and `CuspForm.fricke_mem_newS
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
   curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
   operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
+
+None of these references states that `W_Q` maps the old or the new subspace into itself; both
+statements are derived here. No source cited here states this step.
 -/
 
 @[expose] public section

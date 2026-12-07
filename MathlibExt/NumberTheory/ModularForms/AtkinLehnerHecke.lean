@@ -32,6 +32,16 @@ permutes the coset representatives of `T_ℓ`.
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
   curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
   operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
+* J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
+  1997; online edition, §2.4, p. 18 (the weight-two slash `f ∣ M`) and p. 19: for each prime
+  `q ∣ N`, with `q^α ∥ N`, the involution `W_q` of matrix `!![q^α x, y; N z, q^α w]` of
+  determinant `q^α`, and "The operators `T_p` for primes `p` not dividing `N` and `W_q` for primes
+  `q` dividing `N` together generate a commutative ℚ-algebra": the case of a prime power `Q`, in
+  weight two, on all of `S₂(Γ₀(N))`.
+
+None of these states the commutation on all of `S_k(Γ₀(N))` for an exact divisor `Q` that is not
+a prime power, or in a weight other than two; that is derived here. No source cited here states
+this step.
 -/
 
 @[expose] public section

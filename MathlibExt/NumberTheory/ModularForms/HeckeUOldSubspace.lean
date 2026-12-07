@@ -104,9 +104,13 @@ private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp :
       ite_eq_right hd, add_zero]
 
 /-- **U_p preserves the old subspace.** Let `N ≥ 1`, let `p` be a prime dividing `N`, and let `k` be
-any weight. The operator `U_p f = Σ_{j < p} f ∣ₖ !![1, j; 0, p]` (`CuspForm.heckeULin`), with
-`a_n(U_p f) = a_{np}(f)`, maps the old subspace of `S_k(Γ₀(N))` (`CuspForm.oldSubmoduleGamma0`)
-into itself. -/
+any weight. The operator `U_p f = Σ_{j < p} f ∣ₖ !![1, j; 0, p]` (`CuspForm.heckeULin`) maps the
+old subspace of `S_k(Γ₀(N))` (`CuspForm.oldSubmoduleGamma0`) into itself.
+
+Source: W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, for
+the operator `U_p` (`U^N_d` with `N = 1`, `d = p`, p. 94) and the old subspace (Definition 11.1.2,
+p. 95), on `S_k(Γ₀(M)) = S_k(M, 1, ε)` with `ε` trivial; that `U_p` maps the old subspace of
+`S_k(Γ₀(N))` into itself is derived here. No source cited here states this step. -/
 theorem heckeULin_mem_oldSubmoduleGamma0 [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : p ∣ N)
     {f : CuspForm (Gamma0 N) k} (hf : f ∈ oldSubmoduleGamma0 N k) :
     heckeULin k hpN f ∈ oldSubmoduleGamma0 N k := by
