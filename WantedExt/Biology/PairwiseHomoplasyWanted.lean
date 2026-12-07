@@ -61,7 +61,10 @@ def jointHomoplasyTotals {N : ℕ} {S : Type*} [DecidableEq S]
   {h | ∃ c ∈ jointMutationTotals χ ψ,
     h = (c : ℤ) - (observedStateCount χ - 1) - (observedStateCount ψ - 1)}
 
-/-- Refined incompatibility from a joint maximum-parsimony score. -/
+/-- For a score matrix `l`, the refined incompatibility of sites `i` and `j`:
+`l i j - (|χ_i| - 1) - (|χ_j| - 1)` in the integers, where `|χ_i|` is the number of distinct
+observed states at site `i`. With `l` the joint maximum-parsimony score this is the refined
+incompatibility score. -/
 def refinedIncompatibility {N m : ℕ} {S : Type*} [DecidableEq S]
     (χ : Fin N → Fin m → S) (l : Fin m → Fin m → ℕ) (i j : Fin m) : ℤ :=
   (l i j : ℤ) - (observedStateCount (χ · i) - 1) -
@@ -95,8 +98,9 @@ def incompatibilityMatrix {N m : ℕ} {S : Type*} [DecidableEq S]
 /-- The proportion of informative sites among the alignment's `m` positions. -/
 def informativeProportion (n m : ℕ) : ℝ := (n : ℝ) / (m : ℝ)
 
-/-- The floor-and-clamp refinement of the window measured in bases; used with `n ≥ 2`
-and nonnegative width. On nonnegative inputs the natural floor is the integer floor. -/
+/-- `min (max ⌊w * (n / m)⌋₊ 1) (n - 1)`: the window width `w` (in bases) times the informative
+proportion `n / m`, floored and clamped to `[1, n - 1]`. The source sets `k = w q` with no
+rounding rule. Used with `n ≥ 2` and `0 ≤ w`, where the natural floor is the integer floor. -/
 def integerWindow (n m : ℕ) (w : ℝ) : ℕ :=
   min (max ⌊w * informativeProportion n m⌋₊ 1) (n - 1)
 
@@ -105,7 +109,9 @@ ordered differences in the one-based formula. -/
 def windowPairs (n k : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p => p.1 < p.2 ∧ p.2.val - p.1.val ≤ k
 
-/-- The pairwise homoplasy index, with division and denominator subtraction in `ℝ`. -/
+/-- For an `n × n` integer matrix `M` and a window `k`:
+`2 / (k (2n - k - 1)) * ∑ M i j` over the pairs `i < j` with `j - i ≤ k` (division and
+denominator subtraction in `ℝ`). -/
 def pairwiseHomoplasyIndex {n : ℕ} (M : Fin n → Fin n → ℤ) (k : ℕ) : ℝ :=
   2 / ((k : ℝ) * (2 * (n : ℝ) - (k : ℝ) - 1)) *
     ∑ p ∈ windowPairs n k, (M p.1 p.2 : ℝ)
