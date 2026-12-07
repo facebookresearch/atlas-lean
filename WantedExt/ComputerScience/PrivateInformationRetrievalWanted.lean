@@ -189,8 +189,10 @@ Databases are replicated: every answer function receives the same `x : Fin n →
 Perfect correctness and the privacy refinements are the predicates above. The statistical
 parameter is nonnegative, and alphabets used for communication are finite and nonempty.
 
-Source: B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan,
-*Private Information Retrieval*, Journal of the ACM, 1998. -/
+The model follows B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan,
+*Private Information Retrieval*, Journal of the ACM, 1998, Definition 1 and Section 2.2, which
+use a binary database, uniform coins and `t`-privacy for tuples of servers with `t < k`; the
+general alphabets, coin laws and repeated servers here extend that model. -/
 theorem_wanted privateInformationRetrieval {n : ℕ} {β S R C Q A : Type*}
     [Fintype S] [DecidableEq S] [Fintype Q] [Nonempty Q] [Fintype A] [Nonempty A]
     {Qs As : S → Type*} (p : IndexedScheme n β S Qs As R C)
