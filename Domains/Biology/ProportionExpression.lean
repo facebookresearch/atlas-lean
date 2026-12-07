@@ -14,7 +14,6 @@ public import Mathlib.Data.Fintype.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-
 /-!
 # Proportion expression across transcripts (pext)
 
