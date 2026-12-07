@@ -24,6 +24,9 @@ open scoped BigOperators LinearAlgebra.Projectivization
 
 namespace MathlibExt.AlgebraicGeometry.NagataCurveDegreeBoundWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-071-0013`), CC BY 4.0. -/
+
 /-- Homogeneous coordinates for the complex projective plane. -/
 abbrev CoordinateSpace := Fin 3 → ℂ
 
