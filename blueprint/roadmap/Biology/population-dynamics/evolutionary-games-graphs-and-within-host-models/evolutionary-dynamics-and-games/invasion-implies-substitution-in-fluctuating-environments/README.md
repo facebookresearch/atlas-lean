@@ -1,4 +1,17 @@
 # Invasion implies substitution in fluctuating environments
 
+- [Environment](environment.md)
+- [Population State](population-state.md)
+- [Ito Sums](ito-sums.md)
+- [Is Stationary Ergodic](is-stationary-ergodic.md)
+- [Fluctuating Model](fluctuating-model.md)
+- [Invasion Fitness](invasion-fitness.md)
+- [Is Resident](is-resident.md)
+- [Similar Strategies](similar-strategies.md)
+- [Split Resident](split-resident.md)
+- [Slow Frequency](slow-frequency.md)
+- [Tail Deviation](tail-deviation.md)
+- [Directional Selection](directional-selection.md)
+- [Directional Selection real](directional-selection-real.md)
 - [Invasion implies substitution for similar strategies in stochastic environments](invasion-implies-substitution-for-similar-strategies-in-stochastic-environments.md)
 - [Classification of similar-strategy invasions near singular strategies in fluctuating environments](classification-of-similar-strategy-invasions-near-singular-strategies.md)
