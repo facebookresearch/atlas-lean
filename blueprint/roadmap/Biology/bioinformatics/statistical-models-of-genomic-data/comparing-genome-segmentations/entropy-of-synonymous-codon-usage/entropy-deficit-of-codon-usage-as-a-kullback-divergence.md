@@ -4,7 +4,7 @@ Let $I$ be a finite set (the 61 sense codons), let $\alpha$ be a partition of $I
 
 $$h_r(\beta\mid\alpha)=h(\beta,r)-h(\alpha,q)=-\sum_{A\in\alpha}q_A\sum_{B\subseteq A}\frac{r_B}{q_A}\log\frac{r_B}{q_A}.$$
 
-**Maximal-entropy extension.** The extension $r^M_B=q_{A}/N^\beta(A)$ for $B\subseteq A$ (uniform usage of synonymous codons) maximizes $h(\beta,r)$ over all extensions of $q$, with $h(\beta,r^M)=\sum_{A}q_A\log N^\beta(A)+h(\alpha,q)$.
+**Maximal-entropy extension.** The extension $r^M_B=q_{A}/N^\beta(A)$ for $B\subseteq A$ (uniform usage of synonymous codons) is positive, extends $q$, and maximizes $h(\beta,r)$ over all extensions of $q$, with $h(\beta,r^M)=\sum_{A}q_A\log N^\beta(A)+h(\alpha,q)$.
 
 **Entropy deficit.** The codon-usage-bias statistic is
 
@@ -16,9 +16,11 @@ and $\Delta=\Delta^q(\mathcal D,r)$ when $\beta$ is the discrete partition $\mat
 
 $$\Delta^q(\beta,r)=\sum_{B\in\beta}r_B\log\frac{r_B}{r^M_B}=D_{\mathrm{KL}}(r\,\|\,r^M),$$
 
-the squared Kullback distance between $r$ and the uniform-synonymous extension. Consequently, by $D_{\mathrm{KL}}\le\chi^2$,
+the squared Kullback distance between $r$ and the uniform-synonymous extension. Moreover
 
-$$\Delta^q(\beta,r)\le\sum_{A\in\alpha}q_A\,N^\beta(A)\,\mathrm{hz}_A(\beta)-1,\qquad \mathrm{hz}_A(\beta)=\sum_{B\subseteq A}\Big(\frac{r_B}{q_A}\Big)^2,$$
+$$\sum_{B\in\beta}r^M_B\Big(\frac{r_B}{r^M_B}-1\Big)^2=\sum_{A\in\alpha}q_A\,N^\beta(A)\,\mathrm{hz}_A(\beta)-1,\qquad \mathrm{hz}_A(\beta)=\sum_{B\subseteq A}\Big(\frac{r_B}{q_A}\Big)^2,$$
+
+and $\Delta^q(\beta,r)$ is at most this quantity,
 
 where $\mathrm{hz}_A(\beta)$ is the homozygosity of amino acid $A$, the quantity underlying the effective number of codons.
 
@@ -32,7 +34,7 @@ For $i\in B\subseteq A$ the Radon–Nikodym derivative is $dr/dr^M=N^\beta(A)\,r
 
 ## Remarks
 
-Hart and Martínez take $\beta$ strictly finer than $\alpha$ ($\beta\succ\alpha$); the statement above holds for every refinement $\beta\le\alpha$, as the linked Lean theorem states.
+Hart and Martínez take $\beta$ strictly finer than $\alpha$ ($\beta\succ\alpha$); the statement above holds for every refinement $\beta\le\alpha$.
 
 ## Sources
 
