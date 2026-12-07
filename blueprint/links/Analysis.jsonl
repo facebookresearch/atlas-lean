@@ -11457,3 +11457,5 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/distributional-square-of-upper-half-plane-boundary-value.md"}], "id": "af_b33fbe4c52fe631c8721df13", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/wavefront-obstruction-for-opposite-boundary-values.md"}], "id": "af_36b0513a75b9c71e2517b89f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/wavefront-obstruction-for-dirac-delta-square.md"}], "id": "af_f189be3fd24808d6c6a6ac69", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"id":"af_9336bc3c6100e1d9802517b7","subject":[{"type":"generic","uri":"../roadmap/Analysis/operator-theory/hilbert-dissipativity-shifted-norm.md"}],"extensions":{"org.atlas-wiki":{"kind":"theorem"}}}
+{"id":"af_1d41e395da442c64c56fd0d9","subject":[{"type":"generic","uri":"../roadmap/Analysis/operator-theory/dissipative-positive-resolvents.md"}],"extensions":{"org.atlas-wiki":{"kind":"theorem"}}}
