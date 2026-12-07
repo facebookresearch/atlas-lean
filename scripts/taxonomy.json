@@ -22896,6 +22896,7 @@
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CumomerCascadeEdgeCountsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Cumomer labeling networks"},
+  "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/DescribingFunctionErrorWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Describing function approximation of biomolecular systems", "folder": "describing-function-approximation-of-biomolecular-systems"},
