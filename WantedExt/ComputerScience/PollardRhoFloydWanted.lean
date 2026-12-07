@@ -35,7 +35,8 @@ noncomputable section
 def step (f : Polynomial ℤ) (N a : ℕ) : ℕ :=
   (f.eval (a : ℤ) % (N : ℤ)).toNat
 
-/-- The orbit starts at `seed % N`. -/
+/-- The orbit of `step f N` from `seed % N`: its `i`-th term is `step f N` applied `i` times to
+`seed % N`. -/
 def orbit (f : Polynomial ℤ) (N seed i : ℕ) : ℕ :=
   (step f N)^[i] (seed % N)
 
@@ -49,7 +50,7 @@ def floydRun (f : Polynomial ℤ) (N seed : ℕ) : ℕ → ℕ × ℕ × ℕ × 
     let b' := step f N (step f N b)
     (a', b', Int.gcd ((b' : ℤ) - (a' : ℤ)) N, evaluations + 3, gcds + 1)
 
-/-- First repeated value's index; it equals the preperiod plus the cycle length. -/
+/-- The least index `j` with `x j = x i` for some `i < j` (`0` when no value repeats). -/
 def firstRepeat (x : ℕ → ℕ) : ℕ :=
   sInf {j | ∃ i < j, x i = x j}
 
@@ -61,7 +62,8 @@ def cycleStart (x : ℕ → ℕ) : ℕ :=
 def meetingIndex (x : ℕ → ℕ) : ℕ :=
   sInf {i | 0 < i ∧ x i = x (2 * i)}
 
-/-- Integer difference used by the gcd, avoiding truncated natural subtraction. -/
+/-- The integer difference `x (2 * i) - x i` used by the gcd, computed in `ℤ` to avoid truncated
+natural subtraction. -/
 def difference (x : ℕ → ℕ) (i : ℕ) : ℤ :=
   (x (2 * i) : ℤ) - (x i : ℤ)
 
@@ -69,7 +71,8 @@ def difference (x : ℕ → ℕ) (i : ℕ) : ℤ :=
 def factorIndex (N : ℕ) (x : ℕ → ℕ) : ℕ :=
   sInf {i | 0 < i ∧ 1 < Int.gcd (difference x i) N}
 
-/-- Output of one rho attempt; a simultaneous collision can yield `(N, 1)`. -/
+/-- Output of one rho attempt: `(d, N / d)` with `d = gcd(x (2 * j) - x j, N)` at
+`j = factorIndex N x`; a simultaneous collision gives `d = N`, hence `(N, 1)`. -/
 def factorOutput (N : ℕ) (x : ℕ → ℕ) : ℕ × ℕ :=
   let d := Int.gcd (difference x (factorIndex N x)) N
   (d, N / d)
