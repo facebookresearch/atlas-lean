@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.UniversalCloneSize
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Domains.Biology.CancerGenomics.UniversalCloneSizeTendstoClonePmfHypergeometric
 
 /-!
 # Large-time moments, limit law and tail of the clone size under general growth
@@ -28,9 +29,8 @@ mutant fitness is `λ = 1 - β` and `γ = δ / λ`. The law of `Y_t` is `clonePm
   regimes around `δ = 2 λ`, with limit
   `(δ / λ) (2 / (δ - 2 λ) - (2 - λ) / (δ - λ)) - (δ / (δ - λ))²` when `2 λ < δ`. A function `f`
   is subexponential when `log f(t) / t → 0` (Definition 1).
-* `tendsto_clonePmf_hypergeometric` (Corollary 1): for `δ > 0`,
-  `P(Y_t = 0) → 1 - λ ₂F₁(1, γ; 1 + γ; β)` and, for `k ≥ 1`,
-  `P(Y_t = k) → δ Γ(k) / (γ + 1)_k · ₂F₁(k, γ; 1 + γ + k; β)`.
+* `tendsto_clonePmf_hypergeometric` is proved in
+  `Domains.Biology.CancerGenomics.UniversalCloneSizeTendstoClonePmfHypergeometric`.
 * `tendsto_rpow_mul_limitMass` (Corollary 3): `k^{γ + 1} · limitMass β δ k → Γ(1 + γ) / λ^γ`
   as `k → ∞`, where `limitMass β δ k` is the large-time limit of `(a_t / n_t) P(Y_t = k)`
   (`tendsto_clonePmf`).
@@ -87,24 +87,6 @@ public theorem_wanted cloneMoments_regimes {n : ℝ → ℝ} {β δ : ℝ} (hn :
         (fun t => ∑' k : ℕ, (k : ℝ) ^ 2 * clonePmf n β t k -
           (∑' k : ℕ, (k : ℝ) * clonePmf n β t k) ^ 2) ~[atTop]
           fun t => exp ((2 * (1 - β) - δ) * t) * s₄ t)
-
-/-- **Hypergeometric limit law for exponential-type growth.** Let `n` be a general growth
-function with growth exponent `δ = lim_{t → ∞} log n_t / t > 0`, let the death rate satisfy
-`0 ≤ β < 1`, and write `γ = δ / (1 - β)`. Then, as `t → ∞`,
-`P(Y_t = 0) → 1 - (1 - β) ₂F₁(1, γ; 1 + γ; β)` and, for every `k ≥ 1`,
-`P(Y_t = k) → δ Γ(k) / (γ + 1)_k · ₂F₁(k, γ; 1 + γ + k; β)`, where `(x)_k` is the rising
-factorial and `P(Y_t = k) = clonePmf n β t k`.
-
-Source: M. D. Nicholson, T. Antal, Bull. Math. Biol. 78 (2016) 2243–2276, arXiv:1604.04936v2,
-Corollary 1. -/
-public theorem_wanted tendsto_clonePmf_hypergeometric {n : ℝ → ℝ} {β δ : ℝ}
-    (hn : IsGrowthFunction n) (hδ : Tendsto (fun t => log (n t) / t) atTop (𝓝 δ))
-    (hδ0 : 0 < δ) (hβ0 : 0 ≤ β) (hβ : β < 1) :
-    Tendsto (fun t => clonePmf n β t 0) atTop
-        (𝓝 (1 - (1 - β) * ordinaryHypergeometric (1 : ℝ) (δ / (1 - β)) (1 + δ / (1 - β)) β)) ∧
-      ∀ k : ℕ, 1 ≤ k → Tendsto (fun t => clonePmf n β t k) atTop
-        (𝓝 (δ * Gamma k / (ascPochhammer ℝ k).eval (δ / (1 - β) + 1) *
-          ordinaryHypergeometric (k : ℝ) (δ / (1 - β)) (1 + δ / (1 - β) + k) β))
 
 /-- **Power-law tail of the limiting clone size law.** For death rate `0 ≤ β < 1` and growth
 exponent `δ ≥ 0`, with `γ = δ / (1 - β)`, the large-time limit
