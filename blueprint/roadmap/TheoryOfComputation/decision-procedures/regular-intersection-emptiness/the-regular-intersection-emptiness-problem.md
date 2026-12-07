@@ -11,13 +11,11 @@ It asks whether a possibly infinite regular set of instances, given compactly by
 
 For context-free $P$ the problem is decidable, since [emptiness of the intersection of a context-free and a regular language is decidable](../emptiness-of-context-free-and-regular-intersecti/tm2-decidable-inter-eq-zero.md); it is decidable for several NP-complete and even PSPACE-complete problems. For a unary shuffled encoding of string equality, or for the sequential encoding $s\diamond t$ with erasable padding, it is decidable (Theorems 5 and 6 of the source).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Language of an encoded DFA](../encoded-finite-automata/language.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
