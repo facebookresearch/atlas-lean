@@ -132,7 +132,7 @@ noncomputable def totalStimulus [Fintype ι] (D : ι → ℝ) : ℝ :=
 `x i' = r N^(s-1) / (b + N^s) ((D i / θ i) / Σ - x i) + x i (D i / θ i - ∑ j, x j D j / θ j) / Σ
 - μ i x i + x i ∑ j, μ j x j` and `D i' = N (γ i - α i x i D i)`. Any real values of the parameters
 and the state are allowed: every division by `0` is read as `0`, and the powers of `N` are real
-powers (`Real.rpow`), so that `N^y = |N|^y cos(π y)` for `N < 0`.
+powers, with `N^y = |N|^y cos(π y)` for `N < 0`, `0^0 = 1` and `0^y = 0` for `y ≠ 0`.
 
 Source: introduced here, for the model of Y. Kang and G. Theraulaz (Bull. Math. Biol. 78 (2016)
 879–915; numbering of arXiv:1511.04769v1, the version read: Section 2, Model (2)), which is stated

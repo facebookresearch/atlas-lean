@@ -47,10 +47,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 real square matrix indexed by a finite type of even cardinality. If `det A < 0`, then `A` has a
 positive real eigenvalue.
 
-Source: derived here: the characteristic polynomial of `A` is monic, and its value at `0` is
-`det A`, so it has a positive root. -/
+Source: derived here. -/
 theorem exists_pos_mem_spectrum_of_det_neg {A : Matrix n n ℝ} (hn : Even (Fintype.card n))
     (hA : A.det < 0) : ∃ μ : ℝ, 0 < μ ∧ μ ∈ spectrum ℝ A := by
+  -- The characteristic polynomial of `A` is monic and its value at `0` is `det A`, so it has a
+  -- positive root.
   have h0 : A.charpoly.eval 0 < 0 := by
     rw [← Polynomial.coeff_zero_eq_eval_zero]
     have := Matrix.det_eq_sign_charpoly_coeff A

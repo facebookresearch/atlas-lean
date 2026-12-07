@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 * `y(t) = 1 - (t - 1)²` has `y' = -2 (t - 1)`, which is positive before `t = 1` and vanishes
   there: on `[0, 1]` it starts at `0` and stays at least `0` by the band barrier below `0`,
   although `y' > 0` is asked only where `-1 < y < 0`.
-* `t ↦ -t` stays below `1` from time `0`, by the band barrier above `0`.
+* `t ↦ -t` stays at most `0` from time `0`, by the band barrier above `0`.
 * `t ↦ t` first reaches `1` at time `1`, where its derivative `1` is nonnegative.
 * Two functions `t ↦ -t` and `t ↦ -2 t` stay below `1` from time `0`.
 -/
