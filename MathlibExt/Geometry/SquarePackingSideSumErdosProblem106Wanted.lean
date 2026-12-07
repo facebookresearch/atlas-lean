@@ -86,25 +86,29 @@ kernel.
 
 namespace Packing
 
-/-- A square given by rational data: corner `(a, b)`, side `s`, and `(C, S) = (cos θ, sin θ)`. -/
+/-- Five rationals, read as a square with corner `(a, b)`, side `s` and rotation angle `θ` with
+`(C, S) = (cos θ, sin θ)`. The structure is raw data: it does not require `0 ≤ s` or
+`C ^ 2 + S ^ 2 = 1`, and the geometric reading holds under the hypotheses of `bounds`. -/
 structure Sq where
   /-- First coordinate of the corner. -/
   a : ℚ
   /-- Second coordinate of the corner. -/
   b : ℚ
-  /-- The side length. -/
+  /-- The side length (intended to be nonnegative). -/
   s : ℚ
-  /-- The cosine of the angle. -/
+  /-- The intended cosine of the rotation angle. -/
   C : ℚ
-  /-- The sine of the angle. -/
+  /-- The intended sine of the rotation angle. -/
   S : ℚ
 
-/-- The largest value of `d₁ x + d₂ y` on the square, over the rationals. -/
+/-- The upper end of the range of `d₁ x + d₂ y` over the square `q`, computed over the rationals.
+It is the largest value when `0 ≤ q.s` and `(q.C, q.S)` is a cosine–sine pair, as in `bounds`. -/
 def hi (q : Sq) (d : ℚ × ℚ) : ℚ :=
   d.1 * q.a + d.2 * q.b +
     q.s * (max 0 (d.1 * q.C + d.2 * q.S) + max 0 (-d.1 * q.S + d.2 * q.C))
 
-/-- The least value of `d₁ x + d₂ y` on the square, over the rationals. -/
+/-- The lower end of the range of `d₁ x + d₂ y` over the square `q`, computed over the rationals.
+It is the least value when `0 ≤ q.s` and `(q.C, q.S)` is a cosine–sine pair, as in `bounds`. -/
 def lo (q : Sq) (d : ℚ × ℚ) : ℚ :=
   d.1 * q.a + d.2 * q.b +
     q.s * (min 0 (d.1 * q.C + d.2 * q.S) + min 0 (-d.1 * q.S + d.2 * q.C))
@@ -113,7 +117,9 @@ def lo (q : Sq) (d : ℚ × ℚ) : ℚ :=
 def dirs (q : Sq) : List (ℚ × ℚ) :=
   [(q.C, q.S), (-q.S, q.C)]
 
-/-- A direction among the edge directions of `p` and `q` that separates them. -/
+/-- Tests whether a nonzero edge direction of either square separates their projection
+intervals, in either order: `true` when some such `d` has `hi p d ≤ lo q d` or
+`hi q d ≤ lo p d`. -/
 def sep (p q : Sq) : Bool :=
   (dirs p ++ dirs q).any fun d =>
     (d.1 != 0 || d.2 != 0) && (decide (hi p d ≤ lo q d) || decide (hi q d ≤ lo p d))
@@ -122,7 +128,8 @@ def sep (p q : Sq) : Bool :=
 def inside (q : Sq) : Bool :=
   decide (0 ≤ lo q (1, 0) ∧ hi q (1, 0) ≤ 1 ∧ 0 ≤ lo q (0, 1) ∧ hi q (0, 1) ≤ 1)
 
-/-- The seventeen squares. -/
+/-- The seventeen squares: `data i` looks up, by index `i`, the rational corner, side and
+cosine–sine pair of the `i`-th square. -/
 def data : Fin 17 → Sq := ![
   ⟨(0),
     (0),
@@ -222,7 +229,9 @@ theorem data_trig : ∀ i : Fin 17, i ≠ 16 → (data i).C = 1 ∧ (data i).S =
 
 theorem data_trig_last : (data 16).C = 255 / 257 ∧ (data 16).S = 32 / 257 := by decide +kernel
 
-/-- The rotated square of a rational square, at an angle with the given cosine and sine. -/
+/-- The real square with corner `(q.a, q.b)` and side `q.s`, rotated by the angle `θ`. The angle is
+the argument `θ`; it is not read from `q.C` and `q.S`, which `bounds` relates to `θ` by
+hypotheses. -/
 def real (q : Sq) (θ : ℝ) : Set (ℝ × ℝ) :=
   rotatedSquare q.a q.b θ q.s
 
@@ -334,7 +343,7 @@ theorem inside_sound (q : Sq) (θ : ℝ) (hc : Real.cos θ = q.C) (hs : Real.sin
   simp only [Rat.cast_one, Rat.cast_zero, one_mul, zero_mul, add_zero, zero_add] at b1 b2
   exact ⟨⟨by linarith [b1.1], by linarith [b1.2]⟩, ⟨by linarith [b2.1], by linarith [b2.2]⟩⟩
 
-/-- The tilted angle of the last square. -/
+/-- The angle `arccos (255 / 257)`, whose cosine is `255 / 257` and sine is `32 / 257`. -/
 noncomputable def θ0 : ℝ := Real.arccos (255 / 257)
 
 theorem cos_θ0 : Real.cos θ0 = 255 / 257 := by
@@ -347,7 +356,7 @@ theorem sin_θ0 : Real.sin θ0 = 32 / 257 := by
   have : (1 : ℝ) - (255 / 257) ^ 2 = (32 / 257) ^ 2 := by norm_num
   rw [this, Real.sqrt_sq (by norm_num)]
 
-/-- The angle of the `i`-th square. -/
+/-- The rotation angle of the `i`-th square: `θ0` at index `16` and `0` at every other index. -/
 noncomputable def angle (i : Fin 17) : ℝ := if i = 16 then θ0 else 0
 
 theorem angle_trig (i : Fin 17) :

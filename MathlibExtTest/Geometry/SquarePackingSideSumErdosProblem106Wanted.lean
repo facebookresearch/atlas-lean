@@ -15,7 +15,7 @@ namespace MathlibExt.Geometry.SquarePackingSideSumErdosProblem106Wanted
 /-- The statement is proved and available under its name. -/
 example : ¬ squarePackingConjecture := squarePackingConjecture_refuted
 
-/-- The packing has seventeen squares of positive side, one of them tilted. -/
+/-- The packing has seventeen squares, each of positive side. -/
 example : ∀ i : Fin 17, 0 < (Packing.data i).s := Packing.data_s_pos
 
 /-- The total side length of the packing exceeds `4`. -/
