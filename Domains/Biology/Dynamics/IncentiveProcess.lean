@@ -24,10 +24,10 @@ import Mathlib.Tactic.Ring
 # Stationary stability of the incentive process
 
 A population of `N` individuals of finitely many types `ι` is in a state `a : ι → ℕ` with
-`∑_i a_i = N`, with population distribution `ā = a / N` (`popDist`). Reproduction probabilities
-`p(ā)`, for instance the incentive-proportionate ones
-`p_i(ā) = ∑_k φ_k(ā) M_{ki} / ∑_k φ_k(ā)` of an incentive `φ` and a mutation matrix `M`
-(`reproductionProb`), define two Markov chains on the states:
+`∑_i a_i = N`, with population distribution `ā = a / N` (`popDist`). Reproduction weights `p(ā)`,
+for instance the incentive-proportionate ones `p_i(ā) = ∑_k φ_k(ā) M_{ki} / ∑_k φ_k(ā)` of an
+incentive `φ` and a mutation matrix `M` (`reproductionProb`), define two kernels on the states,
+which are the transition probabilities of Markov chains when `p(ā)` is a probability vector:
 
 * the **incentive process** (`incentiveKernel`): an individual of type `α`, chosen with
   probability `p_α(ā)`, reproduces and an individual chosen uniformly dies, so the state moves to
@@ -36,52 +36,52 @@ A population of `N` individuals of finitely many types `ι` is in a state `a : �
 * the **Wright–Fisher process** (`wrightFisherKernel`): the next generation is multinomial, with
   `N` draws from `p(ā)`.
 
-With `E(ā)` the expected population distribution after one step (`expectedDist`) and the
-divergences `D̂_d` (`divergence`), which run from `½ ‖x - y‖²` at `d = 0` to the relative entropy
-at `d = 1`, the incentive process has `E(ā) = ((N - 1) / N) ā + p(ā) / N` and the Wright–Fisher
-process has `E(ā) = p(ā)`. So for both, `ā = p(ā)` (an ISS candidate) exactly when `E(ā) = ā`,
-exactly when `D̂_d(E(ā), ā) = 0` for every `0 ≤ d ≤ 1`.
+With `E(ā)` the one-step mean of the population distribution (`expectedDist`) and the divergences
+`D̂_d` (`divergence`), which run from `½ ‖x - y‖²` at `d = 0` to the relative entropy at `d = 1`,
+the incentive process has `E(ā) = ((N - 1) / N) ā + p(ā) / N` and the Wright–Fisher process has
+`E(ā) = p(ā)` whenever the weights `p(ā)` add up to `1`. So for both, `ā = p(ā)` (an ISS candidate)
+exactly when `E(ā) = ā`, exactly when `D̂_d(E(ā), ā) = 0` for every `0 ≤ d ≤ 1`.
 
 For two types the incentive process is a birth–death chain on the states `(j, N - j)`. A
-stationary distribution then balances the flows between neighbouring states, and for
-reproduction probabilities continuous along the simplex with values in `(0, 1)`, every interior
-local extremum and every boundary local maximum of a stationary distribution is, for large `N`,
-within `ε` of solving `ā = p(ā)`. For the game, incentive and mutation rate of the source's
+stationary distribution then balances the flows between neighbouring states. For reproduction
+weights `p_0` continuous along the edge `(x, 1 - x)` with values in `(0, 1)`, and `p_1 = 1 - p_0`,
+every local maximum and every interior local minimum of a stationary distribution satisfies
+`|p_i(ā) - ā_i| < ε` once `N` is large. For the game, incentive and mutation rate of the source's
 Figure 4 and `N = 12`, there is a stationary distribution, and every one has a strict local
 maximum at `(3, 9)`, where `D̂_0(E(ā), ā)` is larger than at `(4, 8)`.
 
 ## Main results
 
-* `tfae_expectedDist`: the expected next state of both processes, and the equivalence of
-  `ā = p(ā)`, `E(ā) = ā` and `D̂_d(E(ā), ā) = 0` for all `0 ≤ d ≤ 1`.
-* `IsStationary`: stationary distributions of a chain on the states with `N` individuals.
-* `abs_reproductionProb_sub_lt_of_isStationary`: for two types and large `N`, extrema of
-  stationary distributions satisfy `|p_i(ā) - ā_i| < ε`.
-* `isStationary_lt_and_divergence_lt`: a stationary distribution with a strict local maximum
-  that is not a local minimum of `D̂_0(E(ā), ā)`.
+* `tfae_expectedDist`: the one-step means of both processes, and the equivalence of `ā = p(ā)`,
+  `E(ā) = ā` and `D̂_d(E(ā), ā) = 0` for all `0 ≤ d ≤ 1`.
+* `IsStationary`: stationary distributions of a kernel on the states with `N` individuals.
+* `abs_reproductionProb_sub_lt_of_isStationary`: for two types, reproduction weights `p_0`
+  continuous along the edge with values in `(0, 1)`, and large `N`, every local maximum and every
+  interior local minimum of a stationary distribution satisfies `|p_i(ā) - ā_i| < ε`.
+* `isStationary_lt_and_divergence_lt`: a stationary distribution with a strict local maximum that
+  is not a local minimum of `D̂_0(E(ā), ā)`.
 
 ## Implementation notes
 
 The states are the functions `a : ι → ℕ` with `∑_i a_i = N`, the finset `piAntidiag univ N`, and the
-chains are given by their transition probabilities `T a b`, real numbers that are a probability
-kernel on these states when `p(ā)` is a probability vector. For two types, the stationarity
-equations at the states `(0, N), (1, N - 1), …` give the balance of the flows
-`s_j T_j^{j+1} = s_{j+1} T_{j+1}^j` one state at a time, and with positive flows every stationary
-distribution is positive. At an interior local maximum `j` the balance gives `T_j^{j+1} ≤ T_{j+1}^j`
-and `T_j^{j-1} ≤ T_{j-1}^j`, so `p_0(ā) - ā_0 = T_j^{j+1} - T_j^{j-1}` is at most
-`T_{j+1}^j - T_j^{j-1}` and at least `T_j^{j+1} - T_{j-1}^j`. In absolute value these two
-differences of the same function at neighbouring states are at most `1 / N` plus the change of `p_0`
-between neighbouring states, which uniform continuity on `[0, 1]` makes small. Minima are similar.
-The stationary distribution of the example is the product of the ratios `T_i^{i+1} / T_{i+1}^i`, and
-its comparisons are exact rational arithmetic.
+kernels are real weights `T a b`, which are probabilities on these states when `p(ā)` is a
+probability vector. For two types, the stationarity equations at the states
+`(0, N), (1, N - 1), …` give the balance of the flows `s_j T_j^{j+1} = s_{j+1} T_{j+1}^j` one state
+at a time, and with positive flows every stationary distribution is positive. At an interior local
+maximum `j` the balance gives `T_j^{j+1} ≤ T_{j+1}^j` and `T_j^{j-1} ≤ T_{j-1}^j`, so
+`p_0(ā) - ā_0 = T_j^{j+1} - T_j^{j-1}` is at most `T_{j+1}^j - T_j^{j-1}` and at least
+`T_j^{j+1} - T_{j-1}^j`. In absolute value these two differences of the same function at
+neighbouring states are at most `1 / N` plus the change of `p_0` between neighbouring states, which
+uniform continuity on `[0, 1]` makes small. Minima are similar. The stationary distribution of the
+example is the product of the ratios `T_i^{i+1} / T_{i+1}^i`, and its comparisons are exact
+rational arithmetic.
 
 ## References
 
-* M. Harper and D. Fryer, "Stationary stability for evolutionary dynamics in finite
-  populations", arXiv:1311.0941v3 (2015), https://doi.org/10.48550/arXiv.1311.0941: Section 2
-  (the incentive and Wright–Fisher processes, Eqs. (1)–(4)), Section 3 (Eq. (6) and
-  Propositions 1 and 2) and Section 4 (Lemma 1, Theorem 1 and Figure 4). Published in Entropy 18
-  (2016) 316, https://doi.org/10.3390/e18090316.
+* M. Harper and D. Fryer, "Stationary stability for evolutionary dynamics in finite populations",
+  Entropy 18 (2016) 316, https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the
+  version read): Section 2 (the incentive and Wright–Fisher processes, Eqs. (1)–(4)), Section 3
+  (Eq. (6) and Propositions 1 and 2) and Section 4 (Lemma 1, Theorem 1 and Figure 4).
 -/
 
 @[expose] public section
@@ -94,78 +94,89 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-! ### The processes -/
 
-/-- The **incentive-proportionate reproduction probabilities** of an incentive `φ` and a mutation
-matrix `M` at a population distribution `x`:
-`p_i(x) = ∑_k φ_k(x) M_{ki} / ∑_k φ_k(x)`, where `M_{ki}` is the probability that an offspring of
-a type-`k` parent has type `i`.
+/-- The **incentive-proportionate reproduction weights** of an incentive `φ` and a matrix `M` at
+`x`: `p_i(x) = ∑_k φ_k(x) M_{ki} / ∑_k φ_k(x)`, with `p(x) = 0` when `∑_k φ_k(x) = 0`. When the
+entries of `φ(x)` are nonnegative with a positive sum and the rows of `M` are probability vectors,
+`p(x)` is a probability vector: the distribution of the type of the offspring when the parent has
+type `k` with probability proportional to `φ_k(x)` and a parent of type `k` has an offspring of
+type `i` with probability `M_{ki}`.
 
 Source: introduced here, for the incentive-proportionate selection probabilities of M. Harper and
-D. Fryer, "Stationary stability for evolutionary dynamics in finite populations",
-arXiv:1311.0941v3 (2015), https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18
-(2016) 316, https://doi.org/10.3390/e18090316), Section 2.1, Eq. (1). -/
+D. Fryer, "Stationary stability for evolutionary dynamics in finite populations", Entropy 18
+(2016) 316, https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read),
+Section 2.1, Eq. (1), stated there for an incentive that is positive at the interior states and a
+mutation matrix with entries in `[0, 1]`, which may depend on the state. -/
 noncomputable def reproductionProb (φ : (ι → ℝ) → ι → ℝ) (M : Matrix ι ι ℝ) (x : ι → ℝ) (i : ι) :
     ℝ :=
   (∑ k, φ x k * M k i) / ∑ k, φ x k
 
 /-- The **population distribution** `ā = a / N` of the population state `a`, in which `a_i`
-individuals have type `i`.
+individuals have type `i`, with `ā = 0` when `N = 0`.
 
 Source: introduced here, for the population distribution of M. Harper and D. Fryer, "Stationary
-stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 2.1. -/
+stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 2.1,
+stated there for a population of `N = ∑_i a_i` individuals. -/
 noncomputable def popDist (N : ℕ) (a : ι → ℕ) (i : ι) : ℝ :=
   a i / N
 
-/-- The **incentive process** with reproduction probabilities `p` on the population states with `N`
-individuals: from the state `a`, with `ā = a / N`, the probability of the state
-`a + i_{αβ}`, with one more individual of type `α` and one fewer of type `β`, is `p_α(ā) ā_β` for
-`α ≠ β`, and the state stays at `a` with the remaining probability
-`1 - ∑_{α ≠ β} p_α(ā) ā_β`. Here `a + i_{αβ}` is computed in `ℕ`, as
-`a + Pi.single α 1 - Pi.single β 1`.
+/-- The **incentive-process kernel** with reproduction weights `p` on the population states with
+`N` individuals. From the state `a`, with `ā = a / N`, it gives the weight `p_α(ā) ā_β` to the
+state `a + i_{αβ}`, with one more individual of type `α` and one fewer of type `β`, for each pair
+`α ≠ β`, and the weight `1 - ∑_{α ≠ β} p_α(ā) ā_β` to `a` itself; every other state gets `0`. If
+`a` has no individual of type `β`, the count of type `β` stays `0` in `a + i_{αβ}` (counts are
+truncated at `0`), and this term has weight `0`. When `a` has `N` individuals and `p(ā)` is a
+probability vector, these weights are the transition probabilities of the incentive process: an
+individual of type `α`, chosen with probability `p_α(ā)`, reproduces, and an individual chosen
+uniformly dies.
 
 Source: introduced here, for the incentive process of M. Harper and D. Fryer, "Stationary stability
-for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 2.1, Eq. (2). -/
+for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 2.1,
+Eq. (2), stated there for the incentive-proportionate selection probabilities of Eq. (1). -/
 noncomputable def incentiveKernel (p : (ι → ℝ) → ι → ℝ) (N : ℕ) (a b : ι → ℕ) : ℝ :=
   (∑ α, ∑ β, if α ≠ β then
       (if b = a + Pi.single α 1 - Pi.single β 1 then p (popDist N a) α * popDist N a β else 0)
     else 0) +
   if b = a then 1 - ∑ α, ∑ β, (if α ≠ β then p (popDist N a) α * popDist N a β else 0) else 0
 
-/-- The **Wright–Fisher process** with reproduction probabilities `p` on the population states with
-`N` individuals: from the state `a`, the next state `b` has the multinomial probability
-`N! / ∏_i b_i! · ∏_i p_i(a / N) ^ b_i` (`ProbabilityTheory.multinomialReal`).
+/-- The **Wright–Fisher kernel** with reproduction weights `p` on the population states with `N`
+individuals: from the state `a`, the state `b` gets the multinomial weight
+`N! / ∏_i b_i! · ∏_i p_i(a / N) ^ b_i` when `∑_i b_i = N`, and `0` otherwise
+(`ProbabilityTheory.multinomialReal`). When `p(a / N)` is a probability vector, these are the
+probabilities of the type counts of `N` independent draws from `p(a / N)`.
 
 Source: introduced here, for the Wright–Fisher process of M. Harper and D. Fryer, "Stationary
-stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 2.2, Eq. (3). -/
+stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 2.2,
+Eq. (3), stated there for the incentive-proportionate selection probabilities of Eq. (1). -/
 noncomputable def wrightFisherKernel (p : (ι → ℝ) → ι → ℝ) (N : ℕ) (a b : ι → ℕ) : ℝ :=
   ProbabilityTheory.multinomialReal N (p (popDist N a)) b
 
-/-- The **expected population distribution after one step** of the chain with transition
-probabilities `T` on the population states with `N` individuals:
-`E(a)_i = ∑_b (b_i / N) T(a, b)`, the sum over the states `b` with `N` individuals.
+/-- The **one-step mean of the population distribution** under a kernel `T` on the population
+states with `N` individuals: `E(a)_i = ∑_b (b_i / N) T(a, b)`, the sum over the states `b` with `N`
+individuals, with `E(a) = 0` when `N = 0`. When `T(a, ·)` is a probability distribution on these
+states, `E(a)` is the expected population distribution after one step.
 
 Source: introduced here, for the expected distribution of M. Harper and D. Fryer, "Stationary
-stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 3, which sums over the states adjacent to `a`. -/
+stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 3,
+stated there for the incentive process, as a sum over the states adjacent to `a`. -/
 noncomputable def expectedDist (T : (ι → ℕ) → (ι → ℕ) → ℝ) (N : ℕ) (a : ι → ℕ) (i : ι) : ℝ :=
   ∑ b ∈ piAntidiag univ N, (b i : ℝ) / N * T a b
 
 /-- The **divergences** `D̂_d(x, y)`: `½ ∑_i (x_i - y_i)²` for `d = 0`, the relative entropy
-`∑_i x_i (log x_i - log y_i)` (`MathlibExt.Biology.Dynamics.Replicator.relEntropy`, with
-`log 0 = 0`) for `d = 1`, and
-`(1 / (1 - d)) ∑_i ((x_i ^ (2 - d) - y_i ^ (2 - d)) / (2 - d) - y_i ^ (1 - d) (x_i - y_i))`, with
-real powers, for every other `d`.
+`∑_i x_i (log x_i - log y_i)` for `d = 1` (`MathlibExt.Biology.Dynamics.Replicator.relEntropy`,
+with `log 0 = 0` and `log x = log |x|`), and
+`(1 / (1 - d)) ∑_i ((x_i ^ (2 - d) - y_i ^ (2 - d)) / (2 - d) - y_i ^ (1 - d) (x_i - y_i))` for
+every other real `d`. The powers are real powers, with `0 ^ 0 = 1`, `0 ^ r = 0` for `r ≠ 0` and
+`x ^ r = |x| ^ r cos(π r)` for `x < 0`, and a quotient by `0` is `0`, so at `d = 2` the first
+quotient in each term is `0`.
 
 Source: introduced here, for the distance functions of M. Harper and D. Fryer, "Stationary
-stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 3, Eq. (6), which takes `0 ≤ d ≤ 1`. -/
+stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 3,
+Eq. (6), stated there for probability distributions and `0 ≤ d ≤ 1`. -/
 noncomputable def divergence (d : ℝ) (x y : ι → ℝ) : ℝ :=
   if d = 0 then (∑ i, (x i - y i) ^ 2) / 2
   else if d = 1 then MathlibExt.Biology.Dynamics.Replicator.relEntropy x y
@@ -177,14 +188,15 @@ section Expected
 
 variable {N : ℕ} {a : ι → ℕ}
 
+-- The population distribution of a state with `N ≥ 1` individuals adds up to `1`.
 theorem sum_popDist (hN : N ≠ 0) (ha : a ∈ piAntidiag univ N) : ∑ i, popDist N a i = 1 := by
   have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hN
   have hs : ∑ i, (a i : ℝ) = N := by exact_mod_cast (mem_piAntidiag.1 ha).1
   simp only [popDist, ← sum_div, hs, div_self hN']
 
 omit [DecidableEq ι] in
--- If the rows of `M` add up to `1` and `∑_k φ_k(x) ≠ 0`, the reproduction probabilities at `x`
--- add up to `1`.
+-- If the rows of `M` add up to `1` and `∑_k φ_k(x) ≠ 0`, the reproduction weights at `x` add up
+-- to `1`.
 theorem sum_reproductionProb {φ : (ι → ℝ) → ι → ℝ} {M : Matrix ι ι ℝ}
     (hM : ∀ k, ∑ i, M k i = 1) {x : ι → ℝ} (hφ : ∑ k, φ x k ≠ 0) :
     ∑ i, reproductionProb φ M x i = 1 := by
@@ -253,6 +265,8 @@ private theorem sum_sum_ite_ne (f : ι → ι → ℝ) :
   congr 1
   exact sum_congr rfl fun β hβ => by rw [ite_eq_left (Ne.symm (ne_of_mem_erase hβ))]
 
+-- The one-step mean of the incentive process, `E(ā)_i = ((N - 1) / N) ā_i + p_i(ā) / N`, at a state
+-- with `N ≥ 1` individuals where the weights `p(ā)` add up to `1`.
 theorem expectedDist_incentiveKernel {p : (ι → ℝ) → ι → ℝ} (hN : N ≠ 0)
     (ha : a ∈ piAntidiag univ N) (hp : ∑ i, p (popDist N a) i = 1) (i : ι) :
     expectedDist (incentiveKernel p N) N a i =
@@ -317,6 +331,8 @@ theorem expectedDist_incentiveKernel {p : (ι → ℝ) → ι → ℝ} (hN : N �
   field_simp
   ring
 
+-- The one-step mean of the Wright–Fisher process, `E(ā) = p(ā)`, when `N ≥ 1` and the weights
+-- `p(ā)` add up to `1`.
 theorem expectedDist_wrightFisherKernel {p : (ι → ℝ) → ι → ℝ} (hN : N ≠ 0)
     (hp : ∑ i, p (popDist N a) i = 1) (i : ι) :
     expectedDist (wrightFisherKernel p N) N a i = p (popDist N a) i := by
@@ -344,26 +360,25 @@ private theorem eq_iff_forall_divergence_eq_zero (x y : ι → ℝ) :
     have : x i - y i = 0 := pow_eq_zero_iff (two_ne_zero) |>.1 this
     linarith
 
-/-- **ISS candidates and the expected next state.** Let `p` be reproduction probabilities, for
-instance `reproductionProb φ M` (`sum_reproductionProb`), and `a` a population state with `N ≥ 1`
-individuals and population distribution `ā = a / N`, at which the reproduction probabilities
-`p(ā)` add up to `1`. Then:
+/-- **ISS candidates and the expected next state.** Let `p` be reproduction weights, and `a` a
+population state with `N ≥ 1` individuals and population distribution `ā = a / N`, at which the
+weights `p(ā)` add up to `1`. Then:
 1. for the incentive process, `E(ā) = ((N - 1) / N) ā + p(ā) / N`;
 2. for the incentive process, the following are equivalent: `ā = p(ā)`, that is, `a` is an ISS
    candidate; `E(ā) = ā`; and `D̂_d(E(ā), ā) = 0` for every `0 ≤ d ≤ 1`;
 3. for the Wright–Fisher process, `E(ā) = p(ā)`;
 4. for the Wright–Fisher process, the same three conditions are equivalent.
 
-Here `E(ā)` is the expected population distribution after one step (`expectedDist`) and `D̂_d` is
+Here `E(ā)` is the one-step mean of the population distribution (`expectedDist`) and `D̂_d` is
 `divergence d`.
 
-Source's version: for the reproduction probabilities `reproductionProb φ M` of an incentive `φ`
+Source's version: for the selection probabilities `reproductionProb φ M` of an incentive `φ`
 and a mutation matrix `M`.
 
 Source: M. Harper and D. Fryer, "Stationary stability for evolutionary dynamics in finite
-populations", arXiv:1311.0941v3 (2015), https://doi.org/10.48550/arXiv.1311.0941 (published in
-Entropy 18 (2016) 316, https://doi.org/10.3390/e18090316), Section 3, Propositions 1 (the first
-form) and 2. -/
+populations", Entropy 18 (2016) 316, https://doi.org/10.3390/e18090316; numbering of
+arXiv:1311.0941v3 (the version read), Section 3, Propositions 1 (the first form) and 2; the
+extension to any reproduction weights that add up to `1` is derived here. -/
 theorem tfae_expectedDist {p : (ι → ℝ) → ι → ℝ} (hN : N ≠ 0) (ha : a ∈ piAntidiag univ N)
     (hp : ∑ i, p (popDist N a) i = 1) :
     expectedDist (incentiveKernel p N) N a =
@@ -409,14 +424,14 @@ end Expected
 
 /-! ### Stationary distributions of two-type populations -/
 
-/-- `s` is a **stationary distribution** of the chain with transition probabilities `T` on the
-population states with `N` individuals (the `a` with `∑_i a_i = N`): `s(a) ≥ 0` at every state,
-`∑_a s(a) = 1`, and `∑_a s(a) T(a, b) = s(b)` at every state `b`.
+/-- `s` is a **stationary distribution** of a kernel `T` on the population states with `N`
+individuals (the `a` with `∑_i a_i = N`): `s(a) ≥ 0` at every state, `∑_a s(a) = 1`, and
+`∑_a s(a) T(a, b) = s(b)` at every state `b`.
 
 Source: introduced here, for the stationary distributions of M. Harper and D. Fryer, "Stationary
-stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 2.4. -/
+stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 2.4,
+stated there for the transition matrices of the processes, as `s = sT`. -/
 def IsStationary (T : (ι → ℕ) → (ι → ℕ) → ℝ) (N : ℕ) (s : (ι → ℕ) → ℝ) : Prop :=
   (∀ a ∈ piAntidiag univ N, 0 ≤ s a) ∧ ∑ a ∈ piAntidiag univ N, s a = 1 ∧
     ∀ b ∈ piAntidiag univ N, ∑ a ∈ piAntidiag univ N, s a * T a b = s b
@@ -492,7 +507,7 @@ private theorem popDist_twoState (hN : N ≠ 0) {j : ℕ} (hj : j ≤ N) :
     rw [Nat.cast_sub hj]
     field_simp
 
--- The probabilities of moving up and down from the state `(j, N - j)`.
+-- The weights of the moves up and down from the state `(j, N - j)`.
 private noncomputable def up (p : (Fin 2 → ℝ) → Fin 2 → ℝ) (N j : ℕ) : ℝ :=
   p (popDist N ![j, N - j]) 0 * popDist N (![j, N - j] : Fin 2 → ℕ) 1
 
@@ -608,10 +623,10 @@ private theorem pos_of_isStationary {p : (Fin 2 → ℝ) → Fin 2 → ℝ} {s :
     exact zero_ne_one hsum
   exact fun j hj => (hall j hj).2 h0
 
-/-- **Extrema of stationary distributions of two-type populations are near ISS candidates.** Let
-`p` be reproduction probabilities on two types such that, at the population distributions
-`(x, 1 - x)` with `0 ≤ x ≤ 1`, `p_0(x, 1 - x) + p_1(x, 1 - x) = 1`, and `p_0(x, 1 - x)` is
-continuous in `x` and lies in `(0, 1)`. For every `ε > 0` there is `N₀` such that for every
+/-- **Two-type stationary maxima and interior minima nearly solve `ā = p(ā)`.** Let `p` be
+reproduction weights on two types such that, at the population distributions `(x, 1 - x)` with
+`0 ≤ x ≤ 1`, `p_0(x, 1 - x) + p_1(x, 1 - x) = 1`, and `p_0(x, 1 - x)` is continuous in `x` and
+lies in `(0, 1)`. For every `ε > 0` there is `N₀` such that for every
 `N > N₀` and every stationary distribution `s` of the incentive process with `N` individuals
 (`IsStationary`), the population distribution `ā` of a state `a = (j, N - j)` satisfies
 `|p_i(ā) - ā_i| < ε` for both types `i` whenever
@@ -625,9 +640,8 @@ minima of `D̂_d(E(ā), ā)` for `0 ≤ d < 1`, and interior extrema are local m
 `D̂_1(E(ā), ā)`.
 
 Source: derived here, after Lemma 1 and the proof of Theorem 1 of M. Harper and D. Fryer,
-"Stationary stability for evolutionary dynamics in finite populations", arXiv:1311.0941v3 (2015),
-https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18 (2016) 316,
-https://doi.org/10.3390/e18090316), Section 4. -/
+"Stationary stability for evolutionary dynamics in finite populations", Entropy 18 (2016) 316,
+https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read), Section 4. -/
 theorem abs_reproductionProb_sub_lt_of_isStationary {p : (Fin 2 → ℝ) → Fin 2 → ℝ}
     (hsum : ∀ x ∈ Set.Icc (0 : ℝ) 1, ∑ i, p ![x, 1 - x] i = 1)
     (hcont : ContinuousOn (fun x => p ![x, 1 - x] 0) (Set.Icc 0 1))
@@ -901,18 +915,18 @@ private theorem exists_isStationary_two {p : (Fin 2 → ℝ) → Fin 2 → ℝ}
     rw [hA, hB]
     ring
 
-/-- **A stationary distribution of a two-type incentive process with a local maximum where the
-divergence `D̂_0` is not locally minimal.** Let `p` be the reproduction probabilities of the
-replicator incentive `φ_i(x) = x_i (A x)_i` of the game `A = [[1, 2], [3, 1]]` with the mutation
-matrix `M = [[999/1000, 1/1000], [1/1000, 999/1000]]`, and consider the incentive process with
-`N = 12` individuals. It has a stationary distribution, and every stationary distribution `s`
-satisfies `s(2, 10) < s(3, 9)` and `s(4, 8) < s(3, 9)`, while
-`D̂_0(E(ā), ā)` is smaller at the state `(4, 8)` than at the state `(3, 9)`.
+/-- **A stationary maximum that is not a local minimum of `D̂_0`.** Let `p` be the
+incentive-proportionate reproduction weights of the replicator incentive `φ_i(x) = x_i (A x)_i` of
+the game `A = [[1, 2], [3, 1]]` with the mutation matrix
+`M = [[999/1000, 1/1000], [1/1000, 999/1000]]`, and consider the incentive process with `N = 12`
+individuals. It has a stationary distribution, and every stationary distribution `s` satisfies
+`s(2, 10) < s(3, 9)` and `s(4, 8) < s(3, 9)`, while `D̂_0(E(ā), ā)` is smaller at the state
+`(4, 8)` than at the state `(3, 9)`.
 
 Source: derived here, for the game, incentive and mutation rate of Figure 4 of M. Harper and
-D. Fryer, "Stationary stability for evolutionary dynamics in finite populations",
-arXiv:1311.0941v3 (2015), https://doi.org/10.48550/arXiv.1311.0941 (published in Entropy 18
-(2016) 316, https://doi.org/10.3390/e18090316), Section 4, which takes `N = 100`. -/
+D. Fryer, "Stationary stability for evolutionary dynamics in finite populations", Entropy 18
+(2016) 316, https://doi.org/10.3390/e18090316; numbering of arXiv:1311.0941v3 (the version read),
+Section 4, which takes `N = 100`. -/
 theorem isStationary_lt_and_divergence_lt :
     let p := reproductionProb (fun x i => x i * Matrix.mulVec !![1, 2; 3, 1] x i)
       !![999 / 1000, 1 / 1000; 1 / 1000, 999 / 1000]
