@@ -13,7 +13,11 @@
 
 ## Depends on
 
-- [Labellable phylogenetic networks and expanding covers](labellable-networks-and-expanding-covers.md)
+- [A labelling step always exists](a-labelling-step-always-exists.md)
+- [Labellable means injective child-set map](labellable-means-injective-child-set-map.md)
+- [Leaf count of a network from its cover](leaf-count-of-a-network-from-its-cover.md)
+- [Labellable networks biject with expanding covers](labellable-networks-biject-with-expanding-covers.md)
+- [Bijection for non-degenerate labellable networks](bijection-for-non-degenerate-labellable-networks.md)
 
 ## Expansion
 

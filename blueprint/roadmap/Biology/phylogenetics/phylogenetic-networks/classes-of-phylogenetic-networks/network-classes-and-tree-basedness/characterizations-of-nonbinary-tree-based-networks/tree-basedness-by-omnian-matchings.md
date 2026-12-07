@@ -1,0 +1,11 @@
+# Tree-basedness by omnian matchings
+
+This page asks how to decide whether a phylogenetic network, binary or not, is tree-based with a bipartite graph built from its omnians and reticulations.
+
+**Setting.** A rooted **phylogenetic network** on $X$ is a rooted acyclic digraph without parallel arcs whose root has out-degree at least one, whose vertices of out-degree zero are exactly $X$ (each of in-degree one), and whose other vertices are either *tree vertices* (in-degree one, out-degree at least two) or *reticulations* (in-degree at least two, out-degree one). $N$ is *binary* if every tree vertex has out-degree two and every reticulation has in-degree two. An *omnian* is a non-leaf vertex all of whose children are reticulations. A *phylogenetic $X$-tree* is a phylogenetic network on $X$ with no reticulations. $N$ is **tree-based** if it is obtained from a phylogenetic $X$-tree $T$ (the base tree) by subdividing arcs and adding linking arcs between attachment points, or from a non-leaf vertex of $T$ to an attachment point. The *attachment points* are the new vertices created by subdividing. Let $O$ be the set of omnians and $R$ the set of reticulations of $N$, and let $|O|$ be the number of omnians. These two sets may overlap. Let $\mathcal B_N$ be the bipartite graph on omnians $O$ and reticulations $R$ with an edge for each arc from an omnian to a reticulation. A *matching* is a set of edges no two of which share an end vertex, and its size is its number of edges. A path in $\mathcal B_N$ is *maximal* if it cannot be extended at either end, and it *starts and ends at omnians* if both its end vertices lie in $O$.
+
+**Theorem.** $N$ is tree-based if and only if $\mathcal B_N$ has a matching of size $|O|$. If $\mathcal B_N$ has no maximal path starting and ending at omnians then $N$ is tree-based, and for binary $N$ this is equivalent.
+
+## Sources
+
+- Joan Carles Pons, Charles Semple and Mike Steel, "Tree-based networks: characterisations, metrics, and support trees", arXiv (2017), Section 3 "Characterisations and metrics", subsection "Bipartite graphs and tree-based characterisations", Theorem `teo:iersel_charact` (due to van Iersel et al.), <https://doi.org/10.48550/arXiv.1710.07836> Published version: Journal of Mathematical Biology 78 (2018) 899–918, <https://doi.org/10.1007/s00285-018-1296-9>.
