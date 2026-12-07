@@ -33,8 +33,8 @@ noncomputable def exposures (rounding : ℝ → ℕ) (S N k : ℕ) : ℕ :=
   min S (rounding (scaledOffspring S N k))
 
 /-- The next state `(S - ΔE, E + ΔE - ΔI, I + ΔI - ΔR, R + ΔR)` in susceptible, exposed,
-infectious and removed order, computed simultaneously from the old state. In the chain-binomial
-step, `ΔE ≤ S` by the cap and `ΔI ≤ E`, `ΔR ≤ I` by binomial support, so no truncation occurs. -/
+infectious and removed order, computed simultaneously from the old state, with natural-number
+subtraction. -/
 def nextState (S E I R ΔE ΔI ΔR : ℕ) : Fin 4 → ℕ :=
   ![S - ΔE, E + ΔE - ΔI, I + ΔI - ΔR, R + ΔR]
 
