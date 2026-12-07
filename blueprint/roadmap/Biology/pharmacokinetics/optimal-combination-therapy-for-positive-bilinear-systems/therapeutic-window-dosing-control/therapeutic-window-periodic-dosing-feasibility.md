@@ -22,13 +22,15 @@ $$\frac{V C_{\max}^*(1 - e^{-k\tau})}{V C_{\min}^*(e^{k\tau} - 1)} = \frac{C_{\m
 
 which is at least $1$ if and only if $e^{k\tau} \le C_{\max}^* / C_{\min}^*$, i.e. $\tau \le k^{-1} \ln(C_{\max}^* / C_{\min}^*)$. At $\tau = \tau_{\max}$, $e^{-k\tau} = C_{\min}^* / C_{\max}^*$ gives $D^* = V(C_{\max}^* - C_{\min}^*)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Steady-state post-dose limit](../../one-compartment-linear-pharmacokinetics/post-dose-tendsto.md)
 - [Steady-state trough](../../one-compartment-linear-pharmacokinetics/trough-tendsto.md)
 - [Therapeutic window](../../one-compartment-linear-pharmacokinetics/in-window.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Steady-state post-dose limit](../../one-compartment-linear-pharmacokinetics/post-dose-tendsto.md)
 - [Steady-state trough](../../one-compartment-linear-pharmacokinetics/trough-tendsto.md)
