@@ -34,15 +34,16 @@ Edition (2019), arXiv:1809.07200, Problem 2.43 (L. A. Rubel). UnsolvedMath recor
 
 Transcendental entire: `Differentiable ℂ f` (entire) and MathlibExt's `Complex.IsTranscendental f`
 (not a polynomial). 'At least of order 1, type π' means order `> 1`, or order `1` and type `≥ π`;
-with `M(r) = max_{|z|=r} |f(z)|` this is `limsup_{r → ∞} log M(r) / r ≥ π`, i.e. no bound `|f(z)| ≤
-C e^{σ|z|}` with `σ < π` holds on all of `ℂ` (`IsAtLeastOrderOneTypePi`). 'Permutes the integers' is
+with `M(r) = max_{|z|=r} |f(z)|` this is `limsup_{r → ∞} log M(r) / r ≥ π`. For entire `f` this is
+equivalent to the statement that no bound `|f(z)| ≤ C e^{σ|z|}` with `σ < π` holds on all of `ℂ`,
+which is what `IsAtLeastOrderOneTypePi` states for any `f : ℂ → ℂ`. 'Permutes the integers' is
 `Set.BijOn f ℤ ℤ` for the integers inside `ℂ`, and likewise for the positive integers; one target
 per question.
 -/
 
 /-- `f` is at least of order `1`, type `π`: no bound `‖f z‖ ≤ C exp (σ ‖z‖)` with `σ < π` holds on
-all of `ℂ`, i.e. the exponential type `limsup_{r → ∞} log M(r) / r` of `f` is at least `π` (order
-`> 1`, or order `1` and type `≥ π`). -/
+all of `ℂ`. For entire `f`, equivalently, the exponential type `limsup_{r → ∞} log M(r) / r` of `f`
+is at least `π` (order `> 1`, or order `1` and type `≥ π`). -/
 def IsAtLeastOrderOneTypePi (f : ℂ → ℂ) : Prop :=
   ∀ σ : ℝ, σ < Real.pi → ∀ C : ℝ, ∃ z : ℂ, C * Real.exp (σ * ‖z‖) < ‖f z‖
 
@@ -303,28 +304,33 @@ private theorem bijOn_pos :
 end Linden
 
 /--
-Resolved false: Linden's function `f(z) = z + 4 cos(π(z - 2)/3)`, recorded in the list's Update
-2.43, is transcendental entire, maps the integers injectively onto themselves, and has order `1`,
-type `π/3 < π`. Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory,
-Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 2.43 (L. A. Rubel); resolution: W. K.
-Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary Edition (2019),
-arXiv:1809.07200, Update 2.43 (example of Linden), Update 2.43: f(z) = z + 4 cos(π(z - 2)/3) gives
-(i) an injective mapping of the integers onto themselves and (ii) an injective mapping of the
-positive integers onto themselves, and has type π/3 (the update also corrects Buck's bound in the
-problem text to log((3 + √5)/2)), https://arxiv.org/abs/1809.07200.
+There is a transcendental entire function that permutes the integers and satisfies a global
+exponential bound `‖f z‖ ≤ C exp (2 ‖z‖)`, with exponent `2 < π`: Linden's function
+`f(z) = z + 4 cos(π(z - 2)/3)`, recorded in the list's Update 2.43. So the integer question is
+answered in the negative. The update also states that `f` has type `π/3`; that exact value is the
+source's claim and is not proved here. Source: W. K. Hayman and E. F. Lingham, Research Problems in
+Function Theory, Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 2.43 (L. A. Rubel);
+resolution: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200, Update 2.43 (example of Linden), Update 2.43:
+f(z) = z + 4 cos(π(z - 2)/3) gives (i) an injective mapping of the integers onto themselves and (ii)
+an injective mapping of the positive integers onto themselves, and has type π/3 (the update also
+corrects Buck's bound in the problem text to log((3 + √5)/2)), https://arxiv.org/abs/1809.07200.
 -/
 theorem integerPermutationTypePi_refuted : ¬ integerPermutationTypePi := fun h =>
   Linden.not_atLeast (h Linden.f Linden.differentiable Linden.transcendental Linden.bijOn_int)
 
 /--
-Resolved false: the same function `z + 4 cos(π(z - 2)/3)` (Update 2.43) maps the positive integers
-injectively onto themselves and has type `π/3 < π`. Source: W. K. Hayman and E. F. Lingham, Research
-Problems in Function Theory, Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 2.43 (L.
-A. Rubel); resolution: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory,
-Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Update 2.43 (example of Linden), Update 2.43:
-f(z) = z + 4 cos(π(z - 2)/3) gives (i) an injective mapping of the integers onto themselves and (ii)
-an injective mapping of the positive integers onto themselves, and has type π/3 (the update also
-corrects Buck's bound in the problem text to log((3 + √5)/2)), https://arxiv.org/abs/1809.07200.
+There is a transcendental entire function that permutes the positive integers and satisfies a global
+exponential bound `‖f z‖ ≤ C exp (2 ‖z‖)`, with exponent `2 < π`: the same function
+`z + 4 cos(π(z - 2)/3)` (Update 2.43). So the positive-integer question is answered in the negative.
+The update also states that `f` has type `π/3`; that exact value is the source's claim and is not
+proved here. Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory,
+Fiftieth Anniversary Edition (2019), arXiv:1809.07200, Problem 2.43 (L. A. Rubel); resolution:
+W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary Edition
+(2019), arXiv:1809.07200, Update 2.43 (example of Linden), Update 2.43: f(z) = z + 4 cos(π(z - 2)/3)
+gives (i) an injective mapping of the integers onto themselves and (ii) an injective mapping of the
+positive integers onto themselves, and has type π/3 (the update also corrects Buck's bound in the
+problem text to log((3 + √5)/2)), https://arxiv.org/abs/1809.07200.
 -/
 theorem positiveIntegerPermutationTypePi_refuted : ¬ positiveIntegerPermutationTypePi := fun h =>
   Linden.not_atLeast (h Linden.f Linden.differentiable Linden.transcendental Linden.bijOn_pos)
