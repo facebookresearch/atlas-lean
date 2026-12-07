@@ -21,7 +21,6 @@ Let $n \ge 1$.
 ## Proof depends on
 
 - [Hofer–Zehnder capacity](hofer-zehnder-capacity.md)
-- [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
 
 ## Expansion
 

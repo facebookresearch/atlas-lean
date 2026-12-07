@@ -14,7 +14,7 @@ Let $D^2 = \{z \in \mathbb C : |z| < 1\}$ be the open unit disk, let $(M, \omega
 
 Then $u$ extends uniquely to a smooth ($C^\infty$) $J$-holomorphic map $\tilde u : D^2 \to M$ agreeing with $u$ on $D^2 \setminus \{0\}$.
 
-Without the finite-energy hypothesis, essential singularities such as $z \mapsto e^{1/z}$ on $\mathbb C P^1$ cannot be removed; without precompactness, the inclusion $u(z) = z$ into $M = \mathbb C \setminus \{0\}$ has finite energy $E(u) = \pi$ yet admits no extension across $0$ inside $M$. The proof combines the mean-value inequality on shrinking annuli (yielding $|du(z)| = o(|z|^{-1})$), the isoperimetric / monotonicity inequality (yielding continuous extension across $0$), and elliptic bootstrapping in a chart around $\tilde u(0)$ to upgrade continuity to $C^\infty$.
+The proof combines the mean-value inequality on shrinking annuli (yielding $|du(z)| = o(|z|^{-1})$), the isoperimetric / monotonicity inequality (yielding continuous extension across $0$), and elliptic bootstrapping in a chart around $\tilde u(0)$ to upgrade continuity to $C^\infty$.
 
 ## Depends on
 

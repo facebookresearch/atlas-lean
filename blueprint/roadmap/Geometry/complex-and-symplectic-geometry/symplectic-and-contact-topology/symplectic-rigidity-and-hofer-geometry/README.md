@@ -1,6 +1,6 @@
 # Symplectic rigidity and Hofer geometry
 
-Symplectic capacity axioms, Gromov width, Gromov's non-squeezing theorem, the worked $(\mathbb R^4, \omega_0)$ non-squeezing versus volume-preserving embedding capstone, Hofer–Zehnder and Ekeland–Hofer capacities, Eliashberg–Gromov $C^0$ rigidity, and Hofer's bi-invariant metric on $\operatorname{Ham}(M, \omega)$.
+Symplectic capacity axioms, Gromov width, Gromov's non-squeezing theorem, Hofer–Zehnder and Ekeland–Hofer capacities, Eliashberg–Gromov $C^0$ rigidity, and Hofer's bi-invariant metric on $\operatorname{Ham}(M, \omega)$.
 
 Connects with the existing symplectic capacity and packing pages [Gromov width of symmetric polar products](../gromov-width-symmetric-polar-product.md) and [Symplectic ball packing](../symplectic-ball-packing/README.md).
 

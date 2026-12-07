@@ -16,8 +16,6 @@ $$
 |du(0)|_J^2 \le \frac{C}{r^2} \int_{B_r(0)} |du|_J^2\,ds\,dt.
 $$
 
-The hypothesis $E(u; B_r(0)) < \hbar$ is essential: sequences of rescaled rational curves $z \mapsto \lambda z$ on $\mathbb C P^1$ have fixed energy equal to the area of $\mathbb C P^1$ while $|du(0)| \to \infty$, proving that the threshold $\hbar$ cannot exceed the minimal energy of a nonconstant $J$-holomorphic sphere.
-
 ## Depends on
 
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
