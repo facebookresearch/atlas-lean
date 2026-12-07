@@ -16,6 +16,7 @@ import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 import Mathlib.CategoryTheory.Limits.Final
 import Mathlib.CategoryTheory.Limits.Indization.Category
 import Mathlib.CategoryTheory.Limits.Indization.IndObject
+import Mathlib.Topology.Sheaves.Sheafify
 
 /-!
 # Ordinary sheaf coefficients in the actual compact-support Ind category
@@ -93,6 +94,20 @@ def ordinaryTensor : OrdinarySheaf k X × OrdinarySheaf k X ⥤ OrdinarySheaf k 
     (TopCat.Sheaf.forget (ModuleCat.{0} k) X)) ⋙
     tensor ((TopologicalSpace.Opens X)ᵒᵖ ⥤ ModuleCat.{0} k) ⋙
     presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{0} k)
+
+/-- **Vanishing of tensor stalks.** For sheaves of `k`-modules on `X` admitting
+sheafification, the stalk of their ordinary tensor vanishes exactly when the stalk
+of their pointwise presheaf tensor vanishes at the same point. -/
+theorem ordinaryTensor_stalk_isZero_iff (F G : OrdinarySheaf k X) (x : X) :
+    IsZero (((ordinaryTensor k X).obj (F, G)).presheaf.stalk x) ↔
+      IsZero (TopCat.Presheaf.stalk (F.presheaf ⊗ G.presheaf :
+        (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k) x) := by
+  let P : (Opens X)ᵒᵖ ⥤ ModuleCat.{0} k := F.presheaf ⊗ G.presheaf
+  let f := (TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
+    (toSheafify (Opens.grothendieckTopology X) P)
+  have : IsIso f :=
+    TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x (ModuleCat.{0} k) P
+  exact ⟨fun h ↦ h.of_iso (asIso f), fun h ↦ h.of_iso (asIso f).symm⟩
 
 /-- Compactness refers to that same ordinary tensor, on every pair of compact generators. -/
 structure CompactTensorSource : Prop where

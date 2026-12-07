@@ -332,65 +332,6 @@ noncomputable def emHom {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
     (emBalancedPairing alg') (𝟙 emRightModule) (algebraLeftModuleHom φ)
     (emTargetHom φ) (em_hq φ)
 
-/-- Let T be a monad on C and alg a T-algebra. The augmented free-bar map emHom(𝟙_alg) equals the
-identity of emAugmented(alg), on both simplicial terms and the constant algebra target. -/
-theorem emHom_id (alg : T.Algebra) :
-    emHom (𝟙 alg) = 𝟙 (emAugmented alg) := by
-  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · have e1 : (emHom (𝟙 alg)).left =
-        twoSidedBarHom (𝟙 emRightModule) (𝟙 (algebraLeftModule alg)) := by
-      simp only [emHom, algebraLeftModuleHom_id]
-      rfl
-    have e2 : twoSidedBarHom (𝟙 emRightModule) (𝟙 (algebraLeftModule alg)) =
-        𝟙 (twoSidedBar T emRightModule (algebraLeftModule alg)) :=
-      twoSidedBarHom_id _ _
-    have e3 : (𝟙 (twoSidedBar T emRightModule (algebraLeftModule alg))) =
-        𝟙 (emAugmented alg).left :=
-      rfl
-    exact e1.trans (e2.trans e3)
-  · have e1r : (emHom (𝟙 alg)).right = emTargetHom (𝟙 alg) := by
-      simp only [emHom]
-      rfl
-    have e2r : emTargetHom (𝟙 alg) = 𝟙 (emTarget alg) :=
-      emTargetHom_id alg
-    have e3r : (𝟙 (emTarget alg)) = 𝟙 (emAugmented alg).right :=
-      rfl
-    exact e1r.trans (e2r.trans e3r)
-
-/-- For a monad T on C and algebra morphisms φ : alg₁ → alg₂, ψ : alg₂ → alg₃, emHom(φ) ≫ emHom(ψ)
-= emHom(φ ≫ ψ). This is equality of augmented simplicial morphisms with values in Discrete
-PUnit ⥤ T.Algebra. -/
-theorem emHom_comp {alg₁ alg₂ alg₃ : T.Algebra} (φ : alg₁ ⟶ alg₂)
-    (ψ : alg₂ ⟶ alg₃) :
-    emHom φ ≫ emHom ψ = emHom (φ ≫ ψ) := by
-  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · have f1 : (emHom φ ≫ emHom ψ).left =
-        twoSidedBarHom (𝟙 emRightModule) (algebraLeftModuleHom φ) ≫
-          twoSidedBarHom (𝟙 emRightModule) (algebraLeftModuleHom ψ) := by
-      rw [Comma.comp_left]
-      simp only [emHom]
-      rfl
-    have f2 : twoSidedBarHom (𝟙 emRightModule) (algebraLeftModuleHom φ) ≫
-        twoSidedBarHom (𝟙 emRightModule) (algebraLeftModuleHom ψ) =
-        twoSidedBarHom (𝟙 emRightModule) (algebraLeftModuleHom (φ ≫ ψ)) := by
-      rw [twoSidedBarHom_comp, Category.id_comp, algebraLeftModuleHom_comp]
-    have f3 : twoSidedBarHom (𝟙 emRightModule)
-        (algebraLeftModuleHom (φ ≫ ψ)) = (emHom (φ ≫ ψ)).left := by
-      simp only [emHom]
-      rfl
-    exact f1.trans (f2.trans f3)
-  · have g1 : (emHom φ ≫ emHom ψ).right =
-        emTargetHom φ ≫ emTargetHom ψ := by
-      rw [Comma.comp_right]
-      simp only [emHom]
-      rfl
-    have g2 : emTargetHom φ ≫ emTargetHom ψ = emTargetHom (φ ≫ ψ) :=
-      emTargetHom_comp φ ψ
-    have g3 : emTargetHom (φ ≫ ψ) = (emHom (φ ≫ ψ)).right := by
-      simp only [emHom]
-      rfl
-    exact g1.trans (g2.trans g3)
-
 /-- Let T be a monad on C and φ : alg → alg′ an algebra morphism. The underlying simplicial map of
 emHom(φ) equals twoSidedBarHom of the identity free right-module map and
 algebraLeftModuleHom(φ). In degree n its value is the free-algebra map of T^n(φ.f). -/
@@ -406,6 +347,30 @@ theorem emHom_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
     (emHom φ).right = emTargetHom φ := by
   simp only [emHom]
   rfl
+
+/-- Let T be a monad on C and alg a T-algebra. The augmented free-bar map emHom(𝟙_alg) equals the
+identity of emAugmented(alg), on both simplicial terms and the constant algebra target. -/
+theorem emHom_id (alg : T.Algebra) :
+    emHom (𝟙 alg) = 𝟙 (emAugmented alg) := by
+  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
+  · rw [emHom_left, algebraLeftModuleHom_id, twoSidedBarHom_id]
+    rfl
+  · rw [emHom_right, emTargetHom_id]
+    rfl
+
+/-- For a monad T on C and algebra morphisms φ : alg₁ → alg₂, ψ : alg₂ → alg₃, emHom(φ) ≫ emHom(ψ)
+= emHom(φ ≫ ψ). This is equality of augmented simplicial morphisms with values in Discrete
+PUnit ⥤ T.Algebra. -/
+theorem emHom_comp {alg₁ alg₂ alg₃ : T.Algebra} (φ : alg₁ ⟶ alg₂)
+    (ψ : alg₂ ⟶ alg₃) :
+    emHom φ ≫ emHom ψ = emHom (φ ≫ ψ) := by
+  refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
+  · rw [Comma.comp_left, emHom_left, emHom_left, emHom_left]
+    refine (twoSidedBarHom_comp (𝟙 emRightModule) (𝟙 emRightModule)
+      (algebraLeftModuleHom φ) (algebraLeftModuleHom ψ)).trans ?_
+    rw [Category.id_comp, algebraLeftModuleHom_comp]
+  · rw [Comma.comp_right, emHom_right, emHom_right, emHom_right]
+    exact emTargetHom_comp φ ψ
 
 end EMFunctoriality
 
@@ -589,10 +554,8 @@ the bar of the forgotten right module on their common degree object. -/
 @[simp]
 theorem emLiteralBarIso_hom_app (alg : T.Algebra) (Δ : SimplexCategoryᵒᵖ) :
     (emLiteralBarIso alg).hom.app Δ = 𝟙 _ := by
-  have hΔ : Δ = Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len) := by
-    obtain ⟨d⟩ := Δ
-    exact congrArg Opposite.op (SimplexCategory.mk_len d).symm
-  rw [hΔ]
+  induction Δ using Opposite.rec with | op Δ => ?_
+  induction Δ using SimplexCategory.rec with | _ n => ?_
   have hdecomp : (emLiteralBarIso alg).hom =
       (Functor.associator
         (twoSidedBar T emRightModule (algebraLeftModule alg))
@@ -615,19 +578,19 @@ theorem emLiteralBarIso_hom_app (alg : T.Algebra) (Δ : SimplexCategoryᵒᵖ) :
     twoSidedBarPostcompWhiskerIso_hom_app_app_id]
   change 𝟙 (((twoSidedBar T emRightModule (algebraLeftModule alg) ⋙
       emEvalAlgebra ⋙ T.forget).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)))) ≫
+      (Opposite.op (SimplexCategory.mk n)))) ≫
     𝟙 (((twoSidedBar T emRightModule (algebraLeftModule alg) ⋙
       emEvalAlgebra ⋙ T.forget).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)))) ≫
+      (Opposite.op (SimplexCategory.mk n)))) ≫
     𝟙 (((twoSidedBar T emRightModule (algebraLeftModule alg) ⋙
       emEvalAlgebra ⋙ T.forget).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)))) ≫
+      (Opposite.op (SimplexCategory.mk n)))) ≫
     𝟙 (((twoSidedBar T emRightModule (algebraLeftModule alg) ⋙
       emEvalAlgebra ⋙ T.forget).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)))) =
+      (Opposite.op (SimplexCategory.mk n)))) =
     𝟙 (((twoSidedBar T emRightModule (algebraLeftModule alg) ⋙
       emEvalAlgebra ⋙ T.forget).obj
-      (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len))))
+      (Opposite.op (SimplexCategory.mk n))))
   simp only [Category.comp_id]
 
 /-- For a monad T on C, T-algebra alg, and n ∈ ℕ, the augmentation maps of emLiteralAugmented(alg)
@@ -657,18 +620,16 @@ noncomputable def emLiteralIso (alg : T.Algebra) :
   Comma.isoMk (emLiteralBarIso alg) (Iso.refl _) (by
     ext Δ
     simp only [NatTrans.comp_app, Functor.id_map]
-    have hΔ : Δ = Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len) := by
-      obtain ⟨d⟩ := Δ
-      exact congrArg Opposite.op (SimplexCategory.mk_len d).symm
-    rw [hΔ, emLiteralHomAgree_app]
+    induction Δ using Opposite.rec with | op Δ => ?_
+    induction Δ using SimplexCategory.rec with | _ n => ?_
+    rw [emLiteralHomAgree_app]
     have h1 : (emLiteralBarIso alg).hom.app
-        (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len)) =
+        (Opposite.op (SimplexCategory.mk n)) =
         𝟙 ((resolutionAugmented alg).left.obj
-          (Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len))) :=
+          (Opposite.op (SimplexCategory.mk n))) :=
       emLiteralBarIso_hom_app alg _
     rw [h1]
-    simp only [Functor.id_obj, SimplexCategory.mk_len, Opposite.op_unop,
-      resolutionAugmented_point, Functor.const_obj_obj,
+    simp only [Functor.id_obj, resolutionAugmented_point, Functor.const_obj_obj,
       resolutionAugmented_left, emLiteralAugmented_point, Iso.refl_hom,
       Functor.map_id, NatTrans.id_app]
     exact (Category.id_comp _).trans (Category.comp_id _).symm)
@@ -735,10 +696,8 @@ by φ on the same underlying regular-right bar term. -/
 private theorem emLiteralHom_app_eq_resolutionHom_app {alg alg' : T.Algebra}
     (φ : alg ⟶ alg') (Δ : SimplexCategoryᵒᵖ) :
     (emLiteralHom φ).left.app Δ = (resolutionHom φ).left.app Δ := by
-  have hΔ : Δ = Opposite.op (SimplexCategory.mk (Opposite.unop Δ).len) := by
-    obtain ⟨d⟩ := Δ
-    exact congrArg Opposite.op (SimplexCategory.mk_len d).symm
-  rw [hΔ]
+  induction Δ using Opposite.rec with | op Δ => ?_
+  induction Δ using SimplexCategory.rec with | _ n => ?_
   simp only [emLiteralHom_left, resolutionHom_left, algebraBarHom,
     Functor.whiskerRight_app, emEvalAlgebra_map_app,
     twoSidedBarHom_app_app, algebraLeftModuleHom_f_app]

@@ -16,7 +16,7 @@ with progressively measurable $b^i$ and $\sigma^{ik}$ satisfying $\int_0^t|b^i_s
 
     where $\int\partial_if(X)\,dX^i=\int\partial_if(X)b^i\,ds+\sum_k\int\partial_if(X)\sigma^{ik}\,dB^k$.
 
-Example: if $X$ takes values in the simplex and $\sigma\sigma^{\mathsf T}(X_s)=\bigl(X^i_s(\delta_{ij}-X^j_s)\bigr)_{ij}$, as for the [K-allele Wright–Fisher diffusion](../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md), then $d[X^i,X^j]_t=X^i_t(\delta_{ij}-X^j_t)\,dt$ and the second-order term of the formula is the diffusion part of that generator.
+Example: if $X$ takes values in the simplex and $\sigma\sigma^{\mathsf T}(X_s)=\bigl(X^i_s(\delta_{ij}-X^j_s)\bigr)_{ij}$, as for the [K-allele Wright–Fisher diffusion](../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md), then $d[X^i,X^j]_t=X^i_t(\delta_{ij}-X^j_t)\,dt$ and the second-order term of the formula is the diffusion part of that generator.
 
 ## Depends on
 

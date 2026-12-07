@@ -5,3 +5,7 @@ Drug exchange between plasma and brain is governed by the permeability–surface
 - [Unbound brain-to-plasma partition coefficient](unbound-brain-to-plasma-partition-coefficient.md)
 - [Renkin–Crone extraction with plasma protein binding](renkin-crone-extraction-with-plasma-protein-binding.md)
 - [Saturable carrier-mediated transport with competing substrates](saturable-carrier-mediated-transport-with-competing-substrates.md)
+- [Free fraction under plasma protein binding](free-fraction.md)
+- [Single-pass capillary transit with plasma protein binding](capillary-transit.md)
+- [Single-pass extraction fraction of a capillary transit](extraction.md)
+- [Brain uptake index](brain-uptake-index.md)

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.DGModuleBiproductMap
 public import MathlibExt.CategoryTheory.DGInductionSplittingModels
+public import MathlibExt.CategoryTheory.DGRestrictionIdentity
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
@@ -47,9 +49,13 @@ open MathlibExt.CategoryTheory.DGCoherentIndexModels
 
 universe u
 
-/-- Identity restriction is normalized on the actual module values. -/
-def_wanted dg_restriction_identity (k : Type u) [Field k] (A : DGCat k)
-    (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) : RestrictionIdentityModel A T R
+/-- Compatibility name for the identity restriction of right DG modules. -/
+@[deprecated MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity
+  (since := "2026-12-04")]
+public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : DGCat k)
+    (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) :
+    RestrictionIdentityModel A T R :=
+  MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
 
 /-- The actual induction identity is its fixed enriched-adjunction mate. -/
 def_wanted dg_induction_identity (k : Type u) [Field k] (A : DGCat k)
@@ -70,16 +76,12 @@ def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
     (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor)
     (Lf : ExtensionModel Tf.functor Rf) (Lg : ExtensionModel Tg.functor Rg)
     (Lfg : ExtensionModel Tfg.functor Rfg)
-    (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) : InductionCompositionModel Lf Lg Lfg R
+    (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) :
+  InductionCompositionModel Lf Lg Lfg R
 
 /-- Projective module biproducts have all four native structural maps and block actions fixed. -/
 def_wanted dg_module_biproduct (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) : CofibrantBiproductModel M N
-
-/-- The map of actual biproducts is normalized by both source inclusions. -/
-def_wanted dg_module_biproduct_map (k : Type u) [Field k] (C : DGCat k)
-    (M N M' N' : RightModule k C) (P : ModuleBiproductModel M N)
-    (Q : ModuleBiproductModel M' N') (f : M ⟶ M') (g : N ⟶ N') : ModuleBiproductMapModel P Q f g
 
 /-- The actual left dual map is representable Hom precomposition. -/
 def_wanted dg_module_dual_map (k : Type u) [Field k] (C : DGCat k)
@@ -92,7 +94,8 @@ def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N)
     (DP : ModuleLeftDualModel C (⟨P.module, P.cofibrant⟩)) : ModuleDualBiproductModel M N P DM DN DP
 
-/-- The full projective diagram bar fixes all coefficients, faces, augmentation and edge/higher cells. -/
+/-- The full projective diagram bar fixes all coefficients, faces, augmentation and
+edge/higher cells. -/
 def_wanted dg_module_bar_diagram_replacement (k : Type u) [Field k]
     (C : DGCat k) (J : Type u) [Category.{u} J] (D : J ⥤ RightModule k C)
     (pointwise : ∀ j : J, IsCofibrantModule (D.obj j)) : BarProjectiveDiagramReplacement D
@@ -103,15 +106,18 @@ def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (Ta : EnvelopingMap P.inl) (Tb : EnvelopingMap P.inr) (Tf : EnvelopingMap f)
     (Tea : EnvelopingMap (P.inl ≫ f)) (Teb : EnvelopingMap (P.inr ≫ f))
     (Ra : RestrictionModel Ta.functor) (Rb : RestrictionModel Tb.functor)
-    (Rf : RestrictionModel Tf.functor) (Rea : RestrictionModel Tea.functor) (Reb : RestrictionModel Teb.functor)
-    (Lf : ExtensionModel Tf.functor Rf) (Lea : ExtensionModel Tea.functor Rea) (Leb : ExtensionModel Teb.functor Reb)
+    (Rf : RestrictionModel Tf.functor)
+    (Rea : RestrictionModel Tea.functor) (Reb : RestrictionModel Teb.functor)
+    (Lf : ExtensionModel Tf.functor Rf)
+    (Lea : ExtensionModel Tea.functor Rea) (Leb : ExtensionModel Teb.functor Reb)
     (CA : RestrictionCompositionModel P.inl f Ta Tf Tea Ra Rf Rea)
     (CB : RestrictionCompositionModel P.inr f Tb Tf Teb Rb Rf Reb)
     (DA : EnvelopingModuleModel (diagonal A)) (DB : EnvelopingModuleModel (diagonal B))
     (DD : EnvelopingModuleModel (diagonal P.category))
     (FA : FreeDiagonalSystem A) (FB : FreeDiagonalSystem B) (FD : FreeDiagonalSystem P.category)
     (PA : BarDiagonalModel DA FA) (PB : BarDiagonalModel DB FB) (PD : BarDiagonalModel DD FD)
-    (ba : BarRestrictionMapModel P.inl Ta Ra PA PD) (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
+    (ba : BarRestrictionMapModel P.inl Ta Ra PA PD)
+    (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
   PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
 
 /-- The actual shifted module morphism is normalized at every point. -/
@@ -164,7 +170,8 @@ def_wanted dg_diagram_cone_map (k : Type u) [Field k] (C : DGCat k)
     (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b) - moduleCycle (a ≫ g)) :
   ModuleConeMapModel f g Q Q' a b h boundary
 
-/-- Construct the actual free DG bar/cobar index, with every word and every chain differential fixed. -/
+/-- Construct the actual free DG bar/cobar index, with every word and
+ every chain differential fixed. -/
 def_wanted dg_coherent_poset_index (k : Type u) [Field k] (J : Type u) [PartialOrder J] :
   CoherentIndexModel k J
 

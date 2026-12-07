@@ -220,13 +220,7 @@ private theorem angle_eq_two_pi_over_three_of_nonzero_balance {u v w : V}
     InnerProductGeometry.angle u v = 2 * Real.pi / 3 := by
   have h' := angle_eq_two_pi_over_three_of_unit_balance (NormedSpace.norm_normalize hu)
     (NormedSpace.norm_normalize hv) (NormedSpace.norm_normalize hw) h
-  let r := ‖u‖⁻¹
-  let t := ‖v‖⁻¹
-  have hr : 0 < r := inv_pos.mpr (norm_pos_iff.mpr hu)
-  have ht : 0 < t := inv_pos.mpr (norm_pos_iff.mpr hv)
-  change InnerProductGeometry.angle (r • u) (t • v) = _ at h'
-  rwa [InnerProductGeometry.angle_smul_left_of_pos _ _ hr,
-    InnerProductGeometry.angle_smul_right_of_pos _ _ ht] at h'
+  rwa [InnerProductGeometry.angle_normalize_left, InnerProductGeometry.angle_normalize_right] at h'
 
 private theorem angle_ge_two_pi_over_three_iff_norm_normalize_add_le_one {u v : V}
     (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -237,9 +231,7 @@ private theorem angle_ge_two_pi_over_three_iff_norm_normalize_add_le_one {u v : 
   have hx : ‖x‖ = 1 := NormedSpace.norm_normalize hu
   have hy : ‖y‖ = 1 := NormedSpace.norm_normalize hv
   have ha : InnerProductGeometry.angle x y = InnerProductGeometry.angle u v := by
-    change InnerProductGeometry.angle (‖u‖⁻¹ • u) (‖v‖⁻¹ • v) = _
-    rw [InnerProductGeometry.angle_smul_left_of_pos _ _ (inv_pos.mpr (norm_pos_iff.mpr hu)),
-      InnerProductGeometry.angle_smul_right_of_pos _ _ (inv_pos.mpr (norm_pos_iff.mpr hv))]
+    rw [InnerProductGeometry.angle_normalize_left, InnerProductGeometry.angle_normalize_right]
   have hi : ⟪x, y⟫ = Real.cos (InnerProductGeometry.angle u v) := by
     rw [← ha, InnerProductGeometry.cos_angle, hx, hy, one_mul, div_one]
   have hn := norm_add_sq_real x y
@@ -386,6 +378,20 @@ theorem vertexDistanceSum_first_lt_iff_angle_ge_two_pi_over_three (s : Triangle 
     have hpmin : ∀ q, s.vertexDistanceSum p ≤ s.vertexDistanceSum q := fun q ↦ he ▸ ha q
     exact vertexDistanceSum_le_iff_minimizer_unique s hpmin ha
 
+/-- If vertex `i` of a nondegenerate triangle minimizes the sum of distances to the vertices,
+then for the other two vertices `j` and `k` (with `i`, `j`, `k` pairwise distinct) the angle
+at vertex `i` is at least `2π/3`. -/
+private theorem two_pi_over_three_le_angle_of_vertex_minimizer (s : Triangle ℝ P)
+    {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (hmin : ∀ q, s.vertexDistanceSum (s.points i) ≤ s.vertexDistanceSum q) :
+    2 * Real.pi / 3 ≤ ∠ (s.points j) (s.points i) (s.points k) := by
+  have hsum (q : P) : s.vertexDistanceSum q =
+      dist q (s.points i) + dist q (s.points j) + dist q (s.points k) := by
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all [vertexDistanceSum] <;> ring
+  refine (vertex_minimum_angle_criterion _ _ _ (s.independent.injective.ne hij)
+    (s.independent.injective.ne hik)).mp fun q ↦ ?_
+  simpa only [hsum] using hmin q
+
 /-- If every angle of a nondegenerate triangle in a two-dimensional real Euclidean affine
 space is less than `2π/3`, the sum of distances to the vertices has a unique global minimizer.
 The minimizer lies in the interior and the three angles at it between the vertex rays are
@@ -402,28 +408,15 @@ theorem existsUnique_fermatTorricelli_of_angles_lt [Fact (Module.finrank ℝ V =
   let _ : FiniteDimensional ℝ V := FiniteDimensional.of_finrank_eq_succ
     (Fact.out : Module.finrank ℝ V = 2)
   obtain ⟨p, hp, hu⟩ := s.existsUnique_vertexDistanceSum_minimizer
-  have hi (i j : Fin 3) (h : i ≠ j) : s.points i ≠ s.points j := s.independent.injective.ne h
-  have hn0 : p ≠ s.points 0 := by
-    intro he
-    apply not_le.mpr h0
-    apply (vertex_minimum_angle_criterion _ _ _ (hi 0 1 (by decide)) (hi 0 2 (by decide))).mp
-    simpa only [he, vertexDistanceSum] using hp
-  have hn1 : p ≠ s.points 1 := by
-    intro he
-    apply not_le.mpr h1
-    apply (vertex_minimum_angle_criterion _ _ _ (hi 1 2 (by decide)) (hi 1 0 (by decide))).mp
-    intro q
-    have h := hp q
-    simp only [he, vertexDistanceSum] at h
-    linarith only [h]
-  have hn2 : p ≠ s.points 2 := by
-    intro he
-    apply not_le.mpr h2
-    apply (vertex_minimum_angle_criterion _ _ _ (hi 2 0 (by decide)) (hi 2 1 (by decide))).mp
-    intro q
-    have h := hp q
-    simp only [he, vertexDistanceSum] at h
-    linarith only [h]
+  have hn0 : p ≠ s.points 0 := fun he ↦ not_le.mpr h0
+    (two_pi_over_three_le_angle_of_vertex_minimizer s (i := 0) (j := 1) (k := 2)
+      (by decide) (by decide) (by decide) (he ▸ hp))
+  have hn1 : p ≠ s.points 1 := fun he ↦ not_le.mpr h1
+    (two_pi_over_three_le_angle_of_vertex_minimizer s (i := 1) (j := 2) (k := 0)
+      (by decide) (by decide) (by decide) (he ▸ hp))
+  have hn2 : p ≠ s.points 2 := fun he ↦ not_le.mpr h2
+    (two_pi_over_three_le_angle_of_vertex_minimizer s (i := 2) (j := 0) (k := 1)
+      (by decide) (by decide) (by decide) (he ▸ hp))
   have hn : ∀ i, p ≠ s.points i := by intro i; fin_cases i <;> assumption
   have hb := normalize_vsub_balance s p hn0 hn1 hn2 hp
   let u : V := p -ᵥ s.points 0

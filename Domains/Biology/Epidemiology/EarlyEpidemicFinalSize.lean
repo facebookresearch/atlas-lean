@@ -727,6 +727,24 @@ theorem integrable_offspring (h : IsFinalSizeEpidemic P ν N ξ U) (p : ℕ × �
   exact (integrable_map_measure (measurable_of_countable f).aestronglyMeasurable
     (h.measurable _ _).aemeasurable).1 hf
 
+/-- For a final-size epidemic whose offspring law `ν` is a probability measure with finite
+second moment, the gated centered offspring count
+`gate S₀ L (config ξ U ω) p * (ξ p.1 p.2 ω - m)` lies in `L²(P)` for every `m` and `p`:
+it is dominated by `|ξ p.1 p.2 ω - m|`, since the gate lies in `[0, 1]`. -/
+private theorem memLp_two_gate_mul_sub [IsProbabilityMeasure ν]
+    (h : IsFinalSizeEpidemic P ν N ξ U) (h2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν)
+    (S₀ : Finset (Fin N)) (m : ℝ) (L : ℕ) (p : ℕ × ℕ) :
+    MemLp (fun ω => gate S₀ L (config ξ U ω) p * ((ξ p.1 p.2 ω : ℝ) - m)) 2 P := by
+  have hme : Measurable fun ω => (ξ p.1 p.2 ω : ℝ) - m :=
+    (measurable_of_countable fun k : ℕ => (k : ℝ) - m).comp (h.measurable p.1 p.2)
+  have he : MemLp (fun ω => (ξ p.1 p.2 ω : ℝ) - m) 2 P :=
+    (memLp_two_iff_integrable_sq hme.aestronglyMeasurable).2
+      (h.integrable_offspring p (f := fun k : ℕ => ((k : ℝ) - m) ^ 2) (integrable_sub_sq h2 m))
+  refine he.mono (((measurable_gate S₀ L p).comp h.measurable_config).mul
+    hme).aestronglyMeasurable (Eventually.of_forall fun ω => ?_)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_nonneg (gate_nonneg S₀ L _ p)]
+  exact mul_le_of_le_one_left (abs_nonneg _) (gate_le_one S₀ L _ p)
+
 /-- **Second moment of the centered contact count.** With a finite second moment,
 `E[(truncDev L)²] ≤ σ² L`: the increments are orthogonal, and the gates add up to at most `L`. -/
 theorem integral_truncDev_sq_le [IsProbabilityMeasure ν] (h : IsFinalSizeEpidemic P ν N ξ U)
@@ -740,29 +758,9 @@ theorem integral_truncDev_sq_le [IsProbabilityMeasure ν] (h : IsFinalSizeEpidem
   have hD : ∀ ω, truncDev S₀ m L (config ξ U ω) ^ 2 =
       ∑ a ∈ T, ∑ b ∈ T, G a ω * e a ω * (G b ω * e b ω) := fun ω => by
     rw [sq]; exact sum_mul_sum _ _ _ _
-  have hme : ∀ p, Measurable (e p) := fun p =>
-    (measurable_of_countable fun k : ℕ => (k : ℝ) - m).comp (h.measurable p.1 p.2)
   have hmG : ∀ p, Measurable (G p) := fun p => (measurable_gate S₀ L p).comp h.measurable_config
-  have he2 : ∀ p, Integrable (fun ω => e p ω ^ 2) P := fun p =>
-    h.integrable_offspring p (f := fun k : ℕ => ((k : ℝ) - m) ^ 2) (integrable_sub_sq h2 m)
-  have hint : ∀ a b, Integrable (fun ω => G a ω * e a ω * (G b ω * e b ω)) P := by
-    intro a b
-    refine ((he2 a).add (he2 b)).mono'
-      (((hmG a).mul (hme a)).mul ((hmG b).mul (hme b))).aestronglyMeasurable
-      (Eventually.of_forall fun ω => ?_)
-    have hGa := gate_nonneg S₀ L (config ξ U ω) a
-    have hGa' := gate_le_one S₀ L (config ξ U ω) a
-    have hGb := gate_nonneg S₀ L (config ξ U ω) b
-    have hGb' := gate_le_one S₀ L (config ξ U ω) b
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg hGa, abs_of_nonneg hGb]
-    have h1 : G a ω * |e a ω| ≤ |e a ω| := mul_le_of_le_one_left (abs_nonneg _) hGa'
-    have h2' : G b ω * |e b ω| ≤ |e b ω| := mul_le_of_le_one_left (abs_nonneg _) hGb'
-    have h3 : |e a ω| * |e b ω| ≤ e a ω ^ 2 + e b ω ^ 2 := by
-      nlinarith [sq_nonneg (|e a ω| - |e b ω|), sq_abs (e a ω), sq_abs (e b ω),
-        abs_nonneg (e a ω), abs_nonneg (e b ω)]
-    calc G a ω * |e a ω| * (G b ω * |e b ω|) ≤ |e a ω| * |e b ω| :=
-          mul_le_mul h1 h2' (mul_nonneg hGb (abs_nonneg _)) (abs_nonneg _)
-      _ ≤ _ := h3
+  have hint : ∀ a b, Integrable (fun ω => G a ω * e a ω * (G b ω * e b ω)) P := fun a b =>
+    (h.memLp_two_gate_mul_sub h2 S₀ m L a).integrable_mul (h.memLp_two_gate_mul_sub h2 S₀ m L b)
   have hmean0 : ∀ p : ℕ × ℕ, ∫ ω, (fun k : ℕ => (k : ℝ) - m) (ξ p.1 p.2 ω) ∂P = 0 := by
     intro p
     refine (h.integral_offspring p (fun k : ℕ => (k : ℝ) - m)).trans ?_
@@ -1186,19 +1184,8 @@ theorem integrable_truncDev_sq (h : IsFinalSizeEpidemic P ν N ξ U)
     (h2 : Integrable (fun k : ℕ => (k : ℝ) ^ 2) ν) (S₀ : Finset (Fin N)) (m : ℝ) (L : ℕ) :
     Integrable (fun ω => truncDev S₀ m L (config ξ U ω) ^ 2) P := by
   have := h.isProbabilityMeasure
-  have hme : ∀ p : ℕ × ℕ, Measurable fun ω => (ξ p.1 p.2 ω : ℝ) - m := fun p =>
-    (measurable_of_countable fun k : ℕ => (k : ℝ) - m).comp (h.measurable p.1 p.2)
-  have he : ∀ p : ℕ × ℕ, MemLp (fun ω => (ξ p.1 p.2 ω : ℝ) - m) 2 P := fun p =>
-    (memLp_two_iff_integrable_sq (hme p).aestronglyMeasurable).2
-      (h.integrable_offspring p (f := fun k : ℕ => ((k : ℝ) - m) ^ 2) (integrable_sub_sq h2 m))
-  have hG : ∀ p : ℕ × ℕ, MemLp (fun ω => gate S₀ L (config ξ U ω) p *
-      ((ξ p.1 p.2 ω : ℝ) - m)) 2 P := fun p =>
-    (he p).mono (((measurable_gate S₀ L p).comp h.measurable_config).mul
-      (hme p)).aestronglyMeasurable (Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul,
-          abs_of_nonneg (gate_nonneg S₀ L _ p)]
-        exact mul_le_of_le_one_left (abs_nonneg _) (gate_le_one S₀ L _ p))
-  exact (memLp_finsetSum (range (S₀.card + 1) ×ˢ range L) fun p _ => hG p).integrable_sq
+  exact (memLp_finsetSum (range (S₀.card + 1) ×ˢ range L) fun p _ =>
+    h.memLp_two_gate_mul_sub h2 S₀ m L p).integrable_sq
 
 /-- **Chebyshev bound for the centered contact count.** With a finite second moment,
 `P(t ≤ |truncDev L|) ≤ σ² L / t²` for `t > 0`. -/
