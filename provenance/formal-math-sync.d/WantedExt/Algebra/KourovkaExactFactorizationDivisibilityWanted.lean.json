@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/KourovkaExactFactorizationDivisibilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1104a918f8450abceac35f17cfb7c8506656e221151e94c5893312e5a34d1101", "rationale": "Move the proved `conjecture_refuted`, and the definitions it uses, to MathlibExt/Algebra/KourovkaExactFactorizationDivisibilityWanted.lean and re-export them here.", "upstream_sha256": "5cef9ff976a3ae0a11bf8ec5bc4b82aea3f2e0805109401882de2924fabc76cb"}
+  ]
+}
