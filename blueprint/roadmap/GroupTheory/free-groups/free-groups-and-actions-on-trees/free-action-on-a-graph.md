@@ -4,14 +4,16 @@ Let a group $G$ act on an undirected simple graph $X=(V,E)$, with edges the two-
 
 The second condition excludes elements that swap the two endpoints of an edge (inversions) as well as elements fixing an edge pointwise.
 
-**Example (not part of the definition).** The left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
-
 ## Expansion
 
 Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Stabilizer of a point under a group action](../../permutation-groups/group-actions/stabilizer-group-action.md)
+
+## Remarks
+
+Löh's Example 3.1.9 and Proposition 3.1.10: the left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
 
 ## Background
 
