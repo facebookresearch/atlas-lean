@@ -8,7 +8,7 @@
 
 ## Expansion
 
-Build any binary refinement one edge at a time. A new bipartition lying in $C_0$ is shared with $T|_R$ and lowers the RF distance by one; any other new bipartition is absent from $T|_R$ and raises it by one. So $\mathrm{RF}(B,T|_R)=\mathrm{RF}(t,T|_R)-|X|+|Y|$ with $X=C(B)\setminus C(t)$ in $C_0$ and $Y$ the rest. All binary refinements add the same number $|X|+|Y|$ of edges, hence the distance is minimized exactly when $|X|=|C_0|$.
+Build any binary refinement one edge at a time. A new bipartition lying in $C_0$ is shared with $T|_R$ and lowers the RF distance by one; any other new bipartition is absent from $T|_R$ and raises it by one. So $\mathrm{RF}(B,T|_R)=\mathrm{RF}(t,T|_R)-|X|+|Y|$ with $X=C(B)\setminus C(t)$ in $C_0$ and $Y$ the rest. All binary refinements add the same number $|X|+|Y|$ of edges, hence the distance is minimized exactly when $|X|=|C_0\setminus C(t)|$.
 
 Statement prerequisites:
 
