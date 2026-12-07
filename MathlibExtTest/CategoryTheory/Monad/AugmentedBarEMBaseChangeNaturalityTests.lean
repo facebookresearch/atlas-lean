@@ -106,6 +106,30 @@ example : (before ≫ (cmp false).hom).right.f (ULift.up true) = ULift.up false 
     ((cmp true).hom ≫ after).right.f (ULift.up true) = ULift.up false :=
   ⟨rfl, rfl⟩
 
+private def exceptionInput : Option (Option (Option Bool)) := some (some none)
+
+private abbrev sourceAug := (emEvaluatedAugmented (pointed true)).hom.app degreeTwo
+private abbrev targetAug :=
+  (emEvaluatedAugmented (transport.lift.obj (pointed false))).hom.app degreeTwo
+
+/-- The original degree-two augmentation reads the source exception value. -/
+example : sourceAug.f exceptionInput = true := rfl
+
+/-- Transporting the original augmentation and then negating sends that value to lifted false. -/
+example : (transport.lift.map sourceAug ≫ transport.lift.map negate).f
+    (ULift.up exceptionInput) = ULift.up false := rfl
+
+private theorem targetAug_readsException : targetAug.f (some (some none)) = ULift.up false := rfl
+
+/-- Comparing, negating in degree two, then augmenting reads the target exception value. -/
+example : (((cmp true).hom ≫ after).left.app degreeTwo ≫ targetAug).f
+    (ULift.up exceptionInput) = ULift.up false := by
+  change targetAug.f ((after.left.app degreeTwo).f
+    (((cmp true).hom.left.app degreeTwo).f (ULift.up exceptionInput))) = _
+  refine (congrArg (fun y ↦ targetAug.f ((after.left.app degreeTwo).f y))
+    (comparisonDegreeTwo true (ULift.up exceptionInput))).trans ?_
+  exact targetAug_readsException
+
 example : before ≫ (cmp false).hom = (cmp true).hom ≫ after :=
   transport.emEvaluatedAugmentedNatIso.hom.naturality negate
 
