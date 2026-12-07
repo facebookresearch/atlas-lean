@@ -68,14 +68,18 @@ def rootMessage {N P : ℕ} : BinaryTree (NodeData N × Message P) → Message P
   | .nil => ⟨0, 0⟩
   | .node a _ _ => a.2
 
-/-- Equation (3.18), with the two child precisions cached once. -/
+/-- The post-order combination of the messages `l`, `r` of two children on branches of lengths `t`,
+`s`: variance v = ((l.variance + t)⁻¹ + (r.variance + s)⁻¹)⁻¹, mean v · ((l.variance + t)⁻¹ l.mean +
+(r.variance + s)⁻¹ r.mean) (Zhang et al., eq. (3.18)). -/
 noncomputable def combine {P : ℕ} (t s : ℝ) (l r : Message P) : Message P :=
   let a := (l.variance + t)⁻¹
   let b := (r.variance + s)⁻¹
   let v := (a + b)⁻¹
   ⟨v, fun j => v * (a * l.mean j + b * r.mean j)⟩
 
-/-- One post-order traversal stores a message at every node; tip variance is zero. -/
+/-- Stores at tip i the message with variance 0 and mean X i, and at an unlabelled node with branch
+lengths (t, s) the message `combine t s` of its children's messages; it counts 6 + 4P operations and
+one visit per unlabelled node, and one visit per tip. -/
 noncomputable def postorder {N P : ℕ} (X : Fin N → Fin P → ℝ) :
     BinaryTree (NodeData N) → Pass (BinaryTree (NodeData N × Message P))
   | .nil => ⟨.nil, 0, 0⟩
@@ -96,7 +100,10 @@ noncomputable def descend {P : ℕ} (outside sibling : Message P) (s t : ℝ) : 
   let v := (a + b)⁻¹
   ⟨v + t, fun j => v * (a * sibling.mean j + b * outside.mean j)⟩
 
-/-- One pre-order traversal of the cached tree emits all tip outside messages. -/
+/-- From the message `outside` at the root, an unlabelled node with branch lengths (t, s) passes
+`descend outside m_r s t` to its left child and `descend outside m_l t s` to its right child (m_l,
+m_r its children's post-order messages); it lists each tip with the message reaching it and counts
+2(6 + 4P) operations and one visit per unlabelled node, one visit per tip. -/
 noncomputable def preorder {N P : ℕ} : BinaryTree (NodeData N × Message P) →
     Message P → Pass (List (Fin N × Message P))
   | .nil, _ => ⟨[], 0, 0⟩
@@ -120,8 +127,9 @@ structure TipResult (N P : ℕ) where
   precision : Matrix (Fin P) (Fin P) ℝ
   action : Fin P → ℝ
 
-/-- Form each conditional precision and its residual product from the emitted list.
-The supplied trait precision `H` has already been computed. -/
+/-- For each tip i of the two-pass list, returns its mean μ_i, Q_i = w_i⁻¹ • H and Q_i (X i − μ_i),
+where (μ_i, w_i) is the message reaching i; adds 1 + P² + P + P(2P − 1) operations per tip; H is not
+counted. -/
 noncomputable def evaluate {N P : ℕ} (G : BinaryTree (NodeData N))
     (X : Fin N → Fin P → ℝ) (μ₀ : Fin P → ℝ) (κ : ℝ)
     (H : Matrix (Fin P) (Fin P) ℝ) : Pass (List (TipResult N P)) :=
@@ -136,11 +144,12 @@ abbrev Rest (N : ℕ) (i : Fin N) := {k : Fin N // k ≠ i}
 def restData {N P : ℕ} (i : Fin N) (X : Fin N → Fin P → ℝ) :
     Rest N i × Fin P → ℝ := fun a => X a.1.val a.2
 
-/-- Fill the excluded tip arbitrarily: its own conditional parameters do not use it. -/
+/-- The tip data on all of `Fin N` built from data `y` on the other tips, with tip `i` set to 0. -/
 def fillRest {N P : ℕ} (i : Fin N) (y : Rest N i × Fin P → ℝ) :
     Fin N → Fin P → ℝ := fun k j => if h : k = i then 0 else y (⟨k, h⟩, j)
 
-/-- Coordinate selector for the labelled output, outside the evaluation algorithm. -/
+/-- The message reaching tip `i` in the two-pass list of `G`, `X`, `μ₀`, `κ` (its first entry for
+`i`, ⟨0, 0⟩ if none); not counted. -/
 noncomputable def messageAt {N P : ℕ} (G : BinaryTree (NodeData N))
     (X : Fin N → Fin P → ℝ) (μ₀ : Fin P → ℝ) (κ : ℝ) (i : Fin N) : Message P :=
   (((twoPass G X μ₀ κ).value.find? fun a => a.1 == i).map Prod.snd).getD ⟨0, 0⟩
@@ -171,8 +180,10 @@ noncomputable def densePivot {N : ℕ}
   let row := fun j => A k j / A k (.inl k)
   fun i j => if i = k then row j else A i j - A i (.inl k) * row j
 
-/-- Dense inversion by `N` pivots: each divides `2N` pivot entries and performs
-a multiplication and subtraction at every entry of the other `N-1` rows. -/
+/-- Gauss–Jordan elimination without row exchanges on [A | I], pivoting at k = 0, …, N − 1,
+returning the right block (A⁻¹ when every pivot met is nonzero; not proved here). Each pivot divides
+2N entries and does one multiplication and one subtraction at every entry of the other N − 1 rows.
+-/
 noncomputable def denseInverse {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     Pass (Matrix (Fin N) (Fin N) ℝ) :=
   let B := (List.finRange N).foldl (fun S k =>
@@ -182,21 +193,16 @@ noncomputable def denseInverse {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
   ⟨B.value.submatrix id Sum.inr, B.operations, B.visits⟩
 
 /-- **Conditional-precision gradient for the phylogenetic multivariate probit model.**
-For a finite rooted bifurcating tree with each taxon occurring once, positive branch
-lengths, positive root precision `κ` and positive definite trait covariance `Σ`,
-Brownian increments have covariance `t Σ` and the root prior is `N(μ₀, κ⁻¹ Σ)`.
-The tip matrix is matrix normal with mean `1 μ₀ᵀ`, row covariance
-`Ψ = V_G + κ⁻¹ 1 1ᵀ`, and covariance `Ω = Ψ ⊗ Σ` in taxon-major order
-`vec(Xᵀ)`. Binary observations threshold latent traits at zero; continuous
-observations fix their latent coordinates. Binary marginal variances are fixed for
-identifiability; `Σ = D C D` permits LKJ correlation and log-normal free-scale priors.
+Let `G` be a well-formed tree on `N ≥ 1` taxa (each taxon labels exactly one tip, every branch has
+positive length), `P ≥ 1`, `κ > 0`, `Σ` positive definite, `H = Σ⁻¹`, `Ψ = V_G + κ⁻¹ 1 1ᵀ`,
+`Ω = Ψ ⊗ Σ` in taxon-major order `vec(Xᵀ)`.
 
 The cached post-order and pre-order recurrences (3.18) and (3.20) give the means
 and precisions of each tip conditional on the others, and their residual products
 are exactly the blocks of `Ω⁻¹ (vec(Xᵀ) - vec(Mᵀ))`. Conditional laws use
 `MetaMathlibExt.condDistrib_multivariateGaussian`; measurability and a probability
 measure are explicit. Inside the binary orthant the log-density gradient is the
-negative of this product; fixing continuous coordinates restricts that gradient.
+negative of this product.
 
 Each pass visits every biological node once. In the unit-cost real arithmetic model
 of `Pass`, all messages cost at most `31 N P` operations and forming all precisions
@@ -211,7 +217,8 @@ Source: Z. Zhang, A. Nishimura, P. Bastide, X. Ji, R. P. Payne, P. Goulder,
 P. Lemey and M. A. Suchard, "Large-scale inference of correlation among mixed-type
 biological traits with phylogenetic multivariate probit models", Sections 2 and
 3.1.3, Proposition 1 and Equations (3.18)–(3.20),
-https://doi.org/10.48550/arXiv.1912.09185. -/
+https://doi.org/10.48550/arXiv.1912.09185. The source does not prove the explicit operation bounds,
+the visit counts or the Gauss–Jordan bounds; it states the costs as O(NP), O(NP²) and O(N³). -/
 theorem_wanted phylogeneticProbit_conditionalPrecision_gradient (N P : ℕ)
     (hN : 0 < N) (hP : 0 < P) (G : BinaryTree (NodeData N)) (hG : WellFormed G)
     (μ₀ : Fin P → ℝ) (κ : ℝ) (hκ : 0 < κ)
