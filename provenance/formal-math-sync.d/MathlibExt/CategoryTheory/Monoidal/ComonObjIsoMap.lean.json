@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monoidal/ComonObjIsoMap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fd2e88348f607329928267e81b74b70003053fd80392ec5ec2dfdcd42d26194c", "rationale": "The forward map of the actual isomorphism transport preserves its transported counit and comultiplication. Retains the general monoidal-category comonoid morphism and uses the ordinary local instance-binding syntax in its proof.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "986605db629f2459539a12d2308383de73cf86a4dc1068803405105a61315e7b"}
+  ]
+}

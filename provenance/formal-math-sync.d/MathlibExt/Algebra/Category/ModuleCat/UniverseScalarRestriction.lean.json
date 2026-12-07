@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Category/ModuleCat/UniverseScalarRestriction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1fdff2138db4b0b2b72e7fa18e79f20a0eb48a7acaef90dd82cb91670a842577", "rationale": "Additive and strong monoidal scalar restriction across the lifted-scalar equivalence in independent scalar and coefficient universes. The monoidal structure is instance-reducible, and the coefficient-valued unit, tensor and braiding comparisons are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "6907a862ea28f476a9233dcc3ab0b9a7e7c8786be0dfc0870e591e785755aa6d"}
+  ]
+}
