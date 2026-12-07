@@ -23,7 +23,8 @@ open scoped Matrix Topology
 
 namespace MathlibExt.Analysis.ExponentialStabilityWanted
 
-/-- **Exponential stability of linear differential equations.** For a real square matrix
+/-- **Hurwitz matrices and exponential decay of linear differential equations, as a statement.**
+For a real square matrix
 `A` on the finite-dimensional space `ι → ℝ` and any norm `p`, the following are equivalent:
 `A` is Hurwitz; its exponential has a uniform bound `p (exp (t • A) *ᵥ v) ≤
 M * Real.exp (-(c * t)) * p v` with `M, c > 0` for all nonnegative times and all vectors;
