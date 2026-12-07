@@ -53,10 +53,11 @@ universe u
 
 variable {ι : Type u} [Fintype ι] [DecidableEq ι]
 
-/-- **Backward chain.** For a vector `π` on a finite type `ι` and a real matrix `P` on `ι`, the
-matrix
+/-- **Backward chain.** For a vector `π` on a type `ι` and a real matrix `P` on `ι`, the matrix
 
-`P^b s s' = π s' * P s' s / π s`.
+`P^b s s' = π s' * P s' s / π s`,
+
+with `x / 0` read as `0`, so the row of a state `s` with `π s = 0` is zero.
 
 Source: introduced here, for the backward transition matrix of J. Keck, C. Barry, C. F. Doeller and
 J. Jost, PLoS Comput. Biol. 21 (2025) e1013056 (Section 4.2, Eqs. (39)–(43)), which is stated

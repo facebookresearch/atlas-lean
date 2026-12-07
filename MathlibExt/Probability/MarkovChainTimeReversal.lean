@@ -32,9 +32,9 @@ stationary distributions of a `StochasticMatrix`
 
 When `π` has positive entries, the reversed matrix is `diag(π)⁻¹ Pᵀ diag(π)`, it fixes `π`, and it
 is the conditional law of the earlier of two states with joint law `π a * P a b` given the later
-one. For a vector `π` with nonzero entries and the inner product `⟨x, y⟩_π = xᵀ diag(π) y`, the
-adjoint of any real matrix `P` is the matrix with entries `π j * P j i / π i`, and the self-adjoint
-matrices are those in detailed balance with `π`.
+one. For a vector `π` with nonzero entries and the bilinear form `⟨x, y⟩_π = xᵀ diag(π) y`, an
+inner product when `π` is positive, the adjoint of any real matrix `P` is the matrix with entries
+`π j * P j i / π i`, and the self-adjoint matrices are those in detailed balance with `π`.
 
 ## References
 
@@ -160,8 +160,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {π : ι → ℝ}
 `ι` and a real matrix `P` on `ι`, the matrix with entries `π j * P j i / π i` is
 `diag(π)⁻¹ Pᵀ diag(π)`.
 
-Source: derived here: `diag(π)⁻¹ = diag(1 / π)`, and the `(i, j)` entry of
-`diag(1 / π) Pᵀ diag(π)` is `π j * P j i / π i`. -/
+Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
+Section 4.2, Eq. (43), for the transition matrix `P` of a finite Markov chain and its stationary
+distribution `π`; derived here for any `π` with nonzero entries: `diag(π)⁻¹ = diag(1 / π)`, and the
+`(i, j)` entry of `diag(1 / π) Pᵀ diag(π)` is `π j * P j i / π i`. -/
 theorem timeReversal_eq_inv_diagonal_mul (hπ : ∀ i, π i ≠ 0) (P : Matrix ι ι ℝ) :
     Matrix.of (fun i j => π j * P j i / π i) = (diagonal π)⁻¹ * Pᵀ * diagonal π := by
   have hinv : (diagonal π)⁻¹ = diagonal π⁻¹ := by
@@ -177,7 +179,10 @@ omit [DecidableEq ι] in
 `ι` and a real matrix `P` on `ι` whose rows sum to `1`, the matrix `P*` with entries
 `π j * P j i / π i` satisfies `π ᵥ* P* = π`.
 
-Source: derived here: `∑ i, π i * (π j * P j i / π i) = π j * ∑ i, P j i = π j`. -/
+Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
+Section 4.2, the sentence after Eq. (43), for the transition matrix `P` of a finite Markov chain and
+its stationary distribution `π`; derived here for any `π` with nonzero entries:
+`∑ i, π i * (π j * P j i / π i) = π j * ∑ i, P j i = π j`. -/
 theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP : ∀ i, ∑ j, P i j = 1) :
     π ᵥ* Matrix.of (fun i j => π j * P j i / π i) = π := by
   funext j
@@ -185,13 +190,17 @@ theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP
   rw [Finset.sum_congr rfl fun i _ => mul_div_cancel_left₀ (π j * P j i) (hπ i), ← Finset.mul_sum,
     hP j, mul_one]
 
-/-- **The time reversal is the adjoint for the weighted inner product.** Let `π` be a vector with
-nonzero entries on a finite type `ι`, and write `⟨x, y⟩_π = xᵀ diag(π) y`. Real matrices `A` and
-`P` on `ι` satisfy `⟨A x, y⟩_π = ⟨x, P y⟩_π` for all vectors `x` and `y` if and only if `A` has
-the entries `π j * P j i / π i`.
+/-- **The time reversal is the adjoint for the weighted bilinear form.** Let `π` be a vector with
+nonzero entries on a finite type `ι`, and write `⟨x, y⟩_π = xᵀ diag(π) y`, a bilinear form, an
+inner product when `π` is positive. Real matrices `A` and `P` on `ι` satisfy
+`⟨A x, y⟩_π = ⟨x, P y⟩_π` for all vectors `x` and `y` if and only if `A` has the entries
+`π j * P j i / π i`.
 
-Source: derived here: the two sides are `xᵀ (Aᵀ diag(π)) y` and `xᵀ (diag(π) P) y`, which agree
-for all `x` and `y` exactly when `A i j * π i = π j * P j i` for all `i` and `j`. -/
+Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
+Section 4.2, Eqs. (46) and (47), for the transition matrix `P` of a finite Markov chain and its
+stationary distribution `π`; derived here for any `π` with nonzero entries: the two sides are
+`xᵀ (Aᵀ diag(π)) y` and `xᵀ (diag(π) P) y`, which agree for all `x` and `y` exactly when
+`A i j * π i = π j * P j i` for all `i` and `j`. -/
 theorem adjoint_iff_eq_timeReversal (hπ : ∀ i, π i ≠ 0) (A P : Matrix ι ι ℝ) :
     (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (P *ᵥ y))) ↔
       A = Matrix.of (fun i j => π j * P j i / π i) := by
@@ -231,8 +240,10 @@ positive entries on a finite type `ι`, and `P` a matrix with nonnegative entrie
 `π ᵥ* P = π`. Let `X` and `Y` be maps from a measure space to `ι` with measurable fibres such that
 `μ(X = a, Y = b) = π a * P a b` for all `a` and `b`. Then `μ(X = a | Y = b) = π a * P a b / π b`.
 
-Source: derived here: `μ(Y = b) = ∑ a, π a * P a b = π b`, and `μ(X = a | Y = b)` is
-`μ(X = a, Y = b) / μ(Y = b)`. -/
+Source: J. Keck, C. Barry, C. F. Doeller and J. Jost, PLoS Comput. Biol. 21 (2025) e1013056,
+Section 4.2, Eqs. (39)–(41), for two consecutive states of a finite Markov chain in its stationary
+distribution; derived here for any such joint law: `μ(Y = b) = ∑ a, π a * P a b = π b`, and
+`μ(X = a | Y = b)` is `μ(X = a, Y = b) / μ(Y = b)`. -/
 theorem cond_preimage_eq_timeReversal (hπ : ∀ i, 0 < π i) {P : Matrix ι ι ℝ}
     (hP : ∀ i j, 0 ≤ P i j) (hstat : π ᵥ* P = π) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {X Y : Ω → ι} (hX : ∀ a, MeasurableSet (X ⁻¹' {a}))
