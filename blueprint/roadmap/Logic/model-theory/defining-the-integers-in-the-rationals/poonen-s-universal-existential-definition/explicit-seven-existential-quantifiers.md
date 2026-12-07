@@ -24,7 +24,9 @@ Lemma 2.7, and the bracket vanishes for suitable $x_i, y_i$. Conversely, if the 
 $t$, then for all $a, b > 0$ both factors are positive, the bracket vanishes, and $t \in T_{a,b}$; so
 $t \in \mathbb{Z}$ by Lemma 2.7.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [A rational number is nonpositive exactly when four rational squares can cancel it](nonpositive-rationals-four-squares.md), for $a \le 0$ or $b \le 0$
 - [Membership in $T_{a,b}$ by one equation in seven variables](membership-in-integrality-sets-by-one-equation.md), for the bracket
