@@ -186,98 +186,21 @@ private theorem map_init_apply {O : Type*} [Finite O] (t : ℕ)
   classical
   haveI := Fintype.ofFinite O
   simp only [PMF.map_apply]
-  rw [tsum_fintype, tsum_fintype]
-  have hfilter : (∑ y : Fin (t + 2) → O, @ite ENNReal (x = Fin.init y)
-        (Classical.propDecidable (x = Fin.init y)) (q y) 0) =
-      ∑ y ∈ @Finset.filter (Fin (t + 2) → O) (fun y => x = Fin.init y)
-        (fun y => Classical.propDecidable (x = Fin.init y)) Finset.univ, q y := by
-    rw [Finset.sum_filter]
-  rw [hfilter]
-  have hbij : (∑ y ∈ @Finset.filter (Fin (t + 2) → O) (fun y => x = Fin.init y)
-        (fun y => Classical.propDecidable (x = Fin.init y)) Finset.univ, q y) =
-      ∑ o : O, q (Fin.snoc x o) := by
-    refine Finset.sum_bij (fun y _ => y (Fin.last (t + 1))) ?_ ?_ ?_ ?_
-    · intro y _
-      exact Finset.mem_univ _
-    · intro y1 hy1 y2 hy2 h
-      have h' : y1 (Fin.last (t + 1)) = y2 (Fin.last (t + 1)) := h
-      have m1 : Fin.init y1 = x :=
-        ((@Finset.mem_filter _ (fun y : Fin (t + 2) → O => x = Fin.init y)
-          (fun y => Classical.propDecidable (x = Fin.init y)) _ _).mp hy1).2.symm
-      have m2 : Fin.init y2 = x :=
-        ((@Finset.mem_filter _ (fun y : Fin (t + 2) → O => x = Fin.init y)
-          (fun y => Classical.propDecidable (x = Fin.init y)) _ _).mp hy2).2.symm
-      have e1 : Fin.snoc (Fin.init y1) (y1 (Fin.last (t + 1))) = y1 :=
-        snoc_init_self_eq t y1
-      have e2 : Fin.snoc (Fin.init y2) (y2 (Fin.last (t + 1))) = y2 :=
-        snoc_init_self_eq t y2
-      rw [← e1, ← e2, m1, m2, h']
-    · intro o _
-      refine ⟨Fin.snoc x o, (@Finset.mem_filter _ (fun y : Fin (t + 2) → O => x = Fin.init y)
-        (fun y => Classical.propDecidable (x = Fin.init y)) _ _).mpr
-        ⟨Finset.mem_univ _, (init_snoc_eq t x o).symm⟩, ?_⟩
-      exact snoc_last_eq t x o
-    · intro y hy
-      show q y = q (Fin.snoc x (y (Fin.last (t + 1))))
-      have m : Fin.init y = x :=
-        ((@Finset.mem_filter _ (fun y : Fin (t + 2) → O => x = Fin.init y)
-          (fun y => Classical.propDecidable (x = Fin.init y)) _ _).mp hy).2.symm
-      have e : Fin.snoc (Fin.init y) (y (Fin.last (t + 1))) = y :=
-        snoc_init_self_eq t y
-      rw [← m, e]
-  rw [hbij]
+  rw [tsum_fintype, tsum_fintype, sum_snoc]
+  simp
 private theorem sum_snoc_eq {S : Type*} [Fintype S]
     (t : ℕ) (G : (Fin (t + 1) → S) → S → ℝ) :
     (∑ z : Fin (t + 2) → S, G (Fin.init z) (z (Fin.last (t + 1)))) =
       ∑ w : Fin (t + 1) → S, ∑ s' : S, G w s' := by
-  have h1 : (∑ z : Fin (t + 2) → S, G (Fin.init z) (z (Fin.last (t + 1)))) =
-      ∑ p : (Fin (t + 1) → S) × S, G p.1 p.2 := by
-    refine Finset.sum_bij (fun z _ => ((Fin.init z), z (Fin.last (t + 1)))) ?_ ?_ ?_ ?_
-    · intro z _
-      exact Finset.mem_univ _
-    · intro z1 _ z2 _ h
-      have h1 : Fin.init z1 = Fin.init z2 := congrArg Prod.fst h
-      have h2 : z1 (Fin.last (t + 1)) = z2 (Fin.last (t + 1)) := congrArg Prod.snd h
-      have e1 : Fin.snoc (Fin.init z1) (z1 (Fin.last (t + 1))) = z1 :=
-        snoc_init_self_eq t z1
-      have e2 : Fin.snoc (Fin.init z2) (z2 (Fin.last (t + 1))) = z2 :=
-        snoc_init_self_eq t z2
-      rw [← e1, ← e2, h1, h2]
-    · intro p _
-      refine ⟨Fin.snoc (α := fun _ => S) p.1 p.2, Finset.mem_univ _, ?_⟩
-      show (Fin.init (Fin.snoc (α := fun _ => S) p.1 p.2),
-        (Fin.snoc (α := fun _ => S) p.1 p.2) (Fin.last (t + 1))) = p
-      rw [init_snoc_eq t p.1 p.2, snoc_last_eq t p.1 p.2]
-    · intro z _
-      change G (Fin.init z) (z (Fin.last (t + 1))) = G (Fin.init z) (z (Fin.last (t + 1)))
-      rfl
-  rw [h1]
-  exact Fintype.sum_prod_type (fun p => G p.1 p.2)
+  rw [sum_snoc]
+  simp only [init_snoc_eq, snoc_last_eq]
 private theorem sum_filter_snoc_eq {S : Type*} [Fintype S] [DecidableEq S]
     (t : ℕ) (G : (Fin (t + 1) → S) → S → ℝ) (s' : S) :
     (∑ z ∈ Finset.univ.filter (fun z : Fin (t + 2) → S => z (Fin.last (t + 1)) = s'),
       G (Fin.init z) (z (Fin.last (t + 1)))) =
       ∑ w : Fin (t + 1) → S, G w s' := by
-  refine Finset.sum_bij (fun z _ => Fin.init z) ?_ ?_ ?_ ?_
-  · intro z _
-    exact Finset.mem_univ _
-  · intro z1 hz1 z2 hz2 h
-    have h' : Fin.init z1 = Fin.init z2 := h
-    have m1 : z1 (Fin.last (t + 1)) = s' := (Finset.mem_filter.mp hz1).2
-    have m2 : z2 (Fin.last (t + 1)) = s' := (Finset.mem_filter.mp hz2).2
-    have e1 : Fin.snoc (Fin.init z1) (z1 (Fin.last (t + 1))) = z1 :=
-      snoc_init_self_eq t z1
-    have e2 : Fin.snoc (Fin.init z2) (z2 (Fin.last (t + 1))) = z2 :=
-      snoc_init_self_eq t z2
-    rw [← e1, ← e2, h', m1, m2]
-  · intro w _
-    refine ⟨Fin.snoc w s', Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, snoc_last_eq t w s'⟩, ?_⟩
-    exact init_snoc_eq t w s'
-  · intro z hz
-    have m : z (Fin.last (t + 1)) = s' := (Finset.mem_filter.mp hz).2
-    change G (Fin.init z) (z (Fin.last (t + 1))) = G (Fin.init z) s'
-    rw [m]
+  rw [Finset.sum_filter, sum_snoc]
+  simp
 private theorem sum_fiberwise_eq {S : Type*} [Fintype S] [DecidableEq S]
     (t : ℕ) (F : (Fin (t + 1) → S) → S → ℝ) :
     (∑ s : S, ∑ w ∈ Finset.univ.filter (fun w : Fin (t + 1) → S => w (Fin.last t) = s), F w s) =
@@ -347,6 +270,31 @@ private theorem pathWeight_mul_obsWeight {S O : Type*} [Finite S] [Finite O]
   rw [← jointProb_factor h t z y]
   rfl
 
+/-- Posterior masses from explicit joint weights: let `κ` be a Markov kernel and `μ` a finite
+prior on a finite, nonempty, standard Borel parameter type `Θ` with measurable singletons, and let
+`x` be a point of a countable measurable space `𝓧` with measurable singletons. If the joint mass of
+each parameter `z` and the observation `x` is `μ {z} * κ z {x} = ENNReal.ofReal (w z)` for
+nonnegative real weights `w`, and these weights sum to `L > 0`, then for every finset `s` of
+parameters the real posterior masses satisfy `∑ z ∈ s, ((κ†μ) x {z}).toReal = (∑ z ∈ s, w z) / L`. -/
+private theorem sum_posterior_toReal_eq {Θ 𝓧 : Type*} [Fintype Θ] [Nonempty Θ]
+    [MeasurableSpace Θ] [MeasurableSingletonClass Θ] [StandardBorelSpace Θ]
+    [MeasurableSpace 𝓧] [Countable 𝓧] [MeasurableSingletonClass 𝓧]
+    (κ : Kernel Θ 𝓧) [IsMarkovKernel κ] (μ : MeasureTheory.Measure Θ)
+    [MeasureTheory.IsFiniteMeasure μ] (x : 𝓧) (w : Θ → ℝ) (hw0 : ∀ z, 0 ≤ w z)
+    (hw : ∀ z, μ {z} * κ z {x} = ENNReal.ofReal (w z)) {L : ℝ} (hsum : ∑ z, w z = L)
+    (hL : 0 < L) (s : Finset Θ) :
+    ∑ z ∈ s, ((κ†μ) x {z}).toReal = (∑ z ∈ s, w z) / L := by
+  have hD : ∑' z, μ {z} * κ z {x} = ENNReal.ofReal L := by
+    rw [tsum_congr hw, tsum_fintype,
+      ← ENNReal.ofReal_sum_of_nonneg (s := Finset.univ) (fun z _ => hw0 z), hsum]
+  have hx : (κ ∘ₘ μ) {x} ≠ 0 := by
+    rw [Cslib.MachineLearning.Bayesian.comp_apply_singleton_eq_tsum κ μ x, hD]
+    exact ne_of_gt (ENNReal.ofReal_pos.mpr hL)
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  rw [Cslib.MachineLearning.Bayesian.posterior_apply_singleton κ μ hx z, hw z, hD,
+    ENNReal.toReal_div, ENNReal.toReal_ofReal (hw0 z), ENNReal.toReal_ofReal hL.le]
+
 /-- **Filter and prediction correspondence.** At an observed word `x 0, …, x t` of positive
 evidence, the forward-backward weights with no future data (`smoothed … t 0`) are the
 posterior probabilities that the hidden state at time `t` is `s`, summed from the posterior
@@ -378,39 +326,6 @@ theorem posterior_prediction_match {S O : Type*} [Fintype S] [Fintype O] [Decida
       obsPMF_apply h hN t z x,
       ← ENNReal.ofReal_mul (pathWeight_nonneg h hN t z),
       pathWeight_mul_obsWeight h t z x]
-  have hD : (∑' z' : Fin (t + 1) → S,
-        (pathPMF h hN t).toMeasure {z'} * obsKernel h hN t z' {x}) =
-      ENNReal.ofReal (likelihood h (extend t x) t) := by
-    rw [tsum_congr key, tsum_fintype,
-      ← ENNReal.ofReal_sum_of_nonneg (s := Finset.univ)
-        (fun z _ => HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x z)]
-    simp only [likelihood]
-  have hcomp : ((obsKernel h hN t) ∘ₘ (pathPMF h hN t).toMeasure) {x} =
-      ENNReal.ofReal (likelihood h (extend t x) t) := by
-    have h1 : ((obsKernel h hN t) ∘ₘ (pathPMF h hN t).toMeasure) {x} =
-        ∫⁻ z, obsKernel h hN t z {x} ∂(pathPMF h hN t).toMeasure :=
-      MeasureTheory.Measure.bind_apply (measurableSet_singleton x)
-        (Kernel.aemeasurable (obsKernel h hN t))
-    rw [h1, MeasureTheory.lintegral_countable']
-    exact (tsum_congr fun z => mul_comm _ _).trans hD
-  have hx' : ((obsKernel h hN t) ∘ₘ (pathPMF h hN t).toMeasure) {x} ≠ 0 := by
-    rw [hcomp]
-    exact ne_of_gt (ENNReal.ofReal_pos.mpr hx)
-  have hpost : ∀ z : Fin (t + 1) → S,
-      filterPosterior h hN t x {z} = ENNReal.ofReal (pathProb h (extend t x) t z) /
-        ENNReal.ofReal (likelihood h (extend t x) t) := by
-    intro z
-    have h1 := Cslib.MachineLearning.Bayesian.posterior_apply_singleton
-      (obsKernel h hN t) (pathPMF h hN t).toMeasure hx' z
-    simp only [filterPosterior]
-    rw [h1, key z, hD]
-  have hpostR : ∀ z : Fin (t + 1) → S, (filterPosterior h hN t x {z}).toReal =
-      pathProb h (extend t x) t z / likelihood h (extend t x) t := by
-    intro z
-    rw [hpost z]
-    simp only [ENNReal.toReal_div,
-      ENNReal.toReal_ofReal (HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x z),
-      ENNReal.toReal_ofReal hx.le]
   have key2 : ∀ z : Fin (t + 2) → S,
       (pathPMF h hN (t + 1)).toMeasure {z} * prefixObsKernel h hN t z {x} =
         ENNReal.ofReal (pathProb h (extend t x) t (Fin.init z) *
@@ -448,76 +363,30 @@ theorem posterior_prediction_match {S O : Type*} [Fintype S] [Fintype O] [Decida
     rw [hring, pathWeight_mul_obsWeight h t (Fin.init z) x]
     have hinit : Fin.init z (Fin.last t) = z (Fin.last t).castSucc := rfl
     rw [hinit]
-  have hD' : (∑' z : Fin (t + 2) → S,
-        (pathPMF h hN (t + 1)).toMeasure {z} * prefixObsKernel h hN t z {x}) =
-      ENNReal.ofReal (likelihood h (extend t x) t) := by
-    rw [tsum_congr key2, tsum_fintype,
-      ← ENNReal.ofReal_sum_of_nonneg (s := Finset.univ) (fun z _ => mul_nonneg
-        (HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x (Fin.init z))
-        (hN.trans_nonneg _ _))]
-    have hre : (∑ z : Fin (t + 2) → S, pathProb h (extend t x) t (Fin.init z) *
-        h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) =
-        likelihood h (extend t x) t := by
-      rw [sum_snoc_eq t
-        (fun w s' => pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s')]
-      have hper : ∀ w : Fin (t + 1) → S,
-          (∑ s' : S, pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s') =
-            pathProb h (extend t x) t w := by
-        intro w
-        rw [← Finset.mul_sum, hN.trans_sum (w (Fin.last t)), mul_one]
-      have hcongr : (∑ w : Fin (t + 1) → S, ∑ s' : S,
-          pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s') =
-          ∑ w : Fin (t + 1) → S, pathProb h (extend t x) t w :=
-        Finset.sum_congr rfl (fun w _ => hper w)
-      rw [hcongr]
-      simp only [likelihood]
-    rw [hre]
-  have hcomp' : ((prefixObsKernel h hN t) ∘ₘ (pathPMF h hN (t + 1)).toMeasure) {x} =
-      ENNReal.ofReal (likelihood h (extend t x) t) := by
-    have h1 : ((prefixObsKernel h hN t) ∘ₘ (pathPMF h hN (t + 1)).toMeasure) {x} =
-        ∫⁻ z, prefixObsKernel h hN t z {x} ∂(pathPMF h hN (t + 1)).toMeasure :=
-      MeasureTheory.Measure.bind_apply (measurableSet_singleton x)
-        (Kernel.aemeasurable (prefixObsKernel h hN t))
-    rw [h1, MeasureTheory.lintegral_countable']
-    exact (tsum_congr fun z => mul_comm _ _).trans hD'
-  have hx'' : ((prefixObsKernel h hN t) ∘ₘ (pathPMF h hN (t + 1)).toMeasure) {x} ≠ 0 := by
-    rw [hcomp']
-    exact ne_of_gt (ENNReal.ofReal_pos.mpr hx)
-  have hpost2 : ∀ z : Fin (t + 2) → S,
-      predictivePosterior h hN t x {z} =
-        ENNReal.ofReal (pathProb h (extend t x) t (Fin.init z) *
-          h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) /
-        ENNReal.ofReal (likelihood h (extend t x) t) := by
-    intro z
-    have h1 := Cslib.MachineLearning.Bayesian.posterior_apply_singleton
-      (prefixObsKernel h hN t) (pathPMF h hN (t + 1)).toMeasure hx'' z
-    simp only [predictivePosterior]
-    rw [h1, key2 z, hD']
-  have hpostR2 : ∀ z : Fin (t + 2) → S, (predictivePosterior h hN t x {z}).toReal =
-      (pathProb h (extend t x) t (Fin.init z) *
-        h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) /
-        likelihood h (extend t x) t := by
-    intro z
-    rw [hpost2 z]
-    simp only [ENNReal.toReal_div,
-      ENNReal.toReal_ofReal (mul_nonneg
-        (HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x (Fin.init z))
-        (hN.trans_nonneg _ _)),
-      ENNReal.toReal_ofReal hx.le]
+  have hsum2 : (∑ z : Fin (t + 2) → S, pathProb h (extend t x) t (Fin.init z) *
+      h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) =
+      likelihood h (extend t x) t := by
+    rw [sum_snoc_eq t
+      (fun w s' => pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s')]
+    have hper : ∀ w : Fin (t + 1) → S,
+        (∑ s' : S, pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s') =
+          pathProb h (extend t x) t w := by
+      intro w
+      rw [← Finset.mul_sum, hN.trans_sum (w (Fin.last t)), mul_one]
+    have hcongr : (∑ w : Fin (t + 1) → S, ∑ s' : S,
+        pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s') =
+        ∑ w : Fin (t + 1) → S, pathProb h (extend t x) t w :=
+      Finset.sum_congr rfl (fun w _ => hper w)
+    rw [hcongr]
+    simp only [likelihood]
   constructor
   · intro s
     simp only [smoothed, backward, mul_one, add_zero]
     rw [forward_eq]
-    have hrhs : (∑ z ∈ Finset.univ.filter
-        (fun z : Fin (t + 1) → S => z (Fin.last t) = s),
-        (filterPosterior h hN t x {z}).toReal) =
-        (∑ z ∈ Finset.univ.filter (fun z : Fin (t + 1) → S => z (Fin.last t) = s),
-          pathProb h (extend t x) t z) / likelihood h (extend t x) t := by
-      trans ∑ z ∈ Finset.univ.filter (fun z : Fin (t + 1) → S => z (Fin.last t) = s),
-        pathProb h (extend t x) t z / likelihood h (extend t x) t
-      · exact Finset.sum_congr rfl (fun z _ => hpostR z)
-      · exact (Finset.sum_div _ _ _).symm
-    rw [hrhs, ← Finset.sum_filter]
+    rw [filterPosterior, sum_posterior_toReal_eq (obsKernel h hN t)
+      (pathPMF h hN t).toMeasure x (pathProb h (extend t x) t)
+      (HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x) key (by simp only [likelihood]) hx,
+      ← Finset.sum_filter]
   · intro s'
     simp only [prediction, smoothed, backward, mul_one, add_zero]
     have hpred : (∑ s : S, forward h (extend t x) t s / likelihood h (extend t x) t *
@@ -546,20 +415,12 @@ theorem posterior_prediction_match {S O : Type*} [Fintype S] [Fintype O] [Decida
         · exact Finset.sum_congr rfl (fun s _ => h2 s)
         · rw [sum_fiberwise_eq t
             (fun w s => pathProb h (extend t x) t w * h.trans s s')]
-    have hpostsum : (∑ z ∈ Finset.univ.filter
-        (fun z : Fin (t + 2) → S => z (Fin.last (t + 1)) = s'),
-        (predictivePosterior h hN t x {z}).toReal) =
-        (∑ z ∈ Finset.univ.filter (fun z : Fin (t + 2) → S => z (Fin.last (t + 1)) = s'),
-          pathProb h (extend t x) t (Fin.init z) *
-            h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) /
-          likelihood h (extend t x) t := by
-      trans ∑ z ∈ Finset.univ.filter (fun z : Fin (t + 2) → S => z (Fin.last (t + 1)) = s'),
-        (pathProb h (extend t x) t (Fin.init z) *
-          h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1)))) /
-          likelihood h (extend t x) t
-      · exact Finset.sum_congr rfl (fun z _ => hpostR2 z)
-      · exact (Finset.sum_div _ _ _).symm
-    rw [hpred, hpostsum]
+    rw [hpred, predictivePosterior, sum_posterior_toReal_eq (prefixObsKernel h hN t)
+      (pathPMF h hN (t + 1)).toMeasure x
+      (fun z => pathProb h (extend t x) t (Fin.init z) *
+        h.trans ((Fin.init z) (Fin.last t)) (z (Fin.last (t + 1))))
+      (fun z => mul_nonneg (HiddenMarkovLaw.pathProb_nonneg_extend S O h hN t x (Fin.init z))
+        (hN.trans_nonneg _ _)) key2 hsum2 hx]
     congr 1
     exact (sum_filter_snoc_eq t
       (fun w s' => pathProb h (extend t x) t w * h.trans (w (Fin.last t)) s') s').symm

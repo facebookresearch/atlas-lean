@@ -11,3 +11,4 @@ and 11.
 - [The étale fundamental group and first étale cohomology with finite coefficients](etale-fundamental-group-and-first-cohomology.md)
 - [Finite étale coverings of a connected scheme form a Galois category](galois-category-of-finite-etale-coverings/README.md)
 - [Torsors under a finite abelian group and first étale cohomology](torsors-and-first-etale-cohomology/README.md)
+- [Coproduct Cofan](coproduct-cofan.md)

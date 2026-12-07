@@ -3,6 +3,8 @@
 Graph products, line graphs and other constructions, together with special families such as expanders and the hypercubic lattice.
 
 - [Tree metrics and the four-point condition](tree-metrics-and-the-four-point-condition/README.md)
+- [Unit ball graphs](unit-ball-graphs/README.md)
+- [Bipartite graphs](bipartite-graphs/README.md)
 - [Dimension of graphs](dimension-of-graphs/README.md)
 - [Expander graphs](expander-graphs/README.md)
 - [Finite multigraphs](finite-multigraphs/README.md)
@@ -15,3 +17,4 @@ Graph products, line graphs and other constructions, together with special famil
 - [Explicit and random expander constructions](explicit-and-random-expander-constructions/README.md)
 - [Operations on expander graphs](expander-graph-operations/README.md)
 - [Logical structure of graph classes](logical-structure-of-graph-classes/README.md)
+- [Expander Decomposition and Pruning](expander-decomposition-and-pruning/README.md)
