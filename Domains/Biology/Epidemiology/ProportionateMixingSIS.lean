@@ -128,13 +128,13 @@ there for two groups with fractions `f` and `1 - f`. -/
 def IsSolution (γ : ℝ) (q R : ι → ℝ) (I : ℝ → ι → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt I (field γ q R (I t)) t
 
--- The endemic force of infection: the largest `Λ ∈ [0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`,
--- and `0` if there is none.
+-- The endemic force of infection: the supremum of the `Λ ∈ [0, 1]` with
+-- `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, and `0` if there is none.
 noncomputable def endemicForce (q R : ι → ℝ) : ℝ :=
   sSup {Λ ∈ Icc (0 : ℝ) 1 | 1 ≤ ∑ j, contactWeight q R j * R j / (1 + R j * Λ)}
 
 /-- **Endemic prevalences under proportionate mixing.** `I*_i = R_i Λ / (1 + R_i Λ)` (`x / 0 = 0`),
-where `Λ` is the largest number in `[0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, for
+where `Λ` is the supremum of the numbers in `[0, 1]` with `∑_j w_j R_j / (1 + R_j Λ) ≥ 1`, for
 `w_j = q_j R_j / ∑_k q_k R_k`, and `Λ = 0` if there is none. For positive weights and reproduction
 numbers, `Λ` is the root in `(0, 1)` of `∑_j w_j R_j / (1 + R_j Λ) = 1` when the net reproduction
 number exceeds `1`, and `0` otherwise.

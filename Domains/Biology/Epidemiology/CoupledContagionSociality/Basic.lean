@@ -209,8 +209,8 @@ theorem isGloballyStable_monomorphicPrevalence {γ R : ℝ} (hγ : 0 < γ) (hR :
 
 /-! ### Utility and the social optimum -/
 
-/-- **Cobb–Douglas utility.** `U(I, S) = I^α S^{1 - α}`, with real powers (`Real.rpow`) and weight
-`α` on the first argument.
+/-- **Cobb–Douglas utility.** `U(I, S) = I^α S^{1 - α}`, with weight `α` on the first argument.
+Powers are real powers: `x^y = |x|^y cos(π y)` for `x < 0`, `0^0 = 1` and `0^y = 0` for `y ≠ 0`.
 
 Source: introduced here, for the Cobb–Douglas utility of D. B. Cooney, D. H. Morris, S. A. Levin,
 D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and costly
@@ -419,9 +419,8 @@ noncomputable def rareMutantUtility (α c Rm Rr : ℝ) : ℝ :=
   cobbDouglasUtility α (rareMutantPrevalence Rm Rr) (rareMutantSusceptible c Rm Rr)
 
 /-- **Selection gradient of sociality.** The derivative at `R_m = R_r` of
-`R_m ↦ log (rareMutantUtility α c R_m R_r)`, with Lean's `deriv` (`0` where the function is not
-differentiable) and `log 0 = 0`; so it is `0` for `0 < R_r ≤ 1` when `α > 0`, where the mutant
-utility vanishes.
+`R_m ↦ log (rareMutantUtility α c R_m R_r)`, read as `0` where that derivative does not exist, with
+`log 0 = 0`; so it is `0` for `0 < R_r ≤ 1` when `α > 0`, where the mutant utility vanishes.
 
 Source: introduced here, for the local selection gradient of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and
