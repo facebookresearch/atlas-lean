@@ -70,11 +70,27 @@ subgraphs) of at least $n - O(1)$ different sizes is posed in Erdős Problems, P
 (erdosproblems.com/775), which reports (as of 28 November 2026) “The answer is no, as proved by Gao”
 (J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93; arXiv:2510.14804).
 
+As of 7 December 2026, the first hypergraph part is settled by Theorem 1.1 of J. Gao, “On cliques in
+hypergraphs”, J. Combin. Theory Ser. B 180 (2026), 84–93 (text and numbering of arXiv:2510.14804v3):
+“For any integers $k\geq 3$ and $C\geq 0$, there exists a constant $N=N(k,C)$ such that for all
+$n\geq N$, every $n$-vertex $k$-uniform hypergraph contains no more than $n-C$ different sizes of
+cliques.” The second is settled by the paper's abstract: “We prove that for any $k \ge 3$, every
+$k$-uniform hypergraph on $n$ vertices contains at most $n - \omega(1)$ different sizes of cliques
+(maximal complete subgraphs). In particular, the 3-uniform case answers a question of Erdős.” The
+two bounds for graphs are not settled by the sources quoted here. Section 1 of Gao's paper, where
+$\log$ is to the base $2$ and $g(n,k)$ is “the largest possible number of distinct clique sizes in a
+$k$-uniform hypergraph of $n$ vertices”, attributes them to J. W. Moon and L. Moser (1965), who
+proved “$n-\log n-2\log\log n<g(n,2)\leq n-\lfloor\log n\rfloor$”, and to J. H. Spencer (1971), who
+proved “that $g(n,2)>n-\log n-O(1)$”.
+
 The registered conjunction states the negative answer to the historical question together with three
 bounds. Source: J. Gao, On cliques in hypergraphs, J. Combin. Theory Ser. B 180 (2026), 84–93,
-https://doi.org/10.1016/j.jctb.2026.07.001 (arXiv:2510.14804v3); J. Yang, L. Yu and L. Zhang, On the
-distinct maximal-clique sizes in k-uniform hypergraphs, arXiv:2607.27837v2 (2026, unrefereed),
-https://arxiv.org/abs/2607.27837; Erdos Problems #775, https://www.erdosproblems.com/775.
+https://doi.org/10.1016/j.jctb.2026.07.001 (arXiv:2510.14804v3); J. W. Moon and L. Moser, On cliques
+in graphs, Israel J. Math. 3(1) (1965), 23–28, https://doi.org/10.1007/BF02760024; J. H. Spencer, On
+cliques in graphs, Israel J. Math. 9(4) (1971), 419–421, https://doi.org/10.1007/BF02771457; J.
+Yang, L. Yu and L. Zhang, On the distinct maximal-clique sizes in k-uniform hypergraphs,
+arXiv:2607.27837v2 (2026, unrefereed), https://arxiv.org/abs/2607.27837; Erdos Problems #775,
+https://www.erdosproblems.com/775.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
