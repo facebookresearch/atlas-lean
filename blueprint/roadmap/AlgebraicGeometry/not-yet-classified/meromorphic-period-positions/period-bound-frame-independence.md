@@ -1,3 +1,3 @@
 # Period Bound frame independence
 
-Closed representation-lattice bounds retain the same all-frame invariance.
+Fix a completed comparison. Replacing the left or right integral frame preserves the representation-lattice Plücker bound.
