@@ -20,7 +20,8 @@ A structure with $l$ arcs needs $l$ disjoint complementary pairs, so the compati
 
 ## Depends on
 
-- [Arc-number central limit theorem for canonical RNA secondary structures](arc-number-central-limit-theorem-for-canonical-secondary-structures.md)
+- [Functional equation for canonical RNA structures](functional-equation-for-canonical-rna-structures.md)
+- [Central limit theorem for RNA arc numbers](central-limit-theorem-for-rna-arc-numbers.md)
 
 ## Sources
 
