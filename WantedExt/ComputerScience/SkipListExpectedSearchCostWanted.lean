@@ -24,9 +24,10 @@ namespace Cslib.Algorithms.Lean.SkipList
 for any nonempty list of distinct ordered keys and any fixed query, including an absent key.
 The keys, values and query are fixed before sampling jointly independent positive tower heights
 with `Pr[h ≥ i] = 2⁻(i-1)` for `i ≥ 1`. Page level `i` is library level `i - 1`, where
-visibility is `i - 1 < h`. The extended expectation bounds below imply finite expectations
-without converting infinity to a real number. The final next-key equality test refines `lookup`
-and increases expected cost by at most one.
+visibility is `i - 1 < h`. For every height assignment in the support, the list built from
+these heights is valid, its abstraction is the key-value list, and the costed search with its
+final next-key equality test returns `lookup`'s value; that test increases the expected cost by at
+most one. The bounds are stated for extended-real expectations.
 
 Source: W. Pugh, *Skip Lists: A Probabilistic Alternative to Balanced Trees*, Communications
 of the ACM 33(6):668–676, 1990, Figure 2, “Analysis of Expected Search Cost” and
