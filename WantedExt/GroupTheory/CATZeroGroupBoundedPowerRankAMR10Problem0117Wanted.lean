@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.CATZeroGroupBoundedPowerRankAMR10Problem0117Wan
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 1.17 (Dani Wise),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100117
-(`AMR-010-0117`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0117`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `rank(Gⁿ)` is the least number of generators of the direct power `Gⁿ = Fin n → G`; since it is
 non-decreasing in `n`, the conjecture fails exactly when it is bounded. A CAT(0) group acts by
