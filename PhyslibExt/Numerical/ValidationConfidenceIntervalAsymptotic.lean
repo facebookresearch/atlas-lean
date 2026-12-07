@@ -10,12 +10,10 @@ module
 
 public import PhyslibExt.Numerical.ValidationConfidenceInterval
 import MathlibExt.Probability.Distributions.GaussianCdf
-import MathlibExt.Probability.Statistics.LinearModel.Inference
 import MathlibExt.Probability.Statistics.Resampling.BootstrapQuantile
 import MathlibExt.Probability.Statistics.Slutsky
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -25,17 +23,25 @@ import Mathlib.Tactic.Ring
 /-!
 # Asymptotic coverage of the Student validation interval
 
-The strong law applied to observations and their squares gives consistency of the actual
-unbiased sample variance, without a fourth moment. Applying the same consistency result to
-an auxiliary i.i.d. normal sample and using the exact Student statistic law gives convergence
-of the actual critical points. For arbitrary observations, apply the scalar central limit
-theorem and Slutsky to the width minus the absolute centered mean. This last step does not
-divide by the sample standard deviation, so it includes samples of zero empirical variance.
+## i. Overview
 
-## References
+Apply the strong law to observations and their squares for consistency of the canonical sample
+scale. On an auxiliary i.i.d. standard-normal sample, the exact Student pivot law and scale
+consistency give convergence of the actual critical points. For general observations the CLT
+and Slutsky give a limit for the width minus the absolute centered mean. This final comparison
+never divides by the sample scale and includes tied samples.
+
+## ii. Key result
+
+`validationInterval_coverage_tendsto` gives limiting coverage `1 - α` for i.i.d. measurements
+with finite, positive variance, using the original validation interval and varying Student
+critical points.
+
+## iii. References
 
 * W. L. Oberkampf and M. F. Barone, *Measures of Agreement Between Computation and
-  Experiment: Validation Metrics*, SAND2005-4302, §4.1.1–4.1.2.
+  Experiment: Validation Metrics*, SAND2005-4302, §4.1.1–4.1.2, for the validation interval.
+  The asymptotic coverage proof is supplied here using the in-repository probability results.
 -/
 
 @[expose] public section
@@ -44,36 +50,27 @@ namespace PhyslibExt.ValidationConfidenceInterval
 
 open Filter Finset MeasureTheory ProbabilityTheory Set
 open MathlibExt.Probability.FiniteProbability
-  (sampleMean sampleMean_eq_sum_div sampleVarUnbiased sampleVarUnbiased_eq_sum_div
-    sum_sq_sub_sampleMean)
+  (sampleMean sampleVarUnbiased sampleVarUnbiased_eq_sum_div sum_sq_sub_sampleMean)
+open MathlibExt.Probability.ContinuousDistributions
+  (sampleMean_fin_eq_sum_range_div sampleStdDev studentTPivot StudentTPivotLaw ae_tendsto_sampleMean)
 open scoped Topology BigOperators NNReal ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-private noncomputable def meanAt (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
-  sampleMean (fun i : Fin n => X i ω)
-
-private noncomputable def sdAt (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
-  Real.sqrt (sampleVarUnbiased (fun i : Fin n => X i ω))
-
+/-- The centered numerator of the Student statistic, with the population mean subtracted. -/
 private noncomputable def centered (P : Measure Ω) (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
-  √(n : ℝ) * (meanAt X n ω - (∫ z, X 0 z ∂P))
+  √(n : ℝ) * (sampleMean (fun i : Fin n => X i ω) - (∫ z, X 0 z ∂P))
 
-private theorem meanAt_range (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
-    meanAt X n ω = (∑ i ∈ range n, X i ω) / n := by
-  rw [meanAt, sampleMean_eq_sum_div, Fintype.card_fin,
-    Fin.sum_univ_eq_sum_range (fun i : ℕ => X i ω) n]
-
-private theorem sdAt_aemeasurable (X : ℕ → Ω → ℝ) (hX : ∀ i, AEMeasurable (X i) P) (n : ℕ) :
-    AEMeasurable (sdAt X n) P := by
-  have hm : AEMeasurable (meanAt X n) P := by
-    rw [show meanAt X n = fun ω => (∑ i ∈ range n, X i ω) / n from funext (meanAt_range X n)]
+private theorem sampleStdDev_aemeasurable (X : ℕ → Ω → ℝ) (hX : ∀ i, AEMeasurable (X i) P)
+    (n : ℕ) : AEMeasurable (sampleStdDev X n) P := by
+  have hm : AEMeasurable (fun ω => sampleMean (fun i : Fin n => X i ω)) P := by
+    simp only [sampleMean_fin_eq_sum_range_div]
     exact (Finset.aemeasurable_fun_sum (range n) fun i _ => hX i).div_const _
   have hpow : Measurable (fun z : ℝ => z ^ 2) := by fun_prop
   have hs := Finset.aemeasurable_fun_sum (univ : Finset (Fin n))
     (fun i _ => hpow.comp_aemeasurable ((hX i).sub hm))
   have hv : AEMeasurable (fun ω => sampleVarUnbiased (fun i : Fin n => X i ω)) P := by
-    simpa only [sampleVarUnbiased_eq_sum_div, meanAt, Fintype.card_fin] using hs.div_const ((n : ℝ) - 1)
+    simpa only [sampleVarUnbiased_eq_sum_div, Fintype.card_fin] using hs.div_const ((n : ℝ) - 1)
   exact Real.continuous_sqrt.measurable.comp_aemeasurable hv
 
 private theorem sample_ratio_tendsto :
@@ -94,33 +91,32 @@ private theorem sample_ratio_tendsto :
 
 private theorem varianceAt_formula (X : ℕ → Ω → ℝ) {n : ℕ} (hn : 2 ≤ n) (ω : Ω) :
     sampleVarUnbiased (fun i : Fin n => X i ω) = (n : ℝ) / ((n : ℝ) - 1) *
-      ((∑ i ∈ range n, (X i ω) ^ 2) / n - (meanAt X n ω) ^ 2) := by
+      (sampleMean (fun i : Fin n => (X i ω) ^ 2) - (sampleMean (fun i : Fin n => X i ω)) ^ 2) := by
   rw [sampleVarUnbiased_eq_sum_div, sum_sq_sub_sampleMean, Fintype.card_fin,
-    Fin.sum_univ_eq_sum_range (fun i : ℕ => (X i ω) ^ 2) n]
+    Fin.sum_univ_eq_sum_range (fun i : ℕ => (X i ω) ^ 2) n,
+    sampleMean_fin_eq_sum_range_div (fun i z => (X i z) ^ 2) n ω]
   have hr : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hn0 : (n : ℝ) ≠ 0 := by linarith
   have hn1 : (n : ℝ) - 1 ≠ 0 := by linarith
-  change ((∑ i ∈ range n, (X i ω) ^ 2) - n * (meanAt X n ω) ^ 2) / ((n : ℝ) - 1) = _
   field_simp [hn0, hn1] <;> ring
 
-private theorem sdAt_ae_tendsto (X : ℕ → Ω → ℝ) (hIndep : iIndepFun X P)
+private theorem sampleStdDev_ae_tendsto (X : ℕ → Ω → ℝ) (hIndep : iIndepFun X P)
     (hIdent : ∀ i, IdentDistrib (X i) (X 0) P P) (hSq : MemLp (X 0) 2 P) :
-    ∀ᵐ ω ∂P, Tendsto (fun n => sdAt X n ω) atTop (𝓝 (√(variance (X 0) P))) := by
-  have hmean := strong_law_ae_real X (hSq.integrable one_le_two)
+    ∀ᵐ ω ∂P, Tendsto (fun n => sampleStdDev X n ω) atTop (𝓝 (√(variance (X 0) P))) := by
+  have hmean := ae_tendsto_sampleMean (X := X) (hSq.integrable one_le_two)
     (fun i j hij => hIndep.indepFun hij) hIdent
   have hpow : Measurable (fun x : ℝ => x ^ 2) := by fun_prop
   have hind : iIndepFun (fun i ω => (X i ω) ^ 2) P := hIndep.comp (fun _ x => x ^ 2) fun _ => hpow
-  have hsecond := strong_law_ae_real (fun i ω => (X i ω) ^ 2) hSq.integrable_sq
+  have hsecond := ae_tendsto_sampleMean (X := fun i ω => (X i ω) ^ 2) hSq.integrable_sq
     (fun i j hij => hind.indepFun hij) (fun i => (hIdent i).comp hpow)
   filter_upwards [hmean, hsecond] with ω hm hs
-  have hm' : Tendsto (fun n => meanAt X n ω) atTop (𝓝 (∫ z, X 0 z ∂P)) := by
-    simpa only [meanAt_range] using hm
   have hvar := variance_eq_sub hSq
   simp only [Pi.pow_apply] at hvar
-  have hraw : Tendsto (fun n : ℕ => (∑ i ∈ range n, (X i ω) ^ 2) / n - (meanAt X n ω) ^ 2)
+  have hraw : Tendsto (fun n : ℕ =>
+      sampleMean (fun i : Fin n => (X i ω) ^ 2) - (sampleMean (fun i : Fin n => X i ω)) ^ 2)
       atTop (𝓝 (variance (X 0) P)) := by
     rw [hvar]
-    exact hs.sub (hm'.pow 2)
+    exact hs.sub (hm.pow 2)
   have hproduct := sample_ratio_tendsto.mul hraw
   rw [one_mul] at hproduct
   have hvar' : Tendsto (fun n => sampleVarUnbiased (fun i : Fin n => X i ω))
@@ -140,7 +136,7 @@ private theorem centered_clt (X : ℕ → Ω → ℝ) (hIndep : iIndepFun X P)
   have h := tendstoInDistribution_inv_sqrt_mul_sum_sub hGaussian hSq hIndep hIdent
   have heq (n : ℕ) (ω : Ω) :
       (√(n : ℝ))⁻¹ * ((∑ i ∈ range n, X i ω) - n * (∫ z, X 0 z ∂P)) = centered P X n ω := by
-    rw [centered, meanAt_range]
+    rw [centered, sampleMean_fin_eq_sum_range_div]
     by_cases hn : n = 0
     · simp [hn]
     · have hn' : 0 < (n : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hn
@@ -175,31 +171,19 @@ private theorem student_critical_tendsto {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) 
   have hZ : TendstoInDistribution (centered μ X) atTop (id : ℝ → ℝ)
       (fun _ => μ) G := by
     simpa [hv, G] using centered_clt X hind hid hSq
-  have hsdm (n : ℕ) : AEMeasurable (sdAt X n) μ :=
-    sdAt_aemeasurable X (fun i => (hx i).aemeasurable) n
-  have hSD : TendstoInMeasure μ (sdAt X) atTop (fun _ => (1 : ℝ)) := by
+  have hsdm (n : ℕ) : AEMeasurable (sampleStdDev X n) μ :=
+    sampleStdDev_aemeasurable X (fun i => (hx i).aemeasurable) n
+  have hSD : TendstoInMeasure μ (sampleStdDev X) atTop (fun _ => (1 : ℝ)) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hsdm n).aestronglyMeasurable)
-    simpa only [hv, Real.sqrt_one] using sdAt_ae_tendsto X hind hid hSq
-  let T (n : ℕ) (ω : ℕ → ℝ) := centered μ X n ω / sdAt X n ω
-  have ht : TendstoInDistribution T atTop (id : ℝ → ℝ) (fun _ => μ) G := by
-    simpa only [T, div_one, id_eq] using hZ.div_of_tendstoInMeasure_const one_ne_zero hSD hsdm
-  have hTlaw (n : ℕ) (hn : 2 ≤ n) : μ.map (T n) = studentTMeasure (n - 1) := by
-    let U (ω : ℕ → ℝ) (i : Fin n) : ℝ := X i ω
-    have hu : Measurable U := measurable_pi_iff.mpr fun i => hx i
-    have hi : iIndepFun (fun i : Fin n => X i) μ := iIndepFun.precomp Fin.val_injective hind
-    have hU : μ.map U = Measure.pi (fun _ : Fin n => G) := by
-      have h := (iIndepFun_iff_map_fun_eq_pi_map (fun i : Fin n => (hx i).aemeasurable)).mp hi
-      change μ.map U = Measure.pi (fun i : Fin n => μ.map (X i)) at h
-      simpa only [fun i : Fin n => (hmp i).map_eq] using h
-    let t (x : Fin n → ℝ) := √(n : ℝ) * ((∑ i, x i) / n - 0) /
-      √((∑ i, (x i - (∑ j, x j) / n) ^ 2) / ((n : ℝ) - 1))
-    have htmeas : Measurable t := by dsimp [t]; fun_prop
-    have he : T n = t ∘ U := by
-      funext ω
-      simp only [T, t, U, Function.comp_apply, centered, meanAt, sdAt, hmean,
-        sampleMean_eq_sum_div, sampleVarUnbiased_eq_sum_div, Fintype.card_fin]
-    rw [he, ← Measure.map_map htmeas hu, hU]
-    exact map_tStatistic_pi_gaussianReal hn 0 (by norm_num : (1 : NNReal) ≠ 0)
+    simpa only [hv, Real.sqrt_one] using sampleStdDev_ae_tendsto X hind hid hSq
+  have ht : TendstoInDistribution (studentTPivot X 0) atTop (id : ℝ → ℝ) (fun _ => μ) G := by
+    simpa only [studentTPivot, centered, hmean, div_one, id_eq] using
+      hZ.div_of_tendstoInMeasure_const one_ne_zero hSD hsdm
+  have hTlaw (n : ℕ) (hn : 2 ≤ n) : μ.map (studentTPivot X 0 n) = studentTMeasure (n - 1) := by
+    have hPivot : StudentTPivotLaw X 0 1 n μ :=
+      ⟨hn, zero_lt_one, iIndepFun.precomp Fin.val_injective hind,
+        fun i _ => by simpa [G] using hlaw i⟩
+    exact hPivot.hasLaw_pivot.map_eq
   have hF (x : ℝ) : cdf G x = (Measure.map (id : ℝ → ℝ) G).real (Iic x) := by
     rw [Measure.map_id, cdf_eq_real]
   have hq' := tendsto_cdfQuantile_of_tendstoInDistribution ht hF
@@ -240,6 +224,46 @@ private theorem gaussian_abs_interval {v : NNReal} (hv : v ≠ 0) {α : ℝ}
     ENNReal.toReal_ofReal (sub_nonneg.mpr (monotone_cdf _ hnc)), hplus, hminus]
   ring
 
+-- Compare the physical interval with its unnormalised margin. The sample scale may be zero.
+private theorem margin_nonneg_iff_validation {E : Type*} (X : ℕ → E → ℝ) {n : ℕ}
+    (hn : 0 < n) (ω : E) (model m c : ℝ) :
+    0 ≤ c * sampleStdDev X n ω - |√(n : ℝ) * (sampleMean (fun i : Fin n => X i ω) - m)| ↔
+      model - m ∈ validationInterval model (fun i : Fin n => X i ω) c := by
+  have hnp : (0 : ℝ) < √(n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hn)
+  rw [mem_validationInterval_iff, validationErrorEstimate]
+  change 0 ≤ c * sampleStdDev X n ω - |√(n : ℝ) * (sampleMean (fun i : Fin n => X i ω) - m)| ↔
+    |model - sampleMean (fun i : Fin n => X i ω) - (model - m)| ≤ c * sampleStdDev X n ω / √(n : ℝ)
+  rw [show model - sampleMean (fun i : Fin n => X i ω) - (model - m) =
+    -(sampleMean (fun i : Fin n => X i ω) - m) by ring, abs_neg, sub_nonneg, abs_mul,
+    abs_of_pos hnp, le_div_iff₀ hnp]
+  rw [mul_comm (√(n : ℝ))]
+
+-- This scoped fixture exercises the same private equivalence as the coverage proof. On the
+-- all-false outcome of fair Bernoulli sampling, the first two observations are both zero.
+-- The population mean is 1/2. The totalised pivot is zero, but the interval excludes this mean.
+example (model c : ℝ) :
+    let X : ℕ → (ℕ → Bool) → ℝ := fun i ω => if ω i then 1 else 0
+    let ω : ℕ → Bool := fun _ => false
+    (model - (1 / 2 : ℝ) ∉ validationInterval model (fun i : Fin 2 => X i ω) c) ∧
+      studentTPivot X (1 / 2) 2 ω = 0 := by
+  let X : ℕ → (ℕ → Bool) → ℝ := fun i ω => if ω i then 1 else 0
+  let ω : ℕ → Bool := fun _ => false
+  change (model - (1 / 2 : ℝ) ∉ validationInterval model (fun i : Fin 2 => X i ω) c) ∧
+    studentTPivot X (1 / 2) 2 ω = 0
+  have hmean : sampleMean (fun i : Fin 2 => X i ω) = 0 := by
+    rw [sampleMean_fin_eq_sum_range_div]
+    simp [X, ω]
+  have hs : sampleStdDev X 2 ω = 0 := by
+    rw [sampleStdDev, sampleVarUnbiased_eq_sum_div, hmean]
+    simp [X, ω]
+  constructor
+  · intro h
+    have hm := (margin_nonneg_iff_validation X (n := 2) (by decide) ω model (1 / 2) c).mpr h
+    rw [hs, hmean, mul_zero, sub_nonneg] at hm
+    have hp : (0 : ℝ) < √(2 : ℝ) := Real.sqrt_pos.mpr (by norm_num)
+    exact (not_le_of_gt (abs_pos.mpr (mul_ne_zero hp.ne' (by norm_num)))) hm
+  · rw [studentTPivot, hs, div_zero]
+
 /-- For an i.i.d. sequence of measurements with finite, positive variance, the coverage probability
 of the validation interval for the fixed prediction minus the population mean tends to `1 - α`
 for `0 < α < 1`. The interval uses the first `n` observations and the upper `α/2` Student t
@@ -263,13 +287,13 @@ theorem validationInterval_coverage_tendsto {Ω : Type*} [MeasurableSpace Ω]
   have hq : q ∈ Ioo (0 : ℝ) 1 := ⟨by dsimp [q]; linarith [hα.2], by dsimp [q]; linarith [hα.1]⟩
   let qn (n : ℕ) := cdfQuantile (studentTMeasure (n - 1)) q
   let c := cdfQuantile (gaussianReal 0 1) q * √(v : ℝ)
-  let width (n : ℕ) (ω : Ω) := qn n * sdAt X n ω
+  let width (n : ℕ) (ω : Ω) := qn n * sampleStdDev X n ω
   have hwidthm (n : ℕ) : AEMeasurable (width n) P :=
-    (sdAt_aemeasurable X (fun i => (hIdent i).aemeasurable_fst) n).const_mul _
+    (sampleStdDev_aemeasurable X (fun i => (hIdent i).aemeasurable_fst) n).const_mul _
   have hwidth : TendstoInMeasure P width atTop (fun _ => c) := by
     apply tendstoInMeasure_of_tendsto_ae (fun n => (hwidthm n).aestronglyMeasurable)
-    filter_upwards [sdAt_ae_tendsto X hIndep hIdent hSq] with ω hω
-    have hs : Tendsto (fun n => sdAt X n ω) atTop (𝓝 (√(v : ℝ))) := by rwa [hv]
+    filter_upwards [sampleStdDev_ae_tendsto X hIndep hIdent hSq] with ω hω
+    have hs : Tendsto (fun n => sampleStdDev X n ω) atTop (𝓝 (√(v : ℝ))) := by rwa [hv]
     exact (student_critical_tendsto hq).mul hs
   let margin (n : ℕ) (ω : Ω) := width n ω - |centered P X n ω|
   let limitMargin (z : ℝ) := c - |z|
@@ -310,17 +334,10 @@ theorem validationInterval_coverage_tendsto {Ω : Type*} [MeasurableSpace Ω]
   rw [htarget] at hReal
   refine hReal.congr' ?_
   filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
-  have hnp : (0 : ℝ) < √(n : ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast (by omega : 0 < n))
   have hset : margin n ⁻¹' Ici (0 : ℝ) = {ω | model - (∫ z, X 0 z ∂P) ∈
       validationInterval model (fun i : Fin n => X i ω) (qn n)} := by
     ext ω
-    simp only [mem_setOf_eq, mem_preimage, mem_Ici, mem_validationInterval_iff, validationErrorEstimate]
-    change 0 ≤ qn n * sdAt X n ω - |√(n : ℝ) * (meanAt X n ω - (∫ z, X 0 z ∂P))| ↔
-      |model - meanAt X n ω - (model - (∫ z, X 0 z ∂P))| ≤ qn n * sdAt X n ω / √(n : ℝ)
-    rw [show model - meanAt X n ω - (model - (∫ z, X 0 z ∂P)) =
-      -(meanAt X n ω - (∫ z, X 0 z ∂P)) by ring, abs_neg, sub_nonneg, abs_mul,
-      abs_of_pos hnp, le_div_iff₀ hnp]
-    rw [mul_comm (√(n : ℝ))]
+    exact margin_nonneg_iff_validation X (by omega : 0 < n) ω model (∫ z, X 0 z ∂P) (qn n)
   simp only [measureReal_def]
   rw [Measure.map_apply_of_aemeasurable (hlim.forall_aemeasurable n) measurableSet_Ici, hset] <;> rfl
 

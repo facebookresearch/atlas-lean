@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 
 open PhyslibExt.ValidationConfidenceInterval
 open MathlibExt.Probability.FiniteProbability
-  (sampleMean sampleMean_eq_sum_div sampleVarUnbiased_eq_sum_div)
+  (sampleMean sampleMean_eq_sum_div sampleVarUnbiased sampleVarUnbiased_eq_sum_div)
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology
 
