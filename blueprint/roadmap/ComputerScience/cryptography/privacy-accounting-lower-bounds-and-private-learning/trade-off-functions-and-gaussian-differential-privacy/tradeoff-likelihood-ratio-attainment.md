@@ -11,4 +11,4 @@ has size zero and attains the infimum; no finite threshold is required there.
 
 ## Sources
 
-- J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, the remark after Definition 2.1 and Theorem A.1 (Neyman–Pearson), JRSS Series B 84 (2022), arXiv:1905.02383. The optimality step is `NeymanPearson.neyman_pearson_dominated_two_simple`.
+- J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, the remark after Definition 2.1 and Theorem A.1 (Neyman–Pearson), JRSS Series B 84 (2022), arXiv:1905.02383. The source does not prove that a finite threshold suffices at positive levels.

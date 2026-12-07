@@ -1,13 +1,17 @@
 # Trade-off functions of pairs of distributions
 
-Let $P$ and $Q$ be probability distributions on a common measurable space. For a rejection rule $\phi$ (a measurable function with values in $[0,1]$ giving the probability of rejecting the null hypothesis $P$), the type I error is $\alpha_\phi = \mathbb{E}_P[\phi]$ and the type II error is $\beta_\phi = 1 - \mathbb{E}_Q[\phi]$. The **trade-off function** of $P$ and $Q$ is
+Let $P$ and $Q$ be measures on a common measurable space. For a test $\phi$ (a measurable function with values in $[0,1]$), the type I error is $\alpha_\phi = \int \phi \, dP$ and the type II error is $\beta_\phi = 1 - \int \phi \, dQ$. The **trade-off function** of $P$ and $Q$ is the real infimum
 
 $$
-T(P, Q)(\alpha) = \inf\{\beta_\phi : \alpha_\phi \le \alpha\}, \qquad \alpha \in [0,1],
+T(P, Q)(\alpha) = \inf\{\beta_\phi : \alpha_\phi \le \alpha\}, \qquad \alpha \in [0,1].
 $$
 
-the smallest type II error achievable at type I error at most $\alpha$.
+For probability distributions $P$ and $Q$, where $\phi$ gives the probability of rejecting the null hypothesis $P$, this is the trade-off function of the source.
+
+## Remarks
+
+The infimum is attained by a likelihood-ratio test: see [likelihood-ratio attainment of the trade-off function](tradeoff-likelihood-ratio-attainment.md).
 
 ## Sources
 
-- J. Dong, A. Roth, W. J. Su, "Gaussian Differential Privacy", Journal of the Royal Statistical Society Series B 84 (2022), arXiv:1905.02383.
+- J. Dong, A. Roth, W. J. Su, "Gaussian Differential Privacy", Journal of the Royal Statistical Society Series B 84 (2022), arXiv:1905.02383, Definition 2.1.

@@ -5,4 +5,4 @@ For a probability measure `P` and every level
 
 ## Sources
 
-- J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, JRSS Series B 84 (2022), arXiv:1905.02383.
+- J. Dong, A. Roth and W. J. Su, *Gaussian Differential Privacy*, Section 3.1, JRSS Series B 84 (2022), arXiv:1905.02383.
