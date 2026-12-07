@@ -1,0 +1,214 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Ecology.TeamGame.Positivity
+public import Domains.Biology.Ecology.TeamGame.Regularity
+import Mathlib.MeasureTheory.Measure.OpenPos
+
+/-!
+# Constrained adaptive dynamics of the function-valued team game
+
+The Nash equilibria of the team game are the profiles of positive constants, and its adaptive
+dynamics `∂ₜ f = A f`, with the mean-competitive-ability constraint imposed by projection, has the
+following properties on `L^p[0, 1]` for `1 ≤ p ≤ ∞` (`constrainedAdaptiveDynamics`):
+
+1. the only eigenvectors of `A` are the constants, with eigenvalue `0`;
+2. the stationary points are the constants, and among admissible strategies they are the
+   strategies played in Nash equilibria of the team game;
+3. solutions exist; on the surface `MCA = 1/2` they keep `MCA = 1/2` and, for `p ≥ 2`, their `L²`
+   norm; and they are as regular as the initial strategy;
+4. an admissible strategy bounded below by a positive constant stays admissible, in its class,
+   for a short time.
+
+## Main definitions
+
+* `IsEquilibriumStrategy P h1 ι f`: some team plays `f` in some Nash equilibrium of the team game
+  of the teams `ι` with strategies in `P`.
+
+## Main results
+
+* `constrainedAdaptiveDynamics`: the Nash equilibria of the team game and the four items above.
+
+## Implementation notes
+
+* `adaptiveOperator_eq_zero_iff_continuous`, `adaptiveOperator_eq_zero_iff_bounded` (undocumented,
+  as the page theorem collects them): for at least two teams, an admissible continuous, or bounded
+  measurable, strategy is stationary exactly when it is an equilibrium strategy of the game of its
+  class.
+
+## References
+
+* C.-J. Karlsson, P. Gerlee and J. Rowlett, "An adaptive dynamics framework for microbial ecology
+  and evolution", Sci. Rep. 15 (2025), 24307; numbering of arXiv:2401.17090v1 (the version read):
+  Theorem 2.2, §3.1, Theorem 3.4, Proposition 3.6, Theorem 3.8 and Theorem 3.11.
+* S. Menden-Deuer, J. Rowlett, M. Nursultanov, S. Collins and T. Rynearson, "Biodiversity of
+  marine microbes is safeguarded by phenotypic heterogeneity in ecological traits", PLoS ONE
+  16(8) (2021), e0254799, Theorem 1.
+-/
+
+@[expose] public section
+
+open MeasureTheory Set Filter
+open scoped ENNReal Topology
+
+namespace Domains.Biology.Ecology.TeamGame
+
+variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
+
+/-! ### Equilibrium strategies -/
+
+/-- **Equilibrium strategy of the team game.** A strategy `f` is an equilibrium strategy of the
+team game of the teams `ι`, with strategies in the class `P`, if some team plays `f` in some Nash
+equilibrium.
+
+Source: introduced here, for the equilibrium strategies of C.-J. Karlsson, P. Gerlee and
+J. Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15
+(2025), 24307; numbering of arXiv:2401.17090v1 (the version read), Proposition 3.6, which is stated
+there for admissible strategies. -/
+def IsEquilibriumStrategy (P : (ℝ → ℝ) → Prop) (h1 : P fun _ => 1) (ι : Type*) [Fintype ι]
+    [DecidableEq ι] (f : ℝ → ℝ) : Prop :=
+  ∃ σ : ι → {g : ℝ → ℝ // P g}, (teamGame P h1 ι).IsNash σ ∧ ∃ i, (σ i : ℝ → ℝ) = f
+
+-- An element of `L^p[0, 1]` is the constant `c` exactly when it is `c` almost everywhere.
+omit hp in
+theorem eq_constLp_iff_ae {F : Lp ℝ p unitMeasure} {c : ℝ} :
+    F = constLp c ↔ (F : ℝ → ℝ) =ᵐ[unitMeasure] fun _ => c := by
+  constructor
+  · rintro rfl
+    exact coeFn_constLp c
+  · intro h
+    refine Lp.ext ?_
+    filter_upwards [h, coeFn_constLp (p := p) c] with x h1 h2
+    rw [h1, h2]
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+-- A function with positive integral that is almost everywhere a constant `c` has `c > 0`.
+theorem const_pos_of_ae_eq {f : ℝ → ℝ} {c : ℝ} (hf : 0 < ∫ x in (0 : ℝ)..1, f x)
+    (h : f =ᵐ[unitMeasure] fun _ => c) : 0 < c := by
+  rw [intervalIntegral_congr_of_ae h ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩] at hf
+  simpa using hf
+
+-- **Stationary continuous strategies are the equilibrium strategies.** For `1 ≤ p ≤ ∞` and at
+-- least two teams, an admissible continuous strategy is a stationary point of the constrained
+-- adaptive dynamics on `L^p[0, 1]` exactly when it is an equilibrium strategy of the continuous
+-- team
+-- game.
+theorem adaptiveOperator_eq_zero_iff_continuous [Nontrivial ι] {f : ℝ → ℝ}
+    (hf : IsContinuousStrategy f) {F : Lp ℝ p unitMeasure} (hF : (F : ℝ → ℝ) =ᵐ[unitMeasure] f) :
+    adaptiveOperator F = 0 ↔
+      IsEquilibriumStrategy IsContinuousStrategy (isContinuousStrategy_const one_pos) ι f := by
+  rw [adaptiveOperator_eq_zero_iff]
+  constructor
+  · rintro ⟨c, rfl⟩
+    have hae : f =ᵐ[unitMeasure] fun _ => c := hF.symm.trans (coeFn_constLp c)
+    have hEq : EqOn f (fun _ => c) (Icc 0 1) :=
+      Measure.eqOn_Icc_of_ae_eq volume zero_ne_one hae hf.1 continuousOn_const
+    have hc := const_pos_of_ae_eq hf.2.2.1 hae
+    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
+    exact ⟨fun _ => ⟨f, hf⟩, (isNash_continuous_iff _).2 fun _ => ⟨c, hc, hEq⟩, i, rfl⟩
+  · rintro ⟨σ, hσ, i, rfl⟩
+    obtain ⟨c, -, hc⟩ := (isNash_continuous_iff σ).1 hσ i
+    refine ⟨c, eq_constLp_iff_ae.2 ?_⟩
+    filter_upwards [hF, (ae_restrict_iff' measurableSet_Icc).2
+      (Eventually.of_forall fun x hx => hx)] with x h1 hx
+    rw [h1]
+    exact hc x hx
+
+-- **Stationary bounded measurable strategies are the equilibrium strategies.** For
+-- `1 ≤ p ≤ ∞` and at least two teams, an admissible bounded measurable strategy is a stationary
+-- point of the constrained adaptive dynamics on `L^p[0, 1]` exactly when it is an equilibrium
+-- strategy of the bounded measurable team game.
+theorem adaptiveOperator_eq_zero_iff_bounded [Nontrivial ι] {f : ℝ → ℝ}
+    (hf : IsBoundedStrategy f) {F : Lp ℝ p unitMeasure} (hF : (F : ℝ → ℝ) =ᵐ[unitMeasure] f) :
+    adaptiveOperator F = 0 ↔
+      IsEquilibriumStrategy IsBoundedStrategy (isBoundedStrategy_const one_pos) ι f := by
+  rw [adaptiveOperator_eq_zero_iff]
+  constructor
+  · rintro ⟨c, rfl⟩
+    have hae : f =ᵐ[unitMeasure] fun _ => c := hF.symm.trans (coeFn_constLp c)
+    have hc := const_pos_of_ae_eq hf.2.2.2.1 hae
+    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
+    exact ⟨fun _ => ⟨f, hf⟩, (isNash_bounded_iff _).2 fun _ => ⟨c, hc, hae⟩, i, rfl⟩
+  · rintro ⟨σ, hσ, i, rfl⟩
+    obtain ⟨c, -, hc⟩ := (isNash_bounded_iff σ).1 hσ i
+    exact ⟨c, eq_constLp_iff_ae.2 (hF.trans hc)⟩
+
+/-! ### The page theorem -/
+
+/-- **Constrained adaptive dynamics of the function-valued team game.** Fix `1 ≤ p ≤ ∞` and a
+finite set `ι` of at least two teams, and let `A` be the constrained operator on `L^p[0, 1]`,
+with `H(0) = 1`.
+
+0. (Nash equilibria) In the continuous game of the teams `ι`, a profile is a Nash equilibrium
+   exactly when every team plays a positive constant function on `[0, 1]`; in the bounded
+   measurable game, exactly when every team plays a function equal almost everywhere on `[0, 1]` to
+   a positive constant. The constants need not be equal.
+1. (Spectrum) If `A f = λ f` with `f ≠ 0`, then `λ = 0` and `f` is constant.
+2. (Stationary points are Nash equilibria) `A f = 0` exactly when `f` is constant; an admissible
+   continuous, or bounded measurable, strategy is stationary exactly when it is an equilibrium
+   strategy of the team game of its class.
+3. (Well-posedness) For every `f₀ ∈ L^p[0, 1]`, the problem `∂ₜ f = A f`, `f(0) = f₀` has a
+   solution `α` on `[0, ∞)` such that: if `∫₀¹ f₀ ≠ 0` and `MCA(f₀) = 1/2`, then
+   `MCA(α t) = 1/2` for all `t ≥ 0`, and if moreover `p ≥ 2`, then `‖α t‖_{L²} = ‖f₀‖_{L²}`; if
+   `f₀` is `C^k` on `[0, 1]`, so is `α t` for every `t ≥ 0`; and
+4. (Positivity for short times) if `f₀` is the class of an admissible continuous, or bounded
+   measurable, strategy `f` with `f ≥ K > 0` on `[0, 1]`, then for some `T > 0`, `α t` is the
+   class of an admissible strategy of the same class for every `t ∈ [0, T]`.
+
+Source's version: the source identifies the strategies of the bounded measurable game with
+elements of `L^∞[0, 1]`, so functions equal almost everywhere are the same strategy there, and it
+states the positivity of item 4 for the solution in `L^∞[0, 1]` (Theorem 3.11).
+
+Source: C.-J. Karlsson, P. Gerlee and J. Rowlett, "An adaptive dynamics framework for microbial
+ecology and evolution", Sci. Rep. 15 (2025), 24307; numbering of arXiv:2401.17090v1 (the version
+read), Theorem 2.2 (item 0, quoting S. Menden-Deuer, J. Rowlett, M. Nursultanov, S. Collins and
+T. Rynearson, PLoS ONE 16(8) (2021), e0254799, Theorem 1), Theorem 3.4, Proposition 3.6,
+Theorem 3.8 and Theorem 3.11. -/
+theorem constrainedAdaptiveDynamics (ι : Type*) [Fintype ι] [DecidableEq ι] [Nontrivial ι] :
+    (∀ σ : ι → {f : ℝ → ℝ // IsContinuousStrategy f},
+      (teamGame IsContinuousStrategy (isContinuousStrategy_const one_pos) ι).IsNash σ ↔
+        ∀ i, ∃ c > 0, ∀ x ∈ Icc (0 : ℝ) 1, (σ i : ℝ → ℝ) x = c) ∧
+    (∀ σ : ι → {f : ℝ → ℝ // IsBoundedStrategy f},
+      (teamGame IsBoundedStrategy (isBoundedStrategy_const one_pos) ι).IsNash σ ↔
+        ∀ i, ∃ c > 0, ∀ᵐ x ∂(volume.restrict (Icc (0 : ℝ) 1)), (σ i : ℝ → ℝ) x = c) ∧
+    (∀ (f : Lp ℝ p unitMeasure) (l : ℝ), f ≠ 0 → adaptiveOperator f = l • f →
+      l = 0 ∧ ∃ c, f = constLp c) ∧
+    (∀ f : Lp ℝ p unitMeasure, adaptiveOperator f = 0 ↔ ∃ c, f = constLp c) ∧
+    (∀ (f : ℝ → ℝ) (F : Lp ℝ p unitMeasure), IsContinuousStrategy f →
+      (F : ℝ → ℝ) =ᵐ[unitMeasure] f → (adaptiveOperator F = 0 ↔
+        IsEquilibriumStrategy IsContinuousStrategy (isContinuousStrategy_const one_pos) ι f)) ∧
+    (∀ (f : ℝ → ℝ) (F : Lp ℝ p unitMeasure), IsBoundedStrategy f →
+      (F : ℝ → ℝ) =ᵐ[unitMeasure] f → (adaptiveOperator F = 0 ↔
+        IsEquilibriumStrategy IsBoundedStrategy (isBoundedStrategy_const one_pos) ι f)) ∧
+    ∀ f₀ : Lp ℝ p unitMeasure, ∃ α : ℝ → Lp ℝ p unitMeasure, IsAdaptiveSolution f₀ α ∧
+      ((∫ x in (0 : ℝ)..1, f₀ x) ≠ 0 → meanAbility f₀ = 1 / 2 → ∀ t, 0 ≤ t →
+        meanAbility (α t) = 1 / 2 ∧
+          (2 ≤ p → eLpNorm (α t) 2 unitMeasure = eLpNorm f₀ 2 unitMeasure)) ∧
+      (∀ k : ℕ, HasContDiffRep k f₀ → ∀ t, 0 ≤ t → HasContDiffRep k (α t)) ∧
+      ∀ (f : ℝ → ℝ) (K : ℝ), 0 < K → (∀ x ∈ Icc (0 : ℝ) 1, K ≤ f x) →
+        (f₀ : ℝ → ℝ) =ᵐ[unitMeasure] f →
+        (IsContinuousStrategy f → ∃ T > 0, ∀ t ∈ Icc 0 T, ∃ h : ℝ → ℝ,
+          IsContinuousStrategy h ∧ (α t : ℝ → ℝ) =ᵐ[unitMeasure] h) ∧
+        (IsBoundedStrategy f → ∃ T > 0, ∀ t ∈ Icc 0 T, ∃ h : ℝ → ℝ,
+          IsBoundedStrategy h ∧ (α t : ℝ → ℝ) =ᵐ[unitMeasure] h) := by
+  refine ⟨isNash_continuous_iff, isNash_bounded_iff,
+    fun f l hf h => eq_constLp_of_adaptiveOperator_eq hf h, adaptiveOperator_eq_zero_iff,
+    fun f F hf hF => adaptiveOperator_eq_zero_iff_continuous hf hF,
+    fun f F hf hF => adaptiveOperator_eq_zero_iff_bounded hf hF, fun f₀ => ?_⟩
+  refine ⟨adaptiveSolution f₀, isAdaptiveSolution f₀, fun h0 hmca t _ => ?_,
+    fun k hk t _ => hasContDiffRep_adaptiveSolution hk t, fun f K hK hfK hf =>
+      ⟨fun hc => exists_isContinuousStrategy_adaptiveSolution hc hf hK hfK,
+        fun hb => exists_isBoundedStrategy_adaptiveSolution hb hf hK hfK⟩⟩
+  have h0' : massFunctional f₀ ≠ 0 := by rwa [massFunctional_apply]
+  refine ⟨meanAbility_adaptiveSolution h0' hmca t, fun hp2 => ?_⟩
+  exact eLpNorm_two_adaptiveSolution hp2 ((meanAbility_eq_half_iff f₀ h0').1 hmca) t
+
+end Domains.Biology.Ecology.TeamGame
