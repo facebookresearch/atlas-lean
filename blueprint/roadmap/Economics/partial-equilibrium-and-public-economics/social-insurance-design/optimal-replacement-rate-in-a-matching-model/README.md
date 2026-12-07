@@ -12,9 +12,9 @@ tightness; when tightness is inefficient, that movement has a first-order effect
 ## Statements
 
 - [The optimal replacement rate is the Baily–Chetty rate plus a correction](optimal-replacement-rate-is-baily-chetty-plus-a-correction.md)
-- [Total derivative of welfare along the equilibrium](total-derivative-of-welfare-along-the-equilibrium.md)
-- [The Baily–Chetty formula when tightness is efficient](baily-chetty-formula-when-tightness-is-efficient.md)
-- [Optimal and Baily–Chetty replacement rates compared](optimal-and-baily-chetty-replacement-rates-compared.md)
+- [Total derivative of welfare along the equilibrium](total-derivative-of-welfare-along-the-equilibrium.md): lemma used in the proof
+- [The Baily–Chetty formula when tightness is efficient](baily-chetty-formula-when-tightness-is-efficient.md): special case at efficient tightness
+- [Optimal and Baily–Chetty replacement rates compared](optimal-and-baily-chetty-replacement-rates-compared.md): sign-comparison corollary of the main statement
 
 ## Sources
 

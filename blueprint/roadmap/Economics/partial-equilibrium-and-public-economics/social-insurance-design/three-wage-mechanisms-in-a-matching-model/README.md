@@ -2,8 +2,7 @@
 
 The generic matching model with unemployment insurance can be specialized by choosing the production function and the wage mechanism:
 linear production with surplus-sharing wages (the standard model), linear production with a fixed wage, and concave production
-$y(n) = n^\alpha$ with a fixed wage (the job-rationing model). In the job-rationing model with $\omega > \alpha$, labor demand is below one at
-every admissible tightness.
+$y(n) = n^\alpha$ with a fixed wage (the job-rationing model).
 
 ## Idea
 

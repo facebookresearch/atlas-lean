@@ -13,4 +13,4 @@ A utilitarian ruler equalizes net consumption; the deviator's effort cost is com
 
 ## Sources
 
-- Daron Acemoglu, Mikhail Golosov and Aleh Tsyvinski, "Dynamic Mirrlees Taxation under Political Economy Constraints", *The Review of Economic Studies* 77(3) (2010), 841–881, <https://doi.org/10.1111/j.1467-937X.2010.00592.x>.
+- Daron Acemoglu, Mikhail Golosov and Aleh Tsyvinski, "Dynamic Mirrlees Taxation under Political Economy Constraints", *The Review of Economic Studies* 77(3) (volume dated 2010; first published online December 2009), 841–881, <https://doi.org/10.1111/j.1467-937X.2009.00587.x>.

@@ -20,10 +20,7 @@ $(b, \tau)$ to maximize the agent's true expected utility $U(b, \tau) = u(c_0) +
 subject to these two conditions and the budget constraint $\tau + \frac{1}{1 + r}[\pi(e)\tau - (1 - \pi(e))\,b] = 0$. As in the source,
 it is assumed that there is an interval $B$ of benefit levels $b \ge 0$ on which the two conditions and the budget constraint have a solution
 with interior effort $e > 0$ and savings $s \in (0, w)$, given by differentiable functions $\tilde\tau(b)$, $\tilde e(b)$ and $\tilde s(b)$ with
-$\tilde\tau'(b) > 0$, $\tilde e'(b) \le 0$ and $\tilde s'(b) \le 0$ on $B$. $B$ contains no $b \ge w$ (a consequence derived here, which the source does
-not state): the budget constraint gives $\tilde\tau(b) = (1 - \pi(\tilde e))\,b/(1 + r + \pi(\tilde e)) \ge 0$ when $1 + r > 0$, so $b \ge w$ gives
-$c_e - c_u = w - \tilde\tau(b) - b \le 0$, hence $u(c_e) \le u(c_u)$ and the first condition $\hat\pi'(e)[u(c_e) - u(c_u)] = 1$ fails because
-$\hat\pi' \ge 0$. For $b \in B$ where $\pi(\tilde e(b)) < 1$, the elasticity of unemployment is
+$\tilde\tau'(b) > 0$, $\tilde e'(b) \le 0$ and $\tilde s'(b) \le 0$ on $B$. For $b \in B$ where $\pi(\tilde e(b)) < 1$, the elasticity of unemployment is
 
 $$\varepsilon_{1-\pi, b} = \frac{d(1 - \pi(\tilde e(b)))}{db}\,\frac{b}{1 - \pi(\tilde e(b))},$$
 

@@ -8,7 +8,7 @@ equilibrium and social welfare $SW = l\,\Delta U^h + V(c^u) - \psi(e)$; the budg
 $c^e = U^{-1}(V(c^u) + \Delta U^h)$. Redefine $\phi$ by $1/\phi = l/U'(c^e) + (1 - l)/U'(c^h)$ and $\varepsilon^m$, $\varepsilon^M$, $\varepsilon^f$ with $\Delta U^h$ in place of $\Delta U$.
 Suppose that $h^s$ is continuous near $c^u$ and differentiable at $c^u$, that $c^h$ lies in the interval $J$ on which $U$ is a differentiable
 bijection with $U' > 0$, and that the hypotheses of [the optimal replacement rate](../optimal-replacement-rate-in-a-matching-model/optimal-replacement-rate-is-baily-chetty-plus-a-correction.md) hold for this model at $\Delta U^{h*}$ (with $\Delta U^h$ in place
-of $\Delta U$ and the hypotheses on $U$ at $c^u$ replaced by those on $V$ below). Then
+of $\Delta U$ and the hypotheses on $U$ at $c^u$ replaced by $V$ being strictly increasing and continuous near $c^u$ and differentiable at $c^u$ with $V'(c^u) = U'(c^h) > 0$, as established in the proof). Then
 
 $$R = \frac{l}{\varepsilon^m}\,\frac{\Delta U^h}{w}\Big[\frac{1}{U'(c^e)} - \frac{1}{U'(c^h)}\Big] + \Big[1 - \frac{\varepsilon^M}{\varepsilon^m}\Big]\frac{1}{1 + \varepsilon^f}\Big[\frac{\Delta U^h}{\phi\,w} + (1 + \varepsilon^f)\,R - \frac{\eta}{1 - \eta}\,\tau(\theta)\Big].$$
 

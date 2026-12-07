@@ -12,8 +12,8 @@ optimal.
 ## Statements
 
 - [Earnings and bunching at a convex kink](earnings-and-bunching-at-a-convex-kink.md)
-- [Bunching at a small kink](bunching-at-a-small-kink.md)
-- [Earnings choice with isoelastic quasilinear utility](earnings-choice-with-isoelastic-quasilinear-utility.md)
+- [Bunching at a small kink](bunching-at-a-small-kink.md): first-order small-kink limit of the bunching formula
+- [Earnings choice with isoelastic quasilinear utility](earnings-choice-with-isoelastic-quasilinear-utility.md): model definition
 
 ## Sources
 

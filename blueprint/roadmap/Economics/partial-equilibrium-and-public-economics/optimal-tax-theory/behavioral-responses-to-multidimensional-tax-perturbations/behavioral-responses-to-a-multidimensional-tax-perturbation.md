@@ -62,6 +62,6 @@ $\nabla R = e_j$ and $R(\mathbf X(\mathbf w)) = 0$; and the general formula is l
 
 ## Sources
 
-- Kevin Spiritus, Étienne Lehmann, Sander Renes and Floris T. Zoutman, "Optimal taxation with multiple incomes and types", *Theoretical Economics* 20(2) (2025), 543–581, <https://doi.org/10.3982/TE5479>, Section 3.1: the perturbed program (7), the first-order conditions (8), Assumption 1 and equation (9), with the
+- Kevin Spiritus, Étienne Lehmann, Sander Renes and Floris T. Zoutman, "Optimal taxation with multiple incomes and types", *Theoretical Economics* 20(2) (2025), 543–581, <https://doi.org/10.3982/TE5479>, Section 3: the perturbed program (7), the first-order conditions (8), Assumption 1 and equation (9), with the
   derivation in Appendix A.2. The convergence of the global maximizer as $t \to 0$ and its first-order conditions for $t$ near $0$, which the
   source describes as households updating their choices so that (8) remains satisfied, are stated as hypotheses.

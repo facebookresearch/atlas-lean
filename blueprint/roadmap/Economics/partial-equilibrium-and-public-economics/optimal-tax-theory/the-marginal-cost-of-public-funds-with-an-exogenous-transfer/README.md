@@ -2,7 +2,7 @@
 
 When the lump-sum transfer is not optimized, the Diamond marginal cost of public funds of the income tax equals one minus its
 distributional characteristic over one minus its marginal excess burden, and it multiplies the cost of the public good in the modified
-Samuelson rule; it can be above or below one.
+Samuelson rule.
 
 ## Idea
 

@@ -41,5 +41,5 @@ with $\bar Z_{G_0} = 0$ and $t = -s$, $e\,(1 + \bar G_{G_0}) = 1 + s\,\bar G_{G_
 
 ## Sources
 
-- Emmanuel Saez, "The optimal treatment of tax expenditures", *Journal of Public Economics* 88(12) (2004), 2657–2684, <https://doi.org/10.1016/j.jpubeco.2003.11.002>, Section 3.2.1, the first-order condition (19), Proposition 2 (equations (20)–(21)) and its proof. The page derives (19) from
+- Emmanuel Saez, "The optimal treatment of tax expenditures", *Journal of Public Economics* 88(12) (2004), 2657–2684, <https://doi.org/10.1016/j.jpubeco.2003.09.004>, Section 3.2.1, the first-order condition (19), Proposition 2 (equations (20)–(21)) and its proof. The page derives (19) from
   the conditions for $s$ and $t$ along $t = -s$, and defines $e_Y$ along that path.

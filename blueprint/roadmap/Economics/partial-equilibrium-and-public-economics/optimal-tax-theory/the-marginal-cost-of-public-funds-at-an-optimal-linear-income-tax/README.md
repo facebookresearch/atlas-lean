@@ -13,9 +13,9 @@ away from one only at a policy that is not optimal.
 ## Statements
 
 - [The marginal cost of public funds is one at an optimal linear income tax](marginal-cost-of-public-funds-is-one-at-an-optimal-linear-income-tax.md)
-- [The Samuelson rule holds with quasilinear separable utility](the-samuelson-rule-holds-with-quasilinear-separable-utility.md)
-- [The marginal excess burden of the income tax](marginal-excess-burden-of-the-income-tax.md)
-- [The standard marginal cost of public funds at the optimum](the-standard-marginal-cost-of-public-funds-at-the-optimum.md)
+- [The Samuelson rule holds with quasilinear separable utility](the-samuelson-rule-holds-with-quasilinear-separable-utility.md): special case with no income effects on labor supply
+- [The marginal excess burden of the income tax](marginal-excess-burden-of-the-income-tax.md): definition used in the main statement
+- [The standard marginal cost of public funds at the optimum](the-standard-marginal-cost-of-public-funds-at-the-optimum.md): alternative definition compared with the Diamond MCPF in the source
 
 ## Sources
 

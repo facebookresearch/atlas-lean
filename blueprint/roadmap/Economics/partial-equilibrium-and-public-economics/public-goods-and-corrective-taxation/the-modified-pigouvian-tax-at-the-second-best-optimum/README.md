@@ -14,9 +14,9 @@ distributional effects, not through a marginal cost of public funds.
 ## Statements
 
 - [The modified Pigouvian tax at the second-best optimum](the-modified-pigouvian-tax-at-the-second-best-optimum.md)
-- [Tax rules when the transfer is not optimized](tax-rules-when-the-transfer-is-not-optimized.md)
-- [The Pigouvian tax when welfare weights are equal](the-pigouvian-tax-when-welfare-weights-are-equal.md)
-- [The Pigouvian tax with homothetic consumption and no income effects](the-pigouvian-tax-with-homothetic-consumption-and-no-income-effects.md)
+- [Tax rules when the transfer is not optimized](tax-rules-when-the-transfer-is-not-optimized.md): variant without the lump-sum transfer optimality condition
+- [The Pigouvian tax when welfare weights are equal](the-pigouvian-tax-when-welfare-weights-are-equal.md): special case of uniform social welfare weights
+- [The Pigouvian tax with homothetic consumption and no income effects](the-pigouvian-tax-with-homothetic-consumption-and-no-income-effects.md): special case under homothetic preferences
 
 ## Sources
 

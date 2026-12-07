@@ -22,8 +22,7 @@ citizen's report does not move the public history); condition 2 is item 1 of
 
 *Politician on the path.* Since $v' > 0$, $v$ is increasing by the [mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md), and $v(0) = 0$, so $v \ge 0$. A politician
 who follows the plan from date $t$ on is never replaced and gets $\sum_{s \ge 0} \delta^s v(x_{t+s})$. Deviating at stage 4 of date $t$ gives at most
-$v(F(K_t, L_t))$ at date $t$ and nothing later, because he is replaced. Offering a different submechanism, or a different rent, takes the
-public history off the path; the citizens then send $z^\emptyset$, so labour is $0$ and output is $F(K_t, 0) = 0$, and he is replaced, so he gets $0$.
+$v(F(K_t, L_t))$ at date $t$ and nothing later, because he is replaced. Offering a different submechanism $\tilde M_t \ne M_t$ at stage 1 leads the citizens to send $z^\emptyset$ within date $t$, so labour is $0$, output is $F(K_t, 0) = 0$, and he is replaced, getting $0$. Choosing a different rent $\tilde x_t$ at stage 4 gives $v(\tilde x_t) \le v(F(K_t, L_t))$ at date $t$ and nothing afterwards, because he is replaced.
 By condition 2 and $v \ge 0$, no deviation pays.
 
 *Politicians off the path.* Once the public history is off the path, the citizens send $z^\emptyset$ at every later report, so output is $0$ at

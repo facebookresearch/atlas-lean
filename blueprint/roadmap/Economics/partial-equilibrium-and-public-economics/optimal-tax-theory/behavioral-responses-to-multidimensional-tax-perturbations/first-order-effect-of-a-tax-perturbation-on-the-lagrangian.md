@@ -57,5 +57,5 @@ and at $t = 0$ its derivative is the integrand computed above; with the stated m
 
 ## Sources
 
-- Kevin Spiritus, Étienne Lehmann, Sander Renes and Floris T. Zoutman, "Optimal taxation with multiple incomes and types", *Theoretical Economics* 20(2) (2025), 543–581, <https://doi.org/10.3982/TE5479>, Section 3.1: the perturbed Lagrangian (10) and equation (11), with its derivation in Appendix A.3. The measurability
+- Kevin Spiritus, Étienne Lehmann, Sander Renes and Floris T. Zoutman, "Optimal taxation with multiple incomes and types", *Theoretical Economics* 20(2) (2025), 543–581, <https://doi.org/10.3982/TE5479>, Section 3: the perturbed Lagrangian (10) and equation (11), with its derivation in Appendix A.3. The measurability
   and the integrable bound on the $t$-derivative, which the source uses without stating, are hypotheses here.

@@ -29,8 +29,11 @@ $p a + (1 - p) b > u'(c_t)$.
 
 ## Proof depends on
 
-None beyond the model; the proof uses the source's Proposition 1 (part 2) and its comparison $c > x$ at an optimum, and an elementary inequality
-between the arithmetic and harmonic means of two positive numbers.
+None yet linked: the proof uses Proposition 1 (part 2) of Golosov and Tsyvinski (2006) (the inverse Euler equation and $c_{t+1} > x^{t+1}_{t+1}$ at an interior optimum of (P)), which is not yet a page in the graph.
+
+## Expansion
+
+- Add a planned page stating Golosov and Tsyvinski (JPE 114(2), 2006), Section III, Proposition 1 (part 2) — the inverse Euler equation $\frac{1}{u'(c_t)} = \frac{p_{t+1}}{u'(c_{t+1})} + \frac{1 - p_{t+1}}{u'(x^{t+1}_{t+1})}$ and $c_{t+1} > x^{t+1}_{t+1}$ at an interior optimum of (P) — and link it under `## Proof depends on`.
 
 ## Sources
 

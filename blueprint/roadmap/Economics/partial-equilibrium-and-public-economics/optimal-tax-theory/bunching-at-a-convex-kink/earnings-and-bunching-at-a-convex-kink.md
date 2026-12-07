@@ -42,7 +42,8 @@ $h_0$.
 
 ## Proof depends on
 
-None beyond the model; the proof compares one-sided derivatives of a concave function.
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Sources
 
@@ -53,4 +54,4 @@ None beyond the model; the proof compares one-sided derivatives of a concave fun
 
     are not stated here;
     part 3 is the exact identity they approximate.
-    Version read: the published article (header "American Economic Journal: Economic Policy 2 (August 2010): 180–212", with the DOI); the bank also holds a 2009 accepted manuscript of the same work, not used here.
+    Version read: the published article (header "American Economic Journal: Economic Policy 2 (August 2010): 180–212", with the DOI).

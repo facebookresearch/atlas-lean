@@ -13,7 +13,7 @@ into a corrective part and a redistributive part: contributions concentrated amo
 ## Statements
 
 - [Optimal tax rates on earnings and contributions](optimal-tax-rates-on-earnings-and-contributions.md)
-- [The optimal tax rate on taxable income with deductible contributions](optimal-tax-rate-on-taxable-income-with-deductible-contributions.md)
+- [The optimal tax rate on taxable income with deductible contributions](optimal-tax-rate-on-taxable-income-with-deductible-contributions.md): special case with deductible contributions ($t = -s$)
 
 ## Sources
 

@@ -23,4 +23,4 @@ None: a definition has no proof.
 
 - Emmanuel Saez, "Do Taxpayers Bunch at Kink Points?", *American Economic Journal: Economic Policy* 2(3) (2010), 180–212, <https://doi.org/10.1257/pol.2.3.180>, Section I.B (the quasilinear isoelastic utility, the linear budget and the kinked budget with rates $t_0 < t_1$ above
   $z^*$, and the earnings distribution $H_0$ under $t_0$).
-  Version read: the published article (header "American Economic Journal: Economic Policy 2 (August 2010): 180–212", with the DOI); the bank also holds a 2009 accepted manuscript of the same work, not used here.
+  Version read: the published article (header "American Economic Journal: Economic Policy 2 (August 2010): 180–212", with the DOI).

@@ -26,6 +26,6 @@ None: a definition has no proof.
 
 ## Sources
 
-- Raj Chetty and Emmanuel Saez, "Optimal Taxation and Social Insurance with Endogenous Private Insurance", *American Economic Journal: Economic Policy* 2(2) (2010), 85–114, <https://doi.org/10.1257/pol.2.2.85>, Section I.A (the hidden-skill model, (1) and the utility (2)), Section I.B (the single-insurer program (3)) and Section I.C (the
+- Raj Chetty and Emmanuel Saez, "Optimal Taxation and Social Insurance with Endogenous Private Insurance", *American Economic Journal: Economic Policy* 2(2) (2010), 85–114, <https://doi.org/10.1257/pol.2.2.85>, Section II.A (the hidden-skill model, (1) and the utility (2)), Section II.B (the single-insurer program (3)) and Section II.C (the
   layered private and public contracts, the total tax rate, the crowd-out rate and the elasticity before Proposition 1). The differentiability and positivity of $\bar z$, $\bar w$, $1 - m$, $1 - \tau$ and $1 - t$ are added so
   that the elasticities and the crowd-out rate are defined.
