@@ -48,8 +48,7 @@ is therefore one.
 `A` and `p` specify which parameters are available, rather than fixing their values in the
 realization. In particular, cancellation between a self-link and an intrinsic pole does not
 remove the available diagonal parameter. No positivity assumption on `p` is required.
-The hypothesis `0 < N` makes explicit the nonempty-network condition: a system with no states
-needs no inputs.
+The hypothesis `0 < N` makes explicit the nonempty-network condition.
 
 Source: N. J. Cowan, E. J. Chastain, D. A. Vilhena, J. S. Freudenberg, C. T. Bergstrom,
 "Nodal dynamics, not degree distributions, determine the structural controllability of complex
