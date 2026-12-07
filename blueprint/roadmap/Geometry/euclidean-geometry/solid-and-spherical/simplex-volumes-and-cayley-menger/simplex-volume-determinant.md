@@ -10,11 +10,13 @@ where the matrix has the column vectors $p_i - p_0$. Both sides vanish exactly w
 
 The convex hull is the image of the standard simplex $\{x \in \mathbb{R}^n : x_i \ge 0,\ \sum_i x_i \le 1\}$ under the affine map $x \mapsto p_0 + \sum_i x_i (p_i - p_0)$; Lebesgue measure scales by the absolute value of the determinant of the linear part ([MeasureTheory.Measure.addHaar_image_linearMap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean#L297 "MeasureTheory.Measure.addHaar_image_linearMap")), and the standard simplex has volume $1/n!$, since the cross-polytope $\{x : \sum_i \lvert x_i \rvert \le 1\}$ of volume $2^n/n!$ is the union of its $2^n$ reflected copies, one in each orthant, meeting in null sets.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The statement uses only Lebesgue measure, convex hulls and determinants on $\mathbb{R}^n$.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Volume of the cross-polytope](../../../../MeasureTheory/lebesgue-measure/volumes-of-polytopes/cross-polytope/volume-coordinate-cross-polytope.md): the volume $1/n!$ of the standard simplex.
 

@@ -191525,6 +191525,7 @@
 "WantedExt.Geometry.MixtilinearTouchChordWanted.incenter_eq_midpoint_mixtilinear_touch_chord": "dca248bffbfa322f",
 "WantedExt.Geometry.OrderedUnorderedUnitDistancesWanted.ordered_unit_distance_count": "be0935f5045fc1bf",
 "WantedExt.Geometry.PlaneUnitDistance.exists_seven_coloring": "cc9f623d72200ff5",
+"WantedExt.Geometry.SimplexVolumeDeterminantWanted.volume_convexHull_eq_abs_det": "09f08a89ff395462",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.IsSurfaceChart": "24d8976926069950",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.affineTangentPlane": "f2780280757d411d",
 "WantedExt.Geometry.SurfaceTangentPlaneWanted.chartPartialU": "6e382ba59fb81e0d",
