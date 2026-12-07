@@ -30,9 +30,12 @@ Both estimates use the strict edge threshold, not a classification of the equali
 ## References
 
 * K. Chen and J. Ma, *A problem of Erdős and Hajnal on paths with equal-degree endpoints*,
-  Theorem 2, Lemma 4 and the partition in (19), https://arxiv.org/abs/2503.19569.
+  J. Combin. Theory Ser. B 179 (2026), 1–18, https://doi.org/10.1016/j.jctb.2026.01.006;
+  Theorem 2, Lemma 4 and the partition in (19) (numbering as in arXiv:2503.19569v1),
+  https://arxiv.org/abs/2503.19569.
 * Z. Liu and Q. Zeng, *A complement of the Erdős-Hajnal problem on paths with equal-degree
-  endpoints*, §2, https://arxiv.org/abs/2505.00523v2.
+  endpoints*, arXiv:2505.00523v2 (an unrefereed preprint), §2,
+  https://arxiv.org/abs/2505.00523v2.
 -/
 
 namespace MathlibExt.GraphTheory.EqualDegreePathThreeErdosProblem816Wanted
@@ -386,16 +389,17 @@ private theorem repeated_peak {V : Type*} [Fintype V] (G : SimpleGraph V) {u v :
     have he' := Nat.mul_le_mul_left x (show x-1 ≤ d by omega)
     nlinarith [congrArg (fun j => j*d) hsize]
 
-/-- Erdős Problem 816 in the range proved by Chen and Ma: for every `n ≥ 600`, every simple graph
-on `2n + 1` vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree
-joined by a simple path of length exactly three. -/
+/-- Erdős Problem 816 in the range proved by Chen and Ma (J. Combin. Theory Ser. B 179 (2026),
+1–18): for every `n ≥ 600`, every simple graph on `2n + 1` vertices with at least `n² + n + 1`
+edges has two distinct vertices of equal degree joined by a simple path of length exactly three. -/
 @[expose] public def equalDegreePathThree : Prop :=
   ∀ n : ℕ, 600 ≤ n → ∀ G : SimpleGraph (Fin (2 * n + 1)), n ^ 2 + n + 1 ≤ G.edgeSet.ncard →
     HasEqualDegreePathThree G
 
-/-- **Erdős Problem 816 for every `n ≥ 2`** (Liu and Zeng, Theorem 1.3): every simple graph on
-`2n + 1` vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined
-by a simple path of length exactly three. -/
+/-- **Erdős Problem 816 for every `n ≥ 2`**: every simple graph on `2n + 1` vertices with at least
+`n² + n + 1` edges has two distinct vertices of equal degree joined by a simple path of length
+exactly three. This is the edge threshold of Liu and Zeng's Theorem 1.3, as their abstract states
+it for all `n ≥ 2`. The source is an unrefereed preprint. -/
 public theorem hasEqualDegreePathThree_of_two_le {n : ℕ} (hn : 2 ≤ n)
     (G : SimpleGraph (Fin (2 * n + 1))) (hE : n ^ 2 + n + 1 ≤ G.edgeSet.ncard) :
     HasEqualDegreePathThree G := by
@@ -429,10 +433,12 @@ public theorem hasEqualDegreePathThree_of_two_le {n : ℕ} (hn : 2 ≤ n)
   have htot := sum_erase_add univ (fun w => G.degree w) (mem_univ u)
   nlinarith
 
-/-- Consequence of Chen and Ma's Theorem 2: for every `n ≥ 600`, every simple graph on `2n + 1`
-vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined by a
-simple path of length exactly three. Liu and Zeng's Theorem 1.3 extends the extremal classification
-to `n ≥ 2`; `hasEqualDegreePathThree_of_two_le` proves the statement in that range. -/
+/-- Consequence of Chen and Ma's Theorem 2 (J. Combin. Theory Ser. B 179 (2026), 1–18; numbering as
+in arXiv:2503.19569v1): for every `n ≥ 600`, every simple graph on `2n + 1` vertices with at least
+`n² + n + 1` edges has two distinct vertices of equal degree joined by a simple path of length
+exactly three. Liu and Zeng's Theorem 1.3 gives this edge threshold for every `n ≥ 2`;
+`hasEqualDegreePathThree_of_two_le` states it in that range. Liu and Zeng's paper is an unrefereed
+preprint. -/
 public theorem equalDegreePathThree_holds : equalDegreePathThree := by
   intro n hn G hE
   exact hasEqualDegreePathThree_of_two_le (by omega) G hE

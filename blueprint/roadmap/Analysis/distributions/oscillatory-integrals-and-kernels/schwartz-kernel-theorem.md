@@ -10,14 +10,16 @@ $$
 
 defines a continuous linear operator $A_K \colon C_c^\infty(Y) \to \mathcal{D}'(X)$ by setting $\langle A_K \psi, \varphi \rangle$ equal to $\langle K, \varphi \otimes \psi \rangle$ for all $\varphi \in C_c^\infty(X)$ and $\psi \in C_c^\infty(Y)$.
 
-**Theorem.** The correspondence $K \mapsto A_K$ is a linear bijection between $\mathcal{D}'(X \times Y)$ and the space of continuous linear maps $C_c^\infty(Y) \to \mathcal{D}'(X)$. Moreover, $K$ lies in $C^\infty(X \times Y)$ if and only if $A_K$ extends to a continuous linear operator $\mathcal{E}'(Y) \to C^\infty(X)$. An operator $A_K$ is *properly supported* if both coordinate projections $\pi_X, \pi_Y$ restricted to $\operatorname{supp}(K) \subseteq X \times Y$ are proper maps; every properly supported operator maps $C_c^\infty(Y)$ into $\mathcal{E}'(X)$.
+**Theorem.** The correspondence $K \mapsto A_K$ is a linear bijection between $\mathcal{D}'(X \times Y)$ and the space of continuous linear maps $C_c^\infty(Y) \to \mathcal{D}'(X)$. Moreover, $K$ lies in $C^\infty(X \times Y)$ if and only if $A_K$ extends to a linear operator $\mathcal{E}'(Y) \to C^\infty(X)$ that is sequentially continuous for weak convergence in $\mathcal{E}'(Y)$. An operator $A_K$ is *properly supported* if both coordinate projections $\pi_X, \pi_Y$ restricted to $\operatorname{supp}(K) \subseteq X \times Y$ are proper maps; every properly supported operator maps $C_c^\infty(Y)$ into $\mathcal{E}'(X)$.
 
 ## Depends on
 
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
+- [Compactly supported distributions and finite order](compactly-supported-distributions.md)
 
 ## Proof depends on
 
+- [Compactly supported distributions and finite order](compactly-supported-distributions.md)
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)

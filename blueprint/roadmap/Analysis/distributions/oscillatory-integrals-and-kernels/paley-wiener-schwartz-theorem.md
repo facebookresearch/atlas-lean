@@ -1,16 +1,10 @@
 # Paley–Wiener–Schwartz theorem
 
-Fix $n \ge 1$, a radius $R > 0$, and the Fourier–Laplace convention $\hat{u}(\zeta) = \langle u_x, e^{-i x \cdot \zeta} \rangle$ (related to the $2\pi$-normalized transform by $\zeta = 2\pi w$). The Paley–Wiener–Schwartz theorem characterizes $\mathcal{E}'(\mathbb{R}^n)$ and $C_c^\infty(\mathbb{R}^n)$ by exponential-type bounds on $\hat{u}$.
+Fix $n \ge 1$, a radius $R > 0$, and the Fourier–Laplace convention $\hat{u}(\zeta) = \langle u_x, e^{-i x \cdot \zeta} \rangle$ (related to the $2\pi$-normalized transform by $\zeta = 2\pi w$). The Paley–Wiener–Schwartz theorem characterizes $\mathcal{E}'(\mathbb{R}^n)$ by exponential-type bounds on $\hat{u}$; the smooth case is the linked Paley–Wiener theorem on a real vector space.
 
 Let $B_R = \{x \in \mathbb{R}^n : |x| \le R\}$ denote the closed Euclidean ball of radius $R$.
 
-1. **Smooth case.** An entire holomorphic function $U \colon \mathbb{C}^n \to \mathbb{C}$ is the Fourier–Laplace transform of a function $u \in C_c^\infty(\mathbb{R}^n)$ with $\operatorname{supp}(u) \subseteq B_R$ if and only if for every integer $N \ge 0$ there exists a constant $C_N \ge 0$ such that
-
-$$
-|U(\zeta)| \le C_N (1 + |\zeta|)^{-N} e^{R |\operatorname{Im} \zeta|} \qquad \text{for all } \zeta \in \mathbb{C}^n.
-$$
-
-2. **Distributional case.** An entire holomorphic function $U \colon \mathbb{C}^n \to \mathbb{C}$ is the Fourier–Laplace transform of a distribution $u \in \mathcal{E}'(\mathbb{R}^n)$ with $\operatorname{supp}(u) \subseteq B_R$ if and only if there exist an integer $M \ge 0$ and a constant $C \ge 0$ such that
+**Theorem (distributional case).** An entire holomorphic function $U \colon \mathbb{C}^n \to \mathbb{C}$ is the Fourier–Laplace transform of a distribution $u \in \mathcal{E}'(\mathbb{R}^n)$ with $\operatorname{supp}(u) \subseteq B_R$ if and only if there exist an integer $M \ge 0$ and a constant $C \ge 0$ such that
 
 $$
 |U(\zeta)| \le C (1 + |\zeta|)^{M} e^{R |\operatorname{Im} \zeta|} \qquad \text{for all } \zeta \in \mathbb{C}^n.
@@ -25,6 +19,7 @@ In the distributional direction, if $u \in \mathcal{E}'(\mathbb{R}^n)$ has order
 
 ## Proof depends on
 
+- [Paley–Wiener theorem on a real vector space](../../harmonic-analysis/fourier-transform/paley-wiener-theorem-on-a-real-vector-space.md)
 - [Compactly supported distributions and finite order](compactly-supported-distributions.md)
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)

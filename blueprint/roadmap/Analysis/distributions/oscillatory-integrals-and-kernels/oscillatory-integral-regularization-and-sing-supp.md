@@ -13,12 +13,14 @@ S_\varphi = \{x \in U : \exists \theta \in \mathbb{R}^N \setminus \{0\},\ (x, \t
 $$
 
 1. **Existence and order.** For every $a \in S^m_{\rho,\delta}(U \times \mathbb{R}^N)$ and $u \in C_c^\infty(U)$, the regularized limit defining $\langle I_\varphi(a), u \rangle$ exists, is independent of the choice of $\chi \in \mathcal{S}(\mathbb{R}^N)$ with $\chi(0) = 1$, and defines a distribution $I_\varphi(a) \in \mathcal{D}'(U)$ of order at most $k$ for any integer $k \ge 0$ satisfying $m - k \min(\rho, 1 - \delta) < -N$.
+
 2. **Continuity.** The map $a \mapsto I_\varphi(a)$ is continuous from $S^m_{\rho,\delta}(U \times \mathbb{R}^N)$ (with its Fréchet topology) into $\mathcal{D}'(U)$, and agrees with the Lebesgue integral $\int_{\mathbb{R}^N} e^{i\varphi(x,\theta)} a(x,\theta)\,d\theta$ whenever $m < -N$.
+
 3. **Singular support bound.** The singular support of $I_\varphi(a)$ satisfies
 
-$$
-\operatorname{sing\,supp}(I_\varphi(a)) \subseteq S_\varphi.
-$$
+    $$
+    \operatorname{sing\,supp}(I_\varphi(a)) \subseteq S_\varphi.
+    $$
 
 ## Depends on
 
