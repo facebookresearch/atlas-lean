@@ -32,3 +32,5 @@
 - [Input Vars extract subset](input-vars-extract-subset.md)
 - [Extract correct](extract-correct.md)
 - [Extract spec](extract-spec.md)
+- [Clausal Proof Certificates](clausal-proof-certificates/README.md)
+- [Pseudo-Boolean Proof Logging](pseudo-boolean-proof-logging/README.md)

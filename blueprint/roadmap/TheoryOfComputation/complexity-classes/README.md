@@ -27,3 +27,4 @@ Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, 
 - [Catalytic space, tree evaluation and treewidth](catalytic-space-and-tree-evaluation/README.md)
 - [TFNP hierarchies and range avoidance](tfnp-hierarchies-and-avoidance/README.md)
 - [Weisfeiler–Leman complexity](weisfeiler-leman-complexity/README.md)
+- [Structural complexity](structural-complexity/README.md)

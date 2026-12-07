@@ -9,3 +9,5 @@
 - [Structure of Statistical Zero Knowledge](statistical-zero-knowledge-structure/README.md)
 - [Two-player quantum parallel repetition](two-player-quantum-parallel-repetition/README.md)
 - [Multi-Prover Interactive Proofs (MIP = NEXP) and PCP Bridges](multiprover-interactive-proofs-mip-equals-nexp/README.md)
+- [Variants of Interactive Proofs: Deterministic, Multi-Prover, Delegation, Debate](interactive-proof-variants/README.md)
+- [Arithmetization of Quantified Boolean Formulas](arithmetization-of-quantified-boolean-formulas/README.md)

@@ -29,3 +29,4 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Word-size modular arithmetic and number-theoretic transforms](word-size-modular-arithmetic-and-ntt/README.md)
 - [Orbit-finite linear programming](orbit-finite-linear-programming/README.md)
 - [Smoothed Analysis of the Simplex Method](smoothed-analysis-of-the-simplex-method/README.md)
+- [Fast Zeta Transforms and Subset Convolution](fast-zeta-transform-and-subset-convolution/README.md)

@@ -15,3 +15,7 @@ Representations of collections with their invariants, operations and costs (wors
 - [Boolean Dynamic Lower Bounds and the Multiphase Problem](boolean-dynamic-lower-bounds-and-multiphase/README.md)
 - [Cell Sampling and Super-Logarithmic Lower Bounds](cell-sampling-and-range-counting-lower-bounds/README.md)
 - [Information-Transfer Lower Bounds for Dynamic Problems](dynamic-information-transfer-lower-bounds/README.md)
+- [Cell-Probe Complexity](cell-probe-complexity/README.md)
+- [Cell-Probe Lower Bounds for Dynamic Succinct Dictionaries](succinct-dictionary-lower-bounds/README.md)
+- [Data-Structure Interfaces, Refinement and Resource Certificates](data-structure-interfaces-and-refinement/README.md)
+- [Graph Representations](graph-representations/README.md)

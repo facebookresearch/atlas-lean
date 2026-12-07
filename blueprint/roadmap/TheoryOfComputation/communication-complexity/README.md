@@ -9,6 +9,14 @@ Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fo
 - [Equality Lower Bounds and Randomized Separation](equality-lower-bounds-and-randomized-separation/README.md)
 - [Streaming, Sketching, and Sublinear Complexity](streaming-sketching-and-sublinear-complexity/README.md)
 - [Asymmetric Communication and Static Data-Structure Lower Bounds](asymmetric-communication-and-static-data-structures/README.md)
+- [Discrepancy, Corruption and Sign-Rank](discrepancy-corruption-and-sign-rank/README.md)
+- [Nondeterministic Covers, Extension Complexity and Information Cost](nondeterministic-covers-and-information-cost/README.md)
+- [Number-on-Forehead Multiparty Communication](number-on-forehead-protocols/README.md)
+- [Query-to-Communication Lifting](query-to-communication-lifting/README.md)
+- [Randomized Decision Trees and Query Lower Bounds](randomized-decision-trees/README.md)
+- [Rectangle Partitions and Deterministic Communication Bounds](rectangle-partitions-and-deterministic-bounds/README.md)
+- [Sensitivity, Certificates and Degree](sensitivity-certificates-and-degree/README.md)
+- [Structure of Decision Trees](decision-tree-structure/README.md)
 
 ## Related topics
 

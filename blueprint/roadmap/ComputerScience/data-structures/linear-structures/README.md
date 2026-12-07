@@ -14,3 +14,5 @@ Sequential containers and their amortized costs: linked lists (singly, doubly, s
 - [Two-list queue](two-list-queue/README.md)
 - [Ropes](ropes/README.md)
 - [Online List Labeling](online-list-labeling/README.md)
+- [Dynamic Arrays, Stacks and Queues with Cost Certificates](word-ram-dynamic-arrays-and-stacks/README.md)
+- [Retroactive Data Structures](retroactive-data-structures/README.md)

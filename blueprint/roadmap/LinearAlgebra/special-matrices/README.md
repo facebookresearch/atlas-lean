@@ -90,3 +90,4 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Phasing removes the sign of a vector](phase-by-neg.md)
 - [Phasing preserves eigenvectors](mul-vec-phase-by.md)
 - [Phasing keeps nonzero vectors nonzero](phase-by-ne-zero.md)
+- [Structured Matrices in Complexity Theory](structured-matrices-in-complexity/README.md)

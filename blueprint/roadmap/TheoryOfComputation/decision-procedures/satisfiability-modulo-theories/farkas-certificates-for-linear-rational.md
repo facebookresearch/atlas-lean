@@ -5,6 +5,7 @@ Let $A \in \mathbb{Q}^{m \times n}$ and $b \in \mathbb{Q}^m$. The system $Ax \le
 ## Proof depends on
 
 - [Fourier–Motzkin elimination](fouriermotzkin-elimination.md)
+- [Farkas' lemma over linearly ordered fields](../../../LinearAlgebra/matrix-algebra/linear-inequality-systems-over-ordered-fields/farkas-lemma-over-ordered-fields.md)
 - [Soundness of Farkas certificates](../../../Logic/not-yet-classified/part-03/farkas-infeasible.md)
 
 ## Sources

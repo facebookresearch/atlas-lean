@@ -43,3 +43,5 @@ undecidable. Boolean weights give back finite automata and [Kleene's theorem](..
 - [Value of a functional automaton](quant-lang-eq-run-value.md)
 - [Value of a word with an accepting run](run-value-le-quant-lang.md)
 - [Terminated words](terminated-of-is-accepting-run.md)
+- [Rational series of bounded dimension](rational-series-linear-representations.md)
+- [Closure of rational series with dimension bounds](rational-series-closure-bounds.md)

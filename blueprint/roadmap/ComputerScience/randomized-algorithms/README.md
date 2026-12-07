@@ -28,3 +28,4 @@ Algorithms whose identity is their use of randomness or whose analysis averages 
 - [Planted Clique Recovery](planted-clique-recovery/README.md)
 - [Random Strings, Sign Sums and Fingerprints](random-strings-and-fingerprints/README.md)
 - [Sketching, Streaming and Sublinear Algorithms](sketching-streaming-and-sublinear-algorithms/README.md)
+- [Limited Independence, Streaming and Distribution Testing](limited-independence-streaming-and-distribution-testing/README.md)

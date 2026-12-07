@@ -25,3 +25,4 @@ Determinant expansions and identities, determinants of special products and expo
 - [The determinant of a matrix with differentiable entries is differentiable](matrix-det.md)
 - [Has Deriv At nonsing Inv curve](has-deriv-at-nonsing-inv-curve.md)
 - [Has Deriv At log Det curve](has-deriv-at-log-det-curve.md)
+- [Determinant Identities for Complexity Theory](determinant-identities-for-complexity/README.md)

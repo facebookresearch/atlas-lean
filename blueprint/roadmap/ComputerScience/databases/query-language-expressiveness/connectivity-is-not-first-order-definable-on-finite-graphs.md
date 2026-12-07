@@ -9,8 +9,9 @@ algebra expression computes the transitive closure of a binary relation on all f
 
 ## Proof depends on
 
-- [Codd's theorem: safe-range calculus equals relational algebra](../relational-calculus/codd-s-theorem-safe-range-calculus-equals-relational-algebra.md)
 - [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)
+- [Connectivity is not first-order definable even on large graphs](../../../TheoryOfComputation/descriptive-complexity/first-order-non-definability/connectivity-not-definable-on-large-graphs.md)
+- [Codd's theorem: safe-range calculus equals relational algebra](../relational-calculus/codd-s-theorem-safe-range-calculus-equals-relational-algebra.md)
 
 ## Sources
 

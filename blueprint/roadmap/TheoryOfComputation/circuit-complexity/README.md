@@ -31,3 +31,7 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Circuit lower bounds by failure frequency](circuit-lower-bounds-by-failure-frequency/README.md)
 
 - [Non-trivial circuit analysis](non-trivial-circuit-analysis/README.md)
+- [Hardness Amplification for Circuits](hardness-amplification-for-circuits/README.md)
+- [Monotone Circuit Complexity](monotone-circuit-complexity/README.md)
+- [Parallel Circuit Hierarchies](parallel-circuit-hierarchies/README.md)
+- [Circuit Models, Synthesis and Lower Bounds](circuit-models-synthesis-and-lower-bounds/README.md)

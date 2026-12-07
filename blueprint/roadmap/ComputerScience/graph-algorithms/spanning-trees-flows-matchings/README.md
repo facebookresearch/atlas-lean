@@ -29,3 +29,4 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 - [The Auction Algorithm for Assignment](auction-algorithm-for-assignment/README.md)
 - [Fixed-value flow rerouting](fixed-value-flow-rerouting/README.md)
 - [Almost-Linear Flows, Cuts and Dynamic Matching](almost-linear-flows-cuts-and-dynamic-matching/README.md)
+- [Edge CSPs over Even Delta-Matroids](edge-csps-over-even-delta-matroids/README.md)

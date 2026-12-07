@@ -26,3 +26,5 @@ Ordered dictionaries: binary search trees and their balanced variants (AVL, red-
 - [Tango Trees and O(log log n)-Competitive BSTs](tango-trees-and-loglog-competitive-bsts/README.md)
 - [The Geometric View of Binary Search Tree Access](geometric-view-of-bst-access/README.md)
 - [Wilber's Interleave and Funnel Lower Bounds](wilber-and-funnel-lower-bounds/README.md)
+- [B+-Trees](b-plus-trees/README.md)
+- [Cost Models for B-Tree Operations](b-tree-cost-models/README.md)
