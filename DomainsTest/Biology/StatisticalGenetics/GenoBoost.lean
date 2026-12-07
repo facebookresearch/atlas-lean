@@ -16,12 +16,12 @@ import Mathlib.Tactic.NormNum
 At log-odds `0` the working responses are `2` and `-2` and the weight is `1/4`. For the class
 sums `W = (1, 2, 3)` and `U = (1, 1, 1)`, the additive intercept and slope are `9/10` and
 `-3/10`. Three individuals of unit weight with genotypes `0, 1, 2` and responses `0, 1, 2` have
-the class sums `W = (1, 1, 1)` and `U = (0, 1, 2)`, and the additive fit `c = 0`, `α = 1`; with
-the responses `0, 1, 0` the additive fit is `c = 1/3`, `α = 0`, and the class means
-`0, 1, 0` fit exactly. For one individual with genotype `1`, `W₀ W₁ + W₁ W₂ + 4 W₀ W₂ = 0`, and
-the additive formulas, read with `x / 0 = 0`, give a score with a larger loss than another
-additive score. The first clause of `genoBoost_step` gives the working response of a case at
-log-odds `0`, and the boosting update adds the scaled score. -/
+the class sums `W = (1, 1, 1)` and `U = (0, 1, 2)`, and the additive fit `c = 0`, `α = 1`; for
+`W = (1, 1, 1)` and `U = (0, 1, 0)` the additive fit is `c = 1/3`, `α = 0`. For such individuals,
+both minimizer theorems apply. For one individual with genotype `1`,
+`W₀ W₁ + W₁ W₂ + 4 W₀ W₂ = 0`, and the additive formulas, read with `x / 0 = 0`, give a score with
+a larger loss than another additive score. The first clause of `genoBoost_step` gives the working
+response of a case at log-odds `0`, and the boosting update adds the scaled score. -/
 
 namespace DomainsTest.Biology.StatisticalGenetics.GenoBoost
 
@@ -59,7 +59,7 @@ example :
     additiveIntercept ![1, 1, 1] ![0, 1, 2] = 0 ∧ additiveSlope ![1, 1, 1] ![0, 1, 2] = 1 := by
   constructor <;> norm_num [additiveIntercept, additiveSlope]
 
-/-- For the responses `0, 1, 0`, the additive fit is `c = 1/3`, `α = 0`. -/
+/-- For `W = (1, 1, 1)` and `U = (0, 1, 0)`, the additive fit is `c = 1/3`, `α = 0`. -/
 example : additiveIntercept ![1, 1, 1] ![0, 1, 0] = 1 / 3 ∧
     additiveSlope ![1, 1, 1] ![0, 1, 0] = 0 := by
   constructor <;> norm_num [additiveIntercept, additiveSlope]
