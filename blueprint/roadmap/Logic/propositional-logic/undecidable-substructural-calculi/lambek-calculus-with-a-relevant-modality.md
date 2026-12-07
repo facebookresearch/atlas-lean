@@ -12,17 +12,13 @@ $$
 
 dereliction $\Gamma_1, A, \Gamma_2 \to C \,/\, \Gamma_1, {!}A, \Gamma_2 \to C$; promotion ${!}A_1, \dots, {!}A_n \to B \,/\, {!}A_1, \dots, {!}A_n \to {!}B$; permutation of ${!}A$ past any sequence $\Gamma$ in either direction; and contraction $\Delta_1, {!}A, {!}A, \Delta_2 \to C \,/\, \Delta_1, {!}A, \Delta_2 \to C$. There is no weakening and the cut rule is not included. ${!}\mathbf{L}^*_{/}$ is the fragment with only $/$ and ${!}$; by the subformula property it is a conservative fragment.
 
-## Depends on
-
-- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The system was introduced by Morrill and Valentín as a conservative fragment of their larger categorial calculus $\mathbf{Db}{!}{?}$, to model linguistic phenomena such as parasitic gaps. Unlike the Lambek calculus of the linked page, it has no product and allows empty antecedents. It is the special case of the Lambek calculus with subexponentials with a single label allowing contraction and exchange but not weakening, restricted to the divisions.
+
+Statement prerequisites:
+
+- [Derivability in the Lambek calculus](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
 ## Sources
 

@@ -67,7 +67,13 @@ open scoped NNReal
 
 namespace MathlibExt.Analysis.ODE
 
-private lemma nonneg_of_derivative_nonneg_below_zero
+/-- **Barrier lemma for a scalar function.** If `u` has derivative `u' t` at every
+`t ∈ [a, b]`, `u a ≥ 0`, and `u' t ≥ 0` at every `t ∈ [a, b)` where `u t ≤ 0`, then `u t ≥ 0` for
+every `t ∈ [a, b]`.
+
+Source: adapted from the scalar comparison of arnovich/forseti-lean
+(`Gimle/Forseti/Examples/AIFNonnegative.lean`), as credited in this file's header. -/
+theorem nonneg_of_derivative_nonneg_below_zero
     {u u' : ℝ → ℝ} {a b : ℝ}
     (hd : ∀ t ∈ Icc a b, HasDerivAt u (u' t) t)
     (ha : 0 ≤ u a) (hin : ∀ t ∈ Ico a b, u t ≤ 0 → 0 ≤ u' t) :
