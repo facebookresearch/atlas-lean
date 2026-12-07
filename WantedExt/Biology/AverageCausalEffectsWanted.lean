@@ -28,13 +28,21 @@ noncomputable def designExpectation {n : ℕ} (mass : (Fin n → Bool) → ℝ)
     (f : (Fin n → Bool) → ℝ) : ℝ :=
   ∑ w, mass w * f w
 
-/-- Average direct effect: intervene on `i` and measure the change in unit `i`'s outcome. -/
+/-- Average direct effect `(1/n) ∑ i, E[Y i (w with w i := true) - Y i (w with w i := false)]`:
+for each unit `i`, the expectation under the assignment masses `mass` (`designExpectation`) of
+the change in unit `i`'s outcome when its own treatment is set to treated rather than untreated
+while the other units keep the assignment `w`; the sum over units is divided by `n`. -/
 noncomputable def averageDirectEffect {n : ℕ} (Y : Fin n → (Fin n → Bool) → ℝ)
     (mass : (Fin n → Bool) → ℝ) : ℝ :=
   (∑ i, designExpectation mass
     (fun w => Y i (Function.update w i true) - Y i (Function.update w i false))) / (n : ℝ)
 
-/-- Average indirect effect: intervene on `i` and sum changes in all other units' outcomes. -/
+/-- Average indirect effect
+`(1/n) ∑ i, ∑ j ≠ i, E[Y j (w with w i := true) - Y j (w with w i := false)]`: for each unit `i`,
+the expectation under the assignment masses `mass` (`designExpectation`) of the change in each
+other unit `j`'s outcome when unit `i`'s treatment is set to treated rather than untreated while
+the others keep `w`, summed over `j ≠ i`; the sum over `i` is divided by `n`, not by
+`n(n - 1)`. -/
 noncomputable def averageIndirectEffect {n : ℕ} (Y : Fin n → (Fin n → Bool) → ℝ)
     (mass : (Fin n → Bool) → ℝ) : ℝ :=
   (∑ i, ∑ j ∈ Finset.univ.erase i, designExpectation mass
