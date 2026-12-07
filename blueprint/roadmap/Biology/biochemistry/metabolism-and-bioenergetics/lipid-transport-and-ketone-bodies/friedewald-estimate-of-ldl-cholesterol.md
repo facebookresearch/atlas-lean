@@ -12,14 +12,6 @@ the LDL cholesterol estimate in mg/dL at the ratio $r$. The *Friedewald estimate
 
 Undergraduate biochemistry and clinical chemistry. The estimate lets LDL cholesterol be reported from a standard lipid profile without separating the lipoproteins in an ultracentrifuge. The ratio of 5 is an assumption, not a constant of nature: Martin and colleagues note that the triglyceride to VLDL cholesterol ratio varies between people and across the range of triglyceride and cholesterol levels, that the mean ratio ranged from 5.2 to 8.9 across clinics in the Lipid Research Clinics Prevalence Study, and that Friedewald and colleagues themselves noted that dividing triglycerides by 5 does not give an accurate VLDL cholesterol. The page defines the estimate only; it makes no claim about how close it is to a measured LDL cholesterol.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page states the definition only.
