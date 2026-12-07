@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AugmentationIdealSummandFreeFactorKourovka5Problem28Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c69b60fe77f2a3d4ea995143f64a2d84b4c23222a2483ac7291063b19458ffea", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1de795d160ead5765769e1f20cf21612859cd6f6dba2dd7bbcb349a5a93a6393"}
+  ]
+}
