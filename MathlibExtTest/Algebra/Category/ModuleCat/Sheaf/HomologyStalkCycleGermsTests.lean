@@ -193,6 +193,66 @@ example : germ₁ ≠ germ₂ := by
   rw [germ₂_zero]
   exact germ₁_ne_zero
 
+private def shiftedSection : Z.val.obj whole :=
+  fun (q : (⊤ : Opens space)) ↦ if (q.val : Fin 2).val = 0 then 3 else 2
+
+private abbrev shifted := cycle ⊤ shiftedSection
+private def commonBoundary : K.X₁.val.obj onePoint := fun _ ↦ 1
+
+private theorem commonBoundary_ne_zero : commonBoundary ≠ 0 := by
+  intro h
+  have hval := congrFun h (⟨p₀, p₀_mem⟩ : singleton)
+  change (1 : ℤ) = 0 at hval
+  omega
+
+private theorem commonBoundary_difference :
+    K.toCycles.val.app onePoint commonBoundary =
+      K.cycles.val.presheaf.map restriction shifted -
+        K.cycles.val.presheaf.map restriction survives := by
+  apply cycle_injective
+  funext q
+  have hq : q.val = p₀ := q.property
+  erw [read_boundary, map_sub (K.iCycles.val.app onePoint).hom]
+  change (1 : ℤ) + 1 =
+    K.iCycles.val.app onePoint (K.cycles.val.map restriction shifted) q -
+    K.iCycles.val.app onePoint (K.cycles.val.map restriction survives) q
+  erw [read_restrict restriction.unop, read_restrict restriction.unop, cycle_read, cycle_read]
+  simp [shiftedSection, oddSection, hq, p₀]
+
+/-- The cycles have distinct classes on the whole open: their difference is odd at `p₁`. -/
+private theorem shifted_class_ne :
+    K.homologyπ.val.app whole shifted ≠ K.homologyπ.val.app whole survives := by
+  intro h
+  let d : K.cycles.val.obj whole := shifted - survives
+  have hd : K.homologyπ.val.app whole d = 0 := by
+    dsimp only [d]
+    rw [map_sub (K.homologyπ.val.app whole).hom, h, sub_self]
+  obtain ⟨T, hT, reps⟩ := (ModuleObj.internalHomologyπ_eq_zero_iff_local_boundaries
+    site ringSheaf K ⊤ d).mp hd
+  obtain ⟨W, k, hk, hx⟩ := (Opens.mem_grothendieckTopology space).mp hT p₁ (Set.mem_univ p₁)
+  obtain ⟨b, hb⟩ := reps k hk
+  let q : W := ⟨p₁, hx⟩
+  have hval := (read_boundary b q).symm.trans
+    ((congrArg (fun s : K.cycles.val.obj (op W) ↦ K.iCycles.val.app (op W) s q) hb).trans
+      (read_restrict k d q))
+  dsimp only [d] at hval
+  rw [map_sub (K.iCycles.val.app whole).hom] at hval
+  change b q + b q = K.iCycles.val.app whole shifted ⟨p₁, Set.mem_univ p₁⟩ -
+    K.iCycles.val.app whole survives ⟨p₁, Set.mem_univ p₁⟩ at hval
+  rw [cycle_read, cycle_read] at hval
+  change b q + b q = (2 : ℤ) - 1 at hval
+  omega
+
+/-- The same germs arise from distinct global classes and a nonzero boundary on the singleton. -/
+example : singleton ≠ (⊤ : Opens space) ∧ commonBoundary ≠ 0 ∧
+    K.homologyπ.val.app whole shifted ≠ K.homologyπ.val.app whole survives ∧
+    H.germ ⊤ p₀ (Set.mem_univ p₀) (K.homologyπ.val.app whole shifted) = germ₁ := by
+  refine ⟨singleton_proper, commonBoundary_ne_zero, shifted_class_ne, ?_⟩
+  exact (ModuleObj.homology_germ_eq_iff_boundary ringSheaf K
+    (Set.mem_univ p₀) (Set.mem_univ p₀) shifted survives).mpr
+      ⟨singleton, p₀_mem, restriction.unop, restriction.unop,
+        commonBoundary, commonBoundary_difference⟩
+
 #print axioms ModuleObj.exists_cycle_of_homology_germ
 #print axioms ModuleObj.homology_germ_eq_iff_boundary
 #print axioms ModuleObj.homology_germ_eq_zero_iff_boundary
