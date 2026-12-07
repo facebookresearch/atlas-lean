@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainShortComplexFlip.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "70d73384f22d332dd5cae86ef0a737aecb2d24683acfacbf728ebf5b2575842b",
+      "rationale": "Preserve the reusable homological algebra statements through canonical general APIs and thin compatibility specializations. Native verification remains unperformed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "74bc7b9f63d0a3df59ad7686499e07de3ed66908fc793ee4ef2db8cce72d0d3e"
+    }
+  ]
+}

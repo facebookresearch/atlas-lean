@@ -9,5 +9,8 @@
 - [Os resource management](os-resource-management/README.md)
 - [Working sets](working-sets/README.md)
 - [Synchronous reactive languages](synchronous-reactive-languages/README.md)
+- [Verification of stateful networks](stateful-network-verification/README.md)
 - [Human computer interaction](human-computer-interaction/README.md)
+- [Compiler optimization, dataflow bounds, and polyhedral loop analysis](compiler-optimization-and-polyhedral-analysis/README.md)
+- [Storage engines and write-read-space amplification](storage-engines-and-amplification/README.md)
 - [Product-form queueing networks and quasireversibility](queueing-networks/README.md)

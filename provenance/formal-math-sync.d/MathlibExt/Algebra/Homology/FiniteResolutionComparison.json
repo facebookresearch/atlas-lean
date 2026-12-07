@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FiniteResolutionComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f8e4e6c8d6fa0c6a438408645a0d11f5c2ba2ef1a5b73e161d6ffb1de15d5829",
+      "rationale": "Preserve the reusable homological algebra statements through canonical general APIs and thin compatibility specializations. Native verification remains unperformed.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4c62c020cbedae23c2862a9cf8fea291345185044276335e9528f9df0441b762"
+    }
+  ]
+}
