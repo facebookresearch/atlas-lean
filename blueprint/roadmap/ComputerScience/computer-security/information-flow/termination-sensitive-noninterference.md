@@ -6,10 +6,15 @@ noninterference* if for all $s_1 =_L s_2$, either $C$ diverges from both, or it 
 
 Volpano and Smith obtain this property with a security type system that, beyond the usual rules preventing explicit and implicit flows to low
 variables, disallows loops with high guards and requires that conditionals with high guards contain no loops in their branches. Well-typed programs then
-satisfy termination-sensitive noninterference; in particular whether a well-typed program terminates does not depend on its high inputs. Without the
-loop restrictions, $\mathbf{while}\ h = 1\ \mathbf{do}\ \mathbf{skip}$ leaks $h$ through termination.
+satisfy termination-sensitive noninterference; in particular whether a well-typed program terminates does not depend on its high inputs.
 
-## Depends on
+## Remarks
+
+The source's claims beyond the statement above. A. Sabelfeld and A. C. Myers, "Language-based information-flow security" (2003), Section IV-C, "Termination channels": “Assuming that an attacker can observe program termination (or nontermination), program $\mathbf{while}\ h = 1\ \mathbf{do}\ \mathbf{skip}$ is no longer secure.”
+
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](security-levels-policies-and-low-equivalence.md)
 
