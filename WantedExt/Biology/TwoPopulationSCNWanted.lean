@@ -23,7 +23,14 @@ namespace WantedExt.Biology.TwoPopulationSCNWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-/-- The drift without light pulses; coupling subscripts specify source, then destination. -/
+/-- The drift of the two-population phase model without light pulses. For natural frequencies `ω`
+and phases `θ`, the drift of ventral neuron `k` (`Sum.inl k`) is
+`ω (inl k) + (Kvv / Mv) ∑ⱼ sin (θ (inl j) - θ (inl k)) + (Kdv / Md) ∑ⱼ sin (θ (inr j) - θ (inl k))`,
+and that of dorsal neuron `k` (`Sum.inr k`) is
+`ω (inr k) + (Kdd / Md) ∑ⱼ sin (θ (inr j) - θ (inr k)) + (Kvd / Mv) ∑ⱼ sin (θ (inl j) - θ (inr k))`.
+The sizes `Mv`, `Md` are positive integers and the couplings are real; the subscripts of a coupling
+name its source cluster, then its destination, and each sum runs over every neuron of the source
+cluster. -/
 noncomputable def phaseDrift (Mv Md : ℕ+) (Kvv Kdv Kdd Kvd : ℝ)
     (ω θ : Fin (Mv : ℕ) ⊕ Fin (Md : ℕ) → ℝ) :
     Fin (Mv : ℕ) ⊕ Fin (Md : ℕ) → ℝ
@@ -44,7 +51,8 @@ noncomputable def lightFraction (Mv Md : ℕ+) : ℝ :=
 noncomputable def orderParameter (M : ℕ+) (θ : Fin (M : ℕ) → ℝ) : ℂ :=
   (M : ℂ)⁻¹ * ∑ j, Complex.exp ((θ j : ℂ) * Complex.I)
 
-/-- The synchrony of a population. -/
+/-- The synchrony of a finite nonempty population of phases `θ`: the modulus `‖Z‖` of its complex
+Kuramoto order parameter `Z = (1/M) ∑ⱼ exp(i θⱼ)`. -/
 noncomputable def synchrony (M : ℕ+) (θ : Fin (M : ℕ) → ℝ) : ℝ :=
   ‖orderParameter M θ‖
 
@@ -52,7 +60,10 @@ noncomputable def synchrony (M : ℕ+) (θ : Fin (M : ℕ) → ℝ) : ℝ :=
 noncomputable def meanPhase (M : ℕ+) (θ : Fin (M : ℕ) → ℝ) : Option ℝ :=
   if 0 < synchrony M θ then some (Complex.arg (orderParameter M θ)) else none
 
-/-- Synchrony lies in `[0,1]`; positive synchrony has a mean phase and polar reconstruction. -/
+/-- The predicate on the phases `θ` of a finite nonempty population that its synchrony `R` lies in
+`[0,1]`, that its mean phase is absent exactly when `R = 0`, and that, for every real `ψ`, its mean
+phase is `ψ` exactly when `R > 0`, `ψ` is the principal argument of its complex Kuramoto order
+parameter `Z`, and `Z = R exp(i ψ)`. -/
 def OrderParameterSpec (M : ℕ+) (θ : Fin (M : ℕ) → ℝ) : Prop :=
   synchrony M θ ∈ Set.Icc (0 : ℝ) 1 ∧
     (meanPhase M θ = none ↔ synchrony M θ = 0) ∧
