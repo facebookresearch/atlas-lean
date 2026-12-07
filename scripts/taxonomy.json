@@ -25493,6 +25493,7 @@
   "WantedExt/Biology/SegregatedTravellingWaveWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SexBiasedAdmixturePulseWanted": {"to": "Biology/population-structure", "title": "Diversity and ancestry of admixed populations"},
+  "WantedExt/Biology/ShortCycleMomentEstimatorWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Fragile breakage model distance estimation"},
   "WantedExt/Biology/ShortestPathCountWanted": {"to": "Biology/bioinformatics", "title": "Shortest-path counting in probabilistic networks"},
   "WantedExt/Biology/SignCriterionToricSteadyStatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/SimplicialContagionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
