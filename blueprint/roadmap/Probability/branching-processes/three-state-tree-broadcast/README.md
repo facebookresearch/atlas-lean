@@ -33,4 +33,3 @@
 - [Summable tv Contribution](summable-tv-contribution.md)
 - [Expected TV](expected-tv.md)
 - [Expected TV const](expected-tv-const.md)
-- [Advantage](advantage.md)
