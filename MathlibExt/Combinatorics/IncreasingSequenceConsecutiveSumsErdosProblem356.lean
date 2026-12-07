@@ -30,6 +30,9 @@ function with a rounded linear perturbation on its second half. For each gap bet
 endpoints, we bound both the number of possible left endpoints and the number of slopes
 giving the same sum. Averaging gives a slope with at most `28 * m ^ 2` equal pairs among
 `m ^ 2` intervals. Cauchy–Schwarz then gives at least `m ^ 2 / 28` distinct sums.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-356`), CC BY 4.0.
 -/
 
 @[expose] public section
