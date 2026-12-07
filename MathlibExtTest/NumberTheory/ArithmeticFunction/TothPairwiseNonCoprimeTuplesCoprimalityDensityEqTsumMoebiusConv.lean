@@ -70,4 +70,21 @@ example : (∑' n : Fin 3 → ℕ,
     sum_singleton, c0, c1, c2, c3, k1, k2, k3, card_empty]
   ring
 
+-- For two coordinates, non-coprimality is the complement of the single edge condition.
+example : (∑' n : Fin 2 → ℕ,
+      (∑ d ∈ Fintype.piFinset (fun i => Nat.divisors (n i + 1)),
+        (∏ i, (ArithmeticFunction.moebius (d i) : ℝ)) *
+          (if coprimePairCount (fun i => (n i + 1) / d i) = 0 then 1 else 0)) /
+        ∏ i, ((n i : ℝ) + 1)) =
+    1 - coprimalityDensity ({((0 : Fin 2), (1 : Fin 2))} : Finset (Fin 2 × Fin 2)) := by
+  let E : Finset (Fin 2 × Fin 2) := {((0 : Fin 2), (1 : Fin 2))}
+  have he : (univ.filter fun e : Fin 2 × Fin 2 => e.1 < e.2) = E := by decide
+  have h₀ : E.powersetCard 0 = {∅} := by decide
+  have h₁ : E.powersetCard 1 = {E} := by decide
+  have h := pairwise_non_coprime_density_eq_tsum_moebius_conv (k := 2) (by decide)
+  rw [he, show (2 : ℕ) * (2 - 1) / 2 + 1 = 2 by decide, sum_range_succ, sum_range_one] at h
+  change _ = 1 - coprimalityDensity E
+  simpa only [h₀, h₁, sum_singleton, coprimalityDensity_empty, pow_zero, pow_one, one_mul,
+    neg_one_mul, sub_eq_add_neg] using h
+
 end MathlibExtTest.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuplesCoprimalityDensityEqTsumMoebiusConv
