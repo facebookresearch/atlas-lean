@@ -85,30 +85,15 @@ lemma bet_euler_torus {G : SimpleGraph V} {δ : ℕ} (h : IsTorusDefect G δ) :
     (Nat.card V : ℤ) - G.edgeSet.ncard + torusFaceCount G δ
       = Nat.card G.ConnectedComponent + 1 - δ := by
   have hplanar := euler_general G
-  have hδ : δ ≤ faceCount G := by
-    have := h.le_nullity; unfold faceCount; omega
-  have hface : (torusFaceCount G δ : ℤ) = (faceCount G : ℤ) - δ := by
-    unfold torusFaceCount
-    have : (faceCount G - δ : ℕ) + δ = faceCount G := by omega
-    have hcast : ((faceCount G - δ : ℕ) : ℤ) + δ = faceCount G := by exact_mod_cast this
-    linarith
-  rw [hface]
-  linarith
+  have := h.le_nullity
+  unfold torusFaceCount faceCount at *
+  omega
 
 omit [DecidableEq V] in
 lemma bet_euler_torus_nat {G : SimpleGraph V} {δ : ℕ} (h : IsTorusDefect G δ) :
     Nat.card V + torusFaceCount G δ + δ
       = G.edgeSet.ncard + Nat.card G.ConnectedComponent + 1 := by
-  have hplanar :
-      Nat.card V + faceCount G = G.edgeSet.ncard + Nat.card G.ConnectedComponent + 1 := by
-    have h := euler_general G
-    have hcast : (Nat.card V : ℤ) + (faceCount G : ℤ)
-        = (G.edgeSet.ncard : ℤ) + (Nat.card G.ConnectedComponent : ℤ) + 1 := by linarith
-    exact_mod_cast hcast
-  have hδ : δ ≤ faceCount G := by
-    have := h.le_nullity; unfold faceCount; omega
-  have hface : torusFaceCount G δ + δ = faceCount G := by
-    unfold torusFaceCount; omega
+  have := bet_euler_torus h
   omega
 
 omit [DecidableEq V] in

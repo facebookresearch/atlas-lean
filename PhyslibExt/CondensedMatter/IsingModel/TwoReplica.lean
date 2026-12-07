@@ -94,16 +94,20 @@ lemma incidentFlux_add (n m : Current V) (x : V) :
       = incidentFlux E n x + incidentFlux E m x := by
   unfold incidentFlux; rw [← Finset.sum_add_distrib]
 
+omit [Fintype V] [DecidableEq V] in
+/-- If `c ≡ a + b` modulo `2`, then `c` is odd exactly when one of `a`, `b` is odd and the other
+is not. -/
+private lemma odd_iff_xor_of_zmod_two {a b c : ℕ} (h : (c : ZMod 2) = (a : ZMod 2) + b) :
+    Odd c ↔ Xor (Odd a) (Odd b) := by
+  rw [xor_iff_not_iff, ← Nat.even_add', Nat.not_even_iff_odd]
+  rw [← ZMod.natCast_eq_one_iff_odd (n := c), ← ZMod.natCast_eq_one_iff_odd (n := a + b),
+    Nat.cast_add, h]
+
 lemma sources_add (n m : Current V) :
     sources E (fun e => n e + m e) = sources E n ∆ sources E m := by
   ext x
   simp only [mem_sources, incidentFlux_add, Finset.mem_symmDiff]
-  rw [← ZMod.natCast_eq_one_iff_odd, ← ZMod.natCast_eq_one_iff_odd,
-    ← ZMod.natCast_eq_one_iff_odd]
-  push_cast
-  generalize (incidentFlux E n x : ZMod 2) = a
-  generalize (incidentFlux E m x : ZMod 2) = b
-  revert a b; decide
+  exact odd_iff_xor_of_zmod_two (Nat.cast_add (incidentFlux E n x) (incidentFlux E m x))
 
 /-! ## B. Connectivity through edge sets -/
 
@@ -255,8 +259,6 @@ lemma card_filter_zmod {α : Type*} [DecidableEq α] [Fintype α]
 lemma odd_degP_symmDiff (S T : Finset (Sym2 V)) (x : V) :
     Odd (degP (S ∆ T) x) ↔ (Odd (degP S x) ≠ Odd (degP T x)) := by
   unfold degP
-  rw [← ZMod.natCast_eq_one_iff_odd, ← ZMod.natCast_eq_one_iff_odd,
-    ← ZMod.natCast_eq_one_iff_odd, card_filter_zmod, card_filter_zmod, card_filter_zmod]
   have hlin :
       ∑ i : Sym2 V, (if i ∈ S ∆ T then (1 : ZMod 2) else 0)
           * (if x ∈ i then (1 : ZMod 2) else 0)
@@ -271,12 +273,9 @@ lemma odd_degP_symmDiff (S T : Finset (Sym2 V)) (x : V) :
       simp only [Finset.mem_symmDiff]
       by_cases hS : i ∈ S <;> by_cases hT : i ∈ T <;> simp only [hS, hT] <;> decide
     rw [hind]; ring
-  rw [hlin]
-  generalize (∑ i : Sym2 V, (if i ∈ S then (1 : ZMod 2) else 0)
-    * (if x ∈ i then (1 : ZMod 2) else 0)) = a
-  generalize (∑ i : Sym2 V, (if i ∈ T then (1 : ZMod 2) else 0)
-    * (if x ∈ i then (1 : ZMod 2) else 0)) = b
-  revert a b; decide
+  rw [ne_eq, eq_iff_iff, ← xor_iff_not_iff]
+  apply odd_iff_xor_of_zmod_two
+  rw [card_filter_zmod, card_filter_zmod, card_filter_zmod, hlin]
 
 lemma srcP_symmDiff (S T : Finset (Sym2 V)) :
     srcP (S ∆ T) = srcP S ∆ srcP T := by
@@ -456,11 +455,7 @@ lemma sources_reflect (m : Current V) (P : Finset (Sym2 V)) (n : Current V)
     sources E (reflect m P n) = sources E n ∆ srcP P := by
   ext x
   simp only [mem_sources, mem_srcP, Finset.mem_symmDiff]
-  rw [← ZMod.natCast_eq_one_iff_odd, ← ZMod.natCast_eq_one_iff_odd,
-    ← ZMod.natCast_eq_one_iff_odd, flux_reflect_parity E m P n hn hP hodd x]
-  generalize ((incidentFlux E n x : ℕ) : ZMod 2) = a
-  generalize ((degP P x : ℕ) : ZMod 2) = b
-  revert a b; decide
+  exact odd_iff_xor_of_zmod_two (flux_reflect_parity E m P n hn hP hodd x)
 
 lemma reflect_bijOn (m : Current V) (P : Finset (Sym2 V)) (hP : P ⊆ E)
     (hodd : ∀ e ∈ P, Odd (m e)) (A : Finset V) :

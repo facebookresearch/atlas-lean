@@ -2,6 +2,12 @@
 
 ECDSA and EdDSA, public-key validation, cofactor Diffie–Hellman, tripartite key agreement from a pairing, and the linear relation given by known nonce bits.
 
+- [Scalar](scalar.md)
+- [Is NISTConversion](is-nistconversion.md)
+- [Hash To Integer](hash-to-integer.md)
+- [Sign Attempt](sign-attempt.md)
+- [Verify](verify.md)
+- [Nonce Generator](nonce-generator.md)
 - [ECDSA](ecdsa.md)
 - [Correctness of ECDSA](ecdsa-correctness.md)
 - [Elliptic-curve public key validation](elliptic-curve-public-key-validation.md)
