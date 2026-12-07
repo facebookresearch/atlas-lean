@@ -40,24 +40,17 @@ abbrev mateIdEquiv : (c₂ ⟶ c₁ ⋙ L) ≃ (Γ₁ ⟶ L ⋙ Γ₂) :=
     ((CategoryTheory.mateEquiv a₁ a₂).trans
       (Iso.homCongr Γ₁.rightUnitor (Iso.refl (L ⋙ Γ₂))))
 
-/-- The mate of `e : c₂ ⟶ c₁ ⋙ L` is a transformation `Γ₁ ⟶ L ⋙ Γ₂`. -/
-abbrev mateId (e : c₂ ⟶ c₁ ⋙ L) : Γ₁ ⟶ L ⋙ Γ₂ :=
-  a₁.mateIdEquiv a₂ L e
-
-private theorem mateId_eq_equiv (e : c₂ ⟶ c₁ ⋙ L) :
-    a₁.mateId a₂ L e = a₁.mateIdEquiv a₂ L e := rfl
-
 /-- For every object `X : C`, applying `c₂` to the mate component and
 composing with the counit of `c₂ ⊣ Γ₂` equals
 `e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X)`. -/
 @[reassoc]
 theorem mateId_counit (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
-    c₂.map ((a₁.mateId a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
+    c₂.map ((a₁.mateIdEquiv a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
       e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X) := by
   have h := CategoryTheory.mateEquiv_counit (G := 𝟭 A) (H := L) a₁ a₂
     (c₂.leftUnitor.hom ≫ e) X
   dsimp only [Functor.id_obj, Functor.comp_obj] at h
-  simpa only [mateId, mateIdEquiv, Equiv.trans_apply,
+  simpa only [mateIdEquiv, Equiv.trans_apply,
     Iso.homCongr_symm, Iso.homCongr_apply, Iso.symm_hom, Iso.symm_inv,
     Iso.refl_hom, Iso.refl_inv, Functor.id_obj, Functor.comp_obj,
     Functor.leftUnitor_hom_app,
@@ -69,12 +62,12 @@ theorem mateId_counit (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
 equals the second adjunction unit followed by `Γ₂.map (e.app X)`. -/
 @[reassoc]
 theorem mateId_unit (e : c₂ ⟶ c₁ ⋙ L) (X : A) :
-    a₁.unit.app X ≫ (a₁.mateId a₂ L e).app (c₁.obj X) =
+    a₁.unit.app X ≫ (a₁.mateIdEquiv a₂ L e).app (c₁.obj X) =
       a₂.unit.app X ≫ Γ₂.map (e.app X) := by
   have h := CategoryTheory.unit_mateEquiv (G := 𝟭 A) (H := L) a₁ a₂
     (c₂.leftUnitor.hom ≫ e) X
   dsimp only [Functor.id_obj, Functor.comp_obj] at h
-  simpa only [mateId, mateIdEquiv, Equiv.trans_apply,
+  simpa only [mateIdEquiv, Equiv.trans_apply,
     Iso.homCongr_symm, Iso.homCongr_apply, Iso.symm_hom, Iso.symm_inv,
     Iso.refl_hom, Iso.refl_inv, Functor.id_obj, Functor.comp_obj,
     Functor.leftUnitor_hom_app,
@@ -86,14 +79,14 @@ theorem mateId_unit (e : c₂ ⟶ c₁ ⋙ L) (X : A) :
 at `X : C` to `e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X)`. -/
 theorem mateId_transpose (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
     (a₂.homEquiv (Γ₁.obj X) (L.obj X)).symm
-        ((a₁.mateId a₂ L e).app X) =
+        ((a₁.mateIdEquiv a₂ L e).app X) =
       e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X) := by
   simpa only [Adjunction.homEquiv_counit] using a₁.mateId_counit a₂ L e X
 
 /-- The mate component at `X : C` is the transpose under `c₂ ⊣ Γ₂`
 of `e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X)`. -/
 theorem mateId_app (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
-    (a₁.mateId a₂ L e).app X =
+    (a₁.mateIdEquiv a₂ L e).app X =
       a₂.homEquiv (Γ₁.obj X) (L.obj X)
         (e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X)) := by
   exact (a₂.homEquiv _ _).symm.injective
@@ -106,7 +99,7 @@ theorem mateId_unique (e : c₂ ⟶ c₁ ⋙ L) (β : Γ₁ ⟶ L ⋙ Γ₂)
     (hβ : ∀ X : C,
       c₂.map (β.app X) ≫ a₂.counit.app (L.obj X) =
         e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X)) :
-    β = a₁.mateId a₂ L e := by
+    β = a₁.mateIdEquiv a₂ L e := by
   ext X
   apply (a₂.homEquiv _ _).symm.injective
   have h : (a₂.homEquiv _ _).symm (β.app X) =
@@ -114,25 +107,5 @@ theorem mateId_unique (e : c₂ ⟶ c₁ ⋙ L) (β : Γ₁ ⟶ L ⋙ Γ₂)
     simpa only [Adjunction.homEquiv_counit] using hβ X
   exact h.trans
     (a₁.mateId_transpose a₂ L e X).symm
-
-/-- The map sending a transformation `c₂ ⟶ c₁ ⋙ L` to its mate
-`Γ₁ ⟶ L ⋙ Γ₂` is injective. -/
-theorem mateId_injective :
-    Function.Injective (a₁.mateId a₂ L) := by
-  intro e e' h
-  apply (a₁.mateIdEquiv a₂ L).injective
-  exact (mateId_eq_equiv a₁ a₂ L e).symm.trans
-    (h.trans (mateId_eq_equiv a₁ a₂ L e'))
-
-/-- Every transformation `Γ₁ ⟶ L ⋙ Γ₂` is the mate of a unique
-transformation `c₂ ⟶ c₁ ⋙ L`. -/
-theorem mateId_existsUnique (β : Γ₁ ⟶ L ⋙ Γ₂) :
-    ∃! e : c₂ ⟶ c₁ ⋙ L, a₁.mateId a₂ L e = β := by
-  let E := a₁.mateIdEquiv a₂ L
-  refine ⟨E.symm β, ?_, ?_⟩
-  · exact (mateId_eq_equiv a₁ a₂ L (E.symm β)).trans (E.apply_symm_apply β)
-  · intro e he
-    exact E.injective ((mateId_eq_equiv a₁ a₂ L e).symm.trans
-      (he.trans (E.apply_symm_apply β).symm))
 
 end CategoryTheory.Adjunction

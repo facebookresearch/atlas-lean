@@ -7,14 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.CategoryTheory.Adjunction.SectionsComparison
+public import MathlibExt.CategoryTheory.Adjunction.MateId
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.CategoryTheory.Category.ULift
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Nonidentity sections comparisons
+# Identity-side mates with nonidentity coefficients
 
 The coefficient map is multiplication by three on rational modules. Its value at one is fixed before taking the mate, which preserves that value
 for the identity adjunctions. A second coefficient map multiplies by two and
@@ -26,7 +26,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Functor
 
-namespace MathlibExtTest.SectionsComparison
+namespace MathlibExtTest.MateId
 
 private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q : C := ModuleCat.of ℚ ℚ
@@ -36,7 +36,7 @@ private def rawCoefficient : I ⟶ I ⋙ I :=
 private def scalarTwo : Q ⟶ Q :=
   ModuleCat.ofHom ((2 : ℚ) • (LinearMap.id : ℚ →ₗ[ℚ] ℚ))
 private def comparison : I ⟶ I ⋙ I :=
-  (Adjunction.id : I ⊣ I).mateId (Adjunction.id : I ⊣ I) I rawCoefficient
+  (Adjunction.id : I ⊣ I).mateIdEquiv (Adjunction.id : I ⊣ I) I rawCoefficient
 
 private theorem raw_value : (rawCoefficient.app Q).hom (1 : ℚ) = (3 : ℚ) := by
   change (3 : ℤ) • (1 : ℚ) = (3 : ℚ)
@@ -96,7 +96,7 @@ private def liftedCoefficient : L.{uObj, vHom} ⟶ I ⋙ L.{uObj, vHom} :=
   L.{uObj, vHom}.leftUnitor.inv ≫ whiskerRight ((3 : ℤ) • (𝟙 I)) L.{uObj, vHom}
 
 private def liftedComparison : I ⟶ L.{uObj, vHom} ⋙ R.{uObj, vHom} :=
-  (Adjunction.id : I ⊣ I).mateId
+  (Adjunction.id : I ⊣ I).mateIdEquiv
     liftEquivalence.{uObj, vHom}.toAdjunction L.{uObj, vHom}
     liftedCoefficient.{uObj, vHom}
 
@@ -152,8 +152,8 @@ example {A : Type uA} {C : Type uC} {D : Type uD}
     [Category.{vA} A] [Category.{vC} C] [Category.{vD} D]
     {c₁ : A ⥤ C} {Γ₁ : C ⥤ A} {c₂ : A ⥤ D} {Γ₂ : D ⥤ A}
     (a₁ : c₁ ⊣ Γ₁) (a₂ : c₂ ⊣ Γ₂) (L : C ⥤ D) (e : c₂ ⟶ c₁ ⋙ L) (X : C) :
-    c₂.map ((a₁.mateId a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
+    c₂.map ((a₁.mateIdEquiv a₂ L e).app X) ≫ a₂.counit.app (L.obj X) =
       e.app (Γ₁.obj X) ≫ L.map (a₁.counit.app X) :=
   a₁.mateId_counit a₂ L e X
 
-end MathlibExtTest.SectionsComparison
+end MathlibExtTest.MateId

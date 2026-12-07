@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.CategoryTheory.Adjunction.SectionsComparison
+public import MathlibExt.CategoryTheory.Adjunction.MateId
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.Pullback
 
@@ -58,7 +58,7 @@ variable [HasGlobalSectionsFunctor J A] [HasGlobalSectionsFunctor K A]
 `Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A`, giving restriction of global sections. -/
 def sheafPullbackGlobalSectionsMap :
     Sheaf.Γ J A ⟶ L ⋙ Sheaf.Γ K A :=
-  (constantSheafΓAdj J A).mateId (constantSheafΓAdj K A)
+  (constantSheafΓAdj J A).mateIdEquiv (constantSheafΓAdj K A)
     (L) (sheafPullbackConstantIso G A J K L adj hT).inv
 
 /-- The counit transpose of global-section restriction is the inverse

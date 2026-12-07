@@ -20,13 +20,13 @@ public meta import Mathlib.Tactic.NormNum
 
 The scheme is the affine line over ℤ. Its endomorphism is induced by T ↦ T²,
 and evaluation at T = 2 proves that this is not the identity. The étale object
-is the principal open D(T), with its actual map to the terminal étale object.
+is the principal open D(T), with its map to the terminal étale object.
 Both existing base-change comparisons are read on this object and map, and
-their underlying schemes are compared with the actual cartesian pullback.
+their underlying schemes are compared with the cartesian pullback.
 
-The inverse-image exactness theorem transports an earned split short exact
+The inverse-image exactness theorem transports a split short exact
 sequence of constant integral sheaves. The constant-sheaf isomorphism and the
-actual global-sections pullback transport canonical integral sections 3 and 6.
+global-sections pullback transport canonical integral sections 3 and 6.
 The latter calculation uses the published unit equation; no exactness of Γ or
 an isomorphism from the global-section group to ℤ is assumed.
 -/
