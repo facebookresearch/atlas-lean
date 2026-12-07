@@ -3,6 +3,8 @@
 - [Normalized matrix multiplicative weights iterate](iterate.md)
 - [Regret bound for the matrix multiplicative weights update](matrix-multiplicative-weights-regret-bound.md)
 - [Message-bounded quantum interactive proof classes QIP(m)](message-bounded-quantum-interactive-proof-classes.md)
+- [Polynomial-space computable functions](poly-space-computable.md)
+- [Polynomial-space uniform circuit families](poly-space-uniform-circuit-family.md)
 - [The class NC(poly) of polynomial-depth bounded fan-in circuit families](polynomial-depth-circuit-class-nc-poly.md)
 - [Kitaev-Watrous: quantum interactive proofs parallelize to three messages](kitaev-watrous-three-message-parallelization.md)
 - [Quantum Merlin-Arthur-Merlin games (QMAM)](quantum-merlin-arthur-merlin-games.md)
