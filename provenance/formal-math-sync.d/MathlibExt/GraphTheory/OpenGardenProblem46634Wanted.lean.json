@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42a510b198209c1c0b329bc7b7214325bc03eb0b23f465b7f4d202e18fb76d15", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace."}
+    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e9c92736f987c424846053e575452cc94dacd7593576d829a6f53a47e873e7c", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace."}
   ]
 }
