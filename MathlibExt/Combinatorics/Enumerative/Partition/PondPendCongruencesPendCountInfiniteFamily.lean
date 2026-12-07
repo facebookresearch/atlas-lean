@@ -23,6 +23,10 @@ Three-dissections of Euler products give `pendCount (27 * n + 19) ≡ 0 [MOD 3]`
 internal congruence `pendCount (27 * n + 10) ≡ pendCount (3 * n + 1) [MOD 3]`. Induction
 on `α`, with the exact offset formula, then gives `pendCount_infinite_family` for `1 ≤ α`.
 
+The analytic-to-power-series argument is adapted from
+`qEulerProduct_sq_div_three_dissection` in
+`MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection`.
+
 Statements from James A. Sellers, *Elementary Proofs of Congruences for POND and PEND
 Partitions*, Journal of Integer Sequences 27 (2024), Article 24.4.7 (arXiv:2308.09999).
 -/
@@ -34,29 +38,75 @@ namespace MetaMathlibExt
 local notation "𝕢" => Periodic.qParam 1
 local notation "𝔣" => qEulerProduct
 
+private theorem eulerFunction_pow_facts (q : ℂ) (hq : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0) :
+    QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) ∧
+      eulerFunction (q ^ k) ≠ 0 := by
+  have hn : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hq hk
+  constructor
+  · rw [QPochhammer.qPochhammerInfRaw_eq_tprod, eulerFunction_eq_tprod hn]
+    simp only [pow_succ']
+  · rw [eulerFunction_eq_tprod hn]
+    simp_rw [sub_eq_add_neg]
+    apply tprod_one_add_ne_zero_of_summable
+    · intro n heq
+      have heq' : (q ^ k) ^ (n + 1) = 1 := by linear_combination -heq
+      have hlt := pow_lt_one₀ (norm_nonneg (q ^ k)) hn (Nat.succ_ne_zero n)
+      rwa [← norm_pow, heq', norm_one, lt_self_iff_false] at hlt
+    · simpa [pow_succ, norm_mul, norm_pow] using
+        (summable_geometric_of_lt_one (norm_nonneg _) hn).mul_right ‖q ^ k‖
+
+private theorem hasSum_qEulerProduct (k : ℕ) (hk : k ≠ 0) (τ : ℍ) :
+    HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) (𝔣 k)) * 𝕢 τ ^ m)
+      (eulerFunction (𝕢 τ ^ k)) := by
+  rw [qEulerProduct_eq_expand k hk, map_expand]
+  have hp : map (Int.castRingHom ℂ) (pentagonalSeries ℤ) = pentagonalSeries ℂ := by
+    ext m
+    simp only [coeff_map, Int.coe_castRingHom]
+    by_cases hm : m ∈ Set.range pentagonal
+    · obtain ⟨j, rfl⟩ := hm
+      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
+    · simp [coeff_pentagonalSeries_eq_zero _ hm]
+  rw [hp]
+  have hinj : Function.Injective (k * ·) := mul_right_injective₀ hk
+  apply (hinj.hasSum_iff ?_).mp
+  · refine (hasSum_eulerFunction_pentagonalSeries (x := 𝕢 τ ^ k) (by
+      rw [norm_pow]
+      exact pow_lt_one₀ (norm_nonneg _)
+        (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk)).congr_fun fun m ↦ ?_
+    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
+  · intro m hm
+    have hd : ¬ k ∣ m := by simpa [dvd_def, eq_comm] using hm
+    simp [coeff_expand_of_not_dvd _ _ _ hd]
+
+private theorem eq_of_hasSum_zero (F G : ℤ⟦X⟧)
+    (h : ∀ τ : ℍ, HasSum (fun m : ℕ ↦
+      coeff m (map (Int.castRingHom ℂ) (F - G)) * 𝕢 τ ^ m) 0) : F = G := by
+  have heq : cuspFunction 1 (0 : ℍ → ℂ) = fun _ : ℂ ↦ (0 : ℂ) := by
+    ext q
+    simp [cuspFunction, Periodic.cuspFunction_zero]
+  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := by
+    rw [heq]
+    exact analyticAt_const
+  apply PowerSeries.ext
+  intro m
+  have hc := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ)))
+    (c := fun j ↦ coeff j (map (Int.castRingHom ℂ) (F - G))) one_pos han
+    (by simpa only [smul_eq_mul, ContinuousMap.coe_zero, Pi.zero_apply] using h) m
+  have hc' : ((F.coeff m : ℂ) - G.coeff m) = 0 := by
+    simpa only [coeff_map, map_sub, Int.coe_castRingHom, Int.cast_sub,
+      ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using hc
+  exact_mod_cast sub_eq_zero.mp hc'
+
 private theorem psi_dissection_eval (q : ℂ) (hq : ‖q‖ < 1) :
       eulerFunction (q ^ 2) ^ 2 * eulerFunction (q ^ 3) * eulerFunction (q ^ 9) * eulerFunction (q ^
         18) =
         eulerFunction q * eulerFunction (q ^ 6) * eulerFunction (q ^ 9) ^ 3 + q * eulerFunction q *
           eulerFunction (q ^ 3) * eulerFunction (q ^ 18) ^ 3 := by
   have h := ramanujanPsi_three_dissection q hq
-  have hn (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq hk
-  have he (k : ℕ) (hk : k ≠ 0) :
-      QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) := by
-    rw [QPochhammer.qPochhammerInfRaw_eq_tprod, eulerFunction_eq_tprod (hn k hk)]
-    simp only [pow_succ']
-  have nzero (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 := by
-    rw [eulerFunction_eq_tprod (hn k hk)]
-    simp_rw [sub_eq_add_neg]
-    apply tprod_one_add_ne_zero_of_summable
-    · intro n heq
-      have heq' : (q ^ k) ^ (n + 1) = 1 := by linear_combination -heq
-      have hlt := pow_lt_one₀ (norm_nonneg (q ^ k)) (hn k hk) (Nat.succ_ne_zero n)
-      rwa [← norm_pow, heq', norm_one, lt_self_iff_false] at hlt
-    · simpa [pow_succ, norm_mul, norm_pow] using
-        (summable_geometric_of_lt_one (norm_nonneg _) (hn k hk)).mul_right ‖q ^ k‖
+  have he := fun k hk ↦ (eulerFunction_pow_facts q hq k hk).1
+  have nzero := fun k hk ↦ (eulerFunction_pow_facts q hq k hk).2
   have he1 := he 1 (by decide)
   simp only [pow_one] at he1
   simp only [he1, he 2 (by decide), he 3 (by decide), he 6 (by decide),
@@ -72,28 +122,6 @@ private theorem psi_dissection_zero (τ : ℍ) :
         0 := by
   let F : ℤ⟦X⟧ := 𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18
   let G : ℤ⟦X⟧ := 𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3
-  have hE (k : ℕ) (hk : k ≠ 0) (τ : ℍ) :
-      HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) (𝔣 k)) * 𝕢 τ ^ m)
-        (eulerFunction (𝕢 τ ^ k)) := by
-    rw [qEulerProduct_eq_expand k hk, map_expand]
-    have hp : map (Int.castRingHom ℂ) (pentagonalSeries ℤ) = pentagonalSeries ℂ := by
-      ext m
-      simp only [coeff_map, Int.coe_castRingHom]
-      by_cases hm : m ∈ Set.range pentagonal
-      · obtain ⟨j, rfl⟩ := hm
-        simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-      · simp [coeff_pentagonalSeries_eq_zero _ hm]
-    rw [hp]
-    have hinj : Function.Injective (k * ·) := mul_right_injective₀ hk
-    apply (hinj.hasSum_iff ?_).mp
-    · refine (hasSum_eulerFunction_pentagonalSeries (x := 𝕢 τ ^ k) (by
-        rw [norm_pow]
-        exact pow_lt_one₀ (norm_nonneg _)
-          (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk)).congr_fun fun m ↦ ?_
-      simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    · intro m hm
-      have hd : ¬ k ∣ m := by simpa [dvd_def, eq_comm] using hm
-      simp [coeff_expand_of_not_dvd _ _ _ hd]
   have hm := ModularCurve.hasSum_qParam_mul 1 one_pos
   let q := 𝕢 τ
   have hF : HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) F) * q ^ m)
@@ -105,11 +133,11 @@ private theorem psi_dissection_zero (τ : ℍ) :
         (hm _ _ _ _
           (hm _ _ _ _
             (hm _ _ _ _
-              (hE 2 (by decide))
-              (hE 2 (by decide)))
-            (hE 3 (by decide)))
-          (hE 9 (by decide)))
-        (hE 18 (by decide))) τ
+              (hasSum_qEulerProduct 2 (by decide))
+              (hasSum_qEulerProduct 2 (by decide)))
+            (hasSum_qEulerProduct 3 (by decide)))
+          (hasSum_qEulerProduct 9 (by decide)))
+        (hasSum_qEulerProduct 18 (by decide))) τ
   have hG : HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) G) * q ^ m)
       (eulerFunction q * eulerFunction (q ^ 6) * eulerFunction (q ^ 9) ^ 3 + q * eulerFunction q *
         eulerFunction (q ^ 3) * eulerFunction (q ^ 18) ^ 3) := by
@@ -118,25 +146,25 @@ private theorem psi_dissection_zero (τ : ℍ) :
       (fun z ↦ by simpa only [map_add, add_mul] using
         ((hm _ _ _ _
             (hm _ _ _ _
-              (hE 1 (by decide))
-              (hE 6 (by decide)))
+              (hasSum_qEulerProduct 1 (by decide))
+              (hasSum_qEulerProduct 6 (by decide)))
             (hm _ _ _ _
               (hm _ _ _ _
-                (hE 9 (by decide))
-                (hE 9 (by decide)))
-              (hE 9 (by decide)))) z).add ((hm _ _ _ _
+                (hasSum_qEulerProduct 9 (by decide))
+                (hasSum_qEulerProduct 9 (by decide)))
+              (hasSum_qEulerProduct 9 (by decide)))) z).add ((hm _ _ _ _
             (hm _ _ _ _
               (hm _ _ _ _
                 (fun z ↦ by simpa +contextual [coeff_X, apply_ite, ite_mul] using
                   hasSum_ite_eq (1 : ℕ) (𝕢 z) :
                   ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m (X : ℂ⟦X⟧) * 𝕢 z ^ m) (𝕢 z))
-                (hE 1 (by decide)))
-              (hE 3 (by decide)))
+                (hasSum_qEulerProduct 1 (by decide)))
+              (hasSum_qEulerProduct 3 (by decide)))
             (hm _ _ _ _
               (hm _ _ _ _
-                (hE 18 (by decide))
-                (hE 18 (by decide)))
-              (hE 18 (by decide)))) z) :
+                (hasSum_qEulerProduct 18 (by decide))
+                (hasSum_qEulerProduct 18 (by decide)))
+              (hasSum_qEulerProduct 18 (by decide)))) z) :
         ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m (((map (Int.castRingHom ℂ) (𝔣 1) * map (Int.castRingHom
           ℂ) (𝔣 6)) * ((map (Int.castRingHom ℂ) (𝔣 9) * map (Int.castRingHom ℂ) (𝔣 9)) * map
           (Int.castRingHom ℂ) (𝔣 9))) + ((((X : ℂ⟦X⟧) * map (Int.castRingHom ℂ) (𝔣 1)) * map
@@ -152,23 +180,7 @@ private theorem psi_dissection_zero (τ : ℍ) :
 private theorem psi_dissection :
     𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
       𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3 := by
-  let F : ℤ⟦X⟧ := 𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18
-  let G : ℤ⟦X⟧ := 𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3 + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3
-  have heq : cuspFunction 1 (0 : ℍ → ℂ) = fun _ : ℂ ↦ (0 : ℂ) := by
-    ext q
-    simp [cuspFunction, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := by
-    rw [heq]
-    exact analyticAt_const
-  apply PowerSeries.ext
-  intro m
-  have hc := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ)))
-    (c := fun j ↦ coeff j (map (Int.castRingHom ℂ) (F - G))) one_pos han
-    (by simpa only [smul_eq_mul, ContinuousMap.coe_zero, Pi.zero_apply] using psi_dissection_zero) m
-  have hc' : ((F.coeff m : ℂ) - G.coeff m) = 0 := by
-    simpa only [coeff_map, map_sub, Int.coe_castRingHom, Int.cast_sub,
-      ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using hc
-  exact_mod_cast sub_eq_zero.mp hc'
+  exact eq_of_hasSum_zero _ _ psi_dissection_zero
 
 private instance : Fact (3 : ℕ).Prime := ⟨Nat.prime_three⟩
 
@@ -366,23 +378,8 @@ private theorem product_dissection_eval (q : ℂ) (hq : ‖q‖ < 1) :
         ^ 6 =
         eulerFunction (q ^ 6) ^ 2 * eulerFunction (q ^ 9) ^ 6 := by
   have h := qPochhammer_three_dissection_product_one_two q hq
-  have hn (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq hk
-  have he (k : ℕ) (hk : k ≠ 0) :
-      QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) := by
-    rw [QPochhammer.qPochhammerInfRaw_eq_tprod, eulerFunction_eq_tprod (hn k hk)]
-    simp only [pow_succ']
-  have nzero (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 := by
-    rw [eulerFunction_eq_tprod (hn k hk)]
-    simp_rw [sub_eq_add_neg]
-    apply tprod_one_add_ne_zero_of_summable
-    · intro n heq
-      have heq' : (q ^ k) ^ (n + 1) = 1 := by linear_combination -heq
-      have hlt := pow_lt_one₀ (norm_nonneg (q ^ k)) (hn k hk) (Nat.succ_ne_zero n)
-      rwa [← norm_pow, heq', norm_one, lt_self_iff_false] at hlt
-    · simpa [pow_succ, norm_mul, norm_pow] using
-        (summable_geometric_of_lt_one (norm_nonneg _) (hn k hk)).mul_right ‖q ^ k‖
+  have he := fun k hk ↦ (eulerFunction_pow_facts q hq k hk).1
+  have nzero := fun k hk ↦ (eulerFunction_pow_facts q hq k hk).2
   have he1 := he 1 one_ne_zero
   simp only [pow_one] at he1
   simp only [he1, he 2 (by decide), he 3 (by decide), he 6 (by decide),
@@ -398,28 +395,6 @@ private theorem product_dissection_zero (τ : ℍ) :
   let F : ℤ⟦X⟧ := (𝔣 1 * 𝔣 2 + X * 𝔣 9 * 𝔣 18) * (𝔣 3 * 𝔣 18 ^ 2) * (𝔣 6 * 𝔣 9 ^ 2) + 2 * X ^ 2 * 𝔣
     3 ^ 2 * 𝔣 18 ^ 6
   let G : ℤ⟦X⟧ := 𝔣 6 ^ 2 * 𝔣 9 ^ 6
-  have hE (k : ℕ) (hk : k ≠ 0) (τ : ℍ) :
-      HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) (𝔣 k)) * 𝕢 τ ^ m)
-        (eulerFunction (𝕢 τ ^ k)) := by
-    rw [qEulerProduct_eq_expand k hk, map_expand]
-    have hp : map (Int.castRingHom ℂ) (pentagonalSeries ℤ) = pentagonalSeries ℂ := by
-      ext m
-      simp only [coeff_map, Int.coe_castRingHom]
-      by_cases hm : m ∈ Set.range pentagonal
-      · obtain ⟨j, rfl⟩ := hm
-        simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-      · simp [coeff_pentagonalSeries_eq_zero _ hm]
-    rw [hp]
-    have hinj : Function.Injective (k * ·) := mul_right_injective₀ hk
-    apply (hinj.hasSum_iff ?_).mp
-    · refine (hasSum_eulerFunction_pentagonalSeries (x := 𝕢 τ ^ k) (by
-        rw [norm_pow]
-        exact pow_lt_one₀ (norm_nonneg _)
-          (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk)).congr_fun fun m ↦ ?_
-      simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    · intro m hm
-      have hd : ¬ k ∣ m := by simpa [dvd_def, eq_comm] using hm
-      simp [coeff_expand_of_not_dvd _ _ _ hd]
   have hm := ModularCurve.hasSum_qParam_mul 1 one_pos
   let q := 𝕢 τ
   have hF : HasSum (fun m : ℕ ↦ coeff m (map (Int.castRingHom ℂ) F) * q ^ m)
@@ -434,29 +409,29 @@ private theorem product_dissection_zero (τ : ℍ) :
             (hm _ _ _ _
               (fun z ↦ by simpa only [map_add, add_mul] using
                 ((hm _ _ _ _
-                    (hE 1 (by decide))
-                    (hE 2 (by decide))) z).add ((hm _ _ _ _
+                    (hasSum_qEulerProduct 1 (by decide))
+                    (hasSum_qEulerProduct 2 (by decide))) z).add ((hm _ _ _ _
                     (hm _ _ _ _
                       (fun z ↦ by simpa +contextual [coeff_X, apply_ite, ite_mul] using
                         hasSum_ite_eq (1 : ℕ) (𝕢 z) :
                         ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m (X : ℂ⟦X⟧) * 𝕢 z ^ m) (𝕢 z))
-                      (hE 9 (by decide)))
-                    (hE 18 (by decide))) z) :
+                      (hasSum_qEulerProduct 9 (by decide)))
+                    (hasSum_qEulerProduct 18 (by decide))) z) :
                 ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m ((map (Int.castRingHom ℂ) (𝔣 1) * map
                   (Int.castRingHom ℂ) (𝔣 2)) + (((X : ℂ⟦X⟧) * map (Int.castRingHom ℂ) (𝔣 9)) * map
                   (Int.castRingHom ℂ) (𝔣 18))) * 𝕢 z ^ m)
                   ((eulerFunction (𝕢 z ^ 1) * eulerFunction (𝕢 z ^ 2)) + ((𝕢 z * eulerFunction (𝕢 z
                     ^ 9)) * eulerFunction (𝕢 z ^ 18))))
               (hm _ _ _ _
-                (hE 3 (by decide))
+                (hasSum_qEulerProduct 3 (by decide))
                 (hm _ _ _ _
-                  (hE 18 (by decide))
-                  (hE 18 (by decide)))))
+                  (hasSum_qEulerProduct 18 (by decide))
+                  (hasSum_qEulerProduct 18 (by decide)))))
             (hm _ _ _ _
-              (hE 6 (by decide))
+              (hasSum_qEulerProduct 6 (by decide))
               (hm _ _ _ _
-                (hE 9 (by decide))
-                (hE 9 (by decide))))) z).add ((hm _ _ _ _
+                (hasSum_qEulerProduct 9 (by decide))
+                (hasSum_qEulerProduct 9 (by decide))))) z).add ((hm _ _ _ _
             (hm _ _ _ _
               (hm _ _ _ _
                 (fun z ↦ by simpa +contextual [coeff_C, apply_ite, ite_mul] using
@@ -470,19 +445,19 @@ private theorem product_dissection_zero (τ : ℍ) :
                     hasSum_ite_eq (1 : ℕ) (𝕢 z) :
                     ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m (X : ℂ⟦X⟧) * 𝕢 z ^ m) (𝕢 z))))
               (hm _ _ _ _
-                (hE 3 (by decide))
-                (hE 3 (by decide))))
+                (hasSum_qEulerProduct 3 (by decide))
+                (hasSum_qEulerProduct 3 (by decide))))
             (hm _ _ _ _
               (hm _ _ _ _
                 (hm _ _ _ _
                   (hm _ _ _ _
                     (hm _ _ _ _
-                      (hE 18 (by decide))
-                      (hE 18 (by decide)))
-                    (hE 18 (by decide)))
-                  (hE 18 (by decide)))
-                (hE 18 (by decide)))
-              (hE 18 (by decide)))) z) :
+                      (hasSum_qEulerProduct 18 (by decide))
+                      (hasSum_qEulerProduct 18 (by decide)))
+                    (hasSum_qEulerProduct 18 (by decide)))
+                  (hasSum_qEulerProduct 18 (by decide)))
+                (hasSum_qEulerProduct 18 (by decide)))
+              (hasSum_qEulerProduct 18 (by decide)))) z) :
         ∀ z : ℍ, HasSum (fun m : ℕ ↦ coeff m (((((map (Int.castRingHom ℂ) (𝔣 1) * map
           (Int.castRingHom ℂ) (𝔣 2)) + (((X : ℂ⟦X⟧) * map (Int.castRingHom ℂ) (𝔣 9)) * map
           (Int.castRingHom ℂ) (𝔣 18))) * (map (Int.castRingHom ℂ) (𝔣 3) * (map (Int.castRingHom ℂ)
@@ -505,44 +480,26 @@ private theorem product_dissection_zero (τ : ℍ) :
     simpa only [map_mul, map_pow, pow_succ, pow_zero, one_mul] using
       (hm _ _ _ _
         (hm _ _ _ _
-          (hE 6 (by decide))
-          (hE 6 (by decide)))
+          (hasSum_qEulerProduct 6 (by decide))
+          (hasSum_qEulerProduct 6 (by decide)))
         (hm _ _ _ _
           (hm _ _ _ _
             (hm _ _ _ _
               (hm _ _ _ _
                 (hm _ _ _ _
-                  (hE 9 (by decide))
-                  (hE 9 (by decide)))
-                (hE 9 (by decide)))
-              (hE 9 (by decide)))
-            (hE 9 (by decide)))
-          (hE 9 (by decide)))) τ
+                  (hasSum_qEulerProduct 9 (by decide))
+                  (hasSum_qEulerProduct 9 (by decide)))
+                (hasSum_qEulerProduct 9 (by decide)))
+              (hasSum_qEulerProduct 9 (by decide)))
+            (hasSum_qEulerProduct 9 (by decide)))
+          (hasSum_qEulerProduct 9 (by decide)))) τ
   have he := product_dissection_eval q (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
   simpa only [map_sub, sub_mul, he, sub_self] using hF.sub hG
 
 private theorem product_dissection :
     (𝔣 1 * 𝔣 2 + X * 𝔣 9 * 𝔣 18) * (𝔣 3 * 𝔣 18 ^ 2) * (𝔣 6 * 𝔣 9 ^ 2) +
       2 * X ^ 2 * 𝔣 3 ^ 2 * 𝔣 18 ^ 6 = 𝔣 6 ^ 2 * 𝔣 9 ^ 6 := by
-  let F : ℤ⟦X⟧ := (𝔣 1 * 𝔣 2 + X * 𝔣 9 * 𝔣 18) * (𝔣 3 * 𝔣 18 ^ 2) * (𝔣 6 * 𝔣 9 ^ 2) + 2 * X ^ 2 * 𝔣
-    3 ^ 2 * 𝔣 18 ^ 6
-  let G : ℤ⟦X⟧ := 𝔣 6 ^ 2 * 𝔣 9 ^ 6
-  have heq : cuspFunction 1 (0 : ℍ → ℂ) = fun _ : ℂ ↦ (0 : ℂ) := by
-    ext q
-    simp [cuspFunction, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := by
-    rw [heq]
-    exact analyticAt_const
-  apply PowerSeries.ext
-  intro m
-  have hc := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ)))
-    (c := fun j ↦ coeff j (map (Int.castRingHom ℂ) (F - G))) one_pos han
-    (by simpa only [smul_eq_mul, ContinuousMap.coe_zero, Pi.zero_apply] using
-      product_dissection_zero) m
-  have hc' : ((F.coeff m : ℂ) - G.coeff m) = 0 := by
-    simpa only [coeff_map, map_sub, Int.coe_castRingHom, Int.cast_sub,
-      ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using hc
-  exact_mod_cast sub_eq_zero.mp hc'
+  exact eq_of_hasSum_zero _ _ product_dissection_zero
 
 private theorem product_three :
     E 1 * E 2 = expand 3 (by decide) U - X * expand 3 (by decide) W +
