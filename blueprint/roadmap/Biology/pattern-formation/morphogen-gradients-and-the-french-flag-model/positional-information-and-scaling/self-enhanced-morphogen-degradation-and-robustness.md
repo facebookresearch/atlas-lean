@@ -19,12 +19,14 @@ $$0 < x_\theta(j_0') - x_\theta(j_0) = x_0(j_0) - x_0(j_0') < x_0(j_0),$$
 
 and $\lim_{j_0' \to \infty} x_\theta(j_0') = (A / \theta)^{1/p} < \infty$. By contrast, in the linear degradation model ($n = 1$), scaling flux by $j_0' / j_0$ shifts the threshold by $\lambda \ln(j_0' / j_0) \to \infty$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [French-flag boundary position for a threshold](../threshold-position.md)
 - [Boundary shift](../threshold-position-mul.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [French-flag boundary position for a threshold](../threshold-position.md)
 - [Boundary shift](../threshold-position-mul.md)
