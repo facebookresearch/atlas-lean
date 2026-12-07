@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
--- Author: @toskua, Avocado
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Comon_

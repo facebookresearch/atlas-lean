@@ -44,71 +44,72 @@ variable (R : Type u) [CommRing R]
 
 The ring equivalence `R ≃+* ULift.{v} R` induces an equivalence from lifted-ring modules to
 `R`-modules, both in coefficient universe `max u v`. -/
-def moduleEquivalence : (ModuleCat.{max u v} (LiftedRing.{u,v} R)) ≌ (Modules.{u,v} R) :=
-  ModuleCat.restrictScalarsEquivalenceOfRingEquiv (scalarEquiv.{u,v} R)
+def moduleEquivalence : (ModuleCat.{max u v} (LiftedRing.{u, v} R)) ≌ (Modules.{u, v} R) :=
+  ModuleCat.restrictScalarsEquivalenceOfRingEquiv (scalarEquiv.{u, v} R)
 
 /-- The inverse restriction to lifted scalars.
 
 The inverse of the module equivalence equips a ground-scalar module with the action of
 `ULift.{v} R` through the down map. -/
-def toLifted : (Modules.{u,v} R) ⥤ (ModuleCat.{max u v} (LiftedRing.{u,v} R)) :=
-  (moduleEquivalence.{u,v} R).inverse
+def toLifted : (Modules.{u, v} R) ⥤ (ModuleCat.{max u v} (LiftedRing.{u, v} R)) :=
+  (moduleEquivalence.{u, v} R).inverse
 
 
 /-- The counit comparison after lifting coefficient scalars.
 
 For a ground-scalar module `M`, lifting its scalar action and restricting back gives an
 `R`-module naturally isomorphic to `M`. -/
-def originalModuleIso (M : (Modules.{u,v} R)) :
-    (toOriginal.{u,v} R).obj ((toLifted.{u,v} R).obj M) ≅ M :=
-  (moduleEquivalence.{u,v} R).counitIso.app M
+def originalModuleIso (M : (Modules.{u, v} R)) :
+    (toOriginal.{u, v} R).obj ((toLifted.{u, v} R).obj M) ≅ M :=
+  (moduleEquivalence.{u, v} R).counitIso.app M
 
 /-- Naturality of the inverse scalar-lifting counit.
 
 For `f : M → N`, applying `f` and then the inverse counit of `N` equals the inverse counit of
 `M` followed by the lifted-and-restricted map. -/
 @[reassoc]
-theorem originalModuleIso_inv_naturality {M N : (Modules.{u,v} R)} (f : M ⟶ N) :
-    f ≫ (originalModuleIso.{u,v} R N).inv =
-      (originalModuleIso.{u,v} R M).inv ≫ (toOriginal.{u,v} R).map ((toLifted.{u,v} R).map f) :=
-  (moduleEquivalence.{u,v} R).counitIso.inv.naturality f
+theorem originalModuleIso_inv_naturality {M N : (Modules.{u, v} R)} (f : M ⟶ N) :
+    f ≫ (originalModuleIso.{u, v} R N).inv =
+      (originalModuleIso.{u, v} R M).inv ≫ (toOriginal.{u, v} R).map ((toLifted.{u, v} R).map f) :=
+  (moduleEquivalence.{u, v} R).counitIso.inv.naturality f
 
 /-- The scalar-lifting comparison for left tensor functors.
 
 For a ground-scalar module `M`, `M ⊗[R] -` is naturally isomorphic to lifting scalars,
 tensoring with the lifted `M` over `ULift.{v} R`, and restricting scalars back. -/
-def tensorLeftComparison (M : (Modules.{u,v} R)) :
+def tensorLeftComparison (M : (Modules.{u, v} R)) :
     tensorLeft M ≅
-      (toLifted.{u,v} R) ⋙ tensorLeft ((toLifted.{u,v} R).obj M) ⋙ (toOriginal.{u,v} R) :=
+      (toLifted.{u, v} R) ⋙ tensorLeft ((toLifted.{u, v} R).obj M) ⋙ (toOriginal.{u, v} R) :=
   NatIso.ofComponents (fun N =>
-    ((originalModuleIso.{u,v} R M).symm ⊗ᵢ (originalModuleIso.{u,v} R N).symm) ≪≫
-      tensorIso.{u,v} R ((toLifted.{u,v} R).obj M) ((toLifted.{u,v} R).obj N)) (by
+    ((originalModuleIso.{u, v} R M).symm ⊗ᵢ (originalModuleIso.{u, v} R N).symm) ≪≫
+      tensorIso.{u, v} R ((toLifted.{u, v} R).obj M) ((toLifted.{u, v} R).obj N)) (by
         intro N N' f
         have ht : (𝟙 M ⊗ₘ f) ≫
-            ((originalModuleIso.{u,v} R M).inv ⊗ₘ (originalModuleIso.{u,v} R N').inv) =
-            ((originalModuleIso.{u,v} R M).inv ⊗ₘ (originalModuleIso.{u,v} R N).inv) ≫
-              (𝟙 ((toOriginal.{u,v} R).obj ((toLifted.{u,v} R).obj M)) ⊗ₘ (toOriginal.{u,v} R).map
-                ((toLifted.{u,v} R).map f)) := by
+            ((originalModuleIso.{u, v} R M).inv ⊗ₘ (originalModuleIso.{u, v} R N').inv) =
+            ((originalModuleIso.{u, v} R M).inv ⊗ₘ (originalModuleIso.{u, v} R N).inv) ≫
+              (𝟙 ((toOriginal.{u, v} R).obj ((toLifted.{u, v} R).obj M)) ⊗ₘ
+                (toOriginal.{u, v} R).map
+                ((toLifted.{u, v} R).map f)) := by
           rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
           simp only [Category.id_comp, Category.comp_id, originalModuleIso_inv_naturality]
         change ((𝟙 M ⊗ₘ f) ≫
-            ((originalModuleIso.{u,v} R M).inv ⊗ₘ (originalModuleIso.{u,v} R N').inv)) ≫
-            (tensorIso.{u,v} R ((toLifted.{u,v} R).obj M) ((toLifted.{u,v} R).obj N')).hom =
-          ((originalModuleIso.{u,v} R M).inv ⊗ₘ (originalModuleIso.{u,v} R N).inv) ≫
-            (tensorIso.{u,v} R ((toLifted.{u,v} R).obj M) ((toLifted.{u,v} R).obj N)).hom ≫
-              (toOriginal.{u,v} R).map (𝟙 ((toLifted.{u,v} R).obj M) ⊗ₘ (toLifted.{u,v} R).map f)
-        have hn := tensorIso_naturality.{u,v} R
-          (𝟙 ((toLifted.{u,v} R).obj M)) ((toLifted.{u,v} R).map f)
-        have hi := congrArg (fun z => z ⊗ₘ (toOriginal.{u,v} R).map ((toLifted.{u,v} R).map f))
-          ((toOriginal.{u,v} R).map_id ((toLifted.{u,v} R).obj M))
+            ((originalModuleIso.{u, v} R M).inv ⊗ₘ (originalModuleIso.{u, v} R N').inv)) ≫
+            (tensorIso.{u, v} R ((toLifted.{u, v} R).obj M) ((toLifted.{u, v} R).obj N')).hom =
+          ((originalModuleIso.{u, v} R M).inv ⊗ₘ (originalModuleIso.{u, v} R N).inv) ≫
+            (tensorIso.{u, v} R ((toLifted.{u, v} R).obj M) ((toLifted.{u, v} R).obj N)).hom ≫
+              (toOriginal.{u, v} R).map (𝟙 ((toLifted.{u, v} R).obj M) ⊗ₘ (toLifted.{u, v} R).map f)
+        have hn := tensorIso_naturality.{u, v} R
+          (𝟙 ((toLifted.{u, v} R).obj M)) ((toLifted.{u, v} R).map f)
+        have hi := congrArg (fun z => z ⊗ₘ (toOriginal.{u, v} R).map ((toLifted.{u, v} R).map f))
+          ((toOriginal.{u, v} R).map_id ((toLifted.{u, v} R).obj M))
         have hn' := (congrArg (fun z => z ≫
-          (tensorIso.{u,v} R ((toLifted.{u,v} R).obj M) ((toLifted.{u,v} R).obj N')).hom)
+          (tensorIso.{u, v} R ((toLifted.{u, v} R).obj M) ((toLifted.{u, v} R).obj N')).hom)
             hi).symm.trans hn
         exact (congrArg (fun z => z ≫
-          (tensorIso.{u,v} R ((toLifted.{u,v} R).obj M) ((toLifted.{u,v} R).obj N')).hom)
+          (tensorIso.{u, v} R ((toLifted.{u, v} R).obj M) ((toLifted.{u, v} R).obj N')).hom)
             ht).trans ((Category.assoc _ _ _).trans
               (congrArg (fun z =>
-                ((originalModuleIso.{u,v} R M).inv ⊗ₘ (originalModuleIso.{u,v} R N).inv) ≫ z)
+                ((originalModuleIso.{u, v} R M).inv ⊗ₘ (originalModuleIso.{u, v} R N).inv) ≫ z)
                   hn')))
 
 
@@ -116,19 +117,21 @@ def tensorLeftComparison (M : (Modules.{u,v} R)) :
 
 For `M`, the lifted-ring tensor–Hom adjunction and the scalar-lifting comparison give a right
 adjoint to `M ⊗[R] -` in the ground-scalar module category. -/
-def closed (M : (Modules.{u,v} R)) : Closed M := by
-  let J := (toLifted.{u,v} R) ⋙ tensorLeft ((toLifted.{u,v} R).obj M) ⋙ (toOriginal.{u,v} R)
-  letI : (toLifted.{u,v} R).IsEquivalence := (moduleEquivalence.{u,v} R).symm.isEquivalence_functor
+@[instance_reducible]
+def closed (M : (Modules.{u, v} R)) : Closed M := by
+  let J := (toLifted.{u, v} R) ⋙ tensorLeft ((toLifted.{u, v} R).obj M) ⋙ (toOriginal.{u, v} R)
+  letI : (toLifted.{u, v} R).IsEquivalence :=
+    (moduleEquivalence.{u, v} R).symm.isEquivalence_functor
   letI : J.IsLeftAdjoint := inferInstance
   exact
     { rightAdj := J.rightAdjoint
-      adj := (Adjunction.ofIsLeftAdjoint J).ofNatIsoLeft (tensorLeftComparison.{u,v} R M).symm }
+      adj := (Adjunction.ofIsLeftAdjoint J).ofNatIsoLeft (tensorLeftComparison.{u, v} R M).symm }
 
 /-- The monoidal closed structure on universe scalar modules.
 
 Every left tensor functor in the module category with lifted regular unit has a right adjoint,
 as obtained through the lifted-scalar equivalence. -/
-instance monoidalClosed : MonoidalClosed (Modules.{u,v} R) where
-  closed M := closed.{u,v} R M
+instance monoidalClosed : MonoidalClosed (Modules.{u, v} R) where
+  closed M := closed.{u, v} R M
 
 end ModuleCat.UniverseScalarRestriction
