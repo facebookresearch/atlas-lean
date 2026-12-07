@@ -28,8 +28,8 @@ Here buyers are revenue curves `r` on `[0, 1]` with their actual value laws
   dilation of Algorithm 1, line 2.
 * `dilateCurve r c u a = tailor (q ↦ min (r q / c) (u q)) a`: the curve `r / c` with prices
   capped at `u` (so `F* = 1` above `u`, `valueLaw_real_Iio_eq_one_of_le`) and tailored to the
-  chord at quantile `a` (the modification on `(0, 1]` of Algorithm 1; that it yields constraint
-  (C1) for the dilated buyer is not proved here). It is concave,
+  chord at quantile `a` (a tailoring used here for the value-law comparison; that it yields
+  constraint (C1) for the dilated buyer is not proved here). It is concave,
   continuous, `0` at `0`, and below `r / c`, so the comparison applies.
 * `rightSlope_le_of_cap`: virtual values are at most a price cap (premise `htop` of Lemma 20).
 * `lemma13_of_curves`: Lemma 13 and hybrid feasibility for the dilated instance of an actual
@@ -46,15 +46,17 @@ open RevenueCurveLaw AnonymousPricingConstant
 
 variable {r s : ℝ → ℝ} {c : ℝ}
 
-/-- A curve below `r / c` sells at price `p` with probability at most that of `r` at `c p`. -/
+/-- For `c > 0`, `s(0) ≥ 0`, and `c * s q ≤ r q` on `[0, 1]`, the selling quantiles are ordered:
+`sellQuantile s p ≤ sellQuantile r (c * p)` for every price `p`. -/
 theorem sellQuantile_le_of_mul_le (hc : 0 < c) (hs0 : 0 ≤ s 0)
     (hle : ∀ q ∈ Icc (0 : ℝ) 1, c * s q ≤ r q) (p : ℝ) :
     sellQuantile s p ≤ sellQuantile r (c * p) :=
   csSup_le_csSup (bddAbove_sellSet _) ⟨0, zero_mem_sellSet hs0 p⟩ fun q hq =>
     ⟨hq.1, by nlinarith [hq.2, hle q hq.1, mul_le_mul_of_nonneg_left hq.2 hc.le]⟩
 
-/-- **Fact 6.2, the comparison used in Lemma 13.** If `c r* ≤ r` on `[0, 1]`, then the value law
-of `r*` is stochastically below the law of `r` scaled by `1/c`: `F(c p) ≤ F*(p)`. -/
+/-- **Fact 6.2, the comparison used in Lemma 13.** For `c > 0`, curves `r` and `s` concave and
+continuous on `[0, 1]` with `r(0) ≥ 0`, `s(0) ≥ 0`, and `c * s q ≤ r q` on `[0, 1]`, `(valueLaw
+r).real (Iio (c * p)) ≤ (valueLaw s).real (Iio p)` for every `p`. -/
 theorem valueLaw_real_Iio_le_of_mul_le (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hcr : ContinuousOn r (Icc 0 1)) (hr0 : 0 ≤ r 0) (hs : ConcaveOn ℝ (Icc 0 1) s)
     (hcs : ContinuousOn s (Icc 0 1)) (hs0 : 0 ≤ s 0)
@@ -96,7 +98,8 @@ theorem rightSlope_div (r : ℝ → ℝ) (c u : ℝ) :
     rightSlope (fun q => r q / c) u = rightSlope r u / c :=
   derivWithin_div_const r c
 
-/-- **Algorithm 1, line 2.** The virtual value CDF of `r / c` is `x ↦ D(c x)`. -/
+/-- **Algorithm 1, line 2 (globally divided curve).** For `c > 0`, `r` concave on `[0, 1]`, and
+any `x`, the virtual-value CDF of the globally divided curve `q ↦ r q / c` equals `D(c * x)`. -/
 theorem virtualLaw_div_real_Iio (hc : 0 < c) (hr : ConcaveOn ℝ (Icc 0 1) r) (x : ℝ) :
     (virtualLaw (fun q => r q / c)).real (Iio x) = (virtualLaw r).real (Iio (c * x)) := by
   have hrc : ConcaveOn ℝ (Icc 0 1) (fun q => r q / c) := by
@@ -164,12 +167,17 @@ theorem dilateCurve_le_cap {q : ℝ} : dilateCurve r c u a q ≤ u * q :=
 
 /-! ### Lemma 13 for an instance of revenue curves -/
 
-/-- **Lemma 13 and hybrid feasibility from an actual instance.** Let buyer `i` have a concave
-continuous revenue curve `r i` with `r i 0 ≥ 0` and `0 ≤ r i 1 ≤ 1` (its lowest value is at most
-`1`), and let the input satisfy constraint (C2) in potential form for its value laws. For
-`ε ∈ (0, 1)`, `u* = R⁻¹(ε)`, and tailoring quantiles `a i ∈ [0, 1)`, the dilated instance
-`dilateCurve (r i) (1 + ε) u* (a i)` satisfies: `ε²/16 ≤ δ* ≤ ε/2`, `u* < γ* ≤ 33/ε²`, and
-`Cont(γ*) ∪ {F*}` satisfies (C2) at every price `p > 1`. -/
+/-- **Dilation cutoff bounds and hybrid feasibility from an actual instance.** Let buyer `i ∈ s`
+have a concave continuous revenue curve `r i` on `[0, 1]` with `r i 0 ≥ 0` and `0 ≤ r i 1 ≤ 1`,
+and let the input satisfy constraint (C2) in potential form for its value laws. For `ε ∈ (0,
+1)`, `u* = R⁻¹(ε)`, and any tailoring quantiles `aa i ∈ [0, 1)`, the dilated instance
+`dilateCurve (r i) (1 + ε) u* (aa i)` satisfies `ε²/16 ≤ δ* ≤ ε/2`, `u* < γ* ≤ 33/ε²`, and
+`Cont(γ*) ∪ {F*}` satisfies (C2) at every price `p > 1`.
+
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§5.1, Lemma 13 (Appendix E.1) states `ε²/32 ≤ δ* ≤ ε/2` and `u* ≤ γ* ≤ 33/ε²`; the stronger
+bounds `ε²/16 ≤ δ*` and `u* < γ*` proved here come from `slackParam_ge` and `uStar_lt_gammaStar`
+in `Preprocessing.lean`. -/
 theorem lemma13_of_curves {ι : Type*} {s : Finset ι} {rr : ι → ℝ → ℝ} {aa : ι → ℝ} {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) (hr : ∀ i ∈ s, ConcaveOn ℝ (Icc 0 1) (rr i))
     (hcr : ∀ i ∈ s, ContinuousOn (rr i) (Icc 0 1)) (hr0 : ∀ i ∈ s, 0 ≤ rr i 0)
