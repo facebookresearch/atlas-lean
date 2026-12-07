@@ -4,7 +4,7 @@
       "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitSingle.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "a725cf8a658a48d308aca01fae67300096341a71475444dfead0a77b42ee07b6",
+      "published_sha256": "ea3e8f0ec288276aab1e8c895f9ee027e569029e20df2a5d7638d307f932dcb7",
       "rationale": "Authored native chain-complex mathematics. Actual cone of a native single-degree morphism; kernel and cokernel cohomology comparisons constructed from native cycle and opcycle universal properties. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
     }
   ]
