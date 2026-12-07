@@ -10,6 +10,9 @@ LICENSE file in the root directory of this source tree.
 # The general Kakeya dimension conjecture: dim E ≥ dim D + 1
 
 Oberwolfach Reports, Report 25/2023 (DOI 10.4171/OWR/2023/25).
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-13750336-006`), CC BY 4.0.
 -/
 module
 
@@ -39,9 +42,9 @@ def conjecture : Prop :=
 `dimH (segmentDirections E) + 1 ≤ dimH E`.
 
 Keleti and Máthé's General Kakeya conjecture (Conjecture 1.3) is this inequality for line segments
-of any length. They write that "the equivalence of Conjecture 1.3 and the Kakeya conjecture actually
-follows from" their Theorem 1.4: "For every n ≥ 2 there exist a compact Besicovitch set B ⊂ ℝⁿ and a
-closed set F ⊂ ℝⁿ that contains a line in every direction such that dimH B = dimH F and the
+of any length. They write that "[t]he equivalence of Conjecture 1.3 and the Kakeya conjecture
+actually follows from" their Theorem 1.4: "For every n ≥ 2 there exist a compact Besicovitch set B ⊂
+ℝⁿ and a closed set F ⊂ ℝⁿ that contains a line in every direction such that dimH B = dimH F and the
 following holds. If E is an arbitrary subset of ℝⁿ and D is a non-empty set of directions such that
 E contains a line segment in every direction of D, then dimH E ≥ dimH B − (n − 1 − dimH D)." Their
 Kakeya conjecture, that every set containing a unit line segment in every direction has Hausdorff
