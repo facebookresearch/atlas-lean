@@ -34,3 +34,15 @@
   the Jordan–Kinderlehrer–Otto scheme that makes the gradient-flow statement precise, with its
   metric a priori estimates and its convergence to this equation.
 - [Mean field games](../../../GameTheory/noncooperative-games/mean-field-games/README.md): the mean field game system couples a Fokker–Planck equation for the distribution of players with a Hamilton–Jacobi–Bellman equation for their value.
+
+- [Smooth cutoffs on `ℝⁿ`](exists-cutoff.md)
+
+- [Weak form of the Fokker–Planck operator](integral-mul-fokker-planck-op.md)
+
+- [Integration by parts on `ℝⁿ`](integral-mul-pderiv-eq-neg.md)
+
+- [Maximum principle on `ℝⁿ` for subsolutions bounded above with bounded drift](le-zero-of-backward-kolmogorov.md)
+
+- [Product rule for partial derivatives](pderiv-mul.md)
+
+- [Second-order Leibniz rule](pderiv-pderiv-mul.md)
