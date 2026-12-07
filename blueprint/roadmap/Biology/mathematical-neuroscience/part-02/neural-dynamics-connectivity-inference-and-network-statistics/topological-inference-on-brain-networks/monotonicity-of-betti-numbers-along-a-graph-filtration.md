@@ -14,17 +14,17 @@ $$
 
 so $\beta_0$ is nondecreasing and $\beta_1$ is nonincreasing along the graph filtration.
 
-## Depends on
-
-- [Graph filtration of a weighted complete graph](graph-filtration-of-a-weighted-complete-graph.md)
-
-## Proof depends on
-
-- [Cyclomatic number on a connected graph](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/cyclomatic-number.md), applied separately to each connected component, including an isolated vertex.
-
 ## Expansion
 
 This is a derived proof, not part of the statement. Passing from $\mathcal X_{w_{(k-1)}}$ to $\mathcal X_{w_{(k)}}$ deletes one edge, which splits at most one component, into at most two, so $\beta_0$ rises by at most one. The number of edges falls by one, so by the displayed relation $\beta_1$ falls by at most one, and exactly one of the two numbers changes. For a connected graph, the first Betti number is the cycle rank $|E|+1-|V|$ of the [cyclomatic number](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/cyclomatic-number.md); summing it over the connected components of $\mathcal X_\epsilon$ gives the displayed relation.
+
+Statement prerequisites:
+
+- [Graph filtration of a weighted complete graph](graph-filtration-of-a-weighted-complete-graph.md)
+
+Proof prerequisites:
+
+- [Cyclomatic number on a connected graph](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-and-cycle-rank/cyclomatic-number.md), applied separately to each connected component, including an isolated vertex.
 
 ## Sources
 
