@@ -24920,6 +24920,7 @@
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
+  "WantedExt/ComputerScience/NeuralNetworkTrainingWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Computational complexity of PAC learning"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/OmnipredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Outcome Indistinguishability and Omniprediction"},
   "WantedExt/ComputerScience/OnlineNormalizerWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "The online normalizer computes the softmax normalizer"},
