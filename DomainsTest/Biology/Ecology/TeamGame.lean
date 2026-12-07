@@ -22,6 +22,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 * From an initial value with `w(f₀) > 0` the solution keeps `w` constant.
 * With `∫₀¹ f = 0`, the mean competitive ability is read as `0`.
 * The payoff is zero-sum: `E[1, x] = -E[x, 1]`, and `E[f, f] = 0`.
+* Through the bridge to main's normalized game of Menden-Deuer et al., the constant `1` is an
+  equilibrium strategy of main's continuous game of two species.
 * The page theorem applies for `p = 2`, where the `L²` norm is conserved.
 -/
 
@@ -88,7 +90,7 @@ example : adaptiveOperator (Lp.const ∞ unitMeasure (3 : ℝ)) = 0 := adaptiveO
 -- `2` is not an eigenvalue.
 example (f : Lp ℝ ∞ unitMeasure) (h : adaptiveOperator f = (2 : ℝ) • f) : f = 0 := by
   by_contra hf
-  have := (eq_constLp_of_adaptiveOperator_eq hf h).1
+  have := (eq_const_of_adaptiveOperator_eq hf h).1
   norm_num at this
 
 /-! ### The payoff -/
@@ -107,6 +109,16 @@ example (f g : ℝ → ℝ) (hf : IntervalIntegrable f MeasureTheory.volume 0 1)
     (hg : IntervalIntegrable g MeasureTheory.volume 0 1) :
     payoff f (fun x => g x + 1) = payoff f g + payoff f (fun _ => 1) :=
   payoff_add_right hf hg intervalIntegrable_const
+
+/-! ### Main's normalized game of Menden-Deuer et al. -/
+
+open Domains.Biology.Dynamics.CompetitiveAbility in
+-- The constant `1` is an equilibrium strategy of main's continuous game of two species, as it is
+-- of the continuous team game.
+example : Continuous.IsEquilibriumStrategy 2 1 :=
+  (isEquilibriumStrategy_extend_iff le_rfl 1).1
+    ⟨fun _ => ⟨fun _ => 1, isContinuousStrategy_const one_pos⟩,
+      (isNash_continuous_iff _).2 fun _ => ⟨1, one_pos, fun _ _ => rfl⟩, 0, rfl⟩
 
 /-! ### Solutions -/
 

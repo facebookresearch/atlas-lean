@@ -80,7 +80,8 @@ noncomputable abbrev unitMeasure : Measure ℝ := volume.restrict (Icc (0 : ℝ)
 scoped instance : IsProbabilityMeasure unitMeasure := ⟨by simp [unitMeasure]⟩
 
 -- An integral over `[0, 1]` for `unitMeasure` is the interval integral.
-theorem integral_unitMeasure (f : ℝ → ℝ) : ∫ x, f x ∂unitMeasure = ∫ x in (0 : ℝ)..1, f x := by
+private theorem integral_unitMeasure (f : ℝ → ℝ) :
+    ∫ x, f x ∂unitMeasure = ∫ x in (0 : ℝ)..1, f x := by
   rw [intervalIntegral.integral_of_le zero_le_one, unitMeasure, integral_Icc_eq_integral_Ioc]
 
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
@@ -445,7 +446,7 @@ theorem gradientFun_const (c : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
   ring
 
 -- `∇E(c) = 2 c (x - 1/2)`.
-theorem gradient_constLp (c : ℝ) :
+theorem gradient_const (c : ℝ) :
     gradient (Lp.const p unitMeasure c) = (2 * c) • centered := by
   have h : gradientFun (Lp.const p unitMeasure c) = fun x =>
       gradientFun (fun _ => c) x := gradientFun_congr (Lp.coeFn_const p unitMeasure c)
@@ -457,21 +458,21 @@ theorem gradient_constLp (c : ℝ) :
   rw [h1, h2, Pi.smul_apply, h3, smul_eq_mul, congrFun h x, gradientFun_const c hx]
 
 -- Constants have `w = 0`.
-theorem mcaFunctional_constLp (c : ℝ) : mcaFunctional (Lp.const p unitMeasure c) = 0 := by
+theorem mcaFunctional_const (c : ℝ) : mcaFunctional (Lp.const p unitMeasure c) = 0 := by
   rw [mcaFunctional_apply, mcaExcess_congr (by
     rw [← unitMeasure]
     exact Lp.coeFn_const p unitMeasure c)]
   exact mcaExcess_const c
 
 -- The projected gradient vanishes on constants.
-theorem projectedGradient_constLp (c : ℝ) :
+theorem projectedGradient_const (c : ℝ) :
     projectedGradient (Lp.const p unitMeasure c) = 0 := by
-  rw [projectedGradient_apply, gradient_constLp, map_smul, mcaFunctional_centered, smul_eq_mul]
+  rw [projectedGradient_apply, gradient_const, map_smul, mcaFunctional_centered, smul_eq_mul]
   have : (12 : ℝ) * (2 * c * (1 / 12)) = 2 * c := by ring
   rw [this, sub_self]
 
 -- Constants are stationary.
 theorem adaptiveOperator_const (c : ℝ) : adaptiveOperator (Lp.const p unitMeasure c) = 0 := by
-  rw [adaptiveOperator, ite_eq_left (mcaFunctional_constLp c).ge, projectedGradient_constLp]
+  rw [adaptiveOperator, ite_eq_left (mcaFunctional_const c).ge, projectedGradient_const]
 
 end Domains.Biology.Ecology.TeamGame

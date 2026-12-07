@@ -109,12 +109,8 @@ noncomputable def meanAbility (f : ℝ → ℝ) : ℝ :=
 noncomputable def mcaExcess (f : ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..1, (x - 1 / 2) * f x
 
-/-- **Continuous strategy of the team game.** A function, continuous and nonnegative on `[0, 1]`,
-with `∫₀¹ f > 0` and mean competitive ability at most `1/2`.
-
-Source: introduced here, for the strategies of the continuous game of C.-J. Karlsson, P. Gerlee
-and J. Rowlett, "An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15
-(2025), 24307; numbering of arXiv:2401.17090v1 (the version read), §2.2, Eq. (4). -/
+-- **Continuous strategy of the team game.** A function, continuous and nonnegative on `[0, 1]`,
+-- with `∫₀¹ f > 0` and mean competitive ability at most `1/2`.
 def IsContinuousStrategy (f : ℝ → ℝ) : Prop :=
   ContinuousOn f (Icc 0 1) ∧ (∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ f x) ∧ 0 < ∫ x in (0 : ℝ)..1, f x ∧
     meanAbility f ≤ 1 / 2
@@ -173,7 +169,7 @@ private theorem intervalIntegrable_sub {h : ℝ → ℝ} (hh : IntervalIntegrabl
     exact uIcc_subset_Icc ha hb)
 
 -- `∫₀ˣ g - ∫ₓ¹ g = 2 ∫₀ˣ g - ∫₀¹ g` on `[0, 1]`.
-theorem integral_sub_integral_eq (hg : IntervalIntegrable g volume 0 1) {x : ℝ}
+private theorem integral_sub_integral_eq (hg : IntervalIntegrable g volume 0 1) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     (∫ y in (0 : ℝ)..x, g y) - ∫ y in x..1, g y =
       2 * (∫ y in (0 : ℝ)..x, g y) - ∫ y in (0 : ℝ)..1, g y := by

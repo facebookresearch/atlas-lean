@@ -22,13 +22,15 @@ Two facts about the indefinite integrals `x ↦ ∫ₐˣ g` of functions integra
 * Fubini's theorem on a triangle, or integration by parts for indefinite integrals:
   `∫ₐᵇ f(x) (∫ₐˣ g(y) dy) dx = ∫ₐᵇ g(y) (∫ᵧᵇ f(x) dx) dy`, as both sides integrate `f(x) g(y)`
   over the triangle `a < y < x ≤ b` (`integral_mul_integral_swap`).
-* A function whose indefinite integral is `x ↦ c (x - a)` on `[a, b]` equals `c` almost everywhere
-  on `[a, b]` (`ae_eq_of_intervalIntegral_eq_mul`), by Lebesgue's differentiation theorem.
+* A function whose indefinite integral is affine, `x ↦ c + m x`, on `[a, b]` equals `m` almost
+  everywhere on `[a, b]` (`ae_eq_of_integral_eq_affine`), by Lebesgue's differentiation theorem;
+  this is the almost-everywhere form, for integrable functions, of
+  `MathlibExt.eqOn_Icc_of_integral_eq_affine` for continuous ones.
 
 ## Main results
 
 * `integral_mul_integral_swap`: Fubini's theorem on the triangle below the diagonal.
-* `ae_eq_of_intervalIntegral_eq_mul`: a linear indefinite integral forces a constant integrand.
+* `ae_eq_of_integral_eq_affine`: an affine indefinite integral forces a constant integrand.
 -/
 
 @[expose] public section
@@ -40,7 +42,7 @@ namespace MathlibExt.MeasureTheory.IndefiniteIntegral
 /-- **Fubini's theorem on a triangle.** For `a ≤ b` and `f`, `g` integrable on `[a, b]`,
 `∫ₐᵇ f(x) (∫ₐˣ g(y) dy) dx = ∫ₐᵇ g(y) (∫ᵧᵇ f(x) dx) dy`.
 
-Source: derived here, from Fubini's theorem (Mathlib's `integral_integral_swap`). -/
+Source: derived here, from Fubini's theorem. -/
 theorem integral_mul_integral_swap {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b) :
     ∫ x in a..b, f x * ∫ y in a..x, g y = ∫ y in a..b, g y * ∫ x in y..b, f x := by
@@ -83,15 +85,14 @@ theorem integral_mul_integral_swap {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
     setIntegral_congr_fun measurableSet_Ioc hL, setIntegral_congr_fun measurableSet_Ioc hR]
   exact integral_integral_swap hF
 
-/-- **A linear indefinite integral forces a constant integrand.** If `g` is integrable on
-`[a, b]` and `∫ₐˣ g = c (x - a)` for every `x ∈ [a, b]`, then `g = c` almost everywhere on
-`[a, b]`.
+/-- **An integrable function with an affine indefinite integral is constant almost
+everywhere.** If `g` is integrable on `[a, b]` and `∫ₐˣ g = c + m x` for every `x ∈ [a, b]`, then
+`g = m` almost everywhere on `[a, b]`.
 
-Source: derived here, from Lebesgue's differentiation theorem (Mathlib's
-`LocallyIntegrable.ae_hasDerivAt_integral`). -/
-theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} {a b c : ℝ} (hg : IntegrableOn g (Icc a b))
-    (h : ∀ x ∈ Icc a b, ∫ y in a..x, g y = c * (x - a)) :
-    ∀ᵐ x ∂(volume.restrict (Icc a b)), g x = c := by
+Source: derived here, from Lebesgue's differentiation theorem. -/
+theorem ae_eq_of_integral_eq_affine {g : ℝ → ℝ} {a b c m : ℝ} (hg : IntegrableOn g (Icc a b))
+    (h : ∀ x ∈ Icc a b, ∫ t in a..x, g t = c + m * x) :
+    ∀ᵐ x ∂(volume.restrict (Icc a b)), g x = m := by
   have hG : Integrable ((Icc a b).indicator g) volume :=
     (integrable_indicator_iff measurableSet_Icc).2 hg
   have hderiv := LocallyIntegrable.ae_hasDerivAt_integral hG.locallyIntegrable
@@ -101,9 +102,9 @@ theorem ae_eq_of_intervalIntegral_eq_mul {g : ℝ → ℝ} {a b c : ℝ} (hg : I
     fun y hy => intervalIntegral.integral_congr fun t ht => by
       have : t ∈ Icc a b := uIcc_subset_Icc (left_mem_Icc.2 (hy.1.trans hy.2)) hy ht
       simp only [indicator_of_mem this]
-  have h2 : HasDerivAt (fun y => ∫ t in a..y, (Icc a b).indicator g t) c x := by
-    have hlin : HasDerivAt (fun y : ℝ => c * (y - a)) c x := by
-      simpa using ((hasDerivAt_id x).sub_const a).const_mul c
+  have h2 : HasDerivAt (fun y => ∫ t in a..y, (Icc a b).indicator g t) m x := by
+    have hlin : HasDerivAt (fun y : ℝ => c + m * y) m x := by
+      simpa using ((hasDerivAt_id x).const_mul m).const_add c
     refine hlin.congr_of_eventuallyEq ?_
     filter_upwards [Ioo_mem_nhds hxI.1 hxI.2] with y hy
     rw [hext y (Ioo_subset_Icc_self hy), h y (Ioo_subset_Icc_self hy)]

@@ -44,8 +44,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasu
 /-- **The integral of the absolute value is at most the `Lᵖ` norm.** For a probability measure
 `μ` and `p ≥ 1`, every `f ∈ Lᵖ(μ)` has `∫ |f| dμ ≤ ‖f‖_p`.
 
-Source: derived here, from the monotonicity of `Lᵖ` norms in `p` for a probability measure
-(Mathlib's `eLpNorm_le_eLpNorm_of_exponent_le`). -/
+Source: derived here, from the monotonicity of `Lᵖ` norms in `p` for a probability measure. -/
 theorem integral_abs_le_norm (f : Lp ℝ p μ) : ∫ x, |f x| ∂μ ≤ ‖f‖ := by
   have h1 : ∫ x, |f x| ∂μ = (eLpNorm f 1 μ).toReal := by
     have h := integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable f)
@@ -97,9 +96,7 @@ noncomputable def weightedIntegral (φ : α → ℝ) (hφ : AEStronglyMeasurable
         _ = C * ∫ x, |f x| ∂μ := integral_const_mul _ _
         _ ≤ C * ‖f‖ := mul_le_mul_of_nonneg_left (integral_abs_le_norm f) hC0
 
-/-- **The value of an integral against a weight.** `weightedIntegral φ f = ∫ φ f dμ`.
-
-Source: derived here. -/
+-- **The value of an integral against a weight.** `weightedIntegral φ f = ∫ φ f dμ`.
 theorem weightedIntegral_apply (φ : α → ℝ) (hφ : AEStronglyMeasurable φ μ) {C : ℝ}
     (hC : ∀ᵐ x ∂μ, ‖φ x‖ ≤ C) (f : Lp ℝ p μ) :
     weightedIntegral φ hφ hC f = ∫ x, φ x * f x ∂μ := rfl
@@ -121,10 +118,8 @@ noncomputable def lpInclusion {q : ℝ≥0∞} [Fact (1 ≤ q)] (hqp : q ≤ p) 
       rw [eLpNorm_congr_ae (MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hqp))]
       exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_le_eLpNorm_of_exponent_le hqp)
 
-/-- **The inclusion between Lebesgue spaces keeps the function.** `lpInclusion f = f` almost
-everywhere.
-
-Source: derived here. -/
+-- **The inclusion between Lebesgue spaces keeps the function.** `lpInclusion f = f` almost
+-- everywhere.
 theorem coeFn_lpInclusion {q : ℝ≥0∞} [Fact (1 ≤ q)] (hqp : q ≤ p) (f : Lp ℝ p μ) :
     lpInclusion hqp f =ᵐ[μ] f :=
   MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hqp)
