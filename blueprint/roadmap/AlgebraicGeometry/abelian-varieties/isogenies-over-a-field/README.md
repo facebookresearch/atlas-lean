@@ -16,6 +16,7 @@ These are the field case of the page on
 - [The kernel of multiplication by n is finite](kernel-of-multiplication-by-n-is-finite.md)
 - [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md)
 - [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md)
+- [Proof of the positivity of the self-intersection of a very ample divisor](self-intersection-of-a-very-ample-divisor-proof/README.md)
 - [Degree of multiplication by n](degree-of-multiplication-by-n.md)
 - [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md)
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
