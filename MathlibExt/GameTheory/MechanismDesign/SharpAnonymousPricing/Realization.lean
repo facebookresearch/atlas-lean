@@ -38,7 +38,7 @@ section Prob
 
 variable [IsProbabilityMeasure μ]
 
-/-- The left CDF `leftCDF μ` is monotone. -/
+/-- For a probability measure `μ`, `leftCDF μ` is monotone. -/
 lemma leftCDF_mono : Monotone (leftCDF μ) := fun _ _ h => measureReal_mono (Iio_subset_Iio h)
 
 /-- For a probability measure `μ`, `μ.real (Ici p) = 1 - leftCDF μ p`. -/
