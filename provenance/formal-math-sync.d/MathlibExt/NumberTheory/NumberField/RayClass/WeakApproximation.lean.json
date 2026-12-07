@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NumberField/RayClass/WeakApproximation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4813ae30e19fcaa88776fc30fc912954b7f5d41bc0c86738eb9b9f18ed083a0f", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 93f20f31c (Apply the copyright header rule to MathlibExt, MathlibExtTest, CSLibExt, CSLibExtTest and WantedExt); Restate docstrings to match the Lean statements (Atlas wiki audit, #973); Replace the private weak-approximation copy with the public AbsoluteValue.exists_forall_sub_lt_of_pairwise_not_isEquiv (#6016). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f03afe990b6fa295a8d7b1365af7d2fb2e30e87e14a8c5ca31b1a9430511a582"}
+  ]
+}
