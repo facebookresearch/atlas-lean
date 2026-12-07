@@ -20,6 +20,8 @@ $$
 
 The **uniform sparsest cut optimum** of $(G, c)$ is $\phi^*(G) = \min_{0 < |S| < n} c(\delta(S)) / (|S|\,|V \setminus S|)$.
 
+In Lean, this relaxation is the [Goemans–Linial relaxation value](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-partitioning-and-balanced-cuts/gl-value.md) over [feasible Goemans–Linial solutions](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/graph-partitioning-and-balanced-cuts/feasible.md).
+
 ## Depends on
 
 - [Feasible matrices of the MAX CUT semidefinite program](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/sdpfeasible.md)
