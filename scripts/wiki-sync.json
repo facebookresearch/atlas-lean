@@ -93536,6 +93536,7 @@
 "MathlibExt.Economics.Finance.swapFixedLeg": "0d075f50c4340880",
 "MathlibExt.Economics.Finance.swapFloatingLeg": "578590c6c0672a66",
 "MathlibExt.Economics.Finance.swapFloatingLeg_eq": "bbf51fddca8984ce",
+"MathlibExt.Economics.Inequality.DissimilarityIndexWanted.dissimilarity_eq_totalVariation": "fa0a1191232e8777",
 "MathlibExt.Economics.Inequality.biasCorrectedGini": "a5b35300325defcf",
 "MathlibExt.Economics.Inequality.biasCorrectedGini_duplication_example": "94451168744588c4",
 "MathlibExt.Economics.Inequality.biasCorrectedGini_eq_mul_gini": "c00592c48958526e",
