@@ -12,6 +12,10 @@ association signals.
 
 - [Functional interpretation of association signals](functional-interpretation-of-association-signals/README.md)
 - [C-alpha test for rare-variant overdispersion](c-alpha-test-for-rare-variant-overdispersion.md)
+- [Neg Log Sum](neg-log-sum.md)
+- [Log Likelihood](log-likelihood.md)
+- [Estimated Rate](estimated-rate.md)
+- [Statistic](statistic.md)
 - [Cross-phenotype meta-analysis (CPMA) statistic](cross-phenotype-meta-analysis-statistic.md)
 - [SNP and admixture association](snp-and-admixture-association/README.md)
 - [Local ancestry-aware association](local-ancestry-aware-association/README.md)
