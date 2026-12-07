@@ -45,7 +45,9 @@ theorem moranRateMatrix_isRateMatrix (N : ℕ) (r : ℝ) (hr : 0 < r) :
     rw [hrow]
     simp
 
-/-- Independent jump maps and exponential clocks driving a Moran lineage. -/
+/-- The sample space `ℕ → (Fin (N + 1) → Fin (N + 1)) × ℝ` of the inputs driving a Moran lineage: a
+sequence of steps, each pairing a jump map of the states `{0, …, N}` with a real clock value. The
+type carries no probability law. -/
 abbrev MoranNoise (N : ℕ) := ℕ → (Fin (N + 1) → Fin (N + 1)) × ℝ
 
 /-- Total mutant occupation over nonnegative time, retaining infinity for divergent paths. -/
@@ -54,9 +56,10 @@ noncomputable def occupationTime (N : ℕ) (r : ℝ) (i : Fin (N + 1))
   ∫⁻ t : ℝ in Set.Ici 0,
     ((ctmcPath (moranRateMatrix N r) i ω t.toNNReal).val : ℝ≥0∞)
 
-/-- Probability of no successful final mutant along a lineage. For `a > 1`,
-`moranFixation a N 1` is `(1 - 1 / a) / (1 - 1 / a ^ N)`.
-Infinite occupation gives zero before any conversion to a real number. -/
+/-- The quantity `P` of Iwasa, Michor and Nowak (2004), equation (2), for the Moran lineage started
+at `i` and driven by `ω`: `exp(-r u₂ ρ(a) T)`, where `T = occupationTime N r i ω` and
+`ρ(a) = moranFixation a N 1`, and `0` when `T` is infinite. For `a > 1`, `moranFixation a N 1` is
+`(1 - 1 / a) / (1 - 1 / a ^ N)`. -/
 noncomputable def noSuccessfulMutation (N : ℕ) (r a u₂ : ℝ) (i : Fin (N + 1))
     (ω : MoranNoise N) : ℝ :=
   if occupationTime N r i ω = ∞ then 0
