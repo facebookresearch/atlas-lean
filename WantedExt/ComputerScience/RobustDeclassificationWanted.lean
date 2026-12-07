@@ -131,7 +131,9 @@ def TerminatingTrace {L : Type*} (q : Configuration L)
 def Terminates {L : Type*} (q : Configuration L) : Prop :=
   ∃ t, TerminatingTrace q t
 
-/-- Visibility depends on the assigned variable's policy level, even for an unchanged value. -/
+/-- A transition label is visible at level `ℓ` under policy `Γ` when it assigns, plainly or by
+declassification, a variable `x` with `Γ x ≤ ℓ`, whatever value it writes; internal steps are
+not visible. -/
 def Visible {L : Type*} [LE L] (Γ : Nat → L) (ℓ : L) : Label L → Prop
   | .internal => False
   | .assign x => Γ x ≤ ℓ
@@ -149,13 +151,16 @@ def HighStutterEquiv {L : Type*} [LE L] (Γ : Nat → L) (ℓ : L)
     (q₁ q₂ : Configuration L) (t₁ t₂ : List (Label L × Configuration L)) : Prop :=
   List.Forall₂ (LowEquiv Γ ℓ) (q₁.2 :: observations Γ ℓ t₁) (q₂.2 :: observations Γ ℓ t₂)
 
-/-- Weak indistinguishability compares traces whenever both executions terminate. -/
+/-- Two configurations are weakly indistinguishable at level `ℓ` under policy `Γ` when, whenever
+both terminate, their traces are high-stutter equivalent up to `ℓ`: every terminating trace of
+the first and every terminating trace of the second are high-stutter equivalent at `ℓ`. -/
 def WeakIndistinguishable {L : Type*} [LE L] (Γ : Nat → L) (ℓ : L)
     (q₁ q₂ : Configuration L) : Prop :=
   ∀ t₁ t₂, TerminatingTrace q₁ t₁ → TerminatingTrace q₂ t₂ →
     HighStutterEquiv Γ ℓ q₁ q₂ t₁ t₂
 
-/-- Strong indistinguishability also requires both executions to terminate. -/
+/-- Two configurations are strongly indistinguishable at level `ℓ` under policy `Γ` when both
+terminate and they are weakly indistinguishable at `ℓ`. -/
 def StrongIndistinguishable {L : Type*} [LE L] (Γ : Nat → L) (ℓ : L)
     (q₁ q₂ : Configuration L) : Prop :=
   Terminates q₁ ∧ Terminates q₂ ∧ WeakIndistinguishable Γ ℓ q₁ q₂
