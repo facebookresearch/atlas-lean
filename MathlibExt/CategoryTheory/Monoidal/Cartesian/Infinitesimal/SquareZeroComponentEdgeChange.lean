@@ -59,12 +59,6 @@ local notation "cmp[" e "," i "]" =>
   Relation.EqvGen.setoid (fun a b : Occ[i] ↦ e (Subtype.val a) (Subtype.val b))
 local notation "Lift[" i "]" => {x : T ⟶ D (R i) // x ≫ map (f i) = base}
 
-/-- Inclusion of selected edges sends the incident component of a block to its component in
-the enlarged graph, with both graphs restricted to blocks containing the same label. -/
-@[expose] def diskWideIncidentComponentMap (i : I) :
-    Quotient cmp[e₀,i] → Quotient cmp[e₁,i] :=
-  Quotient.map id (Relation.EqvGen.mono (fun a b edge ↦ h a.val b.val edge))
-
 include h in
 /-- Forget the extra edge agreements without changing any prescribed block point or its base.
 The retained edge equations are valid even if the two families of overlap limits are chosen
@@ -108,7 +102,8 @@ theorem diskWideComponentChoices_forgetEdgeAgreements (p : {p : (∀ a, T ⟶ W[
     diskWideComponentChoicesEquiv f blocks e₀ o₀ base
       (diskWideForgetEdgeAgreements f blocks h o₀ o₁ base p) i q =
     diskWideComponentChoicesEquiv f blocks e₁ o₁ base p i
-      (diskWideIncidentComponentMap blocks h i q) := by
+      (Quotient.map (sa := cmp[e₀,i]) (sb := cmp[e₁,i]) id
+        (Relation.EqvGen.mono (fun a b edge ↦ h a.val b.val edge)) q) := by
   induction q using Quotient.inductionOn with
   | _ a => rfl
 
@@ -122,11 +117,15 @@ theorem diskWideForgetEdgeAgreements_image_iff (p : {p : (∀ a, T ⟶ W[blocks 
       p b ≫ res[leg[f,blocks b],leg[f,(blocks a ∩ blocks b : Set I)],right[blocks a,blocks b]]}) :
     (∃ q, diskWideForgetEdgeAgreements f blocks h o₀ o₁ base q = p) ↔
       ∀ i (c d : Quotient cmp[e₀,i]),
-        diskWideIncidentComponentMap blocks h i c = diskWideIncidentComponentMap blocks h i d →
+        let collapse : Quotient cmp[e₀,i] → Quotient cmp[e₁,i] :=
+          Quotient.map id (Relation.EqvGen.mono (fun a b edge ↦ h a.val b.val edge))
+        collapse c = collapse d →
           diskWideComponentChoicesEquiv f blocks e₀ o₀ base p i c =
             diskWideComponentChoicesEquiv f blocks e₀ o₀ base p i d := by
   constructor
-  · rintro ⟨q, rfl⟩ i c d eq
+  · rintro ⟨q, rfl⟩ i c d
+    dsimp only
+    intro eq
     simp only [diskWideComponentChoices_forgetEdgeAgreements, eq]
   · intro constant
     let a := diskWideComponentChoicesEquiv f blocks e₀ o₀ base
@@ -138,7 +137,8 @@ theorem diskWideForgetEdgeAgreements_image_iff (p : {p : (∀ a, T ⟶ W[blocks 
     funext i q
     have read :=
       diskWideComponentChoices_forgetEdgeAgreements f blocks h o₀ o₁ base (b.symm c) i q
-    change _ = b (b.symm c) i (diskWideIncidentComponentMap blocks h i q) at read
+    change _ = b (b.symm c) i (Quotient.map (sa := cmp[e₀,i]) (sb := cmp[e₁,i]) id
+        (Relation.EqvGen.mono (fun a b edge ↦ h a.val b.val edge)) q) at read
     rw [b.apply_symm_apply] at read
     refine read.trans ?_
     induction q using Quotient.inductionOn with

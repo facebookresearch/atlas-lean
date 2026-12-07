@@ -37,11 +37,34 @@ attribute [local instance] PointwiseRingTest.typeCommRingObj
 
 private def added (a b : I) : Prop := edges a b ∨ (a = 1 ∧ b = 2)
 private theorem incl (a b : I) (edge : edges a b) : added a b := Or.inl edge
+private abbrev nativeCone (a b : I) : WidePullbackCone (arrows (inter a b)) :=
+  limit.cone _
+
+private def paddedCone (a b : I) : WidePullbackCone (arrows (inter a b)) :=
+  WidePullbackCone.mk
+    ((↾Prod.fst : W (inter a b) × PUnit ⟶ W (inter a b)) ≫ (nativeCone a b).base)
+    (fun j ↦ (↾Prod.fst : W (inter a b) × PUnit ⟶ W (inter a b)) ≫ (nativeCone a b).π j)
+    (fun j ↦ by rw [Category.assoc, (nativeCone a b).condition])
+
+private def paddedLimit (a b : I) : IsLimit (paddedCone a b) := by
+  let toNative : (paddedCone a b).pt ≅ (nativeCone a b).pt :=
+    { hom := ↾Prod.fst
+      inv := ↾fun x ↦ (x, PUnit.unit)
+      hom_inv_id := by
+        apply ConcreteCategory.hom_ext
+        rintro ⟨x, ⟨⟩⟩
+        rfl
+      inv_hom_id := rfl }
+  exact IsLimit.ofIsoLimit (limit.isLimit _) (WidePullbackCone.ext toNative rfl (fun _ ↦ rfl)).symm
+
 private theorem moreOverlap (a b : I) (_ : added a b) :
     HasWidePullback (D A) (fun _ : (blocks a ∩ blocks b : Set I) ↦ D F) (arrows (inter a b)) :=
-  inferInstance
+  HasLimit.mk ⟨paddedCone a b, paddedLimit a b⟩
 
-private abbrev qmap := diskWideIncidentComponentMap blocks incl 0
+private abbrev qmap : Quotient (SquareZeroSparseComponentChoicesTest.Cmp 0) →
+    Quotient (Relation.EqvGen.setoid
+      (fun a b : SquareZeroSparseComponentChoicesTest.Occ 0 ↦ added a.val b.val)) :=
+  Quotient.map id (Relation.EqvGen.mono (fun a b edge ↦ incl a.val b.val edge))
 
 example : cls 0 1 ≠ cls 0 2 := by
   intro h
@@ -110,7 +133,9 @@ example : ∃ p, diskWideForgetEdgeAgreements f blocks incl overlap moreOverlap 
     constantFamily := by
   apply (diskWideForgetEdgeAgreements_image_iff f blocks incl overlap moreOverlap base
     constantFamily).mpr
-  intro i c d _
+  intro i c d
+  dsimp only
+  intro _
   change e (e.symm SquareZeroSparseComponentChoicesTest.constantChoices) i c =
     e (e.symm SquareZeroSparseComponentChoicesTest.constantChoices) i d
   rw [e.apply_symm_apply]
@@ -132,6 +157,40 @@ example : ((e (diskWideForgetEdgeAgreements f blocks incl overlap moreOverlap ba
       (Prod.ext SquareZeroWideFactorFamilyTests.sq4 (SquareZeroSparseComponentChoicesTest.sq 2)))
       PUnit.unit
   exact ⟨read 1, read 2⟩
+
+example (a : I) :
+    ((diskWideComponentChoicesEquiv f blocks added moreOverlap base surviving 0
+      (qmap (cls 0 a))).val ≫ ι F) PUnit.unit = (4, 8) := by
+  change ((constantFullPoint ≫ select id (block a) ≫
+    WidePullback.π (arrows (block a)) ⟨0, trivial⟩ ≫ ι F) PUnit.unit) = _
+  simp only [select, constantFullPoint, WidePullback.lift_π_assoc]
+  exact ConcreteCategory.congr_hom (disk_coord ((4, coordinate 2) : F)
+    (Prod.ext SquareZeroWideFactorFamilyTests.sq4 (SquareZeroSparseComponentChoicesTest.sq 2)))
+    PUnit.unit
+
+private abbrev retainedFactor : (blocks 0 ∩ blocks 1 : Set I) := ⟨0, trivial, trivial⟩
+
+private def throughPadded : PUnit ⟶ (paddedCone 0 1).pt :=
+  (surviving.val 0 ≫ select (block 0) (left 0 1)) ≫
+    WidePullbackCone.IsLimit.lift (paddedLimit 0 1) (nativeCone 0 1).base
+      (nativeCone 0 1).π (nativeCone 0 1).condition
+
+example : (throughPadded ≫ (paddedCone 0 1).base ≫ ι A) PUnit.unit = 4 ∧
+    (throughPadded ≫ (paddedCone 0 1).π retainedFactor ≫ ι F) PUnit.unit = (4, 8) := by
+  constructor
+  · simp only [throughPadded, surviving, Category.assoc, WidePullbackCone.IsLimit.lift_base_assoc]
+    change (constantFullPoint ≫ select id (block 0) ≫ select (block 0) (left 0 1) ≫
+      WidePullback.base (arrows (inter 0 1)) ≫ ι A) PUnit.unit = _
+    simp only [select, constantFullPoint, WidePullback.lift_base_assoc]
+    exact ConcreteCategory.congr_hom
+      (disk_coord (4 : A) SquareZeroWideFactorFamilyTests.sq4) PUnit.unit
+  · simp only [throughPadded, surviving, Category.assoc, WidePullbackCone.IsLimit.lift_π_assoc]
+    change (constantFullPoint ≫ select id (block 0) ≫ select (block 0) (left 0 1) ≫
+      WidePullback.π (arrows (inter 0 1)) retainedFactor ≫ ι F) PUnit.unit = _
+    simp only [select, constantFullPoint, WidePullback.lift_π_assoc]
+    exact ConcreteCategory.congr_hom (disk_coord ((4, coordinate 2) : F)
+      (Prod.ext SquareZeroWideFactorFamilyTests.sq4 (SquareZeroSparseComponentChoicesTest.sq 2)))
+      PUnit.unit
 
 example (q : Quotient (SquareZeroSparseComponentChoicesTest.Cmp 0)) :
     e (diskWideForgetEdgeAgreements f blocks incl overlap moreOverlap base surviving) 0 q =
