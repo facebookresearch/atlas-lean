@@ -29,7 +29,7 @@ namespace MetaMathlibExt
 
 namespace OesterleTwoAdic
 
-/-- Oesterlé's table of lower bounds: the least value of the product of
+/-- Oesterlé's table of lower bounds: a lower bound of the product of
 $1 - \lfloor 2\sqrt p \rfloor / (p + 1)$ over a set of at most $k$ primes, namely $1$,
 $\tfrac14$, $\tfrac1{12}$, $\tfrac1{36}$ for $k = 0, 1, 2, 3$ and
 $\tfrac16 \left(\tfrac12\right)^k$ for $k \ge 4$ (`tableBound_le_prod_factor`). -/
@@ -251,8 +251,8 @@ theorem tableBound_pos (k : ℕ) : 0 < tableBound k := by
 $$\mathrm{tableBound}(k) \le
   \prod_{p \in P} \left(1 - \frac{\lfloor 2\sqrt p \rfloor}{p + 1}\right),$$
 where $\mathrm{tableBound}(k)$ is $1, \tfrac14, \tfrac1{12}, \tfrac1{36}$ for $k = 0, 1, 2, 3$ and
-$\tfrac16 \left(\tfrac12\right)^k$ for $k \ge 4$: the product of the $k$ smallest values
-$\tfrac14, \tfrac13, \tfrac13, \tfrac38, \tfrac12, \tfrac12, \ldots$ of the factors.
+$\tfrac16 \left(\tfrac12\right)^k$ for $k \ge 4$, obtained from the four exceptional factor values
+and the lower bound $\tfrac12$ at every remaining prime.
 
 Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
 Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, pp. 310–311, whose factors at
