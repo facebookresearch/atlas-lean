@@ -92,8 +92,7 @@ theorem exists_separating_shear {V : Type*} [Finite V] {point : V → ℝ × ℝ
     linarith
 
 /-- The height at abscissa `x` of the line through `a` and `b`, when the abscissae of `a` and `b`
-differ. If `a.1 = b.1` the line is vertical and has no point at a different abscissa; the formula
-divides by zero, and `height a b x = a.2` for every `x`. -/
+differ. If `a.1 = b.1`, the denominator is zero and `height a b x = a.2` for every `x`. -/
 def height (a b : ℝ × ℝ) (x : ℝ) : ℝ :=
   a.2 + ((x - a.1) / (b.1 - a.1)) * (b.2 - a.2)
 
