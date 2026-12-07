@@ -27,17 +27,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundWanted
+public import CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors
-
-open ResourceConstrainedScheduling (Task req bound)
-open ResourceConstrainedSchedulingPrecedenceZeroOrBound
-  (PrecedenceResourceSchedulingInstance PrecedenceWellFormed PrecedenceFeasible)
 
 /-!
 # CONCURRENT TASK SCHEDULING ON THREE PROCESSORS is NP-complete
@@ -53,7 +47,7 @@ A task of degree `q` requires `q` of the identical processors during each step o
 so the processors act as one resource with bound `m` and the degree is the task's requirement.
 The problem is therefore RESOURCE CONSTRAINED SCHEDULING with a partial order
 (`PrecedenceResourceSchedulingInstance`, `PrecedenceWellFormed` and `PrecedenceFeasible` of
-`ResourceConstrainedSchedulingPrecedenceZeroOrBoundWanted`, unit tasks as in [SS10] and
+`ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`, unit tasks as in [SS10] and
 precedence as in [SS9]) with `m = 3` processors, `r = 1` resource of bound `B_1 = 3`, and every
 requirement `R_1(t) = q(t) ∈ {1, 2}`. That model also bounds the number of running tasks by
 `m`; with every requirement at least `1` this follows from the resource bound, so it adds no
@@ -69,23 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is well-formed for RESOURCE CONSTRAINED SCHEDULING with a
-partial order (unit tasks, a strict partial order, a positive deadline), with `m = 3`
-processors, `r = 1` resource of bound `B_1 = 3` (the processors), and every task's degree of
-concurrency `R_1(t)` equal to `1` or `2`. -/
-def WellFormed (i : PrecedenceResourceSchedulingInstance) : Prop :=
-  PrecedenceWellFormed i ∧ i.1.1 = 3 ∧ i.1.2.1 = 1 ∧ bound i.1 0 = 3 ∧
-    ∀ t : Task i.1, req i.1 t 0 = 1 ∨ req i.1 t 0 = 2
-
-open Classical in
-/-- CONCURRENT TASK SCHEDULING ON THREE PROCESSORS as a decision problem over bitstrings. -/
-noncomputable def concurrentTaskSchedulingThreeProcessorsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceResourceSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceFeasible i)
-  | none => false
 
 /-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

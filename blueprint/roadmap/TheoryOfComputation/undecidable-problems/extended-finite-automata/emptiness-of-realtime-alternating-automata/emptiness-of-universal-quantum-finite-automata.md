@@ -2,13 +2,13 @@
 
 No algorithm decides, given a quantum finite automaton with rational amplitudes, whether some input word is accepted with probability exactly 1.
 
-**Theorem.** The emptiness problem for universal quantum finite automata (UQFAs, see [alternating quantum finite automata](alternating-quantum-finite-automata.md)) whose operation elements have rational entries is undecidable: there is no algorithm that, given such a QFA $M$, decides whether there is a word $w$ with $f_M(w)=1$.
+**Theorem.** The emptiness problem for universal quantum finite automata (UQFAs, see [quantum finite automata](quantum-finite-automata.md)) whose operation elements have rational entries is undecidable: there is no algorithm that, given such a QFA $M$, decides whether there is a word $w$ with $f_M(w)=1$.
 
 By contrast, emptiness for nondeterministic QFAs (is there $w$ with $f_M(w)>0$?) is decidable for algebraic amplitudes (Theorem 4.1 of the source).
 
 ## Depends on
 
-- [Alternating quantum finite automata](alternating-quantum-finite-automata.md)
+- [Quantum finite automata](quantum-finite-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -25,19 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletion
-
-open MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobs
-  (MPMJobShopInstance Operation opLength)
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobs
-  (WellFormed IsMPTJobShopSchedule)
 
 /-!
 # MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i is NP-complete
@@ -53,7 +45,7 @@ of job `j` (that of its last task)?
 Brucker and Knust list `JMPT3|n=3|ΣC_i` as minimal NP-hard in the ordinary sense, citing Sotskov
 and Shakhlevich, who prove `J3|n=3|ΣC_i` NP-hard: a classical job-shop task on machine `M` is the
 multiprocessor task with `μ_jk = {M}`. The instances, their well-formedness and the schedules are
-those of `MultiprocessorTaskJobShopThreeJobsWanted` (`JMPT3|n=3|C_max`:
+those of `MultiprocessorTaskJobShopThreeJobsDefs` (`JMPT3|n=3|C_max`:
 `MultiprocessorTaskJobShopThreeJobs.WellFormed` and
 `MultiprocessorTaskJobShopThreeJobs.IsMPTJobShopSchedule`, over the instance data of
 `MultiPurposeJobShopThreeJobsDefs`), with the last component of the instance read as the bound
@@ -71,22 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some MPT job shop schedule has total completion time at most `K`: values `C j`, each at
-least the completion time of the last task of job `j`, sum to at most `K`. -/
-def MultiprocessorTaskJobShopThreeJobsTotalCompletionFeasible (i : MPMJobShopInstance) : Prop :=
-  ∃ (σ : Operation i → ℕ) (C : Fin i.2.1.length → ℕ), IsMPTJobShopSchedule i σ ∧
-    (∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-      σ ⟨j, k⟩ + opLength i ⟨j, k⟩ ≤ C j) ∧ ∑ j, C j ≤ i.2.2
-
-open Classical in
-/-- MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskJobShopThreeJobsTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MPMJobShopInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskJobShopThreeJobsTotalCompletionFeasible i)
-  | none => false
 
 /-- **MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
