@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AutomorphismGroupCompositionFactorsKourovka4Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8683824ba8a78a60cde6a5c3b01d9e38b1eefb3cf21972940eb3cfb05b42de2a", "rationale": "Also: Move the proved `everySimpleGroupCompositionFactorOfAutClassTwo_holds` to MathlibExt/GroupTheory/AutomorphismGroupCompositionFactorsKourovka4Problem38.lean and re-export it here.", "upstream_sha256": "7e93578c24ceab5a3a252e1ea025eeb4ef7e853e3ece76bb596da8297a38aa96"}
+  ]
+}
