@@ -18,14 +18,6 @@ The worst-case decision problem (distinguish for every fixed $w$) reduces in pol
 
 The random-rotation reduction maps $(y,z)$ to $(Ry,z)$; then $Ry\sim D_{\mathbb{R}^n}$ and $\langle Ry,Rw\rangle=\langle y,w\rangle$, while $Rw$ is uniform on the sphere and the null distribution is unchanged. CLWE is the continuous analogue of LWE: $y$ plays the role of $a$, $\gamma w$ of $s/q$, and arithmetic modulo $1$ replaces arithmetic modulo $q$. Gupte, Vafa and Vaikuntanathan allow other secret distributions on the sphere and other sample distributions. The homogeneous variant is a separate page.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Joan Bruna, Oded Regev, Min Jae Song, Yi Tang, "Continuous LWE", ACM STOC 2021; numbers from arXiv:2005.09595v2, Section 2.3: Definitions 2.18 and 2.20 and Claim 2.22.
