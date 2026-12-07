@@ -20,6 +20,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Geometry.SmallTrianglesUnitDiskWanted
 
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GREEN-050`), CC BY 4.0. -/
+
 noncomputable section
 
 /-- Points of the Euclidean plane `EuclideanSpace ℝ (Fin 2)`. -/
