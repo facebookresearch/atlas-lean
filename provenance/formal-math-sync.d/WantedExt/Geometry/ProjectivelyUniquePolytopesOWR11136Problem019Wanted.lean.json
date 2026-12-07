@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/ProjectivelyUniquePolytopesOWR11136Problem019Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7efc0851ca714d7a80485f184b3a00de8170d7c47383df5ef3d2ce6b18dc8658", "rationale": "ATLAS-side definition fix not in formal-math: IsFacetVertexSet requires the facet vertex set to be nonempty, so the supporting functional attains its bound on V and the empty set no longer counts as a facet of a segment in dimension one; the docstring says that F is the nonempty set of all points of V at which the functional attains its maximum, why nonemptiness matters, and keeps the dimension-zero convention (no facets). No proof changes. Also: reduces the IsCombinatorialEquivalence docstring to what the predicate states, a bijection carrying facets exactly onto facets; the definitions are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5d4156b93f70dae96c0cae1089484579a1e9b8611dcd550f1d4b8d60f4f676d8"}
+  ]
+}

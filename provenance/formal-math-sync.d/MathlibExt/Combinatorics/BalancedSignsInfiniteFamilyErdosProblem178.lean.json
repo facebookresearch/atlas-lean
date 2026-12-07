@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/BalancedSignsInfiniteFamilyErdosProblem178.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "396de49826f81c5d4af833efc8636c02bf0d7403aa4fd86a2d9fe260251b922c", "rationale": "Moved from WantedExt/Combinatorics/BalancedSignsInfiniteFamilyErdosProblem178Wanted.lean when the wanted statement was proved, together with the definition its statement uses; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+    {"path": "MathlibExt/Combinatorics/BalancedSignsInfiniteFamilyErdosProblem178.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9fabe7ac1faaa0bc004c435fb83dadcbad285f86f20d43fb202f95458317ec07", "rationale": "Moved from WantedExt/Combinatorics/BalancedSignsInfiniteFamilyErdosProblem178Wanted.lean when the wanted statement was proved, together with the definition its statement uses; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
