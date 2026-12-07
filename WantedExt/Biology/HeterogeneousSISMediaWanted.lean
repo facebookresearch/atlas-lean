@@ -29,7 +29,9 @@ abbrev State (n : ℕ) := (Fin n → ℝ) × ℝ
 /-- Degree index `k` represents the positive degree `k.val + 1`. -/
 def degree {n : ℕ} (k : Fin n) : ℝ := (k.val + 1 : ℕ)
 
-/-- Parameters of the heterogeneous mean-field SIS model with media coverage. -/
+/-- Parameters of the heterogeneous mean-field SIS model with media coverage: the degree
+distribution `p(k)`, transmission rate `β`, recovery rate `μ`, media saturation constant `a`, media
+growth rate `ω`, media decay rate `λ`, baseline coverage `m₀` and node count `N`. -/
 structure Params (n : ℕ) where
   p : Fin n → ℝ
   beta : ℝ
@@ -56,7 +58,9 @@ noncomputable def Params.theta {n : ℕ} (P : Params n) (i : Fin n → ℝ) : �
 noncomputable def Params.mediaResponse {n : ℕ} (P : Params n) (M : ℝ) (k : Fin n) : ℝ :=
   degree k * M / (P.a + degree k * M)
 
-/-- The infection and media equations of Wang et al. (2013), model (1)–(2). -/
+/-- The infection and media equations: for each degree class `k`,
+`di_k/dt = β (1 - P(M, k)) k (1 - i_k) Θ - μ i_k`, and `dM/dt = m₀ + ω N ∑_k p(k) i_k - λ M`
+(Wang et al. (2013), model (1)–(2), with `β, μ, a, ω, λ > 0` and `m₀ ≥ 0`). -/
 noncomputable def Params.field {n : ℕ} (P : Params n) (x : State n) : State n :=
   (fun k => P.beta * (1 - P.mediaResponse x.2 k) * degree k * (1 - x.1 k) *
       P.theta x.1 - P.mu * x.1 k,
@@ -66,7 +70,8 @@ noncomputable def Params.field {n : ℕ} (P : Params n) (x : State n) : State n 
 def physicalDomain (n : ℕ) : Set (State n) :=
   {x | (∀ k, x.1 k ∈ Set.Icc (0 : ℝ) 1) ∧ 0 ≤ x.2}
 
-/-- The attracting infection/media box. -/
+/-- The infection/media box: the states with `0 ≤ i_k ≤ 1` for every `k` and
+`m₀ / λ ≤ M ≤ (m₀ + ω N) / λ`. -/
 def Params.box {n : ℕ} (P : Params n) : Set (State n) :=
   {x | (∀ k, x.1 k ∈ Set.Icc (0 : ℝ) 1) ∧
     x.2 ∈ Set.Icc (P.m0 / P.lambda) ((P.m0 + P.omega * P.N) / P.lambda)}
@@ -75,7 +80,8 @@ def Params.box {n : ℕ} (P : Params n) : Set (State n) :=
 noncomputable def Params.diseaseFree {n : ℕ} (P : Params n) : State n :=
   (0, P.m0 / P.lambda)
 
-/-- Derivative of the new-infection rates with respect to the infected compartments at `E₀`. -/
+/-- The matrix `F_kj = a β λ k j p(j) / ((a λ + k m₀) ⟨k⟩)`: the derivative of the new-infection
+terms `β (1 - P(M, k)) k (1 - i_k) Θ` with respect to the infected compartments at `E₀`. -/
 noncomputable def Params.infectionMatrix {n : ℕ} (P : Params n) : Matrix (Fin n) (Fin n) ℝ :=
   fun k j => P.a * P.beta * P.lambda * degree k * degree j * P.p j /
     ((P.a * P.lambda + degree k * P.m0) * P.meanDegree)
