@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Basic.Complex.Basic
+public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Mathlib.Data.Matrix.Diagonal
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
@@ -55,21 +56,6 @@ def principalSubmatrix {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
     (s : Finset (Fin n)) : Matrix ↥s ↥s ℝ :=
   K.submatrix Subtype.val Subtype.val
 
-/-- `lam` is a complex eigenvalue (growth rate) of the real matrix `M`. -/
-def IsGrowthRate {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) (lam : ℂ) : Prop :=
-  ∃ v : ι → ℂ, v ≠ 0 ∧ M.map Complex.ofReal *ᵥ v = lam • v
-
-/-- `M` has a complex eigenvalue with positive real part. -/
-def HasUnstableGrowthRate {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) : Prop :=
-  ∃ lam : ℂ, 0 < lam.re ∧ IsGrowthRate M lam
-
-/-- `M` is linearly stable: every complex eigenvalue (growth rate) has negative
-real part. At `μ = 0` the mode matrix is `J`, so `IsStableMatrix J` is the
-source's background assumption that the homogeneous steady state is stable
-without diffusion. -/
-def IsStableMatrix {ι : Type*} [Fintype ι] (M : Matrix ι ι ℝ) : Prop :=
-  ∀ lam : ℂ, IsGrowthRate M lam → lam.re < 0
-
 /-- The diffusion matrix obtained by replacing the zero diagonal entries of `D`
 (positions `s`) with `δ`: `Q diag(D_δ) Q⁻¹` where `D_δ` is `δ` on `s` and `D`
 elsewhere. -/
@@ -86,18 +72,17 @@ converge to the eigenvalues of the principal submatrix `K₁₁` of `K = Q⁻¹J
 the remaining `n - ℓ` eigenvalue branches tend to `-∞` (the two families
 together exhaust the characteristic polynomial of `J - μD̂` for every `μ`). In
 particular, if `K₁₁` has an eigenvalue with positive real part, then `J - μD̂`
-does for all large `μ`. Under the source's background assumption that `J`
-itself is stable (`IsStableMatrix J`, i.e. the homogeneous steady state is
-stable without diffusion), replacing the zero diagonal entries by small
-`δ > 0` yields a finite band of unstable wavenumbers: for all small `δ > 0`
-there is a nontrivial interval `[a, b]` of wavenumbers on which the relaxed
-system is unstable, while the relaxed system is stable for all sufficiently
-large `μ`, so its unstable wavenumbers are bounded.
+does for all large `μ`, and replacing the zero diagonal entries by small `δ > 0`
+yields a finite band of unstable wavenumbers: for all small `δ > 0` there is a
+nontrivial interval `[a, b]` of wavenumbers on which the relaxed system is
+unstable, while the relaxed system is stable (`Matrix.IsHurwitz`) for all
+sufficiently large `μ`, so its unstable wavenumbers are bounded. Growth rates are
+the points of the complex spectrum.
 
 Source: E. Villar-Sepúlveda, A. R. Champneys, A. L. Krause, "Designing
 reaction-cross-diffusion systems with Turing and wave instabilities", Journal of
-Mathematical Biology (2025), Eqs. (1)–(3) and Lemma 1,
-https://doi.org/10.1007/s00285-025-02274-1. -/
+Mathematical Biology (2025), https://doi.org/10.1007/s00285-025-02274-1: Eqs. (1)–(3) and
+Lemma 1, and, for the `δ` clause, the remark after the proof of Lemma 1 (with Fig. 1). -/
 theorem_wanted singular_diffusion_growth_limit
     {n : ℕ} (J Dhat : Matrix (Fin n) (Fin n) ℝ)
     (Q : (Matrix (Fin n) (Fin n) ℝ)ˣ) (D : Fin n → ℝ)
@@ -106,26 +91,28 @@ theorem_wanted singular_diffusion_growth_limit
     (hzero : ∀ i ∈ s, D i = 0)
     (hpos : ∀ i ∉ s, 0 < D i) :
     (∃ (Λ : ↥s → ℝ → ℂ) (ν : ↥s → ℂ) (Ξ : { i : Fin n // i ∉ s } → ℝ → ℂ),
-      (∀ (i : ↥s) (μ : ℝ), IsGrowthRate (modeMatrix J Dhat μ) (Λ i μ)) ∧
+      (∀ (i : ↥s) (μ : ℝ),
+        Λ i μ ∈ spectrum ℂ ((modeMatrix J Dhat μ).map (algebraMap ℝ ℂ))) ∧
       (∀ i : ↥s, Tendsto (Λ i) atTop (𝓝 (ν i))) ∧
       ((principalSubmatrix (conjMatrix Q J) s).map Complex.ofReal).charpoly =
         ∏ i : ↥s, (X - C (ν i)) ∧
       (∀ (i : { i : Fin n // i ∉ s }) (μ : ℝ),
-        IsGrowthRate (modeMatrix J Dhat μ) (Ξ i μ)) ∧
+        Ξ i μ ∈ spectrum ℂ ((modeMatrix J Dhat μ).map (algebraMap ℝ ℂ))) ∧
       (∀ i : { i : Fin n // i ∉ s },
         Tendsto (fun μ => (Ξ i μ).re) atTop atBot) ∧
       (∀ μ : ℝ, ((modeMatrix J Dhat μ).map Complex.ofReal).charpoly =
         (∏ i : ↥s, (X - C (Λ i μ))) *
           ∏ i : { i : Fin n // i ∉ s }, (X - C (Ξ i μ)))) ∧
-    (HasUnstableGrowthRate (principalSubmatrix (conjMatrix Q J) s) →
-      (∀ᶠ μ in atTop, HasUnstableGrowthRate (modeMatrix J Dhat μ)) ∧
-      (IsStableMatrix J →
-        ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ ∈ Set.Ioo 0 δ₀,
+    ((∃ z ∈ spectrum ℂ ((principalSubmatrix (conjMatrix Q J) s).map (algebraMap ℝ ℂ)),
+        0 < z.re) →
+      (∀ᶠ μ in atTop,
+        ∃ z ∈ spectrum ℂ ((modeMatrix J Dhat μ).map (algebraMap ℝ ℂ)), 0 < z.re) ∧
+      (∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ ∈ Set.Ioo 0 δ₀,
           (∃ a b : ℝ, 0 ≤ a ∧ a < b ∧
             ∀ μ ∈ Set.Icc a b,
-              HasUnstableGrowthRate
-                (modeMatrix J (relaxedDiffusion Q D s δ) μ)) ∧
+              ∃ z ∈ spectrum ℂ ((modeMatrix J (relaxedDiffusion Q D s δ) μ).map
+                (algebraMap ℝ ℂ)), 0 < z.re) ∧
           (∀ᶠ μ in atTop,
-            IsStableMatrix (modeMatrix J (relaxedDiffusion Q D s δ) μ))))
+            (modeMatrix J (relaxedDiffusion Q D s δ) μ).IsHurwitz)))
 
 end WantedExt.Biology.SingularDiffusionGrowthLimitWanted

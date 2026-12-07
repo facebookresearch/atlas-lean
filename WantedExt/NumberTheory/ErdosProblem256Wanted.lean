@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem256Wanted
 
-/-! Source record `UM-00002011-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-256`),
+CC BY 4.0. -/
 /-- The product `∏_i (1 - z^{a_i})`. -/
 noncomputable def trigProd (n : ℕ) (a : Fin n → ℕ) (z : ℂ) : ℂ :=
   Finset.prod Finset.univ (fun i => 1 - z ^ (a i))
