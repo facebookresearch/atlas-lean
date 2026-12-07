@@ -38,10 +38,15 @@ def toOne : Fin 2 → Fin 2 := fun _ => 1
 /-- Good `g` goes to agent `g`. -/
 def oneEach : Fin 2 → Fin 2 := id
 
-/-- With values `1`, a bundle is worth its number of goods. -/
-theorem bundleValue_one {κ δ : Type*} (i : κ) (B : Finset δ) :
-    bundleValue (fun (_ : κ) (_ : δ) => (1 : ℝ)) i B = B.card := by
-  simp [bundleValue]
+/-- With values `1`, a bundle is worth its number of goods, also for relabelled agents and
+goods. -/
+theorem bundleValue_ones {κ δ : Type*} (a : κ → Fin 2) (b : δ → Fin 2) (i : κ) (B : Finset δ) :
+    bundleValue (fun k g => ones (a k) (b g)) i B = B.card := by
+  simp [bundleValue, ones]
+
+/-- With values `1`, an agent's own bundle is worth its number of goods. -/
+theorem value_ones (X : Fin 2 → Fin 2) (i : Fin 2) : value ones X i = (bundle X i).card := by
+  simp [value, bundleValue, ones]
 
 /-! ### Both goods to agent `1` -/
 
@@ -57,14 +62,12 @@ theorem restrictedMaximinShare_toOne :
     have h : ∃ k, (bundle P k).card ≤ 1 := by revert P; decide
     obtain ⟨k, hk⟩ := h
     refine ⟨k, ?_⟩
-    rw [show (fun (k : ({0, 1} : Finset (Fin 2))) (g : {g // toOne g ∈ ({0, 1} : Finset (Fin 2))}) =>
-      ones k g) = fun _ _ => (1 : ℝ) from rfl, bundleValue_one]
+    rw [bundleValue_ones]
     exact_mod_cast hk
   · apply le_restrictedMaximinShare_of_forall_le _ _ _ _
       (fun g => ⟨g.1, mem_pair g.1⟩)
     intro k
-    rw [show (fun (k : ({0, 1} : Finset (Fin 2))) (g : {g // toOne g ∈ ({0, 1} : Finset (Fin 2))}) =>
-      ones k g) = fun _ _ => (1 : ℝ) from rfl, bundleValue_one]
+    rw [bundleValue_ones]
     have h : ∀ k : ({0, 1} : Finset (Fin 2)), 1 ≤ (bundle (fun g :
         {g // toOne g ∈ ({0, 1} : Finset (Fin 2))} =>
           (⟨g.1, mem_pair g.1⟩ :
@@ -99,16 +102,12 @@ theorem maximinShare_ones (i : Fin 2) : maximinShare ones i = 1 := by
     have h : ∃ k, (bundle P k).card ≤ 1 := by revert P; decide
     obtain ⟨k, hk⟩ := h
     refine ⟨k, ?_⟩
-    rw [show (fun (k : (Finset.univ : Finset (Fin 2)))
-      (g : {g // toOne g ∈ (Finset.univ : Finset (Fin 2))}) => ones k g) =
-        fun _ _ => (1 : ℝ) from rfl, bundleValue_one]
+    rw [bundleValue_ones]
     exact_mod_cast hk
   · apply le_restrictedMaximinShare_of_forall_le _ _ _ _
       (fun g => ⟨g.1, Finset.mem_univ _⟩)
     intro k
-    rw [show (fun (k : (Finset.univ : Finset (Fin 2)))
-      (g : {g // toOne g ∈ (Finset.univ : Finset (Fin 2))}) => ones k g) =
-        fun _ _ => (1 : ℝ) from rfl, bundleValue_one]
+    rw [bundleValue_ones]
     have h : ∀ k : (Finset.univ : Finset (Fin 2)), 1 ≤ (bundle (fun g :
         {g // toOne g ∈ (Finset.univ : Finset (Fin 2))} =>
           (⟨g.1, Finset.mem_univ _⟩ : (Finset.univ : Finset (Fin 2)))) k).card := by
@@ -117,7 +116,9 @@ theorem maximinShare_ones (i : Fin 2) : maximinShare ones i = 1 := by
 
 /-- Each agent values its one good at `1`. -/
 theorem value_oneEach (i : Fin 2) : value ones oneEach i = 1 := by
-  fin_cases i <;> simp [value, bundleValue, bundle, oneEach, ones] <;> decide
+  rw [value_ones]
+  have h : ∀ i : Fin 2, (bundle oneEach i).card = 1 := by decide
+  exact_mod_cast h i
 
 /-- One good each is 1-MMS, so it meets the condition of 1-GMMS for the group of all agents. -/
 theorem oneEach_univ (i : (Finset.univ : Finset (Fin 2))) :

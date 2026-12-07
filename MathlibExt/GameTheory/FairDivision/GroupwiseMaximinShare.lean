@@ -100,8 +100,8 @@ type $M$, let each agent $i$ value each set $B$ of goods additively, as
 $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, let $X$ be an allocation, which gives
 each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
 $X_k = \{g \in M : X(g) = k\}$, and let $\alpha$ be a real number. The allocation $X$ is
-$\alpha$-GMMS ($\alpha$-groupwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for every
-finite set $S$ of agents and every $i \in S$, where $\mu_i^S(X)$, the maximin share of $i$
+$\alpha$-GMMS ($\alpha$-groupwise maximin share fair) if $v_i(X_i) \ge \alpha\, \mu_i^S(X)$ for
+every finite set $S$ of agents and every $i \in S$, where $\mu_i^S(X)$, the maximin share of $i$
 restricted to $S$, is the maximum over the partitions $(P_k)_{k \in S}$ of $\bigcup_{k \in S} X_k$
 into $\lvert S\rvert$ bundles indexed by $S$, some of which may be empty, of
 $\min_{k \in S} v_i(P_k)$.
