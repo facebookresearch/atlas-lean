@@ -1,7 +1,7 @@
 # Standard deontic logic
 
 - [Standard Deontic Logic subset iff](standard-deontic-logic-subset-iff.md)
-- [Deduces and iff](deduces-and-iff.md)
+- [A conjunction is deducible from hypotheses in K ⊕ Λ exactly when both conjuncts are](deduces-and-iff.md)
 - [Box top](box-top.md)
 - [Box iff box](box-iff-box.md)
 - [Neg box bot KD](neg-box-bot-kd.md)

@@ -3,7 +3,7 @@
 ## Modal
 
 - [Theorems of K with extra axioms](derivable.md)
-- [Local consequence in K with extra axioms](deduces.md)
+- [Deducibility from hypotheses in K with extra axioms](deduces.md)
 
 ## Axioms
 
