@@ -55,11 +55,11 @@ Write `x = bc/a²`, `y = q/a²` and `G` for the gain. The proof goes through pri
   `⌈t⌉` and maximizes the gain over all integers (`optimum_props`), which gives the best replies
   in every game through `bestReply_iff`.
 * `step_pos_of_nonneg`: `a^(2j+2) (G(j + 1) - G(j))` is the source's polynomial (59) in `q`.
-  Derived here: divided by `qʲ` it increases with `q`, so a nonnegative step stays positive for
-  larger `q`, and the optimum is nondecreasing; the source proves this monotonicity through a
-  differential inequality (Appendix 1, Eqs. (58)–(62)). Near `q = 0` the step at `j = 1` is
-  negative, so the optimum is one defection; at the cutoff every step is positive, so near it the
-  optimum exceeds any bound.
+  A nonnegative step stays positive for larger `q`, so the optimum is nondecreasing (Appendix 1,
+  Eqs. (58)–(62), through a differential inequality). The comparison used here is derived here:
+  divided by `qʲ`, the step increases with `q`. Near `q = 0` the step at `j = 1` is negative, so
+  the optimum is one defection; at the cutoff every step is positive, so near it the optimum
+  exceeds any bound.
 * `step_pos_of_le`: derived here, at or above the cutoff
   `G(j + 1) - G(j) ≥ xʲ (c - a)/a² > 0`, because the coefficient of `yʲ` is nonnegative there.
 * `eq_optimalSwitchPoint`: solving `P xᵗ + Q yᵗ = 0` gives the source's Eq. (15).

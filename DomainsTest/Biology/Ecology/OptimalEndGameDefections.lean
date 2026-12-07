@@ -58,13 +58,15 @@ example : lonerCutoff a₁ b₁ c₁ = 9 / 23 := by
 -- The gain `A(S₂; S₀) - A(S₀; S₀)` in a game of three steps, at `q = a²` and at `q = bc`.
 example : survivalProb a₁ b₁ c₁ d₁ (u (1 / 4) (by norm_num) (by norm_num)) 3 2 0 -
     survivalProb a₁ b₁ c₁ d₁ (u (1 / 4) (by norm_num) (by norm_num)) 3 0 0 = 9 / 8000 := by
-  rw [((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1 _ (by norm_num [u]) (by norm_num [u])).1 3 2 (by norm_num)]
+  rw [((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1 _
+    (by norm_num [u]) (by norm_num [u])).1 3 2 (by norm_num)]
   simp only [u, coe_a₁, coe_b₁, coe_c₁, defectionGain, powerDifference, Nat.cast_ofNat]
   norm_num [Real.rpow_two]
 
 example : survivalProb a₁ b₁ c₁ d₁ (u (3 / 25) (by norm_num) (by norm_num)) 3 2 0 -
     survivalProb a₁ b₁ c₁ d₁ (u (3 / 25) (by norm_num) (by norm_num)) 3 0 0 = -127 / 20000 := by
-  rw [((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1 _ (by norm_num [u]) (by norm_num [u])).1 3 2 (by norm_num)]
+  rw [((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1 _
+    (by norm_num [u]) (by norm_num [u])).1 3 2 (by norm_num)]
   simp only [u, coe_a₁, coe_b₁, coe_c₁, defectionGain, powerDifference, Nat.cast_ofNat]
   norm_num [Real.rpow_two]
 
@@ -72,14 +74,16 @@ example : survivalProb a₁ b₁ c₁ d₁ (u (3 / 25) (by norm_num) (by norm_nu
 private theorem gain_nat (a b c q : ℝ) (j : ℕ) (hab : q / a ^ 2 ≠ b * c / a ^ 2)
     (h1 : q / a ^ 2 ≠ 1) :
     defectionGain a b c q j = (b * c / a ^ 2) ^ j - 1 +
-      c * (1 - b) / a ^ 2 * (((q / a ^ 2) ^ j - (b * c / a ^ 2) ^ j) / (q / a ^ 2 - b * c / a ^ 2)) -
+      c * (1 - b) / a ^ 2 *
+        (((q / a ^ 2) ^ j - (b * c / a ^ 2) ^ j) / (q / a ^ 2 - b * c / a ^ 2)) -
       a * (1 - a) / a ^ 2 * (((q / a ^ 2) ^ j - 1) / (q / a ^ 2 - 1)) := by
   simp only [defectionGain, powerDifference, hab, h1, ↓reduceIte, Real.rpow_natCast, one_pow]
 
 -- Below the cutoff, at `q = 1/10`, one final defection is the best reply in a game of three
 -- steps.
 example : BestReply a₁ b₁ c₁ d₁ (u (1 / 10) (by norm_num) (by norm_num)) 3 1 := by
-  have hid := ((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1 (u (1 / 10) (by norm_num) (by norm_num)) (by norm_num [u])
+  have hid := ((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.1
+    (u (1 / 10) (by norm_num) (by norm_num)) (by norm_num [u])
     (by norm_num [u])).1
   refine ⟨by norm_num, isMaxOn_iff.2 fun k hk => ?_⟩
   obtain ⟨-, hk⟩ := hk
@@ -98,7 +102,8 @@ example : BestReply a₁ b₁ c₁ d₁ (u (1 / 10) (by norm_num) (by norm_num))
 
 -- Above the cutoff, at `q = 1/2`, full defection is the best reply in a game of three steps.
 example : BestReply a₁ b₁ c₁ d₁ (u (1 / 2) (by norm_num) (by norm_num)) 3 3 :=
-  ((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.2.2 _ (by rw [coe_a₁, coe_b₁, coe_c₁, lonerCutoff]; norm_num [u])
+  ((optimal_defections_and_loner_cutoff a₁ b₁ c₁ d₁ hb₁ hc₁ hbd₁ hda₁ hac₁ hco₁).2.2.2.2 _
+    (by rw [coe_a₁, coe_b₁, coe_c₁, lonerCutoff]; norm_num [u])
     (by norm_num [u]) 3).2
 
 private noncomputable def a₂ : unitInterval := u (3 / 10) (by norm_num) (by norm_num)
@@ -129,7 +134,8 @@ example : defectionGain a₂ b₂ c₂ (u (1 / 10) (by norm_num) (by norm_num)) 
 
 example (k : ℕ) (hk : k = 1 ∨ k = 2) :
     BestReply a₂ b₂ c₂ d₂ (u (1 / 10) (by norm_num) (by norm_num)) 3 k := by
-  have hid := ((optimal_defections_and_loner_cutoff a₂ b₂ c₂ d₂ hb₂ hc₂ hbd₂ hda₂ hac₂ hco₂).2.2.1 (u (1 / 10) (by norm_num) (by norm_num)) (by norm_num [u])
+  have hid := ((optimal_defections_and_loner_cutoff a₂ b₂ c₂ d₂ hb₂ hc₂ hbd₂ hda₂ hac₂ hco₂).2.2.1
+    (u (1 / 10) (by norm_num) (by norm_num)) (by norm_num [u])
     (by norm_num [u])).1
   have hk3 : k ≤ 3 := by omega
   refine ⟨hk3, isMaxOn_iff.2 fun i hi => ?_⟩
