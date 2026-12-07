@@ -33,8 +33,8 @@ limits of `(1/t) log ‖A(0,ξ_t) ⋯ A(0,ξ_1)‖` and of `lim_{c→∞} (1/t) 
 (deterministic by the subadditive ergodic theorem; the finite-density rates are nondecreasing
 in `c`). Then: if `r₀ > 0` every strictly positive trajectory has `‖X_t‖ → ∞` almost surely; if
 `rInfty < 0` every trajectory tends to `0` almost surely; if `r₀ < 0 < rInfty` then trajectories
-started small go extinct with probability arbitrarily close to `1` and trajectories started
-large grow unboundedly with probability arbitrarily close to `1`.
+started small tend to `0` with probability arbitrarily close to `1` and trajectories started
+large have `‖X_t‖ → ∞` with probability arbitrarily close to `1`.
 
 ## Main definitions
 
@@ -76,7 +76,7 @@ finite-density rates `r c` nondecreasing in `c` and tending to `rInfty`, such th
 `(1/t) log ‖·‖` limits hold almost surely, and: if `r₀ > 0` then `‖X_t‖ → ∞` almost surely
 for every `X_0 ≫ 0`; if `rInfty < 0` then `X_t → 0` almost surely from every nonnegative
 `X_0`; if `r₀ < 0 < rInfty` then for every `ε > 0` there are `cstar > c_ > 0` with extinction
-with probability at least `1 - ε` from `x ≤ c_ 1` and unbounded growth with probability at
+with probability at least `1 - ε` from `x ≤ c_ 1` and `‖X_t‖ → ∞` with probability at
 least `1 - ε` from `x ≥ cstar 1` (conditional probabilities given `X_0 = x` are probabilities
 over the environments for the trajectory from `x`).
 
