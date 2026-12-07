@@ -15,7 +15,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `CF_DrinfeldDatum_exists_gluedModules_of_baseChangeAlong_overlap`
 `CF_exists_forall_pointUnder_eq_and_isOpen_setOf_mem_of_span_eq_top`
 `CF_DrinfeldDatum_exists_forall_isBaseChangeAlong_away_of_overlap`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
