@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOfCongruenceCountLeTwo
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
 
 namespace MetaMathlibExt
 
@@ -307,24 +308,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.4. -/
 public theorem_wanted genCohnTree_neg_snd_entry_pos (k : ℕ) (w : List Bool)
     (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
     0 < (genCohnTree k (-k) w).2.1 0 0
-
-/-- **Shape of the generalized Cohn matrices for $\ell = -k$.** Let $k$ be a natural number and
-$w$ a path, and suppose that the middle fraction $n/d$ of the vertex of the Farey tree at $w$
-satisfies $0 < n < d$. Let $(a, b, c)$ be the vertex of the $k$-generalized Markov tree
-$\mathrm{MT}(k)$ at $w$, and let $C$ be the middle matrix of the vertex of the $k$-generalized
-Cohn tree $\mathrm{GCT}(k, -k)$ at $w$. Then there is a natural number $u$ that is a
-characteristic number of $(a, b, c)$ such that $C_{11} = u$, $C_{12} = b$ and
-$C_{22} = (3 + 3k)b - u - k$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.5. -/
-public theorem_wanted genCohnTree_neg_snd_eq (k : ℕ) (w : List Bool)
-    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) :
-    ∃ u, IsGenMarkovCharNumber (genMarkovTree k w).1 (genMarkovTree k w).2.1
-        (genMarkovTree k w).2.2 u ∧
-      (genCohnTree k (-k) w).2.1 0 0 = u ∧
-      (genCohnTree k (-k) w).2.1 0 1 = (genMarkovTree k w).2.1 ∧
-      (genCohnTree k (-k) w).2.1 1 1 = (3 + 3 * k) * ((genMarkovTree k w).2.1 : ℤ) - u - k
 
 /-- **The characteristic number is less than $m_t/2 - k$.** Let $k \in \mathbb{N}$, let $w$ be a
 finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the Farey tree at $w$,
