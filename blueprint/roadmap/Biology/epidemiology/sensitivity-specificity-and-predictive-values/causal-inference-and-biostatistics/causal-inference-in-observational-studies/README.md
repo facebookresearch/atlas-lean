@@ -4,4 +4,8 @@ Balancing scores, strong ignorability and proximal identification of mediated ef
 
 - [Influence function and multiple robustness of the proximal mediation functional](influence-function-of-the-proximal-mediation-functional.md)
 - [The propensity score is a balancing score that preserves strong ignorability](propensity-score-balancing-and-strong-ignorability.md)
+- [Arm Law](arm-law.md)
+- [Mean Given](mean-given.md)
+- [Complete Within Strata](complete-within-strata.md)
+- [Bridge Mean](bridge-mean.md)
 - [Proximal mediation formula for the natural direct and indirect effects](proximal-mediation-formula.md)
