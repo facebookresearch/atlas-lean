@@ -7,7 +7,9 @@ Let $T\colon\mathbb{N}\to\mathbb{N}$. A language $L$ is in $\mathrm{S}_2\mathrm{
 
 $\mathrm{S}_2\mathrm{P}=\bigcup_k\mathrm{S}_2\mathrm{TIME}[n^k]$ and $\mathrm{S}_2\mathrm{E}=\bigcup_c\mathrm{S}_2\mathrm{TIME}[2^{cn}]$. One may think of two competing provers, one claiming membership and one claiming non-membership, with a referee who sees both proofs; the honest prover always wins. Directly from the definition $\mathrm{S}_2\mathrm{P}\subseteq\Sigma_2\mathrm{P}\cap\Pi_2\mathrm{P}$. The class $\mathrm{S}_2\mathrm{E}/_1$ allows one bit of advice per input length.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The universal levels of the polynomial hierarchy](../../complexity-classes/time-and-space-complexity-classes/pi-k.md)
 
