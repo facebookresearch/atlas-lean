@@ -45,12 +45,16 @@ noncomputable def proportionVarianceExplained {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (β : Fin p → ℝ) (τ : ℝ) : ℝ :=
   relativeGeneticVariance X β τ / (1 + relativeGeneticVariance X β τ)
 
-/-- Effect-scale variance calibrated by a value of the variance-ratio proxy. -/
+/-- The effect-scale variance calibrated by a value `h` of the variance-ratio proxy: `h / (1 - h)`
+divided by the included variance `S = includedVariance X γ`, with real division (so the value is
+`0` when `h = 1` or `S = 0`). -/
 noncomputable def calibratedEffectVariance {n p : ℕ}
     (X : Matrix (Fin n) (Fin p) ℝ) (γ : Fin p → Bool) (h : ℝ) : ℝ :=
   h / (1 - h) / includedVariance X γ
 
-/-- Density of the positive odds transform of a uniform parameter. -/
+/-- The function `z ↦ (1 + z)⁻²` for `z > 0`, and `0` otherwise. That it is the density of
+`h / (1 - h)` for `h` uniform on `(0, 1)` is stated by `pve_calibrated_effect_size_prior`, not
+proved here. -/
 noncomputable def uniformOddsDensity (z : ℝ) : ℝ≥0∞ :=
   if 0 < z then ENNReal.ofReal ((1 + z) ^ 2)⁻¹ else 0
 
