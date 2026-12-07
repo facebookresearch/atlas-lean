@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/DepthFirstSearch.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f812a7d21bde21829c9c51a9d526ce29498924f8ec131e1dff84f32b5e35139", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "87128b6b86f295b71a664d1bbf7776ccfb492ff5ebaca37f020a18fde7f0cb70"}
+  ]
+}

@@ -47,7 +47,8 @@ prime factors.
 ## References
 
 * Sarosh Adenwalla, *A Question of Erdős and Graham on Covering Systems*,
-  INTEGERS 26 (2026), Article A52, pp. 1–10, Section 1, Lemma 3.1 and Theorem 3.2.
+  INTEGERS 26 (2026), Article A52, pp. 1–10, Section 1, Lemma 3.1, Theorem 3.2,
+  and the non-intersection argument in Proposition 4.1 (p. 7).
   https://math.colgate.edu/~integers/aa52/aa52.pdf
 -/
 
@@ -88,6 +89,38 @@ theorem isNonIntersecting_of_prime {p : ℕ} (hp : p.Prime) :
   refine ⟨fun _ => 0, fun d hd d' hd' h1 h1' hne _ => ?_⟩
   rw [Nat.Prime.divisors hp, Finset.mem_insert, Finset.mem_singleton] at hd hd'
   omega
+
+private theorem lower_power_not_congruent {p i j : ℕ} (hp : p.Prime) (hi : 0 < i)
+    (hij : i < j) {x : ℤ} (hx : x ≡ (p : ℤ) ^ (i - 1) [ZMOD (p : ℤ) ^ i])
+    (hy : x ≡ (p : ℤ) ^ (j - 1) [ZMOD (p : ℤ) ^ j]) : False := by
+  have hz : (p : ℤ) ^ (j - 1) ≡ 0 [ZMOD (p : ℤ) ^ i] :=
+    Int.modEq_zero_iff_dvd.mpr (pow_dvd_pow _ (by omega))
+  have h := hx.symm.trans ((hy.of_dvd (pow_dvd_pow _ hij.le)).trans hz)
+  have hd : p ^ i ∣ p ^ (i - 1) := by exact_mod_cast Int.modEq_zero_iff_dvd.mp h
+  exact (pow_lt_pow_right₀ hp.one_lt (by omega : i - 1 < i)).not_ge
+    (Nat.le_of_dvd (pow_pos hp.pos _) hd)
+
+/-- **Prime powers are non-intersecting.** For prime `p` and any `k : ℕ`, `p ^ k` is
+non-intersecting. The proof uses the disjoint classes `p ^ (i - 1)` modulo `p ^ i` for
+`1 ≤ i ≤ k`; when `k = 0` there are no such classes. -/
+theorem isNonIntersecting_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ) :
+    IsNonIntersecting (p ^ k) := by
+  let a : ℕ → ℤ := fun d => (d / p : ℕ)
+  have hres (i : ℕ) (hi : 0 < i) : a (p ^ i) = (p : ℤ) ^ (i - 1) := by
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
+    change ((p ^ (j + 1) / p : ℕ) : ℤ) = (p : ℤ) ^ j
+    rw [pow_succ, Nat.mul_div_cancel _ hp.pos, Nat.cast_pow]
+  refine ⟨a, fun d hd e he hd₁ he₁ hne ⟨x, hx, hy⟩ => False.elim ?_⟩
+  obtain ⟨i, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp hd
+  obtain ⟨j, _, rfl⟩ := (Nat.mem_divisors_prime_pow hp k).mp he
+  have hi : 0 < i := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at hd₁
+  have hj : 0 < j := by by_contra! h; simp [Nat.eq_zero_of_le_zero h] at he₁
+  rw [hres i hi, Nat.cast_pow] at hx
+  rw [hres j hj, Nat.cast_pow] at hy
+  rcases lt_trichotomy i j with h | rfl | h
+  · exact lower_power_not_congruent hp hi h hx hy
+  · exact hne rfl
+  · exact lower_power_not_congruent hp hj h hy hx
 
 /-- The sum of the reciprocals of the divisors of `n` factors as a product
 over its prime factors of finite geometric sums. -/
@@ -270,6 +303,25 @@ private theorem exists_int_modEq_of_modEq_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 <
     exact h1.trans (by rw [hcastA]; exact Int.mod_modEq A (m : ℤ))
   · have h1 : (k : ℤ) ≡ (b' : ℤ) [ZMOD (n : ℤ)] := Int.natCast_modEq_iff.mpr hk2
     exact h1.trans (by rw [hcastB]; exact Int.mod_modEq B (n : ℤ))
+
+/-- **CD congruence sets via residues modulo the gcd.** An assignment is a CD congruence set
+of `n` exactly when the residues assigned to distinct nontrivial divisors that are not coprime
+disagree modulo their greatest common divisor. -/
+theorem isCDCongruenceSetOf_iff_not_modEq_gcd {n : ℕ} {a : ℕ → ℤ} :
+    IsCDCongruenceSetOf n a ↔
+      ∀ ⦃d e⦄, d ∈ n.divisors → e ∈ n.divisors → 1 < d → 1 < e → d ≠ e →
+        ¬ Nat.Coprime d e → ¬ a d ≡ a e [ZMOD (d.gcd e : ℤ)] := by
+  constructor
+  · intro ha d e hd he hd₁ he₁ hne hcop hmod
+    have hx := exists_int_modEq_of_modEq_gcd (Nat.zero_lt_of_lt hd₁)
+      (Nat.zero_lt_of_lt he₁) hmod
+    exact hcop (ha d hd e he hd₁ he₁ hne hx)
+  · intro h d hd e he hd₁ he₁ hne
+    rintro ⟨x, hxd, hxe⟩
+    by_contra hcop
+    apply h hd he hd₁ he₁ hne hcop
+    exact (hxd.of_dvd (by exact_mod_cast Nat.gcd_dvd_left d e)).symm.trans
+      (hxe.of_dvd (by exact_mod_cast Nat.gcd_dvd_right d e))
 
 /-- **Lemma 3.1**: if `n > 1` is non-intersecting and
 `p` is the smallest prime dividing `n`, then `n / p`

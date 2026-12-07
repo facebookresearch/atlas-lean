@@ -32,7 +32,8 @@ the same deduction gives 2 for every connected scheme.
 
 For 1, the finite étale coverings of $X$ with the fibre functor $F$ form a Galois category, and $F$ is
 an equivalence onto the finite sets with a continuous action of $\operatorname{Aut}(F)$
-([Finite étale coverings of a connected scheme form a Galois category](finite-etale-coverings-form-a-galois-category.md)).
+([Finite étale coverings form a pre-Galois category with a fibre functor](galois-category-of-finite-etale-coverings/finite-etale-coverings-form-a-pre-galois-category.md)
+and [A Galois category is equivalent to finite continuous Aut(F)-sets](galois-category-of-finite-etale-coverings/galois-category-equivalence.md)).
 A nonempty finite set with a continuous action is a coproduct of two nonempty such sets exactly
 when the action is not transitive, and a covering is connected exactly when it is not a coproduct
 of two nonempty coverings, its open and closed subschemes being again finite étale over $X$.
@@ -41,7 +42,9 @@ For 2, the classes in $H^1(X_{\mathrm{et}}, M)$ are the isomorphism classes of $
 represented by a finite étale covering with an action of $M$ that is simply transitive on the
 geometric fibres, and the change of group along a homomorphism $f \colon M \to M'$ sends $P$ to
 $P \times^M M'$
-([Torsors under a finite group and first étale cohomology](etale-torsors-and-first-cohomology.md)).
+([Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+[Torsors under a finite group are represented by Galois coverings](torsors-and-first-etale-cohomology/torsors-are-represented-by-galois-coverings.md)
+and [Change of group for torsor classes](torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md)).
 Under 1, an $M$-torsor $P$ is the same as the finite set $F(P)$ with a continuous left action of
 $\pi_1(X, \bar x)$ and a simply transitive right action of $M$ commuting with it. Such a set has the
 homomorphism $\rho$ of 2, continuous as the action is, and an isomorphism of torsors does not change
@@ -60,17 +63,29 @@ naturality in $M$.
   for $\pi_1(X, \bar x)$ as the automorphism group of the fibre functor
 - [Fibre Automorphism Topology](../../not-yet-classified/etale-fibre-frobenius/fibre-automorphism-topology.md),
   for the profinite topology on $\pi_1(X, \bar x)$
-- [Torsors under a finite group and first étale cohomology](etale-torsors-and-first-cohomology.md),
-  for $M$-torsors, represented by finite étale coverings with an action of $M$, and their classes in
-  $H^1(X_{\mathrm{et}}, M)$ (its items 1 and 2)
+- [Torsors under a sheaf of modules](torsors-and-first-etale-cohomology/torsors-under-a-sheaf-of-modules.md),
+  for $M$-torsors
+- [The torsor of a Galois covering](torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
+  for the $M$-torsor of a finite étale covering with an action of $M$
+- [The class of a torsor](torsors-and-first-etale-cohomology/class-of-a-torsor.md), for the classes
+  of $M$-torsors
+- [Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+  for the classes in $H^1(X_{\mathrm{et}}, M)$ as the isomorphism classes of torsors
 
 ## Proof depends on
 
-- [Finite étale coverings of a connected scheme form a Galois category](finite-etale-coverings-form-a-galois-category.md),
-  for the equivalence of 1 and the connected coverings as the connected schemes
-- [Torsors under a finite group and first étale cohomology](etale-torsors-and-first-cohomology.md),
-  for the classes in $H^1(X_{\mathrm{et}}, M)$ as torsors represented by Galois coverings, and the
-  change of group (its items 1 to 3)
+- [Finite étale coverings form a pre-Galois category with a fibre functor](galois-category-of-finite-etale-coverings/finite-etale-coverings-form-a-pre-galois-category.md),
+  for the Galois category of 1
+- [A Galois category is equivalent to finite continuous Aut(F)-sets](galois-category-of-finite-etale-coverings/galois-category-equivalence.md),
+  for the equivalence of 1
+- [The arithmetic fundamental group is the automorphism group of the fibre functor](galois-category-of-finite-etale-coverings/arithmetic-fundamental-group-is-aut-of-the-fibre-functor.md),
+  for $\pi_1(X, \bar x)$ as the group of that equivalence
+- [Connected finite étale coverings](galois-category-of-finite-etale-coverings/connected-finite-etale-coverings.md),
+  for the connected coverings as the connected schemes
+- [Torsors under a finite group are represented by Galois coverings](torsors-and-first-etale-cohomology/torsors-are-represented-by-galois-coverings.md),
+  for torsors represented by Galois coverings
+- [Change of group for torsor classes](torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md),
+  for the change of group
 
 ## Sources
 
@@ -94,5 +109,3 @@ naturality in $M$.
   Exposé V, §7, p. 115 (a covering is connected exactly when $\pi_1$ acts transitively on its
   fibre); Exposé XI, §5, pp. 230–231 (principal coverings with a finite group and homomorphisms from
   $\pi_1$).
-- J. S. Milne, *Étale Cohomology*, Princeton University Press, 1980: I §5 and III §4, as cited by
-  Milne, *Abelian Varieties*, pp. 113 and 115 (not read).

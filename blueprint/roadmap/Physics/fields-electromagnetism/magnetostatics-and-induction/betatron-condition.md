@@ -12,14 +12,6 @@ Fix $r_0 > 0$ and a charge $q \ne 0$. Let a particle move on the circle $r = r_0
 
 $$B_z(r_0, t) - B_z(r_0, 0) = \tfrac12 \big(B_{\mathrm{av}}(r_0, t) - B_{\mathrm{av}}(r_0, 0)\big) \qquad (0 \le t \le T).$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Integrate $\partial_r (r E_\varphi) = -r\,\partial_t B_z$ from $0$ to $r$, using the regularity at the axis and differentiation under the integral sign. For uniform circular motion at speed $|v_\varphi|$ the momentum turns at rate $|p v_\varphi|/r_0$, and the radial Lorentz force $q v_\varphi B_z$ supplies it exactly when $p = -q r_0 B_z$ (signs: $e_\varphi \times e_z = e_r$). Given the tangential law on all of $[0, T]$, $\dot p = q E_\varphi = -\frac{q r_0}{2}\partial_t B_{\mathrm{av}}$, so $p(t) + q r_0 B_z(r_0, t)$ has derivative $-q r_0\,\partial_t\big(\tfrac12 B_{\mathrm{av}} - B_z\big)(r_0, t)$: it is constant, and zero, exactly when the relation holds and the orbit condition holds at $t = 0$. The tangential law at a single instant would not suffice. The relation is the source's $\Delta B_{\mathrm{av}} = 2\Delta B_{\mathrm{orbit}}$.

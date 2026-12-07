@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import MathlibExt.LinearAlgebra.Matrix.PosDef.DiagonalComparison
 
 /-!
 # Distance to the integer lattice and inhomogeneous minimum of a positive definite matrix
@@ -17,14 +18,17 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 Let `Y` be a real symmetric positive definite `g × g` matrix (`Matrix.PosDef`), and give `ℝ^g`
 the euclidean norm `‖x‖_Y = √(ᵗx Y x)`. This module defines:
 
-* `Matrix.PosDef.intLatticeDist`: the distance `ψ_Y(x) = inf_{m ∈ ℤ^g} ‖x - m‖_Y` from `x ∈ ℝ^g`
-  to the lattice `ℤ^g`, the infimum of `‖x - m‖_Y` over integer vectors `m`;
+* `Matrix.PosDef.intLatticeDist`: the distance `ψ_Y(x) = min_{m ∈ ℤ^g} ‖x - m‖_Y` from `x ∈ ℝ^g`
+  to the lattice `ℤ^g`, the least value of `‖x - m‖_Y` over integer vectors `m`;
 * `Matrix.PosDef.inhomogeneousMinimum`: the inhomogeneous minimum `μ(Y) = sup_{x ∈ ℝ^g} ψ_Y(x)`,
   the supremum over real vectors `x` of the distance `ψ_Y(x)` to the lattice `ℤ^g`.
 
 They are written with `⨅` and `⨆` in `ℝ`. The basic API shows that they are genuine bounds:
 `ψ_Y` is nonnegative, at most `‖x - m‖_Y` for every `m`, and bounded above by
-`√(∑ᵢ ∑ⱼ |Y i j|)`, so that `μ(Y)` is a finite supremum, at least every `ψ_Y(x)`.
+`√(∑ᵢ ∑ⱼ |Y i j|)`, so that `μ(Y)` is a finite supremum, at least every `ψ_Y(x)`. The infimum
+defining `ψ_Y(x)` is attained (`Matrix.PosDef.exists_intLatticeDist_eq`), so it is a minimum,
+and `ψ_Y` is continuous (`Matrix.PosDef.continuous_intLatticeDist`) and `ℤ^g`-periodic
+(`Matrix.PosDef.intLatticeDist_add_intCast`).
 
 Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, §2,
 Définitions, p. 3.
@@ -40,12 +44,17 @@ variable {g : ℕ} {Y : Matrix (Fin g) (Fin g) ℝ}
 
 namespace PosDef
 
-/-- The **distance to the integer lattice** for a real positive definite `g × g` matrix `Y`:
-for `x ∈ ℝ^g`, `ψ_Y(x) = inf_{m ∈ ℤ^g} ‖x - m‖_Y` is the infimum of `‖x - m‖_Y` over integer
-vectors `m`, for the euclidean norm `‖x‖_Y = √(ᵗx Y x)`. It is written as `⨅ m, ‖x - m‖_Y` in `ℝ`.
+/-- The **distance to the integer lattice** for a positive definite matrix. Let `Y` be a real
+symmetric positive definite `g × g` matrix. Give `ℝ^g` the euclidean norm `‖x‖_Y = √(ᵗx Y x)`
+and put, for `x ∈ ℝ^g`, `ψ_Y(x) = min_{m ∈ ℤ^g} ‖x - m‖_Y`, the distance from `x` to the lattice
+`ℤ^g` for this norm. The minimum is attained, as `ℤ^g` is discrete in `ℝ^g`
+(`Matrix.PosDef.exists_intLatticeDist_eq`), and `ψ_Y` is continuous
+(`Matrix.PosDef.continuous_intLatticeDist`) and `ℤ^g`-periodic
+(`Matrix.PosDef.intLatticeDist_add_intCast`). The definition takes the infimum
+`⨅ m, ‖x - m‖_Y` in `ℝ`, for every `g`, `g = 0` included.
 
-Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, §2,
-Définitions, p. 3. -/
+Source: P. Autissier, *Un lemme matriciel effectif*, Math. Z. 273 (2013), 355–361, read in the
+version arXiv:1104.5644, version 1, §2, Définitions, p. 3. -/
 noncomputable def intLatticeDist (_hY : Y.PosDef) (x : Fin g → ℝ) : ℝ :=
   ⨅ m : Fin g → ℤ, √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m))
 
@@ -121,6 +130,89 @@ theorem inhomogeneousMinimum_nonneg (hY : Y.PosDef) : 0 ≤ hY.inhomogeneousMini
 theorem inhomogeneousMinimum_le_sqrt (hY : Y.PosDef) :
     hY.inhomogeneousMinimum ≤ √(∑ i, ∑ j, |Y i j|) :=
   hY.inhomogeneousMinimum_le hY.intLatticeDist_le_sqrt
+
+private theorem quad_nonneg (hY : Y.PosDef) (z : Fin g → ℝ) : 0 ≤ z ⬝ᵥ Y *ᵥ z := by
+  simpa using hY.posSemidef.dotProduct_mulVec_nonneg z
+
+-- The distance to the integer lattice is attained: some `m ∈ ℤ^g` has `ψ_Y(x) = ‖x - m‖_Y`, as
+-- only finitely many `m` have `‖x - m‖_Y ≤ ‖x‖_Y`.
+theorem exists_intLatticeDist_eq (hY : Y.PosDef) (x : Fin g → ℝ) :
+    ∃ m : Fin g → ℤ, hY.intLatticeDist x = √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m)) := by
+  set f : (Fin g → ℤ) → ℝ := fun m ↦ √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m))
+  set R : Fin g → ℝ := fun i ↦ √(Y⁻¹ i i * f 0 ^ 2)
+  have hfin : {m | f m ≤ f 0}.Finite := by
+    refine (Fintype.piFinset fun i ↦ Finset.Icc ⌈x i - R i⌉ ⌊x i + R i⌋).finite_toSet.subset
+      fun m hm ↦ ?_
+    rw [Finset.mem_coe, Fintype.mem_piFinset]
+    intro i
+    have hq : (x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m) ≤ f 0 ^ 2 := by
+      rw [← Real.sq_sqrt (quad_nonneg hY _)]
+      exact pow_le_pow_left₀ (Real.sqrt_nonneg _) hm 2
+    have hc := hY.sq_apply_le_inv_apply_mul_dotProduct_mulVec i (x - Int.cast ∘ m)
+    have hR : |x i - m i| ≤ R i := Real.abs_le_sqrt (by
+      simpa using hc.trans (mul_le_mul_of_nonneg_left hq hY.inv.diag_pos.le))
+    rw [abs_le] at hR
+    rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor]
+    constructor <;> linarith
+  obtain ⟨m, hm, hmin⟩ := Set.exists_min_image _ f hfin ⟨0, show f 0 ≤ f 0 from le_rfl⟩
+  refine ⟨m, le_antisymm (hY.intLatticeDist_le x m) (hY.le_intLatticeDist fun n ↦ ?_)⟩
+  by_cases hn : f n ≤ f 0
+  · exact hmin n hn
+  · exact hm.trans (le_of_not_ge hn)
+
+-- The triangle inequality for `‖x‖_Y = √(ᵗx Y x)`.
+private theorem sqrt_quad_add_le (hY : Y.PosDef) (a b : Fin g → ℝ) :
+    √((a + b) ⬝ᵥ Y *ᵥ (a + b)) ≤ √(a ⬝ᵥ Y *ᵥ a) + √(b ⬝ᵥ Y *ᵥ b) := by
+  have hab : a ⬝ᵥ Y *ᵥ b ≤ √(a ⬝ᵥ Y *ᵥ a) * √(b ⬝ᵥ Y *ᵥ b) := by
+    rw [← Real.sqrt_mul (quad_nonneg hY a)]
+    exact (le_abs_self _).trans (Real.abs_le_sqrt (hY.posSemidef.dotProduct_mulVec_sq_le a b))
+  have hba : b ⬝ᵥ Y *ᵥ a ≤ √(a ⬝ᵥ Y *ᵥ a) * √(b ⬝ᵥ Y *ᵥ b) := by
+    rw [mul_comm, ← Real.sqrt_mul (quad_nonneg hY b)]
+    exact (le_abs_self _).trans (Real.abs_le_sqrt (hY.posSemidef.dotProduct_mulVec_sq_le b a))
+  rw [Real.sqrt_le_left (by positivity), add_sq, Real.sq_sqrt (quad_nonneg hY a),
+    Real.sq_sqrt (quad_nonneg hY b)]
+  simp only [mulVec_add, add_dotProduct, dotProduct_add]
+  linarith
+
+-- `ψ_Y(x) ≤ ψ_Y(y) + ‖x - y‖_Y`.
+private theorem intLatticeDist_le_add (hY : Y.PosDef) (x y : Fin g → ℝ) :
+    hY.intLatticeDist x ≤ hY.intLatticeDist y + √((x - y) ⬝ᵥ Y *ᵥ (x - y)) := by
+  rw [← sub_le_iff_le_add]
+  refine hY.le_intLatticeDist fun m ↦ sub_le_iff_le_add.mpr ?_
+  calc hY.intLatticeDist x ≤ √((x - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (x - Int.cast ∘ m)) :=
+        hY.intLatticeDist_le x m
+    _ = √(((x - y) + (y - Int.cast ∘ m)) ⬝ᵥ Y *ᵥ ((x - y) + (y - Int.cast ∘ m))) := by
+        rw [sub_add_sub_cancel]
+    _ ≤ √((x - y) ⬝ᵥ Y *ᵥ (x - y)) + √((y - Int.cast ∘ m) ⬝ᵥ Y *ᵥ (y - Int.cast ∘ m)) :=
+        sqrt_quad_add_le hY _ _
+    _ = _ := add_comm _ _
+
+-- The distance to the integer lattice is continuous, as `|ψ_Y(x) - ψ_Y(y)| ≤ ‖x - y‖_Y`.
+theorem continuous_intLatticeDist (hY : Y.PosDef) : Continuous hY.intLatticeDist := by
+  refine continuous_iff_continuousAt.mpr fun x ↦ ?_
+  have h1 : Continuous fun y : Fin g → ℝ ↦ √((x - y) ⬝ᵥ Y *ᵥ (x - y)) := by fun_prop
+  have h2 : Continuous fun y : Fin g → ℝ ↦ √((y - x) ⬝ᵥ Y *ᵥ (y - x)) := by fun_prop
+  have h1x := h1.tendsto x
+  have h2x := h2.tendsto x
+  simp only [sub_self, zero_dotProduct, Real.sqrt_zero] at h1x h2x
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le
+    (by simpa only [sub_zero] using tendsto_const_nhds.sub h1x)
+    (by simpa only [add_zero] using tendsto_const_nhds.add h2x) (fun y ↦ ?_) (fun y ↦ ?_)
+  · exact sub_le_iff_le_add.mpr (hY.intLatticeDist_le_add x y)
+  · exact hY.intLatticeDist_le_add y x
+
+-- The distance to the integer lattice is `ℤ^g`-periodic: `ψ_Y(x + k) = ψ_Y(x)` for `k ∈ ℤ^g`.
+theorem intLatticeDist_add_intCast (hY : Y.PosDef) (x : Fin g → ℝ) (k : Fin g → ℤ) :
+    hY.intLatticeDist (x + Int.cast ∘ k) = hY.intLatticeDist x := by
+  refine le_antisymm (hY.le_intLatticeDist fun m ↦ ?_) (hY.le_intLatticeDist fun m ↦ ?_)
+  · have e : x + Int.cast ∘ k - Int.cast ∘ (m + k) = x - Int.cast ∘ m := by
+      ext i; simp
+    have h := hY.intLatticeDist_le (x + Int.cast ∘ k) (m + k)
+    rwa [e] at h
+  · have e : x - Int.cast ∘ (m - k) = x + Int.cast ∘ k - Int.cast ∘ m := by
+      ext i; simp; ring
+    have h := hY.intLatticeDist_le x (m - k)
+    rwa [e] at h
 
 end PosDef
 

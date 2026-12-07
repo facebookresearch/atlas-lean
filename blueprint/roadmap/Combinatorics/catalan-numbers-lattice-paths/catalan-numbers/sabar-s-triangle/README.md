@@ -1,6 +1,7 @@
 # Sabar's triangle
 
 - [Sabar's triangle](sabar-number.md)
+- [Consecutive rows in a column of Sabar's triangle](sabar-number-add-succ.md)
 - [Rows 5 and 10 of Sabar's triangle](sabar-number-rows-five-ten.md)
 - [A recurrence for Sabar's triangle in small cases](sabar-number-recurrence-small.md)
 - [Harmonic numbers from Sabar's triangle](harmonic-eq-sum-inv-choose-add-sum-sabar.md)

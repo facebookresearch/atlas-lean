@@ -18,14 +18,6 @@ $$
 
 With $M = A\,m_u$ for atomic mass $A$ in unified atomic mass units, $\Delta\nu_D \approx 7.16 \times 10^{-7}\,\nu_0\sqrt{T/A}$ with $T$ in kelvin. The width scales as $\sqrt{T/M}$ and linearly in $\nu_0$; natural, pressure and transit-time broadening, and the second-order Doppler shift, are neglected.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $\nu$ is an affine image $\nu_0 + (\nu_0/c)v$ of a centred normal variable, hence normal with the stated mean and standard deviation. A Gaussian falls to half its peak at $|\nu - \nu_0| = \sigma_\nu\sqrt{2\ln 2}$, which gives the width. The numerical coefficient is $\sqrt{8k_B\ln 2/(m_uc^2)} \approx 7.16 \times 10^{-7}\,\mathrm{K}^{-1/2}$. The velocity-component law is the marginal of the Maxwell–Boltzmann distribution, whose speed density is [the Maxwell–Boltzmann speed distribution](../../../Chemistry/chemical-thermodynamics/kinetic-theory-of-gases/mb-speed.md).

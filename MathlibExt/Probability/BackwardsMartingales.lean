@@ -132,20 +132,20 @@ private theorem ofReal_sub_mul_lintegral_upcrossings_reversed_le {g : Ω → ℝ
     simp at h1
   have hconst : eLpNorm (fun _ : Ω => a) 1 μ ≤ ENNReal.ofReal |a| := by
     rw [eLpNorm_const a one_ne_zero hμ0, measure_univ, ENNReal.one_rpow, mul_one,
-      Real.enorm_eq_ofReal_abs]
+      Real.eNorm_eq_ofReal_abs]
   calc ∫⁻ ω, ENNReal.ofReal ((F K ω - a)⁺) ∂μ
       ≤ ∫⁻ ω, ‖F K ω - a‖ₑ ∂μ := by
         apply lintegral_mono
         intro ω
         show ENNReal.ofReal ((F K ω - a)⁺) ≤ ‖F K ω - a‖ₑ
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         apply ENNReal.ofReal_le_ofReal
         by_cases h : 0 ≤ F K ω - a
         · rw [posPart_eq_self.2 h, abs_of_nonneg h]
         · rw [posPart_eq_zero.2 (le_of_not_ge h), abs_of_neg (lt_of_not_ge h)]
           exact neg_nonneg.mpr (le_of_not_ge h)
     _ = eLpNorm (F K - fun _ => a) 1 μ := by
-        rw [eLpNorm_one_eq_lintegral_enorm hmeas]
+        rw [eLpNorm_one_eq_lintegral_eNorm hmeas]
         rfl
     _ ≤ eLpNorm (F K) 1 μ + eLpNorm (fun _ => a) 1 μ :=
         eLpNorm_sub_le le_rfl
@@ -410,6 +410,18 @@ private theorem measure_setOf_frequently_lt_and_frequently_gt_eq_zero
     le_of_tendsto_of_tendsto tendsto_const_nhds hC0 (Filter.Eventually.of_forall hboundM)
   exact le_antisymm hle0 (by positivity)
 
+/-- Vitali convergence for conditional expectations: on a probability space, if `g` is
+integrable and `μ[g | m n] → h` almost everywhere, where each `m n` is a sub-σ-algebra of
+`m0`, then `μ[g | m n] → h` in `L¹(μ)`. -/
+private theorem tendsto_eLpNorm_condExp_sub_of_tendsto_ae {g h : Ω → ℝ}
+    (m : ℕ → MeasurableSpace Ω) (hm0 : ∀ n, m n ≤ m0) (hg : Integrable g μ)
+    (hae : ∀ᵐ ω ∂μ, Tendsto (fun n => (μ[g | m n]) ω) atTop (𝓝 (h ω))) :
+    Tendsto (fun n => eLpNorm ((μ[g | m n]) - h) 1 μ) atTop (𝓝 0) := by
+  have hui : UniformIntegrable (fun n => (μ[g | m n] : Ω → ℝ)) 1 μ :=
+    hg.uniformIntegrable_condExp hm0
+  exact tendsto_Lp_finite_of_tendsto_ae le_rfl ENNReal.one_ne_top hui.aestronglyMeasurable
+    (hui.memLp_of_ae_tendsto hae) hui.unifIntegrable hae
+
 /-- Identification of an a.e. limit of conditional expectations along a
 decreasing sequence of σ-algebras: if `μ[g | m n] → h` a.e., `h` is
 integrable and `⨅ n, m n`-strongly measurable, then `h =ᵐ μ[g | ⨅ n, m n]`. -/
@@ -425,24 +437,14 @@ private theorem condExp_antitone_limit_eq {g h : Ω → ℝ} (m : ℕ → Measur
   have hs_n : ∀ n, MeasurableSet[m n] s := fun n => (iInf_le m n) s hs
   have hint_eq : ∀ n, ∫ x in s, (μ[g | m n]) x ∂μ = ∫ x in s, g x ∂μ :=
     fun n => setIntegral_condExp (hm_le n) hg (hs_n n)
-  have hui : UniformIntegrable (fun n => (μ[g | m n] : Ω → ℝ)) 1 μ :=
-    hg.uniformIntegrable_condExp hm_le
-  have haem : ∀ n, AEStronglyMeasurable (μ[g | m n]) μ := fun n => by
-    show AEStronglyMeasurable (μ[g | m n]) μ
-    exact (stronglyMeasurable_condExp (f := g) (m := m n)).aestronglyMeasurable.mono
-      (hm_le n)
   have hL1 : Tendsto (fun n => eLpNorm ((μ[g | m n]) - h) 1 μ) atTop (𝓝 0) :=
-    tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top haem
-      (memLp_one_iff_integrable.mpr hh_int) hui.1
-      (tendstoInMeasure_of_tendsto_ae haem hh_ae)
+    tendsto_eLpNorm_condExp_sub_of_tendsto_ae m hm_le hg hh_ae
   have hL1' : Tendsto (fun n => ∫⁻ x, ‖(μ[g | m n]) x - h x‖ₑ ∂μ) atTop (𝓝 0) := by
     have hcongr : ∀ n, ∫⁻ x, ‖(μ[g | m n]) x - h x‖ₑ ∂μ
         = eLpNorm ((μ[g | m n]) - h) 1 μ := by
       intro n
-      exact (eLpNorm_one_eq_lintegral_enorm
-        (((stronglyMeasurable_condExp (f := g) (m := m n)).aestronglyMeasurable.mono
-          (hm_le n)).sub
-          (hh_meas.mono (le_trans (iInf_le _ 0) (hm_le 0))).aestronglyMeasurable)).symm
+      exact (eLpNorm_one_eq_lintegral_eNorm
+        (integrable_condExp.aestronglyMeasurable.sub hh_int.aestronglyMeasurable)).symm
     simp_rw [hcongr]
     exact hL1
   have hsetint := tendsto_setIntegral_of_L1 h hh_int.aestronglyMeasurable
@@ -499,7 +501,7 @@ private theorem condExp_antitone_ae_tendsto {g : Ω → ℝ} (m : ℕ → Measur
     have hlim' : liminf (fun n => (Real.nnabs (f n ω) : ℝ≥0∞)) atTop ≠ ⊤ := by
       have heq : (fun n => (Real.nnabs (f n ω) : ℝ≥0∞)) = (fun n => ‖f n ω‖ₑ) := by
         funext n
-        rw [Real.enorm_eq_ofReal_abs]
+        rw [Real.eNorm_eq_ofReal_abs]
         exact (ENNReal.ofReal_eq_coe_nnreal (abs_nonneg _)).symm
       rw [heq]
       exact (lt_top_iff_ne_top.mp hlim)
@@ -545,7 +547,7 @@ private theorem condExp_antitone_ae_tendsto {g : Ω → ℝ} (m : ℕ → Measur
   have hbound : eLpNorm (fun ω => limUnder atTop (fun n => f n ω)) 1 μ ≤ eLpNorm g 1 μ := by
     have hmeas0 : AEStronglyMeasurable (fun ω => limUnder atTop (fun n => f n ω)) μ :=
       hmeas_inf.mono (le_trans (iInf_le _ 0) (hm0 0)) |>.aestronglyMeasurable
-    rw [eLpNorm_one_eq_lintegral_enorm hmeas0]
+    rw [eLpNorm_one_eq_lintegral_eNorm hmeas0]
     have h1 : ∫⁻ ω, ‖limUnder atTop (fun n => f n ω)‖ₑ ∂μ
         ≤ ∫⁻ ω, liminf (fun n => ‖f n ω‖ₑ) atTop ∂μ := by
       apply lintegral_mono_ae
@@ -567,7 +569,7 @@ private theorem condExp_antitone_ae_tendsto {g : Ω → ℝ} (m : ℕ → Measur
       have hae : AEStronglyMeasurable (μ[g | m n]) μ :=
         (stronglyMeasurable_condExp (f := g) (m := m n)).aestronglyMeasurable.mono
           (hm0 n)
-      rw [← eLpNorm_one_eq_lintegral_enorm hae]
+      rw [← eLpNorm_one_eq_lintegral_eNorm hae]
       exact eLpNorm_condExp_le_eLpNorm g le_rfl
   exact memLp_one_iff_integrable.mp (lt_of_le_of_lt hbound (lt_top_iff_ne_top.mpr hgLp))
 
@@ -602,15 +604,7 @@ as $n \to \infty$. -/
 theorem levy_downward_tendsto_eLpNorm_one {g : Ω → ℝ} (m : ℕ → MeasurableSpace Ω)
     (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0) (hg : Integrable g μ) :
     Tendsto (fun n => eLpNorm ((μ[g | m n]) - μ[g | ⨅ n, m n]) 1 μ) atTop (𝓝 0) := by
-  have hconv := levy_downward_ae (μ := μ) (g := g) m hm hm0
-  have haem : ∀ n, AEStronglyMeasurable (μ[g | m n]) μ :=
-    fun n => (stronglyMeasurable_condExp (f := g) (m := m n)).aestronglyMeasurable.mono
-      (hm0 n)
-  have hui : UniformIntegrable (fun n => (μ[g | m n] : Ω → ℝ)) 1 μ :=
-    hg.uniformIntegrable_condExp hm0
-  exact tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top haem
-    (memLp_one_iff_integrable.mpr integrable_condExp) hui.1
-    (tendstoInMeasure_of_tendsto_ae haem hconv)
+  exact tendsto_eLpNorm_condExp_sub_of_tendsto_ae m hm0 hg (levy_downward_ae m hm hm0)
 
 /-- **Backwards martingale.** Let $\mu$ be a measure on a measurable space $(\Omega, \mathcal F)$
 and let $(\mathcal F_n)_{n \ge 0}$ be a sequence of σ-algebras on $\Omega$. A sequence of
@@ -650,19 +644,7 @@ theorem backwards_martingale_tendsto_eLpNorm_one {M : ℕ → Ω → ℝ}
     (m : ℕ → MeasurableSpace Ω) (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0)
     (hM : IsBackwardsMartingale M m μ) :
     Tendsto (fun n => eLpNorm (M n - μ[M 0 | ⨅ n, m n]) 1 μ) atTop (𝓝 0) := by
-  have hconv := backwards_martingale_ae_tendsto m hm hm0 hM
-  have haem : ∀ n, AEStronglyMeasurable (M n) μ := by
-    intro n
-    exact ((stronglyMeasurable_condExp (f := M 0) (m := m n)).aestronglyMeasurable.congr
-      (hM.2 n).symm).mono (hm0 n)
-  have hui : UniformIntegrable M 1 μ := by
-    have hui0 : UniformIntegrable (fun n => (μ[M 0 | m n] : Ω → ℝ)) 1 μ :=
-      hM.1.uniformIntegrable_condExp hm0
-    refine hui0.ae_eq ?_
-    intro n
-    exact (hM.2 n).symm
-  exact tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top haem
-    (memLp_one_iff_integrable.mpr integrable_condExp) hui.1
-    (tendstoInMeasure_of_tendsto_ae haem hconv)
+  refine (levy_downward_tendsto_eLpNorm_one m hm hm0 hM.1).congr fun n => ?_
+  exact eLpNorm_congr_ae ((hM.2 n).symm.sub EventuallyEq.rfl)
 
 end MeasureTheory

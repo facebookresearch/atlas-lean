@@ -909,6 +909,28 @@ private lemma nos_local_coordinate_valuations {K : Type*} [Field K]
     apply (div_eq_div_iff hvy0 (pow_ne_zero 3 hvy0)).mpr
     simp only [one_mul, pow_succ]
 
+private lemma nos_neg_coordinate {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) {x y : K}
+    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hx : x ∉ A)
+    (h : WeierstrassCurve.Affine.Equation W x y) :
+    A.valuation (-x / WeierstrassCurve.Affine.negY W x y + -x / y) <
+      A.valuation (-x / y) := by
+  obtain ⟨hy, hznonunit, hw⟩ :=
+    nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx h
+  have hzlt : A.valuation (-x / y) < 1 := A.mem_nonunits_iff.mpr hznonunit
+  have hx0 : x ≠ 0 := fun hzero ↦ hx (hzero ▸ A.zero_mem)
+  have hz0 : -x / y ≠ 0 := div_ne_zero (neg_ne_zero.mpr hx0) hy
+  have hneg : WeierstrassCurve.Affine.negY W x y ≠ 0 := by
+    intro hzero
+    have hyneg : WeierstrassCurve.Affine.negY W x y ∈ A := hzero ▸ A.zero_mem
+    exact hx (nos_x_mem_of_y_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hyneg
+      ((WeierstrassCurve.Affine.equation_neg x y).mpr h))
+  have hform := nos_neg_z_formula W hy hneg
+  obtain ⟨_, herr, _⟩ := nos_neg_parameter W A ha₁ ha₃ hzlt hz0 hw
+  rw [hform]
+  exact herr
+
 private lemma nos_finish_add {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) {x₃ y₃ z₁ z₂ z₃ a b : K} {s : A.ValueGroup}
     (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
@@ -949,28 +971,24 @@ private lemma nos_finish_add {K : Type*} [Field K] (W : WeierstrassCurve K)
   have hx₃not : x₃ ∉ A := fun hxA ↦ hy₃not
     (nos_y_mem_of_x_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hxA h₃)
   refine ⟨hx₃not, ?_⟩
-  obtain ⟨_, hz₃nonunit, hwz₃⟩ :=
-    nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx₃not h₃
-  have hz₃lt : v z₃ < 1 := by
-    rw [hz₃]
-    exact (A.mem_nonunits_iff.mpr hz₃nonunit)
-  have hx₃0 : x₃ ≠ 0 := fun hx ↦ hx₃not (hx ▸ A.zero_mem)
-  have hz₃0 : z₃ ≠ 0 := by
-    rw [hz₃]
-    exact div_ne_zero (neg_ne_zero.mpr hx₃0) hy₃
-  have hneg : WeierstrassCurve.Affine.negY W x₃ y₃ ≠ 0 := by
-    intro hzero
-    have hyneg : WeierstrassCurve.Affine.negY W x₃ y₃ ∈ A := hzero ▸ A.zero_mem
-    exact hx₃not (nos_x_mem_of_y_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hyneg
-      ((WeierstrassCurve.Affine.equation_neg x₃ y₃).mpr h₃))
-  have hform := nos_neg_z_formula W hy₃ hneg
-  rw [← hz₃] at hwz₃
-  obtain ⟨_, hnegerr, _⟩ := nos_neg_parameter W A ha₁ ha₃ hz₃lt hz₃0 hwz₃
-  rw [hform, ← hz₃]
-  rw [show -z₃ / (1 - W.a₁ * z₃ - W.a₃ * (-1 / y₃)) - z₁ - z₂ =
-      (-z₃ / (1 - W.a₁ * z₃ - W.a₃ * (-1 / y₃)) + z₃) -
-        (z₁ + z₂ + z₃) by ring]
+  have hnegerr := nos_neg_coordinate W A ha₁ ha₂ ha₃ ha₄ ha₆ hx₃not h₃
+  rw [← hz₃] at hnegerr
+  rw [show -x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ - z₁ - z₂ =
+      (-x₃ / WeierstrassCurve.Affine.negY W x₃ y₃ + z₃) - (z₁ + z₂ + z₃) by ring]
   exact v.map_sub_lt (hnegerr.trans_le hz₃le) (hsum.trans_lt hs₂s)
+
+/-- If `a₁, a₂, a₃, a₄, a₆ ∈ A`, `s < 1`, `v a ≤ s ^ 2` and `v b ≤ s ^ 3`, then `nosLineC₃ W a`
+is a unit, so an identity `nosLineC₃ W a = y₁ * y₂ * y₃ / c ^ 3` forces `y₃ ≠ 0`. -/
+private lemma nos_third_y_ne_zero {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) {a b c y₁ y₂ y₃ : K} {s : A.ValueGroup}
+    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hs : s < 1)
+    (ha : A.valuation a ≤ s ^ 2) (hb : A.valuation b ≤ s ^ 3)
+    (hlead : nosLineC₃ W a = y₁ * y₂ * y₃ / c ^ 3) : y₃ ≠ 0 := by
+  obtain ⟨hC₃, _⟩ := nos_line_coefficients_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs ha hb
+  intro hy₃
+  rw [hlead, hy₃, mul_zero, zero_div, Valuation.map_zero] at hC₃
+  exact zero_ne_one hC₃
 
 private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (A : ValuationSubring K) {x₁ x₂ y₁ y₂ : K}
@@ -1058,18 +1076,8 @@ private lemma nos_secant_add {K : Type*} [Field K] [DecidableEq K]
     simpa only [hx₃line] using hs₂
   have hs₃' : nosLineQ₀ W c = x₁ * x₂ * x₃ := by
     simpa only [hx₃line] using hs₃
-  obtain ⟨hC₃, _⟩ := nos_line_coefficients_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
-  have hC₃0 : nosLineC₃ W a ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    change v (nosLineC₃ W a) ≠ 0
-    rw [hC₃]
-    exact one_ne_zero
-  have hlead := nos_transformed_leading W hs₁ hs₂' hs₃' hy₁line hy₂line hy₃line hc0
-  change nosLineC₃ W a = y₁ * y₂ * y₃ / c ^ 3 at hlead
-  have hy₃ : y₃ ≠ 0 := by
-    intro hyzero
-    rw [hyzero, mul_zero, zero_div] at hlead
-    exact hC₃0 hlead
+  have hy₃ : y₃ ≠ 0 := nos_third_y_ne_zero W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
+    (nos_transformed_leading W hs₁ hs₂' hs₃' hy₁line hy₂line hy₃line hc0)
   have hvieta := nos_secant_vieta W h₁ h₂ hx hy₁line hy₂line hy₃line hx₃line
     hy₁ hy₂ hy₃ hc0
   change nosLineC₃ W a * (z₁ + z₂ + z₃) + nosLineC₂ W a b = 0 at hvieta
@@ -1166,18 +1174,8 @@ private lemma nos_tangent_add {K : Type*} [Field K] [DecidableEq K]
     simpa only [hx₃line] using hs₂
   have hs₃' : nosLineQ₀ W c = x * x * x₃ := by
     simpa only [hx₃line] using hs₃
-  obtain ⟨hC₃, _⟩ := nos_line_coefficients_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
-  have hC₃0 : nosLineC₃ W a ≠ 0 := by
-    apply v.ne_zero_iff.mp
-    change v (nosLineC₃ W a) ≠ 0
-    rw [hC₃]
-    exact one_ne_zero
-  have hlead := nos_transformed_leading W hs₁ hs₂' hs₃' hyline hyline hy₃line hc0
-  change nosLineC₃ W a = y * y * y₃ / c ^ 3 at hlead
-  have hy₃ : y₃ ≠ 0 := by
-    intro hyzero
-    rw [hyzero, mul_zero, zero_div] at hlead
-    exact hC₃0 hlead
+  have hy₃ : y₃ ≠ 0 := nos_third_y_ne_zero W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound
+    (nos_transformed_leading W hs₁ hs₂' hs₃' hyline hyline hy₃line hc0)
   have hvieta := nos_tangent_vieta W h hyline hy₃line hx₃line hderiv hy hy₃ hc0
   change nosLineC₃ W a * (z + z + z₃) + nosLineC₂ W a b = 0 at hvieta
   have hsum := nos_vieta_sum_bound W A ha₁ ha₂ ha₃ ha₄ ha₆ hs habound hbbound hvieta
@@ -1195,28 +1193,6 @@ private def nosZ {K : Type*} [Field K] (W : WeierstrassCurve K) :
     WeierstrassCurve.Affine.Point W → K
   | .zero => 0
   | .some x y _ => -x / y
-
-private lemma nos_neg_coordinate {K : Type*} [Field K] (W : WeierstrassCurve K)
-    (A : ValuationSubring K) {x y : K}
-    (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
-    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) (hx : x ∉ A)
-    (h : WeierstrassCurve.Affine.Equation W x y) :
-    A.valuation (-x / WeierstrassCurve.Affine.negY W x y + -x / y) <
-      A.valuation (-x / y) := by
-  obtain ⟨hy, hznonunit, hw⟩ :=
-    nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hx h
-  have hzlt : A.valuation (-x / y) < 1 := A.mem_nonunits_iff.mpr hznonunit
-  have hx0 : x ≠ 0 := fun hzero ↦ hx (hzero ▸ A.zero_mem)
-  have hz0 : -x / y ≠ 0 := div_ne_zero (neg_ne_zero.mpr hx0) hy
-  have hneg : WeierstrassCurve.Affine.negY W x y ≠ 0 := by
-    intro hzero
-    have hyneg : WeierstrassCurve.Affine.negY W x y ∈ A := hzero ▸ A.zero_mem
-    exact hx (nos_x_mem_of_y_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hyneg
-      ((WeierstrassCurve.Affine.equation_neg x y).mpr h))
-  have hform := nos_neg_z_formula W hy hneg
-  obtain ⟨_, herr, _⟩ := nos_neg_parameter W A ha₁ ha₃ hzlt hz0 hw
-  rw [hform]
-  exact herr
 
 private lemma nos_add_parameter {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K)

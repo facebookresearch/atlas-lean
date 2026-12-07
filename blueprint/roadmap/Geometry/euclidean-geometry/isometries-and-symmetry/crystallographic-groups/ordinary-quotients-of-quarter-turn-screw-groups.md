@@ -49,8 +49,8 @@ The face-pairing calculation in Paulin's worked solution concerns a different sp
 - [Orientation from the linear part of a Euclidean isometry](is-orientation-preserving-isom.md)
 - [Burnside’s lemma for a uniform fixed-point count](../../../../GroupTheory/permutation-groups/finite-permutation-groups/card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Classification of compact surfaces](../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/classification-of-surfaces.md)
-- [First homology as abelianization](../../../../Topology/algebraic-topology/hurewicz-theorem/hurewicz-h1-abelianization.md)
-- [Poincaré duality for closed oriented manifolds](../../../../Topology/algebraic-topology/poincare-duality-theorem.md)
+- [First homology as abelianization](../../../../Topology/algebraic-topology/homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
+- [Poincaré duality for closed oriented manifolds](../../../../Topology/algebraic-topology/orientation-duality/poincare-duality-theorem.md)
 
 ## Sources
 

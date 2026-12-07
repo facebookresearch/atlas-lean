@@ -98,7 +98,8 @@ def IsPSemiflow [Fintype S] (c : S → ℝ) : Prop :=
   (∀ j, 0 ≤ c j) ∧ c ≠ 0 ∧ ∀ r, ∑ j, c j * stoich N j r = 0
 
 /-- For finitely many species (`[Fintype S]`), the associated Petri net is conservative: there
-is a P-semiflow with all entries positive. -/
+is a vector `c` with all entries positive and `c Γ = 0`, that is, `∑ j, c j * stoich N j r = 0`
+for every reaction `r`. -/
 def IsConservative [Fintype S] : Prop :=
   ∃ c : S → ℝ, (∀ j, 0 < c j) ∧ ∀ r, ∑ j, c j * stoich N j r = 0
 

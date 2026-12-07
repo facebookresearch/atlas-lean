@@ -220,12 +220,6 @@ theorem exists_insert_isAcyclic [Finite V] {G : SimpleGraph V} {I J : Set (Sym2 
             · exact Sym2.eq_swap
       rw [heq]
       exact hI.sup_edge_of_not_reachable hnr
-  have hBA : ∀ x y, B.Reachable x y → A.Reachable x y := by
-    intro x y h
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h
-    induction h with
-    | refl => exact SimpleGraph.Reachable.rfl
-    | tail _ hyz ih => exact ih.trans (hadj _ _ hyz)
   -- `I` and `I ∪ J` have the same components
   have hK : Nat.card (A ⊔ B).ConnectedComponent = Nat.card A.ConnectedComponent := by
     refine (Nat.card_eq_of_bijective
@@ -238,13 +232,13 @@ theorem exists_insert_isAcyclic [Finite V] {G : SimpleGraph V} {I J : Set (Sym2 
     simp only [SimpleGraph.ConnectedComponent.map_mk, SimpleGraph.ConnectedComponent.eq] at h
     change (A ⊔ B).Reachable x y at h
     rw [SimpleGraph.ConnectedComponent.eq]
-    rw [SimpleGraph.reachable_iff_reflTransGen] at h
-    induction h with
-    | refl => exact SimpleGraph.Reachable.rfl
-    | tail _ hyz ih =>
-        rcases (SimpleGraph.sup_adj _ _ _ _).1 hyz with h | h
-        · exact ih.trans h.reachable
-        · exact ih.trans (hadj _ _ h)
+    have sup_adj_le_reachable : (A ⊔ B).Adj ≤ A.Reachable := by
+      intro u v huv
+      rcases (SimpleGraph.sup_adj _ _ _ _).1 huv with hA | hB
+      · exact hA.reachable
+      · exact hadj u v hB
+    rw [SimpleGraph.reachable_eq_reflTransGen] at h sup_adj_le_reachable ⊢
+    exact Relation.reflTransGen_closed sup_adj_le_reachable x y h
   have hKB := SimpleGraph.ConnectedComponent.card_le_card_of_le (le_sup_right : B ≤ A ⊔ B)
   have hA := ncard_edgeSet_add_card_connectedComponent _ A hI rfl
   have hB := ncard_edgeSet_add_card_connectedComponent _ B hJ rfl

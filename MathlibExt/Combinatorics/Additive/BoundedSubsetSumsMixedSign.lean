@@ -24,10 +24,16 @@ Padding the sums of subsets of sizes `α` through `n + p - β` with zeros gives 
 sumset. The Yang–Chen bound evaluates to Mistri's six-case formula, with equality for the
 consecutive integers from `-n` through `p` with zero removed.
 
+For a finite set containing $0$, with `n` negative and `p` positive elements, assume
+`1 ≤ n ≤ p`, `1 ≤ α` and `α + β ≤ n + p`. The zero coordinate now absorbs padding for
+subsets of at least `α - 1` nonzero elements. The sharp bound is attained at the full interval
+from `-n` through `p`.
+
 ## References
 
 * Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
-  INTEGERS 24 (2024), Article A116, pp. 1–35, Lemmas 1 and 3 and Theorems 2 and 7.
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Lemmas 1–3 and Theorems 2, 7 and 8
+  (Theorem 8, pp. 11–15).
 * Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
   European Journal of Combinatorics 47 (2015), pp. 103–114, Section 2 (sharp lower bound).
 * Himanshu Kumar Dwivedi and Raj Kumar Mistri, *Direct and inverse problems for subset sums with
@@ -175,14 +181,12 @@ private lemma yangChenBound_eq_leftEnds {k : ℕ} (r : Fin k → ℕ) (h : ℕ) 
   simp only [sub_mul, sum_sub_distrib, ← mul_sum, ← Nat.cast_sum]
   ring
 
-private lemma yangChenBound_paddedCapacity (n p α β : ℕ) (hαβ : α + β + 1 ≤ n + p) :
-    let h := n + p - β
+private lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh : h ≤ n + p + 1) :
     let z : Fin (n + p + 1) := ⟨n, by omega⟩
     yangChenBound (paddedCapacity z (h - α - 1)) h =
       triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
         triangle (α - n : ℕ) - triangle (α - p : ℕ) := by
   dsimp only
-  let h := n + p - β
   let z : Fin (n + p + 1) := ⟨n, by omega⟩
   have hz : z.rev.val = p := by simp [z, Fin.val_rev]
   have hrev : paddedCapacity z (h - α - 1) ∘ Fin.rev = paddedCapacity z.rev (h - α - 1) := by
@@ -190,8 +194,7 @@ private lemma yangChenBound_paddedCapacity (n p α β : ℕ) (hαβ : α + β + 
     have hi : i.rev = z ↔ i = z.rev := by rw [← Fin.rev_inj, Fin.rev_rev]
     simp only [Function.comp_apply, paddedCapacity, hi]
   rw [yangChenBound_eq_leftEnds _ _ z, hrev,
-    leftEnd_paddedCapacity _ (by omega) (by omega),
-    leftEnd_paddedCapacity _ (by omega) (by omega), hz]
+    leftEnd_paddedCapacity _ hα hh, leftEnd_paddedCapacity _ hα hh, hz]
   change _ = triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
     triangle (α - n : ℕ) - triangle (α - p : ℕ)
   change -(triangle (p - h : ℕ) - triangle p + triangle (α - p : ℕ)) -
@@ -204,7 +207,7 @@ private lemma mixedSignSubsetSumBound_eq_paddedCapacity (n p α β : ℕ) (hn : 
     let z : Fin (n + p + 1) := ⟨n, by omega⟩
     mixedSignSubsetSumBound n p α β = yangChenBound (paddedCapacity z (h - α - 1)) h := by
   dsimp only
-  rw [yangChenBound_paddedCapacity n p α β hαβ]
+  rw [yangChenBound_paddedCapacity n p α (n + p - β) (by omega) (by omega)]
   let h := n + p - β
   have hh : (h : ℤ) = (n : ℤ) + p - β := by omega
   change _ = triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
@@ -225,6 +228,24 @@ private lemma mixedSignSubsetSumBound_eq_paddedCapacity (n p α β : ℕ) (hn : 
       (first | rw [hp₁ (by omega)] | rw [show α - p = 0 by omega])
       simp only [Nat.cast_zero, show triangle 0 = 0 by decide, sub_zero, sub_right_comm]
 
+-- Move the distinguished zero to the first coordinate, as in the padding identities.
+private def zeroFirst {k : ℕ} (z : Fin (k + 1)) : Equiv.Perm (Fin (k + 1)) :=
+  (finSuccEquiv k).trans (finSuccEquiv' z).symm
+
+private lemma cons_zero_eq_comp_zeroFirst {k : ℕ} (a : Fin (k + 1) → ℤ)
+    (z : Fin (k + 1)) (hz : a z = 0) :
+    Fin.cons 0 (a ∘ z.succAbove) = a ∘ zeroFirst z := by
+  funext i
+  refine Fin.cases ?_ (fun j => ?_) i
+  · simp [zeroFirst, hz]
+  · simp [zeroFirst]
+
+private lemma cons_capacity_eq_comp_zeroFirst {k : ℕ} (z : Fin (k + 1)) (extra : ℕ) :
+    Fin.cons (1 + extra) (fun _ : Fin k => 1) = paddedCapacity z extra ∘ zeroFirst z := by
+  funext i
+  refine Fin.cases ?_ (fun j => ?_) i <;>
+    simp [zeroFirst, paddedCapacity, Fin.succAbove_ne]
+
 -- Erase the distinguished zero to use Mistri's padding identity, then put its slots back at z.
 private lemma boundedSubsetSums_eq_padded {k : ℕ} (a : Fin (k + 1) → ℤ) (ha : StrictMono a)
     (z : Fin (k + 1)) (hz : a z = 0) (α β : ℕ) (hαβ : α + β + 1 ≤ k) :
@@ -232,9 +253,7 @@ private lemma boundedSubsetSums_eq_padded {k : ℕ} (a : Fin (k + 1) → ℤ) (h
       generalizedHFoldSumset a (paddedCapacity z (k - β - α - 1)) (k - β) := by
   let b := a ∘ z.succAbove
   have hb0 (i : Fin k) : b i ≠ 0 := by
-    change a (z.succAbove i) ≠ 0
-    rw [← hz]
-    exact fun h => Fin.succAbove_ne z i (ha.injective h)
+    simpa only [b, Function.comp_apply, hz] using ha.injective.ne (Fin.succAbove_ne z i)
   have hA : (univ.image a).erase 0 = univ.image b := by
     ext x
     simp only [mem_erase, mem_image, mem_univ, true_and]
@@ -245,22 +264,11 @@ private lemma boundedSubsetSums_eq_padded {k : ℕ} (a : Fin (k + 1) → ℤ) (h
       exact ⟨j, rfl⟩
     · rintro ⟨i, rfl⟩
       exact ⟨hb0 i, z.succAbove i, rfl⟩
-  let e := (finSuccEquiv k).trans (finSuccEquiv' z).symm
-  have he : Fin.cons 0 b = a ∘ e := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [e, hz]
-    · simp [b, e]
-  have he' : Fin.cons (k - α - β) (fun _ : Fin k => 1) =
-      paddedCapacity z (k - β - α - 1) ∘ e := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [e, paddedCapacity]
-      omega
-    · simp [e, paddedCapacity, Fin.succAbove_ne]
   rw [hA, boundedSubsetSums_eq_generalizedHFoldSumset_of_zero_not_mem b
     (ha.injective.comp (Fin.strictMono_succAbove _).injective) hb0 α β hαβ,
-    he, he', generalizedHFoldSumset_comp_perm]
+    show k - α - β = 1 + (k - β - α - 1) by omega,
+    cons_zero_eq_comp_zeroFirst a z hz, cons_capacity_eq_comp_zeroFirst,
+    generalizedHFoldSumset_comp_perm]
 
 private lemma sign_cards_of_erased_image {k : ℕ} (a : Fin k → ℤ) (ha : StrictMono a)
     (z : Fin k) (hz : a z = 0) :
@@ -274,6 +282,48 @@ private lemma sign_cards_of_erased_image {k : ℕ} (a : Fin k → ℤ) (ha : Str
   · rw [show univ.filter (fun i => 0 < a i) = Ioi z by
       ext i
       simp only [mem_filter, mem_univ, true_and, mem_Ioi, ← hz, ha.lt_iff_lt], Fin.card_Ioi]
+
+/-- A finite set `A₀` of `k` integers containing `0`, with exactly `z.val` negative elements, is
+the image of a strictly increasing `a : Fin k → ℤ` with `a z = 0`. -/
+private lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset ℤ) (z : Fin k)
+    (hcard : A₀.card = k) (h0 : 0 ∈ A₀) (hneg : ((A₀.erase 0).filter (· < 0)).card = z.val) :
+    ∃ a : Fin k → ℤ, StrictMono a ∧ univ.image a = A₀ ∧ a z = 0 := by
+  let a := A₀.orderEmbOfFin hcard
+  have himage : univ.image a = A₀ := image_orderEmbOfFin_univ ..
+  obtain ⟨j, _, hj⟩ := mem_image.mp (himage ▸ h0 : 0 ∈ univ.image a)
+  have hjz : j = z := by
+    apply Fin.ext
+    simpa only [himage, hneg] using (sign_cards_of_erased_image a a.strictMono j hj).1.symm
+  exact ⟨a, a.strictMono, himage, hjz ▸ hj⟩
+
+private lemma card_eq_add_of_sign_cards (A : Finset ℤ) (hA0 : 0 ∉ A) {n p : ℕ}
+    (hnA : (A.filter (· < 0)).card = n) (hpA : (A.filter (0 < ·)).card = p) :
+    A.card = n + p := by
+  have hfilter : A.filter (fun x => ¬ x < 0) = A.filter (0 < ·) := by
+    apply filter_congr
+    intro x hx
+    have hx0 : x ≠ 0 := fun he => hA0 (he ▸ hx)
+    omega
+  rw [← card_filter_add_card_filter_not (s := A) (p := fun x => x < 0), hfilter, hnA, hpA]
+
+/-- Yang–Chen for `r := paddedCapacity z extra` on `Fin k` with `0 < h ≤ k + extra`: every strictly
+increasing `a` has `yangChenBound r h ≤ |generalizedHFoldSumset a r h|`, and some strictly
+increasing `a` with `a z = 0` attains equality. -/
+private lemma yangChen_paddedCapacity {k : ℕ} (z : Fin k) (extra h : ℕ) (hh0 : 0 < h)
+    (hh : h ≤ k + extra) :
+    let r := paddedCapacity z extra
+    (∀ a : Fin k → ℤ, StrictMono a → yangChenBound r h ≤ (generalizedHFoldSumset a r h).card) ∧
+    ∃ a : Fin k → ℤ, StrictMono a ∧ a z = 0 ∧
+      ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h := by
+  intro r
+  have hr (i : Fin k) : 0 < r i := by simp [r, paddedCapacity]
+  have hsum : h ≤ ∑ i, r i := by
+    simpa [r, paddedCapacity, sum_add_distrib, sum_const, sum_ite_eq'] using hh
+  obtain ⟨hlower, heq⟩ := yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h hh0 hsum
+  refine ⟨hlower, fun i => (i.val : ℤ) - z.val,
+    fun _ _ hij => sub_lt_sub_right (by exact_mod_cast hij) _, sub_self _, ?_⟩
+  rw [card_generalizedHFoldSumset_sub_const]
+  exact heq
 
 /-- **Lower bound for bounded subset sums of a mixed-sign set.** Let $n$, $p$, $\alpha$, $\beta$ be
 natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta + 1 \le n + p$, and let
@@ -293,48 +343,87 @@ public theorem card_boundedSubsetSums_ge_mixedSign (n p α β : ℕ) (hn : 1 ≤
       ((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β := by
   let h := n + p - β
   let z : Fin (n + p + 1) := ⟨n, by omega⟩
-  let r := paddedCapacity z (h - α - 1)
-  have hr (i : Fin (n + p + 1)) : 0 < r i := by simp [r, paddedCapacity]
-  have hsum : h ≤ ∑ i, r i := by
-    have hs := sum_paddedCapacity_prefix z (h - α - 1) (n + p + 1) le_rfl
-    simp only [Fin.is_lt, filter_true, ite_true] at hs
-    change ∑ i, r i = _ at hs
-    omega
-  have hbound : mixedSignSubsetSumBound n p α β = yangChenBound r h :=
-    mixedSignSubsetSumBound_eq_paddedCapacity n p α β hn hnp hα hαβ
-  obtain ⟨hlower, heq⟩ :=
-    yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr h (by omega) hsum
+  obtain ⟨hlower, a₀, ha₀, hz₀, heq⟩ :=
+    yangChen_paddedCapacity z (h - α - 1) h (by omega) (by omega)
+  rw [mixedSignSubsetSumBound_eq_paddedCapacity n p α β hn hnp hα hαβ]
+  constructor
+  · intro A hA0 hnA hpA
+    have hcard := card_eq_add_of_sign_cards A hA0 hnA hpA
+    obtain ⟨a, ha, himage, hz⟩ := exists_strictMono_image_eq_of_zero_mem (insert 0 A) z
+      (by rw [card_insert_of_notMem hA0, hcard]) (mem_insert_self _ _)
+      (by rw [erase_insert hA0, hnA])
+    rw [← erase_insert hA0, ← himage, boundedSubsetSums_eq_padded a ha z hz α β hαβ]
+    exact hlower a ha
+  · obtain ⟨hneg, hpos⟩ := sign_cards_of_erased_image a₀ ha₀ z hz₀
+    have hpos' : n + p + 1 - 1 - z.val = p := by simp [z]
+    refine ⟨(univ.image a₀).erase 0, notMem_erase _ _, hneg, hpos.trans hpos', ?_⟩
+    rw [boundedSubsetSums_eq_padded a₀ ha₀ z hz₀ α β hαβ]
+    exact heq
+
+-- Apply the padding identity to the same set, with its zero at the first coordinate.
+private lemma boundedSubsetSums_eq_padded_of_zero_mem {k : ℕ} (a : Fin (k + 1) → ℤ)
+    (ha : StrictMono a) (z : Fin (k + 1)) (hz : a z = 0) (α β : ℕ)
+    (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ k + 1) :
+    boundedSubsetSums α β (univ.image a) =
+      generalizedHFoldSumset a (paddedCapacity z (k + 1 - β - α)) (k + 1 - β) := by
+  let b := a ∘ z.succAbove
+  have hb0 (i : Fin k) : b i ≠ 0 := by
+    simpa only [b, Function.comp_apply, hz] using ha.injective.ne (Fin.succAbove_ne z i)
+  have hperm := cons_zero_eq_comp_zeroFirst a z hz
+  have hA : univ.image (Fin.cons 0 b) = univ.image a := by
+    rw [hperm, ← image_image, image_univ_of_surjective (zeroFirst z).surjective]
+  rw [← hA, boundedSubsetSums_eq_generalizedHFoldSumset_of_zero_mem b
+    (ha.injective.comp (Fin.strictMono_succAbove _).injective) hb0 α β hα (by omega) (by omega),
+    show k + 1 - α - β + 1 = 1 + (k + 1 - β - α) by omega,
+    hperm, cons_capacity_eq_comp_zeroFirst, generalizedHFoldSumset_comp_perm]
+
+/-- **Lower bound for subset sums of a mixed-sign set containing zero.** Let $n, p, \alpha, \beta$
+be natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta \le n + p$. Every
+finite set $A$ of integers that contains $0$, exactly $n$ negative integers and exactly $p$
+positive integers satisfies $|\Sigma^{\beta}_{\alpha}(A)| \ge L_0(\alpha, \beta, A)$, and some
+such set $A$ attains equality. Here $\Sigma^{\beta}_{\alpha}(A)$ is the set of sums of subsets
+$B \subseteq A$ with $\alpha \le |B| \le |A| - \beta$, and $L_0(\alpha, \beta, A)$ is the
+mixed-sign bound with zero, which depends only on $n$, $p$, $\alpha$ and $\beta$.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 8 (`integers-2024-A116-thm-8`). -/
+public theorem card_boundedSubsetSums_ge_mixedSign_zero (n p α β : ℕ) (hn : 1 ≤ n)
+    (hnp : n ≤ p) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p + 1) :
+    (∀ A : Finset ℤ, 0 ∈ A → (A.filter (· < 0)).card = n → (A.filter (0 < ·)).card = p →
+      mixedSignZeroSubsetSumBound n p α β ≤ (boundedSubsetSums α β A).card) ∧
+    ∃ A : Finset ℤ, 0 ∈ A ∧ (A.filter (· < 0)).card = n ∧ (A.filter (0 < ·)).card = p ∧
+      ((boundedSubsetSums α β A).card : ℤ) = mixedSignZeroSubsetSumBound n p α β := by
+  let h := n + p + 1 - β
+  let z : Fin (n + p + 1) := ⟨n, by omega⟩
+  have hbound :
+      mixedSignZeroSubsetSumBound n p α β = yangChenBound (paddedCapacity z (h - α)) h := by
+    have hshift : h - α = h - (α - 1) - 1 := by omega
+    rw [mixedSignZeroSubsetSumBound_eq_triangular n p α β hn hnp hα hαβ, hshift,
+      yangChenBound_paddedCapacity n p (α - 1) h (by omega) (by omega)]
+    rfl
+  obtain ⟨hlower, a₀, ha₀, hz₀, heq⟩ :=
+    yangChen_paddedCapacity z (h - α) h (by omega) (by omega)
+  have hfilter (A : Finset ℤ) (P : ℤ → Prop) [DecidablePred P] (hP : ¬P 0) :
+      (A.erase 0).filter P = A.filter P := by
+    rw [filter_erase, erase_eq_of_notMem (by simp [hP])]
   rw [hbound]
   constructor
   · intro A hA0 hnA hpA
-    have hfilter : A.filter (fun x => ¬ x < 0) = A.filter (0 < ·) := by
-      apply filter_congr
-      intro x hx
-      have hx0 : x ≠ 0 := fun he => hA0 (he ▸ hx)
+    have hcard : A.card = n + p + 1 := by
+      have hc := card_eq_add_of_sign_cards (A.erase 0) (notMem_erase _ _)
+        (by rw [hfilter A _ (by decide), hnA]) (by rw [hfilter A _ (by decide), hpA])
+      rw [card_erase_of_mem hA0] at hc
+      have := card_pos.mpr ⟨0, hA0⟩
       omega
-    have hcard : A.card = n + p := by
-      rw [← card_filter_add_card_filter_not (s := A) (p := fun x => x < 0), hfilter, hnA, hpA]
-    let a := (insert 0 A).orderEmbOfFin (k := n + p + 1) (by
-      rw [card_insert_of_notMem hA0, hcard])
-    have himage : univ.image a = insert 0 A := image_orderEmbOfFin_univ ..
-    have herase : (univ.image a).erase 0 = A := by simp [himage, hA0]
-    have hzero : 0 ∈ univ.image a := by simp [himage]
-    obtain ⟨j, _, hj⟩ := mem_image.mp hzero
-    have hjz : j = z := by
-      apply Fin.ext
-      simpa only [herase, hnA] using (sign_cards_of_erased_image a a.strictMono j hj).1.symm
-    subst j
-    rw [← herase, boundedSubsetSums_eq_padded a a.strictMono z hj α β hαβ]
-    exact hlower a a.strictMono
-  · let a (i : Fin (n + p + 1)) : ℤ := (i.val : ℤ) - n
-    have ha : StrictMono a := fun _ _ hij => sub_lt_sub_right (by exact_mod_cast hij) _
-    have hz : a z = 0 := sub_self _
-    obtain ⟨hneg, hpos⟩ := sign_cards_of_erased_image a ha z hz
-    have hpos' : n + p + 1 - 1 - z.val = p := by simp [z]
-    refine ⟨(univ.image a).erase 0, notMem_erase _ _, hneg, hpos.trans hpos', ?_⟩
-    rw [boundedSubsetSums_eq_padded a ha z hz α β hαβ]
-    change ((generalizedHFoldSumset (fun i => (i.val : ℤ) - n) r h).card : ℤ) = _
-    rw [card_generalizedHFoldSumset_sub_const]
+    obtain ⟨a, ha, himage, hz⟩ := exists_strictMono_image_eq_of_zero_mem A z hcard hA0
+      (by rw [hfilter A (· < 0) (by decide), hnA])
+    rw [← himage, boundedSubsetSums_eq_padded_of_zero_mem a ha z hz α β hα hαβ]
+    exact hlower a ha
+  · obtain ⟨hneg, hpos⟩ := sign_cards_of_erased_image a₀ ha₀ z hz₀
+    rw [hfilter _ _ (by decide)] at hneg hpos
+    have hp' : n + p + 1 - 1 - z.val = p := by simp [z]
+    refine ⟨univ.image a₀, mem_image.mpr ⟨z, mem_univ _, hz₀⟩, hneg, hpos.trans hp', ?_⟩
+    rw [boundedSubsetSums_eq_padded_of_zero_mem a₀ ha₀ z hz₀ α β hα hαβ]
     exact heq
 
 end MetaMathlibExt

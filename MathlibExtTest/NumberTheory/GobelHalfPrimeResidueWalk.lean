@@ -107,4 +107,32 @@ example : 0 ≤ padicValRat 5 (gobelSequence 2 4 5) :=
   (gobelSequence_half_pred_congruent_residue_walk 5 4 (by norm_num) ⟨2, rfl⟩ (by decide)).2.mpr
     (Or.inr walk_four_at_five)
 
+-- At p = 5 the walk from 3 visits 3, 2, 3, 4, 5. Independently, the fifth
+-- Göbel term from 3 is 1216, which is a unit at 5.
+example : gobelResidueWalk 5 3 5 = 5 ∧ padicValRat 5 (gobelSequence 2 3 5) = 0 := by
+  have walkStep (n x y : ℕ) (hn : 1 ≤ n) (hx : 0 < x ∧ x < 5)
+      (hw : gobelResidueWalk 5 3 n = x)
+      (hy : Int.toNat ((x : ℤ) + jacobiSym (n : ℤ) 5 * jacobiSym (x : ℤ) 5) = y) :
+      gobelResidueWalk 5 3 (n + 1) = y := by
+    rw [gobelResidueWalk_succ_of_between 5 3 n hn (by rwa [hw]), hw, hy]
+  have hw₂ := walkStep 1 3 2 (by decide) (by decide) (gobelResidueWalk_one 5 3) (by norm_num)
+  have hw₃ := walkStep 2 2 3 (by decide) (by decide) hw₂ (by norm_num)
+  have hw₄ := walkStep 3 3 4 (by decide) (by decide) hw₃ (by norm_num)
+  refine ⟨walkStep 4 4 5 (by decide) (by decide) hw₄ (by norm_num), ?_⟩
+  have termStep (n : ℕ) (x y : ℚ) (hn : 1 ≤ n) (h : gobelSequence 2 3 n = x)
+      (hy : (n + 1 : ℚ) * y = x * (n + x)) : gobelSequence 2 3 (n + 1) = y := by
+    have hrec := gobelSequence_succ 2 3 n hn
+    rw [h, show 2 - 1 = 1 by decide, pow_one, ← hy] at hrec
+    exact mul_left_cancel₀ (by positivity : (n + 1 : ℚ) ≠ 0) hrec
+  have hg₂ := termStep 1 3 6 (by decide) (gobelSequence_one 2 3) (by norm_num)
+  have hg₃ := termStep 2 6 16 (by decide) hg₂ (by norm_num)
+  have hg₄ := termStep 3 16 76 (by decide) hg₃ (by norm_num)
+  rw [termStep 4 76 1216 (by decide) hg₄ (by norm_num),
+    ← show ((1216 : ℕ) : ℚ) = 1216 by norm_num, padicValRat.of_nat,
+    multiplicity_eq_zero_of_not_dvd (by decide : ¬ 5 ∣ (1216 : ℕ)), Nat.cast_zero]
+
+example : 0 ≤ padicValRat 5 (gobelSequence 2 3 5) :=
+  gobelSequence_half_pred_mem_localization_of_one_mod_four_of_odd 5 (by norm_num)
+    (by decide) 3 ⟨1, rfl⟩ (by decide)
+
 end MathlibExtTest.NumberTheory.GobelHalfPrimeResidueWalk

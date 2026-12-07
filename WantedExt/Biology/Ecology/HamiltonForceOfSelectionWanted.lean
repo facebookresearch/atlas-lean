@@ -31,6 +31,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Domains.Biology.Ecology.HamiltonFecunditySensitivity
+public import Domains.Biology.Ecology.HamiltonForceOfSelection
 
 @[expose] public section
 
@@ -38,45 +39,6 @@ namespace WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted
 
 open Finset Filter Topology Real
 open Domains.Biology.Ecology.HamiltonFecunditySensitivity
-
-
-
-
-/-- **Hamilton's survival indicator** at age `a`: `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T`. -/
-noncomputable def survivalIndicator (N : ℕ) (p m : ℕ → ℝ) (r : ℝ) (a : ℕ) : ℝ :=
-  (∑ x ∈ Icc (a + 1) N, exp (-(r * x)) * survivorship p x * m x) / generationTime N p m r
-
-/-- Survival probabilities with `p_a` multiplied by `e^u` (a shift of `ln p_a` by `u`). -/
-noncomputable def scaleSurvival (p : ℕ → ℝ) (a : ℕ) (u : ℝ) : ℕ → ℝ :=
-  Function.update p a (exp u * p a)
-
-/-- **Hamilton's survival sensitivity** (Hamilton 1966, eq. (8)). With `p_x > 0` for every age
-`x`, `m_x ≥ 0`, some `m_x > 0` for `1 ≤ x ≤ N`, and `r` a root of the Euler–Lotka equation, the
-root `R(u)` of the equation after shifting `ln p_a` by `u` exists near `u = 0`, equals `r` at
-`0`, and has derivative `(∑_{x=a+1}^N e^{-rx} l_x m_x) / T` there.
-
-Sources: Hamilton (1966), eq. (8); Baudisch (2005), eq. (4a). -/
-public theorem_wanted hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
-    (hp : ∀ a, 0 < p a) (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ)
-    (hr : lotkaSum N p m r = 1) (a : ℕ) :
-    ∃ R : ℝ → ℝ, R 0 = r ∧ (∀ᶠ u in 𝓝 0, lotkaSum N (scaleSurvival p a u) m (R u) = 1) ∧
-      HasDerivAt R (survivalIndicator N p m r a) 0
-
-
-/-- **The force of selection on survival declines with age** (Hamilton 1966). With `p_a > 0` for
-all `a`, `m_x ≥ 0` for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete
-Euler–Lotka equation `lotkaSum N p m r = 1`: the survival indicator equals `1/T` at every age
-`a` with no reproduction at ages `1, …, a`; it never increases from `a` to `a + 1`; and it
-strictly decreases from `a` to `a + 1` whenever `a + 1 ≤ N` and `m_{a+1} > 0`.
-
-Sources: Hamilton (1966); Jones, "Notes on Hamilton (1966)". -/
-public theorem_wanted survivalIndicator_antitone (N : ℕ) (p m : ℕ → ℝ)
-    (hp : ∀ a, 0 < p a) (hm : ∀ x, 0 ≤ m x) (hrep : ∃ x ∈ Icc 1 N, 0 < m x) (r : ℝ)
-    (hr : lotkaSum N p m r = 1) :
-    (∀ a, (∀ x ∈ Icc 1 a, m x = 0) →
-        survivalIndicator N p m r a = (generationTime N p m r)⁻¹) ∧
-      (∀ a, survivalIndicator N p m r (a + 1) ≤ survivalIndicator N p m r a) ∧
-      ∀ a, a + 1 ≤ N → 0 < m (a + 1) →
-        survivalIndicator N p m r (a + 1) < survivalIndicator N p m r a
+open Domains.Biology.Ecology.HamiltonForceOfSelection
 
 end WantedExt.Biology.Ecology.HamiltonForceOfSelectionWanted

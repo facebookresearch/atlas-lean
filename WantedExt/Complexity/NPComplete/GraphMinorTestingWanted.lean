@@ -21,11 +21,9 @@ the result of Matoušek and Thomas; arXiv:2311.03225).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.Graph.GraphMinor
+public import CSLibExt.Complexity.NPComplete.GraphMinorTestingDefs
 
 @[expose] public section
 
@@ -55,53 +53,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `graphMinorTestingDec` in `Cslib.Complexity.NP`,
+and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
+`graphMinorTestingDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- An instance: the vertex count and edge list of `G`, then the vertex count and edge list of
-`H`. -/
-abbrev GraphMinorTestingInstance := ℕ × List (ℕ × ℕ) × ℕ × List (ℕ × ℕ)
+/-- **GRAPH MINOR TESTING belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted graphMinorTesting_mem_NP :
+    graphMinorTestingDec ∈ Cslib.Complexity.NP
 
-/-- The graph `G` as a bundled finite graph on `Fin n`. -/
-def hostGraph (i : GraphMinorTestingInstance) : MetaMathlibExt.FinGraph where
-  V := Fin i.1
-  G := Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
+/-- **SAT reduces to GRAPH MINOR TESTING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- The graph `H` as a bundled finite graph on `Fin k`. -/
-def patternGraph (i : GraphMinorTestingInstance) : MetaMathlibExt.FinGraph where
-  V := Fin i.2.2.1
-  G := Cslib.Complexity.Karp.edgeGraph i.2.2.1 i.2.2.2
-
-/-- Well-formedness of an instance: both edge lists are simple undirected edge lists on their
-vertex sets (no duplicate edges in either orientation, no self-loops, endpoints in range). -/
-def WellFormed (i : GraphMinorTestingInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
-    (i.2.2.2.Nodup ∧ ∀ e ∈ i.2.2.2, e.1 < i.2.2.1 ∧ e.2 < i.2.2.1 ∧ e.1 ≠ e.2 ∧
-      (e.2, e.1) ∉ i.2.2.2)
-
-/-- `H` is a minor of `G`. -/
-def GraphMinorTestingFeasible (i : GraphMinorTestingInstance) : Prop :=
-  MetaMathlibExt.IsMinor (patternGraph i) (hostGraph i)
-
-open Classical in
-/-- GRAPH MINOR TESTING as a decision problem over bitstrings. -/
-noncomputable def graphMinorTestingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphMinorTestingInstance) x with
-  | some i => decide (WellFormed i ∧ GraphMinorTestingFeasible i)
-  | none => false
-
-/-- **GRAPH MINOR TESTING is NP-complete.** Source: Matoušek and Thomas (1992); Gima, Kumabe,
-Kurita, Okada and Otachi (2024), Section 1.2. -/
-public theorem_wanted graphMinorTesting_npComplete :
-    graphMinorTestingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphMinorTestingDec
+For the underlying NP-hardness result: Matoušek and Thomas (1992); Gima, Kumabe, Kurita, Okada and
+Otachi (2024), Section 1.2. -/
+public theorem_wanted satDec_polyManyOneRed_graphMinorTesting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphMinorTestingDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMinorTesting
