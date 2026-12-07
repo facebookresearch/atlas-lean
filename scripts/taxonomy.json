@@ -18384,7 +18384,7 @@
   "MathlibExt/GameTheory/FairDivision/Indivisible": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
   "MathlibExt/GameTheory/FairDivision/MaxNashWelfare": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
   "MathlibExt/GameTheory/FairDivision/MaxNashWelfareEF1": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
-  "MathlibExt/GameTheory/FairDivision/MaxNashWelfareSource": {"to": "GameTheory/cooperative-games", "title": "Maximum Nash welfare with fixed positive support"},
+  "MathlibExt/GameTheory/FairDivision/MaxNashWelfareSource": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
   "MathlibExt/GameTheory/FairDivision/PositiveGoods": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
   "MathlibExt/GameTheory/FairDivision/RentalHarmony": {"to": "GameTheory/social-choice", "title": "Envy-Free Division Protocols"},
   "MathlibExt/GameTheory/FairDivision/RoundRobin": {"to": "GameTheory/cooperative-games", "title": "Fair division of indivisible goods"},
