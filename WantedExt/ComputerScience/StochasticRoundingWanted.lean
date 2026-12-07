@@ -31,7 +31,7 @@ noncomputable def probabilityUp (x lower upper : ℝ) : ↥(Set.Icc (0 : ℝ) 1)
   ⟨max 0 (min 1 ((x - lower) / (upper - lower))),
     le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
 
-/-- A stochastic rounding step driven by a fresh uniform sample in `[0, 1]`. -/
+/-- Return `upper` if `sample < probabilityUp x lower upper`, and `lower` otherwise. -/
 noncomputable def round (x lower upper sample : ℝ) : ℝ :=
   if sample < (probabilityUp x lower upper : ℝ) then upper else lower
 
@@ -46,8 +46,8 @@ noncomputable def seeds (n : ℕ) : Measure (Fin n → ℝ) :=
 /-- **Proportional stochastic rounding.** For an input with greatest and least representable
 neighbors, rounding selects the upper neighbor with probability `(x - lower) / (upper - lower)`
 and the lower neighbor with complementary probability. Representable inputs round exactly,
-and the expectation is the input. Each operation consumes a distinct independent uniform seed;
-its input may depend on earlier seeds, so rounded outputs need not be independent.
+and the expectation is the input. `seeds n` provides independent uniform coordinates for use by
+a computation.
 
 For binary precision `t ≥ 1`, every endpoint satisfies `r = x * (1 + δ)` with
 `|δ| ≤ 2 * 2^(-t)` for unbounded exponents, and within the normal range of a bounded format.

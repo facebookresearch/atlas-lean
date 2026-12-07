@@ -9,6 +9,7 @@ Worst-case rounding error bounds grow like $nu$, through the constant $\gamma_n 
 - [Round](round.md)
 - [Law](law-2.md)
 - [Seeds](seeds.md)
+- [Proportional stochastic rounding](stochastic-rounding-specification.md)
 - [Stochastic rounding](stochastic-rounding.md)
 - [Stochastic rounding is unbiased](stochastic-rounding-is-unbiased.md)
 - [Stochastic rounding errors are mean independent](stochastic-rounding-errors-are-mean-independent.md)
