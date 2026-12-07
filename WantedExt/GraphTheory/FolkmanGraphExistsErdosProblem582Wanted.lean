@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Batteries.Util.ProofWanted
 public import MathlibExt.GraphTheory.FolkmanGraphExistsErdosProblem582
 
 /-! # Compatibility import for Erdős Problem 582 -/
