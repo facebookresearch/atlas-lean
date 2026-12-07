@@ -22,8 +22,7 @@ open Chemistry.StatisticalTreatment (sampleStdDev tInterval)
 open scoped Topology
 
 /-- **Confidence-interval validation metric at one operating condition.** For a fixed
-deterministic
-prediction `model` and the first `n ≥ 2` experimental measurements, the estimated error is
+deterministic prediction `model` and the first `n ≥ 2` experimental measurements, the estimated error is
 `model - sampleMean x` and the true error is `model - μ`, where `μ` is the population mean.
 The interval is centered at the estimate with half-width `t * sampleStdDev x / √n`, using the
 upper `α/2` Student t critical point with `n - 1` degrees of freedom, for `0 < α < 1`.
@@ -34,9 +33,8 @@ For the nondegenerate normal model, coverage is exactly `1 - α` at every `n ≥
 both endpoint events have probability zero, so strict and closed intervals have equal coverage.
 The source's 90 percent interval is the instance `α = 1 / 10`.
 
-The model prediction is treated as exact after solution verification. Experimental bias is
-included in the referent `μ`; the metric does not detect it or decide adequacy for an intended
-use. The displayed half-width expresses symmetry and the `s / √n` scale, without asserting
+The prediction `model` is fixed; `μ` is the mean of the experimental distribution. The displayed
+half-width expresses symmetry and the `s / √n` scale, without asserting
 monotonicity of the intervals across realized samples.
 
 Source: W. L. Oberkampf and M. F. Barone, *Measures of Agreement Between Computation and
