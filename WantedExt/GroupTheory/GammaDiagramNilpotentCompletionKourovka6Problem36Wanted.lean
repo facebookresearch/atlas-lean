@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.GammaDiagramNilpotentCompletionKourovka6Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.36 (Yu. I.
 Merzlyakov; question of J. W. Grossman). UnsolvedMath record UM-00700381 (`KOU-6.36`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Indexing from `0`: `D i = G_(i+1)` and `f i : D (i+1) →* D i`; `γ_(i+1)` is `(⊤ : Subgroup
 _).lowerCentralSeries i` (so `γ₁ = ⊤`). Exactness says that `f i` is surjective and that its kernel
