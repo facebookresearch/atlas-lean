@@ -28,9 +28,9 @@ def conjecture : Prop :=
     ∀ (a : MonoidAlgebra K G), IsIdempotentElem a → a = 0 ∨ a = 1
 
 /--
-**The negation of `conjecture`, as a statement:** there are a field `K`, a group `G` in which
-`g ^ n = 1` with `0 < n` forces `g = 1`, and an idempotent `a` (`a * a = a`) of `MonoidAlgebra K G`
-with `a ≠ 0` and `a ≠ 1`.
+**Negation of Kaplansky's idempotent conjecture.** The negation of `conjecture`, as a statement:
+there are a field `K`, a group `G` in which `g ^ n = 1` with `0 < n` forces `g = 1`, and an
+idempotent `a` (`a * a = a`) of `MonoidAlgebra K G` with `a ≠ 0` and `a ≠ 1`.
 
 Gardam (2021; arXiv v4, §1) writes that "Three long-standing open problems on the group rings of
 torsion-free groups are commonly attributed to Kaplansky: the unit conjecture, the zero divisor
