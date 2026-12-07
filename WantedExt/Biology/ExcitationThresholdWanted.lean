@@ -24,19 +24,18 @@ namespace WantedExt.Biology.ExcitationThresholdWanted
 open Filter Topology
 open Domains.Biology.Neuroscience.MeanFieldExcitation
 
-/-- **Threshold for self-sustained mean-field excitation.** For `z > 0` and `0 < p < 1`, the
-mean-field update `step (gain z p)` of the fraction `q` of excited neurons, which is
-`q ↦ 1 - exp (-gain z p * q) = 1 - (1 - p)^(z q)` with `gain z p = -z log (1 - p)`, preserves
-`[0,1]`, every forward orbit is monotone, and every orbit
-converges to a fixed point. At or below the threshold `-z * log (1-p) = 1`, zero is the unique
-fixed point in `[0,1]` and attracts every orbit. Above the threshold there are exactly two
-fixed points in `[0,1]`: zero repels through uniform expansion on a right-hand neighborhood,
-and an interior equilibrium is Lyapunov stable and attracts every positive initial state.
-The interior equilibrium satisfies the steady-state power identity and strictly increases
-with connectivity at fixed `p`.
-
-The critical connectivity is `-1 / log (1-p)`. The asymptotic refinement is interpreted as
-`p → 0⁺`, along which the critical connectivity tends to infinity and
+/-- **Threshold for self-sustained mean-field excitation.** For `z > 0` and `0 < p < 1`, let
+`f = step (gain z p)`, the mean-field update of the fraction of excited neurons:
+`f q = 1 - exp (-gain z p * q) = 1 - (1 - p)^(z q)`, with `gain z p = -z log (1 - p)`. Then `f`
+maps `[0,1]` into itself, and the orbit of each `q ∈ [0,1]` is monotone or antitone and converges
+to a fixed point of `f` in `[0,1]`. If `gain z p ≤ 1`, zero is the only fixed point in `[0,1]`
+and the orbit of each `q ∈ [0,1]` tends to `0`. If `gain z p > 1`, the fixed points in `[0,1]`
+are exactly `0` and some `a ∈ (0,1)`: for some `δ ∈ (0,1)` and `c > 1`, `c q ≤ f q` for
+`q ∈ (0, δ)`; `a` is Lyapunov stable for starting points in `[0,1]`, and the orbit of each
+`q ∈ (0,1]` tends to `a`; `(1 - a)^(1/a) = (1 - p)^z`; and `a < a'` for each fixed point
+`a' ∈ (0,1)` of `step (gain z' p)` with `z < z'` and `1 < gain z' p`. The critical connectivity
+`criticalConnectivity p = -1 / log (1 - p)` is positive, and `gain z p ≤ 1` exactly when
+`z ≤ criticalConnectivity p`. As `p → 0⁺`, `criticalConnectivity p → ∞` and
 `p - 1 / criticalConnectivity p = O(1 / (criticalConnectivity p)^2)`.
 
 Source: I. Y. Tyukin, D. Iudin, F. Iudin, T. Tyukina, V. Kazantsev, I. Mukhina and A. N. Gorban,
