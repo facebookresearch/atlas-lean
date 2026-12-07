@@ -433,7 +433,7 @@ decomposes into a prefix and infinitely many cycles.
 
 Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
 N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, partial proof of
-Theorem 4.4. -/
+Theorem 4.4; the extension to real weights is derived here. -/
 theorem le_meanPayoffInf_of_closedWalk [Finite A.Vertex] [Finite A.Edge] (S : A.Edge → Prop)
     (w : A.Edge → ℝ) (c : ℝ)
     (hS : ∀ (e : ℕ → A.Edge) (p : ℕ), 0 < p → (∀ t < p, S (e t)) →
