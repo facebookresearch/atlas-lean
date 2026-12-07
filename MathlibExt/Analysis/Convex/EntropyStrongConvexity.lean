@@ -126,7 +126,7 @@ is `1`-strongly convex: for all `x, y ∈ Δₙ` and `a, b ≥ 0` with `a + b = 
 `H(a x + b y) ≤ a H(x) + b H(y) - (a b / 2) ‖x - y‖₁²`.
 
 Source: S. Shalev-Shwartz, *Online Learning and Online Convex Optimization*, Foundations and
-Trends in Machine Learning 4 (2012), Example 2.5, from Pinsker's inequality. -/
+Trends in Machine Learning 4 (2012), Example 2.5. -/
 theorem strongConvexOn_entropy : StrongConvexOn (simplex n) 1 (entropy : L1 n → ℝ) := by
   refine ⟨convex_simplex, fun x hx y hy a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
