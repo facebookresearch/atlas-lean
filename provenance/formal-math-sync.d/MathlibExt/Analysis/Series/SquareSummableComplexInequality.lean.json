@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Series/SquareSummableComplexInequality.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "016ae94174449a4ac6e04643a71cbbc5080babf3ef85f48ecdf62ab35abcd4db", "rationale": "Moved from WantedExt/Analysis/SquareSummableComplexInequalityWanted.lean (retired row) when its theorem_wanted conjecture_holds was proved: same namespace, declaration names and statements for conjecture and conjecture_holds, with a module docstring, a docstring on conjecture, a clarified indexing note and the Cauchy–Schwarz proof; the statement is unchanged, so formal-math needs no fix; upstream_sha256 is that of the old path. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "307361afdc970ac444427401b313fd1719797b24b61ade8a410ceb6bde11daa4"}
+  ]
+}

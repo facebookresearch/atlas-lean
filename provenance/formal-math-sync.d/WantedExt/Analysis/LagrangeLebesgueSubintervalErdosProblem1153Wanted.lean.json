@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/LagrangeLebesgueSubintervalErdosProblem1153Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4bc3662639dcbf1d8d125072a19301c823505441e3e48638b52f907b5ef1f2a3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "93a61e0eaecf6dc21a17e6f71b76638d2cacfdc803c8f84fc84f533b5e2a2035"}
+  ]
+}
