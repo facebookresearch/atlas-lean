@@ -17,7 +17,12 @@
 
 ## Depends on
 
-- [Unique regular and cluster networks of a clustering system](unique-regular-and-cluster-networks-of-a-clustering-system.md)
+- [Unique regular network of a clustering system](unique-regular-network-of-a-clustering-system.md)
+- [Regular means semi-regular without out-degree 1](regular-means-semi-regular-without-out-degree-1.md)
+- [Regular means least-resolved with PCC](regular-means-least-resolved-with-pcc.md)
+- [Characterization of cluster networks](characterization-of-cluster-networks.md)
+- [Unique cluster network of a clustering system](unique-cluster-network-of-a-clustering-system.md)
+- [Closed clustering systems and lca-networks](closed-clustering-systems-and-lca-networks.md)
 
 ## Expansion
 
