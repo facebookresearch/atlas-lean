@@ -1,6 +1,6 @@
 # Malignant transit time heterogeneity and non-monotone oxygen metabolism
 
-In the setting of [maximal oxygen extraction under gamma-distributed capillary transit times](maximal-oxygen-extraction-under-gamma-distributed-capillary-transit-times.md), with Crone–Renkin extraction $Q(\tau) = 1 - e^{-k\tau}$, let the arterial oxygen concentration $C_A > 0$ and the capillary blood volume $V > 0$ be fixed. By the central volume theorem, blood flow is $F = V/\mu$, so the maximal metabolic rate of oxygen that the blood can support is
+In the setting of [maximal oxygen extraction under gamma-distributed capillary transit times](concave-extraction-bound-on-maximal-oef.md), with Crone–Renkin extraction $Q(\tau) = 1 - e^{-k\tau}$, let the arterial oxygen concentration $C_A > 0$ and the capillary blood volume $V > 0$ be fixed. By the central volume theorem, blood flow is $F = V/\mu$, so the maximal metabolic rate of oxygen that the blood can support is
 
 $$\mathrm{CMRO}_{2,\max}(\mu, \sigma) \;=\; C_A\, F\, \mathrm{OEF}_{\max} \;=\; \frac{C_A V}{\mu}\Bigl[1 - \Bigl(1 + \frac{k\sigma^2}{\mu}\Bigr)^{-\mu^2/\sigma^2}\Bigr].$$
 
@@ -11,7 +11,8 @@ Thus, when heterogeneity is not reduced along with mean transit time, raising fl
 
 ## Depends on
 
-- [Maximal oxygen extraction under gamma-distributed capillary transit times](maximal-oxygen-extraction-under-gamma-distributed-capillary-transit-times.md)
+- [Concave extraction bound on maximal OEF](concave-extraction-bound-on-maximal-oef.md)
+- [Crone–Renkin maximal OEF for gamma transit times](crone-renkin-maximal-oef-for-gamma-transit-times.md)
 
 ## Expansion
 
