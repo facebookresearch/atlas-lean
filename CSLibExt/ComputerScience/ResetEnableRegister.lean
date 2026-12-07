@@ -43,8 +43,8 @@ word when `r` is true, `d` when `r` is false and `e` is true, and `q` when both 
 def next {w : Nat} (q : BitVec w) (r e : Bool) (d : BitVec w) : BitVec w :=
   if r then 0 else if e then d else q
 
-/-- The step from `n` to `n + 1` of the clock `clock` is a rising edge: the clock is false at
-`n` and true at `n + 1`. -/
+/-- **Rising edge of a clock.** The step from `n` to `n + 1` of the clock `clock` is a rising
+edge: the clock is false at `n` and true at `n + 1`. -/
 def risingEdge (clock : Nat → Bool) (n : Nat) : Bool :=
   !clock n && clock (n + 1)
 
