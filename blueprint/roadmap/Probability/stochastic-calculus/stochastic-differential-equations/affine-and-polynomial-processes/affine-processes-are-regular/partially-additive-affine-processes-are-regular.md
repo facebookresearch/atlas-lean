@@ -46,6 +46,10 @@ The right-derivative lemma (a continuous function with a continuous right deriva
 theorem for finite measures, Helly's selection theorem for measures on $\mathbb{R}^d$ and the uniqueness of weak limits are not linked from
 this page.
 
+## Expansion
+
+- Add planned pages for the right-derivative lemma, Lévy's continuity theorem for finite measures, Helly's selection theorem for measures on $\mathbb{R}^d$, and uniqueness of weak limits, and link them under `## Proof depends on`.
+
 ## Sources
 
 - Martin Keller-Ressel, Walter Schachermayer and Josef Teichmann, "Affine processes are regular", *Probability Theory and Related Fields* 151(3–4):591–611, 2011, <https://doi.org/10.1007/s00440-010-0309-4>, Section 4, Theorem 4.3 and its proof. Read in the publisher's free-to-read published version.

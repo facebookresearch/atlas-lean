@@ -28,7 +28,7 @@ $u$ on the boundary of $\mathcal U$. A proof must establish, as pages of their o
 
 ## Expansion
 
-- Formalize and link the intermediate proof lemmas noted in the proof outline / proof notes above before treating this theorem as ready.
+- Add planned pages for the intermediate proof steps noted in the proof outline or proof notes above, and link them under `## Proof depends on`.
 
 ## Sources
 

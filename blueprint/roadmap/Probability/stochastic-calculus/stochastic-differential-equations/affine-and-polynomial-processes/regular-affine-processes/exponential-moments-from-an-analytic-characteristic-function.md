@@ -43,7 +43,7 @@ The source proves item 1 as Lemma A.3 and item 2 as Lemma A.4. A proof must esta
 
 ## Expansion
 
-- Formalize and link the intermediate proof lemmas noted in the proof outline / proof notes above before treating this theorem as ready.
+- Add planned pages for the intermediate proof steps noted in the proof outline or proof notes above, and link them under `## Proof depends on`.
 
 ## Sources
 

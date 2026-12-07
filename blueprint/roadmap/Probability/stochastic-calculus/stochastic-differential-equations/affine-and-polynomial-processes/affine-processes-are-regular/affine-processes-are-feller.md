@@ -27,6 +27,10 @@ with $\mathrm{Re}\,u_I < 0$ and
 $g$ smooth with compact support, is dense in $C_0(D)$ by a Stone–Weierstrass theorem for locally compact spaces, and that $P_t$ maps it into
 $C_0(D)$ by the Riemann–Lebesgue lemma on $\mathbb{R}^n$; neither result has a page here.
 
+## Expansion
+
+- Add planned pages for the locally compact Stone–Weierstrass theorem and the Riemann–Lebesgue lemma on $\mathbb{R}^n$, and link them under `## Proof depends on`.
+
 ## Sources
 
 - Martin Keller-Ressel, Walter Schachermayer and Josef Teichmann, "Affine processes are regular", *Probability Theory and Related Fields* 151(3–4):591–611, 2011, <https://doi.org/10.1007/s00440-010-0309-4>, Section 3, Theorem 3.5 and its proof; the two properties stated are the ones the proof establishes. Read in the publisher's free-to-read published version.
