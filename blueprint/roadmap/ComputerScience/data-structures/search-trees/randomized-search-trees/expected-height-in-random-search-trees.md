@@ -2,11 +2,13 @@
 
 In the [random treap or random-insertion binary search tree model](expected-depth-in-random-search-trees.md) on $n\ge 1$ distinct keys, let height be the maximum of the key depths, measured in edges from the root. The expected height is $O(\log(n+1))$, with an absolute constant independent of the keys and the common continuous priority distribution.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Expected depth of a key in a treap or random binary search tree](expected-depth-in-random-search-trees.md), for the model and depth convention.
 
-## Proof depends on
+Proof prerequisites:
 
 - The upper-tail bound for the ancestor count of a fixed key in an unweighted randomized search tree, uniform over the key's rank.
 - The union bound over the $n$ keys.

@@ -5,3 +5,4 @@
 - [Expected search cost in a skip list](expected-search-cost-in-skip-lists.md)
 - [Priority Rank](priority-rank.md)
 - [Edge Depth](edge-depth.md)
+- [Height](height.md)
