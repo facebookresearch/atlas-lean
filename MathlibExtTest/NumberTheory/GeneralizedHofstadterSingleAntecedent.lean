@@ -24,8 +24,9 @@ example (n : ℕ) (hn : 0 < n) :
   simp only [Nat.sub_self, Function.iterate_zero_apply] at he
   omega
 
--- At order two the singleton fibres below eight are those over 0, 2, 5 and 7.
+-- The singleton fibre over 7 is excluded at cutoff 7 and included at cutoff 8.
 example :
+    ((Finset.range 7).filter fun j => Nat.card {m // hofstadterF 2 m = j} = 1).card = 3 ∧
     ((Finset.range 8).filter fun j => Nat.card {m // hofstadterF 2 m = j} = 1).card = 4 := by
   have hsq : Real.sqrt (5 : ℝ) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
   have hnonneg := Real.sqrt_nonneg (5 : ℝ)
@@ -45,5 +46,6 @@ example :
     · rw [show (2 : ℕ) - 1 = 1 by decide, pow_one]
       nlinarith only [hsq]
   have h := hofstadter_single_antecedent_count (k := 2) le_rfl ha hb
-  rw [(h.1 8 (by decide)).1]
-  decide
+  constructor
+  · rw [(h.1 7 (by decide)).1] <;> decide
+  · rw [(h.1 8 (by decide)).1] <;> decide

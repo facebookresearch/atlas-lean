@@ -17,8 +17,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
-import all MathlibExt.NumberTheory.GeneralizedHofstadterOrder
-import all MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
 
 /-!
 # Unique preimages of the generalised Hofstadter functions
@@ -31,7 +29,7 @@ existing limit for iterates gives the limiting proportion.
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-  Proposition 6.5 (pp. 17–18).
+  result on values with a unique preimage (ATLAS source identifier `jis-2026-26.3.3-prop-18`).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
@@ -53,7 +51,7 @@ $U_k(n)/n \to 1 - \alpha^{k-1}$ as $n \to \infty$, and $1 - \alpha^{k-1} = 2 - \
 
 Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
 Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 18 (`jis-2026-26.3.3-prop-18`). -/
+result on values with a unique preimage (ATLAS source identifier `jis-2026-26.3.3-prop-18`). -/
 public theorem hofstadter_single_antecedent_count {k : ℕ} (hk : 1 ≤ k) {α β : ℝ}
     (hα : 0 < α ∧ α ^ k + α - 1 = 0) (hβ : 0 < β ∧ β ^ k - β ^ (k - 1) - 1 = 0) :
     (∀ n, 0 < n →
@@ -138,7 +136,7 @@ public theorem hofstadter_single_antecedent_count {k : ℕ} (hk : 1 ≤ k) {α �
       field_simp [hm] <;> ring
     apply (tendsto_add_atTop_iff_nat 1).mp
     have hlim := (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1)).sub
-      ((iterate_limit hk hα (k - 1)).mul hratio)
+      ((tendsto_hofstadterF_iterate_div hk hα (k - 1)).mul hratio)
     rw [mul_one] at hlim
     refine hlim.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with m hm

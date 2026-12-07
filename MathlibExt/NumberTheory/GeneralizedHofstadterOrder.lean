@@ -1017,8 +1017,12 @@ theorem hofstadter_image_length_succ_comparison {k : ℕ} (hk : 2 ≤ k) (n : �
   rw [hlength, hlength]
   exact hshift j hj hn
 
--- Compare the two root equations through the reciprocal polynomial.
-private theorem hofstadter_root_inv {k : ℕ} (hk : 1 ≤ k) {a b : ℝ}
+/-- **Reciprocal roots of the Hofstadter polynomials.** For $k \ge 1$, a positive root $b$ of
+$X^k - X^{k-1} - 1$ is the reciprocal of a positive root $a$ of $X^k + X - 1$.
+
+Source: Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
+and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Definition 5.1. -/
+public theorem hofstadter_root_inv {k : ℕ} (hk : 1 ≤ k) {a b : ℝ}
     (ha : 0 < a) (hpa : a ^ k + a - 1 = 0)
     (hb : 0 < b) (hpb : b ^ k - b ^ (k - 1) - 1 = 0) : b = a⁻¹ := by
   have hpow : b ^ k = b ^ (k - 1) * b := by rw [← pow_succ, Nat.sub_add_cancel hk]
