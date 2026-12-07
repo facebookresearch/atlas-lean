@@ -3725,6 +3725,42 @@
       "upstream_sha256": "f61c9c180fc720bf60e06f52551fa446d9c74c3e160224c600d39613b432a122"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/AbutmentFiltration.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3a3d8db6e133bc4f5048a2496224b7a7745bedc288e4143b686661ca27d8c6bf",
+      "rationale": "Restriction-kernel filtration of H^n(bottom,top), its image-kernel and associated-graded comparisons, and induced filtration/graded maps. Only documentation line wrapping changed; all exactness uses, morphisms and hypotheses are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0dbfb4c792e0b0472c7b7fb55320e97d241d726f9a088fff38127139d5ada82b"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointStabilization.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f6b753dcf775927279338e319b352259d8785f6fcc761fb580164aa785951801",
+      "rationale": "Endpoint-padding and image-cokernel isomorphisms under the stated left and right interval vanishing hypotheses, with morphism naturality. Only documentation line wrapping changed; no vanishing or categorical hypothesis was added.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c3046fdbed93a3ba9f3609a299f4ce548f408aca0684b4481acb220cf38d50c8"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/FiniteStripConvergence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7e52c022306015833cf67c69168236ee3f50b1432ded7d38a46b99ef5ccb6ad1",
+      "rationale": "Finite-strip endpoint filtration, stable page-to-graded comparisons, vanishing differentials and natural induced maps under the original finite support bounds. Only documentation line wrapping changed; no support or convergence hypothesis was strengthened.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "781337ccf2bcb8f0c8f96329d89b946b5a6a16e864f2d09ca9b36abf54d7c55f"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/FiniteStripSuccessor.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ca02c7f8a76243393183d1eb873d94226f432bc13adb62d9d380716bbd32e142",
+      "rationale": "Native left-homology factorization and finite-strip successor/page compatibility, retaining exact indexing, comparison directions and bounds independence. Only documentation line wrapping changed; all Lean declarations and proofs are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3e893e0999ec9bdd99d5b44f03f47cdba8231aa303f4297742fdd431b3362611"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/SpectralObject/MonoidAction.lean",
       "disposition": "identical",
       "published_sha256": "2fecaf3bf7920bc3d27990536368cb52b5de11b4cc896ab3868bf5dad36848a2",
@@ -3743,6 +3779,15 @@
       "upstream_sha256": "911654cb9d822af5d6f17af4d5cae53cf944d105a1d91407c8bd47d389906e50"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/PageCore.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9aef917108ab0024b05a5cfbed119791a09c5c4ffe0fb8ba56ccdaa364e62838",
+      "rationale": "Native spectral-object page coordinates and the canonical first-page homology comparison. The retained Lean declarations and proofs are unchanged; the complete Atlas file matches its recorded source.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e6c453896183037ee2ee021221c71f3d899b09a60a142fc1849a3f611a0fab47"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/SpectralObject/StableIntervalGraded.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -3750,6 +3795,15 @@
       "rationale": "Compared with the recorded upstream body, Atlas adds the ImageQuotient import and nine named kernel/exactness/cokernel bridges: stableIntervalKernelZero, stableIntervalKernelExact, stableIntervalCokernelSequence_exact, stableIntervalCokernelSequence_f, stableIntervalStepCokernelIso, cokernel_\u03c0_stableIntervalStepCokernelIso_inv, stableIntervalStepToStable_comp_stepCokernelIso, stableIntervalOrderedImageCokernelIso and cokernel_\u03c0_stableIntervalOrderedImageCokernelIso_inv. The stable quotient lift, its cokernel universal property, comparison isomorphism and projection law reuse the general imageToBiprodQuotient/imageQuotientBiprodIso APIs instead of the upstream direct proof. stableIntervalLeftMiddle is an abbreviation of stableIntervalLeft. Every upstream public name is retained, with the same ordered cuts, spectral degrees and independent object/morphism/index universes. The source header and documentation are normalized for Atlas; the source-origin fields are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "1476fda6d0374e8e7440e0a8e45d76839e239b95e939436471b8ac95645d49e4"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/StableIntervalNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9afdf14d94bf5414b845716812e49f1b7180d9453d158dd7841a9fe83cbcd194",
+      "rationale": "Functorial endpoint step images, ordered image maps, and image-cokernel comparison naturality for spectral-object morphisms. Only documentation line wrapping changed from the recorded source; Lean tokens, maps, signs and independent universes are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "edcaa45a7ce8e282a16b17330d9ee263df341ed19776edf4460ebf4919be1c6a"
     },
     {
       "path": "MathlibExt/Algebra/Homology/SpectralObjectCokernelENaturality.lean",
@@ -3800,11 +3854,38 @@
       "upstream_sha256": "9337eae9a6c51f5d40a4f88631b4591d7a3f41a6b921860e2e13d3a3d36aaa42"
     },
     {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequence/SingleRow.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "abaa5ca88d37c4bdfa74da5d29c938509cb29f22dcd6189b3d73e09d7a7055b9",
+      "rationale": "Propagation of off-row vanishing, later differential vanishing, and page successor/comparison naturality for a spectral sequence initially supported on one row. The complete retained Atlas source is unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e17a9260f8398818d5ab60d1ac5f0ef4ba6c504c2ad644bd825291397e8478a1"
+    },
+    {
       "path": "MathlibExt/Algebra/Homology/SpectralSequence/Truncation.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "9dcc0eafaba3dc8e03dd82364848788839704a56f21680813e5aaebb43b02807",
       "rationale": "Move the recorded SpectralSequenceTruncation API into the canonical SpectralSequence/Truncation module. Add native simp coordinates and auto-parameter bounds, remove five derivative coordinate/extensionality wrappers, and add canonical natural-isomorphism coherences for page evaluation, unchanged starts and successive restriction. Retain arbitrary integer pages, shape and category universes and the original restriction maps/comparisons. Rewrite documentation in Atlas mathematical style. The authentic original upstream commit/body fingerprint remains in the retired SpectralSequenceTruncation record; no new upstream path is claimed."
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequencePairing.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8ed1fde8b3ac295834df1b4efc25ab26c6df8470afb0087d1f8390a4b9623cab",
+      "rationale": "Retain the general monoidal spectral interval/window pairing and morphism-naturality API, with boundary signs, quotient descent, page products and successor compatibility under the exact tensor-coequalizer hypotheses. Module and declaration documentation is rewritten for Atlas, with line wrapping and structure-field documentation indentation. The window-product construction now uses the native CokernelCofork.isColimitTensor colimit descent, and its quotient-representative proof uses the native factor equation, replacing the removed tensorDesc and tensor_\u03c0_desc convenience aliases. Maps, public statements, independent universes and the original tensor preservation hypotheses are retained; all other code is unchanged in this compiler repair.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "8c47d5d9ff33fde110f54dd2a3daf7b274f0a37547fbd4a21f5a67c49aecf1c0"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequencePairingNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1372d8961c4865afd0f95724abacc54e6a9efe53c597f8d7019444d694463719",
+      "rationale": "Retain the general monoidal spectral interval/window pairing and morphism-naturality API, with boundary signs, quotient descent, page products and successor compatibility under the exact tensor-coequalizer hypotheses. Module and declaration documentation is rewritten for Atlas. Only line wrapping and structure-field documentation indentation changed in this source export; all nonwhitespace source tokens, maps, hypotheses and independent universes are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "cd1ae87e7e773bca46ceb609d3353cdaeb5e1446c3981988c08ac3fe82bf465a"
     },
     {
       "path": "MathlibExt/Algebra/Homology/SpectralSequenceTruncation.lean",
@@ -4841,87 +4922,6 @@
       "disposition": "diverged",
       "published_sha256": "8ab9c640eb8b9ccb22badb7a81afa45a66b5a03479faca3e753e343db8cc0124",
       "rationale": "Move the prime-field power sum lemma from WantedExt/Algebra/PermutationPolynomialsWanted.lean when proved, preserving its full name, statement and docstring."
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/AbutmentFiltration.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "3a3d8db6e133bc4f5048a2496224b7a7745bedc288e4143b686661ca27d8c6bf",
-      "rationale": "Restriction-kernel filtration of H^n(bottom,top), its image-kernel and associated-graded comparisons, and induced filtration/graded maps. Only documentation line wrapping changed; all exactness uses, morphisms and hypotheses are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "0dbfb4c792e0b0472c7b7fb55320e97d241d726f9a088fff38127139d5ada82b"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointStabilization.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "f6b753dcf775927279338e319b352259d8785f6fcc761fb580164aa785951801",
-      "rationale": "Endpoint-padding and image-cokernel isomorphisms under the stated left and right interval vanishing hypotheses, with morphism naturality. Only documentation line wrapping changed; no vanishing or categorical hypothesis was added.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "c3046fdbed93a3ba9f3609a299f4ce548f408aca0684b4481acb220cf38d50c8"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/FiniteStripConvergence.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "7e52c022306015833cf67c69168236ee3f50b1432ded7d38a46b99ef5ccb6ad1",
-      "rationale": "Finite-strip endpoint filtration, stable page-to-graded comparisons, vanishing differentials and natural induced maps under the original finite support bounds. Only documentation line wrapping changed; no support or convergence hypothesis was strengthened.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "781337ccf2bcb8f0c8f96329d89b946b5a6a16e864f2d09ca9b36abf54d7c55f"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/FiniteStripSuccessor.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "ca02c7f8a76243393183d1eb873d94226f432bc13adb62d9d380716bbd32e142",
-      "rationale": "Native left-homology factorization and finite-strip successor/page compatibility, retaining exact indexing, comparison directions and bounds independence. Only documentation line wrapping changed; all Lean declarations and proofs are retained.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "3e893e0999ec9bdd99d5b44f03f47cdba8231aa303f4297742fdd431b3362611"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/PageCore.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "9aef917108ab0024b05a5cfbed119791a09c5c4ffe0fb8ba56ccdaa364e62838",
-      "rationale": "Native spectral-object page coordinates and the canonical first-page homology comparison. The retained Lean declarations and proofs are unchanged; the complete Atlas file matches its recorded source.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "e6c453896183037ee2ee021221c71f3d899b09a60a142fc1849a3f611a0fab47"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralObject/StableIntervalNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "9afdf14d94bf5414b845716812e49f1b7180d9453d158dd7841a9fe83cbcd194",
-      "rationale": "Functorial endpoint step images, ordered image maps, and image-cokernel comparison naturality for spectral-object morphisms. Only documentation line wrapping changed from the recorded source; Lean tokens, maps, signs and independent universes are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "edcaa45a7ce8e282a16b17330d9ee263df341ed19776edf4460ebf4919be1c6a"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralSequence/SingleRow.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "abaa5ca88d37c4bdfa74da5d29c938509cb29f22dcd6189b3d73e09d7a7055b9",
-      "rationale": "Propagation of off-row vanishing, later differential vanishing, and page successor/comparison naturality for a spectral sequence initially supported on one row. The complete retained Atlas source is unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "e17a9260f8398818d5ab60d1ac5f0ef4ba6c504c2ad644bd825291397e8478a1"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralSequencePairing.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "8ed1fde8b3ac295834df1b4efc25ab26c6df8470afb0087d1f8390a4b9623cab",
-      "rationale": "Retain the general monoidal spectral interval/window pairing and morphism-naturality API, with boundary signs, quotient descent, page products and successor compatibility under the exact tensor-coequalizer hypotheses. Module and declaration documentation is rewritten for Atlas, with line wrapping and structure-field documentation indentation. The window-product construction now uses the native CokernelCofork.isColimitTensor colimit descent, and its quotient-representative proof uses the native factor equation, replacing the removed tensorDesc and tensor_\u03c0_desc convenience aliases. Maps, public statements, independent universes and the original tensor preservation hypotheses are retained; all other code is unchanged in this compiler repair.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "8c47d5d9ff33fde110f54dd2a3daf7b274f0a37547fbd4a21f5a67c49aecf1c0"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/SpectralSequencePairingNaturality.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "1372d8961c4865afd0f95724abacc54e6a9efe53c597f8d7019444d694463719",
-      "rationale": "Retain the general monoidal spectral interval/window pairing and morphism-naturality API, with boundary signs, quotient descent, page products and successor compatibility under the exact tensor-coequalizer hypotheses. Module and declaration documentation is rewritten for Atlas. Only line wrapping and structure-field documentation indentation changed in this source export; all nonwhitespace source tokens, maps, hypotheses and independent universes are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "cd1ae87e7e773bca46ceb609d3353cdaeb5e1446c3981988c08ac3fe82bf465a"
     }
   ]
 }
