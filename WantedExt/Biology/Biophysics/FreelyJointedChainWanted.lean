@@ -21,8 +21,8 @@ extension along the force is
 with `L(0) = 0`. For small forces `⟨r⟩ ≈ n ℓ² f / (3 k_B T)` (a linear entropic spring, and
 `f ≈ 3 k_B T ⟨r⟩ / (n ℓ²)` when `n > 0`); for large forces `⟨r⟩ ≈ n ℓ (1 - 1/φ)`. The secondary
 source prints the single-segment partition function as `2π sinh φ / φ`; with the standard area
-measure the value is `4π sinh φ / φ` (a factor-2 misprint that does not affect `⟨r⟩`). Here
-`σ` is `volume.toSphere`, the surface measure on the unit sphere of `ℝ³`.
+measure the value is `4π sinh φ / φ` (a factor-2 misprint that does not affect `⟨r⟩`). The
+measure `σ` is defined in `Domains.Biology.Biophysics.FreelyJointedChainIntegralExpInner`.
 
 Sources: W. Kuhn and F. Grün, "Beziehungen zwischen elastischen Konstanten und
 Dehnungsdoppelbrechung hochelastischer Stoffe", Kolloid-Z. 101 (1942) 248–271; the derivation
@@ -38,6 +38,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Domains.Biology.Biophysics.FreelyJointedChainIntegralExpInner
 
 @[expose] public section
 
@@ -45,15 +46,6 @@ namespace WantedExt.Biology.Biophysics.FreelyJointedChainWanted
 
 open MeasureTheory Filter Topology Asymptotics
 open scoped RealInnerProductSpace
-
-/-- The unit sphere `S²` of `ℝ³`. -/
-abbrev Sphere : Type := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
-
-/-- The surface-area measure `σ` on `S²` (total mass `4π`). -/
-noncomputable def sigma : Measure Sphere := (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
-
-/-- The function `S(φ) = sinh φ / φ`, extended by `S(0) = 1`. -/
-noncomputable def sinhc (φ : ℝ) : ℝ := if φ = 0 then 1 else Real.sinh φ / φ
 
 /-- The Langevin function `L(φ) = coth φ - 1/φ`, extended by `L(0) = 0`. -/
 noncomputable def langevin (φ : ℝ) : ℝ :=
@@ -73,19 +65,6 @@ noncomputable def meanExtension (n : ℕ) (kB T ℓ : ℝ) (e : EuclideanSpace �
     ∫ u : Fin n → Sphere, ℓ * (∑ i, ⟪(u i : EuclideanSpace ℝ (Fin 3)), e⟫) *
       Real.exp (f * ℓ / (kB * T) * ∑ i, ⟪(u i : EuclideanSpace ℝ (Fin 3)), e⟫)
       ∂(Measure.pi fun _ => sigma)
-
-/-- **Single-segment partition function** (Tokmakoff, Section 9.3). For every unit vector
-`e ∈ ℝ³` and every real `φ`, `∫_{S²} exp (φ u · e) dσ(u) = 4π S(φ)`, where
-`S(φ) = sinh φ / φ` for `φ ≠ 0` and `S(0) = 1`. This corrects the cited section, which prints
-`q_conf(f) = 2π sinh φ / φ` and, for `n` segments,
-`q ≈ ∫ dr³ exp(∑_i (fℓ/k_B T) cos θ_i) = (∫_0^{2π} ∫_0^π exp[φ cos θ] sin θ dθ dϕ)^n`
-`= (2π sinh(φ)/φ)^n`: the integral it displays equals `4π sinh φ / φ` per segment, since the
-`θ`-integral is `2 sinh φ / φ`.
-
-Source: Kuhn and Grün (1942); Tokmakoff, Section 9.3. -/
-theorem_wanted integral_exp_inner (e : EuclideanSpace ℝ (Fin 3)) (he : ‖e‖ = 1) (φ : ℝ) :
-    ∫ u : Sphere, Real.exp (φ * ⟪(u : EuclideanSpace ℝ (Fin 3)), e⟫) ∂sigma =
-      4 * Real.pi * sinhc φ
 
 /-- **Partition function and Langevin force–extension law** (Tokmakoff, Section 9.3). Let
 `k_B > 0`, `T > 0`, `ℓ > 0`, `n : ℕ`, `f` real and `e` a unit vector in `ℝ³`, and put
