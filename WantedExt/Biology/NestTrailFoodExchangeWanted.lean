@@ -22,12 +22,14 @@ open Filter Topology
 /-- Receiver and supplier fractions `(R, S)` in the closed unit square. -/
 def square : Set (ℝ × ℝ) := Set.Icc 0 1 ×ˢ Set.Icc 0 1
 
-/-- The constant-rate nest–trail food-exchange vector field, in `(R, S)` order. -/
+/-- The constant-rate nest–trail food-exchange vector field, sending `(R, S)` to
+`(α(1 - R) - β(M/N)RS, γ(1 - S) - β(N/M)RS)`. -/
 noncomputable def field (α β γ M N : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (α * (1 - x.1) - β * (M / N) * x.1 * x.2,
     γ * (1 - x.2) - β * (N / M) * x.1 * x.2)
 
-/-- The explicit equilibrium `(R*, S*)`, with the auxiliary quantities `A` and `B`. -/
+/-- The point `(R*, S*)` with `S* = (A - B - 1 + √((A - B - 1)² + 4AB)) / (2A)` and
+`R* = B(1 - S*)/S*`, where `A = γM²/(αN²)` and `B = γM/(βN)`. -/
 noncomputable def equilibrium (α β γ M N : ℝ) : ℝ × ℝ :=
   let A := γ * M ^ 2 / (α * N ^ 2)
   let B := γ * M / (β * N)
