@@ -188968,6 +188968,7 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeLength": "361d289b31fce502",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
+"WantedExt.Biology.IdenticalConditionBatchWanted.rank_lt_three_and_nonidentifiable": "83019aebe1adcf96",
 "WantedExt.Biology.IndelStateDeviationCorrelationWanted.ForkBranch": "361bf99e2e3c3177",
 "WantedExt.Biology.IndelStateDeviationCorrelationWanted.IndelNoise": "476b5f6274aeb1da",
 "WantedExt.Biology.IndelStateDeviationCorrelationWanted.channelDecay": "0fe8e655870cf121",

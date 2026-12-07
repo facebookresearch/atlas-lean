@@ -25385,6 +25385,7 @@
   "WantedExt/Biology/HopfTorusPersistenceWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural networks, fields and perception"},
   "WantedExt/Biology/HubAndCitiesSIRSReproductionNumberWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
+  "WantedExt/Biology/IdenticalConditionBatchWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/IndelStateDeviationCorrelationWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Tree reconstruction, rates, and comparisons"},
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InducedPartitionTreeWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
