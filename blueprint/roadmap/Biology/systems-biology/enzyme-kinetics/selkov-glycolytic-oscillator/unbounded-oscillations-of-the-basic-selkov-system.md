@@ -4,19 +4,17 @@ Let $\gamma > 1$ (cooperativity) and $\alpha > 0$. The **basic Selkov system** f
 
 $$\frac{dx}{d\tau} = 1 - x y^{\gamma}, \qquad \frac{dy}{d\tau} = \alpha\, y\,\bigl(x y^{\gamma-1} - 1\bigr).$$
 
-Solutions with positive initial data stay positive and exist for all $\tau \ge 0$, since $\frac{d}{d\tau}(\alpha x + y) = \alpha(1-y)$.
+Positive initial data admit solutions that stay positive and exist for all $\tau \ge 0$.
 
-**Known properties.** For every $\alpha$:
-1. the unique positive steady state is $P_0 = (1,1)$;
-2. for $0 < \alpha < \alpha_0 := 1/(\gamma-1)$, $P_0$ is asymptotically stable and there are no periodic solutions;
-3. at $\alpha = \alpha_0$ a generic supercritical Hopf bifurcation occurs;
-4. there are $x_0, y_0 > 0$ such that any solution with $x(t) \ge x_0$ and $y(t) \le y_0$ at some time is eventually monotone with $x \to \infty$ and $y \to 0$.
-
-**Theorem.** There is a unique $\alpha_1 > \alpha_0$ such that:
+**Theorem.** There is a unique $\alpha_1 > \alpha_0 := 1/(\gamma-1)$ such that:
 1. for $\alpha = \alpha_1$ there are solutions with $\liminf_{t\to\infty} x = \liminf_{t\to\infty} y = 0$ and $\limsup_{t\to\infty} x = \limsup_{t\to\infty} y = \infty$ (unbounded oscillations);
 2. for $\alpha_0 < \alpha < \alpha_1$ there is a unique periodic solution, and it is asymptotically stable;
-3. for $\alpha > \alpha_1$ every solution other than $P_0$ is unbounded and eventually monotone as in property 4;
+3. for $\alpha > \alpha_1$ every positive solution with $(x(0), y(0)) \ne (1, 1)$ is unbounded, and from some time on $x$ is nondecreasing and $y$ nonincreasing, with $x \to \infty$ and $y \to 0$;
 4. as $\alpha \uparrow \alpha_1$ the diameter of the image of the periodic solution tends to infinity.
+
+## Remarks
+
+The source's claims beyond the statement above. P. Brechmann and A. D. Rendall, "Unbounded solutions of models for glycolysis", Journal of Mathematical Biology (2021), Proposition 1: "The basic Selkov system (9) and (10) has the following properties. 1. For each value of the parameter $\alpha$ the unique positive steady state $P_0$ has coordinates (1, 1). 2. For each $\alpha \in \left(0,\frac{1}{\gamma -1}\right)$ the positive steady state $P_0$ is asymptotically stable and there exist no periodic solutions. 3. For $\alpha =\alpha _0=\frac{1}{\gamma -1}$ a generic supercritical Hopf bifurcation occurs. 4. For each value of the parameter $\alpha$ there exist positive numbers $x_0$ and $y_0$ such that if a solution satisfies $x(t)\ge x_0$ and $y(t)\le y_0$ at some time $t$ it satisfies $\dot{x}(t)>0$ and $\dot{y}(t)<0$ at all later times, $\lim _{t\rightarrow \infty }x(t)=\infty$ and $\lim _{t\rightarrow \infty }y(t)=0$." Brechmann and Rendall (2021), §2, after Eqs. (7)–(10): "Note that it follows from (7) and (8) that $\frac{d}{d\tau}(\alpha x+y)=\alpha(1-y)$. Since any solution with positive initial data remains positive as long as it exists this relation shows that it remains bounded on any finite time interval. Hence, when maximally extended, it exists globally in the future."
 
 ## Expansion
 
