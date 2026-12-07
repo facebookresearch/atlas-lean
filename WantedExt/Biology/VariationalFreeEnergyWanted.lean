@@ -28,7 +28,9 @@ noncomputable def densityMeasure {α : Type*} [MeasurableSpace α]
   μ.withDensity fun u => (q u : ℝ≥0∞)
 
 /-- Evidence for fixed sensory data and a fixed model, obtained by integrating the joint density.
-Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", Equations (3)–(4). -/
+
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion",
+Equations (3)–(4). -/
 noncomputable def evidence {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint : α → ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ u, (joint u : ℝ≥0∞) ∂μ
@@ -57,7 +59,9 @@ $F(q, y) = \int \ln(q(u) / p(y, u)) \, (q \cdot \mu)(du)$, the integral of the l
 the recognition law $q \cdot \mu$, taken in $[-\infty, +\infty]$ as the integral of its positive
 part minus the integral of its negative part, each in $[0, \infty]$, with
 $\infty - \infty = -\infty$, as in `EReal`. It is defined independently of KL divergence.
-Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", Equation (4). -/
+
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion",
+Equation (4). -/
 noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint q : α → ℝ≥0) : EReal :=
   ((∫⁻ u, ENNReal.ofReal (logRatio joint q u) ∂(densityMeasure μ q)) : EReal) -
@@ -66,15 +70,19 @@ noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
 /-- The energy $U = -\int (\ln p(y \mid u) + \ln p(u)) \, (q \cdot \mu)(du)$, the expected
 negative log likelihood plus negative log prior under the recognition law $q \cdot \mu$, with
 $\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not integrable.
-Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", the sentence after Equation (4). -/
+
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion",
+the sentence after Equation (4). -/
 noncomputable def energy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (likelihood prior q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (likelihood u : ℝ) + Real.log (prior u : ℝ) ∂(densityMeasure μ q)
 
 /-- The recognition entropy $S = -\int \ln q(u) \, (q \cdot \mu)(du)$ under the recognition law
 $q \cdot \mu$, with $\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not
-integrable. Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion", the sentence after
-Equation (4). -/
+integrable.
+
+Source: Kiebel, Daunizeau and Friston (2008), Methods, "Variational Inversion",
+the sentence after Equation (4). -/
 noncomputable def entropy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (q u : ℝ) ∂(densityMeasure μ q)
