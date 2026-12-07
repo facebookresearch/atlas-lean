@@ -1,6 +1,7 @@
 # Offline Memory Checking, Lasso and Jolt
 
 - [Table Multilinear Ext](table-multilinear-ext.md)
+- [Decomposable lookup tables](c-decomposable.md)
 - [Decomposable lookup tables](decomposable-table.md)
 - [Offline memory checking with timestamps](offline-memory-checking.md)
 - [Bitwise instruction tables decompose into small chunk tables](bitwise-table-decomposition.md)
