@@ -23007,6 +23007,7 @@
   "WantedExt/Biology/LaplacianDynamicsMatrixTreeWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/LimitingSplitProportionAldousBetaWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
   "WantedExt/Biology/LogisticHarvestingNonidentifiabilityWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
