@@ -1,7 +1,9 @@
 # Conjecture Restriction Exponent Eq Three holds
 
-Stein's restriction conjecture for the unit two-sphere: `C₄₆ = 3`. It is open: the lower bound
-`3 ≤ C₄₆` is classical, and the best upper-bound row of the source catalogue is `22/7`, from an
+The statement that `C₄₆ = 3`: Stein's restriction conjecture for the unit two-sphere.
+
+Optimization Problems `constants/46a.md` (at commit `f2042cd6`, 5 November 2026) lists the lower
+bound `3` as "Conjectured to be sharp [Ste1979]" and gives `22/7` as its best upper bound, from an
 unrefereed preprint of H. Wang and S. Wu.
 
 OpenAI's preprint *Local smoothing for the Euclidean wave equation* (OpenAI Math Release, 25 October
