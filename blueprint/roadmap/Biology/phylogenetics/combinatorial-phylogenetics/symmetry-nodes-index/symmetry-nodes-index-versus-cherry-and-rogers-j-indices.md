@@ -1,6 +1,6 @@
 # Symmetry nodes index versus cherry and Rogers J indices
 
-For a rooted binary tree $T$ with $n$ leaves and $c(T)$ cherries, the **modified cherry index** is $\mathrm{mCI}(T)=n-2c(T)$ (leaves not in a cherry), and **Rogers' $J$ index** $J(T)$ counts the interior nodes whose two pendant subtrees have different numbers of leaves. Every non-symmetry node of a tree is either imbalanced or has equal-size but non-isomorphic subtrees, so $J(T)\le\mathrm{SNI}(T)$, and the [symmetry nodes index](extremal-values-of-the-symmetry-nodes-index.md) refines $J$ while generalizing the cherry count (parents of cherries are the simplest symmetry nodes).
+For a rooted binary tree $T$ with $n$ leaves and $c(T)$ cherries, the **modified cherry index** is $\mathrm{mCI}(T)=n-2c(T)$ (leaves not in a cherry), and **Rogers' $J$ index** $J(T)$ counts the interior nodes whose two pendant subtrees have different numbers of leaves. Every non-symmetry node of a tree is either imbalanced or has equal-size but non-isomorphic subtrees, so $J(T)\le\mathrm{SNI}(T)$, and the [symmetry nodes index](symmetry-nodes-index-in-linear-time.md) refines $J$ while generalizing the cherry count (parents of cherries are the simplest symmetry nodes).
 
 **Theorems.**
 1. For $n\ge2$, $\max\mathrm{mCI}=n-2$ and $\max J=n-2$, each attained uniquely by the caterpillar.
@@ -13,7 +13,10 @@ So $\mathrm{SNI}$ and $J$ share their extremal trees, but $\mathrm{SNI}$ separat
 
 ## Depends on
 
-- [Extremal values of the symmetry nodes index](extremal-values-of-the-symmetry-nodes-index.md)
+- [Symmetry nodes index in linear time](symmetry-nodes-index-in-linear-time.md)
+- [Caterpillar maximizes the symmetry nodes index](caterpillar-maximizes-the-symmetry-nodes-index.md)
+- [Weight trees minimize the symmetry nodes index](weight-trees-minimize-the-symmetry-nodes-index.md)
+- [Number of SNI-minimal trees](number-of-sni-minimal-trees.md)
 
 ## Expansion
 
