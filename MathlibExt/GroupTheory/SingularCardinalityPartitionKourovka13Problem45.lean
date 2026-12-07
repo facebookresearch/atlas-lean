@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.SingularCardinalityPartitionKourovka13Problem45
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.45 (I. V.
-Protasov). UnsolvedMath record UM-00700963 (`KOU-13.45`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700963 (`KOU-13.45`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The target is the statement for every infinite group of singular cardinality, with `A₁ F` the
 pointwise product as in the problem. The resolving paper writes `F A₁`; its counterexamples are
