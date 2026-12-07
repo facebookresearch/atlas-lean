@@ -19,9 +19,11 @@ Jarzynski's equality for the isolated system (no heat bath during switching) is
 canonical density `Z_0⁻¹ e^{-β H_0}` (Eq. (2a)). Its proof combines Liouville's theorem (the
 flow preserves phase-space volume) with the energy balance `W(z₀) = H_1(φ_{t_s} z₀) - H_0(z₀)`;
 the source's density argument is replaced here by the equivalent change of variables
-`z = φ_{t_s} z₀`. This module states the two prerequisite wanted lemmas (`measurePreserving_flow`
-and `work_eq`); the Jarzynski equality itself is tracked as a planned roadmap page depending on
-both prerequisites.
+`z = φ_{t_s} z₀`. This module states the prerequisite wanted lemma `work_eq`; the other
+prerequisite, `measurePreserving_flow`, is proved in
+`Domains.Biology.Biophysics.JarzynskiEqualityMeasurePreservingFlow`, where `PhaseSpace`,
+`hamiltonianField`, `IsFlow` and `Hypotheses` are defined. The Jarzynski equality itself is
+tracked as a planned roadmap page depending on both prerequisites.
 
 The flow is taken as data: for every `z₀` a solution on `[0, t_s]` starting at `z₀`, and every
 point at every time `t ∈ [0, t_s]` lies on such a trajectory. The second condition (global
@@ -42,6 +44,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Domains.Biology.Biophysics.JarzynskiEqualityMeasurePreservingFlow
 
 @[expose] public section
 
@@ -50,24 +53,6 @@ namespace WantedExt.Biology.Biophysics.JarzynskiEqualityWanted
 open MeasureTheory
 
 variable {d : ℕ}
-
-/-- The phase space `ℝ^d × ℝ^d` of positions `q` and momenta `p`. -/
-abbrev PhaseSpace (d : ℕ) : Type := (Fin d → ℝ) × (Fin d → ℝ)
-
-/-- The Hamiltonian vector field `(∂_p H_λ, -∂_q H_λ)` at `λ = t / t_s`, for the switching time
-`t_s`. -/
-noncomputable def hamiltonianField (H : ℝ → PhaseSpace d → ℝ) (ts t : ℝ) (z : PhaseSpace d) :
-    PhaseSpace d :=
-  (fun i => fderiv ℝ (fun p => H (t / ts) (z.1, p)) z.2 (Pi.single i 1),
-    fun i => -fderiv ℝ (fun q => H (t / ts) (q, z.2)) z.1 (Pi.single i 1))
-
-/-- `φ` is a flow of the switched Hamiltonian system on `[0, t_s]`: for every `z₀`,
-`t ↦ φ t z₀` solves `ż = X_t(z)` on `[0, t_s]` with `φ 0 z₀ = z₀`, and every point at every
-time `t ∈ [0, t_s]` is reached by such a trajectory. -/
-def IsFlow (H : ℝ → PhaseSpace d → ℝ) (ts : ℝ) (φ : ℝ → PhaseSpace d → PhaseSpace d) : Prop :=
-  (∀ z₀, φ 0 z₀ = z₀ ∧ ∀ t ∈ Set.Icc 0 ts,
-    HasDerivWithinAt (fun s => φ s z₀) (hamiltonianField H ts t (φ t z₀)) (Set.Icc 0 ts) t) ∧
-  ∀ t ∈ Set.Icc 0 ts, Function.Surjective (φ t)
 
 /-- The partition function `Z_λ = ∫ e^{-β H_λ(z)} dz`. -/
 noncomputable def partitionFunction (H : ℝ → PhaseSpace d → ℝ) (β l : ℝ) : ℝ :=
@@ -78,29 +63,6 @@ noncomputable def partitionFunction (H : ℝ → PhaseSpace d → ℝ) (β l : �
 noncomputable def work (H : ℝ → PhaseSpace d → ℝ) (ts : ℝ)
     (φ : ℝ → PhaseSpace d → PhaseSpace d) (z₀ : PhaseSpace d) : ℝ :=
   ∫ t in (0 : ℝ)..ts, (1 / ts) * deriv (fun l => H l (φ t z₀)) (t / ts)
-
-/-- The standing hypotheses: `(λ, z) ↦ H_λ(z)` is `C²`, `β > 0`, `t_s > 0`, `φ` is a flow of
-the switched Hamiltonian system on `[0, t_s]` (`IsFlow`), and `e^{-β H_0}` and `e^{-β H_1}` are
-integrable. -/
-structure Hypotheses (H : ℝ → PhaseSpace d → ℝ) (β ts : ℝ)
-    (φ : ℝ → PhaseSpace d → PhaseSpace d) : Prop where
-  contDiff : ContDiff ℝ 2 (fun x : ℝ × PhaseSpace d => H x.1 x.2)
-  β_pos : 0 < β
-  ts_pos : 0 < ts
-  isFlow : IsFlow H ts φ
-  integrable_zero : Integrable (fun z => Real.exp (-β * H 0 z))
-  integrable_one : Integrable (fun z => Real.exp (-β * H 1 z))
-
-/-- **Liouville's theorem** for the switched Hamiltonian flow (Jarzynski 1997, isolated case).
-Under the standing hypotheses (`Hypotheses`: `H` is `C²`, `β > 0`, `t_s > 0`, `φ` a flow of the
-switched Hamiltonian system on `[0, t_s]`, and integrable `e^{-β H_0}`, `e^{-β H_1}`), for every
-`t ∈ [0, t_s]` the map `φ t` preserves Lebesgue measure on `ℝ^d × ℝ^d`.
-
-Source: Jarzynski (1997), isolated-system argument. -/
-theorem_wanted measurePreserving_flow (H : ℝ → PhaseSpace d → ℝ) (β ts : ℝ)
-    (φ : ℝ → PhaseSpace d → PhaseSpace d) (h : Hypotheses H β ts φ) (t : ℝ)
-    (ht : t ∈ Set.Icc 0 ts) :
-    MeasurePreserving (φ t) volume volume
 
 /-- **Energy balance** (Jarzynski 1997, isolated case). Under the standing hypotheses
 (`Hypotheses`), for every initial point `z₀` the work equals the change of energy:
