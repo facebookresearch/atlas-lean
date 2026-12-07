@@ -1,4 +1,4 @@
-# Erdős Problem 845 is false
+# Negation of Erdős Problem 845, as a statement
 
 There is a real number $C > 0$ such that the set of all sums
 $\sum_{(k, l) \in B} 2^k 3^l$, where $B$ is a nonempty finite set of pairs of natural numbers such
