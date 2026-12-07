@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.SchmidtSubgroupsPrimeSubnormalKourovka18Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.30 (A. F.
 Vasil'ev, T. I. Vasil'eva, V. N. Tyutyanov). UnsolvedMath record UM-00701459 (`KOU-18.30`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Schmidt (Shmidt) group is a finite non-nilpotent group all of whose proper subgroups are
 nilpotent; a Schmidt subgroup is a subgroup that is a Schmidt group. `ℙ`-subnormality is the

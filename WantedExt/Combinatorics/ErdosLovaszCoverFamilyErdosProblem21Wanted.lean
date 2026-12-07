@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.ErdosLovaszCoverFamilyErdosProblem21Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #21, https://www.erdosproblems.com/21 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006683 (`EP-21`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006683 (`EP-21`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Sets are finite subsets of `ℕ` (the ground set is immaterial). `f(n) ≪ n` is stated without `f`: for
 some `C` and every `n ≥ 1` such a family of size at most `C n` exists. Compared with the

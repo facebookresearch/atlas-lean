@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.DistributiveLatticeChainPolynomialAMR156Probl
 /-!
 Source: R. P. Stanley, Positivity Problems and Conjectures in Algebraic Combinatorics (1999),
 Problem 20' (chain polynomial of a finite distributive lattice). UnsolvedMath record UM-00801195
-(`AMR-156-0021`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-156-0021`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A finite distributive lattice is a type with `DistribLattice` and `Fintype` instances; chains are
 finite subsets totally ordered by `≤` (the empty chain gives `c_0 = 1`). `C(L, t)` is nonzero, so
