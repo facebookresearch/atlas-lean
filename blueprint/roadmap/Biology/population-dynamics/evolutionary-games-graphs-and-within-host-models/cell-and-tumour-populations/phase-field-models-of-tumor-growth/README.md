@@ -1,3 +1,4 @@
 # Phase field models of tumor growth
 
-- [Stochastic Cahn-Hilliard tumor model with chemotaxis and variable mobility](stochastic-cahn-hilliard-tumor-model-with-chemotaxis.md)
+- [Martingale solutions of a stochastic tumor model](martingale-solutions-of-a-stochastic-tumor-model.md)
+- [Strong well-posedness, stochastic tumor model](strong-well-posedness-stochastic-tumor-model.md)
