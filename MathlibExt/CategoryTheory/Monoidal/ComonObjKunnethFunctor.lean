@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.ComonObjKunneth
-public import Mathlib.CategoryTheory.FullSubcategory
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 
 /-!
@@ -64,7 +64,7 @@ def Supports (X : Comon C) : Prop :=
   IsIso (μ F X.X X.X) ∧ IsIso (μ F X.X (X.X ⊗ X.X))
 
 /-- The native full subcategory of comonoids with invertible local Künneth comparisons. -/
-abbrev Supported := FullSubcategory (Supports F)
+abbrev Supported := ObjectProperty.FullSubcategory (Supports F)
 
 instance square_isIso (X : Supported F) : IsIso (μ F X.obj.X X.obj.X) := X.property.1
 instance triple_isIso (X : Supported F) : IsIso (μ F X.obj.X (X.obj.X ⊗ X.obj.X)) := X.property.2
@@ -72,11 +72,11 @@ instance triple_isIso (X : Supported F) : IsIso (μ F X.obj.X (X.obj.X ⊗ X.obj
 /-- The actual image comonoid morphism induced by a supported source comonoid map. -/
 def coalgebraMap {X Y : Supported F} (f : X ⟶ Y) :
     coalgebra F X.obj.X ⟶ coalgebra F Y.obj.X :=
-  Comon.Hom.mk' (F.map f.hom) (map_counit F f.hom) (map_comul F f.hom)
+  Comon.Hom.mk' (F.map f.hom.hom) (map_counit F f.hom.hom) (map_comul F f.hom.hom)
 
 /-- The image comonoid map retains the actual functor image of the source map. -/
 @[simp] theorem coalgebraMap_hom {X Y : Supported F} (f : X ⟶ Y) :
-    (coalgebraMap F f).hom = F.map f.hom := rfl
+    (coalgebraMap F f).hom = F.map f.hom.hom := rfl
 
 /-- The local image-coalgebra construction is functorial on supported source coalgebras. -/
 def coalgebraFunctor : Supported F ⥤ Comon D where
@@ -87,7 +87,7 @@ def coalgebraFunctor : Supported F ⥤ Comon D where
     exact F.map_id X.obj.X
   map_comp f g := by
     apply Comon.ext
-    exact F.map_comp f.hom g.hom
+    exact F.map_comp f.hom.hom g.hom.hom
 
 /-- Forgetting the constructed image coalgebra recovers the original functor object. -/
 @[simp] theorem coalgebraFunctor_obj_X (X : Supported F) :
@@ -95,7 +95,7 @@ def coalgebraFunctor : Supported F ⥤ Comon D where
 
 /-- Forgetting the image map recovers the original functor morphism. -/
 @[simp] theorem coalgebraFunctor_map_hom {X Y : Supported F} (f : X ⟶ Y) :
-    ((coalgebraFunctor F).map f).hom = F.map f.hom := rfl
+    ((coalgebraFunctor F).map f).hom = F.map f.hom.hom := rfl
 
 section NaturalComparison
 
