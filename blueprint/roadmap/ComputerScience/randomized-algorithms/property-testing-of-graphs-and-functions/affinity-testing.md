@@ -10,13 +10,15 @@ Hence it accepts affine functions with probability $1$, and acceptance probabili
 
 Expand $\mathbb{E}[F(x)F(y)F(z)F(x\oplus y\oplus z)]$ in the Fourier basis; orthogonality leaves $\sum_S \hat F(S)^4 \le \max_S \hat F(S)^2$, and a large coefficient means closeness to $\pm\chi_S$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fourier coefficient on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
 - [Relative Hamming distance on the Boolean cube](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
 - [Blum–Luby–Rubinfeld linearity test](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/blr-test.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Parseval's identity on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/expect-sq-eq-sum-bool-fourier-coeff-sq.md)
 - [Plancherel's identity on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/expect-mul-eq-sum-bool-fourier-coeff-mul.md)

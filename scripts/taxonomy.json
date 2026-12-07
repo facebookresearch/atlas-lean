@@ -24895,6 +24895,7 @@
   "WantedExt/Complexity/NPComplete/ZeroOneILPWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "0-1 integer programming"},
   "WantedExt/Complexity/NPComplete/ZhedWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tilings, packings and puzzles"},
   "WantedExt/ComputerScience/AcyclicDatabaseSchemasWanted": {"to": "ComputerScience/databases", "title": "Join processing"},
+  "WantedExt/ComputerScience/AffinityTestingWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Property Testing of Graphs and Boolean Functions"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/BM25TermWeightWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/BestResponseCalibrationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
