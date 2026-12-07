@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/KourovkaExactFactorizationDivisibilityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "953ee11b2eccf5cb318bf419870d3f7f25d5ae72bd92cf12cf463c289b55dda5", "rationale": "Moved `IsExactThreeFactorization` and `conjecture` from WantedExt/Algebra/KourovkaExactFactorizationDivisibilityWanted.lean when `conjecture_refuted` was proved, preserving their names, definitions and namespace."}
+  ]
+}
