@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.CoarsenedSignalEquilibrium
+public import Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -36,13 +36,14 @@ step is `P(B) k c + F v₁ + (1 - F) v₂`. The first exceeds the second by
 `F (k c (F pH - (1 + F) pL) + (1 - F) (v₁ - v₂)) / (1 + F)`; that this is nonnegative is the
 source's Eq. (16).
 
-The value `v` increases with the E-state, by induction on the differences `d n = v (n + 1) - v n`,
-which satisfy `(1 + F) d (n + 1) = pH (n + 2) c - (1 - F) d n` and stay in
-`[0, pH (n + 1) c / (1 + F)]` (the source's Claim 8). So when `(1 + F) pL ≤ F pH`, which is
-`pH - pL ≥ P(B)`, a single-stage deviation never gains. Since the recursion step is monotone in
-the continuation values, induction on the E-state then bounds the value of every deviation to a
-stationary Markov rule, not only of single-stage deviations, by `v`. When `(1 + F) pL > F pH`,
-treating everyone gains at E-state `1`, where both continuation values are `0`.
+The value `v` does not decrease with the E-state, by induction on the differences
+`d n = v (n + 1) - v n`, which satisfy `(1 + F) d (n + 1) = pH (n + 2) c - (1 - F) d n` and stay in
+`[0, pH (n + 1) c / (1 + F)]`, a non-strict form of the source's Claim 8. So when
+`(1 + F) pL ≤ F pH`, which is `pH - pL ≥ P(B)`, a single-stage deviation never gains. Since the
+recursion step is monotone in the continuation values, induction on the E-state then bounds the
+value of every deviation to a stationary Markov rule, not only of single-stage deviations, by `v`.
+When `(1 + F) pL > F pH`, treating everyone gains at E-state `1`, where both continuation values
+are `0`.
 
 ## References
 
@@ -54,7 +55,7 @@ treating everyone gains at E-state `1`, where both continuation values are `0`.
 
 public section
 
-namespace WantedExt.Biology.CoarsenedSignalEquilibriumWanted
+namespace Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
 
 variable (G : DichotomousGame)
 
@@ -291,4 +292,4 @@ theorem highOnlyProfile_isMarkovPerfect_iff (G : DichotomousGame) (M : ℕ)
     intro i t
     exact (totalValue_update_le G hq0 hq1 hc hpH h i t k.val).1
 
-end WantedExt.Biology.CoarsenedSignalEquilibriumWanted
+end Domains.Biology.Epidemiology.CoarsenedSignalEquilibrium
