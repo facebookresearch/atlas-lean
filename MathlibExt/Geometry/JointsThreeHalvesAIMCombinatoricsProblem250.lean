@@ -61,8 +61,9 @@ open MathlibExt.Geometry.LinesInEuclideanThreeSpaceShared
 /-!
 Source: AIM workshop Recent trends in additive combinatorics (2004), problem list collected by E.
 Croot and V. F. Lev, https://aimath.org/WWN/additivecomb/additivecomb.pdf, Problem 3.13 (T. Tao) and
-its remark. UnsolvedMath record UM-20001125 (`AIM-COMBINATORICS-0250`), dataset ulamai/UnsolvedMath
-v1.8.0.
+its remark. UnsolvedMath record UM-20001125 (`AIM-COMBINATORICS-0250`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Lines are affine subspaces of `ℝ³` with direction of dimension `1`, and the family is a finite set
 of distinct lines. A joint is a point on three lines of the family whose directions span `ℝ³` (three
