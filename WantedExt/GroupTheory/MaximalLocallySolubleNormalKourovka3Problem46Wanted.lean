@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.MaximalLocallySolubleNormalKourovka3Problem46Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 3.46 (B. I. Plotkin). UnsolvedMath record
-UM-00700195 (`KOU-3.46`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700195 (`KOU-3.46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Locally soluble: every finitely generated subgroup is soluble. A maximal locally soluble normal
 subgroup is a locally soluble normal subgroup not properly contained in another one (Mathlib's

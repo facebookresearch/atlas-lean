@@ -4,7 +4,9 @@ Let $\mathsf{G}$ be a groupoid that is connected: it has at least one object, an
 
 The functor is the one that a monoid homomorphism into $\operatorname{End}(g)$ induces, here the identity homomorphism. It is full and faithful by construction, and essentially surjective because any two objects of a connected groupoid are joined by a morphism.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Groupoid](groupoid.md)
 - [Connected category](connected-category.md)
@@ -13,7 +15,7 @@ The functor is the one that a monoid homomorphism into $\operatorname{End}(g)$ i
 - [Functor from a one-object category given by endomorphisms](single-object-functor.md)
 - [Equivalence of categories](../categories-and-functors/equivalence-of-categories.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [In a preconnected groupoid any two objects are joined by a morphism](preconnected-groupoid-hom-nonempty.md)
 - [A full, faithful and essentially surjective functor is an equivalence](../categories-and-functors/functor-as-equivalence.md)
