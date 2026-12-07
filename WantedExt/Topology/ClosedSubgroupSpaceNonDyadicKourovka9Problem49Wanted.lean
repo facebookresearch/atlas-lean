@@ -29,7 +29,7 @@ namespace MathlibExt.Topology.ClosedSubgroupSpaceNonDyadicKourovka9Problem49Want
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.49 (I. V.
 Protasov, Yu. V. Tsybenko). UnsolvedMath record UM-00700582 (`KOU-9.49`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading. `G` is a Hausdorff compact group; its weight is the least cardinality of a base, so weight
 `> ω₂` means that every base has more than `ℵ₂` members. The `E`-topology is the 8.63 module's
