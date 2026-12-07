@@ -87,7 +87,7 @@ private theorem triangleCompress_spec (k : ℕ) (P X : Finset (Fin 3)) :
 private def triangleResult (k : ℕ) :=
   iterativeCompression (fun H => H.IsBipartite) (⊤ : SimpleGraph (Fin 3)) k
     (Colorable.of_isEmpty 2) bipartite_closed (triangleCompress k)
-    (fun P X _ _ _ => triangleCompress_spec k P X)
+    (fun P X _ _ _ _ => triangleCompress_spec k P X)
 
 example : (triangleResult 0).val = none := by
   unfold triangleResult
@@ -108,20 +108,37 @@ example : (∅ : Finset (Fin 3)).card ≤ 0 ∧
     ((pathGraph 3).induce (↑(∅ : Finset (Fin 3))ᶜ : Set (Fin 3))).IsBipartite :=
   ⟨by decide, path_prefix_bipartite _⟩
 
+private def pathCompress (P _X : Finset (Fin 3)) : Option (Finset (Fin 3)) :=
+  if 0 ∈ P then some ∅ else none
+
+-- This compressor reports failure on the non-prefix `{1}`, even though deleting nothing works.
+example : pathCompress {1} {1} = none ∧
+    ((pathGraph 3).induce (↑({1} : Finset (Fin 3)) : Set (Fin 3))).IsBipartite :=
+  ⟨by decide, path_prefix_bipartite {1}⟩
+
 example : (iterativeCompression (fun H => H.IsBipartite) (pathGraph 3) 0
-      (Colorable.of_isEmpty 2) bipartite_closed (fun _ _ => some ∅)
+      (Colorable.of_isEmpty 2) bipartite_closed pathCompress
       (by
-        intro P _ _ _ _
-        rw [Option.elim_some]
-        exact ⟨empty_subset _, by rw [card_empty], path_prefix_bipartite (P \ ∅)⟩)).val =
-        some ∅ := by
+        intro P X hprefix hX hcard _
+        have hz : (0 : Fin 3) ∈ P := by
+          obtain ⟨i, rfl⟩ := hprefix
+          cases i with
+          | zero =>
+            have h := card_le_card hX
+            simp [hcard] at h
+          | succ i =>
+            have horder : List.finRange 3 = [0, 1, 2] := by decide
+            rw [horder]
+            simp
+        rw [pathCompress, ite_eq_left hz, Option.elim_some, sdiff_empty]
+        exact ⟨empty_subset _, by rw [card_empty], path_prefix_bipartite P⟩)).val = some ∅ := by
   rw [iterativeCompression_val]
   decide
 
 -- On the empty graph the oracle is never called; a size-one seed cannot exist.
 example : (iterativeCompression (fun H => H.IsBipartite) (⊥ : SimpleGraph (Fin 0)) 0
       (Colorable.of_isEmpty 2) bipartite_closed (fun _ _ => none)
-      (fun _ X _ h _ => False.elim (by simp [Subsingleton.elim X ∅] at h))).val = some ∅ := by
+      (fun _ X _ _ h _ => False.elim (by simp [Subsingleton.elim X ∅] at h))).val = some ∅ := by
   rw [iterativeCompression_val]
   decide
 

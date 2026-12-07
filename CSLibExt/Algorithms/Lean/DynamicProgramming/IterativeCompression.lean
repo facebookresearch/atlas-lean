@@ -68,43 +68,52 @@ private theorem foldr_certified {good : {V : Type} → SimpleGraph V → Prop}
     (closed : ∀ {V W : Type} {H : SimpleGraph V} {J : SimpleGraph W}, (H ↪g J) → good J → good H)
     {G : SimpleGraph (Fin n)} {k : ℕ} {compress : Finset (Fin n) → Finset (Fin n) →
       Option (Finset (Fin n))}
-    (hcompress : ∀ P X, IsDeletion good G P (k + 1) X → X.card = k + 1 →
-      Certified good G P k (compress P X))
-    (vs : List (Fin n)) (hnodup : vs.Nodup) (P X : Finset (Fin n))
-    (hdisj : Disjoint P vs.toFinset) (hX : IsDeletion good G P k X) :
-    Certified good G (P ∪ vs.toFinset) k
-      (vs.foldr (extend k compress) (fun _ Y => some Y) P X) := by
-  induction vs generalizing P X with
+    (hcompress : ∀ P X, (∃ i : ℕ, P = ((List.finRange n).take i).toFinset) →
+      IsDeletion good G P (k + 1) X → X.card = k + 1 → Certified good G P k (compress P X))
+    (vs pre : List (Fin n)) (horder : pre ++ vs = List.finRange n)
+    (X : Finset (Fin n)) (hX : IsDeletion good G pre.toFinset k X) :
+    Certified good G (pre.toFinset ∪ vs.toFinset) k
+      (vs.foldr (extend k compress) (fun _ Y => some Y) pre.toFinset X) := by
+  induction vs generalizing pre X with
   | nil => simpa [Certified] using hX
   | cons v vs ih =>
-    obtain ⟨hnotMem, hnodup⟩ := List.nodup_cons.mp hnodup
     obtain ⟨hsub, hcard, hgraph⟩ := hX
-    have hv : v ∉ P := fun hvP => disjoint_left.mp hdisj hvP (by simp)
-    have hnext : Disjoint (insert v P) vs.toFinset := by
-      refine disjoint_insert_left.mpr ⟨fun h => hnotMem (List.mem_toFinset.mp h), ?_⟩
-      exact hdisj.mono_right (by simp only [List.toFinset_cons]; exact subset_insert _ _)
-    have hunion : insert v P ∪ vs.toFinset = P ∪ (v :: vs).toFinset := by
+    have hn : (pre ++ v :: vs).Nodup := by rw [horder]; exact List.nodup_finRange n
+    have hv : v ∉ pre.toFinset := fun hmem =>
+      (List.nodup_append.mp hn).2.2 v (List.mem_toFinset.mp hmem) v (by simp) rfl
+    have hpre : (pre ++ [v]).toFinset = insert v pre.toFinset := by
+      simp [List.toFinset_append]
+    have horder' : (pre ++ [v]) ++ vs = List.finRange n := by
+      simpa only [List.append_assoc, List.singleton_append] using horder
+    have hnext (Y : Finset (Fin n)) (hY : IsDeletion good G (insert v pre.toFinset) k Y) :
+        Certified good G (insert v pre.toFinset ∪ vs.toFinset) k
+          (vs.foldr (extend k compress) (fun _ Z => some Z) (insert v pre.toFinset) Y) := by
+      rw [← hpre]
+      exact ih (pre ++ [v]) horder' Y (by simpa only [hpre] using hY)
+    have hunion : insert v pre.toFinset ∪ vs.toFinset = pre.toFinset ∪ (v :: vs).toFinset := by
       rw [List.toFinset_cons, insert_union, union_insert]
-    have hretained : insert v P \ insert v X = P \ X := by
+    have hretained : insert v pre.toFinset \ insert v X = pre.toFinset \ X := by
       rw [insert_sdiff_insert, sdiff_insert_of_notMem hv]
     have hsub' := insert_subset_insert v hsub
-    have hgraph' : good (G.induce (↑(insert v P \ insert v X) : Set (Fin n))) := by
+    have hgraph' : good (G.induce (↑(insert v pre.toFinset \ insert v X) : Set (Fin n))) := by
       rwa [hretained]
     simp only [List.foldr_cons, extend, ← hunion]
     split
-    · exact ih hnodup _ _ hnext ⟨hsub', by assumption, hgraph'⟩
+    · exact hnext _ ⟨hsub', by assumption, hgraph'⟩
     · rename_i htooLarge
       have hup := (card_insert_le v X).trans (Nat.add_le_add_right hcard 1)
       have heq : (insert v X).card = k + 1 := by omega
-      have hc := hcompress _ _ ⟨hsub', hup, hgraph'⟩ heq
-      cases hr : compress (insert v P) (insert v X) with
+      have hprefix : ∃ i : ℕ, insert v pre.toFinset = ((List.finRange n).take i).toFinset := by
+        exact ⟨(pre ++ [v]).length, by rw [← horder', List.take_left, hpre]⟩
+      have hc := hcompress _ _ hprefix ⟨hsub', hup, hgraph'⟩ heq
+      cases hr : compress (insert v pre.toFinset) (insert v X) with
       | none =>
         rw [hr] at hc
         intro ⟨Y, hY⟩
         exact hc ⟨_, isDeletion_inter closed subset_union_left hY⟩
       | some Y =>
         rw [hr] at hc
-        exact ih hnodup _ Y hnext hc
+        exact hnext Y hc
 
 section
 
@@ -112,8 +121,8 @@ variable (good : {V : Type} → SimpleGraph V → Prop) (G : SimpleGraph (Fin n)
   (empty_mem : good (⊥ : SimpleGraph (Fin 0)))
   (closed : ∀ {V W : Type} {H : SimpleGraph V} {J : SimpleGraph W}, (H ↪g J) → good J → good H)
   (compress : Finset (Fin n) → Finset (Fin n) → Option (Finset (Fin n)))
-  (hcompress : ∀ (P X : Finset (Fin n)), X ⊆ P → X.card = k + 1 →
-    good (G.induce (↑(P \ X) : Set (Fin n))) →
+  (hcompress : ∀ (P X : Finset (Fin n)), (∃ i : ℕ, P = ((List.finRange n).take i).toFinset) →
+    X ⊆ P → X.card = k + 1 → good (G.induce (↑(P \ X) : Set (Fin n))) →
     (compress P X).elim
       (¬ ∃ Y : Finset (Fin n), Y ⊆ P ∧ Y.card ≤ k ∧ good (G.induce (↑(P \ Y) : Set (Fin n))))
       (fun Y => Y ⊆ P ∧ Y.card ≤ k ∧ good (G.induce (↑(P \ Y) : Set (Fin n)))))
@@ -124,11 +133,12 @@ natural-number budget, and `good` a graph class containing the empty graph and c
 induced embeddings (equivalently, under induced subgraphs and isomorphisms). Start at the empty
 prefix with deletion set `∅`. Add each next vertex to both the prefix and the deletion set. Keep
 the enlarged set if its size is at most `k`; otherwise call `compress P X` on the new prefix `P`
-and size-`k + 1` deletion set `X`, whose removal from `P` leaves a graph in `good`. The oracle
-must either give a deletion set of size at most `k` in `P` leaving a graph in `good`, or correctly
-report that none exists. The result contains a deletion set of size at most `k` for the full graph
-leaving a graph in `good`, or certifies that none exists. This is the vertex-deletion loop of
-Cygan et al., *Parameterized Algorithms*, §§4.1–4.1.1. -/
+and size-`k + 1` deletion set `X`, whose removal from `P` leaves a graph in `good`. On such inputs
+with `P` the set of the first `j` vertices for some `j`, the oracle must either give a deletion
+set of size at most `k` in `P` leaving a graph in `good`, or correctly report that none exists.
+The result contains a deletion set of size at most `k` for the full graph leaving a graph in
+`good`, or certifies that none exists. This is the vertex-deletion loop of Cygan et al.,
+*Parameterized Algorithms*, §§4.1–4.1.1. -/
 public def iterativeCompression :
     {r : Option (Finset (Fin n)) // r.elim
       (¬ ∃ Y : Finset (Fin n), Y.card ≤ k ∧ good (G.induce (↑Yᶜ : Set (Fin n))))
@@ -143,8 +153,8 @@ public def iterativeCompression :
     rwa [sdiff_empty, coe_empty]
   have hfull : (List.finRange n).toFinset = univ := by ext v; simp
   have hr : Certified good G (∅ ∪ (List.finRange n).toFinset) k r :=
-    foldr_certified (compress := compress) closed (fun P X h heq => hcompress P X h.1 heq h.2.2)
-      _ (List.nodup_finRange n) ∅ ∅ (by simp) hstart
+    foldr_certified (compress := compress) closed
+      (fun P X hprefix h heq => hcompress P X hprefix h.1 heq h.2.2) _ [] rfl ∅ hstart
   rw [hfull, empty_union] at hr
   cases hvalue : r <;> simpa [hvalue, Certified, IsDeletion, compl_eq_univ_sdiff] using hr
 
@@ -165,16 +175,16 @@ end
 
 open MetaMathlibExt.Complexity.NPComplete.OddCycleTransversal in
 /-- **Iterative compression for odd cycle transversal.** For an odd cycle transversal instance
-`i`, suppose that for each prefix `P` and set `X` of exactly `i`'s budget plus one vertices of `P`
-whose removal leaves a bipartite graph, `compress P X` gives a transversal of size at most the
-budget in `P` or correctly reports that no such transversal exists. Then iterative compression
-with the class of bipartite graphs returns a set if and only if `i` is feasible. This is a
-correctness statement for the driver, not an implementation or runtime bound for the oracle. -/
+`i`, suppose that for each `P` consisting of the first `j` vertices for some `j`, and each set `X`
+of exactly the budget plus one vertices of `P` whose removal leaves a bipartite graph,
+`compress P X` gives a transversal of size at most the budget in `P` or correctly reports that
+none exists. Then iterative compression with the class of bipartite graphs returns a set if and
+only if `i` is feasible. This does not implement or bound the running time of the oracle. -/
 public theorem iterativeCompression_isSome_iff_oddCycleTransversalFeasible
     (i : OddCycleTransversalInstance)
     (compress : Finset (Fin i.1) → Finset (Fin i.1) → Option (Finset (Fin i.1)))
-    (hcompress : ∀ (P X : Finset (Fin i.1)), X ⊆ P → X.card = i.2.2 + 1 →
-      ((Graph i).induce (↑(P \ X) : Set (Fin i.1))).IsBipartite →
+    (hcompress : ∀ (P X : Finset (Fin i.1)), (∃ j : ℕ, P = ((List.finRange i.1).take j).toFinset) →
+      X ⊆ P → X.card = i.2.2 + 1 → ((Graph i).induce (↑(P \ X) : Set (Fin i.1))).IsBipartite →
       (compress P X).elim
         (¬ ∃ Y : Finset (Fin i.1), Y ⊆ P ∧ Y.card ≤ i.2.2 ∧
           ((Graph i).induce (↑(P \ Y) : Set (Fin i.1))).IsBipartite)
