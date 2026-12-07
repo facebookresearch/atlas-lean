@@ -514,47 +514,61 @@ theorem integral_Ioi_segmentDensity {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 ≤ u) :
     (fun x hx => segmentFormula_nonneg hNe (hu.trans (le_of_lt hx))) (tendsto_segmentTail hNe)]
   ring
 
+/-- For measurable `f` with `0 ≤ f l` for `0 ≤ l`, the integral of `g` against `μ.withDensity`
+of `ofReal (if 0 ≤ l then f l else 0)` is the integral of `f * g` over `[0, ∞)` against `μ`. -/
+private lemma integral_withDensity_ofReal_ite {μ : Measure ℝ} {f : ℝ → ℝ} (hf : Measurable f)
+    (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l) (g : ℝ → ℝ) :
+    ∫ x, g x ∂(μ.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)) =
+      ∫ x in Ici 0, f x * g x ∂μ := by
+  rw [integral_withDensity_eq_integral_toReal_smul (measurable_ofReal_ite hf)
+    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top), ← integral_indicator measurableSet_Ici]
+  congr 1 with x
+  by_cases hx : 0 ≤ x
+  · simp [hx, ENNReal.toReal_ofReal (hf0 x hx)]
+  · simp [hx]
+
 -- The normalizing constant of the size-biasing: `∫ x⁻¹ d(spanningLengthLaw N_e)(x) = N_e / 50`.
 theorem integral_inv_spanningLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
     ∫ x, x⁻¹ ∂spanningLengthLaw Ne = Ne / 50 := by
-  rw [spanningLengthLaw_eq_withDensity hNe, integral_withDensity_eq_integral_toReal_smul
-    (measurable_ofReal_ite (by fun_prop)) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-  have hfun : (fun x : ℝ => (ENNReal.ofReal
-      (if 0 ≤ x then 100 * Ne ^ 2 * x / (50 + x * Ne) ^ 3 else 0)).toReal • x⁻¹) =
-      (Ioi 0).indicator fun x => Ne / 50 * (2 * 50 ^ 2 * Ne / (50 + x * Ne) ^ 3) := by
-    funext x
-    rcases lt_trichotomy x 0 with hx | rfl | hx
-    · simp [ite_eq_right (not_le.2 hx), indicator_of_notMem (show x ∉ Ioi 0 from not_lt.2 hx.le)]
-    · simp
-    · rw [indicator_of_mem (show x ∈ Ioi 0 from hx), ite_eq_left hx.le,
-        ENNReal.toReal_ofReal (spanningFormula_nonneg hNe hx.le), smul_eq_mul]
-      have : 50 + x * Ne ≠ 0 := by nlinarith
-      have hx' := hx.ne'
-      field_simp
-      ring
-  rw [hfun, integral_indicator measurableSet_Ioi, integral_const_mul,
+  have hfun : ∀ x ∈ Ioi (0 : ℝ), 100 * Ne ^ 2 * x / (50 + x * Ne) ^ 3 * x⁻¹ =
+      Ne / 50 * (2 * 50 ^ 2 * Ne / (50 + x * Ne) ^ 3) := fun x (hx : 0 < x) => by
+    have : 50 + x * Ne ≠ 0 := by nlinarith
+    have hx' := hx.ne'
+    field_simp
+    ring
+  rw [spanningLengthLaw_eq_withDensity hNe, integral_withDensity_ofReal_ite (by fun_prop)
+      (fun l hl => spanningFormula_nonneg hNe hl), integral_Ici_eq_integral_Ioi,
+    setIntegral_congr_fun measurableSet_Ioi hfun, integral_const_mul,
     integral_Ioi_segmentDensity hNe le_rfl]
   norm_num
+
+/-- For measurable `f` and `g` with `0 ≤ f l` for `0 ≤ l` and `f l * g l = h l` for `0 < l`,
+reweighting `volume.withDensity (ofReal (if 0 ≤ l then f l else 0))` by the density `ofReal (g l)`
+gives `volume.withDensity (ofReal (if 0 ≤ l then h l else 0))`. -/
+private lemma withDensity_ofReal_ite_withDensity {f g h : ℝ → ℝ} (hf : Measurable f)
+    (hg : Measurable g) (hf0 : ∀ l, 0 ≤ l → 0 ≤ f l) (hfg : ∀ l, 0 < l → f l * g l = h l) :
+    (volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then f l else 0)).withDensity
+        (fun l => ENNReal.ofReal (g l)) =
+      volume.withDensity fun l => ENNReal.ofReal (if 0 ≤ l then h l else 0) := by
+  rw [← withDensity_mul _ (measurable_ofReal_ite hf) hg.ennreal_ofReal]
+  refine withDensity_congr_ae ?_
+  filter_upwards [compl_mem_ae_iff.2 (Real.volume_singleton (a := 0))] with l hl0
+  rcases lt_or_gt_of_ne (show l ≠ 0 from hl0) with hl | hl
+  · simp [hl.not_ge]
+  · simp [hl.le, ← hfg l hl, ENNReal.ofReal_mul (hf0 l hl.le)]
 
 -- The segment length law has the density `2 * 50 ^ 2 * N_e / (50 + l * N_e) ^ 3` on `l ≥ 0`.
 theorem segmentLengthLaw_eq_withDensity {Ne : ℝ} (hNe : 0 < Ne) :
     segmentLengthLaw Ne = volume.withDensity fun l =>
       ENNReal.ofReal (if 0 ≤ l then 2 * 50 ^ 2 * Ne / (50 + l * Ne) ^ 3 else 0) := by
-  rw [segmentLengthLaw, integral_inv_spanningLengthLaw hNe, spanningLengthLaw_eq_withDensity hNe,
-    ← withDensity_mul _ (measurable_ofReal_ite (by fun_prop)) (by fun_prop)]
-  refine withDensity_congr_ae ?_
-  filter_upwards [compl_mem_ae_iff.2 (Real.volume_singleton (a := 0))] with l hl0
-  rw [Pi.mul_apply, ← ENNReal.ofReal_mul
-    (ite_nonneg_of_nonneg (fun l hl => spanningFormula_nonneg hNe hl) l)]
-  congr 1
-  rcases lt_or_gt_of_ne (show l ≠ 0 from hl0) with hl | hl
-  · simp [ite_eq_right (not_le.2 hl)]
-  · rw [ite_eq_left hl.le, ite_eq_left hl.le]
-    have : 50 + l * Ne ≠ 0 := by nlinarith
-    have hl' := hl.ne'
-    have hNe' := hNe.ne'
-    field_simp
-    ring
+  rw [segmentLengthLaw, integral_inv_spanningLengthLaw hNe, spanningLengthLaw_eq_withDensity hNe]
+  refine withDensity_ofReal_ite_withDensity (g := fun l => l⁻¹ / (Ne / 50)) (by fun_prop)
+    (by fun_prop) (fun l hl => spanningFormula_nonneg hNe hl) fun l (hl : 0 < l) => ?_
+  have : 50 + l * Ne ≠ 0 := by nlinarith
+  have hl' := hl.ne'
+  have hNe' := hNe.ne'
+  field_simp
+  ring
 
 theorem segmentLengthLaw_real_Icc {Ne u v : ℝ} (hNe : 0 < Ne) (hu : 0 ≤ u) (huv : u ≤ v) :
     (segmentLengthLaw Ne).real (Icc u v) =
@@ -596,11 +610,10 @@ private lemma setIntegral_id_segmentLengthLaw {Ne : ℝ} (hNe : 0 < Ne) {S : Set
     ∫ l in S, l ∂segmentLengthLaw Ne =
       50 / Ne * ∫ l in S, 100 * Ne ^ 2 * l / (50 + l * Ne) ^ 3 := by
   rw [segmentLengthLaw_eq_withDensity hNe, restrict_withDensity hS,
-    integral_withDensity_eq_integral_toReal_smul (measurable_ofReal_ite (by fun_prop))
-      (ae_of_all _ fun _ => ENNReal.ofReal_lt_top), ← integral_const_mul]
+    integral_withDensity_ofReal_ite (by fun_prop) (fun l hl => segmentFormula_nonneg hNe hl),
+    Measure.restrict_restrict measurableSet_Ici, inter_eq_right.2 hS0, ← integral_const_mul]
   refine setIntegral_congr_fun hS fun l hl => ?_
   have hl0 : 0 ≤ l := hS0 hl
-  rw [ite_eq_left hl0, ENNReal.toReal_ofReal (segmentFormula_nonneg hNe hl0), smul_eq_mul]
   have : 50 + l * Ne ≠ 0 := by nlinarith
   have hNe' := hNe.ne'
   field_simp
@@ -646,23 +659,11 @@ theorem integral_cond_segmentLengthLaw_Ici {Ne u : ℝ} (hNe : 0 < Ne) (hu : 0 �
 -- The mean segment length is `50 / N_e`.
 theorem integral_id_segmentLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
     ∫ l, l ∂segmentLengthLaw Ne = 50 / Ne := by
-  rw [segmentLengthLaw_eq_withDensity hNe, integral_withDensity_eq_integral_toReal_smul
-    (measurable_ofReal_ite (by fun_prop)) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
-  have hfun : (fun x : ℝ => (ENNReal.ofReal
-      (if 0 ≤ x then 2 * 50 ^ 2 * Ne / (50 + x * Ne) ^ 3 else 0)).toReal • x) =
-      (Ioi 0).indicator fun x => 50 / Ne * (100 * Ne ^ 2 * x / (50 + x * Ne) ^ 3) := by
-    funext x
-    rcases lt_trichotomy x 0 with hx | rfl | hx
-    · simp [ite_eq_right (not_le.2 hx), indicator_of_notMem (show x ∉ Ioi 0 from not_lt.2 hx.le)]
-    · simp
-    · rw [indicator_of_mem (show x ∈ Ioi 0 from hx), ite_eq_left hx.le,
-        ENNReal.toReal_ofReal (segmentFormula_nonneg hNe hx.le), smul_eq_mul]
-      have : 50 + x * Ne ≠ 0 := by nlinarith
-      have hNe' := hNe.ne'
-      field_simp
-      ring
-  rw [hfun, integral_indicator measurableSet_Ioi, integral_const_mul,
-    integral_Ioi_spanningDensity hNe le_rfl]
+  have hIci : (segmentLengthLaw Ne).restrict (Ici 0) = segmentLengthLaw Ne :=
+    Measure.restrict_eq_self_of_ae_mem (ae_iff.2 (measure_mono_null
+      (fun x (hx : x ∉ Ici 0) => (not_le.1 hx).le) (segmentLengthLaw_Iic_zero hNe)))
+  rw [← hIci, setIntegral_id_segmentLengthLaw hNe measurableSet_Ici subset_rfl,
+    integral_Ici_eq_integral_Ioi, integral_Ioi_spanningDensity hNe le_rfl]
   norm_num
 
 -- Length-biasing the segment law gives back the spanning law.
@@ -670,21 +671,13 @@ theorem withDensity_segmentLengthLaw {Ne : ℝ} (hNe : 0 < Ne) :
     (segmentLengthLaw Ne).withDensity (fun l => ENNReal.ofReal (l / ∫ x, x ∂segmentLengthLaw Ne)) =
       spanningLengthLaw Ne := by
   rw [integral_id_segmentLengthLaw hNe, segmentLengthLaw_eq_withDensity hNe,
-    ← withDensity_mul _ (measurable_ofReal_ite (by fun_prop)) (by fun_prop),
     spanningLengthLaw_eq_withDensity hNe]
-  congr 1
-  funext l
-  rw [Pi.mul_apply, ← ENNReal.ofReal_mul
-    (ite_nonneg_of_nonneg (fun l hl => segmentFormula_nonneg hNe hl) l)]
-  congr 1
-  rcases lt_trichotomy l 0 with hl | rfl | hl
-  · simp [ite_eq_right (not_le.2 hl)]
-  · simp
-  · rw [ite_eq_left hl.le, ite_eq_left hl.le]
-    have : 50 + l * Ne ≠ 0 := by nlinarith
-    have hNe' := hNe.ne'
-    field_simp
-    ring
+  refine withDensity_ofReal_ite_withDensity (g := fun l => l / (50 / Ne)) (by fun_prop)
+    (by fun_prop) (fun l hl => segmentFormula_nonneg hNe hl) fun l (hl : 0 < l) => ?_
+  have : 50 + l * Ne ≠ 0 := by nlinarith
+  have hNe' := hNe.ne'
+  field_simp
+  ring
 
 -- The segment law is the only probability law of positive lengths whose length-biased version
 -- is the spanning law.
