@@ -12,17 +12,13 @@ $$V^\pi_M(i, T) \le V^\pi_M(i) \le V^\pi_M(i, T) + \varepsilon.$$
 
 The right-hand side of the condition on $T$ is called the $\varepsilon$-horizon time of $M$.
 
-## Depends on
-
-- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The lower bound holds because the payoff means are nonnegative. For the upper bound, fix an infinite path with expected payoffs $R_1, R_2, \dots$; the discounted tail after step $T$ is at most $R_{\max}\gamma^T \sum_{k \ge 0}\gamma^k = R_{\max}\gamma^T/(1-\gamma)$. Reading $\log$ as the natural logarithm, $\gamma^T \le e^{-(1-\gamma)T}$ shows that the stated $T$ makes this at most $\varepsilon$, and averaging the pathwise bound over the path distribution of $\pi$ gives the claim. When $R_{\max} \le \varepsilon(1-\gamma)$ the bound on $T$ is vacuous and every $T \ge 0$ works. The PAC-MDP analyses use the same truncation with $R_{\max} = 1$, that is $H = (1/(1-\gamma))\ln(1/(\varepsilon(1-\gamma)))$.
+
+Statement prerequisites:
+
+- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
 
 ## Sources
 
