@@ -48,8 +48,7 @@ attribute [instance] FiniteMultigraph.vertexFintype FiniteMultigraph.edgeFintype
 
 namespace FiniteMultigraph
 
-/-- The edge weight `1/2` on a self-loop and `1` on any other edge. Under it the weighted
-degree counts each incident edge once, a self-loop included. -/
+/-- The edge weight `1/2` on a self-loop and `1` on any other edge. -/
 noncomputable def loopOnceWeight (G : FiniteMultigraph) (e : G.Edge) : ℝ := by
   classical
   exact if G.end₁ e = G.end₂ e then 1 / 2 else 1
