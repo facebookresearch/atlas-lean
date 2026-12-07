@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Data.Set.Defs
+public import CSLibExt.Security.SymbolicProtocols.BAN
 
 /-!
 # The BAN logic of authentication
@@ -24,58 +24,32 @@ namespace Cslib.Security.SymbolicProtocols.BANWanted
 
 universe u v w t
 
-/-- Many-sorted BAN syntax; ciphertexts retain their originator. -/
-inductive Formula (Principal : Type u) (Key : Type v) (Atom : Type w) where
-  | atom (a : Atom)
-  | conj (x y : Formula Principal Key Atom)
-  | believes (p : Principal) (x : Formula Principal Key Atom)
-  | sees (p : Principal) (x : Formula Principal Key Atom)
-  | onceSaid (p : Principal) (x : Formula Principal Key Atom)
-  | controls (p : Principal) (x : Formula Principal Key Atom)
-  | fresh (x : Formula Principal Key Atom)
-  | goodSharedKey (p q : Principal) (k : Key)
-  | publicKey (p : Principal) (k : Key)
-  | sharedSecret (p q : Principal) (secret : Formula Principal Key Atom)
-  | encryptFrom (x : Formula Principal Key Atom) (k : Key) (origin : Principal)
-  | combineWithSecret (x secret : Formula Principal Key Atom)
+open Cslib.Security.SymbolicProtocols.BAN (Formula)
 
-/-- Conjunction represents nonempty sets of formulas. Equivalence also identifies the two
-endpoint orders of shared-key and shared-secret claims and respects every constructor. -/
-inductive Formula.SynEquiv {Principal : Type u} {Key : Type v} {Atom : Type w} :
-    Formula Principal Key Atom → Formula Principal Key Atom → Prop where
-  | refl (x) : SynEquiv x x
-  | symm {x y} : SynEquiv x y → SynEquiv y x
-  | trans {x y z} : SynEquiv x y → SynEquiv y z → SynEquiv x z
-  | assoc (x y z) : SynEquiv (.conj (.conj x y) z) (.conj x (.conj y z))
-  | comm (x y) : SynEquiv (.conj x y) (.conj y x)
-  | idem (x) : SynEquiv (.conj x x) x
-  | swapSharedKey (p q : Principal) (k : Key) :
-      SynEquiv (.goodSharedKey p q k) (.goodSharedKey q p k)
-  | swapSharedSecret (p q : Principal) (x : Formula Principal Key Atom) :
-      SynEquiv (.sharedSecret p q x) (.sharedSecret q p x)
-  | conj {x x' y y'} : SynEquiv x x' → SynEquiv y y' → SynEquiv (.conj x y) (.conj x' y')
-  | believes {p : Principal} {x y} : SynEquiv x y → SynEquiv (.believes p x) (.believes p y)
-  | sees {p : Principal} {x y} : SynEquiv x y → SynEquiv (.sees p x) (.sees p y)
-  | onceSaid {p : Principal} {x y} : SynEquiv x y → SynEquiv (.onceSaid p x) (.onceSaid p y)
-  | controls {p : Principal} {x y} : SynEquiv x y → SynEquiv (.controls p x) (.controls p y)
-  | fresh {x y} : SynEquiv x y → SynEquiv (.fresh x) (.fresh y)
-  | sharedSecret {p q : Principal} {x y} :
-      SynEquiv x y → SynEquiv (.sharedSecret p q x) (.sharedSecret p q y)
-  | encryptFrom {k : Key} {r : Principal} {x y} :
-      SynEquiv x y → SynEquiv (.encryptFrom x k r) (.encryptFrom y k r)
-  | combineWithSecret {x x' y y'} : SynEquiv x x' → SynEquiv y y' →
-      SynEquiv (.combineWithSecret x y) (.combineWithSecret x' y')
+/-- A set `d` of BAN formulas is closed under the BAN postulates when it is closed under
+`Formula.SynEquiv` and under the following rules, where `privateKeyOf k` is the private key
+matching the public key `k` and an originator is the principal recorded in a ciphertext.
 
-/-- No ciphertext occurs anywhere in the formula, including under modalities or in secrets. -/
-def Formula.IsCleartext {Principal : Type u} {Key : Type v} {Atom : Type w} :
-    Formula Principal Key Atom → Prop
-  | .atom _ | .goodSharedKey .. | .publicKey .. => True
-  | .conj x y | .combineWithSecret x y => x.IsCleartext ∧ y.IsCleartext
-  | .believes _ x | .sees _ x | .onceSaid _ x | .controls _ x | .fresh x |
-      .sharedSecret _ _ x => x.IsCleartext
-  | .encryptFrom .. => False
-
-/-- Closure under BAN postulates. `privateKeyOf` supplies the matching private key. -/
+* Message meaning: if `p` believes that `k` is a good key shared with `q` and sees `x` encrypted
+  under `k`, or believes that `k` is `q`'s public key and sees `x` encrypted under
+  `privateKeyOf k`, in both cases by an originator other than `p`, or believes that `y` is a
+  secret shared with `q` and sees `x` combined with `y`, then `p` believes that `q` once said
+  `x`.
+* Nonce verification: if `p` believes that `x` is fresh and that `q` once said `x`, and `x` is
+  cleartext, then `p` believes that `q` believes `x`.
+* Jurisdiction: if `p` believes that `q` controls `x` and that `q` believes `x`, then `p`
+  believes `x`.
+* Observation: `p` sees both conjuncts of a conjunction it sees and the payload `x` of a secret
+  combination of `x` with `y` it sees. It sees `x` when it sees `x` encrypted, by an originator
+  other than `p`, under a key it believes is a good key shared between it and some principal,
+  under `k` when it believes `k` is its own public key, or under `privateKeyOf k` when it
+  believes `k` is someone's public key.
+* Freshness: if `p` believes that `x` is fresh, it believes that both conjunctions of `x` with
+  any `y` are fresh, that `x` encrypted under any key by any originator is fresh, and that both
+  secret combinations of `x` with any `y`, with `x` as the payload and as the secret, are fresh.
+* Belief conjunction: if `p` believes `x` and believes `y`, it believes their conjunction; if
+  `p` believes a conjunction, or believes that `q` believes or once said a conjunction, then the
+  same holds for each conjunct. -/
 structure Postulates {Principal : Type u} {Key : Type v} {Atom : Type w}
     (privateKeyOf : Key → Key) (d : Set (Formula Principal Key Atom)) : Prop where
   congr : ∀ (x y : Formula Principal Key Atom), x.SynEquiv y → x ∈ d → y ∈ d
