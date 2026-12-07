@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSystemExistsUnique.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbf6b5ce082eebaddc23fed40ea1a8bf116cc85beac43096f3899d5688109014", "rationale": "Moved `standardNormalTail`, `davisPowerT0`, `davisPowerA`, `davisPowerB`, `davisPowerH`, `DavisPowerSolution`, `IsValid` from WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean when `davisPowerSystem_existsUnique` was proved, preserving their names, definitions and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
