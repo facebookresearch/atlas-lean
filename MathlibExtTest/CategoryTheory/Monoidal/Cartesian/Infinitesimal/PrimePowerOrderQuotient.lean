@@ -70,4 +70,40 @@ example : primePowerOrderQuotientEquiv (n := 4) Nat.prime_two (show 1 ≤ 2 by d
   rw [primePowerOrderQuotientEquiv_intCast, one_zsmul]
   rfl
 
+private abbrev signedComparison : ZMod 8 ≃+ Q 0 3 :=
+  primePowerOrderQuotientEquiv (n := 4) Nat.prime_two (show 0 ≤ 3 by decide)
+
+private def minusTwo : J 3 := ⟨-2, Ideal.mem_span_singleton.mpr ⟨-1, by decide⟩⟩
+
+-- The signed representatives differ in the strict native quotient.
+example : q 0 3 minusTwo ≠ q 0 3 two ∧ (-1 : ZMod 8) ≠ 1 := by
+  refine ⟨?_, by decide⟩
+  intro h
+  change ((minusTwo : J 3) : Q 0 3) = ((two : J 3) : Q 0 3) at h
+  have hm := QuotientAddGroup.eq_iff_sub_mem.mp h
+  change (-2 : A) - 2 ∈ J 0 at hm
+  have hbot : J 0 = ⊥ := by
+    change Ideal.span ({(0 : A)} : Set A) = ⊥
+    simp
+  rw [hbot, Ideal.mem_bot] at hm
+  exact (by decide : (-2 : A) - 2 ≠ 0) hm
+
+-- Read the actual forward map through the native cyclic equivalence.
+example : signedComparison (-1 : ZMod 8) = q 0 3 minusTwo := by
+  have hg : signedComparison (1 : ZMod 8) = q 0 3 two := by
+    unfold signedComparison primePowerOrderQuotientEquiv
+    exact zmodAddEquivOfGenerator_apply_one _ _
+  have hs : -two = minusTwo := Subtype.ext (by decide : -(2 : A) = -2)
+  rw [map_neg, hg, ← map_neg, hs]
+
+-- Read the inverse on a separately supplied negative residue class.
+example : signedComparison.symm (q 0 3 minusTwo) = (-1 : ZMod 8) := by
+  have hs : (-1 : ℤ) • primePowerOrderGenerator 2 4 3 = minusTwo := by
+    apply Subtype.ext
+    change (-1 : ℤ) • (2 : A) = -2
+    decide
+  rw [← hs, map_zsmul]
+  unfold signedComparison primePowerOrderQuotientEquiv
+  exact zmodAddEquivOfGenerator_symm_apply_zsmul _ _ (-1)
+
 end PrimePowerOrderQuotientTest
