@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.RepresentationTheory.Character
+public import MathlibExt.RepresentationTheory.FrobeniusSchurIndicator
 public import MathlibExt.RepresentationTheory.RepresentationMultiplicity
 
 /-!
@@ -30,13 +31,6 @@ def IsInvariantBilinForm
     {V : Type uV} [AddCommGroup V] [Module ℂ V]
     (ρ : Representation ℂ G V) (B : LinearMap.BilinForm ℂ V) : Prop :=
   ∀ (g : G) (v w : V), B (ρ g v) (ρ g w) = B v w
-
-/-- A complex representation has complex type when it is not equivalent to its dual. -/
-def IsComplexType
-    {G : Type uG} [Group G]
-    {V : Type uV} [AddCommGroup V] [Module ℂ V]
-    (ρ : Representation ℂ G V) : Prop :=
-  ¬Nonempty (Representation.Equiv ρ ρ.dual)
 
 /-- A complex representation has real type when it admits a nondegenerate symmetric
 invariant complex bilinear form. -/
@@ -74,7 +68,7 @@ theorem_wanted frobenius_schur_indicator
     (ρ : Representation ℂ G V) [ρ.IsIrreducible] :
     ∃! indicator : ℤ,
       (indicator = 0 ∨ indicator = 1 ∨ indicator = -1) ∧
-        (indicator = 0 ↔ IsComplexType ρ) ∧
+        (indicator = 0 ↔ Representation.IsComplexType ρ) ∧
         (indicator = 1 ↔ IsRealType ρ) ∧
         (indicator = -1 ↔ IsQuaternionicType ρ)
 
