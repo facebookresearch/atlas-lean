@@ -144,4 +144,57 @@ example : ¬ ∃ x : PUnit ⟶ W (id : I → I),
   exact (by decide : ((4, 12) : F) ≠ (4, 8)) ((directRead 0).symm.trans
     (hread.trans (directRead 2)))
 
+example : ¬ ∃ x : PUnit ⟶ W (id : I → I),
+    ∀ a, x ≫ select id (block a) = point a := by
+  rintro ⟨x, hx⟩
+  have readBlock (a : I) : SquareZeroWideFactorFamilyTests.read id x 0 = (4, coordinate a) := by
+    let j : blocks a := ⟨0, trivial⟩
+    have h := congrArg (fun p ↦ SquareZeroWideFactorFamilyTests.read (block a) p j) (hx a)
+    exact (SquareZeroWideFactorFamilyTests.read_selected id (block a) x j).symm.trans
+      (h.trans (read_native _ _ _ _))
+  exact (by decide : ((4, 12) : F) ≠ (4, 8)) ((readBlock 0).symm.trans (readBlock 2))
+
+private def constantChoices (i : I) :
+    Quotient (Cmp i) → {p : PUnit ⟶ D F // p ≫ map proj = disk 4 sq4} :=
+  fun _ ↦ diskValue 2
+
+private abbrev constantFamily := e.symm constantChoices
+private abbrev cover (i : I) : ∃ a, i ∈ blocks a := ⟨0, trivial⟩
+
+example : ∃ x : PUnit ⟶ W (id : I → I),
+    x ≫ WidePullback.base (arrows id) = disk 4 sq4 ∧
+      ∀ a, x ≫ select id (block a) = constantFamily.val a := by
+  apply (diskWideComponentChoices_glues_iff f blocks edges overlap (disk 4 sq4)
+    cover constantFamily).mpr
+  intro i c d
+  rw [e.apply_symm_apply]
+  rfl
+
+private def constantFullPoint : PUnit ⟶ W (id : I → I) :=
+  WidePullback.lift (arrows := arrows id) (disk 4 sq4)
+    (fun i ↦ (constantChoices i (cls i 0)).val)
+    (fun i ↦ (constantChoices i (cls i 0)).property)
+
+example (a : I) : constantFullPoint ≫ select id (block a) = constantFamily.val a := by
+  change constantFullPoint ≫ select id (block a) =
+    WidePullback.lift (arrows := arrows (block a)) (disk 4 sq4)
+      (fun j ↦ (constantChoices j.val (cls j.val a)).val)
+      (fun j ↦ (constantChoices j.val (cls j.val a)).property)
+  apply WidePullback.hom_ext (arrows (block a))
+  · intro j
+    simp only [select, Category.assoc, WidePullback.lift_π, constantFullPoint, constantChoices]
+  · simp only [select, Category.assoc, WidePullback.lift_base, constantFullPoint]
+
+example : (constantFullPoint ≫ WidePullback.base (arrows id) ≫ ι A) PUnit.unit = 4 ∧
+    (constantFullPoint ≫ WidePullback.π (arrows id) 0 ≫ ι F) PUnit.unit = (4, 8) := by
+  constructor
+  · unfold constantFullPoint
+    rw [WidePullback.lift_base_assoc]
+    exact ConcreteCategory.congr_hom (disk_coord (4 : A) sq4) PUnit.unit
+  · unfold constantFullPoint
+    rw [WidePullback.lift_π_assoc]
+    change (disk ((4, coordinate 2) : F) (Prod.ext sq4 (sq 2)) ≫ ι F) PUnit.unit = _
+    exact ConcreteCategory.congr_hom (disk_coord ((4, coordinate 2) : F)
+      (Prod.ext sq4 (sq 2))) PUnit.unit
+
 end SquareZeroSparseComponentChoicesTest
