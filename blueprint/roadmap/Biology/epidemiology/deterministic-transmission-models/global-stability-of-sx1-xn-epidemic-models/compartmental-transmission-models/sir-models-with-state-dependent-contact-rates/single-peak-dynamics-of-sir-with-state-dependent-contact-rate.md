@@ -15,13 +15,13 @@ $$R(t) = \frac{x(t)\, f(x(t), y(t))}{\gamma}.$$
 
 So any contact-rate feedback that does not increase contacts as susceptibles are depleted keeps the classical single-wave behaviour; multiple waves require $f$ to increase as $x$ decreases. For constant $f = \beta$ this is the classical result, with peak $y^{\max} = M(\epsilon,\rho) = 1 - \rho + \rho\ln\rho - \rho\ln(1-\epsilon)$ from initial data $(1-\epsilon,\epsilon,0)$ and $\rho = \gamma/\beta < 1 - \epsilon$.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 $\dot y = \gamma y\,(R - 1)$, so the sign of $\dot y$ is the sign of $R - 1$. If $R$ first returned to $1$ at a time $t^*$ from below, then $\dot R(t^*) \ge 0$; but $\gamma\dot R = \dot x\,(f + x\,\partial_x f) + x\,\partial_y f\,\dot y$, and at $t^*$ the last term vanishes because $\dot y(t^*) = 0$, while $\dot x < 0$ and $f + x\partial_x f > 0$ make the first term negative, a contradiction. Since $x$ is decreasing and bounded, $\int_0^\infty x y f\,dt < \infty$, which forces $y \to 0$; when $R(0) > 1$ the same invariance argument applied after the first time $R$ hits $1$ gives a single peak.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
