@@ -85,7 +85,7 @@ theorem homology_flat (n : ℕ) : Module.Flat R (C.homology n) := by
     HomologicalComplex.HomologyCoalgebra.ProjectiveFlat.terms_flat_of_projective C
       (terms_projective R L) n
   exact Module.Flat.of_linearEquiv
-    (C.zeroDifferentialHomologyIso n (complex_zeroDifferential R L)).symm.toLinearEquiv
+    (C.zeroDifferentialHomologyIso n (complex_zeroDifferential R L)).toLinearEquiv
 
 /-- A free abelian Lie algebra supplies the actual hypotheses of the earned CE homology functor. -/
 def eligible : HomologyProjectiveFlat.Eligible R where
