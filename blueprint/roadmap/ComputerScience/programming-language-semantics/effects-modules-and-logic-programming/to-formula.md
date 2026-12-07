@@ -1,3 +1,4 @@
 # To Formula
 
-The first-order formula of a predicate atom.
+For an atom with relation symbol `p` and arguments `t₁, …, tₙ`, the atomic formula
+`p(t₁, …, tₙ)`.

@@ -6,7 +6,6 @@
 - [Handlers as homomorphisms from free models](handlers-as-homomorphisms-from-free-models.md)
 - [Monads and the computational λ-calculus](monads-and-the-computational-lambda-calculus/README.md)
 - [Least Herbrand model of a definite logic program](least-herbrand-model-of-a-definite-logic-program.md)
-- [Predicate Atom](predicate-atom.md)
 - [To Formula](to-formula.md)
 - [Subst](subst.md)
 - [To Formula](to-formula-2.md)
