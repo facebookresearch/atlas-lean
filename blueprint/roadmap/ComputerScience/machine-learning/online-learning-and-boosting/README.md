@@ -7,6 +7,7 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Perceptron](perceptron/README.md)
 - [AdaBoost](adaboost/README.md)
 - [Boosting and the minimax theorem](boosting-and-the-minimax-theorem/README.md)
+- [Follow the leader and fictitious play](follow-the-leader-and-fictitious-play/README.md)
 - [Weighted majority algorithm](weighted-majority-algorithm/README.md)
 - [The halving algorithm: mistake bound](the-halving-algorithm-mistake-bound/README.md)
 - [Hedge: the Hoeffding regret bound](hedge-the-hoeffding-regret-bound/README.md)
