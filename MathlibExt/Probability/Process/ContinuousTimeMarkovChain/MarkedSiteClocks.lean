@@ -65,7 +65,7 @@ variable [DecidableEq Site] [Fintype State] [LinearOrder State]
 
 /-- The left endpoint for target `s` is the sum of the lengths for earlier targets, excluding
 the current local state. The order on states only fixes the ordering of the intervals. -/
-def lowerEndpoint (rate : Site → (Site → State) → State → ℝ) (c : ℝ)
+noncomputable def lowerEndpoint (rate : Site → (Site → State) → State → ℝ) (c : ℝ)
     (x : Site) (η : Site → State) (s : State) : ℝ :=
   ∑ u ∈ (univ.erase (η x)).filter (· < s), rate x η u / c
 
