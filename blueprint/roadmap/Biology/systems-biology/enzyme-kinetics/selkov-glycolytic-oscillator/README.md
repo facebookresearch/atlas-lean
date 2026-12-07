@@ -12,3 +12,4 @@ Two-variable models of the phosphofructokinase step of glycolysis derived by Sel
 - [Oscillates](oscillates.md)
 - [Escapes Monotonically](escapes-monotonically.md)
 - [Periodic Diameter Diverges](periodic-diameter-diverges.md)
+- [Selkov unbounded oscillations](selkov-unbounded-oscillations.md)

@@ -28,7 +28,8 @@ open MathlibExt.Dynamics.PoincareBendixsonWanted.Dynamics
 def Positive (p : Plane) : Prop :=
   0 < p 0 ∧ 0 < p 1
 
-/-- The basic Selkov vector field, with real cooperativity exponent `γ`. -/
+/-- The basic Selkov vector field `(x, y) ↦ (1 - x y^γ, α y (x y^(γ-1) - 1))`, with parameter
+`α` and real cooperativity exponent `γ` (real powers, meant for `y > 0`). -/
 noncomputable def selkovField (α γ : ℝ) (p : Plane) : Plane :=
   WithLp.toLp 2 ![1 - p 0 * Real.rpow (p 1) γ,
     α * p 1 * (p 0 * Real.rpow (p 1) (γ - 1) - 1)]
