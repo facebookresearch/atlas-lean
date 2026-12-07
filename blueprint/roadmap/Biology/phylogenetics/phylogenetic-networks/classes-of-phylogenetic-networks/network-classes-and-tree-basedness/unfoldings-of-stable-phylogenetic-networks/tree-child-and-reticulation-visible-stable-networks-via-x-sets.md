@@ -17,7 +17,9 @@ An **$X$-set** of $\mathcal M$ is a set $C$ of leaves containing exactly one lea
 
 ## Proof depends on
 
-- [Displayed and base trees of stable networks via X-sets](displayed-and-base-trees-of-stable-networks-via-x-sets.md)
+- [Displayed trees are endorsed by the un-fold](displayed-trees-are-endorsed-by-the-un-fold.md)
+- [Display in stable networks via injective maps](display-in-stable-networks-via-injective-maps.md)
+- [Base trees of stable networks via bijective maps](base-trees-of-stable-networks-via-bijective-maps.md)
 
 ## Expansion
 
