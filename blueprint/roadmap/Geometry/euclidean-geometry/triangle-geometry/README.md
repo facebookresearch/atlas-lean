@@ -2,6 +2,7 @@
 
 Theorems about triangles, their centers, cevians, inscribed and circumscribed circles, and triangle inequalities.
 
+- [Reading guide to triangle geometry](reading-guide.md)
 - [Angle bisector theorem](angle-bisector-theorem/README.md)
 - [Carnot's theorem](carnot-s-theorem/README.md)
 - [Erdős–Mordell inequality](erd-s-mordell-inequality/README.md)
@@ -10,8 +11,15 @@ Theorems about triangles, their centers, cevians, inscribed and circumscribed ci
 - [Morley's trisector theorem](morley-s-trisector-theorem/README.md)
 - [Napoleon's theorem](napoleon-s-theorem/README.md)
 - [Pompeiu's theorem](pompeiu-s-theorem/README.md)
+- [Shape parameters of triangles](shape-parameters-of-triangles/README.md)
 - [Van Schooten's theorem](van-schooten-s-theorem/README.md)
 - [Viviani's theorem](viviani-s-theorem/README.md)
+- [Cevians, isogonal conjugates and symmedians](cevians-and-isogonal-conjugates/README.md)
+- [Incircle and excircles](incircle-and-excircles/README.md)
+- [Pedal and orthic triangles](pedal-and-orthic-triangles/README.md)
+- [Extremal points and triangle inequalities](extremal-points-and-inequalities/README.md)
+- [Internal Angle Bisector dist sq](internal-angle-bisector-dist-sq.md)
+- [Steiner–Lehmus theorem](steiner-lehmus-theorem.md)
 - [Conway circle theorem](conway-circle-theorem.md)
 - [Euler's theorem on the circumcenter–incenter distance](euler-oi.md)
 - [Feuerbach's theorem](feuerbach-theorem.md)

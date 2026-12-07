@@ -9,7 +9,8 @@ A minimizer $s$ of $\Phi$ is a pure Nash equilibrium, and for every profile $s^*
 ## Depends on
 
 - [Exact potential](../is-exact-potential.md)
-- [Price of anarchy and price of stability](../../no-regret-dynamics/remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
+- [Price of stability](../../price-of-anarchy/is-price-of-stability.md)
+- [Pure Nash equilibrium](../is-pure-nash.md)
 
 ## Proof depends on
 

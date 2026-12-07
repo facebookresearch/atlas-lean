@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Logic/Equiv/Fin/Rotate.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed06140b16f1ed8dd4930a9f01749813fb2c44ff45bfe5b7c08a1a7da9d33657", "rationale": "Retain the canonical Meta copyright and original author notice, and state the rotation power equation with valid Lean application spacing, including the identity on Fin 1. Use rotation rather than claiming a nonidentity cycle for every word length. Every noncomment Lean token, declaration, proof, import, hypothesis and universe parameter is unchanged. Record the edited row in its module file under the current ledger layout.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "64967ffe06e32b34e41ddcf8f995132cb1608e318fab956a5dbab9816a2c7847"}
+  ]
+}

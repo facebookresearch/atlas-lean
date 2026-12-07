@@ -24,6 +24,13 @@ public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDe
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
 public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
+public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
+public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSuperabundant
+public import MathlibExt.NumberTheory.RobinExceptionalCount
+public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
+public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
 
 namespace MetaMathlibExt
 
@@ -139,101 +146,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-/-- **Robin's inequality holds on a set of natural density one.** Let $\sigma(n)$ be the sum of
-the divisors of $n$, $\gamma$ the Euler–Mascheroni constant and $\log$ the natural logarithm. The
-proportion of the integers $n$ with $1 \le n \le N$ that satisfy Robin's inequality
-$\sigma(n) < e^{\gamma} n \log \log n$ tends to $1$ as $N \to \infty$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 8 (`integers-2026-A86-thm-8`).
--/
-public theorem_wanted robin_inequality_density_one :
-    Tendsto (fun N : ℕ => ((Finset.Icc 1 N).filter fun n : ℕ =>
-        (ArithmeticFunction.sigma 1 n : ℝ) <
-          exp eulerMascheroniConstant * n * log (log n)).card / (N : ℝ)) atTop (𝓝 1)
-
-/-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
-numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
-$x \ge 1$ satisfies $H(x) < \log x + \gamma + \frac{1}{2x}$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers-2026-A86-lem-6`).
--/
-public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
-    harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
-
-/-- **Logarithmic upper bound for $H(x)$ with a $\pi^2$ correction.** With $H$ the real extension of
-the harmonic numbers and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) < \frac{2 \log x}{1 + 6/(\pi^2 x)}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 7 (`integers-2026-A86-lem-7`).
--/
-public theorem_wanted harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x < 2 * log x / (1 + 6 / (π ^ 2 * x))
-
-/-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
-$H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real
-extension $\int_0^1 \frac{t^x - 1}{t - 1}\,dt$ of the harmonic numbers, and $\log$ the natural
-logarithm. Then $H_{n+1} \le n / \log n$ for every natural number $n > 1$, and
-$\log H(x) \le x / (2 \log x)$ for every real number $x \ge 4$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 8 (`integers-2026-A86-lem-8`).
--/
-public theorem_wanted harmonic_succ_le_and_log_harmonicExtension_le :
-    (∀ n : ℕ, 1 < n → (harmonic (n + 1) : ℝ) ≤ n / log n) ∧
-    ∀ x : ℝ, 4 ≤ x → log (harmonicExtension x) ≤ x / (2 * log x)
-
-/-- **Upper bound for $H(x) \log H(x)$.** With $H$ the real extension of the harmonic numbers and
-$\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) \log H(x) < \frac{x^2}{x + 6/\pi^2}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 9 (`integers-2026-A86-lem-9`).
--/
-public theorem_wanted harmonicExtension_mul_log_lt (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x * log (harmonicExtension x) < x ^ 2 / (x + 6 / π ^ 2)
-
-/-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
-and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 10 (`integers-2026-A86-lem-10`).
--/
-public theorem_wanted harmonicExtension_mul_log_div_sq_lt_deriv (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x * log (harmonicExtension x) / x ^ 2 < deriv harmonicExtension x
-
-/-- **Monotonicity of $e^{H(x)} \log H(x) / x$.** With $H$ the real extension of the harmonic
-numbers and $\log$ the natural logarithm, the function $g(x) = e^{H(x)} \log H(x) / x$ is
-non-decreasing on $[4, \infty)$: $g(x) \le g(y)$ whenever $4 \le x \le y$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Proposition 2
-(`integers-2026-A86-prop-2`). -/
-public theorem_wanted exp_harmonicExtension_mul_log_div_monotoneOn :
-    MonotoneOn (fun x : ℝ => exp (harmonicExtension x) * log (harmonicExtension x) / x)
-      (Set.Ici 4)
-
-/-- **A least counterexample to the Kaneko–Lagarias inequality is superabundant.** Let
-$\sigma(n)$ be the sum of the divisors of $n$, $H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ the
-$n$-th harmonic number and $\log$ the natural logarithm. Let $n_0 > 60$ be a natural number for
-which the Kaneko–Lagarias inequality $\sigma(n_0) < e^{H_{n_0}} \log H_{n_0}$ fails, while
-$\sigma(n) < e^{H_n} \log H_n$ holds for every natural number $n$ with $60 < n < n_0$. Then $n_0$
-is superabundant: $\sigma(m)/m < \sigma(n_0)/n_0$ for every natural number $m$ with $1 \le m < n_0$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 9 (`integers-2026-A86-thm-9`).
--/
-public theorem_wanted least_kaneko_lagarias_counterexample_superabundant (n₀ : ℕ) (hn₀ : 60 < n₀)
-    (hfail : ¬ (ArithmeticFunction.sigma 1 n₀ : ℝ) <
-      exp (harmonic n₀ : ℝ) * log (harmonic n₀ : ℝ))
-    (hleast : ∀ n : ℕ, 60 < n → n < n₀ →
-      (ArithmeticFunction.sigma 1 n : ℝ) < exp (harmonic n : ℝ) * log (harmonic n : ℝ)) :
-    ∀ m : ℕ, 1 ≤ m → m < n₀ →
-      (ArithmeticFunction.sigma 1 m : ℝ) / m < (ArithmeticFunction.sigma 1 n₀ : ℝ) / n₀
-
 /-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
 $p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
 the Meissel–Mertens constant. For all natural numbers $k$ and $j$ with $1 \le j \le k + 1$,
@@ -296,57 +208,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul (j : �
           log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
             log (Nat.nth Nat.Prime (j - 1)))
 
-/-- **Eventual bound for $C(k)B(k)$ by $e^\gamma \log\log$ of a primorial quotient.** Let $p_\ell$
-denote the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm, $\gamma$ the
-Euler–Mascheroni constant, $c_1$ the Meissel–Mertens constant and $p\#$ the product of all primes
-at most $p$. For $j \in \{1, 2, 3\}$ and $k \in \mathbb{N}$ put
-$L(k) = (k+1)(\log(k+1) + \log\log(k+1))$, $L^-(k) = (k+1)(\log(k+1) + \log\log(k+1) - 1)$ and
-$$C(k) = \log L(k) \cdot \exp\Bigl(c_1 - \frac{1}{p_j} + \frac{5}{\log L^-(k)}\Bigr),
-\qquad B(k) = \prod_{\substack{1 \le \ell \le k+1 \\ \ell \ne j}} \frac{p_\ell^2}{p_\ell^2 - 1}.$$
-Then there is $K \in \mathbb{N}$ such that for every $k \ge K$,
-$$C(k)\,B(k) < e^{\gamma} \log\log\frac{p_{k+1}\#}{p_j}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 2
-(`integers-2026-A86-thm-2`). -/
-public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_log (j : ℕ)
-    (hj : 1 ≤ j) (hj3 : j ≤ 3) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-      log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)))) *
-          exp (meisselMertensConstant - 1 / (Nat.nth Nat.Prime (j - 1) : ℝ) +
-            5 / log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1))) *
-          ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-            (Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 / ((Nat.nth Nat.Prime (ℓ - 1) : ℝ) ^ 2 - 1) <
-        exp eulerMascheroniConstant *
-          log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1)))
-
-
-/-- **Bounds for $\sigma(n)/n$ over primes avoiding $p_j$.** For $\ell \ge 1$ let $p_\ell$ be the
-$\ell$-th prime, so that $p_1 = 2$. Let $1 \le j \le k$, let $q_1 < \cdots < q_k$ be primes
-different from $p_j$, let $\alpha_1, \dots, \alpha_k \ge 1$, and put
-$n = \prod_{i=1}^k q_i^{\alpha_i}$. Let $\sigma(n)$ be the sum of the divisors of $n$ and let
-$\varphi$ be Euler's totient function. Then
-$$
-\frac{\sigma(n)}{n} < \prod_{i=1}^k \frac{q_i}{q_i - 1} = \frac{n}{\varphi(n)} \le
-\prod_{1 \le \ell \le k + 1,\ \ell \ne j} \frac{p_\ell}{p_\ell - 1}.
-$$
-
-The paper prints the last inequality as strict; it is an equality when the $q_i$ are exactly the
-first $k$ primes other than $p_j$ (for example $j = k = 1$ and $n = 3$, where both sides are
-$3/2$), and the proof ($p_i \le q_i$) gives $\le$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 1
-(`integers-2026-A86-lem-1`). -/
-public theorem_wanted sigma_div_lt_totient_ratio_le_prod_primes (k j : ℕ) (hj : 1 ≤ j)
-    (hjk : j ≤ k) (q α : Fin k → ℕ) (hq : StrictMono q) (hqp : ∀ i, (q i).Prime)
-    (hqj : ∀ i, q i ≠ Nat.nth Nat.Prime (j - 1)) (hα : ∀ i, 1 ≤ α i) :
-    let n := ∏ i, q i ^ α i
-    (ArithmeticFunction.sigma 1 n : ℝ) / n < ∏ i, (q i : ℝ) / (q i - 1) ∧
-      ∏ i, (q i : ℝ) / (q i - 1) = (n : ℝ) / Nat.totient n ∧
-      (n : ℝ) / Nat.totient n ≤
-        ∏ ℓ ∈ (Finset.Icc 1 (k + 1)).erase j,
-          (Nat.nth Nat.Prime (ℓ - 1) : ℝ) / (Nat.nth Nat.Prime (ℓ - 1) - 1)
 
 end
 

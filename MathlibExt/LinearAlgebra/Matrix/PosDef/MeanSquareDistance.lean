@@ -146,15 +146,7 @@ private theorem measurable_intLatticeDist (hY : Y.PosDef) : Measurable hY.intLat
 -- The distance to the integer lattice is `ℤ^g`-periodic.
 private theorem intLatticeDist_sub_intCast (hY : Y.PosDef) (x : Fin g → ℝ) (k : Fin g → ℤ) :
     hY.intLatticeDist (x - Int.cast ∘ k) = hY.intLatticeDist x := by
-  refine le_antisymm (hY.le_intLatticeDist fun m ↦ ?_) (hY.le_intLatticeDist fun m ↦ ?_)
-  · have e : x - Int.cast ∘ k - Int.cast ∘ (m - k) = x - Int.cast ∘ m := by
-      ext i; simp
-    have h := hY.intLatticeDist_le (x - Int.cast ∘ k) (m - k)
-    rwa [e] at h
-  · have e : x - Int.cast ∘ (m + k) = x - Int.cast ∘ k - Int.cast ∘ m := by
-      ext i; simp; ring
-    have h := hY.intLatticeDist_le x (m + k)
-    rwa [e] at h
+  rw [← hY.intLatticeDist_add_intCast (x - Int.cast ∘ k) k, sub_add_cancel]
 
 private theorem quad_nonneg (hY : Y.PosDef) (z : Fin g → ℝ) : 0 ≤ z ⬝ᵥ Y *ᵥ z := by
   simpa using hY.posSemidef.dotProduct_mulVec_nonneg z
@@ -225,7 +217,7 @@ For `x, y ∈ ℝ^g` and `m, n ∈ ℤ^g` the parallelogram identity gives
 ≥ ψ_Y(y)² + ψ_Y(2x - y)²`, so `2 ψ_Y(x)² + 2 ψ_Y(x - y)² ≥ ψ_Y(y)² + ψ_Y(2x - y)²`. Integrate
 over `F`: by the `ℤ^g`-periodicity of `ψ_Y`, the integrals of `ψ_Y(x - y)²` and of
 `ψ_Y(2x - y)²` equal that of `ψ_Y(x)²`. Hence `3 ∫_F ψ_Y² ≥ ψ_Y(y)²` for every `y`, and so
-`3 ∫_F ψ_Y² ≥ μ(Y)²`. The page states the case `g ≥ 1`; the inequality holds for every `g`.
+`3 ∫_F ψ_Y² ≥ μ(Y)²`. The declaration, like the page, covers every `g`, including `g = 0`.
 
 Source: P. Autissier, *Un lemme matriciel effectif*, arXiv:1104.5644, version 1, Lemme 2.2 and
 its proof, p. 3. -/

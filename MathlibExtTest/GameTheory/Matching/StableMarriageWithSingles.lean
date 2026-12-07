@@ -45,3 +45,19 @@ example : ∃ μ : Unit ≃. Unit,
   rcases h : μ () with _ | ⟨⟩
   · rfl
   · exact False.elim (hμ.2.1 () ⟨rfl, μ.eq_some_iff.mpr h⟩)
+
+/-- The exported operator API downstream: `proposals` unfolds to the least fixed point and is
+one, and being single is always available and always among the offers. -/
+example {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
+    proposals mp wp = (proposalStep mp wp).lfp := rfl
+
+example {M W : Type*} (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
+    proposalStep mp wp (proposals mp wp) = proposals mp wp :=
+  (proposalStep mp wp).map_lfp
+
+example {M W : Type*} (wp : WPrefsSingle M W) (P : Set (M × W)) (m : M) :
+    none ∈ available wp P m := trivial
+
+example {M W : Type*} (P : Set (M × W)) (w : W) : none ∈ offers P w := trivial
+
+#print axioms proposals

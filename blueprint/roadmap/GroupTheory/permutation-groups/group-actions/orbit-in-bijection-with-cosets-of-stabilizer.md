@@ -1,6 +1,6 @@
 # An orbit is in bijection with the cosets of the stabilizer
 
-Let a group $G$ [act](group-action.md) on a set $X$ and let $x \in X$. Then $g \cdot x \mapsto gG_x$ is a well-defined bijection from the orbit $G \cdot x$ onto the set $G/G_x$ of left cosets of the [stabilizer](stabilizer-group-action.md) $G_x$. No finiteness is assumed.
+Let a group $G$ [act](group-action.md) on a set $X$ and let $x \in X$. Then $g \cdot x \mapsto gG_x$ is a well-defined bijection from the [orbit](orbit.md) $G \cdot x$ onto the set $G/G_x$ of left cosets of the [stabilizer](stabilizer-group-action.md) $G_x$. No finiteness is assumed.
 
 ## Sources
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingShift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a2b8ebaec7c3399bcf035bae1dbf6c063b788e7b777710269d3a9e93b7cb22f", "rationale": "Retains the signed chain/cochain shifts and all normalization and coherence equations with their original universes; replaces the duplicate private index-transport proof with the existing public hom_XIsoOfEq law and removes eighteen compiler-reported unused simp arguments. Remove two empty lines inside simp commands; every noncomment Lean token and all mathematical statements and proofs are unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b1de73be964600616f8c797aae7d50913fb2a82c93885221711d57c6d32a1bba"}
+  ]
+}

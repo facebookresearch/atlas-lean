@@ -7,13 +7,10 @@ $\lvert T(t) - T^*\rvert \le K e^{-\alpha t}\lvert T(0) - T^*\rvert$. Existence 
 $T^* - T$ near $T^*$, so a small interval around $T^*$ is forward invariant; the decay is the scalar case of Lyapunov's indirect method.
 Discontinuous albedo needs a piecewise analysis, and bifurcations need further nondegeneracy conditions.
 
-## Depends on
-
-## Proof depends on
+## Informally uses
 
 - [A negative derivative near an equilibrium gives the restoring sign](local-sign.md)
 - [Pointwise decay of the quadratic energy about a reference value](quadratic-energy-decay-about-reference.md)
-- [Lyapunov's indirect method (linearized stability), conditional decay form](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 
 ## Sources
 

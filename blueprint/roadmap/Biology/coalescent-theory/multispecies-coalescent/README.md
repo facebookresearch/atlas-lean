@@ -149,3 +149,12 @@
 - [Nested fragmentation processes](nested-fragmentation-processes/README.md)
 - [Nested Kingman coalescent](nested-kingman-coalescent/README.md)
 - [Coalescent histories of lodgepole species trees](coalescent-histories-of-lodgepole-species-trees/README.md)
+- [Species-tree inference](species-tree-inference/README.md)
+
+## Matching coalescent histories
+
+- [Matching Coalescent History](matching-coalescent-history.md)
+- [Num Matching Histories](num-matching-histories.md)
+- [The branch of an internal node](branch.md)
+- [A matching coalescent history from its branches](of-prefix.md)
+- [Matching coalescent histories in prefix form](prefix-equiv.md)

@@ -336,64 +336,43 @@ private theorem ratio_limit_of_ratio_tendsto {W T : ℝ → ℝ} {ρ : ℝ}
   have h' := Filter.Tendsto.congr' hEq hprod
   simpa using h'
 
+/-- If `T` is regularly varying of index `-α` with `0 < α`, and `a` is nonnegative with
+`a x ≤ T ((1 - δ) * x) - T x` for every `δ > 0` and `x > 0`, then `a x / T x → 0`. -/
+private theorem tendsto_div_zero_of_le_drop {T a : ℝ → ℝ} {α : ℝ} (hα : 0 < α)
+    (hRV : IsRegularlyVarying T (-α)) (ha : ∀ x, 0 ≤ a x)
+    (hdrop : ∀ δ > 0, ∀ x > 0, a x ≤ T ((1 - δ) * x) - T x) :
+    Tendsto (fun x => a x / T x) atTop (𝓝 0) := by
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    filter_upwards [hRV.eventually_pos] with x hx
+    exact lt_of_lt_of_le hb (div_nonneg (ha x) hx.le)
+  · intro b hb
+    obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
+    have hRatio : Tendsto (fun x => T ((1 - δ) * x) / T x)
+        atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
+    have hUp : ∀ᶠ x in atTop, T ((1 - δ) * x) / T x < 1 + b :=
+      (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
+    have hLe : ∀ᶠ x in atTop, a x / T x ≤ T ((1 - δ) * x) / T x - 1 := by
+      filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
+      rw [div_le_iff₀ hx]
+      have hEq : (T ((1 - δ) * x) / T x - 1) * T x = T ((1 - δ) * x) - T x := by
+        rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
+      rw [hEq]
+      exact hdrop δ hδ0 x hxpos
+    filter_upwards [hLe, hUp] with x hx1 hx2
+    linarith [hx1, hx2]
+
 /-- The upper tail is asymptotically the combined tail. -/
 theorem tailGe_ratio_tendsto {μ : Measure ℝ} [IsProbabilityMeasure μ] {α : ℝ}
     (hα : 0 < α) (hRV : IsRegularlyVarying (combinedTail μ) (-α)) :
     Tendsto (fun x => tailGe μ x / combinedTail μ x) atTop (𝓝 1) := by
-  have hAtom : Tendsto (fun x => (μ {x}).toReal / combinedTail μ x) atTop (𝓝 0) := by
-    rw [tendsto_order]
-    constructor
-    · intro b hb
-      filter_upwards [hRV.eventually_pos] with x hx
-      exact lt_of_lt_of_le hb (div_nonneg ENNReal.toReal_nonneg hx.le)
-    · intro b hb
-      obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
-      have hRatio : Tendsto (fun x => combinedTail μ ((1 - δ) * x) / combinedTail μ x)
-          atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
-      have hUp : ∀ᶠ x in atTop,
-          combinedTail μ ((1 - δ) * x) / combinedTail μ x < 1 + b := by
-        exact (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
-      have hLe : ∀ᶠ x in atTop,
-          (μ {x}).toReal / combinedTail μ x
-            ≤ combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1 := by
-        filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
-        have hA := atom_le_sub_combinedTail (μ := μ) (s := x) (δ := δ) hxpos hδ0
-        rw [div_le_iff₀ hx]
-        have hEq : (combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1)
-            * combinedTail μ x
-            = combinedTail μ ((1 - δ) * x) - combinedTail μ x := by
-          rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
-        rw [hEq]
-        exact hA
-      filter_upwards [hLe, hUp] with x hx1 hx2
-      linarith [hx1, hx2]
-  have hAtomNeg : Tendsto (fun x => (μ {-x}).toReal / combinedTail μ x) atTop (𝓝 0) := by
-    rw [tendsto_order]
-    constructor
-    · intro b hb
-      filter_upwards [hRV.eventually_pos] with x hx
-      exact lt_of_lt_of_le hb (div_nonneg ENNReal.toReal_nonneg hx.le)
-    · intro b hb
-      obtain ⟨δ, hδ0, _hδ1, hδr⟩ := exists_delta_rpow_neg hα hb
-      have hRatio : Tendsto (fun x => combinedTail μ ((1 - δ) * x) / combinedTail μ x)
-          atTop (𝓝 ((1 - δ) ^ (-α))) := hRV.ratio_tendsto (by linarith)
-      have hUp : ∀ᶠ x in atTop,
-          combinedTail μ ((1 - δ) * x) / combinedTail μ x < 1 + b := by
-        exact (tendsto_order.mp hRatio).2 (1 + b) (by linarith)
-      have hLe : ∀ᶠ x in atTop,
-          (μ {-x}).toReal / combinedTail μ x
-            ≤ combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1 := by
-        filter_upwards [hRV.eventually_pos, eventually_gt_atTop (0:ℝ)] with x hx hxpos
-        have hA := atom_neg_le_sub_combinedTail (μ := μ) (s := x) (δ := δ) hxpos hδ0
-        rw [div_le_iff₀ hx]
-        have hEq : (combinedTail μ ((1 - δ) * x) / combinedTail μ x - 1)
-            * combinedTail μ x
-            = combinedTail μ ((1 - δ) * x) - combinedTail μ x := by
-          rw [sub_mul, div_mul_cancel₀ _ hx.ne', one_mul]
-        rw [hEq]
-        exact hA
-      filter_upwards [hLe, hUp] with x hx1 hx2
-      linarith [hx1, hx2]
+  have hAtom : Tendsto (fun x => (μ {x}).toReal / combinedTail μ x) atTop (𝓝 0) :=
+    tendsto_div_zero_of_le_drop (a := fun x => (μ {x}).toReal) hα hRV
+      (fun _ => ENNReal.toReal_nonneg) (fun δ hδ x hx => atom_le_sub_combinedTail hx hδ)
+  have hAtomNeg : Tendsto (fun x => (μ {-x}).toReal / combinedTail μ x) atTop (𝓝 0) :=
+    tendsto_div_zero_of_le_drop (a := fun x => (μ {-x}).toReal) hα hRV
+      (fun _ => ENNReal.toReal_nonneg) (fun δ hδ x hx => atom_neg_le_sub_combinedTail hx hδ)
   have hEq : (fun x => tailGe μ x / combinedTail μ x)
       =ᶠ[atTop] (fun x => 1 + (μ {x}).toReal / combinedTail μ x
         + (μ {-x}).toReal / combinedTail μ x) := by

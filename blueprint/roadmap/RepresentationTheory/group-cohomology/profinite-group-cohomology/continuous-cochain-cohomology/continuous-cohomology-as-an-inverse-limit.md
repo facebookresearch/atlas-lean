@@ -20,7 +20,7 @@ generated.
 
 - [Continuous cohomology of a countable inverse limit of finite modules](continuous-cohomology-of-a-countable-inverse-limit.md),
   for the exact sequence with $\varprojlim^1_n H^i(G, A_n)$ on the left
-- [Mittag-Leffler towers have vanishing first derived limit](mittag-leffler-towers-have-vanishing-lim-one.md),
+- [`R¹ lim = 0` for a tower of finite abelian groups](../../../../CategoryTheory/limits-and-colimits/filtered-diagrams/inverse-systems-and-the-mittag-leffler-condition/subsingleton-lim-one-of-finite.md),
   for the vanishing of $\varprojlim^1$ of a tower of finite groups
 
 ## Sources

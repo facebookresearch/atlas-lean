@@ -41,7 +41,7 @@ noncomputable def n (k : ℕ) : ℕ :=
   sInf {m | 2 * k ≤ m ∧ ∃ i0 < k, ¬ (m - i0) ∣ m.choose k ∧
     ∀ i < k, i ≠ i0 → (m - i) ∣ m.choose k}
 
-/-- Monier's `k!` upper bound (established). -/
+/-- Monier's upper bound `n_k ≤ k!` for every `k ≥ 3`. -/
 def monierBound : Prop :=
   ∀ {k : ℕ}, 3 ≤ k → n k ≤ k !
 

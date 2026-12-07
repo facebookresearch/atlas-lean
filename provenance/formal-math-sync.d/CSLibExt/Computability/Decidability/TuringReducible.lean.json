@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/TuringReducible.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00ba2808ffb1a773f67153888bd4a99410bcba1874d30b7802da44ff78ca6d27", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "92fa1639afde8a719c49bb7e77065c1b9321d97b9b59128d55ccc1c7af6c625b"}
+  ]
+}

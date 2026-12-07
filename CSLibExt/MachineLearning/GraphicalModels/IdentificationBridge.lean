@@ -86,26 +86,6 @@ theorem identifiedOn_iff_isIdentifiedBy_subtype {M O X : Type*} [MeasurableSpace
   · intro h m hm m' hm' hobs
     exact h ⟨m, hm⟩ ⟨m', hm'⟩ (congrArg e hobs)
 
-/-- For Bayesian networks on the full model space, identification by the joint weight is
-identification by the encoded joint law `weightLaw b.joint`. -/
-theorem BayesNet.identifiedOn_univ_joint_iff_isIdentifiedBy {α : Type*} [Fintype α]
-    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
-    (Q : BayesNet α n → ℝ) :
-    IdentifiedOn (Set.univ : Set (BayesNet α n)) (fun b => b.joint) Q ↔
-      IsIdentifiedBy (fun b : BayesNet α n => weightLaw b.joint) Q := by
-  have he : Set.InjOn weightLaw ((fun b : BayesNet α n => b.joint) '' Set.univ) := by
-    intro g hg g' hg' hgg
-    obtain ⟨b, -, rfl⟩ := hg
-    obtain ⟨b', -, rfl⟩ := hg'
-    have hb : ∀ x, 0 ≤ b.joint x := fun x => b.toChain.joint_nonneg n x
-    have hb' : ∀ x, 0 ≤ b'.joint x := fun x => b'.toChain.joint_nonneg n x
-    show b.joint = b'.joint
-    funext x
-    have h : (weightLaw b.joint).real {x} = (weightLaw b'.joint).real {x} := by rw [hgg]
-    rwa [MathlibExt.Probability.measureReal_weightLaw_singleton hb x,
-      MathlibExt.Probability.measureReal_weightLaw_singleton hb' x] at h
-  exact (identifiedOn_comp_iff he Q).symm.trans (identifiedOn_univ_iff_isIdentifiedBy _ _)
-
 /-- `weightLaw` is injective on the image of BayesNet joints, since joints are
 nonnegative. -/
 theorem weightLaw_injOn_joint_image {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
@@ -116,6 +96,16 @@ theorem weightLaw_injOn_joint_image {α : Type*} [Fintype α] [Nonempty α] [Mea
   obtain ⟨b', -, rfl⟩ := hg'
   exact MathlibExt.Probability.weightLaw_injOn_nonneg (fun x => b.toChain.joint_nonneg n x)
     (fun x => b'.toChain.joint_nonneg n x) hgg
+
+/-- For Bayesian networks on the full model space, identification by the joint weight is
+identification by the encoded joint law `weightLaw b.joint`. -/
+theorem BayesNet.identifiedOn_univ_joint_iff_isIdentifiedBy {α : Type*} [Fintype α]
+    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {n : ℕ}
+    (Q : BayesNet α n → ℝ) :
+    IdentifiedOn (Set.univ : Set (BayesNet α n)) (fun b => b.joint) Q ↔
+      IsIdentifiedBy (fun b : BayesNet α n => weightLaw b.joint) Q := by
+  have he := weightLaw_injOn_joint_image (Set.univ : Set (BayesNet α n))
+  exact (identifiedOn_comp_iff he Q).symm.trans (identifiedOn_univ_iff_isIdentifiedBy _ _)
 
 namespace BayesNet
 /-- The back-door criterion of `Identifiability.lean` as an `IsIdentifiedBy` statement on

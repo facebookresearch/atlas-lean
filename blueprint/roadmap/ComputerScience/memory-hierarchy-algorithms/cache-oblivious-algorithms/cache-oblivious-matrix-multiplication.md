@@ -11,6 +11,7 @@ cache misses. The source states this count with $\Theta$, but in this layout it 
 ## Depends on
 
 - [The ideal-cache model](the-ideal-cache-model.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 
 ## Sources
 

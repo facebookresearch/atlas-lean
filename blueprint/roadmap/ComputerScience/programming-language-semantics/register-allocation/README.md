@@ -23,3 +23,5 @@ Assigning machine registers to the temporaries of a program. Graph-coloring allo
 - [Spill everywhere is NP-complete on chordal graphs](spill-everywhere-is-np-complete-on-chordal-gra.md)
 - [Spill everywhere with few registers on chordal graphs](spill-everywhere-with-few-registers-on-chordal.md)
 - [Linear-scan register allocation](linear-scan-register-allocation.md)
+- [Criterion by positions for a perfect elimination order](is-perfect-elimination-order-iff.md)
+- [Chordality via a finite listing](is-chordal-iff-exists-perfect-eliminatio.md)

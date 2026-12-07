@@ -119,6 +119,17 @@ Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
 public noncomputable def sumOfSquaresRepCount (k : ℤ) (n : ℕ) : ℤ :=
   PowerSeries.coeff n ((isUnit_squareThetaSeries.unit ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ)
 
+/-- **Representation counts from a theta unit.** If a unit $u$ in the integer power series ring
+has underlying series equal to the square theta series, then the coefficient of $q^n$ in $u^k$
+is the square representation count $r_k(n)$ for any integer $k$ and natural number $n$. -/
+public theorem sumOfSquaresRepCount_eq_coeff_of_unit (u : (PowerSeries ℤ)ˣ)
+    (hu : (u : PowerSeries ℤ) = squareThetaSeries) (k : ℤ) (n : ℕ) :
+    sumOfSquaresRepCount k n =
+      PowerSeries.coeff n ((u ^ k : (PowerSeries ℤ)ˣ) : PowerSeries ℤ) := by
+  have h : u = isUnit_squareThetaSeries.unit := Units.ext (hu.trans (IsUnit.unit_spec _).symm)
+  subst u
+  rfl
+
 /-- **The one-square counts are the coefficients of the square theta series.** For an integer $k$
 and $n \ge 0$, let $r_k(n)$ be the coefficient of $q^n$ in $\theta(q)^k$, where $\theta$ is the
 square theta series. Then for every $n \ge 0$, $r_1(n)$ equals the coefficient of $q^n$ in

@@ -9,6 +9,7 @@ Start a graph at a single edge, and for $k$ rounds replace each edge by countabl
 ## Depends on
 
 - Ancestral segment-norm completion, its full continuous dual and the countably branching diamond distance.
+- [Unit-direction asymptotic moduli of a norm](unit-direction-asymptotic-moduli.md)
 
 ## Proof depends on
 
