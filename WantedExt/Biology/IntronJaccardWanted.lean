@@ -22,14 +22,18 @@ namespace WantedExt.Biology.IntronJaccardWanted
 open Finset Domains.Biology.Omics.IntronJaccard
 open MathlibExt.Probability.Statistics.MultipleTesting
 
-/-- The raw index has no value when neither splice site has evidence. -/
+/-- The raw intron Jaccard index of the intron `j = (d, a)`: `none` when no read gives evidence at
+its donor or its acceptor (the union `D ∪ A` of the donor-associated observations `D` at `d` and
+the acceptor-associated observations `A` at `a` is empty), and otherwise `some (intronJaccard j)`,
+the ratio `|D ∩ A| / |D ∪ A|`. -/
 noncomputable def rawIntronJaccard {Site ι κ : Type*} [DecidableEq Site]
     [DecidableEq ι] [DecidableEq κ] (x : AlignedReads Site ι κ) (j : Site × Site) :
     Option ℝ :=
   if (x.donorObservations j.1 ∪ x.acceptorObservations j.2).card = 0 then none
   else some (x.intronJaccard j)
 
-/-- Pseudocount smoothing, including the zero-trial case. -/
+/-- The pseudocount-smoothed ratio `(k + α) / (n + 2 α)` of `k` successes in `n` trials with
+pseudocount `α`. For `α > 0` its denominator is positive also when `n = 0`. -/
 noncomputable def smoothedRatio (k n : ℕ) (α : ℝ) : ℝ :=
   ((k : ℝ) + α) / ((n : ℝ) + 2 * α)
 
