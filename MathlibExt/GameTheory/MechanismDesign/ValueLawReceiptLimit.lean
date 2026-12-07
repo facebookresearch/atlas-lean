@@ -246,8 +246,8 @@ private theorem eventually_tail (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
 
 /-- **Small raises stay feasible.** If the instance earns at most `1` above price `1`, strictly
 less than `1` at every price `≥ v₀`, and its endpoint revenues sum to less than `1`, then every
-family of curves converging uniformly to it and agreeing with it in anonymous revenue on
-`(1, v₀]` is feasible for all small parameters. -/
+family of curves converging uniformly to it whose receipts stay at most `1` on `(1, v₀]` is
+feasible for all small parameters. -/
 private theorem eventually_raise_feasible (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ rr i 0)
     (htail : ∑ i, rr i 0 < 1) {v₀ : ℝ} (hv₀ : 0 < v₀)
@@ -303,7 +303,9 @@ on `[0, 1]` with nonnegative values at `0`, `Rₙᵢ → rᵢ` uniformly on `[0,
 `Pₙ → p > 0`. For every `ε > 0`, eventually the expected receipt of `Pₙ` for independent buyers
 with laws `valueLaw (Rₙᵢ)` is less than that of `p` with laws `valueLaw rᵢ`, plus `ε`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3 (Case I.1 raises one curve via a tangent line; this joint upper-semicontinuity bound for
+arbitrary uniformly convergent curves and moving prices is derived here). -/
 theorem eventually_integral_anonymousReceipt_lt_add {N : ℕ} {ι : Type*} {l : Filter ι}
     {R : ι → Fin N → ℝ → ℝ} {P : ι → ℝ} {rr : Fin N → ℝ → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
@@ -318,12 +320,14 @@ theorem eventually_integral_anonymousReceipt_lt_add {N : ℕ} {ι : Type*} {l : 
   rw [integral_eq_apCurve _ (hRr n) (hRc n) (hR0 n), integral_eq_apCurve _ hr hc h0]
   exact hn
 
-/-- **High prices earn less than `1`.** Let `rᵢ` be continuous and concave on `[0, 1]` with
-`∑ᵢ rᵢ(0) < 1`, and let continuous concave curves `R_Δ i` with `R_Δ i 0 ≥ 0` converge to `rᵢ`
-uniformly on `[0, 1]` along a filter. There is `M > 0` such that eventually every price `p ≥ M`
-has expected receipt less than `1` for the laws `valueLaw (R_Δ i)`.
+/-- **High prices earn less than `1`.** Let `rᵢ` be continuous on `[0, 1]` with `∑ᵢ rᵢ(0) < 1`,
+and let continuous concave curves `R_Δ i` with `R_Δ i 0 ≥ 0` converge to `rᵢ` uniformly on
+`[0, 1]` along a filter. There is `M > 0` such that eventually every price `p ≥ M` has expected
+receipt less than `1` for the laws `valueLaw (R_Δ i)`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3 and Lemma 10 (Lemma 10 gives the fixed-instance high-price limit `∑ᵢ rᵢ(0)`; this uniform
+threshold `M` over a converging family is derived here). -/
 theorem exists_eventually_integral_anonymousReceipt_lt_one {N : ℕ} {rr : Fin N → ℝ → ℝ}
     {R : ℝ → Fin N → ℝ → ℝ} (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (htail : ∑ i, rr i 0 < 1) {l : Filter ℝ}
@@ -344,7 +348,10 @@ Let continuous concave curves `R_Δ i` with `R_Δ i 0 ≥ 0` converge to `rᵢ` 
 with receipts at most `1` on `(1, v₀]` for small `Δ > 0`. Then for small `Δ > 0` every
 finite price `p > 1` has expected receipt at most `1`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3. -/
+Source: Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1,
+§4.3 (Case I.1, footnote 19 asserts feasible positive raises for that construction; this
+sufficient condition for arbitrary uniform perturbations at finite prices `p > 1` is derived
+here and does not construct a maximal feasible raise). -/
 theorem eventually_integral_anonymousReceipt_le_one {N : ℕ} {rr : Fin N → ℝ → ℝ}
     {R : ℝ → Fin N → ℝ → ℝ} (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i))
     (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1)) (h0 : ∀ i, 0 ≤ rr i 0)
@@ -382,8 +389,9 @@ private theorem apCurve_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ} (h0 : ∀
 all continuous and concave there with `rᵢ(0) ≥ 0`, and a price `p ≥ 0`, the expected receipt of
 `p` for the laws `valueLaw rᵢ` is at most that for the laws `valueLaw sᵢ`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §4.3 (raising a curve raises the
-anonymous revenue). -/
+Source: motivated by Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685;
+arXiv:1811.00763v1, §4.3 (Case I.1(c) uses stochastic dominance for `OPT`; this weak comparison
+showing anonymous posted-price receipts do not decrease at any price `p ≥ 0` is derived here). -/
 theorem integral_anonymousReceipt_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ rr i 0) (hs : ∀ i, ConcaveOn ℝ (Icc 0 1) (ss i))

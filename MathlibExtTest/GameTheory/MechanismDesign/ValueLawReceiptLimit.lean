@@ -128,7 +128,7 @@ example : ∀ᶠ _Δ in 𝓝[>] (0 : ℝ), ∀ p, 1 < p →
     (fun _ ε hε => Eventually.of_forall fun _ q _ => by simpa using hε) (fun _ _ => r_concave)
     (fun _ _ => r0) (fun _ _ => r_cont) (Eventually.of_forall fun _ => hle)
 
-/-- `s = min (2q) ((3/2)(1 - q)) ≥ r`. -/
+/-- `s = min (2q) ((3/2)(1 - q)) ≥ r` on `[0, 1]`. -/
 private noncomputable def s (q : ℝ) : ℝ := min (2 * q) (3 / 2 * (1 - q))
 
 private lemma s_concave : ConcaveOn ℝ (Icc 0 1) s := by
