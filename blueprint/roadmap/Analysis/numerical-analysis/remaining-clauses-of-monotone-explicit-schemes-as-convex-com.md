@@ -16,9 +16,11 @@ A sound expansion has separate pages for:
    $\mu = \Delta t/\Delta x^2 \ge 0$ (diffusion coefficient normalized to one), $0 \le \theta \le 1$ and
    $\mu(1 - \theta) \le 1/2$, the numerical solution of the Dirichlet initial-boundary-value problem lies between the
    minimum and maximum of its initial and boundary values; the explicit scheme is the case $\theta = 0$, $\mu \le 1/2$.
-3. **Unstable mode.** For the explicit heat scheme $q^{n+1}_j = q^n_j + \mu(q^n_{j+1} - 2q^n_j + q^n_{j-1})$ on the infinite
-   grid, or on a periodic grid with an even number of points, the alternating mode $q_j = (-1)^j$ is multiplied by
-   $1 - 4\mu$ in each step, so its amplitude grows when $\mu > 1/2$.
+3. **Infinite-grid unstable mode.** On a periodic grid with an even number of points, the alternating mode
+   $q_j = (-1)^j$ and its amplification factor $1 - 4\mu$ are covered by
+   [Exact Fourier amplification factor and L²/L∞ stability of periodic 1D FTCS](stability-of-finite-difference-schemes/ftcs-heat-fourier-amplification-and-stability.md)
+   and [Nyquist-mode instability counterexample for periodic 1D FTCS at r = 3/4](stability-of-finite-difference-schemes/ftcs-heat-nyquist-instability-counterexample.md);
+   only the infinite-grid ($\mathbb{Z}$) case remains to be expanded here.
 
 ## Sources
 

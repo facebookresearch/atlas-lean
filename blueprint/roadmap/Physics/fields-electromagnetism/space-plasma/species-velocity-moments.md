@@ -16,14 +16,6 @@ $$
 
 There is no isotropy assumption: $p$ is the mean of the three diagonal entries, not a replacement for the matrix. At $n=0$, nonnegativity gives $f=0$ almost everywhere, so $\Gamma=0$ and both sources vanish. The bulk velocity is **undefined** in this case; no quotient or centered tensor at zero density is part of this definition.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 All the component integrals are absolute integrals. For the first moments use $2|v_i|\leq 1+|v|^2$; for the second moments use $2|v_i v_j|\leq v_i^2+v_j^2$. Expanding a centered product adds only constant and first-moment terms. For instance $f(v)=(1+|v|)^{-5}$ in three dimensions has finite density but infinite second moment: in spherical coordinates its radial integrands at infinity scale as $r^{-3}$ for density and $r^{-1}$ for the second moment.
