@@ -6,13 +6,11 @@ There are finite directed networks with irrational arc capacities on which the F
 
 With $\phi = (\sqrt{5} - 1)/2$, the identity $\phi^{k} = \phi^{k-2} - \phi^{k-1}$ lets a cyclic choice of augmenting paths push the geometrically decreasing amounts $\phi^k$, so the flow values converge to a finite limit below the capacity of a minimum cut.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Max-flow min-cut theorem](../max-flow-min-cut-theorem/max-flow-min-cut.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
