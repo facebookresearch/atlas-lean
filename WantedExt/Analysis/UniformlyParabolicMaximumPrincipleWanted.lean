@@ -21,7 +21,7 @@ public import MathlibExt.Analysis.PDE.HeatMaximumPrinciple
 /-!
 # Weak maximum principle for second-order uniformly parabolic operators
 
-Let `U` be a bounded open subset of `ℝⁿ` and `T > 0`. The space-time cylinder is
+Let `U` be a nonempty bounded open subset of `ℝⁿ` and `T > 0`. The space-time cylinder is
 `U_T = (0, T] × U`, with time as the first coordinate, closure `[0, T] × closure U`, and
 parabolic boundary `parabolicBoundary U T`. Let
 `Lu = -∑ᵢⱼ aⁱʲ u_{xᵢxⱼ} + ∑ᵢ bⁱ u_{xᵢ} + c u` be uniformly elliptic with symmetric

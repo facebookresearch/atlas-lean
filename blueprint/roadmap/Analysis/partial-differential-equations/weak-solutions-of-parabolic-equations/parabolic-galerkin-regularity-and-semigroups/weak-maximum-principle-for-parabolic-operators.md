@@ -2,7 +2,7 @@
 
 A classical subsolution of a second-order uniformly parabolic equation with nonnegative zeroth-order coefficient on a bounded space-time cylinder cannot exceed the maximum of its positive part on the parabolic boundary.
 
-Let $U \subseteq \mathbb{R}^n$ be a bounded open set, let $T > 0$, let $U_T = U \times (0, T]$, and let $\Gamma_T = \overline{U_T} \setminus U_T$ be the parabolic boundary. Let $Lu = -\sum_{i,j=1}^n a^{ij}(x, t) u_{x_i x_j} + \sum_{i=1}^n b^i(x, t) u_{x_i} + c(x, t) u$ be uniformly elliptic with symmetric $a^{ij} = a^{ji}$ and continuous bounded coefficients on $U_T$. Suppose $u \in C^{2,1}(U_T) \cap C(\overline{U_T})$ satisfies $u_t + Lu \le 0$ in $U_T$.
+Let $U \subseteq \mathbb{R}^n$ be a nonempty bounded open set, let $T > 0$, let $U_T = U \times (0, T]$, and let $\Gamma_T = \overline{U_T} \setminus U_T$ be the parabolic boundary. Let $Lu = -\sum_{i,j=1}^n a^{ij}(x, t) u_{x_i x_j} + \sum_{i=1}^n b^i(x, t) u_{x_i} + c(x, t) u$ be uniformly elliptic with symmetric $a^{ij} = a^{ji}$ and continuous bounded coefficients on $U_T$. Suppose $u \in C^{2,1}(U_T) \cap C(\overline{U_T})$ satisfies $u_t + Lu \le 0$ in $U_T$.
 
 1. If $c \equiv 0$ in $U_T$, then
 
