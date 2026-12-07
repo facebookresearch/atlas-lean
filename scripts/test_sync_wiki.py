@@ -3528,6 +3528,38 @@ class UnindexedDeclarations(Vault):
         report = sync.apply_declarations(targets, index)
         self.assertEqual((report["added"], report["gone"], report["unindexed"]), ([], [], []))
 
+    def test_a_verdict_name_titles_its_page_by_what_it_states(self) -> None:
+        # A name ending in a verdict, `X_refuted` or `X_holds`, gives no verdict title ("Conjecture refuted"): the
+        # page states the negation of X, or X ("X (claim)" in a module that also declares X), and a generic X
+        # ("conjecture") gives way to its namespace, less `Wanted`. A bold title still wins; file names are unchanged.
+        source = self.tmp / "MathlibExt" / "Algebra" / "Wanted.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace KotheConjectureWanted\n/-- There is a counterexample. -/\n"
+                          "theorem_wanted conjecture_refuted : True\n"
+                          "/-- Every group is sofic. -/\ntheorem_wanted nonsoficGroupExistence_holds : True\n"
+                          "/-- **Explicit bound.** The bound is attained. -/\ntheorem_wanted upper_bound_holds : True\n"
+                          "/-- A plain statement. -/\ntheorem_wanted plain_statement : True\n"
+                          "end KotheConjectureWanted\nnamespace Sofic\n"
+                          "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
+        path = Path("MathlibExt/Algebra/Wanted.lean")
+        lines = {"conjecture_refuted": 3, "nonsoficGroupExistence_holds": 5, "upper_bound_holds": 7,
+                 "plain_statement": 9}
+        index = SimpleNamespace(declarations={
+            f"KotheConjectureWanted.{name}": SimpleNamespace(path=path, line=line, keyword="theorem_wanted",
+                                                             name=f"KotheConjectureWanted.{name}")
+            for name, line in lines.items()})
+        # The proposition the claim asserts, in another namespace of the same module.
+        index.declarations["Sofic.nonsoficGroupExistence"] = SimpleNamespace(
+            path=path, line=13, keyword="def", name="Sofic.nonsoficGroupExistence")
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        self.assertEqual({t.lean.split(".")[-1]: (t.title, t.slug) for t in targets}, {
+            "conjecture_refuted": ("Negation of Kothe Conjecture", "conjecture-refuted"),
+            "nonsoficGroupExistence_holds": ("Nonsofic Group Existence (claim)", "nonsofic-group-existence-holds"),
+            "nonsoficGroupExistence": ("Nonsofic Group Existence", "nonsofic-group-existence"),
+            "upper_bound_holds": ("Explicit bound", "upper-bound-holds"),
+            "plain_statement": ("Plain statement", "plain-statement"),
+        })
+
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
         # declaration as a Lean link does: an extraction without its row is refused (uncovered_owners) before the page
@@ -3567,6 +3599,7 @@ class UnindexedDeclarations(Vault):
             self.assertFalse(hasattr(wiki, helper) or hasattr(sync, helper), helper)
         self.assertEqual([line for line in lines if 'split(".")[-1]' in line], [
             'titles = [value if position == 0 else humanize(value.split(".")[-1]) if value else "" for value in values]',
+            'declared_in[path].add(declaration.name.split(".")[-1])',
             'short = written.split(".")[-1]',
             'and name.split(".")[-1] == own["name"].split(".")[-1]]',
             'short = target.names[0].split(".")[-1]',
