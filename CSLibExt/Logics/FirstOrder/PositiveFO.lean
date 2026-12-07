@@ -39,7 +39,7 @@ def wordLe {A : Type*} [PartialOrder A] (u v : List A) : Prop :=
 def upLetter {A : Type*} [PartialOrder A] (a : A) : Set A :=
   {b | a ≤ b}
 
-/-- Formulas of positive first-order logic `FO⁺` over an ordered alphabet, with `n` free
+/-- Formulas of positive first-order logic `FO⁺` over an alphabet `A`, with `n` free
 variables as de Bruijn indices: upward-closed letter tests `↑a(x)`, the position orders
 `x ≤ y` and `x < y`, disjunction, conjunction, and both quantifiers. There is no negation. -/
 inductive FOPlus (A : Type*) : ℕ → Type _
