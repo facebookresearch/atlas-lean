@@ -119,7 +119,7 @@ def mappedUnopTotalIso :
     (U.mapHomologicalComplex (.up ℕ)).obj P.unopTotal ≅
       ((mapBicomplex U.op P.bicomplex).total (.down ℕ)).unop :=
   ((HomologicalComplex.unopFunctor D (.down ℕ)).mapIso
-    (firstQuadrantMapTotalIso U.op P.bicomplex).op).symm
+    (mapTotalIso U.op (.down ℕ) P.bicomplex).op).symm
 
 /-- The native split-row homology comparison in cochain orientation. -/
 def mappedUnopRowHomologyIso (q : ℕ) :
@@ -144,7 +144,7 @@ lemma mappedUnopHorizontalProjection_eq :
       (U.mapHomologicalComplex (.up ℕ)).map P.unopHorizontalProjection ≫
         (P.mappedUnopTotalIso U).hom := by
   let V := HomologicalComplex.unopFunctor D (.down ℕ)
-  let e := firstQuadrantMapTotalIso U.op P.bicomplex
+  let e := mapTotalIso U.op (.down ℕ) P.bicomplex
   apply (cancel_mono (V.map e.hom.op)).1
   have h := congrArg (fun f => V.map f.op)
     (horizontalProjection_map U.op P.bicomplex P.rowComplexSplitting)
@@ -162,7 +162,7 @@ lemma mappedUnopTotalAugmentation_eq :
       (U.mapHomologicalComplex (.up ℕ)).map P.unopTotalAugmentation ≫
         (P.mappedUnopTotalIso U).hom := by
   let V := HomologicalComplex.unopFunctor D (.down ℕ)
-  let e := firstQuadrantMapTotalIso U.op P.bicomplex
+  let e := mapTotalIso U.op (.down ℕ) P.bicomplex
   apply (cancel_mono (V.map e.hom.op)).1
   have h := congrArg (fun f => V.map f.op)
     (P.firstQuadrantMapTotalIso_comp_mappedTotalAugmentation U.op)

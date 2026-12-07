@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.Grothendieck.ColumnCollapse
-public import MathlibExt.Algebra.Homology.FirstQuadrantTotalMap
+public import MathlibExt.Algebra.Homology.TotalComplexMap
 
 /-!
 # Mapping the original Cartan–Eilenberg total augmentation
@@ -67,9 +67,9 @@ lemma mapped_ιTotal_comp_totalAugmentation_succ (a j : ℕ) :
 functor applied to the original augmentation. -/
 @[reassoc]
 lemma firstQuadrantMapTotalIso_comp_mappedTotalAugmentation :
-    (firstQuadrantMapTotalIso U P.bicomplex).hom ≫ P.mappedTotalAugmentation U =
+    (mapTotalIso U (.down ℕ) P.bicomplex).hom ≫ P.mappedTotalAugmentation U =
       (U.mapHomologicalComplex (.down ℕ)).map P.totalAugmentation := by
-  let e := firstQuadrantMapTotalIso U P.bicomplex
+  let e := mapTotalIso U (.down ℕ) P.bicomplex
   let BU := mapBicomplex U P.bicomplex
   apply HomologicalComplex.hom_ext
   intro n
@@ -82,7 +82,7 @@ lemma firstQuadrantMapTotalIso_comp_mappedTotalAugmentation :
   intro a j haj
   have hι : BU.ιTotal (.down ℕ) a j n haj ≫ e.inv.f n =
       U.map (P.bicomplex.ιTotal (.down ℕ) a j n haj) :=
-    mapped_ιTotal_comp_firstQuadrantMapTotalXIso_inv U P.bicomplex a j n haj
+    mapped_ιTotal_comp_mapTotalXIso_inv U (.down ℕ) P.bicomplex a j n haj
   rw [← Category.assoc, hι, ← U.map_comp]
   cases a with
   | zero =>

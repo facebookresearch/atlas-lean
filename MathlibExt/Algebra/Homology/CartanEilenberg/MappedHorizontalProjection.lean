@@ -10,7 +10,7 @@ module
 public import MathlibExt.Algebra.Homology.CartanEilenberg.HorizontalProjection
 public import MathlibExt.Algebra.Homology.PartialTotalProjectionCycles
 public import MathlibExt.Algebra.Homology.CartanEilenberg.SecondPage
-public import MathlibExt.Algebra.Homology.FirstQuadrantTotalMap
+public import MathlibExt.Algebra.Homology.TotalComplexMap
 public import MathlibExt.Algebra.Homology.Functor
 
 /-!
@@ -58,11 +58,11 @@ projection. -/
 lemma horizontalProjection_map
     (B : HomologicalComplex₂ C (.down ℕ) (.down ℕ))
     (s : ∀ p, HomologicalComplex.Splitting (B.X p)) :
-    (firstQuadrantMapTotalIso U B).hom ≫ (mapBicomplex U B).horizontalProjection ≫
+    (mapTotalIso U (.down ℕ) B).hom ≫ (mapBicomplex U B).horizontalProjection ≫
         (verticalHomologyComplexMapFunctorIso B 0 s U).hom =
       (U.mapHomologicalComplex (.down ℕ)).map B.horizontalProjection := by
   let BU := mapBicomplex U B
-  let e := firstQuadrantMapTotalIso U B
+  let e := mapTotalIso U (.down ℕ) B
   apply HomologicalComplex.hom_ext
   intro n
   apply (cancel_epi (e.inv.f n)).1
@@ -74,7 +74,7 @@ lemma horizontalProjection_map
   intro p q hpq
   have hι : BU.ιTotal (.down ℕ) p q n hpq ≫ e.inv.f n =
       U.map (B.ιTotal (.down ℕ) p q n hpq) := by
-    exact mapped_ιTotal_comp_firstQuadrantMapTotalXIso_inv U B p q n hpq
+    exact mapped_ιTotal_comp_mapTotalXIso_inv U (.down ℕ) B p q n hpq
   cases q with
   | zero =>
       obtain rfl : p = n := by omega
