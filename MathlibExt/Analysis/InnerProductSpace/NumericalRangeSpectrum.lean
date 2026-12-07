@@ -148,37 +148,13 @@ theorem isUnit_of_notMem_closure_numericalRange [CompleteSpace E] {A : E →L[�
     fun x => le_norm_of_unit_inner_norm_ge
       (fun u hu => inner_norm_ge_of_adjoint
         (fun v hv => inner_norm_ge_of_notMem_closure hdist hv) hu) x
-  have hinj : Function.Injective D := by
-    intro x y hxy
-    have h0 : D (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-    have hle := hD (x - y)
-    rw [h0, norm_zero] at hle
-    have hnorm : ‖x - y‖ = 0 := by
-      by_contra hne
-      have hpos : 0 < ‖x - y‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-      have hpos' : 0 < δ * ‖x - y‖ := mul_pos hδ hpos
-      linarith
-    exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
-  have hinjAdj : Function.Injective (ContinuousLinearMap.adjoint D) := by
-    intro x y hxy
-    have h0 : (ContinuousLinearMap.adjoint D) (x - y) = 0 := by rw [map_sub, hxy, sub_self]
-    have hle := hDadj (x - y)
-    rw [h0, norm_zero] at hle
-    have hnorm : ‖x - y‖ = 0 := by
-      by_contra hne
-      have hpos : 0 < ‖x - y‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-      have hpos' : 0 < δ * ‖x - y‖ := mul_pos hδ hpos
-      linarith
-    exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
-  have hanti : AntilipschitzWith ⟨δ⁻¹, inv_nonneg.mpr hδ.le⟩ D :=
-    AntilipschitzWith.of_le_mul_dist fun x y => by
-      show dist x y ≤ δ⁻¹ * dist (D x) (D y)
-      rw [dist_eq_norm, dist_eq_norm]
-      have hle := hD (x - y)
-      rw [map_sub] at hle
-      calc ‖x - y‖ = δ⁻¹ * (δ * ‖x - y‖) := by
-            rw [← mul_assoc, inv_mul_cancel₀ hδ.ne', one_mul]
-        _ ≤ δ⁻¹ * ‖D x - D y‖ := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hδ.le)
+  obtain ⟨_K, hanti⟩ :=
+    (antilipschitzWith_iff_exists_mul_le_norm (f := D)).mpr ⟨δ, hδ, hD⟩
+  have hinj : Function.Injective D := hanti.injective
+  obtain ⟨_KAdj, hantiAdj⟩ :=
+    (antilipschitzWith_iff_exists_mul_le_norm (f := ContinuousLinearMap.adjoint D)).mpr
+      ⟨δ, hδ, hDadj⟩
+  have hinjAdj : Function.Injective (ContinuousLinearMap.adjoint D) := hantiAdj.injective
   have hclosed : IsClosed (↑D.range : Set E) :=
     hanti.isClosed_range D.uniformContinuous
   have horth : D.rangeᗮ = ⊥ := by
