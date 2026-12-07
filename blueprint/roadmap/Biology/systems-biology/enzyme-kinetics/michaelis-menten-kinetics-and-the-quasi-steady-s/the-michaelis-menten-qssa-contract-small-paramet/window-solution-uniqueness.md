@@ -19,17 +19,6 @@ because the global solution is itself a
 [window solution on every window](is-solution-on-2.md). This identifies a window solution with an
 independently supplied global solution; uniqueness alone does not prove global existence for arbitrary real data.
 
-## Depends on
-
-- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
-- [Solution of the Michaelis–Menten mass-action system](../is-solution.md)
-
-## Proof depends on
-
-- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
-- [A global solution solves the system on every window](is-solution-on-2.md)
-- [Tube bootstrap for perturbed trajectories](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/tube-bootstrap.md)
-
 ## Expansion
 
 Write $x = (s, c)$ and $F(x) = (-k_1 (e_0 - c) s + k_b c,\ k_1 (e_0 - c) s - (k_b + k_2) c)$, an
@@ -43,6 +32,17 @@ claim is the initial condition.
 The window form matters for the QSSA contract, whose solutions are assumed only on
 $[0, t_S T]$: the global estimates of the substrate and of the complex apply to a window solution only
 after this identification.
+
+Statement prerequisites:
+
+- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
+- [Solution of the Michaelis–Menten mass-action system](../is-solution.md)
+
+Proof prerequisites:
+
+- [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
+- [A global solution solves the system on every window](is-solution-on-2.md)
+- [Tube bootstrap for perturbed trajectories](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/tube-bootstrap.md)
 
 ## Sources
 
