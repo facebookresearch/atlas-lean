@@ -8,7 +8,7 @@
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../total-search-problems/tfnp.md)
 
 ## Sources
 

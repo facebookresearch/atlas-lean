@@ -26,10 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingTotalCompletionDefs
 
 @[expose] public section
 
@@ -48,7 +45,7 @@ completed); and an integer bound `K`. QUESTION: is there a feasible schedule who
 completion time `Σ_i C_i` is at most `K`, where `C_i` is the completion time of job `i`?
 
 This is `P|prec;p_i=1|ΣC_i` in the three-field notation. The instance data are those of
-PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingWanted`, the same
+PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingDefs`, the same
 machines, unit jobs and precedence relation with a common deadline in place of the bound on
 `Σ_i C_i`), reused unchanged: the job lengths (all `1`), `m`, the listed pairs `(t, t')` with
 `t` preceding `t'`, and a last number, here the bound `K`. Its well-formedness is reused as
@@ -66,23 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some schedule on `m` identical machines that obeys the precedence constraints has total
-completion time `Σ_t (σ(t) + l(t))` at most `K`. -/
-def PrecedenceConstrainedSchedulingTotalCompletionFeasible
-    (i : PrecedenceConstrainedSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ, (∀ u, (running i σ u).card ≤ i.2.1) ∧
-    (∀ t t', Prec i t t' → σ t + taskLength i t ≤ σ t') ∧
-    (∑ t, (σ t + taskLength i t)) ≤ i.2.2.2
-
-open Classical in
-/-- `P|prec;p_i=1|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def precedenceConstrainedSchedulingTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceConstrainedSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingTotalCompletionFeasible i)
-  | none => false
 
 /-- **PRECEDENCE CONSTRAINED SCHEDULING with total completion time (`P|prec;p_i=1|ΣC_i`) belongs
 to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

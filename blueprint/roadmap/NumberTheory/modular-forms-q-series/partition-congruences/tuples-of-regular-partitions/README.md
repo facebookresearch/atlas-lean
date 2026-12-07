@@ -23,6 +23,7 @@
 - [Gauss's theta identity for the Euler products](q-euler-product-square-theta-identity.md)
 - [The theta identity for the second Euler product](q-euler-product-two-square-identity.md)
 - [Iterated prime-power congruence for Euler products](q-euler-product-iterated-prime-power-con.md)
+- [Fourth powers of Euler products modulo four](map-q-euler-product-pow-mul-four-zmod-fo.md)
 - [Parity of triples of 2-regular partitions](triple-two-odd-iff-triangular.md)
 - [Prime-power congruences for $k$-tuples of $\ell$-regular partitions](k-tuple-regular-partition-prime-power-co.md)
 - [Regular tripartition counts](regular-tripartition-count.md)
