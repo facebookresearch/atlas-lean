@@ -73,7 +73,7 @@ def model {Y : C} (R : InjectiveResolution Y) : CochainComplex.Plus C :=
 theorem model_obj {Y : C} (R : InjectiveResolution Y) :
     (model R).obj = R.cochainComplex := rfl
 
-/-- The native injective-resolution augmentation, as a map of bounded-below complexes. -/
+/-- The injective-resolution augmentation, as a map of bounded-below complexes. -/
 def augmentation {Y : C} (R : InjectiveResolution Y) : single Y ⟶ model R :=
   ObjectProperty.homMk R.ι'
 
@@ -135,7 +135,7 @@ private def modelShortComplexIso (X : C) {Y : C} (R : InjectiveResolution Y) :
       (ComplexShape.next_eq' _ (ComplexShape.up_mk 1 2 rfl))).symm
 
 /-- First cohomology of Hom_C(X,I) for a supplied injective resolution I of Y
-is the actual first Ext group, using the native quotient of resolution cocycles. -/
+is the first Ext group, using the quotient of resolution cocycles. -/
 def modelRawIso (X : C) {Y : C} (R : InjectiveResolution Y) :
     (((homFunctor X).mapHomologicalComplex (.up ℤ)).obj R.cochainComplex).homology 1 ≅
       AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
