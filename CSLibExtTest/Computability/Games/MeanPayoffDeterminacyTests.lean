@@ -13,36 +13,29 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for positional determinacy of mean-payoff games
 
-* A constant sequence has both mean payoffs equal to the constant, and a sequence that differs
-  from a constant one only at time `0` has the same mean payoffs.
-* On the arena with one vertex and one loop of weight `3`, the value given by
-  `exists_positional_optimal` is `3`, and the loop's play meets the threshold `3`.
+* A sequence that differs from a constant one only at time `0` has the same lower mean payoff,
+  and the unbounded sequence `n ↦ n` has the same lower mean payoff as its shifts.
+* On the arena with one vertex and one loop of weight `3`, every value that meets the two
+  conclusions of `exists_positional_optimal` is `3` at the vertex, and the loop's play meets the
+  threshold `3`.
 -/
 
 @[expose] public section
 
 namespace CSLibExtTest.Computability.Games.MeanPayoffDeterminacy
 
-open Cslib.Games MathlibExt.Analysis.FunctionalAnalysis.CesaroOperator
+open Cslib.Games
 
-private theorem cesaroMean_const (c : ℝ) (n : ℕ) : cesaroMean (fun _ => c) n = c := by
-  have h : ((n : ℝ) + 1) ≠ 0 := by positivity
-  simp [cesaroMean]
-  field_simp
-
-theorem meanPayoffInf_const (c : ℝ) : meanPayoffInf (fun _ => c) = c := by
-  simp [meanPayoffInf, cesaroMean_const]
-
-theorem meanPayoffSup_const (c : ℝ) : meanPayoffSup (fun _ => c) = c := by
-  simp [meanPayoffSup, cesaroMean_const]
-
-/-- Changing the first term of a constant sequence changes neither mean payoff. -/
+/-- Changing the first term of a constant sequence does not change its lower mean payoff. -/
 example : meanPayoffInf (fun n => if n = 0 then (5 : ℝ) else 0) = 0 := by
-  have h := meanPayoffInf_shift (ρ := fun n => if n = 0 then (5 : ℝ) else 0) (C := 5)
-    (fun n => by split_ifs <;> norm_num) 1
+  have h := meanPayoffInf_shift (fun n => if n = 0 then (5 : ℝ) else 0) 1
   simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte] at h
   rw [← h, meanPayoffInf_const]
   rfl
+
+/-- Prefix independence holds for unbounded sequences too. -/
+example : meanPayoffInf (fun n => ((n + 3 : ℕ) : ℝ)) = meanPayoffInf (fun n => (n : ℝ)) :=
+  meanPayoffInf_shift (fun n => (n : ℝ)) 3
 
 /-- The arena with one vertex, owned by `.even`, and one loop. -/
 def loop : Arena where
@@ -67,15 +60,27 @@ def loopPlay : loop.Play where
 private theorem consistent_loopPlay {p : Player} (σ : loop.Strategy p) :
     Arena.Consistent σ loopPlay := fun _ _ => rfl
 
-/-- The value of the loop of weight `3` is `3`. -/
-example : ∃ val : loop.Vertex → ℝ, val () = 3 := by
-  obtain ⟨val, σ, τ, -, -, hlow, hup⟩ :=
-    Arena.exists_positional_optimal (A := loop) (fun _ => (3 : ℝ))
+/-- On the loop of weight `3`, every value `val` that meets the two conclusions of
+`exists_positional_optimal`, for some strategies `σ` and `τ`, is `3` at the vertex. -/
+example (val : loop.Vertex → ℝ) (σ : loop.Strategy .even) (τ : loop.Strategy .odd)
+    (hlow : ∀ π : loop.Play, Arena.Consistent σ π →
+      (val π.start : EReal) ≤ meanPayoffInf fun _ => (3 : ℝ))
+    (hup : ∀ π : loop.Play, Arena.Consistent τ π →
+      meanPayoffSup (fun _ => (3 : ℝ)) ≤ val π.start) :
+    val () = 3 := by
   have h1 := hlow loopPlay (consistent_loopPlay σ)
   have h2 := hup loopPlay (consistent_loopPlay τ)
   rw [meanPayoffInf_const] at h1
   rw [meanPayoffSup_const] at h2
-  exact ⟨val, le_antisymm (EReal.coe_le_coe_iff.mp h1) (EReal.coe_le_coe_iff.mp h2)⟩
+  exact le_antisymm (EReal.coe_le_coe_iff.mp h1) (EReal.coe_le_coe_iff.mp h2)
+
+/-- `exists_positional_optimal` applies to the loop of weight `3`. -/
+example : ∃ (val : loop.Vertex → ℝ) (σ : loop.Strategy .even) (τ : loop.Strategy .odd),
+    Arena.IsPositional σ ∧ Arena.IsPositional τ ∧
+      (∀ π : loop.Play, Arena.Consistent σ π →
+        (val π.start : EReal) ≤ meanPayoffInf fun _ => (3 : ℝ)) ∧
+      ∀ π : loop.Play, Arena.Consistent τ π → meanPayoffSup (fun _ => (3 : ℝ)) ≤ val π.start :=
+  Arena.exists_positional_optimal (A := loop) fun _ => (3 : ℝ)
 
 /-- On the loop of weight `3`, the only play meets the threshold `3`. -/
 example : loopPlay ∈ Arena.condition (fun _ => (3 : ℝ)) (meanPayoffAtLeast 3) := by
