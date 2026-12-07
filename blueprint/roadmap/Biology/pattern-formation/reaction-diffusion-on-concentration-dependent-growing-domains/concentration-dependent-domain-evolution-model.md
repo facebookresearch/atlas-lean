@@ -22,13 +22,13 @@ $$\nabla^2_{\Omega(t)}\phi = S(t,u) \ \text{in } \Omega(t), \qquad \phi = 0 \ \t
 
 which together with the concentration equation is a closed system in the Lagrangian frame (for $N = 2$, $H$ and $\mu$ are expressed through $\partial x/\partial X_1$, $\partial x/\partial X_2$). The Dirichlet condition makes the boundary flow normal; normal boundary flow alone would only make $\phi$ constant on each boundary component, possibly with different constants (on an annulus, $\phi = c\log r$ has normal gradient on both circles but different boundary values), so it does not by itself give the closure. Taking $S = S(t)$ recovers prescribed domain growth.
 
-## Depends on
-
-- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
-
 ## Expansion
 
 Reynolds' transport theorem for $\int_{\omega(t)}u\,dx$ over a material subdomain, pulled back to $\Omega(0)$ with Jacobian $\mu$, gives $\partial_t(\mu u) = \mu(D\nabla^2u + f)$; expanding $\partial_t(\mu u)$ yields the dilution term $-u\,\partial_t\log\mu$. In 1D the metric is the scalar $G_{11} = \mu^2$, so the growth law fixes the geometry; in higher dimensions an extra constitutive choice (here a potential flow) is needed to fix the shear part of $G$.
+
+Statement prerequisites:
+
+- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Sources
 
