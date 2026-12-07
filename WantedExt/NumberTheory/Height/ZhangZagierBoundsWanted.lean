@@ -13,6 +13,8 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.Height.ZhangZagier
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumPos
+public import MathlibExt.NumberTheory.Height.ZhangZagierBoundsZhangZagierEssentialMinimumLeDresden2003
 
 @[expose] public section
 
@@ -26,15 +28,6 @@ theorems pending Lean proofs. Decimal notation in these statements denotes exact
 numbers. The source's comments about algorithms converging to the constant and the comparison with
 stable Faltings height are background, not additional bound claims.
 -/
-
-/-- Dresden's 2003 upper bound.
-
-Source: Gregory P. Dresden, “Sums of heights of algebraic numbers,” Math. Comp. 72 (2003),
-no. 243, 1487–1499, Section 7; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
--/
-public theorem_wanted zhangZagierEssentialMinimum_le_dresden2003 :
-    zhangZagierEssentialMinimum ≤ 0.39679
 
 /-- Doche's 2001 upper bound from *On the spectrum of the Zhang-Zagier height*.
 
@@ -63,18 +56,6 @@ teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted zhangZagierEssentialMinimum_le_grinsztajn2026 :
     zhangZagierEssentialMinimum ≤ 0.2536331090204145
-
-/-- Zhang's 1992 strict positivity result, as credited by Zagier (1993).
-
-Source: Shouwu Zhang, “Positive line bundles on arithmetic surfaces,” Ann. of Math. (2)
-136 (1992), no. 3, 569–587, as credited on p. 486 of Don Zagier,
-“Algebraic numbers close to both 0 and 1,” Math. Comp. 61 (1993), no. 203, 485–491, which
-cites Theorems 6.3 and 6.5 of the 1992 preprint (their numbers in the published paper are
-not checked here); also recorded in teorth/optimizationproblems, `constants/82a.md`, which
-cites Zhang's later paper in J. Amer. Math. Soc. 8 (1995).
--/
-public theorem_wanted zhangZagierEssentialMinimum_pos :
-    0 < zhangZagierEssentialMinimum
 
 /-- Zagier's 1993 exact symbolic lower bound.
 

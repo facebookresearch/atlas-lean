@@ -46,48 +46,4 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardCatalanLucasV
 public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaCatalanLucasU
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
-
-
-/-- **Theorem 3** (integer specialization, sign corrected):
-with `a = P`, `b = -Q` (`Q ≠ 0`, as `LucasSequenceParams`
-requires) and `a ^ 2 + 4 b > 0`, near `0`,
-`∑_n H_n F_n x ^ n = -U₅(x)`, where
-`U₅(x) = ((2 - a x) / √(a² + 4b) · log((2 - √(a² + 4b) x - a x) /
-(2 + √(a² + 4b) x - a x)) + x log(1 - a x - b x²)) /
-(2 (1 - a x - b x²))`.
-
-Source: Vladimir V. Kruchinin and Maria Y. Perminova,
-"Identities and Hadamard Product of the Generalized
-Fibonacci, Lucas, Catalan, and Harmonic Numbers",
-Journal of Integer Sequences 28 (2025), Article 25.8.8, Theorem 3 (`jis-2025-25.8.8-thm-3`). As
-printed the
-left factor is `log(x - 1) / (1 - x)`; read as
-`log(1 - x) / (1 - x) = -H(x)` the printed identity is
-`F(x) * (-H(x)) = U₅(x)`, which is stated here. The paper's
-proof claims `∑ H_n F_n x ^ n = U₅(x)`, which is off by the
-sign (for `a = b = 1`, `x = 0.1`: series `0.11943`,
-`U₅ = -0.11943`); the paper's own evaluation
-`∑ H_n F_n / 2 ^ n = 6 log(1 + φ) / √5 + 2 log 2` equals
-`-U₅(1/2)`. The radius `r` is left existential; `a² + 4b > 0`
-keeps the square root real. -/
-theorem_wanted hasSum_harmonic_mul_lucasU
-    (params : MetaMathlibExt.LucasSequenceParams)
-    (hdisc : 0 < params.p ^ 2 - 4 * params.q) :
-    ∃ r > 0, ∀ x : ℝ, |x| < r →
-      HasSum (fun n : ℕ => (harmonic n : ℝ) * (MetaMathlibExt.lucasU params n : ℝ) * x ^ n)
-        (-(((2 - (params.p : ℝ) * x) / Real.sqrt ((params.p : ℝ) ^ 2 - 4 * params.q) *
-              Real.log ((2 - Real.sqrt ((params.p : ℝ) ^ 2 - 4 * params.q) * x -
-                  (params.p : ℝ) * x) /
-                (2 + Real.sqrt ((params.p : ℝ) ^ 2 - 4 * params.q) * x -
-                  (params.p : ℝ) * x)) +
-            x * Real.log (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2)) /
-          (2 * (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2))))
-
-
-end MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
+public import MathlibExt.NumberTheory.Recurrences.HarmonicLucasGeneratingFunction

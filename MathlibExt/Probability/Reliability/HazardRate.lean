@@ -31,6 +31,9 @@ A real random variable `τ`, such as a lifetime or the time of a first event, ha
 * `exists_measurable_hazard`: every hazard rate that is nonnegative and integrable on `[b, T]` is
   the hazard rate on `[b, T]` of a measurable function of an exponential random variable of
   mean `1`.
+* `measureReal_lt_eq_exp_of_constant_hazard`, `hasDerivAt_measureReal_le_of_constant_hazard`: a
+  lifetime with the constant hazard rate `κ` from `T` survives to `t ≥ T` with probability
+  `exp (-κ (t - T))`, and its distribution function has derivative `κ P(τ > t)` at every `t > T`.
 
 The survival function is found with the fundamental theorem of calculus for absolutely continuous
 functions: `t ↦ P(τ > t) * exp (∫ u in b..t, hazard u)` is absolutely continuous on `[b, T]`, with
@@ -231,5 +234,52 @@ theorem exists_measurable_hazard {b T : ℝ} (hbT : b ≤ T) (hnonneg : ∀ u �
   refine intervalIntegral.integral_congr fun u hu => ?_
   rw [uIcc_of_le ht.1] at hu
   simp only [hsurv u ⟨hu.1, hu.2.trans ht.2⟩, hHdef]
+
+/-- **Survival function of a lifetime with a constant hazard rate.** Let `τ` be a measurable real
+random variable under a probability measure `μ`, and let `T` and `κ` be real. Suppose that `τ` has
+the constant hazard rate `κ` from `T`: for every `t ≥ T`, `μ(τ ≤ t) = ∫ u in T..t, κ * μ(τ > u)`.
+Then `μ(τ > t) = exp (-κ (t - T))` for every `t ≥ T`.
+
+Source: derived here, from `measureReal_lt_eq_exp_of_hazard`. -/
+theorem measureReal_lt_eq_exp_of_constant_hazard {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {τ : Ω → ℝ} (hτ : Measurable τ) {T κ : ℝ}
+    (hhaz : ∀ t, T ≤ t → μ.real {ω | τ ω ≤ t} = ∫ u in T..t, κ * μ.real {ω | u < τ ω}) :
+    ∀ t, T ≤ t → μ.real {ω | t < τ ω} = Real.exp (-(κ * (t - T))) := by
+  intro t ht
+  rw [measureReal_lt_eq_exp_of_hazard (hazard := fun _ => κ) hτ ht intervalIntegrable_const
+    (fun s hs => hhaz s hs.1) t ⟨ht, le_rfl⟩, intervalIntegral.integral_const, smul_eq_mul,
+    mul_comm]
+
+/-- **Density of a lifetime with a constant hazard rate.** Let `τ` be a measurable real random
+variable under a probability measure `μ`, and let `T` and `κ` be real. Suppose that `τ` has the
+constant hazard rate `κ` from `T`: for every `t ≥ T`, `μ(τ ≤ t) = ∫ u in T..t, κ * μ(τ > u)`.
+Then at every `t > T` the distribution function `s ↦ μ(τ ≤ s)` has derivative `κ μ(τ > t)`.
+
+Source: derived here, from `measureReal_lt_eq_exp_of_constant_hazard`. -/
+theorem hasDerivAt_measureReal_le_of_constant_hazard {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {τ : Ω → ℝ} (hτ : Measurable τ) {T κ : ℝ}
+    (hhaz : ∀ t, T ≤ t → μ.real {ω | τ ω ≤ t} = ∫ u in T..t, κ * μ.real {ω | u < τ ω}) :
+    ∀ t, T < t → HasDerivAt (fun s => μ.real {ω | τ ω ≤ s}) (κ * μ.real {ω | t < τ ω}) t := by
+  intro t ht
+  have hS := measureReal_lt_eq_exp_of_constant_hazard hτ hhaz
+  have hcompl : ∀ s, μ.real {ω | τ ω ≤ s} = 1 - μ.real {ω | s < τ ω} := by
+    intro s
+    have hset : {ω | s < τ ω} = {ω | τ ω ≤ s}ᶜ := by
+      ext ω
+      simp
+    rw [hset, probReal_compl_eq_one_sub (s := {ω | τ ω ≤ s}) (hτ measurableSet_Iic)]
+    ring
+  have heq : (fun s => μ.real {ω | τ ω ≤ s}) =ᶠ[nhds t]
+      fun s => 1 - Real.exp (-(κ * (s - T))) := by
+    filter_upwards [lt_mem_nhds ht] with s hs
+    rw [hcompl, hS s hs.le]
+  have hd : HasDerivAt (fun s => 1 - Real.exp (-(κ * (s - T))))
+      (κ * Real.exp (-(κ * (t - T)))) t := by
+    have h1 : HasDerivAt (fun s : ℝ => -(κ * (s - T))) (-(κ * 1)) t :=
+      (((hasDerivAt_id' t).sub_const T).const_mul κ).neg
+    convert h1.exp.const_sub 1 using 1
+    ring
+  rw [hS t ht.le]
+  exact hd.congr_of_eventuallyEq heq
 
 end ProbabilityTheory

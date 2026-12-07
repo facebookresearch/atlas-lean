@@ -20,9 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.FlowShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopEqualProcessingDefs
 
 @[expose] public section
 
@@ -43,7 +41,7 @@ the robot take no time; buffers before and after the machines are unlimited. As 
 note (Section 2), `F2;R1|tⱼ|C_max` is then the three-machine flow shop `F3||C_max` in which the
 second machine is the robot: a job is transported after its operation on `M₁` and processed on
 `M₂` after its transport, and the robot, like a machine, handles one job at a time. The question
-is therefore stated through FLOW-SHOP SCHEDULING ([SS15], `FlowShopSchedulingWanted`): `toFlowShop`
+is therefore stated through FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`): `toFlowShop`
 builds the instance with `m = 3` processors `M₁`, robot, `M₂`, job `j` given the task lengths
 `[p₁ⱼ, tⱼ, p₂ⱼ]`, and deadline `D = K`; the makespan is at most `K` iff every task (in
 particular each job's last) ends by `D`. Every decoded instance is well formed (all data, `K`
@@ -60,34 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the processing time `p`, the transport times `tⱼ`, and the bound `K`. -/
-abbrev RobotFlowShopEqualProcessingInstance := ℕ × List ℕ × ℕ
-
-/-- The three-machine flow shop `M₁`, robot, `M₂`: job `j` has task lengths `[p, tⱼ, p]`, and
-the deadline is `K`. -/
-def toFlowShop (i : RobotFlowShopEqualProcessingInstance) :
-    FlowShopScheduling.FlowShopSchedulingInstance :=
-  (3, i.2.1.map (fun t => [i.1, t, i.1]), i.2.2)
-
-/-- Well-formedness: every instance (all data are non-negative integers). -/
-def WellFormed (_ : RobotFlowShopEqualProcessingInstance) : Prop := True
-
-/-- Some schedule of `M₁`, the robot and `M₂` (a flow-shop schedule of `toFlowShop i`) has
-makespan at most `K`. -/
-def RobotFlowShopEqualProcessingFeasible (i : RobotFlowShopEqualProcessingInstance) :
-    Prop :=
-  FlowShopScheduling.FlowShopSchedulingFeasible (toFlowShop i)
-
-open Classical in
-/-- F2;R1|p_ij=p;t_j|C_max as a decision
-problem over bitstrings. -/
-noncomputable def robotFlowShopEqualProcessingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopEqualProcessingInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopEqualProcessingFeasible i)
-  | none => false
 
 /-- **F2;R1|p_ij=p;t_j|C_max belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

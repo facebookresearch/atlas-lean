@@ -60,6 +60,12 @@ Ellipsoidal geodesics, datum transformations and precise grid-to-ground reductio
 - [Local survey observations](local-survey-observations.md)
 - [Lambert cylindrical equal-area capstone](lambert-cylindrical-equal-area.md)
 
+## Differential leveling between benchmarks
+
+- [Differential leveling run between benchmarks](differential-leveling-run.md)
+- [Length-proportional closure adjustment of a leveling run](length-proportional-closure-adjustment.md)
+- [Exercise: reducing and closing a benchmark run](benchmark-run-worked-exercise.md)
+
 ## Sources
 
 - Penn State GEOG 160: [§2.2, Coordinate Systems](https://courses.ems.psu.edu/geog160/node/1914), [§2.4, The Nearly Spherical Earth](https://courses.ems.psu.edu/geog160/node/1915), [§2.3, Map Projections](https://courses.ems.psu.edu/geog160/node/1918), [§4.5, Vector Versus Raster](https://courses.ems.psu.edu/geog160/node/1935), [§5.1, Geospatial Data Quality](https://courses.ems.psu.edu/geog160/node/1922), and [§7.3.2, Spatial Resolution](https://courses.ems.psu.edu/geog160/node/1959).

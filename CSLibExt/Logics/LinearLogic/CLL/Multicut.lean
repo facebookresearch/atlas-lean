@@ -89,6 +89,14 @@ def Proof.questMulticutAx [DecidableEq Atom] {a : Proposition Atom}
     {c : Proposition Atom} {n : ℕ} {Δ : List (Proposition Atom)}
     (h : c ::ₘ ([c⫠] : List (Proposition Atom)) = Multiset.replicate n (ʔ(a⫠)) + Δ) :
     CF⇓((Γ : Sequent Atom) + Δ) := by
+  -- `questMulticutBang`: since every formula of `Γ` is a question mark, the bang rule turns
+  -- `p : CF⇓(a ::ₘ Γ)` into a cut-free proof of `(Γ : Sequent Atom) + Δ'` for any list `Δ'`
+  -- with `(Δ' : Sequent Atom) = {!a}`.
+  let questMulticutBang : ∀ {Δ' : List (Proposition Atom)},
+      (Δ' : Sequent Atom) = ({!a} : Sequent Atom) → CF⇓((Γ : Sequent Atom) + Δ') :=
+    fun hΔ' => (CF.Proof.bang (by simpa using hΓ) p).rwConclusion (by
+      rw [hΔ', Multiset.add_comm]
+      exact (Multiset.singleton_add _ _).symm)
   have hs : Multiset.replicate n (ʔ(a⫠)) + Δ = c ::ₘ ([c⫠] : List (Proposition Atom)) := by
     simpa using h.symm
   rcases Sequent.splitReplicateCons (a := ʔ(a⫠)) hs with hs | hs
@@ -106,10 +114,7 @@ def Proof.questMulticutAx [DecidableEq Atom] {a : Proposition Atom}
         simp [Proposition.dual]
       have hΔbang : (Δ : Sequent Atom) = ({!a} : Sequent Atom) := by
         rw [hΔ, hΔ'zero, hcdual]; rfl
-      let r : CF⇓((!a) ::ₘ (Γ : Sequent Atom)) := CF.Proof.bang (by simpa using hΓ) p
-      exact r.rwConclusion (by
-        rw [hΔbang, Multiset.add_comm]
-        exact (Multiset.singleton_add _ _).symm)
+      exact questMulticutBang hΔbang
   · rcases hs with ⟨Δ₁, hΔ, htail⟩
     have hs₂ : Multiset.replicate n (ʔ(a⫠)) + Δ₁ = c⫠ ::ₘ ([] : List (Proposition Atom)) := by
       simpa using htail.symm
@@ -121,10 +126,7 @@ def Proof.questMulticutAx [DecidableEq Atom] {a : Proposition Atom}
         simpa [Proposition.dual] using this
       have hΔbang : (Δ : Sequent Atom) = ({!a} : Sequent Atom) := by
         rw [hΔ, hΔ₁zero, hc]; rfl
-      let r : CF⇓((!a) ::ₘ (Γ : Sequent Atom)) := CF.Proof.bang (by simpa using hΓ) p
-      exact r.rwConclusion (by
-        rw [hΔbang, Multiset.add_comm]
-        exact (Multiset.singleton_add _ _).symm)
+      exact questMulticutBang hΔbang
     · rcases hs₂ with ⟨Δ₂, hΔ₁, hzero⟩
       have hΔ₂zero : (Δ₂ : Sequent Atom) = 0 := Sequent.eq_zero_of_zero_eq_add hzero
       have hΔpair : (Δ : Sequent Atom) = ({c, c⫠} : Sequent Atom) := by
@@ -141,6 +143,19 @@ def Proof.questMulticut [DecidableEq Atom] (cutSmaller : CutAdmissibleBelow Atom
     (q : CF⇓(Multiset.replicate n (ʔ(a⫠)) + Δ)) : CF⇓((Γ : Sequent Atom) + Δ) :=
   let hΓm : Sequent.allQuest (Γ : Sequent Atom) := by simpa using hΓ
   let haSmall : sizeOf a < sizeOf (!a) := by simp
+  -- `splitHeadResidual`: if `b ::ₘ Θ = Multiset.replicate n (ʔ(a⫠)) + Δ` and `b ≠ ʔ(a⫠)`,
+  -- then `b` lies in the residual list: there is a list `Δ'` with
+  -- `(Δ : Sequent Atom) = b ::ₘ Δ'` and `Θ = Multiset.replicate n (ʔ(a⫠)) + Δ'`.
+  let splitHeadResidual : ∀ {b : Proposition Atom} {Θ : Sequent Atom} {n : ℕ}
+      {Δ : List (Proposition Atom)}, b ≠ ʔ(a⫠) →
+      b ::ₘ Θ = Multiset.replicate n (ʔ(a⫠)) + Δ →
+      {Δ' : List (Proposition Atom) //
+        (Δ : Sequent Atom) = b ::ₘ Δ' ∧
+        Θ = Multiset.replicate n (ʔ(a⫠)) + Δ'} :=
+    fun hb h =>
+      match splitHead h with
+      | .inl ⟨_, _, hbad, _⟩ => (hb hbad).elim
+      | .inr r => r
   let motive : {Θ : Sequent Atom} → {r : Proof Θ} → (hr : r.IsCutFree) → Type u :=
     fun {Θ} {_} _ =>
       ∀ {n : ℕ} {Δ : List (Proposition Atom)},
@@ -153,99 +168,72 @@ def Proof.questMulticut [DecidableEq Atom] (cutSmaller : CutAdmissibleBelow Atom
       /- one -/
       (one := by
         intro n Δ h
-        have hs :
-            Multiset.replicate n (ʔ(a⫠)) + Δ =
-              (1 : Proposition Atom) ::ₘ ([] : List (Proposition Atom)) := h.symm
-        rcases Sequent.splitReplicateCons (a := ʔ(a⫠)) hs with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, hzero⟩
-          have hΔ'zero : (Δ' : Sequent Atom) = 0 := Sequent.eq_zero_of_zero_eq_add hzero
-          have hΔone : (Δ : Sequent Atom) = ({1} : Sequent Atom) := by
-            rw [hΔ, hΔ'zero]; rfl
-          let r : CF⇓((Γ : Sequent Atom) + ({1} : Sequent Atom)) :=
-            CF.Proof.weakenContext hΓ
-              (CF.Proof.one (Atom := Atom))
-          exact r.rwConclusion (by rw [hΔone]))
+        obtain ⟨Δ', hΔ, hzero⟩ := splitHeadResidual (Θ := 0) (by simp) h
+        have hΔ'zero : (Δ' : Sequent Atom) = 0 := Sequent.eq_zero_of_zero_eq_add hzero
+        have hΔone : (Δ : Sequent Atom) = ({1} : Sequent Atom) := by
+          rw [hΔ, hΔ'zero]; rfl
+        let r : CF⇓((Γ : Sequent Atom) + ({1} : Sequent Atom)) :=
+          CF.Proof.weakenContext hΓ
+            (CF.Proof.one (Atom := Atom))
+        exact r.rwConclusion (by rw [hΔone]))
       /- top -/
       (top := by
         intro Θ n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r : CF⇓((⊤ : Proposition Atom) ::ₘ ((Γ : Sequent Atom) + Δ')) :=
-            CF.Proof.top
-          exact r.rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r : CF⇓((⊤ : Proposition Atom) ::ₘ ((Γ : Sequent Atom) + Δ')) :=
+          CF.Proof.top
+        exact r.rwConclusion)
       /- bot -/
       (bot := by
         intro Θ r hr ih n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r' := ih (n := n) (Δ := Δ') htail
-          exact (CF.Proof.bot r').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ih (n := n) (Δ := Δ') htail
+        exact (CF.Proof.bot r').rwConclusion)
       /- parr -/
       (parr := by
         intro c d Θ r hr ih n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r' := ih (n := n) (Δ := c :: d :: Δ') (by grind only [multiset])
-          let r'' : CF⇓(c ::ₘ d ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
-          exact (CF.Proof.parr r'').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ih (n := n) (Δ := c :: d :: Δ') (by grind only [multiset])
+        let r'' : CF⇓(c ::ₘ d ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
+        exact (CF.Proof.parr r'').rwConclusion)
       /- tensor -/
       (tensor := by
         intro c d Θ₁ Θ₂ r s hr hs ihr ihs n Δ h
-        rcases splitHead h with hp | hp
-        · rcases hp with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hp with ⟨Δ', hΔ, htail⟩
-          rcases splitAdd htail with
-            ⟨k, l, Δ₁, Δ₂, hn, h₁, h₂, hres⟩
-          let r' := ihr (n := k) (Δ := c :: Δ₁) (by grind only [multiset])
-          let s' := ihs (n := l) (Δ := d :: Δ₂) (by grind only [multiset])
-          let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ₁)) := r'.rwConclusion
-          let s'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ₂)) := s'.rwConclusion
-          let t := CF.Proof.tensor r'' s''
-          let t' : CF⇓((Γ : Sequent Atom) + Γ + ((c ⊗ d) ::ₘ ((Δ₁ : Sequent Atom) + Δ₂))) :=
-            t.rwConclusion
-          let t'' := CF.Proof.contractContext (Γ := Γ) hΓ t'
-          exact t''.rwConclusion (by rw [← hres, ← hΔ]))
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        rcases splitAdd htail with
+          ⟨k, l, Δ₁, Δ₂, hn, h₁, h₂, hres⟩
+        let r' := ihr (n := k) (Δ := c :: Δ₁) (by grind only [multiset])
+        let s' := ihs (n := l) (Δ := d :: Δ₂) (by grind only [multiset])
+        let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ₁)) := r'.rwConclusion
+        let s'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ₂)) := s'.rwConclusion
+        let t := CF.Proof.tensor r'' s''
+        let t' : CF⇓((Γ : Sequent Atom) + Γ + ((c ⊗ d) ::ₘ ((Δ₁ : Sequent Atom) + Δ₂))) :=
+          t.rwConclusion
+        let t'' := CF.Proof.contractContext (Γ := Γ) hΓ t'
+        exact t''.rwConclusion (by rw [← hres, ← hΔ]))
       /- oplus₁ -/
       (oplus₁ := by
         intro c d Θ r hr ih n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r' := ih (n := n) (Δ := c :: Δ') (by grind only [multiset])
-          let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
-          exact (CF.Proof.oplus₁ (b := d) r'').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ih (n := n) (Δ := c :: Δ') (by grind only [multiset])
+        let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
+        exact (CF.Proof.oplus₁ (b := d) r'').rwConclusion)
       /- oplus₂ -/
       (oplus₂ := by
         intro c d Θ r hr ih n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r' := ih (n := n) (Δ := d :: Δ') (by grind only [multiset])
-          let r'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
-          exact (CF.Proof.oplus₂ (a := c) r'').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ih (n := n) (Δ := d :: Δ') (by grind only [multiset])
+        let r'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
+        exact (CF.Proof.oplus₂ (a := c) r'').rwConclusion)
       /- with -/
       («with» := by
         intro c d Θ r s hr hs ihr ihs n Δ h
-        rcases splitHead h with hp | hp
-        · rcases hp with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hp with ⟨Δ', hΔ, htail⟩
-          let r' := ihr (n := n) (Δ := c :: Δ') (by grind only [multiset])
-          let s' := ihs (n := n) (Δ := d :: Δ') (by grind only [multiset])
-          let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
-          let s'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ')) := s'.rwConclusion
-          exact (CF.Proof.with r'' s'').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ihr (n := n) (Δ := c :: Δ') (by grind only [multiset])
+        let s' := ihs (n := n) (Δ := d :: Δ') (by grind only [multiset])
+        let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
+        let s'' : CF⇓(d ::ₘ ((Γ : Sequent Atom) + Δ')) := s'.rwConclusion
+        exact (CF.Proof.with r'' s'').rwConclusion)
       /- quest -/
       (quest := by
         intro c Θ r hr ih n Δ h
@@ -306,24 +294,21 @@ def Proof.questMulticut [DecidableEq Atom] (cutSmaller : CutAdmissibleBelow Atom
       /- bang -/
       (bang := by
         intro c Θ hΘ r hr ih n Δ h
-        rcases splitHead h with hs | hs
-        · rcases hs with ⟨_, _, hbad, _⟩
-          cases hbad
-        · rcases hs with ⟨Δ', hΔ, htail⟩
-          let r' := ih (n := n) (Δ := c :: Δ') (by grind only [multiset])
-          have hΔ' : Sequent.allQuest (Δ' : Sequent Atom) := by
-            have hq :
-                Sequent.allQuest (Multiset.replicate n (ʔ(a⫠)) +
-                  (Δ' : Sequent Atom)) := by
-              rw [← htail]
-              exact hΘ
-            exact (Sequent.allQuest_add.mp hq).2
-          have hside :
-              Sequent.allQuest ((Γ : Sequent Atom) +
-                (Δ' : Sequent Atom)) :=
-            Sequent.allQuest_add.mpr ⟨hΓm, hΔ'⟩
-          let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
-          exact (CF.Proof.bang hside r'').rwConclusion)
+        obtain ⟨Δ', hΔ, htail⟩ := splitHeadResidual (by simp) h
+        let r' := ih (n := n) (Δ := c :: Δ') (by grind only [multiset])
+        have hΔ' : Sequent.allQuest (Δ' : Sequent Atom) := by
+          have hq :
+              Sequent.allQuest (Multiset.replicate n (ʔ(a⫠)) +
+                (Δ' : Sequent Atom)) := by
+            rw [← htail]
+            exact hΘ
+          exact (Sequent.allQuest_add.mp hq).2
+        have hside :
+            Sequent.allQuest ((Γ : Sequent Atom) +
+              (Δ' : Sequent Atom)) :=
+          Sequent.allQuest_add.mpr ⟨hΓm, hΔ'⟩
+        let r'' : CF⇓(c ::ₘ ((Γ : Sequent Atom) + Δ')) := r'.rwConclusion
+        exact (CF.Proof.bang hside r'').rwConclusion)
       q.property)
       rfl
 
