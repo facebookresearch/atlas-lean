@@ -14,6 +14,7 @@ import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.Category.Ring.Constructions
 import Mathlib.Algebra.DualNumber
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+import Mathlib.Data.Matrix.Basis
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -134,5 +135,63 @@ example :
 example : multiply P ≫ comparison.hom =
     (comparison.hom ⊗ₘ comparison.hom) ≫ diskPullbackMultiply f g :=
   multiply_diskPullbackIso_hom compatible carrierLimit
+
+section MatrixTarget
+
+private abbrev Mat := Matrix (Fin 2) (Fin 2) B
+
+private instance : RingObj (C := Type) Mat := PointwiseRingTest.typeRingObj Mat
+
+private abbrev scalarRing : B →+* Mat := Matrix.scalar (Fin 2)
+private def scalarArrow : B ⟶ Mat := ↾fun x ↦ scalarRing x
+
+private instance : IsRingHom scalarArrow where
+  zero_hom := ConcreteCategory.hom_ext _ _ (fun _ ↦ scalarRing.map_zero)
+  one_hom := ConcreteCategory.hom_ext _ _ (fun _ ↦ scalarRing.map_one)
+  add_hom := ConcreteCategory.hom_ext _ _ (fun x ↦ scalarRing.map_add x.1 x.2)
+  mul_hom := ConcreteCategory.hom_ext _ _ (fun x ↦ scalarRing.map_mul x.1 x.2)
+
+private instance : Mono scalarArrow := by
+  apply (CategoryTheory.mono_iff_injective scalarArrow).2
+  intro x y h
+  have hentry := congrArg (fun m : Mat ↦ m 0 0) h
+  simpa [scalarArrow, scalarRing, Matrix.scalar_apply] using hentry
+
+private abbrev fm := f ≫ scalarArrow
+private abbrev gm := g ≫ scalarArrow
+
+private theorem compatibleMat : p ≫ fm = q ≫ gm := by
+  simpa only [Category.assoc] using congrArg (fun k : P ⟶ B ↦ k ≫ scalarArrow) compatible
+
+private theorem stripScalar (s : PullbackCone fm gm) : s.fst ≫ f = s.snd ≫ g := by
+  apply (cancel_mono scalarArrow).mp
+  simpa only [Category.assoc] using s.condition
+
+private def carrierLimitMat : IsLimit (PullbackCone.mk p q compatibleMat) := by
+  refine PullbackCone.IsLimit.mk _
+    (fun s ↦ PullbackCone.IsLimit.lift carrierLimit s.fst s.snd (stripScalar s)) ?_ ?_ ?_
+  · intro s
+    exact PullbackCone.IsLimit.lift_fst carrierLimit _ _ _
+  · intro s
+    exact PullbackCone.IsLimit.lift_snd carrierLimit _ _ _
+  · intro s m hm₁ hm₂
+    apply PullbackCone.IsLimit.hom_ext carrierLimit
+    · exact hm₁.trans (PullbackCone.IsLimit.lift_fst carrierLimit _ _ _).symm
+    · exact hm₂.trans (PullbackCone.IsLimit.lift_snd carrierLimit _ _ _).symm
+
+example : ¬ ∀ x y : Mat, x * y = y * x := by
+  intro h
+  have hentry := congrArg (fun m : Mat ↦ m 0 0)
+    (h (Matrix.single 0 1 1) (Matrix.single 1 0 1))
+  have hbad : (1 : B) = 0 := by
+    simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.single] using hentry
+  exact (by decide : (1 : B) ≠ 0) hbad
+
+example : multiply P ≫ (diskPullbackIso compatibleMat carrierLimitMat).hom =
+    ((diskPullbackIso compatibleMat carrierLimitMat).hom ⊗ₘ
+      (diskPullbackIso compatibleMat carrierLimitMat).hom) ≫ diskPullbackMultiply fm gm :=
+  multiply_diskPullbackIso_hom compatibleMat carrierLimitMat
+
+end MatrixTarget
 
 end SquareZeroPullbackMultiplicationTest

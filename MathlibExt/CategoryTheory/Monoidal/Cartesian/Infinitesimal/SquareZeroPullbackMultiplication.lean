@@ -13,15 +13,16 @@ public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZ
 /-!
 # Multiplication on the pullback of square-zero disks
 
-The products of the two projected pairs are compatible by naturality of disk multiplication.
-They therefore determine a product on the chosen pullback of disks. For a carrier pullback
-of commutative ring objects the disk comparison intertwines this product with the disk product
-of the pullback ring.
+The products of the two projected pairs are compatible after inclusion into the common target
+ring. They therefore determine a product on the chosen pullback of disks. The two source rings
+are commutative, but the common target need not be. For a supplied commutative carrier pullback,
+the disk comparison intertwines this product with the disk product of the pullback ring.
 -/
 
 public noncomputable section
 
 open CategoryTheory Limits MonoidalCategory
+open CartesianMonoidalCategory (tensorHom_fst_assoc tensorHom_snd_assoc)
 open scoped RingObj CommRingObj
 
 namespace CategoryTheory.firstOrderInfinitesimals
@@ -33,7 +34,7 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
 local notation "HasDisk[" R "]" => HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)
 local notation "D[" R "]" => firstOrderInfinitesimals R
 
-variable {R S A : C} [CommRingObj R] [CommRingObj S] [CommRingObj A]
+variable {R S A : C} [CommRingObj R] [CommRingObj S] [RingObj A]
   [HasDisk[R]] [HasDisk[S]] [HasDisk[A]]
   (f : R ⟶ A) (g : S ⟶ A) [IsRingHom f] [IsRingHom g] [HasPullback (map f) (map g)]
 
@@ -44,7 +45,13 @@ local notation "right" => pullback.snd (map f) (map g)
 /-- The multiplication on the disk pullback pairs the products of its two projections. -/
 def diskPullbackMultiply : Q ⊗ Q ⟶ Q :=
   pullback.lift ((left ⊗ₘ left) ≫ multiply R) ((right ⊗ₘ right) ≫ multiply S) (by
-    simp only [Category.assoc, multiply_map, tensorHom_comp_tensorHom_assoc, pullback.condition])
+    apply firstOrderInfinitesimals.hom_ext
+    have hc : left ≫ ι R ≫ f = right ≫ ι S ≫ g := by
+      have h := congrArg (fun u : Q ⟶ D[A] ↦ u ≫ ι A)
+        (show left ≫ map f = right ≫ map g from pullback.condition)
+      simpa only [Category.assoc, map_ι] using h
+    simp only [Category.assoc, map_ι, multiply_ι_assoc, MonObj.mul_comp, MonObj.comp_mul,
+      tensorHom_fst_assoc, tensorHom_snd_assoc, hc])
 
 /-- The left projection of the product is multiplication of the left projections. -/
 @[reassoc (attr := simp)]
