@@ -6,6 +6,8 @@
 
 - [The gradient of log-sum-exp is the softmax](has-gradient-at-log-sum-exp.md)
 - [Directional derivative of log-sum-exp](has-deriv-at-log-sum-exp-line.md)
+- [Derivative of a softmax mean along a line of scores](has-deriv-at-dot-product-softmax.md)
+- [The softmax along a line of scores is locally Lipschitz](exists-lipschitz-softmax.md)
 
 ## Translation invariance
 
