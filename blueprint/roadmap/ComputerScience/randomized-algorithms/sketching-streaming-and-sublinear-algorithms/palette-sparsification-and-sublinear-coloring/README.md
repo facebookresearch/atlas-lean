@@ -2,6 +2,7 @@
 
 - [Palette sparsification experiment, sampled lists and the conflict graph](palette-sparsification-experiment.md)
 - [The conflict graph of palette sparsification has O(n log^2 n) edges](conflict-graph-has-quasilinear-size.md)
+- [Residual Palette](residual-palette.md)
 - [The (deg + 1)-list-coloring problem (D1LC)](degree-plus-one-list-coloring.md)
 - [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
 - [List sizes inversely proportional to a random rank have average O(log^2 n)](asymmetric-list-sizes-from-random-ranks.md)
