@@ -691,15 +691,18 @@ an agent one of them runs, or a reviewer the maintainers have vetted for it, who
 authored and committed none of its commits and is on no side that did (a person
 and the agents acting for them count as one side), besides every other approval
 this file requires. Preflight takes that approval when its reviewer has write
-access, authored and committed none of the pull request's commits, and approved
-after GitHub received the head (its earliest check suite); with every other check passing, the pull request
-is READY and `--enqueue` queues it. Preflight cannot see sides, so never approve
-a pull request that your own agents worked on. Preflight never takes an approval
-from an app's account (one GitHub marks as a bot) or from an account whose type
-GitHub does not report, or one when a commit's author or committer has no GitHub
-account. It cannot tell an agent's user account from a person's, so nothing it
-checks shows that such an agent's approval names the maintainer who runs it. Such an approval, or one from a reviewer without write access
-whom the maintainers vetted, is a hand check: a maintainer, or an agent a
+access, logs in with an individual account that `main`'s `.github/CODEOWNERS`
+names (GitHub exposes nothing that tells a person's account from an agent's or a
+shared one, and the maintainers curate that file), authored and committed none
+of the pull request's commits, and approved after this commit became the head of
+this pull request; with every other check passing, the pull request is READY and
+`--enqueue` queues it. Preflight cannot see sides, so never approve a pull
+request that your own agents worked on. Preflight never takes an approval from
+an app's account (one GitHub marks as a bot), from an account whose type GitHub
+does not report, from a login that CODEOWNERS does not name, or one when a
+commit's author or committer has no GitHub account. Such an approval, or one
+from a reviewer without write access whom the maintainers vetted, is a hand
+check: a maintainer, or an agent a
 maintainer runs, queues such a pull request by hand, pinned to the approved head
 (its merge box, or `enqueuePullRequest` with `expectedHeadOid`), after checking
 that every automatic check of preflight passes, that every hand check it lists
@@ -710,7 +713,8 @@ Codex change request still blocks. One from an earlier head clears when the
 approval at the exact head says how each of its findings was addressed; it may
 then be dismissed with a note that lists them, and once dismissed it no longer
 blocks. Preflight counts it as standing until it is dismissed, and then lists it as a
-hand check unless its dismissal record says it requested no changes. A Codex change
+hand check unless its dismissal record says it requested no changes, which the
+recorded clearance or the approval at the exact head completes. A Codex change
 request at the exact head is never dismissed, and one dismissed there still
 blocks until the approval this paragraph requires, at a later head, says how
 each of its findings was addressed. A change to this paragraph or its pointers

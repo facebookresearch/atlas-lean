@@ -42,8 +42,8 @@ merged. Each removal restarts every build behind it. The checks, in order:
    - While Codex reviews are off (CODEX_REVIEWS), Codex's approval is neither asked for nor taken: the
      approval that CONTRIBUTING.md (How PRs merge) describes stands in for it. Preflight takes the
      latest review of the head by someone with write access to the repository, from an account that is
-     not a bot, who authored and committed none of the pull request's commits, submitted after GitHub
-     received the head (its earliest check suite). Four approvals are a maintainer's hand check instead,
+     not a bot, who authored and committed none of the pull request's commits, submitted after this commit
+     became the head of the pull request (the earliest check suite on its branch that lists it). Four approvals are a maintainer's hand check instead,
      any one of which completes it: one from a reviewer without write access, whom the maintainers may
      have vetted for it; one from an app's account (one GitHub marks as a bot), whose approval may name the
      maintainer who runs it; one from an account whose type GitHub does not report; and one when a
@@ -53,8 +53,9 @@ merged. Each removal restarts every build behind it. The checks, in order:
      blocks until it is dismissed, and one on the head, dismissed or not, until a new head is pushed. A
      dismissed Codex review of the head blocks only if its dismissal record says it requested changes;
      when no record says it did not, that is a hand check. A dismissed Codex review of an earlier head is a
-     hand check, that the approval says how each of its findings was addressed, unless its record says it
-     requested no changes. Preflight cannot tell an agent's user account from a person's.
+     hand check unless its record says it requested no changes: that the history records its clearance, or
+     that the approval of the head explains each finding still outstanding. An approval with write access
+     is taken as a person's only from an individual login that main's CODEOWNERS names.
 3. Required checks: every check that main's rules require passed on the head, in its latest run,
    reported by the app the rules name. Advisory checks are never waited for; a failed one is a
    warning.
@@ -156,6 +157,7 @@ and main's rules for 10 minutes, which --enqueue reads again.
 from __future__ import annotations
 
 import argparse
+import base64
 import collections
 import contextlib
 import datetime as dt
@@ -203,8 +205,13 @@ SHARED_LOGINS = (CODEX_LOGIN,)
 APP_ACCOUNT = "an app's account (one GitHub marks as a bot)"
 # An account whose type GitHub does not report as a person's (`User`) or an app's (`Bot`): a hand check.
 UNKNOWN_TYPE = "GitHub does not say whether its account is a person's or an app's"
-# When GitHub received the head, from the head's check suites; without it no approval counts as later.
-NO_ARRIVAL = "when GitHub received the head cannot be read"
+# When the head became this pull request's head, from its check suites; without it freshness is a hand check.
+NO_ARRIVAL = "when this commit became the head of the pull request cannot be read"
+# The accounts whose approval with write access is taken as a person's: the individual logins that
+# main's .github/CODEOWNERS names, which the maintainers curate. GitHub exposes no field that tells a
+# person's account from an agent's or a shared one reported as `User`; any other login is a hand check.
+OWNERS_FILE = ".github/CODEOWNERS"
+NOT_OWNER = f"not an individual login in main's {OWNERS_FILE}, so whether its account is a person's is unknown"
 # A commit whose author or committer has no GitHub account: whether the reviewer wrote it is a hand check.
 UNATTRIBUTED = "some of its commits have an author or committer with no GitHub account"
 # What a step asks for once a new head is pushed: a review of that head.
@@ -629,19 +636,34 @@ def dismissed_verdicts(gh: GitHub, number: int, reviews: list[dict]) -> None:
         review["dismissed_from"] = state.lower() if isinstance(state, str) else None
 
 
+def code_owner_logins(gh: GitHub) -> set[str]:
+    """The individual logins (`@login`, not `@org/team`) that main's CODEOWNERS names, lowercased; empty
+    when the file cannot be read, so that no approval is taken as a person's on evidence it cannot read."""
+    try:
+        data = gh.get(f"/repos/{gh.repo}/contents/{OWNERS_FILE}?ref=main")
+        text = base64.b64decode(data.get("content") or "").decode("utf-8")
+    except (Failure, ValueError, UnicodeDecodeError):
+        return set()
+    lines = (line.split("#", 1)[0] for line in text.splitlines())
+    return {token[1:].lower() for line in lines for token in line.split()[1:]
+            if token.startswith("@") and "/" not in token}
+
+
 def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict]) -> dict:
     """While Codex reviews are off, the approval of `head` that stands in for Codex's review
     (CONTRIBUTING.md, How PRs merge), if one does (`approver`), and why each other approval of the head
     does not (`others`, login and reason). It takes the latest approval by someone with write access to
     the repository, from an account that is not a bot, who authored and committed none of the pull
-    request's commits, submitted after GitHub received the head (its earliest check suite). Whether the
+    request's commits, submitted after this commit became the head of this pull request (the earliest check
+    suite on its branch that lists it). Whether the
     maintainers vetted a reviewer without write access, whether an app's approval (an account GitHub marks
     as a bot), or one from an account whose type GitHub does not report, names the maintainer who runs it,
     whether a
     reviewer wrote a commit whose author or committer has no GitHub account, and whether a person's agents
     acted on both sides, are for a maintainer to check by hand (`hand`, login and what to check): any one of
-    them completes it. A workflow's or other shared login never stands in. Preflight cannot tell an agent's
-    user account from a person's. Evidence it cannot read never counts."""
+    them completes it. An approval with write access is taken as a person's only from an individual login
+    that main's CODEOWNERS names; any other login is a hand check. A workflow's or other shared login never
+    stands in. Evidence it cannot read never counts."""
     result: dict = {"approver": None, "others": [], "hand": []}
     if not approvals:
         return result
@@ -661,15 +683,19 @@ def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict])
                if any(not (c.get(role) or {}).get("login") for role in ("author", "committer"))]
     unattributed = (", ".join(short(sha) for sha in unknown[:5]) + (f" and {len(unknown) - 5} more" if len(unknown) > 5
                     else "") + ", whose author or committer has no GitHub account") if unknown else ""
-    # The time GitHub received the head: the earliest of its check suites, which GitHub creates when the
-    # commit arrives. The committer date is the committer's own clock, and a merge made before an approval
-    # but pushed after it carries that approval onto the new head.
+    # When this commit became the head of this pull request: the earliest check suite GitHub created for
+    # it on this pull request's branch (a suite lists the pull requests whose head it is). The committer
+    # date is the committer's own clock, a merge made before an approval but pushed after it carries that
+    # approval onto the new head, and the same commit's suites on another branch say nothing about this one.
     try:
         suites = gh.paged(f"/repos/{gh.repo}/commits/{head}/check-suites", "check_suites", max_pages=3)
     except Failure:
         suites = []
-    arrivals = [parse_time(s.get("created_at")) for s in suites if s.get("head_sha") in (None, head)]
+    arrivals = [parse_time(s.get("created_at")) for s in suites if s.get("head_sha") == head and any(
+        p.get("number") == number and (p.get("head") or {}).get("ref") == s.get("head_branch")
+        and (p.get("head") or {}).get("sha") == head for p in s.get("pull_requests") or [])]
     arrived = min((t for t in arrivals if t), default=None)
+    owners = code_owner_logins(gh)
     for approval in sorted(approvals, key=lambda a: (a.get("submitted_at") or "", a.get("id") or 0), reverse=True):
         login, submitted = approval["login"], parse_time(approval.get("submitted_at"))
         app = approval.get("user_type") == "Bot" or login.endswith("[bot]")
@@ -677,10 +703,13 @@ def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict])
             why = "a workflow's or shared account"
         elif login in authors:
             why = "authored or committed one of its commits"
-        elif not arrived:
+        elif not arrived:  # no record ties the head to this pull request: freshness is a hand check
             why = NO_ARRIVAL
+            result["hand"].append((login, f"that {login} approved after {short(head)} became the head of this pull "
+                                          "request, has write access or was vetted by the maintainers, and authored "
+                                          "and committed none of its commits" + (f", {unattributed}" if unknown else "")))
         elif not submitted or submitted < arrived:
-            why = "approved before GitHub received the head"
+            why = "approved before this commit became the head of the pull request"
         elif app:  # never taken automatically; a named maintainer's app is a hand check
             why = APP_ACCOUNT
             result["hand"].append((login, f"that {login}'s approval names the maintainer who runs it, who has write "
@@ -699,11 +728,14 @@ def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict])
                 why = f"its access to the repository could not be read ({error})"
             else:
                 writes = access.get("role_name") in WRITE_ROLES or access.get("permission") in ("admin", "write")
-                if writes and not unknown:
+                personal = login.lower() in owners
+                if writes and personal and not unknown:
                     result["approver"] = result["approver"] or approval
                     continue
-                why = UNATTRIBUTED if writes else NO_WRITE
-                what = [] if writes else [f"that the maintainers vetted {login} to review it"]
+                why = (UNATTRIBUTED if personal else NOT_OWNER) if writes else NO_WRITE
+                what = ([] if personal else [f"that {login} is a person's own account, or that its approval names the "
+                                             "maintainer who runs it, who authored and committed none of its commits"]) \
+                    if writes else [f"that the maintainers vetted {login} to review it"]
                 if unknown:
                     what.append(f"that {login} authored and committed none of {unattributed}")
                 result["hand"].append((login, " and ".join(what)))
@@ -3815,8 +3847,10 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         hand_texts = [what for _, what in hand]
         dismissal = [f"that Codex's dismissed review {r['id']} of the head did not request changes, as no "
                      "dismissal record says it did not" for r in unknown] + \
-                    [f"that the approval of the head says how each finding of Codex's review {r['id']}, dismissed "
-                     f"on {short(r['commit'])}, was addressed" for r in earlier_dismissed]
+                    [f"for Codex's dismissed review {r['id']} of {short(r['commit'])}, that it requested no changes, "
+                     "that the pull request's history records its clearance under the Codex paragraph (an approval "
+                     "that said how each finding was addressed, then a dismissal that lists them), or that the "
+                     "approval of the head explains each finding still outstanding" for r in earlier_dismissed]
         if approver and not dismissal:
             check("codex", True, f"Codex reviews are off; {approver['login']} approved {short(head)} at "
                   f"{approver['submitted_at']}, which stands in for Codex's review (CONTRIBUTING.md, How PRs merge)")

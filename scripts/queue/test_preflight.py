@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import base64
 import copy
 import datetime as dt
 import http.client
@@ -876,12 +877,19 @@ class GitHubReadTests(unittest.TestCase):
             return {"id": number, "state": "APPROVED", "commit": head, "submitted_at": at, "login": login,
                     "user_type": kind}
 
+        def suite(at: str, number: int = 7000, branch: str = "topic") -> dict:
+            return {"head_sha": head, "head_branch": branch, "created_at": at,
+                    "pull_requests": [{"number": number, "head": {"ref": branch, "sha": head}}]}
+
+        owners = f"/repos/{REPO}/contents/.github/CODEOWNERS?ref=main"
         commits = [commit("a" * 40, "writer", "web-flow", "2026-11-23T15:00:00Z"),
                    commit(head, "writer", "writer", "2026-11-23T16:00:00Z")]  # every identity is known
         suites = f"/repos/{REPO}/commits/{head}/check-suites"
         responses = {f"/repos/{REPO}/pulls/7000/commits": commits,
-                     suites: {"check_suites": [{"head_sha": head, "created_at": "2026-11-23T16:20:00Z"},
-                                               {"head_sha": head, "created_at": "2026-11-23T16:05:00Z"}]},
+                     suites: {"check_suites": [suite("2026-11-23T16:20:00Z"), suite("2026-11-23T16:05:00Z")]},
+                     owners: {"content": base64.b64encode(b"# who reviews\n* @Maintainer @older @reader @team/x\n"
+                                                          b"/scripts/ @writer  # a path rule\n").decode()},
+                     f"/repos/{REPO}/collaborators/robot/permission": {"permission": "write", "role_name": "write"},
                      f"/repos/{REPO}/collaborators/maintainer/permission": {"permission": "admin", "role_name": "admin"},
                      f"/repos/{REPO}/collaborators/older/permission": {"permission": "write", "role_name": "maintain"},
                      f"/repos/{REPO}/collaborators/reader/permission": {"permission": "read", "role_name": "read"}}
@@ -891,14 +899,16 @@ class GitHubReadTests(unittest.TestCase):
                      approval(7, "helper[bot]", "2026-11-23T17:00:00Z", "Bot"),
                      approval(8, "ghost", "2026-11-23T17:00:00Z"),
                      approval(9, "github-actions[bot]", "2026-11-23T17:00:00Z", "Bot"),
-                     approval(10, "machine", "2026-11-23T17:00:00Z", None)]  # GitHub gives no account type
+                     approval(10, "machine", "2026-11-23T17:00:00Z", None),  # GitHub gives no account type
+                     approval(11, "robot", "2026-11-23T17:00:00Z")]  # a `User` with write access, not a code owner
         gh = FakeGitHub(responses)
         result = preflight.stand_in_approval(gh, 7000, head, approvals)
         self.assertEqual(result["approver"]["login"], "maintainer")  # the latest approval it can take
         self.assertEqual(dict(result["others"]), {
             "writer": "authored or committed one of its commits",
             "web-flow": "authored or committed one of its commits",
-            "early": "approved before GitHub received the head",
+            "early": "approved before this commit became the head of the pull request",
+            "robot": preflight.NOT_OWNER,  # write access alone does not show a person's account
             "machine": preflight.UNKNOWN_TYPE,  # never taken automatically
             "reader": preflight.NO_WRITE,
             "helper[bot]": preflight.APP_ACCOUNT,  # never taken automatically
@@ -906,7 +916,8 @@ class GitHubReadTests(unittest.TestCase):
             "ghost": f"its access to the repository could not be read (GET /repos/{REPO}/collaborators/ghost/"
                      "permission: HTTP 404)"})  # evidence it cannot read never counts
         hand = dict(result["hand"])
-        self.assertEqual(set(hand), {"reader", "helper[bot]", "machine"})
+        self.assertEqual(set(hand), {"reader", "helper[bot]", "machine", "robot"})
+        self.assertTrue(hand["robot"].startswith("that robot is a person's own account, or that its approval names"))
         self.assertTrue(hand["machine"].startswith("that machine is a person, or that its approval names the maintainer"))
         self.assertEqual(hand["reader"], "that the maintainers vetted reader to review it")
         self.assertTrue(hand["helper[bot]"].startswith("that helper[bot]'s approval names the maintainer who runs it"))
@@ -914,15 +925,29 @@ class GitHubReadTests(unittest.TestCase):
         self.assertNotIn(f"/repos/{REPO}/collaborators/helper%5Bbot%5D/permission", gh.calls)
         self.assertNotIn(f"/repos/{REPO}/collaborators/machine/permission", gh.calls)
         # A head committed before an approval but pushed after it: the approval is of an earlier head.
-        late = {suites: {"check_suites": [{"head_sha": head, "created_at": "2026-11-23T17:30:00Z"}]}}
+        late = {suites: {"check_suites": [suite("2026-11-23T17:30:00Z")]}}
         result = preflight.stand_in_approval(FakeGitHub(dict(responses, **late)), 7000, head, approvals[:2])
         self.assertIsNone(result["approver"])
-        self.assertEqual({why for _, why in result["others"]}, {"approved before GitHub received the head"})
-        for missing in ({suites: {"check_suites": []}}, {}):  # when it arrived cannot be read: none is taken
+        self.assertEqual({why for _, why in result["others"]},
+                         {"approved before this commit became the head of the pull request"})
+        # The same commit's earlier suite on another pull request's branch says nothing about this one.
+        other = {suites: {"check_suites": [suite("2026-11-23T16:05:00Z", 7001, "elsewhere"),
+                                           suite("2026-11-23T17:30:00Z")]}}
+        result = preflight.stand_in_approval(FakeGitHub(dict(responses, **other)), 7000, head, approvals[:2])
+        self.assertIsNone(result["approver"])
+        for missing in ({suites: {"check_suites": [suite("2026-11-23T16:05:00Z", 7001, "elsewhere")]}},
+                        {suites: {"check_suites": []}}, {}):  # nothing ties the head to it: a hand check
             answers = dict(responses, **missing) if missing else {k: v for k, v in responses.items() if k != suites}
             result = preflight.stand_in_approval(FakeGitHub(answers), 7000, head, approvals[:2])
             self.assertIsNone(result["approver"])
             self.assertEqual({why for _, why in result["others"]}, {preflight.NO_ARRIVAL})
+            self.assertTrue(dict(result["hand"])["maintainer"].startswith(
+                "that maintainer approved after 1111111111 became the head of this pull request"))
+        # CODEOWNERS cannot be read: no login is taken as a person's.
+        result = preflight.stand_in_approval(FakeGitHub({k: v for k, v in responses.items() if k != owners}), 7000,
+                                             head, approvals[:2])
+        self.assertIsNone(result["approver"])
+        self.assertEqual({why for _, why in result["others"]}, {preflight.NOT_OWNER})
         # An author or committer with no GitHub account: independence of it is a hand check, never a pass.
         unknown = [commits[0], commit(head, "writer", None, "2026-11-23T16:00:00Z")]
         gh = FakeGitHub(dict(responses, **{f"/repos/{REPO}/pulls/7000/commits": unknown}))
@@ -3744,7 +3769,10 @@ class GitTests(unittest.TestCase):
              "commit": {"committer": {"date": "2026-11-23T15:00:00Z"}}}]
         gh.responses[f"/repos/{REPO}/collaborators/maintainer/permission"] = {"permission": "write", "role_name": "write"}
         gh.responses[f"/repos/{REPO}/commits/{self.head}/check-suites"] = {"check_suites": [
-            {"head_sha": self.head, "created_at": "2026-11-23T15:05:00Z"}]}  # when GitHub received the head
+            {"head_sha": self.head, "head_branch": "topic", "created_at": "2026-11-23T15:05:00Z",
+             "pull_requests": [{"number": 6650, "head": {"ref": "topic", "sha": self.head}}]}]}
+        gh.responses[f"/repos/{REPO}/contents/.github/CODEOWNERS?ref=main"] = {
+            "content": base64.b64encode(b"* @maintainer @VivienCabannes\n").decode()}
         real = preflight.workflow_jobs
         for codex_reviews in (True, False):
             read_at = []
@@ -4011,12 +4039,12 @@ class EvaluateTests(unittest.TestCase):
         facts["reviews"]["codex_latest"].update(state="DISMISSED", dismissed_from="changes_requested")
         result = preflight.evaluate(facts, NOW)  # dismissed on its head: the approval must say how it was addressed
         failed = next(c for c in result["checks"] if c["name"] == "codex")
-        self.assertIn("says how each finding of Codex's review 8, dismissed on 9999999999, was addressed",
-                      failed["hand_check"])
+        self.assertIn("for Codex's dismissed review 8 of 9999999999, that it requested no changes, that the pull "
+                      "request's history records its clearance", failed["hand_check"])
         self.assertTrue(result["next"].startswith("only hand checks remain"))
         self.assertFalse(preflight.enqueue(enqueue_github(), result)["ok"])
         facts["reviews"]["codex_latest"]["dismissed_from"] = None  # what it was cannot be read: the same
-        self.assertIn("review 8, dismissed on", self.failed(facts)["codex"]["hand_check"])
+        self.assertIn("dismissed review 8 of 9999999999", self.failed(facts)["codex"]["hand_check"])
         facts["reviews"]["codex_latest"]["dismissed_from"] = "approved"  # a dismissed approval no longer counts
         self.assertNotIn("codex", self.failed(facts))
         facts["reviews"]["codex_latest"].update(state="APPROVED")
@@ -4043,8 +4071,10 @@ class EvaluateTests(unittest.TestCase):
         failed = next(c for c in result["checks"] if c["name"] == "codex")
         self.assertEqual(failed["hand_check"], "one of these approvals: vetted's, that the maintainers vetted vetted "
                          "to review it, or stranger's, that the maintainers vetted stranger to review it, which then "
-                         "stands in for Codex's review; and that the approval of the head says how each finding of "
-                         "Codex's review 7, dismissed on 9999999999, was addressed")
+                         "stands in for Codex's review; and for Codex's dismissed review 7 of 9999999999, that it "
+                         "requested no changes, that the pull request's history records its clearance under the Codex "
+                         "paragraph (an approval that said how each finding was addressed, then a dismissal that lists "
+                         "them), or that the approval of the head explains each finding still outstanding")
         self.assertFalse(preflight.enqueue(enqueue_github(), result)["ok"])
         stale = ready_facts(mergeable=False)  # steps after a push ask for a new approval, not for Codex
         self.assertIn("ask for a new approval of the head", self.failed(stale)["state"]["next"])
