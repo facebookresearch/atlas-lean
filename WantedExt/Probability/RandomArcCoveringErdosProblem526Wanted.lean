@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.RandomArcCoveringErdosProblem526Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #526, https://www.erdosproblems.com/526 (status
-SOLVED). UnsolvedMath record UM-30006918 (`EP-526`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006918 (`EP-526`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The circle has length `1` (`AddCircle 1`), as the thresholds `aₙ = (1 ± c)/n` on erdosproblems.com
 require. Shepp's condition is for non-increasing lengths below `1`; the covering event does not
