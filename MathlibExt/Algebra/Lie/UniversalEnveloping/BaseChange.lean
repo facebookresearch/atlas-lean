@@ -22,7 +22,7 @@ public import Mathlib.RingTheory.TensorProduct.Maps
 # Scalar extension of enveloping bialgebras
 
 Let S be a commutative R-algebra and L any R-Lie algebra. Put U = U_R(L), SL = S ⊗[R] L, B = S
-⊗[R] U and V = U_S(SL). The coefficient tensor of the Lie inclusion sends s ⊗ x to s ⊗ ι_R(x),
+⊗[R] U and V = U_S(SL). The coefficient tensor of the canonical Lie map sends s ⊗ x to s ⊗ ι_R(x),
 which is primitive in the S-bialgebra B.
 
 The forward algebra comparison Φ : B → V sends s ⊗ ι_R(x) to ι_S(s ⊗ x). Its inverse Ψ : V → B
@@ -99,7 +99,7 @@ private theorem tensor_ι_lie (z z' : SL) :
     ψ.toLinearMap z * ψ.toLinearMap z' - ψ.toLinearMap z' * ψ.toLinearMap z at h
   simpa only [hψ] using h
 
-/-- Primitive-valued coefficient extension of the Lie inclusion.
+/-- Primitive-valued coefficient extension of the canonical Lie map.
 
 For U = U_R(L) and B = S ⊗[R] U, the S-linear extension of ι_R sends S ⊗[R] L into the
 primitive Lie subalgebra of B. It gives an S-Lie map with value s ⊗ x ↦ s ⊗ ι_R(x). -/
