@@ -36665,7 +36665,7 @@
 "Cslib.Distributed.TokenRing.Legit": "362aa1aba7e413ea",
 "Cslib.Distributed.TokenRing.PiecewiseLegal": "8f7e1fb2859fb06c",
 "Cslib.Distributed.TokenRing.Step": "2f6b0f7be2056afc",
-"Cslib.Distributed.TokenRing.central_daemon_lts": "b72a5f2313a1821b",
+"Cslib.Distributed.TokenRing.central_daemon_lts": "3c7517df128c9617",
 "Cslib.Distributed.TokenRing.exists_piecewiseLegal_of_steps": "eef77092848b3268",
 "Cslib.Distributed.TokenRing.exists_privileged": "54687422eea646bc",
 "Cslib.Distributed.TokenRing.legit_at_quadratic_bound": "09b253d67346a259",
