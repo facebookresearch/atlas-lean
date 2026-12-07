@@ -47,17 +47,28 @@ private def digits {A : Type*} (k : ℕ) (s : ℕ → List A × A) : List ℕ :=
 private theorem dtWord_eq_reverse {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
     dtWord η s k = ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten := rfl
 
+/-- Mapping `f` over the reverse of `List.range n` equals mapping `i ↦ f (n - 1 - i)` over
+`List.range n`. -/
+private theorem map_reverse_range {B : Type*} (n : ℕ) (f : ℕ → B) :
+    (List.range n).reverse.map f = (List.range n).map fun i => f (n - 1 - i) := by
+  simp only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
+    Nat.zero_add]
+
+/-- For `p ≤ k`, mapping `j ↦ g (j + (k - p))` over the reverse of `List.range p` equals
+mapping `i ↦ g (k - 1 - i)` over `List.range p`. -/
+private theorem map_top_block {B : Type*} {k p : ℕ} (hpk : p ≤ k) (g : ℕ → B) :
+    (List.range p).reverse.map (fun j => g (j + (k - p))) =
+      (List.range p).map fun i => g (k - 1 - i) := by
+  rw [map_reverse_range]
+  apply List.map_congr_left
+  intro i hi
+  have := List.mem_range.mp hi
+  rw [show p - 1 - i + (k - p) = k - 1 - i by omega]
+
 private theorem take_digits {A : Type*} {k p : ℕ} (hpk : p ≤ k) (s : ℕ → List A × A) :
     (digits k s).take p = digits p (fun j => s (j + (k - p))) := by
-  simp only [digits, List.range_eq_range', List.reverse_range', List.map_map,
-    Function.comp_def, Nat.zero_add]
-  simp only [← List.range_eq_range']
-  apply List.ext_getElem
-  · simp [Nat.min_eq_left hpk]
-  · intro i hi hj
-    have hip : i < p := by simpa using hj
-    simp only [List.getElem_take, List.getElem_map, List.getElem_range]
-    rw [show p - 1 - i + (k - p) = k - 1 - i by omega]
+  rw [digits, digits, map_reverse_range, ← List.map_take, List.take_range, Nat.min_eq_left hpk]
+  exact (map_top_block hpk fun j => (s j).1.length).symm
 
 private theorem digits_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k)
     (s : ℕ → List A × A) {v : List ℕ} (hv : v.length = p) :
@@ -76,9 +87,8 @@ private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitutio
       simp only [List.getElem_map, List.getElem_reverse, List.length_range, List.getElem_range,
         d, List.getElem?_eq_getElem hrev, Option.getD_some]
       simp only [show v.length - 1 - (v.length - 1 - i) = i by omega]
-  have hr : (List.range v.length).map (fun i => d (v.length - 1 - i)) = v := by
-    simpa only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
-      Nat.zero_add] using hlist
+  have hr : (List.range v.length).map (fun i => d (v.length - 1 - i)) = v :=
+    (map_reverse_range v.length d).symm.trans hlist
   obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η hη v.length hv a d
     (by rwa [hr])
   refine ⟨s, hs, ?_⟩
@@ -93,29 +103,16 @@ private theorem run_digits {A : Type*} (η : A → List A) (hη : IsSubstitution
     (substitutionAutomaton η a (digits k s)).isSome := by
   have hr := substitutionAutomaton_admissibleSequence η hη k hk a s hs 0 hk
   have hrun : substitutionAutomaton η a (digits k s) = some (s 0).2 := by
-    simpa only [digits, List.range_eq_range', List.reverse_range', List.map_map,
-      Function.comp_def, Nat.zero_add, Nat.sub_zero] using hr
+    simpa only [digits, map_reverse_range, Nat.sub_zero] using hr
   rw [hrun]
   rfl
 
 private theorem zero_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k) (s : ℕ → List A × A) :
     List.replicate p 0 <+: digits k s ↔
       ((List.range p).map fun i => (s (k - 1 - i)).1).flatten = [] := by
-  rw [List.prefix_iff_eq_take, List.length_replicate, take_digits hpk, eq_comm]
-  have htop : ((List.range p).reverse.map fun j => (s (j + (k - p))).1) =
-      (List.range p).map (fun i => (s (k - 1 - i)).1) := by
-    simp only [List.range_eq_range', List.reverse_range', List.map_map, Function.comp_def,
-      Nat.zero_add]
-    simp only [← List.range_eq_range']
-    apply List.map_congr_left
-    intro i hi
-    have := List.mem_range.mp hi
-    rw [show p - 1 - i + (k - p) = k - 1 - i by omega]
-  have hd : digits p (fun j => s (j + (k - p))) =
-      ((List.range p).map fun i => (s (k - 1 - i)).1).map List.length := by
-    rw [← htop, List.map_map]
-    rfl
-  simp only [hd, List.eq_replicate_iff, List.length_map, List.length_range,
+  rw [List.prefix_iff_eq_take, List.length_replicate, take_digits hpk, eq_comm, digits,
+    map_top_block hpk fun j => (s j).1.length]
+  simp only [List.eq_replicate_iff, List.length_map, List.length_range,
     true_and, List.flatten_eq_nil_iff, List.forall_mem_map, List.length_eq_zero_iff]
 
 private theorem morphIterate_nonempty {A : Type*} (η : A → List A) (hη : IsNonErasing η)

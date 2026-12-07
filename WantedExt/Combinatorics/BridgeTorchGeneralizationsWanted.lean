@@ -24,6 +24,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Combinatorics.BridgeTorchParityInterpolation
 public import MathlibExt.Combinatorics.BridgeTorchReturnInequality
 public import MathlibExt.Combinatorics.BridgeTorchStar
+public import MathlibExt.Combinatorics.BridgeTorchThreeClosedForm
 public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
 public import MathlibExt.Combinatorics.BridgeTorchThreeLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
@@ -85,18 +86,6 @@ theorem forwardCrossings_returnCrossings_rightBank_example :
       returnCrossings ([{1, 2}, {1}, {1, 3}, {1}, {1, 4}] : List (Finset ℕ)) = [{1}, {1}] ∧
       rightBank 4 [{1, 2}, {1}] = {2} := by
   decide
-
-/-- **Closed form for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$ people
-with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For every
-$n \ge 7$,
-$$T_3(n) = \frac{n^2}{6} + 2n - \frac{181}{36} + \frac{(-1)^n}{4} - \frac{2}{9}\cos(2n\pi/3).$$
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Theorem 20 (`jis-2026-26.5.6-thm-20`). -/
-public theorem_wanted bridgeTime_three_closed_form (n : ℕ) (hn : 7 ≤ n) :
-    (bridgeTime 3 n : ℝ) = (n : ℝ) ^ 2 / 6 + 2 * n - 181 / 36 + (-1 : ℝ) ^ n / 4 -
-      2 / 9 * Real.cos (2 * n * Real.pi / 3)
 
 
 /-- **A one-trip admissible bag for three people.** The multiset whose only member is the set
