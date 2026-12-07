@@ -189473,6 +189473,8 @@
 "WantedExt.Biology.ForcedLinearRecurrencePeriodicOrbitWanted.forced_linear_recurrence_periodic_orbit": "c1bb29c88e0a1b4e",
 "WantedExt.Biology.ForcedLinearRecurrencePeriodicOrbitWanted.monodromy": "b138872939933307",
 "WantedExt.Biology.ForcedLinearRecurrencePeriodicOrbitWanted.transMat": "566e0eecca8a437d",
+"WantedExt.Biology.ForcedNeuralOscillatorChainWanted.forcedNeuralOscillatorChain": "dfaaebfd9b13fa7d",
+"WantedExt.Biology.ForcedNeuralOscillatorChainWanted.predecessor": "358bbc055c11d477",
 "WantedExt.Biology.FordAlphaCherryPitchforkWanted.ford_alpha_cov_sign": "a40841a554d35440",
 "WantedExt.Biology.FordAlphaCherryPitchforkWanted.ford_alpha_joint_limit_law": "a6419cb296876b5b",
 "WantedExt.Biology.FordAlphaCherryPitchforkWanted.ford_alpha_pitchfork_cherry_ratio": "63116864a3ce26e7",
