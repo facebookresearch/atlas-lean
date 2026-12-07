@@ -123,7 +123,7 @@ theorem reproductionNumber_bad {σ pg pb γg γb : ℝ} (hpg : pg ≠ 0) (hγg :
 noncomputable def sisField (γ R I : ℝ) : ℝ := γ * (R * (1 - I) * I - I)
 
 /-- **Monomorphic SIS prevalence.** `(1 - 1/R)_+ = max(1 - 1/R, 0)` for a reproduction number `R`,
-with `1 / 0 = 0`, so the value is `1` at `R = 0`; it exceeds `1` for `R < 0`.
+with `1 / 0 = 0`, so the value is `1` at `R = 0`.
 
 Source: introduced here, for the equilibrium prevalence of an SIS contagion in a monomorphic
 population of D. B. Cooney, D. H. Morris, S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social
@@ -383,8 +383,7 @@ theorem monomorphicUtility_lt_of_ne_optimalSociality {α c R : ℝ} (hα0 : 0 < 
 /-! ### Rare mutants and adaptive dynamics -/
 
 /-- **Prevalence of a rare mutant.** `R_m Λ / (1 + R_m Λ)` for `Λ = (1 - 1/R_r)_+`
-(`monomorphicPrevalence`), with `x / 0 = 0`; for `R_r ≥ 1` this is
-`R_m (R_r - 1) / (R_m (R_r - 1) + R_r)`.
+(`monomorphicPrevalence`), with `x / 0 = 0`.
 
 Source: introduced here, for the equilibrium prevalence of the good contagion among rare mutants
 with reproduction number `R_m` in a resident population with reproduction number `R_r` of
@@ -395,8 +394,7 @@ noncomputable def rareMutantPrevalence (Rm Rr : ℝ) : ℝ :=
   Rm * monomorphicPrevalence Rr / (1 + Rm * monomorphicPrevalence Rr)
 
 /-- **Susceptible fraction of a rare mutant.** `1 / (1 + c R_m Λ)` for
-`Λ = (1 - 1/(c R_r))_+` (`monomorphicPrevalence`), with `x / 0 = 0`; for `c R_r ≥ 1` this is
-`R_r / (R_m (c R_r - 1) + R_r)`.
+`Λ = (1 - 1/(c R_r))_+` (`monomorphicPrevalence`), with `x / 0 = 0`.
 
 Source: introduced here, for the equilibrium fraction susceptible to the bad contagion among rare
 mutants with good-contagion reproduction number `R_m` in a resident population with reproduction
@@ -420,7 +418,7 @@ noncomputable def rareMutantUtility (α c Rm Rr : ℝ) : ℝ :=
 
 /-- **Selection gradient of sociality.** The derivative at `R_m = R_r` of
 `R_m ↦ log (rareMutantUtility α c R_m R_r)`, read as `0` where that derivative does not exist, with
-`log 0 = 0`; so it is `0` for `0 < R_r ≤ 1` when `α > 0`, where the mutant utility vanishes.
+`log 0 = 0`.
 
 Source: introduced here, for the local selection gradient of D. B. Cooney, D. H. Morris,
 S. A. Levin, D. I. Rubenstein and P. Romanczuk, "Social dilemmas of sociality due to beneficial and

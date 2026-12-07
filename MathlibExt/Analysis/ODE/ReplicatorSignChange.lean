@@ -53,8 +53,7 @@ variable {G : ℝ → ℝ} {x : ℝ → ℝ}
 
 /-- **Solutions of a two-strategy replicator equation stay in `(0, 1)`.** Let `G : ℝ → ℝ` satisfy
 `|G| ≤ 1`. A solution of `x' = x (1 - x) G(x)` on `[0, ∞)` with `x(0) ∈ (0, 1)` has
-`x(t) ∈ (0, 1)` for every `t ≥ 0`. No continuity of `G` is needed: `x e^t` and `(1 - x) e^t`
-are nondecreasing while `x ∈ (0, 1)`.
+`x(t) ∈ (0, 1)` for every `t ≥ 0`.
 
 Source: derived here. -/
 theorem mem_Ioo_of_replicator (hGb : ∀ y, |G y| ≤ 1)
@@ -266,7 +265,7 @@ private theorem tendsto_of_replicator_le (hGb : ∀ y, |G y| ≤ 1) (hGc : Conti
 /-- **Two-strategy replicator equation with one sign change.** Let `G : ℝ → ℝ` satisfy `|G| ≤ 1`,
 be continuous on `(0, 1)`, positive on `(0, a)` and negative on `(a, 1)` for some `a ∈ [0, 1]`.
 Every solution of `x' = x (1 - x) G(x)` on `[0, ∞)` with `x(0) ∈ (0, 1)` satisfies
-`|x(t) - a| ≤ |x(0) - a|` for `t ≥ 0` and tends to `a`. Solutions need not be unique.
+`|x(t) - a| ≤ |x(0) - a|` for `t ≥ 0` and tends to `a`.
 
 Source: derived here. -/
 theorem tendsto_of_replicator (hGb : ∀ y, |G y| ≤ 1) (hGc : ContinuousOn G (Ioo 0 1))
