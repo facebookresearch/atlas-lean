@@ -198,7 +198,8 @@ private theorem eval_all_ones_kingFlatPOPBelowGF_one_coeff_four :
   change PowerSeries.coeff 4 f = 1
   omega
 
--- Positive nonzero test for `kingFlatPOPBelowGF_zero_eq`: 2 king permutations of length 4 avoid P_1.
+-- Positive nonzero test for `kingFlatPOPBelowGF_zero_eq`: 2 king permutations
+-- of length 4 avoid P_1.
 example :
     MvPolynomial.eval (fun _ : Fin 4 => (1 : ℤ))
       (PowerSeries.coeff 4 (kingFlatPOPBelowGF 0)) = 2 :=
