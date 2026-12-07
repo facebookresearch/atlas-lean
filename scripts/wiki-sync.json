@@ -189895,6 +189895,7 @@
 "WantedExt.Biology.LinearDeterminacyWanted.linearSpeed": "51ff92ae150b4c1d",
 "WantedExt.Biology.LinearDeterminacyWanted.linear_determinacy": "a8037fa1a0038313",
 "WantedExt.Biology.LinearDeterminacyWanted.modeMatrix": "a4f375eb0a826414",
+"WantedExt.Biology.LinearHebbianWanted.linear_hebbian_solution_growth_and_alignment": "c62cb30c116c8e34",
 "WantedExt.Biology.LinearMixedInhibitionWanted.HasNoInhibition": "701b290f7c48dcd7",
 "WantedExt.Biology.LinearMixedInhibitionWanted.IsCompetitive": "65dfdec407edb8cd",
 "WantedExt.Biology.LinearMixedInhibitionWanted.IsMixed": "1f12644559fb8440",
