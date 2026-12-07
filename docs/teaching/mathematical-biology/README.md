@@ -8,6 +8,10 @@ The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading
 - [Graduate: condition on the generation](../../../blueprint/roadmap/Biology/population-genetics/reading-allele-counts/graduate.md)
 - [Reuse and gaps by unit](population-genetics.md#reuse-and-gaps-by-unit)
 
+## Computational omics courses
+
+Start with [feature-count matrices and sampling units](../../../blueprint/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/computational-omics/undergraduate.md), or enter at [estimands and identifiability](../../../blueprint/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/computational-omics/graduate.md). The [reuse and formalization ledger](../computational-omics.md) distinguishes checked results from exercises and empirical questions.
+
 ## Population, inference and dynamics
 
 - [Bioinformatics](../../../blueprint/roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md) (100).

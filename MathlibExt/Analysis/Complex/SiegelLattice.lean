@@ -71,22 +71,12 @@ noncomputable def columns {g : ℕ} (E F : Matrix (Fin g) (Fin g) ℂ) :
 private theorem sum_smul_transpose_real {g : ℕ}
     (M : Matrix (Fin g) (Fin g) ℂ) (a : Fin g → ℝ) :
     (∑ j, a j • Mᵀ j) = M *ᵥ (fun j => (a j : ℂ)) := by
-  funext i
-  rw [Finset.sum_apply, Matrix.mulVec]
-  simp only [Matrix.transpose_apply, Pi.smul_apply, dotProduct]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Complex.real_smul, mul_comm]
+  simp only [Matrix.mulVec_eq_sum, op_smul_eq_smul, Complex.coe_smul]
 
 private theorem sum_zsmul_transpose_int {g : ℕ}
     (M : Matrix (Fin g) (Fin g) ℂ) (m : Fin g → ℤ) :
     (∑ j, m j • Mᵀ j) = M *ᵥ (fun j => ((m j : ℤ) : ℂ)) := by
-  funext i
-  rw [Finset.sum_apply, Matrix.mulVec]
-  simp only [Matrix.transpose_apply, Pi.smul_apply, dotProduct]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [zsmul_eq_mul, mul_comm]
+  simp only [Matrix.mulVec_eq_sum, op_smul_eq_smul, Int.cast_smul_eq_zsmul]
 
 private theorem mem_closure_columns_iff {g : ℕ}
     (E F : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → ℂ) :
@@ -94,99 +84,15 @@ private theorem mem_closure_columns_iff {g : ℕ}
       ∃ m n : Fin g → ℤ,
         z = E *ᵥ (fun j => ((m j : ℤ) : ℂ)) +
           F *ᵥ (fun j => ((n j : ℤ) : ℂ)) := by
+  rw [← Submodule.span_int_eq_addSubgroupClosure, Submodule.mem_toAddSubgroup,
+    Submodule.mem_span_range_iff_exists_fun]
+  simp only [Fin.sum_univ_add, columns, Fin.append_left, Fin.append_right,
+    sum_zsmul_transpose_int]
   constructor
-  · intro hz
-    induction hz using AddSubgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨k, hk⟩ := hx
-      rw [← hk]
-      induction k using Fin.addCases with
-      | left j =>
-        refine ⟨Pi.single j 1, 0, ?_⟩
-        simp only [columns, Fin.append_left]
-        have hcol : Eᵀ j =
-            E *ᵥ (fun k => (((Pi.single j (1 : ℤ) : Fin g → ℤ) k : ℤ) : ℂ)) := by
-          funext i
-          rw [Matrix.mulVec, dotProduct]
-          rw [Finset.sum_eq_single j]
-          · simp
-          · intro b _ hb
-            simp [Pi.single_eq_of_ne hb]
-          · simp
-        rw [hcol]
-        have hz : F *ᵥ (fun _ : Fin g => (0 : ℂ)) = 0 := Matrix.mulVec_zero _
-        simp [hz]
-      | right j =>
-        refine ⟨0, Pi.single j 1, ?_⟩
-        simp only [columns, Fin.append_right]
-        have hcol : Fᵀ j =
-            F *ᵥ (fun k => (((Pi.single j (1 : ℤ) : Fin g → ℤ) k : ℤ) : ℂ)) := by
-          funext i
-          rw [Matrix.mulVec, dotProduct]
-          rw [Finset.sum_eq_single j]
-          · simp
-          · intro b _ hb
-            simp [Pi.single_eq_of_ne hb]
-          · simp
-        rw [hcol]
-        have hz : E *ᵥ (fun _ : Fin g => (0 : ℂ)) = 0 := Matrix.mulVec_zero _
-        simp [hz]
-    | zero => exact ⟨0, 0, by funext i; simp [Matrix.mulVec, dotProduct]⟩
-    | add x y _ _ hx hy =>
-      obtain ⟨m₁, n₁, rfl⟩ := hx
-      obtain ⟨m₂, n₂, rfl⟩ := hy
-      refine ⟨m₁ + m₂, n₁ + n₂, ?_⟩
-      have hE : E *ᵥ (fun j => (((m₁ + m₂) j : ℤ) : ℂ)) =
-          E *ᵥ (fun j => ((m₁ j : ℤ) : ℂ)) +
-            E *ᵥ (fun j => ((m₂ j : ℤ) : ℂ)) := by
-        rw [← Matrix.mulVec_add]
-        congr 1
-        funext j
-        simp
-      have hF : F *ᵥ (fun j => (((n₁ + n₂) j : ℤ) : ℂ)) =
-          F *ᵥ (fun j => ((n₁ j : ℤ) : ℂ)) +
-            F *ᵥ (fun j => ((n₂ j : ℤ) : ℂ)) := by
-        rw [← Matrix.mulVec_add]
-        congr 1
-        funext j
-        simp
-      rw [hE, hF]
-      abel
-    | neg x _ hx =>
-      obtain ⟨m, n, rfl⟩ := hx
-      refine ⟨-m, -n, ?_⟩
-      have hE : E *ᵥ (fun j => (((-m) j : ℤ) : ℂ)) =
-          -(E *ᵥ (fun j => ((m j : ℤ) : ℂ))) := by
-        rw [← Matrix.mulVec_neg]
-        congr 1
-        funext j
-        simp
-      have hF : F *ᵥ (fun j => (((-n) j : ℤ) : ℂ)) =
-          -(F *ᵥ (fun j => ((n j : ℤ) : ℂ))) := by
-        rw [← Matrix.mulVec_neg]
-        congr 1
-        funext j
-        simp
-      rw [hE, hF, neg_add]
+  · rintro ⟨c, rfl⟩
+    exact ⟨fun j => c (Fin.castAdd g j), fun j => c (Fin.natAdd g j), rfl⟩
   · rintro ⟨m, n, rfl⟩
-    have hmem : ∀ (M : Matrix (Fin g) (Fin g) ℂ) (m : Fin g → ℤ)
-        (side : Fin g → Fin (g + g)),
-        (∀ j, columns E F (side j) = Mᵀ j) →
-        M *ᵥ (fun j => ((m j : ℤ) : ℂ)) ∈
-          AddSubgroup.closure (Set.range (columns E F)) := by
-      intro M m side hside
-      rw [← sum_zsmul_transpose_int]
-      apply AddSubgroup.sum_mem
-      intro j _
-      rw [← hside j]
-      exact AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure
-        (show columns E F (side j) ∈
-          Set.range (columns E F) from ⟨side j, rfl⟩)) (m j)
-    have hE := hmem E m (Fin.castAdd g) (fun j => by
-      simp [columns])
-    have hF := hmem F n (Fin.natAdd g) (fun j => by
-      simp only [columns, Fin.append_right])
-    exact AddSubgroup.add_mem _ hE hF
+    exact ⟨Fin.append m n, by simp only [Fin.append_left, Fin.append_right]⟩
 
 private theorem im_mulVec_realCast {g : ℕ} (M : Matrix (Fin g) (Fin g) ℂ)
     (v : Fin g → ℝ) (i : Fin g) :
