@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightMulAddSix
 
 /-!
 # Congruences modulo powers of 2 for 2-regular partitions with designated summands
@@ -45,6 +46,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve`.
 `oddDesignatedSummandsCount_two_pow_mul_four_mul_add_three` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoPowMulFourMulAddThree`.
+`oddDesignatedSummandsCount_eight_mul_add_six` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightMulAddSix`.
 -/
 
 open PowerSeries
@@ -131,16 +134,6 @@ public theorem_wanted oddDesignatedSummandsCount_four_dissection_mod_four (n : �
     coeff n (𝔣 6 ^ 2 * PowerSeries.mk (fun k => oddDesignatedSummandsCount (4 * k))) ≡
       coeff n (𝔣 2 ^ 6 + X * 𝔣 6 ^ 2 * 𝔣 12 ^ 2) [ZMOD 4] ∧
     oddDesignatedSummandsCount (4 * n + 2) ≡ coeff n (2 * 𝔣 2 ^ 3 * 𝔣 6) [ZMOD 4]
-
-/-- **$PD_2(8n+6)$ is divisible by 4.** Let $PD_2(n)$ be the number of partitions of $n$ with
-designated summands in which every part is odd. For every $n \ge 0$,
-$PD_2(8n + 6) \equiv 0 \pmod 4$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Corollary 2
-(`integers-2024-A16-cor-2`). -/
-public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_six (n : ℕ) :
-    oddDesignatedSummandsCount (8 * n + 6) ≡ 0 [ZMOD 4]
 
 /-- **$PD_2(8n)$ and $PD_2(8n+4)$ modulo 4.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring
 of integer power series in $q$, and let $PD_2(n)$ be the number of partitions of $n$ with
