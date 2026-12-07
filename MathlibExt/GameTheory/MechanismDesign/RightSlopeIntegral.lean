@@ -16,10 +16,18 @@ import Mathlib.Tactic.Positivity
 
 /-! # Concave curves on `(0, 1]` are integrals of their right derivatives
 
-A function `g` concave on `(0, 1]` and nonnegative there has a right derivative
-`rightSlope g` on `(0, 1)` that is integrable on `(0, 1]`, a finite limit `limitAtZero g` at
-`0+`, and `g s = limitAtZero g + ∫_0^s rightSlope g` for `s ∈ (0, 1)`; at `s = 1`, where a
-concave function may drop, `g 1 ≤ limitAtZero g + ∫_0^1 rightSlope g`.
+Let `g` be concave on `(0, 1]`. On `(0, 1)` it has the right derivative
+`rightSlope g x = derivWithin g (Ioi x) x`, which is antitone there, and
+`∫_a^b rightSlope g = g b - g a` for `0 < a ≤ b < 1`. If `g` is also nonnegative on `(0, 1]`,
+then `rightSlope g` is integrable on `(0, 1]`, the number
+`limitAtZero g = g (1 / 2) - ∫_0^{1/2} rightSlope g` is the limit of `g` at `0+`
+(`tendsto_limitAtZero`), and `g s = limitAtZero g + ∫_0^s rightSlope g` for `s ∈ (0, 1)`. At
+`s = 1`, where a concave function may drop, only `g 1 ≤ limitAtZero g + ∫_0^1 rightSlope g` holds,
+and it can be strict.
+
+`limitAtZero g` is defined for every `g`, but without these hypotheses it need not be the limit of
+`g` at `0+`: a curve equal to `1` on `(0, 1/4)` and to `0` from `1/4` on has right derivative `0`
+on `(0, 1)`, so its `limitAtZero` is `0` while the curve tends to `1`.
 -/
 
 @[expose] public section
@@ -33,8 +41,9 @@ section ConcaveFTC
 
 variable {g : ℝ → ℝ}
 
-/-- The value at `0+` of a curve, defined through its right derivative; see
-`tendsto_limitAtZero`. -/
+/-- The number `g (1 / 2) - ∫_0^{1/2} rightSlope g`, defined for every `g`. For `g` concave and
+nonnegative on `(0, 1]` it is the limit of `g` at `0+` (`tendsto_limitAtZero`); for other `g` it
+need not be. -/
 noncomputable def limitAtZero (g : ℝ → ℝ) : ℝ :=
   g (1 / 2) - ∫ q in (0 : ℝ)..(1 / 2), rightSlope g q
 
@@ -61,7 +70,8 @@ private theorem continuousOn_Ioo_of_concave (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1
   have := hg.continuousOn_interior
   rwa [interior_Ioc] at this
 
-/-- Fundamental theorem of calculus inside `(0, 1)`. -/
+/-- **Fundamental theorem of calculus inside `(0, 1)`.** For `g` concave on `(0, 1]` and
+`0 < a ≤ b < 1`, `∫_a^b rightSlope g = g b - g a`. -/
 theorem integral_rightSlope_eq (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g) {a b : ℝ} (ha : 0 < a)
     (hab : a ≤ b) (hb : b < 1) : ∫ q in a..b, rightSlope g q = g b - g a := by
   have hsub : Icc a b ⊆ Ioo 0 1 := fun x hx => ⟨by linarith [hx.1], by linarith [hx.2]⟩
@@ -79,9 +89,10 @@ theorem intervalIntegrable_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g) {
   exact (antitoneOn_rightSlope_Ioo hg).mono fun x hx =>
     ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
-/-- On `[a, b] ∋ 1/2` inside `(0, 1)`, the total variation of `g` is at most
-`2 g(1/2) + 2 |g'(1/2)|`: the derivative lies above its value at `1/2` to the left and below
-it to the right. -/
+/-- For `g` concave and nonnegative on `(0, 1]` and `0 < a ≤ 1/2 ≤ b < 1`,
+`∫_a^b |rightSlope g| ≤ 2 g (1/2) + 2 |rightSlope g (1/2)|`, a bound that does not depend on `a`
+or `b`: the slope is at least its value at `1/2` to the left of `1/2` and at most that value to
+the right. -/
 theorem integral_abs_rightSlope_le (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) {a b : ℝ} (ha : 0 < a) (ha2 : a ≤ 1 / 2)
     (hb2 : 1 / 2 ≤ b) (hb : b < 1) :
@@ -136,7 +147,7 @@ theorem integral_abs_rightSlope_le (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
   have hgb := hnn b ⟨by linarith, hb.le⟩
   linarith
 
-/-- The right derivative of a nonnegative concave curve is integrable on `(0, 1]`. -/
+/-- For `g` concave and nonnegative on `(0, 1]`, `rightSlope g` is integrable on `(0, 1]`. -/
 theorem integrableOn_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) : IntegrableOn (rightSlope g) (Ioc 0 1) := by
   set a : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 3)
@@ -171,7 +182,9 @@ theorem intervalIntegrable_rightSlope_zero (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1)
   (intervalIntegrable_iff_integrableOn_Ioc_of_le hs0).2
     ((integrableOn_rightSlope hg hnn).mono_set (Ioc_subset_Ioc_right hs1))
 
-/-- **Integral representation inside `(0, 1)`.** -/
+/-- **Integral representation inside `(0, 1)`.** For `g` concave and nonnegative on `(0, 1]` and
+`0 < s < 1`, `g s = limitAtZero g + ∫_0^s rightSlope g`. At `s = 1` only the inequality
+`le_limitAtZero_add_integral_one` holds. -/
 theorem eq_limitAtZero_add_integral (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     g s = limitAtZero g + ∫ q in (0 : ℝ)..s, rightSlope g q := by
@@ -189,7 +202,8 @@ theorem eq_limitAtZero_add_integral (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
   rw [← intervalIntegral.integral_add_adjacent_intervals h1 h2, hmid, limitAtZero]
   ring
 
-/-- The primitive of the right derivative is continuous on `[0, 1]`. -/
+/-- For `g` concave and nonnegative on `(0, 1]`, the primitive `s ↦ ∫_0^s rightSlope g` is
+continuous on `[0, 1]`. -/
 theorem continuousOn_primitive_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) :
     ContinuousOn (fun s => ∫ q in (0 : ℝ)..s, rightSlope g q) (Icc 0 1) := by
@@ -200,7 +214,8 @@ theorem continuousOn_primitive_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) 
       exact integrableOn_rightSlope hg hnn)
   rwa [uIcc_of_le zero_le_one] at h
 
-/-- **`limitAtZero g` is the limit of `g` at `0+`.** -/
+/-- **`limitAtZero g` is the limit of `g` at `0+`** for `g` concave and nonnegative on
+`(0, 1]`. -/
 theorem tendsto_limitAtZero (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) : Tendsto g (𝓝[>] 0) (𝓝 (limitAtZero g)) := by
   have hc := (continuousOn_primitive_rightSlope hg hnn) 0 ⟨le_rfl, zero_le_one⟩
@@ -216,14 +231,16 @@ theorem tendsto_limitAtZero (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
   rw [add_zero] at this
   exact this.congr' hev
 
-/-- The limit at `0+` of a nonnegative curve is nonnegative. -/
+/-- For `g` concave and nonnegative on `(0, 1]`, `0 ≤ limitAtZero g`. -/
 theorem limitAtZero_nonneg (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) : 0 ≤ limitAtZero g :=
   ge_of_tendsto (tendsto_limitAtZero hg hnn) (by
     filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with s hs using hnn s ⟨hs.1, hs.2.le⟩)
 
-/-- **At the right endpoint** a concave curve can only drop:
-`g 1 ≤ limitAtZero g + ∫_0^1 rightSlope g`. -/
+/-- **At the right endpoint, an inequality.** For `g` concave and nonnegative on `(0, 1]`,
+`g 1 ≤ limitAtZero g + ∫_0^1 rightSlope g`. A concave curve can drop at `1`, and then the
+inequality is strict: for the curve equal to `1` on `(0, 1)` and `0` at `1`, the left side is `0`
+and the right side `1`. -/
 theorem le_limitAtZero_add_integral_one (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) :
     g 1 ≤ limitAtZero g + ∫ q in (0 : ℝ)..1, rightSlope g q := by

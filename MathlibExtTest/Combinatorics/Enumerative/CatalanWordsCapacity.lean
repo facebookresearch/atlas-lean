@@ -135,6 +135,33 @@ private def noBasin (w : List ℕ) : Bool := (List.range w.length).all fun i =>
   let a := w[i]?.getD 0
   (w.take i).all (fun b => decide (b ≤ a)) || (w.drop (i + 1)).all (fun b => decide (b ≤ a))
 
+-- Generate smooth words independently by appending positive letters within one of the last.
+private def smallSmoothWords : ℕ → List (List ℕ)
+  | 0 => [[]]
+  | n + 1 => (smallSmoothWords n).flatMap fun w =>
+      match w.getLast? with
+      | none => [[1]]
+      | some a => ((List.range (a + 1)).filter fun b => a ≤ b + 2).map fun b => w ++ [b + 1]
+
+private def smallSmoothZeroCounts (n : ℕ) : ℕ × ℕ :=
+  let ws := (smallSmoothWords n).filter noBasin
+  (ws.length, (ws.filter fun w => w.getLast? == some 1).length)
+
+#guard [1, 2, 3, 5].map smallSmoothZeroCounts == [(1, 1), (2, 1), (5, 2), (28, 8)]
+
+example : (capacityDist (smoothWords 1)).eval 0 = 1 ∧ (smoothCapacityDist 1 1).eval 0 = 1 ∧
+    (capacityDist (smoothWords 2)).eval 0 = 2 ∧ (smoothCapacityDist 2 1).eval 0 = 1 := by
+  obtain ⟨h2, h1, _, ht2, ht1⟩ := smoothWords_zero_capacity_count (n := 2) (hn := by decide)
+  exact ⟨ht1, h1, ht2, h2.trans (by decide)⟩
+
+example : (capacityDist (smoothWords 3)).eval 0 = 5 ∧ (smoothCapacityDist 3 1).eval 0 = 2 := by
+  have h := smoothWords_zero_capacity_count (n := 3) (hn := by decide)
+  exact ⟨(h.2.2.1 (by decide)).trans (by decide), h.1.trans (by decide)⟩
+
+example : (capacityDist (smoothWords 5)).eval 0 = 28 ∧ (smoothCapacityDist 5 1).eval 0 = 8 := by
+  have h := smoothWords_zero_capacity_count (n := 5) (hn := by decide)
+  exact ⟨(h.2.2.1 (by decide)).trans (by decide), h.1.trans (by decide)⟩
+
 private def capacityZeroWords (n : ℕ) : List (List ℕ) := (smallCatalanWords n).filter noBasin
 
 private theorem counts_four :
