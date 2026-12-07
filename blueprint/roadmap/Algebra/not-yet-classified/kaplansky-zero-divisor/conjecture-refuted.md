@@ -1,8 +1,8 @@
-# Conjecture refuted
+# Negation of Kaplansky's zero divisor conjecture
 
-**The negation of `conjecture`, as a statement:** there are a field `K` and a group `G` in which
-`g ^ n = 1` with `0 < n` forces `g = 1`, such that `MonoidAlgebra K G` has nonzero elements `a` and
-`b` with `a * b = 0`.
+The negation of `conjecture`, as a statement:
+there are a field `K` and a group `G` in which `g ^ n = 1` with `0 < n` forces `g = 1`, such that
+`MonoidAlgebra K G` has nonzero elements `a` and `b` with `a * b = 0`.
 
 Gardam (2021; arXiv v4, §1) writes that "Three long-standing open problems on the group rings of
 torsion-free groups are commonly attributed to Kaplansky: the unit conjecture, the zero divisor

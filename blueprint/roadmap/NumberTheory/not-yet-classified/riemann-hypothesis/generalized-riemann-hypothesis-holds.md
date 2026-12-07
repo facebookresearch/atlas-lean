@@ -4,4 +4,4 @@ The generalized Riemann hypothesis for Dirichlet $L$-functions states that every
 
 Source: NIST Digital Library of
 Mathematical Functions, section 25.15, Dirichlet L-functions, functional equation and zeros,
-https://dlmf.nist.gov/25.15.
+https://dlmf.nist.gov/25.15; E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J. Carlson, A. Jaffe and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108, https://www.claymath.org/library/monographs/MPPc.pdf.

@@ -1,10 +1,11 @@
-# Conjecture refuted
+# Negation of the conjecture that every countable group is sofic
 
-**The negation of `conjecture`, as a statement:** there is a countable group `G` with `¬ IsSofic G`,
-that is, there are a finite set `F` of elements of `G` and a real `ε > 0` such that for no `k : ℕ`
-is there a map `φ : G → Equiv.Perm (Fin (k + 1))` with `φ 1` at normalized Hamming distance less
-than `ε` from `1`, `φ (g * h)` at distance less than `ε` from `φ g * φ h` for all `g` and `h` in
-`F`, and `φ g` and `φ h` at distance more than `1 - ε` for all distinct `g` and `h` in `F`.
+The negation of `conjecture`, as
+a statement: there is a countable group `G` with `¬ IsSofic G`, that is, there are a finite set `F`
+of elements of `G` and a real `ε > 0` such that for no `k : ℕ` is there a map
+`φ : G → Equiv.Perm (Fin (k + 1))` with `φ 1` at normalized Hamming distance less than `ε` from `1`,
+`φ (g * h)` at distance less than `ε` from `φ g * φ h` for all `g` and `h` in `F`, and `φ g` and
+`φ h` at distance more than `1 - ε` for all distinct `g` and `h` in `F`.
 
 Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "no example of a non-surjunctive
 group, not even of a non-sofic group, has been found up to now". The unrefereed preprint OpenAI,
