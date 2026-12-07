@@ -62,7 +62,7 @@ namespace MathlibExt.GroupTheory.BaumslagGroupGermsFaithfulKourovka17Problem99Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.99 (A. Yu. Olshanskii). UnsolvedMath
-record UM-00701401 (`KOU-17.99`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701401 (`KOU-17.99`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The representation is written on words: an element `w` of the free group on `a, b` acts by the
 composite of `x ↦ 2x`, `x ↦ x/2`, `x ↦ 2^x`, `x ↦ log₂ x` along its reduced word, the first letter

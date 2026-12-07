@@ -164,3 +164,5 @@
 - [Assignment-level containment is answer-set containment](contained-iff-answers-subset.md)
 
 - [Mem answers](mem-answers.md)
+
+- [Database Active Domain](database-active-domain.md)
