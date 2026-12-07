@@ -52,9 +52,6 @@ The source writes Eq. (14) as `P(n) = φ e^(-ωn) / n`, with the multipliers of 
 `exp (∑ λⱼ hⱼ - 1)`: the `ω` here is its `e^(-ω)`, `λ₁` here is its `ω`, and the mean equation
 rewrites its parameter equations after Eq. (14).
 
-This is the countably infinite, weighted counterpart of
-`Chemistry.FiniteEnsembles.shannonEntropy_le_shannonEntropy_boltzmannProb`.
-
 The source does not prove that `ω` is unique, that the log-series is the global and only
 maximizer, or that the relative entropy series converges absolutely for every abundance
 distribution with finite mean.

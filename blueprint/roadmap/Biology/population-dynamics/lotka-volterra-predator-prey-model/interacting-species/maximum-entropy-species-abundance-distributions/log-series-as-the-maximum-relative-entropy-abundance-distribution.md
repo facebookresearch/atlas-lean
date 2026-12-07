@@ -1,37 +1,26 @@
 # Log-series as the maximum relative entropy abundance distribution
 
-**Setting.** Let $P(n)$, $n = 1,2,\dots$, be the species abundance distribution: the probability that a species present in the community has $n$ individuals. Given a prior $P_\pi(n)$, the relative entropy of $P$ is
+**Setting.** A species abundance distribution is a sequence $P(n) \ge 0$, $n = 1, 2, \dots$, with $\sum_n P(n) = 1$, where $P(n)$ is the probability that a species present in the community has $n$ individuals; its mean abundance is $\bar n = \sum_n n\,P(n)$. For a scale $c > 0$, its relative entropy with respect to the improper Jeffreys reference $P_\pi(n) = c/n$ is
 
-$$\Delta H[P] = -\sum_{n \ge 1} P(n)\log\frac{P(n)}{P_\pi(n)} .$$
+$$\Delta H_c[P] = -\sum_{n \ge 1} P(n)\log\frac{P(n)}{c/n},$$
 
-Constraints have the form $\sum_n P(n)\,h_j(n) = z_j$ for $j = 0,\dots,J-1$, with $h_0 \equiv 1$, $z_0 = 1$ (normalization).
+with $0 \log 0 = 0$.
 
-**Maximum relative entropy.** The maximizer of $\Delta H$ under these constraints is the Gibbs form
+**Theorem (log-series).** For every $\bar n > 1$ there is a unique $\omega \in (0, 1)$ with
 
-$$P(n) = P_\pi(n)\exp\Big(-\sum_{j}\lambda_j h_j(n)\Big),$$
+$$\bar n = \frac{-\omega}{(1-\omega)\log(1-\omega)},$$
 
-with Lagrange multipliers $\lambda_j$ fixed by the constraints.
+and $\omega = e^{-\lambda_1}$ for some $\lambda_1 > 0$. Fisher's log-series
 
-**Scale-invariant prior.** If organisms are randomly placed (more generally, if each species' abundance in a subarea is negative binomial with any clumping parameter), the only abundance distribution that is unchanged by changing the sampled area, and thus carries no information about spatial scale, is
+$$P(n) = \phi\,\frac{\omega^n}{n}, \qquad \phi = \frac{-1}{\log(1-\omega)},$$
 
-$$P_\pi(n) \propto \frac{1}{n},$$
+is a species abundance distribution with mean abundance $\bar n$. For every $c > 0$, the series defining $\Delta H_c[Q]$ converges absolutely for every species abundance distribution $Q$ with mean abundance $\bar n$, and $\Delta H_c[Q] \le \Delta H_c[P]$, with equality only for $Q = P$.
 
-the discrete Jeffreys prior, uniform in $\log n$.
+## Remarks
 
-**Theorem (log-series).** With $P_\pi(n) \propto 1/n$ and the two constraints $h_0 = 1$ and $h_1(n) = n$ (fixed mean abundance $\bar n > 1$), the maximum relative entropy SAD is Fisher's log-series
-
-$$P(n) = \phi\,\frac{\omega^n}{n}, \qquad 0 < \omega < 1, \quad \phi = \frac{-1}{\log(1-\omega)},$$
-
-where $\omega = e^{-\lambda_1}$ is determined by $\bar n = \dfrac{-\omega}{(1-\omega)\log(1-\omega)}$.
-
-## Proof depends on
-
-- [The Boltzmann distribution maximizes entropy at fixed mean energy](../../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy-le-shannon-entropy-boltz.md)
-
-## Expansion
-
-Treating each of $S$ species as completely idiosyncratic makes the community-level abundance vector a product of independent identically distributed draws, so the counts $s_n$ of species with abundance $n$ are multinomial; maximizing that multinomial probability with Stirling's approximation is maximizing $\Delta H$. Substituting $P_\pi \propto 1/n$ and $h_1 = n$ into the Gibbs form gives $P(n) \propto e^{-\lambda_1 n}/n$, and normalization gives $\phi$ via $\sum_{n\ge1}\omega^n/n = -\log(1-\omega)$. Adding $h_2(n) = \log n$ gives $P(n) \propto n^{-1-\lambda_2}e^{-\lambda_1 n}$, and adding both $\log n$ and $(\log n)^2$ gives a discretized log-normal-type tail. The log-series is thus reached without the demographic assumptions of neutral theory, as the least informative SAD consistent with a fixed mean.
+The source's claims beyond the statement above. "The distribution {P(n)} that maximizes ΔH while satisfying J constraints can be readily found using Lagrange's operator" (Eqs. (12)–(13)). "Only for this distribution spatial scale does not affect abundance, and abundance gives no information about spatial scale" (Eq. (7); Appendix B, Theorems 1–2).
 
 ## Sources
 
-- S. Pueyo, F. He, T. Zillio, "The maximum entropy formalism and the idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007) 1017–1028, Eqs. (7)–(16) and Appendix B, <https://doi.org/10.1111/j.1461-0248.2007.01096.x>, PMCID PMC2121135.
+- S. Pueyo, F. He, T. Zillio, "The maximum entropy formalism and the idiosyncratic theory of biodiversity", Ecology Letters 10(11) (2007) 1017–1028, Eqs. (7) and (10)–(14) and the parameter equations after Eq. (14), <https://doi.org/10.1111/j.1461-0248.2007.01096.x>, PMCID PMC2121135. The source writes Eq. (14) as $P(n) = \phi\,e^{-\omega n}/n$, with the multipliers of Eq. (13) in $\exp\big(\sum_j \lambda_j h_j - 1\big)$: the $\omega$ here is its $e^{-\omega}$, $\lambda_1$ here is its $\omega$, and the equation for $\bar n$ rewrites its parameter equations after Eq. (14).
+- R. A. Fisher, A. S. Corbet, C. B. Williams, "The relation between the number of species and the number of individuals in a random sample of an animal population", J. Anim. Ecol. 12 (1943) 42–58, for the log-series parametrization.
