@@ -38,3 +38,7 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 ## Sources
 
 - T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §§3–5.
+
+- [Pattern Entropy](pattern-entropy-2.md)
+
+- [Pattern Set](pattern-set.md)
