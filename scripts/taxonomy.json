@@ -2165,6 +2165,7 @@
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "WantedExt/ComputerScience/CBCMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CircularQueueCacheWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
+  "WantedExt/ComputerScience/CircularSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/CutsRespectingSpanningTreeWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/DeconfinedBalancingWanted": {"to": "ComputerScience/process-calculi/session-types", "title": "Balanced type configurations of deconfined global types"},
