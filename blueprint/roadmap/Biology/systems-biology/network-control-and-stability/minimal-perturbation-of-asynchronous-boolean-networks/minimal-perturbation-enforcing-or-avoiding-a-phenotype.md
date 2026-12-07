@@ -16,4 +16,4 @@ Clamping genes only removes transitions that would move a clamped gene off its f
 
 ## Sources
 
-- G. Karlebach, R. Shamir, "Minimally perturbing a gene regulatory network to avoid a disease phenotype: the glioma network as a test case", *BMC Systems Biology* 4 (2010) 15. Methods: the asynchronous GRN model and state graph (Figure 1), perturbations and the minimal-perturbation algorithm with its running time, and the Petri net encoding and unfolding (Figures 2–3); Results: glioma test case. <https://doi.org/10.1186/1752-0509-4-15>. PMCID: PMC2851584.
+- G. Karlebach, R. Shamir, "Minimally perturbing a gene regulatory network to avoid a disease phenotype: the glioma network as a test case", *BMC Systems Biology* 4 (2010) 15. Results, "Algorithm": the asynchronous GRN model and state graph (Figure 1), perturbations and the minimal-perturbation algorithm with its running time, and the Petri net encoding and unfolding (Figures 2–3); Results, "A Test Case": glioma test case. <https://doi.org/10.1186/1752-0509-4-15>. PMCID: PMC2851584.
