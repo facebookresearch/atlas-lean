@@ -149,18 +149,9 @@ private theorem lu_fromBlocks_upper {n : ℕ} (U : Matrix (Fin n) (Fin n) K)
     (hU : U.IsUpperTriangular) :
     (Matrix.fromBlocks U B 0 D).BlockTriangular
       (finSumFinEquiv : Fin n ⊕ Fin 1 ≃ Fin (n + 1)) := by
-  intro i j hij
-  rcases i with i | i <;> rcases j with j | j
-  · apply hU
-    simp only [finSumFinEquiv_apply_left] at hij
-    exact (Fin.castAddOrderEmb 1).lt_iff_lt.mp hij
-  · simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right] at hij
-    change n + j.val < i.val at hij
-    omega
-  · rfl
-  · fin_cases i
-    fin_cases j
-    exact (lt_irrefl _ hij).elim
+  have hlower := lu_fromBlocks_lower U.transpose B.transpose D.transpose hU.transpose
+  rw [← Matrix.transpose_zero, ← Matrix.fromBlocks_transpose] at hlower
+  exact Matrix.blockTriangular_transpose_iff.mp hlower
 
 private theorem lu_block_factor {n : ℕ}
     (A : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) K)

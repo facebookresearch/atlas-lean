@@ -20,9 +20,9 @@ $m_1 = m_2$, and then $u_1 = u_2$ since both solve the same Hamilton–Jacobi–
 The bounds on $u$ (on $[0, T]$) and on $Du$ (on $(0, T)$) are an extra hypothesis, not in the
 statement of Theorem 3.6; they hold in the class where Theorem 3.1 constructs solutions
 ($|u| \le (1 + T) C_0$, $|Du| \le C_0$), and they justify the integrations by parts. With them the
-statement is weaker than the source's. Solutions are only required to be $C^2$ in space
-and $C^1$ in time for $0 < t < T$ and continuous up to the end points; the duality argument is
-then run on $[\varepsilon, T - \varepsilon]$ and passed to the limit.
+statement is weaker than the source's. For each solution $(u,m)$, both functions are continuous up to the end points.
+For $0 < t < T$ they are $C^2$ in space and $C^1$ in time, with $\partial_t u$, $Du$, $D^2u$, $\partial_t m$, $Dm$ and $D^2m$
+jointly continuous in $(x,t)$. The duality argument is then run on $[\varepsilon, T - \varepsilon]$ and passed to the limit.
 
 ## Satisfiability
 
