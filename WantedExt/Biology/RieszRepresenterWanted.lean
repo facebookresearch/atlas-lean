@@ -31,7 +31,8 @@ projects to this one, whose norm is the operator norm of the functional and is a
 `√Qbar`. Under residual orthogonality, the population moment equals the target when either
 the regression or the minimal representer is correct, and all displayed moments are integrable.
 
-The outcome and covariates share a probability space; the outcome need not be a function of
+The outcome, which is square integrable, and the covariates, whose law is `pr`, share a
+probability space; the outcome need not be a function of
 the covariates. Linearity concerns only the expectation of `m`. The nonnegative finite
 continuity constant and positive exponent bound the extended integral of the square, with
 almost-everywhere strong measurability explicit, so square integrability is a conclusion.
