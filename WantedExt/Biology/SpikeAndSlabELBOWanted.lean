@@ -33,8 +33,9 @@ noncomputable def spikeAndSlabKL (p₀ σ2 ψ μ s : ℝ) : ℝ :=
     (1 - ψ) / 2 * ((μ ^ 2 + s ^ 2) / σ2 - 1 - Real.log (s ^ 2 / σ2))
 
 /-- **Spike-and-slab variational KL and ELBO for genome-wide Gaussian regression.**
-For covariate-adjusted phenotype `y` and genotype matrix `X`, the prior has spike
-probability `p₀` and slab variance `σ2`, and `q` is the product of the factors
+For covariate-adjusted phenotype `y` and genotype matrix `X`, assume `0 < p₀ < 1`, `0 < σ2`,
+`0 < σe2`, and for every `j`, `0 < ψⱼ < 1` and `0 < sⱼ`. The prior is `p₀ δ₀ + (1 - p₀) N(0, σ2)`
+(spike probability `p₀`, slab variance `σ2`), and `q` is the product of the factors
 `ψⱼ δ₀ + (1 - ψⱼ) N(μⱼ, sⱼ²)`. Each factor is admissible and its finite KL divergence
 is the Bernoulli spike-weight divergence plus the slab weight times the Gaussian
 divergence. Consequently, the existing mean-field `elbo` equals the negative expected
