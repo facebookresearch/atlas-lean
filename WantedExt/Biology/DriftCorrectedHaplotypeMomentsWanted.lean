@@ -60,15 +60,18 @@ noncomputable def conditionalMean (N : ℕ) (r : ℝ) (t u : ℕ) (z x : Frequen
     (i : Bool × Bool) : ℝ :=
   ∫ p, p.2 i ∂((twoGenerationLaw N r t u z).toMeasure[|{p | p.1 = x}])
 
-/-- First-order recombination expansion retaining the mixed drift correction `r/(2N)`.
-Subtraction of one is in `ℝ`, including at `t = 0`. -/
+/-- First-order recombination expansion retaining the mixed drift correction `r/(2N)`:
+`z i + epsilon i * t * r * linkageDiseq z * (1 - (t - 1) / (4 * N))`, with `t` and `N` cast to
+`ℝ`. Subtraction of one is in `ℝ`, including at `t = 0`. -/
 noncomputable def driftCorrectedMean (N : ℕ) (r : ℝ) (t : ℕ) (z : Frequencies)
     (i : Bool × Bool) : ℝ :=
   z i + epsilon i * (t : ℝ) * r * linkageDiseq z *
     (1 - ((t : ℝ) - 1) / (4 * (N : ℝ)))
 
-/-- An explicit bound on discarded terms: second order in `r`, or second order in
-`1/(2N)` multiplied by `r`. The binomial coefficients express the growth with elapsed time. -/
+/-- An explicit bound on discarded terms,
+`|linkageDiseq z| * (r ^ 2 * t.choose 2 + r / (2 * N) ^ 2 * t.choose 3)`, with `N` and the
+binomial coefficients cast to `ℝ`: second order in `r`, or second order in `1/(2N)` multiplied
+by `r`. The binomial coefficients express the growth with elapsed time. -/
 noncomputable def remainderBound (N : ℕ) (r : ℝ) (t : ℕ) (z : Frequencies) : ℝ :=
   |linkageDiseq z| *
     (r ^ 2 * (t.choose 2 : ℝ) + r / (2 * (N : ℝ)) ^ 2 * (t.choose 3 : ℝ))
