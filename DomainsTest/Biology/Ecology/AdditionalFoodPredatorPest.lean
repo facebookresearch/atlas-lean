@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for the additional-food predator–pest model
 
 * With `γ = 1`, `β = 2`, `δ = 1`, `α = 0` and `ξ = 1`, the three hypotheses of part (1) of
-  `infiniteTime_blowUp` hold (`β - δ α = 2`, `δ / (β - δ α) = 1/2 < ξ` and `β > δ`), and the
+  `infiniteTime_blowUp` hold (`β - δ α = 2`, `δ / (β - δ α) = 1/2 < ξ` and `β > δ`), so
+  `infiniteTime_blowUp_of_lt` gives `(x(t), y(t)) → (0, ∞)`, and the
   predator's per-capita growth rate is at least `min (β ξ / (1 + α ξ) - δ, β - δ) = 1`, so the
   predator density is at least `y(0) e^t`.
 * With `γ = 10`, `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10`, `β - δ α = 2/5 > 0` and
@@ -52,6 +53,11 @@ example (z : ℝ → ℝ × ℝ) (hz : p₁.IsSolution z) (h₁ : 0 < (z 0).1) (
     (∀ t, 0 ≤ t → 0 < (z t).1) ∧ Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧
       Tendsto (fun t => (z t).2) atTop atTop :=
   infiniteTime_blowUp.1 p₁ (by norm_num [p₁]) (by norm_num [p₁]) (by norm_num [p₁]) z hz h₁ h₂
+
+-- `infiniteTime_blowUp_of_lt` for these parameters: `(x(t), y(t)) → (0, ∞)`.
+example (z : ℝ → ℝ × ℝ) (hz : p₁.IsSolution z) (h₁ : 0 < (z 0).1) (h₂ : 0 < (z 0).2) :
+    Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧ Tendsto (fun t => (z t).2) atTop atTop :=
+  infiniteTime_blowUp_of_lt p₁ (by norm_num [p₁]) (by norm_num [p₁]) (by norm_num [p₁]) z hz h₁ h₂
 
 -- The predator density grows at least like `y(0) e^t`.
 example (z : ℝ → ℝ × ℝ) (hz : p₁.IsSolution z) (h₁ : 0 < (z 0).1) (h₂ : 0 < (z 0).2) {t : ℝ}

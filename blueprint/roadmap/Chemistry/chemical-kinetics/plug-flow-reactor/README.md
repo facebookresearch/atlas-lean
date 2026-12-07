@@ -9,3 +9,4 @@
 - [Pfr Conversion](pfr-conversion.md)
 - [Cstr Outlet A](cstr-outlet-a.md)
 - [Cstr Conversion](cstr-conversion.md)
+- [First-order conversion: plug flow versus a stirred tank](first-order-conversion-comparison-2.md)

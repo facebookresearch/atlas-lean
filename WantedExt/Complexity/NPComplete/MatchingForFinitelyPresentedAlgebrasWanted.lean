@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlgebrasWanted
+public import CSLibExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasDefs
 
 @[expose] public section
 
@@ -60,26 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- A token list contains a variable symbol: some token `(0, v)`. -/
-def HasVariable (l : List (ℕ × ℕ)) : Prop :=
-  ∃ t ∈ l, t.1 = 0
-
-/-- Well-formedness of an instance: the [AN17] well-formedness, and exactly one of the two
-expressions `e`, `f` contains a variable symbol. -/
-def WellFormed (i : UnificationForFinitelyPresentedAlgebrasInstance) : Prop :=
-  UnificationForFinitelyPresentedAlgebras.WellFormed i ∧
-    (HasVariable i.2.2.2.2.1 ∧ ¬ HasVariable i.2.2.2.2.2 ∨
-      HasVariable i.2.2.2.2.2 ∧ ¬ HasVariable i.2.2.2.2.1)
-
-open Classical in
-/-- MATCHING FOR FINITELY PRESENTED ALGEBRAS as a decision problem over bitstrings. -/
-noncomputable def matchingForFinitelyPresentedAlgebrasDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnificationForFinitelyPresentedAlgebrasInstance) x with
-  | some i => decide (WellFormed i ∧ UnificationForFinitelyPresentedAlgebrasFeasible i)
-  | none => false
 
 /-- **MATCHING FOR FINITELY PRESENTED ALGEBRAS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
