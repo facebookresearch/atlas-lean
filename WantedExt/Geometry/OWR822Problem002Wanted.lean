@@ -22,6 +22,9 @@ as a lower bound for the Gaussian energy per point of every periodic configurati
 the bound proves optimality of the hexagonal lattice for the Gaussian `e^{-α r²}` exactly when some
 such `f` attains the lattice's energy. Universal optimality is optimality for every Gaussian
 (Bernstein's theorem).
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-822-002`), CC BY 4.0.
 -/
 module
 
