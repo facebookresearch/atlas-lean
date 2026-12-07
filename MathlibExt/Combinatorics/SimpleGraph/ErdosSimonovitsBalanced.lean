@@ -38,14 +38,12 @@ open Filter
 namespace MathlibExt.GraphTheory.ErdosProblem1077Wanted
 
 open Classical in
-/-- **Erdős–Simonovits balanced subgraph claim.** For all reals $\varepsilon$ and $\alpha$ with
-$0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently large real $D$ and then all
-sufficiently large $n$, every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with more
-than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph $H$ with some number $m$ of
-vertices such that $H$ is $D$-balanced (its maximum degree is at most $D$ times its minimum
-degree), $m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges.
-
-This claim (Erdős Problem 1077) is false. -/
+/-- **Erdős–Simonovits balanced subgraph claim.** The statement that for all reals $\varepsilon$ and
+$\alpha$ with $0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently large real $D$ and
+then all sufficiently large $n$, every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with
+more than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph $H$ with some number $m$ of
+vertices such that $H$ is $D$-balanced (its maximum degree is at most $D$ times its minimum degree),
+$m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges. -/
 def mainPositive : Prop :=
   ∀ ε > (0 : ℝ), ε < 1 → ∀ α > (0 : ℝ), α < 1 → ∀ᶠ D in atTop, ∀ᶠ n in atTop,
     ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard > (n : ℝ) ^ (1 + α) →
@@ -85,22 +83,34 @@ private lemma verts_subset_support_of_balanced {V : Type*} [Fintype V] {G : Simp
   exact (H.coe_adj_sub u w huw).mem_support_left
 
 /--
-**The Erdős–Simonovits balanced subgraph claim is false.** It is not the case that for all reals
-$\varepsilon$ and $\alpha$ with $0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently
-large real $D$ and then all sufficiently large $n$, every simple graph $G$ on the vertex set
-$\{0, \dots, n-1\}$ with more than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph
-$H$ with some number $m$ of vertices such that $H$ is $D$-balanced (its maximum degree is at most
-$D$ times its minimum degree), $m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$
-edges.
+**Negation of the Erdős–Simonovits balanced subgraph claim (ε, α < 1, strict inequalities), as a
+statement.** It is not the case that for all reals $\varepsilon$ and $\alpha$ with
+$0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently large real $D$ and then all
+sufficiently large $n$, every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with more than
+$n^{1+\alpha}$ edges has a (not necessarily induced) subgraph $H$ with some number $m$ of vertices
+such that $H$ is $D$-balanced (its maximum degree is at most $D$ times its minimum degree),
+$m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges.
 
-The disproof uses a bipartite witness: the requirement $m > n^{1-\alpha}$ is too strong, and the
-correct order is $n^{\alpha}$ per Jun Gao and Jiang–Longbrake [JiLo25], per erdosproblems.com/1077.
+erdosproblems.com/1077 poses the problem as: "Let $\epsilon,\alpha>0$ and $D$ and $n$ be
+sufficiently large. If $G$ is a graph on $n$ vertices with at least $n^{1+\alpha}$ edges, then must
+$G$ contain a $D$-balanced subgraph on $m>n^{1-\alpha}$ vertices with at least
+$\epsilon m^{1+\alpha}$ edges?" Read with the quantifiers above, that statement implies the claim
+refuted here: given $\varepsilon$ and $\alpha$ in $(0, 1)$, apply it with $2\varepsilon$ in place of
+$\varepsilon$; a subgraph with $m \ge 1$ vertices and at least $2\varepsilon m^{1+\alpha}$ edges has
+more than $\varepsilon m^{1+\alpha}$ edges. So the negation of the problem as posed follows.
 
-Source:
-External Lean disproof of Erdos Problem 1077, plby/lean-proofs at commit
-dfe2d78128b493c572cf525b1b8edf4897fb7664,
+The proof takes $\varepsilon = 1/2$ and $\alpha = 1/6$, and as witness a complete bipartite graph
+with two parts of $n^{2/3}$ vertices, completed by isolated vertices to $n$ vertices. The site uses
+a complete bipartite graph for the true order of the vertex bound: "The fact that no more than
+$\ll n^\alpha$ vertices is possible in general is witnessed by a complete bipartite graph, where one
+side has $\approx n^\alpha$ many vertices." A Lean disproof also appears in plby/lean-proofs (see
+the source line).
+
+Source: T. F. Bloom, Erdős Problems, Problem #1077, https://www.erdosproblems.com/1077 (status
+record: teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml,
+lines 20295–20299, informal status "disproved", last update 2025-12-29); Lean disproof of Erdős
+Problem 1077, plby/lean-proofs at commit dfe2d78128b493c572cf525b1b8edf4897fb7664,
 https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos1077.lean#L265.
-Moved from `OpenConjectures/GraphTheory/ErdosProblem1077`.
 -/
 theorem mainPositive_refuted : ¬ mainPositive := by
   classical
