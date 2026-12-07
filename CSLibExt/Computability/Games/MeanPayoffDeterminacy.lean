@@ -214,7 +214,7 @@ duality so is `MeanPayoff⁻`.
 
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
 *Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1 and the remark after its
-proof. -/
+proof; the extension to real weights is derived here. -/
 theorem meanPayoffInf_shift (ρ : ℕ → ℝ) (k : ℕ) :
     meanPayoffInf (fun t => ρ (t + k)) = meanPayoffInf ρ := by
   set S := ∑ t ∈ range k, ρ t with hS
@@ -263,7 +263,8 @@ sequence does not change its upper mean payoff.
 Source's version: for sequences of integer weights, `MeanPayoff⁺` is prefix-independent.
 
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
-*Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1. -/
+*Games on Graphs*, numbering of arXiv:2305.10546v2, Lemma 5.1; the extension to real weights is
+derived here. -/
 theorem meanPayoffSup_shift (ρ : ℕ → ℝ) (k : ℕ) :
     meanPayoffSup (fun t => ρ (t + k)) = meanPayoffSup ρ := by
   rw [meanPayoffSup_eq_neg_meanPayoffInf_neg, meanPayoffSup_eq_neg_meanPayoffInf_neg]
@@ -949,7 +950,8 @@ so a positional strategy is optimal in one of them if and only if it is optimal 
 
 Source: A. Casares, P. Ohlmann and P. Vandenhove, "Positionality and memory", Chapter 4 of
 N. Fijalkow (ed.), *Games on Graphs*, numbering of arXiv:2305.10546v2, Theorem 4.4;
-N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of the same book, Corollary 5.1. -/
+N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of the same book, Corollary 5.1;
+the extension to real weights is derived here. -/
 theorem exists_positional_optimal [Finite A.Vertex] [Finite A.Edge] (w : A.Edge → ℝ) :
     ∃ (val : A.Vertex → ℝ) (σ : A.Strategy .even) (τ : A.Strategy .odd),
       IsPositional σ ∧ IsPositional τ ∧
@@ -1119,7 +1121,8 @@ a threshold from a vertex has a positional one.
 Source: N. Fijalkow and B. Monmege, "Games with payoffs", Chapter 5 of N. Fijalkow (ed.),
 *Games on Graphs*, numbering of arXiv:2305.10546v2, §5.2; A. Casares, P. Ohlmann and
 P. Vandenhove, "Positionality and memory", Chapter 4 of the same book, Theorem 4.4, with
-Definition 1.10 of N. Fijalkow, "Introduction", Chapter 1 of the same book. -/
+Definition 1.10 of N. Fijalkow, "Introduction", Chapter 1 of the same book; the extension to real
+weights is derived here. -/
 theorem Arena.biPositionallyDetermined_meanPayoffAtLeast (x : ℝ) :
     Arena.BiPositionallyDetermined (meanPayoffAtLeast x) := by
   intro G _ _ c v
