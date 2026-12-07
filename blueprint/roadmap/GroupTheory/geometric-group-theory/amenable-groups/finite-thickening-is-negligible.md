@@ -13,11 +13,13 @@ No symmetry or identity-element assumption on $S$ is needed.
 
 The set $F_nS\setminus F_n$ is the union over $s\in S$ of $F_ns\setminus F_n$. Its size divided by $|F_n|$ is at most the sum of the corresponding ratios. Each term tends to zero, and the sum is finite. This also covers $S=\varnothing$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Right Følner sequences](right-folner-sequences.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond finite union bounds and the definition of convergence.
 
