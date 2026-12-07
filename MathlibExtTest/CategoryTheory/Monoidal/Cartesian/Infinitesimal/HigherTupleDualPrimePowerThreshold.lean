@@ -104,6 +104,52 @@ example : (lift32 ≫ coord E 3 2 0) PUnit.unit = ((4, 1) : S × S) ∧
   rw [lift32, lift_coord, lift_coord]
   exact ⟨rfl, rfl⟩
 
+private theorem fourthZeroMultiple32 : ∀ a : S, a ^ (4 : ℕ) = 0 → 4 ∣ a := by
+  intro a ha
+  refine ⟨((a.val / 4 : ℕ) : S), ?_⟩
+  exact (by decide : ∀ x : S, x ^ (4 : ℕ) = 0 → x = 4 * ((x.val / 4 : ℕ) : S)) a ha
+
+private theorem reflectsQuartics32 (T : Type) (x : Fin 2 → (T ⟶ E))
+    (hx : ∀ w : Fin 4 → Fin 2, (∏ j, x (w j) ≫ aug32.hom) = 0)
+    (w : Fin 4 → Fin 2) : (∏ j, x (w j)) = 0 := by
+  let a (i : Fin 2) := x i ≫ dualNumberObj.fstHom S
+  let b (i : Fin 2) := x i ≫ dualNumberObj.sndHom S
+  have entry (i : Fin 2) : x i = dualNumberObj.mk (a i) (b i) :=
+    (dualNumberObj.mk_fstHom_sndHom (x i)).symm
+  have pure (i : Fin 2) (t : T) : (a i t) ^ (4 : ℕ) = 0 := by
+    have h := hx (fun _ ↦ i)
+    rw [Fin.prod_univ_four] at h
+    have ht := ConcreteCategory.congr_hom h t
+    change a i t * a i t * a i t * a i t = 0 at ht
+    simpa only [pow_succ, pow_zero, one_mul] using ht
+  rw [Fin.prod_univ_four]
+  simp only [entry, dualNumberObj.mk_mul_mk, dualNumberObj.zero_eq_mk]
+  apply dualNumberObj.hom_ext
+  · simp only [dualNumberObj.mk_fstHom]
+    exact (Fin.prod_univ_four (fun j ↦ a (w j))).symm.trans (hx w)
+  · simp only [dualNumberObj.mk_sndHom]
+    apply ConcreteCategory.hom_ext
+    intro t
+    let b₀ := b (w 0) t
+    let b₁ := b (w 1) t
+    let b₂ := b (w 2) t
+    let b₃ := b (w 3) t
+    change a (w 0) t * a (w 1) t * a (w 2) t * b₃ +
+      (a (w 0) t * a (w 1) t * b₂ +
+        (a (w 0) t * b₁ + b₀ * a (w 1) t) * a (w 2) t) * a (w 3) t = 0
+    obtain ⟨c₀, h₀⟩ := fourthZeroMultiple32 _ (pure (w 0) t)
+    obtain ⟨c₁, h₁⟩ := fourthZeroMultiple32 _ (pure (w 1) t)
+    obtain ⟨c₂, h₂⟩ := fourthZeroMultiple32 _ (pure (w 2) t)
+    obtain ⟨c₃, h₃⟩ := fourthZeroMultiple32 _ (pure (w 3) t)
+    rw [h₀, h₁, h₂, h₃]
+    calc
+      _ = (4 : S) ^ 3 * (c₀ * c₁ * c₂ * b₃ +
+          (c₀ * c₁ * b₂ + (c₀ * b₁ + b₀ * c₁) * c₂) * c₃) := by ring
+      _ = 0 := by rw [show (4 : S) ^ 3 = 0 by decide, zero_mul]
+
+example : IsPullback (map 3 2 aug32) (inc[E]) (inc[S]) (power[aug32]) :=
+  (isPullback_map_iff_reflects_words 3 2 aug32).2 reflectsQuartics32
+
 example : IsPullback (map 3 2 aug32) (inc[E]) (inc[S]) (power[aug32]) :=
   (isPullback_dualAugmentation_primePower_iff (p := 2) (e := 5) Nat.prime_two
     (by decide) 3 2 (by decide) (by decide) (evalAtPoint S)).2 (by decide)
