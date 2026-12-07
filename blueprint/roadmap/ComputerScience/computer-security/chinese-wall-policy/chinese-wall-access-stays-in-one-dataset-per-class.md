@@ -7,7 +7,9 @@ be granted only if $x_a \ne x_b$ or $y_a = y_b$.
 
 This is immediate from Axiom 2 applied to the request $R(u, b)$ and the earlier access to $o_a$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Chinese Wall model](chinese-wall-model.md)
 
