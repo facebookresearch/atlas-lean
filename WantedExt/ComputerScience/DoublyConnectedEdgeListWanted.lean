@@ -18,8 +18,9 @@ namespace Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList
 segments in the plane, each given by its two endpoints, such that every segment has positive
 length and any two distinct segments meet at most in common endpoints, table sizes and a
 doubly-connected edge list over `ℝ` that is valid (`DoublyConnectedEdgeList.IsValid`) and whose
-drawing is the union of the segments of `S`. The set may be empty, and the graph need not be
-connected.
+edge segments are exactly the segments of `S`: the set of segments of its half-edges equals the
+set of segments of `S`, so no input segment is merged with another or subdivided. The set may be
+empty, and the graph need not be connected.
 
 Sources: D. M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
 Lecture 10, “Doubly-connected Edge List”,
@@ -31,6 +32,6 @@ def_wanted ofSegments (S : Finset ((ℝ × ℝ) × (ℝ × ℝ)))
     (hmeet : ∀ s ∈ S, ∀ t ∈ S, s ≠ t →
       segment ℝ s.1 s.2 ∩ segment ℝ t.1 t.2 ⊆ ({s.1, s.2} : Set (ℝ × ℝ)) ∩ {t.1, t.2}) :
     Σ n : ℕ × ℕ × ℕ, {r : DoublyConnectedEdgeList ℝ n.1 n.2.1 n.2.2 //
-      r.IsValid ∧ r.drawing = ⋃ s ∈ S, segment ℝ s.1 s.2}
+      r.IsValid ∧ Set.range r.edgeSegment = {t | ∃ s ∈ S, t = segment ℝ s.1 s.2}}
 
 end Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList
