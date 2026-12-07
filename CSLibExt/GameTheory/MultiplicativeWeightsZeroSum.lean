@@ -831,8 +831,8 @@ EC 2018, Sect. 3: Theorem 3.1 (item 1, for exponential multiplicative weights in
 constant-sum games, with the step size written `η = ln (1 + ε)`) and Theorem 3.3 (item 2, when
 there is an interior equilibrium; its convergence to the boundary is the divergence tending to
 infinity). Their footnote 5 says that the time averages of an `O(ε)`-regret dynamics form an
-`O(ε)`-approximate equilibrium; the explicit regret bound of item 3, the tolerance `ε_T` of item 4
-and its bracket on `sup_x inf_y xᵀ A y` are derived here, the regret bound by the argument of
+`O(ε)`-approximate equilibrium; items 3 and 5, the tolerance `ε_T` of item 4 and its bracket on
+`sup_x inf_y xᵀ A y` are derived here, the regret bound of item 3 by the argument of
 N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (Cambridge University Press,
 2006), Theorem 2.2, which bounds the Hedge weights with Hoeffding's lemma. -/
 theorem multiplicativeWeights_diverge_zeroSum (A B : Fin m → Fin n → ℝ) (c : ℝ)
