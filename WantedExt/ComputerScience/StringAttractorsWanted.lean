@@ -9,34 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Data.List.Infix
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Set.Card
+public import WantedExt.Complexity.NPComplete.MinimumStringAttractorWanted
 
 @[expose] public section
 
-namespace List
+namespace WantedExt.ComputerScience.StringAttractors
 
-/-- A string attractor meets an occurrence of every nonempty contiguous substring.
-Positions are zero-based: `k` corresponds to position `k + 1` in the source. An occurrence
-`pre ++ s ++ suf = T` occupies the half-open interval
-`[pre.length, pre.length + s.length)`. -/
-def IsStringAttractor {α : Type*} (T : List α) (Γ : Finset (Fin T.length)) : Prop :=
-  ∀ s : List α, s ≠ [] → s.IsInfix T →
-    ∃ pre suf : List α, pre ++ s ++ suf = T ∧
-      ∃ k ∈ Γ, pre.length ≤ k.val ∧ k.val < pre.length + s.length
+open MetaMathlibExt.Complexity.NPComplete.MinimumStringAttractor
 
-/-- Every nonempty string has a minimum string attractor `Γ`. Its cardinality, denoted
-`γ(T)`, lies between `1` and the string length and is at least the number of distinct
-letters occurring in the string. The alphabet need not be finite.
+/-- **Lower bounds on string attractors.** Every string attractor `Γ` of a nonempty string `T`
+(`IsStringAttractor`, Kempa and Prezza, Definition 3.1, with natural-number letters and zero-based
+positions) has at least one position and at least as many positions as `T` has distinct letters.
+In particular the smallest attractor size `γ(T)` is at least the number of distinct letters of
+`T`, and at least `1`.
 
-Source: Dominik Kempa and Nicola Prezza, *At the Roots of Dictionary Compression:
-String Attractors*, STOC (2018), <https://arxiv.org/abs/1710.10964>. -/
-theorem_wanted exists_minimum_stringAttractor {α : Type*} (T : List α)
-    (hT : 1 ≤ T.length) :
-    ∃ Γ : Finset (Fin T.length), T.IsStringAttractor Γ ∧
-      (∀ Δ : Finset (Fin T.length), T.IsStringAttractor Δ → Γ.card ≤ Δ.card) ∧
-      1 ≤ Γ.card ∧ Γ.card ≤ T.length ∧
-      ({a : α | a ∈ T} : Set α).ncard ≤ Γ.card
+Source: D. Kempa and N. Prezza, *At the Roots of Dictionary Compression: String Attractors*,
+STOC 2018, pp. 827–840, doi:10.1145/3188745.3188814, Definition 3.1 and Examples 3.2–3.3;
+arXiv:1710.10964v4. -/
+theorem_wanted card_le_card_of_isStringAttractor (T : List ℕ) (_hT : 1 ≤ T.length)
+    (Γ : Finset ℕ) (_hΓ : IsStringAttractor T Γ) :
+    1 ≤ Γ.card ∧ T.toFinset.card ≤ Γ.card
 
-end List
+end WantedExt.ComputerScience.StringAttractors
