@@ -94,6 +94,8 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-biophysics/aggregation-kinetics/moment-equations-for-nucleated-polymerization-with-secondary-pathways.md"}], "id": "af_71430bf69f0844b3b6af33ef", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-biophysics/dissipation-inference-and-coarse-graining/README.md"}], "id": "af_8ccde9f75d611b81fca8e645"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-biophysics/dissipation-inference-and-coarse-graining/waiting-time-contribution-to-the-irreversibility-of-semi-markov-processes.md"}], "id": "af_ce721982c1445061c575a795", "extensions": {"org.autoform": {"not_ready": true}, "org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/fatty-acid-oxidation/README.md"}], "id": "af_ec9e103d844639f7d8ae136b"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/fatty-acid-oxidation/beta-oxidation-of-an-odd-chain-saturated-fatty-acid.md"}], "id": "af_3967b35fa6fd650603c784f6", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-foundations/README.md"}], "id": "af_e2885b2e03d4445a909fdec0"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/README.md"}], "id": "af_f29478493b298e7c3953f0ad"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/biochemistry/molecular-foundations/amino-acid-acid-base-chemistry/isoelectric-point.md"}], "id": "af_f7cce7ccfae3c97f67221036", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
