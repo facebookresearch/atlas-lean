@@ -6,7 +6,7 @@ $$\frac{dx}{dt} = x \circ \big(Ax + b(y)\big), \qquad \frac{dy}{dt} = g(y), \qua
 
 with $K \subset \mathbb{R}^m$ compact, $A = (a_{ij})$ constant and $\circ$ the componentwise product. Suppose the environmental flow on $K$ is uniquely ergodic with invariant probability $\mu$, and let $\bar b_i = \int_K b_i\,d\mu$ be the time-averaged intrinsic growth rates.
 
-**Proposition 1.** Assume the system has a compact absorbing set (assumption S2 of the [Morse-decomposition criterion](morse-decomposition-criterion-for-robust-permanence.md)). If there are $p_1,\dots,p_n > 0$ such that
+**Proposition 1.** Assume the system has a compact absorbing set (assumption S2 of the [Morse-decomposition criterion](morse-set-criterion-for-permanence.md)). If there are $p_1,\dots,p_n > 0$ such that
 
 $$\sum_{i} p_i\Big(\sum_j a_{ij}x_j + \bar b_i\Big) > 0$$
 
@@ -18,7 +18,9 @@ Thus, when only intrinsic rates fluctuate, coexistence is decided by the autonom
 
 ## Depends on
 
-- [Morse-decomposition criterion for robust permanence](morse-decomposition-criterion-for-robust-permanence.md)
+- [Morse-set criterion for permanence](morse-set-criterion-for-permanence.md)
+- [Morse-set criterion for robust permanence](morse-set-criterion-for-robust-permanence.md)
+- [Morse-set criterion for non-permanence](morse-set-criterion-for-non-permanence.md)
 
 ## Expansion
 
