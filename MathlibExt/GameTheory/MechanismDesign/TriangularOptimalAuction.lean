@@ -18,12 +18,23 @@ import Mathlib.Tactic.Ring
 /-! # Optimal auctions on independent finite triangular laws equal sequential posted prices
 
 Jin, Lu, Tang and Xiao ("Tight revenue gaps among simple mechanisms", *SIAM J. Comput.* 49(5)
-(2020), 927–958; arXiv:1804.00480v2, §2.2 Lemma 1 and Appendix A) show that for independent
-buyers with finite-parameter triangular value laws `TRI(vᵢ, qᵢ)` (including point masses
-`qᵢ = 1`, `vᵢ ≥ 0`) ordered by descending top value `v₁ ≥ v₂ ≥ ⋯ ≥ vₙ`, the optimal expected
-revenue equals the expected revenue of posting `vᵢ` to each buyer `i` in descending order:
+(2020), 927–958; arXiv:1804.00480v2, §2.1 (triangular laws and `TRI(∞)`), §2.2 Lemma 1, proved
+in Appendix B) show that for independent buyers with finite-parameter triangular value laws
+`TRI(vᵢ, qᵢ)` (parameterized here for `qᵢ ∈ (0, 1]` via `triLaw θ` and point masses
+`Measure.dirac vᵢ` with `vᵢ ≥ 0`; the source's range `qᵢ ∈ [0, 1]` includes `qᵢ = 0`, where its
+formula for `vᵢ > 0` is `1` on `(0, vᵢ)` and `0 / 0` at `0`. Right continuity gives a point mass
+at `0`, modeled as `Measure.dirac 0` rather than a literal `qᵢ = 0` parameter) ordered by
+descending top value `v₁ ≥ v₂ ≥ ⋯ ≥ vₙ`, the optimal expected revenue equals the expected
+revenue of posting `vᵢ` to each buyer `i` in descending order:
 
   `OPT = SPM = ∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`.
+
+The source states the identity for buyers already indexed in descending order and proves it in
+Appendix B for finite tops. Here the revenue of posting the tops is computed for every order
+(`sequentialPostedPriceRevenue_finiteTriangular`), the upper bounds and the attained maxima are
+stated for every order `σ` with `v ∘ σ` nonincreasing, including orders that break ties among equal
+tops differently, and the mechanism classes below make the source's notion of an optimal mechanism
+precise.
 
 ## Mechanism classes
 
@@ -101,8 +112,11 @@ theorem IsBayesianAdmissible.alloc_mem_Icc {ι : Type*} [Fintype ι] [DecidableE
     (Finset.single_le_sum (fun j _ => hM.alloc_nonneg t j) (Finset.mem_univ i)).trans
       (hM.alloc_sum_le_one t)⟩
 
-/-- Every `IsBayesianAdmissible` mechanism on nonnegative marginal laws is `IsSupportAdmissible`
-on the carrier of good types inside `[0, ∞)`. -/
+/-- **A Bayesian-admissible mechanism is support-admissible on some carrier.** For marginal laws
+`ν i` with `ν i (Iio 0) = 0` and a mechanism with `IsBayesianAdmissible ν p x`, there is a carrier
+family `S` with `IsSupportAdmissible ν S p x`. The proof takes `S i` to be the nonnegative types at
+which the incentive and participation conditions of `IsBayesianAdmissible` hold; the statement does
+not say which carrier. -/
 theorem IsBayesianAdmissible.exists_isSupportAdmissible {ι : Type*} [Fintype ι] [DecidableEq ι]
     {ν : ι → Measure ℝ} (h0 : ∀ i, ν i (Iio 0) = 0) {p x : (ι → ℝ) → ι → ℝ}
     (hM : IsBayesianAdmissible ν p x) :
@@ -229,11 +243,16 @@ theorem sequentialPostedPrice_isBayesianAdmissible {n : ℕ} (ν : Fin n → Mea
 
 /-! ### Descending order, pointwise dominance, tie invariance, and closed-form SPM -/
 
-/-- Canonical descending permutation of `v : Fin n → ℝ`: `v (descendingOrder v k)` is
-nonincreasing in `k`. -/
+/-- **The stable descending order of `v`.** `descendingOrder v` is `Tuple.sort (fun i => -v i)`:
+`v ∘ descendingOrder v` is nonincreasing (`antitone_comp_descendingOrder`), and buyers with equal
+values keep their index order, since `Tuple.sort` is stable (`Tuple.isStable_sort`). Other orders
+`σ` with `v ∘ σ` nonincreasing differ from it only among equal values; the results below hold for
+each of them. -/
 noncomputable def descendingOrder {n : ℕ} (v : Fin n → ℝ) : Equiv.Perm (Fin n) :=
   Tuple.sort fun i => -v i
 
+/-- **The stable descending order is descending.** For every `v : Fin n → ℝ`,
+`v ∘ descendingOrder v` is nonincreasing. -/
 theorem antitone_comp_descendingOrder {n : ℕ} (v : Fin n → ℝ) :
     Antitone (v ∘ descendingOrder v) := by
   intro j k hjk
@@ -241,10 +260,12 @@ theorem antitone_comp_descendingOrder {n : ℕ} (v : Fin n → ℝ) :
   simp only [Function.comp_apply, descendingOrder] at h ⊢
   linarith
 
-/-- **Pointwise dominance by descending-top sequential posted prices.** For any nonnegative
-prices `v` ordered nonincreasingly by `σ` (`Antitone (v ∘ σ)`) and any feasible allocation
-`q` (`0 ≤ q i`, `∑ i, q i ≤ 1`), the realized top-value welfare is at most the total payment
-of `sequentialPostedPrice σ v`, profile by profile (including all ties among equal `v i`). -/
+/-- **Top-indicator welfare is at most the descending posted-price payment.** For a nonnegative
+price vector `v`, an order `σ` with `v ∘ σ` nonincreasing, a bid profile `t` and a feasible
+allocation `q` (`0 ≤ q i`, `∑ i, q i ≤ 1`),
+`∑ i, (if v i ≤ t i then v i else 0) * q i ≤ ∑ i, (sequentialPostedPrice σ v).pay t i`, also when
+several buyers share a price. The left side counts `v i` only for a buyer whose bid reaches `v i`;
+it is not the welfare `∑ i, t i * q i`. -/
 theorem sum_topIndicator_mul_le_descendingSPM {n : ℕ} {v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v i)
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ)) {t q : Fin n → ℝ}
     (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∑ i, q i ≤ 1) :
@@ -274,9 +295,10 @@ theorem sum_topIndicator_mul_le_descendingSPM {n : ℕ} {v : Fin n → ℝ} (hv 
       rw [ite_eq_right (not_exists.mp hex i), zero_mul]
     simp [hzero]
 
-/-- **Tie-invariance of descending-top sequential posted prices, profile by profile.** Any two
-orders `σ` and `τ` sorting `v` nonincreasingly collect the same total payment at every bid
-profile, even when distinct buyers share the same top value. -/
+/-- **Descending orders collect the same payment at every bid profile.** For a nonnegative price
+vector `v` and two orders `σ` and `τ` with `v ∘ σ` and `v ∘ τ` nonincreasing, the total payments of
+`sequentialPostedPrice σ v` and `sequentialPostedPrice τ v` agree at every bid profile `t`, also
+when several buyers share a price. -/
 theorem sum_pay_descending_eq {n : ℕ} {v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v i)
     {σ τ : Equiv.Perm (Fin n)} (hσ : Antitone (v ∘ σ)) (hτ : Antitone (v ∘ τ))
     (t : Fin n → ℝ) :
@@ -299,8 +321,10 @@ theorem sum_pay_descending_eq {n : ℕ} {v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v
     exact sum_topIndicator_mul_le_descendingSPM hv h₂ hmem.1 hmem.2
   exact le_antisymm (hle hσ hτ) (hle hτ hσ)
 
-/-- **Tie-invariance of descending-top expected revenue.** Any two descending orders collect the
-same expected revenue at prices `v`. -/
+/-- **Descending orders have the same revenue integral.** For any measures `ν i`, a nonnegative
+price vector `v` and two orders `σ` and `τ` with `v ∘ σ` and `v ∘ τ` nonincreasing,
+`sequentialPostedPriceRevenue ν σ v = sequentialPostedPriceRevenue ν τ v`. This equates the revenue
+integrals; they are expected revenues when every `ν i` is a probability law. -/
 theorem sequentialPostedPriceRevenue_descending_eq {n : ℕ} (ν : Fin n → Measure ℝ)
     {v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v i)
     {σ τ : Equiv.Perm (Fin n)} (hσ : Antitone (v ∘ σ)) (hτ : Antitone (v ∘ τ)) :
@@ -310,10 +334,20 @@ theorem sequentialPostedPriceRevenue_descending_eq {n : ℕ} (ν : Fin n → Mea
   funext t
   exact sum_pay_descending_eq hv hσ hτ t
 
-/-- **Closed-form revenue of sequential posted prices at the top values.** For independent
-finite-parameter triangular or point-mass laws `IsFiniteTriangularLawWith (ν i) (v i) (q i)`
-and any permutation `σ`, posting `v` in order `σ` earns
-`∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`. -/
+/-- **Revenue of posting the tops in any order.** For independent buyers with
+`IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ` or a point mass at
+`v i ≥ 0`, with top value `v i` and top mass `q i`) and any order `σ`, posting `v` in the order `σ`
+earns `∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`. No descending hypothesis is needed: the
+`k`-th buyer is reached when all earlier buyers refuse, with probability `∏_{j < k} (1 - q (σ j))`,
+and accepts with probability `q (σ k)`.
+
+Jin, Lu, Tang and Xiao compute this sum for independent triangular buyers with positive finite
+tops in descending order and top masses `0 < qᵢ ≤ 1`. The formula here also applies to unsorted
+orders and to a point mass at zero.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, the proof of Lemma 1 in Appendix B; *SIAM J. Comput.* 49(5) (2020).
+-/
 theorem sequentialPostedPriceRevenue_finiteTriangular {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     (σ : Equiv.Perm (Fin n)) :
@@ -341,17 +375,31 @@ theorem sequentialPostedPriceRevenue_finiteTriangular {n : ℕ} (ν : Fin n → 
       rw [(h j).real_Iio_top, Equiv.apply_symm_apply]
   rw [hprod]
 
-/-- Closed-form revenue when the buyers are already ordered in the identity permutation `1`. -/
+/-- **Revenue of posting the tops in index order.** For independent buyers with
+`IsFiniteTriangularLawWith (ν i) (v i) (q i)`, posting `v i` to the buyers in index order (the
+identity permutation `1`) earns `∑ i, v i * q i * ∏_{j < i} (1 - q j)`, with no ordering assumption
+on `v`. Jin, Lu, Tang and Xiao compute this sum for independent triangular buyers with positive
+finite tops in descending order and top masses `0 < qᵢ ≤ 1`. Here the tops need not be sorted, and
+a point mass at zero is allowed; its top mass is one.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, arXiv:1804.00480v2, §2.2, Lemma 1, proved in
+Appendix B. -/
 theorem sequentialPostedPriceRevenue_finiteTriangular_one {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i)) :
     sequentialPostedPriceRevenue ν 1 v =
       ∑ i : Fin n, v i * q i * ∏ j ∈ Finset.univ.filter (· < i), (1 - q j) := by
   simpa using sequentialPostedPriceRevenue_finiteTriangular ν h 1
 
-/-! ### J Lemma 1: optimal revenue on independent finite triangular laws equals descending SPM -/
+/-! ### Optimal revenue from posting finite tops in descending order -/
 
-/-- Bridge from per-bidder top allocation `v_i * q_i * Q_i(v_i)` to the product-space integral
-of `(if v_i ≤ t_i then v_i else 0) * p t i`. -/
+/-- **One bidder’s top value times its interim allocation, weighted by the top mass.**
+Let every `ν j` be a probability law, and let
+bidder `i` have `IsFiniteTriangularLawWith (ν i) vi qi`; the other marginals are arbitrary. For an
+allocation whose `i`-th coordinate `t ↦ p t i` is measurable with values in `[0, 1]` at every
+profile, `vi * qi * interimAlloc (Measure.pi ν) p i vi` equals
+`∫ t, (if vi ≤ t i then vi else 0) * p t i ∂(Measure.pi ν)`. Bidder `i` has value above `vi` with
+probability zero and value `vi` with probability `qi`; with the product structure this turns the
+integral into the product on the left. -/
 theorem top_mul_interimAlloc_eq_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] {i : ι} {vi qi : ℝ}
     (hi : IsFiniteTriangularLawWith (ν i) vi qi)
@@ -371,7 +419,7 @@ theorem top_mul_interimAlloc_eq_integral {ι : Type*} [Fintype ι] [DecidableEq 
     · rw [Real.norm_of_nonneg (mul_nonneg hvi hpi.1)]
       exact mul_le_of_le_one_right hvi hpi.2
     · simpa using hvi
-  rw [ExAnteRelaxation.integral_eq_integral_integral_update' ν i hint]
+  rw [SingleParameter.integral_eq_integral_integral_update ν i hint]
   have hinner : ∀ s : ℝ,
       ∫ t, (if vi ≤ Function.update t i s i then vi else 0) * p (Function.update t i s) i
           ∂(Measure.pi ν) =
@@ -395,10 +443,22 @@ theorem top_mul_interimAlloc_eq_integral {ι : Type*} [Fintype ι] [DecidableEq 
     smul_eq_mul, hi.real_singleton_top]
   ring
 
-/-- **J Lemma 1 (upper bound on every support-admissible mechanism).** For independent
-finite-parameter triangular or point-mass buyers and any descending order `σ`
-(`Antitone (v ∘ σ)`), every `IsSupportAdmissible` mechanism earns at most
-`sequentialPostedPriceRevenue ν σ v`. -/
+/-- **Upper bound for support-admissible mechanisms.** For independent buyers with
+`IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ` or a point mass at
+`v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ` nonincreasing
+(ties allowed), every mechanism with `IsSupportAdmissible ν S p x` for some carrier family `S` has
+expected total payment `∫ t, ∑ i, x t i ∂(Measure.pi ν)` at most
+`sequentialPostedPriceRevenue ν σ v`, the revenue of posting the tops in the order `σ`. Payments may
+be negative; the class asks for jointly integrable payments, integrable report slices on `S`, and
+incentive compatibility and interim individual rationality on `S`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem integral_sum_payment_le_descendingSPM_support {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ))
@@ -411,7 +471,7 @@ theorem integral_sum_payment_le_descendingSPM_support {n : ℕ} (ν : Fin n → 
     intro i
     rw [← top_mul_interimAlloc_eq_integral ν (h i) (hM.measurable_alloc i)
       (fun t => hM.alloc_mem_Icc t i)]
-    rw [ExAnteRelaxation.integral_eq_integral_integral_update' ν i (hM.integrable_pay i)]
+    rw [SingleParameter.integral_eq_integral_integral_update ν i (hM.integrable_pay i)]
     exact integral_payment_le_top_of_isFiniteTriangularLawWith_support (h i) (hM.carrier i)
       (hM.bic_support i)
       (fun s _ => ExAnteRelaxation.interimAlloc_mem_Icc ν hM.measurable_alloc
@@ -443,7 +503,20 @@ theorem integral_sum_payment_le_descendingSPM_support {n : ℕ} (ν : Fin n → 
             (hM.alloc_nonneg t) (hM.alloc_sum_le_one t))
     _ = sequentialPostedPriceRevenue ν σ v := rfl
 
-/-- Closed-form J Lemma 1 upper bound for support-admissible mechanisms. -/
+/-- **The upper bound as a sum, support-admissible mechanisms.** For independent buyers
+with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ` or a point mass at
+`v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ` nonincreasing
+(ties allowed), every mechanism with `IsSupportAdmissible ν S p x` for some carrier family `S` has
+expected total payment `∫ t, ∑ i, x t i ∂(Measure.pi ν)` at most
+`∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem integral_sum_payment_le_finiteTriangular_sum_support {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ))
@@ -454,7 +527,22 @@ theorem integral_sum_payment_le_finiteTriangular_sum_support {n : ℕ} (ν : Fin
   rw [← sequentialPostedPriceRevenue_finiteTriangular ν h σ]
   exact integral_sum_payment_le_descendingSPM_support ν h hdesc hM
 
-/-- **J Lemma 1 (upper bound on every `IsBayesianAdmissible` mechanism).** -/
+/-- **Upper bound for Bayesian-admissible mechanisms.** For independent buyers with
+`IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ` or a point mass at
+`v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ` nonincreasing
+(ties allowed), every mechanism with `IsBayesianAdmissible ν p x` (incentive compatibility at almost
+every type against every nonnegative report, interim individual rationality at almost every type,
+jointly integrable payments with integrable report slices on `[0, ∞)`) has expected total payment
+`∫ t, ∑ i, x t i ∂(Measure.pi ν)` at most `sequentialPostedPriceRevenue ν σ v`. Payments may be
+negative.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem integral_sum_payment_le_descendingSPM {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ))
@@ -463,7 +551,19 @@ theorem integral_sum_payment_le_descendingSPM {n : ℕ} (ν : Fin n → Measure 
   obtain ⟨S, hS⟩ := hM.exists_isSupportAdmissible fun i => (h i).measure_Iio_zero
   exact integral_sum_payment_le_descendingSPM_support ν h hdesc hS
 
-/-- Closed-form J Lemma 1 upper bound for `IsBayesianAdmissible` mechanisms. -/
+/-- **The upper bound as a sum, Bayesian-admissible mechanisms.** For independent buyers
+with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ` or a point mass at
+`v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ` nonincreasing
+(ties allowed), every mechanism with `IsBayesianAdmissible ν p x` has expected total payment
+`∫ t, ∑ i, x t i ∂(Measure.pi ν)` at most `∑ k, v (σ k) * q (σ k) * ∏_{j < k} (1 - q (σ j))`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem integral_sum_payment_le_finiteTriangular_sum {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ))
@@ -473,7 +573,22 @@ theorem integral_sum_payment_le_finiteTriangular_sum {n : ℕ} (ν : Fin n → M
   rw [← sequentialPostedPriceRevenue_finiteTriangular ν h σ]
   exact integral_sum_payment_le_descendingSPM ν h hdesc hM
 
-/-- **J Lemma 1 (`IsGreatest` over all support-admissible mechanisms).** -/
+/-- **The support-admissible optimum is posting the tops in descending order.** For
+independent buyers with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ`
+or a point mass at `v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ`
+nonincreasing (ties allowed), the set of expected total payments `∫ t, ∑ i, x t i ∂(Measure.pi ν)`
+of mechanisms with `IsSupportAdmissible ν S p x` for some `S` has greatest element
+`sequentialPostedPriceRevenue ν σ v`. Its sum formula follows from
+`sequentialPostedPriceRevenue_finiteTriangular`. The posted-top mechanism is a witness on the
+carrier `[0, ∞)` by `sequentialPostedPrice_isSupportAdmissible`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem isGreatest_finiteTriangular_supportOptimalRevenue {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ)) :
@@ -487,7 +602,22 @@ theorem isGreatest_finiteTriangular_supportOptimalRevenue {n : ℕ} (ν : Fin n 
   rintro _ ⟨S, p, x, hM, rfl⟩
   exact integral_sum_payment_le_descendingSPM_support ν h hdesc hM
 
-/-- **J Lemma 1 (`IsGreatest` over all `IsBayesianAdmissible` mechanisms).** -/
+/-- **The Bayesian-admissible optimum is posting the tops in descending order.** For
+independent buyers with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ`
+or a point mass at `v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ`
+nonincreasing (ties allowed), the set of expected total payments `∫ t, ∑ i, x t i ∂(Measure.pi ν)`
+of mechanisms with `IsBayesianAdmissible ν p x` has greatest element
+`sequentialPostedPriceRevenue ν σ v`. Its sum formula follows from
+`sequentialPostedPriceRevenue_finiteTriangular`. The posted-top mechanism is an admissible
+witness by `sequentialPostedPrice_isBayesianAdmissible`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem isGreatest_finiteTriangular_optimalRevenue {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ)) :
@@ -501,7 +631,22 @@ theorem isGreatest_finiteTriangular_optimalRevenue {n : ℕ} (ν : Fin n → Mea
   rintro _ ⟨p, x, hM, rfl⟩
   exact integral_sum_payment_le_descendingSPM ν h hdesc hM
 
-/-- **J Lemma 1 (sequential posted-price benchmark equals descending-top revenue).** -/
+/-- **The sequential posted-price benchmark is posting the tops in descending order.** For
+independent buyers with `IsFiniteTriangularLawWith (ν i) (v i) (q i)` (a triangular law `triLaw θ`
+or a point mass at `v i ≥ 0`, with top value `v i` and top mass `q i`) and an order `σ` with `v ∘ σ`
+nonincreasing (ties allowed), the supremum in `ℝ≥0∞` of `sequentialPostedPriceRevenue ν τ r` over
+all orders `τ` and nonnegative price vectors `r` equals
+`ENNReal.ofReal (sequentialPostedPriceRevenue ν σ v)`. The hypothesis on the laws matters: for one
+buyer with value `1` with probability `3/4` and `2` otherwise, posting the top `2` earns `1/2`,
+while posting `1` earns `1`.
+
+For independent triangular buyers with positive finite tops in descending order and top masses
+`0 < qᵢ ≤ 1`, Jin, Lu, Tang and Xiao show that posting each top attains Myerson's revenue
+`∑ᵢ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`. The mechanism class, signed payments and integrability conditions
+are specified here. The formal result also covers a point mass at zero, but not `TRI(∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.2, Lemma 1, proved in Appendix B; *SIAM J. Comput.* 49(5) (2020). -/
 theorem sequentialPostedPriceBenchmark_finiteTriangular {n : ℕ} (ν : Fin n → Measure ℝ)
     {v q : Fin n → ℝ} (h : ∀ i, IsFiniteTriangularLawWith (ν i) (v i) (q i))
     {σ : Equiv.Perm (Fin n)} (hdesc : Antitone (v ∘ σ)) :

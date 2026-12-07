@@ -89,7 +89,7 @@ theorem isProbabilityMeasure_valueLaw {ι : Type*} {f : ι → ℝ → ℝ} {a b
 
 /-- Overwriting coordinate `i` of an independent profile with an independent
 draw from the `i`-th law preserves a finite product of probability measures on `ℝ`. -/
-private theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : ι) :
     MeasurePreserving (fun p : (ι → ℝ) × ℝ => Function.update p.1 i p.2)
       ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
@@ -133,7 +133,7 @@ private theorem measurePreserving_update_pi {ι : Type*} [Fintype ι] [Decidable
 /-- **Marginalization.** Under a finite product of probability measures on `ℝ`,
 integrating an integrable profile function equals first integrating out the other
 coordinates at a fixed `i`-th value `s`, then integrating `s` against the `i`-th law. -/
-private theorem integral_eq_integral_integral_update {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem integral_eq_integral_integral_update {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ν : ι → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : ι)
     {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     ∫ t, g t ∂(Measure.pi ν) =

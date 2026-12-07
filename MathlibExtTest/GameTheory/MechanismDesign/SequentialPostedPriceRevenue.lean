@@ -26,6 +26,14 @@ open Set MeasureTheory
 open scoped ENNReal
 open MathlibExt.GameTheory.MechanismDesign SingleItemPricing
 
+/-- If the first bidder accepts at equality, a later bidder pays zero even if its offer is
+negative. Thus its payment need not be bounded above by its own price. -/
+example : (sequentialPostedPrice (Equiv.refl (Fin 2)) ![(1 : ℝ), -1]).pay ![1, 0] 1 = 0 := by
+  apply sequentialPostedPrice_pay_of_not_isFirstAcceptor
+  intro h
+  have earlier := h.2 0 (by decide)
+  norm_num at earlier
+
 private noncomputable def twoPoint (a b : ℝ) : Measure ℝ :=
   (2 : ℝ≥0∞)⁻¹ • (Measure.dirac a + Measure.dirac b)
 

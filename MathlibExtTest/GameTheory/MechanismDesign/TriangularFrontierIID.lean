@@ -20,7 +20,8 @@ import Mathlib.Tactic.Ring
 * On two independent `U[0, 1]` buyers, verifies `optimalSupportRevenue = 5 / 12`,
   `anonymousReserveBenchmark = ENNReal.ofReal (5 / 12)`, `OPT / AR = 1`, membership
   `1 ∈ regularOptToARRatios`, and strict separation `AP < AR` (`AP ≤ 2 / (3 * √3) < 5 / 12`).
-* Guards every exported theorem of `TriangularFrontierIID` to `[propext, Classical.choice, Quot.sound]`.
+* Guards every exported theorem of `TriangularFrontierIID`, including the general `[a, b]`
+  lemmas, to `[propext, Classical.choice, Quot.sound]`.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.TriangularFrontierIID
@@ -256,5 +257,47 @@ info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.iid_regular_dens
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms iid_regular_density_optimalSupportRevenue_div_ar_eq_one
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.iidLawIcc_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms iidLawIcc_zero
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.ae_forall_mem_Icc_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms ae_forall_mem_Icc_ne
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.isSupportAdmissible_of_isFeasibleBICIRIcc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms isSupportAdmissible_of_isFeasibleBICIRIcc
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.integrable_virtualValue_mul_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms integrable_virtualValue_mul_Icc
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.integral_sum_pay_le_optimalIcc_of_supportAdmissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms integral_sum_pay_le_optimalIcc_of_supportAdmissible
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.isFeasibleBICIRIcc_reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms isFeasibleBICIRIcc_reserve
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.TriangularFrontier.anonymousReserveRevenue_eq_ofReal_reservePay_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveRevenue_eq_ofReal_reservePay_Icc
 
 end MathlibExtTest.GameTheory.MechanismDesign.TriangularFrontierIID

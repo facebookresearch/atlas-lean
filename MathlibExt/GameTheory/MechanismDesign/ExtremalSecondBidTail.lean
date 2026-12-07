@@ -23,11 +23,16 @@ import Mathlib.Tactic.FieldSimp
 
 /-! # The tail integral of the extremal second-highest distribution
 
-`tailBound u = u + (1 - u) log (1 - u)` is `1 - Ψ₂(x)` in the variable `u = A / x`, where
-`Ψ₂(x) = (1 - A/x)(1 - log (1 - A/x))` is the smallest possible CDF of the second-highest value
-when anonymous pricing earns at most `A` at every price (Jin, Lu, Tang and Xiao, "Tight revenue
-gaps among simple mechanisms", *SIAM Journal on Computing*, doi:10.1137/19M126178X, §4.1 of the
-author version arXiv:1804.00480v2 (2020)).
+This module proves analytic facts about the function
+`tailBound u = u + (1 - u) * Real.log (1 - u)`, defined for every real `u`. For `0 < A < x` and
+`u = A / x ∈ (0, 1)` it equals `1 - Ψ₂(x)` with `Ψ₂(x) = (1 - A/x)(1 - log (1 - A/x))`, the
+function that bounds the CDF of the second-highest value in Jin, Lu, Tang and Xiao's analysis of
+anonymous reserves against anonymous pricing ("Tight revenue gaps among simple mechanisms",
+*SIAM Journal on Computing*, doi:10.1137/19M126178X, §4.1 of the author version
+arXiv:1804.00480v2 (2020)). That bound is motivation only: this module states and proves no
+auction or distribution result, constructs no extremal value law, and does not prove that `Ψ₂`
+bounds any CDF. Outside `[0, 1)` the formula follows `Real.log`'s conventions (`log 0 = 0` and
+`log x = log |x|`) and is not a probability; for example `tailBound 2 = 2`.
 
 * `hasSum_tailBound`: `tailBound u = ∑ₘ u^(m+2) / ((m+1)(m+2))` for `0 ≤ u < 1`;
 * `hasSum_basel_tail`: `∑ₘ 1 / ((m+1)² (m+2)) = π²/6 - 1`;
@@ -40,10 +45,13 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- `1 - Ψ₂` in the variable `u = A/x`. -/
+/-- **The kernel `u + (1 - u) log (1 - u)`**, for every real `u`. On `[0, 1)` it is
+`1 - Ψ₂(x)` in the variable `u = A / x` (see the module overview); elsewhere it uses
+`Real.log`'s conventions. -/
 noncomputable def tailBound (u : ℝ) : ℝ := u + (1 - u) * Real.log (1 - u)
 
-/-- The power series of `1 - Ψ₂`: `tailBound u = ∑ₘ u^(m+2)/((m+1)(m+2))` on `[0, 1)`. -/
+/-- **Power series of the kernel.** For `0 ≤ u < 1`,
+`tailBound u = ∑ₘ u^(m+2) / ((m+1)(m+2))`. -/
 theorem hasSum_tailBound {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     HasSum (fun m : ℕ => u ^ (m + 2) / (((m : ℝ) + 1) * ((m : ℝ) + 2))) (tailBound u) := by
   have hL : HasSum (fun k : ℕ => u ^ (k + 1) / ((k : ℝ) + 1)) (-Real.log (1 - u)) :=
@@ -130,8 +138,10 @@ lemma basel_sub_one_nonneg : 0 ≤ π ^ 2 / 6 - 1 := by
   have := Real.pi_gt_three
   nlinarith
 
-/-- The tail integral `∫_{x > A} (1 - Ψ₂(x)) dx = A (π²/6 - 1)`, where
-`1 - Ψ₂(x) = tailBound (A/x)`. -/
+/-- **The tail integral.** For `A > 0`, the lower Lebesgue integral over `x > A` of
+`tailBound (A / x)`, taken in `ℝ≥0∞`, is `A (π²/6 - 1)`:
+`∫⁻ x in Ioi A, ofReal (tailBound (A / x)) = ofReal (A (π²/6 - 1))`. On this range
+`A / x ∈ (0, 1)`, so the integrand is `1 - Ψ₂(x)`. -/
 theorem lintegral_tailBound {A : ℝ} (hA : 0 < A) :
     ∫⁻ x in Set.Ioi A, ENNReal.ofReal (tailBound (A / x)) =
       ENNReal.ofReal (A * (π ^ 2 / 6 - 1)) := by
@@ -167,7 +177,10 @@ lemma tailBound_le_sq {u : ℝ} (hu1 : u < 1) : tailBound u ≤ u ^ 2 := by
   unfold tailBound; nlinarith
 
 
-/-- The middle of the Basel integral: `∫_{(a,b)} (1 - Ψ₂) ≥ π²/6 - 1 - (a - 1) - 1/b`. -/
+/-- **Truncation of the unit-scale tail integral.** For `1 < a < b`, the lower Lebesgue integral
+over `t ∈ (a, b)` of `tailBound (1 / t)` (the integrand of `lintegral_tailBound` at `A = 1`) is at
+least `π²/6 - 1 - (a - 1) - 1/b`, as an inequality in `ℝ≥0∞`. The left side is
+`ENNReal.ofReal` of that number, so the bound says nothing when the number is negative. -/
 lemma basel_middle {a b : ℝ} (ha : 1 < a) (hab : a < b) :
     ENNReal.ofReal (π ^ 2 / 6 - 1 - (a - 1) - 1 / b) ≤
       ∫⁻ t in Set.Ioo a b, ENNReal.ofReal (tailBound (1 / t)) := by

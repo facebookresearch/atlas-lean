@@ -58,7 +58,8 @@ variable {Qt : ℝ → ℝ}
 noncomputable def cutoffE (Qt : ℝ → ℝ) (u : ℝ) : ENNReal :=
   ⨅ s ∈ {s : ℝ | 0 ≤ s ∧ u < Qt s}, ENNReal.ofReal s
 
-/-- The real cutoff, `0` for an empty level set. -/
+/-- The real cutoff: `cutoffE Qt u` as a real number, which is `0` when the nonnegative level
+set `{s ≥ 0 | u < Qt s}` is empty (extended cutoff `⊤`). -/
 noncomputable def cutoff (Qt : ℝ → ℝ) (u : ℝ) : ℝ := (cutoffE Qt u).toReal
 
 theorem monotone_cutoffE : Monotone (cutoffE Qt) := by
@@ -77,11 +78,16 @@ theorem cutoffE_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u �
 theorem cutoffE_ne_top {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoffE Qt u ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (cutoffE_le hs hus)
 
-/-- The cutoff is a lower bound of the level set. -/
+/-- The real cutoff is a lower bound of the nonnegative level set: `cutoff Qt u ≤ s` whenever
+`0 ≤ s` and `u < Qt s`. -/
 theorem cutoff_le {u s : ℝ} (hs : 0 ≤ s) (hus : u < Qt s) : cutoff Qt u ≤ s :=
   ENNReal.toReal_le_of_le_ofReal hs (cutoffE_le hs hus)
 
-/-- Above the cutoff there is a point of the level set. -/
+/-- **Points of a nonempty level set below any bound above its cutoff.** If the nonnegative
+level set `{s ≥ 0 | u < Qt s}` is nonempty (`cutoffE Qt u ≠ ⊤`), then for every `s` strictly
+above its cutoff there is a point `s'` of that set with `s' < s`. The hypothesis is needed: for
+the constant allocation `1 / 2` and the level `3 / 4` the level set is empty, the real cutoff is
+`0`, and `s = 1` lies above it. -/
 theorem exists_lt_of_cutoff_lt {u s : ℝ} (hne : cutoffE Qt u ≠ ⊤) (hs : cutoff Qt u < s) :
     ∃ s', 0 ≤ s' ∧ u < Qt s' ∧ s' < s := by
   have h1 : cutoffE Qt u < ENNReal.ofReal s := by
@@ -95,8 +101,11 @@ theorem exists_lt_of_cutoff_lt {u s : ℝ} (hne : cutoffE Qt u ≠ ⊤) (hs : cu
 variable (hQm : Monotone Qt)
 include hQm
 
-/-- **Level sets in `(0, t]`.** For `t ≥ 0`, the `u`-level set meets `(0, t]` in a set of length
-`t - c u` when `u < Qt t`, and is disjoint from it otherwise. -/
+/-- **Level sets in `(0, t]`.** For a nondecreasing allocation `Qt` and `t ≥ 0`, the
+intersection of the level set `{s | u < Qt s}` with `(0, t]` has length `t - cutoff Qt u` when
+`u < Qt t`, and has length zero otherwise. Monotonicity is needed: for `Qt` equal to `1` on
+`(0, 1)` and `0` elsewhere, `u = 1 / 2` and `t = 2`, the intersection has length `1` although
+`u < Qt t` fails. -/
 theorem volume_real_levelSet_inter_Ioc {t u : ℝ} (ht : 0 ≤ t) :
     volume.real ({s | u < Qt s} ∩ Ioc 0 t) = if u < Qt t then t - cutoff Qt u else 0 := by
   split_ifs with hut
