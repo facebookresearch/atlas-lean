@@ -7,3 +7,4 @@ Forward and backward simulations between automata, history and prophecy variable
 - [Moves witnessed by finite fragments](move-iff-exists-m-tr.md)
 - [Finite traces witnessed by executions](mem-finite-traces-iff.md)
 - [Traces of infinite executions](omega-trace-mem-traces.md)
+- [I/O automata, transducers, and circular assume–guarantee reasoning](io-automata-and-assume-guarantee/README.md)
