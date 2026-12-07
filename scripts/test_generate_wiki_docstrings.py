@@ -316,6 +316,60 @@ class SafeMathMarkdown(unittest.TestCase):
         page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
         self.assertEqual(publishable_article(page)[1], ())
 
+class NameTitle(unittest.TestCase):
+    """A page whose docstring opens with no bold title takes its title from its declaration's name."""
+
+    def check(self, cases: dict[str, str], declared=()) -> None:
+        for name, title in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name.split(".")[-1], name, declared), title)
+
+    def test_a_verdict_name_gives_what_it_states(self) -> None:
+        self.check({
+            "Ext.conjecture_refuted": "Negation of Ext",
+            "Ext.NonsoficWanted.nonsoficGroupExistence_holds": "Nonsofic Group Existence",
+            "Ext.upper_bound_of_degree_holds": "Upper bound of degree",
+            "Ext.ErdosProblem1Wanted.erdos_sumset_refuted": "Negation of Erdos sumset",
+        })
+
+    def test_a_generic_verdict_is_titled_by_its_namespace(self) -> None:
+        self.check({
+            "MathlibExt.Algebra.KotheConjectureWanted.conjecture_refuted": "Negation of Kothe Conjecture",
+            "MathlibExt.Algebra.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920",
+            "MathlibExt.Analysis.ZhaoBound.statement_holds": "Zhao Bound",
+            "MathlibExt.Analysis.ZhaoBound.Statement_refuted": "Negation of Zhao Bound",
+            "MathlibExt.Analysis.TwoPartWanted.conjecture_two_holds": "Two Part (conjecture two)",
+            "MathlibExt.Analysis.TwoPartWanted.question2_refuted": "Negation of Two Part (question 2)",
+            "conjecture_refuted": "Negation of Conjecture",  # no namespace to stand for it
+        })
+
+    def test_a_number_is_split_from_the_word_before_it_but_not_from_a_short_one(self) -> None:
+        self.check({
+            "Ext.ErdosProblem960Question2Wanted.conjecture_refuted": "Negation of Erdos Problem 960 Question 2",
+            "Ext.LittlewoodL1ConjectureWanted.conjecture_holds": "Littlewood L1 Conjecture",
+            "Ext.OeisA357513Wanted.a357513_supercongruence_holds": "A357513 supercongruence",
+            "Ext.Groups.mathieu23Construction_holds": "Mathieu 23 Construction",
+        })
+
+    def test_a_claim_beside_its_own_proposition_is_marked(self) -> None:
+        # `X_holds` in a module that also declares `X` (the proposition it asserts, whose page is "X"), in any
+        # namespace, is "X (claim)"; its negation and a generic remainder need no mark.
+        declared = {"fourPropAll", "fourPropAll_holds", "conjecture", "conjecture_holds"}
+        self.check({
+            "Ext.ConvWanted.fourPropAll_holds": "Four Prop All (claim)",
+            "Ext.ConvWanted.fourPropAll_refuted": "Negation of Four Prop All",
+            "Ext.KotheConjectureWanted.conjecture_holds": "Kothe Conjecture",
+        }, declared)
+        self.check({"Ext.OtherWanted.fourPropAll_holds": "Four Prop All"}, {"fourPropAll_holds"})
+
+    def test_other_names_are_humanized_as_before(self) -> None:
+        for name in ("plain_statement", "refuted_count", "holds_of_le", "holds", "refuted", "_holds", "_refuted",
+                     "upperBound", "x_refuted_twice", "conjecture", "statement_of_bound", "problem2017Bound"):
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name, f"Ext.SomeWanted.{name}", {name}), wiki.humanize(name))
+                self.assertEqual(wiki.name_title(name), wiki.humanize(name))
+
+
 class Citations(unittest.TestCase):
     def _page(self, citations: list[str]) -> str:
         target = wiki.Target(

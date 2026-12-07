@@ -805,6 +805,36 @@ def humanize(name: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+# A verdict name's remainder that names no result of its own ("conjecture", "statement_2"): the page is titled by
+# the namespace, the problem it states, instead; a numbered one keeps its number.
+GENERIC_REMAINDER = re.compile(r"(?i:conjecture|statement|claim|question|problem|hypothesis|theorem|result|answer)"
+                               r"(?P<which>\d+|_(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|[ivx]+|[a-c])"
+                               r"|One|Two|Three|Four|Five)?")
+
+
+def name_title(short: str, name: str = "", declared=()) -> str:
+    """The title a declaration's page takes from its name, when its docstring opens with no bold title. A name that
+    gives a verdict, `X_refuted` or `X_holds`, titles the page by what it states, never by the verdict: the negation
+    of X, or X itself, as "X (claim)" when its module also declares an X (in *declared*, the last name components of
+    the module's declarations), the proposition it asserts, whose own page is "X". When X names nothing of its own (`conjecture_holds`), the namespace of the full
+    *name* stands for it, less a trailing `Wanted`: `KotheConjectureWanted.conjecture_refuted` gives "Negation of Kothe
+    Conjecture". Such a title splits a number from the word before it ("Erdos Problem 920")."""
+    def spaced(text: str) -> str:
+        return re.sub(r"(?<=[A-Za-z]{3})(?=\d)", " ", humanize(text))
+
+    for suffix, prefix in (("_refuted", "Negation of "), ("_holds", "")):
+        rest = short.removesuffix(suffix)
+        if rest == short or not humanize(rest):
+            continue
+        parts = name.split(".")
+        here = parts[-1] == short and len(parts) > 1
+        space = spaced(parts[-2].removesuffix("Wanted")) if here else ""
+        if space and (generic := GENERIC_REMAINDER.fullmatch(rest)):
+            return prefix + space + (f" ({spaced(rest).lower()})" if generic.group("which") else "")
+        return prefix + spaced(rest) + (" (claim)" if rest in declared and not prefix else "")
+    return humanize(short)
+
+
 def topic_title(name: str) -> str:
     """Implementation workflow suffixes are provenance, not mathematical titles."""
     return humanize(name.removesuffix("Wanted"))
@@ -1129,8 +1159,10 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
         if declaration.path.parts[:1] == (library,)
     }
     indexed_lines: dict[Path, set[int]] = defaultdict(set)
-    for path, line in located:
+    declared_in: dict[Path, set[str]] = defaultdict(set)  # each module's declarations, by last name component
+    for (path, line), declaration in located.items():
         indexed_lines[path].add(line)
+        declared_in[path].add(declaration.name.split(".")[-1])
     targets: list[Target] = []
     summary = {"public": 0, "documented": 0, "instances": 0, "subjects": set(), "unsubjected": [], "unindexed": []}
     named_by_docstring: set[int] = set()
@@ -1197,7 +1229,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
             if bold:
                 named_by_docstring.add(len(targets))
             # A bold name can wrap; a title must stay on its heading line.
-            title = " ".join(bold.group("title").split()).rstrip(".") if bold else humanize(short) or first_words(statement_text)
+            title = " ".join(bold.group("title").split()).rstrip(".") if bold else name_title(short, lean, declared_in[relative]) or first_words(statement_text)
             if not bold and titles:
                 opened = " ".join(doc.split())
                 for name, opening in titles.get((relative.as_posix(), match.group("name")), []):
