@@ -25935,6 +25935,7 @@
   "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian surface area of ellipsoids"},
   "WantedExt/Probability/EnsembleKalmanWanted": {"to": "Probability/bayesian-statistics", "title": "Ensemble Kalman inversion"},
   "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted": {"to": "Probability/high-dimensional-probability", "title": "Supermodularity of entropy power"},
+  "WantedExt/Probability/ExactTwoSidedSignTestWanted": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted": {"to": "Probability/percolation/phase-transition", "title": "Locality of the critical probability"},
   "WantedExt/Probability/FiniteMarkovChainHarmonicWanted": {"to": "Probability/markov-chains", "title": "Convergence theorem for finite Markov chains"},
   "WantedExt/Probability/FiniteStatePathIntegralWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
