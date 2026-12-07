@@ -8,4 +8,4 @@ The manuscript also claims the Kakeya maximal conjecture (Section 1.1); see [the
 
 ## Sources
 
-- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Section 1.1 and Corollary 9.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
+- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Sections 1.1 and 9 (p. 27) and Corollary 9.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
