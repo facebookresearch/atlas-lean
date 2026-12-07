@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.AtLeastDistinctSumset
 public import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTerms
+public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsAtLeastDistinctSumsetCardGeInt
 
 namespace MetaMathlibExt
 
@@ -57,19 +58,6 @@ Article A12, Theorem 2 (Dias da Silva–Hamidoune theorem) (`integers-2025-A12-t
 public theorem_wanted dias_da_silva_hamidoune {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
     (hA : A.Nonempty) (h : ℕ) (hh : 1 ≤ h) (hhk : h ≤ A.card) :
     min p (h * A.card - h ^ 2 + 1) ≤ (restrictedSumset h A).card
-
-/-- **Vosper's theorem for iterated sumsets.** Let $p$ be a prime, let $A$ be a subset of the
-cyclic group $\mathbb{Z}/p\mathbb{Z}$ with $k = |A| \ge 2$ elements, let $h \ge 2$ be an integer,
-and let $hA = \{a_1 + \dots + a_h : a_1, \dots, a_h \in A\}$ be the $h$-fold sumset of $A$. If
-$|hA| = hk - h + 1$ and $hk - h + 1 \le p - 2$, then $A$ is an arithmetic progression of
-length $k$ in $\mathbb{Z}/p\mathbb{Z}$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 3 (Vosper's theorem) (`integers-2025-A12-thm-3`). -/
-public theorem_wanted vosper_nsmul {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
-    (hk : 2 ≤ A.card) (h : ℕ) (hh : 2 ≤ h) (hcard : (h • A).card = h * A.card - h + 1)
-    (hsmall : h * A.card - h + 1 ≤ p - 2) :
-    (A : Set (ZMod p)).IsAPOfLength A.card
 
 /-- **Freiman's $3k - 4$ theorem.** Let $A$ be a finite set of integers with $|A| = k \ge 3$,
 $\min A = 0$ and $\gcd(A) = 1$, and let $b$ be a natural number. If
@@ -132,24 +120,6 @@ public theorem_wanted atLeastDistinctSumset_inverse_zmod {p : ℕ} (hp : p.Prime
     (hcard : (atLeastDistinctSumset h r A).card = h * (A.card - 1) - r * (r - 1) + 1)
     (hsmall : h * (A.card - 1) - r * (r - 1) + 1 ≤ p - 2) :
     (A : Set (ZMod p)).IsAPOfLength A.card
-
-/-- **Lower bound and inverse theorem for sums with at least $r$ distinct terms in $\mathbb{Z}$.**
-Let $A$ be a nonempty finite set of integers with $|A| = k$, and let $r, h$ be natural numbers
-with $1 \le r \le k$, $r \le h$ and $h \ge 2$. Write $h^{(\ge r)}A$ for the set of sums of $h$
-elements of $A$, repetitions allowed, in which at least $r$ distinct elements occur. Then
-$|h^{(\ge r)}A| \ge h(k - 1) - r(r - 1) + 1$. If equality holds and either $k \ge 2$ and
-$h \ge r + 2$, or $k \ge 5$, $2 \le r \le k - 2$ and $h \in \{r, r + 1\}$, then $A$ is an
-arithmetic progression of length $k$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 12, equation (7) (`integers-2025-A12-thm-12`). -/
-public theorem_wanted atLeastDistinctSumset_card_ge_int (A : Finset ℤ) (hA : A.Nonempty)
-    (r h : ℕ) (hr : 1 ≤ r) (hrk : r ≤ A.card) (hrh : r ≤ h) (h2 : 2 ≤ h) :
-    h * (A.card - 1) - r * (r - 1) + 1 ≤ (atLeastDistinctSumset h r A).card ∧
-    ((atLeastDistinctSumset h r A).card = h * (A.card - 1) - r * (r - 1) + 1 →
-      ((2 ≤ A.card ∧ r + 2 ≤ h) ∨
-        (5 ≤ A.card ∧ 2 ≤ r ∧ r ≤ A.card - 2 ∧ (h = r ∨ h = r + 1))) →
-      (A : Set ℤ).IsAPOfLength A.card)
 
 /-- **Lev's lower bound for iterated sumsets.** Let $A$ be a finite set of integers with
 $k = |A| \ge 3$ elements, smallest element $\min A = 0$ and $\gcd(A) = 1$. For $n \ge 1$ let

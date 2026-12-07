@@ -79,7 +79,7 @@ def HasTestRank (G : Type*) [Group G] (r : ℕ) : Prop :=
 /-- **Timoshenko's test rank question, part (a).** The statement that for every set $W$ of laws in
 the free group $F_\mathbb{N}$ on countably many generators, if for every $r \ge 1$ the free
 $r$-generator group $G_r$ of the variety defined by $W$ has test rank $r$, then this variety is
-abelian: every group satisfying the laws $W$ is abelian.
+abelian: every group in `Type` (universe 0) satisfying the laws $W$ is abelian.
 
 This is Kourovka Notebook Problem 16.87(a) (E. I. Timoshenko), which asks whether the statement
 holds. -/
@@ -90,9 +90,9 @@ def testRankVarietyAbelian : Prop :=
 /-- **Timoshenko's test rank question, part (b).** The statement that for every set $W$ of laws in
 the free group $F_\mathbb{N}$ on countably many generators, if for every $r \ge 1$ the free
 $r$-generator group $G_r$ of the variety defined by $W$ has test rank $r$ and the variety is not
-periodic (there is no $n > 0$ with $g^n = 1$ for every element $g$ of every group satisfying $W$),
-then the variety is the variety of all abelian groups: a group satisfies the laws $W$ if and only
-if it is abelian.
+periodic (there is no $n > 0$ with $g^n = 1$ for every element $g$ of every group in `Type`
+(universe 0) satisfying $W$), then the variety is the variety of all abelian groups: a group in
+`Type` satisfies the laws $W$ if and only if it is abelian.
 
 This is Kourovka Notebook Problem 16.87(b) (E. I. Timoshenko), which asks whether the statement
 holds. -/
@@ -243,10 +243,11 @@ private theorem dihedral_not_abelian : ¬ ∀ a b : DihedralGroup 4, a * b = b *
 /-- **Negative answer to Timoshenko's test rank question, part (a).** There is a set $W$ of laws
 in the free group $F_\mathbb{N}$ on countably many generators such that for every $r \ge 1$ the
 free $r$-generator group $G_r$ of the variety defined by $W$ has test rank $r$, but the variety is
-not abelian: some group satisfying the laws $W$ is not abelian.
+not abelian: some group in `Type` satisfying the laws $W$ is not abelian.
 
-The witness is the variety defined by $[[x, y], z] = 1$ and $[x, y]^p = 1$ for a prime $p$, which
-contains the non-abelian group $\mathrm{UT}_3(\mathbb{F}_p)$.
+The witness used here is the variety defined by $[[x, y], z] = 1$ and $[x, y]^2 = 1$, the case
+$p = 2$ of the varieties $M_p$ in the source below; it contains the non-abelian dihedral group of
+order $8$, which is isomorphic to $\mathrm{UT}_3(\mathbb{F}_2)$ (a standard fact, not proved here).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.87 (E. I. Timoshenko); resolution: M.

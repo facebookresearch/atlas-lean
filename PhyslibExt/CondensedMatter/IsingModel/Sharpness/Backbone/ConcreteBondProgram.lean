@@ -436,6 +436,54 @@ lemma canonicalEdgeSegment_injective (G : SimpleGraph V) :
   · rename_i hnone
     exact (hnone ⟨e, rfl⟩).elim
 
+/-- No word with a complete event is encoded as a diagonal pair `s(x, x)`, since the scan never
+accepts a diagonal pair. -/
+private lemma program_complete_encode_ne_diagonal
+    (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
+    (word : List (shb_ExplorationSegment V)) (x : V)
+    (h : program.CompleteEvent d word m) :
+    encode d word ≠ [s(x, x)] := by
+  intro hword
+  apply scan_firstAdmissible_ne_diagonal d (fluxBitConfig d.graph oddBit m) x
+  simpa [program, hword, BondwiseSuffixEvent] using h.1
+
+/-- A one-letter word `[s]` has a complete event at `m` iff `s` is the canonical segment of an
+edge `e` that the scan accepts first, whose canonical segment is active, and whose endpoints are
+the sources of `m`. -/
+private lemma program_complete_singleton_iff
+    (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
+    (s : shb_ExplorationSegment V) :
+    program.CompleteEvent d [s] m <->
+      ∃ e : d.graph.edgeFinset, edgeOfSegment? d s = some e /\
+        scan.firstAdmissible
+            (fun _ b => fluxBitConfig d.graph oddBit m b) ⟨d, none⟩ =
+            some e.1 /\
+          canonicalEdgeSegment d.graph e ∈ d.active /\
+            sources d.graph (ofEdgeFun d.graph m) =
+              {(canonicalEdgeSegment d.graph e).1,
+                (canonicalEdgeSegment d.graph e).2.1} := by
+  constructor
+  · intro h
+    cases hedge : edgeOfSegment? d s with
+    | none =>
+        exact (program_complete_encode_ne_diagonal d m [s] s.1 h
+          (by simp [encode, hedge])).elim
+    | some e =>
+        have hterminal :
+            canonicalEdgeSegment d.graph e ∈ d.active /\
+              sources d.graph (ofEdgeFun d.graph m) =
+                {(canonicalEdgeSegment d.graph e).1,
+                  (canonicalEdgeSegment d.graph e).2.1} := by
+          simpa [program, encode, hedge, BondwiseSegmentProgram.TerminalEvent,
+            scan, terminal, boolSources, e.2, sources_boolCurrent_oddBit] using h.2
+        refine ⟨e, rfl, ?_, hterminal⟩
+        simpa [program, encode, hedge, BondwiseSuffixEvent] using h.1
+  · rintro ⟨e, hencode, hfirst, hterminal⟩
+    constructor
+    · simpa [program, encode, hencode, BondwiseSuffixEvent] using hfirst
+    · simpa [program, encode, hencode, BondwiseSegmentProgram.TerminalEvent,
+        scan, terminal, boolSources, e.2, sources_boolCurrent_oddBit] using hterminal
+
 lemma program_complete_singleton_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s : shb_ExplorationSegment V)
@@ -446,29 +494,8 @@ lemma program_complete_singleton_data
           sources d.graph (ofEdgeFun d.graph m) =
             {(canonicalEdgeSegment d.graph e).1,
               (canonicalEdgeSegment d.graph e).2.1} := by
-  unfold BondwiseSegmentProgram.CompleteEvent at h
-  cases hedge : edgeOfSegment? d s with
-  | none =>
-      have hfirst : scan.firstAdmissible
-          (fun _ e => fluxBitConfig d.graph oddBit m e)
-          ⟨d, none⟩ = some s(s.1, s.1) := by
-        simpa [program, encode, hedge, BondwiseSuffixEvent] using h.1
-      exact (scan_firstAdmissible_ne_diagonal d
-        (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
-  | some e =>
-      have hspec : canonicalEdgeSegment d.graph e = s :=
-        edgeOfSegment?_eq_some_spec d s e hedge
-      have hterminal :
-          canonicalEdgeSegment d.graph e ∈ d.active /\
-            sources d.graph
-                (boolCurrent (fluxBitConfig d.graph oddBit m)) =
-              {(canonicalEdgeSegment d.graph e).1,
-                (canonicalEdgeSegment d.graph e).2.1} := by
-        simpa [program, encode, hedge, BondwiseSegmentProgram.TerminalEvent,
-          scan, terminal, boolSources, e.2] using h.2
-      refine ⟨e, hspec, hterminal.1, ?_⟩
-      rw [← sources_boolCurrent_oddBit d.graph m]
-      exact hterminal.2
+  obtain ⟨e, hencode, _, hterminal⟩ := (program_complete_singleton_iff d m s).mp h
+  exact ⟨e, edgeOfSegment?_eq_some_spec d s e hencode, hterminal⟩
 
 lemma program_complete_singleton_data_with_scan
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -483,16 +510,9 @@ lemma program_complete_singleton_data_with_scan
             sources d.graph (ofEdgeFun d.graph m) =
               {(canonicalEdgeSegment d.graph e).1,
                 (canonicalEdgeSegment d.graph e).2.1} := by
-  obtain ⟨e, hsegment, hactive, hsources⟩ :=
-    program_complete_singleton_data d m s h
-  have hencode : edgeOfSegment? d s = some e := by
-    rw [← hsegment]
-    exact edgeOfSegment?_canonicalEdgeSegment d e
-  have hfirst : scan.firstAdmissible
-      (fun _ f => fluxBitConfig d.graph oddBit m f) ⟨d, none⟩ =
-      some e.1 := by
-    simpa [program, encode, hencode, BondwiseSuffixEvent] using h.1
-  exact ⟨e, hfirst, hsegment, hactive, hsources⟩
+  obtain ⟨e, hencode, hfirst, hterminal⟩ :=
+    (program_complete_singleton_iff d m s).mp h
+  exact ⟨e, hfirst, edgeOfSegment?_eq_some_spec d s e hencode, hterminal⟩
 
 lemma scan_selects_length_le_one
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool)
@@ -520,12 +540,8 @@ lemma program_complete_word_eq_nil_or_singleton
       cases rest with
       | nil => exact Or.inr ⟨s, rfl⟩
       | cons t tail =>
-          have hfirst : scan.firstAdmissible
-              (fun _ e => fluxBitConfig d.graph oddBit m e)
-              ⟨d, none⟩ = some s(s.1, s.1) := by
-            simpa [program, encode, BondwiseSuffixEvent] using h.1
-          exact (scan_firstAdmissible_ne_diagonal d
-            (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
+          exact (program_complete_encode_ne_diagonal d m (s :: t :: tail) s.1 h
+            rfl).elim
 
 lemma program_complete_cons_tail_eq_nil
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -541,15 +557,8 @@ lemma edgeOfSegment?_eq_some_of_program_complete_singleton
     (s : shb_ExplorationSegment V)
     (h : program.CompleteEvent d [s] m) :
     ∃ e : d.graph.edgeFinset, edgeOfSegment? d s = some e := by
-  cases hedge : edgeOfSegment? d s with
-  | none =>
-      have hfirst : scan.firstAdmissible
-          (fun _ e => fluxBitConfig d.graph oddBit m e)
-          ⟨d, none⟩ = some s(s.1, s.1) := by
-        simpa [program, encode, hedge, BondwiseSuffixEvent] using h.1
-      exact (scan_firstAdmissible_ne_diagonal d
-        (fluxBitConfig d.graph oddBit m) s.1 hfirst).elim
-  | some e => exact ⟨e, rfl⟩
+  obtain ⟨e, hencode, _⟩ := (program_complete_singleton_iff d m s).mp h
+  exact ⟨e, hencode⟩
 
 /-- A flux lies in the complete event of at most one one-letter word. -/
 lemma program_complete_singleton_injective
@@ -558,22 +567,10 @@ lemma program_complete_singleton_injective
     (hs : program.CompleteEvent d [s] m)
     (ht : program.CompleteEvent d [t] m) :
     s = t := by
-  obtain ⟨es, hedgeS⟩ :=
-    edgeOfSegment?_eq_some_of_program_complete_singleton d m s hs
-  obtain ⟨et, hedgeT⟩ :=
-    edgeOfSegment?_eq_some_of_program_complete_singleton d m t ht
+  obtain ⟨es, hedgeS, hselectS, _⟩ := (program_complete_singleton_iff d m s).mp hs
+  obtain ⟨et, hedgeT, hselectT, _⟩ := (program_complete_singleton_iff d m t).mp ht
   have hses := edgeOfSegment?_eq_some_spec d s es hedgeS
   have htet := edgeOfSegment?_eq_some_spec d t et hedgeT
-  have hselectS :
-      scan.firstAdmissible
-          (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, none⟩ =
-        some es.1 := by
-    simpa [program, encode, hedgeS, BondwiseSuffixEvent] using hs.1
-  have hselectT :
-      scan.firstAdmissible
-          (fun _ e => fluxBitConfig d.graph oddBit m e) ⟨d, none⟩ =
-        some et.1 := by
-    simpa [program, encode, hedgeT, BondwiseSuffixEvent] using ht.1
   have he : es.1 = et.1 := Option.some.inj (hselectS.symm.trans hselectT)
   have hesub : es = et := Subtype.ext he
   exact hses.symm.trans (hesub ▸ htet)
@@ -599,25 +596,23 @@ lemma program_complete_functional
     (hword : program.CompleteEvent d word m)
     (hword' : program.CompleteEvent d word' m) :
     word = word' := by
+  have hnil_singleton : ∀ t, program.CompleteEvent d [] m ->
+      program.CompleteEvent d [t] m -> False := by
+    intro t hnil ht
+    obtain ⟨e, _, _, hsrc⟩ := program_complete_singleton_data d m t ht
+    rw [(program_complete_nil_iff d m).mp hnil] at hsrc
+    have hmem := congrArg
+      (fun U : Finset V => (canonicalEdgeSegment d.graph e).1 ∈ U) hsrc
+    simp at hmem
   rcases program_complete_word_eq_nil_or_singleton d m word hword with
     rfl | ⟨s, rfl⟩
   · rcases program_complete_word_eq_nil_or_singleton d m word' hword' with
       rfl | ⟨t, rfl⟩
     · rfl
-    · have hnil := (program_complete_nil_iff d m).mp hword
-      obtain ⟨e, _, _, hsrc⟩ := program_complete_singleton_data d m t hword'
-      rw [hnil] at hsrc
-      have hmem := congrArg
-        (fun U : Finset V => (canonicalEdgeSegment d.graph e).1 ∈ U) hsrc
-      simp at hmem
+    · exact (hnil_singleton t hword hword').elim
   · rcases program_complete_word_eq_nil_or_singleton d m word' hword' with
       rfl | ⟨t, rfl⟩
-    · have hnil := (program_complete_nil_iff d m).mp hword'
-      obtain ⟨e, _, _, hsrc⟩ := program_complete_singleton_data d m s hword
-      rw [hnil] at hsrc
-      have hmem := congrArg
-        (fun U : Finset V => (canonicalEdgeSegment d.graph e).1 ∈ U) hsrc
-      simp at hmem
+    · exact (hnil_singleton s hword' hword).elim
     · simp [program_complete_singleton_injective d m s t hword hword']
 
 lemma sources_eq_sourceClass_of_program_complete
@@ -639,14 +634,10 @@ lemma head_active_of_program_complete
     (ss : List (shb_ExplorationSegment V))
     (h : program.CompleteEvent d (s :: ss) m) :
     s ∈ d.active := by
-  rcases program_complete_word_eq_nil_or_singleton d m (s :: ss) h with
-    hnil | ⟨t, hsingleton⟩
-  · simp at hnil
-  · have htail : ss = [] := by simpa using congrArg List.tail hsingleton
-    subst ss
-    obtain ⟨e, hes, hactive, _⟩ :=
+  obtain rfl := program_complete_cons_tail_eq_nil d m s ss h
+  obtain ⟨e, hes, hactive, _⟩ :=
       program_complete_singleton_data d m s h
-    simpa only [hes] using hactive
+  simpa only [hes] using hactive
 
 /-- The complete bondwise selector specification of the concrete program. -/
 noncomputable def selectorSpec :
@@ -675,19 +666,8 @@ lemma program_complete_singleton_of_scan_data
     (hsource : sources d.graph (ofEdgeFun d.graph m) =
       {(canonicalEdgeSegment d.graph e).1,
         (canonicalEdgeSegment d.graph e).2.1}) :
-    program.CompleteEvent d [s] m := by
-  constructor
-  · simpa [program, encode, hencode, BondwiseSuffixEvent] using hfirst
-  · have hterminal :
-        canonicalEdgeSegment d.graph e ∈ d.active /\
-          sources d.graph (boolCurrent (fluxBitConfig d.graph oddBit m)) =
-            {(canonicalEdgeSegment d.graph e).1,
-              (canonicalEdgeSegment d.graph e).2.1} := by
-      refine ⟨hactive, ?_⟩
-      rw [sources_boolCurrent_oddBit]
-      exact hsource
-    simpa [program, encode, hencode, BondwiseSegmentProgram.TerminalEvent,
-      scan, terminal, boolSources, e.2] using hterminal
+    program.CompleteEvent d [s] m :=
+  (program_complete_singleton_iff d m s).mpr ⟨e, hencode, hfirst, hactive, hsource⟩
 
 lemma selectorSpec_fiber_singleton_of_scan_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -742,10 +722,7 @@ lemma selectorSpec_fiber_nonempty_is_singleton
     ss = [] := by
   have hcomplete :=
     ((selectorSpec (V := V)).fiber_iff_completeEvent d (s :: ss) m).mp h
-  rcases program_complete_word_eq_nil_or_singleton d m (s :: ss) hcomplete with
-    hnil | ⟨t, hsingleton⟩
-  · simp at hnil
-  · simpa using congrArg List.tail hsingleton
+  exact program_complete_cons_tail_eq_nil d m s ss hcomplete
 
 /-! ## F. Realizations by the program -/
 
@@ -838,10 +815,8 @@ lemma program_not_realizes_of_two_segment_fiber
   have hcomplete : program.CompleteEvent d (s :: t :: ss) m :=
     (R.fiber_iff_completeEvent d (s :: t :: ss) m).mp
       ((hrealizes d (s :: t :: ss) m).mpr hfiber)
-  rcases program_complete_word_eq_nil_or_singleton d m (s :: t :: ss)
-      hcomplete with hnil | ⟨u, hsingleton⟩
-  · simp at hnil
-  · simp at hsingleton
+  exact List.cons_ne_nil t ss
+    (program_complete_cons_tail_eq_nil d m s (t :: ss) hcomplete)
 
 /-- For the concrete specification, canonical certificates exist iff canonical toggles exist. -/
 lemma selectorSpec_nonempty_canonicalCertificate_iff_toggleExists

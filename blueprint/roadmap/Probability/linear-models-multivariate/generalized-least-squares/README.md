@@ -29,7 +29,6 @@
 - [Covariance of the generalized least-squares estimator](covariance-gls-estimator.md)
 - [Unbiasedness of generalized least squares in a mixed model](mixed-gls-estimator-unbiased.md)
 - [Covariance of generalized least squares in a mixed model](mixed-gls-estimator-covariance.md)
-- [Mixed-model equations and the generalized least squares estimator](is-mmesolution-iff-gls-estimator.md)
 - [BLUP weights annihilate the design](blup-matrix-mul-x.md)
 - [The BLUP prediction error does not depend on the fixed effects](blup-prediction-error-eq.md)
 - [Minimality of the best linear unbiased predictor](blup-mse-minimality.md)

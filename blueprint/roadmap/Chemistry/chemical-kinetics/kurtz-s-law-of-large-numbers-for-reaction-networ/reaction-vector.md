@@ -1,6 +1,6 @@
 # Reaction vector of a reaction
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 species set $S$ and reaction set $\rho$. The reaction vector of a reaction $r$ is the real vector
 $\zeta_r \in \mathbb{R}^S$ with components
 

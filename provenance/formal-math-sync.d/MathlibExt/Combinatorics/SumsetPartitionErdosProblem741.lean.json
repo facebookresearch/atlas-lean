@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SumsetPartitionErdosProblem741.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "67f9986ae6d4738b58a86f08bc429bbb93366f045f880025d8a8188f8ffa07e3", "rationale": "Moved `HasBoundedGaps`, `basisWithoutBoundedGapSplit` from WantedExt/Combinatorics/SumsetPartitionErdosProblem741Wanted.lean when `basisWithoutBoundedGapSplit_holds` was proved, preserving their names, definitions and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

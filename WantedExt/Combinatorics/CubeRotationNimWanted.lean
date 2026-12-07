@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.MisereCubeRotationNim
 public import MathlibExt.Combinatorics.MisereCubeFaceNim
 public import MathlibExt.Combinatorics.MisereCubeVertexNim
 public import MathlibExt.Combinatorics.SlowCubeEdgeNim
+public import MathlibExt.Combinatorics.SlowCubeRotationNim
 public import MathlibExt.Combinatorics.SlowCubeFaceNim
 public import MathlibExt.Combinatorics.SlowCubeVertexNim
 public import MathlibExt.Combinatorics.CubeRotationNimCubeEdgeNimPPositions
@@ -49,25 +50,6 @@ the normalized positions the paper fixes.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **P-positions of slow rotation Nim on a cube.** Write a position of the cube game as
-$p = (a, b, c, A, B, C)$, the numbers of tokens on the six faces of a cube, where the faces
-carrying $A$, $B$, $C$ are opposite those carrying $a$, $b$, $c$. A slow rotation move is a
-rotation move (removing at least one token in total from the four faces of one rotation, that is
-from the faces of two opposite pairs) in which each face loses at most one token. Let $P$ be any
-set of positions such that $p \in P$ if and only if no slow rotation move from $p$ leads to a
-position in $P$ (the P-positions under normal play). Then for every position $p$ with
-$a \le A$, $b \le B$ and $c \le C$, we have $p \in P$ if and only if the vector of remainders
-$(a, b, c, A, B, C) \bmod 2$ is one of $(0, 0, 0, 0, 0, 0)$, $(0, 0, 0, 1, 1, 1)$,
-$(1, 1, 1, 0, 0, 0)$ and $(1, 1, 1, 1, 1, 1)$.
-
-Source: Balaji R. Kadam and A. J. Shaiju, *Variations of the Nim Game Played on a Cube*,
-INTEGERS 25 (2025), Article G2, Theorem 13 (`integers-2025-G2-thm-13`). -/
-public theorem_wanted slowCubeRotationNim_pPositions (P : Set (Fin 6 → ℕ))
-    (hP : ∀ p, p ∈ P ↔ ∀ q, (CubeRotationMove p q ∧ ∀ k, p k ≤ q k + 1) → q ∉ P)
-    (p : Fin 6 → ℕ) (ha : p 0 ≤ p 3) (hb : p 1 ≤ p 4) (hc : p 2 ≤ p 5) :
-    p ∈ P ↔ (fun k => p k % 2) ∈ ({![0, 0, 0, 0, 0, 0], ![0, 0, 0, 1, 1, 1], ![1, 1, 1, 0, 0, 0],
-      ![1, 1, 1, 1, 1, 1]} : Set (Fin 6 → ℕ))
 
 end
 

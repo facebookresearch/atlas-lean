@@ -121,7 +121,7 @@ theorem exists_valued_sub_algebraMap_lt (x t : v.adicCompletion K) (ht : t ≠ 0
     ∃ c : K, Valued.v (x - algebraMap K (v.adicCompletion K) c) < Valued.v t := by
   obtain ⟨_, hz, c, rfl⟩ := mem_closure_iff_nhds.mp
     (HeightOneSpectrum.denseRange_algebraMap (K := K) (v := v) x) _ (ball_mem_nhds R K v x t ht)
-  exact ⟨c, by rwa [Set.mem_setOf_eq, Valuation.map_sub_swap] at hz⟩
+  exact ⟨c, by rwa [Set.mem_ofPred_eq, Valuation.map_sub_swap] at hz⟩
 
 theorem exists_valued_algebraMap_sub_lt (x : v.adicCompletionIntegers K)
     (t : v.adicCompletion K) (ht : t ≠ 0) :
@@ -140,7 +140,7 @@ theorem exists_valued_algebraMap_sub_lt (x : v.adicCompletionIntegers K)
   have hyγ : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < γ := by
     rw [hγ, Units.val_mk0]; exact hzγ
   have hz1 : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < 1 := by
-    have := hz1; rwa [Set.mem_setOf_eq, Valuation.map_one] at this
+    have := hz1; rwa [Set.mem_ofPred_eq, Valuation.map_one] at this
   have hy1 : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < 1 := hz1
 
   have hyint : v.valuation K y ≤ 1 := by
@@ -258,11 +258,9 @@ theorem exists_forall_valued_sub_le {z : FiniteAdeleRing R K} (hz : z ∈ integr
     exact this.le
   · rw [← map_sub, ← map_sub, valued_algebraMap, valued_algebraMap]
     by_cases hv : v ∈ T
-    ·
-      rw [v.intValuation_if_neg hs, Valuation.map_sub_swap]
+    · rw [v.intValuation_if_neg hs, Valuation.map_sub_swap]
       exact (v.intValuation_le_pow_iff_mem _ _).mpr (hb v hv)
-    ·
-      have hsv : s ∉ v.asIdeal := by
+    · have hsv : s ∉ v.asIdeal := by
         intro h
         apply hv
         rw [hT, Set.Finite.mem_toFinset]
@@ -383,8 +381,7 @@ theorem existsUnique_algebraMap_add_mem_adelicBox (x : AdeleRing (𝓞 K) K) :
     intro v
     rw [map_add, add_assoc, algebraMap_add_apply]
     exact add_mem (algebraMap_mem_adicCompletionIntegers (𝓞 K) K v o) (hk₁ v)
-  ·
-    obtain ⟨hk'1, hk'2⟩ := hk'
+  · obtain ⟨hk'1, hk'2⟩ := hk'
     rw [hsnd] at hk'2
     have hdiff : ∀ v : HeightOneSpectrum (𝓞 K), v.valuation K (k' - k₁) ≤ 1 := fun v => by
       have h1 := hk'2 v

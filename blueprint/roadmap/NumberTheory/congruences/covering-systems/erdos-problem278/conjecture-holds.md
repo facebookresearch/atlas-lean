@@ -6,5 +6,5 @@ This resolves [Erdős Problem 278 (minimum density covered by congruences)](conj
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #278, https://www.erdosproblems.com/278.
+- T. F. Bloom, Erdős Problems, Problem #278, https://www.erdosproblems.com/278 (last edited 20 January 2026; accessed 2026-11-29).
 - R. J. Simpson, Exact coverings of the integers by arithmetic progressions, Discrete Math. 59 (1986), 181–190.

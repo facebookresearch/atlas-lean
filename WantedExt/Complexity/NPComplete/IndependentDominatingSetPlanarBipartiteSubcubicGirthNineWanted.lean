@@ -22,11 +22,9 @@ NP-complete if V' is required to be both a dominating set and an independent set
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNineWanted
-public import WantedExt.Complexity.NPComplete.IndependentDominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNineDefs
 
 @[expose] public section
 
@@ -57,38 +55,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the instance class of
-`DominatingSetPlanarBipartiteSubcubicGirthNine` (a simple edge list on `Fin n`, `0 < K ≤ n`, and
-a planar bipartite graph of maximum degree at most `3` and girth at least `9`). -/
-def WellFormed (i : IndependentDominatingSet.IndependentDominatingSetInstance) : Prop :=
-  DominatingSetPlanarBipartiteSubcubicGirthNine.WellFormed i
+/-- **INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at least 9 belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentDominatingSetPlanarBipartiteSubcubicGirthNine_mem_NP :
+    independentDominatingSetPlanarBipartiteSubcubicGirthNineDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at least 9 as a
-decision problem over bitstrings. -/
-noncomputable def independentDominatingSetPlanarBipartiteSubcubicGirthNineDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentDominatingSet.IndependentDominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentDominatingSet.IndependentDominatingSetFeasible i)
-  | none => false
+/-- **SAT reduces to INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at
+least 9.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at least 9 is
-NP-complete.** Source: Zverovich and Zverovich (1995);
-ISGCI (gc_1226); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted independentDominatingSetPlanarBipartiteSubcubicGirthNine_npComplete :
-    independentDominatingSetPlanarBipartiteSubcubicGirthNineDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L
-            independentDominatingSetPlanarBipartiteSubcubicGirthNineDec
+For the underlying NP-hardness result: Zverovich and Zverovich (1995); ISGCI (gc_1226); Garey and
+Johnson (1979), [GT2]. -/
+public theorem_wanted satDec_polyManyOneRed_independentDominatingSetPlanarBipartiteSubcubicGirthNine
+    :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentDominatingSetPlanarBipartiteSubcubicGirthNineDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNine

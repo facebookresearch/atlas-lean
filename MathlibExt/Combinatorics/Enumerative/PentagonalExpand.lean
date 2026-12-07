@@ -29,7 +29,9 @@ signed sum over pentagonal indices in `[-n, n]` whose dilated degree is `j`.
 
 namespace PowerSeries
 
-private theorem mem_Icc_of_pentagonal_le {r : ℤ} {n : ℕ} (h : pentagonal r ≤ n) :
+/-- **Range of a pentagonal index.** If the generalized pentagonal number at the integer index
+$r$ is at most the natural number $n$, then $-n \le r \le n$. -/
+public theorem mem_Icc_of_pentagonal_le {r : ℤ} {n : ℕ} (h : pentagonal r ≤ n) :
     r ∈ Finset.Icc (-(n : ℤ)) n := by
   have h₂ := two_mul_natCast_pentagonal r
   have h' : (pentagonal r : ℤ) ≤ n := by exact_mod_cast h

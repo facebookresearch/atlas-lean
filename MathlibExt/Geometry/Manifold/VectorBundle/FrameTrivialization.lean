@@ -46,6 +46,7 @@ chosen with the bundle.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
   Springer, 2013, Proposition 10.15 (a), (b), Proposition 10.19 and Corollary 10.20.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

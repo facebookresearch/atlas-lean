@@ -22,6 +22,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the width `w` and the rows of cell entries (`h` rows of `w` entries), `0` for
@@ -102,11 +101,17 @@ noncomputable def yinYangDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :
   | some i => decide (WellFormed i ∧ YinYangFeasible i)
   | none => false
 
-/-- **YIN-YANG is NP-complete.** Source: Demaine, Lynch, Rudoy and Uno (2021). -/
-public theorem_wanted yinYang_npComplete :
-    yinYangDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L yinYangDec
+/-- **YIN-YANG belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted yinYang_mem_NP :
+    yinYangDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to YIN-YANG.** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Demaine, Lynch, Rudoy and Uno (2021). -/
+public theorem_wanted satDec_polyManyOneRed_yinYang :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec yinYangDec
 
 end MetaMathlibExt.Complexity.NPComplete.YinYang

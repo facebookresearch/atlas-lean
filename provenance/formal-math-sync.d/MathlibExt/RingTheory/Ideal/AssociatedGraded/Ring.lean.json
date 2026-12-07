@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RingTheory/Ideal/AssociatedGraded/Ring.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a9d66e029376d2b1ea63202260cbfbc7f5fc8ff51c0aa5b55d3cddb7be57e49a", "rationale": "Construct the quotient-ring coefficient action and graded algebra on the existing adicGradedPiece family, using adicSymbol as the canonical initial form. Remove duplicated-family bridges while preserving the degree-zero equivalence, multiplication, R/I action and source author credit. Use the existing canonical ideal-adic graded multiplication. The quotient-ring graded algebra action is the degree-zero multiplication action; retain every homogeneous and quotient-scalar law. Name the inverse degree-zero representative equation by the canonical adicSymbol rather than its deprecated name; remove inert Place metadata, retaining the same maps and scalar instances.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ff220aa37e76332f3efeb6fdf5ec6eb665a23fc6b97277f035ac9af452b278fa"}
+  ]
+}

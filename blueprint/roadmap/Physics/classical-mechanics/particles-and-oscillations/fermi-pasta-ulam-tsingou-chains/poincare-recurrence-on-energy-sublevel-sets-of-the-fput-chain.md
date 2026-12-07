@@ -17,11 +17,11 @@ The theorem holds for every such chain, harmonic or not, and for the harmonic ch
 ## Proof depends on
 
 - [Fermi–Pasta–Ulam–Tsingou chain](fermi-pasta-ulam-tsingou-chain.md)
+- [Liouville's theorem for Hamiltonian flows](../../hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md): the time-one map preserves phase volume.
 - [Poincaré recurrence theorem](../../../../Dynamics/ergodic-theory/ae-frequently-mem-of-mem.md)
-
 ## Expansion
 
-This node is to be broken down. Part 1: compactness and invariance of $K_E$ come from the coercivity and conservation of $H$ on the chain page; preservation of $\lambda$ is Liouville's theorem, from the vanishing divergence of a Hamiltonian vector field and the Jacobian formula $\frac{d}{dt} \det D\varphi_t = (\operatorname{div} X_H) \det D\varphi_t$. Part 2: the time-one map $\varphi_1$ restricted to $K_E$ preserves the finite measure $\lambda|_{K_E}$, so the [Poincaré recurrence theorem](../../../../Dynamics/ergodic-theory/ae-frequently-mem-of-mem.md) applies. Part 3: apply part 2 to the countably many sets $A = K_E \cap B$ with $E \in \mathbb{N}$ and $B$ a rational ball, and discard the countable union of exceptional null sets. A good expansion adds pages for: the Hamiltonian vector field of a $C^2$ function on $\mathbb{R}^{2N}$ and its global flow when sublevel sets are compact; Liouville's theorem on preservation of phase volume; and recurrence for continuous-time flows, which follows from the time-one map as here.
+This node is to be broken down. Part 1: compactness and invariance of $K_E$ come from the coercivity and conservation of $H$ on the chain page; preservation of $\lambda$ is Liouville's theorem, from the vanishing divergence of a Hamiltonian vector field and the Jacobian formula $\frac{d}{dt} \det D\varphi_t = (\operatorname{div} X_H) \det D\varphi_t$. Part 2: the time-one map $\varphi_1$ restricted to $K_E$ preserves the finite measure $\lambda|_{K_E}$, so the [Poincaré recurrence theorem](../../../../Dynamics/ergodic-theory/ae-frequently-mem-of-mem.md) applies. Part 3: apply part 2 to the countably many sets $A = K_E \cap B$ with $E \in \mathbb{N}$ and $B$ a rational ball, and discard the countable union of exceptional null sets. The remaining step to isolate is global existence of the Hamiltonian flow on compact energy sublevels. One can then use the linked phase-volume theorem for the measure-preserving step and the time-one map for recurrence.
 
 ## Sources
 

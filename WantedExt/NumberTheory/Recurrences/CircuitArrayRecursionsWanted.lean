@@ -20,6 +20,9 @@ public import MathlibExt.NumberTheory.Recurrences.CircuitArrayM
 public import MathlibExt.NumberTheory.Recurrences.CircuitArrayMRowZero
 public import MathlibExt.NumberTheory.Recurrences.CircuitArrayRecursionsCircuitArrayMRowTwo
 public import MathlibExt.NumberTheory.Recurrences.CircuitArrayXRowOne
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayXColumnRecursion
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayXSmallEntries
+public import MathlibExt.NumberTheory.Recurrences.CircuitArrayRecursionsAnnihilatesSeqSumProdAndMul
 
 /-!
 Statements from Evans and Hendel on recursions of the rows of the circuit array: Section 3
@@ -44,88 +47,7 @@ Lemma 3.7 (`fq-2024-hendel08232024rev2-lem-3.7`), part (i). -/
 public theorem_wanted annihilatesSeq_X_sub_C_pow {K : Type*} [Field K] (c : K) :
     AnnihilatesSeq (X - C c) (fun s => c ^ s)
 
-/-- **The Addition-Multiplication Lemma for annihilators.** Let $E$ be the translation operator
-$E(G_s) = G_{s+1}$ on sequences. (i) Let $K$ be a field, $I$ a finite index set, and for each
-$i \in I$ let $A_i \in K[X]$, $G_i \colon \mathbb{N} \to K$ and $c_i \in K$. If $A_i(E)$
-annihilates $G_i$ for every $i \in I$, then $\prod_{i \in I} A_i(E)$ annihilates the sequence
-$s \mapsto \sum_{i \in I} c_i G_i(s)$. (ii) Let $p_1, p_2 \in \mathbb{C}[X]$ be nonzero
-polynomials and $G_1, G_2 \colon \mathbb{N} \to \mathbb{C}$ sequences such that $p_1(E)$
-annihilates $G_1$ and $p_2(E)$ annihilates $G_2$. If $r_{1,1}, \dots, r_{1,m}$ and
-$r_{2,1}, \dots, r_{2,n}$ are the complex roots of $p_1$ and $p_2$, listed with multiplicity,
-then $\prod_{j=1}^{m} \prod_{j'=1}^{n} (E - r_{1,j} r_{2,j'})$ annihilates the termwise product
-$s \mapsto G_1(s) G_2(s)$.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Lemma 3.8 (`fq-2024-hendel08232024rev2-lem-3.8`); part (ii) quoted from Jarden. -/
-public theorem_wanted annihilatesSeq_sum_prod_and_mul :
-    (∀ {K : Type*} [Field K] {ι : Type*} (I : Finset ι) (A : ι → K[X]) (G : ι → ℕ → K)
-        (c : ι → K), (∀ i ∈ I, AnnihilatesSeq (A i) (G i)) →
-        AnnihilatesSeq (∏ i ∈ I, A i) (fun s => ∑ i ∈ I, c i * G i s)) ∧
-      ∀ (p₁ p₂ : ℂ[X]) (G₁ G₂ : ℕ → ℂ), p₁ ≠ 0 → p₂ ≠ 0 →
-        AnnihilatesSeq p₁ G₁ → AnnihilatesSeq p₂ G₂ →
-        AnnihilatesSeq ((p₁.roots ×ˢ p₂.roots).map (fun r => X - C (r.1 * r.2))).prod
-          (fun s => G₁ s * G₂ s)
-
 /-! ### Section 4 -/
-
-/-- **Column recursion for the one-variable circuit array.** Extend the one-variable circuit array
-$C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions over $\mathbb{Q}$, to integer
-row indices by $C_{i,j} = C^X_{i,j}$ for $i \ge 0$ and $C_{i,j} = 1$ for $i < 0$. For an integer
-$i$ and a natural number $j$, let $\tau_{i,j}$ be the triangle with left edge $C_{i,j}$ and right
-and base edges $C_{i-1,j}$. Let $\mathcal{P}$, $\mathcal{L}$ and $\mathcal{R}$ be the
-left-perimeter, left-edge and right-edge functions of the reduction. Then:
-(i) $C_{2(c-1),c} = \mathcal{P}(\tau_{2(c-2),c-1}, \tau_{2(c-2),c-1})$ for every natural number
-$c \ge 2$;
-(ii) $C_{2(c-1),j} = \mathcal{L}(\tau_{2(c-1),j-1}, \tau_{2c-4,j-1}, \tau_{2c-4,j-1})$ for all
-natural numbers $c$, $j$ with $2 \le c < j$;
-(iii) $C_{2c-3,j} = \mathcal{R}(\tau_{2c-4,j-1}, \tau_{2c-6,j-1}, \tau_{2c-6,j-1})$ for all
-natural numbers $c$, $j$ with $2 \le c \le j$;
-(iv) $C^X_{0,1} = (X - 3)/X$.
-
-Here $\mathcal{R}$ is the right-edge function of the reduction algorithm, not the misprinted
-display (2.4), and the printed $C_{2(c-1-4),j-1}$ in (iii) is read as $C_{2(c-1)-4,j-1}$.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Proposition 4.1 (`fq-2024-hendel08232024rev2-prop-4.1`). -/
-public theorem_wanted circuitArrayX_inductive :
-    let C : ℤ → ℕ → RatFunc ℚ := fun i j => if i < 0 then 1 else circuitArrayX i.toNat j
-    let tri : ℤ → ℕ → CircuitEdge → RatFunc ℚ := fun i j e =>
-      match e with
-      | .left => C i j
-      | .right => C (i - 1) j
-      | .base => C (i - 1) j
-    (∀ c : ℕ, 2 ≤ c →
-        C (2 * ((c : ℤ) - 1)) c = circuitPerimeter (tri (2 * ((c : ℤ) - 2)) (c - 1))
-          (tri (2 * ((c : ℤ) - 2)) (c - 1))) ∧
-      (∀ c j : ℕ, 2 ≤ c → c < j →
-        C (2 * ((c : ℤ) - 1)) j = circuitLeftEdge (tri (2 * ((c : ℤ) - 1)) (j - 1))
-          (tri (2 * ((c : ℤ) - 1) - 2) (j - 1)) (tri (2 * ((c : ℤ) - 1) - 2) (j - 1))) ∧
-      (∀ c j : ℕ, 2 ≤ c → c ≤ j →
-        C (2 * ((c : ℤ) - 1) - 1) j = circuitRightEdge (tri (2 * ((c : ℤ) - 1) - 2) (j - 1))
-          (tri (2 * ((c : ℤ) - 1) - 4) (j - 1)) (tri (2 * ((c : ℤ) - 1) - 4) (j - 1))) ∧
-      circuitArrayX 0 1 = (RatFunc.X - 3) / RatFunc.X
-
-
-/-- **Row two of the one-variable circuit array.** For every natural number $s \ge 2$, the
-one-variable circuit array $C^X$, with entries in the field $\mathbb{Q}(X)$ of rational functions
-over $\mathbb{Q}$, satisfies
-$C^X_{2,s} = (c_{2,0}(s) - c_{2,1}(s) X + c_{2,2}(s) X^2)/(9^{s-2} X - 1)^2$, where
-$c_{2,0}(s) = 27 \cdot 9^{s-3} - 1$, $c_{2,1}(s) = 24(2s - 3) \cdot 9^{s-3}$ and
-$c_{2,2}(s) = 81 \cdot 81^{s-3} - 3 \cdot 9^{s-3}$, with integer exponents (so $9^{s-3} = 1/9$
-and $81^{s-3} = 1/81$ when $s = 2$).
-
-The printed $c_{2,2}(X^2)$ is read as $c_{2,2}(s) X^2$, as in Remark 4.7.
-
-Source: Emily J. Evans and Russell Jay Hendel, *Recursions and Characteristic Polynomials of the
-Rows of the Circuit Array*, Fibonacci Quarterly 62 (2024), Article 62-4/hendel08232024rev2,
-Corollary 4.6 (`fq-2024-hendel08232024rev2-cor-4.6`). -/
-public theorem_wanted circuitArrayX_row_two (s : ℕ) (hs : 2 ≤ s) :
-    circuitArrayX 2 s =
-      ((27 * 9 ^ ((s : ℤ) - 3) - 1) - 24 * (2 * (s : RatFunc ℚ) - 3) * 9 ^ ((s : ℤ) - 3) * RatFunc.X +
-          (81 * 81 ^ ((s : ℤ) - 3) - 3 * 9 ^ ((s : ℤ) - 3)) * RatFunc.X ^ 2) /
-        (9 ^ ((s : ℤ) - 2) * RatFunc.X - 1) ^ 2
 
 end
 

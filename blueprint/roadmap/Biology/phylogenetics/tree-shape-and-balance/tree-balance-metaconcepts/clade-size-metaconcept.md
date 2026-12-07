@@ -1,24 +1,27 @@
-# Clade size metaconcept and its extremal trees
+# Clade size metaconcept
 
-Let $\mathcal{T}^\ast_n$ be the set of rooted tree shapes with $n$ leaves (no vertex of out-degree one) and $\mathcal{BT}^\ast_n\subseteq\mathcal{T}^\ast_n$ the binary ones. For an inner vertex $v$ let $n_v$ be its clade size, the number of leaves below $v$. For $f:\mathbb{R}\to\mathbb{R}$ the (first-order) **clade size metaconcept** is
+**Setting.** A *rooted tree* has exactly one vertex of in-degree $0$, the root, a unique path from the root to every vertex, and no vertex of out-degree $1$; $\mathcal{T}^\ast_n$ ($n\ge1$) is the set of isomorphism classes of rooted trees with $n$ leaves and $\mathcal{BT}^\ast_n\subseteq\mathcal{T}^\ast_n$ the binary ones, in which every inner vertex has two children. For $n=1$ the tree is a single vertex, at once root and leaf, with no inner vertex. For a vertex $v$ of $T$ let $n_v$, its *clade size*, be the number of leaves below $v$; every inner vertex of a tree with $n\ge2$ leaves has clade size at least $2$. The depth of a vertex is the number of edges on the path from the root to it.
 
-$$\Phi^{\mathcal{N}}_f(T)=\sum_{v\ \text{inner}} f(n_v).$$
+**Named trees.** Two leaves form a *cherry* if they have the same parent. The *caterpillar* $T^{cat}_n$ is the binary tree with $n$ leaves that is the one-vertex tree if $n=1$ and has exactly one cherry if $n\ge2$. For $h\ge0$, the *fully balanced tree* $T^{fb}_h$ is the binary tree with $2^h$ leaves, all of depth $h$ (the one-vertex tree for $h=0$). The *maximally balanced tree* $T^{mb}_n$ is the binary tree with $n$ leaves in which the two children of every inner vertex have clade sizes differing by at most $1$. The *greedy-from-the-bottom tree* $T^{gfb}_n$ is the binary tree obtained from $n$ one-vertex trees by repeatedly joining two trees with the fewest leaves until one tree is left. The *star* $T^{star}_n$ is the one-vertex tree if $n=1$, and otherwise the tree whose root is its only inner vertex, adjacent to all $n$ leaves. Each of these trees is unique up to isomorphism.
 
-With $f(x)=x$ this is the Sackin index, since $\sum_{v\ \text{inner}} n_v$ equals the sum of leaf depths. Call $f$ 2-positive if $f(x)>0$ for all $x\ge 2$. Let $T^{cat}_n$, $T^{fb}_h$, $T^{mb}_n$ and $T^{star}_n$ be the caterpillar, the fully balanced tree with $n=2^h$, the maximally balanced tree (every inner vertex has children with clade sizes differing by at most one) and the star tree.
+**Definition.** The *clade size sequence* $\mathcal{N}(T)$ is the list of the clade sizes of the inner vertices of $T$ in ascending order. For a function $f:\mathbb{R}_{\ge2}\to\mathbb{R}$, the (first-order) **clade size metaconcept** is the real-valued tree shape statistic on $\mathcal{T}^\ast_n$ (and, by restriction, on $\mathcal{BT}^\ast_n$)
 
-1. If $f$ is (strictly) increasing, $T^{cat}_n$ (uniquely) maximizes $\Phi^{\mathcal{N}}_f$ on $\mathcal{BT}^\ast_n$; if $f$ is also 2-positive it does so on $\mathcal{T}^\ast_n$. The maximum value is $\sum_{i=2}^n f(i)$.
-2. $\Phi^{\mathcal{N}}_f$ is an imbalance index on $\mathcal{BT}^\ast_n$ when $f$ is strictly increasing and either strictly concave, strictly convex, or affine $f(x)=mx+a$ with $m>0$. On $\mathcal{T}^\ast_n$ the same holds if $f$ is additionally 2-positive (concave and convex cases) or $a\ge 0$ (affine case).
-3. If $f$ is strictly increasing and strictly convex, $T^{mb}_n$ is the unique minimizer on $\mathcal{BT}^\ast_n$. If $f$ is affine with $m>0$, the minimizers on $\mathcal{BT}^\ast_n$ are exactly the Sackin minimizers: $T^{fb}_{h_n}$ or trees whose leaves have only the depths $h_n-1$ and $h_n$, $h_n=\lceil\log_2 n\rceil$.
-4. For every 2-positive $f$ (not necessarily increasing), $T^{star}_n$ is the unique minimizer on $\mathcal{T}^\ast_n$.
+$$\Phi^{\mathcal{N}}_f(T)=\sum_{v\ \text{inner}} f(n_v)=\sum_{i} f\big(\mathcal{N}(T)_i\big).$$
 
-## Expansion
-
-Maximization uses the componentwise order of sorted sequences: the caterpillar's sorted clade sizes $(2,3,\dots,n)$ dominate those of any binary tree, and a non-binary tree can be resolved step by step into a binary one without decreasing any entry. For strictly convex $f$ the proof is a local exchange argument in the style of the total cophenetic index: by locality, a minimizer cannot contain a vertex whose children are a leaf and a non-cherry, nor two sibling subtrees whose grandchild clade sizes can be swapped to equalize them, which forces every vertex to be balanced. The star tree minimizes on arbitrary trees because it has only the root as inner vertex and every other tree adds positive terms.
+For $n=1$ the sum is empty and $\Phi^{\mathcal{N}}_f(T)=0$. The function $f$ is **2-positive** if $f(x)>0$ for all $x\ge2$. Properties of $f$ such as being increasing, convex or concave are understood on $\mathbb{R}_{\ge2}$.
 
 ## Depends on
 
-- [Balance value metaconcept and its extremal trees](balance-value-metaconcept.md)
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+The sequence $\mathcal{N}(T)$ has $n-1$ entries exactly when $T$ is binary and a single entry exactly when $T$ is a star with $n\ge2$. With $f(x)=x$ the metaconcept is the Sackin index $S(T)=\sum_{v\ \text{inner}} n_v$, which equals the sum of the leaf depths, see [Minimal and maximal Sackin index for given numbers of leaves and inner vertices](../sackin-and-colless-building-blocks/sackin-index-with-fixed-numbers-of-inner-vertices/extremal-sackin-index-for-given-leaf-and-inner-vertex-counts.md). The values can be negative (for instance when $f\equiv-1$); the extremal results in this folder therefore state the caterpillar and fully balanced conditions directly. The extremal results are on separate pages: [caterpillar maximization](csm-caterpillar-maximizes.md), [maximum value](csm-maximum-value.md), [the affine case](csm-affine-and-sackin.md), [maximally balanced minimization for strictly convex $f$](csm-maximally-balanced-minimizes-strictly-convex.md) and [star minimization](csm-star-minimizes.md). The minimization by the greedy-from-the-bottom tree for strictly increasing, strictly concave $f$ is on [GFB trees minimize concave subtree-size indices](../greedy-from-the-bottom-trees/gfb-trees-minimize-concave-subtree-size-indices.md).
 
 ## Sources
 
-- Mareike Fischer, Tom Niklas Hamann, Kristina Wicke, "Metaconcepts of rooted tree balance", *Bulletin of Mathematical Biology* 87(9) (2025), 134, Propositions 2.10, 3.15, 3.21, 3.22, 3.23, Theorem 3.17, Corollaries 3.16 and 3.20, <https://doi.org/10.1007/s11538-025-01509-y> (preprint arXiv:2506.08614).
+- Mareike Fischer, Tom Niklas Hamann, Kristina Wicke, "Metaconcepts of rooted tree balance", *Bulletin of Mathematical Biology* 87(9) (2025), 134, <https://doi.org/10.1007/s11538-025-01509-y> (preprint arXiv:2506.08614), Section 2.1: rooted trees, depth, clade sizes and cherries (pp. 3–4), the maximally balanced tree (p. 4), the greedy-from-the-bottom tree, fully balanced tree, caterpillar and star (p. 5), the clade size sequence (p. 7), the metaconcept of order one with $c=2$ (p. 8), 2-positive functions (p. 9) and Table 1 (Sackin index, p. 10).

@@ -54,7 +54,10 @@ private theorem fourth_pow_mod_sixteen (n : ℤ) : n ^ 4 ≡ n % 2 [ZMOD 16] := 
     refine ⟨-k - 4 * k ^ 2, ?_⟩
     ring
 
-private theorem circulantDetFour_mod_sixteen_signed (v : Fin 4 → ℤ) :
+/-- **Signed congruence for a four-by-four circulant determinant.** For an integer vector `v`,
+let `p` and `q` be the even- and odd-index sums and `t` the sum of opposite-pair products.
+The determinant is congruent to `(p % 2 - q % 2) * (1 - 4 * t)` modulo 16. -/
+public theorem circulantDetFour_mod_sixteen_signed (v : Fin 4 → ℤ) :
     let p := v 0 + v 2
     let q := v 1 + v 3
     let t := v 0 * v 2 + v 1 * v 3

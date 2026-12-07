@@ -24,12 +24,9 @@ Amsterdam (1979), Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Set.Card
-public import WantedExt.Complexity.NPComplete.MinMaxMulticenterWanted
+public import CSLibExt.Complexity.NPComplete.MinMaxMulticenterUnitPlanarDegreeThreeDefs
 
 @[expose] public section
 
@@ -72,36 +69,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MIN-MAX MULTICENTER instance with all weights
-`1` and all edge lengths `1`, whose graph is planar with maximum degree at most 3. -/
-def WellFormed (i : MinMaxMulticenterInstance) : Prop :=
-  MinMaxMulticenter.WellFormed i ∧ (∀ w ∈ i.2.2.1, w = 1) ∧ (∀ e ∈ i.2.1, e.2.2 = 1) ∧
-    (Graph i).IsPlanar ∧ ∀ v : Fin i.1, ((Graph i).neighborSet v).ncard ≤ 3
+/-- **MIN-MAX MULTICENTER belongs to NP with unit weights and lengths on planar graphs of maximum
+degree 3.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minMaxMulticenterUnitPlanarDegreeThree_mem_NP :
+    minMaxMulticenterUnitPlanarDegreeThreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- MIN-MAX MULTICENTER with unit weights and lengths on planar graphs of maximum degree 3, as a
-decision problem over bitstrings. -/
-noncomputable def minMaxMulticenterUnitPlanarDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinMaxMulticenterInstance) x with
-  | some i => decide (WellFormed i ∧ MinMaxMulticenterFeasible i)
-  | none => false
+/-- **SAT reduces to MIN-MAX MULTICENTER with unit weights and lengths on planar graphs of maximum
+degree 3.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **MIN-MAX MULTICENTER is NP-complete with unit weights and lengths on planar graphs of
-maximum degree 3.** Source: Garey and Johnson (1979), [ND50] and [GT2], comments; Kariv and
-Hakimi (1979); Kolen (1979), Theorem 1. -/
-public theorem_wanted minMaxMulticenterUnitPlanarDegreeThree_npComplete :
-    minMaxMulticenterUnitPlanarDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minMaxMulticenterUnitPlanarDegreeThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND50] and [GT2], comments; Kariv
+and Hakimi (1979); Kolen (1979), Theorem 1. -/
+public theorem_wanted satDec_polyManyOneRed_minMaxMulticenterUnitPlanarDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minMaxMulticenterUnitPlanarDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenterUnitPlanarDegreeThree

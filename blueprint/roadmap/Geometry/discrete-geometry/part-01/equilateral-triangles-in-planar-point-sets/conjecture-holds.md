@@ -10,4 +10,4 @@ large $n$, and $T(n)$ is asymptotically equivalent to $n^3/27$ as $n \to \infty$
 
 ## Sources
 
-- Felix Christian Clemen, Adrian Dumitrescu, and Dingyuan Liu, The number of regular simplices in higher dimensions, arXiv:2507.19841 (2025), https://arxiv.org/abs/2507.19841. Resolved true by Clemen, Dumitrescu and Liu.
+- Felix Christian Clemen, Adrian Dumitrescu, and Dingyuan Liu, The number of regular simplices in higher dimensions, arXiv:2507.19841v5 (2026), Theorem 2, p. 2 (the case d = 6, k = 3), https://arxiv.org/abs/2507.19841v5. Resolved true by Clemen, Dumitrescu and Liu.

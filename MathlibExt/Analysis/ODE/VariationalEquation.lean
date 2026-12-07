@@ -53,6 +53,7 @@ derivative of `V` at `θ (t, x)`, this is the variational equation along the sol
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Appendix D (the
   continuity step of the proof of Theorem D.5).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 
 The construction of the linear solution operator through operator-valued Picard iterates is
 this file's own route.

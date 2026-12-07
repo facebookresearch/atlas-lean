@@ -1,8 +1,8 @@
 # The stoichiometric subspace is the sum of the linkage-class subspaces
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 species set `S` and reaction set `ρ`; no finiteness is assumed. Its
-[stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md) `𝒮 ⊆ ℝ^S` is
+[stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) `𝒮 ⊆ ℝ^S` is
 the sum of the
 [stoichiometric subspaces `𝒮_θ` of its linkage classes](linkage-class-stoichiometric-subspace.md),
 
