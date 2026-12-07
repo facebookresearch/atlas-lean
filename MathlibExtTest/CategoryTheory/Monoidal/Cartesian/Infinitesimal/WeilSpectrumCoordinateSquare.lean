@@ -14,7 +14,7 @@ import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.Data.ZMod.Basic
 
 /-!
-In the dual numbers over `ZMod 4`, both `2` and `ε` square to zero while `2ε` does not.
+In the dual numbers over `ZMod 4`, both `2` and `ε` square to zero, but `2ε` is nonzero.
 The two-generator quotient can distinguish this product from zero, including after restriction
 of a varying coordinate to a different parameter.
 -/
