@@ -8,3 +8,7 @@ solution `I` of `I' = LevinsNetwork.field C e I` on `[0, ∞)` (`LevinsNetwork.I
 with `I 0 = I₀`; it stays in `[0, 1]ⁿ`, and every solution `J` with `J 0 = I₀` agrees with `I`
 for all `t ≥ 0`. This is the source's well-posedness without its continuous dependence on the
 initial data, which is not stated here.
+
+Source: H. W. Hethcote and J. A. Yorke, *Gonorrhea Transmission Dynamics and Control*, Lecture
+Notes in Biomathematics 56, Springer (1984), p. 27 of the authors' public-domain scan of the typed
+manuscript (the version read), which credits the well-posedness to Lajmanovich and Yorke (1976).
