@@ -15,9 +15,9 @@ number at most `k` has chromatic number at most `c`; (8) for `H = Δ(T₂, T₂,
 there is `c > 0` such that every `H`-free tournament `G` has a transitive subset of size at least
 `c|V(G)|^{1-ε}`.
 
-`IsTournament`, `IsTransitiveSet`, `IsColourableOn` and `localToGlobalColouring` are defined, and
-`localToGlobalColouring_holds` is proved, in
-`MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds`.
+The theorem `localToGlobalColouring_holds` is proved in
+`MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds`, and
+`localToGlobalColouring`, `IsTournament`, `IsTransitiveSet` and `IsColourableOn` are defined there.
 -/
 
 module
