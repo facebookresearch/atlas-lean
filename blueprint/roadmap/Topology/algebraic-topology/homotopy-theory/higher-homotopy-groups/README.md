@@ -4,3 +4,4 @@
 - [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
 - [n-connected pair of spaces](n-connected-pair.md)
 - [Homotopy groups of a connected CW pair and of its quotient](cw-pair-quotient-homotopy-isomorphism.md)
+- [The Freudenthal suspension theorem](freudenthal-suspension-theorem.md)
