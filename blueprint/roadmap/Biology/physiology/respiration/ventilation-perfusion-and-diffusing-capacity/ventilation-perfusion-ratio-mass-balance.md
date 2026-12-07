@@ -10,13 +10,11 @@ equivalently
 
 $$\frac{\dot{V}_A}{\dot{Q}} = \frac{\kappa\,\bigl(C_{c'\mathrm{O}_2} - C_{\bar{v}\mathrm{O}_2}\bigr)}{P_{I\mathrm{O}_2} - P_{A\mathrm{O}_2}}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oxygen content of blood](../oxygen-content-of-blood.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
