@@ -22,10 +22,6 @@ defined at every $k > 0$ with $3 - We\, s(k) \ne 0$ (page restriction).
 Background from the source, not part of the definition. The source derives the dispersion relation from its
 lubrication equations for a thin Jeffreys viscoelastic liquid layer lining a rigid tube around a passive air core.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - D. Halpern, H. Fujioka and J. B. Grotberg, "The effect of viscoelasticity on the stability of a pulmonary airway liquid layer", *Physics of Fluids* 22(1) (2010), 011901, <https://doi.org/10.1063/1.3294573>; published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC2821416/>), Section 2 (governing equations, Oldroyd-B layer in a rigid tube with passive air core), Section 3B (Jeffreys-model lubrication equations (24)–(34) for arbitrary $We$, $\lambda_2 = We\,\mu_s$) and Section 4 (normal mode (35), linearization as $\varepsilon \to 0$, the quadratic (36), "Solving the above equation for the unstable root yields" (37) "for $\lambda_2 \ne 0$", and the Maxwell case (38) for $\lambda_2 = 0$). The source's statements on the range of unstable wave numbers, the wave number of maximal growth and the Maxwell singularity are read off its formulas and figures and are not stated here. The source writes $\mu_r$ once in Equation (8) and once in the text for the quantity it elsewhere calls $\mu_s$; only $\mu_s$ enters here.
