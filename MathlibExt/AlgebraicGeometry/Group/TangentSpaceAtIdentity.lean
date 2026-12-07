@@ -87,7 +87,26 @@ the identity, the `k`-dual of the cotangent space of the local ring `𝒪_{G,e}`
    `dα_e : T_e G → T_e H`, the dual of the map of cotangent spaces induced by the local ring map
    `𝒪_{H,e} → 𝒪_{G,e}` (`Scheme.Hom.differential`). Under the bijections of part 2, `dα_e` is
    post-composition with `α`: the point of `dα_e(v)` is the point of `v` followed by `α`.
-4. For `G` smooth of relative dimension `d` over `k`, `T_e G` has dimension `d` over `k`. -/
+4. For `G` smooth of relative dimension `d` over `k`, `T_e G` has dimension `d` over `k`.
+
+Source: the Stacks project at commit `4ac4815d5a00dc2eacab7824cf4e4baafe2773ac` (14 July 2026);
+J. S. Milne, *Abelian Varieties*, version 2.0 (March 2008).
+* Part 1 is derived here from `e` being a section of the structure morphism `G → Spec k`.
+  No source cited here states this step.
+* Part 2: Tag 0B2C defines the tangent space `T_{X/S,x}` as the set of morphisms
+  `Spec κ(x)[ε] → X` over `S` extending the canonical `Spec κ(x) → X`. Tag 0B2D identifies it
+  with `Hom_{𝒪_{X,x}}(Ω_{X/S,x}, κ(x))`; its proof writes a `k`-algebra map `A → κ[ε]` as
+  `c + D ε` with `D` a derivation. Tag 0B2E, when `κ(x) = κ(s)`, identifies it with the
+  `κ(x)`-dual of `𝔪_x/(𝔪_x² + 𝔪_s 𝒪_{X,x})`, which is `𝔪_e/𝔪_e²` here as `S = Spec k`.
+* Part 3: Tag 0B2F gives, for a morphism `f : X → Y` over `S` and `x ∈ X` with
+  `κ(f(x)) = κ(x)`, a natural linear map `df : T_{X/S,x} → T_{Y/S,f(x)}`, dual to the map
+  `Ω_{Y/S,f(x)} ⊗ κ(f(x)) → Ω_{X/S,x} ⊗ κ(x)` (its proof is omitted there). In the proof of
+  Theorem I.7.2, p. 33, Milne notes that the differential of a homomorphism `α : A → B` of
+  abelian varieties is a linear map `(dα)_0 : Tgt_0(A) → Tgt_0(B)`. The post-composition
+  description is derived here. No source cited here states this step.
+* Part 4: Tag 02G1 states that for a smooth morphism `f : X → S`, `Ω_{X/S}` is finite locally
+  free with `rank_x(Ω_{X/S}) = dim_x(X_{f(x)})`; Tag 0B2E identifies `𝔪_e/𝔪_e²` with
+  `Ω_{G/k,e} ⊗ κ(e)`. -/
 theorem GrpObj.tangentSpaceAtIdentity_properties (G : Over (Spec (.of k))) [GrpObj G] :
     Function.Surjective (algebraMap k
         (ResidueField (G.left.presheaf.stalk (Scheme.pointOfSection η[G])))) ∧
