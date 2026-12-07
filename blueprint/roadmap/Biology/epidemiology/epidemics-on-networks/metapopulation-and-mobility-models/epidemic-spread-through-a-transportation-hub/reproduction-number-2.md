@@ -1,3 +1,3 @@
 # Reproduction Number
 
-The reproduction number uses the existing next-generation matrix definition.
+`R₀ = ρ(F V⁻¹)`, the spectral radius of `nextGenF * (nextGenV)⁻¹`.

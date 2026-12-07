@@ -1,3 +1,3 @@
 # Isolated Reproduction Number
 
-Reproduction number of an isolated city.
+`R* = β(A/μ) A/(μ(μ + γ))`, the reproduction number of an isolated city.
