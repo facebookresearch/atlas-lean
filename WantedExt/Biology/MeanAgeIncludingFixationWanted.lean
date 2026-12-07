@@ -21,11 +21,15 @@ open Set Filter MeasureTheory
 open MathlibExt.Biology.PopulationGenetics.Diffusion
 open scoped Topology
 
-/-- Infinitesimal variance per generation at effective population size `N_e`. -/
+/-- The infinitesimal variance `p(1 - p)/(2 N_e)` per generation of the neutral Wright–Fisher
+diffusion at effective population size `N_e`. -/
 noncomputable def mutationVariance (N_e p : ℝ) : ℝ :=
   p * (1 - p) / (2 * N_e)
 
-/-- The including-fixation Green kernel, for `p ∈ [0, 1]` and `z ∈ (0, 1)`. -/
+/-- With `k = 4 N_e v` and `a(z) = z(1 - z)/(2 N_e)`, the kernel
+`2(1 - (1 - min(p, z))^(1 - k)) / ((1 - k) a(z) (1 - z)^(-k))`, which for `N_e > 0`, `v > 0`
+and `4 N_e v < 1` is the Green function of `Y ↦ (1/2) a(p) Y''(p) - v p Y'(p)` with `Y(0) = 0`
+and `Y'(1)` finite; for `p ∈ [0, 1]` and `z ∈ (0, 1)`. -/
 noncomputable def mutationGreen (N_e v p z : ℝ) : ℝ :=
   let k := 4 * N_e * v
   2 * (1 - (1 - min p z) ^ (1 - k)) /
