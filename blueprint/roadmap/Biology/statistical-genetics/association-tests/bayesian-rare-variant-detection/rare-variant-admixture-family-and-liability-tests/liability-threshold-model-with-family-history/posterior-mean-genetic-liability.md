@@ -16,7 +16,9 @@ $$E[\epsilon_{o,g} \mid z_o = 1] = \frac{h^2 \varphi(T)}{K}, \qquad E[\epsilon_{
 
 with $\varphi$ the standard normal density; in particular $\hat\epsilon_{o,g}$ is then an affine function of $z_o$.
 
-Example (Hujoel et al.): with $K = 5\%$, $h^2 = 50\%$ and parental history only, the posterior mean is $-0.10$ for a control with no affected parent, $0.39$ for a control with one affected parent and $1.56$ for a case with two affected parents; case-control GWAS treats the first two identically.
+## Remarks
+
+**The source's claims beyond the statement above.** "We consider a simple example of a disease with a prevalence of 5% and narrow-sense heritability of 50%, utilizing parental history only. The posterior mean genetic liability is −0.10 for a control with 0 affected parents vs. 0.39 for a control with 1 affected parent, but GWAS treats these individuals identically. In addition, the posterior mean genetic liability is 1.56 for a case with 2 affected parents vs. 0.39 for a control with 1 affected parent, but GWAX treats these individuals identically." (Hujoel et al., Results, "Overview of methods")
 
 ## Expansion
 
