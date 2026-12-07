@@ -27,5 +27,5 @@ Normal logic programs with function symbols under the answer set semantics, and 
 - [Herbrand Language](herbrand-language.md)
 - [Herbrand Structure](herbrand-structure.md)
 - [Realizes](realizes.md)
-- [Disjunctive Stable Model Semantics](disjunctive-stable-model-semantics.md)
+- [Stable-model semantics of a disjunctive program](disjunctive-stable-model-semantics.md)
 - [Stable models of disjunctive programs with function symbols](stable-models-of-disjunctive-programs.md)
