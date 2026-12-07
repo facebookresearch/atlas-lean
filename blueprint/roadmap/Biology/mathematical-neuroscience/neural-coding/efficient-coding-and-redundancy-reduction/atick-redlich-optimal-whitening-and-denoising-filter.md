@@ -1,6 +1,6 @@
 # Atick–Redlich optimal retinal whitening and denoising filter
 
-Maximizing mutual information of a diagonal linear Gaussian sensory channel under a total output variance constraint yields an exact water-filling gain spectrum that decorrelates natural stimuli at high signal-to-noise ratio and low-pass filters noise-dominated modes.
+Maximizing mutual information of a diagonal linear Gaussian sensory channel under a total output variance constraint yields an exact water-filling gain spectrum that decorrelates natural stimuli at high signal-to-noise ratio and suppresses modes below the activation threshold.
 
 **Theorem.** In the common eigenbasis (spatial frequency modes $k = 1, \dots, d$) of a linear Gaussian sensory channel with signal power $S_k > 0$, input noise $N_k > 0$, isotropic output noise $\sigma_0^2 > 0$, and squared filter gains $G_k = |K_k|^2 \ge 0$, maximize the mutual information
 
@@ -25,7 +25,7 @@ $$
 \frac{\partial I}{\partial G_k} = \frac{\sigma_0^2 S_k}{2(G_k(S_k + N_k) + \sigma_0^2)(G_k N_k + \sigma_0^2)},
 $$
 
-which is strictly positive and strictly decreasing in $G_k \ge 0$ (hence strictly concave). Setting $\partial I / \partial G_k = \lambda(S_k + N_k)$ yields a quadratic in $G_k$ whose unique nonnegative root is $G_k^*$. As $N_k \to 0^+$, the derivative simplifies to $\frac{S_k}{2(G_k S_k + \sigma_0^2)} = \lambda S_k$, giving classical water-filling and high-SNR whitening.
+which is strictly positive and strictly decreasing in $G_k \ge 0$ (hence strictly concave). Setting $\partial I / \partial G_k = \lambda(S_k + N_k)$ yields a quadratic in $G_k$. On an active mode the positive root gives the gain; otherwise the KKT inequality gives zero. As $N_k \to 0^+$, the derivative simplifies to $\frac{S_k}{2(G_k S_k + \sigma_0^2)} = \lambda S_k$, giving classical water-filling and high-SNR whitening.
 
 ## Depends on
 
