@@ -493,6 +493,45 @@ theorem complex_d_one_tprod (m : M) (a : Fin 1 → A) :
   rw [face_first_tprod, face_last_tprod]
   congr 2 <;> apply congrArg (PiTensorProduct.tprod k) <;> funext i <;> exact Fin.elim0 i
 
+/-- For commuting nonunital coefficient actions, the degree-two Hochschild boundary is
+the signed sum of the right action, adjacent multiplication and left action faces. -/
+theorem complex_d_two_tprod (m : M) (a : Fin 2 → A) :
+    ((complex l r h).d 2 1).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
+      r (MulOpposite.op (a 0)) m ⊗ₜ[k]
+          PiTensorProduct.tprod k (fun _ : Fin 1 => a 1) -
+        m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a 0 * a 1) +
+        l (a 1) m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => a 0) := by
+  rw [complex_d, Fin.sum_univ_three]
+  have hsq : (-1 : ℤ) ^ (2 : Fin 3).val = 1 := by decide
+  simp only [ModuleCat.hom_add, ModuleCat.hom_neg, LinearMap.add_apply,
+    LinearMap.neg_apply, Fin.val_zero, Fin.val_one, pow_zero, pow_one, hsq,
+    one_smul, neg_one_smul, sub_eq_add_neg]
+  change (face l r h 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) +
+      -(face l r h 1 (0 : Fin 1).castSucc.succ).hom
+        (m ⊗ₜ[k] PiTensorProduct.tprod k a) +
+      (face l r h 1 (Fin.last 2)).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
+  rw [face_first_tprod, face_inner_tprod, face_last_tprod]
+  have hf : ModuleCat.Algebra.Hochschild.hochschildDropFirst a =
+      (fun _ : Fin 1 => a 1) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have hm : ModuleCat.Algebra.Hochschild.hochschildMulAdjacent (0 : Fin 1) a =
+      (fun _ : Fin 1 => a 0 * a 1) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  have hl : ModuleCat.Algebra.Hochschild.hochschildDropLast a =
+      (fun _ : Fin 1 => a 0) := by
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    rfl
+  rw [hf, hm, hl]
+  rfl
+
 end Bar
 
 section Unital

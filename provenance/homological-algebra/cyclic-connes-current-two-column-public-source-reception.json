@@ -1,0 +1,59 @@
+{
+  "schema": "homological-algebra-public-source-reception-v1",
+  "public_source_commits": [
+    "d3ee4ea1c223419c0fd820f0ca7862f05c6f368f",
+    "f96ba7fff43ba496d10202698c205c9566cb2c9f"
+  ],
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/SBI.lean",
+      "sha256": "f6aa61f84ecf8f45b695038bc864ac04855239941afac584e77ec8b04cff08d8",
+      "blob": "d10013d4859a685a99cd31c050486c33aa454843"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/UnitalSBI.lean",
+      "sha256": "e6049bf1cea8e9c4ff1881924696d8b5a55ca3964768c52451c6da0075ae120a",
+      "blob": "0d0463f26ab80b22055c10b29b8acdd3ca182832"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/UnitizationCoordinates.lean",
+      "sha256": "c0dbc7f7f6069f624bdc5a0a174e786e46a13af1b29aa2c44f0c0fbb102f80f4",
+      "blob": "a4c315f16f596bf9aba49ceaf720a8f89bb7ec2f"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/Maps.lean",
+      "sha256": "b31069027ab1279534759fd5db1ca8f15be48f5c6ee53cf7becfe0d08607fea8",
+      "blob": "69cf836400ab49ea7db7cef426ccd5a244a675b2"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/Hochschild/NonUnital/SBIProviderMatrixBoundaryTests.lean",
+      "sha256": "476d62f51a3023705dd9793dcd6cb43dbe95d18b78c0089e199c10eee5eb2631",
+      "blob": "45503bd81fd6acd1ba0161328601226bb38148da"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Hochschild/NonUnital/Basic.lean",
+      "sha256": "0ee984818c7cd5b5bdb5c7e2755455d3eaed11da21ce8a9e69b103b193b5a0c6",
+      "blob": "17b794bcab4f3c883d4c7bfabeda1159864414e4"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/HomologyDegreeTransport.lean",
+      "sha256": "e0f7822483b28bd4edab4197860ddbaf7ec6369d096d3e1b2c2d90cd866ab847",
+      "blob": "d288001c018cd9532757a949d014a9858efc6566"
+    }
+  ],
+  "received_production_lines": 1953,
+  "received_client_lines": 294,
+  "received_client_controls": 14,
+  "canonical_additional_public_assertion_lines": 56,
+  "new_researcher_API_lines": 0,
+  "retained_assertions": [
+    "ModuleCat.Algebra.Hochschild.NonUnital.complex_d_two_tprod",
+    "HomologicalComplex.homologyIsoOfEq_hom_apply_heq"
+  ],
+  "mathematics": "Canonical cyclic SBI presentations and coefficient comparison prerequisites",
+  "references": [
+    "Loday, Cyclic Homology"
+  ],
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
