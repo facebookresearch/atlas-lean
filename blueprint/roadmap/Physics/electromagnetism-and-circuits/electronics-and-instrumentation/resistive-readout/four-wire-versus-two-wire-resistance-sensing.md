@@ -15,11 +15,13 @@ $$
 
 The excess in the two-wire reading is strictly positive exactly when $r_1+r_2>0$. The four-wire equality is an ideal-input result: a finite meter input can draw current and is not covered by it. Moving either sense contact outside a current-carrying connection includes that connection's drop again.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Branch equations of a linear network](../../circuit-theory/modified-nodal-analysis/satisfies-branch-equations.md)
 
