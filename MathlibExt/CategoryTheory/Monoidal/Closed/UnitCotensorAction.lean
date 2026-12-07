@@ -38,10 +38,14 @@ alias unitNatIso_hom := CategoryTheory.MonoidalClosed.UnitEvaluation.inverse
 /-- Every actual unit-cotensor transpose returns the whole original parameter arrow. -/
 theorem curry_post_unitIso {X Y : V} (f : (𝟙_ V) ⊗ X ⟶ Y) :
  MonoidalClosed.curry f ≫ (MonoidalClosed.unitNatIso (C := V)).inv.app Y = (λ_ X).inv ≫ f := by
+ have hUnit : (MonoidalClosed.unitIsoSelf (C := V) (X := Y)).hom =
+   (MonoidalClosed.unitNatIso (C := V)).inv.app Y := rfl
+ rw [← hUnit]
  simpa only [MonoidalClosed.uncurry_curry] using
   (CategoryTheory.MonoidalClosed.UnitEvaluation.map (MonoidalClosed.curry f))
 variable [BraidedCategory V]
-/-- The original unit-cotensor action transports to the original parameter action through its full unitor. -/
+/-- The original unit-cotensor action transports to the original parameter action
+through its full unitor. -/
 theorem unitAction_post (A X Y : V) (g : A ⊗ X ⟶ Y) :
  MonoidalClosed.curry
   (CategoryTheory.MonoidalCategory.CoefficientShuffle.map (𝟙_ V) A ((ihom (𝟙_ V)).obj X) ≫
