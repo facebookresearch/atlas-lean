@@ -6,4 +6,5 @@ Semirandom and smoothed Boolean CSPs, spectral and sum-of-squares certificates t
 - [Polynomial-time strong refutation of semirandom Boolean CSPs](semirandom-csp-strong-refutation.md)
 - [Smoothed Boolean CSPs are refutable at the random-CSP trade-off](smoothed-csp-refutation.md)
 - [Solving semirandom planted CSPs at the refutation threshold](semirandom-planted-csp-search.md)
-- [Sum-of-squares certificates for the maximum of a random tensor on the sphere](random-tensor-sos-certificates.md)
+- [Tight SoS bounds for random order-q tensors](tight-sos-bounds-for-random-order-q-tensors.md)
+- [SoS upper bounds for random order-d tensors](sos-upper-bounds-for-random-order-d-tensors.md)
