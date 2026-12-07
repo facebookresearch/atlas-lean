@@ -27,7 +27,8 @@ namespace MathlibExt.Topology.CoarserTopologiesCompleteCompactKourovka16Problem4
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.42 (E. G.
-Zelenyuk). UnsolvedMath record UM-00701234 (`KOU-16.42`), dataset ulamai/UnsolvedMath v1.8.0.
+Zelenyuk). UnsolvedMath record UM-00701234 (`KOU-16.42`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Group topologies are Hausdorff, as in the resolution ("complete in each weaker Hausdorff group
 topology"); for a non-Hausdorff `τ` no coarser topology is Hausdorff. A coarser topology `τ' ⊆ τ` is

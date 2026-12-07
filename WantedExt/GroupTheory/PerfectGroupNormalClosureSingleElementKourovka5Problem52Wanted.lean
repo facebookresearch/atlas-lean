@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.PerfectGroupNormalClosureSingleElementKourovka5
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 5.52 (J. Wiegold). UnsolvedMath record
-UM-00700333 (`KOU-5.52`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700333 (`KOU-5.52`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Perfect is Mathlib's `Group.IsPerfect` (`[G, G] = G`). The target is the claim for infinite finitely
 generated perfect groups. The problem is in the main list of the 21st issue, marked solved by a 2025
