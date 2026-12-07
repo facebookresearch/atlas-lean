@@ -32,14 +32,14 @@ is nearly optimal: if $\vec v_{\rm opt}$ minimizes $Z(R_0,\cdot)$, then for some
 
 $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})}=O(e^{-cR_0}),\qquad R_0\to\infty .$$
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Final-size equation (Kermack–McKendrick 1927)](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
-
 ## Expansion
 
 At high transmission almost every unvaccinated person is infected, so $z_k\approx N_k$ minus an exponentially small amount and the exponent in the final size system becomes $\frac{\beta}{\gamma}\sum_k D_{jk}N_k=\frac{\beta}{\gamma}e_j$. The unvaccinated survivors of group $j$ are then $(N_j-v_j)e^{-\beta e_j/\gamma}$ and the vaccinated ones $v_je^{-\varepsilon\beta e_j/\gamma}$, each up to a factor $1+O(e^{-c\beta})$, which gives the lemma; the unvaccinated term of one group need not be negligible against the vaccinated term of another, which is why both are kept. Up to a relative error $O(e^{-c\beta})$, $1-Z$ is therefore the affine function $\sum_jN_je^{-\beta e_j/\gamma}+\sum_jv_j\big(e^{-\varepsilon\beta e_j/\gamma}-e^{-\beta e_j/\gamma}\big)$ of $\vec v$, and minimizing $Z$ is the linear program of maximizing $\sum_j v_j\big(e^{-\varepsilon\beta e_j/\gamma}-e^{-\beta e_j/\gamma}\big)$ under $0\le v_j\le N_j$, $\sum_jv_j=v$. For large $\beta$ these coefficients decrease in $e_j$, so the solution is to allocate greedily to the lowest exposure indices; this is $\vec v^{\,*}$. The conclusion is the reverse of the low-$R_0$ intuition of vaccinating the most connected or most susceptible: at high $R_0$ those people are infected anyway (a leaky vaccine only delays them), while a dose given to a little-exposed person most often keeps that person uninfected. In the source's computations for nine age groups with United States contact data and 80% efficacy, $\vec v^{\,*}$ coincides with the computed optimum for $R_0\gtrsim 7.5$ and its relative error is below 1% for $R_0>5.7$; across other countries' contact matrices the 1% threshold falls in $4<R_0<10$.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Final-size equation (Kermack–McKendrick 1927)](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Sources
 
