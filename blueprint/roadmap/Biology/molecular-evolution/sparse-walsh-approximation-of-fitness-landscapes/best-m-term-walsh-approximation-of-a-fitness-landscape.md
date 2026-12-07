@@ -10,7 +10,13 @@ $$W^{(K)}(g) = \sum_{h \in K} (-1)^{g \cdot h} E_W(h).$$
 
 **Theorem.** Among all subsetting approximations with $m$ terms, the sum of squares $\sum_g \big(W(g) - W^{(K)}(g)\big)^2$ is minimized exactly by the sets $K$ consisting of $m$ indices whose coefficients $E_W(h)$ are largest in absolute value. The minimum equals $2^L$ times the sum of squares of the discarded coefficients.
 
-In particular, truncating a landscape to all interactions of order at most $k$ is least-squares optimal only if those are the largest coefficients; dropping a large higher-order coefficient can change the landscape's peaks and sign-epistasis structure.
+In particular, truncating a landscape to all interactions of order at most $k$ is least-squares optimal among subsetting approximations with as many terms only if the coefficients it keeps are the largest in absolute value.
+
+## Remarks
+
+**The source's version.** Weinreich, Lan, Jaffe and Heckendorn, Section 2.3: "As a consequence of the orthogonality of the Fourier–Walsh transformation, the sum of squares distance between fitness function $\overrightarrow{W}$ and subsetting approximation $\overrightarrow{W^{(m)}}={\boldsymbol\Psi}\overrightarrow{E_W^{(m)}}$ is minimized for given $m$ if and only if $\overrightarrow{E_W^{(m)}}$ uses the $m$ largest components in absolute value of $\overrightarrow{E_W}$ (see Appendix)." and "(Subsetting approximations defined by interaction order rather than absolute magnitude of epistatic terms were recently employed elsewhere [55].)" The page writes a subsetting approximation through the set $K$ of the indices it keeps.
+
+**The source's claims beyond the statement above.** In its Introduction, "Epistasis and Fitness Landscape Topography": "For example, multiple peaks require the presence of mutations that are only conditionally beneficial (called sign epistasis [49, 68])." In its Discussion, "Epistasis and the Efficiency of Natural Selection": "But connections between sign epistasis and epistatic order are only now being developed [13]."
 
 ## Depends on
 
@@ -20,10 +26,6 @@ In particular, truncating a landscape to all interactions of order at most $k$ i
 
 - [Parseval's identity on the Boolean cube](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md)
 
-## Expansion
-
-The difference $f = W - W^{(K)}$ has Walsh coefficient $E_W(h)$ at $S_h$ for $h \notin K$ and $0$ for $h \in K$. Parseval's identity with $g = f$ gives $2^{-L} \sum_g f(g)^2 = \mathbb{E}[f^2] = \sum_{h \notin K} E_W(h)^2$, so $\sum_g \big(W(g) - W^{(K)}(g)\big)^2 = 2^L \sum_{h \notin K} E_W(h)^2$. This is smallest when the $2^L - m$ discarded coefficients are those of smallest absolute value; the sign of a coefficient plays no role.
-
 ## Sources
 
-- D. M. Weinreich, Y. Lan, J. Jaffe and R. B. Heckendorn, "The Influence of Higher-Order Epistasis on Biological Fitness Landscape Topography", *Journal of Statistical Physics* (2018), Sect. 2.2 (Eq. 1), Sect. 2.3 (subsetting approximations) and Appendix, Theorems 1 and 2. <https://doi.org/10.1007/s10955-018-1975-3> (PMC5986866)
+- D. M. Weinreich, Y. Lan, J. Jaffe and R. B. Heckendorn, "The Influence of Higher-Order Epistasis on Biological Fitness Landscape Topography", *Journal of Statistical Physics* 172(1) (2018), 208–225, Sect. 2.2 (Eq. 1), Sect. 2.3 (subsetting approximations), the Appendix (Theorems 1 and 2), the Introduction and the Discussion. <https://doi.org/10.1007/s10955-018-1975-3> (PMC5986866)
