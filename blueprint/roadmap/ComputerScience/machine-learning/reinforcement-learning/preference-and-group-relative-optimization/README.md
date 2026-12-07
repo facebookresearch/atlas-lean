@@ -22,6 +22,9 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Clipped surrogate objective of proximal policy optimization](clipped-surrogate.md)
 - [PPO clipped terms are locally constant beyond the clipping range on the advantage's side](eventually-clip-term-ratio-eq-and-has-fd.md)
 - [Sampled PPO actions have positive old-policy mass or density almost surely](ae-forall-pos-of-map-eq-comp-prod.md)
+- [Policy PMF](policy-pmf.md)
+- [Max Policy TV](max-policy-tv.md)
+- [Max Policy KL](max-policy-kl.md)
 
 ## Related topics
 
