@@ -1,6 +1,6 @@
 # Protein secondary structure
 
-The regular local shapes of a polypeptide backbone, starting with the α helix: its rise and turn per residue, how often the pattern repeats, which residues share a face, and how many backbone hydrogen bonds a helix of a given length has.
+The regular local shapes of a polypeptide backbone, starting with the α helix: its residues per turn, pitch and backbone hydrogen bonds.
 
 The pages treat ideal, straight structures. They do not predict which sequences fold into which structure.
 
