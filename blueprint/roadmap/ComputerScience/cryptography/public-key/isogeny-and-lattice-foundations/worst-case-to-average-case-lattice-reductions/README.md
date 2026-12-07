@@ -2,6 +2,7 @@
 
 - [Approximate Lattice Problems](approximate-lattice-problems.md)
 - [Gap SVPPromise](gap-svppromise.md)
+- [Approximate lattice problems GapSVP and SIVP](gap-svpand-sivp.md)
 - [Approximate lattice problems GapSVP and SIVP](gapsvp-and-sivp.md)
 - [Bounded distance decoding](bounded-distance-decoding.md)
 - [Discrete Gaussian sampling problem](discrete-gaussian-sampling-problem.md)
