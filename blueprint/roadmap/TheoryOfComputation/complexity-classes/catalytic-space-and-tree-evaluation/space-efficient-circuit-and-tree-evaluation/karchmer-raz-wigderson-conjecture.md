@@ -8,7 +8,9 @@ $$
 
 and weaker forms allow a larger subtractive term in place of $O(1)$. It is a hypothesis, open in general; it implies that Tree Evaluation, an iterated composition, requires formula depth $\omega(\log n)$ and hence is not in $\mathsf{NC}^1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The class NC^k](../../time-and-space-complexity-classes/nck.md)
 
