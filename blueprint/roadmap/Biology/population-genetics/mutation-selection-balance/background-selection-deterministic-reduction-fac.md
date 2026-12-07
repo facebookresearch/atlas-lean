@@ -1,6 +1,6 @@
 # Background selection reduces the effective size to the mutation-free class
 
-At the [Poisson equilibrium of multiplicative mutation–selection balance](multilocus-multiplicative-mutation-selection-poi.md) with genome-wide mutation rate $U$ and selection
+At the [Poisson equilibrium of multiplicative mutation–selection balance](poisson-equilibrium-of-asexual-mutation-selection-balance.md) with genome-wide mutation rate $U$ and selection
 coefficient $s$, in an asexual haploid population (a non-recombining genome), the class carrying no deleterious mutation has frequency exactly
 
 $$f_0 = e^{-U/s}.$$
@@ -16,7 +16,7 @@ nor the effect of recombination, which weakens it, is covered here.
 
 ## Depends on
 
-- [Poisson equilibrium of multiplicative mutation–selection balance](multilocus-multiplicative-mutation-selection-poi.md)
+- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 ## Sources
 
