@@ -13,14 +13,16 @@ cross terms $P \rho P'$ with $P \ne P'$ cancel because $Q P Q = (-1)^{\omega(P, 
 $(-1)^{\omega(P, Q) + \omega(P', Q)}$, which averages to zero over $Q$ unless $P = P'$, where $\omega$ is the
 [symplectic product](../stabilizer-formalism/symplectic-product-of-pauli-operators.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Every matrix is a combination of Pauli operators](../stabilizer-formalism/pauli-expansion-of-a-matrix.md)
 - [Quantum channel](../../quantum-operations/quantum-channel.md)
 - [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
 - [Finite-family Kraus linear map](../../../Analysis/not-yet-classified/kraus/kraus-linear-map.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pauli operators are orthogonal for the trace inner product](../stabilizer-formalism/pauli-operators-form-an-orthogonal-basis.md)
 - [Pauli operators commute exactly when their symplectic product vanishes](../stabilizer-formalism/pauli-operators-commute-iff-symplectic-product-vanishes.md)

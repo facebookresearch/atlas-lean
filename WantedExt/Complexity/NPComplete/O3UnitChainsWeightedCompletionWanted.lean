@@ -23,12 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessWanted
+public import CSLibExt.Complexity.NPComplete.O3UnitChainsWeightedCompletionDefs
 
 @[expose] public section
 
@@ -55,7 +50,7 @@ This is Brucker and Knust's `O3|p_ij=1;chains|Σw_iC_i`, which they classify as 
 the strong sense, citing Timkovsky (2003), whose abstract describes reductions between identical
 parallel machines and unit-time shops and between preemptions and chains; the full text was not
 available. It differs from the flow shop `F3|p_ij=1;chains|Σw_iC_i`
-(`F3UnitChainsWeightedCompletionWanted`) only in the machine order of a job's operations, which is
+(`F3UnitChainsWeightedCompletionDefs`) only in the machine order of a job's operations, which is
 free here. The instance type (the weights `w_j` of the jobs `0, …, n - 1`, one listed number per
 job; the chain arcs `(i, j)`, job `i` immediately preceding job `j`; the bound `K`) and the
 well-formedness (the arcs form chains: they name jobs, no job has two immediate successors or two
@@ -82,22 +77,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some unit-time three-machine open-shop schedule obeying the chain arcs has total weighted
-completion time `∑_j w_j C_j` at most `K`, where `w_j` is the `j`-th listed number and `C_j` is
-the latest `σ k j + 1`. -/
-def O3UnitChainsWeightedCompletionFeasible (i : F3UnitChainsWeightedCompletionInstance) : Prop :=
-  ∃ σ : Fin 3 → Fin i.1.length → ℕ, IsUnitOpenShopSchedule 3 i.1.length i.2.1 σ ∧
-    ∑ j, i.1.get j * completionTime (fun _ _ => 1) (fun j k => σ k j) j ≤ i.2.2
-
-open Classical in
-/-- `O3|p_ij=1;chains|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def o3UnitChainsWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ O3UnitChainsWeightedCompletionFeasible i)
-  | none => false
 
 /-- **OPEN SHOP `O3|p_ij=1;chains|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
