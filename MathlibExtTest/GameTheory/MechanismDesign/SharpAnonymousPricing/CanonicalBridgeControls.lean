@@ -173,11 +173,11 @@ private noncomputable def freeNeg : Mechanism 1 :=
 
 private theorem freeNeg_interimAlloc (t : ℝ) :
     freeNeg.interimAlloc (fun _ => Measure.dirac (1 : ℝ)) 0 t = if t < 0 then 1 else 0 := by
-  simp [Mechanism.interimAlloc, freeNeg]
+  simp [Mechanism.interimAlloc, SingleParameter.interimAlloc, freeNeg]
 
 private theorem freeNeg_interimPay (t : ℝ) :
     freeNeg.interimPay (fun _ => Measure.dirac (1 : ℝ)) 0 t = 0 := by
-  simp [Mechanism.interimPay, freeNeg]
+  simp [Mechanism.interimPay, SingleParameter.interimPayment, freeNeg]
 
 example : ¬ freeNeg.IsBIC (fun _ => Measure.dirac (1 : ℝ)) ∧
     SingleItemPricing.IsBayesianAdmissible (fun _ : Fin 1 => Measure.dirac (1 : ℝ))

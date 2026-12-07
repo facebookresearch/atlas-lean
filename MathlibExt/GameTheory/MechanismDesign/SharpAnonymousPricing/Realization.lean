@@ -45,7 +45,8 @@ lemma leftCDF_mono : Monotone (leftCDF μ) := fun _ _ h => measureReal_mono (Iio
 lemma real_Ici_eq (p : ℝ) : μ.real (Ici p) = 1 - leftCDF μ p := by
   rw [← compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ]; rfl
 
-/-- The prices that sell with probability at least `q`. -/
+/-- The set `{p : ℝ | 0 ≤ p ∧ leftCDF μ p ≤ 1 - q}` of nonnegative prices at which the strict
+lower-tail mass `leftCDF μ p` is at most `1 - q`. -/
 def priceSet (μ : Measure ℝ) (q : ℝ) : Set ℝ := {p : ℝ | 0 ≤ p ∧ leftCDF μ p ≤ 1 - q}
 
 omit [IsProbabilityMeasure μ] in
@@ -68,7 +69,8 @@ lemma bddAbove_priceSet {q : ℝ} (hq0 : 0 < q) : BddAbove (priceSet μ q) := by
     rw [← ofReal_measureReal (measure_ne_top _ _)]; exact ENNReal.ofReal_le_ofReal hp.2
   exact absurd (lt_of_le_of_lt (h1.trans h2) hx) (lt_irrefl _)
 
-/-- Left continuity: the CDF at the quantile price is still at most `1 - q`. -/
+/-- Left continuity at the quantile price: for a probability measure `μ` supported on `[0, ∞)`
+(`μ (Iio 0) = 0`) and `q ≤ 1`, `leftCDF μ (quantilePrice μ q) ≤ 1 - q`. -/
 lemma leftCDF_quantilePrice_le (h0 : μ (Iio 0) = 0) {q : ℝ} (hq1 : q ≤ 1) :
     leftCDF μ (quantilePrice μ q) ≤ 1 - q := by
   set s := quantilePrice μ q
@@ -204,7 +206,7 @@ variable {r : ℝ → ℝ}
 
 /-- For a concave curve `r` on `[0, 1]` with `r(0), r(1) ≥ 0` and any `p ≤ 0`, `sellQuantile r p
 = 1`. -/
-lemma sellSet_eq_Icc_of_nonpos (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
+lemma sellQuantile_eq_one_of_nonpos (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
     {p : ℝ} (hp : p ≤ 0) : sellQuantile r p = 1 := by
   have : sellSet r p = Icc 0 1 := by
     ext q
@@ -247,7 +249,10 @@ lemma quantilePrice_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn
   unfold quantilePrice
   rw [hset, csSup_Icc (div_nonneg hrq hq0.le)]
 
-/-- JQ Fact 5 (realization): `valueLaw r` is regular and its revenue curve is `r` on `[0, 1]`. -/
+/-- Realization of a concave revenue curve (Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Fact
+5): if `r` is concave and continuous on `[0, 1]` with `r(0) ≥ 0` and `r(1) ≥ 0`, then `valueLaw
+r` satisfies `IsRegular (valueLaw r)` and `revenueCurve (valueLaw r) q = r q` for every `q ∈ [0,
+1]`. -/
 theorem isRegular_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1) :
     IsRegular (valueLaw r) ∧ ∀ q ∈ Icc (0 : ℝ) 1, revenueCurve (valueLaw r) q = r q := by
@@ -263,7 +268,7 @@ theorem isRegular_valueLaw (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r
       field_simp
   refine ⟨⟨⟨inferInstance, ?_⟩, ?_, ?_, ?_⟩, hcurve⟩
   · have h := leftCDF_valueLaw hr hc h0 0
-    rw [sellSet_eq_Icc_of_nonpos hr h0 h1 le_rfl, sub_self, leftCDF, measureReal_def] at h
+    rw [sellQuantile_eq_one_of_nonpos hr h0 h1 le_rfl, sub_self, leftCDF, measureReal_def] at h
     exact (ENNReal.toReal_eq_zero_iff _).mp h |>.resolve_right (measure_ne_top _ _)
   · rw [hcurve 0 ⟨le_rfl, zero_le_one⟩]; exact htend
   · exact hc.congr hcurve
@@ -296,10 +301,14 @@ lemma virtualQuantile_congr {f g : ℝ → ℝ} (h : ∀ q ∈ Icc (0 : ℝ) 1, 
   simp only [mem_ofPred_eq]
   exact ⟨fun ⟨hu, hx⟩ => ⟨hu, (hs u hu) ▸ hx⟩, fun ⟨hu, hx⟩ => ⟨hu, (hs u hu).symm ▸ hx⟩⟩
 
-/-- **JQ Lemma 2 for regular laws.** Tailoring the revenue curve of a regular law at `a` gives a
-regular law with: a pointwise larger CDF (hence no larger AP at any price, `apRevenueAt_anti`),
-the same endpoint mass `r(0)`, and the same virtual-value law above `κ` whenever `∂₊r ≤ κ` on
-`[a, 1)`. With `κ = 1` this is the source's Lemma 2 (its OPT part then follows from Fact 1). -/
+/-- **Tailoring a regular law's revenue curve at `a` (step toward Lemma 2).** Let `μ` satisfy
+`IsRegular μ`, `0 ≤ a < 1`, `0 ≤ κ`, and `rightSlope (revenueCurve μ) u ≤ κ` for every `u ∈ [a,
+1)`. Then `ν = valueLaw (tailor (revenueCurve μ) a)` is regular, has pointwise larger `leftCDF`
+(`leftCDF μ p ≤ leftCDF ν p` for all `p`), preserves the endpoint value `revenueCurve ν 0 =
+revenueCurve μ 0`, and has the same upper-tail virtual-value mass `(virtualLaw (revenueCurve
+ν)).real (Ici x) = (virtualLaw (revenueCurve μ)).real (Ici x)` for all `x > κ`. This statement
+contains no OPT comparison and does not assert the full monopoly-price or special-buyer
+conclusions of Lemma 2. -/
 theorem tailorLaw (hμ : IsRegular μ) {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) {κ : ℝ} (hκ0 : 0 ≤ κ)
     (hκ : ∀ u ∈ Ico a 1, rightSlope (revenueCurve μ) u ≤ κ) :
     IsRegular (valueLaw (tailor (revenueCurve μ) a)) ∧
