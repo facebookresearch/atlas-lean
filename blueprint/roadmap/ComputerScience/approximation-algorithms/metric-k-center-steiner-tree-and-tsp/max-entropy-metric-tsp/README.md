@@ -12,6 +12,7 @@
 - [Dominant](dominant.md)
 - [Simple Graph As Multigraph](simple-graph-as-multigraph.md)
 - [Is Parity Correction](is-parity-correction.md)
+- [Every `T`-join lies in the `T`-join dominant](t-join-mem-dominant.md)
 - [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
 - [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](edmonds-johnson-t-join-dominant.md)
 - [Maximum-entropy and lambda-uniform distributions over spanning trees](max-entropy-spanning-tree-distribution.md)
