@@ -14,17 +14,17 @@ $$\hat N = \frac{D}{\hat C} + \frac{n(1-\hat C)}{\hat C}\,\hat\gamma^2, \qquad \
 which reduces to $\hat N_0$ when frequencies are homogeneous.
 4. *(Abundant/rare split.)* Classes seen more than $k$ times (customarily $k = 10$) are treated as certainly sampled: with $D = D_{\mathrm{abun}} + D_{\mathrm{rare}}$, $n_{\mathrm{rare}} = \sum_{j\le k} jf_j$ and $\hat C_{\mathrm{rare}} = 1 - f_1/n_{\mathrm{rare}}$, the equal-frequency estimator becomes $\hat N = D_{\mathrm{abun}} + D_{\mathrm{rare}}/\hat C_{\mathrm{rare}}$, and the heterogeneity term is computed from the rare classes only.
 
-## Depends on
-
-- [The Good–Turing identity for the missing mass](../../../../../../../Probability/statistical-estimation/capture-recapture-and-species-richness/good-turing/expect-missing-mass.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites; this page is a definition.
-
 ## Expansion
 
 The expected missing mass $E[1-C] = \sum_i p_i(1-p_i)^n$ is close to $E[f_1]/n = \sum_i p_i(1-p_i)^{n-1}$, which justifies $\hat C$ even without equal frequencies, with accuracy improving as $f_1$ grows. Dividing $D$ by the coverage scales up the observed classes to the population when each class carries the same mass; heterogeneous frequencies leave more classes unseen than this predicts, and the correction term inflates the estimate in proportion to $\gamma^2$ and to the uncovered fraction. Restricting the correction to rare classes stabilizes it, since abundant haplotypes contribute nothing to the unseen mass but dominate the moment estimate of $\gamma^2$. In forensic practice, $1-\hat C$ quantifies how often a new case haplotype will be absent from the database.
+
+Statement prerequisites:
+
+- [The Good–Turing identity for the missing mass](../../../../../../../Probability/statistical-estimation/capture-recapture-and-species-richness/good-turing/expect-missing-mass.md)
+
+Proof prerequisites:
+
+None beyond the statement prerequisites; this page is a definition.
 
 ## Sources
 
