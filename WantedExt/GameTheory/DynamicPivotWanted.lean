@@ -203,8 +203,9 @@ Econometrica, 2010; Parkes and Singh, *An MDP-Based Approach to Online Mechanism
 2003; Parkes, *Online Mechanisms*, in *Algorithmic Game Theory*, 2007).
 
 There are finitely many agents, a finite nonempty set of allocations, a discount factor
-`0 < δ < 1`, and nonempty standard Borel private state spaces. Priors and allocation-dependent Markov kernels are fixed, common-knowledge data.
-The product equations express independence. Expected absolute value flows are uniformly
+`0 < δ < 1`, and nonempty standard Borel private state spaces. Priors and
+allocation-dependent Markov kernels are fixed, common-knowledge data. The product equations
+express independence. Expected absolute value flows are uniformly
 bounded over periods and policies for the independent prior and for each starting profile;
 the bound may depend on that profile. Valuations need not be uniformly bounded over states.
 Measurability is the usual condition needed to define the stochastic model and its integrals.
