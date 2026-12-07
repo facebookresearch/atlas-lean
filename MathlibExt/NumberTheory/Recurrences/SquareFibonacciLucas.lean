@@ -349,6 +349,27 @@ private theorem key {k e c x n j : ℕ}
   have hnn := jacobi_sq_nonneg (y := ((x : ℕ) : ℤ)) (b := lucasNumber k)
   omega
 
+/-- If `e < n` and `4 ∣ n - e`, then `n = e + 2 * k * 3 ^ r` for some `r` and some even `k`
+not divisible by `3` (write `(n - e) / 2 = 3 ^ r * k` with `3 ∤ k`). -/
+private theorem exists_even_not_three_dvd_of_four_dvd_sub {e n : ℕ} (hlt : e < n)
+    (h4 : 4 ∣ n - e) : ∃ k r : ℕ, Even k ∧ ¬ 3 ∣ k ∧ n = e + 2 * k * 3 ^ r := by
+  obtain ⟨t, ht⟩ := h4
+  set m := 2 * t with hm_def
+  have hmpos : 0 < m := by omega
+  have hmeven : Even m := ⟨t, by omega⟩
+  obtain ⟨r, k, hk3, hmk⟩ :=
+    Nat.exists_eq_pow_mul_and_not_dvd (ne_of_gt hmpos) 3 (by norm_num)
+  have hkeven : Even k := by
+    rcases Nat.even_or_odd k with hk | hk
+    · exact hk
+    · exfalso
+      have hodd_m : Odd m := by rw [hmk]; exact (three_pow_odd r).mul hk
+      obtain ⟨a, ha⟩ := hmeven
+      obtain ⟨b, hb⟩ := hodd_m
+      omega
+  have h1 : n = e + 2 * m := by omega
+  exact ⟨k, r, hkeven, hk3, by rw [h1, hmk]; ring⟩
+
 /-- **Cohn's theorem on square Lucas numbers.** Let $L_0 = 2$, $L_1 = 1$ and
 $L_{n+2} = L_{n+1} + L_n$ be the Lucas numbers. If $n \ge 1$ and $L_n = x^2$ for some natural
 number $x$, then $n = 1$ or $n = 3$.
@@ -371,53 +392,13 @@ theorem cohn_square_lucas (n x : ℕ) (hn : 0 < n)
   have hn4 : n % 4 = 1 ∨ n % 4 = 3 := (Nat.odd_mod_four_iff).mp hn2
   rcases hn4 with h41 | h43
   · have hL1 : lucasNumber 1 = 1 ^ 2 := by decide
-    have h4dvd : 4 ∣ n - 1 := by omega
-    obtain ⟨t, ht⟩ := h4dvd
-    set m := 2 * t with hm_def
-    have hmpos : 0 < m := by omega
-    have hmeven : Even m := ⟨t, by omega⟩
-    obtain ⟨r, k, hk3, hmk⟩ :=
-      Nat.exists_eq_pow_mul_and_not_dvd (ne_of_gt hmpos) 3 (by norm_num)
-    have hr_odd : Odd (3 ^ r) := three_pow_odd r
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [mul_zero] at hmk
-      omega
-    have hkeven : Even k := by
-      rcases Nat.even_or_odd k with hk | hk
-      · exact hk
-      · exfalso
-        have hodd_m : Odd m := by rw [hmk]; exact hr_odd.mul hk
-        obtain ⟨a, ha⟩ := hmeven
-        obtain ⟨b, hb⟩ := hodd_m
-        omega
-    have h1 : n = 1 + 2 * m := by omega
-    have hn_eq : n = 1 + 2 * k * (3 ^ r) := by rw [h1, hmk]; ring
-    exact False.elim (key hkeven hk3 hL1 (Or.inl rfl) hr_odd hn_eq h)
+    obtain ⟨k, r, hkeven, hk3, hn_eq⟩ := exists_even_not_three_dvd_of_four_dvd_sub
+      (e := 1) (n := n) (by omega) (by omega)
+    exact False.elim (key hkeven hk3 hL1 (Or.inl rfl) (three_pow_odd r) hn_eq h)
   · have hL3 : lucasNumber 3 = 2 ^ 2 := by decide
-    have h4dvd : 4 ∣ n - 3 := by omega
-    obtain ⟨t, ht⟩ := h4dvd
-    set m := 2 * t with hm_def
-    have hmpos : 0 < m := by omega
-    have hmeven : Even m := ⟨t, by omega⟩
-    obtain ⟨r, k, hk3, hmk⟩ :=
-      Nat.exists_eq_pow_mul_and_not_dvd (ne_of_gt hmpos) 3 (by norm_num)
-    have hr_odd : Odd (3 ^ r) := three_pow_odd r
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [mul_zero] at hmk
-      omega
-    have hkeven : Even k := by
-      rcases Nat.even_or_odd k with hk | hk
-      · exact hk
-      · exfalso
-        have hodd_m : Odd m := by rw [hmk]; exact hr_odd.mul hk
-        obtain ⟨a, ha⟩ := hmeven
-        obtain ⟨b, hb⟩ := hodd_m
-        omega
-    have h1 : n = 3 + 2 * m := by omega
-    have hn_eq : n = 3 + 2 * k * (3 ^ r) := by rw [h1, hmk]; ring
-    exact False.elim (key hkeven hk3 hL3 (Or.inr rfl) hr_odd hn_eq h)
+    obtain ⟨k, r, hkeven, hk3, hn_eq⟩ := exists_even_not_three_dvd_of_four_dvd_sub
+      (e := 3) (n := n) (by omega) (by omega)
+    exact False.elim (key hkeven hk3 hL3 (Or.inr rfl) (three_pow_odd r) hn_eq h)
 
 end
 end MetaMathlibExt
