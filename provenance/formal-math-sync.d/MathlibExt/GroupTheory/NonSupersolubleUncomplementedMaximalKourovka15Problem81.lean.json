@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb6023d64575d485d154bfd7c469b0f2ba49d30bc29deaffcb86f3882cf72239", "rationale": "Moved from WantedExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81Wanted.lean when the wanted theorem was proved, preserving the names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

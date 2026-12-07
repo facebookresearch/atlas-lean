@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.RepresentableIntegersShapeErdosProblem308Wante
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #308, https://www.erdosproblems.com/308 (status
 PROVED); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial number theory
-(1980). UnsolvedMath record UM-30006819 (`EP-308`), dataset ulamai/UnsolvedMath v1.8.0.
+(1980). UnsolvedMath record UM-30006819 (`EP-308`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Integers are positive integers. Both questions are stated for all sufficiently large `N`, which is
 what Croot's bounds give. The version for every `N ≥ 1` is recorded as open by formal-conjectures
