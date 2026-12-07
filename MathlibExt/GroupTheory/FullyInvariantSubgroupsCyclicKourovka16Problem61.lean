@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FullyInvariantSubgroupsCyclicKourovka16Problem6
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.61 (D.
-MacHale). UnsolvedMath record UM-00701253 (`KOU-16.61`), dataset ulamai/UnsolvedMath v1.8.0.
+MacHale). UnsolvedMath record UM-00701253 (`KOU-16.61`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Endomorphisms are all homomorphisms `G →* G`, and orders are `Nat.card`.
 -/
