@@ -1123,7 +1123,6 @@
   }
  },
  "placements": {
-  "WantedExt/Biology/SeedLossWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -25469,6 +25468,7 @@
   "WantedExt/Biology/SIRSCompetitiveExclusionWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Competitive exclusion of viral variants"},
   "WantedExt/Biology/SIVFreeVirusExtinctionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/SameSignSelfRegulationWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/SeedLossWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SegregatedTravellingWaveWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SexBiasedAdmixturePulseWanted": {"to": "Biology/population-structure", "title": "Diversity and ancestry of admixed populations"},
