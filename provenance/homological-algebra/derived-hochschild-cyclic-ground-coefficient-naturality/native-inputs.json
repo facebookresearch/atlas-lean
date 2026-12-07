@@ -1,0 +1,67 @@
+{
+  "ABI": "UNPERFORMED",
+  "Native": "UNPERFORMED",
+  "axioms": "UNPERFORMED",
+  "compiled_linter": "UNPERFORMED",
+  "integrity": "UNPERFORMED",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "native_source_inputs": [
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2021 Kim Morrison. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kim Morrison, Riccardo Brasca, Adam Topaz, Jujian Zhang, Jo\u00ebl Riou\n-/",
+      "path": "Mathlib/CategoryTheory/Abelian/LeftDerived.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "ef95c3939559b90325d019e14b3bb00d5a1ffd355f66dac80b0aefed2a85345e"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2022 Jujian Zhang. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Markus Himmel, Kim Morrison, Jakob von Raumer, Jo\u00ebl Riou\n-/",
+      "path": "Mathlib/CategoryTheory/Abelian/Projective/Resolution.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "173ce5ae7d780caeae771f6a6803c3fb00824ea69000a1c68de1b6d82819a624"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2020 Markus Himmel. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Markus Himmel, Kim Morrison\n-/",
+      "path": "Mathlib/CategoryTheory/Preadditive/Projective/Basic.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "c6b0d5c155a8c1af2d8416a5c9bf3be0d5f60e5b8b15cd1bf43cbfc5b42d10fb"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2024 Jo\u00ebl Riou. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Jo\u00ebl Riou\n-/",
+      "path": "Mathlib/Algebra/Homology/Bifunctor.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "0f058556fd5d749b31399cedca02331d4c172b45d4819b5172f0e3f91e4bc3cc"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2024 Jo\u00ebl Riou. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Jo\u00ebl Riou\n-/",
+      "path": "Mathlib/Algebra/Homology/BifunctorHomotopy.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "e2a5893989a8955f4b5fe0620d4a1d7086592cadfed90292916f124c3b701990"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2020 Johan Commelin. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Johan Commelin, Jujian Zhang, Yongle Hu\n-/",
+      "path": "Mathlib/RingTheory/Flat/Basic.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "c10568d416f582494f3049d4ce7df0f488659fef0b7a60805cb4868714404343"
+    },
+    {
+      "copyright_and_author_notice": "/-\nCopyright (c) 2020 Markus Himmel. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Markus Himmel, Kim Morrison\n-/",
+      "path": "Mathlib/Algebra/Category/ModuleCat/Projective.lean",
+      "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "sha256": "b5f49e6fcaa3b315df490e1395b420948290ef0876555609e161e7c5643d3cea"
+    }
+  ],
+  "providerNative_inherited": false,
+  "public_dependencies": [
+    {
+      "branch": "codex/hochschild-normalization-change2100-20261207",
+      "head": "37f80d7cb670167f9ea963ffe91b8e5b1fc9d2cf",
+      "pr": 24531
+    },
+    {
+      "base_branch": "toskua/hha-2k-7789-24-provider-base-20261128",
+      "branch": "toskua/hha-2k-7789-24-20261128",
+      "head": "deed95f7fa558cb40817a6e511fb7a3e64478528",
+      "pr": 11999
+    }
+  ]
+}
