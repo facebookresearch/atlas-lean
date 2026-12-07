@@ -24,3 +24,6 @@
 - [Run](run.md)
 - [Run legal](run-legal.md)
 - [Cache Misses le](cache-misses-le.md)
+- [Algorithm](algorithm.md)
+- [Program](program.md)
+- [Cost Model](cost-model.md)
