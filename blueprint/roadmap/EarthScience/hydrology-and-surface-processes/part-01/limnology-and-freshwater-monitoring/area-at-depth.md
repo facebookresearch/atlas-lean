@@ -16,14 +16,6 @@ Think of stacking horizontal sheets of water: the area shrinks as you pass below
 
 For example, a terraced basin with horizontal area 300 m² throughout the first 2 m and 100 m² throughout the next 2 m has layer volumes of 600 and 200 m³. The single interface has no volume. Equal depth intervals here enclose very different amounts of water.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Rounds, Vitense and Hansen, [“Digitizing lake bathymetric data using ImageJ” (2023), Fig. 1A–B and Discussion](https://doi.org/10.1002/lom3.10569): a bathymetric map and its area-at-depth curve, and volume by integrating hypsography.
