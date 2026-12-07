@@ -35,16 +35,17 @@ namespace Domains.Biology.CancerGenomics.MolecularChronology
 
 open MathlibExt.Biology.CancerGenomics.MutationTiming (GainHistory)
 
-/-- A two-rate clock has baseline rate `r₀ > 0`, multiplier `a ≥ 1`, diagnosis age `d > 0`,
-and onset age `s ∈ [0, d]`. The rate changes from `r₀` to `a * r₀` at age `s`. -/
+/-- A two-rate clock: the mutation rate is `baseline` up to age `onset` and
+`factor * baseline` after it, with `0 < baseline`, `1 ≤ factor`, `0 ≤ onset ≤ diagnosis` and
+`0 < diagnosis`. -/
 structure TwoRateClock where
-  /-- The baseline rate `r₀` per unit of chronological time. -/
+  /-- The baseline mutation rate per unit of chronological time. -/
   baseline : ℝ
-  /-- The ratio `a` of the later rate to the baseline rate. -/
+  /-- The ratio of the later rate to the baseline rate. -/
   factor : ℝ
-  /-- The age `s` at which the rate changes. -/
+  /-- The age at which the rate changes. -/
   onset : ℝ
-  /-- The age `d` at diagnosis, measured from fertilization. -/
+  /-- The age at diagnosis, measured from fertilization. -/
   diagnosis : ℝ
   /-- The baseline rate is strictly positive. -/
   baseline_pos : 0 < baseline
@@ -70,8 +71,8 @@ noncomputable def molecularTime (c : TwoRateClock) (t : ℝ) : ℝ :=
   c.cumulative t / c.cumulative c.diagnosis
 
 /-- For any real `T`, set `τ = T * (onset + factor * (diagnosis - onset))`. The inverse is `τ`
-if `τ ≤ onset` and `onset + (τ - onset) / factor` otherwise. For a molecular fraction in `[0, 1]`
-this gives the chronological age between fertilization and diagnosis. -/
+if `τ ≤ onset` and `onset + (τ - onset) / factor` otherwise. This is the age whose molecular
+time is `T`; it lies in `[0, diagnosis]` exactly when `T ∈ [0, 1]`. -/
 noncomputable def chronologicalTime (c : TwoRateClock) (T : ℝ) : ℝ :=
   let τ := T * (c.onset + c.factor * (c.diagnosis - c.onset))
   if τ ≤ c.onset then τ else c.onset + (τ - c.onset) / c.factor
@@ -129,7 +130,7 @@ theorem molecularTime_chronologicalTime (c : TwoRateClock) (T : ℝ) :
     field_simp [c.factor_pos.ne']
     ring
 
-/-- Molecular time is strictly increasing with age in the two-rate model. -/
+/-- `molecularTime` is strictly increasing on all real ages. -/
 theorem strictMono_molecularTime (c : TwoRateClock) : StrictMono c.molecularTime := by
   intro s t hst
   rw [molecularTime_eq, molecularTime_eq]
@@ -143,7 +144,7 @@ theorem strictMono_molecularTime (c : TwoRateClock) : StrictMono c.molecularTime
   · simpa only [ite_eq_right hs, ite_eq_right ht, add_lt_add_iff_left,
       mul_lt_mul_iff_right₀ c.factor_pos, sub_lt_sub_iff_right] using hst
 
-/-- At age zero no burden has accrued, and diagnosis is molecular time one. -/
+/-- `molecularTime 0 = 0` and `molecularTime diagnosis = 1`. -/
 theorem molecularTime_endpoints (c : TwoRateClock) :
     c.molecularTime 0 = 0 ∧ c.molecularTime c.diagnosis = 1 := by
   constructor
@@ -153,7 +154,7 @@ theorem molecularTime_endpoints (c : TwoRateClock) :
     · simp only [molecularTime_eq, ite_eq_right (not_le.mpr h)]
       exact div_self c.span_pos.ne'
 
-/-- The normalized and chronological closed intervals correspond, including both endpoints. -/
+/-- For every real `t`, `molecularTime t ∈ [0, 1]` if and only if `t ∈ [0, diagnosis]`. -/
 theorem molecularTime_mem_Icc_iff (c : TwoRateClock) (t : ℝ) :
     c.molecularTime t ∈ Set.Icc 0 1 ↔ t ∈ Set.Icc 0 c.diagnosis := by
   calc
@@ -172,8 +173,8 @@ private theorem age_gap (c : TwoRateClock) (T : ℝ) :
     field_simp [c.factor_pos.ne']
     ring
 
-/-- For a molecular fraction `T ∈ [0, 1]`, the constant-rate age is a lower bound:
-`T * diagnosis ≤ chronologicalTime T`. -/
+/-- For a molecular fraction `T ∈ [0, 1]`, the constant-rate age `T * diagnosis` is a lower
+bound: `T * diagnosis ≤ chronologicalTime T`. -/
 theorem linearAge_le_chronologicalTime (c : TwoRateClock) {T : ℝ} (hT : T ∈ Set.Icc 0 1) :
     T * c.diagnosis ≤ c.chronologicalTime T := by
   apply sub_nonneg.mp
@@ -195,9 +196,8 @@ theorem linearAge_lt_chronologicalTime (c : TwoRateClock) {T : ℝ} (hT : T ∈ 
   · exact mul_pos (mul_pos hT.1 (sub_pos.mpr ha)) (sub_pos.mpr hs.2)
   · exact div_pos (mul_pos (mul_pos (sub_pos.mpr hT.2) (sub_pos.mpr ha)) hs.1) c.factor_pos
 
-/-- For every `T ∈ [0, 1]`, `chronologicalTime T = T * diagnosis` if the clock is effectively
-constant. Conversely, equality for *all* such `T` implies one of the three constant-rate cases:
-`factor = 1`, `onset = 0`, or `onset = diagnosis`. -/
+/-- `chronologicalTime T = T * diagnosis` holds for every `T ∈ [0, 1]` if and only if
+`factor = 1`, `onset = 0` or `onset = diagnosis`. -/
 theorem chronologicalTime_eq_linearAge_iff (c : TwoRateClock) :
     (∀ T ∈ Set.Icc (0 : ℝ) 1, c.chronologicalTime T = T * c.diagnosis) ↔
       c.factor = 1 ∨ c.onset = 0 ∨ c.onset = c.diagnosis := by
@@ -228,12 +228,12 @@ theorem chronologicalTime_eq_linearAge_iff (c : TwoRateClock) :
       rw [c.age_gap, ite_eq_left hbefore, hs]
       simp
 
-/-- Chronological time maps molecular fractions from `[0, 1]` back to the full age interval. -/
+/-- For every real `T`, `chronologicalTime T ∈ [0, diagnosis]` if and only if `T ∈ [0, 1]`. -/
 theorem chronologicalTime_mem_Icc_iff (c : TwoRateClock) (T : ℝ) :
     c.chronologicalTime T ∈ Set.Icc 0 c.diagnosis ↔ T ∈ Set.Icc 0 1 := by
   rw [← c.molecularTime_mem_Icc_iff, c.molecularTime_chronologicalTime]
 
-/-- Molecular fractions zero and one correspond to fertilization (age zero) and diagnosis. -/
+/-- `chronologicalTime 0 = 0` and `chronologicalTime 1 = diagnosis`. -/
 theorem chronologicalTime_endpoints (c : TwoRateClock) :
     c.chronologicalTime 0 = 0 ∧ c.chronologicalTime 1 = c.diagnosis := by
   constructor
@@ -242,11 +242,12 @@ theorem chronologicalTime_endpoints (c : TwoRateClock) :
 
 end TwoRateClock
 
-/-- Suppose `μ ≠ 0`, the history amplifies at least one copy, and `B ≥ 1` bounds every
-original copy's descendant count. Write `E m` for the expected multiplicity counts evaluated
-at `molecularTime t`. The gain timing formula, `finalCopies * (∑_{m=2}^B E m) /
-(amplified * ∑_{m=0}^B m * E m)`, maps under `chronologicalTime` to age `t`. This is an
-identity for expected counts, not a guarantee for a particular observed spectrum. -/
+/-- Suppose the per-copy rate `μ` is nonzero, the history amplifies at least one copy, and
+`B ≥ 1` bounds every original copy's descendant count. Write `E m` for the expected number of
+mutations of multiplicity `m` with the event at molecular time `molecularTime t`. Then
+`chronologicalTime` of the gain timing formula
+`finalCopies * (∑_{m=2}^B E m) / (amplified * ∑_{m=0}^B m * E m)`
+equals `t`. This is an identity for expected counts, not for an observed spectrum. -/
 theorem chronologicalTime_timing_eq (h : GainHistory) (c : TwoRateClock) (t : ℝ)
     {μ : ℝ} (hμ : μ ≠ 0) {B : ℕ} (hB : ∀ i, h.desc i ≤ B) (hB1 : 1 ≤ B)
     (ha : 0 < h.amplified) :
@@ -258,25 +259,27 @@ theorem chronologicalTime_timing_eq (h : GainHistory) (c : TwoRateClock) (t : �
 
 /-- The retrospective paired-sample estimate is `(relapseOnly / shared) * (diagnosis / elapsed)`,
 where `elapsed` is time from diagnosis to relapse. It is `none` if the shared count is zero,
-if `diagnosis ≤ 0`, or if `elapsed ≤ 0`. It need not equal the factor of the underlying clock:
-for example, a sample can yield an estimate below one. -/
+if `diagnosis ≤ 0`, or if `elapsed ≤ 0`. The definition involves no clock and is not asserted
+to equal any clock's `factor`; with `relapseOnly = 0`, for example, it is `some 0`. -/
 noncomputable def pairedSampleAcceleration (shared relapseOnly : ℕ) (diagnosis elapsed : ℝ) :
     Option ℝ :=
   if 0 < shared ∧ 0 < diagnosis ∧ 0 < elapsed then
     some (((relapseOnly : ℝ) / shared) * (diagnosis / elapsed))
   else none
 
-/-- For a positive baseline rate, multiplier `a ≥ 1`, diagnosis age `d > 0`, and onset `s ∈ [0, d]`,
-normalize the two-rate cumulative burden `M` by `M(d)`. For a molecular fraction `T`, put
-`τ = T * (s + a * (d - s))`: its age is `τ` up to `s`, and `s + (τ - s) / a` thereafter.
-This conversion inverts `M(t) / M(d)` both ways, taking `[0, 1]` back to `[0, d]` exactly. On
-`[0, 1]` it yields an age at least `T * d`, with equality throughout exactly if `a = 1`, `s = 0`
-or `s = d`.
+/-- Take a two-rate clock with positive baseline rate, factor `a ≥ 1`, onset `s` and diagnosis
+age `d`, where `0 ≤ s ≤ d` and `0 < d`. Let `M` be its cumulative burden, so molecular time is
+`M(t) / M(d)`. For a real `T`, put `τ = T * (s + a * (d - s))`; the chronological time of `T`
+is `τ` if `τ ≤ s` and `s + (τ - s) / a` otherwise. This conversion and molecular time are
+inverse to each other on all real ages and fractions, and `M(t) / M(d) ∈ [0, 1]` exactly when
+`t ∈ [0, d]`. For `T ∈ [0, 1]` the chronological time of `T` is at least `T * d`, and it equals
+`T * d` for every such `T` exactly when `a = 1`, `s = 0` or `s = d`.
 
-For `μ ≠ 0`, some copy amplified and all descendant counts bounded by `B ≥ 1`, applying this
-inverse to the molecular time computed from expected gain counts recovers the event's age.
-Separately, for positive shared count `nD` and relapse interval `tR`, the paired-sample estimate
-is `(nR / nD) * (d / tR)` for relapse-only count `nR`; it is not asserted to equal `a`. -/
+For a gain history, a nonzero per-copy rate `μ`, some copy amplified and every descendant count
+at most `B ≥ 1`, the chronological time of the gain timing formula, evaluated on the expected
+multiplicity counts at molecular time `M(t) / M(d)`, is `t`. For a positive shared count `nD`
+and a positive time `tR` from diagnosis to relapse, the paired-sample estimate with
+relapse-only count `nR` is `(nR / nD) * (d / tR)`; the theorem does not relate it to `a`. -/
 theorem chronologicalTime_spec (c : TwoRateClock) :
     (∀ t, c.chronologicalTime (c.molecularTime t) = t) ∧
     (∀ T, c.molecularTime (c.chronologicalTime T) = T) ∧
