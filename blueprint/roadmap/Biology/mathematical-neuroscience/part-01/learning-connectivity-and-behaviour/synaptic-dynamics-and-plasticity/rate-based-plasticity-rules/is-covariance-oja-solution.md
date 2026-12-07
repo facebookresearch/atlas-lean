@@ -1,3 +1,4 @@
 # Is Covariance Oja Solution
 
-A global trajectory of the Oja-normalized covariance rule in physical time.
+`w` solves the Oja-normalized covariance rule `τ w'(t) = D (w t) - (w t ⬝ᵥ D (w t)) • w t`
+at every time `t ≥ 0`, where `D = covarianceDrift μ u`.
