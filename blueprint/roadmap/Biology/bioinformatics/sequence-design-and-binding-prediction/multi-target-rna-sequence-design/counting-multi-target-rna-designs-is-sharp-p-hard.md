@@ -10,7 +10,9 @@ Moreover, among the $4^m$ assignments of $m$ positions forming a connected compo
 
 ## Depends on
 
-- [Treewidth-parameterized Boltzmann sampling of multi-target RNA designs](treewidth-parameterized-boltzmann-sampling-of-multi-target-rna-designs.md)
+- [Treewidth-FPT Boltzmann sampling of RNA designs](treewidth-fpt-boltzmann-sampling-of-rna-designs.md)
+- [Precomputation bound via components in a bag](precomputation-bound-via-components-in-a-bag.md)
+- [Convex fitting of Boltzmann sampling weights](convex-fitting-of-boltzmann-sampling-weights.md)
 
 ## Expansion
 

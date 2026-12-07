@@ -2,7 +2,9 @@
 
 Sampling RNA sequences that are compatible with, and energetically favourable for, several prescribed secondary structures at once.
 
-- [Treewidth-parameterized Boltzmann sampling of multi-target RNA designs](treewidth-parameterized-boltzmann-sampling-of-multi-target-rna-designs.md)
+- [Treewidth-FPT Boltzmann sampling of RNA designs](treewidth-fpt-boltzmann-sampling-of-rna-designs.md)
+- [Precomputation bound via components in a bag](precomputation-bound-via-components-in-a-bag.md)
+- [Convex fitting of Boltzmann sampling weights](convex-fitting-of-boltzmann-sampling-weights.md)
 - [Counting multi-target RNA designs is #P-hard](counting-multi-target-rna-designs-is-sharp-p-hard.md)
 - [Extensions of an assignment](ext.md)
 - [Cluster tree in elimination form](cluster-tree.md)
