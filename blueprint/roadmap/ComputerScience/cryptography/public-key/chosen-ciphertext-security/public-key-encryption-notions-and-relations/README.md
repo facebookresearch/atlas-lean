@@ -8,6 +8,7 @@
 - [CCA1 Input](cca1-input.md)
 - [Cca1 Rounds](cca1-rounds.md)
 - [Cca1 Adversary](cca1-adversary.md)
+- [Adaptive single-challenge chosen-ciphertext security of public-key encryption](pub-cca1-secure.md)
 - [1CCA security of public-key encryption](one-cca-security.md)
 - [Replacing the public-key distribution in chosen-message security](public-key-distribution-replacement.md)
 - [Functional encryption with an injective null function has zero advantage](functional-encryption-injective-null.md)
