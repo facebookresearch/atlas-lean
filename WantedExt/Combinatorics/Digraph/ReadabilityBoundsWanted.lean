@@ -15,6 +15,7 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsBipReadabilityLeStrictP4NumberOfIsC4Free
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite
+public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipOverlapLabelingLtOfFinite
 
 /-!
 # Readability of trees, `C₄`-free graphs and almost all graphs
@@ -34,7 +35,9 @@ digraphs*, arXiv:1504.04616 (2015), about the readability of bipartite graphs an
   graphs with an overlap labeling of length less than `c n` are a vanishing fraction for some
   `c > 0` (Theorem 4.1; the digraph case, `tendsto_card_overlapLabeling_lt_of_finite`, is
   proved in
-  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite`).
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardOverlapLabelingLtOfFinite`,
+  and `tendsto_card_bipOverlapLabeling_lt_of_finite` is proved in
+  `MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipOverlapLabelingLtOfFinite`).
   A graph is a relation `Fin n → Fin n → Prop`, so there are `2 ^ (n ^ 2)` of them.
 -/
 
@@ -78,18 +81,5 @@ public theorem_wanted tendsto_card_readability_lt_div_log :
       (Nat.card {G : Fin n → Fin n → Prop //
         (readability (⟨G⟩ : Digraph (Fin n)) : ℝ) < c * n / Real.log n} : ℝ) /
         2 ^ (n ^ 2)) atTop (𝓝 0)
-
-/-- **Short labelings over a fixed alphabet are rare (bipartite graphs).**
-For every finite alphabet `α` there is `c > 0` such that the fraction of relations
-`G : Fin n → Fin n → Prop` having an overlap labeling over `α` of some length `r < c n` tends
-to `0` as `n → ∞`.
-
-Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
-digraphs*, arXiv:1504.04616 (2015), Theorem 4.1 (constant-size alphabet; proof in
-Section 4.1). -/
-public theorem_wanted tendsto_card_bipOverlapLabeling_lt_of_finite (α : Type) [Finite α] :
-    ∃ c : ℝ, 0 < c ∧ Tendsto (fun n : ℕ =>
-      (Nat.card {G : Fin n → Fin n → Prop // ∃ (ℓs ℓp : Fin n → List α) (r : ℕ),
-        (r : ℝ) < c * n ∧ IsBipOverlapLabeling G ℓs ℓp r} : ℝ) / 2 ^ (n ^ 2)) atTop (𝓝 0)
 
 end MathlibExt.Combinatorics.Digraph.OverlapReadability
