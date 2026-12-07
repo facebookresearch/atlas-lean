@@ -20,7 +20,8 @@ The NCP and variational-inequality forms are the standard characterizations of e
 
 ## Depends on
 
-- [Bang-bang threshold best responses in social distancing games](bang-bang-threshold-best-responses-in-social-distancing-games.md)
+- [Bang-bang threshold best response](bang-bang-threshold-best-response.md)
+- [Monotone comparative statics of best responses](monotone-comparative-statics-of-best-responses.md)
 
 ## Sources
 
