@@ -214,8 +214,8 @@ private theorem not_isDictatorial_relabel {β : Type*} (e : Alt ≃ β)
 
 /-! ### Main result -/
 
-/-- **Removing an alternative preserves counterexamples to Arrow's theorem.** Let $m \ge 3$, let
-the voters form any set $N$, and let $O$ and $O'$ be finite sets of $m + 1$ and $m$ alternatives. If
+/-- **Counterexamples to Arrow's theorem for one alternative fewer.** Let $m \ge 3$, let the voters
+form any set $N$, and let $O$ and $O'$ be finite sets of $m + 1$ and $m$ alternatives. If
 some social welfare function for the voters $N$ and the alternatives $O$, which assigns a strict
 total order of $O$ to each profile of strict total orders of $O$ (one per voter), satisfies the
 Pareto condition and independence of irrelevant alternatives and is not dictatorial, then some
