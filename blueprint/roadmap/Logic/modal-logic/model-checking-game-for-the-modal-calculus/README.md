@@ -115,7 +115,11 @@
 
 ## Correctness of the model-checking game
 
-In $\mu X.\,\nu Y.\,X$, repeatedly unfolding the outer $\mu$ binder decides the infinite play: its binder-stack priority is $1$, and Verifier loses. See the [regression play](counterexample-parity-win-false.md) and the [denotation of the formula](counterexample-sat-false.md).
+In the binder-stack game, a position consists of a subformula, a world, and a stack of enclosing binders. Verifier chooses at disjunctions and diamonds; Refuter chooses at conjunctions and boxes. Binder unfolding pushes a binder onto the stack, and a bound variable jumps back to its binder and restores its enclosing stack. With $k$ binders on the stack, a $\mu$ binder has priority $2k+1$ and a $\nu$ binder has priority $2k+2$. This counts nesting, including binders of the same kind, so enclosing binders have lower priority numbers. Verifier wins an infinite play when the least priority recurring infinitely often is even.
+
+For example, in the one-world reflexive model, $\mu X.\,\nu Y.\,X$ is false and Verifier loses the only infinite play, whose least recurring priority is $1$. See the [regression play](counterexample-parity-win-false.md) and the [denotation of the formula](counterexample-sat-false.md).
+
+The substitution presentation instead unfolds by capture-avoiding substitution. Hofmann and Rueß use dependency-sensitive nesting depth $d$, with priority $2d+1$ on $\mu$ and $2d$ on $\nu$, and the greatest recurring priority decides. Their [preprint](https://arxiv.org/abs/1401.1693), §3.2, Theorem 2 and Corollary 1 (pp. 8–9), proves the satisfaction-to-winning direction by induction and its converse using duality and determinacy. The finite-priority determinacy theorem allows infinitely many positions (§3, Theorem 1, pp. 4–5); their transition systems assume total accessibility (§2, p. 3). The correctness pages below include the terminal rule for a modality with no successor.
 
 - [The substitution model-checking game for a closed μ-calculus formula](substitution-model-checking-game.md)
 - [The binder-stack and substitution games have the same positional winner](binder-stack-and-substitution-games.md)
