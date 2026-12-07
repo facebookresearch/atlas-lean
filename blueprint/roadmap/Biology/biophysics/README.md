@@ -7,3 +7,5 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 - [Weak Cahn-Hilliard-Darcy tumour models](weak-cahn-hilliard-darcy-tumour-models/README.md)
 - [Diffusion-limited rate](diffusion-limited-rate/README.md)
 - [Biological engineering: transport and optical measurements](biological-engineering/README.md)
+- [Protein-folding energy landscapes](protein-folding-energy-landscapes/README.md)
+- [Brownian ratchets and molecular motors](brownian-ratchets-and-molecular-motors/README.md)

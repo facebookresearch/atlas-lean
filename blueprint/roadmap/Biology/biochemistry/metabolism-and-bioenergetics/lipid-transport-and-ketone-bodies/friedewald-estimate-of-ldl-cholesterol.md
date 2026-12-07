@@ -2,11 +2,11 @@
 
 The Friedewald equation estimates the cholesterol carried by low-density lipoprotein (LDL) in a fasting blood sample from three routine measurements: total cholesterol minus HDL cholesterol minus one fifth of the triacylglycerol, all in mg/dL. The triacylglycerol term stands in for the cholesterol carried by very-low-density lipoprotein (VLDL), on the assumption that VLDL carries five parts triacylglycerol to one part cholesterol.
 
-**Definition.** Let $C$, $H$ and $T$ be the total cholesterol, the HDL cholesterol and the triacylglycerol (triglyceride) concentrations of a fasting plasma or serum sample, each in mg/dL. For a ratio $r>0$, read as triacylglycerol to cholesterol in VLDL, set
+**Definition.** Let $C$, $H$ and $T$ be real numbers, read as the fasting total cholesterol, HDL cholesterol and triglyceride concentrations, each in mg/dL. For a ratio $r>0$, read as the triglyceride to VLDL cholesterol ratio, set
 
-$$L_r=C-H-\frac{T}{r}.$$
+$$L_r=C-H-\frac{T}{r},$$
 
-The *Friedewald estimate* of LDL cholesterol is $L_5=C-H-T/5$. Its last term, $T/5$, is the estimate of VLDL cholesterol that the ratio $r=5$ gives.
+the LDL cholesterol estimate in mg/dL at the ratio $r$. The *Friedewald estimate* of LDL cholesterol is the default case $r=5$, $L_5=C-H-T/5$: one fifth of the triglycerides estimates VLDL cholesterol.
 
 ## Context
 
@@ -22,11 +22,7 @@ None.
 
 ## Expansion
 
-$L_r$ is the cholesterol left after removing the HDL cholesterol and the VLDL cholesterol estimate $T/r$ from the total. For fixed $C$, $H$ and $T>0$ it increases with $r$, and
-
-$$L_r-L_5=T\left(\frac15-\frac1r\right).$$
-
-So if a sample's true ratio is $r>5$, the Friedewald value is below $L_r$ by $T(1/5-1/r)$, a gap that grows with $T$. For example, with $T=200$ mg/dL and $r=8$ the gap is $200\cdot(1/5-1/8)=15$ mg/dL.
+This page states the definition only.
 
 ## Sources
 
