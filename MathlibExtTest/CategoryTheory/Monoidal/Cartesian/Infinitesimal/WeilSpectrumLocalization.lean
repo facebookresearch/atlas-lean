@@ -143,4 +143,40 @@ example :
   rw [← hq]
   exact (IsLocalization.map_units L m).map q
 
+-- Read restriction directly through the forward function of the localization equivalence.
+example :
+    ((localizationPointEquiv scalars M L Bool).toFun nativePoint).val Polynomial.X false = 2 := by
+  change nativePoint (algebraMap P L Polynomial.X) false = 2
+  let := PolynomialLocus.scalarAlgebra R scalars Bool
+  have h : nativePoint (algebraMap P L Polynomial.X) = coordinate :=
+    (IsLocalization.lift_eq inverts Polynomial.X).trans (point_X coordinate)
+  exact (congrArg (fun f : Bool ⟶ R ↦ f false) h).trans rfl
+
+private def flippedInverted : (invertingSubfunctor scalars M).toFunctor.obj (op Bool) :=
+  (invertingSubfunctor scalars M).toFunctor.map flip.op inverted
+
+-- Extend the flipped point itself and compute on the variable and the fraction `1/X`.
+example :
+    ((localizationPointEquiv scalars M L Bool).symm flippedInverted)
+        (algebraMap P L Polynomial.X) false = 3 ∧
+      ((localizationPointEquiv scalars M L Bool).symm flippedInverted) xInv false = 2 := by
+  let := PolynomialLocus.scalarAlgebra R scalars Bool
+  have hX : flippedInverted.val Polynomial.X = flip ≫ coordinate := by
+    change flip ≫ point coordinate Polynomial.X = flip ≫ coordinate
+    rw [point_X]
+  let extension : PointHom scalars L Bool :=
+    IsLocalization.liftAlgHom (f := flippedInverted.val) flippedInverted.property
+  change extension (algebraMap P L Polynomial.X) false = 3 ∧ extension xInv false = 2
+  have hExtensionX : extension (algebraMap P L Polynomial.X) = flip ≫ coordinate :=
+    (IsLocalization.lift_eq flippedInverted.property Polynomial.X).trans hX
+  have hExtensionInv : extension xInv = coordinate := by
+    apply (IsLocalization.lift_mk'_spec flippedInverted.property 1 coordinate xDenom).2
+    change flippedInverted.val 1 = flippedInverted.val Polynomial.X * coordinate
+    rw [map_one, hX]
+    apply ConcreteCategory.hom_ext
+    intro b
+    cases b <;> decide
+  rw [hExtensionX, hExtensionInv]
+  exact ⟨rfl, rfl⟩
+
 end WeilSpectrumLocalizationTest
