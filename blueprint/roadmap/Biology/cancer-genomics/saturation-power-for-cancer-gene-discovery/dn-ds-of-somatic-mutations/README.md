@@ -11,3 +11,15 @@ excess of non-synonymous mutations that converts dN/dS into a count of driver mu
 ## Sources
 
 - I. Martincorena, K. M. Raine, M. Gerstung et al., "Universal Patterns of Selection in Cancer and Somatic Tissues", *Cell* 171 (2017), <https://doi.org/10.1016/j.cell.2017.09.042> (PMC5720395), STAR Methods, "Quantification and Statistical Analysis".
+
+- [Impact](impact.md)
+
+- [Parameters](parameters.md)
+
+- [Substitution Class](substitution-class.md)
+
+- [Alternative Effects](alternative-effects.md)
+
+- [Predictor](predictor.md)
+
+- [Regression Log Lik](regression-log-lik.md)

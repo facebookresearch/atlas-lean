@@ -23,7 +23,9 @@ $$H_0:\ \omega_m = \omega_n = \omega_e = 1 \quad\text{vs}\quad H_1:\ \omega_m \ 
 
 with $2$ degrees of freedom.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The ratio dN/dS equals ω](../../../phylogenetics/substitution-models/codon-substitution-models-and-dn-ds/d-n-div-d-s.md)
 
