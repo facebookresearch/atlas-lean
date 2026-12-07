@@ -4,7 +4,7 @@ Let $T$ be a text over a linearly ordered alphabet $\Sigma$, and let $\mathrm{so
 time needed to sort the letters of $T$. The DC3 (difference cover modulo $3$) algorithm of
 Kärkkäinen and Sanders computes the [suffix array](suffix-array.md) of $T$ in
 $O(|T| + \mathrm{sort}(\Sigma))$ time on a
-[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md).
+[word RAM](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md).
 
 ## Proof sketch
 
@@ -47,7 +47,7 @@ $i \not\equiv 0 \pmod 3$ and pad the text so that the last name of the first par
 ## Depends on
 
 - [Suffix array](suffix-array.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

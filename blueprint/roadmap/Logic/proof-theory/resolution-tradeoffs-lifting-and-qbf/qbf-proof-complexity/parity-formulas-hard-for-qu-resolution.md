@@ -27,7 +27,7 @@ For $\exists \vec{x}\, \forall z .\, (z \lor \phi_f) \land (\overline{z} \lor \n
 ## Proof depends on
 
 - [Strategy extraction from Q-resolution refutations](strategy-extraction-from-q-resolution.md)
-- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md)
+- [Parity is not in AC0](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md)
 
 ## Sources
 

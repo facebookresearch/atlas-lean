@@ -15,7 +15,7 @@ read out in error correction.
 ## Depends on
 
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 - [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
 

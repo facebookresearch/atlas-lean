@@ -14,7 +14,7 @@ Algorithms are analysed on the word RAM with words of $\Theta(\log(nM))$ bits, w
 - [Bellman–Ford algorithm](../bellman-ford-algorithm/bellman-ford.md)
 - [Existence of a reachable negative cycle](../bellman-ford-algorithm/has-reachable-negative-cycle.md)
 - [Negative cycles](../floyd-warshall-algorithm/is-negative-cycle.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

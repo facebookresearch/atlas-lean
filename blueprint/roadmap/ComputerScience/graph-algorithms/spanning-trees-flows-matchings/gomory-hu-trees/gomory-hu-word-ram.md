@@ -5,7 +5,7 @@ There is a single deterministic word-RAM program that, given an $n$-vertex undir
 ## Depends on
 
 - [Gomory-Hu trees](gomory-hu-tree.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

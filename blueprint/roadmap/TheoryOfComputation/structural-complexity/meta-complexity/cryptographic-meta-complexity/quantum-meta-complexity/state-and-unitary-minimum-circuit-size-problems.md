@@ -23,7 +23,7 @@ These problems measure the circuit complexity of quantum objects rather than Boo
 ## Depends on
 
 - [The Minimum Quantum Circuit Size Problem MQCSP](minimum-quantum-circuit-size-problem.md)
-- [The class QCMA of quantum verification with classical witnesses](../../../../randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/witness-preserving-amplification-and-black-box-groups/quantum-classical-merlin-arthur.md)
+- [The class QCMA of quantum verification with classical witnesses](../../../../quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/witness-preserving-amplification-and-black-box-groups/quantum-classical-merlin-arthur.md)
 
 ## Proof depends on
 

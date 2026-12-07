@@ -12,7 +12,7 @@ Minimax (Lipton–Young): view the game in which one player picks a circuit of s
 
 ## Proof depends on
 
-- [Yao's minimax principle](../../../randomized-and-quantum-complexity/yao-s-minimax-principle/yao-minimax.md)
+- [Yao's minimax principle](../../../randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/yao-s-minimax-principle/yao-minimax.md)
 
 ## Sources
 

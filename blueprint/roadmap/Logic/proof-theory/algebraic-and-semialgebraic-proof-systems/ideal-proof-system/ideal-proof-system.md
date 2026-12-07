@@ -18,8 +18,8 @@ By the weak Nullstellensatz, a certificate exists exactly when the system has no
 
 ## Depends on
 
-- [Arithmetic circuit](../../../../TheoryOfComputation/algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
-- [Valiant's VP versus VNP conjecture](../../../../TheoryOfComputation/algebraic-complexity/valiant-s-vp-versus-vnp-conjecture.md)
+- [Arithmetic circuit](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/arithmetic-circuits/arithmetic-circuit.md)
+- [Valiant's VP versus VNP conjecture](../../../../TheoryOfComputation/circuit-and-algebraic-complexity/algebraic-circuits-and-vp-vnp/arithmetic-circuits/valiant-s-vp-versus-vnp-conjecture.md)
 
 ## Proof depends on
 

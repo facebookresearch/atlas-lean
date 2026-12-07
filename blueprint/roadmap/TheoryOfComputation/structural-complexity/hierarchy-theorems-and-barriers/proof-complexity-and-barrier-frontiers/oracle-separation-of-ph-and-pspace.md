@@ -23,13 +23,13 @@ Factor the Furst–Saxe–Sipser / Yao / Håstad oracle separation into three st
 ## Depends on
 
 - [Baker-Gill-Solovay: oracles separate and collapse P vs NP](../relativization-and-oracle-separations/baker-gill-solovay.md)
-- [Depth-d circuit size of parity](../../../circuit-complexity/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
+- [Depth-d circuit size of parity](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 - [The polynomial hierarchy is contained in PSPACE](../../time-and-space-classes/polynomial-hierarchy/ph-subset-pspace.md)
 
 ## Proof depends on
 
 - [Baker-Gill-Solovay: oracles separate and collapse P vs NP](../relativization-and-oracle-separations/baker-gill-solovay.md)
-- [Depth-d circuit size of parity](../../../circuit-complexity/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
+- [Depth-d circuit size of parity](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 - [The polynomial hierarchy is contained in PSPACE](../../time-and-space-classes/polynomial-hierarchy/ph-subset-pspace.md)
 
 ## Sources

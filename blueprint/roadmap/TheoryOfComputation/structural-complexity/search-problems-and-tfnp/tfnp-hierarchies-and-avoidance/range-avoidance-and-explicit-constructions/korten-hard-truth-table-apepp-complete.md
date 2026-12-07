@@ -14,7 +14,7 @@ Membership: the map sending a description of a circuit of size $s$ to its truth 
 
 ## Proof depends on
 
-- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-complexity/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
 ## Sources
 

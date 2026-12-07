@@ -18,7 +18,7 @@ The search protocol: Arthur picks random $y$; Merlin may claim a preimage, which
 
 - [Ghentiyala–Li–Stephens-Davidowitz: an AM protocol upper-bounding the image size of a circuit](am-protocol-upper-bound-image-size.md)
 - [Collapse of the polynomial hierarchy to a level](../../../time-and-space-classes/polynomial-hierarchy/collapse-of-the-polynomial-hierarchy-to-a-level.md)
-- [AM is contained in $\Pi_2^p$ (Babai)](../../../../randomized-and-quantum-complexity/arthur-merlin-and-merlin-arthur-classes/am-subset-pi2.md)
+- [AM is contained in $\Pi_2^p$ (Babai)](../../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/arthur-merlin-and-merlin-arthur-classes/am-subset-pi2.md)
 
 ## Sources
 

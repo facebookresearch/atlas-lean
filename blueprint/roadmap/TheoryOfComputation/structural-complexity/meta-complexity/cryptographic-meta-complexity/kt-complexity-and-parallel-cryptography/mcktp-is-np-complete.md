@@ -24,7 +24,7 @@ A program that names the $\ell$ sets of an optimal cover reconstructs each bit $
 
 ## Proof depends on
 
-- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../../../pcp-and-inapproximability/approximation-hardness-of-classical-problems/set-cover-hardness-of-approximation.md)
+- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/approximation-hardness-of-classical-problems/part-03/set-cover-hardness-of-approximation.md)
 
 ## Sources
 

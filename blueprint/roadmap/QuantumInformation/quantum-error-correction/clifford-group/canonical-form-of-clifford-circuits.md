@@ -1,7 +1,7 @@
 # Canonical form of Clifford circuits
 
 Call two unitary circuits of CNOT, Hadamard and phase gates on $n$ qubits equivalent if they act identically on every
-[stabilizer state](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md);
+[stabilizer state](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md);
 by linearity, equivalent circuits implement the same unitary up to a global phase. Every such circuit is equivalent to one
 in *canonical form*: eleven rounds, each consisting of gates of a single type, in the order
 H–C–P–C–P–C–H–P–C–P–C (H for Hadamard, C for CNOT, P for phase gates). The proof reduces the $2n \times 2n$ tableau of
@@ -15,7 +15,7 @@ Clifford circuit.
 
 ## Depends on
 
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Tableau simulation of Clifford circuits](tableau-simulation-of-clifford-circuits.md)
 
 ## Proof depends on

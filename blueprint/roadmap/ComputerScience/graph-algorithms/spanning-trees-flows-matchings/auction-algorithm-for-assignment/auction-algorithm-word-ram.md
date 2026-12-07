@@ -9,7 +9,7 @@ The correctness page gives termination; the number of bids is bounded as follows
 ## Depends on
 
 - [Bertsekas's Gauss-Seidel auction algorithm](gauss-seidel-auction-algorithm.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

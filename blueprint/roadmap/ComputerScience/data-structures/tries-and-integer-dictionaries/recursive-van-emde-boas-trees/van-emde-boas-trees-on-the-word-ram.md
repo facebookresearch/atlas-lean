@@ -9,7 +9,7 @@ The initializer computes the universe sizes and spans by the layout recurrence, 
 ## Depends on
 
 - [Recursive van Emde Boas tree with excluded minimum](recursive-van-emde-boas-tree.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

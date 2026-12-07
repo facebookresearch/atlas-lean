@@ -9,7 +9,7 @@ Root $T$ and let $T_v$ be the vertex set of the subtree below $v$ and $C(v) = w(
 ## Depends on
 
 - [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
-- [The word-RAM model](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

@@ -20,7 +20,7 @@ Gates are simulated by register programs over $\mathbb{Z}_p$ that cleanly comput
 - [Transparent register programs (Buhrman–Cleve–Koucký–Loff–Speelman)](transparent-register-programs.md)
 - [The class NC^k](../../time-and-space-complexity-classes/part-04/nck.md)
 - [ST-connectivity is NL-complete](../../../tractable-problems-and-p-completeness/directed-s-t-connectivity/stcon-nl-complete.md)
-- [NC^1 is contained in L](../../../../circuit-complexity/parallel-complexity-class-nc/nc1-subset-logspace.md)
+- [NC^1 is contained in L](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/parallel-complexity-class-nc/nc1-subset-logspace.md)
 
 ## Sources
 

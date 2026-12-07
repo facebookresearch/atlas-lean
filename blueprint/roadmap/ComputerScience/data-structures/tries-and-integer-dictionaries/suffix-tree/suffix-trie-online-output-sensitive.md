@@ -7,7 +7,7 @@ When a symbol $a$ is appended, every newly occurring substring ends with that sy
 ## Depends on
 
 - [Suffix trie](suffix-trie.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md): constant-time transitions over the fixed alphabet.
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md): constant-time transitions over the fixed alphabet.
 
 ## Sources
 

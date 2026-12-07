@@ -13,7 +13,7 @@ The protocol first approximates $|\mathrm{Im}(C)|$ through the identity $|\mathr
 ## Proof depends on
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
-- [Goldwasser-Sipser: private coins add no power to interactive proofs](../../../../randomized-and-quantum-complexity/goldwasser-sipser-theorem/goldwasser-sipser.md)
+- [Goldwasser-Sipser: private coins add no power to interactive proofs](../../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/goldwasser-sipser-theorem/goldwasser-sipser.md)
 
 ## Sources
 

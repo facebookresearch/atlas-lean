@@ -2,13 +2,13 @@
 
 Adding a transitive closure operator to two-variable first-order logic, which is decidable, makes satisfiability undecidable, even when only deterministic transitive closure is added.
 
-**Theorem (Grädel, Otto and Rosen).** The satisfiability problem for two-variable first-order logic extended by the transitive closure operator, $\mathrm{FO}^2(\mathrm{TC})$, is undecidable, and so is the satisfiability problem for two-variable logic extended by the deterministic transitive closure operator, $\mathrm{FO}^2(\mathrm{DTC})$, which applies transitive closure only to paths without choices. Hence satisfiability of full [first-order logic with transitive closure](../../../../TheoryOfComputation/descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md) $\mathrm{FO(TC)}$ is undecidable too.
+**Theorem (Grädel, Otto and Rosen).** The satisfiability problem for two-variable first-order logic extended by the transitive closure operator, $\mathrm{FO}^2(\mathrm{TC})$, is undecidable, and so is the satisfiability problem for two-variable logic extended by the deterministic transitive closure operator, $\mathrm{FO}^2(\mathrm{DTC})$, which applies transitive closure only to paths without choices. Hence satisfiability of full [first-order logic with transitive closure](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory-and-descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md) $\mathrm{FO(TC)}$ is undecidable too.
 
 Two-variable first-order logic $\mathrm{FO}^2$ itself is decidable, NEXPTIME-complete. Figueira, Figueira and Nakamura describe satisfiability of full transitive closure logic as highly undecidable, citing Corollary 6.7 of Grädel, Otto and Rosen, and show that the guarded negation fragment of transitive closure logic has decidable satisfiability.
 
 ## Depends on
 
-- [Formulas of first-order logic with transitive closure](../../../../TheoryOfComputation/descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md)
+- [Formulas of first-order logic with transitive closure](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory-and-descriptive-complexity/transitive-closure-logic-and-nl/tcfo.md)
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 

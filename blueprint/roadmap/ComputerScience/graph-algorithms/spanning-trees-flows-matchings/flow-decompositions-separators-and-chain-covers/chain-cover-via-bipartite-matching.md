@@ -11,7 +11,7 @@ Each matched pair reduces the number of chains by one; an element that is uncove
 - [Dilworth's theorem](../../../../Combinatorics/partially-ordered-sets/dilworth-s-theorem/dilworth-decomposition.md)
 - [Kőnig's theorem for finite bipartite graphs](../../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover.md)
 - [Chain cover](../../../../Combinatorics/partially-ordered-sets/dilworth-s-theorem/is-chain-cover-fin.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

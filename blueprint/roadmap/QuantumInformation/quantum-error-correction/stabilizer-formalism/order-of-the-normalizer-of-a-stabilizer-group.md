@@ -20,7 +20,7 @@ $2^{n-k}$ elements since no nonempty product of generators is a scalar.
 - [The normalizer of a stabilizer group is its centralizer](normalizer-of-a-stabilizer-group-equals-its-centralizer.md)
 - [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
+- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 
 ## Proof depends on
 

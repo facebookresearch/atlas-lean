@@ -27,7 +27,7 @@ This node states a precise result. A good expansion adds a page for each pending
 
 ## Proof depends on
 
-- [Reversible simulation of classical circuits](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
+- [Reversible simulation of classical circuits](../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
 
 ## Sources
 

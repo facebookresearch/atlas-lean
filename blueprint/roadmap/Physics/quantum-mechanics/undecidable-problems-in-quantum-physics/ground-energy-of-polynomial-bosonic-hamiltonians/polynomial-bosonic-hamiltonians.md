@@ -20,7 +20,7 @@ The source asks for rational coefficients and, at the end of its Section 2.3.4, 
 
 ## Depends on
 
-- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)
+- [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/local-hamiltonian-problem/promise-reduces.md)
 
 ## Proof depends on
 

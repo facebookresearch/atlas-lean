@@ -27,8 +27,8 @@ For item 1, the inclusion $\mathsf{IP}^O\subseteq\mathsf{PSPACE}^O$ relativizes,
 
 ## Proof depends on
 
-- [IP = PSPACE (Shamir)](../../../randomized-and-quantum-complexity/ip-eq-pspace.md)
-- [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](../../../randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/mip-star-equals-re.md)
+- [IP = PSPACE (Shamir)](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md)
+- [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](../../../quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-provers-and-the-halting-problem/mip-star-equals-re.md)
 
 ## Sources
 

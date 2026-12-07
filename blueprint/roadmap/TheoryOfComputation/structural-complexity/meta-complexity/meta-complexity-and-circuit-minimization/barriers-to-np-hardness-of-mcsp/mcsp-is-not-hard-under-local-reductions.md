@@ -29,7 +29,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Depth-d circuit size of parity](../../../../circuit-complexity/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
+- [Depth-d circuit size of parity](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 
 ## Sources
 

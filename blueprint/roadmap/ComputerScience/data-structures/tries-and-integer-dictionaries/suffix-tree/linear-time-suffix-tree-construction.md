@@ -4,7 +4,7 @@ Let $T$ be a text over a linearly ordered alphabet $\Sigma$ whose last letter oc
 in $T$ and is smaller than every other letter, and let $\mathrm{sort}(\Sigma)$ be the time needed
 to sort the letters of $T$. Then the suffix tree of $T$, the compacted trie of its suffixes, can be
 built in $O(|T| + \mathrm{sort}(\Sigma))$ time on a
-[word RAM](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md),
+[word RAM](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md),
 which is $O(|T|)$ when the letters are integers in $\{0, 1, \dots, |T|\}$.
 
 ## Proof sketch
@@ -20,7 +20,7 @@ $O(|T|)$ time by counting sort.
 
 ## Depends on
 
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

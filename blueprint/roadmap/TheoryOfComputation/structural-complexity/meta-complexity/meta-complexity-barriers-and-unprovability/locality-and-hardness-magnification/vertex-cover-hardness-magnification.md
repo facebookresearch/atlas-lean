@@ -15,7 +15,7 @@ The proof is by contraposition and uses kernelization. A kernel maps an instance
 
 ## Proof depends on
 
-- [Buss's kernel for vertex cover](../../../../complexity-classes/parameterized-vertex-cover/buss-s-kernel-for-vertex-cover.md)
+- [Buss's kernel for vertex cover](../../../../parameterized-and-fine-grained-complexity/parameterized-complexity/parameterized-vertex-cover/buss-s-kernel-for-vertex-cover.md)
 
 ## Sources
 

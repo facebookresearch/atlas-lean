@@ -13,7 +13,7 @@ Generalize the Atserias-Müller formula to $k$-DNF lines: the satisfiable case s
 ## Proof depends on
 
 - [Atserias–Müller: automating resolution is NP-hard](atserias-muller.md)
-- [Håstad's switching lemma](../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
+- [Håstad's switching lemma](../../../TheoryOfComputation/circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/lower-bounds-for-ac0-circuits/hastad-s-switching-lemma.md)
 
 ## Sources
 

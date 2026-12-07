@@ -18,14 +18,14 @@ Both algorithms round the basic SDP relaxation without inspecting the predicates
 
 - [Promise constraint satisfaction PCSP(A,B) for a pair of finite templates](promise-csp-of-a-template-pair.md)
 - [The polymorphism minion Pol(A,B) of a promise template](polymorphism-minion-of-a-promise-template.md)
-- [The Unique Games Conjecture](../../../pcp-and-inapproximability/pcp-constructions/the-unique-games-conjecture.md)
+- [The Unique Games Conjecture](../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/pcp-constructions/the-unique-games-conjecture.md)
 - [The complexity class P](../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/p.md)
 - [The complexity class NP](../../../structural-complexity/time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 
-- [The basic SDP relaxation of a generalized CSP](../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/basic-sdp-relaxation.md)
-- [Raghavendra's theorem: the basic SDP is UGC-optimal for every CSP](../../../pcp-and-inapproximability/sdp-optimality-and-approximation-resistance/raghavendra-optimality.md)
+- [The basic SDP relaxation of a generalized CSP](../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/sdp-optimality-and-approximation-resistance/basic-sdp-relaxation.md)
+- [Raghavendra's theorem: the basic SDP is UGC-optimal for every CSP](../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/sdp-optimality-and-approximation-resistance/raghavendra-optimality.md)
 
 ## Sources
 

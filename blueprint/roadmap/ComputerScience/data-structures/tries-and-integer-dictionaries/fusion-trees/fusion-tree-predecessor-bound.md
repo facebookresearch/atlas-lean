@@ -14,7 +14,7 @@ Build the multiway predecessor tree with branching $B = w^{\Theta(1)}$ and turn 
 - [Static multiway predecessor tree with cached minima](multiway-predecessor-tree.md)
 - [Static predecessor problem on word keys](static-predecessor-problem.md)
 - [Word-size-dependent branching factor for fusion trees](fusion-tree-branching-factor.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

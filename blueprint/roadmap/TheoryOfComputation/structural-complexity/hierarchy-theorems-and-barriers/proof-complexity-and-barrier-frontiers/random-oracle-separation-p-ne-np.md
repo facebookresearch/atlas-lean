@@ -32,7 +32,7 @@ Clearly $L(A) \in \mathrm{NP}^A$ for every oracle $A$. On an input $x$ of length
 
 ## Background
 
-- [IP = PSPACE (Shamir)](../../../randomized-and-quantum-complexity/ip-eq-pspace.md): Unrelativized $\mathrm{IP} = \mathrm{PSPACE}$ contrasts with random-oracle separations.
+- [IP = PSPACE (Shamir)](../../../randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/ip-eq-pspace.md): Unrelativized $\mathrm{IP} = \mathrm{PSPACE}$ contrasts with random-oracle separations.
 
 ## Sources
 

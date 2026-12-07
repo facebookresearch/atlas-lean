@@ -14,7 +14,7 @@ Consider the NP language of pairs $(y, w)$ such that some preimage of $y$ extend
 
 ## Proof depends on
 
-- [Error reduction for BPP](../../../randomized-and-quantum-complexity/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
+- [Error reduction for BPP](../../../randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/bounded-error-probabilistic-classes-rp-and-bpp/error-reduction-for-bpp.md)
 - [One-way functions imply P ≠ NP](owf-implies-p-ne-np.md)
 
 ## Sources

@@ -27,9 +27,9 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../../../pcp-and-inapproximability/approximation-hardness-of-classical-problems/set-cover-hardness-of-approximation.md)
+- [Lund–Yannakakis–Feige: Set Cover is NP-hard to approximate within every constant](../../../../randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/approximation-hardness-of-classical-problems/part-03/set-cover-hardness-of-approximation.md)
 - [Nondeterministic time hierarchy](../../../hierarchy-theorems-and-barriers/time-hierarchy-theorem/nondet-time-hierarchy.md)
-- [Adleman's theorem: BPP is contained in P/poly](../../../../randomized-and-quantum-complexity/adleman.md)
+- [Adleman's theorem: BPP is contained in P/poly](../../../../randomized-counting-and-interactive-complexity/probabilistic-complexity-classes/bounded-error-probabilistic-classes-rp-and-bpp/adleman.md)
 
 ## Sources
 

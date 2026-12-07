@@ -14,7 +14,7 @@ The same paper shows that there are graphs that are quantum commuting isomorphic
 ## Proof depends on
 
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../../tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
-- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
+- [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/quantum-computation/quantum-interactive-proofs-and-nonlocal-games/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
 
 ## Expansion
 

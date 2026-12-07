@@ -27,7 +27,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 - [One-way functions imply adaptively secure pseudorandom functions](../../../../pseudorandomness/complexity-foundations-of-cryptography/hard-core-predicates-and-stretch/one-way-functions-imply-pseudorandom-functions.md)
 - [Razborov-Rudich: the natural proofs barrier](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/razborov-rudich-natural-proofs.md)
-- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-complexity/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Shannon: most Boolean functions need exponential circuits](../../../../circuit-and-algebraic-complexity/boolean-circuits-and-parallel-classes/shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
 ## Sources
 

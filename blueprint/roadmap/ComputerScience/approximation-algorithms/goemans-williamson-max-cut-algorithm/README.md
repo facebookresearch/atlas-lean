@@ -82,7 +82,7 @@ MAX DICUT (§7).
   dual of (P) is the eigenvalue bound of Delorme and Poljak (survey §5).
 - [Maximum cut](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/maximum-cut/README.md):
   NP-completeness of the problem being approximated.
-- [Inapproximability of MAX-CUT](../../../TheoryOfComputation/pcp-and-inapproximability/inapproximability-of-max-cut/README.md):
+- [Inapproximability of MAX-CUT](../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/pcp-and-hardness-of-approximation/inapproximability-of-max-cut/README.md):
   the hardness side: MAX-CUT has no polynomial-time approximation scheme unless P = NP. Stronger
   hardness results are Håstad's $16/17$ bound and, under the Unique Games Conjecture, the
   optimality of $\alpha$.

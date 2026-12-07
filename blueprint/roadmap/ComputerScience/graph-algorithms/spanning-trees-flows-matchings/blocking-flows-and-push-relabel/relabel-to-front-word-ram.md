@@ -5,7 +5,7 @@ There is a deterministic word-RAM program that, given an $n$-vertex network by i
 ## Depends on
 
 - [Preflows, valid labelings, push and relabel](preflows-and-valid-labelings.md)
-- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/parameterized-and-fine-grained-complexity/fine-grained-and-exponential-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

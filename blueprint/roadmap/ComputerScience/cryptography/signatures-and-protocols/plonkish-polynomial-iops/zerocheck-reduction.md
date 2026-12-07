@@ -13,7 +13,7 @@ By the defining property of $\widetilde{\mathrm{eq}}$, $q$ agrees with $g$ on th
 
 ## Proof depends on
 
-- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [The sum-check protocol](../../../../TheoryOfComputation/randomized-counting-and-interactive-complexity/interactive-and-zero-knowledge-proofs/closure-of-ip-under-reductions/the-sum-check-protocol.md)
 
 ## Sources
 

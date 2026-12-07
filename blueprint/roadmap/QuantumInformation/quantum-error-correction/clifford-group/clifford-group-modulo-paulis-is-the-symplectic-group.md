@@ -15,7 +15,7 @@ measured on $|0\rangle$.
 
 ## Depends on
 
-- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
+- [The Clifford group on $n$ qubits](../../../TheoryOfComputation/quantum-computation/quantum-complexity-classes-and-hamiltonians/bounded-error-quantum-polynomial-time-bqp/clifford-group-on-n-qubits.md)
 - [Symplectic product of Pauli operators](../stabilizer-formalism/symplectic-product-of-pauli-operators.md)
 
 ## Proof depends on

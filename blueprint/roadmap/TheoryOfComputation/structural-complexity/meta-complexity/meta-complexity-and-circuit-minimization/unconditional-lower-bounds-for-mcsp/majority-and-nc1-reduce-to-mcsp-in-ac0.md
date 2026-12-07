@@ -38,8 +38,8 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Proof depends on
 
 - [MCSP is not in AC0(p)](mcsp-is-not-in-ac0-p.md)
-- [Williams: NEXP is not in ACC0](../../../../circuit-complexity/williams-nexp-not-in-acc0.md)
-- [Impagliazzo–Kabanets–Wigderson easy witness lemma for NEXP](../../../../circuit-complexity/algorithmic-method-nqp-and-almost-everywhere-bounds/easy-witness-ikw.md)
+- [Williams: NEXP is not in ACC0](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/algorithmic-method-nqp-and-almost-everywhere-bounds/williams-nexp-not-in-acc0.md)
+- [Impagliazzo–Kabanets–Wigderson easy witness lemma for NEXP](../../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/algorithmic-method-nqp-and-almost-everywhere-bounds/easy-witness-ikw.md)
 
 ## Sources
 

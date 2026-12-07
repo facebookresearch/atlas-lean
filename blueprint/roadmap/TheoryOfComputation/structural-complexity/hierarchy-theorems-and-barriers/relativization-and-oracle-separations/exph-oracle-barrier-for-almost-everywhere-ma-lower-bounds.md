@@ -17,14 +17,14 @@ Item 1 follows Santhanam's win-win argument with a $\mathsf{PSPACE}$-complete la
 - [Bounded relativization](bounded-relativization.md)
 - [Polynomial space for decision problems](../../time-and-space-classes/time-and-space-complexity-classes/part-05/pspace.md)
 - [The class MA (Merlin–Arthur)](../../time-and-space-classes/time-and-space-complexity-classes/part-04/ma.md)
-- [MA with one bit of advice lacks fixed-polynomial-size circuits](../../../circuit-complexity/circuit-lower-bounds-for-merlin-arthur-classes/ma-with-one-bit-of-advice-lacks-fixed-polynomial-size-circuits.md)
+- [MA with one bit of advice lacks fixed-polynomial-size circuits](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/circuit-lower-bounds-for-merlin-arthur-classes/ma-with-one-bit-of-advice-lacks-fixed-polynomial-size-circuits.md)
 - [Circuit complexity of a Boolean function and truth tables](../../meta-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 - [Deterministic logarithmic space](../../time-and-space-classes/time-and-space-complexity-classes/part-04/log-space.md)
 - [The complexity class NP](../../time-and-space-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 
-- [MA with one bit of advice lacks fixed-polynomial-size circuits](../../../circuit-complexity/circuit-lower-bounds-for-merlin-arthur-classes/ma-with-one-bit-of-advice-lacks-fixed-polynomial-size-circuits.md)
+- [MA with one bit of advice lacks fixed-polynomial-size circuits](../../../circuit-and-algebraic-complexity/circuit-lower-bounds-and-algorithmic-method/circuit-lower-bounds-for-merlin-arthur-classes/ma-with-one-bit-of-advice-lacks-fixed-polynomial-size-circuits.md)
 
 ## Sources
 
