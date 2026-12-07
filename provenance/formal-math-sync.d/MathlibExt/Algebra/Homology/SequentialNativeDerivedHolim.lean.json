@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialNativeDerivedHolim.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "cb4b589b0fbc2814c63e26f2e24d8eb3f7082f3129c5575f96ba1a0b3d97e71f",
+      "rationale": "Earn actual native holim map agreement with the original first-derived limit comparison, native connecting naturality, coefficient transformations, identity, composition and product-preservation isomorphism conclusions."
+    }
+  ]
+}

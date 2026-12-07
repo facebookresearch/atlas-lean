@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DegreeZeroFiberMaps.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "32b18faffa213e7739deab3cb6fb7c1952adeb96e3a7c872816b1702d3177a88",
+      "rationale": "Give actual shifted-cone maps of original morphism squares their native degree charts and prove naturality of the original H1 cokernel comparison with its exact shift sign."
+    }
+  ]
+}

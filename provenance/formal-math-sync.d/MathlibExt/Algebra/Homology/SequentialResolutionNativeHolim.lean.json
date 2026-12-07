@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialResolutionNativeHolim.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "1422c27670bbb742da43d213936bb4fa1a2e77736f494cc37f7b13bc0d1d3e11",
+      "rationale": "Compare actual limit-resolution H1 and native degree-zero holim H1, with actual native descents and coefficient maps, using the earned Milnor and shifted-cone realizations."
+    }
+  ]
+}

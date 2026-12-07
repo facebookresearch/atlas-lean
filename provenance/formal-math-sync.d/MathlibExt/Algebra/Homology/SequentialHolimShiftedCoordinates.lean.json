@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimShiftedCoordinates.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "6eaa29b2469db8d460cfc546165d8e755f2f86783cd4bbb3aad407d3f76fc183",
+      "rationale": "Retain the literal shifted indices of actual native holim projections under tower maps and additive coefficient maps."
+    }
+  ]
+}

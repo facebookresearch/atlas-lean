@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialSingleProductCharts.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "c4ba1598f96bb5c290f66497e06585f1228aceb6891106cf8138d2ab8e874ee0",
+      "rationale": "Identify the actual native single-tower product chart and its tower/coefficient maps with the original coefficient product maps through literal native projections."
+    }
+  ]
+}
