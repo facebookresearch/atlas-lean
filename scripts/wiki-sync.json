@@ -45553,6 +45553,7 @@
 "Cslib.MachineLearning.multiaccuracyPredicate": "f51ae7acf853fd60",
 "Cslib.MachineLearning.plackettLuce": "8fe321149a047135",
 "Cslib.MachineLearning.plackettLuce_two": "f317bccf53a02b10",
+"Cslib.MachineLearning.projected_online_gradient_descent_protocol": "98ecf7762e747441",
 "Cslib.MachineLearning.randomReshuffling": "768971e0236ae865",
 "Cslib.MachineLearning.randomReshuffling_epoch_succ": "af69dcddb0b3ae04",
 "Cslib.MachineLearning.randomReshuffling_epoch_succ_apply": "84eaf33cf05f5e97",
