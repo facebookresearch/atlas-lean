@@ -416,7 +416,9 @@ two patches, and their converse only for a strategy that uses every patch; it st
 of item 2 with a strict inequality.
 
 Source: S. N. Evans, A. Hening and S. J. Schreiber, J. Math. Biol. 71(2) (2015) 325–359,
-numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1. -/
+numbering of arXiv:1404.6759v2 (the version read): Theorem 5.1; the one-patch case of item 1, the
+converse for a strategy that misses a patch, and the non-strict condition of item 2 are derived
+here. -/
 theorem isESS_characterization [DecidableEq ι] (hκ : ∀ i, 0 < L.κ i) (hσ : L.σ.PosDef)
     (hmax : ∃ β, IsMixed β ∧ 0 < L.stochasticGrowthRate β) :
     (∀ α, L.IsESS α → ∀ i, 0 < α i →
