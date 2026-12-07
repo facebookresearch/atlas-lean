@@ -32,7 +32,9 @@ The hypothesis $\mathcal R_0^S < 1$ is exactly $\beta - b - \gamma - \tfrac12\si
 
 Take logarithms in the scheme. Since $\hat X_n/(1+\hat X_n) \le \hat X_n$, the drift in the exponent is at most $\eta - \frac12\sigma^2K^2 + (\sigma^2K^2 - (b+\gamma))\hat X_n$, and the extra hypothesis $\sigma^2K^2\le b+\gamma$ makes the last term nonpositive. Telescoping gives $\ln \hat X_n \le \ln \hat X_0 + n\Delta(\eta - \frac12\sigma^2K^2) + \sigma K W_{n\Delta}$, and the law of the iterated logarithm kills $W_{n\Delta}/(n\Delta)$. Finally $\ln \hat Y_n \le \ln K + \ln \hat X_n$. The step-size independence contrasts with Euler–Maruyama, whose iterates can leave $(0,K)$ and whose stability needs small $\Delta$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Semi-discrete exponential scheme for the stochastic SIS model converges strongly with order 1](semi-discrete-exponential-scheme-for-the-stochastic-sis-model.md)
 
