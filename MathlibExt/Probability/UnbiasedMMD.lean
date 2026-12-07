@@ -85,6 +85,24 @@ private theorem integral_kernel_comp {α : Type*} [MeasurableSpace α] {ρ : Mea
   refine ⟨(hf.integrable_comp hint.1).2 hint, ?_⟩
   rw [← hf.map_eq, integral_map hf.measurable.aemeasurable (by rw [hf.map_eq]; exact hint.1)]
 
+/-- **Expectation of an off-diagonal double sum.** If `k ≥ 1` and each term `g i j` with `i ≠ j`
+is integrable with integral `a`, then `∑ i, ∑ j ≠ i, g i j` is integrable with integral
+`k (k - 1) a`. -/
+private theorem integral_sum_offDiag {Ω : Type*} [MeasurableSpace Ω] {ρ : Measure Ω} {k : ℕ}
+    (hk : 1 ≤ k) {g : Fin k → Fin k → Ω → ℝ} {a : ℝ}
+    (hg : ∀ i j, i ≠ j → Integrable (g i j) ρ ∧ ∫ ω, g i j ω ∂ρ = a) :
+    Integrable (fun ω => ∑ i, ∑ j ∈ Finset.univ.erase i, g i j ω) ρ ∧
+      ∫ ω, ∑ i, ∑ j ∈ Finset.univ.erase i, g i j ω ∂ρ = (k : ℝ) * (k - 1) * a := by
+  have hint : ∀ i, ∀ j ∈ Finset.univ.erase i, Integrable (g i j) ρ := fun i j hj =>
+    (hg i j (Finset.ne_of_mem_erase hj).symm).1
+  refine ⟨integrable_finsetSum _ fun i _ => integrable_finsetSum _ (hint i), ?_⟩
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ (hint i)]
+  simp_rw [integral_finsetSum _ (hint _)]
+  rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
+    (hg i j (Finset.ne_of_mem_erase hj).symm).2]
+  simp [Finset.card_erase_of_mem, Nat.cast_sub hk]
+  ring
+
 /-- **The unbiased MMD statistic is unbiased** (Gretton et al., *A kernel two-sample test*,
 JMLR 13 (2012), Lemma 6). Let `P` and `Q` be probability measures with Bochner integrable feature
 maps, and let `x₁, …, x_m` be i.i.d. from `P` and `y₁, …, y_n` i.i.d. from `Q`, independent,
@@ -121,35 +139,13 @@ theorem integral_mmdUnbiasedSq {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
   set b := ∫ z, kernelValue H z.1 z.2 ∂(ν.prod ν)
   set c := ∫ z, kernelValue H z.1 z.2 ∂(μ.prod ν)
   -- integrability of the double sums
-  have ixx : Integrable (fun z : (Fin m → X) × (Fin n → X) =>
-      ∑ i, ∑ j ∈ Finset.univ.erase i, kernelValue H (z.1 i) (z.1 j)) R :=
-    integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j hj =>
-      (hxx i j (Finset.ne_of_mem_erase hj).symm).1
-  have iyy : Integrable (fun z : (Fin m → X) × (Fin n → X) =>
-      ∑ i, ∑ j ∈ Finset.univ.erase i, kernelValue H (z.2 i) (z.2 j)) R :=
-    integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j hj =>
-      (hyy i j (Finset.ne_of_mem_erase hj).symm).1
+  obtain ⟨ixx, Ixx⟩ := integral_sum_offDiag (by omega : 1 ≤ m)
+    (g := fun i j (z : (Fin m → X) × (Fin n → X)) => kernelValue H (z.1 i) (z.1 j)) hxx
+  obtain ⟨iyy, Iyy⟩ := integral_sum_offDiag (by omega : 1 ≤ n)
+    (g := fun i j (z : (Fin m → X) × (Fin n → X)) => kernelValue H (z.2 i) (z.2 j)) hyy
   have ixy : Integrable (fun z : (Fin m → X) × (Fin n → X) =>
       ∑ i, ∑ j, kernelValue H (z.1 i) (z.2 j)) R :=
     integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => (hxy i j).1
-  have Ixx : ∫ z, ∑ i, ∑ j ∈ Finset.univ.erase i, kernelValue H (z.1 i) (z.1 j) ∂R =
-      (m : ℝ) * (m - 1) * a := by
-    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j hj =>
-      (hxx i j (Finset.ne_of_mem_erase hj).symm).1]
-    simp_rw [integral_finsetSum _ fun j hj => (hxx _ j (Finset.ne_of_mem_erase hj).symm).1]
-    rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
-      (hxx i j (Finset.ne_of_mem_erase hj).symm).2]
-    simp [Finset.card_erase_of_mem, Nat.cast_sub (by omega : 1 ≤ m)]
-    ring
-  have Iyy : ∫ z, ∑ i, ∑ j ∈ Finset.univ.erase i, kernelValue H (z.2 i) (z.2 j) ∂R =
-      (n : ℝ) * (n - 1) * b := by
-    rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j hj =>
-      (hyy i j (Finset.ne_of_mem_erase hj).symm).1]
-    simp_rw [integral_finsetSum _ fun j hj => (hyy _ j (Finset.ne_of_mem_erase hj).symm).1]
-    rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj =>
-      (hyy i j (Finset.ne_of_mem_erase hj).symm).2]
-    simp [Finset.card_erase_of_mem, Nat.cast_sub (by omega : 1 ≤ n)]
-    ring
   have Ixy : ∫ z, ∑ i, ∑ j, kernelValue H (z.1 i) (z.2 j) ∂R = (m : ℝ) * n * c := by
     rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => (hxy i j).1]
     simp_rw [integral_finsetSum _ fun j _ => (hxy _ j).1]
