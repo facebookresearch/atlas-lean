@@ -114,8 +114,14 @@ lemma one_mem_constructB (d : ShiftApproxData) : 1 ∈ constructB d := by
   simp [constructB]
 
 open Classical in
-/-- Resolved: the formalisation by Matteo Del Vecchio and Aristotle (Harmonic) of the solution by
-Liam Price and GPT 5.5 Pro. -/
+/-- **Erdős Problem 38, as a statement.** There is a set `B` of natural numbers that is not a weak
+additive basis, and a function `f`, positive on `(0, 1)`, such that for every set `A` of
+Schnirelmann density `α` and every `N`, some `b ∈ B` gives
+`|(A ∪ (A + b)) ∩ [1, N]| ≥ (α + f(α)) N`.
+
+erdosproblems.com/38 reports (as of 7 December 2026) a solution by Liam Price with GPT 5.5 Pro
+(unrefereed). The formalisation here is by Matteo Del Vecchio and Aristotle (Harmonic), credited as
+provenance only. -/
 public theorem conjecture_holds : conjecture := by
   unfold conjecture
   obtain ⟨d⟩ := shift_approx_exists
