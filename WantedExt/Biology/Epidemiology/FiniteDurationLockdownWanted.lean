@@ -69,9 +69,6 @@ system `S' = -u β S I`, `I' = u β S I - γ I` are taken in the sense of `IsSol
    `S*_∞(α, D)` is strictly increasing in `D ∈ (0, ∞)` for every `α ∈ [0, 1)`, and strictly
    decreasing in `α ∈ [0, 1)` for every `D > 0`.
 
-Maximizing the limit `S_∞` of the susceptible fraction minimizes the attack ratio
-`S₀ - S_∞`, the fraction of the population infected during the outbreak.
-
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eqs. (1)–(6),
 Theorems 1 and 2, and Section 4.4, Steps 3 and 4 (open access as PMC7833531). -/

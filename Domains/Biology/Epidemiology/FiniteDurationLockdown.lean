@@ -64,7 +64,7 @@ meaningful for `S > 0`; every statement about it assumes the positivity it needs
 * `IsSolution.finalSize_of_eq_one`: if `u = 1` after `T'` and `S(T'), I(T') > 0`, then
   `S(t) → S∞`, `I(t) → 0`, and `S∞` is the unique root in `(0, S_herd]` of
   `Φ_{R₀}(S∞, 0) = Φ_{R₀}(S(T'), I(T'))` (Lemma 2 of the source). It reuses the long-time
-  behaviour of the uncontrolled system (`MathlibExt.Biology.Epidemiology.SIR`).
+  behavior of the uncontrolled system (`Domains.Biology.Epidemiology.SIRAsymptotics`).
 * `IsSolution.firstIntegral_bangBang_eq`: for `α > 0` the cost of `u_{T,T+D}` is
   `Φ_{R₀}(S(T+D), I(T+D)) = Φ_{R₀}(S₀, I₀) + (γ/β) (1/α - 1) log (S(T+D)/S(T))`.
 * `IsSolution.eq_of_complete_lockdown`,
@@ -565,7 +565,6 @@ the bang-bang input `u_{T,T+D}` (`bangBang α T (T + D)`) with `α ≠ 0`, `β �
 `D ≥ 0`, `S(0) > 0` and `I(0) > 0`. Then, with `R₀ = β / γ` and
 `Φ_R(S, I) = S + I - R⁻¹ log S`,
 `Φ_{R₀}(S(T+D), I(T+D)) = Φ_{R₀}(S(0), I(0)) + (γ / β) (1/α - 1) log (S(T+D) / S(T))`.
-Minimizing this quantity over the onset `T` maximizes the final susceptible fraction.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 4.4, Step 1 (the cost
@@ -604,10 +603,7 @@ theorem eq_of_complete_lockdown (h : IsSolution β γ (bangBang 0 T (T + D)) S I
 /-- **The switching function vanishes for a complete lockdown.** If `(S, I)` solves the
 controlled SIR system under the bang-bang input `u_{T,T+D}` with `α = 0`
 (`bangBang 0 T (T + D)`), `T ≥ 0`, `D ≥ 0` and `I(0) > 0`, then the switching function vanishes:
-`ψ(T) = 1 - I(T+D)/I(T) - γ ∫_T^{T+D} I(T+D)/I(t) dt = 0`. Indeed
-`I(T+D)/I(t) = e^{-γ (T + D - t)}` on the window, so `I(T+D)/I(T) = e^{-γ D}` and the integral
-term is `-(1 - e^{-γ D})`. So for `α = 0` the sign of `ψ` carries no information about the onset;
-the source's Step 4 characterizes the optimal onset by `S(T*) = S_herd` instead.
+`ψ(T) = 1 - I(T+D)/I(T) - γ ∫_T^{T+D} I(T+D)/I(t) dt = 0`.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 2, Eq. (4), and Section
@@ -641,8 +637,6 @@ theorem switchingFunction_eq_zero_of_complete_lockdown
 the bang-bang input `u_{T,T+D}` with `α = 0` (`bangBang 0 T (T + D)`), `β ≠ 0`, `T ≥ 0`, `D ≥ 0`
 and `S(0) > 0`, then, with `R₀ = β / γ` and `Φ_R(S, I) = S + I - R⁻¹ log S`,
 `Φ_{R₀}(S(T+D), I(T+D)) = Φ_{R₀}(S(0), I(0)) - (1 - e^{-γ D}) I(T)`.
-Minimizing this quantity over the onset `T` amounts to maximizing `I(T)` along the uncontrolled
-trajectory.
 
 Source: P.-A. Bliman and M. Duprez, "How best can finite-time social distancing reduce epidemic
 final size?", Journal of Theoretical Biology 511 (2021) 110557, Section 4.4, Step 4 (the cost
