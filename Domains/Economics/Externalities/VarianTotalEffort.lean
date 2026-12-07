@@ -341,7 +341,7 @@ with the highest benefit-cost ratio, all other agents free riding on it.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §3.1 (Fact 1). -/
+read): §3.1 (Fact 1); the case of more than two agents is derived here. -/
 theorem isNash_iff {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) (x : ι → ℝ≥0) :
@@ -376,7 +376,7 @@ contributes effort, except in the degenerate case of equal benefit-cost ratios.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §3.1. -/
+read): §3.1; the case of more than two agents is derived here. -/
 theorem isNash_iff_eq_single {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {xbar : ι → ℝ≥0} (hxbar : ∀ i, IsStandaloneOptimum G i (xbar i)) {k : ι}
@@ -454,7 +454,7 @@ equilibrium as compared with the optimum.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §4.1 (Fact 3). -/
+read): §4.1 (Fact 3); the case of more than two agents is derived here. -/
 theorem sum_le_sum_of_isNash_of_isSocialOptimum {G : Params ι} (hagg : G.agg = .totalEffort)
     (hconc : StrictConcaveOn ℝ (Ici 0) G.P) (hdiff : DifferentiableOn ℝ G.P (Ici 0))
     {x y : ι → ℝ≥0} (hx : (game G).IsNash x) (hy : IsSocialOptimum G y) :
@@ -536,7 +536,7 @@ reliable as the number of agents increases in the total-effort case.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §5 (Fact 5). -/
+read): §5 (Fact 5); the case of unequal benefits is derived here. -/
 theorem reliability_le_of_embedding_totalEffort {ι' : Type*} [Fintype ι'] [Nonempty ι']
     [DecidableEq ι'] {G : Params ι} {G' : Params ι'} (e : ι ↪ ι')
     (hagg : G.agg = .totalEffort) (hagg' : G'.agg = .totalEffort) (hP : G'.P = G.P)
@@ -572,7 +572,7 @@ equilibrium as the outcome.
 
 Source: H. R. Varian, "System Reliability and Free Riding", in *Economics of Information
 Security*, Springer, 2004; numbering of the author's copy of 30 November 2004 (the version
-read): §3.2 and §5 (Fact 5). -/
+read): §3.2 and §5 (Fact 5); the case of unequal benefits is derived here. -/
 theorem reliability_le_of_embedding_weakestLink {ι' : Type*} [Fintype ι'] [Nonempty ι']
     [DecidableEq ι'] {G : Params ι} {G' : Params ι'} (e : ι ↪ ι')
     (hagg : G.agg = .weakestLink) (hagg' : G'.agg = .weakestLink) (hP : G'.P = G.P)
