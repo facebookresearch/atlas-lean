@@ -8,7 +8,9 @@ $$
 
 The objective on the left is total weighted completion time with every job weight equal to $1$. The coefficient on the right depends on the position of a job, not on its identity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Single-machine schedule](is-schedule.md)
 - [Completion time on a single machine](completion-time.md)
