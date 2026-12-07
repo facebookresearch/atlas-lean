@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Copyright (c) 2026 Toskua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Toskua
@@ -13,11 +21,17 @@ public import Mathlib.CategoryTheory.Localization.Equivalence
 /-!
 # Derivability through K-injective homotopy models
 
-The full K-injective homotopy subcategory gives a right derivability structure
-for quasi-isomorphisms. Weak equivalences between its objects are actual
-isomorphisms, so every homotopy functor is derived by this structure. Its
-restriction to the derived category is an equivalence, with essential
-surjectivity supplied by genuine K-injective resolutions.
+The inclusion of K-injective homotopy models defines a right derivability
+structure for quasi-isomorphisms. Quasi-isomorphisms between these models are
+isomorphisms, so every homotopy functor derives through the structure. Restricting
+localization to the model category gives an equivalence with the derived category.
+
+## References
+
+* N. Spaltenstein, *Resolutions of unbounded complexes*, Compositio Math. 65 (1988).
+* C. Serpé, *Resolution of unbounded complexes in Grothendieck categories*,
+  J. Pure Appl. Algebra 177 (2003), 103–112.
+* Mathlib's localization derivability structures and K-injective homotopy categories.
 -/
 
 @[expose] public section
@@ -33,7 +47,7 @@ namespace HomotopyCategory.KInjectiveResolution
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
 /-- Homotopy quasi-isomorphisms satisfy two out of three, termwise under every
-native cohomology functor. -/
+cohomology functor. -/
 instance weakEquivalences_hasTwoOutOfThree :
     (weakEquivalences C).HasTwoOutOfThreeProperty where
   toIsStableUnderComposition := inferInstance
@@ -51,7 +65,7 @@ instance weakEquivalences_hasTwoOutOfThree :
       (hf n) (by simpa only [Functor.map_comp] using hfg n)
 
 /-- A quasi-isomorphism between K-injective homotopy models is an isomorphism.
-Both inverse equations are earned from locality. -/
+Both inverse equations are from locality. -/
 theorem isIso_of_weakMap {I J : Model C} (f : I ⟶ J)
     (hf : (weakEquivalences C).inverseImage (inclusion C) f) : IsIso f := by
   change weakEquivalences C f.hom at hf
@@ -97,7 +111,7 @@ theorem derives {H : Type uH} [Category.{vH} H]
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/-- The genuine functorial homotopy resolutions give a right derivability
+/-- The functorial homotopy resolutions give a right derivability
 structure for the induced K-injective localizer. -/
 theorem isRightDerivabilityStructure :
     (localizer C).IsRightDerivabilityStructure :=
@@ -108,10 +122,11 @@ instance : (localizer C).IsRightDerivabilityStructure :=
   isRightDerivabilityStructure C
 
 instance : (localizer C).arrow.HasRightResolutions :=
-  hasRightResolutions_arrow C
+  (localizer C).hasRightResolutions_arrow_of_functorial_resolutions
+    (unit C) (unit_mem C)
 
 /-- Every homotopy functor has a pointwise right-derived functor for
-quasi-isomorphisms, obtained through the actual K-injective models. -/
+quasi-isomorphisms, obtained through the K-injective models. -/
 theorem hasPointwiseRightDerivedFunctor {H : Type uH} [Category.{vH} H]
     (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) :
     F.HasPointwiseRightDerivedFunctor (weakEquivalences C) :=
@@ -121,7 +136,7 @@ section DerivedCategory
 
 variable [HasDerivedCategory.{wD} C]
 
-/-- The actual localization functor restricted to K-injective models. -/
+/-- The localization functor restricted to K-injective models. -/
 abbrev toDerived : Model C ⥤ DerivedCategory C :=
   inclusion C ⋙ DerivedCategory.Qh
 
@@ -147,7 +162,7 @@ def fullyFaithful_toDerived : (toDerived C).FullyFaithful where
 instance : (toDerived C).Full := (fullyFaithful_toDerived C).full
 instance : (toDerived C).Faithful := (fullyFaithful_toDerived C).faithful
 
-/-- Every derived object is represented by a real K-injective resolution. -/
+/-- Every derived object is represented by a K-injective resolution. -/
 instance : (toDerived C).EssSurj :=
   (localizer C).essSurj_of_hasRightResolutions
     (show HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C from
@@ -156,7 +171,7 @@ instance : (toDerived C).EssSurj :=
 instance : (toDerived C).IsEquivalence where
 
 /-- The derived category is equivalent to the full K-injective homotopy
-subcategory, using the actual restricted localization. -/
+subcategory, using the restricted localization. -/
 def equivalence : Model C ≌ DerivedCategory C :=
   (toDerived C).asEquivalence
 

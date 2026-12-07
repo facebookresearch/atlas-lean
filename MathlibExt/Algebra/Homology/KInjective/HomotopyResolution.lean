@@ -1,7 +1,23 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Copyright (c) 2026 Toskua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Toskua
+-/
+
+/-
+The arrow comparison data is adapted from
+Mathlib/CategoryTheory/Localization/DerivabilityStructure/OfFunctorialResolutions.lean.
+Copyright (c) 2025 Joël Riou. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Joël Riou
 -/
 
 module
@@ -13,11 +29,17 @@ public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 /-!
 # K-injective resolutions in the homotopy category
 
-The right orthogonal of the acyclic homotopy subcategory is the full subcategory
-of K-injective models. Actual K-injective resolutions in a Grothendieck abelian
-category give object resolutions into this subcategory. Locality uniquely lifts
-maps across their quasi-isomorphism units, producing a resolution functor and
-genuine resolutions of arrows in the homotopy category.
+The right orthogonal of the acyclic homotopy subcategory consists of K-injective
+models. The functorial resolution factory supplies object resolutions; locality
+uniquely lifts maps across their quasi-isomorphism units. These lifts define a
+resolution functor and comparison arrows.
+
+## References
+
+* N. Spaltenstein, *Resolutions of unbounded complexes*, Compositio Math. 65 (1988).
+* C. Serpé, *Resolution of unbounded complexes in Grothendieck categories*,
+  J. Pure Appl. Algebra 177 (2003), 103–112.
+* Mathlib's localization derivability structures and K-injective homotopy categories.
 -/
 
 @[expose] public section
@@ -39,7 +61,7 @@ def property : ObjectProperty (HomotopyCategory C (ComplexShape.up ℤ)) :=
 /-- The full homotopy subcategory of K-injective models. -/
 abbrev Model := (property C).FullSubcategory
 
-/-- The actual full-subcategory inclusion of K-injective models. -/
+/-- The full-subcategory inclusion of K-injective models. -/
 abbrev inclusion : Model C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
   (property C).ι
 
@@ -72,17 +94,16 @@ theorem model_isLocal (I : Model C) : (weakEquivalences C).isLocal I.obj := by
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/-- Every homotopy object has a genuine right resolution obtained from the
-functorial K-injective factory on a representing cochain complex. -/
-theorem objectResolution_nonempty (X : HomotopyCategory C (ComplexShape.up ℤ)) :
-    Nonempty ((localizer C).RightResolution X) := by
-  obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective X
-  let I := (CochainComplex.kInjectiveResolutionFunctor C).obj K
-  let q := (CochainComplex.kInjectiveResolutionInclusion C).app K
-  refine ⟨{
+/-- The factory resolution of a representing cochain complex, viewed in the
+homotopy category. Its comparison is the image of the factory inclusion. -/
+def objectResolution (X : HomotopyCategory C (ComplexShape.up ℤ)) :
+    (localizer C).RightResolution X := by
+  let I := (CochainComplex.kInjectiveResolutionFunctor C).obj X.as
+  let q := (CochainComplex.kInjectiveResolutionInclusion C).app X.as
+  refine {
     X₁ := ⟨(HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I, ?_⟩
     w := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map q
-    hw := ?_ }⟩
+    hw := ?_ }
   · change (HomotopyCategory.subcategoryAcyclic C).rightOrthogonal
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)
     exact CochainComplex.IsKInjective.rightOrthogonal I
@@ -93,11 +114,10 @@ theorem objectResolution_nonempty (X : HomotopyCategory C (ComplexShape.up ℤ))
     dsimp [q]
     infer_instance
 
-/-- A chosen right resolution whose comparison is the image of a factory
-quasi-isomorphism. -/
-def objectResolution (X : HomotopyCategory C (ComplexShape.up ℤ)) :
-    (localizer C).RightResolution X :=
-  Classical.choice (objectResolution_nonempty C X)
+/-- Every homotopy object has a right resolution into K-injective models. -/
+theorem objectResolution_nonempty (X : HomotopyCategory C (ComplexShape.up ℤ)) :
+    Nonempty ((localizer C).RightResolution X) :=
+  ⟨objectResolution C X⟩
 
 instance : (localizer C).HasRightResolutions := objectResolution_nonempty C
 
@@ -109,7 +129,7 @@ def lift {X Y : HomotopyCategory C (ComplexShape.up ℤ)} (f : X ⟶ Y) :
       (objectResolution C X).w (objectResolution C X).hw).surjective
         (f ≫ (objectResolution C Y).w))
 
-/-- The lifted map gives the actual commuting square with the two resolution units. -/
+/-- The lifted map gives the commuting square with the two resolution units. -/
 theorem lift_fac {X Y : HomotopyCategory C (ComplexShape.up ℤ)} (f : X ⟶ Y) :
     (objectResolution C X).w ≫ lift C f = f ≫ (objectResolution C Y).w :=
   Classical.choose_spec
@@ -173,7 +193,7 @@ theorem unit_mem (X : HomotopyCategory C (ComplexShape.up ℤ)) :
     weakEquivalences C ((unit C).app X) :=
   (objectResolution C X).hw
 
-/-- A concrete arrow resolution uses the actual lifted model arrow and the two
+/-- A concrete arrow resolution uses the lifted model arrow and the two
 quasi-isomorphism components of the natural unit. -/
 def arrowResolution (f : Arrow (HomotopyCategory C (ComplexShape.up ℤ))) :
     (localizer C).arrow.RightResolution f where
@@ -181,8 +201,9 @@ def arrowResolution (f : Arrow (HomotopyCategory C (ComplexShape.up ℤ))) :
   w := Arrow.homMk ((unit C).app _) ((unit C).app _) ((unit C).naturality f.hom).symm
   hw := ⟨unit_mem C _, unit_mem C _⟩
 
-/-- The K-injective homotopy localizer has genuine right resolutions of all arrows. -/
+/-- The K-injective homotopy localizer has right resolutions of all arrows. -/
 theorem hasRightResolutions_arrow : (localizer C).arrow.HasRightResolutions :=
-  fun f => ⟨arrowResolution C f⟩
+  (localizer C).hasRightResolutions_arrow_of_functorial_resolutions
+    (unit C) (unit_mem C)
 
 end HomotopyCategory.KInjectiveResolution

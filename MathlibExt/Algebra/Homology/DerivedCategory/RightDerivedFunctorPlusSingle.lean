@@ -485,13 +485,13 @@ private theorem zeroPrevDifferential (K : CochainComplex D ℤ) [K.IsStrictlyGE 
 
 private instance zero_pOpcycles_isIso (K : CochainComplex D ℤ) [K.IsStrictlyGE 0] :
     IsIso (K.pOpcycles 0) :=
-  K.isIso_pOpcycles (-1) 0 rfl (zeroPrevDifferential K)
+  K.isIso_pOpcycles (-1) 0 ((ComplexShape.up ℤ).prev_eq' (by rfl)) (zeroPrevDifferential K)
 
 /-- The inclusion of zeroth cohomology in the degree-zero term of a
 complex with zero negative terms. -/
 private noncomputable def zeroReadoutInt (K : CochainComplex D ℤ) [K.IsStrictlyGE 0] :
     K.homology 0 ⟶ K.X 0 :=
-  K.homologyι 0 ≫ (K.pOpcyclesIso (-1) 0 rfl (zeroPrevDifferential K)).inv
+  K.homologyι 0 ≫ (K.pOpcyclesIso (-1) 0 ((ComplexShape.up ℤ).prev_eq' (by rfl)) (zeroPrevDifferential K)).inv
 
 private instance zeroReadoutInt_mono (K : CochainComplex D ℤ) [K.IsStrictlyGE 0] :
     Mono (zeroReadoutInt K) := by

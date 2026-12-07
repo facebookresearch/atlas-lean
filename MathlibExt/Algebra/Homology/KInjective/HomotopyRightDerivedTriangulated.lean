@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Copyright (c) 2026 Toskua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Toskua
@@ -13,12 +21,17 @@ public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.DerivesT
 /-!
 # Triangulated right-derived functors through K-injective models
 
-The actual full K-injective homotopy subcategory is triangulated. Its right
-derivability structure constructs pointwise right-derived functors. The native
-total right-derived functor, with its real universal unit and induced shift
-compatibility, is triangulated whenever the original homotopy functor is.
-The same result holds for any genuinely universal right-derived functor and
-shift-compatible universal unit.
+The K-injective homotopy subcategory is triangulated and gives pointwise
+right-derived functors. The total right-derived functor and its universal unit
+inherit shift compatibility. The derived functor is triangulated when the
+original homotopy functor is triangulated.
+
+## References
+
+* N. Spaltenstein, *Resolutions of unbounded complexes*, Compositio Math. 65 (1988).
+* C. Serpé, *Resolution of unbounded complexes in Grothendieck categories*,
+  J. Pure Appl. Algebra 177 (2003), 103–112.
+* Mathlib's localization derivability structures and K-injective homotopy categories.
 -/
 
 @[expose] public section
@@ -34,29 +47,10 @@ namespace HomotopyCategory.KInjectiveResolution
 variable (C : Type u) [Category.{v} C] [Abelian C]
   [IsGrothendieckAbelian.{w} C] [HasDerivedCategory.{wD} C]
 
-/-- Every arrow in the derived category is the image, up to an actual arrow
-isomorphism, of an arrow between K-injective homotopy models. -/
-instance qh_mapArrow_essSurj :
-    (show HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C from
-      DerivedCategory.Qh).mapArrow.EssSurj where
-  mem_essImage φ := by
-    let I := (toDerived C).objPreimage φ.left
-    let J := (toDerived C).objPreimage φ.right
-    let eI := (toDerived C).objObjPreimageIso φ.left
-    let eJ := (toDerived C).objObjPreimageIso φ.right
-    let g : I ⟶ J := (toDerived C).preimage (eI.hom ≫ φ.hom ≫ eJ.inv)
-    refine ⟨Arrow.mk ((inclusion C).map g), ⟨Arrow.isoMk eI eJ ?_⟩⟩
-    symm
-    change (toDerived C).map g ≫ eJ.hom = eI.hom ≫ φ.hom
-    have hg : (toDerived C).map g = eI.hom ≫ φ.hom ≫ eJ.inv :=
-      (toDerived C).map_preimage (eI.hom ≫ φ.hom ≫ eJ.inv)
-    simpa only [Category.assoc, eJ.inv_hom_id, Category.comp_id] using
-      congrArg (fun f => f ≫ eJ.hom) hg
 
 variable {H : Type uH} [Category.{vH} H]
 
-/-- The canonical native total right-derived functor, whose existence is earned
-from the K-injective homotopy derivability structure. -/
+/-- The total right-derived functor obtained through K-injective homotopy models. -/
 def totalRightDerived (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) :
     DerivedCategory C ⥤ H :=
   letI : F.HasPointwiseRightDerivedFunctor (weakEquivalences C) :=
@@ -65,7 +59,7 @@ def totalRightDerived (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) :
     (show HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C from
       DerivedCategory.Qh) (weakEquivalences C)
 
-/-- The real universal unit of the canonical total right-derived functor. -/
+/-- The universal unit of the canonical total right-derived functor. -/
 def totalRightDerivedUnit (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) :
     F ⟶ (show HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C from
       DerivedCategory.Qh) ⋙ totalRightDerived C F :=
@@ -94,12 +88,12 @@ section Shift
 variable [HasShift H ℤ]
   (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) [F.CommShift ℤ]
 
-/-- The shift structure is the native structure induced by the actual universal unit. -/
+/-- The shift structure is the structure induced by the universal unit. -/
 instance totalRightDerived_commShift : (totalRightDerived C F).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (totalRightDerived C F)
     (totalRightDerivedUnit C F) (weakEquivalences C) ℤ
 
-/-- The actual universal unit commutes with the induced shifts. -/
+/-- The universal unit commutes with the induced shifts. -/
 instance totalRightDerivedUnit_commShift :
     NatTrans.CommShift (totalRightDerivedUnit C F) ℤ :=
   Functor.IsRightDerivedFunctor.natTrans_commShift (totalRightDerived C F)
@@ -114,7 +108,7 @@ variable [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
   (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H)
   [F.CommShift ℤ] [F.IsTriangulated]
 
-/-- Any genuinely universal right-derived functor of a triangulated homotopy
+/-- Any universal right-derived functor of a triangulated homotopy
 functor is triangulated when its universal unit is shift-compatible. -/
 theorem isTriangulated_of_isRightDerivedFunctor
     {RF : DerivedCategory C ⥤ H} [RF.CommShift ℤ]
@@ -127,31 +121,10 @@ theorem isTriangulated_of_isRightDerivedFunctor
     inferInstanceAs ((property C).ι.IsTriangulated)
   exact (derives C F).isTriangulated_of_isRightDerivedFunctor α
 
-/-- The canonical total right-derived functor is triangulated, using the actual
-derived unit and its native induced shift structure. -/
+/-- The total right-derived functor is triangulated with its induced shift structure. -/
 theorem totalRightDerived_isTriangulated : (totalRightDerived C F).IsTriangulated :=
   isTriangulated_of_isRightDerivedFunctor C F (totalRightDerivedUnit C F)
 
-/-- The complete K-injective homotopy derivation certificate combines the actual
-resolution units, arrow resolutions, right derivability, localization equivalence,
-and the canonical triangulated total right-derived functor with its genuine unit. -/
-theorem homotopy_derivation_certificate :
-    (property C).IsTriangulated ∧
-    (localizer C).HasRightResolutions ∧
-    (∀ X, weakEquivalences C ((unit C).app X)) ∧
-    (localizer C).arrow.HasRightResolutions ∧
-    (localizer C).IsRightDerivabilityStructure ∧
-    (toDerived C).IsEquivalence ∧
-    (localizer C).Derives F ∧
-    Nonempty ((totalRightDerived C F).CommShift ℤ) ∧
-    NatTrans.CommShift (totalRightDerivedUnit C F) ℤ ∧
-    (totalRightDerived C F).IsRightDerivedFunctor
-      (totalRightDerivedUnit C F) (weakEquivalences C) ∧
-    (totalRightDerived C F).IsTriangulated :=
-  ⟨inferInstance, objectResolution_nonempty C, unit_mem C,
-    hasRightResolutions_arrow C, isRightDerivabilityStructure C,
-    inferInstance, derives C F, ⟨inferInstance⟩, inferInstance,
-    inferInstance, totalRightDerived_isTriangulated C F⟩
 
 end Triangulated
 

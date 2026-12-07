@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Copyright (c) 2026 Toskua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Toskua
@@ -135,6 +143,28 @@ private abbrev modelMap : model ⟶ model :=
 private theorem q_mem : HomotopyCategory.KInjectiveResolution.weakEquivalences C q :=
   HomotopyCategory.KInjectiveResolution.unit_mem C X
 
+private abbrev packagedArrow :=
+  HomotopyCategory.KInjectiveResolution.arrowResolution C (Arrow.mk f)
+
+private theorem packaged_model_arrow : packagedArrow.X₁.hom = modelMap := rfl
+private theorem packaged_left : packagedArrow.w.left = q := rfl
+private theorem packaged_right : packagedArrow.w.right = q := rfl
+
+private theorem factory_comparison :
+    q = (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+      ((CochainComplex.kInjectiveResolutionInclusion C).app K) := rfl
+
+private theorem factory_model_map :
+    modelMap.hom = (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+      ((CochainComplex.kInjectiveResolutionFunctor C).map diagonalMap) := by
+  symm
+  apply HomotopyCategory.KInjectiveResolution.lift_unique C f
+  have h := congrArg
+    (fun a : K ⟶ (CochainComplex.kInjectiveResolutionFunctor C).obj K =>
+      (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map a)
+    ((CochainComplex.kInjectiveResolutionInclusion C).naturality diagonalMap)
+  simpa only [Functor.map_comp, factory_comparison] using h.symm
+
 private abbrev RF : DerivedCategory C ⥤ HC :=
   HomotopyCategory.KInjectiveResolution.totalRightDerived C (𝟭 HC)
 private abbrev α : 𝟭 HC ⟶ DerivedCategory.Qh ⋙ RF :=
@@ -224,6 +254,46 @@ private theorem transported_diagonal_value {Y : HC} (u : X ⟶ Y)
 private theorem resolution_square : f ≫ q = q ≫ modelMap.hom :=
   (HomotopyCategory.KInjectiveResolution.unit C).naturality f
 
+private theorem packaged_transport_values (n : ℤ) :
+    (coordinatesOfQI packagedArrow.w.left packagedArrow.hw.1 n).hom.hom
+        ((H n).map packagedArrow.w.left (rawHomotopyClass n)) = rawPoint ∧
+      (coordinatesOfQI packagedArrow.w.left packagedArrow.hw.1 n).hom.hom
+        ((H n).map packagedArrow.X₁.hom.hom
+          ((H n).map packagedArrow.w.left (rawHomotopyClass n))) = (2, 6) := by
+  have hcomm : f ≫ packagedArrow.w.left =
+      packagedArrow.w.left ≫ packagedArrow.X₁.hom.hom := by
+    simpa only [packaged_right, packaged_left] using packagedArrow.w.w.symm
+  exact ⟨transported_class_value packagedArrow.w.left packagedArrow.hw.1 n,
+    transported_diagonal_value packagedArrow.w.left packagedArrow.hw.1
+      packagedArrow.X₁.hom.hom hcomm n⟩
+
+private theorem modelMap_hom_nonzero : modelMap.hom ≠ 0 := by
+  intro hz
+  have h := transported_diagonal_value q q_mem modelMap.hom resolution_square 0
+  rw [hz, Functor.map_zero] at h
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, map_zero] at h
+  exact (by norm_num : (0 : ℤ) ≠ 2) (congrArg Prod.fst h)
+
+private theorem modelMap_nonzero : modelMap ≠ 0 := by
+  intro hz
+  exact modelMap_hom_nonzero (congrArg (fun a : model ⟶ model => a.hom) hz)
+
+private theorem localized_modelMap_nonzero :
+    (HomotopyCategory.KInjectiveResolution.toDerived C).map modelMap ≠ 0 := by
+  intro hz
+  apply modelMap_nonzero
+  apply (HomotopyCategory.KInjectiveResolution.toDerived C).map_injective
+  simpa only [Functor.map_zero] using hz
+
+private abbrev iteratedModel :=
+  (HomotopyCategory.KInjectiveResolution.functor C).obj model.obj
+private def iteratedModelUnit : model ⟶ iteratedModel := ObjectProperty.homMk
+  ((HomotopyCategory.KInjectiveResolution.unit C).app model.obj)
+private theorem iteratedModelUnit_mem :
+    (HomotopyCategory.KInjectiveResolution.weakEquivalences C).inverseImage
+      (HomotopyCategory.KInjectiveResolution.inclusion C) iteratedModelUnit :=
+  HomotopyCategory.KInjectiveResolution.unit_mem C model.obj
+
 private theorem derived_square :
     f ≫ α.app X = α.app X ≫ RF.map (DerivedCategory.Qh.map f) :=
   α.naturality f
@@ -286,8 +356,8 @@ example :
     (coordinatesOfQI q q_mem 0).hom.hom ((H 0).map q (rawHomotopyClass 0)) = (1, 2) ∧
     (coordinatesOfQI q q_mem 0).hom.hom
       ((H 0).map modelMap.hom ((H 0).map q (rawHomotopyClass 0))) = (2, 6) :=
-  ⟨transported_class_value q q_mem 0,
-    transported_diagonal_value q q_mem modelMap.hom resolution_square 0⟩
+  by simpa only [packaged_left, packaged_model_arrow]
+    using packaged_transport_values 0
 
 example :
     (coordinatesOfQI (α.app X) (derived_unit_mem X) 0).hom.hom (derivedClass 0) = (1, 2) ∧
@@ -327,4 +397,78 @@ example :
     RF.mapTriangle.obj (DerivedCategory.Qh.mapTriangle.obj diagonalTriangle) ∈ distTriang HC :=
   derived_diagonal_triangle
 
+example : packagedArrow.X₁.hom = modelMap ∧ packagedArrow.w.left = q ∧
+    packagedArrow.w.right = q := ⟨packaged_model_arrow, packaged_left, packaged_right⟩
+
+example : q = (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+    ((CochainComplex.kInjectiveResolutionInclusion C).app K) := factory_comparison
+
+example : modelMap.hom = (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+    ((CochainComplex.kInjectiveResolutionFunctor C).map diagonalMap) := factory_model_map
+
+example (g : model.obj ⟶ model.obj)
+    (hg : packagedArrow.w.left ≫ g = f ≫ packagedArrow.w.right) : g = modelMap.hom :=
+  HomotopyCategory.KInjectiveResolution.lift_unique C f g
+    (by simpa only [packaged_left, packaged_right] using hg)
+
+example : (HomotopyCategory.KInjectiveResolution.toDerived C).map modelMap ≠ 0 :=
+  localized_modelMap_nonzero
+
+example : (HomotopyCategory.KInjectiveResolution.equivalence C).functor.map modelMap ≠ 0 :=
+  localized_modelMap_nonzero
+
+example : (HomotopyCategory.KInjectiveResolution.fullyFaithful_toDerived C).preimage
+    ((HomotopyCategory.KInjectiveResolution.toDerived C).map modelMap) = modelMap :=
+  (HomotopyCategory.KInjectiveResolution.fullyFaithful_toDerived C).preimage_map modelMap
+
+example : IsIso iteratedModelUnit :=
+  HomotopyCategory.KInjectiveResolution.isIso_of_weakMap C iteratedModelUnit iteratedModelUnit_mem
+
+example : (HomotopyCategory.KInjectiveResolution.weakEquivalences C).inverseImage
+    (HomotopyCategory.KInjectiveResolution.inclusion C) iteratedModelUnit := by
+  rw [HomotopyCategory.KInjectiveResolution.inverseImage_weakEquivalences]
+  exact HomotopyCategory.KInjectiveResolution.isIso_of_weakMap C
+    iteratedModelUnit iteratedModelUnit_mem
+
 end HomotopyDerivedDiagonalTests
+
+@[expose] public section
+
+universe wD w vH uH v u
+
+namespace HomotopyCategory.KInjectiveResolution
+
+variable (C : Type u) [Category.{v} C] [Abelian C]
+  [IsGrothendieckAbelian.{w} C] [HasDerivedCategory.{wD} C]
+
+/-- Localization is essentially surjective on arrows, by Mathlib's instance. -/
+theorem qh_mapArrow_essSurj :
+    (show HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C from
+      DerivedCategory.Qh).mapArrow.EssSurj := by
+  infer_instance
+
+variable {H : Type uH} [Category.{vH} H]
+  [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
+  [∀ (n : ℤ), (shiftFunctor H n).Additive] [Pretriangulated H]
+  (F : HomotopyCategory C (ComplexShape.up ℤ) ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- The original derivability conclusions, collected for this importing client. -/
+theorem homotopy_derivation_certificate :
+    (property C).IsTriangulated ∧
+    (localizer C).HasRightResolutions ∧
+    (∀ X, weakEquivalences C ((unit C).app X)) ∧
+    (localizer C).arrow.HasRightResolutions ∧
+    (localizer C).IsRightDerivabilityStructure ∧
+    (toDerived C).IsEquivalence ∧
+    (localizer C).Derives F ∧
+    Nonempty ((totalRightDerived C F).CommShift ℤ) ∧
+    NatTrans.CommShift (totalRightDerivedUnit C F) ℤ ∧
+    (totalRightDerived C F).IsRightDerivedFunctor
+      (totalRightDerivedUnit C F) (weakEquivalences C) ∧
+    (totalRightDerived C F).IsTriangulated :=
+  ⟨inferInstance, objectResolution_nonempty C, unit_mem C,
+    hasRightResolutions_arrow C, isRightDerivabilityStructure C,
+    inferInstance, derives C F, ⟨inferInstance⟩, inferInstance,
+    inferInstance, totalRightDerived_isTriangulated C F⟩
+
+end HomotopyCategory.KInjectiveResolution
