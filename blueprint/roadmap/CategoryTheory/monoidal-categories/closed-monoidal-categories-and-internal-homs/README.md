@@ -1,5 +1,6 @@
 # Closed monoidal categories and internal homs
 
+- [Monoidal closed category](monoidal-closed-category.md)
 - [End Mon](end-mon.md)
 - [End Mon one](end-mon-one.md)
 - [End Mon mul](end-mon-mul.md)

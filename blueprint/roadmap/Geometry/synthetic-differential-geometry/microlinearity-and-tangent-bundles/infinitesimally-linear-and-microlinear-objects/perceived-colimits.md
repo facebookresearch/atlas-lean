@@ -20,7 +20,7 @@ $\mathcal E$. An actual colimit cocone is always perceived in this sense.
 
 ## Depends on
 
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 
