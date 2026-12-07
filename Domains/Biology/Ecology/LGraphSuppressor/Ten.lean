@@ -25,9 +25,11 @@ polynomials of degree 49 in `r`. Each of the 53 equations is checked by `ring`, 
 The polynomials were computed by solving the lumped equations exactly over `ℤ[r]`, as described in
 the implementation notes of `Domains.Biology.Ecology.LGraphSuppressor.Basic`; Lean checks them
 independently of that computation. The definitions here are undocumented certificate data: the
-numerator `lGraphTenNum_k₀_b₀_k₁_b₁` of each state, the table `lGraphTenTable` indexed by
-`k₀ + 8 (b₀ + 3 (k₁ + 8 b₁))`, the denominator `lGraphTenDen` and the gap polynomial
-`lGraphTenGap`; the lemmas are supporting public lemmas.
+numerator `lGraphTenNum_k₀_b₀_k₁_b₁` of each state, the table `lGraphTenTable` of these
+numerators indexed by `k₀ + 8 (b₀ + 3 (k₁ + 8 b₁))`, the numerator function `lGraphTenNum` read
+from it, the denominator `lGraphTenDen` and the gap polynomial `lGraphTenGap`. The equations
+are checked by private lemmas, one per state; `lumpedCut_lGraphTen`, `lGraphTen_gap`,
+`lGraphTenNum_zero` and `lGraphTenNum_full` are supporting public lemmas.
 -/
 
 @[expose] public section
