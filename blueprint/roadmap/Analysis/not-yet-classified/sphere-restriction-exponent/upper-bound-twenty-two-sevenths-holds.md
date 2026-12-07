@@ -1,6 +1,6 @@
 # Upper Bound Twenty Two Sevenths holds
 
-Wang--Wu's 2024 row holds: `C₄₆ ≤ 22/7`.
+The statement that Wang--Wu's 2024 row holds: `C₄₆ ≤ 22/7`.
 
 ## Sources
 
