@@ -29,6 +29,7 @@
 
 ## Inverse Mellin transforms of products of transforms of positive measures
 
+- [Of Real prod cpow](of-real-prod-cpow.md)
 - [Inverse Mellin transforms of products of transforms of positive measures](mellin-inv-prod-transform-inv-sub-pow.md)
 
 ## Comparison of inverse Mellin transforms for comparable measures
