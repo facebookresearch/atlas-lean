@@ -20,11 +20,9 @@ $$M(\infty) = \frac{f_M}{\delta_E + f_M}\,E_{\mathrm{peak}} = \frac{f_M}{\delta_
 
 **Proof sketch.** Solving $\dot{E} = \rho E$ on $[0, T_{\mathrm{on}}]$ gives $E(t) = E_0 e^{\rho t}$, strictly increasing to $E_{\mathrm{peak}} = E_0 e^{\rho T_{\mathrm{on}}}$ while $M(t) = 0$. For $t \ge T_{\mathrm{on}}$, $\dot{E} = -(\delta_E + f_M) E$ solves uniquely to $E_{\mathrm{peak}} e^{-(\delta_E + f_M)(t - T_{\mathrm{on}})}$, strictly decreasing to $0$, and integrating $\dot{M} = f_M E$ from $T_{\mathrm{on}}$ to $t$ yields the closed form for $M(t)$ and its limit $M(\infty) = \frac{f_M}{\delta_E + f_M} E_{\mathrm{peak}}$.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Duhamel's formula (variation of constants)](../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md)
 
