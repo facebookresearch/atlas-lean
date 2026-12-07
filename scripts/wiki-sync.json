@@ -166049,6 +166049,7 @@
 "WantedExt.Biology.DescribingFunctionErrorWanted.fourierTail_error_bound": "602f4699448e6d7d",
 "WantedExt.Biology.DescribingFunctionErrorWanted.meanSquareError": "72203848932ba95f",
 "WantedExt.Biology.DescribingFunctionErrorWanted.partialFourierSum": "d1d695c0b9728dfe",
+"WantedExt.Biology.DifferenceVersusMeanWanted.differenceVersusMeanPlot": "4fdd280385270bf6",
 "WantedExt.Biology.DiffusiveSISConcentrationWanted.IsEndemicEquilibrium": "a0c773560c75a8d0",
 "WantedExt.Biology.DiffusiveSISConcentrationWanted.IsLimitProfile": "7a6a615f2d785274",
 "WantedExt.Biology.DiffusiveSISConcentrationWanted.endemic_concentration_at_highest_risk": "42bba5a322cbc54f",
