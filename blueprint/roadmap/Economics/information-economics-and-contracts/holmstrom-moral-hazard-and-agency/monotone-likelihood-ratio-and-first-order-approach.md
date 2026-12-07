@@ -1,19 +1,23 @@
 # Monotone likelihood ratio, CDFC, and validity of the first-order approach
 
-Under the monotone likelihood ratio property (MLRP) and convexity of the distribution function condition (CDFC) in a finite-outcome moral-hazard problem, replacing global incentive compatibility by its first-order condition is valid and yields a nondecreasing optimal wage schedule.
+Under Rogerson's assumptions (A.1)–(A.10), the monotone likelihood ratio condition (MLRC), and the convexity of the distribution function condition (CDFC), the first-order approach is valid at interior actions and yields a nondecreasing optimal wage schedule.
 
-Consider a [Holmström moral-hazard problem](risk-averse-principal-agent-moral-hazard-model.md) with finite ordered outcome space $Y = \{y_1 < \dots < y_n\}$, strictly positive $C^2$ probabilities $p_j(a) > 0$ ($\sum_{j=1}^n p_j(a) = 1$), cumulative probabilities $F_k(a) = \sum_{j=1}^{k} p_j(a)$, and Rogerson's regularity assumptions (including $\lim_{w \downarrow \underline{w}} u(w) = -\infty$ and existence of an interior optimum $a^* \in (\underline{a}, \bar{a})$). Define two distributional conditions:
+Consider a finite-outcome [Holmström moral-hazard problem](risk-averse-principal-agent-moral-hazard-model.md) with ordered outcomes $Y = \{y_1 < \dots < y_n\}$, compact action set $A = [\underline{a}, \bar{a}]$, cumulative probabilities $F_k(a) = \sum_{j=1}^k p_j(a)$, and Rogerson's assumptions (A.1)–(A.10):
 
-1. **MLRP:** the score ratio $p_j'(a) / p_j(a)$ is nondecreasing in $j \in \{1, \dots, n\}$ for every $a \in A$.
+- (A.1)–(A.2): $p_j(a) > 0$ and $p_j$ is $C^2$ on $A$ for every $j \in \{1, \dots, n\}$;
+- (A.3)–(A.5): principal utility is risk-neutral $G(x) = x$ (or more generally $C^2$, strictly increasing, concave on $(\underline{x}, \infty)$ with $\lim_{x \downarrow \underline{x}} G(x) = -\infty$);
+- (A.6)–(A.8): agent utility $u : (\underline{w}, \infty) \to \mathbb{R}$ is $C^2$, strictly increasing, strictly concave, with $\lim_{w \downarrow \underline{w}} u(w) = -\infty$, and effort cost is linear $c(a) = a$ (for any $C^2$ strictly increasing convex cost $c$ with $c' > 0$, reparametrize effort by $\tilde{a} = c(a)$ so that $F_k \circ c^{-1}$ satisfies CDFC below);
+- (A.9)–(A.10): a solution to the doubly-relaxed program exists, and a solution to the unrelaxed program exists with $a > \underline{a}$.
+
+Define two distributional conditions on $A$:
+
+1. **MLRC:** the likelihood ratio $p_j'(a) / p_j(a)$ is nondecreasing in $j \in \{1, \dots, n\}$ for every $a \in A$.
 2. **CDFC:** $F_k(a)$ is convex in $a$ ($F_k''(a) \ge 0$) for every $k \in \{1, \dots, n\}$ and $a \in A$.
 
-**Theorem (Rogerson 1985, Proposition 1 and Corollary 2).** Under MLRP and CDFC, every solution $(w^*, a^*)$ to the relaxed program replacing global IC by the first-order condition
+**Theorem (Rogerson 1985, Proposition 1 and Corollaries 1–3).** Under (A.1)–(A.10), MLRC, and CDFC:
 
-$$
-\sum_{j=1}^{n} u\bigl(w(y_j)\bigr) p_j'(a) = c'(a)
-$$
-
-features a nondecreasing wage schedule $w^*(y_1) \le \dots \le w^*(y_n)$, makes the agent's objective $a \mapsto \sum_{j=1}^{n} u(w^*(y_j)) p_j(a) - c(a)$ concave in $a$, and is therefore globally incentive compatible and optimal for the original moral-hazard problem.
+1. Every solution $(w^*, a^*)$ to the doubly-relaxed program solves the unrelaxed problem, has nondecreasing wages $w_1^* \le \dots \le w_n^*$, and makes the agent's objective $a \mapsto \sum_{j=1}^n u(w_j^*) p_j(a) - a$ concave on $A$; if $a^* < \bar{a}$, it also solves the relaxed program.
+2. Assuming in addition that a solution to the doubly-relaxed program exists with $a < \bar{a}$, for every pair $(w^*, a^*)$ with interior action $a^* \in (\underline{a}, \bar{a})$, $(w^*, a^*)$ solves the doubly-relaxed program if and only if it solves the relaxed program if and only if it solves the unrelaxed problem.
 
 ## Depends on
 
@@ -28,11 +32,11 @@ features a nondecreasing wage schedule $w^*(y_1) \le \dots \le w^*(y_n)$, makes 
 
 Decomposing Rogerson's first-order-approach theorem into self-contained steps requires:
 
-- **Summation by parts for CDFC concavity:** proving that for any nondecreasing sequence $v_j = u(w(y_j))$, the second derivative $\sum_{j=1}^n v_j p_j''(a)$ equals $-\sum_{k=1}^{n-1} F_k''(a)(v_{k+1} - v_k) \le 0$ whenever $F_k'' \ge 0$.
-- **Positivity of the IC multiplier $\mu > 0$ under MLRP:** proving that the relaxed program's multiplier on the first-order IC constraint is strictly positive (since first-best flat wages fail IC when $c'(a^*) > 0$), which combined with MLRP forces $1 / u'(w^*(y_j)) = \lambda + \mu p_j'(a^*)/p_j(a^*)$ and hence $w^*(y_j)$ nondecreasing in $j$.
-- **Continuous-outcome generalization (Jewitt 1988):** extending validity of the first-order approach to continuous densities under Jewitt's alternative concavity conditions.
+- **Effort-cost reparametrization:** reducing any $C^2$ strictly increasing convex cost $c(a)$ ($c' > 0$) to Rogerson's linear disutility $u(w) - \tilde{a}$ via $\tilde{a} = c(a)$ (Rogerson footnote 5), verifying that MLRC is preserved and CDFC holds in $\tilde{a}$.
+- **Doubly-relaxed KKT multipliers (Lemma 2) and MLRC monotonicity (Lemma 3):** applying KKT to the doubly-relaxed program to obtain nonnegative multipliers $\lambda, \mu \ge 0$ in $G'(y_j - w_j^*)/u'(w_j^*) = \lambda + \mu p_j'(a^*)/p_j(a^*)$, which with MLRC forces $w_1^* \le \dots \le w_n^*$.
+- **Summation by parts for CDFC concavity (Lemma 4):** proving that for any nondecreasing sequence $v_j = u(w_j^*)$, the second derivative $\sum_{j=1}^n v_j p_j''(a)$ equals $-\sum_{k=1}^{n-1} F_k''(a)(v_{k+1} - v_k) \le 0$ whenever $F_k'' \ge 0$, ensuring global IC at $a^*$.
+- **Binding first-order IC at interior optima (Lemma 5) and interior equivalence (Corollaries 1–2):** proving that any solution to the doubly-relaxed program with $a^* < \bar{a}$ satisfies $\sum_j u(w_j^*) p_j'(a^*) = 1$, establishing equivalence of the doubly-relaxed, relaxed, and unrelaxed programs for $a^* \in (\underline{a}, \bar{a})$.
 
 ## Sources
 
-- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Proposition 1 (p. 1364) and Corollary 2 (pp. 1364–1365).
-- Ian Jewitt, "Justifying the First-Order Approach to Principal-Agent Problems", *Econometrica* 56(5):1177–1190, 1988, [doi:10.2307/1911363](https://doi.org/10.2307/1911363), Theorem 1 (pp. 1179–1184, continuous-outcome extension).
+- William P. Rogerson, "The First-Order Approach to Principal-Agent Problems", *Econometrica* 53(6):1357–1367, 1985, [doi:10.2307/1913212](https://doi.org/10.2307/1913212), Section 2 (Assumptions (A.1)–(A.8), Equation (2.4), and footnote 5, pp. 1358–1359), Section 4 (MLRC and CDFC, pp. 1361–1363), and Section 5 (Assumptions (A.9)–(A.10), Proposition 1, Corollaries 1–3, and Lemmas 2–5, pp. 1363–1367).

@@ -19,7 +19,6 @@ This generalizes binary-state persuasion to arbitrary finite state spaces and co
 ## Depends on
 
 - [Finite-state Bayesian persuasion problem](bayesian-persuasion-problem.md)
-- [Bayes plausibility characterization of inducible posterior distributions](bayes-plausibility-of-posterior-distributions.md)
 - [Concave closure (concavification) of sender indirect utility](concave-closure-of-sender-indirect-utility.md)
 
 ## Proof depends on

@@ -1,15 +1,19 @@
 # Two-state risk-neutral moral-hazard model with limited liability
 
-The two-state risk-neutral limited-liability moral-hazard model isolates agency rents generated purely by nonnegativity bounds on transfers, even when both principal and agent are risk neutral.
+Specializing the finite hidden-action agency model to two effort levels and two observable outcomes isolates agency rents generated purely by nonnegativity bounds on transfers, even when both principal and agent are risk neutral.
 
-A **two-state limited-liability moral-hazard model** consists of:
+Given outcome rewards $y_L < y_H$, success probabilities $0 < p_L < p_H < 1$, and high-effort cost $c > 0$, the **two-action, two-outcome hidden-action agency instance** specifies a finite hidden-action model with:
 
-- binary hidden effort $e \in \{L, H\}$ with effort costs $c(L) = 0$ and $c(H) = c > 0$;
-- binary contractible output $y \in \{y_L, y_H\}$ with $y_L < y_H$ and success probabilities $\mathbb{P}(y = y_H \mid H) = p_H$, $\mathbb{P}(y = y_H \mid L) = p_L$ satisfying $0 < p_L < p_H < 1$;
-- a risk-neutral agent with outside option $\bar{u} = 0$ and utility $U(w, e) = p_e w_H + (1 - p_e) w_L - c(e)$ from a wage schedule $w = (w_L, w_H) \in \mathbb{R}^2$, and a risk-neutral principal with expected profit $\Pi(w, e) = p_e (y_H - w_H) + (1 - p_e)(y_L - w_L)$;
-- the **limited-liability constraint** $w_L \ge 0$ and $w_H \ge 0$.
+- action set $A = \{L, H\}$ with nonnegative effort costs $c(L) = 0$ and $c(H) = c > 0$;
+- two observable outcomes $O = \{0, 1\}$ (failure $0$ with gross reward $y_L$ and success $1$ with gross reward $y_H$) and conditional outcome laws $\mathbb{P}(1 \mid e) = p_e$, $\mathbb{P}(0 \mid e) = 1 - p_e$ for $e \in \{L, H\}$;
+- for any wage schedule $w = (w_L, w_H) \in \mathbb{R}^2$ (writing $w_L = w(0)$ and $w_H = w(1)$), expected payment $\mathbb{E}[w \mid e] = w_L + p_e(w_H - w_L)$, risk-neutral agent utility $U(w, e) = \mathbb{E}[w \mid e] - c(e)$, and risk-neutral principal profit $\Pi(w, e) = \mathbb{E}[y \mid e] - \mathbb{E}[w \mid e]$.
 
-Implementing high effort $H$ requires individual rationality $U(w, H) \ge 0$ and incentive compatibility $U(w, H) \ge U(w, L)$ (under the standard convention that an indifferent agent chooses the principal's preferred action $H$). The **agency rent** of a contract implementing $H$ is the excess expected payment above effort cost, $\mathbb{E}[w \mid H] - c = U(w, H) \ge 0$.
+In this instance:
+
+- **Limited liability** requires $w_L \ge 0$ and $w_H \ge 0$.
+- **Participation** (individual rationality) at outside utility $\bar{u} = 0$ requires $U(w, e) \ge 0$.
+- **Weak best response** (incentive compatibility) for $H$ requires $U(w, H) \ge U(w, L)$ (encoding the tie-breaking convention that an indifferent agent chooses $H$); **favorable selection** further requires that $H$ maximizes $\Pi(w, \cdot)$ over all weak best responses to $w$.
+- A wage schedule $w$ is **minimum-payment** for target action $H$ at outside utility $0$ if it satisfies limited liability, weak best response for $H$, and participation at $0$, and minimizes $\mathbb{E}[w \mid H]$ among all schedules meeting those constraints. Its **agency rent** is $U(w, H) = \mathbb{E}[w \mid H] - c \ge 0$.
 
 ## Depends on
 
@@ -22,4 +26,4 @@ None.
 ## Sources
 
 - Jean-Jacques Laffont and David Martimort, *The Theory of Incentives: The Principal-Agent Model*, Princeton University Press, 2002, [doi:10.2307/j.ctv7h0rwr](https://doi.org/10.2307/j.ctv7h0rwr), Chapter 4, Section 4.3 (pp. 155–158).
-- Robert D. Innes, "Limited liability and incentive contracting with ex-ante action choices", *Journal of Economic Theory* 52(1):45–67, 1990, [doi:10.1016/0022-0531(90)90066-S](https://doi.org/10.1016/0022-0531(90)90066-S), Section 2 (pp. 46–50).
+- Paul Dütting, Tim Roughgarden, and Inbal Talgam-Cohen, "Simple versus Optimal Contracts", *Proceedings of the 2019 ACM Conference on Economics and Computation (EC '19)*, pp. 369–387, 2019, [doi:10.1145/3328526.3329591](https://doi.org/10.1145/3328526.3329591), Section 2 and Appendix A (finite hidden-action agency model and minimum expected payment).

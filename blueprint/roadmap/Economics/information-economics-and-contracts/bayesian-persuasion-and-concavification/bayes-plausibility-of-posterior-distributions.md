@@ -8,10 +8,10 @@ $$
 \mathbb{E}_\tau[\mu] = \int_{\Delta(\Omega)} \mu\, d\tau(\mu) = \mu_0.
 $$
 
-**Theorem (Kamenica–Gentzkow 2011, Section I.B, Proposition 1).** For a finitely supported distribution $\tau = \sum_{s \in S} \tau_s \delta_{\mu_s}$ on $\Delta(\Omega)$ (with $\tau_s > 0$, $\sum_{s \in S} \tau_s = 1$, and $\mu_s \in \Delta(\Omega)$):
+**Theorem (Kamenica–Gentzkow 2011, Section I.B, Proposition 1).**
 
-1. Every signal experiment $\pi : \Omega \to \Delta(S)$ induces a Bayes-plausible distribution of posteriors $\tau$ via $\tau_s = \sum_{\omega} \mu_0(\omega) \pi(s \mid \omega)$ and Bayes' rule $\mu_s(\omega) = \mu_0(\omega) \pi(s \mid \omega) / \tau_s$ whenever $\tau_s > 0$.
-2. Conversely, if $\tau$ is Bayes-plausible (and $\mu_0(\omega) > 0$ for all $\omega \in \Omega$), then the signal experiment
+1. **Inducibility implies Bayes plausibility:** Every finite signal experiment $\pi : \Omega \to \Delta(S)$ induces a finitely supported Bayes-plausible posterior distribution $\tau = \sum_{s \in S_+} \tau_s \delta_{\mu_s}$ on $\Delta(\Omega)$, supported on the positive-probability realizations $S_+ = \{s \in S : \tau_s > 0\}$ where $\tau_s = \sum_{\omega \in \Omega} \mu_0(\omega) \pi(s \mid \omega)$ and $\mu_s(\omega) = \mu_0(\omega) \pi(s \mid \omega) / \tau_s$ (dropping realizations with $\tau_s = 0$).
+2. **Bayes plausibility implies inducibility:** Conversely, for any finitely supported Bayes-plausible distribution $\tau = \sum_{s \in S} \tau_s \delta_{\mu_s}$ on $\Delta(\Omega)$ (with $\tau_s > 0$, $\sum_{s \in S} \tau_s = 1$, and interior prior $\mu_0(\omega) > 0$ for all $\omega \in \Omega$), the signal experiment
 
     $$
     \pi(s \mid \omega) = \frac{\tau_s \mu_s(\omega)}{\mu_0(\omega)}, \qquad s \in S, \; \omega \in \Omega,
@@ -19,7 +19,7 @@ $$
 
     is well-defined, satisfies $\sum_{s \in S} \pi(s \mid \omega) = 1$, and induces the exact posterior distribution $\tau$.
 
-**Proof sketch.** Necessity is the law of iterated expectations, summing $\tau_s \mu_s(\omega) = \mu_0(\omega)\pi(s \mid \omega)$ over $s$ to recover $\mu_0(\omega)$. For sufficiency, $\mu_0(\omega) > 0$ ensures $\pi(s \mid \omega) \ge 0$ is well-defined; Bayes plausibility gives $\sum_s \pi(s \mid \omega) = 1$, marginalizing over $\omega$ gives $\sum_\omega \mu_0(\omega)\pi(s \mid \omega) = \tau_s$, and Bayes' rule recovers $\mu_s$.
+**Proof sketch.** Necessity is the law of iterated expectations, summing $\tau_s \mu_s(\omega) = \mu_0(\omega)\pi(s \mid \omega)$ over $s \in S_+$ (noting $\pi(s \mid \omega) = 0$ whenever $\tau_s = 0$ since $\mu_0(\omega) > 0$) to recover $\mu_0(\omega)$. For sufficiency, $\mu_0(\omega) > 0$ ensures $\pi(s \mid \omega) \ge 0$ is well-defined; Bayes plausibility gives $\sum_s \pi(s \mid \omega) = 1$, marginalizing over $\omega$ gives $\sum_\omega \mu_0(\omega)\pi(s \mid \omega) = \tau_s > 0$, and Bayes' rule recovers $\mu_s$.
 
 ## Depends on
 

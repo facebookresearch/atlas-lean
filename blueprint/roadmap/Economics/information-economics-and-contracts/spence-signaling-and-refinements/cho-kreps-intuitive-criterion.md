@@ -19,7 +19,7 @@ meaning that $\theta'$ strictly prefers $e'$ under every competitive wage suppor
 ## Depends on
 
 - [Spence job-market signaling game](spence-job-market-signaling-game.md)
-- [Perfect Bayesian equilibrium of a signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
+- [Perfect Bayesian equilibrium of the two-type Spence signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
 
 ## Proof depends on
 
@@ -27,5 +27,5 @@ None.
 
 ## Sources
 
-- In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section IV.3 (Definition of the Intuitive Criterion, p. 202) and Section V (pp. 208–214).
+- In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section IV.3 (Definition of the Intuitive Criterion, p. 202).
 - Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C and Appendix 13.A (pp. 458–460, 471–473).

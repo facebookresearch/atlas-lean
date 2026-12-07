@@ -16,18 +16,17 @@ Let $(\Omega, \mu_0, A, u, v)$ be a [finite-state Bayesian persuasion problem](b
 
     and is optimal for every prior $\mu_0$.
 
-**Proof sketch.** Part 1 is immediate from the [concavification theorem](kamenica-gentzkow-concavification-theorem.md). Part 2 follows from Jensen's inequality: for any Bayes-plausible $\tau$, $\mathbb{E}_\tau[\hat{v}(\mu)] \le \hat{v}(\mu_0)$. Part 3 follows because every $\mu \in \Delta(\Omega)$ is the convex combination $\sum_\omega \mu(\omega) \delta_\omega$, so convexity gives $\hat{v}(\mu) \le \sum_\omega \mu(\omega) \hat{v}(\delta_\omega)$, whose expectation under any Bayes-plausible $\tau$ is $\sum_\omega \mu_0(\omega) \hat{v}(\delta_\omega)$, achieved by full disclosure.
+**Proof sketch.** Part 1 is immediate from the [concavification theorem](kamenica-gentzkow-concavification-theorem.md). Part 2 follows from finite Jensen's inequality on the simplex $\Delta(\Omega)$: for any finitely supported Bayes-plausible $\tau$, $\mathbb{E}_\tau[\hat{v}(\mu)] \le \hat{v}(\mu_0)$. Part 3 follows by applying finite Jensen's inequality to the concave function $-\hat{v}$: every $\mu \in \Delta(\Omega)$ is the convex combination $\sum_\omega \mu(\omega) \delta_\omega$, so $\hat{v}(\mu) \le \sum_\omega \mu(\omega) \hat{v}(\delta_\omega)$, whose expectation under any Bayes-plausible $\tau$ is $\sum_\omega \mu_0(\omega) \hat{v}(\delta_\omega)$, achieved by full disclosure.
 
 ## Depends on
 
 - [Finite-state Bayesian persuasion problem](bayesian-persuasion-problem.md)
 - [Concave closure (concavification) of sender indirect utility](concave-closure-of-sender-indirect-utility.md)
-- [Kamenica–Gentzkow concavification theorem for optimal Bayesian persuasion](kamenica-gentzkow-concavification-theorem.md)
 
 ## Proof depends on
 
 - [Kamenica–Gentzkow concavification theorem for optimal Bayesian persuasion](kamenica-gentzkow-concavification-theorem.md)
-- [Concave expected utility prefers the mean of a lottery](../../choice-and-utility/arrow-pratt-measures-of-risk-aversion/concave-utility-prefers-the-mean.md)
+- [Finite Jensen inequality for concave functions](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
 
 ## Sources
 

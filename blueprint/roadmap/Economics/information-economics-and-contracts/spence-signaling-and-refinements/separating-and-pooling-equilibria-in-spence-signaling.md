@@ -18,14 +18,15 @@ $$
 ## Depends on
 
 - [Spence job-market signaling game](spence-job-market-signaling-game.md)
-- [Perfect Bayesian equilibrium of a signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
+- [Perfect Bayesian equilibrium of the two-type Spence signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
 
 ## Proof depends on
 
 - [Spence job-market signaling game](spence-job-market-signaling-game.md)
-- [Perfect Bayesian equilibrium of a signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
+- [Perfect Bayesian equilibrium of the two-type Spence signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
 
 ## Sources
 
 - Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C (pp. 453–458).
-- Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics* 87(3):355–374, 1973, [doi:10.2307/1882010](https://doi.org/10.2307/1882010), Sections II–III (pp. 358–367).
+- Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics* 87(3):355–374, 1973, [doi:10.2307/1882010](https://doi.org/10.2307/1882010), Section 5 ("Properties of informational equilibria: an example", pp. 361–368).
+- Joel Sobel, "Signaling Games", *Encyclopedia of Complexity and Systems Science*, Springer, 2009, [doi:10.1007/978-0-387-30440-3_481](https://doi.org/10.1007/978-0-387-30440-3_481), Sections 6.1–6.2 (pp. 8130–8132).

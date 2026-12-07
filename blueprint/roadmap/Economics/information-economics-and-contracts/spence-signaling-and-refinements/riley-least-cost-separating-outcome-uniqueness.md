@@ -4,7 +4,7 @@ In the two-type Spence signaling game, the unique perfect Bayesian equilibrium o
 
 Consider a two-type [Spence job-market signaling game](spence-job-market-signaling-game.md) with $\theta_L < \theta_H$, $p \in (0, 1)$, and minimal separating threshold $\underline{e} > 0$ solving $c(\underline{e}, \theta_L) = \theta_H - \theta_L$.
 
-**Theorem (Cho–Kreps 1987; Mas-Colell–Whinston–Green Section 13.C).** A [perfect Bayesian equilibrium](perfect-bayesian-equilibrium-of-signaling-game.md) of the two-type Spence signaling game satisfies the [Intuitive Criterion](cho-kreps-intuitive-criterion.md) if and only if its equilibrium path is the **Riley least-cost separating outcome**:
+**Theorem (Mas-Colell–Whinston–Green Section 13.C).** A [perfect Bayesian equilibrium](perfect-bayesian-equilibrium-of-signaling-game.md) of the two-type Spence signaling game satisfies the [Intuitive Criterion](cho-kreps-intuitive-criterion.md) if and only if its equilibrium path is the **Riley least-cost separating outcome**:
 
 $$
 e^*(\theta_L) = 0, \quad w^*(0) = \theta_L, \qquad e^*(\theta_H) = \underline{e}, \quad w^*(\underline{e}) = \theta_H.
@@ -15,8 +15,7 @@ $$
 ## Depends on
 
 - [Spence job-market signaling game](spence-job-market-signaling-game.md)
-- [Perfect Bayesian equilibrium of a signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
-- [Separating and pooling equilibria in the Spence signaling game](separating-and-pooling-equilibria-in-spence-signaling.md)
+- [Perfect Bayesian equilibrium of the two-type Spence signaling game](perfect-bayesian-equilibrium-of-signaling-game.md)
 - [Cho–Kreps Intuitive Criterion for signaling games](cho-kreps-intuitive-criterion.md)
 
 ## Proof depends on
@@ -26,5 +25,6 @@ $$
 
 ## Sources
 
-- Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C (pp. 458–460).
-- In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section V (pp. 208–214).
+- Andreu Mas-Colell, Michael D. Whinston, and Jerry R. Green, *Microeconomic Theory*, Oxford University Press, 1995, ISBN 978-0-19-507340-9, Section 13.C (pp. 458–460, uniqueness of the Riley separating outcome for unproductive education).
+- Joel Sobel, "Signaling Games", *Encyclopedia of Complexity and Systems Science*, Springer, 2009, [doi:10.1007/978-0-387-30440-3_481](https://doi.org/10.1007/978-0-387-30440-3_481), Sections 6.1–6.2 (pp. 8130–8133, least-cost separating outcome selection).
+- In-Koo Cho and David M. Kreps, "Signaling Games and Stable Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987, [doi:10.2307/1885060](https://doi.org/10.2307/1885060), Section IV.3 (p. 202, Intuitive Criterion) and Section V (pp. 208–214, parallel uniqueness argument in the related productive-education model).

@@ -1,4 +1,4 @@
-# Perfect Bayesian equilibrium of a signaling game
+# Perfect Bayesian equilibrium of the two-type Spence signaling game
 
 A perfect Bayesian equilibrium of the two-type Spence signaling game consists of type-contingent education choices, competitive employer wage responses, and posterior beliefs that satisfy sequential rationality at every signal and Bayes' rule on path.
 
