@@ -25,8 +25,8 @@ open scoped TensorProduct
 
 namespace TensorProduct
 
-variable {R ι κ U : Type*} [CommRing R] [AddCommGroup U] [Module R U] [DecidableEq κ]
-  (b : Module.Basis κ R U) (N : ι → Type*) [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)]
+variable {R ι κ U : Type*} [CommSemiring R] [AddCommMonoid U] [Module R U] [DecidableEq κ]
+  (b : Module.Basis κ R U) (N : ι → Type*) [∀ i, AddCommMonoid (N i)] [∀ i, Module R (N i)]
 
 /-- The basis coordinate of a component of the native product comparison is the
 corresponding component of the input tensor's basis coordinate. -/

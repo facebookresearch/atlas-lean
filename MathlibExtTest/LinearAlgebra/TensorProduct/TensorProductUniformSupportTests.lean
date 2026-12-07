@@ -93,4 +93,30 @@ example : unbounded ∉ comparison.range := by
   rw [unbounded_coordinate] at hzero
   exact one_ne_zero hzero
 
+-- Bound the actual output supports directly, using only the native tensor formulas.
+private theorem comparison_support_bound (z : B ⊗[ℚ] (∀ i, Block i)) :
+    ∃ s : Finset ℕ, ∀ i j, j ∉ s → coordinates i (comparison z i) j = 0 := by
+  induction z using TensorProduct.inductionOn with
+  | tmul u n =>
+    refine ⟨(basis.repr u).support, fun i j hj ↦ ?_⟩
+    rw [TensorProduct.piRightHom_tmul, TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply,
+      Finsupp.notMem_support_iff.mp hj, zero_smul]
+  | add x y hx hy =>
+    obtain ⟨s, hs⟩ := hx
+    obtain ⟨t, ht⟩ := hy
+    refine ⟨s ∪ t, fun i j hj ↦ ?_⟩
+    have hjs : j ∉ s := fun h ↦ hj (Finset.mem_union_left t h)
+    have hjt : j ∉ t := fun h ↦ hj (Finset.mem_union_right s h)
+    simp only [map_add, Pi.add_apply, Finsupp.add_apply, hs i j hjs, ht i j hjt, add_zero]
+
+example (z : B ⊗[ℚ] (∀ i, Block i)) : comparison z ≠ unbounded := by
+  intro h
+  obtain ⟨s, hs⟩ := comparison_support_bound z
+  obtain ⟨i, hi⟩ := Infinite.exists_notMem_finset s
+  have hz := hs i i hi
+  rw [h] at hz
+  have h₀ := congrFun hz (0 : Fin (i + 1))
+  rw [unbounded_coordinate] at h₀
+  exact one_ne_zero h₀
+
 end TensorProductUniformSupportTests
