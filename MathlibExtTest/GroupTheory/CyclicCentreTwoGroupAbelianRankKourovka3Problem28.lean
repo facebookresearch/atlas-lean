@@ -16,9 +16,9 @@ import MathlibExt.GroupTheory.CyclicCentreTwoGroupAbelianRankKourovka3Problem28
 The refutation yields a finite `2`-group with cyclic centre and two-generated abelian normal
 subgroups, together with a nonnormal abelian subgroup requiring more than three generators.
 
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.28 (V. D.
-Mazurov); resolution: Ya. G. Berkovich, Algebra and Logic 9 (1970), 75.
+Source: E. I. Khukhro and V. D. Mazurov (eds.), The Kourovka Notebook, 21st issue,
+arXiv:1401.0300v46, Archive of Solved Problems, §3.28, p. 209 (accessed 2026-12-07): “Not always
+(Ya. G. Berkovich, Algebra and Logic, 9 (1970), 75).”
 -/
 
 namespace MathlibExtTest.GroupTheory.CyclicCentreTwoGroupAbelianRankKourovka3Problem28
