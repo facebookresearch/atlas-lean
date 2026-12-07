@@ -31,7 +31,8 @@ See D. Conlon, J. Fox and B. Sudakov, *Short proofs of some extremal results II*
 From `WantedExt/Combinatorics/PairSetMappingIndependenceErdosProblem1025Wanted.lean`:
 
 Source: T. F. Bloom, Erdős Problems, Problem #1025, https://www.erdosproblems.com/1025 (status
-SOLVED (LEAN)). UnsolvedMath record UM-30007132 (`EP-1025`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED (LEAN)). UnsolvedMath record UM-30007132 (`EP-1025`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Pairs are unordered pairs of distinct elements (`Sym2`, diagonal values unused); `g(n)` is the
 largest guaranteed size. For `n = 2` no admissible mapping exists, so every `k` qualifies and `sSup`
