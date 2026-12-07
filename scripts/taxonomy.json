@@ -23405,6 +23405,7 @@
   "WantedExt/Complexity/KeyTheorems/MaxCutNoPTASWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Inapproximability of MAX-CUT"},
   "WantedExt/Complexity/KeyTheorems/MaxFlowInPWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Maximum flow"},
   "WantedExt/Complexity/KeyTheorems/MaxThreeSATMAXSNPCompleteWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximability of MAX-3SAT"},
+  "WantedExt/Complexity/KeyTheorems/ModulusAmplificationWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Modulus amplification for parity satisfiability"},
   "WantedExt/Complexity/KeyTheorems/MuCalculusEXPTIMECompleteWanted": {"to": "TheoryOfComputation/completeness-other-classes", "title": "Satisfiability of the modal μ-calculus"},
   "WantedExt/Complexity/KeyTheorems/NC1SubsetLWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Parallel complexity class NC"},
   "WantedExt/Complexity/KeyTheorems/NCSubsetPWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Parallel complexity class NC"},

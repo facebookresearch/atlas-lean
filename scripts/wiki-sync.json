@@ -114646,6 +114646,7 @@
 "MetaMathlibExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPComplete.max3SATVal": "be3956dae7f32563",
 "MetaMathlibExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPComplete.max_three_sat_maxsnp_complete": "e606297957d122af",
 "MetaMathlibExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPComplete.optVal": "a885e574d3cfed58",
+"MetaMathlibExt.Complexity.KeyTheorems.ModulusAmplification.modulus_amplification": "08e69f98a16c00b2",
 "MetaMathlibExt.Complexity.KeyTheorems.MuCalculusEXPTIMEComplete.muCalculusSatDec": "17d1e11c3619eff5",
 "MetaMathlibExt.Complexity.KeyTheorems.MuCalculusEXPTIMEComplete.muSat": "18a7f5d19bc0ff2d",
 "MetaMathlibExt.Complexity.KeyTheorems.MuCalculusEXPTIMEComplete.mu_calculus_sat_exp_complete": "2ffa3aa3aafb7ee5",
