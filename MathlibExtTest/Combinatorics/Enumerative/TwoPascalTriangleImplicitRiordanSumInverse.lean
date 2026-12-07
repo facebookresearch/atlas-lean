@@ -10,7 +10,14 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleImplicitRiordanSumInverse
 
-/-! # Tests for inversion of an implicit Riordan array sum -/
+/-!
+# Tests for inversion of an implicit Riordan array sum
+
+Concrete instances of the inversion formula with nonconstant power series.
+
+Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*,
+Journal of Integer Sequences 28 (2025), Article 25.3.5.
+-/
 
 namespace MathlibExtTest.Combinatorics.Enumerative.TwoPascalTriangleImplicitRiordanSumInverse
 
