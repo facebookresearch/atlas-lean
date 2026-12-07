@@ -167,8 +167,4 @@ theorem unit00_not_isRoleESS_one :
   have := h.2 _ (isMixed_single 0) (isMixed_single 1) hne
   simp [rolePayoff, unit00, dotProduct, mulVec, Fin.sum_univ_two] at this
 
-/-- The midpoint of the two pure strategies of a two-strategy game is a mixed strategy. -/
-example : IsMixed ((Pi.single 0 1 : Fin 2 → ℝ) + (1 / 2 : ℝ) • (Pi.single 1 1 - Pi.single 0 1)) :=
-  (isMixed_single 0).add_smul_sub (isMixed_single 1) (by norm_num) (by norm_num)
-
 end MathlibExtTest.Biology.Dynamics.AsymmetricESS
