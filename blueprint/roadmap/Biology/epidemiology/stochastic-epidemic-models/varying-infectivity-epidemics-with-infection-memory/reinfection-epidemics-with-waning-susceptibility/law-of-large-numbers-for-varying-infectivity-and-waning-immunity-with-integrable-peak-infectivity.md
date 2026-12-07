@@ -19,7 +19,15 @@ $$\begin{aligned}
 \bar{\mathfrak{F}}(t)&=\bar\lambda_0(t)+\int_0^t\bar\lambda(t-s)\,\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)\,ds,
 \end{aligned}$$
 
-with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. The source proves uniqueness among càdlàg functions, and every càdlàg solution satisfies these bounds (its Theorem 5). With constant susceptibility $\gamma\equiv0$ after infection and $\gamma_0\equiv1$ for initially susceptible individuals this reduces to the varying-infectivity SIR model.
+with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. With constant susceptibility $\gamma\equiv0$ after infection and $\gamma_0\equiv1$ for initially susceptible individuals this reduces to the varying-infectivity SIR model.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+Forien and Pardoux, arXiv:2606.11845, Section 4, Theorem 5, where $\mathbf{D}^2$ is "the space of càdl'ag functions taking values in $\mathbb{R}^2$": "The system of integral equations (9) has a unique solution which belongs to $\mathbf{D}^2$, and for all $t \ge 0$, $0 \le x(t) \le 1$ and $0 \le y(t) \le \bar{\lambda}_0^* \exp(\bar{\lambda}^* t)$."
+
+Proof of Theorem 5, Step 1: "Let $(x, y)$ be a solution of the system (9). […] Hence $x(t) \ge 0$ and $y(t) \ge 0$ for all $t \ge 0$. […] This, combined with the facts that $\gamma_0(t) \le 1$ and $\gamma(t-s) \le 1$, implies that $x(t) \le 1$."
 
 ## Expansion
 
