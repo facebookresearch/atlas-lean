@@ -307,13 +307,13 @@ private lemma generators_card_ge (t : Finset G) (ht : Subgroup.closure (t : Set 
     _ ≤ ts.card := finrank_span_finset_le_card ts
     _ ≤ t.card := Finset.card_image_le
 
-/-- **Zenkov's rank bound fails (Kourovka 21.150).** Call a subgroup elementary abelian if it is
-abelian and there is a prime $p$ with $x^p = 1$ for all its elements $x$. There are a finite group
-$G$, elementary abelian subgroups $A$ and $B$ of $G$ with $A$ normal, $A \cap B = 1$ and
-$\langle A, B \rangle = G$, and an element $a \in A$ whose centralizer $C_B(a)$ in $B$ is trivial,
-such that, for $H = \langle a, B \rangle$, with centre $Z(H)$ and derived subgroup $H' = [H, H]$,
-some finite generating set of $B$ has fewer elements than every finite generating set of
-$Z(H) \cap H'$ (here $Z(H)$ is viewed as a subgroup of $G$).
+/-- **Negation of Zenkov's rank bound (Kourovka 21.150), as a statement.** Call a subgroup
+elementary abelian if it is abelian and there is a prime $p$ with $x^p = 1$ for all its elements
+$x$. There are a finite group $G$, elementary abelian subgroups $A$ and $B$ of $G$ with $A$ normal,
+$A \cap B = 1$ and $\langle A, B \rangle = G$, and an element $a \in A$ whose centralizer $C_B(a)$
+in $B$ is trivial, such that, for $H = \langle a, B \rangle$, with centre $Z(H)$ and derived
+subgroup $H' = [H, H]$, some finite generating set of $B$ has fewer elements than every finite
+generating set of $Z(H) \cap H'$ (here $Z(H)$ is viewed as a subgroup of $G$).
 
 Counterexample (Monticone; van Doorn, Judin, Monticone and Morrison, Theorem 9.1):
 $A = \mathbb{F}_3[x, y]/(x, y)^3$, $B = \langle 1 + x, 1 + y \rangle$ acting by multiplication,

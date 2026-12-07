@@ -100,16 +100,38 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   as established; a survey or lecture notes, published or not, settles what it
   presents as established; neither settles a statement whose only proof or
   definition is in other unrefereed work. A specification cited at a fixed
-  version settles what it specifies. Other unrefereed work (a preprint,
-  report, draft, manuscript, submission under review, online answer, blog post
-  or talk), an open wiki such as Wikipedia or nLab, and a problem list such as
-  the Kourovka Notebook settle nothing, at any version, though a page may cite
-  them beside a settling source; no other source settles a statement either.
+  version settles what it specifies. A complete, checked Lean proof settles
+  what it proves, refereed or not: it has no `sorry` and uses no axioms beyond
+  the standard `propext`, `Classical.choice` and `Quot.sound`. For a proof in
+  this repository, that check is the axiom check of the required build; a proof
+  elsewhere counts only when it is in a public library cited at a fixed
+  version, with a documented check, a comparator or kernel check, that the
+  proof proves a named Lean statement, such as Mathlib's `RiemannHypothesis`.
+  Either way, such a proof settles exactly the statement it proves: when its
+  Lean form is narrower than the page's statement, such as a special case or a
+  restricted class, the page says that the statement is solved in that form
+  only, and a refutation likewise settles only the form it refutes; when that
+  form is a special case of the page's statement, the statement's refutation is
+  a consequence (below). When the Lean statement proved differs in form from
+  the page's statement or from the library's Lean statement of it, such as a
+  `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
+  statement was proved, unless the two are shown equivalent in Lean or by a
+  settling source. Other unrefereed work (a preprint, report, draft,
+  manuscript, submission under review, online answer, blog post or talk), an
+  open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
+  Notebook settle nothing, at any version, though a page may cite them beside a
+  settling source; no other source settles a statement either. A consequence of
+  a settled statement is settled only by a source that settles the implication,
+  as above, or by a complete, checked Lean proof of its own.
   One exception: a page that states a conjecture or open question as such is
   settled by the source that poses it, a problem list included; a page that
-  states its resolution needs a source that settles the resolution. Leave a
-  new planned page whose statement is not settled out of the pull request
-  until it is; the pull request that later adds it cites the settling sources.
+  states its resolution needs a source that settles the resolution. A status
+  line on a page is dated, says how the result is known and cites its sources
+  at fixed versions, so it stays true as the library changes (Prose is
+  timeless); a quote that calls a question open may stay as dated history, and
+  so may a neutral title. Leave a new planned page whose statement is not
+  settled out of the pull request until it is; the pull request that later adds
+  it cites the settling sources.
   Any clause whose mathematics a pull request adds or changes on a planned
   page rests on a settling source; leave out any that none supports. This rule
   does not sweep pages already on `main`: a clause whose mathematics a pull
@@ -120,6 +142,8 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   articles](#maintaining-articles)). Any other clause that the pull request
   adds or changes on a page already on `main` rests on a settling source. A
   reviewer may open a page-problem issue for an unsettled clause in either.
+  A pull request already approved is not reopened for a status update: the
+  update to its pages comes in a follow-up pull request.
   The rule covers statement pages with no Lean link, held pages included;
   folder pages are outside it, and a card's folder page follows
   [cards.md](cards.md).
@@ -168,7 +192,8 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the page ([Maintaining articles](#maintaining-articles)).
 - **Prose is timeless.** Don't describe the library's state ("the Lean proof",
   "not formalized yet"): it goes stale as the Lean changes, and the site shows
-  status already.
+  status already. A dated status line that says how a result is known, with its
+  sources at fixed versions (Rest on settled sources), is not such prose.
 - **`## Informally uses` records the source's proof, not readiness.** It lists
   only results the cited proof uses but the Lean need not; what the statement
   needs goes in the prose, and one the Lean also uses is redundant, not a
