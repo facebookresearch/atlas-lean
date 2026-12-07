@@ -37,17 +37,17 @@ http://www.econ.ucla.edu/riley/ESSMICRO/R4/R4-3.pdf. -/
 public theorem roy_identity {ι : Type*} [Fintype ι] [DecidableEq ι]
     (u : (ι → ℝ) → ℝ) (p₀ x₀ : ι → ℝ) (w₀ : ℝ)
     (v' : ((ι → ℝ) × ℝ) →L[ℝ] ℝ)
-    (hp : ∀ i, 0 < p₀ i)
+    (_hp : ∀ i, 0 < p₀ i)
     (hbdd : ∀ᶠ q : (ι → ℝ) × ℝ in 𝓝 (p₀, w₀),
       BddAbove (u '' budgetSet (Set.Ici 0) q.1 q.2))
     (hx : IsMarshallianDemand u (Set.Ici 0) p₀ w₀ x₀)
-    (hbudget : p₀ ⬝ᵥ x₀ = w₀)
+    (_hbudget : p₀ ⬝ᵥ x₀ = w₀)
     (hdiff : HasFDerivAt (fun q : (ι → ℝ) × ℝ =>
       indirectUtility u (Set.Ici 0) q.1 q.2) v' (p₀, w₀))
     (hwealth : v' (0, 1) ≠ 0) :
     (∀ i, x₀ i = -v' (Pi.single i 1, 0) / v' (0, 1)) ∧
       ∀ y : ι → ℝ, IsMarshallianDemand u (Set.Ici 0) p₀ w₀ y → y = x₀ :=
   ⟨fun i => roys_identity hbdd hx hdiff hwealth i,
-    fun y hy => isMarshallianDemand_unique_of_hasFDerivAt hbdd hy hx hdiff hwealth⟩
+    fun _ hy => isMarshallianDemand_unique_of_hasFDerivAt hbdd hy hx hdiff hwealth⟩
 
 end Economics.Consumer
