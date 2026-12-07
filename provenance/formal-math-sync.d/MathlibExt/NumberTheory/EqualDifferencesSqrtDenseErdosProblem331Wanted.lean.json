@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/EqualDifferencesSqrtDenseErdosProblem331Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f039210db13698b262fcc86e1143d8988e13f933efd45e47421f4cc197ae3d6", "rationale": "Moved `HasSqrtGrowth`, `equalDifferenceSolutions` and `infinitelyManyEqualDifferences` from WantedExt/NumberTheory/EqualDifferencesSqrtDenseErdosProblem331Wanted.lean when `infinitelyManyEqualDifferences_refuted` was proved, preserving their names, definitions and namespace."}
+  ]
+}
