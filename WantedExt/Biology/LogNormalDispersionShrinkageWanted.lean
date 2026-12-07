@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Measure.GiryMonad
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.HasLaw
+public import Domains.Biology.Omics.LogNormalDispersionShrinkage
 
 /-!
 # Log-normal empirical-Bayes shrinkage of RNA-seq dispersion
@@ -25,6 +26,7 @@ public import Mathlib.Probability.HasLaw
 namespace WantedExt.Biology.LogNormalDispersionShrinkageWanted
 
 open MeasureTheory ProbabilityTheory
+open Domains.Biology.Omics.LogNormalDispersionShrinkage
 open scoped BigOperators ENNReal NNReal
 
 /-- Gamma biological expression, with mean `μ`, dispersion `φ`, shape `1 / φ`
@@ -44,32 +46,24 @@ noncomputable def countMass (ν φ : ℝ) (y : ℕ) : ℝ :=
   Real.Gamma ((y : ℝ) + 1 / φ) / (Real.Gamma (1 / φ) * (y.factorial : ℝ)) *
     (1 / (1 + ν * φ)) ^ (1 / φ) * (ν * φ / (1 + ν * φ)) ^ y
 
-/-- Exponentiating a Gaussian of variance `v` gives the dispersion prior. -/
-noncomputable def dispersionPrior (m : ℝ) (v : ℝ≥0) : Measure ℝ :=
-  (gaussianReal m v).map Real.exp
-
-/-- Density with respect to dispersion, including the `1 / φ` Jacobian. -/
-noncomputable def dispersionPriorDensity (m : ℝ) (v : ℝ≥0) (φ : ℝ) : ℝ :=
-  if 0 < φ then gaussianPDFReal m v (Real.log φ) / φ else 0
-
-/-- The independent-count likelihood conditional on the sample means. -/
-noncomputable def countLikelihood {n : ℕ} (y : Fin n → ℕ) (ν : Fin n → ℝ)
-    (φ : ℝ) : ℝ := ∏ i, countMass (ν i) φ (y i)
-
-/-- Bayes' density, normalized with respect to Lebesgue measure on positive dispersions. -/
+/-- The posterior density of the dispersion: the log-normal prior density `logNormalPDFReal m v`
+times the negative-binomial likelihood `nbLikelihood y ν`, divided by its integral over all
+dispersions with respect to Lebesgue measure. -/
 noncomputable def posteriorDensity {n : ℕ} (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (m : ℝ) (v : ℝ≥0) (φ : ℝ) : ℝ :=
-  dispersionPriorDensity m v φ * countLikelihood y ν φ /
-    ∫ ψ, dispersionPriorDensity m v ψ * countLikelihood y ν ψ
+  logNormalPDFReal m v φ * nbLikelihood y ν φ /
+    ∫ ψ, logNormalPDFReal m v ψ * nbLikelihood y ν ψ
 
-/-- The part of the log likelihood depending on dispersion. -/
+/-- The pseudo log likelihood `∑ᵢ (log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) +
+yᵢ log φ)`, the part of the negative-binomial log likelihood that depends on the dispersion
+`φ`. -/
 noncomputable def pseudoLogLikelihood {n : ℕ} (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (φ : ℝ) : ℝ :=
   ∑ i, (Real.log (Real.Gamma ((y i : ℝ) + 1 / φ)) -
     Real.log (Real.Gamma (1 / φ)) -
     ((y i : ℝ) + 1 / φ) * Real.log (1 + ν i * φ) + (y i : ℝ) * Real.log φ)
 
-/-- The penalty for a posterior mode in dispersion coordinates. -/
+/-- The penalty `(log φ - m)²/(2v) + log φ` for a posterior mode in dispersion coordinates. -/
 noncomputable def dispersionPenalty (m : ℝ) (v : ℝ≥0) (φ : ℝ) : ℝ :=
   (Real.log φ - m) ^ 2 / (2 * (v : ℝ)) + Real.log φ
 
@@ -77,24 +71,16 @@ noncomputable def dispersionPenalty (m : ℝ) (v : ℝ≥0) (φ : ℝ) : ℝ :=
 def groupSamples {n K : ℕ} (k : Fin n → Fin K) (a : Fin K) : Finset (Fin n) :=
   Finset.univ.filter fun i => k i = a
 
-/-- Normalized arithmetic group mean, with group size given by `groupSamples`. -/
-noncomputable def groupMean {n K : ℕ} (y : Fin n → ℕ) (s : Fin n → ℝ)
-    (k : Fin n → Fin K) (a : Fin K) : ℝ :=
-  (∑ i ∈ groupSamples k a, (y i : ℝ) / s i) / (groupSamples k a).card
-
-/-- Plug-in marginal sample means. -/
-noncomputable def fittedMeans {n K : ℕ} (y : Fin n → ℕ) (s : Fin n → ℝ)
-    (k : Fin n → Fin K) : Fin n → ℝ :=
-  fun i => s i * groupMean y s k (k i)
-
-/-- A convention-independent empirical quantile relation. A quantile routine is an
-input: no interpolation or tie-breaking convention is prescribed here. -/
+/-- `q` is an empirical `p`-quantile of the values `z₁, …, z_G`: at least `pG` of them are at
+most `q`, and at least `(1 - p)G` of them are at least `q`. A quantile routine is an input: no
+interpolation or tie-breaking convention is prescribed here. -/
 noncomputable def IsEmpiricalQuantile {G : ℕ} (z : Fin G → ℝ) (p q : ℝ) : Prop := by
   classical
   exact p * G ≤ (Finset.univ.filter fun g => z g ≤ q).card ∧
     (1 - p) * G ≤ (Finset.univ.filter fun g => q ≤ z g).card
 
-/-- The robust IQR-based variance, using the supplied empirical quantile routine. -/
+/-- The robust variance `((Q₃ - Q₁)/1.349)²`, where `Q₁` and `Q₃` are the empirical quartiles
+given by the supplied quantile routine. -/
 noncomputable def robustVariance {G : ℕ}
     (Q : (j : ℕ) → (Fin j → ℝ) → ℝ → ℝ) (z : Fin G → ℝ) : ℝ :=
   ((Q G z (3 / 4) - Q G z (1 / 4)) / 1.349) ^ 2
@@ -122,20 +108,19 @@ noncomputable def pseudoExperiment {G n B : ℕ}
   Measure.pi fun b => Measure.pi fun g => Measure.pi fun i =>
     countLaw 1 (pseudoMeans b g i) (Real.exp m)
 
-/-- Estimated variance of an arithmetic group mean when all normalization factors are one. -/
+/-- The estimated variance `(μ + φμ²)/N` of an arithmetic group mean of `N` counts when all
+normalization factors are one. -/
 noncomputable def unnormalizedMeanVariance (μ φ : ℝ) (N : ℕ) : ℝ :=
   (μ + φ * μ ^ 2) / N
 
-/-- Two-group Wald statistic using the supplied estimated variances. -/
-noncomputable def waldStatistic (μ₁ μ₂ V₁ V₂ : ℝ) : ℝ :=
-  (μ₁ - μ₂) / Real.sqrt (V₁ + V₂)
-
-/-- Wald statistic without normalization, using the estimated dispersion. -/
+/-- The two-group Wald statistic without normalization,
+`(μ̂_a - μ̂_b)/sqrt((μ̂_a + dμ̂_a²)/N_a + (μ̂_b + dμ̂_b²)/N_b)`, where `μ̂_a` is the arithmetic mean
+of the counts in group `a`, `N_a` its size and `d` the estimated dispersion. -/
 noncomputable def twoGroupWald {n K : ℕ} (y : Fin n → ℕ)
     (k : Fin n → Fin K) (d : ℝ) (a b : Fin K) : ℝ :=
-  waldStatistic (groupMean y (fun _ => 1) k a) (groupMean y (fun _ => 1) k b)
-    (unnormalizedMeanVariance (groupMean y (fun _ => 1) k a) d (groupSamples k a).card)
-    (unnormalizedMeanVariance (groupMean y (fun _ => 1) k b) d (groupSamples k b).card)
+  waldStat (groupMeanHat y (fun _ => 1) k a) (groupMeanHat y (fun _ => 1) k b)
+    (unnormalizedMeanVariance (groupMeanHat y (fun _ => 1) k a) d (groupSamples k a).card)
+    (unnormalizedMeanVariance (groupMeanHat y (fun _ => 1) k b) d (groupSamples k b).card)
 
 /-- Local false discovery rate from an empirically fitted null density `f₀`, overall
 density `f`, and null fraction `π₀`; its interpretation requires `f t > 0`.
@@ -197,9 +182,9 @@ theorem_wanted log_normal_empirical_bayes_dispersion
       (∫ θ, θ ∂expressionLaw (μ g (k i)) (φ g)) = μ g (k i) ∧
       variance (fun θ : ℝ => θ) (expressionLaw (μ g (k i)) (φ g)) /
         (μ g (k i)) ^ 2 = φ g) ∧
-    (dispersionPrior m₀ v₀).map Real.log = gaussianReal m₀ v₀ ∧
-    dispersionPrior m₀ v₀ = volume.withDensity
-      (fun ψ => ENNReal.ofReal (dispersionPriorDensity m₀ v₀ ψ)) ∧
+    (logNormalMeasure m₀ v₀).map Real.log = gaussianReal m₀ v₀ ∧
+    logNormalMeasure m₀ v₀ = volume.withDensity
+      (fun ψ => ENNReal.ofReal (logNormalPDFReal m₀ v₀ ψ)) ∧
     IsEmpiricalQuantile z (1 / 2) mHat ∧
     (vHat : ℝ) = max (((Q G z (3 / 4) - Q G z (1 / 4)) / 1.349) ^ 2 -
       (∑ b, robustVariance Q (crudeLog (pseudo ω b))) / B) 0.01 ∧
@@ -213,18 +198,18 @@ theorem_wanted log_normal_empirical_bayes_dispersion
           pseudoLogLikelihood r ν ψ - dispersionPenalty m₀ v₀ ψ + C) ∧
     (∃ φMode : Fin G → ℝ, ∀ g,
       0 < φMode g ∧
-      IsMaxOn (posteriorDensity (y g) (fittedMeans (y g) s k) mHat vHat)
+      IsMaxOn (posteriorDensity (y g) (nuHat (y g) s k) mHat vHat)
         (Set.Ioi 0) (φMode g) ∧
-      IsMaxOn (fun ψ => pseudoLogLikelihood (y g) (fittedMeans (y g) s k) ψ -
+      IsMaxOn (fun ψ => pseudoLogLikelihood (y g) (nuHat (y g) s k) ψ -
         dispersionPenalty mHat vHat ψ) (Set.Ioi 0) (φMode g) ∧
       ((∀ i, y g i = 0) → φMode g = Real.exp (mHat - (vHat : ℝ))) ∧
       (∀ (a b : Fin K), a ≠ b → (∀ i, s i = 1) →
         twoGroupWald (y g) k (φMode g) a b =
-          (groupMean (y g) s k a - groupMean (y g) s k b) /
-            Real.sqrt ((groupMean (y g) s k a +
-              φMode g * groupMean (y g) s k a ^ 2) / (groupSamples k a).card +
-              (groupMean (y g) s k b +
-              φMode g * groupMean (y g) s k b ^ 2) / (groupSamples k b).card)) ∧
+          (groupMeanHat (y g) s k a - groupMeanHat (y g) s k b) /
+            Real.sqrt ((groupMeanHat (y g) s k a +
+              φMode g * groupMeanHat (y g) s k a ^ 2) / (groupSamples k a).card +
+              (groupMeanHat (y g) s k b +
+              φMode g * groupMeanHat (y g) s k b ^ 2) / (groupSamples k b).card)) ∧
       (∀ (a b : Fin K) (π₀ : ℝ) (f₀ f : ℝ → ℝ),
         empiricalLocalFDR π₀ f₀ f (twoGroupWald (y g) k (φMode g) a b) =
           π₀ * f₀ (twoGroupWald (y g) k (φMode g) a b) /
