@@ -655,7 +655,7 @@ Iradmusa (2010, p. 21) states, as "a new conjecture which is a generalization of
 of Albertson, Grossman and Haas, his Conjecture 1: for a graph $G$ and
 $1 \le r \le s \le \chi_\ell(G)$, where $\chi_\ell(G)$ is the list chromatic number,
 $\lambda_r(G)/r \ge \lambda_s(G)/s$, where $\lambda_t(G)$ is `lambdaMin G t`. He writes (p. 22,
-Remark 2) that "the AGH conjecture is a special case of Conjecture 1", and proves that "Conjecture 1
+Remark 2) that "the AGH conjecture is a special case of Conjecture 1", and states that "Conjecture 1
 holds when $r | s$" (Remark 1) and that "Conjecture 1 is true for at least half of the elements of
 the set" of pairs $(r, s)$ with $1 \le r \le s \le \chi_\ell(G)$ (Theorem 2). Kaul, Mudrock and
 Pelsmajer (2021, §1.1) write: "While the Partial List Coloring Conjecture is still open, some weaker
