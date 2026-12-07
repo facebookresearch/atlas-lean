@@ -18,13 +18,11 @@ $$
 
 Equivalently, $x(t + 1) = A(x(t))\, x(t)$, where $A(x)$ is the state-dependent row-stochastic averaging matrix with entries $A_{ij}(x) = |N_i(x)|^{-1}$ for $j \in N_i(x)$ and $0$ otherwise. The **interaction graph** at step $t$ is the undirected simple graph $G(t)$ on $\{1, \dots, n\}$ with edges $\{i, j\}$ whenever $i \ne j$ and $\|x_j(t) - x_i(t)\|_2 \le \varepsilon$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [DeGroot opinion dynamics](../../../Probability/not-yet-classified/part-04/de-groot/degroot-opinion.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
