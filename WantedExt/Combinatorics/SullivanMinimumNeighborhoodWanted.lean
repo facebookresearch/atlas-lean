@@ -19,6 +19,9 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.SullivanMinimumNeighborhoodWanted
 
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0172`), CC BY 4.0. -/
+
 /-- Sullivan's minimum-neighborhood conjecture: every finite nonempty simple digraph without
 loops or digons has a vertex whose first and exact second out-neighborhoods together have size at
 least twice the smaller of its first in- and out-neighborhoods. -/
