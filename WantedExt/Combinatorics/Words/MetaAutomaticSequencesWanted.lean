@@ -28,10 +28,12 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
 public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesIsKAutomaticSequenceOfDigitRecurrence
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticTwoComplexityFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticComplexityIsTheta
 public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesThueMorseQuartoComplexityTwoPow
+public import MathlibExt.Combinatorics.Words.MetaAutomaticSequencesMetaAutomaticTwoComplexityTwoPow
 
 namespace MetaMathlibExt
 
@@ -49,30 +51,6 @@ public theorem metaAutomaticOne_small : (List.range 16).map metaAutomaticOne =
     [false, true, true, false, true, false, true, false, true, false, true, false, false,
       true, false, true] := by
   simp [List.range_succ, metaAutomaticOne]
-
-/-- **Allouche–Shallit criterion for automatic sequences.** Let $A$ be a finite set,
-$U : \mathbb{N} \to A$ a sequence and $q \ge 2$ a natural number. Let $t, a, b, n_0$ be natural
-numbers, let $P$ be the set of pairs $(i, j')$ of natural numbers with $i \le t$, $j' < q^i$ and
-$(i, j') \ne (0, 0)$, and for each natural number $j$ let $f_j$ map families of elements of $A$
-indexed by the disjoint union of $\{0, 1, \dots, a + b\}$ and $P$ to $A$. Suppose that for all
-$n \ge n_0$ and $j < q^{t+1}$, $U(q^{t+1} n + j)$ is the value of $f_j$ at the family sending
-$k \in \{0, \dots, a + b\}$ to $U(n + k - a)$ and $(i, j') \in P$ to $U(q^i n + j')$, where
-$n + k - a$ is read as $0$ when it is negative. Then $U$ is $q$-automatic.
-
-The arguments $U(n - a), \dots, U(n + b)$ are truncated only when $n < a$, which is harmless
-since only large $n$ matter; the paper notes that the order of the arguments plays no role.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 2, quoting Allouche and Shallit
-(2012), Theorem 2.2 (`jis-2026-26.4.1-thm-2`). -/
-public theorem_wanted isKAutomaticSequence_of_digit_recurrence {A : Type} [Fintype A]
-    (U : ℕ → A) (q : ℕ) (hq : 2 ≤ q) (t a b n₀ : ℕ)
-    (f : ℕ → ((Fin (a + b + 1) ⊕
-      {p : ℕ × ℕ // p.1 ≤ t ∧ p.2 < q ^ p.1 ∧ p ≠ (0, 0)}) → A) → A)
-    (hf : ∀ n, n₀ ≤ n → ∀ j, j < q ^ (t + 1) →
-      U (q ^ (t + 1) * n + j) =
-        f j (Sum.elim (fun i => U (n + i - a)) (fun p => U (q ^ p.1.1 * n + p.1.2)))) :
-    IsKAutomaticSequence q U
 
 
 /-- **$\mathcal{M}_1$ as a coding of a uniform morphism fixed point.** Let $\sigma$ be the
@@ -136,19 +114,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-
-/-- **Factor complexity of $\mathcal{M}_2$ at powers of two.** Let $p(n)$ be the factor
-complexity of the meta-automatic sequence $\mathcal{M}_2$, and let $k \ge 3$. If $3 \mid k$, then
-$p(2^k) = 5 \cdot 2^{k-1} - 2$; if $3 \nmid k$, then $p(2^k) = 3 \cdot 2^k - 2$. Moreover,
-$p(2^{k+3}) = 8\, p(2^k) + 14$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 36 (`jis-2026-26.4.1-prop-36`). -/
-public theorem_wanted metaAutomaticTwo_complexity_two_pow (k : ℕ) (hk : 3 ≤ k) :
-    (3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 5 * 2 ^ (k - 1) - 2) ∧
-      (¬ 3 ∣ k → wordFactorComplexity metaAutomaticTwo (2 ^ k) = 3 * 2 ^ k - 2) ∧
-      wordFactorComplexity metaAutomaticTwo (2 ^ (k + 3)) =
-        8 * wordFactorComplexity metaAutomaticTwo (2 ^ k) + 14
 
 end
 
