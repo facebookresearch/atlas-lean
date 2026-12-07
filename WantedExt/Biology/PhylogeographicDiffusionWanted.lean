@@ -33,8 +33,7 @@ def tipLabels {L : Type*} : BranchLengthTree L → List L
   | .leaf l => [l]
   | .node _ l _ r => tipLabels l ++ tipLabels r
 
-/-- An edge joins distinct states when either directed rate is positive. For a reversible
-chain with positive frequencies, positivity in one direction implies positivity in the other. -/
+/-- An edge joins distinct states when either directed rate is positive. -/
 def rateGraph {K : ℕ} (Q : Matrix (Fin K) (Fin K) ℝ) : SimpleGraph (Fin K) where
   Adj a b := a ≠ b ∧ (0 < Q a b ∨ 0 < Q b a)
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
