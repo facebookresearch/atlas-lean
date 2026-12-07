@@ -48,6 +48,21 @@ example : ((8, 0) : ℤ × ℤ) ∉ tower 4 := by
   obtain ⟨k, hk⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub 8 0 16).mp h
   omega
 
+/-- The nonzero pair `(7,7)` satisfies the congruence at every stage. -/
+example : ((7, 7) : ℤ × ℤ) ∈ common := by
+  apply Algebra.mem_iInf.mpr
+  intro n
+  change ((7 : ℤ) : ZMod (2 ^ n)) = ((7 : ℤ) : ZMod (2 ^ n))
+  rfl
+
+/-- Membership in the actual intersection would force equality of the two residues modulo 16. -/
+example : ((8, 0) : ℤ × ℤ) ∉ common := by
+  intro h
+  have hfour : ((8, 0) : ℤ × ℤ) ∈ tower 4 := Algebra.mem_iInf.mp h 4
+  change ((8 : ℤ) : ZMod 16) = ((0 : ℤ) : ZMod 16) at hfour
+  obtain ⟨k, hk⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub 8 0 16).mp hfour
+  omega
+
 private def source : ℚ ⊗[ℤ] tower 3 := (1 / 8 : ℚ) ⊗ₜ[ℤ] ⟨(8, 0), eight_congruent⟩
 
 private def marker : ℚ ⊗[ℤ] (ℤ × ℤ) := (1 : ℚ) ⊗ₜ[ℤ] ((1, 0) : ℤ × ℤ)
