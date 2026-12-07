@@ -7,4 +7,5 @@ by mean shear stress. Behaviour found only in simulations is described as such a
 
 - [Three-node network model of blood flow with hematocrit transport](three-node-network-model-of-hematocrit-transport.md)
 - [Least-squares estimation of microvascular network flows from incomplete boundary data](least-squares-estimation-of-network-flows-with-incomplete-boundary-data.md)
+- [Mean-shear-stress adaptation model for two parallel vessels](model.md)
 - [Mean-shear-stress radius adaptation in a parallel two-vessel loop](mean-shear-stress-radius-adaptation-in-a-two-vessel-loop.md)

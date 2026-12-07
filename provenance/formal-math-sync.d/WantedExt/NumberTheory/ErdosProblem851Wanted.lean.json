@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosProblem851Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd8362ceb1e058063a611d668b7ed21055aa521c0cb03a4d5b4c1837175f0f0c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Neutral bold titles; claims attributed to their sources and labelled unrefereed (Atlas verdict-title audit, #24731). Also: cite Romanoff's 1934 paper and quote the page's single question (citation fixes following #24852)", "upstream_sha256": "efee76e4310b414640d6917d27d97c10d331fd039cc298511f4f6f324d1c6ed6"}
+  ]
+}
