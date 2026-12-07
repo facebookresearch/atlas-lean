@@ -22,8 +22,8 @@ namespace WantedExt.Physics
 velocity `v e₁`. Its charge is nonzero, its mass, entry speed and slab length are positive,
 and the screen is a nonnegative distance `h` beyond the slab. The electric field `E` is signed.
 The electric position `x` has velocity `u` on nonnegative times; `u` is right-continuous at
-entry and continuous across the exit, has acceleration `(q E / m) e₂` before the exit time `τ`, and zero acceleration
-afterwards. Acceleration is specified on open intervals, allowing jumps at sharp field edges.
+entry and continuous across the exit, has acceleration `(q E / m) e₂` before the exit time
+`τ`, and zero acceleration afterwards. Acceleration is specified on open intervals, allowing jumps at sharp field edges.
 The exit condition is `x τ 0 = ℓ`; the conclusions also establish the slab traversal time.
 
 In the slab, `x₂ = q E x₁² / (2 m v²)`, `x₃ = 0` and `u₁ = v`. The entry is the vertex
