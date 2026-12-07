@@ -1,4 +1,4 @@
-# Labeled bond percolation
+# Independent bond percolation with separate edge labels
 
 ## Labelled Bond Percolation
 
