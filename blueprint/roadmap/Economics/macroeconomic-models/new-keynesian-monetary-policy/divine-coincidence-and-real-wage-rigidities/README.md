@@ -6,7 +6,7 @@ coincidence"); with partially adjusting real wages, $w = \gamma w_{-1} + (1-\gam
 
 $$[y_2 - y_1 + \delta] = \Theta[y_2 - y_1 + \delta]_{-1} + \Theta(1-\alpha)[\Delta m + (1+\varphi)^{-1}\Delta\xi]$$
 
-where $\Theta = \gamma\alpha / (\alpha + (1 - \gamma)(1 + \varphi))$ (strictly positive when $\gamma\alpha > 0$), so the gap moves with supply and preference shocks whenever $\gamma\alpha > 0$.
+where $\Theta = \gamma\alpha / (\gamma\alpha + (1 - \gamma)(1 + \varphi))$ (strictly positive when $\gamma\alpha > 0$), so the gap moves with supply and preference shocks whenever $\gamma\alpha > 0$.
 
 ## Idea
 
