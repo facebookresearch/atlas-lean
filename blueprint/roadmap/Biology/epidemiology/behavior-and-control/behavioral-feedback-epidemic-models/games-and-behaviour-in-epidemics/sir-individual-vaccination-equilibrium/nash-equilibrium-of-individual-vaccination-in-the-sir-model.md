@@ -1,6 +1,6 @@
 # Nash equilibrium of individual vaccination in the SIR model
 
-**Setting.** Use the SIR model with vaccination measure $dU$, infection cost $r_I$, vaccination cost $r_V$, and individual mixed strategies $\varphi_V$ from [optimal individual vaccination timing](optimal-individual-vaccination-timing-in-the-sir-model.md). Identical individuals aggregate consistently with the population when
+**Setting.** Use the SIR model with vaccination measure $dU$, infection cost $r_I$, vaccination cost $r_V$, and individual mixed strategies $\varphi_V$ from [optimal individual vaccination timing](optimal-individual-vaccination-at-unbounded-rate.md). Identical individuals aggregate consistently with the population when
 
 $$
 dU(t) = \frac{d\varphi_V(t)}{1 - \varphi_V(t)}\,S(t).
@@ -28,7 +28,8 @@ $$
 
 ## Depends on
 
-- [Optimal individual vaccination timing in the SIR model](optimal-individual-vaccination-timing-in-the-sir-model.md)
+- [Optimal individual vaccination at unbounded rate](optimal-individual-vaccination-at-unbounded-rate.md)
+- [Optimal individual vaccination at bounded rate](optimal-individual-vaccination-at-bounded-rate.md)
 
 ## Expansion
 
