@@ -30,9 +30,9 @@ equation `ṗ_k = (f_k(P) - f̄) p_k`, that the part of the change in mean fitne
 frequencies is the variance in fitness, `∑_k ṗ_k f_k(P(t)) = Var(f) ≥ 0`, and that, when every
 `s ↦ f_k(P(s))` is differentiable at `t`, the mean fitness changes at the rate
 `Var(f) + ∑_k p_k d/dt f_k(P(t))`, which is `Var(f)` exactly when the second (environmental) term
-vanishes, as it does for constant fitnesses. This is the reading of Fisher's fundamental theorem of
-natural selection that Baez (2021, Section 2) attributes to Price, Ewens and Edwards: only the part
-of the change in mean fitness due to the changing frequencies equals the variance.
+vanishes. This is the reading of Fisher's fundamental theorem of natural selection that Baez
+(2021, Section 2) attributes to Price, Ewens and Edwards: only the part of the change in mean
+fitness due to the changing frequencies equals the variance.
 
 ## Implementation notes
 
@@ -112,17 +112,17 @@ positive and the densities solve the Lotka–Volterra equations `d P_k / dt = f_
 is the variance in fitness, `∑_k ṗ_k f_k(P(t)) = Var(f)`, and `Var(f) ≥ 0`; and when every
 `s ↦ f_k(P(s))` is differentiable at `t`, with derivative `g_k`, the mean fitness has the
 derivative `Var(f) + ∑_k p_k g_k` at `t`, which equals `Var(f)` exactly when the second
-(environmental) term `∑_k p_k g_k` vanishes, as it does when the fitnesses are constant.
+(environmental) term `∑_k p_k g_k` vanishes.
 
 Source's version: Baez's Theorem 1 states, for positive real-valued functions `P_i(t)` obeying
 the Lotka–Volterra equations `dP_i/dt = f_i(P_1, …, P_n) P_i` for some continuous functions
 `f_i : [0, ∞)^n → ℝ`, that `∑_i ṗ_i f_i(P_1(t), …, P_n(t)) = Var(f)`; its proof derives the
 replicator equation (6); Equation (5) writes `df̄/dt` as the sum of this term and
-`∑_i p_i d/dt f_i(P_1(t), …, P_n(t))`; and the text after the proof notes that the second term
-vanishes, for example, when the fitness functions are constant, and then `df̄/dt = Var(f)`.
+`∑_i p_i d/dt f_i(P_1(t), …, P_n(t))`; and the text after the proof notes that when the second
+term vanishes, `df̄/dt = Var(f)`.
 
 Source: J. C. Baez, "The fundamental theorem of natural selection", Entropy 23 (2021) 1436,
-Section 2, Theorem 1 and Equations (5)–(6). -/
+Section 2, Theorem 1 and Equations (5)–(6); `Var(f) ≥ 0` is derived here. -/
 theorem lotkaVolterra_replicator_partial_change [Nonempty ι] (f : (ι → ℝ) → ι → ℝ)
     (P : ℝ → ι → ℝ) (t : ℝ) (hpos : ∀ k, 0 < P t k)
     (hP : ∀ k, HasDerivAt (fun s => P s k) (f (P t) k * P t k) t) :
