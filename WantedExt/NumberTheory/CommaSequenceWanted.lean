@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.CommaSequence
 public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
 public import MathlibExt.NumberTheory.Digits.CommaDangerIntervalCount
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
+public import MathlibExt.NumberTheory.CommaSequenceCommaTerminatingIffNoCycle
 
 namespace MetaMathlibExt
 
@@ -43,16 +44,6 @@ Proposition 8 (`jis-2025-25.5.5-prop-8`). -/
 public theorem_wanted commaIntervalStep_eventually_periodic (b : ℕ) (hb : 2 ≤ b) :
     ∃ L, 0 < L ∧ ∃ K, ∀ d u u' k k₂, 1 ≤ d → d < b → 0 < u → u ≤ b ^ 2 → K ≤ k → K ≤ k₂ →
       k % L = k₂ % L → (commaIntervalStep b d u k u' ↔ commaIntervalStep b d u k₂ u')
-
-/-- For `b ≥ 2`, all base-`b` comma sequences with positive initial values terminate if and only if
-`G_b'` has no cycle.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Proposition 11 (`jis-2025-25.5.5-prop-11`). -/
-public theorem_wanted commaTerminating_iff_no_cycle (b : ℕ) (hb : 2 ≤ b) :
-    (∀ v, 0 < v → IsCommaTerminating b v) ↔
-      ¬ ∃ x, Relation.TransGen (commaReducedGraphEdge b) x x
 
 /-- For `b ≥ 2`, if no vertex `(d, u, 0)` of `G_b'` lies on a cycle, all base-`b` comma sequences
 with positive initial values terminate.
