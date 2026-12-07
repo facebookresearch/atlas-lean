@@ -23,14 +23,6 @@ as in Example 1.5(a) of the source, and its iterates are $\mathbb{H}^{\mathbb{H}
 $\mathbb{H}^{\mathbb{H}^{\mathbb{H}}}$ with oracle $\mathbb{H}^{\mathbb{H}}$. A set is semidecidable by a BSS machine with oracle $\mathbb{H}$ exactly when it is BSS many-one reducible to $\mathbb{H}^{\mathbb{H}}$
 (Cucker).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Gärtner and M. Ziegler, "Real analytic machines and degrees", *Logical Methods in Computer Science* 7(3), paper 11, 2011, doi:10.2168/LMCS-7(3:11)2011; read in arXiv:1006.0398v3: Section 1.4 (BSS machines and Definition 1.2), Section 1.5 (the arithmetical hierarchy for BSS machines, Fact 1.3, with the iterated halting problem), and Example 1.5(a) (the halting problem of constant-free machines).
