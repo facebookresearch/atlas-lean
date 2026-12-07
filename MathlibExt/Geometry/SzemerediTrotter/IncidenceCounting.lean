@@ -27,8 +27,8 @@ line are listed in increasing order and consecutive points are joined, which giv
 number of incidences is at most the number of joined pairs plus the number of lines
 (`incidences_le_consecutivePairs_add_lines`, `incidence_card_le_edge_card_add`, and for lines of an
 affine space `affine_incidence_card_le_edge_card_add`). Two lines spanned by pairs of points that
-share two distinct points are equal (`line_eq_of_two_points`). The file also contains `edge_le_mul_rpow`, which turns `e ^ 3 ≤ p ^ 2 * l ^ 2` into
-`e ≤ p ^ (2 / 3) * l ^ (2 / 3)`.
+share two distinct points are equal (`line_eq_of_two_points`). The file also contains
+`edge_le_mul_rpow`, which turns `e ^ 3 ≤ p ^ 2 * l ^ 2` into `e ≤ p ^ (2 / 3) * l ^ (2 / 3)`.
 -/
 
 @[expose] public section
@@ -40,19 +40,21 @@ section
 namespace IncidenceAlgebra
 universe u
 
-/-- An ordered list of points contributes one edge per consecutive pair. -/
+/-- A list of `m` points has `m - 1` consecutive pairs (natural subtraction, so none for the empty
+list): `(points.zip (points.drop 1)).length = points.length - 1`. -/
 theorem consecutivePairs_length {Point : Type u} (points : List Point) :
     (points.zip (points.drop 1)).length = points.length - 1 := by
   rw [List.length_zip, List.length_drop]
   exact Nat.min_eq_right (Nat.sub_le _ _)
 
-/-- The points on one line contribute at most one more incidence than edge. -/
+/-- A list of points has at most one more entry than it has consecutive pairs:
+`points.length ≤ (points.zip (points.drop 1)).length + 1`. -/
 theorem points_le_consecutivePairs_add_one {Point : Type u} (points : List Point) :
     points.length ≤ (points.zip (points.drop 1)).length + 1 := by
   rw [consecutivePairs_length]
   omega
 
-/-- Consecutive pairs of distinct listed points do not repeat. -/
+/-- In a list without repeated points, the consecutive pairs are pairwise distinct. -/
 theorem consecutivePairs_nodup {Point : Type u} {points : List Point}
     (hpoints : points.Nodup) : (points.zip (points.drop 1)).Nodup := by
   induction points with
@@ -66,7 +68,8 @@ theorem consecutivePairs_nodup {Point : Type u} {points : List Point}
       apply List.nodup_cons.mpr
       exact ⟨fun h => hp (List.of_mem_zip h).1, ih htail⟩
 
-/-- Every consecutive pair has distinct endpoints in the original list. -/
+/-- In a list without repeated points, both endpoints of a consecutive pair occur in the list and
+are distinct. (In `[0, 0]` the consecutive pair has equal endpoints.) -/
 theorem consecutivePairs_endpoints {Point : Type u} {points : List Point} {p q : Point}
     (hpoints : points.Nodup) (hpair : (p, q) ∈ points.zip (points.drop 1)) :
     p ∈ points ∧ q ∈ points ∧ p ≠ q := by
@@ -85,7 +88,8 @@ theorem consecutivePairs_endpoints {Point : Type u} {points : List Point} {p q :
       · obtain ⟨hp, hq, hpq⟩ := ih htail hrest
         exact ⟨List.mem_cons_of_mem _ hp, List.mem_cons_of_mem _ hq, hpq⟩
 
-/-- Consecutive pairs inherit any strict order respected by the point list. -/
+/-- If the list is pairwise ordered by `rel` (earlier entries are `rel`-related to later ones),
+every consecutive pair `(p, q)` satisfies `rel p q`. -/
 theorem consecutivePairs_ordered {Point : Type u} {rel : Point → Point → Prop}
     {points : List Point} {p q : Point} (hpoints : points.Pairwise rel)
     (hpair : (p, q) ∈ points.zip (points.drop 1)) : rel p q := by
@@ -102,7 +106,10 @@ theorem consecutivePairs_ordered {Point : Type u} {rel : Point → Point → Pro
         exact hfirst _ List.mem_cons_self
       · exact ih htail hrest
 
-/-- No listed point lies strictly between the endpoints of a consecutive pair. -/
+/-- If the list is pairwise ordered by an asymmetric relation `rel` (the relation used for
+betweenness), no listed point `w` lies strictly between the endpoints of a consecutive pair
+`(p, q)`, that is, `rel p w` and `rel w q` do not both hold. (In `[0, 2, 1]` for the usual order,
+`0` and `2` are consecutive although `1` lies between them; this list is not ordered by `<`.) -/
 theorem consecutivePairs_no_between {Point : Type u} {rel : Point → Point → Prop}
     (hasymm : ∀ {a b}, rel a b → ¬ rel b a)
     {points : List Point} {p q w : Point} (hpoints : points.Pairwise rel)
@@ -128,7 +135,9 @@ theorem consecutivePairs_no_between {Point : Type u} {rel : Point → Point → 
         · exact hasymm hpw (hfirst _ (List.of_mem_zip hrest).1)
         exact ih htail hrest hw
 
-/-- Count all incidences by listing the points on each line separately. -/
+/-- For a list of point lists, one per line, the sum of the lengths of the lists is at most the
+total number of consecutive pairs, counted with multiplicity over all lists, plus the number of
+lists. -/
 theorem incidences_le_consecutivePairs_add_lines {Point : Type u}
     (lines : List (List Point)) :
     lines.flatten.length ≤
@@ -140,7 +149,10 @@ theorem incidences_le_consecutivePairs_add_lines {Point : Type u}
     have h := points_le_consecutivePairs_add_one points
     omega
 
-/-- If distinct lines share at most one point, all their consecutive pairs are distinct. -/
+/-- If every point list has no repeated points and any two different lists in `lines` share at most
+one point (`hmeets`), the consecutive pairs of all the lists together, listed with multiplicity,
+have no repeats. Both hypotheses are needed: the single list `[0, 1, 0, 1]` has the pair `(0, 1)`
+twice. -/
 theorem allConsecutivePairs_nodup {Point : Type u} {lines : List (List Point)}
     (hpoints : ∀ points ∈ lines, List.Nodup points)
     (hmeets : lines.Pairwise fun first second =>
@@ -182,7 +194,8 @@ theorem line_eq_of_two_points {k V P : Type*} [DivisionRing k] [AddCommGroup V]
   exact (affineSpan_pair_eq_of_mem_of_mem_of_ne hp₁ hq₁ hpq).symm.trans
     (affineSpan_pair_eq_of_mem_of_mem_of_ne hp₂ hq₂ hpq)
 
-/-- Turn the cubic edge estimate in the crossing-number argument into a real-power bound. -/
+/-- For nonnegative reals `e, p, l`: if `e ^ 3 ≤ p ^ 2 * l ^ 2` then
+`e ≤ p ^ (2 / 3) * l ^ (2 / 3)`. This turns a cubic edge estimate into a bound by real powers. -/
 theorem edge_le_mul_rpow {e p l : ℝ} (he : 0 ≤ e) (hp : 0 ≤ p) (hl : 0 ≤ l)
     (h : e ^ (3 : ℕ) ≤ p ^ (2 : ℕ) * l ^ (2 : ℕ)) :
     e ≤ p ^ (2 / 3 : ℝ) * l ^ (2 / 3 : ℝ) := by
@@ -218,7 +231,9 @@ variable {Point Line : Type*} [LinearOrder Point]
 variable (P : Finset Point) (L : Finset Line) (onLine : Point → Line → Prop)
 variable [DecidableRel onLine]
 
-/-- Every line uses the same point order, so an undirected edge has one orientation. -/
+/-- The list of the points of `P` incident to the line `ℓ` (those `p` with `onLine p ℓ`), sorted in
+increasing order. All lines use the same order, so a consecutive pair has one orientation and an
+undirected edge of the incidence graph is counted once. -/
 def pointsOn (ℓ : Line) : List Point := (P.filter fun p => onLine p ℓ).sort
 
 private theorem mem_pointsOn {ℓ : Line} {p : Point} :
@@ -312,13 +327,18 @@ private theorem incidenceGraph_edgeSet :
   exact (ne_of_lt (orderedEdges_lt P L onLine (List.mem_toFinset.mp hpq)))
     (Sym2.mk_isDiag_iff.mp hdiag)
 
-/-- Finite incidences are bounded by the number of graph edges plus the number of lines. -/
-theorem incidence_card_le_edge_card_add [DecidableEq Line] [Fintype Point]
+/-- If distinct lines of `L` share at most one point of the ambient point type (`hmeets`), the
+number of incidences between `P` and `L` is at most the number of edges of the incidence graph
+(consecutive points of `P` on each line) plus the number of lines. Without `hmeets` the bound
+fails: for the ordered points `0 < 1 < 2` and two lines incident to `{0, 1}` and to `{0, 1, 2}`
+there are five incidences but only two edges and two lines. -/
+theorem incidence_card_le_edge_card_add [Fintype Point]
     (hmeets : ∀ ℓ ∈ L, ∀ m ∈ L, ℓ ≠ m →
       ∀ p q, onLine p ℓ → onLine q ℓ → onLine p m → onLine q m → p = q)
     [DecidableRel (incidenceGraph P L onLine).Adj] :
     ((P.product L).filter (fun x => onLine x.1 x.2)).card ≤
       (incidenceGraph P L onLine).edgeFinset.card + L.card := by
+  classical
   have hedge : (incidenceGraph P L onLine).edgeFinset = unorderedEdges P L onLine := by
     apply Finset.coe_injective
     rw [SimpleGraph.coe_edgeFinset, incidenceGraph_edgeSet]
@@ -344,7 +364,11 @@ section Affine
 variable {k V : Type*} [DivisionRing k] [AddCommGroup V] [Module k V]
 
 open Classical in
-/-- Specialize the edge bound to affine lines, with the graph on exactly the given points. -/
+/-- For a finite set `P` of points of an affine space and a finite family `L` of lines spanned by
+pairs of points, the number of incidences is at most the number of edges of the incidence graph
+on `P` (consecutive points of `P` on each line, for a fixed linear order on `P`) plus the number
+of lines. The intersection hypothesis of the abstract bound holds because two distinct such lines
+share at most one point (`line_eq_of_two_points`); the ambient space need not be finite. -/
 theorem affine_incidence_card_le_edge_card_add
     (P : Finset V) (L : Finset (AffineSubspace k V)) [LinearOrder ↥P]
     (hline : ∀ ℓ ∈ L, ∃ a b : V, ℓ = affineSpan k ({a, b} : Set V)) :

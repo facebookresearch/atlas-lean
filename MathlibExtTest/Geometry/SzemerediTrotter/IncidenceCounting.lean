@@ -22,4 +22,19 @@ example {e p l : ℝ} (he : 0 ≤ e) (hp : 0 ≤ p) (hl : 0 ≤ l)
     e ≤ p ^ (2 / 3 : ℝ) * l ^ (2 / 3 : ℝ) :=
   IncidenceAlgebra.edge_le_mul_rpow he hp hl h
 
+/-- Three points `0 < 1 < 2` on one line, listed in increasing order. -/
+example :
+    IncidenceAlgebra.pointsOn (Finset.range 3) (fun (_ : ℕ) (_ : Unit) => True) () = [0, 1, 2] := by
+  simp [IncidenceAlgebra.pointsOn, Finset.sort_range, List.range_succ]
+
+/-- The incidence graph of three points on one line joins consecutive points only. -/
+example :
+    let G := IncidenceAlgebra.incidenceGraph (Finset.range 3) ({()} : Finset Unit)
+      (fun (_ : ℕ) (_ : Unit) => True)
+    G.Adj 0 1 ∧ G.Adj 1 2 ∧ ¬ G.Adj 0 2 := by
+  intro G
+  simp [G, IncidenceAlgebra.incidenceGraph, IncidenceAlgebra.unorderedEdges,
+    IncidenceAlgebra.orderedEdges, IncidenceAlgebra.pointsOn, Finset.sort_range,
+    List.range_succ]
+
 end MathlibExt.Geometry.SzemerediTrotter
