@@ -54,10 +54,9 @@ the new special buyer's CDF in addition to `b`, not a probability mass. Both spe
 are probability measures.
 
 Source: Jin, Lu, Qi, Tang and Xiao, "Tight approximation ratio of anonymous pricing",
-arXiv:1811.00763v1, proof of Lemma 6 (the feasibility step, Appendix C.1). The proof there assumes
-`∂₊r_k(0) ≤ 1 + r₀(0)`; for a concave curve this implies the chord bound
-`(rr k a - rr k 0)/a ≤ 1 + b` assumed here. Only this receipt comparison at one finite price is
-proved, not that the optimal auction's revenue is unchanged by the chop. -/
+arXiv:1811.00763v1, proof of Lemma 6 (the feasibility step, Appendix C.1). This theorem assumes the
+chord bound directly. Only this receipt comparison at one finite price is proved, not that the
+optimal auction's revenue is unchanged by the chop. -/
 theorem integral_anonymousReceipt_cons_chop_le {n : ℕ} (μ₀ ν₀ : Measure ℝ)
     [IsProbabilityMeasure μ₀] [IsProbabilityMeasure ν₀] {rr : Fin n → ℝ → ℝ} {b : ℝ}
     (hb : 0 ≤ b) (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i))
@@ -116,11 +115,10 @@ the original instance earns at most `1` at every price `p > 1`, then so does the
 and the chopped curve `chop (rr k) a`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, "Tight approximation ratio of anonymous pricing",
-arXiv:1811.00763v1, proof of Lemma 6, the feasibility part for finite prices `p ∈ (1, ∞)` (the
-paper also covers `p = ∞`), with the chord condition, which the paper's `∂₊r_k(0) ≤ 1 + r₀(0)`
-implies for concave curves. Lemma 6 itself (a worst-case instance with `∂₊rᵢ(0) > 1 + r₀(0)`
-exists) is not proved here, nor that the optimal auction's revenue is unchanged, nor that a finite
-price attains or approaches `1`. -/
+arXiv:1811.00763v1, proof of Lemma 6, the feasibility step. Here the chord bound is a hypothesis and
+the conclusion covers only finite prices `p > 1`. Lemma 6 itself (a worst-case instance with
+`∂₊rᵢ(0) > 1 + r₀(0)` exists) is not proved here, nor that the optimal auction's revenue is
+unchanged, nor that a finite price attains or approaches `1`. -/
 theorem integral_anonymousReceipt_cons_chop_le_one {n : ℕ} (μ₀ ν₀ : Measure ℝ)
     [IsProbabilityMeasure μ₀] [IsProbabilityMeasure ν₀] {rr : Fin n → ℝ → ℝ} {b : ℝ}
     (hb : 0 ≤ b) (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i))
