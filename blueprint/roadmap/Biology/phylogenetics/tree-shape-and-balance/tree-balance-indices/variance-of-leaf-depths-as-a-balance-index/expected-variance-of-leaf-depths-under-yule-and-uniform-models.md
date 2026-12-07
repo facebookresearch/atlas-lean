@@ -20,7 +20,12 @@ Under the Yule model the mean depth $E_Y(S_n)/n = 2H_n - 2$ and the depth varian
 
 ## Depends on
 
-- [Extremal trees for the variance of leaf depths](extremal-trees-for-the-variance-of-leaf-depths.md)
+- [The comb maximizes the variance of leaf depths](the-comb-maximizes-the-variance-of-leaf-depths.md)
+- [Equal-depth trees have minimum variance zero](equal-depth-trees-have-minimum-variance-zero.md)
+- [B_n minimizes the variance for n ≤ 183, not 184](b-n-minimizes-the-variance-for-n-183-not-184.md)
+- [B_n is almost never a minimizer of the variance](b-n-is-almost-never-a-minimizer-of-the-variance.md)
+- [Types of the bifurcating variance minimizers](types-of-the-bifurcating-variance-minimizers.md)
+- [An O(n log n) algorithm for the minimum variance](an-o-n-log-n-algorithm-for-the-minimum-variance.md)
 - [Schröder's count of rooted binary phylogenetic trees](../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-rooted-binary-tree.md)
 
 ## Expansion

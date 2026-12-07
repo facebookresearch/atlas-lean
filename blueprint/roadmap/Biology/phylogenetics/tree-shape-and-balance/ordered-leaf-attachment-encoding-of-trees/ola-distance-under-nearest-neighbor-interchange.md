@@ -12,7 +12,10 @@ In the worst case, however, a single NNI move can change $n-2$ of the $n-1$ entr
 
 ## Depends on
 
-- [Ordered leaf attachment bijection](ordered-leaf-attachment-bijection.md)
+- [OLA encoding is a bijection onto bounded codes](ola-encoding-is-a-bijection-onto-bounded-codes.md)
+- [OLA encoding and decoding run in linear time](ola-encoding-and-decoding-run-in-linear-time.md)
+- [OLA code is stable under last-leaf deletion](ola-code-is-stable-under-last-leaf-deletion.md)
+- [Gibbs walk on OLA codes mixes in n log n steps](gibbs-walk-on-ola-codes-mixes-in-n-log-n-steps.md)
 
 ## Expansion
 
