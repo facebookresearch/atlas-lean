@@ -25017,6 +25017,7 @@
   "WantedExt/ComputerScience/MoserTardosWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Moser-Tardos Algorithmic Local Lemma"},
   "WantedExt/ComputerScience/MultiTargetPreimageGamesWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/MultiaccuratePredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Multicalibration and Multiaccuracy"},
+  "WantedExt/ComputerScience/NeuralNetworkControlSystemsWanted": {"to": "ComputerScience/machine-learning", "title": "Neural-network control systems"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/OmnipredictorsWanted": {"to": "ComputerScience/machine-learning", "title": "Outcome Indistinguishability and Omniprediction"},
   "WantedExt/ComputerScience/OnlineNormalizerWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "The online normalizer computes the softmax normalizer"},
