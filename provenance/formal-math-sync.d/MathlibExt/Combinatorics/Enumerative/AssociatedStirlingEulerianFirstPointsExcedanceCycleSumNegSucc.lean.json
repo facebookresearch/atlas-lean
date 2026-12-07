@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7b64cdb38d80b365304fea8c1a4178f08bb680251a3f58f35c791ea8d833bb1", "rationale": "Moved `FirstPointsInDistinctCycles` from WantedExt/Combinatorics/Enumerative/AssociatedStirlingEulerianWanted.lean when `firstPoints_excedance_cycle_sum_neg_succ` was proved, preserving their names, definitions and statements."}
+  ]
+}
