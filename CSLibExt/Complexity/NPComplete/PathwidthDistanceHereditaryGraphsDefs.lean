@@ -63,8 +63,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathwidthDistanceHereditaryGraphs
 open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
   (PathwidthChordalGraphsInstance Graph PathwidthChordalGraphsFeasible)
 
-/-- `G` is distance-hereditary: every connected induced subgraph `G[S]` preserves distances. This
-is `PathwidthBipartiteDistanceHereditary.IsDistanceHereditary` on `Fin n`. -/
+/-- `G` is distance-hereditary (Howorka 1977): every connected induced subgraph `G[S]`
+preserves distances. This is `PathwidthBipartiteDistanceHereditary.IsDistanceHereditary`
+on `Fin n`. -/
 abbrev IsDistanceHereditary {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
   PathwidthBipartiteDistanceHereditary.IsDistanceHereditary G
 

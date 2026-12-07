@@ -65,10 +65,13 @@ set. -/
 def IsSplitGraph {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ S : Set V, G.IsClique S ∧ G.IsIndepSet Sᶜ
 
-/-- On `Fin n` the split graphs of `DominatingSetSplitGraphs`, given by a `Finset` clique, are
-exactly these: every set of vertices of `Fin n` is finite. -/
+/-- A simple graph on `Fin n` is a split graph in the sense of
+`SteinerTreeSplitGraphs.IsSplitGraph` (some set of vertices is a clique and its complement
+is independent) exactly when it is one in the sense of
+`DominatingSetSplitGraphs.IsSplitGraph`, where the clique is a `Finset`. Derived here. -/
 theorem isSplitGraph_iff_dominatingSetSplitGraphs {n : ℕ} (G : SimpleGraph (Fin n)) :
     IsSplitGraph G ↔ DominatingSetSplitGraphs.IsSplitGraph G := by
+  -- Every set of vertices of `Fin n` is finite, so a clique set is a `Finset` clique.
   classical
   constructor
   · rintro ⟨S, hc, hi⟩

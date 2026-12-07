@@ -90,11 +90,13 @@ def TreewidthAtMost {V : Type*} [Finite V] (G : SimpleGraph V) (K : ℕ) : Prop 
 def TreewidthFeasible (i : TreewidthInstance) : Prop :=
   TreewidthAtMost (Graph i) i.2.2
 
-/-- A tree decomposition in the sense of `IsTreeDecomposition` is a tree decomposition in the
-sense of `SimpleGraph.TreeDecomposition`, with the same bags: connected occurrence subtrees give
-the coherence condition (T3), since a tree has one path between two nodes. -/
+/-- If a graph on a finite vertex type has treewidth at most `K` in the sense of
+`TreewidthAtMost`, it has treewidth at most `K` in the sense of
+`SimpleGraph.HasTreewidthAtMost`. Derived here. -/
 theorem hasTreewidthAtMost_of_treewidthAtMost {V : Type} [Finite V] {G : SimpleGraph V}
     {K : ℕ} (h : TreewidthAtMost G K) : G.HasTreewidthAtMost K := by
+  -- The bags carry over unchanged; connected occurrence subtrees give the coherence condition
+  -- (T3), since a tree has one path between two nodes.
   obtain ⟨N, T, β, ⟨hT, hcov, hedge, hconn⟩, hcard⟩ := h
   refine ⟨{
       ι := Fin N
@@ -123,11 +125,13 @@ theorem hasTreewidthAtMost_of_treewidthAtMost {V : Type} [Finite V] {G : SimpleG
     simp only [Set.encard_coe_eq_coe_finsetCard]
     exact_mod_cast hcard x
 
-/-- A `SimpleGraph.TreeDecomposition` of a finite graph gives an `IsTreeDecomposition` of the
-same width: number its finitely many nodes by `Fin N` and turn its bags into finsets; (T3) makes
-the nodes whose bags contain a vertex a connected subtree. -/
+/-- If a graph on a finite vertex type has treewidth at most `K` in the sense of
+`SimpleGraph.HasTreewidthAtMost`, it has treewidth at most `K` in the sense of
+`TreewidthAtMost`. Derived here. -/
 theorem treewidthAtMost_of_hasTreewidthAtMost {V : Type} [Finite V] {G : SimpleGraph V}
     {K : ℕ} (h : G.HasTreewidthAtMost K) : TreewidthAtMost G K := by
+  -- Number the finitely many nodes by `Fin N` and turn the bags into finsets; (T3) makes the
+  -- nodes whose bags contain a vertex a connected subtree.
   classical
   obtain ⟨D, hD⟩ := h
   have := D.finite
@@ -164,14 +168,14 @@ theorem treewidthAtMost_of_hasTreewidthAtMost {V : Type} [Finite V] {G : SimpleG
     rw [← (D.bag (e.symm x)).toFinite.coe_toFinset, Set.encard_coe_eq_coe_finsetCard] at h
     exact_mod_cast h
 
-/-- `TreewidthAtMost` is `SimpleGraph.HasTreewidthAtMost` for graphs on a finite vertex type, so
-results about either transfer to the other. -/
+/-- For a graph on a finite vertex type, `TreewidthAtMost G K` holds exactly when
+`G.HasTreewidthAtMost K`. Derived here. -/
 theorem treewidthAtMost_iff {V : Type} [Finite V] (G : SimpleGraph V) (K : ℕ) :
     TreewidthAtMost G K ↔ G.HasTreewidthAtMost K :=
   ⟨hasTreewidthAtMost_of_treewidthAtMost, treewidthAtMost_of_hasTreewidthAtMost⟩
 
-/-- The graph of the instance has treewidth at most `K` in the sense of
-`SimpleGraph.HasTreewidthAtMost`. -/
+/-- An instance `(n, E, K)` of TREEWIDTH is feasible exactly when its graph has treewidth at
+most `K` in the sense of `SimpleGraph.HasTreewidthAtMost`. Derived here. -/
 theorem treewidthFeasible_iff (i : TreewidthInstance) :
     TreewidthFeasible i ↔ (Graph i).HasTreewidthAtMost i.2.2 :=
   treewidthAtMost_iff _ _

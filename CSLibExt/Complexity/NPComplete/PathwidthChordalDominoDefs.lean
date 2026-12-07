@@ -61,8 +61,8 @@ open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
   (PathwidthChordalGraphsInstance Graph)
 
 /-- Well-formedness of an instance: a well-formed instance of `PathwidthChordalGraphsDefs` (a
-simple edge list, a chordal graph, `0 < K`) in which every vertex lies in at most two maximal
-cliques. -/
+simple edge list, a chordal graph, `0 < K`) in which every vertex lies in at most two
+maximal cliques, that is, a chordal domino (Kloks, Kratsch and Müller 1995). -/
 def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=
   PathwidthChordalGraphs.WellFormed i ∧
     ∀ v : Fin i.1, {s : Set (Fin i.1) | Maximal (Graph i).IsClique s ∧ v ∈ s}.ncard ≤ 2

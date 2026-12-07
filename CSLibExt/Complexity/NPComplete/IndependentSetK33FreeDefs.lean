@@ -70,9 +70,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetK33Free
 open TriangleFreeIndependentSet (TriangleFreeIndependentSetInstance Graph
   TriangleFreeIndependentSetFeasible)
 
-/-- `G` has a subgraph homeomorphic to `K_3,3`: this is `DominatingSetK33Free.HasK33Subdivision`,
-distinct branch vertices `a₀, a₁, a₂, b₀, b₁, b₂` and paths from each `aᵢ` to each `bⱼ` such that
-a vertex on two different paths is an endpoint of both. -/
+/-- `G` has a subgraph homeomorphic to `K_3,3`, the condition of Johnson's class "K3,3-free
+graphs" (Johnson 1985, Table 1): this is `DominatingSetK33Free.HasK33Subdivision`,
+distinct branch vertices `a₀, a₁, a₂, b₀, b₁, b₂` and paths from each `aᵢ` to each `bⱼ`
+such that a vertex on two different paths is an endpoint of both. -/
 abbrev HasK33Subdivision {V : Type*} (G : SimpleGraph V) : Prop :=
   DominatingSetK33Free.HasK33Subdivision G
 
