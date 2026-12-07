@@ -21,15 +21,24 @@ namespace BarMorphismSplitEpiTests
 
 private abbrev V := ZMod 2
 private abbrev ofGen := @FreeAbelianGroup.of
-private abbrev splitAt (n : ℕ) := emHomDegreeSplitEpi modTwoHom residueSection residueSection_comp n
+local notation "Tₐ" => AddCommGrpCat.adj.toMonad
+
+private def representative : (V : Type) ⟶ (ℤ : Type) := ↾fun x ↦ (x.val : ℤ)
+
+private theorem representative_comp : representative ≫ modTwoHom.f = 𝟙 _ := by
+  ext x
+  change (((x.val : ℕ) : ℤ) : V) = x
+  rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+
+private abbrev splitAt (n : ℕ) :=
+  emHomDegreeSplitEpi modTwoHom representative representative_comp n
 
 private theorem actualMap (n : ℕ) :
-    emHomDegree modTwoHom n =
-      freeAbelianMonad.free.map ((monadPow freeAbelianMonad n).map modTwoHom.f) := by
+    emHomDegree modTwoHom n = (Tₐ).free.map ((monadPow Tₐ n).map modTwoHom.f) := by
   change ((emHom modTwoHom).left.app (Opposite.op (SimplexCategory.mk n))).app
     (Discrete.mk PUnit.unit) = _
   rw [emHom_left, twoSidedBarHom_app_app_op_mk]
-  change freeAbelianMonad.free.map ((monadPow freeAbelianMonad n).map modTwoHom.f) ≫ 𝟙 _ = _
+  change (Tₐ).free.map ((monadPow Tₐ n).map modTwoHom.f) ≫ 𝟙 _ = _
   exact Category.comp_id _
 
 -- Degree one uses the generator of the generator of the nonzero residue.

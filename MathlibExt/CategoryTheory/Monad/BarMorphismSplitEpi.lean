@@ -48,19 +48,14 @@ def emHomDegreeSplitEpi (φ : A ⟶ B) (s : B.A ⟶ A.A) (hs : s ≫ φ.f = 𝟙
 
 namespace AdditiveBar
 
-/-- The monad of the free abelian group adjunction on types. -/
-abbrev freeAbelianMonad : Monad Type := AddCommGrpCat.adj.toMonad
-
 /-- The algebra morphism of reduction modulo two under the free abelian group comparison. -/
 def modTwoHom : (comparison AddCommGrpCat.adj).obj (AddCommGrpCat.of ℤ) ⟶
     (comparison AddCommGrpCat.adj).obj (AddCommGrpCat.of (ZMod 2)) :=
   (comparison AddCommGrpCat.adj).map (AddCommGrpCat.ofHom (Int.castAddHom (ZMod 2)))
 
-/-- The least nonnegative representative is a section of reduction on the carriers. -/
-def residueSection : (ZMod 2 : Type) ⟶ (ℤ : Type) := ↾fun x ↦ (x.val : ℤ)
+private def residueSection : (ZMod 2 : Type) ⟶ (ℤ : Type) := ↾fun x ↦ (x.val : ℤ)
 
-/-- The section on carriers reduces to the original residue. -/
-theorem residueSection_comp : residueSection ≫ modTwoHom.f = 𝟙 _ := by
+private theorem residueSection_comp : residueSection ≫ modTwoHom.f = 𝟙 _ := by
   ext x
   change (((x.val : ℕ) : ℤ) : ZMod 2) = x
   rw [Int.cast_natCast, ZMod.natCast_zmod_val]
