@@ -10,12 +10,14 @@ where $\log$ is the natural logarithm. The entropy satisfies $h_{\mathcal F}(X)\
 
 The set $X$ need not be closed or shift-invariant. The fixed sequence $\mathcal F$ is part of the definition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Configurations and translation shifts](../group-foundations/group-configurations.md)
 - [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None; this page defines the quantity and records the entropy upper bound.
 
