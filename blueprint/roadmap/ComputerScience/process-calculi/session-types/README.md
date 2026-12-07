@@ -19,6 +19,7 @@ Session types for the π-calculus: binary protocols and their duality, linear en
 - [Multiparty and classical processes](multiparty-and-classical-processes/README.md)
 - [Binary session types and type safety](binary-session-types-and-type-safety.md)
 - [Asynchronous session subtyping](asynchronous-session-subtyping/README.md)
+- [Balanced type configurations of deconfined global types](balanced-type-configurations-of-deconfined-globa/README.md)
 - [Balanced type configurations of deconfined global types](balanced-global-type-configurations.md)
 - [Balancing of deconfined global types is undecidable](balancing-of-global-types-is-undecidable.md)
 - [Equality of session types with arithmetic refinements is undecidable](arithmetic-refinement-type-equality-undecidable.md)
