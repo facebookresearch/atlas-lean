@@ -22,7 +22,7 @@ Thus, from a Gaussian initial fluctuation $\xi(0)$, the LNA distribution of $X(t
 
 ## Depends on
 
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Expansion
 

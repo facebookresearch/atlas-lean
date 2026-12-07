@@ -16,12 +16,9 @@ puzzles", Master's thesis, University of Tokyo (2003), Section 3.3, Theorem 3.8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import CSLibExt.Complexity.NPComplete.FillominoDefs
 
 @[expose] public section
 
@@ -61,62 +58,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the grid row by row, each entry `0` (blank cell) or the given integer. -/
-abbrev FillominoInstance := List (List ℕ)
+/-- **FILLOMINO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted fillomino_mem_NP :
+    fillominoDec ∈ Cslib.Complexity.NP
 
-/-- The number of rows `m`. -/
-abbrev rows (i : FillominoInstance) : ℕ := i.length
+/-- **SAT reduces to FILLOMINO.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- The number of columns `n` (the length of the first row). -/
-abbrev cols (i : FillominoInstance) : ℕ := (i.headD []).length
-
-/-- A cell `(row, column)` of the grid. -/
-abbrev Cell (i : FillominoInstance) := Fin (rows i) × Fin (cols i)
-
-/-- The grid graph on the cells: cells sharing a side are adjacent. -/
-abbrev Grid (i : FillominoInstance) : SimpleGraph (Cell i) :=
-  SimpleGraph.pathGraph (rows i) □ SimpleGraph.pathGraph (cols i)
-
-/-- The entry of cell `x`: `0` for a blank cell, otherwise the given integer. -/
-def cell (i : FillominoInstance) (x : Cell i) : ℕ :=
-  (i.getD x.1 []).getD x.2 0
-
-/-- Well-formedness: at least one row and one column, and rows of equal length. -/
-def WellFormed (i : FillominoInstance) : Prop :=
-  0 < rows i ∧ 0 < cols i ∧ ∀ row ∈ i, row.length = cols i
-
-/-- Some filling `f` of the cells and some division of the grid into blocks (the classes of
-`block`) satisfy the rules. -/
-def FillominoFeasible (i : FillominoInstance) : Prop :=
-  ∃ (f : Cell i → ℕ) (block : Cell i → ℕ),
-    -- the filling keeps the given integers
-    (∀ x, cell i x ≠ 0 → f x = cell i x) ∧
-    -- each block forms a polyomino
-    (∀ x, ((Grid i).induce {y | block y = block x}).Connected) ∧
-    -- the cells of a block are filled with the area of the block
-    (∀ x, f x = (Finset.univ.filter fun y => block y = block x).card) ∧
-    -- blocks with the same area do not share an edge
-    ∀ x y, (Grid i).Adj x y → block x ≠ block y → f x ≠ f y
-
-open Classical in
-/-- FILLOMINO as a decision problem over bitstrings. -/
-noncomputable def fillominoDec : MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FillominoInstance) x with
-  | some i => decide (WellFormed i ∧ FillominoFeasible i)
-  | none => false
-
-/-- **FILLOMINO is NP-complete.** Source: Yato (2003), Theorems 3.8 and 2.7. -/
-public theorem_wanted fillomino_npComplete :
-    fillominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fillominoDec
+For the underlying NP-hardness result: Yato (2003), Theorems 3.8 and 2.7. -/
+public theorem_wanted satDec_polyManyOneRed_fillomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fillominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Fillomino

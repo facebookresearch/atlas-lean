@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QuadraticForms/ThreeSquaresLegendreRecursion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7308a84ec87d1a4334ee8570848e63f0bda08ccc48ed807c749c1aac5fb73dd", "rationale": "Record the ATLAS-side changes already merged in 6eab161a95fa9dd2edc2d3d5e29a7f026e97c339 (NumberTheory: retire private copies of Mathlib lemmas (Q to Z)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8fbfea00b604ba354d2e24dc38739c8503e0e2dc874ee7e89070456c41b6a450"}
+  ]
+}

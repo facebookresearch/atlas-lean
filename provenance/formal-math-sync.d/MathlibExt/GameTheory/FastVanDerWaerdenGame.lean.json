@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/FastVanDerWaerdenGame.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be21e5d4e03f75e17c7d1996afd990409cec9ca62ec7c8c2c49004fcc8e4bef9", "rationale": "Split the unchanged rational copy and symmetry-type definitions and the statement of Lemma 5 from WantedExt/Combinatorics/FastVanDerWaerdenGameWanted.lean, and prove Lemma 5. Also: Prove Lemma 2 using the existing endpoint bounds for rank matching. Also: Move the unchanged reflection and zero-geometric-set definitions here and prove Lemma 4 by matching ranks in the two erasures."}
+  ]
+}

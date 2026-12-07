@@ -24,16 +24,13 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.ParallelFixedMachinesReleaseDatesMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelFixedMachinesReleaseDatesMakespan
-
-open MultiprocessorScheduling (MultiprocessorSchedulingInstance Task taskLength running)
 
 /-!
 # MULTIPROCESSOR SCHEDULING WITH RELEASE DATES on `m` processors, `m ≥ 2` fixed, is NP-complete
@@ -46,7 +43,7 @@ that is, with makespan at most `D`?
 
 This is `Pm|r_i|C_max` in the Brucker-Knust classification, one decision problem for each fixed
 `m`. The tasks, processors and schedule conditions are those of MULTIPROCESSOR SCHEDULING
-(`MultiprocessorSchedulingWanted`, Garey and Johnson [SS8]): an instance is a MULTIPROCESSOR
+(`MultiprocessorSchedulingDefs`, Garey and Johnson [SS8]): an instance is a MULTIPROCESSOR
 SCHEDULING instance (the task lengths, task `t` being the `t`-th entry, so tasks are listed one
 per entry; the number `m` of processors; the deadline `D`) whose well-formedness (positive
 lengths, `m` and `D`) is kept, together with the release dates, one per task, the `t`-th listed
@@ -64,55 +61,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: a MULTIPROCESSOR SCHEDULING instance (the task lengths, the number `m` of
-processors, the deadline `D`) and the release dates, task `t` having the `t`-th listed release
-date `r(t)`. -/
-abbrev ParallelFixedMachinesReleaseDatesMakespanInstance :=
-  MultiprocessorSchedulingInstance × List ℕ
+/-- **MULTIPROCESSOR SCHEDULING WITH RELEASE DATES belongs to NP for every fixed number `m ≥ 2` of
+processors (`Pm|r_i|Cmax`).** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted parallelFixedMachinesReleaseDatesMakespan_mem_NP (m : ℕ) (hm : 2 ≤ m) :
+    parallelFixedMachinesReleaseDatesMakespanDec m ∈ Cslib.Complexity.NP
 
-/-- The release date `r(t)` of task `t`: entry `t` of the list of release dates, read as `0` when
-the list has no entry `t`. -/
-def releaseDate (i : ParallelFixedMachinesReleaseDatesMakespanInstance) (t : Task i.1) : ℕ :=
-  i.2.getD t 0
+/-- **SAT reduces to MULTIPROCESSOR SCHEDULING WITH RELEASE DATES for every fixed number `m ≥ 2`
+of processors (`Pm|r_i|Cmax`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- Well-formedness of an instance for the fixed number `m` of processors: it is a well-formed
-MULTIPROCESSOR SCHEDULING instance (positive lengths, `m` and `D`) with exactly `m` processors,
-and there is one release date per task. -/
-def WellFormed (m : ℕ) (i : ParallelFixedMachinesReleaseDatesMakespanInstance) : Prop :=
-  MultiprocessorScheduling.WellFormed i.1 ∧ i.1.2.1 = m ∧ i.2.length = i.1.1.length
-
-/-- Some `m`-processor schedule (at every time `u` at most `m` tasks run) starts every task no
-earlier than its release date and completes every task by `D`. -/
-def ParallelFixedMachinesReleaseDatesMakespanFeasible
-    (i : ParallelFixedMachinesReleaseDatesMakespanInstance) : Prop :=
-  ∃ σ : Task i.1 → ℕ, (∀ u, (running i.1 σ u).card ≤ i.1.2.1) ∧
-    (∀ t, releaseDate i t ≤ σ t) ∧ ∀ t, σ t + taskLength i.1 t ≤ i.1.2.2
-
-open Classical in
-/-- `Pm|r_i|Cmax` for the fixed number `m` of processors, as a decision problem over
-bitstrings. -/
-noncomputable def parallelFixedMachinesReleaseDatesMakespanDec (m : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ParallelFixedMachinesReleaseDatesMakespanInstance) x with
-  | some i => decide (WellFormed m i ∧ ParallelFixedMachinesReleaseDatesMakespanFeasible i)
-  | none => false
-
-/-- **MULTIPROCESSOR SCHEDULING WITH RELEASE DATES is NP-complete for every fixed number `m ≥ 2`
-of processors (`Pm|r_i|Cmax`).** Source: Lenstra, Rinnooy Kan and Brucker (1977), Theorems 3(a)
-and 1(c), as recorded in the Brucker-Knust classification. -/
-public theorem_wanted parallelFixedMachinesReleaseDatesMakespan_npComplete (m : ℕ)
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan and Brucker (1977), Theorems 3(a) and
+1(c), as recorded in the Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_parallelFixedMachinesReleaseDatesMakespan (m : ℕ)
     (hm : 2 ≤ m) :
-    parallelFixedMachinesReleaseDatesMakespanDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (parallelFixedMachinesReleaseDatesMakespanDec m)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (parallelFixedMachinesReleaseDatesMakespanDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelFixedMachinesReleaseDatesMakespan

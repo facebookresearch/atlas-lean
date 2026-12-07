@@ -92,7 +92,9 @@ private theorem eval_odd_pos (k : ℕ) (y : ℝ) : 0 < (derivPoly (2 * k + 1)).e
   · refine ⟨0, Finset.mem_range.mpr (Nat.succ_pos _), ?_⟩
     simpa [coeff_succ] using coeff_one_pos k
 
-private theorem hasDerivAt_cot {x : ℝ} (hx : Real.sin x ≠ 0) :
+/-- **Derivative of the cotangent.** At a real point where sine is nonzero,
+$\cot'(x) = -(1 + \cot^2 x)$. -/
+public theorem _root_.MetaMathlibExt.hasDerivAt_cot {x : ℝ} (hx : Real.sin x ≠ 0) :
     HasDerivAt Real.cot (-(1 + Real.cot x ^ 2)) x := by
   rw [show Real.cot = fun y => Real.cos y / Real.sin y from
     funext Real.cot_eq_cos_div_sin]

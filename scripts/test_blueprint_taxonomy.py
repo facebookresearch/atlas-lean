@@ -64,6 +64,12 @@ class BlueprintTaxonomyTests(unittest.TestCase):
                           if not named(sub["slug"], slug, sub)]
         self.assertEqual(wrong, [])
 
+    def test_every_folder_a_placement_names_exists(self):
+        # A placement's `folder` names a folder right in its field, with its folder page, and no card
+        # (generate_wiki.missing_folders): a pull request that moves or deletes it changes the key too, as the sync and
+        # the batch stop on a folder that is not there.
+        self.assertEqual(sync_wiki.missing_named_folders(wiki.load_taxonomy()), [])
+
     def test_the_committed_taxonomy_writes_as_utf8(self):
         # The build writes its titles, descriptions and reasons into UTF-8 files: a lone surrogate would stop it.
         json.dumps(wiki.load_taxonomy(), ensure_ascii=False).encode("utf-8")

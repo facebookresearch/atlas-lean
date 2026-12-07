@@ -969,11 +969,14 @@ def field_kind(folder: str) -> str:
 
 
 def topic_folders(taxonomy: dict) -> dict[str, tuple[str, str, str]]:
-    """Each folder a placement defines, `<to>/<slugify(title)>` below blueprint/roadmap: its field, title and the
-    first placement that defines it."""
+    """Each folder a placement defines, `<to>/<folder>` below blueprint/roadmap, where *folder* is the one its topic's
+    placements name (generate_wiki.topic_folders), else `slugify(title)`: its field, title and the first placement
+    that defines it."""
     folders: dict[str, tuple[str, str, str]] = {}
+    named = wiki.topic_folders(taxonomy["placements"])
     for key, spot in sorted(taxonomy["placements"].items()):
-        folders.setdefault(f"{spot['to']}/{wiki.slugify(spot['title'])}", (spot["to"], spot["title"], key))
+        folder = named.get((spot["to"], spot["title"])) or wiki.slugify(spot["title"])
+        folders.setdefault(f"{spot['to']}/{folder}", (spot["to"], spot["title"], key))
     return folders
 
 
@@ -1009,7 +1012,8 @@ def home(row: Row, fields: dict, topics: dict, count: Counter, problems: list[st
             return to, f"the folder of the {field_kind(to)} {to}, as topic {title!r} ({key}) would hold this page alone"
         return folder, f"the new folder of topic {title!r} ({key})"
     problems.append(f"{row.where()}: page_dir {row.data['page_dir']} is no existing folder, no field or subfield of "
-                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<slugify(title)>); no "
+                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<folder>, its `folder` "
+                    "key, or else <to>/<slugify(title)>); no "
                     "topic folder is made that no placement defines")
     return None
 

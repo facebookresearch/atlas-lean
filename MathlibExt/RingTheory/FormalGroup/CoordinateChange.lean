@@ -73,22 +73,22 @@ open MvPowerSeries
 
 variable {R : Type u} [CommRing R]
 
+/-- For multivariate power series `g` and `h` over a commutative ring, with decidable
+equality on the variable type, the coefficient of `g * h` at `Finsupp.single i 1` is
+`constantCoeff g * coeff (Finsupp.single i 1) h + coeff (Finsupp.single i 1) g * constantCoeff h`.
+-/
+private theorem coeff_single_one_mul {τ : Type} [DecidableEq τ] (i : τ) (g h : MvPowerSeries τ R) :
+    MvPowerSeries.coeff (Finsupp.single i 1) (g * h) =
+      MvPowerSeries.constantCoeff g * MvPowerSeries.coeff (Finsupp.single i 1) h +
+        MvPowerSeries.coeff (Finsupp.single i 1) g * MvPowerSeries.constantCoeff h := by
+  rw [MvPowerSeries.coeff_mul, Finsupp.antidiagonal_single]
+  simp [Finset.Nat.antidiagonal_succ]
+
 private theorem coeff_single_one_mul_eq_zero {τ : Type} [DecidableEq τ] (i : τ) (g h :
     MvPowerSeries τ R)
     (hg : MvPowerSeries.constantCoeff g = 0) (hh : MvPowerSeries.constantCoeff h = 0) :
     MvPowerSeries.coeff (Finsupp.single i 1) (g * h) = 0 := by
-  classical
-  rw [MvPowerSeries.coeff_mul]
-  refine Finset.sum_eq_zero (fun p hp => ?_)
-  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-  have hdeg : Finsupp.degree p.1 + Finsupp.degree p.2 = 1 := by
-    rw [← map_add, hp, Finsupp.degree_single]
-  rcases Nat.eq_zero_or_pos (Finsupp.degree p.1) with h1 | h1
-  · rw [(Finsupp.degree_eq_zero_iff _).mp h1, MvPowerSeries.coeff_zero_eq_constantCoeff_apply, hg,
-      zero_mul]
-  · have h2 : Finsupp.degree p.2 = 0 := by omega
-    rw [(Finsupp.degree_eq_zero_iff _).mp h2, MvPowerSeries.coeff_zero_eq_constantCoeff_apply, hh,
-        mul_zero]
+  rw [coeff_single_one_mul, hg, hh, zero_mul, mul_zero, _root_.add_zero]
 
 private def FlatTwo {τ : Type} (g : MvPowerSeries τ R) : Prop :=
   MvPowerSeries.constantCoeff g = 0 ∧ ∀ i : τ, MvPowerSeries.coeff (Finsupp.single i 1) g = 0
@@ -96,20 +96,8 @@ private def FlatTwo {τ : Type} (g : MvPowerSeries τ R) : Prop :=
 private theorem FlatTwo.mul_right {τ : Type} [DecidableEq τ] {g : MvPowerSeries τ R} (hg : FlatTwo
     g) (h : MvPowerSeries τ R) :
     FlatTwo (g * h) := by
-  classical
   refine ⟨by rw [map_mul, hg.1, zero_mul], fun i => ?_⟩
-  rw [MvPowerSeries.coeff_mul]
-  refine Finset.sum_eq_zero (fun p hp => ?_)
-  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-  have hdeg : Finsupp.degree p.1 + Finsupp.degree p.2 = 1 := by
-    rw [← map_add, hp, Finsupp.degree_single]
-  rcases Nat.eq_zero_or_pos (Finsupp.degree p.1) with h1 | h1
-  · rw [(Finsupp.degree_eq_zero_iff _).mp h1, MvPowerSeries.coeff_zero_eq_constantCoeff_apply,
-      hg.1, zero_mul]
-  · have h2 : Finsupp.degree p.2 = 0 := by omega
-    have hp1 : p.1 = Finsupp.single i 1 := by
-      have := hp; rw [(Finsupp.degree_eq_zero_iff _).mp h2, _root_.add_zero] at this; exact this
-    rw [hp1, hg.2 i, zero_mul]
+  rw [coeff_single_one_mul, hg.1, hg.2 i, zero_mul, zero_mul, _root_.add_zero]
 
 private theorem FlatTwo.mul_left {τ : Type} [DecidableEq τ] {h : MvPowerSeries τ R} (hh : FlatTwo
     h) (g : MvPowerSeries τ R) :
@@ -178,8 +166,7 @@ private theorem coeff_single_one_subst_fin_two {τ : Type} [DecidableEq τ] (i :
     have key : MvPowerSeries.coeff (Finsupp.single i 1) (a 0 ^ d 0 * a 1 ^ d 1) = 0 := by
       rcases Nat.lt_or_ge (d 0) 2 with h0 | h0
       · rcases Nat.lt_or_ge (d 1) 2 with h1 | h1
-        ·
-          have hd01 : ¬ (d 0 = 1 ∧ d 1 = 0) := by
+        · have hd01 : ¬ (d 0 = 1 ∧ d 1 = 0) := by
             rintro ⟨e0, e1⟩; apply hnot.1; ext s; fin_cases s <;> simp [e0, e1]
           have hd10 : ¬ (d 0 = 0 ∧ d 1 = 1) := by
             rintro ⟨e0, e1⟩; apply hnot.2; ext s; fin_cases s <;> simp [e0, e1]
@@ -244,6 +231,16 @@ private theorem constantCoeff_series : MvPowerSeries.constantCoeff (series F u h
   PowerSeries.constantCoeff_subst_eq_zero (constantCoeff_inner F u hu1) u hu0
 
 
+/-- Over a commutative ring, if `MvPowerSeries.HasSubst b`, substituting `b` into
+`LawHom.substX s φ` gives `PowerSeries.subst (b s) φ`. -/
+private theorem subst_substX {τ : Type} (b : Fin 2 → MvPowerSeries τ R)
+    (hsb : MvPowerSeries.HasSubst b) (s : Fin 2) (φ : PowerSeries R) :
+    MvPowerSeries.subst b (LawHom.substX s φ) = PowerSeries.subst (b s) φ := by
+  unfold LawHom.substX
+  rw [PowerSeries.subst_def,
+    MvPowerSeries.subst_comp_subst_apply (PowerSeries.HasSubst.X s).const hsb,
+    MvPowerSeries.subst_X hsb s, ← PowerSeries.subst_def]
+
 private theorem subst_inner {τ : Type} (b : Fin 2 → MvPowerSeries τ R) (hb : ∀ s,
     MvPowerSeries.constantCoeff (b s) = 0) :
     MvPowerSeries.subst b (inner F u hu1) =
@@ -254,12 +251,7 @@ private theorem subst_inner {τ : Type} (b : Fin 2 → MvPowerSeries τ R) (hb :
   rw [MvPowerSeries.subst_comp_subst_apply (hasSubst_substX _ (constantCoeff_inv u hu1)) hsb]
   congr 1
   funext s
-  rw [show LawHom.substX s (inv u hu1) = PowerSeries.subst (MvPowerSeries.X s : MvPowerSeries (Fin
-      2) R) (inv u hu1)
-      from rfl, PowerSeries.subst_def (MvPowerSeries.X s : MvPowerSeries (Fin 2) R),
-    MvPowerSeries.subst_comp_subst_apply (PowerSeries.HasSubst.X s).const hsb,
-        MvPowerSeries.subst_X hsb s,
-    ← PowerSeries.subst_def]
+  exact subst_substX b hsb s (inv u hu1)
 
 private theorem subst_series {τ : Type} (b : Fin 2 → MvPowerSeries τ R) (hb : ∀ s,
     MvPowerSeries.constantCoeff (b s) = 0) :
@@ -518,32 +510,12 @@ theorem FormalGroup.TransportAux.target_eq_of_series_eq
   have hright : PowerSeries.subst χ ψ.series = PowerSeries.X :=
       PowerSeries.subst_substInvOfIsUnit_right ψ.series hP0 hu
   have hsQ : PowerSeries.HasSubst χ := PowerSeries.HasSubst.of_constantCoeff_zero' hQ0
-  have hvec : ∀ φ : PowerSeries R,
-      (![LawHom.substX 0 φ, LawHom.substX 1 φ] : Fin 2 → MvPowerSeries (Fin 2) R) = fun s =>
-          LawHom.substX s φ := by
-    intro φ; funext s; fin_cases s <;> rfl
-  have hcX : ∀ (φ : PowerSeries R), PowerSeries.constantCoeff φ = 0 →
-      ∀ s : Fin 2, MvPowerSeries.constantCoeff (LawHom.substX s φ) = 0 :=
-    fun φ hφ s => PowerSeries.constantCoeff_subst_eq_zero (MvPowerSeries.constantCoeff_X _) _ hφ
-  have hXP : MvPowerSeries.HasSubst (fun s : Fin 2 => LawHom.substX s ψ.series) :=
-    MvPowerSeries.hasSubst_of_constantCoeff_zero (hcX _ hP0)
-  have hXQ : MvPowerSeries.HasSubst (fun s : Fin 2 => LawHom.substX s χ) :=
-    MvPowerSeries.hasSubst_of_constantCoeff_zero (hcX _ hQ0)
-  have hXs : ∀ s : Fin 2, MvPowerSeries.HasSubst (fun _ : Unit => (MvPowerSeries.X s :
-      MvPowerSeries (Fin 2) R)) :=
-    fun s => (PowerSeries.HasSubst.X s).const
   have key : ∀ s : Fin 2,
       MvPowerSeries.subst (fun t : Fin 2 => LawHom.substX t χ) (LawHom.substX s ψ.series) =
           MvPowerSeries.X s := by
     intro s
-    rw [show LawHom.substX s ψ.series =
-          PowerSeries.subst (MvPowerSeries.X s : MvPowerSeries (Fin 2) R) ψ.series from rfl,
-      PowerSeries.subst_def (MvPowerSeries.X s : MvPowerSeries (Fin 2) R) ψ.series,
-      MvPowerSeries.subst_comp_subst_apply (hXs s) hXQ, MvPowerSeries.subst_X hXQ s,
-      show LawHom.substX s χ = PowerSeries.subst (MvPowerSeries.X s : MvPowerSeries (Fin 2) R) χ
-          from rfl,
-      ← PowerSeries.subst_def, ← PowerSeries.subst_comp_subst_apply hsQ (PowerSeries.HasSubst.X s),
-          hright,
+    rw [subst_substX _ (hasSubst_substX χ hQ0), LawHom.substX,
+      ← PowerSeries.subst_comp_subst_apply hsQ (PowerSeries.HasSubst.X s), hright,
       PowerSeries.subst_X (PowerSeries.HasSubst.X s)]
   have ev : ∀ H : FormalGroup R,
       MvPowerSeries.subst (fun t : Fin 2 => LawHom.substX t χ)
@@ -551,7 +523,8 @@ theorem FormalGroup.TransportAux.target_eq_of_series_eq
             =
       H.toPowerSeries := by
     intro H
-    rw [hvec, MvPowerSeries.subst_comp_subst_apply hXP hXQ]
+    rw [vec_eq, MvPowerSeries.subst_comp_subst_apply (hasSubst_substX _ hP0)
+      (hasSubst_substX χ hQ0)]
     simp only [key]
     rw [← MvPowerSeries.map_algebraMap_eq_subst_X, Algebra.algebraMap_self, MvPowerSeries.map_id]
     rfl

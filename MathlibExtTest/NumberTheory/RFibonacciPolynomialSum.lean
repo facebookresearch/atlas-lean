@@ -65,3 +65,36 @@ example :
         / (1 - 0 - 0) := by
   norm_num [rFibonacciPolynomial_succ_of_le (r := 0) (n := 0) (0 : ℚ) 0 le_rfl,
     rFibonacciPolynomial_zero]
+
+-- At r = 1 and x = y = 1, the recurrence gives U₁ = 1, U₂ = 1, U₃ = 2, U₄ = 3.
+-- The alternating sum is 1 - 1 + 2 = 2, and the quotient is (1 + 3 - 2) / 1 = 2.
+example :
+    ∑ j ∈ Finset.Icc 1 3, (-1) ^ (j - 1) * rFibonacciPolynomial 1 (1 : ℚ) 1 j =
+      (1 - (-1) ^ 3 * rFibonacciPolynomial 1 (1 : ℚ) 1 (3 + 1)
+          + (-1) ^ 1 * ∑ j ∈ Finset.Icc 1 1,
+              (-1 : ℚ) ^ (3 + j - 1 - 1) * rFibonacciPolynomial 1 1 1 (3 + j - 1))
+        / (1 + 1 + (-1) ^ 1 * 1) := by
+  have h1 : rFibonacciPolynomial 1 (1 : ℚ) 1 1 = 1 := by
+    rw [rFibonacciPolynomial_succ_of_lt (n := 0) _ _ (by decide), pow_zero]
+  have hs (n : ℕ) (hn : 1 ≤ n) : rFibonacciPolynomial 1 (1 : ℚ) 1 (n + 1) =
+      rFibonacciPolynomial 1 1 1 n + rFibonacciPolynomial 1 1 1 (n - 1) := by
+    simp only [rFibonacciPolynomial_succ_of_le _ _ hn, one_mul]
+  have h2 : rFibonacciPolynomial 1 (1 : ℚ) 1 2 = 1 := by
+    norm_num [hs 1 le_rfl, h1, rFibonacciPolynomial_zero]
+  have h3 : rFibonacciPolynomial 1 (1 : ℚ) 1 3 = 2 := by
+    norm_num [hs 2 (by decide), h1, h2]
+  have h4 : rFibonacciPolynomial 1 (1 : ℚ) 1 4 = 3 := by
+    norm_num [hs 3 (by decide), h2, h3]
+  calc
+    _ = (2 : ℚ) := by
+      norm_num [show Finset.Icc 1 3 = {1, 2, 3} by decide, h1, h2, h3]
+    _ = _ := by norm_num [h3, h4]
+
+-- A client of the closed form where the window includes a truncated index.
+example (x y : ℚ) (hP : 1 + x + (-1) ^ (3 : ℕ) * y ≠ 0) :
+    ∑ j ∈ Finset.Icc 1 1, (-1) ^ (j - 1) * rFibonacciPolynomial 3 x y j =
+      (1 - (-1) ^ (1 : ℕ) * rFibonacciPolynomial 3 x y (1 + 1)
+          + (-1) ^ (3 : ℕ) * y * ∑ j ∈ Finset.Icc 1 3,
+              (-1) ^ (1 + j - 3 - 1) * rFibonacciPolynomial 3 x y (1 + j - 3))
+        / (1 + x + (-1) ^ (3 : ℕ) * y) :=
+  sum_neg_one_pow_mul_rFibonacciPolynomial (by decide) x y hP 1

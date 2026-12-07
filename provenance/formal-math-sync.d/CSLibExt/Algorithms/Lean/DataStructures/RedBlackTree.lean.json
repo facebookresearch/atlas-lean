@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/RedBlackTree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b46b68d380154d740155718fd3ac4a569779ec5197f1b0b71cfbc2ba9b61b3da", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #962). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "84c3fcfc7186d42498ee965868ddf05c7ea6343d1f1e4898c9500ab9ddc0ff43"}
+  ]
+}

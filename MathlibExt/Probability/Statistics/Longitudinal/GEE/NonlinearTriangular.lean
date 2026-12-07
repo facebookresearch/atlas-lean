@@ -153,9 +153,9 @@ theorem tendsto_measure_not_exists_root {Ψ : ℕ → ℝ → Ω → ℝ} {β₀
 
 /-! ### A triangular weak law at a fixed parameter value -/
 
-/-- **Weak law by Chebyshev's inequality.** If `𝔼[Xₙ] / aₙ → c` and `Var[Xₙ] / aₙ² → 0`, then
-`Xₙ / aₙ → c` in probability. No identical distribution or independence is assumed here; for a
-row sum of independent terms the variance splits (`nonlinearEE_tendstoInMeasure_div`). -/
+/-- **Weak law by Chebyshev's inequality.** For a finite measure `μ`, square-integrable `Xₙ` and
+`aₙ ≠ 0` for all large `n`: if `μ[Xₙ] / aₙ → c` and `Var[Xₙ; μ] / aₙ² → 0`, then
+`Xₙ / aₙ → c` in measure `μ`. No identical distribution or independence is assumed. -/
 theorem tendstoInMeasure_div_of_variance [IsFiniteMeasure μ] {X : ℕ → Ω → ℝ} {a : ℕ → ℝ}
     {c : ℝ} (hX : ∀ n, MemLp (X n) 2 μ) (ha : ∀ᶠ n in atTop, a n ≠ 0)
     (hmean : Tendsto (fun n => μ[X n] / a n) atTop (𝓝 c))

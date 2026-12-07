@@ -8,4 +8,5 @@
 - [Bounded-gap sequences have equal interval sums](bounded-gap-equal-interval-sums-holds.md)
 - [Number of distinct consecutive sums of a permutation](consecutive-sum-count.md)
 - [Erdős Problem 34 (distinct consecutive sums of permutations)](consecutive-sum-count-little-o.md)
+- [Lower bound from a family of distinct sums](le-consecutive-sum-count-of-injective.md)
 - [Some permutations have quadratically many distinct consecutive sums](consecutive-sum-count-little-o-refuted.md)

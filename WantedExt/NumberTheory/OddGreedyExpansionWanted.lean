@@ -36,6 +36,7 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.OddGreedyChoice
 public import MathlibExt.NumberTheory.OddGreedyExpansion
 public import MathlibExt.NumberTheory.OddGreedyExpansionReduced
+public import MathlibExt.NumberTheory.OddGreedyExpansionTwoTerms
 
 set_option autoImplicit false
 
@@ -43,27 +44,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.OddGreedyExpansionWanted
 
-/-- **Theorem 3**: a positive rational has a two-term odd greedy expansion if and only
-if it equals `n / (n (∏_{p ∣ r} p^{a_p}) (1 + 2t) - r)` for an even positive `n`, an
-integer `0 < r < 2n` with `v₂(2r) ≤ v₂(n)`, a nonnegative integer `t`, and
-`a_p = max(⌈(v_p(2r) - v_p(n)) / 2⌉, 0)`.
-
-Stated for the value of the fraction (the expansion depends only on it); "two terms" is
-the odd greedy choice `x₁`, then the odd greedy choice `x₂` of the remainder, leaving
-remainder `0`. The exponent is written in `ℕ` as `(v_p(2r) - v_p(n) + 1) / 2` with
-truncated subtraction, which equals `max(⌈(v_p(2r) - v_p(n)) / 2⌉, 0)`.
-
-Source: Joel Louwsma and Joseph Martino, *Rational Numbers with Two-Term Odd Greedy
-Expansion*, INTEGERS 25 (2025), Article A46, Theorem 3 (`integers-2025-A46-thm-3`). -/
-theorem_wanted twoTermOddGreedy_iff (q : ℚ) :
-    (∃ x₁ x₂ : ℕ, MetaMathlibExt.IsOddGreedyChoice q x₁ ∧
-        MetaMathlibExt.IsOddGreedyChoice (q - 1 / (x₁ : ℚ)) x₂ ∧
-          q - 1 / (x₁ : ℚ) - 1 / (x₂ : ℚ) = 0) ↔
-      ∃ n r t : ℕ, Even n ∧ 0 < r ∧ r < 2 * n ∧
-        padicValNat 2 (2 * r) ≤ padicValNat 2 n ∧
-        q = (n : ℚ) / (((n * (∏ p ∈ r.primeFactors,
-          p ^ ((padicValNat p (2 * r) - padicValNat p n + 1) / 2)) * (1 + 2 * t) : ℕ) : ℚ) -
-            (r : ℚ))
 
 
 end MathlibExt.NumberTheory.OddGreedyExpansionWanted

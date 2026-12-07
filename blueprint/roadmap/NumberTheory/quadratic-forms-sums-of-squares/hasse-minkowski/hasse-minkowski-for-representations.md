@@ -1,31 +1,19 @@
 # Hasse–Minkowski theorem for representations of rationals
 
-Let $f(x) = \sum_{i,j=1}^n a_{ij} x_i x_j$ be a nondegenerate quadratic form with rational
-coefficients ($a_{ij} = a_{ji} \in \mathbb{Q}$, $\det(a_{ij}) \neq 0$, $n \geq 1$) and let $a$ be a
-nonzero rational number. Then $f(x) = a$ has a solution $x \in \mathbb{Q}^n$ if and only if it has a
-solution $x \in \mathbb{R}^n$ and a solution $x \in \mathbb{Q}_p^n$ for every prime $p$.
+Let $f(x) = \sum_{i,j=1}^n a_{ij} x_i x_j$ be a nondegenerate quadratic form with rational coefficients, $a_{ij} = a_{ji} \in \mathbb{Q}$ and $\det(a_{ij}) \neq 0$, and let $c$ be a rational number. Then $f(x) = c$ has a solution $x \in \mathbb{Q}^n$ if and only if it has a solution $x \in \mathbb{R}^n$ and a solution $x \in \mathbb{Q}_p^n$ for every prime $p$.
 
-The proof deduces this from the theorem for zeros. If $f(x_v) = a$ with $x_v \in \mathbb{Q}_v^n$ for every
-place $v$, then $g(x, z) = f(x) - a z^2$, a nondegenerate form in $n + 1$ variables as $a \neq 0$, has
-the nonzero zero $(x_v, 1)$ over every $\mathbb{Q}_v$, hence a nonzero zero $(x, z)$ over $\mathbb{Q}$. If
-$z \neq 0$, then $f(x/z) = a$; if $z = 0$, then $x$ is a nonzero zero of the nondegenerate form $f$,
-which therefore takes every value, $a$ included. The converse holds as $\mathbb{Q}$ lies in $\mathbb{R}$ and
-in every $\mathbb{Q}_p$.
+## Remarks
 
-J. Robinson describes the 1923 paper of Hasse that she cites for her Lemmas 1 and 2 as giving
-necessary and sufficient conditions for the rational representation of a rational number by a given
-quadratic form in any number of variables.
+Serre (Chapter IV, §3.2, with §1.6) states it for a nonzero rational $a$ and $n \ge 1$; the value $c = 0$ is allowed here, $x = 0$ being a solution over every field. The source's proof deduces it from the theorem for zeros. If $f(x_v) = a$ with $x_v \in \mathbb{Q}_v^n$ for every place $v$, then $g(x, z) = f(x) - a z^2$, a nondegenerate form in $n + 1$ variables as $a \neq 0$, has the nonzero zero $(x_v, 1)$ over every $\mathbb{Q}_v$, hence a nonzero zero $(x, z)$ over $\mathbb{Q}$. If $z \neq 0$, then $f(x/z) = a$; if $z = 0$, then $x$ is a nonzero zero of the nondegenerate form $f$, which therefore takes every value, $a$ included. The converse holds as $\mathbb{Q}$ lies in $\mathbb{R}$ and in every $\mathbb{Q}_p$. Diagonalizing $f$ over $\mathbb{Q}$ as $w_1 y_1^2 + \dots + w_n y_n^2$, where every $w_k \neq 0$ since $\det(a_{ij}) \neq 0$, also reduces the statement to the [theorem for diagonal forms](exists-diagonal-eq-iff-forall-local.md).
+
+J. Robinson describes the 1923 paper of Hasse that she cites for her Lemmas 1 and 2 as giving necessary and sufficient conditions for the rational representation of a rational number by a given quadratic form in any number of variables.
 
 The steps of the theorem for zeros are listed on [the folder page](README.md).
 
-## Depends on
+## Informally uses
 
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md), for the fields $\mathbb{Q}_p$
-
-## Proof depends on
-
-- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md), for $g$
-- [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the case $z = 0$
+- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md), for $g$ in the source's proof
+- [A nondegenerate form with a nonzero zero represents every element](../../../LinearAlgebra/bilinear-and-quadratic-forms/isotropic-quadratic-forms-over-a-field/exists-apply-eq-of-isotropic.md), for the case $z = 0$ in the source's proof
 
 ## Sources
 

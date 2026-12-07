@@ -266,9 +266,8 @@ the image of `A`, a group `Q` act on `C`, and `π : G →* Q` a surjective homom
 over `C`. Let `x` generate `B` and `y` generate `C` as `A`-algebras, and let
 `e' = (𝔪_B).ramificationIdx C`. Then for every `δ : Q`,
 `e' · i_Q(δ) = ∑_{s ∈ G, π s = δ} i_G(s)` in `ℕ∞`, where `i_G = iG x` and `i_Q = iG y`.
-Equivalently, since `e' ≥ 1`, `i_Q(δ) = (1 / e') · ∑_{s ∈ G, π s = δ} i_G(s)`, the source's
-`i_{G/H}(δ) = (1 / e') ∑_{s ↦ δ} i_G(s)`. The source separately evaluates the identity case as
-`∞`; this declaration states only the multiplied-out equality. -/
+The source writes it as `i_{G/H}(δ) = (1 / e') ∑_{s ↦ δ} i_G(s)` and evaluates the identity case
+separately as `∞`. -/
 theorem ramificationIdx_mul_iG_eq_sum [Fintype G] [DecidableEq Q] (π : G →* Q)
     [IsGaloisGroup π.ker C B]
     (hπ : ∀ (s : G) (c : C), algebraMap C B (π s • c) = s • algebraMap C B c)

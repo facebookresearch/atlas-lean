@@ -38,3 +38,4 @@
 - [Membership after deletion](mem-delete.md)
 - [Deletion preserves the search-tree order](ordered-delete.md)
 - [Inorder traversal after deletion](inorder-delete.md)
+- [Static plan costs in the binary search tree access model](static-plan-costs-in-the-binary-search-tree-acce/README.md)
