@@ -1,4 +1,5 @@
 # Triangle Map
 
-A selected normalized map; the wanted statement asserts existence and uniqueness on `closure D`.
-Its values outside `closure D` are irrelevant.
+A chosen map `f` with `IsNormalizedTriangleMap D a b c f` (a conformal closure homeomorphism of
+`D` onto the triangle taking `a, b, c` to `0, 1, exp (iπ/3)`) when one exists; an arbitrary function
+otherwise.

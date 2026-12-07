@@ -52,16 +52,18 @@ def IsConformalHomeomorph (D E : Set ℂ) (f : ℂ → ℂ) : Prop :=
     BijOn f (closure D) (closure E) ∧
     ContinuousOn (Function.invFunOn f (closure D)) (closure E)
 
-/-- The normalization at the first three boundary marks. -/
+/-- `f` is a conformal closure homeomorphism of `D` onto the open triangle
+(`IsConformalHomeomorph D triangle f`) with `f a = 0`, `f b = 1` and `f c = exp (iπ/3)`. -/
 def IsNormalizedTriangleMap (D : Set ℂ) (a b c : ℂ) (f : ℂ → ℂ) : Prop :=
   IsConformalHomeomorph D triangle f ∧ f a = 0 ∧ f b = 1 ∧ f c = triangleVertex
 
-/-- A selected normalized map; the wanted statement asserts existence and uniqueness on `closure D`.
-Its values outside `closure D` are irrelevant. -/
+/-- A chosen map `f` with `IsNormalizedTriangleMap D a b c f` (a conformal closure homeomorphism of
+`D` onto the triangle taking `a, b, c` to `0, 1, exp (iπ/3)`) when one exists; an arbitrary function
+otherwise. -/
 noncomputable def triangleMap (D : Set ℂ) (a b c : ℂ) : ℂ → ℂ :=
   Classical.epsilon (IsNormalizedTriangleMap D a b c)
 
-/-- Cardy's crossing functional in Carleson's triangular coordinates. -/
+/-- The distance from the image of `d` under `triangleMap D a b c` to the vertex `exp (iπ/3)`. -/
 noncomputable def cardyCrossing (D : Set ℂ) (a b c d : ℂ) : ℝ :=
   ‖triangleMap D a b c d - triangleVertex‖
 
@@ -81,7 +83,8 @@ def IsHalfPlaneNormalization (D : Set ℂ) (a b c d : ℂ) (η : ℝ)
     F a = ((0 : ℂ) : OnePoint ℂ) ∧ F b = ((η : ℂ) : OnePoint ℂ) ∧
     F c = ((1 : ℂ) : OnePoint ℂ) ∧ F d = ∞
 
-/-- Cardy's integral as a function of the normalized cross-ratio. -/
+/-- Cardy's integral `Γ(2/3) / Γ(1/3)² · ∫₀^η (u(1 − u))^(−2/3) du`; for `η` outside `[0, 1]` the
+negative base is read with `x^(−2/3) = −|x|^(−2/3) / 2` for `x < 0`. -/
 noncomputable def cardyIntegral (η : ℝ) : ℝ :=
   Real.Gamma (2 / 3) / Real.Gamma (1 / 3) ^ 2 *
     ∫ u in (0 : ℝ)..η, Real.rpow (u * (1 - u)) (-2 / 3)
