@@ -53,10 +53,6 @@ This page states the governing equations and the far-field state ahead of the ti
 a truncated domain with end conditions behind the tip; those conditions belong to its numerical approximation and are
 not stated here.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - A. L. Hazel and M. Heil, "Three-dimensional airway reopening: the steady propagation of a semi-infinite bubble into a buckled elastic tube", *Journal of Fluid Mechanics* 478 (2003), 47–70, <https://doi.org/10.1017/s0022112002003452>; published version (author-deposited PDF, <https://eprints.maths.manchester.ac.uk/435/1/S0022112002003452a.pdf>), Section 2 (the model: the opening paragraph, "Far ahead of the finger tip, the fluid is at rest and the tube is in a uniformly buckled state, characterized by its cross-sectional area, $A_\infty^*$", and the finger propagating in the negative $x_3$-direction; Equations (1a)–(2c) for the fluid, (3)–(6) for the Kirchhoff–Love shell, (7)–(8) for the coupling; Section 2.3.2, $A_\infty^*/R^2 = 4A_\infty$ and "in the moving frame, the fluid has uniform unit velocity as $\zeta^1 \to -\infty$ and hence the axial flow rate in any cross-section must equal $4A_\infty$"). The truncation of the infinite domain and its end conditions (Equations (9a)–(9c) and the conditions far behind the tip) are numerical approximations of the paper and are not part of the problem stated here; the relation between bubble pressure and propagation speed computed by finite elements is a numerical result. The paper describes its contribution as a fully consistent three-dimensional model of airway reopening, extending the earlier work of Heil (2000) and two-dimensional models.

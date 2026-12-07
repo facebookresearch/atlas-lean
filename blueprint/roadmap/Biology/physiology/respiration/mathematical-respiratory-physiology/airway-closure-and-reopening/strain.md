@@ -1,0 +1,3 @@
+# Strain
+
+Membrane strain.
