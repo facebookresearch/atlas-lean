@@ -32,7 +32,8 @@ among the spokes and individual gadgets.
 
 namespace MathlibExt.Combinatorics.JaegerModularOrientationWanted
 
-/-! Source record `OPG-130`.
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-130`), CC BY 4.0.
 
 We represent a finite undirected multigraph by finite types of vertices and edges together with
 two endpoint maps. The endpoint order is only a reference orientation: `isReversed` below chooses

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DivisorRatioSumErdosProblem673Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52e9a17a1ae3237b5fc5c8fb9f8a10fe88f601298ea8213f3b95c7c644752a36", "rationale": "Adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: Move the ratio-sum definitions and the proved Erdős Problem 673 statement to MathlibExt/NumberTheory/DivisorRatioSum.lean, preserving their names, statements, and docstrings, and re-export them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "084a853983a48c4ce1e06e4131bb20f27e74260b9f21447efd2446aa4e800557"}
+  ]
+}
