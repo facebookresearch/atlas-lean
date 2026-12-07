@@ -26,7 +26,8 @@ with $\lambda_1(T)=\lambda_2(T)=\lambda_3(T)=0$, and $u^*(t)$ minimizes $H(t,S,V
 
 ## Depends on
 
-- [Threshold dynamics of the SVIR model with continuous vaccination](threshold-dynamics-of-the-svir-model-with-continuous-vaccination.md)
+- [Local stability and endemic equilibrium of the SVIR model with continuous vaccination](local-stability-and-endemic-equilibrium-of-the-s.md)
+- [Global stability of the SVIR model with continuous vaccination](global-stability-of-the-svir-model-with-continuo.md)
 
 ## Expansion
 
