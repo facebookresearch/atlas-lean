@@ -474,7 +474,6 @@ theorem nonempty_hom : Nonempty (Hom P Q g) := by
       (P₁' := Q.boundaryResolution (j + 1))
       (P₃' := Q.homologyResolution j)
       (H := P.cyclesHorseshoe j) (H' := Q.cyclesHorseshoe j)
-      (sH := P.cyclesSpec j) (sH' := Q.cyclesSpec j)
       (φ := boundaryCyclesHomologyMap g j)
       (u := beta (j + 1)) (w := eta j)
   let zeta (j : ℕ) := (hZ j).some
@@ -490,7 +489,6 @@ theorem nonempty_hom : Nonempty (Hom P Q g) := by
       (P₁' := (Q.cyclesHorseshoe j).middle)
       (P₃' := Q.boundaryResolution j)
       (H := P.termHorseshoe j) (H' := Q.termHorseshoe j)
-      (sH := P.termSpec j) (sH' := Q.termSpec j)
       (φ := cyclesTermBoundaryMap g j)
       (u := (zeta j).toProjectiveResolutionHom) (w := beta j)
   let tau (j : ℕ) := (hT j).some
