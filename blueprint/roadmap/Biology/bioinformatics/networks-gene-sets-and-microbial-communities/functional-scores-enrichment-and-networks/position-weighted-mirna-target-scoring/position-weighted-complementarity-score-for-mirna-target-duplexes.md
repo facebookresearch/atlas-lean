@@ -14,7 +14,9 @@ $$S > 90 \quad \text{and} \quad \Delta G < -17 \ \mathrm{kcal/mol}.$$
 
 Candidate sites are retained as predicted targets only if they are conserved: the site must occur in the aligned untranslated regions of orthologous genes at positions differing by at most $10$ residues, with sequence identity at least $90\%$ between human and mouse or rat, and at least $70\%$ between the two fish genomes compared. Sites are ranked by $S$, with $\Delta G$ as secondary key, and among microRNAs hitting the same site (or within $25$ nucleotides of it) only the highest-scoring, lowest-energy one is reported.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The table computes the optimal local alignment score](../../../sequence-alignment/smith-waterman-local-alignment/sw-tab-eq-local-score.md)
 - [Affine-gap alignment score](../../../sequence-alignment/gotoh-affine-gap-alignment/affine-score.md)
