@@ -44,8 +44,9 @@ structure BranchingProgram (n : ℕ) where
   acyclic : ∀ (v : Fin size) (b : Bool) (w : Fin size),
     next v b = Sum.inr w → w.val < v.val
 
-/-- Follow at most `fuel` query edges from an entry or exit. Exhaustion returns false;
-acyclicity ensures that `P.size` edges suffice from every entry. -/
+/-- Follow at most `fuel` query edges from an entry or exit: return the label at an exit; at a
+query, return false if fuel is zero, and otherwise read the selected input bit and follow its
+successor with one less unit of fuel. -/
 def BranchingProgram.evalFrom {n : ℕ} (P : BranchingProgram n) (assign : Fin n → Bool) :
     ℕ → Bool ⊕ Fin P.size → Bool
   | _, Sum.inl b => b
