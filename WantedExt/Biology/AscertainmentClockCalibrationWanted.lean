@@ -47,8 +47,10 @@ def IsBranch {n : ℕ} (T : SpeciesTree n) (parent child : Finset (Fin n)) : Pro
       (parent = T.taxa ∧ (child = l.taxa ∨ child = r.taxa)) ∨
         IsBranch l parent child ∨ IsBranch r parent child
 
-/-- Site-model parameters. Substitution heights are supplied separately from the tree's
-stored coalescent-unit lengths; pendant edges are differences of vertex heights. -/
+/-- Parameters of the SNP site model: a species tree on `n` species, the species of each of the `m`
+sampled lineages, a substitution height and a population-size parameter θ at each vertex, and a
+mutation model. Substitution heights are supplied separately from the tree's stored coalescent-unit
+lengths; pendant edges are differences of vertex heights. -/
 structure SNPParameters (n m : ℕ) (MutationModel : Type) where
   tree : SpeciesTree n
   sampleSpecies : Fin m → Fin n
@@ -56,7 +58,8 @@ structure SNPParameters (n m : ℕ) (MutationModel : Type) where
   theta : TreeNode tree → ℝ
   mutationModel : MutationModel
 
-/-- Probability that a site is retained. -/
+/-- For a law `p` on site patterns, the probability that a site is kept when constant sites are
+removed: one minus the total `p`-mass of the constant patterns. -/
 noncomputable def retentionProbability {m : ℕ} (p : PMF (SitePattern m)) : ℝ :=
   1 - ∑ x ∈ constantPatterns m, (p x).toReal
 
