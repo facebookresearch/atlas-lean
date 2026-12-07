@@ -171,4 +171,30 @@ example : coordinateProjection R 2 (singleton 0) ≫ coordinateProjection R 2 (s
   ext j
   fin_cases j <;> decide
 
+-- The first singleton projection kills the coordinate the second would retain.
+example : triple ((input ≫ coordinateProjection R 2 (singleton 0)) ≫
+    coordinateProjection R 2 (singleton 2)) = (0, 0, 0) := by
+  have omitted₀ : (0 : Fin 3) ∉ Set.range (singleton 2) := by rw [range_singleton]; decide
+  have omitted₁ : (1 : Fin 3) ∉ Set.range (singleton 2) := by rw [range_singleton]; decide
+  have omitted₂ : (2 : Fin 3) ∉ Set.range (singleton 0) := by rw [range_singleton]; decide
+  have kept := read_included (singleton 2) (input ≫ coordinateProjection R 2 (singleton 0)) 0
+  change read ((input ≫ coordinateProjection R 2 (singleton 0)) ≫
+    coordinateProjection R 2 (singleton 2)) 2 =
+      read (input ≫ coordinateProjection R 2 (singleton 0)) 2 at kept
+  rw [triple, read_omitted _ _ 0 omitted₀, read_omitted _ _ 1 omitted₁, kept,
+    read_omitted _ _ 2 omitted₂]
+
+-- In the reversed order, the first singleton projection instead kills coordinate zero.
+example : triple ((input ≫ coordinateProjection R 2 (singleton 2)) ≫
+    coordinateProjection R 2 (singleton 0)) = (0, 0, 0) := by
+  have omitted₀ : (0 : Fin 3) ∉ Set.range (singleton 2) := by rw [range_singleton]; decide
+  have omitted₁ : (1 : Fin 3) ∉ Set.range (singleton 0) := by rw [range_singleton]; decide
+  have omitted₂ : (2 : Fin 3) ∉ Set.range (singleton 0) := by rw [range_singleton]; decide
+  have kept := read_included (singleton 0) (input ≫ coordinateProjection R 2 (singleton 2)) 0
+  change read ((input ≫ coordinateProjection R 2 (singleton 2)) ≫
+    coordinateProjection R 2 (singleton 0)) 0 =
+      read (input ≫ coordinateProjection R 2 (singleton 2)) 0 at kept
+  rw [triple, kept, read_omitted _ _ 0 omitted₀, read_omitted _ _ 1 omitted₁,
+    read_omitted _ _ 2 omitted₂]
+
 end HigherTupleCoordinateIntersectionTest
