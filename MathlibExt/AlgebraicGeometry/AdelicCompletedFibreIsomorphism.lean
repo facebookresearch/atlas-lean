@@ -121,13 +121,20 @@ open WantedExt.AlgebraicGeometry.MetrizedLineOperations (lineFibreIso)
 variable {K : Type} [Field K] (A : AdelicField K) (X : Over (Spec (.of K)))
   (L M : X.left.Modules)
 
-/-- Let `K` be a field with adelic data `A` and let `X` be a `K`-scheme. An isomorphism of
-module sheaves `e : L ≅ M` induces, at every completed place `v` and each valued point of
-`X` over that completion, a linear equivalence between the fibres of the pulled-back sheaves
-extended to the point's completed residue field. It takes the value of every pulled-back local
-section `s` of `L` to the value of the pullback of `e(s)` (`AllPlaceIso`). No rank or metric
-assumption is required. The construction uses the local completed-fibre map of
-`CompletedFibreIsomorphism`, which records the fibre convention of Yuan–Zhang, §3.2.2. -/
+/-- Let `K` be a field with adelic data `A`, let `X` be a `K`-scheme, and let `e : L ≅ M` be
+an isomorphism of module sheaves on `X`. For each place `v`, write `K_v` for its completed
+field and `f_v : X_{K_v} → X` for the base-change projection. A valued point `p` of `X_{K_v}`
+is a scheme point with a residue-field absolute value extending the norm on `K_v`. The map
+induced by `e` is a linear equivalence between the fibres of the pulled-back sheaves over the
+same completed residue field `H(p)`.
+
+For an original open `U ⊆ X` and a section `s` of `L` over `U`, suppose the underlying scheme
+point of `p` lies in `f_v⁻¹(U)`. The equivalence sends the value at `p` of the pullback of `s`
+to the value at the same point of the pullback of `e_U(s)` (`AllPlaceIso`). No rank condition
+is required, and the construction does not transport fibre norms or metrics.
+
+The completed-fibre convention follows Yuan–Zhang, §3.2.2, as recorded in ATLAS's
+`CompletedFibreIsomorphism` module. -/
 public def allPlaceIso (e : L ≅ M) : AllPlaceIso (A := A) (X := X) e where
   map v p := (lineFibreIso (A.completion v) (placeScheme A X v)
     (placeLine A X L v) (placeLine A X M v)
