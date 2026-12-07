@@ -16,7 +16,9 @@ So both the exact Eriksen–Hultman formula for $\mathbb E[Cy_k]$ and the expect
 
 ## Depends on
 
-- [Expected breakpoints after random DCJ operations](expected-breakpoints-after-random-dcj-operations.md)
+- [Exact expected number of breakpoints under DCJ](exact-expected-number-of-breakpoints-under-dcj.md)
+- [DCJ distance estimator from breakpoints](dcj-distance-estimator-from-breakpoints.md)
+- [Binary-sequence coding of DCJ breakpoints](binary-sequence-coding-of-dcj-breakpoints.md)
 - [Number of cycles of a permutation](../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/cycle-quotient-count.md)
 
 ## Expansion

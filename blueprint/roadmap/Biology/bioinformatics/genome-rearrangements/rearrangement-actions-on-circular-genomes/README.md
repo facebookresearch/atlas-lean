@@ -1,6 +1,7 @@
 # Rearrangement actions on circular genomes
 
-- [Distinct inversion and transposition actions on a circular genome](distinct-inversion-and-transposition-actions-on-a-circular-genome.md)
+- [Count of 2-cut actions on a circular genome](count-of-2-cut-actions-on-a-circular-genome.md)
+- [Count of 3-cut actions on a circular genome](count-of-3-cut-actions-on-a-circular-genome.md)
 - [Signed positions of a circular genome](signed-pos.md)
 - [Hyperoctahedral group of a circular genome](hyperoctahedral.md)
 - [Successor of signed positions of a circular genome](next-pos.md)
