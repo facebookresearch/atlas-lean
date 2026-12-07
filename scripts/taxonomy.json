@@ -5015,6 +5015,7 @@
   "CSLibExt/Languages/AppliedPiCalculus/EquationalTheory": {"to": "ComputerScience/computer-security", "title": "Applied pi calculus and static equivalence"},
   "CSLibExt/InformationRetrieval/BooleanRetrieval": {"to": "ComputerScience/databases", "title": "Top-k query processing"},
   "CSLibExt/InformationRetrieval/DiscountedGain": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
+  "CSLibExt/InformationRetrieval/InvertedIndexIntersection": {"to": "ComputerScience/databases", "title": "Top-k query processing"},
   "CSLibExt/InformationRetrieval/PrecisionAt": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "CSLibExt/InformationRetrieval/ProbabilityRanking": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "CSLibExt/InformationRetrieval/RecallAt": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
