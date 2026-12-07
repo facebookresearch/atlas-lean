@@ -105,6 +105,13 @@ example : (S.tensorEvalPi B (includeBoth atBoth)) both = η + η := by
   change (1 : ℤ) • η + (1 : ℤ) • η = η + η
   simp
 
+/-- Each singleton observation contributes one copy of `η` at the point with both bits set. -/
+example : S.tensorEvalPi B ambient both = η + η := by
+  simp only [ambient, fromSingleton, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
+    map_add, Subalgebra.tensorEvalPi_apply, Subalgebra.tensorEval_tmul]
+  change (1 : ℤ) • η + (1 : ℤ) • η = η + η
+  simp only [one_smul]
+
 private theorem eval_eq_of_agree {s : Finset Bool} {x y : Point}
     (agree : ∀ j ∈ s, x j = y j) (z : visible s ⊗[ℤ] B) :
     (visible s).tensorEvalPi B z x = (visible s).tensorEvalPi B z y := by
