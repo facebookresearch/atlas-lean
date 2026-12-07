@@ -14,6 +14,7 @@
 - [The infinitesimal model as a limit of many loci](infinitesimal-model-as-a-limit-of-many-loci.md)
 
 - [The infinitesimal model of inheritance](infinitesimal-model-definition.md)
+- [Possible gametes from random chromosome alignment in meiosis](random-alignment-of-chromosomes-in-meiosis.md)
 - [The Bulmer effect: selection reduces additive variance](bulmer-effect.md)
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
