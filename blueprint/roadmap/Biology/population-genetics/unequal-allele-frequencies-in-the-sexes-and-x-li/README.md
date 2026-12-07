@@ -19,3 +19,11 @@
 - [Each generation multiplies the sex difference by minus one half](sub-step.md)
 - [Closed form for the female frequency at an X-linked locus](fst-iterate-sub-pbar.md)
 - [Closed form for the male frequency at an X-linked locus](snd-iterate-sub-pbar.md)
+
+- [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
+- [Instability of both monomorphic states under opposing additive selection in the two sexes](instability-of-both-monomorphic-states-under-opposing-additive-selection.md)
+
+- [Sex-differential viability selection makes the sexes' allele frequencies differ](sex-differential-viability-selection-dioecy.md)
+
+- [Fertility selection at one autosomal locus: multiplicative reduction and departure from Hardy–Weinberg proportions](fertility-selection-model-and-mean-fitness-count.md)
+- [Sex-specific ancestral lines in infinite pedigrees](sex-specific-ancestral-lines-in-infinite-pedigrees/README.md)

@@ -33,10 +33,11 @@ the multiset of complex roots, filtered by `‖z‖ < 1`. -/
 noncomputable def discRootCount (p : Polynomial ℂ) : ℕ :=
   (p.roots.filter (fun z : ℂ => ‖z‖ < 1)).card
 
-/-- For large `n`, all but `o(2^n)` of the `2^n` sign polynomials have `n/2 + o(n)` zeros in `D`:
-for all `ε, δ > 0`, eventually fewer than `ε·2^n` sign patterns have `|count - n/2| ≥ δ·n`.
-"For large `n`" is `∃ N, ∀ n ≥ N`, and `N` may depend on both `ε` and `δ` (the `o(2^n)` and
-`o(n)` bounds). -/
+/-- For large `n`, all but `o(2^n)` of the `2^n` sign polynomials `P(z) = ∑_{k=1}^{n} ε_k z^k`
+(`ε_k = ±1`) have `n/2 + o(n)` zeros, counted with multiplicity, in the open unit disc
+`D = {z : |z| < 1}`: for all `ε, δ > 0`, eventually fewer than `ε·2^n` sign patterns have
+`|count - n/2| ≥ δ·n`. "For large `n`" is `∃ N, ∀ n ≥ N`, and `N` may depend on both `ε` and `δ`
+(the `o(2^n)` and `o(n)` bounds). -/
 def conjecture : Prop :=
   ∀ (epsOuter : ℝ), epsOuter > 0 → ∀ (delta : ℝ), delta > 0 →
     ∃ N : ℕ, ∀ n : ℕ, N ≤ n →

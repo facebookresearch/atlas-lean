@@ -97,20 +97,27 @@ private theorem glueSubmodule_one : glueSubmodule (A := A) 𝔠 1 = 1 := by
 
 variable [FaithfulSMul A B]
 
+omit [FaithfulSMul A B] h𝔠 in
+/-- Let `A` and `B` be commutative rings, let `B` be an `A`-algebra, and let `𝔠` be an ideal
+of `B`. For a unit `u` of `B ⧸ 𝔠`, there exist `x, y : B` with
+`Ideal.Quotient.mk 𝔠 x = ↑u⁻¹`, `x ∈ glueSubmodule 𝔠 u`, `y ∈ glueSubmodule 𝔠 u⁻¹`, and
+`x * y - 1 ∈ 𝔠`. -/
+private theorem exists_glue_lifts (u : (B ⧸ 𝔠)ˣ) :
+    ∃ x y : B, Ideal.Quotient.mk 𝔠 x = ↑u⁻¹ ∧ x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) ∧
+      y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) ∧ x * y - 1 ∈ 𝔠 := by
+  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
+  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
+  refine ⟨x, y, hx, ⟨1, ?_⟩, ⟨1, ?_⟩, ?_⟩
+  · rw [hx, Units.mul_inv, map_one, map_one]
+  · rw [hy, Units.inv_mul, map_one, map_one]
+  · rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+
 omit [FaithfulSMul A B] in
 
 private theorem le_glueSubmodule_mul (u : (B ⧸ 𝔠)ˣ) :
     (𝔠.restrictScalars A : Submodule A B) ≤
       glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
-  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-  have hxmem : x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-    ⟨1, by rw [hx, Units.mul_inv, map_one, map_one]⟩
-  have hymem : y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-    ⟨1, by rw [hy, Units.inv_mul, map_one, map_one]⟩
-
-  have hc : x * y - 1 ∈ 𝔠 := by
-    rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+  obtain ⟨x, y, -, -, hymem, hc⟩ := exists_glue_lifts (A := A) u
   intro z hz
   change z ∈ 𝔠 at hz
   have hz1 : z * x * y ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
@@ -127,15 +134,7 @@ private theorem glueSubmodule_mul_inv (u : (B ⧸ 𝔠)ˣ) :
   apply le_antisymm
   · calc _ ≤ glueSubmodule (A := A) 𝔠 ((u : B ⧸ 𝔠) * ↑u⁻¹) := glueSubmodule_mul_le 𝔠 _ _
       _ = 1 := by rw [Units.mul_inv, glueSubmodule_one h𝔠]
-  ·
-    obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-    obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-    have hxmem : x ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-      ⟨1, by rw [hx, Units.mul_inv, map_one, map_one]⟩
-    have hymem : y ∈ glueSubmodule (A := A) 𝔠 (↑u⁻¹ : B ⧸ 𝔠) :=
-      ⟨1, by rw [hy, Units.inv_mul, map_one, map_one]⟩
-    have hc : x * y - 1 ∈ 𝔠 := by
-      rw [← Ideal.Quotient.eq, map_mul, hx, hy, Units.inv_mul, map_one]
+  · obtain ⟨x, y, -, hxmem, hymem, hc⟩ := exists_glue_lifts (A := A) u
     have h1 : (1 : B) ∈
         glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) * glueSubmodule 𝔠 (↑u⁻¹ : B ⧸ 𝔠) := by
       have : (1 : B) = x * y - (x * y - 1) := by ring
@@ -155,8 +154,7 @@ private noncomputable def glueUnits : (B ⧸ 𝔠)ˣ →* (Submodule A B)ˣ wher
     apply Units.ext
     simp only [Units.val_mul]
     apply le_antisymm
-    ·
-      have h1 : glueSubmodule (A := A) 𝔠 (↑v⁻¹ : B ⧸ 𝔠) * glueSubmodule 𝔠 (v : B ⧸ 𝔠) = 1 := by
+    · have h1 : glueSubmodule (A := A) 𝔠 (↑v⁻¹ : B ⧸ 𝔠) * glueSubmodule 𝔠 (v : B ⧸ 𝔠) = 1 := by
         rw [mul_comm]; exact glueSubmodule_mul_inv h𝔠 v
       calc glueSubmodule (A := A) 𝔠 ((u : B ⧸ 𝔠) * v)
           = glueSubmodule 𝔠 ((u : B ⧸ 𝔠) * v) *
@@ -325,12 +323,7 @@ omit [FaithfulSMul A B] in
 private theorem mem_smul_top_of_mem (u : (B ⧸ 𝔠)ˣ) (x : ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠)))
     (hx : (x : B) ∈ 𝔠) :
     x ∈ (𝔠A) • (⊤ : Submodule A ↥(glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠))) := by
-  obtain ⟨x₀, hx₀⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-  obtain ⟨y₀, hy₀⟩ := Ideal.Quotient.mk_surjective (u : B ⧸ 𝔠)
-  have hx₀mem : x₀ ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-    ⟨1, by rw [hx₀, Units.mul_inv, map_one, map_one]⟩
-  have hc : x₀ * y₀ - 1 ∈ 𝔠 := by
-    rw [← Ideal.Quotient.eq, map_mul, hx₀, hy₀, Units.inv_mul, map_one]
+  obtain ⟨x₀, y₀, -, hx₀mem, -, hc⟩ := exists_glue_lifts (A := A) u
   obtain ⟨c₁, hc₁⟩ := h𝔠 _ (𝔠.mul_mem_right y₀ hx)
   obtain ⟨c₂, hc₂⟩ := h𝔠 _ hx
   have hc₁mem : c₁ ∈ 𝔠A := by
@@ -372,9 +365,7 @@ private theorem bijective_liftBaseChange_glueValue (u : (B ⧸ 𝔠)ˣ) :
     rw [TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul, map_zero,
       Submodule.Quotient.mk_eq_zero]
     exact hmem
-  · obtain ⟨x₀, hx₀⟩ := Ideal.Quotient.mk_surjective (↑u⁻¹ : B ⧸ 𝔠)
-    have hx₀mem : x₀ ∈ glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) :=
-      ⟨1, by rw [hx₀, Units.mul_inv, map_one, map_one]⟩
+  · obtain ⟨x₀, -, hx₀, hx₀mem, -⟩ := exists_glue_lifts (A := A) u
     have hval : glueValue (A := A) u ⟨x₀, hx₀mem⟩ = 1 := by
       apply Ideal.quotientMap_injective (I := 𝔠) (f := algebraMap A B)
       rw [quotientMap_glueValue, map_one]
@@ -396,18 +387,15 @@ private theorem exists_glueSubmodule_eq (J : Submodule A B) (hJB : ⊤ * J = ⊤
     ∃ u : (B ⧸ 𝔠)ˣ, glueSubmodule (A := A) 𝔠 (u : B ⧸ 𝔠) = J := by
   obtain ⟨e'⟩ := hfree
   set q := TensorProduct.quotTensorEquivQuotSMul (↥J) (𝔠A)
-
   obtain ⟨g, hg⟩ := Submodule.Quotient.mk_surjective _ (q (e'.symm 1))
   have hg' : e'.symm 1 = 1 ⊗ₜ g := by
     apply q.injective; rw [← hg, TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul]
-
   have hsmul : ∀ y : ↥J, y ∈ (𝔠A) • (⊤ : Submodule A ↥J) → (y : B) ∈ 𝔠 := by
     intro y hy
     refine Submodule.smul_induction_on hy (fun c hc j _ => ?_) (fun y z hy hz => ?_)
     · rw [Submodule.coe_smul, Algebra.smul_def]
       exact 𝔠.mul_mem_right _ (Ideal.mem_comap.mp hc)
     · rw [Submodule.coe_add]; exact add_mem hy hz
-
   have star : ∀ x : ↥J, ∃ a : A, (x : B) - algebraMap A B a * g ∈ 𝔠 := by
     intro x
     obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (e' (1 ⊗ₜ x))
@@ -425,7 +413,6 @@ private theorem exists_glueSubmodule_eq (J : Submodule A B) (hJB : ⊤ * J = ⊤
     rw [Submodule.Quotient.eq] at h2
     have := hsmul _ h2
     rwa [Submodule.coe_sub, Submodule.coe_smul, Algebra.smul_def] at this
-
   have hone : (1 : B) ∈ ⊤ * J := by rw [hJB]; exact Submodule.mem_top
   have hunit : IsUnit (Ideal.Quotient.mk 𝔠 (g : B)) := by
     have key : ∀ r ∈ ⊤ * J, ∃ y : B ⧸ 𝔠,
@@ -444,7 +431,6 @@ private theorem exists_glueSubmodule_eq (J : Submodule A B) (hJB : ⊤ * J = ⊤
     obtain ⟨y, hy⟩ := key 1 hone
     rw [map_one] at hy
     exact IsUnit.of_mul_eq_one_right _ hy.symm
-
   have hcJ : ∀ c ∈ 𝔠, c ∈ J := by
     intro c hc
     have key : ∀ r ∈ ⊤ * J, c * r ∈ J := by

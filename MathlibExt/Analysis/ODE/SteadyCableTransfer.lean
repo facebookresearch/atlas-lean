@@ -31,15 +31,19 @@ lemma eq_of_hasDerivWithinAt_zero {f : ℝ → ℝ} {a b : ℝ}
   constant_of_has_deriv_right_zero (fun x hx ↦ (hf x hx).continuousWithinAt) fun x hx ↦
     (hf x (Ico_subset_Icc_self hx)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem hx)
 
-/-- Length scale `λ = sqrt (rm / ri)` of the transfer system. -/
+/-- Length scale `λ = sqrt (rm / ri)` of the transfer system (positive for `rm, ri > 0`). With
+`u / 0 = 0` and `sqrt u = 0` for `u < 0`, it is `0` when `ri = 0` or when `rm` and `ri` have
+opposite signs. -/
 noncomputable def lengthConstant (rm ri : ℝ) : ℝ := sqrt (rm / ri)
 
-/-- Characteristic resistance `r∞ = sqrt (rm ri)` of the transfer system. -/
+/-- Characteristic resistance `r∞ = sqrt (rm ri)` of the transfer system (positive for
+`rm, ri > 0`). With `sqrt u = 0` for `u < 0`, it is `0` when `rm ri ≤ 0`. -/
 noncomputable def charResistance (rm ri : ℝ) : ℝ := sqrt (rm * ri)
 
 /-- Steady-state core-conductor equations of a passive cable on a set `s` of positions: the
 voltage `V` and axial current `I` satisfy `V' = -ri I` and `I' = -V / rm` (derivatives within
-`s`). -/
+`s`). At an isolated point of `s` the conditions always hold; with `u / 0 = 0`, `I' = 0` when
+`rm = 0`. -/
 structure IsSteadyState (rm ri : ℝ) (s : Set ℝ) (V I : ℝ → ℝ) : Prop where
   /-- Ohm's law along the core: `V' = -ri I`. -/
   hasDerivWithinAt_voltage : ∀ x ∈ s, HasDerivWithinAt V (-(ri * I x)) s x
@@ -47,12 +51,14 @@ structure IsSteadyState (rm ri : ℝ) (s : Set ℝ) (V I : ℝ → ℝ) : Prop w
   hasDerivWithinAt_current : ∀ x ∈ s, HasDerivWithinAt I (-(V x / rm)) s x
 
 /-- Transfer-form steady-state voltage `V(x) = V₀ cosh (x / λ) - r∞ I₀ sinh (x / λ)` with
-voltage `V₀` and axial current `I₀` at `x = 0`. -/
+voltage `V₀` and axial current `I₀` at `x = 0`. With `u / 0 = 0` it is the constant `V₀` when
+`λ = 0`. -/
 noncomputable def cableVoltage (rm ri V₀ I₀ x : ℝ) : ℝ :=
   V₀ * cosh (x / lengthConstant rm ri) - charResistance rm ri * I₀ * sinh (x / lengthConstant rm ri)
 
 /-- Transfer-form steady-state axial current `I(x) = I₀ cosh (x / λ) - (V₀ / r∞) sinh (x / λ)`
-with voltage `V₀` and axial current `I₀` at `x = 0`. -/
+with voltage `V₀` and axial current `I₀` at `x = 0`. With `u / 0 = 0` the second term is `0`
+when `r∞ = 0`, and the current is the constant `I₀` when `λ = 0`. -/
 noncomputable def cableCurrent (rm ri V₀ I₀ x : ℝ) : ℝ :=
   I₀ * cosh (x / lengthConstant rm ri) - V₀ / charResistance rm ri * sinh (x / lengthConstant rm ri)
 
@@ -68,15 +74,16 @@ theorem lengthConstant_pos (hm : 0 < rm) (hi : 0 < ri) : 0 < lengthConstant rm r
 theorem charResistance_pos (hm : 0 < rm) (hi : 0 < ri) : 0 < charResistance rm ri :=
   sqrt_pos.2 (mul_pos hm hi)
 
-/-- `λ² = rm / ri`. -/
+/-- `λ² = rm / ri` for `rm, ri > 0`; equivalently `ri λ² = rm`. -/
 theorem lengthConstant_sq (hm : 0 < rm) (hi : 0 < ri) : lengthConstant rm ri ^ 2 = rm / ri :=
   sq_sqrt (div_pos hm hi).le
 
-/-- `ri λ² = rm`. -/
+/-- `ri λ² = rm` for `rm, ri > 0`. -/
 theorem mul_lengthConstant_sq (hm : 0 < rm) (hi : 0 < ri) : ri * lengthConstant rm ri ^ 2 = rm := by
   rw [lengthConstant_sq hm hi]; field_simp
 
-/-- `r∞ = ri λ`. -/
+/-- `r∞ = ri λ` for `rm, ri > 0`; equivalently `r∞ = rm / λ`, since `ri λ² = rm` and
+`λ > 0`. -/
 theorem charResistance_eq (hm : 0 < rm) (hi : 0 < ri) :
     charResistance rm ri = ri * lengthConstant rm ri := by
   unfold charResistance lengthConstant
@@ -109,6 +116,28 @@ theorem isSteadyState_cable (hm : 0 < rm) (hi : 0 < ri) (s : Set ℝ) (V₀ I₀
     field_simp
     ring
 
+/-- For a steady state on `[0, L]` with `ri > 0`, a length `l > 0` with `ri l² = rm` and a sign
+`c` with `c * c = 1`, the combination `(V + c ri l I) e^{c x / l}` is constant on `[0, L]`: for
+`x ∈ [0, L]`, `V x + c ri l I x = (V 0 + c ri l I 0) e^{-c x / l}`. -/
+private theorem IsSteadyState.add_mul_current_eq {L l c : ℝ} {V I : ℝ → ℝ}
+    (h : IsSteadyState rm ri (Icc 0 L) V I) (hi : 0 < ri) (hl : 0 < l) (hrm : ri * l ^ 2 = rm)
+    (hc : c * c = 1) {x : ℝ} (hx : x ∈ Icc 0 L) :
+    V x + c * (ri * l) * I x = (V 0 + c * (ri * l) * I 0) * exp (-(c * (x / l))) := by
+  have hdiv : ∀ y, HasDerivAt (fun y ↦ c * (y / l)) (c * (1 / l)) y := fun y ↦
+    ((hasDerivAt_id y).div_const l).const_mul c
+  have hw : ∀ y ∈ Icc 0 L, HasDerivWithinAt
+      (fun y ↦ (V y + c * (ri * l) * I y) * exp (c * (y / l))) 0 (Icc 0 L) y := by
+    intro y hy
+    have := ((h.hasDerivWithinAt_voltage y hy).add
+      ((h.hasDerivWithinAt_current y hy).const_mul (c * (ri * l)))).mul
+      ((hdiv y).exp.hasDerivWithinAt)
+    convert this using 1
+    simp only [Pi.add_apply]
+    rw [← hrm]; field_simp; linear_combination -(exp (c * y / l) * ri * I y * l) * hc
+  have hw' := eq_of_hasDerivWithinAt_zero hw x hx
+  simp only [zero_div, mul_zero, exp_zero, mul_one] at hw'
+  rw [← hw', mul_assoc _ (exp _), ← exp_add, add_neg_cancel, exp_zero, mul_one]
+
 /-- **Uniqueness on a finite cable.** A steady state on `[0, L]` is the transfer-form solution
 determined by its voltage `V 0` and axial current `I 0` at `x = 0`. -/
 theorem IsSteadyState.eq_cable_Icc {L : ℝ} {V I : ℝ → ℝ} (h : IsSteadyState rm ri (Icc 0 L) V I)
@@ -118,35 +147,10 @@ theorem IsSteadyState.eq_cable_Icc {L : ℝ} {V I : ℝ → ℝ} (h : IsSteadySt
   have hrm := mul_lengthConstant_sq hm hi
   have hr := charResistance_eq hm hi
   set l := lengthConstant rm ri with hl_def
-  have hdiv : ∀ y, HasDerivAt (fun y ↦ y / l) (1 / l) y := fun y ↦ (hasDerivAt_id y).div_const l
-  have h0 : (0 : ℝ) ∈ Icc 0 L := ⟨le_rfl, hx.1.trans hx.2⟩
-  -- `(V - ri λ I) e^{-x/λ}` and `(V + ri λ I) e^{x/λ}` are constant.
-  have hu : ∀ y ∈ Icc 0 L, HasDerivWithinAt (fun y ↦ (V y - ri * l * I y) * exp (-(y / l))) 0
-      (Icc 0 L) y := by
-    intro y hy
-    have := ((h.hasDerivWithinAt_voltage y hy).sub
-      ((h.hasDerivWithinAt_current y hy).const_mul (ri * l))).mul
-      ((hdiv y).neg.exp.hasDerivWithinAt)
-    convert this using 1
-    simp only [Pi.sub_apply]
-    rw [← hrm]; field_simp; ring
-  have hw : ∀ y ∈ Icc 0 L, HasDerivWithinAt (fun y ↦ (V y + ri * l * I y) * exp (y / l)) 0
-      (Icc 0 L) y := by
-    intro y hy
-    have := ((h.hasDerivWithinAt_voltage y hy).add
-      ((h.hasDerivWithinAt_current y hy).const_mul (ri * l))).mul
-      ((hdiv y).exp.hasDerivWithinAt)
-    convert this using 1
-    simp only [Pi.add_apply]
-    rw [← hrm]; field_simp; ring
-  have hu' := eq_of_hasDerivWithinAt_zero hu x hx
-  have hw' := eq_of_hasDerivWithinAt_zero hw x hx
-  simp only [zero_div, neg_zero, exp_zero, mul_one] at hu' hw'
-  have hE : exp (x / l) * exp (-(x / l)) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
-  have hu'' : V x - ri * l * I x = (V 0 - ri * l * I 0) * exp (x / l) := by
-    linear_combination exp (x / l) * hu' - (V x - ri * l * I x) * hE
-  have hw'' : V x + ri * l * I x = (V 0 + ri * l * I 0) * exp (-(x / l)) := by
-    linear_combination exp (-(x / l)) * hw' - (V x + ri * l * I x) * hE
+  -- `V - ri λ I = (V 0 - ri λ I 0) e^{x/λ}` and `V + ri λ I = (V 0 + ri λ I 0) e^{-x/λ}`.
+  have hu'' := h.add_mul_current_eq hi hl hrm (c := -1) (by norm_num) hx
+  have hw'' := h.add_mul_current_eq hi hl hrm (c := 1) (by norm_num) hx
+  simp only [neg_mul, one_mul, neg_neg] at hu'' hw''
   simp only [cableVoltage, cableCurrent, cosh_eq, sinh_eq, hr, ← hl_def]
   have hril : ri * l ≠ 0 := mul_ne_zero hi.ne' hl.ne'
   constructor

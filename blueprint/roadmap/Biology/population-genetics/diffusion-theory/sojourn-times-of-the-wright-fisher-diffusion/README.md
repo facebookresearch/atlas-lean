@@ -15,3 +15,8 @@
 - [Sojourn integral vanishes for an absent allele](integral-neutral-green-left.md)
 - [Sojourn integral vanishes for a fixed allele](integral-neutral-green-right.md)
 - [Mean absorption time as a sojourn integral](integral-neutral-green.md)
+
+- [Mean absorption time under selection, process form](mean-absorption-time-under-selection-process.md)
+- [Occupation-time formula for the Wright–Fisher diffusion with selection](occupation-time-formula-under-selection.md)
+- [Feynman–Kac formula with killing for the Wright–Fisher diffusion](feynman-kac-formula-with-killing.md)
+- [Additive path functionals](additive-path-functionals/README.md)

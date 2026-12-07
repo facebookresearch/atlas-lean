@@ -198,7 +198,6 @@ private theorem exists_mul_eq_of_mem (hp : p.Prime) (hA : A.LiesOverPrime p) (z 
     (heightOneSpectrumBelow A L hp hA).exists_primeCompl_mul_eq_or_mul_eq (K := L) z
   · exact ⟨n, d, d.2, h⟩
   · refine ⟨d, n, ?_, h⟩
-
     have hd : A.valuation (algebraMap L (AlgebraicClosure ℚ) ((d : 𝓞 L) : L)) = 1 :=
       (notMem_primeBelow_iff A L).mp d.2
     rw [notMem_primeBelow_iff A L]
@@ -290,7 +289,6 @@ private theorem dvd_ramificationIdx_of_valuation_pow_eq (hp : p.Prime) (hA : A.L
   set e := Ideal.ramificationIdx' (Ideal.span {(p : ℤ)}) (primeBelow A L) with he
   set w := (heightOneSpectrumBelow A L hp hA).valuation L with hw
   have hequiv := isEquiv_valuation_comap_adicValuation A L hp hA
-
   have hval' : w (z ^ m) = w ((p : L) ^ a) := by
     refine (hequiv.eq_iff).mp ?_
     simp only [Valuation.comap_apply, map_pow, map_natCast]
@@ -303,7 +301,6 @@ private theorem dvd_ramificationIdx_of_valuation_pow_eq (hp : p.Prime) (hA : A.L
     exact WithZero.exp_ne_zero hval'.symm
   rw [← WithZero.exp_log hz0, ← WithZero.exp_nsmul, WithZero.exp_inj, nsmul_eq_mul, nsmul_eq_mul,
     mul_neg] at hval'
-
   have hdvd : (m : ℤ) ∣ (a : ℤ) * (e : ℤ) := by
     rw [← dvd_neg, ← hval']
     exact dvd_mul_right _ _
@@ -745,6 +742,21 @@ private theorem map_restrictNormalHom_inertiaSubgroupIn_eq_inertia (hp : p.Prime
   exact Subgroup.mem_map_of_mem _ hσ
 
 variable [FiniteDimensional ℚ L]
+
+/-- Let `A` be a valuation subring of `ℚ̄` lying over a prime `p`, and let `L` be a finite Galois
+subextension of `ℚ̄ / ℚ`. Then `𝓞 L` lies in `A`, its center `{x ∈ 𝓞 L | A.valuation x < 1}` is
+a maximal ideal containing `p`, and the inertia group of the center is the image of the inertia
+subgroup of `A` under restriction to `L`. -/
+public theorem exists_isMaximal_inertia_eq_map_restrictNormalHom (hp : p.Prime)
+    (hA : A.LiesOverPrime p) :
+    ∃ Q : Ideal (𝓞 L), Q.IsMaximal ∧ (p : 𝓞 L) ∈ Q ∧
+      (∀ x : 𝓞 L, A.valuation (algebraMap L (AlgebraicClosure ℚ) (x : L)) ≤ 1) ∧
+      (∀ x : 𝓞 L, x ∈ Q ↔ A.valuation (algebraMap L (AlgebraicClosure ℚ) (x : L)) < 1) ∧
+      (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) =
+        Q.inertia (L ≃ₐ[ℚ] L) :=
+  ⟨primeBelow A L, isMaximal_primeBelow A L hp hA, natCast_mem_primeBelow A L hA,
+    valuation_algebraMap_ringOfIntegers_le_one A L, fun _ => mem_primeBelow_iff A L,
+    map_restrictNormalHom_inertiaSubgroupIn_eq_inertia A L hp hA⟩
 
 attribute [local instance] Ideal.Quotient.field in
 

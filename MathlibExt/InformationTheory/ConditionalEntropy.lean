@@ -320,6 +320,25 @@ theorem finiteConditionalEntropy_le [Fintype α] [Fintype β] (p : PMF (α × β
   have h2 := shannonEntropy_le_add p
   linarith
 
+omit [MeasurableSpace α] [MeasurableSingletonClass α] [MeasurableSpace β]
+  [MeasurableSingletonClass β] in
+/-- For a probability mass function on a product of two finite alphabets, the conditional entropy
+of the second coordinate given the first is nonnegative (in bits). -/
+theorem finiteConditionalEntropy_nonneg [Fintype α] [Fintype β] (p : PMF (α × β)) :
+    0 ≤ finiteConditionalEntropy p := by
+  unfold finiteConditionalEntropy
+  rw [neg_nonneg]
+  apply Finset.sum_nonpos
+  intro a _
+  apply Finset.sum_nonpos
+  intro b _
+  have h : (p (a, b)).toReal ≤ ((p.map Prod.fst) a).toReal := by
+    rw [PMF.toReal_map_fst_apply]
+    exact Finset.single_le_sum (f := fun i ↦ (p (a, i)).toReal)
+      (fun _ _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ b)
+  exact mul_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg
+    (Real.logb_nonpos one_lt_two (by positivity) (div_le_one_of_le₀ h ENNReal.toReal_nonneg))
+
 end Finite
 
 end InformationTheory

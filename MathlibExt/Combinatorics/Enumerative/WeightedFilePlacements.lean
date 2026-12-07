@@ -10,17 +10,21 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Powerset
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Induction
+import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Ring
 
 /-!
 # Weighted file placements on Ferrers boards
 
 This module defines weighted file numbers and proves their factorization in the basis of
-$m$-falling factorials by adjoining one column at a time.
+$m$-falling factorials by adjoining one column at a time. It also counts the file placements
+in a block on a singleton board and proves that their weights sum to zero.
 -/
 
 namespace MetaMathlibExt
@@ -37,6 +41,15 @@ Article A58, Section 2.1 (definition of the Ferrers board `B = (b_1, …, b_n)`)
 def ferrersBoardCells (b : List ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range b.length) ×ˢ (Finset.range b.sum)).filter fun c => c.2 < b.getD c.1 0
 
+/-- A cell `(i, r)` belongs to the Ferrers board with heights `b` exactly when column `i`
+is within the board and `r` is strictly below its height. -/
+theorem mem_ferrersBoardCells {b : List ℕ} {c : ℕ × ℕ} :
+    c ∈ ferrersBoardCells b ↔ c.1 < b.length ∧ c.2 < b.getD c.1 0 := by
+  simp only [ferrersBoardCells, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+  refine ⟨fun h => ⟨h.1.1, h.2⟩, fun ⟨hi, hr⟩ => ⟨⟨hi, hr.trans_le ?_⟩, hr⟩⟩
+  rw [b.getD_eq_getElem _ hi]
+  exact List.le_sum_of_mem (List.getElem_mem hi)
+
 /-- **The board $(1, 1, 2, 4)$ has eight cells.** The Ferrers board with column heights
 $(1, 1, 2, 4)$, the board $B_1$ of Figure 2, has exactly $8$ cells.
 
@@ -52,6 +65,14 @@ Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 
 Article A58, Section 3.1 (definition of a file placement). -/
 def filePlacements (b : List ℕ) : Finset (Finset (ℕ × ℕ)) :=
   (ferrersBoardCells b).powerset.filter fun F => (F.image Prod.fst).card = F.card
+
+/-- The size of a file placement is at most the number of columns of its board. -/
+theorem filePlacement_card_le_length {b : List ℕ} {F : Finset (ℕ × ℕ)}
+    (hF : F ∈ filePlacements b) : F.card ≤ b.length := by
+  simp only [filePlacements, Finset.mem_filter, Finset.mem_powerset] at hF
+  rw [← hF.2, ← Finset.card_range b.length]
+  exact Finset.card_le_card (Finset.image_subset_iff.mpr fun c hc =>
+    Finset.mem_range.mpr (mem_ferrersBoardCells.mp (hF.1 hc)).1)
 
 /-- **Level rook placements.** Let $m$ be a natural number and let $B$ be the board with column
 heights $b_1, \dots, b_n$, rows numbered from $0$, where row $r$ lies in level $\lfloor r/m \rfloor$
@@ -83,6 +104,11 @@ Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 
 Article A58, Section 2.2 (definition of the `m`-falling factorial). -/
 def mFallingFactorial (x : ℤ) (k m : ℕ) : ℤ :=
   ∏ i ∈ Finset.range k, (x - m * i)
+
+/-- The $m$-falling factorial with $k+1$ factors is the one with $k$ factors times $x-mk$. -/
+theorem mFallingFactorial_succ (x : ℤ) (k m : ℕ) :
+    mFallingFactorial x (k + 1) m = mFallingFactorial x k m * (x - m * k) :=
+  Finset.prod_range_succ _ _
 
 /-- **The value $1\downarrow_{3,2} = 3$.** The $2$-falling factorial of $1$ with three factors is
 $1\downarrow_{3,2} = 1 \cdot (1 - 2) \cdot (1 - 4) = 3$.
@@ -202,17 +228,10 @@ namespace weightedFileNumber_factorization
 
 open Finset
 
-private theorem mem_cells {b : List ℕ} {c : ℕ × ℕ} :
-    c ∈ ferrersBoardCells b ↔ c.1 < b.length ∧ c.2 < b.getD c.1 0 := by
-  simp only [ferrersBoardCells, mem_filter, mem_product, mem_range]
-  refine ⟨fun h => ⟨h.1.1, h.2⟩, fun ⟨hi, hr⟩ => ⟨⟨hi, hr.trans_le ?_⟩, hr⟩⟩
-  rw [b.getD_eq_getElem _ hi]
-  exact List.le_sum_of_mem (List.getElem_mem hi)
-
 private theorem mem_cells_append {b : List ℕ} {h : ℕ} {c : ℕ × ℕ} :
     c ∈ ferrersBoardCells (b ++ [h]) ↔
       c ∈ ferrersBoardCells b ∨ c.1 = b.length ∧ c.2 < h := by
-  simp only [mem_cells, List.length_append, List.length_singleton]
+  simp only [mem_ferrersBoardCells, List.length_append, List.length_singleton]
   by_cases hi : c.1 < b.length
   · simp [hi, hi.ne, Nat.lt_succ_of_lt hi]
   · rw [b.getD_append_right [h] 0 _ (Nat.le_of_not_gt hi)]
@@ -223,20 +242,13 @@ private theorem mem_placements {b : List ℕ} {F : Finset (ℕ × ℕ)} :
     F ∈ filePlacements b ↔ F ⊆ ferrersBoardCells b ∧ Set.InjOn Prod.fst (F : Set (ℕ × ℕ)) := by
   simp [filePlacements, card_image_iff]
 
-private theorem card_le_columns {b : List ℕ} {F : Finset (ℕ × ℕ)} (hF : F ∈ filePlacements b) :
-    F.card ≤ b.length := by
-  obtain ⟨hsub, hinj⟩ := mem_placements.mp hF
-  rw [← card_image_iff.mpr hinj, ← card_range b.length]
-  apply card_le_card
-  exact image_subset_iff.mpr fun c hc => mem_range.mpr (mem_cells.mp (hsub hc)).1
-
 private theorem sum_by_card (m : ℕ) (b : List ℕ) (v : ℕ → ℤ) :
     ∑ k ∈ range (b.length + 1), weightedFileNumber m b k * v k =
       ∑ F ∈ filePlacements b, filePlacementWeight m F * v F.card := by
   unfold weightedFileNumber
   simp_rw [sum_mul]
   rw [← sum_fiberwise_of_maps_to (g := Finset.card) (t := range (b.length + 1))
-    (fun F hF => mem_range.mpr (Nat.lt_succ_of_le (card_le_columns hF)))
+    (fun F hF => mem_range.mpr (Nat.lt_succ_of_le (filePlacement_card_le_length hF)))
     (fun F => filePlacementWeight m F * v F.card)]
   exact sum_congr rfl fun k _ => sum_congr rfl fun F hF => by rw [(mem_filter.mp hF).2]
 
@@ -244,7 +256,7 @@ private def restrictCols (n : ℕ) (F : Finset (ℕ × ℕ)) := F.filter (fun c 
 
 private theorem col_lt {b : List ℕ} {F : Finset (ℕ × ℕ)} (hF : F ∈ filePlacements b)
     {c : ℕ × ℕ} (hc : c ∈ F) : c.1 < b.length :=
-  (mem_cells.mp ((mem_placements.mp hF).1 hc)).1
+  (mem_ferrersBoardCells.mp ((mem_placements.mp hF).1 hc)).1
 
 private theorem restrict_mem {b : List ℕ} {h : ℕ} {G : Finset (ℕ × ℕ)}
     (hG : G ∈ filePlacements (b ++ [h])) : restrictCols b.length G ∈ filePlacements b := by
@@ -269,7 +281,7 @@ private theorem fiber_append {b : List ℕ} {h : ℕ} {F : Finset (ℕ × ℕ)}
     by_cases hex : ∃ r, (b.length, r) ∈ G
     · obtain ⟨r, hr⟩ := hex
       have hrlt : r < h := ((mem_cells_append.mp (hcell hr)).resolve_left
-        (fun hc => (mem_cells.mp hc).1.false)).2
+        (fun hc => (mem_ferrersBoardCells.mp hc).1.false)).2
       refine Or.inr ⟨r, hrlt, Finset.ext fun c => ?_⟩
       simp only [mem_insert, restrictCols, mem_filter]
       constructor
@@ -277,12 +289,12 @@ private theorem fiber_append {b : List ℕ} {h : ℕ} {F : Finset (ℕ × ℕ)}
         exacts [hr, hc.1]
       · intro hc
         rcases mem_cells_append.mp (hcell hc) with hold | hlast
-        · exact Or.inr ⟨hc, (mem_cells.mp hold).1⟩
+        · exact Or.inr ⟨hc, (mem_ferrersBoardCells.mp hold).1⟩
         · exact Or.inl ((mem_placements.mp hG).2 hc hr hlast.1)
     · left
       apply Eq.symm (filter_eq_self.mpr ?_)
       intro c hc
-      apply (mem_cells.mp _).1
+      apply (mem_ferrersBoardCells.mp _).1
       exact (mem_cells_append.mp (hcell hc)).resolve_right fun he => hex ⟨c.2, he.1 ▸ hc⟩
   · rintro (rfl | ⟨r, hr, rfl⟩)
     · exact ⟨mem_placements.mpr ⟨hsub, (mem_placements.mp hF).2⟩, hres⟩
@@ -309,10 +321,6 @@ private theorem sum_append (b : List ℕ) (h : ℕ) (v : Finset (ℕ × ℕ) →
     obtain ⟨r, _, he⟩ := mem_image.mp hmem
     exact hnew r (he ▸ mem_insert_self _ _)
 
-private theorem falling_succ (x : ℤ) (k m : ℕ) :
-    mFallingFactorial x (k + 1) m = mFallingFactorial x k m * (x - m * k) :=
-  prod_range_succ _ _
-
 private theorem weight_over_rows (m : ℕ) {F : Finset (ℕ × ℕ)} {h : ℕ}
     (hrows : ∀ c ∈ F, c.2 < h) :
     filePlacementWeight m F =
@@ -338,7 +346,7 @@ private theorem weight_insert (m : ℕ) {F : Finset (ℕ × ℕ)} {h i r : ℕ}
   by_cases he : r = j
   · subst j
     have hf' : (i, r) ∉ F.filter (fun c => c.2 = r) := fun hc => hf (mem_filter.mp hc).1
-    simp [filter_insert, hf', falling_succ]
+    simp [filter_insert, hf', mFallingFactorial_succ]
   · simp [filter_insert, he, Ne.symm he]
 
 private theorem sum_insert_weights (m : ℕ) {F : Finset (ℕ × ℕ)} {h i : ℕ}
@@ -364,17 +372,172 @@ private theorem sum_extensions (m : ℕ) (x : ℤ) {b : List ℕ} {h : ℕ}
         (x + h - m * b.length) := by
   have hnew (r : ℕ) : (b.length, r) ∉ F := fun hc => (col_lt hF hc).false
   have hrows (c) (hc : c ∈ F) : c.2 < h := by
-    obtain ⟨hi, hr⟩ := mem_cells.mp ((mem_placements.mp hF).1 hc)
+    obtain ⟨hi, hr⟩ := mem_ferrersBoardCells.mp ((mem_placements.mp hF).1 hc)
     rw [b.getD_eq_getElem _ hi] at hr
     exact hr.trans_le (hmax _ (List.getElem_mem hi))
-  have hk := card_le_columns hF
+  have hk := filePlacement_card_le_length hF
   simp only [card_insert_of_notMem (hnew _), Nat.add_sub_add_right]
   rw [← sum_mul, sum_insert_weights m hrows hnew,
-    show b.length + 1 - F.card = b.length - F.card + 1 by omega, falling_succ,
+    show b.length + 1 - F.card = b.length - F.card + 1 by omega, mFallingFactorial_succ,
     Nat.cast_sub hk]
   ring
 
 end weightedFileNumber_factorization
+
+section
+
+open Finset weightedFileNumber_factorization
+
+-- Any occupied column strictly to the right of a cell in level `l` is
+-- complete in that level. If the left column stops there, the singleton
+-- condition forces the next column to reach at least the end of the level.
+private theorem level_full_to_right {m : ℕ} (hm : 0 < m) {b : List ℕ}
+    (hb : IsSingletonBoard m b) {l : ℕ} {c : ℕ × ℕ}
+    (hc : c ∈ ferrersBoardCells b) (hl : c.2 / m = l) {j : ℕ}
+    (hij : c.1 < j) (hj : j < b.length) : (l + 1) * m ≤ b.getD j 0 := by
+  have hmono {i : ℕ} (hi : i ≤ j) : b.getD i 0 ≤ b.getD j 0 := by
+    rcases hi.eq_or_lt with rfl | hlt
+    · rfl
+    · rw [b.getD_eq_getElem _ (hlt.trans hj), b.getD_eq_getElem _ hj]
+      exact List.pairwise_iff_getElem.mp hb.1 _ _ _ _ hlt
+  have hlow : l * m < b.getD c.1 0 := by
+    rw [← hl]
+    exact (Nat.div_mul_le_self _ _).trans_lt (mem_ferrersBoardCells.mp hc).2
+  have hle := (Nat.le_div_iff_mul_le hm).2 hlow.le
+  rcases hle.eq_or_lt with heq | hlt
+  · have hrem : b.getD c.1 0 % m ≠ 0 := by
+      intro hzero
+      have h := Nat.div_add_mod (b.getD c.1 0) m
+      rw [← heq, hzero, Nat.add_zero, Nat.mul_comm m l] at h
+      exact hlow.ne h
+    have hstep := hb.2 c.1 (by omega) hrem
+    rw [← heq] at hstep
+    exact ((Nat.le_div_iff_mul_le hm).1 (Nat.lt_of_mul_lt_mul_right hstep)).trans
+      (hmono (by omega))
+  · exact ((Nat.le_div_iff_mul_le hm).1 hlt).trans (hmono hij.le)
+
+-- The chosen-level hypothesis already rules out a level rook placement.
+-- Keep `hF₀r` in the original public signature.
+set_option linter.unusedVariables false in
+/-- **Size of the block $P(F_0)$.** Let $m \ge 2$, let $B$ be a singleton board for $m$, and call
+the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$ that is
+not an $m$-level rook placement, let $l$ and $c_0$ be its chosen level and the leftmost cell of
+$F_0$ in that level, and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$
+determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
+
+Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
+Article A58, Lemma 7 (`integers-2024-A58-lem-7`). -/
+public theorem filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
+    (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
+    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
+    (hn : (F₀.filter fun c => c.2 / m = l).card = n) :
+    (filePlacementBlock m b F₀ l c₀).card = m ^ (n - 1) := by
+  classical
+  obtain ⟨_, _, hc₀, hc₀l, hleft⟩ := hl
+  obtain ⟨hboard, hinj⟩ := mem_placements.mp hF₀
+  have hm₀ : 0 < m := by omega
+  let L := F₀.filter fun c => c.2 / m = l
+  let moving := L.erase c₀
+  have hL : c₀ ∈ L := mem_filter.mpr ⟨hc₀, hc₀l⟩
+  have moves {c : ℕ × ℕ} (hc : c ∈ moving) : c ≠ c₀ ∧ c ∈ F₀ ∧ c.2 / m = l := by
+    obtain ⟨hne, hmem⟩ := mem_erase.mp hc
+    exact ⟨hne, mem_filter.mp hmem⟩
+  have hfull (c : moving) : (l + 1) * m ≤ b.getD c.1.1 0 := by
+    obtain ⟨hne, hc, hcl⟩ := moves c.2
+    have hlt := (hleft c hc hcl).lt_of_ne fun he => hne (hinj hc hc₀ he.symm)
+    exact level_full_to_right hm₀ hb (hboard hc₀) hc₀l hlt (mem_ferrersBoardCells.mp (hboard hc)).1
+  -- Index the offsets by the original cells: their columns are distinct.
+  let move (f : moving → Fin m) (c : ℕ × ℕ) : ℕ × ℕ :=
+    if hc : c ∈ moving then (c.1, (f ⟨c, hc⟩ : ℕ) + l * m) else c
+  have col (f : moving → Fin m) (c : ℕ × ℕ) : (move f c).1 = c.1 := by
+    unfold move
+    split <;> rfl
+  have level (f : moving → Fin m) (c : ℕ × ℕ) : (move f c).2 / m = c.2 / m := by
+    by_cases hc : c ∈ moving
+    · simp [move, hc, (moves hc).2.2, Nat.add_mul_div_right _ _ hm₀,
+        Nat.div_eq_of_lt (f ⟨c, hc⟩).isLt]
+    · simp [move, hc]
+  have fixed (f : moving → Fin m) {c : ℕ × ℕ} (hc : c.2 / m ≠ l) : move f c = c :=
+    dite_eq_right fun h => hc (moves h).2.2
+  have count : (univ : Finset (moving → Fin m)).card = (filePlacementBlock m b F₀ l c₀).card := by
+    refine card_nbij (fun f => F₀.image (move f)) (fun f _ => ?_) (fun f _ g _ he => ?_)
+      (fun F hF => ?_)
+    · change F₀.image (move f) ∈ filePlacementBlock m b F₀ l c₀
+      refine mem_filter.mpr ⟨mem_placements.mpr ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+      · intro d hd
+        obtain ⟨c, hc, rfl⟩ := mem_image.mp hd
+        by_cases h : c ∈ moving
+        · have hr := (f ⟨c, h⟩).isLt
+          have hlt := hfull ⟨c, h⟩
+          have hcol := (mem_ferrersBoardCells.mp (hboard hc)).1
+          refine mem_ferrersBoardCells.mpr ⟨by simpa only [col] using hcol, ?_⟩
+          simp only [move, dite_eq_left h]
+          rw [Nat.add_mul, Nat.one_mul, Nat.add_comm (l * m)] at hlt
+          exact (Nat.add_lt_add_right hr _).trans_le hlt
+        · simpa [move, h] using hboard hc
+      · intro d hd e he hde
+        obtain ⟨c, hc, rfl⟩ := mem_image.mp hd
+        obtain ⟨a, ha, rfl⟩ := mem_image.mp he
+        exact congrArg (move f) (hinj hc ha (by simpa only [col] using hde))
+      · simp only [filter_image, level]
+        exact (image_congr fun _ hc => fixed f (mem_filter.mp hc).2).trans image_id'
+      · simp [filter_image, level, image_image, Function.comp_def, col]
+      · exact mem_image.mpr ⟨c₀, hc₀, by simp [move, moving]⟩
+    · change F₀.image (move f) = F₀.image (move g) at he
+      funext c
+      have hc := mem_image_of_mem (move f) (moves c.2).2.1
+      rw [he] at hc
+      obtain ⟨d, hd, hd'⟩ := mem_image.mp hc
+      have hdc := hinj hd (moves c.2).2.1 (by simpa only [col] using congrArg Prod.fst hd')
+      subst d
+      apply Fin.ext
+      exact Nat.add_right_cancel (by
+        simpa only [move, dite_eq_left c.2] using congrArg Prod.snd hd'.symm)
+    · obtain ⟨hF, hout, hcols, hfix⟩ := mem_filter.mp hF
+      have hFinj := (mem_placements.mp hF).2
+      have existsCell (c : moving) : ∃ d ∈ F, d.1 = c.1.1 ∧ d.2 / m = l := by
+        have hc : c.1 ∈ L := (mem_erase.mp c.2).2
+        have hcol := mem_image_of_mem Prod.fst hc
+        rw [← hcols] at hcol
+        obtain ⟨d, hd, hdcol⟩ := mem_image.mp hcol
+        exact ⟨d, (mem_filter.mp hd).1, hdcol, (mem_filter.mp hd).2⟩
+      choose d hd hdcol hdl using existsCell
+      let f (c : moving) : Fin m := ⟨(d c).2 % m, Nat.mod_lt _ hm₀⟩
+      have hmove (c : ℕ × ℕ) (hc : c ∈ F₀) : move f c ∈ F := by
+        by_cases hv : c ∈ moving
+        · have heq : move f c = d ⟨c, hv⟩ := by
+            apply Prod.ext
+            · exact (col f c).trans (hdcol ⟨c, hv⟩).symm
+            · simp only [move, dite_eq_left hv, f]
+              rw [Nat.mul_comm l m, ← hdl ⟨c, hv⟩]
+              exact Nat.mod_add_div _ _
+          exact heq ▸ hd ⟨c, hv⟩
+        · rw [show move f c = c from dite_eq_right hv]
+          by_cases hcl : c.2 / m = l
+          · have heq : c = c₀ := by
+              by_contra hne
+              exact hv (mem_erase.mpr ⟨hne, mem_filter.mpr ⟨hc, hcl⟩⟩)
+            exact heq ▸ hfix
+          · have hc' : c ∈ F₀.filter (fun a => a.2 / m ≠ l) := mem_filter.mpr ⟨hc, hcl⟩
+            rw [← hout] at hc'
+            exact (mem_filter.mp hc').1
+      refine ⟨f, mem_univ _, le_antisymm (image_subset_iff.mpr hmove) ?_⟩
+      intro e he
+      by_cases hel : e.2 / m = l
+      · have he' : e ∈ F.filter (fun a => a.2 / m = l) := mem_filter.mpr ⟨he, hel⟩
+        have hecol := mem_image_of_mem Prod.fst he'
+        rw [hcols] at hecol
+        obtain ⟨c, hc, hce⟩ := mem_image.mp hecol
+        have hc' := (mem_filter.mp hc).1
+        exact mem_image.mpr ⟨c, hc', hFinj (hmove c hc') he ((col f c).trans hce)⟩
+      · have he' : e ∈ F.filter (fun a => a.2 / m ≠ l) := mem_filter.mpr ⟨he, hel⟩
+        rw [hout] at he'
+        exact mem_image.mpr ⟨e, (mem_filter.mp he').1, fixed f hel⟩
+  rw [← count, card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
+    card_erase_of_mem hL, hn]
+
+end
 
 open weightedFileNumber_factorization in
 /-- **Factorization theorem for weighted file placements.** Let $m \ge 1$ and let $B$ be a Ferrers
@@ -411,5 +574,284 @@ public theorem weightedFileNumber_factorization (m : ℕ) (_hm : 1 ≤ m) (b : L
         congr 1
         exact Finset.prod_congr rfl fun i hi => by
           rw [b.getD_append [h] 0 i (Finset.mem_range.mp hi)]
+
+namespace sum_filePlacementWeight_block
+
+open Finset weightedFileNumber_factorization
+
+-- Extend a fixed placement `G` by one cell in each column in `s`, using rows in `R`.
+private def extensions (b : List ℕ) (G : Finset (ℕ × ℕ)) (R s : Finset ℕ) :
+    Finset (Finset (ℕ × ℕ)) :=
+  (filePlacements b).filter fun F => G ⊆ F ∧ (F \ G).image Prod.fst = s ∧
+    ∀ c ∈ F \ G, c.2 ∈ R
+
+private theorem mem_extensions {b : List ℕ} {G F : Finset (ℕ × ℕ)} {R s : Finset ℕ} :
+    F ∈ extensions b G R s ↔
+      F ∈ filePlacements b ∧ G ⊆ F ∧ (F \ G).image Prod.fst = s ∧
+        ∀ c ∈ F \ G, c.2 ∈ R :=
+  mem_filter
+
+private theorem sum_extensions_insert {b : List ℕ} {G : Finset (ℕ × ℕ)} {R s : Finset ℕ}
+    {i : ℕ} (hi : i ∉ s) (hGi : i ∉ G.image Prod.fst)
+    (hboard : ∀ r ∈ R, (i, r) ∈ ferrersBoardCells b) (m : ℕ) :
+    ∑ F ∈ extensions b G R (insert i s), filePlacementWeight m F =
+      ∑ F ∈ extensions b G R s, ∑ r ∈ R, filePlacementWeight m (insert (i, r) F) := by
+  have hcol (F : Finset (ℕ × ℕ)) (hF : F ∈ extensions b G R s) (c : ℕ × ℕ)
+      (hc : c ∈ F) : c.1 ≠ i := by
+    obtain ⟨_, _, hcols, _⟩ := mem_extensions.mp hF
+    intro he
+    by_cases hg : c ∈ G
+    · exact hGi (he ▸ mem_image_of_mem Prod.fst hg)
+    · exact hi (he ▸ hcols ▸ mem_image_of_mem Prod.fst (mem_sdiff.mpr ⟨hc, hg⟩))
+  rw [← sum_product']
+  symm
+  refine sum_nbij (fun p : Finset (ℕ × ℕ) × ℕ => insert (i, p.2) p.1) ?_ ?_ ?_
+    (fun _ _ => rfl)
+  · rintro ⟨F, r⟩ hp
+    obtain ⟨hF, hr⟩ := mem_product.mp hp
+    obtain ⟨hfile, hGF, hcols, hrows⟩ := mem_extensions.mp hF
+    have hnew : (i, r) ∉ F := fun h => hcol F hF (i, r) h rfl
+    have hnewG : (i, r) ∉ G := fun h => hGi (mem_image_of_mem Prod.fst h)
+    obtain ⟨hsub, hinj⟩ := mem_placements.mp hfile
+    apply mem_extensions.mpr
+    refine ⟨mem_placements.mpr ⟨insert_subset (hboard r hr) hsub, ?_⟩,
+      hGF.trans (subset_insert _ _), ?_, ?_⟩
+    · rw [coe_insert, Set.injOn_insert hnew]
+      exact ⟨hinj, fun ⟨c, hc, he⟩ => hcol F hF c hc he⟩
+    · rw [insert_sdiff_of_notMem _ hnewG, image_insert, hcols]
+    · rw [insert_sdiff_of_notMem _ hnewG]
+      intro c hc
+      rcases mem_insert.mp hc with rfl | hc
+      · exact hr
+      · exact hrows c hc
+  · rintro ⟨F, r⟩ hp ⟨H, t⟩ hq he
+    obtain ⟨hF, _⟩ := mem_product.mp hp
+    obtain ⟨hH, _⟩ := mem_product.mp hq
+    change insert (i, r) F = insert (i, t) H at he
+    have hrt : r = t := by
+      have hc : (i, r) ∈ insert (i, t) H := he ▸ mem_insert_self _ _
+      exact congrArg Prod.snd ((mem_insert.mp hc).resolve_right (fun h => hcol H hH _ h rfl))
+    subst t
+    have hnF : (i, r) ∉ F := fun hc => hcol F hF (i, r) hc rfl
+    have hnH : (i, r) ∉ H := fun hc => hcol H hH (i, r) hc rfl
+    have hFH : F = H := by
+      simpa only [erase_insert hnF, erase_insert hnH]
+        using congrArg (fun K => K.erase (i, r)) he
+    exact Prod.ext hFH rfl
+  · intro F hF
+    obtain ⟨hfile, hGF, hcols, hrows⟩ := mem_extensions.mp hF
+    obtain ⟨hsub, hinj⟩ := mem_placements.mp hfile
+    have hi' : i ∈ (F \ G).image Prod.fst := hcols ▸ mem_insert_self _ _
+    obtain ⟨⟨j, r⟩, hcell, hj⟩ := mem_image.mp hi'
+    change j = i at hj
+    subst j
+    obtain ⟨hcF, hcG⟩ := mem_sdiff.mp hcell
+    have hcols' : ((F.erase (i, r)) \ G).image Prod.fst = s := by
+      rw [← sdiff_singleton_eq_erase, sdiff_right_comm,
+        image_sdiff_of_injOn (hinj.mono sdiff_subset) (singleton_subset_iff.mpr hcell),
+        hcols, image_singleton, sdiff_singleton_eq_erase, erase_insert hi]
+    have hGone : G ⊆ F.erase (i, r) := fun c hc =>
+      mem_erase.mpr ⟨fun he => hcG (he ▸ hc), hGF hc⟩
+    have hErase : F.erase (i, r) ∈ extensions b G R s := mem_extensions.mpr
+      ⟨mem_placements.mpr ⟨(erase_subset _ _).trans hsub,
+        hinj.mono (erase_subset _ _)⟩, hGone, hcols',
+        fun c hc => hrows c (mem_sdiff.mpr
+          ⟨erase_subset _ _ (mem_sdiff.mp hc).1, (mem_sdiff.mp hc).2⟩)⟩
+    exact ⟨(F.erase (i, r), r), mem_product.mpr ⟨hErase, hrows _ hcell⟩,
+      insert_erase hcF⟩
+
+private theorem row_count {b : List ℕ} {G F : Finset (ℕ × ℕ)} {R s : Finset ℕ}
+    (hF : F ∈ extensions b G R s) :
+    (F.filter fun c => c.2 ∈ R).card = s.card + (G.filter fun c => c.2 ∈ R).card := by
+  obtain ⟨hfile, hGF, hcols, hrows⟩ := mem_extensions.mp hF
+  have hdiff : (F.filter fun c => c.2 ∈ R) \ (G.filter fun c => c.2 ∈ R) = F \ G := by
+    ext c
+    simp only [mem_sdiff, mem_filter]
+    exact ⟨fun ⟨⟨hc, hr⟩, hg⟩ => ⟨hc, fun he => hg ⟨he, hr⟩⟩,
+      fun ⟨hc, hg⟩ => ⟨⟨hc, hrows c (mem_sdiff.mpr ⟨hc, hg⟩)⟩, fun he => hg he.1⟩⟩
+  have hcard := card_sdiff_add_card_eq_card
+    (filter_subset_filter (fun c : ℕ × ℕ => c.2 ∈ R) hGF)
+  rw [hdiff, ← card_image_of_injOn ((mem_placements.mp hfile).2.mono sdiff_subset),
+    hcols] at hcard
+  exact hcard.symm
+
+private theorem sum_insert_rows (m : ℕ) {F : Finset (ℕ × ℕ)} {R : Finset ℕ} {i : ℕ}
+    (hnew : ∀ r ∈ R, (i, r) ∉ F) :
+    ∑ r ∈ R, filePlacementWeight m (insert (i, r) F) =
+      filePlacementWeight m F * (R.card - (m : ℤ) * (F.filter fun c => c.2 ∈ R).card) := by
+  have hbound (c : ℕ × ℕ) (hc : c ∈ F) : c.2 < ((F.image Prod.snd) ∪ R).sup id + 1 :=
+    Nat.lt_succ_of_le (le_sup (s := F.image Prod.snd ∪ R) (f := id)
+      (mem_union_left _ (mem_image_of_mem Prod.snd hc)))
+  have hcard := card_eq_sum_card_fiberwise (f := Prod.snd)
+    (fun c hc => (mem_filter.mp hc).2 : ∀ c ∈ F.filter (fun c => c.2 ∈ R), c.2 ∈ R)
+  have hrow (r : ℕ) (hr : r ∈ R) :
+      ((F.filter fun c => c.2 ∈ R).filter fun c => c.2 = r) = F.filter (fun c => c.2 = r) := by
+    ext c
+    simp only [mem_filter]
+    exact ⟨fun ⟨⟨hc, _⟩, he⟩ => ⟨hc, he⟩, fun ⟨hc, he⟩ => ⟨⟨hc, he ▸ hr⟩, he⟩⟩
+  have hcounts : ∑ r ∈ R, (F.filter fun c => c.2 = r).card =
+      (F.filter fun c => c.2 ∈ R).card := by
+    rw [hcard]
+    exact sum_congr rfl fun r hr => by rw [hrow r hr]
+  calc
+    _ = ∑ r ∈ R, filePlacementWeight m F *
+          (1 - m * ((F.filter fun c => c.2 = r).card : ℤ)) :=
+      sum_congr rfl fun r hr => weight_insert m hbound
+        (Nat.lt_succ_of_le (le_sup (f := id) (mem_union_right _ hr))) (hnew r hr)
+    _ = _ := by
+      rw [← mul_sum, sum_sub_distrib, ← mul_sum, ← Nat.cast_sum, hcounts]
+      simp
+
+private theorem sum_extensions_eq_zero {b : List ℕ} {G : Finset (ℕ × ℕ)} {R s : Finset ℕ}
+    (m : ℕ) (hR : R.card = m) (hG : (G.filter fun c => c.2 ∈ R).card = 1)
+    (hs : s.Nonempty) (hdisj : Disjoint s (G.image Prod.fst))
+    (hboard : ∀ i ∈ s, ∀ r ∈ R, (i, r) ∈ ferrersBoardCells b) :
+    ∑ F ∈ extensions b G R s, filePlacementWeight m F = 0 := by
+  induction s using Finset.induction_on with
+  | empty => exact (not_nonempty_empty hs).elim
+  | @insert i s hi ih =>
+    rw [sum_extensions_insert hi (disjoint_left.mp hdisj (mem_insert_self _ _))
+      (hboard i (mem_insert_self _ _))]
+    calc
+      _ = ∑ F ∈ extensions b G R s,
+          filePlacementWeight m F * (m - (m : ℤ) * (s.card + 1)) := by
+        refine sum_congr rfl fun F hF => ?_
+        rw [sum_insert_rows, row_count hF, hR, hG, Nat.cast_add, Nat.cast_one]
+        intro r hr hc
+        obtain ⟨_, _, hcols, _⟩ := mem_extensions.mp hF
+        by_cases h : (i, r) ∈ G
+        · exact disjoint_left.mp hdisj (mem_insert_self _ _) (mem_image_of_mem Prod.fst h)
+        · exact hi (hcols ▸ mem_image_of_mem Prod.fst (mem_sdiff.mpr ⟨hc, h⟩))
+      _ = 0 := by
+        -- The multiplier depends only on the number of occupied columns.
+        -- It vanishes when the only previous cell in these rows is the fixed cell.
+        rw [← sum_mul]
+        rcases s.eq_empty_or_nonempty with rfl | hs'
+        · simp
+        · rw [ih hs' (hdisj.mono_left (subset_insert _ _))
+            (fun j hj => hboard j (mem_insert_of_mem hj)), zero_mul]
+
+end sum_filePlacementWeight_block
+
+open Finset weightedFileNumber_factorization sum_filePlacementWeight_block in
+-- The chosen level already contains two cells, so the non-rook hypothesis is redundant.
+set_option linter.unusedVariables false in
+/-- **Cancellation of the weights over a block.** Let $m \ge 2$ and let $B$ be a singleton board
+for $m$. Let $F_0$ be a file placement on $B$ that is not an $m$-level rook placement. Let $l$ be a
+level and $c_0$ a cell such that $l$ holds at least two cells of $F_0$ and holds the fewest cells
+of $F_0$ among all such levels (the lowest such level on ties), and $c_0$ is the leftmost cell of
+$F_0$ in level $l$. Then the $m$-weights of the file placements in the block $P(F_0)$ determined
+by $l$ and $c_0$ sum to $0$: $\sum_{F \in P(F_0)} \mathrm{wt}_m(F) = 0$.
+
+Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
+Article A58, Theorem 9 (`integers-2024-A58-thm-9`). -/
+public theorem sum_filePlacementWeight_block (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
+    (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
+    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) :
+    ∑ F ∈ filePlacementBlock m b F₀ l c₀, filePlacementWeight m F = 0 := by
+  classical
+  obtain ⟨htwo, _, hc₀, hc₀l, hleft⟩ := hl
+  have hm₀ : 0 < m := by omega
+  let R := Ico (l * m) ((l + 1) * m)
+  have hrow (r : ℕ) : r ∈ R ↔ r / m = l := by
+    rw [mem_Ico, ← Nat.le_div_iff_mul_le hm₀, ← Nat.div_lt_iff_lt_mul hm₀]
+    omega
+  have hR : R.card = m := by simp [R, Nat.add_mul]
+  let L := F₀.filter (fun c => c.2 / m = l)
+  -- Keep the outside cells and the leftmost cell, and let the other columns vary.
+  let G := insert c₀ (F₀.filter (fun c => c.2 / m ≠ l))
+  let s := (L.image Prod.fst).erase c₀.1
+  have hc₀L : c₀ ∈ L := mem_filter.mpr ⟨hc₀, hc₀l⟩
+  have hG : (G.filter fun c => c.2 ∈ R).card = 1 := by
+    have he : G.filter (fun c => c.2 ∈ R) = {c₀} := by
+      ext c
+      simp only [G, mem_filter, mem_insert, mem_singleton, hrow]
+      grind
+    rw [he, card_singleton]
+  obtain ⟨hboard, hinj⟩ := mem_placements.mp hF₀
+  have hs : s.Nonempty := by
+    apply card_pos.mp
+    rw [card_erase_of_mem (mem_image_of_mem Prod.fst hc₀L),
+      card_image_of_injOn (hinj.mono (filter_subset _ _))]
+    omega
+  have hd : Disjoint s (G.image Prod.fst) := by
+    refine disjoint_left.mpr fun i hi hg => ?_
+    obtain ⟨hne, hi⟩ := mem_erase.mp hi
+    obtain ⟨c, hc, rfl⟩ := mem_image.mp hi
+    obtain ⟨d, hd, he⟩ := mem_image.mp hg
+    obtain ⟨hc, hcl⟩ := mem_filter.mp hc
+    rcases mem_insert.mp hd with rfl | hd
+    · exact hne he.symm
+    · obtain ⟨hd, hdl⟩ := mem_filter.mp hd
+      exact hdl (hinj hd hc he ▸ hcl)
+  have hfull (i : ℕ) (hi : i ∈ s) (r : ℕ) (hr : r ∈ R) : (i, r) ∈ ferrersBoardCells b := by
+    obtain ⟨hne, hi⟩ := mem_erase.mp hi
+    obtain ⟨c, hc, rfl⟩ := mem_image.mp hi
+    obtain ⟨hc, hcl⟩ := mem_filter.mp hc
+    have hlt := (hleft c hc hcl).lt_of_ne (Ne.symm hne)
+    have hj := (mem_ferrersBoardCells.mp (hboard hc)).1
+    exact mem_ferrersBoardCells.mpr
+      ⟨hj, (mem_Ico.mp hr).2.trans_le (level_full_to_right hm₀ hb (hboard hc₀) hc₀l hlt hj)⟩
+  have hext : filePlacementBlock m b F₀ l c₀ = extensions b G R s := by
+    have hcols {F : Finset (ℕ × ℕ)} (hF : F ∈ filePlacements b)
+        (hout : F.filter (fun c => c.2 / m ≠ l) = F₀.filter (fun c => c.2 / m ≠ l))
+        (hfix : c₀ ∈ F) :
+        (F \ G).image Prod.fst = ((F.filter (fun c => c.2 / m = l)).image Prod.fst).erase c₀.1 := by
+      have hinj' := (mem_placements.mp hF).2
+      have hdiff : F \ G = (F.filter fun c => c.2 / m = l) \ {c₀} := by
+        ext c
+        simp only [G, ← hout, mem_sdiff, mem_insert, mem_filter, mem_singleton]
+        grind
+      have hc : {c₀} ⊆ F.filter (fun c => c.2 / m = l) :=
+        singleton_subset_iff.mpr (mem_filter.mpr ⟨hfix, hc₀l⟩)
+      rw [hdiff, image_sdiff_of_injOn (hinj'.mono (filter_subset _ _)) hc,
+        image_singleton, sdiff_singleton_eq_erase]
+    ext F
+    change F ∈ (filePlacements b).filter _ ↔ F ∈ extensions b G R s
+    rw [mem_filter, mem_extensions]
+    constructor
+    · rintro ⟨hF, hout, he, hfix⟩
+      refine ⟨hF, ?_, (hcols hF hout hfix).trans (congrArg (fun t => t.erase c₀.1) he), ?_⟩
+      · dsimp only [G]
+        rw [← hout]
+        exact insert_subset hfix (filter_subset _ _)
+      · intro c hc
+        obtain ⟨hcF, hcG⟩ := mem_sdiff.mp hc
+        apply (hrow c.2).mpr
+        by_contra hn
+        apply hcG
+        dsimp only [G]
+        rw [← hout]
+        exact mem_insert_of_mem (mem_filter.mpr ⟨hcF, hn⟩)
+    · rintro ⟨hF, hGF, he, hrows⟩
+      have hfix : c₀ ∈ F := hGF (mem_insert_self _ _)
+      have hout : F.filter (fun c => c.2 / m ≠ l) = F₀.filter (fun c => c.2 / m ≠ l) := by
+        ext c
+        simp only [mem_filter]
+        refine ⟨fun ⟨hc, hne⟩ => ?_, fun ⟨hc, hne⟩ => ?_⟩
+        · have hcg : c ∈ G := by
+            by_contra hn
+            exact hne ((hrow c.2).mp (hrows c (mem_sdiff.mpr ⟨hc, hn⟩)))
+          exact (mem_filter.mp ((mem_insert.mp hcg).resolve_left
+            (fun h => hne (h ▸ hc₀l))))
+        · exact ⟨hGF (mem_insert_of_mem (mem_filter.mpr ⟨hc, hne⟩)), hne⟩
+      have he' := (hcols hF hout hfix).symm.trans he
+      have hmem : c₀.1 ∈ (F.filter (fun c => c.2 / m = l)).image Prod.fst :=
+        mem_image_of_mem Prod.fst (mem_filter.mpr ⟨hfix, hc₀l⟩)
+      refine ⟨hF, hout, ?_, hfix⟩
+      simpa only [s, insert_erase hmem, insert_erase (mem_image_of_mem Prod.fst hc₀L)]
+        using congrArg (insert c₀.1) he'
+  rw [hext]
+  exact sum_extensions_eq_zero m hR hG hs hd hfull
+
+/-- If `b` has `n` columns, summing `v` over file placements on `b ++ [h]` equals the
+sum of $v(F) + \sum_{r<h} v(F \cup \{(n,r)\})$ over file placements $F$ on `b`. -/
+public theorem sum_filePlacements_append (b : List ℕ) (h : ℕ)
+    (v : Finset (ℕ × ℕ) → ℤ) :
+    ∑ G ∈ filePlacements (b ++ [h]), v G =
+      ∑ F ∈ filePlacements b,
+        (v F + ∑ r ∈ Finset.range h, v (insert (b.length, r) F)) :=
+  weightedFileNumber_factorization.sum_append b h v
 
 end MetaMathlibExt

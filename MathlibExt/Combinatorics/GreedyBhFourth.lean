@@ -11,9 +11,11 @@ module
 public import Mathlib.Algebra.Ring.Parity
 public import MathlibExt.Combinatorics.Additive.BhSet
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
 
 /-!
 # The fourth positive element in the greedy `B_h`-set
@@ -23,8 +25,8 @@ The greedy `B_h`-set starts with `a₀(h) = 0`, and `a_{k+1}(h)` is the least in
 and `h² + h + 1`. This file expresses the greedy choice stage by stage (`IsNextGreedyBh`,
 `IsFourthGreedyBh`) with `AdditiveCombinatorics.IsBhSet`, defines the quasipolynomial
 `fourthValue h`, equal to `(h³ + 3h² + 3h + 1)/2` for odd `h` and `(h³ + 2h² + 3h + 2)/2` for even
-`h`, and proves the upper bound `a₄(h) ≤ fourthValue h` for every `h ≥ 1`
-(`isFourthGreedyBh_le_fourthValue`).
+`h`, and proves that this value is the fourth greedy term for every `h ≥ 1`
+(`isFourthGreedyBh_fourthValue`).
 
 ## Proof of the upper bound
 
@@ -43,6 +45,14 @@ the same sum.
   reduction to summands that do not occur on both sides.
 * When the counts of `v` agree, the remaining counts are the digits of the same number in the mixed
   base `1, h + 1, h² + h + 1`, so they agree too.
+
+## Proof of the lower bound
+
+For `h ≥ 2`, every candidate below `fourthValue h` and above the third term admits
+an equality of two `h`-term sums, with the candidate appearing on only one side.
+Fix the number of copies of the third term. Varying the numbers of copies of `1`
+and `h + 1` covers an integer interval of candidates. These intervals meet up to
+the midpoint index, and one final interval reaches `fourthValue h - 1`.
 
 ## References
 
@@ -282,5 +292,331 @@ theorem isFourthGreedyBh_le_fourthValue
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl <;> omega
+
+section
+
+open AdditiveCombinatorics
+
+-- Pad two equal sums with zeros to length `h`. Only the first list contains `b`.
+private theorem not_isBhSet_insert_of_sum_eq {A : Set ℕ} {h b : ℕ} (h₀ : 0 ∈ A)
+    (hb : b ∉ A) (l r : List ℕ) (hl : ∀ x ∈ l, x ∈ A) (hr : ∀ x ∈ r, x ∈ A)
+    (hlen : l.length + 1 ≤ h) (hren : r.length ≤ h) (heq : b + l.sum = r.sum) :
+    ¬ IsBhSet (insert b A) h := by
+  intro hbh
+  let left := b :: (l ++ List.replicate (h - (l.length + 1)) 0)
+  let right := r ++ List.replicate (h - r.length) 0
+  have hrmem (x : ℕ) (hx : x ∈ right) : x ∈ A := by
+    simp only [right, List.mem_append, List.mem_replicate] at hx
+    rcases hx with hx | ⟨_, rfl⟩
+    · exact hr x hx
+    · exact h₀
+  have hlmem (x : ℕ) (hx : x ∈ left) : x ∈ insert b A := by
+    simp only [left, List.mem_cons, List.mem_append, List.mem_replicate] at hx
+    rcases hx with rfl | hx | ⟨_, rfl⟩
+    · exact Set.mem_insert _ _
+    · exact Set.mem_insert_of_mem _ (hl x hx)
+    · exact Set.mem_insert_of_mem _ h₀
+  have hleft : left.length = h := by simp [left]; omega
+  have hright : right.length = h := by simp [right]; omega
+  have hrne : right ≠ [] := by
+    intro e
+    simp [e] at hright
+    omega
+  have hp := hbh.2.2 left right hlmem (fun x hx => Set.mem_insert_of_mem _ (hrmem x hx))
+    hleft hright (by simp [left]) hrne (by simpa [sumNE_eq_sum, left, right] using heq)
+  exact hb (hrmem b (hp.mem_iff.mp (by simp [left])))
+
+private theorem not_isBhSet_of_collision {h b : ℕ} (hb : h ^ 2 + h + 1 < b)
+    {x₁ x₂ y₁ y₂ y₃ : ℕ} (hx : 1 + x₁ + x₂ ≤ h) (hy : y₁ + y₂ + y₃ ≤ h)
+    (heq : b + x₁ + x₂ * (h + 1) = y₁ + y₂ * (h + 1) + y₃ * (h ^ 2 + h + 1)) :
+    ¬ IsBhSet (insert b ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) h := by
+  apply not_isBhSet_insert_of_sum_eq (by simp) (by simp; omega)
+    (List.replicate x₁ 1 ++ List.replicate x₂ (h + 1))
+    (List.replicate y₁ 1 ++ List.replicate y₂ (h + 1) ++ List.replicate y₃ (h ^ 2 + h + 1))
+  · simp only [List.mem_append, List.mem_replicate, Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  · simp only [List.mem_append, List.mem_replicate, Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  · simp; omega
+  · simpa [add_assoc] using hy
+  · simpa [nsmul_eq_mul, ← add_assoc] using heq
+
+-- Integer counts make the interval arithmetic independent of casts.
+private def HasCollision (h : ℕ) (b : ℤ) : Prop :=
+  ∃ x₁ x₂ y₁ y₂ y₃ : ℤ, 0 ≤ x₁ ∧ 0 ≤ x₂ ∧ 0 ≤ y₁ ∧ 0 ≤ y₂ ∧ 0 ≤ y₃ ∧
+    1 + x₁ + x₂ ≤ (h : ℤ) ∧ y₁ + y₂ + y₃ ≤ (h : ℤ) ∧
+    b + x₁ + x₂ * ((h : ℤ) + 1) = y₁ + y₂ * ((h : ℤ) + 1) + y₃ * ((h : ℤ) ^ 2 + h + 1)
+
+private theorem HasCollision.not_isBhSet {h b : ℕ} (hc : HasCollision h (b : ℤ))
+    (hb : h ^ 2 + h + 1 < b) :
+    ¬ IsBhSet (insert b ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) h := by
+  obtain ⟨x₁, x₂, y₁, y₂, y₃, hx₁, hx₂, hy₁, hy₂, hy₃, hx, hy, heq⟩ := hc
+  refine not_isBhSet_of_collision (x₁ := x₁.toNat) (x₂ := x₂.toNat)
+    (y₁ := y₁.toNat) (y₂ := y₂.toNat) (y₃ := y₃.toNat) hb ?_ ?_ ?_
+  · exact_mod_cast (show (1 : ℤ) + x₁.toNat + x₂.toNat ≤ h by
+      simpa only [Int.toNat_of_nonneg hx₁, Int.toNat_of_nonneg hx₂] using hx)
+  · exact_mod_cast (show (y₁.toNat : ℤ) + y₂.toNat + y₃.toNat ≤ h by
+      simpa only [Int.toNat_of_nonneg hy₁, Int.toNat_of_nonneg hy₂,
+        Int.toNat_of_nonneg hy₃] using hy)
+  · exact_mod_cast (show (b : ℤ) + x₁.toNat + x₂.toNat * ((h : ℤ) + 1) =
+        (y₁.toNat : ℤ) + y₂.toNat * ((h : ℤ) + 1) + y₃.toNat * ((h : ℤ) ^ 2 + h + 1) by
+      simpa only [Int.toNat_of_nonneg hx₁, Int.toNat_of_nonneg hx₂, Int.toNat_of_nonneg hy₁,
+        Int.toNat_of_nonneg hy₂, Int.toNat_of_nonneg hy₃] using heq)
+
+-- Integer intervals whose successive endpoints are at most one apart leave no gap.
+private theorem covers_int_interval (P : ℤ → Prop) (l u : ℕ → ℤ) (n : ℕ)
+    (hJ : ∀ k, k ≤ n → ∀ z, l k ≤ z → z ≤ u k → P z)
+    (hAdj : ∀ k, k < n → l (k + 1) ≤ u k + 1) :
+    ∀ z, l 0 ≤ z → z ≤ u n → P z := by
+  induction n with
+  | zero => exact hJ 0 le_rfl
+  | succ n ih =>
+    intro z hl hu
+    by_cases hn : z ≤ u n
+    · exact ih (fun k hk => hJ k (by omega)) (fun k hk => hAdj k (by omega)) z hl hn
+    · have hadj := hAdj n (by omega)
+      exact hJ (n + 1) le_rfl z (by omega) hu
+
+-- The residual is the difference of the two numbers of ones.
+private theorem hasCollision_of_block {h : ℕ} {b x y t : ℤ}
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (ht : 0 ≤ t)
+    (hxH : 1 + x ≤ (h : ℤ)) (hyH : y + t ≤ (h : ℤ))
+    (hl : t * ((h : ℤ) ^ 2 + h + 1) + (y - x) * ((h : ℤ) + 1) - (h - 1 - x) ≤ b)
+    (hu : b ≤ t * ((h : ℤ) ^ 2 + h + 1) + (y - x) * ((h : ℤ) + 1) + (h - y - t)) :
+    HasCollision h b := by
+  let z := b - (t * ((h : ℤ) ^ 2 + h + 1) + (y - x) * ((h : ℤ) + 1))
+  have hzl : -(h - 1 - x) ≤ z := by dsimp [z]; linarith only [hl]
+  have hzu : z ≤ (h : ℤ) - y - t := by dsimp [z]; linarith only [hu]
+  have hz : z + max (-z) 0 = max z 0 := by omega
+  refine ⟨max (-z) 0, x, max z 0, y, t, by omega, hx, by omega, hy, ht,
+    by omega, by omega, ?_⟩
+  dsimp [z] at hz
+  linarith only [hz]
+
+private def blockLo (h t : ℕ) : ℤ := (t : ℤ) * ((h : ℤ) + 1) ^ 2 - (h : ℤ) ^ 2 - h + 1
+private def blockHi (h t : ℕ) : ℤ := (t : ℤ) * (h : ℤ) ^ 2 + (h : ℤ) ^ 2 + h
+
+-- For fixed `t`, the blocks from adding or removing copies of `h + 1` cover one interval.
+private theorem hasCollision_of_middle_interval {h t : ℕ} (ht₀ : 1 ≤ t) (htH : t ≤ h)
+    {b : ℤ} (hl : blockLo h t ≤ b) (hu : b ≤ blockHi h t) : HasCollision h b := by
+  let H : ℤ := h
+  let T : ℤ := t
+  let A := H ^ 2 + H + 1
+  let m := h - t
+  have hmt : (m : ℤ) = H - T := by
+    have hm : t + m = h := Nat.add_sub_of_le htH
+    have hm' : (t : ℤ) + (m : ℤ) = (h : ℤ) := by exact_mod_cast hm
+    change (m : ℤ) = (h : ℤ) - (t : ℤ)
+    omega
+  have hT₀ : 1 ≤ T := by
+    change (1 : ℤ) ≤ (t : ℤ)
+    exact_mod_cast ht₀
+  have hTH : T ≤ H := by
+    change (t : ℤ) ≤ (h : ℤ)
+    exact_mod_cast htH
+  let loPos (j : ℕ) : ℤ := T * A + (j : ℤ) * (H + 1) - (H - 1)
+  let hiPos (j : ℕ) : ℤ := T * A + (j : ℤ) * H + H - T
+  have hp : ∀ z, loPos 0 ≤ z → z ≤ hiPos m → HasCollision h z := by
+    apply covers_int_interval
+    · intro j hj z hzL hzU
+      have hj' : (j : ℤ) ≤ m := by exact_mod_cast hj
+      refine hasCollision_of_block (x := 0) (y := (j : ℤ)) (t := T)
+        le_rfl (by positivity) (by omega) (by omega) (by omega) ?_ ?_
+      · simpa [loPos, A, H, sub_zero] using hzL
+      · dsimp [hiPos, A, H] at hzU
+        nlinarith only [hzU]
+    · intro j hj
+      have hj' : (j : ℤ) < m := by exact_mod_cast hj
+      dsimp [loPos, hiPos]
+      nlinarith only [hj', hmt]
+  let loNeg (j : ℕ) : ℤ := T * A - ((m : ℤ) - j) * H - H + 1
+  let hiNeg (j : ℕ) : ℤ := T * A - ((m : ℤ) - j) * (H + 1) + H - T
+  have hn : ∀ z, loNeg 0 ≤ z → z ≤ hiNeg m → HasCollision h z := by
+    apply covers_int_interval
+    · intro j hj z hzL hzU
+      have hj' : (j : ℤ) ≤ m := by exact_mod_cast hj
+      have hj₀ : 0 ≤ (j : ℤ) := by positivity
+      refine hasCollision_of_block (x := (m : ℤ) - j) (y := 0) (t := T)
+        (by omega) le_rfl (by omega) (by omega) (by omega) ?_ ?_
+      · dsimp [loNeg, A, H] at hzL
+        nlinarith only [hzL]
+      · dsimp [hiNeg, A, H] at hzU
+        nlinarith only [hzU]
+    · intro j hj
+      have hj₀ : 0 ≤ (j : ℤ) := by positivity
+      dsimp [loNeg, hiNeg]
+      nlinarith only [hmt, hj₀]
+  have hleft : loNeg 0 = blockLo h t := by
+    dsimp [loNeg, blockLo, A, H, T]
+    rw [show (m : ℤ) = (h : ℤ) - (t : ℤ) from hmt]
+    ring
+  have hright : hiPos m = blockHi h t := by
+    dsimp [hiPos, blockHi, A, H, T]
+    rw [show (m : ℤ) = (h : ℤ) - (t : ℤ) from hmt]
+    ring
+  by_cases hb : loPos 0 ≤ b
+  · exact hp b hb (hright ▸ hu)
+  · refine hn b (hleft ▸ hl) ?_
+    have hj : loPos 0 ≤ hiNeg m := by
+      dsimp [loPos, hiNeg]
+      nlinarith only [hT₀, hTH]
+    omega
+
+private def lastMiddleIndex (h : ℕ) : ℕ := (h - 1) / 2
+
+private def tailHi (h : ℕ) : ℤ :=
+  ((lastMiddleIndex h : ℤ) + 2) * (h : ℤ) ^ 2 + 2 * (h : ℤ) - ((lastMiddleIndex h : ℤ) + 1)
+
+-- The main intervals reach the midpoint index; one final negative-side block fills the tail.
+private theorem hasCollision_up_to_tail {h : ℕ} (hh : 2 ≤ h) {b : ℤ}
+    (hl : (h : ℤ) + 2 ≤ b) (hu : b ≤ tailHi h) : HasCollision h b := by
+  let q := lastMiddleIndex h
+  have hq : 2 * q + 1 ≤ h := by dsimp [q, lastMiddleIndex]; omega
+  have hq₂ : q + 2 ≤ h := by omega
+  have hqZ : (q : ℤ) + 2 ≤ (h : ℤ) := by exact_mod_cast hq₂
+  have hq' : 2 * (q : ℤ) + 1 ≤ (h : ℤ) := by exact_mod_cast hq
+  have hhZ : (2 : ℤ) ≤ (h : ℤ) := by exact_mod_cast hh
+  have hcover : ∀ z, blockLo h 1 ≤ z → z ≤ blockHi h (q + 1) → HasCollision h z := by
+    refine covers_int_interval (HasCollision h) (fun k => blockLo h (k + 1))
+      (fun k => blockHi h (k + 1)) q ?_ ?_
+    · intro k hk z hzL hzU
+      exact hasCollision_of_middle_interval (by omega) (by omega) hzL hzU
+    · intro k hk
+      have hk' : (k : ℤ) + 1 ≤ (q : ℤ) := by exact_mod_cast (show k + 1 ≤ q by omega)
+      have hk₂ : 2 * ((k : ℤ) + 1) ≤ (h : ℤ) - 1 := by omega
+      have hmul := mul_le_mul_of_nonneg_left hk₂ (by positivity : 0 ≤ 2 * (h : ℤ) + 1)
+      dsimp [blockLo, blockHi]
+      nlinarith only [hmul, hhZ]
+  by_cases hb : b ≤ blockHi h (q + 1)
+  · refine hcover b ?_ hb
+    dsimp [blockLo]
+    nlinarith only [hl]
+  · have hb' : blockHi h (q + 1) + 1 ≤ b := by omega
+    refine hasCollision_of_block (x := (q : ℤ) + 1) (y := 0) (t := (q : ℤ) + 2)
+      (by positivity) le_rfl (by positivity) (by omega) (by omega) ?_ ?_
+    · dsimp [blockHi] at hb'
+      nlinarith only [hb', hqZ]
+    · change b ≤ ((q : ℤ) + 2) * (h : ℤ) ^ 2 + 2 * (h : ℤ) - ((q : ℤ) + 1) at hu
+      nlinarith only [hu]
+
+private theorem tailHi_add_one_eq_fourthValue {h : ℕ} (hh : 2 ≤ h) :
+    tailHi h + 1 = (fourthValue h : ℤ) := by
+  rcases Nat.even_or_odd h with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · have hparity : ¬Odd (m + m) := Nat.not_odd_iff_even.mpr ⟨m, rfl⟩
+    have hIdx : lastMiddleIndex (m + m) + 1 = m := by unfold lastMiddleIndex; omega
+    have hIdxZ : (lastMiddleIndex (m + m) : ℤ) + 1 = (m : ℤ) := by exact_mod_cast hIdx
+    rw [fourthValue, ite_eq_right hparity,
+      show (m + m) ^ 3 + 2 * (m + m) ^ 2 + 3 * (m + m) + 2 =
+        2 * (4 * m ^ 3 + 4 * m ^ 2 + 3 * m + 1) by ring,
+      Nat.mul_div_cancel_left _ two_pos, tailHi,
+      show (lastMiddleIndex (m + m) : ℤ) + 2 = (m : ℤ) + 1 by omega, hIdxZ]
+    push_cast
+    ring
+  · have hIdx : lastMiddleIndex (2 * m + 1) = m := by unfold lastMiddleIndex; omega
+    rw [fourthValue, ite_eq_left (show Odd (2 * m + 1) from ⟨m, rfl⟩),
+      show (2 * m + 1) ^ 3 + 3 * (2 * m + 1) ^ 2 + 3 * (2 * m + 1) + 1 =
+        2 * (4 * (m + 1) ^ 3) by ring, Nat.mul_div_cancel_left _ two_pos, tailHi, hIdx]
+    push_cast
+    ring
+
+private theorem not_isBhSet_insert_of_lt_fourthValue {h b : ℕ} (hh : 0 < h)
+    (hthird : h ^ 2 + h + 1 < b) (hlt : b < fourthValue h) :
+    ¬ IsBhSet (insert b ({0, 1, h + 1, h ^ 2 + h + 1} : Set ℕ)) h := by
+  by_cases hh₂ : 2 ≤ h
+  · have hl : (h : ℤ) + 2 ≤ (b : ℤ) := by exact_mod_cast (show h + 2 ≤ b by omega)
+    have hu : (b : ℤ) < (fourthValue h : ℤ) := by exact_mod_cast hlt
+    have htail := tailHi_add_one_eq_fourthValue hh₂
+    exact (hasCollision_up_to_tail hh₂ hl (by omega)).not_isBhSet hthird
+  · obtain rfl : h = 1 := by omega
+    exact absurd hthird (by change ¬3 < b; change b < 4 at hlt; omega)
+
+/-- **Lower bound for the fourth greedy $B_h$ term.** Let $h$ and $a$ be natural numbers with
+$h \ge 2$. If $a$ is the fourth positive element $a_4(h)$ of the greedy $B_h$-set, then
+$a \ge v(h)$, where $v(h) = (h^3 + 3h^2 + 3h + 1)/2$ if $h$ is odd and
+$v(h) = (h^3 + 2h^2 + 3h + 2)/2$ if $h$ is even.
+
+Source: Melvyn B. Nathanson and Kevin O'Bryant, "The Fourth Positive
+Element in the Greedy `B_h`-Set", *Journal of Integer Sequences* 27 (2024), Article 24.7.3,
+Lemma 2; arXiv:2311.14021, Lemma 1. -/
+theorem fourthValue_le_of_isFourthGreedyBh
+    (h a : ℕ) (hh : 2 ≤ h) (ha : IsFourthGreedyBh h a) :
+    fourthValue h ≤ a := by
+  by_contra! hn
+  have hthird : h ^ 2 + h + 1 < a := ha.2.2.2.1 _ (by simp)
+  exact not_isBhSet_insert_of_lt_fourthValue (by omega) hthird hn ha.2.2.2.2.1
+
+-- Write a candidate below the third term as `q * (h + 1) + r`. For `r ≤ 1` this is
+-- already a sum of at most `h` old terms. Otherwise add ones to reach the next multiple.
+private theorem not_isBhSet_insert_of_lt_third {h b : ℕ} (hh : 0 < h) (hb : h + 1 < b)
+    (hlt : b < h ^ 2 + h + 1) : ¬ IsBhSet (insert b ({0, 1, h + 1} : Set ℕ)) h := by
+  let q := b / (h + 1)
+  let r := b % (h + 1)
+  have heq : r + q * (h + 1) = b := by
+    simpa [r, q, Nat.mul_comm] using Nat.mod_add_div b (h + 1)
+  have hr : r < h + 1 := Nat.mod_lt _ (by omega)
+  have hmax : b ≤ h * (h + 1) := by nlinarith
+  have hq : q ≤ h := Nat.le_of_mul_le_mul_right (by omega : q * (h + 1) ≤ h * (h + 1))
+    (by omega)
+  have hqr : q = h → r = 0 := by
+    intro e
+    rw [e] at heq
+    omega
+  have hnot : b ∉ ({0, 1, h + 1} : Set ℕ) := by simp; omega
+  by_cases hr₁ : r ≤ 1
+  · apply not_isBhSet_insert_of_sum_eq (by simp) hnot []
+      (List.replicate r 1 ++ List.replicate q (h + 1))
+    · simp
+    · simp only [List.mem_append, List.mem_replicate, Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · simp; omega
+    · simp; omega
+    · simpa [nsmul_eq_mul] using heq.symm
+  · apply not_isBhSet_insert_of_sum_eq (by simp) hnot (List.replicate (h + 1 - r) 1)
+      (List.replicate (q + 1) (h + 1))
+    · simp +contextual
+    · simp +contextual
+    · simp; omega
+    · simp; omega
+    · simp [nsmul_eq_mul, Nat.add_mul]
+      omega
+
+/-- **Formula for the fourth greedy $B_h$ term.** For every integer $h \ge 1$, the fourth positive
+element $a_4(h)$ of the greedy $B_h$-set is $(h^3 + 3h^2 + 3h + 1)/2$ if $h$ is odd and
+$(h^3 + 2h^2 + 3h + 2)/2$ if $h$ is even.
+
+Source: Melvyn B. Nathanson and Kevin O'Bryant, "The Fourth Positive
+Element in the Greedy `B_h`-Set", Theorem 1. -/
+theorem isFourthGreedyBh_fourthValue
+    (h : ℕ) (hh : 0 < h) :
+    IsFourthGreedyBh h (fourthValue h) := by
+  have hsub {A : Set ℕ} (hA : A.Nonempty)
+      (hs : A ⊆ insert (fourthValue h) {0, 1, h + 1, h ^ 2 + h + 1}) : IsBhSet A h := by
+    refine ⟨hA, hh, ?_⟩
+    intro l r hl hr
+    exact (isBhSet_insert_fourthValue hh).2.2 l r (fun x hx => hs (hl x hx))
+      (fun x hx => hs (hr x hx))
+  have hsquare : 0 < h ^ 2 := by positivity
+  have hv := sq_add_add_one_lt_fourthValue hh
+  refine ⟨⟨by simp, hsub (Set.insert_nonempty ..) (by intro x; simp; tauto), ?_⟩,
+    ⟨by simp; omega, hsub (Set.insert_nonempty ..) (by intro x; simp; tauto), ?_⟩,
+    ⟨by simp; omega, hsub (Set.insert_nonempty ..) (by intro x; simp; tauto), ?_⟩,
+    ⟨by simp; omega, isBhSet_insert_fourthValue hh, ?_⟩⟩
+  · intro b hb hlt
+    have := hb 0 (by simp)
+    omega
+  · intro b hb hlt
+    have hb₁ := hb 1 (by simp)
+    apply not_isBhSet_insert_of_sum_eq (by simp) (by simp; omega) [] (List.replicate b 1)
+    · simp
+    · simp +contextual
+    · simpa using Nat.succ_le_of_lt hh
+    · simp; omega
+    · simp
+  · intro b hb hlt
+    exact not_isBhSet_insert_of_lt_third hh (hb _ (by simp)) hlt
+  · intro b hb hlt
+    exact not_isBhSet_insert_of_lt_fourthValue hh (hb _ (by simp)) hlt
+
+end
 
 end MathlibExt.Combinatorics.GreedyBhFourthWanted

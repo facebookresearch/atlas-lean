@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.ModEq
+import Mathlib.Data.Fintype.Pi
 import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 
 /-! # Tests for modular Schur numbers -/
@@ -24,6 +26,45 @@ example : IsSumFreeMod 5 5 {2} := by
 example : ¬ IsSumFreeMod 6 4 {4} := by
   have criterion := (not_isSumFreeMod_singleton_iff 4 4 6 (by decide) (by decide) (by decide)).2
   exact (criterion (by decide)).mpr (by decide)
+
+-- The unique one-color assignment works on {1}, but 2 + 2 + 2 ≡ 2 modulo 4.
+example : modularSchurNumber 4 1 3 = 1 := by
+  have hlo : 1 ≤ modularSchurNumber 4 1 3 := by
+    rw [le_modularSchurNumber_iff (by decide) (by decide),
+      hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+    decide
+  have hhi : ¬ 2 ≤ modularSchurNumber 4 1 3 := by
+    rw [le_modularSchurNumber_iff (by decide) (by decide),
+      hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+    decide
+  omega
+
+-- With one summand, 1 itself is already a forbidden sum modulo 2.
+example : modularSchurNumber 2 1 1 = 0 := by
+  apply Nat.lt_one_iff.mp (lt_of_not_ge ?_)
+  rw [le_modularSchurNumber_iff (by decide) (by decide),
+    hasSumFreePartitionMod_iff_exists_fin_coloring (by decide)]
+  decide
+
+-- Client of Corollary 3: the gcd lowers the required modulus from 4 to 2.
+example : modularSchurNumber 4 1 3 < 2 :=
+  modularSchurNumber_lt_of_modEq 4 1 3 2 (by decide) (by decide) (by decide) (by decide) (by decide)
+
+-- At the arity threshold for 3², elements with distinct residues modulo 3 cannot form a class.
+example : ¬ IsSumFreeMod 9 8 {8, 4} := by
+  intro h
+  exact (by decide : ¬ 8 ≡ 4 [MOD 3])
+    (modEq_of_isSumFreeMod_pair 3 8 4 2 8 (by decide) (by decide) (by decide) (by decide) h)
+
+-- A sum-free pair at the same threshold can have distinct residues modulo 9.
+example : IsSumFreeMod 9 8 {1, 4} := by
+  intro x hx y hy hsum
+  have hres {z : ℤ} (hz : z ∈ ({1, 4} : Set ℤ)) : z ≡ 1 [ZMOD 3] := by
+    rcases Set.mem_insert_iff.mp hz with rfl | rfl <;> decide
+  have hxsum : ∑ j, x j ≡ 8 [ZMOD 3] := by
+    simpa using Int.ModEq.sum (s := Finset.univ) (fun j _ => hres (hx j))
+  exact (by decide : ¬ (8 : ℤ) ≡ 1 [ZMOD 3])
+    (hxsum.symm.trans ((hsum.of_dvd (by decide : (3 : ℤ) ∣ 9)).trans (hres hy)))
 
 -- At the color threshold, the range includes a nonunit residue (2 modulo 4).
 example : modularSchurNumber 4 3 2 = 3 :=

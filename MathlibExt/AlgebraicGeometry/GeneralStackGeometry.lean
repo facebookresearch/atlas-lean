@@ -76,11 +76,12 @@ section TwoFibre
 variable {A : Type u} {B : Type v} {C : Type w}
   [Category A] [Category B] [Category C]
 
-/-- The 2-fibre product of categories: Mathlib's categorical pullback, whose objects are triples
-`(a, b, f a ≅ g b)` and whose morphisms are pairs of morphisms commuting with the comparison
-isomorphisms. Its projections are `Limits.CategoricalPullback.π₁` and `π₂`, its 2-cell is the
-`CatCommSq` instance, and functors into it correspond to such data
-(`Limits.CategoricalPullback.functorEquiv`). -/
+/-- The 2-fibre product of categories of functors `f : A ⥤ C` and `g : B ⥤ C`, the categorical
+pullback: its objects are triples `(a, b, f a ≅ g b)` and its morphisms are pairs of morphisms
+commuting with the comparison isomorphisms. Its projections are `Limits.CategoricalPullback.π₁` and
+`π₂`, its 2-cell is the `CatCommSq` instance, and functors from a category `X` into it correspond
+to pairs of functors `X ⥤ A`, `X ⥤ B` with a natural isomorphism between their composites with `f`
+and `g` (`Limits.CategoricalPullback.functorEquiv`). -/
 abbrev IsoFibre (f : A ⥤ C) (g : B ⥤ C) := Limits.CategoricalPullback f g
 
 /-- The 2-fibre product of groupoids is a groupoid. -/
@@ -108,8 +109,9 @@ abbrev twoFibreAt {X Y Z : StackInGroupoids.{u}}
     (f : StackInGroupoids.Hom X Z) (g : StackInGroupoids.Hom Y Z) (T : Scheme.{u}) :=
   IsoFibre (component f T) (component g T)
 
-/-- An invertible modification between two morphisms of stacks: an isomorphism in Mathlib's
-category `Pseudofunctor.StrongTrans.homCategory` of strong transformations and modifications. -/
+/-- An invertible modification between two morphisms of stacks `p q : X ⟶ Y`: an isomorphism
+from `p` to `q` in the category `Pseudofunctor.StrongTrans.homCategory` of strong transformations
+between the underlying pseudofunctors and modifications. -/
 abbrev TwoIso {X Y : StackInGroupoids.{u}} (p q : StackInGroupoids.Hom X Y) : Type (u + 1) :=
   @Iso (X.toSchPseudofunctor ⟶ Y.toSchPseudofunctor) _ p q
 
@@ -267,6 +269,20 @@ def HasRepresentableDiagonal (X : StackInGroupoids.{u}) : Prop :=
   ∀ (T : Scheme.{u}) (x y : Fibre X T), ∃ A : AlgebraicSpaceOver T,
     Nonempty (A.relativePresheaf ≅ isomPresheaf X x y)
 
+/-- Pulling back `φ : a^* x ⟶ h^* y` along `g : V' ⟶ V` (with `hh : g ≫ h = h'`) gives the same
+pair in `Σ c : V' ⟶ U, c^* x ⟶ h'^* y` whether the index is `g ≫ a` itself or any `b` with
+`hb : g ≫ a = b`. -/
+private lemma sigma_pullHom_eq_of_eq {D : Type (u + 1)} [Category.{u} D]
+    {F : Pseudofunctor (LocallyDiscrete Dᵒᵖ) Cat.{u, u + 1}} {U T : D}
+    {x : F.obj (.mk (op U))} {y : F.obj (.mk (op T))} {V' V : D} {a : V ⟶ U} {h : V ⟶ T}
+    (φ : (F.map a.op.toLoc).toFunctor.obj x ⟶ (F.map h.op.toLoc).toFunctor.obj y)
+    (g : V' ⟶ V) {h' : V' ⟶ T} {b : V' ⟶ U} (hb : g ≫ a = b) (hh : g ≫ h = h') :
+    (⟨g ≫ a, Pseudofunctor.LocallyDiscreteOpToCat.pullHom φ g (g ≫ a) h' rfl hh⟩ :
+      Σ c : V' ⟶ U, (F.map c.op.toLoc).toFunctor.obj x ⟶ (F.map h'.op.toLoc).toFunctor.obj y) =
+      ⟨b, Pseudofunctor.LocallyDiscreteOpToCat.pullHom φ g b h' hb hh⟩ := by
+  subst hb
+  rfl
+
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The presheaf of comparison arrows between two points `x` over `U` and `y` over `T` of a
@@ -286,35 +302,15 @@ def pointComparisonPresheaf {D : Type (u + 1)} [Category.{u} D]
     apply ConcreteCategory.hom_ext
     rintro ⟨a, phi⟩
     dsimp
-    let pair (q : {b : V.unop.left ⟶ U // (𝟙 V.unop.left) ≫ a = b}) :
-        Σ b : V.unop.left ⟶ U,
-          (F.map b.op.toLoc).toFunctor.obj x ⟶
-            (F.map V.unop.hom.op.toLoc).toFunctor.obj y :=
-      ⟨q.val, Pseudofunctor.LocallyDiscreteOpToCat.pullHom phi (𝟙 _)
-        q.val V.unop.hom q.property (Category.id_comp _)⟩
-    have harg :
-        (⟨(𝟙 V.unop.left) ≫ a, rfl⟩ :
-          {b : V.unop.left ⟶ U // (𝟙 V.unop.left) ≫ a = b}) =
-        ⟨a, Category.id_comp a⟩ := Subtype.ext (Category.id_comp a)
-    exact (congrArg pair harg).trans
+    exact (sigma_pullHom_eq_of_eq phi (𝟙 _) (Category.id_comp a) (Category.id_comp _)).trans
       (congrArg (Sigma.mk a) (Pseudofunctor.LocallyDiscreteOpToCat.pullHom_id phi))
   map_comp {V W Z} f g := by
     apply ConcreteCategory.hom_ext
     rintro ⟨a, phi⟩
     dsimp
     simp only [Pseudofunctor.LocallyDiscreteOpToCat.pullHom_pullHom]
-    let pair (q : {b : Z.unop.left ⟶ U // (g.unop.left ≫ f.unop.left) ≫ a = b}) :
-        Σ b : Z.unop.left ⟶ U,
-          (F.map b.op.toLoc).toFunctor.obj x ⟶
-            (F.map Z.unop.hom.op.toLoc).toFunctor.obj y :=
-      ⟨q.val, Pseudofunctor.LocallyDiscreteOpToCat.pullHom phi
-        (g.unop.left ≫ f.unop.left) q.val Z.unop.hom q.property (Over.w (f ≫ g).unop)⟩
-    have harg :
-        (⟨(g.unop.left ≫ f.unop.left) ≫ a, rfl⟩ :
-          {b : Z.unop.left ⟶ U // (g.unop.left ≫ f.unop.left) ≫ a = b}) =
-        ⟨g.unop.left ≫ f.unop.left ≫ a, Category.assoc _ _ _⟩ :=
-      Subtype.ext (Category.assoc _ _ _)
-    exact congrArg pair harg
+    exact sigma_pullHom_eq_of_eq phi (g.unop.left ≫ f.unop.left)
+      (Category.assoc _ _ _) (Over.w (f ≫ g).unop)
 
 /-- The 2-fibre product `U ×_X T` of two points of a stack in groupoids, as a presheaf on schemes
 over `T`. -/

@@ -10,11 +10,14 @@ module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Choose
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Choose.Bounds
+import MathlibExt.Combinatorics.Enumerative.KArndtRecurrence
 import MathlibExt.Data.Nat.Choose.HockeyStickConvolution
 
 /-!
@@ -34,6 +37,13 @@ compositions of `n` into `m` positive parts satisfies the same recursion with we
 (the hockey-stick convolution `Nat.sum_antidiagonal_choose_mul_choose`). By induction on `m`,
 `2^⌊m/2⌋ a(n, m)` lies between `C(n - 1, m - 1) - ⌊m/2⌋ (n + 1)^(m-2)` and `C(n - 1, m - 1)`, and
 `C(n - 1, m - 1) ∼ n^(m-1)/(m-1)!` by Mathlib's `isEquivalent_choose`.
+
+## References
+
+* Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions Approach*,
+  INTEGERS 24 (2024), Article A35, Theorem 1 (the bivariate generating function) and Corollary 1
+  (the fixed-length asymptotic).
+  https://math.colgate.edu/~integers/y35/y35.pdf
 -/
 
 namespace MetaMathlibExt
@@ -54,6 +64,21 @@ def arndtCompositionCount (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) : ℕ
   ((Finset.Nat.antidiagonalTuple k n).filter fun c =>
     (∀ i, 0 < c i ∧ S (c i)) ∧
       ∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i).card
+
+/-- **Restricting the allowed parts to positive integers.** For a decidable set $S$ of
+natural numbers, the Arndt composition counts for $S$ and $S \cap \mathbb{N}_{>0}$ agree:
+all parts of an Arndt composition are already positive. -/
+theorem arndtCompositionCount_pos_and (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) :
+    arndtCompositionCount (fun i => 0 < i ∧ S i) n k = arndtCompositionCount S n k := by
+  unfold arndtCompositionCount
+  congr 1
+  apply Finset.filter_congr
+  intro c _
+  constructor
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, (hc i).2.2⟩, hd⟩
+  · rintro ⟨hc, hd⟩
+    exact ⟨fun i => ⟨(hc i).1, hc i⟩, hd⟩
 
 /-- **Arndt compositions of 6 with two parts.** There are exactly $2$ Arndt compositions of $6$
 with two parts.
@@ -85,7 +110,66 @@ arXiv:2311.15388, Section 1 (list of the Arndt compositions of `6`). -/
 theorem arndtCompositionCount_six_four : arndtCompositionCount (fun _ => True) 6 4 = 1 := by
   decide
 
-namespace arndtCompositionCount_isEquivalent
+open PowerSeries in
+/-- **Arndt compositions are counted by Fibonacci numbers.** Let $a(n, m)$ be the number of Arndt
+compositions of $n$ with $m$ parts, let $a(n) = \sum_{m=0}^{n} a(n, m)$ be the number of all
+Arndt compositions of $n$, and let $F_n$ be the $n$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$).
+Then, in $\mathbb{Z}[[x]]$,
+$$\Big(\sum_{n \ge 0} a(n) x^n\Big)(1 - x - x^2) = 1 - x^2,$$
+and $a(n) = F_n$ for every $n \ge 1$.
+
+Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
+Approach*, INTEGERS 24 (2024), Article A35, Corollary 2 (`integers-2024-A35-cor-2`). -/
+theorem arndtComposition_total_eq_fib :
+    (PowerSeries.mk fun n =>
+        ((∑ m ∈ Finset.range (n + 1), arndtCompositionCount (fun _ => True) n m : ℕ) : ℤ)) *
+        (1 - PowerSeries.X - PowerSeries.X ^ 2) = 1 - PowerSeries.X ^ 2 ∧
+      ∀ n : ℕ, 1 ≤ n →
+        ∑ m ∈ Finset.range (n + 1), arndtCompositionCount (fun _ => True) n m = Nat.fib n := by
+  let a (n : ℕ) : ℕ := ∑ m ∈ Finset.range (n + 1), arndtCompositionCount (fun _ => True) n m
+  change (mk fun n => (a n : ℤ)) * (1 - X - X ^ 2) = 1 - X ^ 2 ∧
+    ∀ n : ℕ, 1 ≤ n → a n = Nat.fib n
+  have hcount (n m : ℕ) :
+      arndtCompositionCount (fun _ => True) n m = kArndtCompositionCount 0 n m := by
+    unfold arndtCompositionCount kArndtCompositionCount
+    congr 1
+    exact Finset.filter_congr fun c _ => by simp
+  have htotal (n : ℕ) : a n = kArndtTotalCount 0 n := by
+    simp only [a, kArndtTotalCount, hcount]
+  -- At shift zero the two terms at weight `n - 3` cancel.
+  have hstep (n : ℕ) : (a (n + 3) : ℤ) = (a (n + 2) : ℤ) + (a (n + 1) : ℤ) := by
+    have hn : 3 ≤ n + 3 := by omega
+    simpa only [Nat.cast_zero, zero_add, ite_eq_left hn, Nat.sub_zero, sub_add_cancel,
+      show n + 3 - 1 = n + 2 by omega, show n + 3 - 2 = n + 1 by omega, ← htotal] using
+      kArndtTotalCount_recurrence.2 0 (n + 3) hn
+  have h0 : a 0 = 1 := by decide
+  have h1 : a 1 = 1 := by decide
+  have h2 : a 2 = 1 := by decide
+  constructor
+  · apply PowerSeries.ext
+    intro n
+    simp only [mul_sub, mul_one, map_sub, coeff_mk, coeff_mul_X_pow', coeff_one, coeff_X_pow]
+    rcases n with _ | _ | _ | n
+    · simp [h0, coeff_zero_mul_X]
+    · simp [h0, h1, coeff_succ_mul_X]
+    · simp [h0, h1, h2, coeff_succ_mul_X]
+    · have h : (a (n + 3) : ℤ) - a (n + 2) - a (n + 1) = 0 := by
+        rw [hstep n]
+        omega
+      simpa [coeff_succ_mul_X] using h
+  · intro n hn
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      rcases n with _ | _ | _ | n
+      · omega
+      · simpa using h1
+      · simpa using h2
+      · have h : a (n + 3) = a (n + 2) + a (n + 1) := by
+          exact_mod_cast hstep n
+        rw [h, ih (n + 2) (by omega) (by omega), ih (n + 1) (by omega) (by omega),
+          Nat.fib_add_two (n := n + 1), Nat.add_comm]
+
+namespace arndtCompositionCount_add_two
 
 open Finset
 
@@ -123,10 +207,19 @@ private lemma valid_cons {k a b : ℕ} {c : Fin k → ℕ} :
         exact hd i j (by simp only [Fin.val_succ] at hi; omega)
           (by simp only [Fin.val_succ] at hj; omega)
 
--- Removing the leading descending pair `(s - j - 1, j + 1)`, `j < ⌊(s - 1)/2⌋`, of weight `s`.
--- `valid_cons` and this bijection follow the private lemmas of the same names in
--- `MathlibExt/Combinatorics/Enumerative/ColoredArndt.lean`, which count weighted compositions.
-private lemma count_pair (n k : ℕ) :
+end arndtCompositionCount_add_two
+
+open Finset arndtCompositionCount_add_two in
+-- The bijection is the unweighted version of the one in ColoredArndt.
+/-- **Leading-pair recurrence for Arndt compositions.** Let $a(n,k)$ count Arndt compositions
+of $n$ with $k$ parts. For all natural numbers $n,k$,
+$$a(n,k+2)=\sum_{s+t=n}\left\lfloor\frac{\max(s-1,0)}2\right\rfloor a(t,k),$$
+where $s,t$ range over natural numbers. For a leading descending pair of weight $s$, its
+smaller part can be any integer from $1$ to $\lfloor(s-1)/2\rfloor$.
+
+Source: D. F. Checa and J. L. Ramírez, *Arndt compositions: a generating functions approach*,
+arXiv:2311.15388v1, proof of Theorem 2.1 (decomposition into descending pairs). -/
+theorem arndtCompositionCount_add_two (n k : ℕ) :
     arndtCompositionCount (fun _ => True) n (k + 2) =
       ∑ p ∈ antidiagonal n, (p.1 - 1) / 2 * arndtCompositionCount (fun _ => True) p.2 k := by
   let tails (t : ℕ) := (Nat.antidiagonalTuple k t).filter valid
@@ -154,15 +247,13 @@ private lemma count_pair (n k : ℕ) :
   · intro c hc
     obtain ⟨hs, hv⟩ := mem_filter.mp hc
     rw [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.sum_univ_succ] at hs
-    have hb := hv.1 (Fin.succ 0)
-    have hba := hv.2 0 (Fin.succ 0) rfl rfl
+    rw [← Fin.cons_self_tail c, ← Fin.cons_self_tail (Fin.tail c), valid_cons] at hv
+    obtain ⟨hb, hba, htail⟩ := hv
     change 0 < c 1 at hb
     change c 1 < c 0 at hba
     change c 0 + (c 1 + ∑ i : Fin k, c i.succ.succ) = n at hs
     apply (mem_pieces _ _ _).mpr
-    refine ⟨by dsimp; omega, by dsimp; omega, rfl, ?_⟩
-    exact ⟨fun i ↦ hv.1 i.succ.succ, fun i j hi hj ↦
-      hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
+    exact ⟨by dsimp; omega, by dsimp; omega, rfl, htail⟩
   · rintro ⟨⟨s, t⟩, j, c⟩ hz
     obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
     simp [split, join, ht, show j + 1 ≤ s by dsimp at hj; omega]
@@ -173,6 +264,10 @@ private lemma count_pair (n k : ℕ) :
     refine Fin.cases ?_ (fun i ↦ Fin.cases ?_ (fun _ ↦ rfl) i) i <;>
       simp [join, split] <;> omega
 
+namespace arndtCompositionCount_isEquivalent
+
+open Finset
+
 private lemma count_zero (n : ℕ) :
     arndtCompositionCount (fun _ => True) n 0 = if n = 0 then 1 else 0 := by
   cases n <;> simp [arndtCompositionCount]
@@ -182,8 +277,14 @@ private lemma count_one (n : ℕ) :
   cases n <;> simp [arndtCompositionCount, Nat.antidiagonalTuple_one, Fin.forall_fin_one,
     filter_singleton]
 
-private lemma count_two (n : ℕ) : arndtCompositionCount (fun _ => True) n 2 = (n - 1) / 2 := by
-  rw [count_pair, sum_eq_single (n, 0)]
+end arndtCompositionCount_isEquivalent
+
+open Finset arndtCompositionCount_isEquivalent in
+/-- **Two-part Arndt compositions.** The number of unrestricted Arndt compositions of weight
+`n` with two parts is `(n - 1) / 2`, using natural-number subtraction and division. -/
+lemma arndtCompositionCount_univ_two (n : ℕ) :
+    arndtCompositionCount (fun _ => True) n 2 = (n - 1) / 2 := by
+  rw [arndtCompositionCount_add_two, sum_eq_single (n, 0)]
   · simp [count_zero]
   · rintro ⟨s, t⟩ hp hne
     have ht : t ≠ 0 := by
@@ -192,6 +293,22 @@ private lemma count_two (n : ℕ) : arndtCompositionCount (fun _ => True) n 2 = 
       exact hne (by rw [hp])
     simp [count_zero, ht]
   · simp
+
+/-- **Arndt counts depend only on the positive allowed parts.** If the two predicates agree
+on every positive natural number, then the counts agree at every weight and length. -/
+lemma arndtCompositionCount_congr {S T : ℕ → Prop} [DecidablePred S] [DecidablePred T]
+    (h : ∀ i, 0 < i → (S i ↔ T i)) (n k : ℕ) :
+    arndtCompositionCount S n k = arndtCompositionCount T n k := by
+  unfold arndtCompositionCount
+  congr 1
+  ext c
+  simp only [Finset.mem_filter]
+  exact and_congr_right fun _ => and_congr_left fun _ =>
+    forall_congr' fun i => and_congr_right fun hi => h _ hi
+
+namespace arndtCompositionCount_isEquivalent
+
+open Finset
 
 -- The number of compositions of `n` into `m ≥ 1` positive parts.
 private def freeCount (n m : ℕ) : ℕ := if n = 0 then 0 else (n - 1).choose (m - 1)
@@ -227,15 +344,16 @@ private lemma bounds_one : Bounds 1 := by
 private lemma bounds_two : Bounds 2 := by
   intro n
   rcases n with _ | n
-  · simp [count_two, freeCount]
-  · simp only [count_two, freeCount, Nat.add_one_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
+  · simp [arndtCompositionCount_univ_two, freeCount]
+  · simp only [arndtCompositionCount_univ_two, freeCount, Nat.add_one_ne_zero, ↓reduceIte,
+      Nat.add_sub_cancel,
       Nat.reduceSub, Nat.choose_one_right, pow_zero]
     omega
 
 private lemma bounds_step {m : ℕ} (hm : 1 ≤ m) (ih : Bounds m) : Bounds (m + 2) := by
   intro n
   have hH : (m + 2) / 2 = m / 2 + 1 := by omega
-  rw [hH, count_pair, ← freeCount_pair hm, mul_sum, pow_succ]
+  rw [hH, arndtCompositionCount_add_two, ← freeCount_pair hm, mul_sum, pow_succ]
   constructor
   · apply sum_le_sum
     intro p _
