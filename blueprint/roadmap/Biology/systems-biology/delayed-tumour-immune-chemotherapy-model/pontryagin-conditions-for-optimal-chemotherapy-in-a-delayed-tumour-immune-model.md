@@ -40,7 +40,8 @@ Existence follows from the Fleming-Rishel and Lukes compactness theorems once th
 
 ## Depends on
 
-- [Tumour-free equilibrium threshold of the delayed tumour-immune-normal cell model](tumour-free-equilibrium-threshold-of-the-delayed-tumour-immune-normal-cell-model.md)
+- [Tumour-free equilibrium stability threshold](tumour-free-equilibrium-stability-threshold.md)
+- [Lethal steady state is an unstable saddle](lethal-steady-state-is-an-unstable-saddle.md)
 
 ## Sources
 
