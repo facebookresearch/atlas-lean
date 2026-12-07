@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroFrobenius
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroFrobenius
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.Data.ZMod.Basic
@@ -149,5 +149,15 @@ example :
   dsimp only
   have h := (additiveFrobeniusKernelIsLimit R two_zero).fac lineFork WalkingParallelPair.zero
   exact congrArg (fun f : AddGrp.mk K ⟶ AddGrp.mk R ↦ f.hom.hom (1 : K)) h
+
+-- Unfold the kernel lift on the line to the original disk lift and evaluate its coordinate.
+example :
+    let m := (additiveFrobeniusKernelIsLimit R two_zero).lift lineFork
+    ι R (m.hom.hom (1 : K)) = eps := by
+  let d : K ⟶ R := ↾TrivSqZeroExt.inr
+  have hd : d * d = 0 := ConcreteCategory.hom_ext _ _ fun t ↦
+    TrivSqZeroExt.inr_mul_inr K t t
+  change ((firstOrderInfinitesimals.lift d hd ≫ ι R) (1 : K)) = eps
+  exact congrArg (fun f : K ⟶ R ↦ f (1 : K)) (lift_ι d hd)
 
 end SquareZeroFrobeniusTest
