@@ -11,9 +11,7 @@ For a rate function $R : \mathbb{N} \to [0,1]$ with $R(n) \to 0$:
 
 The constants may depend on $P$; this is the difference from the distribution-free PAC model, where they must be uniform over $P$. The definition is stated for deterministic learners; the lower bounds of the source also hold for randomized ones.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Expected risk](../../../../generalization-bounds-and-concentration/risk.md)
 
