@@ -18,7 +18,8 @@ In particular the limits do not depend on the initial tree. They are consistent 
 
 ## Proof depends on
 
-- [Limit theorems for strictly balanced small urn models](limit-theorems-for-strictly-balanced-small-urns.md)
+- [Strong law for strictly balanced small urns](strong-law-for-strictly-balanced-small-urns.md)
+- [CLT for strictly balanced small urn models](clt-for-strictly-balanced-small-urn-models.md)
 
 ## Expansion
 
