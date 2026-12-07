@@ -60,7 +60,7 @@ theorem tensor_homology_flat (K L : Ch)
     tensorator_component_isIso_of_flat K L hK hHK hL hHL n
   letI : Module.Flat R ((H.obj K ⊗ H.obj L) n) :=
     GradedObject.tensor_component_flat (H.obj K) (H.obj L) hHK hHL n
-  exact Module.Flat.of_linearEquiv (asIso (GradedHomology.tensorator K L n)).toLinearEquiv
+  exact Module.Flat.of_linearEquiv (asIso (GradedHomology.tensorator K L n)).symm.toLinearEquiv
 
 end HomologicalComplex.GradedHomology.FlatKunneth
 

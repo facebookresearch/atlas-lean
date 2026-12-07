@@ -139,6 +139,6 @@ theorem functor_homology_flat (M : MC) [Projective M] (n : ℕ) :
     HomologyCoalgebra.ProjectiveFlat.terms_flat_of_projective K
       (functor_terms_projective M) n
   exact Module.Flat.of_linearEquiv
-    (K.zeroDifferentialHomologyIso n (functor_zeroDifferential M)).symm.toLinearEquiv
+    (K.zeroDifferentialHomologyIso n (functor_zeroDifferential M)).toLinearEquiv
 
 end HomologicalComplex.DegreeZero
