@@ -4,7 +4,9 @@ A *Markov decision process* (MDP) is a tuple $M = (S, \bar s, \alpha, \delta, L)
 
 An *adversary* is a function $\sigma$ from finite paths to distributions on actions with $\sigma(\rho)(a) > 0$ only for $a \in A(\mathrm{last}(\rho))$. It is *deterministic* if every $\sigma(\rho)$ is a point distribution and *memoryless* if $\sigma(\rho)$ depends only on $\mathrm{last}(\rho)$. An adversary $\sigma$ induces a [DTMC](discrete-time-markov-chains.md) $M^\sigma$ whose states are the finite paths of $M$, with transition probability $\sigma(\rho)(a) \cdot \delta(\mathrm{last}(\rho), a)(s)$ from $\rho$ to $\rho a s$; its path measure gives the probability measure $\Pr^\sigma_{M,s}$ on the infinite paths of $M$ from $s$. For a memoryless adversary the induced chain can be taken finite. This labelled, adversary-based notion differs from the [Markov decision process with rewards](../../../ComputerScience/heuristic-search-and-planning/value-iteration/mdp.md) of dynamic programming, which has a reward for each state and action but no labelling and no adversaries.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-time Markov chains](discrete-time-markov-chains.md)
 
