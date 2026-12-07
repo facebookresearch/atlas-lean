@@ -82,6 +82,8 @@ DATA = ["dependencies/map/data/parts/0f.json", "dependencies/map/data/relations.
         "dependencies/map/data/search.json", "dependencies/scopes/Logic/first-order-syntax.json"]
 # The files that pack changes in place: the catalog's data_url values and the wiki layer's digest of the catalog.
 REWRITTEN = ["dependencies/index.json", "dependencies/wiki-links.json"]
+# Autoform's manifest of the render, which nothing in the site reads: the copy publishes it as publication.json.gz.
+MANIFEST = "publication.json"
 # A relative address in an attribute that a browser follows or loads: a link, a preload or a script.
 LINK = re.compile(r'\s(?:href|src)="(?![a-z]+:|/|#)([^"#?]*)')
 
@@ -139,19 +141,55 @@ class PackTests(unittest.TestCase):
         self.assertTrue(all(packing.is_data(path) for path in DATA))
         # The map's index, which pages preload, and the data that pages link to or that is read outside the site stay
         # as built.
-        for path in ("dependencies/map/data/index.json", "publication.json", "tasks.json", "search/search_index.json"):
+        for path in ("dependencies/map/data/index.json", "tasks.json", "search/search_index.json"):
             self.assertFalse(packing.is_data(path), path)
             self.assertEqual((self.out / path).read_bytes(), (self.site / path).read_bytes(), path)
             self.assertFalse((self.out / f"{path}.gz").exists(), path)
 
+    def test_publication_json_is_stored_gzipped_with_nothing_at_its_address(self):
+        original, stored = (self.site / MANIFEST).read_bytes(), (self.out / f"{MANIFEST}.gz").read_bytes()
+        self.assertEqual(gzip.decompress(stored), original)
+        self.assertFalse((self.out / MANIFEST).exists())
+        self.assertFalse((self.out / MANIFEST).is_symlink())
+        self.assertEqual([path for path in tree(self.out) if "publication" in path], [f"{MANIFEST}.gz"])
+        # Stored as the other .gz files are: level 9, no name and no time stamp in the header.
+        self.assertEqual(stored, gzip.compress(original, compresslevel=9, mtime=0))
+        self.assertEqual((stored[:4], stored[4:8]), (b"\x1f\x8b\x08\x00", b"\x00\x00\x00\x00"))
+        # Only the root's manifest: a file of that name elsewhere is copied as it is. No page fetches the manifest, so
+        # the loader's rule, is_data, leaves it out.
+        self.assertTrue(packing.is_stored(MANIFEST))
+        self.assertFalse(packing.is_data(MANIFEST))
+        for path in ("roadmap/publication.json", "publication.json.gz", "Publication.json", "tasks.json"):
+            self.assertFalse(packing.is_stored(path), path)
+        self.assertEqual(packing.check(self.site, self.out), [])
+        # check fails if the stored copy is missing, is not gzip, or does not inflate to the site's file, and if the
+        # plain file is left in the copy.
+        cases = {
+            "missing": (lambda out: (out / f"{MANIFEST}.gz").unlink(), f"{MANIFEST}.gz: missing"),
+            "corrupt": (lambda out: (out / f"{MANIFEST}.gz").write_bytes(stored[:-8]), f"{MANIFEST}.gz: not gzip"),
+            "other": (lambda out: (out / f"{MANIFEST}.gz").write_bytes(packing.deflate(b"{}")),
+                      f"{MANIFEST}.gz: does not inflate to {MANIFEST}"),
+            "plain": (lambda out: shutil.copyfile(self.site / MANIFEST, out / MANIFEST),
+                      f"{MANIFEST}: copied plain, though it is stored as {MANIFEST}.gz"),
+            "moved": (lambda out: (out / f"{MANIFEST}.gz").rename(out / "dependencies" / f"{MANIFEST}.gz"),
+                      f"{MANIFEST}.gz: missing"),
+        }
+        for name, (spoil, expected) in cases.items():
+            with self.subTest(name):
+                out = self.root / f"manifest-{name}"
+                shutil.copytree(self.out, out)
+                spoil(out)
+                errors = packing.check(self.site, out)
+                self.assertTrue(any(error.startswith(expected) for error in errors), errors)
+
     def test_every_other_file_is_copied_unchanged_and_the_loader_is_added(self):
         packed = tree(self.out)
         for path, content in SITE.items():
-            if path not in PACKED + EXPLORER + DATA + REWRITTEN:
+            if path not in PACKED + EXPLORER + DATA + REWRITTEN + [MANIFEST]:
                 self.assertEqual(packed[path], content.encode(), path)
         self.assertEqual(packed[packing.LOADER_PATH], (ROOT / "scripts" / "pages_packing.js").read_bytes())
-        self.assertEqual(set(packed),
-                         set(SITE) - set(DATA) | {f"{p}.gz" for p in PACKED + DATA} | {packing.LOADER_PATH})
+        self.assertEqual(set(packed), set(SITE) - set(DATA) - {MANIFEST}
+                         | {f"{p}.gz" for p in PACKED + DATA + [MANIFEST]} | {packing.LOADER_PATH})
         # Every address a page links to, preloads or loads still has its file: the data download, the map's index and
         # the Mathlib page's small page among them. So does every file that the copy's catalog names.
         links = set()
@@ -202,6 +240,7 @@ class PackTests(unittest.TestCase):
         sizes = {path: len(content.encode()) for path, content in SITE.items()}
         stored = sum((self.out / p).stat().st_size + (self.out / f"{p}.gz").stat().st_size for p in PACKED)
         deflated = sum((self.out / f"{p}.gz").stat().st_size for p in DATA)
+        manifest = (self.out / f"{MANIFEST}.gz").stat().st_size
         loaded = sum((self.out / p).stat().st_size for p in EXPLORER)
         pages, data, others, rewritten = (sum(sizes[p] for p in paths) for paths in (PACKED, DATA, EXPLORER, REWRITTEN))
         total = sum(len(content) for content in tree(self.out).values())
@@ -210,12 +249,14 @@ class PackTests(unittest.TestCase):
             f"{stored:,} bytes",
             f"the data under dependencies/map/data/, dependencies/scopes/, dependencies/chapters/ but the map's "
             f"index.json: 4 files, {data:,} bytes, stored in {deflated:,} bytes",
+            f"publication.json, Autoform's manifest of the render, stored as publication.json.gz alone: 1 files, "
+            f"{sizes[MANIFEST]:,} bytes, stored in {manifest:,} bytes",
             f"other pages that run the explorer or the map, loading {packing.LOADER_PATH} first: 3 pages, "
             f"{others:,} -> {loaded:,} bytes",
             f"dependencies/index.json, with .gz after its 1 data_url values of stored files, and "
             f"dependencies/wiki-links.json, bound to it: 2 files, {rewritten:,} -> {rewritten + 3:,} bytes",
-            f"other files, copied unchanged: {len(SITE) - 14} files, "
-            f"{sum(sizes.values()) - pages - data - others - rewritten:,} bytes",
+            f"other files, copied unchanged: {len(SITE) - 15} files, "
+            f"{sum(sizes.values()) - pages - data - sizes[MANIFEST] - others - rewritten:,} bytes",
             f"site: {len(SITE)} files, {sum(sizes.values()):,} bytes -> {len(SITE) + 6} files, {total:,} bytes, "
             f"with {packing.LOADER_PATH}",
         ])
@@ -256,7 +297,7 @@ class PackTests(unittest.TestCase):
             path.write_bytes(path.read_bytes().replace(tag, b"").replace(b"</head>", tag + b"</head>"))
 
         def changed_file(out):
-            (out / "publication.json").write_text("{}")
+            (out / "tasks.json").write_text("{}")
 
         def bad_data(out):
             (out / f"{map_part}.gz").write_bytes(b"not gzip")
@@ -298,7 +339,7 @@ class PackTests(unittest.TestCase):
             missing_stored: f"{mathlib_page}.gz: missing", missing_file: "dependencies/index.json: missing",
             other_title: f"{mathlib_page}: not the small page", plain_page: f"{mathlib_page}: not the small page",
             no_loader: loads, loader_twice: loads, loader_late: loads,
-            changed_file: "publication.json: differs from the site's file",
+            changed_file: "tasks.json: differs from the site's file",
             bad_data: f"{map_part}.gz: not gzip", other_data: f"{map_part}.gz: does not inflate to",
             missing_data: f"{map_part}.gz: missing",
             plain_data: f"{map_part}: copied plain, though it is stored as {map_part}.gz",
@@ -334,6 +375,13 @@ class PackTests(unittest.TestCase):
                 packing.pack(site, out)
                 self.assertIn(f"{page}: links to {stored}, which is stored as {stored}.gz with nothing at its address",
                               packing.check(site, out))
+        # The manifest has nothing at its address either.
+        site, out = self.root / "site-manifest", self.root / "out-manifest"
+        manifest_link = SITE["404.html"].replace("</body>", '<a href="/publication.json">\n</body>')
+        write_site(site, {**SITE, "404.html": manifest_link})
+        packing.pack(site, out)
+        self.assertIn(f"404.html: links to {MANIFEST}, which is stored as {MANIFEST}.gz with nothing at its address",
+                      packing.check(site, out))
         # What only the explorer and the map read is no link: an explorer attribute, a map path, text, a script's fetch.
         for page in ('<div data-graph-src="dependencies/map/data/search.json"></div>',
                      '<div data-map-path="[[&quot;Logic&quot;,&quot;0f.json&quot;]]"></div>',
@@ -347,6 +395,7 @@ class PackTests(unittest.TestCase):
         cases = {
             "collision": {"roadmap/index.html.gz": "stored already"},
             "data-collision": {"dependencies/map/data/search.json.gz": "stored already"},
+            "manifest-collision": {"publication.json.gz": "stored already"},
             "loader": {packing.LOADER_PATH: "// a script of the same name\n"},
             "heads": {"index.html": SITE["index.html"].replace("</body>", "<pre><head></pre></body>")},
             "named": {"index.html": SITE["index.html"].replace("</body>", f"<!-- {packing.LOADER_PATH} --></body>")},
@@ -393,10 +442,13 @@ class PackTests(unittest.TestCase):
         self.assertEqual(summary.read_text().splitlines(), [f"- {line}" for line in self.report])
         run = subprocess.run([sys.executable, str(SCRIPT), "check", str(self.site), str(out)], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        (out / "publication.json").write_text("{}")
+        self.assertFalse((out / MANIFEST).exists())
+        (out / "tasks.json").write_text("{}")
+        (out / f"{MANIFEST}.gz").unlink()
         run = subprocess.run([sys.executable, str(SCRIPT), "check", str(self.site), str(out)], capture_output=True, text=True)
         self.assertEqual(run.returncode, 1)
-        self.assertIn("error: publication.json: differs from the site's file", run.stderr)
+        self.assertIn("error: tasks.json: differs from the site's file", run.stderr)
+        self.assertIn(f"error: {MANIFEST}.gz: missing", run.stderr)
         for args in ([str(self.site), str(out)], [str(self.root / "missing"), str(self.root / "cli-missing")]):
             run = subprocess.run([sys.executable, str(SCRIPT), "pack", *args], capture_output=True, text=True)
             self.assertEqual(run.returncode, 1)
@@ -598,7 +650,9 @@ vm.runInContext(fs.readFileSync(loaderPath, "utf8"), context);
             ["GET", f"{site}dependencies/other/x.json", "same-origin", False, "follow", None],
             ["GET", f"{site}dependencies/other/x.json.gz", "same-origin", False, "follow", None],
         ])
-        # The script fetches gzipped the pages and the data that pack_pages_site.py stores gzipped, and only those.
+        # The script fetches gzipped the pages and the data that pack_pages_site.py stores gzipped, and only those; the
+        # manifest, which pack stores gzipped too but no page fetches, is fetched at its address, as it came.
+        self.assertEqual(out["rule"][self.PATHS.index("publication.json")], "publication.json")
         expected = []
         for path in self.PATHS:
             file = path + "index.html" if path.endswith("/") else path
