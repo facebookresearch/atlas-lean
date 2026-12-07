@@ -1,4 +1,4 @@
 # Vertex Count
 
-Count with all vertices distinctly labelled, subject to an additional matrix predicate.
-Existential leaf and edge names contribute no extra multiplicity.
+The number of edge-multiplicity matrices on `n` distinctly labelled vertices that a general
+rooted binary network with `k` reticulations realizes and that satisfy `P`.
