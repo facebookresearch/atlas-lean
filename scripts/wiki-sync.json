@@ -168520,6 +168520,7 @@
 "WantedExt.Biology.ThreeReactionJacobianOrientationWanted.triangleDet": "0a2db41d4f016e3d",
 "WantedExt.Biology.ThreeRegimeDosingWanted.three_regime_pointwise_minimizers": "cdedbdd9848df7c1",
 "WantedExt.Biology.TimeVaryingDynamicNetworkWanted.spectral_solution": "6c4bf7e819cc7c0d",
+"WantedExt.Biology.TraceNormalizedWishartWanted.trace_normalized_largest_eigenvalue_tracyWidom": "bbf4084ac40294f2",
 "WantedExt.Biology.TractorRegressionWanted.FullColumn": "2a6a04de952fe382",
 "WantedExt.Biology.TractorRegressionWanted.NullColumn": "be3896ab3156367b",
 "WantedExt.Biology.TractorRegressionWanted.TractorRegressionModel": "ddf70c5194a9cf6d",
