@@ -32,8 +32,8 @@ None.
 
 ## Proof depends on
 
-None.
-
+- [Orthogonality of the conditional-expectation residual](../../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sub-cond-exp-mul-eq-zero.md)
+- [Normal–Normal conjugacy with known variance](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-gaussian-likelihood-gaussian-r.md)
 ## Sources
 
 - G.-M. Angeletos and A. Pavan, "Efficient use of information and social value of information", *Econometrica* 75(4):1103–1142, 2007, <https://doi.org/10.1111/j.1468-0262.2007.00783.x>, Section 6.4, Corollary 9 and footnote 18 (printed pp.1127–1128).

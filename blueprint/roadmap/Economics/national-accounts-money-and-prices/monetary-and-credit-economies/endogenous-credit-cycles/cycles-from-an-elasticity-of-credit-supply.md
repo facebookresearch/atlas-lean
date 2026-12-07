@@ -31,8 +31,7 @@ differentiability at $y^*$). The proof is this page's own.
 
 ## Proof depends on
 
-None.
-
+- [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 ## Sources
 
 - C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Appendix C (alternative elasticity conditions), printed pp.963–964, and the elasticity defined before Corollary 1, printed p.955.

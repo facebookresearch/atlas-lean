@@ -42,7 +42,7 @@ the Hessian of $U^2$ is negative definite there; $G_x < 0$ is the role the sourc
 ## Proof depends on
 
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
-
+- [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 ## Sources
 
 - C. Gu, F. Mattesini, C. Monnet and R. Wright, "Endogenous credit cycles", *Journal of Political Economy* 121(5):940–965, 2013, <https://doi.org/10.1086/673472>, Section IV: Proposition 6, printed p.954; Appendix A: proof of Proposition 6, printed p.961.

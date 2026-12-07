@@ -62,7 +62,7 @@ because each step of part 1 is an equivalence given static efficiency, and struc
 ## Proof depends on
 
 - [Direction of structural change](direction-of-structural-change.md)
-
+- [Euler's homogeneous function theorem](../../../../Analysis/real-functions/multivariable-calculus/euler-s-identity-for-positively-homogeneous-func/sum-mul-deriv-axis.md)
 ## Sources
 
 - L. R. Ngai and C. A. Pissarides, "Structural change in a multisector model of growth", *American Economic Review* 97(1):429–443, 2007, <https://doi.org/10.1257/000282807780323460>:

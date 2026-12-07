@@ -74,8 +74,7 @@ above; the sign of $\psi_a$, which the source checks through limits in $\gamma_2
 
 ## Proof depends on
 
-None.
-
+- [Normal–Normal conjugacy with known variance](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-gaussian-likelihood-gaussian-r.md)
 ## Sources
 
 - G.-M. Angeletos and J. La'O, "Sentiments", *Econometrica* 81(2):739–779, 2013, <https://doi.org/10.3982/ecta10008>, Section 4, the example and Proposition 3 (pp.751–752), and Appendix A, the proof of Proposition 3 with (17)–(21) (pp.769–771).

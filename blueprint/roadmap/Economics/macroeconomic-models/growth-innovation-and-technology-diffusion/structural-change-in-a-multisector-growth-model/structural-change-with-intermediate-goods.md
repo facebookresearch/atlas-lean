@@ -79,8 +79,7 @@ The source states these results in its Section 4 with the derivation in its Appe
 
 ## Proof depends on
 
-None.
-
+- [Euler's homogeneous function theorem](../../../../Analysis/real-functions/multivariable-calculus/euler-s-identity-for-positively-homogeneous-func/sum-mul-deriv-axis.md)
 ## Sources
 
 - L. R. Ngai and C. A. Pissarides, "Structural change in a multisector model of growth", *American Economic Review* 97(1):429–443, 2007, <https://doi.org/10.1257/000282807780323460>, Section 4, equations (28)–(31), and the Appendix on intermediate goods.
