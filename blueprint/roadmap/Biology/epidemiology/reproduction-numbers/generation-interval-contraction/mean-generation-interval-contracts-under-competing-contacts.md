@@ -24,7 +24,7 @@ $$
 
 where $\psi$ normalizes, because $S_{*j}$ is nonincreasing in $\tau$ (Chebyshev's covariance inequality for a function and a monotone decreasing transform of the same variable). This is the source's inequality (2) given $r_i$; the covariance vanishes only if one of the two variables is constant given $r_i$. The source then averages over $r_i$ by iterated expectation, its (3). Since the source's $S_{*j}(t_i+\tau)$ does not depend on $r_i$, the same computation conditioned only on $\tau_{ij}<\infty$, with $dF^*_{ij}(\tau\mid r_i)$ replaced by the law of $\tau_{ij}$ given $\tau_{ij}<\infty$, gives the lemma directly. Equality given almost every $r_i$ does not give equality in the lemma, because conditioning on $v_j=i$ changes the law of $r_i$ (see the Remark).
 
-## Depends on
+Statement prerequisites:
 
 - [Reproductive number from growth rate and generation interval](../euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
 
