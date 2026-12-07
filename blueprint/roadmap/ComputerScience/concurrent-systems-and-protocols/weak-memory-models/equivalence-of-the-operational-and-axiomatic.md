@@ -2,7 +2,9 @@
 
 For every finite program, the executions of the x86-TSO abstract machine (with store buffers) correspond exactly to the valid executions of the axiomatic x86-TSO model; in particular the two models allow the same final outcomes. Owens, Sarkar and Sewell proved this equivalence in HOL4.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The axiomatic x86-TSO model](the-axiomatic-x86-tso-model.md)
 - [The x86-TSO abstract machine](the-x86-tso-abstract-machine.md)
