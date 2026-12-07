@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Algebra.Category.ModuleCat.Sheaf.ProductLocalImage
+import all MathlibExt.Algebra.Category.ModuleCat.Sheaf.ProductLocalImage
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.Algebra.Category.Ring.Limits
 import Mathlib.Topology.Sheaves.Functors
@@ -196,18 +196,30 @@ private def witness : (∏ᶜ M).val.obj (op V) :=
 example : (Limits.Pi.map maps).val.app (op V) witness = (∏ᶜ N).val.map a.op pair :=
   SheafOfModules.app_productLocalPreimage R maps pair a (spot_membership q₀)
 
+private theorem native_projection (F : Bool → SheafOfModules.{0} R) (U : (Opens space)ᵒᵖ)
+    (s : (∏ᶜ F).val.obj U) (j : Bool) :
+    (SheafOfModules.productSectionsIso R F U).hom s j = (Limits.Pi.π F j).val.app U s := by
+  let ev : SheafOfModules.{0} R ⥤ Type :=
+    SheafOfModules.evaluation R U ⋙ CategoryTheory.forget _
+  change (Types.productIso _).hom ((PreservesProduct.iso ev F).hom s) j = _
+  rw [Types.productIso_hom_comp_eval_apply, PreservesProduct.iso_hom]
+  exact ConcreteCategory.congr_hom (piComparison_comp_π ev F j) s
+
+private theorem pair_projection_native (axis : Bool) :
+    (Limits.Pi.π N axis).val.app (op whole) pair = component axis := by
+  rw [← native_projection, pair, Iso.inv_hom_id_apply]
+
 private theorem witness_value (axis : Bool) :
     ((Limits.Pi.π M axis).val.app (op V) witness) ⟨PUnit.unit, trivial⟩ = value axis q₀ := by
   let e := SheafOfModules.productSectionsIso R M (op V)
   let chosen : ∀ j, ↥((M j).val.obj (op V)) := fun j ↦ (spot_membership q₀ j).choose
   have hcoords : e.hom witness axis = chosen axis :=
     congrFun (e.toEquiv.apply_symm_apply chosen) axis
-  have hproj := (SheafOfModules.productSectionsIso_hom_apply R M (op V) witness axis).symm.trans
-    hcoords
+  have hproj := (native_projection M (op V) witness axis).symm.trans hcoords
   have h : f.val.app (op V) (chosen axis) =
       target.val.map a.op ((Limits.Pi.π N axis).val.app (op whole) pair) :=
     (spot_membership q₀ axis).choose_spec
-  rw [pair_projection] at h
+  rw [pair_projection_native] at h
   rw [hproj]
   exact congrArg (fun t : target.val.obj (op V) ↦ t ⟨q₀, rfl⟩) h
 
@@ -237,5 +249,21 @@ example : image false (intoBlock false false) ∧ ¬ jointImage (intoBlock false
   have ht := (Sieve.sInf_apply (intoBlock false false)).1 h _ (Set.mem_range_self true)
   rw [pair_projection] at ht
   exact column_excludes_row ht
+
+-- Project an alleged joint witness through the native product map, without the sieve comparison.
+example : ¬ jointImage (intoBlock false false) := by
+  let W := block false false
+  let g := intoBlock false false
+  rintro ⟨t, ht⟩
+  have h : (Limits.Pi.map maps).val.app (op W) t = (∏ᶜ N).val.map g.op pair := ht
+  have hp := congrArg (fun z : (∏ᶜ N).val.obj (op W) ↦
+    (Limits.Pi.π N true).val.app (op W) z) h
+  have hm := congrArg (fun v : (∏ᶜ M) ⟶ N true ↦ v.val.app (op W) t)
+    (Limits.Pi.map_π maps true)
+  have hn := PresheafOfModules.naturality_apply (Limits.Pi.π N true).val g.op pair
+  have hr := congrArg (fun z : target.val.obj (op whole) ↦ target.val.map g.op z)
+    (pair_projection_native true)
+  apply column_excludes_row
+  exact ⟨(Limits.Pi.π M true).val.app (op W) t, hm.symm.trans (hp.trans (hn.trans hr))⟩
 
 end ProductLocalImageTest
