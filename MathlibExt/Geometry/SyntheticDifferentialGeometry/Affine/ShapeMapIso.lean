@@ -89,16 +89,21 @@ private theorem isIso_reduction_quotient_iff {A : Type} [CommRing A] [Algebra �
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha, map_zero, map_zero]
     rfl
   · intro hI
+    have hcomap : (nilradical (A ⧸ I)).comap (Ideal.Quotient.mk I) = I.radical := by
+      rw [nilradical, Ideal.comap_radical, Ideal.zero_eq_bot,
+        ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
+    have hrad : I.radical ≤ nilradical A := by
+      simpa only [nilradical, Ideal.radical_idem] using Ideal.radical_mono hI
     have hinj : Function.Injective f.hom := by
       apply (injective_iff_map_eq_zero f.hom).2
       intro x hx
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       change Ideal.Quotient.mk (nilradical (A ⧸ I)) (Ideal.Quotient.mk I a) = 0 at hx
-      obtain ⟨n, hn⟩ := mem_nilradical.mp (Ideal.Quotient.eq_zero_iff_mem.mp hx)
-      have hpow : a ^ n ∈ I :=
-        Ideal.Quotient.eq_zero_iff_mem.mp (by rw [map_pow]; exact hn)
-      obtain ⟨m, hm⟩ := mem_nilradical.mp (hI hpow)
-      exact Ideal.Quotient.eq_zero_iff_mem.mpr (mem_nilradical.mpr ⟨n * m, by rw [pow_mul, hm]⟩)
+      apply Ideal.Quotient.eq_zero_iff_mem.mpr
+      apply hrad
+      rw [← hcomap]
+      change Ideal.Quotient.mk I a ∈ nilradical (A ⧸ I)
+      exact Ideal.Quotient.eq_zero_iff_mem.mp hx
     have hsurj : Function.Surjective f.hom := by
       intro y
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
