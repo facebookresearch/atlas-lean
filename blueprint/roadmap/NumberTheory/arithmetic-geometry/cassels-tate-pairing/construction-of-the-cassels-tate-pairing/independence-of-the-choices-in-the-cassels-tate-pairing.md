@@ -44,8 +44,8 @@ This node is still to be broken down. A good expansion states and links:
 - [The local invariants of a global class in H² sum to zero](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/sum-of-local-invariants.md), for the choice of $\bar\varepsilon$
 - [The Weil pairing and the Cartier duality of A[m] and its dual](weil-pairing-and-cartier-duality.md), for the orthogonality of Kummer images in the local choices (its item 2)
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](bilinearity-of-the-weil-pairing.md), for the coboundary formula of $\vee$
-- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md), for the Kummer sequences
-- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at the places outside $T$
+- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for the Kummer sequences
+- [Places of good reduction](../selmer-and-shafarevich-tate-groups/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at the places outside $T$
 
 ## Sources
 
