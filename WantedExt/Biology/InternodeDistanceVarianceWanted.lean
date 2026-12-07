@@ -79,11 +79,11 @@ noncomputable def internodeVariance {n : ℕ} (T : SpeciesTree n) (m : ℕ) (x y
   ∑ sample : Fin m → Finset (Finset (Fin n)),
     geneSampleProb T sample * (internodeEstimator sample x y - internodeMean T m x y) ^ 2
 
-/-- There are universal positive constants `C` and `f₀` such that for every `n ≥ 4` and `0 < f ≤
-f₀` there is a rooted binary species tree on exactly `n` distinctly labelled leaves, with
-nonnegative stored lengths and shortest branch length `f`, such that for every `m ≥ 1` and every
-species pair the variance of the average internode distance from `m` independent MSC genes is at
-least `C * d(x,y) / m`. Here `d` counts edges in the unrooted species topology. The maximum
+/-- There are universal positive constants `C` and `f₀` such that for every `n ≥ 4` and
+`0 < f ≤ f₀` there is a rooted binary species tree on exactly `n` distinctly labelled leaves,
+with nonnegative stored lengths and shortest branch length `f`, such that for every `m ≥ 1` and
+every species pair the variance of the average internode distance from `m` independent MSC genes
+is at least `C * d(x,y) / m`. Here `d` counts edges in the unrooted species topology. The maximum
 variance over all pairs is also at least `C * n / m`; its supremum is a maximum because the set
 of pairs is finite and nonempty.
 
