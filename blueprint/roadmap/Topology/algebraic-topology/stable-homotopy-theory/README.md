@@ -10,6 +10,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
 - [The smash product of pointed simplicial sets](smash-product-of-pointed-simplicial-sets.md)
 - [The category of spectra](spectra.md)
+- [Suspension spectra of based CW cofiber sequences](suspension-spectrum-cw-cofiber.md)
 - [Sequential spectra of based spaces](sequential-spectra.md)
 - [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
 - [Suspension spectra](suspension-spectra.md)
