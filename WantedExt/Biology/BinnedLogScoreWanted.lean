@@ -90,8 +90,7 @@ noncomputable def expectedScoreE {B : ℕ} (q p : Fin B → ℝ) : EReal :=
 
 /-- The `EReal`-valued Kullback–Leibler divergence
 `∑ b, (q b) * (elog (q b) - elog (p b))` of the forecast `p` from the outcome
-distribution `q`, in nats. It is `⊤` (`+∞`) exactly when some bin with positive
-`q` has `p = 0`. -/
+distribution `q`, in nats. -/
 noncomputable def klDivergenceE {B : ℕ} (q p : Fin B → ℝ) : EReal :=
   ∑ b, (q b : EReal) * (elog (q b) - elog (p b))
 
@@ -107,8 +106,7 @@ support condition `∀ b, 0 < q b → 0 < p b`, the `Real`-valued expected score
 short of the expected score of `q` itself by exactly `KL(q ‖ p) ≥ 0`, so `p = q`
 is the unique maximizer among such forecasts. Over all nonnegative normalized
 forecasts `pAll`, the `EReal`-valued expected score and KL divergence satisfy the
-same shortfall identity, nonnegativity and unique-maximizer equivalence, with
-`-∞` scores and `+∞` KL divergence where the support fails. For an ensemble of
+same shortfall identity, nonnegativity and unique-maximizer equivalence. For an ensemble of
 `J ≥ 1` forecasts and every outcome `o`, the extended log score of the linear pool
 is at least the mean of its members' extended log scores, the pool stays positive
 whenever any member does, the pool scores `-∞` exactly when all members assign
