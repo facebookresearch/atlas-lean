@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/CentreDerivedRankExtensionKourovka21Problem150.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "347aa9704eef22c2302fa62fd88e88025684a2ec6c62951d72af0edd731f06b5", "rationale": "Moved from WantedExt/GroupTheory/CentreDerivedRankExtensionKourovka21Problem150Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/CentreDerivedRankExtensionKourovka21Problem150Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The module docstring now also carries the module docstring of WantedExt/GroupTheory/CentreDerivedRankExtensionKourovka21Problem150Wanted.lean (record id UM-00002659, with its source and scope notes), which was lost when #7849 deleted that file as this module took its theorem. Also: Give the docstring of centreDerivedRankLeComplementRank_refuted a neutral bold title naming the statement."}
+  ]
+}

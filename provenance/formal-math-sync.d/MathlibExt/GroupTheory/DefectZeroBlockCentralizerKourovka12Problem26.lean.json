@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7361c8d9258d7e92a08a8a60b37adf292dc0332e9739543b06e1f2af4f1b9243", "rationale": "Moved from WantedExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Its header keeps the record ids of the retired wanted module WantedExt/GroupTheory/DefectZeroBlockCentralizerKourovka12Problem26Wanted.lean. Also: Give the docstring of defectZeroBlockIffPRegularCentralizer_refuted a neutral bold title naming the statement."}
+  ]
+}

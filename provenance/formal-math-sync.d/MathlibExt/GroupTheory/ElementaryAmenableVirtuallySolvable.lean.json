@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ElementaryAmenableVirtuallySolvable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f1968e55943a7d2e750e15485711fb9bc7341dcd591e755978f9acfcffb79d5", "rationale": "Move the declarations from WantedExt/GroupTheory/ElementaryAmenableVirtuallySolvableKourovka16Problem52Wanted.lean when proving the wanted theorem, preserving their names and statements. Also: Give the docstring of finitelyPresentedElementaryAmenableVirtuallySolvable_refuted a neutral bold title naming the statement."}
+  ]
+}

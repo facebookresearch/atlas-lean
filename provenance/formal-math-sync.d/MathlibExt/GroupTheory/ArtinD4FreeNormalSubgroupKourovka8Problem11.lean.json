@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "cad6e83b7cb8103af6362f3ba59cc8c601184d7cf2c70730c277b22e7580620f", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted.lean and proves the refutation in ATLAS."}
+    {"path": "MathlibExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "98d72a37a865cb33b667fc2abf035a20a0f88c05b79743b99912190af6ab3369", "rationale": "Moves the Formal-Math-derived statement and definitions from WantedExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted.lean and proves the refutation in ATLAS. Also: Give the docstring of subgroupNFreeOfCountableRank_refuted a neutral bold title naming the statement."}
   ]
 }

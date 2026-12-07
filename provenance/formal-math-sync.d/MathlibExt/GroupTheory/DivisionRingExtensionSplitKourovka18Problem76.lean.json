@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DivisionRingExtensionSplitKourovka18Problem76.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62e7277297b7776a3d96e7380c99e2b8159b14709972d52e888a3956f65a24c6", "rationale": "Moved from WantedExt/GroupTheory/DivisionRingExtensionSplitKourovka18Problem76Wanted.lean when the wanted statement was proved, preserving both names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/DivisionRingExtensionSplitKourovka18Problem76Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of divisionRingMultiplicationExtensionsSplit_refuted a neutral bold title naming the statement."}
+  ]
+}

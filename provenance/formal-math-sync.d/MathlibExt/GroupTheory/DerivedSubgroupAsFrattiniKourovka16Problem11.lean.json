@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DerivedSubgroupAsFrattiniKourovka16Problem11.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "afdd31cff3486e5278f5abbcfa141a7c03641335229369ae2ea50654e48659cb", "rationale": "Moved from WantedExt/GroupTheory/DerivedSubgroupAsFrattiniKourovka16Problem11Wanted.lean when the refutation was proved. The definition and theorem keep their names and statements. Also: The November 25 review by akiezun requested a theorem docstring identifying the permutation-group construction. The earlier ATLAS docstring edits still await backport. Also: Give the docstring of derivedSubgroupIsFrattini_refuted a neutral bold title naming the statement."}
+  ]
+}

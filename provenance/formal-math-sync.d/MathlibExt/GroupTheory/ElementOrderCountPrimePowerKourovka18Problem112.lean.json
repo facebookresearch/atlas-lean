@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ElementOrderCountPrimePowerKourovka18Problem112.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ceb8dfa2fa921dc9cc6b3cabf2d5e25328b646fc78e80646e0941db0dfca0b43", "rationale": "Moved from WantedExt/GroupTheory/ElementOrderCountPrimePowerKourovka18Problem112Wanted.lean when the element-order counting condition was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ElementOrderCountPrimePowerKourovka18Problem112Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of elementOrderCountPrimePowerOrders_holds a neutral bold title naming the statement."}
+  ]
+}

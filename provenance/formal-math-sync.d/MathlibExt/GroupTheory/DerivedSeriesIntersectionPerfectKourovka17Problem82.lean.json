@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DerivedSeriesIntersectionPerfectKourovka17Problem82.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fcdecb8439dcf6bbc267477f258f73cf0a94484a94cbd8d8dd155e4a2fac2d19", "rationale": "Moved from WantedExt/GroupTheory/DerivedSeriesIntersectionPerfectKourovka17Problem82Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/DerivedSeriesIntersectionPerfectKourovka17Problem82Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of derivedSeriesIntersectionPerfect_refuted a neutral bold title naming the statement."}
+  ]
+}

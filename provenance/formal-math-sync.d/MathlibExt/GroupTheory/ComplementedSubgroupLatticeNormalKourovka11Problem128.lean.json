@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/ComplementedSubgroupLatticeNormalKourovka11Problem128.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6fdc69a723e0807eec568acece06ddc4eff340a75df4e35b1bb7191620c2b380", "rationale": "Moved from WantedExt/GroupTheory/ComplementedSubgroupLatticeNormalKourovka11Problem128Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/ComplementedSubgroupLatticeNormalKourovka11Problem128Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of normalSubgroupOfKGroupIsKGroup_refuted a neutral bold title naming the statement."}
+  ]
+}

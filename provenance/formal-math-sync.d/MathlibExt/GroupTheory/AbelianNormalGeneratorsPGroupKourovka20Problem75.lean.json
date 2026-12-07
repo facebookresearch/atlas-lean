@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AbelianNormalGeneratorsPGroupKourovka20Problem75.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b40ccd906004d9ea3b9fec1d865f524b4bff8b692ba1eebed237e149e340278c", "rationale": "Moved from WantedExt/GroupTheory/AbelianNormalGeneratorsPGroupKourovka20Problem75Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: Prove the order refutation for Kourovka Problem 20.76 in the same module using the order of the existing elementary abelian subgroup, preserving the proposition and theorem names and statements. Also: Give the docstrings of abelianSubgroupGeneratorsLeTwiceNormal_refuted and abelianSubgroupOrderLeSquareNormal_refuted a neutral bold title naming the statement."}
+  ]
+}

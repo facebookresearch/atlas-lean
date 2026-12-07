@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AbsolutelyDensePartition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc29f7c1bf31ca13b43ee3a12263c3b9664658d9a389024396291504ed013e83", "rationale": "Moved from WantedExt/GroupTheory/AbsolutelyDensePartitionKourovka13Problem47Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/AbsolutelyDensePartitionKourovka13Problem47Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of countableAbsolutelyDensePartition_holds a neutral bold title naming the statement."}
+  ]
+}

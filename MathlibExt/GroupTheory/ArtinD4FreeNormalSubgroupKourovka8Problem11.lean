@@ -279,7 +279,7 @@ private theorem not_isMulFG_freeGroup_nat : ¬ IsMulFG (FreeGroup ℕ) := by
   exact Int.one_ne_zero (congrArg Multiplicative.toAdd hone)
 
 /--
-**The Artin normal closure does not have countably infinite free rank.**
+**Negation of $N$ being free of countably infinite rank (Kourovka 8.11), as a statement.**
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved
 Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.11
 (D. L. Johnson); resolution: B. Perron and J. P. Vannier, Groupe de monodromie géométrique des

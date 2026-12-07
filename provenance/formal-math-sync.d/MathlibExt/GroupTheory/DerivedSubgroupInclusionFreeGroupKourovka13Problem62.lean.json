@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DerivedSubgroupInclusionFreeGroupKourovka13Problem62.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43a140d6bb41719a187f7e60f693add9e8a920d54232af13f7f4bfb210eb717d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: moved from WantedExt/GroupTheory/DerivedSubgroupInclusionFreeGroupKourovka13Problem62Wanted.lean when the wanted statement was proved, preserving the names and statements. Also: Give the docstring of derivedInclusionImpliesInclusion_refuted a neutral bold title naming the statement."}
+  ]
+}

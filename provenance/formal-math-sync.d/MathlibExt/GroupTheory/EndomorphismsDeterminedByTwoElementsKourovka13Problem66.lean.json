@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/EndomorphismsDeterminedByTwoElementsKourovka13Problem66.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "344a4729d606bc9894e4093863efe5ecc645e7f8201d3fcabe4af9a9f14f9783", "rationale": "Moved from WantedExt/GroupTheory/EndomorphismsDeterminedByTwoElementsKourovka13Problem66Wanted.lean when the wanted statement was proved; same names and statements for the moved declarations, with the proof. Also: as the review of #7959 asked, the part (a) proposition `freeGroupEndomorphismsDeterminedByTwoElements` stays in the wanted module, next to its wanted theorem. Also: The moved docstrings keep ATLAS-side text from WantedExt/GroupTheory/EndomorphismsDeterminedByTwoElementsKourovka13Problem66Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of freeMetabelianEndomorphismsDeterminedByTwoElements_refuted a neutral bold title naming the statement."}
+  ]
+}
