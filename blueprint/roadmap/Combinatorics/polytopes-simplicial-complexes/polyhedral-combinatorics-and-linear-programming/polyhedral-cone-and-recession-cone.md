@@ -30,13 +30,11 @@ $$
 
 When $P = P(A, b)$ is nonempty, $\operatorname{rec}(P) = \{ d \in \mathbb{R}^n : A d \le 0 \}$, independent of $b$, and its **lineality space** $\operatorname{lin}(P)$ is $\operatorname{rec}(P) \cap (-\operatorname{rec}(P))$, which equals $\ker(A)$. A polyhedron is **pointed** if $\operatorname{lin}(P) = \{0\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
