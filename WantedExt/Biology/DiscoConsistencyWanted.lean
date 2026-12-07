@@ -104,8 +104,11 @@ def Orthologous {n : ℕ} : GeneTree n → (ℕ × Fin n) → (ℕ × Fin n) →
       (d = false ∧
         ((a ∈ labels l ∧ b ∈ labels r) ∨ (a ∈ labels r ∧ b ∈ labels l)))
 
-/-- Postorder DISCO returns the retained tree and every detached clade.
-`tie g = true` cuts the left child when the distinct-species counts are equal. -/
+/-- Postorder DISCO on a rooted, tagged gene tree. At a vertex tagged as a duplication it keeps the
+retained tree of the child whose retained tree has more distinct species and detaches the other
+child's retained tree; `tie g = true` detaches the left one when the distinct-species counts are
+equal. At a speciation vertex it joins the two retained trees under a speciation vertex. It returns
+the retained tree and every detached clade. -/
 def disco {n : ℕ} (tie : GeneTree n → Bool) : GeneTree n → GeneTree n × List (GeneTree n)
   | .leaf a => (.leaf a, [])
   | .node d l r =>
@@ -155,8 +158,10 @@ def quartets {n : ℕ} (s : TaggedTree (Fin n)) :
 def MatchesSpecies {n : ℕ} (g : GeneTree n) (s : TaggedTree (Fin n)) : Prop :=
   SingleCopy g ∧ species g = Finset.univ ∧ quartets (mapLabels Prod.snd g) = quartets s
 
-/-- Each output contributes quartets on four of its species, with multiplicity across families.
-Outputs with fewer than four species contribute zero. -/
+/-- The quartet score of a candidate species tree `s` on the first `N` families: for each family
+`g i` with `i < N` and each DISCO output `t` of it, count the quartets (ordered four-tuples of
+distinct species) that both `t` and `s` display, and add these counts. Outputs with fewer than
+four species contribute zero. -/
 def quartetScore {n : ℕ} (tie : GeneTree n → Bool) (g : ℕ → GeneTree n)
     (N : ℕ) (s : TaggedTree (Fin n)) : ℕ :=
   ∑ i ∈ Finset.range N,
