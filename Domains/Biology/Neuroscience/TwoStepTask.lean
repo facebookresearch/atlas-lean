@@ -10,7 +10,8 @@ module
 
 public import CSLibExt.Algorithms.Lean.MDP.QBellman
 public import CSLibExt.MachineLearning.SarsaLambda
-public import CSLibExt.MachineLearning.Sampling.SoftmaxTemperature
+public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
+import MathlibExt.Analysis.SpecialFunctions.SoftmaxLimits
 
 /-!
 # Hybrid model-based and model-free control in the two-step task
@@ -115,10 +116,10 @@ instance : Fintype TwoStepAction where
   elems := {.aA, .aB}
   complete x := by cases x <;> simp
 
-/-- **Model-based first-stage value.** For transition probabilities `P a s` (of moving from `s_A`
-to `s` under the action `a`) and model-free action values `Q`, the value
-`Q_MB(s_A, a) = P(s_B | s_A, a) max_b Q(s_B, b) + P(s_C | s_A, a) max_b Q(s_C, b)`, where
-`max_b Q(s, b)` is the best action value in `s` (`qMax`).
+/-- **Model-based first-stage value.** For transition weights `P a s` (of moving from `s_A` to `s`
+under the action `a`) and model-free action values `Q`, the value
+`Q_MB(s_A, a) = P a s_B · max_b Q(s_B, b) + P a s_C · max_b Q(s_C, b)`, where `max_b Q(s, b)` is
+the best action value in `s` (`qMax`). Any real values are allowed.
 
 Source: introduced here, for the model-based values of W. Kool, F. A. Cushman and S. J. Gershman,
 "When does model-based control pay off?", PLoS Computational Biology 12(8) (2016), e1005090,
@@ -128,10 +129,10 @@ noncomputable def twoStepModelBasedValue (P : TwoStepAction → TwoStepState →
     (Q : TwoStepState × TwoStepAction → ℝ) (a : TwoStepAction) : ℝ :=
   P a .sB * qMax Q .sB + P a .sC * qMax Q .sC
 
-/-- **The two-step task as a Markov decision process.** For transition probabilities `P a s`, the
-Markov decision process (`MDP`) with reward `0` for every state and action, moving from `s_A`
-under the action `a` to `s_B` with probability `P a s_B` and to `s_C` with probability `P a s_C`,
-and with no transitions out of `s_B` and `s_C`.
+/-- **The two-step task as a Markov decision process.** For transition weights `P a s`, the
+Markov decision process (`MDP`) with reward `0` for every state and action, with the weight
+`P a s_B` from `s_A` to `s_B` and `P a s_C` from `s_A` to `s_C` under the action `a`, and no other
+transitions. Any real values are allowed.
 
 Source: introduced here, for the transition structure of the two-step task of W. Kool,
 F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS Computational
@@ -143,10 +144,10 @@ noncomputable def twoStepMDP (P : TwoStepAction → TwoStepState → ℝ) :
   reward _ _ := 0
   prob s a s' := if s = .sA ∧ s' ≠ .sA then P a s' else 0
 
-/-- **Hybrid action values.** For a weight `w`, transition probabilities `P` and model-free action
+/-- **Hybrid action values.** For a weight `w`, transition weights `P` and model-free action
 values `Q`, the values `Q_net(s_A, a) = w Q_MB(s_A, a) + (1 - w) Q(s_A, a)` at the first stage,
 with `Q_MB` the model-based value (`twoStepModelBasedValue`), and `Q_net(s, a) = Q(s, a)` at the
-second-stage states.
+second-stage states. Any real values are allowed.
 
 Source: introduced here, for the values `Q_net` of W. Kool, F. A. Cushman and S. J. Gershman,
 "When does model-based control pay off?", PLoS Computational Biology 12(8) (2016), e1005090,
@@ -158,9 +159,9 @@ noncomputable def twoStepNetValue (w : ℝ) (P : TwoStepAction → TwoStepState 
   | p => Q p
 
 /-- **Hybrid softmax choice rule.** For an inverse temperature `β`, a weight `w`, transition
-probabilities `P`, model-free action values `Q`, a state `s` and an action `a`, the probability
+weights `P`, model-free action values `Q`, a state `s` and an action `a`, the probability
 `exp (β Q_net(s, a)) / ∑_{a'} exp (β Q_net(s, a'))` of choosing `a` in `s` (`Real.softmax`), where
-`Q_net` are the hybrid values (`twoStepNetValue`).
+`Q_net` are the hybrid values (`twoStepNetValue`). Any real values are allowed.
 
 Source: introduced here, for the decision rule of W. Kool, F. A. Cushman and S. J. Gershman, "When
 does model-based control pay off?", PLoS Computational Biology 12(8) (2016), e1005090, Methods,
@@ -209,7 +210,7 @@ theorem sarsaLambdaTrial_twoStep (α decay : ℝ) (a₁ : TwoStepAction) {s₂ :
 
 /-! ### The model-based learner -/
 
-/-- **The model-based value is a Bellman backup.** For transition probabilities `P`, model-free
+/-- **The model-based value is a Bellman backup.** For transition weights `P`, model-free
 action values `Q` and an action `a`, the model-based value `Q_MB(s_A, a)`
 (`twoStepModelBasedValue`) is the undiscounted Q-form Bellman backup (`qBellman`) of `Q` at
 `(s_A, a)` in the task's Markov decision process (`twoStepMDP`).
@@ -227,29 +228,40 @@ theorem twoStepModelBasedValue_eq_qBellman (P : TwoStepAction → TwoStepState �
 
 /-! ### The choice rule at the limits of the inverse temperature -/
 
-/-- **Greedy choice at a large inverse temperature.** For a weight `w`, transition probabilities
-`P`, model-free action values `Q`, a state `s` and an action `a`, let `m` be the number of actions
-of largest hybrid value `Q_net(s, ·)` (`twoStepNetValue`). As the inverse temperature `β` tends to
+/-- **Greedy choice at a large inverse temperature.** For a weight `w`, transition weights `P`,
+model-free action values `Q`, a state `s` and an action `a`, let `m` be the number of actions of
+largest hybrid value `Q_net(s, ·)` (`twoStepNetValue`). As the inverse temperature `β` tends to
 `∞`, the probability of choosing `a` in `s` (`twoStepChoiceProb`) tends to `1 / m` if `a` has the
 largest hybrid value, and to `0` otherwise.
 
-Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
-Computational Biology 12(8) (2016), e1005090, Methods, "Computational model".
-
 Source's version: when `β → ∞` the probability of the action with the highest expected value tends
-to `1`. -/
+to `1`.
+
+Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
+Computational Biology 12(8) (2016), e1005090, Methods, "Computational model". -/
 theorem tendsto_twoStepChoiceProb_atTop (w : ℝ) (P : TwoStepAction → TwoStepState → ℝ)
     (Q : TwoStepState × TwoStepAction → ℝ) (s : TwoStepState) (a : TwoStepAction) :
     Tendsto (fun β => twoStepChoiceProb β w P Q s a) atTop
       (𝓝 (if ∀ b, twoStepNetValue w P Q (s, b) ≤ twoStepNetValue w P Q (s, a) then
         ((Finset.univ.filter fun c =>
           ∀ b, twoStepNetValue w P Q (s, b) ≤ twoStepNetValue w P Q (s, c)).card : ℝ)⁻¹
-        else 0)) :=
-  Cslib.MachineLearning.Sampling.tendsto_softmax_mul_atTop _ a
+        else 0)) := by
+  classical
+  set q : TwoStepAction → ℝ := fun b => twoStepNetValue w P Q (s, b) with hq
+  have h := (Real.tendsto_softmax_neg_div_nhdsGT_zero (fun b => -q b) a).comp
+    tendsto_inv_atTop_nhdsGT_zero
+  have hval : (if ∀ j, -q a ≤ -q j then
+        ((Finset.univ.filter fun j => ∀ l, -q j ≤ -q l).card : ℝ)⁻¹ else 0) =
+      (if ∀ b, q b ≤ q a then ((Finset.univ.filter fun c => ∀ b, q b ≤ q c).card : ℝ)⁻¹
+        else 0) := by
+    simp only [neg_le_neg_iff]
+  rw [hval] at h
+  refine h.congr fun β => ?_
+  simp only [Function.comp_apply, neg_neg, div_inv_eq_mul, mul_comm, twoStepChoiceProb, hq]
 
-/-- **Uniform choice at a small inverse temperature.** For a weight `w`, transition probabilities
-`P`, model-free action values `Q`, a state `s` and an action `a`, the probability of choosing `a`
-in `s` (`twoStepChoiceProb`) tends to `1/2` as the inverse temperature `β` tends to `0`.
+/-- **Uniform choice at a small inverse temperature.** For a weight `w`, transition weights `P`,
+model-free action values `Q`, a state `s` and an action `a`, the probability of choosing `a` in `s`
+(`twoStepChoiceProb`) tends to `1/2` as the inverse temperature `β` tends to `0`.
 
 Source: W. Kool, F. A. Cushman and S. J. Gershman, "When does model-based control pay off?", PLoS
 Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", which states that for
@@ -257,12 +269,16 @@ Computational Biology 12(8) (2016), e1005090, Methods, "Computational model", wh
 theorem tendsto_twoStepChoiceProb_nhds_zero (w : ℝ) (P : TwoStepAction → TwoStepState → ℝ)
     (Q : TwoStepState × TwoStepAction → ℝ) (s : TwoStepState) (a : TwoStepAction) :
     Tendsto (fun β => twoStepChoiceProb β w P Q s a) (𝓝 0) (𝓝 (1 / 2)) := by
-  have h := Cslib.MachineLearning.Sampling.tendsto_softmax_mul_nhds_zero
-    (fun b => twoStepNetValue w P Q (s, b)) a
-  have hcard : (Fintype.card TwoStepAction : ℝ)⁻¹ = 1 / 2 := by
-    rw [show Fintype.card TwoStepAction = 2 by decide]
+  have hc : Continuous fun β : ℝ => twoStepChoiceProb β w P Q s a := by
+    unfold twoStepChoiceProb Real.softmax
+    exact (Real.continuous_exp.comp (continuous_id.mul continuous_const)).div
+      (continuous_finsetSum _ fun b _ => Real.continuous_exp.comp
+        (continuous_id.mul continuous_const)) fun β => (Real.sum_exp_pos _).ne'
+  have h0 : twoStepChoiceProb 0 w P Q s a = 1 / 2 := by
+    have huniv : (Finset.univ : Finset TwoStepAction) = {.aA, .aB} := rfl
+    simp only [twoStepChoiceProb, Real.softmax, zero_mul, Real.exp_zero, huniv]
+    rw [Finset.sum_pair (by decide)]
     norm_num
-  rw [hcard] at h
-  exact h
+  simpa [h0] using hc.tendsto 0
 
 end Domains.Biology.Neuroscience.TwoStepTask
