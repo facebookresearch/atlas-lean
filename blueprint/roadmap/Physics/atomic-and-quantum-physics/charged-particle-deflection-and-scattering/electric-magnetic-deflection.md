@@ -1,4 +1,4 @@
-# Deflection and scattering of charged particles
+# Electric-slab and magnetic-circle deflection of a Newtonian charge
 
 A Newtonian point charge enters a uniform transverse electric slab at the origin with
 velocity `v e₁`. Its charge is nonzero, its mass, entry speed and slab length are positive, and
