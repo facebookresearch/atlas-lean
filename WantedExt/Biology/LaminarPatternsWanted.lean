@@ -22,7 +22,10 @@ namespace WantedExt.Biology.LaminarPatternsWanted
 
 open CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
 
-/-- Contact weight: `true` labels luminal cells and `false` labels basal cells. -/
+/-- The contact weight between cells `i` and `j` of the two-type graph `G`: `w₁` if they are
+adjacent and of the same type, `w₂` if they are adjacent and of different types, and `0` if they
+are not adjacent. `true` labels luminal cells and `false` labels basal cells (Moore, Dale and
+Woolley, equation (2.4)). -/
 def contactWeight {A : Type*} (G : SimpleGraph (A × Bool)) [DecidableRel G.Adj]
     (w₁ w₂ : ℝ) (i j : A × Bool) : ℝ :=
   if G.Adj i j then if i.2 = j.2 then w₁ else w₂ else 0
@@ -50,7 +53,10 @@ remain in `contactWeight` and in the normalization, rather than being discarded.
 
 The characteristic is continuously differentiable on nonnegative inputs, and `S(u)`
 is a constant-input equilibrium with output `T(u)`. Positive `n₁` and `n₂` make the
-ratio `Rτ = n₁ / n₂` and the displayed division by `Rτ` well defined.
+ratio `Rτ = n₁ / n₂` and the displayed division by `Rτ` well defined. The statement is for
+`T = h ∘ S` positive, bounded and decreasing on the nonnegative inputs, `f` and `h` continuously
+differentiable, `n₁` and `n₂` the same-type and other-type neighbour counts of every cell, and
+`u*` the fixed point `u* = T(u*)` with `u* ≥ 0`.
 
 Sources: J. W. Moore, T. C. Dale, T. E. Woolley, "Algebraic framework for determining
 laminar pattern bifurcations by lateral-inhibition in 2D and 3D bilayer geometries",
