@@ -32,20 +32,24 @@ def conjecture : Prop :=
     IsNilLeftIdeal I → IsNilLeftIdeal J → IsNilLeftIdeal (I + J)
 
 /--
-**Köthe's conjecture is false.** There exist a ring $R$ (associative, with identity) and nil left
-ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that the sum
-$I + J$ is not nil.
+**The negation of `conjecture`, as a statement:** there are a ring $R$ (associative, with identity)
+and nil left ideals $I$ and $J$ of $R$ (left ideals all of whose elements are nilpotent) such that
+the sum $I + J$ is not nil.
 
-Adamczewski, Böhmler and Marczinzik (arXiv:2609.07996, 2026; Lean 4 machine-checked by
-Adamczewski) build, over any countable field $F$, a nil algebra $N$ such that $M_2(F1 + N)$ has
-two nil left ideals with non-nil sum. Greenfeld, King and Vendramin (arXiv:2609.15080) give an
-independent refutation.
+Smoktunowicz (2006, §2) writes that "Köthe's conjecture is still open in the general case". The
+unrefereed preprint T. Adamczewski, B. Böhmler and R. Marczinzik, "A counterexample to Köthe's
+conjecture and a question of Rowen", arXiv:2609.07996 (2026), claims, for every countable field $F$,
+a nil $F$-algebra $N$ such that the matrix ring $M_2(F1 + N)$ has two nil left ideals with non-nil
+sum (Theorem 1.1). The unrefereed preprint B. Greenfeld, G. King and L. Vendramin, "The Köthe
+conjecture via point modules", arXiv:2609.15080 (2026), claims "a finitely generated, graded, nil
+algebra, admitting a point module, and therefore refuting the Köthe Conjecture" (Theorem 1.1).
 
-Source: Tom Adamczewski, Bernhard Böhmler and René Marczinzik, A counterexample to Köthe's
-conjecture and a question of Rowen, arXiv:2609.07996 (2026), https://arxiv.org/abs/2609.07996;
-Be'eri Greenfeld, G. King and Leandro Vendramin, The Köthe conjecture via point modules,
-arXiv:2609.15080 (2026), https://arxiv.org/abs/2609.15080. Moved from
-`OpenConjectures/Algebra/KoetheNilLeftIdeals`.
+Source: A. Smoktunowicz, Some results in noncommutative ring theory, in Proceedings of the
+International Congress of Mathematicians (Madrid, 2006), Vol. II, European Mathematical Society,
+2006, 259–269, §2, https://doi.org/10.4171/022-2/12; Tom Adamczewski, Bernhard Böhmler and René
+Marczinzik, A counterexample to Köthe's conjecture and a question of Rowen, arXiv:2609.07996 (2026),
+https://arxiv.org/abs/2609.07996; B. Greenfeld, G. King and L. Vendramin, The Köthe conjecture via
+point modules, arXiv:2609.15080 (2026), https://arxiv.org/abs/2609.15080.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
