@@ -13,7 +13,7 @@ module
 
 public import MathlibExt.Analysis.CStarAlgebra.Module.Matrix
 import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+import MathlibExt.Analysis.CStarAlgebra.Module.Product.Basic
 
 /-!
 # Nonunital matrix faithfulness and rectangular Gram foundations
@@ -76,55 +76,11 @@ from E to F composed with that map is nonnegative in the endomorphism C-star ord
 theorem adjoint_comp_self_nonneg (T : AdjointableOperator B E F) :
     @LE.le (End B E) (CStarAlgebra.spectralOrder (End B E)).toLE
       0 (T.adjointOperator.comp T) := by
-  let D := WithCStarModule Bᵐᵒᵖ (E × F)
-  let U : D ≃L[ℂ] (E × F) := WithCStarModule.equivL ℂ
-  let l : E →L[ℂ] D :=
-    U.symm.toContinuousLinearMap.comp (ContinuousLinearMap.inl ℂ E F)
-  let p : D →L[ℂ] E :=
-    (ContinuousLinearMap.fst ℂ E F).comp U.toContinuousLinearMap
-  let r : F →L[ℂ] D :=
-    U.symm.toContinuousLinearMap.comp (ContinuousLinearMap.inr ℂ E F)
-  let q : D →L[ℂ] F :=
-    (ContinuousLinearMap.snd ℂ E F).comp U.toContinuousLinearMap
-  have hl (x : E) : U (l x) = (x, 0) := by
-    change U (U.symm (x, 0)) = (x, 0)
-    exact U.apply_symm_apply (x, 0)
-  have hp (d : D) : p d = (U d).1 := by
-    change (U d).1 = (U d).1
-    rfl
-  have hr (y : F) : U (r y) = (0, y) := by
-    change U (U.symm (0, y)) = (0, y)
-    exact U.apply_symm_apply (0, y)
-  have hq (d : D) : q d = (U d).2 := by
-    change (U d).2 = (U d).2
-    rfl
-  have hinner (d e : D) :
-      CStarModule.rightInner (B := B) d e =
-        CStarModule.rightInner (B := B) (U d).1 (U e).1 +
-          CStarModule.rightInner (B := B) (U d).2 (U e).2 := by
-    change MulOpposite.unop (inner Bᵐᵒᵖ d e) =
-      MulOpposite.unop (inner Bᵐᵒᵖ (U d).1 (U e).1) +
-        MulOpposite.unop (inner Bᵐᵒᵖ (U d).2 (U e).2)
-    rw [WithCStarModule.prod_inner, MulOpposite.unop_add]
-    rfl
-  let J : AdjointableOperator B E D :=
-    { toContinuousLinearMap := l
-      adjoint := p
-      isAdjointPair' := (isAdjointPair_iff_adjoint_inner l p).2 <| by
-        intro x d
-        simp only [hinner, hl, hp, CStarModule.rightInner_zero_left, add_zero] }
-  let K : AdjointableOperator B F D :=
-    { toContinuousLinearMap := r
-      adjoint := q
-      isAdjointPair' := (isAdjointPair_iff_adjoint_inner r q).2 <| by
-        intro y d
-        simp only [hinner, hr, hq, CStarModule.rightInner_zero_left, zero_add] }
-  have hJ (x : E) : J.adjointOperator (J x) = x := by
-    change p (l x) = x
-    rw [hp, hl]
-  have hK (y : F) : K.adjointOperator (K y) = y := by
-    change q (r y) = y
-    rw [hq, hr]
+  let D := CStarModule.Product B E F
+  let J : AdjointableOperator B E D := CStarModule.Product.inl
+  let K : AdjointableOperator B F D := CStarModule.Product.inr
+  have hJ (x : E) : J.adjointOperator (J x) = x := rfl
+  have hK (y : F) : K.adjointOperator (K y) = y := rfl
   let ι : End B E →⋆ₙₐ[ℂ] End B D :=
     { toFun := fun A => (J.comp A).comp J.adjointOperator
       map_zero' := by

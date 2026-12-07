@@ -103,7 +103,7 @@ variable {D : StableInfinityCategory.{0}} {N : SpectrumSimplicialEnrichment}
 by the original all-level S/K action and the native free-zero adjunction. -/
 def kPrecompositionSpectrum (c d : T.index) :
     suspensionPlus.obj (ExactFunctorCore (T.represented c) (T.represented d)) ⟶
-      (Mod.internalHom (connectiveK K.construction (J.input d).category)).obj
+      (Mod.internalHomFromSource (connectiveK K.construction (J.input d).category)).obj
         (connectiveK K.construction (J.input c).category) :=
   letI := A.enrichment
   letI := N.ordinary

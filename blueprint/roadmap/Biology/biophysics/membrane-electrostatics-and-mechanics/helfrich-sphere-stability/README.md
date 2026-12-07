@@ -1,0 +1,16 @@
+# Helfrich Sphere Stability
+
+- [Shape LHS](shape-lhs.md)
+- [Shape equation at `K = H²` and `∇²H = 0`](shape-lhs-at-mean-sq.md)
+- [Spherical substitution in the shape equation](sq-mul-shape-lhs-sphere.md)
+- [Mode Coeff](mode-coeff.md)
+- [Second Variation](second-variation.md)
+- [Second variation of a single mode](second-variation-single-mode.md)
+- [Critical Pressure](critical-pressure.md)
+- [The sphere condition](shape-lhs-sphere-eq-zero-iff.md)
+- [Semidefinite stability criterion](second-variation-nonneg-iff.md)
+- [Strict stability criterion](second-variation-pos-iff.md)
+- [The `l = 0` mode](mode-coeff-zero.md)
+- [Critical pressure times the radius cubed](critical-pressure-mul-cube.md)
+- [Pressure gap in a spherical mode](mode-coeff-eq-pressure-gap.md)
+- [Nonnegative higher modes](mode-coeff-nonneg-of-le-critical-pressur.md)

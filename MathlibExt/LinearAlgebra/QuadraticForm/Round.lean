@@ -54,8 +54,8 @@ namespace IsRound
 /-- **Ratios of represented values in a round form.**
 
 Let F be a field, V an F-vector space, and Q : V → F a quadratic form. Roundness means that,
-for every nonzero c, c is represented by Q if and only if cQ is isometric to Q. If Q(x) ≠ 0
-and Q(y) ≠ 0, then (Q(x)/Q(y))Q is isometric to Q.
+for every nonzero c, c is represented by Q if and only if cQ is isometric to Q. If Q is round,
+Q(x) ≠ 0 and Q(y) ≠ 0, then (Q(x)/Q(y))Q is isometric to Q.
 -/
 theorem ratio_equivalent {Q : QuadraticForm F V} (hQ : Q.IsRound)
     {x y : V} (hx : Q x ≠ 0) (hy : Q y ≠ 0) :
@@ -115,36 +115,15 @@ private noncomputable def binaryMulLinearEquiv
   let g := binaryMulInverseLinearMap (V := V) c p q d
   have hd₂ : p ^ 2 - c * q ^ 2 ≠ 0 := by
     simpa [pow_two] using hd
-  refine LinearEquiv.ofLinearMap f g ?_ ?_
+  refine LinearEquiv.ofLinearMap f g ?_ ?_ <;>
   · apply LinearMap.ext
     rintro ⟨x, y⟩
     ext <;> simp only [f, g, d, LinearMap.comp_apply,
       binaryMulLinearMap_apply, binaryMulInverseLinearMap_apply,
       LinearMap.id_apply]
-    all_goals module_nf
-    · conv_rhs => rw [← one_smul F x]
-      congr 1
-      calc
-        _ = (p ^ 2 - c * q ^ 2) * (p ^ 2 - c * q ^ 2)⁻¹ := by ring
-        _ = 1 := mul_inv_cancel₀ hd₂
-    · conv_rhs => rw [← one_smul F y]
-      congr 1
-      calc
-        _ = (p ^ 2 - c * q ^ 2) * (p ^ 2 - c * q ^ 2)⁻¹ := by ring
-        _ = 1 := mul_inv_cancel₀ hd₂
-  · apply LinearMap.ext
-    rintro ⟨x, y⟩
-    ext <;> simp only [f, g, d, LinearMap.comp_apply,
-      binaryMulLinearMap_apply, binaryMulInverseLinearMap_apply,
-      LinearMap.id_apply]
-    all_goals module_nf
-    · conv_rhs => rw [← one_smul F x]
-      congr 1
-      calc
-        _ = (p ^ 2 - c * q ^ 2) * (p ^ 2 - c * q ^ 2)⁻¹ := by ring
-        _ = 1 := mul_inv_cancel₀ hd₂
-    · conv_rhs => rw [← one_smul F y]
-      congr 1
+    all_goals
+      module_nf
+      match_scalars
       calc
         _ = (p ^ 2 - c * q ^ 2) * (p ^ 2 - c * q ^ 2)⁻¹ := by ring
         _ = 1 := mul_inv_cancel₀ hd₂
@@ -242,6 +221,13 @@ theorem map_isometryEquiv
     refine ⟨e x, ?_⟩
     rw [e.map_app, hx]
 
+/-- Let F be a field, V an F-vector space, Q a round quadratic form on V, and v ∈ V with
+Q(v) ≠ 0. For every c ∈ F, the form Q(v) • (Q ⊕ (−cQ)) is isometric to Q ⊕ (−cQ). -/
+private theorem similarity_prod_of_value
+    {Q : QuadraticForm F V} (hQ : Q.IsRound) (c : F) {v : V} (hv : Q v ≠ 0) :
+    ((Q v) • (Q.prod ((-c) • Q))).Equivalent (Q.prod ((-c) • Q)) :=
+  similarity_prod_of_similarity Q c (Q v) ((hQ (Q v) hv).mp ⟨v, rfl⟩)
+
 /-- **Adjoining a binary factor preserves roundness.**
 
 Let F be a field, V an F-vector space, and Q : V → F a quadratic form. Roundness means that,
@@ -266,10 +252,7 @@ theorem prod_neg_smul
         apply hd
         rw [← hxy, hx, hy]
         ring
-      have hyQ : ((Q y) • Q).Equivalent Q :=
-        (hQ (Q y) hy).mp ⟨y, rfl⟩
-      have hyP : ((Q y) • P).Equivalent P :=
-        similarity_prod_of_similarity Q c (Q y) hyQ
+      have hyP : ((Q y) • P).Equivalent P := similarity_prod_of_value hQ c hy
       have hnegc : ((-c) • P).Equivalent P := by
         have hdet : 0 * 0 - c * (1 * 1) ≠ 0 := by
           simpa using neg_ne_zero.mpr hc
@@ -281,12 +264,9 @@ theorem prod_neg_smul
         rw [← hxy, hx]
         ring
       simpa [hdc] using hprod
-    · by_cases hy : Q y = 0
-      · have hxQ : ((Q x) • Q).Equivalent Q :=
-          (hQ (Q x) hx).mp ⟨x, rfl⟩
-        have hxP : ((Q x) • P).Equivalent P :=
-          similarity_prod_of_similarity Q c (Q x) hxQ
-        have hdx : d = Q x := by
+    · have hxP : ((Q x) • P).Equivalent P := similarity_prod_of_value hQ c hx
+      by_cases hy : Q y = 0
+      · have hdx : d = Q x := by
           rw [← hxy, hy]
           ring
         simpa [hdx] using hxP
@@ -319,10 +299,6 @@ theorem prod_neg_smul
             binaryMulIsometryEquiv Q t 1 1 hdet
         have hfactor : ((1 - t) • P).Equivalent P :=
           similarity_transport eProd (1 - t) hbin
-        have hxQ : ((Q x) • Q).Equivalent Q :=
-          (hQ (Q x) hx).mp ⟨x, rfl⟩
-        have hxP : ((Q x) • P).Equivalent P :=
-          similarity_prod_of_similarity Q c (Q x) hxQ
         have hprod := similarity_mul P (Q x) (1 - t) hxP hfactor
         have hdprod : d = Q x * (1 - t) := by
           rw [← hxy]

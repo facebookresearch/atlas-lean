@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Int.ModEq
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 
+import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
@@ -27,12 +29,16 @@ For every natural number `n`, two convolutions of the overpartition numbers (wit
 square shifts) give the divisor sum with odd cofactors and its self-convolution. The product
 formula gives the series-divisor of the overpartition generating function. Its reciprocal
 is the signed square theta series, so only squares survive in the inverse convolutions.
+Modulo eight, the self-convolution identity relates divisibility of all overpartition
+numbers at indices congruent to three modulo four to divisibility by four of the
+divisor-sum convolutions at multiples of four.
 
 ## References
 
 * Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite Products*,
   Journal of Integer Sequences **27** (2024), Article 24.1.6, Theorem 26, p. 16;
-  see also Theorem 9, Lemma 25, and equations (5) and (16).
+  and Theorem 30, p. 19 (equations (62), (67), and (68)); see also Theorem 9, Lemma 25,
+  and equations (5) and (16).
 * George E. Andrews, Richard Askey, and Ranjan Roy, *Special Functions*, Encyclopedia of
   Mathematics and its Applications **71**, Cambridge University Press (1999), p. 500
   (the pentagonal number theorem and Gauss's specialization of the Jacobi triple product).
@@ -246,5 +252,100 @@ public theorem overpartition_glaisher_dD_formulas (n : ℕ) :
   apply mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by decide)
   rw [← mul_assoc]
   exact hSecond
+
+/-- **Overpartitions modulo $8$ and a convolution of divisor sums.** Let $\bar p(k)$ be the
+number of overpartitions of $k$, and let $d_D(k)$ be the sum of the divisors $d$ of $k$ for which
+$k/d$ is odd. Then $\bar p(4m+3) \equiv 0 \pmod 8$ for every natural number $m$ if and only if
+$\sum_{i=1}^{4m-1} d_D(i)\,d_D(4m-i) \equiv 0 \pmod 4$ for every natural number $m$.
+
+Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
+Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 30
+(`jis-2024-24.1.6-thm-30`). -/
+public theorem overpartition_mod_eight_iff_dD_convolution :
+    (∀ m : ℕ, Nat.card (Nat.Overpartition (4 * m + 3)) ≡ 0 [MOD 8]) ↔
+      ∀ m : ℕ, ∑ i ∈ Finset.Ioo 0 (4 * m), (dD i) * dD (4 * m - i) ≡ 0 [ZMOD 4] := by
+  let C (m : ℕ) : ℤ := ∑ i ∈ Ioo 0 (4 * m), (dD i) * dD (4 * m - i)
+  let S (m : ℕ) := (Icc 1 (4 * m)).filter (fun i ↦ i ^ 2 ≤ 4 * m)
+  let term (m i : ℕ) : ℤ :=
+    (-1) ^ (i + 1) * (i : ℤ) ^ 2 * ((↑(4 * m : ℕ) : ℤ) - (i : ℤ) ^ 2) * pbar (4 * m - i ^ 2)
+  have hsum (m : ℕ) : C m ≡ 0 [ZMOD 4] ↔ (∑ i ∈ S m, term m i) ≡ 0 [ZMOD 8] := by
+    have hC : C m = ∑ i ∈ Icc 1 (4 * m), (dD (4 * m - i)) * dD i := by
+      refine (sum_congr rfl (fun i _ ↦ mul_comm (dD i) (dD (4 * m - i)))).trans (sum_subset ?_ ?_)
+      · intro i hi
+        rw [mem_Ioo] at hi
+        exact mem_Icc.mpr ⟨hi.1, hi.2.le⟩
+      · intro i hi hnot
+        have hend : i = 4 * m := by
+          rw [mem_Icc] at hi
+          rw [mem_Ioo] at hnot
+          omega
+        subst i
+        simp
+    have heq : 2 * C m = ∑ i ∈ S m, term m i := by
+      rw [hC]
+      exact (overpartition_glaisher_dD_formulas (4 * m)).2
+    rw [← heq, ← show (2 : ℤ) * 4 = 8 by decide]
+    simpa only [mul_zero] using
+      (Int.ModEq.mul_left_cancel_iff' (c := 2) (a := C m) (b := 0) (m := 4) (by decide)).symm
+  -- Squares are 0 or 1 modulo 4. In the first case both integer factors are multiples of 4.
+  have hterm (m i : ℕ) (hi : i ^ 2 ≤ 4 * m)
+      (h : ∀ k : ℕ, 4 * k + 3 = 4 * m - i ^ 2 → pbar (4 * k + 3) ≡ 0 [ZMOD 8]) :
+      (8 : ℤ) ∣ term m i := by
+    have hmod : i ^ 2 % 4 = i % 2 := by exact_mod_cast Int.sq_emod_four (i : ℤ)
+    have hsq : i ^ 2 % 4 = 0 ∨ i ^ 2 % 4 = 1 := by omega
+    rcases hsq with he | ho
+    · have h₁ : (4 : ℤ) ∣ (i : ℤ) ^ 2 := by
+        exact_mod_cast (Nat.dvd_of_mod_eq_zero he)
+      have h₂ : (4 : ℤ) ∣ (↑(4 * m : ℕ) : ℤ) - (i : ℤ) ^ 2 := by
+        apply dvd_sub _ h₁
+        push_cast
+        exact dvd_mul_right _ _
+      have hprod := (show (8 : ℤ) ∣ 4 * 4 by decide).trans (mul_dvd_mul h₁ h₂)
+      simpa only [term, mul_assoc] using
+        dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hprod ((-1 : ℤ) ^ (i + 1))) (pbar (4 * m - i ^ 2))
+    · have hk : 4 * ((4 * m - i ^ 2) / 4) + 3 = 4 * m - i ^ 2 := by omega
+      have hp := h _ hk
+      rw [hk] at hp
+      exact dvd_mul_of_dvd_right (Int.modEq_zero_iff_dvd.mp hp) _
+  constructor
+  · intro h m
+    apply (hsum m).mpr
+    apply Int.modEq_zero_iff_dvd.mpr
+    exact dvd_sum fun i hi ↦
+      hterm m i (mem_filter.mp hi).2 fun k _ ↦ Int.natCast_modEq_iff.mpr (h k)
+  · intro h m
+    refine Nat.strong_induction_on m (fun m ih ↦ ?_)
+    have h₁ : 1 ∈ S (m + 1) := by
+      simp [S]
+      omega
+    have hrest : (8 : ℤ) ∣ ∑ i ∈ (S (m + 1)).erase 1, term (m + 1) i := by
+      refine dvd_sum fun i hi ↦ ?_
+      obtain ⟨hi₁, hiS⟩ := mem_erase.mp hi
+      obtain ⟨hiI, hisq⟩ := mem_filter.mp hiS
+      have hi₂ : 2 ≤ i := by
+        have := (mem_Icc.mp hiI).1
+        omega
+      have hs : 4 ≤ i ^ 2 := Nat.pow_le_pow_left hi₂ 2
+      exact hterm (m + 1) i hisq fun k hk ↦ Int.natCast_modEq_iff.mpr (ih k (by omega))
+    have htotal := Int.modEq_zero_iff_dvd.mp ((hsum (m + 1)).mp (h (m + 1)))
+    rw [← sum_erase_add _ _ h₁] at htotal
+    have hfirst := Int.modEq_zero_iff_dvd.mpr ((dvd_add_right hrest).mp htotal)
+    have hfactor : (4 * (m : ℤ) + 3) * pbar (4 * m + 3) ≡ 0 [ZMOD 8] := by
+      have hn : 4 * (m + 1) - 1 = 4 * m + 3 := by omega
+      have hval : term (m + 1) 1 = (4 * (m : ℤ) + 3) * pbar (4 * m + 3) := by
+        simp only [term, one_pow, Nat.cast_one, Nat.cast_add, Nat.cast_mul, hn,
+          show (-1 : ℤ) ^ (1 + 1 : ℕ) = 1 by decide, one_mul]
+        ring
+      rwa [hval] at hfirst
+    -- The square of the coefficient 4m+3 is 1 modulo 8, so the coefficient can be cancelled.
+    have hinv : (4 * (m : ℤ) + 3) ^ 2 ≡ 1 [ZMOD 8] := by
+      rw [Int.modEq_iff_dvd]
+      refine ⟨-(2 * (m : ℤ) ^ 2 + 3 * m + 1), ?_⟩
+      ring
+    apply Int.natCast_modEq_iff.mp
+    refine (show pbar (4 * m + 3) ≡ (4 * (m : ℤ) + 3) ^ 2 * pbar (4 * m + 3) [ZMOD 8] by
+      simpa only [one_mul] using (hinv.mul_right (pbar (4 * m + 3))).symm).trans ?_
+    simpa only [pow_two, mul_assoc, mul_zero, Nat.cast_zero] using
+      hfactor.mul_left (4 * (m : ℤ) + 3)
 
 end MetaMathlibExt

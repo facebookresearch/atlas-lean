@@ -5,7 +5,7 @@ the operator
 
 $$K_a = X_a \prod_{b \in N_a} Z_b$$
 
-is an element of the $n$-qubit [Pauli group](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md).
+is an element of the $n$-qubit [Pauli group](pauli-group-on-n-qubits.md).
 The $K_a$ commute pairwise and are independent, so they generate a stabilizer group of order $2^n$; the *graph state*
 $|G\rangle$ is its [stabilizer state](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md),
 the joint $+1$ eigenvector of all $K_a$. Equivalently
@@ -17,7 +17,7 @@ De Moor write the generators as columns, $\Gamma$ stacked above $I$.
 ## Depends on
 
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
-- [The Pauli group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 
 ## Sources
 

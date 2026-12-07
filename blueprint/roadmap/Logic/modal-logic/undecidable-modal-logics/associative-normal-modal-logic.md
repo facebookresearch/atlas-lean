@@ -1,30 +1,22 @@
 # Associative normal modal logic
 
-An associative normal modal logic is a normal modal logic with one binary diamond $\circ$ that contains the associativity axiom $(p \circ q) \circ r \leftrightarrow p \circ (q \circ r)$; algebraically, its models are Boolean algebras with an associative normal binary operator.
+An associative normal modal logic is a normal modal logic with one binary diamond $\circ$ that contains the associativity axiom $(p \circ q) \circ r \leftrightarrow p \circ (q \circ r)$.
 
-**Definition.** The language $\mathcal L$ is given by $\varphi ::= p \mid \neg\varphi \mid \varphi \vee \varphi \mid \varphi \circ \varphi$ with $p$ from a countably infinite set of propositional variables (the source's countable set $\mathrm{Prop}$) and $\circ$ a binary diamond. $\mathbf K_2$ is the least normal modal logic in $\mathcal L$, and
+**Definition.** The language $\mathcal L$ is given by $\varphi ::= p \mid \bot \mid \neg\varphi \mid \varphi \vee \varphi \mid \varphi \circ \varphi$ with $p$ from a countably infinite set of propositional variables $p_0, p_1, p_2, \ldots$ (the source's countable set $\mathrm{Prop}$) and $\circ$ a binary diamond. A set $\mathbf L$ of $\mathcal L$-formulas is a *normal modal logic* if
 
-$$
-\mathbf{AK}_2 = \mathbf K_2 \oplus (p \circ q) \circ r \leftrightarrow p \circ (q \circ r)
-$$
+- it contains every propositional tautology, that is, every formula true under every truth assignment that treats the variables and the subformulas of the form $\psi \circ \chi$ as independent letters;
+- it contains, for all formulas $\varphi, \psi, \chi$, the distribution and bottom laws $(\varphi \vee \psi) \circ \chi \leftrightarrow (\varphi \circ \chi) \vee (\psi \circ \chi)$, $\varphi \circ (\psi \vee \chi) \leftrightarrow (\varphi \circ \psi) \vee (\varphi \circ \chi)$, $\bot \circ \varphi \leftrightarrow \bot$ and $\varphi \circ \bot \leftrightarrow \bot$;
+- it is closed under modus ponens, under uniform substitution of formulas for variables, and under monotonicity in each argument: if $\varphi \to \psi \in \mathbf L$, then $\varphi \circ \chi \to \psi \circ \chi \in \mathbf L$ and $\chi \circ \varphi \to \chi \circ \psi \in \mathbf L$.
 
-is the least normal modal logic containing the associativity axiom. A normal modal logic $\mathbf L$ in $\mathcal L$ is *associative* if $\mathbf L \supseteq \mathbf{AK}_2$.
+A normal modal logic $\mathbf L$ is an *associative normal modal logic* if it also contains the associativity axiom $(p_0 \circ p_1) \circ p_2 \leftrightarrow p_0 \circ (p_1 \circ p_2)$.
 
-*Algebras.* An *associative BAO* (Boolean semigroup) is a Boolean algebra with a binary operation $\circ$ that distributes over finite joins in each argument ($x \circ (y \vee z) = (x \circ y) \vee (x \circ z)$, $(x \vee y) \circ z = (x \circ z) \vee (y \circ z)$, $x \circ \bot = \bot \circ x = \bot$) and is associative. Every associative normal modal logic $\mathbf L$ is sound and complete for the variety $\mathsf V_{\mathbf L}$ of associative BAOs validating it, and $\varphi \in \mathbf L$ iff $\mathsf V_{\mathbf L} \models \varphi \approx \top$; so $\mathbf L$ is decidable iff the equational theory of $\mathsf V_{\mathbf L}$ is.
+## Remarks
 
-*Frames.* An *associative frame* is a set $X$ with a ternary relation $R$ such that for all $x, a, b, c$, there is $y$ with $Rxyc$ and $Ryab$ iff there is $z$ with $Rxaz$ and $Rzbc$; $x \models \varphi \circ \psi$ iff $Rxyz$ for some $y \models \varphi$ and $z \models \psi$. A binary operation $\cdot$ on a set $X$ (or a map $X^2 \to \mathcal P(X)$) gives the frame with $Rxyz$ iff $x = y \cdot z$ (respectively $x \in y \cdot z$); its *complex algebra* $(X, \cdot)^+$ is the powerset Boolean algebra with $Y \circ Z = \{x \mid x \in y \cdot z \text{ for some } y \in Y, z \in Z\}$ (Remarks 2.5 and 2.7 of the source; for a binary operation, $\{y \cdot z \mid y \in Y, z \in Z\}$). In particular $(\mathcal P(\mathbb N), \cup)$ is an associative frame, and $\mathrm{Log}(\mathcal P(\mathbb N), \cup)$ is the set of $\mathcal L$-formulas valid on it. $\mathbf{AK}_2$ is complete for the class of all associative frames, the associativity axiom being Sahlqvist.
-
-## Depends on
-
-- [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
-
-## Proof depends on
-
-None.
+The source's grammar takes $\bot$ as defined rather than primitive, $\varphi ::= p \mid \neg\varphi \mid \varphi \vee \varphi \mid \varphi \circ \varphi$; it writes $\mathbf K_2$ for the least normal modal logic in $\mathcal L$ and $\mathbf{AK}_2 = \mathbf K_2 \oplus (p \circ q) \circ r \leftrightarrow p \circ (q \circ r)$ for the least one containing the associativity axiom, and calls a normal modal logic associative if it contains the axiom, that is, if $\mathbf L \supseteq \mathbf{AK}_2$ (Definition 2.1). By canonicity of the associativity axiom, which is Sahlqvist, $\mathbf{AK}_2$ is the set of formulas valid on every [associative frame](is-associative.md): see [$\mathbf{AK}_2$ is the least associative normal modal logic](algebraic-semantics-of-associative-modal-logics/ak2-is-least.md). An *associative BAO* (Boolean semigroup) is a [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md) with an associative binary operation $\circ$ that distributes over finite joins in each argument. Every associative normal modal logic $\mathbf L$ is sound and complete for the variety $\mathsf V_{\mathbf L}$ of associative BAOs validating it ([algebraic completeness](algebraic-semantics-of-associative-modal-logics/mem-iff-variety-valid.md)), and $\mathbf L$ is decidable iff the equational theory of $\mathsf V_{\mathbf L}$ is ([decidability of a logic and of its equational theory](algebraic-semantics-of-associative-modal-logics/logic-decidable-iff.md)). The frame of all subsets of $\mathbb N$ under union, [the powerset-union frame](algebraic-semantics-of-associative-modal-logics/powerset-union-frame.md), is associative because union is; its logic is [the logic of the powerset-union frame](algebraic-semantics-of-associative-modal-logics/powerset-union-logic.md).
 
 ## Expansion
 
-The correspondence between logics and varieties is the dual isomorphism $\mathbf L \mapsto \mathsf V_{\mathbf L}$ between normal extensions of $\mathbf{AK}_2$ and subvarieties of associative BAOs, with inverse $\mathsf V \mapsto \mathbf{AK}_2 \oplus \{\varphi \mid \mathsf V \models \varphi \approx \top\}$ (Proposition 2.3 of the source). Examples of associative frames are semigroups, semilattices, lattices, and the join-reduct $(B, \vee)$ of any Boolean algebra.
+The correspondence between logics and varieties is the dual isomorphism $\mathbf L \mapsto \mathsf V_{\mathbf L}$ between normal extensions of $\mathbf{AK}_2$ and subvarieties of associative BAOs, with inverse $\mathsf V \mapsto \mathbf{AK}_2 \oplus \{\varphi \mid \mathsf V \models \varphi \approx \top\}$ (Proposition 2.3 of the source). An [associative frame](is-associative.md) is a set $X$ with a ternary relation $R$ such that for all $x, a, b, c$, there is $y$ with $Rxyc$ and $Ryab$ iff there is $z$ with $Rxaz$ and $Rzbc$, with $x \models \varphi \circ \psi$ iff $Rxyz$ for some $y \models \varphi$ and $z \models \psi$ (Definitions 2.4 and 2.6). A binary operation $\cdot$ on $X$ gives the frame with $Rxyz$ iff $x = y \cdot z$, and its complex algebra is the powerset Boolean algebra with $Y \circ Z = \{y \cdot z \mid y \in Y, z \in Z\}$ (Remarks 2.5 and 2.7); examples of associative frames are semigroups, semilattices, lattices, and the join-reduct $(B, \vee)$ of any Boolean algebra.
 
 ## Sources
 

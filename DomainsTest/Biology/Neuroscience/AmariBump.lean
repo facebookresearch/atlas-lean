@@ -25,6 +25,7 @@ interfaces at `±exp (t/2)`. At `t = 0`, the width has derivative `1`.
 -/
 
 open MeasureTheory Set WantedExt.Biology.Neuroscience.AmariBumpWanted
+open Domains.Biology.Neuroscience.AmariBump
 
 private noncomputable def radius (t : ℝ) : ℝ := Real.exp (t / 2)
 
