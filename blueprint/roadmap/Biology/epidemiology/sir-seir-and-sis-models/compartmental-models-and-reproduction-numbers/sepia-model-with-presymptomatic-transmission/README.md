@@ -10,4 +10,5 @@ next-generation matrix whose spectral radius is the basic reproduction number.
 - [Force of infection](force-of-infection.md)
 - [SEPIA compartmental model](sepia-compartmental-model.md)
 - [Sepia Model sum zero](sepia-model-sum-zero.md)
-- [Spatial next-generation matrix of a mobility-coupled SEPIA network](spatial-next-generation-matrix-of-a-mobility-coupled-sepia-network.md)
+- [Spatial next-generation R0 of a SEPIA network](spatial-next-generation-r0-of-a-sepia-network.md)
+- [Initial growth and geography of a SEPIA network](initial-growth-and-geography-of-a-sepia-network.md)
