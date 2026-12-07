@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AugmentationQuasiIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "07483563c002e8664b86734b7052fa03743c14e325a2c96f431203edbc8d6a34",
+      "rationale": "Atlas adaptation of the original reusable API, retaining its immutable origin and mathematical module/declaration documentation. Retain the actual constant terminal extra-degeneracy data, augmentation map and alternating quasi-isomorphism theorem for abelian categories. Preserve every mathematical proof token, name, privacy and universe; reflow the source at 100 columns.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "298692eab2159ddea2c19e7b501857ed0a3711a6334bfe31d499654181e5221e"
+    }
+  ]
+}

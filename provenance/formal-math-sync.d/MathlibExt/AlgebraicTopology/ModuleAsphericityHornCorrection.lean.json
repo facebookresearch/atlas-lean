@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModuleAsphericityHornCorrection.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a8edaf957b2aae23891be3b0cbee7d3c789aba700035766ef6cc4b8fbc7e8c88",
+      "rationale": "Atlas mathematical extraction and canonical public API reuse. Retain the actual Kan horn lift and subtractive zero-face correction with unchanged ring and module-carrier worlds. Infer Kan from the existing ModuleCat instance, include the native horn supremum in the boundary, and derive face compatibility by cancelling the boundary inclusion and applying the native simplicial identity. Write the forgetful notation with Functor.obj for default quotation checking. Preserve the direct native Omega import, pure normalized augmentation boundary, every original mathematical contract, sign, public name and independent universe. Source reflow uses 100 columns; full-model recognition remains in its explicit original-source follow-up.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c743eed499c34fcef60493272442fac71fb06b19c41e59bbecb52ce19c7fde94"
+    }
+  ]
+}

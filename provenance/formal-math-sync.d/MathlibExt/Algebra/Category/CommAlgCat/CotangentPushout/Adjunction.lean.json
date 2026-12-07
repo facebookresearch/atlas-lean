@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentPushout/Adjunction.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0902ce52704f80be4968417aa80512ae3e44b31efffdf559966c8eec9cf3ec57",
+      "rationale": "Atlas adaptation of the original general API with immutable source attribution and mathematical documentation. Retain the existing public scalar-extension/restriction adjunction and its Hom-equivalence laws; remove the obsolete nonlegal source-status comment. Reflow long source lines at 100 columns and add missing mathematical docs without changing hypotheses, maps, signs, public names, privacy, coefficient actions or universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ab9e229ccc8ec8ed7ae35656501ca53411798b8b573f6e1aeadf37103d6f1524"
+    }
+  ]
+}

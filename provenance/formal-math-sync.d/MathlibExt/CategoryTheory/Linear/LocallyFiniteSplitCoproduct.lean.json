@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Linear/LocallyFiniteSplitCoproduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e036efe45df92b021f83e64ee824340fad7363bd8158d593d3ade1e90f795eaa", "rationale": "Preserves the historical import path as a public compatibility import after moving the finite split coproduct API to CategoryTheory/Preadditive. Its original upstream provenance remains recorded at this retained path.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "c2b326ea94cfd5648682303aa512a84ea4a8af57d3261ca412d6b4f2d1b16d93"}
+  ]
+}

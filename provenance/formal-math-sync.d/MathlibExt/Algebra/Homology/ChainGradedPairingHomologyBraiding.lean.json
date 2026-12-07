@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/Algebra/Homology/ChainGradedPairingHomologyBraiding.lean",
+      "published_sha256": "6e643a5d0e0e5a90182424ebcd231c88e6ea5c210c3035d872aa58e5ac910e24",
+      "rationale": "Retain the two cycle and homology braiding theorems and their original preadditive, braided tensor, tensor-existence, homology, binary-coproduct and tensor-cokernel-preservation assumptions. Use the canonical ChainGradedPairingHomology API, whose chain-map laws prove cycle and boundary compatibility: remove the redundant HomologyDescentData binders D/E and their pairing arguments. The proofs retain the same cycle-inclusion cancellation, homology-projection and braiding-naturality steps, with only the corresponding arguments removed from the pairCycles_braiding call. Update the mathematical module and declaration documentation to state that compatibility follows from the chain maps. The integer coefficient, Koszul signs, degree transports, factor order, independent universes and original author/license notices remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "11ed1998761c2bd176d43b1187d3d1da1257e5d742eea9e4d0f2c1ef46d15612"
+    }
+  ]
+}

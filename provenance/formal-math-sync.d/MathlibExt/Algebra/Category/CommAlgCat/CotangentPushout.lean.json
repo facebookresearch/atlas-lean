@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentPushout.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6191039d8f9d314571d55aa94401d9f5ad77437394e5aa18435c33f8d83d6822",
+      "rationale": "Atlas adaptation of the original general API with immutable source attribution and mathematical documentation. Retain the actual tensor-pushout cotangent comparison, its forward and inverse tensor maps, independent scalar worlds and naturality. Reflow long source lines at 100 columns and add missing mathematical docs without changing hypotheses, maps, signs, public names, privacy, coefficient actions or universes. Place the existing simp attribute after its mathematical docstring so the native declaration parser accepts the theorem; its statement, proof, attribute and all mathematical tokens are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4160b93c82cb4e7aaf59a6c62fc712ce779bed6b874f39fe0f751f3914af1820"
+    }
+  ]
+}

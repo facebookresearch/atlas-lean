@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/NormalizedAugmentation.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0386e866e258bfadbccb8840cc4bd02cf6105c1ca416d0a8172bca71a75bbeb7",
+      "rationale": "Atlas documentation for normalized Moore augmentations, their factorization through the constant point, naturality, quasi-isomorphism criteria and additive-functor transport with the earned homology-preservation hypothesis. The author/header notice and one long line are normalized; all module-onward nonwhitespace tokens, functor/augmentation maps and independent worlds are retained. Original source-origin fields and legal credits are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "b82db4b5714ac2a2b8c9e8bc425c91dd80429bca88da70605625218530a4e0d6"
+    }
+  ]
+}

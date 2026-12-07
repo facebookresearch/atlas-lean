@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentProjective.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2050d609e4ddd3f89f8215935fd3bfdbb2ebce1886c8efefd4cafcd417c2bc7a",
+      "rationale": "Atlas adaptation of the original reusable API, retaining its immutable origin and mathematical module/declaration documentation. Retain the native polynomial differential basis, categorical projectivity transport and Moore-retract proof of termwise projectivity and flatness. Preserve every mathematical proof token, name, privacy and universe; reflow the source at 100 columns.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "cfbf88660fe1ea0061b4f4de680595984a33875e2ba3e352bdb67fba98b04e39"
+    }
+  ]
+}

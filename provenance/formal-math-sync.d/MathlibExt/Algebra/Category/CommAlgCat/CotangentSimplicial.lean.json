@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentSimplicial.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "667c26c5b04d6d6cadde277860aeb2ad4cb2da3c20b894358e245931ff071d31",
+      "rationale": "Atlas adaptation of the original general API with its canonical license header and self-contained mathematical documentation. Apply coefficient cotangent modules degreewise and retain the normalized and alternating-face chain models with their native Dold-Kan comparison. Reflow one composition at 100 columns without changing its mathematical tokens.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "4d223ab0b746cef6699ee8a381d2d5b5fb34129dfeaf262547dc432010bdf83e"
+    }
+  ]
+}

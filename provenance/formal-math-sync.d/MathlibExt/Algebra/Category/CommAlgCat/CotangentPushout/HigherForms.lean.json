@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentPushout/HigherForms.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "825678e2d370d24b09dc521e7edcb262a4e8f7cd49e3f65826c849497bd8f2e5",
+      "rationale": "Atlas adaptation of the original general API with immutable source attribution and mathematical documentation. Retain zero-weight tensor unitors and the all-positive-weight exterior comparison with preserved factor order. Replace the obsolete common-world exteriorPowerFunctorAt spelling by the native ModuleCat.exteriorPower.functor. Reflow long source lines at 100 columns and add missing mathematical docs without changing hypotheses, maps, signs, public names, privacy, coefficient actions or universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "73550c006144025d653c1e7ba5834b2bdf1c7df89b10fe15fad85247600d2d6b"
+    }
+  ]
+}

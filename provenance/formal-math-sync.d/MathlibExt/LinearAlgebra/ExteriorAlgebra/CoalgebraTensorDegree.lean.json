@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/CoalgebraTensorDegree.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "bdea901df72ebcbba99c18f377bbc12d10f604dc12b1b5934280c95f89e75fc3",
+      "rationale": "Give mathematical documentation of homogeneous exterior tensor degrees, their split realizations and the degree-preserving coproduct. Retain arbitrary commutative rings, independent ring/module worlds and all maps without flatness or freeness assumptions. Restore the original author attribution and format the unchanged class dictionaries.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "81391b365da4cdca75ab15db0c59b73d6de73d17738af6097c0ef54773f720f6"
+    }
+  ]
+}

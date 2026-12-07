@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monoidal/ComonObjIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "daaf78c885a4f85b0d44ce22fe7ef4415ccd98196af2655b50ca2e1c44b5a0e2", "rationale": "Transports a comonoid across an actual isomorphism using the original counit and comultiplication formulas. Retains its copyright header and general monoidal-category scope while removing an extraneous software author comment.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "67ab396ab0b611ec58a11ea74ec89914feb6524e3dcdf695ae38ce159d2df56e"}
+  ]
+}

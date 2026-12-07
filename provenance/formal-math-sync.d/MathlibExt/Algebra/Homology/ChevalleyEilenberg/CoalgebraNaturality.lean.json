@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/CoalgebraNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2ff2119670cc6ac59ad37844732f9fd1d6847135466542dc627e6395724a6798",
+      "rationale": "Preserves the canonical exterior chain map induced by a Lie homomorphism and its coproduct, counit, coaugmentation, identity and composition equations. The added docstrings describe the decomposable-wedge value and composition order. All map and proof tokens, scalar assumptions and carrier worlds are retained. Update only proof references to the current canonical Main exterior augmentation and tensor-summand laws, retaining all declarations, hypotheses, signs, worlds and clients.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ae8ad3132fa82cdc92ac2abb08ae867aeb3c8d34324421e0c39c792c24283396"
+    }
+  ]
+}

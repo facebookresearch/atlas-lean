@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/CoalgebraULift.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9578825470d1c309db1f6004df749d0ef53d54d93706d6d306144571c51fcf36",
+      "rationale": "Transfers Lie brackets and exterior degrees through carrier lifts and transports the native CE comonoid. The already-existing arbitrary-height map construction is defined once here with its unchanged public signature and body. The common-height map is its height-zero abbreviation; its proof unfoldings expose that same construction. All existing names, coaugmentation and comonoid maps, ring hypotheses and independent carrier and lift universes are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a594e5981079be974f95e2b5982ace80028921d0c95a9bba73433c6a51c0ba17"
+    }
+  ]
+}

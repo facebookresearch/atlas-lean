@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentWeightZero.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d04b186f3ad331c934af47694ec9984d8db95751f8687c2e6c5f0e422d2d0a42",
+      "rationale": "Atlas adaptation of the original reusable API, retaining its immutable origin and mathematical module/declaration documentation. Retain regular tensor unitors, their resolution functor and coefficient augmentation/contraction, including natural degree-zero homology and positive vanishing for independently sized coefficient modules. Preserve every mathematical proof token, name, privacy and universe; reflow the source at 100 columns.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "098fa9bc468747a35f73ef76e41ca5bbe409bb52d4b5395343b02026c955d3a3"
+    }
+  ]
+}

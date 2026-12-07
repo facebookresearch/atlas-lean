@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModuleAsphericityConsequences.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9d1f7ad5ec20eec2a6a01b9aad7951d84f4c3a5509876c0cda2b7c1aa276c943",
+      "rationale": "Atlas mathematical extraction and canonical public API reuse. Retain normalized exactness and obstruction fillers under the original quasi-isomorphism condition, using public canonical normalization through local notation; add the general degree-zero augmentation equation. Preserve every original mathematical contract, sign, public name and independent universe; reflow long source at100columns. Full-model recognition remains in its explicit original-source follow-up. Import the existing native ModuleCat short-complex exactness equivalences directly after the model-free extraction. Express the local underlying forgetful-functor notation through explicit Functor.obj applications, so native quotation prechecking sees no projection syntax. Preserve every public statement, proof, ring/module universe and asphericity hypothesis; introduce no compiler option or new helper. Remove the unused local underlying-functor notation, which has no consumer in this module and is rejected by native quotation prechecking of explicit universes. Every public declaration, proof body and independent ring/module universe is unchanged; no quotation compiler flag or duplicate helper is introduced.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3c4cdfb3847c06487e38a0c5fa03533816ea558763ec9cb880edc9f6a865c405"
+    }
+  ]
+}

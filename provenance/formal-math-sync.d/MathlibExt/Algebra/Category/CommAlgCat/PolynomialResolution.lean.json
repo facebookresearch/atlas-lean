@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/PolynomialResolution.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9966ad7d6aea5b6b6e6e5cc69a5600a48cfb455662dac1aab6893c36404f81af",
+      "rationale": "Atlas adaptation of the original general API with its canonical license header and self-contained mathematical documentation. Construct the free polynomial comonad and its augmented simplicial resolution, with explicit variable, face, degeneracy and augmentation formulas. Preserve the actual maps, independent ring/carrier universes and adjunction-source credit.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ba3bee417089a8ab5926aac17f43061104088fe96891617d7442fe77e693d152"
+    }
+  ]
+}

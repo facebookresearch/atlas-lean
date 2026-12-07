@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/CoalgebraTensorTriple.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "88e3035fa7a01f284d3b97a3e38834b624f522161f5f0a66e2ee51d0956eea39",
+      "rationale": "Give mathematical documentation of the two triple-degree realizations, their graded associator and exterior coassociativity. Preserve all pure-component maps, common coefficient worlds and original hypotheses. Restore the original author attribution and format the unchanged class dictionaries.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "09bd44b992de4fcd3940efe6402b11ae4ee681669abcbaaa40e957e3a035ba62"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/ModuleCat/ChangeOfRings.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3b740dc410d06918107ee9a9d8bc9c92188b2b6725454dba5e93e3a5ffe01618",
+      "rationale": "Retain additive scalar extension for independent commutative-ring and module-carrier universes, with target height max(scalar target, carrier). The native baseChange_add proof is unchanged; implicit binders are disabled and mathematical documentation/author credit is preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3e6f5f40b0476089da4bcfe9656ef3f2e2a253946573d5ebcbb8cef64e169f9c"
+    }
+  ]
+}

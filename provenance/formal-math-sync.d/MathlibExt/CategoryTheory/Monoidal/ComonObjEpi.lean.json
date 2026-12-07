@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Monoidal/ComonObjEpi.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bee7de0ae84c68a604fe6edd6b7329b014fe5a8752e3bd3ece99d0d2ebea7612", "rationale": "Descends a comonoid along an epimorphism from the specified counit and comultiplication compatibility equations in an arbitrary monoidal category. The resulting class-valued definition is instance-reducible.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8c0f3df14cdb776b38a3d3b02cea1be76364c6fecf5054c3bc6871cfd9c29889"}
+  ]
+}

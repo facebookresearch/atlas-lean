@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/CoalgebraGraded.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "81d05f26f2ee269afe11b04150ca4551b72e7ff66c6fe214452603d44933d56d",
+      "rationale": "Use the native exterior algebraMapInv throughout the graded counit and tensor identities; retain all scalar lifts and graded structure maps. Update only proof references to the current canonical Main exterior augmentation and tensor-summand laws, retaining all declarations, hypotheses, signs, worlds and clients.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "3571d963db01afdd549c83d8f9755efc157711742cb62cfd84e34202b69f5d0f"
+    }
+  ]
+}

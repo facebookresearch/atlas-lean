@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/CoalgebraWorkingHeight.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "8c9cc3fe6fbd1815fc8fb8367cb628cae13436517e310b3cbaf776d1a2da257b",
+      "rationale": "Retains the pure lifted-value, coaugmentation, comonoid, identity and common-height composition laws for independently sized Lie carriers at any extra height. The underlying arbitrary-height map definition is shared with the lift owner, while this file retains the original interface laws and their proof terms. Height-zero specialization remains definitional; no additional hypothesis or universe identification is introduced.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "e0a62647f57297b03750353fdb3b1aab4b62b59fc3f560943803161012a14eb2"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/CotangentHigherForms.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6fa168bfa6b059b2dfb54c074de8f45539bdeb450688606b3f5a56d5454a1534",
+      "rationale": "Retain arbitrary-weight augmented cotangent forms, canonical exterior base change, functorial maps, differential-wedge formulas and weight-zero/one comparisons over arbitrary commutative rings. Use the native ModuleCat.exteriorPower.functor directly in the existing common max(u,v) scalar/module universe, preserving every constructed carrier, map, hypothesis, sign and public declaration without a replacement At wrapper.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "201cdd4805e1f410037e79b3ac45472b4632e8ee77464fff61fb9192b3d11aa4"
+    }
+  ]
+}

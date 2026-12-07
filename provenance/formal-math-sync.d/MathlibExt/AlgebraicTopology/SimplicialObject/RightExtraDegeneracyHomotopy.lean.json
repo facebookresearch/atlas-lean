@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/RightExtraDegeneracyHomotopy.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6badc08057a0db156b092b2f2b9e05d13ed70c7844b2183f29aa090fc0cc6593",
+      "rationale": "Atlas adaptation of the original reusable API, retaining its immutable origin and mathematical module/declaration documentation. Retain the terminal-face recurrences and signed (-1)^n chain homotopy, augmentation equivalence and quasi-isomorphism under their original hypotheses. Use the public meta Abel import and record Riou native-source adaptation credit while preserving the original author attribution. Preserve every mathematical proof token, name, privacy and universe; reflow the source at 100 columns.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "15c98daa9e5985b6648403961806bf30ad225aa89525f49707b1dcab7f42cc22"
+    }
+  ]
+}

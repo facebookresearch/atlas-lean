@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/ChevalleyEilenberg/CoalgebraNative.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6b9e7cc8f359aea7ed7d4ba8f9b63558b4f0f7c7e21b945890cc81c350d8989f",
+      "rationale": "Realizes the canonical CE exterior coproduct as a native chain comonoid with counit, coaugmentation and Koszul cocommutativity. The added direct CochainTensorSummands import is retained, and the degree-zero coaugmentation value is documented explicitly. The insertion, involution and signed tensor-differential proof tokens retain their original maps, coefficients and independent scalar and Lie universes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5e3770103e5d5fb61ee50ff0992e15303af7133425b7d07118bbbbd285cc90bd"
+    }
+  ]
+}
