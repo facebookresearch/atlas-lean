@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/AbelianModuleSystemReception.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a9c9909bb91b60fc6310fd39096697792f22f42f87495211ce949c9b90c3e2f8",
+      "rationale": "Import the generic theorem into the original module-system models and native Rlim values, preserving the original genuinely unbounded F2 class and stage readouts."
+    }
+  ]
+}

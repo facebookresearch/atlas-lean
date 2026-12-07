@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AbelianCountableLimits.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2857b2007b25a9d2fcbec4647112e481a509f55bc89bbb03464265ac16c54668",
+      "rationale": "Earn native countable and sequential limits from countable products and equalizers, and native sequential preservation from preservation of their actual product/equalizer diagrams."
+    }
+  ]
+}

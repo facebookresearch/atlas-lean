@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedRightDerivedExact.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a873078edea36b213c4e4cebbff6e78b9d9f96938eff93a047723d41f66edba0",
+      "rationale": "Earn comparison with the original native exact-functor derived localization and coefficient maps, and computation on every original complex under exactness."
+    }
+  ]
+}

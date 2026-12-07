@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/AbelianInverseSystemDerivedLimit.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f94eb63b7984d3cd64f6b640c37c2b83c20fa95602eee8cae6037a6ee75a5a05",
+      "rationale": "Receive the original full native Rlim/holim functors and unit under the now earned generic model condition, with exact homology map readouts and honest computation boundary."
+    }
+  ]
+}

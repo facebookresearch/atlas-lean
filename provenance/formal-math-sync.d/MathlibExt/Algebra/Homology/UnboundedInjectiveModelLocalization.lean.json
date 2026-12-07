@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/UnboundedInjectiveModelLocalization.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "24136390ee7646de4cfa2b3b6d76453d7330ad991421dd0aaf6e9f6e0422193f",
+      "rationale": "Earn native path-object model localization, localized equivalence, actual native Q Guitart exactness and right derivability for arbitrary abelian coefficients."
+    }
+  ]
+}
