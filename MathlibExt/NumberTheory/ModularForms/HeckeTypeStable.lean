@@ -16,15 +16,49 @@ public import MathlibExt.NumberTheory.ModularForms.TypeKEpsilon
 /-!
 # The Hecke operator `T_p` on modular forms of type `(k, ε)`
 
-For a prime `p` not dividing `N`, the Hecke operator `T_p` on modular forms of weight `k` on
-`Γ₁(N)`, the double coset operator of `(1 0; 0 p)` (`ModularForm.heckeTGamma1`), sends a modular
-form of type `(k, ε)` on `Γ₀(N)` to one of type `(k, ε)` (`ModularForm.HasNebentypus.heckeTGamma1`).
+For a prime `p` not dividing `N`, the double coset operator of `(1 0; 0 p)` on modular forms of
+weight `k` on `Γ₁(N)` (`ModularForm.heckeTGamma1`) sends a modular form of type `(k, ε)` on `Γ₀(N)`
+to one of type `(k, ε)` (`ModularForm.HasNebentypus.heckeTGamma1`). On such a form it acts on
+`q`-expansions by Deligne–Serre's formula (1.6.1) (`ModularForm.qCoeff_heckeTGamma1`).
 -/
 
 @[expose] public section
 
 open CongruenceSubgroup UpperHalfPlane ModularForm Matrix
 open scoped MatrixGroups ModularForm Pointwise
+
+namespace CongruenceSubgroup
+
+variable {N p : ℕ}
+
+-- Conjugation by `Γ₀(N)` preserves `Δ_p`: for `γ ∈ Γ₀(N)` and `β ∈ Δ_p`, `γ⁻¹ β γ ∈ Δ_p`.
+theorem conj_mem_heckeSetGamma1 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
+    {β : Matrix (Fin 2) (Fin 2) ℤ} (hβ : β ∈ heckeSetGamma1 N p) :
+    ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * β * (γ : Matrix (Fin 2) (Fin 2) ℤ) ∈
+      heckeSetGamma1 N p := by
+  obtain ⟨hdet, h00, h10, h11⟩ := (mem_heckeSetGamma1 (N := N) (p := p)).1 hβ
+  have hc : ((γ 1 0 : ℤ) : ZMod N) = 0 := (Gamma0_mem).1 hγ
+  have hdγ : ((γ 0 0 : ℤ) : ZMod N) * ((γ 1 1 : ℤ) : ZMod N) = 1 := by
+    have := congrArg (Int.cast : ℤ → ZMod N) (Matrix.SpecialLinearGroup.det_coe γ)
+    rw [Matrix.det_fin_two] at this
+    push_cast at this
+    rw [hc, mul_zero, sub_zero] at this
+    exact this
+  refine (mem_heckeSetGamma1 (N := N) (p := p)).2 ⟨?_, ?_, ?_, ?_⟩
+  · rw [Matrix.det_mul, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe,
+      Matrix.SpecialLinearGroup.det_coe,
+      hdet, one_mul, mul_one]
+  all_goals
+    simp only [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.mul_apply,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
+    push_cast
+    rw [hc, h00, h10, h11]
+  · linear_combination hdγ
+  · ring
+  · linear_combination (p : ZMod N) * hdγ
+
+end CongruenceSubgroup
 
 namespace ModularForm
 
@@ -59,33 +93,6 @@ theorem hasNebentypus_iff_slash {ε : DirichletCharacter ℂ N}
     field_simp at this
     rw [this]
     ring
-
--- Conjugation by `Γ₀(N)` preserves `Δ_p`: for `γ ∈ Γ₀(N)` and `β ∈ Δ_p`, `γ⁻¹ β γ ∈ Δ_p`.
-theorem conj_mem_heckeSetGamma1 {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N)
-    {β : Matrix (Fin 2) (Fin 2) ℤ} (hβ : β ∈ heckeSetGamma1 N p) :
-    ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * β * (γ : Matrix (Fin 2) (Fin 2) ℤ) ∈
-      heckeSetGamma1 N p := by
-  obtain ⟨hdet, h00, h10, h11⟩ := (mem_heckeSetGamma1 (N := N) (p := p)).1 hβ
-  have hc : ((γ 1 0 : ℤ) : ZMod N) = 0 := (Gamma0_mem).1 hγ
-  have hdγ : ((γ 0 0 : ℤ) : ZMod N) * ((γ 1 1 : ℤ) : ZMod N) = 1 := by
-    have := congrArg (Int.cast : ℤ → ZMod N) (Matrix.SpecialLinearGroup.det_coe γ)
-    rw [Matrix.det_fin_two] at this
-    push_cast at this
-    rw [hc, mul_zero, sub_zero] at this
-    exact this
-  refine (mem_heckeSetGamma1 (N := N) (p := p)).2 ⟨?_, ?_, ?_, ?_⟩
-  · rw [Matrix.det_mul, Matrix.det_mul, Matrix.SpecialLinearGroup.det_coe,
-      Matrix.SpecialLinearGroup.det_coe,
-      hdet, one_mul, mul_one]
-  all_goals
-    simp only [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
-    push_cast
-    rw [hc, h00, h10, h11]
-  · linear_combination hdγ
-  · ring
-  · linear_combination (p : ZMod N) * hdγ
 
 -- The same for the images in `GL₂(ℝ)`, from main's `conj_mem_Gamma1_of_mem_Gamma0`: for
 -- `γ ∈ Γ₀(N)` with image `g`, `x ∈ Γ₁(N)` if and only if `g x g⁻¹ ∈ Γ₁(N)`.
@@ -156,8 +163,22 @@ theorem mem_mul_conj_iff {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) (a x : GL (Fi
     calc g⁻¹ * δ * g * (g⁻¹ * a * g) = g⁻¹ * (δ * a) * g := by group
       _ = x := by rw [hx]; group
 
--- The Hecke operator `T_p` on modular forms on `Γ₁(N)`, for a prime `p`: the double coset
--- operator of `(1 0; 0 p)`.
+/-- **The Hecke operator `T_p` on modular forms on `Γ₁(N)`.** For `N ≥ 1` and a prime `p`,
+`heckeTGamma1 hp f` is the double coset operator `f ↦ f ∣ [Γ₁(N) (1 0; 0 p) Γ₁(N)]_k`
+(`ModularForm.doubleCosetMap` at `(1 0; 0 p)`): for a decomposition `Γ₁(N) (1 0; 0 p) Γ₁(N) =
+⊔_{a ∈ t} Γ₁(N) a` into right cosets, it is `∑_{a ∈ t} f ∣[k] a`
+(`ModularForm.coe_doubleCosetMap_eq_sum`).
+
+Normalisation: the slash action is Mathlib's, which for `det g > 0` is
+`(f ∣[k] g)(τ) = det(g)^(k-1) (cτ + d)^(-k) f(gτ)`; the factor `det(g)^(k-1)` is included. The
+definition allows every prime `p`. Deligne–Serre define `T_p` for `p ∤ N` by its `q`-expansion,
+formula (1.6.1), and for `p ∣ N` the corresponding operator is `U_p` (1.6.2), not `T_p`. For
+`p ∤ N`, `heckeTGamma1` acts on the `q`-expansion of a form of type `(k, ε)` by (1.6.1)
+(`ModularForm.qCoeff_heckeTGamma1`).
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, §1.6, p. 509 ((1.6.1) and (1.6.2)); J. S. Milne, *Modular Functions and Modular
+Forms*, v1.31, Lemma 5.30 and its proof, p. 80, for the decomposition into right cosets. -/
 noncomputable def heckeTGamma1 [NeZero N] (hp : p.Prime)
     (f : ModularForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k) :
     ModularForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k :=
@@ -172,15 +193,18 @@ dividing `N`, let `ε` be a Dirichlet character modulo `N`, and let `f` be a mod
 The double coset `Γ₁(N) (1 0; 0 p) Γ₁(N)` is the set `Δ_p` of integral matrices of determinant `p`
 congruent to `(1 *; 0 p)` modulo `N` (`CuspForm.doubleCoset_diag_Gamma1_eq`). For `γ ∈ Γ₀(N)`,
 conjugation by `γ` preserves `Γ₁(N)` and `Δ_p`, since it preserves the diagonal modulo `N`
-(`conj_mem_Gamma1_of_mem_Gamma0`, `conj_mem_heckeSetGamma1`). So if the right cosets
-`Γ₁(N) a`, `a ∈ t`, decompose `Δ_p`, so do the `Γ₁(N) γ⁻¹ a γ`, and by the independence of the
-representatives (`coe_doubleCosetMap_eq_sum`)
+(`conj_mem_Gamma1_of_mem_Gamma0`, `CongruenceSubgroup.conj_mem_heckeSetGamma1`). So if the right
+cosets `Γ₁(N) a`, `a ∈ t`, decompose `Δ_p`, so do the `Γ₁(N) γ⁻¹ a γ`, and by the independence of
+the representatives (`coe_doubleCosetMap_eq_sum`)
 $$(T_p f) \mid_k \gamma = \sum_{a \in t} f \mid_k \gamma (\gamma^{-1} a \gamma)
   = \varepsilon(d) \sum_{a \in t} f \mid_k \gamma^{-1} a \gamma = \varepsilon(d)\, T_p f.$$
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §1.6, p. 509 (the operator `T_p`, formula (1.6.1), and the statement that it
-preserves type `(k, ε)`, given there without proof); the proof here is worked out. -/
+7 (1974), 507–530, §1.6, p. 509. Deligne and Serre define `T_p` on forms of type `(k, ε)` by its
+`q`-expansion, formula (1.6.1), and state without proof that the result is again of type `(k, ε)`.
+This theorem is the corresponding statement for the double coset operator
+`[Γ₁(N) (1 0; 0 p) Γ₁(N)]_k`; with `ModularForm.qCoeff_heckeTGamma1` it gives Deligne–Serre's
+statement (`ModularForm.exists_heckeT_of_hasNebentypus`). The proof here is worked out. -/
 theorem HasNebentypus.heckeTGamma1 [NeZero N] (hp : p.Prime) (hpN : ¬ p ∣ N)
     {ε : DirichletCharacter ℂ N} {f : ModularForm ((Gamma1 N).map (SpecialLinearGroup.mapGL ℝ)) k}
     (hf : HasNebentypus ε f) :

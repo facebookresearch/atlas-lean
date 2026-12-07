@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.Polynomial.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProductsDefs
 
 @[expose] public section
 
@@ -56,31 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the sequences `⟨a₁, …, aₘ⟩` and `⟨b₁, …, bₙ⟩`. -/
-abbrev NonDivisibilityOfCyclotomicTypeProductsInstance := List ℕ × List ℕ
-
-/-- The product `∏ (z^a - 1)` over the entries `a` of a list, in `ℤ[z]`. -/
-noncomputable def binomialProduct (l : List ℕ) : Polynomial ℤ :=
-  (l.map fun a => Polynomial.X ^ a - 1).prod
-
-/-- Well-formedness of an instance: every `aᵢ` and every `bⱼ` is positive. -/
-def WellFormed (i : NonDivisibilityOfCyclotomicTypeProductsInstance) : Prop :=
-  (∀ a ∈ i.1, 0 < a) ∧ ∀ b ∈ i.2, 0 < b
-
-/-- `∏ᵢ (z^{aᵢ} - 1)` does not divide `∏ⱼ (z^{bⱼ} - 1)` in `ℤ[z]`. -/
-def NonDivisibilityOfCyclotomicTypeProductsFeasible
-    (i : NonDivisibilityOfCyclotomicTypeProductsInstance) : Prop :=
-  ¬ binomialProduct i.1 ∣ binomialProduct i.2
-
-open Classical in
-/-- NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS as a decision problem over bitstrings. -/
-noncomputable def nonDivisibilityOfCyclotomicTypeProductsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := NonDivisibilityOfCyclotomicTypeProductsInstance) x with
-  | some i => decide (WellFormed i ∧ NonDivisibilityOfCyclotomicTypeProductsFeasible i)
-  | none => false
 
 /-- **NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
