@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumTribTetraPenta.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30e0fa66256c20b1c5ff5208310958da31104b8486981f17792fb3810985d6f4", "rationale": "Move the statement and docstring of two_mul_compProdSum_trib_tetra_penta from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean into a result-specific module and prove it. Also: Reuse the shared Fibonacci step denominator nonvanishing lemma. Also: Preserve the theorem's original fully qualified name. Also: Prove both double-convolution forms of the Fibonacci, tribonacci, and tetranacci triple sum by comparing coefficients."}
+  ]
+}

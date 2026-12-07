@@ -22,10 +22,9 @@ planar graphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.ZeroForcingNumberDefs
 
 @[expose] public section
 
@@ -50,7 +49,7 @@ set). `Forced G S` is that least set, as an inductive predicate.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph (`GraphColoring.Graph`,
 the edge-list graph on `Fin n`) and the simple-edge-list condition (`GraphColoring.WellFormed`)
-are reused from `GraphColoringWanted`; the simple-edge-list condition is the whole
+are reused from `GraphColoringDefs`; the simple-edge-list condition is the whole
 well-formedness. `K` ranges over all natural numbers, as the nonnegative
 integer `k` in Fallat, Meagher and Yang's Corollary 3.4: `K = 0` is a yes-instance exactly for
 the graph with no vertices, and `K ≥ |V|` is always a yes-instance (`S = V`).
@@ -67,42 +66,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The vertices that end up black when the vertices of `S` start black and the zero forcing
-color-change rule is applied: the least set of vertices containing `S` and closed under forcing.
--/
-inductive Forced {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : Fin n → Prop
-  /-- The vertices of `S` are black. -/
-  | init {v : Fin n} : v ∈ S → Forced G S v
-  /-- A black vertex `u` whose neighbors other than `v` are all black forces its neighbor `v`.
-  -/
-  | force {u v : Fin n} : Forced G S u → G.Adj u v →
-      (∀ w, G.Adj u w → w ≠ v → Forced G S w) → Forced G S v
+/-- **ZERO FORCING NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted zeroForcingNumber_mem_NP :
+    zeroForcingNumberDec ∈ Cslib.Complexity.NP
 
-/-- The graph has a zero forcing set of at most `K` vertices. -/
-def ZeroForcingNumberFeasible (i : GraphColoringInstance) : Prop :=
-  ∃ S : Finset (Fin i.1), S.card ≤ i.2.2 ∧ ∀ v, Forced (Graph i) S v
+/-- **SAT reduces to ZERO FORCING NUMBER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-open Classical in
-/-- ZERO FORCING NUMBER as a decision problem over bitstrings. -/
-noncomputable def zeroForcingNumberDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (GraphColoring.WellFormed i ∧ ZeroForcingNumberFeasible i)
-  | none => false
-
-/-- **ZERO FORCING NUMBER is NP-complete.** Source: Fallat, Meagher and Yang (2016),
-Corollary 3.4; Yang (2013); Aazami (2008). -/
-public theorem_wanted zeroForcingNumber_npComplete :
-    zeroForcingNumberDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L zeroForcingNumberDec
+For the underlying NP-hardness result: Fallat, Meagher and Yang (2016), Corollary 3.4; Yang
+(2013); Aazami (2008). -/
+public theorem_wanted satDec_polyManyOneRed_zeroForcingNumber :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec zeroForcingNumberDec
 
 end MetaMathlibExt.Complexity.NPComplete.ZeroForcingNumber

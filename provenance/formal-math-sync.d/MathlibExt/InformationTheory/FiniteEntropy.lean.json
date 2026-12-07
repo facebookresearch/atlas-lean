@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/InformationTheory/FiniteEntropy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39a45de0d513b721a46ee9efa62f215b3e084d86dcd8cbe7771ee252f6dae804", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991); Add shannonEntropy_map_of_injective: pushing a finite law forward along an injection into a finite alphabet preserves its Shannon entropy, including when some target labels are unused. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ac18976784f232cc09a7e81b8b4bcb2742577763ebb85f918e489fcf039a2909"}
+  ]
+}

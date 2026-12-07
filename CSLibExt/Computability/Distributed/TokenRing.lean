@@ -28,9 +28,9 @@ move (`Step`). A configuration is legitimate when exactly one machine is privile
 Dijkstra's protocol is the case `K ≠ 0`, with the states `0, …, K - 1` added modulo `K`. For
 `K = 0`, Mathlib's `ZMod 0` is `ℤ`, so the same definitions describe a variant with unbounded
 integer states rather than a `K`-state protocol. Both theorems hold for every `n` and every `K`,
-including the one-machine ring `n = 0` and the integer variant `K = 0`. Convergence, that every
-execution from an arbitrary configuration reaches a legitimate one, is not formalized here; in
-Dijkstra's protocol it needs a lower bound on `K` in terms of the ring size.
+including the one-machine ring `n = 0` and the integer variant `K = 0`. Convergence in the
+finite-state protocol does not follow for arbitrary `K` from these properties.
+`CSLibExt.Computability.Distributed.TokenRingConvergence` treats the case `K = n + 2`.
 -/
 
 @[expose] public section
@@ -97,11 +97,14 @@ private lemma neg_one_ne_zero_of {n : ℕ} (hn : 1 ≤ n) :
     simpa using h2
   exact one_ne_zero_of hn h1
 
-private lemma chain_wrap {n K : ℕ} {x : ZMod (n + 1) → ZMod K} {i : ZMod (n + 1)}
-    (heq : ∀ j, j ≠ 0 → j ≠ i → x j = x (j - 1)) (hwrap : i + 1 = 0) :
-    ∀ j, j ≠ i → x j = x 0 := by
+/-- If `x j = x (j - 1)` at every nonzero `j` satisfying `p`, and the predecessor `j - 1` of
+every nonzero `j` satisfying `p` again satisfies `p`, then `x j = x 0` for every `j`
+satisfying `p`. -/
+private lemma chain_eq_zero {n K : ℕ} {x : ZMod (n + 1) → ZMod K} (p : ZMod (n + 1) → Prop)
+    (heq : ∀ j, j ≠ 0 → p j → x j = x (j - 1)) (hp : ∀ j, j ≠ 0 → p j → p (j - 1)) :
+    ∀ j, p j → x j = x 0 := by
   have key : ∀ (k : ℕ) (j : ZMod (n + 1)),
-      j = ((k : ℕ) : ZMod (n + 1)) → j ≠ i → x j = x 0 := by
+      j = ((k : ℕ) : ZMod (n + 1)) → p j → x j = x 0 := by
     intro k
     induction k with
     | zero =>
@@ -110,23 +113,24 @@ private lemma chain_wrap {n K : ℕ} {x : ZMod (n + 1) → ZMod K} {i : ZMod (n 
       subst hj0
       rfl
     | succ k ih =>
-      intro j hj hji
+      intro j hj hpj
       by_cases hj0 : j = 0
       · subst hj0
         rfl
       · have hsub : j - 1 = ((k : ℕ) : ZMod (n + 1)) := by
           simp only [hj, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-        have hjm : ((k : ℕ) : ZMod (n + 1)) ≠ i := by
-          rw [← hsub]
-          intro hcon
-          apply hj0
-          have h2 : (j - 1) + 1 = i + 1 := by rw [hcon]
-          rw [sub_add_cancel] at h2
-          rw [h2, hwrap]
-        rw [heq j hj0 hji, hsub]
-        exact ih _ rfl hjm
-  intro j hji
-  exact key _ _ (ZMod.natCast_zmod_val j).symm hji
+        rw [heq j hj0 hpj, hsub]
+        exact ih _ rfl (hsub ▸ hp j hj0 hpj)
+  intro j hpj
+  exact key _ _ (ZMod.natCast_zmod_val j).symm hpj
+
+private lemma chain_wrap {n K : ℕ} {x : ZMod (n + 1) → ZMod K} {i : ZMod (n + 1)}
+    (heq : ∀ j, j ≠ 0 → j ≠ i → x j = x (j - 1)) (hwrap : i + 1 = 0) :
+    ∀ j, j ≠ i → x j = x 0 := by
+  refine chain_eq_zero (· ≠ i) heq ?_
+  intro j hj0 _ hcon
+  apply hj0
+  rw [sub_eq_iff_eq_add.mp hcon, hwrap]
 
 /-- Non-deadlock: every configuration has a privileged
 machine. -/
@@ -142,30 +146,27 @@ theorem exists_privileged {n K : ℕ} (x : ZMod (n + 1) → ZMod K) :
     have h := hnone i
     rw [priv_ne hi] at h
     exact not_ne_iff.mp h
-  have key : ∀ (k : ℕ) (i : ZMod (n + 1)),
-      i = ((k : ℕ) : ZMod (n + 1)) → x i = x 0 := by
-    intro k
-    induction k with
-    | zero =>
-      intro i hi
-      have hi0 : i = 0 := by simpa using hi
-      subst hi0
-      rfl
-    | succ k ih =>
-      intro i hi
-      by_cases hi0 : i = 0
-      · subst hi0
-        rfl
-      · have hsub : i - 1 = ((k : ℕ) : ZMod (n + 1)) := by
-          simp only [hi, Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-        rw [heq i hi0, hsub]
-        exact ih _ rfl
-  have hcon : x (-1) = x 0 := key _ _ (ZMod.natCast_zmod_val (-1)).symm
+  have hcon : x (-1) = x 0 :=
+    chain_eq_zero (fun _ => True) (fun j hj _ => heq j hj) (fun _ _ _ => trivial) (-1) trivial
   exact h0' hcon.symm
 
-/-- Closure: legitimate configurations are closed under
-steps. (Convergence to legitimacy, the other half of roadmap
-package DPA-15, remains open.) -/
+/-- Updating the state of machine `i` does not change the privilege status of a machine `j`
+other than `i` and its successor `i + 1`. -/
+private lemma privileged_update_of_ne {n K : ℕ} {x : ZMod (n + 1) → ZMod K}
+    {i j : ZMod (n + 1)} {v : ZMod K} (hji : j ≠ i) (hjs : j ≠ i + 1) :
+    privileged (Function.update x i v) j ↔ privileged x j := by
+  by_cases hj0 : j = 0
+  · subst hj0
+    have hne : (-1 : ZMod (n + 1)) ≠ i := by
+      intro hcon
+      apply hjs
+      rw [← hcon, neg_add_cancel]
+    rw [priv_zero, priv_zero, Function.update_of_ne hji, Function.update_of_ne hne]
+  · have hpre : j - 1 ≠ i := fun hcon => hjs (sub_eq_iff_eq_add.mp hcon)
+    rw [priv_ne hj0, priv_ne hj0, Function.update_of_ne hji, Function.update_of_ne hpre]
+
+/-- Legitimate configurations, those with exactly one privileged machine, are closed under
+central-daemon steps. -/
 theorem legit_closed {n K : ℕ} {x y : ZMod (n + 1) → ZMod K}
     (hx : Legit x) (hstep : Step x y) : Legit y := by
   obtain ⟨i, hpriv_i, rfl⟩ := hstep
@@ -235,16 +236,8 @@ theorem legit_closed {n K : ℕ} {x y : ZMod (n + 1) → ZMod K}
       have hother : ∀ j, j ≠ 0 → j ≠ 1 →
           ¬ privileged (Function.update x 0 (moveVal x 0)) j := by
         intro j hj0 hj1 hpj
-        have hyj := hy_ne j hj0
-        have hyjm : Function.update x 0 (moveVal x 0) (j - 1) = x (j - 1) := by
-          apply hy_ne
-          intro hcon
-          apply hj1
-          have h2 : (j - 1) + 1 = 0 + 1 := by rw [hcon]
-          rw [sub_add_cancel, zero_add] at h2
-          exact h2
-        rw [priv_ne hj0, hyj, hyjm] at hpj
-        exact hj0 (hm_uniq j ((priv_ne hj0).mpr hpj))
+        have hj1' : j ≠ 0 + 1 := by rwa [zero_add]
+        exact hj0 (hm_uniq j ((privileged_update_of_ne hj0 hj1').mp hpj))
       by_cases hK : (1 : ZMod K) = 0
       · refine ⟨0, hstatus0.mpr hK, ?_⟩
         intro j hpj
@@ -314,26 +307,7 @@ theorem legit_closed {n K : ℕ} {x y : ZMod (n + 1) → ZMod K}
       have hother : ∀ j, j ≠ i → j ≠ i + 1 →
           ¬ privileged (Function.update x i (moveVal x i)) j := by
         intro j hji hjs hpj
-        have hyj := hy_ne j hji
-        have hyjm : Function.update x i (moveVal x i) (j - 1) = x (j - 1) := by
-          apply hy_ne
-          intro hcon
-          apply hjs
-          have h2 : (j - 1) + 1 = i + 1 := by rw [hcon]
-          rw [sub_add_cancel] at h2
-          exact h2
-        by_cases hj0 : j = 0
-        · subst hj0
-          have hne : (-1 : ZMod (n + 1)) ≠ i := by
-            intro hcon
-            apply hjs
-            rw [← hcon, neg_add_cancel]
-          have hy0' := hy_ne 0 hji
-          have hyn1 := hy_ne (-1) hne
-          rw [priv_zero, hy0', hyn1] at hpj
-          exact hji (hm_uniq 0 (priv_zero.mpr hpj))
-        · rw [priv_ne hj0, hyj, hyjm] at hpj
-          exact hji (hm_uniq j ((priv_ne hj0).mpr hpj))
+        exact hji (hm_uniq j ((privileged_update_of_ne hji hjs).mp hpj))
       refine ⟨i + 1, hsucc_priv, ?_⟩
       intro j hpj
       by_cases hjs : j = i + 1

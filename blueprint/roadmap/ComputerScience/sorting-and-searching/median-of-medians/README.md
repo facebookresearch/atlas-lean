@@ -23,3 +23,4 @@
 - [Cost budget for one median-of-medians step](median-of-medians-combine-time.md)
 - [Median of medians makes linearly many comparisons](median-of-medians-time.md)
 - [Linear solution of the median-of-medians recurrence](median-of-medians-linear-recurrence.md)
+- [Structural events of median-of-medians selection](structural-events-of-median-of-medians-selection/README.md)

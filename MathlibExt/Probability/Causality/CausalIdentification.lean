@@ -509,8 +509,10 @@ variable {Ω β γ : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 noncomputable def observed (T : Set Ω) (Y₀ Y₁ : Ω → ℝ) : Ω → ℝ :=
   T.indicator Y₁ + Tᶜ.indicator Y₀
 
-/-- The propensity of the event `T` given `W = w`, `P(T ∩ {W = w}) / P(W = w)`. Meaningful for
-`P(W = w) > 0`; it is `0` (a junk value) when `P(W = w) = 0`. -/
+/-- The propensity of the event `T` given `W = w`, `P(T ∩ {W = w}) / P(W = w)`, a ratio of
+real-valued measures (`μ.real` is `0` on a set of infinite measure). It is the probability of
+`T` given `W = w` only when the fibre `{W = w}` is measurable with positive finite mass; it is
+`0` (a junk value) when `P(W = w) = 0`. -/
 noncomputable def propensity (μ : Measure Ω) (T : Set Ω) (W : Ω → β) (w : β) : ℝ :=
   μ.real (T ∩ W ⁻¹' {w}) / μ.real (W ⁻¹' {w})
 
@@ -598,7 +600,7 @@ theorem setIntegral_inter_eq_propensity_mul [IsFiniteMeasure μ] {T : Set Ω}
   have hmeas : (μ.restrict (T ∩ A)).map Y =
       ENNReal.ofReal (propensity μ T X x) • (μ.restrict A).map Y := by
     ext B hB
-    rw [Measure.map_apply hY hB, Measure.smul_apply, Measure.map_apply hY hB,
+    rw [Measure.map_apply hY hB, smul_apply, Measure.map_apply hY hB,
       Measure.restrict_apply (hY hB), Measure.restrict_apply (hY hB), smul_eq_mul,
       ← ofReal_measureReal, ← ofReal_measureReal, ← ENNReal.ofReal_mul he]
     congr 1
@@ -962,5 +964,33 @@ theorem integral_ipw_treated_condExp {m : MeasurableSpace Ω} (hm : m ≤ mΩ)
     _ = ∫ ω, Y₁ ω ∂μ := integral_condExp hm
 
 end IPWGeneral
+
+/-- Adding the same real constant to every entry of a finite family preserves its variance
+with divisor `N − 1`. For `N ≤ 1` this is a property of the totalized value zero. -/
+theorem popVar_add_const {ι : Type*} [Fintype ι] (y : ι → ℝ) (c : ℝ) :
+    popVar (fun i => y i + c) = popVar y := by
+  classical
+  cases isEmpty_or_nonempty ι with
+  | inl h => simp [popVar]
+  | inr h =>
+    have hc : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    have hm : popMean (fun i => y i + c) = popMean y + c := by
+      simp only [popMean, sum_add_distrib, sum_const, card_univ, nsmul_eq_mul]
+      field_simp
+    simp only [popVar, hm, add_sub_add_right_eq_sub]
+
+/-- The variance with divisor `N − 1` of a finite real family vanishes exactly when it is
+constant. For `N ≥ 2` this is the sample variance; for zero or one entry it is zero by
+convention and every family is constant, including the empty one. -/
+theorem popVar_eq_zero_iff {ι : Type*} [Fintype ι] (y : ι → ℝ) :
+    popVar y = 0 ↔ ∃ c : ℝ, ∀ i, y i = c := by
+  by_cases h : 2 ≤ Fintype.card ι
+  · exact (popVar_nonneg_and_eq_zero_iff h y).2
+  have hsmall : Fintype.card ι ≤ 1 := by omega
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hsmall with h0 | h1
+  · have := Fintype.card_eq_zero_iff.mp h0
+    exact ⟨fun _ => ⟨0, fun i => isEmptyElim i⟩, fun _ => by simp [popVar]⟩
+  · obtain ⟨i, hi⟩ := Fintype.card_eq_one_iff.mp h1
+    exact ⟨fun _ => ⟨y i, fun j => congrArg y (hi j)⟩, fun _ => by simp [popVar, h1]⟩
 
 end MathlibExt.Probability.Causality

@@ -143,7 +143,8 @@ theorem posterior_nonneg (p : Params C ι V) (x : ∀ i, V i) (c : C) : 0 ≤ p.
   div_nonneg (joint_nonneg p c x) (evidence_nonneg p x)
 
 omit [∀ i, Fintype (V i)] in
-/-- The posterior is a probability distribution on the classes. -/
+/-- If the evidence of `x` is positive, `0 < p.evidence x`, the posterior probabilities of the
+classes given `x` sum to `1`. -/
 theorem sum_posterior {x : ∀ i, V i} (hx : 0 < p.evidence x) : ∑ c, p.posterior x c = 1 := by
   simp only [posterior, ← sum_div]
   exact div_self hx.ne'

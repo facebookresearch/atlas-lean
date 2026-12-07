@@ -52,9 +52,10 @@ open scoped Function RealInnerProductSpace Topology
 
 namespace MathlibExt.Probability.Statistics.LinearModel
 
-/-- The population score second-moment matrix `Ω a b = 𝔼[(x₀ u₀) a * (x₀ u₀) b]`, the meat of
-the sandwich covariance `Q⁻¹ Ω Q⁻¹`. Under the exogeneity hypothesis `𝔼[x₀ u₀] = 0` this is the
-covariance matrix of the score `x₀ u₀`. The frozen ST05.T02 statement keeps this name; it is an
+/-- For a measure `μ`, the population score second-moment matrix `Ω a b = ∫ u₀² x₀ a x₀ b ∂μ`,
+the meat of the sandwich covariance `Q⁻¹ Ω Q⁻¹`. When `μ` is a probability measure, the score
+`x₀ u₀` is square-integrable and `𝔼[x₀ u₀] = 0`, it is the covariance matrix of the score.
+The frozen ST05.T02 statement keeps this name; it is an
 abbreviation for the population HC0 meat `hc0PopMeat`, `𝔼[u₀² x₀ x₀ᵀ]`, the same matrix written
 with `u₀²` (`popScoreCov_apply` gives the score form of the entries). -/
 noncomputable abbrev popScoreCov {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
@@ -73,16 +74,75 @@ theorem popScoreCov_apply {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace 
 
 /-! ### Proof steps -/
 
-private lemma popScoreCov_posSemidef {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
-    (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ) :
-    (popScoreCov X0 U0 μ).PosSemidef := by
+/-- For a square-integrable score `x₀ u₀`, the quadratic form of `popScoreCov` at `x` is the
+second moment of the projected score: `x ⬝ᵥ Ω *ᵥ x = ∫ (∑ a, (u₀ • x₀) a * x a)² ∂μ`. -/
+private lemma dotProduct_popScoreCov_mulVec {k : Type*} [Fintype k] {Ω : Type*}
+    [MeasurableSpace Ω] {μ : Measure Ω} {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
+    (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ) (x : k → ℝ) :
+    x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x = ∫ ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2 ∂μ := by
   have hcoord : ∀ a, MemLp (fun ω => (U0 ω • X0 ω) a) 2 μ := fun a =>
     hscore2.continuousLinearMap_comp
       (ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ)
   have hint : ∀ a b,
       Integrable (fun ω => (U0 ω • X0 ω) a * (U0 ω • X0 ω) b) μ :=
     fun a b => (hcoord a).integrable_mul (hcoord b)
+  have hterm : ∀ i j : k, x i * (popScoreCov X0 U0 μ i j * x j)
+      = ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
+    intro i j
+    have hC : (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ)
+        = ∫ ω, (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) ∂μ :=
+      (integral_const_mul _ _).symm
+    have hL : x i * (popScoreCov X0 U0 μ i j * x j)
+        = (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ) := by
+      simp only [popScoreCov_apply]
+      ring
+    have hR : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
+        = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
+      funext ω
+      ring
+    rw [hL, hR, ← hC]
+  have hsq : ∀ ω : Ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2
+      = ∑ i, ∑ j, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) := by
+    intro ω
+    rw [pow_two, Finset.sum_mul_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    ring
+  have htermInt : ∀ i j : k,
+      Integrable
+        (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j)) μ := by
+    intro i j
+    have hEq : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
+        = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
+      funext ω
+      ring
+    rw [hEq]
+    exact (hint i j).const_mul _
+  have h1 : x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
+      = ∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j) := by
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+  rw [h1]
+  have h2q : (∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j))
+      = ∑ i, ∑ j,
+        ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ :=
+    Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hterm i j
+  rw [h2q]
+  have h3 : (∑ i, ∑ j,
+      ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ)
+      = ∫ ω, ∑ i, ∑ j,
+        x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
+    refine Eq.trans ?_ (integral_finsetSum Finset.univ (fun i _ =>
+      integrable_finsetSum Finset.univ fun j _ => htermInt i j)).symm
+    refine Finset.sum_congr rfl fun i _ => ?_
+    exact (integral_finsetSum Finset.univ (fun j _ => htermInt i j)).symm
+  rw [h3]
+  congr 1
+  ext ω
+  exact (hsq ω).symm
+
+private lemma popScoreCov_posSemidef {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {X0 : Ω → (k → ℝ)} {U0 : Ω → ℝ}
+    (hscore2 : MemLp (fun ω => U0 ω • X0 ω) 2 μ) :
+    (popScoreCov X0 U0 μ).PosSemidef := by
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
   · change (popScoreCov X0 U0 μ)ᴴ = popScoreCov X0 U0 μ
     ext a b
@@ -91,62 +151,7 @@ private lemma popScoreCov_posSemidef {k : Type*} [Fintype k] {Ω : Type*} [Measu
     filter_upwards with ω
     exact mul_comm _ _
   · intro x
-    have hterm : ∀ i j : k, x i * (popScoreCov X0 U0 μ i j * x j)
-        = ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-      intro i j
-      have hC : (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ)
-          = ∫ ω, (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) ∂μ :=
-        (integral_const_mul _ _).symm
-      have hL : x i * (popScoreCov X0 U0 μ i j * x j)
-          = (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ) := by
-        simp only [popScoreCov_apply]
-        ring
-      have hR : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-          = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-        funext ω
-        ring
-      rw [hL, hR, ← hC]
-    have hsq : ∀ ω : Ω, (∑ i, x i * (U0 ω • X0 ω) i) ^ 2
-        = ∑ i, ∑ j, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) := by
-      intro ω
-      rw [pow_two, Finset.sum_mul_sum]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      ring
-    have htermInt : ∀ i j : k,
-        Integrable
-          (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j)) μ := by
-      intro i j
-      have hEq : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-          = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-        funext ω
-        ring
-      rw [hEq]
-      exact (hint i j).const_mul _
-    have hquad : star x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
-        = ∫ ω, (∑ i, x i * (U0 ω • X0 ω) i) ^ 2 ∂μ := by
-      rw [star_trivial]
-      have h1 : x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
-          = ∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j) := by
-        simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-      rw [h1]
-      have h2 : (∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j))
-          = ∑ i, ∑ j,
-            ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ :=
-        Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hterm i j
-      rw [h2]
-      have h3 : (∑ i, ∑ j,
-          ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ)
-          = ∫ ω, ∑ i, ∑ j,
-            x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-        refine Eq.trans ?_ (integral_finsetSum Finset.univ (fun i _ =>
-          integrable_finsetSum Finset.univ fun j _ => htermInt i j)).symm
-        refine Finset.sum_congr rfl fun i _ => ?_
-        exact (integral_finsetSum Finset.univ (fun j _ => htermInt i j)).symm
-      rw [h3]
-      congr 1
-      ext ω
-      exact (hsq ω).symm
-    rw [hquad]
+    rw [star_trivial, dotProduct_popScoreCov_mulVec hscore2]
     exact integral_nonneg fun ω => sq_nonneg _
 
 private lemma variance_inner_score {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
@@ -158,9 +163,6 @@ private lemma variance_inner_score {k : Type*} [Fintype k] {Ω : Type*} [Measura
   have hcoord : ∀ a, MemLp (fun ω => (U0 ω • X0 ω) a) 2 μ := fun a =>
     hscore2.continuousLinearMap_comp
       (ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ)
-  have hint : ∀ a b,
-      Integrable (fun ω => (U0 ω • X0 ω) a * (U0 ω • X0 ω) b) μ :=
-    fun a b => (hcoord a).integrable_mul (hcoord b)
   have hs_int : Integrable (fun ω => U0 ω • X0 ω) μ :=
     hscore2.integrable (one_le_two : (1 : ENNReal) ≤ 2)
   have hinner : ∀ ω : Ω, ⟪WithLp.toLp 2 (U0 ω • X0 ω), t⟫
@@ -212,62 +214,7 @@ private lemma variance_inner_score {k : Type*} [Fintype k] {Ω : Type*} [Measura
     funext ω
     rw [hinner]
   rw [h2]
-  have hquad : ∀ x : k → ℝ, x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
-      = ∫ ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2 ∂μ := by
-    intro x
-    have hterm : ∀ i j : k, x i * (popScoreCov X0 U0 μ i j * x j)
-        = ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-      intro i j
-      have hC : (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ)
-          = ∫ ω, (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) ∂μ :=
-        (integral_const_mul _ _).symm
-      have hL : x i * (popScoreCov X0 U0 μ i j * x j)
-          = (x i * x j) * (∫ ω, (U0 ω • X0 ω) i * (U0 ω • X0 ω) j ∂μ) := by
-        simp only [popScoreCov_apply]
-        ring
-      have hR : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-          = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-        funext ω
-        ring
-      rw [hL, hR, ← hC]
-    have hsq : ∀ ω : Ω, (∑ a, (U0 ω • X0 ω) a * x a) ^ 2
-        = ∑ i, ∑ j, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) := by
-      intro ω
-      rw [pow_two, Finset.sum_mul_sum]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-      ring
-    have htermInt : ∀ i j : k,
-        Integrable
-          (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j)) μ := by
-      intro i j
-      have hEq : (fun ω => x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j))
-          = fun ω => (x i * x j) * ((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) := by
-        funext ω
-        ring
-      rw [hEq]
-      exact (hint i j).const_mul _
-    have h1 : x ⬝ᵥ popScoreCov X0 U0 μ *ᵥ x
-        = ∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j) := by
-      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
-    rw [h1]
-    have h2q : (∑ i, ∑ j, x i * (popScoreCov X0 U0 μ i j * x j))
-        = ∑ i, ∑ j,
-          ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ :=
-      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => hterm i j
-    rw [h2q]
-    have h3 : (∑ i, ∑ j,
-        ∫ ω, x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ)
-        = ∫ ω, ∑ i, ∑ j,
-          x i * (((U0 ω • X0 ω) i * (U0 ω • X0 ω) j) * x j) ∂μ := by
-      refine Eq.trans ?_ (integral_finsetSum Finset.univ (fun i _ =>
-        integrable_finsetSum Finset.univ fun j _ => htermInt i j)).symm
-      refine Finset.sum_congr rfl fun i _ => ?_
-      exact (integral_finsetSum Finset.univ (fun j _ => htermInt i j)).symm
-    rw [h3]
-    congr 1
-    ext ω
-    exact (hsq ω).symm
-  exact (hquad (WithLp.ofLp t)).symm
+  exact (dotProduct_popScoreCov_mulVec hscore2 (WithLp.ofLp t)).symm
 
 private lemma hasLaw_inner_multivariateGaussian_zero {k : Type*} [Fintype k] [DecidableEq k]
     {M : Matrix k k ℝ} (hM : M.PosSemidef) (t : EuclideanSpace ℝ k) :
@@ -389,12 +336,14 @@ private lemma tendstoInDistribution_sqrt_smul_mean_score {k : Type*} [Fintype k]
   rw [← hseq]
   exact hCLT
 
-private lemma aemeasurable_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k] {Ω : Type*}
+/-- For identically distributed rows, the sample Gram matrix `n⁻¹ ∑ᵢ<n xᵢ xᵢᵀ` is
+a.e.-measurable. -/
+private lemma aemeasurable_sampleGram {k : Type*} [Fintype k] {Ω : Type*}
     [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
     (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
     (n : ℕ) :
-    AEMeasurable (fun ω => fun a b =>
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ := by
+    AEMeasurable (fun ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
+      Matrix.vecMulVec (X i ω) (X i ω)) μ := by
   have hX : ∀ i, AEMeasurable (X i) μ := fun i =>
     measurable_fst.comp_aemeasurable (hident i).aemeasurable_fst
   have hCoord : ∀ i a, AEMeasurable (fun ω => X i ω a) μ :=
@@ -424,11 +373,16 @@ private lemma aemeasurable_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k
       funext fun ω => hEqGram ω a b
     rw [hEqFun]
     exact aemeasurable_const.mul (hSum a b)
-  have hGram : AEMeasurable
-      (fun ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) μ :=
-    aemeasurable_pi_iff.mpr fun a =>
-      aemeasurable_pi_iff.mpr fun b => hEntry a b
+  exact aemeasurable_pi_iff.mpr fun a =>
+    aemeasurable_pi_iff.mpr fun b => hEntry a b
+
+private lemma aemeasurable_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k] {Ω : Type*}
+    [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
+    (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
+    (n : ℕ) :
+    AEMeasurable (fun ω => fun a b =>
+      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ := by
+  have hGram := aemeasurable_sampleGram hident n
   have hDetMeas : Measurable (fun A : Matrix k k ℝ => A.det) := by
     fun_prop
   have hDet : AEMeasurable
@@ -528,12 +482,6 @@ private lemma tendsto_measure_not_isUnit_sampleGram {k : Type*} [Fintype k] [Dec
     (hQ : IsUnit (popGram (X 0) μ)) :
     Tendsto (fun n : ℕ => μ {ω | ¬IsUnit
       ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))}) atTop (𝓝 0) := by
-  have hX : ∀ i, AEMeasurable (X i) μ := fun i =>
-    measurable_fst.comp_aemeasurable (hident i).aemeasurable_fst
-  have hCoord : ∀ i a, AEMeasurable (fun ω => X i ω a) μ :=
-    fun i a => (measurable_pi_apply a).comp_aemeasurable (hX i)
-  have hProd : ∀ i a b, AEMeasurable (fun ω => X i ω a * X i ω b) μ :=
-    fun i a b => (hCoord i a).mul (hCoord i b)
   have hindepX : iIndepFun X μ :=
     hindep.comp (fun _ => Prod.fst) (fun _ => measurable_fst)
   have hidentX : ∀ i, IdentDistrib (X i) (X 0) μ μ :=
@@ -552,33 +500,8 @@ private lemma tendsto_measure_not_isUnit_sampleGram {k : Type*} [Fintype k] [Dec
   have hMeasDet : ∀ n : ℕ, AEStronglyMeasurable
       (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
         Matrix.vecMulVec (X i ω) (X i ω)).det) μ := fun n => by
-    have hSumN : ∀ a b, AEMeasurable
-        (fun ω => ∑ i ∈ Finset.range n, X i ω a * X i ω b) μ :=
-      fun a b => Finset.aemeasurable_fun_sum _ (fun i _ => hProd i a b)
-    have hEqGramN : ∀ ω a b,
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)) a b =
-          (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, X i ω a * X i ω b := by
-      intro ω a b
-      simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
-        Matrix.vecMulVec_apply]
-    have hEntryN : ∀ a b, AEMeasurable
-        (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)) a b) μ := by
-      intro a b
-      have hEqFun :
-          (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            Matrix.vecMulVec (X i ω) (X i ω)) a b) =
-            (fun ω => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, X i ω a * X i ω b) :=
-        funext fun ω => hEqGramN ω a b
-      rw [hEqFun]
-      exact aemeasurable_const.mul (hSumN a b)
-    have hGramN : AEMeasurable
-        (fun ω => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)) μ :=
-      aemeasurable_pi_iff.mpr fun a => aemeasurable_pi_iff.mpr fun b => hEntryN a b
     have hDetMeas : Measurable (fun A : Matrix k k ℝ => A.det) := by fun_prop
-    exact (hDetMeas.comp_aemeasurable hGramN).aestronglyMeasurable
+    exact (hDetMeas.comp_aemeasurable (aemeasurable_sampleGram hident n)).aestronglyMeasurable
   have hInMeasDet : TendstoInMeasure μ
       (fun (n : ℕ) ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
         Matrix.vecMulVec (X i ω) (X i ω)).det)
@@ -985,8 +908,8 @@ theorem popScoreCov_eq_hc0PopMeat {k : Type*} [Fintype k] {Ω : Type*} [Measurab
     popScoreCov X0 U0 μ = hc0PopMeat X0 U0 μ :=
   rfl
 
-/-- The asymptotic covariance `Q⁻¹ Ω Q⁻¹` of `√n (β̂ₙ - β)` is the population HC0 sandwich
-`hc0PopSandwich`. -/
+/-- For any `X0`, `U0` and `μ`, the matrix `Q⁻¹ Ω Q⁻¹`, with `Q = popGram X0 μ` and
+`Ω = popScoreCov X0 U0 μ`, is the population HC0 sandwich `hc0PopSandwich`. -/
 theorem popScoreCov_sandwich_eq_hc0PopSandwich {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] (X0 : Ω → (k → ℝ)) (U0 : Ω → ℝ) (μ : Measure Ω) :
     (popGram X0 μ)⁻¹ * popScoreCov X0 U0 μ * (popGram X0 μ)⁻¹ = hc0PopSandwich X0 U0 μ := by

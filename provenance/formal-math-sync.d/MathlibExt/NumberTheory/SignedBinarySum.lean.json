@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SignedBinarySum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9719f07e2c67d6c4f0064c05bf71d0cedf90bb5cca6b306bfb8def30af73479d", "rationale": "Moved from WantedExt/NumberTheory/SignedBinarySumWanted.lean when the signed binary characterization was proved, preserving names, statements, and the signed sum definition. Also: move the proved extension theorem here and encode its signed sums using binary digits. Also: Prove the interval and congruence characterization moved from WantedExt/NumberTheory/SignedBinarySumWanted.lean with its original statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/SignedBinarySumWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the two signed divisor layers and the exponent-gap lifting theorem from Ross’s Theorem 9. Also: State both directions, the witness bound, and the exact encoding formula in the binary-encoding lemma’s docstring. Also: Prove the prime construction in Theorem 10 by realizing the two signed divisor layers."}
+  ]
+}

@@ -20,6 +20,7 @@ NP-complete, for weak, collinear, or noncollinear RVGs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -78,11 +79,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
@@ -104,7 +103,8 @@ abbrev Rect := ℝ × ℝ × ℝ × ℝ
 def Rect.region (r : Rect) : Set (ℝ × ℝ) :=
   Set.Icc r.1 r.2.1 ×ˢ Set.Icc r.2.2.1 r.2.2.2
 
-/-- The interior `(x₁, x₂) × (y₁, y₂)` of a rectangle. -/
+/-- The interior of a rectangle `(x₁, x₂, y₁, y₂)` with real coordinates: the open region
+`(x₁, x₂) × (y₁, y₂)` of `ℝ × ℝ`. -/
 def Rect.interiorRegion (r : Rect) : Set (ℝ × ℝ) :=
   Set.Ioo r.1 r.2.1 ×ˢ Set.Ioo r.2.2.1 r.2.2.2
 
@@ -153,12 +153,17 @@ noncomputable def weakRectangleVisibilityRecognitionDec :
   | some i => decide (WellFormed i ∧ WeakRectangleVisibilityFeasible i)
   | none => false
 
-/-- **RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS is NP-complete.** Source: Shermer (1996),
-Theorem 4.5 and Section 5. -/
-public theorem_wanted weakRectangleVisibilityRecognition_npComplete :
-    weakRectangleVisibilityRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L weakRectangleVisibilityRecognitionDec
+/-- **RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted weakRectangleVisibilityRecognition_mem_NP :
+    weakRectangleVisibilityRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF WEAK RECTANGLE VISIBILITY GRAPHS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Shermer (1996), Theorem 4.5 and Section 5. -/
+public theorem_wanted satDec_polyManyOneRed_weakRectangleVisibilityRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec weakRectangleVisibilityRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.WeakRectangleVisibilityRecognition

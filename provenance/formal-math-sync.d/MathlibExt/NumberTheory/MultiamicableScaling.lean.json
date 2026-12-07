@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/MultiamicableScaling.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e3293d38620ff0aeec848a7212b01e0ac1f5a360893c4a0467519c90cd67c1b3", "rationale": "Move the statement and docstring of Dimitrov Theorem 4 from the tracked wanted module and prove the scaling identity by coprime multiplicativity and clearing denominators."}
+  ]
+}

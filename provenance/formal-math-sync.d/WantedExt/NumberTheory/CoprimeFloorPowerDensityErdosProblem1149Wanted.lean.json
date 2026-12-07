@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/CoprimeFloorPowerDensityErdosProblem1149Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4432abbd08e5d68171be17758496d21e9593a77eff263d5c8f4fdc266e70f51", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1019d9e390c3ea8af699c363c724fd3e768fbfd0bc962b717a8dc47d696d5adc"}
+  ]
+}

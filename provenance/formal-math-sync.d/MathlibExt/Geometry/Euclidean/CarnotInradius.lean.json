@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/CarnotInradius.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d8aaf815656bcb77aab2a86af4cc6d15484c77dd12c4019d4c1323662daf416f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "182db886cb1fc9f211e2a3a0d6c0b04039419dd038a11aba33137e15b4675e8b"}
+  ]
+}

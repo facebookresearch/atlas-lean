@@ -36,6 +36,7 @@ namespace MathlibExtTest.Analysis.Approximation.EquioscillationTests
 
 open Polynomial
 open MathlibExt.Analysis.Approximation.Equioscillation
+open MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
 
 /-- The equioscillation points `-1, 0, 1` for `x ↦ x ^ 2` on `[-1, 1]`. -/
 def ptsSq : ℕ → ℝ := fun k => if k = 0 then -1 else if k = 1 then 0 else 1
@@ -241,6 +242,36 @@ theorem reviewCounterexample_zero_is_worse (y : ℝ) (hy : y ∈ Set.Icc (0 : �
     _ < |reviewCounterexample (3 / 8) - (0 : ℝ[X]).eval (3 / 8)| := by
       norm_num [reviewCounterexample]
 
+/-- The existence half recovers the known best line for the square on `[-1, 1]`. -/
+theorem converse_recovers_sq :
+    ∃ (E σ : ℝ) (x : ℕ → ℝ),
+      Equioscillates (fun y => y ^ 2) (-1) 1 1 (C (1 / 2 : ℝ)) E σ x := by
+  obtain ⟨p, E, σ, x, h⟩ := exists_equioscillates_of_continuousOn
+    (f := fun y : ℝ => y ^ 2) (a := -1) (b := 1) (by norm_num) (by fun_prop) 1
+  have hE : E ≤ 1 / 2 := by
+    by_contra! hlt
+    exact not_lt_of_equioscillates h (q := C (1 / 2 : ℝ)) (by simp) fun y hy =>
+      (equioscillates_sq.2.2.2.2.2 y hy).trans_lt hlt
+  have hp : p = C (1 / 2 : ℝ) := eq_of_equioscillates equioscillates_sq h.2.1 fun y hy =>
+    (h.2.2.2.2.2 y hy).trans hE
+  exact ⟨E, σ, x, hp ▸ h⟩
+
+/-- An exactly representable constant takes the zero-amplitude branch, even at degree four. -/
+theorem converse_exact_constant :
+    ∃ (σ : ℝ) (x : ℕ → ℝ), Equioscillates (fun _ => 2) 0 3 4 (C (2 : ℝ)) 0 σ x := by
+  obtain ⟨p, E, σ, x, h⟩ := exists_equioscillates_of_continuousOn
+    (f := fun _ : ℝ => 2) (a := 0) (b := 3) (by norm_num) continuousOn_const 4
+  have hE : 0 ≤ E := (abs_nonneg _).trans (h.2.2.2.2.2 0 (by norm_num))
+  have hz : E = 0 := by
+    refine le_antisymm ?_ hE
+    by_contra! hpos
+    exact not_lt_of_equioscillates h (q := C (2 : ℝ)) (by simp) fun y _ => by
+      simpa only [eval_C, sub_self, abs_zero] using hpos
+  have hpc : C (2 : ℝ) = p := eq_of_equioscillates h (q := C (2 : ℝ)) (by simp) fun y _ => by
+    simpa only [eval_C, sub_self, abs_zero] using hE
+  exact ⟨σ, x, by simpa only [← hpc, hz] using h⟩
+
+#print axioms exists_equioscillates_of_continuousOn
 #print axioms MathlibExt.Analysis.Approximation.Equioscillation.eq_of_equioscillates
 #print axioms MathlibExt.Analysis.Approximation.Equioscillation.not_lt_of_equioscillates
 #print axioms MathlibExt.Analysis.Approximation.Equioscillation.de_la_vallee_poussin

@@ -4,13 +4,8 @@ Let $S$ be a set of first-order clauses without equality, read as universally cl
 
 ## Depends on
 
-- [Terms for unification](../first-order-unification/term.md)
-
-## Expansion
-
-This page becomes ready once these prerequisites are stated:
-
-- N-ary ranked-signature adapter for curried unification (statement prerequisite)
+- [Evaluation of terms in a structure](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/evaluation-of-first-order-terms.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

@@ -23,11 +23,12 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
@@ -45,7 +46,7 @@ job-shop schedule for `J` in which every task of a job starts exactly when the p
 that job finishes (no wait), and whose total completion time `∑_{j ∈ J} C_j` is at most `K`,
 `C_j` being the time the last task of `j` finishes?
 
-This is `J3|pᵢⱼ = 1; no-wait|∑ Cᵢ`: JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingWanted`) with
+This is `J3|pᵢⱼ = 1; no-wait|∑ Cᵢ`: JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with
 `m = 3`, unit task lengths, the no-wait condition, and the deadline replaced by a bound `K` on the
 total completion time (Sriskandarajah and Ladet's `n/3/J, no-wait, pᵢⱼ = 1/F`, `F` the total
 flow time, which with all jobs available at time `0` is `∑ Cᵢ`). The instance type
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: the [SS18] instance is well-formed (`0 < m`, `1 ≤ n_j`,
@@ -103,13 +102,18 @@ noncomputable def threeProcessorUnitNoWaitJobShopCompletionTimeDec :
   | some i => decide (WellFormed i ∧ ThreeProcessorUnitNoWaitJobShopCompletionTimeFeasible i)
   | none => false
 
-/-- **THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME is
-NP-complete.** Source: Sriskandarajah and Ladet (1986); Brucker and Knust's classification
-(`J3|pᵢⱼ = 1; no-wait|∑ Cᵢ`). -/
-public theorem_wanted threeProcessorUnitNoWaitJobShopCompletionTime_npComplete :
-    threeProcessorUnitNoWaitJobShopCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorUnitNoWaitJobShopCompletionTimeDec
+/-- **THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorUnitNoWaitJobShopCompletionTime_mem_NP :
+    threeProcessorUnitNoWaitJobShopCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Sriskandarajah and Ladet (1986); Brucker and Knust's
+classification (`J3|pᵢⱼ = 1; no-wait|∑ Cᵢ`). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorUnitNoWaitJobShopCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorUnitNoWaitJobShopCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopCompletionTime
