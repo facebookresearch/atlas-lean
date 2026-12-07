@@ -39,13 +39,13 @@ example (A : DerivedCategory Sh) (hΓ : Γ.RightDerivedVanishingAbove 3) :
       ((DerivedCategory.TStructure.t.truncLE (-1)).obj (A⟦(2 : ℤ)⟧)))) ∧
       IsZero ((H 4).obj (RΓ.obj
         ((DerivedCategory.TStructure.t.truncLE (-1)).obj (A⟦(2 : ℤ)⟧)))) :=
-  smallEtaleP264_shiftTwo_truncNegOne_dimensionThree.{u, w} X A 3 le_rfl hΓ
+  smallEtaleShiftTwoTruncNegOne_dimensionThree.{u, w} X A 3 le_rfl hΓ
 
 /-- The actual d4 expression has H⁴ zero, with no H³ conclusion. -/
 example (A : DerivedCategory Sh) (hΓ : Γ.RightDerivedVanishingAbove 4) :
     IsZero ((H 4).obj (RΓ.obj
       ((DerivedCategory.TStructure.t.truncLE (-1)).obj (A⟦(2 : ℤ)⟧)))) :=
-  smallEtaleP264_shiftTwo_truncNegOne_dimensionFour.{u, w} X A 4 le_rfl hΓ
+  smallEtaleShiftTwoTruncNegOne_dimensionFour.{u, w} X A 4 le_rfl hΓ
 
 /-- The same expression for a cochain A uses the actual canonical factory model. -/
 example (A : CochainComplex Sh ℤ) (hΓ : Γ.RightDerivedVanishingAbove 3) :
@@ -53,13 +53,13 @@ example (A : CochainComplex Sh ℤ) (hΓ : Γ.RightDerivedVanishingAbove 3) :
       ((HomotopyCategory.quotient Sh (.up ℤ)).obj ((A⟦(2 : ℤ)⟧).truncLE (-1)))))) ∧
       IsZero ((H 4).obj (RΓ.obj (DerivedCategory.Qh.obj
         ((HomotopyCategory.quotient Sh (.up ℤ)).obj ((A⟦(2 : ℤ)⟧).truncLE (-1)))))) :=
-  smallEtaleP264_cochain_shiftTwo_truncNegOne_dimensionThree.{u, w} X A 3 le_rfl hΓ
+  smallEtaleCochainShiftTwoTruncNegOne_dimensionThree.{u, w} X A 3 le_rfl hΓ
 
 /-- The literal cochain d4 expression gives H⁴ under the same actual factory. -/
 example (A : CochainComplex Sh ℤ) (hΓ : Γ.RightDerivedVanishingAbove 4) :
     IsZero ((H 4).obj (RΓ.obj (DerivedCategory.Qh.obj
       ((HomotopyCategory.quotient Sh (.up ℤ)).obj ((A⟦(2 : ℤ)⟧).truncLE (-1)))))) :=
-  smallEtaleP264_cochain_shiftTwo_truncNegOne_dimensionFour.{u, w} X A 4 le_rfl hΓ
+  smallEtaleCochainShiftTwoTruncNegOne_dimensionFour.{u, w} X A 4 le_rfl hΓ
 
 /-- Arbitrary full-derived upper-bounded inputs have the same additive amplitude bound. -/
 example (K : DerivedCategory Sh) (b : ℤ) [K.IsLE b] (d : ℕ)
