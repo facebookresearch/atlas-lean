@@ -207,6 +207,7 @@ APP_ACCOUNT = "an app's account (one GitHub marks as a bot)"
 UNKNOWN_TYPE = "GitHub does not say whether its account is a person's or an app's"
 # When the head became this pull request's head, from its check suites; without it freshness is a hand check.
 NO_ARRIVAL = "when this commit became the head of the pull request cannot be read"
+UNORDERED = "whether it approved after this commit became the head of the pull request is unknown"
 # The accounts whose approval with write access is taken as a person's: the individual logins that
 # main's .github/CODEOWNERS names, which the maintainers curate. GitHub exposes no field that tells a
 # person's account from an agent's or a shared one reported as `User`; any other login is a hand check.
@@ -695,32 +696,42 @@ def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict])
         p.get("number") == number and (p.get("head") or {}).get("ref") == s.get("head_branch")
         and (p.get("head") or {}).get("sha") == head for p in s.get("pull_requests") or [])]
     arrived = min((t for t in arrivals if t), default=None)
+    # A branch returns to a former head only by a force push, which GitHub records with its time: the latest
+    # such return to this head is when it became the head again. Events it cannot read leave the time unknown.
+    try:
+        events = gh.paged(f"/repos/{gh.repo}/issues/{number}/events", max_pages=10)
+    except Failure:
+        arrived = None
+    else:
+        returns = [parse_time(e.get("created_at")) for e in events
+                   if e.get("event") == "head_ref_force_pushed" and e.get("commit_id") == head]
+        if arrived and any(returns):
+            arrived = max([arrived] + [t for t in returns if t])
     owners = code_owner_logins(gh)
     for approval in sorted(approvals, key=lambda a: (a.get("submitted_at") or "", a.get("id") or 0), reverse=True):
         login, submitted = approval["login"], parse_time(approval.get("submitted_at"))
         app = approval.get("user_type") == "Bot" or login.endswith("[bot]")
+        # Freshness is checked for each candidate on top of its eligibility: when the evidence cannot order the
+        # approval after the head update, it is one more item of that candidate's hand check, never a verdict.
+        fresh = bool(arrived and submitted and submitted >= arrived)
+        freshness = [] if fresh else [f"that {login} approved after {short(head)} became the head of this pull request"]
+        stale = NO_ARRIVAL if not arrived else UNORDERED
         if login in SHARED_LOGINS:
             why = "a workflow's or shared account"
         elif login in authors:
             why = "authored or committed one of its commits"
-        elif not arrived:  # no record ties the head to this pull request: freshness is a hand check
-            why = NO_ARRIVAL
-            result["hand"].append((login, f"that {login} approved after {short(head)} became the head of this pull "
-                                          "request, has write access or was vetted by the maintainers, and authored "
-                                          "and committed none of its commits" + (f", {unattributed}" if unknown else "")))
-        elif not submitted or submitted < arrived:
-            why = "approved before this commit became the head of the pull request"
         elif app:  # never taken automatically; a named maintainer's app is a hand check
             why = APP_ACCOUNT
-            result["hand"].append((login, f"that {login}'s approval names the maintainer who runs it, who has write "
-                                          "access or whom the maintainers vetted, and that this maintainer authored "
-                                          "and committed none of its commits" + (f", {unattributed}" if unknown else "")))
+            result["hand"].append((login, " and ".join(freshness + [
+                f"that {login}'s approval names the maintainer who runs it, who has write access or whom the "
+                "maintainers vetted, and that this maintainer authored and committed none of its commits"
+                + (f", {unattributed}" if unknown else "")])))
         elif approval.get("user_type") != "User":  # not a type preflight knows: never taken automatically
             why = UNKNOWN_TYPE
-            result["hand"].append((login, f"that {login} is a person, or that its approval names the maintainer who "
-                                          "runs it, and that this person or maintainer has write access or was "
-                                          "vetted by the maintainers and authored and committed none of its commits"
-                                          + (f", {unattributed}" if unknown else "")))
+            result["hand"].append((login, " and ".join(freshness + [
+                f"that {login} is a person, or that its approval names the maintainer who runs it, and that this "
+                "person or maintainer has write access or was vetted by the maintainers and authored and committed "
+                "none of its commits" + (f", {unattributed}" if unknown else "")])))
         else:
             try:
                 access = gh.get(f"/repos/{gh.repo}/collaborators/{urllib.parse.quote(login)}/permission")
@@ -729,16 +740,16 @@ def stand_in_approval(gh: GitHub, number: int, head: str, approvals: list[dict])
             else:
                 writes = access.get("role_name") in WRITE_ROLES or access.get("permission") in ("admin", "write")
                 personal = login.lower() in owners
-                if writes and personal and not unknown:
+                if writes and personal and not unknown and fresh:
                     result["approver"] = result["approver"] or approval
                     continue
-                why = (UNATTRIBUTED if personal else NOT_OWNER) if writes else NO_WRITE
+                why = ((UNATTRIBUTED if unknown else stale) if personal else NOT_OWNER) if writes else NO_WRITE
                 what = ([] if personal else [f"that {login} is a person's own account, or that its approval names the "
                                              "maintainer who runs it, who authored and committed none of its commits"]) \
                     if writes else [f"that the maintainers vetted {login} to review it"]
                 if unknown:
                     what.append(f"that {login} authored and committed none of {unattributed}")
-                result["hand"].append((login, " and ".join(what)))
+                result["hand"].append((login, " and ".join(freshness + what)))
         result["others"].append((login, why))
     return result
 

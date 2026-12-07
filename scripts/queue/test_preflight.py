@@ -885,9 +885,11 @@ class GitHubReadTests(unittest.TestCase):
         commits = [commit("a" * 40, "writer", "web-flow", "2026-11-23T15:00:00Z"),
                    commit(head, "writer", "writer", "2026-11-23T16:00:00Z")]  # every identity is known
         suites = f"/repos/{REPO}/commits/{head}/check-suites"
-        responses = {f"/repos/{REPO}/pulls/7000/commits": commits,
+        events = f"/repos/{REPO}/issues/7000/events"
+        responses = {f"/repos/{REPO}/pulls/7000/commits": commits, events: [{"event": "labeled"}],
+                     f"/repos/{REPO}/collaborators/early/permission": {"permission": "write", "role_name": "write"},
                      suites: {"check_suites": [suite("2026-11-23T16:20:00Z"), suite("2026-11-23T16:05:00Z")]},
-                     owners: {"content": base64.b64encode(b"# who reviews\n* @Maintainer @older @reader @team/x\n"
+                     owners: {"content": base64.b64encode(b"# who reviews\n* @Maintainer @older @reader @early @team/x\n"
                                                           b"/scripts/ @writer  # a path rule\n").decode()},
                      f"/repos/{REPO}/collaborators/robot/permission": {"permission": "write", "role_name": "write"},
                      f"/repos/{REPO}/collaborators/maintainer/permission": {"permission": "admin", "role_name": "admin"},
@@ -907,7 +909,7 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(dict(result["others"]), {
             "writer": "authored or committed one of its commits",
             "web-flow": "authored or committed one of its commits",
-            "early": "approved before this commit became the head of the pull request",
+            "early": preflight.UNORDERED,  # approved before the evidence of the head update: a hand check
             "robot": preflight.NOT_OWNER,  # write access alone does not show a person's account
             "machine": preflight.UNKNOWN_TYPE,  # never taken automatically
             "reader": preflight.NO_WRITE,
@@ -916,20 +918,43 @@ class GitHubReadTests(unittest.TestCase):
             "ghost": f"its access to the repository could not be read (GET /repos/{REPO}/collaborators/ghost/"
                      "permission: HTTP 404)"})  # evidence it cannot read never counts
         hand = dict(result["hand"])
-        self.assertEqual(set(hand), {"reader", "helper[bot]", "machine", "robot"})
+        self.assertEqual(set(hand), {"reader", "helper[bot]", "machine", "robot", "early"})
+        self.assertEqual(hand["early"], "that early approved after 1111111111 became the head of this pull request")
         self.assertTrue(hand["robot"].startswith("that robot is a person's own account, or that its approval names"))
         self.assertTrue(hand["machine"].startswith("that machine is a person, or that its approval names the maintainer"))
         self.assertEqual(hand["reader"], "that the maintainers vetted reader to review it")
         self.assertTrue(hand["helper[bot]"].startswith("that helper[bot]'s approval names the maintainer who runs it"))
-        self.assertNotIn(f"/repos/{REPO}/collaborators/early/permission", gh.calls)
         self.assertNotIn(f"/repos/{REPO}/collaborators/helper%5Bbot%5D/permission", gh.calls)
         self.assertNotIn(f"/repos/{REPO}/collaborators/machine/permission", gh.calls)
         # A head committed before an approval but pushed after it: the approval is of an earlier head.
         late = {suites: {"check_suites": [suite("2026-11-23T17:30:00Z")]}}
         result = preflight.stand_in_approval(FakeGitHub(dict(responses, **late)), 7000, head, approvals[:2])
+        self.assertIsNone(result["approver"])  # the suite may have come late: a freshness hand check, not stale
+        self.assertEqual({why for _, why in result["others"]}, {preflight.UNORDERED})
+        self.assertEqual(dict(result["hand"])["maintainer"],
+                         "that maintainer approved after 1111111111 became the head of this pull request")
+        # A branch that returned to this head by a force push after the approvals: they predate its latest tenure.
+        back = {events: [{"event": "head_ref_force_pushed", "commit_id": head, "created_at": "2026-11-23T17:10:00Z"},
+                         {"event": "head_ref_force_pushed", "commit_id": "9" * 40, "created_at": "2026-11-23T17:05:00Z"}]}
+        result = preflight.stand_in_approval(FakeGitHub(dict(responses, **back)), 7000, head, approvals[:2])
         self.assertIsNone(result["approver"])
-        self.assertEqual({why for _, why in result["others"]},
-                         {"approved before this commit became the head of the pull request"})
+        self.assertEqual({why for _, why in result["others"]}, {preflight.UNORDERED})
+        later = [approval(12, "maintainer", "2026-11-23T17:20:00Z")]  # an approval of its latest tenure
+        self.assertEqual(preflight.stand_in_approval(FakeGitHub(dict(responses, **back)), 7000, head,
+                                                     later)["approver"]["id"], 12)
+        # Unreadable events leave the head update unknown.
+        result = preflight.stand_in_approval(FakeGitHub({k: v for k, v in responses.items() if k != events}), 7000,
+                                             head, approvals[:2])
+        self.assertEqual({why for _, why in result["others"]}, {preflight.NO_ARRIVAL})
+        # Freshness adds to, never replaces, the identity checks of an app or an unverified account.
+        result = preflight.stand_in_approval(FakeGitHub(dict(responses, **late)), 7000, head,
+                                             [approvals[6], approvals[10], approvals[9]])
+        hand = dict(result["hand"])
+        for login, identity in (("helper[bot]", "that helper[bot]'s approval names the maintainer who runs it"),
+                                ("robot", "that robot is a person's own account"),
+                                ("machine", "that machine is a person, or that its approval names")):
+            self.assertTrue(hand[login].startswith(f"that {login} approved after 1111111111 became the head of this "
+                                                   f"pull request and {identity}"), hand[login])
         # The same commit's earlier suite on another pull request's branch says nothing about this one.
         other = {suites: {"check_suites": [suite("2026-11-23T16:05:00Z", 7001, "elsewhere"),
                                            suite("2026-11-23T17:30:00Z")]}}
@@ -3771,6 +3796,7 @@ class GitTests(unittest.TestCase):
         gh.responses[f"/repos/{REPO}/commits/{self.head}/check-suites"] = {"check_suites": [
             {"head_sha": self.head, "head_branch": "topic", "created_at": "2026-11-23T15:05:00Z",
              "pull_requests": [{"number": 6650, "head": {"ref": "topic", "sha": self.head}}]}]}
+        gh.responses.setdefault(f"/repos/{REPO}/issues/6650/events", [])
         gh.responses[f"/repos/{REPO}/contents/.github/CODEOWNERS?ref=main"] = {
             "content": base64.b64encode(b"* @maintainer @VivienCabannes\n").decode()}
         real = preflight.workflow_jobs
