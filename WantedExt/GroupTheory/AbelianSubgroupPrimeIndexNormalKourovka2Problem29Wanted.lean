@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.AbelianSubgroupPrimeIndexNormalKourovka2Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.29 (P. G.
 Kontorovich, V. T. Nagrebetskiĭ). UnsolvedMath record UM-00700104 (`KOU-2.29`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "The classes coincide" is stated as an equivalence for every finite group in `Type`; the second
 class is contained in the first, so the content is a group in the first class but not in the second.
