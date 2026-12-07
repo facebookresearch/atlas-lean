@@ -47215,6 +47215,7 @@
 "Cslib.Query.mergeSortComparisonBound_le_coarse": "a1d7de5d86d4ddf3",
 "Cslib.Query.mergeSortComparisonBound_split": "55f1d108df58ba12",
 "Cslib.Query.mergeSort_countQueries_le_sharp": "798caef8ebec6fb1",
+"Cslib.Query.mergeSort_countQueries_le_sharp_and_exact": "3f3ce7ebd6a5322b",
 "Cslib.Query.merge_countQueries_le_length_sub_one": "2300825c3789a3b8",
 "Cslib.QueryModel.QueryAlgorithm": "a993063288381a3f",
 "Cslib.QueryModel.QueryAlgorithm.ComputesWithin": "14cd8b8bef1acf81",
