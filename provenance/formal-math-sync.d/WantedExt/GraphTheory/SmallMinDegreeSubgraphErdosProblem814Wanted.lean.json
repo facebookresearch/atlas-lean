@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/SmallMinDegreeSubgraphErdosProblem814Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "347f66de1b336f7ae9e0c44bee9a71fe10022c0536fd7846cd64f003ae2827e6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8113787387ab18d4affd0199ce2ff30b10e4690caefd4b97b6d74a0ac5020eff"}
+  ]
+}
