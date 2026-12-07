@@ -167124,6 +167124,8 @@
 "WantedExt.Biology.RedoxThresholdWanted.Params.redox_threshold": "3ef8e15cb1eefeb6",
 "WantedExt.Biology.RedoxThresholdWanted.Params.threshold": "782f520066f1db4f",
 "WantedExt.Biology.ReproductionNumberRatioWanted.reproductionNumber_ratio": "943f4869df3a2a53",
+"WantedExt.Biology.SEIRQuarantineExtinctionWanted.field": "f107280628ad3010",
+"WantedExt.Biology.SEIRQuarantineExtinctionWanted.tendsto_zero_of_R0_lt_one": "90943565841fd8a4",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.sird_policy_unconfoundedness_and_att": "fba29193fff91a38",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.stateHistory": "dfe71e5f8678caa7",
 "WantedExt.Biology.SIRPeakWanted.peak_and_timeChange": "8844c0c6018d8f37",

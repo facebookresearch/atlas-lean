@@ -22,7 +22,7 @@ $$\dot V\le\big(\alpha_1\lambda_2+\lambda_1(\beta_1+\beta_2)-(\alpha_1+\alpha_2)
 
 with $c=(\alpha_1+\alpha_2)(\beta_1+\beta_2)(1-R_0)>0$ when $R_0<1$. Hence $V$ is nonincreasing and $\int_0^\infty E\,dt\le V(0)/c<\infty$. Since $\dot E$ is bounded, $E\to0$ (Barbalat's lemma), and then $\dot I=\alpha_1E-(\beta_1+\beta_2)I$ gives $I\to0$. (The source states $\dot V\le -cV$; that step needs a separate bound on $I$, so the integrability argument above is the reliable route to the same conclusion.) With $\lambda_3=0$, integrating the $S$ equation shows that the cumulative force of infection equals $S(0)-S(t)$, which is how the source argues that quarantine limits the final epidemic size.
 
-## Depends on
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
