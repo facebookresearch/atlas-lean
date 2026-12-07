@@ -13,3 +13,4 @@
 - [Selected-product formula for Naor–Reingold evaluation](eval-eq-pow.md)
 - [Injectivity, proper prefixes and the length bound](is-bounded-prefix-free-encoding-iff.md)
 - [Prepending the block count](is-bounded-prefix-free-encoding-prepend.md)
+- [Naor–Reingold construction with evaluation cost and universal hashing](evaluation.md)
