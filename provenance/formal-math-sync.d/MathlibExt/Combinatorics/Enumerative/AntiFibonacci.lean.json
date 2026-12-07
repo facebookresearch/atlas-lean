@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AntiFibonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1238f3d56cf155d4af4a4db13a5c5600ebcc92563d80cdb0a864b77db4675d1", "rationale": "Move the period-doubling and anti-Fibonacci declarations from WantedExt/Combinatorics/Enumerative/WalnutOeisProblemsWanted.lean, and complete Zaslavsky’s theorem using the existing anti-Bonacci block proof."}
+  ]
+}
