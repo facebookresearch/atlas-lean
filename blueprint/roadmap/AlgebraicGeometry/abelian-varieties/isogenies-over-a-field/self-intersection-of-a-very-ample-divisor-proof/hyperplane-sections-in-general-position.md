@@ -1,8 +1,9 @@
 # Hyperplane sections of an abelian variety in general position
 
-Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over a field
-$k$, embedded in $\mathbb{P}^n$ by a very ample divisor. Then there are hyperplanes $H_1, \ldots, H_g$
-of $\mathbb{P}^n$ such that the hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
+Let $A$ be an [abelian variety](../../abelian-schemes/abelian-scheme.md) of dimension $g$ over an
+algebraically closed field $k$, embedded in $\mathbb{P}^n$ by a very ample divisor. Then there are
+hyperplanes $H_1, \ldots, H_g$ of $\mathbb{P}^n$ such that the hyperplane sections
+$H_1 \cap A, \ldots, H_g \cap A$
 [intersect properly](intersection-numbers-under-linear-equivalence.md), and then
 
 $$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0.$$

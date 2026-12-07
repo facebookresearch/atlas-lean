@@ -14,9 +14,10 @@ component is removed; intersection numbers of divisors are
 and in forming $(D^g)$ Milne replaces $D$ with hyperplane sections $H_1 \cap A, \ldots, H_g \cap A$
 that intersect properly; for
 [such hyperplanes](self-intersection-of-a-very-ample-divisor-proof/hyperplane-sections-in-general-position.md),
-$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$, and, for hyperplanes chosen as in
-Milne's parenthetical remark, $H_1 \cap \ldots \cap H_g \cap A$ is a set of $\deg(A)$ points. Two steps
-are still to be broken down (see below).
+$((H_1 \cap A) \cdot \ldots \cdot (H_g \cap A)) = \deg(A) \ne 0$, and, over an algebraic closure
+$\bar{k}$ of $k$, for hyperplanes chosen as in Milne's parenthetical remark,
+$H_1 \cap \ldots \cap H_g \cap A_{\bar{k}}$ is a set of $\deg(A)$ points. Two steps are still to be
+broken down (see below).
 
 ## Expansion
 
