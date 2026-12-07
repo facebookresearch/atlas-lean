@@ -1,6 +1,6 @@
 # Waiting-time contribution to the irreversibility of semi-Markov processes
 
-For a stationary finite-state semi-Markov jump process, the trajectory relative entropy rate against time reversal decomposes into a state-affinity term determined by the embedded jump chain and a non-negative waiting-time divergence term that vanishes for Poisson jumps on time-reversal-invariant states but can detect irreversibility even when all stationary currents vanish.
+For a stationary finite-state semi-Markov jump process, the trajectory relative entropy rate against time reversal decomposes into a state-affinity term determined by the embedded jump chain and a waiting-time divergence term that vanishes for Poisson jumps on time-reversal-invariant states but can detect irreversibility even when all stationary currents vanish.
 
 **Setting.** Work in a [finite-state semi-Markov jump process](finite-state-semi-markov-jump-process.md) on $\{1, \dots, N\}$ ($N \ge 2$) with irreducible embedded jump matrix $(p_{\beta\alpha})$, unique stationary visit distribution $R$, mean step duration $T > 0$, stationary currents $J_{\beta\alpha}^{\mathrm{ss}}$, and time-reversal involution $\alpha \mapsto \tilde\alpha$ satisfying $p_{\beta\alpha} > 0 \iff p_{\tilde\alpha\tilde\beta} > 0$. Assume the conditional waiting-time divergence
 
@@ -19,7 +19,7 @@ holds for every allowed two-step sequence ($p_{\beta\alpha} > 0$ and $p_{\mu\bet
     $$
 
     $$
-    \dot S_{\mathrm{WTD}} = \frac{1}{T} \sum_{\alpha, \beta, \mu} p_{\mu\beta} p_{\beta\alpha} R_\alpha D\big[\psi(\cdot \mid \beta \to \mu) \,\big\|\, \psi(\cdot \mid \tilde\beta \to \tilde\alpha)\big] \ge 0.
+    \dot S_{\mathrm{WTD}} = \frac{1}{T} \sum_{\alpha, \beta, \mu} p_{\mu\beta} p_{\beta\alpha} R_\alpha D\big[\psi(\cdot \mid \beta \to \mu) \,\big\|\, \psi(\cdot \mid \tilde\beta \to \tilde\alpha)\big].
     $$
 
 2. *Even states and zero-current vanishing of affinity.* If every state is invariant under time reversal ($\tilde\alpha = \alpha$), then

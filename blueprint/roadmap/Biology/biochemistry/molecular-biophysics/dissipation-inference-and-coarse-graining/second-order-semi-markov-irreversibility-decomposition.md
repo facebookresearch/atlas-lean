@@ -31,7 +31,7 @@ averaging over stationary initial edge states $\alpha_1 = [i_0 i_1]$ with weight
     $$
 
     $$
-    \dot S_{\mathrm{WTD}} = \frac{1}{T} \sum_{i, j, k} p(ijk)\,D\big[\psi(\cdot \mid [ij] \to [jk]) \,\big\|\, \psi(\cdot \mid [kj] \to [ji])\big] \ge 0,
+    \dot S_{\mathrm{WTD}} = \frac{1}{T} \sum_{i, j, k} p(ijk)\,D\big[\psi(\cdot \mid [ij] \to [jk]) \,\big\|\, \psi(\cdot \mid [kj] \to [ji])\big],
     $$
 
     summing over all allowed triplets with $p(ijk) > 0$.
