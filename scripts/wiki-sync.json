@@ -190011,6 +190011,7 @@
 "WantedExt.Biology.TumourBurdenRadiationWanted.tStar": "7199cc06d4cde188",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tumour_burden_exponential_kill": "8ee674df0f592000",
 "WantedExt.Biology.TwoAlternativeForcedChoiceWanted.proportionCorrect_eq_normalCDF": "870f6f82f078938b",
+"WantedExt.Biology.TwoCopyVsSingleCopyRescueWanted.two_copy_vs_single_copy_rescue": "b0d4d5ef3c57550d",
 "WantedExt.Biology.TwoLocusTwoDemeWanted.GameteState": "c057603b0061eca4",
 "WantedExt.Biology.TwoLocusTwoDemeWanted.IsState": "c4bda78adaf4b21c",
 "WantedExt.Biology.TwoLocusTwoDemeWanted.Params": "5dd24a4613c9d9dd",
