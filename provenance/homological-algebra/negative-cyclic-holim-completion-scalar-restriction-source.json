@@ -1,0 +1,107 @@
+{
+  "schema": "homological-algebra-authored-source-binding-v1",
+  "source_origin": "Atlas-authored reusable mathematical APIs and importing clients",
+  "source_snapshot": "7918c6d25b7c0088f0bc1fff781134651b924242",
+  "source_tree": "9b79ee82fb274de07f076e5fb77229ecc1260cec",
+  "source_aggregate": "b04890d76b5055b6cc149b47983f2c7a485838f8439699907c4cc63c2bc3dee0",
+  "retained_preliminary_source_snapshot": "6dbb7a3d765a182a1feed3acb10b00ef77e19a75",
+  "retained_preliminary_source_tree": "077c02d6da4d58e7ff530a015060d316a54d3953",
+  "retained_preliminary_source_aggregate": "eb3996601484071cc96714b013d441209d56dbb24a036c46e50731107aa1b301",
+  "actual_public_input_commits": [
+    "070a14a7e9cbda90a0b123a6b914595181b09cb1",
+    "89f8e392a77b15d1bba9a5f8e13c21965973fda6",
+    "610aa183cf1c876022687ccdb865f9ed3f494461",
+    "2d63a9670d55a45671a258463428bd2740c77b26"
+  ],
+  "canonical_reused_API": "CochainComplex.mappingCone.quasiIso_map",
+  "canonical_reused_owner": "MathlibExt/Algebra/Homology/HomotopyCofiberQuasiIso.lean",
+  "files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/CochainComplex/ShortExactHomotopyFiber.lean",
+      "sha256": "d7bfbc8f1cd111053c2d54608fc7fa32500e4c0e3e46dc602b940eaa19ed7e69",
+      "blob": "2750c38c0a1411b320ab2cd1d41653703ce800a3",
+      "Lean_lines": 186
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/ScalarRestrictionCompletion.lean",
+      "sha256": "fadc3c4f7830ed48a65f0eb7a0f86e310802383a0b9feec083d47bebb65dbc47",
+      "blob": "5d5d797ea84e1bac96956cbbfda4bb6217c9bcb5",
+      "Lean_lines": 101
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialCompletionCoefficients.lean",
+      "sha256": "b3441c0d717a14bcad76649c51070e694fec5275d9debfa8b9c55a6443cc1989",
+      "blob": "a9791175802eee21dae4299182749885e068774b",
+      "Lean_lines": 144
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialLimitHomotopyLimitComparison.lean",
+      "sha256": "a97e9d194c241d3a300319b3ce3e6e40a36baccad24884a2526bde3288f88f09",
+      "blob": "318948f91df425a32953d662a3b5a4ef769cce52",
+      "Lean_lines": 115
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/ColumnDifference.lean",
+      "sha256": "239da1bd161874e12f5e3733474d92d12c70c9a400af359a7a98a41e2fcdb926",
+      "blob": "578e783217f37d9ccb20e6d358933f321edfe3fd",
+      "Lean_lines": 53
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CompletionDiagrams.lean",
+      "sha256": "872c50daa1c44757bec06be1c782609119d921b192eda5130ddcc3fe28c868eb",
+      "blob": "0302c2a61db42bb287f114393aee03d213be3e20",
+      "Lean_lines": 110
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/CompletionMilnor.lean",
+      "sha256": "d74013ea1562fa3335d5ba79cc934c0e5a79b3d373890f74672e3cf3bb532732",
+      "blob": "f53daa1fd9de6670982041bfa293c226cff022e3",
+      "Lean_lines": 195
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/WeightedNegativeCyclic/HomotopyCompletion.lean",
+      "sha256": "3fbaac8475e6115f8fb9a2b3d6d85d280c1a4d39bb980e35919e856f6f1b5734",
+      "blob": "8b6352c14f230dd0455ca89da5eebea2bbbbed07",
+      "Lean_lines": 122
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeCyclicCompletionFixture.lean",
+      "sha256": "f9c4d6d7bdd41e35f61784ae18a971284d90455b0406519ea7f3214e93c1541d",
+      "blob": "26e9831adb11348ba590fe0c094db47fc145933f",
+      "Lean_lines": 230
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeCyclicCompletionNonflatTests.lean",
+      "sha256": "eca98e0b1ed3b530353929618d5d65709fc9f1fad57c426082d00f0c44828d10",
+      "blob": "9c336935309f4b5b79a9300f5d7331ccb423398c",
+      "Lean_lines": 195
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/NegativeCyclicHomologyBondingTests.lean",
+      "sha256": "e78156c146589d83545dcd87354269471edc9444d2ded4f60075d83cfd840e7d",
+      "blob": "ea9c746336ad14538c738a3b05aa66a7633749c1",
+      "Lean_lines": 165
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/ScalarRestrictionCompletionTests.lean",
+      "sha256": "47961be19b5d422f24c3fd8cee1dc93188713c3f4a0e62acfec60d27f9553e6b",
+      "blob": "d2d56b041e4a61ba380f9ca74fba5b59019d7cea",
+      "Lean_lines": 135
+    }
+  ],
+  "Source_counts": {
+    "own_Lean_lines": 1751,
+    "production_Lean_lines": 1026,
+    "client_Lean_lines": 725,
+    "production_files": 8,
+    "client_files": 4,
+    "written_client_examples": 50
+  },
+  "mathematics": "Negative-cyclic finite-column homotopy completion, actual Milnor lim-one sequences, and scalar-restriction naturality",
+  "references": [
+    "Loday, Cyclic Homology, second edition, Sections 5.1.2, 5.1.7 and 5.1.9"
+  ],
+  "formal_upstream_origin_for_authored_source": null,
+  "Native": "UNPERFORMED",
+  "compiled": false
+}
