@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ProdigiousCrtSolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57818e3ec96e27556dfe8e6f891bd92337abdd3eb3f3d2e9544a7af9be7dbab9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "150ac875758a67a2bdf5d92a857b6e7fb175079b5896d70be78d1ba0b72cfd04"}
+  ]
+}
