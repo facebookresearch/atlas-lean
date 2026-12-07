@@ -8,9 +8,7 @@ $$
 
 For equal entitlements WEF1 coincides with EF1.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 
