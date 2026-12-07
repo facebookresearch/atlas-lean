@@ -1,3 +1,4 @@
 # Lineage Count
 
-Counts after `n` events, starting with no immortal lineages.
+The number of the first `n` events of the sequence `a` that fall at locus `i`, starting with no
+immortal lineages.
