@@ -29,7 +29,8 @@ namespace MathlibExt.Analysis.DeterminantalTrilinearFormBoundAIMAnalysisProblem6
 /-!
 Source: AIM workshop Carleson theorems and multilinear operators (2015), open problems compiled by
 S. Guo, https://aimath.org/pastworkshops/multilinopsproblems.pdf, Question 6 (B. Street).
-UnsolvedMath record UM-20000533 (`AIM-ANALYSIS-0065`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-20000533 (`AIM-ANALYSIS-0065`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The list answers the question by pointing to Gressman et al., so the statement is their Theorem 1
 for their form (1.1), `Λ(f, g, h) = p.v. ∫ f(x) g(y) h(z) δ(x + y + z) / det[1 1 1; x y z] dx dy
