@@ -30,7 +30,9 @@ namespace MathlibExt.Analysis.PDE.FriedrichsSymmetricHyperbolicWanted
 For spatial flux matrices `A¹, …, Aⁿ` and a time coefficient `A⁰` on `ℝⁿ × [0, T]`, this
 bundles the two symmetric-hyperbolicity predicates: `P.1` says the system
 `∂ₜu + ∑ j, Aʲ ∂_{xⱼ}u + Bu = f` is symmetric hyperbolic, and `P.2` says the generalized
-system `A⁰ ∂ₜu + ∑ j, Aʲ ∂_{xⱼ}u + Bu = f` is. The lower-order coefficient `B` and the
+system `A⁰ ∂ₜu + ∑ j, Aʲ ∂_{xⱼ}u + Bu = f` is. `P.1` holds exactly when all `Aʲ` are symmetric
+everywhere on the strip. `P.2` holds exactly when `P.1` holds, `A⁰` is symmetric there, and one
+`θ > 0` satisfies `A⁰ ≥ θI` throughout. The lower-order coefficient `B` and the
 source `f` are unconstrained by symmetric hyperbolicity, so they are not binders. Symmetry
 is `Matrix.IsSymm` (`Mᵀ = M`), and `A⁰ ≥ θI` is `(A⁰ - θ • 1).PosSemidef`, the Loewner
 order (`Matrix.le_iff`).
