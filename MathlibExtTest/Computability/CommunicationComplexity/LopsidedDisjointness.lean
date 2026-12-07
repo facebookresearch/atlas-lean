@@ -36,3 +36,13 @@ example :
 example : Fintype.card (LopsidedInput 2 2) = 6 ∧
     Fintype.card (BlockedInput 2 2) = 4 ∧ Fintype.card (BobInput 2 2) = 16 := by
   simp only [card_lopsidedInput, card_blockedInput, card_bobInput] <;> decide
+
+-- Zero rows give one empty input for each player, including in the blocked version.
+example : Fintype.card (LopsidedInput 0 2) = 1 ∧
+    Fintype.card (BlockedInput 0 2) = 1 ∧ Fintype.card (BobInput 0 2) = 1 := by
+  simp only [card_lopsidedInput, card_blockedInput, card_bobInput] <;> decide
+
+-- With positive rows but zero columns, only Bob has an input (the empty set).
+example : Fintype.card (LopsidedInput 2 0) = 0 ∧
+    Fintype.card (BlockedInput 2 0) = 0 ∧ Fintype.card (BobInput 2 0) = 1 := by
+  simp only [card_lopsidedInput, card_blockedInput, card_bobInput] <;> decide

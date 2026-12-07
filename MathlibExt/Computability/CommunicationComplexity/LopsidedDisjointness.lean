@@ -15,6 +15,7 @@ import Mathlib.Data.Finsupp.Multiset
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Sym.Card
 
@@ -22,11 +23,15 @@ import Mathlib.Data.Sym.Card
 # Lopsided and blocked set disjointness
 
 In lopsided set disjointness Alice has exactly `N` elements of `[N] × [B]`, while Bob may
-have any subset. In the blocked restriction Alice has one element per row. Alice can send
-only the row counts, using at most `2 * N` bits. Each original row then gets one new row
-per element of Alice's set in it. Alice puts a different element in each new row and Bob
-copies his original row into each of its new rows. This preserves disjointness, even when
-some original rows are empty on Alice's side.
+have any subset. In the blocked restriction Alice has one element per row.
+
+## Proof of the reduction
+
+The witnesses in this proof encode Alice's row counts in the message. They give each
+original row one new row per element of Alice's set in it. Alice puts a different element
+in each new row and Bob copies his original row into each of its new rows. This preserves
+disjointness, even when some original rows are empty on Alice's side. The theorem does not
+require other witnesses to use this construction.
 
 Reference: M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds*, SIAM Journal
 on Computing 40(3) (2011), §1.2 and §3, Lemma 9, https://arxiv.org/abs/1010.3783.
@@ -148,11 +153,10 @@ private noncomputable def countCode (N : ℕ) : RowCounts N ↪ (Fin (2 * N) →
     ((Fin.castLEEmb hle).trans (Fintype.equivFin (Fin (2 * N) → Bool)).symm.toEmbedding)
 
 /-- **Reduction from lopsided to blocked set disjointness.** For sets on `[N] × [B]`
-with Alice's set of size `N`, Alice sends a `2 * N`-bit message determined by her set.
-She locally chooses one column per new row, and Bob transforms his set using only his
-own input and that message. The original sets are disjoint exactly when the blocked
-instance is disjoint. The message encodes the original row counts, and Bob copies each
-row as many times as its count. This is a nonuniform one-way preprocessing bound, not a
+with Alice's set of size `N`, there exist a `2 * N`-bit message and a blocked input, each
+determined by Alice's set alone, and a transformation of Bob's set depending only on his
+own input and the message. The original sets are disjoint exactly when the resulting
+blocked instance is disjoint. This is a nonuniform one-way preprocessing bound, not a
 bound on the cost of solving the resulting blocked instance.
 
 Source: M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds*, SIAM Journal
