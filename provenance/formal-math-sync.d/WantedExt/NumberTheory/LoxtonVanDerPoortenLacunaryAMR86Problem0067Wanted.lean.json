@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LoxtonVanDerPoortenLacunaryAMR86Problem0067Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "699a4cee9e4f8ee74accce799ebc7d4a6590224e8bb179201337f6bf0cf9ae9d", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "df8b4de0f58ebbda4097aecf624e98095f1924287ea23cff8d36df561ed1dcf5"}
+  ]
+}

@@ -41,7 +41,8 @@ namespace MathlibExt.GroupTheory.CommutatorWidthRatioKourovka16Problem8Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.8 (V. G.
-Bardakov). UnsolvedMath record UM-00701200 (`KOU-16.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Bardakov). UnsolvedMath record UM-00701200 (`KOU-16.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Commutators are `a b a⁻¹ b⁻¹` (the same set as for `a⁻¹ b⁻¹ a b`), `w(G')` is the infimum of the
 admissible positive `m`, and the target is the problem's claim: `w(G')/|G| ≤ 1/6` for every finite
