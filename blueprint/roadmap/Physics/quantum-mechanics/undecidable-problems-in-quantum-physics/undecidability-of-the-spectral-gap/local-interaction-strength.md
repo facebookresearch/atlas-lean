@@ -1,3 +1,4 @@
 # Local Interaction Strength
 
-The square-lattice interaction strength, using Euclidean operator norms.
+The square-lattice local interaction strength: the maximum of the Euclidean operator norms of
+`hRow`, `hCol` and `h₁`.
