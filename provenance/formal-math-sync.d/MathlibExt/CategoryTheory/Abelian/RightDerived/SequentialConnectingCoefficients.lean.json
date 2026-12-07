@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialConnectingCoefficients.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "d21b082d7380bd0dd715ac0c86a15680c2847ab6ada3ea79a108657d6640837e",
+      "rationale": "Prove exact coefficient naturality of the native short-exact tower connecting morphism from its actual pullback lifts."
+    }
+  ]
+}

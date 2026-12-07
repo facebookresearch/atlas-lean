@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialDerivedConnectingFinsupp.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9f0b7fc936e036de3af3ae119f1b19d14c074af5ef920f7c91dee7e5b1579d22",
+      "rationale": "Use the original degreewise split finite-support extension to earn a nonzero connecting class, absence of compatible lifts and tower sections, and diagonal coefficient nonvanishing."
+    }
+  ]
+}

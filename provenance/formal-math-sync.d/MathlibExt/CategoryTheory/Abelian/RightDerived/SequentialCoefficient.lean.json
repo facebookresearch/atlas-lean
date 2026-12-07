@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/SequentialCoefficient.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "2b262a330131a86c3659af382212c553ebae5c0a6db6df199ff97d215440ee20",
+      "rationale": "Construct the actual first-derived sequential-limit coefficient comparison and prove its quotient, tower, coefficient-transformation and composition equations."
+    }
+  ]
+}

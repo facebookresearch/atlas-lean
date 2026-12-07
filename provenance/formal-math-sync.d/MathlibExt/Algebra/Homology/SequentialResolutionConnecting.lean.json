@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialResolutionConnecting.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "9f5f5ed2aa55d70c8307cef1e343d3d8e6dcf5c35b5502052b38b8fe3b3ca9f5",
+      "rationale": "Prove coefficient and system naturality in actual resolution-limit homology, with native descents giving its chosen functorial maps."
+    }
+  ]
+}
