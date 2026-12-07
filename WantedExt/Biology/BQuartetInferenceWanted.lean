@@ -54,8 +54,7 @@ noncomputable def restrictionTaxonVertex {X V E : Type*} [Finite V] [Finite E]
   omega
 
 /-- On the four-taxon path union, the reduced tree of blobs is either unresolved, or
-resolved with `a` and `e` in different cherries. Suppression of subdivision vertices and
-removal of the part above the lowest stable ancestor preserve its displayed taxon pairings. -/
+resolved with `a` and `e` in different cherries. -/
 noncomputable def InducedBOrSeparated {X V E : Type*} [Finite V] [Finite E]
     (N : RootedBinaryNetwork X V E) (a b c e : X) : Prop :=
   let S : Set X := {a, b, c, e}
@@ -73,8 +72,7 @@ be distinct. If `{a,b,c,d}` and `{b,c,d,e}` are B-quartets on the original netwo
 at least one of `{a,b,c,e}`, `{a,b,d,e}`, `{a,c,d,e}` is a B-quartet or a T-quartet
 separating `a` and `e` on its induced four-taxon network, then all three are B-quartets
 on the original network. Separation means `ax|ye` or `ay|xe`, excluding `ae|xy`.
-The induced condition uses the root-to-selected-leaf path union: suppression and pruning
-above its lowest stable ancestor do not change the reduced tree's taxon pairings.
+The induced condition uses the root-to-selected-leaf path union.
 
 Source: E. S. Allman, H. Baños, J. D. Mitchell and J. A. Rhodes,
 "The tree of blobs of a species network: identifiability under the coalescent",
