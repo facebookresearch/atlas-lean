@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.Parameterized.PermutationConsensus
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
+public import WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted
 
 /-!
 # Complexity of median and closest permutations
@@ -121,6 +122,7 @@ out the fixed-parameter algorithms. The source states this for its four move met
 own breakpoint distance; for `.breakpoint`, whose count differs from the source's, it is stated
 here without a source. -/
 public theorem_wanted closest_kernel_implies_advice (m : Metric) :
-    HasPolynomialKernel m .closest → NP ⊆ Cslib.Complexity.Classes.coNPPoly
+    HasPolynomialKernel m .closest →
+      NP ⊆ WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted.coNPPoly
 
 end Cslib.Complexity.PermutationConsensus
