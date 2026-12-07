@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimRightDerived.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "91450b901ff323ae3a363303fe0ee54b8a7afc4ab71d4459fbb7dc470c26c74a",
+      "rationale": "Read the native degree-zero shifted-cone holim as the actual limit and first derived limit, and read native connecting maps in its degree-one homology."
+    }
+  ]
+}

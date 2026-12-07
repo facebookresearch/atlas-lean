@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialDerivedMilnor.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "1dbaab121faed20552f0ddad3d88964e51bf28e7dc70a036b14813b5164ae847",
+      "rationale": "Give the canonical Milnor row its actual first-derived endpoint and realize first derived limits in actual inverse-resolution limit homology."
+    }
+  ]
+}
