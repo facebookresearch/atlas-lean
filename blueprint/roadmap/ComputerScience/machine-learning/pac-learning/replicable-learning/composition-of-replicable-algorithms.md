@@ -12,7 +12,9 @@ Derived (not stated in the cited sources):
 2. (Adaptive sequential composition.) If $A_1$ is $\rho_1$-replicable over $\mathcal{D}$ on $m_1$ samples and, for every possible output $a$ of $A_1$, the algorithm $A_2(a)$ with an independent shared seed is $\rho_2$-replicable over $\mathcal{D}$ on $m_2$ samples, then running $A_1$ on the first $m_1$ samples and $A_2(a)$ on the next $m_2$ samples is $(\rho_1 + \rho_2)$-replicable, whether it outputs the pair or only the second result: splitting $m_1 + m_2$ i.i.d. draws into two blocks gives two independent i.i.d. samples, the shared seeds of the stages are independent, and the two coupled runs disagree only if the first stages disagree, or the first stages agree on some $a$ and the second stages disagree.
 3. (Block composition.) Running $k$ algorithms $A_j$, each $\rho_j$-replicable, on $k$ disjoint blocks of samples with independent shared seeds is $\sum_j \rho_j$-replicable, and its single-run output is the product of the individual outputs; this follows from item 2 by induction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
 
