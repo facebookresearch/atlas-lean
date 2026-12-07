@@ -32,7 +32,8 @@ open Filter Topology Matrix _root_.Asymptotics
 
 /-! ### The fair gambler's ruin -/
 
-private noncomputable def fairRuin : Matrix (Fin 3) (Fin 3) ℝ := !![1, 0, 0; 1 / 2, 0, 1 / 2; 0, 0, 1]
+private noncomputable def fairRuin : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![1, 0, 0; 1 / 2, 0, 1 / 2; 0, 0, 1]
 
 private theorem fairRuin_mem : fairRuin ∈ rowStochastic ℝ (Fin 3) := by
   rw [mem_rowStochastic_iff_sum]

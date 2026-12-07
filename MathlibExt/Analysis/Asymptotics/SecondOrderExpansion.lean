@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -24,18 +25,18 @@ when `(fun x => f x - a - (x - x₀) * b) =O[𝓝 x₀] fun x => (x - x₀) ^ 2`
 expansions are preserved by products, inverses, powers and finite sums, with the coefficients
 given by the rules of differentiation. No differentiability is assumed, and the expansions of a
 rational function of finitely many expanded functions follow without computing a second
-derivative.
+derivative. Such an expansion gives `f x₀ = a` and the derivative `b` of `f` at `x₀`.
 
 ## Main results
 
+* `Asymptotics.hasDerivAt_of_isBigO_sub_sub_sq`: an expansion gives the value and the derivative
+  at `x₀`.
 * `Asymptotics.isBigO_mul_sub_sub_sq`: the product `f g` has the expansion
   `a c + (x - x₀) (a d + b c) + O((x - x₀)²)`.
 * `Asymptotics.isBigO_inv_sub_sub_sq`: for `a ≠ 0`, the inverse `f⁻¹` has the expansion
   `a⁻¹ + (x - x₀) (-b / a²) + O((x - x₀)²)`.
 * `Asymptotics.isBigO_pow_sub_sub_sq`: the power `f ^ k` has the expansion
   `a ^ k + (x - x₀) (k a ^ (k - 1) b) + O((x - x₀)²)`.
-* `Asymptotics.isBigO_sum_sub_sub_sq`: a finite sum of expanded functions has the expansion with
-  the summed coefficients.
 -/
 
 @[expose] public section
@@ -74,6 +75,25 @@ private theorem tendsto_of_sq {f : ℝ → ℝ} {a b : ℝ}
   have h1 := (sub_isBigO_of_sq hf).trans_tendsto h0
   have h2 := h1.add (tendsto_const_nhds (x := a))
   simpa using h2
+
+/-- **A second-order expansion gives the derivative.** If `f x = a + (x - x₀) b + O((x - x₀)²)`
+as `x → x₀`, then `f x₀ = a` and `f` has derivative `b` at `x₀`.
+
+Source: derived here. -/
+theorem hasDerivAt_of_isBigO_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
+    (hf : (fun x => f x - a - (x - x₀) * b) =O[𝓝 x₀] fun x => (x - x₀) ^ 2) :
+    f x₀ = a ∧ HasDerivAt f b x₀ := by
+  have ha : f x₀ = a := by
+    obtain ⟨C, hC⟩ := hf.bound
+    have h := hC.self_of_nhds
+    simp only [sub_self, zero_mul, sub_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, norm_zero, mul_zero, norm_le_zero_iff] at h
+    linarith
+  refine ⟨ha, HasDerivAt.of_isLittleO ?_⟩
+  have h2 := hf.trans_isLittleO
+    (by simpa [Real.norm_eq_abs, sq_abs] using isLittleO_pow_sub_sub (E' := ℝ) x₀ one_lt_two)
+  rw [ha]
+  simpa [smul_eq_mul, mul_comm] using h2
 
 /-- **Second-order expansion of a product.** If `f x = a + (x - x₀) b + O((x - x₀)²)` and
 `g x = c + (x - x₀) d + O((x - x₀)²)` as `x → x₀`, then
@@ -137,11 +157,7 @@ theorem isBigO_pow_sub_sub_sq {f : ℝ → ℝ} {a b : ℝ}
     · simp only [pow_succ, Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel]
       ring
 
-/-- **Second-order expansion of a finite sum.** If `f i x = a i + (x - x₀) b i + O((x - x₀)²)` as
-`x → x₀` for every `i` in a finite set `s`, then
-`∑_{i ∈ s} f i x = ∑_{i ∈ s} a i + (x - x₀) ∑_{i ∈ s} b i + O((x - x₀)²)`.
-
-Source: derived here. -/
+-- A finite sum of expanded functions has the expansion with the summed coefficients.
 theorem isBigO_sum_sub_sub_sq {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ} {a b : ι → ℝ}
     (hf : ∀ i ∈ s, (fun x => f i x - a i - (x - x₀) * b i) =O[𝓝 x₀] fun x => (x - x₀) ^ 2) :
     (fun x => ∑ i ∈ s, f i x - ∑ i ∈ s, a i - (x - x₀) * ∑ i ∈ s, b i) =O[𝓝 x₀]

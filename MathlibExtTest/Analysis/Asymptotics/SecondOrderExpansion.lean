@@ -21,7 +21,8 @@ The function `1 + x` has the exact expansion `1 + (x - 0) · 1` at `0`, and the 
 * `(1 + x)⁻¹ = 1 - x + O(x²)`;
 * `(1 + x)³ = 1 + 3x + O(x²)`;
 * `(1 + x)(1 - x) = 1 + O(x²)`, with first-order coefficient `1 · (-1) + 1 · 1 = 0`;
-* `1 + (1 + x) + (1 + x)² = 3 + 3x + O(x²)`.
+* `1 + (1 + x) + (1 + x)² = 3 + 3x + O(x²)`;
+* the expansion of `(1 + x)⁻¹` gives its derivative `-1` at `0`.
 -/
 
 namespace MathlibExtTest.Analysis.Asymptotics.SecondOrderExpansion
@@ -55,6 +56,11 @@ example : (fun x : ℝ => ∑ k ∈ Finset.range 3, (1 + x) ^ k - 3 - x * 3) =O[
     (a := fun k => (1 : ℝ) ^ k) (b := fun k => (k : ℝ) * 1 ^ (k - 1) * 1)
     fun k _ => isBigO_pow_sub_sub_sq onePlus k
   norm_num [Finset.sum_range_succ] at this ⊢
+  exact this
+
+example : HasDerivAt (fun x : ℝ => (1 + x)⁻¹) (-1) 0 := by
+  have := (hasDerivAt_of_isBigO_sub_sub_sq (isBigO_inv_sub_sub_sq onePlus one_ne_zero)).2
+  norm_num at this
   exact this
 
 end MathlibExtTest.Analysis.Asymptotics.SecondOrderExpansion
