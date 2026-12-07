@@ -57,43 +57,24 @@ private theorem outC_natAbs_succ (j : ℕ) : ((j : ℤ) + 1).natAbs = j + 1 := b
 private theorem outC_natAbs_neg_succ (j : ℕ) : (-((j : ℤ) + 1)).natAbs = j + 1 := by
   rw [Int.natAbs_eq_iff]; right; push_cast; ring
 
+/-- The axis point `(a, 0)` lies outside `[-R, R]²` iff `R < |a|`. -/
+private theorem outC_axisPoint_mem_exterior_iff (R : ℕ) (a : ℤ) :
+    (![a, 0] : Site 2) ∈ exterior 2 R ↔ R < a.natAbs := by
+  simp [mem_exterior, Fin.exists_fin_two]
+
 /-- The head `(j + 1, 0)` of the right exit dart lies outside `[-R, R]²` iff `R ≤ j`. -/
 theorem outC_exitHead_mem_exterior_iff (hfin : (cluster 2 ω (origin 2)).Finite) (R : ℕ) :
     (exitDart (ω := ω) hfin).head ∈ exterior 2 R ↔ R ≤ exitIndex (ω := ω) hfin := by
-  rw [exitDart_head]
-  constructor
-  · rintro ⟨i, hi⟩
-    fin_cases i
-    · have hval : (axisSite (exitIndex (ω := ω) hfin + 1) : Site 2) ⟨0, by omega⟩
-          = (exitIndex (ω := ω) hfin : ℤ) + 1 := by simp [axisSite]
-      rw [hval, outC_natAbs_succ] at hi; omega
-    · simp [axisSite] at hi
-  · intro h
-    refine ⟨0, ?_⟩
-    have hval : (axisSite (exitIndex (ω := ω) hfin + 1) : Site 2) 0
-        = (exitIndex (ω := ω) hfin : ℤ) + 1 := by simp [axisSite]
-    rw [hval, outC_natAbs_succ]; omega
+  rw [exitDart_head, axisSite, Nat.cast_succ, outC_axisPoint_mem_exterior_iff,
+    outC_natAbs_succ]
+  omega
 
 /-- The head `(-(j + 1), 0)` of the left exit dart lies outside `[-R, R]²` iff `R ≤ j`. -/
 theorem outC_leftExitHead_mem_exterior_iff (hfin : (cluster 2 ω (origin 2)).Finite) (R : ℕ) :
     (leftExitDart (ω := ω) hfin).head ∈ exterior 2 R ↔ R ≤ leftExitIndex (ω := ω) hfin := by
-  rw [leftExitDart_head]
-  constructor
-  · rintro ⟨i, hi⟩
-    fin_cases i
-    · have hval : (leftAxisSite (leftExitIndex (ω := ω) hfin + 1) : Site 2) ⟨0, by omega⟩
-          = -((leftExitIndex (ω := ω) hfin : ℤ) + 1) := by
-        rw [leftAxisSite_succ_eq]; simp; ring
-      rw [hval, outC_natAbs_neg_succ] at hi; omega
-    · have hval : (leftAxisSite (leftExitIndex (ω := ω) hfin + 1) : Site 2) ⟨1, by omega⟩
-          = 0 := by rw [leftAxisSite_succ_eq]; simp
-      rw [hval] at hi; simp at hi
-  · intro h
-    refine ⟨0, ?_⟩
-    have hval : (leftAxisSite (leftExitIndex (ω := ω) hfin + 1) : Site 2) 0
-        = -((leftExitIndex (ω := ω) hfin : ℤ) + 1) := by
-      rw [leftAxisSite_succ_eq]; simp; ring
-    rw [hval, outC_natAbs_neg_succ]; omega
+  rw [leftExitDart_head, leftAxisSite_succ_eq, ← neg_add', outC_axisPoint_mem_exterior_iff,
+    outC_natAbs_neg_succ]
+  omega
 
 /-- If the cluster lies in `[-R, R]²`, the right exit index is at most `R`. -/
 theorem outC_clusterBox_ge_exitIndex (hfin : (cluster 2 ω (origin 2)).Finite) (R : ℕ)

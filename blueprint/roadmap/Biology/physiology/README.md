@@ -15,6 +15,8 @@ experimental scope rather than being asserted as universal mathematical theorems
 - [Cellular and cardiac electrophysiology](electrophysiology/README.md): tissue bidomain equations, calcium-cycling maps, folded singularities and response-function drift forces.
 - [Renal and epithelial transport](renal-and-epithelial-transport/README.md): neuronal ion balances with prescribed volume, nephron geometry, potassium homeostasis and compliant-tubule feedback models.
 
+- [Health science and technology: undergraduate curriculum](health-science-and-technology/README.md)
+
 ## Further mathematical reading
 
 - [Ion-channel populations and electrical waves in tissue](cellular-and-cardiac-electrophysiology-reading-guide.md)
@@ -25,3 +27,8 @@ experimental scope rather than being asserted as universal mathematical theorems
 - [Microstructural transport and macroscopic stress](muscle-and-tissue-biomechanics-reading-guide.md)
 - [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)
 - [Bulk ventilation versus flow heterogeneity](respiratory-physiology-reading-guide.md)
+
+## Related topics
+
+- [Tomographic imaging](../../Physics/tomographic-imaging/README.md)
+- [Nonparametric statistics and survival analysis](../../Probability/nonparametric-survival/README.md)

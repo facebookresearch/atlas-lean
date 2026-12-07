@@ -344,7 +344,14 @@ private lemma odeMaximalGreatestCandidate
     mem_domain := hsubset c₀ c₀.mem_domain
     initial := (hxeq c₀ c₀.mem_domain).trans c₀.initial }, hsubset⟩
 
-private lemma odeMaximalNoRightCluster
+/-- Let `E` be a real Banach space and `U ⊆ ℝ × E` be open. Assume `f` is continuous on `U` and
+every point of `U` has a neighborhood `s` and a constant `C ≥ 0` such that
+`dist (f (t, x)) (f (t, y)) ≤ C * dist x y` whenever `(t, x)` and `(t, y)` lie in `s ∩ U`.
+Let `m` be a solution candidate for the initial data `(t₀, x₀)` whose interval contains every
+candidate interval for the same equation and initial data. If every `u n` lies in `m.I`, `u n`
+tends to `b`, and `(u n, m.x (u n))` tends to `p ∈ U`, then `Ioo (b - δ) (b + δ) ⊆ m.I` for
+some `δ > 0`. -/
+private lemma odeMaximalClusterExtend
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
     (hU : IsOpen U) (hf : ContinuousOn f U)
@@ -353,15 +360,15 @@ private lemma odeMaximalNoRightCluster
         dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
     (m : OdeMaximalCandidate U f t₀ x₀)
     (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
-    {b : ℝ} (hb : ∀ t ∈ m.I, t ≤ b) {u : ℕ → ℝ} {p : ℝ × E}
+    {b : ℝ} {u : ℕ → ℝ} {p : ℝ × E}
     (hu : ∀ n, u n ∈ m.I) (hut : Tendsto u atTop (nhds b))
     (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
-    False := by
+    ∃ δ > 0, Ioo (b - δ) (b + δ) ⊆ m.I := by
   obtain ⟨W, hW, ε, hε, hflow⟩ := odeMaximalLocalFlow hU hf hlip hp
-  have hnear : ∀ᶠ n in atTop, b - ε / 2 < u n :=
-    hut (Ioi_mem_nhds (by linarith))
+  have hnear : ∀ᶠ n in atTop, u n ∈ Ioo (b - ε / 2) (b + ε / 2) :=
+    hut (Ioo_mem_nhds (by linarith) (by linarith))
   have hW' : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W := hgraph hW
-  have hboth : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W ∧ b - ε / 2 < u n :=
+  have hboth : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W ∧ u n ∈ Ioo (b - ε / 2) (b + ε / 2) :=
     Filter.Eventually.and hW' hnear
   obtain ⟨n, hnW, hn⟩ := Filter.Eventually.exists hboth
   obtain ⟨z, hz₀, hz⟩ := hflow (u n, m.x (u n)) hnW
@@ -381,10 +388,25 @@ private lemma odeMaximalNoRightCluster
     mem_domain := Or.inl m.mem_domain
     initial := (hwm m.mem_domain).trans m.initial }
   have hc : c.I ⊆ m.I := hmax c
-  have hvJ : u n + ε / 2 ∈ J := by
-    change u n - ε < u n + ε / 2 ∧ u n + ε / 2 < u n + ε
-    constructor <;> linarith
-  have hvM : u n + ε / 2 ∈ m.I := hc (Or.inr hvJ)
+  refine ⟨ε / 2, by positivity, fun t ht ↦ hc (Or.inr ?_)⟩
+  change u n - ε < t ∧ t < u n + ε
+  constructor <;> linarith [ht.1, ht.2, hn.1, hn.2]
+
+private lemma odeMaximalNoRightCluster
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
+    (hU : IsOpen U) (hf : ContinuousOn f U)
+    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
+      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
+        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
+    (m : OdeMaximalCandidate U f t₀ x₀)
+    (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
+    {b : ℝ} (hb : ∀ t ∈ m.I, t ≤ b) {u : ℕ → ℝ} {p : ℝ × E}
+    (hu : ∀ n, u n ∈ m.I) (hut : Tendsto u atTop (nhds b))
+    (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
+    False := by
+  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend hU hf hlip m hmax hu hut hgraph hp
+  have hvM : b + δ / 2 ∈ m.I := hsub ⟨by linarith, by linarith⟩
   linarith [hb _ hvM]
 
 private lemma odeMaximalNoLeftCluster
@@ -400,34 +422,8 @@ private lemma odeMaximalNoLeftCluster
     (hu : ∀ n, u n ∈ m.I) (hut : Tendsto u atTop (nhds b))
     (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
     False := by
-  obtain ⟨W, hW, ε, hε, hflow⟩ := odeMaximalLocalFlow hU hf hlip hp
-  have hnear : ∀ᶠ n in atTop, u n < b + ε / 2 :=
-    hut (Iio_mem_nhds (by linarith))
-  have hW' : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W := hgraph hW
-  have hboth : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W ∧ u n < b + ε / 2 :=
-    Filter.Eventually.and hW' hnear
-  obtain ⟨n, hnW, hn⟩ := Filter.Eventually.exists hboth
-  obtain ⟨z, hz₀, hz⟩ := hflow (u n, m.x (u n)) hnW
-  let J := Ioo (u n - ε) (u n + ε)
-  have hunJ : u n ∈ J := by simp [J, hε]
-  have hzsol : OdeMaximalSolutionOn U f J z := {
-    isOpen := isOpen_Ioo
-    ordConnected := ordConnected_Ioo
-    graph_mem := fun t ht ↦ (hz t ht).1
-    hasDerivAt := fun t ht ↦ (hz t ht).2 }
-  obtain ⟨w, hw, hwm, -⟩ := odeMaximalSolutionOnGlue hlip m.solution hzsol
-    (hu n) hunJ hz₀.symm
-  let c : OdeMaximalCandidate U f t₀ x₀ := {
-    I := m.I ∪ J
-    x := w
-    solution := hw
-    mem_domain := Or.inl m.mem_domain
-    initial := (hwm m.mem_domain).trans m.initial }
-  have hc : c.I ⊆ m.I := hmax c
-  have hvJ : u n - ε / 2 ∈ J := by
-    change u n - ε < u n - ε / 2 ∧ u n - ε / 2 < u n + ε
-    constructor <;> linarith
-  have hvM : u n - ε / 2 ∈ m.I := hc (Or.inr hvJ)
+  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend hU hf hlip m hmax hu hut hgraph hp
+  have hvM : b - δ / 2 ∈ m.I := hsub ⟨by linarith, by linarith⟩
   linarith [hb _ hvM]
 
 private lemma odeMaximalExitRight
@@ -447,20 +443,10 @@ private lemma odeMaximalExitRight
     have hb : ∀ t ∈ m.I, t ≤ b := fun t ht ↦ le_csSup hbd ht
     by_contra hno
     push Not at hno
-    have hseq : ∀ n : ℕ, ∃ t ∈ m.I,
-        b - 1 / ((n : ℝ) + 1) < t ∧ (t, m.x t) ∈ K := by
-      intro n
-      have hpos : 0 < (1 : ℝ) / ((n : ℝ) + 1) := by positivity
-      obtain ⟨c, hc, hbc⟩ := exists_lt_of_lt_csSup (Set.nonempty_of_mem m.mem_domain)
-        (sub_lt_self b hpos)
-      obtain ⟨t, ht, hct, htK⟩ := hno c hc
-      exact ⟨t, ht, hbc.trans_le hct, htK⟩
-    choose u hu hut huK using hseq
-    have hlow : Tendsto (fun n : ℕ ↦ b - 1 / ((n : ℝ) + 1)) atTop (nhds b) := by
-      simpa using tendsto_const_nhds.sub
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    obtain ⟨v, -, hvb, hv⟩ := exists_seq_tendsto_sSup (Set.nonempty_of_mem m.mem_domain) hbd
+    choose u hu hut huK using fun n ↦ hno (v n) (hv n)
     have hu_tendsto : Tendsto u atTop (nhds b) :=
-      hlow.squeeze tendsto_const_nhds (fun n ↦ (hut n).le) (fun n ↦ hb _ (hu n))
+      hvb.squeeze tendsto_const_nhds hut (fun n ↦ hb _ (hu n))
     obtain ⟨p, hpK, φ, hφ, hp⟩ := hK.tendsto_subseq huK
     apply odeMaximalNoRightCluster hU hf hlip m hmax hb
       (u := u ∘ φ) (p := p) (fun n ↦ hu (φ n))
@@ -492,20 +478,10 @@ private lemma odeMaximalExitLeft
     have hb : ∀ t ∈ m.I, b ≤ t := fun t ht ↦ csInf_le hbd ht
     by_contra hno
     push Not at hno
-    have hseq : ∀ n : ℕ, ∃ t ∈ m.I,
-        t < b + 1 / ((n : ℝ) + 1) ∧ (t, m.x t) ∈ K := by
-      intro n
-      have hpos : 0 < (1 : ℝ) / ((n : ℝ) + 1) := by positivity
-      obtain ⟨c, hc, hcb⟩ := exists_lt_of_csInf_lt (Set.nonempty_of_mem m.mem_domain)
-        (lt_add_of_pos_right b hpos)
-      obtain ⟨t, ht, htc, htK⟩ := hno c hc
-      exact ⟨t, ht, htc.trans_lt hcb, htK⟩
-    choose u hu hut huK using hseq
-    have hhigh : Tendsto (fun n : ℕ ↦ b + 1 / ((n : ℝ) + 1)) atTop (nhds b) := by
-      simpa using tendsto_const_nhds.add
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    obtain ⟨v, -, hvb, hv⟩ := exists_seq_tendsto_sInf (Set.nonempty_of_mem m.mem_domain) hbd
+    choose u hu hut huK using fun n ↦ hno (v n) (hv n)
     have hu_tendsto : Tendsto u atTop (nhds b) :=
-      tendsto_const_nhds.squeeze hhigh (fun n ↦ hb _ (hu n)) (fun n ↦ (hut n).le)
+      tendsto_const_nhds.squeeze hvb (fun n ↦ hb _ (hu n)) hut
     obtain ⟨p, hpK, φ, hφ, hp⟩ := hK.tendsto_subseq huK
     apply odeMaximalNoLeftCluster hU hf hlip m hmax hb
       (u := u ∘ φ) (p := p) (fun n ↦ hu (φ n))

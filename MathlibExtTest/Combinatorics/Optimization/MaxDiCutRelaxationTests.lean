@@ -62,3 +62,8 @@ example : betaRatio (Real.pi / 3) = 4 / 5 := by
 example : Real.arccos (-(1 / 3 : ℝ)) ∉ betaDomain := by
   intro h
   exact (lt_irrefl _) h.2
+
+/-- Attainment and strict lower bound for `beta`. -/
+example : IsLeast (betaRatio '' betaDomain) beta ∧ (0.79607 : ℝ) < beta :=
+  isLeast_beta_and_lt
+

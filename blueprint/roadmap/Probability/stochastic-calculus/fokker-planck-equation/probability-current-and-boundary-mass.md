@@ -10,7 +10,7 @@ so the interior mass changes only through the currents at the ends of the interv
 
 - [Wright's stationary density solves the zero-flux equation](../../../Biology/population-genetics/diffusion-theory/wright-fisher-diffusion/deriv-flux-wright-density.md)
 - [Probability current of the Poisson random field density](../../../Biology/population-genetics/diffusion-theory/poisson-random-field-model/current-prf-density.md)
-- [Fixation flux and divergence in the Poisson random field](../../../Biology/population-genetics/diffusion-theory/poisson-random-field-model/fixation-flux-and-divergence.md)
+- [Fixation rate of the Poisson random field](../../../Biology/population-genetics/diffusion-theory/poisson-random-field-model/fixation-rate-of-the-poisson-random-field.md)
 
 ## Expansion
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/CTL/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fffbb290f0403e7e91c0b8c390715f7a771ac608a5bb70eb0ffa2330888b20bf", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 7bf64ea2b (Correct OmegaRun authorship; point CTL docs at the model checker). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5c59979d09938a55537aad499a843ecae00489b9df5bc9b673751c4abca57fd9"}
+  ]
+}

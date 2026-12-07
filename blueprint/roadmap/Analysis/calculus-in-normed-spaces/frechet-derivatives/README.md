@@ -4,6 +4,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 
 - [Fréchet derivative at a point](derivative-at-a-point.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
+- [First derivatives at constrained extrema](first-derivatives-at-constrained-extrema/README.md)
 - [Chain rule along a curve](chain-rule-along-a-curve.md)
 - [Product rule for derivatives in a normed algebra](product-rule-for-derivatives-in-a-normed-algebra.md)
 - [Derivative of a constant function](derivative-of-a-constant-function.md)
