@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPendCountTwentySevenMulAddNineteen
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPendCountInfiniteFamily
 
 /-!
 # Congruences for POND and PEND partitions
@@ -56,17 +57,6 @@ Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Pa
 Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 4 (`jis-2024-24.4.7-thm-4`). -/
 public theorem_wanted pendCount_internal_congruence (n : ℕ) :
     pendCount (27 * n + 10) ≡ pendCount (3 * n + 1) [MOD 3]
-
-/-- **Infinite family of congruences modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be
-the number of PEND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
-$\mathrm{pend}\left(3^{2\alpha+1} n + (17 \cdot 3^{2\alpha} - 1)/8\right) \equiv 0 \pmod{3}$.
-
-The division by $8$ is exact, since $3^{2\alpha} \equiv 1 \pmod{8}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 6 (`jis-2024-24.4.7-thm-6`). -/
-public theorem_wanted pendCount_infinite_family (α n : ℕ) (hα : 1 ≤ α) :
-    pendCount (3 ^ (2 * α + 1) * n + (17 * 3 ^ (2 * α) - 1) / 8) ≡ 0 [MOD 3]
 
 /-- **3-dissection of $f_2 / (f_1 f_4)$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
