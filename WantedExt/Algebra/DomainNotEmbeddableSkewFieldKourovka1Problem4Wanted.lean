@@ -28,8 +28,9 @@ namespace MathlibExt.Algebra.DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.4 (A. I.
-Mal'cev; L. A. Bokut'). UnsolvedMath record UM-00700004 (`KOU-1.4`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Mal'cev; L. A. Bokut'). UnsolvedMath record UM-00700004 (`KOU-1.4`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Rings are associative with identity (`Ring`), and a ring without zero divisors is taken nonzero
 (`IsDomain`), since the zero ring has no ring homomorphism to a skew field and would qualify
