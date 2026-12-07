@@ -73,14 +73,17 @@ private theorem affineSquareRisk (a b : ℝ) :
     integral_id_gaussianReal, NNReal.coe_one]
   ring
 
-/-- With standard normal observation `Y` and target `X = Y²`, the best scalar affine predictor
-is the constant `1`, whereas the conditional mean given `Y` is `Y²`. The displayed quadratic
-risk identity makes the affine minimizer unique. This illustrates why joint Gaussianity matters
-when identifying an affine minimum mean-square-error predictor with the conditional mean.
+/-- On `ℝ` with the standard Gaussian law, let `Y(y) = y` be the observation and let
+`X(y) = Y(y)²` be the target. For all real slopes `a` and intercepts `b`,
+$\mathbb{E}[(X - (aY + b))^2] = 2 + a^2 + (b - 1)^2$. The risk equals `2` exactly when
+`(a, b) = (0, 1)`, so the unique best affine predictor is the constant `1`. The conditional
+expectation $\mathbb{E}[X \mid \sigma(Y)]$ equals `X` almost surely, and `X` is not almost
+surely equal to `1`.
 
-This is the example in part 4 of the Blueprint article on affine MMSE, derived from the
-estimator distinction in B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, §5.2,
-Theorems 2.1–2.2: <https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF#page=103>. -/
+Anderson and Moore, *Optimal Filtering*, §5.2, Theorems 2.1–2.2, give the affine estimator
+formula and its agreement with the conditional mean in the jointly Gaussian case:
+<https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF#page=103>. The Gaussian-square
+counterexample is derived in part 4 of the Blueprint article on affine MMSE. -/
 public theorem gaussianSquareAffineCounterexample :
     let μ := gaussianReal 0 1
     let Y : ℝ → ℝ := id
