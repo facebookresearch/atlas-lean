@@ -20,14 +20,6 @@ $$
 \mu(t)=\frac{p(t)}{K+p(t)}\,r(t).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Domain, as in the source.* The source's S3 Text (Section S3.1) takes the state space $\Omega=\mathbb R_+^*\times(0,1)$ and the admissible controls $\mathcal U=\{\alpha:\mathbb R\to[0,1]\mid\alpha\text{ measurable}\}$. Only the restriction of $\alpha$ to $[0,\infty)$ enters the system, so the page states controls on $[0,\infty)$. Existence, uniqueness and invariance statements for solutions are not part of this page.
