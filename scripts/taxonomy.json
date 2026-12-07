@@ -2110,6 +2110,7 @@
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/GeodeticLatitudeWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
+  "WantedExt/EarthScience/LambertCylindricalEqualAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
