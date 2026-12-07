@@ -369,17 +369,39 @@ private lemma exists_window {C C' : ℝ} (hC : 0 < C) (hCC : C < C') :
       (mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hmn) (hC.trans hCC).le))
 
 /--
-**Erdős Problem 728 holds.** There is a real number $\delta > 0$ such that for every real number
-$\varepsilon$ with $0 < \varepsilon < \delta$ and all real numbers $C > 0$ and $C' > C$, there are
-natural numbers $a$, $b$ and $n \ge 1$ with $a > \varepsilon n$, $b > \varepsilon n$,
-$a! \, b! \mid n! \, (a + b - n)!$ and $n + C \log n < a + b < n + C' \log n$.
+**A disambiguated form of Erdős Problem 728, as a statement.** The statement that there is a real
+number $\delta > 0$ such that for every real number $\varepsilon$ with $0 < \varepsilon < \delta$
+and all real numbers $C > 0$ and $C' > C$, there are natural numbers $a$, $b$ and $n \ge 1$ with
+$a > \varepsilon n$, $b > \varepsilon n$, $a! \, b! \mid n! \, (a + b - n)!$ and
+$n + C \log n < a + b < n + C' \log n$.
 
-The statement was resolved in the affirmative by Barreto and ChatGPT-5.2.
+erdosproblems.com/728 poses: "Let $C>0$ and $\epsilon>0$ be sufficiently small. Are there infinitely
+many integers $a,b,n$ with $a\geq \epsilon n$ and $b\geq \epsilon n$ such that
+$a! b! \mid n!(a+b-n)!$ and $a+b>n+C\log n$?" It adds: "This problem is ambiguous, and there are a
+number of trivial solutions to the problem as written." The statement above, with $a + b$ in the
+window $n + C \log n < a + b < n + C' \log n$ for every $C' > C$, is our disambiguation.
 
-Source: N.
-Sothanaphan, Resolution of Erdős Problem #728: a writeup of Aristotle's Lean proof,
-arXiv:2601.07421 (2026), https://arxiv.org/abs/2601.07421. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem728`.
+The page also writes: "Barreto and ChatGPT-5.2 have proved that, for any $0<C_1<C_2$, there are
+infinitely many $a,b,n$ with $b=n/2$, $a=n/2+O(\log n)$, and $C_1\log n< a+b-n< C_2\log n$ such that
+$a!b!\mid n!(a+b-n)!$." Sothanaphan's unrefereed writeup (arXiv:2601.07421v5, 26 January 2026) says
+in its abstract that the system resolving the problem "is a combination of GPT-5.2 Pro by OpenAI and
+Aristotle by Harmonic, operated by Kevin Barreto" and that "The final result of the system is a
+formal proof written in Lean", and states: "For any constants $0<C_1<C_2$ and
+$0 < \varepsilon < 1/2$ there exist infinitely many triples $(a,b,n)\in\mathbb N^3$ with
+$\varepsilon n \le a,b \le (1-\varepsilon)n$ such that $a!\,b!\mid n!\,(a+b-n)!$ and
+$C_1\log n < a+b-n < C_2\log n$."
+
+The erdosproblems database (`data/problems.yaml` at commit 316743ec, 7 December 2026, lines
+13719–13737) lists Problem 728 with the status "proved (Lean)" (last updated 5 January 2026); its
+`CONTRIBUTING.md` at that commit defines "proved" as "the problem has been solved in the
+affirmative" and "Lean" as "a solution has been formalized in Lean".
+
+Source: https://www.erdosproblems.com/latex/728 (live page, read 7 December 2026); the erdosproblems
+database, `data/problems.yaml` (lines 13719–13737) and `CONTRIBUTING.md` at commit
+316743ec72c7aabac8770f0702901bdfb0edb454 (7 December 2026),
+https://github.com/teorth/erdosproblems/blob/316743ec72c7aabac8770f0702901bdfb0edb454/data/problems.yaml#L13719-L13737;
+N. Sothanaphan, Resolution of Erdős Problem #728: a writeup of Aristotle's Lean proof,
+arXiv:2601.07421v5 (26 January 2026, unrefereed), https://arxiv.org/abs/2601.07421v5.
 -/
 theorem conjecture_holds : conjecture := by
   unfold conjecture
