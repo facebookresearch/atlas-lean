@@ -2,7 +2,13 @@
 
 Isoform identification and quantification from RNA-seq can be posed on a splicing graph as the choice of source-to-sink paths with expression levels whose summed coverage best matches the observed exon and junction coverages under convex penalties. That problem reduces to a convex-cost minimum-cost flow on an auxiliary "offset" network, so it is solvable in polynomial time, and every path decomposition of the resulting flow is optimal.
 
-- [Transcript expression cover as a convex min-cost flow](transcript-expression-cover-as-a-convex-min-cost-flow.md)
+- [Node splitting reduces UTEC to UTEJC](node-splitting-reduces-utec-to-utejc.md)
+- [Offset network supplies sum to zero](offset-network-supplies-sum-to-zero.md)
+- [Min-cost offset flows solve UTEJC](min-cost-offset-flows-solve-utejc.md)
+- [UTEC is solvable in polynomial time](utec-is-solvable-in-polynomial-time.md)
+- [Decomposing a DAG flow into at most |E| paths](decomposing-a-dag-flow-into-at-most-e-paths.md)
+- [Minimum flow decomposition is strongly NP-hard](minimum-flow-decomposition-is-strongly-np-hard.md)
+- [Flow decomposition into at most |E|-|V|+|S|+|T| paths](flow-decomposition-into-at-most-e-v-s-t-paths.md)
 - [Splicing-graph transcript assembly](splicing-graph-transcript-assembly/README.md)
 - [Minimum flow decomposition in graphs with cycles](minimum-flow-decomposition-in-graphs-with-cycles/README.md)
 - [Excess of an edge multiset at a node](excess.md)
