@@ -7,9 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AIM-COMBINATORICS-0172`, Sullivan Conjecture6.7.
-Sullivan arXiv:math/0605646v1, printed p.7; finite/simple and exact-distance
-neighborhood conventions p.1. See entry-relative SourceAudit.
+Sullivan, Conjecture 6.7.
+Sullivan, arXiv:math/0605646v1, uses finite simple digraphs and exact-distance neighborhoods.
 -/
 module
 
@@ -20,9 +19,12 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.SullivanMinimumNeighborhoodWanted
 
-/-- Every finite nonempty simple digraph without loops or digons has a vertex
-whose first and exact second out-neighborhoods together have size at least
-twice the smaller of its first in- and out-neighborhoods. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-COMBINATORICS-0172`), CC BY 4.0. -/
+
+/-- Sullivan's minimum-neighborhood conjecture: every finite nonempty simple digraph without
+loops or digons has a vertex whose first and exact second out-neighborhoods together have size at
+least twice the smaller of its first in- and out-neighborhoods. -/
 noncomputable def conjecture : Prop :=
   ∀ (V : Type*) [Finite V] [Nonempty V] (G : Digraph V),
     Digraph.SecondNeighborhood.IsOriented G →
@@ -31,25 +33,26 @@ noncomputable def conjecture : Prop :=
         (Digraph.SecondNeighborhood.secondOutNeighborhood G v).ncard +
           (Digraph.SecondNeighborhood.outNeighborhood G v).ncard
 
--- Carried source audit `AIM-COMBINATORICS-0172` (see the Moved/ record).
-
 /--
-Claimed to hold (unrefereed): Lean target: every finite nonempty oriented digraph (V : Type u) has v with
-2*min(|N-(v)|,|N+(v)|) <= |N++(v)|+|N+(v)|. It follows from Seymour's second neighbourhood
-conjecture: at a vertex with |N+(v)| <= |N++(v)|, 2*min(in,out) <= 2*out <= second+out.
-Seymour's conjecture is claimed to be proved (unrefereed OpenAI manuscript, 2026-09-23;
-independent short proof claimed by Bourneuf-Charbit-Coulomb-Thomasse, arXiv:2611.32872, preprint). The implication
-Seymour's second-neighbourhood statement -> SullivanMinimumNeighborhood.conjecture.{u} is
-kernel-checked in Lean 4.35.0 against the patched modules, including the universe transfer
-(Seymour is stated for V : Type, Sullivan for V : Type u; finite V is transported to Fin n). The
-entry's own status summary already notes the inequality is claimed to hold at any Seymour vertex. Polarity
-is claimed to hold. This records external mathematics; no external Lean proof was replayed or imported by
-this migration. Source: OpenAI, "A proof of Seymour's second-neighborhood conjecture",
-model-generated manuscript (September 23, 2026), openai/math commit adc7f1241b,
-https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026/paper.pdf;
-R. Bourneuf, P. Charbit, S. Coulomb, S. Thomasse, A short proof of Seymour's Second Neighborhood
-Conjecture, arXiv:2611.32872, https://arxiv.org/abs/2611.32872. Moved from
-`OpenConjectures/Combinatorics/SullivanMinimumNeighborhood`.
+`conjecture` in full, as a statement: every finite nonempty oriented digraph has a vertex `v` with
+`2 * min |N⁻(v)| |N⁺(v)| ≤ |N⁺⁺(v)| + |N⁺(v)|`, where `N⁻(v)` and `N⁺(v)` are the in- and
+out-neighborhoods of `v` and `N⁺⁺(v)` is its exact second out-neighborhood.
+
+Sullivan's AIM workshop summary (2006, arXiv:math/0605646v1, §6.1.3, "Other Conjectures Inspired by
+(or related to) Conjecture 6.1"; unrefereed) states it as Conjecture 6.7. OpenAI's manuscript "A
+proof of Seymour's second-neighborhood conjecture" (23 September 2026, released in the openai/math
+repository, unrefereed) writes in its abstract: "This resolves Seymour's second neighborhood
+conjecture positively." The preprint of Bourneuf, Charbit, Coulomb and Thomassé (arXiv:2611.32872,
+November 2026, unrefereed) writes in its abstract: "We give a short alternative proof of Seymour's
+Second Neighborhood Conjecture, recently proved by OpenAI."
+
+Source: B. D. Sullivan, A summary of problems and results related to the Caccetta–Häggkvist
+conjecture, arXiv:math/0605646v1 (2006), §6.1.3, Conjecture 6.7; OpenAI, A proof of Seymour's
+second-neighborhood conjecture (manuscript, 23 September 2026), abstract, openai/math commit
+231fff3d84,
+https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026/paper.pdf;
+R. Bourneuf, P. Charbit, S. Coulomb and S. Thomassé, A short proof of Seymour's Second Neighborhood
+Conjecture, arXiv:2611.32872 (2026), abstract.
 -/
 public theorem_wanted conjecture_holds : conjecture
 

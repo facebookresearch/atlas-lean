@@ -19,3 +19,7 @@
 - [Vertex Set Deficiency](vertex-set-deficiency.md)
 - [Tutte Deficiency](tutte-deficiency.md)
 - [Tutte deficiency properties](tutte-deficiency-properties.md)
+- [Matching Weight](matching-weight.md)
+- [Is Approximate Maximum Weight Matching](is-approximate-maximum-weight-matching.md)
+- [Is Approximate Maximum Matching](is-approximate-maximum-matching.md)
+- [Bounded integer weights and exactness of sufficiently accurate approximations](integer-weight-approximation-is-optimal.md)
