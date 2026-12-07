@@ -55,9 +55,17 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
     ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- For degrees `p` and `q`, a projected shuffle–Alexander–Whitney term at cut `r` for a
-`(p, q)` shuffle `s` vanishes if `r` is not the cut at `p` or `s` is not the block shuffle.
-This statement does not assert the value of the block term at the cut at `p`. -/
+/-- Let `X` and `Y` be simplicial objects in a preadditive monoidal category whose tensor is
+additive in each variable. Assume their alternating face-map complexes admit a tensor
+(`HomologicalComplex.HasTensor`). For natural degrees `p` and `q`, a `(p, q)` shuffle `s`, and a
+cut `0 ≤ r ≤ p + q`, consider the shuffle–Alexander–Whitney term with Dold–Kan normalisation:
+apply the tensor of the `PInfty` projectors in input degrees `p` and `q`, then the shuffle and
+the Alexander–Whitney cut, then the tensor of the `PInfty` projectors on the output complex in
+total degree `p + q`. This projected term is zero if `r ≠ p` or `s ≠ Shuffle.blockShuffle p q`.
+No value is asserted at the distinguished pair.
+
+This is the existing ATLAS bidegree vanishing computation: away from that pair, one component
+simplex map is non-monic, so its degenerate contribution is killed by the target projector. -/
 public theorem ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
   let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
   ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
