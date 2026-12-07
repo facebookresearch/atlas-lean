@@ -7,6 +7,7 @@
 - [The Mendelian offspring law puts no mass outside 0 ≤ x ≤ 2](mendel-law-compl-icc.md)
 - [Diploid parental counts give a probability measure](is-probability-measure-mendel-law.md)
 - [Integrals against the Mendelian offspring law](integral-mendel-law.md)
+- [Epistatic modifications of the dihybrid ratio](epistatic-modifications-of-the-dihybrid-ratio.md)
 - [Per-locus segregation variance](variance-mendel-law.md)
 - [Berry–Esseen bound for Mendelian draws](abs-mendelian-segregation-cdf-sub-le.md)
 - [Berry–Esseen bound for Mendelian draws, explicit variance form](abs-mendelian-segregation-cdf-sub-le-of.md)
