@@ -1,3 +1,4 @@
 # Additive Interaction eq four Risks
 
-The four-risk expansion of the marker-first additive interaction contrast.
+For an admissible law `p`, `additiveInteraction p = r₁₁ - r₁₀ - r₀₁ + r₀₀`, where
+`r_ge = P(Y = 1 | G = g, E = e)` has the marker index first.
