@@ -80,25 +80,8 @@ private theorem prod_le_prod_small_primes (s : Finset ℕ)
         (p : ℚ) ^ 2 / (p ^ 2 - 1) := by
   set v : Finset ℕ := {3, 5, 7, 11, 13, 17, 19} with hv
   have hvcard : v.card = 7 := by rw [hv]; decide
-  have hunion : ∀ a b : Finset ℕ, a \ b ∪ a ∩ b = a := by
-    intro a b
-    ext x
-    simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_inter]
-    tauto
-  have hdisj : ∀ a b : Finset ℕ, Disjoint (a \ b) (a ∩ b) := by
-    intro a b
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    simp only [Finset.mem_sdiff, Finset.mem_inter] at hx1 hx2
-    tauto
-  have e1 : (s \ v).card + (s ∩ v).card = s.card := by
-    have h := congrArg Finset.card (hunion s v)
-    rwa [Finset.card_union_of_disjoint (hdisj s v)] at h
-  have e2 : (v \ s).card + (v ∩ s).card = v.card := by
-    have h := congrArg Finset.card (hunion v s)
-    rwa [Finset.card_union_of_disjoint (hdisj v s)] at h
-  have e3 : (s ∩ v).card = (v ∩ s).card := by rw [Finset.inter_comm]
-  have hcarddiff : (s \ v).card ≤ (v \ s).card := by omega
+  have hcarddiff : (s \ v).card ≤ (v \ s).card :=
+    Finset.card_sdiff_le_card_sdiff_iff.mpr (by simpa only [hvcard] using hcard)
   have hleft : ∏ q ∈ s \ v, (q : ℚ) ^ 2 / (q ^ 2 - 1) ≤
       ((23 : ℚ) ^ 2 / ((23 : ℚ) ^ 2 - 1)) ^ (s \ v).card := by
     rw [← Finset.prod_const]
@@ -141,18 +124,15 @@ private theorem prod_le_prod_small_primes (s : Finset ℕ)
     exact le_of_lt (sq_div_sub_one_pos ((hsprime p hps).two_le))
   have hdecomp_s : ∏ p ∈ s, (p : ℚ) ^ 2 / (p ^ 2 - 1) =
       (∏ p ∈ s ∩ v, (p : ℚ) ^ 2 / (p ^ 2 - 1)) *
-        ∏ q ∈ s \ v, (q : ℚ) ^ 2 / (q ^ 2 - 1) := by
-    have h := Finset.prod_union (f := fun p : ℕ => (p : ℚ) ^ 2 / (p ^ 2 - 1))
-      (hdisj s v)
-    rw [hunion s v] at h
-    rw [h, mul_comm]
+        ∏ q ∈ s \ v, (q : ℚ) ^ 2 / (q ^ 2 - 1) :=
+    (Finset.prod_inter_mul_prod_sdiff s v
+      (fun p : ℕ => (p : ℚ) ^ 2 / (p ^ 2 - 1))).symm
   have hdecomp_v : ∏ p ∈ v, (p : ℚ) ^ 2 / (p ^ 2 - 1) =
       (∏ p ∈ s ∩ v, (p : ℚ) ^ 2 / (p ^ 2 - 1)) *
         ∏ r ∈ v \ s, (r : ℚ) ^ 2 / (r ^ 2 - 1) := by
-    have h := Finset.prod_union (f := fun p : ℕ => (p : ℚ) ^ 2 / (p ^ 2 - 1))
-      (hdisj v s)
-    rw [hunion v s, Finset.inter_comm v s] at h
-    rw [h, mul_comm]
+    rw [Finset.inter_comm s v]
+    exact (Finset.prod_inter_mul_prod_sdiff v s
+      (fun p : ℕ => (p : ℚ) ^ 2 / (p ^ 2 - 1))).symm
   rw [hdecomp_s, hdecomp_v]
   exact mul_le_mul_of_nonneg_left hkey hA0
 
@@ -230,38 +210,21 @@ public theorem eight_le_card_primeFactors_of_isSZumkeller_odd (n : ℕ)
     exact Nat.nonempty_properDivisors.mp (hneA.mono hA)
   have hn1 : n ≠ 1 := by omega
   have hn0 : n ≠ 0 := by omega
+  have hsodd : ∀ p ∈ n.primeFactors, Odd p := by
+    intro p hp
+    obtain ⟨k, hk⟩ := Nat.dvd_of_mem_primeFactors hp
+    rw [hk] at ho
+    exact Nat.Odd.of_mul_left ho
   have hminfac : n.minFac = 3 := by
     have hprime := Nat.minFac_prime hn1
     have hle : n.minFac ≤ 3 := Nat.minFac_le_of_dvd (by norm_num) h3
-    have hodd : Odd n.minFac := by
-      rcases hprime.eq_two_or_odd with h2eq | hmod
-      · exfalso
-        have hdvd2 : 2 ∣ n := by
-          rw [← h2eq]
-          exact Nat.minFac_dvd n
-        have heven : Even n := even_iff_two_dvd.mpr hdvd2
-        rw [Nat.even_iff] at heven
-        rw [Nat.odd_iff] at ho
-        omega
-      · exact Nat.odd_iff.mpr hmod
+    have hodd : Odd n.minFac :=
+      hsodd n.minFac (Nat.mem_primeFactors.mpr ⟨hprime, Nat.minFac_dvd n, hn0⟩)
     have hge : 3 ≤ n.minFac := by
       have h2 := hprime.two_le
       obtain ⟨k, hk⟩ := hodd
       omega
     omega
-  have hsodd : ∀ p ∈ n.primeFactors, Odd p := by
-    intro p hp
-    have hpp := Nat.prime_of_mem_primeFactors hp
-    rcases hpp.eq_two_or_odd with h2eq | hmod
-    · exfalso
-      have hdvd2 : 2 ∣ n := by
-        rw [← h2eq]
-        exact Nat.dvd_of_mem_primeFactors hp
-      have heven : Even n := even_iff_two_dvd.mpr hdvd2
-      rw [Nat.even_iff] at heven
-      rw [Nat.odd_iff] at ho
-      omega
-    · exact Nat.odd_iff.mpr hmod
   have hup := (sigma_two_prod_formulas n hn0).2.2 hn01
   have hlow := one_add_le_sigma_div n h hn1
   rw [hminfac] at hlow

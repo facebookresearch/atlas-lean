@@ -90,27 +90,34 @@ private theorem ec17t03_profit_high {c : ℝ} {D : ℝ → ℝ} {p : Fin 2 → �
   unfold bertrandProfit bertrandQuantity
   rw [ite_eq_right hnotlt, ite_eq_right hne, mul_zero]
 
+/-- Profit of firm `i` after it deviates unilaterally to the price `t`, written in terms of `t`
+and the unchanged rival price `p i.rev`. -/
+private theorem ec17t03_profit_update {c : ℝ} {D : ℝ → ℝ} {p : Fin 2 → ℝ} {i : Fin 2} {t : ℝ} :
+    bertrandProfit c D (Function.update p i t) i
+      = (t - c) * (if t < p i.rev then D t else if t = p i.rev then D t / 2 else 0) := by
+  unfold bertrandProfit bertrandQuantity
+  rw [Function.update_self, Function.update_of_ne (ec17t03_rev_ne i)]
+
 private theorem ec17t03_deviate_above {c : ℝ} {D : ℝ → ℝ} {p : Fin 2 → ℝ} {i : Fin 2} :
     bertrandProfit c D (Function.update p i (p i.rev + 1)) i = 0 := by
-  have hq_i : Function.update p i (p i.rev + 1) i = p i.rev + 1 :=
-    Function.update_self _ _ _
-  have hq_r : Function.update p i (p i.rev + 1) i.rev = p i.rev :=
-    Function.update_of_ne (ec17t03_rev_ne i) _ _
-  have hgt : Function.update p i (p i.rev + 1) i.rev
-      < Function.update p i (p i.rev + 1) i := by
-    rw [hq_i, hq_r]; linarith
-  exact ec17t03_profit_high hgt
+  have hgt : p i.rev < p i.rev + 1 := lt_add_one (p i.rev)
+  rw [ec17t03_profit_update, ite_eq_right (lt_asymm hgt), ite_eq_right (ne_of_gt hgt), mul_zero]
+
+/-- A firm earning strictly negative profit at `p` can profitably deviate (to a price above its
+rival's), so `p` is not a Bertrand equilibrium. -/
+private theorem ec17t03_not_nash_of_neg_profit {c : ℝ} {D : ℝ → ℝ} {p : Fin 2 → ℝ} {i : Fin 2}
+    (hneg : bertrandProfit c D p i < 0) : ¬ IsBertrandNash c D p := by
+  intro hNash
+  have hdev := hNash i (p i.rev + 1)
+  rw [ec17t03_deviate_above] at hdev
+  linarith
 
 private theorem ec17t03_not_nash_below {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ x, 0 < D x)
     {p : Fin 2 → ℝ} {i : Fin 2} (hlt : p i < p i.rev) (hbelow : p i < c) :
     ¬ IsBertrandNash c D p := by
-  intro hNash
-  have hcur_neg : bertrandProfit c D p i < 0 := by
-    rw [ec17t03_profit_low hlt]
-    exact mul_neg_of_neg_of_pos (by linarith) (hpos _)
-  have hdev := hNash i (p i.rev + 1)
-  rw [ec17t03_deviate_above] at hdev
-  linarith
+  apply ec17t03_not_nash_of_neg_profit (i := i)
+  rw [ec17t03_profit_low hlt]
+  exact mul_neg_of_neg_of_pos (by linarith) (hpos _)
 
 private theorem ec17t03_not_nash_at_low {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ x, 0 < D x)
     {p : Fin 2 → ℝ} {i : Fin 2} (hlt : p i < p i.rev) (heq : p i = c) :
@@ -122,15 +129,8 @@ private theorem ec17t03_not_nash_at_low {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ 
   have hmid_lt : (c + p i.rev) / 2 < p i.rev := by linarith
   have hmid_gt : c < (c + p i.rev) / 2 := by linarith
   have hdev := hNash i ((c + p i.rev) / 2)
-  have hq_i : Function.update p i ((c + p i.rev) / 2) i = (c + p i.rev) / 2 :=
-    Function.update_self _ _ _
-  have hq_r : Function.update p i ((c + p i.rev) / 2) i.rev = p i.rev :=
-    Function.update_of_ne (ec17t03_rev_ne i) _ _
-  have hlt' : Function.update p i ((c + p i.rev) / 2) i
-      < Function.update p i ((c + p i.rev) / 2) i.rev := by
-    rw [hq_i, hq_r]; exact hmid_lt
   have hdev_pos : 0 < bertrandProfit c D (Function.update p i ((c + p i.rev) / 2)) i := by
-    rw [ec17t03_profit_low hlt', hq_i]
+    rw [ec17t03_profit_update, ite_eq_left hmid_lt]
     exact mul_pos (by linarith) (hpos _)
   linarith
 
@@ -143,27 +143,17 @@ private theorem ec17t03_not_nash_high_match {c : ℝ} {D : ℝ → ℝ} (hpos : 
     have hgt : p i.rev.rev < p i.rev := by rw [hrev]; exact hlt
     exact ec17t03_profit_high hgt
   have hdev := hNash i.rev (p i)
-  have hq_j : Function.update p i.rev (p i) i.rev = p i := Function.update_self _ _ _
-  have hq_r : Function.update p i.rev (p i) i.rev.rev = p i.rev.rev :=
-    Function.update_of_ne (by rw [hrev]; exact Ne.symm (ec17t03_rev_ne i)) _ _
-  have htie : Function.update p i.rev (p i) i.rev
-      = Function.update p i.rev (p i) i.rev.rev := by
-    rw [hq_j, hq_r, hrev]
   have hdev_pos : 0 < bertrandProfit c D (Function.update p i.rev (p i)) i.rev := by
-    rw [ec17t03_profit_tie htie, hq_j]
+    rw [ec17t03_profit_update, hrev, ite_eq_right (lt_irrefl (p i)), ite_eq_left rfl]
     exact mul_pos (by linarith) (by linarith [hpos (p i)])
   linarith
 
 private theorem ec17t03_not_nash_tie_below {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ x, 0 < D x)
     {p : Fin 2 → ℝ} {i : Fin 2} (htie : p i = p i.rev) (hbelow : p i < c) :
     ¬ IsBertrandNash c D p := by
-  intro hNash
-  have hcur_neg : bertrandProfit c D p i < 0 := by
-    rw [ec17t03_profit_tie htie]
-    exact mul_neg_of_neg_of_pos (by linarith) (by linarith [hpos (p i)])
-  have hdev := hNash i (p i.rev + 1)
-  rw [ec17t03_deviate_above] at hdev
-  linarith
+  apply ec17t03_not_nash_of_neg_profit (i := i)
+  rw [ec17t03_profit_tie htie]
+  exact mul_neg_of_neg_of_pos (by linarith) (by linarith [hpos (p i)])
 
 private theorem ec17t03_not_nash_tie_above {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ x, 0 < D x)
     (hanti : Antitone D) {p : Fin 2 → ℝ} {i : Fin 2}
@@ -175,15 +165,10 @@ private theorem ec17t03_not_nash_tie_above {c : ℝ} {D : ℝ → ℝ} (hpos : �
   have hle : t ≤ p i := le_of_lt htp
   have hD : D (p i) ≤ D t := hanti hle
   have hdev := hNash i t
-  have hq_i : Function.update p i t i = t := Function.update_self _ _ _
-  have hq_r : Function.update p i t i.rev = p i.rev :=
-    Function.update_of_ne (ec17t03_rev_ne i) _ _
-  have hlt' : Function.update p i t i < Function.update p i t i.rev := by
-    rw [hq_i, hq_r, ← htie]; exact htp
   have hcur : bertrandProfit c D p i = (p i - c) * (D (p i) / 2) :=
     ec17t03_profit_tie htie
   have hdev_eq : bertrandProfit c D (Function.update p i t) i = (t - c) * D t := by
-    rw [ec17t03_profit_low hlt', hq_i]
+    rw [ec17t03_profit_update, ite_eq_left (htie ▸ htp)]
   have hk : 0 < (p i - c) / 2 := by linarith
   have htc : (p i - c) / 2 < t - c := by linarith
   have h1 : ((p i - c) / 2) * D t < (t - c) * D t :=
@@ -207,28 +192,12 @@ theorem isBertrandNash_marginalCost {c : ℝ} {D : ℝ → ℝ} (hD : ∀ x, 0 �
   have hcur0 : bertrandProfit c D (fun _ => c) i = 0 := by
     have htie : (fun _ => c) i = (fun _ => c) i.rev := rfl
     rw [ec17t03_profit_tie (p := fun _ => c) (i := i) htie, sub_self, zero_mul]
-  rw [hcur0]
-  have hq_i : Function.update (fun _ => c) i t i = t := Function.update_self _ _ _
-  have hq_r : Function.update (fun _ => c) i t i.rev = (fun _ => c) i.rev :=
-    Function.update_of_ne (ec17t03_rev_ne i) _ _
+  rw [hcur0, ec17t03_profit_update]
   rcases lt_trichotomy t c with htc | htc | htc
-  · have hlt' : Function.update (fun _ => c) i t i
-        < Function.update (fun _ => c) i t i.rev := by
-      rw [hq_i, hq_r]; exact htc
-    rw [ec17t03_profit_low hlt', hq_i]
+  · rw [ite_eq_left htc]
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (hD t)
-  · have htie' : Function.update (fun _ => c) i t i
-        = Function.update (fun _ => c) i t i.rev := by
-      rw [hq_i, hq_r]; exact htc
-    have hdev0 : bertrandProfit c D (Function.update (fun _ => c) i t) i = 0 := by
-      rw [ec17t03_profit_tie htie', hq_i, htc, sub_self, zero_mul]
-    linarith
-  · have hgt' : Function.update (fun _ => c) i t i.rev
-        < Function.update (fun _ => c) i t i := by
-      rw [hq_i, hq_r]; exact htc
-    have hdev0 : bertrandProfit c D (Function.update (fun _ => c) i t) i = 0 :=
-      ec17t03_profit_high hgt'
-    linarith
+  · rw [htc, sub_self, zero_mul]
+  · rw [ite_eq_right (lt_asymm htc), ite_eq_right (ne_of_gt htc), mul_zero]
 
 /-- Bertrand paradox: with equal marginal costs, the tie-splitting rule, no capacity limits,
 and positive nonincreasing demand, a price profile is a Bertrand equilibrium exactly when
@@ -240,22 +209,21 @@ theorem isBertrandNash_iff {c : ℝ} {D : ℝ → ℝ} (hpos : ∀ x, 0 < D x) (
   · intro hNash
     have hr0 : (0 : Fin 2).rev = 1 := ec17t03_rev_zero
     have hr1 : (1 : Fin 2).rev = 0 := ec17t03_rev_one
-    rcases lt_trichotomy (p 0) (p 1) with h01 | h01 | h01
-    · have hlt0 : p (0 : Fin 2) < p (0 : Fin 2).rev := by rwa [hr0]
-      rcases lt_trichotomy (p 0) c with h0c | h0c | h0c
-      · exact absurd hNash (ec17t03_not_nash_below hpos hlt0 h0c)
-      · exact absurd hNash (ec17t03_not_nash_at_low hpos hlt0 h0c)
-      · exact absurd hNash (ec17t03_not_nash_high_match hpos hlt0 h0c)
-    · have htie0 : p (0 : Fin 2) = p (0 : Fin 2).rev := by rwa [hr0]
+    by_cases hlt : ∃ i : Fin 2, p i < p i.rev
+    · obtain ⟨i, hlti⟩ := hlt
+      rcases lt_trichotomy (p i) c with hic | hic | hic
+      · exact absurd hNash (ec17t03_not_nash_below hpos hlti hic)
+      · exact absurd hNash (ec17t03_not_nash_at_low hpos hlti hic)
+      · exact absurd hNash (ec17t03_not_nash_high_match hpos hlti hic)
+    · push Not at hlt
+      have h10 : p 1 ≤ p 0 := by simpa [hr0] using hlt 0
+      have h01 : p 0 ≤ p 1 := by simpa [hr1] using hlt 1
+      have htie : p 0 = p 1 := le_antisymm h01 h10
+      have htie0 : p (0 : Fin 2) = p (0 : Fin 2).rev := by rwa [hr0]
       rcases lt_trichotomy (p 0) c with h0c | h0c | h0c
       · exact absurd hNash (ec17t03_not_nash_tie_below hpos htie0 h0c)
-      · exact ec17t03_eq_of_both_cost h0c (h01.symm.trans h0c)
+      · exact ec17t03_eq_of_both_cost h0c (htie.symm.trans h0c)
       · exact absurd hNash (ec17t03_not_nash_tie_above hpos hanti htie0 h0c)
-    · have hlt1 : p (1 : Fin 2) < p (1 : Fin 2).rev := by rwa [hr1]
-      rcases lt_trichotomy (p 1) c with h1c | h1c | h1c
-      · exact absurd hNash (ec17t03_not_nash_below hpos hlt1 h1c)
-      · exact absurd hNash (ec17t03_not_nash_at_low hpos hlt1 h1c)
-      · exact absurd hNash (ec17t03_not_nash_high_match hpos hlt1 h1c)
   · intro hpc
     rw [hpc]
     exact isBertrandNash_marginalCost (fun x => le_of_lt (hpos x))

@@ -21,10 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.FunctionalDependencies
-public import WantedExt.Complexity.NPComplete.PrimeAttributeNameWanted
+public import CSLibExt.Complexity.NPComplete.ThirdNormalFormTestDefs
 
 @[expose] public section
 
@@ -73,33 +70,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number `n` of attribute names (`U = Fin n`) and the functional
-dependencies `F` as pairs of lists of names. -/
-abbrev ThirdNormalFormTestInstance := ℕ × List (List ℕ × List ℕ)
-
-/-- Third normal form of the scheme `⟨Fin n, F⟩`: every nontrivial derivable dependency
-`X → {a}` (`a ∉ X`) has `X` a superkey or `a` in some key. -/
-def IsThirdNormalForm (n : ℕ) (F : Finset (Cslib.Databases.FD (Fin n))) : Prop :=
-  ∀ (X : Finset (Fin n)) (a : Fin n), a ∉ X → Cslib.Databases.Derives F ⟨X, {a}⟩ →
-    Cslib.Databases.IsSuperkey F X ∨ ∃ K, Cslib.Databases.IsCandidateKey F K ∧ a ∈ K
-
-/-- Well-formedness of an instance: every dependency is a pair of subsets of `U`. -/
-def WellFormed (i : ThirdNormalFormTestInstance) : Prop :=
-  ∀ p ∈ i.2, (∀ a ∈ p.1, a < i.1) ∧ ∀ a ∈ p.2, a < i.1
-
-/-- The scheme `⟨U, F⟩` is in third normal form. -/
-def ThirdNormalFormTestFeasible (i : ThirdNormalFormTestInstance) : Prop :=
-  IsThirdNormalForm i.1 (deps i.1 i.2)
-
-open Classical in
-/-- THIRD NORMAL FORM TEST as a decision problem over bitstrings. -/
-noncomputable def thirdNormalFormTestDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThirdNormalFormTestInstance) x with
-  | some i => decide (WellFormed i ∧ ThirdNormalFormTestFeasible i)
-  | none => false
 
 /-- **THIRD NORMAL FORM TEST belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

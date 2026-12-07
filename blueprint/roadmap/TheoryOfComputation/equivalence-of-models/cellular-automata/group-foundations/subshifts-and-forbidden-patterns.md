@@ -18,12 +18,14 @@ The construction of a subshift from an arbitrary family of forbidden patterns is
 A subshift is *of finite type* when it is $X(P)$ for finite $P$. The golden mean subshift, forbidding $11$ on
 $\{0,1\}$, and the Ledrappier subshift are examples.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subshifts over monoids and groups](subshifts-on-groups.md)
 - [Finite patterns and cylinders](finite-patterns-and-cylinders.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 

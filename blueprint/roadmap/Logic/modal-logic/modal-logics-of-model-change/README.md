@@ -2,6 +2,7 @@
 
 Modal logics with operators that delete points or change links of a model, such as stepwise removal, and the complexity of their satisfiability problems.
 
+- [MLSR satisfaction and satisfiability](mlsr-semantics.md)
 - [Modal logic of stepwise removal](modal-logic-of-stepwise-removal.md)
 - [Satisfiability of stepwise removal logic is undecidable](satisfiability-of-stepwise-removal-logic-is.md)
 - [Arrow update logic and arbitrary arrow update logic](arrow-update-logic-and-arbitrary-arrow-update.md)
@@ -23,7 +24,11 @@ Modal logics with operators that delete points or change links of a model, such 
 - [All Removals](all-removals.md)
 - [Difference](difference.md)
 - [Of Basic](of-basic-2.md)
+- [Embedding of the basic modal language at an index](of-basic-at.md)
 - [Of Kripke](of-kripke.md)
+- [Relational models with indexed accessibility relations](rel-model.md)
+- [Kripke models as constant-indexed relational models](of-kripke-2.md)
+- [Deletion submodel](delete-point.md)
 - [Satisfies In](satisfies-in.md)
 - [Satisfies](satisfies-2.md)
 - [Satisfiable](satisfiable-2.md)

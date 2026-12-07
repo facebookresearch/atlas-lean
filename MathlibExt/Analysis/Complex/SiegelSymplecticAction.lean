@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Complex.SiegelUpperHalfSpace
+public import MathlibExt.LinearAlgebra.Matrix.ComplexifiedQuadraticForm
 
 /-!
 # The action of the symplectic group on the Siegel upper half space
@@ -55,23 +56,14 @@ section QuadraticForm
 
 variable {n : Type*} [Fintype n]
 
-/-- For a real square matrix `Y` and a complex vector `v = x + i y`, the real part of
-`v^* Y v` is `ᵗx Y x + ᵗy Y y`. -/
-theorem re_star_dotProduct_map_ofReal_mulVec (Y : Matrix n n ℝ) (v : n → ℂ) :
-    (star v ⬝ᵥ Y.map ((↑) : ℝ → ℂ) *ᵥ v).re =
-      (fun i ↦ (v i).re) ⬝ᵥ Y *ᵥ (fun i ↦ (v i).re) +
-        (fun i ↦ (v i).im) ⬝ᵥ Y *ᵥ (fun i ↦ (v i).im) := by
-  simp only [dotProduct, mulVec, Finset.mul_sum, Complex.re_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.star_apply, Matrix.map_apply, Complex.mul_re, Complex.mul_im, Complex.star_def,
-    Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im]
-  ring
+@[deprecated (since := "2026-12-06")]
+alias re_star_dotProduct_map_ofReal_mulVec := Matrix.re_star_dotProduct_map_ofReal_mulVec
 
 /-- For a positive definite real matrix `Y` and a nonzero complex vector `v`,
 `Re(v^* Y v) > 0`. -/
 theorem re_star_dotProduct_map_ofReal_mulVec_pos {Y : Matrix n n ℝ} (hY : Y.PosDef)
     {v : n → ℂ} (hv : v ≠ 0) : 0 < (star v ⬝ᵥ Y.map ((↑) : ℝ → ℂ) *ᵥ v).re := by
-  rw [re_star_dotProduct_map_ofReal_mulVec]
+  rw [Matrix.re_star_dotProduct_map_ofReal_mulVec]
   have hpos := (posDef_iff_dotProduct_mulVec.mp hY).2
   have hnn := (posSemidef_iff_dotProduct_mulVec.mp hY.posSemidef).2
   simp only [star_trivial] at hpos hnn
@@ -101,23 +93,31 @@ theorem sub_conjTranspose_of_isSymm {Z : Matrix n n ℂ} (hZ : Z.IsSymm) :
 
 variable [Fintype n] [DecidableEq n] {a b c d τ : Matrix n n ℂ}
 
+/-- For any matrix `σ`, `σ (ᵗc a - ᵗa c) τ + σ (ᵗc b - ᵗa d) + (ᵗd a - ᵗb c) τ + (ᵗd b - ᵗb d)`
+equals `τ - σ` when `ᵗa c = ᵗc a`, `ᵗb d = ᵗd b`, `ᵗa d - ᵗc b = 1`. -/
+private theorem denom_mul_num_sub_expand_eq (σ : Matrix n n ℂ) (h₁ : aᵀ * c = cᵀ * a)
+    (h₂ : bᵀ * d = dᵀ * b) (h₃ : aᵀ * d - cᵀ * b = 1) :
+    σ * (cᵀ * a - aᵀ * c) * τ + σ * (cᵀ * b - aᵀ * d) + (dᵀ * a - bᵀ * c) * τ
+      + (dᵀ * b - bᵀ * d) = τ - σ := by
+  have h₃' : dᵀ * a - bᵀ * c = 1 := by
+    simpa [transpose_sub, transpose_mul] using congrArg transpose h₃
+  have h₃n : cᵀ * b - aᵀ * d = -1 := by rw [← neg_sub, h₃]
+  rw [h₁, sub_self, h₂, sub_self, h₃n, h₃']
+  noncomm_ring
+
 /-- `ᵗM A = ᵗA M` for `A = a τ + b`, `M = c τ + d`, when `τ` is symmetric and
 `ᵗa c = ᵗc a`, `ᵗb d = ᵗd b`, `ᵗa d - ᵗc b = 1`. -/
 private theorem transpose_denom_mul_num (hτ : τᵀ = τ) (h₁ : aᵀ * c = cᵀ * a)
     (h₂ : bᵀ * d = dᵀ * b) (h₃ : aᵀ * d - cᵀ * b = 1) :
     (c * τ + d)ᵀ * (a * τ + b) = (a * τ + b)ᵀ * (c * τ + d) := by
-  have h₃' : dᵀ * a - bᵀ * c = 1 := by
-    simpa [transpose_sub, transpose_mul] using congrArg transpose h₃
-  have h₃n : cᵀ * b - aᵀ * d = -1 := by rw [← neg_sub, h₃]
   rw [← sub_eq_zero]
   calc (c * τ + d)ᵀ * (a * τ + b) - (a * τ + b)ᵀ * (c * τ + d)
       = τ * (cᵀ * a - aᵀ * c) * τ + τ * (cᵀ * b - aᵀ * d) + (dᵀ * a - bᵀ * c) * τ
           + (dᵀ * b - bᵀ * d) := by
         rw [transpose_add, transpose_add, transpose_mul, transpose_mul, hτ]
         noncomm_ring
-    _ = 0 := by
-        rw [h₁, sub_self, h₂, sub_self, h₃n, h₃']
-        noncomm_ring
+    _ = τ - τ := denom_mul_num_sub_expand_eq τ h₁ h₂ h₃
+    _ = 0 := sub_self τ
 
 /-- `M^* A - A^* M = τ - τ^*` for `A = a τ + b`, `M = c τ + d`, when `a, b, c, d` are real and
 `ᵗa c = ᵗc a`, `ᵗb d = ᵗd b`, `ᵗa d - ᵗc b = 1`. -/
@@ -125,18 +125,13 @@ private theorem conjTranspose_denom_mul_num_sub (ha : aᴴ = aᵀ) (hb : bᴴ = 
     (hc : cᴴ = cᵀ) (hd : dᴴ = dᵀ) (h₁ : aᵀ * c = cᵀ * a) (h₂ : bᵀ * d = dᵀ * b)
     (h₃ : aᵀ * d - cᵀ * b = 1) :
     (c * τ + d)ᴴ * (a * τ + b) - (a * τ + b)ᴴ * (c * τ + d) = τ - τᴴ := by
-  have h₃' : dᵀ * a - bᵀ * c = 1 := by
-    simpa [transpose_sub, transpose_mul] using congrArg transpose h₃
-  have h₃n : cᵀ * b - aᵀ * d = -1 := by rw [← neg_sub, h₃]
   calc (c * τ + d)ᴴ * (a * τ + b) - (a * τ + b)ᴴ * (c * τ + d)
       = τᴴ * (cᵀ * a - aᵀ * c) * τ + τᴴ * (cᵀ * b - aᵀ * d) + (dᵀ * a - bᵀ * c) * τ
           + (dᵀ * b - bᵀ * d) := by
         rw [conjTranspose_add, conjTranspose_add, conjTranspose_mul, conjTranspose_mul, ha, hb,
           hc, hd]
         noncomm_ring
-    _ = τ - τᴴ := by
-        rw [h₁, sub_self, h₂, sub_self, h₃n, h₃']
-        noncomm_ring
+    _ = τ - τᴴ := denom_mul_num_sub_expand_eq τᴴ h₁ h₂ h₃
 
 end Algebra
 
@@ -276,7 +271,7 @@ theorem smul_mem_upperHalfSpace_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g 
     rw [hsymm.apply]
   set M := γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
   set xC : Fin g → ℂ := fun i ↦ (x i : ℂ) with hxC
-  have hre := re_star_dotProduct_map_ofReal_mulVec ((smul γ τ).map Complex.im) xC
+  have hre := Matrix.re_star_dotProduct_map_ofReal_mulVec ((smul γ τ).map Complex.im) xC
   simp only [hxC, Complex.ofReal_re, Complex.ofReal_im] at hre
   simp only [star_trivial]
   rw [show (fun _ : Fin g ↦ (0 : ℝ)) = 0 from rfl, mulVec_zero, dotProduct_zero, add_zero,
@@ -323,21 +318,14 @@ theorem mul_smul_eq_smul_smul (γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) �
   set b' := γ'.toBlocks₁₂.map (Int.cast : ℤ → ℂ)
   set c' := γ'.toBlocks₂₁.map (Int.cast : ℤ → ℂ)
   set d' := γ'.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
-  have e₁ : (a * a' + b * c') * τ + (a * b' + b * d') =
-      (a * ((a' * τ + b') * (c' * τ + d')⁻¹) + b) * (c' * τ + d') := by
-    calc (a * a' + b * c') * τ + (a * b' + b * d')
-        = a * ((a' * τ + b') * 1) + b * (c' * τ + d') := by noncomm_ring
-      _ = a * ((a' * τ + b') * ((c' * τ + d')⁻¹ * (c' * τ + d'))) + b * (c' * τ + d') := by
+  have e : ∀ x y : Matrix (Fin g) (Fin g) ℂ, (x * a' + y * c') * τ + (x * b' + y * d') =
+      (x * ((a' * τ + b') * (c' * τ + d')⁻¹) + y) * (c' * τ + d') := fun x y ↦ by
+    calc (x * a' + y * c') * τ + (x * b' + y * d')
+        = x * ((a' * τ + b') * 1) + y * (c' * τ + d') := by noncomm_ring
+      _ = x * ((a' * τ + b') * ((c' * τ + d')⁻¹ * (c' * τ + d'))) + y * (c' * τ + d') := by
           rw [nonsing_inv_mul _ hN]
       _ = _ := by noncomm_ring
-  have e₂ : (c * a' + d * c') * τ + (c * b' + d * d') =
-      (c * ((a' * τ + b') * (c' * τ + d')⁻¹) + d) * (c' * τ + d') := by
-    calc (c * a' + d * c') * τ + (c * b' + d * d')
-        = c * ((a' * τ + b') * 1) + d * (c' * τ + d') := by noncomm_ring
-      _ = c * ((a' * τ + b') * ((c' * τ + d')⁻¹ * (c' * τ + d'))) + d * (c' * τ + d') := by
-          rw [nonsing_inv_mul _ hN]
-      _ = _ := by noncomm_ring
-  rw [e₁, e₂, Matrix.mul_inv_rev, Matrix.mul_assoc, ← Matrix.mul_assoc (c' * τ + d'),
+  rw [e a b, e c d, Matrix.mul_inv_rev, Matrix.mul_assoc, ← Matrix.mul_assoc (c' * τ + d'),
     mul_nonsing_inv _ hN, Matrix.one_mul]
 
 /-- **The action of `Sp_{2g}(ℤ)` on `𝔖_g`**: `γ · τ = (α τ + β)(λ τ + μ)⁻¹`. -/

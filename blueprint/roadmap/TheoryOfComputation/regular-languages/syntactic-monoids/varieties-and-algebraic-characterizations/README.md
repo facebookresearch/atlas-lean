@@ -9,7 +9,6 @@ are in [first-order definable word languages are exactly the star-free languages
 The closure properties of aperiodic monoids, the pseudovariety of aperiodic finite monoids, and the direction of
 Schützenberger's theorem that star-free languages have aperiodic syntactic monoids have a topic of their own below.
 
-- [Green's relations and $\mathcal{J}$-trivial monoids](green-s-relations-and-j-trivial-monoids.md)
 - [Aperiodic finite monoids](aperiodic-finite-monoids.md)
 - [Varieties of finite monoids](varieties-of-finite-monoids.md)
 - [Varieties of languages](varieties-of-languages.md)
