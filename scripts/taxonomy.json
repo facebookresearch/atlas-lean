@@ -28857,6 +28857,7 @@
   "WantedExt/Probability/EnsembleKalmanWanted": {"to": "Probability/bayesian-statistics", "title": "Ensemble Kalman inversion"},
   "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted": {"to": "Probability/high-dimensional-probability", "title": "Supermodularity of entropy power"},
   "WantedExt/Probability/EwensPitmanWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Probability/ExactTwoSidedSignTestWanted": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted": {"to": "Probability/percolation/phase-transition", "title": "Locality of the critical probability"},
   "WantedExt/Probability/FellerGenealogyWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Probability/FiniteMarkovChainHarmonicWanted": {"to": "Probability/markov-chains", "title": "Convergence theorem for finite Markov chains"},
