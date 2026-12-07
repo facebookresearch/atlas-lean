@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.PeriodicGroupInfiniteCentralizerKourovka2Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.75 (S. P.
-Strunkov). UnsolvedMath record UM-00700145 (`KOU-2.75`), dataset ulamai/UnsolvedMath v1.8.0.
+Strunkov). UnsolvedMath record UM-00700145 (`KOU-2.75`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The family is an infinite set of (distinct) finite subgroups: with repetitions allowed, a single
 finite subgroup of a finite group would qualify and the question would be trivial. Periodic is
