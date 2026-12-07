@@ -45,7 +45,9 @@ noncomputable def hybridCovariance {F D : Type*} [Fintype F] [Fintype D]
     [DecidableEq F] [DecidableEq D] (σF2 σD2 σS2 : NNReal) : Matrix (F × D) (F × D) ℝ :=
   phenCov hybridDesign (diagonal (effectVariance σF2 σD2 σS2)) 0
 
-/-- Design-level heritability using average residual variance and average plot count. -/
+/-- Design-level heritability
+`geneticVariance / (geneticVariance + residualVariance / averagePlots)` of hybrid means, from the
+genetic variance, an average residual variance and an average number of plots per hybrid. -/
 noncomputable def meanHeritability (geneticVariance residualVariance averagePlots : ℝ) : ℝ :=
   geneticVariance / (geneticVariance + residualVariance / averagePlots)
 
