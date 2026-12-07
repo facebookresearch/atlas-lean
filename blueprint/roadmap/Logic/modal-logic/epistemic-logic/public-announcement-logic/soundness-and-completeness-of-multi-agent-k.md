@@ -1,6 +1,6 @@
 # Soundness and completeness of multi-agent K
 
-Fix a finite nonempty set of agents of size $n$ and a nonempty set of propositional letters. Take the fragment of [epistemic formulas](../formula.md) with classical Boolean connectives and one modality $K_a$ for each agent $a$, but without announcements or common knowledge. The Hilbert system $K_n$ consists of all substitution instances of classical propositional tautologies and the distribution schema
+Fix a finite nonempty set of agents of size $n$ and a nonempty set of propositional letters. Take the fragment of [epistemic formulas](../formula.md) built from letters, falsity $\bot$, implication, and the knowledge operators $K_a$, with no announcements or common knowledge. Fagin et al. and Baltag–Renne instead take negation and conjunction as their primitive Boolean connectives. The Hilbert system $K_n$ consists of all substitution instances of classical propositional tautologies and the distribution schema
 
 $$
 K_a(\varphi \to \psi) \to (K_a\varphi \to K_a\psi)
@@ -26,5 +26,5 @@ State the Hilbert derivability relation on this fragment separately. For complet
 
 ## Sources
 
-- R. Fagin, J. Y. Halpern, Y. Moses and M. Y. Vardi, *Reasoning About Knowledge*, MIT Press, 1995, §3.1: the language and unrestricted models (pp. 51–52), axioms A1–A2 and rules R1–R2 (p. 53), Lemma 3.1.2 (pp. 55–56), and Theorem 3.1.3 and its canonical-model proof (pp. 56–58).
-- A. Baltag and B. Renne, "Dynamic Epistemic Logic", *Stanford Encyclopedia of Philosophy*, §2.1, basic modal language and PAL-friendly theories, <https://plato.stanford.edu/entries/dynamic-epistemic/#PublAnnoLogi>, and Appendix D, "Normal modal logic", <https://plato.stanford.edu/entries/dynamic-epistemic/appendix-D-normal-ML.html>.
+- R. Fagin, J. Y. Halpern, Y. Moses and M. Y. Vardi, *Reasoning About Knowledge*, MIT Press, 1995; first paperback edition, 2003, whose pagination is cited here. Section 2.1, pp. 16 and 18 (nonempty letters and worlds); §3.1, pp. 51–52 (the language and unrestricted models), p. 53 (axioms A1–A2 and rules R1–R2), pp. 55–56 (Lemma 3.1.2), and pp. 56–58 (Theorem 3.1.3 and its canonical-model proof).
+- A. Baltag and B. Renne, "Dynamic Epistemic Logic", *Stanford Encyclopedia of Philosophy*, [§2.1](https://plato.stanford.edu/entries/dynamic-epistemic/#PublAnnoLogi) (the basic modal language and PAL-friendly theories), [Appendix A, “Kripke model”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-A-kripke.html#Def-Kripke), and [Appendix D, “Normal modal logic”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-D-normal-ML.html).
