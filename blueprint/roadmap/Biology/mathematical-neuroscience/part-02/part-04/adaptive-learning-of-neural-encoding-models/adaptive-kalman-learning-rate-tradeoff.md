@@ -24,4 +24,4 @@ also an upper bound on the relative mean error. Dimension and period are positiv
 
 ## Sources
 
-- H. Hsieh and M. M. Shanechi, "Optimizing the learning rate for adaptive estimation of neural encoding models", PLoS Computational Biology 14 (2018), e1006168, Methods, equations (1)–(10), Theorems 1–2, https://doi.org/10.1371/journal.pcbi.1006168.
+- H. Hsieh and M. M. Shanechi, "Optimizing the learning rate for adaptive estimation of neural encoding models", PLoS Computational Biology 14 (2018), e1006168, Methods, equations (1)–(10), Theorems 1–2, https://doi.org/10.1371/journal.pcbi.1006168. The source states Theorems 1–2 for the original periodic filter within the approximation of its analysis; it does not prove these exact statements about the averaged stationary model.

@@ -37,13 +37,13 @@ noncomputable def meanFactor (h s : ℝ) : ℝ :=
   kappa h s / (kappa h s + s)
 
 /-- The observation matrix `B = diag(√h₁, …, √hₙ) Uᵀ` of the averaged model, used with unit
-observation-noise covariance. For orthogonal `U` and `hᵢ ≥ 0`, `Bᵀ B = U diag(h) Uᵀ`. -/
+observation-noise covariance. -/
 noncomputable def averagedObservation {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ)
     (h : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   diagonal (fun i => Real.sqrt (h i)) * Uᵀ
 
-/-- The covariance `U diag(κ(h₁, s), …, κ(hₙ, s)) Uᵀ`, with `κ = kappa`; for orthogonal `U` and
-`hᵢ, s > 0` it is the stationary posterior covariance of the averaged random-walk estimator. -/
+/-- The posterior covariance `U diag(κ(h₁, s), …, κ(hₙ, s)) Uᵀ` of the averaged random-walk
+estimator, with `κ = kappa`. -/
 noncomputable def posteriorCovariance {n : ℕ} (U : Matrix (Fin n) (Fin n) ℝ)
     (h : Fin n → ℝ) (s : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   U * diagonal (fun i => kappa (h i) s) * Uᵀ
@@ -100,7 +100,9 @@ also an upper bound on the relative mean error. Dimension and period are positiv
 
 Source: H. Hsieh and M. M. Shanechi, "Optimizing the learning rate for adaptive estimation of
 neural encoding models", PLoS Computational Biology 14 (2018), e1006168, Methods, equations
-(1)–(10), Theorems 1–2, https://doi.org/10.1371/journal.pcbi.1006168. -/
+(1)–(10), Theorems 1–2, https://doi.org/10.1371/journal.pcbi.1006168. The source states
+Theorems 1–2 for the original periodic filter within the approximation of its analysis; it does
+not prove these exact statements about the averaged stationary model. -/
 public theorem_wanted adaptiveKalman_learningRate_tradeoff
     (n : ℕ) [NeZero n] (T : ℕ) (hT : 0 < T) (Z : ℝ) (hZ : 0 < Z)
     (v : ℕ → Fin n → ℝ) (hv : Function.Periodic v T)
