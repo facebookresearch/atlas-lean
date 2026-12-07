@@ -25000,6 +25000,7 @@
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
   "WantedExt/ComputerScience/FermatFactoringWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
+  "WantedExt/ComputerScience/GreedyPrecedenceSchedulingWanted": {"to": "ComputerScience/parallel-algorithms", "title": "Precedence-Constrained List Scheduling"},
   "WantedExt/ComputerScience/HRUSafetyUndecidabilityWanted": {"to": "ComputerScience/computer-security", "title": "Access control"},
   "WantedExt/ComputerScience/HierarchicalPiTermsWanted": {"to": "ComputerScience/process-calculi", "title": "Hierarchical terms of the pi-calculus", "folder": "hierarchical-pi-calculus-terms"},
   "WantedExt/ComputerScience/HindleyMilnerPrincipalSchemesWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Hindley–Milner type inference"},
