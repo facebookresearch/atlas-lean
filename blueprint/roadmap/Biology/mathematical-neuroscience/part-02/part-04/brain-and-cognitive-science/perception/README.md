@@ -7,3 +7,13 @@ An observer can change how often they say “yes” without detecting signals an
 - [Fit a psychometric curve with guess and lapse rates](psychometric-function-guess-and-lapse-rates.md). A change in the upper asymptote is not necessarily a change in sensitivity. Compare this descriptive curve with a [transducer-noise observer](../../../transducer-noise-models-of-the-psychometric-function/threshold-normalized-psychometric-function-of-a-transducer-noise-observer.md).
 - [Predict cue weights and the combined threshold](maximum-likelihood-cue-combination.md) when vision and touch measure the same quantity.
 - **Graduate.** [Infer whether two cues share a cause](causal-inference-common-cause-versus-segregation.md). Compare a single-source estimate with a model-averaged estimate as the cues disagree.
+
+- [Criterion Location](criterion-location.md)
+
+- [False Alarm Rate](false-alarm-rate.md)
+
+- [Hit Rate](hit-rate.md)
+
+- [Likelihood Ratio](likelihood-ratio.md)
+
+- [Normal Quantile](normal-quantile.md)
