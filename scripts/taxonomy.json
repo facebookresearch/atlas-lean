@@ -27472,6 +27472,7 @@
   "WantedExt/Dynamics/FrantzikinakisProblem23Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/FrantzikinakisProblem25Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/FreeGroupsCantorOrbitEquivAIMGeometricGroupTheoryProblem141Wanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Orbit equivalence of Cantor minimal systems"},
+  "WantedExt/Dynamics/FriedkinJohnsenWanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Opinion and coordination dynamics"},
   "WantedExt/Dynamics/HalmosGenericWeakMixingWanted": {"to": "Dynamics/ergodic-theory", "title": "Genericity of weak mixing"},
   "WantedExt/Dynamics/HenonWanderingDomainAMR119Problem0061Wanted": {"to": "Dynamics/complex-dynamics", "title": "Wandering domains in higher-dimensional complex dynamics"},
   "WantedExt/Dynamics/HenonWanderingStableComponentAMR52Problem0079Wanted": {"to": "Dynamics/complex-dynamics", "title": "Wandering domains in higher-dimensional complex dynamics"},
