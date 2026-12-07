@@ -6,7 +6,9 @@ For words $x, y$ of length $n$ over any alphabet, hashing by a uniformly random 
 
 The hashes collide exactly when the sampled coordinate is one of the $n - d_H(x,y)$ positions where the words agree.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Locality-sensitive hash families](locality-sensitive-hash-families.md)
 
