@@ -25929,6 +25929,7 @@
   "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted": {"to": "Probability/martingales", "title": "Self-normalized bounds for symmetric random walks"},
   "WantedExt/Probability/CompactFellerStochasticContinuityWanted": {"to": "Probability/markov-chains", "title": "Markov processes from transition semigroups"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
+  "WantedExt/Probability/CubicBondAndSitePercolationWanted": {"to": "Probability/percolation/phase-transition", "title": "Labeled Bond Percolation"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "WantedExt/Probability/DirichletProcessWanted": {"to": "Probability/bayesian-statistics", "title": "Dirichlet process"},
   "WantedExt/Probability/DiversityStatisticsWanted": {"to": "Combinatorics/integer-partitions/young-diagrams-statistics", "title": "Number of values of diversity indices"},
