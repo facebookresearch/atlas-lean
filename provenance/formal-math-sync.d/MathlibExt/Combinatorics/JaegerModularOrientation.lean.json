@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/JaegerModularOrientation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "558afa68093615cfb75c705d9082d1e532b38a9beb94134fcf0cac18a834dd22", "rationale": "Carry forward the declarations from the tracked WantedExt module and prove the Jaeger modular orientation refutation by the p = 3 Han–Li–Wu–Zhang counterexample; no upstream file at this path is asserted. Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
