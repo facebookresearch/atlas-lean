@@ -40,12 +40,14 @@ open scoped ENNReal
 /-- The deterministic intraday stopping time `σ = log γ / r`: the time at which a Yule process
 with reproduction rate `r`, started from `N` founders, reaches expected size `γ * N`. It does
 not depend on `N`. At this time each founder's family size is geometric with parameter
-`exp (-r * σ)` (the source's Lemma A.3), and `exp (-r * σ) = 1 / γ`. -/
+`exp (-r * σ)` (Lemma A.3 of González Casanova, Kurt, Wakolbinger and Yuan 2016, arXiv:1505.01751
+numbering), and `exp (-r * σ) = 1 / γ`. -/
 noncomputable def serialTransferStop (r γ : ℝ) : ℝ := Real.log γ / r
 
 /-- The one-day family-size mass of a single founder: `p * (1 - p) ^ (k - 1)` for `k ≥ 1`
 (and `0` at `0`), where `p = exp (-r * σ)` is the Yule parameter at the stopping time. This is
-the geometric law with mean `γ` of the source's Lemma A.3 under its stopping rule 2. The
+the geometric law with mean `γ` of Lemma A.3 of González Casanova, Kurt, Wakolbinger and Yuan
+2016 (arXiv:1505.01751 numbering) under its stopping rule 2. The
 source's end-of-day size is the sum of `N` independent copies, hence negative binomial with
 parameters `N` and `1 / γ`. -/
 noncomputable def yuleFamilyMass (r γ : ℝ) (k : ℕ) : ℝ :=
@@ -69,7 +71,8 @@ noncomputable def offspringLawMass {N : ℕ} (M : CanningsModel N) (ν : Fin N �
 
 /-- The coalescent time-scale constant `2 * (1 - 1 / γ)` of the serial-transfer model: the
 denominator of the rescaled observation generations `⌊N * t / (2 * (1 - 1 / γ))⌋`. Positive
-for `γ > 1`. In the source (proof of Theorem 2.5) `N * c_{γ,N} → 2 * (1 - 1 / γ)`; this is the
+for `γ > 1`. In González Casanova, Kurt, Wakolbinger and Yuan 2016 (proof of Theorem 2.5,
+arXiv:1505.01751 numbering) `N * c_{γ,N} → 2 * (1 - 1 / γ)`; this is the
 third conclusion of `tendsto_serialTransfer_kingman`, not proved here. -/
 noncomputable def serialTransferScale (γ : ℝ) : ℝ := 2 * (1 - 1 / γ)
 
@@ -227,16 +230,16 @@ noncomputable def kingmanPathFun (n : ℕ) (T : ℝ)
 
 open scoped Classical in
 /-- Kingman `n`-coalescent as a Skorokhod-space-valued random variable: the plain CTMC path
-wrapped with its càdlàg proof, or the constant singleton path where it is not càdlàg
-(which happens only on a null set of inputs, not proved here). `ω` is drawn from
+wrapped with its càdlàg proof, or the constant singleton path where it is not càdlàg. `ω` is
+drawn from
 `ctmcInputMeasure isRateMatrix_partitionRate`. -/
 noncomputable def kingmanPath (n : ℕ) (T : ℝ)
     (ω : ℕ → (SamplePartition n → SamplePartition n) × ℝ) :
     SkorokhodPartitionSpace n T :=
   if h : IsCadlag (kingmanPathFun n T ω) then ⟨_, h⟩ else constBotPath n T
 
-/-- **Kingman limit of the neutral serial-transfer Cannings model** (González Casanova, Kurt,
-Wakolbinger and Yuan 2016, Theorem 2.5). Fix `r > 0` and `γ > 1`. Each day starts with `N`
+/-- **Serial-transfer ancestral partitions converge to Kingman's coalescent** (González Casanova,
+Kurt, Wakolbinger and Yuan 2016, Theorem 2.5). Fix `r > 0` and `γ > 1`. Each day starts with `N`
 founders whose Yule(`r`) families are stopped at the deterministic time `σ = log γ / r`, and the
 next day's `N` founders are a uniform sample of the end-of-day population; the daily
 offspring-count vectors are i.i.d. and exchangeable with sum `N`, so days form the Cannings
@@ -247,13 +250,12 @@ offspring counts are multivariate hypergeometric (uniform sampling). Then for ev
 `t ↦ B^{(N,n)}_{⌊N t / (2(1-1/γ))⌋}` on `[0, T]` converges weakly in the Skorokhod J1 topology
 to Kingman's `n`-coalescent started from singletons: convergence in distribution of the
 `SkorokhodPartitionSpace`-valued variables `rescaledAncestralPath` to `kingmanPath`, for the
-i.i.d. parent-map laws and the CTMC input law. The finite-dimensional distributions converge
-to `kingmanFDD` (stated as a consequence). Moreover, the pair-coalescence probability per
+i.i.d. parent-map laws and the CTMC input law. At times `0 ≤ t 0 ≤ … ≤ t k`, the
+finite-dimensional distributions converge to `kingmanFDD` (stated as a consequence). Moreover, the pair-coalescence probability per
 day satisfies `N * c_{γ,N} → 2 * (1 - 1 / γ)`, and the coalescent effective size satisfies
 `N_e * 2 * (1 - 1 / γ) / N → 1`, i.e. `N_e ~ N / (2 * (1 - 1 / γ))` days. The source samples
 `n ≤ N` individuals; for fixed `n` this holds eventually, and the ancestral chain uses identity
-steps where `n > N`. The càdlàg fallbacks in the path definitions are used only on a null set
-of inputs (not proved here).
+steps where `n > N`.
 
 Source: A. González Casanova, N. Kurt, A. Wakolbinger and L. Yuan, "An individual-based model
 for the Lenski experiment, and the deceleration of the relative fitness", Stochastic Process.
