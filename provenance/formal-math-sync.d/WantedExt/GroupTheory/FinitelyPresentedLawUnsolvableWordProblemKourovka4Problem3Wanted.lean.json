@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FinitelyPresentedLawUnsolvableWordProblemKourovka4Problem3Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d5243efa343e4073266bd349ba6c160e51867cdaf128bc4bfbc15941855368bc", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0699135635236e417f2383652319710f9f3441195a13d4b5c046acf5cbe9f9cf"}
+  ]
+}
