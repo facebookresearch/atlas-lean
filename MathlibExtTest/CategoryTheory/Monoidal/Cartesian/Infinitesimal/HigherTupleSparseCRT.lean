@@ -63,7 +63,8 @@ private theorem point_read {S : Type} [CommRing S] (a : Fin 2 → S)
   ConcreteCategory.congr_hom (lift_coord S 2 2 _ _ c) PUnit.unit
 
 private abbrev star (i j : J) : Prop := i = 1 ∧ j ≠ 1
-private abbrev broken (i j : J) : Prop := star i j ∧ j ≠ 2
+private abbrev broken (i j : J) : Prop :=
+  (star i j ∧ j ≠ 2) ∨ (i = 3 ∧ j = 2)
 
 private theorem gcd_dvd_center : ∀ i j : J, i ≠ j →
     Nat.gcd (moduli i) (moduli j) ∣ moduli 1 := by decide
@@ -191,26 +192,42 @@ private def incompatible : FiniteCRTSparseTupleFamily moduli broken 2 2 T :=
   ⟨fun i ↦ point (altered i) (alteredWords i), fun i j edge ↦
     (agree_iff altered alteredWords i j).mpr (fun c ↦ agreesOnBroken i j c edge)⟩
 
-/-- Deleting the edge permits native tuples with different residues modulo eight. -/
+/-- Rerouting through modulus nine permits different residues modulo eight. -/
 example : incompatible.val 0 ≫ map 2 2 g₁[0,2] ≠ incompatible.val 2 ≫ map 2 2 g₂[0,2] := by
   intro h
   have hc := (agree_iff altered alteredWords 0 2).mp h 0
   exact (by decide : gcdLeft 0 2 (altered 0 0) ≠ gcdRight 0 2 (altered 2 0)) hc
 
+/-- The unrestricted path from modulus eight to forty runs through twenty-four and nine.
+The replacement edge from nine to forty has gcd one. -/
+example : Nat.gcd (moduli 3) (moduli 2) = 1 ∧
+    Relation.ReflTransGen (fun i j ↦ broken i j ∨ broken j i) (0 : J) 2 := by
+  refine ⟨by decide, ?_⟩
+  let step (i j : J) : Prop := broken i j ∨ broken j i
+  have first : Relation.ReflTransGen step 0 1 :=
+    .single (Or.inr (by decide : broken 1 0))
+  have second : Relation.ReflTransGen step 0 3 :=
+    first.tail (Or.inl (by decide : broken 1 3))
+  exact second.tail (Or.inl (by decide : broken 3 2))
+
 private abbrev supportEdge (i j : J) : Prop :=
   (broken i j ∨ broken j i) ∧ 2 ^ 3 ∣ moduli i ∧ 2 ^ 3 ∣ moduli j
 
-/-- The path through modulus nine cannot propagate the residue modulo eight. -/
-example : ¬CRTPrimePowerConnected moduli broken := by
-  intro h
+/-- No path from modulus eight to forty stays inside the support of eight. -/
+private theorem noSupportPath : ¬Relation.ReflTransGen supportEdge 0 2 := by
+  intro path
   have noIncoming : ∀ i : J, ¬supportEdge i 2 := by decide
-  have avoid (j : J) (path : Relation.ReflTransGen supportEdge 0 j) : j ≠ 2 := by
-    cases path with
+  have avoid (j : J) (p : Relation.ReflTransGen supportEdge 0 j) : j ≠ 2 := by
+    cases p with
     | refl => decide
     | tail _ last =>
       intro eq
       exact noIncoming _ (eq ▸ last)
-  exact avoid 2 (h 2 3 Nat.prime_two (by decide) 0 2 (by decide) (by decide)) rfl
+  exact avoid 2 path rfl
+
+example : ¬CRTPrimePowerConnected moduli broken := by
+  intro h
+  exact noSupportPath (h 2 3 Nat.prime_two (by decide) 0 2 (by decide) (by decide))
 
 example : ((e source).val 0 ≫ coord (ZMod (moduli 0)) 2 2 0) PUnit.unit *
       ((e source).val 0 ≫ coord (ZMod (moduli 0)) 2 2 1) PUnit.unit = 4 ∧
