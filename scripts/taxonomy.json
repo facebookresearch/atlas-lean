@@ -1722,6 +1722,7 @@
   "PhyslibExt/Units/EngineeringQuantities": {"to": "Physics/quantities-and-measurement", "title": "Engineering ISQ dimensions and unit conversions"},
   "PhyslibExt/Units/QuantityDimensions": {"to": "Physics/quantities-and-measurement", "title": "Quantity dimensions, amount of substance, and constants"},
   "WantedExt/Algebra/CentralSimpleAlgebraDimensionSquareWanted": {"to": "Algebra/associative-algebras", "title": "The dimension of a central simple algebra is a square"},
+  "WantedExt/Algebra/ComputableSubfieldWanted": {"to": "Algebra/polynomials", "title": "Difference equations in sequences"},
   "WantedExt/Algebra/DirectSummandFGModulesKourovka2Problem33Wanted": {"to": "RingTheory/modules", "title": "Direct summands of sums of finitely generated modules"},
   "WantedExt/AlgebraicGeometry/FactorialHypersurfacesAIMAlgebraicGeometryProblem318Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Factoriality of nodal hypersurfaces in four-dimensional projective space"},
   "WantedExt/AlgebraicGeometry/LogCanonicalThresholdACCOWR3472Problem008Wanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Ascending chain condition for log canonical thresholds"},
