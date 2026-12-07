@@ -2279,6 +2279,7 @@
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Cohomology of profinite groups"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
+  "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
