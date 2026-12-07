@@ -189885,6 +189885,7 @@
 "WantedExt.Biology.MetabolicLabellingKineticsWanted.metabolic_labelling_kinetics": "16d33a9f4449b8c6",
 "WantedExt.Biology.MetabolicLabellingKineticsWanted.totalRNA": "4d3aa6cf1a92724e",
 "WantedExt.Biology.MethylationAgePredictorWanted.methylationAgePredictor_specification": "b088a333b4d1fb8f",
+"WantedExt.Biology.MichaelisMentenWindowUniquenessWanted.eq_of_initial": "1573b852d7709402",
 "WantedExt.Biology.MinimalSelectiveConcentrationWanted.minimal_selective_concentration": "54484bc29b16c97d",
 "WantedExt.Biology.MinimalSelectiveConcentrationWanted.resistantFrequency": "af2e32a2f9beb851",
 "WantedExt.Biology.MinimumDegreeSelectionWanted.minimumDegreeSelection_optimalityBound": "58e5ec8b5df57cf5",
