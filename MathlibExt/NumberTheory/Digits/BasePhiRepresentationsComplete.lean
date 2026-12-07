@@ -256,7 +256,8 @@ private theorem knott_eq_natural_union_extra {N : ℕ} (hN : 1 ≤ N) {T : Finse
       have hRS := min_mem_of_bergman hT hRT (hSval.trans hTN.symm)
         (fun i hi => hmR.trans (hmle i hi))
       have hmEq : m = R := le_antisymm (hmle R hRS) hmR
-      exact ⟨⟨hSval, hSknott⟩, (min_eq_of_mem_of_le (hmEq ▸ hm) (hmEq ▸ hmle)).trans hTminEq.symm⟩
+      exact ⟨⟨hSval, hSknott⟩,
+        (min_eq_of_mem_of_le (hmEq ▸ hm) (hmEq ▸ hmle)).trans hTminEq.symm⟩
     · right
       have hmlt : m < R := not_le.mp hmR
       have hex : ∃ l : ℕ, m + (l : ℤ) ∉ S := by
@@ -342,7 +343,8 @@ private theorem knott_eq_natural_union_extra {N : ℕ} (hN : 1 ≤ N) {T : Finse
           rintro ⟨r, ⟨hr1, _⟩, hr2⟩
           omega
         let U := ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) ∪ Shi
-        have hdisjU : Disjoint ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) Shi := by
+        have hdisjU :
+            Disjoint ((Finset.Ico 1 q).image fun r : ℕ => m + 2 * (r : ℤ) + 2) Shi := by
           refine Finset.disjoint_left.mpr fun x hx hhi => ?_
           obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hx
           rw [Finset.mem_Ico] at hr
@@ -377,12 +379,14 @@ private theorem knott_eq_natural_union_extra {N : ℕ} (hN : 1 ≤ N) {T : Finse
         · simpa [show R = m + (2 : ℕ) by omega] using hl_mem 2 (by omega)
       · exfalso
         have hIval : basePhiValue I =
-            φ ^ m + basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) := by
+            φ ^ m +
+              basePhiValue ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) := by
           dsimp only [I]
           rw [hq]
           exact sum_run_odd m q
         let U := ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) ∪ Shi
-        have hdisjU : Disjoint ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) Shi := by
+        have hdisjU :
+            Disjoint ((Finset.range q).image fun r : ℕ => m + 2 * (r : ℤ) + 3) Shi := by
           refine Finset.disjoint_left.mpr fun x hx hhi => ?_
           obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hx
           rw [Finset.mem_range] at hr
@@ -712,19 +716,22 @@ private theorem slice_gap_base (R : ℤ) (m : ℕ) :
       rw [heq, Finset.card_singleton]
     | m + 2 =>
       have hcard := slice_card_succ (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)
-      have hfirst : (slice (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)).card = 0 := by
+      have hfirst :
+          (slice (R + 1) (m + 1) (φ ^ (R + 1 + (m + 2 : ℕ) : ℤ) - φ ^ R)).card = 0 := by
         apply Finset.card_eq_zero.mpr
         apply Finset.eq_empty_iff_forall_notMem.mpr
         intro S hS
         obtain ⟨hb, hv⟩ := mem_slice.mp hS
         have hsub : S ⊆ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)) := fun i hi =>
           Finset.mem_Ico.mpr (hb i hi)
-        have hle : basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)), φ ^ i := by
+        have hle :
+            basePhiValue S ≤ ∑ i ∈ Finset.Ico (R + 1) (R + 1 + (m + 1 : ℕ)), φ ^ i := by
           rw [basePhiValue_eq_sum]
           exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ =>
             (zpow_pos Real.goldenRatio_pos _).le
         rw [sum_Ico_goldenRatio R (m + 1), hv] at hle
-        have hpow : R + 2 + ((m + 1 : ℕ) : ℤ) = R + 1 + ((m + 2 : ℕ) : ℤ) := by push_cast; omega
+        have hpow : R + 2 + ((m + 1 : ℕ) : ℤ) = R + 1 + ((m + 2 : ℕ) : ℤ) := by
+          push_cast; omega
         rw [hpow] at hle
         have hlt : φ ^ R < φ ^ (R + 2) :=
           (zpow_lt_zpow_iff_right₀ Real.one_lt_goldenRatio).mpr (by omega)
@@ -979,7 +986,8 @@ private theorem lucas_intervals_cover (N : ℕ) (hN : 2 ≤ N) :
 
 private theorem lucas_intervals_disjoint (N : ℕ) :
     ¬ ((∃ n : ℕ, N ∈ Set.Icc (lucasNumber (2 * n)) (lucasNumber (2 * n + 1))) ∧
-       (∃ m : ℕ, N ∈ Set.Icc (lucasNumber (2 * m + 1) + 1) (lucasNumber (2 * m + 2) - 1))) := by
+       (∃ m : ℕ,
+         N ∈ Set.Icc (lucasNumber (2 * m + 1) + 1) (lucasNumber (2 * m + 2) - 1))) := by
   rintro ⟨⟨n, hlo1, hhi1⟩, ⟨m, hlo2, hhi2⟩⟩
   have hmono : ∀ a b : ℕ, 1 ≤ a → a ≤ b → lucasNumber a ≤ lucasNumber b := by
     intro a b ha hab
@@ -1103,7 +1111,8 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
     · have := hp_mono 0 a (by omega) (by omega); omega
   -- Use the natural-expansion recursion sequence `natRec s` and the difference `d = r - natRec s`.
   let rn := natRec s
-  have hrn1 : 1 ≤ n → (Even (s 1) → 2 * rn 1 = s 1 + 2) ∧ (Odd (s 1) → 2 * rn 1 = s 1 + 1) := by
+  have hrn1 :
+      1 ≤ n → (Even (s 1) → 2 * rn 1 = s 1 + 2) ∧ (Odd (s 1) → 2 * rn 1 = s 1 + 1) := by
     intro _
     refine ⟨fun he => ?_, fun ho => ?_⟩
     · simp only [rn, natRec, he, ↓reduceIte]
@@ -1367,10 +1376,12 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
         have : Nat.fib 3 = 2 := rfl
         omega
       let p : ℕ → ℤ := fun k => 4 * (k : ℤ) + (2 - 2 * (m : ℤ))
-      have hval : basePhiValue ((Finset.range ((m - 1) + 1)).image p) = (Nat.fib (2 * m) : ℝ) := by
+      have hval :
+          basePhiValue ((Finset.range ((m - 1) + 1)).image p) = (Nat.fib (2 * m) : ℝ) := by
         rw [Nat.sub_add_cancel hm1]
         have hstep (k : ℕ) :
-            basePhiValue ((Finset.range k).image fun j : ℕ => 4 * (j : ℤ) + (2 - 2 * (k : ℤ))) =
+            basePhiValue ((Finset.range k).image
+              fun j : ℕ => 4 * (j : ℤ) + (2 - 2 * (k : ℤ))) =
               Nat.fib (2 * k) := by
           induction k with
           | zero => simp [basePhiValue_eq_sum]
@@ -1384,7 +1395,8 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
             rw [hlast]
             have hfac : ∑ j ∈ Finset.range k,
                 φ ^ (4 * (j : ℤ) + (2 - 2 * ((k + 1 : ℕ) : ℤ))) =
-                φ ^ (-2 : ℤ) * ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) := by
+                φ ^ (-2 : ℤ) *
+                  ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + (2 - 2 * (k : ℤ))) := by
               rw [Finset.mul_sum]
               apply Finset.sum_congr rfl
               intro j _
@@ -1429,7 +1441,8 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
         have h := Nat.fib_mono (show 3 ≤ 2 * m + 1 by omega)
         have : Nat.fib 3 = 2 := rfl
         omega
-      let p : ℕ → ℤ := fun k => if k = 0 then -(2 * (m : ℤ)) else 4 * (k : ℤ) - 1 - 2 * (m : ℤ)
+      let p : ℕ → ℤ := fun k =>
+        if k = 0 then -(2 * (m : ℤ)) else 4 * (k : ℤ) - 1 - 2 * (m : ℤ)
       have hval : basePhiValue ((Finset.range (m + 1)).image p) = (Nat.fib (2 * m + 1) : ℝ) := by
         have himg : (Finset.range (m + 1)).image p =
             insert (-(2 * (m : ℤ)))
@@ -1466,11 +1479,13 @@ public theorem knottExpansionCount_fib (n : ℕ) (hn : 1 ≤ n) :
             rw [basePhiValue_eq_sum, Finset.sum_insert (hnot k),
               Finset.sum_image (fun _ _ _ _ h => hinj _ h)] at ih
             dsimp only at ih
-            have hlast : 4 * (k : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ))) = 2 * (k : ℤ) + 1 := by
+            have hlast :
+                4 * (k : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ))) = 2 * (k : ℤ) + 1 := by
               push_cast; ring
             rw [hlast]
             have hfac : φ ^ (-(2 * ((k + 1 : ℕ) : ℤ))) +
-                ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ)))) =
+                ∑ j ∈ Finset.range k,
+                  φ ^ (4 * (j : ℤ) + 3 + (-(2 * ((k + 1 : ℕ) : ℤ)))) =
                 φ ^ (-2 : ℤ) * (φ ^ (-(2 * (k : ℤ))) +
                   ∑ j ∈ Finset.range k, φ ^ (4 * (j : ℤ) + 3 + (-(2 * (k : ℤ))))) := by
               rw [mul_add, Finset.mul_sum]
@@ -1659,7 +1674,8 @@ public theorem bergman_tail_parity_iff_lucasInterval (N : ℕ) (hN : 2 ≤ N)
         N ∈ Set.Icc (lucasNumber (2 * n)) (lucasNumber (2 * n + 1)) :=
       fun h => lucas_intervals_disjoint N ⟨h, hOddI⟩
     have hsEv := hfwd_odd hOddI
-    exact ⟨⟨fun h => (hnotEven h).elim, fun hsOdd => (Nat.not_odd_iff_even.mpr hsEv hsOdd).elim⟩,
+    exact ⟨⟨fun h => (hnotEven h).elim,
+      fun hsOdd => (Nat.not_odd_iff_even.mpr hsEv hsOdd).elim⟩,
       ⟨fun _ => hsEv, fun _ => hOddI⟩⟩
 
 end MetaMathlibExt
