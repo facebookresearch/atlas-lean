@@ -13,7 +13,7 @@ in which $b_2$ has the sign of $1-R_0$ (it vanishes exactly at $R_0=1$), and end
 3. if $R_0<1$ (so $b_2>0$), $b_1<0$ and $b_1^2-4b_0b_2>0$, there are exactly two endemic equilibria;
 4. otherwise there is none.
 
-Case 3 means that endemic equilibria coexist with the disease-free equilibrium for some $R_0<1$, the signature of a backward bifurcation; case 2 with $b_2>0$ is the boundary between cases 3 and 4, a single double-root equilibrium, and in the sources the critical value $R_0^c<1$ below which no endemic equilibrium exists is the value of $R_0$ at which $b_1^2=4b_0b_2$. When $b_1\ge 0$, no endemic equilibrium exists for $R_0\le 1$.
+Case 3 means that endemic equilibria coexist with the disease-free equilibrium for some $R_0<1$, the signature of a backward bifurcation; case 2 with $b_2>0$ is the boundary between cases 3 and 4, a single double-root equilibrium. When $b_1\ge 0$, no endemic equilibrium exists for $R_0\le 1$.
 
 ## Expansion
 
