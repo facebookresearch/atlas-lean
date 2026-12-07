@@ -100725,6 +100725,7 @@
 "MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted.charpoly_eq_of_trace_powers": "a54f3f2a8ae429ad",
 "MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted.trace_powers_iff_linear_conjugate": "a47f7dc01a793d27",
 "MathlibExt.LinearAlgebra.HermitianFlags.standardMatrices": "133bc0ea591f0ec0",
+"MathlibExt.LinearAlgebra.HodgeStarCoframeWanted.hodgeStar_coframe": "86fc840787792f93",
 "MathlibExt.LinearAlgebra.HodgeStarEuclidean.bijective_innerₗ": "6291e2cdce6500d8",
 "MathlibExt.LinearAlgebra.HodgeStarEuclidean.exteriorPower_innerₗ_apply": "5bd260b35747a192",
 "MathlibExt.LinearAlgebra.HodgeStarEuclidean.hodgeStar_basis": "0873d7c90671e3c8",
