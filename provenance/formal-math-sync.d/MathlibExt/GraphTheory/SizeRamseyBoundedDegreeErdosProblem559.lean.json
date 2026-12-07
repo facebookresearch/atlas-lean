@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/SizeRamseyBoundedDegreeErdosProblem559.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f30c2a45111a331e7e5d804b56dfba6f21661cae865c1877ef4edfbe39d2746", "rationale": "Moved `IsRamseyFor`, `sizeRamsey`, `sizeRamseyLinearBoundedDegree` from WantedExt/GraphTheory/SizeRamseyBoundedDegreeErdosProblem559Wanted.lean when `sizeRamseyLinearBoundedDegree_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
