@@ -167445,6 +167445,8 @@
 "WantedExt.Biology.TumourBurdenRadiationWanted.rate": "8ae16c50a98ead85",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tStar": "7199cc06d4cde188",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tumour_burden_exponential_kill": "8ee674df0f592000",
+"WantedExt.Biology.TwoDelayGlucoseInsulinWanted.IsResponseRegular": "4fdb033c9821545b",
+"WantedExt.Biology.TwoDelayGlucoseInsulinWanted.twoDelayGlucoseInsulinModel": "4180f431d3b1b79b",
 "WantedExt.Biology.UniformizationStabilityWanted.IsJordanAlgebra": "e77fa136792eaecd",
 "WantedExt.Biology.UniformizationStabilityWanted.IsLinearMarkovModel": "83b7e9faf1381175",
 "WantedExt.Biology.UniformizationStabilityWanted.IsMarkovModel": "fd8b414a65be1cc2",

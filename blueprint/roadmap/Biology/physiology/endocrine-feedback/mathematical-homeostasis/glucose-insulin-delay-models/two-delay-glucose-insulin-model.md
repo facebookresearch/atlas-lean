@@ -17,14 +17,6 @@ with $I(0)=I_0>0$, $G(0)=G_0>0$, $G(t)=G_0$ on $[-\tau_1,0]$ and $I(t)=I_0$ on $
 
 The source describes $f_1$ and $f_4$ as sigmoidal and $f_5$ as inversely sigmoidal. These informal descriptions motivate, but are not part of, the derivative and limit hypotheses stated here. The source's simulations use the specific forms of its predecessor; the numerical findings on ultradian insulin oscillations are not part of this definition. Under the condition $\lim_{x\to\infty}f_3(x)>(G_{in}-M_2+M_5)/m_4$, the source's Proposition 3.2(i) gives the model a [unique positive steady state](unique-positive-steady-state-of-the-two-delay-model.md). The same proposition also states that all solutions then exist on $(0,\infty)$ and are positive and bounded, which the source proves in its Appendix A from existence and uniqueness theorems for functional differential equations, treating the $f_j$ as Lipschitz on $x\ge0$; this is background from the source and is not stated here as a result. The stability of the steady state for positive delays is the subject of [delay-independent stability of the two-delay model](delay-independent-stability-of-the-two-delay-model.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source states its conditions on the $f_j$ through derivatives for $x>0$ and values at $0$; the regularity stated above is the form used here. The source's Proposition 3.2(ii), on unbounded glucose, is not stated here.
