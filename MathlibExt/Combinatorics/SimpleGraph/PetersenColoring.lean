@@ -89,9 +89,9 @@ def IsPetersenColoring {V : Type*} (G : SimpleGraph V)
     ∀ v : V, ∃ w : PVertex,
       Set.BijOn f (G.incidenceSet v) (petersenGraph.incidenceSet w)
 
-/-- **Petersen coloring conjecture.** The statement that for every finite vertex type $V$ and every
-simple graph $G$ on $V$, if every vertex of $G$ has exactly three neighbors and $G$ is bridgeless,
-then $G$ admits a Petersen coloring. -/
+/-- **Petersen coloring conjecture for simple graphs.** The statement that for every finite vertex
+type $V$ and every simple graph $G$ on $V$, if every vertex of $G$ has exactly three neighbors and
+$G$ is bridgeless, then $G$ admits a Petersen coloring. -/
 def conjecture : Prop :=
   ∀ (V : Type) [Finite V] (G : SimpleGraph V),
     (∀ v, (G.neighborSet v).ncard = 3) → G.IsBridgeless →
