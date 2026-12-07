@@ -475,35 +475,65 @@ first 100 findings, errors first, then how many pages, rows, ledger rows and Lea
 modules it checked and how long it took, and exits 1 on an error and 2 when it
 cannot run.
 
-Errors are what the site's build fails on or publishes broken, on the pages and
-rows the change touches: a page Autoform's check of what the site may publish
-refuses, so the site shows it as typed; a math delimiter that does not pair; a
-link on a changed page, as the site renders it, to a file the head lacks or to
-an anchor its target does not have; a page left as it was that links to a page
-the change deletes or moves, or to a heading it removes; a links line that is no
-JSON object, or no strict JSON (a key given twice, `NaN`), a row with `kind` or
-`status`, an id that is missing, malformed or on two rows, a page with no row or
-with two, a row of a removed page left behind, two rows crediting one
-declaration, and an article id that disappears without a row of a new
-move-ledger fragment retiring it; the move ledger as `check the graph` checks
-it, each chain of moves against the head's tree, and every change of address or
-id since the base reconciled with the new fragments' rows, as the card check
-does (`an article keeps its id`); and a Lean declaration the change removes or
-renames that a row still credits. Warnings: a page or folder the change adds
-that its folder page does not list; a new folder whose name is longer than 48
-characters or not ASCII, or is its title's slug but for
-`generate_wiki.slugify`'s cut at 48 characters or the letters it drops that are
-not ASCII; a card the change touches whose folder breaks the [card
-rules](cards.md#a-card-is-a-folder) that need no build; a math span on a changed
-page that opens or closes on a space; a docstring the change adds or edits whose
-page the next graph-sync batch would write with such a span or delimiter; a page
-whose declaration's statement or docstring the change edits while it leaves the
-page as it was, where a definition's, a structure's, a class's or an inductive
-type's statement is its value, fields or constructors too, but for the proofs in
-them (a definition's value that a tactic block builds is no proof), and names
-are compared up to their namespaces; and a page over 250 KB, or with a paragraph
-longer than 20,000 characters or with more than 3,000 links, which it does not
-read.
+Errors are what the site's build fails on or publishes broken, or what stops the
+next graph-sync batch, on the pages and rows the change touches:
+
+- a page Autoform's check of what the site may publish refuses, so the site
+  shows it as typed; a page that is a symbolic link, or in a folder that is one;
+- a math delimiter that does not pair;
+- a link on a changed page, as the site renders it, to a file the head lacks,
+  through a symbolic link, or to an anchor its target does not have;
+- a page left as it was that links to a page the change deletes or moves, or to
+  a heading it removes, as a folder page that still lists a deleted page does;
+- a `blueprint/links/_defaults.json` that Autoform cannot use, or that sets
+  `kind` or `status`;
+- a links line that is no JSON object, or no strict JSON (a key given twice,
+  `NaN`); a row with `kind` or `status`; an id that is missing, malformed or on
+  two rows; a page with no row or with two, or whose id changes; a row of a
+  removed page left behind, or about no one page; two rows crediting one
+  declaration, or a row holding back a declaration another row credits;
+- an article id that disappears without a row of a new move-ledger fragment
+  retiring it, as when a plain folder is emptied and its folder page goes with
+  no ledger row leaving an address below it;
+- the move ledger as `check the graph` checks it, each chain of moves against
+  the head's tree, and every change of address or id since the base reconciled
+  with the new fragments' rows, as the card check does (`an article keeps its
+  id`);
+- a Lean declaration the change removes or renames that a row still credits,
+  holds back (`held`) or lists among its `duplicates`: no required check
+  catches the last two, and they stop every graph-sync batch;
+- a changed path with a `..`, `.` or empty part, which no checkout writes.
+
+Warnings:
+
+- a page or folder the change adds that its folder page does not list;
+- a new folder whose name is longer than 48 characters or not ASCII, or is its
+  title's slug but for `generate_wiki.slugify`'s cut at 48 characters or the
+  letters it drops that are not ASCII;
+- a card the change touches whose folder breaks the
+  [card rules](cards.md#a-card-is-a-folder) that need no build;
+- an emptied folder whose folder page goes while a ledger row leaves an address
+  below it: the card check then needs the site to keep a route for it;
+- a `_defaults.json` that differs from the checkout's;
+- a math span on a changed page that opens or closes on a space;
+- a docstring the change adds or edits whose page the next graph-sync batch
+  would write with such a span or delimiter;
+- "linked page not updated": a page whose declaration's statement or docstring
+  the change edits while it leaves the page as it was. Check that the page
+  still states what the declaration states; if not, fix it as
+  [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  says. A definition's, a structure's, a class's or an inductive type's
+  statement is its value, fields or constructors too, but for the proofs in
+  them (a definition's value that a tactic block builds is no proof), and names
+  are compared up to their namespaces;
+- a page over 250 KB, or with a paragraph longer than 20,000 characters or with
+  more than 3,000 links, which it does not read, and such a page left as it was
+  that may link to what the change removes.
+
+Run it in a clone that has the blobs of both commits. It never fetches a
+missing object: it refuses a partial clone (`git clone --filter=blob:none`)
+before reading anything, whatever git's version, and exits 2, saying it needs
+such a clone.
 
 It does not replace the site's build: what needs the compiled Lean (dependencies,
 `lean-facts`, the strict card check against the extraction, `autoform check`) and
