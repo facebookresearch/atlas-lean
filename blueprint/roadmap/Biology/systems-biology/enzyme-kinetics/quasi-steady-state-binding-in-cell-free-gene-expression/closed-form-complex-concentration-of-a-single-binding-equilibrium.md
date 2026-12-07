@@ -10,11 +10,9 @@ in $[0,\min(A_T,B_T)]$, namely
 
 $$C=\frac{A_T+B_T+K-\sqrt{(A_T+B_T+K)^2-4A_TB_T}}{2}.$$
 
-In the limits: if $B_T\ll A_T$ then $C\approx B_T\,\dfrac{A_T}{A_T+K}$ (hyperbolic saturation); if $K\ll A_T,B_T$ then $C\approx\min(A_T,B_T)$ (titration). When several species compete for the same partner (several DNA species for one holoenzyme, several mRNAs for ribosomes) the single-pair formula no longer applies; the source then implements the coupled binding reactions directly as fast reactions, which produces loading effects absent from the single-species formula.
-
 ## Expansion
 
-Substituting $A=A_T-C$ and $B=B_T-C$ into $AB=KC$ gives the quadratic. Its discriminant $(A_T+B_T+K)^2-4A_TB_T=(A_T-B_T)^2+2K(A_T+B_T)+K^2$ is positive, and the product and sum of the roots are $A_TB_T$ and $A_T+B_T+K$; evaluating the quadratic at $C=\min(A_T,B_T)$ gives $-K\min(A_T,B_T)\le0$, so exactly one root lies in the physical interval and it is the smaller one. The approximations follow by expanding the square root. In the cited transcription model, the bound holoenzyme $\overline{R{:}\sigma}$ and the activated DNA follow from this formula when only self-competition occurs, which makes transcription act approximately as a static gain and translation as an integrator over short time windows.
+Substituting $A=A_T-C$ and $B=B_T-C$ into $AB=KC$ gives the quadratic. Its discriminant $(A_T+B_T+K)^2-4A_TB_T=(A_T-B_T)^2+2K(A_T+B_T)+K^2$ is positive, and the product and sum of the roots are $A_TB_T$ and $A_T+B_T+K$; evaluating the quadratic at $C=\min(A_T,B_T)$ gives $-K\min(A_T,B_T)\le0$, so exactly one root lies in the physical interval and it is the smaller one.
 
 ## Sources
 

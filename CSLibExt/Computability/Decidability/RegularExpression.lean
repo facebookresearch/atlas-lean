@@ -222,6 +222,21 @@ theorem node_last (l : List (RegexNode α)) (n : RegexNode α) :
     (⟨l ++ [n]⟩ : EncodedRegex α).node l.length = n := by
   simp [node]
 
+/-- **Reading a flattened subexpression through a longer list.** Let $r$ be a regular expression
+and $l$ a list of nodes such that the node $|l_1| - 1$ of the encoding with nodes
+$l_1 = \mathrm{flattenAux}(r, l)$ denotes $r$. If $l_1$ is a prefix of a list $l_2$, then for every
+node $n$ the argument $|l_1| - 1$, read as in an operator node of the encoding with nodes $l_2$
+followed by $n$ (as $0$ unless it is smaller than $|l_2|$), denotes $r$. -/
+private theorem ite_regexAt_flattenAux {r : RegularExpression α} {l l₂ : List (RegexNode α)}
+    (n : RegexNode α) (hp : flattenAux r l <+: l₂)
+    (hr : (⟨flattenAux r l⟩ : EncodedRegex α).regexAt ((flattenAux r l).length - 1) = r) :
+    (if (flattenAux r l).length - 1 < l₂.length then
+      (⟨l₂ ++ [n]⟩ : EncodedRegex α).regexAt ((flattenAux r l).length - 1) else 0) = r := by
+  have h := length_flattenAux_pos r l
+  obtain ⟨m, rfl⟩ := hp
+  rw [List.length_append, ite_eq_left (by omega), regexAt_append (by simp; omega),
+    regexAt_append (by omega), hr]
+
 theorem regexAt_flattenAux (r : RegularExpression α) (l : List (RegexNode α)) :
     (⟨flattenAux r l⟩ : EncodedRegex α).regexAt ((flattenAux r l).length - 1) = r := by
   induction r generalizing l with
@@ -229,41 +244,23 @@ theorem regexAt_flattenAux (r : RegularExpression α) (l : List (RegexNode α)) 
   | epsilon => exact regexAt_of_epsilon (by simp [flattenAux, node])
   | char a => exact regexAt_of_char (by simp [flattenAux, node])
   | plus r s ihr ihs =>
-      have h₁ := length_flattenAux_pos r l
-      have h₂ := length_flattenAux_pos s (flattenAux r l)
-      obtain ⟨m, hm⟩ := prefix_flattenAux s (flattenAux r l)
-      have hr := ihr l
-      have hs := ihs (flattenAux r l)
       simp only [flattenAux]
-      generalize flattenAux r l = l₁ at *
-      generalize flattenAux s l₁ = l₂ at *
       rw [List.length_append, List.length_singleton, Nat.add_sub_cancel,
-        regexAt_of_plus (node_last _ _), ite_eq_left (show l₁.length - 1 < l₂.length by omega),
-        ite_eq_left (show l₂.length - 1 < l₂.length by omega), regexAt_append (by omega),
-        regexAt_append (by omega), hs, ← hm, regexAt_append (by omega), hr]
+        regexAt_of_plus (node_last _ _),
+        ite_regexAt_flattenAux _ (prefix_flattenAux s (flattenAux r l)) (ihr l),
+        ite_regexAt_flattenAux _ List.prefix_rfl (ihs (flattenAux r l))]
       rfl
   | comp r s ihr ihs =>
-      have h₁ := length_flattenAux_pos r l
-      have h₂ := length_flattenAux_pos s (flattenAux r l)
-      obtain ⟨m, hm⟩ := prefix_flattenAux s (flattenAux r l)
-      have hr := ihr l
-      have hs := ihs (flattenAux r l)
       simp only [flattenAux]
-      generalize flattenAux r l = l₁ at *
-      generalize flattenAux s l₁ = l₂ at *
       rw [List.length_append, List.length_singleton, Nat.add_sub_cancel,
-        regexAt_of_comp (node_last _ _), ite_eq_left (show l₁.length - 1 < l₂.length by omega),
-        ite_eq_left (show l₂.length - 1 < l₂.length by omega), regexAt_append (by omega),
-        regexAt_append (by omega), hs, ← hm, regexAt_append (by omega), hr]
+        regexAt_of_comp (node_last _ _),
+        ite_regexAt_flattenAux _ (prefix_flattenAux s (flattenAux r l)) (ihr l),
+        ite_regexAt_flattenAux _ List.prefix_rfl (ihs (flattenAux r l))]
       rfl
   | star r ihr =>
-      have h₁ := length_flattenAux_pos r l
-      have hr := ihr l
       simp only [flattenAux]
-      generalize flattenAux r l = l₁ at *
       rw [List.length_append, List.length_singleton, Nat.add_sub_cancel,
-        regexAt_of_star (node_last _ _), ite_eq_left (show l₁.length - 1 < l₁.length by omega),
-        regexAt_append (by omega), hr]
+        regexAt_of_star (node_last _ _), ite_regexAt_flattenAux _ List.prefix_rfl (ihr l)]
 
 /-- **Every regular expression has an encoding.** For every regular expression $r$ over an
 alphabet $\alpha$, the encoded regular expression obtained by flattening $r$ (listing the nodes of
@@ -939,47 +936,52 @@ theorem primrec_starRules : Primrec₂ (starRules (α := α)) := by
       (Primrec.const []))
 
 omit [DecidableEq α] in
-theorem primrec_nodeRules : Primrec₂ (nodeRules (α := α)) := by
-  have k₂ : ∀ {β γ : Type _} [Primcodable β] [Primcodable γ],
-      Primrec fun q : (ℕ × β) × γ => q.1.1 := Primrec.fst.comp Primrec.fst
-  have h5 : Primrec₂ fun (k : ℕ) (s : (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun p => compRules (α := α) k p.1 p.2) (starRules k) s :=
-    (Primrec.sumCasesOn Primrec.snd
-      (primrec_compRules.comp (Primrec.pair k₂ Primrec.snd)).to₂
-      (primrec_starRules.comp k₂ Primrec.snd).to₂).of_eq fun p => by
-        rcases p with ⟨k, _ | _⟩ <;> rfl
-  have h4 : Primrec₂ fun (k : ℕ) (s : (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun p => plusRules (α := α) k p.1 p.2)
-        (Sum.elim (fun p => compRules k p.1 p.2) (starRules k)) s :=
-    (Primrec.sumCasesOn Primrec.snd
-      (primrec_plusRules.comp (Primrec.pair k₂ Primrec.snd)).to₂
-      (h5.comp k₂ Primrec.snd).to₂).of_eq fun p => by
-        rcases p with ⟨k, _ | _⟩ <;> rfl
-  have h3 : Primrec₂ fun (k : ℕ) (s : α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun a => [(k, [(.inr a : ℕ ⊕ α)])])
-        (Sum.elim (fun p => plusRules k p.1 p.2)
-          (Sum.elim (fun p => compRules k p.1 p.2) (starRules k))) s :=
-    (Primrec.sumCasesOn Primrec.snd
-      (Primrec.list_cons.comp (Primrec.pair (Primrec.fst.comp Primrec.fst)
-        (Primrec.list_cons.comp (Primrec.sumInr.comp Primrec.snd) (Primrec.const [])))
-        (Primrec.const [])).to₂
+/-- **Primitive recursion by cases on a node.** Let $\alpha$, $\gamma$ and $\sigma$ be primitively
+encodable types, and let $f : \gamma \to \mathrm{RegexNode}\,\alpha \to \sigma$. Suppose that each
+of the following six maps is primitive recursive: $g \mapsto f(g, \mathrm{zero})$,
+$g \mapsto f(g, \mathrm{epsilon})$, $(g, a) \mapsto f(g, \mathrm{char}\,a)$,
+$(g, (i, j)) \mapsto f(g, \mathrm{plus}\,i\,j)$, $(g, (i, j)) \mapsto f(g, \mathrm{comp}\,i\,j)$
+and $(g, i) \mapsto f(g, \mathrm{star}\,i)$. Then $f$ is primitive recursive. -/
+private theorem primrec₂_of_regexNode {γ σ : Type*} [Primcodable γ] [Primcodable σ]
+    {f : γ → RegexNode α → σ} (hz : Primrec fun g => f g .zero)
+    (he : Primrec fun g => f g .epsilon) (hc : Primrec₂ fun g a => f g (.char a))
+    (hp : Primrec₂ fun g (p : ℕ × ℕ) => f g (.plus p.1 p.2))
+    (hq : Primrec₂ fun g (p : ℕ × ℕ) => f g (.comp p.1 p.2))
+    (hs : Primrec₂ fun g i => f g (.star i)) : Primrec₂ f := by
+  have h5 : Primrec₂ fun g (s : (ℕ × ℕ) ⊕ ℕ) =>
+      f g (nodeEquiv.symm (.inr (.inr (.inr (.inr s))))) :=
+    (Primrec.sumCasesOn Primrec.snd (hq.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂
+      (hs.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
+        rcases p with ⟨g, _ | _⟩ <;> rfl
+  have h4 : Primrec₂ fun g (s : (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
+      f g (nodeEquiv.symm (.inr (.inr (.inr s)))) :=
+    (Primrec.sumCasesOn Primrec.snd (hp.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂
+      (h5.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
+        rcases p with ⟨g, _ | _⟩ <;> rfl
+  have h3 : Primrec₂ fun g (s : α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
+      f g (nodeEquiv.symm (.inr (.inr s))) :=
+    (Primrec.sumCasesOn Primrec.snd (hc.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂
       (h4.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
-        rcases p with ⟨k, _ | _⟩ <;> rfl
-  have h2 : Primrec₂ fun (k : ℕ) (s : Unit ⊕ α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun _ => [(k, ([] : List (ℕ ⊕ α)))])
-        (Sum.elim (fun a => [(k, [(.inr a : ℕ ⊕ α)])])
-          (Sum.elim (fun p => plusRules k p.1 p.2)
-            (Sum.elim (fun p => compRules k p.1 p.2) (starRules k)))) s :=
-    (Primrec.sumCasesOn Primrec.snd
-      (Primrec.list_cons.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) (Primrec.const []))
-        (Primrec.const [])).to₂
+        rcases p with ⟨g, _ | _⟩ <;> rfl
+  have h2 : Primrec₂ fun g (s : Unit ⊕ α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
+      f g (nodeEquiv.symm (.inr s)) :=
+    (Primrec.sumCasesOn Primrec.snd (he.comp (Primrec.fst.comp Primrec.fst)).to₂
       (h3.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
-        rcases p with ⟨k, _ | _⟩ <;> rfl
-  have he : Primrec (nodeEquiv (α := α)) := Primrec.of_equiv
-  exact (Primrec.sumCasesOn (he.comp Primrec.snd) (Primrec₂.const [])
+        rcases p with ⟨g, _ | _⟩ <;> rfl
+  have hn : Primrec (nodeEquiv (α := α)) := Primrec.of_equiv
+  exact (Primrec.sumCasesOn (hn.comp Primrec.snd) (hz.comp (Primrec.fst.comp Primrec.fst)).to₂
     (h2.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
-      obtain ⟨k, n⟩ := p
+      obtain ⟨g, n⟩ := p
       cases n <;> rfl
+
+omit [DecidableEq α] in
+theorem primrec_nodeRules : Primrec₂ (nodeRules (α := α)) :=
+  primrec₂_of_regexNode (Primrec.const [])
+    (Primrec.list_cons.comp (Primrec.pair Primrec.id (Primrec.const [])) (Primrec.const []))
+    (Primrec.list_cons.comp (Primrec.pair Primrec.fst
+      (Primrec.list_cons.comp (Primrec.sumInr.comp Primrec.snd) (Primrec.const [])))
+      (Primrec.const []))
+    primrec_plusRules primrec_compRules primrec_starRules
 
 omit [DecidableEq α] in
 theorem primrec_toGrammar : Primrec (toGrammar (α := α)) :=
@@ -1054,47 +1056,13 @@ theorem primrec_stepFlags : Primrec₂ (stepFlags (α := α)) := by
   have get : Primrec₂ fun (acc : List (Bool × Bool × Bool)) (i : ℕ) => acc.getD i zeroFlags :=
     Primrec.list_getD zeroFlags
   have pair₂ : ∀ {f : Bool × Bool × Bool → Bool × Bool × Bool → Bool × Bool × Bool},
-      Primrec₂ f → ∀ {γ : Type _} [Primcodable γ],
-      Primrec₂ fun (q : List (Bool × Bool × Bool) × γ) (p : ℕ × ℕ) =>
-        f (q.1.getD p.1 zeroFlags) (q.1.getD p.2 zeroFlags) :=
-    fun hf _ _ => hf.comp (get.comp (Primrec.fst.comp Primrec.fst) (Primrec.fst.comp Primrec.snd))
-      (get.comp (Primrec.fst.comp Primrec.fst) (Primrec.snd.comp Primrec.snd))
-  have h5 : Primrec₂ fun (acc : List (Bool × Bool × Bool)) (s : (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun p => compFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-        (fun i => starFlags (acc.getD i zeroFlags)) s :=
-    (Primrec.sumCasesOn Primrec.snd (pair₂ primrec_compFlags)
-      (primrec_starFlags.comp (get.comp (Primrec.fst.comp Primrec.fst) Primrec.snd)).to₂).of_eq
-      fun p => by rcases p with ⟨acc, _ | _⟩ <;> rfl
-  have h4 : Primrec₂ fun (acc : List (Bool × Bool × Bool)) (s : (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun p => plusFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-        (Sum.elim (fun p => compFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-          (fun i => starFlags (acc.getD i zeroFlags))) s :=
-    (Primrec.sumCasesOn Primrec.snd (pair₂ primrec_plusFlags)
-      (h5.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq
-      fun p => by rcases p with ⟨acc, _ | _⟩ <;> rfl
-  have h3 : Primrec₂ fun (acc : List (Bool × Bool × Bool)) (s : α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun _ => (true, true, false))
-        (Sum.elim (fun p => plusFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-          (Sum.elim (fun p => compFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-            (fun i => starFlags (acc.getD i zeroFlags)))) s :=
-    (Primrec.sumCasesOn Primrec.snd (Primrec₂.const (true, true, false))
-      (h4.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq
-      fun p => by rcases p with ⟨acc, _ | _⟩ <;> rfl
-  have h2 : Primrec₂ fun (acc : List (Bool × Bool × Bool))
-      (s : Unit ⊕ α ⊕ (ℕ × ℕ) ⊕ (ℕ × ℕ) ⊕ ℕ) =>
-      Sum.elim (fun _ => (true, false, false))
-        (Sum.elim (fun _ => (true, true, false))
-          (Sum.elim (fun p => plusFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-            (Sum.elim (fun p => compFlags (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags))
-              (fun i => starFlags (acc.getD i zeroFlags))))) s :=
-    (Primrec.sumCasesOn Primrec.snd (Primrec₂.const (true, false, false))
-      (h3.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq
-      fun p => by rcases p with ⟨acc, _ | _⟩ <;> rfl
-  have he : Primrec (nodeEquiv (α := α)) := Primrec.of_equiv
-  exact (Primrec.sumCasesOn (he.comp Primrec.snd) (Primrec₂.const zeroFlags)
-    (h2.comp (Primrec.fst.comp Primrec.fst) Primrec.snd).to₂).of_eq fun p => by
-      obtain ⟨acc, n⟩ := p
-      cases n <;> rfl
+      Primrec₂ f → Primrec₂ fun (acc : List (Bool × Bool × Bool)) (p : ℕ × ℕ) =>
+        f (acc.getD p.1 zeroFlags) (acc.getD p.2 zeroFlags) :=
+    fun hf => hf.comp (get.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
+      (get.comp Primrec.fst (Primrec.snd.comp Primrec.snd))
+  exact primrec₂_of_regexNode (Primrec.const zeroFlags) (Primrec.const (true, false, false))
+    (Primrec₂.const (true, true, false)) (pair₂ primrec_plusFlags) (pair₂ primrec_compFlags)
+    (primrec_starFlags.comp get)
 
 omit [DecidableEq α] in
 theorem primrec_flags : Primrec (flags (α := α)) :=
