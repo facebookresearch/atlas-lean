@@ -3,7 +3,9 @@
 Let $(\mathcal X, \mathcal A)$ be a measurable space. A *history* of length $t \ge 0$ is a sequence
 $(x_1, y_1, \dots, x_t, y_t)$ of points $x_s \in \mathcal X$ and rewards $y_s \in [0, 1]$, an element of
 $(\mathcal X \times [0, 1])^t$, with the product σ-algebra built from $\mathcal A$ and the Borel σ-algebra of $[0, 1]$;
-the history of length $0$ is the empty sequence.
+the history of length $0$ is the empty sequence. In the formal statement, a history of length $t$ is a map from
+$\{0, \dots, t - 1\}$ to $\mathcal X \times [0, 1]$ whose coordinate $s$ is the pair $(x_{s+1}, y_{s+1})$, with the
+product σ-algebra on this space of maps.
 
 ## Sources
 
@@ -12,8 +14,3 @@ the history of length $0$ is the empty sequence.
   $(\mathcal X \times [0, 1])^{n-1}$.
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy), Section 4.7
   (histories as sequences of actions and rewards). <https://tor-lattimore.com/downloads/book/book.pdf>
-
-## Depends on
-
-- [σ-algebra](../../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Borel σ-algebra](../../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)

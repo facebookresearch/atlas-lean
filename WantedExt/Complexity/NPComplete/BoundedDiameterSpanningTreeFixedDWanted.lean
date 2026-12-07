@@ -19,10 +19,9 @@ EXACT COVER BY 3-SETS).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BoundedDiameterSpanningTreeWanted
+public import CSLibExt.Complexity.NPComplete.BoundedDiameterSpanningTreeFixedDDefs
 
 @[expose] public section
 
@@ -58,37 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance for the fixed diameter bound `D`: the parent's (a simple
-weighted edge list on `Fin n` with positive weights, `0 < D ≤ |V|`, `0 < B`), the instance's
-diameter bound is `D`, and every edge weight is `1` or `2`. -/
-def WellFormed (D : ℕ) (i : BoundedDiameterSpanningTreeInstance) : Prop :=
-  BoundedDiameterSpanningTree.WellFormed i ∧ i.2.2.1 = D ∧
-    ∀ e ∈ i.2.1, e.2.2 = 1 ∨ e.2.2 = 2
+/-- **BOUNDED DIAMETER SPANNING TREE belongs to NP for every fixed `D ≥ 4`, even with edge weights
+1 or 2.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted boundedDiameterSpanningTreeFixedD_mem_NP (D : ℕ) (hD : 4 ≤ D) :
+    boundedDiameterSpanningTreeFixedDDec D ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- BOUNDED DIAMETER SPANNING TREE with the diameter bound fixed to `D` and edge weights 1 or 2,
-as a decision problem over bitstrings. -/
-noncomputable def boundedDiameterSpanningTreeFixedDDec (D : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BoundedDiameterSpanningTreeInstance) x with
-  | some i => decide (WellFormed D i ∧ BoundedDiameterSpanningTreeFeasible i)
-  | none => false
+/-- **SAT reduces to BOUNDED DIAMETER SPANNING TREE for every fixed `D ≥ 4`, even with edge
+weights 1 or 2.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **BOUNDED DIAMETER SPANNING TREE is NP-complete for every fixed `D ≥ 4`, even with edge
-weights 1 or 2.** Source: Garey and Johnson (1979), [ND4], comment (Garey and Johnson,
-unpublished). -/
-public theorem_wanted boundedDiameterSpanningTreeFixedD_npComplete (D : ℕ) (hD : 4 ≤ D) :
-    boundedDiameterSpanningTreeFixedDDec D ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (boundedDiameterSpanningTreeFixedDDec D)
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND4], comment (Garey and
+Johnson, unpublished). -/
+public theorem_wanted satDec_polyManyOneRed_boundedDiameterSpanningTreeFixedD (D : ℕ) (hD : 4 ≤ D) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (boundedDiameterSpanningTreeFixedDDec D)
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedDiameterSpanningTreeFixedD

@@ -6,7 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
--- Author: @toskua, Avocado
+-- Author: @toskua
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
@@ -77,6 +77,9 @@ def ambientCellsEmbedding : AmbientCells A ↪ (A : SSet.{u}).N where
 
 variable [SSet.Finite (A : SSet.{u})]
 
+/-- If the subcomplex `A` is finite, then `AmbientCells A` is finite. The premise is
+`SSet.Finite (A : SSet.{u})`, finiteness of `A`; the ambient simplicial set `X` need not be
+finite. -/
 instance : Finite (AmbientCells A) :=
   Finite.of_injective (ambientCellsEmbedding A) (ambientCellsEmbedding A).injective
 

@@ -4,3 +4,13 @@ A lumped model of two identical cortical populations with delayed self-inhibitio
 
 - [Symmetric equilibria and characteristic factorization](symmetric-equilibria-and-characteristic-factorization.md)
 - [Delay-independent stability region](delay-independent-stability-region-of-the-two-delay-neocortex-model.md)
+- [Delays](delays.md)
+- [Window](window.md)
+- [Now](now.md)
+- [Self Time](self-time.md)
+- [Cross Time](cross-time.md)
+- [Field](field.md)
+- [History Operator](history-operator.md)
+- [Diagonal](diagonal.md)
+- [Cross Term](cross-term.md)
+- [Characteristic](characteristic.md)

@@ -1,0 +1,25 @@
+# External-memory BWT and LCP construction
+
+Compressed indexes for large read collections rest on the multi-string Burrows–Wheeler transform and the LCP array. Both can be built by merging partial BWTs with sequential scans, and the resulting arrays support scan-based algorithms such as maximal-repeat detection.
+
+- [Merging multi-string BWTs with LCP computation](merging-multi-string-bwts-with-lcp-computation.md)
+- [Maximal repeats from a single scan of BWT and LCP](maximal-repeats-from-a-single-scan-of-bwt-and-lcp.md)
+- [XBWT indexing of aligned readsets](xbwt-indexing-of-aligned-readsets/README.md)
+- [Read mapping, string indexes and sequence comparison](read-mapping-string-indexes-and-sequence-comparison/README.md)
+- [The k-mer spectrum of a string](spectrum.md)
+- [Maximal repeated pair of a string](is-maximal-repeated-pair.md)
+- [Maximal repeat of a string](is-maximal-repeat.md)
+- [Left characters of a word in a string](left-chars.md)
+- [Right characters of a word in a string](right-chars.md)
+- [Enclosing character pairs of a word in a string](enclosing-pairs.md)
+- [Left-diverse internal node of the suffix tree of a string](is-left-diverse-internal-label.md)
+- [Lemmas of prefix-free parsing](prefix-free-parse-lemmas.md)
+- [Pigeonhole principle for approximate pattern matching](pigeonhole-principle.md)
+- [Search schemes are lossless](lossless.md)
+- [A search scheme for two errors over three parts](is-search-scheme-example-scheme.md)
+- [Indel call](indel-call.md)
+- [Indel call valid on a reference](is-valid.md)
+- [Alternate sequence of an indel call](alt.md)
+- [Equivalent indel calls](equivalent.md)
+- [Region of equivalence of an indel call](region-of-equivalence.md)
+- [UPS coordinate of an indel call](ups-coordinate.md)

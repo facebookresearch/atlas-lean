@@ -56,6 +56,20 @@ lemma backInclusion_toOrderHom (p q n : ℕ) (h : p + q = n) (i : Fin (q + 1)) :
     ((backInclusion p q n h).toOrderHom i).val = i.val + p :=
   rfl
 
+/-- The front subinterval is an injective simplex map. -/
+instance frontInclusion_mono (p q n : ℕ) (h : p + q = n) :
+    Mono (frontInclusion p q n h) := by
+  apply SimplexCategory.mono_iff_injective.mpr
+  intro i j hij
+  apply Fin.ext
+  have hv := congrArg Fin.val hij
+  simpa only [frontInclusion_toOrderHom] using hv
+
+/-- The back subinterval inherits the native iterated-coface monomorphism instance. -/
+instance backInclusion_mono (p q n : ℕ) (h : p + q = n) :
+    Mono (backInclusion p q n h) :=
+  inferInstanceAs (Mono (SimplexCategory.δ₀Iter p (n := q) (m := n) (by omega)))
+
 /-- Front face of a simplicial object: the morphism induced by `frontInclusion`.
 
 For `X : SimplicialObject C` and `h : p + q = n`, this is

@@ -28,8 +28,9 @@ its pointwise density satisfies
 change equals the integrated endpoint power flux minus the
 integrated dissipation. Lossless traveling waves carry flux at
 the wave speed `1/√(LC)` with equal electric and magnetic energy
-densities, and the shunt-discharge solution loses energy
-strictly. Swapping the endpoint fluxes breaks the balance.
+densities, and for `C, G, ℓ > 0` and `V ≠ 0` the uniform shunt
+solution `V exp(-(G/C) t)` loses energy strictly. Swapping the endpoint
+fluxes breaks the balance.
 
 ## ii. Key results
 
@@ -41,7 +42,7 @@ strictly. Swapping the endpoint fluxes breaks the balance.
   `travelingWave_electric_eq_magnetic`: the lossless traveling
   wave.
 - `shuntDischarge_lineEnergy_strictAnti`: stored energy strictly
-  decreases for the shunt discharge.
+  decreases for the shunt discharge with `C, G, ℓ > 0` and `V ≠ 0`.
 
 ## iii. Table of contents
 
@@ -65,7 +66,8 @@ namespace PhyslibExt.Circuits.DistributedLineEnergy
 open Set
 
 /-- Telegrapher equations on `U`: `v_x = -R i - L i_t` and `i_x = -G v - C v_t` at every
-`(x, t) ∈ U`, with per-length constants `R L G C`. -/
+`(x, t) ∈ U`, with per-length constants `R L G C`. The partial derivatives are `deriv` of the
+slices, `0` where a slice is not differentiable; the results below assume `C¹` fields. -/
 def IsTelegrapherSolution (R L G C : ℝ) (U : Set (ℝ × ℝ)) (v i : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t : ℝ, (x, t) ∈ U →
     deriv (fun y => v y t) x = -R * i x t - L * deriv (fun s => i x s) t ∧
@@ -83,7 +85,9 @@ noncomputable def powerFlux (v i : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
 noncomputable def dissipationDensity (R G : ℝ) (v i : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   R * i x t ^ 2 + G * v x t ^ 2
 
-/-- Energy stored on the line `[0, ℓ]` at time `t`. -/
+/-- Energy stored on the line `[0, ℓ]` at time `t`. The integral is oriented (it changes sign for
+`ℓ < 0`) and is `0` for a non-integrable density; the intended domain is `ℓ > 0` with continuous
+fields. -/
 noncomputable def lineEnergy (L C ℓ : ℝ) (v i : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..ℓ, energyDensity L C v i x t
 
@@ -322,6 +326,44 @@ private theorem hasDerivAt_dissSlice (R G : ℝ) (U : Set (ℝ × ℝ)) (v i : �
   simp only [← pow_two] at h
   exact h
 
+/-- Differentiation under the integral sign over `[0, ℓ]` with `0 < ℓ`. Let `U` be open and
+contain the segment `[0, ℓ] × {s₀}`, let `(x, s) ↦ F x s` be `C¹` on `U`, and let `F' x` be
+the derivative of `s ↦ F x s` at `s₀` for every `x ∈ [0, ℓ]`. Then `s ↦ ∫₀^ℓ F x s` has
+derivative `∫₀^ℓ F' x` at `s₀`. -/
+private theorem hasDerivAt_intervalIntegral_of_contDiffOn (U : Set (ℝ × ℝ)) (ℓ s₀ : ℝ)
+    {F : ℝ → ℝ → ℝ} {F' : ℝ → ℝ} (hU : IsOpen U) (hℓ : 0 < ℓ)
+    (hseg : Set.Icc 0 ℓ ×ˢ {s₀} ⊆ U) (hF : ContDiffOn ℝ 1 (Function.uncurry F) U)
+    (hderiv : ∀ x ∈ Set.Icc 0 ℓ, HasDerivAt (fun s => F x s) (F' x) s₀) :
+    HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, F x s) (∫ x in (0 : ℝ)..ℓ, F' x) s₀ := by
+  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ s₀ hU hseg
+  have hFswap : ContDiffOn ℝ 1 (Function.uncurry fun s x => F x s)
+      (Metric.ball s₀ ε ×ˢ Set.uIcc 0 ℓ) := by
+    rw [Set.uIcc_of_le hℓ.le]
+    exact hF.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+      fun p hp => hslab (Set.mk_mem_prod hp.2 hp.1)
+  have hFD := intervalIntegral.hasFDerivAt_integral_of_contDiffOn
+    (μ := MeasureTheory.volume) (Metric.ball_mem_nhds s₀ hε) hFswap
+  have hmem : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s₀) ∈ U := fun x hx =>
+    hseg (Set.mk_mem_prod hx (Set.mem_singleton s₀))
+  have hslice : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, fderiv ℝ (fun s => F x s) s₀ =
+      (fderiv ℝ (Function.uncurry F) (x, s₀)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ) := by
+    intro x hx
+    have hdiff : DifferentiableAt ℝ (Function.uncurry F) (x, s₀) :=
+      (hF.contDiffAt (hU.mem_nhds (hmem x hx))).differentiableAt one_ne_zero
+    exact (hdiff.hasFDerivAt.comp s₀ (hasFDerivAt_prodMk_right x s₀)).fderiv
+  have hcont : ContinuousOn (fun x => fderiv ℝ (fun s => F x s) s₀) (Set.uIcc 0 ℓ) := by
+    rw [Set.uIcc_of_le hℓ.le]
+    have hcurve : ContinuousOn (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) :=
+      (continuous_id'.prodMk continuous_const).continuousOn
+    refine ContinuousOn.congr ?_ hslice
+    exact ((hF.continuousOn_fderiv_of_isOpen hU le_rfl).comp hcurve hmem).clm_comp
+      continuousOn_const
+  refine (hFD.hasDerivAt.congr_deriv
+    (ContinuousLinearMap.intervalIntegral_apply hcont.intervalIntegrable 1)).congr_deriv ?_
+  refine intervalIntegral.integral_congr fun x hx => ?_
+  rw [Set.uIcc_of_le hℓ.le] at hx
+  rw [fderiv_apply_one_eq_deriv, (hderiv x hx).deriv]
+
 /-- The dissipation integral over `[0, ℓ]` is continuous in time on `[t₀, t₁]`. -/
 private theorem continuousOn_dissIntegral (R G ℓ t₀ t₁ : ℝ) (U : Set (ℝ × ℝ))
     (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
@@ -331,117 +373,16 @@ private theorem continuousOn_dissIntegral (R G ℓ t₀ t₁ : ℝ) (U : Set (�
       (Set.Icc t₀ t₁) := by
   apply continuousOn_of_forall_continuousAt
   intro s₀ hs₀
-  have hseg : Set.Icc 0 ℓ ×ˢ {s₀} ⊆ U := segment_subset_of_rect ℓ t₀ t₁ s₀ U hs₀ hrect
-  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ s₀ hU hseg
-  have hδ : (0 : ℝ) < ε / 2 := by linarith
-  have hsub2 : Metric.ball s₀ (ε / 2) ⊆ Metric.ball s₀ ε :=
-    Metric.ball_subset_ball (by linarith)
-  have hmem_of : ∀ s ∈ Metric.ball s₀ (ε / 2), ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s) ∈ U := by
-    intro s hs x hx
-    exact hslab (Set.mk_mem_prod hx (hsub2 hs))
-  have hFcont : ContinuousOn (fun p : ℝ × ℝ =>
-      2 * R * ((Function.uncurry i) p) * (fderiv ℝ (Function.uncurry i) p (0, 1)) +
-        2 * G * ((Function.uncurry v) p) * (fderiv ℝ (Function.uncurry v) p (0, 1))) U := by
-    have hiC : ContinuousOn (Function.uncurry i) U := hi.continuousOn
-    have hvC : ContinuousOn (Function.uncurry v) U := hv.continuousOn
-    have hitC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry i) p (0, 1)) U :=
-      continuousOn_fderivApply U i (0, 1) hU hi
-    have hvtC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry v) p (0, 1)) U :=
-      continuousOn_fderivApply U v (0, 1) hU hv
-    have e1 : ContinuousOn (fun p : ℝ × ℝ => 2 * R * (Function.uncurry i) p *
-        (fderiv ℝ (Function.uncurry i) p (0, 1))) U :=
-      (hiC.const_mul (2 * R)).mul hitC
-    have e2 : ContinuousOn (fun p : ℝ × ℝ => 2 * G * (Function.uncurry v) p *
-        (fderiv ℝ (Function.uncurry v) p (0, 1))) U :=
-      (hvC.const_mul (2 * G)).mul hvtC
-    exact e1.add e2
-  have hKcomp : IsCompact (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2)) :=
-    isCompact_Icc.prod (isCompact_closedBall _ _)
-  have hKU : Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2) ⊆ U := by
-    rintro ⟨x, s⟩ ⟨hx, hs⟩
-    apply hslab
-    refine Set.mk_mem_prod hx ?_
-    rw [Metric.mem_ball]
-    calc dist s s₀ ≤ ε / 2 := Metric.mem_closedBall.mp hs
-      _ < ε := by linarith
-  have hFcontK : ContinuousOn (fun p : ℝ × ℝ =>
-      2 * R * ((Function.uncurry i) p) * (fderiv ℝ (Function.uncurry i) p (0, 1)) +
-        2 * G * ((Function.uncurry v) p) * (fderiv ℝ (Function.uncurry v) p (0, 1)))
-      (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2)) :=
-    hFcont.mono hKU
-  obtain ⟨M, hM⟩ := exists_norm_bound_of_continuousOn_compact hKcomp hFcontK
-  have hF : ∀ s ∈ Metric.ball s₀ (ε / 2),
-      MeasureTheory.AEStronglyMeasurable (fun x => dissipationDensity R G v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    intro s hs
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    exact ((continuousOn_dissSpaceSlice R G ℓ s U v i hU hv hi
-      (hmem_of s hs)).mono hsub).aestronglyMeasurable hmeas
-  have hF' : MeasureTheory.AEStronglyMeasurable
-      (fun x => 2 * R * (i x s₀) * (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1)))
-      (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    have hmaps : Set.MapsTo (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) U := fun x hx =>
-      hseg (Set.mk_mem_prod hx (by simp : s₀ ∈ ({s₀} : Set ℝ)))
-    have hcurve : ContinuousOn (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) :=
-      (continuous_id'.prodMk continuous_const).continuousOn
-    have hc : ContinuousOn (fun x => 2 * R * (i x s₀) *
-        (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1)))
-        (Set.Icc 0 ℓ) :=
-      hFcont.comp hcurve hmaps
-    exact (hc.mono hsub).aestronglyMeasurable hmeas
-  have hs_mem : Metric.ball s₀ (ε / 2) ∈ nhds s₀ := Metric.ball_mem_nhds s₀ hδ
-  have hF_meas : ∀ᶠ s in nhds s₀,
-      MeasureTheory.AEStronglyMeasurable (fun x => dissipationDensity R G v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) :=
-    Filter.eventually_of_mem hs_mem hF
-  have hF_int : IntervalIntegrable (fun x => dissipationDensity R G v i x s₀)
-      MeasureTheory.volume 0 ℓ := by
-    have hmem_s₀ : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s₀) ∈ U := fun x hx =>
-      hseg (Set.mk_mem_prod hx (by simp : s₀ ∈ ({s₀} : Set ℝ)))
-    have h := continuousOn_dissSpaceSlice R G ℓ s₀ U v i hU hv hi hmem_s₀
-    rw [← Set.uIcc_of_le hℓ.le] at h
-    exact h.intervalIntegrable
-  have hsubI : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-    rw [Set.uIoc_of_le hℓ.le]
-    exact Set.Ioc_subset_Icc_self
-  have hle : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball s₀ (ε / 2),
-      ‖2 * R * (i x s) * (fderiv ℝ (Function.uncurry i) (x, s) (0, 1)) +
-        2 * G * (v x s) * (fderiv ℝ (Function.uncurry v) (x, s) (0, 1))‖ ≤ M := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hM (x, s) (Set.mk_mem_prod (hxIcc hx) (Metric.ball_subset_closedBall hs))
-  have hbound : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume 0 ℓ :=
-    continuous_const.intervalIntegrable 0 ℓ
-  have hdiff : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball s₀ (ε / 2),
-      HasDerivAt (fun s' => dissipationDensity R G v i x s')
-        (2 * R * (i x s) * (fderiv ℝ (Function.uncurry i) (x, s) (0, 1)) +
-          2 * G * (v x s) * (fderiv ℝ (Function.uncurry v) (x, s) (0, 1))) s := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hasDerivAt_dissSlice R G U v i hU hv hi x s (hmem_of s hs x (hxIcc hx))
-  have hpar : HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
-      (∫ x in (0 : ℝ)..ℓ, 2 * R * (i x s₀) * (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1))) s₀ :=
-    (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      hs_mem hF_meas hF_int hF' hle hbound hdiff).2
+  have hseg := segment_subset_of_rect ℓ t₀ t₁ s₀ U hs₀ hrect
+  have hdissC : ContDiffOn ℝ 1 (Function.uncurry (dissipationDensity R G v i)) U :=
+    (contDiffOn_const.mul (hi.pow 2)).add (contDiffOn_const.mul (hv.pow 2))
+  have hpar := hasDerivAt_intervalIntegral_of_contDiffOn U ℓ s₀ hU hℓ hseg hdissC
+    fun x hx => hasDerivAt_dissSlice R G U v i hU hv hi x s₀
+      (hseg (Set.mk_mem_prod hx (Set.mem_singleton s₀)))
   exact hpar.continuousAt
 
-/-- **Local energy identity**: `∂ₜ(C v²/2 + L i²/2) + ∂ₓ(v i) = -(R i² + G v²)`. -/
+/-- **Local energy identity**: for `C¹` fields solving the telegrapher equations on an open set
+`U`, at every point of `U`, `∂ₜ(C v²/2 + L i²/2) + ∂ₓ(v i) = -(R i² + G v²)`. -/
 lemma energyDensity_timeDeriv_add_powerFlux_spaceDeriv (R L G C : ℝ) (U : Set (ℝ × ℝ))
     (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (htel : IsTelegrapherSolution R L G C U v i)
@@ -530,7 +471,8 @@ private theorem hasDerivAt_energySlice (R L G C : ℝ) (U : Set (ℝ × ℝ)) (v
   exact hEchain
 
 /-- Rate form of the finite-line balance: `dE/dt = S(0,t) - S(ℓ,t) - ∫₀^ℓ (R i² + G v²)`,
-given C1 fields on an open set containing the segment `[0, ℓ] × {t}`. -/
+given C1 fields solving the telegrapher equations on an open set containing the segment
+`[0, ℓ] × {t}`, with `ℓ > 0`. -/
 lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : ℝ → ℝ → ℝ)
     (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (htel : IsTelegrapherSolution R L G C U v i)
@@ -538,131 +480,17 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     HasDerivAt (fun s => lineEnergy L C ℓ v i s)
       (powerFlux v i 0 t - powerFlux v i ℓ t -
         ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x t) t := by
-  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ t hU hseg
-  have hδ : (0 : ℝ) < ε / 2 := by linarith
-  have hsub2 : Metric.ball t (ε / 2) ⊆ Metric.ball t ε :=
-    Metric.ball_subset_ball (by linarith)
-  have hmem_of : ∀ s ∈ Metric.ball t (ε / 2), ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s) ∈ U := by
-    intro s hs x hx
-    exact hslab (Set.mk_mem_prod hx (hsub2 hs))
   have hmem_t : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, t) ∈ U := fun x hx =>
     hseg (Set.mk_mem_prod hx (by simp : t ∈ ({t} : Set ℝ)))
-  have hFcont : ContinuousOn (fun p : ℝ × ℝ =>
-      -((fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) -
-      dissipationDensity R G v i p.1 p.2) U := by
-    have hiC : ContinuousOn (Function.uncurry i) U := hi.continuousOn
-    have hvC : ContinuousOn (Function.uncurry v) U := hv.continuousOn
-    have hvxC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry v) p (1, 0)) U :=
-      continuousOn_fderivApply U v (1, 0) hU hv
-    have hixC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry i) p (1, 0)) U :=
-      continuousOn_fderivApply U i (1, 0) hU hi
-    have h1 : ContinuousOn (fun p : ℝ × ℝ =>
-        (fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p) U :=
-      hvxC.mul hiC
-    have h2 : ContinuousOn (fun p : ℝ × ℝ =>
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) U :=
-      hvC.mul hixC
-    have hG : ContinuousOn (fun p : ℝ × ℝ =>
-        (fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) U :=
-      h1.add h2
-    have hdiss : ContinuousOn (fun p : ℝ × ℝ => dissipationDensity R G v i p.1 p.2) U := by
-      have hi2 : ContinuousOn (fun p : ℝ × ℝ => ((Function.uncurry i) p) ^ 2) U :=
-        hiC.pow 2
-      have hv2 : ContinuousOn (fun p : ℝ × ℝ => ((Function.uncurry v) p) ^ 2) U :=
-        hvC.pow 2
-      have hRi : ContinuousOn (fun p : ℝ × ℝ => R * ((Function.uncurry i) p) ^ 2) U :=
-        hi2.const_mul R
-      have hGv : ContinuousOn (fun p : ℝ × ℝ => G * ((Function.uncurry v) p) ^ 2) U :=
-        hv2.const_mul G
-      exact hRi.add hGv
-    exact hG.neg.sub hdiss
-  have hKcomp : IsCompact (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2)) :=
-    isCompact_Icc.prod (isCompact_closedBall _ _)
-  have hKU : Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2) ⊆ U := by
-    rintro ⟨x, s⟩ ⟨hx, hs⟩
-    apply hslab
-    refine Set.mk_mem_prod hx ?_
-    rw [Metric.mem_ball]
-    calc dist s t ≤ ε / 2 := Metric.mem_closedBall.mp hs
-      _ < ε := by linarith
-  have hFcontK : ContinuousOn (fun p : ℝ × ℝ =>
-      -((fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) -
-      dissipationDensity R G v i p.1 p.2)
-      (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2)) :=
-    hFcont.mono hKU
-  obtain ⟨M, hM⟩ := exists_norm_bound_of_continuousOn_compact hKcomp hFcontK
-  have hF : ∀ s ∈ Metric.ball t (ε / 2),
-      MeasureTheory.AEStronglyMeasurable (fun x => energyDensity L C v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    intro s hs
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    exact ((continuousOn_energySpaceSlice L C ℓ s U v i hU hv hi
-      (hmem_of s hs)).mono hsub).aestronglyMeasurable hmeas
-  have hF' : MeasureTheory.AEStronglyMeasurable
-      (fun x => -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
-        v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
-        dissipationDensity R G v i x t)
-      (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    have hmaps : Set.MapsTo (fun x : ℝ => (x, t)) (Set.Icc 0 ℓ) U := fun x hx => hmem_t x hx
-    have hcurve : ContinuousOn (fun x : ℝ => (x, t)) (Set.Icc 0 ℓ) :=
-      (continuous_id'.prodMk continuous_const).continuousOn
-    have hc : ContinuousOn (fun x => -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
-        v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
-        dissipationDensity R G v i x t) (Set.Icc 0 ℓ) :=
-      hFcont.comp hcurve hmaps
-    exact (hc.mono hsub).aestronglyMeasurable hmeas
-  have hs_mem : Metric.ball t (ε / 2) ∈ nhds t := Metric.ball_mem_nhds t hδ
-  have hF_meas : ∀ᶠ s in nhds t,
-      MeasureTheory.AEStronglyMeasurable (fun x => energyDensity L C v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) :=
-    Filter.eventually_of_mem hs_mem hF
-  have hF_int : IntervalIntegrable (fun x => energyDensity L C v i x t)
-      MeasureTheory.volume 0 ℓ := by
-    have h := continuousOn_energySpaceSlice L C ℓ t U v i hU hv hi hmem_t
-    rw [← Set.uIcc_of_le hℓ.le] at h
-    exact h.intervalIntegrable
-  have hsubI : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-    rw [Set.uIoc_of_le hℓ.le]
-    exact Set.Ioc_subset_Icc_self
-  have hle : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball t (ε / 2),
-      ‖-((fderiv ℝ (Function.uncurry v) (x, s) (1, 0)) * i x s +
-        v x s * (fderiv ℝ (Function.uncurry i) (x, s) (1, 0))) -
-        dissipationDensity R G v i x s‖ ≤ M := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hM (x, s) (Set.mk_mem_prod (hxIcc hx) (Metric.ball_subset_closedBall hs))
-  have hbound : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume 0 ℓ :=
-    continuous_const.intervalIntegrable 0 ℓ
-  have hdiff : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball t (ε / 2),
-      HasDerivAt (fun s' => energyDensity L C v i x s')
-        (-((fderiv ℝ (Function.uncurry v) (x, s) (1, 0)) * i x s +
-          v x s * (fderiv ℝ (Function.uncurry i) (x, s) (1, 0))) -
-          dissipationDensity R G v i x s) s := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hasDerivAt_energySlice R L G C U v i hU hv hi htel x s (hmem_of s hs x (hxIcc hx))
+  have henergyC : ContDiffOn ℝ 1 (Function.uncurry (energyDensity L C v i)) U :=
+    ((contDiffOn_const.mul (hv.pow 2)).div_const 2).add
+      ((contDiffOn_const.mul (hi.pow 2)).div_const 2)
   have hpar : HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, energyDensity L C v i x s)
       (∫ x in (0 : ℝ)..ℓ, -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
         v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
         dissipationDensity R G v i x t) t :=
-    (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      hs_mem hF_meas hF_int hF' hle hbound hdiff).2
+    hasDerivAt_intervalIntegral_of_contDiffOn U ℓ t hU hℓ hseg henergyC
+      fun x hx => hasDerivAt_energySlice R L G C U v i hU hv hi htel x t (hmem_t x hx)
   have hGderiv : ∀ x ∈ Set.uIcc (0 : ℝ) ℓ, HasDerivAt (fun y => powerFlux v i y t)
       ((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
         v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) x := by
@@ -722,7 +550,9 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
   exact hpar
 
 /-- **Finite-line integrated energy balance** over the space-time rectangle
-`[0, ℓ] × [t₀, t₁]`, with the inflow at `x = 0` and the outflow at `x = ℓ`. -/
+`[0, ℓ] × [t₀, t₁]`, with the inflow at `x = 0` and the outflow at `x = ℓ`: for `C¹` fields
+solving the telegrapher equations on an open set containing the rectangle, `ℓ > 0` and
+`t₀ ≤ t₁`, `E(t₁) - E(t₀) = ∫ (S(0, s) - S(ℓ, s)) ds - ∫∫ (R i² + G v²)`. -/
 lemma lineEnergy_sub_eq_integral_endpointFlux_sub_dissipation (R L G C ℓ t₀ t₁ : ℝ)
     (U : Set (ℝ × ℝ)) (v i : ℝ → ℝ → ℝ) (hU : IsOpen U)
     (hv : ContDiffOn ℝ 1 (Function.uncurry v) U) (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
@@ -791,7 +621,8 @@ lemma dissipationDensity_nonneg (R G : ℝ) (v i : ℝ → ℝ → ℝ) (x t : �
   exact add_nonneg (mul_nonneg hR (sq_nonneg _)) (mul_nonneg hG (sq_nonneg _))
 
 /-- For a passive line (`R, G ≥ 0`) the stored energy grows by at most the net endpoint
-inflow. -/
+inflow, for `C¹` fields solving the telegrapher equations on an open set containing
+`[0, ℓ] × [t₀, t₁]`, `ℓ > 0` and `t₀ ≤ t₁`. -/
 lemma lineEnergy_sub_le_integral_endpointFlux (R L G C ℓ t₀ t₁ : ℝ) (U : Set (ℝ × ℝ))
     (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (htel : IsTelegrapherSolution R L G C U v i)
@@ -807,8 +638,8 @@ lemma lineEnergy_sub_le_integral_endpointFlux (R L G C ℓ t₀ t₁ : ℝ) (U :
         (fun x hx => dissipationDensity_nonneg R G v i x s hR hG))
   linarith [hbal, hnn]
 
-/-- Lossy example: with no current, a uniform voltage `V e^{-(G/C) t}` solves the
-telegrapher equations (shunt-conductance discharge). -/
+/-- For `C > 0` and all real `R, L, G, V`, with no current, the uniform voltage `V e^{-(G/C) t}`
+solves the telegrapher equations: the uniform shunt solution (a discharge for `G > 0`). -/
 lemma shuntDischarge_isTelegrapherSolution (R L G C V : ℝ) (hC : 0 < C) :
     IsTelegrapherSolution R L G C univ (fun _ t => V * Real.exp (-(G / C) * t))
       (fun _ _ => 0) := by
@@ -841,8 +672,8 @@ lemma shuntDischarge_isTelegrapherSolution (R L G C V : ℝ) (hC : 0 < C) :
     field_simp [hC']
     ring
 
-/-- In the shunt discharge with `G > 0` and `V ≠ 0` the stored line energy strictly
-decreases. -/
+/-- In the shunt discharge with `C > 0`, `G > 0`, a line length `ℓ > 0` and `V ≠ 0` the stored line
+energy strictly decreases. -/
 lemma shuntDischarge_lineEnergy_strictAnti (L G C ℓ V : ℝ) (hC : 0 < C) (hG : 0 < G)
     (hℓ : 0 < ℓ) (hV : V ≠ 0) :
     StrictAnti (fun t => lineEnergy L C ℓ (fun _ s => V * Real.exp (-(G / C) * s))
@@ -884,16 +715,18 @@ lemma shuntDischarge_lineEnergy_strictAnti (L G C ℓ V : ℝ) (hC : 0 < C) (hG 
 
 /-! ### Lossless traveling wave -/
 
-/-- Forward wave voltage `f (x - t / √(L C))`. -/
+/-- Forward wave voltage `f (x - t / √(L C))`. The intended domain is `L, C > 0`; with `√y = 0`
+for `y < 0` and `t / 0 = 0` it is `f x` when `L * C ≤ 0`. -/
 noncomputable def travelingWaveVoltage (L C : ℝ) (f : ℝ → ℝ) (x t : ℝ) : ℝ :=
   f (x - t / Real.sqrt (L * C))
 
-/-- Forward wave current `f (x - t / √(L C)) / √(L / C)`. -/
+/-- Forward wave current `f (x - t / √(L C)) / √(L / C)`. The intended domain is `L, C > 0`;
+with `√y = 0` for `y < 0` and `y / 0 = 0` it is `0` when `L / C ≤ 0`. -/
 noncomputable def travelingWaveCurrent (L C : ℝ) (f : ℝ → ℝ) (x t : ℝ) : ℝ :=
   f (x - t / Real.sqrt (L * C)) / Real.sqrt (L / C)
 
-/-- A C1 forward wave with speed `1/√(LC)` and impedance `√(L/C)` solves the lossless
-(`R = G = 0`) telegrapher equations everywhere. -/
+/-- For `L, C > 0`, a C1 forward wave with speed `1/√(LC)` and impedance `√(L/C)` solves the
+lossless (`R = G = 0`) telegrapher equations everywhere. -/
 lemma travelingWave_isTelegrapherSolution (L C : ℝ) (f : ℝ → ℝ) (hL : 0 < L) (hC : 0 < C)
     (hf : ContDiff ℝ 1 f) :
     IsTelegrapherSolution 0 L 0 C univ (travelingWaveVoltage L C f)
@@ -943,7 +776,7 @@ lemma travelingWave_isTelegrapherSolution (L C : ℝ) (f : ℝ → ℝ) (hL : 0 
     field_simp [hC', hZ', hCZ]
     ring
 
-/-- For the forward wave, power flux = propagation speed × energy density. -/
+/-- For `L, C > 0` and the forward wave, power flux = propagation speed × energy density. -/
 lemma travelingWave_powerFlux_eq_speed_mul_energyDensity (L C : ℝ) (f : ℝ → ℝ)
     (hL : 0 < L) (hC : 0 < C) (x t : ℝ) :
     powerFlux (travelingWaveVoltage L C f) (travelingWaveCurrent L C f) x t =
@@ -971,7 +804,7 @@ lemma travelingWave_powerFlux_eq_speed_mul_energyDensity (L C : ℝ) (f : ℝ �
   rw [hE, hsqrt]
   field_simp [hC', hZ', hCZ]
 
-/-- For the forward wave, electric and magnetic energy densities are equal. -/
+/-- For `L, C > 0` and the forward wave, electric and magnetic energy densities are equal. -/
 lemma travelingWave_electric_eq_magnetic (L C : ℝ) (f : ℝ → ℝ) (hL : 0 < L) (hC : 0 < C)
     (x t : ℝ) :
     C * travelingWaveVoltage L C f x t ^ 2 / 2 = L * travelingWaveCurrent L C f x t ^ 2 / 2 := by

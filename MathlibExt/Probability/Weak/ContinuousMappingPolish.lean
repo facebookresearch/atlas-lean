@@ -26,9 +26,10 @@ opens-measurable target. The Polish corollary is the sequential Borel-space form
 * R. Durrett, *Probability: Theory and Examples*, Theorem 3.2.10.
 
 An equivalent statement was previously formalized as
-`StatMech.FK.tendsto_probabilityMeasure_map_of_ae_continuousAt` in the archived
-`Atlas/StatisticalMechanics/Code/FK/PottsClusterSumContinuity.lean`, which is outside the
-build; the proof here follows the same Portmanteau argument.
+`StatMech.FK.tendsto_probabilityMeasure_map_of_ae_continuousAt` in
+`Atlas/StatisticalMechanics/Code/FK/PottsClusterSumContinuity.lean`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d` and never part of the root build; the proof here follows
+the same Portmanteau argument.
 -/
 
 @[expose] public section

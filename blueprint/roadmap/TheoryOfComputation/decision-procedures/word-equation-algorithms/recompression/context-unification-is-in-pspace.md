@@ -14,6 +14,7 @@ Consequently context unification over $\Sigma$ is in $\mathrm{PSPACE}$. The boun
 ## Depends on
 
 - [Context unification](context-unification.md)
+- [Size-minimal solutions](is-size-minimal.md)
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 
 ## Proof depends on

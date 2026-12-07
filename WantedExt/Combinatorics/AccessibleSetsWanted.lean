@@ -17,14 +17,18 @@ public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
 public import MathlibExt.Combinatorics.AccessibleSetsDegreeGrowth
+public import MathlibExt.Combinatorics.FibonacciGapTwoColoring
+public import MathlibExt.Combinatorics.AccessibleSetsRecurrenceAccessibilityEquivalences
 
 /-!
 # Accessible and large sets (statements)
 
 Statement-only targets from Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25
-(2025), Article A64. Colorings are maps `ℕ+ → Fin r` (the paper's `ℕ` is the positive integers),
-`D`-diffsequences are integer sequences with consecutive differences in `D`, and minimal systems
-are compact metric spaces with a homeomorphism admitting no proper nonempty closed invariant set.
+(2025), Article A64. The theorem `recurrence_accessibility_equivalences` from this source is proved
+in `MathlibExt.Combinatorics.AccessibleSetsRecurrenceAccessibilityEquivalences`. Colorings are maps
+`ℕ+ → Fin r` (the paper's `ℕ` is the positive integers), `D`-diffsequences are integer sequences
+with consecutive differences in `D`, and minimal systems are compact metric spaces with a
+homeomorphism admitting no proper nonempty closed invariant set.
 The colorings here are of `ℕ+`, unlike `MathlibExt.Combinatorics.PrimeTwoAccessibilityWanted`,
 whose `IsRAccessible` colors all of `ℕ`.
 -/
@@ -55,16 +59,6 @@ public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ 
     (hD : IsRLarge r D) (hF : F.Finite) :
     IsRLarge r (D \ F)
 
-/-- **Sets growing by a factor of three are not 2-large.** Let $d_0 < d_1 < d_2 < \cdots$ be a
-strictly increasing sequence of natural numbers with $d_0 > 0$ and $d_{n+1} \ge 3 d_n$ for every
-$n \in \mathbb{N}$, and let $D = \{d_n : n \in \mathbb{N}\}$. Then $D$ is not $2$-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 5. -/
-public theorem_wanted not_two_large_of_triple_growth (D : Set ℕ) (d : ℕ → ℕ)
-    (hmono : StrictMono d) (hD : D = Set.range d) (hd0 : 0 < d 0)
-    (hgrowth : ∀ n : ℕ, d (n + 1) ≥ 3 * d n) :
-    ¬ IsRLarge 2 D
 
 /-- **Dilates of a finite union of lacunary sets stay away from the integers.** Let $\ell \ge 1$
 and let $S_0, \dots, S_{\ell-1} \subseteq \mathbb{N}$ be lacunary sets with union
@@ -78,21 +72,6 @@ public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ
     (S : Fin ℓ → Set ℕ) (hS : ∀ i, IsLacunarySet (S i)) :
     ∃ α ε : ℝ, 0 < ε ∧
       sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
-
-/-- **Two-colorings avoiding long $D$-progressions.** Let $D$ be a set of positive integers,
-let $\alpha$ be a real number and let $\varepsilon > 0$ be such that
-$\lVert \alpha d \rVert \ge \varepsilon$ for every $d \in D$, where $\lVert t \rVert$ denotes the
-distance from $t$ to the nearest integer. Then there is a $2$-coloring of the positive integers
-with no monochromatic $D$-arithmetic progression of length $\lceil 1/(2\varepsilon) \rceil + 1$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 7. -/
-public theorem_wanted two_coloring_avoids_long_DAP (D : Set ℕ)
-    (hD : D ⊆ Set.Ioi 0) (α ε : ℝ) (hε : 0 < ε)
-    (hsep : ∀ d ∈ D, ε ≤ |α * (d : ℝ) - round (α * (d : ℝ))|) :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin (Nat.ceil ((2 * ε)⁻¹) + 1) → ℕ+,
-        IsMonochromatic c x ∧ IsDAP D (Nat.ceil ((2 * ε)⁻¹) + 1) x
 
 /-- **Finite unions of lacunary sets are not 2-large.** For every $n \ge 1$ and all lacunary sets
 $D_1, \dots, D_n$, the union $D_1 \cup \dots \cup D_n$ is not 2-large.
@@ -112,41 +91,6 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
 public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
     (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
     IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
-
-/-- **A 2-coloring with no monochromatic 6-term progression with positive Fibonacci gap.** There
-is a coloring of the positive integers with two colors such that no 6-term arithmetic progression
-$a, a + d, \dots, a + 5d$ of positive integers whose gap $d$ is a positive Fibonacci number is
-monochromatic.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 1 (coloring claim). -/
-public theorem_wanted fibonacci_two_coloring_avoids_six_term_AP :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin 6 → ℕ+,
-        IsMonochromatic c x ∧ IsDAP positiveFibonacciSet 6 x
-
-/-- **The positive Fibonacci set is not 2-large.** Let $F_n$ denote the $n$-th Fibonacci number,
-with $F_0 = 0$ and $F_1 = 1$. The positive Fibonacci set
-$\{F_n : n \ge 2\} = \{1, 2, 3, 5, 8, \dots\}$ is not $2$-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 1 (consequence). -/
-public theorem_wanted fibonacci_not_two_large :
-    ¬ IsRLarge 2 positiveFibonacciSet
-
-/-- **A 2-coloring with no monochromatic 4-term even-Fibonacci diffsequence.** Let $F_m$ denote
-the $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$, and let
-$E = \{F_{3n+3} : n \ge 0\} = \{2, 8, 34, \dots\}$ be the even Fibonacci set. There is a coloring
-of the positive integers with $2$ colors under which no four positive integers
-$x_0, x_1, x_2, x_3$ of the same color satisfy $x_{i+1} - x_i \in E$ for $i = 0, 1, 2$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Proposition 2 (coloring claim). -/
-public theorem_wanted even_fibonacci_two_coloring_avoids_four_term_diffsequence :
-    ∃ c : ℕ+ → Fin 2,
-      ¬ ∃ x : Fin 4 → ℕ+,
-        IsMonochromatic c x ∧
-          IsDDiffSequence evenFibonacciSet (fun i => ((x i : ℕ) : ℤ))
 
 /-- **Furstenberg–Weiss correspondence for translation-invariant families.** Let $\mathcal{A}$ be
 a collection of finite sets of integers that is closed under translation, that is,
@@ -185,33 +129,6 @@ public theorem_wanted furstenberg_weiss_correspondence
         (∀ i, IsClopen (U i)) → (∀ x, ∃ i, x ∈ U i) →
           ∃ i : Fin r, ∃ A ∈ 𝒜,
             (⋂ a : A, iteratePreimage T (a : ℤ) (U i)).Nonempty))
-
-/-- **Topological recurrence, accessibility and chromatic intersectivity.** Let $D$ be a set
-of positive integers. Say that $D$ has *diffsequence recurrence* if for every compact metric
-space $X$, every minimal homeomorphism $T$ of $X$, every nonempty open set $U \subseteq X$ and
-every $k \ge 1$ there are integers $s_1, \dots, s_k$ forming a $D$-diffsequence such that
-$U \cap T^{-s_1}U \cap \dots \cap T^{-s_k}U$ is nonempty, where $T^{-s}U$ is the preimage of $U$
-under the integer power $T^s$. Then the following are equivalent: $D$ is a set of topological
-recurrence; $D$ has diffsequence recurrence; $D$ is accessible; $D$ is chromatically
-intersective.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 13. -/
-public theorem_wanted recurrence_accessibility_equivalences (D : Set ℕ)
-    (hD : D ⊆ Set.Ioi 0) :
-    (IsTopologicalRecurrence D ↔
-      ∀ (X : Type) [MetricSpace X] [CompactSpace X] (T : X ≃ₜ X),
-        IsMinimalSystem T → ∀ U : Set X, IsOpen U → U.Nonempty →
-          ∀ k : ℕ, 1 ≤ k → ∃ s : Fin k → ℤ,
-            IsDDiffSequence D s ∧
-              (U ∩ ⋂ i : Fin k, iteratePreimage T (s i) U).Nonempty) ∧
-    ((∀ (X : Type) [MetricSpace X] [CompactSpace X] (T : X ≃ₜ X),
-        IsMinimalSystem T → ∀ U : Set X, IsOpen U → U.Nonempty →
-          ∀ k : ℕ, 1 ≤ k → ∃ s : Fin k → ℤ,
-            IsDDiffSequence D s ∧
-              (U ∩ ⋂ i : Fin k, iteratePreimage T (s i) U).Nonempty) ↔
-      IsAccessible D) ∧
-    (IsAccessible D ↔ IsChromaticallyIntersective D)
 
 end
 
