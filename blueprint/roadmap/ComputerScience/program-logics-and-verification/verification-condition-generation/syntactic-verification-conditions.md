@@ -10,11 +10,13 @@ Work with commands generated from assignments, sequencing, conditionals and whil
 
 The conditions are formulas of the assertion language; no command occurs in them. The semantic [verification condition of an annotated command](vc.md) has the same shape, with assertions as predicates on states and state update in place of substitution.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No separate prerequisite pages: the commands, the annotations and the substitution used are given above. The arithmetic page linked above is an example, not a hypothesis.
 
-## Proof depends on
+Proof prerequisites:
 
 Definition only; no proof prerequisites.
 
