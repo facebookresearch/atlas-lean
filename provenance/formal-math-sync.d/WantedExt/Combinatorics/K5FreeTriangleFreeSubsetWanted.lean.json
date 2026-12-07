@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/K5FreeTriangleFreeSubsetWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3981b6052927600467d3703f7e46a48515d3e1cab5878b8d1b4ac365e57c69a3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "f0451e8cf8d880ddc9ec87e55a523113a45158aa5de4026d1c0982d025f0b73d"}
+  ]
+}
