@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroFiniteAdditionZeroExtension
+import all
+  MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZeroFiniteAdditionZeroExtension
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.CategoryTheory.Limits.Types.Products
@@ -26,7 +27,7 @@ both read `3η`; the other tuple has mixed coefficient `36` before and after ins
 noncomputable section
 
 open CategoryTheory Limits MonoidalCategory firstOrderInfinitesimals
-open CartesianMonoidalCategory (toUnit)
+open CartesianMonoidalCategory (toUnit toUnit_unique)
 open scoped AddMonObj CommRingObj RingObj DualNumber
 
 namespace SquareZeroFiniteAdditionZeroExtensionTest
@@ -91,21 +92,25 @@ private theorem extension_input (n : ℤ) : sourceInput n ≫ extension = target
   apply Fan.IsLimit.hom_ext (diskProduct (Fin 5)).isLimit
   intro j
   rw [Category.assoc]
+  unfold extension
   fin_cases j
-  · change sourceInput n ≫ (extension ≫ targetFan.proj (labels 0)) = _
-    rw [zeroExtendDiskTuple_proj_image]
+  · change sourceInput n ≫ (zeroExtendDiskTuple R labels sourceFan _ ≫
+      targetFan.proj (labels 0)) = _
+    rw [zeroExtendDiskTuple, Fan.IsLimit.fac, labels.injective.extend_apply]
     rfl
-  · change sourceInput n ≫ (extension ≫ targetFan.proj 1) = _
-    rw [zeroExtendDiskTuple_proj_outside R labels sourceFan _ 1 outsideOne]
+  · change sourceInput n ≫ (zeroExtendDiskTuple R labels sourceFan _ ≫ targetFan.proj 1) = _
+    rw [zeroExtendDiskTuple, Fan.IsLimit.fac, Function.extend_apply' _ _ _ outsideOne]
     rfl
-  · change sourceInput n ≫ (extension ≫ targetFan.proj (labels 1)) = _
-    rw [zeroExtendDiskTuple_proj_image]
+  · change sourceInput n ≫ (zeroExtendDiskTuple R labels sourceFan _ ≫
+      targetFan.proj (labels 1)) = _
+    rw [zeroExtendDiskTuple, Fan.IsLimit.fac, labels.injective.extend_apply]
     rfl
-  · change sourceInput n ≫ (extension ≫ targetFan.proj 3) = _
-    rw [zeroExtendDiskTuple_proj_outside R labels sourceFan _ 3 outsideThree]
+  · change sourceInput n ≫ (zeroExtendDiskTuple R labels sourceFan _ ≫ targetFan.proj 3) = _
+    rw [zeroExtendDiskTuple, Fan.IsLimit.fac, Function.extend_apply' _ _ _ outsideThree]
     rfl
-  · change sourceInput n ≫ (extension ≫ targetFan.proj (labels 2)) = _
-    rw [zeroExtendDiskTuple_proj_image]
+  · change sourceInput n ≫ (zeroExtendDiskTuple R labels sourceFan _ ≫
+      targetFan.proj (labels 2)) = _
+    rw [zeroExtendDiskTuple, Fan.IsLimit.fac, labels.injective.extend_apply]
     rfl
 
 private def evaluate {J : Type} (u : J → D) : ((diskProduct J).cone.pt ⟶ R) →+ R where
@@ -197,6 +202,49 @@ example :
     exact (source_sum (-2)).trans cancelling_sum
   · rw [nativeLift_output_coord]
     exact (target_sum (-2)).trans cancelling_sum
+
+private abbrev admittedSource : T ⟶ finiteAdditionDomain R sourceFan :=
+  nativeLift (sourceInput (-2)) source_admitted
+
+private abbrev domainExtension : finiteAdditionDomain R sourceFan ⟶
+    finiteAdditionDomain R targetFan :=
+  zeroExtendFiniteAddition R labels sourceFan (diskProduct (Fin 5)).isLimit
+
+/-- The domain lift of the admitted source has the literal five target disk coordinates. -/
+example : (admittedSource ≫ domainExtension ≫ finiteAdditionInput R targetFan) PUnit.unit =
+    ![e 2, o, f, o, e (-2)] := by
+  have h : domainExtension ≫ finiteAdditionInput R targetFan =
+      finiteAdditionInput R sourceFan ≫ extension := by
+    unfold domainExtension zeroExtendFiniteAddition
+    exact (finiteAddition_isPullback R targetFan).lift_fst _ _ _
+  rw [h, ← Category.assoc, nativeLift_input, extension_input]
+  rfl
+
+/-- The actual extended partial addition is the disk point with coordinate `3η`. -/
+example : admittedSource ≫ (domainExtension ≫ finiteAddition R targetFan) =
+    (↾fun _ ↦ f : T ⟶ D) := by
+  have h : domainExtension ≫ finiteAddition R targetFan = finiteAddition R sourceFan := by
+    unfold domainExtension zeroExtendFiniteAddition
+    exact (finiteAddition_isPullback R targetFan).lift_snd _ _ _
+  rw [h]
+  apply firstOrderInfinitesimals.hom_ext
+  apply ConcreteCategory.hom_ext
+  intro t
+  cases t
+  rw [Category.assoc]
+  change (admittedSource ≫ finiteAddition R sourceFan ≫ ι R) PUnit.unit = ι R f
+  rw [nativeLift_output_coord, disk_coord]
+  exact (source_sum (-2)).trans cancelling_sum
+
+/-- The comparison square identifies the transport with the independently admitted target. -/
+example : admittedSource ≫ domainExtension = nativeLift (targetInput (-2)) target_admitted := by
+  have hsquare : IsPullback (finiteAdditionInput R sourceFan) domainExtension
+      extension (finiteAdditionInput R targetFan) :=
+    zeroExtendFiniteAddition_isPullback R labels sourceFan (diskProduct (Fin 5)).isLimit
+  apply pullback.hom_ext
+  · rw [Category.assoc, ← hsquare.w, ← Category.assoc, nativeLift_input, extension_input,
+      nativeLift_input]
+  · exact toUnit_unique _ _
 
 private theorem source_obstruction :
     ((sourceInput 4 ≫ finiteMixedSum R sourceFan) PUnit.unit).snd.snd = 36 := by
