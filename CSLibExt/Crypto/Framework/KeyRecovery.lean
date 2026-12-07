@@ -8,10 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Advantage
 public import CSLibExt.Crypto.Framework.Oracle
 public import Mathlib.Logic.Equiv.Defs
+
+/-!
+# Key-recovery experiment
+
+The forward-oracle key-recovery game, its query budget and its success rate.
+-/
 
 @[expose] public section
 
@@ -29,8 +34,8 @@ noncomputable def keyRecoveryGame {K X R : Type*} [Fintype K] [Nonempty K]
     (Cslib.Probability.PMF.uniformOfFintype R).map fun r =>
       decide (OracleComp.run (fun x => F k x) (A r) = k)
 
-/-- A query budget holds for every coin choice and every possible reply path;
-it places no bound on local computation between queries. -/
+/-- A key-recovery adversary `A` makes at most `q` oracle calls for every coin choice and every
+reply path; this places no bound on local computation between queries. -/
 def IsKeyRecoveryQueryBounded {K X R : Type*} (A : R → OracleComp X X K) (q : ℕ) :
     Prop := ∀ r, FreeM.IsQueryBounded q (A r)
 
@@ -40,16 +45,13 @@ The key and coins are drawn uniformly and independently. Only forward queries `x
 are available. Recovery requires the output to equal the sampled key `k`, even when distinct
 keys induce the same permutation. The rate is the probability of success itself.
 
-For a budget `q`, restrict `A` by `IsKeyRecoveryQueryBounded A q`; this bounds oracle calls
-on every reply path for every coin choice, without restricting local computation.
-
 Sources: Bellare and Rogaway, *Introduction to Modern Cryptography*, §4.7, Definition 4.12,
 https://web.cs.ucdavis.edu/~rogaway/classes/227/spring05/book/main.pdf;
 Boneh and Shoup, *A Graduate Course in Applied Cryptography*, v0.6, §4.7.2, Attack Game 4.4,
 https://toc.cryptobook.us/book.pdf, specialized to finite uniform coins. -/
-def_wanted keyRecoverySuccessRate {K X R : Type*} [Fintype K] [Nonempty K]
+noncomputable def keyRecoverySuccessRate {K X R : Type*} [Fintype K] [Nonempty K]
     [Fintype X] [Nonempty X] [Fintype R] [Nonempty R]
-    (A : R → OracleComp X X K) (F : K → Equiv.Perm X) :
-    {p : ℝ // p = winProb (keyRecoveryGame A F)}
+    (A : R → OracleComp X X K) (F : K → Equiv.Perm X) : ℝ :=
+  winProb (keyRecoveryGame A F)
 
 end Cslib.Crypto.KeyRecovery
