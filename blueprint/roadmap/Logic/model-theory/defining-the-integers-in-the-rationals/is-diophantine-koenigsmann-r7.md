@@ -1,4 +1,4 @@
-# Koenigsmann's Remark 8(b) for $R^{(7)}$
+# Koenigsmann's Remark 8(b) for $R^{\lbrack 7\rbrack}$
 
 The set
 $\{(p, x) \in \mathbb{Q}^\times \times \mathbb{Q} \mid x \in R^{[7]}_p\}$, as the points

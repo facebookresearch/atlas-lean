@@ -1,0 +1,121 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+
+/-
+Author: @toskua
+-/
+
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Basic
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+
+/-!
+# Associative invertible actions of a normalized unit
+
+For `unit : T ≅ 𝟙 d`, an invertible left action associative for
+`mu = whiskerLeftIso T unit ≪≫ ρ_ T` is the canonical left action. The right
+version uses `mu = whiskerRightIso unit T ≪≫ λ_ T`. These are conditions on the
+specified multiplication and action; no concrete dual-pair equation is assumed.
+-/
+
+@[expose] public section
+
+namespace CategoryTheory.Bicategory.AssociativeUnitActions
+
+open Bicategory
+
+universe w v u
+
+variable {M : Type u} [Bicategory.{w, v} M] {d e : M}
+  (T : d ⟶ d) (unit : T ≅ 𝟙 d)
+
+/-- The actual left action functor retains the complete original arrow. -/
+def leftFunctor : (d ⟶ e) ⥤ (d ⟶ e) := precomp e T
+
+/-- The supplied comparison and original left unitor give the whole action comparison. -/
+def leftFunctorIso : leftFunctor (e := e) T ≅ 𝟭 (d ⟶ e) :=
+  (precomposing d d e).mapIso unit ≪≫ leftUnitorNatIso d e
+
+/-- The actual right action functor retains the complete original arrow. -/
+def rightFunctor : (e ⟶ d) ⥤ (e ⟶ d) := postcomp e T
+
+/-- The supplied comparison and original right unitor give the whole right action comparison. -/
+def rightFunctorIso : rightFunctor (e := e) T ≅ 𝟭 (e ⟶ d) :=
+  (postcomposing e d d).mapIso unit ≪≫ rightUnitorNatIso e d
+
+/-- Faithful left action is derived from the actual unitor comparison. -/
+def leftFullyFaithful : (leftFunctor (e := e) T).FullyFaithful :=
+  (Functor.FullyFaithful.id (d ⟶ e)).ofIso (leftFunctorIso T unit).symm
+
+/-- Faithful right action is derived from the actual unitor comparison. -/
+def rightFullyFaithful : (rightFunctor (e := e) T).FullyFaithful :=
+  (Functor.FullyFaithful.id (e ⟶ d)).ofIso (rightFunctorIso T unit).symm
+
+/-- The canonical left action contains both original maps in their chronological order. -/
+def leftCanonical (F : d ⟶ e) : T ≫ F ≅ F := whiskerRightIso unit F ≪≫ λ_ F
+
+/-- The canonical right action contains the original maps in their chronological order. -/
+def rightCanonical (F : e ⟶ d) : F ≫ T ≅ F := whiskerLeftIso F unit ≪≫ ρ_ F
+
+/-- The second normalized self face gives the complete canonical left associativity face. -/
+theorem leftCanonical_face (mu : T ≫ T ≅ T)
+    (hmu : whiskerLeftIso T unit ≪≫ ρ_ T = mu) (F : d ⟶ e) :
+    whiskerRightIso mu F = α_ T T F ≪≫ whiskerLeftIso T (leftCanonical T unit F) := by
+  subst mu
+  apply Iso.ext
+  simp only [Iso.trans_hom, whiskerRightIso_hom, whiskerLeftIso_hom, leftCanonical,
+    comp_whiskerRight, whiskerLeft_comp]
+  rw [← Category.assoc, ← associator_naturality_middle, Category.assoc, triangle]
+
+/-- The first normalized self face gives the complete canonical right associativity face. -/
+theorem rightCanonical_face (mu : T ≫ T ≅ T)
+    (hmu : whiskerRightIso unit T ≪≫ λ_ T = mu) (F : e ⟶ d) :
+    α_ F T T ≪≫ whiskerLeftIso F mu = whiskerRightIso (rightCanonical T unit F) T := by
+  subst mu
+  apply Iso.ext
+  simp only [Iso.trans_hom, whiskerRightIso_hom, whiskerLeftIso_hom, rightCanonical,
+    comp_whiskerRight, whiskerLeft_comp]
+  rw [← Category.assoc, ← associator_naturality_middle, Category.assoc, triangle]
+
+/-- If `mu = whiskerLeftIso T unit ≪≫ ρ_ T`, every invertible left action
+associative for `mu` equals `leftCanonical T unit F`. -/
+theorem leftAction_unique (mu : T ≫ T ≅ T)
+    (hmu : whiskerLeftIso T unit ≪≫ ρ_ T = mu) (F : d ⟶ e) (action : T ≫ F ≅ F)
+    (hassoc : whiskerRightIso mu F ≪≫ action =
+      α_ T T F ≪≫ whiskerLeftIso T action ≪≫ action) :
+    action = leftCanonical T unit F := by
+  have h : whiskerRightIso mu F = α_ T T F ≪≫ whiskerLeftIso T action := by
+    apply Iso.ext
+    apply (cancel_mono action.hom).mp
+    simpa only [Iso.trans_hom, Category.assoc] using congrArg Iso.hom hassoc
+  have hmap : whiskerLeftIso T action = whiskerLeftIso T (leftCanonical T unit F) := by
+    apply Iso.ext
+    apply (cancel_epi (α_ T T F).hom).mp
+    exact (congrArg Iso.hom h).symm.trans (congrArg Iso.hom (leftCanonical_face T unit mu hmu F))
+  apply Iso.ext
+  exact (leftFullyFaithful (e := e) T unit).map_injective (congrArg Iso.hom hmap)
+
+/-- If `mu = whiskerRightIso unit T ≪≫ λ_ T`, every invertible right action
+associative for `mu` equals `rightCanonical T unit F`. -/
+theorem rightAction_unique (mu : T ≫ T ≅ T)
+    (hmu : whiskerRightIso unit T ≪≫ λ_ T = mu) (F : e ⟶ d) (action : F ≫ T ≅ F)
+    (hassoc : α_ F T T ≪≫ whiskerLeftIso F mu ≪≫ action =
+      whiskerRightIso action T ≪≫ action) :
+    action = rightCanonical T unit F := by
+  have h : α_ F T T ≪≫ whiskerLeftIso F mu = whiskerRightIso action T := by
+    apply Iso.ext
+    apply (cancel_mono action.hom).mp
+    simpa only [Iso.trans_hom, Category.assoc] using congrArg Iso.hom hassoc
+  have hmap : whiskerRightIso action T = whiskerRightIso (rightCanonical T unit F) T :=
+    h.symm.trans (rightCanonical_face T unit mu hmu F)
+  apply Iso.ext
+  exact (rightFullyFaithful (e := e) T unit).map_injective (congrArg Iso.hom hmap)
+
+end CategoryTheory.Bicategory.AssociativeUnitActions
