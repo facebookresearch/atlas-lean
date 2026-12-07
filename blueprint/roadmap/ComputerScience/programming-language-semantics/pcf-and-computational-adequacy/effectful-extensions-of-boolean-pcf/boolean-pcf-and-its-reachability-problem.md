@@ -12,14 +12,6 @@ where $\mathbf{fix}(f, x, M)$ is the recursive function $f$ with $f(x) = M$. Typ
 
 **Reachability.** The *reachability problem* for Boolean PCF, or for an extension of it, is: given a closed expression $M$ with $\vdash M : b$ for a base type $b$, decide whether $M \longrightarrow^* \mathbf{fail}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 All base types are finite, so Boolean PCF is a finitary language; its reachability problem is decidable, as an immediate consequence of the decidability of higher-order model checking (Ong; Kobayashi). This is not the functional reachability problem of Ong and Tzevelekos, which quantifies over contexts and is undecidable in general. The same reachability question can be posed for extensions with exceptions, algebraic effects and handlers, symbol generation with equality, or references, each adding expressions, types and reduction rules; the decidability of higher-order model checking does not extend to them. Call-by-value is chosen for convenience in adding effects; for pure Boolean PCF the call-by-name version has the same decidability status.

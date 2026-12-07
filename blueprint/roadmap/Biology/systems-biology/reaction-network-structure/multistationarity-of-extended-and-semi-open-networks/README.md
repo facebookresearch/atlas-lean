@@ -6,3 +6,6 @@ How the number of positive steady states of a mass-action network changes when i
 - [Circuits of multistationarity](circuits-of-multistationarity.md)
 - [Substrate opening preserves multistationarity of the n-site phosphorylation cycle](substrate-opening-preserves-multistationarity-of-the-n-site-phosphorylation-cycle.md)
 - [Opening independently conserved species: absolute concentration robustness and monostationarity](opening-independently-conserved-species.md)
+- [Injectivity and multistationarity](injectivity-and-multistationarity/README.md)
+- [Elimination of intermediate species](elimination-of-intermediate-species/README.md)
+- [Global determinant criterion for a unique positive equilibrium in every class](determinant-criterion-for-unique-and-multiple-equilibria.md)
