@@ -29,7 +29,9 @@ def subnetwork {S ρ ι : Type*} (N : ReactionNetwork S ρ) (block : ρ → ι) 
   src r := N.src r.1
   prod r := N.prod r.1
 
-/-- The species-formation field for arbitrary nonnegative reaction rates on positive states. -/
+/-- The species-formation field for arbitrary nonnegative reaction rates on positive states:
+`f(x) = ∑ r, K r x • (prod r - src r)`, the reaction vectors (product complex minus source
+complex) weighted by the rates `K r x`. -/
 noncomputable def formationRate {S ρ : Type*} [Fintype ρ] (N : ReactionNetwork S ρ)
     (K : ρ → PositiveConcentration S → ℝ≥0) (x : PositiveConcentration S) : S → ℝ :=
   fun s => ∑ r, (K r x : ℝ) * ((N.prod r s : ℝ) - N.src r s)
