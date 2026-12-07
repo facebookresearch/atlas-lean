@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Asymptotic
 public import MathlibExt.Computability.Complexity
 
@@ -66,7 +65,7 @@ noncomputable def cca1Adversary (length budget : Polynomial ℕ)
             fun state => .pure (guess (challenge, state)))
 
 /-- **Adaptive single-challenge chosen-ciphertext security of public-key encryption.**
-The wanted predicate is specified by an equivalence: every uniform probabilistic
+The predicate: every uniform probabilistic
 polynomial-time two-stage adversary has negligible guessing advantage in `pubCcaGame`.
 The adversary sees the public key, may decrypt before the challenge, chooses one pair
 of equal-length messages, receives an encryption of the message selected by a uniform
@@ -74,7 +73,7 @@ bit, may decrypt afterward except for the challenge ciphertext, and guesses the 
 The numeral 1 counts challenges, not decryption queries.
 
 This is the fixed-length instance of the definition: at parameter `n`, messages are
-`Fin (length.eval n) → Bool`. Keys and ciphertexts are bitstrings; `hsize` records the
+`Fin (length.eval n) → Bool`. Keys and ciphertexts are bitstrings; `_hsize` records the
 polynomial output-length bounds supplied by polynomial-time key generation and
 encryption. Correctness and efficiency of the scheme itself are separate properties.
 
@@ -93,22 +92,21 @@ Sources: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, ver
 2023, chosen-ciphertext security of public-key encryption; J. Katz and Y. Lindell,
 *Introduction to Modern Cryptography*, third edition, CRC Press, 2020, chosen-ciphertext
 security of public-key encryption. -/
-def_wanted pubCCA1Secure (length size : Polynomial ℕ)
+def pubCCA1Secure (length size : Polynomial ℕ)
     (Sch : (n : ℕ) → PKEScheme (Fin (length.eval n) → Bool)
       (List Bool) (List Bool) (List Bool))
-    (hsize : ∀ n, ∀ kp ∈ (Sch n).gen.support,
+    (_hsize : ∀ n, ∀ kp ∈ (Sch n).gen.support,
       kp.1.length ≤ size.eval n ∧
-        ∀ m, ∀ c ∈ ((Sch n).enc kp.1 m).support, c.length ≤ size.eval n) :
-    { Secure : Prop // Secure ↔
-      ∀ (budget : Polynomial ℕ)
-        (nextPre : CCA1Input → Bool × List Bool)
-        (choose : CCA1Input → List Bool × List Bool)
-        (nextPost : List Bool × CCA1Input → Bool × List Bool)
-        (guess : List Bool × CCA1Input → Bool),
-        IsPolyTime nextPre → IsPolyTime choose →
-        IsPolyTime nextPost → IsPolyTime guess →
-        NegligibleAdv (fun n => pubCcaAdvantage (Sch n)
-          (cca1Adversary length budget nextPre choose nextPost guess n)) }
+        ∀ m, ∀ c ∈ ((Sch n).enc kp.1 m).support, c.length ≤ size.eval n) : Prop :=
+  ∀ (budget : Polynomial ℕ)
+    (nextPre : CCA1Input → Bool × List Bool)
+    (choose : CCA1Input → List Bool × List Bool)
+    (nextPost : List Bool × CCA1Input → Bool × List Bool)
+    (guess : List Bool × CCA1Input → Bool),
+    IsPolyTime nextPre → IsPolyTime choose →
+    IsPolyTime nextPost → IsPolyTime guess →
+    NegligibleAdv (fun n => pubCcaAdvantage (Sch n)
+      (cca1Adversary length budget nextPre choose nextPost guess n))
 
 end Cslib.Crypto.Framework
 
