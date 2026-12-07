@@ -93,12 +93,15 @@ theorem kzh_crossing_to_one_of_union
     have := h2.const_sub (1 : ℝ); simpa using this
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlbtends tendsto_const_nhds hlb hub
 
-/-- **Harris's theorem** `θ(1/2) = 0` on `ℤ²` via Zhang's argument (Harris, 1960; Zhang, 1988,
-unpublished; see Grimmett, *Percolation*, 1999, §11.3), conditional form.
+/-- **Harris's theorem** `θ(1/2) = 0` on `ℤ²` (Harris, 1960; Zhang, 1988, unpublished; see
+Grimmett, *Percolation*, 1999, §11.3), conditional form.
 
-The content is carried by `hZhangUnion` (if `θ(1/2) > 0`, then `ℙ(A n ∪ B n) → 1`) and by the
-self-dual dichotomy `hdich` for `A n`; both are hypotheses, see the module docstring. The
-assumption `BoxCrossingProperty halfMeasure 2` is only passed on to `hZhangUnion`. -/
+Assume `hZhangUnion` (under `BoxCrossingProperty halfMeasure 2`, if `θ(1/2) > 0`, then
+`ℙ(A n ∪ B n) → 1`) and the self-dual dichotomy `hdich`: for every `n`, `R ∘ dualConfig`
+exchanges `A n` with its complement, `(A n)ᶜ = (R ∘ dualConfig)⁻¹' (A n)`. Assume also that
+`halfMeasure` is positively associated, that for every `n` the events `A n` and `B n` are
+increasing and measurable and have equal probability, and that `R` is measurable and preserves
+`halfMeasure`. Then `BoxCrossingProperty halfMeasure 2` implies `θ(1/2) = 0`. -/
 theorem kzh_corLowerBound
     {R : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2))}
     {A B : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}

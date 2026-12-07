@@ -10,6 +10,7 @@ Partitions of a finite set into blocks: block sizes and pull-backs, ordered and 
 - [Partition number arrays](partition-number-arrays/README.md)
 - [Peaks in set partitions](peaks-in-set-partitions/README.md)
 - [Reduced unicellular hypermonopoles](reduced-unicellular-hypermonopoles/README.md)
+- [Set partitions of a given type](set-partitions-of-a-given-type/README.md)
 - [Basic set partition](is-basic-set-partition.md)
 - [Callan sequences](callan-sequence.md)
 - [Generating function for set partitions by rises](set-partition-two-rise-ordinary-generati.md)

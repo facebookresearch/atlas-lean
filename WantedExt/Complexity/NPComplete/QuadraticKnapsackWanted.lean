@@ -18,10 +18,9 @@ Operational Research 326 (2025), 1-12, doi:10.1016/j.ejor.2024.12.032 (Section 2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.QuadraticKnapsackDefs
 
 @[expose] public section
 
@@ -50,44 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the weights `w_0, ..., w_{n-1}`, the capacity `c`, the profit matrix `Q` as a
-list of rows, and the bound `K`. -/
-abbrev QuadraticKnapsackInstance := List ℕ × ℕ × List (List ℕ) × ℕ
+/-- **QUADRATIC KNAPSACK belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted quadraticKnapsack_mem_NP :
+    quadraticKnapsackDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every weight is positive, the capacity is positive, and
-`Q` is an `n × n` matrix, where `n` is the number of items. -/
-def WellFormed (i : QuadraticKnapsackInstance) : Prop :=
-  (∀ w ∈ i.1, 0 < w) ∧ 0 < i.2.1 ∧ i.2.2.1.length = i.1.length ∧
-    ∀ row ∈ i.2.2.1, row.length = i.1.length
+/-- **SAT reduces to QUADRATIC KNAPSACK.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Some set `S` of items has total weight at most `c` and profit
-`∑_{i ∈ S} ∑_{j ∈ S} q_{i,j}` at least `K`. -/
-def QuadraticKnapsackFeasible (i : QuadraticKnapsackInstance) : Prop :=
-  ∃ S : Finset ℕ, (∀ k ∈ S, k < i.1.length) ∧ ∑ k ∈ S, i.1.getD k 0 ≤ i.2.1 ∧
-    i.2.2.2 ≤ ∑ k ∈ S, ∑ l ∈ S, (i.2.2.1.getD k []).getD l 0
-
-open Classical in
-/-- QUADRATIC KNAPSACK as a decision problem over bitstrings. -/
-noncomputable def quadraticKnapsackDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := QuadraticKnapsackInstance) x with
-  | some i => decide (WellFormed i ∧ QuadraticKnapsackFeasible i)
-  | none => false
-
-/-- **QUADRATIC KNAPSACK is NP-complete.** Source: Gallo, Hammer and Simeone (1980); Galli,
-Martello and Toth (2025). -/
-public theorem_wanted quadraticKnapsack_npComplete :
-    quadraticKnapsackDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L quadraticKnapsackDec
+For the underlying NP-hardness result: Gallo, Hammer and Simeone (1980); Galli, Martello and Toth
+(2025). -/
+public theorem_wanted satDec_polyManyOneRed_quadraticKnapsack :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec quadraticKnapsackDec
 
 end MetaMathlibExt.Complexity.NPComplete.QuadraticKnapsack

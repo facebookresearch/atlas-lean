@@ -14,10 +14,24 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.RingTheory.PowerSeries.Expand
 
 /-!
-# Generalized tau at a prime square plus one
+# Pentagonal congruences for generalized tau
 
-The coefficient `τ_{p²+1}(n+1)` modulo `p` is a signed count of representations of `n`
-as a pentagonal number plus `p²` times a pentagonal number.
+For an odd prime `p` and a natural number `n`, the coefficient `τ_{p²+1}(n+1)` modulo `p`
+is the signed count of representations of `n` as a pentagonal number plus `p²` times a
+pentagonal number. For positive `n`, Ramanujan's `τ(n+1)` modulo `23` is the signed count
+with the second pentagonal number weighted by `23`. Both proofs use the same coefficient
+convolution after Frobenius dilates the degrees of the second factor.
+
+## References
+
+* S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+  Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+  Article A39, pp. 1–30, Theorem 13 (pp. 17–18, equation (26)) and Theorem 18 (equation (32)).
+* Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)$ etc. in seriem simplicem*,
+  Acta Academiae Scientiarum Imperialis Petropolitanae, vol. 1780, part I (1783), pp. 47–55,
+  the pentagonal number theorem used in equation (1) of A39.
+* The modulo 23 proof reuses the coefficient convolution of
+  `generalizedTau_prime_sq_add_one_succ_modEq` in this module.
 -/
 
 namespace MetaMathlibExt
@@ -104,5 +118,33 @@ public theorem generalizedTau_prime_sq_add_one_succ_modEq (p : ℕ) (hp : p.Prim
   rw [pow_succ', map_mul, map_mul, map_expand, map_pow,
     ← map_iterateFrobenius_expand p hp.ne_zero _ 2,
     RingHom.ext_zmod (iterateFrobenius (ZMod p) p 2) (RingHom.id _), map_id, id_eq]
+
+/-- **Ramanujan's $\tau$ modulo $23$ via pentagonal numbers.** Let $\tau = \tau_{24}$ be
+Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let
+$P(r) = r(3r - 1)/2$ for integers $r$. For every integer $n \ge 1$, $\tau(n + 1)$ is congruent
+modulo $23$ to the sum of $(-1)^{r + s}$ over all pairs of integers $(r, s)$ with
+$P(r) + 23P(s) = n$.
+
+Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
+Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
+Article A39, Theorem 13 (`integers-2024-A39-thm-13`). -/
+public theorem ramanujanTau_succ_modEq_pentagonal_sum_twentythree (n : ℕ) (hn : 0 < n) :
+    generalizedTau 24 (n + 1) ≡
+      ∑ r ∈ Finset.Icc (-(n : ℤ)) n, ∑ s ∈ Finset.Icc (-(n : ℤ)) n,
+        if pentagonal r + 23 * pentagonal s = n then ((r + s).negOnePow : ℤ) else 0
+      [ZMOD 23] := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have : Fact (Nat.Prime 23) := ⟨by decide⟩
+  have hconv := coeff_pentagonal_mul_expand 23 (by decide) m.succ
+  simp_rw [eq_comm (a := m.succ)] at hconv
+  rw [show (24 : ℤ) = ((23 + 1 : ℕ) : ℤ) by rfl, generalizedTau_natCast,
+    coeff_succ_X_mul, ← hconv]
+  apply (ZMod.intCast_eq_intCast_iff _ _ 23).mp
+  change Int.castRingHom (ZMod 23) _ = Int.castRingHom (ZMod 23) _
+  rw [← coeff_map, ← coeff_map]
+  apply congrArg (coeff m.succ)
+  rw [pow_succ', map_mul, map_mul, map_expand, map_pow,
+    ← map_frobenius_expand 23 (by decide : (23 : ℕ) ≠ 0),
+    RingHom.ext_zmod (frobenius (ZMod 23) 23) (RingHom.id _), map_id, id_eq]
 
 end MetaMathlibExt

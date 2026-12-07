@@ -17,7 +17,7 @@ Moreover, if a set $\{a, b, c, d\}$ satisfies the Cycle property but not the Big
 
 ## Proof depends on
 
-- [An unrooted binary tree is determined by its induced quartet trees](../../phylogenetics/quartet-support-and-determination-of-trees-by-qu/iso-of-induces-iff.md)
+- [An unrooted binary tree is determined by its induced quartet trees](../../phylogenetics/splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/iso-of-induces-iff.md)
 
 ## Expansion
 

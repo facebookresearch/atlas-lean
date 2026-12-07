@@ -66,8 +66,7 @@ theorem chainToCochainDownHasPrev :
   fun j ↦ ⟨j + 1, by simp⟩
 
 /-- Let `C` be preadditive with binary biproducts. Reindex integer
-chains to integer cochains by degree negation `i ↦ -i`. There is a natural isomorphism from
-reindexing the chain
+chains to integer cochains by degree negation `i ↦ -i`. There is a natural isomorphism from reindexing the chain
 homotopy cofiber of an arrow to the cochain homotopy cofiber of
 its reindexed arrow. -/
 noncomputable def chainToCochainNatIso :
@@ -82,8 +81,7 @@ noncomputable def chainToCochainNatIso :
       chainToCochainUpHasPrev chainToCochainDownHasPrev
 
 /-- Let `C` be preadditive with binary biproducts. Reindex integer
-chains to integer cochains by degree negation `i ↦ -i`. At an integer chain arrow `φ`, the forward
-natural
+chains to integer cochains by degree negation `i ↦ -i`. At an integer chain arrow `φ`, the forward natural
 cofiber comparison is the canonical restriction comparison for
 the degree-negation embedding. -/
 @[simp]
@@ -93,8 +91,7 @@ theorem chainToCochainNatIso_hom_app (φ : Arrow (ChainComplex C ℤ)) :
   rfl
 
 /-- Let `C` be preadditive with binary biproducts. Reindex integer
-chains to integer cochains by degree negation `i ↦ -i`. At an integer chain arrow `φ`, the inverse
-natural
+chains to integer cochains by degree negation `i ↦ -i`. At an integer chain arrow `φ`, the inverse natural
 cofiber comparison is the inverse canonical restriction comparison
 for degree negation. -/
 @[simp]
@@ -104,8 +101,7 @@ theorem chainToCochainNatIso_inv_app (φ : Arrow (ChainComplex C ℤ)) :
   rfl
 
 /-- Let `C` be preadditive with binary biproducts. Reindex integer
-chains to integer cochains by degree negation `i ↦ -i`. The natural cofiber comparison can be
-chosen so that, for
+chains to integer cochains by degree negation `i ↦ -i`. The natural cofiber comparison can be chosen so that, for
 any short complex `S` of integer chains, its forward component on
 `S.f` followed by the descendant of the reindexed `S` equals the
 reindexing of the original descendant. -/

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
+import MathlibExt.Analysis.Complex.SecondOrderDivDiff
 
 /-!
 # Taylor's theorem for analytic functions with the Cauchy integral remainder
@@ -64,33 +65,6 @@ private theorem sum_iterate_dslope_add (f : ℂ → ℂ) (a z : ℂ) (n : ℕ) :
     change _ = _ + g a * (z - a) ^ n + dslope g a z * (z - a) ^ (n + 1)
     linear_combination -(z - a) ^ n * key
 
-/-- The divided differences of a function differentiable on a neighbourhood `Ω` of `a` are
-differentiable on `Ω`. -/
-private theorem differentiableOn_iterate_dslope {f : ℂ → ℂ} {Ω : Set ℂ} {a : ℂ}
-    (hΩ : IsOpen Ω) (ha : a ∈ Ω) (hf : DifferentiableOn ℂ f Ω) (n : ℕ) :
-    DifferentiableOn ℂ ((swap dslope a)^[n] f) Ω := by
-  induction n with
-  | zero => exact hf
-  | succ n ih =>
-    rw [iterate_succ_apply']
-    exact (differentiableOn_dslope (hΩ.mem_nhds ha)).2 ih
-
-/-- At the base point, the `k`-th divided difference of an analytic function is its `k`-th Taylor
-coefficient. -/
-private theorem iterate_dslope_self {f : ℂ → ℂ} {a : ℂ} (hf : AnalyticAt ℂ f a) (k : ℕ) :
-    (swap dslope a)^[k] f a = iteratedDeriv k f a / k ! := by
-  obtain ⟨p, hp⟩ := hf
-  have hcoeff : (swap dslope a)^[k] f a = p.coeff k :=
-    calc (swap dslope a)^[k] f a = (FormalMultilinearSeries.fslope^[k] p).coeff 0 :=
-          ((hp.has_fpower_series_iterate_dslope_fslope k).coeff_zero 1).symm
-      _ = p.coeff k := by rw [FormalMultilinearSeries.coeff_iterate_fslope, zero_add]
-  obtain ⟨r, hpr⟩ := hp
-  have hfac := hpr.factorial_smul 1 k
-  simp only [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod, Finset.prod_const_one, one_smul,
-    nsmul_eq_mul] at hfac
-  rw [hcoeff, ← hfac]
-  exact (mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 k.factorial_ne_zero)).symm
-
 /-- For `z` inside the circle `|ζ - a| = r` and a negative power `m`,
 `∮ (ζ - z)⁻¹ (ζ - a) ^ m dζ = 0`. -/
 private theorem circleIntegral_sub_inv_mul_sub_zpow_of_neg {a z : ℂ} {r : ℝ}
@@ -130,7 +104,8 @@ public theorem exists_taylor_remainder_circleIntegral {f : ℂ → ℂ} {Ω : Se
       ∀ r : ℝ, closedBall a r ⊆ Ω → ∀ z ∈ ball a r,
         fₙ z = (2 * π * I)⁻¹ * ∮ ζ in C(a, r), f ζ / ((ζ - a) ^ n * (ζ - z)) := by
   set g := (swap dslope a)^[n] f
-  have hg : DifferentiableOn ℂ g Ω := differentiableOn_iterate_dslope hΩ ha hf.differentiableOn n
+  have hg : DifferentiableOn ℂ g Ω :=
+    differentiableOn_iterate_dslope (hΩ.mem_nhds ha) hf.differentiableOn n
   have hexp (z : ℂ) : f z = ∑ k ∈ Finset.range n, iteratedDeriv k f a / k ! * (z - a) ^ k +
       g z * (z - a) ^ n := by
     simpa only [iterate_dslope_self (hf a ha)] using sum_iterate_dslope_add f a z n

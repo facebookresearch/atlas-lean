@@ -17,3 +17,7 @@
 - [The GRM is unbiased under pedigree gene dropping](integral-grm-ibd-model.md)
 - [The GRM is unbiased for twice the tabular kinship](integral-grm-ibd-model-eq-kinship.md)
 - [Genome-wide IBD sharing between distant relatives](genome-wide-ibd-sharing-between-distant-relatives.md)
+
+## Further mathematical reading
+
+- [Pedigree expectations, realized sharing and marker covariance](quantitative-genetics-reading-guide.md)

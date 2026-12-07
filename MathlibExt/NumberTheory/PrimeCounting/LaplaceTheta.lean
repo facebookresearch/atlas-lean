@@ -45,6 +45,15 @@ private lemma abel_norm_summand_eq (c : ℝ) (hc : 0 ≤ c) (s : ℂ) (t : ℝ) 
   · simp [Real.norm_of_nonneg hc, mul_comm]
   · simp
 
+/-- For `0 < c` and `f : ℝ → E` with `E` a real normed space, the integral over `(0, ∞)` with
+respect to Lebesgue measure of the indicator of `[c, ∞)` times `f` equals the integral of `f`
+over `(c, ∞)` with respect to Lebesgue measure. -/
+private lemma setIntegral_Ioi_zero_indicator_Ici {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {c : ℝ} (hc : 0 < c) (f : ℝ → E) :
+    ∫ t in Set.Ioi 0, (Set.Ici c).indicator f t = ∫ t in Set.Ioi c, f t := by
+  rw [setIntegral_indicator measurableSet_Ici,
+    Set.inter_eq_right.mpr (Set.Ici_subset_Ioi.mpr hc), integral_Ici_eq_integral_Ioi]
+
 private lemma abel_indicator_integral_real (c : ℝ) (hc : 0 < c)
     (σ : ℝ) (hσ : 0 < σ) :
     ∫ t in Set.Ioi (0 : ℝ),
@@ -55,13 +64,7 @@ private lemma abel_indicator_integral_real (c : ℝ) (hc : 0 < c)
     intro t
     simp [Set.indicator, Set.mem_Ici]
   simp_rw [h_eq]
-  rw [integral_indicator measurableSet_Ici,
-    Measure.restrict_restrict measurableSet_Ici]
-  have hIci : Set.Ici c ∩ Set.Ioi (0 : ℝ) = Set.Ici c := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ioi]
-    exact ⟨And.left, fun hx => ⟨hx, lt_of_lt_of_le hc hx⟩⟩
-  rw [hIci, integral_Ici_eq_integral_Ioi, integral_const_mul]
+  rw [setIntegral_Ioi_zero_indicator_Ici hc, integral_const_mul]
   rw [integral_exp_mul_Ioi (by linarith : -σ < 0) c]
   field_simp
 
@@ -78,13 +81,7 @@ private lemma abel_indicator_integral_complex (c : ℝ) (hc : 0 < c)
     simp only [Set.indicator, Set.mem_Ici]
     split_ifs with h <;> simp [mul_comm]
   simp_rw [h_eq]
-  rw [integral_indicator measurableSet_Ici,
-    Measure.restrict_restrict measurableSet_Ici]
-  have hIci : Set.Ici c ∩ Set.Ioi (0 : ℝ) = Set.Ici c := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ioi]
-    exact ⟨And.left, fun hx => ⟨hx, lt_of_lt_of_le hc hx⟩⟩
-  rw [hIci, ← integral_Ici_eq_integral_Ioi]
+  rw [setIntegral_Ioi_zero_indicator_Ici hc]
   exact integral_const_mul _ _
 
 private lemma exp_neg_mul_log_eq_cpow (p : ℕ) (hp : 0 < p) (s : ℂ) :
@@ -130,6 +127,15 @@ private lemma abel_summable_primes_log_rpow (σ : ℝ) (hσ : 1 < σ) :
           ring_nf
   · exact (Nat.Primes.summable_rpow.mpr hexp).const_smul (1 / ((σ - 1) / 2))
 
+/-- For `0 < c` and `f : ℝ → E` with `E` a normed additive commutative group, the indicator of
+`[c, ∞)` times `f` is integrable on `(0, ∞)` with respect to Lebesgue measure if and only if `f`
+is integrable on `(c, ∞)` with respect to Lebesgue measure. -/
+private lemma integrableOn_Ioi_zero_indicator_Ici_iff {E : Type*} [NormedAddCommGroup E]
+    {c : ℝ} (hc : 0 < c) (f : ℝ → E) :
+    IntegrableOn ((Set.Ici c).indicator f) (Set.Ioi 0) ↔ IntegrableOn f (Set.Ioi c) := by
+  rw [integrableOn_indicator_iff measurableSet_Ici.nullMeasurableSet,
+    Set.inter_eq_left.mpr (Set.Ici_subset_Ioi.mpr hc), integrableOn_Ici_iff_integrableOn_Ioi]
+
 private lemma abel_integrableOn_prime_summand (p : Nat.Primes)
     (s : ℂ) (hs : 0 < s.re) :
     IntegrableOn (fun t : ℝ => Complex.exp (-s * (t : ℂ)) *
@@ -145,18 +151,11 @@ private lemma abel_integrableOn_prime_summand (p : Nat.Primes)
     ext t
     simp only [Set.indicator, Set.mem_Ici]
     split_ifs with h <;> simp [mul_comm]
-  rw [h_eq, integrableOn_indicator_iff measurableSet_Ici.nullMeasurableSet]
-  have hIci : Set.Ici (Real.log ↑(↑p : ℕ)) ∩ Set.Ioi (0 : ℝ) =
-      Set.Ici (Real.log ↑(↑p : ℕ)) := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ioi]
-    exact ⟨And.left, fun hx => ⟨hx, lt_of_lt_of_le hlog_pos hx⟩⟩
-  rw [hIci]
+  rw [h_eq, integrableOn_Ioi_zero_indicator_Ici_iff hlog_pos]
   have h_base : IntegrableOn
       (fun t : ℝ => Complex.exp ((-s) * (t : ℂ)))
-      (Set.Ici (Real.log ↑(↑p : ℕ))) := by
-    rw [integrableOn_Ici_iff_integrableOn_Ioi]
-    exact integrableOn_exp_mul_complex_Ioi (by simp; linarith) _
+      (Set.Ioi (Real.log ↑(↑p : ℕ))) :=
+    integrableOn_exp_mul_complex_Ioi (by simp; linarith) _
   exact h_base.const_mul (((Real.log ↑(↑p : ℕ) : ℝ)) : ℂ)
 
 private lemma theta_exp_eq_tsum (t : ℝ) :

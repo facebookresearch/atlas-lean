@@ -9,13 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
-import all MathlibExt.Combinatorics.MonochromaticLinearEquations.Recolouring
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Uncommonness of the equation x + 2y = z + 2w
@@ -30,7 +36,7 @@ in the equation on block indices.
 namespace MetaMathlibExt
 namespace isUncommonOverIntegers_one_two_neg_one_neg_two
 
-open Finset Filter isUncommonOverIntegers_of_two
+open Finset Filter MonochromaticLinearEquations
 
 private abbrev coeff : Fin 4 → ℤ := ![1, 2, -1, -2]
 
@@ -328,7 +334,7 @@ private lemma label_count {V : Type*} [Fintype V] [DecidableEq V] (y : Fin 4 →
 -- Average the number of monochromatic solutions over all assignments of labels.
 private lemma round_colours (m : ℕ) :
     let s := solutions coeff (26 * m)
-    ∃ χ : ℤ → Fin 2, 128 ^ 4 * (s.filter (mono χ)).card ≤
+    ∃ χ : ℤ → Fin 2, 128 ^ 4 * (s.filter (IsMonochromaticTuple χ)).card ≤
       (∑ v ∈ s, (tupleWeight red (block m ∘ v) + tupleWeight blue (block m ∘ v))) +
         128 ^ 4 * (repeats s).card := by
   classical
@@ -342,13 +348,14 @@ private lemma round_colours (m : ℕ) :
   let val (v : Quad) := tupleWeight red (block m ∘ v) + tupleWeight blue (block m ∘ v)
   let bound (v : Quad) := val v + if Function.Injective v then 0 else 128 ^ 4
   have point (v : Quad) (hv : v ∈ s) :
-      128 ^ 4 * (univ.filter fun w : W => mono (colour w) v).card ≤ Fintype.card W * bound v := by
+      128 ^ 4 * (univ.filter fun w : W => IsMonochromaticTuple (colour w) v).card ≤
+        Fintype.card W * bound v := by
     by_cases hi : Function.Injective v
     · have hx (i) : v i ∈ Icc (1 : ℤ) n := mem_Icc.mpr ((mem_sol.mp hv).1 i)
       let y (i : Fin 4) : V := ⟨v i, hx i⟩
       have hy : Function.Injective y := fun _ _ h => hi (congrArg Subtype.val h)
       let allIn (B : V → Finset (Fin 128)) := univ.filter fun w : W => ∀ i, w (y i) ∈ B (y i)
-      have cover : (univ.filter fun w : W => mono (colour w) v) ⊆
+      have cover : (univ.filter fun w : W => IsMonochromaticTuple (colour w) v) ⊆
           allIn A ∪ allIn (fun u => (A u)ᶜ) := by
         intro w hw
         have mono' (i) := (mem_filter.mp hw).2 i 0
@@ -362,19 +369,22 @@ private lemma round_colours (m : ℕ) :
       rw [Nat.mul_add, label_count y hy A, label_count y hy (fun u => (A u)ᶜ)] at hle
       simpa [bound, hi, val, tupleWeight, A, y, W, blue, red, card_compl, Nat.mul_add] using hle
     · have h := Nat.mul_le_mul_left (128 ^ 4)
-        (card_le_univ (univ.filter fun w : W => mono (colour w) v))
+        (card_le_univ (univ.filter fun w : W => IsMonochromaticTuple (colour w) v))
       calc
         _ ≤ 128 ^ 4 * Fintype.card W := h
         _ ≤ _ := by rw [mul_comm]; apply Nat.mul_le_mul_left; simp [bound, hi]
   have hsum := sum_le_sum point
-  have swap : ∑ v ∈ s, (univ.filter fun w : W => mono (colour w) v).card =
-      ∑ w : W, (s.filter (mono (colour w))).card := by
+  have swap : ∑ v ∈ s, (univ.filter fun w : W => IsMonochromaticTuple (colour w) v).card =
+      ∑ w : W, (s.filter (IsMonochromaticTuple (colour w))).card := by
     simp_rw [card_filter]
     rw [sum_comm]
+  have hrepeats : s.filter (fun v => ¬ Function.Injective v) = repeats s := by
+    ext v
+    rw [mem_filter, mem_repeats]
   have hb : ∑ v ∈ s, bound v = (∑ v ∈ s, val v) + 128 ^ 4 * (repeats s).card := by
-    simp [bound, sum_add_distrib, sum_ite, repeats, mul_comm]
+    simp [bound, sum_add_distrib, sum_ite, hrepeats, mul_comm]
   rw [← mul_sum, swap, ← mul_sum, hb] at hsum
-  change ∃ χ, 128 ^ 4 * (s.filter (mono χ)).card ≤
+  change ∃ χ, 128 ^ 4 * (s.filter (IsMonochromaticTuple χ)).card ≤
     (∑ v ∈ s, val v) + 128 ^ 4 * (repeats s).card
   by_contra! h
   have strict := sum_lt_sum_of_nonempty (univ_nonempty (α := W)) fun w _ => h (colour w)
@@ -401,7 +411,7 @@ private lemma two_colours : IsUncommonOverIntegers coeff 2 := by
   have sparse := sparse_repeats (by decide : 3 ≤ 4) coeff (fun _ => 1) nonzero
     (fun _ => by decide) ((equation _).mpr (by norm_num)) (32 * K)
   obtain ⟨N, hN⟩ := eventually_atTop.mp sparse
-  apply (uncommon_iff coeff).mpr
+  apply (isUncommonOverIntegers_iff coeff).mpr
   refine ⟨1 / (2 * (K : ℝ)), by positivity, frequently_atTop.mpr fun n => ?_⟩
   let m := max n N + 1
   have hm : 0 < m := Nat.succ_pos _
@@ -413,7 +423,7 @@ private lemma two_colours : IsUncommonOverIntegers coeff 2 := by
   refine ⟨26 * m, hnm, χ, ?_⟩
   have hrep : 32 * K * (repeats s).card ≤ s.card := hN _ hNm
   have hw : 8 * total + s.card ≤ K * s.card := weighted_bound hm
-  have hχ' : K * (s.filter (mono χ)).card ≤ total + K * (repeats s).card := hχ
+  have hχ' : K * (s.filter (IsMonochromaticTuple χ)).card ≤ total + K * (repeats s).card := hχ
   have hpos : 0 < s.card := card_pos.mpr ⟨fun _ => 1, mem_sol.mpr ⟨fun _ =>
     ⟨by decide, by exact_mod_cast (show 1 ≤ 26 * m by omega)⟩, by norm_num [form]⟩⟩
   rw [show ((2 : ℕ) : ℝ) ^ (4 - 1 : ℕ) = 8 by norm_num]

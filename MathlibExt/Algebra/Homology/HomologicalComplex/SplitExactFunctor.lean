@@ -187,34 +187,6 @@ lemma contractingHomotopy_map_hom_of_target (s : Splitting K) (hK : K.Acyclic)
       F.map ((s.contractingHomotopy hK).hom i j) := by
   rw [contractingHomotopy_hom, map_normalize, map_hom, contractingHomotopy_hom]
 
-/--
-Let C,D be preadditive categories, K a c-complex, and F:C⥤D an additive functor. Let s be a
-splitting of K and assume K is acyclic. Assume F(K) has homology in every degree, so its
-acyclicity follows from the mapped contraction. Its normalized contracting components are F of
-the original normalized contracting components.
--/
-lemma contractingHomotopy_map_hom_of_additive (s : Splitting K) (hK : K.Acyclic)
-    (F : C ⥤ D) [F.Additive]
-    [∀ i, ((F.mapHomologicalComplex c).obj K).HasHomology i] (i j : ι) :
-    ((s.map F).contractingHomotopy (s.acyclic_map_of_additive hK F)).hom i j =
-      F.map ((s.contractingHomotopy hK).hom i j) :=
-  s.contractingHomotopy_map_hom_of_target hK F (s.acyclic_map_of_additive hK F) i j
-
-/--
-Let C,D be preadditive categories, K a c-complex, and F:C⥤D an additive functor. Let s be a
-splitting of K and assume K is acyclic. Assume F preserves both left and right homology of
-every Sᵢ=(K_prev(i)→Kᵢ→K_next(i)). The induced acyclicity of F(K) identifies its normalized
-contraction component with F of the corresponding component of K.
--/
-lemma contractingHomotopy_map_hom (s : Splitting K) (hK : K.Acyclic)
-    (F : C ⥤ D) [F.Additive]
-    [∀ i, F.PreservesLeftHomologyOf (K.sc i)]
-    [∀ i, F.PreservesRightHomologyOf (K.sc i)] (i j : ι) :
-    ((s.map F).contractingHomotopy (acyclic_map_of_preservesHomologyOf hK F)).hom i j =
-      F.map ((s.contractingHomotopy hK).hom i j) := by
-  exact s.contractingHomotopy_map_hom_of_target hK F
-    (acyclic_map_of_preservesHomologyOf hK F) i j
-
 end HomologicalComplex.Splitting
 
 namespace HomologicalComplex

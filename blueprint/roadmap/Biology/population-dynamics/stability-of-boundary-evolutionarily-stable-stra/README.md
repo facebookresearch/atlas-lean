@@ -1,6 +1,9 @@
 # Stability of boundary evolutionarily stable strategies
 
 - [Replicator Field](replicator-field.md)
+- [Segments in the strategy simplex](add-smul-sub-mem-simplex.md)
+- [Coordinates of the matrix replicator field](replicator-field-apply.md)
+- [Matrix game solutions as fitness-driven solutions](is-replicator-solution-iff-is-solution-m.md)
 - [Is Locally Superior](is-locally-superior.md)
 - [Is Asymptotically Stable](is-asymptotically-stable.md)
 - [Is Regular ESS](is-regular-ess.md)

@@ -120,7 +120,7 @@ homology-to-cycles section and ℓᵢ : Hᵢ → Kᵢ its homology inclusion. Th
 ℓᵢ of Kᵢ equals 1_{Kᵢ} − (Dᵢ + Bᵢ), where Dᵢ = dᵢ,next(i) ≫ s.normalize.hom next(i) i and Bᵢ =
 s.normalize.hom i prev(i) ≫ d_prev(i),i are the outgoing and incoming normalized projectors.
 -/
-theorem Splitting.pointwiseHomologyProjectionInclusion (s : Splitting K) (i : ι)
+theorem Splitting.cyclesRetraction_homologyπ_homologyInclusionComponent (s : Splitting K) (i : ι)
     [K.HasHomology i] :
     s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i =
       𝟙 (K.X i) - (dNext i s.normalize.hom + prevD i s.normalize.hom) := by
@@ -228,7 +228,7 @@ theorem Splitting.boundaryKernelProjection_term :
         Category.assoc, s.homologyCycleSection_iCycles i]
     _ = (𝟙 (K.X i) - dNext i s.normalize.hom) -
           (𝟙 (K.X i) - (dNext i s.normalize.hom + prevD i s.normalize.hom)) := by
-      rw [s.cyclesRetraction_iCycles i, s.pointwiseHomologyProjectionInclusion i]
+      rw [s.cyclesRetraction_iCycles i, s.cyclesRetraction_homologyπ_homologyInclusionComponent i]
     _ = prevD i s.normalize.hom := by abel
 
 /--
@@ -422,7 +422,7 @@ with projection qᵢ : Kᵢ → Qᵢ. Let rᵢ : Kᵢ → Zᵢ be the cycles ret
 normalized splitting. For the section eᵢ : Qᵢ → Kᵢ determined by the normalized splitting, qᵢ
 ≫ eᵢ = dᵢ,next(i) ≫ s.normalize.hom next(i) i, the normalized outgoing projector.
 -/
-theorem Splitting.outgoingCokernelProjectionSection :
+theorem Splitting.cokernel_π_outgoingCokernelSection_eq_dNext :
     cokernel.π (K.iCycles i) ≫ s.outgoingCokernelSection i =
       dNext i s.normalize.hom := by
   rw [s.cokernel_π_outgoingCokernelSection i, s.cyclesRetraction_iCycles i]
