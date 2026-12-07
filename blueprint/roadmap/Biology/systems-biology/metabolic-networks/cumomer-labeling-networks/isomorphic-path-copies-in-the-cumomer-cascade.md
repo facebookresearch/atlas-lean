@@ -8,13 +8,13 @@
 
 Cycles of reactions that retain a fragment of more than one position can therefore give isomorphic strongly connected components (Definition 6) on several levels, as the source observes in a central-metabolism network of *E. coli*; the SCCs need not follow Lemma 3 exactly, since on a lower level a copy can be embedded in a larger SCC.
 
-## Depends on
-
-- [Edge counts on the weight levels of the cumomer cascade](edge-counts-on-the-weight-levels-of-the-cumomer-cascade.md)
-
 ## Expansion
 
 Every $k$-subset of the $s$ transported positions defines a cumomer in $P_0$ whose labeled atoms are carried along the whole sequence; following it step by step gives a copy of the reaction path on level $k$, and different subsets give disjoint cumomer nodes. Summing $\binom{s}{k}$ over $k$ gives $2^s-1$. Above level $s$ a copy would need more than $s$ labeled positions to survive every step, but some step of the sequence then splits off a labeled atom, and the translation rules route such weight-violating transitions to the sink.
+
+Statement prerequisites:
+
+- [Edge counts on the weight levels of the cumomer cascade](edge-counts-on-the-weight-levels-of-the-cumomer-cascade.md)
 
 ## Sources
 
