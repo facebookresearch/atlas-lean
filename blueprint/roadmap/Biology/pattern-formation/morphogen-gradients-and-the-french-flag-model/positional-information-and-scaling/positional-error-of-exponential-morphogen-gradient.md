@@ -16,13 +16,15 @@ which is strictly decreasing on $(0, x)$, strictly increasing on $(x, \infty)$, 
 
 The trade-off balances two opposing failure modes: excessively small $\lambda$ drives concentration $c(x)$ into shot noise, whereas excessively large $\lambda$ flattens the gradient $|c'(x)|$ and degrades spatial resolution.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Steady-state exponential morphogen profile](../profile.md)
 - [Slope of the morphogen profile](../has-deriv-at-profile.md)
 - [Decay length of a morphogen gradient](../decay-length.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Steady-state exponential morphogen profile](../profile.md)
 - [Slope of the morphogen profile](../has-deriv-at-profile.md)
