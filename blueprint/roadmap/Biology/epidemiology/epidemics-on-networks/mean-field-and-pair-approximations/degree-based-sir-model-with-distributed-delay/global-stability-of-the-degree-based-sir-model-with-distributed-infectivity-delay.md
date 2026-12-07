@@ -15,7 +15,9 @@ So the delay kernel changes the value of the threshold through $\hat f$ but cann
 
 ## Depends on
 
-- [Threshold of the degree-based SIR model with distributed infectivity delay](threshold-of-the-degree-based-sir-model-with-distributed-infectivity-delay.md)
+- [Equilibria of the delayed degree-based SIR model](equilibria-of-the-delayed-degree-based-sir-model.md)
+- [Local stability of the disease-free equilibrium](local-stability-of-the-disease-free-equilibrium.md)
+- [Endemic prevalence increases with degree](endemic-prevalence-increases-with-degree.md)
 
 ## Proof depends on
 

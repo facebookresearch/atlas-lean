@@ -1,6 +1,6 @@
 # Threshold dynamics of the network SIVS model with imperfect vaccination
 
-**Setting.** The [network SIVS model with imperfect vaccination](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md) on the invariant set $\Omega = \{0 \le S_k, I_k, V_k \le 1\}$, with vaccinated reproduction number $R_0$ and quantities $R_1(k)$ as defined there, and the vaccination-free number
+**Setting.** The [network SIVS model with imperfect vaccination](local-stability-of-the-sivs-disease-free-state.md) on the invariant set $\Omega = \{0 \le S_k, I_k, V_k \le 1\}$, with vaccinated reproduction number $R_0$ and quantities $R_1(k)$ as defined there, and the vaccination-free number
 
 $$\tilde R_0 = \frac{1}{\gamma\langle k\rangle}\sum_{k=1}^{n} k\,\beta_S(k) P(k) \ \ge\ R_0 .$$
 
@@ -15,7 +15,8 @@ In the band $R_0 < 1 \le \tilde R_0$ with some $R_1(k) > 1$, the outcome can dep
 
 ## Depends on
 
-- [Network SIVS model with imperfect vaccination and backward bifurcation](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md)
+- [Local stability of the SIVS disease-free state](local-stability-of-the-sivs-disease-free-state.md)
+- [SIVS endemic equilibria and backward bifurcation](sivs-endemic-equilibria-and-backward-bifurcation.md)
 
 ## Expansion
 

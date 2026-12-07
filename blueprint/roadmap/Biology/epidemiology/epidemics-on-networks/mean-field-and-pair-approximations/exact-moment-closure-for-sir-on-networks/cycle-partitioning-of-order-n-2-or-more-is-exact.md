@@ -1,0 +1,17 @@
+# Cycle-partitioning of order n-2 or more is exact
+
+This page concerns the hierarchy of approximate closed moment models for Markovian SIR epidemics on a directed network that is built by cycle-partitioning. It asks from which order on an approximation in this hierarchy stops being an approximation and becomes exact.
+
+**Model.** Let $D = (V, A)$ be a directed graph on $N$ nodes. An infectious node $j$ makes infectious contacts to node $i$ by a Poisson process of rate $T_{ij} \ge 0$, with $T_{ij} > 0$ iff $(j,i) \in A$ and $T_{ii} = 0$; a susceptible node receiving a contact becomes infectious, and node $i$ recovers after an exponential time with rate $\gamma_i$ (recovered is absorbing). Initial node states are statistically independent. $S_i, I_i$ denote the indicators of node $i$ being susceptible or infectious, and angle brackets denote expectation. A subsystem state is a state on a set $W \subseteq V$ giving every node of $W$ the state $S$ or $I$.
+
+**Cycle-partitioning.** For $X \subseteq V$ and $a \in \{0, 1, 2, \dots\}$, $\mathrm{IN}_a(X)$ is the set of nodes that can reach some member of $X$ by traversing at most $a$ arcs. From these sets the source defines, for disjoint node sets $X, Y$ and a node $i$, the indicator $f_{C(x)}(X,Y,i)$ that $i$ is cycle-partitioning of order $x$ with respect to $X$ and $Y$. On undirected networks $f_{C(x)}(X,Y,i) = 0$ if and only if there is a path of length at most $x$ between some member of $X$ and some member of $Y$ once $i$ is deleted. A node that is dynamically partitioning for $X$ and $Y$ (no node outside it can reach both $X$ and $Y$) is cycle-partitioning at all orders, and every node is cycle-partitioning at order $x = 0$.
+
+**Cycle-partitioning approximation of order $x$.** The exact rate equation of a subsystem state on $W$ contains terms $\langle \phi\, I_n\rangle$, where $n \notin W$ has an arc to a node $k \in W$ and $\phi$ is the indicator of a state on $W$ in which $k$ is susceptible. In the order-$x$ model each such term with $f_{C(x)}(\{n\}, W \setminus \{k\}, k) = 1$ is replaced by $\langle \phi\rangle\langle S_kI_n\rangle/\langle S_k\rangle$, as if $k$ were dynamically partitioning, and the others are kept. Applying this to $S_i$ and $I_i$ for every node $i$ and reapplying it to every new subsystem state gives a closed system; order $x = 0$ gives the pair-level model. The model is exact when it coincides with the exact closure model, which is consistent with the master equation.
+
+**Transmission blocks.** For $W \subseteq V$, $D[W]$ is the subgraph of $D$ on the nodes of $W$ with the arcs that have both endpoints in $W$. Call $D[W]$ a *directed sub-block* if its underlying graph (arcs replaced by undirected edges) is biconnected and some node of $W$ is reachable from all others within $D[W]$, and a *transmission block* if it is a maximal directed sub-block. Its size is $|W|$.
+
+**Theorem.** For every network, cycle-partitioning approximations of order $x \ge n - 2$, where $n$ is the size of the largest transmission block, are exact.
+
+## Sources
+
+- Kieran J. Sharkey, Robert R. Wilkinson, "Complete hierarchies of SIR models on arbitrary networks with exact and approximate moment closure", arXiv:1501.06353 (2015), Appendix B, Theorem B1. <https://doi.org/10.48550/arXiv.1501.06353>. Published version: Mathematical Biosciences 264 (2015), 74–85, <https://doi.org/10.1016/j.mbs.2015.03.008>; locators above refer to the arXiv version.
