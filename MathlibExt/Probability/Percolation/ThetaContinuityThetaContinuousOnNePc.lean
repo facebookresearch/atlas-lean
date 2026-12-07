@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Probability.Percolation.PcNontrivial
 public import MathlibExt.Probability.Percolation.ThetaContinuity
 
 import MathlibExt.Probability.Percolation.SharpnessBelowPc
