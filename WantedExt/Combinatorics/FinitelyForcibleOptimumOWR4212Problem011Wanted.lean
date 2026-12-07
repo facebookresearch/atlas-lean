@@ -29,7 +29,7 @@ namespace MathlibExt.Combinatorics.FinitelyForcibleOptimumOWR4212Problem011Wante
 /-!
 Source: L. Lovász (joint work with B. Szegedy), Extremal graphs and graph limits, in Graph Theory,
 Oberwolfach Reports 7 (2010), no. 11, pp. 554-555, question 1, DOI 10.4171/OWR/2010/11. UnsolvedMath
-record UM-30001430 (`OWR-4212-011`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-30001430 (`OWR-4212-011`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The conjecture is stated as Grzesik, Kráľ and Lovász state it (their Conjecture 1, attributed to
 Lovász and described as saying that every extremal problem has a finitely forcible optimum) and

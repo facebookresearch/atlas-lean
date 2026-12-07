@@ -31,11 +31,11 @@ $$\frac{d[\mathrm{K}^+]_i}{dt} = -\frac{A_m}{F}\Bigl(g_{\mathrm{K}}(V_m - E_{\ma
 
 $$\frac{d[\mathrm{Cl}^-]_i}{dt} = \frac{A_m}{F}\Bigl(g_{\mathrm{Cl}}(V_m - E_{\mathrm{Cl}}) + J_{KCC2}\Bigr) - \frac{1}{w}\frac{dw}{dt}[\mathrm{Cl}^-]_i .$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md), restricted here to positive concentrations and nonzero valences
-
-## Proof depends on
 
 ## Context
 
