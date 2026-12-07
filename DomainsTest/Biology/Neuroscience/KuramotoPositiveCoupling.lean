@@ -40,6 +40,7 @@ differences `x_e = π/2`, so `sin x_e = 1`.
 namespace DomainsTest.Biology.Neuroscience.KuramotoPositiveCoupling
 
 open Domains.Biology.Neuroscience.KuramotoPositiveCoupling EndpointMapMultigraph Matrix
+open Filter Topology
 
 /-! ### The triangle -/
 
@@ -66,8 +67,8 @@ private theorem phaseSine_half_pi (δ : Fin 3 → ℝ) :
 
 /-- With weights `(1, 2, 3)` on `e₀, e₁, e₂`, the coupling matrix of the triangle has
 `A₀₁ = A₁₀ = 1`, `A₁₂ = 2`, `A₀₂ = 3` and `A₀₀ = 0`, and it is symmetric. -/
-example : edgeCouplingMatrix hd tl ![1, 2, 3] 0 1 = 1 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 1 0 = 1 ∧
-    edgeCouplingMatrix hd tl ![1, 2, 3] 1 2 = 2 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 0 2 = 3 ∧
+example : edgeCouplingMatrix hd tl ![1, 2, 3] 0 1 = 1 ∧
+    edgeCouplingMatrix hd tl ![1, 2, 3] 1 0 = 1 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 1 2 = 2 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 0 2 = 3 ∧
     edgeCouplingMatrix hd tl ![1, 2, 3] 0 0 = 0 ∧
     (edgeCouplingMatrix hd tl ![1, 2, 3])ᵀ = edgeCouplingMatrix hd tl ![1, 2, 3] := by
   refine ⟨?_, ?_, ?_, ?_, ?_, edgeCouplingMatrix_transpose _ _ _⟩ <;>
@@ -231,6 +232,26 @@ example : (∃ δ : Fin 1 → ℝ, 0 ≤ δ ∧
   exact ⟨δ, hδ, h⟩
 
 /-! ### Two oscillators -/
+
+/-- Two oscillators with `ω = (-1/2, 1/2)` and one edge of weight `1`: the constant phases
+`(0, π/6)` solve the Kuramoto network, so by the forward direction they satisfy `B D(x) δ = ω̃` at
+`x = π/6`, and the time averages of `cos(θ₁ - θ₀)` tend to `cos(π/6) = √3/2`. -/
+example : orientedIncidence (![1] : Fin 1 → Fin 2) ![0] *ᵥ
+      (phaseSineMatrix (fun _ => Real.pi / 6 - 0) *ᵥ ![1]) = centeredFrequencies ![-1 / 2, 1 / 2] ∧
+    Tendsto (fun T : ℝ => (∫ _ in (0 : ℝ)..T, Real.cos (Real.pi / 6 - 0)) / T) atTop
+      (𝓝 (√3 / 2)) := by
+  have hfield : kuramotoNetworkField (edgeCouplingMatrix (![1] : Fin 1 → Fin 2) ![0] ![1])
+      ![-1 / 2, 1 / 2] ![0, Real.pi / 6] = 0 := by
+    funext i
+    fin_cases i <;> norm_num [kuramotoNetworkField, edgeCouplingMatrix, Fin.sum_univ_two,
+      Real.sin_pi_div_six, Real.sin_neg]
+  obtain ⟨-, heq, havg⟩ := (kuramoto_phaseLocked (![1] : Fin 1 → Fin 2) ![0] ![1]
+    ![-1 / 2, 1 / 2]).1 (fun _ => ![0, Real.pi / 6])
+    (fun t => by rw [hfield]; exact hasDerivAt_const t _) (fun _ _ _ => rfl)
+  refine ⟨by simpa using heq, ?_⟩
+  have h := havg 0 1
+  rw [← Real.cos_pi_div_six]
+  simpa using h
 
 /-- Two oscillators with `ω = (-1/2, 1/2)`, one edge of weight `1` and phases `(0, π/6)`: the
 weight is phase-locking, so `t ↦ (0, π/6)` (rotating at the mean `0`) is a solution. -/
