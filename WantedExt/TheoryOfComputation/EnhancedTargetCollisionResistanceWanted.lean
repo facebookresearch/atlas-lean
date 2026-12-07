@@ -18,6 +18,8 @@ Uniform keys are sampled from finite nonempty sets of bitstrings. Adversaries ar
 polynomial-time machines with a polynomial fair-bit tape, a unary security parameter and
 bitstring state between stages. Each second-stage output coordinate has its own machine;
 both machines receive the same state and random tape, so their outputs may be correlated.
+Computing the coordinates separately covers pair-output PPT algorithms by running their
+deterministic, fixed-coin computations twice.
 -/
 
 @[expose] public section
@@ -60,12 +62,11 @@ structure TCRAlgorithm where
   finish : StageTwoAlgorithm
 
 /-- An enhanced adversary also computes an output key, using the same state and coins as its
-output message. Computing the coordinates separately covers pair-output PPT algorithms by
-running their deterministic, fixed-coin computations twice. -/
+output message. -/
 structure ETCRAlgorithm extends TCRAlgorithm where
   finishKey : StageTwoAlgorithm
 
-/-- Copying a bitstring is polynomial time in the repository's machine model. -/
+/-- Copying a bitstring is polynomial time. -/
 theorem isPolyTime_id_bits : IsPolyTime (id : Bits → Bits) := by
   exact ⟨Turing.idComputableInPolyTime MetaMathlibExt.BitstringEncoding.bitEncode⟩
 
@@ -80,19 +81,23 @@ noncomputable def uniformHashFamily {Y : Type*} (keys : Finset Bits)
   gen := uniformOfFintype (Key keys)
   hash := hash
 
-/-- An enhanced adversary may fail to produce a valid key-message pair. -/
+/-- An enhanced target-collision adversary: coins, a commitment computed from the coins, and a
+second stage that, given the key, returns a key-message pair or nothing. -/
 structure ETCRAdversary (K X R : Type*) where
   coins : PMF R
   commit : R → X
   find : K → R → Option (K × X)
 
-/-- A collision may change the key, the message, or both. -/
+/-- A pair `(k', m') ≠ (k, m₀)` with `hash k' m' = hash k m₀`: a collision may change the key,
+the message, or both. -/
 def IsEnhancedCollision {K X Y : Type*} (hash : K → X → Y) (k : K) (m₀ : X)
     (p : K × X) : Prop :=
   p ≠ (k, m₀) ∧ hash p.1 p.2 = hash k m₀
 
 open Classical in
-/-- The commitment cannot depend on the independently sampled key. Failure is losing. -/
+/-- The enhanced target-collision game: a key `k ← H.gen` and coins `r` are drawn independently,
+the adversary commits to `commit r`, and it wins when `find k r` returns a pair that is an
+enhanced collision with `(k, commit r)`; returning no pair loses. -/
 noncomputable def etcrGame {K X Y R : Type*} (H : HashFamily K X Y)
     (A : ETCRAdversary K X R) : PMF Bool :=
   H.gen.bind fun k => A.coins.map fun r =>
@@ -160,8 +165,8 @@ theorem tcrToEtcr_instance (keys : ℕ → Finset Bits) (p : Polynomial ℕ)
   funext k r
   simp [k.property]
 
-/-- PPT preservation is established for the concrete machine class, without an
-admissibility-preservation hypothesis. -/
+/-- `tcrToEtcr` maps each concrete uniform PPT target-collision family to a concrete uniform
+PPT enhanced family. -/
 theorem ppt_tcrToEtcr (keys : ℕ → Finset Bits) (p : Polynomial ℕ)
     (A : (n : ℕ) → TCRAdversary (Key (keys n)) Bits (Fin (p.eval n) → Bool))
     (hA : PPTTCR keys p A) : PPTETCR keys p (fun n => tcrToEtcr (A n)) := by
@@ -182,9 +187,11 @@ theorem etcrAdvantage_tcrToEtcr {K X Y R : Type*} [DecidableEq X] [DecidableEq Y
     by_cases hh : H.hash k (A.commit r) = H.hash k (A.find k r) <;>
     simp [tcrToEtcr, IsEnhancedCollision, IsCollision, hm, hh, eq_comm]
 
-/-- **Enhanced target collision resistance:** every uniform PPT two-stage adversary, with
-any polynomial fair-bit budget, has negligible success probability after committing without
-the key and then receiving an independent uniform key. -/
+/-- **Enhanced target collision resistance.** For every polynomial fair-bit budget, every
+uniform PPT two-stage adversary has negligible probability of winning the enhanced
+target-collision game against the uniform hash family: it commits to a message without the
+key, then, given an independent uniform key, must return a key-message pair that is an
+enhanced collision. -/
 def EnhancedTargetCollisionResistant {Y : ℕ → Type*} (keys : ℕ → Finset Bits)
     [∀ n, Nonempty (Key (keys n))] (hash : (n : ℕ) → Key (keys n) → Bits → Y n) : Prop :=
   ∀ p : Polynomial ℕ,
@@ -196,9 +203,8 @@ uniform in a finite nonempty bitstring key space; their lengths are polynomially
 as for the source's efficiently generated keys. Both notions quantify over uniform PPT
 two-stage algorithms with arbitrary polynomially many fair bits, unary security parameter,
 and saved state. The enhanced winning event permits changing the key, message, or both.
-The conclusion instantiates the existing `TargetCollisionResistant` with exactly this PPT
-class and uniform family. `ppt_tcrToEtcr` establishes the reduction's PPT preservation, and
-`etcrAdvantage_tcrToEtcr` establishes equality of success probabilities.
+The conclusion is `TargetCollisionResistant` for this PPT class and uniform family. The
+proof uses `ppt_tcrToEtcr` and `etcrAdvantage_tcrToEtcr`.
 
 Source: S. Halevi and H. Krawczyk, "Strengthening Digital Signatures via Randomized Hashing",
 Advances in Cryptology – CRYPTO 2006, Springer, 2006, pp. 41–59. -/

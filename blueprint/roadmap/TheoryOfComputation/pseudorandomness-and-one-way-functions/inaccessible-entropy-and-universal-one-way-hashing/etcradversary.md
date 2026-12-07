@@ -1,3 +1,4 @@
 # ETCRAdversary
 
-An enhanced adversary may fail to produce a valid key-message pair.
+An enhanced target-collision adversary: coins, a commitment computed from the coins, and a
+second stage that, given the key, returns a key-message pair or nothing.

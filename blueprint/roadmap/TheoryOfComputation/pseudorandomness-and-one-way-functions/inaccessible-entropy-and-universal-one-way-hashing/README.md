@@ -19,7 +19,7 @@
 - [Exists ppt adversaries](exists-ppt-adversaries.md)
 - [Ppt tcr To Etcr](ppt-tcr-to-etcr.md)
 - [Etcr Advantage tcr To Etcr](etcr-advantage-tcr-to-etcr.md)
-- [Enhanced target collision resistance:](enhanced-target-collision-resistant.md)
+- [Enhanced target collision resistance implies target collision resistance](target-collision-resistant-of-enhanced-t.md)
 - [Enhanced target collision resistance](enhanced-target-collision-resistance.md)
 - [Naor–Yung: one-way permutations yield universal one-way hash functions](naor-yung-one-way-permutations-yield-uowhfs.md)
 - [Real sample entropy of a function](real-sample-entropy.md)
