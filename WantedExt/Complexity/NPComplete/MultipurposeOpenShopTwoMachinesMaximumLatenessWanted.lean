@@ -25,9 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesMaximumLatenessDefs
 
 @[expose] public section
 
@@ -51,16 +49,16 @@ of its last operation)?
 This is Brucker and Knust's `OMPM2||L_max`, which they classify as NP-hard in the strong sense,
 citing Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982 erratum), whose two-machine open
 shop `O2||L_max` is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. The MPM open shop is
-Brucker's (Chapter 10), as stated in `MultipurposeOpenShopPrecedenceMakespanWanted`: the schedule
+Brucker's (Chapter 10), as stated in `MultipurposeOpenShopPrecedenceMakespanDefs`: the schedule
 is that module's `IsMPMOpenShopSchedule` (operation `(i, s)` gets a start time `σ i s` and a
 machine `a i s ∈ μ_s`; two operations of one job, and two operations on one machine, occupy
 disjoint intervals `[σ i s, σ i s + p_is)`), and `C_i` is `completionTime`
-(`MultipurposeFlowShopPrecedenceMakespanWanted`). The instance lists the machine sets (machine
+(`MultipurposeFlowShopPrecedenceMakespanDefs`). The instance lists the machine sets (machine
 indices `0, 1`), one list `[p_i1, …, p_ir]` of processing times per job, one due date per job, and
 the bound `y` as a pair `(y⁺, y⁻)` of naturals standing for `y⁺ - y⁻`; `C_i - d_i ≤ y` is stated
 over `ℕ` as `C_i + y⁻ ≤ d_i + y⁺`. `WellFormed` asks for `StagesWellFormed` with `m = 2`, nonempty
 machine sets, at least one job (the maximum lateness of no jobs is undefined; as in
-`MultipurposeFlowShopOutTreeLatenessWanted`), `r` processing times per job and one due date per
+`MultipurposeFlowShopOutTreeLatenessDefs`), `r` processing times per job and one due date per
 job. Binary encoding of all
 numbers. Membership in NP: the machines and start times (each at most `d_i + y⁺` for its job `i`)
 are a certificate checked in polynomial time.
@@ -73,50 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the stage machine sets `[μ_1, …, μ_r]` (machine indices `0, 1`), one list
-`[p_i1, …, p_ir]` of processing times per job, one due date `d_i` per job, and the bound `y` as a
-pair `(y⁺, y⁻)` with `y = y⁺ - y⁻`. -/
-abbrev MultipurposeOpenShopTwoMachinesMaximumLatenessInstance :=
-  List (List ℕ) × List (List ℕ) × List ℕ × (ℕ × ℕ)
-
-/-- The jobs of the instance, `Fin n` for `n` listed jobs. -/
-abbrev Job (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Type :=
-  Fin i.2.1.length
-
-/-- The stages of the instance, `Fin r` for `r` machine sets. -/
-abbrev Stage (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Type :=
-  Fin i.1.length
-
-/-- The processing time `p_is` of the operation of job `i` in stage `s`. -/
-def processingTime (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) (j : Job i)
-    (s : Stage i) : ℕ :=
-  (i.2.1.get j).getD s 0
-
-/-- Well-formedness of an instance: a well-formed machine environment on `m = 2` machines with
-nonempty machine sets, at least one job, one processing time per stage for every job, and one due
-date per job. -/
-def WellFormed (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Prop :=
-  StagesWellFormed 2 i.1 ∧ (∀ M ∈ i.1, M ≠ []) ∧ i.2.1 ≠ [] ∧
-    (∀ job ∈ i.2.1, job.length = i.1.length) ∧ i.2.2.1.length = i.2.1.length
-
-/-- Some MPM open-shop schedule of the jobs on the two machines completes every job `i` with
-lateness `C_i - d_i ≤ y⁺ - y⁻`. -/
-def MultipurposeOpenShopTwoMachinesMaximumLatenessFeasible
-    (i : MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin 2,
-    IsMPMOpenShopSchedule 2 i.1 (processingTime i) σ a ∧
-      ∀ j, completionTime (processingTime i) σ j + i.2.2.2.2 ≤ i.2.2.1.getD j 0 + i.2.2.2.1
-
-open Classical in
-/-- `OMPM2||L_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopTwoMachinesMaximumLatenessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeOpenShopTwoMachinesMaximumLatenessInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultipurposeOpenShopTwoMachinesMaximumLatenessFeasible i)
-  | none => false
 
 /-- **`OMPM2||L_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

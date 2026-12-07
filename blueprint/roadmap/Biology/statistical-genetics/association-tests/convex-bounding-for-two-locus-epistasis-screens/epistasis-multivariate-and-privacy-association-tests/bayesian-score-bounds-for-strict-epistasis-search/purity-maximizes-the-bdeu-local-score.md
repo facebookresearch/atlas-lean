@@ -10,17 +10,17 @@ $$\prod_{j=1}^q \frac{\Gamma(\alpha/q)\,\Gamma\bigl(\alpha/(rq) + M_j\bigr)}{\Ga
 
 In a SNP pattern, where $X$ is disease status and the parents are SNPs, purity means that every joint genotype is observed only in cases or only in controls.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 For fixed $M_j$ the first factor of row $j$ is constant, and the second is $\exp\sum_k \bigl[\ln\Gamma(\beta + s_{jk}) - \ln\Gamma(\beta)\bigr]$ with $\beta = \alpha/(rq)$. Since $\ln\Gamma$ is convex, this is a convex function of $(s_{j1},\dots,s_{jr})$ on the simplex $\sum_k s_{jk} = M_j$, so it is maximized at a vertex, where one count equals $M_j$ and the empty states contribute factors $1$. The rows are independent, which gives the product.
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+Its proof consists of the steps listed under Expansion.
 
 ## Sources
 

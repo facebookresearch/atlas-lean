@@ -286,7 +286,8 @@ noncomputable def linFirstFree (t : ℕ) (occ : Finset (Fin t)) (a : ℕ) :
     some ((Finset.univ.filter (fun k : Fin t => a ≤ k.val ∧ k ∉ occ)).min' h)
   else none
 
-private theorem linFirstFree_mem (t : ℕ) (occ : Finset (Fin t)) (a : ℕ) (x : Fin t)
+/-- A cell returned by `linFirstFree` lies at or after the hash address and is not occupied. -/
+theorem linFirstFree_mem (t : ℕ) (occ : Finset (Fin t)) (a : ℕ) (x : Fin t)
     (hx : linFirstFree t occ a = some x) : a ≤ x.val ∧ x ∉ occ := by
   unfold linFirstFree at hx
   split_ifs at hx with h
@@ -356,7 +357,9 @@ def LinSuccess (s t : ℕ) (f : Fin s → Fin t) : Prop :=
 private theorem linOccAux_zero (s t : ℕ) (f : Fin s → Fin t) :
     linOccAux s t f 0 = some ⟨∅, by simp⟩ := rfl
 
-private theorem linOccAux_succ_some (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
+/-- If the first `n` items occupy `occ` and item `n` finds the free cell `x`, then the first
+`n + 1` items occupy `insert x occ`. -/
+theorem linOccAux_succ_some (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
     (occ : { occ : Finset (Fin t) // occ.card ≤ n })
     (hm : linOccAux s t f n = some occ) (h : n < s) (x : Fin t)
     (hff : linFirstFree t occ.val (f ⟨n, h⟩).val = some x) :
@@ -366,14 +369,17 @@ private theorem linOccAux_succ_some (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
       omega⟩ := by
   simp only [linOccAux, hm, h, hff, dite_true]
 
-private theorem linOccAux_succ_none_take (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
+/-- If the first `n` items occupy `occ` and item `n` finds no free cell at or after its address,
+the run fails at step `n + 1`. -/
+theorem linOccAux_succ_none_take (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
     (occ : { occ : Finset (Fin t) // occ.card ≤ n })
     (hm : linOccAux s t f n = some occ) (h : n < s)
     (hff : linFirstFree t occ.val (f ⟨n, h⟩).val = none) :
     linOccAux s t f (n + 1) = none := by
   simp only [linOccAux, hm, h, hff, dite_true]
 
-private theorem linOccAux_succ_failed (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
+/-- A run that failed by step `n` is still failed at step `n + 1`. -/
+theorem linOccAux_succ_failed (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
     (hm : linOccAux s t f n = none) :
     linOccAux s t f (n + 1) = none := by
   simp only [linOccAux, hm]
@@ -385,13 +391,15 @@ private theorem linOccAux_succ_ge (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
   simp only [linOccAux, hm, h, dite_false]
 
 /-- Spot taken by car `n`, if the process got that far and found one. -/
-private noncomputable def linTake (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s) :
+noncomputable def linTake (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s) :
     Option (Fin t) :=
   match linOccAux s t f n with
   | none => none
   | some occ => linFirstFree t occ.val (f ⟨n, h⟩).val
 
-private theorem linTake_eq (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s)
+/-- If the first `n` items occupy `occ`, the result for item `n` is the first free cell at or after
+its address, or no cell if there is none. -/
+theorem linTake_eq (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (h : n < s)
     (occ : { occ : Finset (Fin t) // occ.card ≤ n })
     (hm : linOccAux s t f n = some occ) :
     linTake s t f n h = linFirstFree t occ.val (f ⟨n, h⟩).val := by
@@ -413,7 +421,8 @@ private theorem linOccAux_none_of_le (s t : ℕ) (f : Fin s → Fin t) (m k : �
   Nat.le_induction (motive := fun n _ => linOccAux s t f n = none) hm
     (fun n _ ih => linOccAux_succ_failed s t f n ih) k hle
 
-private theorem linOccAux_some_of_le (s t : ℕ) (f : Fin s → Fin t) (m : ℕ)
+/-- In a successful run, every prefix of the items is placed. -/
+theorem linOccAux_some_of_le (s t : ℕ) (f : Fin s → Fin t) (m : ℕ)
     (hle : m ≤ s) (hsucc : LinSuccess s t f) : (linOccAux s t f m).isSome := by
   unfold LinSuccess at hsucc
   match hm : linOccAux s t f m with
@@ -422,7 +431,8 @@ private theorem linOccAux_some_of_le (s t : ℕ) (f : Fin s → Fin t) (m : ℕ)
     simp at hsucc
   | some _ => exact Option.isSome_some
 
-private theorem linOccAux_eq_some_of_isSome (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
+/-- A run that has not failed at step `n` has an occupied set there. -/
+theorem linOccAux_eq_some_of_isSome (s t : ℕ) (f : Fin s → Fin t) (n : ℕ)
     (h : (linOccAux s t f n).isSome) :
     ∃ occ, linOccAux s t f n = some occ :=
   Option.isSome_iff_exists.mp h
@@ -472,7 +482,8 @@ private theorem linOcc_val_subset (s t : ℕ) (f : Fin s → Fin t) (a b : ℕ)
       n
   exact key b hab (le_refl b) ob hb
 
-private theorem linTake_some_of_success (s t : ℕ) (f : Fin s → Fin t)
+/-- In a successful run, every item takes some cell. -/
+theorem linTake_some_of_success (s t : ℕ) (f : Fin s → Fin t)
     (hsucc : LinSuccess s t f) (j : ℕ) (hj : j < s) :
     ∃ x, linTake s t f j hj = some x := by
   have h1 := linOccAux_some_of_le s t f (j + 1) (by omega) hsucc
@@ -486,11 +497,12 @@ private theorem linTake_some_of_success (s t : ℕ) (f : Fin s → Fin t)
   | some x => exact ⟨x, by rw [linTake_eq s t f j hj occ hocc, hffm]⟩
 
 /-- The parking assignment extracted from a successful run. -/
-private noncomputable def linAssign (s t : ℕ) (f : Fin s → Fin t)
+noncomputable def linAssign (s t : ℕ) (f : Fin s → Fin t)
     (hsucc : LinSuccess s t f) : Fin s → Fin t :=
   fun j => (linTake_some_of_success s t f hsucc j.val j.isLt).choose
 
-private theorem linAssign_spec (s t : ℕ) (f : Fin s → Fin t)
+/-- In a successful run, item `j` takes the cell `linAssign s t f hsucc j`. -/
+theorem linAssign_spec (s t : ℕ) (f : Fin s → Fin t)
     (hsucc : LinSuccess s t f) (j : Fin s) :
     linTake s t f j.val j.isLt = some (linAssign s t f hsucc j) :=
   (linTake_some_of_success s t f hsucc j.val j.isLt).choose_spec
@@ -532,7 +544,8 @@ private theorem linAssign_ne_of_lt (s t : ℕ) (f : Fin s → Fin t)
   have hnot := linFirstFree_mem t occj.val (f ⟨j.val, j.isLt⟩).val _ hj
   exact hnot.2 hmem2
 
-private theorem linAssign_injective (s t : ℕ) (f : Fin s → Fin t)
+/-- In a successful run, distinct items take distinct cells. -/
+theorem linAssign_injective (s t : ℕ) (f : Fin s → Fin t)
     (hsucc : LinSuccess s t f) :
     Function.Injective (linAssign s t f hsucc) := by
   intro i j heq

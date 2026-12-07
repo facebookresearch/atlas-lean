@@ -1,4 +1,4 @@
-# Koenigsmann's $R^{(5)}_p$
+# Koenigsmann's $R^{\lbrack 5\rbrack}_p$
 
 For $p \in \mathbb{Q}$,
 $R^{[5]}_p = T_{-2,-p} + T_{2,-p}$.
