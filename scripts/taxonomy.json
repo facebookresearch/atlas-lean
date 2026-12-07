@@ -25513,6 +25513,7 @@
   "WantedExt/Biology/SurvivalOfFlattestWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/ThreeReactionJacobianOrientationWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
   "WantedExt/Biology/ThreeRegimeDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
+  "WantedExt/Biology/TightlyCoupledPeriodicMotorWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/TimeVaryingDynamicNetworkWanted": {"to": "Biology/mathematical-neuroscience", "title": "Time-varying dynamic network model"},
   "WantedExt/Biology/TraceNormalizedWishartWanted": {"to": "Biology/population-structure", "title": "Eigenanalysis of population structure"},
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
