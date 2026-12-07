@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/ElementaryAmenableVirtuallySolvable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf2d2920ed50b59c3496aa61a8d8b0c58b579134eb01b6546eea708f971f8824", "rationale": "Move the declarations from WantedExt/GroupTheory/ElementaryAmenableVirtuallySolvableKourovka16Problem52Wanted.lean when proving the wanted theorem, preserving their names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/ElementaryAmenableVirtuallySolvable.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f3b876aa9bbdfcbfd38142884c8c9924727e2a87dbaccabd8ec7c23db401244", "rationale": "Move the declarations from WantedExt/GroupTheory/ElementaryAmenableVirtuallySolvableKourovka16Problem52Wanted.lean when proving the wanted theorem, preserving their names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of finitelyPresentedElementaryAmenableVirtuallySolvable_refuted a neutral bold title naming the statement."}
   ]
 }
