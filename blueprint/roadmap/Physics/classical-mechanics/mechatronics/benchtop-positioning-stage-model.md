@@ -77,12 +77,14 @@ This page does not fix the quantization map from $\theta_m$ to $n$: floor, round
 
 At a jump in either input the differential balances are read on the adjacent open intervals, with current, shaft angle and speed continuous across the jump.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Armature voltage equation](../../electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-inductor-law-iff.md)
 - [No-slip gear kinematics](../rigid-bodies-and-mechanisms/gear-trains-and-the-four-bar-linkage/is-no-slip.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page defines the model.
 
