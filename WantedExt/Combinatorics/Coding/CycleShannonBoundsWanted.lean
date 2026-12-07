@@ -38,7 +38,8 @@ nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
 nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
 lower bound `bpz2026CycleNineteenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`.
-`bpz2026CycleSevenLowerBound` is proved in
+The seven-cycle construction `bpz2026CycleSevenConstruction` and lower bound
+`bpz2026CycleSevenLowerBound` are proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleSevenLowerBound`, and
 `bpzC7Pi1`, `bpzC7Pi2`, `bpzC7Pi3`, `bpzC7Pi5`, `bpzC7Pi10`, `bpzC7Pi20` and `bpzC7Pi40` are
 defined there.
@@ -109,15 +110,6 @@ theorem bpzC7Pi40_code :
     bpzC7Pi40.code =
       4089635995108338053456272492117641008738901835089431264388780413340766441486608118807897325023935704961 := by
   rfl
-
-/-- **Buys–Polak–Zuiddam code for the 7-cycle in length 200.** Let $c$ be the code coordinate
-of BPZ's final forty-block seven-cycle profile, and let $M = \max(c, 0)$. There is a finite set
-of words of length $200$ over $\mathbb{Z}/7\mathbb{Z}$ that is an independent code for the
-$7$-cycle and has exactly $M$ elements.
-
-Source: BPZ, arXiv:2607.29681, the exact forty-block dimension-200 construction. -/
-theorem_wanted bpz2026CycleSevenConstruction :
-  ∃ A : Finset (Fin 200 → ZMod 7), IsCycleCode 7 A ∧ A.card = bpzC7Pi40.code.toNat
 
 set_option linter.style.longLine false in
 /-- **Tandon's dimension-500 code size.** Tandon's dimension-500 code size is the natural number
