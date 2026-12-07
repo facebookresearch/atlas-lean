@@ -80,7 +80,9 @@ $v_i(B) = \sum_{g \in B} v_i(g)$ with real values $v_i(g)$, and let $X$ be an al
 gives each good $g$ to the agent $X(g)$, so that agent $k$ receives the bundle
 $X_k = \{g \in M : X(g) = k\}$. For a finite set $S$ of agents and $i \in S$, the maximin share
 of $i$ restricted to $S$ is
+
 $$\mu_i^S(X) = \max_{(P_k)_{k \in S}} \min_{k \in S} v_i(P_k),$$
+
 the maximum over the partitions $(P_k)_{k \in S}$ of $\bigcup_{k \in S} X_k$ into $\lvert S\rvert$
 bundles indexed by $S$, some of which may be empty.
 
