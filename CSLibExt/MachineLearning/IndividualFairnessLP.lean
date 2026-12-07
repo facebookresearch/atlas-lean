@@ -233,21 +233,9 @@ theorem exists_isLipschitzFair_expectedLoss_eq_fairnessOpt {V O : Type*} [Fintyp
     · change ∑ _a : O, ((Fintype.card O : ℝ))⁻¹ = 1
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_inv_cancel₀ hcard']
   obtain ⟨M₀, hmem, hmin⟩ := hcompact.exists_isMinOn hne hlosscont.continuousOn
-  rw [isMinOn_iff] at hmin
-  have hfair0 : IsLipschitzFair d M₀ := hmem
-  have hmin' : ∀ M : V → O → ℝ, IsLipschitzFair d M → expectedLoss L M₀ ≤ expectedLoss L M :=
-    fun M hM => hmin M hM
-  have : Nonempty {M : V → O → ℝ // IsLipschitzFair d M} := ⟨⟨M₀, hfair0⟩⟩
-  have hbdd : BddBelow (Set.range fun M : {M : V → O → ℝ // IsLipschitzFair d M} =>
-      expectedLoss L (M : V → O → ℝ)) := by
-    refine ⟨expectedLoss L M₀, ?_⟩
-    rintro y ⟨M, rfl⟩
-    exact hmin' _ M.2
-  refine ⟨M₀, hfair0, le_antisymm ?_ ?_⟩
-  · unfold fairnessOpt
-    exact le_ciInf (fun M => hmin' _ M.2)
-  · unfold fairnessOpt
-    exact ciInf_le hbdd ⟨M₀, hfair0⟩
+  refine ⟨M₀, hmem, ?_⟩
+  unfold fairnessOpt
+  exact (IsMinOn.iInf_eq hmem hmin).symm
 
 /-! ### The slack linear system -/
 
@@ -377,6 +365,27 @@ theorem card_slackCon {V O : Type*} [Fintype V] [Fintype O] :
 
 /-! ### Projection, lifts and optimal values -/
 
+/-- **Fair classifiers lift to feasible pairs.** If a classifier `M` on a finite outcome set is
+individually fair with respect to a task metric `d`, then `M` with the slack values
+`t x y a = |M x a - M y a|` is a feasible pair of the slack system for `d`. -/
+theorem isSlackFeasible_abs {V O : Type*} [Fintype O] {d : V → V → ℝ} {M : V → O → ℝ}
+    (hM : IsLipschitzFair d M) : IsSlackFeasible d M (fun x y a => |M x a - M y a|) := by
+  rw [isSlackFeasible_iff]
+  obtain ⟨hD, htv⟩ := hM
+  have hD' : ∀ x, (∀ a, 0 ≤ M x a) ∧ ∑ a, M x a = 1 := hD
+  refine ⟨fun x a => (hD' x).1 a, fun x => (hD' x).2, ?_, ?_, ?_⟩
+  · intro x y a
+    show M x a - M y a ≤ |M x a - M y a|
+    exact le_abs_self _
+  · intro x y a
+    show M y a - M x a ≤ |M x a - M y a|
+    have h := neg_le_abs (M x a - M y a)
+    linarith
+  · intro x y
+    show ∑ a, |M x a - M y a| ≤ 2 * d x y
+    have htv' : (1 / 2 : ℝ) * ∑ a, |M x a - M y a| ≤ d x y := htv x y
+    linarith
+
 /-- **Individual fairness as a linear system with slack variables.** A classifier
 `M : V → O → ℝ` on a finite outcome set is individually fair with respect to a task metric `d`
 if and only if its entries are nonnegative, each row sums to `1`, and there are slack values
@@ -391,21 +400,8 @@ theorem isLipschitzFair_iff_exists_slack {V O : Type*} [Fintype O] {d : V → V 
         (∀ x y a, M y a - M x a ≤ t x y a) ∧ ∀ x y, ∑ a, t x y a ≤ 2 * d x y := by
   constructor
   · intro hM
-    obtain ⟨hD, htv⟩ := hM
-    have hD' : ∀ x, (∀ a, 0 ≤ M x a) ∧ ∑ a, M x a = 1 := hD
-    refine ⟨fun x a => (hD' x).1 a, fun x => (hD' x).2, ?_⟩
-    refine ⟨fun x y a => |M x a - M y a|, ?_, ?_, ?_⟩
-    · intro x y a
-      change M x a - M y a ≤ |M x a - M y a|
-      exact le_abs_self _
-    · intro x y a
-      change M y a - M x a ≤ |M x a - M y a|
-      have h := neg_le_abs (M x a - M y a)
-      linarith
-    · intro x y
-      change ∑ a, |M x a - M y a| ≤ 2 * d x y
-      have htv' : (1 / 2 : ℝ) * ∑ a, |M x a - M y a| ≤ d x y := htv x y
-      linarith
+    obtain ⟨h1, h2, h3, h4, h5⟩ := isSlackFeasible_iff.mp (isSlackFeasible_abs hM)
+    exact ⟨h1, h2, fun x y a => |M x a - M y a|, h3, h4, h5⟩
   · rintro ⟨h1, h2, t, h3, h4, h5⟩
     refine ⟨fun x => ⟨h1 x, h2 x⟩, ?_⟩
     intro x y
@@ -428,27 +424,6 @@ theorem isLipschitzFair_of_isSlackFeasible {V O : Type*} [Fintype O] {d : V → 
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   rw [isLipschitzFair_iff_exists_slack]
   exact ⟨h1, h2, t, h3, h4, h5⟩
-
-/-- **Fair classifiers lift to feasible pairs.** If a classifier `M` on a finite outcome set is
-individually fair with respect to a task metric `d`, then `M` with the slack values
-`t x y a = |M x a - M y a|` is a feasible pair of the slack system for `d`. -/
-theorem isSlackFeasible_abs {V O : Type*} [Fintype O] {d : V → V → ℝ} {M : V → O → ℝ}
-    (hM : IsLipschitzFair d M) : IsSlackFeasible d M (fun x y a => |M x a - M y a|) := by
-  rw [isSlackFeasible_iff]
-  obtain ⟨hD, htv⟩ := hM
-  have hD' : ∀ x, (∀ a, 0 ≤ M x a) ∧ ∑ a, M x a = 1 := hD
-  refine ⟨fun x a => (hD' x).1 a, fun x => (hD' x).2, ?_, ?_, ?_⟩
-  · intro x y a
-    show M x a - M y a ≤ |M x a - M y a|
-    exact le_abs_self _
-  · intro x y a
-    show M y a - M x a ≤ |M x a - M y a|
-    have h := neg_le_abs (M x a - M y a)
-    linarith
-  · intro x y
-    show ∑ a, |M x a - M y a| ≤ 2 * d x y
-    have htv' : (1 / 2 : ℝ) * ∑ a, |M x a - M y a| ≤ d x y := htv x y
-    linarith
 
 /-- **The fairness optimum is the optimal value of the slack system.** For a task metric `d`
 and a loss `L` on finite sets, `fairnessOpt d L` is the infimum of `expectedLoss L M` over the
@@ -480,21 +455,13 @@ theorem expectedLoss_eq_fairnessOpt_of_isSlackFeasible {V O : Type*} [Fintype V]
     (h : IsSlackFeasible d M t)
     (hopt : ∀ M' t', IsSlackFeasible d M' t' → expectedLoss L M ≤ expectedLoss L M') :
     IsLipschitzFair d M ∧ expectedLoss L M = fairnessOpt d L := by
-  have : Nonempty {p : (V → O → ℝ) × (V → V → O → ℝ) // IsSlackFeasible d p.1 p.2} :=
-    ⟨⟨⟨M, t⟩, h⟩⟩
   have hfair : IsLipschitzFair d M := isLipschitzFair_of_isSlackFeasible h
   refine ⟨hfair, ?_⟩
+  have hmin : IsMinOn (fun p : (V → O → ℝ) × (V → V → O → ℝ) => expectedLoss L p.1)
+      {p | IsSlackFeasible d p.1 p.2} (M, t) :=
+    isMinOn_iff.mpr fun p hp => hopt p.1 p.2 hp
   rw [fairnessOpt_eq_iInf_slack]
-  apply le_antisymm
-  · apply le_ciInf
-    rintro ⟨⟨M', t'⟩, h'⟩
-    exact hopt M' t' h'
-  · have hbdd : BddBelow (Set.range fun p : {p : (V → O → ℝ) × (V → V → O → ℝ) //
-        IsSlackFeasible d p.1 p.2} => expectedLoss L p.1.1) := by
-      refine ⟨expectedLoss L M, ?_⟩
-      rintro y ⟨⟨⟨M', t'⟩, h'⟩, rfl⟩
-      exact hopt M' t' h'
-    exact ciInf_le hbdd ⟨⟨M, t⟩, h⟩
+  exact (IsMinOn.iInf_eq h hmin).symm
 
 /-- **Optimal fair classifiers lift to optimal feasible pairs.** Let `M` be a classifier that is
 individually fair with respect to a task metric `d` and attains the fairness optimum,
