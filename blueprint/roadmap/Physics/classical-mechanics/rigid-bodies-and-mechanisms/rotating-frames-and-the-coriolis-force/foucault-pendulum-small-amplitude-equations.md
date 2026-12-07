@@ -14,17 +14,17 @@ with remainders $R_x, R_y = O\big(\varepsilon^3\omega_0^2\ell + \varepsilon^2\Om
 
 Threshold cases: at the equator ($\lambda = 0$) the Coriolis coupling of the horizontal equations vanishes; at the poles ($\lambda = \pm\pi/2$) it is $\pm 2\Omega$. Air drag, suspension effects and the amplitude-dependent precession of an elliptical spherical-pendulum orbit are excluded.
 
-## Depends on
-
-- [Algebraic decomposition of the acceleration in a rotating frame](rotating-acceleration-decomposition.md)
-
-## Proof depends on
-
-- [Algebraic decomposition of the acceleration in a rotating frame](rotating-acceleration-decomposition.md)
-
 ## Expansion
 
 In the rotating frame, $m\ddot{\mathbf r} = m\mathbf g + \mathbf T - 2m\boldsymbol\Omega \times \dot{\mathbf r}$ with $\mathbf T = -T\,\mathbf r_{\mathrm{rel}}/\ell$ along the cable. For horizontal velocity, $-2\boldsymbol\Omega \times \dot{\mathbf r}$ has horizontal part $2\Omega\sin\lambda(\dot y, -\dot x)$. The cable constraint gives $z = O((x^2 + y^2)/\ell)$ and $\dot z, \ddot z = O(\varepsilon^2)$ in units of $\omega_0\ell$, $\omega_0^2\ell$; the vertical equation then gives the stated tension, the horizontal tension components are exactly $-Tx/\ell$ and $-Ty/\ell$, and the $\dot z$ part of the Coriolis force contributes $O(\varepsilon^2\Omega\omega_0\ell)$. A formalization fixes the order of the remainder in terms of $\varepsilon$ and $\Omega/\omega_0$.
+
+Statement prerequisites:
+
+- [Algebraic decomposition of the acceleration in a rotating frame](rotating-acceleration-decomposition.md)
+
+Proof prerequisites:
+
+- [Algebraic decomposition of the acceleration in a rotating frame](rotating-acceleration-decomposition.md)
 
 ## Sources
 
