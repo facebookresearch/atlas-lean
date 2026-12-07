@@ -11,7 +11,8 @@ There are $n$ agents with types drawn independently from a distribution $F$ on $
 
 ## Proof depends on
 
-None.
+- [Extreme points of weakly majorized functions](extreme-points-of-weakly-majorized-functions.md)
+- [Sets of majorized functions are compact and convex](sets-of-majorized-functions-are-compact-and-convex.md)
 
 ## Sources
 

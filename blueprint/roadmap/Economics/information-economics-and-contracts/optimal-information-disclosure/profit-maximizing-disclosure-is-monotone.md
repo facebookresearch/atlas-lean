@@ -1,6 +1,6 @@
 # Profit-maximizing disclosure is monotone
 
-In [disclosure to a receiver with a uniform outside option](disclosure-to-a-receiver-with-a-uniform-outside-option.md), let $\langle \sigma, S \rangle$ be a profit-maximizing disclosure rule, $s, s' \in S$ two signals sent with positive probability, and $i \in P_s$, $i' \in P_{s'}$ two distinct prospects with $(\pi_{i'}, v_{i'}) \ge (\pi_i, v_i)$ componentwise. Then either
+In [disclosure to a receiver with a uniform outside option](disclosure-to-a-receiver-with-a-uniform-outside-option.md), let $\langle \sigma, S \rangle$ be a profit-maximizing disclosure rule, $s, s' \in S$ two signals sent with positive probability, and $i \in P_s$, $i' \in P_{s'}$ two prospects with $(\pi_{i'}, v_{i'}) \ge (\pi_i, v_i)$ componentwise and $(\pi_{i'}, v_{i'}) \ne (\pi_i, v_i)$. Then either
 
 $$
 (\mathbb{E}[\pi \mid s'], \mathbb{E}[v \mid s']) \ge (\mathbb{E}[\pi \mid s], \mathbb{E}[v \mid s])

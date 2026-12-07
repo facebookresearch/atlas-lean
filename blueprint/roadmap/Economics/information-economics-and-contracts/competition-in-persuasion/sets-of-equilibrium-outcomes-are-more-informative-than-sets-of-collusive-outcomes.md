@@ -26,6 +26,7 @@ so by Blackwell-connectedness it is $i$-feasible from $\pi$ (for $n = 1$ every e
 ## Depends on
 
 - [Senders competing to persuade and Blackwell-connected environments](senders-competing-to-persuade-and-blackwell-connected-environments.md)
+- [More senders and less aligned preferences reveal more information](more-senders-and-less-aligned-preferences-reveal-more-information.md)
 
 ## Proof depends on
 

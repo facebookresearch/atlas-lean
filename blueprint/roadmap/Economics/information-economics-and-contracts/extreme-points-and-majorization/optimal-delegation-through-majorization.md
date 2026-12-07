@@ -1,6 +1,6 @@
 # Optimal delegation through majorization
 
-An agent privately observes $\theta \sim F$ with support $[0, 1]$ and density $f$; the agent's utility from action $a$ is $-(\theta - a)^2$ and the principal's is $-(\gamma(\theta) - a)^2$ for a bounded $\gamma$, with $\Lambda = \sup_\theta |\theta - \gamma(\theta)|$. A direct mechanism assigns to each report a lottery over actions with mean $\mu_M(\theta)$ and variance $\sigma_M^2(\theta)$; it is undominated if no mechanism with a single lottery gives the principal a higher payoff. Let
+An agent privately observes $\theta \sim F$ with support $[0, 1]$ and density $f$; the agent's utility from action $a$ is $-(\theta - a)^2$ and the principal's is $-(\gamma(\theta) - a)^2$ for a bounded $\gamma$, with $\Lambda = \sup_{\theta, \hat\theta \in [0, 1]} |\theta - \gamma(\hat\theta)|$. A direct mechanism assigns to each report a lottery over actions with mean $\mu_M(\theta)$ and variance $\sigma_M^2(\theta)$; it is undominated if no mechanism with a single lottery gives the principal a higher payoff. Let
 
 $$
 \underline a = -\sqrt{2\operatorname{Var}(\gamma(\theta)) + 2\Lambda^2},

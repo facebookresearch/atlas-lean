@@ -16,11 +16,11 @@ $$
 
 and a BCE outcome of $(G, S)$ is an outcome induced by some BCE of $(G, S)$.
 
-Read as a mediator's recommendation scheme, $\sigma$ draws an action profile after seeing the state and every player's signal and tells each player only her own action; obedience says that no player, knowing her signal and her recommendation, gains by deviating. With a single state, the BCE outcomes of $(G, S)$ are exactly the [correlated equilibria](../../../../GameTheory/noncooperative-games/correlated-equilibria/is-correlated-eq.md) of the complete-information game with action sets $A_i$ and costs $c_i = -u_i(\cdot, \theta)$, $\theta$ the single state, whatever $S$ is: summing the obedience inequalities of a BCE over $t_i$ gives the correlated-equilibrium inequalities for its outcome, and conversely a correlated equilibrium $\nu$, played as $\sigma(\cdot \mid t) = \nu$ for every $t$, satisfies each obedience inequality, which is then the correlated-equilibrium inequality multiplied by the probability of $t_i$. With one player and the null information structure, a BCE is a joint distribution of states and actions under which every recommended action is optimal against the posterior it induces.
+Read as a mediator's recommendation scheme, $\sigma$ draws an action profile after seeing the state and every player's signal and tells each player only her own action; obedience says that no player, knowing her signal and her recommendation, gains by deviating.
 
 ## Depends on
 
-- [Correlated equilibrium](../../../../GameTheory/noncooperative-games/correlated-equilibria/is-correlated-eq.md)
+None.
 
 ## Proof depends on
 

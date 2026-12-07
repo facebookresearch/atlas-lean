@@ -3,13 +3,13 @@
 In a screening problem $(\Theta, X, u, \pi)$ of [joint screening with known marginals](joint-screening-with-known-marginals.md) with $\Theta$ and $X$ finite and $\pi(\theta) > 0$ for all $\theta$, let $R^\ast$ be the optimal expected payment. For nonnegative numbers $\lambda[\theta \to \hat\theta]$ ($\theta \ne \hat\theta$, with $\lambda[\theta \to \theta] = 0$) and $\kappa[\theta]$ satisfying the *flow conservation equations*
 
 $$
-\sum_{\hat\theta} \lambda[\theta \to \hat\theta] - \sum_{\hat\theta} \lambda[\hat\theta \to \theta] + \kappa[\theta] = \pi(\theta) \quad \text{for each } \theta,
+\sum_{\hat\theta} \lambda[\hat\theta \to \theta] - \sum_{\hat\theta} \lambda[\theta \to \hat\theta] + \kappa[\theta] = \pi(\theta) \quad \text{for each } \theta,
 $$
 
 define the *generalized virtual value*
 
 $$
-\bar u(a, \theta) = u(a, \theta) - \sum_{\hat\theta} \frac{\lambda[\hat\theta \to \theta]}{\pi(\theta)}(u(a, \hat\theta) - u(a, \theta))
+\bar u(a, \theta) = u(a, \theta) - \sum_{\hat\theta} \frac{\lambda[\theta \to \hat\theta]}{\pi(\theta)}(u(a, \hat\theta) - u(a, \theta))
 $$
 
 for $a \in X$, extended to $\Delta(X)$ by expectation, and $\bar u_{\max}(\theta) = \max_a \bar u(a, \theta)$. Then:
@@ -27,19 +27,19 @@ for $a \in X$, extended to $\Delta(X)$ by expectation, and $\bar u_{\max}(\theta
 For 1, by (IC) and (IR),
 
 $$
-\sum_\theta \pi(\theta)t(\theta) \le \sum_\theta \Big(\pi(\theta)t(\theta) + \sum_{\hat\theta}\lambda[\theta \to \hat\theta]\big((Eu(x(\theta), \theta) - t(\theta)) - (Eu(x(\hat\theta), \theta) - t(\hat\theta))\big) + \kappa[\theta](Eu(x(\theta), \theta) - t(\theta))\Big).
+\sum_\theta \pi(\theta)t(\theta) \le \sum_\theta \Big(\pi(\theta)t(\theta) + \sum_{\hat\theta}\lambda[\hat\theta \to \theta]\big((Eu(x(\theta), \theta) - t(\theta)) - (Eu(x(\hat\theta), \theta) - t(\hat\theta))\big) + \kappa[\theta](Eu(x(\theta), \theta) - t(\theta))\Big).
 $$
 
 On the right, the coefficient of $t(\theta)$ is
 
 $$
-\pi(\theta) - \sum_{\hat\theta}\lambda[\theta \to \hat\theta] + \sum_{\hat\theta}\lambda[\hat\theta \to \theta] - \kappa[\theta] = 0
+\pi(\theta) - \sum_{\hat\theta}\lambda[\hat\theta \to \theta] + \sum_{\hat\theta}\lambda[\theta \to \hat\theta] - \kappa[\theta] = 0
 $$
 
 by flow conservation, and the terms in $x(\theta)$ are
 
 $$
-(\sum_{\hat\theta}\lambda[\theta \to \hat\theta] + \kappa[\theta])Eu(x(\theta), \theta) - \sum_{\hat\theta}\lambda[\hat\theta \to \theta]Eu(x(\theta), \hat\theta),
+(\sum_{\hat\theta}\lambda[\hat\theta \to \theta] + \kappa[\theta])Eu(x(\theta), \theta) - \sum_{\hat\theta}\lambda[\theta \to \hat\theta]Eu(x(\theta), \hat\theta),
 $$
 
 which by flow conservation equals $\pi(\theta)E\bar u(x(\theta), \theta)$. The second inequality holds pointwise. The proof above covers item 1.

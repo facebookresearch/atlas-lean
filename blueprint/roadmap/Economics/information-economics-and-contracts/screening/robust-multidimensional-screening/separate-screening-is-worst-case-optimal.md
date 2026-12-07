@@ -8,7 +8,9 @@ In [joint screening with known marginals](joint-screening-with-known-marginals.m
 
 ## Proof depends on
 
-None.
+- [Generalized virtual values bound the profit of a screening mechanism](generalized-virtual-values-bound-the-profit-of-a-screening-mechanism.md)
+- [A joint distribution with the given marginals satisfies the joint flow equations](a-joint-distribution-with-the-given-marginals-satisfies-the-joint-flow-equations.md)
+- [Optimal screening profit is continuous and robust to small type perturbations](optimal-screening-profit-is-continuous-and-robust-to-small-type-perturbations.md)
 
 ## Sources
 

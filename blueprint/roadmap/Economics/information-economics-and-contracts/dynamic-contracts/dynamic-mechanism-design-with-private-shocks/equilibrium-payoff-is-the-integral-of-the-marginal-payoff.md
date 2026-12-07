@@ -28,9 +28,9 @@ None: the statement introduces every object it uses.
 
 ## Proof depends on
 
-- [Envelope inequalities at an optimal choice](../../../Analysis/real-functions/differential-calculus/envelope-theorems-for-arbitrary-choice-sets/envelope-inequalities-at-an-optimal-choice.md)
-- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md)
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Envelope inequalities at an optimal choice](../../../../Analysis/real-functions/differential-calculus/envelope-theorems-for-arbitrary-choice-sets/envelope-inequalities-at-an-optimal-choice.md)
+- [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](../../../../Analysis/real-functions/differential-calculus/monotone-differentiable-almost-everywhere.md)
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 
 ## Sources
 
