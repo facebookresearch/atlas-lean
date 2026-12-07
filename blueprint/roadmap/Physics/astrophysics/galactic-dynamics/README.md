@@ -9,3 +9,4 @@ Gravitational fields and equilibria of galaxies: rotation curves of spherical an
 - [Jeans instability of a uniform self-gravitating medium](jeans-instability-of-a-uniform-medium.md)
 - [Jeans Plane Wave](jeans-plane-wave.md)
 - [Jeans Plane Wave Solves](jeans-plane-wave-solves.md)
+- [Jeans instability](jeans-instability.md)
