@@ -7,9 +7,24 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
+
+
+/-!
+# IBD haplotype score
+
+The length-weighted score takes the larger haplotype contribution separately on each chromosome.
+For nonnegative segment lengths and positive total shared length, `haplotypeScore_spec` proves
+its bounds and characterizes equality and strict inequality at one.
+
+Source: C. M. Williams, B. A. Scelza, S. D. Slack, et al., "A rapid accurate approach to inferring
+pedigrees in endogamous populations", *Genetics* (2025), doi:10.1093/genetics/iyaf094, equations
+(1) and (2), section "Haplotype score classifier".
+-/
 
 @[expose] public section
 
@@ -59,7 +74,7 @@ Source: C. M. Williams, B. A. Scelza, S. D. Slack, et al., "A rapid accurate app
 pedigrees in endogamous populations", *Genetics* (2025), doi:10.1093/genetics/iyaf094. The score
 is defined in equations (1) and (2), section "Haplotype score classifier"; the range and the
 criterion follow from that definition. -/
-public theorem_wanted haplotypeScore_spec {Segment Chromosome : Type*} [Fintype Segment]
+public theorem haplotypeScore_spec {Segment Chromosome : Type*} [Fintype Segment]
     [Fintype Chromosome] [DecidableEq Chromosome] (chromosome : Segment → Chromosome)
     (length : Segment → ℝ) (hLength : ∀ s, 0 ≤ length s) (hTotal : 0 < ∑ s, length s)
     (haplotype : Segment → Fin 2) :
@@ -70,6 +85,81 @@ public theorem_wanted haplotypeScore_spec {Segment Chromosome : Type*} [Fintype 
         haplotypeLength chromosome length haplotype c 1 = 0) ∧
     (haplotypeScore chromosome length haplotype < 1 ↔
       ∃ c, 0 < haplotypeLength chromosome length haplotype c 0 ∧
-        0 < haplotypeLength chromosome length haplotype c 1)
+        0 < haplotypeLength chromosome length haplotype c 1) := by
+  classical
+  let a := fun c ↦ haplotypeLength chromosome length haplotype c 0
+  let b := fun c ↦ haplotypeLength chromosome length haplotype c 1
+  have hnonneg (c : Chromosome) (k : Fin 2) :
+      0 ≤ haplotypeLength chromosome length haplotype c k := by
+    apply Finset.sum_nonneg
+    intro s _
+    split_ifs
+    · exact hLength s
+    · exact le_rfl
+  have ha (c : Chromosome) : 0 ≤ a c := hnonneg c 0
+  have hb (c : Chromosome) : 0 ≤ b c := hnonneg c 1
+  have hsum : (∑ c, (a c + b c)) = ∑ s, length s := by
+    simp only [a, b, haplotypeLength, ← Finset.sum_add_distrib]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro s _
+    have hk : haplotype s = 0 ∨ haplotype s = 1 :=
+      Fin.cases (Or.inl rfl) (fun i ↦ Fin.cases (Or.inr rfl) (fun j ↦ Fin.elim0 j) i) (haplotype s)
+    rcases hk with hk | hk <;> simp [hk]
+  have hpoint (c : Chromosome) : max (a c) (b c) ≤ a c + b c :=
+    max_le (le_add_of_nonneg_right (hb c)) (le_add_of_nonneg_left (ha c))
+  have hupper : (∑ c, max (a c) (b c)) ≤ ∑ s, length s := by
+    rw [← hsum]
+    exact Finset.sum_le_sum fun c _ ↦ hpoint c
+  have hlower : (∑ s, length s) ≤ 2 * ∑ c, max (a c) (b c) := by
+    have h₀ := Finset.sum_le_sum (s := Finset.univ) (fun c _ ↦ le_max_left (a c) (b c))
+    have h₁ := Finset.sum_le_sum (s := Finset.univ) (fun c _ ↦ le_max_right (a c) (b c))
+    rw [Finset.sum_add_distrib] at hsum
+    linarith
+  have heq : (∑ c, max (a c) (b c)) = (∑ s, length s) ↔
+      ∀ c, a c = 0 ∨ b c = 0 := by
+    rw [← hsum, Finset.sum_eq_sum_iff_of_le (fun c _ ↦ hpoint c)]
+    simp only [Finset.mem_univ, forall_const]
+    constructor
+    · intro h c
+      have hc := h c
+      rcases le_total (a c) (b c) with hle | hle
+      · rw [max_eq_right hle] at hc
+        left
+        linarith
+      · rw [max_eq_left hle] at hc
+        right
+        linarith
+    · intro h c
+      rcases h c with hc | hc
+      · simp [hc, hb c]
+      · simp [hc, ha c]
+  have hscore_le : haplotypeScore chromosome length haplotype ≤ 1 :=
+    (div_le_one hTotal).2 hupper
+  have hscore_eq : haplotypeScore chromosome length haplotype = 1 ↔
+      ∀ c, a c = 0 ∨ b c = 0 := by
+    change (∑ c, max (a c) (b c)) / (∑ s, length s) = 1 ↔ _
+    rw [div_eq_one_iff_eq hTotal.ne', heq]
+  refine ⟨⟨?_, hscore_le⟩, hscore_eq, ?_⟩
+  · change (1 / 2 : ℝ) ≤ (∑ c, max (a c) (b c)) / (∑ s, length s)
+    apply (le_div_iff₀ hTotal).2
+    linarith
+  · change haplotypeScore chromosome length haplotype < 1 ↔
+      ∃ c, 0 < a c ∧ 0 < b c
+    constructor
+    · intro hlt
+      have hnot : ¬ ∀ c, a c = 0 ∨ b c = 0 := by
+        intro h
+        exact (ne_of_lt hlt) (hscore_eq.2 h)
+      push Not at hnot
+      obtain ⟨c, h₀, h₁⟩ := hnot
+      exact ⟨c, lt_of_le_of_ne (ha c) (Ne.symm h₀),
+        lt_of_le_of_ne (hb c) (Ne.symm h₁)⟩
+    · rintro ⟨c, h₀, h₁⟩
+      apply lt_of_le_of_ne hscore_le
+      intro h
+      rcases hscore_eq.1 h c with hc | hc
+      · exact h₀.ne' hc
+      · exact h₁.ne' hc
 
 end WantedExt.Biology.IBDHaplotypeScoreWanted
