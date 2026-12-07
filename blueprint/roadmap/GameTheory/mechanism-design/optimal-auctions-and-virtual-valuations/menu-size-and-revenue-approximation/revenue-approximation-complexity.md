@@ -18,14 +18,6 @@ The source identifies a mechanism with its menu of outcomes (the taxation princi
 
 For a finite menu the tie rule makes the choice Borel measurable: each entry's choice region is given by finitely many comparisons of affine utility functions, with price and the fixed ordering resolving ties. The buyer therefore has a measurable payment rule. Utility maximization makes truthful reporting optimal; the null entry gives individual rationality.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, "The menu-size complexity of revenue approximation", Games and Economic Behavior 134 (2022), 281–307, doi:10.1016/j.geb.2021.03.001, Definitions 1.1, 1.2, 2.2, 2.3 and 2.4, footnotes 12, 13, 14 and 34, and Appendices B.1 and B.2; also arXiv:1604.06580v4. <https://arxiv.org/abs/1604.06580v4>
