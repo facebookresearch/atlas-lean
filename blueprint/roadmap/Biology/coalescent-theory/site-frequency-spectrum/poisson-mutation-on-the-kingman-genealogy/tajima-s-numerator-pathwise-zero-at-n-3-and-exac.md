@@ -5,14 +5,14 @@ $i(3 - i)/\binom32 = \frac23$ to the mean number of pairwise differences $\pi$. 
 
 $$\pi - \frac{S}{a_1} = \frac23 S - \frac23 S = 0$$
 
-for every sample, whatever the demography or selection. The numerator of [Tajima's D](../../../detecting-selection/tajima-s-d/tajima-d.md) is identically zero for $n = 3$. Its denominator vanishes too: $b_1 = \frac23 = \frac1{a_1}$ and
+for every sample, whatever the demography or selection. The numerator of [Tajima's D](../../../detecting-selection/neutrality-and-sfs-tests/tajima-s-d/tajima-d.md) is identically zero for $n = 3$. Its denominator vanishes too: $b_1 = \frac23 = \frac1{a_1}$ and
 $b_2 = \frac59$, $\frac{n + 2}{a_1 n} = \frac{10}9$, $\frac{a_2}{a_1^2} = \frac59$, so $c_1 = c_2 = 0$ and $e_1 = e_2 = 0$. So $D$ carries no information for three genes
 (it is $0$ only by the division convention of its definition), and three genes cannot detect departures from neutrality or
 constant size through $D$.
 
 ## Depends on
 
-- [Tajima's D](../../../detecting-selection/tajima-s-d/tajima-d.md)
+- [Tajima's D](../../../detecting-selection/neutrality-and-sfs-tests/tajima-s-d/tajima-d.md)
 
 ## Expansion
 

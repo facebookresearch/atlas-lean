@@ -147,7 +147,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [Inferring the Demographic History of Inbred Species from Genome-Wide SNP Frequency Data](<https://doi.org/10.1093/molbev/msaa042>). *Molecular Biology and Evolution*.
 - [Signatures of Introgression across the Allele Frequency Spectrum](<https://doi.org/10.1093/molbev/msaa239>). *Molecular Biology and Evolution*.
-- [Detecting and Quantifying Natural Selection at Two Linked Loci from Time Series Data of Allele Frequencies with Forward-in-Time Simulations](<https://doi.org/10.1534/genetics.120.303463>). *Genetics*. Cited on the roadmap: [Two-locus Wright–Fisher diffusion with selection and an explicit diffusion coefficient](../../detecting-selection/selection-from-allele-frequency-time-series/two-locus-wright-fisher-diffusion-with-selection.md).
+- [Detecting and Quantifying Natural Selection at Two Linked Loci from Time Series Data of Allele Frequencies with Forward-in-Time Simulations](<https://doi.org/10.1534/genetics.120.303463>). *Genetics*. Cited on the roadmap: [Two-locus Wright–Fisher diffusion with selection and an explicit diffusion coefficient](../../detecting-selection/time-series-ancient-dna-and-genealogical-methods/selection-from-allele-frequency-time-series/two-locus-wright-fisher-diffusion-with-selection.md).
 - [Estimation of Natural Selection and Allele Age from Time Series Allele Frequency Data Using a Novel Likelihood-Based Approach](<https://doi.org/10.1534/genetics.120.303400>). *Genetics*.
 - [Taming the diffusion approximation through a controlling-factor WKB method](<https://doi.org/10.1103/physreve.102.062410>). *Physical review. E*.
 
