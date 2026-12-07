@@ -2,7 +2,7 @@
 
 Let a population of $N$ individuals occupy the nodes of a graph with nonnegative weights $w_{ij}$, and let $s_i \in \{0, 1\}$ mark a mutant at node $i$, with $n = \sum_i s_i$ mutants. Mutants have relative birth parameter $r > 0$ and relative death parameter $t > 0$ (wild type $1$). Under **Bd updating** an individual is chosen for reproduction with probability proportional to its birth parameter, and its offspring replaces neighbour $j$ of the parent with probability $w_{ij} / \sum_l w_{il}$. Under **Db updating** an individual is chosen to die with probability proportional to its death parameter, and is replaced by the offspring of neighbour $j$ with probability $w_{ij} / \sum_l w_{il}$.
 
-**Proposition (Appendix A.2 of the source).** Suppose $N \ge 2$, the graph is undirected, $w_{ij} = w_{ji}$, regular with a positive common row sum, $\sum_l w_{il} = \alpha > 0$ for every $i$, and connected: the graph with an edge $\{i, j\}$ whenever $w_{ij} > 0$ is connected. Then from any configuration with $n$ mutants, $0 \le n \le N$, the probability that the mutants fix is
+**Proposition (Appendix A.2 of the source).** Suppose the graph is undirected, $w_{ij} = w_{ji}$, regular with a positive common row sum, $\sum_l w_{il} = \alpha > 0$ for every $i$, and connected: the graph with an edge $\{i, j\}$ whenever $w_{ij} > 0$ is connected. Then from any configuration with $n$ mutants, $0 \le n \le N$, the probability that the mutants fix is
 
 $$\phi_{Bd}(n) = \frac{1 - r^{-n}}{1 - r^{-N}} \quad (r \ne 1), \qquad \phi_{Db}(n) = \frac{1 - t^{n}}{1 - t^{N}} \quad (t \ne 1).$$
 
