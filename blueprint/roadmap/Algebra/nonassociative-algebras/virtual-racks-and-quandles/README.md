@@ -12,6 +12,8 @@
 - [Isomorphism of virtual structures is conjugacy](virtual-rack-iso-iff-is-conj.md)
 - [Trivial center and automorphisms of the conjugation quandle](center-eq-bot-iff-mul-aut-eq-rack-aut-co.md)
 - [Isomorphism of affine virtual dihedral quandles](dihedral-virtual-rack-iso-iff.md)
+- [Act Period](minimal-period-act-act-dvd-lcm.md)
+- [Prime Order Connected](transitive-closure-act-iff-prime-dvd-car.md)
 - [Conjugacy in the holomorph of $\mathbb{Z}/n\mathbb{Z}$](cyclic-holomorph-is-conj-iff.md)
 - [Class number of the holomorph of $\mathbb{Z}/n\mathbb{Z}$](card-conj-classes-cyclic-holomorph.md)
 - [Virtual quandle structures on the dihedral quandle](virtual-rack-class-count-dihedral.md)
