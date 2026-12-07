@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.TriangleIndependentPlusTransversalErdosProblem6
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #621, https://www.erdosproblems.com/621 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006955 (`EP-621`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006955 (`EP-621`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Both quantities range over subsets of the edge set of `G`; the inequality is stated as `4 (α₁ + τ₁)
 ≤ n²` in `ℕ`. Compared with the formal-conjectures statement `ErdosProblems/621.lean` (equivalent;
