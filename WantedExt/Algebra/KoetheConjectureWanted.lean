@@ -34,10 +34,10 @@ def conjecture : Prop :=
       (∀ x ∈ L, IsNilpotent x) → L = ⊥
 
 /--
-**The negation of `conjecture`, as a statement:** there are a ring `R` in which every two-sided
-ideal consisting of nilpotent elements is `⊥`, and an additive subgroup `L ≠ ⊥` of `R` consisting of
-nilpotent elements such that `r * x ∈ L` for all `r : R` and `x ∈ L`, or `x * r ∈ L` for all `r : R`
-and `x ∈ L`.
+**Negation of Köthe's conjecture.** The negation of `conjecture`, as a statement: there are a ring
+`R` in which every two-sided ideal consisting of nilpotent elements is `⊥`, and an additive subgroup
+`L ≠ ⊥` of `R` consisting of nilpotent elements such that `r * x ∈ L` for all `r : R` and `x ∈ L`,
+or `x * r ∈ L` for all `r : R` and `x ∈ L`.
 
 Smoktunowicz (2006, §2) writes that "Köthe conjectured that a ring R with no nonzero nil (two-sided)
 ideals would also have no nonzero nil one-sided ideals" and that "This conjecture is still open
