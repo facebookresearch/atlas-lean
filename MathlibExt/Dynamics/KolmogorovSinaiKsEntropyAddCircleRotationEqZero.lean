@@ -177,7 +177,9 @@ private lemma isMeasurablePartition_join {ι κ : Type*} {ξ : ι → Set Ω} {�
     obtain ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ := h
     exact hx (Set.mem_iUnion.2 ⟨(i, j), hi, hj⟩)
 
-private lemma isMeasurablePartition_iterateJoin {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
+/-- The join of the first `n` iterates of a finite or countable measurable partition is
+again a measurable partition for a measure-preserving map. -/
+public theorem isMeasurablePartition_iterateJoin {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {ι : Type*} [Countable ι] {ξ : ι → Set Ω} (hξ : IsMeasurablePartition μ ξ) (n : ℕ) :
     IsMeasurablePartition μ (iterateJoin T ξ n) where
   measurableSet w := measurableSet_iterateJoin hT.measurable hξ.measurableSet n w
@@ -259,6 +261,25 @@ private lemma partitionEntropy_le_join {ι κ : Type*} [Fintype ι] [Fintype κ]
   simp only [Set.inter_comm (η _)]
   exact negMulLog_sum_le _ _ fun _ _ => ENNReal.toReal_nonneg
 
+/-- Entropy cannot increase when passing from a finite measurable partition to a coarser
+one: each atom of `η` is contained in the selected atom of the pairwise disjoint family `ξ`. -/
+public theorem partitionEntropy_le_of_disjoint_refinement {ι κ : Type*} [Fintype ι] [Fintype κ]
+    {ξ : ι → Set Ω} {η : κ → Set Ω} (hξ : ∀ i, MeasurableSet (ξ i))
+    (hdisj : Pairwise fun i j => Disjoint (ξ i) (ξ j)) (hη : IsMeasurablePartition μ η)
+    (select : κ → ι) (hsub : ∀ j, η j ⊆ ξ (select j)) :
+    partitionEntropy μ ξ ≤ partitionEntropy μ η := by
+  classical
+  refine (partitionEntropy_le_join hξ hη).trans (le_of_eq ?_)
+  unfold partitionEntropy
+  rw [Fintype.sum_prod_type, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single (select j)]
+  · rw [Set.inter_eq_right.mpr (hsub j)]
+  · intro i _ hi
+    have h := Set.disjoint_iff_inter_eq_empty.1 ((hdisj hi).mono_right (hsub j))
+    simp [h, Real.negMulLog]
+  · simp
+
 end Partitions
 
 section Chain
@@ -291,7 +312,7 @@ private lemma partitionEntropy_iterateJoin_succ (T : Ω → Ω) {ι : Type*} [Fi
 
 /-- The entropy of the refinements of `ξ` grows at most like those of `η` plus `n` times the
 conditional entropy `H(ξ ∨ η) - H(η)`. -/
-private lemma partitionEntropy_iterateJoin_le {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
+public theorem partitionEntropy_iterateJoin_le {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {ι κ : Type*} [Fintype ι] [Fintype κ] {ξ : ι → Set Ω} {η : κ → Set Ω}
     (hξ : IsMeasurablePartition μ ξ) (hη : IsMeasurablePartition μ η) (n : ℕ) :
     partitionEntropy μ (iterateJoin T ξ n) ≤ partitionEntropy μ (iterateJoin T η n) +
@@ -732,18 +753,22 @@ section Approximation
 
 local notation "𝕋" => AddCircle (1 : ℝ)
 
-/-- Every finite measurable partition of the circle is approximated, in conditional entropy, by
-a partition into sets with finitely many cut points. -/
-private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
-    (hξ : IsMeasurablePartition (AddCircle.haarAddCircle : Measure 𝕋) ξ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (Θ : Finset ℝ) (η : (Fin r → Bool) → Set 𝕋),
-      IsMeasurablePartition AddCircle.haarAddCircle η ∧
-      (Pairwise fun s s' => Disjoint (η s) (η s')) ∧ (∀ s, CutDet Θ (η s)) ∧
-      partitionEntropy AddCircle.haarAddCircle
-          (fun p : Fin r × (Fin r → Bool) => ξ p.1 ∩ η p.2) -
-        partitionEntropy AddCircle.haarAddCircle η < ε := by
+/-- Approximate a finite partition `ξ` by the Boolean membership signatures of sets `B i`
+from `C`. If each `ξ i` can be approximated arbitrarily closely in measure by such a set, the
+signature partition `η` can be chosen with `H(ξ ∨ η) - H(η) < ε`. The sets `B i` need not
+be disjoint. This is the finite-partition approximation used for circle rotations, independent
+of the underlying space. -/
+public theorem exists_signaturePartition_of_approx {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℕ} {ξ : Fin r → Set Ω}
+    (hξ : IsMeasurablePartition μ ξ) (C : Set (Set Ω))
+    (happrox : ∀ (i : Fin r) (δ : ℝ), 0 < δ → ∃ B, B ∈ C ∧ MeasurableSet B ∧
+      μ (symmDiff B (ξ i)) < ENNReal.ofReal δ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ B : Fin r → Set Ω, (∀ i, B i ∈ C) ∧
+      let η : (Fin r → Bool) → Set Ω := fun s => ⋂ i, if s i then B i else (B i)ᶜ
+      IsMeasurablePartition μ η ∧ (Pairwise fun s s' => Disjoint (η s) (η s')) ∧
+        partitionEntropy μ (fun p : Fin r × (Fin r → Bool) => ξ p.1 ∩ η p.2) -
+          partitionEntropy μ η < ε := by
   classical
-  set μ : Measure 𝕋 := AddCircle.haarAddCircle with hμ
   set N : ℝ := (Fintype.card (Fin r × (Fin r → Bool)) : ℝ)
   set f : ℝ → ℝ := fun δ => δ + Real.negMulLog δ + δ * Real.log N with hf_def
   have hf : Continuous f := by
@@ -753,13 +778,11 @@ private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
   obtain ⟨δ₀, hδ₀, hδ₀f⟩ := Metric.continuous_iff.1 hf 0 ε hε
   set ε' := δ₀ / (r * r + 1) with hε'_def
   have hε' : 0 < ε' := by positivity
-  have happrox : ∀ i, ∃ B, MeasurableSet B ∧ (∃ Θ, CutDet Θ B) ∧
+  have hBexists : ∀ i, ∃ B, B ∈ C ∧ MeasurableSet B ∧
       μ (symmDiff B (ξ i)) < ENNReal.ofReal ε' :=
-    fun i => exists_cutDet_approx (hξ.measurableSet i) (ENNReal.ofReal_pos.2 hε')
-  choose B hB hBΘ hBε using happrox
-  choose Θs hΘs using hBΘ
-  set Θ := univ.biUnion Θs
-  set η : (Fin r → Bool) → Set 𝕋 := fun s => ⋂ i, if s i then B i else (B i)ᶜ with hη_def
+    fun i => happrox i ε' hε'
+  choose B hBC hB hBε using hBexists
+  set η : (Fin r → Bool) → Set Ω := fun s => ⋂ i, if s i then B i else (B i)ᶜ with hη_def
   have hηm : ∀ s, MeasurableSet (η s) := fun s => MeasurableSet.iInter fun i => by
     split_ifs
     · exact hB i
@@ -779,11 +802,6 @@ private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
         rw [show (⋃ s, η s)ᶜ = ∅ from Set.compl_empty_iff.2
           (Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨_, hcover x⟩)]
         exact measure_empty }
-  have hcut : ∀ s, CutDet Θ (η s) := fun s => CutDet.iInter fun i => by
-    have h := (hΘs i).mono (subset_biUnion_of_mem Θs (mem_univ i))
-    split_ifs
-    · exact h
-    · exact h.compl
   set g : Fin r → (Fin r → Bool) := fun i j => decide (j = i) with hg_def
   have hg : Function.Injective g := fun i i' h => by
     have := congrFun h i
@@ -834,7 +852,37 @@ private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
     have := hδ₀f δ (by rw [Real.dist_eq, sub_zero, abs_of_nonneg hδ0]; exact hδlt)
     rw [hf0, Real.dist_eq, sub_zero] at this
     exact (le_abs_self _).trans_lt this
-  exact ⟨Θ, η, hη, hdisj, hcut, (partitionEntropy_join_sub_le hξ hη hg).trans_lt hfδ⟩
+  exact ⟨B, hBC, hη, hdisj, (partitionEntropy_join_sub_le hξ hη hg).trans_lt hfδ⟩
+
+/-- Every finite measurable partition of the circle is approximated, in conditional entropy, by
+a partition into sets with finitely many cut points. -/
+private lemma exists_cutDet_partition {r : ℕ} {ξ : Fin r → Set 𝕋}
+    (hξ : IsMeasurablePartition (AddCircle.haarAddCircle : Measure 𝕋) ξ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (Θ : Finset ℝ) (η : (Fin r → Bool) → Set 𝕋),
+      IsMeasurablePartition AddCircle.haarAddCircle η ∧
+      (Pairwise fun s s' => Disjoint (η s) (η s')) ∧ (∀ s, CutDet Θ (η s)) ∧
+      partitionEntropy AddCircle.haarAddCircle
+          (fun p : Fin r × (Fin r → Bool) => ξ p.1 ∩ η p.2) -
+        partitionEntropy AddCircle.haarAddCircle η < ε := by
+  classical
+  let C : Set (Set 𝕋) := {B | ∃ Θ, CutDet Θ B}
+  obtain ⟨B, hBC, hη, hdisj, hlt⟩ := exists_signaturePartition_of_approx hξ C
+    (fun i δ hδ => by
+      obtain ⟨B, hB, hcut, hlt⟩ := exists_cutDet_approx (hξ.measurableSet i)
+        (ENNReal.ofReal_pos.2 hδ)
+      exact ⟨B, hcut, hB, hlt⟩) hε
+  have hcut : ∀ i, ∃ Θ, CutDet Θ (B i) := hBC
+  choose Θs hΘs using hcut
+  let Θ := univ.biUnion Θs
+  let η : (Fin r → Bool) → Set 𝕋 := fun s => ⋂ i, if s i then B i else (B i)ᶜ
+  refine ⟨Θ, η, hη, hdisj, ?_, hlt⟩
+  intro s
+  apply CutDet.iInter
+  intro i
+  have h := (hΘs i).mono (subset_biUnion_of_mem Θs (mem_univ i))
+  split_ifs
+  · exact h
+  · exact h.compl
 
 end Approximation
 
