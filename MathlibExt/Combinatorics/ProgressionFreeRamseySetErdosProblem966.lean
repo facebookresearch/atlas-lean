@@ -199,8 +199,8 @@ As of 7 December 2026, the Lean statement `progressionFreeRamseySet_holds` is pr
 Source: T. F. Bloom, Erdős Problems, Problem #966, https://www.erdosproblems.com/966 (status record:
 teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines
 18157–18161, informal status "proved", last update 2026-02-25); P. Erdős, Problems and results in
-combinatorial number theory (1975), 295-310, reports that Spencer had shown that such a sequence
-exists.
+combinatorial number theory, Journées Arithmétiques de Bordeaux (Conf., Univ. Bordeaux, Bordeaux,
+1974) (1975), 295–310, as listed at erdosproblems.com/966.
 -/
 theorem progressionFreeRamseySet_holds : progressionFreeRamseySet := by
   intro k r hk _
