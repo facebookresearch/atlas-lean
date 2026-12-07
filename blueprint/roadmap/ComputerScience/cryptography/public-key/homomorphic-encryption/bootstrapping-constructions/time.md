@@ -1,3 +1,4 @@
 # Time
 
-First halting time of a subroutine on an input.
+The first halting time of `P` on `x`: the least `t` such that `step` returns `none` after `t`
+transitions from `start x`.
