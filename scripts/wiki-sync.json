@@ -97502,6 +97502,8 @@
 "MathlibExt.GraphTheory.PlanarObstacleNumberTwoOpenGardenProblem37357Wanted.HasObstacleRepresentation": "a8cf341a565cd796",
 "MathlibExt.GraphTheory.PlanarObstacleNumberTwoOpenGardenProblem37357Wanted.planarGraphObstacleNumberAboveOne": "b83782ebb48bf782",
 "MathlibExt.GraphTheory.PlanarObstacleNumberTwoOpenGardenProblem37357Wanted.planarGraphObstacleNumberAboveOne_holds": "72ce4043a3743b9f",
+"MathlibExt.GraphTheory.PlantedSeedCommonNeighborhoodWanted.plantedSeedCommonNeighborhood_concentration": "6ac14bbd7de1224a",
+"MathlibExt.GraphTheory.PlantedSeedCommonNeighborhoodWanted.seedCommonNeighborhood": "6295e1552963b404",
 "MathlibExt.GraphTheory.RamanujanGraphsWanted.exists_bipartite_ramanujan": "338ef9e2949c76d5",
 "MathlibExt.GraphTheory.RamseyConsecutiveRatioErdosProblem1014Wanted.ramseyConsecutiveRatioTendsToOne": "5edf030b9d431184",
 "MathlibExt.GraphTheory.RamseyConsecutiveRatioErdosProblem1014Wanted.ramseyConsecutiveRatioTendsToOne_holds": "47b5af48fb677048",
