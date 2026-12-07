@@ -40,3 +40,24 @@ example : ¬ IsMVanishingFamily 2 (sumAddMulProdFamily (-1 : ZMod 6)) :=
 example : ¬ IsMVanishingFamily 3 (sumAddMulProdFamily (-1 : ZMod 6)) ∧
     ¬ IsMVanishingFamily 3 (sumAddMulProdFamily (1 : ZMod 6)) :=
   not_isMVanishingFamily_sumAddMulProd_six (by decide)
+
+-- On the constant unit word modulo 9, the two-block conclusion forces `l ≡ 1`.
+example : ∃ l : ℕ, 1 < l ∧ l ≡ 1 [MOD 9] := by
+  have h := isVanishingFamily_sumAddMulProd_neg_one_prime_pow (p := 3) (k := 2)
+    (by decide) (by decide)
+  obtain ⟨l, hl, _, hs⟩ := h 2 (by decide) (fun _ => (1 : ZMod 9))
+  have hsum : (l : ZMod 9) - 1 = 0 := by
+    simpa [sumAddMulProdFamily, nsmul_eq_mul, sub_eq_add_neg] using hs 1 (by decide)
+  refine ⟨l, hl, (ZMod.natCast_eq_natCast_iff l 1 9).mp ?_⟩
+  simpa using sub_eq_zero.mp hsum
+
+-- On the constant nonunit word, the product is zero and the sum forces `9 ∣ 3 * l`.
+example : ∃ l : ℕ, 1 < l ∧ 9 ∣ 3 * l := by
+  have h := isVanishingFamily_sumAddMulProd_neg_one_prime_pow (p := 3) (k := 2)
+    (by decide) (by decide)
+  obtain ⟨l, hl, _, hs⟩ := h 2 (by decide) (fun _ => (3 : ZMod 9))
+  have hpow : (3 : ZMod 9) ^ l = 0 := by
+    obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ l from hl)
+    rw [pow_add, show (3 : ZMod 9) ^ 2 = 0 by decide, zero_mul]
+  refine ⟨l, hl, (ZMod.natCast_eq_zero_iff (3 * l) 9).mp ?_⟩
+  simpa [sumAddMulProdFamily, nsmul_eq_mul, hpow, mul_comm] using hs 1 (by decide)

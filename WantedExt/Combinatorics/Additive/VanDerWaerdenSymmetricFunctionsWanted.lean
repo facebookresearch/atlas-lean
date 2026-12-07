@@ -24,6 +24,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.VanDerWaerdenNonvanishingAlternating
+public import MathlibExt.Combinatorics.Additive.VanDerWaerdenSumProductClassification
 public import MathlibExt.Combinatorics.Additive.VanDerWaerdenSumProductFourEight
 public import MathlibExt.Combinatorics.Additive.VanDerWaerdenSumProductNine
 public import MathlibExt.Combinatorics.Additive.VanDerWaerdenSumProductPrimeOneModFour
@@ -37,19 +38,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
--- `not_isMVanishingFamily_sumAddMulProd_six` is proved in
--- `MathlibExt.Combinatorics.Additive.VanDerWaerdenSumProductClassification`, re-exported here.
-
-/-- **The sum-minus-product family is vanishing modulo prime powers.** Let $p$ be a prime,
-$k > 0$ and $n = p^k$, and let $F_{-1}$ be the family over $\mathbb{Z}/n\mathbb{Z}$ sending a
-block $(b_1, \dots, b_l)$ to $\sum_i b_i - \prod_i b_i$. Then $F_{-1}$ is vanishing.
-
-Source: Arie Bialostocki and Vladyslav Oles, *On Generalizing the Van Der Waerden Theorem
-to Some Symmetric Functions*, INTEGERS 26 (2026), Article A25, Theorem 4
-(`integers-2026-A25-thm-4`). -/
-public theorem_wanted isVanishingFamily_sumAddMulProd_neg_one_prime_pow {p k : ℕ}
-    (hp : p.Prime) (hk : 0 < k) :
-    IsVanishingFamily (sumAddMulProdFamily (-1 : ZMod (p ^ k)))
+-- The remaining results are proved in MathlibExt and re-exported here.
 
 end
 
