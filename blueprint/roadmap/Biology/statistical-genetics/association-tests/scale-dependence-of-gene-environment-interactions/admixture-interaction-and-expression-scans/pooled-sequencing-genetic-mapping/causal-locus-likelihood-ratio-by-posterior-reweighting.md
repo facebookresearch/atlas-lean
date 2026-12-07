@@ -12,7 +12,10 @@ One forward–backward pass of the null model therefore yields the statistic for
 
 ## Depends on
 
-- [Autoregressive model of pool allele frequencies along a chromosome](autoregressive-model-of-pool-allele-frequencies.md)
+- [Pool count chain: Bin(N, 1/2) stationary, reversible](pool-count-chain-bin-n-1-2-stationary-reversible.md)
+- [Stationary law of the Gaussian AR(1) pool model](stationary-law-of-the-gaussian-ar-1-pool-model.md)
+- [Gaussian read model with variance at most 1/(4d_i)](gaussian-read-model-with-variance-at-most-1-4d-i.md)
+- [Kalman filter and smoother for pool frequencies](kalman-filter-and-smoother-for-pool-frequencies.md)
 - [Reversible stochastic matrix](../../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-reversible.md)
 - [Smoothed state weights](../../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/smoothed.md): the null-model posteriors $\Pr(x_c \mid y)$
 

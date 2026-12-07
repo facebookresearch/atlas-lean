@@ -1,3 +1,4 @@
 # Distance-covariance tests for SNP data
 
-- [Distance-covariance test for SNP–SNP dependence and epistasis](distance-covariance-test-for-snp-snp-dependence-and-epistasis.md)
+- [Discrete-metric dCov null law for SNP genotypes](discrete-metric-dcov-null-law-for-snp-genotypes.md)
+- [Euclidean dCov null law for SNP genotypes](euclidean-dcov-null-law-for-snp-genotypes.md)

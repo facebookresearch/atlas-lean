@@ -12,7 +12,8 @@ $$q \ \ge\ \frac{z_\gamma^2\,\alpha(1-\alpha)}{\theta^2}.$$
 
 ## Depends on
 
-- [Population-aware permutations in linear mixed models](population-aware-permutations-in-linear-mixed-models.md)
+- [Permuting y and V equals inverse-permuting X](permuting-y-and-v-equals-inverse-permuting-x.md)
+- [Block structure of X^T A X for concatenated X](block-structure-of-x-t-a-x-for-concatenated-x.md)
 
 ## Expansion
 
