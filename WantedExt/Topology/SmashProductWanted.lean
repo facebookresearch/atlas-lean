@@ -27,7 +27,9 @@ abbrev BasedSpace :=
   { X : PointedTopCat.{u} //
     CompactlyGeneratedSpace X.right ∧ WeakHausdorffSpace X.right }
 
-/-- The two coordinate axes through the basepoint in a product. -/
+/-- **Coordinate wedge of based spaces.** For based compactly generated weak Hausdorff spaces
+$(X,x_0)$ and $(Y,y_0)$, the coordinate wedge is the subset of $X\times Y$ consisting of the pairs
+$(x,y)$ such that $y=y_0$ or $x=x_0$. -/
 def wedge (X Y : BasedSpace.{u}) : Set (X.val.right × Y.val.right) :=
   { p | p.2 = Y.val.hom PUnit.unit ∨ p.1 = X.val.hom PUnit.unit }
 
@@ -45,7 +47,14 @@ noncomputable def cwProductTopology (X Y : PointedTopCat.{u})
     TopologicalSpace.coinduced
       (fun p : (𝔻 γ.j) × (𝔻 δ.j) => (γ.ι p.1, δ.ι p.2)) inferInstance
 
-/-- A smash-product construction, its quotient projections and induced based maps. -/
+/-- For each pair of based compactly generated weak Hausdorff spaces $(X,x_0),(Y,y_0)$, the data
+give a based compactly generated weak Hausdorff space $S(X,Y)$ and a surjection
+$q:X\times Y\to S(X,Y)$. Write $W=X\times\{y_0\}\cup\{x_0\}\times Y$. Two pairs have the same image
+exactly when they are equal or both lie in $W$. The basepoint fibre is $W$, and $S(X,Y)$ has the
+quotient topology induced by $q$ from $k(X\times Y)$. For based continuous maps $f:X\to X'$ and
+$g:Y\to Y'$, the data give a based continuous map taking $q(x,y)$ to $q'(f(x),g(y))$. For CW
+structures on $X$ and $Y$ with both basepoints vertices, the topology of $k(X\times Y)$ is the final
+topology for products of the two structures' closed-disk characteristic maps. -/
 structure SmashProductData where
   /-- The pointed smash product of each pair of inputs. -/
   obj : BasedSpace.{u} → BasedSpace.{u} → PointedTopCat.{u}

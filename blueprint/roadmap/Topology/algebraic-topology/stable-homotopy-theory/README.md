@@ -8,7 +8,7 @@ represent generalized cohomology theories. Complex $K$-theory gives a basic
 example in which a class on the two-sphere makes the theory periodic.
 
 - [Based Space](based-space.md)
-- [Wedge](wedge.md)
+- [Coordinate wedge of based spaces](wedge.md)
 - [Is Based At Vertex](is-based-at-vertex.md)
 - [Cw Product Topology](cw-product-topology.md)
 - [Smash Product Data](smash-product-data.md)
