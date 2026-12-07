@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/MeasureTheory/Integral/LyapunovConvexity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4cc0dbbd23098280af48e7da00537f5bc7d6ed1c01365ac227e8f64f4dc5815e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b44e0009c8a7ae4dd8532dc49270c511b06d7c9c157f54b9d1402a6d0638a97f"}
+  ]
+}
