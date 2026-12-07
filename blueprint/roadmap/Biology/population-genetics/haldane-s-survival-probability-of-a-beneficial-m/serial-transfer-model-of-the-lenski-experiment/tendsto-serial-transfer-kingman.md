@@ -1,4 +1,4 @@
-# Kingman limit of the neutral serial-transfer Cannings model
+# Serial-transfer ancestral partitions converge to Kingman's coalescent
 
 **Serial-transfer ancestral partitions converge to Kingman's coalescent** (González Casanova,
 Kurt, Wakolbinger and Yuan 2016, Theorem 2.5). Fix `r > 0` and `γ > 1`. Each day starts with `N`
