@@ -23,9 +23,10 @@ namespace Cslib.Crypto.PublicKey
 
 open Cslib.Crypto.Framework
 
-/-- A terminating subroutine in a fixed atomic state-transition model.
-Inputs are loaded by `start`; `none` signals halting. Its cost is the number of
-transitions until the first halted state, rather than a supplied runtime label. -/
+/-- A terminating subroutine in an atomic state-transition model: `start` loads an input into a
+state, `step` makes one transition and returns `none` at a halted state, `output` reads the result
+from a state, and `terminates` says that from every input some number of transitions reaches a
+halted state. -/
 structure BitwiseSubroutine (I O : Type*) where
   State : Type
   start : I → State
@@ -34,23 +35,26 @@ structure BitwiseSubroutine (I O : Type*) where
   terminates : ∀ x, ∃ t : ℕ,
     step ((fun s => (step s).getD s)^[t] (start x)) = none
 
-/-- First halting time of a subroutine on an input. -/
+/-- The first halting time of `P` on `x`: the least `t` such that `step` returns `none` after `t`
+transitions from `start x`. -/
 noncomputable def BitwiseSubroutine.time {I O : Type*} (P : BitwiseSubroutine I O)
     (x : I) : ℕ := by
   classical
   exact Nat.find (P.terminates x)
 
-/-- Output obtained by executing a subroutine to its first halted state. -/
+/-- The output of `P` on `x`: `output` read at the state reached after `time x` transitions from
+`start x`, its first halted state. -/
 noncomputable def BitwiseSubroutine.run {I O : Type*} (P : BitwiseSubroutine I O)
     (x : I) : O :=
   P.output ((fun s => (P.step s).getD s)^[P.time x] (P.start x))
 
-/-- Execute the black-box splice with the first-stage output cached. The second
-component counts only transitions of `choose`, `guess` and `encrypt`. By convention,
-sampling the coordinate and coins, splicing ciphertexts, coordinate bookkeeping,
-subroutine input loading, output reading and dispatch are not separately charged.
-For a nonempty word and a sampled coordinate, there are exactly `ℓ - 1` encryption
-calls; for an empty word there are none. -/
+/-- The black-box splice for challenge bit `b`, key `pk`, coins `r`, coordinate `j`, encryption
+coins `rs` and challenge ciphertext `c`. Let `x` be the word of `choose`'s output on `(pk, r)`
+selected by `b`. Position `i` of the ciphertext word is `c` when `i = j`, and otherwise `encrypt`'s
+output on `(pk, hybridWord x j i, rs i)`. The first component is `guess`'s output on
+`(pk, ciphertexts, r)`; the second is the halting time of `choose` on `(pk, r)`, plus that of
+`guess` on its input, plus that of `encrypt` at every position other than `j`. No other step is
+charged. -/
 noncomputable def bitwiseReductionRun {PK C R Rnd : Type*} {ℓ : ℕ}
     (choose : BitwiseSubroutine (PK × R) ((Fin ℓ → Bool) × (Fin ℓ → Bool)))
     (guess : BitwiseSubroutine (PK × (Fin ℓ → C) × R) Bool)
