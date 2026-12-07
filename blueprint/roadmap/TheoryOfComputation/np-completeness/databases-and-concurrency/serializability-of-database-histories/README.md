@@ -9,3 +9,4 @@ each read is immediately followed by the write of the same transaction, is NP-co
 - [SERIALIZABILITY OF DATABASE HISTORIES belongs to NP](serializability-of-database-histories-me.md)
 - [SERIALIZABILITY OF DATABASE HISTORIES is NP-complete](serializability-of-database-histories-is.md)
 - [SAT reduces to SERIALIZABILITY OF DATABASE HISTORIES](sat-dec-poly-many-one-red-serializabilit.md)
+- [STRICT SERIALIZABILITY](strict-serializability/README.md)

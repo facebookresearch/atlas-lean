@@ -44,3 +44,29 @@ example :
     genLeonardo 2 1 * genLeonardoCompanion 2 1 =
       3 * genLeonardo 2 3 - 2 * genLeonardo 2 4 + 10 :=
   genLeonardo_mul_companion 2 1
+
+-- At the first admissible index and k = 2, M₂ = 8 and M₀ = −1; both sides equal 12.
+example :
+    genLeonardo 2 1 * genLeonardoCompanion 2 2 - genLeonardo 2 2 * genLeonardoCompanion 2 0 = 12 ∧
+      3 * genLeonardo 2 2 - 2 * genLeonardo 2 1 + 2 = 12 := by
+  rw [genLeonardoCompanion_rec 2 0, genLeonardo_one, genLeonardo_two,
+    genLeonardoCompanion_one, genLeonardoCompanion_zero]
+  norm_num
+
+-- With k = −3 and n = 2, (L₂, L₃, L₄) = (−1, −3, −7) and (M₁, M₃) = (0, −8).
+example :
+    genLeonardo (-3) 2 * genLeonardoCompanion (-3) 3 -
+        genLeonardo (-3) 3 * genLeonardoCompanion (-3) 1 = 8 ∧
+      (-2) * genLeonardo (-3) 4 + 3 * genLeonardo (-3) 2 - 3 = 8 := by
+  have h₂ : genLeonardo (-3) 2 = -1 := by norm_num [genLeonardo_two]
+  have h₃ : genLeonardo (-3) 3 = -3 := by
+    norm_num [genLeonardo_rec (-3) 1, h₂, genLeonardo_one]
+  have h₄ : genLeonardo (-3) 4 = -7 := by norm_num [genLeonardo_rec (-3) 2, h₂, h₃]
+  rw [genLeonardoCompanion_rec (-3) 1, genLeonardoCompanion_rec (-3) 0,
+    genLeonardoCompanion_one, genLeonardoCompanion_zero, h₂, h₃, h₄]
+  norm_num
+
+example :
+    genLeonardo 2 2 * genLeonardoCompanion 2 3 - genLeonardo 2 3 * genLeonardoCompanion 2 1 =
+      3 * genLeonardo 2 4 - 2 * genLeonardo 2 2 + 2 :=
+  genLeonardo_cross 2 2 (by decide)

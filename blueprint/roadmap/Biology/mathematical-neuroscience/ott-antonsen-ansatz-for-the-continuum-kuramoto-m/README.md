@@ -1,9 +1,12 @@
 # Ott–Antonsen ansatz for the continuum Kuramoto model
 
 - [Poisson Density](poisson-density.md)
+- [Rational form of the Ott–Antonsen density](poisson-density-eq-div-norm-sq.md)
 - [Velocity](velocity.md)
 - [Ansatz Field](ansatz-field.md)
+- [Damping and rotation in the ansatz field](ansatz-field-eq-damping-add.md)
 - [Order Field](order-field.md)
+- [Radial form of the undriven order field](order-field-undriven-eq-smul.md)
 - [Admissible](admissible.md)
 - [The ansatz solves the continuity equation](continuity-poisson-density.md)
 - [Density and order-parameter moment](poisson-density-moments.md)

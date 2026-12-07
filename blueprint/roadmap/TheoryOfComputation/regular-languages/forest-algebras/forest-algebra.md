@@ -14,8 +14,6 @@ The last condition gives $h = (h + \square)0$ for every $h$, and $h \mapsto h + 
 
 A small example: take $H = \{0, 1\}$ with $g + h = \max(g, h)$, and let $V$ consist of the identity map and the constant map with value $1$. This is a forest algebra, with $\square + 0 = 0 + \square$ the identity and $\square + 1 = 1 + \square$ the constant map. Sending a fixed letter $a$ to the constant map and every other letter to the identity defines a morphism from $A^\Delta$ whose value on a forest is $1$ exactly when the forest has a node labelled $a$.
 
-The vertical monoid alone does not determine a forest algebra: condition 3 ties contexts whose hole has no parent to the horizontal monoid, and it is what lets identities on $V$ speak about sibling order and multiplicity.
-
 ## Depends on
 
 None.

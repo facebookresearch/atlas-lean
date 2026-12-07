@@ -4,7 +4,7 @@ In the [small open economy with internal geography](small-open-economy-with-inte
 
 **Theorem.** The population density at $\ell$ is
 
-$$n(\ell) = \begin{cases} \dfrac{1-\alpha}{\alpha}\Bigl(\dfrac{1}{a_X(\ell)\,u^*}\,\dfrac{p(\ell)}{e(p(\ell))}\Bigr)^{1/\alpha} & \text{if } p(\ell) \ge a, \[2ex] \dfrac{1-\alpha}{\alpha}\Bigl(\dfrac{1}{a_M(\ell)\,u^*}\,\dfrac{1}{e(p(\ell))}\Bigr)^{1/\alpha} & \text{if } p(\ell) < a. \end{cases}$$
+$$n(\ell) = \begin{cases} \dfrac{1-\alpha}{\alpha}\Bigl(\dfrac{1}{a_X(\ell)\,u^*}\,\dfrac{p(\ell)}{e(p(\ell))}\Bigr)^{1/\alpha} & \text{if } p(\ell) \ge a, \\[2ex] \dfrac{1-\alpha}{\alpha}\Bigl(\dfrac{1}{a_M(\ell)\,u^*}\,\dfrac{1}{e(p(\ell))}\Bigr)^{1/\alpha} & \text{if } p(\ell) < a. \end{cases}$$
 
 So density rises with the relative price of the industry the location exports and falls with the national real wage, while the land intensity $\alpha$ acts as congestion.
 

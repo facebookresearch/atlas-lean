@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Data.Int.Basic
-import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.HoradamGeneralizedCatalanIdentity
@@ -86,6 +86,9 @@ public def genLeonardo (k : ℤ) : ℕ → ℤ
   | 1 => 1
   | n + 2 => genLeonardo k (n + 1) + genLeonardo k n + k
 
+/- Defining value of the generalized Leonardo sequence at index zero. -/
+public theorem genLeonardo_zero (k : ℤ) : genLeonardo k 0 = 1 := rfl
+
 /-- **Generalized Leonardo number of index two.** For every integer $k$, the generalized
 Leonardo number $L_{k,2}$ equals $2 + k$.
 
@@ -115,15 +118,16 @@ Quarterly (2024). -/
 public theorem genLeonardoCompanion_one (k : ℤ) :
     genLeonardoCompanion k 1 = 3 + k := by
   change genLeonardo k 0 + genLeonardo k 2 = 3 + k
-  have h0 : genLeonardo k 0 = 1 := rfl
-  rw [h0, genLeonardo_two]
+  rw [genLeonardo_zero, genLeonardo_two]
   ring
 
 end
 
-/-- The generalized Leonardo numbers shifted by `k` are `1 + k` times the Fibonacci numbers:
-`L_{k,n} + k = (1 + k) F_{n+1}`. -/
-private theorem genLeonardo_add_eq_mul_fib (k : ℤ) :
+/-- **Generalized Leonardo numbers as multiples of Fibonacci numbers.** For every integer $k$ and
+every natural number $n$, the generalized Leonardo numbers shifted by $k$ are $1 + k$ times the
+Fibonacci numbers: $L_{k,n} + k = (1 + k) F_{n+1}$, where $F_n$ is the $n$-th Fibonacci number
+(`Nat.fib n`). -/
+public theorem genLeonardo_add_eq_mul_fib (k : ℤ) :
     ∀ n : ℕ, genLeonardo k n + k = (1 + k) * Nat.fib (n + 1)
   | 0 => by simp [genLeonardo]
   | 1 => by simp [genLeonardo, Nat.fib_two]
@@ -269,8 +273,7 @@ public theorem genLeonardo_mul_companion (k : ℤ) (n : ℕ) :
     rw [show n + 1 + (n + 2) = 2 * (n + 1) + 1 by omega,
       show 2 * (n + 1) + 1 - (n + 2) - 1 = n by omega,
       Nat.sub_self, show n + 2 - 1 = n + 1 by omega] at h
-    have h₀ : genLeonardo k 0 = 1 := rfl
-    rw [h₀] at h
+    rw [genLeonardo_zero] at h
     rw [hM]
     linear_combination h + k * hL
 

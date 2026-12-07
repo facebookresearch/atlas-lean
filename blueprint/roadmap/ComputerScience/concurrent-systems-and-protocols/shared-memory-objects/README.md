@@ -24,3 +24,7 @@
 - [Iterated Immediate Snapshot and Set Agreement](iterated-immediate-snapshot-and-set-agreement/README.md)
 - [Shared-Memory Synchronization](shared-memory-synchronization/README.md)
 - [Concurrent program verification](concurrent-program-verification/README.md)
+- [Totality and missing transitions](not-is-total-operation-iff.md)
+- [Extend a labelled run by a total operation](extend.md)
+- [Export an adjacent invocation and response](exists-completed-op-of-adjacent.md)
+- [Legality of a complete single-object sequential event history](complete-history-legal-iff.md)

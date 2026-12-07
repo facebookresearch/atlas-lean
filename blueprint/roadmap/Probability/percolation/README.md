@@ -5,6 +5,9 @@ Bernoulli bond and site percolation: percolation probability, critical points, n
 - [Phase transition and critical probability](phase-transition/README.md)
 - [Sharpness of the phase transition](sharpness/README.md)
 - [Crossing probabilities in two dimensions](crossings/README.md)
+- [Shortest paths under independent edge retention](shortest-paths-under-independent-edge-retention/README.md)
+- [Schramm–Loewner evolution and phase transitions](schramm-loewner-evolution/README.md)
+- [Conformal invariance of critical planar percolation](conformal-invariance-of-percolation/README.md)
 
 ## Related topics
 

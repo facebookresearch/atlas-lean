@@ -1,6 +1,7 @@
 # Lattice-Based Folding Schemes
 
 - [Strong sampling sets of short challenges in power-of-two cyclotomic rings](short-challenge-sets.md)
+- [Unit-difference criterion](is-strong-sampling-set-iff.md)
 - [Relaxed binding of Ajtai commitments with challenge-difference openings](ajtai-relaxed-binding.md)
 - [Constant-term extraction of exponents in the negacyclic ring](monomial-constant-term-range.md)
 - [Short elements are invertible in partially splitting cyclotomic rings](short-invertible-elements.md)
