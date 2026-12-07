@@ -11,6 +11,9 @@ LICENSE file in the root directory of this source tree.
 
 Convex Geometry and its Applications (2013), Oberwolfach Reports, DOI 10.4171/owr/2012/59, pp.
 3473--3548.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OWR-12182-002`),
+CC BY 4.0.
 -/
 module
 
@@ -61,7 +64,7 @@ They obtain it from the Kannan–Lovász–Simonovits spectral gap conjecture (t
 "the particular case in which g(X) = |X|² but X is not necessarily isotropic".
 
 Three unrefereed preprints claim proofs of the KLS conjecture: Z. Song and X. Zhang, An O(1) Bound
-for the KLS Constant, arXiv:2610.01447 (v1 1 October 2026); P. Bizeul, B. Klartag and J. Lehec,
+for the KLS Constant, arXiv:2610.01447v2 (4 October 2026); P. Bizeul, B. Klartag and J. Lehec,
 Presenting a proof of the Kannan-Lovasz-Simonovits conjecture, arXiv:2610.05474 (4 October 2026); K.
 Balasubramanian and S. Kasiviswanathan, A Dimension-Free Bound on the Poincaré Constant of Isotropic
 Log-Concave Measures, arXiv:2610.07728 (v1 6 October 2026).
