@@ -130692,6 +130692,7 @@
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.projectorStructure": "8937c6bd420dacb9",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.satStrong": "62867fa508da4bc8",
 "MathlibExt.QuantumInformation.PartialBooleanAlgebra.satWeak": "cdb870fa7387be18",
+"MathlibExt.QuantumInformation.PauliConjugationWanted.unitary_determined_up_to_phase": "d9a6a5b5db7c02bf",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.IsShorOutput": "3c2208cca7cdb886",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shorBits": "1c17a6e9283d1252",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shor_factoring": "6e04eb950593a6a8",
