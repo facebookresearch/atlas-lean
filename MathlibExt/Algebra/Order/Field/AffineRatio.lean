@@ -25,11 +25,11 @@ constant when `b c - a d = 0`.
 
 ## Main results
 
-* `affineRatio_sub_affineRatio`: the difference of two values of the ratio.
-* `strictMonoOn_affineRatio`, `strictAntiOn_affineRatio`: strict monotonicity on a set where the
-  denominator is positive, according to the sign of `b c - a d`.
-* `affineRatio_eq_affineRatio_of_det_eq_zero`: the ratio is constant where the denominator does
-  not vanish when `b c - a d = 0`.
+* `MathlibExt.affineRatio_sub_affineRatio`: the difference of two values of the ratio.
+* `MathlibExt.strictMonoOn_affineRatio`, `MathlibExt.strictAntiOn_affineRatio`: strict
+  monotonicity on a set where the denominator is positive, according to the sign of `b c - a d`.
+* `MathlibExt.affineRatio_eq_affineRatio_of_det_eq_zero`: the ratio is constant where the
+  denominator does not vanish when `b c - a d = 0`.
 -/
 
 @[expose] public section
