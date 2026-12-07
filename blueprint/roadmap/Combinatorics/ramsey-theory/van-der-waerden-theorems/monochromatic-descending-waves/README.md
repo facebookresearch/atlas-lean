@@ -5,4 +5,4 @@
 - [Erdős Problem 781, the exact-value question](wave-number-quadratic.md)
 - [Erdős Problem 781, cubic order of the wave number](wave-number-cubic-order.md)
 - [Erdős Problem 781 is false](wave-number-quadratic-refuted.md)
-- [Alon–Spencer: the descending-wave number has cubic order](wave-number-cubic-order-holds.md)
+- [Erdős Problem 781, cubic order of the wave number, as a statement](wave-number-cubic-order-holds.md)
