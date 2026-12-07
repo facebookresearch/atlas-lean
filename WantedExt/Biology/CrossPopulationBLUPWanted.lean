@@ -63,8 +63,7 @@ population-major ordering `(β₁, β₂)` and covariate design `diag(Z₁, Z₂
 The conditional-mean identification is the instance of `condExp_mixedModel` with fixed
 design `F`, random-effect design `X`, fixed effects `ω`, and covariances `G` and `R`.
 The observation-space solve has `n₁ + n₂` coordinates. Nonzero correlation gives a nonzero
-cross-population coefficient in the target normal equation; realized sensitivity can
-still vanish for particular genotype matrices or responses. No symmetry of `Δ` is assumed.
+cross-population coefficient in the target normal equation. No symmetry of `Δ` is assumed.
 
 Source: M. Cai, J. Xiao, S. Zhang et al., "A unified framework for cross-population trait
 prediction by leveraging the genetic correlation of polygenic traits", American Journal
