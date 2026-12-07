@@ -32,7 +32,10 @@ example {K X R : Type} (k : K) (q : ℕ) :
 
 example : keyRecoverySuccessRate (constantGuess (X := Bool) (R := Unit) ())
     (fun _ => 1) = 1 := by
-  simp [keyRecoverySuccessRate, keyRecoveryGame, constantGuess, OracleComp.run,
-    PMF.map_const, PMF.bind_const]
+  simp only [keyRecoverySuccessRate, keyRecoveryGame, constantGuess]
+  simp [PMF.bind_const]
+  change winProb (PMF.map (Function.const Unit true) _) = 1
+  rw [PMF.map_const]
+  simp
 
 end Cslib.Crypto.KeyRecoveryTests
