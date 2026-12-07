@@ -50,9 +50,7 @@ def existsShiftWithDensityOneMultiples : Prop :=
   ∀ A : Set ℕ, A.Infinite → 0 ∉ A → ∃ k : ℕ, 1 ≤ k ∧
     Tendsto (fun N : ℕ => ((shiftedMultiples A k ∩ Set.Icc 1 N).ncard : ℝ) / N) atTop (𝓝 1)
 
-/-- The set `{2 ^ (i + 2) : i ∈ ℕ} = {4, 8, 16, …}` of powers of two from `4` on. Its reciprocal
-sum is `1 / 2`, which keeps the multiples of every shift `A + k` below density `1`
-(`ncard_shiftedMultiples_le`). -/
+/-- The set `{2 ^ (i + 2) : i ∈ ℕ} = {4, 8, 16, …}` of powers of two from `4` on. -/
 def sparsePowersOfTwo : Set ℕ := Set.range fun i : ℕ => 2 ^ (i + 2)
 
 theorem sparsePowersOfTwo_infinite : sparsePowersOfTwo.Infinite :=
@@ -110,16 +108,16 @@ theorem ncard_shiftedMultiples_le (k N : ℕ) :
   exact (Nat.cast_le.2 h1).trans (h2.trans h3)
 
 /--
-Resolved false, as `erdosproblems.com/26` lists it: for `A = {2 ^ (i + 2)} = {4, 8, 16, …}`, which
-is infinite and does not contain `0`, and every `k ≥ 1`, at most `N / 2` of the integers
-`1, …, N` have a divisor `a + k` with `a ∈ A` (`ncard_shiftedMultiples_le`, from the convergent sum
+The answer to Erdős Problem 26 is no: for `A = {2 ^ (i + 2)} = {4, 8, 16, …}`, which is infinite
+and does not contain `0`, and every `k ≥ 1`, at most `N / 2` of the integers `1, …, N` have a
+divisor `a + k` with `a ∈ A` (`ncard_shiftedMultiples_le`, from the convergent sum
 `∑ 1 / (2 ^ (i + 2) + k) ≤ 1 / 2`), so the ratio in the statement stays at most `1 / 2` and cannot
-tend to `1`. Not proved here: the Davenport-Erdős theorem (a set whose multiples have density `1`
-has a divergent reciprocal sum), of which this is only the special case for one set, and Ruzsa's
-explicit counterexample; neither is formalized and neither is used. Source: T. F. Bloom, Erdős
-Problems, Problem #26, https://www.erdosproblems.com/26 (status DISPROVED (LEAN)); resolution:
-H. Davenport and P. Erdős, On sequences of positive integers, J. Indian Math. Soc. (N.S.) (1951),
-19-24, erdosproblems.com/26: every Behrend sequence B (almost all integers have a divisor in B) has
+tend to `1`. Not proved here: the Davenport-Erdős theorem (a set not containing `1` whose multiples
+have density `1` has a divergent reciprocal sum), of which this is only the special case for one
+set, and Ruzsa's explicit counterexample; neither is used here. Source: T. F. Bloom, Erdős
+Problems, Problem #26, https://www.erdosproblems.com/26; resolution: H. Davenport and P. Erdős, On
+sequences of positive integers, J. Indian Math. Soc. (N.S.) (1951), 19-24, erdosproblems.com/26:
+every Behrend sequence B with `1 ∉ B` (almost all integers have a divisor in B) has
 ∑_{b∈B} 1/b = ∞ [DaEr51], so any infinite A with ∑ 1/a < ∞ is a counterexample; Ruzsa's explicit
 counterexample is also recorded there, https://www.erdosproblems.com/26.
 -/
