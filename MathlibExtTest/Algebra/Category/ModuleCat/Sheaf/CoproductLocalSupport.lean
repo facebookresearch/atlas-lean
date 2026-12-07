@@ -156,3 +156,61 @@ example : ∃ s : M.val.obj (op U),
     have hread := PresheafOfModules.naturality_apply (project n).val (intoTop n).op s
     rw [hs n, project_piece n, ← ha, project_family, hz, map_zero] at hread
     exact one_ne_zero_at n hread
+
+private theorem project_returned_family (O : (Opens X)ᵒᵖ) (n : ℕ)
+    (a : ⨁ i : ℕ, (F i).val.obj O) :
+    (project n).val.app O (coproductSectionMap F O a) = a n := by
+  let P := fun i ↦ (SheafOfModules.forget R).obj (F i)
+  let E := PresheafOfModules.evaluation R.obj O
+  let V := fun i ↦ E.obj (P i)
+  let p := ((project n).val.app O).hom.comp (coproductSectionMap F O)
+  have hp : p = DirectSum.component (coeff O) ℕ (fun i ↦ (F i).val.obj O) n := by
+    apply DirectSum.linearMap_ext
+    intro i
+    apply LinearMap.ext
+    intro x
+    let ιi := DirectSum.lof (coeff O) ℕ (fun i ↦ V i) i
+    have hι : ModuleCat.ofHom ιi ≫ (presheafCoproductDirectSumIso F O).inv =
+        E.map (Sigma.ι P i) := by
+      change ModuleCat.ofHom ιi ≫ (ModuleCat.coprodIsoDirectSum V).inv ≫
+        (PreservesCoproduct.iso E P).inv = _
+      rw [← Category.assoc, ModuleCat.lof_coprodIsoDirectSum_inv]
+      exact ι_comp_sigmaComparison E P i
+    have hdesc : Sigma.ι P i ≫ coproductPresheafComparison F = (Sigma.ι F i).val := by
+      change Sigma.ι P i ≫ Sigma.desc (fun j ↦ (Sigma.ι F j).val) = _
+      exact Sigma.ι_comp_desc _ _
+    have hstage := (congrArg (· ≫ (coproductPresheafComparison F).app O) hι).trans
+      (congrArg (fun v : P i ⟶ M.val ↦ v.app O) hdesc)
+    have hs := congrArg (fun v : (F i).val.obj O ⟶ M.val.obj O ↦ v x) hstage
+    change (project n).val.app O (coproductSectionMap F O (ιi x)) =
+      DirectSum.component (coeff O) ℕ (fun i ↦ (F i).val.obj O) n (ιi x)
+    refine (congrArg ((project n).val.app O) hs).trans (Eq.trans ?_
+      (DirectSum.component.of (coeff O) (M := fun i ↦ (F i).val.obj O) n i x).symm)
+    have h := Sigma.ι_comp_desc (fun j ↦
+      if j = n then 𝟙 (SheafOfModules.unit R) else 0) i
+    refine (congrArg (fun v : F i ⟶ SheafOfModules.unit R ↦ v.val.app O x) h).trans ?_
+    by_cases hi : i = n
+    · subst i
+      simp
+      rfl
+    · simp [hi]
+      rfl
+  exact LinearMap.congr_fun hp a
+
+-- The covering arrow at 7 carries the finite-support family returned by the local theorem.
+example : ∃ (s : M.val.obj (op U)) (S : Sieve U), S ∈ J U ∧
+    ∃ (W : Opens X) (g : W ⟶ U) (hW : (7 : X) ∈ W)
+      (a : ⨁ i : ℕ, (F i).val.obj (op W)),
+      S g ∧ coproductSectionMap F (op W) a = M.val.map g.op s ∧ a 7 ⟨7, hW⟩ = 1 := by
+  obtain ⟨s, hs⟩ := glued
+  obtain ⟨S, hS, hlocal⟩ := exists_coproductSection_local_directSum F s
+  obtain ⟨W, g, hg, hW⟩ := (Opens.mem_grothendieckTopology X).mp hS (7 : X) (Set.mem_univ _)
+  obtain ⟨a, ha⟩ := hlocal g hg
+  refine ⟨s, S, hS, W, g, hW, a, hg, ha, ?_⟩
+  have hread : a 7 = (SheafOfModules.unit R).val.map g.op ((project 7).val.app (op U) s) :=
+    (project_returned_family (op W) 7 a).symm.trans
+      ((congrArg ((project 7).val.app (op W)) ha).trans
+        (PresheafOfModules.naturality_apply (project 7).val g.op s))
+  have h₇ := PresheafOfModules.naturality_apply (project 7).val (intoTop 7).op s
+  rw [hs 7, project_piece] at h₇
+  exact (congrFun hread ⟨7, hW⟩).trans (congrFun h₇ ⟨7, rfl⟩).symm
