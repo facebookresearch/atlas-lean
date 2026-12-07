@@ -27173,6 +27173,7 @@
   "WantedExt/GroupTheory/FreeGroupElementaryTheoryDecidableKourovka1Problem29Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Elementary theories of groups"},
   "WantedExt/GroupTheory/FreeGroupEquationRankComputableKourovka6Problem25Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Equations over free groups"},
   "WantedExt/GroupTheory/FreeGroupEquationsDecidableKourovka1Problem18Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Equations over free groups"},
+  "WantedExt/GroupTheory/FreeGroupGrowthWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "WantedExt/GroupTheory/FreeGroupQuasivarietyVariablesKourovka3Problem52Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Bases of identities and quasi-identities"},
   "WantedExt/GroupTheory/FreeGroupResiduallyTwoGeneratorKourovka6Problem18Wanted": {"to": "GroupTheory/free-groups", "title": "Residual properties of free groups"},
   "WantedExt/GroupTheory/FreePointsOutsideRhombusKourovka4Problem41Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Free subgroups of linear groups"},

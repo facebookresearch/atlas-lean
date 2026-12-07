@@ -98235,6 +98235,7 @@
 "MathlibExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18Wanted.Equation.Solvable": "e191b88de258442b",
 "MathlibExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18Wanted.freeGroupEquationSolvabilityDecidable": "9a4509f299421921",
 "MathlibExt.GroupTheory.FreeGroupEquationsDecidableKourovka1Problem18Wanted.freeGroupEquationSolvabilityDecidable_holds": "83a121e9c599c720",
+"MathlibExt.GroupTheory.FreeGroupGrowthWanted.growth_freeGroupBasis": "926098d8173b8693",
 "MathlibExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51Wanted.IsBiOrder": "9de4d53926e4aff7",
 "MathlibExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51Wanted.freeGroupHasIsolatedBiOrder": "85e61706803f482b",
 "MathlibExt.GroupTheory.FreeGroupIsolatedBiOrderKourovka12Problem51Wanted.freeGroupHasIsolatedBiOrder_refuted": "6885a5016d330e94",

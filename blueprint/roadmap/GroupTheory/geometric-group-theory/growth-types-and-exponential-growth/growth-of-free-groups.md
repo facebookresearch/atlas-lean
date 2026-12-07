@@ -8,7 +8,9 @@ $$
 
 and the exponential growth rate $\lim_{r\to\infty}\beta_{F,S}(r)^{1/r}$ equals $2n-1$. For $n=1$, $\beta_{\mathbb{Z},\{1\}}(r)=2r+1$ and the rate is $1=2n-1$. Non-abelian free groups of finite rank have exponential growth.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Groups of exponential growth](../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md), for exponential growth
 - [Abelian group](../../group-basics/abelian-group.md), for the nonabelian condition
@@ -16,7 +18,7 @@ and the exponential growth rate $\lim_{r\to\infty}\beta_{F,S}(r)^{1/r}$ equals $
 - [Growth function of a generating family](../growth-of-groups/growth.md)
 - [Free group](../../free-groups/free-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Growth functions of two generating families dominate each other](../growth-of-groups/growth-le-growth-mul.md), to pass from a free basis to every finite generating family
