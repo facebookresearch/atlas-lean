@@ -77,6 +77,21 @@ example : reductionLift body (reducedPoint marker) = (14, 15) := by
   change ((2 : ℝ) * 7, (3 : ℝ) * 5) = (14, 15)
   norm_num
 
+example : reductionLift body
+    ((reductionUnit ℝ).app Space (ordered ((2, 3) : Pair)) *
+      (reductionUnit ℝ).app Space (swapped ((5, 7) : Pair))) = (14, 15) := by
+  let u := (reductionUnit ℝ).app Space (ordered ((2, 3) : Pair))
+  let v := (reductionUnit ℝ).app Space (swapped ((5, 7) : Pair))
+  calc
+    reductionLift body (u * v) = reductionLift body u * reductionLift body v :=
+      map_mul (reductionLift body).hom u v
+    _ = (14, 15) := by
+      have hu : reductionLift body u = body (ordered ((2, 3) : Pair)) := reductionLift_mk body _
+      have hv : reductionLift body v = body (swapped ((5, 7) : Pair)) := reductionLift_mk body _
+      rw [hu, hv]
+      change ((2 : ℝ) * 7, (3 : ℝ) * 5) = (14, 15)
+      norm_num
+
 example : reducedPoint marker =
     (reductionUnit ℝ).app Space (ordered ((2, 3) : Pair)) *
       (reductionUnit ℝ).app Space (swapped ((5, 7) : Pair)) :=
