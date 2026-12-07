@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ThreeChromaticZeroTwoGraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2c0c0f18b7a668b706749cffaf8a44cd16d19f737f9fc59f4a78821bb6689d39", "rationale": "Moved the (0,2)-graph predicate, conjecture, and documented refutation from WantedExt/Combinatorics/ThreeChromaticZeroTwoGraphWanted.lean; completed the proof following Williamson (arXiv:2607.10125). Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
+  ]
+}

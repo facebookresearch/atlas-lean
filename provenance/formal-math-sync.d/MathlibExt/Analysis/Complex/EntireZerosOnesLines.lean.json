@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/EntireZerosOnesLines.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c240ff43c8e1c6109f83034148c73f61abfa3fe9c25f786e8fb3ca4d11749ecf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Moved from WantedExt/Analysis/EntireZerosOnesLinesWanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
+  ]
+}
