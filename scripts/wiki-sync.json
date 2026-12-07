@@ -36426,6 +36426,8 @@
 "Cslib.Decidability.urmStep_of_counterStep_inc": "f93f70dae5033890",
 "Cslib.Decidability.urmStep_of_counterStep_jz": "d26df2878e22d9d0",
 "Cslib.Decidability.zero_mem_ramCountdown": "21a7d5d820dcbbd3",
+"Cslib.DeltaThreeECircuitLowerBoundWanted.EWithOracle": "5691ff8f0f190b81",
+"Cslib.DeltaThreeECircuitLowerBoundWanted.delta3E_circuit_lower_bound": "7a35ff1bd9e9fe60",
 "Cslib.DeterministicCFLComplementWanted.isDeterministicContextFree_compl": "9894228ced0a71fc",
 "Cslib.DeterministicCFLSeparationWanted.exists_isContextFree_not_isDeterministicContextFree": "8741a642c2217f13",
 "Cslib.Distributed.AnonymousRing.no_leader_election": "c3bd3a74c504d3da",
