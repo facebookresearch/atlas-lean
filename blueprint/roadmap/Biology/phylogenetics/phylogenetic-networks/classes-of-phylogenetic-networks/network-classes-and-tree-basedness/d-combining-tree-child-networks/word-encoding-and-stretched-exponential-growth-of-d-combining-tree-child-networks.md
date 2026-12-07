@@ -1,6 +1,6 @@
 # Word encoding and stretched-exponential growth of d-combining tree-child networks
 
-**Setting.** As in [one-component d-combining tree-child networks](counting-one-component-d-combining-tree-child-networks.md): rooted $d$-combining tree-child networks with $n$ labeled leaves, tree vertices of outdegree $2$ and reticulations of indegree $d \ge 2$. Let $\mathrm{TC}^{(d)}_{n,k}$ count those with $k$ reticulations and $\mathrm{TC}^{(d)}_n = \sum_k \mathrm{TC}^{(d)}_{n,k}$. Every such network has exactly $n - k - 1$ *free* tree vertices (both children non-reticulations).
+**Setting.** As in [one-component d-combining tree-child networks](exact-count-of-one-component-tc-networks.md): rooted $d$-combining tree-child networks with $n$ labeled leaves, tree vertices of outdegree $2$ and reticulations of indegree $d \ge 2$. Let $\mathrm{TC}^{(d)}_{n,k}$ count those with $k$ reticulations and $\mathrm{TC}^{(d)}_n = \sum_k \mathrm{TC}^{(d)}_{n,k}$. Every such network has exactly $n - k - 1$ *free* tree vertices (both children non-reticulations).
 
 **Words.** Let $\mathcal{C}^{(d)}_{n,k}$ be the words over $\omega_1,\dots,\omega_n$ in which $k$ letters occur $d+1$ times and $n-k$ letters occur twice, such that in every prefix each letter $\omega_i$ either has occurred at most $d-2$ times or occurs at least as often as every $\omega_j$ with $j > i$ (the $0$th, $1$st and $2$nd occurrences of a twice-occurring letter count as its $(d-1)$st, $d$th and $(d+1)$st). Equivalently, these are fillings of Young tableaux with $k$ columns of height $d+1$ and $n-k$ of height $2$, with vertical walls in rows $3$ to $d+1$.
 
@@ -22,7 +22,10 @@ So a stretched exponential $e^{c\,n^{1/3}}$ appears for every $d \ge 2$. More pr
 
 ## Depends on
 
-- [Counting one-component d-combining tree-child networks](counting-one-component-d-combining-tree-child-networks.md)
+- [Exact count of one-component TC networks](exact-count-of-one-component-tc-networks.md)
+- [Asymptotic count of one-component TC networks](asymptotic-count-of-one-component-tc-networks.md)
+- [Reticulation limit laws in one-component TC nets](reticulation-limit-laws-in-one-component-tc-nets.md)
+- [Mean Sackin index of one-component TC networks](mean-sackin-index-of-one-component-tc-networks.md)
 
 ## Expansion
 

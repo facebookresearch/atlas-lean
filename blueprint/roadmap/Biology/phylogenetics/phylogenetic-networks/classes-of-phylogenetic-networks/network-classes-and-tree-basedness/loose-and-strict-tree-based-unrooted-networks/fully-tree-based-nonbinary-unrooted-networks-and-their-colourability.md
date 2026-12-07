@@ -1,6 +1,6 @@
 # Fully tree-based nonbinary unrooted networks and their colourability
 
-**Setting.** Use the three notions of tree-basedness (loose, usual, strict) for unrooted nonbinary networks on leaf set $X$ from [Three notions of tree-basedness for nonbinary unrooted networks](three-notions-of-tree-basedness-for-nonbinary-unrooted-networks.md). An *embedded tree* of $N$ is a subtree with leaf set $X$; $N$ is *loosefully*, *fully* or *strictfully* tree-based if every embedded tree is a base tree in the loose, usual or strict sense. A network is *simple* if all its cut-edges are pendant. A *cut-vertex* is a vertex whose deletion disconnects $N$; its *cut-components* are the resulting components.
+**Setting.** Use the three notions of tree-basedness (loose, usual, strict) for unrooted nonbinary networks on leaf set $X$ from [Three notions of tree-basedness for nonbinary unrooted networks](construction-of-tree-based-networks.md). An *embedded tree* of $N$ is a subtree with leaf set $X$; $N$ is *loosefully*, *fully* or *strictfully* tree-based if every embedded tree is a base tree in the loose, usual or strict sense. A network is *simple* if all its cut-edges are pendant. A *cut-vertex* is a vertex whose deletion disconnects $N$; its *cut-components* are the resulting components.
 
 **Theorem.** Let $N$ be a simple network on $X$.
 
@@ -21,7 +21,11 @@ For the full classifications one checks which local configurations allow an embe
 
 ## Depends on
 
-- [Three notions of tree-basedness for nonbinary unrooted networks](three-notions-of-tree-basedness-for-nonbinary-unrooted-networks.md)
+- [Construction of tree-based networks](construction-of-tree-based-networks.md)
+- [Construction of strictly tree-based networks](construction-of-strictly-tree-based-networks.md)
+- [Blob decomposition of nonbinary tree-basedness](blob-decomposition-of-nonbinary-tree-basedness.md)
+- [Strict inclusions of tree-basedness notions](strict-inclusions-of-tree-basedness-notions.md)
+- [A level-5 network that is not loosely tree-based](a-level-5-network-that-is-not-loosely-tree-based.md)
 
 ## Sources
 
