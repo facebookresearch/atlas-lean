@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.ThreeFiveInvolutionsKourovka19Problem36Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.36 (E.
-Jabara). UnsolvedMath record UM-00701584 (`KOU-19.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Jabara). UnsolvedMath record UM-00701584 (`KOU-19.36`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Periodicity (`IsMulTorsion G`) is kept as in the problem, although Bettio proves the conjecture
 without it. "All these values actually occur" is read for all of `{1, 2, 3, 5}`, as in Bettio's
