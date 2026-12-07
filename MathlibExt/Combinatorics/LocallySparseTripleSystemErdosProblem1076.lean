@@ -31,7 +31,7 @@ namespace MathlibExt.Combinatorics.LocallySparseTripleSystemErdosProblem1076Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1076, https://www.erdosproblems.com/1076 (status
-PROVED). UnsolvedMath record UM-30007153 (`EP-1076`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007153 (`EP-1076`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A triple system on `n` vertices is a `3`-uniform family of subsets of `Fin n` (MathlibExt's
 `SetFamily.IsUniform`). It contains a member of `𝓕_k` exactly when some `k` vertices span at least

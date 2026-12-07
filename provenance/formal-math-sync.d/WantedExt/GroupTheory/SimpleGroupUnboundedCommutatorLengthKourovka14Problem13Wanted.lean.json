@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SimpleGroupUnboundedCommutatorLengthKourovka14Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "667f62d735c15b0b45ab74d3574932925f45664df59b6cafa5fb78022daa8f95", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4c8811e6c405e7645fa455de2478d57da17093ae3fa4f82191b02e84f6082140"}
+  ]
+}
