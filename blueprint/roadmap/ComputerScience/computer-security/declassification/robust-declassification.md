@@ -16,7 +16,9 @@ $$\langle M_1, c[\vec a]\rangle \cong_{(C(A), \top_I)} \langle M_2, c[\vec a]\ra
 
 an active attacker who changes the attack code learns nothing about secrets beyond what a passive attacker observing $c[\vec a]$ learns.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](../information-flow/security-levels-policies-and-low-equivalence.md)
 
