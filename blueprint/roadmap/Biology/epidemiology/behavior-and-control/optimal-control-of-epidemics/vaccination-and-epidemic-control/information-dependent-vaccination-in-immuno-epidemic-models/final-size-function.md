@@ -1,3 +1,3 @@
 # Final Size Function
 
-The auxiliary final-size function on `(0, 1)`.
+The function $\mathcal G(x)=\ln x/(x-1)$, the auxiliary final-size function on $(0,1)$.

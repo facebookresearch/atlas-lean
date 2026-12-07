@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Epidemiology.InformationVaccinationFinalSize
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
@@ -15,18 +16,16 @@ public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 namespace WantedExt.Biology.InformationDrivenVaccinationFinalSizeWanted
 
+open Domains.Biology.Epidemiology.InformationVaccinationFinalSize
 open Filter MeasureTheory
 open scoped Topology
 
-/-- Incidence for a fully effective vaccine, with transmission coefficient `β = β̂ / N`. -/
-noncomputable def incidence (β : ℝ) (S ρ I : ℝ → ℝ) (t : ℝ) : ℝ :=
-  β * S t * (1 - ρ t) * I t
-
-/-- The auxiliary final-size function on `(0, 1)`. -/
+/-- The function $\mathcal G(x)=\ln x/(x-1)$, the auxiliary final-size function on $(0,1)$. -/
 noncomputable def finalSizeFunction (x : ℝ) : ℝ :=
   Real.log x / (x - 1)
 
-/-- The level determined by transmission, initial susceptibility and vaccination rate. -/
+/-- The level $\Lambda=\beta(1-\rho_0)S_0/k$ determined by transmission, initial susceptibility and
+the minimal vaccination propensity $k$. -/
 noncomputable def finalSizeLevel (β ρ₀ S₀ k : ℝ) : ℝ :=
   β * (1 - ρ₀) * S₀ / k
 
