@@ -27607,7 +27607,7 @@
   "WantedExt/ComputerScience/StableHashTablesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Stable Hash Tables, Iceberg Hashing and Tiny Pointers", "folder": "stable-and-tiny-pointer-hash-tables"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
-  "WantedExt/ComputerScience/StringAttractorsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
+  "WantedExt/ComputerScience/StringAttractorsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures", "folder": "string-attractors-and-repetitiveness-measures"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/SuffixTrieWanted": {"to": "ComputerScience/data-structures/tries-and-integer-dictionaries", "title": "Suffix tree"},
