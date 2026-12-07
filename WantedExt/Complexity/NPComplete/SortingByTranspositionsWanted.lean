@@ -17,10 +17,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.List.Perm.Basic
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.SortingByTranspositionsDefs
 
 @[expose] public section
 
@@ -49,37 +47,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the permutation `π` of `⟦0 ; n⟧` as the list `[π(0), …, π(n)]`, and the
-bound `k`. -/
-abbrev SortingByTranspositionsInstance := List ℕ × ℕ
-
-/-- Exchange the factor of `l` in positions `i, …, j - 1` with the factor in positions
-`j, …, k - 1`. -/
-def transposition (l : List ℕ) (i j k : ℕ) : List ℕ :=
-  l.take i ++ (l.drop j).take (k - j) ++ (l.drop i).take (j - i) ++ l.drop k
-
-/-- Well-formedness of an instance: for `n + 1` the length of the list, `n` is positive and the
-list is a permutation of `⟦0 ; n⟧` that fixes `0` and `n`. -/
-def WellFormed (i : SortingByTranspositionsInstance) : Prop :=
-  2 ≤ i.1.length ∧ i.1.Perm (List.range i.1.length) ∧ i.1.getD 0 0 = 0 ∧
-    i.1.getD (i.1.length - 1) 0 = i.1.length - 1
-
-/-- `d_t(π) ≤ k`: at most `k` transpositions `τ_{a,b,c}` (`0 < a < b < c ≤ n`), applied in
-order, turn `π` into the identity `[0, 1, …, n]`. -/
-def SortingByTranspositionsFeasible (i : SortingByTranspositionsInstance) : Prop :=
-  ∃ ops : List (ℕ × ℕ × ℕ), ops.length ≤ i.2 ∧
-    (∀ o ∈ ops, 0 < o.1 ∧ o.1 < o.2.1 ∧ o.2.1 < o.2.2 ∧ o.2.2 ≤ i.1.length - 1) ∧
-    ops.foldl (fun l o => transposition l o.1 o.2.1 o.2.2) i.1 = List.range i.1.length
-
-open Classical in
-/-- SORTING BY TRANSPOSITIONS as a decision problem over bitstrings. -/
-noncomputable def sortingByTranspositionsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SortingByTranspositionsInstance) x with
-  | some i => decide (WellFormed i ∧ SortingByTranspositionsFeasible i)
-  | none => false
 
 /-- **SORTING BY TRANSPOSITIONS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
