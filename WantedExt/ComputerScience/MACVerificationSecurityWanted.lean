@@ -26,7 +26,11 @@ structure MACVerificationForger (M T R : Type) where
   coins : PMF R
   forge : R → (MACVerificationOracle M T).FreeM Unit
 
-/-- Interpret queries with the signing history and a persistent success flag. -/
+/-- Runs a verification forger's oracle tree against the MAC `S` under key `k`, starting from a
+given list of message–tag pairs and a given success flag. A signing query `m` is answered by a
+fresh tag `t ← S.tag k m`, and `(m, t)` is added to the list; a verification query `(m, t)` is
+answered by `S.verify k m t`, and sets the flag when it accepts and `(m, t)` is not in the list.
+The flag is never reset, and the run outputs it. -/
 noncomputable def runMACVerification {M K T : Type} [DecidableEq M] [DecidableEq T]
     (S : MACScheme M K T) (k : K) :
     (MACVerificationOracle M T).FreeM Unit → List (M × T) → Bool → PMF Bool
@@ -37,7 +41,11 @@ noncomputable def runMACVerification {M K T : Type} [DecidableEq M] [DecidableEq
       runMACVerification S k (cont (S.verify k p.1 p.2)) signed
         (won || (S.verify k p.1 p.2 && decide (p ∉ signed)))
 
-/-- The strong MAC experiment with interleaved signing and verification queries. -/
+/-- The strong MAC experiment with verification queries: sample `k ← S.gen` and coins
+`r ← A.coins`, and run `A.forge r`, answering signing queries with tags sampled from `S.tag k`
+and verification queries with `S.verify k`. The experiment outputs `true` when some
+verification query accepts a message–tag pair that the signing oracle had not returned before
+that query. -/
 noncomputable def macStrongVerificationGame {M K T R : Type}
     [DecidableEq M] [DecidableEq T] (S : MACScheme M K T)
     (A : MACVerificationForger M T R) : PMF Bool :=
