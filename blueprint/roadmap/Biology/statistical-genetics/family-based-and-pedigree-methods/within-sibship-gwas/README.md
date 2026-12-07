@@ -6,4 +6,5 @@ Association models that compare siblings within a family to separate direct gene
 - [Within Deviation](within-deviation.md)
 - [Population Loss](population-loss.md)
 - [Within Loss](within-loss.md)
+- [Within Sibship decomposition and direct effects](within-sibship-decomposition-and-direct.md)
 - [Within-sibship genotype decomposition and direct genetic effects](within-sibship-genotype-decomposition.md)
