@@ -30,7 +30,8 @@ three sectors.
 
 From `WantedExt/GraphTheory/PetersenColoringConjectureWanted.lean`:
 
-Source record `OPG-143` (UnsolvedMath numeric id `3196`).
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-143`, UnsolvedMath numeric id `3196`), CC BY 4.0.
 
 Graphs are finite simple graphs, so parallel edges are excluded from the model
 (see the registry adequacy gaps). The `Bool` layer `false` is the outer 5-cycle

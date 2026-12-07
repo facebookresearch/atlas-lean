@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.FlockingMinimizerBallOWR14751Problem005Wanted
 /-!
 Source: R. L. Frank (with E. H. Lieb), in Many-Body Quantum Systems and Effective Theories,
 Oberwolfach Reports 13 (2016), no. 3 (Report 43/2016), p. 2506, DOI 10.4171/OWR/2016/43.
-UnsolvedMath record UM-30003221 (`OWR-14751-005`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30003221 (`OWR-14751-005`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The energy is a lower Lebesgue integral in `[0, ∞]` (the integrand is nonnegative; the diagonal is a
 null set), so every admissible density has a well-defined energy. A ball of volume `m` is written as
