@@ -93027,6 +93027,7 @@
 "MathlibExt.Dynamics.UlamDiscretization.uniform_vecMul_transitionMatrix_doublingMap": "0e7ac06decb736a7",
 "MathlibExt.Dynamics.UlamDiscretization.unitMeasure": "bf7186a348cb29b6",
 "MathlibExt.Dynamics.UlamDiscretization.unitMeasure_real_cell": "59b210b34599dcd1",
+"MathlibExt.Dynamics.UlamDiscretizationWanted.ulam_discretization": "1bcba6c1f99d9cb9",
 "MathlibExt.Dynamics.UnipotentFlowsWanted.horocycle": "0f005bc41b2e9362",
 "MathlibExt.Dynamics.UnipotentFlowsWanted.horocycle_orbit_isClosed_or_dense": "359a86c013fb5747",
 "MathlibExt.Dynamics.UnipotentFlowsWanted.margulis_oppenheim": "9307edaed218ef40",

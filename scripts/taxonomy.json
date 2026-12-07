@@ -24880,6 +24880,7 @@
   "WantedExt/Dynamics/SimplicityConjectureWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Simplicity conjecture"},
   "WantedExt/Dynamics/SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted": {"to": "Dynamics/complex-dynamics", "title": "Postcritically finite maps"},
   "WantedExt/Dynamics/TrigonometricAbelLimitCyclesAMR46Problem0006Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
+  "WantedExt/Dynamics/UlamDiscretizationWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Ulam's discretization of the transfer operator"},
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "WantedExt/GameTheory/ChocolateBarNSPropertyWanted": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
