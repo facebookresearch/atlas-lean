@@ -74,16 +74,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 
 /-! ## Knuth's old sum and its generalizations -/
 
-/-- **Odd-index binomial sum with odd reciprocal weights.** For every natural number $n$,
-$$\sum_{k=1}^{\lceil n/2 \rceil} \frac{1}{2k+1} \binom{n}{2k-1} =
-\frac{2^{n+1}}{n+2} - \frac{2^n}{n+1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 1 (`integers-2026-A19-prop-1`). -/
-public theorem_wanted sum_choose_odd_div_two_mul_add_one (n : ℕ) :
-    ∑ k ∈ Icc 1 ((n + 1) / 2), (n.choose (2 * k - 1) : ℚ) / (2 * k + 1) =
-      2 ^ (n + 1) / (n + 2) - 2 ^ n / (n + 1)
-
 /-! ## Complements of Knuth's old sum -/
 
 /-- **Alternating convolution of generalized central binomial coefficients.** For every
@@ -111,22 +101,6 @@ public theorem_wanted sum_neg_one_pow_choose_gammaBinom_complement (n : ℕ) (v 
         2 ^ n * (n.choose (n / 2) : ℂ) * gammaBinom v (v / 2) *
           (gammaBinom ((n + v) / 2) (v / 2))⁻¹
       else 0
-
-/-- **Convolution of generalized central binomial coefficients.** For complex numbers $u$ and
-$w$ write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized
-binomial coefficient, which is the ordinary binomial coefficient at natural arguments. For
-every natural number $n$ and every real number $v > -1$,
-$$\sum_{k=0}^{n} \binom{n}{k} \binom{2k+v}{(2k+v)/2} \binom{2n-2k+v}{(2n-2k+v)/2}
-\binom{n+v}{(2k+v)/2}^{-1} = 2^{2n} \binom{v}{v/2}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 6 (`integers-2026-A19-thm-6`). -/
-public theorem_wanted sum_choose_gammaBinom_convolution (n : ℕ) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n + 1),
-        (n.choose k : ℂ) * gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-          gammaBinom (2 * n - 2 * k + v) ((2 * n - 2 * k + v) / 2) *
-          (gammaBinom (n + v) ((2 * k + v) / 2))⁻¹ =
-      2 ^ (2 * n) * gammaBinom v (v / 2)
 
 /-! ## Identities attached to a polynomial identity
 `∑_{k=s}^n f(k) (1+t)^{p(k)} = ∑_{k=m}^r g(k) t^{q(k)}` (equation (28)) -/
