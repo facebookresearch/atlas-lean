@@ -4,6 +4,7 @@ Let $K_0 = W(k)[1/p]$, $R$, $\varepsilon$ and $E_0 = k((\pi)) \subset \operatorn
 
 ## Depends on
 
+- [The Fontaine–Wintenberger theorem for the cyclotomic tower](fontaine-wintenberger-theorem.md), for the setting: $K_0$, $R$, $\varepsilon$ and $E_0 = k((\pi))$
 - [Teichmüller expansion of Witt vectors over a perfect ring](../period-rings/ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md), for $W(R)$, $W(\operatorname{Frac} R)$ and $[\varepsilon]$
 - [Fontaine's ring R and its valuation](../period-rings/ring-r-and-b-dr/the-ring-r.md)
 - [The element ε of R and the cyclotomic character](../period-rings/ring-r-and-b-dr/the-element-epsilon.md)

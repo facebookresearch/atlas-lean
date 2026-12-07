@@ -4,7 +4,9 @@ Let $k$ be a perfect field of characteristic $p$, $K_0 = W(k)[1/p]$, $\bar K$ an
 
 $$v(g(\nu_n) - \nu_n) \to 0 \quad (n \to \infty).$$
 
-Fontaine–Ouyang reach the total ramification by replacing $K_0$ by a finite unramified extension, and prove the statement from (1.53) and the proof of Proposition 1.95.
+## Remarks
+
+Fontaine–Ouyang, proof of Theorem 5.13, p. 122: "replacing $K_0$ by a finite unramified extension, we may assume $L_n/K_{0,n}$ is totally ramified for any $n$." Their proof of Lemma 5.14, p. 123: "This follows immediately from (1.53) and the proof of Proposition 1.95."
 
 ## Depends on
 
