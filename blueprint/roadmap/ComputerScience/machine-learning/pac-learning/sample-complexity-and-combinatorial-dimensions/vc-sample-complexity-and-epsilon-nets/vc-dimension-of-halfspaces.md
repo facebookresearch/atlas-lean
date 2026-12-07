@@ -11,7 +11,9 @@ If $n$ points $x_1, \dots, x_n$ are shattered, the $n \times 2^n$ matrix of valu
 
 The following parametrized form is derived here and is not stated in this form in the cited sources. For a linear map $\Phi : V \to \mathbb{R}^X$ from a finite-dimensional real vector space, the class $\{x \mapsto [\Phi(v)(x) > 0] : v \in V\}$ is $\mathcal{P}_F$ for $F = \Phi(V)$, so no set of more than $\dim \Phi(V) \le \dim V$ points is shattered; if some $\dim V$ points $x_1, \dots, x_n$ make $v \mapsto (\Phi(v)(x_j))_j$ surjective onto $\mathbb{R}^n$, then $\dim \Phi(V) = \dim V$ and the VC dimension is $\dim V$. Items 1 and 2 are the cases $F = \{x \mapsto \langle w, x\rangle\}$ and $F = \{x \mapsto \langle w, x\rangle + b\}$, of dimensions $d$ and $d + 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The VC dimension is at most the size of the ground set](../../../../../Combinatorics/extremal-set-theory/vc-dim-le-card.md)
 
