@@ -65,16 +65,21 @@ example : (Formula.after forward (.atom false)).Realize model false := rfl
 
 private def erase : BaseUpdate := .clause .bot false .bot
 
+-- The same explicit update appears in the arbitrary quantifier, also with common knowledge.
+example (U : Update Bool Bool true false) :
+    applyBaseUpdate U model = applyUpdate U model :=
+  applyBaseUpdate_eq_applyUpdate U model
+
 example : (Formula.allUpdates rfl (.atom false) : AAUL Bool Bool).Realize model false := by
-  apply (realize_allUpdates (.atom false) model false).mpr
+  apply (realize_allUpdates_applyUpdate (.atom false) model false).mpr
   intro U
   rfl
 
--- The arbitrary quantifier includes the update that erases all outgoing arrows.
+-- The arbitrary quantifier includes the explicit update that erases all outgoing arrows.
 example : ¬ (Formula.allUpdates rfl (.neg (.box false .bot)) : AAUL Bool Bool).Realize
     model false := by
   intro h
-  have hn := (realize_allUpdates (.neg (.box false .bot)) model false).mp h erase
+  have hn := (realize_allUpdates_applyUpdate (.neg (.box false .bot)) model false).mp h erase
   exact hn (fun _ hr ↦ hr.2.2.1)
 
 private def dead : Model Bool Bool Bool := {model with rel := fun _ _ _ ↦ False}

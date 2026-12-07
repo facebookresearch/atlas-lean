@@ -86,14 +86,8 @@ theorem kf_dartNext_head_kingAdj_or_eq (K : Set (Site 2)) (e : Dart) :
     · right
       rw [dartNext_straight_head K e hA hB]
       apply kf_hyperAdj_kingAdj
-      rw [hypercubicLattice_adj]
-      have hco : ∀ i, (e.head i - (e.head + (-rot90Fun e.dir)) i) = -(-rot90Fun e.dir) i := by
-        intro i; rw [Pi.add_apply]; ring
-      simp_rw [hco]
-      rw [Fin.sum_univ_two]
-      set g := e.dir with hg
-      rcases ifc_unit_four_cases g (hg ▸ unitWt_dir e) with h | h | h | h <;>
-        rw [h] <;> simp [rot90Fun]
+      rw [adj_iff_unitWt_sub, sub_add_cancel_left, unitWt_neg]
+      exact unitWt_neg_rot90Fun_dir e
     · right
       rw [dartNext_left_head K e hA hB]
       exact kf_cornerHead_king e

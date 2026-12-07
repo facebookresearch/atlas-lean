@@ -58,4 +58,72 @@ example : (hofstadterF 2)^[2] ((hofL 2)^[2] 1) = 1 := by
 example : (hofstadterF 1)^[0] ((hofL 1)^[0] 0) = 0 :=
   (hofstadterF_hofL_galoisInsertion (k := 1) le_rfl 0).2 0
 
+private theorem f_three_at (n : ℕ) (hn : n < 11) :
+    some (hofstadterF 3 n) = ([0, 1, 1, 2, 3, 4, 4, 5, 5, 6, 7] : List ℕ)[n]? := by
+  simpa only [List.getElem?_map, List.getElem?_range hn, Option.map_some] using
+    congrArg (fun l : List ℕ => l[n]?) hofstadterF_small_values.2
+
+private theorem l_values_at_four_five :
+    hofL 2 4 = 7 ∧ hofL 3 4 = 6 ∧ hofL 2 5 = 8 ∧ hofL 3 5 = 8 := by
+  have hf24 : hofstadterF 2 4 = 3 := Option.some.inj (f_two_at 4 (by decide))
+  have hf25 : hofstadterF 2 5 = 3 := Option.some.inj (f_two_at 5 (by decide))
+  have hf33 : hofstadterF 3 3 = 2 := Option.some.inj (f_three_at 3 (by decide))
+  have hf34 : hofstadterF 3 4 = 3 := Option.some.inj (f_three_at 4 (by decide))
+  have hf35 : hofstadterF 3 5 = 4 := Option.some.inj (f_three_at 5 (by decide))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [(hofL_eq_add_hofCount (by decide : 1 ≤ 2) 4).2, Function.iterate_one, hf24]
+  · rw [(hofL_eq_add_hofCount (by decide : 1 ≤ 3) 4).2,
+      Function.iterate_succ_apply, Function.iterate_one, hf34, hf33]
+  · rw [(hofL_eq_add_hofCount (by decide : 1 ≤ 2) 5).2, Function.iterate_one, hf25]
+  · rw [(hofL_eq_add_hofCount (by decide : 1 ≤ 3) 5).2,
+      Function.iterate_succ_apply, Function.iterate_one, hf35, hf34]
+
+-- Check both function inequalities against the identity, independently of order duality.
+example : (hofL 3)^[0] ≤ (hofL 2)^[1] ↔ (hofstadterF 2)^[1] ≤ (hofstadterF 3)^[0] := by
+  apply iff_of_true
+  · intro n
+    simp only [Function.iterate_zero_apply, Function.iterate_one,
+      (hofL_eq_add_hofCount (by decide : 1 ≤ 2) n).2]
+    exact Nat.le_add_right _ _
+  · intro n
+    simp only [Function.iterate_zero_apply, Function.iterate_one]
+    cases n with
+    | zero => rw [hofstadterF_zero]
+    | succ n =>
+      rw [hofstadterF_eq 2 (Nat.succ_pos n)]
+      exact Nat.sub_le _ _
+
+-- Clauses (a) and (b), at the two different evaluation points 6 and 7.
+example :
+    (hofL 3 4 ≤ hofL 2 4 ↔ hofstadterF 2 (hofL 3 4) ≤ hofstadterF 3 (hofL 3 4)) ∧
+    (hofL 3 4 < hofL 2 4 ↔ hofstadterF 2 (hofL 2 4) < hofstadterF 3 (hofL 2 4)) := by
+  obtain ⟨hl24, hl34, _, _⟩ := l_values_at_four_five
+  have hf26 : hofstadterF 2 6 = 4 := Option.some.inj (f_two_at 6 (by decide))
+  have hf36 : hofstadterF 3 6 = 4 := Option.some.inj (f_three_at 6 (by decide))
+  have hf27 : hofstadterF 2 7 = 4 := Option.some.inj (f_two_at 7 (by decide))
+  have hf37 : hofstadterF 3 7 = 5 := Option.some.inj (f_three_at 7 (by decide))
+  simp only [hl24, hl34, hf26, hf36, hf27, hf37]
+  decide
+
+-- Clause (c) for (k, k') = (3, 2), and (d) for the reverse pair. The printed
+-- evaluation point for (d) gives equality instead of the required strict comparison.
+example : hofL 3 (hofstadterF 3 7) ≤ hofL 2 (hofstadterF 3 7) ∧
+    hofstadterF 2 7 < hofstadterF 3 7 ∧
+    hofL 3 (hofstadterF 2 7) < hofL 2 (hofstadterF 2 7) ∧
+    hofL 3 (hofstadterF 3 7) = hofL 2 (hofstadterF 3 7) := by
+  obtain ⟨hl24, hl34, hl25, hl35⟩ := l_values_at_four_five
+  have hf27 : hofstadterF 2 7 = 4 := Option.some.inj (f_two_at 7 (by decide))
+  have hf37 : hofstadterF 3 7 = 5 := Option.some.inj (f_three_at 7 (by decide))
+  simp only [hf27, hf37, hl24, hl34, hl25, hl35]
+  decide
+
+example : hofL 3 (hofstadterF 2 7) < hofL 2 (hofstadterF 2 7) := by
+  have hf27 : hofstadterF 2 7 = 4 := Option.some.inj (f_two_at 7 (by decide))
+  have hf37 : hofstadterF 3 7 = 5 := Option.some.inj (f_three_at 7 (by decide))
+  have h := ((hofL_iterate_le_iff_hofstadterF_iterate_le
+    (by decide : 1 ≤ 2) (by decide : 1 ≤ 3) 1 1).2 7).2.2.2
+  apply h
+  simp only [Function.iterate_one, hf27, hf37]
+  decide
+
 end MathlibExtTest.NumberTheory.GeneralizedHofstadterGaloisInsertion

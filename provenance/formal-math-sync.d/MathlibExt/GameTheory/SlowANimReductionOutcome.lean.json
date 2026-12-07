@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimReductionOutcome.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b24d89c9fd41250f6d130689d6bebe4d838e70890a5bd828d796bdc86758deb5", "rationale": "Move and prove slowANim_isP_iff_of_reduction_eq from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its statement and docstring. Also: Move unplayable_le_of_reachable to MathlibExt/GameTheory/SlowANim.lean and reuse it here. Also: Use the renamed public reachability bound. Also: Make the existing reduction outcome equivalence public for reuse in the playable graph correspondence."}
+  ]
+}

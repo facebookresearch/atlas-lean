@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerWeightedDavenportPrime.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f081edd06da90307e7322130aab43f0624187955af1597c6611a6e41cc377d02", "rationale": "Move davenport_unit_pow_le and its docstring from WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean, preserving its statement, and prove it."}
+  ]
+}

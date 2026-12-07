@@ -42,3 +42,50 @@
 - [Absolute convergence of `J(U)`](integrable-oesterle-integrand-partial-eu.md)
 - [Oesterle Integrand tail eq](oesterle-integrand-tail-eq.md)
 - [Oesterlé's fundamental identity `J(U) = -J(U*)`](oesterle-fundamental-identity.md)
+
+## Oesterlé's Euler factors with vanishing high coefficients
+
+- [Oesterlé's Euler factors with vanishing high coefficients](euler-factor-eq-of-euler-factor-coeff-eq.md)
+
+## Oesterlé's (3.5.2): the partial Euler product at `s = 1`
+
+- [Oesterlé's (3.5.2)](norm-partial-euler-one-ge.md)
+
+## Oesterlé's parameter `U`
+
+- [Oesterle MNat](oesterle-mnat.md)
+- [Oesterle M](oesterle-m.md)
+- [Oesterle U](oesterle-u.md)
+- [Oesterlé's parameter `U`](oesterle-m-spec.md)
+
+## Oesterlé's partial Euler products on `Re s > 1/2`
+
+- [Oesterlé's partial Euler products on `Re s > 1/2`](partial-euler-holomorphic.md)
+
+## Local polynomial factorizations for Goldfeld's condition (C2)
+
+- [Local polynomial factorizations for Goldfeld's condition (C2)](goldfeld-euler-factor-shape.md)
+
+## Oesterlé's residue bound (3.4.7)
+
+- [Oesterlé's residue bound (3.4.7)](mellin-inv-sq-mul-inv-sub-half-pow-five.md)
+
+## Bounding Oesterlé's `J(U*)` by a dominating Dirichlet series
+
+- [Bounding `J(U*)` by a dominating Dirichlet series](oesterle-integral-shift-kernel-nonneg-no.md)
+
+## A lower bound for the Euler factor `G_p(1)` in Oesterlé's construction
+
+- [Bound for the Euler factor `G_p(1)` in Oesterlé's construction](oesterle-euler-factor-norm-div-ge.md)
+
+## Comparing Oesterlé's products over `P_U(d)` and `P(d)`
+
+- [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](prod-norm-euler-factor-div-le.md)
+
+## A split prime is at least `(d/4)^{1/h}`
+
+- [A split prime is at least `(|D|/4)^{1/h}`](nat-abs-div-four-rpow-inv-gauss-class-nu.md)
+
+## The largest prime divisor of `d` is at least Oesterlé's `U`
+
+- [The largest prime divisor of `d` is at least `U`](oesterle-u-le-sup-prime-factors.md)

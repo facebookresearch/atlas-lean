@@ -402,8 +402,7 @@ private theorem exists_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
       obtain ⟨m0, hm0r, rfl⟩ := hwmem
       have hm0' : m0 < 2 * n + 1 := Finset.mem_range.mp hm0r
       rcases le_or_gt 0 ((m0 : ℤ) - (n : ℤ)) with hmnn | hmnn
-      ·
-        rw [tail_eq_neg A hx0 hrelA (le_trans hj (Nat.le_succ n)), neg_mul, Finset.sum_mul]
+      · rw [tail_eq_neg A hx0 hrelA (le_trans hj (Nat.le_succ n)), neg_mul, Finset.sum_mul]
         refine Submodule.neg_mem _ (Submodule.sum_mem _ fun i hi => ?_)
         have hi' := Finset.mem_range.mp hi
         have he : algebraMap E F (A i) * x ^ ((i : ℤ) - (j : ℤ)) * x ^ ((m0 : ℤ) - (n : ℤ))
@@ -411,8 +410,7 @@ private theorem exists_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
           rw [mul_assoc, ← zpow_add₀ hx0]
         rw [he, hsmul (A i) (hAmemO i (Finset.mem_range.mpr (by omega))) _]
         refine Submodule.smul_mem _ _ (hgen _ (by omega) (by omega))
-      ·
-        rw [tail, Finset.sum_mul]
+      · rw [tail, Finset.sum_mul]
         refine Submodule.sum_mem _ fun i hi => ?_
         have hi' := Finset.mem_Ico.mp hi
         have he : algebraMap E F (A i) * x ^ ((i : ℤ) - (j : ℤ)) * x ^ ((m0 : ℤ) - (n : ℤ))

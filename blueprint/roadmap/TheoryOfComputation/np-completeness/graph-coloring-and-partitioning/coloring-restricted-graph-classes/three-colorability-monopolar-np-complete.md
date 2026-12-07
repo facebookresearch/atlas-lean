@@ -2,6 +2,22 @@
 
 The decision problem 3-COLORABILITY OF MONOPOLAR GRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [3-COLORABILITY OF MONOPOLAR GRAPHS belongs to NP](three-colorability-monopolar-mem-np.md), and [3SAT reduces to 3-COLORABILITY OF MONOPOLAR GRAPHS](sat3-dec-poly-many-one-red-three-colorab.md), a reduction in the direction from 3SAT to this problem. Since 3SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [3-COLORABILITY OF MONOPOLAR GRAPHS as a decision problem](three-colorability-monopolar-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [3-COLORABILITY OF MONOPOLAR GRAPHS belongs to NP](three-colorability-monopolar-mem-np.md)
+- [3SAT reduces to 3-COLORABILITY OF MONOPOLAR GRAPHS](sat3-dec-poly-many-one-red-three-colorab.md)
+- [3SAT is NP-complete](../../satisfiability/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. Barbato and D. Bezzi, "Monopolar graphs: complexity of computing classical graph parameters", Discrete Applied Mathematics 291 (2021), 277-285, doi:10.1016/j.dam.2020.12.023 (Section 2.1, Proposition 2.8 in the authors' version: "The 3-Colorability problem on monopolar graphs is NP-complete.").

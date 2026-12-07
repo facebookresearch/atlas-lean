@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/ChainComplex/ModuleHomCochainComplex.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8a55374fdbfcf1fbfe15b12c0a24336dd613cf851184520a5e7894d909c166f0", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "381041d1235e36584d6eb6db032b932bf152a06c12a1eca0b863cb9547de1dbc"}
+  ]
+}

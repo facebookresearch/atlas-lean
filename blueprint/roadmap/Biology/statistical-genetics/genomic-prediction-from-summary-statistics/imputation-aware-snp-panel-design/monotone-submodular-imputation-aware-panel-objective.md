@@ -16,6 +16,10 @@ with $\alpha,\beta,\gamma \ge 0$ (Xu and Tan 2026, Eqs. 2–6).
 
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
+## Proof depends on
+
+- [Nemhauser-Wolsey-Fisher: greedy is a (1 - 1/e)-approximation under a cardinality constraint](../../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/nemhauser-wolsey-fisher-greedy.md)
+
 ## Expansion
 
 The coverage term is a facility-location function: for each locus $j$, $f_j(S) = w_j\max_{i\in S}q_{ij}$ has marginal gain $w_j(q_{ej} - \max_{i\in S}q_{ij})_+$, which decreases as $S$ grows. $U$ is modular, and $B$ is a sum of concave functions of counts, which are submodular; nonnegative combinations preserve monotone submodularity. The greedy bound is the Nemhauser–Wolsey–Fisher argument: $F(S^\star) - F(S_t) \le k\,[F(S_{t+1}) - F(S_t)]$, iterated $k$ times.
