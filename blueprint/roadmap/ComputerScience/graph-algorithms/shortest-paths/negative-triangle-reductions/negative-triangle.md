@@ -8,7 +8,9 @@ $$
 
 **Negative triangle detection** asks whether a negative triangle exists; **all pairs negative triangles (APNT)** asks, for every pair $(i,j) \in I \times J$, whether some $k$ makes $(i,j,k)$ a negative triangle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negative cycles](../floyd-warshall-algorithm/is-negative-cycle.md)
 
