@@ -14,4 +14,4 @@ An arbitrary linear formula is brought into this form as follows: let $m$ be the
 
 ## Sources
 
-- T. Nipkow, "Linear quantifier elimination", *Journal of Automated Reasoning* 45(2):189–212, 2010, <https://www21.in.tum.de/~nipkow/pubs/jar10.pdf>, Section 6.1 (atoms of linear integer arithmetic) and Section 6.4 (Cooper's theorem and its implementation), pp. 17 and 20–21 of the manuscript at this link.
+- T. Nipkow, "Linear quantifier elimination", *Journal of Automated Reasoning* 45(2):189–212, 2010, <https://www21.in.tum.de/~nipkow/pubs/jar10.pdf>, Section 6.1 (atoms of linear integer arithmetic) and Section 6.4 (Cooper's theorem and its implementation), pp. 16–17 and 19–20 of the manuscript at this link.
