@@ -27676,6 +27676,7 @@
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU games"},
   "WantedExt/GameTheory/LocalSwapInequalityWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/MarginalVectorsCoreConvexWanted": {"to": "GameTheory/cooperative-games", "title": "Shapley value"},
+  "WantedExt/GameTheory/MixedStrategyDominanceWanted": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "WantedExt/GameTheory/MondererShapleyCycleWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/NashSocialWelfareApproximationRatioWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/OptimisticHedgeWanted": {"to": "GameTheory/noncooperative-games", "title": "Adaptive heuristics"},
