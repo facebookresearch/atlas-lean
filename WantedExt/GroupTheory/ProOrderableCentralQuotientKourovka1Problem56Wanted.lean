@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.ProOrderableCentralQuotientKourovka1Problem56Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.56 (A. I.
-Kokorin). UnsolvedMath record UM-00700051 (`KOU-1.56`), dataset ulamai/UnsolvedMath v1.8.0.
+Kokorin). UnsolvedMath record UM-00700051 (`KOU-1.56`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Archive 1.35 defines a group to be pro-orderable if every partial ordering of the group extends to a
 linear ordering. Partial and linear orderings of a group are compatible with multiplication on both
