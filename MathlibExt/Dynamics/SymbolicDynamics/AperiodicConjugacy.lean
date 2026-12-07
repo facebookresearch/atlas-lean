@@ -17,7 +17,8 @@ import Mathlib.Topology.Sequences
 
 The aperiodic parts of the full 2-shift and the proper 3-colouring shift are not conjugate.
 
-Source record `AMR-043-0001__4400001`.
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `AMR-043-0001`),
+CC BY 4.0.
 -/
 
 @[expose] public section

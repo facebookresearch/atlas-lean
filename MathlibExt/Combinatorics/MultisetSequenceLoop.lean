@@ -16,7 +16,8 @@ import Mathlib.Order.Interval.Finset.Nat
 /-!
 # Inventory sequences end in short loops
 
-Source record `OPG-37226`, ported from the Open Problem Garden entry
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-37226`), CC BY 4.0, ported from the Open Problem Garden entry
 "Sequence defined on multisets"
 (http://www.openproblemgarden.org/op/a_sequence_defined_on_multisets).
 
