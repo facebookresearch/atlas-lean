@@ -20,7 +20,8 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExtTest.Analysis.Convex.EntropyStrongConvexity
 
-open MathlibExt.Analysis.Convex.EntropyStrongConvexity MathlibExt.Analysis.Convex.MirrorDescentEntropy
+open MathlibExt.Analysis.Convex.EntropyStrongConvexity
+open MathlibExt.Analysis.Convex.MirrorDescentEntropy
 
 example {x y : L1 3} (hx : x ∈ simplex 3) (hy : y ∈ simplex 3) :
     entropy ((1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y) ≤
