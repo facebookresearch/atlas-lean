@@ -34,6 +34,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetCo
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsNonsquareEvenTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLeNine
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLargePrime
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetFivePowerLeSeven
 
 namespace MetaMathlibExt
 
@@ -111,17 +112,6 @@ public theorem_wanted weightedConsecutiveConstant_squareSet_largePrimePower_le_f
     (p r : ℕ) (hp : p.Prime) (hpSeven : 7 ≤ p) (hrEven : Even r)
     (hrFour : 4 ≤ r) :
     weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 5
-
-/-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
-$r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
-$\mathbb{Z}_{5^r} = \mathbb{Z}/5^r\mathbb{Z}$ and $C_{S(5^r)}$ for the $S(5^r)$-weighted consecutive
-constant of $\mathbb{Z}_{5^r}$. Then $C_{S(5^r)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 37. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_fivePower_le_seven (r : ℕ)
-    (hrEven : Even r) (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (5 ^ r) (squareSet (5 ^ r)) ≤ 7
 
 /-- **Square-weighted consecutive constant of squares divisible by 625 is at most seven.** Let
 $n \ge 2$ be a perfect square with $5^4 \mid n$. Write $S(n)$ for the set of nonzero squares in
