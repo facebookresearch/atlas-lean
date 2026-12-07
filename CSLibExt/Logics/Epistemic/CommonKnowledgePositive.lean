@@ -113,7 +113,7 @@ theorem commonPos_iff_everybodyKnows_commonZero {World Atom Agent : Type*}
     exact hek i hi u hrel v huv
 
 /-- `CommonPos M G P w` iff at each one-step successor through a member
-of `G`, both `P` and `CommonPos M G P` hold at that successor; that is
+of `G`, both `P` and `CommonPos M G P` hold at that successor, where
 a `G`-step is `M.rel i` for some `i ∈ G`. No `P w` appears on the right.
 Source: R. Fagin et al. (1995) §2.4 Theorem 2.4.2(b) Fixed-Point Axiom
 for formulas and nonempty groups; the arbitrary-predicate and
@@ -160,8 +160,7 @@ theorem commonPos_greatest {World Atom Agent : Type*} (M : Model World Atom Agen
   exact (hPQ htrans hw).1
 
 /-- For the empty group `G = ∅`, `CommonPos M ∅ P w` holds for every `P`
-and every `w`, since no positive path can start; no assumption that the
-type `Agent` is empty is made.
+and every `w`; no assumption that the type `Agent` is empty is made.
 Source: derived here; R. Fagin et al. (1995) §2.2 states the operator
 only for nonempty groups in a finite agent index set. -/
 theorem commonPos_empty {World Atom Agent : Type*} (M : Model World Atom Agent)
@@ -175,8 +174,8 @@ theorem commonPos_empty {World Atom Agent : Type*} (M : Model World Atom Agent)
       obtain ⟨_, hi, _⟩ := h2
       exact False.elim hi
 
-/-- For the empty group, `CommonZero M ∅ P w` iff `P w`; only the
-length-zero endpoint remains, with no assumption on `Agent`.
+/-- For the empty group, `CommonZero M ∅ P w` iff `P w`, with no
+assumption on `Agent`.
 Source: derived here from reflexive-transitive reachability on the
 empty group relation. -/
 theorem commonZero_empty {World Atom Agent : Type*} (M : Model World Atom Agent)
@@ -229,8 +228,7 @@ theorem commonPos_singleton_transitive {World Atom Agent : Type*}
   rw [commonPos_singleton_groupRel, Relation.transGen_eq_self]
 
 /-- When `M.rel i` is transitive, `CommonZero M {i} P w` iff `P w` and
-`P v` for every `v` with `M.rel i w v`; both conjuncts are needed
-without reflexivity.
+`P v` for every `v` with `M.rel i w v`.
 Source: derived here from `commonZero_iff` and the transitive
 singleton positive result. -/
 theorem commonZero_singleton_transitive {World Atom Agent : Type*}
@@ -241,8 +239,7 @@ theorem commonZero_singleton_transitive {World Atom Agent : Type*}
 
 /-- If `M.rel i` is transitive and reflexive at every world, that is
 `∀ u, M.rel i u u`, then `CommonZero M {i} P w` iff `P v` for every `v`
-with `M.rel i w v`; the universal condition already covers `w` and no
-symmetry is assumed.
+with `M.rel i w v`, and no symmetry is assumed.
 Source: derived here from the zero-step transitive singleton result
 plus reflexivity. -/
 theorem commonZero_singleton_transitive_refl {World Atom Agent : Type*}
@@ -273,10 +270,10 @@ theorem commonPos_iff_commonZero_of_self {World Atom Agent : Type*}
   · intro hzero v htrans
     exact hzero v htrans.to_reflTransGen
 
-/-- `φ` holds at every world from `w` by at least one `G`-step, where a
-`G`-step is `M.rel i` for some `i ∈ G`, iff for every `i ∈ G` and `v`
-with `M.rel i w v`, `.common G φ` holds at `v`, whose `Sat` uses zero
-or more steps from `v`; no new syntax is added.
+/-- `φ` holds at every world reachable from `w` by at least one `G`-step,
+where a `G`-step is `M.rel i` for some `i ∈ G`, iff for every `i ∈ G`
+and `v` with `M.rel i w v`, `.common G φ` holds at `v`, whose `Sat` uses
+zero or more steps from `v`; no new syntax is added.
 Source: derived here from the positive-path/zero-suffix bridge and this
 repository's `Sat` clause. -/
 theorem sat_commonPos_iff {World Atom Agent : Type*}
