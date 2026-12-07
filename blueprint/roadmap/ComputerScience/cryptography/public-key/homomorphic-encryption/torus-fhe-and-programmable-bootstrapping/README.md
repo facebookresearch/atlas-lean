@@ -1,6 +1,5 @@
 # Torus FHE and Programmable Bootstrapping
 
-- [Torus](torus.md)
 - [Negacyclic Ideal](negacyclic-ideal.md)
 - [Integer Polynomial](integer-polynomial.md)
 - [Torus Polynomial](torus-polynomial.md)

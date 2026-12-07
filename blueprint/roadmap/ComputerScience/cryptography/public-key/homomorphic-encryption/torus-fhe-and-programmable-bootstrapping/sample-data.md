@@ -1,3 +1,5 @@
 # Sample Data
 
-Sampling laws and rounding maps for TLWE and TRLWE.
+The data `torusLWESamples` asks for: a TLWE sampling law for each length, binary secret,
+message and variance, a TRLWE sampling law for each `r`, `k`, secret, message and error law, a
+`TorusRounding` and a `PolynomialRounding`.
