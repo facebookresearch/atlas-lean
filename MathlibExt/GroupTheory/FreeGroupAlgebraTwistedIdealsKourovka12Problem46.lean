@@ -29,7 +29,8 @@ Given `0 ≠ α ∈ ℂF`, can we always find `a, b ∈ ℂ ∖ {1}` with `|a| =
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.46 (P. A.
-Linnell). UnsolvedMath record UM-00700865 (`KOU-12.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00700865 (`KOU-12.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℂF` is `MonoidAlgebra ℂ F`; `ϑ_{a,b}` multiplies the coefficient of `g` by `χ(g)`, where `χ` is the
 character with `χ(x) = a`, `χ(y) = b`, which is the algebra automorphism with `x ↦ a x`, `y ↦ b y`.

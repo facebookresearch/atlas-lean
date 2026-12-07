@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.RandomTranspositionLimitProfileAIMProbabilityPr
 /-!
 Source: AimPL: Markov chain mixing times, Problem 5.3 (N. Berestycki),
 http://aimpl.org/markovmixing/5/. UnsolvedMath record UM-20002609 (`AIM-PROBABILITY-0051`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The walk is Diaconis and Shahshahani's random transposition shuffle as in Teyssier's paper: the
 transposition `(i j)` of a uniform pair `(i, j) ∈ [n]²`, so the identity has probability `1/n` and
