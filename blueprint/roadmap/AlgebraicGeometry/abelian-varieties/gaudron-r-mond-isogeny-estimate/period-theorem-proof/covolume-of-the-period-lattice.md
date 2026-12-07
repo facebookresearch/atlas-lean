@@ -23,8 +23,10 @@ This node is still to be broken down. A good expansion states and links:
   varieties](../../line-bundles-on-abelian-varieties.md), items 2 and 3).
 
 Gaudron and Rémond cite D. Bertrand and P. Philippon, *Sous-groupes algébriques de groupes
-algébriques commutatifs*, Illinois J. Math. 23, 263–280 (as listed by them, with the year 1988),
-for the equality.
+algébriques commutatifs*, Illinois J. Math. 32 (1988), 263–280, for the equality. Their list prints
+the volume as 23; the same list gives Philippon and Waldschmidt's paper of 1988 in that journal as
+volume 32, pp. 281–314. No source cited here states the volume 32 for Bertrand and Philippon's
+paper.
 
 ## Depends on
 

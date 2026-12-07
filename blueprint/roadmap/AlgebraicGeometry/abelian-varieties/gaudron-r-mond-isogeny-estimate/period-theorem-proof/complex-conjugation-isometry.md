@@ -19,12 +19,15 @@ number field $k$, an embedding $\sigma \colon k \hookrightarrow \mathbb{C}$ and 
 the minima attached to $(A_\sigma, L_\sigma)$ and $(A_{\bar\sigma}, L_{\bar\sigma})$ coincide, and
 abelian subvarieties of $A_\sigma$ and of $A_{\bar\sigma}$ correspond through $f$.
 
-Gaudron and Rémond's proof (p. 8) takes $L$ very ample and a basis $\vartheta_0, \dots,
-\vartheta_m$ of its theta functions. On the complex conjugate vector space $V$ of $t_A$, with the
-lattice $U = \Omega_A$, the $\vartheta_j$ are holomorphic and $(H, \chi)$ is still an
-Appell–Humbert datum, so $V / U$ is an abelian variety embedded in $\mathbb{P}^m_{\mathbb{C}}$ by
-the $\vartheta_j$; comparing with the embedding of $A$ identifies $V / U$ with $\bar A$, the identity
-$V \to t_A$ with $df$, and $f^* L$ with the pullback of $\mathcal{O}(1)$, whose Riemann form is $H$.
+Gaudron and Rémond's proof (p. 8) takes $L$ very ample, with Appell–Humbert datum $(H, \chi)$, and
+a basis $\vartheta_0, \dots, \vartheta_m$ of its theta functions. On the complex conjugate vector
+space $V$ of $t_A$, where $z \bullet v = \bar z v$, with the lattice $U = \Omega_A$, the conjugate
+functions $\overline{\vartheta_j}$ are holomorphic and $(\overline{H}, \overline{\chi})$ is an
+Appell–Humbert datum, so $V / U$ is an abelian variety and the $\overline{\vartheta_j}$ form a basis
+of the theta functions of that datum, which embed $V / U$ in $\mathbb{P}^m_{\mathbb{C}}$; comparing
+with the embedding of $A$ by the $\vartheta_j$ identifies $V / U$ with $\bar A$, the identity $V \to
+t_A$ with $df$, and $f^* L$ with the pullback of $\mathcal{O}(1)$, whose Riemann form is therefore
+$\overline{H}$.
 
 ## Depends on
 

@@ -21,23 +21,30 @@ auxiliary section with the slopes of adelic vector bundles (§6).
 - [Orthogonal abelian subvariety and the addition isogeny](orthogonal-abelian-subvariety.md)
 - [Hermite constants: Minkowski's first theorem and explicit bounds](hermite-constant-bounds.md)
 - [Covolume of the lattice of periods](covolume-of-the-period-lattice.md)
-- [A numerical bound for Blichfeldt's estimate](one-plus-t-root-bound.md)
 - [Complex conjugation is an antilinear isometry of the tangent spaces](complex-conjugation-isometry.md)
 - [Matrix lemma for polarized abelian varieties](matrix-lemma-for-polarized-abelian-varieties.md)
 - [Injectivity diameter under an isogeny](injectivity-diameter-under-isogeny.md)
 - [A polarization is the pullback of a principal polarization by an isogeny](principal-polarization-by-isogeny.md)
-- [Comparison of the constants of the polarized matrix lemma](c2-le-eleven-c1.md)
 - [Maximal slope of the cotangent space of a polarized abelian variety](maximal-slope-of-the-cotangent-space.md)
 - [Analytic interpolation lemma](analytic-interpolation.md)
 - [Bounds for the interpolation polynomial](interpolation-polynomial.md)
-- [Hermite's interpolation formula on circles](hermite-interpolation-formula.md)
-- [Numerical estimates for the interpolation lemma](interpolation-numerics.md)
-- [Elementary bound for a quadratic inequality](quadratic-root-bound.md)
-- [Two numerical estimates for the period theorem](factorial-log-bound.md)
 
 The matrix lemma itself, Autissier's lower bound for the height by the injectivity diameters, and
 the complex uniformization with the Riemann form of a polarization, are in [Autissier's matrix
 lemma](../autissier-matrix-lemma-proof/README.md).
+
+Six steps of the proof are results with pages of their own: [A numerical bound for Blichfeldt's
+estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/one-add-rpow-one-div-le-pi-div-two.md),
+[Comparison of the constants of the polarized matrix
+lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/polarized-matrix-lemma-constant-le.md),
+[Hermite's interpolation formula on
+circles](../../../../Analysis/complex-analysis/cauchy-theory/hermite-interpolation-formula-circles.md),
+[Numerical estimates for the interpolation
+lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/interpolation-numerics.md),
+[An elementary bound for a quadratic
+inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md)
+and [Two numerical estimates for the period
+theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md).
 
 ## Sources
 

@@ -43,7 +43,7 @@ $\kappa$ on $g$. Théorème 1.2 reads such a statement as a lower bound for the 
 of $A$ that are periods of no strict abelian subvariety. In the isogeny estimate it is applied to
 an [abelian subvariety of a product of principally polarized abelian
 varieties](../abelian-subvariety-from-the-period-theorem.md), keeping only the term of one
-embedding.
+embedding; that page gives the source of this application.
 
 The proof (§6.10.1, p. 25) starts from the [mean of the essential
 minima](mean-of-the-essential-minima.md),
@@ -54,7 +54,7 @@ $$\frac{1}{[k : \mathbb{Q}]} \sum_{\sigma} \delta(A_\sigma, L_\sigma)^{-2} \le 2
 with $h(A) = h_F(A) + \frac{g}{2} \log \pi$ and $x$ the [degree ratio](degree-ratio.md) of $(A,
 L)$. By Riemann–Roch ([line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md),
 item 2, with item 3 for $\chi(L) = h^0(A, L)$), $\deg_L A = g!\, h^0(A, L) \ge g!$, and the
-[estimate](factorial-log-bound.md) $g \le 2 \max(1, \log g!)$ gives $\frac{g}{2} \le \max(1, \log
+[estimate](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md) $g \le 2 \max(1, \log g!)$ gives $\frac{g}{2} \le \max(1, \log
 \deg_L A)$, hence $h(A) \le \log(\pi e) \max(1, h_F(A), \log \deg_L A)$. As $23 \log(\pi e) \le 50$
 and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 
@@ -77,7 +77,7 @@ and $x \le (\deg_L A)^{-1/g}$, the theorem follows.
 - [The degree ratio of a polarized abelian variety](degree-ratio.md), for $x \le (\deg_L A)^{-1/g}$
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\deg_L A =
   g!\, h^0(A, L)$
-- [Two numerical estimates for the period theorem](factorial-log-bound.md)
+- [Two numerical estimates for the period theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md)
 
 ## Sources
 

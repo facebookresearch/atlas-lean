@@ -54,7 +54,7 @@ function (§4.4, p. 14). A good expansion states and links, following Gaudron an
 - §6.7 (p. 22): the height of the first nonzero jet, with the integrality of jets at the finite
   places;
 - §6.8 (pp. 22–24): Bost's bound for the maximal slope of symmetric powers, the main
-  inequality (14), the [elementary bound for a quadratic inequality](quadratic-root-bound.md), and
+  inequality (14), the [elementary bound for a quadratic inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md), and
   Proposition 6.8, which bounds $\aleph_1$ with the [maximal slope of the cotangent
   space](maximal-slope-of-the-cotangent-space.md) and the matrix lemma, followed by the numerical
   estimates for $x \le 1/2141$ and for $x \le 1/\sqrt{2}$.
@@ -78,7 +78,7 @@ function (§4.4, p. 14). A good expansion states and links, following Gaudron an
   in Proposition 6.8
 - [Lower bound for an avoidance minimum](avoidance-minimum-lower-bound.md), in Proposition 6.7
 - [Analytic interpolation lemma](analytic-interpolation.md), in §6.6
-- [Elementary bound for a quadratic inequality](quadratic-root-bound.md), in §6.8
+- [An elementary bound for a quadratic inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md), in §6.8
 - [The stable Faltings height is invariant under finite extension](../../stable-faltings-height/faltings-height-field-base-change.md),
   for the reduction to a finite extension of $k$
 

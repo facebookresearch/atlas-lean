@@ -29,7 +29,8 @@ $$c_1(g) = \frac{\pi}{6} - \frac{g}{2} \cdot \frac{\log(11 \max(1, \log g!))}{11
 For a general $L$, the mean $T$ does not change under a finite extension of $k$, so the isogeny $f
 \colon A \to B$ with $L = f^* M$, $M$ principal and $\deg f = h^0(A, L)$ ([a polarization is the
 pullback of a principal polarization](principal-polarization-by-isogeny.md)) may be taken over
-$k$; then $h(B) \le h(A) + \frac{1}{2} \log h^0(A, L)$ by Raynaud's estimate, and
+$k$; then $h(B) \le h(A) + \frac{1}{2} \log h^0(A, L)$ by Faltings's isogeny estimate, as Gaudron
+and Rémond recall it in §2.3, and
 $\rho(A_\sigma, L_\sigma)^{-2} \le \rho(B_\sigma, M_\sigma)^{-2}$ by the [behaviour of the
 injectivity diameter under an isogeny](injectivity-diameter-under-isogeny.md). With $h^0(A, L) =
 \deg_L A / g!$ (Riemann–Roch) this gives $c_1(g)\, T \le c_2(g) \max(1, h(A), \log \deg_L A)$ with
@@ -37,7 +38,7 @@ injectivity diameter under an isogeny](injectivity-diameter-under-isogeny.md). W
 $$c_2(g) = \frac{3}{2} + \frac{\max\bigl(0, \frac{g}{2} \log \frac{2 \pi^2 e}{3g} - \frac{1}{2}
 \log g!\bigr)}{\max(1, \log g!)},$$
 
-and the [inequality](c2-le-eleven-c1.md) $c_2(g) \le 11\, c_1(g)$ concludes.
+and the [inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/polarized-matrix-lemma-constant-le.md) $c_2(g) \le 11\, c_1(g)$ concludes.
 
 The same argument with $h(A) = h_F(A) + \frac{g}{2} \log \pi$ gives Théorème 1.1 of Gaudron and
 Rémond, the bound $14 \max(1, h_F(A), \log \deg_L A)$ for the same mean (with $14$ in place of
@@ -68,13 +69,13 @@ and Rémond prove in their appendix (§8, p. 34) as their Théorème 8.1.
   to define the isogeny over $k$
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $h^0(A, L) =
   \deg_L A / g!$
-- [Comparison of the constants of the polarized matrix lemma](c2-le-eleven-c1.md), $c_2(g) \le
+- [Comparison of the constants of the polarized matrix lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/polarized-matrix-lemma-constant-le.md), $c_2(g) \le
   11\, c_1(g)$
 
 ## Sources
 
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
   Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322>; read in the version arXiv:1105.1230 (version 1), <https://arxiv.org/abs/1105.1230v1>:
-  Théorème 1.1, p. 3; Raynaud's estimate as they state it, §2.3, p. 7; Théorème 3.1 and the
+  Théorème 1.1, p. 3; the isogeny estimate they credit to Faltings, §2.3, p. 7; Théorème 3.1 and the
   argument of Proposition 3.2, p. 9; Proposition 3.6 and its proof, with the remark on Théorème
   1.1, p. 10; the appendix, §8, p. 34.
