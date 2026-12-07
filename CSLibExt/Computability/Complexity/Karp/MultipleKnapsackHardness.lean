@@ -207,32 +207,42 @@ theorem wordS_run {M : Lab → TM2.Stmt Γ Lab Bool} {a o : K} {wd : Bool → Li
     rw [← hres]
     exact Run.head hstep hr
 
+/-- Suppose that for every `b`, `x`, `q`, and incoming state `v`, one step of `prog` from `self`
+with stacks `S (true :: b :: x) q` returns to `self` with state `b` and stacks `S x (q ++ [b])`.
+Suppose also that for every `q` and `v`, one step from `self` with stacks `S (false :: rest) q`
+enters `next` with state `false` and stacks `E q`. Then from `self` with state `v` and stacks
+`S (delimit p ++ rest) q`, `prog` reaches `next` with state `false` and stacks `E (q ++ p)` in
+exactly `p.length + 1` steps. -/
+private theorem frame_run {self next : Lab} {rest : List Bool}
+    (S : List Bool → List Bool → ∀ k, List (Γ k)) (E : List Bool → ∀ k, List (Γ k))
+    (hbit : ∀ b x q v, TM2.step prog ⟨some self, v, S (true :: b :: x) q⟩ =
+      some ⟨some self, b, S x (q ++ [b])⟩)
+    (hend : ∀ q v, TM2.step prog ⟨some self, v, S (false :: rest) q⟩ =
+      some ⟨some next, false, E q⟩)
+    (p q : List Bool) (v : Bool) :
+    Run prog (p.length + 1) ⟨some self, v, S (delimit p ++ rest) q⟩
+      ⟨some next, false, E (q ++ p)⟩ := by
+  induction p generalizing q v with
+  | nil =>
+    rw [List.append_nil]
+    exact Run.head (hend q v) rfl
+  | cons b p ih =>
+    have h := Run.head (hbit b (delimit p ++ rest) q v) (ih (q ++ [b]) b)
+    simpa [delimit] using h
+
 private theorem target_run (p : List Bool) :
     ∀ (rest t t2 r o : List Bool) (v : Bool),
       Run prog (p.length + 1)
         ⟨some .target, v, st (delimit p ++ rest) t t2 [] [] r o⟩
         ⟨some .vbits, false, st rest (p.reverse ++ t) (p.reverse ++ t2) [] [] r o⟩ := by
-  induction p with
-  | nil =>
-    intro rest t t2 r o v
-    refine Run.single ?_
-    simp only [prog, TM2.stepAux, st, delimit, List.cons_append, List.nil_append,
-      List.head?_cons, Option.getD_some, List.tail_cons, id_eq, Bool.cond_false, List.reverse_nil]
-    congr 1
+  intro rest t t2 r o v
+  refine frame_run (fun x q => st x (q.reverse ++ t) (q.reverse ++ t2) [] [] r o)
+    (fun q => st rest (q.reverse ++ t) (q.reverse ++ t2) [] [] r o) ?_ ?_ p [] v
+  all_goals
+    intros
+    simp [TM2.step, prog, TM2.stepAux, st]
     funext k
-    cases k <;> rfl
-  | cons b p ih =>
-    intro rest t t2 r o v
-    have h := ih rest (b :: t) (b :: t2) r o b
-    have hstep : TM2.step prog ⟨some .target, v, st (delimit (b :: p) ++ rest) t t2 [] [] r o⟩ =
-        some ⟨some .target, b, st (delimit p ++ rest) (b :: t) (b :: t2) [] [] r o⟩ := by
-      simp only [TM2.step, prog, TM2.stepAux, st, delimit, List.cons_append, List.head?_cons,
-        Option.getD_some, List.tail_cons, id_eq, Bool.cond_true]
-      congr 2
-      funext k
-      cases k <;> rfl
-    have h' := Run.head hstep h
-    simpa [List.reverse_cons, List.append_assoc] using h'
+    cases k <;> simp [st]
 
 private theorem blk_run (p : List Bool) :
     ∀ (rest t t2 a r o : List Bool) (v : Bool),
@@ -241,29 +251,18 @@ private theorem blk_run (p : List Bool) :
         ⟨some .rev, false, st rest t t2 (p.reverse ++ a) []
           (((p.flatMap fun b => [true, true, true, true, true, true, true, b]) ++
             [true, true, true, false]).reverse ++ r) o⟩ := by
-  induction p with
-  | nil =>
-    intro rest t t2 a r o v
-    refine Run.single ?_
-    simp only [prog, TM2.stepAux, stepAux_pushList, st, delimit, List.cons_append,
-      List.nil_append, List.head?_cons, Option.getD_some, List.tail_cons, Bool.cond_false, id_eq]
-    congr 1
+  intro rest t t2 a r o v
+  refine frame_run
+    (fun x q => st x t t2 (q.reverse ++ a) []
+      ((q.flatMap fun b => [true, true, true, true, true, true, true, b]).reverse ++ r) o)
+    (fun q => st rest t t2 (q.reverse ++ a) []
+      (((q.flatMap fun b => [true, true, true, true, true, true, true, b]) ++
+        [true, true, true, false]).reverse ++ r) o) ?_ ?_ p [] v
+  all_goals
+    intros
+    simp [TM2.step, prog, TM2.stepAux, stepAux_pushList, st]
     funext k
-    cases k <;> rfl
-  | cons b p ih =>
-    intro rest t t2 a r o v
-    have h := ih rest t t2 (b :: a) ([b, true, true, true, true, true, true, true] ++ r) o b
-    have hstep : TM2.step prog ⟨some .blk, v, st (delimit (b :: p) ++ rest) t t2 a [] r o⟩ =
-        some ⟨some .blk, b, st (delimit p ++ rest) t t2 (b :: a) []
-          ([b, true, true, true, true, true, true, true] ++ r) o⟩ := by
-      simp only [TM2.step, prog, TM2.stepAux, stepAux_pushList, st, delimit,
-        List.cons_append, List.head?_cons, Option.getD_some, List.tail_cons, id_eq,
-        Bool.cond_true]
-      congr 2
-      funext k
-      cases k <;> rfl
-    have h' := Run.head hstep h
-    simpa [List.reverse_cons, List.append_assoc] using h'
+    cases k <;> simp [st]
 
 private theorem item_run (n : ℕ) (rest t t2 r o : List Bool) (v : Bool) :
     ∃ v', Run prog (3 * (encodeNat n).length + 5)
