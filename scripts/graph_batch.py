@@ -48,8 +48,9 @@ every read of an earlier batch take the hold list from; an id on the list that n
 lines and `#` comments (see read_withhold), each of which the batch would give a new page, which the scoped sync then
 withholds as it withholds those that may state a planned page left for an editor. make refuses a name that is no
 declaration where the batch is made, that the batch withholds for such a page already, that the file names twice, or
-that the batch would give no new page anyway. The batch commit records each in a `Graph-sync-withheld:` trailer, in the
-order of the names, which verify, of the batch or of a refresh of it, reads them from, and the description names them.
+that the batch would give no new page anyway, and one that a release (--release) gives a page. The batch commit records
+each in a `Graph-sync-withheld:` trailer, sorted by name, which verify, of the batch or of a refresh of it, reads them
+from, and the description names them.
 
 verify checks that a commit is such a batch, made on main's first-parent history, starting no later than where the last
 batch before it ended, and exactly what make writes: its taxonomy is main's with the placement plan applied, byte for
@@ -106,11 +107,12 @@ with its parents' mode, resolved as the exact three-way merge of the two parents
 links file's rows by article id, raw lines each as many times as the merge gives them, in any order; a folder page's
 entries, its non-blank lines, likewise counted, as the merge base's with what either side adds and without what either
 removes, in the order each side gives them. A key, an article id or an entry that the two sides change differently, or
-that one removes while the other changes it, is a conflict no trailing merge resolves. base, make and verify stop on a
-merged head whose message's first line is a trailing merge's
-but that fails these checks, as on a refresh's claim, and on one whose message carries a batch trailer, a `Graph-sync-`
-key in its trailer block, but that is neither a batch, a refresh of one nor a trailing merge of one, unless
-scripts/graph-batch-resolved.txt names its merge (see trail_claim, trail_links, merged_batch). Every read of main's
+that one removes while the other changes it, is a conflict no trailing merge resolves, and so is a folder page whose
+entries one side reorders, as no merge keeps both sides' orders. base, make and verify stop on a merged head whose
+message's first line is a trailing merge's but that fails these checks, as on a refresh's claim, and on one whose
+message carries a batch trailer, a `Graph-sync-` key in its trailer block, but that is neither a batch, a refresh of
+one nor a trailing merge of one, unless scripts/graph-batch-resolved.txt names its merge (see trail_claim, trail_links,
+merged_batch). Every read of main's
 batches takes a pull request's head as the second parent of the merge that landed it: a batch's pull request lands with
 a merge commit, as the merge queue lands it, never squashed or rebased, which no read of main's batches would see.
 
@@ -218,8 +220,8 @@ RELEASE = re.compile(r"(af_[0-9a-f]{24})@([1-9][0-9]{0,8}):([^\s,=:]+)=([^\s,]+(
 HELD_TRAILER = "Graph-sync-held"
 # A line of a hold list: an article id, maybe followed by blanks and a `#` comment.
 HELD_LINE = re.compile(r"(af_[0-9a-f]{24})(?:[ \t]+#.*)?")
-# A declaration given no page by request (--withhold, read_withhold): one trailer a declaration, its Lean name, in the
-# order of the names (withheld_trailers); and a line of a --withhold file: a name, maybe followed by blanks and a `#`
+# A declaration given no page by request (--withhold, read_withhold): one trailer a declaration, its Lean name, sorted
+# by name (withheld_trailers); and a line of a --withhold file: a name, maybe followed by blanks and a `#`
 # comment.
 WITHHELD_TRAILER = "Graph-sync-withheld"
 WITHHELD_LINE = re.compile(r"([^\s#][^\s]*)(?:[ \t]+#.*)?")
@@ -1724,13 +1726,17 @@ def withheld_trailers(message: str) -> list[str]:
 def request_problem(names: list[str], links: "LinkPlan", index) -> str | None:
     """Why the batch cannot give no page by request to the declarations *names* (--withhold, a `Graph-sync-withheld:`
     trailer), given its link plan *links* and the Lean index *index* of the commit it is made on, or None: a name that
-    is no declaration there, or that the batch withholds for a planned page left for an editor already."""
+    is no declaration there, that the batch withholds for a planned page left for an editor already, or that a release
+    gives a page (release_plan), which would then be withheld and given a page at once."""
     if unknown := [name for name in names if name not in index.declarations]:
         return (f"{', '.join(unknown[:10])} {'is' if len(unknown) == 1 else 'are'} no declaration where the batch is "
                 "made")
     if overlap := sorted(set(names) & set(links.withheld)):
         return (f"{', '.join(overlap[:10])} {'is' if len(overlap) == 1 else 'are'} withheld for a planned page left "
                 "for an editor already")
+    if released := sorted(set(names) & {name for item in links.released for name in item.names}):
+        return (f"{', '.join(released[:10])} {'is' if len(released) == 1 else 'are'} given a page by a release "
+                "(--release, `Graph-sync-release:`), so cannot be withheld by request")
     return None
 
 
@@ -3655,8 +3661,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
     message = git("log", "-1", "--format=%B", commit).decode("utf-8", "replace")
     releases, held, requested = release_trailers(message), held_trailers(message), withheld_trailers(message)
     if requested != sorted(set(requested)):
-        raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers are not one a declaration, in the order of their "
-                         "names")
+        raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers are not one a declaration, sorted by name")
     if links is not None and requested != links.requested:
         raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers are not the declarations make withheld by request")
     if links is None:
