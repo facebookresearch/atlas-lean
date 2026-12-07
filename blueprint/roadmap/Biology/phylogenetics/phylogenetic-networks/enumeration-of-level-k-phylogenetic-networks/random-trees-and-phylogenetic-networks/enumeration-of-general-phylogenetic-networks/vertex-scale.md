@@ -1,3 +1,3 @@
 # Vertex Scale
 
-Vertex-labelled leading term, including the zero factor at even sizes.
+`d (1 - (-1)^n) (√2/e)^n n^(n+2k-1)`.

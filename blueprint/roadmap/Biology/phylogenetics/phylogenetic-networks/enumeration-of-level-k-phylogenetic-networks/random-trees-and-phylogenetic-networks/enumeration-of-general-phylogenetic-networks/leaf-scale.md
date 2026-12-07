@@ -1,3 +1,3 @@
 # Leaf Scale
 
-Leaf-labelled leading term with the same constant as the vertex-labelled count.
+`2^(3k-1) d (2/e)^ℓ ℓ^(ℓ+2k-1)`.
