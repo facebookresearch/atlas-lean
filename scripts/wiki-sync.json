@@ -167483,6 +167483,7 @@
 "WantedExt.Biology.WrightFisherClassDependent.tendsto_classProportionLaw_critical_curve": "f2ddb498a517a178",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedLimitMap": "140b628d575a9c1f",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedSimplex": "7951d9b0fbd253a1",
+"WantedExt.Biology.YearsLivedWithDisabilityWanted.comorbidityAdjustedYLD_le_yld_of_iIndepFun": "cf4a53ad96eba80f",
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.Config": "0a4398f5ea74dc6f",
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.Env": "0efd043082ea397a",
 "WantedExt.Biology.ZeroRangeChemotaxisWanted.IsErgodicField": "5f151df0e3065fb3",

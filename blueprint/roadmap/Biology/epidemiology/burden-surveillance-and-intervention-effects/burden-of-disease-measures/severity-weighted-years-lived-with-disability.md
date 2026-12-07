@@ -24,7 +24,9 @@ $$\max_{i \in \mathcal{C}} w_i \;\le\; w(\mathcal{C}) \;\le\; \min\Bigl(1, \sum_
 
 and $w(\mathcal{C}) = \sum_{i \in \mathcal{C}} w_i$ exactly when at most one weight in $\mathcal{C}$ is positive. The right inequality is strict when no weight equals $1$ and at least two weights are positive; it can be an equality otherwise, for example for weights $(1, \tfrac12, \tfrac12)$, where $w(\mathcal{C}) = 1 = \min(1, 2)$. Hence $a_i(\mathcal{C}) \le w_i$, and the comorbidity-adjusted $\mathrm{YLD}$ of a cause never exceeds its unadjusted $\mathrm{YLD}$, with equality exactly when, almost surely, no positive-weight state of the cause co-occurs with another positive-weight state.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
 
