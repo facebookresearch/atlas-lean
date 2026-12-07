@@ -88,7 +88,7 @@ For positive integer carrying capacity `K`, let `ρ K` enumerate the negatives o
 closed killed generator's eigenvalues. Then every fixed eigenvalue index converges to the
 ordered union of `(d'(xstar) - b'(xstar)) * ℕ` and `(b'(0) - d'(0)) * ℕ_{>0}`, counting common
 values twice. The closure is taken from finitely supported sequences in weighted ℓ².
-Monotonicity is stated on the positive half-line, where it extends to `0` by continuity.
+Monotonicity is stated on the positive half-line.
 The capacity-zero values are totalized and do not affect the limit along `ℕ` at infinity.
 
 Source: J.-R. Chazottes, P. Collet and S. Méléard, "Large population limit of the spectrum
