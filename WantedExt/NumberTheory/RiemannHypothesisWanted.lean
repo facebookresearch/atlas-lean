@@ -70,13 +70,14 @@ Source: E. Bombieri, The Riemann Hypothesis, in The Millennium Prize Problems (J
 and A. Wiles, eds.), Clay Mathematics Institute and American Mathematical Society, 2006, §1, p. 108,
 quoted from the Clay Mathematics Institute's PDF of the book,
 https://www.claymath.org/library/monographs/MPPc.pdf; L. Alpöge, untitled, undated announcement
-(unrefereed), [alpo.ge/remark.pdf](https://alpo.ge/remark.pdf), archived
-at [web.archive.org/web/20261120141958/…/remark.pdf](https://web.archive.org/web/20261120141958/https://alpo.ge/remark.pdf)
+(unrefereed), [alpo.ge/remark.pdf](https://alpo.ge/remark.pdf), archived at
+[web.archive.org/web/20261120141958/…/remark.pdf](https://web.archive.org/web/20261120141958/https://alpo.ge/remark.pdf)
 (PDF created 20 November 2026; SHA-256
 3fc97784b71ddd44ff8aa0a177e99622a1c61b13cfa843a0989ee4a7a0cfeb8d); A. Sutherland, Verification files
 for the Lean proof of the Riemann Hypothesis, https://math.mit.edu/~drew/grh/, page last updated
 2026-11-27 17:27 UTC (challenge export sha256
-bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9).
+bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9), archived at
+https://web.archive.org/web/20261128173007/https://math.mit.edu/~drew/grh/.
 -/
 public theorem_wanted generalized_riemann_hypothesis_holds : generalized_riemann_hypothesis
 
