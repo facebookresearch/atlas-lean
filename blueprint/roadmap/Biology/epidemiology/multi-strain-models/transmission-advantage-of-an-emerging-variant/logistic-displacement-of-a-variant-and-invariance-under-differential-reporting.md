@@ -14,7 +14,7 @@ Hence $p$ is a logistic curve with slope $\Delta r = r_2 - r_1$; for $\Delta r >
 
 $$q(t) = \frac{a_2 x_2 e^{r_2 t}}{a_1 x_1 e^{r_1 t} + a_2 x_2 e^{r_2 t}}, \qquad \operatorname{logit} q(t) = \log\frac{a_2 x_2}{a_1 x_1} + \Delta r\, t .$$
 
-This is a ratio of expectations, not in general the expected value of the observed reported fraction: with one infection of each variant and reporting probabilities $1$ and $1/2$, the observed fraction of variant 2 has expectation $1/4$, while the share of expected reported incidence is $1/3$. Constant differential reporting shifts only the intercept of the logit of this share and leaves the slope $\Delta r$ unchanged. In particular, if $r_1 = r_2$, the reported share is constant in time whatever $x_1, x_2$ are, so a sustained rise in a variant's observed share cannot be produced by a time-invariant reporting bias alone.
+This is a ratio of expectations. Constant differential reporting shifts only the intercept of the logit of this share and leaves the slope $\Delta r$ unchanged. In particular, if $r_1 = r_2$, the reported share is constant in time whatever $x_1, x_2$ are, so a sustained rise in a variant's observed share cannot be produced by a time-invariant reporting bias alone.
 
 ## Proof sketch
 
