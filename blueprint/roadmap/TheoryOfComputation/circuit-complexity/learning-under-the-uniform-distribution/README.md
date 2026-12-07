@@ -13,3 +13,7 @@
 - [Counting uniform prediction errors](uniform-error-eq-count.md)
 - [Counting failed samples](learns-uniform-examples-iff-count.md)
 - [Equivalence to CSLib's realizable uniform PAC predicate](exists-learns-uniform-examples-iff-is-pa.md)
+- [Leaf Labels](leaf-labels.md)
+- [Queries](queries.md)
+- [Path Queries](path-queries.md)
+- [Learns Queries](learns-queries.md)
