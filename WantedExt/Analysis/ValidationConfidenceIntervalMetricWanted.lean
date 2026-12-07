@@ -21,8 +21,9 @@ open MathlibExt.Probability.FiniteProbability (sampleMean)
 open Chemistry.StatisticalTreatment (sampleStdDev tInterval)
 open scoped Topology
 
-/-- **Confidence-interval validation metric at one operating condition.** For a fixed
-deterministic prediction `model` and the first `n ≥ 2` experimental measurements, the estimated error is
+/-- **Coverage of the confidence-interval validation metric, as a statement.**
+Confidence-interval validation metric at one operating condition. For a fixed deterministic
+prediction `model` and the first `n ≥ 2` experimental measurements, the estimated error is
 `model - sampleMean x` and the true error is `model - μ`, where `μ` is the population mean.
 The interval is centered at the estimate with half-width `t * sampleStdDev x / √n`, using the
 upper `α/2` Student t critical point with `n - 1` degrees of freedom, for `0 < α < 1`.
