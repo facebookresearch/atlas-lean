@@ -40,7 +40,12 @@ noncomputable def objective {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
     (y : Fin n → ℝ) (lam : ℝ) (θ : ℝ × (Fin p → ℝ)) : ℝ :=
   (2 * n : ℝ) * elasticNetObjective Z y (lam / n) 0 θ
 
-/-- Equations (34)–(35): update one marker and its contribution to the stored residual. -/
+/-- Equations (34)–(35): update one marker and its contribution to the stored residual.
+With $z_j$ the $j$-th column of $Z$, the effect $\beta_j$ becomes
+$b = (z_j^\top r + \beta_j z_j^\top z_j)/(z_j^\top z_j + \lambda)$, the other effects and the
+intercept are unchanged, and the residual $r$ becomes $r - z_j (b - \beta_j)$. These are
+equations (34)–(35) of Xavier, Runcie and Habier (2024), where
+$\lambda = \hat\sigma_e^2/\hat\sigma_\beta^2 > 0$; here $\lambda$ is any real number. -/
 noncomputable def markerStep {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
     (lam : ℝ) (j : Fin p) (s : State n p) : State n p :=
   let d := ∑ i, Z i j ^ 2
@@ -48,7 +53,9 @@ noncomputable def markerStep {n p : ℕ} (Z : Matrix (Fin n) (Fin p) ℝ)
   ⟨s.intercept, Function.update s.effects j b,
     fun i => s.residual i - Z i j * (b - s.effects j)⟩
 
-/-- Exact intercept update followed by its residual update. -/
+/-- Intercept update followed by its residual update, after equations (36)–(37) of Xavier,
+Runcie and Habier (2024): the intercept $\mu$ becomes $\mu' = \mu + n^{-1} \sum_i r_i$, the
+marker effects are unchanged, and the residual $r$ becomes $r - (\mu' - \mu)\mathbf{1}$. -/
 noncomputable def interceptStep {n p : ℕ} (s : State n p) : State n p :=
   let μ := s.intercept + (∑ i, s.residual i) / n
   ⟨μ, s.effects, fun i => s.residual i - (μ - s.intercept)⟩
@@ -70,7 +77,11 @@ noncomputable def absorption {n q : ℕ} (X : Matrix (Fin n) (Fin q) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   1 - X * (Xᵀ * X)⁻¹ * Xᵀ
 
-/-- Equations (32)–(33), in marker-variance, residual-variance order.
+/-- Equations (32)–(33) of Xavier, Runcie and Habier (2024), in marker-variance,
+residual-variance order: with $S$ the absorption matrix of $X$,
+$\hat\sigma_\beta^2 = (Z^\top S y)^\top \beta / \operatorname{tr}(Z^\top S Z)$ and
+$\hat\sigma_e^2 = y^\top r/(n - 1)$, where $\beta$ and $r$ are the state's marker effects and
+residual.
 The source uses these pseudo-expectation estimates to approximate REML. Their statistical
 interpretation requires `n > 1` and a positive marker-variance denominator. -/
 noncomputable def pseudoVariances {n p q : ℕ} (X : Matrix (Fin n) (Fin q) ℝ)
@@ -91,7 +102,9 @@ noncomputable def environmentDesign {n p K : ℕ} (Z : Matrix (Fin n) (Fin p) �
     (env : Fin n → Fin K) (j : Fin p) : Matrix (Fin n) (Fin K) ℝ :=
   fun i k => if env i = k then Z i j else 0
 
-/-- The corresponding `K × K` mixed-model block update for one marker.
+/-- The `K × K` mixed-model block update for one marker:
+$b \mapsto (W^\top R^{-1} W + G^{-1})^{-1} (W^\top R^{-1} r + W^\top R^{-1} W b)$, the form of
+equation (40) of Xavier, Runcie and Habier (2024), with $W$ the marker's environment design.
 Here `R` is the response-error covariance and `G` the environment-effect covariance;
 `r` is the current residual and `b` the current marker-effect vector. -/
 noncomputable def blockMarkerStep {n K : ℕ} (W : Matrix (Fin n) (Fin K) ℝ)
