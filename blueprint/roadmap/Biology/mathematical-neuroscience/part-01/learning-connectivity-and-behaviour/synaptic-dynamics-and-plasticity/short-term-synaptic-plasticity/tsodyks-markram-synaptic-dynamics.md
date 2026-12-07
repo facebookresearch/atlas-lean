@@ -2,7 +2,7 @@
 
 The Tsodyks–Markram phenomenological synapse tracks a depletable fraction of available neurotransmitter resources and a facilitating release utilization variable driven by presynaptic spike times.
 
-**Definition.** Fix baseline release utilization $U \in (0, 1]$, depression recovery time constant $\tau_D > 0$, facilitation decay time constant $\tau_F > 0$, and absolute synaptic efficacy $A > 0$. Given an ordered sequence of presynaptic spike times $0 < t_1 < t_2 < \dots$, the *Tsodyks–Markram synaptic state* $(x(t), u(t)) \in [0, 1] \times [0, 1]$ evolves between spikes according to the linear relaxation ODEs
+**Definition.** Fix baseline release utilization $U \in (0, 1]$, depression recovery time constant $\tau_D > 0$, facilitation decay time constant $\tau_F > 0$, and absolute synaptic efficacy $A > 0$. Given an ordered sequence of presynaptic spike times $0 < t_1 < t_2 < \dots$ with $t_k \to \infty$ as $k \to \infty$, the *Tsodyks–Markram synaptic state* $(x(t), u(t)) \in [0, 1] \times [0, 1]$ evolves between spikes according to the linear relaxation ODEs
 
 $$
 \frac{dx}{dt} = \frac{1 - x}{\tau_D}, \qquad \frac{du}{dt} = -\frac{u}{\tau_F},
