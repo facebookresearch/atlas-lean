@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MatrixDominationWanted
+public import CSLibExt.Complexity.NPComplete.MatrixDominationUpperTriangularDefs
 
 @[expose] public section
 
@@ -43,9 +41,10 @@ subset `C ⊆ {1, ..., n} × {1, ..., n}` with `|C| ≤ K` such that `M i j = 1`
 
 This is the restriction of MATRIX DOMINATION
 (`WantedExt.Complexity.NPComplete.MatrixDominationWanted`) to upper triangular matrices: the
-instance, `WellFormed`, `Entry` and `MatrixDominationFeasible` are reused unchanged, and the
-restriction `UpperTriangular` (every non-zero entry `(r, c)` has `r ≤ c`) is added to the
-instance class. Rows and columns are indexed from `0`.
+instance, `WellFormed`, `Entry` and `MatrixDominationFeasible` of
+`CSLibExt.Complexity.NPComplete.MatrixDominationDefs` are reused unchanged, and the restriction
+`UpperTriangular` (every non-zero entry `(r, c)` has `r ≤ c`) is added to the instance class. Rows
+and columns are indexed from `0`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -55,20 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The matrix is upper triangular: every entry below the main diagonal is `0`, i.e., every
-non-zero entry `(r, c)` has `r ≤ c`. -/
-def UpperTriangular (i : MatrixDominationInstance) : Prop :=
-  ∀ r c, Entry i r c → r ≤ c
-
-open Classical in
-/-- MATRIX DOMINATION for upper triangular matrices as a decision problem over bitstrings. -/
-noncomputable def matrixDominationUpperTriangularDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MatrixDominationInstance) x with
-  | some i => decide (WellFormed i ∧ UpperTriangular i ∧ MatrixDominationFeasible i)
-  | none => false
 
 /-- **MATRIX DOMINATION belongs to NP for upper triangular matrices.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
