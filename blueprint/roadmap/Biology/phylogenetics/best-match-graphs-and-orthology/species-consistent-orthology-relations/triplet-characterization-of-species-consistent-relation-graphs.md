@@ -17,7 +17,7 @@ $$P_3(R) = \{\, s(x)s(y)|s(z) \;:\; zx, zy \in E(R),\ xy \notin E(R),\ s(x) \ne 
 ## Depends on
 
 - [Rooted triplet](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/triplet.md)
-- [Is LCAReconciliation](../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/is-lcareconciliation.md)
 - [Cluster system displaying a triplet](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/displays-triplet.md)
 
 ## Expansion

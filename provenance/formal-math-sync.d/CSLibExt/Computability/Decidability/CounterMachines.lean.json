@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/CounterMachines.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a3fdf60e8d7752123098d8192136c3a8ed6ffff9e91964640f252753bec7a55", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2433de730600ce50cc6e91cc10e01b162b49f66e68b817864dd04411b59e3471"}
+  ]
+}

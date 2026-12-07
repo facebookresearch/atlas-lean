@@ -108,27 +108,41 @@ theorem mem_substrings [DecidableEq α] (s p : List α) (lo hi : ℕ) :
     rw [List.length_drop] at hlen
     exact ⟨i, by omega, hl, hu, hp⟩
 
+private theorem edge_iff [DecidableEq α] {x y p : List α} (hx : p <+: x) :
+    p.length ≤ lcp x y ↔ p <+: y := by
+  rw [le_lcp_iff]
+  constructor
+  · intro h
+    exact List.prefix_iff_eq_take.mpr ((List.prefix_iff_eq_take.mp hx).trans h.2)
+  · intro hy
+    exact ⟨le_min hx.length_le hy.length_le,
+      (List.prefix_iff_eq_take.mp hx).symm.trans (List.prefix_iff_eq_take.mp hy)⟩
+
+/-- Let the suffixes of `s` at the starts `x :: y :: ys` be pairwise ordered, and let `t` be any
+element of `y :: ys`. If `p` is a prefix of both `suffix s x` and `suffix s t`, then `p` is also a
+prefix of `suffix s y`. -/
+private theorem prefix_of_mem_tail [LinearOrder α] (s p : List α) (x y t : ℕ) (ys : List ℕ)
+    (hs : ((x :: y :: ys).map (suffix s)).Pairwise (· ≤ ·)) (ht : t ∈ y :: ys)
+    (hx : p <+: suffix s x) (hpt : p <+: suffix s t) : p <+: suffix s y := by
+  rcases List.mem_cons.mp ht with rfl | ht
+  · exact hpt
+  · obtain ⟨h, h'⟩ := List.pairwise_cons.mp hs
+    exact prefix_of_le_of_le (h _ (by simp))
+      ((List.pairwise_cons.mp h').1 _ (List.mem_map_of_mem ht)) hx hpt
+
 private theorem overlap [LinearOrder α] (s : List α) (lo hi i j : ℕ) (js : List ℕ)
     (hs : ((i :: j :: js).map (suffix s)).Pairwise (· ≤ ·)) :
     prefixes lo hi (suffix s i) ∩ wordsAt s lo hi (j :: js) =
       prefixes lo (min hi (lcp (suffix s i) (suffix s j))) (suffix s i) := by
-  obtain ⟨h₁, h₂⟩ := List.pairwise_cons.mp hs
   ext p
   simp only [Finset.mem_inter, wordsAt, Finset.mem_biUnion, List.mem_toFinset, mem_prefixes]
   constructor
   · rintro ⟨⟨hl, hu, hp⟩, t, ht, _, _, hpt⟩
-    have hle : suffix s j ≤ suffix s t := by
-      rcases List.mem_cons.mp ht with rfl | ht
-      · exact le_rfl
-      · exact (List.pairwise_cons.mp h₂).1 _ (List.mem_map_of_mem ht)
-    have hpj := prefix_of_le_of_le (h₁ _ (by simp)) hle hp hpt
-    have hd := le_lcp_iff.mpr ⟨le_min hp.length_le hpj.length_le,
-      (List.prefix_iff_eq_take.mp hp).symm.trans (List.prefix_iff_eq_take.mp hpj)⟩
+    have hd := (edge_iff hp).mpr (prefix_of_mem_tail s p i j t js hs ht hp hpt)
     exact ⟨hl, le_min hu hd, hp⟩
   · rintro ⟨hl, hu, hp⟩
-    have hd := le_lcp_iff.mp (min_le_right _ _ |>.trans' hu)
-    exact ⟨⟨hl, by omega, hp⟩, j, List.mem_cons_self, hl, by omega,
-      List.prefix_iff_eq_take.mpr ((List.prefix_iff_eq_take.mp hp).trans hd.2)⟩
+    have hj := (edge_iff hp).mp (min_le_right _ _ |>.trans' hu)
+    exact ⟨⟨hl, by omega, hp⟩, j, List.mem_cons_self, hl, by omega, hj⟩
 
 private def width (lo hi n : ℕ) := min hi n - lo
 
@@ -290,22 +304,8 @@ private theorem freq_head [LinearOrder α] (s p : List α) (x y : ℕ) (ys : Lis
   simp only [List.isPrefixOf_iff_prefix]
   constructor
   · rintro ⟨t, ht, ht'⟩
-    rcases List.mem_cons.mp ht with rfl | ht
-    · exact ht'
-    · obtain ⟨h, h'⟩ := List.pairwise_cons.mp hs
-      exact prefix_of_le_of_le (h _ (by simp))
-        ((List.pairwise_cons.mp h').1 _ (List.mem_map_of_mem ht)) hx ht'
+    exact prefix_of_mem_tail s p x y t ys hs ht hx ht'
   · exact fun hy => ⟨y, List.mem_cons_self, hy⟩
-
-private theorem edge_iff [DecidableEq α] {x y p : List α} (hx : p <+: x) :
-    p.length ≤ lcp x y ↔ p <+: y := by
-  rw [le_lcp_iff]
-  constructor
-  · intro h
-    exact List.prefix_iff_eq_take.mpr ((List.prefix_iff_eq_take.mp hx).trans h.2)
-  · intro hy
-    exact ⟨le_min hx.length_le hy.length_le,
-      (List.prefix_iff_eq_take.mp hx).symm.trans (List.prefix_iff_eq_take.mp hy)⟩
 
 private def bonus (k : ℕ) : List ℕ → ℕ
   | [] => 0

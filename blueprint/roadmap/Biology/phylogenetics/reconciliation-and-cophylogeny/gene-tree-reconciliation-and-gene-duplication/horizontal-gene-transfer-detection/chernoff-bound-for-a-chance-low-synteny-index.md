@@ -22,13 +22,13 @@ i.e. a synteny index below $2k(1-p) - \sqrt{-k\log\delta_{\mathrm{SI}}}$ arises 
 
 $$k \ge -\frac{\log_e \delta_{\mathrm{SI}}}{4(1-p)^2}.$$
 
-## Proof depends on
-
-- [Hoeffding's inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-
 ## Expansion
 
 Since both genomes have $n$ genes, half of the symmetric difference lies in each, so a random gene is singular with probability $p$. Centring the $2k$ neighbour indicators, $X = \sum_{i=1}^{2k}(\mathbf 1[g_i \text{ singular}] - p)$ equals $2k - \mathrm{SI} - 2kp$ by the null-model identity for $\mathrm{SI}$ (the source's "$X = 2k - \mathrm{SI} - 2kp$"), and Hoeffding's (Chernoff) bound $\Pr(X > a) \le e^{-2a^2/(2k)}$ with $a = \sqrt{-k\log\delta_{\mathrm{SI}}}$ gives the lemma. Requiring the threshold to be non-negative gives the corollary: e.g. with $n = 1000$, $|G_1\triangle G_2| = 1600$ and $\delta_{\mathrm{SI}} = 0.05$, a window of $k = 10$ is too small but $k = 30$ suffices. A translocated or duplicated gene also has expected synteny index near $0$, so low synteny alone cannot distinguish transfer from rearrangement.
+
+Proof prerequisites:
+
+- [Hoeffding's inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 
 ## Sources
 

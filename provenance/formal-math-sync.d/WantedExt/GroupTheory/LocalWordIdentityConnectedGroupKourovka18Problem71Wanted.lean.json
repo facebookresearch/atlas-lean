@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/LocalWordIdentityConnectedGroupKourovka18Problem71Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d80d7c7deb7a1312fdf7a174aee714c49eb911c7becec8030cd93d483aa21e4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "36c43b4b2a6378bf0fa76bc88b9297ade87f786fa7256a756b6a3f9c29b9f36d"}
+  ]
+}

@@ -204,15 +204,11 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
   have hA : ∀ t, (ellipticalGram (ε • (1 : Matrix ι ι ℝ))
       (fun s => WithLp.ofLp (g s)) t).PosDef := fun t =>
     ellipticalGram_posDef hseed _ t
-  have hsq : ∀ t, WithLp.ofLp (g t) ⬝ᵥ WithLp.ofLp (g t) = ‖g t‖ ^ 2 := by
-    intro t
-    rw [← inner_eq_dotProduct]
-    exact_mod_cast inner_self_eq_norm_sq_to_K (g t)
   have hnorm : ∀ t < T, Real.sqrt ((fun s => WithLp.ofLp (g s)) t ⬝ᵥ
       (fun s => WithLp.ofLp (g s)) t) ≤ G := by
     intro t _
     change Real.sqrt (WithLp.ofLp (g t) ⬝ᵥ WithLp.ofLp (g t)) ≤ G
-    rw [hsq t, Real.sqrt_sq (norm_nonneg _)]
+    rw [← inner_eq_dotProduct, real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg _)]
     exact hG t
   have hlog := logDetPotential ε hε (fun s => WithLp.ofLp (g s)) T G hnorm
   obtain ⟨hlog1, hlog2⟩ := hlog
@@ -418,11 +414,7 @@ theorem ons_regret_le {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → EuclideanSp
       rw [← dist_eq_norm]
       exact (Metric.dist_le_diam_of_mem hKb (hmem 0) hu).trans hD
     have hnorm0 : WithLp.ofLp (x 0 - u) ⬝ᵥ WithLp.ofLp (x 0 - u) ≤ D ^ 2 := by
-      have hsq0 : WithLp.ofLp (x 0 - u) ⬝ᵥ WithLp.ofLp (x 0 - u) =
-          ‖x 0 - u‖ ^ 2 := by
-        rw [← inner_eq_dotProduct]
-        exact_mod_cast inner_self_eq_norm_sq_to_K (x 0 - u)
-      rw [hsq0]
+      rw [← inner_eq_dotProduct, real_inner_self_eq_norm_sq]
       exact pow_le_pow_left₀ (norm_nonneg _) hdist 2
     have hstep : (γ / 2) * (ε * (WithLp.ofLp (x 0 - u) ⬝ᵥ
         WithLp.ofLp (x 0 - u))) ≤ (γ / 2) * (ε * D ^ 2) :=
@@ -549,16 +541,7 @@ theorem ons_regret_le_hazan {K : Set (EuclideanSpace ℝ ι)} {f : ℕ → Eucli
             rw [h2γ]
             ring
     have hT4 : (4 : ℝ) ≤ T := by exact_mod_cast hT
-    have hGDγ : G * D * γ ≤ 1 / 2 := by
-      rw [hγdef]
-      have hmin : m ≤ 1 / (G * D) := by
-        rw [hm]
-        exact min_le_left _ _
-      have h5 : G * D * m ≤ 1 := by
-        calc G * D * m ≤ G * D * (1 / (G * D)) :=
-              mul_le_mul_of_nonneg_left hmin hGD.le
-          _ = 1 := mul_one_div_cancel hGDne
-      linarith
+    have hGDγ : G * D * γ ≤ 1 / 2 := by linarith [hγGD]
     have hεinv : ε⁻¹ = γ ^ 2 * D ^ 2 := by
       rw [hεdef, one_div, inv_inv]
     have hεeq : (T : ℝ) * G ^ 2 / ε = (T : ℝ) * (G * D * γ) ^ 2 := by

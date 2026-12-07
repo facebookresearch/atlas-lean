@@ -249,6 +249,34 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
   ∑ a : ZMod n, ∑ b : ZMod m,
     fixedTilingCount (fun c => cellG (c.1 + a, c.2 + b)) σ
 
+/-- **Enumerating the torus shift sum.** For positive side lengths and a finite design type
+with decidable equality, sum over shift pairs and enumerate the assignments fixed by each
+shift followed by the cell map, with the given permutation on designs. -/
+public theorem torusShiftSum_eq_sum_card_filter {T : Type*} [Fintype T] [DecidableEq T]
+    (n m : ℕ) [NeZero n] [NeZero m]
+    (f : ZMod n × ZMod m → ZMod n × ZMod m) (σ : Equiv.Perm T) :
+    torusShiftSum n m f σ = ∑ v : ZMod n × ZMod m,
+      (Finset.univ.filter fun F : ZMod n × ZMod m → T =>
+        ∀ c, F (f (c.1 + v.1, c.2 + v.2)) = σ (F c)).card := by
+  simp only [torusShiftSum, Fintype.sum_prod_type, fixedTilingCount, Fintype.card_subtype]
+
+/-- **Reindexing the torus shift sum.** For two tori with positive side lengths and a finite
+set of designs with decidable equality, a bijection of their shift sets preserves the shift
+sums whenever each shift gives the same fixed-tiling count as its image, for the given cell
+maps and common design permutation. -/
+public theorem torusShiftSum_congr {T : Type*} [Fintype T] [DecidableEq T]
+    {n m n' m' : ℕ} [NeZero n] [NeZero m] [NeZero n'] [NeZero m']
+    (e : ZMod n × ZMod m ≃ ZMod n' × ZMod m')
+    {f : ZMod n × ZMod m → ZMod n × ZMod m} {g : ZMod n' × ZMod m' → ZMod n' × ZMod m'}
+    {σ : Equiv.Perm T}
+    (h : ∀ v, fixedTilingCount (fun c => f (c.1 + v.1, c.2 + v.2)) σ =
+      fixedTilingCount (fun c => g (c.1 + (e v).1, c.2 + (e v).2)) σ) :
+    torusShiftSum n m f σ = torusShiftSum n' m' g σ := by
+  simp only [torusShiftSum_eq_sum_card_filter]
+  apply Fintype.sum_equiv e
+  intro v
+  simpa only [fixedTilingCount, Fintype.card_subtype] using h v
+
 /-- **Rectangular-grid tilings fixed by the identity.** Let $n$ and $m$ be positive integers, let
 $T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^1 = 1$, that is,
 the identity. Then the number of tilings $F : \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with

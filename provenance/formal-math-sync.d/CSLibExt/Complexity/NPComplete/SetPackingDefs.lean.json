@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/SetPackingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "643512ceb5d91a8eb478b839ce9f10be2d57d2b8689853f39cf9db676033281a", "rationale": "Moved `SetPackingInstance`, `WellFormed`, `SetPackingFeasible`, `setPackingDec` from WantedExt/Complexity/NPComplete/SetPackingWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

@@ -8,6 +8,7 @@
 - [Coprimality density of a graph](coprimality-density.md)
 - [The coprimality density of the empty graph is $1$](coprimality-density-empty.md)
 - [Asymptotic count of tuples coprime along the edges of a graph](coprimality-graph-count-asymp.md)
+- [Weighted edge inclusion–exclusion](sum-edges-eq-sum-independent-weighted.md)
 - [Hu's independent-set formula for the coprimality density](coprimality-density-eq-independent-set-p.md)
 - [Multiplicativity of the coprimality indicator](coprimality-indicator-mul.md)
 - [Inclusion–exclusion for tuples with exactly $r$ coprime pairs](exactly-coprime-pairs-inclusion-exclusio.md)

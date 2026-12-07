@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/NormalExponentPSubgroupKourovka15Problem24.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "021ce5ab966d043419911f303be70af9c35b2cbcc92c79a9a301a779b8231c73", "rationale": "Moved from WantedExt/GroupTheory/NormalExponentPSubgroupKourovka15Problem24Wanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

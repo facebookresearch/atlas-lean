@@ -8,7 +8,7 @@ As $L \to \infty$, $\hat F_{\mathrm{RoA}} \to \nu/\delta$ almost surely, so the 
 
 ## Depends on
 
-- [Hudson's $F_{ST}$ (ratio of averages)](../abba-baba-test-and-f-statistic-estimators/hudson-fst.md)
+- [Hudson's $F_{ST}$ (ratio of averages)](../f-statistics/abba-baba-test-and-f-statistic-estimators/hudson-fst.md)
 
 ## Expansion
 

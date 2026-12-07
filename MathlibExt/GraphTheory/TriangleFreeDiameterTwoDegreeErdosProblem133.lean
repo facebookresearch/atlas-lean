@@ -45,7 +45,7 @@ expresses diameter exactly two: the graph is not complete, so some pair is not a
 - P. Erdős, *Some old and new problems in various branches of combinatorics*,
   Discrete Math. 165–166 (1997), 227–231. https://doi.org/10.1016/S0012-365X(96)00173-2
 - T. F. Bloom, *Erdős Problems*, Problem #133, https://www.erdosproblems.com/133.
-- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0.
+- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0, CC BY 4.0.
   https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82
 - Compare Formal Conjectures, `FormalConjectures/ErdosProblems/133.lean`,
   `Erdos133.erdos_133.variants.isTheta`, which states the order of growth using `f` and
@@ -345,6 +345,10 @@ end
 /-- **Refutation of Erdős Problem 133, second question.** There is a real `K` such that for
 arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
 all its degrees are strictly less than `K * √n`.
+
+The negative answer is due to D. Hanson and K. Seyffarth (1984, cited above): their triangle-free
+graphs of diameter at most two have maximum degree `O(√n)`, and Bloom records their bound as
+`√2 + o(1)` times `√n`.
 
 Source: T. F. Bloom, *Erdős Problems*, Problem #133, second question,
 https://www.erdosproblems.com/133. -/

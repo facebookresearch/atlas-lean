@@ -10,7 +10,6 @@
 - [In-place randomized three-way quicksort with an explicit range stack](in-place-randomized-quicksort.md)
 - [Radix sorting with multiplicity extraction in linear time](radix-sort-with-multiplicities.md)
 - [Element distinctness on a logarithmic-cost RAM](element-distinctness-log-cost-ram.md)
-- [Run-length multiplicity encoding of a multiset](run-length-multiplicity-encoding-2.md)
 - [Characterization of run-length multiplicity encoding](run-length-multiplicity-encoding-eq-iff.md)
 - [Keys and counts in a multiplicity encoding](mem-run-length-multiplicity-encoding-iff.md)
-- [Merge Sort Comparison Bound](merge-sort-comparison-bound.md)
+- [The merge-sort comparison budget](merge-sort-comparison-bound.md)
