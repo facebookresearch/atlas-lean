@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleIndexedProductRing
+import all MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherTupleIndexedProductRing
 import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
 import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.Data.ZMod.Basic
@@ -142,6 +142,55 @@ example : (recoveredPoint ≫ coord P 2 2 0) PUnit.unit 0 *
 example : ((recoveredPoint ≫ coord P 2 2 0) PUnit.unit 2) ^ 2 ≠ 0 := by
   rw [inverse_read]
   exact (by decide : (4 : ZMod 64) ^ 2 ≠ 0)
+
+example (a : Fin 3) (i : Fin 2) :
+    (productPoint ≫ comparison.hom ≫ Pi.π locus a ≫ coord (A a) 2 2 i) PUnit.unit =
+      value a i := by
+  unfold comparison indexedProductRingIso
+  change (productPoint ≫ Pi.lift (fun a ↦ higherInfinitesimalsTuple.map 2 2 (proj a)) ≫
+    Pi.π locus a ≫ coord (A a) 2 2 i) PUnit.unit = _
+  rw [Pi.lift_comp_π_assoc, higherInfinitesimalsTuple.map_coord,
+    productPoint, higherInfinitesimalsTuple.lift_coord_assoc]
+  rfl
+
+example (a : Fin 3) (i : Fin 2) :
+    (familyPoint ≫ comparison.inv ≫ coord P 2 2 i) PUnit.unit a = value a i := by
+  change (familyPoint ≫ comparison.inv ≫ coord P 2 2 i ≫ (proj a).hom) PUnit.unit = _
+  unfold comparison indexedProductRingIso
+  simp only [higherInfinitesimalsTuple.lift_coord_assoc]
+  change (familyPoint ≫ Fan.IsLimit.lift carrierProduct
+    (fun j ↦ Pi.π locus j ≫ coord (A j) 2 2 i) ≫
+      (Fan.mk P (fun b ↦ (proj b).hom)).proj a) PUnit.unit = _
+  rw [Fan.IsLimit.fac, familyPoint, Pi.lift_comp_π_assoc, factorPoint,
+    higherInfinitesimalsTuple.lift_coord]
+  rfl
+
+example : (familyPoint ≫ comparison.inv ≫ coord P 2 2 0) PUnit.unit 0 *
+    (familyPoint ≫ comparison.inv ≫ coord P 2 2 1) PUnit.unit 0 = 4 := by
+  change (familyPoint ≫ comparison.inv ≫ coord P 2 2 0 ≫ (proj 0).hom) PUnit.unit *
+    (familyPoint ≫ comparison.inv ≫ coord P 2 2 1 ≫ (proj 0).hom) PUnit.unit = _
+  unfold comparison indexedProductRingIso
+  simp only [higherInfinitesimalsTuple.lift_coord_assoc]
+  change (familyPoint ≫ Fan.IsLimit.lift carrierProduct
+    (fun j ↦ Pi.π locus j ≫ coord (A j) 2 2 0) ≫
+      (Fan.mk P (fun b ↦ (proj b).hom)).proj 0) PUnit.unit *
+    (familyPoint ≫ Fan.IsLimit.lift carrierProduct
+      (fun j ↦ Pi.π locus j ≫ coord (A j) 2 2 1) ≫
+        (Fan.mk P (fun b ↦ (proj b).hom)).proj 0) PUnit.unit = _
+  simp only [Fan.IsLimit.fac, familyPoint, Pi.lift_comp_π_assoc, factorPoint,
+    higherInfinitesimalsTuple.lift_coord]
+  exact (by decide : (2 : ZMod 8) * 6 = 4)
+
+example : ((familyPoint ≫ comparison.inv ≫ coord P 2 2 0) PUnit.unit 2) ^ 2 = 16 := by
+  change ((familyPoint ≫ comparison.inv ≫ coord P 2 2 0 ≫ (proj 2).hom) PUnit.unit) ^ 2 = _
+  unfold comparison indexedProductRingIso
+  simp only [higherInfinitesimalsTuple.lift_coord_assoc]
+  change ((familyPoint ≫ Fan.IsLimit.lift carrierProduct
+    (fun j ↦ Pi.π locus j ≫ coord (A j) 2 2 0) ≫
+      (Fan.mk P (fun b ↦ (proj b).hom)).proj 2) PUnit.unit) ^ 2 = _
+  rw [Fan.IsLimit.fac, familyPoint, Pi.lift_comp_π_assoc, factorPoint,
+    higherInfinitesimalsTuple.lift_coord]
+  exact (by decide : (4 : ZMod 64) ^ 2 = 16)
 
 private abbrev repeatFirst : Fin 2 → Fin 2 := fun _ ↦ 0
 
