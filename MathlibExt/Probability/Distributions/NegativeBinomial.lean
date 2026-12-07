@@ -46,6 +46,7 @@ Swain 2008).
   `Gamma(shape a, rate b)` is `NB(a, a / b)`.
 * `hasSum_negBinomialReal`, `hasSum_mul_negBinomialReal`, `variance_negBinomial`: normalization,
   mean `μ` and variance `μ + μ² / θ`.
+* `hasSum_mul_negBinomialPMF`: the mean `r (1 - p) / p` of `negBinomialPMF r p`.
 * `exp_neg_le_negBinomialReal_zero`: `P(0) = (θ / (θ + μ)) ^ θ ≥ e^{-μ}`.
 * `negBinomialReal_pos_of_imp`, `hasSum_sq_sub_mul_negBinomialReal`: positivity on the support and
   the second factorial moment `μ² / θ + μ²`.
@@ -212,6 +213,29 @@ theorem hasSum_mul_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ)
       (integrable_id_gammaMeasure hθ hb)
     rwa [funext (poissonMixtureReal_gammaMeasure_mean hθ hμ), integral_id_gammaMeasure hθ hb,
       div_div_cancel₀ hθ.ne'] at h
+
+/-- **Mean in the success-probability parametrization.** For a real shape `r ≥ 0` and a success
+probability `p ∈ (0, 1]`, `∑ₖ k · negBinomialPMF r p k = r (1 - p) / p`.
+
+Source: derived here: for `r > 0` it is `hasSum_mul_negBinomialReal` at `μ = r (1 - p) / p`, since
+`r / (r + μ) = p` (`negBinomialReal_eq_negBinomialPMF`); for `r = 0` every term vanishes. -/
+theorem hasSum_mul_negBinomialPMF {r p : ℝ} (hr : 0 ≤ r) (hp : 0 < p) (hp1 : p ≤ 1) :
+    HasSum (fun k : ℕ => (k : ℝ) * negBinomialPMF r p k) (r * (1 - p) / p) := by
+  rcases hr.eq_or_lt with rfl | hr
+  · have h0 : (fun k : ℕ => (k : ℝ) * negBinomialPMF 0 p k) = fun _ => 0 := by
+      funext k
+      rcases k with _ | k
+      · simp
+      · simp [negBinomialPMF]
+    rw [h0, zero_mul, zero_div]
+    exact hasSum_zero
+  · have hμ : 0 ≤ r * (1 - p) / p := div_nonneg (mul_nonneg hr.le (by linarith)) hp.le
+    have hq : r / (r + r * (1 - p) / p) = p := by
+      field_simp
+      ring
+    have h := hasSum_mul_negBinomialReal hr hμ
+    simp_rw [negBinomialReal_eq_negBinomialPMF hr hμ, hq] at h
+    exact h
 
 /-- **Second moment.** For `θ > 0` and `μ ≥ 0`, `E N² = μ + μ² / θ + μ²`. -/
 theorem hasSum_sq_negBinomialReal {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
