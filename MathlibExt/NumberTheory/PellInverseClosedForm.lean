@@ -10,13 +10,22 @@ module
 
 public import MathlibExt.NumberTheory.PellRotatedSquare
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Data.Set.Card
 import Mathlib.NumberTheory.Zsqrtd.ToReal
 
 /-!
-# Inverting the sum of the Pell interpolating functions
+# Inverting the Pell interpolation and counting solutions in a rotated square
 
 The smaller quadratic root gives the first coordinate `z` of the point on
 `u² - D v² = 1` with nonnegative coordinates and `u + v = x`.
+For a fundamental solution of the Pell equation, the logarithmic cutoff counts signed
+powers in the rotated square `|x| + |y| ≤ λ`; if `λ < 1` the square contains no solutions.
+
+## References
+
+* Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
+  Rotated Square Region*, INTEGERS 25 (2025), Article A112, pp. 1–14, Theorems 2.2–2.3
+  (pp. 4–7) and Corollary 2.4 (p. 8). https://math.colgate.edu/~integers/z112/z112.pdf
 -/
 
 namespace MetaMathlibExt
@@ -224,5 +233,227 @@ public theorem pell_inverse_floor {D : ℤ} {a : Pell.Solution₁ D}
   push_cast
   exact ⟨(Real.le_logb_iff_rpow_le hε hy).2 ((le_div_iff₀ hA).2 (by rwa [mul_comm])),
     (Real.logb_lt_iff_lt_rpow hε hy).2 ((div_lt_iff₀ hA).2 (by rwa [mul_comm]))⟩
+
+-- The conjugate contribution to the sum of the two integral coordinates lies in (0, 1).
+private theorem pell_pow_norm_error {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) (n : ℕ) :
+    let r := Real.sqrt D
+    let A := (1 + r) / (2 * r)
+    let E : ℝ := a.x + a.y * r
+    let error := ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ)
+    0 < error ∧ error < 1 := by
+  intro r A E error
+  have hD : (1 : ℝ) < D := by
+    have hn := ha.d_nonsquare
+    have hp := ha.d_pos
+    have hne : D ≠ 1 := fun h => hn (h ▸ IsSquare.one)
+    exact_mod_cast (show (1 : ℤ) < D by omega)
+  have hr : 1 < r := Real.lt_sqrt_of_sq_lt (by simpa using hD)
+  have hr₀ := zero_lt_one.trans hr
+  have hE : 1 < E := by
+    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
+    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
+    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr₀.le)
+  let e : Pell.Solution₁ D →* ℝ :=
+    (Zsqrtd.toReal ha.d_pos.le).toMonoidHom.comp (Submonoid.subtype (unitary (ℤ√D)))
+  have he (b : Pell.Solution₁ D) : e b = (b.x : ℝ) + b.y * r := rfl
+  have hp : E ^ (n : ℝ) = ((a ^ n).x : ℝ) + (a ^ n).y * r := by
+    rw [Real.rpow_natCast, ← show e a = E from he a, ← map_pow, he]
+  have hpow : 0 < E ^ (n : ℝ) := Real.rpow_pos_of_pos (zero_lt_one.trans hE) _
+  have hq : ((a ^ n).x : ℝ) - (a ^ n).y * r = (E ^ (n : ℝ))⁻¹ := by
+    apply (mul_eq_one_iff_eq_inv₀ hpow.ne').mp
+    have he_inv (b : Pell.Solution₁ D) : e b⁻¹ = (b.x : ℝ) - b.y * r := by
+      rw [he, Pell.Solution₁.x_inv, Pell.Solution₁.y_inv, Int.cast_neg, neg_mul, sub_eq_add_neg]
+    rw [← he_inv, hp, ← he, ← map_mul, inv_mul_cancel, map_one]
+  have herror : error = (1 - A) * (E ^ (n : ℝ))⁻¹ := by
+    dsimp only [error]
+    rw [← hq, hp]
+    dsimp only [A]
+    field_simp [hr₀.ne']
+    ring
+  have hden : 0 < 2 * r := by positivity
+  have hA₀ : 0 < A := div_pos (by positivity) hden
+  have hA₁ : A < 1 := (div_lt_iff₀ hden).2 (by linarith)
+  have hinv := (inv_le_one₀ hpow).2 (Real.one_le_rpow hE.le (Nat.cast_nonneg n))
+  rw [herror]
+  exact ⟨mul_pos (sub_pos.mpr hA₁) (inv_pos.mpr hpow),
+    (mul_le_of_le_one_right (sub_nonneg.mpr hA₁.le) hinv).trans_lt (by linarith)⟩
+
+-- At an integral threshold the positive error below one does not change the cutoff.
+private theorem pell_pow_add_le_iff {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) {lam : ℝ} (hlam : 1 ≤ lam) (n : ℕ) :
+    (((a ^ n).x + (a ^ n).y : ℤ) : ℝ) ≤ lam ↔
+      (n : ℤ) ≤ ⌊(Real.log (⌊lam⌋ : ℝ) + Real.log (2 * Real.sqrt D / (1 + Real.sqrt D))) /
+        Real.log (a.x + a.y * Real.sqrt D)⌋ := by
+  let r := Real.sqrt D
+  let A := (1 + r) / (2 * r)
+  let E : ℝ := a.x + a.y * r
+  have hr : 0 < r := Real.sqrt_pos.mpr (by exact_mod_cast ha.d_pos)
+  have hA : 0 < A := div_pos (by positivity) (by positivity)
+  have hE : 1 < E := by
+    have hx : 1 < (a.x : ℝ) := by exact_mod_cast ha.1
+    have hy : 0 ≤ (a.y : ℝ) := by exact_mod_cast ha.2.1.le
+    exact lt_add_of_lt_of_nonneg hx (mul_nonneg hy hr.le)
+  let s : ℤ := ⌊lam⌋
+  have hs : 0 < (s : ℝ) := by
+    have h : 0 < s := Int.floor_pos.mpr hlam
+    exact_mod_cast h
+  have hpos : 0 < (s : ℝ) / A := div_pos hs hA
+  have herr :
+      0 < ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ) ∧
+      ((a ^ n).x : ℝ) + (a ^ n).y - A * E ^ (n : ℝ) < 1 := pell_pow_norm_error ha n
+  have hleft : (((a ^ n).x + (a ^ n).y : ℤ) : ℝ) ≤ lam ↔ (a ^ n).x + (a ^ n).y ≤ s :=
+    Int.le_floor.symm
+  change _ ↔ (n : ℤ) ≤ ⌊(Real.log (s : ℝ) + Real.log (2 * r / (1 + r))) / Real.log E⌋
+  rw [hleft, Int.le_floor (z := (n : ℤ)),
+    show 2 * r / (1 + r) = A⁻¹ from (inv_div _ _).symm,
+    ← Real.log_mul hs.ne' (inv_pos.mpr hA).ne', ← div_eq_mul_inv, Real.log_div_log]
+  push_cast
+  rw [Real.le_logb_iff_rpow_le hE hpos, le_div_iff₀ hA, mul_comm _ A]
+  constructor
+  · intro h
+    have h' : ((a ^ n).x : ℝ) + (a ^ n).y ≤ s := by exact_mod_cast h
+    linarith only [h', herr.1]
+  · intro h
+    have h' : ((a ^ n).x : ℝ) + (a ^ n).y < (s : ℝ) + 1 := by linarith only [h, herr.2]
+    have h'' : (a ^ n).x + (a ^ n).y < s + 1 := by exact_mod_cast h'
+    omega
+
+-- At zero there are two distinct signs, and at every positive exponent there are four.
+private theorem ncard_pell_signed_powers {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) (N : ℕ) :
+    ({p : ℤ × ℤ | ∃ n : ℕ, n ≤ N ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
+      p = (i * (a ^ n).x, j * (a ^ n).y)} : Set (ℤ × ℤ)).ncard = 2 + 4 * N := by
+  let sign (i : Bool) : ℤ := if i then 1 else -1
+  have sign_mem (i : Bool) : sign i = 1 ∨ sign i = -1 := by cases i <;> simp [sign]
+  have sign_surj (i : ℤ) (hi : i = 1 ∨ i = -1) : ∃ b, sign b = i := by
+    rcases hi with rfl | rfl
+    · exact ⟨true, rfl⟩
+    · exact ⟨false, rfl⟩
+  have abs_sign_mul (i : Bool) (z : ℤ) : |sign i * z| = |z| := by cases i <;> simp [sign]
+  have sign_inj {z : ℤ} (hz : 0 < z) : Function.Injective (fun i => sign i * z) := by
+    intro i j h
+    cases i <;> cases j <;> norm_num [sign] at h ⊢ <;> omega
+  let T := Bool ⊕ (Fin N × Bool × Bool)
+  let index : T → ℕ := Sum.elim (fun _ => 0) (fun u => u.1.val + 1)
+  let g : T → ℤ × ℤ := fun u => match u with
+    | .inl i => (sign i, 0)
+    | .inr (n, i, j) => (sign i * (a ^ (n.val + 1)).x, sign j * (a ^ (n.val + 1)).y)
+  have hy (n : ℕ) : 0 < (a ^ (n + 1)).y := Pell.Solution₁.y_pow_succ_pos ha.x_pos ha.2.1 n
+  have habs (u : T) : |(g u).2| = (a ^ index u).y := by
+    cases u with
+    | inl i => simp [g, index]
+    | inr u => simp [g, index, abs_sign_mul, abs_of_pos (hy u.1.val)]
+  have index_inj {u v : T} (h : g u = g v) : index u = index v := by
+    have h' := congrArg (fun p : ℤ × ℤ => |p.2|) h
+    change |(g u).2| = |(g v).2| at h'
+    rw [habs, habs] at h'
+    have hz : (a ^ (index u : ℤ)).y = (a ^ (index v : ℤ)).y := by simpa using h'
+    exact_mod_cast (ha.y_strictMono.injective hz)
+  have hg : Function.Injective g := by
+    intro u v h
+    have hn := index_inj h
+    rcases u with i | ⟨n, i, j⟩ <;> rcases v with k | ⟨m, k, l⟩
+    · have hfst : sign i = sign k := congrArg Prod.fst h
+      have hi : i = k := sign_inj (z := 1) zero_lt_one (by simpa only [mul_one] using hfst)
+      subst k
+      rfl
+    · simp [index] at hn
+    · simp [index] at hn
+    · have hnm : n = m := Fin.ext (Nat.succ.inj hn)
+      subst m
+      have hi : i = k := sign_inj (Pell.Solution₁.x_pow_pos ha.x_pos _) (congrArg Prod.fst h)
+      have hj : j = l := sign_inj (hy n.val) (congrArg Prod.snd h)
+      subst k l
+      rfl
+  have hset : Set.range g = {p | ∃ n : ℕ, n ≤ N ∧ ∃ i j : ℤ,
+      (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
+      p = (i * (a ^ n).x, j * (a ^ n).y)} := by
+    ext p
+    constructor
+    · rintro ⟨u, rfl⟩
+      rcases u with i | ⟨n, i, j⟩
+      · exact ⟨0, Nat.zero_le _, sign i, 1, sign_mem i, Or.inl rfl, by simp [g]⟩
+      · exact ⟨n.val + 1, n.isLt, sign i, sign j, sign_mem i, sign_mem j, rfl⟩
+    · rintro ⟨n, hn, i, j, hi, hj, hp⟩
+      obtain ⟨i, rfl⟩ := sign_surj i hi
+      obtain ⟨j, rfl⟩ := sign_surj j hj
+      cases n with
+      | zero => exact ⟨.inl i, by simpa [g] using hp.symm⟩
+      | succ n => exact ⟨.inr (⟨n, hn⟩, i, j), hp.symm⟩
+  rw [← hset, Set.ncard_range_of_injective hg, Nat.card_eq_fintype_card]
+  simp [T]
+  ring
+
+/-- **Explicit count of Pell solutions in a closed rotated square.** Let $D$ be an integer and let
+$(\alpha, \beta)$ be a fundamental solution of $x^2 - Dy^2 = 1$, that is, an integer solution
+with $\alpha > 1$ and $\beta > 0$ such that $\alpha \le x$ for every integer solution $(x, y)$ with
+$x > 1$ (one exists only when $D$ is positive and not a square). For $n \ge 0$ let $u_n, v_n$ be
+the integers with $u_n + v_n\sqrt D = (\alpha + \beta\sqrt D)^n$. For real $\lambda$ let
+$Q(\lambda)$ be the set of integer pairs $(x, y)$ with $x^2 - Dy^2 = 1$ and
+$|x| + |y| \le \lambda$. If $\lambda < 1$, then $Q(\lambda)$ is empty. If $\lambda \ge 1$, let
+$m = \left\lfloor \left(\log\lfloor\lambda\rfloor + \log\frac{2\sqrt D}{1 + \sqrt D}\right) /
+\log(\alpha + \beta\sqrt D) \right\rfloor$; then $Q(\lambda)$ consists of the pairs
+$(i\,u_n, j\,v_n)$ with $i, j \in \{1, -1\}$ and integers $0 \le n \le m$, and $Q(\lambda)$ has
+exactly $2 + 4m$ elements.
+
+Source: Kun Yi Ong and Eddie Shahril Bin Ismail, *Integer Solutions of Pell Equation in a Closed
+Rotated Square Region*, INTEGERS 25 (2025), Article A112, Corollary 2.4
+(`integers-2025-A112-cor-2-4`). -/
+public theorem pell_solutions_in_rotated_square_explicit {D : ℤ} {a : Pell.Solution₁ D}
+    (ha : Pell.IsFundamental a) (lam : ℝ) :
+    let Q : Set (ℤ × ℤ) := {p | p.1 ^ 2 - D * p.2 ^ 2 = 1 ∧ ((|p.1| + |p.2| : ℤ) : ℝ) ≤ lam}
+    let m : ℤ := ⌊(Real.log (⌊lam⌋ : ℝ) + Real.log (2 * Real.sqrt D / (1 + Real.sqrt D))) /
+      Real.log (a.x + a.y * Real.sqrt D)⌋
+    (lam < 1 → Q = ∅) ∧
+    (1 ≤ lam →
+      Q = {p | ∃ n : ℕ, (n : ℤ) ≤ m ∧ ∃ i j : ℤ, (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧
+        p = (i * (a ^ n).x, j * (a ^ n).y)} ∧
+      (Q.ncard : ℤ) = 2 + 4 * m)
+    := by
+  intro Q m
+  refine ⟨?_, fun hlam => ?_⟩
+  · intro hlt
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    rintro ⟨x, y⟩ ⟨hxy, hbox⟩
+    have hx : x ≠ 0 := (Pell.Solution₁.mk x y hxy).x_ne_zero ha.d_pos.le
+    have habs : 0 < |x| := abs_pos.mpr hx
+    have hone : (1 : ℝ) ≤ ((|x| + |y| : ℤ) : ℝ) := by
+      exact_mod_cast (show (1 : ℤ) ≤ |x| + |y| from
+        (show (1 : ℤ) ≤ |x| by omega).trans (le_add_of_nonneg_right (abs_nonneg y)))
+    exact (not_le_of_gt hlt) (hone.trans hbox)
+  have hy (n : ℕ) : 0 ≤ (a ^ n).y := by
+    cases n with
+    | zero => simp
+    | succ n => exact (Pell.Solution₁.y_pow_succ_pos ha.x_pos ha.2.1 n).le
+  have abs_mul_sign (i z : ℤ) (hi : i = 1 ∨ i = -1) : |i * z| = |z| := by
+    rcases hi with rfl | rfl <;> simp
+  have hcut (n : ℕ) (i j : ℤ) (hi : i = 1 ∨ i = -1) (hj : j = 1 ∨ j = -1) :
+      ((|i * (a ^ n).x| + |j * (a ^ n).y| : ℤ) : ℝ) ≤ lam ↔ (n : ℤ) ≤ m := by
+    rw [abs_mul_sign i _ hi, abs_mul_sign j _ hj,
+      abs_of_pos (Pell.Solution₁.x_pow_pos ha.x_pos n), abs_of_nonneg (hy n)]
+    exact pell_pow_add_le_iff ha hlam n
+  have hset : Q = {p | ∃ n : ℕ, (n : ℤ) ≤ m ∧ ∃ i j : ℤ,
+      (i = 1 ∨ i = -1) ∧ (j = 1 ∨ j = -1) ∧ p = (i * (a ^ n).x, j * (a ^ n).y)} := by
+    ext ⟨x, y⟩
+    constructor
+    · rintro ⟨hxy, hbox⟩
+      obtain ⟨n, i, j, hi, hj, rfl, rfl⟩ := (pell_solutions_eq_signed_powers ha x y).mp hxy
+      exact ⟨n, (hcut n i j hi hj).mp hbox, i, j, hi, hj, rfl⟩
+    · rintro ⟨n, hn, i, j, hi, hj, he⟩
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+      exact ⟨(pell_solutions_eq_signed_powers ha _ _).mpr ⟨n, i, j, hi, hj, rfl, rfl⟩,
+        (hcut n i j hi hj).mpr hn⟩
+  refine ⟨hset, ?_⟩
+  have hnonneg : 0 ≤ m := by
+    simpa using (pell_pow_add_le_iff ha hlam 0).mp (by simpa using hlam)
+  have hm : (m.toNat : ℤ) = m := Int.toNat_of_nonneg hnonneg
+  have hn (n : ℕ) : (n : ℤ) ≤ m ↔ n ≤ m.toNat := by
+    simpa only [hm] using (Int.ofNat_le (m := n) (n := m.toNat))
+  rw [hset]
+  simp_rw [hn]
+  rw [ncard_pell_signed_powers ha]
+  push_cast
+  rw [hm]
 
 end MetaMathlibExt

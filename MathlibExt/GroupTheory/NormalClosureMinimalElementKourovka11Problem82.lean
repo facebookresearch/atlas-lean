@@ -26,7 +26,8 @@ to the wreath product of cyclic groups of orders four and three, separates the c
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.82 (V. N.
-Remeslennikov). UnsolvedMath record UM-00700774 (`KOU-11.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00700774 (`KOU-11.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The length is the reduced word length `FreeGroup.norm`. "Minimal length in `R`" is among the
 nontrivial elements of `R` (the identity has length 0 and is `[r, 1]`), and `r ≠ 1`. Commutators

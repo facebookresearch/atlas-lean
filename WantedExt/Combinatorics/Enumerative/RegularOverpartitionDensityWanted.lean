@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Combinatorics.Enumerative.Partition.FiniteEulerProductCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularOverpartition
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityExistsGamma0LowerUnipotentTZpowDecomposition
+public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily
 
 /-!
 # Arithmetic density of ℓ-regular overpartitions (statements)
@@ -23,6 +23,9 @@ public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityEx
 Statement-only targets from Murugan P and Fathima S. N, *Arithmetic Density of Certain
 ℓ-Regular Overpartitions*. `A_ℓ(n)` is `regularOverpartitionCount ℓ n`, counted with the
 existing `Nat.Overpartition` structure.
+
+`regularOverpartition_mod_four_prime_family` is proved in
+`MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily`.
 -/
 
 namespace MetaMathlibExt
@@ -32,26 +35,8 @@ open scoped Topology
 @[expose] public section
 
 
-/--
-**Truncated generating function for $\ell$-regular overpartitions.** Let $\ell \ge 1$, $N$ and
-$n \le N$ be natural numbers, and let $A_\ell(n)$ be the number of overpartitions of $n$ with no
-part divisible by $\ell$. Then the coefficient of $X^n$ in the polynomial
-$$\prod_{1 \le k \le N,\ \ell \nmid k} \Big((1 + X^k) \sum_{i=0}^{N} X^{ki}\Big) \in \mathbb{N}[X]$$
-equals $A_\ell(n)$.
-
-This is a finite-polynomial form of the generating function
-$\sum_{n \ge 0} A_\ell(n) q^n = \prod_{k \ge 1,\ \ell \nmid k} (1 + q^k)/(1 - q^k)$: each
-geometric series is cut off at $i = N$, and only coefficients up to degree $N$ are compared.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Identity (1).
--/
-public theorem_wanted regularOverpartitionCount_eq_coeff_truncatedProduct
-    (ℓ N n : ℕ) (hℓ : 1 ≤ ℓ) (hn : n ≤ N) :
-    (∏ k ∈ (Finset.Icc 1 N).filter (fun k => ¬ ℓ ∣ k),
-      (((1 : Polynomial ℕ) + Polynomial.X ^ k) *
-        ∑ i ∈ Finset.range (N + 1), Polynomial.X ^ (k * i))).coeff n =
-      regularOverpartitionCount ℓ n
+-- `regularOverpartitionCount_eq_coeff_truncatedProduct` is re-exported by the public import
+-- of `MathlibExt.Combinatorics.Enumerative.Partition.RegularOverpartition`.
 
 /--
 **$p$-regular overpartitions are almost always divisible by $2^j$.** Let $p$ be an odd prime,
@@ -135,31 +120,6 @@ public theorem_wanted regularOverpartition_three_mul_two_power_many_primes
             (regularOverpartitionCount (3 * 2 ^ α)
               ((∏ i, ps i) * n / 24))
             0
-
-/--
-**$\ell$-regular overpartitions vanish modulo $4$ along families of primes.** For a natural
-number $\ell$, let $A_\ell(m)$ be the number of overpartitions of $m$ with no part divisible by
-$\ell$. Let $\ell \equiv 3 \pmod 4$, let $k$, $n$ and $j$ be natural numbers, and let
-$p_1, \dots, p_{k+1}$ be primes, not necessarily distinct, each greater than $2$ and congruent
-to $3$ modulo $4$. If $j \not\equiv 0 \pmod{p_{k+1}}$, then
-$$A_\ell\big(p_1^2 \cdots p_k^2 \, p_{k+1} \, (p_{k+1}(4n + 1) + 4j)\big) \equiv 0 \pmod 4.$$
-
-The paper takes $j$ to be an integer; here $j$ is a natural number.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Theorem 5.
--/
-public theorem_wanted regularOverpartition_mod_four_prime_family
-    (ℓ n k j : ℕ) (hℓ : Nat.ModEq 4 ℓ 3)
-    (ps : Fin (k + 1) → ℕ)
-    (hps : ∀ i, (ps i).Prime ∧ 2 < ps i ∧ Nat.ModEq 4 (ps i) 3)
-    (hj : ¬ Nat.ModEq (ps (Fin.last k)) j 0) :
-    Nat.ModEq 4
-      (regularOverpartitionCount ℓ
-        ((∏ i : Fin k, (ps i.castSucc) ^ 2) *
-          ps (Fin.last k) *
-          (ps (Fin.last k) * (4 * n + 1) + 4 * j)))
-      0
 
 /--
 **$\ell$-regular overpartitions vanish modulo $4$ along powers of one prime.** For a natural

@@ -35,31 +35,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-open Classical in
-/-- **Limiting frequencies in throwback sequences.** Let $X = (x_0, x_1, \dots)$ be a sequence of
-pairwise distinct positive integers with throwback sequence $T(X) = (t_0, t_1, \dots)$, and for a
-natural number $w$ let $\sigma(w)$ be the number of indices $i$ with $x_i < w$. Then for every
-index $j$, writing $x = x_j$, the number of $k < N$ with $t_k = x$, divided by $N$, converges as
-$N \to \infty$ to
-$$f(x) = \frac{1}{x - \sigma(x) + 1} \prod_{w} \frac{w - \sigma(w)}{w - \sigma(w) + 1},$$
-where the product runs over the values $w < x$ taken by $X$.
-
-For a term $w$ of $X$, $\sigma(w)$ is the index of $w$ in the increasing rearrangement of $X$.
-
-Source: Jesiah Darnell and Benjamin F. Dribus, *Throwback Sequences of Positive Integers*,
-Journal of Integer Sequences 28 (2025), Article 25.5.1, Theorem 4 (`jis-2025-25.5.1-thm-4`). -/
-public theorem_wanted throwbackSequence_limiting_frequency (X : ℕ → ℕ) (hX : ∀ n, 0 < X n)
-    (hinj : Function.Injective X) (j : ℕ) :
-    Filter.Tendsto
-      (fun N : ℕ =>
-        ((((Finset.range N).filter fun k => throwbackSequence X k = X j).card : ℕ) : ℝ) / N)
-      Filter.atTop
-      (nhds (1 / ((X j : ℝ) - Set.ncard {i | X i < X j} + 1) *
-        ∏ w ∈ Finset.range (X j),
-          if w ∈ Set.range X then
-            ((w : ℝ) - Set.ncard {i | X i < w}) / ((w : ℝ) - Set.ncard {i | X i < w} + 1)
-          else 1))
-
 /-- **Minimal complete blocks of partial placements match configurations.** Let
 $X = (x_0, x_1, \dots)$ be a strictly increasing sequence of positive integers, let $\tau$ be
 the throwback, let $n \ge 0$, and write $P_n(X)_z$ for the entry, possibly empty, of the

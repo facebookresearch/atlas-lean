@@ -57,6 +57,8 @@
 - [Well-formed instances of INDEPENDENT SET ON TRIANGLE-FREE GRAPHS](well-formed-11.md)
 - [Feasible independent set instances](triangle-free-independent-set-feasible.md)
 - [INDEPENDENT SET ON TRIANGLE-FREE GRAPHS as a decision problem](triangle-free-independent-set-dec.md)
+- [INDEPENDENT SET belongs to NP on triangle-free graphs](triangle-free-independent-set-mem-np.md)
+- [INDEPENDENT SET reduces to INDEPENDENT SET on triangle-free graphs](ind-set-dec-poly-many-one-red-triangle-f.md)
 - [INDEPENDENT SET ON TRIANGLE-FREE GRAPHS is NP-complete](triangle-free-independent-set-np-complet.md)
 - [Instances of INDEPENDENT SET IN UNIT DISK GRAPHS](unit-disk-independent-set-instance.md)
 - [Feasible instances of INDEPENDENT SET IN UNIT DISK GRAPHS](unit-disk-independent-set-feasible.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SidonSubsetBoundedRepresentationsErdosProblem772Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9c7a712ba05ee166369168acc017e8a87e0cc6ecc5e51b3788d38a6265e5eec", "rationale": "Replace the wanted declaration sidonSubsetBeyondSqrt_holds with a public re-export of its proof, leaving the definitions and the second question unchanged. Also: Move sidonSubsetBeyondSqrt unchanged alongside its proof and publicly re-export both. Also: Re-export sidonSubsetPowerGain and its proof through the existing public import. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a366f64cb9f9bc802479705f49b279a413f59a35ac2a6c1e8653dda5ec64b7c0"}
+  ]
+}

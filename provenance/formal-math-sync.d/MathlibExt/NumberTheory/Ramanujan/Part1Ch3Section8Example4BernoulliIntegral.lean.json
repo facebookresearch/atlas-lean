@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Section8Example4BernoulliIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d662ab77ee28083ad74e3747342ca997012473f58bfadb700054f49e1d791d2b", "rationale": "Record the ATLAS-side changes already merged in fcda62f6077471d6f7053cb66bd425e68e5e5ca9 (Merge pull request #1930 from Deicyde/quality/mathlib-dups-numbertheory); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "685c3cd3d5e8a65fc94db9e6987723669c188bf50d093334bfaf917a98cf9a39"}
+  ]
+}

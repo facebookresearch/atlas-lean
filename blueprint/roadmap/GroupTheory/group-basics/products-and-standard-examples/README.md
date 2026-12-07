@@ -1,10 +1,11 @@
 # Direct products and standard examples
 
-Direct products of groups and their internal recognition, and the order of the dihedral groups. The dicyclic (quaternion) and Klein four-groups are Mathlib definitions, linked below.
+Direct products of groups and their internal recognition, and the dihedral groups. The dicyclic (quaternion) and Klein four-groups are Mathlib definitions, linked below.
 
 - [Direct product of two groups](direct-product-of-groups.md)
 - [Recognition of a group as the direct product of two normal subgroups](internal-direct-product-criterion.md)
 - [Elements of two normal subgroups with trivial intersection commute](commuting-elements-of-disjoint-normal-subgroups.md)
+- [Dihedral group](dihedral-group.md)
 
 ## In Mathlib
 

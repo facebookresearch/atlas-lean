@@ -37,8 +37,8 @@ fresh-variable counter, `e` has a monotype in `Γ` exactly when W succeeds on `�
 substitution `s` that some substitution restores. Some substitution restores `Γ` after `s`
 exactly when `s` sends the free type variables of `Γ` injectively to type variables, a decidable
 condition; that equivalence is not formalized here. The existence of principal type schemes in
-an unchanged context is recorded as a wanted theorem in
-`WantedExt.ComputerScience.HindleyMilnerPrincipalSchemesWanted`.
+an unchanged context is proved as `exists_isPrincipalScheme` in
+`CSLibExt.Languages.LambdaCalculus.HindleyMilner.PrincipalSchemesExistence`.
 
 ## Main definitions
 

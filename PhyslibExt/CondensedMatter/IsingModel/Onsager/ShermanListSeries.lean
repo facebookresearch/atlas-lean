@@ -59,51 +59,35 @@ private lemma summable_mul_prod {K : Type*} [RCLike K]
     Summable (fun z : alpha × beta => f z.1 * g z.2) :=
   summable_mul_of_summable_norm hf.norm hg.norm
 
-lemma ons_summable_tupleProd {K : Type*} [RCLike K]
+/-- For a type `K` with `[RCLike K]` and a summable `wt : alpha → K`, the family
+`p ↦ ∏ i, wt (p i)` over tuples `p : Fin k → alpha` has sum
+`(∑' a, wt a) ^ k`. -/
+private lemma hasSum_tupleProd {K : Type*} [RCLike K]
     {alpha : Type*} (wt : alpha → K)
     (hwt : Summable wt) (k : ℕ) :
-    Summable (fun p : Fin k → alpha => ∏ i, wt (p i)) := by
+    HasSum (fun p : Fin k → alpha => ∏ i, wt (p i)) ((∑' a, wt a) ^ k) := by
   induction k with
   | zero =>
-      let : Finite (Fin 0 → alpha) := Finite.of_subsingleton
-      let : Fintype (Fin 0 → alpha) := Fintype.ofFinite _
-      exact (hasSum_fintype _).summable
+      simp
   | succ k ih =>
       let split : (Fin (k + 1) → alpha) ≃ alpha × (Fin k → alpha) :=
         (Fin.consEquiv (fun _ : Fin (k + 1) => alpha)).symm
-      have hp := summable_mul_prod hwt ih
-      have hs := (split.summable_iff).mpr hp
-      simpa [split, Fin.prod_univ_succ, Function.comp_def, Fin.tail] using hs
+      have hs := summable_mul_prod hwt ih.summable
+      have hp := hwt.hasSum.mul ih hs
+      rw [← split.hasSum_iff, ← pow_succ'] at hp
+      simpa [split, Fin.prod_univ_succ, Function.comp_def, Fin.tail] using hp
+
+lemma ons_summable_tupleProd {K : Type*} [RCLike K]
+    {alpha : Type*} (wt : alpha → K)
+    (hwt : Summable wt) (k : ℕ) :
+    Summable (fun p : Fin k → alpha => ∏ i, wt (p i)) :=
+  (hasSum_tupleProd wt hwt k).summable
 
 lemma ons_tsum_tupleProd_eq_pow {K : Type*} [RCLike K]
     {alpha : Type*} (wt : alpha → K)
     (hwt : Summable wt) (k : ℕ) :
-    (∑' p : Fin k → alpha, ∏ i, wt (p i)) = (∑' a, wt a) ^ k := by
-  induction k with
-  | zero =>
-      let : Finite (Fin 0 → alpha) := Finite.of_subsingleton
-      let : Fintype (Fin 0 → alpha) := Fintype.ofFinite _
-      simp [tsum_fintype]
-  | succ k ih =>
-      let split : (Fin (k + 1) → alpha) ≃ alpha × (Fin k → alpha) :=
-        (Fin.consEquiv (fun _ : Fin (k + 1) => alpha)).symm
-      let f : alpha × (Fin k → alpha) → K :=
-        fun z => wt z.1 * ∏ i, wt (z.2 i)
-      have hfun : (fun p : Fin (k + 1) → alpha => ∏ i, wt (p i)) = f ∘ split := by
-        funext p
-        simp only [f, split, Function.comp_apply, Fin.consEquiv_symm_apply,
-          Fin.prod_univ_succ]
-        congr 1
-      rw [hfun]
-      calc
-        (∑' p : Fin (k + 1) → alpha, (f ∘ split) p) = ∑' z, f z :=
-          split.tsum_eq f
-        _ = (∑' a, wt a) * (∑' p : Fin k → alpha, ∏ i, wt (p i)) := by
-          rw [(summable_mul_prod hwt (ons_summable_tupleProd wt hwt k)).tsum_prod]
-          simp only
-          simp_rw [tsum_mul_left]
-          rw [tsum_mul_right]
-        _ = (∑' a, wt a) ^ (k + 1) := by rw [ih, pow_succ, mul_comm]
+    (∑' p : Fin k → alpha, ∏ i, wt (p i)) = (∑' a, wt a) ^ k :=
+  (hasSum_tupleProd wt hwt k).tsum_eq
 
 /-! ## B. The list series -/
 

@@ -110,12 +110,15 @@ lemma ons_edgeSubgraph_le (F : Finset (Sym2 V))
 
 /-! ## B. Cycle decomposition -/
 
+/-- An even subgraph of `G` is a subset of the edge set of `G`. -/
+private lemma ons_subset_of_mem_evenSubgraphs {F : Finset (Sym2 V)}
+    (hF : F ∈ evenSubgraphs G) : F ⊆ G.edgeFinset :=
+  Finset.mem_powerset.mp (Finset.mem_filter.mp hF).1
+
 lemma ons_isCycles_of_trivalent_even (hdeg : ∀ v, G.degree v ≤ 3)
     (F : Finset (Sym2 V)) (hF : F ∈ evenSubgraphs G) :
     (ons_edgeSubgraph F).IsCycles := by
-  have hdata := hF
-  rw [evenSubgraphs, Finset.mem_filter, Finset.mem_powerset] at hdata
-  have hFsub : F ⊆ G.edgeFinset := hdata.1
+  have hFsub : F ⊆ G.edgeFinset := ons_subset_of_mem_evenSubgraphs G hF
   intro v hv
   have hinc := ons_incCount_eq_edgeSubgraph_degree G F hFsub v
   have hpos : 0 < (ons_edgeSubgraph F).degree v :=
@@ -123,15 +126,9 @@ lemma ons_isCycles_of_trivalent_even (hdeg : ∀ v, G.degree v ≤ 3)
   have hle : incCount F v ≤ 3 := by
     rw [hinc]
     exact (SimpleGraph.degree_le_of_le (ons_edgeSubgraph_le G F hFsub)).trans (hdeg v)
-  obtain ⟨r, hr⟩ := hdata.2 v
-  have htwo : incCount F v = 2 := by omega
-  calc
-    ((ons_edgeSubgraph F).neighborSet v).ncard =
-        (ons_edgeSubgraph F).degree v := by
-        rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
-        exact SimpleGraph.card_neighborSet_eq_degree (ons_edgeSubgraph F) v
-    _ = incCount F v := hinc.symm
-    _ = 2 := htwo
+  obtain ⟨r, hr⟩ := (Finset.mem_filter.mp hF).2 v
+  rw [SimpleGraph.ncard_neighborSet, ← hinc]
+  omega
 
 lemma ons_trivalent_even_component_cycle (hdeg : ∀ v, G.degree v ≤ 3)
     (F : Finset (Sym2 V)) (hF : F ∈ evenSubgraphs G)
@@ -142,37 +139,33 @@ lemma ons_trivalent_even_component_cycle (hdeg : ∀ v, G.degree v ≤ 3)
   exact SimpleGraph.IsCycles.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
     (ons_isCycles_of_trivalent_even G hdeg F hF) hv hn
 
+/-- For `F ⊆ G.edgeFinset`, the edges of a walk in the spanned subgraph `ons_edgeSubgraph F`,
+viewed as a walk in `G`, lie in `F`. -/
+private lemma ons_mapLe_edges_subset (F : Finset (Sym2 V)) (hFsub : F ⊆ G.edgeFinset)
+    {u w : V} (q : (ons_edgeSubgraph F).Walk u w) :
+    (q.mapLe (ons_edgeSubgraph_le G F hFsub)).edges.toFinset ⊆ F := by
+  intro e he
+  rw [q.edges_mapLe_eq_edges, List.mem_toFinset] at he
+  have heH : e ∈ (ons_edgeSubgraph F).edgeSet := q.edges_subset_edgeSet he
+  rw [ons_edgeSubgraph_edgeSet G F hFsub] at heH
+  exact heH
+
 lemma ons_trivalent_even_exists_cycle (hdeg : ∀ v, G.degree v ≤ 3)
     (F : Finset (Sym2 V)) (hF : F ∈ evenSubgraphs G) (hne : F.Nonempty) :
     ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.edges.toFinset ⊆ F := by
   obtain ⟨e, heF⟩ := hne
   obtain ⟨a, b⟩ := e
-  have hFsub : F ⊆ G.edgeFinset := by
-    have h := hF
-    rw [evenSubgraphs, Finset.mem_filter, Finset.mem_powerset] at h
-    exact h.1
+  have hFsub : F ⊆ G.edgeFinset := ons_subset_of_mem_evenSubgraphs G hF
   have habH : (ons_edgeSubgraph F).Adj a b := by
-    rw [ons_edgeSubgraph, SimpleGraph.fromEdgeSet_adj]
-    refine ⟨heF, ?_⟩
-    intro hab
-    subst b
-    have hdiag : s(a, a) ∈ Sym2.diagSet := by simp [Sym2.mem_diagSet]
-    exact (Set.disjoint_left.mp (ons_evenSubgraph_disjoint_diag G F hFsub)) heF hdiag
+    rw [← SimpleGraph.mem_edgeSet, ons_edgeSubgraph_edgeSet G F hFsub]
+    exact heF
   let c := (ons_edgeSubgraph F).connectedComponentMk a
   obtain ⟨q, hqcycle, _⟩ := ons_trivalent_even_component_cycle G hdeg F hF c
     (by rfl) ⟨b, habH⟩
   let p : G.Walk a a := q.mapLe (ons_edgeSubgraph_le G F hFsub)
   refine ⟨a, p, ?_, ?_⟩
   · simpa [p] using hqcycle.mapLe (ons_edgeSubgraph_le G F hFsub)
-  · intro e he
-    have heq : e ∈ q.edges.toFinset := by
-      rw [show p.edges = q.edges from q.edges_mapLe_eq_edges
-        (ons_edgeSubgraph_le G F hFsub)] at he
-      exact he
-    have heH : e ∈ (ons_edgeSubgraph F).edgeSet :=
-      q.edges_subset_edgeSet (List.mem_toFinset.mp heq)
-    rw [ons_edgeSubgraph_edgeSet G F hFsub] at heH
-    exact heH
+  · exact ons_mapLe_edges_subset G F hFsub q
 
 lemma ons_cycle_edges_evenSubgraph {v : V} (p : G.Walk v v)
     (hp : p.IsCycle) :
@@ -205,12 +198,8 @@ lemma ons_cycle_edges_evenSubgraph {v : V} (p : G.Walk v v)
   rw [ons_incCount_eq_edgeSubgraph_degree G F hFsub w]
   by_cases hn : ((ons_edgeSubgraph F).neighborSet w).Nonempty
   · have hcard : (ons_edgeSubgraph F).degree w = 2 := by
-      calc
-        (ons_edgeSubgraph F).degree w =
-            ((ons_edgeSubgraph F).neighborSet w).ncard := by
-          rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card,
-            SimpleGraph.card_neighborSet_eq_degree]
-        _ = 2 := hcyc hn
+      rw [← SimpleGraph.ncard_neighborSet]
+      exact hcyc hn
     rw [hcard]
     exact even_two
   · have hzero : (ons_edgeSubgraph F).degree w = 0 := by
@@ -232,9 +221,7 @@ lemma ons_trivalent_even_cycle_decomposition (hdeg : ∀ v, G.degree v ≤ 3)
         (fun i => (p i).toSubgraph.verts) := by
   classical
   let H := ons_edgeSubgraph F
-  have hdata := hF
-  rw [evenSubgraphs, Finset.mem_filter, Finset.mem_powerset] at hdata
-  have hFsub : F ⊆ G.edgeFinset := hdata.1
+  have hFsub : F ⊆ G.edgeFinset := ons_subset_of_mem_evenSubgraphs G hF
   have hHG : H ≤ G := by simpa [H] using ons_edgeSubgraph_le G F hFsub
   have hcyc : H.IsCycles := by
     simpa [H] using ons_isCycles_of_trivalent_even G hdeg F hF
@@ -250,6 +237,19 @@ lemma ons_trivalent_even_cycle_decomposition (hdeg : ∀ v, G.degree v ≤ 3)
       (hbase c).1 (hbase c).2
   choose q hq using hex
   let p : (c : ι) → G.Walk (base c) (base c) := fun c => (q c).mapLe hHG
+  -- a vertex of the cycle `p c` lies in the component `c`
+  have hsupp : ∀ (c : ι) (v : V), v ∈ (p c).support → v ∈ c.1.supp := by
+    intro c v hv
+    rw [(q c).support_mapLe_eq_support hHG, ← SimpleGraph.Walk.mem_verts_toSubgraph,
+      (hq c).2] at hv
+    exact hv
+  have hvert : ∀ c d : ι, c ≠ d → Disjoint (p c).toSubgraph.verts (p d).toSubgraph.verts := by
+    intro c d hcd
+    rw [Set.disjoint_left]
+    intro v hvc hvd
+    rw [SimpleGraph.Walk.mem_verts_toSubgraph] at hvc hvd
+    exact hcd (Subtype.ext
+      (ConnectedComponent.eq_of_common_vertex (hsupp c v hvc) (hsupp d v hvd)))
   refine ⟨ι, inferInstance, inferInstance, base, p, ?_, ?_, ?_, ?_⟩
   · intro c
     simpa [p] using (hq c).1.mapLe hHG
@@ -279,56 +279,18 @@ lemma ons_trivalent_even_cycle_decomposition (hdeg : ∀ v, G.degree v ≤ 3)
     · intro he
       rw [Finset.mem_biUnion] at he
       obtain ⟨c, _, hec⟩ := he
-      have heq : e ∈ (q c).edges.toFinset := by
-        simpa only [p, (q c).edges_mapLe_eq_edges hHG] using hec
-      have heH : e ∈ H.edgeSet :=
-        (q c).edges_subset_edgeSet (List.mem_toFinset.mp heq)
-      rw [show H.edgeSet = (F : Set (Sym2 V)) by
-        simpa [H] using ons_edgeSubgraph_edgeSet G F hFsub] at heH
-      exact heH
+      exact ons_mapLe_edges_subset G F hFsub (q c) hec
   · intro c _ d _ hcd
     change Disjoint (p c).edges.toFinset (p d).edges.toFinset
     rw [Finset.disjoint_left]
     intro e hec hed
-    have hecq : e ∈ (q c).edges.toFinset := by
-      simpa only [p, (q c).edges_mapLe_eq_edges hHG] using hec
-    have hedq : e ∈ (q d).edges.toFinset := by
-      simpa only [p, (q d).edges_mapLe_eq_edges hHG] using hed
     obtain ⟨a, b⟩ := e
-    have haC : a ∈ c.1.supp := by
-      rw [← (hq c).2, SimpleGraph.Walk.mem_verts_toSubgraph]
-      exact (q c).fst_mem_support_of_mem_edges (List.mem_toFinset.mp hecq)
-    have haD : a ∈ d.1.supp := by
-      rw [← (hq d).2, SimpleGraph.Walk.mem_verts_toSubgraph]
-      exact (q d).fst_mem_support_of_mem_edges (List.mem_toFinset.mp hedq)
-    have hcomp : c.1 = d.1 := by
-      have hc := (c.1.mem_supp_iff a).mp haC
-      have hd := (d.1.mem_supp_iff a).mp haD
-      exact hc.symm.trans hd
-    apply hcd
-    exact Subtype.ext hcomp
+    have hac := (p c).fst_mem_support_of_mem_edges (List.mem_toFinset.mp hec)
+    have had := (p d).fst_mem_support_of_mem_edges (List.mem_toFinset.mp hed)
+    rw [← SimpleGraph.Walk.mem_verts_toSubgraph] at hac had
+    exact Set.disjoint_left.mp (hvert c d hcd) hac had
   · intro c _ d _ hcd
-    change Disjoint (p c).toSubgraph.verts (p d).toSubgraph.verts
-    rw [Set.disjoint_left]
-    intro v hvc hvd
-    have hvcq : v ∈ (q c).toSubgraph.verts := by
-      rw [SimpleGraph.Walk.mem_verts_toSubgraph] at hvc ⊢
-      change v ∈ ((q c).mapLe hHG).support at hvc
-      rw [(q c).support_mapLe_eq_support] at hvc
-      exact hvc
-    have hvdq : v ∈ (q d).toSubgraph.verts := by
-      rw [SimpleGraph.Walk.mem_verts_toSubgraph] at hvd ⊢
-      change v ∈ ((q d).mapLe hHG).support at hvd
-      rw [(q d).support_mapLe_eq_support] at hvd
-      exact hvd
-    have hvC : v ∈ c.1.supp := by simpa only [(hq c).2] using hvcq
-    have hvD : v ∈ d.1.supp := by simpa only [(hq d).2] using hvdq
-    have hcomp : c.1 = d.1 := by
-      have hc := (c.1.mem_supp_iff v).mp hvC
-      have hd := (d.1.mem_supp_iff v).mp hvD
-      exact hc.symm.trans hd
-    apply hcd
-    exact Subtype.ext hcomp
+    exact hvert c d hcd
 
 end
 

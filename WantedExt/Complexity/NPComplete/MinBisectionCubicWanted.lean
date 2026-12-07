@@ -20,6 +20,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [ND17] MINIMUM CUT INTO BOUNDED 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -60,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
@@ -86,12 +85,18 @@ noncomputable def minBisectionCubicDec :
   | some i => decide (WellFormed i ∧ MinBisectionFeasible i)
   | none => false
 
-/-- **MINIMUM BISECTION on 3-regular graphs is NP-complete.** Source: Bui, Chaudhuri, Leighton
-and Sipser (1987), as recorded by Lichev and Mitsche (2023); Garey and Johnson (1979), [ND17]. -/
-public theorem_wanted minBisectionCubic_npComplete :
-    minBisectionCubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minBisectionCubicDec
+/-- **MINIMUM BISECTION on 3-regular graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted minBisectionCubic_mem_NP :
+    minBisectionCubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM BISECTION on 3-regular graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Bui, Chaudhuri, Leighton and Sipser (1987), as recorded by
+Lichev and Mitsche (2023); Garey and Johnson (1979), [ND17]. -/
+public theorem_wanted satDec_polyManyOneRed_minBisectionCubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minBisectionCubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinBisectionCubic

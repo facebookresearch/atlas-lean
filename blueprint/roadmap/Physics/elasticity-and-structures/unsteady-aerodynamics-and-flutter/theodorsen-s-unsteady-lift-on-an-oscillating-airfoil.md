@@ -8,7 +8,7 @@ amplitude
 
 $$\bar L = \pi\rho b^2\big(-\omega^2\bar h + i\omega U\bar\alpha + ab\,\omega^2\bar\alpha\big) + 2\pi\rho U b\,C(k)\Big[i\omega\bar h + U\bar\alpha + i\omega b\big(\tfrac12 - a\big)\bar\alpha\Big],$$
 
-with $h$ positive downward and Theodorsen's function $C(k) = H_1^{(2)}(k)/\big(H_1^{(2)}(k) + i H_0^{(2)}(k)\big)$, where $H_n^{(2)}$ are Hankel
+with $h$ positive downward, $\alpha$ positive nose-up (the source's clockwise sense, with the wind to the right), and $L$ positive upward, that is $L = -P$ for the source's vertical force $P$, which is positive downward like $h$; Theodorsen's function is $C(k) = H_1^{(2)}(k)/\big(H_1^{(2)}(k) + i H_0^{(2)}(k)\big)$, where $H_n^{(2)}$ are Hankel
 functions of the second kind.
 
 ## Expansion
@@ -19,5 +19,5 @@ section, strip theory and nonlinear limit cycles are separate nodes.
 
 ## Sources
 
-- T. Theodorsen, General theory of aerodynamic instability and the mechanism of flutter, NACA Report 496, 1935.
+- T. Theodorsen, General theory of aerodynamic instability and the mechanism of flutter, NACA Report 496, 1935, [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/19930090935): the sign conventions for $h$, the angles and the wind direction on pp. 4–5, $C(k)$ in Hankel functions in the footnote on p. 8, and the total force $P$ and the vertical-force equation of motion, in which $P$ acts in the sense of $h$, on p. 9.
 - T. H. G. Megson, *Aircraft Structures for Engineering Students*, 5th edition, Butterworth-Heinemann, 2012, for elementary aeroelasticity.

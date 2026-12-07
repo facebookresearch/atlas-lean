@@ -78,17 +78,22 @@ LEAN = [
     "DomainsTest/Biology/X.lean",
     "provenance/formal-math-sync.json",
     "provenance/formal-math-sync.d/MathlibExt/Algebra.json",
+    "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
     "scripts/import_optimizer test_*.py",
     "scripts test_quality_eval.py",
     "scripts test_quality_review.py",
+    "scripts test_llm_metrics_tau_ceti.py",
+    "scripts test_llm_metrics_statement_quality.py",
     "scripts test_audit_parallel.py",
     "scripts test_formal_math_sync.py",
+    "scripts test_remerge_bookkeeping.py",
     "scripts test_public_references.py",
     "scripts test_public_reference_workflow.py",
     "scripts test_bump_cache_workflow.py",
+    "scripts test_pipeline_health.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]

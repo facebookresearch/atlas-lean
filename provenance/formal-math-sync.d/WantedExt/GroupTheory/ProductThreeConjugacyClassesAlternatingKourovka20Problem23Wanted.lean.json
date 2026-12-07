@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProductThreeConjugacyClassesAlternatingKourovka20Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "812da4fbfd2d8eed04cf0ec76a2824a3d6d874eb71838cd608e7b57cd039eb0d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1d0f95b47108a770134e35d4638c0c2faae5c4a73e8f366a94e3f7fa2fc03ab7"}
+  ]
+}

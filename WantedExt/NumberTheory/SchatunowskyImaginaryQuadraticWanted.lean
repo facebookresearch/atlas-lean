@@ -17,7 +17,9 @@ public import Mathlib.RingTheory.Norm.Basic
 public import Mathlib.NumberTheory.NumberField.ClassNumber
 public import Mathlib.Data.Nat.Nth
 public import MathlibExt.NumberTheory.Schatunowsky
+public import MathlibExt.NumberTheory.SchatunowskyGaussian
 public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
+public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm
 
 /-!
 # Bertrand postulates and Schatunowsky-type theorems in ℕ and Gaussian and Eisenstein integers
@@ -25,7 +27,9 @@ public import MathlibExt.NumberTheory.SchatunowskyImaginaryQuadratic
 Statement-only targets from Hirofumi Nakai, Ken Sasaki and Konoka Yoshida,
 *Schatunowsky-type Theorems for Imaginary Quadratic Integer Rings of Class Number One*,
 INTEGERS 26 (2026), Article A110. The Eisenstein integers are the ring of integers of
-`CyclotomicField 3 ℚ`, with the field norm `Algebra.norm ℚ`.
+`CyclotomicField 3 ℚ`, with the field norm `Algebra.norm ℚ`. The theorem
+`exists_quadPrimeNorm_pow_lt_quadPrimorialNorm` is proved in
+`MathlibExt.NumberTheory.SchatunowskyImaginaryQuadraticExistsQuadPrimeNormPowLtQuadPrimorialNorm`.
 
 For the paper's Sections 3-5 an imaginary quadratic field is a number field `K` with
 `Module.finrank ℚ K = 2` and `IsTotallyComplex K`; "`m` is one of the integers of Proposition 1"
@@ -72,33 +76,6 @@ public theorem_wanted eisenstein_exists_prime_norm_between
       Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
       Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
 
-/-- **Iwata's generalization of Schatunowsky's theorem.** For every natural number $\ell$, there
-are only finitely many natural numbers $a$ such that every natural number $b$ with $1 < b < a$
-and $\gcd(a, b) = 1$ satisfies $\Omega(b) \le \ell$, where $\Omega(b)$ is the number of prime
-factors of $b$ counted with multiplicity.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 2,
-quoting Iwata (`integers-2026-A110-thm-2`). `ℓ = 0` is included (trivially finite). -/
-public theorem_wanted nat_iwata_finite (ℓ : ℕ) :
-    {a : ℕ | ∀ b : ℕ, 1 < b → b < a → Nat.Coprime a b →
-      ArithmeticFunction.cardFactors b ≤ ℓ}.Finite
-
-/-- **Dalezman's Schatunowsky theorem for the Gaussian integers.** Let $N(a + bi) = a^2 + b^2$ be
-the norm on the Gaussian integers $\mathbb{Z}[i]$, and let $S$ be the set of
-$\alpha \in \mathbb{Z}[i]$ such that every $\beta \in \mathbb{Z}[i]$ coprime to $\alpha$ with
-$1 < N(\beta) < N(\alpha)$ is a Gaussian prime. Then $5 + 5i \in S$, every element of $S$ has
-norm at most $50$, and every element of $S$ of norm $50$ is an associate of $5 + 5i$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Theorem 3,
-quoting Dalezman (`integers-2026-A110-thm-3`). -/
-public theorem_wanted gaussianInt_schatunowsky_max_norm_five_add_five_i :
-    let S : Set GaussianInt :=
-      {α | ∀ β : GaussianInt, 1 < β.norm → β.norm < α.norm → IsCoprime α β → Prime β}
-    (⟨5, 5⟩ : GaussianInt) ∈ S ∧ (∀ α ∈ S, α.norm ≤ 50) ∧
-      ∀ α ∈ S, α.norm = 50 → Associated α ⟨5, 5⟩
-
 
 /-- **Unit groups of imaginary quadratic fields.** Let $K$ be an imaginary quadratic field with
 discriminant $d_K$. The unit group of its ring of integers $\mathcal{O}_K$ is cyclic, of order
@@ -138,21 +115,6 @@ public theorem_wanted tendsto_quadPrimeNorm_succ_div {K : Type*} [Field K] [Numb
         Filter.atTop (nhds 1) ∧
       Filter.Tendsto (fun n : ℕ => (quadPrimeNorm K (n + 2) : ℝ) / quadPrimeNorm K (n + 1))
         Filter.atTop (nhds 1)
-
-/-- **Prime norm powers eventually fall below the quadratic primorial.** Let $K$ be an imaginary
-quadratic field. Put $N(\pi_0) = 1$ and, for $n \ge 1$, let $N(\pi_n)$ be the $n$-th smallest
-number that is the norm of a nonzero prime ideal of $\mathcal{O}_K$; let $N(\pi_n\#)$ be the
-product of the norms of the nonzero prime ideals of $\mathcal{O}_K$ of norm at most $N(\pi_n)$.
-For every natural number $\ell$ there is $n_0$ such that $N(\pi_{n+1})^{\ell+1} < N(\pi_n\#)$
-for all $n \ge n_0$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Proposition 4
-(`integers-2026-A110-prop-4`). -/
-public theorem_wanted exists_quadPrimeNorm_pow_lt_quadPrimorialNorm {K : Type*} [Field K]
-    [NumberField K]
-    (hK : Module.finrank ℚ K = 2) [IsTotallyComplex K] (ℓ : ℕ) :
-    ∃ n₀ : ℕ, ∀ n ≥ n₀, quadPrimeNorm K (n + 1) ^ (ℓ + 1) < quadPrimorialNorm K n
 
 /-- **Explicit primorial thresholds for the Gaussian integers.** Let $K$ be a number field of
 discriminant $-4$ (so $K \cong \mathbb{Q}(i)$). Put $N(\pi_0) = 1$ and, for $n \ge 1$, let

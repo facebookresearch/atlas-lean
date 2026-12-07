@@ -99,4 +99,16 @@ example : ⌊(29 : ℝ) * β⌋ = 41 := by
   rw [fourDigitBlock_input, hOut] at h
   exact_mod_cast h
 
+-- At the boundary between places, 29 is 1 + 4·7, while 30 is one copy of the next place.
+example : (∑ k ∈ range 4, (fourDigitBlock k : ℤ) * inputWeight k) < inputWeight 4 ∧
+    inputWeight 4 = 30 ∧ fourDigitBlock 2 = 0 ∧ fourDigitBlock 4 = 0 := by decide
+
+-- Apply the representation theorem and retain the finite-support and neighbor conclusions.
+example : ∃ (n : ℕ) (a : ℕ → ℕ), inputWeight n ≤ (29 : ℤ) ∧ (29 : ℤ) < inputWeight (n + 1) ∧
+    (29 : ℤ) = ∑ k ∈ range (n + 1), (a k : ℕ) * inputWeight k ∧ (∀ k, n < k → a k = 0) ∧
+    ∀ k, a k = 4 → a (k - 1) = 0 ∧ a (k + 1) = 0 := by
+  obtain ⟨n, a, hlo, hhi, hsum, htail, _, _, _, hfour, _⟩ :=
+    exists_mixed_bronze_representation inputWeight (fun _ => rfl) (t := 29) (by decide)
+  exact ⟨n, a, hlo, hhi, hsum, htail, fun k hk => ⟨(hfour k hk).1, (hfour k hk).2.1⟩⟩
+
 end MathlibExtTest.NumberTheory.OlympicGamesNumerationFloorGreedyMixedBronze

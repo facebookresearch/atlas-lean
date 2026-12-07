@@ -259,12 +259,52 @@ example : ¬ Formula.Satisfies snapshot sensor (.vertical (.claim .ego) (.reserv
     exact heq ▸ hbMem
   exact (by decide : ¬ (1 : Lane 2) < 0) (ordered 1 ha' 0 hb')
 
-example : Satisfiable sensor (.vertical (.reserve .ego) (.claim .ego) : Formula 2 []) :=
-  ⟨snapshot, twoLanes, emptyAssignment, reserveBelowClaim⟩
+example : Satisfiable (.vertical (.reserve .ego) (.claim .ego) : Formula 2 []) :=
+  ⟨sensor, snapshot, twoLanes, emptyAssignment, reserveBelowClaim⟩
 
-example : ¬ Satisfiable sensor (.bot : Formula 2 []) := by
-  rintro ⟨_, _, _, h⟩
+example : ¬ Satisfiable (.bot : Formula 2 []) := by
+  rintro ⟨_, _, _, _, h⟩
   exact h
+
+-- Reservation and length two, written using the formula's implication and falsity basis.
+private def reserveLengthTwo : Formula 2 [] :=
+  .imp (.imp (.reserve .ego) (.imp (exactLength 2) .bot)) .bot
+
+example : Satisfiable reserveLengthTwo := by
+  refine ⟨sensor, snapshot, lowerView, emptyAssignment, ?_⟩
+  intro h
+  apply h
+  · change lowerView.Reserved snapshot sensor 0
+    refine ⟨by decide, by norm_num [lowerView, oneLane], by decide, ?_⟩
+    change Set.Icc (0 : ℝ) 2 = Set.Icc 0 (0 + 2) ∩ Set.Icc 0 2
+    rw [zero_add, Set.inter_self]
+  · change (2 : ℝ) - 0 = 2
+    norm_num
+
+private def unitSensor : Sensor 2 ℕ := fun _ _ _ => ⟨1, by norm_num⟩
+
+-- No snapshot or view can make the same formula true for the unit-length sensor.
+example : ¬ ∃ S : TrafficSnapshot 2 ℕ, ∃ V : View 2 ℕ, ∃ ρ : Assignment 2 ℕ [],
+    reserveLengthTwo.Satisfies S unitSensor V ρ := by
+  rintro ⟨S, V, ρ, h⟩
+  apply h
+  intro hres hlen
+  change V.Reserved S unitSensor V.owner at hres
+  change V.right - V.left = (2 : ℝ) at hlen
+  have left_mem : V.left ∈ V.extension := ⟨le_rfl, V.ordered⟩
+  have right_mem : V.right ∈ V.extension := ⟨V.ordered, le_rfl⟩
+  have left_clipped := hres.2.2.2 ▸ left_mem
+  have right_clipped := hres.2.2.2 ▸ right_mem
+  have hlo : S.pos V.owner ≤ V.left := left_clipped.1.1
+  have hhi : V.right ≤ S.pos V.owner + 1 := right_clipped.1.2
+  have bound : V.right - V.left ≤ (1 : ℝ) := calc
+    V.right - V.left ≤ S.pos V.owner + 1 - V.left := sub_le_sub_right hhi _
+    _ ≤ V.left + 1 - V.left := by
+      rw [add_comm (S.pos V.owner) 1, add_comm V.left 1]
+      exact sub_le_sub_right (add_le_add_right hlo 1) _
+    _ = 1 := by rw [add_comm V.left]; simp
+  rw [hlen] at bound
+  norm_num at bound
 
 example : ¬ (oneLane 0 0 1 (by norm_num) 0).Reserved snapshot sensor 1 := by
   intro h

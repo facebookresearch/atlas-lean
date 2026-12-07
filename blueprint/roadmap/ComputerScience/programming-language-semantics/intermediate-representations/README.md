@@ -8,6 +8,8 @@
 - [Upward test for dominance frontiers](upward-test-for-dominance-frontiers.md)
 - [Computing dominance frontiers bottom up](computing-dominance-frontiers-bottom-up.md)
 - [Converging paths and join sets](converging-paths-and-join-sets.md)
+- [Join membership by the last edges](mem-join-sets-fst-iff.md)
+- [Least set closed under joining](join-sets-snd-is-least.md)
 - [Paths meet the iterated dominance frontier](paths-meet-the-iterated-dominance-frontier.md)
 - [Converging paths meet in an iterated dominance frontier](converging-paths-meet-in-an-iterated-dominance.md)
 - [Dominance frontiers of sets containing the entry are joins](dominance-frontiers-of-sets-containing-the-entr.md)
