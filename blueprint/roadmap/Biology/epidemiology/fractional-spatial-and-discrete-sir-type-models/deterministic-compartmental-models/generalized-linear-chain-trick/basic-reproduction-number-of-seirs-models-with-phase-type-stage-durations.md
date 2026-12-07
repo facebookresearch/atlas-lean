@@ -26,7 +26,11 @@ The bracket is the mean of the Coxian time $\min(\text{infectious period}, \text
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-- [Generalized linear chain trick for phase-type dwell times](generalized-linear-chain-trick-for-phase-type-dwell-times.md)
+- [Phase-type generalized linear chain trick](phase-type-generalized-linear-chain-trick.md)
+- [Linear chain trick for hypoexponential times](linear-chain-trick-for-hypoexponential-times.md)
+- [Equivalence of competing exponential exits](equivalence-of-competing-exponential-exits.md)
+- [Expected reward before absorption in a CTMC](expected-reward-before-absorption-in-a-ctmc.md)
+- [Exponential-hypoexponential minimum is Coxian](exponential-hypoexponential-minimum-is-coxian.md)
 
 ## Proof sketch
 
