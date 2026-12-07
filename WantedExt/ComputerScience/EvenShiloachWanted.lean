@@ -114,7 +114,8 @@ def ScanFinished {V : Type*} (neighbors : List V) (level : V → WithTop ℕ)
     (position.level ≤ depth ∧ ∃ neighbor, neighbors[position.index]? = some neighbor ∧
       level neighbor + 1 = (position.level : WithTop ℕ))
 
-/-- The index is at most the list length, and no neighbour before it has level `distance - 1`. -/
+/-- The index is at most the list length, and for every neighbour before that index, its level plus
+one differs from `distance`. -/
 def PrefixScanned {V : Type*} (neighbors : List V) (level : V → WithTop ℕ)
     (distance index : ℕ) : Prop :=
   index ≤ neighbors.length ∧ ∀ j neighbor, j < index →

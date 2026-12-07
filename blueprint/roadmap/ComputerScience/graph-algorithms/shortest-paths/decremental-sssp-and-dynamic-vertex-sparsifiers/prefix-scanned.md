@@ -1,3 +1,4 @@
 # Prefix Scanned
 
-The index is at most the list length, and no neighbour before it has level `distance - 1`.
+The index is at most the list length, and for every neighbour before that index, its level plus
+one differs from `distance`.
