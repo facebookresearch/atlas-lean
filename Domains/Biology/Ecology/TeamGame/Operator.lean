@@ -11,6 +11,8 @@ module
 public import Domains.Biology.Ecology.TeamGame.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.Analysis.Normed.Operator.Basic
+public import MathlibExt.MeasureTheory.Function.LpProbability
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.IndefiniteIntegral
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -18,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# The selection gradient of the team game as an operator on `L^p[0, 1]`
+# The selection gradient of the team game as an operator on `Lᵖ` of the unit interval
 
 For `1 ≤ p ≤ ∞`, the selection gradient of the team game, `∇E(f)(x) = ∫₀ˣ f - ∫ₓ¹ f`
 (`gradientFun`), is a bounded linear operator on `L^p[0, 1]` (`gradient`), whose values are
@@ -31,7 +33,7 @@ operator `A f = ∇E(f) - 12 H(w(f)) (x - 1/2) ∫₀¹ (y - 1/2) ∇E(f)(y) dy`
 
 ## Main definitions
 
-* `gradientFun`, `gradient`: the selection gradient, as a function and as an operator.
+* `gradient`: the selection gradient, as an operator (`gradientFun` is the function).
 * `mcaFunctional`: the excess `w` of the mean competitive ability, as a functional.
 * `projectedGradient`, `adaptiveOperator`: the projected gradient `A_c` and the operator `A`.
 
@@ -46,6 +48,10 @@ operator `A f = ∇E(f) - 12 H(w(f)) (x - 1/2) ∫₀¹ (y - 1/2) ∇E(f)(y) dy`
   `massFunctional_projectedGradient` (`∫₀¹ ∇E(f) = ∫₀¹ A_c f = -2 w(f)`),
   `integral_mul_gradientFun` (`∫₀¹ f ∇E(f) = E[f, f] = 0`) and `adaptiveOperator_const` (the
   constants are stationary).
+* `unitMeasure`, Lebesgue measure on `[0, 1]`, is a probability measure by a scoped instance.
+  The bounds `∫₀¹ |f| ≤ ‖f‖_p` and the functionals `w` and `∫₀¹` come from MathlibExt's
+  `MathlibExt.MeasureTheory.LpProbability`, and the constant functions of `L^p[0, 1]` are
+  Mathlib's `MeasureTheory.Lp.const`.
 
 ## References
 
@@ -61,13 +67,17 @@ open scoped ENNReal Topology
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.MeasureTheory.LpProbability (integral_abs_le_norm weightedIntegral
+  weightedIntegral_apply)
+open MathlibExt.MeasureTheory.IndefiniteIntegral (integral_mul_integral_swap)
+
 /-! ### The measure on `[0, 1]` -/
 
 -- Lebesgue measure on `[0, 1]`.
 noncomputable abbrev unitMeasure : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
 -- `unitMeasure` is a probability measure.
-instance : IsProbabilityMeasure unitMeasure := ⟨by simp [unitMeasure]⟩
+scoped instance : IsProbabilityMeasure unitMeasure := ⟨by simp [unitMeasure]⟩
 
 -- An integral over `[0, 1]` for `unitMeasure` is the interval integral.
 theorem integral_unitMeasure (f : ℝ → ℝ) : ∫ x, f x ∂unitMeasure = ∫ x in (0 : ℝ)..1, f x := by
@@ -91,16 +101,6 @@ theorem integrable_of_lp (f : Lp ℝ p unitMeasure) : Integrable f unitMeasure :
 theorem integrable_extend (f : Lp ℝ p unitMeasure) : Integrable (extend f) volume :=
   integrable_extend_iff.2 (integrable_of_lp f)
 
--- `∫₀¹ |f| ≤ ‖f‖_p`.
-theorem integral_abs_le_norm (f : Lp ℝ p unitMeasure) : ∫ x, |f x| ∂unitMeasure ≤ ‖f‖ := by
-  have h1 : ∫ x, |f x| ∂unitMeasure = (eLpNorm f 1 unitMeasure).toReal := by
-    have h := integral_norm_eq_lintegral_eNorm (Lp.aestronglyMeasurable f)
-    simp only [Real.norm_eq_abs] at h
-    rw [eLpNorm_one_eq_lintegral_eNorm, h]
-    exact Lp.aestronglyMeasurable f
-  rw [h1, Lp.norm_def]
-  exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_le_eLpNorm_of_exponent_le hp.out)
-
 -- Interval integrals of `extend f` over subintervals of `[0, 1]` only see `f`.
 theorem intervalIntegral_extend {f : ℝ → ℝ} {a b : ℝ} (ha : a ∈ Icc (0 : ℝ) 1)
     (hb : b ∈ Icc (0 : ℝ) 1) : ∫ x in a..b, extend f x = ∫ x in a..b, f x :=
@@ -109,13 +109,9 @@ theorem intervalIntegral_extend {f : ℝ → ℝ} {a b : ℝ} (ha : a ∈ Icc (0
 
 /-! ### The selection gradient -/
 
-/-- **Selection gradient of the team game.** `∇E(f)(x) = ∫₀ˣ f - ∫ₓ¹ f`, with `f` read as `0`
-outside `[0, 1]`.
-
-Source: introduced here, for the selection gradient of C.-J. Karlsson, P. Gerlee and J. Rowlett,
-"An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15 (2025),
-24307; numbering of arXiv:2401.17090v1 (the version read), §2.4, Eq. (9), which is stated there
-for strategies `f` and `x ∈ [0, 1]`. -/
+-- The selection gradient of the team game, `∇E(f)(x) = ∫₀ˣ f - ∫ₓ¹ f`, with `f` read as `0`
+-- outside `[0, 1]` and the integral of a non-integrable function read as `0` (Karlsson, Gerlee and
+-- Rowlett, §2.4, Eq. (9)).
 noncomputable def gradientFun (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (∫ y in (0 : ℝ)..x, extend f y) - ∫ y in x..1, extend f y
 
@@ -189,8 +185,9 @@ theorem memLp_gradientFun (f : Lp ℝ p unitMeasure) : MemLp (gradientFun f) p u
   exact Eventually.of_forall fun x hx => by
     rw [Real.norm_eq_abs]; exact abs_gradientFun_le (integrable_extend f) hx
 
-/-- **Selection gradient as an operator on `L^p[0, 1]`.** For `1 ≤ p ≤ ∞`, the selection gradient
-`f ↦ ∇E(f)` as a bounded linear operator on `L^p[0, 1]`.
+/-- **Selection gradient of the team game as an operator on Lᵖ of the unit interval.** For
+`1 ≤ p ≤ ∞`, the selection gradient `f ↦ ∇E(f)`, `∇E(f)(x) = ∫₀ˣ f - ∫ₓ¹ f`, as a bounded linear
+operator on `L^p[0, 1]`.
 
 Source: introduced here, for the selection gradient of C.-J. Karlsson, P. Gerlee and J. Rowlett,
 "An adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15 (2025),
@@ -231,70 +228,23 @@ theorem coeFn_gradient (f : Lp ℝ p unitMeasure) : gradient f =ᵐ[unitMeasure]
 
 /-! ### Linear functionals -/
 
--- A bound of a continuous weight on `[0, 1]`.
-theorem exists_weight_bound {φ : ℝ → ℝ} (hφ : Continuous φ) :
-    ∃ C, ∀ x ∈ Icc (0 : ℝ) 1, ‖φ x‖ ≤ C :=
-  isCompact_Icc.exists_bound_of_continuousOn hφ.continuousOn
-
--- A continuous weight times an element of `L^p[0, 1]` is integrable.
-theorem integrable_weight_mul {φ : ℝ → ℝ} (hφ : Continuous φ) (h : Lp ℝ p unitMeasure) :
-    Integrable (fun x => φ x * h x) unitMeasure :=
-  (integrable_of_lp h).bdd_mul hφ.aestronglyMeasurable.restrict
-    ((ae_restrict_iff' measurableSet_Icc).2
-      (Eventually.of_forall (Classical.choose_spec (exists_weight_bound hφ))))
-
--- The integral of a continuous weight against an element of `L^p[0, 1]`, as a bounded linear
--- functional.
-noncomputable def weightedIntegral (φ : ℝ → ℝ) (hφ : Continuous φ) :
-    Lp ℝ p unitMeasure →L[ℝ] ℝ :=
-  LinearMap.mkContinuous
-    { toFun := fun f => ∫ x, φ x * f x ∂unitMeasure
-      map_add' := fun f g => by
-        rw [← integral_add (integrable_weight_mul hφ f) (integrable_weight_mul hφ g)]
-        refine integral_congr_ae ?_
-        filter_upwards [Lp.coeFn_add f g] with x hx
-        rw [hx, Pi.add_apply, mul_add]
-      map_smul' := fun c f => by
-        rw [RingHom.id_apply, smul_eq_mul, ← integral_const_mul]
-        refine integral_congr_ae ?_
-        filter_upwards [Lp.coeFn_smul c f] with x hx
-        rw [hx, Pi.smul_apply, smul_eq_mul]
-        ring }
-    (Classical.choose (exists_weight_bound hφ)) fun f => by
-      have hC := Classical.choose_spec (exists_weight_bound hφ)
-      set C := Classical.choose (exists_weight_bound hφ)
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, Real.norm_eq_abs]
-      refine (abs_integral_le_integral_abs).trans ?_
-      calc ∫ x, |φ x * f x| ∂unitMeasure ≤ ∫ x, C * |f x| ∂unitMeasure := by
-            refine integral_mono_ae (integrable_weight_mul hφ f).abs
-              ((integrable_of_lp f).abs.const_mul C) ?_
-            rw [EventuallyLE, ae_restrict_iff' measurableSet_Icc]
-            exact Eventually.of_forall fun x hx => by
-              rw [abs_mul]
-              exact mul_le_mul_of_nonneg_right (by simpa [Real.norm_eq_abs] using hC x hx)
-                (abs_nonneg _)
-        _ = C * ∫ x, |f x| ∂unitMeasure := integral_const_mul _ _
-        _ ≤ C * ‖f‖ := by
-            have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 ⟨le_rfl, zero_le_one⟩)
-            exact mul_le_mul_of_nonneg_left (integral_abs_le_norm f) hC0
-
--- The value of a weighted integral.
-theorem weightedIntegral_apply (φ : ℝ → ℝ) (hφ : Continuous φ) (f : Lp ℝ p unitMeasure) :
-    weightedIntegral φ hφ f = ∫ x, φ x * f x ∂unitMeasure := rfl
-
-/-- **Excess of the mean competitive ability on `L^p[0, 1]`.** The bounded linear functional
-`f ↦ w(f) = ∫₀¹ (x - 1/2) f(x) dx` on `L^p[0, 1]`.
+/-- **Excess of the mean competitive ability of the team game on Lᵖ of the unit interval.** The
+bounded linear functional `f ↦ w(f) = ∫₀¹ (x - 1/2) f(x) dx` on `L^p[0, 1]`.
 
 Source: introduced here, for the function `w` of C.-J. Karlsson, P. Gerlee and J. Rowlett, "An
 adaptive dynamics framework for microbial ecology and evolution", Sci. Rep. 15 (2025), 24307;
 numbering of arXiv:2401.17090v1 (the version read), §3.1, Eq. (10), which is stated there for the
 functions of `L^p[0, 1]` (§2.4.1). -/
 noncomputable def mcaFunctional : Lp ℝ p unitMeasure →L[ℝ] ℝ :=
-  weightedIntegral (fun x => x - 1 / 2) (by fun_prop)
+  weightedIntegral (fun x => x - 1 / 2) (continuous_id.sub continuous_const).aestronglyMeasurable
+    (C := 1) ((ae_restrict_iff' measurableSet_Icc).2
+      (Eventually.of_forall fun x hx => by
+        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]))
 
 -- The mass `∫₀¹ f` as a bounded linear functional on `L^p[0, 1]`.
 noncomputable def massFunctional : Lp ℝ p unitMeasure →L[ℝ] ℝ :=
-  weightedIntegral (fun _ => 1) continuous_const
+  weightedIntegral (fun _ => 1) aestronglyMeasurable_const (C := 1)
+    (Eventually.of_forall fun _ => by simp)
 
 -- `mcaFunctional f` is `w` of a representative of `f`.
 theorem mcaFunctional_apply (f : Lp ℝ p unitMeasure) :
@@ -321,18 +271,11 @@ theorem memLp_centered : MemLp (fun x : ℝ => x - 1 / 2) p unitMeasure := by
 -- The function `x - 1/2` in `L^p[0, 1]`.
 noncomputable def centered : Lp ℝ p unitMeasure := memLp_centered.toLp _
 
--- The constant function `c` in `L^p[0, 1]`.
-noncomputable def constLp (c : ℝ) : Lp ℝ p unitMeasure := (memLp_const c).toLp fun _ => c
 
 -- `centered` is represented by `x - 1/2`.
 omit hp in
 theorem coeFn_centered : (centered : Lp ℝ p unitMeasure) =ᵐ[unitMeasure] fun x => x - 1 / 2 :=
   memLp_centered.coeFn_toLp
-
--- `constLp c` is represented by the constant `c`.
-omit hp in
-theorem coeFn_constLp (c : ℝ) : (constLp c : Lp ℝ p unitMeasure) =ᵐ[unitMeasure] fun _ => c :=
-  (memLp_const c).coeFn_toLp
 
 -- The coefficient `∫₀¹ (y - 1/2) ∇E(f)(y) dy` of the projection.
 theorem mcaFunctional_gradient (f : Lp ℝ p unitMeasure) :
@@ -375,7 +318,7 @@ theorem massFunctional_centered : massFunctional (centered : Lp ℝ p unitMeasur
   simp only [intervalIntegral.integral_const, smul_eq_mul]
   norm_num
 
-/-- **Projected selection gradient.** The bounded linear operator
+/-- **Projected selection gradient of the team game.** The bounded linear operator
 `A_c f = ∇E(f) - 12 (x - 1/2) ∫₀¹ (y - 1/2) ∇E(f)(y) dy` on `L^p[0, 1]`.
 
 Source: introduced here, for the operator `A_c` of C.-J. Karlsson, P. Gerlee and J. Rowlett, "An
@@ -385,7 +328,7 @@ numbering of arXiv:2401.17090v1 (the version read), proof of Theorem 3.8, which 
 noncomputable def projectedGradient : Lp ℝ p unitMeasure →L[ℝ] Lp ℝ p unitMeasure :=
   gradient - (12 : ℝ) • (mcaFunctional.comp gradient).smulRight centered
 
-/-- **Constrained operator of the adaptive dynamics.** The operator
+/-- **Constrained operator of the adaptive dynamics of the team game.** The operator
 `A f = ∇E(f) - 12 H(w(f)) (x - 1/2) ∫₀¹ (y - 1/2) ∇E(f)(y) dy` on `L^p[0, 1]`, where `H(w) = 1`
 for `w ≥ 0` and `H(w) = 0` for `w < 0`.
 
@@ -426,8 +369,8 @@ theorem massFunctional_gradient (f : Lp ℝ p unitMeasure) :
       intervalIntegral.integral_sub hi intervalIntegrable_const,
       intervalIntegral.integral_const_mul]
     simp
-  have hswap := integral_mul_integral_swap (f := fun _ => (1 : ℝ)) intervalIntegrable_const
-    he.intervalIntegrable
+  have hswap := integral_mul_integral_swap (f := fun _ => (1 : ℝ)) zero_le_one
+    intervalIntegrable_const he.intervalIntegrable
   simp only [one_mul, intervalIntegral.integral_const, smul_eq_mul, mul_one] at hswap
   rw [h2, hswap]
   have h3 : ∀ y ∈ uIcc (0 : ℝ) 1, extend f y * (1 - y) = f y * (1 - y) := fun y hy => by
@@ -476,7 +419,7 @@ theorem integral_mul_gradientFun (f : Lp ℝ p unitMeasure) :
       ((he.intervalIntegrable.mul_continuousOn hFc.continuousOn).const_mul 2)
       (he.intervalIntegrable.const_mul _), intervalIntegral.integral_const_mul,
       intervalIntegral.integral_const_mul]
-  have hswap := integral_mul_integral_swap he.intervalIntegrable he.intervalIntegrable
+  have hswap := integral_mul_integral_swap zero_le_one he.intervalIntegrable he.intervalIntegrable
   have h2 : ∫ y in (0 : ℝ)..1, extend f y * ∫ x in y..1, extend f x =
       F 1 * F 1 - ∫ y in (0 : ℝ)..1, extend f y * F y := by
     have hsplit : ∀ y, ∫ x in y..1, extend f x = F 1 - F y := fun y => by
@@ -503,31 +446,32 @@ theorem gradientFun_const (c : ℝ) {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
 
 -- `∇E(c) = 2 c (x - 1/2)`.
 theorem gradient_constLp (c : ℝ) :
-    gradient (constLp c : Lp ℝ p unitMeasure) = (2 * c) • centered := by
-  have h : gradientFun (constLp c : Lp ℝ p unitMeasure) = fun x =>
-      gradientFun (fun _ => c) x := gradientFun_congr (coeFn_constLp c)
+    gradient (Lp.const p unitMeasure c) = (2 * c) • centered := by
+  have h : gradientFun (Lp.const p unitMeasure c) = fun x =>
+      gradientFun (fun _ => c) x := gradientFun_congr (Lp.coeFn_const p unitMeasure c)
   refine Lp.ext ?_
-  filter_upwards [coeFn_gradient (constLp c : Lp ℝ p unitMeasure), Lp.coeFn_smul (2 * c)
+  filter_upwards [coeFn_gradient (Lp.const p unitMeasure c), Lp.coeFn_smul (2 * c)
     (centered : Lp ℝ p unitMeasure), coeFn_centered (p := p),
     (ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun x hx => hx)]
     with x h1 h2 h3 hx
   rw [h1, h2, Pi.smul_apply, h3, smul_eq_mul, congrFun h x, gradientFun_const c hx]
 
 -- Constants have `w = 0`.
-theorem mcaFunctional_constLp (c : ℝ) : mcaFunctional (constLp c : Lp ℝ p unitMeasure) = 0 := by
+theorem mcaFunctional_constLp (c : ℝ) : mcaFunctional (Lp.const p unitMeasure c) = 0 := by
   rw [mcaFunctional_apply, mcaExcess_congr (by
     rw [← unitMeasure]
-    exact coeFn_constLp c), mcaExcess_const]
+    exact Lp.coeFn_const p unitMeasure c)]
+  exact mcaExcess_const c
 
 -- The projected gradient vanishes on constants.
 theorem projectedGradient_constLp (c : ℝ) :
-    projectedGradient (constLp c : Lp ℝ p unitMeasure) = 0 := by
+    projectedGradient (Lp.const p unitMeasure c) = 0 := by
   rw [projectedGradient_apply, gradient_constLp, map_smul, mcaFunctional_centered, smul_eq_mul]
   have : (12 : ℝ) * (2 * c * (1 / 12)) = 2 * c := by ring
   rw [this, sub_self]
 
 -- Constants are stationary.
-theorem adaptiveOperator_const (c : ℝ) : adaptiveOperator (constLp c : Lp ℝ p unitMeasure) = 0 := by
+theorem adaptiveOperator_const (c : ℝ) : adaptiveOperator (Lp.const p unitMeasure c) = 0 := by
   rw [adaptiveOperator, ite_eq_left (mcaFunctional_constLp c).ge, projectedGradient_constLp]
 
 end Domains.Biology.Ecology.TeamGame

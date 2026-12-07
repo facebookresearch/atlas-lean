@@ -21,6 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 * No `λ ≠ 0` is an eigenvalue: `A f = 2 f` forces `f = 0`.
 * From an initial value with `w(f₀) > 0` the solution keeps `w` constant.
 * With `∫₀¹ f = 0`, the mean competitive ability is read as `0`.
+* The payoff is zero-sum: `E[1, x] = -E[x, 1]`, and `E[f, f] = 0`.
 * The page theorem applies for `p = 2`, where the `L²` norm is conserved.
 -/
 
@@ -80,15 +81,32 @@ example (σ : Fin 2 → {f : ℝ → ℝ // IsContinuousStrategy f})
 
 /-! ### Stationary points and eigenvalues at the endpoints `p = 1` and `p = ∞` -/
 
-example : adaptiveOperator (constLp 3 : Lp ℝ 1 unitMeasure) = 0 := adaptiveOperator_const 3
+example : adaptiveOperator (Lp.const 1 unitMeasure (3 : ℝ)) = 0 := adaptiveOperator_const 3
 
-example : adaptiveOperator (constLp 3 : Lp ℝ ∞ unitMeasure) = 0 := adaptiveOperator_const 3
+example : adaptiveOperator (Lp.const ∞ unitMeasure (3 : ℝ)) = 0 := adaptiveOperator_const 3
 
 -- `2` is not an eigenvalue.
 example (f : Lp ℝ ∞ unitMeasure) (h : adaptiveOperator f = (2 : ℝ) • f) : f = 0 := by
   by_contra hf
   have := (eq_constLp_of_adaptiveOperator_eq hf h).1
   norm_num at this
+
+/-! ### The payoff -/
+
+-- The payoff is zero-sum and symmetric.
+example : payoff (fun _ => 1) (fun x => x) = -payoff (fun x => x) (fun _ => 1) :=
+  payoff_swap (continuous_id.intervalIntegrable _ _) intervalIntegrable_const
+
+-- A team against itself gets `0`.
+example (f : ℝ → ℝ) (hf : IntervalIntegrable f MeasureTheory.volume 0 1) : payoff f f = 0 := by
+  have := payoff_swap hf hf
+  linarith
+
+-- The payoff is additive in the second team.
+example (f g : ℝ → ℝ) (hf : IntervalIntegrable f MeasureTheory.volume 0 1)
+    (hg : IntervalIntegrable g MeasureTheory.volume 0 1) :
+    payoff f (fun x => g x + 1) = payoff f g + payoff f (fun _ => 1) :=
+  payoff_add_right hf hg intervalIntegrable_const
 
 /-! ### Solutions -/
 

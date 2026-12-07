@@ -42,6 +42,9 @@ open scoped ENNReal Topology
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.Analysis.ODE.LinearFlow
+open MathlibExt.MeasureTheory.LpProbability (integral_abs_le_norm)
+
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 /-! ### A uniform bound on the operators -/
@@ -113,16 +116,6 @@ theorem exists_eq_linearFlow (f₀ : Lp ℝ p unitMeasure) :
   · refine ⟨gradient, hgrad, 1, one_pos, fun t _ => ?_⟩
     simp [adaptiveSolution, not_le.2 hw0, hne]
 
--- Duhamel's formula for a flow.
-theorem linearFlow_sub (L : Lp ℝ p unitMeasure →L[ℝ] Lp ℝ p unitMeasure)
-    (f : Lp ℝ p unitMeasure) (t : ℝ) :
-    linearFlow L t f - f = L (∫ s in (0 : ℝ)..t, linearFlow L s f) := by
-  have hc := continuous_linearFlow L f
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t)
-    (fun s _ => hasDerivAt_linearFlow L f s) ((L.continuous.comp hc).intervalIntegrable _ _)
-  rw [linearFlow_zero] at h
-  rw [← h, ← L.intervalIntegral_comp_comm (hc.intervalIntegrable _ _)]
-
 -- For a short time the solution is the initial value plus a uniformly small continuous function.
 theorem exists_adaptiveSolution_ae_eq_add (f₀ : Lp ℝ p unitMeasure) {ε : ℝ} (hε : 0 < ε) :
     ∃ T > 0, ∀ t ∈ Icc 0 T, ∃ r : ℝ → ℝ, Continuous r ∧ (∀ x ∈ Icc (0 : ℝ) 1, |r x| ≤ ε) ∧
@@ -183,7 +176,7 @@ theorem exists_positive_rep {f₀ : Lp ℝ p unitMeasure} {f : ℝ → ℝ}
     exact mcaFunctional_adaptiveSolution_le hw' ht.1
 
 -- A function bounded below by `K / 2 > 0` on `[0, 1]` has positive integral.
-theorem intervalIntegral_pos_of_ge {h : ℝ → ℝ} {K : ℝ} (hK : 0 < K)
+private theorem intervalIntegral_pos_of_ge {h : ℝ → ℝ} {K : ℝ} (hK : 0 < K)
     (hi : IntervalIntegrable h volume 0 1) (hh : ∀ x ∈ Icc (0 : ℝ) 1, K / 2 ≤ h x) :
     0 < ∫ x in (0 : ℝ)..1, h x :=
   intervalIntegral.intervalIntegral_pos_of_pos_on hi
@@ -192,8 +185,7 @@ theorem intervalIntegral_pos_of_ge {h : ℝ → ℝ} {K : ℝ} (hK : 0 < K)
 -- **Short-time positivity, continuous strategies.** For `1 ≤ p ≤ ∞`, if `f₀` is an admissible
 -- continuous strategy with `f₀ ≥ K > 0` on `[0, 1]`, then for some `T > 0` the solution of the
 -- constrained adaptive dynamics from the class of `f₀` in `L^p[0, 1]` is, at every `t ∈ [0, T]`,
--- the
--- class of an admissible continuous strategy.
+-- the class of an admissible continuous strategy.
 theorem exists_isContinuousStrategy_adaptiveSolution {f₀ : Lp ℝ p unitMeasure} {f : ℝ → ℝ}
     (hf : IsContinuousStrategy f) (hf₀ : (f₀ : ℝ → ℝ) =ᵐ[unitMeasure] f) {K : ℝ} (hK : 0 < K)
     (hfK : ∀ x ∈ Icc (0 : ℝ) 1, K ≤ f x) :

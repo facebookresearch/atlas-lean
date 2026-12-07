@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Ecology.TeamGame.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Function.L2Space
+public import MathlibExt.Analysis.ODE.LinearFlow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -26,12 +27,12 @@ has a solution `α : [0, ∞) → L^p[0, 1]` (`adaptiveSolution`, `isAdaptiveSol
 source: if `w(f₀) ≥ 0`, it is the flow of the projected gradient `A_c`, which keeps `w` constant;
 if `w(f₀) < 0`, it is the flow of the selection gradient until `w` first reaches `0`, and the flow
 of `A_c` from then on. Each flow is the exponential `t ↦ exp(t L) f` of a bounded operator
-(`linearFlow`).
+(MathlibExt's `MathlibExt.Analysis.ODE.LinearFlow.linearFlow`).
 
 ## Main definitions
 
-* `IsAdaptiveSolution f₀ α`: `α` is continuous, `α 0 = f₀`, and at every `t ≥ 0` it has the right
-  derivative `A (α t)`.
+* `IsAdaptiveSolution f₀ α`: `α` is continuous on `[0, ∞)`, `α 0 = f₀`, and at every `t ≥ 0` it
+  has the right derivative `A (α t)`.
 
 ## Implementation notes
 
@@ -62,54 +63,28 @@ open scoped ENNReal Topology
 
 namespace Domains.Biology.Ecology.TeamGame
 
+open MathlibExt.Analysis.ODE.LinearFlow
+open MathlibExt.MeasureTheory.LpProbability (weightedIntegral_apply lpInclusion coeFn_lpInclusion)
+
 variable {p : ℝ≥0∞} [hp : Fact (1 ≤ p)]
 
 local notation "E" => Lp ℝ p unitMeasure
 
-/-! ### Flows of bounded operators -/
-
--- The flow `t ↦ exp(t L) f` of a bounded operator `L`.
-noncomputable def linearFlow (L : E →L[ℝ] E) (t : ℝ) (f : E) : E :=
-  NormedSpace.exp (t • L) f
-
--- The flow starts at its initial value.
-theorem linearFlow_zero (L : E →L[ℝ] E) (f : E) : linearFlow L 0 f = f := by
-  change NormedSpace.exp ((0 : ℝ) • L) f = f
-  rw [zero_smul ℝ L, NormedSpace.exp_zero]
-  rfl
-
--- The flow of `L` solves `∂ₜ f = L f`.
-theorem hasDerivAt_linearFlow (L : E →L[ℝ] E) (f : E) (t : ℝ) :
-    HasDerivAt (fun s => linearFlow L s f) (L (linearFlow L t f)) t := by
-  have h := hasDerivAt_exp_smul_const' (𝕂 := ℝ) L t
-  have := (ContinuousLinearMap.apply ℝ E f).hasFDerivAt.comp_hasDerivAt t h
-  simpa [linearFlow, Function.comp_def] using this
-
--- The flow is continuous in time.
-theorem continuous_linearFlow (L : E →L[ℝ] E) (f : E) : Continuous fun s => linearFlow L s f :=
-  continuous_iff_continuousAt.2 fun t => (hasDerivAt_linearFlow L f t).continuousAt
-
--- A bounded linear functional `φ` with `φ ∘ L = 0` is constant along the flow of `L`.
-theorem apply_linearFlow_eq {L : E →L[ℝ] E} {φ : E →L[ℝ] ℝ} (hφ : ∀ g, φ (L g) = 0) (f : E)
-    (t : ℝ) : φ (linearFlow L t f) = φ f := by
-  have hd : ∀ s, HasDerivAt (fun s => φ (linearFlow L s f)) 0 s := fun s => by
-    have := φ.hasFDerivAt.comp_hasDerivAt s (hasDerivAt_linearFlow L f s)
-    simpa [Function.comp_def, hφ] using this
-  have := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) fun s => (hd s).deriv
-  rw [this t 0, linearFlow_zero]
-
 /-! ### The solution -/
 
-/-- **Solution of the constrained adaptive dynamics.** `α : ℝ → L^p[0, 1]` solves `∂ₜ f = A f`,
-`f(0) = f₀`, on `[0, ∞)`: it is continuous, `α 0 = f₀`, and at every `t ≥ 0` it has the right
-derivative `A (α t)`.
+/-- **Solution of the constrained adaptive dynamics of the team game.** `α : ℝ → L^p[0, 1]` solves
+`∂ₜ f = A f`, `f(0) = f₀`, on `[0, ∞)`: it is continuous on `[0, ∞)`, `α 0 = f₀`, and at every
+`t ≥ 0` it has the right derivative `A (α t)`.
 
 Source: introduced here, for the solutions of the initial value problem of C.-J. Karlsson,
 P. Gerlee and J. Rowlett, "An adaptive dynamics framework for microbial ecology and evolution",
 Sci. Rep. 15 (2025), 24307; numbering of arXiv:2401.17090v1 (the version read), §3.3, Eq. (23),
-which is stated there for curves `α : [0, ∞) → L^p[0, 1]` (Theorem 3.8). -/
+which is stated there with the derivative `d/dt α(t) = A(α(t))` for curves
+`α : [0, ∞) → L^p[0, 1]`; the solution built there (Lemma 3.7, Theorem 3.8) is a piecewise `C¹`
+curve, with a one-sided derivative at the switching time. -/
 def IsAdaptiveSolution (f₀ : E) (α : ℝ → E) : Prop :=
-  Continuous α ∧ α 0 = f₀ ∧ ∀ t, 0 ≤ t → HasDerivWithinAt α (adaptiveOperator (α t)) (Ici t) t
+  ContinuousOn α (Ici 0) ∧ α 0 = f₀ ∧
+    ∀ t, 0 ≤ t → HasDerivWithinAt α (adaptiveOperator (α t)) (Ici t) t
 
 -- The times `t ≥ 0` at which the selection-gradient flow has `w ≥ 0`.
 def reachingTimes (f₀ : E) : Set ℝ :=
@@ -163,6 +138,9 @@ theorem hittingTime_spec {f₀ : E} (hw : mcaFunctional f₀ < 0) (hne : (reachi
 
 -- The solution solves the constrained adaptive dynamics.
 theorem isAdaptiveSolution (f₀ : E) : IsAdaptiveSolution f₀ (adaptiveSolution f₀) := by
+  suffices h : Continuous (adaptiveSolution f₀) ∧ adaptiveSolution f₀ 0 = f₀ ∧
+      ∀ t, 0 ≤ t → HasDerivWithinAt (adaptiveSolution f₀)
+        (adaptiveOperator (adaptiveSolution f₀ t)) (Ici t) t from ⟨h.1.continuousOn, h.2⟩
   by_cases hw : 0 ≤ mcaFunctional f₀
   · have heq : adaptiveSolution f₀ = fun t => linearFlow projectedGradient t f₀ := by
       funext t; simp [adaptiveSolution, hw]
@@ -291,38 +269,20 @@ theorem meanAbility_adaptiveSolution {f₀ : E} (h0 : massFunctional f₀ ≠ 0)
 
 section L2
 
--- The inclusion of `L^p[0, 1]` into `L²[0, 1]` for `p ≥ 2`.
-noncomputable def toL2 (hp2 : 2 ≤ p) : E →L[ℝ] Lp ℝ 2 unitMeasure :=
-  LinearMap.mkContinuous
-    { toFun := fun f => ((Lp.memLp f).mono_exponent hp2).toLp f
-      map_add' := fun f g => by
-        rw [← MemLp.toLp_add]; exact MemLp.toLp_congr _ _ (Lp.coeFn_add f g)
-      map_smul' := fun c f => by
-        rw [RingHom.id_apply, ← MemLp.toLp_const_smul]
-        exact MemLp.toLp_congr _ _ (Lp.coeFn_smul c f) }
-    1 fun f => by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, one_mul, Lp.norm_def]
-      rw [eLpNorm_congr_ae (MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hp2))]
-      exact ENNReal.toReal_mono (Lp.eLpNorm_ne_top f) (eLpNorm_le_eLpNorm_of_exponent_le hp2)
-
--- The inclusion into `L²[0, 1]` keeps the function.
-theorem coeFn_toL2 (hp2 : 2 ≤ p) (f : E) : toL2 hp2 f =ᵐ[unitMeasure] f :=
-  MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent hp2)
-
 -- The `L²` inner product of two inclusions is `∫₀¹ f g`.
-theorem inner_toL2 (hp2 : 2 ≤ p) (f g : E) :
-    inner ℝ (toL2 hp2 f) (toL2 hp2 g) = ∫ x, f x * g x ∂unitMeasure := by
+private theorem inner_lpInclusion (hp2 : 2 ≤ p) (f g : E) :
+    inner ℝ (lpInclusion hp2 f) (lpInclusion hp2 g) = ∫ x, f x * g x ∂unitMeasure := by
   rw [MeasureTheory.L2.inner_def]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_toL2 hp2 f, coeFn_toL2 hp2 g] with x h1 h2
+  filter_upwards [coeFn_lpInclusion hp2 f, coeFn_lpInclusion hp2 g] with x h1 h2
   rw [h1, h2, real_inner_eq_re_inner, RCLike.re_to_real, real_inner_comm]
   simp
 
 -- On `{w = 0}`, `∫₀¹ f A_c f = 0`.
 theorem integral_mul_projectedGradient (hp2 : 2 ≤ p) {f : E} (hw : mcaFunctional f = 0) :
     ∫ x, f x * projectedGradient f x ∂unitMeasure = 0 := by
-  rw [← inner_toL2 hp2, projectedGradient_apply, map_sub, map_smul, inner_sub_right,
-    inner_smul_right, inner_toL2, inner_toL2]
+  rw [← inner_lpInclusion hp2, projectedGradient_apply, map_sub, map_smul, inner_sub_right,
+    inner_smul_right, inner_lpInclusion, inner_lpInclusion]
   have h1 : ∫ x, f x * gradient f x ∂unitMeasure = 0 := by
     rw [← integral_mul_gradientFun f]
     refine integral_congr_ae ?_
@@ -341,16 +301,16 @@ theorem eLpNorm_two_adaptiveSolution (hp2 : 2 ≤ p) {f₀ : E} (hw : mcaFunctio
     (t : ℝ) : eLpNorm (adaptiveSolution f₀ t) 2 unitMeasure = eLpNorm f₀ 2 unitMeasure := by
   rw [adaptiveSolution_of_mcaFunctional_eq_zero hw]
   set α := fun s => linearFlow projectedGradient s f₀
-  have hd : ∀ s, HasDerivAt (fun s => ‖toL2 hp2 (α s)‖ ^ 2) 0 s := fun s => by
-    have h := ((toL2 hp2).hasFDerivAt.comp_hasDerivAt s
+  have hd : ∀ s, HasDerivAt (fun s => ‖lpInclusion hp2 (α s)‖ ^ 2) 0 s := fun s => by
+    have h := ((lpInclusion (μ := unitMeasure) hp2).hasFDerivAt.comp_hasDerivAt s
       (hasDerivAt_linearFlow projectedGradient f₀ s)).norm_sq
-    have h0 : inner ℝ (toL2 hp2 (α s)) (toL2 hp2 (projectedGradient (α s))) = 0 := by
-      rw [inner_toL2, integral_mul_projectedGradient hp2]
+    have h0 : inner ℝ (lpInclusion hp2 (α s)) (lpInclusion hp2 (projectedGradient (α s))) = 0 := by
+      rw [inner_lpInclusion, integral_mul_projectedGradient hp2]
       exact (mcaFunctional_linearFlow_projectedGradient s f₀).trans hw
     simpa [Function.comp_def, α, h0] using h
   have hc := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt) fun s => (hd s).deriv
-  have hnorm : ∀ g : E, ‖toL2 hp2 g‖ = (eLpNorm g 2 unitMeasure).toReal := fun g => by
-    rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_toL2 hp2 g)]
+  have hnorm : ∀ g : E, ‖lpInclusion hp2 g‖ = (eLpNorm g 2 unitMeasure).toReal := fun g => by
+    rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_lpInclusion hp2 g)]
   have hfin : ∀ g : E, eLpNorm g 2 unitMeasure ≠ ⊤ := fun g =>
     ((Lp.memLp g).mono_exponent hp2).eLpNorm_ne_top
   have := hc t 0
@@ -358,11 +318,13 @@ theorem eLpNorm_two_adaptiveSolution (hp2 : 2 ≤ p) {f₀ : E} (hw : mcaFunctio
   rw [← ENNReal.ofReal_toReal (hfin (linearFlow projectedGradient t f₀)),
     ← ENNReal.ofReal_toReal (hfin f₀)]
   congr 1
-  have h1 := ENNReal.toReal_nonneg (a := eLpNorm (linearFlow projectedGradient t f₀) 2 unitMeasure)
+  have h1 := ENNReal.toReal_nonneg
+    (a := eLpNorm (linearFlow projectedGradient t f₀ : E) 2 unitMeasure)
   have h2 := ENNReal.toReal_nonneg (a := eLpNorm f₀ 2 unitMeasure)
-  nlinarith [sq_nonneg ((eLpNorm (linearFlow projectedGradient t f₀) 2 unitMeasure).toReal -
-    (eLpNorm f₀ 2 unitMeasure).toReal), sq_nonneg ((eLpNorm (linearFlow projectedGradient t f₀) 2
-    unitMeasure).toReal + (eLpNorm f₀ 2 unitMeasure).toReal)]
+  nlinarith [sq_nonneg ((eLpNorm (linearFlow projectedGradient t f₀ : E) 2 unitMeasure).toReal -
+    (eLpNorm f₀ 2 unitMeasure).toReal),
+    sq_nonneg ((eLpNorm (linearFlow projectedGradient t f₀ : E) 2 unitMeasure).toReal +
+      (eLpNorm f₀ 2 unitMeasure).toReal)]
 
 end L2
 
