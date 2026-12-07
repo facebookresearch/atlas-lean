@@ -36,7 +36,9 @@ namespace ProbabilityTheory
 /-- Fix a positive shape $r$ and a finite sample $(x_i)$ of real observations with positive
 minimum $m$. Let $g(x\mid s,r)$ be the Type-I Pareto density of scale $s$ and shape $r$,
 with its cutoff $x=s$ included. The likelihood $L(s)=\prod_i g(x_i\mid s,r)$ is strictly
-smaller than $L(m)$ at every positive scale $s\ne m$. -/
+smaller than $L(m)$ at every positive scale $s\ne m$.
+
+Source: derived here. -/
 theorem prod_paretoPDF_lt_at_min {ι : Type*} [Fintype ι] (x : ι → ℝ) {r m s : ℝ}
     (hr : 0 < r) (hm : IsLeast (range x) m) (hm₀ : 0 < m) (hs : 0 < s) (hne : s ≠ m) :
     (∏ i, paretoPDF s r (x i)) < ∏ i, paretoPDF m r (x i) := by
@@ -60,7 +62,9 @@ theorem prod_paretoPDF_lt_at_min {ι : Type*} [Fintype ι] (x : ι → ℝ) {r m
     exact Finset.prod_pos fun i _ => pos i
 
 /-- For a finite real sample of positive minimum $m$ and fixed positive shape $r$, the
-endpoint-inclusive Type-I Pareto likelihood over positive scales attains its maximum at $m$. -/
+endpoint-inclusive Type-I Pareto likelihood over positive scales attains its maximum at $m$.
+
+Source: derived here. -/
 theorem isMaxOn_prod_paretoPDF {ι : Type*} [Fintype ι] (x : ι → ℝ) {r m : ℝ}
     (hr : 0 < r) (hm : IsLeast (range x) m) (hm₀ : 0 < m) :
     IsMaxOn (fun s : ℝ => ∏ i, paretoPDF s r (x i)) (Ioi 0) m := by
