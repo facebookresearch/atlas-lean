@@ -30,13 +30,17 @@ noncomputable def withinDeviation {I : Type*} (n : I → ℕ)
     (g : (i : I) → Fin (n i) → ℝ) (i : I) (j : Fin (n i)) : ℝ :=
   g i j - familyMean n g i
 
-/-- Population regression on genotype and the chosen covariates. -/
+/-- Residual sum of squares, over all sibships and siblings, of the population regression of the
+phenotype x on the genotype g and the k covariates c: sum (x_ij - beta g_ij - sum_l gamma_l
+c_ijl)^2. -/
 noncomputable def populationLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ) (β : ℝ) (γ : Fin k → ℝ) : ℝ :=
   ∑ i, ∑ j, (x i j - β * g i j - ∑ l, γ l * c i j l) ^ 2
 
-/-- Joint within-sibship regression, using the same covariates as the population regression. -/
+/-- Residual sum of squares, over all sibships and siblings, of the joint within-sibship regression
+of the phenotype x on the within-sibship deviation, the sibship mean and the k covariates c: sum
+(x_ij - beta_W (g_ij - mean_i g) - beta_F mean_i g - sum_l gamma_l c_ijl)^2. -/
 noncomputable def withinLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ)
