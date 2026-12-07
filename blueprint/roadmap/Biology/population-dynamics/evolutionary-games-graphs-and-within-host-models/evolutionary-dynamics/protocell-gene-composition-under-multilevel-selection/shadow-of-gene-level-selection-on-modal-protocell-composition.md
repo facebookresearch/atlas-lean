@@ -16,7 +16,9 @@ $$\hat x^\infty_{FS} = \lim_{\lambda\to\infty} \hat x^\lambda_{FS} = \begin{case
 
 For $\eta > 1/2$ the collective optimum is $x^* = 1/(2\eta)$, and $\hat x^\infty_{FS} = 1/\eta - 1 < 1/(2\eta)$: even with arbitrarily strong protocell-level competition the most abundant protocell carries fewer slow genes than the protocell-level optimum.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)
 
