@@ -15,14 +15,6 @@ $F^\omega_{\cdot\cdot}$ extends Girard's $F^\omega$ with top and bottom types an
 
 Subkinding is contravariant–covariant on interval bounds and on arrow kinds. A singleton kinding rule narrows $\Gamma \vdash A : B..C$ to $\Gamma \vdash A : A..A$. The *subtyping problem* asks, given $\Gamma$, $A$, $B$ and $K$, whether $\Gamma \vdash A \le B : K$ is derivable.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Bounded quantification $\forall X \le B.\,A$ of $F_{<:}$ becomes $\forall X{:}\bot..B.\,A$, lower bounds use $A..\top$, and the singleton $A..A$ makes a type definition transparent. Bound projection reflects any assumed bounds into subtyping, including inconsistent ones: a variable of kind $\top..\bot$ in the context makes $\top \le \bot$ derivable. The source proves that this does not break type safety for closed terms. Its route goes through a normalization of types by hereditary substitution and an equivalent *canonical* system on β-normal, η-long types, in which subtyping can be inverted. The whole development is mechanized in Agda.

@@ -9,3 +9,4 @@ How a detector response, an absorbed dose and a radiation-protection quantity di
 - [Effective dose for reference persons](effective-dose-for-reference-persons.md)
 - [Photopeak energy resolution of a gamma spectrometer](photopeak-energy-resolution.md)
 - [Geometric and intrinsic stopping fractions for photons](geometric-and-intrinsic-stopping-fractions.md)
+- [Mean Absorbed Dose](mean-absorbed-dose.md)
