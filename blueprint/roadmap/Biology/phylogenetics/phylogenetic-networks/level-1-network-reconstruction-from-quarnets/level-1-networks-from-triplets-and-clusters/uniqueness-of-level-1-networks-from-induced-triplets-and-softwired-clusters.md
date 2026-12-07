@@ -19,7 +19,10 @@ A set $S \subseteq X$ is an **SN-set** of $\mathcal R$ if no triplet $xy|z \in \
 
 ## Depends on
 
-- [Size bounds for binary level-1 networks and their cluster systems](size-bounds-for-binary-level-1-networks-and-their-cluster-systems.md)
+- [Vertex and arc bounds for level-1 networks](vertex-and-arc-bounds-for-level-1-networks.md)
+- [Gall-count bound for binary level-1 networks](gall-count-bound-for-binary-level-1-networks.md)
+- [Softwired cluster count of level-1 networks](softwired-cluster-count-of-level-1-networks.md)
+- [No triplet-count formula from galls and cut arcs](no-triplet-count-formula-from-galls-and-cut-arcs.md)
 
 ## Sources
 

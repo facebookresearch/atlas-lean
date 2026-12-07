@@ -1,3 +1,4 @@
 # Closed-form asymptotics of tree-child networks
 
-- [Closed-form constant in the asymptotic number of tree-child networks with k reticulations](closed-form-constant-for-tree-child-networks-with-k-reticulations.md)
+- [Closed-form asymptotics of tree-child networks](closed-form-asymptotics-of-tree-child-networks.md)
+- [Closed-form asymptotics of normal networks](closed-form-asymptotics-of-normal-networks.md)
