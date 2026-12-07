@@ -10,14 +10,6 @@ A timed automaton is opaque with respect to a private location on the way to a f
 
 **Emptiness problems.** Given a PTA $\mathcal{A}$, $\ell_{priv}$ and $\ell_f$: timed opacity emptiness asks whether the set of valuations $v$ for which $v(\mathcal{A})$ is opaque for some nonempty set of execution times is empty; full timed opacity emptiness asks whether the set of valuations $v$ for which $v(\mathcal{A})$ is fully opaque is empty.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The attacker knows the model and observes only the time from the start to the final location. For timed automata, without parameters, the set of opaque execution times is computable and full timed opacity is decidable, using region-based computation of the two duration sets; for L/U-PTAs timed opacity emptiness is decidable, while full timed opacity emptiness is not.
