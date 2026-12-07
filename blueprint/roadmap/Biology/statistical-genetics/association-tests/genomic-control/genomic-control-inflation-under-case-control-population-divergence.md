@@ -26,7 +26,7 @@ and dividing every statistic by $\lambda$ restores a $\chi^2_1$ null distributio
 
 - [The Cochran–Armitage statistic is N r²](../cochran-armitage-trend-test/ca-stat-eq-mul-sample-corr-sq.md)
 - [Common-inflation model of Gaussian null scores](common-inflation-model.md)
-- [Wright's hierarchical F-statistics identity](../../../population-structure/wright-s-f-statistics/hierarchical-f-statistics.md)
+- [Wright's hierarchical F-statistics identity](../../../population-structure/differentiation-and-fst/wright-s-f-statistics/hierarchical-f-statistics.md)
 
 ## Proof depends on
 

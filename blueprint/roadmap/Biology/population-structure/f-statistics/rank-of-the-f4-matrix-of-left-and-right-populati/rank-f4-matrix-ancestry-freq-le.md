@@ -1,7 +1,7 @@
 # The admixture model bounds the rank of the individual f4 matrix
 
 Let `θ = (Q, F)` be
-[parameters of the admixture model](../../admixture-model-and-the-frappe-em-algorithm/params.md) with
+[parameters of the admixture model](../../clustering-and-eigenanalysis/admixture-model-and-the-frappe-em-algorithm/params.md) with
 individuals `0, …, n`, SNPs `J` and ancestral populations `0, …, k` (`Q i l > 0`, `∑ l, Q i l = 1`
 for every `i`, and `0 < F l j < 1`), and let `μ` be a measure on `J` for which every frequency of
 the [admixture-model family](ancestry-freq.md) is square integrable. Then for all right populations

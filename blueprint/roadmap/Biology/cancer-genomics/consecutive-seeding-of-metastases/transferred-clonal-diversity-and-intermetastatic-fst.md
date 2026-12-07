@@ -23,7 +23,7 @@ with $\alpha$ between $1$ (large divergence) and $2$ (small divergence), and $\l
 ## Depends on
 
 - [Dirichlet clone frequencies and polyclonality of metastases](dirichlet-clone-frequencies-and-polyclonality-of-metastases.md)
-- [Wright's hierarchical F-statistics identity](../../population-structure/wright-s-f-statistics/hierarchical-f-statistics.md)
+- [Wright's hierarchical F-statistics identity](../../population-structure/differentiation-and-fst/wright-s-f-statistics/hierarchical-f-statistics.md)
 
 ## Proof sketch
 
