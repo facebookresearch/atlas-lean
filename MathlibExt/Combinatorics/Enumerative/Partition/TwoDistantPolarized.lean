@@ -18,6 +18,49 @@ import Mathlib.Tactic.Ring
 namespace MetaMathlibExt.TwoDistantPolarized
 open List
 
+/-- staircase with offset j: builds the even parts from the odd b-values -/
+private def Qof (j : ℕ) (o : List ℕ) : List ℕ := o.mapIdx (fun s x => x + (2*(j+s)+1))
+
+@[simp] private theorem length_Qof (j : ℕ) (o : List ℕ) : (Qof j o).length =
+    o.length := by simp [Qof]
+
+private theorem getElem_Qof (j : ℕ) (o : List ℕ) (i : ℕ) (h : i < (Qof j o).length) :
+    (Qof j o)[i] = o[i]'(by simpa using h) + (2*(j+i)+1) := by simp [Qof, getElem_mapIdx]
+
+private theorem sum_range_odd_off (j m : ℕ) : ∑ i ∈ Finset.range m, (2*(j+i)+1) = 2*j*m + m^2 := by
+  induction m with
+  | zero => simp
+  | succ k ih => rw [Finset.sum_range_succ, ih]; ring
+
+private theorem sum_Qof (j : ℕ) (o : List ℕ) : (Qof j o).sum = o.sum +
+    (2*j*o.length + o.length^2) := by
+  rw [Qof, mapIdx_eq_ofFn, sum_ofFn]
+  have : ∑ i : Fin o.length, (o.get i + (2 * (j + (i:ℕ)) + 1))
+       = (∑ i : Fin o.length, o.get i) + ∑ i : Fin o.length, (2 * (j + (i:ℕ)) + 1) := by
+    rw [Finset.sum_add_distrib]
+  rw [this]; congr 1
+  · rw [← List.sum_ofFn, List.ofFn_get]
+  · rw [Fin.sum_univ_eq_sum_range (fun i => 2*(j+i)+1), sum_range_odd_off]
+
+private theorem Qof_pairwise (j : ℕ) (o : List ℕ) (ho : o.Pairwise (· ≤ ·)) :
+    (Qof j o).Pairwise (fun a c => a + 2 ≤ c) := by
+  rw [pairwise_iff_getElem] at ho ⊢
+  intro p q hp hq hpq
+  rw [getElem_Qof, getElem_Qof]
+  have := ho p q (by simpa using hp) (by simpa using hq) hpq
+  omega
+
+private def toBoff (j : ℕ) (Q : List ℕ) : List ℕ := Q.mapIdx (fun s x => x - (2*(j+s)+1))
+
+@[simp] private theorem length_toBoff (j : ℕ) (Q : List ℕ) : (toBoff j Q).length = Q.length := by
+  simp [toBoff]
+
+private theorem toBoff_Qof (j : ℕ) (o : List ℕ) : toBoff j (Qof j o) = o := by
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    simp only [toBoff, getElem_mapIdx, getElem_Qof]; omega
+
 private def fromB (b : List ℕ) : List ℕ := b.mapIdx (fun i x => x + (2*i+1))
 private def toB (L : List ℕ) : List ℕ := L.mapIdx (fun i x => x - (2*i+1))
 
@@ -28,34 +71,26 @@ private theorem getElem_fromB (b : List ℕ) (i : ℕ) (h : i < (fromB b).length
     (fromB b)[i] = b[i]'(by simpa using h) + (2*i+1) := by
   simp [fromB, getElem_mapIdx]
 
+/-- `fromB` is the staircase `Qof` with offset `0`. -/
+private theorem fromB_eq_Qof (b : List ℕ) : fromB b = Qof 0 b := by
+  simp [fromB, Qof]
+
+/-- `toB` is the inverse staircase `toBoff` with offset `0`. -/
+private theorem toB_eq_toBoff (L : List ℕ) : toB L = toBoff 0 L := by
+  simp [toB, toBoff]
+
 private theorem toB_fromB (b : List ℕ) : toB (fromB b) = b := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp only [toB, getElem_mapIdx, getElem_fromB]; omega
+  rw [toB_eq_toBoff, fromB_eq_Qof, toBoff_Qof]
 
 private theorem sum_range_odd (m : ℕ) : ∑ i ∈ Finset.range m, (2*i+1) = m^2 := by
-  induction m with
-  | zero => simp
-  | succ k ih => rw [Finset.sum_range_succ, ih]; ring
+  simpa using sum_range_odd_off 0 m
 
 private theorem sum_fromB (b : List ℕ) : (fromB b).sum = b.sum + b.length^2 := by
-  rw [fromB, mapIdx_eq_ofFn, sum_ofFn]
-  have : ∑ i : Fin b.length, (b.get i + (2 * (i:ℕ) + 1))
-       = (∑ i : Fin b.length, b.get i) + ∑ i : Fin b.length, (2 * (i:ℕ) + 1) := by
-    rw [Finset.sum_add_distrib]
-  rw [this]
-  congr 1
-  · rw [← List.sum_ofFn, List.ofFn_get]
-  · rw [Fin.sum_univ_eq_sum_range (fun i => 2*i+1), sum_range_odd]
+  simpa [fromB_eq_Qof] using sum_Qof 0 b
 
 private theorem fromB_pairwise (b : List ℕ) (hb : b.Pairwise (· ≤ ·)) :
     (fromB b).Pairwise (fun a c => a + 2 ≤ c) := by
-  rw [pairwise_iff_getElem] at hb ⊢
-  intro i j hi hj hij
-  rw [getElem_fromB, getElem_fromB]
-  have := hb i j (by simpa using hi) (by simpa using hj) hij
-  omega
+  rw [fromB_eq_Qof]; exact Qof_pairwise 0 b hb
 
 /-- cumulative 2-distant gap, indexed directly by `j` -/
 private theorem cumul (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c)) :
@@ -75,31 +110,48 @@ private theorem cumul (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c
     · have : i = e + 1 := by omega
       subst this; simp
 
-private theorem staircase_bound (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c))
-    (hpos : ∀ x ∈ L, 0 < x) (i : ℕ) (hi : i < L.length) : 2 * i + 1 ≤ L[i] := by
-  have h0 : 0 < L[0]'(by omega) := hpos _ (List.getElem_mem (by omega))
-  have hcu := cumul L hpair i hi 0 (by omega)
+private theorem offset_staircase_bound (j : ℕ) (Q : List ℕ)
+    (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
+    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) (i : ℕ) (hi : i < Q.length) :
+    2*(j+i)+1 ≤ Q[i] := by
+  have hlen : 0 < Q.length := by omega
+  have hb0 := h0 hlen
+  have hcu := cumul Q hpair i hi 0 (by omega)
   simp only [Nat.sub_zero] at hcu
   omega
 
-private theorem fromB_toB (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c))
-    (hpos : ∀ x ∈ L, 0 < x) : fromB (toB L) = L := by
+private theorem staircase_bound (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c))
+    (hpos : ∀ x ∈ L, 0 < x) (i : ℕ) (hi : i < L.length) : 2 * i + 1 ≤ L[i] := by
+  have h0 : ∀ (hlen : 0 < L.length), 2 * 0 + 1 ≤ L[0]'hlen := fun hlen => by
+    have := hpos _ (List.getElem_mem hlen); omega
+  simpa using offset_staircase_bound 0 L hpair h0 i hi
+
+private theorem Qof_toBoff (j : ℕ) (Q : List ℕ) (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
+    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) : Qof j (toBoff j Q) = Q := by
   apply List.ext_getElem
   · simp
   · intro i h1 h2
-    have hb := staircase_bound L hpair hpos i (by simpa using h1)
-    simp only [getElem_fromB, toB, getElem_mapIdx]
-    omega
+    have hbnd := offset_staircase_bound j Q hpair h0 i (by simpa using h1)
+    simp only [getElem_Qof, toBoff, getElem_mapIdx]; omega
+
+private theorem fromB_toB (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c))
+    (hpos : ∀ x ∈ L, 0 < x) : fromB (toB L) = L := by
+  rw [fromB_eq_Qof, toB_eq_toBoff]
+  exact Qof_toBoff 0 L hpair (staircase_bound L hpair hpos 0)
+
+private theorem toBoff_pairwise (j : ℕ) (Q : List ℕ) (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
+    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) : (toBoff j Q).Pairwise (· ≤ ·) := by
+  rw [pairwise_iff_getElem]
+  intro s t hs ht hst
+  have hbs := offset_staircase_bound j Q hpair h0 s (by simpa using hs)
+  have hbt := offset_staircase_bound j Q hpair h0 t (by simpa using ht)
+  have hc := cumul Q hpair t (by simpa using ht) s (by omega)
+  simp only [toBoff, getElem_mapIdx]; omega
 
 private theorem toB_pairwise (L : List ℕ) (hpair : L.Pairwise (fun a c => a + 2 ≤ c))
     (hpos : ∀ x ∈ L, 0 < x) : (toB L).Pairwise (· ≤ ·) := by
-  rw [pairwise_iff_getElem]
-  intro i j hi hj hij
-  have hbi := staircase_bound L hpair hpos i (by simpa using hi)
-  have hbj := staircase_bound L hpair hpos j (by simpa using hj)
-  have hc := cumul L hpair j (by simpa using hj) i (by omega)
-  simp only [toB, getElem_mapIdx]
-  omega
+  rw [toB_eq_toBoff]
+  exact toBoff_pairwise 0 L hpair (staircase_bound L hpair hpos 0)
 
 private theorem fromB_pos (b : List ℕ) : ∀ x ∈ fromB b, 0 < x := by
   intro x hx
@@ -217,38 +269,6 @@ private noncomputable def e1 (n : ℕ) : Aset n ≃ Omega n where
       ((fromB_pairwise y.1 y.2.1).imp (fun h => by omega))]
     exact toB_fromB y.1
 
-/-- staircase with offset j: builds the even parts from the odd b-values -/
-private def Qof (j : ℕ) (o : List ℕ) : List ℕ := o.mapIdx (fun s x => x + (2*(j+s)+1))
-
-@[simp] private theorem length_Qof (j : ℕ) (o : List ℕ) : (Qof j o).length =
-    o.length := by simp [Qof]
-
-private theorem getElem_Qof (j : ℕ) (o : List ℕ) (i : ℕ) (h : i < (Qof j o).length) :
-    (Qof j o)[i] = o[i]'(by simpa using h) + (2*(j+i)+1) := by simp [Qof, getElem_mapIdx]
-
-private theorem sum_range_odd_off (j m : ℕ) : ∑ i ∈ Finset.range m, (2*(j+i)+1) = 2*j*m + m^2 := by
-  induction m with
-  | zero => simp
-  | succ k ih => rw [Finset.sum_range_succ, ih]; ring
-
-private theorem sum_Qof (j : ℕ) (o : List ℕ) : (Qof j o).sum = o.sum +
-    (2*j*o.length + o.length^2) := by
-  rw [Qof, mapIdx_eq_ofFn, sum_ofFn]
-  have : ∑ i : Fin o.length, (o.get i + (2 * (j + (i:ℕ)) + 1))
-       = (∑ i : Fin o.length, o.get i) + ∑ i : Fin o.length, (2 * (j + (i:ℕ)) + 1) := by
-    rw [Finset.sum_add_distrib]
-  rw [this]; congr 1
-  · rw [← List.sum_ofFn, List.ofFn_get]
-  · rw [Fin.sum_univ_eq_sum_range (fun i => 2*(j+i)+1), sum_range_odd_off]
-
-private theorem Qof_pairwise (j : ℕ) (o : List ℕ) (ho : o.Pairwise (· ≤ ·)) :
-    (Qof j o).Pairwise (fun a c => a + 2 ≤ c) := by
-  rw [pairwise_iff_getElem] at ho ⊢
-  intro p q hp hq hpq
-  rw [getElem_Qof, getElem_Qof]
-  have := ho p q (by simpa using hp) (by simpa using hq) hpq
-  omega
-
 private theorem Qof_even (j : ℕ) (o : List ℕ) (ho : ∀ x ∈ o, x % 2 = 1) :
     ∀ x ∈ Qof j o, x % 2 = 0 := by
   intro x hx
@@ -356,17 +376,6 @@ private theorem polyParts_polarized (b : List ℕ) (hb : b.Pairwise (· ≤ ·))
   · exact absurd (fromB_odd _ (evenP_even b) e h) (by omega)
   · exact Qof_gt _ _ (oddP_odd b) e h
 
-private def toBoff (j : ℕ) (Q : List ℕ) : List ℕ := Q.mapIdx (fun s x => x - (2*(j+s)+1))
-
-@[simp] private theorem length_toBoff (j : ℕ) (Q : List ℕ) : (toBoff j Q).length = Q.length := by
-  simp [toBoff]
-
-private theorem toBoff_Qof (j : ℕ) (o : List ℕ) : toBoff j (Qof j o) = o := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp only [toBoff, getElem_mapIdx, getElem_Qof]; omega
-
 private theorem toBoff_odd (j : ℕ) (Q : List ℕ) (hQ : ∀ x ∈ Q, x % 2 = 0)
     (hb : ∀ i (h : i < Q.length), 2 * (j + i) + 1 ≤ Q[i]) : ∀ x ∈ toBoff j Q, x % 2 = 1 := by
   intro x hx; rw [List.mem_iff_getElem] at hx; obtain ⟨i, hi, rfl⟩ := hx
@@ -374,24 +383,6 @@ private theorem toBoff_odd (j : ℕ) (Q : List ℕ) (hQ : ∀ x ∈ Q, x % 2 = 0
   have hpar := hQ Q[i] (List.getElem_mem hi')
   have hbi := hb i hi'
   simp only [toBoff, getElem_mapIdx]; omega
-
-private theorem offset_staircase_bound (j : ℕ) (Q : List ℕ)
-    (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
-    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) (i : ℕ) (hi : i < Q.length) :
-    2*(j+i)+1 ≤ Q[i] := by
-  have hlen : 0 < Q.length := by omega
-  have hb0 := h0 hlen
-  have hcu := cumul Q hpair i hi 0 (by omega)
-  simp only [Nat.sub_zero] at hcu
-  omega
-
-private theorem Qof_toBoff (j : ℕ) (Q : List ℕ) (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
-    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) : Qof j (toBoff j Q) = Q := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    have hbnd := offset_staircase_bound j Q hpair h0 i (by simpa using h1)
-    simp only [getElem_Qof, toBoff, getElem_mapIdx]; omega
 
 private theorem gap_of_sameparity (L : List ℕ) (hs : L.Pairwise (· < ·)) (r : ℕ)
     (hp : ∀ x ∈ L, x % 2 = r) :
@@ -544,15 +535,6 @@ private theorem invB_of_parts {n : ℕ} (q : Nat.Partition n) (b : List ℕ) (hb
   rw [invB, Pl_val q b hb h, Ql_val q b hb h, length_fromB, toB_fromB, toBoff_Qof,
     Multiset.coe_add, Multiset.coe_eq_coe.mpr (split_perm b)]
   exact sort_coe_self b hb
-
-private theorem toBoff_pairwise (j : ℕ) (Q : List ℕ) (hpair : Q.Pairwise (fun a c => a + 2 ≤ c))
-    (h0 : ∀ (hpos : 0 < Q.length), 2 * j + 1 ≤ Q[0]'hpos) : (toBoff j Q).Pairwise (· ≤ ·) := by
-  rw [pairwise_iff_getElem]
-  intro s t hs ht hst
-  have hbs := offset_staircase_bound j Q hpair h0 s (by simpa using hs)
-  have hbt := offset_staircase_bound j Q hpair h0 t (by simpa using ht)
-  have hc := cumul Q hpair t (by simpa using ht) s (by omega)
-  simp only [toBoff, getElem_mapIdx]; omega
 
 private theorem evenP_invB {n : ℕ} (μ : Nat.Partition n) (hnd : μ.parts.Nodup)
     (hpol : ∀ e ∈ μ.parts, e % 2 = 0 → 2 * (μ.parts.filter (fun i => i % 2 = 1)).card < e) :
