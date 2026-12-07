@@ -310,7 +310,7 @@ private lemma triple_class :
     have hdegree : Nat.one_add 2 = (rfl : 1 + 2 = 2 + 1) := Subsingleton.elim _ _
     simp only [cupOneAny, hdegree, HomologicalComplex.homologyIsoOfEq_refl,
       Iso.refl_hom, Category.comp_id]
-  rw [hcup, cup_one_one_apply, cupOneOne_H1π_H1π,
+  rw [hcup, cup_one_one_eq_cupOneOne, cupOneOne_H1π_H1π,
     cup_one_two_apply, cupOneTwo_H1π_H2π]
 
 example : tripleCoordinate (tripleCup (e₁, e₂, e₂)) = 1 := triple_basis
