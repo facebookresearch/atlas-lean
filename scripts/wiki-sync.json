@@ -187075,6 +187075,8 @@
 "WantedExt.Biology.BinnedLogScoreWanted.klDivergence": "74a7c9b438a84384",
 "WantedExt.Biology.BinnedLogScoreWanted.klDivergenceE": "878bfa4bb7efd639",
 "WantedExt.Biology.BinnedLogScoreWanted.linearPool": "321d6a4cdcd9c91a",
+"WantedExt.Biology.BiochemicalEpistasisMobiusWanted.biochemicalEpistasis_mobiusInversion": "c3a551efd57ee246",
+"WantedExt.Biology.BiochemicalEpistasisMobiusWanted.epistasisCoefficients": "092ec17453e4f986",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.limitSequence_continuous": "1da2194a61aa40a1",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.tendstoInMeasure_density_floor_logb": "ac8992b5c22de537",
 "WantedExt.Biology.Biochemistry.PCRObservabilityThresholdWanted.tendsto_integral_density_logb": "86e416703a3f136c",
