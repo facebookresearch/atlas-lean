@@ -171,6 +171,53 @@ public theorem zeckAdicVariation_one_exists_iff {x : ℕ → Bool} (hx : x ∈ z
     · exact ⟨2 * d + 2, by omega, h₂, h₃⟩
     · exact ⟨2 * d + 3, by omega, h₃, h₄⟩
 
+/-- Let $x$ be a Zeckendorf-adic integer with $x_j = x_{j+1} = 0$ for some $j \ge 2$, and with
+$x_k = 1$ for every $2 \le k < j$ of parity opposite to $j$. Then the truncated variation of
+order $k$ for $r = 1$ is minus the number of such indices in $[2, k]$ when $1 \le k < j$, and one
+minus the number of such indices in $[2, j - 1]$ when $k \ge j$. -/
+private theorem truncVariation_one_of_alternating_prefix {x : ℕ → Bool} (hx : x ∈ zeckAdic)
+    {j : ℕ} (hpair : 2 ≤ j ∧ x j = false ∧ x (j + 1) = false)
+    (hone : ∀ k, 2 ≤ k → k < j → k % 2 ≠ j % 2 → x k = true) :
+    (∀ k, 1 ≤ k → k < j → zeckAdicTruncVariation 1 k x = -(((k - 1 + j % 2) / 2 : ℕ) : ℤ)) ∧
+      ∀ k, j ≤ k → zeckAdicTruncVariation 1 k x = 1 - (((j - 2 + j % 2) / 2 : ℕ) : ℤ) := by
+  -- The digits of the parity of `j` are zero, since the next digit is one.
+  have hzero (k : ℕ) (hk : 2 ≤ k) (hk' : k < j) (hp : k % 2 = j % 2) : x k = false := by
+    apply Bool.eq_false_iff.mpr
+    intro ht
+    have h := (mem_zeckAdic_iff.mp hx).2.2 k hk ht
+    rw [hone (k + 1) (by omega) (by omega) (by omega)] at h
+    contradiction
+  have hfirst (i : ℕ) (hi : i < j) : ¬ (2 ≤ i ∧ x i = false ∧ x (i + 1) = false) := by
+    rintro ⟨hi', hfalse, hfalse'⟩
+    by_cases hp : i % 2 = j % 2
+    · rw [hone (i + 1) (by omega) (by omega) (by omega)] at hfalse'
+      contradiction
+    · rw [hone i hi' hi hp] at hfalse
+      contradiction
+  obtain ⟨hbelow, hcarry⟩ := odometer_of_first_zero_pair hpair hfirst
+  have hlow (k : ℕ) (hk : 1 ≤ k) (hk' : k < j) :
+      zeckAdicTruncVariation 1 k x = -(((k - 1 + j % 2) / 2 : ℕ) : ℤ) := by
+    induction k, hk using Nat.le_induction with
+    | base => simpa using zeckAdicTruncVariation_eq_zero_of_le_one 1 x le_rfl
+    | succ k hk ih =>
+      rw [zeckAdicTruncVariation_succ 1 x hk, Function.iterate_one, hbelow _ (by omega),
+        ih (by omega)]
+      by_cases hp : (k + 1) % 2 = j % 2
+      · rw [hzero _ (by omega) hk' hp]
+        simp only [Bool.toNat_false, Nat.cast_zero, add_zero, sub_zero]
+        omega
+      · rw [hone _ (by omega) hk' hp]
+        simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one]
+        omega
+  have hc : zeckAdicTruncVariation 1 j x = 1 - (((j - 2 + j % 2) / 2 : ℕ) : ℤ) := by
+    have hstep := zeckAdicTruncVariation_succ 1 x (k := j - 1) (by omega)
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ j), Function.iterate_one, hcarry, hpair.2.1,
+      hlow (j - 1) (by omega) (by omega)] at hstep
+    rw [hstep]
+    simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one, Nat.cast_zero]
+    omega
+  exact ⟨hlow, fun k hk => (truncVariation_one_eq_of_zero_pair hpair hk).trans hc⟩
+
 /-- **The variation $\Delta^{(1)}$ on the cylinder $C_{001(01)^d}$.** Let $d \ge 0$ and let $x$ be a
 Zeckendorf-adic integer in the cylinder $C_{001(01)^d}$, that is, one whose digits satisfy
 $x_{2d+4} = x_{2d+3} = 0$, $x_{2d+2} = 1$ and $x_{2i+1} = 0$, $x_{2i} = 1$ for $1 \le i \le d$.
@@ -192,53 +239,21 @@ public theorem zeckAdicVariation_one_of_mem_cylinder_odd {x : ℕ → Bool}
       (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
       (k = 2 * d + 3 → 2 * zeckAdicTruncVariation 1 k x = 3 - k) ∧
       (2 * d + 4 ≤ k → zeckAdicTruncVariation 1 k x = -d) := by
-  have heven (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 2) (hp : k % 2 = 0) :
+  have heven (k : ℕ) (hk : 2 ≤ k) (hk' : k < 2 * d + 3) (hp : k % 2 ≠ (2 * d + 3) % 2) :
       x k = true := by
     by_cases he : k = 2 * d + 2
     · simpa only [he] using h2
     · have h := (hb (k / 2) (by omega) (by omega)).2
       rwa [show 2 * (k / 2) = k by omega] at h
-  have hodd (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 2) (hp : k % 2 = 1) :
-      x k = false := by
-    have h := (mem_zeckAdic_iff.mp hx).2.2 (k - 1) (by omega)
-      (heven (k - 1) (by omega) (by omega) (by omega))
-    rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)] at h
-  have hpair : 2 ≤ 2 * d + 3 ∧ x (2 * d + 3) = false ∧ x (2 * d + 3 + 1) = false :=
-    ⟨by omega, h3, h4⟩
-  have hfirst (i : ℕ) (hi : i < 2 * d + 3) :
-      ¬ (2 ≤ i ∧ x i = false ∧ x (i + 1) = false) := by
-    rintro ⟨hi', hfalse, hfalse'⟩
-    by_cases hp : i % 2 = 0
-    · rw [heven i hi' (by omega) hp] at hfalse
-      contradiction
-    · rw [heven (i + 1) (by omega) (by omega) (by omega)] at hfalse'
-      contradiction
-  obtain ⟨hbelow, hcarry⟩ := odometer_of_first_zero_pair hpair hfirst
-  have hlow (k : ℕ) (hk : 1 ≤ k) (hk' : k ≤ 2 * d + 2) :
-      zeckAdicTruncVariation 1 k x = -((k / 2 : ℕ) : ℤ) := by
-    induction k, hk using Nat.le_induction with
-    | base => simpa using zeckAdicTruncVariation_eq_zero_of_le_one 1 x le_rfl
-    | succ k hk ih =>
-      rw [zeckAdicTruncVariation_succ 1 x hk, Function.iterate_one, hbelow _ (by omega),
-        ih (by omega)]
-      by_cases hp : (k + 1) % 2 = 0
-      · rw [heven _ (by omega) hk' hp]
-        simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one]
-        omega
-      · rw [hodd _ (by omega) hk' (by omega)]
-        simp only [Bool.toNat_false, Nat.cast_zero, add_zero, sub_zero]
-        omega
-  have hc : zeckAdicTruncVariation 1 (2 * d + 3) x = -d := by
-    rw [show 2 * d + 3 = (2 * d + 2) + 1 by omega, zeckAdicTruncVariation_succ 1 x (by omega),
-      Function.iterate_one, hcarry, h3, hlow _ (by omega) le_rfl]
-    simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one, Nat.cast_zero]
+  obtain ⟨hlow, hhigh'⟩ := truncVariation_one_of_alternating_prefix hx
+    ⟨by omega, h3, h4⟩ heven
+  have hhigh (k : ℕ) (hk : 2 * d + 3 ≤ k) : zeckAdicTruncVariation 1 k x = -d := by
+    rw [hhigh' k hk]
     omega
-  have hhigh (k : ℕ) (hk : 2 * d + 3 ≤ k) : zeckAdicTruncVariation 1 k x = -d :=
-    (truncVariation_one_eq_of_zero_pair hpair hk).trans hc
   refine ⟨zeckAdicVariation_eq_of_eventually (eventually_atTop.mpr ⟨_, hhigh⟩),
     fun k hk => ⟨?_, ?_, ?_, fun h => hhigh k (by omega)⟩⟩
   · intro hp h
-    rw [hlow k (by omega) h]
+    rw [hlow k (by omega) (by omega)]
     omega
   · intro hp h
     rw [hlow k (by omega) (by omega)]
@@ -265,58 +280,22 @@ public theorem zeckAdicVariation_one_of_mem_cylinder_even {x : ℕ → Bool}
       (k % 2 = 0 → k ≤ 2 * d → 2 * zeckAdicTruncVariation 1 k x = 2 - k) ∧
       (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
       (2 * d + 2 ≤ k → zeckAdicTruncVariation 1 k x = 1 - d) := by
-  have hodd (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 1) (hp : k % 2 = 1) :
+  have hodd (k : ℕ) (hk : 2 ≤ k) (hk' : k < 2 * d + 2) (hp : k % 2 ≠ (2 * d + 2) % 2) :
       x k = true := by
     have h := (hb (k / 2) (by omega) (by omega)).1
     rwa [show 2 * (k / 2) + 1 = k by omega] at h
-  have heven (k : ℕ) (hk : 2 ≤ k) (hk' : k ≤ 2 * d + 1) (hp : k % 2 = 0) :
-      x k = false := by
-    by_cases h : k = 2
-    · subst k
-      exact (hb 1 le_rfl (by omega)).2
-    · have hzero := (mem_zeckAdic_iff.mp hx).2.2 (k - 1) (by omega)
-        (hodd (k - 1) (by omega) (by omega) (by omega))
-      rwa [Nat.sub_add_cancel (by omega : 1 ≤ k)] at hzero
-  have hpair : 2 ≤ 2 * d + 2 ∧ x (2 * d + 2) = false ∧ x (2 * d + 2 + 1) = false :=
-    ⟨by omega, h2, h3⟩
-  have hfirst (i : ℕ) (hi : i < 2 * d + 2) :
-      ¬ (2 ≤ i ∧ x i = false ∧ x (i + 1) = false) := by
-    rintro ⟨hi', hfalse, hfalse'⟩
-    by_cases hp : i % 2 = 1
-    · rw [hodd i hi' (by omega) hp] at hfalse
-      contradiction
-    · rw [hodd (i + 1) (by omega) (by omega) (by omega)] at hfalse'
-      contradiction
-  obtain ⟨hbelow, hcarry⟩ := odometer_of_first_zero_pair hpair hfirst
-  -- Below the carry, exactly the odd digits from index 3 through k are cleared.
-  have hlow (k : ℕ) (hk : 1 ≤ k) (hk' : k ≤ 2 * d + 1) :
-      zeckAdicTruncVariation 1 k x = -(((k - 1) / 2 : ℕ) : ℤ) := by
-    induction k, hk using Nat.le_induction with
-    | base => simpa using zeckAdicTruncVariation_eq_zero_of_le_one 1 x le_rfl
-    | succ k hk ih =>
-      rw [zeckAdicTruncVariation_succ 1 x hk, Function.iterate_one, hbelow _ (by omega),
-        ih (by omega)]
-      by_cases hp : (k + 1) % 2 = 1
-      · rw [hodd _ (by omega) hk' hp]
-        simp only [Bool.toNat_false, Bool.toNat_true, Nat.cast_zero, Nat.cast_one]
-        omega
-      · rw [heven _ (by omega) hk' (by omega)]
-        simp only [Bool.toNat_false, Nat.cast_zero, add_zero, sub_zero]
-        omega
-  have hc : zeckAdicTruncVariation 1 (2 * d + 2) x = 1 - d := by
-    rw [show 2 * d + 2 = (2 * d + 1) + 1 by omega, zeckAdicTruncVariation_succ 1 x (by omega),
-      Function.iterate_one, hcarry, h2, hlow _ (by omega) le_rfl]
-    simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one, Nat.cast_zero]
+  obtain ⟨hlow, hhigh'⟩ := truncVariation_one_of_alternating_prefix hx
+    ⟨by omega, h2, h3⟩ hodd
+  have hhigh (k : ℕ) (hk : 2 * d + 2 ≤ k) : zeckAdicTruncVariation 1 k x = 1 - d := by
+    rw [hhigh' k hk]
     omega
-  have hhigh (k : ℕ) (hk : 2 * d + 2 ≤ k) : zeckAdicTruncVariation 1 k x = 1 - d :=
-    (truncVariation_one_eq_of_zero_pair hpair hk).trans hc
   refine ⟨zeckAdicVariation_eq_of_eventually (eventually_atTop.mpr ⟨_, hhigh⟩),
     fun k hk => ⟨?_, ?_, hhigh k⟩⟩
   · intro hp h
     rw [hlow k (by omega) (by omega)]
     omega
   · intro hp h
-    rw [hlow k (by omega) h]
+    rw [hlow k (by omega) (by omega)]
     omega
 
 end MetaMathlibExt
