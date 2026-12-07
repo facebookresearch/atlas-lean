@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Physlib.Mathematics.Calculus.Divergence
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
@@ -24,12 +25,6 @@ public noncomputable def euclideanCurl
   WithLp.toLp 2 fun i =>
     fderiv ℝ f x (EuclideanSpace.single (i + 1) 1) (i + 2) -
       fderiv ℝ f x (EuclideanSpace.single (i + 2) 1) (i + 1)
-
-/-- Divergence in the standard coordinates of Euclidean three-space. -/
-public noncomputable def euclideanDivergence
-    (f : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  ∑ i : Fin 3, fderiv ℝ f x (EuclideanSpace.single i 1) i
 
 /-- On open spatial and time domains `U` and `J`, a jointly `C²` inviscid incompressible fluid
 with constant density `ρ > 0`, pressure `p`, and conservative body-force potential `φ`, satisfying
@@ -55,7 +50,7 @@ public theorem_wanted vorticity_equation
     (hEuler : ∀ x ∈ U, ∀ t ∈ J,
       fderiv ℝ (v x) t 1 + fderiv ℝ (fun y => v y t) x (v x t) =
         -(ρ⁻¹) • gradient (fun y => p y t) x - gradient (fun y => φ y t) x)
-    (hIncompressible : ∀ x ∈ U, ∀ t ∈ J, euclideanDivergence (fun y => v y t) x = 0) :
+    (hIncompressible : ∀ x ∈ U, ∀ t ∈ J, divergence ℝ (fun y => v y t) x = 0) :
     let Ω : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3) :=
       fun x t => euclideanCurl (fun y => v y t) x
     (∀ x ∈ U, ∀ t ∈ J,
@@ -63,7 +58,7 @@ public theorem_wanted vorticity_equation
         (fun y => WithLp.toLp 2 (crossProduct (Ω y t) (v y t))) x = 0) ∧
       (fderiv ℝ (Ω x) t 1 + fderiv ℝ (fun y => Ω y t) x (v x t) =
         fderiv ℝ (fun y => v y t) x (Ω x t)) ∧
-      euclideanDivergence (fun y => Ω y t) x = 0) ∧
+      divergence ℝ (fun y => Ω y t) x = 0) ∧
     ((∀ x ∈ U, ∀ t ∈ J, Ω x t = 0) → IsSimplyConnected U →
       ∀ t ∈ J, ∃ Φ : EuclideanSpace ℝ (Fin 3) → ℝ,
         ContDiffOn ℝ 2 Φ U ∧
