@@ -457,6 +457,17 @@ private lemma r3leg_norm_bmod_dvd (q : Quaternion ℤ) (m p : ℕ)
   push_cast at hz
   exact hz
 
+/-- If a nonzero integer `c` divides all four coordinates of an integer quaternion `q` and
+`normSq q = c * t`, then `c ∣ t`. -/
+private lemma r3leg_dvd_of_dvd_coords {q : Quaternion ℤ} {c t : ℤ} (hc : c ≠ 0)
+    (hre : c ∣ q.re) (hI : c ∣ q.imI) (hJ : c ∣ q.imJ) (hK : c ∣ q.imK)
+    (hnorm : Quaternion.normSq q = c * t) : c ∣ t := by
+  have hsq : c * c ∣ c * t := by
+    rw [← hnorm, ← r3leg_smul_quatDiv q c hre hI hJ hK, Quaternion.normSq_smul,
+      pow_two]
+    exact dvd_mul_right _ _
+  exact (mul_dvd_mul_iff_left hc).mp hsq
+
 private lemma r3leg_norm_bmod_ne_zero {p m : ℕ} [Fact (Nat.Prime p)]
     (q : Quaternion ℤ) (hm3 : 3 ≤ m) (hmp : m < p)
     (hnorm : Quaternion.normSq q = (m : ℤ) * p) :
@@ -483,20 +494,9 @@ private lemma r3leg_norm_bmod_ne_zero {p m : ℕ} [Fact (Nat.Prime p)]
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
     rw [← r3leg_bmod_cast q.imK m, hK0]
     simp
-  obtain ⟨a, ha⟩ := hre
-  obtain ⟨b, hb⟩ := hI
-  obtain ⟨c, hc⟩ := hJ
-  obtain ⟨d, hd⟩ := hK
-  have hsq : (m : ℤ) ^ 2 ∣ Quaternion.normSq q := by
-    refine ⟨a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2, ?_⟩
-    rw [Quaternion.normSq_def', ha, hb, hc, hd]
-    ring
-  rw [hnorm] at hsq
-  have hmint : (m : ℤ) ∣ (p : ℤ) := by
-    refine Int.dvd_of_mul_dvd_mul_left (a := (m : ℤ)) (m := (m : ℤ))
-      (n := (p : ℤ)) ?_ ?_
-    · exact_mod_cast (show m ≠ 0 by omega)
-    · simpa [pow_two, mul_assoc] using hsq
+  have hmint : (m : ℤ) ∣ (p : ℤ) :=
+    r3leg_dvd_of_dvd_coords (by exact_mod_cast (show m ≠ 0 by omega))
+      hre hI hJ hK hnorm
   have hmnat : m ∣ p := by exact_mod_cast hmint
   rcases (Fact.out : Nat.Prime p).eq_one_or_self_of_dvd m hmnat with hm1 | hmp'
   · omega
@@ -825,20 +825,9 @@ private lemma r3leg_nonzero_column {p : ℕ} [Fact (Nat.Prime p)]
   have hb : (p : ℤ) ∣ π.imI := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hb0
   have hc : (p : ℤ) ∣ π.imJ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hc0
   have hd : (p : ℤ) ∣ π.imK := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hd0
-  obtain ⟨a, ha'⟩ := ha
-  obtain ⟨b, hb'⟩ := hb
-  obtain ⟨c, hc'⟩ := hc
-  obtain ⟨d, hd'⟩ := hd
-  have hsq : (p : ℤ) ^ 2 ∣ Quaternion.normSq π := by
-    refine ⟨a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2, ?_⟩
-    rw [Quaternion.normSq_def', ha', hb', hc', hd']
-    ring
-  rw [hnorm] at hsq
-  have hpdiv : (p : ℤ) ∣ (1 : ℤ) := by
-    refine Int.dvd_of_mul_dvd_mul_left (a := (p : ℤ)) (m := (p : ℤ))
-      (n := 1) ?_ ?_
-    · exact_mod_cast (show p ≠ 0 by omega)
-    · simpa [pow_two] using hsq
+  have hpdiv : (p : ℤ) ∣ (1 : ℤ) :=
+    r3leg_dvd_of_dvd_coords (by exact_mod_cast (show p ≠ 0 by omega))
+      ha hb hc hd (by rw [hnorm, mul_one])
   have hpdiv' : p ∣ 1 := by exact_mod_cast hpdiv
   have : p ≤ 1 := Nat.le_of_dvd (by decide) hpdiv'
   omega
@@ -927,6 +916,21 @@ private lemma r3leg_mem_imageRep {p n : ℕ} {π : Quaternion ℤ} {y : r3legInt
   classical
   rw [r3legImageRep, Finset.mem_filter, r3leg_mem_rep]
 
+/-- If `normSq π = p` for a prime `p` and `p ^ 2` divides every coordinate of
+`r3legPhi (star π) y`, then `y = r3legPhi π x` for some integer vector `x`. -/
+private lemma r3leg_exists_phi_preimage {p : ℕ} [Fact (Nat.Prime p)]
+    (π : Quaternion ℤ) (hnorm : Quaternion.normSq π = p) (y : r3legIntVec)
+    (hy : r3legVecDvd ((p : ℤ) ^ 2) (r3legPhi (star π) y)) :
+    ∃ x : r3legIntVec, r3legPhi π x = y := by
+  let x := r3legVecDiv (r3legPhi (star π) y) ((p : ℤ) ^ 2)
+  have hscale : r3legScale ((p : ℤ) ^ 2) x = r3legPhi (star π) y :=
+    r3leg_scale_vecDiv hy
+  have happly := congrArg (r3legPhi π) hscale
+  rw [r3leg_phi_scale, r3leg_phi_star_phi, hnorm] at happly
+  have hp2 : (p : ℤ) ^ 2 ≠ 0 := pow_ne_zero 2 (by
+    exact_mod_cast (Fact.out : Nat.Prime p).ne_zero)
+  exact ⟨x, r3leg_scale_left_cancel hp2 happly⟩
+
 private lemma r3leg_imageRep_card {p n : ℕ} [Fact (Nat.Prime p)]
     (π : Quaternion ℤ) (hnorm : Quaternion.normSq π = p) :
     (r3legImageRep p n π).card = Nat.threeSquareRepresentationCount n := by
@@ -947,14 +951,7 @@ private lemma r3leg_imageRep_card {p n : ℕ} [Fact (Nat.Prime p)]
     exact h
   · intro y hy
     rw [r3leg_mem_imageRep] at hy
-    let x := r3legVecDiv (r3legPhi (star π) y) ((p : ℤ) ^ 2)
-    have hscale : r3legScale ((p : ℤ) ^ 2) x = r3legPhi (star π) y := by
-      exact r3leg_scale_vecDiv hy.2
-    have happly := congrArg (r3legPhi π) hscale
-    rw [r3leg_phi_scale, r3leg_phi_star_phi, hnorm] at happly
-    have hp2 : (p : ℤ) ^ 2 ≠ 0 := pow_ne_zero 2 (by
-      exact_mod_cast (Fact.out : Nat.Prime p).ne_zero)
-    have hphi : r3legPhi π x = y := r3leg_scale_left_cancel hp2 happly
+    obtain ⟨x, hphi⟩ := r3leg_exists_phi_preimage π hnorm y hy.2
     have hxq : r3legQ x = (n : ℤ) := by
       have hq := r3leg_q_phi π x
       rw [hphi, hnorm, hy.1] at hq
@@ -993,6 +990,14 @@ private lemma r3leg_psi_red_eq_zero_iff {p : ℕ} [Fact (Nat.Prime p)]
   let π := r3legPi hp3 w
   have hnorm : Quaternion.normSq π = p := r3legPi_norm hp3 w
   have halign : r3legAligned p π w := r3legPi_aligned hp3 w
+  have hpairing_eq_mul_of_aligned : ∀ (e : r3legIntVec) (μ : ZMod p),
+      r3legRed p (r3legPhi π e) = μ • (w : r3legModVec p) →
+        ((r3legB (r3legPhi (star π) x) e : ℤ) : ZMod p) =
+          μ * r3legB (r3legRed p x) w := by
+    intro e μ hμ
+    rw [r3leg_phi_adjoint, r3leg_cast_b, hμ]
+    dsimp [r3legB]
+    ring
   constructor
   · intro hpsi
     obtain ⟨e, _, _, he⟩ := r3leg_nonzero_column hp3 π hnorm
@@ -1005,57 +1010,19 @@ private lemma r3leg_psi_red_eq_zero_iff {p : ℕ} [Fact (Nat.Prime p)]
     have hzero : ((r3legB (r3legPhi (star π) x) e : ℤ) : ZMod p) = 0 := by
       rw [r3leg_cast_b, hpsi]
       simp [r3legB]
-    rw [r3leg_phi_adjoint] at hzero
-    rw [r3leg_cast_b, hμ] at hzero
-    have hmul : μ * r3legB (r3legRed p x) w = 0 := by
-      dsimp [r3legB] at hzero ⊢
-      linear_combination hzero
-    exact (mul_eq_zero.mp hmul).resolve_left hμne
+    rw [hpairing_eq_mul_of_aligned e μ hμ] at hzero
+    exact (mul_eq_zero.mp hzero).resolve_left hμne
   · intro hb
-    apply Prod.ext
-    · apply Prod.ext
-      · obtain ⟨μ, hμ⟩ := halign r3legE₁
-        change ((r3legPhi (star π) x).1.1 : ZMod p) = 0
-        calc
-          ((r3legPhi (star π) x).1.1 : ZMod p) =
-              ((r3legB (r3legPhi (star π) x) r3legE₁ : ℤ) : ZMod p) := by
-            simp [r3legB, r3legE₁]
-          _ = ((r3legB x (r3legPhi π r3legE₁) : ℤ) : ZMod p) := by
-            rw [r3leg_phi_adjoint]
-          _ = r3legB (r3legRed p x) (r3legRed p (r3legPhi π r3legE₁)) :=
-            r3leg_cast_b p _ _
-          _ = 0 := by
-            rw [hμ]
-            dsimp [r3legB] at hb ⊢
-            linear_combination μ * hb
-      · obtain ⟨μ, hμ⟩ := halign r3legE₂
-        change ((r3legPhi (star π) x).1.2 : ZMod p) = 0
-        calc
-          ((r3legPhi (star π) x).1.2 : ZMod p) =
-              ((r3legB (r3legPhi (star π) x) r3legE₂ : ℤ) : ZMod p) := by
-            simp [r3legB, r3legE₂]
-          _ = ((r3legB x (r3legPhi π r3legE₂) : ℤ) : ZMod p) := by
-            rw [r3leg_phi_adjoint]
-          _ = r3legB (r3legRed p x) (r3legRed p (r3legPhi π r3legE₂)) :=
-            r3leg_cast_b p _ _
-          _ = 0 := by
-            rw [hμ]
-            dsimp [r3legB] at hb ⊢
-            linear_combination μ * hb
-    · obtain ⟨μ, hμ⟩ := halign r3legE₃
-      change ((r3legPhi (star π) x).2 : ZMod p) = 0
-      calc
-        ((r3legPhi (star π) x).2 : ZMod p) =
-            ((r3legB (r3legPhi (star π) x) r3legE₃ : ℤ) : ZMod p) := by
-          simp [r3legB, r3legE₃]
-        _ = ((r3legB x (r3legPhi π r3legE₃) : ℤ) : ZMod p) := by
-          rw [r3leg_phi_adjoint]
-        _ = r3legB (r3legRed p x) (r3legRed p (r3legPhi π r3legE₃)) :=
-          r3leg_cast_b p _ _
-        _ = 0 := by
-          rw [hμ]
-          dsimp [r3legB] at hb ⊢
-          linear_combination μ * hb
+    have hcoord : ∀ e : r3legIntVec,
+        ((r3legB (r3legPhi (star π) x) e : ℤ) : ZMod p) = 0 := by
+      intro e
+      obtain ⟨μ, hμ⟩ := halign e
+      rw [hpairing_eq_mul_of_aligned e μ hμ, hb, mul_zero]
+    have h₁ := hcoord r3legE₁
+    have h₂ := hcoord r3legE₂
+    have h₃ := hcoord r3legE₃
+    simp [r3legB, r3legE₁, r3legE₂, r3legE₃] at h₁ h₂ h₃
+    exact Prod.ext (Prod.ext h₁ h₂) h₃
 
 private lemma r3leg_vecDvd_iff_red_eq_zero (p : ℕ) (x : r3legIntVec) :
     r3legVecDvd (p : ℤ) x ↔ r3legRed p x = 0 := by
@@ -1107,14 +1074,7 @@ private lemma r3leg_inc_primitive_forward {p : ℕ} [Fact (Nat.Prime p)]
   let π := r3legPi hp3 w
   have hnorm : Quaternion.normSq π = p := r3legPi_norm hp3 w
   have halign : r3legAligned p π w := r3legPi_aligned hp3 w
-  let x := r3legVecDiv (r3legPhi (star π) y) ((p : ℤ) ^ 2)
-  have hscale : r3legScale ((p : ℤ) ^ 2) x = r3legPhi (star π) y := by
-    exact r3leg_scale_vecDiv hinc
-  have happly := congrArg (r3legPhi π) hscale
-  rw [r3leg_phi_scale, r3leg_phi_star_phi, hnorm] at happly
-  have hp2 : (p : ℤ) ^ 2 ≠ 0 := pow_ne_zero 2 (by
-    exact_mod_cast (Fact.out : Nat.Prime p).ne_zero)
-  have hphi : r3legPhi π x = y := r3leg_scale_left_cancel hp2 happly
+  obtain ⟨x, hphi⟩ := r3leg_exists_phi_preimage π hnorm y hinc
   obtain ⟨κ, hκ⟩ := halign x
   refine ⟨κ, ?_, ?_⟩
   · intro hκ0

@@ -19,8 +19,6 @@
 ## The variance-ratio `F` test
 
 - [Variance ratio of two samples](variance-ratio.md)
-- [Pooled variance in terms of sample means](pooled-variance-eq-sample-mean.md)
-- [Variance ratio as a ratio of unbiased sample variances](variance-ratio-eq.md)
 - [F law of the variance-ratio pivot](has-law-variance-ratio-div.md)
 - [F law of the variance ratio under equal variances](has-law-variance-ratio.md)
 - [Exact size of the variance-ratio F test](variance-ratio-test-size-eq.md)

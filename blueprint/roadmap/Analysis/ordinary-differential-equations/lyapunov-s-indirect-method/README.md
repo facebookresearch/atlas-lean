@@ -1,5 +1,7 @@
 # Lyapunov's indirect method
 
+- [Scalar linearized stability (conditional decay)](scalar-linearized-stability-conditional-decay/README.md)
+- [The unstable branch of the logistic traveling-wave ODE](the-unstable-branch-of-the-logistic-traveling-wa/README.md)
 - [Exponential decay of a Hurwitz semigroup](exists-norm-exp-smul-mul-vec-le.md)
 - [Lyapunov's indirect method (linearized stability), conditional decay form](global-solution-decay-of-has-fderiv-at.md)
 - [Asymptotic stability of linear ODEs with eigenvalues in the open left half-plane](linear-ode-asymptotic-stability.md)

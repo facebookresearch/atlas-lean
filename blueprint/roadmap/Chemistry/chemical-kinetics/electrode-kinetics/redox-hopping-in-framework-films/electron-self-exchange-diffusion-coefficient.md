@@ -19,14 +19,6 @@ $D_e^{app}$ can be smaller because counterion motion is impeded by the pores.
 
 Research level. This model frames redox hopping in redox-conductive MOFs, where maximal redox conductivity is expected at a 50:50 mixed-valent composition, at the formal potential of the linker.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The relation is the source's displayed model, not derived here from a microscopic transport theory. As an

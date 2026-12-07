@@ -148,43 +148,40 @@ auxiliary alphabet $\{0\}$. -/
   rw [PMF.map_comp]
   exact PMF.map_const p.law (0 : Fin 1)
 
+/-- **Conditioning on the trivial auxiliary does not change entropy.** Let $p$ be a finite joint
+law of $(X, Y)$ and $f$ a map from pairs $(x, y)$ to a finite type. In the trivial extension of
+$p$, with auxiliary $S$, the conditional entropy $H(f(X, Y) \mid S) = H(f(X, Y), S) - H(S)$
+equals the Shannon entropy $H(f(X, Y))$ of the law of $f(X, Y)$ under $p$. -/
+private theorem FiniteExtension.trivial_shannonEntropy_map_sub {β : Type*} [Fintype β]
+    (p : FiniteJointLaw) (f : Fin p.nx × Fin p.ny → β) :
+    shannonEntropy ((FiniteExtension.trivial p).law.map (fun z => (f z.1, z.2))) -
+      shannonEntropy (FiniteExtension.trivial p).auxiliaryLaw = shannonEntropy (p.law.map f) := by
+  have h : (FiniteExtension.trivial p).law.map (fun z => (f z.1, z.2)) =
+      (p.law.map f).map (fun a => (a, (0 : Fin 1))) := by
+    simp [FiniteExtension.trivial, PMF.map_comp, Function.comp_def]
+  have hS : shannonEntropy (FiniteExtension.trivial p).auxiliaryLaw = 0 := by
+    rw [FiniteExtension.trivial_auxiliaryLaw]
+    exact shannonEntropy_pure (0 : Fin 1)
+  rw [h, hS, sub_zero]
+  exact shannonEntropy_map_prod_singleton (p.law.map f)
+
 /-- **The trivial extension has zero auxiliary information.** For every finite joint law $p$, the
 mutual information $I(X; S)$ between the input $X$ and the auxiliary $S$ in the trivial extension
 of $p$, whose auxiliary alphabet has a single letter, is $0$. -/
 @[simp] theorem FiniteExtension.trivial_auxiliaryInformation (p : FiniteJointLaw) :
     (FiniteExtension.trivial p).auxiliaryInformation = 0 := by
-  change shannonEntropy p.inputLaw +
-    shannonEntropy ((p.law.map (fun z => (z, (0 : Fin 1)))).map Prod.snd) -
-    shannonEntropy ((p.law.map (fun z => (z, (0 : Fin 1)))).map
-      (fun z => (z.1.1, z.2))) = 0
-  have h : (p.law.map (fun z => (z, (0 : Fin 1)))).map
-      (fun z => (z.1.1, z.2)) = p.inputLaw.map (fun a => (a, (0 : Fin 1))) := by
-    simp [FiniteJointLaw.inputLaw, PMF.map_comp, Function.comp_def]
-  rw [h, shannonEntropy_map_prod_singleton, PMF.map_comp]
-  change shannonEntropy p.inputLaw +
-    shannonEntropy (p.law.map (Function.const _ (0 : Fin 1))) -
-      shannonEntropy p.inputLaw = 0
-  rw [shannonEntropy_map_const]
-  simp
+  have h := FiniteExtension.trivial_shannonEntropy_map_sub p Prod.fst
+  rw [FiniteExtension.auxiliaryInformation, FiniteExtension.inputAuxiliaryLaw,
+    FiniteJointLaw.inputLaw]
+  linarith
 
 /-- **Conditional entropy in the trivial extension.** For every finite joint law $p$ of an input
 $X$ and an output $Y$, the conditional entropy $H(Y \mid S)$ of the output given the auxiliary
 $S$ in the trivial extension of $p$ equals the Shannon entropy $H(Y)$ of the output law of $p$. -/
 @[simp] theorem FiniteExtension.trivial_conditionalEntropy (p : FiniteJointLaw) :
     (FiniteExtension.trivial p).conditionalEntropy = shannonEntropy p.outputLaw := by
-  change shannonEntropy ((p.law.map (fun z => (z, (0 : Fin 1)))).map
-    (fun z => (z.1.2, z.2))) -
-      shannonEntropy ((p.law.map (fun z => (z, (0 : Fin 1)))).map Prod.snd) =
-        shannonEntropy p.outputLaw
-  have h : (p.law.map (fun z => (z, (0 : Fin 1)))).map
-      (fun z => (z.1.2, z.2)) = p.outputLaw.map (fun a => (a, (0 : Fin 1))) := by
-    simp [FiniteJointLaw.outputLaw, PMF.map_comp, Function.comp_def]
-  rw [h, shannonEntropy_map_prod_singleton, PMF.map_comp]
-  change shannonEntropy p.outputLaw -
-    shannonEntropy (p.law.map (Function.const _ (0 : Fin 1))) =
-      shannonEntropy p.outputLaw
-  rw [shannonEntropy_map_const]
-  simp
+  rw [FiniteExtension.conditionalEntropy, FiniteExtension.outputAuxiliaryLaw]
+  exact FiniteExtension.trivial_shannonEntropy_map_sub p Prod.snd
 
 /-- **Input marginal of the input-auxiliary law.** Let $q$ be a finite extension of a finite
 joint law $p$ of $(X, Y)$ by an auxiliary variable $S$. Then the marginal of $X$ under the

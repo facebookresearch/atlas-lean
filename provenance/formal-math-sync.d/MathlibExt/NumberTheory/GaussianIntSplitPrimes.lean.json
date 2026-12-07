@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GaussianIntSplitPrimes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4908c647f282dfdc0e69ebfb590536094fe47142bb67d79268276333686ace5b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "94d4beb51828e37ad34793351ad5106ab5d638d9d4844ee10b021ba220a09615"}
+  ]
+}

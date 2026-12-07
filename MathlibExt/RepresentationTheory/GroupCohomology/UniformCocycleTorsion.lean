@@ -62,13 +62,12 @@ namespace groupCohomology
 /-- A uniform power of `t` kills every `t`-power-torsion class represented
 by an additive `1`-cocycle for a finite group action.
 
-Here `B` is a Noetherian ring, `R` is a finite `B`-module equipped with a
-commuting action of a finite group `G`, and a cocycle is a map
+Here `B` is a commutative Noetherian ring, `t` is an element of `B`, `R` is a
+commutative `B`-algebra that is finite as a `B`-module, a finite group `G` acts
+on `R` by ring automorphisms commuting with the action of `B`, and a cocycle is a map
 `y : G → R` satisfying `y (g * h) = g • y h + y g`. If some power `t ^ k`
 of `t` sends a cocycle `y` to a coboundary `g ↦ g • z - z`, then the
-uniform power `t ^ e` (independent of `y`) already does so. This is not a
-general vanishing statement for group cohomology: the eventual-coboundary
-hypothesis on `y` is essential. -/
+uniform power `t ^ e` (independent of `y`) already does so. -/
 public theorem exists_forall_cocycle_pow_smul_eq_coboundary
     {B : Type u} [CommRing B] [IsNoetherianRing B] {R : Type v} [CommRing R] [Algebra B R]
     [Module.Finite B R] {G : Type w} [Group G] [Finite G] [MulSemiringAction G R]

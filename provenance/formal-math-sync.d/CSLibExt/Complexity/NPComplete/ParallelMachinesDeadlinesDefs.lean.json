@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/ParallelMachinesDeadlinesDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c560cb7b6a0ba90c308710dd8141877b678e9e297ff0274208bbb412c3e2440", "rationale": "Moved `ParallelMachinesDeadlinesInstance`, `ParallelMachinesDeadlinesFeasible`, `parallelMachinesDeadlinesDec` from WantedExt/Complexity/NPComplete/ParallelMachinesDeadlinesWanted.lean, preserving their names and definitions."}
+  ]
+}

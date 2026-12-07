@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Cyclotomic/LehmerMinpolyTrace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1caf2bccc8386de7e4d554c8cbcac85afccf33f65fcf83765c634ee17ad5d3f4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9ebe868b608ae3d316b53f1dbaece4a91024baf1de04c49100325d1f3209b87e"}
+  ]
+}

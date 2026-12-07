@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/FieldTheory/EssentialDimensionSymmetricLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4be94c1473a97349233b287ff472a9e96d1baf2ef65d4f9d230d3de5c78527af", "rationale": "Move the lower bound for symmetric groups from WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted.lean with its name and statement preserved, and prove it using the value group of a descent. Also: The moved docstring keeps ATLAS-side text from WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the catalogue lower bound for the asymptotic ratio from the pointwise bound at positive even degrees, retaining the statement and docstring from the wanted module."}
+  ]
+}

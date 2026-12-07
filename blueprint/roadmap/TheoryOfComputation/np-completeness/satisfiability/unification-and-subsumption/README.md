@@ -1,6 +1,8 @@
 # Unification and subsumption
 
 - [AC-UNIFICATION as a decision problem](ac-unification-dec.md)
+- [AC-UNIFICATION belongs to NP](ac-unification-mem-np.md)
+- [SAT reduces to AC-UNIFICATION](sat-dec-poly-many-one-red-ac-unification.md)
 - [AC-UNIFICATION is NP-complete](ac-unification-np-complete.md)
 - [Feasible instances of AC-UNIFICATION](acunification-feasible.md)
 - [Equality modulo commutativity](comm-equiv.md)

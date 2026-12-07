@@ -9,6 +9,8 @@ Some machine is always privileged. With enough states the bottom machine eventua
 ## Depends on
 
 - [Self-stabilization](../../local-distributed-algorithms/self-stabilization.md)
+- [Legitimate configurations of the token ring](../../dijkstra-s-self-stabilizing-token-ring/legit.md)
+- [One step of the token ring](../../dijkstra-s-self-stabilizing-token-ring/step.md)
 
 ## Proof depends on
 

@@ -38,6 +38,14 @@ Journal of Integer Sequences 29 (2026), Article 26.4.4, (3.6)–(3.7). -/
 @[expose] public noncomputable def chebyshevCPartialSum (n : ℕ) : ℤ[X] :=
   1 + ∑ k ∈ Finset.Icc 1 n, Chebyshev.C ℤ k
 
+/-- **Monomial coefficients of a Chebyshev partial sum.** For natural numbers $n$ and $k$,
+the coefficient of $X^k$ in $F_n$ is the sum of the coefficients of $X^k$ in $\bar T_i$ for
+$1 \le i \le n$, plus $1$ if $k=0$. -/
+public theorem coeff_chebyshevCPartialSum (n k : ℕ) :
+    (chebyshevCPartialSum n).coeff k =
+      (if k = 0 then 1 else 0) + ∑ i ∈ Finset.Icc 1 n, (Chebyshev.C ℤ i).coeff k := by
+  simp only [chebyshevCPartialSum, coeff_add, coeff_one, finsetSum_coeff]
+
 /-- **Zeroth partial sum of the Chebyshev polynomials.** Let
 $F_n = 1 + \sum_{k=1}^{n} \bar T_k \in \mathbb{Z}[X]$ be the partial sums of the monic Chebyshev
 polynomials $\bar T_k$ ($\bar T_0 = 2$, $\bar T_1 = X$, $\bar T_{k+2} = X \bar T_{k+1} - \bar T_k$).

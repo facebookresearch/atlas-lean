@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionProhibitedModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f619acbb189a575a566f5c6adeffbe5b053050cd5fa66433c25486582f191caf", "rationale": "Prove nonempty_equiv_colorCompProhibited_one_composition_mod_four (Hopkins and Wang, Theorem 12) by a weight-preserving bijection. Move ColorCompProhibited here unchanged; the legacy module publicly re-exports both declarations. upstream_sha256 is that of the former module path.", "upstream_sha256": "0d0b8be4b05286779c938389f155d447340be7aa68db4c7e180afbe5be6adac1"}
+  ]
+}

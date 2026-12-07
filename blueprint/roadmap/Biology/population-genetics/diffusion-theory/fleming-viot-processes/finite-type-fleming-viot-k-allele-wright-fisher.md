@@ -6,7 +6,7 @@ For $f:E^m\to\mathbb R$, put $F_f(z)=\langle f,z^{\otimes m}\rangle$. Define the
 
 $$\mathcal A F_f(z)=\sum_{r=1}^m\langle B_rf,z^{\otimes m}\rangle+\sum_{1\le r<s\le m}\langle\Phi_{rs}f-f,z^{\otimes m}\rangle,$$
 
-where $B$ has matrix $Q$, and $\Phi_{rs}$ overwrites input $s$ with input $r$. Then this operator is well-defined on polynomial functions restricted to the simplex and equals the no-selection [multi-allele Wright–Fisher generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md):
+where $B$ has matrix $Q$, and $\Phi_{rs}$ overwrites input $s$ with input $r$. Then this operator is well-defined on polynomial functions restricted to the simplex and equals the no-selection [multi-allele Wright–Fisher generator](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md):
 
 $$L\varphi(z)=\frac12\sum_{a,b=1}^d z_a(\delta_{ab}-z_b)\,\partial_a\partial_b\varphi(z)+\sum_{b=1}^d\left(\sum_{a=1}^d z_aq_{ab}\right)\partial_b\varphi(z).$$
 
@@ -44,7 +44,7 @@ General mutation does not permit arbitrary merging. For $E=\{a,b,c\}$, let $q_{a
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 
 ## Scope
 

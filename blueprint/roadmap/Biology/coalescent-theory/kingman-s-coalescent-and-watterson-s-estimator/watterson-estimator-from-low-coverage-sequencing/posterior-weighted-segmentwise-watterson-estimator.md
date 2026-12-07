@@ -11,7 +11,7 @@ $$\hat S_s = \sum_{j \in s} \pi_j, \qquad a_n = \sum_{i=1}^{n-1} \frac1i, \qquad
 ## Depends on
 
 - [Watterson's estimator is unbiased](../watterson-unbiased.md)
-- [Infinite-sites mutation on the Kingman genealogy](../../poisson-mutation-on-the-kingman-genealogy/kingman-mutation-kernel.md)
+- [Infinite-sites mutation on the Kingman genealogy](../../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/kingman-mutation-kernel.md)
 
 ## Proof depends on
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/RegularRecurrencePeriods.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "867c4bf8293170bf81812605814cf7a48a76061705b9ccf0a8d5e8279d44705c", "rationale": "Move the two existing exposed period definitions unchanged and prove the equality of periods for regular recurrences; preserve the wanted names, types, and documentation."}
+  ]
+}

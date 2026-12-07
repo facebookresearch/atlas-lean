@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SierpinskiRieselRepdigits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca8beb282085cb9fc0726018f65f4a3d5c9df724f0bf8643223ca3cf6e86bbab", "rationale": "Moved from WantedExt/NumberTheory/SierpinskiRieselRepdigitsWanted.lean when the binary repdigit covering obstruction was proved. The definitions, declaration names, statements and audited docstrings are preserved. Also: Move the documented geometric-sum theorem into the module that owns `repstring`. Also: Add a proper-divisor criterion for Sierpiński numbers so the repunit proofs need not unfold the predicate. Also: Add a proper-divisor criterion for Riesel numbers so the repstring proof can use the public API."}
+  ]
+}

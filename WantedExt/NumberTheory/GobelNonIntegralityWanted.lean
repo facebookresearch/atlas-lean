@@ -18,6 +18,7 @@ public import WantedExt.NumberTheory.GobelSequenceWanted
 public import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd
 public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence
 public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
+public import MathlibExt.NumberTheory.GobelNonIntegralityGobelResidueWalkEvenChainOfOneModFour
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -25,9 +26,11 @@ public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 Statement-only targets from Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of
 the (k, l)-Göbel Sequences*. The theorem `diagonal_isZigzagBelow_gobelResidueWalk_of_odd` from
 this paper is proved in
-`MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd`, and the
+`MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd`, the
 theorem `existsUnique_gobelASequence` from this paper is proved in
-`MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence`. The
+`MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence`, and the theorem
+`gobelResidueWalk_even_chain_of_one_mod_four` from this paper is proved in
+`MathlibExt.NumberTheory.GobelNonIntegralityGobelResidueWalkEvenChainOfOneModFour`. The
 sequence `g_{k,l}` is the existing `gobelSequence k l`;
 `x ∈ ℤ_(p)` is `0 ≤ padicValRat p x`, as in `GobelSequenceWanted`. The thresholds `N_{k,l}`
 are not defined; claims about them are stated directly through `gobelSequence`.
@@ -37,17 +40,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Odd starting values give a $p$-integral $p$-th term when $p \equiv 1 \pmod 4$.** Let $p$ be
-a prime with $p \equiv 1 \pmod 4$, write $k = (p-1)/2$, and let $g_{k,l}$ denote the
-$(k,l)$-Göbel sequence. Then for every odd natural number $l < p$, the term $g_{k,l}(p)$ lies in
-the localization $\mathbb{Z}_{(p)}$, that is, its $p$-adic valuation is nonnegative.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-
-Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Theorem 1(b), odd
-case. -/
-public theorem_wanted gobelSequence_half_pred_mem_localization_of_one_mod_four_of_odd
-    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 1) :
-    ∀ l, Odd l → l < p → 0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p)
 
 /-- **Unique boundary pair for Göbel sequences when $p \equiv 1 \pmod 4$.** Let $g_{k,l}$ denote
 the $(k, l)$-Göbel sequence and let $p \ge 13$ be a prime with $p \equiv 1 \pmod 4$. Then there
@@ -90,35 +82,6 @@ public theorem_wanted gobelSequence_nonintegral_congruence_class_of_odd_multiple
         padicValRat p (gobelSequence k l' p) < 0 ∧
         ∃ n, 1 ≤ n ∧ n ≤ p ∧ ¬∃ z : ℤ, gobelSequence k l' n = z
 
-/-- **Even residue walks lie zigzag-below the antidiagonal when $p \equiv 3 \pmod 4$.** Let $p$
-be a prime with $p \equiv 3 \pmod 4$, let $l < p$ be an even natural number, and write
-$\tilde g_l$ for the residue walk of $p$ starting at $l$. Then $\tilde g_l$ is zigzag-below the
-function $n \mapsto p - n$ up to $p$: there is an $m \le p$ such that $\tilde g_l(n) < p - n$
-for $1 \le n \le m$ and $\tilde g_l(n) = p - n$ for $m < n \le p$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Proposition 10. -/
-public theorem_wanted gobelResidueWalk_isZigzagBelow_antidiagonal_of_three_mod_four
-    (p l : ℕ) (hp : p.Prime) (hmod : p % 4 = 3)
-    (hleven : Even l) (hlp : l < p) :
-    IsZigzagBelow p (fun n => gobelResidueWalk p l n) (fun n => (p : ℤ) - n)
-
-/-- **Consecutive even residue walks form a zigzag chain when $p \equiv 1 \pmod 4$.** Let $p$
-be a prime with $p \equiv 1 \pmod 4$, and for a natural number $l$ write $\tilde g_l$ for the
-residue walk of $p$ starting at $l$. Then for every even natural number $l$ with
-$l + 2 \le p - 1$, the walk $\tilde g_l$ is zigzag-below $\tilde g_{l+2}$ up to $p$: there is
-an $m \le p$ such that $\tilde g_l(n) < \tilde g_{l+2}(n)$ for $1 \le n \le m$ and
-$\tilde g_l(n) = \tilde g_{l+2}(n)$ for $m < n \le p$. Writing $A \preceq B$ when $A$ is
-zigzag-below $B$ up to $p$, these links form the chain
-$\tilde g_0 \preceq \tilde g_2 \preceq \cdots \preceq \tilde g_{p-1}$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-
-Göbel Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Proposition 11. -/
-public theorem_wanted gobelResidueWalk_even_chain_of_one_mod_four
-    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 1) :
-    ∀ l, Even l → l + 2 ≤ p - 1 →
-      IsZigzagBelow p (fun n => gobelResidueWalk p l n)
-        (fun n => gobelResidueWalk p (l + 2) n)
 
 /-- **Equality of the left and right boundaries via Legendre symbols.** Let $p$ be a prime with
 $p \equiv 1 \pmod 4$ and, for each $l$, let $\tilde g_l$ be the residue walk of $l$ for $p$.
