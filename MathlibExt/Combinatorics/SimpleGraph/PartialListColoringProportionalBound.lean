@@ -50,11 +50,11 @@ def conjecture : Prop :=
 open MathlibExt.GraphTheory.PartialListColoringWanted.Noel
 
 /--
-**Negation of the Albertson–Grossman–Haas partial list coloring conjecture, as a statement to
-prove.** The statement that there exist a finite simple graph $G$ on $n$ vertices whose choice
-number $q$ is positive, a natural number $t \le q$, and an assignment to each vertex $v$ of a list
-$L(v)$ of exactly $t$ colors, such that every set $S$ of vertices of $G$ whose induced subgraph has
-a proper coloring giving each vertex a color from its list satisfies $q|S| < tn$.
+**Negation of the Albertson–Grossman–Haas partial list coloring conjecture, as a statement.** The
+statement that there exist a finite simple graph $G$ on $n$ vertices whose choice number $q$ is
+positive, a natural number $t \le q$, and an assignment to each vertex $v$ of a list $L(v)$ of
+exactly $t$ colors, such that every set $S$ of vertices of $G$ whose induced subgraph has a proper
+coloring giving each vertex a color from its list satisfies $q|S| < tn$.
 
 Kaul, Mudrock and Pelsmajer (2021, §1.1) write: "While the Partial List Coloring Conjecture is still
 open, some weaker general lower bounds are known". The unrefereed preprint J. A. Noel, "The Partial
