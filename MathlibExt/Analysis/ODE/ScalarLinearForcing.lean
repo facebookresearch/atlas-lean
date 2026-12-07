@@ -69,12 +69,13 @@ private theorem le_of_deriv_nonneg {y y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤
 `a ≤ T` and `K : ℝ`, with `y` having derivative `g t * y t + h t` at every `t ∈ [a, T]`, and with
 `0 ≤ h t` and `g t ≤ K` at every `t ∈ [a, T]` with `y t < 0`. If `0 ≤ y a`, then `0 ≤ y T`.
 
-Source: derived here: after the last time in `[a, T]` at which `y ≥ 0`, the function
-`t ↦ y t * exp (-(K * t))` does not decrease. -/
+Source: derived here. -/
 theorem nonneg_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
     (hd : ∀ t ∈ Icc a T, HasDerivAt y (g t * y t + h t) t)
     (hh : ∀ t ∈ Icc a T, y t < 0 → 0 ≤ h t) (hg : ∀ t ∈ Icc a T, y t < 0 → g t ≤ K)
     (hy0 : 0 ≤ y a) : 0 ≤ y T := by
+  -- After the last time in `[a, T]` at which `y ≥ 0`, `t ↦ y t * exp (-(K * t))` does not
+  -- decrease.
   by_contra hneg
   push Not at hneg
   have hcont : ContinuousOn y (Icc a T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
@@ -115,12 +116,13 @@ theorem nonneg_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K :
 `a ≤ T` and `K : ℝ`, with `y` having derivative `g t * y t + h t` at every `t ∈ [a, T]`, and with
 `0 ≤ h t` and `-K ≤ g t` at every `t ∈ [a, T]` with `0 < y t`. If `0 < y a`, then `0 < y T`.
 
-Source: derived here: before the first time in `[a, T]` at which `y ≤ 0`, the function
-`t ↦ y t * exp (K * t)` does not decrease. -/
+Source: derived here. -/
 theorem pos_of_hasDerivAt_eq_mul_add_of_nonneg {y g h : ℝ → ℝ} {a T K : ℝ} (haT : a ≤ T)
     (hd : ∀ t ∈ Icc a T, HasDerivAt y (g t * y t + h t) t)
     (hh : ∀ t ∈ Icc a T, 0 < y t → 0 ≤ h t) (hg : ∀ t ∈ Icc a T, 0 < y t → -K ≤ g t)
     (hy0 : 0 < y a) : 0 < y T := by
+  -- Before the first time in `[a, T]` at which `y ≤ 0`, `t ↦ y t * exp (K * t)` does not
+  -- decrease.
   by_contra hneg
   push Not at hneg
   have hcont : ContinuousOn y (Icc a T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt

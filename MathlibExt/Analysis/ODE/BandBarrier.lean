@@ -71,11 +71,12 @@ private theorem le_of_deriv_nonneg {y y' : ℝ → ℝ} {a b : ℝ} (hab : a ≤
 having derivative `y' t` at every `t ∈ [t₀, T]`. If `0 < y' t` at every `t ∈ [t₀, T]` with
 `a < y t < m`, and `m ≤ y t₀`, then `m ≤ y T`.
 
-Source: derived here: after the last time in `[t₀, T]` at which `y ≥ m`, the function would have
-to fall below `m` through the band `(a, m)`, where it increases. -/
+Source: derived here. -/
 theorem le_of_band_deriv_pos {y y' : ℝ → ℝ} {t₀ T a m : ℝ} (hT : t₀ ≤ T) (ham : a < m)
     (hd : ∀ t ∈ Icc t₀ T, HasDerivAt y (y' t) t)
     (hpos : ∀ t ∈ Icc t₀ T, a < y t → y t < m → 0 < y' t) (hy0 : m ≤ y t₀) : m ≤ y T := by
+  -- After the last time in `[t₀, T]` at which `y ≥ m`, `y` would have to fall below `m` through
+  -- the band `(a, m)`, where it increases.
   by_contra hlt
   push Not at hlt
   have hcont : ContinuousOn y (Icc t₀ T) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
@@ -111,10 +112,11 @@ theorem le_of_band_deriv_pos {y y' : ℝ → ℝ} {t₀ T a m : ℝ} (hT : t₀ 
 having derivative `y' t` at every `t ∈ [t₀, T]`. If `y' t < 0` at every `t ∈ [t₀, T]` with
 `M < y t < A`, and `y t₀ ≤ M`, then `y T ≤ M`.
 
-Source: derived here, from `le_of_band_deriv_pos` applied to `-y`. -/
+Source: derived here. -/
 theorem le_of_band_deriv_neg {y y' : ℝ → ℝ} {t₀ T M A : ℝ} (hT : t₀ ≤ T) (hMA : M < A)
     (hd : ∀ t ∈ Icc t₀ T, HasDerivAt y (y' t) t)
     (hneg : ∀ t ∈ Icc t₀ T, M < y t → y t < A → y' t < 0) (hy0 : y t₀ ≤ M) : y T ≤ M := by
+  -- Apply `le_of_band_deriv_pos` to `-y`.
   have := le_of_band_deriv_pos (y := fun t => -y t) (y' := fun t => -y' t) (a := -A) (m := -M) hT
     (by linarith) (fun t ht => (hd t ht).neg)
     (fun t ht h1 h2 => by have := hneg t ht (by linarith) (by linarith); linarith) (by linarith)
@@ -123,9 +125,10 @@ theorem le_of_band_deriv_neg {y y' : ℝ → ℝ} {t₀ T M A : ℝ} (hT : t₀ 
 /-- **The derivative at a first hitting time.** Let `y : ℝ → ℝ` have derivative `d` at `τ`, and let
 `t₀ < τ` and `v : ℝ`. If `y t < v` at every `t ∈ [t₀, τ)` and `y τ = v`, then `0 ≤ d`.
 
-Source: derived here: the difference quotients of `y` at `τ` from the left are nonnegative. -/
+Source: derived here. -/
 theorem deriv_nonneg_of_first_hit {y : ℝ → ℝ} {d t₀ τ v : ℝ} (hτ : t₀ < τ)
     (hd : HasDerivAt y d τ) (hbelow : ∀ t ∈ Ico t₀ τ, y t < v) (hτv : y τ = v) : 0 ≤ d := by
+  -- The difference quotients of `y` at `τ` from the left are nonnegative.
   refine ge_of_tendsto hd.tendsto_slope_zero_left ?_
   have : ∀ᶠ h in 𝓝[<] (0 : ℝ), t₀ - τ < h := by
     filter_upwards [Ioo_mem_nhdsLT (show t₀ - τ < 0 by linarith)] with h hh using hh.1
@@ -142,12 +145,13 @@ theorem deriv_nonneg_of_first_hit {y : ℝ → ℝ} {d t₀ τ v : ℝ} (hτ : t
 `i`, and `F' i t < 0` at every `t ≥ T₀` with `F i t = v` and `F k t ≤ v` for every `k`, then
 `F i t < v` for every `i` and every `t ≥ T₀`.
 
-Source: derived here: at the first time at which some `F i` reaches `v`, its derivative would be
-nonnegative by `deriv_nonneg_of_first_hit`. -/
+Source: derived here. -/
 theorem forall_lt_of_deriv_neg_at_max {ι : Type*} [Finite ι] {F F' : ι → ℝ → ℝ} {T₀ v : ℝ}
     (hd : ∀ i, ∀ t, T₀ ≤ t → HasDerivAt (F i) (F' i t) t) (h0 : ∀ i, F i T₀ < v)
     (hneg : ∀ i, ∀ t, T₀ ≤ t → F i t = v → (∀ k, F k t ≤ v) → F' i t < 0) :
     ∀ t, T₀ ≤ t → ∀ i, F i t < v := by
+  -- At the first time at which some `F i` reaches `v`, its derivative would be nonnegative by
+  -- `deriv_nonneg_of_first_hit`.
   by_contra hcon
   push Not at hcon
   obtain ⟨t₁, ht₁, i₁, hi₁⟩ := hcon
