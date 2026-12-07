@@ -47,6 +47,10 @@
 - [Common stratification, h² ≠ 0: under-correction above mean LD score](one-lt-integral-chi-sq-strat-div-lambda.md)
 - [Unequal stratification, h² = 0: no single λ calibrates both markers](not-exists-lambda-calibrates-of-strat-ne.md)
 
+## Genomic control under case–control population divergence
+
+- [Hwe Row](hwe-row.md)
+
 ## Related topics
 
 - [Valid p-values and false discovery proportion](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/README.md): genomic control with the estimated factor λ̂, the mean of the squared scores; the λ̂-corrected statistic is never exactly χ²₁-calibrated, and, when the scores are almost surely not all zero, a nondegenerate one forces a negative covariance between two of the corrected statistics.
