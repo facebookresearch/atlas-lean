@@ -10,4 +10,5 @@ Mathematical models of molecular biochemistry from undergraduate to graduate lev
 - [Folding and hybridization thermodynamics](folding-and-hybridization-thermodynamics/README.md)
 - [Membrane equilibria and permeation](membrane-equilibria-and-permeation/README.md)
 - [Biomolecular measurement](biomolecular-measurement/README.md)
+- [Amino-acid stereochemistry](amino-acid-stereochemistry/README.md)
 - [Co-orientational order of cytoskeletal fibers](co-orientational-order-of-cytoskeletal-fibers/README.md)
