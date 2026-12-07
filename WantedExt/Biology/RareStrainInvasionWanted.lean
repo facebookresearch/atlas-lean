@@ -64,8 +64,10 @@ def IsLyapunovStableOn {J : Type*} [Fintype J] (F : (J → ℝ) → J → ℝ)
     IsMIntegralCurveOn (I := 𝓘(ℝ, J → ℝ)) u F (Set.Icc 0 T) →
     u 0 ∈ A → ‖u 0 - q‖ < η → ∀ t ∈ Set.Icc 0 T, ‖u t - q‖ < ε
 
-/-- Local asymptotic stability includes an equilibrium in the allowed states, Lyapunov
-stability, forward existence from a neighbourhood, and convergence of every such solution. -/
+/-- Local asymptotic stability of `q` relative to the allowed states `A`: `q ∈ A`, `F q = 0`,
+`q` is Lyapunov stable relative to `A`, and there is `η > 0` such that from every `q₀ ∈ A` within
+`η` of `q` some integral curve of `F` on `[0, ∞)` starts, and every integral curve of `F` on
+`[0, ∞)` starting at `q₀` converges to `q`. -/
 def IsLocallyAsymptoticallyStableOn {J : Type*} [Fintype J]
     (F : (J → ℝ) → J → ℝ) (A : Set (J → ℝ)) (q : J → ℝ) : Prop :=
   q ∈ A ∧ F q = 0 ∧ IsLyapunovStableOn F A q ∧
@@ -85,14 +87,14 @@ def IsHyperbolic {J : Type*} [Fintype J] [DecidableEq J]
 /-- In a finite consumer-resource system with nonnegative abundances, positive dilution rates,
 and continuously differentiable per capita growth, influx and uptake, let the resident
 equilibrium obtained by omitting strain `τ` be hyperbolic and locally asymptotically stable.
-The corresponding full boundary equilibrium is unstable if its invader growth exceeds the
-invader dilution, and is locally asymptotically stable against invasion if growth is strictly
-below dilution. Stability is relative to nonnegative strain abundances; chemical coordinates
-are real. The finite index sets express the finite-dimensional ODE model. No conclusion is
-asserted at equality, and invasion does not assert eventual displacement or coexistence.
+Then the corresponding full boundary state is an equilibrium; it is not Lyapunov stable if its
+invader growth exceeds the invader dilution, and it is locally asymptotically stable if growth
+is strictly below dilution. Stability is relative to nonnegative strain abundances; chemical
+coordinates are real. No conclusion is asserted at equality.
 
 Source: E. Bakkeren, V. Piskovsky, M. N. Y. Lee, M. T. Jahn and K. R. Foster,
-"Strain displacement in microbiomes via ecological competition", Nature Microbiology (2025),
+"Strain displacement in microbiomes via ecological competition", Nature Microbiology 10 (2025),
+3122,
 Results Eqs. (1)–(2), Supplementary Information Theorem 1, and Methods Eq. (3),
 https://doi.org/10.1038/s41564-025-02162-w. -/
 public theorem_wanted rareStrain_invasion_criterion (n m : ℕ) (τ : Fin n)
