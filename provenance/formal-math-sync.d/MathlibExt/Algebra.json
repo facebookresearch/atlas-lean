@@ -595,24 +595,8 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "5db51244ba0ff80c5ea926193273958bffd186873eaaa061a683f2b307d800af"
     },
-    {
-      "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativity.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "89daa044730d4c8b3bbb958376e26e03e50bef6ec4ee55ab001e86e3a03652f0",
-      "rationale": "The genuine cycle-to-homology descent blocks are retained byte-exact. The public mixed associativity theorem now derives its full tensor-map conclusion from raw selected chain-diagonal, action-diagonal and coefficient-action morphism diagrams, with auxiliary theta and sigma maps independent of Hom cochains. The old pure-tensor restatement is private and used only after the diagram-derived descriptor identity. Ordinary module factor order, original degree transports, all coefficient/source universes and target complexes remain; no desired cap or homology outcome is assumed. Documentation and the recorded divergence describe these actual hypotheses. Immutable upstream commit and source digest remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "be41055cad40365152e4ca120193f0ec863d7e295da2cab624e91108ea031f11"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativityOrdered.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "dded91b20a92b849a6e6222f7cae91a76e3e736ca24f81bd951ed06a7cc79b4c",
-      "rationale": "The genuine cycle-to-homology descent blocks are retained byte-exact. The public mixed associativity theorem now derives its full tensor-map conclusion from raw selected chain-diagonal, action-diagonal and coefficient-action morphism diagrams, with auxiliary theta and sigma maps independent of Hom cochains. The old pure-tensor restatement is private and used only after the diagram-derived descriptor identity. Ordinary module factor order, original degree transports, all coefficient/source universes and target complexes remain; no desired cap or homology outcome is assumed. Documentation and the recorded divergence describe these actual hypotheses. Immutable upstream commit and source digest remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "9307d1bafe446ec94de1016fcd5874457d32f3bd3b656db42bdb9e4679572f5f"
-    },
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativity.lean", "published_sha256": "45c21fc8f3e1c3bcc352e823902dc0bddb1b786a2c067faeca48ab04b2f09c8e", "published_source_snapshot": {"blob": "22ef6f2b2a6438f78bec659e36158155b0e39e70", "commit": "b4df4e227614f81a990ba158b28bf7322499dcb3", "kind": "actual canonical caller repair source retained in contribution history", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativity.lean", "sha256": "45c21fc8f3e1c3bcc352e823902dc0bddb1b786a2c067faeca48ab04b2f09c8e"}, "rationale": "Mixed cup-cap associativity derives the full tensor-map identity from the original raw chain-diagonal and coefficient-action diagrams, using the canonical generic Yoneda cup descriptor and pairing at ModuleCat R. Original coefficient worlds, signs and cycle-to-homology descent remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "be41055cad40365152e4ca120193f0ec863d7e295da2cab624e91108ea031f11"},
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativityOrdered.lean", "published_sha256": "7543bf90758d3f507a6396d3049ca9d08febbf8171661eb6b2fe714c15ccff21", "published_source_snapshot": {"blob": "a7b5ce43d38e1d494713d9d4d83d751edb02a569", "commit": "b4df4e227614f81a990ba158b28bf7322499dcb3", "kind": "actual canonical caller repair source retained in contribution history", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingAssociativityOrdered.lean", "sha256": "7543bf90758d3f507a6396d3049ca9d08febbf8171661eb6b2fe714c15ccff21"}, "rationale": "Ordered mixed cup-cap associativity retains the original braiding, chain projection and coefficient-action diagrams, with the cup term evaluated by the canonical generic Yoneda pairing. Original degree transports, worlds and homology descent remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9307d1bafe446ec94de1016fcd5874457d32f3bd3b656db42bdb9e4679572f5f"},
     {
       "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingCoefficientNaturality.lean",
       "backport": "pending",
@@ -658,23 +642,7 @@
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "81b77fd90c20faddf15d3971c6b0d16798010288409e77ccbb817b2c961f19e2"
     },
-    {
-      "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingUnit.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "99c3629f430e8d1a5f7cb6f03366c7440c9facf0b99acc9103abd08cec8dddd2",
-      "rationale": "Cap descriptor equality with the generic module Hom descriptor is now definitional, and degree transport uses the existing linear Yoneda law. The original genuine counit/coefficient unit diagrams and full left-unit statement are retained. No separate pairing engine, desired output premise or universe change is introduced. Immutable upstream commit and source digest remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "a41f64a991efbfc07d947a52d3dfb1ffd4e7c35e58a7d7648c2284ceb2f2bbaf"
-    },
-    {
-      "path": "MathlibExt/Algebra/Homology/LinearHomCochainEvaluation.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "3f48dc4d38fe0150dd89e99f747f271f5563bda611894a4b02c3250202ab28df",
-      "rationale": "The genuine graded evaluation and representative homology evaluation proofs are retained. Two unused closed-monoidal imports are removed; actual right-unitor diagonal, coefficient action, homology projection and single-complex comparison maps, their sign and common-universe contracts remain unchanged. Immutable upstream commit and source digest remain unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "45d759f329795404103820f95cf7c9fc06a5e5ccfe15f420f4232996e7d9ce23"
-    }
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingUnit.lean", "published_sha256": "a66ab0cf8faed3089ad897582adb9c3b2a3829d520c5a0bf48172e4f97dbcc08", "published_source_snapshot": {"blob": "a7e6d14e7bf0f21efb4cb9e01356af83d69442a1", "commit": "b4df4e227614f81a990ba158b28bf7322499dcb3", "kind": "actual canonical caller repair source retained in contribution history", "path": "MathlibExt/Algebra/Homology/LinearHomCochainChainPairingUnit.lean", "sha256": "a66ab0cf8faed3089ad897582adb9c3b2a3829d520c5a0bf48172e4f97dbcc08"}, "rationale": "The cap left-unit law uses the shared counit cochain and canonical Yoneda descriptor unit equation, retaining its original chain counit, coefficient action, degree transport and full tensor-map conclusion. The native global monoidal instance supplies the same tensor unit.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a41f64a991efbfc07d947a52d3dfb1ffd4e7c35e58a7d7648c2284ceb2f2bbaf"},
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/LinearHomCochainEvaluation.lean", "published_sha256": "5ce0b4431b073fbec8642b7be0d97749322d6b08fac94b9eb6307e5299a714b3", "published_source_snapshot": {"blob": "63e7b7d11174d7a16d40bb49bc3fb25b28ce3d12", "commit": "b4df4e227614f81a990ba158b28bf7322499dcb3", "kind": "actual canonical caller repair source retained in contribution history", "path": "MathlibExt/Algebra/Homology/LinearHomCochainEvaluation.lean", "sha256": "5ce0b4431b073fbec8642b7be0d97749322d6b08fac94b9eb6307e5299a714b3"}, "rationale": "The cap evaluation pairing descends to Hom cohomology and chain homology with the original representative formula phi(x), actual right-unit diagonal and degree-zero single-complex comparison. The native global monoidal instance supplies the same tensor unit.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "45d759f329795404103820f95cf7c9fc06a5e5ccfe15f420f4232996e7d9ce23"}
   ]
 }
