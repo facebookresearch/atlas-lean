@@ -24,7 +24,9 @@ open scoped ENNReal
 /-- A read is indexed by its sample and its position within that sample. -/
 abbrev ReadIndex {D : ℕ} (N : Fin D → ℕ) := Σ d, Fin (N d)
 
-/-- `n + 1` isoforms, labelled `0, …, n`, represent the page's `J` isoforms. -/
+/-- A state `(γ, E, Z)` of the collapsed Gibbs chain: the consistent-group probability `γ`, the
+indicator `E d` that sample `d` is in the consistent group, and the isoform origin
+`Z r ∈ {0, …, n}` of every read `r`; the `n + 1` labels stand for the source's `J` isoforms. -/
 abbrev State (n D : ℕ) (N : Fin D → ℕ) :=
   ℝ × (Fin D → Bool) × (ReadIndex N → Fin (n + 1))
 
@@ -42,8 +44,11 @@ noncomputable def baseMeasure {n D : ℕ} (N : Fin D → ℕ)
   ((betaMeasure a b).prod (Measure.count.prod Measure.count)).prod
     ((dirichletMeasure lam).prod (Measure.pi fun _ : Fin D ↦ dirichletMeasure lam))
 
-/-- `L r j` is the generative likelihood of the fixed observed read `r` under isoform `j`.
-The product expresses conditional independence of reads and indicators. -/
+/-- For a full state `((γ, E, Z), α, β)`, the product
+`∏_d γ^{E_d} (1 − γ)^{1 − E_d} · ∏_d P(Z^{(d)} | τ^{(d)}) · ∏_r L r (Z r)`, where `τ^{(d)} = α`
+if `E d` and `β d` otherwise, and `P(Z^{(d)} | τ^{(d)})` is `categoricalSeqKernel` evaluated at
+the origins of sample `d`; `L r j` is the generative likelihood of the observed read `r` under
+isoform `j`. -/
 noncomputable def jointWeight {n D : ℕ} {N : Fin D → ℕ}
     (L : ReadIndex N → Fin (n + 1) → ℝ≥0∞) (x : FullState n D N) : ℝ≥0∞ :=
   (∏ d, ENNReal.ofReal (if x.1.2.1 d then x.1.1 else 1 - x.1.1)) *
@@ -107,8 +112,8 @@ Positive Beta and Dirichlet parameters, finite read likelihoods, and positive fi
 make conditioning valid. Zero read likelihoods are allowed.
 
 The collapsed law `pi` integrates out `α` and `β` from the specified hierarchical posterior.
-Its full-conditional sweep retains the Beta update for `γ`, categorical updates for read
-origins, and Bernoulli updates for group indicators. `h_gibbs` specifies the conditional law
+Its sweep `gibbsSweep pi` resamples each coordinate from its full conditional under `pi`.
+`h_gibbs` specifies the conditional law
 of the next sweep given the entire finite history, rather than only adjacent marginals.
 `h_initial` and `h_ergodic` explicitly assume a stationary, ergodic Gibbs path; these are
 sufficient Monte Carlo hypotheses, not a claim that finite burn-in guarantees stationarity.

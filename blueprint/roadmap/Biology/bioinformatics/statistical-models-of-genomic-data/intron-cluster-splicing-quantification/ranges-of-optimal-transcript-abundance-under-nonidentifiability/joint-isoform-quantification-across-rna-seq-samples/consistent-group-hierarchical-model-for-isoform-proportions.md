@@ -30,11 +30,11 @@ $$
 
 $\alpha^{(t)}_j$ is the conditional posterior mean $\mathbb{E}(\alpha_j \mid \mathbf{Z}^{(t)}, \mathbf{E}^{(t)}, \mathbf{R})$ under the Dirichlet prior, so averaging it over the chain is a Rao-Blackwellized Monte Carlo estimate. By the ergodic theorem for the Gibbs chain and the tower property it converges to the marginal posterior mean of $\boldsymbol\alpha$. Pooling only the consistent samples, rather than all samples with equal weight, protects the estimate from contaminated or off-target libraries. Samples are effectively weighted by their posterior probability $\mathbb{P}(E_d = 1\mid\mathbf{R})$ of sharing the dominant read distribution. In simulations and real data this reduced isoform quantification error relative to single-sample or naive pooling methods.
 
-Statement prerequisites:
+## Depends on
 
 - [Dirichlet distribution](../../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Dirichlet–multinomial conjugacy](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md)
 
