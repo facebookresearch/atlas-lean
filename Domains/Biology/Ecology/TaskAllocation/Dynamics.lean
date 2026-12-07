@@ -811,8 +811,8 @@ Source: Y. Kang and G. Theraulaz, Bull. Math. Biol. 78 (2016) 879–915, numberi
 arXiv:1511.04769v1 (the version read): Section 3, Theorem 3.1 and Lemma 3.2.
 
 Source's version: Theorem 3.1 orders the mortalities, `μ₁ ≤ ⋯ ≤ μₘ`, and assumes throughout
-`f(N_c(μₘ), μₘ) < 0` and `N(0) > Nₘ⁻`, which no colony with `N(0) < N₁⁻` satisfies; Lemma 3.2 states
-the equilibrium relations for every equilibrium, including those with `N = 0`, where they fail. -/
+`f(N_c(μₘ), μₘ) < 0` and `N(0) > Nₘ⁻`; Lemma 3.2 states
+the equilibrium relations for every equilibrium, including those with `N = 0`. -/
 theorem basic_dynamics (hP : P.Positive) (hs : 1 < P.s) {μ₁ μₘ N₁m N₁p Nmm Nmp : ℝ}
     (hμ₁ : 0 < μ₁) (hlo : ∀ i, μ₁ ≤ P.μ i) (hhi : ∀ i, P.μ i ≤ μₘ)
     (h₁ : 0 < N₁m ∧ N₁m < N₁p ∧ P.alleeGap μ₁ N₁m = 0 ∧ P.alleeGap μ₁ N₁p = 0)
