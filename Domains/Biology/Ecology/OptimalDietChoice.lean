@@ -36,8 +36,9 @@ type, are exactly the optimal diets: the zero-one rule.
 
 ## Main results
 
-All but the last assume positive `τs`, `p₁`, `p₂`, `e₁`, `e₂`, `h₁`, `h₂` and
-`e₂ / h₂ < e₁ / h₁`.
+The first four results and `DietChoiceParams.dietChoiceGame_isNash_iff` assume positive `τs`, `p₁`,
+`p₂`, `e₁`, `e₂`, `h₁`, `h₂` and `e₂ / h₂ < e₁ / h₁`; the others need neither positivity nor the
+ranking.
 
 * `DietChoiceParams.energyIntakeRate_lt_energyIntakeRate_one`: attacking prey `1` strictly
   dominates, `R(q₁, q₂) < R(1, q₂)` for `q₁ < 1`.
@@ -47,7 +48,7 @@ All but the last assume positive `τs`, `p₁`, `p₂`, `e₁`, `e₂`, `h₁`, 
 * `DietChoiceParams.criticalEncounterProb_spec`: the same comparison is `p₁ < p₁*`, `p₁ > p₁*` or
   `p₁ = p₁*` for `p₁* = e₂ τs / (e₁ h₂ - e₂ h₁) > 0`, and prey `2` is taken in every optimal diet
   exactly when `p₁ < p₁*`.
-* `DietChoiceParams.isOptimalDiet_iff_of_p₂`: the optimal diets do not change with `p₂`.
+* `DietChoiceParams.isOptimalDiet_independent_of_p₂`: the optimal diets do not change with `p₂`.
 * `DietChoiceParams.dietChoiceGame_isNash_of_isOptimalDiet` and
   `DietChoiceParams.dietChoiceGame_isNash_iff`: optimal diets are Nash equilibria, the Nash
   equilibria are exactly the optimal diets, and at `p₁ = p₁*` they form the segment `{1} × [0, 1]`.
@@ -101,7 +102,7 @@ foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and the f
 response for two prey types" (Figure 1), which are stated there for prey `A` and `B` scattered
 at random among `N` microhabitats, at most one prey in each, encountered with probabilities
 `p_A = x / N` and `p_B = y / N` for densities `x` and `y`, a search time `τ_s`, handling times
-`τ_Ah` and `τ_Bh`, and energies `e_A` and `e_B`. -/
+`τ_Ah` and `τ_Bh`, and nutritional values `π_A` and `π_B`. -/
 structure DietChoiceParams where
   /-- The search time `τ_s` of one microhabitat. -/
   τs : ℝ
@@ -122,10 +123,10 @@ namespace DietChoiceParams
 
 variable (P : DietChoiceParams)
 
-/-- **Energy intake rate of a two-prey diet.** For parameters `P` and attack probabilities `q₁`
-and `q₂` of the two prey types, the rate
+/-- **Energy intake rate of a two-prey diet.** For parameters `P` and attack probabilities `q₁` and
+`q₂` of the two prey types, the rate
 `R(q₁, q₂) = (p₁ q₁ e₁ + p₂ q₂ e₂) / (τs + p₁ q₁ h₁ + p₂ q₂ h₂)`: the mean energy gained in one
-cycle of search and handling over the mean length of the cycle.
+cycle of search and handling over the mean length of the cycle, with `x / 0` read as `0`.
 
 Source: introduced here, for the energy intake rate `f(q_A, q_B)` of R. Cressman, V. Křivan,
 J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal foraging
@@ -137,7 +138,8 @@ noncomputable def energyIntakeRate (q₁ q₂ : ℝ) : ℝ :=
 
 /-- **Functional responses of a two-prey diet.** For parameters `P` and attack probabilities `q₁`
 and `q₂`, the vector of the two functional responses `f₁ = p₁ q₁ / D` and `f₂ = p₂ q₂ / D`, where
-`D = τs + p₁ q₁ h₁ + p₂ q₂ h₂`: the long-term numbers of prey of each type killed per unit time.
+`D = τs + p₁ q₁ h₁ + p₂ q₂ h₂`: the long-term numbers of prey of each type killed per unit time,
+with `x / 0` read as `0`.
 
 Source: introduced here, for the functional responses `f_A(q_A, q_B)` and `f_B(q_A, q_B)` of
 R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response
@@ -154,7 +156,7 @@ noncomputable def dietFunctionalResponse (q₁ q₂ : ℝ) : Fin 2 → ℝ :=
 Source: introduced here, for the critical encounter probability `p_A*` of R. Cressman,
 V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional response and optimal
 foraging behavior", PLoS ONE 9 (2014), e88773, Eq. (2), which is stated there for prey `A` more
-profitable than prey `B`, `e_A / τ_Ah > e_B / τ_Bh`. -/
+profitable than prey `B`, `π_A / τ_Ah > π_B / τ_Bh`. -/
 noncomputable def criticalEncounterProb : ℝ := P.e₂ * P.τs / (P.e₁ * P.h₂ - P.e₂ * P.h₁)
 
 /-- **Optimal two-prey diets.** For parameters `P`, a pair `(q₁, q₂)` of attack probabilities is
@@ -236,7 +238,7 @@ private theorem strictMonoOn_left (h : P.Hyps) {q₂ : ℝ} (hq₂ : 0 ≤ q₂)
     rw [e]
     exact mul_pos h.hp₁ (add_pos_of_pos_of_nonneg (mul_pos h.he₁ h.hτs)
       (mul_nonneg (mul_nonneg h.hp₂.le hq₂) h.det_pos.le))
-  have := strictMonoOn_affineRatio hden hdet
+  have := MathlibExt.strictMonoOn_affineRatio hden hdet
   have e : (fun q₁ => P.energyIntakeRate q₁ q₂) = fun x =>
       (P.p₂ * q₂ * P.e₂ + P.p₁ * P.e₁ * x) / (P.τs + P.p₂ * q₂ * P.h₂ + P.p₁ * P.h₁ * x) :=
     funext fun x => rate_eq_left x q₂
@@ -313,7 +315,7 @@ private theorem best_iff_of_Δ_pos (h : P.Hyps) (hΔ : 0 < Δ P) {q₂ : ℝ}
     (hq₂ : q₂ ∈ Icc (0 : ℝ) 1) :
     (∀ t ∈ Icc (0 : ℝ) 1, P.energyIntakeRate 1 t ≤ P.energyIntakeRate 1 q₂) ↔ q₂ = 1 := by
   have hmono : StrictMonoOn (fun t => P.energyIntakeRate 1 t) (Icc 0 1) := by
-    have := strictMonoOn_affineRatio (s := Icc (0 : ℝ) 1)
+    have := MathlibExt.strictMonoOn_affineRatio (s := Icc (0 : ℝ) 1)
       (fun x hx => den_right_pos h hx.1) (by rw [det_right]; exact mul_pos h.hp₂ hΔ)
     have e : (fun t => P.energyIntakeRate 1 t) = fun x =>
         (P.p₁ * P.e₁ + P.p₂ * P.e₂ * x) / (P.τs + P.p₁ * P.h₁ + P.p₂ * P.h₂ * x) :=
@@ -334,7 +336,7 @@ private theorem best_iff_of_Δ_neg (h : P.Hyps) (hΔ : Δ P < 0) {q₂ : ℝ}
     (hq₂ : q₂ ∈ Icc (0 : ℝ) 1) :
     (∀ t ∈ Icc (0 : ℝ) 1, P.energyIntakeRate 1 t ≤ P.energyIntakeRate 1 q₂) ↔ q₂ = 0 := by
   have hanti : StrictAntiOn (fun t => P.energyIntakeRate 1 t) (Icc 0 1) := by
-    have := strictAntiOn_affineRatio (s := Icc (0 : ℝ) 1)
+    have := MathlibExt.strictAntiOn_affineRatio (s := Icc (0 : ℝ) 1)
       (fun x hx => den_right_pos h hx.1) (by rw [det_right]; exact mul_neg_of_pos_of_neg h.hp₂ hΔ)
     have e : (fun t => P.energyIntakeRate 1 t) = fun x =>
         (P.p₁ * P.e₁ + P.p₂ * P.e₂ * x) / (P.τs + P.p₁ * P.h₁ + P.p₂ * P.h₂ * x) :=
@@ -355,7 +357,7 @@ private theorem best_of_Δ_eq_zero (h : P.Hyps) (hΔ : Δ P = 0) {q₂ : ℝ}
     (hq₂ : q₂ ∈ Icc (0 : ℝ) 1) :
     ∀ t ∈ Icc (0 : ℝ) 1, P.energyIntakeRate 1 t ≤ P.energyIntakeRate 1 q₂ := by
   intro t ht
-  rw [rate_eq_right, rate_eq_right, affineRatio_eq_affineRatio_of_det_eq_zero
+  rw [rate_eq_right, rate_eq_right, MathlibExt.affineRatio_eq_affineRatio_of_det_eq_zero
     (by rw [det_right, hΔ, mul_zero]) (den_right_pos h ht.1).ne' (den_right_pos h hq₂.1).ne']
 
 /-! ### Main results -/
@@ -370,8 +372,8 @@ and let prey `1` be strictly more profitable than prey `2`, `e₂ / h₂ < e₁ 
 
 Source: R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional
 response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and
-extensive form games", for `e_A / τ_Ah > e_B / τ_Bh`, which states that the strategy `q_A = 1` of
-player `1` strictly dominates all its other strategies. -/
+extensive form games", for `p_A + p_B ≤ 1` and `π_A / τ_Ah > π_B / τ_Bh`, which states that the
+strategy `q_A = 1` of player `1` strictly dominates all its other strategies. -/
 theorem energyIntakeRate_lt_energyIntakeRate_one (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁)
     (hp₂ : 0 < P.p₂) (he₁ : 0 < P.e₁) (he₂ : 0 < P.e₂) (hh₁ : 0 < P.h₁) (hh₂ : 0 < P.h₂)
     (hrank : P.e₂ / P.h₂ < P.e₁ / P.h₁) :
@@ -393,7 +395,7 @@ be strictly more profitable than prey `2`, `e₂ / h₂ < e₁ / h₁`. Then eve
 Source: R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional
 response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, sections "Decision trees and
 the functional response for two prey types" and "Decision trees and extensive form games",
-Eq. (4), for `e_A / τ_Ah > e_B / τ_Bh`. -/
+Eq. (4), for `p_A + p_B ≤ 1` and `π_A / τ_Ah > π_B / τ_Bh`. -/
 theorem isOptimalDiet_zero_one (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁) (hp₂ : 0 < P.p₂)
     (he₁ : 0 < P.e₁) (he₂ : 0 < P.e₂) (hh₁ : 0 < P.h₁) (hh₂ : 0 < P.h₂)
     (hrank : P.e₂ / P.h₂ < P.e₁ / P.h₁) :
@@ -435,7 +437,8 @@ positive, and `e₂ / h₂` is greater than, less than or equal to `p₁ e₁ / 
 
 Source: R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional
 response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and the
-functional response for two prey types", Eq. (2), for `e_A / τ_Ah > e_B / τ_Bh`. -/
+functional response for two prey types", Eq. (2), for `p_A + p_B ≤ 1` and
+`π_A / τ_Ah > π_B / τ_Bh`. -/
 theorem criticalEncounterProb_spec (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁) (hp₂ : 0 < P.p₂)
     (he₁ : 0 < P.e₁) (he₂ : 0 < P.e₂) (hh₁ : 0 < P.h₁) (hh₂ : 0 < P.h₂)
     (hrank : P.e₂ / P.h₂ < P.e₁ / P.h₁) :
@@ -483,10 +486,11 @@ let `p₂' > 0`. Then the optimal diets (`IsOptimalDiet`) of `P` are those of th
 obtained from `P` by replacing `p₂` with `p₂'`.
 
 Source: R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional
-response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and
-the functional response for two prey types", for `e_A / τ_Ah > e_B / τ_Bh`, which states that the
-threshold for including the less profitable prey depends only on the density of prey `A`. -/
-theorem isOptimalDiet_iff_of_p₂ (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁) (hp₂ : 0 < P.p₂)
+response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and the
+functional response for two prey types", for `p_A + p_B ≤ 1` and `π_A / τ_Ah > π_B / τ_Bh`, which
+states that the threshold for including the less profitable prey depends only on the density of prey
+`A`. -/
+theorem isOptimalDiet_independent_of_p₂ (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁) (hp₂ : 0 < P.p₂)
     (he₁ : 0 < P.e₁) (he₂ : 0 < P.e₂) (hh₁ : 0 < P.h₁) (hh₂ : 0 < P.h₂)
     (hrank : P.e₂ / P.h₂ < P.e₁ / P.h₁) {p₂' : ℝ} (hp₂' : 0 < p₂') (q₁ q₂ : ℝ) :
     P.IsOptimalDiet q₁ q₂ ↔ { P with p₂ := p₂' }.IsOptimalDiet q₁ q₂ := by
@@ -537,8 +541,9 @@ zero-one rule:
 
 Source: R. Cressman, V. Křivan, J. S. Brown and J. Garay, "Game-theoretic methods for functional
 response and optimal foraging behavior", PLoS ONE 9 (2014), e88773, section "Decision trees and
-extensive form games", Eqs. (3) and (4) and Figure 2, for `e_A / τ_Ah > e_B / τ_Bh`, which
-describes the segment at `p_A = p_A*` as a Nash equilibrium component. -/
+extensive form games", Eqs. (3) and (4) and Figure 2, for `p_A + p_B ≤ 1` and
+`π_A / τ_Ah > π_B / τ_Bh`, which describes the segment at `p_A = p_A*` as a Nash equilibrium
+component. -/
 theorem dietChoiceGame_isNash_iff (hτs : 0 < P.τs) (hp₁ : 0 < P.p₁) (hp₂ : 0 < P.p₂)
     (he₁ : 0 < P.e₁) (he₂ : 0 < P.e₂) (hh₁ : 0 < P.h₁) (hh₂ : 0 < P.h₂)
     (hrank : P.e₂ / P.h₂ < P.e₁ / P.h₁) (σ : Fin 2 → Icc (0 : ℝ) 1) :

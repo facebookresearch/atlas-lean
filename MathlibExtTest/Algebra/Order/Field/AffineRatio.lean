@@ -27,7 +27,7 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExtTest.Algebra.Order.Field.AffineRatio
 
-open Set
+open Set MathlibExt
 
 example : StrictMonoOn (fun x : ℝ => (1 + 2 * x) / (1 + 1 * x)) (Ici 0) :=
   strictMonoOn_affineRatio (fun x hx => by simp only [mem_Ici] at hx; linarith) (by norm_num)

@@ -34,13 +34,15 @@ constant when `b c - a d = 0`.
 
 @[expose] public section
 
+namespace MathlibExt
+
 variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
 
 /-- **Difference of two values of a ratio of affine functions.** Let `a, b, c, d, x, y` be
 elements of a field with `c + d x ≠ 0` and `c + d y ≠ 0`. Then
 `(a + b x) / (c + d x) - (a + b y) / (c + d y) = (x - y) (b c - a d) / ((c + d x) (c + d y))`.
 
-Source: derived here, by putting the two fractions over a common denominator. -/
+Source: derived here. -/
 theorem affineRatio_sub_affineRatio {K : Type*} [Field K] (a b c d x y : K) (hx : c + d * x ≠ 0)
     (hy : c + d * y ≠ 0) :
     (a + b * x) / (c + d * x) - (a + b * y) / (c + d * y) =
@@ -53,7 +55,7 @@ theorem affineRatio_sub_affineRatio {K : Type*} [Field K] (a b c d x y : K) (hx 
 `a, b, c, d` be elements of a linear ordered field with `b c - a d > 0`, and let `s` be a set on
 which `c + d x > 0`. Then `x ↦ (a + b x) / (c + d x)` is strictly increasing on `s`.
 
-Source: derived here, from `affineRatio_sub_affineRatio`. -/
+Source: derived here. -/
 theorem strictMonoOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈ s, 0 < c + d * x)
     (h : 0 < b * c - a * d) : StrictMonoOn (fun x => (a + b * x) / (c + d * x)) s := by
   intro x hx y hy hxy
@@ -67,7 +69,7 @@ theorem strictMonoOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈
 `a, b, c, d` be elements of a linear ordered field with `b c - a d < 0`, and let `s` be a set on
 which `c + d x > 0`. Then `x ↦ (a + b x) / (c + d x)` is strictly decreasing on `s`.
 
-Source: derived here, from `affineRatio_sub_affineRatio`. -/
+Source: derived here. -/
 theorem strictAntiOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈ s, 0 < c + d * x)
     (h : b * c - a * d < 0) : StrictAntiOn (fun x => (a + b * x) / (c + d * x)) s := by
   intro x hx y hy hxy
@@ -81,10 +83,12 @@ theorem strictAntiOn_affineRatio {a b c d : 𝕜} {s : Set 𝕜} (hs : ∀ x ∈
 elements of a field with `b c - a d = 0`, `c + d x ≠ 0` and `c + d y ≠ 0`. Then
 `(a + b x) / (c + d x) = (a + b y) / (c + d y)`.
 
-Source: derived here, from `affineRatio_sub_affineRatio`. -/
+Source: derived here. -/
 theorem affineRatio_eq_affineRatio_of_det_eq_zero {K : Type*} [Field K] {a b c d x y : K}
     (h : b * c - a * d = 0) (hx : c + d * x ≠ 0) (hy : c + d * y ≠ 0) :
     (a + b * x) / (c + d * x) = (a + b * y) / (c + d * y) := by
   have hd := affineRatio_sub_affineRatio a b c d x y hx hy
   rw [h, mul_zero, zero_div] at hd
   exact sub_eq_zero.1 hd
+
+end MathlibExt
