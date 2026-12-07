@@ -33,11 +33,10 @@ namespace WantedExt.Biology.LookaheadGameteWanted
 open MathlibExt.Probability.InhomogeneousPathSums
 open scoped BigOperators
 
-/-- The pair-change probability `R_l = (S - 2) / S * (1 - (1 - r_l)^(k - 2))`: the look-ahead
-model's probability that the founder pair changes between adjacent loci over the `k - 2`
-meioses after the first two, where `k = T - t` is the number of generations from
-the founder generation `t` to the gamete-production generation `T - 1`. For
-`k = 2` the exponent is zero, so `R_l = 0`. -/
+/-- The pair-change probability `R_l = (S - 2) / S * (1 - (1 - r_l)^(k - 2))` of the look-ahead
+model, where `k = T - t` is the number of generations from the founder generation `t` to the
+gamete-production generation `T - 1`. The exponent `k - 2` is truncated subtraction, so it is
+zero for `k ≤ 2`, and then `R_l = 0`. -/
 noncomputable def lookaheadR (S : ℕ) (r : ℝ) (k : ℕ) : ℝ :=
   ((S : ℝ) - 2) / S * (1 - (1 - r) ^ (k - 2))
 
@@ -83,17 +82,17 @@ noncomputable def meiosisWeight (n : ℕ) (r : ℕ → ℝ) (c : Fin (n + 1) →
 
 /-- The founder-origin sampling process of the look-ahead simulation on `n + 1` loci, with
 `k = T - t` generations: the path weight `pathWeight` on founder-origin sequences of the
-uniform initial distribution `lookaheadInit` at the first locus and the Markov transition
-kernel `lookaheadTrans` at the corrected pair-change probability `lookaheadR` at each
-gap. This is the approximating chain of the simulation, explicitly separate from
-the exact biological founder-origin process `exactOriginPMF`. -/
+uniform initial distribution `lookaheadInit` at the first locus and the transition weights
+`lookaheadTrans` at the corrected pair-change probability `lookaheadR` at each gap. This is the
+approximating chain of the simulation, explicitly separate from the exact biological
+founder-origin process `exactOriginPMF`. -/
 noncomputable def lookaheadPathPMF (S n : ℕ) (r : ℕ → ℝ) (k : ℕ)
     (o : Fin (n + 1) → Fin S × Fin 2) : ℝ :=
   pathWeight (lookaheadInit S)
     (fun l => lookaheadTrans S (r l) (lookaheadR S (r l) k)) n o
 
 /-- The exact founder-origin law of a gamete produced in meiosis of generation `T - 1` when
-`T - t = 2`, as an explicit finite pmf on founder-origin sequences `Fin (n + 1) → Fin S × Fin 2`
+`T - t = 2`, as explicit weights on founder-origin sequences `Fin (n + 1) → Fin S × Fin 2`
 over `n + 1` loci: choose an ordered parental pair uniformly among the `S` same-pair ordered founder
 pairs (equivalently: choose a mated pair uniformly, then random parental roles), then run the
 progeny's two parental meioses and the gamete's own meiosis, each switching between the two
@@ -125,16 +124,15 @@ This chain is a modelling approximation, not the exact law of the founder origin
 transitions are the exact two-locus conditional probabilities but the founder-origin sequence is not
 Markov (at `r_1 = r_2 = 1 / 5`, `P(g_3 = G_{3,1,2} ∣ g_2 = G_{2,1,1}, g_1 = G_{1,1,2}) = 17 / 125`
 while `P(g_3 = G_{3,1,2} ∣ g_2 = G_{2,1,1}) = 1 / 10`, with founders zero-indexed in the formal
-statement), and for `T - t ≥ 3` the closed form for `R_l` treats each later recombination as landing
-on a uniformly random founder pair. The exponent `T - t - 2` is the corrected one: the source prints
-`T - t`, but its own recursion starts from `R^(2) = 0`. The look-ahead objective is approximated by
-sampling gametes from this chain, pairing them into individuals, scoring each by additive marker
-effects, and taking the largest.
+statement). The exponent `T - t - 2` is the corrected one: the source prints
+`T - t`, but its own recursion starts from `R^(2) = 0`.
 
 Source: S. Moeinizade, G. Hu, L. Wang and P. S. Schnable, "Optimizing selection and mating in
 genomic selection with a look-ahead approach: an operations research framework", G3:
 Genes|Genomes|Genetics 9 (2019), Methods ("Look-ahead selection"), Eqs. (7)–(13), Theorem 1 and its
-appendix proof, https://doi.org/10.1534/g3.118.200842. -/
+appendix proof, https://doi.org/10.1534/g3.118.200842. The source does not prove the counterexample
+or the exactness of the two-locus conditionals at `T - t = 2`; its Theorem 1 presents (11)–(12) as
+the distribution of `g`. -/
 theorem_wanted lookahead_gamete_model {n S t T : ℕ} (hS : Even S)
     (hS2 : 2 ≤ S) (hT : 2 ≤ T - t) (r : ℕ → ℝ)
     (hr : ∀ l, l < n → 0 ≤ r l ∧ r l ≤ 1 / 2) :
