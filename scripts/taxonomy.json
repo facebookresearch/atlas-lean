@@ -27435,6 +27435,7 @@
   "WantedExt/ComputerScience/QuantumOneTimePadWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Shannon Perfect Secrecy"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
   "WantedExt/ComputerScience/RSAHalfPredicateInversionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
+  "WantedExt/ComputerScience/RainbowTableInversionWanted": {"to": "ComputerScience/cryptography/hash-functions", "title": "Generic Attacks on Hash Functions"},
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RandomRankListSizesWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
