@@ -1125,7 +1125,6 @@
   }
  },
  "placements": {
-  "WantedExt/TheoryOfComputation/RectangleDAGWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackScaling": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCut": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxCutConditional": {"to": "ComputerScience/approximation-algorithms", "title": "Goemans–Williamson MAX-CUT algorithm"},
@@ -2491,6 +2490,7 @@
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
+  "WantedExt/TheoryOfComputation/RectangleDAGWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/RelationalCoresWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/ReplaceAllWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "String program constraints"},
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
