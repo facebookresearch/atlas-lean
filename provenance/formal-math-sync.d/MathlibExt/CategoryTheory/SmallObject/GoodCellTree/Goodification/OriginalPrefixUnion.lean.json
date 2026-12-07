@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/GoodCellTree/Goodification/OriginalPrefixUnion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "875396911e3ff1146196898b56ccdf5b0c8edf916c5ba3b799701aec16d30d6c", "rationale": "Point the module documentation to OriginalCellTreeGoodification, which is migrated with this module, instead of calling goodification outside the change, and provide IsDirectedOrder instead of the removed OriginalLowerStagePieces.filtered (Mathlib's instance gives the filtered category). Documentation-only repair: State monotone covering lower supports, coherent preservation of actual prefix fields, pairwise common upper stages, working-size colimits and the empty-index bottom case. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "8ea1cfc3f5e03911ec3ffcfca6bc65895e1b9c648dfcf6513a66cbc50bc7f0d3"}
+  ]
+}

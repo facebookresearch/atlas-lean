@@ -1,7 +1,9 @@
 # Incidences, distances and graph drawings
 
 - TOPP 7: [Counting halfspace cuts of prescribed size](counting-halfspace-cuts-of-prescribed-size.md)
-- TOPP 30: [The extremal edge count for thrackles](the-extremal-edge-count-for-thrackles.md)
+- [TOPP 30: The one-meeting rule for thrackle drawings](the-one-meeting-rule-for-thrackle-drawings.md)
+- [TOPP 30: Does every thrackle on n vertices have at most n edges?](conways-question-on-thrackle-edge-counts.md)
+- [TOPP 30: A linear upper bound for thrackle edges](a-linear-upper-bound-for-thrackle-edges.md)
 - TOPP 34 (open question): [Extending pseudosegments by marking original intersections](original-intersection-subdivision-question.md)
 - [Chan's x-monotone pseudosegment model](chan-x-monotone-pseudosegment-model.md)
 - [Acyclic crossing orientation characterizes extendibility](acyclic-crossing-orientation-for-extendibility.md)

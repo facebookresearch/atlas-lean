@@ -190,6 +190,16 @@ theorem supportInjection_mulVec (w : Fin 3 → ℝ) :
 
 /-! ## B. Transported element results -/
 
+/-- The assembled stiffness acts on `d` as the sum of the two element stiffnesses applied to the
+gathered span coordinates and scattered back by the transposed gather matrices. -/
+private theorem continuousBeamStiffness_mulVec_gather (EI1 L1 EI2 L2 : ℝ) (d : Fin 6 → ℝ) :
+    continuousBeamStiffness EI1 L1 EI2 L2 *ᵥ d
+      = spanOneGatherᵀ *ᵥ (beamStiffness EI1 L1 *ᵥ (spanOneGather *ᵥ d))
+        + spanTwoGatherᵀ *ᵥ (beamStiffness EI2 L2 *ᵥ (spanTwoGather *ᵥ d)) := by
+  unfold continuousBeamStiffness
+  rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+
 /-- The assembled quadratic form splits into the two element
 energies on their gathered end coordinates. -/
 theorem continuousBeamStiffness_quad_form_split
@@ -199,18 +209,11 @@ theorem continuousBeamStiffness_quad_form_split
           ⬝ᵥ (beamStiffness EI1 L1 *ᵥ ![d 0, d 1, d 2, d 3]))
         + (![d 2, d 3, d 4, d 5]
           ⬝ᵥ (beamStiffness EI2 L2 *ᵥ ![d 2, d 3, d 4, d 5])) := by
-  unfold continuousBeamStiffness
-  rw [Matrix.add_mulVec, dotProduct_add]
+  rw [continuousBeamStiffness_mulVec_gather, dotProduct_add]
   congr 1
-  · have h1 : ((spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather) *ᵥ d)
-        = spanOneGatherᵀ *ᵥ (beamStiffness EI1 L1 *ᵥ (spanOneGather *ᵥ d)) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h1, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  · rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
     rw [spanOneGather_mulVec]
-  · have h2 : ((spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather) *ᵥ d)
-        = spanTwoGatherᵀ *ᵥ (beamStiffness EI2 L2 *ᵥ (spanTwoGather *ᵥ d)) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h2, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
+  · rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
     rw [spanTwoGather_mulVec]
 
 /-- The supported quadratic form in factored form, transported
@@ -289,97 +292,42 @@ private theorem supportedStiffness_posDef_of
       simp [Pi.star_apply, star_trivial]
     rw [hstar]
     have hfact := supportedStiffness_quad_form_factor_of hfactor EI1 L1 EI2 L2 w
-    rw [hfact]
-    have hc1 : 0 < EI1 / L1 ^ 3 := div_pos hEI1 (pow_pos hL1 3)
-    have hc2 : 0 < EI2 / L2 ^ 3 := div_pos hEI2 (pow_pos hL2 3)
-    have h12nn : (0:ℝ) ≤ 12 := by norm_num
-    have hL1sq : (0:ℝ) ≤ L1 ^ 2 := sq_nonneg L1
-    have hL2sq : (0:ℝ) ≤ L2 ^ 2 := sq_nonneg L2
-    have hS1 : (0:ℝ) ≤ 12 * ((L1 / 2) * (w 0 + w 1)) ^ 2 :=
-      mul_nonneg h12nn (sq_nonneg _)
-    have hD1 : (0:ℝ) ≤ L1 ^ 2 * (w 0 - w 1) ^ 2 :=
-      mul_nonneg hL1sq (sq_nonneg _)
-    have hS2 : (0:ℝ) ≤ 12 * ((L2 / 2) * (w 1 + w 2)) ^ 2 :=
-      mul_nonneg h12nn (sq_nonneg _)
-    have hD2 : (0:ℝ) ≤ L2 ^ 2 * (w 1 - w 2) ^ 2 :=
-      mul_nonneg hL2sq (sq_nonneg _)
-    have hA : (0:ℝ) ≤ (EI1 / L1 ^ 3) * (12 * ((L1 / 2) * (w 0 + w 1)) ^ 2
-        + L1 ^ 2 * (w 0 - w 1) ^ 2) :=
-      mul_nonneg (le_of_lt hc1) (add_nonneg hS1 hD1)
-    have hB : (0:ℝ) ≤ (EI2 / L2 ^ 3) * (12 * ((L2 / 2) * (w 1 + w 2)) ^ 2
-        + L2 ^ 2 * (w 1 - w 2) ^ 2) :=
-      mul_nonneg (le_of_lt hc2) (add_nonneg hS2 hD2)
-    have hsum_nn : (0:ℝ) ≤ (EI1 / L1 ^ 3) * (12 * ((L1 / 2) * (w 0 + w 1)) ^ 2
-          + L1 ^ 2 * (w 0 - w 1) ^ 2)
-        + (EI2 / L2 ^ 3) * (12 * ((L2 / 2) * (w 1 + w 2)) ^ 2
-          + L2 ^ 2 * (w 1 - w 2) ^ 2) :=
-      add_nonneg hA hB
-    apply lt_of_le_of_ne hsum_nn
+    have hsplit : w ⬝ᵥ (supportedStiffness EI1 L1 EI2 L2 *ᵥ w)
+        = ![0, w 0, 0, w 1] ⬝ᵥ (beamStiffness EI1 L1 *ᵥ ![0, w 0, 0, w 1])
+          + ![0, w 1, 0, w 2] ⬝ᵥ (beamStiffness EI2 L2 *ᵥ ![0, w 1, 0, w 2]) := by
+      rw [hfact, hfactor, hfactor]
+      simp
+    rw [hsplit]
+    have hK1 := beamStiffness_posSemidef hEI1 hL1
+    have hK2 := beamStiffness_posSemidef hEI2 hL2
+    have hA := hK1.dotProduct_mulVec_nonneg ![0, w 0, 0, w 1]
+    have hB := hK2.dotProduct_mulVec_nonneg ![0, w 1, 0, w 2]
+    rw [star_trivial] at hA hB
+    apply lt_of_le_of_ne (add_nonneg hA hB)
     intro hzero
-    have hAB := (add_eq_zero_iff_of_nonneg hA hB).mp hzero.symm
-    obtain ⟨hA0, hB0⟩ := hAB
-    have hc1ne : EI1 / L1 ^ 3 ≠ 0 := ne_of_gt hc1
-    have hc2ne : EI2 / L2 ^ 3 ≠ 0 := ne_of_gt hc2
-    have hinner1 : 12 * ((L1 / 2) * (w 0 + w 1)) ^ 2
-        + L1 ^ 2 * (w 0 - w 1) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hA0)
-      cases h with
-      | inl hc => exact absurd hc hc1ne
-      | inr hi => exact hi
-    have hinner2 : 12 * ((L2 / 2) * (w 1 + w 2)) ^ 2
-        + L2 ^ 2 * (w 1 - w 2) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hB0)
-      cases h with
-      | inl hc => exact absurd hc hc2ne
-      | inr hi => exact hi
-    have h1parts := (add_eq_zero_iff_of_nonneg hS1 hD1).mp hinner1
-    have h2parts := (add_eq_zero_iff_of_nonneg hS2 hD2).mp hinner2
-    obtain ⟨hS10, hD10⟩ := h1parts
-    obtain ⟨hS20, hD20⟩ := h2parts
-    have h12ne : (12:ℝ) ≠ 0 := by norm_num
-    have hsq1 : ((L1 / 2) * (w 0 + w 1)) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hS10)
-      cases h with
-      | inl hc => exact absurd hc h12ne
-      | inr hi => exact hi
-    have hsq2 : ((L2 / 2) * (w 1 + w 2)) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hS20)
-      cases h with
-      | inl hc => exact absurd hc h12ne
-      | inr hi => exact hi
-    have hL1sq_ne : L1 ^ 2 ≠ 0 := ne_of_gt (pow_pos hL1 2)
-    have hL2sq_ne : L2 ^ 2 ≠ 0 := ne_of_gt (pow_pos hL2 2)
-    have hsqD1 : (w 0 - w 1) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hD10)
-      cases h with
-      | inl hc => exact absurd hc hL1sq_ne
-      | inr hi => exact hi
-    have hsqD2 : (w 1 - w 2) ^ 2 = 0 := by
-      have h := (mul_eq_zero.mp hD20)
-      cases h with
-      | inl hc => exact absurd hc hL2sq_ne
-      | inr hi => exact hi
-    have eS1 : (L1 / 2) * (w 0 + w 1) = 0 := sq_eq_zero_iff.mp hsq1
-    have eS2 : (L2 / 2) * (w 1 + w 2) = 0 := sq_eq_zero_iff.mp hsq2
-    have eD1 : w 0 - w 1 = 0 := sq_eq_zero_iff.mp hsqD1
-    have eD2 : w 1 - w 2 = 0 := sq_eq_zero_iff.mp hsqD2
-    have hw01 : w 0 = w 1 := sub_eq_zero.mp eD1
-    have hw12 : w 1 = w 2 := sub_eq_zero.mp eD2
-    have hL1half_ne : L1 / 2 ≠ 0 := ne_of_gt (div_pos hL1 (by norm_num))
-    have hL2half_ne : L2 / 2 ≠ 0 := ne_of_gt (div_pos hL2 (by norm_num))
-    have eSum1 : w 0 + w 1 = 0 := by
-      have h := (mul_eq_zero.mp eS1)
-      cases h with
-      | inl hc => exact absurd hc hL1half_ne
-      | inr hi => exact hi
-    have eSum2 : w 1 + w 2 = 0 := by
-      have h := (mul_eq_zero.mp eS2)
-      cases h with
-      | inl hc => exact absurd hc hL2half_ne
-      | inr hi => exact hi
-    have hw0 : w 0 = 0 := by linarith
-    have hw1 : w 1 = 0 := by linarith
-    have hw2 : w 2 = 0 := by linarith
+    obtain ⟨hA0, hB0⟩ := (add_eq_zero_iff_of_nonneg hA hB).mp hzero.symm
+    -- Zero energy puts each span vector in the rigid-mode kernel; `ComplexOrder` supplies the
+    -- `StarOrderedRing ℝ` instance used by `dotProduct_mulVec_zero_iff`.
+    open scoped ComplexOrder in
+    obtain ⟨a1, b1, h1⟩ := (beamStiffness_mulVec_eq_zero_iff hEI1 hL1 ![0, w 0, 0, w 1]).mp
+      (hK1.dotProduct_mulVec_zero_iff.mp (by rwa [star_trivial]))
+    open scoped ComplexOrder in
+    obtain ⟨a2, b2, h2⟩ := (beamStiffness_mulVec_eq_zero_iff hEI2 hL2 ![0, w 1, 0, w 2]).mp
+      (hK2.dotProduct_mulVec_zero_iff.mp (by rwa [star_trivial]))
+    -- Coordinates 0 and 2 kill the translation and rotation coefficients; 1 and 3 give slopes.
+    have h10 := congrFun h1 0
+    have h11 := congrFun h1 1
+    have h12 := congrFun h1 2
+    have h13 := congrFun h1 3
+    have h20 := congrFun h2 0
+    have h22 := congrFun h2 2
+    have h23 := congrFun h2 3
+    simp at h10 h11 h12 h13 h20 h22 h23
+    have hb1 : b1 = 0 := (mul_eq_zero_iff_right hL1.ne').mp (by linarith)
+    have hb2 : b2 = 0 := (mul_eq_zero_iff_right hL2.ne').mp (by linarith)
+    have hw0 : w 0 = 0 := h11.trans hb1
+    have hw1 : w 1 = 0 := h13.trans hb1
+    have hw2 : w 2 = 0 := h23.trans hb2
     apply hw
     ext i
     fin_cases i
@@ -410,29 +358,14 @@ private theorem continuousBeamStiffness_mulVec_translation_of
     (EI1 L1 EI2 L2 : ℝ) :
     continuousBeamStiffness EI1 L1 EI2 L2 *ᵥ ![1, 0, 1, 0, 1, 0]
       = 0 := by
-  unfold continuousBeamStiffness
-  rw [Matrix.add_mulVec]
   have hG1 : spanOneGather *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ) = ![1, 0, 1, 0] := by
     rw [spanOneGather_mulVec]
     rfl
   have hG2 : spanTwoGather *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ) = ![1, 0, 1, 0] := by
     rw [spanTwoGather_mulVec]
     rfl
-  have hM1 : ((spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather)
-      *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ)) = 0 := by
-    have h : ((spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather)
-        *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ))
-        = spanOneGatherᵀ *ᵥ (beamStiffness EI1 L1 *ᵥ (spanOneGather *ᵥ ![1, 0, 1, 0, 1, 0])) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h, hG1, htransl, Matrix.mulVec_zero]
-  have hM2 : ((spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather)
-      *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ)) = 0 := by
-    have h : ((spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather)
-        *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ))
-        = spanTwoGatherᵀ *ᵥ (beamStiffness EI2 L2 *ᵥ (spanTwoGather *ᵥ ![1, 0, 1, 0, 1, 0])) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h, hG2, htransl, Matrix.mulVec_zero]
-  rw [hM1, hM2, add_zero]
+  rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, htransl, htransl,
+    Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
 
 /-- The assembled (unsupported) stiffness kills rigid rotation
 about the left end: with only the left deflection supported,
@@ -465,29 +398,11 @@ private theorem continuousBeamStiffness_mulVec_rotation_of
       ring
     · change (1:ℝ) = L1 * 0 + 1
       ring
-  have hM1 : ((spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather)
-      *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ)) = 0 := by
-    have h : ((spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather)
-        *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ))
-        = spanOneGatherᵀ
-          *ᵥ (beamStiffness EI1 L1
-            *ᵥ (spanOneGather *ᵥ ![0, 1, L1, 1, L1 + L2, 1])) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h, hG1, hrot, Matrix.mulVec_zero]
-  have hM2 : ((spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather)
-      *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ)) = 0 := by
-    have h : ((spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather)
-        *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ))
-        = spanTwoGatherᵀ
-          *ᵥ (beamStiffness EI2 L2
-            *ᵥ (spanTwoGather *ᵥ ![0, 1, L1, 1, L1 + L2, 1])) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    rw [h, hG2, Matrix.mulVec_add, Matrix.mulVec_smul, htransl, hrot,
-      smul_zero, add_zero, Matrix.mulVec_zero]
   have hK : continuousBeamStiffness EI1 L1 EI2 L2
       *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ) = 0 := by
-    unfold continuousBeamStiffness
-    rw [Matrix.add_mulVec, hM1, hM2, add_zero]
+    rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, hrot, Matrix.mulVec_add,
+      Matrix.mulVec_smul, htransl, hrot, smul_zero, add_zero, Matrix.mulVec_zero,
+      Matrix.mulVec_zero, add_zero]
   refine ⟨hK, rfl, ?_⟩
   intro h
   have h10 : (1:ℝ) = 0 := congrFun h 1
@@ -638,23 +553,14 @@ private lemma supportedStiffness_mulVec_nodalSlopes_of
       beamEndForces EI2 L2 y2 3] = m := by
     ext i
     fin_cases i <;> simp [hm0, hm1, hm2]
-  have hK1 : (spanOneGatherᵀ * beamStiffness EI1 L1 * spanOneGather)
-        *ᵥ continuousBeamNodalData L1 L2 y1 y2
-      = spanOneGatherᵀ *ᵥ (beamEndForces EI1 L1 y1 + uniformLoadVector w1 L1) := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hg.1, hB1]
-  have hK2 : (spanTwoGatherᵀ * beamStiffness EI2 L2 * spanTwoGather)
-        *ᵥ continuousBeamNodalData L1 L2 y1 y2
-      = spanTwoGatherᵀ *ᵥ (beamEndForces EI2 L2 y2 + uniformLoadVector w2 L2) := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hg.2, hB2]
   have hK : continuousBeamStiffness EI1 L1 EI2 L2
         *ᵥ continuousBeamNodalData L1 L2 y1 y2
       = (spanOneGatherᵀ *ᵥ beamEndForces EI1 L1 y1
           + spanTwoGatherᵀ *ᵥ beamEndForces EI2 L2 y2)
         + (spanOneGatherᵀ *ᵥ uniformLoadVector w1 L1
           + spanTwoGatherᵀ *ᵥ uniformLoadVector w2 L2) := by
-    unfold continuousBeamStiffness
-    rw [Matrix.add_mulVec, hK1, hK2, Matrix.mulVec_add, Matrix.mulVec_add,
-      add_add_add_comm]
+    rw [continuousBeamStiffness_mulVec_gather, hg.1, hg.2, hB1, hB2, Matrix.mulVec_add,
+      Matrix.mulVec_add, add_add_add_comm]
   unfold supportedStiffness continuousBeamLoadVector
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hSu, hK, Matrix.mulVec_add,
     supportInjection_transpose_scatter, hmeq, add_comm]

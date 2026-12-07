@@ -8,8 +8,8 @@ $$
 V_t = \lambda I + \sum_{s=1}^t a_s a_s^{\mathsf T}, \qquad \hat\theta_t = V_t^{-1} \sum_{s=1}^t x_s a_s,
 $$
 
-the [Gram matrix](elliptical-gram.md) of the first $t$ actions, from $V_0 = \lambda I$, and the regularized least-squares
-estimate, where $V_t^{-1}$ is the inverse of $V_t$, taken to be $0$ when $V_t$ is singular, and, for $1 \le t \le n$,
+the [Gram matrix](elliptical-gram.md) of the first $t$ actions, from $V_0 = \lambda I$, and a vector $\hat\theta_t$, where
+$V_t^{-1}$ is the inverse of $V_t$, taken to be $0$ when $V_t$ is singular, and, for $1 \le t \le n$,
 
 $$
 E_t = \big\{\theta \in \mathbb{R}^d : (\theta - \hat\theta_{t-1})^{\mathsf T} V_{t-1} (\theta - \hat\theta_{t-1}) \le
@@ -28,11 +28,13 @@ the supremum in $\mathbb{R}$, taken to be $0$ when these values are unbounded ab
 
 ## Remarks
 
-- *The source.* Section 19.2 of the source constructs "a confidence set $C_t \subseteq \mathbb{R}^d$ based on
-  $(A_1, X_1, \dots, A_{t-1}, X_{t-1})$" (p. 241), and lets "$\mathrm{UCB}_t(a) = \max_{\theta \in C_t} \langle \theta, a
-  \rangle$ (19.2) be an upper bound on the mean pay-off $\langle \theta^*, a \rangle$ of $a$. The UCB algorithm that uses
-  the confidence set $C_t$ at time $t$ then selects $A_t = \operatorname{argmax}_{a \in \mathcal{A}_t} \mathrm{UCB}_t(a)$.
-  (19.3)" (p. 241). Its estimate is "$\hat\theta_t = V_t^{-1} \sum_{s=1}^t A_s X_s$, (19.5) where $(V_t)_t$ are
+- *The source.* Section 19.2 of the source states: "The first step is to construct a confidence set
+  $C_t \subseteq \mathbb{R}^d$ based on $(A_1, X_1, \dots, A_{t-1}, X_{t-1})$ that contains the unknown parameter vector
+  $\theta^*$ with high probability. Leaving the details of how the confidence set is constructed aside for a moment, and
+  assuming that the confidence set indeed contains $\theta^*$, for any given action $a \in \mathbb{R}^d$, let
+  $\mathrm{UCB}_t(a) = \max_{\theta \in C_t} \langle \theta, a \rangle$ (19.2) be an upper bound on the mean pay-off
+  $\langle \theta^*, a \rangle$ of $a$. The UCB algorithm that uses the confidence set $C_t$ at time $t$ then selects
+  $A_t = \operatorname{argmax}_{a \in \mathcal{A}_t} \mathrm{UCB}_t(a)$. (19.3)" (p. 241). Its estimate is "$\hat\theta_t = V_t^{-1} \sum_{s=1}^t A_s X_s$, (19.5) where $(V_t)_t$ are
   $d \times d$ matrices given by $V_0 = \lambda I$ and $V_t = V_0 + \sum_{s=1}^t A_s A_s^\top$. (19.6)", and "we will
   simply assume that the confidence set $C_t$ is closed and satisfies $C_t \subseteq E_t = \{\theta \in \mathbb{R}^d :
   \lVert \theta - \hat\theta_{t-1} \rVert^2_{V_{t-1}} \le \beta_t\}$, (19.7) where $(\beta_t)_t$ is an increasing
@@ -41,7 +43,9 @@ the supremum in $\mathbb{R}$, taken to be $0$ when these values are unbounded ab
   Gram matrices $V_0, \dots, V_{n-1}$ invertible, real numbers $1 \le \beta_1 \le \dots \le \beta_n$, and closed
   confidence sets built from the earlier actions and rewards, so that each $\mathrm{UCB}_t(a)$ is a maximum. Here
   $\lambda$, the $\beta_t$ and the sets $C_t$ are arbitrary, and the two conventions make the definition total; for
-  $\lambda > 0$, $1 \le \beta_1 \le \dots \le \beta_n$ and such confidence sets, it is the source's rule.
+  $\lambda > 0$, $1 \le \beta_1 \le \dots \le \beta_n$ and such confidence sets, it is the source's rule. For
+  $\lambda \ge 0$ and $V_t$ invertible, $\hat\theta_t$ is the source's regularized least-squares estimate, the minimizer
+  in its Eq. (19.4), which its Eq. (19.5) gives as $V_t^{-1} \sum_{s=1}^t x_s a_s$.
 - *The penalty.* The source defines the estimate by regularized least squares (Eq. (19.4)), "where $\lambda \ge 0$ is
   called the penalty factor. Choosing $\lambda > 0$ helps because it ensures that the loss function has a unique
   minimiser even when $A_1, \dots, A_t$ do not span $\mathbb{R}^d$, which simplifies the math" (p. 242). Its example

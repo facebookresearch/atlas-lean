@@ -2,6 +2,7 @@
 
 Cooperative game theory studies games in which coalitions of players can make binding agreements, and solution concepts such as the core and the Shapley value for dividing a coalition's worth.
 
+- [Finite coalitional games and the Shapley value](finite-coalitional-games-and-shapley-value.md): a fourteen-week route from blocking coalitions to voting power and its computational cost.
 - [Shapley value](shapley-value/README.md)
 - [Weighted graph games](weighted-graph-games/README.md)
 - [Envy-freeness as a comparison of sums](is-ef-iff-sum-ite-le.md)
