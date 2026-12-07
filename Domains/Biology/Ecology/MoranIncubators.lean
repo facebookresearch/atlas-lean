@@ -44,6 +44,9 @@ The branching factor `b` sets the edge density.
   reaches `V₃`, which gives connectedness.
 * The upper bounds on the extinction probability of incubators, Theorems 2 and 6 of the source,
   are stated in `WantedExt.Biology.Ecology.IncubatorAmplifierWanted`.
+* Undocumented public parts, used by the documented statements: the constant `incubatorConst`
+  (`β`), the predicate `IsBiregular`, and the dense incubator `denseGraph` with its adjacency
+  `denseAdj`.
 
 ## References
 
@@ -72,9 +75,10 @@ def IsBiregular (G : SimpleGraph V) [DecidableRel G.Adj] (S T : Finset V) (e : �
       ∑ v ∈ S, (G.neighborFinset v ∩ T).card = e
 
 /-- **Small-set expander on a vertex set.** For a finite simple graph `G`, a set `U` of `u` vertices
-and `d : ℕ`, the induced graph `G[U]` is a small-set expander of degree `d` when every vertex of
-`U` has exactly `d` neighbours in `U`, and every nonempty `S ⊆ U` with `|S| ≤ u^{1/3}` has at least
-`d |S| / 4` edges of `G[U]` from `S` to `U \ S`, counted as `∑_{v ∈ S} |N(v) ∩ (U \ S)|`.
+and a natural number `d`, the induced graph `G[U]` is a small-set expander of degree `d` when every
+vertex of `U` has exactly `d` neighbours in `U`, and every nonempty `S ⊆ U` with `|S| ≤ u^{1/3}`
+has at least `d |S| / 4` edges of `G[U]` from `S` to `U \ S`, counted as
+`∑_{v ∈ S} |N(v) ∩ (U \ S)|`.
 
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
@@ -87,9 +91,11 @@ def IsSmallSetExpanderOn (G : SimpleGraph V) [DecidableRel G.Adj] (U : Finset V)
     ∀ S ⊆ U, S.Nonempty → (S.card : ℝ) ≤ (U.card : ℝ) ^ ((1 : ℝ) / 3) →
       (d : ℝ) / 4 * S.card ≤ ∑ v ∈ S, ((G.neighborFinset v ∩ (U \ S)).card : ℝ)
 
-/-- **Incubator with branching factor `b`.** Let `r > 1`, `β = 26 ⌈r² / (r - 1)⌉`, `b : ℕ → ℕ`
-and `k ≥ 1` with `b(k) ≥ 1`. A finite simple graph `G` is an incubator with branching factor `b`
-and parameter `k` when its vertex set is the disjoint union of sets `V₁`, `V₂`, `V₃` such that
+/-- **Incubator with branching factor `b`.** For a real number `r`, let `β = 26 ⌈r² / (r - 1)⌉`,
+with the ceiling of a negative number read as `0` and `x/0` read as `0`, so that `β = 0` when
+`r ≤ 1`. Let `b` be a function from the natural numbers to the natural numbers, and `k ≥ 1` with
+`b(k) ≥ 1`. A finite simple graph `G` is an incubator with branching factor `b` and parameter `k`
+when its vertex set is the disjoint union of sets `V₁`, `V₂`, `V₃` such that
 1. `|V₁| = k ⌈r √β b(k)⌉`, `|V₂| = k` and `|V₃| = β k`;
 2. `G[V₁, V₂]` is biregular with `k ⌈r √β b(k)⌉` edges;
 3. `G[V₂, V₃]` is biregular with `β k b(k)²` edges;
@@ -102,7 +108,8 @@ edges join `S` and `T`.
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
 73–93, numbering of arXiv:1611.04209v4 (the version read), Definition 5, which defines the family
-for functions `b` from the positive integers to the positive integers with `b(k) ≤ √k`. -/
+for `r > 1` and functions `b` from the positive integers to the positive integers with
+`b(k) ≤ √k`. -/
 def IsIncubator (r : ℝ) (b : ℕ → ℕ) (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : Prop :=
   1 ≤ k ∧ 1 ≤ b k ∧ ∃ V₁ V₂ V₃ : Finset V, Disjoint V₁ V₂ ∧ Disjoint V₁ V₃ ∧ Disjoint V₂ V₃ ∧
     V₁ ∪ V₂ ∪ V₃ = univ ∧
@@ -594,10 +601,12 @@ private theorem isIncubator_denseGraph {r : ℝ} (hr : 1 < r) {j : ℕ} (hj : 1 
 
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
-73–93, numbering of arXiv:1611.04209v4 (the version read), Theorem 2 and its proof, which describe
-these graphs and note that for a perfect square `k` the part `G[V₂, V₃]` of an incubator is
-complete bipartite and `G[V₃]` is a clique; the construction for every `j ≥ 1` and the
-connectedness are derived here. -/
+73–93, numbering of arXiv:1611.04209v4 (the version read): §1, after Theorem 2, which describes the
+dense incubator with parameter `k` for every perfect square `k`; Theorem 2, which calls its family
+`D_r` of dense incubators, those with `b(k) ≥ b₀`, connected graphs; and the proof of Theorem 2,
+which notes that for a perfect square `k` the part `G[V₂, V₃]` of an incubator is complete
+bipartite and `G[V₃]` is a clique. Connectedness for every perfect-square parameter, beyond the
+family `D_r`, is derived here. -/
 theorem isIncubator_denseGraph_and_connected {r : ℝ} (hr : 1 < r) :
     (∀ j : ℕ, 1 ≤ j → IsIncubator r Nat.sqrt
       (denseGraph (j ^ 2) ⌈r * Real.sqrt (incubatorConst r) * j⌉₊ (incubatorConst r * j ^ 2))

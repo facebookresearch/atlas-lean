@@ -16,7 +16,8 @@ Every connected graph has `ℓ_r(G) ≥ n / (288 r² m)` and `ℓ_r(G) > 1 / (42
 (`Domains.Biology.Ecology.MoranAmplifierBounds.moranExtinctionProb_lower_bounds`). Goldberg,
 Lapinskas, Lengler, Meier, Panagiotou and Pfister show that the incubators of
 `Domains.Biology.Ecology.MoranIncubators` attain both bounds up to constant factors:
-* an incubator with a large enough branching factor has `ℓ_r(G) ≤ 2¹⁴ r n / ((r - 1)² m)`;
+* a connected incubator with a large enough branching factor has
+  `ℓ_r(G) ≤ 2¹⁴ r n / ((r - 1)² m)`;
 * a dense incubator, with branching factor `⌊√k⌋` at a large enough perfect square `k`, has
   `ℓ_r(G) ≤ 71 / (r (r - 1)² n)^{1/3}`.
 
@@ -27,7 +28,7 @@ incubator (`Domains.Biology.Ecology.MoranIncubators.card_edgeFinset_div_card_bou
 existence and connectedness of dense incubators
 (`Domains.Biology.Ecology.MoranIncubators.isIncubator_denseGraph_and_connected`). With the second
 statement, these give an infinite family of connected graphs with `ℓ_r(G) = O(n^{-1/3})`, and with
-the first, incubators with `ℓ_r(G) = Θ(n / m)` at every edge density.
+the first, connected incubators with `ℓ_r(G) = Θ(n / m)` at every edge density.
 
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
@@ -50,19 +51,20 @@ universe u
 
 /-- **Incubators amplify selection at every edge density.** Let `r > 1`. There is a natural
 number `b₀` such that the following holds for every function `b` from the natural numbers to the
-natural numbers with `b(k) ≤ √k`, that is `b(k)² ≤ k`, for all `k`. Every incubator `G` with
-branching factor `b` and a parameter `k` with `b(k) ≥ b₀` (`IsIncubator`), with `n` vertices and
-`m` edges, has `ℓ_r(G) ≤ 2¹⁴ r n / ((r - 1)² m)`. Here `ℓ_r(G)` is the extinction probability of
+natural numbers with `b(k) ≤ √k`, that is `b(k)² ≤ k`, for all `k`. Every connected incubator `G`
+with branching factor `b` and a parameter `k` with `b(k) ≥ b₀` (`IsIncubator`), with `n` vertices
+and `m` edges, has `ℓ_r(G) ≤ 2¹⁴ r n / ((r - 1)² m)`. Here `ℓ_r(G)` is the extinction probability of
 the Moran process with mutant fitness `r` on `G`, started from one mutant at a uniformly random
 vertex (`moranExtinctionProb`).
 
 Source: L. A. Goldberg, J. Lapinskas, J. Lengler, F. Meier, K. Panagiotou and P. Pfister,
 *Asymptotically optimal amplifiers for the Moran process*, Theoretical Computer Science 758 (2019)
-73–93, numbering of arXiv:1611.04209v4 (the version read), Theorem 6. -/
+73–93, numbering of arXiv:1611.04209v4 (the version read), Theorem 6, under the standing
+assumption of §1 that the graph is connected. -/
 public theorem_wanted moranExtinctionProb_le_of_isIncubator {r : ℝ} (hr : 1 < r) :
     ∃ b₀ : ℕ, ∀ b : ℕ → ℕ, (∀ k, b k ^ 2 ≤ k) →
       ∀ (V : Type u) [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-        (k : ℕ), IsIncubator r b G k → b₀ ≤ b k →
+        (k : ℕ), G.Connected → IsIncubator r b G k → b₀ ≤ b k →
           moranExtinctionProb G.Adj r ≤
             2 ^ 14 * r * Fintype.card V / ((r - 1) ^ 2 * G.edgeFinset.card)
 
