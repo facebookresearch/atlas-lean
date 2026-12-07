@@ -25427,6 +25427,7 @@
   "WantedExt/Biology/IntronJaccardWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Aberrant splicing detection"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/InverseInstantaneousCoalescenceRateWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
+  "WantedExt/Biology/InvertedDirichletWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection drives and polygenic adaptation"},
   "WantedExt/Biology/IonEquationsWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Cell volume and pump–leak models", "folder": "cell-volume-and-pump-leak"},
   "WantedExt/Biology/JacobianFactorizationThresholdWanted": {"to": "Biology/epidemiology/fractional-spatial-and-discrete-sir-type-models", "title": "Deterministic compartmental models"},
   "WantedExt/Biology/JointAnalysisWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
