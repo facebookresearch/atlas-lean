@@ -35,8 +35,9 @@ noncomputable def resGap {V : Type*} (cap f : V → V → ℝ) (vv : ℕ → V) 
   then cap (vv i) (vv (i + 1)) - f (vv i) (vv (i + 1))
   else f (vv (i + 1)) (vv i)
 
-/-- Push `δ` units of flow along the walk: forward steps gain `δ`, backward steps lose `δ`,
-and all other arcs are unchanged. -/
+/-- For each arc `(a,b)`, add `δ` once if one of the first `n` steps goes from `a` to `b` with spare
+forward capacity. Otherwise subtract `δ` once if one goes from `b` to `a` with no spare forward
+capacity on `(b,a)`. Leave every other arc unchanged. -/
 noncomputable def augmentFlow {V : Type*} [DecidableEq V] (vv : ℕ → V) (n : ℕ)
     (cap f : V → V → ℝ) (δ : ℝ) : V → V → ℝ := fun a b =>
   if ∃ i, i < n ∧ vv i = a ∧ vv (i + 1) = b ∧
