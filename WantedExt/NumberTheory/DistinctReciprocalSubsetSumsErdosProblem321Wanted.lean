@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DistinctReciprocalSubsetSumsErdosProblem321Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #321, https://www.erdosproblems.com/321 (status
-SOLVED). UnsolvedMath record UM-00002047 (`EP-321`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-00002047 (`EP-321`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(N)` is the largest such size (a maximum over subsets of `{1, …, N}`, so the `sSup` is
 attained). erdosproblems.com/321 records `R(N) ≍ (N / log N) ∏_{j=3}^{k} log_j N` 'where `k` is
