@@ -30,7 +30,8 @@ enumerated directly without listing all flux topes of $C$.
 
 ## Depends on
 
-- [Consistent flux cones have only full-support flux topes](consistent-flux-cones-have-full-support-flux-topes.md)
+- [Full-support flux modes in consistent flux cones](full-support-flux-modes-in-consistent-flux-cones.md)
+- [Flux topes of consistent cones have full support](flux-topes-of-consistent-cones-have-full-support.md)
 
 ## Expansion
 

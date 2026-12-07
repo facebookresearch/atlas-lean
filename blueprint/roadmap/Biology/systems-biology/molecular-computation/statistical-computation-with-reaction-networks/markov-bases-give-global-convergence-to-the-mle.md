@@ -12,7 +12,9 @@ An arbitrary spanning set is not enough: for $A = \begin{pmatrix} 4 & 2 & 3 & 1 
 
 ## Depends on
 
-- [Maximum likelihood estimation of log-affine models by detailed-balanced reaction networks](mle-of-log-affine-models-by-detailed-balanced-reaction-networks.md)
+- [Detailed balance and toric steady states of G_Λ,c](detailed-balance-and-toric-steady-states-of-g-c.md)
+- [The MLE as the stable steady state of G_Λ,c](the-mle-as-the-stable-steady-state-of-g-c.md)
+- [Deficiency of the network G_Λ](deficiency-of-the-network-g.md)
 - [Deficiency-zero theorem, weakly reversible case](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
 ## Expansion

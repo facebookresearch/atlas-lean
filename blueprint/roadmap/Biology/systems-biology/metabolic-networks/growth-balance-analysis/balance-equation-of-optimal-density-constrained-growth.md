@@ -24,7 +24,12 @@ Part 1 differentiates the growth equation $\mu = P / \sum_j \sum_i (A^{-1})_{ji}
 
 ## Depends on
 
-- [Growth equation of a balanced growth state](growth-equation-of-a-balanced-growth-state.md)
+- [Unique balanced growth state on a flux ray](unique-balanced-growth-state-on-a-flux-ray.md)
+- [Balanced growth states as averages of EGSs](balanced-growth-states-as-averages-of-egss.md)
+- [Growing elementary growth states have full rank](growing-elementary-growth-states-have-full-rank.md)
+- [Investment equation of a balanced growth state](investment-equation-of-a-balanced-growth-state.md)
+- [Protein concentrations in balanced growth](protein-concentrations-in-balanced-growth.md)
+- [Growth equation and balanced growth feasibility](growth-equation-and-balanced-growth-feasibility.md)
 
 ## Sources
 
