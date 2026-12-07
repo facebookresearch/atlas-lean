@@ -20,7 +20,9 @@ namespace WantedExt.Biology.RobustLMICertificatesWanted
 
 open WantedExt.Biology.SteadyStateDataConsistencyWanted
 
-/-- A decomposition into symmetric matrices with positive semidefinite endpoint slacks. -/
+/-- The robust LMI certificate at `η` for `A0` and directions `A j`: symmetric
+matrices `W j` with `A0 = ∑ j, W j` such that `W j + η • A j` and `W j - η • A j` are
+positive semidefinite for every `j`. -/
 def LMICertificate (d p : ℕ)
     (A0 : Matrix (Fin d) (Fin d) ℝ)
     (A : Fin p → Matrix (Fin d) (Fin d) ℝ)
@@ -30,9 +32,7 @@ def LMICertificate (d p : ℕ)
 
 /-- **Robust LMI certificates and inconsistent parameter boxes.** For symmetric real
 `A0, A j`, a certificate at `η > 0` ensures positive semidefiniteness throughout the
-closed box `|δ j| ≤ η`. The endpoint identity is
-`W j + δ j • A j = ((η + δ j) / (2 * η)) • (W j + η • A j) +
-  ((η - δ j) / (2 * η)) • (W j - η • A j)`.
+closed box `|δ j| ≤ η`.
 
 For fixed matrices, the objective `η`, decomposition residual and endpoint slacks form
 an affine map, and the nonnegative-width certificate set is convex. Thus maximizing
@@ -56,8 +56,8 @@ nonnegativity of `S`. These infeasibility conclusions are stated directly.
 
 Source: L. Kuepfer, U. Sauer, P. A. Parrilo, "Efficient classification of complete
 parameter regions based on semidefinite programming", BMC Bioinformatics 8 (2007) 12,
-Appendix, "Proof for regions of inconsistency", Lemma 1, Equations 21–22 and the proof
-identity, https://doi.org/10.1186/1471-2105-8-12. -/
+Appendix, "Proof for regions of inconsistency", Lemma 1 and Equations 21–22,
+https://doi.org/10.1186/1471-2105-8-12. -/
 theorem_wanted robustLMI_parameterBoxes :
     (∀ (d p : ℕ) (A0 : Matrix (Fin d) (Fin d) ℝ)
       (A : Fin p → Matrix (Fin d) (Fin d) ℝ)
