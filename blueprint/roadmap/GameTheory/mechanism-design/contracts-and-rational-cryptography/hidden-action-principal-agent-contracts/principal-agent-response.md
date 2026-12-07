@@ -1,7 +1,6 @@
 # Hidden-action principal-agent instance and contract
 
-There are `n + 1` actions and `m`
-outcomes. Action indices start at zero, with ordered costs and a zero-cost first action; outcome
+**Principal-agent response selector.** There are `n + 1` actions and `m` outcomes. Action indices start at zero, with ordered costs and a zero-cost first action; outcome
 rewards are nonnegative. The existing `Model.law` gives nonnegative outcome probabilities summing
 to one. Expected reward is `M.payment M.reward a`, expected payment is `M.payment t.val a`, agent
 utility is `M.agentUtility t.val a`, and principal utility is `M.profit t.val a`.
