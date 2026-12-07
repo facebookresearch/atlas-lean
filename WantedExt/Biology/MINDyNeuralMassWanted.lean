@@ -22,22 +22,28 @@ namespace WantedExt.Biology.MINDyNeuralMassWanted
 open Filter MeasureTheory ProbabilityTheory Topology
 open scoped ContDiff Matrix
 
-/-- Scalar MINDy transfer with curvature `α` and global hyperparameter `b`. -/
+/-- The MINDy transfer function ψ_α(x) = sqrt(α² + (bx + 1/2)²) − sqrt(α² + (bx − 1/2)²), for
+real curvature α, hyperparameter b and input x. -/
 noncomputable def transfer (α b x : ℝ) : ℝ :=
   Real.sqrt (α ^ 2 + (b * x + 1 / 2) ^ 2) -
     Real.sqrt (α ^ 2 + (b * x - 1 / 2) ^ 2)
 
-/-- Noise-free regional vector field, with componentwise transfer and diagonal decay. -/
+/-- The noise-free MINDy vector field F(x) = W ψ(x) − D x, where W is the connectivity matrix, ψ
+applies the transfer with curvature α_i and hyperparameter b to the i-th coordinate and D is the
+diagonal matrix of the decay rates D_i. -/
 noncomputable def field {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (D α : Fin N → ℝ) (b : ℝ) (x : Fin N → ℝ) : Fin N → ℝ :=
   W *ᵥ (fun i => transfer (α i) b (x i)) - Matrix.diagonal D *ᵥ x
 
-/-- Continuous-time MINDy dynamics for a specified noise realization and time. -/
+/-- The trajectory x is differentiable at time t with x′(t) = F(x(t)) + ε(t), where F is the
+noise-free MINDy vector field with connectivity matrix W, decay rates D, curvatures α and
+hyperparameter b, and ε is the noise. -/
 def IsContinuousModelAt {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (D α : Fin N → ℝ) (b : ℝ) (ε x : ℝ → Fin N → ℝ) (t : ℝ) : Prop :=
   HasDerivAt x (field W D α b (x t) + ε t) t
 
-/-- Discrete-time fitting constraint at time `t` with sampling interval `Δt`. -/
+/-- x(t + Δt) − x(t) = Δt (F(x(t)) + ε(t)), where F is the noise-free MINDy vector field with
+connectivity matrix W, decay rates D, curvatures α and hyperparameter b, and ε is the noise. -/
 def IsDiscreteFitAt {N : ℕ} (W : Matrix (Fin N) (Fin N) ℝ)
     (D α : Fin N → ℝ) (b Δt : ℝ) (ε x : ℝ → Fin N → ℝ) (t : ℝ) : Prop :=
   x (t + Δt) - x t = Δt • (field W D α b (x t) + ε t)
