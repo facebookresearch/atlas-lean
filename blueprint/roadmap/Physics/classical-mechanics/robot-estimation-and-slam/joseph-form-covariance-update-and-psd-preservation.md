@@ -26,12 +26,14 @@ $$
 
 giving part 2.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
