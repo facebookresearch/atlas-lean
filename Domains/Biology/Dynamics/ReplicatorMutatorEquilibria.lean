@@ -15,8 +15,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma
 public import MathlibExt.Analysis.ODE.ScalarStability
-public import MathlibExt.Analysis.ODE.LocalExponentialStability
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Data.Set.Card
 import Mathlib.Algebra.BigOperators.Field
@@ -38,7 +36,8 @@ For `d ≥ 1`, the substitution `t = x / (1 - x)` maps the interior equilibria b
 positive roots of a polynomial of degree at most `d + 1`, so Descartes' rule of signs bounds
 their number. For two players the equilibria are `x = 0` and the roots in `(0, 1]` of an explicit
 quadratic; for `0 < q < 1/2`, the Snowdrift and Harmony games have exactly two equilibria in
-`[0, 1]`, the repelling `x = 0` and an attracting interior one.
+`[0, 1]`: `x = 0`, which repels, and an interior one, which attracts, both for solutions defined
+for all `t ≥ 0`.
 
 ## Main results
 
@@ -49,10 +48,10 @@ quadratic; for `0 < q < 1/2`, the Snowdrift and Harmony games have exactly two e
 * `encard_equilibria`: for `d ≥ 1` and a nonzero equilibrium polynomial, `x ↦ x / (1 - x)` maps
   the interior equilibria bijectively onto the positive roots, so their number is the number of
   distinct positive roots;
-* `card_equilibria_le_signVariations`: for `d ≥ 1` and a nonzero equilibrium polynomial, the
-  number of sign changes of its coefficients is the number of its positive roots counted with
-  multiplicity plus an even number, and the number of interior equilibria is at most the number of
-  positive roots counted with multiplicity;
+* `exists_signVariations_eq_add_two_mul_and_encard_equilibria_le`: for `d ≥ 1` and a nonzero
+  equilibrium polynomial, the number of sign changes of its coefficients is the number of its
+  positive roots counted with multiplicity plus an even number, and the number of interior
+  equilibria is at most the number of positive roots counted with multiplicity;
 * `encard_equilibria_eq_roots_countP_pos`: when moreover every positive root is simple, the
   number of interior equilibria is the number of positive roots counted with multiplicity;
 * `replicatorMutatorField_eq_zero_of_equilibriumPoly_eq_zero`: for `d ≥ 1`, a zero equilibrium
@@ -250,8 +249,8 @@ theorem coeff_equilibriumPoly (d : ℕ) (hd : 2 ≤ d) (q : ℝ) (a b : ℕ → 
     simp
 
 /-- **Interior equilibria are the positive roots of the equilibrium polynomial.** For `d ≥ 1`,
-payoff sequences `a` and `b`, a mutation probability `q` and `x ∈ (0, 1)`, writing `t = x / (1 - x)`
-for the corresponding positive number,
+payoff sequences `a` and `b`, a real `q` and `x ∈ (0, 1)`, writing `t = x / (1 - x)` for the
+corresponding positive number,
 
   `replicatorMutatorField d q a b x = 0 ↔ (equilibriumPoly d q a b).eval t = 0`.
 
@@ -300,8 +299,8 @@ theorem replicatorMutatorField_eq_zero_iff (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a
 
 /-! ### Counting the interior equilibria -/
 
-/-- **Interior equilibria correspond bijectively to positive roots.** For `d ≥ 1`, a mutation
-probability `q`, payoff sequences `a` and `b` and a nonzero equilibrium polynomial `P`, the map
+/-- **Interior equilibria correspond bijectively to positive roots.** For `d ≥ 1`, a real `q`,
+payoff sequences `a` and `b` and a nonzero equilibrium polynomial `P`, the map
 `x ↦ x / (1 - x)` is a bijection from the set of interior equilibria `x ∈ (0, 1)` of the
 replicator–mutator field onto the set of positive roots of `P`, and the number of interior
 equilibria is the number of distinct positive roots of `P`.
@@ -362,8 +361,8 @@ theorem encard_equilibria (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
       _ = (R : Set ℝ).encard := by rw [himage]
       _ = (R.card : ℕ∞) := Set.encard_coe_eq_coe_finsetCard R
 
-/-- **Descartes' rule of signs for the interior equilibria.** For `d ≥ 1`, a mutation
-probability `q` and payoff sequences `a` and `b` with a nonzero equilibrium polynomial `P`, the
+/-- **Descartes' rule of signs for the interior equilibria.** For `d ≥ 1`, a real `q` and
+payoff sequences `a` and `b` with a nonzero equilibrium polynomial `P`, the
 number of sign changes of the coefficients of `P`, zero coefficients disregarded, is the number of
 positive roots of `P` counted with multiplicity plus an even number, and the number of interior
 equilibria `x ∈ (0, 1)` of the replicator–mutator field is at most the number of positive roots
@@ -376,8 +375,8 @@ is the number of sign changes of the coefficients or less than it by an even amo
 size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. The parity is
 `Polynomial.exists_signVariations_eq_roots_countP_pos_add_two_mul`; the bound on the interior
 equilibria is derived here, from `encard_equilibria`. -/
-theorem card_equilibria_le_signVariations (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
-    (hP : equilibriumPoly d q a b ≠ 0) :
+theorem exists_signVariations_eq_add_two_mul_and_encard_equilibria_le (d : ℕ) (hd : 1 ≤ d)
+    (q : ℝ) (a b : ℕ → ℝ) (hP : equilibriumPoly d q a b ≠ 0) :
     (∃ m : ℕ, (equilibriumPoly d q a b).signVariations =
         (equilibriumPoly d q a b).roots.countP (0 < ·) + 2 * m) ∧
       {x : ℝ | x ∈ Set.Ioo (0 : ℝ) 1 ∧ replicatorMutatorField d q a b x = 0}.encard ≤
@@ -393,15 +392,16 @@ theorem card_equilibria_le_signVariations (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a 
     _ = (equilibriumPoly d q a b).roots.countP (0 < ·) := (Multiset.countP_eq_card_filter _ _).symm
 
 /-- **With simple positive roots, the interior equilibria count the positive roots.** For
-`d ≥ 1`, a mutation probability `q` and payoff sequences `a` and `b` with a nonzero equilibrium
-polynomial `P` whose positive roots all have multiplicity one, the number of interior equilibria
+`d ≥ 1`, a real `q` and payoff sequences `a` and `b` with a nonzero equilibrium polynomial `P`
+whose positive roots all have multiplicity one, the number of interior equilibria
 `x ∈ (0, 1)` of the replicator–mutator field is the number of positive roots of `P` counted with
 multiplicity.
 
 Source: derived here, from `encard_equilibria`. M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Corollary 2.8 in the numbering of arXiv:1904.09805v2,
-identify the number of equilibria with the number of positive roots counted with multiplicity. -/
+identify the number of equilibria with the number of positive roots counted with multiplicity, for
+a group size `d ≥ 2` and a mutation probability `0 ≤ q ≤ 1/2`. -/
 theorem encard_equilibria_eq_roots_countP_pos (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
     (hP : equilibriumPoly d q a b ≠ 0)
     (hsimple : ∀ t : ℝ, 0 < t → (equilibriumPoly d q a b).IsRoot t →
@@ -477,7 +477,8 @@ theorem replicatorMutatorField_two (q T S x : ℝ) :
 /-- **The quadratic factor at one.** For all reals `q`, `T` and `S`, the quadratic factor of the
 two-player replicator–mutator field takes the value `-q` at `x = 1`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
+Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which states `h(1) = -q < 0` for
 `0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and `0 < q ≤ 1/2`. -/
 theorem quadratic_two_at_one (q T S : ℝ) :
@@ -490,7 +491,8 @@ theorem quadratic_two_at_one (q T S : ℝ) :
 ordering (`0 ≤ T < 1`, `0 < S ≤ 1`), the two-player game has two equilibria in `[0, 1]`:
 `ReplicatorMutatorSocialDilemma.numEquilibria T S q = 2`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
+Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which states two equilibria for the
 Snowdrift game and "either 1 equilibrium or 2 equilibria" for the Harmony game; the Harmony
 count of two is derived here, from `ReplicatorMutatorSocialDilemma.numEquilibria_eq` and the
@@ -503,49 +505,6 @@ theorem numEquilibria_eq_two {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 2)
     rw [ReplicatorMutatorSocialDilemma.cTerm]
     rcases hgame with ⟨hT1, hT2, hS1, hS2⟩ | ⟨hT1, hT2, hS1, hS2⟩ <;> nlinarith
   rw [ReplicatorMutatorSocialDilemma.numEquilibria_eq hq0, ite_eq_left hc]
-
--- An equilibrium with positive derivative repels: every solution defined for all `t ≥ 0` that
--- starts just above it leaves a neighbourhood. The growth comes from the comparison lemma
--- `MathlibExt.Analysis.ODE.mul_exp_le_of_hasDerivAt`.
-private theorem escape_of_hasDerivAt_pos {f : ℝ → ℝ} {c : ℝ} (hf0 : f 0 = 0)
-    (hderiv : HasDerivAt f c 0) (hc : 0 < c) :
-    ∃ δ > 0, ∀ x : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivAt x (f (x t)) t) →
-      x 0 ∈ Set.Ioo 0 δ → ∃ t, 0 ≤ t ∧ δ ≤ x t := by
-  have hslope : Filter.Tendsto (slope f 0) (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds c) :=
-    hasDerivAt_iff_tendsto_slope.1 hderiv
-  have hev : ∀ᶠ y in nhdsWithin (0 : ℝ) {(0 : ℝ)}ᶜ, c / 2 < slope f 0 y :=
-    hslope.eventually (eventually_gt_nhds (by linarith))
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (eventually_nhdsWithin_iff.1 hev)
-  have hlow : ∀ y : ℝ, 0 < y → y < δ → c / 2 * y ≤ f y := by
-    intro y hy0 hyδ
-    have hy : dist y (0 : ℝ) < δ := by
-      rw [Real.dist_eq, sub_zero, abs_of_pos hy0]
-      exact hyδ
-    have h := hball hy (by simp [hy0.ne'])
-    rw [slope_def_field, hf0, sub_zero, sub_zero, lt_div_iff₀ hy0] at h
-    linarith
-  refine ⟨δ, hδ, fun x hx hx0 => ?_⟩
-  by_contra hcon
-  have hlt : ∀ t, 0 ≤ t → x t < δ := by
-    intro t ht
-    by_contra hge
-    exact hcon ⟨t, ht, not_lt.1 hge⟩
-  have hgrow : ∀ t : ℝ, 0 ≤ t → x 0 * Real.exp (c / 2 * t) ≤ x t := fun t ht =>
-    MathlibExt.Analysis.ODE.mul_exp_le_of_hasDerivAt (u := x)
-      (u' := fun t => f (x t)) (k := c / 2) hx hx0.1
-      (fun t ht hpos => hlow (x t) hpos (hlt t ht)) ht
-  set t₀ : ℝ := 2 / c * Real.log (δ / x 0) with ht₀
-  have hratio : 1 < δ / x 0 := (one_lt_div hx0.1).2 hx0.2
-  have ht₀0 : 0 ≤ t₀ := by
-    rw [ht₀]
-    have := Real.log_pos hratio
-    positivity
-  have hexp : Real.exp (c / 2 * t₀) = δ / x 0 := by
-    rw [ht₀, show c / 2 * (2 / c * Real.log (δ / x 0)) = Real.log (δ / x 0) by field_simp,
-      Real.exp_log (by positivity)]
-  have hge := hgrow t₀ ht₀0
-  rw [hexp, mul_div_cancel₀ _ (ne_of_gt hx0.1)] at hge
-  linarith [hlt t₀ ht₀0]
 
 -- The derivative of the two-player field, and its sign at `0` and at an interior equilibrium.
 private theorem hasDerivAt_field_two (q T S x : ℝ) :
@@ -613,10 +572,12 @@ for the two-player replicator–mutator field.
 
 Both conclusions are conditional on the solution being defined for all `t ≥ 0`.
 
-Source: M. H. Duong and T. A. Han, Dynamic Games and Applications 10 (2020) 641–663,
+Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator
+equation in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,
 Section 2.2 in the numbering of arXiv:1904.09805v2, which calls `x = 0` unstable and the
-interior equilibrium stable; the conditional forms are derived here, the attracting half from
-`MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt`. -/
+interior equilibrium stable; the conditional forms are derived here, the repelling half from
+`MathlibExt.Analysis.ODE.ScalarStability.scalar_escape_of_hasDerivAt` and the attracting half
+from `MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt`. -/
 theorem stability_two_player {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 2)
     (hgame : ReplicatorMutatorSocialDilemma.SocialDilemma.Ordering .snowDrift T S ∨
       ReplicatorMutatorSocialDilemma.SocialDilemma.Ordering .harmony T S) :
@@ -634,7 +595,11 @@ theorem stability_two_player {q T S : ℝ} (hq0 : 0 < q) (hq : q < 1 / 2)
   · have hd0 := hasDerivAt_field_two q T S 0
     rw [show 3 * (T + S - 1) * (0 : ℝ) ^ 2 + 2 * (1 - T - 2 * S + q * (S - 1 - T)) * 0 +
       (S + q * (T - S)) = S + q * (T - S) by ring] at hd0
-    exact escape_of_hasDerivAt_pos hzero hd0 hpos
+    obtain ⟨δ, hδ, hesc⟩ :=
+      MathlibExt.Analysis.ODE.ScalarStability.scalar_escape_of_hasDerivAt hzero hd0 hpos
+    refine ⟨δ, hδ, fun x hx hx0 => ?_⟩
+    obtain ⟨t, ht, hδt⟩ := (hesc x hx).1 (by simpa using hx0)
+    exact ⟨t, ht, by simpa using hδt⟩
   · exact MathlibExt.Analysis.ODE.ScalarStability.scalar_sign_decay_of_hasDerivAt hxs0
       (hasDerivAt_field_two q T S xstar) (hint xstar hxs hxs0)
 
