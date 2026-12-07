@@ -187115,6 +187115,8 @@
 "WantedExt.Biology.BloodOxygenContentWanted.bloodOxygenContent": "9e6a61a559ec2623",
 "WantedExt.Biology.BloodOxygenContentWanted.blood_oxygen_content": "1e218df321c909f7",
 "WantedExt.Biology.BoltzmannFluxDistributionWanted.exists_boltzmannFluxDistribution": "cbf878ea6521c8bc",
+"WantedExt.Biology.BrayCurtisWanted.brayCurtis_eq_totalVariationDist_relativeAbundance": "4c28c4e3ecf08296",
+"WantedExt.Biology.BrayCurtisWanted.relativeAbundance": "486b82ec4fb9c7ec",
 "WantedExt.Biology.BronchialMucusBalanceWanted.IsSteadyBalance": "36fc2b797be6eeb1",
 "WantedExt.Biology.BronchialMucusBalanceWanted.mucusBalance": "bf6c6fcf0816e07a",
 "WantedExt.Biology.BronchialMucusBalanceWanted.mucus_volume_balance": "8c641309d0e0b98d",

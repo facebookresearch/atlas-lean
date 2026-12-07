@@ -25162,6 +25162,7 @@
   "WantedExt/Biology/BlahutArimotoContinuousOutputsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "First passage under signal inactivation"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/BoltzmannFluxDistributionWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
+  "WantedExt/Biology/BrayCurtisWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "WantedExt/Biology/BronchialMucusBalanceWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CRISPRVirusInvasionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
