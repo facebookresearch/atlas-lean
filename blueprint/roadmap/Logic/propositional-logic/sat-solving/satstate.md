@@ -1,3 +1,4 @@
 # SATState
 
-Normality is an additional property, not a condition for being a SAT state.
+A SAT state consists of an input CNF, a learned CNF entailed by the input, and an ordered list
+of decision literals. Normality is a separate property.
