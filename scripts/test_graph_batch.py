@@ -3739,6 +3739,76 @@ class Batches(unittest.TestCase):
                     self.git("reset", "-q", "--hard", head)
                     self.git("clean", "-q", "-fd", "blueprint")
 
+    def test_verify_refuses_withheld_trailers_make_would_not_write(self) -> None:
+        # verify takes the declarations withheld by request from the trailers alone, and refuses trailers make would
+        # not write: out of order, a name twice, a name that is no declaration, one the batch gives no new page
+        # anyway, or one that is no declaration name at all. make checks that its own commit records the names it
+        # withheld.
+        self.lean_only_merges()
+        listed = self.withhold_list("Ext.units_ne_zero", "Ext.fields_domain")
+        result = self.tool("make", "--base", self.base, "--withhold", listed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        made = self.git("rev-parse", "HEAD")
+        message = self.git("log", "-1", "--format=%B")
+        lead, _, _ = message.partition("\nGraph-sync-withheld:")
+        trailer = "the batch's Graph-sync-withheld trailers"
+        cases = [
+            ("out of order", ["Ext.units_ne_zero", "Ext.fields_domain"],
+             f"{trailer} are not one a declaration, sorted by name"),
+            ("a name twice", ["Ext.fields_domain", "Ext.fields_domain", "Ext.units_ne_zero"],
+             f"{trailer} are not one a declaration, sorted by name"),
+            ("no declaration", ["Ext.fields_domain", "Ext.nowhere", "Ext.units_ne_zero"],
+             f"{trailer} cannot be: Ext.nowhere is no declaration where the batch is made"),
+            ("a page already", ["Ext.fields_domain", "Ext.lagrange", "Ext.units_ne_zero"],
+             f"{trailer} name Ext.lagrange, which the batch gives no new page anyway"),
+            ("no name", ["Ext.fields_domain", "Ext.units_ne_zero", "Ext.x#y"],
+             "the batch's Graph-sync-withheld trailer cannot be read: `Ext.x#y` is no declaration name"),
+        ]
+        for name, names, problem in cases:
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", made)
+                self.git("commit", "-q", "--amend", "--cleanup=verbatim", "-m",
+                         lead + "".join(f"\nGraph-sync-withheld: {item}" for item in names) + "\n")
+                result = self.tool("verify")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: {problem}", result.stderr)
+        self.git("reset", "-q", "--hard", made)
+        self.assertEqual(self.tool("verify").returncode, 0)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        result = self.tool("make", "--base", self.base, "--withhold", listed,
+                           setup="write = batch.message_for; batch.message_for = lambda *args: write(*args).replace("
+                                 "'Graph-sync-withheld: Ext.units_ne_zero\\n', '')")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{trailer} are not the declarations make withheld by request", result.stderr)
+
+    def test_a_declaration_a_release_gives_a_page_cannot_be_withheld(self) -> None:
+        # A release gives a page to a declaration the batch would withhold for a planned page an editor splits; the
+        # same name withheld by request would be given a page and withheld at once: make refuses it, before anything is
+        # written, and verify a batch whose trailers do the same.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        article = "af_" + "dc" * 12
+        self.planned(f"{sylow}/working-set.md", article)
+        self.base = self.commit("a planned page an editor splits")
+        self.merge(1, lambda: [self.add(wanted, name) for name in ("ws_set", "ws_size", "ws_bound")],
+                   f"Graph: {article}\n")
+        head = self.git("rev-parse", "HEAD")
+        release = f"{article}@9:Ext.ws_set=Ext.ws_size"
+        problem = ("Ext.ws_size is given a page by a release (--release, `Graph-sync-release:`), so cannot be withheld "
+                   "by request")
+        result = self.tool("make", "--base", self.base, "--release", release, "--withhold",
+                           self.withhold_list("Ext.ws_size"))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"cannot be applied: {problem}; nothing is written", result.stderr)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        result = self.tool("make", "--base", self.base, "--release", release)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.git("log", "-1", "--format=%B")
+        self.git("commit", "-q", "--amend", "--cleanup=verbatim", "-m",
+                 message.rstrip("\n") + "\nGraph-sync-withheld: Ext.ws_size\n")
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: the batch's Graph-sync-withheld trailers cannot be: {problem}", result.stderr)
+
     def test_a_refresh_keeps_the_declarations_withheld_by_request(self) -> None:
         # The refresh of a batch that withholds a declaration by request carries no trailer: verify of the refreshed
         # head reads them from the batch commit, as it reads the hold list.
