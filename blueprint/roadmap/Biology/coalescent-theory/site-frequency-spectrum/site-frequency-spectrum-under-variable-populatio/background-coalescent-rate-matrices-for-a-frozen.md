@@ -4,7 +4,7 @@ Fix a piecewise continuous frequency path $x(t)$ of a selected allele $A$ on a t
 
 ## Proof depends on
 
-- [Structured coalescent for n lineages with a general migration matrix](../../structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
+- [Structured coalescent for n lineages with a general migration matrix](../../structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md)
 
 ## Expansion
 

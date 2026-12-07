@@ -4,14 +4,14 @@ Let $\eta$ be measurable and piecewise continuous with $a \le \eta \le b$ for co
 
 ## Depends on
 
-- [Kingman's theorem for the lineage count](../../ancestral-lineage-counting-and-tavar-s-formula/tendsto-wf-lineage-matrix-pow-floor.md)
+- [Kingman's theorem for the lineage count](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tendsto-wf-lineage-matrix-pow-floor.md)
 - [Time-ordered product limit for near-identity matrices](time-ordered-product-limit-for-near-identity-mat.md)
 
 ## Expansion
 
 1. The one-generation lineage-count matrices of the model, of the form $I + M^{-1} Y_M(g/M)$ with $Y_M \to Y$, where $Y(s)$ is the block-counting generator divided by $\eta(s)$.
 2. The limit by [the time-ordered product limit](time-ordered-product-limit-for-near-identity-mat.md).
-3. Checks: constant $\eta$ recovers [Kingman's theorem for the lineage count](../../ancestral-lineage-counting-and-tavar-s-formula/tendsto-wf-lineage-matrix-pow-floor.md), and piecewise-constant $\eta$ gives a product of matrix exponentials.
+3. Checks: constant $\eta$ recovers [Kingman's theorem for the lineage count](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tendsto-wf-lineage-matrix-pow-floor.md), and piecewise-constant $\eta$ gives a product of matrix exponentials.
 
 ## Sources
 

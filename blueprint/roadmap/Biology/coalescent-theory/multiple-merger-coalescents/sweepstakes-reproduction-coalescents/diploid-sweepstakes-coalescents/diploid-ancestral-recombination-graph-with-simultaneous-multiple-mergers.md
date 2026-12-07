@@ -29,7 +29,7 @@ in finite-dimensional distributions on $(0, \infty)$. The limit starts from the 
 ## Depends on
 
 - [The Ξ-coalescent rate matrix on partitions of a finite sample](../../../coalescents/xi-coalescent-partition-valued-ctmc-and-restrict.md)
-- [Coalescent with recombination: ancestral-material state space and generator](../../../two-locus-coalescent/coalescent-with-recombination-ancestral-material.md)
+- [Coalescent with recombination: ancestral-material state space and generator](../../../recombination-and-ancestral-recombination-graphs/two-locus-coalescent/coalescent-with-recombination-ancestral-material.md)
 
 ## Proof depends on
 

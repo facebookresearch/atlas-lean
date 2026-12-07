@@ -17,7 +17,7 @@ The density factors into a combinatorial term free of $N(\cdot)$ and a product o
 
 ## Proof depends on
 
-- [Holding times and jump chain of Kingman's n-coalescent are independent](../../partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Holding times and jump chain of Kingman's n-coalescent are independent](../../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
 
 ## Expansion
 

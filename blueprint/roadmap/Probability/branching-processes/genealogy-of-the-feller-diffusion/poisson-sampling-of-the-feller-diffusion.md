@@ -24,7 +24,7 @@ where $\beta(t;\alpha)$ is the time-scale function of the [Poisson-gamma transit
 
 ## Proof depends on
 
-- [Uniform k-sample of a coalescent point process as a mixture of Bernoulli samples](../../../Biology/coalescent-theory/partition-valued-kingman-coalescent/sampled-genealogies-of-coalescent-point-processes/uniform-k-sample-of-a-coalescent-point-process-as-a-mixture-of-bernoulli-samples.md)
+- [Uniform k-sample of a coalescent point process as a mixture of Bernoulli samples](../../../Biology/coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/sampled-genealogies-of-coalescent-point-processes/uniform-k-sample-of-a-coalescent-point-process-as-a-mixture-of-bernoulli-samples.md)
 
 ## Proof idea
 

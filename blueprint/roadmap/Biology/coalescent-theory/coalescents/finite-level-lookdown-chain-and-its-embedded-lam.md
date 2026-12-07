@@ -12,7 +12,7 @@ $$k\sim_{R_n(v)}\ell\quad\Longleftrightarrow\quad A_k^T(T-v)=A_\ell^T(T-v),\qqua
 
 is consequently left-continuous in backward elapsed time $v$, as stated in Birkner's Remark 1.5.3. Its right-continuous version $\widehat R_n$ applies each merger at the corresponding backward event time. Equivalently, take the right limit for $v<T$ and the same terminal value at $T$. Since the observation time is deterministic and Poisson clocks have no atoms at deterministic times, these versions agree almost surely at every fixed deterministic $v$. They need not agree at the random merger times.
 
-The process $\widehat R_n$, started from the singleton partition and restricted to $[0,T]$, is Kingman's $n$-coalescent, with the [partition rate matrix](../partition-valued-kingman-coalescent/partition-rate.md):
+The process $\widehat R_n$, started from the singleton partition and restricted to $[0,T]$, is Kingman's $n$-coalescent, with the [partition rate matrix](../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md):
 
 $$Q_n(\pi,\pi')=\begin{cases}1,&\pi'\text{ merges exactly two blocks of }\pi,\\-\binom{|\pi|}{2},&\pi'=\pi,\\0,&\text{otherwise}.\end{cases}$$
 
@@ -41,7 +41,7 @@ Multiplying all binary clock rates by $c\ge0$ multiplies the partition generator
 ## Depends on
 
 - [Finite-level lookdown process: consistency, exchangeability and fixed-time sampling](../../population-genetics/diffusion-theory/fleming-viot-processes/finite-level-lookdown-process-and-projective-con.md)
-- [Rate matrix of Kingman's partition-valued coalescent](../partition-valued-kingman-coalescent/partition-rate.md)
+- [Rate matrix of Kingman's partition-valued coalescent](../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md)
 
 ## Residual scope
 

@@ -11,8 +11,8 @@ with $\Lambda(s_K) = \infty$, a finite sum of exponentials in the $\Lambda(s_j)$
 - [Clock and epoch lengths of the variable-size coalescent](deterministic-coalescent-time-change.md)
 - [Piecewise-constant population-size history](piecewise-history.md)
 - [Closed form of the first-coalescence times](choose-two-mul-first-coal-mean.md)
-- [Tavaré's formula for the number of ancestral lineages](../../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
-- [Generator of Kingman's block-counting process](../../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Tavaré's formula for the number of ancestral lineages](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Generator of Kingman's block-counting process](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
 ## Expansion
 

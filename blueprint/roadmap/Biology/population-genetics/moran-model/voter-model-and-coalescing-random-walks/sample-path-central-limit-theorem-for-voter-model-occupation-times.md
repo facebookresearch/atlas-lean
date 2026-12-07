@@ -16,7 +16,7 @@ a sub-fractional Brownian motion with Hurst index $3/4$. This upgrades the one-d
 
 ## Depends on
 
-- [Coalescing random walks dual to the voter model on a finite graph](../../../coalescent-theory/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
+- [Coalescing random walks dual to the voter model on a finite graph](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/coalescing-random-walks-dual-to-the-voter-moran.md)
 
 ## Expansion
 

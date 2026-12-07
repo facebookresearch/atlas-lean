@@ -13,7 +13,7 @@ where $(\zeta_t)$ is the function-valued dual started from $\zeta_0 = f$ and ind
 ## Depends on
 
 - [Martingale problems](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
-- [Generator of Kingman's block-counting process](../../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Generator of Kingman's block-counting process](../../../../coalescent-theory/kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 
 ## Expansion
 

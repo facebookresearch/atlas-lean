@@ -14,8 +14,8 @@ Average distances are mixtures, over displayed trees or gene trees, of tree metr
 ## Depends on
 
 - [Uniqueness of the circular order of an outer-labeled planar blob](uniqueness-of-the-circular-order-of-an-outer-labeled-planar-blob.md)
-- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../../../coalescent-theory/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
 
 ## Sources
 

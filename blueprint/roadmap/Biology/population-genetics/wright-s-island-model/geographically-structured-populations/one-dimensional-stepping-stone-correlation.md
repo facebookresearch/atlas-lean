@@ -67,7 +67,7 @@ gene frequencies does not depend on the number of individuals, while the varianc
 For the probability of identity by descent in the same nearest-neighbour geometry, see
 [identity by descent in the one-dimensional stepping-stone model](one-dimensional-stepping-stone-identity-by-descent.md);
 for the general formulation by the motion of ancestral lineages, see
-[isolation by distance](../../../coalescent-theory/structured-coalescent/isolation-by-distance.md).
+[isolation by distance](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/isolation-by-distance.md).
 
 ## Proof sketch
 

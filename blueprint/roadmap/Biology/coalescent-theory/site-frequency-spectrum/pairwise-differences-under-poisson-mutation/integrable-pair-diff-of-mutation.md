@@ -2,7 +2,7 @@
 
 Let `μ` be a probability measure on a measurable space `Ω`, let `n` be a natural number and
 `θ ≥ 0`. Let `T_k` (`k ∈ ℕ`) be
-[Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
+[Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
 sample of size `n` under `μ`: for `2 ≤ k ≤ n`, `T_k` has the exponential law with rate
 `C(k, 2)`, and `T_2, …, T_n` are independent. Let `H` map `Ω` to the
 [ranked labeled histories](../../ranked-labeled-histories-of-coalescent-trees/ranked-history.md) of

@@ -12,7 +12,7 @@ that is, `ν{M ≤ k} = p_{n,k}` in the notation of the
 [probability that a pair lies in separate lineages](../segregating-sites-and-pairwise-differences/pair-separate-prob.md).
 
 Then under the product of the
-[holding-time law](../../kingman-s-coalescent-and-watterson-s-estimator/pi-measure.md)
+[holding-time law](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/pi-measure.md)
 `⊗_{k=2}^n Exp(C(k, 2))` and `ν`, that is, for independent epoch lengths `t_k` exponential with
 rate `C(k, 2)` and an independent `h` with law `ν`, the sum of the `t_k` over the `2 ≤ k ≤ n`
 with `A(h, k)` has the exponential law with rate `1`.

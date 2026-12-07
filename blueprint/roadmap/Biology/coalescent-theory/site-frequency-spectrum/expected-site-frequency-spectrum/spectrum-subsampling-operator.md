@@ -13,7 +13,7 @@ where sites sent to $j = 0$ or $j = m$ are monomorphic in the subsample and drop
 ## Depends on
 
 - [Expected site frequency spectrum](integral-sfs.md)
-- [Consistency of the partition-valued coalescents](../../partition-valued-kingman-coalescent/sum-time-law-restrict.md)
+- [Consistency of the partition-valued coalescents](../../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/sum-time-law-restrict.md)
 
 ## Expansion
 

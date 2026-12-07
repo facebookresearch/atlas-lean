@@ -8,7 +8,7 @@ so $\mathbb{E}[S] = \theta$ and
 
 $$\operatorname{Var}(S) = \theta + \theta^2 \int_0^1 \int_0^1 \operatorname{Cov}(T_x, T_y)\, dx\, dy.$$
 
-For $R > 0$, the [covariance of the coalescence times at two loci](../../two-locus-coalescent/covariance-coalescence-times.md) separated by recombination rate $r$ is $f(r) = (r + 18)/(r^2 + 13 r + 18)$, and
+For $R > 0$, the [covariance of the coalescence times at two loci](../../recombination-and-ancestral-recombination-graphs/two-locus-coalescent/covariance-coalescence-times.md) separated by recombination rate $r$ is $f(r) = (r + 18)/(r^2 + 13 r + 18)$, and
 
 $$\operatorname{Var}(S) = \theta + \frac{2\theta^2}{R^2} \int_0^R (R - r) f(r)\, dr.$$
 
@@ -16,8 +16,8 @@ For $R = 0$, $T_x = T \sim \operatorname{Exp}(1)$ for all $x$ and $\operatorname
 
 ## Depends on
 
-- [Covariance of the coalescence times, path form](../../two-locus-coalescent/covariance-coalescence-times.md)
-- [Continuum ARG (homogeneous recombination): finite-locus marginals and two-point law](../../two-locus-coalescent/continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
+- [Covariance of the coalescence times, path form](../../recombination-and-ancestral-recombination-graphs/two-locus-coalescent/covariance-coalescence-times.md)
+- [Continuum ARG (homogeneous recombination): finite-locus marginals and two-point law](../../recombination-and-ancestral-recombination-graphs/two-locus-coalescent/continuum-arg-homogeneous-rho-dx-finite-locus-ma.md)
 - [Conditional Poisson process of mutations on the local trees](conditional-mutation-ppp-on-the-measurable-tree.md)
 
 ## Proof depends on

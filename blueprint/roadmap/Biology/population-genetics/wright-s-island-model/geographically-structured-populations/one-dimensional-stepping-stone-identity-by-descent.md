@@ -50,7 +50,7 @@ For the correlation of gene frequencies in the same geometry, see the
 for a finite ring of colonies, see
 [stationary identity by descent in the circular stepping-stone model](../../allelic-diversity-and-sampling-formulas/infinite-alleles-model-and-homozygosity/circular-stepping-stone-model-exact-stationary-i.md);
 for the general formulation by the motion of ancestral lineages, see
-[isolation by distance](../../../coalescent-theory/structured-coalescent/isolation-by-distance.md).
+[isolation by distance](../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/isolation-by-distance.md).
 
 ## Proof sketch
 

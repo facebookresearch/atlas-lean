@@ -16,7 +16,7 @@ At the split both daughter populations carry the parental haplotype frequencies,
 
 ## Depends on
 
-- [Hill–Robertson and Ohta–Kimura equations, first row](../../coalescent-theory/two-locus-coalescent/two-locus-generator-diseq-sq.md)
+- [Hill–Robertson and Ohta–Kimura equations, first row](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/two-locus-coalescent/two-locus-generator-diseq-sq.md)
 
 ## Sources
 

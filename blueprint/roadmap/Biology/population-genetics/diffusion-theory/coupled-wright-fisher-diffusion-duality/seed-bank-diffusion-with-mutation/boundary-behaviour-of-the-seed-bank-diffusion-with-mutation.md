@@ -26,8 +26,8 @@ $$
 
 ## Depends on
 
-- [Wright–Fisher diffusion with a strong seed bank](../../../../coalescent-theory/structured-coalescent/seed-bank-coalescent/wright-fisher-diffusion-with-a-strong-seed-bank.md)
-- [Seed-bank coalescent](../../../../coalescent-theory/structured-coalescent/seed-bank-coalescent/seed-bank-coalescent-active-dormant-lineages.md)
+- [Wright–Fisher diffusion with a strong seed bank](../../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/seed-bank-coalescent/wright-fisher-diffusion-with-a-strong-seed-bank.md)
+- [Seed-bank coalescent](../../../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/seed-bank-coalescent/seed-bank-coalescent-active-dormant-lineages.md)
 
 ## Expansion
 

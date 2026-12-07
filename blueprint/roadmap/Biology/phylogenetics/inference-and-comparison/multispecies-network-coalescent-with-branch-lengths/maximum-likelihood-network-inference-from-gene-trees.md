@@ -16,7 +16,7 @@ Because networks in $\Omega(n, k+1)$ (networks on $n$ taxa with $k+1$ reticulati
 
 ## Depends on
 
-- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
+- [Network multispecies coalescent: the gene-tree probability kernel of a fixed network](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/network-multispecies-coalescent-fixed-network-ge.md)
 - [Gene tree topology probabilities on a phylogenetic network via MUL-trees and allele mappings](gene-tree-topology-probability-on-a-network-via-mul-trees.md)
 
 ## Expansion

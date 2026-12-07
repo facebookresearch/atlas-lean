@@ -1,7 +1,7 @@
 # Covariance of SFS entries under exponential growth
 
 Let `μ` be a probability measure, let `ρ ≥ 0` and let `T_k` (`k ∈ ℕ`) be
-[Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
+[Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
 sample of size `n` under `μ`, each `T_k` measurable: for `2 ≤ k ≤ n`, `T_k` has the exponential
 law with rate `C(k, 2)`, and `T_2, …, T_n` are independent. Let `T^ρ_k` (`k ∈ ℕ`) be the
 [time-changed holding times](growth-times.md) for exponential growth at rate `ρ`: the epoch with

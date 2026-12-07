@@ -4,12 +4,12 @@ Takahata (1990, Abstract) considers alleles maintained by strong symmetric balan
 
 $$\sqrt{\frac{S}{2M}}\,\Bigl[\ln\frac{S}{16\pi M^2}\Bigr]^{-3/2}$$
 
-relative to the neutral gene genealogy; the larger the value of $\sqrt{S/M}$ (at least $100$), the larger the scaling factor, and simulations support the approximation. Coalescent results for neutral genes, those of [Kingman's coalescent](../../../coalescent-theory/partition-valued-kingman-coalescent/partition-rate.md) and its [holding times](../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md), therefore apply to allelic lines after this rescaling. Combined with the trans-species evolution of the major histocompatibility complex polymorphism, for which balancing selection is believed to be responsible, Takahata uses the allelic genealogy to conclude that the number of breeding individuals in the human population could not have been as small as $50$ to $100$ at any time in its evolutionary history.
+relative to the neutral gene genealogy; the larger the value of $\sqrt{S/M}$ (at least $100$), the larger the scaling factor, and simulations support the approximation. Coalescent results for neutral genes, those of [Kingman's coalescent](../../../coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md) and its [holding times](../../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md), therefore apply to allelic lines after this rescaling. Combined with the trans-species evolution of the major histocompatibility complex polymorphism, for which balancing selection is believed to be responsible, Takahata uses the allelic genealogy to conclude that the number of breeding individuals in the human population could not have been as small as $50$ to $100$ at any time in its evolutionary history.
 
 ## Depends on
 
-- [Rate matrix of Kingman's partition-valued coalescent](../../../coalescent-theory/partition-valued-kingman-coalescent/partition-rate.md)
-- [Holding times of Kingman's coalescent](../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Rate matrix of Kingman's partition-valued coalescent](../../../coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md)
+- [Holding times of Kingman's coalescent](../../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Expansion
 

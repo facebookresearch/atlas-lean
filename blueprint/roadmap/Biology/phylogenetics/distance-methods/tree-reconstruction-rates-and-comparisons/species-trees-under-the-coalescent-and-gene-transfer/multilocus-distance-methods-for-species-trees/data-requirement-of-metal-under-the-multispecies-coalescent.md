@@ -26,7 +26,7 @@ a bound that behaves like a constant times $f^{-2}$ as $f\to0$. So a total of $m
 
 ## Depends on
 
-- [The multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 - [Closed form of the Jukes–Cantor difference probability](../../../../substitution-models/jukes-cantor-model/p-diff-eq.md)
 - [Jukes–Cantor distance](../../../../substitution-models/jukes-cantor-model/jc-distance.md)
 - [Ultrametric on taxa](../../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric.md)

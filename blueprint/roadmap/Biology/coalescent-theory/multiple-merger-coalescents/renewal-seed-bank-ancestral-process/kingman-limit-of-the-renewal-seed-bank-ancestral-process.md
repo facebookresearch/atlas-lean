@@ -14,7 +14,7 @@ This extends the bounded-age seed bank of Kaj, Krone and Lascoux to unbounded ag
 
 ## Depends on
 
-- [Weak seed bank: Kingman coalescent with rates multiplied by 1/(E B)^2](../../structured-coalescent/seed-bank-coalescent/weak-seed-bank-kingman-coalescent-with-rates-mul.md)
+- [Weak seed bank: Kingman coalescent with rates multiplied by 1/(E B)^2](../../structured-and-spatial-coalescents/structured-coalescent/seed-bank-coalescent/weak-seed-bank-kingman-coalescent-with-rates-mul.md)
 
 ## Expansion
 

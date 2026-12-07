@@ -18,7 +18,7 @@ permutations of $\mathbb N$. This is the Λ-coalescent.
 
 ## Expansion
 
-The construction is the one for [Kingman's coalescent on the natural numbers](../../partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md) with the
+The construction is the one for [Kingman's coalescent on the natural numbers](../../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/kingman-coalescent-on-n-as-a-time-indexed-cadlag.md) with the
 Λ-coalescent rate matrices in place of Kingman's: Kolmogorov extension over pairs of a sample size and a
 rational time, right limits along rational times of the refinement-monotone finite-state restricted paths,
 almost sure agreement with the coordinates at all rational times, and the prescribed finite-dimensional

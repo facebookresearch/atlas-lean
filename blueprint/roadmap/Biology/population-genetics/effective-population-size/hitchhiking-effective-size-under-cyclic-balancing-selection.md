@@ -16,17 +16,17 @@ $$F=1+\frac1G\sum_{i=0}^{G-1}\frac{S_i^2}{\pi_i(1-\pi_i)},\qquad S_i=\frac{\sum_
 
 $$F\to\frac{\bar p^{\,2}}{\tilde p_W}+\frac{(1-\bar p)^2}{\tilde p_S},$$
 
-where $\tilde p_W$ and $\tilde p_S$ are the cycle harmonic means of $\pi_i$ and $1-\pi_i$. This equals $N/N_e$ for the structured coalescent with lineages at stationarity across backgrounds, whose pair coalescence rate is $\frac1{2N}\big(\bar p^2/\tilde p_W+(1-\bar p)^2/\tilde p_S\big)$. In symmetric cycles ($\bar p=\frac12$, $\tilde p_W=\tilde p_S=\tilde p$) the limit is $F\to1/(2\tilde p)$, and substituting $\tilde p=1/(2F)$ into the [structured-coalescent coalescence times](../../coalescent-theory/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md) extends them to loose linkage. Unlike $\tilde p$, the factor $F$ at $r>0$ depends on the order of frequencies within the cycle and on the cycle length. Since $F>1$ whenever the trajectory is nonconstant, the reduction persists even at $r=\tfrac12$ (unlinked sites). For $n_l$ selected loci, the genome-wide heterozygosity is approximated by inserting the combined reduction of the single-locus factors into $\frac12[1-1/(1+4uT)]$ with $T=2N/F$.
+where $\tilde p_W$ and $\tilde p_S$ are the cycle harmonic means of $\pi_i$ and $1-\pi_i$. This equals $N/N_e$ for the structured coalescent with lineages at stationarity across backgrounds, whose pair coalescence rate is $\frac1{2N}\big(\bar p^2/\tilde p_W+(1-\bar p)^2/\tilde p_S\big)$. In symmetric cycles ($\bar p=\frac12$, $\tilde p_W=\tilde p_S=\tilde p$) the limit is $F\to1/(2\tilde p)$, and substituting $\tilde p=1/(2F)$ into the [structured-coalescent coalescence times](../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md) extends them to loose linkage. Unlike $\tilde p$, the factor $F$ at $r>0$ depends on the order of frequencies within the cycle and on the cycle length. Since $F>1$ whenever the trajectory is nonconstant, the reduction persists even at $r=\tfrac12$ (unlinked sites). For $n_l$ selected loci, the genome-wide heterozygosity is approximated by inserting the combined reduction of the single-locus factors into $\frac12[1-1/(1+4uT)]$ with $T=2N/F$.
 
 ## Depends on
 
 - [Inbreeding, variance and eigenvalue effective population sizes](effective-population-size-definitions.md)
-- [Structured coalescent at a neutral site linked to a cyclically fluctuating balanced polymorphism](../../coalescent-theory/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md)
+- [Structured coalescent at a neutral site linked to a cyclically fluctuating balanced polymorphism](../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md)
 
 ## Proof depends on
 
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
-- [Structured coalescent at a neutral site linked to a cyclically fluctuating balanced polymorphism](../../coalescent-theory/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md)
+- [Structured coalescent at a neutral site linked to a cyclically fluctuating balanced polymorphism](../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/structured-coalescent-linked-to-cyclic-balanced-polymorphism.md)
 
 ## Expansion
 

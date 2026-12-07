@@ -24,7 +24,7 @@ Equation (A1) is the geometric-type waiting time for two lineages, each generati
 
 ## Proof depends on
 
-- [Probability of no coalescence in one Wright–Fisher generation](../../kingman-s-coalescent-and-watterson-s-estimator/no-coal-prob.md)
+- [Probability of no coalescence in one Wright–Fisher generation](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/no-coal-prob.md)
 
 ## Sources
 

@@ -1,7 +1,7 @@
 # Expected folded site frequency spectrum under Kingman's coalescent
 
 Let $\mu$ be a probability measure on a measurable space $(\Omega, \mathcal{F})$ and $n$ a natural
-number. Let $(T_k)$ be [Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+number. Let $(T_k)$ be [Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 of a sample of size $n$ under $\mu$: for $2 \le k \le n$, $T_k$ is exponential with rate
 $\binom{k}{2}$, and $T_2, \dots, T_n$ are mutually independent. Suppose moreover that every $T_k$
 ($k \in \mathbb{N}$) is measurable, and let $\tau$ be a random list of block-size lists such

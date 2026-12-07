@@ -15,7 +15,7 @@ This matches, up to constants and logarithmic factors, the locus-number versus s
 ## Depends on
 
 - [Jukes–Cantor distance](../../../substitution-models/jukes-cantor-model/jc-distance.md)
-- [Species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md)
+- [Species tree](../../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/species-tree.md)
 
 ## Expansion
 

@@ -26,7 +26,7 @@ and the SU length estimate is $\hat t_1 = \bar L_I' \, \hat T_1$ (set to a small
 
 ## Depends on
 
-- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/gene-tree-prob.md)
 
 ## Expansion
 

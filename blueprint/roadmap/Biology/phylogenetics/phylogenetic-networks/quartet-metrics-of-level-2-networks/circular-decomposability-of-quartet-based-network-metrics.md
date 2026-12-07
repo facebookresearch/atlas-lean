@@ -28,8 +28,8 @@ A metric $d$ is circular decomposable for a circular order $x_0,\dots,x_{n-1}$ i
 
 ## Depends on
 
-- [Network quartet distance and the grove of displayed trees](../../../coalescent-theory/level-1-network-identifiability/network-quartet-distance-grove-identity.md)
-- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../coalescent-theory/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
+- [Network quartet distance and the grove of displayed trees](../../../coalescent-theory/multispecies-coalescent-and-species-trees/level-1-network-identifiability/network-quartet-distance-grove-identity.md)
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](../../../coalescent-theory/multispecies-coalescent-and-species-trees/multispecies-coalescent/tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Sources
 

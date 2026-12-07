@@ -1,7 +1,7 @@
 # Square integrability of the branch-length classes
 
 Let `μ` be a probability measure and let `T_k` (`k ∈ ℕ`) be
-[Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
+[Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
 sample of size `n` under `μ`: for `2 ≤ k ≤ n`, `T_k` has the exponential law with rate `C(k, 2)`,
 and `T_2, …, T_n` are independent. Let `τ` be a random block-size history such that every preimage
 `τ⁻¹(A)` is measurable, with the

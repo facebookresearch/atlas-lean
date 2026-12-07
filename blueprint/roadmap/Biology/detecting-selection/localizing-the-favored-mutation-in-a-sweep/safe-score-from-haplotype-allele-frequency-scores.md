@@ -18,7 +18,7 @@ Under neutral Wright–Fisher evolution both $\kappa(e)$ and $\phi(e)$ behave as
 
 Statement prerequisites:
 
-- [Haplotypes carrying an allele at a site](../../coalescent-theory/hudson-kaplan-bound-on-recombination-events/carriers.md)
+- [Haplotypes carrying an allele at a site](../../coalescent-theory/recombination-and-ancestral-recombination-graphs/hudson-kaplan-bound-on-recombination-events/carriers.md)
 
 ## Sources
 

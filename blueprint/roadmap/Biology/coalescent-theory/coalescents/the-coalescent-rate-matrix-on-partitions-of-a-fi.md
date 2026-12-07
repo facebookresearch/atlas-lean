@@ -16,13 +16,13 @@ $\pi' \ne \pi$, and $Q^\Lambda_n(\pi, \pi) = -\sum_{\pi' \ne \pi} Q^\Lambda_n(\p
    that restricts a partition to $\{1, \dots, n\}$, then $Q^\Lambda_{n+1} R = R\, Q^\Lambda_n$.
 
 For $\Lambda = \delta_0$ only pairwise mergers occur, at rate $1$, and $Q^\Lambda_n$ is
-[Kingman's partition rate matrix](../partition-valued-kingman-coalescent/partition-rate.md).
+[Kingman's partition rate matrix](../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate.md).
 
 ## Depends on
 
 - [Pitman's merger rates](merger-rate.md)
 - [Block-counting generator of a Λ-coalescent](block-counting-generator.md)
-- [Restriction matrix](../partition-valued-kingman-coalescent/restrict-matrix.md)
+- [Restriction matrix](../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/restrict-matrix.md)
 
 ## Proof depends on
 
@@ -39,7 +39,7 @@ $\lambda_{b+1,k}$, or from the $(k+1)$-merger that also involves it, at rate $\l
 up to $\lambda_{b,k}$ by Pitman's consistency relation $\lambda_{b,k} = \lambda_{b+1,k} + \lambda_{b+1,k+1}$;
 mergers of $\{n + 1\}$ with a single other block are invisible in the restriction.
 For $\Lambda = \delta_0$ the identity (4) is
-[the Kingman case](../partition-valued-kingman-coalescent/partition-rate-mul-restrict-matrix.md).
+[the Kingman case](../kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/partition-rate-mul-restrict-matrix.md).
 
 ## Sources
 

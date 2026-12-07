@@ -1,7 +1,7 @@
 # Expected number of segregating sites under Poisson mutation marking
 
 Let `μ` be a probability measure and let `T_k` (`k ∈ ℕ`) be
-[Kingman holding times](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
+[Kingman holding times](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md) of a
 sample of size `n` under `μ`: for `2 ≤ k ≤ n`, `T_k` has the exponential law with rate `C(k, 2)`,
 and `T_2, …, T_n` are independent. Suppose the [epoch-length vector](epochs.md)
 `E = (T_2, …, T_n)` is measurable. Let `θ ≥ 0` and let `N = (N_b)` be natural-number counts on
@@ -14,5 +14,5 @@ sites `S = ∑_b N_b` has mean
 
 where `H_m = ∑_{j=1}^{m} 1 / j` is the harmonic number and `n - 1` is a natural-number
 difference; for `n ≤ 1` both sides are `0`. The integrability and conditional mean that
-[the expected number of segregating sites](../../kingman-s-coalescent-and-watterson-s-estimator/integral-seg-sites.md)
+[the expected number of segregating sites](../../kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/integral-seg-sites.md)
 assumes come here from the mutation model.

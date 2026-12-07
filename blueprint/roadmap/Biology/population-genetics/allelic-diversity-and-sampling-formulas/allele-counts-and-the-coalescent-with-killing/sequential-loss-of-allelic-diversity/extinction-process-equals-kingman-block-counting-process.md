@@ -14,7 +14,7 @@ so $\hat T^{N,2}$ is the fixation time. For the $N$-Kingman coalescent let $A^N_
 
 ## Depends on
 
-- [Holding times and jump chain of Kingman's n-coalescent are independent](../../../../coalescent-theory/partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
+- [Holding times and jump chain of Kingman's n-coalescent are independent](../../../../coalescent-theory/kingman-coalescent-and-genealogies/partition-valued-kingman-coalescent/holding-times-and-jump-chain-of-kingman-s-n-coal.md)
 
 ## Expansion
 

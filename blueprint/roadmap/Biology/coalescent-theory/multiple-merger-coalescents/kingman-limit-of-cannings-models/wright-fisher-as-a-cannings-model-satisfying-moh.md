@@ -28,7 +28,7 @@ for a diploid Wright–Fisher population with $2N_d$ gene copies it is
 $2N_d$ generations. No path-space convergence claim is added here.
 
 For $n\le N$, the Cannings lineage-count matrix equals the
-[Wright–Fisher lineage-count matrix](../../ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-matrix.md).
+[Wright–Fisher lineage-count matrix](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-matrix.md).
 In a row with $b\le n$, its entry for $a$ parents is
 $S(b,a)(N)_a/N^b$, where $S(b,a)$ is a Stirling number of the second kind.
 The sample-size gate matters: the Cannings coalescence matrix has zero rows for $b>N$,
@@ -48,7 +48,7 @@ whereas the unrestricted occupancy formula need not do so.
 ## Background
 
 - [Forward Wright–Fisher allele-count kernel](../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
-- [Wright–Fisher occupancy probabilities](../../ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-prob.md)
+- [Wright–Fisher occupancy probabilities](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-prob.md)
 
 ## Expansion
 

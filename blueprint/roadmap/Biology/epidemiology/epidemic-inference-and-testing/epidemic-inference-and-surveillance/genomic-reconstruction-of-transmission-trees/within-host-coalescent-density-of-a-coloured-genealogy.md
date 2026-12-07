@@ -20,7 +20,7 @@ The joint posterior is $p(T, \beta, \gamma, N_e g \mid G) \propto p(G \mid T, N_
 
 ## Depends on
 
-- [Kingman coalescent times](../../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Kingman coalescent times](../../../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Expansion
 

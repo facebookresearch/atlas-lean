@@ -26,7 +26,7 @@ Centering by $\lambda\,n^N_t$ instead of $\lambda\,m^N_t$ gives the same equatio
 
 ## Depends on
 
-- [Isolation by distance](../../coalescent-theory/structured-coalescent/isolation-by-distance.md)
+- [Isolation by distance](../../coalescent-theory/structured-and-spatial-coalescents/structured-coalescent/isolation-by-distance.md)
 
 ## Expansion
 

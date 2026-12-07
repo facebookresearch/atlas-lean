@@ -9,7 +9,7 @@ $$T^v_n = \Lambda^{-1}(S_n), \qquad T^v_j = \Lambda^{-1}(S_j) - \Lambda^{-1}(S_{
 ## Depends on
 
 - [Cumulative coalescence intensity](cum-rate.md)
-- [Tavaré's formula for the number of ancestral lineages](../../ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
+- [Tavaré's formula for the number of ancestral lineages](../../kingman-coalescent-and-genealogies/ancestral-lineage-counting-and-tavar-s-formula/tavare-prob.md)
 
 ## Expansion
 

@@ -25,7 +25,7 @@ a pairwise rate $c = \sum_i p_i/x_i$ and $N_e = N/c$. For a Markov size chain th
 
 ## Depends on
 
-- [Holding times of Kingman's coalescent](../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
+- [Holding times of Kingman's coalescent](../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
 
 ## Proof depends on
 

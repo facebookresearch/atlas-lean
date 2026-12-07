@@ -22,4 +22,4 @@ the waiting time to the next mutation; whichever comes first reduces the number 
 genes descending from that lineage, which is then removed ("killed") because earlier mutations on
 it are invisible in the sample. By memorylessness the clocks restart at each level, so one
 independent pair of clocks per level determines the sequence of events, as for the
-[holding times of Kingman's coalescent](../../../coalescent-theory/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md).
+[holding times of Kingman's coalescent](../../../coalescent-theory/kingman-coalescent-and-genealogies/kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md).
