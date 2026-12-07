@@ -167942,8 +167942,6 @@
 "WantedExt.Biology.PhylogeneticShapleyRankingWanted.rootDist": "1622164e22798f79",
 "WantedExt.Biology.PhylogeneticShapleyRankingWanted.rootedPD": "82cdc9ff17ed0e62",
 "WantedExt.Biology.PhylogeneticShapleyRankingWanted.shapley_ranking_eq_modified_of_ultrametric": "3343a66ef1e30ecc",
-"WantedExt.Biology.PoissonCusumWanted.countCusum": "71e1d7f67072b44e",
-"WantedExt.Biology.PoissonCusumWanted.ewma": "6933b8697a8eb771",
 "WantedExt.Biology.PoissonCusumWanted.poissonCusum_likelihoodRatio": "305c8ff2c3d9f90e",
 "WantedExt.Biology.PoissonExcessRelativeRiskWanted.ERRDesign": "6c6288cc3033d4f2",
 "WantedExt.Biology.PoissonExcessRelativeRiskWanted.IsSUMA": "1796e797256b9ef3",

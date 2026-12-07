@@ -21074,6 +21074,7 @@
   "MathlibExt/Probability/Statistics/Contiguity": {"to": "Probability/statistical-estimation", "title": "Contiguity and Le Cam's lemmas"},
   "MathlibExt/Probability/Statistics/ContinuousProductIntegral": {"to": "Probability/nonparametric-survival", "title": "Product integrals and the functional delta method"},
   "MathlibExt/Probability/Statistics/CorrelatedFixedEffectMetaAnalysis": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
+  "MathlibExt/Probability/Statistics/CountCusum": {"to": "Probability/hypothesis-testing", "title": "Sequential tests and quickest change detection"},
   "MathlibExt/Probability/Statistics/CovarianceBanding": {"to": "Probability/linear-models-multivariate", "title": "Regularized covariance estimation by banding"},
   "MathlibExt/Probability/Statistics/CovarianceMatrix": {"to": "Probability/moments", "title": "Covariance matrices"},
   "MathlibExt/Probability/Statistics/CusumOptimality": {"to": "Probability/hypothesis-testing", "title": "Sequential tests and quickest change detection"},
