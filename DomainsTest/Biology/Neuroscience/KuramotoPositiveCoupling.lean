@@ -68,7 +68,9 @@ private theorem phaseSine_half_pi (δ : Fin 3 → ℝ) :
 /-- With weights `(1, 2, 3)` on `e₀, e₁, e₂`, the coupling matrix of the triangle has
 `A₀₁ = A₁₀ = 1`, `A₁₂ = 2`, `A₀₂ = 3` and `A₀₀ = 0`, and it is symmetric. -/
 example : edgeCouplingMatrix hd tl ![1, 2, 3] 0 1 = 1 ∧
-    edgeCouplingMatrix hd tl ![1, 2, 3] 1 0 = 1 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 1 2 = 2 ∧ edgeCouplingMatrix hd tl ![1, 2, 3] 0 2 = 3 ∧
+    edgeCouplingMatrix hd tl ![1, 2, 3] 1 0 = 1 ∧
+    edgeCouplingMatrix hd tl ![1, 2, 3] 1 2 = 2 ∧
+    edgeCouplingMatrix hd tl ![1, 2, 3] 0 2 = 3 ∧
     edgeCouplingMatrix hd tl ![1, 2, 3] 0 0 = 0 ∧
     (edgeCouplingMatrix hd tl ![1, 2, 3])ᵀ = edgeCouplingMatrix hd tl ![1, 2, 3] := by
   refine ⟨?_, ?_, ?_, ?_, ?_, edgeCouplingMatrix_transpose _ _ _⟩ <;>
