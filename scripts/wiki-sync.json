@@ -23386,6 +23386,7 @@
 "Cslib.Algorithms.Lean.Online.MatroidSecretary.accepted": "a7dc994714365e0a",
 "Cslib.Algorithms.Lean.Online.MatroidSecretary.arrivalLaw": "b8e64f465989d3d5",
 "Cslib.Algorithms.Lean.Online.MatroidSecretary.arrivalLaw_apply": "a324a5daeadc87fa",
+"Cslib.Algorithms.Lean.Online.MatroidSecretaryWanted.opt_expectedWeight": "0f861a33f9019c1a",
 "Cslib.Algorithms.Lean.Online.Paging.OnlinePager": "d767fa767e743846",
 "Cslib.Algorithms.Lean.Online.Paging.OnlinePager.misses": "babc86b4f57100fb",
 "Cslib.Algorithms.Lean.Online.Paging.adversary": "0e3aae6509b864b4",
