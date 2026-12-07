@@ -68,4 +68,3 @@
 - [Two exterior helices](two-exterior-helices.md)
 - [Optimal tree](optimal.md)
 - [Generic parameters](generic.md)
-- [Description of the RNA branching polytope and its normal fan](branching-polytope-description.md)
