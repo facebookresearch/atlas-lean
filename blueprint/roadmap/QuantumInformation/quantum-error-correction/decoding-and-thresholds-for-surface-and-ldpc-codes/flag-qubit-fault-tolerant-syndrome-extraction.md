@@ -18,11 +18,13 @@ In an $X$-stabilizer circuit, an $X$ fault on syndrome qubit $a$ occurring betwe
 
 ## Depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 
 ## Proof depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 
 ## Sources
 

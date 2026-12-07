@@ -16,7 +16,8 @@ at least $d_2$, and there are at least $d_1$ such blocks.
 
 ## Proof depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [Logical Pauli operators of a stabilizer code](../stabilizer-formalism/logical-pauli-operators-of-a-stabilizer-code.md)
 - [The five-qubit code is a nondegenerate $[[5, 1, 3]]$ code](../small-stabilizer-codes/five-qubit-code-is-a-nondegenerate-5-1-3-code.md)
 - [Shor's code has distance three](../bit-flip-and-shor-codes/shor-codeword-distance-three.md)

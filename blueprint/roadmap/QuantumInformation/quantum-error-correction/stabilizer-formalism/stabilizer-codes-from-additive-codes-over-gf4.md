@@ -20,7 +20,7 @@ $-I \notin S$. The code space of $S$ has dimension $2^k$ and [distance at least 
 $[[n, k, d']]$ code with $d' \ge d$.
 
 The condition $C \subseteq C^{\perp}$ is commutativity of $S$, and $C^{\perp}$ corresponds to the normalizer, so this is
-the [correctability criterion](../stabilizer-codes-correctability-criterion-and-distance.md) restated over
+the [correctability criterion](../correctability-criterion-for-stabilizer-codes.md) restated over
 $\mathrm{GF}(4)$; Calderbank, Rains, Shor and Sloane state it with $|C| = 2^k$ and parameters $[[n, n - k, d]]$.
 
 ## Depends on
@@ -33,7 +33,8 @@ $\mathrm{GF}(4)$; Calderbank, Rains, Shor and Sloane state it with $|C| = 2^k$ a
 
 ## Proof depends on
 
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [Dimension of a stabilizer code](../stabilizer-codes/finrank-stabilizer-code.md)
 
 ## Sources

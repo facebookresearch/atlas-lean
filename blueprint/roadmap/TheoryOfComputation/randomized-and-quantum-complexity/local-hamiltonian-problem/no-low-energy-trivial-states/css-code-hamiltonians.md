@@ -12,7 +12,8 @@ where $X^r = \bigotimes_i X^{r_i}$. It is a commuting frustration-free $(w, 2w)$
 
 - [Bounded-degree local Hamiltonian families and relative energy](normalized-local-hamiltonian-families-and-relative-energy.md)
 - [CSS codeword](../../../../QuantumInformation/quantum-error-correction/css-codes/codeword.md)
-- [Stabilizer codes: correctability criterion and distance](../../../../QuantumInformation/quantum-error-correction/stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../../../../QuantumInformation/quantum-error-correction/correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../../../../QuantumInformation/quantum-error-correction/distance-of-a-stabilizer-code.md)
 
 ## Sources
 

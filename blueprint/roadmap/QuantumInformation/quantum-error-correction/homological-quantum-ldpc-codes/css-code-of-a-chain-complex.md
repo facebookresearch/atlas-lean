@@ -10,7 +10,8 @@ $$
 
 - [Binary chain complexes of length two and their homology](binary-chain-complexes-of-length-two.md)
 - [CSS codeword](../css-codes/codeword.md)
-- [Stabilizer codes: correctability criterion and distance](../stabilizer-codes-correctability-criterion-and-distance.md)
+- [Correctability criterion for stabilizer codes](../correctability-criterion-for-stabilizer-codes.md)
+- [Distance of a stabilizer code](../distance-of-a-stabilizer-code.md)
 - [Distance of a quantum code (lower bound)](../distance-of-a-quantum-code/has-distance-at-least.md)
 
 ## Sources
