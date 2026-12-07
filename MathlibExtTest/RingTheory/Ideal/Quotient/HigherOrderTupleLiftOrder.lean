@@ -140,4 +140,11 @@ example : (wordZeroLiftOrderInclusion h (wordZeroLiftTranslation ideal_sq base g
   rw [wordZeroLiftOrderInclusion_apply, wordZeroLiftTranslation_apply]
   exact zero_add _
 
+example : (wordZeroLiftTranslation ideal_sq (wordZeroLiftOrderInclusion h base)
+    (wordZeroDirectionOrderInclusion ideal_sq h base good)).1 true = delta := by
+  refine (wordZeroLiftTranslation_apply ideal_sq (wordZeroLiftOrderInclusion h base)
+    (wordZeroDirectionOrderInclusion ideal_sq h base good) true).trans ?_
+  rw [wordZeroLiftOrderInclusion_apply, wordZeroDirectionOrderInclusion_apply]
+  exact zero_add _
+
 end HigherOrderTupleLiftOrderTest
