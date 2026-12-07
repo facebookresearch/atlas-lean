@@ -25047,6 +25047,7 @@
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/TreapExpectedDepthWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Randomized search trees"},
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
+  "WantedExt/ComputerScience/UpwardClosedMarkingsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/Dynamics/BasinOfInfinityJohnDomainAMR52Problem0025Wanted": {"to": "Dynamics/complex-dynamics", "title": "Polynomial Julia sets and basins of infinity"},
