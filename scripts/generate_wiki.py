@@ -170,6 +170,9 @@ class Target:
     line: int = 0
     depends: list[Target] = field(default_factory=list)
     proof_depends: list[Target] = field(default_factory=list)
+    # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
+    # None when it is the description. The description stays the whole statement: the docstring digest reads it.
+    shown: str | None = None
 
 
 @dataclass
@@ -844,6 +847,25 @@ def name_title(short: str, name: str = "", declared=(), folder: tuple[str, ...] 
     return humanize(short)
 
 
+def label_rest(text: str, bold: re.Match) -> str | None:
+    """What follows the bold run *bold* that opens *text*, when the run is a label of its own: it ends with a stop
+    ("**Title.** The statement", "**Title**: the statement") or with its line, as sync_wiki.without_title_lead reads
+    one. None when a sentence goes on from it ("**Title** holds when ..."), which must stay whole. What follows a
+    colon starts its sentence, so it gets a capital."""
+    lead, rest = bold.group("title").rstrip(), text[bold.end():]
+    stop = lead[-1] if lead.endswith((".", ":")) else rest[:1] if rest[:1] in (".", ":") else ""
+    if stop and not lead.endswith((".", ":")):
+        rest = rest[1:]
+    if not stop and rest[:1] not in ("", "\n"):
+        return None
+    rest = rest.lstrip(" \t\n")
+    if rest[:1].islower():
+        if stop != ":":
+            return None
+        rest = rest[0].upper() + rest[1:]
+    return rest
+
+
 def topic_title(name: str) -> str:
     """Implementation workflow suffixes are provenance, not mathematical titles."""
     return humanize(name.removesuffix("Wanted"))
@@ -961,6 +983,14 @@ def split_docstring(doc: str) -> tuple[str, list[str]]:
             statement.append(paragraph.strip())
     text = "\n\n".join(part for part in statement if part)
     return (text, citations) if text else (doc, [])
+
+
+def page_body(text: str) -> str:
+    """A statement as a page's body: display math as paragraphs of its own, and no line read as a heading."""
+    return "\n".join(
+        "\\" + row if row.lstrip().startswith("#") else row
+        for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", text).strip().splitlines()
+    )
 
 
 def first_words(text: str, limit: int = 60) -> str:
@@ -1237,10 +1267,14 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 statement = not (is_data and has_sorry)
                 proof = not is_data and not has_sorry
             statement_text, citations = split_docstring(doc)
+            shown_text = statement_text
             bold = BOLD_TITLE.match(statement_text)
             if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
                 # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
-                statement_text, bold = statement_text[bold.end():].lstrip(".: \n"), None
+                # The page leaves it out when it is a label of its own, and keeps a sentence that goes on from it
+                # whole; the description keeps the whole statement either way, so its digest does not change.
+                rest = label_rest(statement_text, bold)
+                shown_text, bold = statement_text if rest is None else rest, None
             if bold:
                 named_by_docstring.add(len(targets))
             # A bold name can wrap; a title must stay on its heading line.
@@ -1255,10 +1289,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                         break
             used_titles[relative].add(title.casefold())
             summary["subjects"].add(subject)
-            body = "\n".join(
-                "\\" + row if row.lstrip().startswith("#") else row
-                for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", statement_text).strip().splitlines()
-            )
+            body = page_body(statement_text)
             targets.append(
                 Target(
                     book=library,
@@ -1267,6 +1298,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     slug=slugify(humanize(short) or title, 40),
                     location=subject,
                     description=safe_math_markdown(body),
+                    shown=None if shown_text == statement_text else safe_math_markdown(page_body(shown_text)),
                     declaration=declaration,
                     lean=lean,
                     statement=statement,
@@ -1697,7 +1729,8 @@ def render_target(target: Target, previous: str | None) -> str:
         fields.append(("proof", "formalized"))
     if target.lean:
         fields.append(("lean", target.lean))
-    lines = [f"# {publishable(target.title, heading=True)}", "", target.description, "", "## Depends on", ""]
+    shown = target.description if target.shown is None else target.shown
+    lines = [f"# {publishable(target.title, heading=True)}", "", shown, "", "## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
     else:

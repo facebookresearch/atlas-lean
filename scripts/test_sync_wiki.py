@@ -3532,7 +3532,8 @@ class UnindexedDeclarations(Vault):
         # A name ending in a verdict, `X_refuted` or `X_holds`, gives no verdict title ("Conjecture refuted"): the
         # page states the negation of X, or X ("X (claim)" in a module that also declares X, or where X would repeat
         # the module folder's title), and a generic X ("conjecture") gives way to its namespace, less `Wanted`. A bold
-        # title still wins, unless it only spells out the name ("**Conjecture holds.**"); file names are unchanged.
+        # title still wins, mirrored as written, unless it only spells out the name ("**Conjecture holds.**"), which
+        # the page then leaves out while the description keeps it; file names are unchanged.
         source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("namespace KotheConjectureWanted\n/-- There is a counterexample. -/\n"
@@ -3542,7 +3543,8 @@ class UnindexedDeclarations(Vault):
                           "/-- A plain statement. -/\ntheorem_wanted plain_statement : True\n"
                           "/-- **Conjecture holds.** Every nil ideal lies in a nil one-sided ideal. -/\n"
                           "theorem_wanted conjecture_holds : True\n"
-                          "/-- **The lower bound is false.** -/\ntheorem_wanted lower_bound_refuted : True\n"
+                          "/-- **Negation of the lower bound, as a statement.** -/\n"
+                          "theorem_wanted lower_bound_refuted : True\n"
                           "/-- **Plain fact.** It is plain. -/\ntheorem plain_fact : True := trivial\n"
                           "end KotheConjectureWanted\nnamespace Sofic\n"
                           "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
@@ -3565,12 +3567,17 @@ class UnindexedDeclarations(Vault):
             "upper_bound_holds": ("Explicit bound", "upper-bound-holds"),
             "plain_statement": ("Plain statement", "plain-statement"),
             "conjecture_holds": ("Kothe Conjecture (claim)", "conjecture-holds"),
-            "lower_bound_refuted": ("The lower bound is false", "lower-bound-refuted"),
+            # An authored bold title is mirrored as written.
+            "lower_bound_refuted": ("Negation of the lower bound, as a statement", "lower-bound-refuted"),
             # A bold title that spells out the name of an ordinary declaration stays its own.
             "plain_fact": ("Plain fact", "plain-fact"),
         })
         described = {t.lean.split(".")[-1]: t.description for t in targets}
-        self.assertEqual(described["conjecture_holds"], "Every nil ideal lies in a nil one-sided ideal.")
+        self.assertEqual(described["conjecture_holds"],
+                         "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal.")
+        shown = {t.lean.split(".")[-1]: t.shown for t in targets}
+        self.assertEqual(shown, {name: None for name in shown} | {
+            "conjecture_holds": "Every nil ideal lies in a nil one-sided ideal."})
         self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
         self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
 
@@ -3594,11 +3601,63 @@ class UnindexedDeclarations(Vault):
         taxonomy = {"subjects": {"Algebra": {}}, "placements": {
             "MathlibExt/Algebra/ErdosProblem920": {"to": "Algebra", "title": "Erdos problem 920"}}}
         targets, _ = wiki.load_library("MathlibExt", SimpleNamespace(declarations=declarations), taxonomy)
-        self.assertEqual({t.lean: (t.title, t.description) for t in targets}, {
-            "ErdosProblem920Wanted.conjecture": ("Conjecture", "The problem."),
-            "ErdosProblem920Wanted.conjecture_holds": ("Erdos Problem 920 (claim)", ""),
-            "LonelyWanted.conjecture_holds": ("Lonely", ""),
+        # A docstring that is only the verdict label shows nothing on the page; its description keeps the label.
+        self.assertEqual({t.lean: (t.title, t.description, t.shown) for t in targets}, {
+            "ErdosProblem920Wanted.conjecture": ("Conjecture", "The problem.", None),
+            "ErdosProblem920Wanted.conjecture_holds": ("Erdos Problem 920 (claim)", "**Conjecture holds.**", ""),
+            "LonelyWanted.conjecture_holds": ("Lonely", "**Conjecture holds.**", ""),
         })
+
+    def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
+        # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
+        # is a label of its own: a sentence that goes on from it stays whole, and what follows a colon gets a capital.
+        source = self.tmp / "MathlibExt" / "Algebra" / "Bounds.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace BoundsWanted\n"
+                          "/-- **Upper bound holds** only when n is even. -/\ntheorem_wanted upper_bound_holds : True\n"
+                          "/-- **Lower bound refuted**: the bound fails for n = 3. -/\n"
+                          "theorem_wanted lower_bound_refuted : True\nend BoundsWanted\n")
+        index = SimpleNamespace(declarations={
+            f"BoundsWanted.{name}": SimpleNamespace(path=Path("MathlibExt/Algebra/Bounds.lean"), line=line,
+                                                    keyword="theorem_wanted", name=f"BoundsWanted.{name}")
+            for name, line in (("upper_bound_holds", 3), ("lower_bound_refuted", 5))})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        pages = {}
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.lean.split(".")[-1]] = wiki.render_target(target, None)
+        self.assertEqual({t.lean.split(".")[-1]: (t.title, t.description, t.shown) for t in targets}, {
+            "upper_bound_holds": ("Upper bound", "**Upper bound holds** only when n is even.", None),
+            "lower_bound_refuted": ("Negation of Lower bound", "**Lower bound refuted**: the bound fails for n = 3.",
+                                    "The bound fails for n = 3."),
+        })
+        self.assertIn("# Upper bound\n\n**Upper bound holds** only when n is even.\n", pages["upper_bound_holds"])
+        self.assertIn("# Negation of Lower bound\n\nThe bound fails for n = 3.\n", pages["lower_bound_refuted"])
+
+    def test_an_unchanged_verdict_docstring_keeps_its_digest(self) -> None:
+        # The page leaves out a label that only spells out the verdict name, but the docstring digest still reads
+        # the whole statement, as earlier baselines have it: an unedited docstring is not reported as changed.
+        statement = "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal."
+        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(f"namespace KotheConjectureWanted\n/-- {statement} -/\n"
+                          "theorem_wanted conjecture_holds : True\nend KotheConjectureWanted\n")
+        name = "KotheConjectureWanted.conjecture_holds"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/Algebra/KotheConjecture.lean"), line=3, keyword="theorem_wanted", name=name)})
+        self.page("Algebra/README.md", "# Algebra\n\n- [Kothe conjecture](conjecture-holds.md)\n")
+        self.page("Algebra/conjecture-holds.md", "# Kothe conjecture\n\nWiki text.\n")
+        self.annotate([self.about("Algebra/conjecture-holds.md", object=[{"location": {"declaration": name}}])])
+        # The baseline an earlier sync wrote for this docstring, before verdict labels were left out of pages.
+        sync.STATE.write_text(json.dumps({"docstrings": {name: sync.digest(statement)}}))
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+        self.assertEqual([(t.description, t.shown) for t in targets],
+                         [(statement, "Every nil ideal lies in a nil one-sided ideal.")])
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual((report["added"], report["changed"]), ([], []))
+        self.assertEqual(json.loads(sync.STATE.read_text())["docstrings"], {name: sync.digest(statement)})
 
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
