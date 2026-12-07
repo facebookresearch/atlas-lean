@@ -23,7 +23,9 @@ open scoped ENNReal
 /-- Unlabeled partitions of the sequence indices into nonempty blocks. -/
 abbrev Partition (n : ℕ) := Finpartition (Finset.univ : Finset (Fin n))
 
-/-- Site `j` has `r j + 1` variants, ensuring a nonempty Dirichlet parameter vector. -/
+/-- An alignment of `n` sequences at `L` sites: to each sequence `i : Fin n` and site `j : Fin L`
+it assigns one of the `r j + 1` variants of site `j` (writing `r j + 1` keeps every Dirichlet
+parameter vector nonempty). -/
 abbrev Alignment (n L : ℕ) (r : Fin L → ℕ) :=
   Fin n → (j : Fin L) → Fin (r j + 1)
 
@@ -89,7 +91,9 @@ noncomputable def polymorphicSites {n L : ℕ} {r : Fin L → ℕ}
   classical
   exact Finset.univ.filter fun j ↦ ∃ i ∈ c, ∃ i' ∈ c, x i j ≠ x i' j
 
-/-- Total mass of the likelihood-weighted Dirichlet measure, by conjugacy. -/
+/-- For positive Dirichlet parameters `α` and counts `q`,
+`∫ ∏ₐ θₐ ^ qₐ dDir(α)(θ) = B(α + q) / B(α)`, where `B` is the multivariate Beta function
+`multiBeta`. -/
 theorem siteIntegral_eq_multiBeta {m : ℕ} (α : Fin (m + 1) → ℝ)
     (q : Fin (m + 1) → ℕ) (hα : ∀ a, 0 < α a) :
     (∫⁻ θ, ∏ a, ENNReal.ofReal (θ a) ^ q a ∂dirichletMeasure α) =
