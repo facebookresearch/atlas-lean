@@ -256,8 +256,8 @@ with `H(0) = 1`.
 Source's version: Theorem 2.2 states the forward direction of item 0 without proof, citing
 Menden-Deuer et al., Theorem 1, which characterizes the equilibria for continuous strategies with
 the payoff normalized by the total abundance and including the competition within each species;
-both directions are proved here, and the converse is new. For continuous strategies, the
-equilibria of the two games coincide (`isNash_teamGame_iff_isNash_game`).
+both directions are proved here, and Theorem 2.2 does not state the converse. For continuous
+strategies, the equilibria of the two games coincide (`isNash_teamGame_iff_isNash_game`).
 
 Source's version: the source identifies the strategies of the bounded measurable game with
 elements of `L^∞[0, 1]`, so functions equal almost everywhere are the same strategy there, and it
