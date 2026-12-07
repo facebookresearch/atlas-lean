@@ -3608,6 +3608,22 @@ class UnindexedDeclarations(Vault):
             "LonelyWanted.conjecture_holds": ("Lonely", "**Conjecture holds.**", ""),
         })
 
+    def test_authored_bold_leads_are_mirrored_and_verdict_leads_are_fixed_in_docstrings(self) -> None:
+        # The generator does not judge prose: an authored bold lead is the page title as written, even one that gives
+        # a verdict. Such a lead is fixed in its docstring, not by the generator.
+        source = self.tmp / "MathlibExt" / "Algebra" / "LowerBound.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace LowerBoundWanted\n/-- **The lower bound is false.** -/\n"
+                          "theorem_wanted lower_bound_refuted : True\nend LowerBoundWanted\n")
+        name = "LowerBoundWanted.lower_bound_refuted"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/Algebra/LowerBound.lean"), line=3, keyword="theorem_wanted", name=name)})
+        (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+        self.assertEqual((target.title, target.slug, target.description, target.shown),
+                         ("The lower bound is false", "lower-bound-refuted", "**The lower bound is false.**", None))
+        self.assertIn("# The lower bound is false\n\n**The lower bound is false.**\n", wiki.render_target(target, None))
+
     def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
         # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
         # is a label of its own: a sentence that goes on from it stays whole, and what follows a colon gets a capital.
