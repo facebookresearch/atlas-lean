@@ -157,7 +157,7 @@ private theorem bddBelow_quotient [Nontrivial E] (A : E →L[ℝ] E) :
     rintro _ ⟨h, rfl⟩
     exact neg_norm_le_quotient A h.2⟩
 
--- Every quotient bounds the matrix measure above.
+-- On a nonzero space, every quotient bounds the matrix measure above.
 theorem matrixMeasure_le_quotient [Nontrivial E] (A : E →L[ℝ] E) {h : ℝ} (hh : 0 < h) :
     matrixMeasure A ≤ (‖1 + h • A‖ - 1) / h :=
   ciInf_le (bddBelow_quotient A) (⟨h, hh⟩ : Ioi (0 : ℝ))
@@ -194,7 +194,7 @@ private theorem norm_one_add_smul_smul_one [Nontrivial E] (a h : ℝ) :
     rw [smul_smul, add_smul, one_smul]
   rw [this, norm_smul, norm_one, mul_one, Real.norm_eq_abs]
 
--- The matrix measure of `a • 1` is `a`.
+-- On a nonzero space, the matrix measure of `a • 1` is `a`.
 theorem matrixMeasure_smul_one [Nontrivial E] (a : ℝ) :
     matrixMeasure (a • (1 : E →L[ℝ] E)) = a := by
   refine le_antisymm ?_ (le_ciInf fun h => ?_)
@@ -247,8 +247,6 @@ arXiv:1003.5704v2 (the version read), §2.1, Theorem 1, which are stated there a
 systems on `ℝᵐ` whose trajectories converge exponentially to each other. -/
 def IsContractingSystem (f : E → ℝ → E) : Prop :=
   ∃ c > 0, ∃ K, IsContractingSystemWith f c K
-
-/-! ### Contraction from a negative matrix measure -/
 
 /-! ### The one-sided derivative of the norm -/
 
@@ -418,6 +416,8 @@ private theorem exists_linear_le_normDeriv (w v₀ : E) :
   have := hg ⟨v₀, hv⟩
   rw [LinearPMap.mkSpanSingleton'_apply_self] at this
   exact this
+
+/-! ### Contraction from a negative matrix measure -/
 
 -- The step estimate: along a segment where the generalized Jacobian has matrix measure at most
 -- `-c`, the derivative of the norm of the `Θ`-difference in the direction of the field's
