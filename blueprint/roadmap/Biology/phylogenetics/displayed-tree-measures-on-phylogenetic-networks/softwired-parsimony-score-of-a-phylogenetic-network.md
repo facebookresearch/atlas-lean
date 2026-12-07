@@ -10,17 +10,17 @@ $$\mathrm{NCost}(N, \mathcal{A}) = \sum_{i=1}^{k} \min_{T \in \mathcal{T}(N)} \m
 
 The alignment $\mathcal{A}$ is the argument of the score; the taxon set $X$ only labels the leaves. A maximum parsimony network for the data minimizes $\mathrm{NCost}$ over networks with a prescribed number of reticulations. When $N$ is a tree, $\mathcal{T}(N) = \{N\}$ and $\mathrm{NCost}$ is the ordinary small-parsimony score. Replacing single sites by non-overlapping blocks of sites, each block forced to evolve on a single displayed tree, gives the block version of the score.
 
-## Depends on
-
-- [Sankoff's algorithm](../likelihood-and-parsimony/small-parsimony-problem/sankoff.md)
-
-## Proof depends on
-
-- [Sankoff's cost is attained](../likelihood-and-parsimony/small-parsimony-problem/exists-edge-cost-eq-sankoff.md)
-
 ## Expansion
 
 Each non-recombining site evolves along one of the trees inside the network, so the network's cost for a site is the best cost among the displayed trees, and costs add over sites. Because the minimum is taken separately for each site, $\mathrm{NCost}(N, \mathcal{A}) \le \sum_{i} \mathrm{TCost}(T, s_i)$ for every displayed tree $T$. Adding a reticulation never increases the score, since every tree displayed before is still displayed; the reticulation count must therefore be penalized or fixed when the score is used for inference. Evaluating the score by direct enumeration visits at most $\prod_v \mathrm{indeg}(v)$ switchings, which is exponential in the number of reticulations; this is one algorithm, not a lower bound on the cost of computing the score.
+
+Statement prerequisites:
+
+- [Sankoff's algorithm](../likelihood-and-parsimony/small-parsimony-problem/sankoff.md)
+
+Proof prerequisites:
+
+- [Sankoff's cost is attained](../likelihood-and-parsimony/small-parsimony-problem/exists-edge-cost-eq-sankoff.md)
 
 ## Sources
 
