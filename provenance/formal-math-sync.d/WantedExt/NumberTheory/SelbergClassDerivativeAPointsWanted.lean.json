@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/SelbergClassDerivativeAPointsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5758e63fe3aef6bad5ff55e74503f841d6d02b73c521a9c164da820ed1dbc692", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987). Also: Move the proved `exists_no_aPoint_right` to MathlibExt/NumberTheory/SelbergClassFunction.lean and re-export it here. Also: Retire the proved nonzero-a case of Lemma 6 and continue to re-export it through the existing owner import. Also: Move the proved `hasSum_logDeriv_zero` to MathlibExt/NumberTheory/SelbergClassDerivativeAPointsHasSumLogDerivZero.lean and re-export it here.", "upstream_sha256": "5e789b5436b8ba5e71ddc33939b82e09a3428059ac02317c640ec590162971be"}
+  ]
+}
