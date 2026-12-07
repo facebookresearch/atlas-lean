@@ -30,26 +30,42 @@ open IsCyclotomicExtension
 
 variable {p : ℕ} [NeZero p] {K : Type*} [Field K] [CharZero K] [IsCyclotomicExtension {p} ℚ K]
 
+/-- Let `p` be a nonzero natural prime and `K` a characteristic-zero field that is a `p`-th
+cyclotomic extension of `ℚ`. For `a b : Fin (p - 1) → ℤ`, the squared trace norm of the
+difference of their lattice points is `p ^ 2 * ∑ i, (a i - b i) ^ 2 - (p + 1) * (∑ i, (a i - b i)) ^ 2`. -/
+private theorem cyclotomicTraceNormSq_latticePoint_sub (hp : p.Prime) (a b : Fin (p - 1) → ℤ) :
+    cyclotomicTraceNormSq p (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) =
+      (p : ℚ) ^ 2 * ∑ i, ((a i - b i : ℤ) : ℚ) ^ 2 -
+        (p + 1) * (∑ i, ((a i - b i : ℤ) : ℚ)) ^ 2 := by
+  have hsub : cyclotomicLatticePoint K a - cyclotomicLatticePoint K b =
+      ∑ i, (((a i - b i : ℤ) : ℚ) : K) * zeta p ℚ K ^ (i.val + 1) := by
+    simp only [cyclotomicLatticePoint, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← sub_mul]
+    push_cast
+    ring
+  rw [hsub, (cyclotomicTraceNormSq_eq_and_ge (K := K) hp fun i => ((a i - b i : ℤ) : ℚ)).1,
+    trace_sum_mul_zeta_pow_succ hp, neg_sq]
+
+omit [NeZero p] in
+/-- For natural numbers `p` and `N`, the real square root of the rational number
+`p ^ 2 * ((p - 1) * (2 * N) ^ 2)` is `2 * N * p * √(p - 1)`. -/
+private theorem sqrt_boxBound (N : ℕ) :
+    √((((p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) : ℚ) : ℝ)) = 2 * N * p * √(p - 1 : ℝ) := by
+  push_cast
+  rw [Real.sqrt_mul (sq_nonneg (p : ℝ)), Real.sqrt_mul' (p - 1 : ℝ) (sq_nonneg (2 * (N : ℝ))),
+    Real.sqrt_sq (by positivity : (0 : ℝ) ≤ p), Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 2 * N)]
+  ring
+
 private theorem dist_le_of_mem_box {p : ℕ} [NeZero p] {K : Type*} [Field K] [CharZero K]
     [IsCyclotomicExtension {p} ℚ K] (hp : p.Prime) (N : ℕ) (a b : Fin (p - 1) → ℤ)
     (ha : a ∈ cyclotomicBox p N) (hb : b ∈ cyclotomicBox p N) :
     cyclotomicTraceDist p (cyclotomicLatticePoint K a) (cyclotomicLatticePoint K b) ≤
       2 * N * p * √(p - 1 : ℝ) := by
   let c : Fin (p - 1) → ℚ := fun i => ((a i - b i : ℤ) : ℚ)
-  have hsub : cyclotomicLatticePoint K a - cyclotomicLatticePoint K b =
-      ∑ i, (c i : K) * zeta p ℚ K ^ (i.val + 1) := by
-    simp only [cyclotomicLatticePoint, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← sub_mul]
-    congr 1
-    simp only [c]
-    push_cast
-    ring
-  have heq := (cyclotomicTraceNormSq_eq_and_ge (K := K) hp c).1
-  rw [← hsub] at heq
-  have hnonneg : 0 ≤ ((p : ℚ) + 1)
-      * Algebra.trace ℚ K (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) ^ 2 := by
+  have heq := cyclotomicTraceNormSq_latticePoint_sub (K := K) hp a b
+  have hnonneg : 0 ≤ ((p : ℚ) + 1) * (∑ i, c i) ^ 2 := by
     apply mul_nonneg
     · have hpos : (0 : ℚ) ≤ (p : ℚ) := by positivity
       linarith
@@ -57,9 +73,6 @@ private theorem dist_le_of_mem_box {p : ℕ} [NeZero p] {K : Type*} [Field K] [C
   have hle : cyclotomicTraceNormSq p (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) ≤
       (p : ℚ) ^ 2 * ∑ i, c i ^ 2 := by
     linarith [heq, hnonneg]
-  have hp1 : 1 ≤ p := by
-    have h2 := hp.two_le
-    omega
   have hsum : ∑ i, c i ^ 2 ≤ (p - 1) * (2 * (N : ℚ)) ^ 2 := by
     have hper : ∀ i ∈ Finset.univ, c i ^ 2 ≤ (2 * (N : ℚ)) ^ 2 := by
       intro i _
@@ -86,7 +99,7 @@ private theorem dist_le_of_mem_box {p : ℕ} [NeZero p] {K : Type*} [Field K] [C
       Finset.sum_le_sum hper
     have hcard : ∑ _i : Fin (p - 1), (2 * (N : ℚ)) ^ 2 = (p - 1) * (2 * (N : ℚ)) ^ 2 := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-        Nat.cast_sub hp1, Nat.cast_one]
+        Nat.cast_sub hp.one_le, Nat.cast_one]
     linarith
   have hmul : (0 : ℚ) ≤ (p : ℚ) ^ 2 := by positivity
   have hS : cyclotomicTraceNormSq p (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) ≤
@@ -95,44 +108,8 @@ private theorem dist_le_of_mem_box {p : ℕ} [NeZero p] {K : Type*} [Field K] [C
         ≤ (p : ℚ) ^ 2 * ∑ i, c i ^ 2 := hle
       _ ≤ (p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) := by
           apply mul_le_mul_of_nonneg_left hsum hmul
-  have hdist : cyclotomicTraceDist p (cyclotomicLatticePoint K a) (cyclotomicLatticePoint K b) =
-      √(cyclotomicTraceNormSq p (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) : ℝ) := by
-    simp [cyclotomicTraceDist, cyclotomicTraceNorm]
-  rw [hdist]
-  have hpm1 : (0 : ℝ) ≤ (p - 1 : ℝ) := by
-    have h1r : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp1
-    linarith
-  have hy : (0 : ℝ) ≤ 2 * N * p * √(p - 1 : ℝ) := by
-    apply mul_nonneg
-    · apply mul_nonneg
-      · apply mul_nonneg <;> positivity
-      · positivity
-    · exact Real.sqrt_nonneg _
-  have hcast : (cyclotomicTraceNormSq p
-      (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) : ℝ)
-      ≤ (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by
-    have h1 : (cyclotomicTraceNormSq p
-        (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) : ℝ)
-        ≤ ((((p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) : ℚ)) : ℝ) := by
-      exact Rat.cast_le.mpr hS
-    have h2 : ((((p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) : ℚ)) : ℝ) =
-        (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by
-      push_cast
-      ring
-    linarith
-  have hsq : (cyclotomicTraceNormSq p (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) : ℝ)
-      ≤ (2 * N * p * √(p - 1 : ℝ)) ^ 2 := by
-    have hsq0 : (2 * (N : ℝ) * p * √(p - 1 : ℝ)) ^ 2 =
-        (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by
-      have hsqrt : √(p - 1 : ℝ) ^ 2 = (p - 1 : ℝ) := Real.sq_sqrt hpm1
-      calc (2 * (N : ℝ) * p * √(p - 1 : ℝ)) ^ 2
-          = (2 * (N : ℝ)) ^ 2 * (p : ℝ) ^ 2 * (√(p - 1 : ℝ) ^ 2) := by ring
-        _ = (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by rw [hsqrt]; ring
-    linarith [hcast, hsq0]
-  have hle : √(cyclotomicTraceNormSq p
-        (cyclotomicLatticePoint K a - cyclotomicLatticePoint K b) : ℝ)
-      ≤ √((2 * N * p * √(p - 1 : ℝ)) ^ 2) := Real.sqrt_le_sqrt hsq
-  rwa [Real.sqrt_sq hy] at hle
+  rw [cyclotomicTraceDist, cyclotomicTraceNorm, ← sqrt_boxBound (p := p) N]
+  exact Real.sqrt_le_sqrt (by exact_mod_cast hS)
 
 private theorem dist_eq_alternating {p : ℕ} [NeZero p] {K : Type*} [Field K] [CharZero K]
     [IsCyclotomicExtension {p} ℚ K] (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ) :
@@ -142,16 +119,6 @@ private theorem dist_eq_alternating {p : ℕ} [NeZero p] {K : Type*} [Field K] [
   let a₀ : Fin (p - 1) → ℤ := fun i => (N : ℤ) * (-1) ^ i.val
   let b₀ : Fin (p - 1) → ℤ := fun i => -((N : ℤ) * (-1) ^ i.val)
   let c₀ : Fin (p - 1) → ℚ := fun i => ((a₀ i - b₀ i : ℤ) : ℚ)
-  have hsub : cyclotomicLatticePoint K a₀ - cyclotomicLatticePoint K b₀ =
-      ∑ i, (c₀ i : K) * zeta p ℚ K ^ (i.val + 1) := by
-    simp only [cyclotomicLatticePoint, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [← sub_mul]
-    congr 1
-    simp only [c₀, a₀, b₀]
-    push_cast
-    ring
   have hc : ∀ i : Fin (p - 1), c₀ i = 2 * (N : ℚ) * (-1 : ℚ) ^ i.val := by
     intro i
     simp only [c₀, a₀, b₀]
@@ -164,9 +131,6 @@ private theorem dist_eq_alternating {p : ℕ} [NeZero p] {K : Type*} [Field K] [
       simp only [hc]
       rw [Finset.mul_sum]
     rw [h1, halt, mul_zero]
-  have htr0 : Algebra.trace ℚ K
-      (cyclotomicLatticePoint K a₀ - cyclotomicLatticePoint K b₀) = 0 := by
-    rw [hsub, trace_sum_mul_zeta_pow_succ hp c₀, hsum0, neg_zero]
   have hsq1 : ∀ i : Fin (p - 1), ((-1 : ℚ) ^ i.val) ^ 2 = 1 := by
     intro i
     rw [sq, ← pow_add]
@@ -177,9 +141,6 @@ private theorem dist_eq_alternating {p : ℕ} [NeZero p] {K : Type*} [Field K] [
     have h1 : (2 * (N : ℚ) * (-1 : ℚ) ^ i.val) ^ 2
         = (2 * (N : ℚ)) ^ 2 * (((-1 : ℚ) ^ i.val) ^ 2) := by ring
     rw [h1, hsq1 i, mul_one]
-  have hp1 : 1 ≤ p := by
-    have h2 := hp.two_le
-    omega
   have hsum2 : ∑ i, c₀ i ^ 2 = (p - 1) * (2 * (N : ℚ)) ^ 2 := by
     have h1 : ∑ i, c₀ i ^ 2 = ∑ _i : Fin (p - 1), (2 * (N : ℚ)) ^ 2 := by
       apply Finset.sum_congr rfl
@@ -187,40 +148,14 @@ private theorem dist_eq_alternating {p : ℕ} [NeZero p] {K : Type*} [Field K] [
       exact hsq i
     rw [h1]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Nat.cast_sub hp1, Nat.cast_one]
-  have heq := (cyclotomicTraceNormSq_eq_and_ge (K := K) hp c₀).1
-  rw [← hsub] at heq
+      Nat.cast_sub hp.one_le, Nat.cast_one]
   have hNorm : cyclotomicTraceNormSq p (cyclotomicLatticePoint K a₀ - cyclotomicLatticePoint K b₀) =
       (p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) := by
-    rw [heq, htr0]
-    simp [hsum2]
-  have hdist : cyclotomicTraceDist p (cyclotomicLatticePoint K a₀)
-      (cyclotomicLatticePoint K b₀) =
-      √(cyclotomicTraceNormSq p
-        (cyclotomicLatticePoint K a₀ - cyclotomicLatticePoint K b₀) : ℝ) := by
-    simp [cyclotomicTraceDist, cyclotomicTraceNorm]
-  rw [hdist, hNorm]
-  have hpm1 : (0 : ℝ) ≤ (p - 1 : ℝ) := by
-    have h1r : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp1
-    linarith
-  have hy : (0 : ℝ) ≤ 2 * N * p * √(p - 1 : ℝ) := by
-    apply mul_nonneg
-    · apply mul_nonneg
-      · apply mul_nonneg <;> positivity
-      · positivity
-    · exact Real.sqrt_nonneg _
-  have hysq : (2 * (N : ℝ) * p * √(p - 1 : ℝ)) ^ 2 =
-      (((p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) : ℚ) : ℝ) := by
-    have hsqrt : √(p - 1 : ℝ) ^ 2 = (p - 1 : ℝ) := Real.sq_sqrt hpm1
-    have hcast : ((((p : ℚ) ^ 2 * ((p - 1) * (2 * (N : ℚ)) ^ 2) : ℚ)) : ℝ) =
-        (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by
-      push_cast
-      ring
-    rw [hcast]
-    calc (2 * (N : ℝ) * p * √(p - 1 : ℝ)) ^ 2
-        = (2 * (N : ℝ)) ^ 2 * (p : ℝ) ^ 2 * (√(p - 1 : ℝ) ^ 2) := by ring
-      _ = (p : ℝ) ^ 2 * ((p - 1 : ℝ) * (2 * (N : ℝ)) ^ 2) := by rw [hsqrt]; ring
-  rw [← hysq, Real.sqrt_sq hy]
+    rw [cyclotomicTraceNormSq_latticePoint_sub hp a₀ b₀]
+    change (p : ℚ) ^ 2 * ∑ i, c₀ i ^ 2 - (p + 1) * (∑ i, c₀ i) ^ 2 = _
+    rw [hsum0, hsum2]
+    ring
+  rw [cyclotomicTraceDist, cyclotomicTraceNorm, hNorm, sqrt_boxBound (p := p) N]
 
 /-- **Diameter of the cyclotomic box.** Let $p$ be an odd prime, let $N$ be a natural number, and
 let $K$ be a field generated over $\mathbb{Q}$ by a primitive $p$-th root of unity, with fixed
