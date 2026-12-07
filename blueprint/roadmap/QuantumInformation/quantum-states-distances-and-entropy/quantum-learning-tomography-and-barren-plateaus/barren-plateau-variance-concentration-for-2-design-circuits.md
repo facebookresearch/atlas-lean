@@ -4,7 +4,7 @@ For a parameterized $n$-qubit circuit $U(\boldsymbol{\theta}) = U_+ U_-$ where $
 
 Let $d = 2^n$ ($n \ge 1$), let $\rho_0$ be an initial density operator on $(\mathbb{C}^2)^{\otimes n}$, let $O$ be a Hermitian observable, and let $U(\boldsymbol{\theta}) = U_+(\boldsymbol{\theta}_+)\, U_-(\boldsymbol{\theta}_-)$ be a parameterized quantum circuit whose $k$-th gate $e^{-i\theta_k V_k}$ ($V_k$ Hermitian) lies at the boundary between $U_-$ and $U_+$ (so $\partial_{\theta_k} U(\boldsymbol{\theta}) = -i U_+ V_k U_-$) with independent random parameter distributions for $U_-$ and $U_+$.
 
-**(1) Zero mean gradient.** (McClean–Boixo–Smelyanskiy–Babbush–Neven 2018) If either $U_-$ or $U_+$ forms a unitary $1$-design on $U(2^n)$, then
+**(1) Zero mean gradient.** (McClean–Boixo–Smelyanskiy–Babbush–Neven 2018, Results, after Eq. (6), and Methods, Eqs. (12)–(13)) If either $U_-$ or $U_+$ forms a unitary $1$-design on $U(2^n)$, then
 
 $$
 \mathbb{E}_{\boldsymbol{\theta}}\!\left[\frac{\partial C(\boldsymbol{\theta})}{\partial \theta_k}\right] = 0.
@@ -33,4 +33,4 @@ Write $\partial_{\theta_k} C = i \operatorname{Tr}\bigl(U_+^\dagger O U_+ [U_- \
 
 ## Sources
 
-- J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush and H. Neven, *Barren plateaus in quantum neural network training landscapes*, Nature Commun. 9 (2018), 4812, Results, Eq. (7), and Methods, Eqs. (16)–(18). <https://doi.org/10.1038/s41467-018-07090-4>
+- J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush and H. Neven, *Barren plateaus in quantum neural network training landscapes*, Nature Commun. 9 (2018), 4812, Results, after Eq. (6) and Eq. (7), and Methods, Eqs. (12)–(13) and (16)–(18). <https://doi.org/10.1038/s41467-018-07090-4>
