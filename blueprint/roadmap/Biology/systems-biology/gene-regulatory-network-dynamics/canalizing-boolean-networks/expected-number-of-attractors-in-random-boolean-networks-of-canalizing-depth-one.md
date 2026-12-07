@@ -16,7 +16,11 @@ Numerically $A_1 = 1$, $A_2 = 2/3$, $A_3 = 64/189$, $A_4 \approx 0.2856$, $A_5 \
 
 ## Depends on
 
-- [Canalizing depth and the layer decomposition of Boolean functions](canalizing-depth-and-the-layer-decomposition-of-boolean-functions.md)
+- [Canalizing depth of a Boolean function](canalizing-depth-of-a-boolean-function.md)
+- [Canalizing depth of a Boolean network](canalizing-depth-of-a-boolean-network.md)
+- [He–Macaulay layer decomposition theorem](he-macaulay-layer-decomposition-theorem.md)
+- [Uniform sampling at fixed canalizing depth](uniform-sampling-at-fixed-canalizing-depth.md)
+- [Running time of the canalizing depth sampler](running-time-of-the-canalizing-depth-sampler.md)
 ## Expansion
 
 The matrix $G_\ell$ is column-stochastic (equivalently $G_\ell^{\top}$ is row-stochastic, as the source states): for each $\beta$, $\sum_\alpha \phi(\alpha,\beta) = \sum_{k} \binom{|\beta|}{k} 2^{-|\beta|} = 1$; it is irreducible because $g(\alpha,0)$ and $g(0,\alpha)$ are positive, so $1$ is a simple eigenvalue and $P_{G_\ell}(t) = (1-t)Q(t)$ with $Q(1) \neq 0$. The entry $g(a,s(b))$ is the probability that a single random depth-one update function maps a length-$\ell$ trajectory pattern of its inputs to the shifted output pattern. Summing over how the $n$ coordinates distribute among the $2^\ell$ column patterns gives the multinomial sum $C_n = \sum_{|m| = n} (G_\ell m)^m n^{-n}$. A MacMahon-type identity, the substitution $x = y(z)$ with $y = -W(-z)$ (Lambert $W$), and singularity analysis at $z = 1/e$ give $C_n \to -1/Q(1) = 1/P_{G_\ell}'(1)$; dividing by $\ell$ removes the cyclic relabelings of a cycle. Sequences with repeated states contribute $o(1)$ because the corresponding principal submatrices are strictly substochastic. For $\ell = 2$ one computes $P_{G_2}(t) = t^4 - \tfrac54 t^3 + \tfrac14 t^2$, so $P_{G_2}'(1) = 3/4$ and $A_2 = 2/3$.
