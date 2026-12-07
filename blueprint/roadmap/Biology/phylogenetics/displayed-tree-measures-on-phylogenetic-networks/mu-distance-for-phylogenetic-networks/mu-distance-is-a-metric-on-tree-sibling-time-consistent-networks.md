@@ -13,7 +13,8 @@ the size of the multiset symmetric difference.
 ## Depends on
 
 - [Robinson–Foulds distance](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
-- [Sibling or quasi-sibling leaves and node-count bounds in tree-sibling time-consistent networks](sibling-or-quasi-sibling-leaves-and-node-count-bounds.md)
+- [Sibling/quasi-sibling leaves in sbTSTC networks](sibling-quasi-sibling-leaves-in-sbtstc-networks.md)
+- [Tight node-count bounds for sbTSTC networks](tight-node-count-bounds-for-sbtstc-networks.md)
 
 ## Expansion
 
