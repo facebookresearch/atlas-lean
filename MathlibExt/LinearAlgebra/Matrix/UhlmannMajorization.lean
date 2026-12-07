@@ -21,6 +21,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import MathlibExt.LinearAlgebra.Matrix.MajorizationPermutations
+import Mathlib.Analysis.Convex.Birkhoff
 import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 
 /-! # Uhlmann's theorem on Hermitian majorization -/
@@ -151,13 +152,16 @@ private lemma mix_mem_doublyStochastic {ι : Type*} [Fintype ι] (p : ι → ℝ
 
 @[expose] public section
 
-/-- **Uhlmann's majorization theorem** (Nielsen and Chuang, Theorem 12.13). For Hermitian matrices
-`H` and `K`, the eigenvalues of `H` are majorized by those of `K` iff `H` is a convex combination of
-unitary conjugates of `K`, `H = ∑ⱼ pⱼ Uⱼ K Uⱼ†`.
+/-- **Uhlmann's majorization theorem** (Nielsen and Chuang, Theorem 12.13). Let `H` and `K` be
+Hermitian matrices on the same finite index type `n` with decidable equality, over `RCLike`
+scalars (for example `ℝ` or `ℂ`). Their eigenvalues are real and listed with multiplicities. The
+eigenvalues of `H` are majorized by those of `K` if and only if `H` is a finite convex combination
+of unitary conjugates of `K`, `H = ∑ⱼ pⱼ Uⱼ K Uⱼ†`, with `pⱼ ≥ 0` and `∑ⱼ pⱼ = 1`.
 
-Lean variant: majorization is written out as equal eigenvalue sums together with: every sum of `k`
-eigenvalues of `H` is at most some sum of `k` eigenvalues of `K`. This is AxQM's `Majorize`, which
-bounds each such sum by the largest sum of `k` eigenvalues of `K`.
+Majorization here means equal total eigenvalue sums and, for every subset of indices of `H`, a
+subset of the same size for `K` with at least as large an eigenvalue sum. This is AxQM's `Majorize`
+condition; no ordering of the eigenvalue lists is required. Neither positivity nor trace one is
+assumed, and the index type may be empty.
 
 Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 12.13; restated
 from Axiomatic AI's AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj`
