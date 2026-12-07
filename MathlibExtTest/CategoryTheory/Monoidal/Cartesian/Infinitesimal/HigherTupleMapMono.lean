@@ -164,4 +164,89 @@ example : ¬ Mono (map 2 2 reduction) := by
   intro i
   exact (image_coordinate false i).trans (image_coordinate true i).symm
 
+/-! At positive order the empty tuple has no coordinates. At order zero the
+one-letter words force each of the two coordinates to vanish. Both mechanisms
+make the tuple map monic for the same reduction that has a cubic collision. -/
+
+private def boundaryZero (K : Type) [CommRing K] (k n : ℕ) (T : Type) :
+    T ⟶ higherInfinitesimalsTuple K k n :=
+  lift K k n (fun _ ↦ 0) (fun _ ↦ Finset.prod_eq_zero (Finset.mem_univ (0 : Fin (k + 1))) rfl)
+
+private theorem emptyTuple_eq {K T : Type} [CommRing K]
+    (x y : T ⟶ higherInfinitesimalsTuple K 2 0) : x = y :=
+  higherInfinitesimalsTuple.hom_ext K 2 0 (fun i ↦ Fin.elim0 i)
+
+private theorem orderZero_coordinate {K T : Type} [CommRing K]
+    (x : T ⟶ higherInfinitesimalsTuple K 0 2) (i : Fin 2) : x ≫ coord K 0 2 i = 0 := by
+  have h := prod_coord K 0 2 x (fun _ ↦ i)
+  change (∏ _ : Fin 1, x ≫ coord K 0 2 i) = 0 at h
+  exact (Fin.prod_univ_one (fun _ ↦ x ≫ coord K 0 2 i)).symm.trans h
+
+private theorem orderZeroTuple_eq {K T : Type} [CommRing K]
+    (x y : T ⟶ higherInfinitesimalsTuple K 0 2) : x = y :=
+  higherInfinitesimalsTuple.hom_ext K 0 2 fun i ↦
+    (orderZero_coordinate x i).trans (orderZero_coordinate y i).symm
+
+/-- The empty tuple exists and is unique on both sides of the reduction at every stage. -/
+example (T : Type) : (∃! _x : T ⟶ higherInfinitesimalsTuple B 2 0, True) ∧
+    (∃! _y : T ⟶ higherInfinitesimalsTuple E 2 0, True) :=
+  ⟨⟨boundaryZero B 2 0 T, trivial, fun x _ ↦ emptyTuple_eq x _⟩,
+    ⟨boundaryZero E 2 0 T, trivial, fun y _ ↦ emptyTuple_eq y _⟩⟩
+
+/-- With two labels and order zero there is still exactly one point at every stage. -/
+example (T : Type) : (∃! _x : T ⟶ higherInfinitesimalsTuple B 0 2, True) ∧
+    (∃! _y : T ⟶ higherInfinitesimalsTuple E 0 2, True) :=
+  ⟨⟨boundaryZero B 0 2 T, trivial, fun x _ ↦ orderZeroTuple_eq x _⟩,
+    ⟨boundaryZero E 0 2 T, trivial, fun y _ ↦ orderZeroTuple_eq y _⟩⟩
+
+private def collisionKernel : P ⟶ B :=
+  (point true ≫ coord B 2 2 (1 : Fin 2)) - (point false ≫ coord B 2 2 (1 : Fin 2))
+
+private def evalResidual : (P ⟶ B) →+* B where
+  toFun a := a PUnit.unit
+  map_zero' := rfl
+  map_one' := rfl
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+
+private theorem collisionKernel_read : collisionKernel PUnit.unit = 4 := by
+  let first := point false ≫ coord B 2 2 (1 : Fin 2)
+  let second := point true ≫ coord B 2 2 (1 : Fin 2)
+  change evalResidual (second - first) = 4
+  calc
+    _ = evalResidual second - evalResidual first := map_sub evalResidual second first
+    _ = value true 1 - value false 1 :=
+      congrArg₂ (· - ·) (point_read true 1) (point_read false 1)
+    _ = _ := by decide
+
+private theorem collisionKernel_killed : collisionKernel ≫ reduction.hom = 0 := by
+  apply ConcreteCategory.hom_ext
+  rintro ⟨⟩
+  change reduction.hom (collisionKernel PUnit.unit) = (0 : E)
+  exact (congrArg (fun a : B ↦ reduction.hom a) collisionKernel_read).trans (by decide)
+
+private theorem collisionKernel_square : collisionKernel ^ (2 : ℕ) = 0 := by
+  apply ConcreteCategory.hom_ext
+  rintro ⟨⟩
+  change evalResidual (collisionKernel ^ (2 : ℕ)) = (0 : B)
+  exact (map_pow evalResidual collisionKernel 2).trans
+    ((congrArg (fun a : B ↦ a ^ (2 : ℕ)) collisionKernel_read).trans (by decide))
+
+/-- The same native reduction has a nonzero nilpotent in its stage kernel. Nevertheless its
+maps at empty arity and at zero order are monic, unlike at positive order and arity. -/
+example : (∃ a : P ⟶ B, a ≠ 0 ∧ a ≫ reduction.hom = 0 ∧ IsNilpotent a) ∧
+    Mono (map 2 0 reduction) ∧ Mono (map 0 2 reduction) ∧ ¬ Mono (map 2 2 reduction) := by
+  have hne : collisionKernel ≠ 0 := by
+    intro h
+    have he := congrArg (fun a : P ⟶ B ↦ a PUnit.unit) h
+    exact (by decide : (4 : B) ≠ 0) (collisionKernel_read.symm.trans he)
+  refine ⟨⟨collisionKernel, hne, collisionKernel_killed, ⟨2, collisionKernel_square⟩⟩,
+    ⟨fun x y _ ↦ emptyTuple_eq x y⟩, ⟨fun x y _ ↦ orderZeroTuple_eq x y⟩, ?_⟩
+  intro h
+  let _ : Mono (map 2 2 reduction) := h
+  apply different
+  apply (cancel_mono (map 2 2 reduction)).mp
+  exact higherInfinitesimalsTuple.hom_ext E 2 2 fun i ↦
+    (image_coordinate false i).trans (image_coordinate true i).symm
+
 end HigherTupleMapMonoTests
