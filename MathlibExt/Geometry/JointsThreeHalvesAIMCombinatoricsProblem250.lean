@@ -304,7 +304,9 @@ theorem isJoint_erase [DecidableEq (AffineSubspace ℝ E3)]
 theorem not_isJoint_empty (x : E3) : ¬ IsJoint (∅ : Finset (AffineSubspace ℝ E3)) x := by
   rintro ⟨l, h, _⟩; simp at h
 
-/-- the key step: some line through some joint carries at most `3d` joints -/
+/-- The key step. If the nonempty set `Jf` of all joints of the finite family `L` has fewer than
+`(d + 1) ^ 3` elements, then some line of `L` contains at most `3 * d` of them. (With `d = 0` the
+hypothesis `Jf.card < 1` contradicts `Jf.Nonempty`, so `d` is at least `1` here.) -/
 theorem exists_line_few_joints (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l)
     (Jf : Finset E3) [∀ l : AffineSubspace ℝ E3, DecidablePred (· ∈ l)]
     (hJ : ∀ x, x ∈ Jf ↔ IsJoint L x) (hne : Jf.Nonempty) (d : ℕ)
@@ -463,16 +465,59 @@ theorem joints_card_le (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, I
             rw [Set.ncard_coe_finset]; exact Nat.add_le_add ih' hfew
         _ = 3 * d * (n + 1) := by ring
 
+/-- A line is determined by two distinct points on it. -/
+theorem eq_line_of_mem {m : AffineSubspace ℝ E3} (hm : IsLine m) {x y : E3} (hxy : x ≠ y)
+    (hx : x ∈ m) (hy : y ∈ m) : m = line[ℝ, x, y] := by
+  have hle : line[ℝ, x, y] ≤ m := affineSpan_pair_le_of_mem_of_mem hx hy
+  have hv : x -ᵥ y ≠ 0 := by simpa [sub_eq_zero] using hxy
+  have hdir : (line[ℝ, x, y]).direction = m.direction := by
+    apply Submodule.eq_of_le_of_finrank_eq (AffineSubspace.direction_le hle)
+    rw [direction_affineSpan, vectorSpan_pair, finrank_span_singleton hv]
+    exact hm.symm
+  exact (AffineSubspace.eq_of_direction_eq_of_nonempty_of_le hdir
+    ⟨x, left_mem_affineSpan_pair ℝ x y⟩ hle).symm
+
+/-- Two distinct lines meet in at most one point. -/
+theorem line_inter_subsingleton {l l' : AffineSubspace ℝ E3} (hl : IsLine l) (hl' : IsLine l')
+    (hne : l ≠ l') : ((l : Set E3) ∩ (l' : Set E3)).Subsingleton := by
+  rintro x ⟨hxl, hxl'⟩ y ⟨hyl, hyl'⟩
+  by_contra hxy
+  exact hne ((eq_line_of_mem hl hxy hxl hyl).trans (eq_line_of_mem hl' hxy hxl' hyl').symm)
+
+/-- The joints of a finite family of lines form a finite set: each joint is the intersection
+point of two distinct lines of the family, and two distinct lines meet in at most one point. -/
+theorem joints_finite (L : Finset (AffineSubspace ℝ E3)) (hL : ∀ l ∈ L, IsLine l) :
+    {x | IsJoint L x}.Finite := by
+  classical
+  have hsub : {x | IsJoint L x} ⊆
+      ⋃ p ∈ (L ×ˢ L).filter (fun p => p.1 ≠ p.2), ((p.1 : Set E3) ∩ (p.2 : Set E3)) := by
+    rintro x ⟨l₁, h1, l₂, h2, l₃, h3, a, b, c, e⟩
+    have pair : ∀ {m m' : AffineSubspace ℝ E3}, m ∈ L → m' ∈ L → m ≠ m' → x ∈ m → x ∈ m' →
+        x ∈ ⋃ p ∈ (L ×ˢ L).filter (fun p => p.1 ≠ p.2), ((p.1 : Set E3) ∩ (p.2 : Set E3)) := by
+      intro m m' hm hm' hne hxm hxm'
+      simp only [Set.mem_iUnion]
+      exact ⟨(m, m'), by simp [hm, hm', hne], hxm, hxm'⟩
+    by_cases h12 : l₁ = l₂
+    · by_cases h23 : l₂ = l₃
+      · subst h12; subst h23
+        simp only [sup_idem] at e
+        have := hL _ h1
+        unfold IsLine at this
+        rw [e, finrank_top, finrank_euclideanSpace_fin] at this
+        omega
+      · exact pair h2 h3 h23 b c
+    · exact pair h1 h2 h12 a b
+  refine Set.Finite.subset (Set.Finite.biUnion (Finset.finite_toSet _) fun p hp => ?_) hsub
+  have hp' := Finset.mem_filter.mp hp
+  have hpp := Finset.mem_product.mp hp'.1
+  exact (line_inter_subsingleton (hL _ hpp.1) (hL _ hpp.2) hp'.2).finite
+
 theorem joints_upper :
     ∃ C : ℝ, ∀ L : Finset (AffineSubspace ℝ E3), (∀ l ∈ L, IsLine l) →
       ({x | IsJoint L x} : Set E3).ncard ≤ C * (L.card : ℝ) ^ ((3 : ℝ) / 2) := by
   classical
   refine ⟨6, fun L hL => ?_⟩
-  by_cases hfin : ({x | IsJoint L x} : Set E3).Finite
-  swap
-  · rw [Set.Infinite.ncard hfin]
-    simp only [CharP.cast_eq_zero, Nat.ofNat_pos, mul_nonneg_iff_of_pos_left]
-    positivity
+  have hfin := joints_finite L hL
   set N := ({x | IsJoint L x} : Set E3).ncard with hN
   have hex : ∃ d : ℕ, N < (d + 1) ^ 3 := ⟨N, by
     have : N + 1 ≤ (N + 1) ^ 3 := Nat.le_self_pow (by norm_num) _
